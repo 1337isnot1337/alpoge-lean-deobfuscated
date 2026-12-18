@@ -44,7 +44,7 @@ theorem det_based_constant_holds (D : Datum2) : latticeIndexConst D (((killingMa
     exact (Siegel2.LatticeIndexProof.trace_isInteger_of_idempotent _ p _ c (hTraceCastEq _)).imp fun _ e => e.trans k.symm
   choose g hg using gi
   have hKillingCast : frameZeroSet (killingMatrix2 D.L ℤ) = killingMatrix2 D.L ℝ := rfl
-  obtain ⟨t1, t2, hTraceRelation, hTraceBound⟩ := normalize_with_positions hUSpec hVSpec le id pf (T := frameZeroSet ((killingMatrix2 D.L ℤ).adjugate * of g)) (d := (killingMatrix2 D.L ℤ).det)
+  obtain ⟨t1, t2, hTraceRelation, hTraceBound⟩ := proj_mul_and_eigenvalue_bound_of_integral_grading hUSpec hVSpec le id pf (T := frameZeroSet ((killingMatrix2 D.L ℤ).adjugate * of g)) (d := (killingMatrix2 D.L ℤ).det)
     (LinearGroup.EffectiveHeightBounds4.projection_zero_of_neg_eigenvector hVectorSpec).ne' (((Int.castRingHom ℝ).map_det _).trans_ne (killing_det_ne_zero D.mem)) E P fun a b => by
       rw [mulVec_mulVec, ← hKillingCast, ← map_mul, ← mul_assoc, mul_adjugate, smul_mul_assoc, one_mul, map_zsmul,
         show frameZeroSet (of g) = G from Matrix.ext hg, smul_mulVec, dotProduct_smul, hG, zsmul_eq_mul]
@@ -101,7 +101,7 @@ theorem gram_reduction {n c₀ : ℕ} (hc₀ : heightOrSubspaceConst n c₀) : l
     obtain ⟨M, hM⟩ := hy γ
     refine ⟨u.comp (M.comp u'), fun δ => ?_⟩
     simp only [AddMonoidHom.comp_apply, hu, hM, map_add, map_nsmul]
-  obtain ⟨w, hw, hs⟩ := Siegel2.uniformHeightOrSubspace.scaled_adjoint_product_nonneg Siegel2.uniformHeightOrSubspace.nonvanishing_short_word Siegel2.uniformHeightOrSubspace.exists_torsion_mul_eval_ne_zero G p _ A K hA hy'
+  obtain ⟨w, hw, hs⟩ := Siegel2.uniformHeightOrSubspace.scaled_adjoint_product_nonneg Siegel2.uniformHeightOrSubspace.nonvanishing_short_word Siegel2.uniformHeightOrSubspace.common_nonvanishing_element G p _ A K hA hy'
   set ℓ := ((K + 1) ^ Fintype.card p + 1) ^ Fintype.card p with hℓ
   have hB1 : (1 : ℝ) ≤ B := by linarith
   have hB' : 2 ≤ B ^ (ℓ + 1) := hB.trans (le_self_pow₀ hB1 (Nat.succ_ne_zero _))

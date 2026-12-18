@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a level function as a weighted box sum of interval model generators over a finite
-parameter set, and the complementary level function given by weighted digit sums of one
-minus window indicators.
+Defines two LevelFunction constructions, weightedGeneratorSum as the coneSum of
+a (l, k) • (T l).G (k + 1) over Λ × Fin n and complementWindowLevel as
+weightedDigitConeSum with weight 1 - ∑ l ∈ Λ, windowIndicator η l.
 -/
 
 module

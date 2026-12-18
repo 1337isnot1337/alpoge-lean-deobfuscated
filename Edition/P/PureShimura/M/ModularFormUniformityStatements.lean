@@ -81,18 +81,18 @@ def existsGradedFamily : Prop := ∀ D₀ m ρ ψ a z t₀ e, isIrreducibleDatum
           HasBoundedRepresentative ((X + B' + M + k + 2) ^ c) fun o : Option (Fin r) => o.elim (fr i l y ^ k) (φ · y)
 def modularFormSpanningBound : Prop := ∀ n w₀, 0 < w₀ → ∃ c : ℕ, ∀ (D : Datum2) (X M : ℕ), D.n ≤ n → isIrreducibleDatum D → |(killingMatrix2 D.L ℤ).det| ≤ X → 0 < M → 3 ∣ M →
   M ≤ X → ∃ w r, 0 < w ∧ w₀ ∣ w ∧ w + r ≤ (X + 2) ^ c ∧ ∃ z : Vec2 D.n ℝ → Fin r → ℂ,
-    (∀ f, D.hFLe3 M w f ↔ ∃ f' ∈ Submodule.span ℂ (Set.range fun i y => z y i), Set.EqOn f f' D.X) ∧
-    (∀ y ∈ D.X, ∀ y' ∈ D.X, Siegel2.Orthogonal2 (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y) ∧
+    (∀ f, D.IsAutomorphicForm M w f ↔ ∃ f' ∈ Submodule.span ℂ (Set.range fun i y => z y i), Set.EqOn f f' D.X) ∧
+    (∀ y ∈ D.X, ∀ y' ∈ D.X, Siegel2.NonzeroScalarProportional (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y) ∧
     (∀ y, D.LocalModelGrowth y → ∀ s : ℂ, (∀ i, deriv (fun t => z (y t) i) 0 = s * z (y 0) i) →
-      ∀ i, deriv (fun t => D.co D.y₀ (y t) i) 0 = 0) ∧ ∀ k, (∀ f, D.hFLe3 M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) ∧
-      ∀ (j : ℕ) (f : Fin j → Vec2 D.n ℝ → ℂ), (∀ i, D.hFLe3 M (w * k) (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) →
+      ∀ i, deriv (fun t => D.co D.y₀ (y t) i) 0 = 0) ∧ ∀ k, (∀ f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) ∧
+      ∀ (j : ℕ) (f : Fin j → Vec2 D.n ℝ → ℂ), (∀ i, D.IsAutomorphicForm M (w * k) (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) →
         j ≤ (X + 2) ^ c * (k + 1) ^ complexDimension2 D.L D.y₀
 def boundedHeightBasis (S : Scheme2) : Prop := ∀ D₀ m ρ ψ a z t₀ e, isIrreducibleDatum D₀ → Pair D₀ m ρ ψ a z t₀ e → ApproxStatement D₀ → ∀ n, ∃ c w₀ : ℕ, 0 < w₀ ∧
-  ∀ D ι X t M w, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → ExponentVector D ι t₀ t → 0 < M → 3 ∣ M → 0 < w → w₀ ∣ w → (∃ f, D.hFLe3 M w f ∧
+  ∀ D ι X t M w, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → ExponentVector D ι t₀ t → 0 < M → 3 ∣ M → 0 < w → w₀ ∣ w → (∃ f, D.IsAutomorphicForm M w f ∧
     ∃ y ∈ D.X, f y ≠ 0) → ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ), scaledOrbitSet D M w ((S.C D).θ M) z ∧
       LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧
       (∀ B l y, HasCompatibleGaloisLift D B (t 0) l → reindexRat l y = y → SubFamily D B y → z y ≠ 0 → HasBoundedRepresentative ((X + M + w + B + 2) ^ c) (z y)) ∧
-      ∀ k f, D.hFLe3 M k f → (∀ l y, HasCompatibleGaloisLift D ((X + M + k + 2) ^ c) (t 0) l → reindexRat l y = y → SubFamily D ((X + M + k + 2) ^ c) y → f y = 0) →
+      ∀ k f, D.IsAutomorphicForm M k f → (∀ l y, HasCompatibleGaloisLift D ((X + M + k + 2) ^ c) (t 0) l → reindexRat l y = y → SubFamily D ((X + M + k + 2) ^ c) y → f y = 0) →
         ∀ y ∈ D.X, f y = 0
 
 end PureShimura2.W

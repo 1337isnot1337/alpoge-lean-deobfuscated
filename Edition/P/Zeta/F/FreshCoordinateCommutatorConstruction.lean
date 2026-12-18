@@ -112,22 +112,22 @@ def shiftPerm (x : G) (n : CoordSlot) : Equiv.Perm (Fin (SizedIndex.size n)) :=
 
 theorem fresh_coordinate_perm_eq_one (x : G) {n : CoordSlot} (h : n ∉ freshBlock G F s) : shiftPerm F s hs hf x n = 1 := dif_neg h
 
-def shearMatrix (a : SampleDomain → G) (ha : ∀ ω ω', (∀ n ∉ freshBlock G F s, ω n = ω' n) → a ω = a ω') : Equiv.Perm SampleDomain :=
+def freshShearPerm (a : SampleDomain → G) (ha : ∀ ω ω', (∀ n ∉ freshBlock G F s, ω n = ω' n) → a ω = a ω') : Equiv.Perm SampleDomain :=
   conditionalCoordinatePerm (freshBlock G F s) (fun ω => shiftPerm F s hs hf (a ω)) (fun _ _ hn => fresh_coordinate_perm_eq_one F s hs hf _ hn)
     (fun ω ω' h => congrArg (shiftPerm F s hs hf) (ha ω ω' h))
 
 variable {a : SampleDomain → G} {ha : ∀ ω ω', (∀ n ∉ freshBlock G F s, ω n = ω' n) → a ω = a ω'}
 
-theorem coordinate_action_apply (ω : SampleDomain) (n : CoordSlot) : shearMatrix F s hs hf a ha ω n = shiftPerm F s hs hf (a ω) n (ω n) := rfl
+theorem coordinate_action_apply (ω : SampleDomain) (n : CoordSlot) : freshShearPerm F s hs hf a ha ω n = shiftPerm F s hs hf (a ω) n (ω n) := rfl
 
 theorem fresh_shear_symm_apply (ω : SampleDomain) (n : CoordSlot) :
-    (shearMatrix F s hs hf a ha).symm ω n = (shiftPerm F s hs hf (a ω) n).symm (ω n) := rfl
+    (freshShearPerm F s hs hf a ha).symm ω n = (shiftPerm F s hs hf (a ω) n).symm (ω n) := rfl
 
-theorem fresh_shear_apply_of_not_mem (ω : SampleDomain) {n : CoordSlot} (h : n ∉ freshBlock G F s) : shearMatrix F s hs hf a ha ω n = ω n :=
+theorem fresh_shear_apply_of_not_mem (ω : SampleDomain) {n : CoordSlot} (h : n ∉ freshBlock G F s) : freshShearPerm F s hs hf a ha ω n = ω n :=
   coordinate_perm_apply_of_not_mem ω h
 
 theorem read_fresh_block_shear (ω : SampleDomain) (α : G) :
-    transferCoord F s hs (shearMatrix F s hs hf a ha ω) α = transferCoord F s hs ω α * hf (a ω - α) := by
+    transferCoord F s hs (freshShearPerm F s hs hf a ha ω) α = transferCoord F s hs ω α * hf (a ω - α) := by
   simp only [transferCoord, coordinate_action_apply, shiftPerm, dif_pos (fresh_index_mem_block F s α), Equiv.permCongr_apply, Equiv.symm_symm,
     Equiv.apply_symm_apply, Equiv.coe_mulRight, decode_fresh_index]
 
@@ -185,8 +185,8 @@ theorem exists_commutator_of_disjoint_renamings {I J I' : Finset CoordSlot} (hIJ
   have hA1 : ∀ ω ω', (∀ n ∉ K, ω n = ω' n) → a₁ ω = a₁ ω' := fun ω ω' h => by
     simp only [a₁]
     rw [hAInvariantOnK ω ω' h, hTDependsOnI fun i hi => h i fun hk => hKI i hk hi]
-  let β := shearMatrix F s hs hf A hAInvariantOnK
-  let β' := shearMatrix F s hs hf a₁ hA1
+  let β := freshShearPerm F s hs hf A hAInvariantOnK
+  let β' := freshShearPerm F s hs hf a₁ hA1
   let Φ : SampleDomain → Equiv.Perm (BlockValues I') := fun ω => transferCoord F s hs ω (A ω)
   have hΦ : ∀ ω ω', (∀ n ∉ I', ω n = ω' n) → Φ ω = Φ ω' := fun ω ω' h => by
     simp only [Φ]

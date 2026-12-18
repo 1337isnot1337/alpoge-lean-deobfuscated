@@ -1,6 +1,9 @@
 /- Reading edition
-Derives a monic homogeneous relation from valuation inequalities and bounds the
-transcendence degree of a homogeneous prime quotient with no nonzero linear relations.
+Derives a monic homogeneous relation from valuation inequalities. For a
+homogeneous prime quotient with no nonzero linear relations it shows the
+transcendence degree has the form kappa + 1 for some positive kappa.
+Warning: `FinSuccPolynomial` is the polynomial ring type in the second statement. It is
+not a hypothesis and states no inequality.
 -/
 
 import P.AdditionalResults.V.ValuationsFieldDegreesAndSpecialization
@@ -15,7 +18,7 @@ set_option linter.deprecated false
 
 namespace CanonicalHeights2.P.HomogeneousCoordinateChanges
 open MvPolynomial hiding funext
-open Filter BoundContext E291425 Matrix DerivationHeights
+open Filter BoundContext ArithmeticBackground Matrix DerivationHeights
 noncomputable section
 variable {K L τ : Type} [Field K] [Field L] [Algebra K L] {M : ℕ}
 
@@ -41,18 +44,18 @@ theorem exists_monic_relation_of_val_bound [Fintype τ] {x : τ → L} {a : L} (
   simp only [mul_pow, ← Polynomial.C_pow, Polynomial.coeff_add, Polynomial.finset_sum_coeff, ← mul_assoc, Polynomial.coeff_mul_X_pow',
     Fin.is_le', le_refl, if_true, Polynomial.coeff_mul_C, MinpolyAux.upperRay_coeff, Nat.sub_self, Polynomial.coeff_C_zero, Polynomial.coeff_zero] at this
   exact this
-theorem trdeg_eq_succ_of_no_linear_relations {k : Type} [Field k] [IsAlgClosed k] {I : Ideal (hFLe3 M k)} [I.IsPrime] (h : Hom I) (m : 1 ≤ M)
+theorem trdeg_eq_succ_of_no_linear_relations {k : Type} [Field k] [IsAlgClosed k] {I : Ideal (FinSuccPolynomial M k)} [I.IsPrime] (h : Hom I) (m : 1 ≤ M)
     (l : ∀ P ∈ I, P.IsHomogeneous 1 → P = 0) (r : ∀ P, (∀ z : _ → k, I ≤ defectIdeal k z → eval z P = 0) → P ∈ I) :
-    ∃ κ : ℕ, 0 < κ ∧ Algebra.trdeg k (hFLe3 M k ⧸ I) = (κ + 1 : ℕ) := by
+    ∃ κ : ℕ, 0 < κ ∧ Algebra.trdeg k (FinSuccPolynomial M k ⧸ I) = (κ + 1 : ℕ) := by
   have x0 : X 0 ∉ I := fun a => X_ne_zero _ (l _ a (isHomogeneous_X _ _))
   replace r : ∀ P, (∀ z : _ → k, z ≠ 0 ∧ I ≤ defectIdeal k z → eval z P = 0) → P ∈ I := fun P a => (Ideal.IsPrime.mem_or_mem ‹_› (r (P * X 0)
     fun z b => (eq_or_ne z 0).elim (fun e => by simp [e]) fun e => by rw [map_mul, a z ⟨e, b⟩, zero_mul])).resolve_right x0
-  have e : IntegralChangeOfBasis.transfer_coefficient_sum_vanishing {z | z ≠ 0 ∧ I ≤ defectIdeal k z} = I :=
+  have e : IntegralChangeOfBasis.coneVanishingIdeal {z | z ≠ 0 ∧ I ≤ defectIdeal k z} = I :=
     le_antisymm (fun P a => r P fun z b => IntegralChangeOfBasis.eval_eq_zero_of_mem_cone_ideal a b) fun P a => IntegralChangeOfBasis.mem_homogeneousVanishing_iff.2 fun z b c => Homogeneous3.ideal_le_smul_of_homogeneous h b.2 c a
   rw [← e]
   refine IntegralChangeOfBasis.dim (fun _ a => a.1) fun ⟨T, t, u⟩ => ?_
   have n : Fin.last M ≠ 0 := fun z => by have := congrArg Fin.val z; simp at this; omega
-  have g : ∀ y : Fin (M + 1) → k, (X (Fin.last M) - C (y (Fin.last M) / y 0) * X 0 : hFLe3 M k).IsHomogeneous 1 := fun y =>
+  have g : ∀ y : Fin (M + 1) → k, (X (Fin.last M) - C (y (Fin.last M) / y 0) * X 0 : FinSuccPolynomial M k).IsHomogeneous 1 := fun y =>
     (isHomogeneous_X _ _).sub ((isHomogeneous_X _ 0).C_mul _)
   obtain ⟨y, -, v⟩ := Ideal.IsPrime.prod_mem_iff.1 ((Ideal.IsPrime.mem_or_mem ‹_› (r (X 0 * ∏ y ∈ t.toFinset,
     (X (Fin.last M) - C (y (Fin.last M) / y 0) * X 0)) fun z a => by

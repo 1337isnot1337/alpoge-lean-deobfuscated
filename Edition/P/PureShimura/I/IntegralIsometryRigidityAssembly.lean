@@ -71,7 +71,7 @@ theorem mulVec_eq_self_of_integral_isometry {Q : SquareMatrix n ℝ} (hQ : Q.Pos
   rw [hCoeffEq, Real.norm_eq_abs, ← Int.cast_abs, ← Int.cast_one, Int.cast_lt, Int.abs_lt_one_iff] at this
   rw [hCoeffEq, this, Int.cast_zero, Pi.zero_apply]
 
-theorem algebraic_integer_galois_of_inputs2 (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) : F.hTwoLeC := by
+theorem level_three_stabilizer_fixes_lie_center_of_inputs (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) : F.hTwoLeC := by
   intro D U y β hβ t e
   obtain ⟨a, cg⟩ := ((lv D 3).1 β).1 hβ
   obtain ⟨n1, hFixSpec, -, -, t1⟩ := map_arithmeticAction2 D D _ U y ((lv D 3).2 β a) t.1

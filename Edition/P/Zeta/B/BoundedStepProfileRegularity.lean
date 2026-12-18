@@ -24,38 +24,38 @@ theorem measurable_toBoundedStep3 (P : WeightSystem) (h η : ℝ) (j : ℕ) : Me
     (Int.measurable_ceil.comp ((Real.measurable_log.comp (measurable_id.div_const h)).div_const η))
 
 theorem indicatorStep_le_one2 (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem toBoundedStep_antitone (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η (j + 1) μ ≤ WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η (j + 1) μ ≤ WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> first | omega | simp
 
 theorem toBoundedStep_eq_zero_of_le (g : ℤ → ℕ) (h η : ℝ) {j : ℕ} (hj : ∀ t, g t ≤ j) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ = 0 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ = 0 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs with h1 h2
   · exact absurd h2 (not_lt.2 (hj _))
   · rfl
   · rfl
 
 theorem totalIndicatorProfile_eq_sum {N n : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (t : Fin N) (j : ℕ) (μ : ℝ) :
-    totalIndicatorProfile (n := n) f h η t j μ = ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f t k - k') h η j μ := by
+    totalIndicatorProfile (n := n) f h η t j μ = ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f t k - k') h η j μ := by
   simp [totalIndicatorProfile, Finset.sum_apply]
 
 theorem profile_of_height_apply {N n : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (t : Fin N) (j : ℕ) (μ : ℝ) :
     totalIndicatorProfile (n := n) f h η t j μ ≤ n := by
   rw [totalIndicatorProfile_eq_sum]
-  calc ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f t k - k') h η j μ
+  calc ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f t k - k') h η j μ
       ≤ ∑ idx10 : Fin n, (1 : ℝ≥0) := Finset.sum_le_sum fun _ _ => indicatorStep_le_one2 _ _ _ _ _
     _ = n := by simp
 
 theorem shiftedProfile_support_le {N n M k : ℕ} {f : Fin N → ℤ → ℕ} {β₀ h η : ℝ} (hh : 0 < h) (hη : 0 < η)
     (β : Fin N × Fin n × Fin M) (hAdmissible22 : isAdmissibleProfile β₀ η k (f β.1)) (hβ₀ : β₀ ≤ 1 / 100) (j : ℕ) (μ : ℝ)
     (hNonzero : profile2 f h η β j μ ≠ 0) : 0 < μ ∧ μ ≤ 3 * h := by
-  unfold profile2 WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate at hNonzero
+  unfold profile2 WeightSystem.toBoundedStep WeightSystem.indicatorBelow at hNonzero
   split_ifs at hNonzero with hμ hj
   · refine ⟨hμ, ?_⟩
     have hft : f β.1 (⌈Real.log (μ / h) / η⌉ - 1) ≠ 0 := by
@@ -114,7 +114,7 @@ theorem tiltedWeights_decreasing {ω : PrimeWeights2} {n k N M r : ℕ} {f : Fin
   · unfold tiltedProfileWeights tiltedStageWeights
     have hBetaValMeasurable : Measurable (totalIndicatorProfile (n := k) f h η β.1 m) := by
       have : totalIndicatorProfile (n := k) f h η β.1 m =
-          fun μ => ∑ k' : Fin k, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun t => f β.1 t - k') h η m μ := by
+          fun μ => ∑ k' : Fin k, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun t => f β.1 t - k') h η m μ := by
         funext μ
         exact totalIndicatorProfile_eq_sum _ _ _ _ _ _
       rw [this]

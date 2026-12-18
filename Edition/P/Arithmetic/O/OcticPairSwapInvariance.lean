@@ -71,11 +71,11 @@ theorem swap_pairs_swap_pairs5 (a : Fin 4 → F) : swapPairs3 (swapPairs3 a) = a
   funext i; fin_cases i <;> rfl
 
 omit [Field F] in
-theorem orient_swap_pairs (s : Bool) (a : Fin 4 → F) : homogeneous_vanish_of_generic s (swapPairs3 a) = homogeneous_vanish_of_generic (!s) a := by
-  cases s <;> simp [homogeneous_vanish_of_generic, swap_pairs_swap_pairs5]
+theorem orient_swap_pairs (s : Bool) (a : Fin 4 → F) : swapPairsIf s (swapPairs3 a) = swapPairsIf (!s) a := by
+  cases s <;> simp [swapPairsIf, swap_pairs_swap_pairs5]
 
-theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : n746359 w (swapPairs3 a) = n746359 w a := by
-  unfold n746359
+theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : supCoordValuation w (swapPairs3 a) = supCoordValuation w a := by
+  unfold supCoordValuation
   apply le_antisymm
   · refine Finset.sup_le fun i _ => ?_
     fin_cases i
@@ -95,8 +95,8 @@ def swapIndex (i : Fin 4) : Fin 4 := ![2, 3, 0, 1] i
 theorem minor_swap_pairs (a : Fin 4 → F) (i j : Fin 4) : derivativeBracket D (swapPairs3 a) i j = derivativeBracket D a (swapIndex i) (swapIndex j) := by
   fin_cases i <;> fin_cases j <;> rfl
 
-theorem normalized_minor_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : f670928 D w (swapPairs3 a) = f670928 D w a := by
-  unfold f670928
+theorem normalized_minor_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : normalizedBracketSup D w (swapPairs3 a) = normalizedBracketSup D w a := by
+  unfold normalizedBracketSup
   rw [coordinate_sup_swap_pairs]
   congr 1
   apply le_antisymm
@@ -112,11 +112,11 @@ theorem normalized_minor_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) :
       (Finset.mem_univ (swapIndex q.1, swapIndex q.2))
 
 theorem minimum_pair_ratio_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : pairMaxRatio w (swapPairs3 a) = pairMaxRatio w a := by
-  show min (max (w (a 2)) (w (a 3))) (max (w (a 0)) (w (a 1))) / n746359 w (swapPairs3 a) = _
+  show min (max (w (a 2)) (w (a 3))) (max (w (a 0)) (w (a 1))) / supCoordValuation w (swapPairs3 a) = _
   rw [coordinate_sup_swap_pairs, min_comm]; rfl
 
-theorem normalized_pair_minor_max_swap_pairs2 (w : Valuation F Γ) (a : Fin 4 → F) : o153732 D w (swapPairs3 a) = o153732 D w a := by
-  show max (w (derivativeBracket D a 2 3)) (w (derivativeBracket D a 0 1)) / n746359 w (swapPairs3 a) ^ 2 = _
+theorem normalized_pair_minor_max_swap_pairs2 (w : Valuation F Γ) (a : Fin 4 → F) : twoPairBracketMax D w (swapPairs3 a) = twoPairBracketMax D w a := by
+  show max (w (derivativeBracket D a 2 3)) (w (derivativeBracket D a 0 1)) / supCoordValuation w (swapPairs3 a) ^ 2 = _
   rw [coordinate_sup_swap_pairs, max_comm]; rfl
 
 theorem unit_b_swap_pairs {a : Fin 4 → F} (h : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) :
@@ -125,8 +125,8 @@ theorem unit_b_swap_pairs {a : Fin 4 → F} (h : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a
   linear_combination -h
 
 theorem normalized_octic_diff_swap_pairs2 (w : Valuation F Γ) {a : Fin 4 → F} (h : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) :
-    o097893 w (swapPairs3 a) = o097893 w a := by
-  unfold o097893; rw [unit_b_swap_pairs h, coordinate_sup_swap_pairs]
+    normalizedOcticDifference w (swapPairs3 a) = normalizedOcticDifference w a := by
+  unfold normalizedOcticDifference; rw [unit_b_swap_pairs h, coordinate_sup_swap_pairs]
 
 theorem lam_swap_pairs (a : Fin 4 → F) : lam D (swapPairs3 a) = -lam D a := by
   show (a 1 * D (a 3) - a 3 * D (a 1)) / (a 3 * a 1) =
@@ -138,8 +138,8 @@ theorem admissible_pair_bounds_swap_pairs {w : Valuation F Γ} {δ : F → F} {a
   obtain ⟨s, h1, h2, h3⟩ := h
   refine ⟨!s, ?_, ?_, ?_⟩ <;> rwa [orient_swap_pairs, Bool.not_not]
 
-theorem normalized_field_swap_pairs {S : DirectionalValuationSystem 2 K F D} {a : Fin 4 → F} {L : Γ} (h : normalizedField S a L) :
-    normalizedField S (swapPairs3 a) L := by
+theorem normalized_field_swap_pairs {S : DirectionalValuationSystem 2 K F D} {a : Fin 4 → F} {L : Γ} (h : HasCommonMinorBoundAndLamApprox S a L) :
+    HasCommonMinorBoundAndLamApprox S (swapPairs3 a) L := by
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, fun d => ?_, fun e1 e2 => ?_⟩
   · rw [← h1]; simp only [pairNormalizedMinorBound, normalized_minor_sup_swap_pairs, minimum_pair_ratio_swap_pairs]
@@ -152,7 +152,7 @@ theorem normalized_field_swap_pairs {S : DirectionalValuationSystem 2 K F D} {a 
     exact hκ
 
 theorem first_pair_values_eq_of_unitB_ne {w : Valuation F Γ} {a : Fin 4 → F}
-    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hb : o097893 w a ≠ pairMaxRatio w a ^ 8) :
+    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hb : normalizedOcticDifference w a ≠ pairMaxRatio w a ^ 8) :
     w (a 0) = w (a 1) := by
   by_contra hNonzero
   have hValNe : w (a 0 ^ 8) ≠ w (-(a 1 ^ 8)) := by
@@ -179,7 +179,7 @@ theorem first_pair_values_eq_of_unitB_ne {w : Valuation F Γ} {a : Fin 4 → F}
     push Not at h
     exact absurd (hbe ▸ hUnitBLe) (not_le.mpr (pow_lt_pow_left₀ h zero_le (by norm_num)))
   apply hb
-  unfold o097893 pairMaxRatio
+  unfold normalizedOcticDifference pairMaxRatio
   rw [hbe, min_eq_left hle, div_pow]
 
 theorem valuation_delta_one_le_two3 {w : Valuation F Γ} {δ : F → F} (hap : IsApproximateDerivation2 2 w δ) : w (δ 1) ≤ w 2 := by
@@ -281,11 +281,11 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
     (hw : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
     (hNonzero : ∀ i, a i ≠ 0) (hbe : octicDifference a ≠ 0) (hp : derivativeBracket D a 0 1 ≠ 0) (hDataZ : AdmissiblePairBounds D w δ a X)
     (hFirstPairEq : w (a 0) = w (a 1)) (h23 : w (a 2) = w (a 3)) (hle : w (a 0) ≤ w (a 2))
-    (hb : o097893 w a ≠ pairMaxRatio w a ^ 8) : w (weightedSymbol D δ (swapPairs3 a) - weightedSymbol D δ a) < X := by
+    (hb : normalizedOcticDifference w a ≠ pairMaxRatio w a ^ 8) : w (weightedSymbol D δ (swapPairs3 a) - weightedSymbol D δ a) < X := by
   have hwa : ∀ i, w (a i) ≠ 0 := fun i => (Valuation.ne_zero_iff _).mpr (hNonzero i)
   have hTwoNe : w 2 ≠ 0 := (Valuation.ne_zero_iff _).mpr two_ne_zero
-  have hN : n746359 w a = w (a 2) := by
-    unfold n746359
+  have hN : supCoordValuation w a = w (a 2) := by
+    unfold supCoordValuation
     apply le_antisymm
     · refine Finset.sup_le fun i _ => ?_
       fin_cases i
@@ -296,11 +296,11 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
     · exact Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ 2)
   have hDegScale : pairMaxRatio w a = w (a 0 / a 2) := by
     unfold pairMaxRatio; rw [← hFirstPairEq, ← h23, max_self, max_self, min_eq_left hle, hN, map_div₀]
-  have hem : e721402 w a = w (a 0 / a 2) := by unfold e721402; rw [← hFirstPairEq, max_self, hN, map_div₀]
-  have hNormOne : e721402 w (swapPairs3 a) = 1 := by
-    show max (w (a 2)) (w (a 3)) / n746359 w (swapPairs3 a) = 1
+  have hem : firstPairMaxRatio w a = w (a 0 / a 2) := by unfold firstPairMaxRatio; rw [← hFirstPairEq, max_self, hN, map_div₀]
+  have hNormOne : firstPairMaxRatio w (swapPairs3 a) = 1 := by
+    show max (w (a 2)) (w (a 3)) / supCoordValuation w (swapPairs3 a) = 1
     rw [coordinate_sup_swap_pairs, hN, ← h23, max_self, div_self (hwa 2)]
-  have hnb : o097893 w a = w (octicDifference a / a 2 ^ 8) := by unfold o097893; rw [hN, map_div₀, map_pow]
+  have hnb : normalizedOcticDifference w a = w (octicDifference a / a 2 ^ 8) := by unfold normalizedOcticDifference; rw [hN, map_div₀, map_pow]
   have hc0 : w (a 0 / a 2) ≠ 0 := by rw [map_div₀]; exact div_ne_zero (hwa 0) (hwa 2)
   have hRatioLe2 : w (octicDifference a / a 2 ^ 8) ≤ w (a 0 / a 2) ^ 8 := by
     simp only [map_div₀, map_pow, div_pow]
@@ -318,23 +318,23 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
   have hComboNe2 : w (derivativeBracket D a 0 1) ≠ 0 := (Valuation.ne_zero_iff _).mpr hp
   have hqw : w (derivativeBracket D a q.1 q.2) ≠ 0 := fun h0 => hComboNe2 (le_antisymm ((hmax 0 1).trans h0.le) zero_le)
   have hComboNe : derivativeBracket D a q.1 q.2 ≠ 0 := (Valuation.ne_zero_iff _).mp hqw
-  have hep : f670928 D w a = w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) := by
-    unfold f670928; rw [hq, hN, map_div₀, map_pow]
+  have hep : normalizedBracketSup D w a = w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) := by
+    unfold normalizedBracketSup; rw [hq, hN, map_div₀, map_pow]
   obtain ⟨s, hR, hz, -⟩ := hDataZ
-  have hInvariant : f670928 D w (homogeneous_vanish_of_generic s a) = f670928 D w a ∧ o097893 w (homogeneous_vanish_of_generic s a) = o097893 w a ∧
-      o153732 D w (homogeneous_vanish_of_generic s a) = o153732 D w a ∧ e721402 w (homogeneous_vanish_of_generic s a) = w (a 0 / a 2) := by
+  have hInvariant : normalizedBracketSup D w (swapPairsIf s a) = normalizedBracketSup D w a ∧ normalizedOcticDifference w (swapPairsIf s a) = normalizedOcticDifference w a ∧
+      twoPairBracketMax D w (swapPairsIf s a) = twoPairBracketMax D w a ∧ firstPairMaxRatio w (swapPairsIf s a) = w (a 0 / a 2) := by
     cases s
     · exact ⟨rfl, rfl, rfl, hem⟩
     · refine ⟨normalized_minor_sup_swap_pairs _ _, normalized_octic_diff_swap_pairs2 _ heq, normalized_pair_minor_max_swap_pairs2 _ _, ?_⟩
       have hR' : IsAdmissibleBlock D w δ (swapPairs3 a) := hR
       unfold IsAdmissibleBlock at hR'
       rw [if_neg (by rw [hNormOne]; exact lt_irrefl _), swap_pairs_swap_pairs5] at hR'
-      show e721402 w (swapPairs3 a) = _
+      show firstPairMaxRatio w (swapPairs3 a) = _
       rw [hNormOne, ← hem, hR'.1]
   obtain ⟨hs1, hsMid, hAuxBound3, hsAux⟩ := hInvariant
   unfold primaryBoundSquared at hz
-  have hpos : p531163 D w (homogeneous_vanish_of_generic s a) ≤ X ^ 2 := hz ▸ le_max_of_le_left (le_max_right _ _)
-  have hSqLe : (o153732 D w a * f670928 D w a) ^ 2 ≤ X ^ 2 := by
+  have hpos : octicPairingBoundTerm D w (swapPairsIf s a) ≤ X ^ 2 := hz ▸ le_max_of_le_left (le_max_right _ _)
+  have hSqLe : (twoPairBracketMax D w a * normalizedBracketSup D w a) ^ 2 ≤ X ^ 2 := by
     rw [← hs1, ← hAuxBound3]; exact hz ▸ le_max_of_le_left (le_max_left _ _)
   have h4 : w 4 < 1 := (valuation_four_eight_le_two hw).1.trans_lt hw
   obtain ⟨m, hm0, hmw, hmLt⟩ : ∃ m : F, m ≠ 0 ∧
@@ -346,9 +346,9 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
       · rw [map_mul, map_pow]
         exact mul_lt_of_lt_one_left (pow_pos (zero_lt_iff.mpr hc0) 8) h4
     · exact ⟨octicDifference a / a 2 ^ 8, div_ne_zero hbe (pow_ne_zero _ (hNonzero 2)), (max_eq_left h).symm, hlt⟩
-  have hValEq : p531163 D w (homogeneous_vanish_of_generic s a) = w ((derivativeBracket D a q.1 q.2 / a 2 ^ 2) ^ 4 * (octicDifference a / a 2 ^ 8) ^ 2 /
+  have hValEq : octicPairingBoundTerm D w (swapPairsIf s a) = w ((derivativeBracket D a q.1 q.2 / a 2 ^ 2) ^ 4 * (octicDifference a / a 2 ^ 8) ^ 2 /
       ((a 0 / a 2) ^ 4 * m)) := by
-    unfold p531163; rw [hs1, hsMid, hsAux, hep, hnb, ← hmw]; simp only [map_mul, map_div₀, map_pow]
+    unfold octicPairingBoundTerm; rw [hs1, hsMid, hsAux, hep, hnb, ← hmw]; simp only [map_mul, map_div₀, map_pow]
   have hh : a 1 / a 3 ≠ 0 := div_ne_zero (hNonzero 1) (hNonzero 3)
   have hg : octicDifference a / a 3 ^ 8 ≠ 0 := div_ne_zero hbe (pow_ne_zero _ (hNonzero 3))
   have hAux := approx_log_derivative_mul_inv_pow hap hw hg hh
@@ -409,22 +409,22 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
     have hp0 : 0 < w (derivativeBracket D a 0 1 / a 2 ^ 2) * w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) := by
       refine zero_lt_iff.mpr (mul_ne_zero ?_ ?_) <;> rw [map_div₀, map_pow] <;>
         exact div_ne_zero (by assumption) (pow_ne_zero _ (hwa 2))
-    have hnn : w (derivativeBracket D a 0 1 / a 2 ^ 2) ≤ o153732 D w a := by
-      unfold o153732
+    have hnn : w (derivativeBracket D a 0 1 / a 2 ^ 2) ≤ twoPairBracketMax D w a := by
+      unfold twoPairBracketMax
       rw [hN, map_div₀, map_pow, div_eq_mul_inv, div_eq_mul_inv]
       exact mul_le_mul' (le_max_left _ _) le_rfl
-    have hProdLe14 : o153732 D w a * f670928 D w a ≤ X :=
+    have hProdLe14 : twoPairBracketMax D w a * normalizedBracketSup D w a ≤ X :=
       (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).mp hSqLe
     rw [key, map_mul, map_mul]
     calc w (derivativeBracket D a 0 1 / a 2 ^ 2) * w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) * _
         < w (derivativeBracket D a 0 1 / a 2 ^ 2) * w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) :=
           mul_lt_of_lt_one_right hp0 hr
-      _ ≤ o153732 D w a * f670928 D w a := by rw [hep]; exact mul_le_mul' hnn le_rfl
+      _ ≤ twoPairBracketMax D w a * normalizedBracketSup D w a := by rw [hep]; exact mul_le_mul' hnn le_rfl
       _ ≤ X := hProdLe14
 
 theorem weighted_symbol_swap_sub_lt [CharZero F] {w : Valuation F Γ} {δ : F → F} {a : Fin 4 → F} {X : Γ}
     (hw : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hMatched8 : NondegenerateSolution D a) (hDataZ : AdmissiblePairBounds D w δ a X)
-    (hb : o097893 w a ≠ pairMaxRatio w a ^ 8) : w (weightedSymbol D δ (swapPairs3 a) - weightedSymbol D δ a) < X := by
+    (hb : normalizedOcticDifference w a ≠ pairMaxRatio w a ^ 8) : w (weightedSymbol D δ (swapPairs3 a) - weightedSymbol D δ a) < X := by
   have hFirstPairEq := first_pair_values_eq_of_unitB_ne (w := w) hMatched8.eq hb
   have hFermat : (swapPairs3 a) 0 ^ 8 + (swapPairs3 a) 3 ^ 8 = (swapPairs3 a) 1 ^ 8 + (swapPairs3 a) 2 ^ 8 := by
     show a 2 ^ 8 + a 1 ^ 8 = a 3 ^ 8 + a 0 ^ 8
@@ -433,9 +433,9 @@ theorem weighted_symbol_swap_sub_lt [CharZero F] {w : Valuation F Γ} {δ : F �
     first_pair_values_eq_of_unitB_ne (w := w) (a := swapPairs3 a) hFermat (by rw [normalized_octic_diff_swap_pairs2 w hMatched8.eq, minimum_pair_ratio_swap_pairs]; exact hb)
   have hbe : octicDifference a ≠ 0 := sub_ne_zero.mpr hMatched8.off.1
   rcases le_total (w (a 0)) (w (a 2)) with hle | hle
-  · exact symbol_swap_error_lt_of_ordered_pairs hw hap hMatched8.eq hMatched8.ne hbe (hMatched8.exists_nondegenerate_index 0 1 (by decide)) hDataZ hFirstPairEq h23 hle hb
+  · exact symbol_swap_error_lt_of_ordered_pairs hw hap hMatched8.eq hMatched8.ne hbe (hMatched8.bracket_ne_zero 0 1 (by decide)) hDataZ hFirstPairEq h23 hle hb
   · have := symbol_swap_error_lt_of_ordered_pairs (a := swapPairs3 a) hw hap hFermat (fun i => by fin_cases i <;> exact hMatched8.ne _)
-      (by rw [unit_b_swap_pairs hMatched8.eq]; exact hbe) (hMatched8.exists_nondegenerate_index 2 3 (by decide)) (admissible_pair_bounds_swap_pairs hDataZ) h23 hFirstPairEq
+      (by rw [unit_b_swap_pairs hMatched8.eq]; exact hbe) (hMatched8.bracket_ne_zero 2 3 (by decide)) (admissible_pair_bounds_swap_pairs hDataZ) h23 hFirstPairEq
       hle (by rw [normalized_octic_diff_swap_pairs2 w hMatched8.eq, minimum_pair_ratio_swap_pairs]; exact hb)
     rwa [swap_pairs_swap_pairs5, Valuation.map_sub_swap] at this
 
@@ -445,7 +445,7 @@ theorem full_swap_pairs [CharZero F] {w : Valuation F Γ} {δ : F → F} {a : Fi
   obtain ⟨hDataZ, hSnd⟩ := h
   refine ⟨admissible_pair_bounds_swap_pairs hDataZ, ?_⟩
   rw [normalized_octic_diff_swap_pairs2 w hMatched8.eq, minimum_pair_ratio_swap_pairs]
-  by_cases hb : o097893 w a = pairMaxRatio w a ^ 8
+  by_cases hb : normalizedOcticDifference w a = pairMaxRatio w a ^ 8
   · exact Or.inl hb
   right
   rcases hSnd with h | h

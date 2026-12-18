@@ -8,7 +8,7 @@ import P.PureShimura.E.EtaleModPChartsAndFrobeniusStructures
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix MvPowerSeries LatticeModel
 open Lie (isAutomorphismMatrix)
 def automorphyFactorPullback : Prop := ForAllStripData fun {p} e r _ => ∀ m (R R' : Type) [CommRing R] [CommRing R'] (a : LocalAlgebraicChart _ m R) (a' : LocalAlgebraicChart _ m R') (U V : degreeFactor2 p e.W m) N
@@ -19,4 +19,4 @@ def automorphyFactorPullback : Prop := ForAllStripData fun {p} e r _ => ∀ m (R
     (∀ i, IsAlgebraic r.ι.range (F (y (a'.t i)))) → (∀ i j, IsAlgebraic r.ι.range (F (g i j))) →
       PowerOfTwoConstraints π (constantCoeff.comp f) (Set.range y ∪ {u | ∃ i j, u = g i j})
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

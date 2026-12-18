@@ -116,7 +116,7 @@ theorem transition_factor_bounded : (C.eventual_base_mem (.inl A)).HasPoleBound2
   have h2 := (hA.mem_iff_div_pow_mem_pole_space s.σ.chartDegree2 _).1 hmem
   rw [← C.algebraMap_transition_factor A B, chartX, ← map_div₀] at h2
   change algebraMap X.K X.L (C.scaledPolarValue A B) ∈
-    combinedStageValue ((s.σ.chartDegree2 : ℤ) • (principalDivisorOfFunction X.closure2 (algebraMap X.K X.L (C.eventual_base_mem (.inl A)).T))⁻) at h2
+    riemannRochSpace ((s.σ.chartDegree2 : ℤ) • (principalDivisorOfFunction X.closure2 (algebraMap X.K X.L (C.eventual_base_mem (.inl A)).T))⁻) at h2
   set a := P.ord2 (algebraMap X.K X.L (C.eventual_base_mem (.inl A)).T)
   have hMinZeroEq : min 0 a = -max (-a) 0 := by omega
   rcases eq_or_ne (algebraMap X.K X.L (C.scaledPolarValue A B)) 0 with h0 | h0

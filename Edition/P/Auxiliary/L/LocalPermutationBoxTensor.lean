@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the indices, coordinate checks, and local factors of a permutation box tensor and
-derives size and norm bounds from corresponding bounds on its component factors.
+Sums valid-box indicators times two oriented factors to define boxTensor. Binary comparisons
+transfer circuit-size bounds for e < 2^k. Also bounds variable ranges and weighted norms.
 -/
 
 module
@@ -32,7 +32,7 @@ variable {R L : Type} [Fintype R] [Fintype L] {k τ w s : ℕ} (e₁ : Bool × F
   (e₃ : R ↪ Fin w) (A : Bool → (MaskPayloadIndex R w ⊕ Bool × L → F) → LaurentPoly)
 
 def cycleLabel (u : Bool × Fin 3 × Fin k → F) (b i) := binaryEncode fun j => u (b, i, j)
-def finalCost (e : ℕ) (u : Bool × Fin 3 × Fin k → F) : Option (Bool × Bool) → F :=
+def cycleLabelCmp (e : ℕ) (u : Bool × Fin 3 × Fin k → F) : Option (Bool × Bool) → F :=
   (·.elim (indicator2 (cycleLabel u false 0 < e)) fun p => indicator2 (cond p.2 (cycleLabel u false 1 < cycleLabel u p.1 2) (cycleLabel u p.1 2 < cycleLabel u false 1)))
 def selectedLabelBits (u : Bool × Fin 3 × Fin k → F) (s : Bool) (g : F) (i : Fin τ) : F :=
   if g = 1 then Function.extend e₁ (fun q => u (false, cond q.1 1 0, q.2)) 0 i
@@ -50,14 +50,14 @@ def orientedFactor (g g' : F) (m : MaskPayloadIndex R w → F) (x : Bool × L �
   else indicator2 (m = 0 ∧ (fun i => x (false, i)) = fun i => x (true, i))
 def ValidBox (e : ℕ) (c : Option (Bool × Fin τ) → F) (y : BoxRow R × BoxColumn R τ w → F) (u : Bool × Fin 3 × Fin k → F)
     (m : Bool × MaskPayloadIndex R w → F) : Prop :=
-  (∀ p, y p = boxCoord e₁ e₂ e₃ c u m (finalCost e u) p.1 p.2) ∧ CycleLabelStep e (cycleLabel u true) (cycleLabel u false) ∧
+  (∀ p, y p = boxCoord e₁ e₂ e₃ c u m (cycleLabelCmp e u) p.1 p.2) ∧ CycleLabelStep e (cycleLabel u true) (cycleLabel u false) ∧
     (c none ≠ 1 → ∀ p, u (true, p) = u (false, p))
-def branchSpace (e : ℕ) (x : BoxInputIndex τ L ⊕ BoxRow R × BoxColumn R τ w → F) (u : Bool × Fin 3 × Fin k → F) (v : L → F)
+def boxTensorSummand (e : ℕ) (x : BoxInputIndex τ L ⊕ BoxRow R × BoxColumn R τ w → F) (u : Bool × Fin 3 × Fin k → F) (v : L → F)
     (m : Bool × MaskPayloadIndex R w → F) : LaurentPoly :=
   indicator2 (ValidBox e₁ e₂ e₃ e (fun i => x (.inl (.inl i))) (fun p => x (.inr p)) u m) *
-    ∏ s, orientedFactor A (finalCost e u (s, true)) (finalCost e u (s, false)) (fun j => m (s, j))
+    ∏ s, orientedFactor A (cycleLabelCmp e u (s, true)) (cycleLabelCmp e u (s, false)) (fun j => m (s, j))
       fun p => if p.1 = s then x (.inl (.inr p)) else v p.2
-def boxTensor (e : ℕ) (x : BoxInputIndex τ L ⊕ BoxRow R × BoxColumn R τ w → F) : LaurentPoly := ∑ u, ∑ v, ∑ m, branchSpace e₁ e₂ e₃ A e x u v m
+def boxTensor (e : ℕ) (x : BoxInputIndex τ L ⊕ BoxRow R × BoxColumn R τ w → F) : LaurentPoly := ∑ u, ∑ v, ∑ m, boxTensorSummand e₁ e₂ e₃ A e x u v m
 
 lemma orientedFactor_size_bound {ι : Type} [Nonempty ι] (hA : ∀ b, hasSizeBound s (A b)) {g g' : (ι → F) → F} {m : (ι → F) → MaskPayloadIndex R w → F}
     {x : (ι → F) → Bool × L → F} (hg : DependsOnOneCoord g) (hg' : DependsOnOneCoord g') (hm : ∀ j, DependsOnOneCoord (m · j)) (hx : ∀ j, DependsOnOneCoord (x · j)) :
@@ -68,20 +68,20 @@ lemma orientedFactor_size_bound {ι : Type} [Nonempty ι] (hA : ∀ b, hasSizeBo
     (circuit_indicator_eq (fun i => hx (false, i)) fun i => hx (true, i))))
 
 lemma comparison_graph_size_bound {ι : Type} {e : ℕ} (he : e < 2 ^ k) (r : Bool × Fin 3 × Fin k → ι) :
-    hasGraphSizeBound (card (Option (Bool × Bool)) * (5 * k + 1)) fun x : ι → F => finalCost e fun p => x (r p) := by
+    hasGraphSizeBound (card (Option (Bool × Bool)) * (5 * k + 1)) fun x : ι → F => cycleLabelCmp e fun p => x (r p) := by
   let _ := Val.empty2
   have lt : ∀ {a b : (ι ⊕ Option (Bool × Bool) → F) → Fin k → F} o, (∀ i, DependsOnOneCoord (a · i)) → (∀ i, DependsOnOneCoord (b · i)) →
       hasSizeBound (5 * k + 1) fun x => indicator2 (x o = indicator2 (binaryEncode (a x) < binaryEncode (b x))) := fun o a b =>
-    congr_fun2 (Carry2.binary_lt_with_carry k a b (.const 0) (.coord3 o)) fun x => by simp [eq_indicator_iff_one_iff]
+    hasSizeBound_of_pointwise_eq (Carry2.binary_lt_with_carry k a b (.const 0) (.coord3 o)) fun x => by simp [eq_indicator_iff_one_iff]
   have hDependsOnCoord : ∀ b i j, DependsOnOneCoord fun x : ι ⊕ Option (Bool × Bool) → F => x (.inl (r (b, i, j))) := fun _ _ _ => .coord3 _
-  refine congr_fun2 (indicator_forall ?_) fun x => bool_indicator_congr funext_iff
+  refine hasSizeBound_of_pointwise_eq (indicator_forall ?_) fun x => bool_indicator_congr funext_iff
   rintro (_ | ⟨s, _ | _⟩)
-  exacts [congr_fun2 (lt (b := fun _ => binaryDecode k e) _ (hDependsOnCoord false 0) fun _ => .const _) fun x => by rw [binaryEncode_binaryDecode he]; rfl,
+  exacts [hasSizeBound_of_pointwise_eq (lt (b := fun _ => binaryDecode k e) _ (hDependsOnCoord false 0) fun _ => .const _) fun x => by rw [binaryEncode_binaryDecode he]; rfl,
     lt _ (hDependsOnCoord s 2) (hDependsOnCoord false 1), lt _ (hDependsOnCoord false 1) (hDependsOnCoord s 2)]
 
 lemma box_coord_check_size_bound {ι : Type} (rc : Option (Bool × Fin τ) → ι) (tripleCoord : Bool × Fin 3 × Fin k → ι) (pairedCoord : Bool × MaskPayloadIndex R w → ι)
-    (hFlatRep : Option (Bool × Bool) → ι) (o : ι) (p : BoxRow R × BoxColumn R τ w) : hasSizeBound 128 fun x : ι → F => indicator2 (x o =
-      boxCoord e₁ e₂ e₃ (fun i => x (rc i)) (fun i => x (tripleCoord i)) (fun i => x (pairedCoord i)) (fun i => x (hFlatRep i)) p.1 p.2) := by
+    (cmpCoord : Option (Bool × Bool) → ι) (o : ι) (p : BoxRow R × BoxColumn R τ w) : hasSizeBound 128 fun x : ι → F => indicator2 (x o =
+      boxCoord e₁ e₂ e₃ (fun i => x (rc i)) (fun i => x (tripleCoord i)) (fun i => x (pairedCoord i)) (fun i => x (cmpCoord i)) p.1 p.2) := by
   have : Nonempty ι := ⟨o⟩
   have c0 : DependsOnOneCoord fun _ : ι → F => (0 : F) := .const _
   have v : ∀ {f : _ → F}, DependsOnOneCoord f → hasSizeBound 128 fun x => indicator2 (x o = f x) := fun h =>
@@ -126,38 +126,38 @@ lemma boxTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) {e : ℕ} (he : e 
     (fun p => .inl (.inr (.inr (.inr p)))) .inr (.inl (.inl (.inr p))) p
   have idle := indicator_forall fun p : Fin 3 × Fin k => atom_relation (ι := κ) (.coord3 (.inl (.inl (.inl (.inl none)))))
     (.coord3 (tripleCoord (true, p))) (.coord3 (tripleCoord (false, p))) fun a b c => a ≠ 1 → b = c
-  have hBoolApply := prod_uniform fun s : Bool => orientedFactor_size_bound A (ι := κ) hA (.coord3 (.inr (some (s, true))))
+  have hOrientedProd := prod_uniform fun s : Bool => orientedFactor_size_bound A (ι := κ) hA (.coord3 (.inr (some (s, true))))
     (.coord3 (.inr (some (s, false)))) (m := fun x j => x (.inl (.inr (.inr (.inr (s, j)))))) (fun _ => .coord3 _)
     (x := fun x p => if p.1 = s then x (.inl (.inl (.inl (.inr p)))) else x (.inl (.inr (.inr (.inl p.2)))))
     fun p => by split_ifs <;> exact .coord3 _
-  refine of_size_le (congr_fun2 (sum_aux_vars ((comparison_graph_size_bound he fun p => (.inr (.inl p) : ι)).use
-    (((slots.mul h1).mul idle).mul hBoolApply))) fun x => ?_) (by simp; omega)
-  simp only [sum_sum_type_fun, boxTensor, branchSpace]
+  refine of_size_le (hasSizeBound_of_pointwise_eq (sum_aux_vars ((comparison_graph_size_bound he fun p => (.inr (.inl p) : ι)).use
+    (((slots.mul h1).mul idle).mul hOrientedProd))) fun x => ?_) (by simp; omega)
+  simp only [sum_sum_type_fun, boxTensor, boxTensorSummand]
   refine sum_congr rfl fun u _ => sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => ?_
   rw [h2 _ rfl]
   simp only [Sum.elim_inl, Sum.elim_inr, tripleCoord, indicator_mul, ValidBox, and_assoc, forall_comm (β := _ ≠ _)]
 
 variable {D i : ℕ}
-lemma orientedFactor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ norm2 D (A b y) ≤ 2 ^ (2 * s)) (g g' m x) :
-    VarsInRange i (i + 1) (orientedFactor A g g' m x) ∧ norm2 D (orientedFactor A g g' m x) ≤ 2 ^ (2 * s) := by
+lemma orientedFactor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ weightedCoeffNorm D (A b y) ≤ 2 ^ (2 * s)) (g g' m x) :
+    VarsInRange i (i + 1) (orientedFactor A g g' m x) ∧ weightedCoeffNorm D (orientedFactor A g g' m x) ≤ 2 ^ (2 * s) := by
   unfold orientedFactor
   split_ifs
-  exacts [hA .., hA .., ⟨(IsSign.indicator2 _).f670928, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩]
+  exacts [hA .., hA .., ⟨(IsSign.indicator2 _).varsInRange, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩]
 
-lemma norm_sum_assignments_le {B : Type} [Fintype B] {f : (B → F) → LaurentPoly} {n : ℕ} (h : ∀ b, norm2 D (f b) ≤ 2 ^ n) :
-    norm2 D (∑ b, f b) ≤ 2 ^ (card B + n) :=
+lemma norm_sum_assignments_le {B : Type} [Fintype B] {f : (B → F) → LaurentPoly} {n : ℕ} (h : ∀ b, weightedCoeffNorm D (f b) ≤ 2 ^ n) :
+    weightedCoeffNorm D (∑ b, f b) ≤ 2 ^ (card B + n) :=
   (norm_sum_le2 _ _).trans ((sum_le_card_nsmul _ _ _ fun b _ => h b).trans_eq (by simp [pow_add]))
-lemma norm_prod_le_pow {B : Type} [Fintype B] {f : B → LaurentPoly} {n : ℕ} (h : ∀ b, norm2 D (f b) ≤ 2 ^ n) :
-    norm2 D (∏ b, f b) ≤ 2 ^ (card B * n) :=
+lemma norm_prod_le_pow {B : Type} [Fintype B] {f : B → LaurentPoly} {n : ℕ} (h : ∀ b, weightedCoeffNorm D (f b) ≤ 2 ^ n) :
+    weightedCoeffNorm D (∏ b, f b) ≤ 2 ^ (card B * n) :=
   (norm_prod_le _ _).trans ((prod_le_prod₀ (fun _ _ => normOf_nonneg _ _) fun b _ => h b).trans_eq
     (by rw [prod_const, card_univ, ← pow_mul, mul_comm]))
-lemma norm_indicator_mul_le {p : Prop} {a : LaurentPoly} : norm2 D (indicator2 p * a) ≤ norm2 D a :=
+lemma norm_indicator_mul_le {p : Prop} {a : LaurentPoly} : weightedCoeffNorm D (indicator2 p * a) ≤ weightedCoeffNorm D a :=
   norm_mul_le2.trans (mul_le_of_le_one_left (normOf_nonneg _ _) (norm_indicator_le_one _))
 
-lemma boxTensor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ norm2 D (A b y) ≤ 2 ^ (2 * s)) (e x) :
-    VarsInRange i (i + 1) (boxTensor e₁ e₂ e₃ A e x) ∧ norm2 D (boxTensor e₁ e₂ e₃ A e x) ≤ 2 ^ (card (BoxAuxIndex R k w L) + 4 * s) := by
-  refine ⟨.sum2 fun _ _ => .sum2 fun _ _ => .sum2 fun _ _ => (IsSign.indicator2 _).f670928.mul
-    (.abelianProd fun _ _ => (orientedFactor_bounds A hA ..).1), ?_⟩
+lemma boxTensor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ weightedCoeffNorm D (A b y) ≤ 2 ^ (2 * s)) (e x) :
+    VarsInRange i (i + 1) (boxTensor e₁ e₂ e₃ A e x) ∧ weightedCoeffNorm D (boxTensor e₁ e₂ e₃ A e x) ≤ 2 ^ (card (BoxAuxIndex R k w L) + 4 * s) := by
+  refine ⟨.sum2 fun _ _ => .sum2 fun _ _ => .sum2 fun _ _ => (IsSign.indicator2 _).varsInRange.mul
+    (.finset_prod fun _ _ => (orientedFactor_bounds A hA ..).1), ?_⟩
   refine (norm_sum_assignments_le fun _ => norm_sum_assignments_le fun _ => norm_sum_assignments_le fun _ =>
     norm_indicator_mul_le.trans (norm_prod_le_pow fun _ => (orientedFactor_bounds A hA ..).2)).trans_eq ?_
   congr 1

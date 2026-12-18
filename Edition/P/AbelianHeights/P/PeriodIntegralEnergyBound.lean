@@ -302,7 +302,7 @@ theorem integral_sqNorm_le_archSqNorm {g M : ℕ} (hM : 0 < M) {L : Type} [Field
       rfl
     rw [e]
     exact hz
-  have hAe2 := (ae_eval_properties_of_fg_subalgebra hM hτ hVanish33 m.ring m.toAlgebra2).and (ae_all_iff.2 hAeEq)
+  have hAe2 := (ae_eval_properties_of_fg_subalgebra hM hτ hVanish33 m.ring m.ringFinitelyGenerated).and (ae_all_iff.2 hAeEq)
   obtain ⟨v, hVMem, hVAux⟩ := hAe2.exists_mem
   obtain ⟨Z, fibreInterpInt, hSepZ⟩ := hsep
   have hNullUnion : volume (toMeasurable volume vᶜ ∪ toMeasurable volume Z) = 0 := by

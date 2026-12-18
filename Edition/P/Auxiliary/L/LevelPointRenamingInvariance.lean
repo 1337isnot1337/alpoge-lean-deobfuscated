@@ -15,7 +15,7 @@ public import P.Auxiliary.A.AuxiliarySummandShearComparison
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.compat14
+namespace AuxiliaryTheory.GrowthScaleModels.compat14
 open GrowthScale HeightModel Density2
 
 variable {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ] (o : Fin R.n)
@@ -191,4 +191,4 @@ theorem sq_dist_levelPoints_le_of_compatible {P : ℕ → ℕ} (hP : ∀ᶠ i in
   refine sq_dist_auxiliary_sum_le W o d (withinBounds_fin_of_eventually hP) hg.1 hl hV hi ?_
   rw [one_smul]
   exact clean _ (W.singleLevel_mem_range (o := o) hPair r 0) _ (W.singleLevel_mem_range (o := o) hPair r 1)
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.compat14
+end AuxiliaryTheory.GrowthScaleModels.compat14

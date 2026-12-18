@@ -1,6 +1,10 @@
 /- Reading edition
-Defines stage polynomials on enlarged coordinate sets and relates their evaluations to
-integer point data, with inclusion, congruence and coefficient estimates.
+Defines `stagePolynomial` and `primeDefectEvaluation` on prime defect slots. Proves stage slot
+inclusion and monotonicity, evaluation, congruence, and point data stability identities, and
+`errorScale` and `stageScale` estimates. Also includes list filter sum lemmas. Names left
+unchanged: `coordinateDepth_le_n` bounds `defectDepth`, with no coordinate depth.
+`stageScale_one_le` compares `stageScale` values, with no coefficient. `defectIndex`
+binds a composite slot component, not a single index.
 -/
 
 import P.ExplicitBounds.D.DiscreteRuleProofObligations
@@ -12,7 +16,7 @@ namespace ArithBounds.DiscreteRules
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 
-variable [Size2]
+variable [DiscreteGridParameters]
 
 section lists
 
@@ -36,22 +40,22 @@ end lists
 section spec
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
 
-private theorem coordinateDepth_le_n (hn : 0 < n) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) : PrimeDefectBounds.defectDepth ι κ φ n s l
+private theorem coordinateDepth_le_n (hn : 0 < n) (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) : PrimeDefectBounds.defectDepth ι κ φ n s l
     ≤ n := by
-  rcases l with m | c | defectIndex | indexPair2 | u <;> simp [PrimeDefectBounds.defectDepth] <;> omega
+  rcases l with m | c | defectIndex | indexPair | u <;> simp [PrimeDefectBounds.defectDepth] <;> omega
 
 theorem pieceIndex_mem_stageSet (i j : Fin s) (f : φ) :
-    (.inr (.inr (.inl (j, f))) : PrimeDefectBounds.PrimeDefects ι κ φ s) ∈ (PrimeDefectBounds.stageSlots κ i : Finset
-        (PrimeDefectBounds.PrimeDefects ι κ φ s)) := by
+    (.inr (.inr (.inl (j, f))) : PrimeDefectBounds.DefectCoordSlot ι κ φ s) ∈ (PrimeDefectBounds.stageSlots κ i : Finset
+        (PrimeDefectBounds.DefectCoordSlot ι κ φ s)) := by
   simp [PrimeDefectBounds.stageSlots]
 
-theorem stageSet_mono {i j : Fin s} (h : j ≤ i) : (PrimeDefectBounds.stageSlots κ j : Finset (PrimeDefectBounds.PrimeDefects ι
+theorem stageSet_mono {i j : Fin s} (h : j ≤ i) : (PrimeDefectBounds.stageSlots κ j : Finset (PrimeDefectBounds.DefectCoordSlot ι
     κ φ s)) ⊆ PrimeDefectBounds.stageSlots κ i := by
   intro l hl
   rcases l with m | c | defectIndex | ⟨j', m⟩ | u <;> simp [PrimeDefectBounds.stageSlots] at hl ⊢
   exact hl.trans h
 
-theorem baseSet_subset_stageSet (i : Fin s) : (PrimeDefectBounds.relationSlots κ : Finset (PrimeDefectBounds.PrimeDefects ι κ φ s)) ⊆
+theorem baseSet_subset_stageSet (i : Fin s) : (PrimeDefectBounds.relationSlots κ : Finset (PrimeDefectBounds.DefectCoordSlot ι κ φ s)) ⊆
     PrimeDefectBounds.stageSlots κ i := by
   intro l hl
   rcases l with m | c | defectIndex | ⟨j', m⟩ | u
@@ -59,7 +63,7 @@ theorem baseSet_subset_stageSet (i : Fin s) : (PrimeDefectBounds.relationSlots �
 
 def stagePolynomial {d : ℕ} (e : ι ≃ Fin d) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
     (i : Fin s) :
-    PrimeDefectBounds.PrimeDefects ι κ φ s → MvPolynomial (Fin d) ℤ
+    PrimeDefectBounds.DefectCoordSlot ι κ φ s → MvPolynomial (Fin d) ℤ
   | .inl m => X (e m)
   | .inr (.inl c) => rename e (ρ c)
   | .inr (.inr (.inl (j, f))) => rename e (u j f)
@@ -67,7 +71,7 @@ def stagePolynomial {d : ℕ} (e : ι ≃ Fin d) (ρ : κ → MvPolynomial ι �
   | .inr (.inr (.inr (.inr _))) => 0
 
 private def primeDefectEvaluation (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (i : Fin s) (w : ι → ℤ) :
-    PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ
+    PrimeDefectBounds.DefectCoordSlot ι κ φ s → ℤ
   | .inl m => w m
   | .inr (.inl c) => eval w (ρ c)
   | .inr (.inr (.inl (j, f))) => eval w (u j f)
@@ -75,23 +79,23 @@ private def primeDefectEvaluation (ρ : κ → MvPolynomial ι ℤ) (u : ℕ →
   | .inr (.inr (.inr (.inr _))) => 0
 
 theorem eval_stagePolynomial {d : ℕ} (e : ι ≃ Fin d) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
-    (i : Fin s) (w : ι → ℤ) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
+    (i : Fin s) (w : ι → ℤ) (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) :
     eval (fun a => w (e.symm a)) (stagePolynomial e ρ u i l) = primeDefectEvaluation ρ u i w l := by
   rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u' <;> simp only [stagePolynomial, primeDefectEvaluation] <;> (try split_ifs) <;>
     simp [eval_rename, Function.comp_def]
 
 theorem gridPoint_coordinate_eq (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (i : Fin s)
-    (g : ι → Fin (PrimeDefectBounds.tupleGridBound ι n s k + 1)) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
+    (g : ι → Fin (PrimeDefectBounds.tupleGridBound ι n s k + 1)) (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) :
     PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u (.inr (.inr (i, g))) l = primeDefectEvaluation ρ u i
         (fun m => (g m : ℤ)) l := by
   rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u'
   all_goals first
     | rfl
-    | (simp only [conicParam, primeDefectEvaluation]; split_ifs <;> rfl)
+    | (simp only [unusedGridSimpHint, primeDefectEvaluation]; split_ifs <;> rfl)
 
 theorem stageEval_modEq_pointData (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
     (i : Fin s)
-    (hρ : ∀ c, (p : ℤ) ^ n ∣ eval z (ρ c)) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
+    (hρ : ∀ c, (p : ℤ) ^ n ∣ eval z (ρ c)) (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) :
     primeDefectEvaluation ρ u i z l ≡ PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u (.inr (.inl i)) l [ZMOD (p : ℤ) ^
             n] := by
   rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u'
@@ -103,8 +107,8 @@ theorem stageEval_modEq_pointData (z : ι → ℤ) (ρ : κ → MvPolynomial ι 
   · exact Int.ModEq.refl _
 
 theorem pointData_eq_on_earlier_stage (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
-    {i j : Fin s} (h : j ≤ i) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) (hl : l ∈ (PrimeDefectBounds.stageSlots κ j :
-        Finset (PrimeDefectBounds.PrimeDefects ι κ φ s))) :
+    {i j : Fin s} (h : j ≤ i) (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) (hl : l ∈ (PrimeDefectBounds.stageSlots κ j :
+        Finset (PrimeDefectBounds.DefectCoordSlot ι κ φ s))) :
     PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u (.inr (.inl j)) l = PrimeDefectBounds.evaluationTuple (s := s)
         (k := k) n z ρ u (.inr
         (.inl i)) l := by
@@ -114,17 +118,17 @@ theorem pointData_eq_on_earlier_stage (z : ι → ℤ) (ρ : κ → MvPolynomial
     | (simp [PrimeDefectBounds.stageSlots] at hl; simp [PrimeDefectBounds.evaluationTuple, hl, hl.trans h])
 
 theorem pointData_eq_on_baseSet (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
-    (i : Fin s) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) (hl : l ∈ (PrimeDefectBounds.relationSlots κ : Finset
-        (PrimeDefectBounds.PrimeDefects ι κ φ s))) :
+    (i : Fin s) (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) (hl : l ∈ (PrimeDefectBounds.relationSlots κ : Finset
+        (PrimeDefectBounds.DefectCoordSlot ι κ φ s))) :
     PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u (.inl ()) l = PrimeDefectBounds.evaluationTuple (s := s) (k :=
         k) n z ρ u (.inr (.inl i)) l := by
   rcases l with m | c | ⟨j', f⟩ | ⟨j', m⟩ | u' <;> simp [PrimeDefectBounds.relationSlots] at hl <;> rfl
 
 theorem pointData_congruence_of_modEq (hn : 0 < n) {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ}
-    {y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
-        PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ} (hy :
+    {y' : PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
+        PrimeDefectBounds.DefectCoordSlot ι κ φ s → ℤ} (hy :
         PrimeDefectBounds.TupleCongruent p n y' (PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u))
-    {v w : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)} {l : PrimeDefectBounds.PrimeDefects ι κ φ s}
+    {v w : PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k)} {l : PrimeDefectBounds.DefectCoordSlot ι κ φ s}
     (h : PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u v l = PrimeDefectBounds.evaluationTuple (s := s) (k := k)
         n z ρ u w l) :
     y' v l ≡ y' w l [ZMOD (p : ℤ) ^ PrimeDefectBounds.defectDepth ι κ φ n s l] :=
@@ -132,7 +136,7 @@ theorem pointData_congruence_of_modEq (hn : 0 < n) {z : ι → ℤ} {ρ : κ →
 
 end spec
 
-section AuxiliaryResults6
+section StageScaleBounds
 
 private theorem error_scale_pos {k : ℕ} (hk : 1 ≤ k) : 0 < PrimeDefectBounds.errorScale k := by
   have hkRealPos : (0 : ℝ) < k := by exact_mod_cast hk
@@ -147,7 +151,7 @@ private theorem epsilon_div_sq_le_one {k : ℕ} (hk : 1 ≤ k) : PrimeDefectBoun
   rw [div_le_iff₀ (by nlinarith)]
   nlinarith
 
-theorem first_stageCoefficient_le {k s j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) : PrimeDefectBounds.stageScale k s 1 ≤
+theorem stageScale_one_le {k s j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) : PrimeDefectBounds.stageScale k s 1 ≤
     PrimeDefectBounds.stageScale k s j := by
   have hkRealPos : (0 : ℝ) < k := by exact_mod_cast hk
   unfold PrimeDefectBounds.stageScale
@@ -155,6 +159,6 @@ theorem first_stageCoefficient_le {k s j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) : 
   apply mul_le_mul_of_nonneg_left _ (by unfold PrimeDefectBounds.degreeFactor; positivity)
   exact pow_le_pow_of_le_one (div_nonneg (error_scale_pos hk).le (sq_nonneg _)) (epsilon_div_sq_le_one hk) (by omega)
 
-end AuxiliaryResults6
+end StageScaleBounds
 
 end ArithBounds.DiscreteRules

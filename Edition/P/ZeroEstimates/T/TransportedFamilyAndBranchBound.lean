@@ -15,7 +15,7 @@ public import P.PrimeCoordinates.B.BranchInterpolationAndNormDefect
 open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace ZeroEstimates.hAdmissible67
+namespace ZeroEstimates.WeightProfileAndTransport
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ImportedGap
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] (D : WeightedSupportSystem W)
@@ -84,4 +84,4 @@ theorem fibre_interp_weighted_support_dist_le {k : ℕ} (hk : 3 ≤ k) (hkp : k 
   rw [hN] at h
   exact h
 
-end ZeroEstimates.hAdmissible67
+end ZeroEstimates.WeightProfileAndTransport

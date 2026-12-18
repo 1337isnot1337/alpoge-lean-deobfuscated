@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the auxiliary space for binary comparisons and capped powers, then sums shifted
-integer quotients to construct a translation invariant power of two.
+Proves hasSizeBound for binary comparisons and 2^(min n a). For off<2^w, quotient sums
+yield hasTranslationInvariantSize giving 2^(off-S) if ad=id, a=S, S<=off<=S+n*2^T.
 -/
 
 module
@@ -23,18 +23,18 @@ variable {ι : Type} {T w n : ℕ}
 lemma auxiliary_space_binary_lt [Nonempty ι] {a : (ι → F) → Fin w → F} (ha : ∀ i, DependsOnOneCoord (a · i)) (c : ℕ) :
     hasSizeBound (5 * w + 1) fun x => indicator2 (binaryEncode (a x) < c) := by
   by_cases hc : c < 2 ^ w
-  · refine congr_fun2 (SignedSumProduct.Carry2.binary_lt_with_carry w ha (fun i =>
+  · refine hasSizeBound_of_pointwise_eq (SignedSumProduct.Carry2.binary_lt_with_carry w ha (fun i =>
       DependsOnOneCoord.const (binaryDecode w c i)) (DependsOnOneCoord.const 0) (DependsOnOneCoord.const 1)) fun x => ?_
     simp [binaryEncode_binaryDecode hc]
-  · exact congr_fun2 representable_one fun x => bool_indicator_of_true ((binaryEncode_lt_two_pow _).trans_le (not_lt.1 hc))
+  · exact hasSizeBound_of_pointwise_eq representable_one fun x => bool_indicator_of_true ((binaryEncode_lt_two_pow _).trans_le (not_lt.1 hc))
 
 lemma auxiliary_space_le_binary [Nonempty ι] {a : (ι → F) → Fin w → F} (ha : ∀ i, DependsOnOneCoord (a · i)) (c : ℕ) :
     hasSizeBound (5 * w + 1) fun x => indicator2 (c ≤ binaryEncode (a x)) := by
   by_cases hc : c < 2 ^ w
-  · refine congr_fun2 (SignedSumProduct.Carry2.binary_lt_with_carry w ha (fun i =>
+  · refine hasSizeBound_of_pointwise_eq (SignedSumProduct.Carry2.binary_lt_with_carry w ha (fun i =>
       DependsOnOneCoord.const (binaryDecode w c i)) (DependsOnOneCoord.const 0) (DependsOnOneCoord.const 0)) fun x => ?_
     simp [binaryEncode_binaryDecode hc]
-  · refine congr_fun2 (of_size_le (atom_relation (DependsOnOneCoord.const 0) (DependsOnOneCoord.const 0)
+  · refine hasSizeBound_of_pointwise_eq (of_size_le (atom_relation (DependsOnOneCoord.const 0) (DependsOnOneCoord.const 0)
       (DependsOnOneCoord.const 0) fun _ _ _ => False) (by omega))
       fun x => bool_indicator_congr (iff_false_intro fun h => hc (h.trans_lt (binaryEncode_lt_two_pow _)))
 
@@ -85,15 +85,15 @@ lemma exists_shifted_quotient_power [Nonempty ι] {a : (ι → F) → Fin w → 
       ∀ x, binaryEncode (a x) ≤ off → f x = 2 ^ min n ((off - binaryEncode (a x) + binaryEncode (ad x)) / 2 ^ T) := by
   let B := Bool × Fin (T + w)
   have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ B → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
-  have hDecodeBound := binary_add_circuit (T + w) (ι := ι ⊕ B) (a := fun _ => binaryDecode (T + w) off)
-    (b := fun x => tensorPow_regroup (T + w) (ad fun j => x (.inl j))) (c := fun x k => x (.inr (false, k)))
+  have hAddOffsetSize := binary_add_circuit (T + w) (ι := ι ⊕ B) (a := fun _ => binaryDecode (T + w) off)
+    (b := fun x => padTo (T + w) (ad fun j => x (.inl j))) (c := fun x k => x (.inr (false, k)))
     (fun _ => DependsOnOneCoord.const _) (dependsOnOneCoord_padTo fun i => (hd i).reindex2 Sum.inl) (fun _ =>
         v _) (DependsOnOneCoord.const 0)
-  have hRightInputBound := binary_add_circuit (T + w) (ι := ι ⊕ B) (a := fun x k => x (.inr (true, k)))
-    (b := fun x => tensorPow_regroup (T + w) (a fun j => x (.inl j))) (c := fun x k => x (.inr (false, k)))
+  have hAddShiftSize := binary_add_circuit (T + w) (ι := ι ⊕ B) (a := fun x k => x (.inr (true, k)))
+    (b := fun x => padTo (T + w) (a fun j => x (.inl j))) (c := fun x k => x (.inr (false, k)))
     (fun _ => v _) (dependsOnOneCoord_padTo fun i => (ha i).reindex2 Sum.inl) (fun _ => v _) (DependsOnOneCoord.const 0)
   have pow := auxiliary_space_pow_min_binary (ι := ι ⊕ B) (a := fun x k => x (.inr (true, Fin.natAdd T k))) (fun _ => v _) n
-  refine ⟨_, of_size_le (sum_aux_vars ((indicator_and hDecodeBound hRightInputBound).mul pow)) (by simp [B]; omega), fun x hx => ?_⟩
+  refine ⟨_, of_size_le (sum_aux_vars ((indicator_and hAddOffsetSize hAddShiftSize).mul pow)) (by simp [B]; omega), fun x hx => ?_⟩
   have hOffsetEncodeLt : off + binaryEncode (ad x) < 2 ^ (T + w) := by
     have := binaryEncode_lt_two_pow (ad x)
     obtain ⟨p, hp⟩ := Nat.exists_eq_add_of_lt (Nat.two_pow_pos T)

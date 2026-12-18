@@ -1,7 +1,10 @@
 /- Reading edition
-Proves magnitude bounds on the per-bin scale parameter along with positivity and two-sided
-comparison inequalities relating the scaled sum of each bin profile to that scale
-parameter.
+Proves a ceiling sandwich and exponential magnitude bounds for the per-bin scale
+parameter, a logarithmic bound on it, positivity of the bin profile sum, and the
+two-sided comparison c1 times the scale parameter at most the scaled profile sum, which
+is at most the scale parameter. The names hTLowerTen and hEpos assert a ten and a strict
+positivity that their statements do not contain. The first bounds T below by four times a
+logarithm. The second states nonnegativity only.
 -/
 
 module

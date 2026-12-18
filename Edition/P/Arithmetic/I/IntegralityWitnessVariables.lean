@@ -45,10 +45,10 @@ def integralityAt (c : γ → S) (n : ℕ) (z : Fin r' → γ → S)
     (q : Fin r' → (Fin s → σ ⊕ Fin r) → σ ⊕ Fin r → Fin n → MvPolynomial (Fin s → σ ⊕ Fin r) S) (t : Fin s → S')
     (ϑ : S') : Prop :=
   let c' := algebraMap S S' ∘ c
-  ∀ b, 𝒮.isScaledTangentDirection ρ c' t ϑ (algebraMap S S' ∘ z b) ∧ ∀ I y, 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I ≠ 0 →
+  ∀ b, 𝒮.isScaledTangentDirection ρ c' t ϑ (algebraMap S S' ∘ z b) ∧ ∀ I y, 𝒮.logDerivMinor c' t ϑ I ≠ 0 →
     let v := 𝒮.logDeriv4 c' t ϑ (Sum.elim (algebraMap S S' ∘ z b) y)
     (∀ j, v (I j) = 0) → ∀ l, v l ^ n +
-      ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I)
+      ∑ k, aeval (fun I' => 𝒮.logDerivMinor c' t ϑ I' / 𝒮.logDerivMinor c' t ϑ I)
           (q b I l k) * v l ^ (k : ℕ) = 0
 end Clause
 

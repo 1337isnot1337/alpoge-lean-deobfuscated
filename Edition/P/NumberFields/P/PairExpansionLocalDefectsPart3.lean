@@ -34,15 +34,15 @@ theorem local_defect_pair_expansion (ℓ : Nat.Primes) (t : Matrix κ ι (𝓞 F
   have hb := ArithmeticModel.extendedLocalDefect_mul_add_rel ℓ (splitToPairMatrix ω e κ) (Matrix.fromBlocks (restrictScalarsMatrix ω t) 0 0 (restrictScalarsMatrix ω t)) Z
   rw [ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ hV, add_zero] at ha
   rw [ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ hPairSplitMul, zero_add] at hb
-  have hBotEq : ArithmeticModel.nsmul_eq_zero_of_mem_kernel (splitToPairMatrix ω e κ) (ArithmeticModel.commutant_bound_of_pow_sub (Matrix.fromBlocks (restrictScalarsMatrix ω t) 0 0 (restrictScalarsMatrix ω t)) Z) = ⊥ := by
-    rw [ArithmeticModel.nsmul_eq_zero_of_mem_kernel, SubmoduleModel.Sub.comap_bot_of_leftInverse hCastMulInvK, inf_bot_eq]
+  have hBotEq : ArithmeticModel.infKer (splitToPairMatrix ω e κ) (ArithmeticModel.mapIntMatrix (Matrix.fromBlocks (restrictScalarsMatrix ω t) 0 0 (restrictScalarsMatrix ω t)) Z) = ⊥ := by
+    rw [ArithmeticModel.infKer, SubmoduleModel.Sub.comap_bot_of_leftInverse hCastMulInvK, inf_bot_eq]
   rw [hBotEq, ArithmeticModel.lift_bot, (A.pl ℓ).T.rel_eq_zero_of_le bot_le, add_zero, hc] at hb
-  have hka : ArithmeticModel.nsmul_eq_zero_of_mem_kernel (pairExpansion2 e t) (ArithmeticModel.commutant_bound_of_pow_sub (splitToPairMatrix ω e ι) Z) =
-      ArithmeticModel.commutant_bound_of_pow_sub (splitToPairMatrix ω e ι) (ArithmeticModel.nsmul_eq_zero_of_mem_kernel (pairExpansion2 e t * splitToPairMatrix ω e ι) Z) := by
-    rw [ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.commutant_bound_of_pow_sub, SubmoduleModel.Sub.map_eq_comap_of_inverse hCastInvMul hCastMulInv, SubmoduleModel.Sub.map_eq_comap_of_inverse hCastInvMul hCastMulInv, ArithmeticModel.nsmul_eq_zero_of_mem_kernel, ArithmeticModel.nsmul_eq_zero_of_mem_kernel,
+  have hka : ArithmeticModel.infKer (pairExpansion2 e t) (ArithmeticModel.mapIntMatrix (splitToPairMatrix ω e ι) Z) =
+      ArithmeticModel.mapIntMatrix (splitToPairMatrix ω e ι) (ArithmeticModel.infKer (pairExpansion2 e t * splitToPairMatrix ω e ι) Z) := by
+    rw [ArithmeticModel.mapIntMatrix, ArithmeticModel.mapIntMatrix, SubmoduleModel.Sub.map_eq_comap_of_inverse hCastInvMul hCastMulInv, SubmoduleModel.Sub.map_eq_comap_of_inverse hCastInvMul hCastMulInv, ArithmeticModel.infKer, ArithmeticModel.infKer,
       SubmoduleModel.Sub.comap_inf2, SubmoduleModel.Sub.comap_comap2, MatrixAndDegreeTheory.intMatrixCast_mul, Matrix.mul_assoc, hCastInvMul, Matrix.mul_one]
   rw [hka, ArithmeticModel.lift_map_of_left_inverse ℓ hV, (A.pl ℓ).T.rel_eq_zero_of_le le_rfl, add_zero] at ha
-  show A.localMapDefect ℓ (pairExpansion2 e t) (ArithmeticModel.commutant_bound_of_pow_sub (splitToPairMatrix ω e ι) Z) = _
+  show A.localMapDefect ℓ (pairExpansion2 e t) (ArithmeticModel.mapIntMatrix (splitToPairMatrix ω e ι) Z) = _
   rw [← ha, hb, ArithmeticModel.extendedLocalDefect_blockDiagonal, two_mul]
 
 theorem local_defect_tensor_identity (ℓ : Nat.Primes) (t : Matrix κ ι ℤ) (S : B.M.Sub ι) :

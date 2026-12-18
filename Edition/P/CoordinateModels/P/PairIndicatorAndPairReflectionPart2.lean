@@ -55,12 +55,12 @@ private theorem modularAction_sup (g : LinearGroup p m) (N N' : Condition p m) :
   Submodule.map_sup _ _ _
 
 theorem scaleCoordinate_twistedBlock (h : a ≠ b) (u : (ZMod (p ^ (m + 1)))ˣ) (i : ℕ) (s : ZMod (p ^ (m + 1))) :
-    modularAction (uniform_bound_of_inputs b u) (twistedBlock i a b s) = twistedBlock i a b (s * u.1) := by
+    modularAction (scaleCoordinate b u) (twistedBlock i a b s) = twistedBlock i a b (s * u.1) := by
   rw [twistedBlock, twistedBlock, modularAction_sup, modularAction_span_singleton, modularAction_span_singleton, map_nsmul, map_nsmul, map_add, map_smul, scaleCoordinate_basis_of_ne u h,
     scaleCoordinate_basis_self, smul_smul, smul_comm (p ^ (i + 1)) u.1]
   exact congrArg (_ ⊔ ·) (Submodule.span_singleton_smul_eq u.isUnit _)
 
-def pairReflection (p m a b : ℕ) : LinearGroup p m := transvectionElem a (basisVector b) * uniform_bound_of_inputs b (-1)
+def pairReflection (p m a b : ℕ) : LinearGroup p m := transvectionElem a (basisVector b) * scaleCoordinate b (-1)
 theorem pairReflection_basis_left (h : a ≠ b) : (pairReflection p m a b).1 (basisVector a) = basisVector a + basisVector b := by
   rw [pairReflection, LinearGroup.mul_apply2, scaleCoordinate_basis_of_ne _ h, shear_basis_self, Finsupp.erase_single_ne h]
 theorem pairReflection_basis_right (h : a ≠ b) : (pairReflection p m a b).1 (basisVector b) = -basisVector b := by

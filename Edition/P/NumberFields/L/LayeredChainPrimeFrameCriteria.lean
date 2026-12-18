@@ -8,7 +8,7 @@ import P.NumberFields.B.BoundedSlopeEstimateStatements
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight hasNormalizedWeights)
@@ -61,7 +61,7 @@ def supportedWeightExtensionBound : Prop := ∀ {A : LocalExpansionData} {n : �
   K.L - K.J / (K.Q : ℝ) ^ 60 ≤ ℓ → ∃ a : LayeredIndex K dep × Fin n → ℝ≥0,
     (∀ α j, a (base_proof K dep τ α, j) = ((N : ℝ≥0) • G.wt dep s t) (α, j)) ∧ (∀ x, x.1 ∉ Set.range (base_proof K dep τ) → a x = 0) ∧
     hRelation3 K.S a 0 ≤ N * (K.Q * K.lam) ∧ N * (K.affineHeight2 (budget K dep ∘ base_proof K dep τ) (G.wt dep s t) - 2 * K.invLogPow 10 * K.lam * K.J) ≤
-      ℓ * product_le_sections K.S (fun x => (a x : ℝ)) fun x => (prodA K dep τ x : ℝ)
+      ℓ * blockMinGramForm K.S (fun x => (a x : ℝ)) fun x => (prodA K dep τ x : ℝ)
 def boundedProductExpansionExistence : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Std → RectangleRepresentation K dep τ → Nonempty (boundedProductExpansion K dep τ)
 def divisorPowersControlledAt {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) (q : Nat.Primes) (M : A.CoordPolynomial) : Prop :=
@@ -85,7 +85,7 @@ def RenamedShearBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Typ
 def LocalPairingBoundOfApproxInvariance : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ), Good R q m → ∀ (T : A.M.F) (ε : ℝ), 0 ≤ ε →
   (∀ l < K.j₀, dist T (R.h l • T) ≤ ε) →
-  Real.log (q : ℕ) * (A.bracket2 q).b T (R.point2 q m) ≤ K.invLogPow 11 * K.J * norm2 T.center2 + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε
+  Real.log (q : ℕ) * (A.bracket2 q).b T (R.point2 q m) ≤ K.invLogPow 11 * K.J * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε
 def NegLocalValueFunctionalBoundsOfGrowth : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ), Good R q m →
   K.S.WittWeightAtLeast R.I (fun y => -A.localFiltrationValue q (R.point2 q m) y) (fun l : Fin K.j₀ => R.h l) (K.invLogPow 11 * K.J)

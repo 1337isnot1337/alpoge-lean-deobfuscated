@@ -23,7 +23,7 @@ def FieldInequalityAt.supportedAtVertex : Option T.V → FieldInequalityAt T →
   | some z, a => a.y = (z, true) ∨ FieldInequalityAt.GenericFiberDistBound T a
   | none, a => a.y.2 = false
 def up (s : InfiniteDepthScaling) (b : Bool) (x : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) : LatticeExpression (FieldInequalityAt T) :=
-  x.compose_sum fun a => G.InfiniteDepthScaling.S T.dep s (G.mapConstraint (fun v => ((v, b) : CoordinateFamily T)) a)
+  x.substituteAtoms fun a => G.InfiniteDepthScaling.S T.dep s (G.mapConstraint (fun v => ((v, b) : CoordinateFamily T)) a)
 
 structure LatticeModel2 (s : InfiniteDepthScaling) (m : ℕ) (dp : T.V → T.ι → ℝ) (w : ℕ) (ε : ℝ) : Type 1 where
   𝔏 : Type
@@ -43,8 +43,8 @@ structure LatticeModel2 (s : InfiniteDepthScaling) (m : ℕ) (dp : T.V → T.ι 
   pairingNonneg : ∀ v (x x' : LatticeExpression (FieldInequalityAt T)), Ψ v (x.eval val) + Ψ v (x'.eval val) + io (x.eval val) (x'.eval val) ≤
     Ψ v (x.eval val ⊔ x'.eval val) + Ψ v (x.eval val ⊓ x'.eval val) + ε
   hFlat8 : ∀ v a, FieldInequalityAt.withinBounds T m a → FieldInequalityAt.supportedAtVertex T v a → -ε ≤ Ψ v (val a)
-  con : ∀ r ∈ T.rules, ∀ f ∈ r.pl, finiteIndex r f (val (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s ((r.z, true) : CoordinateFamily T) {f.ϖ} r.θ))
-    (val (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : CoordinateFamily T) {f.ϖ} (f.g + r.θ))) ≤ ε
+  con : ∀ r ∈ T.rules, ∀ f ∈ r.pl, finiteIndex r f (val (G.InfiniteDepthScaling.slotSubsetStageDatum T.dep s ((r.z, true) : CoordinateFamily T) {f.ϖ} r.θ))
+    (val (G.InfiniteDepthScaling.slotSubsetStageDatum T.dep s (0 : CoordinateFamily T) {f.ϖ} (f.g + r.θ))) ≤ ε
   hRuleConsistent : ∀ r ∈ T.rules, ∀ x x' : LatticeExpression (FieldInequalityAt T), x.everyAtom (FieldInequalityAt.withinBounds T m) → x'.everyAtom (FieldInequalityAt.withinBounds T m) → x.everyAtom (FieldInequalityAt.supportedAtVertex T (some r.z)) →
     x'.everyAtom (FieldInequalityAt.supportedAtVertex T none) → atomCount x + atomCount x' ≤ w →
     (∀ β, x.eval val ≤ val ⟨0, 0, Pi.single β 1, 0⟩) →

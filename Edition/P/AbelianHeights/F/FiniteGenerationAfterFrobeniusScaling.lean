@@ -8,7 +8,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -332,14 +332,14 @@ theorem exists_fixed_frobenius_generators (k : Type) [Field k] (p : ℕ) [Fact p
       | add x y _ _ hx hy => exact hx.add hy
       | mul x y _ _ hx hy => exact hx.mul hy
     exact h2 _ (P.coeff n).2
-  obtain ⟨ι, hι, g, hg, hCompat87⟩ := exists_finite_integral_generators K
+  obtain ⟨ι, hι, g, hg, hSpanGenerators⟩ := exists_finite_integral_generators K
   refine ⟨ι, hι, g, fun x => ⟨hIntegralMem _ (hg x).2, fun σ hσ => hFixE σ hσ _ (hKLeE (hg x).1)⟩, ?_⟩
   rintro c hc ⟨j, hj⟩
   obtain ⟨i, hcPowMem⟩ := hPowMemK c hc
   have hint : rationalVariable k ^ (j * p ^ i) * c ^ p ^ i ∈ integralClosureOver (rationalVariable k) := by
     rw [pow_mul, ← mul_pow]
     exact pow_mem hj _
-  obtain ⟨f, hf⟩ := hCompat87 _ (mul_mem (pow_mem hCoordMemK _) hcPowMem) (hMemIntegral _ hint)
+  obtain ⟨f, hf⟩ := hSpanGenerators _ (mul_mem (pow_mem hCoordMemK _) hcPowMem) (hMemIntegral _ hint)
   refine ⟨i, j * p ^ i, f, ?_⟩
   rw [hf]
   exact Finset.sum_congr rfl (fun x _ => by rw [hA])
@@ -371,7 +371,7 @@ theorem fixed_elements_finite_generation : ArtinSchreierDifferenceReduction := b
   let v : Finset (algClosureRatFunc k) :=
     (Finset.univ ×ˢ Finset.range N).image (fun xl => (rationalVariable k)⁻¹ ^ xl.2 * g xl.1)
   refine ⟨v, ?_⟩
-  let growthSubmod : Submodule k' (algClosureRatFunc k) :=
+  let decompSubmod : Submodule k' (algClosureRatFunc k) :=
     { carrier := {z | ∃ a ∈ integralClosureOver (rationalVariable k), ∃ a' ∈ integralClosureOver (rationalVariable k)⁻¹,
         (∀ σ ∈ fixingGroupOverT s, σ a = a) ∧ z - a - a' ∈ Submodule.span k' (v : Set (algClosureRatFunc k))}
       add_mem' := by
@@ -391,10 +391,10 @@ theorem fixed_elements_finite_generation : ArtinSchreierDifferenceReduction := b
             hFixes9 σ hσ _ (Or.inr (hCoeffAlgK c))
           rw [Algebra.smul_def, map_mul, h1, hE σ hσ]
         · rw [← smul_sub, ← smul_sub]; exact Submodule.smul_mem _ c h }
-  have hMemGrowth : ∀ z, z ∈ growthSubmod ↔ ∃ a ∈ integralClosureOver (rationalVariable k), ∃ a' ∈ integralClosureOver (rationalVariable k)⁻¹,
+  have hMemGrowth : ∀ z, z ∈ decompSubmod ↔ ∃ a ∈ integralClosureOver (rationalVariable k), ∃ a' ∈ integralClosureOver (rationalVariable k)⁻¹,
       (∀ σ ∈ fixingGroupOverT s, σ a = a) ∧ z - a - a' ∈ Submodule.span k' (v : Set (algClosureRatFunc k)) :=
     fun z => Iff.rfl
-  have hmono : ∀ x, ∀ e : ℤ, (rationalVariable k) ^ e * g x ∈ growthSubmod := by
+  have hmono : ∀ x, ∀ e : ℤ, (rationalVariable k) ^ e * g x ∈ decompSubmod := by
     intro x e
     have hNfLe : Nf x ≤ N := Finset.le_sup (Finset.mem_univ x)
     rcases le_or_gt 0 e with he | he
@@ -420,7 +420,7 @@ theorem fixed_elements_finite_generation : ArtinSchreierDifferenceReduction := b
         rw [e2]
         exact mul_mem (pow_mem hCoordInvMem _) (hEqvScaled x)
   have hScaledMem : ∀ x, ∀ J : ℕ, ∀ P : Polynomial k',
-      ((rationalVariable k) ^ J)⁻¹ * P.eval₂ (algebraMap k' (algClosureRatFunc k)) (rationalVariable k) * g x ∈ growthSubmod := by
+      ((rationalVariable k) ^ J)⁻¹ * P.eval₂ (algebraMap k' (algClosureRatFunc k)) (rationalVariable k) * g x ∈ decompSubmod := by
     intro x J P
     induction P using Polynomial.induction_on' with
     | add P Q hP hQ => rw [Polynomial.eval₂_add, mul_add, add_mul]; exact add_mem hP hQ
@@ -431,14 +431,14 @@ theorem fixed_elements_finite_generation : ArtinSchreierDifferenceReduction := b
           Algebra.smul_def, div_eq_mul_inv]
         ring
       rw [e]
-      exact growthSubmod.smul_mem c (hmono x _)
+      exact decompSubmod.smul_mem c (hmono x _)
   intro y hy y' hy' hfix
   obtain ⟨j, hj⟩ := exists_pow_mul_mem_closure_of_inv hCoordNe10 hy'
   have hj' : rationalVariable k ^ j * (y - y') ∈ integralClosureOver (rationalVariable k) := by
     rw [mul_sub]
     exact sub_mem (mul_mem (pow_mem hCoordMem11 _) hy) hj
   obtain ⟨i, J, f, hsum⟩ := hgSpec (y - y') hfix ⟨j, hj'⟩
-  have hPowMem15 : (y - y') ^ p ^ i ∈ growthSubmod := by
+  have hPowMem15 : (y - y') ^ p ^ i ∈ decompSubmod := by
     have e : (y - y') ^ p ^ i = ((rationalVariable k) ^ J)⁻¹ * (rationalVariable k ^ J * (y - y') ^ p ^ i) := by
       rw [← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hCoordNe10), one_mul]
     rw [e, hsum, Finset.mul_sum]
@@ -446,4 +446,4 @@ theorem fixed_elements_finite_generation : ArtinSchreierDifferenceReduction := b
   obtain ⟨a, ha, a', ha', hFixA, hCompat87⟩ := (hMemGrowth _).1 hPowMem15
   exact ⟨i, a, ha, a', ha', hFixA, hCompat87⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

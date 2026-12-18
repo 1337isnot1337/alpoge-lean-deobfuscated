@@ -16,7 +16,7 @@ theorem specMap_comp {R S T : Type} [CommRing R] [CommRing S] [CommRing T] (g : 
 section
 variable {K F R : Type} [Field K] [Field F] [CommRing R]
 
-theorem point_comp_structure_map {A : AbelianVariety3 K} {i : K →+* R} (P : CoordinateFamily A i) : P.exists_morphism_of_point_map ≫ A.X.hom = specMap2 i :=
+theorem point_comp_structure_map {A : AbelianVariety3 K} {i : K →+* R} (P : CoordinateFamily A i) : P.schemeHom ≫ A.X.hom = specMap2 i :=
   Over.w P.hom
 
 variable {i : K →+* F} {a : K →+* R} {b : F →+* R}

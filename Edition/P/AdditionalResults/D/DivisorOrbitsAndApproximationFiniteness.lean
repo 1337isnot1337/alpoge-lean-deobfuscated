@@ -66,7 +66,7 @@ theorem exists_push_invariant_dimension (S : PolarizedDynamicalSystem k) : ∃ d
     rw [hd, hd] at this
     exact_mod_cast this
 theorem exists_iterated_shift_data (hS : S.ShiftChainCondition) {π : ℕ} (hπ : 0 < π) : ∃ c : PrimeIdealDynamics S.R, c.I = S.I ∧
-    (∀ j D, c.Φ^[j] D = S.push^[j * π] D) ∧ ∀ a D, c.ε a D = S.compare_of_coordinate_dependence (a * π) D := by
+    (∀ j D, c.Φ^[j] D = S.push^[j * π] D) ∧ ∀ a D, c.ε a D = S.minLocalExponent (a * π) D := by
   obtain ⟨G, -, hG⟩ := S.exists_iterate_polys2 π hπ
   obtain ⟨dim, hd⟩ := exists_push_invariant_dimension S
   have e : Ideal.comap (bind₁ G : S.R →ₐ[k] S.R).toRingHom = S.push^[π] := funext fun D => (hG D).symm
@@ -76,7 +76,7 @@ theorem exists_iterated_shift_data (hS : S.ShiftChainCondition) {π : ℕ} (hπ 
     induction l with
     | zero => rfl
     | succ l ih => rw [Function.iterate_succ_apply', (hd _ (iterate_push_prime_and_divisor_iff h1 h2 l).1 (iterate_push_prime_and_divisor_iff h1 h2 l).2.1).2.1, ih]
-  refine ⟨⟨(bind₁ G : S.R →ₐ[k] S.R).toRingHom, S.I, fun a D => S.compare_of_coordinate_dependence (a * π) D, dim, S.d ^ (π * S.n), S.n + S.M,
+  refine ⟨⟨(bind₁ G : S.R →ₐ[k] S.R).toRingHom, S.I, fun a D => S.minLocalExponent (a * π) D, dim, S.d ^ (π * S.n), S.n + S.M,
     ?_, fun D h1 h2 => ?_, fun a b D h1 h2 => ?_, fun a D h1 h2 => (local_multiplicity_spec hS _ h1 h2).2.1, fun a D h1 h2 => ?_,
     fun a D D' h1 h2 h3 h4 => S.loc_trans hS h1 h2 h3 h4 (local_multiplicity_spec hS _ h1 h3).1 (local_multiplicity_spec hS _ h2 (h3.trans h4)).1,
     fun a D h1 h2 => ?_, fun D h1 h2 => (hd D h1 h2).1, fun D h1 h2 => ?_,
@@ -219,7 +219,7 @@ theorem eventually_ramified_of_admissible [IsAlgClosed Ω] (hS : S.ShiftChainCon
   by_contra hn
   obtain ⟨u, hu⟩ := hu
   obtain ⟨l, hl⟩ := eventually_iterate_eq_of_admissible h b
-  have h1 : ∀ t, S.compare_of_coordinate_dependence t D' = 1 := fun t => by
+  have h1 : ∀ t, S.minLocalExponent t D' = 1 := fun t => by
     induction t with
     | zero => exact (local_multiplicity_add_and_zero hS hD'.1 hD'.2.1 0 0).2
     | succ t ih =>

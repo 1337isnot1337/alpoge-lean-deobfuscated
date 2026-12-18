@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
@@ -18,9 +18,9 @@ namespace SwappedLineLaw
 
 variable {p : ℕ} {m : ℕ} {s : LinearGroup p m} {i : ℕ}
 
-theorem survives_swap (hs : IsSwapGenerator s i) (l : ℕ) : PrimeCoordinates.survives s l =
-    PrimeCoordinates.survives 1 (Equiv.swap 0 i l) := by
-  simp only [PrimeCoordinates.survives, hs l]
+theorem survives_swap (hs : IsSwapGenerator s i) (l : ℕ) : PrimeCoordinates.basisImage s l =
+    PrimeCoordinates.basisImage 1 (Equiv.swap 0 i l) := by
+  simp only [PrimeCoordinates.basisImage, hs l]
   rfl
 
 theorem swap_basisVector_zero (hs : IsSwapGenerator s i) : s.1 (basisVector 0) = basisVector i := by
@@ -49,7 +49,7 @@ theorem compatibleAt_swap [Fact p.Prime] (hs : IsSwapGenerator s i) {N : Conditi
   rw [hyp_swap_zero hs, survives_swap hs, Equiv.swap_apply_left] at hSpec
   exact hSpec
 
-variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 theorem mapFilt_act_smul (g : LinearGroup p m) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Φ :
     Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ) (x : Ω.F) :

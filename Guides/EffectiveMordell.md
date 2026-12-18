@@ -242,7 +242,7 @@ The output [`SmoothCurveOfIntegralClosureModel`](../Edition/P/Curves/I/IntegralC
 requires a perfect base $F$, `IsFunctionField2 F K`, a transcendental $\varphi$ and a
 glued model over $F$. It produces a smooth proper geometrically
 integral $C$ with $C.X \cong G.X$ over the base, $C.{\rm field}\simeq K$, and an affine pair cover.
-[`ReductionOfHeightAndModelInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L81-L86)
+[`CurveFromFunctionFieldStep`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L81-L86)
 chains `ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFunctionField`, and the
 bundled fields [`ExplicitBoundsAndTwoVarietyInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L194)
 export what is used later: `curveFieldComparison` (function field, regular differentials =
@@ -501,7 +501,7 @@ In [`base_supplement_of_selection`](../Edition/P/Arithmetic/E/ExplicitCurveHeigh
 the local witnesses at the $\sigma_i$ are turned by `single_witt_witness` into a nonvanishing
 product pairing (`embedding_product_nonvanishing_holds`), while `hpBound` — the prime-selection
 vanishing — says the same product is zero: `exact hPairingNe (hpBound hEmbed hEmbedBound)`.
-[`imported_below_indices`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L70-L87)
+[`growth_and_scale_bounds_of_index_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L70-L87)
 then converts index bounds into the exponent bounds above (with $X=15aNd\ge30d$,
 `ImportedBelow X 36 complexityBlockSize` from `block_size_and_card_bounds`); no further geometry enters.
 

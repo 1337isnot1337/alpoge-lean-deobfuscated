@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 namespace ValuationHeights3.P
 open MvPolynomial hiding funext
-open BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Finset Matrix
+open BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Finset Matrix
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 variable {M κ δ k j G m g₁ g : ℕ} {U : ℝ} {D : depth4 M κ δ} {R : ArithmeticDescentData D k j G U} (Γ : BoundedRepresentation R m g₁ g)
@@ -94,7 +94,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   simp only [aeval_tensor_coeff_eq, aeval_intStep] at H
   have hkOne : (1 : ℝ) ≤ k' := Nat.one_le_cast.2 (by omega)
   have hb : ∀ i, algebraicTupleLogHeight ![1, (R.b i : Qbar)] ≤ k' * U := fun i => by
-    rw [show ![1, (R.b i : Qbar)] = Rat.castHom Qbar ∘ ![1, R.b i] from funext (Fin.forall_fin_two.2 ⟨Rat.cast_one.symm, rfl⟩), C.hTensor4.affineHeight_comp_embedding]
+    rw [show ![1, (R.b i : Qbar)] = Rat.castHom Qbar ∘ ![1, R.b i] from funext (Fin.forall_fin_two.2 ⟨Rat.cast_one.symm, rfl⟩), C.PolynomialHeightBounds.affineHeight_comp_embedding]
     exact R.low i
   have hDeltaPowLe : δ ^ m * 1 ≤ W (W m) := ((mul_one _).trans_le ((boostedConfig 2 0 ((Le.pairSub special_sets_and_minimal_closure).pow (Le.pairSub special_sets_and_minimal_closure)) le_rfl).trans
     (HasLocalSubmoduleApproximation (x := m) (by omega)))).trans (self_le_W _)
@@ -116,7 +116,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   replace h₀ := fun i => (h₀ i).2.2
   have n₀ := (H2 z₀ h₀ e₀).1
   simp only [ExponentVector, mul_ne_zero_iff, prod_ne_zero_iff, mem_univ, forall_const] at n₀
-  obtain ⟨P, hP⟩ : ∃ P : ∀ a, Fin (Γ.r a) → hFLe3 M Qbar, ∀ a l, P a l = C.left_supplement_of_base fun μ => c (.inl ⟨a, l, μ⟩) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : ∀ a, Fin (Γ.r a) → FinSuccPolynomial M Qbar, ∀ a l, P a l = C.polynomialFromCoefficients fun μ => c (.inl ⟨a, l, μ⟩) := ⟨_, fun _ _ => rfl⟩
   have hom : ∀ a l, (P a l).IsHomogeneous (Γ.E + 1 + a) := fun a l => hP a l ▸ supplement_isHomogeneous _
   have ev : ∀ z a l i, VertexInputIndex Γ (u z) a l i = aeval (fun l => (z i l : Qbar)) (P a l) := fun z a l i => by rw [hP, aeval_supplement_eq_formEval, hu]; rfl
   have huInrInl : ∀ z t, u z (.inr (.inl t)) = c t := fun z t => by rw [hu]; rfl
@@ -124,7 +124,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   have hx : ∀ i l, (X i * P 0 l).IsHomogeneous (Γ.E + 1 + 1) := fun i l => by
     rw [mul_comm]
     exact (hom 0 l).mul (isHomogeneous_X Qbar i)
-  have hHomogEval : ∀ Q : hFLe3 M Qbar, Q.IsHomogeneous (Γ.E + 1 + 1) → ∀ o, (∀ y : Fin (M + 1) → ℚ, ExponentVector Γ (u fun _ => y) (some o) =
+  have hHomogEval : ∀ Q : FinSuccPolynomial M Qbar, Q.IsHomogeneous (Γ.E + 1 + 1) → ∀ o, (∀ y : Fin (M + 1) → ℚ, ExponentVector Γ (u fun _ => y) (some o) =
       aeval (fun l => (y l : Qbar)) Q) → Q ∈ D.I := fun Q q o h => by_contra fun n => by
     obtain ⟨d0, e, d1, d2⟩ := R.off
     obtain ⟨x, a, b⟩ := ok.dense (Q * (R.Δ * X (R.e 0))) ⟨fun t => (D.prime.mem_or_mem t).elim n fun t => (D.prime.mem_or_mem t).elim d0

@@ -28,20 +28,20 @@ theorem exists_independent_residue_decoder (w : Setup2 L) {β : L ≃ₐ[ℚ] L}
       (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (Q : (α : σ) → SampleDomain → Θ α)
       (dec : (α : σ) → ZMod ((P : ℕ) ^ n) × Θ α → ResidueVector w.D (q α)),
       (∀ α, Function.Injective (dec α)) ∧
-        (∀ α e θ, w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (dec α (e, θ))) = e) ∧
+        (∀ α e θ, w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (dec α (e, θ))) = e) ∧
         Uniform2 (fun o α => (E α o, Q α o)) ∧
         Indep (fun o => ((fun α => X α o), (fun α => E α o), (fun α => Q α o))) Z ∧
         ∀ α, prob (fun o => X α o ≠ dec α (E α o, Q α o)) ≤ (((P : ℕ) ^ n : ℕ) : ℝ) / q α := by
   classical
   haveI : Fact (P : ℕ).Prime := ⟨P.2⟩
-  obtain ⟨j, hj⟩ := KernelSplitting.exists_is_unit_basis_image (w.right_independent_of_basis_change β) (P : ℕ) n (w.reduction_exists P hP n)
+  obtain ⟨j, hj⟩ := KernelSplitting.exists_is_unit_basis_image (w.galoisConjugateBasis β) (P : ℕ) n (w.reduction_exists P hP n)
   obtain ⟨E, Q, hU, hI, hpr⟩ := KernelSplitting.exists_splitting_of_ker_le_range (σ := σ)
-    (fun c => w.reduction_exists P hP n (w.right_independent_of_basis_change β c)) j hj.unit hX hDataZ hXZ hm
+    (fun c => w.reduction_exists P hP n (w.galoisConjugateBasis β c)) j hj.unit hX hDataZ hXZ hm
   refine ⟨fun α => Fin (q α / (P : ℕ) ^ n) × ({c // c ≠ j} → ZMod (q α)),
     fun α => (inferInstance : Fintype (Fin (q α / (P : ℕ) ^ n) × ({c // c ≠ j} → ZMod (q α)))),
     fun α => (inferInstance : DecidableEq (Fin (q α / (P : ℕ) ^ n) × ({c // c ≠ j} → ZMod (q α)))),
     fun α => ⟨(⟨0, Nat.div_pos (hm α) (NeZero.pos _)⟩, 0)⟩, E, Q,
-    fun α => KernelSplitting.prescribedLift (q := q α) (fun c => w.reduction_exists P hP n (w.right_independent_of_basis_change β c)) j hj.unit,
+    fun α => KernelSplitting.prescribedLift (q := q α) (fun c => w.reduction_exists P hP n (w.galoisConjugateBasis β c)) j hj.unit,
     fun α => KernelSplitting.prescribedLift_injective _ j hj.unit hj.unit_spec.symm, fun α e θ => ?_, hU, hI, ?_⟩
   · rw [KernelSplitting.reduction_integerLift_eq_sum w hP n]
     exact KernelSplitting.inner_prescribedLift _ j hj.unit hj.unit_spec.symm (e, θ)
@@ -81,7 +81,7 @@ theorem shift_chain_of_integer_lifts (w : Setup2 L) {β : L ≃ₐ[ℚ] L} {ω :
   have hsub : {o | E α o ≠ w.evalOrZero P n (w.galoisIntegerLift β (X α) o)} ⊆ {o | X α o ≠ dec α (E α o, Q α o)} := by
     intro o ho heq
     apply ho
-    show E α o = w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (X α o))
+    show E α o = w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (X α o))
     rw [heq, hSpecA]
   have hQRealPos : (0 : ℝ) < q α := Nat.cast_pos.2 (NeZero.pos (q α))
   have hqP := (hq α).2 P hP

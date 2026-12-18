@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.scaleParams
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 abbrev etaOfScale (t : ℝ) : ℝ := t⁻¹ ^ 2
 theorem eta_of_scale_bounds {t : ℝ} (h : 3 ≤ t) : 0 < etaOfScale t ∧ etaOfScale t < 1 / 4 := by
@@ -37,7 +37,7 @@ def GoodApprox (C : ℕ) (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → �
     d.D y ≤ (1 + 3 / √t) * (j + 1) * PrimeCoordinates.lo (etaOfScale t) l * PrimeCoordinates.dyadicScale (etaOfScale t) * z + t ^ C ∧
     (badLocus.card : ℝ) ≤ t⁻¹ ^ 5 * primeDivisors J ∧
     ∀ (p : Nat.Primes) h h', p.1 ∉ badLocus → ∀ (E : SampleDomain → ZMod ((p : ℕ) ^ n)) (I : Finset CoordSlot), Uniform2 E →
-      CoordIndex.On2 (Setoid.ker E) I → CoordIndex.On2 (Setoid.ker L) I → PrimeCoordinates.finiteProb I (fun ω => E ω ≠ L ω) ≤ J⁻¹ ^ 4 →
+      ConfigPartition.DependsOnlyOn (Setoid.ker E) I → ConfigPartition.DependsOnlyOn (Setoid.ker L) I → PrimeCoordinates.finiteProb I (fun ω => E ω ≠ L ω) ≤ J⁻¹ ^ 4 →
       dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
         2 * t⁻¹ ^ 5
 
@@ -90,7 +90,7 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
       (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊t ^ (b + 5)⌋₊) ∧ ApproxCertificate d c b C J t (ackermannBound2 t Λ) ζ j z L y badLocus err := by
   classical
   obtain ⟨ht, mem, card, 𝒥, hζ, h⟩ := h
-  obtain ⟨hη, eta_le_one_div_fifty⟩ := eta_of_scale_bounds ht
+  obtain ⟨hη, hEtaLtQuarter⟩ := eta_of_scale_bounds ht
   have hΛ : ∀ l ∈ Λ, 0 ≤ PrimeCoordinates.lo (etaOfScale t) l ∧ PrimeCoordinates.lo (etaOfScale t) l ≤ t ^ b := fun l hl =>
     ⟨mul_nonneg (mem l hl).1.le (by linarith),
       le_trans (mul_le_mul_of_nonneg_left (by linarith) (mem l hl).1.le) (mem l hl).2⟩
@@ -167,23 +167,23 @@ theorem scale_estimates_of_approx_property {b : ℕ} {θ : ℝ} (h0 : 1 / 2 ≤ 
       ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →
         FrameApproximationData (etaOfScale t) (geometricGrid θ (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P) := by
   classical
-  obtain ⟨hη, eta_le_one_div_fifty⟩ := eta_of_scale_bounds ht
+  obtain ⟨hη, hEtaLtQuarter⟩ := eta_of_scale_bounds ht
   have hL : 0 < t ^ b := by positivity
-  have mem := mem_scales_bounds h0 h1 hη eta_le_one_div_fifty hL
+  have mem := mem_scales_bounds h0 h1 hη hEtaLtQuarter hL
   have pos : ∀ l ∈ geometricGrid θ (etaOfScale t) (t ^ b), 0 < l := fun l hl => (half_pos hL).trans_le (mem l hl).1
   obtain ⟨𝒥, hKN, lifts⟩ := spanningFamily (geometricGrid θ (etaOfScale t) (t ^ b)) (fun l hl => ⟨(mem l hl).1,
-    le_trans (le_mul_of_one_le_right (pos l hl).le (by linarith)) (mem l hl).2⟩) (scales_separated h0 hη eta_le_one_div_fifty hL)
+    le_trans (le_mul_of_one_le_right (pos l hl).le (by linarith)) (mem l hl).2⟩) (scales_separated h0 hη hEtaLtQuarter hL)
   have low : 27 ≤ t ^ b :=
     le_trans (by norm_num) ((pow_le_pow_left₀ (by norm_num) ht 3).trans (pow_le_pow_right₀ (by linarith) hb))
   have high : 2 * t ^ b ≤ J ^ 10 := by
     nlinarith [pow_le_pow_right₀ (by linarith : 1 ≤ J) (by norm_num : 2 ≤ 10)]
   choose ζ' frameApproximation using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
-    exists_frame_approx_of_density (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη eta_le_one_div_fifty hL small)
-      (scale_windows_subset_interior h0 h1 hη eta_le_one_div_fifty low (high.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη eta_le_one_div_fifty) (lam := (ceilLogPow b t))
+    exists_frame_approx_of_density (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη hEtaLtQuarter hL small)
+      (scale_windows_subset_interior h0 h1 hη hEtaLtQuarter low (high.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη hEtaLtQuarter) (lam := (ceilLogPow b t))
       fun l hl => (mem l hl).2.trans log_pow_le_ceil
   refine ⟨fun P => if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then schemeTensor (𝒥 P h.1 h.2) else fun _ _ => 0,
     fun P => if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then ζ' P h else fun _ _ => 0,
-    ⟨ht, fun l hl => ⟨pos l hl, (mem l hl).2⟩, (scales_card_le h0 h1 hη eta_le_one_div_fifty).trans_eq ?_, 𝒥,
+    ⟨ht, fun l hl => ⟨pos l hl, (mem l hl).2⟩, (scales_card_le h0 h1 hη hEtaLtQuarter).trans_eq ?_, 𝒥,
       fun P h h' => ⟨(hKN P h h').1, ?_⟩, lifts⟩, fun P h h' => ?_⟩
   · rw [etaOfScale, inv_pow, div_inv_eq_mul]
   · funext σ _

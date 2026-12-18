@@ -41,10 +41,10 @@ theorem has_reindex_equiv {w : Setup2 L} {ω : PrimeWeights2} {S : ℝ} {n A : �
   have hX' : Uniform2 (fun o (p : Fin A × Fin A) => X (indexEquiv2.symm p) o) :=
     ZeroEstimates.LogBandWindow.nondegenerate_equiv_comp hX (Equiv.piCongrLeft' (fun x => ResidueVector w.D (q x)) indexEquiv2)
   have h2 := (h (fun p => X (indexEquiv2.symm p)) hX').reindex3 hst indexEquiv2.symm
-  have hV : ((fun p o => lift2 (w.right_independent_of_basis_change β) (X (indexEquiv2.symm p) o)) ∘ indexEquiv2.symm.symm) =
-      fun x o => lift2 (w.right_independent_of_basis_change β) (X x o) := by
+  have hV : ((fun p o => lift2 (w.galoisConjugateBasis β) (X (indexEquiv2.symm p) o)) ∘ indexEquiv2.symm.symm) =
+      fun x o => lift2 (w.galoisConjugateBasis β) (X x o) := by
     funext x
-    have key : ∀ y, y = x → (fun o => lift2 (w.right_independent_of_basis_change β) (X y o)) = fun o => lift2 (w.right_independent_of_basis_change β) (X x o) := by
+    have key : ∀ y, y = x → (fun o => lift2 (w.galoisConjugateBasis β) (X y o)) = fun o => lift2 (w.galoisConjugateBasis β) (X x o) := by
       rintro y rfl; rfl
     exact key _ (indexEquiv2.symm_apply_apply x)
   have ha : (fun P => s P ∘ indexEquiv2.symm.symm) = fun P x => s P (indexEquiv2 x) := by

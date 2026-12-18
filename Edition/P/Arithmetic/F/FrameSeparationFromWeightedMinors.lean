@@ -17,8 +17,8 @@ open Classical in
 theorem abs_log_deriv_det_eq_minor_mul_prod {F : Type} [Field F] (abv : AbsoluteValue F ℝ) (Λ : Set (S.σ ⊕ S.ν)) (x : S.σ ⊕ S.ν → F)
     (v : S.σ → S.σ ⊕ S.ν → F) (I J : S.σ → S.σ ⊕ S.ν) :
     abv (weightedMinor Λ x v I J) =
-      abv (exists_eval_det_ne_zero_of_indep S v I) * ∏ t, if I t ∈ Λ then abv (x (J t)) / abv (x (I t)) else 1 := by
-  rw [weightedMinor, exists_eval_det_ne_zero_of_indep, map_mul, map_prod]
+      abv (minorDet S v I) * ∏ t, if I t ∈ Λ then abv (x (J t)) / abv (x (I t)) else 1 := by
+  rw [weightedMinor, minorDet, map_mul, map_prod]
   congr 1
   refine prod_congr rfl fun t _ => ?_
   split_ifs <;> simp [map_div₀]
@@ -56,12 +56,12 @@ theorem separation_of_weighted_selection : SeparationFromWeightedSelection := by
       exact abv.pos (hxb t)
   have hPerm : ∀ K : S.σ → S.σ ⊕ S.ν, (∀ t, S.β (K t) = S.β (.inl t)) →
       0 < ∏ t, lossWeight S Λ abv x shiftedVertexProduct (K t) := fun K hK => prod_pos fun t _ => hPos t (K t) (hK t)
-  have hDetOne : exists_eval_det_ne_zero_of_indep S v Sum.inl = 1 := by
-    rw [exists_eval_det_ne_zero_of_indep]
+  have hDetOne : minorDet S v Sum.inl = 1 := by
+    rw [minorDet]
     convert Matrix.det_one (n := S.σ) (R := F)
     ext s t
     simp [h.2.2.1, Matrix.one_apply]
-  have hI0 : exists_eval_det_ne_zero_of_indep S v I ≠ 0 := by
+  have hI0 : minorDet S v I ≠ 0 := by
     intro h0
     have h1 := hBound Sum.inl fun _ => rfl
     rw [hDetOne, h0, map_one, map_zero, one_mul, mul_zero, zero_mul] at h1
@@ -71,7 +71,7 @@ theorem separation_of_weighted_selection : SeparationFromWeightedSelection := by
     · exact le_ciSup (f := fun l : {l // S.β l = S.β (.inl s)} => abv (x l)) (Finite.bddAbove_range _)
         ⟨shiftedVertexProduct (S.β (.inl s)), hb s⟩
     · exact Real.iSup_le (fun l => hmax s l.1 l.2) (abv.nonneg _)
-  have hfac : exists_eval_det_ne_zero_of_indep S v I = (∏ s, x (shiftedVertexProduct (S.β (.inl s)))) * (∏ t, S.frameRatio2 lead x (shiftedVertexProduct, I, c) t) *
+  have hfac : minorDet S v I = (∏ s, x (shiftedVertexProduct (S.β (.inl s)))) * (∏ t, S.frameRatio2 lead x (shiftedVertexProduct, I, c) t) *
       S.frameLogJacobian lead x v (shiftedVertexProduct, I, c) := minor_eq_coord_prod_mul_log_jacobian S h hl hN (shiftedVertexProduct, I, c) hI hlead hxb hu
   refine ⟨fun hZero => hI0 (by rw [hfac, hZero, mul_zero]), fun I' J' hI' hJ' => ?_⟩
   have hBetaI : ∀ t, S.β (I' t) = S.β (.inl t) := fun t => congrFun hI' t
@@ -106,19 +106,19 @@ theorem separation_of_weighted_selection : SeparationFromWeightedSelection := by
       split_ifs <;> exact div_self (abv.pos (hxb t.1)).ne'
   have hC := hBound I' hBetaI
   calc abv (weightedMinor Λ x v I' J')
-      = abv (exists_eval_det_ne_zero_of_indep S v I') * ∏ t, if I' t ∈ Λ then abv (x (J' t)) / abv (x (I' t)) else 1 :=
+      = abv (minorDet S v I') * ∏ t, if I' t ∈ Λ then abv (x (J' t)) / abv (x (I' t)) else 1 :=
         abs_log_deriv_det_eq_minor_mul_prod S abv Λ x v I' J'
-    _ ≤ abv (exists_eval_det_ne_zero_of_indep S v I') * ∏ t, abv (x (shiftedVertexProduct (S.β (.inl t)))) / lossWeight S Λ abv x shiftedVertexProduct (I' t) :=
+    _ ≤ abv (minorDet S v I') * ∏ t, abv (x (shiftedVertexProduct (S.β (.inl t)))) / lossWeight S Λ abv x shiftedVertexProduct (I' t) :=
         mul_le_mul_of_nonneg_left hB (abv.nonneg _)
-    _ = abv (exists_eval_det_ne_zero_of_indep S v I') * (∏ t, abv (x (shiftedVertexProduct (S.β (.inl t))))) / ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I' t) := by
+    _ = abv (minorDet S v I') * (∏ t, abv (x (shiftedVertexProduct (S.β (.inl t))))) / ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I' t) := by
         rw [prod_div_distrib, mul_div_assoc]
-    _ ≤ κ ^ Fintype.card S.σ * abv (exists_eval_det_ne_zero_of_indep S v I) * (∏ t, abv (x (shiftedVertexProduct (S.β (.inl t))))) /
+    _ ≤ κ ^ Fintype.card S.σ * abv (minorDet S v I) * (∏ t, abv (x (shiftedVertexProduct (S.β (.inl t))))) /
           ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I t) := by
         rw [div_le_div_iff₀ (hPerm I' hBetaI) (hPerm I hI)]
-        calc abv (exists_eval_det_ne_zero_of_indep S v I') * (∏ t, abv (x (shiftedVertexProduct (S.β (.inl t))))) * ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I t)
-            = (abv (exists_eval_det_ne_zero_of_indep S v I') * ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I t)) * ∏ t, abv (x (shiftedVertexProduct (S.β (.inl t)))) := by
+        calc abv (minorDet S v I') * (∏ t, abv (x (shiftedVertexProduct (S.β (.inl t))))) * ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I t)
+            = (abv (minorDet S v I') * ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I t)) * ∏ t, abv (x (shiftedVertexProduct (S.β (.inl t)))) := by
               ring
-          _ ≤ (κ ^ Fintype.card S.σ * abv (exists_eval_det_ne_zero_of_indep S v I) * ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I' t)) *
+          _ ≤ (κ ^ Fintype.card S.σ * abv (minorDet S v I) * ∏ t, lossWeight S Λ abv x shiftedVertexProduct (I' t)) *
                 ∏ t, abv (x (shiftedVertexProduct (S.β (.inl t)))) := mul_le_mul_of_nonneg_right hC hP0
           _ = _ := by ring
     _ = κ ^ Fintype.card S.σ * ((∏ s, abv (x (shiftedVertexProduct (S.β (.inl s))))) *

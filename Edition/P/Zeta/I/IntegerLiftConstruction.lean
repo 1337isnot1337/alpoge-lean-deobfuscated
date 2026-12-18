@@ -1,7 +1,5 @@
 /- Reading edition
-Lifts finitely many families satisfying Witt-type input bounds to integer-step points with
-controlled degree and distance, then shows the resulting lifted families satisfy rescaled
-input bounds at admissible points.
+Lifts finitely many families with uniform path approximation to integer-step points. The index weights are injective, the scale t is at least 1, t * (R + o) + 4 is at most R0, and the sample family is uniform. The lifted points are finite basic, have degree at most t times the input degree bound, and lie within t * o + 4 of the scaled inputs. At admissible points, the saturated family again has uniform path approximation with rescaled parameters. Warning: `hXZero2` states uniformity of the sample family. Warning: `additionLawsExistIff` states no equivalence.
 -/
 
 module
@@ -37,7 +35,7 @@ theorem exists_integer_lift_points {k : ℕ} (hk : 0 < k) {ν : Fin k → ℤ} (
       (∀ v, w.A.isFiniteBasic (vectors v)) ∧ (∀ v, w.d.D (vectors v) ≤ t * D v) ∧
       (∀ v, dist (vectors v) (t • (z v).Y X₀) ≤ t * o + 4) ∧
       ∀ pt : ℤ × ℤ, admissiblePoint ν pt →
-        HasUniformPathApproximation (saturated_of_lift_base hν pt t R₀ z) (R₀ / t + o + 5 / t)
+        HasUniformPathApproximation (averagedStructuralData hν pt t R₀ z) (R₀ / t + o + 5 / t)
           (w.d.D ((chartData hν vectors R₀ hz).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) / (k * t)) (o + 10 / t) := by
   classical
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
@@ -55,33 +53,33 @@ theorem exists_integer_lift_points {k : ℕ} (hk : 0 < k) {ν : Fin k → ℤ} (
     intro v
     obtain ⟨y', h1, h2, h3, h4, h5, -, -⟩ := AdditionLaw.exists_grid_rat_below w.additionLawsExistIff ((hu v).smul w.additionLawsExistIff t) one_pos
     exact ⟨y', h1, h2, h3, h4, h5⟩
-  choose vectors hfin hRhoSpec10 hD hdu hValueBound3 using hr
-  have hSeqRadiusBound : ∀ v, LocalModels.IsIntegerStep (vectors v) R₀ := by
+  choose vectors hfin hGridBounded hD hdu hMeanAbsLeTwo using hr
+  have hIntegerStep : ∀ v, LocalModels.IsIntegerStep (vectors v) R₀ := by
     intro v
-    obtain ⟨m1, hMeasureEq2, hFiltrationEq3⟩ := hRhoSpec10 v
+    obtain ⟨m1, hMeasureEq, hFiltrationEq⟩ := hGridBounded v
     refine ⟨fun a => by simpa using m1 a, ?_, ?_⟩
     · apply top_unique
-      rw [← hMeasureEq2]
+      rw [← hMeasureEq]
       exact (vectors v).anti (by linarith)
-    · apply hFiltrationEq3
+    · apply hFiltrationEq
       linarith
-  have hSeqRestrictEq : ∀ v, (vectors v).truncate2 (R₀ : ℝ≥0) = vectors v := by
+  have hTruncateEq : ∀ v, (vectors v).truncate2 (R₀ : ℝ≥0) = vectors v := by
     intro v
-    obtain ⟨m1, hMeasureEq2, hFiltrationEq3⟩ := hRhoSpec10 v
+    obtain ⟨m1, hMeasureEq, hFiltrationEq⟩ := hGridBounded v
     apply Filtration2.ext
     funext a
     rw [Filtration2.step_truncate]
     split_ifs with h1 h2
     · symm
       apply top_unique
-      rw [← hMeasureEq2]
+      rw [← hMeasureEq]
       exact (vectors v).anti (by push_cast at h1; linarith)
     · rfl
     · symm
-      apply hFiltrationEq3
+      apply hFiltrationEq
       push_cast at h2
       linarith
-  have hSeqDistScaled : ∀ v, dist (vectors v) (t • (z v).Y X₀) ≤ t * o + 2 := by
+  have hDistScaled : ∀ v, dist (vectors v) (t • (z v).Y X₀) ≤ t * o + 2 := by
     intro v
     calc dist (vectors v) (t • (z v).Y X₀) ≤ dist (vectors v) (t • u v) + dist (t • u v) (t • (z v).Y X₀) :=
           dist_triangle _ _ _
@@ -89,7 +87,7 @@ theorem exists_integer_lift_points {k : ℕ} (hk : 0 < k) {ν : Fin k → ℤ} (
           rw [AuxiliaryTheory.MetricCone.dist_smul_smul]
           exact add_le_add (hdu v) (mul_le_mul_of_nonneg_left (hud v) t.2)
       _ = t * o + 2 := by ring
-  have hSeqDistRestricted : ∀ v, dist (vectors v) (LocalModels.normalizeTrunc R₀ (t • (z v).Y X₀)) ≤ t * o + 3 := by
+  have hDistNormalizeTrunc : ∀ v, dist (vectors v) (LocalModels.normalizeTrunc R₀ (t • (z v).Y X₀)) ≤ t * o + 3 := by
     intro v
     set x := t • (z v).Y X₀ with hx
     have e1 : dist (x.truncate2 (R₀ : ℝ≥0)) (LocalModels.normalizeTrunc R₀ x) ≤ 1 := by
@@ -98,13 +96,13 @@ theorem exists_integer_lift_points {k : ℕ} (hk : 0 < k) {ν : Fin k → ℤ} (
       exact h1
     have e2 : dist (vectors v) (x.truncate2 (R₀ : ℝ≥0)) ≤ dist (vectors v) x := by
       calc dist (vectors v) (x.truncate2 (R₀ : ℝ≥0)) = dist ((vectors v).truncate2 (R₀ : ℝ≥0)) (x.truncate2 (R₀ : ℝ≥0)) := by
-            rw [hSeqRestrictEq v]
+            rw [hTruncateEq v]
         _ ≤ dist (vectors v) x := by simpa using (Filtration2.lipschitz_truncate (R₀ : ℝ≥0)).dist_le_mul (vectors v) x
     calc dist (vectors v) (LocalModels.normalizeTrunc R₀ x) ≤ dist (vectors v) (x.truncate2 (R₀ : ℝ≥0)) + dist (x.truncate2 (R₀ : ℝ≥0)) (LocalModels.normalizeTrunc R₀ x) :=
           dist_triangle _ _ _
-      _ ≤ (t * o + 2) + 1 := add_le_add (e2.trans (hSeqDistScaled v)) e1
+      _ ≤ (t * o + 2) + 1 := add_le_add (e2.trans (hDistScaled v)) e1
       _ = t * o + 3 := by ring
-  refine ⟨vectors, hSeqRadiusBound, hfin, hD, fun v => (hSeqDistScaled v).trans (by linarith), fun pt hPt => ?_⟩
+  refine ⟨vectors, hIntegerStep, hfin, hD, fun v => (hDistScaled v).trans (by linarith), fun pt hPt => ?_⟩
   obtain ⟨hg, hoff⟩ := hPt
   have hcop : IsCoprime pt.1 pt.2 := Int.isCoprime_iff_gcd_eq_one.mpr hg
   have hChartFirstCoordNeZero : ∀ v, chartMatrix (ν v) 0 0 * pt.1 + chartMatrix (ν v) 0 1 * pt.2 ≠ 0 := by
@@ -112,15 +110,15 @@ theorem exists_integer_lift_points {k : ℕ} (hk : 0 < k) {ν : Fin k → ℤ} (
     apply hoff v
     simp [chartMatrix] at h'
     linarith
-  set E := chartData hν vectors R₀ hSeqRadiusBound with hE
+  set E := chartData hν vectors R₀ hIntegerStep with hE
   have hPointSpec : E.IsAdapted (intPairToRat pt) :=
-    isAdapted_of_coprime_off_rows (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν) hcop hChartFirstCoordNeZero vectors R₀ hSeqRadiusBound
+    isAdapted_of_coprime_off_rows (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν) hcop hChartFirstCoordNeZero vectors R₀ hIntegerStep
   have hRatPairNeZero : (((pt.1 : ℚ), (pt.2 : ℚ)) : ℚ × ℚ) ≠ 0 := hPointSpec.1
   have hF : E.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ)) = E.eval2 ((pt.1 : ℚ), (pt.2 : ℚ)) := LocalModels.Data2.supportFiltration_eval_of_adapted E hPointSpec
   have hGenericFiberFiniteBasic : w.A.isFiniteBasic (E.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) := by
     rw [hF]
     exact ArithmeticModel.finite_basic_data_fiber E hfin _
-  have hRadiusEqKMul : (E.degree2 : ℝ) = k * R₀ := integer_expansion_size_eq _ _ _ vectors R₀ hSeqRadiusBound
+  have hRadiusEqKMul : (E.degree2 : ℝ) = k * R₀ := integer_expansion_size_eq _ _ _ vectors R₀ hIntegerStep
   have hGenericFiberBound : IsBoundedBy (E.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) (k * R₀) := by
     rw [← hRadiusEqKMul]
     exact bounded_of_integerStep2 (LocalModels.Data2.supportFiltration_eval_boundedBy E hRatPairNeZero)
@@ -128,7 +126,7 @@ theorem exists_integer_lift_points {k : ℕ} (hk : 0 < k) {ν : Fin k → ℤ} (
     rw [LocalModels.Data2.supportFiltration_degree_eq_sum E hRatPairNeZero]
     calc |∑ v, (E.z v).mean2| ≤ ∑ v, |(E.z v).mean2| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ _v : Fin k, (2 : ℝ) := Finset.sum_le_sum fun v _ => by
-          have := hValueBound3 v
+          have := hMeanAbsLeTwo v
           exact le_trans this (by norm_num)
       _ = 2 * k := by simp [mul_comm]
   set ξ : ℝ≥0 := ((k : ℝ≥0) * t)⁻¹ with hξ
@@ -156,7 +154,7 @@ theorem exists_integer_lift_points {k : ℕ} (hk : 0 < k) {ν : Fin k → ℤ} (
     rw [AuxiliaryTheory.MetricCone.dist_smul_smul]
     have hGenericFiberComparison := LocalModels.dist_supportFiltration_eval_le E (truncatedChartData hν t R₀ z X₀) rfl ((pt.1 : ℚ), (pt.2 : ℚ)) hRatPairNeZero
     have hSumDistLeKBound : ∑ v, dist (E.z v) ((truncatedChartData hν t R₀ z X₀).z v) ≤ k * (t * o + 3) := by
-      calc _ ≤ ∑ _v : Fin k, ((t : ℝ) * o + 3) := Finset.sum_le_sum fun v _ => hSeqDistRestricted v
+      calc _ ≤ ∑ _v : Fin k, ((t : ℝ) * o + 3) := Finset.sum_le_sum fun v _ => hDistNormalizeTrunc v
         _ = k * (t * o + 3) := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     have hFiberFiltrationEstimate := Filtration2.dist_truncation_le hm (E.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ)))

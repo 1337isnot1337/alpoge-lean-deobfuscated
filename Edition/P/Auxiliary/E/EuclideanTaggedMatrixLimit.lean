@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a matrix functional on Euclidean tags from logarithmic growth limits by
-rescaling nonnegative coordinates by the square roots of their growth rates.
+If log(n j i)/2^j → e i > 0, an ultrafilter limit and log-convexity yield a Gaussian tagged
+matrix rank. For nonnegative tag coordinates, the limiting rank uses scaling by √(e i).
 -/
 
 module
@@ -26,11 +26,11 @@ theorem exists_euclidean_tagged_matrix_limit (F : Flat) {q : ℕ} (n : ℕ → F
           (𝓝 (r.N (Tag.map (fun ξ => WithLp.toLp 2 fun i => ξ i * √(e i)) ∘ b)
             (Tag.map (fun ξ => WithLp.toLp 2 fun i => ξ i * √(e i)) ∘ a) m)) := by
   have hhy : (hyperUltrafilter : Filter ℕ) ≤ atTop := Nat.hyperfilter_le_atTop
-  have hGaussianLimit : VanishingRadius (hyperUltrafilter : Filter ℕ) (GaussianLimit.gaussianSequence n e) :=
+  have hVanishingRadius : VanishingRadius (hyperUltrafilter : Filter ℕ) (GaussianLimit.gaussianSequence n e) :=
       fun ξ => (GaussianLimit.gaussianSequence_radius_tendsto n e ξ).mono_left hhy
   have hGaussianPairLimit := fun ξ ζ => (GaussianLimit.tendsto_pair_ex_gaussian F he hn ξ ζ).mono_left hhy
   obtain ⟨r, hr, hshift⟩ := exists_eigen_rank_ultralimit F hyperUltrafilter one_pos (GaussianLimit.gaussianSequence n e)
-      (GaussianLimit.gaussianSequence n e) hGaussianLimit hGaussianLimit
+      (GaussianLimit.gaussianSequence n e) hVanishingRadius hVanishingRadius
     fun ξ ζ => ⟨_, (hGaussianPairLimit ξ ζ).eventually_le_const (lt_add_one _)⟩
   refine ⟨r, ⟨hshift, fun b a m ξ xiPrime β β' θ hθ => ?_, fun b a m ζ ζ' β β' θ hθ => ?_,
     fun ξ ζ => tendsto_nhds_unique (hr.one2 F ξ ζ) (hGaussianPairLimit ξ ζ)⟩,

@@ -99,7 +99,7 @@ theorem valuative_forms_of_local_disc_bounds : ValuativeFormsOfLocalDiscBoundsSt
     fun p hp => hbound _ (u.frame p hp).1 (huAux p hp)
   obtain ⟨w, A, hw, hwBound⟩ := hPBound Y.M n C Z u (a - 1) hn (by linarith) hderiv hExistsPoly
   have hWeightBound : ∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) -
-      ((n + 2 : ℕ) : ℝ) * Real.log (normSq2 (Z.ratio_const_of_sq_eq (u.num 0) u.e p)) := fun p hp => by
+      ((n + 2 : ℕ) : ℝ) * Real.log (normSq2 (Z.normalizedPolynomialEval (u.num 0) u.e p)) := fun p hp => by
     have hp' := hwBound p hp
     rwa [show 1 + (a - 1) = a by ring] at hp'
   have hCoeffNonneg : (0 : ℝ) ≤ 2 * C' * (a + 2) ^ (n - 1) + 1 := by positivity

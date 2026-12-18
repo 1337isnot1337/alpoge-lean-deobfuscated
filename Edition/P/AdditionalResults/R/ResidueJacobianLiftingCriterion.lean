@@ -66,16 +66,16 @@ def optionSumNeNoneEquiv (β σ : Type) : {j : Option β ⊕ σ // j ≠ .inl no
 
 def ResidueJacobianLifting : Prop := ∀ (L S σ σ' : Type) [Field L] [Field S] [Algebra Qbar L] [Algebra Qbar S] [Fintype σ] [DecidableEq σ] [Fintype σ'] [DecidableEq σ']
   (O : ValuationSubring L) (φ : O →+* S) (i : σ) (ε : {j // j ≠ i} ≃ σ') (u : σ → L) E (w : σ' → S) Δ, Function.Surjective φ → IsLocalHom φ →
-  (∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) → hFLe3 (k := Qbar) u E → IsValuationAdaptedBasis Qbar O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w (ε j))) → hFLe3 (k := Qbar) w Δ →
+  (∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) → TranscendenceBasisWithDualDerivations (k := Qbar) u E → IsValuationAdaptedBasis Qbar O u i → IsValuationUniformizer O (u i) → (∀ j, LevelFunction φ (u j.1) (w (ε j))) → TranscendenceBasisWithDualDerivations (k := Qbar) w Δ →
   ∀ (v : σ' → S) (P : MvPolynomial σ' Qbar) A n r g η, map_log_jacobian_det Δ v ≠ 0 → 0 < n → r % n = 1 % n → ∀ γ ∈ P.support, LevelFunction φ g ((A * ∏ i, v i) ^ n) →
     LevelFunction φ (u i * η) ((A * ∏ i, v i) ^ r * MvPolynomial.aeval v P / (∏ i, v i ^ (γ i + 1)) * map_log_jacobian_det Δ v) → ∃ m, LevelFunction φ (u i * m) (A * map_log_jacobian_det Δ v) ∧
-    ∀ U, RelativeDerivation Qbar U → ∀ a, ∀ β ≠ (0 : L), FieldInequalityAt E U (n * a) g (U.valuation β ^ n) → FieldInequalityAt E U (r * a + 1) η (U.valuation β ^ r) → FieldInequalityAt E U (a + 1) m (U.valuation β)
+    ∀ U, IsDiscreteValuationRingOver Qbar U → ∀ a, ∀ β ≠ (0 : L), HasLogJacobianValuationBound E U (n * a) g (U.valuation β ^ n) → HasLogJacobianValuationBound E U (r * a + 1) η (U.valuation β ^ r) → HasLogJacobianValuationBound E U (a + 1) m (U.valuation β)
 
-theorem retraction_for_local_charts_proof (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (log : UniformBounds2.JacobianOrPowerRatioBasis) (residue_multiplier_criterion : ResidueJacobianLifting) : UniformBounds2.ReductionOfTaggedSpaces := by
+theorem retraction_for_local_charts_proof (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (log : UniformBounds2.JacobianOrPowerRatioBasis) (residue_multiplier_criterion : ResidueJacobianLifting) : UniformBounds2.ReductionOfTaggedSpaces := by
   intro Ω L S β σ _ _ _ _ _ _ _ _ _ _ _ _ O φ t y D s y' Δ fg _ f coordWeight un hCoordAux lo cs hs hy f' F ι _ _ _ x hF
   have := charZero_of_injective_algebraMap (algebraMap Qbar Ω).injective
-  have hRestrict : ∀ U : ValuationSubring L, RelativeDerivation Ω U → RelativeDerivation Qbar U := fun U d => ⟨d.1, fun c => IsScalarTower.algebraMap_apply Qbar Ω L c ▸ d.2 _⟩
-  obtain ⟨E, hE⟩ := (left_supplement_of_base Qbar L fg _ _ coordWeight.1).1.exists
+  have hRestrict : ∀ U : ValuationSubring L, IsDiscreteValuationRingOver Ω U → IsDiscreteValuationRingOver Qbar U := fun U d => ⟨d.1, fun c => IsScalarTower.algebraMap_apply Qbar Ω L c ▸ d.2 _⟩
+  obtain ⟨E, hE⟩ := (hDualDerivations Qbar L fg _ _ coordWeight.1).1.exists
   obtain ⟨r1, r2⟩ := rel Qbar Ω L _ σ _ E D .inr hE f (Sum.forall.2 ⟨fun j _ => ⟨_, rfl⟩, fun a n => (n ⟨a, rfl⟩).elim⟩)
   have hw : ∀ j, LevelFunction φ (Sum.elim (algebraMap Ω L ∘ t) y j.1) (Sum.elim s y' (optionSumNeNoneEquiv β σ j)) := (optionSumNeNoneEquiv β σ).symm.forall_congr_right.1 (Sum.forall.2 ⟨hs, hy⟩)
   have hLog := (log Qbar L fg _ _ E hE O _ _ E coordWeight un ((Function.update_eq_self (.inl none) (Sum.elim (algebraMap Ω L ∘ t) y)).symm ▸ hE)).2 S φ
@@ -85,7 +85,7 @@ theorem retraction_for_local_charts_proof (left_supplement_of_base : UniformBoun
     fun U _ => ⟨0, fun _ => zero_mem U, (map_zero _).trans_le zero_le⟩, map_zero φ⟩, ?_⟩, ⟨⟨⟨1, fun U _ => ⟨0, fun _ => zero_mem U, by simp⟩, map_one φ⟩,
       fun i => ⟨x i, fun U _ => ⟨0, fun _ => zero_mem U, ?_⟩, rfl⟩⟩, fun w c w' c' => mul_le.2 ?_, fun w c g H => ?_, ?_⟩, fun _ _ => rfl⟩
   · rintro _ _ ⟨a, p, rfl⟩ ⟨b, q, rfl⟩
-    exact ⟨a + b, fun U d => ((conductor_bounds_of_weight_zero_quotient Ω L f.fg σ y D f U d).2.2 _ _ _ (p U d)).1 _ (q U d), map_add φ a b⟩
+    exact ⟨a + b, fun U d => ((hLocalJacobian Ω L f.fg σ y D f U d).2.2 _ _ _ (p U d)).1 _ (q U d), map_add φ a b⟩
   · rintro a _ ⟨b, q, rfl⟩
     obtain ⟨a', ⟨o, ho⟩, e⟩ := hF ⟨a, rfl⟩
     exact ⟨a' * b, fun U d => semiconj (q U d) (ho ▸ d.2 o), by rw [map_mul, e, Algebra.smul_def]⟩
@@ -93,13 +93,13 @@ theorem retraction_for_local_charts_proof (left_supplement_of_base : UniformBoun
     exact (le_max_of_le_right (Finset.le_sup (f := fun i => U.valuation (x i : L)) (Finset.mem_univ i))).trans_eq (pow_one _).symm
   · rintro _ ⟨a, p, rfl⟩ _ ⟨b, q, rfl⟩
     refine ⟨a * b, fun U d => ?_, map_mul φ a b⟩
-    have := ((conductor_bounds_of_weight_zero_quotient Ω L f.fg σ y D f U d).2.2 _ _ _ (p U d)).2.1 _ _ _ (q U d)
+    have := ((hLocalJacobian Ω L f.fg σ y D f U d).2.2 _ _ _ (p U d)).2.1 _ _ _ (q U d)
     rwa [← pow_add] at this
   · choose a G e using H
     have hDet : LevelFunction φ (wronskian9 (D ·) fun o => (a o).1) (wronskian9 (Δ <| .inr ·) g) := LevelFunction.det (Option.forall.2 ⟨fun o => ⟨_, e o⟩, fun b o =>
       show LevelFunction φ (D b (a o).1) (Δ (.inr b) (g o)) from r1 b (a o).1 ▸ e o ▸ hLog ((optionSumNeNoneEquiv β σ).symm (.inr b)) (a o)⟩)
     refine ⟨⟨_, hDet.1⟩, fun U d => ?_, hDet.2⟩
-    have := jacobian_bound_augmented_det conductor_bounds_of_weight_zero_quotient f d fun o => G o U d
+    have := jacobian_bound_augmented_det hLocalJacobian f d fun o => G o U d
     rwa [← pow_mul'] at this
   · rintro v P g n r w c hInvJNonneg n0 unmatchedRankBits γ hγ ⟨a, p, hFactorEq⟩ ⟨b, q, hIdentity⟩
     obtain ⟨m, hm, am⟩ := residue_multiplier_criterion L S _ _ O φ _ (optionSumNeNoneEquiv β σ) _ E _ Δ hCoordAux lo cs hE coordWeight un hw f' v P g n r a (algebraMap Ω L (t none)⁻¹ * b) hInvJNonneg n0 unmatchedRankBits γ hγ ⟨_, hFactorEq⟩

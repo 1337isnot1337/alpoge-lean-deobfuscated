@@ -70,8 +70,8 @@ private theorem intMatrixCast_fromCols_one_one (R : Type) [CommRing R] :
 
 private theorem action_inclRight_eq_zero_left {R : Type} [CommRing R] {W : Type} [AddCommGroup W] [Module R W]
     (x : Unit → W) :
-    act2 W (intMatrixCast R (inclRight Unit Unit)) x = Sum.elim (0 : Unit → W) x := by
-  ext (i | k) <;> simp [arithmeticAction_apply, inclRight, intMatrixCast]
+    matrixAction W (intMatrixCast R (inclRight Unit Unit)) x = Sum.elim (0 : Unit → W) x := by
+  ext (i | k) <;> simp [matrixAction_apply, inclRight, intMatrixCast]
 
 private theorem map_projLeft_shear_eq_sup (B : ArithmeticModel2 A₀ F) (S S' : B.M.Sub Unit) :
     ((S.blockSum S').map (intMatrixCast F shearMatrix)).map (intMatrixCast F (projLeft Unit Unit)) = S ⊔ S' := by
@@ -84,7 +84,7 @@ private theorem comap_inclRight_shear_eq_inf (B : ArithmeticModel2 A₀ F) (S S'
         SubmoduleModel.Sub.ext2 fun y => by
   simp only [SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_prod2, action_inclRight_eq_zero_left,
       cast_shear_matrix,
-    arithmeticAction_fromBlocks, arithmeticAction_one_apply, arithmeticAction_zero_apply, zero_add]
+    matrixAction_fromBlocks, matrixAction_one_apply, matrixAction_zero_apply, zero_add]
   constructor
   · rintro ⟨x, ⟨h, h'⟩, e⟩
     have e₁ : ((fun i => x (.inl i)) + fun i => x (.inr i)) = 0 :=
@@ -138,10 +138,10 @@ private theorem shear_log_row_support_le : logRowSupport shearMatrix ≤
     Real.log (1 + (2 : ℕ)) + Real.log (1 + (1 : ℕ)) := by
   have e : shearMatrix = fromRows (fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ))
       (fromCols (0 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ)) := rfl
-  have h₁ := MatrixAndDegreeTheory.rowLogCost_le_sizeLogCost (g := fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ))
+  have h₁ := MatrixAndDegreeTheory.logRowSupport_le_card_mul_log (g := fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ))
       (n := 2) fun k =>
     ⟨{.inl k, .inr k}, Finset.card_le_two, by rintro (i | i) <;> simp⟩
-  have h₂ := MatrixAndDegreeTheory.rowLogCost_le_sizeLogCost (g := fromCols (0 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ))
+  have h₂ := MatrixAndDegreeTheory.logRowSupport_le_card_mul_log (g := fromCols (0 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ))
       (n := 1) fun k =>
     ⟨{.inr k}, (Finset.card_singleton _).le, by rintro (i | i) <;> simp⟩
   rw [Fintype.card_unit, Nat.cast_one, one_mul] at h₁ h₂

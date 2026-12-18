@@ -1,7 +1,7 @@
 /- Reading edition
-Shows naturals and integers have valuation at most one, a small natural has a small prime
-factor, algebraic integers are integral, and maps between algebraic characteristic-zero
-fields are algebraic.
+Show that elements integral over ℤ have valuation at most one and extract
+a prime of value less than one from a nonzero natural of small value.
+Combine this with extension of valuations to obtain the finite-place facts.
 -/
 
 module
@@ -52,7 +52,7 @@ theorem exists_prime_val_lt_one (n : ℕ) (hNNe2 : n ≠ 0) (hn : u (n : K) < 1)
       exact hn
 
 theorem valuation_le_one_of_is_integral11 {y : K} (hy : IsIntegral ℤ y) : u y ≤ 1 := by
-  obtain ⟨P, hPMem, hP⟩ := hy
+  obtain ⟨P, hPMonic, hP⟩ := hy
   by_contra hlt
   push_neg at hlt
   have hy0 : u y ≠ 0 := (lt_trans zero_lt_one hlt).ne'
@@ -65,7 +65,7 @@ theorem valuation_le_one_of_is_integral11 {y : K} (hy : IsIntegral ℤ y) : u y 
   have h0 : y ^ P.natDegree + ∑ i ∈ Finset.range P.natDegree, (P.coeff i : K) * y ^ i = 0 := by
     have := hP
     rw [← Polynomial.aeval_def, Polynomial.aeval_eq_sum_range, Finset.sum_range_succ,
-      hPMem.coeff_natDegree, one_smul, add_comm] at this
+      hPMonic.coeff_natDegree, one_smul, add_comm] at this
     simpa [zsmul_eq_mul] using this
   rw [eq_neg_of_add_eq_zero_right h0, Valuation.map_neg, map_pow] at hsum
   exact lt_irrefl _ hsum
@@ -86,7 +86,7 @@ open NumberField IsDedekindDomain AlgebraicValuationBasics
 open scoped NNReal
 
 public theorem algebraic_valuation_property : numberFieldPlacesStep := by
-  intro kField L _ _ a
+  intro hValExt L _ _ a
   letI : Algebra L AlgebraicNumbers3 := a.toAlgebra
   haveI : Algebra.IsAlgebraic L AlgebraicNumbers3 := is_algebraic_of_algebraic_over_rat a
   refine ⟨fun w => ?_, fun s => ?_, fun σ => ?_, fun L' _ _ b => ?_⟩
@@ -95,7 +95,7 @@ public theorem algebraic_valuation_property : numberFieldPlacesStep := by
     let f := WithZeroMulInt.toNNReal (ne_zero_of_lt he)
     have hf : StrictMono f := WithZeroMulInt.toNNReal_strictMono he
     let u : Valuation L ℝ≥0 := Valuation.map f hf.monotone (w.valuation L)
-    obtain ⟨v, hVSpec⟩ := kField L AlgebraicNumbers3 u
+    obtain ⟨v, hVSpec⟩ := hValExt L AlgebraicNumbers3 u
     have hva : ∀ c, v (a c) = f (w.valuation L c) := fun c => hVSpec c
     have hValLeIff : ∀ c, v (a c) ≤ 1 ↔ w.valuation L c ≤ 1 := fun c => by
       rw [hva, ← map_one f, hf.le_iff_le]

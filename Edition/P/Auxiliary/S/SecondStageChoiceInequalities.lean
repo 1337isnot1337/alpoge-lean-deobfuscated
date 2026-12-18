@@ -1,6 +1,6 @@
 /- Reading edition
-Verifies second-stage divisibility and admissibility conditions together with bounds on
-class counts, scaled multiplicities, encoding lengths and the combined construction cost.
+Under Choice k choiceData P g, derives P.secondaryScale ∣ 2 ^ P.l₂, second-stage
+AdmissibleScale, and size, count, encoding, and cost bounds from choice constraints.
 -/
 
 module
@@ -22,11 +22,11 @@ theorem one_le_I_two : 1 ≤ P.I₂ := by simplify_choice_constraints h
 theorem alpha_add_three_le_two_pow_I_two : P.α k + 3 ≤ 2 ^ P.I₂ := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem one_le_second_constant : 1 ≤ P.RoutingDataIndex := h.scale2.RoutingDataIndex.lo.scaled_adjoint_product_nonneg
-theorem scaled_second_constant_le_aux : k.K * P.RoutingDataIndex ≤ P.thirdScaleBound := by
+theorem one_le_second_constant : 1 ≤ P.secondConstant := h.scale2.secondConstant.lo.one_le
+theorem scaled_second_constant_le_aux : k.K * P.secondConstant ≤ P.thirdScaleBound := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem second_cubic_bound_le_block_size : k.n₀ * (P.RoutingDataIndex + P.thirdScaleBound) ^ 3 ≤ P.secondaryScale := by
+theorem second_cubic_bound_le_block_size : k.n₀ * (P.secondConstant + P.thirdScaleBound) ^ 3 ≤ P.secondaryScale := by
   extract_choice_bounds h
   prove_choice_size_bound h
 theorem second_block_size_dvd_two_pow_l_two : P.secondaryScale ∣ 2 ^ P.l₂ := by
@@ -35,18 +35,18 @@ theorem second_block_size_dvd_two_pow_l_two : P.secondaryScale ∣ 2 ^ P.l₂ :=
 theorem scaled_block_size_le_two_pow_l_two : k.K * P.secondaryScale ≤ 2 ^ P.l₂ := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem second_scaled_block_le_D_one : k.K * (P.RoutingDataIndex + P.thirdScaleBound) * P.secondaryScale ≤ P.D₁ := by
+theorem second_scaled_block_le_D_one : k.K * (P.secondConstant + P.thirdScaleBound) * P.secondaryScale ≤ P.D₁ := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem one_le_gamma_two : 1 ≤ P.γ₂ := h.scale2.γ₂.lo.scaled_adjoint_product_nonneg
+theorem one_le_gamma_two : 1 ≤ P.γ₂ := h.scale2.γ₂.lo.one_le
 theorem gamma_two_le_two_pow_I_two : P.γ₂ ≤ 2 ^ P.I₂ := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem second_offset_lt_two_pow_second_width : 6561 + 2 * (k.e * P.I₁) * (4 * 4 ^ P.α k) + k.a * P.I₂ < 2 ^ P.alphaBound := by
-  rw [h.lin.alphaBound]
+theorem second_offset_lt_two_pow_second_width : 6561 + 2 * (k.e * P.I₁) * (4 * 4 ^ P.α k) + k.a * P.I₂ < 2 ^ P.secondWidth := by
+  rw [h.lin.secondWidth]
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem one_le_y_two : 1 ≤ P.y₂ k := h.y_two_lower_bound.scaled_adjoint_product_nonneg
+theorem one_le_y_two : 1 ≤ P.y₂ k := h.y_two_lower_bound.one_le
 theorem combined_index_card_le_y_two : card (P.FirstLayer k) ≤ P.y₂ k := by
   extract_choice_bounds h
   prove_choice_size_bound h
@@ -56,14 +56,14 @@ theorem scaled_y_two_le_two_pow_T_two : (P.α k + 3) ^ 2 * P.y₂ k * 2 ^ (k.a *
 theorem scaled_sigma_three_le_n_two : 2 ^ (k.a * P.I₂) * P.σ₃ ≤ P.n₂ k := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem second_scale_cost_le_second_height : P.c₂ + P.W₀ * 2 ^ P.T * P.secondScale k * (4 * (k.K * 2 ^ P.l₂ * size2 (2 ^ P.l₂)) + 3) + P.s ≤ P.secondScaleBound := by
+theorem second_scale_cost_le_second_height : P.c₂ + P.W₀ * 2 ^ P.T * P.secondScale k * (4 * (k.K * 2 ^ P.l₂ * logCube (2 ^ P.l₂)) + 3) + P.s ≤ P.secondScaleBound := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem second_admissible_scale : (gadgetParams k.K P.RoutingDataIndex P.thirdScaleBound P.l₂).AdmissibleScale P.secondScaleBound (P.W₀ * 2 ^ P.T * P.secondScale k) P.σ₂ := by
-  have : Lower (P.RoutingDataIndex * 2 ^ P.l₂ / k.K) (3 * g.A₂ + 2 * P.I₂ + 3 * g.ζ + P.l₂ - g.ν) :=
-    (h.scale2.RoutingDataIndex.lo.mul (.two_pow _)).isBetweenAt_of_affine h.small_parameters.K h.K (by simplify_choice_constraints h)
+theorem second_admissible_scale : (gadgetParams k.K P.secondConstant P.thirdScaleBound P.l₂).AdmissibleScale P.secondScaleBound (P.W₀ * 2 ^ P.T * P.secondScale k) P.σ₂ := by
+  have : Lower (P.secondConstant * 2 ^ P.l₂ / k.K) (3 * g.A₂ + 2 * P.I₂ + 3 * g.ζ + P.l₂ - g.ν) :=
+    (h.scale2.secondConstant.lo.mul (.two_pow _)).div h.small_parameters.K h.K (by simplify_choice_constraints h)
   have : Lower (P.thirdScaleBound * 2 ^ P.l₂ / k.K) (6 * g.A₂ + 4 * P.I₂ + 5 * g.ζ + P.l₂ - g.ν) :=
-    (h.scale2.thirdScaleBound.lo.mul (.two_pow _)).isBetweenAt_of_affine h.small_parameters.K h.K (by simplify_choice_constraints h)
+    (h.scale2.thirdScaleBound.lo.mul (.two_pow _)).div h.small_parameters.K h.K (by simplify_choice_constraints h)
   simp only [GadgetParams.AdmissibleScale, gadgetParams]
   extract_choice_bounds h
   constructor <;> prove_choice_size_bound h
@@ -71,7 +71,7 @@ theorem second_combined_count_bound :
     2 * (k.a * (P.I₂ + 2) * P.n₂ k + P.γ₂ * (card (P.FirstLayer k) * 2 ^ P.T₂)) ≤ P.localScale * (2 ^ (k.a * P.I₂ + 1) * P.γ₂) := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem second_scaled_n_two_bound : 16 * k.a * 2 ^ (k.a * P.I₂) * P.n₂ k ≤ P.firstScaleBound * 2 ^ (k.a * P.I₂ + 1) := by
+theorem second_scaled_n_two_bound : 16 * k.a * 2 ^ (k.a * P.I₂) * P.n₂ k ≤ P.trueSideBound * 2 ^ (k.a * P.I₂ + 1) := by
   extract_choice_bounds h
   prove_choice_size_bound h
 theorem class_counts_le_two_pow_Lambda : ∀ b, 2 * (P.sideBound b * (2 ^ (k.a * P.I₂ + 1) + card (P.SecondLayer k)) + P.firstLayerVolume k + 1) ≤ 2 ^ P.Λ := by
@@ -99,17 +99,17 @@ theorem c_add_scaled_cost_le_c_two : P.c + P.firstCost k * 2 ^ P.T ≤ P.c₂ :=
   extract_choice_bounds h
   prove_choice_size_bound h
 
-theorem dist2 : P.D₁ * P.secondGadgetSize k + P.secondGadgetSize k < 2 ^ P.d := by
+theorem second_gadget_bound_lt_two_pow_d : P.D₁ * P.secondGadgetSize k + P.secondGadgetSize k < 2 ^ P.d := by
   extract_choice_bounds h
   prove_choice_size_bound h
 theorem two_pow_d_le_D : 2 ^ P.d ≤ P.D := h.scale2.D.lo
 theorem second_encoding_length_bound : card (P.SecondLayer k) + (P.totalDepth k + 1) * (P.d + 1) + 3 ≤ P.levelStepCount := by
-  have := h.last_stage_index_upper_bound
+  have := h.total_depth_upper_bound
   extract_choice_bounds h
   prove_choice_size_bound h
 theorem twice_combined_width_bound : 2 * P.blockCost ≤ P.W₃ * 2 ^ (2 * P.levelStepCount) := by
   have := h.sc.w₃
-  exact le_of_pow_bounds (Upper.eq_zero_of_zsmul_eq_zero.mul h.combined_width_upper_bound) (h.scale2.W₃.lo.mul (.two_pow _)) (by simplify_choice_constraints h)
+  exact le_of_pow_bounds (Upper.two.mul h.block_cost_upper_bound) (h.scale2.W₃.lo.mul (.two_pow _)) (by simplify_choice_constraints h)
 theorem combined_cost_le_second_height : P.c + (P.firstCost k + (P.p₂ k).S) * 2 ^ P.T + 2 * (P.blockCost * P.levelStepCount + 1) * 2 ^ P.T + P.s ≤ P.secondScaleBound := by
   have := h.p_two_capital_S_upper_bound
   extract_choice_bounds h

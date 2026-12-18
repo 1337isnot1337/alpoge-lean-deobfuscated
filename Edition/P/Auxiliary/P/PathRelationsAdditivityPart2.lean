@@ -16,14 +16,14 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PartitionTensorValues
 variable {ρ κ : Type} {E : Finset ℝ} {I I' J : Finset BinaryIndex} {j : ℕ} {L : ℝ}
 
-private theorem shifted_step_perm_eq_iff (Y : CoordIndex BinaryIndex) (g : Equiv.Perm (Fin (2 ^ j))) (ω ω' : CMFieldProperties2 I j) :
+private theorem shifted_step_perm_eq_iff (Y : ConfigPartition BinaryIndex) (g : Equiv.Perm (Fin (2 ^ j))) (ω ω' : CMFieldProperties2 I j) :
     (g • ω).component2 Y = (g • ω').component2 Y ↔ ω.component2 Y = ω'.component2 Y := by
   simp only [CMFieldProperties2.class_word_smul, funext_iff]
   exact ⟨fun e i => by simpa using e (g i), fun e i => e _⟩
 
 private theorem product_rel_iff_add_path_rel (h : I ⊆ J) (h' : I' ⊆ J) (hIndexJ : J ⊆ I ∪ I')
     (hE : ∀ a ∈ E, 0 < a)
-    {x : κ → PartitionPath BinaryIndex} {x' : PartitionPath BinaryIndex} (hx : ∀ i, (x i).Adapted2 I) (hx' : x'.Adapted2 I')
+    {x : κ → PartitionPath BinaryIndex} {x' : PartitionPath BinaryIndex} (hx : ∀ i, (x i).AdaptedTo I) (hx' : x'.AdaptedTo I')
     (g g' : Equiv.Perm (Fin (2 ^ j))) (q : Option (κ × E)) (a b : CMFieldProperties2 J j) :
     productPathRelations (pathRelations x I E j) x' I' j q (g • a.upper_companion h, g' • a.upper_companion h') (g • b.upper_companion h, g' • b.upper_companion h') ↔
       pathRelations (fun i => (x i).add x') J E j q a b := by
@@ -64,7 +64,7 @@ private theorem log_bounds_of_relative_error {k m lo hi A B : ℝ} (hk : 2 ≤ k
 
 private theorem exists_path_integral_add_error (hd : Disjoint I I') {n : ℕ} {e : Fin (n + 1) → ℝ} (he : OrderedLevels E n e) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ j, #(I ∪ I') ≤ j → ∀ x x' : PartitionPath BinaryIndex, Local2 (I ∪ I') E x →
-      Local2 (I ∪ I') E x' → x.Adapted2 I → x'.Adapted2 I' →
+      Local2 (I ∪ I') E x' → x.AdaptedTo I → x'.AdaptedTo I' →
         scaledPathLogCount (x.add x') (I ∪ I') j ≤ scaledPathLogCount x I j + scaledPathLogCount x' I' j ∧
         scaledPathLogCount x I j + scaledPathLogCount x' I' j ≤ scaledPathLogCount (x.add x') (I ∪ I') j + K * (dyadicScale j * (j + 1)) := by
   obtain ⟨C, hC⟩ := log_image_inf_bounds I I' hd
@@ -95,7 +95,7 @@ private theorem exists_path_integral_add_error (hd : Disjoint I I') {n : ℕ} {e
 
 theorem exists_disjoint_path_value_error [Fintype ρ] [Fintype κ] (hd : Disjoint I I') {x : κ → PartitionPath BinaryIndex}
     {x' : PartitionPath BinaryIndex} (hx : ∀ i, Local2 (I ∪ I') E (x i)) (hx' : Local2 (I ∪ I') E x')
-    (h : ∀ i, (x i).Adapted2 I) (h' : x'.Adapted2 I') :
+    (h : ∀ i, (x i).AdaptedTo I) (h' : x'.AdaptedTo I') :
     ∃ K K' : ℝ, ∀ (j : ℕ) (L : ℝ) (C : ValueContext ρ κ E) (β : κ → ℝ), #(I ∪ I') + 1 ≤ j → 0 < L →
       HasPlanarSupportWeights C.φ j L →
       |(C.relationValue (pathRelations (fun i => (x i).add x') (I ∪ I') E j) fun i =>

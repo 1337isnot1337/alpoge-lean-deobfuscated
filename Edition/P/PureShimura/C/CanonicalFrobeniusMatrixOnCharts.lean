@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement.N
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.LatticeModel.A PureShimura2.LatticeModel.Witness
-open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over RestrictsAlong)
+open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex Over RestrictsAlong)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : HasLocalProductExpansion C p} {M M' d d' : ℕ} {a : GaussianRayAgreement e.v C e.s M} {b : GaussianRayAgreement e.v C e.s M'}
   {η : b.R →+* a.R} {g : GL (Fin e.s.N) a.R} {α β : SquareMatrix D.n ℚ} {x : a.R →+* e.v.V} {k : SquareMatrix e.s.N e.v.V} {y : Vec2 D.n ℝ}
   {E E' : Matrix (Fin e.s.N) (Fin D.n) ℂ} {φ φ' : a.R →+* a.R} {G G' : SquareMatrix e.s.N a.R} {ψ : b.R →+* b.R} {Γ : SquareMatrix e.s.N b.R}

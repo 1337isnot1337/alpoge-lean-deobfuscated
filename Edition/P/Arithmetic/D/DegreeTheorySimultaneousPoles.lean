@@ -21,7 +21,7 @@ theorem degree_theory_of_local_data : DegreeTheoryOfInputs := by
   have hz : ∀ i, X.D (M.z i) ^ (-1 : ℤ) ≠ 0 := fun i => zpow_ne_zero _ (h1 _ _ (h2 S _ hV i).1).1
   choose c _ hc using fun i => hV.exists_smul_valuation_eq_one (h2 S _ hV i).2.1 (hz i)
   have h0 : ∀ i, M.red i (c i • X.D (M.z i) ^ (-1 : ℤ)) ≠ 0 := fun i => (hV.val_eq_one_iff_reduce_ne_zero (hc i).le).1 (hc i)
-  let E : ∀ i, Divisor2 L (S.K i) := fun i => isBetweenAt_of_affine L (M.red i (c i • X.D (M.z i) ^ (-1 : ℤ))) + ((S.X i).K + S.indicatorDivisor i)
+  let E : ∀ i, Divisor2 L (S.K i) := fun i => principalDivisor L (M.red i (c i • X.D (M.z i) ^ (-1 : ℤ))) + ((S.X i).K + S.indicatorDivisor i)
   have key : ∀ β : S.ComponentPlace, M.v β.1 (c β.1 • M.gen X β) = 1 ∧ β.2.order3 (M.red β.1 (c β.1 • M.gen X β)) = E β.1 β.2 := by
     intro β
     obtain ⟨-, g1, -, g2⟩ := hHyp L Ω F t hB X b S M hM β

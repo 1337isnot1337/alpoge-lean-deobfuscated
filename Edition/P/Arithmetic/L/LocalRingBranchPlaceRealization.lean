@@ -13,18 +13,18 @@ theorem local_ring_branch_place_realization (h : HypValuationBounds) : LocalRing
   intro K L _ _ _ _ _ _ W hW f hf U hU m
   obtain ⟨_, _, hV, hb, hQ⟩ := h.basic K L W hW
   obtain ⟨φ, hφ, hPhiSpec, hPhiAux, hPhiExtra, el⟩ := exists_transcendental_replacement hU (h.closure K L W hW f hf).2.2.1 hf m
-  simp only [GoodReductionData.compare_of_coordinate_dependence, hPhiExtra, el]
+  simp only [GoodReductionData.localizedCoordinateSubring, hPhiExtra, el]
   obtain ⟨fin, ne, -, top, cl, -⟩ := h.closure K L W hW φ hPhiSpec
   have hHProp := (h.valuationBounds K L W hW φ hPhiSpec U hU).2.2.2.2.2.2.1 hPhiAux
   obtain ⟨a, ha, va⟩ := exists_scalar_sub_valuation_lt_one hU hφ hPhiAux
-  have mem : φ - algebraMap K L a ∈ compare_of_coordinate_dependence W φ U := sub_mem (integral_closure_le_local_ring hφ generator_mem_integral_closure) (algebra_map_mem_local_ring ha)
+  have mem : φ - algebraMap K L a ∈ localizedCoordinateSubring W φ U := sub_mem (integral_closure_le_local_ring hφ generator_mem_integral_closure) (algebra_map_mem_local_ring ha)
   have a0 : φ - algebraMap K L a ≠ 0 := fun e => hPhiSpec (sub_eq_zero.1 e ▸ isAlgebraic_algebraMap a)
-  have hExistsP : ∀ V ∈ residualTranscendenceLocus W φ, compare_of_coordinate_dependence W φ U ≤ V.V.toSubring → ∃ P, compare_of_coordinate_dependence W φ (GoodReductionData.ring ⟨V, P⟩) = compare_of_coordinate_dependence W φ U := by
+  have hExistsP : ∀ V ∈ residualTranscendenceLocus W φ, localizedCoordinateSubring W φ U ≤ V.V.toSubring → ∃ P, localizedCoordinateSubring W φ (GoodReductionData.ring ⟨V, P⟩) = localizedCoordinateSubring W φ U := by
     intro V hVMem11 le
     obtain ⟨_, -⟩ := hV V
-    let ρ : compare_of_coordinate_dependence W φ U →+* V.residueField4 := (residue V.V).comp ((compare_of_coordinate_dependence W φ U).subtype.codRestrict V.V fun y => le y.2)
+    let ρ : localizedCoordinateSubring W φ U →+* V.residueField4 := (residue V.V).comp ((localizedCoordinateSubring W φ U).subtype.codRestrict V.V fun y => le y.2)
     have hρ : ∀ y, ρ y = V.reduce2 y := fun y => (V.reduce_of_mem3 (le y.2)).symm
-    let I : Ideal (compare_of_coordinate_dependence W φ U) := (maximalIdeal U).comap ((compare_of_coordinate_dependence W φ U).subtype.codRestrict U fun y => local_ring_le_valuation_subring hU y.2)
+    let I : Ideal (localizedCoordinateSubring W φ U) := (maximalIdeal U).comap ((localizedCoordinateSubring W φ U).subtype.codRestrict U fun y => local_ring_le_valuation_subring hU y.2)
     have hI : ∀ y, y ∈ I ↔ U.valuation y < 1 := fun y => U.valuation_lt_one_iff _
     obtain ⟨O, hO⟩ := exists_valuationSubring_of_ideal ρ I fun y hy e => by
       obtain ⟨n, i⟩ := one_sub_inv_mem_of_small y.2 ((hI y).1 hy)
@@ -43,10 +43,10 @@ theorem local_ring_branch_place_realization (h : HypValuationBounds) : LocalRing
     have := (hO ⟨x, hx⟩).2 ((hI _).2 l)
     rw [hρ, show O = P.1.valuationSubring from ValuationSubring.ext _ _ hP] at this
     exact P.1.isEquiv_valuation_valuationSubring.lt_one_iff_lt_one.2 this
-  have hQCompare : ∀ Q : Place2 K L, (∀ x ∈ compare_of_coordinate_dependence W φ U, Q.1 x ≤ 1) → compare_of_coordinate_dependence W φ (compositeValuationSubring W Q) = compare_of_coordinate_dependence W φ U := by
+  have hQCompare : ∀ Q : Place2 K L, (∀ x ∈ localizedCoordinateSubring W φ U, Q.1 x ≤ 1) → localizedCoordinateSubring W φ (compositeValuationSubring W Q) = localizedCoordinateSubring W φ U := by
     intro Q le
     obtain ⟨hCompat85, hr⟩ := hQ Q
-    have lt : ∀ x ∈ compare_of_coordinate_dependence W φ U, U.valuation x < 1 → (compositeValuationSubring W Q).valuation x < 1 := fun x hx l => by
+    have lt : ∀ x ∈ localizedCoordinateSubring W φ U, U.valuation x < 1 → (compositeValuationSubring W Q).valuation x < 1 := fun x hx l => by
       refine (hr x).2.2.2 ⟨le x hx, (valuation_lt_one_iff2 _).2 (or_iff_not_imp_left.2 fun c0 ci => ?_)⟩
       obtain ⟨n, i⟩ := one_sub_inv_mem_of_small (mul_mem (algebra_map_mem_local_ring ci) hx) (by
         rw [map_mul]

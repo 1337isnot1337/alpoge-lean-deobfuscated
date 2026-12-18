@@ -44,7 +44,7 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {r : ℕ} (𝓛 : RationalPol
 def IsTangentVectorAt2 (x v : σ ⊕ Fin r → F) : Prop :=
   ∀ i, ∑ l, evalParamsVars c x (pderiv (.inr l) (𝓛.ρ i)) * v l = 0
 
-structure FieldInequalityAt (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin r) F) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F) :
+structure IsTangentFrameAt (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin r) F) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F) :
     Prop where
   ne_zero : ∀ l, x l ≠ 0
   zero : ∀ i, evalParamsVars c x (𝓛.ρ i) = 0
@@ -91,16 +91,16 @@ def LocalModelEstimates : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ :
   (V : Matrix σ (σ ⊕ Fin r) F)
   (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F) (ν : Matrix (Fin r') (σ ⊕ Fin r) F) (J Λ : ℝ), 0 < r →
       s + r ≤ K → 0 < k → l' ≤ D →
-  D ≤ W → 2 * k * (K * (D - l') + 4 * (K + 1) ^ 2) ≤ l' → FieldInequalityAt 𝓛 c x V A → MatchedGenerated 𝓛 c x A ν Λ →
+  D ≤ W → 2 * k * (K * (D - l') + 4 * (K + 1) ^ 2) ≤ l' → IsTangentFrameAt 𝓛 c x V A → MatchedGenerated 𝓛 c x A ν Λ →
   (100 * (K + 1) * (W + 1) ^ 2 : ℕ) * (fieldConstant2 F + Λ) ≤ J → ∑ l, ht (x l) ≤ K * J →
       HasHeightGap x V (J / k) →
   let z := normalizedColumnExchange2 ε x V A ν
   ∃ (u : Bool × Bool → Fˣ) (integerShift : InfinitePlace F → GaussianRayAgreement σ s 𝓛.s r)
       (κ₁ : FinitePlace F → GaussianRayAgreement σ s 𝓛.s r),
     (∀ b, ht (u b : F) ≤ (6 * K + 1) * J) ∧ (∀ κ ∈ Set.range integerShift ∪ Set.range κ₁, κ.BoundedWithUnitMinors z W) ∧
-    (∀ (w : InfinitePlace F) i, w (differenceQuotient u (integerShift w).real ((integerShift w).int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
-    (∀ (w : FinitePlace F) i, w (differenceQuotient u (κ₁ w).real ((κ₁ w).int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
-    finrank ℚ F * J ≤ negLogPlaceSum (fun κ : GaussianRayAgreement σ s 𝓛.s r => differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l')) integerShift κ₁
+    (∀ (w : InfinitePlace F) i, w (differenceQuotient u (integerShift w).real ((integerShift w).differenceQuotientData z i)) ≤ 1) ∧
+    (∀ (w : FinitePlace F) i, w (differenceQuotient u (κ₁ w).real ((κ₁ w).differenceQuotientData z i)) ≤ 1) ∧
+    finrank ℚ F * J ≤ negLogPlaceSum (fun κ : GaussianRayAgreement σ s 𝓛.s r => differenceQuotient u κ.real (κ.scaledQuotientTuple z D W l')) integerShift κ₁
 
 variable (a : ℕ) (G : ℕ → ℕ)
 
@@ -111,7 +111,7 @@ def EffectiveColumnExchangeModel2 : Prop := ∀ (F : Type) [Field F] [NumberFiel
   (ν : Matrix (Fin r') (σ ⊕ Fin r) F) (Λ : ℝ), 0 < 𝓛.s → s + r ≤ a → r' ≤ s → l' ≤ D → D ≤ W → W ≤
       a ^ 3 → 𝓛.Size2 g →
   card γ' ≤ g → (∀ k, ht (c' k) ≤ Λ) → (∀ i, (subst c₀ (𝓛.ρ i)).totalDegree ≤ 2 ^ δ) →
-      FieldInequalityAt 𝓛 c₀ x V A →
+      IsTangentFrameAt 𝓛 c₀ x V A →
   MatchedGenerated 𝓛 c₀ x A ν Λ → (∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) →
   (HasBoundedRelation (G g) (G g * (parameterHeight c₀ + Λ)) fun i => x (.inl (𝓛.e i))) ∨
   ∃ (γ Φ ψ : Type) (_ : Fintype γ) (_ : Fintype Φ) (_ : Fintype ψ) (𝓜 : ImportedModel γ 𝓛.s Φ Unit)
@@ -132,7 +132,7 @@ def TangentHeightAuxiliaryBound2 : Prop := ∀ (F : Type) [Field F] [NumberField
   (c : 𝓛.γ → F) (K k δ l y g Q : ℕ) (x : σ ⊕ Fin r → F) V A (J Λ : ℝ), 0 < r → 0 < 𝓛.s → 0 < k →
       card σ + r ≤ K →
   (∀ i, (subst c (𝓛.ρ i)).totalDegree ≤ 2 ^ δ) → (K + 1) * (2 * l + δ + 10 * K + 20) ≤ 2 ^ y →
-  100 * k * (K + 1) ^ 2 * (y + K + 1) ≤ l → 2 ^ (l + 1) ≤ a → 𝓛.Size2 g → FieldInequalityAt 𝓛 c x V A →
+  100 * k * (K + 1) ^ 2 * (y + K + 1) ≤ l → 2 ^ (l + 1) ≤ a → 𝓛.Size2 g → IsTangentFrameAt 𝓛 c x V A →
       HasBoundedMatchedGenerators2 𝓛 c x A g Λ →
   (Q + 2) ^ G g * (parameterHeight c + Λ + logDegreeDiscScale (G g) F) ≤ J → ∑ l, ht (x l) ≤ K * J →
       HasHeightGap x V (J / k) →
@@ -142,7 +142,7 @@ def TowerExponentBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (K k L
     (𝓛 : RationalPolynomialData (Fin s) r) (c : 𝓛.γ → F)
   (x : Fin s ⊕ Fin r → F) V A (J : ℝ), 0 < k → k ≤ 2 ^ L → 0 < s → 0 < r → s + r ≤ K → 𝓛.s = s →
       𝓛.Size2 (2 ^ 2 ^ L) →
-  FieldInequalityAt 𝓛 c x V A → ((Q + 2) ^ 2 ^ 2 ^ towerExponent K k L : ℕ) *
+  IsTangentFrameAt 𝓛 c x V A → ((Q + 2) ^ 2 ^ 2 ^ towerExponent K k L : ℕ) *
       (parameterHeight c + logDegreeDiscScale (2 ^ 2 ^ towerExponent K k L) F) ≤ J →
   ∑ l, ht (x l) ≤ K * J → HasHeightGap x V (J / k) →
       HasBoundedRelation (2 ^ 2 ^ towerExponent K k L) (J / (Q + 1)) (x ∘ .inl)
@@ -364,7 +364,7 @@ def BoundedTangentCoordinateExtension2 : Prop := ∀ (k : Type) [Field k] [Numbe
   ∃ (r : ℕ) (subSystem2 : RationalPolynomialData (Fin 𝓛.s) r) (c' : subSystem2.γ → k) (x : Fin 𝓛.s ⊕ Fin r → k) (V : _) (A : _)
     (f : {i // aeval a (ξ i) ≠ 0} → Fin 𝓛.s ⊕ Fin r), 0 < r ∧ 𝓛.s + r ≤ d + N + 1 ∧ subSystem2.s = 𝓛.s ∧
         subSystem2.Size2 (2 * g + 1) ∧
-    parameterHeight c' = parameterHeight c ∧ FieldInequalityAt subSystem2 c' x V A ∧ x ∘ .inl = a ∘ 𝓛.e ∧
+    parameterHeight c' = parameterHeight c ∧ IsTangentFrameAt subSystem2 c' x V A ∧ x ∘ .inl = a ∘ 𝓛.e ∧
     (∀ i, x (f i) = aeval a (ξ i) ∧ ∀ j, V j (f i) = ∑ l, aeval a (pderiv l (ξ i)) * v j l) ∧
     ∀ l, ∃ P : MvPolynomial (Fin d) ℤ, Bounded2 e P ∧ x l = aeval a P
 

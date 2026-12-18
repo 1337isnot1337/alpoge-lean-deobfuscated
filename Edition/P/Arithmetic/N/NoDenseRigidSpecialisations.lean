@@ -86,7 +86,7 @@ theorem exists_coord_not_mem_range_of_pos_trdeg (E : IntermediateField L K) (Y :
     IntermediateField.adjoin_le_iff.2 (by
       rintro _ ⟨i, rfl⟩
       exact IntermediateField.mem_bot.2 (h i))
-  rw [Y.auxProof] at hle
+  rw [Y.coordinatesGenerateField] at hle
   obtain ⟨a, ha⟩ := IntermediateField.mem_bot.1 (hle (IntermediateField.mem_top (x := s ⟨0, hp⟩)))
   exact hs.1.transcendental ⟨0, hp⟩ (ha ▸ isAlgebraic_algebraMap a)
 

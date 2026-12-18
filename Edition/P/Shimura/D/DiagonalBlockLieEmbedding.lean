@@ -38,7 +38,7 @@ theorem degreeBlock_map_blockEmbed (𝔩 : Siegel2.Lie (g + r)) : MixedShimura2.
 theorem weight_map_blockEmbed_tensor (𝔩 : Siegel2.Lie (g + r)) (s T : CoordinateFamily (g + r)) : MixedShimura2.hFinMod (𝔩.map blockEmbedLieHom) (reindexedBlockDiagonal s T) = MixedShimura2.hFinMod 𝔩 T := by
   let β : CoordinateFamily (g + r) →ₗ[ℂ] CoordinateFamily ((g + g) + (r + r)) := (reindexLinearEquiv ℂ ℂ (MixedShimura2.blockIndexEquiv g r g r) (MixedShimura2.blockIndexEquiv g r g r)).toLinearMap ∘ₗ
     ⟨⟨fun Δ => fromBlocks 0 0 0 Δ, fun _ _ => by simp [fromBlocks_add]⟩, fun _ _ => by simp [fromBlocks_smul]⟩
-  have : MixedShimura2.eval_smul_of_homogeneous (𝔩.map blockEmbedLieHom) (reindexedBlockDiagonal s T) = (MixedShimura2.eval_smul_of_homogeneous 𝔩 T).map β := by
+  have : MixedShimura2.lieTangentSubspace (𝔩.map blockEmbedLieHom) (reindexedBlockDiagonal s T) = (MixedShimura2.lieTangentSubspace 𝔩 T).map β := by
     rw [MixedShimura2.BlockLieProducts.tangentSpace_eq_map_ev, MixedShimura2.BlockLieProducts.tangentSpace_eq_map_ev, degreeBlock_map_blockEmbed, ← Submodule.map_comp, ← Submodule.map_comp]
     exact congrArg (Submodule.map · _) (LinearMap.ext (MixedShimura2.BlockLieProducts.ev_blockSum_zero_left s T))
   exact (congrArg (fun U : Submodule ℂ _ => Module.finrank ℂ U) this).trans (Submodule.equivMapOfInjective β
@@ -90,7 +90,7 @@ theorem mem_lieSpan_iff {A : MatrixFamily (g + r) ℚ} : A ∈ LieSubalgebra.lie
         rw [(q _ 0 0 _ 0 _ 0 _ 0).2.2.1] at u
         rw [Ring.lie_def, (q _ _ 0 _ _ _ _ _ _).2.2.2.2 z z', (q _ 0 0 _ 0 _ 0 _ 0).2.2.1, u, mul_zero, zero_mul, sub_self]⟩ }
   exact ⟨fun m => (LieSubalgebra.lieSpan_le (K := W)).2 subset_rfl m, fun m => LieSubalgebra.subset_lieSpan m⟩
-theorem lowAnnihilator_weight_and_contains {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : MixedShimura2.TorsionMatrixCompatibility (lowAnnihilatorLie g r) T ∧ ∀ T' ∈ siegelBlockMatrices g r, T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (lowAnnihilatorLie g r) T := by
+theorem lowAnnihilator_weight_and_contains {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : MixedShimura2.TorsionMatrixCompatibility (lowAnnihilatorLie g r) T ∧ ∀ T' ∈ siegelBlockMatrices g r, T' ∈ MixedShimura2.lieLocus (lowAnnihilatorLie g r) T := by
   have a := fun T h => ((l.hMatrixInput g r).2.2 T h).1
   refine ⟨(((l.hMatrixInput g r).2.2 T h).2.2.2.1 (lowAnnihilatorLie g r) fun A a => ⟨a.1, 0, a.2⟩).2 fun A u => (LieSubalgebra.mem_normalizer_iff _ _).2
     fun B b => commutator_kills_low ((a T h).2.1 A u) ⟨b.1, 0, b.2⟩, fun T' h' => ⟨h', MixedShimura2.BlockLieProducts.mem_rationalSpan_iff_forall_functional.2 fun f => ?_⟩⟩
@@ -152,7 +152,7 @@ theorem RationalPeriodMap.den (G : MixedShimura2.GeometricAndArithmeticHypothese
   rw [mulVec_mulVec w (castMap2 γ⁻¹), show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, one_mulVec]
 theorem RationalPeriodMap.one2 (ρ' : B'.ρ = taggedConsistencyRows ℚ b') (ρ₂ : B₂.ρ = taggedConsistencyRows ℚ b₂) {x : B.P r} (hx : x ∈ B.X r) {k : B'.L r} {x'} (o : TorsionMatrixCompatibility k x')
     (z : k.1 ≤ lowAnnihilatorLie g r) : ∃ k₂ : B₂.L (r + r), let j := fun z : B'.P r => (reindexedBlockDiagonal x.1 z.1, prob e x.2 z.2)
-      TorsionMatrixCompatibility k₂ (j x') ∧ scheme_bound_of_auxiliary_inputs k₂ (j x') = j '' scheme_bound_of_auxiliary_inputs k x' ∧ hFinMod k₂ (j x') = hFinMod k x' := by
+      TorsionMatrixCompatibility k₂ (j x') ∧ pairedLocus k₂ (j x') = j '' pairedLocus k x' ∧ hFinMod k₂ (j x') = hFinMod k x' := by
   obtain ⟨β, hβ⟩ : ∃ β : Matrix (Fin B₂.E.n) (Fin B'.E.n) ℤ, ∀ (R : Type) [CommRing R] w,
       β.map (Int.cast : ℤ → R) *ᵥ w = Λ.map Int.cast *ᵥ hJT e₂ 0 w := ⟨Λ.submatrix id (e₂ ∘ .inr), fun R _ w => funext fun i => by
     simp [mulVec, dotProduct, ← e₂.sum_comp, concat_apply_equiv]⟩
@@ -224,7 +224,7 @@ theorem eq_zero_of_zsmul_eq_zero (a : OptimalSubvarietyInputs) (x : LieAndAnalyt
   refine ⟨fun z hz k z' o => ?_, c, fun G => ⟨_, hc G, fun 𝔥 z z' => and_congr_right fun u => ?_⟩⟩
   · obtain ⟨n, w⟩ := lowAnnihilator_weight_and_contains a.l o.1.1
     obtain ⟨o', w', c1, c2⟩ := (((l1 g r B').2 k z').2 o).2.2.2 (lowAnnihilatorLie g r, ⊤) ⟨n, o.2.1, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
-    have s : scheme_bound_of_auxiliary_inputs k z' ⊆ scheme_bound_of_auxiliary_inputs (lowAnnihilatorLie g r, ⊤) z' := fun t u => ⟨w _ u.1.1, u.2.1, mem_realSpan_top⟩
+    have s : pairedLocus k z' ⊆ pairedLocus (lowAnnihilatorLie g r, ⊤) z' := fun t u => ⟨w _ u.1.1, u.2.1, mem_realSpan_top⟩
     have := h.one2 a.l ρ' ρ₂ hz o' inf_le_right
     rwa [w', Set.inter_eq_left.2 s, c1.antisymm (c2.1 s)] at this
   · obtain ⟨m1, rho_inv_mul_rho⟩ := (siegelBlockSum_mem_mixed_iff _ _).1 u.1

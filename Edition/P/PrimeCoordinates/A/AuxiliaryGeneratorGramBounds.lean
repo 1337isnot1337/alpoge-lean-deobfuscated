@@ -113,7 +113,7 @@ private theorem box_eq_of_le_smul_left {K : Type} [Field K] {M : FiniteRankModel
   have k : ∀ v, (c + δ) • w ⊞₂ c • v = (c • w ⊞₂ c • v) ⊞₂ δ • w := fun v => by
     rw [box_comm ((c + δ) • w), ← PrimeCoordinates.box_smul_assoc, box_comm (c • v)]
   rw [k, k, e]
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j} {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j} {O : GrowthActionCompatibility D η l G} (h : WindowBounds p η l)
   (hG : Good D η l j G) {c ϱ : ℝ≥0} {β : ℝ → ℝ≥0} {x : LevelFunction W (j + 1)} (hx : O.Lift ϱ β x)
   {m : ℕ} (hm : m ≠ 0)
 omit [W.IsDense] in

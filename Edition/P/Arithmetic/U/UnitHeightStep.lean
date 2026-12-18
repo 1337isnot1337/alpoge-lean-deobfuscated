@@ -16,7 +16,7 @@ import P.Arithmetic.B.BoundedPairLogJacobianSize
 noncomputable section
 namespace ArithmeticCore.ProofSteps
 open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2
-open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 mem_and_val_mul pair_bounded_mono)
+open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 val_mul_of_mem pair_bounded_mono)
 
 namespace UnitHeightStep
 
@@ -25,7 +25,7 @@ theorem bound_factorial_eq_one_of_le {F : Type} [Field F] [NumberField F] (w : I
   obtain ⟨m, hm⟩ := Nat.factorial_dvd_factorial h
   have hm0 : 0 < m := Nat.pos_of_ne_zero fun h0 => by simp [h0, Nat.factorial_ne_zero] at hm
   have he : factorialPNat c = factorialPNat a * ⟨m, hm0⟩ := PNat.eq hm
-  have hl := (rational_places_facts_hold F).2.1 w
+  have hl := (product_formula_properties_hold F).2.1 w
   rw [he, (hl (factorialPNat a) ⟨m, hm0⟩).2.1] at hc
   have h1 := (hl (factorialPNat a) 1).1
   have h2 := (hl ⟨m, hm0⟩ 1).1
@@ -42,10 +42,10 @@ theorem abs_norm_mul_le_one {F : Type} [Field F] [NumberField F] (v : FinitePlac
   · simp [hx]
   have hN : (1 : NNReal) < (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) :=
     NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v.maximalIdeal
-  have hValEq14 : v.maximalIdeal.valuation F x ≠ 0 := by simpa using hx
-  have key : v x = (((Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) ^ (WithZero.unzero hValEq14).toAdd : NNReal) : ℝ) := by
-    rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding', WithZeroMulInt.toNNReal_neg_apply _ hValEq14]
-  set k := (WithZero.unzero hValEq14).toAdd
+  have hValNeZero : v.maximalIdeal.valuation F x ≠ 0 := by simpa using hx
+  have key : v x = (((Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) ^ (WithZero.unzero hValNeZero).toAdd : NNReal) : ℝ) := by
+    rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding', WithZeroMulInt.toNNReal_neg_apply _ hValNeZero]
+  set k := (WithZero.unzero hValNeZero).toAdd
   set N : NNReal := (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) with hNDef8
   have hN' : ((Ideal.absNorm v.maximalIdeal.asIdeal : ℕ) : ℝ) = (N : ℝ) := by simp [hNDef8]
   rw [key, hN']
@@ -130,9 +130,9 @@ theorem unit_height_step : UnitHeightStep := by
     refine ⟨u, small_unit_mono (hLift.le (i := 0) le_rfl (by norm_num)) hu, hu1, Or.inl ?_⟩
     have h1 : 1 ≤ w (z.val (b * P.logJacobian2 u ^ e)) :=
       not_lt.mp fun h => not_lt.mpr hLt20 ((hO _ (hAlgMono 4 (by norm_num) _ hc)).2.mpr h)
-    have hBound := hA 0 (by norm_num) b hb
-    have hBoundThree := hA 3 (by norm_num) _ hLogJacobian
-    rwa [mem_and_val_mul z hBound (z.A.pow_mem hBoundThree e), val_pow2 z hBoundThree, map_mul, map_pow] at h1
+    have hbMem := hA 0 (by norm_num) b hb
+    have hLogJacMem := hA 3 (by norm_num) _ hLogJacobian
+    rwa [val_mul_of_mem z hbMem (z.A.pow_mem hLogJacMem e), val_pow2 z hLogJacMem, map_mul, map_pow] at h1
   ·
     have hJ' : AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 u') :=
       (LogJacobianWitnessAssembly.algOfSize_logJacobian hG hL (pair_bounded_mono (hG.le_growth_iterate 1 g) hP) hT
@@ -155,7 +155,7 @@ theorem unit_height_step : UnitHeightStep := by
       exact not_lt.mpr h2 hlt
     have hwq : w (z.val q) < 1 := ((hO q (hAlgMono 6 le_rfl _ hQuotient)).2).mp hValLt
     have hValEq14 : z.val (P.logJacobian2 u) = z.val q * z.val (P.logJacobian2 u') := by
-      rw [← mem_and_val_mul z (hA 6 le_rfl _ hQuotient) (hA 4 (by norm_num) _ hJ'), hq, div_mul_cancel₀ _ hDenomNe]
+      rw [← val_mul_of_mem z (hA 6 le_rfl _ hQuotient) (hA 4 (by norm_num) _ hJ'), hq, div_mul_cancel₀ _ hDenomNe]
     refine ⟨u', small_unit_mono (hLift.le (i := 1) le_rfl (by norm_num)) hu',
       fun l => hValuationOne _ (hAlgMono 1 (by norm_num) _ (hu'.1 l)) (huBound7 l), Or.inr ?_⟩
     have hN := abs_norm_mul_le_one w hwq

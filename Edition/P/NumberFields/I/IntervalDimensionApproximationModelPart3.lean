@@ -9,7 +9,7 @@ import P.NumberFields.B.BoxEstimateLawsForHeightFiltrationsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -48,7 +48,7 @@ def ActiveKeysBounded (y : A.M.F) : Prop := A.AdmissibleData S.depth5 S.Db y
 def sizeLogCost : ℝ := 2 * S.c₀ * (S.depth5 : ℝ) ^ 2
 def levelBounds3 : ℝ := 12 * (S.Db + S.sizeLogCost) / S.η
 def translateWitt : ℝ := √(8 * S.depth5 * S.η)
-def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * (S.lam * n) * √(Real.binEntropy p + p * (n * S.logP2))
+def entropyErrorBound (p : ℝ) : ℝ := 4 * (S.lam * n) * √(Real.binEntropy p + p * (n * S.logP2))
 def ForMostGoodPrimes (m : ℝ) (q : A.pairConsistencyIndicator → Prop) : Prop := ∃ B : Finset A.pairConsistencyIndicator, (B.card : ℝ) ≤ m * A.dim ∧ ∀ P ∈ S.W, P ∉ B → q P
 
 variable {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]
@@ -74,7 +74,7 @@ structure WittWeightAtLeast (I : Finset CoordSlot) (Φ : A.M.F → ℝ) {j : ℕ
 end IntervalDimensionModel
 
 variable {A : LocalExpansionData} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
-def product_le_sections (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
-def hRelation3 (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ≥0) : ℝ := √(product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
+def blockMinGramForm (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
+def hRelation3 (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ≥0) : ℝ := √(blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
 
 end ArithmeticCore.NumberFields.SlopeEstimates

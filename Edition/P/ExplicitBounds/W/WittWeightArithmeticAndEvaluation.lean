@@ -1,6 +1,10 @@
 /- Reading edition
-Proves that Witt weight bounds persist under Teichmüller lifting and finite sums and gives
-explicit bounds for powers and univariate polynomial evaluation.
+Proves Witt weight bounds weaken with the bound and hold for zero at any bound.
+The Teichmuller result covers only the Teichmuller lift of the zeroth coefficient.
+In characteristic p, finite sums keep the bound, powers multiply it, and univariate
+evaluation gives the stated degree factor bound. Warning:
+`wittWeightAtMost.teichmuller_coeff_zero2` is a weight bound, not a coefficient
+formula.
 -/
 
 import P.ExplicitBounds.E.EvaluatedWittFiltrationLaws

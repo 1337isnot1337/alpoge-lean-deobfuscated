@@ -56,7 +56,7 @@ def SelectionClosedUnderWeakLimit : Prop := ForAllDimensionData fun ι _ p _ => 
   (∀ᵐ τ ∂A.P, IsProbabilityMeasure (μ τ) ∧ WeakMeasureConvergence (m · τ) (μ τ) ∧ ∀ g ∉ conjIdeal τ p, m 0 τ {z | eval z g = 0} = 0) →
     HasGenericHeightDiscrepancyBound A p s η μ ∧ ∀ᵐ τ ∂A.P, ∀ g ∉ conjIdeal τ p, μ τ {z | eval z g = 0} = 0
 def SmallDiscrepancyPointExists : Prop := ForAllGradedHeightSystems fun A ι _ _ _ p _ _ S η => ∀ c μ, (∀ j, HasGenericHeightDiscrepancyBound A p (S j) c μ) → ∀ (ψ : PolynomialPairTest ι), ∀ δ > 0, ∃ (ρ : ℕ) (β : Fin ρ → Place2 ι) (g : Place2 ι), g ∉ p ∧ IsLinearlyIndependentOn β (zeroLocus6 p) ∧
-  ∃ ε > 0, ∀ χ, Measurable χ → (∀ τ, |χ τ| ≤ 1) → ∀ T, IsLinearlyIndependentOn β T → (∀ x ∈ T, x ∈ zeroLocus6 p ∧ eval x g ≠ 0 ∧ η x < ε) → ∃ x ∈ T, importedHeightGapProof A μ χ ψ x ≤ δ
+  ∃ ε > 0, ∀ χ, Measurable χ → (∀ τ, |χ τ| ≤ 1) → ∀ T, IsLinearlyIndependentOn β T → (∀ x ∈ T, x ∈ zeroLocus6 p ∧ eval x g ≠ 0 ∧ η x < ε) → ∃ x ∈ T, discrepancyIntegral A μ χ ψ x ≤ δ
 def GenericCoefficientLogNormConvergence : Prop := SmallGaussianLinearFormsCountBound → ∀ r (κ : Type) [Fintype κ] d (D : Set (Fin r → ℂ)) (γ : ℕ → (Fin r → ℂ) → κ → ℂ) (u : (Fin r → ℂ) → ℝ) (c : NNReal) (i : ℂ), 2 ≤ d → IsCompact D → i ^ 2 = -1 →
   (∀ l, LipschitzOnWith (c ^ (l + 1)) (fun z => ‖γ l z‖⁻¹ • γ l z) D ∧ ∀ z ∈ D, γ l z ≠ 0 ∧ |Real.log ‖γ l z‖ - (d : ℕ) ^ l * u z| ≤ c) →
   ∃ G : ∀ l, Set (GaussianCoefficientArray r κ l), (∀ᶠ l in atTop, Fintype.card (GaussianCoefficientArray r κ l) ≤ 2 * (G l).ncard) ∧ ∀ (a : ∀ l, GaussianCoefficientArray r κ l) (ζ : ℕ → Fin (r + 1) → κ → ℂ), (∀ᶠ l in atTop, a l ∈ G l) → (∀ l j k, ‖ζ l j k‖ = 1) →

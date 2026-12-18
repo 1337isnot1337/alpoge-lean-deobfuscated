@@ -17,9 +17,9 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.ZilberPinkStatement2
 open Matrix Module Complex PureShimura2.L PureShimura2.Top.U
-open hasTranslationInvariantSize (IsIntegralAutomorph mem_roots_map_of_eval_eq_zero)
+open hasTranslationInvariantSize (IsIntegralAutomorph minpolyRootSet)
 open Transfer4 (RulePiece)
-variable {n : ℕ} {D : Datum2} {x y : Vec2 D.n ℝ} {U V : ShiftedBaseIndex D.n} {a b : Vec2 D.n ℂ}
+variable {n : ℕ} {D : Datum2} {x y : Vec2 D.n ℝ} {U V : RationalSubspace D.n} {a b : Vec2 D.n ℂ}
 
 theorem mul_det_mem_of_mulVec_mem {R : Subring ℂ} {G : SquareMatrix n ℤ} {e : ℂ} {w : Vec2 n ℂ} (h : ∀ i, e * (G.map (Int.cast : ℤ → ℂ) *ᵥ w) i ∈ R) (i) :
     e * G.det * w i ∈ R := by
@@ -40,15 +40,15 @@ theorem den_coprime_of_le_one {p : ℕ} (v : RulePiece p) {t : ℚ} (h : v.ν t 
     (Nat.eq_one_of_dvd_coprimes t.reduced (Int.natCast_dvd.1 d) ⟨s, e⟩)
   rw [show (t.num : ℂ) = p * (s * t) by rw [← mul_assoc, ← Nat.cast_mul, ← e]; exact_mod_cast t.den_mul_eq_num.symm, map_mul] at u
   exact ((mul_le_of_le_one_right (v.ν.nonneg _) ((On2 v.add7).mul_mem (natCast_mem (On2 v.add7) s) h)).trans_lt (hasTranslationInvariantSize.nu_lt_one v)).ne u).symm
-theorem additional_joint_input_proof (a2 : Siegel2.F.GaloisTransitivity) {η : SquareMatrix n ℚ} {H : SquareMatrix n ℂ} (s : (minpoly ℚ η).Separable) (u : ∀ a ∈ mem_roots_map_of_eval_eq_zero η, ‖a‖ = 1) {p p' j : ℕ}
-    (v : RulePiece p) (v' : RulePiece p') (h : ∀ a ∈ mem_roots_map_of_eval_eq_zero η, v.ν (p * a) ≤ 1) (h' : ∀ a ∈ mem_roots_map_of_eval_eq_zero η, v'.ν (p' * a) ≤ 1) {A : SquareMatrix n ℤ}
+theorem additional_joint_input_proof (a2 : Siegel2.F.GaloisTransitivity) {η : SquareMatrix n ℚ} {H : SquareMatrix n ℂ} (s : (minpoly ℚ η).Separable) (u : ∀ a ∈ minpolyRootSet η, ‖a‖ = 1) {p p' j : ℕ}
+    (v : RulePiece p) (v' : RulePiece p') (h : ∀ a ∈ minpolyRootSet η, v.ν (p * a) ≤ 1) (h' : ∀ a ∈ minpolyRootSet η, v'.ν (p' * a) ≤ 1) {A : SquareMatrix n ℤ}
     (hA : A.map (Int.cast : ℤ → ℂ) = ((p * p' : ℕ) : ℂ) ^ j • η.map (Rat.cast : ℚ → ℂ)) {κ : ℂ → ℤ}
     (e : ∀ (a : ℂ) z, η.map (Rat.cast : ℚ → ℂ) *ᵥ z = a • z → H *ᵥ z = (κ a : ℂ) • z) :
     ∃ E : ℤ, E ≠ 0 ∧ E.natAbs ≤ ((p * p' * 2) ^ n) ^ n ∧ ∀ i k, E * H i k ∈ ReducedFourVertexData (p * p') := by
   classical
-  obtain ⟨T, hT⟩ : ∃ T : Finset ℂ, ∀ a, a ∈ T ↔ a ∈ mem_roots_map_of_eval_eq_zero η := ⟨_, fun _ => ((minpoly ℚ η).rootSet_finite ℂ).mem_toFinset⟩
+  obtain ⟨T, hT⟩ : ∃ T : Finset ℂ, ∀ a, a ∈ T ↔ a ∈ minpolyRootSet η := ⟨_, fun _ => ((minpoly ℚ η).rootSet_finite ℂ).mem_toFinset⟩
   have hCardTLe : T.card ≤ n := by
-    rw [← Set.ncard_coe_finset, show (T : Set ℂ) = mem_roots_map_of_eval_eq_zero η from Set.ext hT]
+    rw [← Set.ncard_coe_finset, show (T : Set ℂ) = minpolyRootSet η from Set.ext hT]
     exact (Polynomial.ncard_rootSet_le _ ℂ).trans ((Polynomial.natDegree_le_of_dvd η.minpoly_dvd_charpoly
       η.charpoly_monic.ne_zero).trans_eq (η.charpoly_natDegree_eq_dim.trans (Fintype.card_fin n)))
   have t : ∀ a ∈ T, a ∈ ReducedFourVertexData (p * p') := fun a m =>
@@ -87,15 +87,15 @@ theorem additional_joint_input_proof (a2 : Siegel2.F.GaloisTransitivity) {η : S
   exact_mod_cast this
 
 def logHeight2 (x : Vec2 n ℝ) (σ : IsIntegralAutomorph) : Vec2 n ℂ := σ ∘ (I • permutationTags x)
-theorem ad_conjugate_eq_map (σ : IsIntegralAutomorph) : ad D.L ℂ (logHeight2 x σ) = σ.toRingHom.mapMatrix (scaling_zero_iff_components D.L (permutationTags x)) := by
-  rw [scaling_zero_iff_components, ← ad_smul]; exact (H.SpecialPointTorsion.ad_map_ringHom σ.toRingHom (I • permutationTags x)).symm
+theorem ad_conjugate_eq_map (σ : IsIntegralAutomorph) : ad D.L ℂ (logHeight2 x σ) = σ.toRingHom.mapMatrix (iSmulAd D.L (permutationTags x)) := by
+  rw [iSmulAd, ← ad_smul]; exact (H.SpecialPointTorsion.ad_map_ringHom σ.toRingHom (I • permutationTags x)).symm
 theorem ad_cube_eq_self (h : x ∈ D.X) (σ : IsIntegralAutomorph) : ad D.L ℂ (logHeight2 x σ) * ad D.L ℂ (logHeight2 x σ) * ad D.L ℂ (logHeight2 x σ) = ad D.L ℂ (logHeight2 x σ) := by
   rw [ad_conjugate_eq_map, ← map_mul, ← map_mul]; exact congrArg _ (tripotent_of_mem_period (PrimeFiltrationFamily.mem_period_points_of_mem_domain h))
 theorem logHeight_mem_degreeBlock (h : x ∈ project2 U) (σ : IsIntegralAutomorph) : logHeight2 x σ ∈ degreeBlock U := mem_rationalSpan_iff_forall_functional.2 fun φ => mem_real_span_iff_rho_add_central.1 h (φ ∘ₗ σ.toRingHom.toRatAlgHom.toLinearMap ∘ₗ
   LinearMap.mulLeft ℚ I ∘ₗ ofRealHom.toRatAlgHom.toLinearMap)
 theorem cast_mem_complexSpan2 {u} (h : u ∈ U) : padicVal ℂ u ∈ degreeBlock U := Submodule.subset_span ⟨u, h, rfl⟩
 theorem ad_mulVec_eq_zero_of_span (h : ∀ u ∈ U, ∀ v ∈ V, ad D.L ℚ u *ᵥ v = 0) (m : a ∈ degreeBlock U) (m' : b ∈ degreeBlock V) : ad D.L ℂ a *ᵥ b = 0 := by
-  have k : ∀ {W : ShiftedBaseIndex D.n} {a b}, (∀ v ∈ W, ad D.L ℂ a *ᵥ padicVal ℂ v = 0) → b ∈ degreeBlock W → ad D.L ℂ a *ᵥ b = 0 := fun {W a b} e c =>
+  have k : ∀ {W : RationalSubspace D.n} {a b}, (∀ v ∈ W, ad D.L ℂ a *ᵥ padicVal ℂ v = 0) → b ∈ degreeBlock W → ad D.L ℂ a *ᵥ b = 0 := fun {W a b} e c =>
     Submodule.span_le (p := LinearMap.ker (ad D.L ℂ a).mulVecLin).2 (Set.forall_mem_image.2 e) c
   refine k (fun v c => ?_) m'
   rw [ad_mul_vec_antisymm, k (fun u d => ?_) m, neg_zero]
@@ -137,7 +137,7 @@ theorem span_le_conjugates : degreeBlock (D.partner x) ≤ Submodule.span ℂ (S
   have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ (Set.range (I • permutationTags x))) := IntermediateField.finiteDimensional_adjoin
     (Set.forall_mem_range.2 fun i => (IsIntegral.of_pow two_pos ((congrArg _ I_sq).mpr isIntegral_one.neg)).mul (H.SpecialPointTorsion.special_point_coords_integral c i))
   have : D.partner x ≤ D.partner x ⊓ ((Submodule.span ℂ (Set.range (logHeight2 x))).restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _) :=
-    sInf_le ⟨fun u d v e => bot_le (α := ShiftedBaseIndex D.n) (c.2.le (Submodule.subset_span ⟨u, d.1, v, e.1, rfl⟩)),
+    sInf_le ⟨fun u d v e => bot_le (α := RationalSubspace D.n) (c.2.le (Submodule.subset_span ⟨u, d.1, v, e.1, rfl⟩)),
       mem_real_span_iff_rho_add_central.2 fun φ => ⟨mem_real_span_iff_rho_add_central.1 (admissible_minimal_subspace c.1).2.2 φ, (congrArg (· ∈ Submodule.span ℂ (Set.range (logHeight2 x)))
         (funext fun i => by simp [permutationTags])).mp (dual_apply_sum_mul_eval (z := I • permutationTags x) _ (ext' _)
           (fun i => IntermediateField.subset_adjoin ℚ (Set.range (I • permutationTags x)) ⟨i, rfl⟩) (φ ∘ₗ imLm.restrictScalars ℚ))⟩⟩
@@ -204,7 +204,7 @@ theorem conjugates_fixed_off_level : IsFixedByInertia {a | ∃ σ i, logHeight2 
     have := not_le.1 fun w => z ((p.dvd_factorial.2 w).mul_right _)
     have := abs_sub t t'
     omega), Int.cast_zero]
-theorem den {q : ℕ} (co : N.Coprime q) {E : ℤ} (hENeZero : E ≠ 0) (h : ∀ i j, E * scaling_zero_iff_components D.L (permutationTags x) i j ∈ ReducedFourVertexData q) :
+theorem den {q : ℕ} (co : N.Coprime q) {E : ℤ} (hENeZero : E ≠ 0) (h : ∀ i j, E * iSmulAd D.L (permutationTags x) i j ∈ ReducedFourVertexData q) :
     ∃ N' ≤ D.n.factorial * (D.n + 1) ^ D.n * (killingMatrix2 D.L ℤ).det.natAbs * E.natAbs ^ 2, D.PrimePowerOrbitLocalSpec (D.partner x) N' := by
   obtain ⟨s, l, τ, li, sp, hBasisAux⟩ := exists_independent_logHeight_span c
   choose g g1 g2 using blockMinGram c

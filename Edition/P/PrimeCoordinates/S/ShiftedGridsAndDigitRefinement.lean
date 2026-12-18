@@ -1,6 +1,6 @@
 /- Reading edition
-Controls the valuation of coordinates near shifted grid boundaries and proves digit order
-refinement and floor decomposition away from those boundaries.
+Bounds valuation near left grid boundaries, proves HasWeightFiltrations for prime-power
+cells and gluings, and gives digit refinement and floor splitting off boundaries.
 -/
 
 module
@@ -16,8 +16,8 @@ namespace AuxiliaryTheory.PrimeCoordinates.FiltrationSplitting
 open MetricCone LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {I : Type} [Fintype I]
 
-def exists_bounded_coeffs_det_ne_zero (Q θ : ℝ) : Set ℝ := {t | ∃ v : ℤ, Q * t + θ = v}
-theorem shifted_grid_inter_Icc_finite {Q : ℝ} (hQ : 0 < Q) (θ a b : ℝ) : (exists_bounded_coeffs_det_ne_zero Q θ ∩ Set.Icc a b).Finite := by
+def shiftedGrid (Q θ : ℝ) : Set ℝ := {t | ∃ v : ℤ, Q * t + θ = v}
+theorem shifted_grid_inter_Icc_finite {Q : ℝ} (hQ : 0 < Q) (θ a b : ℝ) : (shiftedGrid Q θ ∩ Set.Icc a b).Finite := by
   refine ((Set.finite_Icc ⌈Q * a + θ⌉ ⌊Q * b + θ⌋).image fun v : ℤ => (v - θ) / Q).subset ?_
   rintro t ⟨⟨v, hWitness⟩, h₁, h₂⟩
   refine ⟨v, ⟨Int.ceil_le.2 ?_, Int.le_floor.2 ?_⟩, ?_⟩
@@ -52,11 +52,11 @@ theorem ProjectionDecomposition.val_E_finite_union_le (F : ProjectionDecompositi
     ext k
     simp
 
-def GaussianRayAgreement.le_ack_five_factorial_add {e : LocalModels.CellDecomposition M} {α α' : M.F} {ϱ : ℕ} {Γ : Set ℝ} (C : GaussianRayAgreement e α α' ϱ Γ I) (Γ₀ : Set ℝ) (δ : ℝ) :
+def JointGradedStepDecomposition.leftBoundaryIndices {e : LocalModels.CellDecomposition M} {α α' : M.F} {ϱ : ℕ} {Γ : Set ℝ} (C : JointGradedStepDecomposition e α α' ϱ Γ I) (Γ₀ : Set ℝ) (δ : ℝ) :
     Set I := {k | ∃ t ∈ Γ₀, t - δ ≤ C.a k ∧ C.a k < t}
-theorem exists_range_eq_approxClosure (α α' : M.F) (ϱ : ℕ) {Γ₀ : Set ℝ} (h₀ : (Γ₀ ∩ Set.Icc (-ϱ : ℝ) (ϱ + 1)).Finite) {η : ℝ}
-    (hη : 0 < η) : ∃ δ > 0, ∀ (e : LocalModels.CellDecomposition M) (Γ : Set ℝ) (I : Type) [Fintype I] (C : GaussianRayAgreement e α α' ϱ Γ I),
-      Γ₀ ⊆ Γ → val (C.E (C.le_ack_five_factorial_add Γ₀ δ)) ≤ η := by
+theorem exists_uniform_delta_boundary_val_le (α α' : M.F) (ϱ : ℕ) {Γ₀ : Set ℝ} (h₀ : (Γ₀ ∩ Set.Icc (-ϱ : ℝ) (ϱ + 1)).Finite) {η : ℝ}
+    (hη : 0 < η) : ∃ δ > 0, ∀ (e : LocalModels.CellDecomposition M) (Γ : Set ℝ) (I : Type) [Fintype I] (C : JointGradedStepDecomposition e α α' ϱ Γ I),
+      Γ₀ ⊆ Γ → val (C.E (C.leftBoundaryIndices Γ₀ δ)) ≤ η := by
   obtain ⟨δ, hδ, hDeltaAux, h⟩ := exists_small_step_val_increments (α.truncate2 ϱ) h₀.toFinset hη
   refine ⟨δ, hδ, fun e Γ I _ C hΓ => le_trans ?_ h⟩
   refine le_trans (ValuedLattice.val_mono (ProjectionDecomposition.E_mono ?_)) ((C.val_E_finite_union_le h₀.toFinset
@@ -85,25 +85,25 @@ theorem rounded_step_eq_truncated_step (j : ℕ) {θ : ℝ} (hθ : θ ∈ Set.Ic
   push_cast at e₁ e₂ ⊢
   simp only [neg_mul, e₁, e₂]
 
-namespace GaussianRayAgreement
-variable {e : LocalModels.CellDecomposition M} {ϱ : ℕ} {Γ : Set ℝ} (C : GaussianRayAgreement e α α' ϱ Γ I)
+namespace JointGradedStepDecomposition
+variable {e : LocalModels.CellDecomposition M} {ϱ : ℕ} {Γ : Set ℝ} (C : JointGradedStepDecomposition e α α' ϱ Γ I)
 theorem represents_shifted_floor (h₁ : Filtration2.CancelsOnSteps e.z e.z' α) (h₂ : Filtration2.CancelsOnSteps e.z e.z' α') (j : ℕ) {θ : ℝ}
-    (hθ : θ ∈ Set.Ico (0 : ℝ) 1) (hΓ : exists_bounded_coeffs_det_ne_zero (p ^ j) θ ⊆ Γ) :
-    C.DegreeCompatible (primePowerCell p h j θ ϱ) fun k => ⌊p ^ j * C.a k + θ⌋ := by
+    (hθ : θ ∈ Set.Ico (0 : ℝ) 1) (hΓ : shiftedGrid (p ^ j) θ ⊆ Γ) :
+    C.HasWeightFiltrations (primePowerCell p h j θ ϱ) fun k => ⌊p ^ j * C.a k + θ⌋ := by
   have hp := prime_pow_real_pos p j
   refine C.represents_of_steps_and_invariance (fun u => ?_)
-    (C.bounded_images_form_sublattice _ (cancels_on_rounded_pair h j θ ϱ e.of_equiv2 h₁ h₂).2 (cancels_on_steps_of_discretization h j θ ϱ).2)
+    (C.step_invariant_of_cancels _ (cancels_on_rounded_pair h j θ ϱ e.isOpposite h₁ h₂).2 (cancels_on_steps_of_discretization h j θ ϱ).2)
   rw [rounded_step_eq_truncated_step h j hθ, ← C.good _ (hΓ ⟨u, by field_simp; ring⟩)]
   simp only [Int.le_floor, div_le_iff₀' hp, sub_le_iff_le_add]
-theorem admissibleMultiplicityFamilies {S : M.Sub Unit} (hS : Filtration2.IsCellSplit e.z e.z' S) : C.IsFiberStable C.m S := fun n =>
-  invariant_iff_maps_mem.1 (invariant_iff_map_le.2 (C.eval_pairing_cancels n S hS))
+theorem isFiberStable_of_isCellSplit {S : M.Sub Unit} (hS : Filtration2.IsCellSplit e.z e.z' S) : C.IsFiberStable C.m S := fun n =>
+  invariant_iff_maps_mem.1 (invariant_iff_map_le.2 (C.cellSplit_fiber_proj_le n S hS))
 theorem represents_of_piecewise_gradings {c : LocalModels.CellDecomposition M} {cs : ℤ → LocalModels.CellDecomposition M} (hc : GluedAlongPieces e c cs) {f : ℤ → I → ℤ}
-    (hf : ∀ k, C.DegreeCompatible (cs (C.m k)) (f (C.m k))) : C.DegreeCompatible c fun k => f (C.m k) k := fun a =>
-  ⟨C.eq_E_of_fiber_intersections (C.admissibleMultiplicityFamilies (hc.eval_pairing_cancels.1 a)) (A := fun m => {k | a ≤ f m k}) fun k => by
+    (hf : ∀ k, C.HasWeightFiltrations (cs (C.m k)) (f (C.m k))) : C.HasWeightFiltrations c fun k => f (C.m k) k := fun a =>
+  ⟨C.eq_E_of_fiber_intersections (C.isFiberStable_of_isCellSplit (hc.cancelsOnSteps.1 a)) (A := fun m => {k | a ≤ f m k}) fun k => by
       rw [C.gradedPiece_eq_image, (hc.eq _ a).1, (hf k a).1],
-    C.eq_E_of_fiber_intersections (C.admissibleMultiplicityFamilies (hc.eval_pairing_cancels.2 a)) (A := fun m => {k | a ≤ -f m k}) fun k => by
+    C.eq_E_of_fiber_intersections (C.isFiberStable_of_isCellSplit (hc.cancelsOnSteps.2 a)) (A := fun m => {k | a ≤ -f m k}) fun k => by
       rw [C.gradedPiece_eq_image, (hc.eq _ a).2, (hf k a).2]⟩
-end GaussianRayAgreement
+end JointGradedStepDecomposition
 
 def cappedFractFloor (r : ℕ) (θ b : ℝ) : ℤ := min ⌊r * Int.fract b + θ⌋ (r - 1)
 theorem floor_mul_add_eq_floor_fract (r : ℕ) (θ b : ℝ) : ⌊r * b + θ⌋ = r * ⌊b⌋ + ⌊r * Int.fract b + θ⌋ := by
@@ -139,18 +139,18 @@ theorem fract_sub_le_of_digit_le {r : ℕ} (hr : 0 < r) {θ b b' : ℝ} (hθ : �
   rw [sub_le_iff_le_add, ← mul_le_mul_iff_right₀ hr', mul_add, mul_div_cancel₀ _ hr'.ne']
   linarith [hθ.2]
 
-namespace GaussianRayAgreement
-variable {e : LocalModels.CellDecomposition M} {ϱ : ℕ} {Γ Γ₀ : Set ℝ} (C : GaussianRayAgreement e α α' ϱ Γ I) {N : ℝ} {δ : ℝ}
+namespace JointGradedStepDecomposition
+variable {e : LocalModels.CellDecomposition M} {ϱ : ℕ} {Γ Γ₀ : Set ℝ} (C : JointGradedStepDecomposition e α α' ϱ Γ I) {N : ℝ} {δ : ℝ}
 theorem mem_boundary_of_fract_close (hN : 1 ≤ N) (hδ : 0 ≤ δ) {k : I} {s : ℝ} (h₁ : Int.fract (N * C.a k) < s)
-    (h₂ : s - δ ≤ Int.fract (N * C.a k)) (h₃ : (⌊N * C.a k⌋ + s) / N ∈ Γ₀) : k ∈ C.le_ack_five_factorial_add Γ₀ δ := by
+    (h₂ : s - δ ≤ Int.fract (N * C.a k)) (h₃ : (⌊N * C.a k⌋ + s) / N ∈ Γ₀) : k ∈ C.leftBoundaryIndices Γ₀ δ := by
   have hN' : 0 < N := by linarith
   have := Int.floor_add_fract (N * C.a k)
   refine ⟨_, h₃, ?_, ?_⟩
   · rw [sub_le_iff_le_add, div_le_iff₀' hN']; nlinarith
   · rw [lt_div_iff₀' hN']; linarith
 theorem digit_order_refines_off_boundary (hN : 1 ≤ N) {r r' : ℕ} (hr : 0 < r) (hr' : 0 < r') {θ θ' : ℤ → ℝ}
-    (hThetaCondition : ∀ m, θ' m ∈ Set.Ico (0 : ℝ) 1) (hΓ : ∀ k, exists_bounded_coeffs_det_ne_zero (N * r) (θ (C.m k)) ⊆ Γ₀) (hδ : 2 / (r' : ℝ) ≤ δ) :
-    ∀ k ∉ C.le_ack_five_factorial_add Γ₀ δ, ∀ l, C.m l = C.m k →
+    (hThetaCondition : ∀ m, θ' m ∈ Set.Ico (0 : ℝ) 1) (hΓ : ∀ k, shiftedGrid (N * r) (θ (C.m k)) ⊆ Γ₀) (hδ : 2 / (r' : ℝ) ≤ δ) :
+    ∀ k ∉ C.leftBoundaryIndices Γ₀ δ, ∀ l, C.m l = C.m k →
       cappedFractFloor r' (θ' (C.m l)) (N * C.a l) ≤ cappedFractFloor r' (θ' (C.m k)) (N * C.a k) →
       cappedFractFloor r (θ (C.m l)) (N * C.a l) ≤ cappedFractFloor r (θ (C.m k)) (N * C.a k) := by
   intro k hk l e h
@@ -162,8 +162,8 @@ theorem digit_order_refines_off_boundary (hN : 1 ≤ N) {r r' : ℕ} (hr : 0 < r
   have : N ≠ 0 := by positivity
   push_cast
   rw [← hWitness]; field_simp; ring
-theorem floor_eq_mul_add_digit_off_boundary (hN : 1 ≤ N) {r : ℕ} (hr : 0 < r) {θ : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1) (hΓ : exists_bounded_coeffs_det_ne_zero N 0 ⊆ Γ₀)
-    (hδ : 2 / (r : ℝ) ≤ δ) {k : I} (hk : k ∉ C.le_ack_five_factorial_add Γ₀ δ) :
+theorem floor_eq_mul_add_digit_off_boundary (hN : 1 ≤ N) {r : ℕ} (hr : 0 < r) {θ : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1) (hΓ : shiftedGrid N 0 ⊆ Γ₀)
+    (hδ : 2 / (r : ℝ) ≤ δ) {k : I} (hk : k ∉ C.leftBoundaryIndices Γ₀ δ) :
     ⌊r * (N * C.a k) + θ⌋ = r * ⌊N * C.a k⌋ + cappedFractFloor r θ (N * C.a k) := by
   refine floor_eq_mul_add_digit_of_no_carry (not_le.1 fun h => hk ?_)
   have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
@@ -177,18 +177,18 @@ theorem abs_floor_prime_pow_mul_le (f : ℕ) (k : I) : |⌊(p : ℝ) ^ f * C.a k
   refine abs_le.2 ⟨Int.le_floor.2 ?_, Int.cast_le (R := ℝ).1 ((Int.floor_le _).trans ?_)⟩ <;> push_cast <;>
     nlinarith [(C.coeff_mem4 k).1, (C.coeff_mem4 k).2]
 theorem represents_prime_pow_digit_expansion (h₁ : Filtration2.CancelsOnSteps e.z e.z' α) (h₂ : Filtration2.CancelsOnSteps e.z e.z' α') (f i : ℕ)
-    (hΓ : exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) 0 ⊆ Γ) : C.DegreeCompatible (primePowerCell p h (f + i) 0 ϱ) fun k =>
+    (hΓ : shiftedGrid (p ^ (f + i)) 0 ⊆ Γ) : C.HasWeightFiltrations (primePowerCell p h (f + i) 0 ϱ) fun k =>
       (p ^ i : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + cappedFractFloor (p ^ i) 0 (p ^ f * C.a k) := by
   convert C.represents_shifted_floor h h₁ h₂ (f + i) ⟨le_rfl, one_pos⟩ hΓ using 2 with k
   rw [← floor_eq_mul_add_digit_zero_shift (pow_pos (Fact.out : p.Prime).pos i)]
   congr 1
   push_cast; ring
-end GaussianRayAgreement
+end JointGradedStepDecomposition
 theorem eventually_two_div_prime_pow_le (p : ℕ) [Fact p.Prime] {δ : ℝ} (hδ : 0 < δ) : ∃ i₀, ∀ i ≥ i₀, 2 / ((p ^ i : ℕ) : ℝ) ≤ δ := by
   have hp : (1 : ℝ) < p := Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt
   have := ((tendsto_pow_atTop_atTop_of_one_lt hp).const_div_atTop 2).eventually_le_const hδ
   simpa using this
-theorem prime_pow_grid_subset (p f i : ℕ) : exists_bounded_coeffs_det_ne_zero (p ^ f) 0 ⊆ exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) 0 := by
+theorem prime_pow_grid_subset (p f i : ℕ) : shiftedGrid (p ^ f) 0 ⊆ shiftedGrid (p ^ (f + i)) 0 := by
   rintro t ⟨v, hWitness⟩
   refine ⟨p ^ i * v, ?_⟩
   push_cast

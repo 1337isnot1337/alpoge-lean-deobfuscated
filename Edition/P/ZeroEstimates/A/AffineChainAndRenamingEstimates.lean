@@ -22,24 +22,24 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates.F
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem dist_chain_affine_le_of_perturbation (hR : ZeroEstimates.Field.Quantitative2.PerturbationDistanceBound L) : ∃ c : ℕ, ∀ (w : ZeroEstimates.Field.Quantitative2.Setup2 L) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint)
-    (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+    (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (C : ImportedChain g sc.n G.n τ₀ τ₁ (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (G₀ e₀ ε₀ : ℝ),
     G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀ →
-    ∀ (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.modulus_eq_step_mul_succ2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    ∀ (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.stepModulus k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
       (stepFamily2 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.M k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀),
       dist ((w.stageFactor p₀).nu2 (g.β.toNNReal • G.reducedCopySum w (fun r τ' => (C.S r τ').toBoundedStep) stepFamily2))
           ((w.stageFactor p₀).nu2 (g.β.toNNReal • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) ≤
         G.n * g.β / sc.T := by
   obtain ⟨c, hc⟩ := exists_const_forall_dist_nu_le hR
-  exact ⟨c, fun w sc g p₀ τ₀ τ₁ G C G₀ e₀ ε₀ hF shiftedFamily4 stepFamily2 => dist_nu_sum_le w G C hF G.hundred_le_lam G.M shiftedFamily4 stepFamily2
+  exact ⟨c, fun w sc g p₀ τ₀ τ₁ G C G₀ e₀ ε₀ hF shiftedFamily4 stepFamily2 => dist_nu_sum_le w G C hF G.largeRecursionAtLevel G.M shiftedFamily4 stepFamily2
     (fun j hj => G.reduce_level_nondegenerate hj.le) (fun j hj => G.integerLift_reduce_level hj.le)
     (fun k hk => (hc w sc g p₀ τ₀ τ₁ G C G₀ e₀ ε₀ hF k hk).1)⟩
 
 theorem dist_rename_affine_le_of_perturbation (hR : ZeroEstimates.Field.Quantitative2.PerturbationDistanceBound L) : ∃ c : ℕ, ∀ (w : ZeroEstimates.Field.Quantitative2.Setup2 L) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint)
-    (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+    (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (C : ImportedChain g sc.n G.n τ₀ τ₁ (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (G₀ e₀ ε₀ : ℝ),
     G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀ →
-    ∀ (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.modulus_eq_step_mul_succ2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    ∀ (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.stepModulus k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
       (γ : RenamingGroup),
       (∀ k < G.n, rename2 γ (G.X k) = w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * w.galoisIntegerLift 1 G.R o) →
       dist ((w.stageFactor p₀).nu2 (g.β.toNNReal • (γ • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)))
@@ -61,9 +61,9 @@ theorem dist_rename_affine_le_of_perturbation (hR : ZeroEstimates.Field.Quantita
     exact w.toLocalExpansionData.nu_action p₀ h (g.β.toNNReal • y)
   let x₀ := G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4
   let S₀ := coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 : ℕ × (L ≃ₐ[ℚ] L) =>
-    (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 indexAut2.1) (G.small (G.scaledTop 0) indexAut2.1 o)
+    (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus indexAut2.1) (G.small (G.scaledTop 0) indexAut2.1 o)
   let S₁ := coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 : ℕ × (L ≃ₐ[ℚ] L) =>
-    (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 indexAut2.1) (G.small (G.scaledTop 1) indexAut2.1 o)
+    (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus indexAut2.1) (G.small (G.scaledTop 1) indexAut2.1 o)
   let P₁ := coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 : ℕ × (L ≃ₐ[ℚ] L) =>
     (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y (rename2 γ₀ (rename2 γ (G.X indexAut2.1)))
   have hSmallZero : G.small (G.scaledTop 0) = G.small (fun _ => 0) := by
@@ -87,13 +87,13 @@ theorem dist_rename_affine_le_of_perturbation (hR : ZeroEstimates.Field.Quantita
     exact (((w.localAction p₀).isometry_actOnChains γ₀).dist_eq _ _).symm
   have hDistBound : ∀ c' : ℤ, (c' = 0 ∨ c' = 1) →
       dist (ν (coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 : ℕ × (L ≃ₐ[ℚ] L) =>
-        (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 indexAut2.1) (G.small (G.scaledTop c') indexAut2.1 o)))
+        (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus indexAut2.1) (G.small (G.scaledTop c') indexAut2.1 o)))
         (ν x₀) ≤ G.n * g.β / sc.T := by
     intro c' hc'
     let v : ℕ → SampleDomain → 𝓞 L := fun j =>
-      if j = G.n then fun o => lift2 (w.right_independent_of_basis_change 1) (G.R o) else G.small (G.scaledTop c') j
+      if j = G.n then fun o => lift2 (w.galoisConjugateBasis 1) (G.R o) else G.small (G.scaledTop c') j
     have hSmallEq : ∀ j < G.n, v j = G.small (G.scaledTop c') j := fun j hj => if_neg (by omega)
-    have key := dist_nu_sum_le w G C hF v G.modulus_eq_step_mul_succ2 shiftedFamily4 shiftedFamily4
+    have key := dist_nu_sum_le w G C hF v G.stepModulus shiftedFamily4 shiftedFamily4
       (fun j hj => by rw [hSmallEq j hj]; exact G.nondegenerate_coordReduce_small hc' hj)
       (fun j hj => by rw [hSmallEq j hj]; exact G.integerLift_coordReduce_small hc' hj)
       (fun k hk x x' h1 h2 => (hc w sc g p₀ τ₀ τ₁ G C G₀ e₀ ε₀ hF k hk).2 c' hc' x x' h1
@@ -106,7 +106,7 @@ theorem dist_rename_affine_le_of_perturbation (hR : ZeroEstimates.Field.Quantita
     · exact (shiftedFamily4 _ _ _).mean2 w (G.nondegenerate_coordReduce_small (Or.inr rfl) (Finset.mem_range.1 (Finset.mem_product.1 hIdxMem2).1))
   have hβ : (g.β.toNNReal : ℝ) = g.β := Real.coe_toNNReal _ g.betaPos.le
   have hd : (1 : ℝ) ≤ Fintype.card w.D := by
-    have := (w.right_independent_of_basis_change 1).index_nonempty
+    have := (w.galoisConjugateBasis 1).index_nonempty
     exact_mod_cast Fintype.card_pos
   have hNeAll : ∀ k < G.n, prob (fun o => w.galoisIntegerLift 1 (rename2 γ₀ (w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * w.galoisIntegerLift 1 G.R o)) o ≠
       G.small (w.galoisIntegerLift 1 G.R) k o) ≤ 2 * (G.n : ℝ) * (Fintype.card w.D : ℝ) / (G.u : ℝ) := by

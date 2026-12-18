@@ -51,12 +51,12 @@ omit hU hI in
 private theorem reduced_generator_eq_single_comb {m n : ℕ} (hm : m < n) {L : SampleDomain → ZMod (p ^ n)}
     (hL : Uniform2 fun ω (_ : Unit) => L ω) {i : Fin n} (hi : (i : ℕ) ≤ m) :
     S.G (indicatorWeight U) (m + 1) (i + 1) (reduce2 p (m + 1) ∘ L) =
-      S.trivial_of_quartic_vanish (indicatorWeight U) n (fun _ : Unit => L) (Pi.single ((), i) 1) := by
+      S.primePowerCombination (indicatorWeight U) n (fun _ : Unit => L) (Pi.single ((), i) 1) := by
   rw [S.weightedGeneratorSum_single ok.pf hL, ← S.generator_up (Nat.succ_le_succ hi) hm]
 
 theorem flattenFinEquiv {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ] (j : σ → ℕ)
     (E : σ × Bool → SampleDomain → ZMod (p ^ n)) (hj : ∀ β, j β < n) (hE : Uniform2 fun ω α => E α ω) :
-    Nonempty (BlockData (S.trivial_of_quartic_vanish (indicatorWeight U) n) (logInner p (indicatorWeight U) (indicatorWeight U)) j E) := by
+    Nonempty (BlockData (S.primePowerCombination (indicatorWeight U) n) (logInner p (indicatorWeight U) (indicatorWeight U)) j E) := by
   obtain ⟨ι, g, sep, hg⟩ := exists_injective_variable_code hj hE
   choose Ω X φ hφ e using fun β => S.exists_equivariant_realization hU hI ok (j β) (ι β)
   have move : ∀ β N, isTame N → FiniteRankModel.mapFiltration ((W.act.hom g).comp (φ β)) ((hφ β).comp (W.hActDim g) Unit)
@@ -78,7 +78,7 @@ theorem flattenFinEquiv {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ] (j :
   · rw [move β _ (.inl (linePoint_fg _ _)), S.rename_linePoint_filtration ok _ g basis_image_one_vector (Nat.succ_le_succ hi), hTrueComponentEq]
     exact S.reduced_generator_eq_single_comb ok (hj β) (nondegenerate_pair_second hE β) hi
 
-theorem exact (n : ℕ) : IsAdmissibleZeta (S.trivial_of_quartic_vanish (indicatorWeight U) n) (logInner p (indicatorWeight U) (indicatorWeight U)) :=
+theorem exact (n : ℕ) : IsAdmissibleZeta (S.primePowerCombination (indicatorWeight U) n) (logInner p (indicatorWeight U) (indicatorWeight U)) :=
   ⟨ok.pos, ⟨_, _, S.scheme_tensor_admissible ok.pf ok.le⟩, fun _ a hE => S.comb_matchedGenerated ok.pf hE a,
     fun j E hj hE => S.flattenFinEquiv hU hI ok j E hj hE⟩
 

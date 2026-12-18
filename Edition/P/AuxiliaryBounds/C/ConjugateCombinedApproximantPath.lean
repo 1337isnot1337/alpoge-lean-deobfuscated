@@ -125,14 +125,14 @@ theorem combinedApproximant_pathApprox {sc : InfiniteDepthScaling} {β : L ≃�
       have h' : ((P : ℕ) : ℝ) ^ sc.n ≤ q α := by nlinarith [hQRealPos α, sc.eps_pos]
       exact_mod_cast h'
     obtain ⟨E, hENondeg, hEApprox⟩ := exists_reduction_close w (β := β) hX hSp (n := sc.n) hm
-    have hMismatchProbLeTau : ∀ α, prob (fun o => E α o ≠ w.primePowerReduction P sc.n (lift2 (w.right_independent_of_basis_change β) (X α o))) ≤ sc.τ := fun α => by
+    have hMismatchProbLeTau : ∀ α, prob (fun o => E α o ≠ w.primePowerReduction P sc.n (lift2 (w.galoisConjugateBasis β) (X α o))) ≤ sc.τ := fun α => by
       refine (hEApprox α).trans ?_
       rw [div_le_iff₀ (hQRealPos α)]
       push_cast
       nlinarith [hPowLe α, sc.eps_pos, hQRealPos α]
-    have hEComparison : w.Bounds5 P sc.n (tau2 S) E (fun α o => lift2 (w.right_independent_of_basis_change β) (X α o)) :=
+    have hEComparison : w.Bounds5 P sc.n (tau2 S) E (fun α o => lift2 (w.galoisConjugateBasis β) (X α o)) :=
       ⟨hENondeg, fun α => (hMismatchProbLeTau α).trans hτ⟩
-    have hIs : ∀ α, w.nearResidues P sc.n sc.τ (E α) (fun o => lift2 (w.right_independent_of_basis_change β) (X α o)) :=
+    have hIs : ∀ α, w.nearResidues P sc.n sc.τ (E α) (fun o => lift2 (w.galoisConjugateBasis β) (X α o)) :=
       fun α => ⟨(nondegenerate_family_iff.mp hENondeg).1 α, hMismatchProbLeTau α⟩
     have h1 : dist (w.reduce2 P y) (w.toBase5.coneSum2 P sc.n (s P) E) ≤ f P := hfy P hP E hEComparison
     have h2 : dist (w.toBase5.coneSum2 P sc.n (s P) E) (w.toBase5.coneSum2 P sc.n a E) ≤ r₁ := by

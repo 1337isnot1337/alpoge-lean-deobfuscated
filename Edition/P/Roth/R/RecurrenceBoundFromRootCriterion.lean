@@ -1,6 +1,7 @@
 /- Reading edition
 Shows the recurrence characteristic polynomial is monic of the expected degree, then
-derives the recurrence bound statement from a root criterion and a zero index bound.
+derives the periodic zeros reduction from an exponential polynomial representation hypothesis
+and a residue zero collapse hypothesis.
 -/
 
 module
@@ -22,7 +23,7 @@ private theorem recurrence_poly_monic_nat_degree (N : ℕ) (c : Fin N → ℤ) :
   unfold reverseStateCharacteristicPolynomial
   rw [natDegree_eq_of_degree_eq (degree_sub_eq_left_of_degree_lt h), natDegree_X_pow]
 
-theorem recurrence_bound_of_root_criterion : LastNonzeroZerosPeriodicReduction := by
+theorem zeros_periodic_of_exp_poly_repr_and_residue_collapse : LastNonzeroZerosPeriodicReduction := by
   classical
   intro A C hCF hCFExtra N M c u0 hlast hc hu
   obtain ⟨hMon, hNatDeg⟩ := recurrence_poly_monic_nat_degree (N + 1) c

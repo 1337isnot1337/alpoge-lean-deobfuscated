@@ -11,9 +11,9 @@ import P.NumberFields.A.AdjacentLevelBlockGramIdentitiesPart3
 open Filter
 open scoped NNReal BigOperators OnePoint
 noncomputable section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.TransvectionBaseCase
 
@@ -131,11 +131,11 @@ theorem transvection_value_split (fr : WittFrameCombinationLaws ζ ξ κ) (hData
 
 omit [Fintype A] in
 theorem tailSum_depthWeight_succ_le (h : α ≠ γ) (m : ℕ) :
-    EffectiveMixedShimuraModelForm.level2 (fun i => adjacentPairWeights α γ j (α, i)) (m + 1) ≤ EffectiveMixedShimuraModelForm.level2 (fun i => adjacentPairWeights α γ j (γ, i)) m := by
+    GrowthScaleModels.level2 (fun i => adjacentPairWeights α γ j (α, i)) (m + 1) ≤ GrowthScaleModels.level2 (fun i => adjacentPairWeights α γ j (γ, i)) m := by
   have hα : ∀ i, adjacentPairWeights α γ j (α, i) = if i = j then 1 else 0 := fun i => by simp [adjacentPairWeights, h]
   have hγ : ∀ i, adjacentPairWeights α γ j (γ, i) = if (i : ℕ) + 1 = j then 1 else 0 := fun i => by
     simp [adjacentPairWeights, Ne.symm h]
-  unfold EffectiveMixedShimuraModelForm.level2
+  unfold GrowthScaleModels.level2
   simp only [hα, hγ]
   by_cases hm : m + 1 ≤ (j : ℕ)
   · rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
@@ -307,7 +307,7 @@ theorem mass_depthWeight_sub (h : α ≠ γ) :
   have hα : ∀ i, adjacentPairWeights α γ j (α, i) = if i = j then 1 else 0 := fun i => by simp [adjacentPairWeights, h]
   have hγ : ∀ i, adjacentPairWeights α γ j (γ, i) = if (i : ℕ) + 1 = j then 1 else 0 := fun i => by
     simp [adjacentPairWeights, Ne.symm h]
-  simp only [EffectiveMixedShimuraModelForm.mass2, hα, hγ]
+  simp only [GrowthScaleModels.mass2, hα, hγ]
   rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
   by_cases hj : (j : ℕ) = 0
   · rw [Finset.sum_eq_zero fun i _ => by simp; omega]

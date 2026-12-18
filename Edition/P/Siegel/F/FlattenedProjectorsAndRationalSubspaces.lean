@@ -13,7 +13,7 @@ open Matrix Complex
 variable {ι ρ : Type} [Fintype ι] [DecidableEq ι] [Fintype ρ] [DecidableEq ρ] {Ω : Matrix ι ι ℤ} {σ : ℂ ≃+* ℂ}
 
 def ratCastMatrix2 (K : Type) [Field K] {a b : Type} (X : Matrix a b ℚ) : Matrix a b K := X.map Rat.cast
-def height_bound_of_growth_and_placement (K : Type) [Field K] {a b : Type} (U : Submodule ℚ (Matrix a b ℚ)) : Submodule K (Matrix a b K) :=
+def baseChangeSubmodule (K : Type) [Field K] {a b : Type} (U : Submodule ℚ (Matrix a b ℚ)) : Submodule K (Matrix a b K) :=
   Submodule.span K (ratCastMatrix2 K '' (U : Set (Matrix a b ℚ)))
 def unflatten2 {ι ρ R : Type} (Y : Matrix (ι × ρ) Unit R) : Matrix ι ρ R := Matrix.of fun i j => Y (i, j) ()
 theorem flatten_unflatten2 {ι ρ R : Type} (Y : Matrix (ι × ρ) Unit R) : vectorize (unflatten2 Y) = Y := rfl
@@ -43,7 +43,7 @@ theorem projColumn_mem_fixedSubspace {π : Matrix (ι × ρ) (ι × ρ) ℚ} (h 
   ext p k; exact congrFun (congrFun h p) q
 omit [DecidableEq ι] [DecidableEq ρ] in
 theorem mem_baseChange_iff {K : Type} [Field K] [CharZero K] {π : Matrix (ι × ρ) (ι × ρ) ℚ} (h : π * π = π) {X : Matrix ι ρ K} :
-    X ∈ height_bound_of_growth_and_placement K (projectionFixedSubmodule π) ↔ ratCastMatrix2 K π * vectorize X = vectorize X := by
+    X ∈ baseChangeSubmodule K (projectionFixedSubmodule π) ↔ ratCastMatrix2 K π * vectorize X = vectorize X := by
   refine ⟨fun hX => ?_, fun e => ?_⟩
   · induction hX using Submodule.span_induction with
     | mem x hx => obtain ⟨y, hy, rfl⟩ := hx; exact (ratCastMatrix_mul π (vectorize y)).symm.trans (congrArg (ratCastMatrix2 K) hy)
@@ -113,13 +113,13 @@ theorem cellsFromWires {χ χ' : (ι → ℤ) → ℂ} {J J' : Matrix ι ι ℝ}
     (F : ProjectiveThetaEmbedding Ω Θ) (F' : ProjectiveThetaEmbedding Ω thetaTwo2) {v v' : Matrix ι ρ ℝ} {s s' : Matrix ρ ρ ℂ} {U : ℕ → BlockMatrix ι ρ ℤ}
     (M : AffineThetaData Ω σ Θ thetaTwo2 (v.map ofReal) (v'.map ofReal) s s' U) (hSignSq : s.IsSymm) (hSymmPrime : s'.IsSymm) (pos : (-(realSquareMatrix Ω * J)).PosDef)
     {B : Submodule ℚ (Matrix ι ρ ℚ)} {L : Submodule ℚ (Matrix ρ ρ ℚ)} {O : Matrix ι ι ℚ} (hO : O = Ω.map Int.cast)
-    (hL : ∀ S ∈ L, S.IsSymm) (hB : ∀ x ∈ B, ∀ y ∈ B, yᵀ * O * x - xᵀ * O * y ∈ L) (hIndexJ : ∀ b ∈ B, J * ratCastMatrix2 ℝ b ∈ height_bound_of_growth_and_placement ℝ B)
-    (hWitness : v ∈ height_bound_of_growth_and_placement ℝ B) (hs : s ∈ height_bound_of_growth_and_placement ℂ L) : ∃ (b₀ : Matrix ι ρ ℚ) (c₀ : Matrix ρ ρ ℚ) (B' : Submodule ℚ (Matrix ι ρ ℚ))
+    (hL : ∀ S ∈ L, S.IsSymm) (hB : ∀ x ∈ B, ∀ y ∈ B, yᵀ * O * x - xᵀ * O * y ∈ L) (hIndexJ : ∀ b ∈ B, J * ratCastMatrix2 ℝ b ∈ baseChangeSubmodule ℝ B)
+    (hWitness : v ∈ baseChangeSubmodule ℝ B) (hs : s ∈ baseChangeSubmodule ℂ L) : ∃ (b₀ : Matrix ι ρ ℚ) (c₀ : Matrix ρ ρ ℚ) (B' : Submodule ℚ (Matrix ι ρ ℚ))
       (𝒯 : Set (Matrix ι ι ℚ)) (b : ℕ → Matrix ι ρ ℚ) (c : ℕ → Matrix ρ ρ ℚ) (d : ℕ → BlockMatrix ι ρ ℤ), c₀.IsSymm ∧
       Module.finrank ℚ B' = Module.finrank ℚ B ∧ (∀ X ∈ 𝒯, J' * ratCastMatrix2 ℝ X = ratCastMatrix2 ℝ X * J') ∧
       (∀ a, (∀ X ∈ 𝒯, a * X = X * a) → ∀ x ∈ B', a * x ∈ B') ∧ (∀ x ∈ B', ∀ y ∈ B', yᵀ * O * x - xᵀ * O * y ∈ L) ∧
-      v' + ratCastMatrix2 ℝ b₀ ∈ height_bound_of_growth_and_placement ℝ B' ∧ s' + (ratCastMatrix2 ℂ c₀ + (2 : ℂ)⁻¹ • ((v'.map ofReal)ᵀ * hMem8 Ω * ratCastMatrix2 ℂ b₀ -
-        (ratCastMatrix2 ℂ b₀)ᵀ * hMem8 Ω * v'.map ofReal)) ∈ height_bound_of_growth_and_placement ℂ L ∧ (∀ K, b K ∈ B' ∧ c K ∈ L) ∧ (HasBoundedDenominator4 fun K => ratCastMatrix2 ℂ (b K)) ∧
+      v' + ratCastMatrix2 ℝ b₀ ∈ baseChangeSubmodule ℝ B' ∧ s' + (ratCastMatrix2 ℂ c₀ + (2 : ℂ)⁻¹ • ((v'.map ofReal)ᵀ * hMem8 Ω * ratCastMatrix2 ℂ b₀ -
+        (ratCastMatrix2 ℂ b₀)ᵀ * hMem8 Ω * v'.map ofReal)) ∈ baseChangeSubmodule ℂ L ∧ (∀ K, b K ∈ B' ∧ c K ∈ L) ∧ (HasBoundedDenominator4 fun K => ratCastMatrix2 ℂ (b K)) ∧
       (HasBoundedDenominator4 fun K => ratCastMatrix2 ℂ (c K)) ∧
       (IsAsymptoticallyDivisible fun K => ValuationFieldModels Ω 1 (ratCastMatrix2 ℂ b₀) (ratCastMatrix2 ℂ c₀) * hMem8 (U K) - ValuationFieldModels Ω 1 (ratCastMatrix2 ℂ (b K)) (ratCastMatrix2 ℂ (c K)) * hMem8 (d K)) ∧
       ∀ x ∈ B, ∃ (x' : ℕ → Matrix ι ρ ℚ) (k : ℕ → ℤ), (∀ K, x' K ∈ B') ∧ (HasBoundedDenominator4 fun K => ratCastMatrix2 ℂ (x' K)) ∧
@@ -141,7 +141,7 @@ theorem cellsFromWires {χ χ' : (ι → ℤ) → ℂ} {J J' : Matrix ι ι ℝ}
       (ratCastMatrix2 ℂ y)ᵀ * hMem8 Ω * ratCastMatrix2 ℂ x - (ratCastMatrix2 ℂ x)ᵀ * hMem8 Ω * ratCastMatrix2 ℂ y := fun x y => by rw [← hComplexMat]; ext; simp [ratCastMatrix2, mul_apply]
   obtain ⟨π, p1, p2, rfl⟩ := exists_orthogonal_projection2 B (O := O) (ε := -1) (by rw [hO, ← transpose_map, D.form.fiberPerm]; ext; simp)
     fun x hx h => by
-      have h1 : ∀ Y ∈ height_bound_of_growth_and_placement ℝ B, ((ratCastMatrix2 ℝ x)ᵀ * (realSquareMatrix Ω * Y)).trace = 0 := fun Y hY => by
+      have h1 : ∀ Y ∈ baseChangeSubmodule ℝ B, ((ratCastMatrix2 ℝ x)ᵀ * (realSquareMatrix Ω * Y)).trace = 0 := fun Y hY => by
         induction hY using Submodule.span_induction with
         | mem y hy =>
           obtain ⟨y, hy, rfl⟩ := hy
@@ -239,7 +239,7 @@ theorem cellsFromWires {χ χ' : (ι → ℤ) → ℂ} {J J' : Matrix ι ι ℝ}
       module
   obtain ⟨c₀, hc₀⟩ := (hUnflattenApproach (boundedDenom_const_of_divisible_sub hApproach ((hOneLinear.sub2 (boundedDenom_ratMatrix_const p)).mul (hFlattenApproach hSymmetrized))).neg2).embed2 0
   replace hc₀ : vectorize (ratCastMatrix2 ℂ c₀) = -((1 - ratCastMatrix2 ℂ p) * vectorize s₁) := (congrArg vectorize hc₀).symm
-  have m1 : s₁ + ratCastMatrix2 ℂ c₀ ∈ height_bound_of_growth_and_placement ℂ (projectionFixedSubmodule p) := (mem_baseChange_iff hpProp).2 (by
+  have m1 : s₁ + ratCastMatrix2 ℂ c₀ ∈ baseChangeSubmodule ℂ (projectionFixedSubmodule p) := (mem_baseChange_iff hpProp).2 (by
     rw [show vectorize (s₁ + ratCastMatrix2 ℂ c₀) = vectorize s₁ + vectorize (ratCastMatrix2 ℂ c₀) from rfl, hc₀]
     simp [Matrix.sub_mul, ← Matrix.mul_assoc, hMatIdem])
   have hFirstUnflat := hUnflattenApproach (hDvdPr.mul (hFlattenApproach hFirstBlock))
@@ -264,7 +264,7 @@ theorem cellsFromWires {χ χ' : (ι → ℤ) → ℂ} {J J' : Matrix ι ι ℝ}
       (((ε'.T.mul hOmegaLin).mul bu).neg2.congr fun K _ => ?_) ((hMatrixBlock.add (((f₁.sub2 ((ε'.T.mul hOmegaLin).mul (hFirstBlock.add hBaseLinear))).sub2
         ((hFirstUnflat.T.mul hOmegaLin).mul_of_divisible ε')).isBetweenAt_of_affine two_pos)).congr fun K _ => ?_))).congr fun K _ => by
       rw [mul_sub, hMapBlock, ValuationFieldModels, ValuationFieldModels, blockMatrix_mul, blockMatrix_mul, one_mul (k K : ℂ), sub_add_sub_cancel], fun x hx => ?_⟩
-  · have : ∀ X ∈ height_bound_of_growth_and_placement ℂ (projectionFixedSubmodule p), X.IsSymm := fun X hX => by
+  · have : ∀ X ∈ baseChangeSubmodule ℂ (projectionFixedSubmodule p), X.IsSymm := fun X hX => by
       induction hX using Submodule.span_induction with
       | mem y hy => obtain ⟨y, hy, rfl⟩ := hy; exact (hL y hy).map _
       | zero => exact isSymm_zero

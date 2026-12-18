@@ -21,7 +21,7 @@ namespace PolynomialAction
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k q : ℕ}
 
 theorem productSections_eq_iInf (D : Data2 M k) (e : ℕ) :
-    D.product_le_sections e = ⨅ v, transformedFamily (D.g v) (fun j => (D.z v).step (D.R v - j)) e := rfl
+    D.sectionSubmodule e = ⨅ v, transformedFamily (D.g v) (fun j => (D.z v).step (D.R v - j)) e := rfl
 
 theorem isFrobeniusPower_of_data (Λ : FrobeniusData K) : IsFrobeniusExponent K Λ.q := by
   refine ⟨Λ.q_pos, fun α β => ?_⟩
@@ -50,8 +50,8 @@ theorem step_nsmul_sub (hq : 0 < q) {z : M.F} {R : ℕ} (hz : IsIntegerStep z R)
 
 theorem productSections_frobenius (hq : IsFrobeniusExponent K q) (D D' : Data2 M k) (hg : ∀ v a, D.g v 0 a = D'.g v 0 a ^ q)
     (hz : ∀ v, D'.z v = (q : ℝ≥0) • D.z v) (hR : ∀ v, D'.R v = q * D.R v) (e : ℕ) :
-    D'.product_le_sections e = StructuralData.pull q D.product_le_sections e := by
-  calc D'.product_le_sections e = ⨅ v, transformedFamily (D'.g v) (fun j => (D.z v).step (D.R v - (j / q : ℕ))) e := by
+    D'.sectionSubmodule e = StructuralData.pull q D.sectionSubmodule e := by
+  calc D'.sectionSubmodule e = ⨅ v, transformedFamily (D'.g v) (fun j => (D.z v).step (D.R v - (j / q : ℕ))) e := by
         have hs := fun v j => step_nsmul_sub (M := M) hq.1 (D.int v) j
         simp only [productSections_eq_iInf, hz, hR, hs]
     _ = ⨅ v, StructuralData.pull q (transformedFamily (D.g v) fun j => (D.z v).step (D.R v - j)) e := iInf_congr fun v =>
@@ -59,8 +59,8 @@ theorem productSections_frobenius (hq : IsFrobeniusExponent K q) (D D' : Data2 M
             (D.det v) (D'.det v)
           (by rw [linearForm, linearForm, hq.2, hg, hg])
           (fun i j h => (D.z v).anti (by simp only [sub_le_sub_iff_left, Nat.cast_le]; exact h)) e
-    _ = StructuralData.pull q D.product_le_sections e :=
-        by simp only [StructuralData.pull, Data2.product_le_sections, transformedFamily, FiniteRankModel.comap_iInf2]; exact iInf_comm
+    _ = StructuralData.pull q D.sectionSubmodule e :=
+        by simp only [StructuralData.pull, Data2.sectionSubmodule, transformedFamily, FiniteRankModel.comap_iInf2]; exact iInf_comm
 
 theorem scaled_comparison_le (hq : 0 < q) (D D' : Data2 M k) (hR : D'.degree2 = q * D.degree2) (a : ℝ) : D'.stepIndex a ≤
     q * D.stepIndex (a / q) := by
@@ -85,7 +85,7 @@ theorem genericFiber_frobenius (hq : IsFrobeniusExponent K q) (D D' : Data2 M k)
       (by exact_mod_cast hq.1.ne'), D.supportFiltration_eval_step, D'.supportFiltration_eval_step, NNReal.coe_natCast]
     have hi := scaled_comparison_le hq.1 D D' hRadiusEq a
     generalize D.stepIndex (a / q) = e0, D'.stepIndex a = e at hi ⊢
-    let 𝔟 : SaturatedFamily M := ⟨StructuralData.pull q (D.product_le_saturatedFamily e0), is_saturated_pull hq (D.saturatedFamily_isSaturated e0) (D.saturatedFamily_isSaturated e0).mul⟩
+    let 𝔟 : SaturatedFamily M := ⟨StructuralData.pull q (D.shiftPreimageFamily e0), is_saturated_pull hq (D.saturatedFamily_isSaturated e0) (D.saturatedFamily_isSaturated e0).mul⟩
     have hle : D'.generatedFamily e ≤ 𝔟 := D'.generatedFamily_le_of_sections_le <| by
       rw [productSections_frobenius hq D D' hg hz hR]
       refine pull_mono_at_degree fun r hr => D.sections_le_saturatedFamily ?_
@@ -93,7 +93,7 @@ theorem genericFiber_frobenius (hq : IsFrobeniusExponent K q) (D D' : Data2 M k)
           ((Nat.div_lt_iff_lt_mul hq.1).2 (by rw [Nat.succ_mul, mul_comm]; omega))
     unfold SaturatedFamily.eval2
     refine iSup_le fun n => (SubmoduleModel.Sub.map_mono2 _ (SaturatedFamily.le_iff_pointwise.1 hle n)).trans ?_
-    exact map_evalRow_pull_le hq.1 p n fun m => le_iSup (fun m => (D.product_le_saturatedFamily e0 m).map (evalRow _ m)) m
+    exact map_evalRow_pull_le hq.1 p n fun m => le_iSup (fun m => (D.shiftPreimageFamily e0 m).map (evalRow _ m)) m
   · rw [Filtration2.degree_smul, D.supportFiltration_degree_eq_sum hp', D'.supportFiltration_degree_eq_sum hp, Finset.mul_sum]
     simp only [hz, Filtration2.degree_smul]
 

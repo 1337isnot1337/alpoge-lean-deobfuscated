@@ -64,8 +64,8 @@ private theorem finite_support_localValuationPairing (u : ℤ) (y z : A.M.F) :
     fun h => hWitness (by rw [h, padicValNat_zero_right])⟩
 
 theorem has_sum_local_valuation_pairing (u : ℤ) (y z : A.M.F) :
-    HasSum (fun ℓ => A.localValuationPairing ℓ u y z) (A.auxiliary_structure_of_components u y z) := by
-  rw [auxiliary_structure_of_components, finsum_eq_sum _ (finite_support_localValuationPairing u y z)]
+    HasSum (fun ℓ => A.localValuationPairing ℓ u y z) (A.valuationPairingSum u y z) := by
+  rw [valuationPairingSum, finsum_eq_sum _ (finite_support_localValuationPairing u y z)]
   exact hasSum_sum_of_ne_finset_zero fun ℓ hℓ => by simpa using hℓ
 
 private theorem abs_hasSum_le_of_abs_le {f g : Nat.Primes → ℝ} {a b : ℝ} (hf : HasSum f a)
@@ -74,7 +74,7 @@ private theorem abs_hasSum_le_of_abs_le {f g : Nat.Primes → ℝ} {a b : ℝ} (
     hasSum_le (fun ℓ => (le_abs_self _).trans (h ℓ)) hf hg⟩
 
 theorem valuation_pairing_sub_le (u : ℤ) (y y' z z' : A.M.F) :
-    A.auxiliary_structure_of_components u y z - A.auxiliary_structure_of_components u y' z' ≤
+    A.valuationPairingSum u y z - A.valuationPairingSum u y' z' ≤
       Real.log |(u : ℝ)| * (dist y y' * norm2 z + norm2 y' * dist z z') := by
   refine hasSum_le (fun ℓ => ?_) ((has_sum_local_valuation_pairing u y z).sub (has_sum_local_valuation_pairing u y' z'))
     ((hasSum_log_mul_padicValInt u).mul_right _)
@@ -87,11 +87,11 @@ theorem valuation_pairing_sub_le (u : ℤ) (y y' z z' : A.M.F) :
   push_cast
   ring
 
-theorem valuation_pairing_zero_left (u : ℤ) (z : A.M.F) : A.auxiliary_structure_of_components u 0 z = 0 := by
-  simp only [auxiliary_structure_of_components, localValuationPairing, IndexSet.busemann_zero_left, mul_zero, finsum_zero]
+theorem valuation_pairing_zero_left (u : ℤ) (z : A.M.F) : A.valuationPairingSum u 0 z = 0 := by
+  simp only [valuationPairingSum, localValuationPairing, IndexSet.busemann_zero_left, mul_zero, finsum_zero]
 
 theorem abs_valuation_pairing_le (u : ℤ) (y z : A.M.F) :
-    |A.auxiliary_structure_of_components u y z| ≤ Real.log |(u : ℝ)| * (norm2 y * norm2 z) := by
+    |A.valuationPairingSum u y z| ≤ Real.log |(u : ℝ)| * (norm2 y * norm2 z) := by
   have h₁ := valuation_pairing_sub_le u y 0 z z
   have h₂ := valuation_pairing_sub_le u 0 y z z
   rw [valuation_pairing_zero_left, sub_zero] at h₁
@@ -101,7 +101,7 @@ theorem abs_valuation_pairing_le (u : ℤ) (y z : A.M.F) :
   exact abs_le.2 ⟨by linarith, h₁⟩
 
 theorem valuation_pairing_mul_pow_diff_le {v' u : ℤ} (hWitness : v' ≠ 0) (hu : u ≠ 0) (r : ℕ) (y z w : A.M.F) :
-    |A.auxiliary_structure_of_components (v' * u ^ r) y z - A.auxiliary_structure_of_components u y w| ≤
+    |A.valuationPairingSum (v' * u ^ r) y z - A.valuationPairingSum u y w| ≤
       Real.log |(v' : ℝ)| * (norm2 y * norm2 z) +
         Real.log |(u : ℝ)| * (norm2 y * dist w ((r : ℝ≥0) • z)) := by
   refine abs_hasSum_le_of_abs_le ((has_sum_local_valuation_pairing _ y z).sub (has_sum_local_valuation_pairing u y w))

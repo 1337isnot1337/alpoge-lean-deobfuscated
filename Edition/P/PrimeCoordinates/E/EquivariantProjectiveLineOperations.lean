@@ -1,7 +1,7 @@
 /- Reading edition
-Proves distance, translation, and equivariance formulas for a projective line operation,
-establishes closure of fixed sets, and transports vector and hyperplane constructions
-under group actions.
+Bounds fibreInterp distances by sums over N, proves equivariance and shift rules for
+cancelling opposites or independent uniform partitions in dense models, shows fixed
+sets and action limit graphs are fibre cones, and defines TransportedFamily.move.
 -/
 
 module
@@ -57,9 +57,9 @@ theorem stabilizer_fixed_closed_projective_op {Γ : Type} (Z : SampleDomain → 
 theorem projective_op_box_indep_partition [W.IsDense] {Γ Δ : Type} [Fintype Γ] {T : SampleDomain → Γ} {Z : SampleDomain → Δ} (hT : Uniform2 T) (h : Indep T Z) (N)
     (y : OnePoint (ZMod p) → W.M.F) (hy : ∀ v ∈ N, Invariant2 Z (y v)) (c : ℝ≥0) (s) :
     fibreInterp p N (fun v => y v ⊞₂ c • partitionValue W T) s = fibreInterp p N y s ⊞₂ ((N.card : ℝ≥0) * c) • partitionValue W T := by
-  obtain ⟨B, hB, hBasisAux⟩ := hT.exists_representative_of_blocks h
+  obtain ⟨B, hB, hOffBlock⟩ := hT.exists_representative_of_blocks h
   rw [← hB.top]
-  exact projective_op_box_smul2 N B.of_equiv2 (fun v hWitness => SignedDigitExpansion.cancelsOnSteps_of_adapted ((hy v hWitness).agreeOff hBasisAux)) c s
+  exact projective_op_box_smul2 N B.isOpposite_top_neg (fun v hWitness => CoordBlock.cancelsOnSteps_of_adapted ((hy v hWitness).isAdapted_of_localOffBlock hOffBlock)) c s
 
 theorem VectorHyperplaneConstruction.action_limit_graph_closed (g : ℕ → RenamingGroup) :
     IsPairedFibreCone {q : W.M.F × W.M.F | Tendsto (fun n => g n • q.1) atTop (𝓝 q.2)} where
@@ -88,7 +88,7 @@ theorem VectorHyperplaneConstruction.action_limit_graph_closed (g : ℕ → Rena
 namespace TransportedFamily
 variable (B : TransportedFamily p W.M) (g : RenamingGroup)
 theorem dim_move_hom (ι : Type) [Fintype ι] (S : B.M₀.Sub ι) :
-    FiniteRankModel.size2 (M := W.M) (((W.act.hom g).comp B.φ).app ι S) = FiniteRankModel.size2 S := (W.hActDim g ι _).trans (B.size2 ι S)
+    FiniteRankModel.relativeDimension (M := W.M) (((W.act.hom g).comp B.φ).app ι S) = FiniteRankModel.relativeDimension S := (W.hActDim g ι _).trans (B.size2 ι S)
 def move : TransportedFamily p W.M := { B with φ := (W.act.hom g).comp B.φ, size2 := B.dim_move_hom g }
 theorem move_F (γ d) : (B.move g).F γ d = g • B.F γ d := by
   unfold F

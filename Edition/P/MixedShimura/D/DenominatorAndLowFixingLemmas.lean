@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -37,7 +37,7 @@ theorem Lower2.inv2 {D : ℕ} {α : MatrixFamily g ℚ} (s : α ∈ symplecticGr
   have j : intToRat (J (Fin g) ℤ) = J (Fin g) ℚ := by ext (i | i) (j | j) <;> simp [intToRat, J, one_apply]
   refine ⟨a, -J (Fin g) ℤ * Aᵀ * J (Fin g) ℤ, ?_⟩
   change intToRat _ = _
-  rw [hMulBound6.rat_matrix_mul, hMulBound6.rat_matrix_mul, hMulBound6.rat_matrix_neg, j, SymplecticGroup.inv_eq_symplectic_inv _ s, intToRat, transpose_map, e]
+  rw [CongruenceAndGaloisLifting.rat_matrix_mul, CongruenceAndGaloisLifting.rat_matrix_mul, CongruenceAndGaloisLifting.rat_matrix_neg, j, SymplecticGroup.inv_eq_symplectic_inv _ s, intToRat, transpose_map, e]
   simp
 theorem Lower2.of_shared_interval {D : ℕ} {α β : MatrixFamily g ℚ} {u u' u'' : ℕ → MatrixFamily g ℤ} (h : Lower2 D α) (l : IsRationallyIntertwined u u'' α β)
     (i : ∀ N, 0 < N → CongruentMod N (u' N * u N) 1) : Lower2 D β := by
@@ -51,12 +51,12 @@ theorem Lower2.of_shared_interval {D : ℕ} {α β : MatrixFamily g ℚ} {u u' u
     push_cast
     rw [p, q]; ring)
   have y : CongruentMod D₀ (D • B) 0 := by
-    have c1 := hMulBound6.matrix_congr_iff_exists_smul.1 (c D₀ d)
-    have hIndexSpec := hMulBound6.matrix_congr_iff_exists_smul.1 (i D₀ d)
+    have c1 := CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 (c D₀ d)
+    have hIndexSpec := CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 (i D₀ d)
     have z : CongruentMod D₀ (D₀ • A₁) 0 := fun i j => ⟨A₁ i j, by rw [sub_zero, Matrix.smul_apply, nsmul_eq_mul]⟩
-    rw [← x, hMulBound6.matrix_congr_iff_exists_smul] at z
+    rw [← x, CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul] at z
     rw [map_mul, map_one, mul_eq_one_comm] at hIndexSpec
-    simp only [map_mul, map_nsmul, map_zero, hMulBound6.matrix_congr_iff_exists_smul] at c1 z ⊢
+    simp only [map_mul, map_nsmul, map_zero, CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul] at c1 z ⊢
     rw [← mul_one (D • _), ← hIndexSpec, ← mul_assoc, smul_mul_assoc, ← c1, ← mul_smul_comm, z, mul_zero, zero_mul]
   choose C hC using y
   refine ⟨a, of C, Matrix.ext fun i j => mul_left_cancel₀ d' ?_⟩
@@ -154,7 +154,7 @@ theorem effective_product_reduction_proof : EffectiveProductReduction := by
   obtain ⟨U₁, u₁, mk₁, -⟩ := gc _ r M M0 hRightLevel.is_galois_of_algebraic_alg_closed σ (fixes_root_of_fixes_level_root M0 z) _ n₁
   obtain ⟨γ, hGammaMem, hGammaSpec, rfl⟩ := exists_lowFixing_relating_conjugates E (hFamily30 _ r M _ _ hSumLevel) hUSpec hz
   obtain ⟨γ₀, hGammaZeroMem, hGammaZeroSpec, e₀⟩ := exists_lowFixing_relating_conjugates E (hFamily30 _ r M _ _ hLeftLevel) hZSpec hUZeroSpec
-  have hQAtLeft := hQ g₀ γ₀ 1 1 _ Z _ _ hGammaZeroMem lowFixing_one hGammaZeroSpec (hMulBound6.rat_matrix_one ▸ Lower2.int 1) (symmetric_subspace_sup hu t.1.2.1) nb
+  have hQAtLeft := hQ g₀ γ₀ 1 1 _ Z _ _ hGammaZeroMem lowFixing_one hGammaZeroSpec (CongruenceAndGaloisLifting.rat_matrix_one ▸ Lower2.int 1) (symmetric_subspace_sup hu t.1.2.1) nb
   rw [← e₀, ((E.fr.hL2 _).2.2.1 _).1] at hQAtLeft
   obtain ⟨uTwo, mk₂, -⟩ := ((E.is_galois_of_algebraic_alg_closed.2.1 _ _).1 σ _ _ _ (((E.is_galois_of_algebraic_alg_closed.2.1 _ _).1 σ _ _ _ mk₁).2.2.1 _ _ _ _ _ mk₀)).2.2.2 r (degree4 r)
   change GaloisThetaTransport2 σ (diagonalPullProduct _ _) (diagonalPullProduct _ _) _ at mk₂

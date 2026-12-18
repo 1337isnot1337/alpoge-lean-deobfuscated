@@ -72,7 +72,7 @@ theorem exists_neg_specialization (c : Preliminaries5 W f) : ∃ c' : Preliminar
 
 include h hW ν in
 theorem sum_genus_sub_one_add_card_le (N' : Finset (GoodReductionData L W)) (hN' : ∀ b ∈ N', b.1 ∈ residualTranscendenceLocus W f) :
-    ∑ᶠ V ∈ residualTranscendenceLocus W f, (V.g - 1) + N'.card ≤ ((genus2 K L : ℤ) - 1) + (N'.image fun b => b.compare_of_coordinate_dependence f).card := by
+    ∑ᶠ V ∈ residualTranscendenceLocus W f, (V.g - 1) + N'.card ≤ ((genus2 K L : ℤ) - 1) + (N'.image fun b => b.localizedCoordinateSubring f).card := by
   obtain ⟨c, hD, hE⟩ := triv h hW ν
   have := h.sublatticeTriv K L W hW f ν.tr c N' hN'
   simp only [hD, hE, map_zero, zero_add, finsum_zero] at this
@@ -80,10 +80,10 @@ theorem sum_genus_sub_one_add_card_le (N' : Finset (GoodReductionData L W)) (hN'
 
 include h hW ν in
 theorem genus_formula_and_double_card : 2 * ∑ᶠ V ∈ residualTranscendenceLocus W f, (V.g - 1) + ν.N.card = 2 * (genus2 K L : ℤ) - 2 ∧
-    ν.N.card = 2 * (ν.N.image fun b => b.compare_of_coordinate_dependence f).card := by
+    ν.N.card = 2 * (ν.N.image fun b => b.localizedCoordinateSubring f).card := by
   have hfin := (h.closure K L W hW f ν.tr).1
   have h1 := sum_genus_sub_one_add_card_le h hW ν ν.N ν.on
-  have h2 := two_mul_card_image_le ν.N (fun b => b.compare_of_coordinate_dependence f) ν.pair
+  have h2 := two_mul_card_image_le ν.N (fun b => b.localizedCoordinateSubring f) ν.pair
   have h3 := ν.count
   have e : ∑ᶠ V ∈ residualTranscendenceLocus W f, (2 * V.g - 2) = 2 * ∑ᶠ V ∈ residualTranscendenceLocus W f, (V.g - 1) := by
     rw [finsum_mem_eq_sum_to_finset hfin, finsum_mem_eq_sum_to_finset hfin, Finset.mul_sum]
@@ -92,7 +92,7 @@ theorem genus_formula_and_double_card : 2 * ∑ᶠ V ∈ residualTranscendenceLo
   constructor <;> omega
 
 include h hW ν in
-theorem mem_points_of_same_image {b b' : GoodReductionData L W} (hb : b.1 ∈ residualTranscendenceLocus W f) (hb' : b'.1 ∈ residualTranscendenceLocus W f) (hl : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f)
+theorem mem_points_of_same_image {b b' : GoodReductionData L W} (hb : b.1 ∈ residualTranscendenceLocus W f) (hb' : b'.1 ∈ residualTranscendenceLocus W f) (hl : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f)
     (hNonzero : b ≠ b') : b ∈ ν.N := by
   have hc := genus_formula_and_double_card h hW ν
   by_contra hGenusCount
@@ -115,8 +115,8 @@ theorem mem_points_of_same_image {b b' : GoodReductionData L W} (hb : b.1 ∈ re
       · exact ν.on x hx)
     have c1 : (insert b (insert b' ν.N)).card = ν.N.card + 2 := by
       rw [Finset.card_insert_of_notMem (by simp [hNonzero, hGenusCount]), Finset.card_insert_of_notMem hCompareLeft]
-    have c2 : ((insert b (insert b' ν.N)).image fun b => b.compare_of_coordinate_dependence f).card ≤
-        (ν.N.image fun b => b.compare_of_coordinate_dependence f).card + 1 := by
+    have c2 : ((insert b (insert b' ν.N)).image fun b => b.localizedCoordinateSubring f).card ≤
+        (ν.N.image fun b => b.localizedCoordinateSubring f).card + 1 := by
       rw [Finset.image_insert, Finset.image_insert, hl, Finset.insert_idem]
       exact Finset.card_insert_le _ _
     rw [c1] at this
@@ -142,7 +142,7 @@ theorem admissible_zeta_of_hypothesis (h : HypGenusBound) : ReductionGenusAndBra
     rw [not_or] at hcon
     have hCompareLeft := GenusCountClosure.mem_points_of_same_image h hW ν hb' hb hl.symm (Ne.symm hNonzero)
     have hCompareRight := GenusCountClosure.mem_points_of_same_image h hW ν hb2 hb hbProp.symm hcon.1
-    have := GenusCountClosure.two_mul_card_image_add_one_le ν.N (fun b => b.compare_of_coordinate_dependence f) ν.pair hGenusCount hCompareLeft hCompareRight hNonzero hcon.1 hcon.2 hl hbProp
+    have := GenusCountClosure.two_mul_card_image_add_one_le ν.N (fun b => b.localizedCoordinateSubring f) ν.pair hGenusCount hCompareLeft hCompareRight hNonzero hcon.1 hcon.2 hl hbProp
     omega
   · obtain ⟨c', hD', hcProp⟩ := GenusCountClosure.exists_neg_specialization h hW ν c
     have g1 := h.sublatticeTriv K L W hW f ν.tr c ν.N ν.on
@@ -151,10 +151,10 @@ theorem admissible_zeta_of_hypothesis (h : HypGenusBound) : ReductionGenusAndBra
     simp only [GenusCountClosure.finsum_mem_eq_sum_to_finset hfin] at g1 g2 hc ⊢
     rw [Finset.sum_neg_distrib] at g2
     omega
-  · have hloc : ∀ U, LiesOver3 W U → compare_of_coordinate_dependence W f⁻¹ U = compare_of_coordinate_dependence W f U := fun U hU =>
+  · have hloc : ∀ U, LiesOver3 W U → localizedCoordinateSubring W f⁻¹ U = localizedCoordinateSubring W f U := fun U hU =>
       (h.valuationBounds K L W hW f ν.tr U hU).2.1
     have hcs : residualTranscendenceLocus W f⁻¹ = residualTranscendenceLocus W f := (h.closure K L W hW f ν.tr).2.2.1
-    have hbl : ∀ b : GoodReductionData L W, b.compare_of_coordinate_dependence f⁻¹ = b.compare_of_coordinate_dependence f := fun b => hloc _ ((h.basic K L W hW).2.2.2.1 b).1
+    have hbl : ∀ b : GoodReductionData L W, b.localizedCoordinateSubring f⁻¹ = b.localizedCoordinateSubring f := fun b => hloc _ ((h.basic K L W hW).2.2.2.1 b).1
     refine ⟨⟨ν.N, ν.points9, fun c => ν.tr (IsAlgebraic.inv_iff.1 c), ?_, ?_, ?_, ν.off, ν.inj, ?_, ?_⟩,
       rfl, rfl⟩
     · intro b hb

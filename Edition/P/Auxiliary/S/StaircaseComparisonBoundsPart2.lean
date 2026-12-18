@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.PlanarValuation.Transfer2
 
 variable {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} {j : ℕ}
 
-theorem log_class_word_count_le (Y : CoordIndex BinaryIndex) : logClassWordCount Y I j ≤ 2 ^ j * Real.log (Fintype.card (BinaryAssignment I)) := by
+theorem log_class_word_count_le (Y : ConfigPartition BinaryIndex) : logClassWordCount Y I j ≤ 2 ^ j * Real.log (Fintype.card (BinaryAssignment I)) := by
   have hc : (univ.image (CMFieldProperties2.component2 (I := I) (j := j) Y)).card ≤ Fintype.card (BinaryAssignment I) ^ 2 ^ j :=
     (card_image_le.trans_eq card_univ).trans ((Fintype.card_subtype_le _).trans_eq (by simp))
   have hl := Real.log_pow (Fintype.card (BinaryAssignment I) : ℝ) (2 ^ j)
@@ -46,8 +46,8 @@ theorem exists_monotone_reg_decomposition (hx : IsAdmissible I x) : ∃ (n : ℕ
       (canonicalConfig I j x).Reaches ((Compatibility.stack (reg2 e N j)).comap2 f) ∧
       (Compatibility.basis2 _).Reaches ((Compatibility.stack (reg2 0 N j)).comap2 f) := by
   obtain ⟨n, e, he, he0, hE⟩ := exists_lp_isometry_of_opposite_pairs fun _ => pos_of_mem_minimal_breakpoints (x := x)
-  have hP : x.IsAdapted2 := ⟨I, hx.2⟩
-  let Y : Fin (n + 2) → CoordIndex BinaryIndex := Fin.snoc (x ∘ e) ⊤
+  have hP : x.IsFinitelyAdapted := ⟨I, hx.2⟩
+  let Y : Fin (n + 2) → ConfigPartition BinaryIndex := Fin.snoc (x ∘ e) ⊤
   have hYCastSucc : ∀ m : Fin (n + 1), Y m.castSucc = x (e m) := fun m => by simp [Y]
   have hYMonotone : Monotone Y := fun a b hab => by
     induction b using Fin.lastCases with
@@ -59,7 +59,7 @@ theorem exists_monotone_reg_decomposition (hx : IsAdmissible I x) : ∃ (n : ℕ
   have hYZeroEqBot : Y 0 = ⊥ := by rw [← Fin.castSucc_zero, hYCastSucc, he0, hx.1.2 0 le_rfl]
   refine ⟨n + 1, e, he.monotone, fun i => he0 ▸ he.monotone (Fin.zero_le i), fun j hj => ?_⟩
   obtain ⟨N, f, hN, hf⟩ := exists_partition_chain_coordinates hj Y hYMonotone (hYZeroEqBot ▸ bot_le) (by simp [Y])
-  have hLogTermNonneg : ∀ Z : CoordIndex BinaryIndex, 0 ≤ logClassWordCount Z I j := fun _ => Real.log_natCast_nonneg _
+  have hLogTermNonneg : ∀ Z : ConfigPartition BinaryIndex, 0 ≤ logClassWordCount Z I j := fun _ => Real.log_natCast_nonneg _
   refine ⟨N, f, fun i => ?_, refines_of_deterministic (breakpointConfig_isDeterministic I j x (minimalBreakpoints x))
     ((IsDeterministic.stack fun i => fiberSumTensor_isDeterministic _ _ _).comap2 f) ?_ ?_ ?_, refines_of_deterministic (IsDeterministic.basis2 _)
     ((IsDeterministic.stack fun i => fiberSumTensor_isDeterministic _ _ _).comap2 f) (fun _ => Or.inl rfl)

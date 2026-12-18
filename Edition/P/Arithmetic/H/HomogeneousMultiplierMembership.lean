@@ -14,7 +14,7 @@ namespace ArithmeticCore.UniformSelection.IsSplitGadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 private theorem mul_mem_submodule_mul_weight_at_most_of_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {ι : Type}
-    (M : Submodule K (JetCoeffIndex K n ι)) {k₁ κ k₂ : ℝ} (hk : k₁ + κ ≤ k₂) {x y : JetCoeffIndex K n ι}
+    (M : Submodule K (UniformCoordPolynomial K n ι)) {k₁ κ k₂ : ℝ} (hk : k₁ + κ ≤ k₂) {x y : UniformCoordPolynomial K n ι}
     (hx : x ∈ M * weightAtMost p (fun _ : ι => n) K 1 k₁) (hy : y ∈ weightAtMost p (fun _ : ι => n) K 1 κ) :
     x * y ∈ M * weightAtMost p (fun _ : ι => n) K 1 k₂ := by
   have hle : M * weightAtMost p (fun _ : ι => n) K 1 k₁ * weightAtMost p (fun _ : ι => n) K 1 κ ≤
@@ -53,7 +53,7 @@ theorem ArithmeticCore.UniformSelection.IsSplitGadget.homogeneous_multiplier_mem
       exact_mod_cast (show 2 * (s * (n - 1)) + 1 ≤ θ by rw [← mul_assoc]; exact hθ)
     push_cast at h2 ⊢
     linarith
-  let Φ : JetCoeffIndex K n σ →ₗ[K] JetCoeffIndex K n (α ⊕ β) :=
+  let Φ : UniformCoordPolynomial K n σ →ₗ[K] UniformCoordPolynomial K n (α ⊕ β) :=
     (LinearMap.mulLeft K (denominatorFrobeniusPower p K n (β := β) den ^ E)).comp
       ((pull p K n fun x : σ => (Sum.inl (e x) : α ⊕ β)).toLinearMap.comp (LinearMap.mulLeft K B))
   have hΦ : Φ (wittFrobeniusSubstitution p (fun _ : σ => n) K h₀) ∈ M * weightAtMost p _ K 1 (k₂ : ℝ) := by

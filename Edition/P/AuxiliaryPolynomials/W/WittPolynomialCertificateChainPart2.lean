@@ -72,7 +72,7 @@ def AuxiliaryPolynomialExistence : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Typ
     ℕ) (D i N : ℕ) (T : ℝ), 0 < T → 1 ≤ m →
   1 ≤ i → HarmonicDegreeBound 3 m D i N T → ∃ P : CoordPolynomial K (constantDepth 2 (m + 1)), P ≠ 0 ∧ P ∈ exactWeight p _ K 1 N ∧
     (∀ j : Fin 2, P ∈ weightAtMost p _ K (indicatorWeight2 {j}) (N - D - i)) ∧
-    ∀ (v : Fin 3) (e : ℕ), ¬ p ∣ e → P ∈ vanishingConditions p K m v e ((e - 1) * D)
+    ∀ (v : Fin 3) (e : ℕ), ¬ p ∣ e → P ∈ localVanishingSpace p K m v e ((e - 1) * D)
 
 def vanishingPolynomialReduction : Prop := countingInequality → FrameSubstitutionWeightBounds →
     ChartSubstitutionWeightBounds → existsVanishingPolynomial

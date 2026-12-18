@@ -12,7 +12,7 @@ import P.AdditionalResults.D.DefinableFamiliesAndAlgebraicHeightStatements
 set_option autoImplicit false
 
 namespace ValuationHeights3
-open MvPolynomial IntermediateField BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta NumberField
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta NumberField
 open Fintype (card)
 open Module (finrank)
 noncomputable section
@@ -117,11 +117,11 @@ end BoxRow
 structure depth4 (M κ δ : ℕ) where
   two : 2 ≤ δ
   pos : 0 < κ
-  I : Ideal (hFLe3 M Qbar)
+  I : Ideal (FinSuccPolynomial M Qbar)
   prime : I.IsPrime
   hom : Hom I
-  dim : Algebra.trdeg Qbar (hFLe3 M Qbar ⧸ I) = (κ + 1 : ℕ)
-  F : Fin (M + 1) → hFLe3 M Qbar
+  dim : Algebra.trdeg Qbar (FinSuccPolynomial M Qbar ⧸ I) = (κ + 1 : ℕ)
+  F : Fin (M + 1) → FinSuccPolynomial M Qbar
   mapFilt : ∀ j, (F j).IsHomogeneous δ
   maps : ∀ P ∈ I, bind₁ F P ∈ I
   nd : ∀ x : ProjCoords M, I ≤ defectIdeal Qbar x → map_mem2 F x = 0 → x = 0
@@ -132,7 +132,7 @@ theorem lower_left_trace_eq_zero {l l' : ℕ} (h : l' ≤ l) : D.P l ⊆ D.P l' 
 theorem heightGrowth_smul {l : ℕ} {x : ProjCoords M} {c : Qbar} (h : c ≠ 0) : BoxRow (map_mem2 D.F) δ l x → BoxRow (map_mem2 D.F) δ l (c • x) :=
   BoxRow.map (Z := fun v w => ∃ c : Qbar, c ≠ 0 ∧ w = c • v) (C := 0) (fun v _ ⟨c, a, b⟩ => ⟨c ^ δ, pow_ne_zero _ a, b ▸ IntegralChangeOfBasis.weightedCopies_smul D.mapFilt c v⟩)
     (fun v _ ⟨c, a, b⟩ => by rw [b, affineHeight_smul3 _ a, add_zero]) ⟨c, h, rfl⟩
-def IsAdapted (G : ℕ) (H : hFLe3 M Qbar) : Prop := H ∉ D.I ∧ ∃ e ≤ G, H.IsHomogeneous e
+def IsAdapted (G : ℕ) (H : FinSuccPolynomial M Qbar) : Prop := H ∉ D.I ∧ ∃ e ≤ G, H.IsHomogeneous e
 def Lower2 (G : ℕ) (Y : Set (ProjCoords M)) : Prop := ∀ H, D.IsAdapted G H → ∃ x ∈ Y, eval x H ≠ 0
 structure withinBounds (k G : ℕ) : Prop where
   le : M + δ ≤ k
@@ -152,11 +152,11 @@ def ForAllPeriodSetups (P : ∀ {M κ δ : ℕ}, depth4 M κ δ → ℕ → ℕ 
 def iterationDepthBound (G : ℕ → ℕ) (k : ℕ) : ℕ := T 12 (G (T 40 k))
 def AdaptedPolynomialBasis : Prop := ∀ G : ℕ → ℕ, Monotone G → (∀ k, k ≤ G k) → ∀ M δ e n k₀, 2 ≤ δ → M + δ + e ≤ k₀ → T 9 ((iterationDepthBound G)^[M + 2] k₀) ≤ n →
   IntegralBasis.IntegralChangeOfBasis.RationalOrbitConfiguration (M := M) algebraicTupleLogHeight δ e n → ∃ (κ δ' k : ℕ) (D : depth4 M κ δ'), D.withinBounds k (G k)
-def EffectiveNullstellensatz5 : Prop := ForAllPeriodSetups fun {M _ δ} D k _ => ∃ t ≤ T 6 k, ∃ G : Fin (M + 1) → Fin (M + 1) → hFLe3 M Qbar, ∀ i,
+def EffectiveNullstellensatz5 : Prop := ForAllPeriodSetups fun {M _ δ} D k _ => ∃ t ≤ T 6 k, ∃ G : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M Qbar, ∀ i,
   X i ^ (t + δ) - ∑ j, G i j * D.F j ∈ D.I ∧ ∀ j, (G i j).IsHomogeneous t
 def HomogeneousConductorExists : Prop := ForAllPeriodSetups fun {M _ _} D k _ => ∃ e ≤ T 20 k, ∃ Δ ∉ D.I, Δ.IsHomogeneous e ∧ ∀ (L : Type) [Field L] [Algebra Qbar L]
   (x : Fin (M + 1) → L) (a : L), defectIdeal Qbar x = D.I → a ∈ adjoin Qbar (Set.range x) →
-  (∀ O : ValuationSubring L, Over Qbar O → O.valuation a ≤ maxValuation2 O x) → ∃ A : hFLe3 M Qbar, A.IsHomogeneous (e + 1) ∧ aeval x Δ * a = aeval x A
+  (∀ O : ValuationSubring L, Over Qbar O → O.valuation a ≤ maxValuation2 O x) → ∃ A : FinSuccPolynomial M Qbar, A.IsHomogeneous (e + 1) ∧ aeval x Δ * a = aeval x A
 def GaloisEquivThetaRatios : Prop := ForAllPeriodSetups fun {_ κ δ} _ k G => ∀ G', T 60 (k + G') ≤ G → ∃ (M' : ℕ) (D' : depth4 M' κ δ), D'.withinBounds (T 60 k) G' ∧ D'.SubmodulesInCoordinateSpan
 def boundedHeightCoordinateReduction : Prop := ForAllPeriodSetups fun {M κ δ} D k G => ∀ g (U : ℝ), D.SubmodulesInCoordinateSpan → k ≤ G → g.det ≠ 0 → 1 ≤ U → D.ActiveKeysBounded g U →
   ∃ D' : depth4 M κ δ, D'.withinBounds k G ∧ D'.SubmodulesInCoordinateSpan ∧ D'.ActiveKeysBounded 1 ((T 4 k : ℕ) * U)
@@ -176,19 +176,19 @@ structure ArithmeticDescentData {M κ δ : ℕ} (D : depth4 M κ δ) (k j G : �
   top : adjoin ℚ (Set.range β) = ⊤
   reg : ∀ a : Ω, IsAlgebraic ℚ a → a ∈ (⊥ : IntermediateField ℚ Ω)
   weightedColumnBlocks : B.StructuralData j (β ∘ S) β
-  I : Ideal (hFLe3 M Ω)
+  I : Ideal (FinSuccPolynomial M Ω)
   hom : Hom I
   interp : ∀ (L : Type) [Field L] [Algebra Ω L], (I.map (MvPolynomial.map (algebraMap Ω L))).IsPrime
-  dim : Algebra.trdeg Ω (hFLe3 M Ω ⧸ I) = (κ + 1 : ℕ)
+  dim : Algebra.trdeg Ω (FinSuccPolynomial M Ω ⧸ I) = (κ + 1 : ℕ)
   f : Fin (M + 1) → (Fin (M + 1) → Fin (δ + 1)) → Fin s
   c : Fin (M + 1) → Fin (M + 1) → (Fin (M + 1) → Fin (t + 1)) → Fin s
-  maps : ∀ P ∈ I, bind₁ (fun i => C.left_supplement_of_base (β ∘ f i)) P ∈ I
-  bounded_integral_coefficient_space : ∀ i, X i ^ (t + δ) - ∑ l, C.left_supplement_of_base (β ∘ c i l) * C.left_supplement_of_base (β ∘ f l) ∈ I
-  sp : ∃ a : Qbar, a ≠ 0 ∧ ∀ i, C.left_supplement_of_base (fun μ => (b (f i μ) : Qbar)) - MvPolynomial.C a * D.F i ∈ D.I ∧
-    X i ^ (t + δ) - ∑ l, C.left_supplement_of_base (fun μ => (b (c i l μ) : Qbar)) * C.left_supplement_of_base (fun μ => (b (f l μ) : Qbar)) ∈ D.I
+  maps : ∀ P ∈ I, bind₁ (fun i => C.polynomialFromCoefficients (β ∘ f i)) P ∈ I
+  bounded_integral_coefficient_space : ∀ i, X i ^ (t + δ) - ∑ l, C.polynomialFromCoefficients (β ∘ c i l) * C.polynomialFromCoefficients (β ∘ f l) ∈ I
+  sp : ∃ a : Qbar, a ≠ 0 ∧ ∀ i, C.polynomialFromCoefficients (fun μ => (b (f i μ) : Qbar)) - MvPolynomial.C a * D.F i ∈ D.I ∧
+    X i ^ (t + δ) - ∑ l, C.polynomialFromCoefficients (fun μ => (b (c i l μ) : Qbar)) * C.polynomialFromCoefficients (fun μ => (b (f l μ) : Qbar)) ∈ D.I
   e : Fin (κ + 1) ↪ Fin (M + 1)
-  ind : ∀ P : hFLe3 κ Qbar, rename e P ∈ D.I → P = 0
-  Δ : hFLe3 M Qbar
+  ind : ∀ P : FinSuccPolynomial κ Qbar, rename e P ∈ D.I → P = 0
+  Δ : FinSuccPolynomial M Qbar
   off : D.IsAdapted k Δ
   periodPoints2 : ∀ m, ∃ (L : Type) (_ : Field L) (_ : IsAlgClosed L) (_ : CharZero L) (_ : Algebra Ω L) (x : Fin m → Fin (M + 1) → L), AlgIndependent I κ x ∧
     (∀ i, x i (e 0) = 1) ∧ IsTranscendenceBasis Ω (fun p : Fin m × Fin κ => x p.1 (e p.2.succ)) ∧
@@ -198,7 +198,7 @@ structure ArithmeticDescentData {M κ δ : ℕ} (D : depth4 M κ δ) (k j G : �
 attribute [instance] ArithmeticDescentData.kerFixedField ArithmeticDescentData.tailWittPolynomial
 def ExistsAdmissibleIterationLevel : Prop := ForAllPeriodSetups fun D k G => T 40 k ≤ G → ∀ (U : ℝ) (G₀ : ℕ → ℕ), 1 ≤ U → D.ActiveKeysBounded 1 U → Monotone G₀ → (∀ x, T 60 x ≤ G₀ x) →
   ∃ j, T 40 k ≤ j ∧ j ≤ G₀^[T 42 k] k ∧ Nonempty (ArithmeticDescentData D (T 40 k) j (G₀ j) U)
-def HomogeneousReductionInterpolation : Prop := ∀ (Ω : Type) [Field Ω] [CharZero Ω] (Φ : StructuralData ℚ Ω) (t : ℕ) (G : Fin (Φ.M + 1) → Fin (Φ.M + 1) → hFLe3 Φ.M Ω),
+def HomogeneousReductionInterpolation : Prop := ∀ (Ω : Type) [Field Ω] [CharZero Ω] (Φ : StructuralData ℚ Ω) (t : ℕ) (G : Fin (Φ.M + 1) → Fin (Φ.M + 1) → FinSuccPolynomial Φ.M Ω),
   (∀ i, X i ^ (t + Φ.δ) - ∑ l, G i l * Φ.F l ∈ Φ.I ∧ ∀ l, (G i l).IsHomogeneous t) → ∃ (A : IncidenceData Φ.I) (w : Fin 2 → ℕ),
   (∀ a, w a ≤ (Φ.M + 1) * (t + Φ.δ + 3)) ∧ ∀ a m ν, ∃ C : Matrix (Fin m → Fin (A.r a)) (Fin m → Fin (A.r a)) Ω, C.det ≠ 0 ∧
     ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra Ω L] [CharZero L] n D (y : Fin (n + 1) → L) (x : Fin m → Fin (Φ.M + 1) → L), DualTranscendenceBasis ℚ D y →

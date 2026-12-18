@@ -12,7 +12,7 @@ import P.Arithmetic.W.WittChartSubstitutionAndWeightBounds
 
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.AuxVar WittAuxiliary
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open Fintype (card)
 
 private lemma det_totalDegree_le {R : Type} [CommRing R] {n : ℕ}
@@ -43,7 +43,7 @@ private lemma map_totalDegree_le {R S ι : Type} [CommRing R] [CommRing S] (f : 
   unfold totalDegree
   exact Finset.sup_mono (support_map_subset f P)
 
-private lemma systemMatrix_totalDegree_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n d : ℕ}
+private lemma reductionDet_totalDegree_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n d : ℕ}
     (f : Fin n → MvPolynomial (Fin n) (WittVector p K)) (hf : ∀ i, (f i).totalDegree ≤ d) :
     (reductionDet (p := p) f).totalDegree ≤ n * d := by
   unfold reductionDet
@@ -60,7 +60,7 @@ private lemma extendedSystem_totalDegree_le {p : ℕ} [Fact p.Prime] {K σ ν : 
   · simp only [Sum.elim_inr]
     exact (totalDegree_rename_le _ _).trans (hρ k)
 
-private lemma monomialSystem_totalDegree_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
+private lemma wittChartLinearForm_totalDegree_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
     (hn : 0 < n) (a : Fin n → ℕ) (i : Fin n) :
     (wittChartLinearForm (p := p) (K := K) hn a i).totalDegree ≤ 1 := by
   unfold wittChartLinearForm
@@ -84,7 +84,7 @@ private lemma degree_count_arith {n g l y : ℕ} (hn : 0 < n) (hg : n ≤ g) (hY
   rw [show t + y + 4 - y - 4 = t by omega]
   nlinarith
 
-theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
+theorem auxiliary_polynomials_reduction : AuxiliaryPolynomialsReduction := by
   intro hLimit hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y B hν hg hρ hp hB hYAddLe hy
   set n := card (σ ⊕ ν) with hnDef
   set e := Fintype.equivFin (σ ⊕ ν)
@@ -98,11 +98,11 @@ theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
   have hDegLe : ∀ o i, (sys o i).totalDegree ≤ 2 ^ δ := by
     rintro (_ | a) i
     · exact extendedSystem_totalDegree_le e ρ hρ i
-    · exact (monomialSystem_totalDegree_le (p := p) (K := K) hn (fun i => (a i : ℕ) + 1) i).trans
+    · exact (wittChartLinearForm_totalDegree_le (p := p) (K := K) hn (fun i => (a i : ℕ) + 1) i).trans
         Nat.one_le_two_pow
   choose η hη using fun o => hinv p K n (2 ^ l) (2 ^ δ) (sys o) (hDegLe o)
   have hΔ : ∀ o, (reductionDet (p := p) (sys o)).totalDegree ≤ n * 2 ^ δ :=
-    fun o => systemMatrix_totalDegree_le _ (hDegLe o)
+    fun o => reductionDet_totalDegree_le _ (hDegLe o)
   have hAux := chart_count_le_double_exponential g δ l y n B hg hB (by nlinarith)
   have hCardOption : Fintype.card (Option (Fin n → Fin B)) = B ^ n + 1 := by
     simp [Fintype.card_option]

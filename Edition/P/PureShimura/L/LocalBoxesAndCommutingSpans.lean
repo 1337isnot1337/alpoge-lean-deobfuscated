@@ -11,14 +11,14 @@ import P.PureShimura.I.IntegralSubalgebraEmbedding
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SameWeightHeightLe
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.GaloisTransferData Submodule
+namespace PureShimura2.ModularFunctionBounds.SameWeightHeightLe
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.GaloisTransferData Submodule
 open scaleFactor5.SpanProjection (IsAdCompatible basePoint_mem restrictedStabilizer hxBound3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions approxClosure)
 open N.A (cartanInnerProduct IsZeroWeightSupported cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm mk_eq_of_eventuallyEq)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm mk_eq_of_eventuallyEq)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 variable {n W : ℕ} {D : Datum2} {x : Vec2 D.n ℝ} {T T' : ℝ}
 theorem map_mem_of_mem_span_span {R M N P : Type} [CommRing R] [AddCommGroup M] [AddCommGroup N] [AddCommGroup P] [Module R M] [Module R N] [Module R P]
     (f : M →ₗ[R] N →ₗ[R] P) {s : Set M} {t : Set N} {V : Submodule R P} (h : ∀ a ∈ s, ∀ b ∈ t, f a b ∈ V) :
@@ -107,9 +107,9 @@ theorem subfamily_of_commuting_span (w : boundedBasisAndDisplacement) (z : bound
   have a1 : ∀ a ∈ V, ∀ b : Vec2 D.n ℝ, (∀ s ∈ S, ⁅s, b⁆ = 0) → ⁅a, b⁆ = 0 := fun a p b q =>
     a0 (Set.forall_mem_range.2 ((hV a).1 p)) b (k1_2.2.1 b fun s => q s s.2)
   have horizontalPoints : ∀ a ∈ V, ⁅x, a⁆ = 0 := fun a p => lie_eq_zero_comm (a1 a p x fun s q => a0 (fun b r => k b r s q) x h)
-  have a2 : ∀ a ∈ N.hBound6.hbStep V, ∀ b ∈ N.hBound6.hbStep V, ad D.L ℚ a *ᵥ b = 0 := fun a p b q => funext fun i => Rat.cast_eq_zero.1
+  have a2 : ∀ a ∈ N.NilpotentOrbitDegeneration.hbStep V, ∀ b ∈ N.NilpotentOrbitDegeneration.hbStep V, ad D.L ℚ a *ᵥ b = 0 := fun a p b q => funext fun i => Rat.cast_eq_zero.1
     (congrFun ((ad_cast_mulVec_cast a b).symm.trans (a1 _ p _ fun s r => lie_eq_zero_comm (a1 _ q s fun s' r' => k s' r' s r))) i)
-  have a3 : D.IsAdmissibleExtension (N.hBound6.hbStep V) x := ⟨m, fun a p b q => a2 a p b q ▸ zero_mem _, span_le.2 (Set.range_subset_iff.2 fun j => by
+  have a3 : D.IsAdmissibleExtension (N.NilpotentOrbitDegeneration.hbStep V) x := ⟨m, fun a p b q => a2 a p b q ▸ zero_mem _, span_le.2 (Set.range_subset_iff.2 fun j => by
     obtain ⟨⟨a, r⟩, -, q⟩ := k2.1 j
     rw [← r] at q ⊢
     exact cast_mem_realSpan ((hV _).2 q)) (k2.2.1 x fun j => a0 (fun b r => (k1_2.1 j).2.2 ⟨b, r⟩) x h)⟩
@@ -176,4 +176,4 @@ theorem exists_fixed_commuting_spanning_set (w : boundedBasisAndDisplacement) (z
     exact Finset.sum_eq_zero fun i _ => (lie_smul _ _ _).trans (smul_eq_zero_of_right _ (lie_eq_zero_comm ((k1_2.1 j).2.2 i)))
   exact lie_eq_zero_comm (horizontalPoints _ (cast_mem_realSpan (b1 j)))
 
-end PureShimura2.hDivMulLe.SameWeightHeightLe
+end PureShimura2.ModularFunctionBounds.SameWeightHeightLe

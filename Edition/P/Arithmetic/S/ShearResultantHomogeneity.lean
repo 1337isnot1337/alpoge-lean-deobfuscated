@@ -10,7 +10,7 @@ public import P.Arithmetic.T.TaylorHankelAndResultantStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 private theorem det_twisted_scaling {R S : Type*} [CommRing R] [CommRing S] {N : ℕ}
@@ -128,4 +128,4 @@ theorem shear_resultant_isHomogeneous : DirectionalResultantHomogeneity := by
     C (sylvester (shiftAlongDirection v H₁) (shiftAlongDirection v H₂) n n).det * X ^ (n * n)
   exact mul_left_cancel₀ (pow_ne_zero _ X_ne_zero) (key.trans (by ring))
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

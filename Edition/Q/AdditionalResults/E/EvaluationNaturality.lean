@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes that evaluation of Witt coordinate polynomials, constant lifts, matrix
-actions, unit Witt vectors and charts commute with ring maps, and that matrix actions
-respect truncation.
+Proves ev, constantLift, and act2 commute with k-algebra maps while oneUnitWitt and
+chart2 commute with ring maps, plus act2 action and wittVariables laws. Gives
+m-truncation congruence for act2 and (m+1)-truncation for ev on P supported in v.2 ≤ m.
 -/
 
 module

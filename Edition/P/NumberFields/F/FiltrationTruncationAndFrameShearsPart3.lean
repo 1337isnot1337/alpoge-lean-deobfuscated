@@ -11,7 +11,7 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.ModelPointGeometry
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E.InfiniteDepthScaling (SeparatedByPoints)
 
 theorem first_moment_eq_zero_of_matched_generated {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} (h : CoordinateModels.MatchedGenerated y) : y.mean2 = 0 := by
@@ -127,8 +127,8 @@ theorem rowShear_insert {R 𝒜 σ B : Type} [CommRing R] [Fintype B] [Decidable
 section MatrixSections
 variable {A : LocalExpansionData} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
 
-theorem pairing_comm4 (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : product_le_sections S a b = product_le_sections S b a := by
-  unfold product_le_sections
+theorem pairing_comm4 (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : blockMinGramForm S a b = blockMinGramForm S b a := by
+  unfold blockMinGramForm
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
   have : blockMinGram σ n S.κ y x = blockMinGram σ n S.κ x y := by
@@ -140,9 +140,9 @@ theorem pairing_comm4 (S : IntervalDimensionModel A n) (a b : σ × Fin n → �
   ring
 
 theorem pairing_sub_self (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) :
-    product_le_sections S (fun x => a x - b x) (fun x => a x - b x) = product_le_sections S a a + product_le_sections S b b - 2 * product_le_sections S a b := by
-  have h : product_le_sections S (fun x => a x - b x) (fun x => a x - b x) = product_le_sections S a a - product_le_sections S a b - product_le_sections S b a + product_le_sections S b b := by
-    simp only [product_le_sections, sub_mul, mul_sub, Finset.sum_sub_distrib]
+    blockMinGramForm S (fun x => a x - b x) (fun x => a x - b x) = blockMinGramForm S a a + blockMinGramForm S b b - 2 * blockMinGramForm S a b := by
+  have h : blockMinGramForm S (fun x => a x - b x) (fun x => a x - b x) = blockMinGramForm S a a - blockMinGramForm S a b - blockMinGramForm S b a + blockMinGramForm S b b := by
+    simp only [blockMinGramForm, sub_mul, mul_sub, Finset.sum_sub_distrib]
     ring
   rw [h, pairing_comm4 S b a]
   ring
@@ -152,7 +152,7 @@ end MatrixSections
 theorem _root_.ArithmeticCore.NumberFields.SlopeEstimates.model_point_geometry : ModelPointGeometryReduction := by
   intro A n S P 𝒜 σ _ _ _ _ w E hP hw hU
   have C := (S.cont P hP).spanningFamily
-  have hip : ∀ a b, pairing2 (S.point2 w a P E) (S.point2 w b P E) = product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ) :=
+  have hip : ∀ a b, pairing2 (S.point2 w a P E) (S.point2 w b P E) = blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ) :=
     fun a b => C.gram E _ a b hU hw
   have hn : ∀ a, norm2 (S.point2 w a P E) = hRelation3 S a 0 := by
     intro a

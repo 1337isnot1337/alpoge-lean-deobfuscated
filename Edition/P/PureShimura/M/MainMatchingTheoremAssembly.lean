@@ -17,7 +17,7 @@ theorem solveDeterminedBy : PairedTransportReduction := by
   obtain ⟨a, a', -, hAA, -⟩ := C.wf _ _ _ _ m
   obtain ⟨b, b', -⟩ := C'.wf _ _ _ _ m'
   have ho := fun x => hGraphProp D' (correspondenceOfDatum C') σ _ _ v x (pc D' D' C' C') m'
-  obtain ⟨β, hBetaSpec, -, li, hBetaProp, z, r⟩ := normalize_with_positions (T := correspondenceOfDatum C) (T' := correspondenceOfDatum C') m0 pair_matching_compatibility hx graphSubgroup (pc D D' C C') h m m' c c' t fun x p =>
+  obtain ⟨β, hBetaSpec, -, li, hBetaProp, z, r⟩ := exists_transported_adjoint_intertwiner (T := correspondenceOfDatum C) (T' := correspondenceOfDatum C') m0 pair_matching_compatibility hx graphSubgroup (pc D D' C C') h m m' c c' t fun x p =>
     (ho _ (operator_model_map_hom h.1 ((c' x).1 p y a))).imp fun _ => And.right
   obtain ⟨v', w, -⟩ := (m0 D' (correspondenceOfDatum C') σ _ _ v m').1
   have d := ((hPrecond D U y).2 (t y a).1).2.1

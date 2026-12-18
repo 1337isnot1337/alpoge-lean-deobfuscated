@@ -10,7 +10,7 @@ import P.PureShimura.C.CramerKernelSpanAndIntegralBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc
+namespace PureShimura2.ModelValuationsAndHeights
 open Matrix MvPolynomial
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation heightBound24 isGaussValued logDerivIntegral logDerivIntegralityExtends boundedIntegralFromGaloisBound
 
@@ -37,11 +37,11 @@ theorem isHolomorphic_mul3 {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsHolomorphicAtI
 
 variable {D}
 
-theorem weighted_form_zero (M k : ℕ) : D.hFLe3 M k (fun _ => 0) :=
+theorem weighted_form_zero (M k : ℕ) : D.IsAutomorphicForm M k (fun _ => 0) :=
   ⟨⟨isHolomorphic_const D 0, 0, 0, fun y _ => by simp⟩, fun γ _ y _ => by simp⟩
 
-theorem weighted_form_add {M k : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf : D.hFLe3 M k f) (hg : D.hFLe3 M k g) :
-    D.hFLe3 M k (fun y => f y + g y) := by
+theorem weighted_form_add {M k : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsAutomorphicForm M k f) (hg : D.IsAutomorphicForm M k g) :
+    D.IsAutomorphicForm M k (fun y => f y + g y) := by
   obtain ⟨⟨hf1, C, a, hC⟩, hf2⟩ := hf
   obtain ⟨⟨hg1, C', a', hC'⟩, hg2⟩ := hg
   refine ⟨⟨isHolomorphic_add3 D hf1 hg1, |C| + |C'|, a + a', fun y hy => ?_⟩, fun γ hγ y hy => ?_⟩
@@ -59,16 +59,16 @@ theorem weighted_form_add {M k : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf : D.hFLe3
   · dsimp only
     rw [hf2 γ hγ y hy, hg2 γ hγ y hy]; ring
 
-theorem weighted_form_const_mul {M k : ℕ} {f : Vec2 D.n ℝ → ℂ} (c : ℂ) (hf : D.hFLe3 M k f) :
-    D.hFLe3 M k (fun y => c * f y) := by
+theorem weighted_form_const_mul {M k : ℕ} {f : Vec2 D.n ℝ → ℂ} (c : ℂ) (hf : D.IsAutomorphicForm M k f) :
+    D.IsAutomorphicForm M k (fun y => c * f y) := by
   obtain ⟨⟨hf1, C, a, hC⟩, hf2⟩ := hf
   refine ⟨⟨isHolomorphic_mul3 D (isHolomorphic_const D c) hf1, ‖c‖ * C, a, fun y hy => ?_⟩, fun γ hγ y hy => ?_⟩
   · rw [norm_mul, mul_assoc]; exact mul_le_mul_of_nonneg_left (hC y hy) (norm_nonneg c)
   · dsimp only
     rw [hf2 γ hγ y hy]; ring
 
-theorem weighted_form_mul {M k k' : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf : D.hFLe3 M k f) (hg : D.hFLe3 M k' g) :
-    D.hFLe3 M (k + k') (fun y => f y * g y) := by
+theorem weighted_form_mul {M k k' : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsAutomorphicForm M k f) (hg : D.IsAutomorphicForm M k' g) :
+    D.IsAutomorphicForm M (k + k') (fun y => f y * g y) := by
   obtain ⟨⟨hf1, C, a, hC⟩, hf2⟩ := hf
   obtain ⟨⟨hg1, C', a', hC'⟩, hg2⟩ := hg
   refine ⟨⟨isHolomorphic_mul3 D hf1 hg1, C * C', a + a', fun y hy => ?_⟩, fun γ hγ y hy => ?_⟩
@@ -79,13 +79,13 @@ theorem weighted_form_mul {M k k' : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf : D.hF
   · dsimp only
     rw [hf2 γ hγ y hy, hg2 γ hγ y hy, pow_add]; ring
 
-theorem weighted_form_sub {M k : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf : D.hFLe3 M k f) (hg : D.hFLe3 M k g) :
-    D.hFLe3 M k (fun y => f y - g y) := by
+theorem weighted_form_sub {M k : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsAutomorphicForm M k f) (hg : D.IsAutomorphicForm M k g) :
+    D.IsAutomorphicForm M k (fun y => f y - g y) := by
   have e : (fun y => f y - g y) = fun y => f y + (-1) * g y := funext fun y => by ring
   rw [e]; exact weighted_form_add hf (weighted_form_const_mul (-1) hg)
 
-theorem weighted_form_sum {M k : ℕ} {ι : Type} (s : Finset ι) (f : ι → Vec2 D.n ℝ → ℂ) (hf : ∀ i, D.hFLe3 M k (f i)) :
-    D.hFLe3 M k (fun y => ∑ i ∈ s, f i y) := by
+theorem weighted_form_sum {M k : ℕ} {ι : Type} (s : Finset ι) (f : ι → Vec2 D.n ℝ → ℂ) (hf : ∀ i, D.IsAutomorphicForm M k (f i)) :
+    D.IsAutomorphicForm M k (fun y => ∑ i ∈ s, f i y) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using weighted_form_zero (D := D) M k
@@ -94,9 +94,9 @@ theorem weighted_form_sum {M k : ℕ} {ι : Type} (s : Finset ι) (f : ι → Ve
       funext fun y => Finset.sum_insert hi
     rw [e]; exact weighted_form_add (hf i) ih
 
-theorem weighted_form_dotProduct {M k r : ℕ} {u : Vec2 D.n ℝ → Fin r → ℂ} (hu : ∀ l, D.hFLe3 M k (u · l)) (x : Fin r → ℂ) :
-    D.hFLe3 M k (fun y => x ⬝ᵥ u y) := by
-  show D.hFLe3 M k (fun y => ∑ l, x l * u y l)
+theorem weighted_form_dotProduct {M k r : ℕ} {u : Vec2 D.n ℝ → Fin r → ℂ} (hu : ∀ l, D.IsAutomorphicForm M k (u · l)) (x : Fin r → ℂ) :
+    D.IsAutomorphicForm M k (fun y => x ⬝ᵥ u y) := by
+  show D.IsAutomorphicForm M k (fun y => ∑ l, x l * u y l)
   exact weighted_form_sum Finset.univ (fun l y => x l * u y l) (fun l => weighted_form_const_mul (x l) (hu l))
 end
 
@@ -201,14 +201,14 @@ theorem local_expansion_assembly3 : LocalExpansionAssembly := by
   refine ⟨2 * (2 + n₀ ^ 2 + n₀) + 2, ?_⟩
   intro D r M w z Δ hDelta hHeightBound7 hE k r' n u h g k' S B hB0 hS hu hli hg hPointwise hgne hH
   have hM : 0 < M := hE.pos.2.1
-  have hde : expTwoPiIDeriv D ≤ D.n := by
+  have hde : domainComplexDimension D ≤ D.n := by
     obtain ⟨β, hβ⟩ := (dimension D).1
     simpa using hβ.1.fintype_card_le_finrank
-  have hr' : r' ≤ Δ * M ^ D.n ^ 2 * (k + 1) ^ expTwoPiIDeriv D := hE.dim M k r' (fun i y => u y i) hM hu hli
-  have hGHomogeneous : ∀ j, D.hFLe3 M k' (g · j) := fun j => (hg j).1
+  have hr' : r' ≤ Δ * M ^ D.n ^ 2 * (k + 1) ^ domainComplexDimension D := hE.dim M k r' (fun i y => u y i) hM hu hli
+  have hGHomogeneous : ∀ j, D.IsAutomorphicForm M k' (g · j) := fun j => (hg j).1
   choose coeffVector4 hCoeffSpec14 using fun j => (hg j).2
   let H : Vec2 D.n ℝ → Fin n → ℂ := fun y j => coeffVector4 j ⬝ᵥ u y
-  have hHHomogeneous : ∀ j, D.hFLe3 M k (H · j) := fun j => weighted_form_dotProduct hu (coeffVector4 j)
+  have hHHomogeneous : ∀ j, D.IsAutomorphicForm M k (H · j) := fun j => weighted_form_dotProduct hu (coeffVector4 j)
   have hHEqOnX : ∀ y ∈ D.X, h y = H y := fun y hy => funext fun j => hCoeffSpec14 j y hy
   have hHNeZeroOnX : ∀ y ∈ D.X, H y ≠ 0 := fun y hy => hHEqOnX y hy ▸ (hPointwise y hy).1
   have hgs : ∀ y ∈ D.X, ∃ t : ℂ, ∀ i, g y i = t * H y i := fun y hy => by
@@ -291,10 +291,10 @@ theorem local_expansion_assembly3 : LocalExpansionAssembly := by
       rcases mul_eq_zero.1 h3 with h4 | h4
       · exact absurd h4 (mul_ne_zero (hFactorNeZero2 ⟨y, hy⟩ hg0) (hValueNonneg3 ⟨y, hy⟩))
       · exact h4
-  have hVHomogeneous : ∀ j, D.hFLe3 M k (V v · j) := fun j => weighted_form_dotProduct hu (fun l => v (j, l))
+  have hVHomogeneous : ∀ j, D.IsAutomorphicForm M k (V v · j) := fun j => weighted_form_dotProduct hu (fun l => v (j, l))
   have hMinorsZeroOnX : ∀ y ∈ D.X, ∀ i j, g y i * V v y j - g y j * V v y i = 0 := by
     intro y hy i j
-    have hF : D.hFLe3 M (k' + k) (fun y => g y i * V v y j - g y j * V v y i) :=
+    have hF : D.IsAutomorphicForm M (k' + k) (fun y => g y i * V v y j - g y j * V v y i) :=
       weighted_form_sub (weighted_form_mul (hGHomogeneous i) (hVHomogeneous j)) (weighted_form_mul (hGHomogeneous j) (hVHomogeneous i))
     exact hS.2 (k' + k) (by omega) _ hF (fun y hy => hMinorsZeroOnS y hy i j) y hy
   obtain ⟨y₁, hy₁, hg₁⟩ := hgne
@@ -342,9 +342,9 @@ theorem local_expansion_assembly3 : LocalExpansionAssembly := by
       apply hVCoordNeZero
       rw [hPsiRelation y₂ hy₂ j₂, hc y₂ hy₂, h0, zero_mul]
     · intro j l
-      exact CramerKernelSpan.mono (hVBound (j, l)) (rank_product_bound_le_pow n₀ D.n (expTwoPiIDeriv D) Δ M k n r' B hB0 hDelta (hde.trans hDelta) hHeightBound7 hr')
+      exact CramerKernelSpan.mono (hVBound (j, l)) (rank_product_bound_le_pow n₀ D.n (domainComplexDimension D) Δ M k n r' B hB0 hDelta (hde.trans hDelta) hHeightBound7 hr')
     · intro y hy j
       rw [hCoeffSpec14 j y hy, ← hc y hy]
       exact (hPsiRelation y hy j).symm
 
-end PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights

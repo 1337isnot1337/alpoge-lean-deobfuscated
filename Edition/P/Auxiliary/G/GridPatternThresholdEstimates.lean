@@ -1,6 +1,6 @@
 /- Reading edition
-Sums grid patterns whose total layer count reaches a threshold and establishes
-integrality, divisibility, absolute value, and flat valuation estimates.
+Defines patternTail for layer sum at least k. Proves integrality, N^e remainder
+divisibility and size bounds for 0-1 weights, a flat valuation bound and the F.g formula.
 -/
 
 module
@@ -20,7 +20,7 @@ variable {V A : Type} {X : V → Type} [Fintype V] [DecidableEq V] [Fintype A] [
 
 variable (Y E θ) in
 def pattern (c : (V → Fin (m + 1)) → Fin (ν + 1)) : (∀ s : GridBoundary V m, Fin ν → X s.1.2) → ℚ :=
-  gridContraction (Ξ := fun v => Fin ν → X v) r θ fun t => cmFieldPropertiesProof Y E ν (c t)
+  gridContraction (Ξ := fun v => Fin ν → X v) r θ fun t => tensorLayer Y E ν (c t)
 
 variable (Y E θ) in
 def patternTail (k : ℝ) : (∀ s : GridBoundary V m, Fin ν → X s.1.2) → ℚ :=
@@ -45,7 +45,7 @@ theorem integral_patternTail (hY : Integral Y) (hE : Integral E) (k : ℝ) : Int
 
 theorem gridContraction_sub_tail_int_multiple (hY : Integral Y) {N : ℕ} (hE : ∀ x, ∃ n : ℤ, E x = N * n) {k : ℝ} {e : ℕ}
     (he : e + k ≤ ν * (m + 1) ^ Fintype.card V) (x : ∀ s : GridBoundary V m, Fin ν → X s.1.2) :
-    ∃ n : ℤ, gridContraction (Ξ := fun v => Fin ν → X v) r θ (fun _ => scale2 ν (Y + E)) x - patternTail Y E r θ k x = N ^ e * n := by
+    ∃ n : ℤ, gridContraction (Ξ := fun v => Fin ν → X v) r θ (fun _ => tensorPow ν (Y + E)) x - patternTail Y E r θ k x = N ^ e * n := by
   rw [tensorPow_add_eq_sum_layers, gridContraction_sum_expansion, patternTail, Finset.sum_apply, Finset.sum_apply, ← sum_sub_distrib]
   refine sum_int_multiples fun c => ?_
   split_ifs with hc
@@ -93,7 +93,7 @@ theorem val_patternTail_le (F : Flat) (y : V → EuclideanPlane) {β η : ℝ} (
 theorem flat_g_eq_halfSupportIntegral {U : Type} [Fintype U] [DecidableEq U] (F : Flat) (y : U →
     EuclideanPlane) : F.g y = Flat.halfSupportIntegral y := by
   rcases isEmpty_or_nonempty U with hU | hU
-  · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => hU.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
+  · rw [TensorValuation.g, F.constLabel_zero _ _ fun u => hU.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
   · exact F.g_eq_half_support_integral y
 
 end AuxiliaryTheory.PlanarValuation.PrefixMass

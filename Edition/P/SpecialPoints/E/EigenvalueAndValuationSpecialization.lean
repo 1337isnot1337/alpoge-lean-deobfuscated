@@ -31,7 +31,7 @@ theorem height_bound_eigenvalue {ι : Type} [Fintype ι] {J : Matrix ι ι ℂ} 
   simp only [w]
   rw [mul_assoc, ← mul_assoc μ, ← mul_div_assoc, this, Finset.sum_div, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by ring
-theorem eigenspace_boundedInvariant {ι : Type} [Fintype ι] {J : Matrix ι ι ℂ} {μ : ℂ} (b : ContainsSpecialLinear2 R) (l : Fintype.card ι ≤ R) (h : ∀ i j, flagWeightsSatisfy R (J i j))
+theorem eigenspace_boundedInvariant {ι : Type} [Fintype ι] {J : Matrix ι ι ℂ} {μ : ℂ} (b : ScaleAtLeast65536 R) (l : Fintype.card ι ≤ R) (h : ∀ i j, flagWeightsSatisfy R (J i j))
     (m : flagWeightsSatisfy R μ) : coeffBound2 (A 1 R) fun u : ι → ℂ => J *ᵥ u = μ • u := fun _ u _ u' q k => funext fun i => by
   have r : 2 ≤ R := le_trans (by omega) (show 65536 ≤ R from b)
   have p : ∀ c j, flagWeightsSatisfy R c → productCoeff (scale2^[8] R) (C c * X (j, ()) : MvPolynomial (ι × Unit) ℂ) := fun c j a =>
@@ -43,7 +43,7 @@ theorem eigenspace_boundedInvariant {ι : Type} [Fintype ι] {J : Matrix ι ι �
 theorem block_diagonal_mul_vec_cons {N : ℕ} (T : SquareMatrix N ℂ) (s : ℂ) (v : Fin N → ℂ) : matrixBlock 1 0 T *ᵥ Fin.cons s v = Fin.cons s (T *ᵥ v) := by
   funext i
   cases i using Fin.cases <;> simp [matrixBlock, mulVec, dotProduct, Fin.sum_univ_succ]
-theorem norm_charpoly_root_le (hRelation30 : K.boundedSubspaceSpanning) (R N : ℕ) (J W : SquareMatrix (N + 1) ℂ) (T : SquareMatrix N ℂ) (b : ContainsSpecialLinear2 R) (n : N < R) (hIndexJ : ∀ i j, flagWeightsSatisfy R (J i j))
+theorem norm_charpoly_root_le (hRelation30 : K.boundedSubspaceSpanning) (R N : ℕ) (J W : SquareMatrix (N + 1) ℂ) (T : SquareMatrix N ℂ) (b : ScaleAtLeast65536 R) (n : N < R) (hIndexJ : ∀ i j, flagWeightsSatisfy R (J i j))
     (h0 : ∀ i, flagWeightsSatisfy R (W i 0)) (hW : W.det ≠ 0) (e : J * W = W * matrixBlock 1 0 T) (top : ⨆ μ, Module.End.eigenspace T.mulVecLin μ = ⊤)
     (h1 : (T - 1).det ≠ 0) : ∃ (P : SquareMatrix N ℂ) (Λ : Fin N → ℂ), P.det ≠ 0 ∧ T * P = P * diagonal Λ ∧ (∀ a, flagWeightsSatisfy (A 30 R) (Λ a)) ∧
       ∀ i j, flagWeightsSatisfy (A 30 R) ((W * matrixBlock 1 0 P) i j) := by
@@ -143,7 +143,7 @@ theorem exists_uniform_valuation_vanishing_bound (hP : ∀ f ∈ insert g 𝓕, 
       obtain ⟨P, e⟩ := exists_polynomial_aeval_eq (hP f (.inr m))
       rw [e, aeval_algebraMap_apply, k P (.of_forall fun ω => e _ ▸ ω.2.2 f m), map_zero]
   exact ⟨N, hPos13, fun V e x a c => (congrArg V.valuation (hG x)).trans_lt (k ⟨(V, x), a, c⟩ e)⟩
-theorem coordWeight (adjugateTracePairing : K.valuationEquivalenceExtension) (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) (hP : ∀ f ∈ insert g 𝓕, ArithmeticCompatibleForms ℂ R f) : valuedInvariant (A 1 R) fun V (_ : Unit) =>
+theorem coordWeight (adjugateTracePairing : K.valuationEquivalenceExtension) (b : ScaleAtLeast65536 R) (n : Fintype.card σ ≤ R) (hP : ∀ f ∈ insert g 𝓕, ArithmeticCompatibleForms ℂ R f) : valuedInvariant (A 1 R) fun V (_ : Unit) =>
     ∀ x, (∀ i, x i ∈ V) → (∀ f ∈ 𝓕, V.valuation (f x) < 1) → V.valuation (g x) < 1 := fun V _ V' _ q s x' a c => by
   have r : 1 ≤ R := le_trans (by omega) (show 65536 ≤ R from b)
   have one : productCoeff R (C 1 : MvPolynomial (FiniteCoords.ι ℂ (σ → ℂ)) ℂ) := boundedPoly_C (by simpa using of_int_cast_abs_le (K := ℂ) (c := 1) (by simpa using r) r)
@@ -162,7 +162,7 @@ theorem coordWeight (adjugateTracePairing : K.valuationEquivalenceExtension) (b 
   have := q _ _ p one
   simp only [e, e1, Valuation.map_one, ValuationSubring.valuation_le_one_iff] at this
   exact this.1 (a i)
-theorem valuation_lt_one_of_algebraic_vanishing (adjugateTracePairing : K.valuationEquivalenceExtension) (v1 : K.UniformBoundStatement) (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) (hP : ∀ f ∈ insert g 𝓕, ArithmeticCompatibleForms ℂ R f)
+theorem valuation_lt_one_of_algebraic_vanishing (adjugateTracePairing : K.valuationEquivalenceExtension) (v1 : K.UniformBoundStatement) (b : ScaleAtLeast65536 R) (n : Fintype.card σ ≤ R) (hP : ∀ f ∈ insert g 𝓕, ArithmeticCompatibleForms ℂ R f)
     (h : ∀ x, (∀ i, IsAlgebraic ℚ (x i)) → (∀ f ∈ 𝓕, f x = 0) → g x = 0) (O : ValuationSubring ℂ)
     (o : O.valuation ((A 9 R).factorial : ℂ) = 1) :
     ∀ x, (∀ i, x i ∈ O) → (∀ f ∈ 𝓕, O.valuation (f x) < 1) → O.valuation (g x) < 1 := by

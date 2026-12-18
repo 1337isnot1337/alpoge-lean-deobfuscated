@@ -21,7 +21,7 @@ theorem scale2 (a : ⁅x, e⁆ = γ • e) (b : ⁅x, v⁆ = c • v) (n : ℕ) 
     rw [pow_succ', End.mul_apply, toEnd_apply_apply, leibniz_lie, a, ih, smul_lie, lie_smul, ← add_smul]
     congr 1; push_cast; ring
 variable [FiniteDimensional ℂ V]
-theorem cross_layer_cons_zero (t : IsSl2Triple h e f) (n : v ≠ 0) (a : ⁅h, v⁆ = k • v) : (∃ z : ℤ, k = z) ∧ ∀ j : ℕ, k = j → ∃ w : V, w ≠ 0 ∧
+theorem integral_weight_and_shifted_vector_of_isSl2Triple (t : IsSl2Triple h e f) (n : v ≠ 0) (a : ⁅h, v⁆ = k • v) : (∃ z : ℤ, k = z) ∧ ∀ j : ℕ, k = j → ∃ w : V, w ≠ 0 ∧
     ∀ (x : L) (γ c : ℂ), ⁅x, e⁆ = γ • e → ⁅x, f⁆ = -γ • f → ⁅x, v⁆ = c • v → ⁅x, w⁆ = (c - k * γ) • w := by
   obtain ⟨m, p, q⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists (p := fun m => (toEnd ℂ L V e ^ m) v = 0) n
     (by_contra fun z => Set.infinite_of_injective_forall_mem (f := fun m : ℕ => k + 2 * m) (fun i j u => by simpa using u)
@@ -32,12 +32,12 @@ theorem cross_layer_cons_zero (t : IsSl2Triple h e f) (n : v ≠ 0) (a : ⁅h, v
   refine ⟨⟨N - 2 * m, by push_cast; linear_combination u⟩, fun j s => ⟨_, P.pow_toEnd_f_ne_zero_of_eq_nat (n := j + 2 * m)
     (i := j + m) (by rw [s]; push_cast; rfl) (by omega), fun x γ c b d g => ?_⟩⟩
   rw [scale2 d (scale2 b g m), s]; congr 1; push_cast; ring
-theorem exists_power_series_correction (t : IsSl2Triple h e f) (n : v ≠ 0) (a : ⁅h, v⁆ = k • v) : ∃ w : V, w ≠ 0 ∧
+theorem exists_shifted_eigenvector_of_isSl2Triple (t : IsSl2Triple h e f) (n : v ≠ 0) (a : ⁅h, v⁆ = k • v) : ∃ w : V, w ≠ 0 ∧
     ∀ (x : L) (γ c : ℂ), ⁅x, e⁆ = γ • e → ⁅x, f⁆ = -γ • f → ⁅x, v⁆ = c • v → ⁅x, w⁆ = (c - k * γ) • w := by
-  obtain ⟨⟨z, u⟩, p⟩ := cross_layer_cons_zero t n a
+  obtain ⟨⟨z, u⟩, p⟩ := integral_weight_and_shifted_vector_of_isSl2Triple t n a
   obtain ⟨j, rfl | rfl⟩ := z.eq_nat_or_neg
   · exact p j (by simpa using u)
-  · obtain ⟨w, q, s⟩ := (cross_layer_cons_zero t.symm n (k := -k) (by rw [neg_lie, a, neg_smul])).2 j (by simp [u])
+  · obtain ⟨w, q, s⟩ := (integral_weight_and_shifted_vector_of_isSl2Triple t.symm n (k := -k) (by rw [neg_lie, a, neg_smul])).2 j (by simp [u])
     exact ⟨w, q, fun x γ c b d g => by rw [s x (-γ) c d (by rwa [neg_neg]) g, neg_mul_neg]⟩
 theorem exists_common_eigenvector {ι : Type} (s : Finset ι) (H : ι → L) (a : ∀ i j, ⁅H i, H j⁆ = 0) (U : Submodule ℂ V) (n : U ≠ ⊥)
     (b : ∀ i, ∀ v ∈ U, ⁅H i, v⁆ ∈ U) : ∃ v ∈ U, v ≠ 0 ∧ ∀ i ∈ s, ∃ c : ℂ, ⁅H i, v⁆ = c • v := by
@@ -86,7 +86,7 @@ theorem IsTranslationBound.wt (i : ι) (z : toEnd ℂ L V (E i) ≠ 0) :
     obtain ⟨U, a, b, d⟩ := this
     obtain ⟨v, m, n, q⟩ := exists_common_eigenvector Finset.univ _ (fun i j => r.logHeight2 j i) U a b
     choose c q using fun j => q j (Finset.mem_univ j)
-    choose l u using fun j => (cross_layer_cons_zero (r.compatible_weights_of_flow_estimates t ne j) n (q j)).1
+    choose l u using fun j => (integral_weight_and_shifted_vector_of_isSl2Triple (r.compatible_weights_of_flow_estimates t ne j) n (q j)).1
     exact ⟨l, fun y => n (d v m (by rw [q, u, y]; simp)), v, n, fun j => u j ▸ q j⟩
   let T := toEnd ℂ L V ⁅E i, F i⁆ + (2 : ℕ) • LinearMap.id
   have b : ∀ j (v : V), ⁅⁅E j, F j⁆, ⁅E i, v⁆⁆ = ⁅E i, ⁅⁅E j, F j⁆, v⁆ + A i j • v⁆ := fun j v => by
@@ -118,7 +118,7 @@ theorem HasShiftedWeightVector.z (n : v ≠ 0) (q : ∀ j, ⁅⁅E j, F j⁆, v�
     by simpa using p⟩
 theorem HasShiftedWeightVector.s {m : ι → ℤ} (b : HasShiftedWeightVector V x c A E F μ l m) (i : ι) : HasShiftedWeightVector V x c A E F μ l (m + Pi.single i ((l - m ᵥ* A) i)) := by
   obtain ⟨w, n, p, q⟩ := b
-  obtain ⟨w, n, s⟩ := exists_power_series_correction (r.compatible_weights_of_flow_estimates t ne i) n (p i)
+  obtain ⟨w, n, s⟩ := exists_shifted_eigenvector_of_isSl2Triple (r.compatible_weights_of_flow_estimates t ne i) n (p i)
   refine ⟨w, n, fun j => (s _ (A i j) _ (by rw [r.he, Int.cast_smul_eq_zsmul]) (by
     rw [r.hf, ← Int.cast_neg, Int.cast_smul_eq_zsmul]) (p j)).trans ?_, (s _ _ _ (a i).1 (a i).2 q).trans ?_⟩ <;> congr 1 <;>
     simp [add_vecMul] <;> ring

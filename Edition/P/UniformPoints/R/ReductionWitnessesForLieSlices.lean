@@ -18,23 +18,23 @@ open UniformPoints2.V (subst_computed_inputs ResidueIndependenceConditions)
 open DerivationHeights.Frame2 (IsCartierOperator2 primesAtTop residueImage2 Corresponds residueImageSpan exists_cartier_operator)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis reductionAxioms_holds residue_degree_trace_compat)
 open DerivationHeights.ModPReduction.Preliminaries12 (mem_reduceSpan_iff)
-open DerivationHeights.ModPReduction.hPos13 (eventually_prime2)
+open DerivationHeights.ModPReduction.GradedModuleValuations (eventually_prime2)
 open Coordinates4 (Qbar)
 def HasReductionWitness {Ω R τ κ : Type} [Field Ω] [Field R] [Algebra Qbar Ω] [Algebra Ω R] [Algebra Qbar R] [Fintype τ] [Fintype κ] [DecidableEq τ] [DecidableEq κ]
     (W : ValuationFamily Qbar) (t : τ → Ω) (y : κ → R) (z : Option κ → R) (s a N n : ℕ) (V : Submodule Ω R) (K : ℕ → Submodule Ω R) (F₀ : ℕ → Set R) (p : ℕ) (G : Set R) : Prop :=
   ∃ (_ : Corresponds (W Ω p) (W R p)) (C : _) (j : ℕ) (i : Fin (n + 1)) (F : Submodule (DerivationHeights.Frame2.upperThreshold (W Ω p)) (DerivationHeights.Frame2.upperThreshold (W R p))), IsCartierOperator2 p (residueImage2 (W R p) ∘ Sum.elim (algebraMap Ω R ∘ t) y) C ∧
     p = s * j + (s * (N + i) + 1) ∧ F ≤ residueImageSpan (W Ω p) (W R p) V ∧ UniformBounds2.IsRightInvertible p (residueImage2 _ ∘ y) C (span _ (residueImage2 (W R p) '' F₀ p) ^ (a * j) * residueImageSpan _ _ (K i)) F ∧
       (∃ h ≠ 0, ∀ x ∈ insert 1 (range (residueImage2 (W R p) ∘ z)), h * x ∈ F) ∧ G = UniformBounds2.exists_finite_orbit_representatives2 W V p F
-theorem lie_slices_of_reduction_inputs (uniform_points_of_section_bounds : UniformPoints2.V.boundedTermModelOfMultiplier) (main_statement_of_component_inputs : UniformPoints2.V.TermModelDominance) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) (level2 : UniformBounds2.uniformGeneralTypeBound) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (cert : UniformBounds2.CertificateBoundsSubFamily) (init : UniformBounds2.SubFamilyProductsHaveGrowth) (cartier_span_product_statement : UniformBounds2.CartierProductCompatibility)
+theorem lie_slices_of_reduction_inputs (uniform_points_of_section_bounds : UniformPoints2.V.boundedTermModelOfMultiplier) (main_statement_of_component_inputs : UniformPoints2.V.TermModelDominance) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) (level2 : UniformBounds2.uniformGeneralTypeBound) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (cert : UniformBounds2.CertificateBoundsSubFamily) (init : UniformBounds2.SubFamilyProductsHaveGrowth) (cartier_span_product_statement : UniformBounds2.CartierProductCompatibility)
     (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformPoints2.V.ReductionModPSections := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hBaseInput tb finFamily interp gt W hW z l relativeMass g hRegularOfDiff hTendstoLine hg
   have := charZero_of_algebra Qbar Ω
   have hTransBase := FinitelyGeneratedExtension.trans hBaseInput finFamily.fg
   have := hFlatRep hBaseInput
   have := hFlatRep hTransBase
-  obtain ⟨D₀, f₀, -⟩ := (left_supplement_of_base Qbar Ω hBaseInput τ t tb).1
-  obtain ⟨D₁, f₁, -⟩ := (left_supplement_of_base Qbar R hTransBase _ _ (isTranscendenceBasis_sum_elim tb finFamily.tb)).1
-  obtain ⟨D₃, f₃, -⟩ := (left_supplement_of_base Qbar R hTransBase _ _ hTendstoLine).1
+  obtain ⟨D₀, f₀, -⟩ := (hDualDerivations Qbar Ω hBaseInput τ t tb).1
+  obtain ⟨D₁, f₁, -⟩ := (hDualDerivations Qbar R hTransBase _ _ (isTranscendenceBasis_sum_elim tb finFamily.tb)).1
+  obtain ⟨D₃, f₃, -⟩ := (hDualDerivations Qbar R hTransBase _ _ hTendstoLine).1
   have rel := (polynomial_independence_lift_of_ratios Qbar Ω R (τ ⊕ κ) κ _ D₁ D Function.Embedding.inr f₁ finFamily (Sum.forall.2 ⟨fun i _ => ⟨t i, rfl⟩, fun i h => absurd ⟨i, rfl⟩ h⟩)).2
   have hRangeEq : range (subst_computed_inputs t) = range t := (Fintype.equivFin τ).symm.surjective.range_comp t
   have al : Algebra.IsAlgebraic (IntermediateField.adjoin Qbar (range (subst_computed_inputs t))) Ω := hRangeEq ▸ tb.isAlgebraic_field
@@ -92,7 +92,7 @@ theorem lie_slices_of_reduction_inputs (uniform_points_of_section_bounds : Unifo
   obtain ⟨fL, -, -, hfLSpec, -⟩ := pow.2 Ω R finFamily.fg interp L I ι tensorPow
   replace fL := FinitelyGeneratedExtension.trans hBaseInput fL
   have := hFlatRep fL
-  obtain ⟨⟨D₂, f₂, un⟩, -⟩ := left_supplement_of_base Qbar L fL _ (Z t y ι) (isTranscendenceBasis_sum_elim tb (hfLSpec κ y finFamily.tb))
+  obtain ⟨⟨D₂, f₂, un⟩, -⟩ := hDualDerivations Qbar L fL _ (Z t y ι) (isTranscendenceBasis_sum_elim tb (hfLSpec κ y finFamily.tb))
   obtain ⟨M₀, hM0Spec, hM, hM0Bound⟩ := hExponent I L ι tensorPow
   have : ∀ i : Fin (n + 1), ∃ (U : Submodule Qbar L) (c : ℕ), U.FG ∧ span Ω (U : Set L) = pm ι (K i) ∧ ∀ g ∈ U, Good Qbar t y ι ((s * (N + i) + 1) * a + 1) c (subst_computed_inputs t) g := fun i => by
     obtain ⟨c, q⟩ := hK' i I

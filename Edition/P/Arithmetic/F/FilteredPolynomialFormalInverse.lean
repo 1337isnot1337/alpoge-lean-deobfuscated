@@ -202,11 +202,11 @@ private theorem weight_sub_add_split {c k l d e : ℕ} (hk : k ≤ d) (hl : l �
   have h2 : c * l ≤ c * e := Nat.mul_le_mul_left c hl
   have e1 : 3 * c * (d + e) = 3 * (c * d) + 3 * (c * e) := by ring
   have e2 : 2 * c * (k + l) = 2 * (c * k) + 2 * (c * l) := by ring
-  have hExpEqPow2 : 3 * c * d = 3 * (c * d) := by ring
+  have hAssocD : 3 * c * d = 3 * (c * d) := by ring
   have hAssocK : 2 * c * k = 2 * (c * k) := by ring
   have hAssocE : 3 * c * e = 3 * (c * e) := by ring
   have hAssocL : 2 * c * l = 2 * (c * l) := by ring
-  rw [e1, e2, hExpEqPow2, hAssocK, hAssocE, hAssocL]
+  rw [e1, e2, hAssocD, hAssocK, hAssocE, hAssocL]
   omega
 
 private theorem weight_shift_le_of_two_le {c d e : ℕ} (he : 2 ≤ e) (hed : e ≤ d) :

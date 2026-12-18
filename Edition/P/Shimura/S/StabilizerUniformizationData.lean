@@ -13,8 +13,8 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.LocalUniformization
 open Matrix Complex PureShimura2 Filter Topology MixedDatum MixedShimura3.L
-open Siegel2 (CoordinateFamily Orthogonal2)
-open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding symLinear sym_unsym_of_transpose_eq unsym_sym)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
+open Siegel2.AnalyticUniformization (sym upperTriangularCoords symLinear sym_unsym_of_transpose_eq unsym_sym)
 variable {g r M : ℕ} {B : MixedDatum g} {x z : B.P r} {l : B.L r} {γ : Siegel2.SubFamily (g + r)} {δ : IntGL B.D.n}
 
 structure AnalyticUniformizationInputs : Prop where
@@ -26,14 +26,14 @@ structure LocalUniformizationData (W : Set (B.P r)) (G : FunctionalTranscendence
   mem_range_iff2 : ∀ h, h ∈ π.range ↔ (h.1 ∈ MixedShimura2.degree_closure_realization g r M ∧ h.2 ∈ B.D.level2 M) ∧ ∀ z ∈ B.X r, z ∈ W ↔ modularAction h.1 h.2 z ∈ W
   hAnalytic2 : ∀ v ∈ G.X, AnalyticAt ℂ (fun v => lexKey (Φ v)) v ∧ Function.Injective (fderiv ℂ (fun v => lexKey (Φ v)) v) ∧
     ∀ h, Φ (FunctionalTranscendence.act5 h v) = modularAction (π h).1 (π h).2 (Φ v)
-  boundedCoannihilator : ∀ K ⊆ B.X r, IsCompact K → ∃ K' ⊆ G.X ∩ Φ ⁻¹' relfinrank_bounds_of_orbit_card M K, IsCompact K' ∧ ∀ v ∈ G.X, ∀ γ ∈ MixedShimura2.degree_closure_realization g r M, ∀ δ ∈ B.D.level2 M,
+  boundedCoannihilator : ∀ K ⊆ B.X r, IsCompact K → ∃ K' ⊆ G.X ∩ Φ ⁻¹' levelOrbit M K, IsCompact K' ∧ ∀ v ∈ G.X, ∀ γ ∈ MixedShimura2.degree_closure_realization g r M, ∀ δ ∈ B.D.level2 M,
     modularAction γ δ (Φ v) ∈ K → ∃ h, FunctionalTranscendence.act5 h v ∈ K'
-theorem mem_domain_of_mem_leaf (h : z ∈ scheme_bound_of_auxiliary_inputs l x) : z ∈ B.X r := mem_domain_of_paired_point h.1.1 h.2.1
+theorem mem_domain_of_mem_leaf (h : z ∈ pairedLocus l x) : z ∈ B.X r := mem_domain_of_paired_point h.1.1 h.2.1
 theorem continuousOn_coords (y : LieAndAnalyticInputs) : ContinuousOn lexKey (B.X r) := continuousOn_pi.2 (Sum.rec
   (fun i => (continuous_fst.matrix_elem i.1 i.2).continuousOn)
   fun i => continuousOn_pi.1 ((y.estimateData B.D).1.comp continuousOn_snd fun _ m => m.2) i)
 theorem split (c : FunctionalTranscendence.ThetaCoordinateChange B.D) : ∃ (L₁ : _ →L[ℂ] Siegel2.AnalyticUniformization.Point3 (g + r)) (L₂ : _ →L[ℂ] Fin c.N → ℂ) (R : _ × _ →L[ℂ] _),
-    ∀ z ∈ B.X r, L₁ (lexKey z) = projective_chart_result_of_embedding z.1 ∧ L₂ (lexKey z) = c.cd z.2 ∧ R (projective_chart_result_of_embedding z.1, c.cd z.2) = lexKey z := by
+    ∀ z ∈ B.X r, L₁ (lexKey z) = upperTriangularCoords z.1 ∧ L₂ (lexKey z) = c.cd z.2 ∧ R (upperTriangularCoords z.1, c.cd z.2) = lexKey z := by
   obtain ⟨L, h⟩ := c.B.mulVecLin.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 c.op.2.2.2.1)
   refine ⟨LinearMap.toContinuousLinearMap (LinearMap.funLeft ℂ ℂ fun p => Sum.inl p.1),
     LinearMap.toContinuousLinearMap (L ∘ₗ LinearMap.funLeft ℂ ℂ Sum.inr), LinearMap.toContinuousLinearMap (LinearMap.pi (Sum.elim
@@ -51,7 +51,7 @@ include y
 theorem action_mem_domain3 (h : γ ∈ MixedShimura2.degree_closure_realization g r M) (h' : δ ∈ B.D.level2 M) (m : z ∈ B.X r) : modularAction γ δ z ∈ B.X r :=
   ⟨MixedShimura2.arithmeticAction_mem_of_terms a.G a.l (MixedShimura2.fixes_low_of_mem_level_group a.l h) m.1, (((y.lv _ M).1 δ).1 h').1.2.le ⟨_, m.2, rfl⟩⟩
 omit y in
-theorem mem_image_action_iff (h : γ ∈ MixedShimura2.degree_closure_realization g r M) (m : z ∈ B.X r) : z ∈ modularAction γ δ '' scheme_bound_of_auxiliary_inputs l x ↔ modularAction γ⁻¹ δ⁻¹ z ∈ scheme_bound_of_auxiliary_inputs l x :=
+theorem mem_image_action_iff (h : γ ∈ MixedShimura2.degree_closure_realization g r M) (m : z ∈ B.X r) : z ∈ modularAction γ δ '' pairedLocus l x ↔ modularAction γ⁻¹ δ⁻¹ z ∈ pairedLocus l x :=
   ⟨fun ⟨_, u, e⟩ => by rwa [← e, action_inv_cancel4 a (MixedShimura2.fixes_low_of_mem_level_group a.l h) _ (mem_domain_of_mem_leaf u)],
     fun u => ⟨_, u, by simpa only [inv_inv] using action_inv_cancel4 a (MixedShimura2.fixes_low_of_mem_level_group a.l (inv_mem h)) δ⁻¹ m⟩⟩
 theorem exists_analytic_action_lift (j : Siegel2.AnalyticUniformization.ActionCocycleIdentities) (h : γ ∈ MixedShimura2.degree_closure_realization g r M) (h' : δ ∈ B.D.level2 M) : ∃ ψ : _ → MixedShimura2.EuclideanPlane (g + r) ⊕ Fin B.D.n → ℂ,
@@ -72,7 +72,7 @@ def diagonal_equalizer_stable (W : Set (B.P r)) : Subgroup (Siegel2.SubFamily (g
   inv_mem' := fun u => ⟨⟨inv_mem u.1.1, inv_mem u.1.2⟩, fun z m => ((u.2 _ (action_mem_domain3 a y (inv_mem u.1.1) (inv_mem u.1.2) m)).trans
     (by rw [← actOn_mul a (MixedShimura2.fixes_low_of_mem_level_group a.l (inv_mem u.1.1)) (MixedShimura2.fixes_low_of_mem_level_group a.l u.1.1) _ _ m, mul_inv_cancel, mul_inv_cancel, action_one2])).symm⟩
 theorem interp (d : FormCharacterization) (t : frameTransportUnderBasisChange) (lc : LocalFinitenessOfTranslates) (j : Siegel2.AnalyticUniformization.ActionCocycleIdentities) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (n : TorsionMatrixCompatibility l x) :
-    ∃ G Φ π, LocalUniformizationData M (scheme_bound_of_auxiliary_inputs l x) G Φ π := by
+    ∃ G Φ π, LocalUniformizationData M (pairedLocus l x) G Φ π := by
   obtain ⟨m, ch, V₀, V, φ, -, A, -, s⟩ := exists_local_chart_with_linear_slices a y d (mem_domain_of_paired_point n.1.1 n.2.1)
   obtain ⟨W, w, k, e⟩ := s l n
   obtain ⟨Ω, Φ, hOmegaSpec, hPhiSpec, hPhiRegular, hPhiInjective, hPhiImageEq, hChartRelation, hChartBound, b, hbSpec⟩ := A.chart2 w k
@@ -82,19 +82,19 @@ theorem interp (d : FormCharacterization) (t : frameTransportUnderBasisChange) (
     (((has_deriv_at_analytic_comp_zero (hChartRelation 0 hPhiRegular) (joinedRays 0 u) (by simp)).unique ((hasDerivAt_const 0 (lexKey x)).congr_of_eventuallyEq (.of_forall fun q =>
       congrArg lexKey ((hbSpec _ x A.mem).2 (A.zero.trans (show Fintype.linearCombination ℂ b _ = 0 by simp [e]).symm)).2))).trans
         (map_zero _).symm))
-  have hPhiMem : ∀ v ∈ Ω, Φ v ∈ scheme_bound_of_auxiliary_inputs l x := fun v m => hPhiImageEq.le ⟨v, m, rfl⟩
+  have hPhiMem : ∀ v ∈ Ω, Φ v ∈ pairedLocus l x := fun v m => hPhiImageEq.le ⟨v, m, rfl⟩
   have hLeftInverseOn : ∀ v ∈ Ω, L (ψ (lexKey (Φ v))) = v := fun v m => by
     rw [(p _ (mem_domain_of_mem_leaf (hPhiMem v m))).2, (hbSpec v _ (mem_domain_of_mem_leaf (hPhiMem v m))).1 ⟨m, rfl⟩]; exact LinearMap.congr_fun hL v
-  have hInverseMemAndEq : ∀ z ∈ scheme_bound_of_auxiliary_inputs l x, L (ψ (lexKey z)) ∈ Ω ∧ Φ (L (ψ (lexKey z))) = z := fun z m => by
+  have hInverseMemAndEq : ∀ z ∈ pairedLocus l x, L (ψ (lexKey z)) ∈ Ω ∧ Φ (L (ψ (lexKey z))) = z := fun z m => by
     obtain ⟨v, m', rfl⟩ := hPhiImageEq.ge m
     rw [hLeftInverseOn v m']; exact ⟨m', rfl⟩
-  have hChartPointSpec := fun (h : diagonal_equalizer_stable M a y (scheme_bound_of_auxiliary_inputs l x)) v m => hInverseMemAndEq _ ((h.2.2 _ (mem_domain_of_mem_leaf (hPhiMem v m))).1 (hPhiMem v m))
+  have hChartPointSpec := fun (h : diagonal_equalizer_stable M a y (pairedLocus l x)) v m => hInverseMemAndEq _ ((h.2.2 _ (mem_domain_of_mem_leaf (hPhiMem v m))).1 (hPhiMem v m))
   have hAnalytic2 : ∀ γ ∈ MixedShimura2.degree_closure_realization g r M, ∀ δ ∈ B.D.level2 M, ∃ ρ : _ → Fin (hFinMod l x) → ℂ, ∀ z ∈ B.X r, AnalyticAt ℂ ρ (lexKey z) ∧
       ρ (lexKey z) = L (ψ (lexKey (modularAction γ δ z))) := fun γ u δ v =>
     let ⟨ρ, h⟩ := exists_analytic_action_lift a y j u v
     ⟨fun q => L (ψ (ρ q)), fun z m => ⟨((LinearMap.toContinuousLinearMap L).analyticAt _).comp
       ((p _ (action_mem_domain3 a y u v m)).1.comp_of_eq (h z m).1 (h z m).2), congrArg (L ∘ ψ) (h z m).2⟩⟩
-  let G : FunctionalTranscendence.ActionDatum := ⟨_, Empty, diagonal_equalizer_stable M a y (scheme_bound_of_auxiliary_inputs l x), Ω, fun h v => L (ψ (lexKey (modularAction h.1.1 h.1.2 (Φ v)))), 1, 1, 1, 1, hOmegaSpec, fun v m =>
+  let G : FunctionalTranscendence.ActionDatum := ⟨_, Empty, diagonal_equalizer_stable M a y (pairedLocus l x), Ω, fun h v => L (ψ (lexKey (modularAction h.1.1 h.1.2 (Φ v)))), 1, 1, 1, 1, hOmegaSpec, fun v m =>
     ⟨(congrArg (L ∘ ψ ∘ lexKey) (action_one2 _)).trans (hLeftInverseOn v m), fun h => ⟨(hChartPointSpec h v m).1,
       let ⟨ρ, k⟩ := hAnalytic2 _ h.2.1.1 _ h.2.1.2
       ((k _ (mem_domain_of_mem_leaf (hPhiMem v m))).1.comp (f := fun v => lexKey (Φ v)) (hChartRelation v m)).congr ((hOmegaSpec.eventually_mem m).mono fun v m =>
@@ -104,7 +104,7 @@ theorem interp (d : FormCharacterization) (t : frameTransportUnderBasisChange) (
   refine ⟨G, Φ, Subgroup.subtype _, hPhiSpec, ⟨hPhiImageEq, fun _ => mem_domain_of_mem_leaf⟩, Subgroup.ext_iff.1 (Subgroup.range_subtype _), fun v m => ⟨hChartRelation v m, hChartBound v m, fun h =>
     (congrArg Φ (FunctionalTranscendence.act_of_mem (g := G) h m)).trans (hChartPointSpec h v m).2⟩, fun K s k => ?_⟩
   have f := (lc g r B M l x M0 n K s k).1
-  choose! β u δ v e using fun Z (h : Z ∈ {Z | (∃ γ ∈ MixedShimura2.degree_closure_realization g r M, ∃ δ ∈ B.D.level2 M, Z = modularAction γ δ '' scheme_bound_of_auxiliary_inputs l x) ∧ (Z ∩ K).Nonempty}) => h.1
+  choose! β u δ v e using fun Z (h : Z ∈ {Z | (∃ γ ∈ MixedShimura2.degree_closure_realization g r M, ∃ δ ∈ B.D.level2 M, Z = modularAction γ δ '' pairedLocus l x) ∧ (Z ∩ K).Nonempty}) => h.1
   have hMemIff := fun Z h z m => (Set.ext_iff.1 (e Z h) z).trans (mem_image_action_iff a (u Z h) m)
   refine ⟨⋃ Z ∈ _, (fun z => L (ψ (lexKey (modularAction (β Z)⁻¹ (δ Z)⁻¹ z)))) '' (Z ∩ K), Set.iUnion₂_subset fun Z h => Set.image_subset_iff.2
     fun z m => ?_, f.isCompact_biUnion fun Z h => IsCompact.image_of_continuousOn ?_ ?_, fun w m γ' u' δ' v' q => ?_⟩
@@ -117,9 +117,9 @@ theorem interp (d : FormCharacterization) (t : frameTransportUnderBasisChange) (
   · obtain ⟨ρ, k⟩ := hAnalytic2 _ (inv_mem (u Z h)) _ (inv_mem (v Z h))
     exact ContinuousOn.congr (f := fun z => ρ (lexKey z)) (fun z m => (k z (s m.2)).1.continuousAt.comp_continuousWithinAt
       ((continuousOn_coords y z (s m.2)).mono fun _ m => s m.2)) fun z m => (k z (s m.2)).2.symm
-  · have h : modularAction γ' δ' '' scheme_bound_of_auxiliary_inputs l x ∈ {Z | (∃ γ ∈ MixedShimura2.degree_closure_realization g r M, ∃ δ ∈ B.D.level2 M, Z = modularAction γ δ '' scheme_bound_of_auxiliary_inputs l x) ∧ (Z ∩ K).Nonempty} :=
+  · have h : modularAction γ' δ' '' pairedLocus l x ∈ {Z | (∃ γ ∈ MixedShimura2.degree_closure_realization g r M, ∃ δ ∈ B.D.level2 M, Z = modularAction γ δ '' pairedLocus l x) ∧ (Z ∩ K).Nonempty} :=
       ⟨⟨γ', u', δ', v', rfl⟩, _, ⟨_, hPhiMem w m, rfl⟩, q⟩
-    have mu := fun z m => actOn_mul a (MixedShimura2.fixes_low_of_mem_level_group a.l u') (MixedShimura2.fixes_low_of_mem_level_group a.l (inv_mem (u _ h))) δ' (δ (modularAction γ' δ' '' scheme_bound_of_auxiliary_inputs l x))⁻¹ (x := z) m
+    have mu := fun z m => actOn_mul a (MixedShimura2.fixes_low_of_mem_level_group a.l u') (MixedShimura2.fixes_low_of_mem_level_group a.l (inv_mem (u _ h))) δ' (δ (modularAction γ' δ' '' pairedLocus l x))⁻¹ (x := z) m
     refine ⟨⟨(_, _), ⟨mul_mem (inv_mem (u _ h)) u', mul_mem (inv_mem (v _ h)) v'⟩, fun z m => ?_⟩,
       Set.mem_biUnion h ⟨_, ⟨⟨_, hPhiMem w m, rfl⟩, q⟩, by rw [FunctionalTranscendence.act_of_mem (g := G) _ m]; simp only [G, mu _ (mem_domain_of_mem_leaf (hPhiMem w m))]⟩⟩
     rw [mu z m, ← hMemIff _ h _ (action_mem_domain3 a y u' v' m), mem_image_action_iff a u' (action_mem_domain3 a y u' v' m), action_inv_cancel4 a (MixedShimura2.fixes_low_of_mem_level_group a.l u') _ m]

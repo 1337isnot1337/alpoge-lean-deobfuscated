@@ -1,6 +1,6 @@
 /- Reading edition
-Combines algebraic size estimates and a growth hypothesis to bound shifted parameters,
-Jacobian determinants, logarithmic Jacobians, and associated graded families.
+Use the growth hypothesis to estimate shifted parameters, Jacobian determinants and logarithmic
+Jacobians. Bound the algebraic sizes of the finite families of parameters and scaled determinants.
 -/
 
 module
@@ -69,11 +69,11 @@ theorem algOfSize_shift_bounds {G G' : ℕ → ℕ} {g : ℕ} {P : Pair} {T : Fi
     (hG : Lift G G') (hS : Size2.BoxEstimates G) (hP : PairBounded2 g P T) (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) (hs : s ≤ g)
     (ht : ∀ j, AlgOfSize2 g (P.x ∘ T) (t j)) (hb : AlgOfSize2 g (P.x ∘ T) b) :
     (independentParameterFieldOfPair P T hP.2.1).StructuralData (G^[3] g) t ∧
-      (independentParameterFieldOfPair P T hP.2.1).StructuralData (G^[3] g) (fun I : Fin P.n → Fin s => b * jacobianDet4 P.shiftDerivation (t ∘ I)) ∧
+      (independentParameterFieldOfPair P T hP.2.1).StructuralData (G^[3] g) (fun I : Fin P.n → Fin s => b * jacobianDet4 P.basisOfQDerivations (t ∘ I)) ∧
       G (G^[3] g) + (P.n + 1) * g ≤ G' g ∧ AlgOfSize2 (G' g) (P.x ∘ T) b ∧
       (∀ j, AlgOfSize2 (G' g) (P.x ∘ T) (t j)) ∧
       ∀ (I : Fin P.n → Fin s) (S : Finset (Fin P.n)), (∀ i, AlgOfSize2 (G' g) (P.x ∘ T) (shift t I S i)) ∧
-        AlgOfSize2 (G' g) (P.x ∘ T) (jacobianDet4 P.shiftDerivation (t ∘ I)) ∧
+        AlgOfSize2 (G' g) (P.x ∘ T) (jacobianDet4 P.basisOfQDerivations (t ∘ I)) ∧
         AlgOfSize2 (G' g) (P.x ∘ T) (P.logJacobian2 (shift t I S)) := by
   classical
   have hGMono := hG.1
@@ -83,20 +83,20 @@ theorem algOfSize_shift_bounds {G G' : ℕ → ℕ} {g : ℕ} {P : Pair} {T : Fi
   have hIterGe : ∀ i, g ≤ G^[i] g := fun i => hGMono.le_growth_iterate i g
   set E := independentParameterFieldOfPair P T hP.2.1
   have hcard : Fintype.card E.τ = P.n := Fintype.card_fin _
-  have hDerivFam : ∀ l, E.StructuralData g fun i => P.shiftDerivation l (E.y i) := by
+  have hDerivFam : ∀ l, E.StructuralData g fun i => P.basisOfQDerivations l (E.y i) := by
     intro l
     refine ⟨by rw [hcard]; exact hn, by rw [hcard]; exact hn, fun i => ?_⟩
-    change AlgOfSize2 g (P.x ∘ T) (P.shiftDerivation l (P.x (T i)))
+    change AlgOfSize2 g (P.x ∘ T) (P.basisOfQDerivations l (P.x (T i)))
     rw [hD i l]
     split_ifs
     · exact alg_of_size_one _ hg
     · exact alg_of_size_zero _ hg
-  have hDerivSize : ∀ I : Fin P.n → Fin s, AlgOfSize2 (G^[2] g) (P.x ∘ T) (jacobianDet4 P.shiftDerivation (t ∘ I)) := by
+  have hDerivSize : ∀ I : Fin P.n → Fin s, AlgOfSize2 (G^[2] g) (P.x ∘ T) (jacobianDet4 P.basisOfQDerivations (t ∘ I)) := by
     intro I
     rw [Function.iterate_succ_apply', Function.iterate_one]
     exact (hS.2.1 E (G g) (Fin P.n)).2 _ (by rw [Fintype.card_fin]; exact hn.trans (hIterGe 1))
-      fun i l => hS.2.2.2.2.2.2.2.1 E g (P.shiftDerivation l) (t (I i)) (hDerivFam l) (ht (I i))
-  have hBinaryValuesAlgSize : ∀ I : Fin P.n → Fin s, AlgOfSize2 (G^[3] g) (P.x ∘ T) (b * jacobianDet4 P.shiftDerivation (t ∘ I)) := by
+      fun i l => hS.2.2.2.2.2.2.2.1 E g (P.basisOfQDerivations l) (t (I i)) (hDerivFam l) (ht (I i))
+  have hBinaryValuesAlgSize : ∀ I : Fin P.n → Fin s, AlgOfSize2 (G^[3] g) (P.x ∘ T) (b * jacobianDet4 P.basisOfQDerivations (t ∘ I)) := by
     intro I
     rw [Function.iterate_succ_apply']
     exact (hS.1 E (G^[2] g) _ _ (algOfSize_mono38 (hIterGe 2) hb) (hDerivSize I)).2.1

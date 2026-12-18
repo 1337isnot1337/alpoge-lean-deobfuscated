@@ -14,10 +14,10 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 noncomputable section
 namespace PureShimuraBounds2.W.LocalDerivativeBoundTransfer
-open Matrix Finset PureShimura2 PureShimura2.L AlgebraicHeight PureShimura2.hDivMulLe PureShimura2.hDivMulLe.ScalarDescent PureShimura2.hDivMulLe.SubmoduleModel Filter
+open Matrix Finset PureShimura2 PureShimura2.L AlgebraicHeight PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.ScalarDescent PureShimura2.ModularFunctionBounds.SubmoduleModel Filter
 open PureShimuraBounds2.WeightedTensor (Sc residualTerm2 polynomial_bound_of_rat_bound rat_bound_of_polynomial_bound datum_bound_iff)
 open PureShimura2.W (reindexRat realSquareMatrix Pair)
-open PureShimura2.hPowDiv2 (GaussianFiltrationData)
+open PureShimura2.SubdataAndModularForms (GaussianFiltrationData)
 section
 variable {K a b c : Type} [Field K] {R i k : ℕ} {x y : K} {M M' : Matrix a b K}
 def Z (R k : ℕ) (x : K) : Prop := flagWeightsSatisfy (scale2^[4 * k] R) x
@@ -30,7 +30,7 @@ theorem Z.sum2 {s : Finset a} {f : a → K} (n : #s ≤ R) (h : ∀ j, Z R k (f 
 theorem EntrywiseBound.sum2 {s : Finset c} {f : c → Matrix a b K} (n : #s ≤ R) (h : ∀ j, EntrywiseBound R k (f j)) : EntrywiseBound R (k + 1) (∑ j ∈ s, f j) := fun u v =>
   Matrix.sum_apply u v s f ▸ Z.sum2 n fun j => h j u v
 theorem entryBound_of_size {m : ℕ} {M : SquareMatrix m ℚ} (h : (WeightedTensor.Condition M).p R) : EntrywiseBound R k (realSquareMatrix M) := fun u v => Z.up (i := 0) (_root_.PureShimuraBounds2.K.EqualityExpansion.height_bound_map (Rat.castHom ℝ) (polynomial_bound_of_rat_bound (h u v)))
-variable (g : ContainsSpecialLinear2 R)
+variable (g : ScaleAtLeast65536 R)
 include g
 theorem eq_zero_of_zsmul_eq_zero (k : ℕ) : 2 ≤ scale2^[k] R := le_trans (le_trans (by norm_num) g) (ground_le_iterated_scale k R)
 theorem signMatrix {z : ℤ} (h : |z| ≤ 2) : Z R k (z : K) := have := eq_zero_of_zsmul_eq_zero g (4 * k); of_int_cast_abs_le (by omega) (by omega)
@@ -83,7 +83,7 @@ theorem coord_sq_le_inv_diag_mul_quadratic_form {n : ℕ} {M : SquareMatrix n �
     exact this.trans_eq (by ring)
   rw [discrim] at this
   linarith
-theorem exists_bounded_quadratic_form_comparison {m R : ℕ} (g : ContainsSpecialLinear2 R) (l : m ≤ R) {Q b : SquareMatrix m ℝ} (h : Q.PosDef) (p : EntrywiseBound R 20 Q) (r : EntrywiseBound R 20 b) :
+theorem exists_bounded_quadratic_form_comparison {m R : ℕ} (g : ScaleAtLeast65536 R) (l : m ≤ R) {Q b : SquareMatrix m ℝ} (h : Q.PosDef) (p : EntrywiseBound R 20 Q) (r : EntrywiseBound R 20 b) :
     ∃ C : ℕ, C ≤ A 1 R ∧ ∀ u, |u ⬝ᵥ b *ᵥ u| ≤ C * (u ⬝ᵥ Q *ᵥ u) := by
   have hAbsLeIterate : ∀ x : ℝ, Z R 24 x → |x| ≤ (scale2^[96] R + 1 : ℕ) := fun x e => by
     rw [Nat.cast_succ, ← Real.norm_eq_abs, ← Complex.norm_real]
@@ -124,7 +124,7 @@ theorem blockMinGram {n m : ℕ} {ρ B : Fin n → SquareMatrix m ℚ} (h : ∑ 
   exact sum_eq_zero fun j m => by rw [← vecMul_vecMul, dotProduct_self_eq_zero.1 (k j m), zero_vecMul]
 
 variable [Sc] {D : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ} {y : Vec2 D.n ℝ}
-theorem discriminant_estimates_le_bound (M : ℕ) : WeightedTensor.FieldInequalityAt (WeightedTensor.Condition M) (WeightedTensor.Condition ((M.factorial + 1 + (M + 1) * M) * 20 + (M + M + M + M * M * M.factorial ^ 2 * M * M))) 99 :=
+theorem field_inequality_at_factorial_poly (M : ℕ) : WeightedTensor.FieldInequalityAt (WeightedTensor.Condition M) (WeightedTensor.Condition ((M.factorial + 1 + (M + 1) * M) * 20 + (M + M + M + M * M * M.factorial ^ 2 * M * M))) 99 :=
   inferInstance
 theorem den (ψ a y z t e) {B : Fin D.n → SquareMatrix m ℚ} (h : ∑ k, ρ k * B k = 1) : WeightedTensor.ExponentVector (residualTerm2 ρ ψ a y z t e) 3 WeightedTensor.Condition fun N : ℕ => ∃ B : Fin D.n → SquareMatrix m ℚ, ∑ k, ρ k * B k = 1 ∧
     (((∀ k u v, (ρ k u v).den ∣ N.factorial) ∧ ∀ k u v, (B k u v).den ∣ N.factorial) ∧ (∀ k u v, (e k u v).den ∣ N.factorial) ∧
@@ -213,7 +213,7 @@ theorem fin {n N matrixCentralizer hCommute24 C₁ C₂ i j j' k : ℕ} {height_
   have hZeroLevelBound := u (h := 0) s.1.2.1 (by omega)
   refine le_trans ?_ ((WeightedTensor.iterate_add_apply2 _ _ R).ge.trans (WeightedTensor.monotone_A l le_rfl))
   generalize PortIndex (i + j + j' + 3) R = M at h1 h2 h3 h4 h5 hVertexBound h7 hZeroLevelBound
-  refine le_trans ?_ ((discriminant_estimates_le_bound M).le M le_rfl)
+  refine le_trans ?_ ((field_inequality_at_factorial_poly M).le M le_rfl)
   have := Nat.factorial_le h1
   have := hVertexBound 0
   have := hVertexBound 1

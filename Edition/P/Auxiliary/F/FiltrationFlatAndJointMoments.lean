@@ -1,6 +1,6 @@
 /- Reading edition
-Develops vanishing criteria and joint second moment estimates for filtrations, then
-constructs a common measurable flat representing finitely many compatible opposite pairs.
+Tests vanishing against upper rectangles, computes tail second moments under independence
+and constructs a flat L² representation from a finite family of compatible opposite pairs.
 -/
 
 module
@@ -18,9 +18,9 @@ namespace AuxiliaryTheory
 theorem integral_mul_eq_zero_of_upper_rect {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} {f : Ω → ℝ}
     {G : Ω → ℝ × ℝ} (hf : Measurable f) (int : Integrable f ν) (hG : Measurable G)
     (h : ∀ a b, ∫ ω in G ⁻¹' (Ici a ×ˢ Ici b), f ω ∂ν = 0) {F : ℝ × ℝ → ℝ} (hF : Measurable F)
-    (boundedBy_dual : Integrable (fun ω => f ω * F (G ω)) ν) : ∫ ω, f ω * F (G ω) ∂ν = 0 := by
+    (hIntMul : Integrable (fun ω => f ω * F (G ω)) ν) : ∫ ω, f ω * F (G ω) ∂ν = 0 := by
   let part : (Ω → ℝ) → Measure (ℝ × ℝ) := fun u => (ν.withDensity fun ω => (u ω).toNNReal).map G
-  have integral_frequencySlice : ∀ u, Measurable u → ∀ F : ℝ × ℝ → ℝ, Measurable F →
+  have integral_part : ∀ u, Measurable u → ∀ F : ℝ × ℝ → ℝ, Measurable F →
       ∫ p, F p ∂part u = ∫ ω, max (u ω) 0 * F (G ω) ∂ν := fun u hu F hF => by
     rw [integral_map hG.aemeasurable hF.aestronglyMeasurable, integral_withDensity_eq_integral_smul hu.real_toNNReal]
     rfl
@@ -31,7 +31,7 @@ theorem integral_mul_eq_zero_of_upper_rect {Ω : Type*} [MeasurableSpace Ω] {ν
       hi.mono ((hu.max measurable_const).mul (hF.comp hG)).aestronglyMeasurable (ae_of_all _ fun ω => by
         rw [norm_mul, norm_mul, Real.norm_of_nonneg (le_max_right _ _), Real.norm_eq_abs (f ω), ← e]
         exact mul_le_mul_of_nonneg_right (max_le (le_abs_self _) (abs_nonneg _)) (norm_nonneg _))
-    rw [integral_frequencySlice f hf F hF, integral_frequencySlice (-f) hf.neg F hF,
+    rw [integral_part f hf F hF, integral_part (-f) hf.neg F hF,
       ← integral_sub (dom f hf fun _ => rfl) (dom (-f) hf.neg fun _ => abs_neg _)]
     simp only [← sub_mul, Pi.neg_apply, max_zero_sub_max_neg_zero_eq_self]
   have fin : ∀ u, Integrable u ν → IsFiniteMeasure (part u) := fun u hu =>
@@ -50,7 +50,7 @@ theorem integral_mul_eq_zero_of_upper_rect {Ω : Type*} [MeasurableSpace Ω] {ν
     simp only [e] at this
     rw [integral_indicator (hG hs), h, integral_indicator_one hs, integral_indicator_one hs] at this
     linarith
-  rw [split F hF boundedBy_dual, eq, sub_self]
+  rw [split F hF hIntMul, eq, sub_self]
 
 namespace Filtration2
 open MetricCone
@@ -64,7 +64,7 @@ private theorem eq_zero_of_ae_zero_left_continuous {f : ℝ → ℝ} (ae : f =�
   have := measure_mono_null (s := Ioo l a) (fun b hb => hNonzero b hb) ae
   simp [hl.not_ge] at this
 
-theorem gram_step_eq_zero_of_gram_eq_zero {x y : Filtration2 L} (hx : x.mean2 = 0) (h : ∀ a, 0 ≤ pairing2 (indicator2 (y.step a)) x) (h0 : pairing2 y x = 0)
+theorem gram_step_eq_zero_of_gram_eq_zero {x y : Filtration2 L} (hx : x.firstMoment = 0) (h : ∀ a, 0 ≤ pairing2 (indicator2 (y.step a)) x) (h0 : pairing2 y x = 0)
     (a : ℝ) : pairing2 (indicator2 (y.step a)) x = 0 := by
   have int := integrable_centered_inner_step y x
   rw [inner_eq_integral_centered_step] at h0
@@ -72,8 +72,8 @@ theorem gram_step_eq_zero_of_gram_eq_zero {x y : Filtration2 L} (hx : x.mean2 = 
   exact eq_zero_of_ae_zero_left_continuous ((integral_eq_zero_iff_of_nonneg h int).1 h0)
     (((continuous_inner2.comp (Continuous.prodMk_left x)).tendsto _).comp (tendsto_indicator_step_left y a))
 
-theorem law_smul (c : ℝ≥0) (x : Filtration2 L) : (c • x).extendedGroupLaw = x.extendedGroupLaw.map fun t : ℝ => c * t :=
-  extendedGroupLaw_eq_of_tail _ fun a => by
+theorem law_smul (c : ℝ≥0) (x : Filtration2 L) : (c • x).marginalMeasure = x.marginalMeasure.map fun t : ℝ => c * t :=
+  filtrationLaw_eq_of_tail _ fun a => by
     rw [map_measureReal_apply (by fun_prop) measurableSet_Ici]
     rcases eq_or_ne c 0 with rfl | hc
     · rw [MetricCone.zero_smul2, zero_step]
@@ -83,7 +83,7 @@ theorem law_smul (c : ℝ≥0) (x : Filtration2 L) : (c • x).extendedGroupLaw 
     · rw [smul_step_of_ne_zero hc, ← distribution_Ici, preimage_const_mul_Ici₀ _ (NNReal.coe_pos.2 (pos_iff_ne_zero.2 hc))]
 
 theorem joint_measure_eq_prod_of_independent {x y : Filtration2 L} (h : ∀ a b, val (x.step a ⊓ y.step b) = val (x.step a) * val (y.step b)) :
-    jointMeasure x y = x.extendedGroupLaw.prod y.extendedGroupLaw :=
+    jointMeasure x y = x.marginalMeasure.prod y.marginalMeasure :=
   jointMeasure_unique _ _ fun a b => by rw [measureReal_prod_prod, distribution_Ici, distribution_Ici, h]
 
 def tailSecondMoment (x y : Filtration2 L) (a : ℝ) : ℝ := ∫ p in univ ×ˢ Ici a, p.1 ^ 2 ∂jointMeasure x y
@@ -96,32 +96,32 @@ theorem tail_second_moment_le_norm_sq (x y : Filtration2 L) (a : ℝ) : tailSeco
 
 theorem tail_second_moment_of_independent {x y : Filtration2 L} (h : ∀ a b, val (x.step a ⊓ y.step b) = val (x.step a) * val (y.step b))
     (a : ℝ) : tailSecondMoment x y a = val (y.step a) * norm2 x ^ 2 := by
-  have := setIntegral_prod_mul (μ := x.extendedGroupLaw) (ν := y.extendedGroupLaw) (fun s : ℝ => s ^ 2) (fun _ : ℝ => (1 : ℝ)) univ (Ici a)
+  have := setIntegral_prod_mul (μ := x.marginalMeasure) (ν := y.marginalMeasure) (fun s : ℝ => s ^ 2) (fun _ : ℝ => (1 : ℝ)) univ (Ici a)
   simp only [mul_one, setIntegral_univ, setIntegral_const, smul_eq_mul] at this
   rw [tailSecondMoment, joint_measure_eq_prod_of_independent h, this, distribution_Ici, norm_sq_eq_integral_sq, mul_comm]
 
 structure Flat (L : Type*) [CompleteValuedLattice L] {Ω : Type} [MeasurableSpace Ω] (ν : Measure Ω) where
   Rep : (Ω → ℝ) → Filtration2 L → Prop
-  measurable_coe_real : ∀ {f x}, Rep f x → Measurable f
+  measurable_of_rep : ∀ {f x}, Rep f x → Measurable f
   memLp : ∀ {f x}, Rep f x → MemLp f 2 ν
   ex : ∀ {f}, Measurable f → MemLp f 2 ν → ∃ x, Rep f x
   add : ∀ {f g x y}, Rep f x → Rep g y → Rep (fun ω => f ω + g ω) (x ⊞₂ y)
   smul : ∀ (c : ℝ≥0) {f x}, Rep f x → Rep (fun ω => c * f ω) (c • x)
   inner_eq_integral_mul : ∀ {f g x y}, Rep f x → Rep g y → pairing2 x y = ∫ ω, f ω * g ω ∂ν
-  law : ∀ {f x}, Rep f x → x.extendedGroupLaw = ν.map f
+  law : ∀ {f x}, Rep f x → x.marginalMeasure = ν.map f
 
 theorem CompatibleOppositePairs.exists_flat_coordinate_representation {J : Type} [Fintype J] {x x' : J → Filtration2 L} (h : CompatibleOppositePairs x x') :
     ∃ (ν : Measure (J → ℝ)) (_ : IsFiniteMeasure ν) (Φ : Flat L ν), ∀ j, Φ.Rep (fun ω => ω j) (x j) := by
-  obtain ⟨ν, fin, hMeasure, iso, add, smul, coord, law, -⟩ := h.exists_lp_isometry_of_opposite_pairs
-  have zero : hMeasure 0 = 0 := by simpa using smul 0 0
-  have hGramEq : ∀ f g, pairing2 (hMeasure f) (hMeasure g) = ∫ ω, f ω * g ω ∂ν := fun f g => by
-    have : pairing2 (hMeasure f) (hMeasure g) = inner ℝ g f := by
+  obtain ⟨ν, fin, embed, iso, add, smul, coord, law, -⟩ := h.exists_lp_isometry_of_opposite_pairs
+  have zero : embed 0 = 0 := by simpa using smul 0 0
+  have hGramEq : ∀ f g, pairing2 (embed f) (embed g) = ∫ ω, f ω * g ω ∂ν := fun f g => by
+    have : pairing2 (embed f) (embed g) = inner ℝ g f := by
       rw [pairing2, norm2, norm2, ← zero, iso.dist_eq, iso.dist_eq, iso.dist_eq, dist_zero_right, dist_zero_right,
         dist_eq_norm, norm_sub_sq_real, real_inner_comm]
       ring
     rw [this, L2.inner_def]
     simp only [RCLike.inner_apply, conj_trivial]
-  refine ⟨ν, fin, ⟨fun f y => Measurable f ∧ ∃ F : Lp ℝ 2 ν, F =ᵐ[ν] f ∧ hMeasure F = y, fun h => h.1, ?_, ?_, ?_, ?_,
+  refine ⟨ν, fin, ⟨fun f y => Measurable f ∧ ∃ F : Lp ℝ 2 ν, F =ᵐ[ν] f ∧ embed F = y, fun h => h.1, ?_, ?_, ?_, ?_,
     ?_, ?_⟩, fun j => ⟨measurable_pi_apply j, (coord j).imp fun F hF => ⟨hF.1, hF.2.1⟩⟩⟩
   · rintro f _ ⟨-, F, e, rfl⟩
     exact (Lp.memLp F).ae_eq e

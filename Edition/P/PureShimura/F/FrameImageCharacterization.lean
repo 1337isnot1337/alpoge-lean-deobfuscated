@@ -10,10 +10,10 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.GradientModel
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.L PureShimura2.TangentSymplecticCorrespondence.Q Filter Topology
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open Lie (isAutomorphismMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : TaggedSlotIndex} {E : Frame2 s D} {q c : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ} {Z a z : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l}
-  {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ} {N M : ℕ} {θ : SquareMatrix D.n ℚ} {K : IntermediateField ℚ ℂ} {g : normProduct.GlobalChartModel C s.s K N} {ξ : g.R →+* ℂ}
+  {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {N M : ℕ} {θ : SquareMatrix D.n ℚ} {K : IntermediateField ℚ ℂ} {g : normProduct.GlobalChartModel C s.s K N} {ξ : g.R →+* ℂ}
 
 theorem norm_charpoly_root_le {n : ℕ} {A B : SquareMatrix n ℚ} (h : B ∈ Algebra.adjoin ℚ {A}) {l r : ℚ} (k : ∀ a, A *ᵥ a = l • a → B *ᵥ a = r • a)
     (o : Fin n → ∃ a ≠ 0, A *ᵥ a = l • a) {F : Type} [Field F] [CharZero F] {m : ℕ} {E : Matrix (Fin m) (Fin n) F} {A' : SquareMatrix m F}
@@ -49,7 +49,7 @@ theorem evaluation_eq_and_mem_of_height_bounds (p : productCoeff s E 0 y) (h : q
   obtain ⟨S, u⟩ := (productCoeff_zero_iff2.1 p).2.1
   exact Matrix.ext_of_mulVec_single fun i => by rw [← u.e_mul_s_mul (Pi.single i 1), mulVec_mulVec, h, ← mulVec_mulVec]
 theorem exceptionRateNNReal (T : thetaChar D t θ M) (p : productCoeff s E 0 y) (h : ad D.L ℝ y *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0) : translateWitt θ y = y ∧ ∃ c, isAutomorphismMatrix s.H.L c ∧ isWeightTriangular s.H s.μ c ∧
-    E * criterion_of_coordinate_denominators θ = c * E ∧ ∀ z, ad s.H.L ℂ (E *ᵥ fun i => t i) *ᵥ z = 0 ↔ (c - 1) *ᵥ z = 0 := by
+    E * ratMatrixToComplex θ = c * E ∧ ∀ z, ad s.H.L ℂ (E *ᵥ fun i => t i) *ᵥ z = 0 ↔ (c - 1) *ᵥ z = 0 := by
   obtain ⟨hLeft, hRight⟩ := T.2.2 1 one_pos
   rw [pow_one] at hLeft hRight
   have o : Fin D.n → ∃ a ≠ 0, ad D.L ℚ (matrixCentralizer t) *ᵥ a = 0 := fun i => (eq_or_ne (matrixCentralizer t) 0).elim
@@ -61,12 +61,12 @@ theorem exceptionRateNNReal (T : thetaChar D t θ M) (p : productCoeff s E 0 y) 
       rw [ad_mul_vec_antisymm, neg_eq_zero, show countable_algebraicClosure_rat (matrixCentralizer t) = fun i => (t i : ℝ) from funext fun i => Rat.cast_intCast _, ← scaleFilter] at h
       simpa using h)
   have f' : translateWitt θ⁻¹ y = y := by rw [← f, ← rational_action_mul, admissible_inv_mul T.1, rational_action_one, f]
-  obtain ⟨c, c1, c2, hC⟩ := exists_automorphism_of_frames p (f' ▸ frame_isogeny_translate (E' := E * criterion_of_coordinate_denominators θ) p (admissible_inv T.1) (by
+  obtain ⟨c, c1, c2, hC⟩ := exists_automorphism_of_frames p (f' ▸ frame_isogeny_translate (E' := E * ratMatrixToComplex θ) p (admissible_inv T.1) (by
     rw [Matrix.mul_assoc, ← PureShimura2.LatticeModel.K.rat_cast_int_matrix_mulVec, admissible_mul_inv T.1, PureShimura2.LatticeModel.K.rat_cast_single_one, Matrix.mul_one]))
   obtain ⟨S, u⟩ := (productCoeff_zero_iff2.1 p).2.1
   refine ⟨f, c, c1, c2, hC, fun z => ?_⟩
   rw [← u.e_mul_s_mul z, sub_mulVec, sub_eq_zero, one_mulVec]
-  have hComm : ∀ a, E *ᵥ criterion_of_coordinate_denominators θ *ᵥ a = c *ᵥ E *ᵥ a := fun a =>
+  have hComm : ∀ a, E *ᵥ ratMatrixToComplex θ *ᵥ a = c *ᵥ E *ᵥ a := fun a =>
     (mulVec_mulVec _ _ _).trans ((congrArg (· *ᵥ a) hC).trans (mulVec_mulVec _ _ _).symm)
   exact ⟨fun b => (hComm _).symm.trans ((e1 (fun a => scaleFilter ℂ t ▸ u.ad_intertwine3 _ a) (b.trans (by simp))).trans (by simp)), fun b =>
     (u.ad_intertwine3 _ _).symm.trans (scaleFilter ℂ t ▸ (e2 hComm (b.trans (by simp))).trans (by simp))⟩

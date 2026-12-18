@@ -71,7 +71,7 @@ theorem growth_assembly_bound {R b₁ b₂ b₃ b₄ T b : ℕ} (hRPos8 : 0 < R)
     have : σ ≤ σ * b₄ * (2 * b₄ : ℝ)⁻¹ := hσ.2 (by
       rintro _ ⟨y, m, rfl⟩
       rw [← (c.bij.2 y m.1).2.1]
-      refine normalize_with_positions (G := fun v => f (c.pt v)) (w := c.cd y) (n := b₂ ^ 3) (r := (b₂ ^ 2 : ℝ)⁻¹) c.op.2.1 (holomorphic hf.1.1) (fun v o => (g _ (c.bij.1 v (o (mem_ball_self (by positivity)))).1).trans
+      refine norm_le_mul_of_nearby_small_on_closedBall (G := fun v => f (c.pt v)) (w := c.cd y) (n := b₂ ^ 3) (r := (b₂ ^ 2 : ℝ)⁻¹) c.op.2.1 (holomorphic hf.1.1) (fun v o => (g _ (c.bij.1 v (o (mem_ball_self (by positivity)))).1).trans
         (mul_le_mul_of_nonneg_left ?_ hUpperNonneg)) (hBallSubsetOmega x x1) (hBallSubsetOmega y m) (by positivity) ((norm_sub_le_of_le (ch.2.2 y m.1).1 (ch.2.2 x hx.1).1).trans ?_)
         (by positivity) ?_ (by positivity) (inv_le_one_of_one_le₀ (by linarith)) fun v o => ?_
       · refine (pow_le_pow_right₀ one_le_growth (Nat.succ_le_succ hk)).trans ((pow_le_pow_left₀ growth_pos.le (growth_le_of_norm_le (a := b₃)
@@ -93,11 +93,11 @@ theorem growth_assembly_bound {R b₁ b₂ b₃ b₄ T b : ℕ} (hRPos8 : 0 < R)
   refine mul_le_mul_of_nonneg_left (le_trans (mul_le_mul ?_ (growth_pow_le (Nat.mul_le_mul_left _ (by omega))) (pow_pos growth_pos _).le growth_pos.le) (growth_mul_le l₆)) s0
   exact_mod_cast natCast_le_growth (y := y) (b := 2 * T) (by omega)
 open Setup6 in
-theorem growthBound_scale {F : ℕ → ℕ} (g : GroundRelation F) (inducedMap : growthEstimate2 F) (ch : PeriodCoordinateTopology F) (hn : LocalModels F) : boundedPointVanishingCriterion (hxPolar F) := fun D R b s l => by
+theorem growthBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (inducedMap : growthEstimate2 F) (ch : PeriodCoordinateTopology F) (hn : LocalModels F) : boundedPointVanishingCriterion (hxPolar F) := fun D R b s l => by
   obtain ⟨c, hc⟩ := (ch D R _ s le_rfl).1
   have hRPos8 : 65536 ≤ R := s.1
   have l₁ : 2 * R ≤ F R := (up (segmentProfile s.1 (j := 0) (constantLift s.1 (by omega)) le_rfl)).trans (g.le R)
-  have B : ContainsSpecialLinear2 (F R) := hRPos8.trans (by omega)
+  have B : ScaleAtLeast65536 (F R) := hRPos8.trans (by omega)
   have n : ∀ {j}, F R ≤ A j (F R) := standardProductBasis le_rfl
   have k : ∀ {j a}, a ≤ 8 → a ≤ A j (F R) := fun h => constantLift B (by omega)
   have u : A 3 (F R) ^ 3 ≤ A 4 (F R) := scale2 B le_rfl (k (by omega))

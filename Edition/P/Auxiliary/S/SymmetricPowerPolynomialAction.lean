@@ -1,6 +1,6 @@
 /- Reading edition
-Represents polynomial multiplication and symmetric powers on coefficient vectors, using
-homogeneous evaluation to establish composition, identity, and invertibility properties.
+Models multMatrix and symPowMatrix on coefficient vectors, using homogeneous evaluation
+val to prove anti-multiplicativity and nonzero det over a field when g.det ≠ 0.
 -/
 
 module
@@ -15,7 +15,7 @@ noncomputable section
 namespace AuxiliaryTheory.LocalModels.PolynomialAction2
 variable {A : Type} [CommRing A]
 
-def conjugationEndomorphism (e : ℕ) (f : A[X]) : Fin e → A := fun i => f.coeff i
+def coeffVector (e : ℕ) (f : A[X]) : Fin e → A := fun i => f.coeff i
 
 theorem sum_coeff_mul_X_pow_eq {f : A[X]} {e : ℕ} (hf : f.degree < e) :
     ∑ i : Fin e, C (f.coeff i) * X ^ (i : ℕ) = f := by
@@ -36,10 +36,10 @@ theorem degree_X_pow_fin_lt {e : ℕ} (i : Fin e) : (X ^ (i : ℕ) : A[X]).degre
   (degree_X_pow_le _).trans_lt (by exact_mod_cast i.2)
 
 theorem multMatrix_mulVec_coeffVector (q : A[X]) {f : A[X]} {e : ℕ} (hf : f.degree < e) (e' : ℕ) :
-    multMatrix q e e' *ᵥ conjugationEndomorphism e f = conjugationEndomorphism e' (q * f) := by
+    multMatrix q e e' *ᵥ coeffVector e f = coeffVector e' (q * f) := by
   funext r
   conv_rhs => rw [← sum_coeff_mul_X_pow_eq hf]
-  simp only [mulVec, dotProduct, multMatrix, conjugationEndomorphism, Finset.mul_sum, finsetSum_coeff, mul_left_comm q, coeff_C_mul]
+  simp only [mulVec, dotProduct, multMatrix, coeffVector, Finset.mul_sum, finsetSum_coeff, mul_left_comm q, coeff_C_mul]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
 theorem natDegree_linear_form_le_one (g : Matrix (Fin 2) (Fin 2) A) (i : Fin 2) : (linearForm g i).natDegree ≤ 1 := natDegree_linear_le
@@ -54,14 +54,14 @@ theorem degree_linearForm_pow_mul_pow_lt (g : Matrix (Fin 2) (Fin 2) A) {e : ℕ
   have h₁ := natDegree_linear_form_pow_le g 1 (e - 1 - j)
   omega
 
-theorem exists_polynomial_coeffVector {e : ℕ} (x : Fin e → A) : ∃ f : A[X], f.degree < e ∧ x = conjugationEndomorphism e f := by
+theorem exists_polynomial_coeffVector {e : ℕ} (x : Fin e → A) : ∃ f : A[X], f.degree < e ∧ x = coeffVector e f := by
   refine ⟨∑ i, C (x i) * X ^ (i : ℕ), ?_, funext fun i => ?_⟩
   · refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe e)).2 fun i _ => ?_)
     exact (degree_C_mul_X_pow_le _ _).trans_lt (Nat.cast_lt.2 i.2)
-  · simp [conjugationEndomorphism, Fin.val_inj]
+  · simp [coeffVector, Fin.val_inj]
 
 theorem eq_of_coeffVector_eq {e : ℕ} {f f' : A[X]} (hf : f.degree < e) (hf' : f'.degree < e)
-    (h : conjugationEndomorphism e f = conjugationEndomorphism e f') : f = f' := by
+    (h : coeffVector e f = coeffVector e f') : f = f' := by
   rw [← sum_coeff_mul_X_pow_eq hf, ← sum_coeff_mul_X_pow_eq hf']
   exact Finset.sum_congr rfl fun i _ => congrArg (C · * _) (congrFun h i)
 
@@ -74,7 +74,7 @@ theorem val_eq_sum_coeff (p : A × A) (d : ℕ) (f : A[X]) :
   refine Finset.sum_congr rfl fun i _ => ?_
   simp [MvPolynomial.eval_monomial, Finsupp.prod_fintype, mul_comm]
 
-theorem mem_and_val_mul (p : A × A) {f f' : A[X]} {d d' : ℕ} (h : f.natDegree ≤ d) (h' : f'.natDegree ≤ d') :
+theorem val_mul (p : A × A) {f f' : A[X]} {d d' : ℕ} (h : f.natDegree ≤ d) (h' : f'.natDegree ≤ d') :
     val p (d + d') (f * f') = val p d f * val p d' f' := by
   rw [val, homogenize_mul _ _ h h', map_mul, val, val]
 
@@ -87,7 +87,7 @@ theorem val_linearForm_pow (p : A × A) (g : Matrix (Fin 2) (Fin 2) A) (i : Fin 
     val p n (linearForm g i ^ n) = (g i 0 * p.1 + g i 1 * p.2) ^ n := by
   induction n with
   | zero => simp [val_eq_sum_coeff]
-  | succ n ih => rw [pow_succ, mem_and_val_mul p (natDegree_linear_form_pow_le g i n) (natDegree_linear_form_le_one g i),
+  | succ n ih => rw [pow_succ, val_mul p (natDegree_linear_form_pow_le g i n) (natDegree_linear_form_le_one g i),
       ih, val_linearForm, pow_succ]
 
 theorem map_linearForm {B : Type} [CommRing B] (φ : A →+* B) (g : Matrix (Fin 2) (Fin 2) A) (i : Fin 2) :
@@ -103,14 +103,14 @@ theorem evalRow_mul_symPowMatrix (γ : Matrix (Fin 2) (Fin 2) A) (p : A × A) (e
     evalRow (γ 0 0 * p.1 + γ 0 1 * p.2, γ 1 0 * p.1 + γ 1 1 * p.2) e := by
   ext u j
   obtain ⟨d, rfl⟩ : ∃ d, e = d + 1 := ⟨e - 1, by have := j.2; omega⟩
-  have h := mem_and_val_mul p (natDegree_linear_form_pow_le γ 0 j) (natDegree_linear_form_pow_le γ 1 (d - j))
+  have h := val_mul p (natDegree_linear_form_pow_le γ 0 j) (natDegree_linear_form_pow_le γ 1 (d - j))
   rw [val_linearForm_pow, val_linearForm_pow, Nat.add_sub_cancel' (Nat.lt_succ_iff.1 j.2), val_eq_sum_coeff] at h
   exact h
 
 theorem symPowMatrix_mulVec_eq_coeffVector (g : Matrix (Fin 2) (Fin 2) A) {e : ℕ} (y : Fin e → A) :
-    symPowMatrix g e *ᵥ y = conjugationEndomorphism e (∑ j, C (y j) * (linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j))) := by
+    symPowMatrix g e *ᵥ y = coeffVector e (∑ j, C (y j) * (linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j))) := by
   funext i
-  simp only [mulVec, dotProduct, symPowMatrix, conjugationEndomorphism, finsetSum_coeff, coeff_C_mul]
+  simp only [mulVec, dotProduct, symPowMatrix, coeffVector, finsetSum_coeff, coeff_C_mul]
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
 theorem linearForm_mul (g γ : Matrix (Fin 2) (Fin 2) A) (i : Fin 2) :

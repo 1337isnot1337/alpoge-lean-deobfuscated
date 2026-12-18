@@ -1,7 +1,7 @@
 /- Reading edition
-Defines port endpoints and lifted points along a covering X ≃ X′ × H, proves an equality
-reduction and a doubling count identity, and lifts states through ports with controlled
-decodable counts.
+Routes fiber equalities at cost 11 times the sum of the loads. Given a lift, injective
+ports, cheaply decodable counts, 11 times each fiber total ≤ z and overall load ≤ B on
+the guard, splits local product expansions into base and fiber equalities.
 -/
 
 module
@@ -59,21 +59,21 @@ lemma sum_liftedPoint (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) (v : D �
 
 lemma lift_state (port : D × Bool ↪ H) {𝒜 : ExpansionContext} {R Λ : Type} [Fintype R] [Fintype Λ] {π : D → Equiv.Perm X}
     {π' : D → Equiv.Perm X'} {ε : X' × H ≃ X} {v : D → X' → H} (hL : Lift π π' ε v) {c c₁ N B : ℕ}
-    {TaggedIndex : (R → F) → Prop} {V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly} {cl : D → Bool → Fin 𝒜.z → Λ}
+    {Guard : (R → F) → Prop} {V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly} {cl : D → Bool → Fin 𝒜.z → Λ}
     {n : D → X → (R → F) → ℕ} (ho : ∀ k o, IsCheapDecodable 𝒜.Γ c₁ fun ω f => n k (ε (o, f)) ω)
-    (hz : ∀ k o ω, 11 * ∑ f, n k (ε (o, f)) ω ≤ 𝒜.z) (hB : ∀ ω, TaggedIndex ω → ∑ k, ∑ x, n k x ω ≤ B)
-    (h : HasLocalProductExpansion 𝒜 c N TaggedIndex V fun ω a => indicator2 (∀ k x (j : Fin 𝒜.z), j < n k x ω →
-      a (normalize_permutation_endpoints π k false x) (cl k false j) = a (normalize_permutation_endpoints π k true x) (cl k true j))) :
+    (hz : ∀ k o ω, 11 * ∑ f, n k (ε (o, f)) ω ≤ 𝒜.z) (hB : ∀ ω, Guard ω → ∑ k, ∑ x, n k x ω ≤ B)
+    (h : HasLocalProductExpansion 𝒜 c N Guard V fun ω a => indicator2 (∀ k x (j : Fin 𝒜.z), j < n k x ω →
+      a (condPerm π k false x) (cl k false j) = a (condPerm π k true x) (cl k true j))) :
     ∃ (Λ' : Type) (_ : Fintype Λ') (ce : D → Bool → Fin 𝒜.z → Λ')
       (ci : X' → (D × Bool) × H → Bool → Fin 𝒜.z → Λ'),
-      HasLocalProductExpansion 𝒜 (c + c₁ + (card D * (2 * card H + 2) + 2 * card H + 6)) (N + (2 * card H + 2) * (11 * B)) TaggedIndex V
+      HasLocalProductExpansion 𝒜 (c + c₁ + (card D * (2 * card H + 2) + 2 * card H + 6)) (N + (2 * card H + 2) * (11 * B)) Guard V
         fun ω (a : X → Λ' → 𝒜.W) => indicator2 ((∀ k o (j : Fin 𝒜.z), j < ∑ f, n k (ε (o, f)) ω →
           a (ε (o, port (k, false))) (ce k false j) = a (ε (π' k o, port (k, true))) (ce k true j)) ∧
           ∀ o p (j : Fin 𝒜.z), j < n p.1.1 (liftedPoint π' ε v o p) ω →
             a (ε (o, selectPort port p false)) (ci o p false j) = a (ε (o, selectPort port p true)) (ci o p true j)) := by
-  have s := HasLocalProductExpansion.rw (N' := 11 * B) (shareChannel := fun _ _ => 1) (en := portEndpoint)
-    (fun k s o => s.elim (fun s => normalize_permutation_endpoints π k s.1 (ε (o, s.2))) fun b =>
-        ε (normalize_permutation_endpoints π' k b o, port (k, b)))
+  have s := HasLocalProductExpansion.rw (N' := 11 * B) (residualFactor := fun _ _ => 1) (en := portEndpoint)
+    (fun k s o => s.elim (fun s => condPerm π k s.1 (ε (o, s.2))) fun b =>
+        ε (condPerm π' k b o, port (k, b)))
     (by
       rintro k (s | b) o o' h
       exacts [congrArg Prod.fst (ε.injective (conditional_perm_injective _ _ _ h)),
@@ -99,13 +99,13 @@ lemma lift_state (port : D × Bool ↪ H) {𝒜 : ExpansionContext} {R Λ : Type
   refine ⟨_, _, fun k b j => .inr ((k, .inr b), .inl (none, j)), fun o p b j => .inr ((p.1.1,
     cond b (.inr p.1.2) (.inl (p.1.2, p.2 - liftShift π' v o p.1))), .inl (some (p.1.2, p.2 - liftShift π' v o p.1), j)),
     (s.mono (by simp; omega) (by simp)).congr fun ω a => ?_⟩
-  simp only [one_mul, FiniteConstructions.GroundRelation, Option.forall, forall_and]
+  simp only [one_mul, FiniteConstructions.EndpointsAgreeOnPrefix, Option.forall, forall_and]
   refine bool_indicator_congr (and_congr Iff.rfl ⟨fun H k o ⟨b, f⟩ j => ?_, fun H o ⟨⟨k, b⟩, u⟩ j => ?_⟩)
   · have := H (sidePermutation π' (k, b) o) ((k, b), f + liftShift π' v (sidePermutation π' (k, b) o) (k, b)) j
-    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints,
+    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, condPerm,
         hL.1] using this
   · have := H k ((sidePermutation π' (k, b))⁻¹ o) (b, u - liftShift π' v o (k, b)) j
-    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints,
+    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, condPerm,
         hL.1] using this
 
 end OneHotPermutationExpansion

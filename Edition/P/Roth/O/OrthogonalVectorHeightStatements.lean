@@ -1,6 +1,5 @@
 /- Reading edition
-Defines matrix size parameters and states height bounds for vectors orthogonal to
-independent families under local inequalities or a single complex embedding.
+Defines matrix size quantities and two unproved bound statements. It proves no theorem. matrixLogBound and matrixLogSize are logarithmic size expressions, not proved bounds. OrthogonalHeightBoundWith asserts an absoluteLogProjectiveHeight bound for nonzero vectors orthogonal to independent vectors, under archimedean and finite place inequalities. WidthBoundStatement asserts a nonzero integer orthogonal vector with a log sup norm bound, under one complex embedding. Warning: blockMatrixRow returns a scalar row evaluation. No block matrix or width quantity occurs.
 -/
 
 module
@@ -27,12 +26,12 @@ def OrthogonalHeightBoundWith (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ �
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (T : Finset (FinitePlace F)) (archIndex : InfinitePlace F → Fin q) (finiteIndex3 : FinitePlace F → Fin q)
+  ∀ (T : Finset (FinitePlace F)) (archIndex : InfinitePlace F → Fin q) (finiteIndex : FinitePlace F → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F), LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (a : FinitePlace F → Fin N → ℕ) (J : ℝ),
     (∀ w i, c w i ≤ 1) →
     (∀ w i b, w (blockMatrixRow B (archIndex w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
-    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex3 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
+    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex v) i fun j => ((y b j : 𝓞 F) : F)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J -
         ∑ v ∈ T, ∑ i : Fin N, (a v i : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤

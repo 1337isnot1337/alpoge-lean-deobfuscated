@@ -27,7 +27,7 @@ theorem imag_det_action_factor (H : FiniteCoords) {γ : SubFamily (g + r)} (a : 
     simpa [low, Pi.single_apply, apply_ite (Int.cast : ℤ → ℂ)] using this
 theorem norm_bound_of_weighted_square_bound (H : FiniteCoords) (G : MixedShimura2.Good g M c 𝒯) {f : CoordinateFamily (g + r) → ℂ} {m : MixedShimura2.ReducedFourVertexData r ℚ} {e : ℕ} {K : ℝ} (K0 : 0 ≤ K)
     (h : ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ^ 2 * detImTau T ^ e ≤ K * ‖traceCharacter m (hSignSq T)‖ ^ 2) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖Siegel2.bound_of_combined_polynomial_families M (tau2 T)‖ ^ (2 * e) * ‖traceCharacter m (hSignSq T)‖ := by
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖Siegel2.thetaConstantAtLevel M (tau2 T)‖ ^ (2 * e) * ‖traceCharacter m (hSignSq T)‖ := by
   have c0 := G.red.1
   refine growth_bound_of_reduced_bound H G (C := √(K / ((c ^ 2) ^ g) ^ e)) (Real.sqrt_nonneg _) fun γ a T t => ?_
   have x := h _ (H.arithmetic_action_mem a t.1)
@@ -44,7 +44,7 @@ theorem pre_finiteness_statement_holds (H : FiniteCoords) (hPullCompat : Mumford
   have hBasis := hb g r M c 𝒯 G
   obtain ⟨-, B, t, hBInj, -, hB⟩ := fr n g r 𝔲 D ρ T₀ μ₀ P h₀
   obtain ⟨t1, t2, -⟩ := tr n g r 𝔲 D ρ T₀ μ₀ P h₀
-  have law : ∀ T μ p (a : SquareMatrix n ℂ) T', FieldInequalityAt ρ T μ → IsSymplecticIntertwiner ρ ℂ p a → FieldInequalityAt ρ T' (a *ᵥ μ) → ∃ (d : CoordinateFamily (g + r)) (z : ℂ),
+  have law : ∀ T μ p (a : SquareMatrix n ℂ) T', IsSiegelLift ρ T μ → IsSymplecticIntertwiner ρ ℂ p a → IsSiegelLift ρ T' (a *ᵥ μ) → ∃ (d : CoordinateFamily (g + r)) (z : ℂ),
       p * periodGraphInclusion T = periodGraphInclusion T' * d ∧ (d = 1 → z = 1) ∧ z ^ 2 = d.det ^ (2 * (g + r + 1)) ∧
         ∀ χ ∈ s, f χ (aᵀ * Matrix.of (B T')) = z ^ k * f χ (B T) := fun T μ p a T' h A h' => by
     obtain ⟨d, y, d1, d2, d3, hCombinedWidth, hDetSq⟩ := (hB T μ h).2.2 p a T' A h'

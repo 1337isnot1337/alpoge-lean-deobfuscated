@@ -24,9 +24,9 @@ theorem wt_nonneg (P : WeightSystem) {η : ℝ} (hη : 0 ≤ η) (m : ℕ) (a b 
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun k _ => mul_nonneg (NNReal.coe_nonneg _) (exp_grid_increment_nonneg hη k)
 
 theorem indicator_weight_eq_sum (d : ℤ → ℕ) (η : ℝ) (m : ℕ) (a b : ℤ) (hd : ∀ k, d k ≤ m) :
-    WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate d) η m a b =
+    WeightSystem.wt (WeightSystem.indicatorBelow d) η m a b =
       ∑ k ∈ Finset.Ico a b, (d k : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η)) := by
-  simp only [WeightSystem.wt, WeightSystem.exists_weights_halve_of_truncate]
+  simp only [WeightSystem.wt, WeightSystem.indicatorBelow]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [← Finset.sum_mul]

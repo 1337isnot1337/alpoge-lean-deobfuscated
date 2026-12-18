@@ -39,7 +39,7 @@ theorem scaled_theta_partition_path (s : CellAssignment Ω) {c : ℂ} (h : c ≠
   obtain ⟨b, hb⟩ := Function.ne_iff.1 (s.thetaTorsion_ne_zero even_two two_ne_zero ((2 : ℝ)⁻¹ • withTensor a))
   refine ⟨hpq2 b, mem_int_lattice_iff2.2 ⟨(fun i => (b.1 i : ℕ), fun i => (b.2 i : ℕ)), ?_⟩, mul_ne_zero h ?_⟩
   · ext i <;> simp [hpq2, ofIntPair] <;> ring
-  · rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero] at hb
+  · rw [Transcendence.K.scaledTranslatedThetaChar, translateWitt, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero] at hb
     rw [to_real_add2, to_real_torsion_rep]
     exact right_ne_zero_of_mul hb
 

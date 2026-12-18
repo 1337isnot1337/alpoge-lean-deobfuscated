@@ -40,13 +40,13 @@ theorem log_size_mul_variance_sq_le (hj : #I ≤ j) :
 
 variable {n : ℕ} {e : Fin (n + 1) → ℝ} {x' : PartitionPath BinaryIndex}
 
-theorem exists_path_coordinate_equiv (he : OrderedLevels E n e) (hx : x'.ImportedChain) (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
+theorem exists_path_coordinate_equiv (he : OrderedLevels E n e) (hx : x'.IsPosAdapted) (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
     ∃ (N : Fin (n + 1) → ℕ) (fr : CMFieldProperties2 I j ≃ ∀ k, Fin (N k)),
       (∀ (q : Option (κ × E)) ω ω', pathRelations (fun _ => x') I E j q ω ω' ↔
         ∀ k, relationVertex q ∈ verticesBelow E (e k) → fr ω k = fr ω' k) ∧
       ∑ k, e k * dyadicScale j / 2 * Real.log (N k) = scaledPathLogCount x' I j := by
   obtain ⟨⟨I', hI⟩, h0⟩ := hx
-  set Y : Fin (n + 2) → CoordIndex BinaryIndex := Fin.snoc (fun k => x' (e k)) ⊤
+  set Y : Fin (n + 2) → ConfigPartition BinaryIndex := Fin.snoc (fun k => x' (e k)) ⊤
   have hYMonotone : Monotone Y := by
     intro a b hab
     induction b using Fin.lastCases with
@@ -78,7 +78,7 @@ theorem exists_path_coordinate_equiv (he : OrderedLevels E n e) (hx : x'.Importe
     rw [← h, mul_sum]; exact sum_congr rfl fun k _ => by ring
 
 theorem ValueContext.exists_product_path_weight_shift (C : ValueContext ρ κ E) [Fintype ρ] [Fintype κ] [Fintype Ω] [Nonempty Ω]
-    (R : RelationFamily κ E Ω) (hC : HasPlanarSupportWeights C.φ j L) (he : OrderedLevels E n e) (hL : 0 < L) (hx : x'.ImportedChain)
+    (R : RelationFamily κ E Ω) (hC : HasPlanarSupportWeights C.φ j L) (he : OrderedLevels E n e) (hL : 0 < L) (hx : x'.IsPosAdapted)
     (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
     ∃ γ : ℝ, (∀ β, C.relationValue (productPathRelations R x' I j) β = C.relationValue R fun i => β i + γ) ∧
       L * logBalancedWordCount I j + scaledPathLogCount x' I j ≤ γ ∧

@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 
 def FrameDistanceOfSingleRow : Prop := ForAllAdmissibleFrameData fun ζ ξ κ => WittFrameCombinationLaws ζ ξ κ → ∀ l, SingleRowDistanceBound ξ l → frameContinuityBound ξ l

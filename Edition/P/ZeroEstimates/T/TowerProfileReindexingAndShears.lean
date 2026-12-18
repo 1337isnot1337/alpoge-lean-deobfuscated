@@ -51,22 +51,22 @@ theorem lift_sub_mul_error_le (w : Setup2 L) (component2 : L ≃ₐ[ℚ] L) {hU2
   set t : SampleDomain → 𝓞 L := fun o => -(π * w.galoisIntegerLift component2 Y o) with htDef
   have hi : Indep X t :=
     hXY.mono (Locality.factors_through_self X)
-      (Locality.determined_comp Y (fun y => -(π * lift2 (w.right_independent_of_basis_change component2) y)))
+      (Locality.determined_comp Y (fun y => -(π * lift2 (w.galoisConjugateBasis component2) y)))
   have hc0 : 0 ≤ w.supportedSet ^ 3 * NumberField.house (π : L) :=
     mul_nonneg (pow_nonneg (zero_le_one.trans hb.one_le) 3) (NumberField.house_nonneg _)
-  have hB : ∀ o, maxCoordAbs (w.right_independent_of_basis_change component2) (t o) ≤ ⌊w.supportedSet ^ 3 * NumberField.house (π : L) * secondModulus⌋₊ := by
+  have hB : ∀ o, maxCoordAbs (w.galoisConjugateBasis component2) (t o) ≤ ⌊w.supportedSet ^ 3 * NumberField.house (π : L) * secondModulus⌋₊ := by
     intro o
     apply Nat.le_floor
-    have hneg : maxCoordAbs (w.right_independent_of_basis_change component2) (t o) = maxCoordAbs (w.right_independent_of_basis_change component2) (π * w.galoisIntegerLift component2 Y o) := by
+    have hneg : maxCoordAbs (w.galoisConjugateBasis component2) (t o) = maxCoordAbs (w.galoisConjugateBasis component2) (π * w.galoisIntegerLift component2 Y o) := by
       simp [htDef, maxCoordAbs, map_neg, Int.natAbs_neg]
     rw [hneg]
     refine (hb.maxCoordAbs_mul_le π _).trans ?_
-    have hY : (maxCoordAbs (w.right_independent_of_basis_change component2) (lift2 (w.right_independent_of_basis_change component2) (Y o)) : ℝ) ≤ secondModulus := by
-      exact_mod_cast (maxCoordAbs_integerLift_lt (w.right_independent_of_basis_change component2) (Y o)).le
+    have hY : (maxCoordAbs (w.galoisConjugateBasis component2) (lift2 (w.galoisConjugateBasis component2) (Y o)) : ℝ) ≤ secondModulus := by
+      exact_mod_cast (maxCoordAbs_integerLift_lt (w.galoisConjugateBasis component2) (Y o)).le
     exact mul_le_mul_of_nonneg_left hY hc0
-  have hw := prob_integerLift_shift_ne_le (w.right_independent_of_basis_change component2) hX hi hB
+  have hw := prob_integerLift_shift_ne_le (w.galoisConjugateBasis component2) hX hi hB
   have hsub : ∀ ω, (w.galoisIntegerLift 1 (w.shiftByIntegralVector component2 X t) ω ≠ w.galoisIntegerLift 1 X ω + (component2⁻¹ • (-π)) * w.galoisIntegerLift 1 Y ω) →
-      lift2 (w.right_independent_of_basis_change component2) (shiftByElement (w.right_independent_of_basis_change component2) (X ω) (t ω)) ≠ lift2 (w.right_independent_of_basis_change component2) (X ω) + t ω := by
+      lift2 (w.galoisConjugateBasis component2) (shiftByElement (w.galoisConjugateBasis component2) (X ω) (t ω)) ≠ lift2 (w.galoisConjugateBasis component2) (X ω) + t ω := by
     intro ω hNe heq
     apply hNe
     have h1 : w.galoisIntegerLift component2 (w.shiftByIntegralVector component2 X t) ω = w.galoisIntegerLift component2 X ω + t ω := heq

@@ -60,12 +60,12 @@ def atlasPair (𝒜 : V.Atlas2 q s) (shiftDerivation : Basis (Fin V.dim) V.K (De
   x := Fin.cons 1 (𝒜.t 0)
   x_zero := rfl
   x_ne := Fin.cases one_ne_zero (𝒜.ne_zero 0)
-  auxProof := by
+  coordinatesGenerateField := by
     refine eq_top_iff.2 (le_trans (le_of_eq 𝒜.adjoinTop.symm) (IntermediateField.adjoin.mono _ _ _ ?_))
     rintro _ ⟨j, rfl⟩
     exact ⟨j.succ, rfl⟩
   n := V.dim
-  shiftDerivation := shiftDerivation
+  basisOfQDerivations := shiftDerivation
   r := 1
   g := fun _ => 1
   deg := fun _ => 0

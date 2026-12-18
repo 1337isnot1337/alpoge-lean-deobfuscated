@@ -33,7 +33,7 @@ structure LevelInductionData (c : ℕ) (sc : InfiniteDepthScaling) (g : Extended
   le_one : ∀ α j μ, st α j μ ≤ 1
   tiles : ∀ α, g.IsBandConstant (st α)
   supp : ∀ α j μ, st α j μ ≠ 0 → ∃ i ∈ Finset.Ico l (l + L), μ ∈ g.schemeTensor i
-  importedPlaneHeightTheorem : isInterlacedProfile e st
+  interlacedProfile : isInterlacedProfile e st
   alphaSizeBound : ∀ α, (q₀ : ℝ) ^ m * sc.T ^ c ≤ N α
   alphaProductBound : ∀ α, (N α : ℝ) * sc.T ^ c ≤ Q α
   alphaBound2 : ∀ α, sc.Y ^ sc.n * (g.β * sc.T) ^ c ≤ Q α

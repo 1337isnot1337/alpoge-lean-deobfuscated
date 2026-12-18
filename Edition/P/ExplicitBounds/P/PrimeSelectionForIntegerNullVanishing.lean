@@ -1,7 +1,7 @@
 /- Reading edition
-Uses integral coordinate and polynomial height bounds to obtain a sufficiently large prime
-avoiding the prescribed product and satisfying integer null vanishing with shifted
-weights.
+Assuming PrimeSelectionVanishing, uses IntegralCoordinateData to map number-field
+relations and norms to ℤ, yielding a prime p > transferBound k not dividing M * Δ
+with IntegerNullVanishing for τ + weightIncrement k and γ + weightIncrement k * k.
 -/
 
 import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
@@ -46,7 +46,7 @@ private theorem integer_log_height_sign_mul (b : Prop) [Decidable b] (x : ℤ) :
     ArithmeticCore.integerLogHeight ((if b then 1 else -1) * x) = ArithmeticCore.integerLogHeight x := by
   split_ifs <;> simp [ArithmeticCore.integerLogHeight]
 
-private theorem one_le_lD2 (F : Type) [Field F] [NumberField F] : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+private theorem one_le_discriminant_log_factor (F : Type) [Field F] [NumberField F] : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have h : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
   linarith [Real.log_nonneg h]
@@ -117,8 +117,8 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
     (hRhoEq : ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
       aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
         (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)))
-    (hC : ArithmeticCore.PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (transferBound k) J₀ Q)
-    (hJ₀ : J₀ ≤ J) (hIndexJ : (((Q + 1) * transferBound k : ℕ) : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ J)
+    (hC : ArithmeticCore.PrimeSelectionVanishing (ι × Fin d) (κ × Fin d) Unit n s (transferBound k) J₀ Q)
+    (hJ₀ : J₀ ≤ J) (hDiscBoundJ : (((Q + 1) * transferBound k : ℕ) : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ J)
     (hz : ∀ l, Real.log (max 1 (house (z l : F))) ≤ τ l * J ∧ τ l ≤ 1 / 5)
     (hρ : ∀ i, (ρ i).totalDegree ≤ k ∧
       (∀ a, (((Q + 1) * transferBound k : ℕ) : ℝ) *
@@ -132,10 +132,10 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
         (fun j => γ j + weightIncrement k * k) (signedNormPolynomial co Nf z u) g
         (fun q => co (z q.1) q.2) := by
   have hk : 1 ≤ k := by omega
-  obtain ⟨hData2, hrel, hPrimeProp, hPrimeBound, hDivides, hpe⟩ := transfer_bound_inequalities hdk
+  obtain ⟨hCoordQuadLe, hrel, hNormFactorLe, hCoordLinLe, hTwoKAddTwoLe, hpe⟩ := transfer_bound_inequalities hdk
   set B := transferBound k
   set z' : ι × Fin d → ℤ := fun q => co (z q.1) q.2
-  have hD := one_le_lD2 F
+  have hD := one_le_discriminant_log_factor F
   have hW : (0 : ℝ) < (((Q + 1) * B : ℕ) : ℝ) := Nat.cast_pos.2 (Nat.mul_pos Q.succ_pos (by omega))
   set x := J / (((Q + 1) * B : ℕ) : ℝ) with hx
   have hLDLe : ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ x := by rw [hx, le_div_iff₀ hW]; linarith
@@ -177,7 +177,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
   ·
     intro q
     have h1 : (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ weightIncrement k * J := by
-      have := hc _ hData2
+      have := hc _ hCoordQuadLe
       push_cast at this
       have e : (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F =
           weightIncrement k * (20 * k ^ 2 * coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
@@ -226,7 +226,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
       have e1 : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * (coordinateHeightFactor d *
           ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
         gcongr; exact hT.deltaHeight
-      have e2 := hc _ hPrimeBound
+      have e2 := hc _ hCoordLinLe
       push_cast at e2
       linarith [integer_log_height_mul_le (Δ ^ d) (Algebra.norm ℤ (z (u j))), integer_log_height_pow_le Δ d]
     refine ⟨fun _ => ⟨⟨?_, fun m => hQ _ ?_⟩, by omega, ?_, ?_⟩,
@@ -245,7 +245,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
           exact hNfCoeffHeight b
         · rw [coeff_rename_eq_zero _ Nf m fun b hb => (h ⟨b, hb⟩).elim, integer_log_height_zero]
           exact mul_nonneg (Nat.cast_nonneg _) (by linarith)
-      exact hb.trans (hc _ hPrimeProp)
+      exact hb.trans (hc _ hNormFactorLe)
     · rw [hEvalEq]
       exact abs_pos.2 (mul_ne_zero (pow_ne_zero _ hT.ne_zero) hNormNe)
     · rw [hEvalEq, integer_log_height_abs]

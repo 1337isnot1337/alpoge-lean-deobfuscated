@@ -22,7 +22,7 @@ variable (w : Setup2)
 theorem Setup2.dist_cone_le_of_prob_ne (P : Nat.Primes) {n : ℕ} {a : ℕ → ℝ → ℝ≥0} (ha : IsDecreasingProfile n a)
     (hOneLeA3 : ∀ m μ, a m μ ≤ 1) {E E' : SampleDomain → ZMod ((P : ℕ) ^ n)} (hE : Uniform2 E) (hRenamed : Uniform2 E') {τ₀ T : ℝ}
     (hτ : prob (fun ω => E ω ≠ E' ω) ≤ τ₀) (hSmallTermBound : τ₀ ≤ 1 / 2) (hT : n * Real.log P ≤ T) :
-    dist (w.cone2 P n a E) (w.cone2 P n a E') ≤ 4 * conditionalEntropy_le_error_bound τ₀ T := by
+    dist (w.cone2 P n a E) (w.cone2 P n a E') ≤ 4 * entropyScale τ₀ T := by
   unfold Setup2.cone2
   split_ifs with h7
   · rw [(w.core P).isometry_pushforward.dist_eq]
@@ -50,8 +50,8 @@ theorem Setup2.dist_cone_le_of_prob_ne (P : Nat.Primes) {n : ℕ} {a : ℕ → �
       mul_le_mul hτ hT hNLogNonneg (hProbNonneg.trans hτ)
     calc dist (layeredDigitSum (w.sys P h7) n a E) (layeredDigitSum (w.sys P h7) n a E')
         ≤ 4 * ((1 : ℝ≥0) : ℝ) * √(H fun ω => E ω - E' ω) := hm
-      _ ≤ 4 * conditionalEntropy_le_error_bound τ₀ T := by
-        rw [NNReal.coe_one, mul_one, conditionalEntropy_le_error_bound]
+      _ ≤ 4 * entropyScale τ₀ T := by
+        rw [NNReal.coe_one, mul_one, entropyScale]
         gcongr
         linarith
   · rw [dist_self]
@@ -61,13 +61,13 @@ theorem Setup2.EncodesPermutation.of_radius_le {ω : PrimeWeights2} {n : ℕ} {a
     {q : ℕ} [NeZero q] {X : SampleDomain → ZMod q} {x : w.A.M.F} {e τ τ' ε T : ℝ} (h : w.EncodesPermutation ω n a X x e τ ε)
     (hex : ∀ P ∈ ω.S, ∃ E : SampleDomain → ZMod ((P : ℕ) ^ n), IsApproximateReduction τ E (lift2 X))
     (hT : ∀ P ∈ ω.S, n * Real.log P ≤ T) (hτ : τ + τ' ≤ 1 / 2) :
-    w.EncodesPermutation ω n a X x (e + 4 * conditionalEntropy_le_error_bound (τ + τ') T) τ' ε := by
+    w.EncodesPermutation ω n a X x (e + 4 * entropyScale (τ + τ') T) τ' ε := by
   unfold Setup2.EncodesPermutation at h ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono ω h le_rfl fun P hP hQ E' hRenamed => ?_
   obtain ⟨E, hE⟩ := hex P hP
   have hd := w.dist_cone_le_of_prob_ne P ha hOneLeA3 hE.exists_uniform_multiplier_of_lifts hRenamed.exists_uniform_multiplier_of_lifts (hE.disagreement_le_add2 hRenamed) hτ (hT P hP)
   calc dist (w.A.restrictValue P x) (w.cone2 P n a E')
       ≤ dist (w.A.restrictValue P x) (w.cone2 P n a E) + dist (w.cone2 P n a E) (w.cone2 P n a E') := dist_triangle _ _ _
-    _ ≤ e + 4 * conditionalEntropy_le_error_bound (τ + τ') T := add_le_add (hQ E hE) hd
+    _ ≤ e + 4 * entropyScale (τ + τ') T := add_le_add (hQ E hE) hd
 
 end ZeroEstimates

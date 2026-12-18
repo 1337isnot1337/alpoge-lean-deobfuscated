@@ -42,7 +42,7 @@ private theorem val_eq_of_mem8 {K F : Type} [Field K] [Field F] (z : RationalPoi
     z.val c = z.φ ⟨c, h⟩ :=
   dite_eq_left_of_eq_true (eq_true h)
 
-theorem mem_and_val_mul {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
+theorem val_mul_of_mem {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
     z.val (a * b) = z.val a * z.val b := by
   rw [val_eq_of_mem8 z ha, val_eq_of_mem8 z hb, val_eq_of_mem8 z (mul_mem ha hb), ← map_mul]
   rfl
@@ -56,7 +56,7 @@ theorem val_inv_of_alg_of_size_ne_zero {G : ℕ → ℕ} (hG : Good G) (hS : Siz
   have hCMem : c ∈ z.A := hz c (alg_of_size_mono2 ((Nat.le_succ g).trans (succ_le_growth4 hG g)) hc)
   have hInvMem : c⁻¹ ∈ z.A := hz _ hci
   have h1 : z.val c * z.val c⁻¹ = 1 := by
-    rw [← mem_and_val_mul z hCMem hInvMem, mul_inv_cancel₀ h0]
+    rw [← val_mul_of_mem z hCMem hInvMem, mul_inv_cancel₀ h0]
     rw [val_eq_of_mem8 z (one_mem _)]
     exact map_one z.φ
   exact ⟨hCMem, hInvMem, (inv_eq_of_mul_eq_one_right h1).symm, left_ne_zero_of_mul_eq_one h1⟩

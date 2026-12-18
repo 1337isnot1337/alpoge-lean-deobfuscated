@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
+namespace PureShimura2.SubdataAndModularForms.T
 open Matrix Complex
 
 theorem tsum_prod_eq_prod_tsum5 {X : Type} {r : ℕ} (f : Fin r → X → ℂ) (h : ∀ k, Summable fun x => ‖f k x‖) :
@@ -97,4 +97,4 @@ def shiftedVertexProduct : Matrix κ κ (Matrix ι ι R) ≃+* Matrix μ μ R :=
 theorem shiftedVertexProduct_apply (X : Matrix κ κ (Matrix ι ι R)) (i j : μ) : shiftedVertexProduct e R X i j = X (e i).2 (e j).2 (e i).1 (e j).1 := rfl
 end
 
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

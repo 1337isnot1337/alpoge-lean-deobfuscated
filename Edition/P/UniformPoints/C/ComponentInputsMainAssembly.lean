@@ -15,7 +15,7 @@ open UniformPoints2.V (subst_computed_inputs ResidueIndependenceConditions)
 open DerivationHeights.Frame2 (Frame2 IsCartierOperator2 primesAtTop residueImage2 Corresponds residueImageSpan)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis)
 open Coordinates4 (Qbar)
-theorem main_statement_of_component_inputs (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (level2 : UniformBounds2.uniformGeneralTypeBound) (cert : UniformBounds2.CertificateBoundsSubFamily) (init : UniformBounds2.SubFamilyProductsHaveGrowth) (fin : UniformBounds2.TaggedSpanBound) (translate_zero_set_propagation2 : UniformBounds2.DimensionGrowthBound) (hCertificate6 : UniformBounds2.CertificateSameWeightHeight) (connected_family_arithmetic_of_inputs : UniformBounds2.ConstancyOfGeneralTypeSubfields) (hFrobChain : UniformBounds2.FrobeniusChainConstruction) (hSpanProp3 : UniformBounds2.ReductionSpanPropagation) : UniformPoints2.V.TermModelDominance := by
+theorem main_statement_of_component_inputs (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (level2 : UniformBounds2.uniformGeneralTypeBound) (cert : UniformBounds2.CertificateBoundsSubFamily) (init : UniformBounds2.SubFamilyProductsHaveGrowth) (fin : UniformBounds2.TaggedSpanBound) (translate_zero_set_propagation2 : UniformBounds2.DimensionGrowthBound) (hCertificate6 : UniformBounds2.CertificateSameWeightHeight) (connected_family_arithmetic_of_inputs : UniformBounds2.ConstancyOfGeneralTypeSubfields) (hFrobChain : UniformBounds2.FrobeniusChainConstruction) (hSpanProp3 : UniformBounds2.ReductionSpanPropagation) : UniformPoints2.V.TermModelDominance := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hBaseInput tb finFamily interp gt W hW M x θ e N hPeriodModel m
   have := charZero_of_algebra Qbar Ω
   have hm : m = e * (Fintype.card κ + 2) + 1 := rfl
@@ -30,8 +30,8 @@ theorem main_statement_of_component_inputs (left_supplement_of_base : UniformBou
     refine ((((fg_span ((finite_range y).insert 1)).pow (c * (m + 0 + 1))).mul (span_range_fg μ)).map (LinearMap.mulLeft Ω (δ ^ (m + 0 + 1))⁻¹)).of_le fun g p =>
       ⟨_, h m 0 g (by simpa only [pow_zero] using (hV g).1 p), inv_mul_cancel_left₀ (pow_ne_zero _ d0) g⟩
   have hFG := hBaseInput.trans finFamily.fg
-  obtain ⟨D₀, f₀, -⟩ := (left_supplement_of_base Qbar Ω hBaseInput τ t tb).1
-  obtain ⟨D', f', -⟩ := (left_supplement_of_base Qbar R hFG _ _ (isTranscendenceBasis_sum_elim tb finFamily.tb)).1
+  obtain ⟨D₀, f₀, -⟩ := (hDualDerivations Qbar Ω hBaseInput τ t tb).1
+  obtain ⟨D', f', -⟩ := (hDualDerivations Qbar R hFG _ _ (isTranscendenceBasis_sum_elim tb finFamily.tb)).1
   obtain ⟨l, K, hl, ch, hK, d, hdSpec, d0, hLattice⟩ := translate_zero_set_propagation2 Ω R finFamily.fg κ y D finFamily M x θ e N hPeriodModel τ (fun a => (D' (.inl a)).restrictScalars ℤ) V m (Module.finrank Ω V + 1)
     (fun a c => ⟨_, ((f₀.base_proof f' c).1 a).symm⟩) hVFG (zero_lt_one.trans m1)
   have ρV := Nat.lt_add_one (Module.finrank Ω V)
@@ -69,7 +69,7 @@ theorem main_statement_of_component_inputs (left_supplement_of_base : UniformBou
     · exact ⟨{g | g ∈ E ∧ g ∈ W R p}, fun g => ⟨And.intro, fun a => ⟨hSubLeV a.1, a.2⟩⟩, fun a => (h a).elim⟩
   choose G hG slotDegree using key
   have ex : ∀ᶠ p in primesAtTop, p % m = 1 → AuxiliaryBounds W t y m (e * l) ρ E V K p (G p) := by
-    filter_upwards [ev, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Ω R).1, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Qbar R).1, (DerivationHeights.ModPReduction.residue_degree_trace_compat W hW R R).2 _ _ D' f'.survives, DerivationHeights.ModPReduction.hPos13.eventually_prime2,
+    filter_upwards [ev, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Ω R).1, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Qbar R).1, (DerivationHeights.ModPReduction.residue_degree_trace_compat W hW R R).2 _ _ D' f'.survives, DerivationHeights.ModPReduction.GradedModuleValuations.eventually_prime2,
       (eventually_ge_atTop (m * (e * l) + 1)).filter_mono (inf_le_left : primesAtTop ≤ atTop)] with p a ⟨⟨_⟩, _⟩ ⟨⟨_⟩, _, _⟩ c pp size2 h
     obtain ⟨D₁, fr, -⟩ := c
     obtain ⟨C, hC⟩ := DerivationHeights.Frame2.exists_cartier_operator p (DerivationHeights.Frame2.upperThreshold (W Qbar p)) _ _ _ D₁ pp fr

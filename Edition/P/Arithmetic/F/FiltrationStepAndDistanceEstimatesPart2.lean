@@ -15,8 +15,8 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Preliminaries
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory.GrowthScaleModels.FinitePlace2 (supportFunction)
 
 def UnipotentCriterion : Prop := ∀ (d b b' : ℝ), 0 < d →
   |scaledGaussianTail d b - scaledGaussianTail d b'| ≤ |b - b'| / (d * Real.sqrt (2 * Real.pi))

@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that integer-polynomial substitution commutes with ring maps and partial derivatives
-and evaluates Jacobian determinants. Also proves a telescoping product identity, Witt
-coordinate rescaling, and vanishing of tangent vectors under an invertible Jacobian.
+Construct the auxiliary Witt polynomials Q₀ and R'
+from the given inputs. Substitution and Jacobian
+identities control their weights and evaluations.
 -/
 
 import P.Arithmetic.P.PivotedMinorsAndCramerExpansion
@@ -179,8 +179,8 @@ theorem adapted_rescaling_of_regular_ray (κ : GaussianRayAgreement σ s s' r) (
     (hκ : κ.BoundedWithUnitMinors z W) (u lam : Lˣ)
     (E : SystemVarIndex (σ ⊕ Fin r) r' r → L) {e₀ : L} (he : e₀ = if κ.kind = 1 then (κ.e κ.i₀ : L) else 1)
     (he₀ : e₀ ≠ 0)
-    (hE : ∀ i, (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 * E i =
-        (κ.int_matrix_ext_of_mod_mul_vec z i).1 * (u ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1 * lam ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.2 : Lˣ))
+    (hE : ∀ i, (κ.differenceQuotientData z i).2.1 * E i =
+        (κ.differenceQuotientData z i).1 * (u ^ (κ.differenceQuotientData z i).2.2.1 * lam ^ (κ.differenceQuotientData z i).2.2.2 : Lˣ))
     (hV : ∀ a, ∃ (b : Fin s' → L) (b' : Fin r' → L), ∀ l, z.V l a = ∑ k, z.A l k * b k + ∑ a,
         z.ν l a * b' a) :
     IsAdaptedRescaling z.A z.ν (fun l a => (E (.inl (.inr (some l, a))) + κ.e l * E
@@ -202,7 +202,7 @@ theorem adapted_rescaling_of_regular_ray (κ : GaussianRayAgreement σ s s' r) (
     have h₃ := hE (.inr none)
     have h₄ := bordered_minor_eq_lead_mul_sum M _ _ c₁ c₂ c₃ l
     rw [minor3, Fin.update_snoc_last, base, Fin.sum_univ_castSucc, c₁] at h₄
-    simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, ← he, zpow_zero, zpow_one, one_mul, zero_mul] at h₁ h₂ h₃
+    simp only [GaussianRayAgreement.differenceQuotientData, ← he, zpow_zero, zpow_one, one_mul, zero_mul] at h₁ h₂ h₃
     simp only [M, Matrix.of_apply, Fin.snoc_castSucc, Fin.snoc_last, Fin.succ_last] at h₄
     simp only [h₂, h₃, Option.elim, one_mul, mul_zero, zero_div, add_zero,
         mul_left_comm _ (lam : L), ← Finset.mul_sum]
@@ -238,7 +238,7 @@ theorem adapted_rescaling_of_regular_ray (κ : GaussianRayAgreement σ s s' r) (
           rw [Equiv.apply_symm_apply, hF, if_neg fun h => h.2 rfl] at this
           exact .inr this
         · exact .inl rfl
-      simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, hm, hF, zpow_zero, mul_one, Units.val_zpow_eq_zpow_val, zpow_sub₀ u0,
+      simp only [GaussianRayAgreement.differenceQuotientData, hm, hF, zpow_zero, mul_one, Units.val_zpow_eq_zpow_val, zpow_sub₀ u0,
           zpow_one,
         ne_eq, not_true, and_false, if_false] at h₁ h₂ h₃
       simp only [Option.elim]
@@ -454,16 +454,16 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
   have hx : CoordinateFamily.map (algebraMap Ω Ω') x = (𝒩.name.map fun o => o.elim 0 (χ ∘ v)).x :=
       funext fun l => name χ v _
   generalize (𝒩.name.map fun o => o.elim 0 (χ ∘ v)) = z at c₁ reg hβ hE hx
-  obtain ⟨E, hEDef⟩ : ∃ E, E = 𝒩.classes.int_matrix_ext_of_mod_mul_vec (χ ∘ v) u f := ⟨_, rfl⟩
+  obtain ⟨E, hEDef⟩ : ∃ E, E = 𝒩.classes.evalLaurentEntry (χ ∘ v) u f := ⟨_, rfl⟩
   have hElimEqE : ∀ i, (𝒩.classes.z f i).elim 0 (evalLaurentMonomial (χ ∘ v) u) = E i := fun i => by rw [hEDef]; rfl
   simp only [hElimEqE] at hE ad
   have h₁ : E (.inl (.inl (.inl none))) = u (false, κ.real) := by
-    simpa [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec] using hE (.inl (.inl (.inl none)))
+    simpa [GaussianRayAgreement.differenceQuotientData] using hE (.inl (.inl (.inl none)))
   have h₂ := fun l => hE (.inl (.inl (.inl (some l))))
   have h₃ := fun l => hE (.inl (.inl (.inr l)))
-  have h₄ : E (.inr none) = u (true, κ.real) := by simpa [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec] using hE (.inr none)
+  have h₄ : E (.inr none) = u (true, κ.real) := by simpa [GaussianRayAgreement.differenceQuotientData] using hE (.inr none)
   have h₅ := fun j => hE (.inr (some j))
-  simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, GaussianRayAgreement.auxiliary_structure_of_components, one_mul, zpow_zero, mul_one] at h₂ h₃ h₅ hβ
+  simp only [GaussianRayAgreement.differenceQuotientData, GaussianRayAgreement.scaledQuotientTuple, one_mul, zpow_zero, mul_one] at h₂ h₃ h₅ hβ
   generalize u (false, κ.real) = U at h₁ h₂ h₃ h₅ hβ hE ad
   generalize u (true, κ.real) = Λ at h₄ hβ hE
   clear d₁ d₂ d₃ hTri hMulLe hDenSix hFinalBound c₂ hFBound hFFinalBound hParam hS name hElimEqE sat hQPrime hQZero hRSpec hRPrimeSpec two hKMulDLeW K1 D2
@@ -481,7 +481,7 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
     ring
   rw [e₁, scaledWittEval, hR', hRAux Ω' (fun l => E (.inl (.inl (.inl (some l)))))
       (fun l => E (.inl (.inl (.inr l)))) U
-    (𝒩.classes.auxiliary_structure_of_components (χ ∘ v) u f) (fun q => E (.inl (.inr q))) π
+    (𝒩.classes.evalBeta (χ ∘ v) u f) (fun q => E (.inl (.inr q))) π
         (U.isUnit.map cc').ne_zero ?_ ?_ ?_ ?_ ?_ ?_]
   · refine congrArg (_ * ev _ _ · R) (funext ?_)
     rintro ((((_ | l) | l) | q) | (_ | j)) <;> simp [← h₁, hEDef, π, apply_ite Int.cast] <;> rfl
@@ -503,8 +503,8 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
   · intro hε a
     have hk : κ.kind ≠ 1 := fun h => hε (by rw [h]; rfl)
     rcases a with a | j
-    · simpa [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec] using hE (.inl (.inr (none, .inl a)))
-    · simpa [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, hk, (reg.2.2 _).ne_zero] using hE (.inl (.inr (none, .inr j)))
+    · simpa [GaussianRayAgreement.differenceQuotientData] using hE (.inl (.inr (none, .inl a)))
+    · simpa [GaussianRayAgreement.differenceQuotientData, hk, (reg.2.2 _).ne_zero] using hE (.inl (.inr (none, .inr j)))
   · refine (congrArg (IsAdaptedRescaling _ _ _) (funext fun o =>
         (map_mul cc' _ _).trans (congrArg (· * _) ?_))).mpr ad
     rcases o with _ | j <;> simp only [Option.elim, apply_ite cc', map_pow, map_ofNat, map_one]

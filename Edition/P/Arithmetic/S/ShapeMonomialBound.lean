@@ -62,10 +62,10 @@ theorem shape_monomial_bound : ShapeMonomialBound := by
     split_ifs
     · exact hX _
     · exact h0
-  · unfold shiftedCoordPoly coord2 exists_uniform_multiplier_of_lifts
+  · unfold shiftedCoordPoly coord2 unitFactorVariable
     have := hW f l
     exact mono hL (by omega) (bounded_X_mul_X_pow hL _ _ _)
-  · unfold inverseUnitPoly exists_uniform_multiplier_of_lifts
+  · unfold inverseUnitPoly unitFactorVariable
     have := hW f l
     exact mono hL (by split_ifs <;> omega) (bounded_X_pow3 hL _ _)
   · unfold leadingCoordPowerPoly coord2

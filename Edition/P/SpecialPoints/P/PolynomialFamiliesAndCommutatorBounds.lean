@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.F.natSmulCancels
 open Matrix Complex Filter Topology Metric MvPolynomial PureShimura2 PureShimura2.N PureShimura2.N.ComplexStructureProjections
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.Count2 (expMap GermCountingHypothesis)
 open PureShimura2.N.HeightCounting (polynomialFunctions2 point2 matrixOfPairs PointCountHypotheses HasLocalDeformation)
 open PureShimura2.N.HolomorphicSliceChart (logHeight2 mul_adjoint_eq_one)
@@ -68,10 +68,10 @@ theorem forms2 {K : ℕ} {Z : (Fin K → ℂ) →ₗ[ℂ] Vec2 D.n ℂ} {A : (Fi
       exact this.trans (by nlinarith)
     · exact (hPairCond k).trans (by nlinarith)
 def BoundedEquationFamily (θ : Vec2 D.n ℝ → α → ℂ) (m δ : ℕ) := {V : Set (Vec2 D.n ℝ) // ∃ f : Fin m → MvPolynomial α ℂ, (∀ k, (f k).totalDegree ≤ δ) ∧
-  ∀ y ∈ D.X, ∀ x, Orthogonal2 x (θ y) → (y ∈ V ↔ ∀ k, eval x (f k) = 0)}
+  ∀ y ∈ D.X, ∀ x, NonzeroScalarProportional x (θ y) → (y ∈ V ↔ ∀ k, eval x (f k) = 0)}
 variable (h0 : GermCountingHypothesis) (idealUnit : domainAutomorphismProperties) (relfinrank_bounds_of_orbit_card : N.AdaptedValuationEstimates)
 include h0 idealUnit relfinrank_bounds_of_orbit_card
-theorem left_independent_input_proof [Fintype α] {θ : Vec2 D.n ℝ → α → ℂ} {𝔊} (h : IsProductDecomp θ 𝔊) (m δ : ℕ) {ε : ℝ} (hε : 0 < ε) :
+theorem subringCounting_of_isProductDecomp [Fintype α] {θ : Vec2 D.n ℝ → α → ℂ} {𝔊} (h : IsProductDecomp θ 𝔊) (m δ : ℕ) {ε : ℝ} (hε : 0 < ε) :
     SubringCounting ε (fun V : BoundedEquationFamily θ m δ => PointCountHypotheses V.1) (fun V => HasLocalDeformation V.1) {q | q.1 ∈ 𝔊} := by
   classical
   obtain ⟨K, κ, _, x₀, G, Z, A, 𝔉, c, F, h, s⟩ := h
@@ -129,7 +129,7 @@ theorem assemble_reduction_region_bounds (sl : LocalUnipotentChart) (rowSchedule
   obtain ⟨𝒞, s1, s2⟩ := sg D P c hc
   have := s1.fintype
   choose m hm using exists_finite_defining_polys κ
-  choose! C hC using fun (δ e : ℕ) (he : 0 < e) => SubringCounting.of_finite_cover (fun i : Σ a : 𝒞, n a => left_independent_input_proof h0 idealUnit relfinrank_bounds_of_orbit_card (hIndexSpec8 _ i.2) (m δ) δ
+  choose! C hC using fun (δ e : ℕ) (he : 0 < e) => SubringCounting.of_finite_cover (fun i : Σ a : 𝒞, n a => subringCounting_of_isProductDecomp h0 idealUnit relfinrank_bounds_of_orbit_card (hIndexSpec8 _ i.2) (m δ) δ
     (show 0 < 1 / (e : ℝ) by positivity)) (targetSet2 := {q | D.IntegralChangeOfBasis P c q.1}) fun q h =>
       let ⟨a, u, w⟩ := s2 _ h
       let ⟨i, z⟩ := hLiftSpec20 a _ w

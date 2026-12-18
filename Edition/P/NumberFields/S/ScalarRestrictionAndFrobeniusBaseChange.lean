@@ -21,19 +21,19 @@ variable {K K' W : Type} [Field K] [Field K'] [Algebra K K'] [AddCommGroup W] [M
   [IsScalarTower K K' W] {ι κ : Type}
 
 theorem arithmeticAction_map_algebraMap [Fintype ι] (t : Matrix κ ι K) (x : ι → W) :
-    act2 W (t.map (algebraMap K K')) x = act2 W t x := by
+    matrixAction W (t.map (algebraMap K K')) x = matrixAction W t x := by
   funext k
-  simp only [arithmeticAction_apply, Matrix.map_apply, algebraMap_smul]
+  simp only [matrixAction_apply, Matrix.map_apply, algebraMap_smul]
 
 theorem restrictScalars_map_arithmeticAction [Fintype ι] (t : Matrix κ ι K) (B : Submodule K' (ι → W)) :
-    (B.map (act2 W (t.map (algebraMap K K')))).restrictScalars K =
-        (B.restrictScalars K).map (act2 W t) := by
+    (B.map (matrixAction W (t.map (algebraMap K K')))).restrictScalars K =
+        (B.restrictScalars K).map (matrixAction W t) := by
   ext x
   simp only [Submodule.restrictScalars_mem, Submodule.mem_map, arithmeticAction_map_algebraMap]
 
 theorem restrictScalars_comap_arithmeticAction [Fintype ι] (t : Matrix κ ι K) (B : Submodule K' (κ → W)) :
-    (B.comap (act2 W (t.map (algebraMap K K')))).restrictScalars K =
-        (B.restrictScalars K).comap (act2 W t) := by
+    (B.comap (matrixAction W (t.map (algebraMap K K')))).restrictScalars K =
+        (B.restrictScalars K).comap (matrixAction W t) := by
   ext x
   simp only [Submodule.restrictScalars_mem, Submodule.mem_comap, arithmeticAction_map_algebraMap]
 
@@ -75,11 +75,11 @@ theorem restricted_isSubmoduleSystem : IsSubmoduleSystem K M.W (restrictedSubmod
   map_mem t := by
     rintro A ⟨B, hB, rfl⟩
     exact ⟨_, M.map_mem (t.map (algebraMap K K')) hB, restrictScalars_map_arithmeticAction t B⟩
-  closedUnderReindexing t := by
+  comap_mem t := by
     rintro B ⟨C, hC, rfl⟩
-    exact ⟨_, M.closedUnderReindexing (t.map (algebraMap K K')) hC, restrictScalars_comap_arithmeticAction t C⟩
+    exact ⟨_, M.comap_mem (t.map (algebraMap K K')) hC, restrictScalars_comap_arithmeticAction t C⟩
 
-def restrictedSubmoduleSystem : SubmoduleModel.{0} K := SubmoduleModel.of_dist_le2 M.W (restrictedSubmodules K M) (restricted_isSubmoduleSystem K M)
+def restrictedSubmoduleSystem : SubmoduleModel.{0} K := SubmoduleModel.ofAxioms M.W (restrictedSubmodules K M) (restricted_isSubmoduleSystem K M)
 
 theorem exists_restrictScalars_of_mem {ι : Type} {A : Submodule K (ι → M.W)} (h : A ∈ (restrictedSubmoduleSystem K M).D ι) :
     ∃ B ∈ M.D ι, B.restrictScalars K = A := h
@@ -134,7 +134,7 @@ abbrev restrictedRel {ι : Type} [Fintype ι] (A B : (restrictedSubmoduleSystem 
 variable (K M) in
 theorem restricted_isMeasuredSystem : IsMeasuredSystem (restrictedSubmoduleSystem K M) (restrictedRel K M) where
   rel_eq_zero_of_le h := M.rel_eq_zero_of_le ((restrictSubOrderIso K M _).symm.monotone h)
-  rel_refl A B := by simp only [restrictedRel, map_inf, M.rel_refl]
+  rel_inf_right A B := by simp only [restrictedRel, map_inf, M.rel_inf_right]
   rel_add h h' := M.rel_add ((restrictSubOrderIso K M _).symm.monotone h)
       ((restrictSubOrderIso K M _).symm.monotone h')
   rel_map t A B := by
@@ -142,7 +142,7 @@ theorem restricted_isMeasuredSystem : IsMeasuredSystem (restrictedSubmoduleSyste
     exact M.rel_map _ _ _
 
 variable (K M) in
-theorem restricted_isStrictCompleteFinite : IsStrictCompleteFinite (MeasuredSystem.of_dist_le2 (restrictedSubmoduleSystem K M) (restrictedRel K M)
+theorem restricted_isStrictCompleteFinite : IsStrictCompleteFinite (MeasuredSystem.ofIsMeasuredSystem (restrictedSubmoduleSystem K M) (restrictedRel K M)
     (restricted_isMeasuredSystem K M)) where
   strict h := (restrictSubOrderIso K M _).symm.le_iff_le.1 (M.strict h)
   complete :=
@@ -160,7 +160,7 @@ theorem restricted_isStrictCompleteFinite : IsStrictCompleteFinite (MeasuredSyst
 
 variable (K M) in
 def restrictedDimensionTheory : FiniteRankModel.{0} K :=
-  FiniteRankModel.of_dist_le2 (MeasuredSystem.of_dist_le2 (restrictedSubmoduleSystem K M) (restrictedRel K M) (restricted_isMeasuredSystem K M))
+  FiniteRankModel.ofIsStrictCompleteFinite (MeasuredSystem.ofIsMeasuredSystem (restrictedSubmoduleSystem K M) (restrictedRel K M) (restricted_isMeasuredSystem K M))
       (restricted_isStrictCompleteFinite K M)
 
 variable (K M) in
@@ -193,13 +193,13 @@ theorem restrictSub_stack {J : Type} [Fintype J] (B : J → M.Sub ι) :
   restrictSubOrderIso_stack B
 
 theorem restricted_dim_eq_dim_symm (A : (restrictedDimensionTheory K M).Sub ι) :
-    FiniteRankModel.size2 (M := restrictedDimensionTheory K M) A = FiniteRankModel.size2 ((restrictSub K M ι).symm A) := by
+    FiniteRankModel.relativeDimension (M := restrictedDimensionTheory K M) A = FiniteRankModel.relativeDimension ((restrictSub K M ι).symm A) := by
   show (M.rel ((restrictSubOrderIso K M ι).symm A) ((restrictSubOrderIso K M ι).symm ⊥)).toReal = _
   rw [map_bot]
   rfl
 
-theorem dim_restrictSub (B : M.Sub ι) : FiniteRankModel.size2 (M := restrictedDimensionTheory K M) (restrictSub K M ι B) =
-    FiniteRankModel.size2 B := by
+theorem dim_restrictSub (B : M.Sub ι) : FiniteRankModel.relativeDimension (M := restrictedDimensionTheory K M) (restrictSub K M ι B) =
+    FiniteRankModel.relativeDimension B := by
   rw [restricted_dim_eq_dim_symm, OrderIso.symm_apply_apply]
 
 theorem iSup_mapVector_restrictSub {ρ : Type} [Fintype ρ] (v : Matrix ρ κ K) (U : κ → M.Sub Unit) :
@@ -233,10 +233,10 @@ def restrictGroupAction {G : Type} [Group G] (a : FiniteRankModel.GroupAction2 G
       restrictSub K M ι ((a.hom g).app ι ((restrictSub K M ι).symm
         (restrictSub K M ι ((a.hom h).app ι ((restrictSub K M ι).symm A)))))
     rw [a.mul, OrderIso.symm_apply_apply]
-  size2 g ι _ A := by
-    show FiniteRankModel.size2 (M := restrictedDimensionTheory K M)
+  preservesDimension g ι _ A := by
+    show FiniteRankModel.relativeDimension (M := restrictedDimensionTheory K M)
         (restrictSub K M ι ((a.hom g).app ι ((restrictSub K M ι).symm A))) = _
-    rw [dim_restrictSub, a.size2, restricted_dim_eq_dim_symm]
+    rw [dim_restrictSub, a.preservesDimension, restricted_dim_eq_dim_symm]
 
 end Restrict
 
@@ -256,12 +256,12 @@ theorem restrict_model_transport_data (r : FrobeniusPointReduction A b K') :
     rw [OrderIso.symm_apply_apply]
     rfl
   pair _ _ _ _ a a' := by
-    show FiniteRankModel.size2 (restrictSub K _ Unit _ ⊓ restrictSub K _ Unit _) = FiniteRankModel.size2 _
+    show FiniteRankModel.relativeDimension (restrictSub K _ Unit _ ⊓ restrictSub K _ Unit _) = FiniteRankModel.relativeDimension _
     rw [← map_inf, dim_restrictSub]
   power c _ _ _ _ v x a hx := by
-    show FiniteRankModel.size2 (M := restrictedDimensionTheory K r.res.M)
+    show FiniteRankModel.relativeDimension (M := restrictedDimensionTheory K r.res.M)
         (⨆ i, SubmoduleModel.Sub.mapVector (fun k => v k i) (restrictSub K _ Unit _)) =
-      FiniteRankModel.size2 (M := restrictedDimensionTheory K r.res.M)
+      FiniteRankModel.relativeDimension (M := restrictedDimensionTheory K r.res.M)
           (⨆ i, SubmoduleModel.Sub.mapVector (fun k => v k i) (restrictSub K _ Unit _))
     rw [iSup_mapVector_restrictSub, iSup_mapVector_restrictSub, dim_restrictSub, dim_restrictSub]
     exact r.res.power c (v.map (algebraMap K K')) x a hx
@@ -276,12 +276,12 @@ def restrictFrobeniusPointReduction (r : FrobeniusPointReduction A b K') : Frobe
     show restrictSub K _ ι (r.red _) = restrictSub K _ ι ((r.res.act.hom g).app ι
       ((restrictSub K _ ι).symm (restrictSub K _ ι (r.red S))))
     rw [OrderIso.symm_apply_apply, r.map_renaming_eq_action]
-  red_add S S' := by
+  red_blockSum S S' := by
     show restrictSub K _ _ (r.red (S.blockSum S')) =
         (restrictSub K _ _ (r.red S)).blockSum (restrictSub K _ _ (r.red S'))
-    rw [r.red_add, restrictSub_blockSum]
-  red_shift_bounds t S := by
-    obtain ⟨le, rel⟩ := r.red_shift_bounds t S
+    rw [r.red_blockSum, restrictSub_blockSum]
+  red_map_bounds t S := by
+    obtain ⟨le, rel⟩ := r.red_map_bounds t S
     have e : (restrictSub K r.res.M _ (r.red S)).map (intMatrixCast K t) =
         restrictSub K r.res.M _ ((r.red S).map (intMatrixCast K' t)) := by
       rw [← restrictSub_map, intMatrixCast_map_algebraMap]
@@ -306,8 +306,8 @@ def frobeniusPointReductionAtPrime (A : ArithmeticModel) (P : Nat.Primes) : Frob
   dim_red := A.dim_red P
   redStep := A.redStep P
   map_renaming_eq_action := A.map_renaming_eq_action P
-  red_add := A.red_add P
-  red_shift_bounds := A.red_shift_bounds P
+  red_blockSum := A.red_blockSum P
+  red_map_bounds := A.red_map_bounds P
 
 end ArithmeticCore.NumberFields
 
@@ -359,16 +359,16 @@ theorem equivariant_of_base_change (A : EquivariantModel K) {N : FiniteRankModel
 theorem base_change_map_dim_bound [Fintype K] {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'}
     (B : FiniteRankModel.BaseChange M N)
     {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι K') (S : M.Sub ι) :
-    FiniteRankModel.size2 (M := N) ((B.app ι S).map (t.map fun x => x ^ Fintype.card K)) =
-        FiniteRankModel.size2 (M := N) ((B.app ι S).map t) := by
-  obtain ⟨F, _, s, -, rfl⟩ := ScalarExtension.exists_finite_field_lift_matrix t (⊥ : IntermediateField K K')
+    FiniteRankModel.relativeDimension (M := N) ((B.app ι S).map (t.map fun x => x ^ Fintype.card K)) =
+        FiniteRankModel.relativeDimension (M := N) ((B.app ι S).map t) := by
+  obtain ⟨F, _, s, -, rfl⟩ := ScalarExtension.exists_finite_extension_lift_matrix t (⊥ : IntermediateField K K')
   let φ := FiniteField.frobeniusAlgEquivOfAlgebraic K F
   let b := Module.finBasis K F
   have hs : (s.map F.val).map (fun x => x ^ Fintype.card K) = (s.map φ).map F.val := by
     ext k i
     simp [φ, FiniteField.coe_frobeniusAlgEquivOfAlgebraic]
   rw [hs]
-  refine mul_left_cancel₀ (ScalarExtension.card_slotIndex b).ne' ?_
+  refine mul_left_cancel₀ (ScalarExtension.basis_card_pos b).ne' ?_
   rw [B.reg F (b.map φ.toLinearEquiv) (s.map φ) S, B.reg F b s S]
   congr 2
   ext k i
@@ -379,8 +379,8 @@ theorem exists_frobenius_base_change [Fintype K] {A : EquivariantModel ℚ} {T :
     (r : FrobeniusPointReduction A b K) :
     ∃ r' : FrobeniusPointReduction A b K', ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι K')
         (S : A.M.Sub ι),
-      FiniteRankModel.size2 (M := r'.res.M) ((r'.red S).map (t.map fun x => x ^ Fintype.card K)) =
-        FiniteRankModel.size2 (M := r'.res.M) ((r'.red S).map t) := by
+      FiniteRankModel.relativeDimension (M := r'.res.M) ((r'.red S).map (t.map fun x => x ^ Fintype.card K)) =
+        FiniteRankModel.relativeDimension (M := r'.res.M) ((r'.red S).map t) := by
   obtain ⟨N, ⟨B⟩⟩ := r.res.M.exists_algebraic_base_change (K' := K')
   obtain ⟨a, ha⟩ := B.exists_lifted_group_action ⟨r.res.act, r.res.hActDim⟩
   refine ⟨{ res := (equivariant_of_base_change r.res B fun g => ha g Unit).transportModel
@@ -388,9 +388,9 @@ theorem exists_frobenius_base_change [Fintype K] {A : EquivariantModel ℚ} {T :
             dim_red := fun S => (B.hDimPreserved _ _).trans (r.dim_red S)
             redStep := fun x c hx => congrArg (B.app Unit) (r.redStep x c hx)
             map_renaming_eq_action := fun g ι _ S => (congrArg (B.app ι) (r.map_renaming_eq_action g ι S)).trans (ha g ι _).symm
-            red_add := fun S S' => (congrArg (B.app _) (r.red_add S S')).trans (B.app_prod _ _)
-            red_shift_bounds := fun t S => ?_ }, fun t S => base_change_map_dim_bound B t (r.red S)⟩
-  obtain ⟨le, rel⟩ := r.red_shift_bounds t S
+            red_blockSum := fun S S' => (congrArg (B.app _) (r.red_blockSum S S')).trans (B.app_prod _ _)
+            red_map_bounds := fun t S => ?_ }, fun t S => base_change_map_dim_bound B t (r.red S)⟩
+  obtain ⟨le, rel⟩ := r.red_map_bounds t S
   have e := B.mapComm (intMatrixCast K t) (r.red S)
   rw [intMatrixCast_map_algebraMap] at e
   exact ⟨e.symm.trans_le (OrderHomClass.mono (B.app _) le),

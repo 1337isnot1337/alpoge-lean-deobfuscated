@@ -1,7 +1,7 @@
 /- Reading edition
-Defines deterministic compatibility data with zero coordinate weights, proves closure
-under several constructions, and shows that equivalent compatibility families give equal
-matrix evaluations.
+Defines zero-weight IsDeterministic, proves e.Reaches e' via LocalKernel from coverage,
+e.w0 ≤ e'.w0, and fiber determination, plus comap2, mul, attach2, breakpointConfig, and
+productConfig. Mutual IsAttachRefinement yields equal matrixPair.ex for G > 0.
 -/
 
 module
@@ -15,21 +15,21 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PartitionModels
 variable {A B : Type}
 
-structure IsDeterministic (e : Compatibility A) (φ : A → ∀ l, e.X l) : Prop where
+structure IsDeterministic (e : WeightedTensorFamily A) (φ : A → ∀ l, e.X l) : Prop where
   one : ∀ ω, e.T ω (φ ω) = 1
   zero : ∀ ω z, z ≠ φ ω → e.T ω z = 0
   wt : ∀ l x, e.wt l x = 0
 
 namespace IsDeterministic
-variable {e e' : Compatibility A} {f : Compatibility B} {φ : A → ∀ l, e.X l} {φ' : A → ∀ l, e'.X l} {ψ : B → ∀ l, f.X l}
+variable {e e' : WeightedTensorFamily A} {f : WeightedTensorFamily B} {φ : A → ∀ l, e.X l} {φ' : A → ∀ l, e'.X l} {ψ : B → ∀ l, f.X l}
 
-theorem UpperStack (h : IsDeterministic e φ) (x) : e.UpperStack x = e.w0 := by simp [Compatibility.UpperStack, h.wt]
+theorem totalWeight_eq_w0 (h : IsDeterministic e φ) (x) : e.totalWeight x = e.w0 := by simp [WeightedTensorFamily.totalWeight, h.wt]
 
 theorem eq_of_tensor_ne_zero (h : IsDeterministic e φ) {ω x} (hx : e.T ω x ≠ 0) : x = φ ω := by
   by_contra hn
   exact hx (h.zero ω x hn)
 
-theorem commutant_bound_of_pow_sub (h : IsDeterministic e φ) (h' : IsDeterministic e' φ') (hd : ∀ l, e.d l = 0 ∨
+theorem reaches_of_deterministic (h : IsDeterministic e φ) (h' : IsDeterministic e' φ') (hd : ∀ l, e.d l = 0 ∨
     ∃ l', e'.d l' = e.d l) (hw : e.w0 ≤ e'.w0)
     (hφ : ∀ l ω ω', (∀ l', e'.d l' = e.d l → φ' ω l' = φ' ω' l') → φ ω l = φ ω' l) : e.Reaches e' := by
   classical
@@ -46,7 +46,7 @@ theorem commutant_bound_of_pow_sub (h : IsDeterministic e φ) (h' : IsDeterminis
         refine if_congr (exists_congr fun ω => and_congr ?_ ?_) rfl rfl
         · exact forall_congr' fun l => imp_congr_right fun hl => by rw [h₁ l (Subtype.ext hl)]
         · exact forall_congr' fun l => imp_congr_right fun hl => by rw [h₂ l (Subtype.ext hl)] }
-  refine Relation.ReflTransGen.single ⟨hd, S, fun ω x => ?_, fun _ _ _ _ _ => by rwa [h.UpperStack, h'.UpperStack]⟩
+  refine Relation.ReflTransGen.single ⟨hd, S, fun ω x => ?_, fun _ _ _ _ _ => by rwa [h.totalWeight_eq_w0, h'.totalWeight_eq_w0]⟩
   rw [Finset.sum_eq_single (φ' ω) (fun x' _ hx' => by rw [h'.zero ω x' hx', mul_zero]) (by simp), h'.one, mul_one]
   by_cases hx : x = φ ω
   · rw [hx, h.one]
@@ -77,12 +77,12 @@ theorem mul (h : IsDeterministic e φ) (h' : IsDeterministic f ψ) :
     exacts [h.wt l x, h'.wt l x]
 
 theorem attach2 [Fintype A] (h : IsDeterministic e φ) {Q : Type} [Fintype Q] (M : Q → Type) [∀ p, Fintype (M p)]
-    (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) : IsDeterministic (e.attach2 M component2 q) fun ω =>
-        Sum.rec (φ ω) fun p => component2 p ω where
+    (labelMap : ∀ p, A → M p) (q : Q → EuclideanPlane) : IsDeterministic (e.attach2 M labelMap q) fun ω =>
+        Sum.rec (φ ω) fun p => labelMap p ω where
   one ω := (ite_eq_left fun _ => rfl).trans (h.one ω)
   zero ω z hz := by
     by_contra hn
-    simp only [Compatibility.attach2, ite_eq_right_iff, Classical.not_imp] at hn
+    simp only [WeightedTensorFamily.attach2, ite_eq_right_iff, Classical.not_imp] at hn
     refine hz (funext fun l => ?_)
     rcases l with l | p
     · exact congrFun (h.eq_of_tensor_ne_zero hn.2) l
@@ -94,7 +94,7 @@ theorem attach2 [Fintype A] (h : IsDeterministic e φ) {Q : Type} [Fintype Q] (M
 end IsDeterministic
 
 theorem partition_sample_deterministic (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath BinaryIndex) (E : Finset ℝ) :
-    IsDeterministic (breakpointConfig I j x E) fun ω => Option.rec ω fun e => ω.component2 (x e) where
+    IsDeterministic (breakpointConfig I j x E) fun ω => Option.rec ω fun e => ω.classWord (x e) where
   one _ := ite_eq_left ⟨rfl, fun _ => rfl⟩
   zero ω z hz := ite_eq_right fun h => hz (funext fun l => by
     rcases l with _ | e
@@ -109,19 +109,19 @@ theorem coordinate_model_deterministic {q : ℕ} (n : Fin q → ℕ) (j : ℕ) (
     exacts [h.1, h.2 i])
   wt _ _ := rfl
 
-def MutuallyComparable [Fintype A] (e e' : Compatibility A) : Prop := e.IsAttachRefinement e' ∧ e'.IsAttachRefinement e
+def AttachEquiv [Fintype A] (e e' : WeightedTensorFamily A) : Prop := e.IsAttachRefinement e' ∧ e'.IsAttachRefinement e
 
-theorem MutuallyComparable.up [Fintype A] {e e' : Compatibility A} (h : MutuallyComparable e e') (c : ℝ) :
-    MutuallyComparable (e.up c) (e'.up c) :=
+theorem AttachEquiv.up [Fintype A] {e e' : WeightedTensorFamily A} (h : AttachEquiv e e') (c : ℝ) :
+    AttachEquiv (e.up c) (e'.up c) :=
   ⟨h.1.up c, h.2.up c⟩
 
-theorem MutuallyComparable.mul [Fintype A] [Fintype B] {e e' : Compatibility A} {f f' : Compatibility B} (h :
-    MutuallyComparable e e') (h' : MutuallyComparable f f') :
-    MutuallyComparable (e.mul f) (e'.mul f') := ⟨h.1.mul h'.1, h.2.mul h'.2⟩
+theorem AttachEquiv.mul [Fintype A] [Fintype B] {e e' : WeightedTensorFamily A} {f f' : WeightedTensorFamily B} (h :
+    AttachEquiv e e') (h' : AttachEquiv f f') :
+    AttachEquiv (e.mul f) (e'.mul f') := ⟨h.1.mul h'.1, h.2.mul h'.2⟩
 
-theorem matrix_ex_eq_of_mutual_comparison [Fintype A] {ι κ : Type} [Fintype ι] [Fintype κ] (F : Flat) {s G : ℝ} (hG : 0 < G)
-    {b b' : κ → Compatibility A} {a a' : ι → Compatibility A} (hb : ∀ k, MutuallyComparable (b k) (b' k)) (ha : ∀ i,
-        MutuallyComparable (a i) (a' i))
+theorem matrix_ex_eq_of_attach_equiv [Fintype A] {ι κ : Type} [Fintype ι] [Fintype κ] (F : Flat) {s G : ℝ} (hG : 0 < G)
+    {b b' : κ → WeightedTensorFamily A} {a a' : ι → WeightedTensorFamily A} (hb : ∀ k, AttachEquiv (b k) (b' k)) (ha : ∀ i,
+        AttachEquiv (a i) (a' i))
     (m : Matrix κ ι ℚ) : (matrixPair s b a m).ex F G = (matrixPair s b' a' m).ex F G :=
   le_antisymm (ex_le_of_refines F hG (fun k => (hb k).1) (fun i => (ha i).1) m)
     (ex_le_of_refines F hG (fun k => (hb k).2) (fun i => (ha i).2) m)

@@ -8,7 +8,7 @@ import P.Arithmetic.D.DegreeTransferReductionStatementsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.PrimeTransferConsequences
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem transfer_of_transformed_approximation : WittCenteringReduction := by
   intro _ _ hT

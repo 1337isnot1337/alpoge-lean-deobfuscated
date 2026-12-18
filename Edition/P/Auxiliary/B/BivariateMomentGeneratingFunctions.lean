@@ -1,7 +1,7 @@
 /- Reading edition
-Uses analytic continuation to establish uniqueness from positive quadrant moment
-generating functions under exponential integrability and computes the transform of a
-Gaussian pair.
+Shows finite measures on ℝ agree from interlaced tails, and probability ν, finite γ
+on ℝ × ℝ with all exponential moments agree if bivariateMgf matches for s, t > 0 by
+analytic continuation. Proves exponential moments and bivariateMgf for gaussianPair.
 -/
 
 module

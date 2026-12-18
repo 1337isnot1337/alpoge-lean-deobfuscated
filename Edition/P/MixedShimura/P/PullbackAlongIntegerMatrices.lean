@@ -8,7 +8,7 @@ import P.MixedShimura.S.SymplecticOrthogonalComplementEstimates
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r r' : ℕ}
@@ -164,7 +164,7 @@ theorem compatible_pull (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPull
   obtain ⟨a1, -, -, a2, -⟩ := (hPullCompat g r).2.2 T h.1
   rw [((hPullCompat g r').2.2 _ (pull_mem_and_coordinates D base_ad_cube_mul_vec h.1).1).2.2.2.1 _ (pullLie_parabolic D m1 h.2.1), generic_algebra_pull D m1 base_ad_cube_mul_vec hPullData hPullCompat h.1]
   exact pull_le_normalizer_of_le_normalizer D m1 h.2.1 a1.2.1 ((a2 _ h.2.1).1 h)
-theorem pull_image_subset_orbit (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (hT : T ∈ siegelBlockMatrices g r) : pull D '' scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ scheme_bound_of_auxiliary_inputs (bracket2 D 𝔩) (pull D T) := by
+theorem pull_image_subset_orbit (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (hT : T ∈ siegelBlockMatrices g r) : pull D '' lieLocus 𝔩 T ⊆ lieLocus (bracket2 D 𝔩) (pull D T) := by
   rintro _ ⟨T', h, rfl⟩
   obtain ⟨v, S, e1, e2⟩ := graph_subgroup_pull D base_ad_cube_mul_vec hPullData hT
   obtain ⟨v', S', hvSpec, hSSpec⟩ := graph_subgroup_pull D base_ad_cube_mul_vec hPullData h.1
@@ -175,7 +175,7 @@ theorem pull_image_subset_orbit (base_ad_cube_mul_vec : MixedCoordinateStatement
   exact blocks_mem_pullLie D this
 
 theorem pull_orbit_subset_and_dim_drop (l1 : coefficientNorm2) (exists_singleton_norm_lower_bound : Siegel2.hCoordBounds) (hLocalUnif2 : LocalUniformization) (minLie : MinimalLieDomainProperties) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement) (hAdmissible42 : UnipotentDecompositionStatement) (h : TorsionMatrixCompatibility 𝔩 T)
-    (hw : lowerRightBlock2 g r ∈ partner T) : scheme_bound_of_auxiliary_inputs (bracket2 D 𝔩) (pull D T) ⊆ pull D '' scheme_bound_of_auxiliary_inputs 𝔩 T ∧ ∀ 𝔢 : Sub r, modular_uniform_below_budget g 𝔢 ≤ 𝔩 →
+    (hw : lowerRightBlock2 g r ∈ partner T) : lieLocus (bracket2 D 𝔩) (pull D T) ⊆ pull D '' lieLocus 𝔩 T ∧ ∀ 𝔢 : Sub r, modular_uniform_below_budget g 𝔢 ≤ 𝔩 →
       (∀ S ∈ 𝔢, Dᵀ * S * D = 0) → hFinMod (bracket2 D 𝔩) (pull D T) + Module.finrank ℚ 𝔢 ≤ hFinMod 𝔩 T := by
   have hp := h.2.1
   have h' := compatible_pull D m1 base_ad_cube_mul_vec hPullData hPullCompat h
@@ -203,22 +203,22 @@ theorem pull_orbit_subset_and_dim_drop (l1 : coefficientNorm2) (exists_singleton
   have f1 : weight_polynomial_matrix_bound (bracket2 D 𝔩) ≤ _ := fun _ h => (dec ((mem_vectorPart_iff m1).1 h)).2.1
   have f2 : two_pow_mono (bracket2 D 𝔩) ≤ _ := fun _ h => (dec ((mem_symPart_iff m1).1 h)).2.2
   let ad := LinearMap.mulLeft ℝ (hcLe2 (tau2 T)) - LinearMap.mulRight ℝ (hcLe2 (tau2 T))
-  have hInfLe : project2 (projection_zero_of_neg_eigenvector (bracket2 D 𝔩)) ⊓ lower_left_trace_eq_zero (tau2 T) ≤ project2 (projection_zero_of_neg_eigenvector 𝔩) := fun Y hY => by
-    have k1_2 : ad Y ∈ project2 (projection_zero_of_neg_eigenvector 𝔩) := map_mem_of_mem_scalar_extension (U := (projection_zero_of_neg_eigenvector (bracket2 D 𝔩)).toSubmodule) _ ad (fun a ha => by
+  have hInfLe : project2 (baseBlockLieSubalgebra (bracket2 D 𝔩)) ⊓ anticommutingSubmodule (tau2 T) ≤ project2 (baseBlockLieSubalgebra 𝔩) := fun Y hY => by
+    have k1_2 : ad Y ∈ project2 (baseBlockLieSubalgebra 𝔩) := map_mem_of_mem_scalar_extension (U := (baseBlockLieSubalgebra (bracket2 D 𝔩)).toSubmodule) _ ad (fun a ha => by
       obtain ⟨c, hc⟩ := (dec ((mem_levi_iff m1 h'.2.1).1 ha)).1
       refine map_mem_of_mem_scalar_extension (U := (Siegel2.partner (tau2 T)).toSubmodule) _ (LinearMap.mulRight ℝ (realMatrix a) - LinearMap.mulLeft ℝ (realMatrix a))
         (fun x hx => ?_) _ ((hLocalUnif2 g).2.2.2.2 _ h.1.2).1.2.2
       have k2 := (mem_levi_iff m1 a1.2.1).1 ((hDecomp hw).ge hx)
       have hLower8 := (𝔩.mem_normalizer_iff _).1 (hn k2) _ hc
       rw [lie_bracket_lie_block _ _ _ _ _ _ m1 (symplectic_lie_and_symm_of_block_condition m1 (a1.2.1 _ k2)).1 (symplectic_lie_and_symm_of_block_condition m1 (hp _ hc)).1] at hLower8
-      have hSquareNeg := to_real_mem_scalar_extension (K := (projection_zero_of_neg_eigenvector 𝔩).toSubmodule) ((mem_levi_iff m1 hp).2 (components_mem_of_grading_normalizes m1 hp (hn hw) hLower8).1)
+      have hSquareNeg := to_real_mem_scalar_extension (K := (baseBlockLieSubalgebra 𝔩).toSubmodule) ((mem_levi_iff m1 hp).2 (components_mem_of_grading_normalizes m1 hp (hn hw) hLower8).1)
       rw [realMatrix_eq_linear, map_sub, ← realMatrix_eq_linear, ← realMatrix_eq_linear, rat_to_real_matrix_mul, rat_to_real_matrix_mul] at hSquareNeg
       exact hSquareNeg) Y hY.1
-    have k2 : ad (ad Y) ∈ project2 (projection_zero_of_neg_eigenvector 𝔩) := map_mem_of_mem_scalar_extension (U := (projection_zero_of_neg_eigenvector 𝔩).toSubmodule) _ ad hFirstComp.2.2 _ k1_2
+    have k2 : ad (ad Y) ∈ project2 (baseBlockLieSubalgebra 𝔩) := map_mem_of_mem_scalar_extension (U := (baseBlockLieSubalgebra 𝔩).toSubmodule) _ ad hFirstComp.2.2 _ k1_2
     have hLower8 : Y * hcLe2 (tau2 T) = -(hcLe2 (tau2 T) * Y) := eq_neg_of_add_eq_zero_right hY.2
     have hSquareNeg : ∀ Z, hcLe2 (tau2 T) * (hcLe2 (tau2 T) * Z) = -Z := fun Z => by
       rw [← Matrix.mul_assoc, ((l1 g).1 _ hFirstComp.1).1, neg_one_mul]
-    refine Set.mem_of_eq_of_mem ?_ ((project2 (projection_zero_of_neg_eigenvector 𝔩)).smul_mem (-4⁻¹) k2)
+    refine Set.mem_of_eq_of_mem ?_ ((project2 (baseBlockLieSubalgebra 𝔩)).smul_mem (-4⁻¹) k2)
     simp only [ad, LinearMap.sub_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply, mul_sub, sub_mul, mul_assoc,
       hLower8, hSquareNeg, mul_neg, neg_mul]
     module
@@ -246,7 +246,7 @@ theorem pull_orbit_subset_and_dim_drop (l1 : coefficientNorm2) (exists_singleton
     · rw [pull, hFirstWitness, y2, hSecondWitness, Matrix.add_mul, Matrix.mul_add, Matrix.add_mul, show x * realMatrix D = lowerUnit X - _ from ex,
         show (local_rules (realMatrix D))ᵀ * y * local_rules (realMatrix D) = hSignSq X - _ from hyEq, add_sub_cancel, add_sub_cancel]
       exact ((base_ad_cube_mul_vec g r').1 X x0).1
-  · have hDimLe11 : Siegel2.hFinMod (projection_zero_of_neg_eigenvector (bracket2 D 𝔩)) (tau2 T) ≤ Siegel2.hFinMod (projection_zero_of_neg_eigenvector 𝔩) (tau2 T) :=
+  · have hDimLe11 : Siegel2.hFinMod (baseBlockLieSubalgebra (bracket2 D 𝔩)) (tau2 T) ≤ Siegel2.hFinMod (baseBlockLieSubalgebra 𝔩) (tau2 T) :=
       Nat.div_le_div_right (Submodule.finrank_mono (le_inf hInfLe inf_le_right))
     have k1_2 := (Submodule.finrank_mono f1).trans (Submodule.finrank_map_le _ _)
     have k2 := Submodule.finrank_mono f2
@@ -258,8 +258,8 @@ theorem pull_orbit_subset_and_dim_drop (l1 : coefficientNorm2) (exists_singleton
     rw [LinearMap.range_domRestrict] at hLower8
     linarith [(add_le_add k2 hSquareNeg).trans_eq hLower8]
 
-theorem pullLie_conj_unipotent (rho_inv_mul_rho : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm) (hp : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) (c : HasBoundedDuplicationModel (group_compatibility_of_lifts 1 b s) 𝔩 𝔪) :
-    ∀ A ∈ bracket2 D 𝔩, group_compatibility_of_lifts 1 (b * D) (Dᵀ * s * D) * A * (group_compatibility_of_lifts 1 (b * D) (Dᵀ * s * D))⁻¹ ∈ bracket2 D 𝔪 := fun A hA => by
+theorem pullLie_conj_unipotent (rho_inv_mul_rho : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm) (hp : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) (c : HasBoundedDuplicationModel (jacobiBlockMatrix 1 b s) 𝔩 𝔪) :
+    ∀ A ∈ bracket2 D 𝔩, jacobiBlockMatrix 1 (b * D) (Dᵀ * s * D) * A * (jacobiBlockMatrix 1 (b * D) (Dᵀ * s * D))⁻¹ ∈ bracket2 D 𝔪 := fun A hA => by
   obtain ⟨t, a, v, S, h, rfl⟩ := (mem_pull_lie_iff D m1 hp).1 hA
   have ha := (symplectic_lie_and_symm_of_block_condition m1 (hp _ h)).1
   rw [c, unipotent_conj_blocks rho_inv_mul_rho (one_mem _) b hs t ha] at h
@@ -268,7 +268,7 @@ theorem pullLie_conj_unipotent (rho_inv_mul_rho : JacobiGroupLiftStatement) (b :
   simp only [inv_one, Matrix.one_mul, Matrix.mul_one, ← Matrix.mul_assoc a, pairing_mul_right, Matrix.mul_sub, Matrix.sub_mul,
     Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
 theorem pull_action_unipotent (routing_lower_bound : GramDeterminantBounds) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (b : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm)
-    (hT : T ∈ siegelBlockMatrices g r) : pull D (rationalSymplecticAction (group_compatibility_of_lifts 1 b s) T) = rationalSymplecticAction (group_compatibility_of_lifts 1 (b * D) (Dᵀ * s * D)) (pull D T) := by
+    (hT : T ∈ siegelBlockMatrices g r) : pull D (rationalSymplecticAction (jacobiBlockMatrix 1 b s) T) = rationalSymplecticAction (jacobiBlockMatrix 1 (b * D) (Dᵀ * s * D)) (pull D T) := by
   obtain ⟨c0, c1, c2, hCoeffBounds4⟩ := pull_mem_and_coordinates D base_ad_cube_mul_vec hT
   obtain ⟨a1, a2, a3⟩ := translation_action_coordinates routing_lower_bound m1 base_ad_cube_mul_vec hT b hs
   obtain ⟨b1, b2, hExistsRelation⟩ := translation_action_coordinates routing_lower_bound m1 base_ad_cube_mul_vec c0 (b * D) (transpose_mul_mul_is_symm D hs)
@@ -294,7 +294,7 @@ theorem estimates_of_local_uniformization (l1 : coefficientNorm2) (routing_lower
   have pq' := lift_isLowFixing rho_inv_mul_rho (one_mem _) (b * D) (transpose_mul_mul_is_symm D hs)
   obtain ⟨𝔪, c⟩ := exists_conj_image (det_isUnit_of_lowFixing hPq) 𝔩
   obtain ⟨a1, -, a2, a3⟩ := ((hAuxBound24 g r _ hPq).2.2.2 _ _ c).2.2 T hT
-  have c' : HasBoundedDuplicationModel (group_compatibility_of_lifts 1 (b * D) (Dᵀ * s * D)) (bracket2 D 𝔩) (bracket2 D 𝔪) := fun A => ⟨pullLie_conj_unipotent D m1 rho_inv_mul_rho b hs h.2.1 c A, fun hA => by
+  have c' : HasBoundedDuplicationModel (jacobiBlockMatrix 1 (b * D) (Dᵀ * s * D)) (bracket2 D 𝔩) (bracket2 D 𝔪) := fun A => ⟨pullLie_conj_unipotent D m1 rho_inv_mul_rho b hs h.2.1 c A, fun hA => by
     have := pullLie_conj_unipotent D m1 rho_inv_mul_rho (-b) hs.neg (a1 h).2.1 (unipotent_inv rho_inv_mul_rho b s ▸ lie_conjugacy_inv (det_isUnit_of_lowFixing hPq) c) _ hA
     rwa [Matrix.neg_mul, Matrix.mul_neg, Matrix.neg_mul, ← unipotent_inv rho_inv_mul_rho, nonsing_inv_nonsing_inv _ (det_isUnit_of_lowFixing pq'),
       Matrix.mul_assoc, nonsing_inv_mul_cancel_right _ _ (det_isUnit_of_lowFixing pq'),
@@ -312,4 +312,4 @@ theorem estimates_of_local_uniformization (l1 : coefficientNorm2) (routing_lower
   rw [pull_action_unipotent D m1 routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec hPullData b hs hY.1] at e1
   exact ⟨Y, hY, by rw [← can _ (pull_mem_and_coordinates D base_ad_cube_mul_vec hY.1).1, e1, can X hX.1]⟩
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

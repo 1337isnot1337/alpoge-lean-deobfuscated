@@ -48,7 +48,7 @@ theorem joint_vertex_score_le_steps_add_tail (d : DegreeTheory A) (E : Arithmeti
     rw [Finset.mem_range] at hi
     have hte := shift_level_eq_sub E h₀ s ((N : ℤ) - t) (e := 3 * sg + 1) (i := i) (by omega)
     have hDegreeAux := map_eval_row_sections_eq_generic_fiber_step E h₀ hW hN t (e := 3 * sg + 1 - i) (by omega)
-    simp only [cellClosure, ArithmeticModel.commutant_bound_of_pow_sub, hte, cast_coord_zero_eq_eval_row, hDegreeAux]
+    simp only [cellClosure, ArithmeticModel.mapIntMatrix, hte, cast_coord_zero_eq_eval_row, hDegreeAux]
     congr 2
     simp only [← hsg]
     push_cast [Nat.cast_sub (show i ≤ 3 * sg + 1 by omega)]

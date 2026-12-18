@@ -40,10 +40,10 @@ def profileFamilyStatement : Prop :=
       ∀ (q : ℕ) [NeZero q], x ^ 2 ≤ Real.log q → Real.log q ≤ x ^ 3 →
       ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (h : ℝ), FinitePlace2 c B x sc h →
       ∀ J : ∀ α : Fin N × Fin n × Fin M,
-          w.VanishingWeights sc ((fun _ => q) α) (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) h η),
+          w.VanishingWeights sc ((fun _ => q) α) (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) h η),
         w.CombinedApproxBound J (x ^ a')
           (h * (∑ α : Fin N × Fin n × Fin M,
-              WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) η n 0 (levelCount2 β₀ η)) * Real.log q +
+              WeightSystem.wt (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) η n 0 (levelCount2 β₀ η)) * Real.log q +
             (N * n * M : ℕ) * h * n ^ 2 * (C * Real.log n + δ * Real.log x))
           (x ^ (-A))
 
@@ -68,10 +68,10 @@ def galoisProfileStatement : Prop :=
       ∀ (sc : InfiniteDepthScaling) (h : ℝ), FieldScaleHypotheses w c B x sc h → ∀ τ : L ≃ₐ[ℚ] L,
       ∀ (q : ℕ) [NeZero q], x ^ 2 ≤ Real.log q → Real.log q ≤ 2 * x ^ 2 →
       ∀ J : ∀ ν : Fin K ⊕ Fin auxCount4,
-          w.VanishingWeightsFamily sc ((fun _ => q) ν) fun τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L g g' τ ν τ')) h η,
+          w.VanishingWeightsFamily sc ((fun _ => q) ν) fun τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (combineProfiles L g g' τ ν τ')) h η,
         conjugateBoxSumApprox w J (x ^ a')
           (h * (∑ ν : Fin K ⊕ Fin auxCount4, ∑ τ' : L ≃ₐ[ℚ] L,
-              WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L g g' τ ν τ')) η n 0 (levelCount2 β₀ η)) * Real.log q +
+              WeightSystem.wt (WeightSystem.indicatorBelow (combineProfiles L g g' τ ν τ')) η n 0 (levelCount2 β₀ η)) * Real.log q +
             K * h * n ^ 2 * (C * Real.log n + δ * Real.log x))
           (x ^ (-A))
 
@@ -105,7 +105,7 @@ def primeCorrelationStatement : Prop :=
       (∀ ν ν', ν ≠ ν' → matrixBlock ν = matrixBlock ν' → ∀ τ, (∃ j, ψ ν τ j ≠ 0) → (∃ j, ψ ν' τ j ≠ 0) →
         (start ν : ℝ) * η + β₀ < start ν' * η ∨ (start ν' : ℝ) * η + β₀ < start ν * η) →
     ∀ D : ℝ, ∀ J : ∀ ν : Fin N, w.VanishingWeightsFamily sc ((fun _ => q) ν) fun τ' =>
-        WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K (start ν) (ψ ν τ'))) h η,
+        WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K (start ν) (ψ ν τ'))) h η,
       conjugateBoxSumApprox w J (x ^ a) D (x ^ (-A)) →
       ∑ b, primeShiftCorrelation (frobeniusShare L) K₀ (Real.log x) (bucketWeight L η matrixBlock start ψ b) ≤
         D / (h * x) - Real.log q * ∑ b, dampedMass (Real.log x) (bucketWeight L η matrixBlock start ψ b) +

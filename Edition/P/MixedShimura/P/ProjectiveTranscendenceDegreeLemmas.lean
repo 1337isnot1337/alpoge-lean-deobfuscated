@@ -15,7 +15,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open MvPolynomial
 
-theorem projTrdeg_eq_of_proportional {κ : Type} (K : Subfield ℂ) {x y : κ → ℂ} (h : Orthogonal2 x y) : growthRate K y = growthRate K x := by
+theorem projTrdeg_eq_of_proportional {κ : Type} (K : Subfield ℂ) {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : growthRate K y = growthRate K x := by
   obtain ⟨s, hs, rfl⟩ := h
   simp only [growthRate, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hs]
 theorem trdeg_ratios_le_projTrdeg (hR : hLambdaR) {κ : Type} [Fintype κ] (K : Subfield ℂ) {x : κ → ℂ} {c₀ : κ} (h : x c₀ ≠ 0) :
@@ -114,7 +114,7 @@ theorem exists_rational_basis_complex_indep (𝔲 : Sub r) : ∃ S : Fin (Module
       push_cast at this
       rw [this]; split_ifs <;> simp
     · simpa [local_rules, realMatrix, Matrix.sum_apply] using congrFun (congrFun e p.1) p.2
-theorem corner_mem_tangentImage {𝔲 : Sub r} {S : ReducedFourVertexData r ℚ} (h : S ∈ 𝔲) (T : CoordinateFamily (g + r)) : idempotent_combination_mul g (local_rules (realMatrix S)) ∈ eval_smul_of_homogeneous (modular_uniform_below_budget g 𝔲) T := by
+theorem corner_mem_tangentImage {𝔲 : Sub r} {S : ReducedFourVertexData r ℚ} (h : S ∈ 𝔲) (T : CoordinateFamily (g + r)) : idempotent_combination_mul g (local_rules (realMatrix S)) ∈ lieTangentSubspace (modular_uniform_below_budget g 𝔲) T := by
   refine Submodule.subset_span ⟨_, LieSubalgebra.subset_lieSpan ⟨S, h, rfl⟩, ?_⟩
   have : toC (fromBlocks 0 (reindex finSumFinEquiv finSumFinEquiv (fromBlocks 0 0 0 S)) 0 0 : MatrixFamily (g + r) ℚ) =
       fromBlocks 0 (idempotent_combination_mul g (local_rules (realMatrix S))) 0 0 := by

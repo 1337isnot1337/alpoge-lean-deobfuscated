@@ -8,26 +8,26 @@ import P.PureShimura.A.ArithmeticGroupCellStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm twistMatrix)
 open Transfer4 (Lower2)
 open E (ComplexSubfield)
 open GeometricPointStabilizers (hScaledBound DegreeCompatible IsTrivialModOnSubspace GradingRep absoluteConstsBounded DerivationTools CommensuratesWithLevel IsAdmissibleIsogenyFamily IsSeparatedSet uniformLevelBound)
-open hPowDiv2 (hMem8 hPolar)
+open SubdataAndModularForms (hMem8 hPolar)
 open W (reindexRat realSquareMatrix)
 
 def IsCompatibleLadic {D : Datum2} {Γ : Type} [Group Γ] (ρ : Γ → ℕ → SquareMatrix D.n ℤ) {l : ℕ} [Fact l.Prime] (ϱ : Γ →* padicGL D.n l) : Prop :=
   ∀ g, ϱ g ∈ ProductExpansionNormBounds D.L l ∧ ∀ N : ℕ, 0 < N → RationalPeriodMap (padicVal l) ‖(N : ℚ_[l])‖ ((ϱ g).1 - height_mul2 _ (ρ g N))
 def TaggedLimitProperty : Prop := ∀ (D : Datum2) (Γ : Type) [Group Γ] ρ (l : ℕ) [Fact l.Prime] (v : Place2 l), DegreeCompatible D ρ → ∃ ϱ : Γ →* padicGL D.n l, IsCompatibleLadic ρ ϱ ∧
-  ∀ g, padicGLToComplex v (ϱ g) ∈ congruenceSubgroup3 D.L v.toVal 1 ∧ ∀ U, (IsTrivialModOnSubspace U (ρ g) → ∀ a ∈ degreeBlock U, padicGLToComplex v (ϱ g) ∈ smul_up_eq_self a) ∧
+  ∀ g, padicGLToComplex v (ϱ g) ∈ congruenceSubgroup3 D.L v.toVal 1 ∧ ∀ U, (IsTrivialModOnSubspace U (ρ g) → ∀ a ∈ degreeBlock U, padicGLToComplex v (ϱ g) ∈ vecStabilizer a) ∧
     (IsModularlyIntertwined (ρ g) U U → ∀ a ∈ degreeBlock U, (padicGLToComplex v (ϱ g)).1 *ᵥ a ∈ degreeBlock U) ∧ ∀ (D' : Datum2) ρ' (rhoPrime : Γ →* padicGL D'.n l) β, IsCompatibleLadic ρ' rhoPrime →
       LinearGroup.congruentIntertwinerOn (ρ g) (ρ' g) U β β → ∀ a ∈ degreeBlock U, (padicGLToComplex v (rhoPrime g)).1 *ᵥ hMem8 β *ᵥ a = hMem8 β *ᵥ (padicGLToComplex v (ϱ g)).1 *ᵥ a
 def absoluteGaloisGroup {D D' : Datum2} (i : Support2 D D') {Γ : Type} [Group Γ] (ρ : Γ → ℕ → SquareMatrix D.n ℤ) (ρ' : Γ → ℕ → SquareMatrix D'.n ℤ) : Prop := DegreeCompatible D ρ ∧
   ((∀ g, IsTrivialModOnSubspace i.𝔱 (ρ g)) ∨ (∀ g, IsTrivialModOnSubspace i.tPrime (ρ g)) ∨ (DegreeCompatible D' ρ' ∧
     ∀ g, IsModularlyIntertwined (ρ g) i.U i.U ∧ IsTrivialModOnSubspace (hScaledBound D i.U i.t) (ρ g) ∧ LinearGroup.congruentIntertwinerOn (ρ g) (ρ' g) i.U i.β i.β))
 def galoisStabilizer {D D' : Datum2} {i : Support2 D D'} {c q : ℕ} {s : BoundedReductionData i c q} (τ : SeparationBoundData s) (l : pairConsistencyIndicator) : Subgroup (GL (Fin D.n) ℂ) :=
-  G D.L ℂ ⊓ genericFiberMap (Set.range fun σ : ℂ ≃+* ℂ => i.e.map σ) ⊓ (⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), smul_up_eq_self a) ⊓ filtrationApproxSubgroup D.L (τ.v l).toVal τ.h (τ.r l)
+  G D.L ℂ ⊓ genericFiberMap (Set.range fun σ : ℂ ≃+* ℂ => i.e.map σ) ⊓ (⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), vecStabilizer a) ⊓ filtrationApproxSubgroup D.L (τ.v l).toVal τ.h (τ.r l)
 def BoundedIndexPreimageSubgroup : Prop := ForAllPeriodSetups fun C D _ i _ _ s => ∀ τ : SeparationBoundData s, ∀ l ∈ τ.𝓛, ∀ (Γ : Type) [Group Γ] ρ ρ' (ϱ : Γ →* padicGL D.n l), absoluteGaloisGroup i ρ ρ' →
   IsCompatibleLadic ρ ϱ → let Γ₁ := (galoisStabilizer τ l).comap ((padicGLToComplex (τ.v l)).comp ϱ); Γ₁.index ≠ 0 ∧ Γ₁.index ≤ C
 def DeepCongruenceInPGroup : Prop := forAllGenerators fun _ D _ _ _ _ _ τ _ C _ q₁ κ => ∀ l ∈ τ.𝓛, ∀ k ∈ congruenceSubgroup3 D.L (padicVal l) (l.1 ^ (C * q₁.factorization l))⁻¹,
@@ -51,24 +51,24 @@ def ThetaAnalyticContinuation : Prop := ∀ n, ∃ c : ℕ, ∀ D : Datum2, D.n 
 section
 variable {D D' : Datum2} {i : Support2 D D'} {c q c₁ C C' q₁ : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s} (κ : LiftedCellData τ c₁ C C' q₁)
 def LiftedCellData.x' : Vec2 κ.D₁.n ℝ := reindexRat (height_mul2 ℚ κ.b.ι) i.x'
-def LiftedCellData.shift_invariant_of_le (q₂ : ℕ) (a : FiniteGrowthAlgebra κ.D₁.n) : Prop := a ∈ Q κ.D₁ ∧ 0 < q₂ ∧ ∀ l : pairConsistencyIndicator, (l ∉ τ.𝓛 → Control (padicVal l) ‖(q₂ : ℚ_[l])‖⁻¹ (shiftedCoordEval l a)) ∧
+def LiftedCellData.HasLocalCellControl (q₂ : ℕ) (a : FiniteGrowthAlgebra κ.D₁.n) : Prop := a ∈ Q κ.D₁ ∧ 0 < q₂ ∧ ∀ l : pairConsistencyIndicator, (l ∉ τ.𝓛 → Control (padicVal l) ‖(q₂ : ℚ_[l])‖⁻¹ (shiftedCoordEval l a)) ∧
   (l ∈ τ.𝓛 → ∃ k ∈ κ.g.P l, (k * κ.g.t l)⁻¹ * shiftedCoordEval l a ∈ κ.g.K' l)
 def LiftedCellData.AnnihilatesBlocks (A : SquareMatrix κ.D₁.n ℚ) : Prop := ∀ j, ad D.L ℂ (s.R'.z j) * i.e ≠ 0 → ∀ a ∈ degreeBlock i.tPrime,
   (s.R'.π j * κ.b.J' * hMem8 A * κ.b.J) *ᵥ a = 0
 end
-def TraceProjectionValuationBound : Prop := forAllGenerators fun k D _ i _ _ s τ _ _ _ q₁ κ => ∀ q₂ a a', κ.shift_invariant_of_le q₂ a → κ.shift_invariant_of_le q₂ a' → ∀ j, s.R'.z j ∈ lo D.L (-τ.hw) (-1) →
+def TraceProjectionValuationBound : Prop := forAllGenerators fun k D _ i _ _ s τ _ _ _ q₁ κ => ∀ q₂ a a', κ.HasLocalCellControl q₂ a → κ.HasLocalCellControl q₂ a' → ∀ j, s.R'.z j ∈ lo D.L (-τ.hw) (-1) →
   ∀ l ∈ τ.𝓛, ∀ σ : ℂ ≃+* ℂ, let ξ := (τ.v l).ν (σ (s.R'.π j * κ.b.J' * hMem8 (a * a'⁻¹).1 * κ.b.J * (1 - ∑ j, s.R'.π j) * κ.b.J' *
       hMem8 (a * a'⁻¹)⁻¹.1 * κ.b.J).trace * q₁ ^ k)
     ξ ≤ l.1 ^ (8 * τ.a l) ∧ ((¬ ∃ ρ, (τ.v l).IsProductDecomp ρ ∧ IsRelated2 i.F σ ρ) → ξ ≤ 1 ∧
       (IsRelated2 (s.L ⊔ s.L') σ (.refl ℂ) → ξ ≤ max (τ.r l) (l.1 ^ τ.a l)⁻¹))
-def ua_mem_univ : Prop := forAllGenerators fun k _ _ i c _ _ τ _ _ _ q₁ κ => 20 * c ^ 6 ≤ Module.finrank ℚ i.F → ∀ (q₂ H : ℕ) a a', κ.shift_invariant_of_le q₂ a → κ.shift_invariant_of_le q₂ a' →
+def BlockAnnihilationCriterion : Prop := forAllGenerators fun k _ _ i c _ _ τ _ _ _ q₁ κ => 20 * c ^ 6 ≤ Module.finrank ℚ i.F → ∀ (q₂ H : ℕ) a a', κ.HasLocalCellControl q₂ a → κ.HasLocalCellControl q₂ a' →
   weightedProductSum κ.D₁ κ.x' (a * a'⁻¹) ≤ H → (q₁ + q₂ + H) ^ k < τ.N → κ.AnnihilatesBlocks (a * a'⁻¹).1
 def BoundedSubdatumReduction : Prop := forAllGenerators fun k _ _ i _ _ _ _ _ _ _ _ κ => ∀ N : ℕ, 0 < N →
   {A | ∃ d ∈ Q κ.D₁, Lower2 N d.1 ∧ κ.AnnihilatesBlocks d.1 ∧ A = hMem8 d⁻¹.1 * κ.b.J * i.e}.encard ≤ ((2 * N.divisors.card) ^ k : ℕ)
-def FrobeniusProjectiveFiltration : Prop := forAllGenerators fun k _ _ _ _ _ _ _ _ _ _ q₁ κ => ∀ (q₂ : ℕ) a y y', κ.shift_invariant_of_le q₂ a → y' = a.1 *ᵥ matrixCentralizer y →
+def FrobeniusProjectiveFiltration : Prop := forAllGenerators fun k _ _ _ _ _ _ _ _ _ _ q₁ κ => ∀ (q₂ : ℕ) a y y', κ.HasLocalCellControl q₂ a → y' = a.1 *ᵥ matrixCentralizer y →
   IsNilpotent (ad κ.D₁.L ℚ y') → κ.AnnihilatesBlocks (ad κ.D₁.L ℚ y') → (q₁ + q₂) ^ k * hPolar κ.D₁ κ.x' (countable_algebraicClosure_rat y') < 1 → y = 0
 def ModelTransitionBounds : Prop := forAllGenerators fun k _ _ i c _ _ τ _ _ _ q₁ κ => 20 * c ^ 6 ≤ Module.finrank ℚ i.F → ∀ (E Z r : ℕ) (R R' : Finset _), R' ⊆ R →
   κ.g.SeparatedByPoints R' → (q₁ + E) ^ k < τ.N → (q₁ + E) ^ k ≤ Z → r * ((q₁ + E) * i.N.divisors.card) ^ k ≤ R'.card →
   DerivationTools κ.g.Γ κ.M (κ.b.translateWitt R) i.p i.p' E Z r i.x'
-def levelBoundFromInputs : Prop := ∀ S, hPowDiv2.ModelProjectiveEmbeddingBounds S → boundedAbelianFrameLift → conductorBoundStatement → liftedCellExistsStatement → cellCountingStatement → cellOrbitBoundStatement → AdmissibleFamilyFromBasis → BoundedIndexPreimageSubgroup → ModularImageFiniteIndex → ModelTransitionBounds → divisorCountBounds → uniformLevelBound
-end PureShimura2.hEAux7
+def levelBoundFromInputs : Prop := ∀ S, SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → boundedAbelianFrameLift → conductorBoundStatement → liftedCellExistsStatement → cellCountingStatement → cellOrbitBoundStatement → AdmissibleFamilyFromBasis → BoundedIndexPreimageSubgroup → ModularImageFiniteIndex → ModelTransitionBounds → divisorCountBounds → uniformLevelBound
+end PureShimura2.PadicLevelBounds

@@ -8,7 +8,7 @@ import P.SpecialPoints.U.UniformUnitriangularBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hTLarge2
+namespace PureShimuraBounds2.LocalizedEtaleBounds
 open PureShimura2 PureShimura2.BinaryPolynomial2 PureShimura2.BinaryPolynomial2.W Matrix PureShimura2.L PureShimuraBounds2.K
 open PureShimura2.Lie (monoElt)
 
@@ -48,12 +48,12 @@ theorem lie_lattice_valuation_bound (s : Sc) [CompatibleData valuationOrder s] {
   repeat' refine valuation_condition_and ?_ ?_
   all_goals exact IsBoundedDefinable.up inferInstance (by decide)
 
-theorem iterated_bound_of_ground_relation (adjugateTracePairing : valuationEquivalenceExtension) {F : ℕ → ℕ} (g : GroundRelation F) : BoundedGenericLift2 (hxPolar F) := fun _ _ _ _ _ _ _ b => have := adjugateTracePairing.scaleOfGrowthBound g b; lie_lattice_valuation_bound (scaleOfGrowthBound g b)
+theorem iterated_bound_of_ground_relation (adjugateTracePairing : valuationEquivalenceExtension) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : BoundedGenericLift2 (hxPolar F) := fun _ _ _ _ _ _ _ b => have := adjugateTracePairing.scaleOfGrowthBound g b; lie_lattice_valuation_bound (scaleOfGrowthBound g b)
 theorem valuation_bound_ack_ninety_nine (adjugateTracePairing : valuationEquivalenceExtension) : BoundedGenericLift2 (A 99) := fun _ _ _ _ _ _ _ b => have := adjugateTracePairing.hcLe3 b; lie_lattice_valuation_bound (hcLe3 b)
-theorem hLocNe (hCore14 : ToralNormalizerStability) (v2 : ValuationDenominatorBound) (adjugateTracePairing : valuationEquivalenceExtension) : jacobsonEtaleLiftsUnderLocalization (A 100) :=
+theorem hLocNe (hCore14 : ToralNormalizerStability) (v2 : ValuationDenominatorBound) (adjugateTracePairing : valuationEquivalenceExtension) : BoundedValuationDuality (A 100) :=
   (etaleLift_bound_of_genericLift hCore14 v2 (id_le_iterate 99) (valuation_bound_ack_ninety_nine adjugateTracePairing)).mono fun R => (Function.iterate_add_apply _ 1 99 R).ge
-theorem localized_etale_lifts_double_iterate (hCore14 : ToralNormalizerStability) (v2 : ValuationDenominatorBound) (adjugateTracePairing : valuationEquivalenceExtension) {F : ℕ → ℕ} (g : GroundRelation F) : jacobsonEtaleLiftsUnderLocalization (hxPolar (hxPolar F)) :=
+theorem localized_etale_lifts_double_iterate (hCore14 : ToralNormalizerStability) (v2 : ValuationDenominatorBound) (adjugateTracePairing : valuationEquivalenceExtension) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : BoundedValuationDuality (hxPolar (hxPolar F)) :=
   jacobson_etale_lifts_localize hCore14 v2 ⟨g.mono.iterate 99, fun R => (g.le R).trans (Function.id_le_iterate_of_id_le (fun x =>
     (Function.id_le_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) 9 x).trans (g.le x)) 98 _)⟩ (iterated_bound_of_ground_relation adjugateTracePairing g)
 
-end PureShimuraBounds2.hTLarge2
+end PureShimuraBounds2.LocalizedEtaleBounds

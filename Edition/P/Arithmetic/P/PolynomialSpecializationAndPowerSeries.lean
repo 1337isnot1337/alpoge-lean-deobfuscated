@@ -58,13 +58,13 @@ theorem derivative_aeval_prepend_X {R : Type} [CommRing R] [i₂ : Algebra ℤ (
     | zero => simp [hp, Polynomial.derivative_mul, Derivation.leibniz, pderiv_X]; ring
     | succ k => simp [hp, Polynomial.derivative_mul, Derivation.leibniz, pderiv_X]; ring
 
-theorem val_eq_aeval_val_x (hC : SignedPolynomialCorrectness) {R : Type} [CommRing R] [i : Algebra ℤ R] (x : ℕ → R) (p : SearchProcedure2) :
-    p.val x = aeval x (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) p) := by
+theorem val_eq_aeval_val_x (hC : SignedPolynomialCorrectness) {R : Type} [CommRing R] [i : Algebra ℤ R] (x : ℕ → R) (p : SignedPolynomialCode) :
+    p.val x = aeval x (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p) := by
   obtain rfl : i = Ring.toIntAlgebra R := Subsingleton.elim _ _
   exact (hC p p).2.2.2.2.2.1 R x
 
-theorem derivative_val_x_eq_pderiv (hC : SignedPolynomialCorrectness) (p : SearchProcedure2) (l : ℕ) :
-    SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (p.partialDerivative l) = pderiv l (SearchProcedure2.val X p) :=
+theorem derivative_val_x_eq_pderiv (hC : SignedPolynomialCorrectness) (p : SignedPolynomialCode) (l : ℕ) :
+    SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (p.partialDerivative l) = pderiv l (SignedPolynomialCode.val X p) :=
   (hC p p).2.2.2.1 l
 
 theorem aeval_prepend_select_eq_bind {R : Type} [CommRing R] [i₁ : Algebra ℤ R] (z : ℕ → R) (i : ℕ)

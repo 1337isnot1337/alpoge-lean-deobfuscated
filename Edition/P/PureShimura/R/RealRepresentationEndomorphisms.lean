@@ -19,7 +19,7 @@ open Siegel2 (MatrixFamily toR intToRat hcLe2)
 open E (ComplexSubfield)
 open AdicBranch (IsIntegralAutomorph)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
-variable {n g : ℕ} {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {n g : ℕ} {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {i : MatrixFamily g ℚ}
 
 lemma rep_map_linearFunctional {K : Type} [Field K] [CharZero K] (φ : K →ₗ[ℚ] ℚ) (x : Vec2 D.n K) : (guardedPhi ρ K x).map φ = ρ (φ ∘ x) := by
   conv_rhs => rw [pi_eq_sum_univ' (φ ∘ x), map_sum]
@@ -142,7 +142,7 @@ def intCastVec (R : Type) [CommRing R] (a : Vec2 n ℤ) : Vec2 n R := Int.castRi
 lemma ringHom_comp_intCast {R R' : Type} [CommRing R] [CommRing R'] (f : R →+* R') (a : Vec2 n ℤ) : f ∘ intCastVec R a = intCastVec R' a :=
   funext fun _ => map_intCast f _
 lemma ratCast_intVector_eq (a : Vec2 n ℤ) : permutationTags (countable_algebraicClosure_rat (matrixCentralizer a)) = intCastVec ℂ a := funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, matrixCentralizer, intCastVec]
-lemma complexSpan_le_iff {U : ShiftedBaseIndex n} {W : Submodule ℂ (Vec2 n ℂ)} : degreeBlock U ≤ W ↔ ∀ a, matrixCentralizer a ∈ U → intCastVec ℂ a ∈ W :=
+lemma complexSpan_le_iff {U : RationalSubspace n} {W : Submodule ℂ (Vec2 n ℂ)} : degreeBlock U ≤ W ↔ ∀ a, matrixCentralizer a ∈ U → intCastVec ℂ a ∈ W :=
   ⟨fun h a m => h (Submodule.subset_span ⟨_, m, ratCast_intVector_eq a⟩), fun h => span_le_of_real_mem fun x m => by
     obtain ⟨d, a, -, d0, e, -⟩ := LinearGroup.exists_common_denominator_vec x x
     have := h a (e ▸ U.smul_mem _ m)
@@ -191,7 +191,7 @@ lemma exists_bounded_cutoff_field (f1 : ThetaMatrixArithmetic.pairedRowProduct) 
   exact (H.mul_mem_cancel_left (inv_mem h.2)).1 (c.2 _ (pr _ (h.1.1.symm_apply_eq.2 e'.symm)))
 
 section
-open Siegel2 Siegel2.hErrorNonneg2
+open Siegel2 Siegel2.ThetaAndLieBounds
 variable (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) {σ : IsIntegralAutomorph} {v w : ℕ → MatrixFamily g ℤ}
 include l1 routing_lower_bound
 lemma reductions_agree_of_same_action (m : GaloisCompatibleData σ τ τ v) (m' : GaloisCompatibleData σ τ τ w) (c : CongruentMod 3 (v 3) 1) (c' : CongruentMod 3 (w 3) 1) {N : ℕ} (hPos13 : 0 < N) :

@@ -31,7 +31,7 @@ import P.GeometricBounds.A.AckermannExplicitPlaneCurveHeightTransfer
 
 namespace ArithmeticCore.MilnorWood2.PlaneCurveHeights
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem plane_curve_reduction_steps : PlaneCurveReductionSteps where
   planeSyzygies := plane_intersection_and_syzygies
   bezoutIdentity2 := variable_power_bezout_identity2
   discriminant := exists_plane_discriminant

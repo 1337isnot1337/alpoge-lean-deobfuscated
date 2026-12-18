@@ -12,8 +12,8 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
-open LinearGroup (IsCoherentSeq smooth_hypersurfaces_result mul_le_shifted_ack_pow limMatrix_mul preservesLie_complexify limMatrix_eq_of_congr limMatrix_const_one exists_int_of_limMatrix_eq_rat congr_iff_limMatrix_eq ratCongr_iff_limMatrix_intertwines ratEmbed_mul ratEmbed_one injective_restrict)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt DiagonalTorsion)
+open LinearGroup (IsCoherentSeq smooth_hypersurfaces_result ratMatrixToAlgebra limMatrix_mul preservesLie_complexify limMatrix_eq_of_congr limMatrix_const_one exists_int_of_limMatrix_eq_rat congr_iff_limMatrix_eq ratCongr_iff_limMatrix_intertwines ratEmbed_mul ratEmbed_one injective_restrict)
 
 section
 variable {n p M N d d' : ℕ} {α β X Y : SquareMatrix n ℚ} {A B : SquareMatrix n ℤ} {u u' w : ℕ → SquareMatrix n ℤ}
@@ -32,11 +32,11 @@ theorem exists_p_power_integral_of_eqv (h : Eqv p N X (queryKey A)) : ∃ k B, q
     rw [show queryKey (_ + _) = queryKey _ + queryKey _ from map_add (Int.castRingHom ℚ).mapMatrix _ _, castMatrix_zsmul, castMatrix_zsmul]
     push_cast
     linear_combination (norm := module) -e⟩
-theorem exists_int_matrix_of_conj (c : IsCoherentSeq u') (c' : IsCoherentSeq w) (i : smooth_hypersurfaces_result u * smooth_hypersurfaces_result u' = 1) (e : smooth_hypersurfaces_result w * mul_le_shifted_ack_pow α = mul_le_shifted_ack_pow β * smooth_hypersurfaces_result u) (a : queryKey A = (d : ℚ) • α) :
+theorem exists_int_matrix_of_conj (c : IsCoherentSeq u') (c' : IsCoherentSeq w) (i : smooth_hypersurfaces_result u * smooth_hypersurfaces_result u' = 1) (e : smooth_hypersurfaces_result w * ratMatrixToAlgebra α = ratMatrixToAlgebra β * smooth_hypersurfaces_result u) (a : queryKey A = (d : ℚ) • α) :
     ∃ B, queryKey B = (d : ℚ) • β := (exists_int_of_limMatrix_eq_rat ((c'.mul (.const A)).mul c) (by
   rw [limMatrix_mul, limMatrix_mul, preservesLie_complexify, show LinearGroup.queryKey A = _ from a, map_smul, map_smul, mul_smul_comm, e, smul_mul_assoc, mul_assoc, i, mul_one])).imp
     fun _ => Eq.symm
-theorem congruent_of_intertwining (c : IsCoherentSeq u) (c' : IsCoherentSeq w) (e : smooth_hypersurfaces_result w * mul_le_shifted_ack_pow α = mul_le_shifted_ack_pow β * smooth_hypersurfaces_result u) (a : queryKey A = (d : ℚ) • α) (b : queryKey B = (d : ℚ) • β) (o : 0 < N) :
+theorem congruent_of_intertwining (c : IsCoherentSeq u) (c' : IsCoherentSeq w) (e : smooth_hypersurfaces_result w * ratMatrixToAlgebra α = ratMatrixToAlgebra β * smooth_hypersurfaces_result u) (a : queryKey A = (d : ℚ) • α) (b : queryKey B = (d : ℚ) • β) (o : 0 < N) :
     sameValueAt N (w N * A) (B * u N) := (congr_iff_limMatrix_eq (c'.mul (.const A)) ((IsCoherentSeq.const B).mul c)).2 (by
   rw [limMatrix_mul, limMatrix_mul, preservesLie_complexify, preservesLie_complexify, show LinearGroup.queryKey A = _ from a, show LinearGroup.queryKey B = _ from b, map_smul, map_smul, mul_smul_comm, e, smul_mul_assoc]) N o
 end
@@ -46,7 +46,7 @@ theorem exists_inverse_positivePowerValues (m : C.GaloisCompatibleData σ y y' u
   let ⟨u', a, b⟩ := C.inv _ _ _ _ m
   ⟨u', a, mul_eq_one_comm.1 ((limMatrix_mul u' u).symm.trans ((limMatrix_eq_of_congr b).trans limMatrix_const_one))⟩
 theorem main_theorem8 (fn : GaloisTransportOfHomomorphisms) (h : IsBoundedIsogeny D D d α) (m : C.GaloisCompatibleData σ y y' u) (m' : C.GaloisCompatibleData σ (translateWitt α y) z w) :
-    ∃ β, IsBoundedIsogeny D D d β ∧ smooth_hypersurfaces_result w * mul_le_shifted_ack_pow α = mul_le_shifted_ack_pow β * smooth_hypersurfaces_result u ∧ z = translateWitt β y' := by
+    ∃ β, IsBoundedIsogeny D D d β ∧ smooth_hypersurfaces_result w * ratMatrixToAlgebra α = ratMatrixToAlgebra β * smooth_hypersurfaces_result u ∧ z = translateWitt β y' := by
   obtain ⟨β, b, l, e⟩ := fn D D C C σ α y y' z u w h.2.1 m m'
   obtain ⟨β', b', l', -⟩ := fn D D C C σ α⁻¹ _ z y' w u (admissible_inv h).2.1 m' (show C.GaloisCompatibleData σ (translateWitt α⁻¹ (translateWitt α y)) y' u by
     rwa [← rational_action_mul, admissible_inv_mul h, rational_action_one])
@@ -55,12 +55,12 @@ theorem main_theorem8 (fn : GaloisTransportOfHomomorphisms) (h : IsBoundedIsogen
   obtain ⟨u', a, i⟩ := exists_inverse_positivePowerValues m
   obtain ⟨w', a', i'⟩ := exists_inverse_positivePowerValues m'
   have r : β * β' = 1 := injective_restrict (by
-    rw [ratEmbed_mul, ratEmbed_one, ← mul_one (mul_le_shifted_ack_pow β'), ← i', ← mul_assoc (mul_le_shifted_ack_pow β'), ← l', ← mul_assoc, ← mul_assoc, ← l, mul_assoc (smooth_hypersurfaces_result w), ← ratEmbed_mul,
+    rw [ratEmbed_mul, ratEmbed_one, ← mul_one (ratMatrixToAlgebra β'), ← i', ← mul_assoc (ratMatrixToAlgebra β'), ← l', ← mul_assoc, ← mul_assoc, ← l, mul_assoc (smooth_hypersurfaces_result w), ← ratEmbed_mul,
       admissible_mul_inv h, ratEmbed_one, mul_one])
   obtain rfl := inv_eq_right_inv r
   obtain ⟨o, -, -, -, ⟨_, s⟩, _, t⟩ := absoluteHeight_iff.1 h
   exact ⟨β, absoluteHeight_iff.2 ⟨o, r, b, b', exists_int_matrix_of_conj (action_entry_compatible a) (action_entry_compatible m') i l s, exists_int_matrix_of_conj (action_entry_compatible a') (action_entry_compatible m) i' l' t⟩, l, e⟩
-theorem eqv_of_intertwining (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIsogeny D D d β) (c : IsCoherentSeq u) (c' : IsCoherentSeq w) (e : smooth_hypersurfaces_result w * mul_le_shifted_ack_pow α = mul_le_shifted_ack_pow β * smooth_hypersurfaces_result u) (o : 0 < N) :
+theorem eqv_of_intertwining (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIsogeny D D d β) (c : IsCoherentSeq u) (c' : IsCoherentSeq w) (e : smooth_hypersurfaces_result w * ratMatrixToAlgebra α = ratMatrixToAlgebra β * smooth_hypersurfaces_result u) (o : 0 < N) :
     Eqv p N (β * queryKey (u (N * d * d)) * α⁻¹) (queryKey (w N)) := by
   obtain ⟨d0, -, -, -, ⟨A, a⟩, A', a'⟩ := absoluteHeight_iff.1 h
   obtain ⟨B, b⟩ := (absoluteHeight_iff.1 h').2.2.2.2.1
@@ -80,7 +80,7 @@ theorem exists_prime_pow_height (hp : p.Prime) (h : IsBoundedIsogeny D D d α) {
   · rw [castMatrix_zsmul, show queryKey A.adjugate = (queryKey A).adjugate from (Int.castRingHom ℚ).map_adjugate A, a, adjugate_smul,
       inv_eq_left_inv (B := α.det • α.adjugate) (by rw [smul_mul_assoc, adjugate_mul, smul_smul, e, one_smul]), smul_smul, smul_smul, ← t]
     congr 1; push_cast; rw [Fintype.card_fin]; ring
-theorem denominator_smul_integral {S : Subring ℂ} (h : IsBoundedIsogeny D D d α) : MultiIndex2 S ((d : ℂ) • criterion_of_coordinate_denominators α) := fun i j => by
+theorem denominator_smul_integral {S : Subring ℂ} (h : IsBoundedIsogeny D D d α) : MultiIndex2 S ((d : ℂ) • ratMatrixToComplex α) := fun i j => by
   obtain ⟨A, e⟩ := (absoluteHeight_iff.1 h).2.2.2.2.1
   have := congrArg (Rat.cast : ℚ → ℂ) (congrFun₂ e i j)
   simp only [map_apply, Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, Rat.cast_natCast, Rat.cast_intCast] at this ⊢
@@ -89,7 +89,7 @@ theorem height_of_eqv_product (hp : p.Prime) (v : Place2 p) (c : d.Coprime p) (h
     (e : Eqv p M (α * δ * β) (queryKey A)) : IsBoundedIsogeny D D p (α * δ * β) := by
   obtain ⟨_, _, a⟩ := exists_p_power_integral_of_eqv e
   obtain ⟨j, b⟩ := exists_prime_pow_height hp (isogeny_trans (isogeny_trans h k) h') a
-  have r : ∀ {α β δ}, IsBoundedIsogeny D D d α → IsBoundedIsogeny D D d β → IsBoundedIsogeny D D p δ → MultiIndex2 v.V.toSubring ((p : ℂ) • criterion_of_coordinate_denominators (α * δ * β)) := fun h h' k => by
+  have r : ∀ {α β δ}, IsBoundedIsogeny D D d α → IsBoundedIsogeny D D d β → IsBoundedIsogeny D D p δ → MultiIndex2 v.V.toSubring ((p : ℂ) • ratMatrixToComplex (α * δ * β)) := fun h h' k => by
     rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, ← smul_mul_assoc, ← mul_smul_comm]
     exact (((entries_mem_lift_of_coprime hp c h).mul (denominator_smul_integral k)).mul (entries_mem_lift_of_coprime hp c h')).le lift_ring_le_valuation_subring
   obtain ⟨-, h1, h2, h3, -⟩ := absoluteHeight_iff.1 b

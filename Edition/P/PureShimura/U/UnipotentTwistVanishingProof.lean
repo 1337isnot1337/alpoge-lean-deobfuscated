@@ -34,7 +34,7 @@ theorem hConv2 (h : y ∈ D.X) : ∃ U, D.IsMinimalLie U y ∧ U ≤ D.partner y
   exact sub_mem ((e w).1 p _ (le ((e w').1 p' z q))) ((e w').1 p' _ (le ((e w).1 p z q)))
 theorem hIgnore {l : ℕ} [Fact l.Prime] (j : ℚ_[l] →+* ℂ) {u : ℕ → SquareMatrix n ℤ} {v : ℕ → SquareMatrix m ℤ} {a : SquareMatrix n ℤ_[l]} {b : SquareMatrix m ℤ_[l]} {α β}
     (h : IsRationallyIntertwined u v α β) (p : ∀ j i i', (l : ℤ_[l]) ^ j ∣ a i i' - u (l ^ j) i i') (q : ∀ j i i', (l : ℤ_[l]) ^ j ∣ b i i' - v (l ^ j) i i') :
-    complexPadicMatrix j b * criterion_of_coordinate_denominators α = criterion_of_coordinate_denominators β * complexPadicMatrix j a := by
+    complexPadicMatrix j b * ratMatrixToComplex α = ratMatrixToComplex β * complexPadicMatrix j a := by
   obtain ⟨d, A, B, d0, e, f, c⟩ := h
   have k : b * A.map Int.cast = B.map Int.cast * a := Matrix.ext fun i i' => sub_eq_zero.1 (by_contra fun z => by
     obtain ⟨s, t⟩ := FiniteMultiplicity.of_not_isUnit PadicInt.p_nonunit z
@@ -43,7 +43,7 @@ theorem hIgnore {l : ℕ} [Fact l.Prime] (j : ℚ_[l] →+* ℂ) {u : ℕ → Sq
       (by exact_mod_cast Finset.dvd_sum (s := .univ) fun r _ => (p (s + 1) r i').mul_left (B i r))
     exact t (show _ ∣ ∑ r, b i r * A r i' - ∑ r, B i r * a r i' by simpa [Matrix.mul_apply, mul_sub, sub_mul] using this))
   have g : ∀ {A : Matrix (Fin m) (Fin n) ℤ} {α}, A.map (Int.cast : ℤ → ℚ) = (d : ℚ) • α →
-      (A.map Int.cast).map (j.comp PadicInt.Coe.ringHom) = (d : ℂ) • criterion_of_coordinate_denominators α := fun e => Matrix.ext fun i i' => by
+      (A.map Int.cast).map (j.comp PadicInt.Coe.ringHom) = (d : ℂ) • ratMatrixToComplex α := fun e => Matrix.ext fun i i' => by
     simpa using congrArg (Rat.cast : ℚ → ℂ) (congrFun₂ e i i')
   replace k := Matrix.map_mul.symm.trans ((congrArg (Matrix.map · (j.comp PadicInt.Coe.ringHom)) k).trans Matrix.map_mul)
   rw [g e, g f, Matrix.mul_smul, Matrix.smul_mul] at k
@@ -55,10 +55,10 @@ theorem exists_evalEntries_mul_mul (Q : ArithmeticCompatibleForms m ℂ) (X : Ma
 theorem exists_int_lift_of_reduction {α : Matrix (Fin m) (Fin n) ℚ} (h : Function.Injective α.mulVec) : ∃ β : Matrix (Fin n) (Fin m) ℚ, β * α = 1 :=
   let ⟨f, e⟩ := (toLin' α).exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 h)
   ⟨LinearMap.toMatrix' f, toLin'.injective (by rw [toLin'_mul, toLin'_toMatrix', e, toLin'_one])⟩
-theorem ratCastMatrix_mul3 {k : ℕ} (α : Matrix (Fin m) (Fin n) ℚ) (β : Matrix (Fin n) (Fin k) ℚ) : criterion_of_coordinate_denominators (α * β) = criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β :=
+theorem ratCastMatrix_mul3 {k : ℕ} (α : Matrix (Fin m) (Fin n) ℚ) (β : Matrix (Fin n) (Fin k) ℚ) : ratMatrixToComplex (α * β) = ratMatrixToComplex α * ratMatrixToComplex β :=
   Matrix.map_mul (f := Rat.castHom ℂ)
-theorem ratCastMatrix_one2 : criterion_of_coordinate_denominators (1 : SquareMatrix n ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
-theorem ratCast_mul_segmentProfile (α : Matrix (Fin m) (Fin n) ℚ) (y : Vec2 n ℝ) : criterion_of_coordinate_denominators α *ᵥ segmentProfile y = segmentProfile (realMatrix α *ᵥ y) :=
+theorem ratCastMatrix_one2 : ratMatrixToComplex (1 : SquareMatrix n ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
+theorem ratCast_mul_segmentProfile (α : Matrix (Fin m) (Fin n) ℚ) (y : Vec2 n ℝ) : ratMatrixToComplex α *ᵥ segmentProfile y = segmentProfile (realMatrix α *ᵥ y) :=
   (mulVec_smul _ _ _).trans (congrArg _ (funext fun i => by simp [mulVec, dotProduct, permutationTags, realMatrix]))
 theorem chain_of_normal {φ : Matrix (Fin D.n) (Fin D₁.n) ℂ} (h : ∀ x, φ * ad D₁.L ℂ x = ad D.L ℂ (φ *ᵥ x) * φ) {c : Vec2 D.n ℂ}
     (z : ad D.L ℂ c * φ = 0) {x x' : Vec2 D₁.n ℂ} (a : ValuationFieldModels D.L (φ *ᵥ x + c)) (k : HasBoundedDuplicationModel (monoElt D₁.L ℂ) x x') : ∃ l : List (Vec2 D.n ℂ),
@@ -92,11 +92,11 @@ theorem derivation_kernel_bound : unipotentTwistAssembly := fun _ _ hDefinable h
   obtain ⟨ρ₁, hRho1Spec, -⟩ := hKernel D₁ _ k₁ _ l h1
   obtain ⟨ψ, e1⟩ := exists_int_lift_of_reduction i
   obtain ⟨β, e2⟩ := exists_int_lift_of_reduction i'
-  replace e2 := (ratCastMatrix_mul3 _ _).symm.trans ((congrArg criterion_of_coordinate_denominators e2).trans ratCastMatrix_one2)
-  have hα : ∀ x, criterion_of_coordinate_denominators α * ad D₁.L ℂ x = ad D'.L ℂ (criterion_of_coordinate_denominators α *ᵥ x) * criterion_of_coordinate_denominators α := intertwine_ad_map (Rat.castHom ℂ) ho.1
-  have hφ : ∀ x, criterion_of_coordinate_denominators φ * ad D₁.L ℂ x = ad D.L ℂ (criterion_of_coordinate_denominators φ *ᵥ x) * criterion_of_coordinate_denominators φ := intertwine_ad_map (Rat.castHom ℂ) fun x => ext_iff_mulVec.2 fun x' => by
+  replace e2 := (ratCastMatrix_mul3 _ _).symm.trans ((congrArg ratMatrixToComplex e2).trans ratCastMatrix_one2)
+  have hα : ∀ x, ratMatrixToComplex α * ad D₁.L ℂ x = ad D'.L ℂ (ratMatrixToComplex α *ᵥ x) * ratMatrixToComplex α := intertwine_ad_map (Rat.castHom ℂ) ho.1
+  have hφ : ∀ x, ratMatrixToComplex φ * ad D₁.L ℂ x = ad D.L ℂ (ratMatrixToComplex φ *ᵥ x) * ratMatrixToComplex φ := intertwine_ad_map (Rat.castHom ℂ) fun x => ext_iff_mulVec.2 fun x' => by
     rw [← mulVec_mulVec, (hProgression.2.2 x trivial).1 x' trivial, mulVec_mulVec]
-  have g : ∀ σ a, Invariant2 k₂ σ → CombinedMaskIndex (S.C D') σ _ _ a → complexPadicMatrix j a * criterion_of_coordinate_denominators α = criterion_of_coordinate_denominators α * complexPadicMatrix j (ρ₁ σ) ∧ complexPadicMatrix j (ρ σ) * criterion_of_coordinate_denominators φ = criterion_of_coordinate_denominators φ * complexPadicMatrix j (ρ₁ σ) :=
+  have g : ∀ σ a, Invariant2 k₂ σ → CombinedMaskIndex (S.C D') σ _ _ a → complexPadicMatrix j a * ratMatrixToComplex α = ratMatrixToComplex α * complexPadicMatrix j (ρ₁ σ) ∧ complexPadicMatrix j (ρ σ) * ratMatrixToComplex φ = ratMatrixToComplex φ * complexPadicMatrix j (ρ₁ σ) :=
     fun σ a f ⟨w, p, q⟩ =>
       let ⟨_, p1, hEqFirst2⟩ := ((hRho1Spec σ fun z h => f z (hMapsTo12 h)).1 _).2 rfl
       let ⟨_, p2, hEqSecond⟩ := ((hRhoSpec σ fun z h => f z (hMapsTo12 (l1 h))).1 _).2 rfl
@@ -109,17 +109,17 @@ theorem derivation_kernel_bound : unipotentTwistAssembly := fun _ _ hDefinable h
       have := sub_eq_zero.2 ((k 2 two_ne_zero).trans (k 2⁻¹ (inv_ne_zero two_ne_zero)).symm)
       rwa [← sub_mul, ← mul_sub, show tripotentPow _ 2 - tripotentPow _ 2⁻¹ = (3 / 2 : ℂ) • ad D'.L ℂ h' by simp only [tripotentPow, inv_inv]; module,
         mul_smul_comm, smul_mul_assoc, smul_eq_zero_iff_right (by norm_num)] at this
-  have n1 : ad D'.L ℂ h' * criterion_of_coordinate_denominators α = criterion_of_coordinate_denominators α * (criterion_of_coordinate_denominators β * ad D'.L ℂ h' * criterion_of_coordinate_denominators α) := by
-    have := congrArg (· * criterion_of_coordinate_denominators α) (lin (1 - criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β) (criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β) 0 fun σ a f m => by
-      rw [← Matrix.mul_assoc, Matrix.mul_assoc _ _ (criterion_of_coordinate_denominators α), (g σ a f m).1, ← Matrix.mul_assoc, Matrix.sub_mul, Matrix.mul_assoc _ (criterion_of_coordinate_denominators β), e2]
+  have n1 : ad D'.L ℂ h' * ratMatrixToComplex α = ratMatrixToComplex α * (ratMatrixToComplex β * ad D'.L ℂ h' * ratMatrixToComplex α) := by
+    have := congrArg (· * ratMatrixToComplex α) (lin (1 - ratMatrixToComplex α * ratMatrixToComplex β) (ratMatrixToComplex α * ratMatrixToComplex β) 0 fun σ a f m => by
+      rw [← Matrix.mul_assoc, Matrix.mul_assoc _ _ (ratMatrixToComplex α), (g σ a f m).1, ← Matrix.mul_assoc, Matrix.sub_mul, Matrix.mul_assoc _ (ratMatrixToComplex β), e2]
       simp)
     simpa only [Matrix.mul_assoc, e2, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul, Matrix.zero_mul, sub_eq_zero] using this
-  obtain ⟨h, hHSpec⟩ := exists_ad_of_derivation D₁.mem (δ := criterion_of_coordinate_denominators β * ad D'.L ℂ h' * criterion_of_coordinate_denominators α) fun x => by
-    generalize criterion_of_coordinate_denominators β * ad D'.L ℂ h' * criterion_of_coordinate_denominators α = δ at n1
-    have : criterion_of_coordinate_denominators α * ad D₁.L ℂ (δ *ᵥ x) = criterion_of_coordinate_denominators α * (δ * ad D₁.L ℂ x - ad D₁.L ℂ x * δ) := by
+  obtain ⟨h, hHSpec⟩ := exists_ad_of_derivation D₁.mem (δ := ratMatrixToComplex β * ad D'.L ℂ h' * ratMatrixToComplex α) fun x => by
+    generalize ratMatrixToComplex β * ad D'.L ℂ h' * ratMatrixToComplex α = δ at n1
+    have : ratMatrixToComplex α * ad D₁.L ℂ (δ *ᵥ x) = ratMatrixToComplex α * (δ * ad D₁.L ℂ x - ad D₁.L ℂ x * δ) := by
       rw [hα, mulVec_mulVec, ← n1, ← mulVec_mulVec, ad_bracket_eq_commutator, Matrix.sub_mul, Matrix.mul_assoc, Matrix.mul_assoc, n1, ← hα,
         ← Matrix.mul_assoc, ← Matrix.mul_assoc, n1, ← hα, Matrix.mul_sub, Matrix.mul_assoc, Matrix.mul_assoc]
-    simpa only [← Matrix.mul_assoc, e2, one_mul] using congrArg (criterion_of_coordinate_denominators β * ·) this
+    simpa only [← Matrix.mul_assoc, e2, one_mul] using congrArg (ratMatrixToComplex β * ·) this
   rw [hHSpec] at n1
   have c := hMem _ h h' (ratCast_mul_segmentProfile α _ ▸ cube_condition_of_real_mem (connectedComponentIn_subset _ _ hHo)) (ratCast_mul_segmentProfile α _ ▸ c') n1 fun b z => by
     refine (Submodule.span_le (p := LinearMap.ker (ad D'.L ℂ h').mulVecLin)).2 ?_ ((mem_span_iff_functionals
@@ -130,7 +130,7 @@ theorem derivation_kernel_bound : unipotentTwistAssembly := fun _ _ hDefinable h
         simpa [vecMulVec, matrixCentralizer] using congrFun e s
       have hB := mem_realSpan_centralizer_iff.1 (cast_mem_realSpan (e ▸ Submodule.smul_mem _ _ a : matrixCentralizer B ∈ _)) (realMatrix α *ᵥ D₁.y₀)
         (mem_realSpan_comap_iff.1 (mem_real_span_iff_rho_add_central.2 fun _ => LinearMap.mem_range_self _ _))
-      have := lin 1 (criterion_of_coordinate_denominators (vecMulVec x 1)) _ fun σ a f ⟨w, p, q⟩ => (congrArg (· * _) (one_mul _)).trans (hIgnore j (u := 1) (a := 1)
+      have := lin 1 (ratMatrixToComplex (vecMulVec x 1)) _ fun σ a f ⟨w, p, q⟩ => (congrArg (· * _) (one_mul _)).trans (hIgnore j (u := 1) (a := 1)
         ⟨d, _, _, d0, e', e', fun N hN s t => by
           rw [Pi.one_apply, mul_one]
           simpa [Matrix.mul_apply, vecMulVec, mulVec, dotProduct] using hDefinable D' _ σ _ w p B hB N s hN⟩
@@ -140,27 +140,27 @@ theorem derivation_kernel_bound : unipotentTwistAssembly := fun _ _ hDefinable h
     rintro _ ⟨x, rfl⟩
     have := congrArg (· *ᵥ fun i => (x i : ℂ)) z
     simp only [← mulVec_mulVec, ad_mul_vec_antisymm b, zero_mulVec, neg_eq_zero] at this
-    rw [show ad D'.L ℂ _ = criterion_of_coordinate_denominators (ad D'.L ℚ (α *ᵥ x)) from Matrix.ext fun s t => by simp [ad, Matrix.sum_apply, mulVec, dotProduct]] at this
+    rw [show ad D'.L ℂ _ = ratMatrixToComplex (ad D'.L ℚ (α *ᵥ x)) from Matrix.ext fun s t => by simp [ad, Matrix.sum_apply, mulVec, dotProduct]] at this
     exact funext fun s => by simpa [mulVec, dotProduct, ← Rat.smul_def] using congrArg f (congrFun this s)
-  have z : ad D.L ℂ (segmentProfile y - criterion_of_coordinate_denominators φ *ᵥ segmentProfile D₁.y₀) * criterion_of_coordinate_denominators φ = 0 := by
+  have z : ad D.L ℂ (segmentProfile y - ratMatrixToComplex φ *ᵥ segmentProfile D₁.y₀) * ratMatrixToComplex φ = 0 := by
     rw [ad_sub, Matrix.sub_mul, ← hφ, segmentProfile, segmentProfile, ad_smul, ad_smul, Matrix.smul_mul, Matrix.mul_smul,
       ad_complexify, ad_complexify, sub_eq_zero]
     refine congrArg _ (Matrix.ext fun s t => ?_)
     simpa [Matrix.mul_apply, mulVec, dotProduct, countable_algebraicClosure_rat, realMatrix, Pi.single_apply, apply_ite (Rat.cast : ℚ → ℂ)] using
       congrArg Complex.ofReal (congrFun (hProgression.2.2 (Pi.single t 1) trivial).2 s)
-  obtain ⟨w, hWMem, hWAux, hWSpec⟩ := chain_of_normal (φ := criterion_of_coordinate_denominators φ) hφ z (by rw [add_sub_cancel]; exact cube_condition_of_real_mem (connectedComponentIn_subset _ _ hk.1)) c
+  obtain ⟨w, hWMem, hWAux, hWSpec⟩ := chain_of_normal (φ := ratMatrixToComplex φ) hφ z (by rw [add_sub_cancel]; exact cube_condition_of_real_mem (connectedComponentIn_subset _ _ hk.1)) c
   rw [add_sub_cancel] at hWSpec
   refine ⟨_, w.get, _, fun s => (hWMem _ (w.get_mem s)).imp_left ?_, rfl, fun A Q a q x x0 => ?_⟩
   · rintro ⟨v, e⟩
     rw [e, mulVec_eq_sum]
-    exact sum_mem fun t _ => (op_smul_eq_smul (v t) ((criterion_of_coordinate_denominators φ)ᵀ t)).symm ▸ Submodule.smul_mem _ (v t) (Submodule.subset_span
+    exact sum_mem fun t _ => (op_smul_eq_smul (v t) ((ratMatrixToComplex φ)ᵀ t)).symm ▸ Submodule.smul_mem _ (v t) (Submodule.subset_span
       ⟨_, cast_mem_realSpan (u1 ⟨Pi.single t 1, rfl⟩), funext fun r => by simp [permutationTags, countable_algebraicClosure_rat]⟩)
   obtain ⟨B, rfl⟩ : ∃ B, A = φ * B := ⟨ψ * A, ext_iff_mulVec.2 fun v => by
     obtain ⟨v', e⟩ := hUSpec (a v)
     rw [← mulVec_mulVec, ← mulVec_mulVec, ← e, mulVecLin_apply, mulVec_mulVec v' ψ, e1, one_mulVec]⟩
-  obtain ⟨Q', e⟩ := exists_evalEntries_mul_mul Q (criterion_of_coordinate_denominators φ * criterion_of_coordinate_denominators β) (criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators B)
-  have k : ∀ {X : SquareMatrix D'.n ℂ} {Y : SquareMatrix D₁.n ℂ}, X * criterion_of_coordinate_denominators α = criterion_of_coordinate_denominators α * Y → criterion_of_coordinate_denominators φ * criterion_of_coordinate_denominators β * X * (criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators B) = criterion_of_coordinate_denominators φ * Y * criterion_of_coordinate_denominators B := fun h => by
-    rw [← Matrix.mul_assoc, Matrix.mul_assoc _ _ (criterion_of_coordinate_denominators α), h, ← Matrix.mul_assoc, Matrix.mul_assoc _ (criterion_of_coordinate_denominators β), e2, Matrix.mul_one]
+  obtain ⟨Q', e⟩ := exists_evalEntries_mul_mul Q (ratMatrixToComplex φ * ratMatrixToComplex β) (ratMatrixToComplex α * ratMatrixToComplex B)
+  have k : ∀ {X : SquareMatrix D'.n ℂ} {Y : SquareMatrix D₁.n ℂ}, X * ratMatrixToComplex α = ratMatrixToComplex α * Y → ratMatrixToComplex φ * ratMatrixToComplex β * X * (ratMatrixToComplex α * ratMatrixToComplex B) = ratMatrixToComplex φ * Y * ratMatrixToComplex B := fun h => by
+    rw [← Matrix.mul_assoc, Matrix.mul_assoc _ _ (ratMatrixToComplex α), h, ← Matrix.mul_assoc, Matrix.mul_assoc _ (ratMatrixToComplex β), e2, Matrix.mul_one]
   rw [List.ofFn_comp' w.get, List.ofFn_get, show 1 + _ + _ = tripotentPow (ad D.L ℂ (segmentProfile y)) x by
     simp only [tripotentPow, Datum2.bracket2, Datum2.pm, Datum2.complexAdjoint, segmentProfile, ad_smul, _root_.smul_pow, neg_sq, Complex.I_sq]; module, ← wordPolynomial_intertwine (hWAux.2 _).symm,
     mul_nonsing_inv_cancel_right _ _ ((isUnit_iff_isUnit_det _).1 hWAux.1), hWSpec, ratCastMatrix_mul3, ← Matrix.mul_assoc,

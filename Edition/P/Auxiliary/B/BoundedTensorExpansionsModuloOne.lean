@@ -1,6 +1,6 @@
 /- Reading edition
-Defines approximate expansions modulo integers into bounded tensor terms and proves
-composition and signed transformation rules with explicit error and size bounds.
+Defines BoundedExpansion of θ * S mod ℤ by bounded HeightRestricts of T. Proves
+composition, SignedDyadicApprox conversion, signedLocalApply, and signed reindexing.
 -/
 
 module
@@ -102,7 +102,7 @@ theorem BoundedExpansion.signedLocalApply {N : ℝ} (h : BoundedExpansion θ acc
   refine ⟨ι, _, fun i => AuxiliaryTheory.signedLocalApply A (R i), c, fun x => ∑ y : ∀ v, Y v, (∏ v,
       (A v (x v) (y v) : ℤ)) * W y, hIndexJ,
     fun i => ⟨?_, fun x => ?_⟩, fun x => ?_⟩
-  · exact ((signed_transform_int_restriction A _).intRestricts_trans (hR i).1).mono
+  · exact ((signed_transform_int_restriction A _).trans_height_restriction (hR i).1).mono
       (le_mul_of_one_le_left (zero_le_one.trans (hR i).1.one_le_height) hN)
   · rw [coe_signed_transform_eq]
     exact key _ _ x (zero_le_one.trans (hR i).1.one_le_height) (hR i).2
@@ -112,7 +112,7 @@ theorem BoundedExpansion.signedLocalApply {N : ℝ} (h : BoundedExpansion θ acc
     push_cast
     simp only [mul_left_comm]
 
-theorem BoundedExpansion.sub2 {X' : V → Type} [∀ v, Fintype (X' v)] {S' : (∀ v, X' v) → ℚ} (h : BoundedExpansion θ acc J H S' T)
+theorem BoundedExpansion.signedPullback {X' : V → Type} [∀ v, Fintype (X' v)] {S' : (∀ v, X' v) → ℚ} (h : BoundedExpansion θ acc J H S' T)
     (a : ∀ v, X v → SignType) (g : ∀ v, X v → X' v)
     (hS : ∀ x, S x = (∏ v, (a v (x v) : ℚ)) * S' fun v => g v (x v)) : BoundedExpansion θ acc J H S T := by
   obtain ⟨ι, _, R, c, W, hIndexJ, hR, h⟩ := h
@@ -121,7 +121,7 @@ theorem BoundedExpansion.sub2 {X' : V → Type} [∀ v, Fintype (X' v)] {S' : (�
     exact (mul_le_of_le_one_left (abs_nonneg _) (abs_prod_sign_le_one _)).trans ht
   refine ⟨ι, _, fun i x => (∏ v, (a v (x v) : ℚ)) * R i fun v => g v (x v), c,
     fun x => (∏ v, (a v (x v) : ℤ)) * W fun v => g v (x v), hIndexJ, fun i => ⟨?_, fun x => ?_⟩, fun x => ?_⟩
-  · exact (IntRestricts.sub2 (fun v x => a v x) g fun x => by simp).intRestricts_trans (hR i).1
+  · exact (IntRestricts.sub2 (fun v x => a v x) g fun x => by simp).trans_height_restriction (hR i).1
   · simpa using key _ _ x ((hR i).2 _)
   · convert key _ _ x (h fun v => g v (x v)) using 2
     simp only [hS, mul_sub, mul_sum]

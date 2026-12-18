@@ -34,7 +34,7 @@ theorem card_gt_three_mul_avg_le {Θ : Type*} [Fintype Θ] [Nonempty Θ] (u : Θ
   linarith
 
 theorem exists_both_le_three_mul_avg {Θ : Type*} [Fintype Θ] [Nonempty Θ] (u v : Θ → ℝ) (hu : ∀ θ, 0 ≤ u θ)
-    (hWitness : ∀ θ, 0 ≤ v θ) {A B : ℝ} (hA : (𝔼 θ, u θ) ≤ A) (hB : (𝔼 θ, v θ) ≤ B) :
+    (hvSpec : ∀ θ, 0 ≤ v θ) {A B : ℝ} (hA : (𝔼 θ, u θ) ≤ A) (hB : (𝔼 θ, v θ) ≤ B) :
     ∃ θ, u θ ≤ 3 * A ∧ v θ ≤ 3 * B := by
   classical
   by_contra hno
@@ -47,7 +47,7 @@ theorem exists_both_le_three_mul_avg {Θ : Type*} [Fintype Θ] [Nonempty Θ] (u 
       ((univ.filter fun θ => 3 * B < v θ).card : ℝ) := by
     exact_mod_cast (card_le_card hcover).trans (card_union_le _ _)
   have hN : (0 : ℝ) < Fintype.card Θ := by exact_mod_cast Fintype.card_pos
-  linarith [card_gt_three_mul_avg_le u hu hA, card_gt_three_mul_avg_le v hWitness hB]
+  linarith [card_gt_three_mul_avg_le u hu hA, card_gt_three_mul_avg_le v hvSpec hB]
 
 theorem card_primeFactors_le {m : ℕ} (hm : m ≠ 0) : (m.primeFactors.card : ℝ) ≤ 2 * Real.log m := by
   have h1 : 2 ^ m.primeFactors.card ≤ m :=

@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs measurable thresholds from almost everywhere nested sets and uses Radon–Nikodym
-subgraphs to realize decreasing families of measures as tails of a joint measure.
+For finite ν and ρ of equal mass and antitone m(a) ≤ ν of mass ρ[a,∞), realizes m as
+joint tails via Radon–Nikodym subgraphs. Rectangle bounds control shifted sum tails.
 -/
 
 module
@@ -66,13 +66,13 @@ private theorem top_ne_top_ae (anti : ∀ a b, a ≤ b → A b ≤ᵐ[P] A a) (h
     exact hp (lt_of_lt_of_eq (EReal.coe_lt_top _) (Eq.symm h))
   simpa [ae_iff] using (measureReal_eq_zero_iff).1 (null.antisymm measureReal_nonneg)
 
-theorem exists_model_at_tower_stage (hA : ∀ a, MeasurableSet (A a)) (anti : ∀ a b, a ≤ b → A b ≤ᵐ[P] A a)
+theorem exists_measurable_threshold (hA : ∀ a, MeasurableSet (A a)) (anti : ∀ a b, a ≤ b → A b ≤ᵐ[P] A a)
     (hρ : ∀ a, P.real (A a) = ρ.real (Ici a)) (hu : P.real univ = ρ.real univ) :
     ∃ T : X → ℝ, Measurable T ∧ ∀ a, {p | a ≤ T p} =ᵐ[P] A a := by
-  have measurable_coe_real : Measurable fun p => (top A p).toReal := (measurable_top hA).ereal_toReal
+  have measurable_toReal : Measurable fun p => (top A p).toReal := (measurable_top hA).ereal_toReal
   have real : ∀ᵐ p ∂P, ((top A p).toReal : EReal) = top A p := by
     filter_upwards [top_ne_bot_ae hA hρ hu, top_ne_top_ae anti hρ] with p hb ht using EReal.coe_toReal ht hb
-  refine ⟨_, measurable_coe_real, fun a => (ae_eq_of_ae_subset_of_measure_ge ?_ ?_ (hA a).nullMeasurableSet
+  refine ⟨_, measurable_toReal, fun a => (ae_eq_of_ae_subset_of_measure_ge ?_ ?_ (hA a).nullMeasurableSet
     (measure_ne_top _ _)).symm⟩
   · have all : ∀ᵐ p ∂P, ∀ q : ℚ, q < a → p ∈ A a → p ∈ A q :=
       ae_all_iff.2 fun q => eventually_imp_distrib_left.2 fun h => anti q a h.le
@@ -141,7 +141,7 @@ theorem exists_joint_measure_of_tails {m : ℝ → Measure Ω} (hle : ∀ a, m a
           Measure.setLIntegral_rnDeriv (Measure.absolutelyContinuous_of_le (hle b))]
         exact anti h s
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae le] with p hp mem using lt_of_lt_of_le mem hp
-  obtain ⟨T, hT, level⟩ := exists_model_at_tower_stage (P := P) (fun a => measurableSet_subgraph (m a)) mono
+  obtain ⟨T, hT, level⟩ := exists_measurable_threshold (P := P) (fun a => measurableSet_subgraph (m a)) mono
     (fun a => by rw [← hρ, Measure.real, Measure.real, ← prod_inter_rnDerivSubgraph_eq (hle a) .univ]; simp [P])
     (by rw [← hu, ← fst, map_measureReal_apply measurable_fst .univ, preimage_univ])
   have pair : Measurable fun p : Ω × ℝ => (p.1, T p) := measurable_fst.prodMk hT
@@ -156,7 +156,7 @@ theorem measure_add_tail_le_of_rectangles {μ : Measure (Ω × ℝ)} {g : Ω →
     (h : ∀ s E, MeasurableSet E → (∀ ω ∈ E, s ≤ g ω) → μ (E ×ˢ Ici (b - s)) ≤ ν E) {E : Set Ω}
     (hE : MeasurableSet E) : μ {p | p.1 ∈ E ∧ b + δ ≤ p.2 + g p.1} ≤ ν E := by
   let slice : ℤ → Set Ω := fun k => E ∩ (fun ω => ⌊g ω / δ⌋) ⁻¹' {k}
-  have measurable_coe_real : ∀ k, MeasurableSet (slice k) := fun k =>
+  have measurableSet_slice : ∀ k, MeasurableSet (slice k) := fun k =>
     hE.inter ((hg.div_const δ).floor (measurableSet_singleton k))
   have hSlicesDisjoint : Pairwise (Function.onFun Disjoint slice) := fun k l hKNeL =>
     disjoint_left.2 fun ω hk hl => hKNeL (hk.2.symm.trans hl.2)
@@ -168,9 +168,9 @@ theorem measure_add_tail_le_of_rectangles {μ : Measure (Ω × ℝ)} {g : Ω →
         simp only [mem_Ici]
         linarith [hp.2]
     _ ≤ ∑' k, ν (slice k) := by
-        refine (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun k => h _ _ (measurable_coe_real k) fun ω hω => ?_)
+        refine (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun k => h _ _ (measurableSet_slice k) fun ω hω => ?_)
         rw [← show ⌊g ω / δ⌋ = k from hω.2]
         exact (le_div_iff₀ hδ).1 (Int.floor_le _)
-    _ = ν E := by rw [← measure_iUnion hSlicesDisjoint measurable_coe_real, cover]
+    _ = ν E := by rw [← measure_iUnion hSlicesDisjoint measurableSet_slice, cover]
 
 end AuxiliaryTheory.MeasureFiltrations

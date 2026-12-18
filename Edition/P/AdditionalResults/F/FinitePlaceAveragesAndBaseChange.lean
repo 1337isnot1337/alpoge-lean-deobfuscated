@@ -159,7 +159,7 @@ theorem exists_valuationSubring (ι : L →+* ℂ) : ∃ O : ValuationSubring �
     Valuation.isEquiv_iff_val_le_one.2 fun {x} ↦ (O.valuation_le_one_iff _).trans (a x)
   exact ⟨O, fun x => ⟨a x, O.mem_nonunits_iff.trans e.lt_one_iff_lt_one⟩⟩
 
-theorem weakHypothesis_holds : FinitePlaceFacts2 := fun _ _ _ => ⟨fun w => ⟨one_le_ramificationIndex w, ramificationIndex_le_finrank w⟩, fun _ => average_ramification_over_prime,
+theorem finite_place_facts : FinitePlaceFacts2 := fun _ _ _ => ⟨fun w => ⟨one_le_ramificationIndex w, ramificationIndex_le_finrank w⟩, fun _ => average_ramification_over_prime,
   fun _ _ _ f p j => letI := f.toAlgebra; pole_mass_algebraMap p j, fun ι w => exists_valuationSubring w ι⟩
 
 end

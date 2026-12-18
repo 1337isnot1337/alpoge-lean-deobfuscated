@@ -77,7 +77,7 @@ variable (D : Data2 M k) (hk : 2 ≤ k) {v₀ : Fin k} (h₀ : D.g v₀ 0 0 = 0)
 include hk h₀
 
 theorem productSections_map_le (j e : ℕ) :
-    (D.product_le_sections e).map (coeffMatrix (scaledHasseDeriv D v₀ j) e (e + j * (k - 2))) ≤ D.product_le_sections (e + j * (k - 2)) := by
+    (D.sectionSubmodule e).map (coeffMatrix (scaledHasseDeriv D v₀ j) e (e + j * (k - 2))) ≤ D.sectionSubmodule (e + j * (k - 2)) := by
   rw [productSections_eq_iInf, productSections_eq_iInf]
   refine le_iInf fun v => (SubmoduleModel.Sub.map_mono2 _ (iInf_le _ v)).trans ?_
   refine map_transformed_family_le_of_factor _ (D.det v) _ id
@@ -87,19 +87,19 @@ theorem productSections_map_le (j e : ℕ) :
   · subst hWitness
     have hc : D.g v 0 1 ≠ 0 := fun h => D.det v (by simp [Matrix.det_fin_two, h₀, h])
     have hl : linearForm (D.g v) 0 = C (D.g v 0 1) := by simp [linearForm, h₀]
-    refine ⟨C ((D.g v 0 1)⁻¹ ^ i) * scaledHasseDeriv D v j (right_independent_of_basis_change (D.g v) e i), ?_, ?_⟩
+    refine ⟨C ((D.g v 0 1)⁻¹ ^ i) * scaledHasseDeriv D v j (transformedMonomial (D.g v) e i), ?_, ?_⟩
     · rw [degree_C_mul (pow_ne_zero _ (inv_ne_zero hc))]
-      have hb : (right_independent_of_basis_change (D.g v) e i).degree < (e - i : ℕ) :=
+      have hb : (transformedMonomial (D.g v) e i).degree < (e - i : ℕ) :=
         degree_mul_lt_of_natDegree_le (by rw [hl, ← C_pow, natDegree_C]) (degree_second_form_pow_lt (D.g v) hi) le_rfl
       simpa [show e - i + j * (k - 2) = e + j * (k - 2) - i by omega] using degree_scaledHasseDeriv_lt D hk v j hb
     · show _ = linearForm (D.g v) 0 ^ i * _
       rw [hl, ← mul_assoc, ← C_pow, ← C_mul, ← mul_pow, mul_inv_cancel₀ hc]
       simp
   · have hα : D.g v 0 0 ≠ 0 := fun h => D.pairwise_first_rows_independent hWitness (by rw [h, h₀]; ring)
-    obtain ⟨w, hw⟩ : linearForm (D.g v) 0 ^ i ∣ linearForm (D.g v) 0 ^ j * hasseDeriv j (right_independent_of_basis_change (D.g v) e i) :=
+    obtain ⟨w, hw⟩ : linearForm (D.g v) 0 ^ i ∣ linearForm (D.g v) 0 ^ j * hasseDeriv j (transformedMonomial (D.g v) e i) :=
       linear_pow_dvd_hasseDeriv _ _ i j _
     set Q := ∏ u ∈ (Finset.univ.erase v₀).erase v, linearForm (D.g u) 0
-    have hP : scaledHasseDeriv D v₀ j (right_independent_of_basis_change (D.g v) e i) = linearForm (D.g v) 0 ^ i * (Q ^ j * w) := by
+    have hP : scaledHasseDeriv D v₀ j (transformedMonomial (D.g v) e i) = linearForm (D.g v) 0 ^ i * (Q ^ j * w) := by
       rw [scaledHasseDeriv_apply, ← Finset.mul_prod_erase _ _ (Finset.mem_erase.2 ⟨hWitness, Finset.mem_univ v⟩)]
       linear_combination Q ^ j * hw
     refine ⟨Q ^ j * w, degree_lt_of_nonzero_natDegree_lt fun hNonzero => ?_, hP⟩
@@ -111,7 +111,7 @@ theorem productSections_map_le (j e : ℕ) :
     simp only [id]; omega
 
 theorem sections_le_step_sum_of_identity (hoff : D.IsAdapted (0, 1)) (e : ℕ) :
-    D.product_le_sections e ≤ productSub fun j : Fin e => (D.product_le_sections (e + j * (k - 2))).map (evalRow (0, 1) _) := by
+    D.sectionSubmodule e ≤ productSub fun j : Fin e => (D.sectionSubmodule (e + j * (k - 2))).map (evalRow (0, 1) _) := by
   intro x hx
   refine (mem_sigmaTensor_iff _ _).2 fun j => ?_
   set c := eval 0 (∏ v ∈ Finset.univ.erase v₀, linearForm (D.g v) 0)
@@ -150,8 +150,8 @@ private theorem map_product_le_of_entrywise_le {A : ℕ → M.Sub Unit} {e e' : 
 
 theorem shiftSpan_le_transformed (D : Data2 M k) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (h₁ : g 0 1 = 0)
     {A : ℕ → M.Sub Unit} (hA : Monotone A) {e e' : ℕ} (he : e ≤ e')
-        (h : D.product_le_sections e ≤ productSub fun j : Fin e => A j) :
-    D.product_le_shiftSpan e e' ≤ transformedFamily g A e' := by
+        (h : D.sectionSubmodule e ≤ productSub fun j : Fin e => A j) :
+    D.shiftSpan e e' ≤ transformedFamily g A e' := by
   have hc : g 0 0 ≠ 0 := fun h => hg (by simp [Matrix.det_fin_two, h, h₁])
   have hX (r : ℕ) : linearForm g 0 ^ r * C ((g 0 0)⁻¹ ^ r) = X ^ r := by
     rw [linearForm, h₁, C_0, add_zero, mul_pow, mul_right_comm, ← C_pow, ← C_mul, ← mul_pow,
@@ -159,15 +159,15 @@ theorem shiftSpan_le_transformed (D : Data2 M k) {g : Matrix (Fin 2) (Fin 2) K} 
     simp
   have hfl : (productSub fun r : Fin e' => A r) ≤ transformedFamily g A e' := by
     intro x hx
-    have hx' : x = ∑ r : Fin e', mul_vec_eq_of_cm_fixed_torsion e' (linearForm g 0 ^ (r : ℕ) * C ((g 0 0)⁻¹ ^ (r : ℕ))) (x r) := by
+    have hx' : x = ∑ r : Fin e', coeffSmulVector e' (linearForm g 0 ^ (r : ℕ) * C ((g 0 0)⁻¹ ^ (r : ℕ))) (x r) := by
       funext s
-      simp only [hX, mul_vec_eq_of_cm_fixed_torsion, Finset.sum_apply, coeff_X_pow]
+      simp only [hX, coeffSmulVector, Finset.sum_apply, coeff_X_pow]
       simp [Fin.val_inj]
     rw [hx']
     exact Submodule.sum_mem _ fun r _ => linear_form_pow_mul_mem hg A
         (fun s hs => hA hs ((mem_sigmaTensor_iff _ _).1 hx r))
       (degree_C_le.trans_lt (by norm_cast; omega))
-  rw [Data2.product_le_shiftSpan]
+  rw [Data2.shiftSpan]
   refine iSup_le fun i => ((SubmoduleModel.Sub.map_mono2 _ h).trans (map_product_le_of_entrywise_le fun r j hrj => hA ?_)).trans hfl
   by_contra
   refine hrj ?_
@@ -199,7 +199,7 @@ theorem jets_step_le_vertical (D : Data2 M k) (hk : 2 ≤ k) {v₀ : Fin k} (h�
   have hA : Monotone fun j : ℕ => (D.supportFiltration.eval2 (0, 1)).step (β - (j : ℕ) * (k - 2 : ℝ)) :=
       fun i j hij =>
     (D.supportFiltration.eval2 (0, 1)).anti (sub_le_sub_left (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hij) hKSubTwoNonneg) β)
-  have hE : D.product_le_sections (D.stepIndex β) ≤
+  have hE : D.sectionSubmodule (D.stepIndex β) ≤
       productSub fun j : Fin (D.stepIndex β) => (D.supportFiltration.eval2 (0, 1)).step (β - ((j : ℕ) : ℝ) * (k - 2 : ℝ)) := by
     refine (sections_le_step_sum_of_identity D hk h₀ hoff _).trans (sigmaTensor_mono fun j => le_of_eq ?_)
     have e1 : β - ((j : ℕ) : ℝ) * (k - 2 : ℝ) = β - ((j * (k - 2) : ℕ) : ℝ) := by

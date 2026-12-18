@@ -12,7 +12,7 @@ namespace PureShimura2.E7
 open Matrix Complex PureShimura2.L PureShimura2.GeometricPointStabilizers PureShimura2.E.Estimates31 PureShimura2.Top.U Module Filter Topology PureShimura2.LinearGroup MvPolynomial
 open PureShimura2.E.TorsionApproximation hiding ad_map_ringHom mapMatrix_mulVec
 open scoped PureShimura2.E.TorsionApproximation
-open E (ComplexSubfield absoluteGaloisGroup FormAlgebra proj_mul_centralizer_eq_mul_proj UniformResiduesBelowDepth)
+open E (ComplexSubfield absoluteGaloisGroup FormAlgebra toPadicSquareMatrix UniformResiduesBelowDepth)
 variable {n : ℕ} {L : LieLattice2 n}
 section
 variable {K : Type} [Field K] {𝒮 : Set (SquareMatrix n K)} {g g' ε H : SquareMatrix n K} {z : K} {b : Vec2 n K}
@@ -40,18 +40,18 @@ theorem IsInZariskiClosure.map (h : IsInZariskiClosure 𝒮 g) (f : SquareMatrix
       obtain ⟨r, b⟩ := exists_poly_eval_eq_linear (entryLinearMap K K i.1 i.2 ∘ₗ f)
       exact ⟨p' * (r + C (c i.1 i.2)), fun x => by rw [map_mul, map_mul, map_add, a, b, eval_C, eval_X]; rfl⟩
   exact (q g).symm.trans (h Q' fun a m => (q a).trans (u _ (e a m)))
-def f670928 (ε g : SquareMatrix n K) : SquareMatrix n K := ε * g + (1 - ε)
-theorem cornerExtend_one : f670928 ε 1 = 1 := by rw [f670928, mul_one, add_sub_cancel]
-theorem cornerExtend_mul (i : ε * ε = ε) (c : g * ε = ε * g) : f670928 ε (g * g') = f670928 ε g * f670928 ε g' := by
+def cornerExtend (ε g : SquareMatrix n K) : SquareMatrix n K := ε * g + (1 - ε)
+theorem cornerExtend_one : cornerExtend ε 1 = 1 := by rw [cornerExtend, mul_one, add_sub_cancel]
+theorem cornerExtend_mul (i : ε * ε = ε) (c : g * ε = ε * g) : cornerExtend ε (g * g') = cornerExtend ε g * cornerExtend ε g' := by
   have h : ε * g * ε = ε * g := by rw [mul_assoc, c, ← mul_assoc, i]
-  simp only [f670928, mul_add, add_mul, mul_sub, sub_mul, ← mul_assoc, h, i, mul_one, one_mul]
+  simp only [cornerExtend, mul_add, add_mul, mul_sub, sub_mul, ← mul_assoc, h, i, mul_one, one_mul]
   abel
-theorem idem_mul_cornerExtend (i : ε * ε = ε) : ε * f670928 ε g = ε * g := by rw [f670928, mul_add, mul_sub, ← mul_assoc, i, mul_one, sub_self, add_zero]
-theorem cornerExtend_mul_idem (i : ε * ε = ε) (c : g * ε = ε * g) : f670928 ε g * ε = ε * g := by
-  rw [f670928, add_mul, sub_mul, mul_assoc, c, ← mul_assoc, i, one_mul, sub_self, add_zero]
-theorem cornerExtend_isAut (e : ε ∈ adCentralizer L K) (i : ε * ε = ε) (h : harm L g) : harm L (f670928 ε g) := fun x => by
+theorem idem_mul_cornerExtend (i : ε * ε = ε) : ε * cornerExtend ε g = ε * g := by rw [cornerExtend, mul_add, mul_sub, ← mul_assoc, i, mul_one, sub_self, add_zero]
+theorem cornerExtend_mul_idem (i : ε * ε = ε) (c : g * ε = ε * g) : cornerExtend ε g * ε = ε * g := by
+  rw [cornerExtend, add_mul, sub_mul, mul_assoc, c, ← mul_assoc, i, one_mul, sub_self, add_zero]
+theorem cornerExtend_isAut (e : ε ∈ adCentralizer L K) (i : ε * ε = ε) (h : harm L g) : harm L (cornerExtend ε g) := fun x => by
   have a : ∀ y, ε * ad L K y * ε = ε * ad L K y := fun y => by rw [mul_assoc, ← mem_centralizer_iff3.1 e, ← mul_assoc, i]
-  rw [f670928, add_mulVec, ← mulVec_mulVec, ad_add, ad_mulVec_of_mem e, ad_mulVec_of_mem (sub_mem (one_mem _) e), add_mul, mul_assoc, h]
+  rw [cornerExtend, add_mulVec, ← mulVec_mulVec, ad_add, ad_mulVec_of_mem e, ad_mulVec_of_mem (sub_mem (one_mem _) e), add_mul, mul_assoc, h]
   simp only [mul_add, add_mul, mul_sub, sub_mul, ← mul_assoc, a, mul_one, one_mul, ← mem_centralizer_iff3.1 e]
   abel
 theorem ncard_spectrum_le (g : SquareMatrix n K) : (spectrum K g).ncard ≤ n := by
@@ -99,8 +99,8 @@ theorem segmentProfile_commute (c : Commute H g) : segmentProfile H z * g = g * 
   ((Commute.one_left g).add_left ((((c.pow_left 2).add_left c).smul_left _).smul_left _)).add_left
     ((((c.pow_left 2).sub_left c).smul_left _).smul_left _)
 omit [CharZero K] in
-theorem cornerExtend_segmentProfile (i : ε * ε = ε) (c : ε * H = H * ε) : f670928 ε (segmentProfile H z) = segmentProfile (ε * H) z := by
-  rw [segmentProfile, segmentProfile, f670928, Commute.mul_pow c, sq ε, i]
+theorem cornerExtend_segmentProfile (i : ε * ε = ε) (c : ε * H = H * ε) : cornerExtend ε (segmentProfile H z) = segmentProfile (ε * H) z := by
+  rw [segmentProfile, segmentProfile, cornerExtend, Commute.mul_pow c, sq ε, i]
   simp only [mul_add, mul_sub, mul_smul_comm, mul_one]
   abel
 omit [CharZero K] in

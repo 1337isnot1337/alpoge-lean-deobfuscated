@@ -39,7 +39,7 @@ theorem exists_field_point_detecting_opens (x : G.X.left) : ∃ (L : Type) (_ : 
     RingHom.toAlgebra (Spec.preimage (G.X.left.fromSpecResidueField x ≫ G.X.hom)).hom,
     G.X.left.fromSpecResidueField x, (Spec.map_preimage _).symm, mem_iff_residueField_preimage_top x⟩
 
-theorem iSup_chartOpen_eq_top2 : ⨆ j : {j // T.degreeBound30 j}, chartOpen2 hψ j.1 = ⊤ := by
+theorem iSup_chartOpen_eq_top2 : ⨆ j : {j // T.IsChartIndex j}, chartOpen2 hψ j.1 = ⊤ := by
   refine eq_top_iff.2 fun x _ => ?_
   obtain ⟨L, _, _, f, hK, hmem⟩ := exists_field_point_detecting_opens (G := G) x
   have hP := morphism_pointOfMorphism (ψ := ψ) f hK
@@ -48,10 +48,10 @@ theorem iSup_chartOpen_eq_top2 : ⨆ j : {j // T.degreeBound30 j}, chartOpen2 h�
   rw [hP] at h
   exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨j, T.chartOf2 hy⟩, (hmem _).2 h⟩
 
-variable {j : Fin (r + 1)} (hj : T.degreeBound30 j)
+variable {j : Fin (r + 1)} (hj : T.IsChartIndex j)
 
-theorem chartOpen_inf_eq_basicOpen {i : Fin (r + 1)} (hi : T.degreeBound30 i) :
-    chartOpen2 hψ j ⊓ chartOpen2 hψ i = G.X.left.basicOpen (ratio_const_of_sq_eq hψ hj i) := by
+theorem chartOpen_inf_eq_basicOpen {i : Fin (r + 1)} (hi : T.IsChartIndex i) :
+    chartOpen2 hψ j ⊓ chartOpen2 hψ i = G.X.left.basicOpen (chartCoords hψ hj i) := by
   ext x
   obtain ⟨L, _, _, f, hK, hmem⟩ := exists_field_point_detecting_opens (G := G) x
   have hP := morphism_pointOfMorphism (ψ := ψ) f hK
@@ -61,12 +61,12 @@ theorem chartOpen_inf_eq_basicOpen {i : Fin (r + 1)} (hi : T.degreeBound30 i) :
     exact (preimage_basic_open_iff_is_unit_value hxj _).2 ((mem_chart_iff_isUnit_coord hψ hj hi _ hxj).1 hxi)
   · intro hx
     have hxj : ⊤ ≤ _ ⁻¹ᵁ chartOpen2 hψ j :=
-      hx.trans (Scheme.Hom.preimage_mono _ (G.X.left.basicOpen_le (ratio_const_of_sq_eq hψ hj i)))
+      hx.trans (Scheme.Hom.preimage_mono _ (G.X.left.basicOpen_le (chartCoords hψ hj i)))
     exact ⟨hxj, (mem_chart_iff_isUnit_coord hψ hj hi _ hxj).2 ((preimage_basic_open_iff_is_unit_value hxj _).1 hx)⟩
 
-theorem coord_value_mul_transition {i : Fin (r + 1)} (hi : T.degreeBound30 i) {R : Type} [CommRing R]
+theorem coord_value_mul_transition {i : Fin (r + 1)} (hi : T.IsChartIndex i) {R : Type} [CommRing R]
     (P : Spec (.of R) ⟶ G.X.left) (h_i : ⊤ ≤ P ⁻¹ᵁ chartOpen2 hψ i) (hCoordJ : ⊤ ≤ P ⁻¹ᵁ chartOpen2 hψ j)
-    (l : Fin (r + 1)) : value2 P _ (ratio_const_of_sq_eq hψ hj l) = value2 P _ (ratio_const_of_sq_eq hψ hj i) * value2 P _ (ratio_const_of_sq_eq hψ hi l) := by
+    (l : Fin (r + 1)) : value2 P _ (chartCoords hψ hj l) = value2 P _ (chartCoords hψ hj i) * value2 P _ (chartCoords hψ hi l) := by
   letI : Algebra K R := (Spec.preimage (P ≫ G.X.hom)).hom.toAlgebra
   have hK : P ≫ G.X.hom = specMap2 (algebraMap K R) := (Spec.map_preimage _).symm
   have hP := morphism_pointOfMorphism (ψ := ψ) P hK
@@ -77,9 +77,9 @@ theorem coord_value_mul_transition {i : Fin (r + 1)} (hi : T.degreeBound30 i) {R
 
 omit hj in
 def toChartAtlas : G.importedCharts (r + 1) where
-  degreeBound30 := T.degreeBound30
+  IsChartIndex := T.IsChartIndex
   domain j := chartOpen2 hψ j.1
-  ratio j := ratio_const_of_sq_eq hψ j.2
+  ratio j := chartCoords hψ j.2
   affine j := chartOpen_isAffineOpen j.2 hψ
   cover := iSup_chartOpen_eq_top2 hψ
   ratio_self2 j := ratio_self2 hψ j.2
@@ -100,7 +100,7 @@ theorem hasCoords_iff_importedCoordinates (P : T.CoordinateFamily Algebraic2) (y
     have e := congrFun (T.compatible3 hat (chart_coords_eval_spec hψ hj P h)) i
     simp only [Pi.smul_apply, smul_eq_mul] at e
     rw [inv_mul_cancel₀ hy, _root_.one_mul] at e
-    change y i = y j * value2 _ _ (ratio_const_of_sq_eq hψ hj i)
+    change y i = y j * value2 _ _ (chartCoords hψ hj i)
     rw [← e, ← _root_.mul_assoc, mul_inv_cancel₀ hy, _root_.one_mul]
   · rintro ⟨⟨j, hj⟩, h, hy, hyProp⟩
     refine ⟨j, hy, ?_⟩

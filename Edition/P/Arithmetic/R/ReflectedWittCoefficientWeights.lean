@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WittSeriesShiftAndReflection
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 namespace PolynomialShiftData
 
@@ -58,8 +58,8 @@ private def inverseWeight : ι ⊕ Option κ → ℝ := Sum.elim 0 fun e => e.el
 
 variable (p) in
 private def HasWeightedMonomialForm (τ : ι → ℝ) (ω : ι ⊕ Option κ → ℝ)
-    (F : Polynomial (Polynomial (JetCoeffIndex K 2 ι))) (m : WittMultiIndex fun _ : ι ⊕ Option κ => 2) : Prop :=
-  F = 0 ∨ ∃ (e i : ℕ) (q : JetCoeffIndex K 2 ι), F = bivariateMonomial3 e i q ∧
+    (F : Polynomial (Polynomial (UniformCoordPolynomial K 2 ι))) (m : WittMultiIndex fun _ : ι ⊕ Option κ => 2) : Prop :=
+  F = 0 ∨ ∃ (e i : ℕ) (q : UniformCoordPolynomial K 2 ι), F = bivariateMonomial3 e i q ∧
     (e : ℝ) = p * indexWeight p (relationWeight (κ := κ)) m ∧ (i : ℝ) = p * indexWeight p (inverseWeight (κ := κ)) m ∧
       q ∈ weightAtMost p _ K τ (indexWeight p ω m)
 
@@ -208,7 +208,7 @@ theorem reflection_weight_of_shift : ReflectionWeightFromShift := by
     (mem_weightAtMost_iff.2 fun a _ => (index_weight_zero3 a).le)
   rw [clearedShiftSum, ← support_sum_monomial_coeff (S.shift K A), map_sum]
   refine Submodule.sum_mem _ fun j hj => Finset.sum_induction _
-    (fun F : Polynomial (Polynomial (JetCoeffIndex K 2 ι)) =>
+    (fun F : Polynomial (Polynomial (UniformCoordPolynomial K 2 ι)) =>
       Polynomial.eval ((wittEvalPoly p K S.Δ).coeff 0) (Polynomial.reflect (2 * p) (F.coeff j)) ∈
         weightAtMost p _ K τ (γ + 4 * c * t₀))
     (fun F F' hF hF' => by

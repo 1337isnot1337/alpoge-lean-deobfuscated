@@ -67,7 +67,7 @@ theorem inputs : Inputs where
   weighted_form_criterion := weighted_form_criterion
   bounded_form_criterion := bounded_form_criterion
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem log_form_and_wedge_steps : LogFormAndWedgeSteps where
   scaleInput := coordinate_quotient_integrability2
   parts := integration_by_parts_of_integrability
   change := integral_image_complex_jacobian
@@ -107,15 +107,15 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   divisor_criterion_by_independent_powers := adapted_power_centre_reduction
   smooth_criterion_by_independent_powers := empty_system_regularity_reduction
 
-theorem global_log_form_closedness : globalLogFormClosedness := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).1
+theorem global_log_form_closedness : globalLogFormClosedness := (conclusions_of_inputs_and_proofs inputs log_form_and_wedge_steps).1
 
-theorem log_power_ratio_dependence : logPowerRatioDependence := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.1
+theorem log_power_ratio_dependence : logPowerRatioDependence := (conclusions_of_inputs_and_proofs inputs log_form_and_wedge_steps).2.1
 
-theorem differentialFormCriterion_holds : DifferentialFormCriterion := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.1
+theorem differentialFormCriterion_holds : DifferentialFormCriterion := (conclusions_of_inputs_and_proofs inputs log_form_and_wedge_steps).2.2.1
 
-theorem divisor_criterion_by_independent_powers : divisorCriterionByIndependentPowers := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.1
+theorem divisor_criterion_by_independent_powers : divisorCriterionByIndependentPowers := (conclusions_of_inputs_and_proofs inputs log_form_and_wedge_steps).2.2.2.1
 
-theorem smooth_criterion_by_independent_powers : smoothCriterionByIndependentPowers := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2
+theorem smooth_criterion_by_independent_powers : smoothCriterionByIndependentPowers := (conclusions_of_inputs_and_proofs inputs log_form_and_wedge_steps).2.2.2.2
 
 theorem no_witness_of_dense_integral_points (L K : Type) [Field L] [Algebra L ℂ] [Field K] [Algebra L K] (X : ImportedModel L K)
     (Δ : WeightedEquationSystem X) (n : ℕ) (hΔ : IsAdmissibleSystem Δ n) (F : Type) [Field F] [NumberField F] [Algebra F L]

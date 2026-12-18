@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace DerivationHeights.ModPReduction
-open IsLocalRing Filter BoundContext E291425 DerivationHeights.ModPReduction.M
+open IsLocalRing Filter BoundContext ArithmeticBackground DerivationHeights.ModPReduction.M
 open DerivationHeights.Frame2 (residueImage2)
 open DerivationHeights.Frame2.M (orbitPoint reduce_coe2 mem_hom_iff_intertwines gauss_norm_mul residue_coeff_eq_zero_of_sum_eq_zero)
 theorem M.irreducible_mod_p {V : ℕ → ValuationSubring Qbar} (hV : ∀ p : ℕ, p.Prime → (V p).valuation p < 1) : IrreducibleModPrime V := fun σ _ P i => by

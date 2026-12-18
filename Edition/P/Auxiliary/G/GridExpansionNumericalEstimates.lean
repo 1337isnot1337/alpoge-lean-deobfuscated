@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds truncation errors, logarithmic growth and state counts by explicit exponential
-estimates and combines load terms into a quadratic bound in the grid parameter.
+Bounds truncation error by exp(-C*n) when 400*C*n ≤ N, factor counts, and grid load
+cost. For η > 0, eventually K*C^2*log(a*n) ≤ η*n (n ≥ n₀*C^3) and K*n^2 ≤ exp(η*n).
 -/
 
 module

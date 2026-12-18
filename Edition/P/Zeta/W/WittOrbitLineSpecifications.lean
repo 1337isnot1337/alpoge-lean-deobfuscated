@@ -19,7 +19,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 variable {p : ℕ} [Fact p.Prime]
@@ -135,14 +135,14 @@ section System
 variable [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0) (m : ℕ)
 
 def IsSchemeCombination (ξ : WittMatrixFiltrationFamily W (m + 1)) : Prop :=
-  IsFrameExtension (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ ∧ ∀ (ι : ℕ ↪ ℕ) {A : Type} [Fintype A] [DecidableEq A] (i : A ↪ ℕ) (l : A)
+  IsFrameExtension (S.primePowerCombination (indicatorWeight U) (m + 1)) ξ ∧ ∀ (ι : ℕ ↪ ℕ) {A : Type} [Fintype A] [DecidableEq A] (i : A ↪ ℕ) (l : A)
     (c : A → ZMod (p ^ (m + 1))), c l = 1 →
-    ∃ N, IsCompatibleCoordinateGrading (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ
+    ∃ N, IsCompatibleCoordinateGrading (S.primePowerCombination (indicatorWeight U) (m + 1)) ξ
         (Function.update (fun k => coordForm ι (basisVector (i k) : LevelVector p m)) l (coordForm ι (∑ k, c k • basisVector (i k) : LevelVector p m))) l N ∧
       N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (∑ k, c k • basisVector (i k) : LevelVector p m)) ∧ N.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) (i l))
 
 def IsLawfulSchemeCombination (ξ : WittMatrixFiltrationFamily W (m + 1)) : Prop :=
-  IsSchemeCombination S U lam m ξ ∧ IsCompatibleWittMatrixExtension (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U))
+  IsSchemeCombination S U lam m ξ ∧ IsCompatibleWittMatrixExtension (S.primePowerCombination (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U))
 
 def LevelRestrictionForRows (ok : ∀ {A : Type}, (A → WittRing2 p) → Prop) : Prop :=
   ∀ (o : ℕ) (ho : o < m + 1) (ξ : WittMatrixFiltrationFamily W (m + 1)) (compositeMap : WittMatrixFiltrationFamily W (o + 1)), IsLawfulSchemeCombination S U lam m ξ →

@@ -15,7 +15,7 @@ end ValuationHeights3.EndomorphismEquations
 namespace DynamicalHeightDescent.EndomorphismEquations
 open ValuationHeights3 ValuationHeights3.EndomorphismEquations
 variable [HeightEliminationData]
-open MvPolynomial Matrix BoundContext E291425 DerivationHeights DerivationHeights.Compatibility SupplementaryConsequences Submodule
+open MvPolynomial Matrix BoundContext ArithmeticBackground DerivationHeights DerivationHeights.Compatibility SupplementaryConsequences Submodule
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 theorem permutationTags {ι κ Q L : Type} [Field Q] [Field L] [Algebra Q L] (w : ι → L) (y : κ → Q) :
@@ -42,11 +42,11 @@ theorem exists_fin_range_cover_of_encard_le (bounded_integral_coefficient_space 
   have hOkLe := ok.le
   obtain ⟨L, _, _, x, φ, hx, top, hφ⟩ := exists_generic_point_endomorphism D.prime (F := D.F) fun P =>
     ⟨Compatibility.hermitianDomain2 D.prime D.hom D.mapFilt (by omega) D.maps D.nd, D.maps P⟩
-  obtain ⟨τ, t0, hτ⟩ : ∃ τ : (hFLe3 M Qbar ⧸ D.I) →ₗ[Qbar] L, LinearMap.ker τ = ⊥ ∧ ∀ P, τ (Ideal.Quotient.mk D.I P) = aeval x P :=
+  obtain ⟨τ, t0, hτ⟩ : ∃ τ : (FinSuccPolynomial M Qbar ⧸ D.I) →ₗ[Qbar] L, LinearMap.ker τ = ⊥ ∧ ∀ P, τ (Ideal.Quotient.mk D.I P) = aeval x P :=
     ⟨(Ideal.Quotient.liftₐ D.I (aeval x) fun P => (hx P).2).toLinearMap, LinearMap.ker_eq_bot'.2 fun a z => by
       obtain ⟨P, rfl⟩ := Ideal.Quotient.mk_surjective a
       exact Ideal.Quotient.eq_zero_iff_mem.2 ((hx P).1 z), fun _ => rfl⟩
-  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : ∀ a, Fin (A.r a) → hFLe3 M Qbar, ∀ a i, Ψ a i = linearCombination6 (B a i) (A.P a) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : ∀ a, Fin (A.r a) → FinSuccPolynomial M Qbar, ∀ a i, Ψ a i = linearCombination6 (B a i) (A.P a) := ⟨_, fun _ _ => rfl⟩
   have hom : ∀ a i, (Ψ a i).IsHomogeneous (A.e + 1 + a) := fun a i => hΨ a i ▸ homogeneous_linear_combination _ (A.hom a)
   have c : ∀ a, LinearIndependent Qbar (aeval x ∘ Ψ a) ∧
       span Qbar (Set.range (aeval x ∘ Ψ a)) = span Qbar (Set.range fun i => aeval x (A.P a i)) := fun a => by
@@ -89,20 +89,20 @@ theorem exists_fin_range_cover_of_encard_le (bounded_integral_coefficient_space 
   obtain ⟨y, hProdBound, hScaledLe, hTagCapacity⟩ := boundedHeightSubfield (σ := Y) ⟨0, A.ne⟩ n1 ((Fintype.card_fin _).trans_le (le_tower3 14)) ((Fintype.card_fin _).trans_le (le_tower3 14))
     (le_tower3 14) (le_T_of_le_T ht) ((Fintype.card_coe Y).trans_le pCorrection) n0 e1 (fun z => hh z 0 _ (.inl rfl)) (fun z => hh z 1 _ (.inl rfl))
     (fun z => hh z 1 _ (.inr rfl)) a0 fun z k => (hExtend y₀ k).1 (a1 k) z
-  obtain ⟨g, s, u, hgSpec, s0, hu⟩ := normalize_with_positions φ h0 (c 1).1 hm hf (fun V => hEntrywise.2 L x φ V (Ideal.ext hx) top (_root_.funext hPhiX)) hProdBound
+  obtain ⟨g, s, u, hgSpec, s0, hu⟩ := exists_invertible_transform_endomorphism_eq φ h0 (c 1).1 hm hf (fun V => hEntrywise.2 L x φ V (Ideal.ext hx) top (_root_.funext hPhiX)) hProdBound
     fun k => (hExtend y k).2 fun z => hScaledLe z k
   have U : aeval x ∘ (fun i => linearCombination6 (g i) X) = u := _root_.funext fun i => by
     simpa only [Function.comp_apply, aeval_linear_combination2, aeval_X] using (hu i).1
   have U' : ∀ z : ProjCoords M, aeval z ∘ (fun i => linearCombination6 (g i) X) = g *ᵥ z := fun z => _root_.funext fun i => eval_linearCombination_X _ _
   have key : ∀ z : ProjCoords M, D.I ≤ defectIdeal Qbar z → δ * algebraicTupleLogHeight (g *ᵥ z) + 2 * HeightEliminationData.ω ≤ (T 40 j : ℕ) * ε + algebraicTupleLogHeight (g *ᵥ map_mem2 D.F z) := fun z hz => by
-    have tr : ∀ P P' : hFLe3 M Qbar, aeval x P = aeval x P' → aeval z P = aeval z P' := fun P P' h =>
+    have tr : ∀ P P' : FinSuccPolynomial M Qbar, aeval x P = aeval x P' → aeval z P = aeval z P' := fun P P' h =>
       sub_eq_zero.1 ((map_sub _ _ _).symm.trans (hz ((hx _).1 ((map_sub _ _ _).trans (sub_eq_zero.2 h)))))
     have hMulVecEq : g *ᵥ map_mem2 D.F z = s • singleScale y (g *ᵥ z) := _root_.funext fun i => by
       have := tr (bind₁ D.F (linearCombination6 (g i) X)) (C s * singleScale (C ∘ y) (fun i => linearCombination6 (g i) X) i) (by
         rw [← hφ, map_mul, map_imageForm, permutationTags, U, aeval_C, ← (hu i).2.1, ← U]; rfl)
       rw [aeval_bind₁, map_mul, map_imageForm, permutationTags, U', aeval_C] at this
       exact (congrFun (U' _) i).symm.trans this
-    have hTagBound := exists_power_series_correction hTagCapacity (u := g *ᵥ z) (v := singleScale y (g *ᵥ z)) fun i => by
+    have hTagBound := mul_algebraicTupleLogHeight_le_of_pow_eq_sum hTagCapacity (u := g *ᵥ z) (v := singleScale y (g *ᵥ z)) fun i => by
       have := tr (linearCombination6 (g i) X ^ (t + δ)) (∑ l, dyadicPairEntry (C ∘ y) (fun i => linearCombination6 (g i) X) i l * singleScale (C ∘ y) (fun i => linearCombination6 (g i) X) l) (by
         simp only [map_pow, map_sum, map_mul, map_imageForm, map_powerForm, permutationTags, U]
         exact (congrArg (· ^ (t + δ)) (congrFun U i)).trans (hu i).2.2)

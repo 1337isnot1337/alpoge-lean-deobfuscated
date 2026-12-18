@@ -145,7 +145,7 @@ theorem coord_eq_iff {q : ℕ} (hq : 2 ≤ q) (l : ℕ) (x y : SampleDomain) :
 
 theorem pairExpansion_agree_off {g : LinearGroup p j} {m m' : ℕ} (hm : 2 ≤ m ∧ 2 ≤ m') (h₀ : survives g m = basisVector 0)
     (h₁ : survives g m' = basisVector 1) (h : ∀ l, l ≠ 0 → l ≠ 1 → l ≠ m → l ≠ m' → survives g l = basisVector l) :
-    (pairExpansion g 0 1).cast_val_of_dvd = agreeOff (pairIndexSet p j m m') := by
+    (pairExpansion g 0 1).offBlockPartition = agreeOff (pairIndexSet p j m m') := by
   obtain ⟨d, hd⟩ := (finitaryLinearGroup.eventually_supportedOn g).exists
   set σ := (rho2 _ evenEmbedding g).1.symm
   have hSigmaFixesOutside : ∀ n, (∀ l, evenPairIndex p j l ≠ n) → ∀ z, σ z n = z n := fun n hn z =>
@@ -231,7 +231,7 @@ theorem mem_growth_closure_of_matches {G : LevelFunction W j} {g : LinearGroup p
     x ∈ growthMatchingClosure G g :=
   subset_closure ⟨_, h⟩
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {g g' : LinearGroup p j} {s s' : Finset ℕ} {ϱ : ℝ≥0} {x y : W.M.F}
 
 include h hG

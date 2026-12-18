@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
 
 theorem gaussian_approximation_reduction : GaussianApproximationReduction := by
   intro hGrowth hExistsLift hGroundFamily hSplit hSplitInput2 p _ _ W n ζ ξ κ l ι _ _ dep E s hp hDepthPos hC hE

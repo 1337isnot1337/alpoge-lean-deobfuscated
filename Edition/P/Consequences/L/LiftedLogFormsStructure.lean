@@ -49,7 +49,7 @@ theorem isHomogeneous_eqns (hρ : Homogeneous2 ρ) : Homogeneous2 (eqns (S := S)
     · exact ⟨2, ((isHomogeneous_X _ _).mul (isHomogeneous_X _ _)).sub ((isHomogeneous_X _ _).pow 2)⟩
 
 @[simp] theorem aeval_Y_embedding {F : Type} [Field F] [Algebra k F] (z : Fin (r + 1) → F) (c : S → F)
-    (p : Fin (r + 1) × ExtendedCoeffIndex S) : aeval (extendedCoordinates2 z c) (Y p : MvPolynomial _ k) = z p.1 * mul_vec_eq_of_cm_fixed_torsion c p.2 := by
+    (p : Fin (r + 1) × ExtendedCoeffIndex S) : aeval (extendedCoordinates2 z c) (Y p : MvPolynomial _ k) = z p.1 * extendedCoeffFactor c p.2 := by
   simp [Y, extendedCoordinates2]
 
 theorem aeval_eqns_embedding {F : Type} [Field F] [Algebra k F] (hρ : Homogeneous2 ρ) {z : Fin (r + 1) → F}
@@ -60,24 +60,24 @@ theorem aeval_eqns_embedding {F : Type} [Field F] [Algebra k F] (hρ : Homogeneo
     ring
   · obtain ⟨e, he⟩ := hρ i
     simp only [eqns, aeval_rename]
-    have hf : extendedCoordinates2 z c ∘ (fun m => leadingCoefficientSpace S r (m, κ)) = mul_vec_eq_of_cm_fixed_torsion c κ • z := by
+    have hf : extendedCoordinates2 z c ∘ (fun m => leadingCoefficientSpace S r (m, κ)) = extendedCoeffFactor c κ • z := by
       funext m
       simp [extendedCoordinates2, mul_comm]
     rw [hf, aeval_smul_of_homogeneous he, hz i, mul_zero]
   · have h1 : (1 : F) - c s ≠ 0 := sub_ne_zero.2 (hc1 s).symm
     have h0 := hc0 s
     fin_cases t
-    · simp [eqns, inverseComplementRelation, mul_vec_eq_of_cm_fixed_torsion]
+    · simp [eqns, inverseComplementRelation, extendedCoeffFactor]
       linear_combination (z l ^ 2) * mul_inv_cancel₀ h0
-    · simp [eqns, inverseComplementRelation, mul_vec_eq_of_cm_fixed_torsion]
+    · simp [eqns, inverseComplementRelation, extendedCoeffFactor]
       ring
-    · simp [eqns, inverseComplementRelation, mul_vec_eq_of_cm_fixed_torsion]
+    · simp [eqns, inverseComplementRelation, extendedCoeffFactor]
       linear_combination (z l ^ 2) * mul_inv_cancel₀ h1
 
 theorem interior_embedding {F : Type} [Field F] {Λ : Fin (r + 1) → Finset (Fin (r + 1))} {z : Fin (r + 1) → F}
     (hz : Interior2 Λ z) (c : S → F) : Interior2 (liftedLambda Λ) (extendedCoordinates2 z c) := by
   obtain ⟨o, hΛ, ho⟩ := hz
-  refine ⟨leadingCoefficientSpace S r (o, none), ?_, by simpa [extendedCoordinates2, mul_vec_eq_of_cm_fixed_torsion] using ho⟩
+  refine ⟨leadingCoefficientSpace S r (o, none), ?_, by simpa [extendedCoordinates2, extendedCoeffFactor] using ho⟩
   ext j
   simp [liftedLambda, hΛ]
 

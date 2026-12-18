@@ -15,11 +15,11 @@ namespace PureShimura2.Z.Lower
 open Matrix Complex Filter Topology Metric PureShimura2.H
 open PureShimura2.EntrywiseAnalyticAt (ProjectiveThetaImageInvariance blockMinGram domainActionMatrix)
 open PureShimura2.EntrywiseAnalyticAt.P (arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms finite_coord_valuations_below_one)
-open Siegel2 (ex Orthogonal2)
+open Siegel2 (ex NonzeroScalarProportional)
 variable {D : Datum2} {κ : Type} [Fintype κ] {𝒯 : Finset (Finset κ)} {u u' : κ → ℂ} {θ : Vec2 D.n ℝ → κ → ℂ}
 
 def productNorm (𝒯 : Finset (Finset κ)) (u : κ → ℂ) : ℝ := ∑ T ∈ 𝒯, ∏ i ∈ T, ‖u i‖ / ‖u‖
-theorem normalizedSize_proportional_invariant (h : Orthogonal2 u u') : productNorm 𝒯 u' = productNorm 𝒯 u := by
+theorem normalizedSize_proportional_invariant (h : NonzeroScalarProportional u u') : productNorm 𝒯 u' = productNorm 𝒯 u := by
   obtain ⟨s, s0, rfl⟩ := h
   simp only [productNorm, Pi.smul_apply, norm_smul, mul_div_mul_left _ _ (norm_ne_zero_iff.2 s0)]
 theorem normalizedSize_eq_sum_norm_prod : productNorm 𝒯 u = ∑ T ∈ 𝒯, ‖∏ i ∈ T, u i‖ / ‖u‖ ^ T.card := by
@@ -36,12 +36,12 @@ theorem exists_poly_growth (h : ∀ i, (fun y => θ y i) ∈ D.polynomialGrowthF
       (Finset.single_le_sum (f := fun i => |C i|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i))).trans
         (le_add_of_nonneg_left zero_le_one)) (pow_le_pow_right₀ (EntrywiseAnalyticAt.P.one_le_one_add_norm3 y) (Finset.single_le_sum
           (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))) (by positivity) (by positivity))⟩
-theorem exp_neg_le_of_poly_bound {s C B y : ℝ} {e : ℕ} (h : Real.exp (-(C * (1 + y))) ≤ B * (1 + y) ^ e * s) (s0 : 0 ≤ s) (importedConstantZero : 0 ≤ B)
+theorem exp_neg_le_of_poly_bound {s C B y : ℝ} {e : ℕ} (h : Real.exp (-(C * (1 + y))) ≤ B * (1 + y) ^ e * s) (s0 : 0 ≤ s) (hBNonneg : 0 ≤ B)
     (hyPos : 0 ≤ y) : Real.exp (-((C + e + B) * (1 + y))) ≤ s := by
-  refine fin (u := C * (1 + y) + e * y) ?_ s0 importedConstantZero hyPos (by nlinarith [(Nat.cast_nonneg e : (0 : ℝ) ≤ e)])
+  refine fin (u := C * (1 + y) + e * y) ?_ s0 hBNonneg hyPos (by nlinarith [(Nat.cast_nonneg e : (0 : ℝ) ≤ e)])
   rw [neg_add, Real.exp_add, Real.exp_neg (e * y), mul_inv_le_iff₀ (Real.exp_pos _), Real.exp_nat_mul, mul_right_comm]
   exact h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-    ((add_comm _ _).trans_le (Real.add_one_le_exp y)) e) importedConstantZero) s0)
+    ((add_comm _ _).trans_le (Real.add_one_le_exp y)) e) hBNonneg) s0)
 theorem normalize_permutation_endpoints {C : ℝ} (C0 : 0 < C) (n : ℕ) : ∃ P : ℝ, ∀ x : ℝ, 0 ≤ x → Real.exp (-(x / C)) * (1 + x) ^ n ≤ P := by
   refine ⟨Real.exp (1 / C) * n.factorial * C ^ n, fun x x0 => ?_⟩
   have := Real.pow_div_factorial_le_exp ((1 + x) / C) (by positivity) n
@@ -141,7 +141,7 @@ theorem theta_size_bound_assembly : ThetaSizeBoundAssembly := by
   rw [Real.exp_add, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right hEBound (Real.exp_pos _).le
 
-theorem modular_transform {M k : ℕ} (coordForm : ∀ i, D.hFLe3 M k fun y => θ y i) {γ : IntGL D.n} (g : γ ∈ D.level2 M) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) :
+theorem modular_transform {M k : ℕ} (coordForm : ∀ i, D.IsAutomorphicForm M k fun y => θ y i) {γ : IntGL D.n} (g : γ ∈ D.level2 M) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) :
     θ (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k • θ y := funext fun i => (coordForm i).2 γ g y hy
 
 theorem normalization_scale (hLocal41 : ThetaRatioExponentialBounds) (cn : ProjectiveThetaImageInvariance) : ThetaDecayBeatsPolynomial := by

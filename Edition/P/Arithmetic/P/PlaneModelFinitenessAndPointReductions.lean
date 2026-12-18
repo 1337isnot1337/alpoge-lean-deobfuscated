@@ -9,7 +9,7 @@ public import P.Arithmetic.U.UniformityCountingStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open NumberField Module Polynomial ArithmeticResults.Curves2
 
 def ModelFieldEquivalence : Prop := ∀ (F K K' : Type) [Field F] [Field K] [Algebra F K] [Field K'] [Algebra F K']
@@ -35,4 +35,4 @@ def SingularFibreBound : Prop := ∀ (F K : Type) [Field F] [CharZero F] [Field 
 
 def PlaneCorollaryOfDegreePointBound : Prop := DegreeUniformPlaceBound → GenusBoundByDegree → SmoothPointPlace → SingularFibreBound → PlaneModelZeroCountBound
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

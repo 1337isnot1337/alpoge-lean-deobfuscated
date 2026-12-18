@@ -130,7 +130,7 @@ theorem glued_approximation_of_isEmpty_pairs {w : ZeroEstimates.Setup2} {sc : In
     (coordMap8 : ∀ α, w.VanishingWeights sc (Q α) (st α)) (J' : ∀ α, w.VanishingWeights sc (e.scaledModuli a Q α) (st' α))
     (hVanishing : ∀ π, w.VanishingWeights sc (Q (e.lo π)) (st' (e.lo π))) (δ₀ : ℝ) (he : 54 * sc.e ≤ PrimePowerApproximation.lowDigitSum sc 1) :
     ControlledApprox (comap2 (e.ex a wi) (e.ex_balanced ha wi)
-             (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
+             (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
                comap2 (e.shearMatrix (ν v)) (e.shear_matrix_balanced (ν v)) (StructuralData.stack fun α => (coordMap8 α).toRationalApproximantFamily.toStructuralData)))
         (gluedFamily e ha (fun α => (J' α).toRationalApproximantFamily.toStructuralData) (fun π => (hVanishing π).toRationalApproximantFamily.toStructuralData))
         (Real.sqrt (Fintype.card Pl) * (δ₀ + o₁ sc + 30 / t) + Fintype.card σ * (PrimePowerApproximation.lowDigitSum sc 1 + 30 / t)) := by
@@ -157,8 +157,8 @@ theorem glued_approximation_of_isEmpty_pairs {w : ZeroEstimates.Setup2} {sc : In
     have hCardSigmaZero : Fintype.card σ = 0 := by rw [hσ, hI]
     have : IsEmpty σ := Fintype.card_eq_zero_iff.mp hCardSigmaZero
     have hFixed := eq_zero_of_fixed_subsingleton (Z := X')
-      ((comap2 (e.ex a wi) (e.ex_balanced ha wi) (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun _ => StructuralData.stack gradedFam)).fix X' hX')
-      ((comap2 (e.ex a wi) (e.ex_balanced ha wi) (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun _ => StructuralData.stack gradedFam)).mean X' hX')
+      ((comap2 (e.ex a wi) (e.ex_balanced ha wi) (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun _ => StructuralData.stack gradedFam)).fix X' hX')
+      ((comap2 (e.ex a wi) (e.ex_balanced ha wi) (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun _ => StructuralData.stack gradedFam)).mean X' hX')
     have hz2 := eq_zero_of_fixed_subsingleton (Z := X')
       ((gluedFamily e ha (fun α => (J' α).toRationalApproximantFamily.toStructuralData) (fun π => (hVanishing π).toRationalApproximantFamily.toStructuralData)).fix X' hX')
       ((gluedFamily e ha (fun α => (J' α).toRationalApproximantFamily.toStructuralData) (fun π => (hVanishing π).toRationalApproximantFamily.toStructuralData)).mean X' hX')
@@ -244,7 +244,7 @@ theorem glued_approximation_of_isEmpty_pairs {w : ZeroEstimates.Setup2} {sc : In
       have hOneLeSqrt : 1 ≤ Real.sqrt (Fintype.card Rest) := Real.one_le_sqrt.mpr hn1
       nlinarith
     have he0 : 0 ≤ sc.e := sc.tPowInvPos.le
-    calc dist _ _ ≤ dist ((saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun _ => StructuralData.stack gradedFam).Y fun o => e.ex a wi (X' o))
+    calc dist _ _ ≤ dist ((averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun _ => StructuralData.stack gradedFam).Y fun o => e.ex a wi (X' o))
             ((StructuralData.stack gradedFam).Y fun o => e.ex a wi (X' o)) +
           dist ((StructuralData.stack gradedFam).Y fun o => e.ex a wi (X' o))
             ((gluedFamily e ha (fun α => (J' α).toRationalApproximantFamily.toStructuralData) (fun π => (hVanishing π).toRationalApproximantFamily.toStructuralData)).Y X') :=

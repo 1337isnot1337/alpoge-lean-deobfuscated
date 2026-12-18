@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 
@@ -77,7 +77,7 @@ theorem centralizer_anti2 {S T : Set (SquareMatrix n K)} (hST : S ⊆ T) {g : GL
   have b := (Submonoid.mem_units_iff _ _).1 h
   exact (Submonoid.mem_units_iff _ _).2 ⟨Submonoid.centralizer_le hST b.1, Submonoid.centralizer_le hST b.2⟩
 
-theorem fixer_mulVec_eq {x : Vec2 n K} {g : GL (Fin n) K} (h : g ∈ smul_up_eq_self x) : g.1 *ᵥ x = x ∧ g⁻¹.1 *ᵥ x = x :=
+theorem fixer_mulVec_eq {x : Vec2 n K} {g : GL (Fin n) K} (h : g ∈ vecStabilizer x) : g.1 *ᵥ x = x ∧ g⁻¹.1 *ᵥ x = x :=
   (Submonoid.mem_units_iff _ _).1 h
 
 theorem congruence_mem_props {r : ℝ} {g : GL (Fin n) K} (h : g ∈ congruenceSubgroup3 L v r) : g ∈ G L K ∧ RationalPeriodMap v 1 g.1 ∧ RationalPeriodMap v 1 g⁻¹.1 := by
@@ -204,7 +204,7 @@ theorem torus_matBound2 {depth9 : ℕ} (hg : BoundedWeightProjectors L l β dept
       (fun i _ => (hπ i).2.1)
 
 theorem mem_P_props {C : ℕ} {k : padicGL n l} (hk : k ∈ d.P C) : k ∈ congruenceSubgroup3 L (padicVal l) ((l : ℝ) ^ (C * β))⁻¹ ∧ k ∈ genericFiberMap {d.e, w.1} ∧
-    k ∈ filtrationApproxSubgroup L (padicVal l) d.h' ((l : ℝ) ^ (a + C * β))⁻¹ ∧ k ∈ smul_up_eq_self (d.x - d.e *ᵥ d.x) := by
+    k ∈ filtrationApproxSubgroup L (padicVal l) d.h' ((l : ℝ) ^ (a + C * β))⁻¹ ∧ k ∈ vecStabilizer (d.x - d.e *ᵥ d.x) := by
   simp only [SameWeightHeightLe.P, Subgroup.mem_inf] at hk
   exact ⟨hk.1.1.1.1, hk.1.1.1.2, hk.2, hk.1.1.2⟩
 
@@ -460,4 +460,4 @@ theorem bounded_diagonalization_of_projectors (hG : GoodReductionBound2) : Bound
     exact div_le_div_of_nonneg_right (pow_le_pow_right₀ hb1 (by omega)) (by positivity)
   · rw [e2]; exact vecBound_mono2 (torus_inv_vecBound_of_kt d hg hk y hy hb) (le_self_pow₀ hb1 (by omega))
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

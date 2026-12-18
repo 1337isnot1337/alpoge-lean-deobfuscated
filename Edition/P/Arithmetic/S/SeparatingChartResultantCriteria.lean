@@ -42,7 +42,7 @@ theorem IsSeparatingPlaneChart.resultant_cofactor_coprime (h : IsSeparatingPlane
   set x := chartX s
   set y := chartY s
   set u := scaledPlaneDerivative s' G' / s 0 ^ n
-  have hG := h.importedPlaneHeightTheorem
+  have hG := h.isPlaneModel
   have hsep := h.is_separating_parameter2
   have := hG.finite_dimensional
   have hn' : G'.natDegree = n := by

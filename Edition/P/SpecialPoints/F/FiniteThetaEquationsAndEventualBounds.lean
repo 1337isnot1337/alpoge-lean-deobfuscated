@@ -101,8 +101,8 @@ theorem auxiliary_power_bounds {ε η B J g T φ E : ℝ} {k j : ℕ} (hJCastNon
     _ = B ^ 2 * (T ^ 2 * g ^ k) ^ j := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_of_le_one n0 l hJCastNonneg.ne') (sq_nonneg _)
 variable {D : Datum2} {M k r : ℕ} {θ : Vec2 D.n ℝ → V r}
-theorem homogeneousCoefficients_congr {a a' f} (h : D.hFLe3 M a f) (e : a = a') : D.hFLe3 M a' f := e ▸ h
-theorem theta_coord_has_weight (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i) : D.hFLe3 M k (θ · i) :=
+theorem homogeneousCoefficients_congr {a a' f} (h : D.IsAutomorphicForm M a f) (e : a = a') : D.IsAutomorphicForm M a' f := e ▸ h
+theorem theta_coord_has_weight (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i) : D.IsAutomorphicForm M k (θ · i) :=
   homogeneousCoefficients_congr ((w.2 1 _).2 ⟨X i, isHomogeneous_X _ _, fun _ _ => (eval_X _).symm⟩) (mul_one k)
 theorem eventually_bounded_coset_reps (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer) (M0 : 0 < M) : ∀ᶠ b in atTop, ∀ γ ∈ D.level2 3, ∃ t, CellAssignment b t ∧ t⁻¹ * γ ∈ D.level2 M := by
   have := ((finiteIndex D).1 M M0).2
@@ -112,7 +112,7 @@ theorem eventually_bounded_coset_reps (finiteIndex : HasLocalProductExpansion.Co
     (QuotientGroup.mk ⟨γ, ((finiteIndex D).1 3 three_pos).1 m⟩ : D.level2 1 ⧸ (D.level2 M).subgroupOf (D.level2 1))))⟩
 variable (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (homogeneous4 : EntrywiseAnalyticAt.automorphicFormsClosure)
 include cn homogeneous4
-theorem eventually_norm_lower_bound (w : HasLocalProductExpansion.LaurentPoly D M θ k) (a : D.NilpotentConeData) (h : ∃ j f, 0 < j ∧ D.hFLe3 M j f ∧ EntrywiseAnalyticAt.ActiveKeysBounded a j f) :
+theorem eventually_norm_lower_bound (w : HasLocalProductExpansion.LaurentPoly D M θ k) (a : D.NilpotentConeData) (h : ∃ j f, 0 < j ∧ D.IsAutomorphicForm M j f ∧ EntrywiseAnalyticAt.ActiveKeysBounded a j f) :
     ∀ᶠ E : ℝ in atTop, ∀ y ∈ a.set, 1 ≤ E * (‖θ y‖ ^ 2 * blockMinGram D y ^ k) := by
   obtain ⟨j, f, hJCastNonneg, hFSpec, ε, ε0, lo⟩ := h
   obtain ⟨P, p, e⟩ := (w.2 j _).1 (homogeneousCoefficients_congr (EntrywiseAnalyticAt.Y.pow_homogeneousCoefficients homogeneous4 hFSpec k) (mul_comm j k))
@@ -152,11 +152,11 @@ theorem chart_estimates (bp : EntrywiseAnalyticAt.finiteCover) (gatherAt : PureS
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hKPrimePos.ne'
   choose Q hq eq using fun J : Fin (K.N + 1) → Fin (C.r 3) => (w.2 (k * (K.N + 1) + 1) _).1 (homogeneousCoefficients_congr (EntrywiseAnalyticAt.Y.pow_homogeneousCoefficients homogeneous4
     (wr D K.toThetaCoordinateChange 3 k (fun i x => C.θ 3 x (J i)) fun i => theta_coord_has_weight w (J i)) k) (by ring))
-  choose P hp f670928 using fun a c => (w' k fun y => C.θ 3 y a ^ j * C.θ 3 y c).1 (homogeneousCoefficients_congr (M := M) (a := k * (j + 1)) (And.imp_right
+  choose P hp hPSpec using fun a c => (w' k fun y => C.θ 3 y a ^ j * C.θ 3 y c).1 (homogeneousCoefficients_congr (M := M) (a := k * (j + 1)) (And.imp_right
     (fun h γ m => h γ (lv m))
       ((w.2 (j + 1) _).2 ⟨X a ^ j * X c, (isHomogeneous_X_pow a j).mul (isHomogeneous_X _ _), fun _ _ => by simp⟩)) (mul_comm _ _))
   obtain ⟨Z, f, z⟩ := finite_parameters_for_polynomials (Set.finite_range Q)
-  obtain ⟨Z', f', z'⟩ := finite_parameters_for_vanishing (cut2 hBaseThree.model bM.model hp f670928)
+  obtain ⟨Z', f', z'⟩ := finite_parameters_for_vanishing (cut2 hBaseThree.model bM.model hp hPSpec)
   obtain ⟨s, ζ, -, e⟩ := (f.union f').fin_param
   obtain ⟨B, n, -, up⟩ := PureShimura2.Z.Lower.exists_poly_growth hBaseThree.holomorphic
   obtain ⟨E, lo⟩ := exists_norm_lower_bound cn homogeneous4 bp gatherAt w

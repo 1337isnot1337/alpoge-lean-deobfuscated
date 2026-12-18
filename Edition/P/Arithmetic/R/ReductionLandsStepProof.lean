@@ -54,9 +54,9 @@ theorem reduction_lands_step_holds : ReductionLandsStep := by
       generalize q * M.gen X ⟨i, P⟩ ^ n = a at *
       have a0 : a ≠ 0 := fun h => by simp [h] at v1
       have e1 := hM.slope ⟨i, P⟩ a 1 1 (by rwa [one_smul]) (by rwa [S.not_mem_branches_iff.1 hβ, one_smul])
-      have e2 := M.finsum_over_eq_fiber (isBetweenAt_of_affine Ω a) ⟨i, P⟩
+      have e2 := M.finsum_over_eq_fiber (principalDivisor Ω a) ⟨i, P⟩
       simp only [if_neg hβ, add_zero, principal_divisor_apply2 cl.finiteSupport2 a0, one_smul] at e1 e2
-      have hFiberAdd : M.eval2 ⟨i, P⟩ (isBetweenAt_of_affine Ω a + E) = M.eval2 ⟨i, P⟩ (isBetweenAt_of_affine Ω a) + M.eval2 ⟨i, P⟩ E :=
+      have hFiberAdd : M.eval2 ⟨i, P⟩ (principalDivisor Ω a + E) = M.eval2 ⟨i, P⟩ (principalDivisor Ω a) + M.eval2 ⟨i, P⟩ E :=
         Finsupp.sum_add_index' (by simp) fun _ _ _ => by split_ifs <;> simp
       rw [← e1, e2, ← hFiberAdd]
       refine Finset.sum_nonneg fun x _ => ?_

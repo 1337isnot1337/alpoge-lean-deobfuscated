@@ -6,7 +6,7 @@ filter and assembles these with Cartier operators into the frame reduction bound
 import P.AdditionalResults.V.ValuationBoundsForGradedSubmodules
 set_option autoImplicit false
 
-namespace DerivationHeights.ModPReduction.hPos13
+namespace DerivationHeights.ModPReduction.GradedModuleValuations
 open DerivationHeights.Frame2 hiding boundedStrip ValuationFamily IntegralChangeOfBasis DefiningMatrixHeightBound ForAllFieldPairs ReductionAxioms degreeTraceAndFrameReduction ReductionPreservesFrame Good IsUniformizingCoord ForAllGaloisExtensions boundedRepresentatives DescendingChainBound EquationHeightBound LogDerivativeBound2 productSpaceJacobianBound cartierReductionImpliesProductBound stabilityAndProductBoundImplyMatrix
 variable {𝕜 : Type} [Field 𝕜] [CharZero 𝕜] [Algebra.IsAlgebraic ℚ 𝕜]
 open Filter BoundContext Submodule
@@ -114,12 +114,12 @@ theorem reduce2 [IsScalarTower 𝕜 Ω L] (rat : RationalCurveNotGeneralType) (s
   rw [pairingBound, residueImageSpan, residueImageSpan, Submodule.map_span, map_coe, Set.image_image, Set.image_image]
   exact congrArg _ (Set.image_congr fun g _ => hι' i g)
 end
-end DerivationHeights.ModPReduction.hPos13
+end DerivationHeights.ModPReduction.GradedModuleValuations
 
 namespace DerivationHeights.ModPReduction
 open DerivationHeights.Frame2 hiding boundedStrip ValuationFamily IntegralChangeOfBasis DefiningMatrixHeightBound ForAllFieldPairs ReductionAxioms degreeTraceAndFrameReduction ReductionPreservesFrame Good IsUniformizingCoord ForAllGaloisExtensions boundedRepresentatives DescendingChainBound EquationHeightBound LogDerivativeBound2 productSpaceJacobianBound cartierReductionImpliesProductBound stabilityAndProductBoundImplyMatrix
 variable {𝕜 : Type} [Field 𝕜] [CharZero 𝕜] [Algebra.IsAlgebraic ℚ 𝕜]
-open Filter BoundContext Submodule hPos13
+open Filter BoundContext Submodule GradedModuleValuations
 theorem frame_reduction_assembly : cartierReductionImpliesProductBound 𝕜 := by
   rintro cartierExists rat sec ⟨W, hW⟩ reductionAxioms_holds residueTrace reduction_of_axioms con val cut indexEmbed ν a n e Ω Y R _ _ _ _ _ _ _ _ _ _ _ _ S h f L _ _ _ _ _ m ι l X s c l' b
     ⟨D₀, hBasisSpec⟩ hs hX

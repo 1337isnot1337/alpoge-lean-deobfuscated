@@ -1,7 +1,10 @@
 /- Reading edition
 Uses holomorphic continuation and the structure of closed additive subgroups to construct
 a complex subspace representing subgroup closure up to lattice translations and
-multiplication.
+multiplication. Warning: `hNormOne10` carries two meanings here, a scalar
+decomposition equation and a membership fact; `EntireFunction.hom` is homogeneity
+of a monomial sum, not a homomorphism; `exists_complex_submodule_of_vanishing_subgroup` constructs the
+complex subspace, it does not normalize positions.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements
@@ -26,7 +29,7 @@ lemma EntireFunction.eventually_eq_on_preconnected {g : ℕ} (f : (Fin g → ℂ
         rw [h4, h t]))
   exact congrFun h3 Complex.I
 
-lemma EntireFunction.normalize_with_positions {g : ℕ} (Λ S₀ : AddSubgroup (Fin g → ℂ)) (F : Set ((Fin g → ℂ) → ℂ)) (hF : ∀ f ∈ F, Differentiable ℂ f)
+lemma EntireFunction.exists_complex_submodule_of_vanishing_subgroup {g : ℕ} (Λ S₀ : AddSubgroup (Fin g → ℂ)) (F : Set ((Fin g → ℂ) → ℂ)) (hF : ∀ f ∈ F, Differentiable ℂ f)
     (hp : ∀ f ∈ F, ∀ l ∈ Λ, ∀ z, f z = 0 → f (z + l) = 0) (hS : ∀ z ∈ S₀, ∀ f ∈ F, f z = 0) (hle : Λ ≤ S₀)
     (str : ∀ S : AddSubgroup (Fin g → ℂ), Λ ≤ S → IsClosed (S : Set (Fin g → ℂ)) →
       ∃ (U : Submodule ℝ (Fin g → ℂ)) (N : ℕ), N ≠ 0 ∧ (∀ z, z ∈ U ↔ ∀ t : ℝ, t • z ∈ S) ∧
@@ -91,7 +94,7 @@ lemma EntireFunction.reduction_main {g : ℕ} {K G I : Type} [Field K] [AddCommG
     have h0 : c ≠ 0 := fun h0 => hNonzero z (by rw [hc, h0, zero_smul])
     rw [hc, EntireFunction.hom, mul_eq_zero, or_iff_right (pow_ne_zero k h0), ← map_eq_zero_iff e e.injective]
     simp only [map_sum, map_mul, map_prod, Function.comp_apply]
-  obtain ⟨U, N, hN, h1, h2, h3⟩ := EntireFunction.normalize_with_positions Λ ((u ⊓ Γ.comap (AddMonoidHom.snd _ _)).map (AddMonoidHom.fst _ _))
+  obtain ⟨U, N, hN, h1, h2, h3⟩ := EntireFunction.exists_complex_submodule_of_vanishing_subgroup Λ ((u ⊓ Γ.comap (AddMonoidHom.snd _ _)).map (AddMonoidHom.fst _ _))
     {f | ∃ (k : ℕ) (p : (Fin k → I) → K), (∀ b ∈ Γ, ∑ w, p w * ∏ s, y b (w s) = 0) ∧
       f = fun z => ∑ w, e (p w) * ∏ s, ϑ z (w s)}
     (by

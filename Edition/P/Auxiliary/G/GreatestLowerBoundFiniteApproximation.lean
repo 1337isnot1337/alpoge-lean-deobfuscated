@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that for an additive strict relative size on a lattice with descending limits, a
-bounded family has a greatest lower bound approximated by finite infima, and applies this
-to subspace systems.
+On a top meet-semilattice with monotonic additive strict rel and descending limits,
+minimizing rel (t.inf id) B on finite t ⊆ s gives a GLB G approximated in rel by
+finite infima when B ≤ s and A₀ ∈ s has rel A₀ B ≠ ∞, applied to StrictMeasuredSystem.
 -/
 
 module
@@ -41,7 +41,7 @@ theorem exists_glb_finite_approx_abstract {L : Type*} [SemilatticeInf L] [OrderT
     biUnion_subset_biUnion_of_subset_left _ (range_subset_range.2 (Nat.succ_le_succ h))
   have le_u : ∀ n, rel ((T n).inf id) B ≤ u n := fun n => (ht n) ▸ mono B (inf_mono fun A hA =>
     mem_insert_of_mem (mem_biUnion.2 ⟨n, self_mem_range_succ n, hA⟩))
-  obtain ⟨G, hG, hGLe⟩ := down _ hAntitone2 <| ne_top_of_le_ne_top hfin <| iSup_le fun n =>
+  obtain ⟨G, hG, hGTendsto⟩ := down _ hAntitone2 <| ne_top_of_le_ne_top hfin <| iSup_le fun n =>
     (le_self_add.trans (add (low _ (hT n)) (hAntitone2 (Nat.zero_le n))).ge).trans
       (mono B (inf_le (f := id) (mem_insert_self _ _)))
   refine ⟨G, ⟨fun A hA => ?_, fun H hH => ?_⟩, fun ε hε => ?_⟩
@@ -55,8 +55,8 @@ theorem exists_glb_finite_approx_abstract {L : Type*} [SemilatticeInf L] [OrderT
         _ ≤ u n := le_u n
     have : rel G A + m ≤ 0 + m := by simpa using ge_of_tendsto' lim step
     exact strict (le_zero_iff.1 ((ENNReal.add_le_add_iff_right hmFinite).1 this))
-  · exact strict (le_zero_iff.1 (ge_of_tendsto' hGLe fun n => mono G (Finset.le_inf fun A hA => hH (hT n hA))))
-  · obtain ⟨n, hn⟩ := ((ENNReal.tendsto_nhds_zero.1 hGLe) ε hε).exists
+  · exact strict (le_zero_iff.1 (ge_of_tendsto' hGTendsto fun n => mono G (Finset.le_inf fun A hA => hH (hT n hA))))
+  · obtain ⟨n, hn⟩ := ((ENNReal.tendsto_nhds_zero.1 hGTendsto) ε hε).exists
     exact ⟨T n, hT n, hn⟩
 
 variable (M : StrictMeasuredSystem.{0} ℚ) {ι : Type} [Fintype ι]

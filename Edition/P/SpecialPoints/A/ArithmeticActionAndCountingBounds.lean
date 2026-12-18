@@ -46,7 +46,7 @@ end
 variable {D : Datum2} {γ : IntGL D.n}
 theorem scaledBoxBudget (γ : IntGL D.n) (y) : act2 γ⁻¹ (act2 γ y) = y := by rw [← PrimeFiltrationFamily.arithmeticAction_mul_apply, inv_mul_cancel, PrimeFiltrationFamily.arithmeticAction_one_apply]
 theorem inj (γ : IntGL D.n) : Function.Injective (act2 γ) := Function.LeftInverse.injective (scaledBoxBudget γ)
-theorem small (sg : IntegralBasisChangeBound) {R : ℕ} {P y} (b : ContainsSpecialLinear2 R) (n : D.n ≤ R) (p : CellAssignment R P) (a : IsAut2 D.L D.y₀ γ) (h : D.IntegralChangeOfBasis P (1 / R) y)
+theorem small (sg : IntegralBasisChangeBound) {R : ℕ} {P y} (b : ScaleAtLeast65536 R) (n : D.n ≤ R) (p : CellAssignment R P) (a : IsAut2 D.L D.y₀ γ) (h : D.IntegralChangeOfBasis P (1 / R) y)
     (k : HasBoundedKillingFormReduction R (act2 γ y)) : CellAssignment (q^[10] (A 2 R)) γ := by
   obtain ⟨-, P₀, d, s, χ', w'⟩ := k
   obtain ⟨-, χ, w⟩ := PureShimuraBounds2.F.LevelReduction.integralChangeOfBasis_smul a h

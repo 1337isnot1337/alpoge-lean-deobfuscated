@@ -1,6 +1,9 @@
 /- Reading edition
-Derives explicit bounds for logarithmic height terms, iteration parameters, small errors,
-and stage lengths in terms of exponential growth and the iteration count.
+Proves `7 ≤ Real.exp E` when `2 ≤ E`, and explicit bounds for a logarithmic height term, an
+iteration base expression, `κ`, and `deltaMax` in terms of `G`, `scaleConst2`, and the iteration
+count `K`. Several bounds assume only `7 ≤ G`, with no exponential-growth hypothesis. It also proves
+a fourth-power bound, a product bound at most `1`, and `L ≤ Real.exp (E ^ c₀ * c₀)` from a scaled
+bound.
 -/
 
 module
@@ -21,9 +24,9 @@ theorem seven_le_exp_of_two_le {E : ℝ} (hE : 2 ≤ E) : 7 ≤ Real.exp E := by
   have h3 : Real.exp 2 ≤ Real.exp E := Real.exp_le_exp.mpr hE
   linarith
 
-theorem log_height_term_le_growth {G E supportedSet R' heightBound14 scaleConst2 : ℝ} {K : ℕ} (hG : Real.exp E = G) (hE : 2 ≤ E) (hOneLeScale11 : 1 ≤ scaleConst2)
-    (hOneLeConst4 : 1 ≤ supportedSet) (hDLeGPow : supportedSet ≤ G) (hR' : 1 ≤ R') (hRLeGPow : R' ≤ G ^ 2) (hB : 0 ≤ heightBound14) (hBoundLeG : heightBound14 ≤ G) :
-    scaleConst2 * supportedSet ^ 2 * R' * (heightBound14 + 1 + Real.log (2 * R' * (1 + 2 * K * (4 * G ^ 7)) /
+theorem log_height_term_le_growth {G E supportFactor R' heightBound14 scaleConst2 : ℝ} {K : ℕ} (hG : Real.exp E = G) (hE : 2 ≤ E) (hOneLeScale11 : 1 ≤ scaleConst2)
+    (hOneLeConst4 : 1 ≤ supportFactor) (hDLeGPow : supportFactor ≤ G) (hR' : 1 ≤ R') (hRLeGPow : R' ≤ G ^ 2) (hB : 0 ≤ heightBound14) (hBoundLeG : heightBound14 ≤ G) :
+    scaleConst2 * supportFactor ^ 2 * R' * (heightBound14 + 1 + Real.log (2 * R' * (1 + 2 * K * (4 * G ^ 7)) /
       (((K : ℝ) + 1) ^ 8 * G ^ 80)⁻¹)) ^ 2 ≤ 10 ^ 4 * scaleConst2 * G ^ 6 * (1 + Real.log ((K : ℝ) + 1)) ^ 2 := by
   have hSevenLeG : 7 ≤ G := hG ▸ seven_le_exp_of_two_le hE
   have hGPos10 : 0 < G := by linarith
@@ -65,10 +68,10 @@ theorem log_height_term_le_growth {G E supportedSet R' heightBound14 scaleConst2
   have hLogSumUpper : heightBound14 + 1 + Real.log (2 * R' * (1 + 2 * (K : ℝ) * (4 * G ^ 7)) *
       (((K : ℝ) + 1) ^ 8 * G ^ 80)) ≤ 93 * G * (1 + Real.log ((K : ℝ) + 1)) := by
     nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ G - 1) hℓ]
-  have hc : scaleConst2 * supportedSet ^ 2 * R' ≤ scaleConst2 * G ^ 4 := by
-    have h1 : supportedSet ^ 2 ≤ G ^ 2 := pow_le_pow_left₀ (by linarith) hDLeGPow 2
-    have h2 : supportedSet ^ 2 * R' ≤ G ^ 2 * G ^ 2 := mul_le_mul h1 hRLeGPow (by linarith) (by positivity)
-    calc scaleConst2 * supportedSet ^ 2 * R' = scaleConst2 * (supportedSet ^ 2 * R') := by ring
+  have hc : scaleConst2 * supportFactor ^ 2 * R' ≤ scaleConst2 * G ^ 4 := by
+    have h1 : supportFactor ^ 2 ≤ G ^ 2 := pow_le_pow_left₀ (by linarith) hDLeGPow 2
+    have h2 : supportFactor ^ 2 * R' ≤ G ^ 2 * G ^ 2 := mul_le_mul h1 hRLeGPow (by linarith) (by positivity)
+    calc scaleConst2 * supportFactor ^ 2 * R' = scaleConst2 * (supportFactor ^ 2 * R') := by ring
       _ ≤ scaleConst2 * (G ^ 2 * G ^ 2) := mul_le_mul_of_nonneg_left          h2 (by linarith)
       _ = scaleConst2 * G ^ 4 := by ring
   have hsq := pow_le_pow_left₀ hB0 hLogSumUpper 2

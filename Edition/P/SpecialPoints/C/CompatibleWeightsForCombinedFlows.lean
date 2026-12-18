@@ -17,8 +17,8 @@ open Siegel2 (intMatrixToReal2)
 
 theorem sum_single_mul_eq : IntegralBasisChangeBound := fun n R Q U χ χ' g l d b w w' i j => by
   have p : (0 : ℝ) < R := Nat.cast_pos.2 (lt_of_lt_of_le (by decide) g)
-  obtain ⟨C, c, H⟩ := Siegel2.hErrorNonneg2.T.paired_lie_bounds_of_inputs (κ := Fin n) Siegel2.dominance_closure_properties (c := 1 / R) (by positivity) (GrowthBounds.ContainsSpecialLinear2.E g 1)
-    (by rw [Fintype.card_sum, Fintype.card_fin]; exact GrowthBounds.cross_layer_cons_zero g ((GrowthBounds.Le.add (.pairSub l) (.pairSub l) : GrowthBounds.Le 1 R _).mono))
+  obtain ⟨C, c, H⟩ := Siegel2.ThetaAndLieBounds.T.paired_lie_bounds_of_inputs (κ := Fin n) Siegel2.dominance_closure_properties (c := 1 / R) (by positivity) (GrowthBounds.ScaleAtLeast65536.E g 1)
+    (by rw [Fintype.card_sum, Fintype.card_fin]; exact GrowthBounds.le_E_one_of_Le g ((GrowthBounds.Le.add (.pairSub l) (.pairSub l) : GrowthBounds.Le 1 R _).mono))
     (by rw [one_div, inv_inv]; exact GrowthBounds.real_le_E_of_le_base 1 le_rfl)
   have m : ∀ A : SquareMatrix n ℤ, intMatrixToReal2 (U.det • A) = (U.det : ℝ) • intMatrixToReal2 A := fun A => Matrix.ext fun _ _ => Int.cast_mul _ _
   have o : intMatrixToReal2 (1 : SquareMatrix n ℤ) = 1 := Matrix.map_one _ Int.cast_zero Int.cast_one
@@ -31,8 +31,8 @@ theorem sum_single_mul_eq : IntegralBasisChangeBound := fun n R Q U χ χ' g l d
       gcongr) i j
   rw [GrowthBounds.E_comp] at c
   have a := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E 6 R)
-  have y : GrowthBounds.E 6 R * (2 * (R * R * R)) ≤ A 1 R := (GrowthBounds.exists_power_series_correction g ((GrowthBounds.Le.pairSub le_rfl).mul (GrowthBounds.Le.mul .discriminant_estimates_le_bound
-    (((a 0).mul (a _)).mul (a _)))).mono).trans (tower_le_ack_of_index_le_nine_mul_sq g (by unfold ContainsSpecialLinear2 at g; nlinarith))
+  have y : GrowthBounds.E 6 R * (2 * (R * R * R)) ≤ A 1 R := (GrowthBounds.le_E_succ_of_Le g ((GrowthBounds.Le.pairSub le_rfl).mul (GrowthBounds.Le.mul .discriminant_estimates_le_bound
+    (((a 0).mul (a _)).mul (a _)))).mono).trans (tower_le_ack_of_index_le_nine_mul_sq g (by unfold ScaleAtLeast65536 at g; nlinarith))
   have z : |(U.det • U) i j| ≤ (GrowthBounds.E 6 R * (2 * (R * R * R)) : ℕ) := by
     exact_mod_cast this.trans (mul_le_mul_of_nonneg_right c (by positivity))
   rw [Matrix.smul_apply, smul_eq_mul, abs_mul] at z
@@ -61,7 +61,7 @@ section
 variable {ι : Type} {r : ι → Vec2 D.n ℝ} {s t u : ι} (e : r u = r s + r t)
   (hr : ∀ s t u, ad D.L ℝ (r s) *ᵥ r t = 0 ∧ ad D.L ℝ (r s) * ad D.L ℝ (r t) * ad D.L ℝ (r u) = 0)
 include hr e
-theorem flow_comp_of_combined_direction {w : ℂ} (hx : x ∈ D.X) (p : D.shift_invariant_of_le (w • permutationTags (r t)) x x') (q : D.shift_invariant_of_le (w • permutationTags (r s)) x' y) : D.shift_invariant_of_le (w • permutationTags (r u)) x y := by
+theorem flow_comp_of_combined_direction {w : ℂ} (hx : x ∈ D.X) (p : D.IsAdjointDomainShift (w • permutationTags (r t)) x x') (q : D.IsAdjointDomainShift (w • permutationTags (r s)) x' y) : D.IsAdjointDomainShift (w • permutationTags (r u)) x y := by
   obtain ⟨A1, -, hAdEstimate⟩ := domain_automorphism_properties3 D
   have m : ∀ a, ad D.L ℂ (w • permutationTags a) = w • ofRealHom.mapMatrix (ad D.L ℝ a) := fun a => by rw [ad_smul, ad_complexify]; rfl
   have z : ∀ s t u, ad D.L ℂ (w • permutationTags (r s)) * ad D.L ℂ (w • permutationTags (r t)) * ad D.L ℂ (w • permutationTags (r u)) = 0 := fun s t u => by
@@ -135,7 +135,7 @@ theorem compatible_weights_of_flow_estimates (hStepAux5 : EventualDomainAndChart
     simpa only [HasAdjointWeight, Int.cast_ofNat] using this
   obtain ⟨h, f, P, l, h1, h2, h3, h4, H⟩ := exists_commuting_triples_and_weight_basis g s hInput.1 (e := fun k => ∑ j ∈ Iic k, N j) (fun k i => by
     rw [Finset.sum_apply]
-    exact B.tracedHeight.exists_power_series_correction (k := 0) g ⟨_, B.heightAtMost_sum _ fun j => height_of_polynomial_bound (hInput.2.1 j i), ((GrowthBounds.Le.pairSub (j := 0) le_rfl).add (.pairSub le_rfl)).pow
+    exact B.tracedHeight.heightAtMost_E_succ (k := 0) g ⟨_, B.heightAtMost_sum _ fun j => height_of_polynomial_bound (hInput.2.1 j i), ((GrowthBounds.Le.pairSub (j := 0) le_rfl).add (.pairSub le_rfl)).pow
       (.pairSub ((card_le_univ _).trans ((Fintype.card_fin a).trans_le hInput.1)))⟩) (fun k => (pow_three' _).trans (hAdTripleMulZero _ _ _))
     fun k h f T j m => real_weight_iff_rat_weight.1 (hWeightTwoSubsum _ h f T _ (Iic_subset_Iic.2 m))
   exact ⟨h, f, P, l, h1, h2, h3, h4, fun k => ⟨(H k).1, fun j m => by

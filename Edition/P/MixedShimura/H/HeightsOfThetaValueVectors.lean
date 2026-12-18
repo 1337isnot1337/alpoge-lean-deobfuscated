@@ -9,23 +9,23 @@ import P.MixedShimura.A.AugmentedThetaGaloisShift
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
-open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero valClosure ThetaLineGaloisCompatibility GlobalSections2)
-open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives shift_invariant_of_le)
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
+open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility GlobalSections2)
+open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
 theorem bounded_annihilating_of_ratios (h0 : GlobalSections2) {κ : Type} [Fintype κ] {k : Special2.ComplexSubfield} [FiniteDimensional ℚ k] {x : κ → ℂ} (h : firstRadius k x) (ne : x ≠ 0) :
-    HasBoundedAnnihilatingPolynomial (mem_roots_map_of_eval_eq_zero x) := by
+    HasBoundedAnnihilatingPolynomial (coordinateRatio x) := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 ne
   exact (h0.1 _ _).2.1.2 ⟨Function.ne_iff.2 ⟨(i, i), div_ne_zero hi hi⟩, fun a b => IntermediateField.isAlgebraic_iff.1
     (Algebra.IsAlgebraic.isAlgebraic (⟨_, div_mem (h _ _) (h _ _)⟩ : k))⟩
 
 theorem subvector_height_bound (h0 : GlobalSections2) (h1 : HeightAxioms) {κ κ' : Type} [Fintype κ] [Fintype κ'] {k : Special2.ComplexSubfield} [FiniteDimensional ℚ k] {x : κ → ℂ}
     (h : firstRadius k x) {y : κ' → ℂ} (ne : y ≠ 0) (f : κ' → κ) {s : ℂ} (s0 : s ≠ 0) (e : ∀ i, x (f i) = y i * s) :
-    HasBoundedAnnihilatingPolynomial y ∧ projectiveHeight y ≤ projectiveHeight (mem_roots_map_of_eval_eq_zero x) ∧ firstRadius k y := by
+    HasBoundedAnnihilatingPolynomial y ∧ projectiveHeight y ≤ projectiveHeight (coordinateRatio x) ∧ firstRadius k y := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 ne
-  have r : ∀ a b, y a / y b = mem_roots_map_of_eval_eq_zero x (f a, f b) := fun a b => by rw [mem_roots_map_of_eval_eq_zero, e, e, mul_div_mul_right _ _ s0]
+  have r : ∀ a b, y a / y b = coordinateRatio x (f a, f b) := fun a b => by rw [coordinateRatio, e, e, mul_div_mul_right _ _ s0]
   have a := (h1.1 _ _ ((y i)⁻¹ • y) _ 0 (le_zero_of_root_unity_multiples fun a => ⟨1, 1, (f a, f i), one_ne_zero, one_pow 1, by
     rw [← r, one_mul, div_eq_inv_mul]; rfl⟩)).2 (bounded_annihilating_of_ratios h0 h (Function.ne_iff.2 ⟨f i, e i ▸ mul_ne_zero hi s0⟩))
     (smul_ne_zero (inv_ne_zero hi) ne)
@@ -51,8 +51,8 @@ theorem exists_common_field_extension4 {I : Type} [Fintype I] (k : Special2.Comp
     rw [Finset.card_insert_of_notMem ha, pow_succ, ← mul_assoc]
     exact Nat.mul_le_mul routing_lower_bound (d a)
 
-theorem integral_size_of_height (h0 : GlobalSections2) (hCombined3 : ThetaMatrixArithmetic.IntegralScalingHeightBound) {M : ℕ} {k : Special2.ComplexSubfield} {τ : CoordinateFamily g} (hk : Support2 M k τ) (ne : bound_of_combined_polynomial_families M τ ≠ 0) {X : ℝ}
-    (d : Module.finrank ℚ k ≤ X) (h : projectiveHeight (bound_of_combined_polynomial_families M τ) ≤ X) : HasIntegralHeightBound M k τ (X * X) := by
+theorem integral_size_of_height (h0 : GlobalSections2) (hCombined3 : ThetaMatrixArithmetic.IntegralScalingHeightBound) {M : ℕ} {k : Special2.ComplexSubfield} {τ : CoordinateFamily g} (hk : Support2 M k τ) (ne : thetaConstantAtLevel M τ ≠ 0) {X : ℝ}
+    (d : Module.finrank ℚ k ≤ X) (h : projectiveHeight (thetaConstantAtLevel M τ) ≤ X) : HasIntegralHeightBound M k τ (X * X) := by
   obtain ⟨c, hc⟩ := Function.ne_iff.1 ne
   have := hk.2.1
   have : NumberField k := {}
@@ -61,13 +61,13 @@ theorem integral_size_of_height (h0 : GlobalSections2) (hCombined3 : ThetaMatrix
   have d0 : (0 : ℝ) < Module.finrank ℚ k := by exact_mod_cast Module.finrank_pos
   rw [((h0.1 _ _).1 _ ⟨k, this, _, _, hc, hRatioFunNeZero, fun i => (mul_div_cancel₀ _ hc).symm, (div_mul_cancel₀ _ d0.ne').symm⟩).1,
     div_le_iff₀ d0] at h
-  refine ⟨mul_self_nonneg X, s / bound_of_combined_polynomial_families M τ c, div_ne_zero (fun h => s0 (Subtype.ext h)) hc, fun i => ?_⟩
+  refine ⟨mul_self_nonneg X, s / thetaConstantAtLevel M τ c, div_ne_zero (fun h => s0 (Subtype.ext h)) hc, fun i => ?_⟩
   rw [div_mul_eq_mul_div, mul_div_assoc]
   exact ⟨mul_mem s.2 (hk.2.2.2 c i), (hs i).1.map (k.val.restrictScalars ℤ), fun σ =>
     ((hs i).2 (σ.toRingHom.comp k.val.toRingHom)).trans (Real.exp_le_exp.2 (h.trans (by gcongr; linarith)))⟩
 
 theorem exists_translate_norm_lower_bound {M : ℕ} (M0 : 0 < M) {τ : CoordinateFamily g} {C t : ℝ} (h : ∀ y, Real.exp (-t) ≤ ‖eval2 M τ y‖ ∧ ‖eval2 M τ y‖ ≤ C) (P x) :
-    ∃ a, ‖hErrorNonneg2.realOrder τ x‖ ≤ Real.exp (C + t) * ‖valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M P a‖ := by
+    ∃ a, ‖ThetaAndLieBounds.realOrder τ x‖ ≤ Real.exp (C + t) * ‖valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M P a‖ := by
   have : Nonempty (Fin M) := ⟨⟨0, M0⟩⟩
   obtain ⟨a, ha⟩ := Finite.exists_max fun a => ‖eval2 M τ P a‖
   have a1 := (h P).1.trans ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 ha)
@@ -78,8 +78,8 @@ theorem exists_translate_norm_lower_bound {M : ℕ} (M0 : 0 < M) {τ : Coordinat
   rw [← Real.exp_add, add_neg_cancel_right]
   linarith [Real.add_one_le_exp C]
 
-theorem mulVec_diagonal_basis_eq_row (v : MixedShimura2.IsPowerProductForm g r ℝ) (j : Fin r) : (v *ᵥ fun i => (mul_vec_eq_of_cm_fixed_torsion (some ⟨(j, j), le_rfl⟩) i : ℝ)) = vᵀ j :=
-  funext fun i => by simp [mul_vec_eq_of_cm_fixed_torsion, mulVec, dotProduct, apply_ite (Rat.cast : ℚ → ℝ)]
+theorem mulVec_diagonal_basis_eq_row (v : MixedShimura2.IsPowerProductForm g r ℝ) (j : Fin r) : (v *ᵥ fun i => (pairIndicator (some ⟨(j, j), le_rfl⟩) i : ℝ)) = vᵀ j :=
+  funext fun i => by simp [pairIndicator, mulVec, dotProduct, apply_ite (Rat.cast : ℚ → ℝ)]
 
 theorem row_spans_mono {m n : Type} {U : Submodule ℚ (Matrix m n ℚ)} {X Y : ℕ} (h : SpannedByBounded U X) (le : X ≤ Y) : SpannedByBounded U Y :=
   h.trans (Submodule.span_mono fun _ h => ⟨h.1, h.2.imp fun _ h => ⟨fun i j => (h.1 i j).trans (by exact_mod_cast le), h.2⟩⟩)
@@ -120,9 +120,9 @@ theorem arithmetic_bound_assembly : VectorBoundsFromBaseData := by
   have z0 : ∀ v : MixedShimura2.IsPowerProductForm g r ℝ, v *ᵥ augmentedCoords 0 = 0 := fun v => by simp [show augmentedCoords (0 : Fin r → ℤ) = 0 from funext fun _ => Int.cast_zero]
   have hMulVecSingle : ∀ (v : MixedShimura2.IsPowerProductForm g r ℝ) j, v *ᵥ augmentedCoords (Pi.single j 1) = vᵀ j := fun v j => funext fun i => by
     simp [mulVec, dotProduct, augmentedCoords, Pi.single_apply]
-  have nu : bound_of_combined_polynomial_families M (tau2 T) = valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder (tau2 T)) M 0 := funext fun a => by
+  have nu : thetaConstantAtLevel M (tau2 T) = valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder (tau2 T)) M 0 := funext fun a => by
     rw [theta_level_eq_shifted (frame_distance_estimate f) hr.1]
-    simp [valClosure, shift_invariant_of_le, logDeriv2, expTwoPiI_zero]
+    simp [valClosure, twistedTranslate, logDeriv2, expTwoPiI_zero]
   have s0 := subvector_height_bound h0 h1 rk (ne M M0 hTwoDvdM 0) (fun a => (none, a)) one_ne_zero fun a => by rw [(co (none, a)).2, nu, mul_one]
   have hDiagCoeff := fun j a => (co (some ⟨(j, j), le_rfl⟩, a)).1
   simp only [mulVec_diagonal_basis_eq_row] at hDiagCoeff
@@ -130,7 +130,7 @@ theorem arithmetic_bound_assembly : VectorBoundsFromBaseData := by
   clear co hDiagCoeff b hFSpec hT rk
   generalize tau2 T = τ at *
   generalize lowerUnit T = v at *
-  have hk : Support2 M k τ := ⟨hr.1, hKSpec, hXSpec, fun a b => by rw [ratio_const_of_sq_eq, nu]; exact s0.2.2 _ _⟩
+  have hk : Support2 M k τ := ⟨hr.1, hKSpec, hXSpec, fun a b => by rw [valueRatio, nu]; exact s0.2.2 _ _⟩
   have T' := (d.2 τ hr.1).1
   have hXNonneg : (0 : ℝ) ≤ X := Nat.cast_nonneg X
   obtain ⟨hScaledNOneLe, hTagCapacity, hFirstIndexCardLe, 𝔩, hl, hConstructionCostLe⟩ := hBeta20 τ k _ hr hk (integral_size_of_height h0 hCombined3 hk (nu ▸ ne M M0 hTwoDvdM 0) dX (nu ▸ s0.2.1.trans hX))
@@ -145,12 +145,12 @@ theorem arithmetic_bound_assembly : VectorBoundsFromBaseData := by
   have hDLeDelta : ∀ l, D l ≤ δ := fun l => by exact_mod_cast (a1 l).2.1
   obtain ⟨k₁, _, l1, d1, gp⟩ := gp τ k hk
   replace d1 := d1.trans (Nat.mul_le_mul_left C (Nat.pow_le_pow_left (Nat.cast_le.1 dX) 2))
-  have nz : arithmeticSubgroup (hErrorNonneg2.realOrder τ) := fun P => by
+  have nz : arithmeticSubgroup (ThetaAndLieBounds.realOrder τ) := fun P => by
     obtain ⟨a, ha⟩ := Function.ne_iff.1 (ne 2 two_pos dvd_rfl P)
     exact ⟨a, by convert right_ne_zero_of_mul ha using 3; ext i; simp [ThetaMatrixArithmetic.cellsFromWires, survives]⟩
   replace pt := fun l P k => pt _ _ _ _ (A l) (D l) M P k T' nz (hInputBound.2 g τ hr.1) (a1 l).1 M0 hTwoDvdM
   have hPos13 : ∀ l, 0 < 2 * D l ^ 2 * M := fun l => by have := (a1 l).1.1; positivity
-  obtain ⟨k₂, _, routing_lower_bound, d2, r2⟩ := exists_common_field_extension4 k₁ (b := β) (P := fun (i : Fin (m * r)) K => firstRadius K (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M
+  obtain ⟨k₂, _, routing_lower_bound, d2, r2⟩ := exists_common_field_extension4 k₁ (b := β) (P := fun (i : Fin (m * r)) K => firstRadius K (valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M
       ((D i.divNat : ℝ)⁻¹ • toR (intToRat (upperRightBlock (A i.divNat))) *ᵥ vᵀ i.modNat))) fun i => by
     have G := fun K (le : k₁ ≤ K) σ hσ => gp r v K le (fun j a b => le (l1 ((s1 j).2.2 a b))) σ hσ _ (hPos13 i.divNat)
     obtain ⟨K₁, _, u1, hUpper33, hKOneSpec⟩ := exists_field_with_root_of_unity k₁ (n := 2 * (2 * D i.divNat ^ 2 * M) ^ 2) (by have := hPos13 i.divNat; positivity)
@@ -167,15 +167,15 @@ theorem arithmetic_bound_assembly : VectorBoundsFromBaseData := by
     gcongr
   clear dg
   have : NumberField k₂ := {}
-  obtain ⟨𝒜, neg_one_zpow_mul_self3, -, hFamilySpec⟩ := n1 _ _ _ g T' (hErrorNonneg2.two_pow_d_le_D g τ hr.1) (by simp) s0.1
+  obtain ⟨𝒜, neg_one_zpow_mul_self3, -, hFamilySpec⟩ := n1 _ _ _ g T' (ThetaAndLieBounds.two_pow_d_le_D g τ hr.1) (by simp) s0.1
   clear n1
-  have p0 : 0 ≤ projectiveHeight (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M 0) := s0.1.elim fun t h =>
+  have p0 : 0 ≤ projectiveHeight (valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M 0) := s0.1.elim fun t h =>
     ((h0.1 _ _).1 t h).2.trans_eq ((h0.1 _ _).1 t h).1.symm
-  have hC : c₁ * (projectiveHeight (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M 0) + 1) ≤ A₀ * (X + 1) :=
+  have hC : c₁ * (projectiveHeight (valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M 0) + 1) ≤ A₀ * (X + 1) :=
     mul_le_mul ((le_max_right _ _).trans hA) (by linarith [s0.2.1]) (by linarith) (Nat.cast_nonneg _)
   have hCastLeZ : ∀ y : ℕ, y ≤ Z → ∀ {t : ℝ}, t ≤ y → t ≤ Z := fun y h t ht => ht.trans (Nat.cast_le.2 h)
   have R := progression2 _ _ _ g k₂ Z (of fun i : Fin (m * r) => (D i.divNat : ℝ)⁻¹ • toR (intToRat (upperRightBlock (A i.divNat))) *ᵥ vᵀ i.modNat)ᵀ
-    T' (hErrorNonneg2.two_pow_d_le_D g τ hr.1) (by simp) d.1 (Nat.cast_le.2 (d2.trans ((Nat.mul_le_mul_right _ d1).trans (by omega))))
+    T' (ThetaAndLieBounds.two_pow_d_le_D g τ hr.1) (by simp) d.1 (Nat.cast_le.2 (d2.trans ((Nat.mul_le_mul_right _ d1).trans (by omega))))
     (fun i j => hCastLeZ p (by omega) ((abs_neg _).trans_le ((hScaledNOneLe i j).trans hFinrankPowLeP))) s0.1 (hCastLeZ X (by omega) (s0.2.1.trans hX))
     (fun i => by
       have hSingleDivisor := (hFamilySpec _ ((neg_one_zpow_mul_self3 _).2 (s1 i.modNat).1)).1 _ (hPos13 i.divNat) (dvd_mul_left _ _)

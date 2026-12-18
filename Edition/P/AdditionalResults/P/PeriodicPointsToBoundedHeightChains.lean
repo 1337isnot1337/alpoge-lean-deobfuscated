@@ -8,7 +8,7 @@ import P.AdditionalResults.G.GaloisDescentForCurveParameters
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial
+open ArithmeticBackground MvPolynomial
 noncomputable section
 variable {K : Type} [Field K]
 
@@ -129,7 +129,7 @@ theorem exists_finite_invariant_superset (S : Finset (Place2 K)) (h : ∀ p ∈ 
     obtain ⟨a, a0, e'⟩ := ultrafilterProd f p n
     rw [e.eq] at e'
     exact ⟨0, n, a⁻¹, n0, (eq_inv_smul_iff₀ a0).2 e'.symm⟩
-def planeMapOverAlgebraicClosure (h : 0 < δ) : E291425.HomogeneousSelfMap (PrimeFieldClosure K) 2 :=
+def planeMapOverAlgebraicClosure (h : 0 < δ) : ArithmeticBackground.HomogeneousSelfMap (PrimeFieldClosure K) 2 :=
   ⟨fun i => map (algebraMap K _) (f.F i), δ, h, fun i => (f.hom i).map _, fun y e => f.hTrivialZero y fun i => by
     rw [aeval_def, ← eval_map]; exact e i⟩
 theorem up_orbit_rep_eq_smul_base_change (h : 0 < δ) (p : Place2 K) : ∃ a : PrimeFieldClosure K, a ≠ 0 ∧ up (orbitPoint f p).rep = a • (planeMapOverAlgebraicClosure f h).map_mem2 (up p.rep) := by
@@ -290,7 +290,7 @@ theorem chains_of_many_periodic_points : chainFromManyPoints := by
   obtain ⟨i, o, k1_2, hCardLt3⟩ := hxPolar s h
   have hNotMem52 := (hμ _ ⟨_, hCardLt3, rfl⟩).trans e.ge
   obtain ⟨l, ψ, hPsi, l1, routing_lower_bound, -, hSpec68⟩ := exists_local_lift_map (fun _ => ⟨_, rfl⟩) o (hGoodProp s h) (hGoodProp _ hCardLt3) (hx s h).1 (hx _ hCardLt3).1 hNotMem52
-  refine ⟨⟨_, hCardLt3, (hNotMem52.antisymm (exists_power_series_correction o.φ (hx s h).1.1 (hx _ hCardLt3).1.1).1).trans e⟩, l, ψ, hPsi, l1.trans o.growthRate_le,
+  refine ⟨⟨_, hCardLt3, (hNotMem52.antisymm (minimalPoleFunction_ord_le_and_relation o.φ (hx s h).1.1 (hx _ hCardLt3).1.1).1).trans e⟩, l, ψ, hPsi, l1.trans o.growthRate_le,
     fun a => ?_, ?_⟩
   · have hDegEq18 : growthRate o.φ * (C i).e = δ * (C s.1).e := o.growth_rate_mul_degree_eq_degree_mul_degree
     have hDisc6 := (C s.1).degree_pos4

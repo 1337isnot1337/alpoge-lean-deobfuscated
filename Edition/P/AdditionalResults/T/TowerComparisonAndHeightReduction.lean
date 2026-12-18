@@ -9,7 +9,7 @@ import P.AdditionalResults.A.AffineWeightedSystemHeightBounds
 
 set_option autoImplicit false
 namespace ValuationHeights3.IntegralityBounds
-open MvPolynomial BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
+open MvPolynomial BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
 open Fintype (card)
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree
@@ -19,7 +19,7 @@ theorem coeff_weight_le (g : ℕ) : T 170 (T (50 * T 8 g) (T 8 g)) ≤ W g := (T
   have b := Nat.mul_le_mul_right (T 8 g) (show 65536 ≤ T 8 g from large_T 8 g)
   have c : 65536 ≤ T 8 g := large_T 8 g
   exact le_trans (by omega) (a.trans_eq (slotDegree_succ 8 _).symm)) 1))
-theorem left_supplement_of_base (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) (lo : LocalLogApproximationAndSeparation) {L κ Λ I : Type} [Field L] [IsAlgClosed L] [CharZero L] [Fintype κ] [Fintype I] {n g : ℕ}
+theorem exists_jacobian_ratio_unit_valuation (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) (lo : LocalLogApproximationAndSeparation) {L κ Λ I : Type} [Field L] [IsAlgClosed L] [CharZero L] [Fintype κ] [Fintype I] {n g : ℕ}
     {D} {w : κ → L} {S : Fin (n + 1) → κ} (lam : Λ → ℚ) (a : I → L) (c : DualTranscendenceBasis ℚ D (w ∘ S)) (h : B.StructuralData g (w ∘ S) w) (k : card I ≤ g + g)
     (t : ∀ i, HasBoundedAlgebraicRelation4 ℚ (T 8 g) (w ∘ S) (a i)) : ∃ (U Λ' : Type) (_ : Fintype U) (_ : Fintype Λ') (mu : Λ' → ℚ)
       (u : Option U → Fin (n + 1) → MvPolynomial (Fin (n + 1) ⊕ Λ ⊕ Λ') ℤ) (j : Option U → L),
@@ -54,7 +54,7 @@ theorem left_supplement_of_base (al : AlgebraicDependenceBound4) (valuation5 : N
       (∀ i, ev (w ∘ S) (fun l => (lam l : L)) (u i) = v i) → logJacobianDet2 D v = ev (w ∘ S) (fun l => (lam l : L))
         (of fun a i => pderiv (inl a) (u i)).det / ev (w ∘ S) (fun l => (lam l : L)) (∏ i, u i) := fun lam u v e => by
     rw [← det_map_div_eq2, ← _root_.funext e]
-    exact congrArg det (Matrix.ext fun a i => congrArg (· / _) (shiftDerivation (D a) (c.dual a) lam _))
+    exact congrArg det (Matrix.ext fun a i => congrArg (· / _) (derivation_aeval_sum_elim_eq_pderiv (D a) (c.dual a) lam _))
   refine ⟨U, U × Fin (n + 1) × (Fin (n + 1) → Fin (d + 1)), inferInstance, inferInstance, fun i => m i.1 i.2.1 i.2.2,
     fun β i => β.elim (X (inl i)) fun u => equalityExponent (fun μ => X (inr (inr (u, i, μ)))) fun l => X (inl l),
     fun β => β.elim (logJacobianDet2 D (w ∘ S)) fun u => logJacobianDet2 D fun i => aeval (w ∘ S) (u.1 i), ?_, ?_, fun _ => rfl, ?_, fun γ e l s e0 z r => ?_⟩

@@ -325,7 +325,7 @@ private def residualOrderOfData {k : Type u} [Field k] (D : MarkedBlowupStage.{u
 
 private theorem residual_order_transport_eq_to_iso {k : Type u} [Field k] (D : MarkedBlowupStage.{u} k)
     {Y : Scheme.{u}} (hY : Y = D.scheme3) :
-    residualOrderOfData (D.approximable_of_good_approx (eqToIso hY)) = residualOrderOfData D := by
+    residualOrderOfData (D.transport (eqToIso hY)) = residualOrderOfData D := by
   subst hY
   rw [eqToIso_refl, MarkedBlowupStage.transport_refl]
 

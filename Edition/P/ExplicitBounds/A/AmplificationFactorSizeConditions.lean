@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs amplified size parameters and, assuming a polynomial grid extension estimate,
-proves the evaluation property by taking the smaller of two thresholds on p.
+Proves SizeConditions for (2k+2)^E sizes from defect-index and grid-threshold power
+bounds, and derives FiltrationTransfer for amplifiedSize assuming GridExtension.
 -/
 
 import P.ExplicitBounds.R.RecursiveGridBoundGrowth
@@ -19,7 +19,7 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s a k : ℕ
 
 theorem card_primeDefects_le (hι : Fintype.card ι ≤ a) (hκ : Fintype.card κ ≤ a) (hφ : Fintype.card φ ≤ a)
     (ha : 1 ≤ a) :
-    Fintype.card (PrimeDefects ι κ φ s) ≤ (2 * s + 3) * a := by
+    Fintype.card (DefectCoordSlot ι κ φ s) ≤ (2 * s + 3) * a := by
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
   nlinarith [Nat.mul_le_mul_left s hφ, Nat.mul_le_mul_left s hι]
 
@@ -44,10 +44,10 @@ theorem elimination_gridBound_le_power {k s d n : ℕ} (hk : 1 ≤ k) (hd : d �
     (Nat.factorial_le_pow _).trans ((Nat.pow_le_pow_left (by omega) _).trans
         (Nat.pow_le_pow_right (by omega) (by omega)))
   have h₂ : n * d * gridMultiplier k s ≤ (2 * k + 2) ^ (4 * s + 14) := by
-    rw [ceil_div_theta_eq_mul_denominator k s hk]
+    rw [gridMultiplier_eq_mul_denominator k s hk]
     calc _ ≤ (2 * k + 2) * (2 * k + 2) * ((2 * k + 2) * (2 * k + 2) ^ (4 * s + 11)) :=
           Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega))
-              (Nat.mul_le_mul (by omega) (theta_denominator_le_power hk le_rfl))
+              (Nat.mul_le_mul (by omega) (baseMargin_denominator_le_power hk le_rfl))
       _ = _ := by rw [← pow_succ', mul_assoc, ← pow_succ', ← pow_succ']
   have h₃ : 2 * n * d * gridMultiplier k s + 1 ≤ (2 * k + 2) ^ (4 * s + 15) := by
     have h1 : 1 ≤ (2 * k + 2) ^ (4 * s + 14) := Nat.one_le_pow _ _ (by omega)
@@ -62,12 +62,12 @@ theorem parameter_gridBound_le_power {k s d n a : ℕ} (hk : 1 ≤ k) (hd : d �
   have h₁ : gridBound d n k s ≤ recursiveBound (n * a) (gridMultiplier k s) :=
       recursiveBound_mono (Nat.mul_le_mul_left n hd) le_rfl
   have h₂ : 8 * gridMultiplier k s + 8 ≤ (2 * k + 2) ^ (4 * s + 14) := by
-    have hX := Nat.mul_le_mul_left k (theta_denominator_le_power (s := s) hk le_rfl)
+    have hX := Nat.mul_le_mul_left k (baseMargin_denominator_le_power (s := s) hk le_rfl)
     have h1 : 1 ≤ (2 * k + 2) ^ (4 * s + 11) := Nat.one_le_pow _ _ (by omega)
     have h3 : 8 * k + 8 ≤ (2 * k + 2) ^ 3 := by
       have : (2 * k + 2) ^ 3 = 8 * k + 8 + (8 * k ^ 3 + 24 * k ^ 2 + 16 * k) := by ring
       omega
-    rw [ceil_div_theta_eq_mul_denominator k s hk, show 4 * s + 14 = 3 + (4 * s + 11) by ring, pow_add]
+    rw [gridMultiplier_eq_mul_denominator k s hk, show 4 * s + 14 = 3 + (4 * s + 11) by ring, pow_add]
     refine le_trans ?_ (Nat.mul_le_mul_right _ h3)
     rw [add_mul, mul_assoc 8 k]
     omega
@@ -100,19 +100,19 @@ theorem log_grid_product_le_power {a k s d n : ℕ} (hk : 1 ≤ k) (hs : s ≤ k
   rw [Real.log_pow, show n * a + 4 = n * a + 3 + 1 from rfl, pow_succ, Nat.cast_mul]
   exact mul_le_mul (Nat.cast_le.2 hG) h₃ (Real.log_natCast_nonneg _) (Nat.cast_nonneg _)
 
-theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s a k E : ℕ}
+theorem sizeConditions_of_power [DiscreteGridParameters] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s a k E : ℕ}
     (hι : Fintype.card ι ≤ a) (hκ : Fintype.card κ ≤ a) (hφ : Fintype.card φ ≤ a) (ha : 1 ≤ a)
     (hak : a ≤ k)
-    (hnNonneg : 0 < n) (hn : n ≤ k) (hs : s ≤ k) (hR : Size2.sz k = (2 * k + 2) ^ E)
+    (hnPos : 0 < n) (hn : n ≤ k) (hs : s ≤ k) (hR : DiscreteGridParameters.sz k = (2 * k + 2) ^ E)
     (hE : (4 * s + 14) * ((2 * s + 3) * a * n) + 10 * (s + 2) ≤ E)
-    (hUpperBound22 : tupleGridBound ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (gridMultiplier k s)) :
+    (hTupleGridLe : tupleGridBound ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (gridMultiplier k s)) :
         SizeConditions ι κ φ n s k := by
   have hk : 1 ≤ k := ha.trans hak
   have q := quartic_sum_le_shifted_fourth k
-  have hX := theta_denominator_le_power (s := s) hk le_rfl
-  have hg := hUpperBound22.trans (elimination_gridBound_le_power hk (hι.trans hak) hn)
+  have hX := baseMargin_denominator_le_power (s := s) hk le_rfl
+  have hg := hTupleGridLe.trans (elimination_gridBound_le_power hk (hι.trans hak) hn)
   have hw : s + ((n + (4 * s + 15) * n + 1) * a + 2) + n * a + 18 + 4 * s ≤ E := by
-    have h₁ : a ≤ n * a := Nat.le_mul_of_pos_left a hnNonneg
+    have h₁ : a ≤ n * a := Nat.le_mul_of_pos_left a hnPos
     have h₂ : (4 * s + 14) * ((2 * s + 3) * a * n) = (n + (4 * s + 15) * n) * a + 2 * (n * a) +
       (8 * s ^ 2 + 36 * s + 24) * (n * a) := by ring
     rw [add_mul _ 1]
@@ -120,10 +120,10 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
   have he : 4 * (s + 1) + (4 * s + 11) + (4 * s + 11 + 1) * ((2 * s + 3) * a * n) < E := by
     have := Nat.mul_le_mul_right ((2 * s + 3) * a * n) (show 4 * s + 11 + 1 ≤ 4 * s + 14 by omega)
     omega
-  clear hE hUpperBound22
+  clear hE hTupleGridLe
   generalize n + (4 * s + 15) * n = G at hg hw
   have hLeMul : G + 1 ≤ (G + 1) * a := Nat.le_mul_of_pos_right _ ha
-  have up : ∀ {e : ℕ}, e ≤ E → (2 * k + 2) ^ e ≤ Size2.sz k := fun h =>
+  have up : ∀ {e : ℕ}, e ≤ E → (2 * k + 2) ^ e ≤ DiscreteGridParameters.sz k := fun h =>
     hR ▸ Nat.pow_le_pow_right (by omega) h
   have one : ∀ e : ℕ, 1 ≤ (2 * k + 2) ^ e := fun e => Nat.one_le_pow _ _ (by omega)
   have four : ∀ e : ℕ, 4 * (2 * k + 2) ^ e ≤ (2 * k + 2) ^ (e + 1) := fun e => by
@@ -134,44 +134,44 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
     have := one G
     omega
   have hConstPos : (0 : ℝ) < ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) :=
-    Nat.cast_pos.2 (lt_of_lt_of_le two_pos (two_le_theta_denominator k s hk))
+    Nat.cast_pos.2 (lt_of_lt_of_le two_pos (two_le_baseMargin_denominator k s hk))
   have hFourBound := (Nat.mul_le_mul_left 4 hX).trans (four _)
-  refine ⟨hs, theta_pos k s hk, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hs, baseMargin_pos k s hk, ?_, ?_, ?_, ?_, ?_⟩
   · have hB : (1 : ℝ) < ((2 * k + 2 : ℕ) : ℝ) := by exact_mod_cast (show 1 < 2 * k + 2 by omega)
     have hB0 : (0 : ℝ) < ((2 * k + 2 : ℕ) : ℝ) := one_pos.trans hB
     have hθ : 1 / ((2 * k + 2 : ℕ) : ℝ) ^ (4 * s + 11 + 1) ≤ baseMargin k s / 2 := by
-      rw [baseMargin_eq_scale_mul_ratio k s hk, div_div]
+      rw [baseMargin_eq_one_div_denominator k s hk, div_div]
       refine one_div_le_one_div_of_le (mul_pos hConstPos two_pos) ?_
       have h4 : (4 : ℝ) * ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) ≤
           ((2 * k + 2 : ℕ) : ℝ) ^ (4 * s + 11 + 1) := by exact_mod_cast hFourBound
       linarith
-    have hc := Nat.mul_le_mul_left (4 * s + 11 + 1) (card_wittCoordIdx_le (s := s) hι hκ hφ ha hnNonneg)
+    have hc := Nat.mul_le_mul_left (4 * s + 11 + 1) (card_wittCoordIdx_le (s := s) hι hκ hφ ha hnPos)
     refine lt_of_lt_of_le ?_ (pow_le_pow_left₀ (by positivity) hθ _)
     rw [hR, Nat.cast_pow, div_pow, one_pow, ← pow_mul,
         div_lt_div_iff₀ (pow_pos hB0 _) (pow_pos hB0 _), one_mul]
-    refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right (counting_factor_le_power hk le_rfl) (pow_pos hB0 _).le) ?_
+    refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right (stageGrowthBound_le_power hk le_rfl) (pow_pos hB0 _).le) ?_
     rw [← pow_add]
     exact pow_lt_pow_right₀ hB (by omega)
-  · rw [baseMargin_eq_scale_mul_ratio k s hk, div_mul_eq_mul_div, one_mul, le_div_iff₀ hConstPos]
-    have h3 : 3 * (960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1)) ≤ Size2.sz k :=
+  · rw [baseMargin_eq_one_div_denominator k s hk, div_mul_eq_mul_div, one_mul, le_div_iff₀ hConstPos]
+    have h3 : 3 * (960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1)) ≤ DiscreteGridParameters.sz k :=
       (Nat.mul_le_mul_right _ (by norm_num)).trans (hFourBound.trans (up (by omega)))
     exact_mod_cast h3
   · exact lt_of_lt_of_le (by omega) (hg1.trans (up (by omega)))
   · have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
     have hLogGrid := log_grid_product_le_power           (n := n) hk hs hι
-    have heq : errorScale k / k *        (Size2.sz k : ℝ) = (Size2.sz k : ℝ) / (12 * (k : ℝ) ^ 3) := by
+    have heq : errorScale k / k *        (DiscreteGridParameters.sz k : ℝ) = (DiscreteGridParameters.sz k : ℝ) / (12 * (k : ℝ) ^ 3) := by
       unfold errorScale; field_simp
     have h₁ : (k + 1) * (2 * k + 2)   ^ (n * a + 4) ≤ (2 * k + 2) ^ (n * a + 4 + 1) := by
       rw [pow_succ' _ (n * a + 4)]
       exact Nat.mul_le_mul_right _    (by omega)
-    have h₂ : ((k + 1) * (2 * k +     2) ^ (n * a + 4) + 2) * (12 * k ^ 3) ≤ Size2.sz k := by
+    have h₂ : ((k + 1) * (2 * k +     2) ^ (n * a + 4) + 2) * (12 * k ^ 3) ≤ DiscreteGridParameters.sz k := by
       have h4 := four (n * a + 4 +    1)
       have h1 := one (n * a + 4 +     1)
       refine le_trans ?_ (up (e :=    n * a + 4 + 1 + 1 + 4) (by omega))
       rw [pow_add _ (n * a + 4 + 1    + 1)]
       exact Nat.mul_le_mul (by omega) (by omega)
     have h₃ : (((k : ℝ) + 1) * (((2   * k + 2) ^ (n * a + 4) : ℕ) : ℝ) + 2) * (12 * (k : ℝ) ^ 3) ≤
-        Size2.sz k := by
+        DiscreteGridParameters.sz k := by
       exact_mod_cast h₂
     rw [heq, le_div_iff₀ (by positivity)]
     refine le_trans ?_ h₃
@@ -187,9 +187,9 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
     rw [pow_add _ s]
     exact Nat.mul_le_mul h₁ (le_trans (by omega) h₄)
 
-@[reducible] def amplifiedSize (a s n : ℕ) : Size2 where
+@[reducible] def amplifiedSize (a s n : ℕ) : DiscreteGridParameters where
   sz := amplificationFactor a s n
-  hundred_le_lam k := by
+  cubic_le_sz k := by
     have h : (2 * k + 2) ^ 8 ≤ amplificationFactor a s n k := Nat.pow_le_pow_right (by omega) (by omega)
     have h₁ : (2 * k) ^ 3 ≤ (2 * k + 2) ^ 3 := Nat.pow_le_pow_left (by omega) 3
     have h₂ : 2 ^ 3 ≤ (2 * k + 2) ^ 3 := Nat.pow_le_pow_left (by omega) 3
@@ -198,15 +198,15 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
         (Nat.mul_le_mul_left _ h₃).trans_eq (by ring)
     rw [mul_pow] at h₁
     omega
-  exists_bounded_coeffs_det_ne_zero d n M := min (PolynomialElimination.gridBound d n M) (dimensionDepthBound d n M)
-  hLe14 _ _ _ := min_le_right _ _
+  gridDepthBound d n M := min (PolynomialElimination.gridBound d n M) (dimensionDepthBound d n M)
+  gridDepthBound_le _ _ _ := min_le_right _ _
 
 theorem amplified_polynomial_evaluation (a s n : ℕ) (h : PolynomialElimination.GridExtension PolynomialElimination.gridBound) :
     @FiltrationTransfer (amplifiedSize a s n) := by
   intro d n M
   show ∀ (p : ℕ) [Fact p.Prime], min _ _ < p → _
   rcases le_total (PolynomialElimination.gridBound d n M) (dimensionDepthBound d n M) with hle | hle
-  · simpa only [Size2.exists_bounded_coeffs_det_ne_zero, min_eq_left hle] using h d n M
-  · simpa only [Size2.exists_bounded_coeffs_det_ne_zero, min_eq_right hle] using polynomial_evaluation_grid_extension d n M
+  · simpa only [DiscreteGridParameters.gridDepthBound, min_eq_left hle] using h d n M
+  · simpa only [DiscreteGridParameters.gridDepthBound, min_eq_right hle] using polynomial_evaluation_grid_extension d n M
 
 end ArithBounds.DiscreteRules

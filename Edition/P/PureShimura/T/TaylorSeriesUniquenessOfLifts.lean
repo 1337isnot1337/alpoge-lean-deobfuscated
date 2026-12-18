@@ -74,7 +74,7 @@ theorem sub_sub_mem_pow_succ (hK6 : k ≠ 0) (h : ∀ r, ψ r - ψ' r ∈ varIde
   refine (Ideal.unit_mul_mem_iff_mem _ (map_natCast (C : ℂ →+* ComplexPowerSeries σ) k ▸ (Nat.cast_ne_zero.2 hK6).isUnit.map C)).1
     ((congrArg (· ∈ _) ?_).mp (add_mem (sub_mem (add_mem (b' i j) (c' i j)) (d i j)) (Ideal.mul_mem_left _ (k : ComplexPowerSeries σ) (a' i j))))
   simp only [mul_sub, sub_mul, smul_mul_assoc, mul_one, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
-theorem exists_power_series_correction (hK6 : k ≠ 0) (o : ∀ a, ψ (g.o a) = ψ' (g.o a)) (h : ∀ r, ψ r - ψ' r ∈ varIdeal σ ℂ ^ k) (hConstCoeffOne : Y.map constantCoeff = 1)
+theorem sub_mem_varIdeal_pow_succ (hK6 : k ≠ 0) (o : ∀ a, ψ (g.o a) = ψ' (g.o a)) (h : ∀ r, ψ r - ψ' r ∈ varIdeal σ ℂ ^ k) (hConstCoeffOne : Y.map constantCoeff = 1)
     (y : Y - Y' ∈ (varIdeal σ ℂ ^ k).matrix _) (e : SatisfiesConnectionEquation g (eulerDerivation3 σ) ψ Y) (e' : SatisfiesConnectionEquation g (eulerDerivation3 σ) ψ' Y')
     (f : isWeightTriangular s.H s.μ ((Y - Y').map (mk (varIdeal σ ℂ ^ (k + 1))))) :
     (∀ r, ψ r - ψ' r ∈ varIdeal σ ℂ ^ (k + 1)) ∧ Y - Y' ∈ (varIdeal σ ℂ ^ (k + 1)).matrix _ := by
@@ -95,7 +95,7 @@ theorem eq_of_matching_solutions (o : ∀ a, ψ (g.o a) = ψ' (g.o a)) (h : ∀ 
     induction k with
     | zero => rw [zero_add, pow_one]; exact ⟨fun r => mem_maxIdeal_iff_constantCoeff.2 (by rw [map_sub, h, sub_self]), sub_mem_maxIdeal_of_constCoeff_eq (y.trans y'.symm)⟩
     | succ k ih =>
-      refine exists_power_series_correction k.succ_ne_zero o ih.1 y ih.2 e e' fun i j l => eq_zero_iff_mem.2 ?_
+      refine sub_mem_varIdeal_pow_succ k.succ_ne_zero o ih.1 y ih.2 e e' fun i j l => eq_zero_iff_mem.2 ?_
       have := mul_mem_matrix_ideal_mul ih.2 (sub_mem_maxIdeal_of_constCoeff_eq (one_map_constantCoeff.trans u.symm)) i j
       rwa [← pow_succ, mul_sub, mul_one, sub_mul, Matrix.sub_apply, Matrix.sub_apply (Y * G), f i j l, f' i j l, sub_self,
         sub_zero] at this
@@ -117,21 +117,21 @@ def EntrywiseAnalyticAt : Subring (ℂ → ℂ) where
 def ev (z : ℂ) : EntrywiseAnalyticAt →+* ℂ := (Pi.evalRingHom _ z).comp EntrywiseAnalyticAt.subtype
 def degreeBlock : ℂ →+* EntrywiseAnalyticAt := (Pi.constRingHom ℂ ℂ).codRestrict EntrywiseAnalyticAt fun _ => analyticAt_const
 def derivative4 (a : EntrywiseAnalyticAt) : EntrywiseAnalyticAt := ⟨deriv a.1, AnalyticAt.deriv a.2⟩
-def ten_pow_eight_le_T : EntrywiseAnalyticAt →+ PowerSeries ℂ := .mk' (fun a => PowerSeries.mk fun n => iteratedDeriv n a.1 0 / n.factorial) fun a b =>
+def taylorAddHom : EntrywiseAnalyticAt →+ PowerSeries ℂ := .mk' (fun a => PowerSeries.mk fun n => iteratedDeriv n a.1 0 / n.factorial) fun a b =>
   PowerSeries.ext fun n => by simp [iteratedDeriv_add (AnalyticAt.contDiffAt a.2) (AnalyticAt.contDiffAt b.2), add_div]
-theorem taylor_coeff_eq2 (a : EntrywiseAnalyticAt) (n : ℕ) : PowerSeries.coeff n (ten_pow_eight_le_T a) = iteratedDeriv n a.1 0 / n.factorial := by simp [ten_pow_eight_le_T]
-theorem taylor_eq_of_eventuallyEq {a b : EntrywiseAnalyticAt} (h : ∀ᶠ z in 𝓝 0, ev z a = ev z b) : ten_pow_eight_le_T a = ten_pow_eight_le_T b := PowerSeries.ext fun n => by
+theorem taylor_coeff_eq2 (a : EntrywiseAnalyticAt) (n : ℕ) : PowerSeries.coeff n (taylorAddHom a) = iteratedDeriv n a.1 0 / n.factorial := by simp [taylorAddHom]
+theorem taylor_eq_of_eventuallyEq {a b : EntrywiseAnalyticAt} (h : ∀ᶠ z in 𝓝 0, ev z a = ev z b) : taylorAddHom a = taylorAddHom b := PowerSeries.ext fun n => by
   rw [taylor_coeff_eq2, taylor_coeff_eq2, EventuallyEq.iteratedDeriv_eq (f := a.1) (g := b.1) n h]
-theorem taylor_deriv (a : EntrywiseAnalyticAt) : ten_pow_eight_le_T (derivative4 a) = PowerSeries.derivative (ten_pow_eight_le_T a) := PowerSeries.ext fun n => by
+theorem taylor_deriv (a : EntrywiseAnalyticAt) : taylorAddHom (derivative4 a) = PowerSeries.derivative (taylorAddHom a) := PowerSeries.ext fun n => by
   rw [PowerSeries.coeff_derivative, taylor_coeff_eq2, taylor_coeff_eq2, iteratedDeriv_succ', Nat.factorial_succ, derivative4]; push_cast; field_simp
-theorem taylor_constantCoeff (a : EntrywiseAnalyticAt) : PowerSeries.constantCoeff (ten_pow_eight_le_T a) = ev 0 a := by
+theorem taylor_constantCoeff (a : EntrywiseAnalyticAt) : PowerSeries.constantCoeff (taylorAddHom a) = ev 0 a := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, taylor_coeff_eq2]; simp [ev]
-theorem taylor_const (c : ℂ) : ten_pow_eight_le_T (degreeBlock c) = PowerSeries.C c := PowerSeries.derivative.ext (by
+theorem taylor_const (c : ℂ) : taylorAddHom (degreeBlock c) = PowerSeries.C c := PowerSeries.derivative.ext (by
   rw [← taylor_deriv, show derivative4 (degreeBlock c) = 0 from Subtype.ext (deriv_const' c), map_zero, PowerSeries.derivative_C]) (taylor_constantCoeff _)
 def T : EntrywiseAnalyticAt →+* PowerSeries ℂ where
-  __ := ten_pow_eight_le_T
+  __ := taylorAddHom
   map_one' := taylor_const 1
-  map_mul' a b := PowerSeries.ext fun n => show PowerSeries.coeff n (ten_pow_eight_le_T (a * b)) = PowerSeries.coeff n (ten_pow_eight_le_T a * ten_pow_eight_le_T b) by
+  map_mul' a b := PowerSeries.ext fun n => show PowerSeries.coeff n (taylorAddHom (a * b)) = PowerSeries.coeff n (taylorAddHom a * taylorAddHom b) by
     induction n generalizing a b with
     | zero => simp [taylor_constantCoeff]
     | succ n ih =>
@@ -143,7 +143,7 @@ def T : EntrywiseAnalyticAt →+* PowerSeries ℂ where
 theorem taylorRingHom_eq_iff {a b : EntrywiseAnalyticAt} : T a = T b ↔ ∀ᶠ z in 𝓝 0, ev z a = ev z b := ⟨fun h => by
   have := AnalyticAt.hasFPowerSeriesAt (a - b).2
   rw [show (fun n => _) = 0 from funext fun n => (taylor_coeff_eq2 (a - b) n).symm.trans (by
-    rw [show ten_pow_eight_le_T (a - b) = 0 from (map_sub T a b).trans (sub_eq_zero.2 h)]; rfl),
+    rw [show taylorAddHom (a - b) = 0 from (map_sub T a b).trans (sub_eq_zero.2 h)]; rfl),
     (FormalMultilinearSeries.ofScalars_series_eq_zero ℂ).2 rfl] at this
   exact this.eventually_eq_zero.mono fun z => sub_eq_zero.1, taylor_eq_of_eventuallyEq⟩
 theorem taylorRingHom_const (c : ℂ) : T (degreeBlock c) = PowerSeries.C c := taylor_const c

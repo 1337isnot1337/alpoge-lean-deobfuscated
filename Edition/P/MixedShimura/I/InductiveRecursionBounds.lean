@@ -13,13 +13,13 @@ noncomputable section
 section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g g₀ g₁ r : ℕ}
 set_option maxHeartbeats 400000 in
-theorem recursion_step_add_two (E : Ext) (h0 : GlobalSections2) (wt : WeightedTensor) (ackermannBound2 : Special2.boundedRowTransition) (hRegular18 : ProductCompatibilityStatement) {M j R₀ : ℕ} (l : Special2.Lw g M) (hR : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem recursion_step_add_two (E : Ext) (h0 : GlobalSections2) (wt : WeightedTensor) (ackermannBound2 : Special2.boundedRowTransition) (hRegular18 : ProductCompatibilityStatement) {M j R₀ : ℕ} (l : Special2.Lw g M) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
     (hg : g ≤ R₀) (hr : r ≤ R₀) (hM : M ≤ R₀) (rc : Special2.PlaceBoundOrSmallSpecial j R₀ g r M fun _ T' O => maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) :
     Special2.PlaceBoundOrSmallSpecial (j + 2) (GrowthBounds.E 1 R₀) g r M fun _ T' O => maximalThetaAtPlace M T' O := by
   obtain ⟨cc, reduction_framework_holds, rc⟩ := rc
@@ -36,7 +36,7 @@ theorem recursion_step_add_two (E : Ext) (h0 : GlobalSections2) (wt : WeightedTe
   replace hBoundSnd : ∀ i, GrowthBounds.Le (i + 40) (GrowthBounds.E 0 R₀) hBoundFst := fun i _ => hBoundSnd.trans (GrowthBounds.tower_mono_height (Nat.le_add_left _ _) _)
   have matchSum := (((IsPowerBounded.const 3).mul IsPowerBounded.id2).mul hRankCard).pow cc
   obtain ⟨c, hMaxVal, hc⟩ := ((((matchSum.add (hRankCard.mul matchSum)).add (IsPowerBounded.const M)).add ((IsPowerBounded.const 3).mul hRankMatch)).add
-    (((IsPowerBounded.const 3).mul IsPowerBounded.id2).mul hRankCard)).outputMatrix (GrowthBounds.exists_power_series_correction (k := 0) hR (by rw [← eq]; repeat' first | exact hBoundSnd _ | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
+    (((IsPowerBounded.const 3).mul IsPowerBounded.id2).mul hRankCard)).outputMatrix (GrowthBounds.le_E_succ_of_Le (k := 0) hR (by rw [← eq]; repeat' first | exact hBoundSnd _ | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
   clear hBoundSnd hTowerBound2 eq
   refine ⟨c, hMaxVal, fun A A2 => ?_⟩
   have hc := (hc A A2).2
@@ -60,13 +60,13 @@ theorem recursion_step_add_two (E : Ext) (h0 : GlobalSections2) (wt : WeightedTe
   refine ⟨3 * n + B, (add_comm _ _).trans_le (GrowthBounds.hBoundA (hR.E 1) (GrowthBounds.le_E 1 R₀) hMaxVal (by linarith) (by linarith)
     (by push_cast; linarith) hBoundA), fun 𝔲 T T' k _ y y' hu hT hT' => ?_⟩
   have hyPos := ht_nonneg y
-  have key : ∀ Q : ValuationSubring ℂ → Prop, LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧
+  have key : ∀ Q : ValuationSubring ℂ → Prop, LaurentPoly k (fun O => isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧
       (maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) ∧ Q O) (ht y / (3 * A * Z) + W) →
       (∀ c (a : weights5 r → ℤ) O, (∀ m, |a m| ≤ n) → HasValuationExponentVector M T' k c a O → Q O → modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a}) ≤ specialHull 𝔲 T' →
-        ∀ T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T, ∀ T₁' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T',
-        ∀ (K : ComplexSubfield) [NumberField K] z z', specializationData4 M T₁ K z → specializationData4 M T₁' K z' → LaurentPoly K (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T₁))
-          (mem_roots_map_of_eval_eq_zero (co M T₁')) O ∧ maximalThetaAtPlace M T₁' O ∧ ¬ DiagonalTorsion M ⊥ T₁' O) (ht z / (3 * A * Z) + W)) →
-      LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧ maximalThetaAtPlace M T' O ∧ Q O) (ht y / A + A ^ c) := by
+        ∀ T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T, ∀ T₁' ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g (Submodule.span ℚ {rationalMatrixOfIntCoordinates a})) T',
+        ∀ (K : ComplexSubfield) [NumberField K] z z', specializationData4 M T₁ K z → specializationData4 M T₁' K z' → LaurentPoly K (fun O => isInertConjugate (coordinateRatio (co M T₁))
+          (coordinateRatio (co M T₁')) O ∧ maximalThetaAtPlace M T₁' O ∧ ¬ DiagonalTorsion M ⊥ T₁' O) (ht z / (3 * A * Z) + W)) →
+      LaurentPoly k (fun O => isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧ maximalThetaAtPlace M T' O ∧ Q O) (ht y / A + A ^ c) := by
     classical
     intro Q hQ2 H
     refine valuation_bound_of_nonempty_case (by positivity) fun _ ⟨⟨σ, _, e⟩, _⟩ => ?_
@@ -76,10 +76,10 @@ theorem recursion_step_add_two (E : Ext) (h0 : GlobalSections2) (wt : WeightedTe
       (fun i hi => laurent_poly_mono ((wt k).2.2.1 (y' i) n (Finset.mem_filter.1 hi).2 n0) (fun _ => id)
         (div_le_div_of_nonneg_right (height_eq_logHeight_div_degree h0 k (y' i) ▸ height_le_total h0 y' i) (Nat.cast_nonneg n)))
       fun O _ ⟨i, a, b⟩ => ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ _, a⟩, b⟩
-    have hBoundedCoeffs := valuation_bound_finite_union (Q := fun O => ∃ c, ∃ a : weights5 r → ℤ, (∀ m, |a m| ≤ n) ∧ isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧ HasValuationExponentVector M T' k c a O ∧ Q O)
+    have hBoundedCoeffs := valuation_bound_finite_union (Q := fun O => ∃ c, ∃ a : weights5 r → ℤ, (∀ m, |a m| ≤ n) ∧ isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧ HasValuationExponentVector M T' k c a O ∧ Q O)
       (t := n * (n * n * ((1 + q * (2 * n)) * (ht y / (3 * A * Z) + W)))) wt
       (Finset.univ ×ˢ Fintype.piFinset fun _ : weights5 r => Finset.Icc (-(n : ℤ)) n)
-      (fun p O => isInertConjugate (mem_roots_map_of_eval_eq_zero (co M T)) (mem_roots_map_of_eval_eq_zero (co M T')) O ∧ HasValuationExponentVector M T' k p.1 p.2 O ∧ Q O)
+      (fun p O => isInertConjugate (coordinateRatio (co M T)) (coordinateRatio (co M T')) O ∧ HasValuationExponentVector M T' k p.1 p.2 O ∧ Q O)
       (fun p hp => valuation_bound_of_nonempty_case (by positivity) fun O ⟨_, b, d⟩ => by
         have ha : ∀ m, |p.2 m| ≤ n := fun m =>
           abs_le.2 (Finset.mem_Icc.1 (Fintype.mem_piFinset.1 (Finset.mem_product.1 hp).2 m))
@@ -116,8 +116,8 @@ theorem recursion_step_add_two (E : Ext) (h0 : GlobalSections2) (wt : WeightedTe
       simp only [hT'.2.2] at ha'
       refine ⟨s, a, fun m => abs_le.2 ⟨le_of_not_gt fun x => hNotSecond ⟨_, ne none (some m), π, hPiInt, ?_⟩,
         le_of_not_gt fun x => hNotSecond ⟨_, ne (some m) none, π, hPiInt, ?_⟩⟩, mv, ⟨hRest, hmv, hs, fun z => hNotFirst ⟨mv, ⟨hmv,
-          not_torsion_of_valuation_pattern hs v0 ha' (zero_mem _) fun m => by simp [mul_le_shifted_ack_pow, z]⟩, hQ⟩, π, hPiInt, hPiVal, ha'⟩, hQ⟩
-      · rw [hT'.2.2, mem_roots_map_of_eval_eq_zero, ← inv_div, map_inv₀, ← zpow_natCast]
+          not_torsion_of_valuation_pattern hs v0 ha' (zero_mem _) fun m => by simp [pairIndicatorQuadraticValue, z]⟩, hQ⟩, π, hPiInt, hPiVal, ha'⟩, hQ⟩
+      · rw [hT'.2.2, coordinateRatio, ← inv_div, map_inv₀, ← zpow_natCast]
         exact (congrArg (·⁻¹) (ha' m)).le.trans ((_root_.zpow_neg _ _).ge.trans
           (zpow_le_zpow_right_of_le_one₀ (zero_lt_iff.2 v0) hPiInt.le (by omega)))
       · rw [← zpow_natCast]
@@ -156,14 +156,14 @@ end
 section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g g₀ g₁ r : ℕ}
 theorem recursion_bound_mono {j j' b b' M : ℕ} {P} (h : Special2.PlaceBoundOrSmallSpecial j b g r M P) (hj : j ≤ j') (hb : b ≤ b') : Special2.PlaceBoundOrSmallSpecial j' b' g r M P :=
   h.imp fun _ x => ⟨x.1.trans hb, fun A a => (x.2 A a).imp fun _ y =>
     ⟨y.1.trans ((GrowthBounds.E_mono j (Nat.add_le_add_right hb _)).trans (GrowthBounds.E_mono_index hj _)), y.2⟩⟩
-theorem recursion_of_dimension_drop (h0 : GlobalSections2) (wt : WeightedTensor) (gc : GaloisTransportExists) {M c2 j R₀ : ℕ} (M0 : 0 < M) (hTwoLeCube : 8 ∣ M) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hM : M ≤ R₀)
+theorem recursion_of_dimension_drop (h0 : GlobalSections2) (wt : WeightedTensor) (gc : GaloisTransportExists) {M c2 j R₀ : ℕ} (M0 : 0 < M) (hTwoLeCube : 8 ∣ M) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hM : M ≤ R₀)
     (b2 : c2 ≤ R₀) (hq : ∀ a ≤ g, Fintype.card (PreservesUpper a r M) ^ 2 ≤ R₀)
     (ih : ∀ a < g, Special2.PlaceBoundOrSmallSpecial j R₀ a r M (fun _ _ _ => True) ∧ NormalizedThetaGaloisAtLevel a M)
     (d2 : ∀ (X : ℝ) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, 2 ≤ X →
@@ -173,7 +173,7 @@ theorem recursion_of_dimension_drop (h0 : GlobalSections2) (wt : WeightedTensor)
       F.GaloisRelated (siegelBlockMatrices g₀ r) (MixedShimura2.co M) σ T₀ baseTwin → smallAdmissibleCorrespondence (𝔲 ⊔ uPrime2) Y baseTwin T₀ → smallAdmissibleCorrespondence 𝔲 ((X + Y) ^ c2) T' T) :
     ∃ c ≤ GrowthBounds.slotDegree 99 R₀, ∀ A : ℝ, 2 ≤ A → ∀ (𝔲 : Sub r) (T T' : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y y', depth4 𝔲 → specializationData4 M T k y →
       specializationData4 M T' k y' → isSpecialUpTo A T' →
-      LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))) (ht y / A + A ^ c) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c) T T' := by
+      LaurentPoly k (isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T'))) (ht y / A + A ^ c) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c) T T' := by
   classical
   choose! c0 hc1 hc0 using fun a ha => (ih a ha).1
   obtain ⟨c1, b1, hc1⟩ : ∃ c1 ≤ R₀, ∀ a < g, c0 a ≤ c1 := ⟨_, le_rfl, hc1⟩
@@ -199,30 +199,30 @@ theorem recursion_of_dimension_drop (h0 : GlobalSections2) (wt : WeightedTensor)
   refine laurent_poly_mono (valuation_bound_add_level wt M0 (t := ht y / A + (1 + (A ^ c2) ^ 3 * A' ^ c1)) (valuation_bound_of_nonempty_case (by linarith) ?_)) (fun _ => id)
     (by linarith)
   rintro O₁ ⟨⟨σ₁, i₁, e₁⟩, v₁⟩
-  have le : IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))) ≤ k :=
+  have le : IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (coordinateRatio (MixedShimura2.co M T'))) ≤ k :=
     IntermediateField.adjoin_le_iff.2 (Set.union_subset (Set.singleton_subset_iff.2 hT.2.1)
       (Set.range_subset_iff.2 fun i => hT'.2.2 i ▸ (y' i).2))
   have := finiteDimensional_of_subfield_le le
-  have := binaryEquiv (IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))))
+  have := binaryEquiv (IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (coordinateRatio (MixedShimura2.co M T'))))
   obtain ⟨a, ha2, T₀, uPrime2, k₀, _, y₀, hyZero, dg, h₀, hh, hu₁, tr⟩ := d2 A T'
-    (IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T'))))
-    (fun i => ⟨mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') i, IntermediateField.subset_adjoin _ _ (.inr ⟨i, rfl⟩)⟩) A2
+    (IntermediateField.adjoin ℚ ({Special2.seq2 M} ∪ Set.range (coordinateRatio (MixedShimura2.co M T'))))
+    (fun i => ⟨coordinateRatio (MixedShimura2.co M T') i, IntermediateField.subset_adjoin _ _ (.inr ⟨i, rfl⟩)⟩) A2
     ⟨hT'.1, IntermediateField.subset_adjoin _ _ (.inl rfl), fun _ => rfl⟩ hLarge10
   obtain ⟨S, hS, hSSpec⟩ := left_independent_input_proof hyZero y₀ dg
   have hh' := hh.trans (mul_le_mul_of_nonneg_left (add_le_add_left
     (conjugate_ratio_height_le h0 σ₁ hT.2.2 (fun i => congrFun e₁ i) (hq g le_rfl)) 1) (zero_le_one.trans hOneLePow))
-  have hTransfer : ∀ {O σ}, IsInertiaOnAlgebraic O σ → O.valuation (M : ℂ) = 1 → (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = fun i => σ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) →
-      σ.symm (Special2.seq2 M) = Special2.seq2 M ∧ ∀ i, σ.symm (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') i) = mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i := fun i v e =>
+  have hTransfer : ∀ {O σ}, IsInertiaOnAlgebraic O σ → O.valuation (M : ℂ) = 1 → (coordinateRatio (MixedShimura2.co M T') = fun i => σ (coordinateRatio (MixedShimura2.co M T) i)) →
+      σ.symm (Special2.seq2 M) = Special2.seq2 M ∧ ∀ i, σ.symm (coordinateRatio (MixedShimura2.co M T') i) = coordinateRatio (MixedShimura2.co M T) i := fun i v e =>
     ⟨inertia_fixes_level_root (inertia_symm i) M0 hTwoLeCube v, fun j => by rw [e, RingEquiv.symm_apply_apply]⟩
   refine laurent_poly_mono (valuation_bound_finite_union wt S (fun s O => O.valuation (M : ℂ) = 1 ∧ ∃ σ, IsInertiaOnAlgebraic O σ ∧
-      (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = fun i => σ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) ∧ ∀ i, σ₁ (σ.symm (y₀ i)) = s i) (fun s _ => valuation_bound_of_nonempty_case ?_ ?_) ?_)
+      (coordinateRatio (MixedShimura2.co M T') = fun i => σ (coordinateRatio (MixedShimura2.co M T) i)) ∧ ∀ i, σ₁ (σ.symm (y₀ i)) = s i) (fun s _ => valuation_bound_of_nonempty_case ?_ ?_) ?_)
     (fun _ => id) (hn (q * ht y₀) _ (Nat.cast_nonneg _) hS (mul_le_mul_of_nonneg_left hh' q0))
   · have := ht_nonneg y₀
     positivity
   · rintro O₂ ⟨v₂, σ₂, i₂, e₂, s₂⟩
     obtain ⟨z₂, r₂⟩ := hTransfer i₂ v₂ e₂
     obtain ⟨baseTwin, -, -, hCo⟩ := gc a r M M0 (ih a ha2).2 σ₂.symm (fixes_root_of_fixes_level_root M0 z₂) T₀ h₀.1
-    have hCoEq : ∀ i, mem_roots_map_of_eval_eq_zero (MixedShimura2.co M baseTwin) i = σ₂.symm (y₀ i) := fun i => by rw [ratios_eq_of_proportional hCo.2.2, coordinate_ratios_map_aut, h₀.2.2]
+    have hCoEq : ∀ i, coordinateRatio (MixedShimura2.co M baseTwin) i = σ₂.symm (y₀ i) := fun i => by rw [ratios_eq_of_proportional hCo.2.2, coordinate_ratios_map_aut, h₀.2.2]
     obtain ⟨K, factorialBoundedForms, lK, curveDifferential, legendrePointEmbedding⟩ := paired_row_product_of_base_input k _ (Sum.elim (fun i => (y₀ i : ℂ)) fun i => σ₂.symm (y₀ i))
       ((S ×ˢ S).image fun p => Sum.elim p.1 fun i => σ₂.symm (p.2 i)) fun σ hσ => Finset.mem_image.2
         ⟨(_, _), Finset.mem_product.2 ⟨hSSpec σ fun a ha => hσ a (le ha), hSSpec ((σ₂.symm.trans σ).trans σ₂) fun b hb => by
@@ -254,7 +254,7 @@ theorem recursion_of_dimension_drop (h0 : GlobalSections2) (wt : WeightedTensor)
       exacts [(hTransfer i v e).1.trans (hTransfer i₁ v₁ e₁).1.symm, ((hTransfer i v e).2 j).trans ((hTransfer i₁ v₁ e₁).2 j).symm]) b hb
     simp [this]
 theorem full_recursion_bound (E : Ext) (h0 : GlobalSections2) (wt : WeightedTensor) (ackermannBound2 : Special2.boundedRowTransition) (hRegular18 : ProductCompatibilityStatement) (rc : Special2.ConjugatePlaceStatement) (gatherAt : Special2.MaximalThetaPlaceStatement) (d1 : Special2.SpecialUpToSmallSubStatement)
-    (d2 : Special2.GenusDescentStep) {M R : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (hr : r ≤ R) (hM : M ≤ R) (g : ℕ) : g ≤ R →
+    (d2 : Special2.GenusDescentStep) {M R : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (hr : r ≤ R) (hM : M ≤ R) (g : ℕ) : g ≤ R →
     (∀ a ≤ g, Special2.Lw a M ∧ Special2.LambdaSystemBound a r M R) → Special2.PlaceBoundOrSmallSpecial 31 (GrowthBounds.slotDegree (198 * (g + 1)) (GrowthBounds.E 71 R)) g r M fun _ _ _ => True := by
   induction g using Nat.strong_induction_on with
   | _ g ih =>
@@ -264,7 +264,7 @@ theorem full_recursion_bound (E : Ext) (h0 : GlobalSections2) (wt : WeightedTens
   have M0 : 0 < M := (hRelation3 g le_rfl).elim fun _ x => x.elim fun _ y => y.grading_rep.1
   have cast2 : ∀ a ≤ g, Fintype.card (PreservesUpper a r M) ^ 2 ≤ GrowthBounds.E 71 R := fun a ha => by
     have := ha.trans hg
-    exact (GrowthBounds.exists_power_series_correction (k := 70) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
+    exact (GrowthBounds.le_E_succ_of_Le (k := 70) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
   have u0 := GrowthBounds.exponent_le_slotDegree (198 * g) (GrowthBounds.E 71 R)
   have u1 := u0.trans (GrowthBounds.exponent_le_slotDegree 99 _)
   have hBounds21 := recursion_step_add_two E h0 wt ackermannBound2 hRegular18 l (hR.E 70) (GrowthBounds.le_E_of_le _ hg) (GrowthBounds.le_E_of_le _ hr) (GrowthBounds.le_E_of_le _ hM)
@@ -304,9 +304,9 @@ theorem full_recursion_bound (E : Ext) (h0 : GlobalSections2) (wt : WeightedTens
   clear hMaxVal hBoundA
   have hyPos := ht_nonneg y
   rcases gatherAt _ hHost T' k y' hT' with w | hLarge10
-  · have key : ∀ Q : ValuationSubring ℂ → Prop, LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧
+  · have key : ∀ Q : ValuationSubring ℂ → Prop, LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧
         maximalThetaAtPlace M T' O ∧ Q O) (ht y / ((q + 1) * A) + ((q + 1) * A) ^ channelExp) →
-        LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ True ∧ Q O) (ht y / A + A ^ c) := fun Q h =>
+        LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧ True ∧ Q O) (ht y / A + A ^ c) := fun Q h =>
       valuation_bound_of_nonempty_case (by positivity) fun _ ⟨⟨σ, _, e⟩, _⟩ => laurent_poly_mono (laurent_poly_add_of_imp_or wt h w fun O _ x =>
         (em (maximalThetaAtPlace M T' O)).imp_left fun z => ⟨x.1, z, x.2.2⟩) (fun _ => id) (by
           have a := div_le_div_of_nonneg_right (conjugate_ratio_height_le h0 σ hT.2.2 (fun i => (hT'.2.2 i).trans (congrFun e i)) hq)

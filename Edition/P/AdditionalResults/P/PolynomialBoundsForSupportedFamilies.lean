@@ -9,10 +9,10 @@ import P.AdditionalResults.E.ExplicitBoundsFinalAssembly
 set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2.P
-open Siegel2 Siegel2.hErrorNonneg2 ZilberPinkAssembly3 Matrix Complex IntermediateField
+open Siegel2 Siegel2.ThetaAndLieBounds ZilberPinkAssembly3 Matrix Complex IntermediateField
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructure) {g M R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (exists_scheme_bound_of_orthogonality : GrowthBounds.kernelLevelBound g M R₀) (lt : GrowthBounds.dimensionDescentStep g M R₀)
+theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructure) {g M R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hKernelLevelBound : GrowthBounds.kernelLevelBound g M R₀) (lt : GrowthBounds.dimensionDescentStep g M R₀)
     (ht : GrowthBounds.heightOrSubspaceAlt g M R₀) : ∃ b ≤ GrowthBounds.E 2 R₀, ∀ (τ : CoordinateFamily g) k, Support2 M k τ →
       ∃ N, KernelTestBounds τ N ∧ N ≤ (Module.finrank ℚ k + 2) ^ b := by
   have key : ∀ r : ℕ, ∃ b : ℕ, b ≤ GrowthBounds.slotDegree (99 * r) R₀ ∧ ∀ (τ : CoordinateFamily g) k, Support2 M k τ → Module.finrank ℚ (partner τ) < r →
@@ -44,7 +44,7 @@ theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructu
       generalize Module.finrank ℚ k * Real.log (3 * Nat.find e) + 2 = p at H p2 pd ⊢
       have p1 : 2 ≤ p ^ 1 := by simpa
       obtain h | ⟨𝔫, X, n0, hNormLeR, nm, nn, nd, hX⟩ := H
-      · obtain ⟨N, cN, hN'⟩ := exists_scheme_bound_of_orthogonality τ k _ hk h
+      · obtain ⟨N, cN, hN'⟩ := hKernelLevelBound τ k _ hk h
         refine (Nat.cast_le.2 (Nat.find_min' e cN)).trans (hN'.trans ((pow_le_pow_mul6 (by positivity)
           (add_le_pow_of_le_pows p2 (add_le_pow_of_le_pows p2 pd le_rfl) p1) _).trans (pow_le_pow_right₀ (by linarith) (by omega))))
       · obtain ⟨τ₁, k₁, i₁, d₁, r₁, up⟩ := lt τ k 𝔫 X hk ((hDoubleG g τ hk.1).2.2.2.2 𝔫 hNormLeR nm nn) nm n0 nd
@@ -60,20 +60,20 @@ theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructu
           ((show _ ≤ (X + N₁ + 2 : ℝ) ^ R₀ by exact_mod_cast hN').trans ((pow_le_pow_mul6 (by positivity)
           (add_le_pow_of_le_pows p2 (add_le_pow_of_le_pows p2 hX e2) p1) _).trans (pow_le_pow_right₀ (by linarith) (by omega))))
   obtain ⟨b, β, key⟩ := key (Module.finrank ℚ (MatrixFamily g ℚ) + 1)
-  replace β := β.trans (GrowthBounds.tower_le_E_two (GrowthBounds.cross_layer_cons_zero hR (by
+  replace β := β.trans (GrowthBounds.tower_le_E_two (GrowthBounds.le_E_one_of_Le hR (by
     simp only [Module.finrank_matrix, Module.finrank_self, Fintype.card_sum, Fintype.card_fin]; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)))
   exact ⟨b, β, fun τ k hk => key τ k hk (Nat.lt_succ_of_le (Submodule.finrank_le (partner τ).toSubmodule))⟩
 
 open GrowthBounds in
 theorem consequence_of_shared_condition (num : NumericalBounds) : kernelBoundTransfer := by
   intro g R k τ s f o
-  obtain ⟨hBoundedDefinable, hScalarsFormula, hEvalNeg⟩ := s.2 g le_rfl
+  obtain ⟨hAckLeR, hSiegelConstLeR, hEvalNeg⟩ := s.2 g le_rfl
   have hM : 0 < level2 g := Nat.factorial_pos _
   have hFactorial := growth_at_twentieth_iterate g _ hM dvd_rfl
   have hERLe : E 80 (E 20 (level2 g)) ≤ R := by
     rw [E_comp]
-    exact ((iterate_le_ack_five (lt_ack_right 5 _).le _).trans (ack_le_ack le_rfl (by norm_num))).trans hBoundedDefinable
-  clear hBoundedDefinable
+    exact ((iterate_le_ack_five (lt_ack_right 5 _).le _).trans (ack_le_ack le_rfl (by norm_num))).trans hAckLeR
+  clear hAckLeR
   generalize level2 g = M at hM hFactorial hERLe
   generalize E 20 M = b at hFactorial hERLe
   have hBaseBound := hFactorial.hundred_le_lam
@@ -85,7 +85,7 @@ theorem consequence_of_shared_condition (num : NumericalBounds) : kernelBoundTra
   rw [E_comp] at hβ
   replace hβ : β ≤ R := (up hβ).trans hERLe
   obtain ⟨C, hC, hCSpec⟩ := T.field_degree_orbit_bound_proof gram_bounds (theta_standard_rational2 ⟨⟩) (preliminary_hypotheses.hInput28 preliminary_hypotheses.hOneLe2) g M _ _ hFactorial.base hM b hBaseBound hFactorial.le.1 hFactorial.le.2
-  have hBoundLeR : 8 * M ^ 2 * C ≤ R := le_trans (up (exists_power_series_correction (k := 1) hBaseBound
+  have hBoundLeR : 8 * M ^ 2 * C ≤ R := le_trans (up (le_E_succ_of_Le (k := 1) hBaseBound
     (Le.mul (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub (le_E_of_le 1 hFactorial.le.1)) Le.discriminant_estimates_le_bound)) (Le.pairSub hC)))) hERLe
   clear hERLe h e1 e2 hC
   have pr := isPrimitiveRoot_level hM
@@ -112,7 +112,7 @@ theorem consequence_of_shared_condition (num : NumericalBounds) : kernelBoundTra
   obtain ⟨𝔥, a1, a2⟩ := (two_le_shift ⟨⟩ g γ τ).1 N cN
   have hNPos : (0 : ℝ) < Siegel2.N.reduce2 g := by exact_mod_cast Siegel2.N.siegelConstant_pos g
   obtain ⟨κ, hκ, hKappaSpec⟩ := lie_size_exponent_bound projection_structure_bounds explicit_projection_entry_bound g _ (one_div_pos.2 hNPos) R s.1 (by omega)
-    (by rw [one_div, inv_inv]; exact_mod_cast hScalarsFormula)
+    (by rw [one_div, inv_inv]; exact_mod_cast hSiegelConstLeR)
   have l : (N + 2) ^ κ ≤ scale2 16 R (Module.finrank ℚ k) := (Nat.pow_le_pow_right (by omega) hκ).trans
     (num.1 13 2 16 R _ _ s.1 (by omega) (by omega) hN)
   refine ⟨γ, 𝔥, hRed, a1, fun x m => Submodule.span_mono ?_

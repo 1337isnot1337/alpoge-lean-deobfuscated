@@ -76,11 +76,11 @@ theorem block_row_det_formula2 : BlockRowDetStep := by
   intro hP hM k _ β s r n b u Λ θ hθ hΛ hBudget q σ τ
   set M : Fin r → Fin s × Fin s → k := fun a π => dividedDifference4 b (u a) π with hMDef
   change (β (Matrix.of fun i j => ∑ π, M (σ i) π * Λ (τ j) π).det : ℝ) ≤
-    Real.exp (θ + exists_prime_valuation_of_not_integral (valuationReal β) b u r - exists_prime_valuation_of_not_integral (valuationReal β) b u 1)
+    Real.exp (θ + logSupDividedDifferenceDet (valuationReal β) b u r - logSupDividedDifferenceDet (valuationReal β) b u 1)
   have hBudgetNonneg : ∀ a, 0 ≤ valuationReal β a := fun a => by simp [valuationReal]
   have hBudgetOne : valuationReal β 1 = 1 := by simp [valuationReal]
   have hPBound := fun m => hP k (valuationReal β) s r b u m hBudgetNonneg hBudgetOne
-  set D := Real.exp (exists_prime_valuation_of_not_integral (valuationReal β) b u r) with hD
+  set D := Real.exp (logSupDividedDifferenceDet (valuationReal β) b u r) with hD
   have hDPos : 0 < D := Real.exp_pos _
   have hPathBound : ∀ (p : ℕ) (ρ : Fin p → Fin r) (C : Fin p → Fin s × Fin s),
       (β (Matrix.of fun i j => M (ρ i) (C j)).det : ℝ) ≤ D := by
@@ -106,7 +106,7 @@ theorem block_row_det_formula2 : BlockRowDetStep := by
     have hMaxPos : (0 : ℝ) < β (M a₀ π₀) := by
       have : (1 : ℝ) < β (M a₀ π₀) := by exact_mod_cast hm1
       linarith
-    have hp1 : exists_prime_valuation_of_not_integral (valuationReal β) b u 1 ≤ Real.log (β (M a₀ π₀)) := by
+    have hp1 : logSupDividedDifferenceDet (valuationReal β) b u 1 ≤ Real.log (β (M a₀ π₀)) := by
       refine ((hPBound 1).2 _).mpr fun p hp ρ C => ?_
       rw [Real.exp_log hMaxPos]
       interval_cases p
@@ -158,8 +158,8 @@ theorem block_row_det_formula2 : BlockRowDetStep := by
       have := hPathBound 1 (fun _ => a₀) (fun _ => π₀)
       rwa [Matrix.det_unique] at this
     have hfin : Real.exp θ * (D / β (M a₀ π₀)) ≤
-        Real.exp (θ + exists_prime_valuation_of_not_integral (valuationReal β) b u r - exists_prime_valuation_of_not_integral (valuationReal β) b u 1) := by
-      have e1 : Real.exp (exists_prime_valuation_of_not_integral (valuationReal β) b u 1) ≤ β (M a₀ π₀) :=
+        Real.exp (θ + logSupDividedDifferenceDet (valuationReal β) b u r - logSupDividedDifferenceDet (valuationReal β) b u 1) := by
+      have e1 : Real.exp (logSupDividedDifferenceDet (valuationReal β) b u 1) ≤ β (M a₀ π₀) :=
         (Real.exp_le_exp.mpr hp1).trans (Real.exp_log hMaxPos).le
       rw [Real.exp_sub, Real.exp_add, mul_div_assoc]
       exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left hDPos.le (Real.exp_pos _) e1)
@@ -223,14 +223,14 @@ theorem block_row_det_formula2 : BlockRowDetStep := by
           exact hMinorSuccAux p _ τ
         simpa only [one_mul] using valuation_signed_mul_le β _ hx hy
   · simp only [not_exists, not_lt] at hExistsGt
-    have hp1 : exists_prime_valuation_of_not_integral (valuationReal β) b u 1 ≤ 0 := by
+    have hp1 : logSupDividedDifferenceDet (valuationReal β) b u 1 ≤ 0 := by
       refine ((hPBound 1).2 0).mpr fun p hp ρ C => ?_
       rw [Real.exp_zero]
       interval_cases p
       · simp [valuationReal]
       · rw [Matrix.det_unique]
         exact_mod_cast hExistsGt _ _
-    refine le_trans ?_ (Real.exp_le_exp.mpr (by linarith : exists_prime_valuation_of_not_integral (valuationReal β) b u r ≤ _))
+    refine le_trans ?_ (Real.exp_le_exp.mpr (by linarith : logSupDividedDifferenceDet (valuationReal β) b u r ≤ _))
     by_cases h0 : (Matrix.of fun i j => ∑ π, M (σ i) π * Λ (τ j) π).det = 0
     · rw [h0, map_zero, NNReal.coe_zero]
       exact hDPos.le

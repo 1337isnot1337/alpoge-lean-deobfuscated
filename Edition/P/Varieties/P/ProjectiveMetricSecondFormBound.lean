@@ -66,7 +66,7 @@ theorem exists_homogeneous_eval_deriv_bound (N d : ℕ) : ∃ C : ℝ, 1 ≤ C �
     rw [← mul_assoc, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right (by linarith) hRNonneg3
 
-theorem shiftDerivation {q : ℂ → E N} {a : E N} {t : ℂ} (h : HasDerivAt q a t) (F : ComplexPolynomial N) :
+theorem hasDerivAt_eval_comp {q : ℂ → E N} {a : E N} {t : ℂ} (h : HasDerivAt q a t) (F : ComplexPolynomial N) :
     HasDerivAt (fun s => eval (q s) F) (∑ k, eval (q t) (pderiv k F) * a k) t := by
   induction F using MvPolynomial.induction_on with
   | C r => simpa using hasDerivAt_const t r
@@ -87,7 +87,7 @@ theorem fderiv_tangency_identity {p V : E n → E N} {y : E n} (hp : Differentia
   have ev := (l.continuousAt.tendsto.mono_right (congrArg 𝓝 e).ge).eventually h
   have a := hp.hasFDerivAt.comp_hasDerivAt_of_eq 0 l e
   have b := hV.hasFDerivAt.comp_hasDerivAt_of_eq 0 l e
-  have := (HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => (shiftDerivation a (pderiv i F)).fun_mul (hasDerivAt_pi.1 b i)).unique
+  have := (HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => (hasDerivAt_eval_comp a (pderiv i F)).fun_mul (hasDerivAt_pi.1 b i)).unique
     ((hasDerivAt_const (0 : ℂ) (0 : ℂ)).congr_of_eventuallyEq ev)
   simp only [Function.comp_apply, ← e, Finset.sum_add_distrib] at this
   exact eq_neg_of_add_eq_zero_right this
@@ -150,7 +150,7 @@ theorem gram_proj_eq_sum_norm_sq {P : E N} (h : pairing2 P P ≠ 0) (u : E N) : 
   exact (congrArg (pairing2 · (pp P u)) (add_sub_cancel _ _).symm).trans this
 
 theorem orthogonal_smul {M : Type} [TopologicalSpace M] {G : J → ComplexPolynomial N} {ε : M → SquareMatrix N} {c : ComplexChart n M} {p : E n → E N} {x : M} (hG : ∀ j, (G j).IsHomogeneous d)
-    (h : Orthogonal2 G ε c p x) {s : ℂ} (s0 : s ≠ 0) : Orthogonal2 G ε c (s • p) x := by
+    (h : IsRegularProjectiveLiftAt G ε c p x) {s : ℂ} (s0 : s ≠ 0) : IsRegularProjectiveLiftAt G ε c (s • p) x := by
   refine ⟨h.1, h.2.mono fun y ⟨i, m, e, t⟩ => ?_⟩
   have f : ∀ w, fderiv ℂ (s • p) y w = fderiv ℂ p y (s • w) := fun w => by
     rw [fderiv_const_smul i.1.differentiableAt, map_smul]
@@ -169,7 +169,7 @@ theorem orthogonal_smul {M : Type} [TopologicalSpace M] {G : J → ComplexPolyno
     · rw [k, f, Pi.smul_apply, smul_smul]
 
 theorem exists_normalized_lift {M : Type} [TopologicalSpace M] {G : J → ComplexPolynomial N} {ε : M → SquareMatrix N} {c : ComplexChart n M} {x : M} (hG : ∀ j, (G j).IsHomogeneous d)
-    (h : ∃ p, Orthogonal2 G ε c p x) : ∃ p, Orthogonal2 G ε c p x ∧ ‖p (c x)‖ = 1 := by
+    (h : ∃ p, IsRegularProjectiveLiftAt G ε c p x) : ∃ p, IsRegularProjectiveLiftAt G ε c p x ∧ ‖p (c x)‖ = 1 := by
   obtain ⟨p, pa⟩ := h
   have z := norm_ne_zero_iff.2 pa.2.self_of_nhds.2.1.1
   refine ⟨_, orthogonal_smul hG pa (inv_ne_zero (Complex.ofReal_ne_zero.2 z)), ?_⟩
@@ -183,7 +183,7 @@ theorem fin {a b a' b' L : ℝ} (hLNonneg28 : 0 ≤ L) (a0 : 0 ≤ a') (ha : a' 
 theorem curvature_form_bound {G ξ : J → ComplexPolynomial N} (hG : ∀ j, (G j).IsHomogeneous d) {p : E n → E N} {y : E n} (im : IsConeImmersionAt p y) (P0 : p y ≠ 0)
     (tg : ∀ᶠ z in 𝓝 y, ∀ (a : ℂ) u, dirDerivAt G (p z) (a • p z + fderiv ℂ p z u) = 0) {Y : E N} (hY : ∀ j, dirDerivAt G (p y) Y j + eval (p y) (ξ j) = 0) {D ρ : ℝ} (D1 : 1 ≤ D) (hRhoPos18 : 0 < ρ)
     (b : ∀ j, ‖eval (p y) (ξ j)‖ ≤ D ∧ ∀ i, ‖eval (p y) (pderiv i (G j))‖ ≤ D ∧ ∀ k, ‖eval (p y) (pderiv k (pderiv i (G j)))‖ ≤ D)
-    (ι : Fin c → J) (κ : Fin c → Fin N) (l : N ≤ c + (n + 1)) (hρ : ρ ≤ ‖eval (p y) (exists_eval_det_ne_zero_of_indep G ι κ)‖) {t v w : E n}
+    (ι : Fin c → J) (κ : Fin c → Fin N) (l : N ≤ c + (n + 1)) (hρ : ρ ≤ ‖eval (p y) (jacobianMinor G ι κ)‖) {t v w : E n}
     (o : ∀ u, fubiniStudyForm (p y) (Y - fderiv ℂ p y t) (fderiv ℂ p y u) = 0)
     (e : fubiniStudyForm (p y) (fderiv ℂ p y v) (fderiv ℂ p y v) = fubiniStudyForm (p y) (Y - fderiv ℂ p y t) (fderiv ℂ (fun z => fderiv ℂ p z v) y w)) :
     (fubiniStudyForm (p y) (fderiv ℂ p y v) (fderiv ℂ p y v)).re ≤

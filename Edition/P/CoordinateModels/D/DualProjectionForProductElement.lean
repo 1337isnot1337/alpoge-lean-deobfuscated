@@ -1,7 +1,7 @@
 /- Reading edition
-Given an admissible coefficient sequence over an infinite field of characteristic p,
-constructs a family of projections onto truncated duals satisfying the projection
-predicate relative to the associated product polynomial.
+For a Witt character sequence over an infinite field of characteristic p, constructs
+duality data for its character polynomial. Uses truncation-annihilator maps for N ≤
+p and zero above p, then specializes their image identities to weight cuts.
 -/
 
 module
@@ -21,7 +21,7 @@ open TruncatedDuality in
 theorem exists_dual_projection {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (K : Type) [Field K] [CharP K p] [Infinite K] :
     ∃ π, WittDualityData p dep K π (integerCharacterPolynomial p dep c K) := by
   classical
-  choose π₀ hMapEq12 hLim3 using fun (N : ℝ) (hN : N ≤ p) => exists_truncation_map_annihilator (dep := dep) (K := K) hc hN
+  choose π₀ hMapEq12 hDuality using fun (N : ℝ) (hN : N ≤ p) => exists_truncation_map_annihilator (dep := dep) (K := K) hc hN
   have hMapProjection : ∀ N hN τ γ, (dualWeightGE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N
       (weightBelow p dep K τ γ) := fun N hN τ γ => by
     simpa only [dualWeightGE, weightBelow, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight,
@@ -39,7 +39,7 @@ theorem exists_dual_projection {c : ℕ → ℕ} (hc : IsWittCharacterSequence p
   · rw [← LinearMap.range_eq_top, eq_top_iff, ← hlt N hN]
     exact LinearMap.map_le_range
   · exact ker_eq_of_map_top_map_bot _ (hlt N hN) ((hMapProjection N hN 1 N).trans annihilator_weightBelow_eq_bot)
-  · exact hLim3 N hN z _ _ (hle N hN _ θ)
+  · exact hDuality N hN z _ _ (hle N hN _ θ)
   · exact hMapProjection N hN τ γ
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials

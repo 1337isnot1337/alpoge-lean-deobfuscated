@@ -9,7 +9,7 @@ import P.PureShimura.W.WeightProjectorAndShiftMatrixAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.TriBits IsLocalRing
 open Ideal (span mem_span_singleton mem_span_singleton_self)
 open Ideal.Quotient (mk)
@@ -160,8 +160,8 @@ theorem contraction_map (z : A →+* B) : IteratedContraction p H μ k G → Ite
 theorem contraction_conj (a : isLatticeAutomorphism H (FiniteGrowthAlgebra.hPrimeCase ⊤ μ) g) : IteratedContraction p H μ k G → IteratedContraction p H μ k (g * G * g⁻¹) := fun ⟨_, b, c, e⟩ =>
   ⟨_, bounded_mul4 (bounded_mul4 a b) (nonsing_inv a), congrMod_trans (congrMod_mul_right _ (congrMod_mul_left _ c)) (congrMod_of_eq (by rw [mul_one, mul_nonsing_inv _ (bounded_det2 a)])), by
     simp only [e, ← mul_assoc, weightScaling_commute a]⟩
-theorem mul_index_eq_index_mul_shift (w : ∀ i, |H.wt i ⬝ᵥ μ| ≤ 1) (a : isWeightTriangular H μ f) : f * hCofWeight p H μ A = hCofWeight p H μ A * mul_mem_zeroBlock_of_symm p H μ f := Matrix.ext fun i j => by
-  rw [hCofWeight, mul_diagonal, diagonal_mul, mul_mem_zeroBlock_of_symm, of_apply]
+theorem mul_index_eq_index_mul_shift (w : ∀ i, |H.wt i ⬝ᵥ μ| ≤ 1) (a : isWeightTriangular H μ f) : f * hCofWeight p H μ A = hCofWeight p H μ A * scaleByWeightDiffPower p H μ f := Matrix.ext fun i j => by
+  rw [hCofWeight, mul_diagonal, diagonal_mul, scaleByWeightDiffPower, of_apply]
   by_cases c : H.wt i ⬝ᵥ μ < H.wt j ⬝ᵥ μ
   · simp [a i j c]
   have := abs_le.1 (w i); have := abs_le.1 (w j)
@@ -200,4 +200,4 @@ theorem commutesWithFrobenius_of_uniformization (I : LiftingInputData p H μ σ 
   let ⟨_, b, c⟩ := I.fr.2.2.2
   uniformization_matrix_unique hp P o ok (uniformization_map b e) h ▸ commutesWithCalc_map2 c e
 
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

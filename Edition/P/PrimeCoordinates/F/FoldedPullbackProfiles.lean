@@ -1,7 +1,7 @@
 /- Reading edition
-Folds reals into the base window [1, p) by dividing by p, pulls bounded profiles back
-along this map, and shows the pullbacks are admissible with matching integrals and
-extremal indicator images.
+Defines foldToWindow, x⁻¹-weighted pull, and Spec.m with matching integrals. For 1 <
+lo < p, maps [lo, p * lo] into [1, p), gives pull_admissible, and under IsAlgClosed
+K and M.mass2 = 1 shows indicator extremality and Nonempty (ProfileRealization X).
 -/
 
 module
@@ -45,16 +45,16 @@ theorem integral_pull_mul_eq (γ γ' : BoundedProfile (p := p)) :
   ring
 theorem indicator_image_extremal [IsAlgClosed K] (hM : M.mass2 = 1) {A : Set ℝ} (hA : MeasurableSet A) :
     (S.J.I (A.indicator fun _ => 1)).IsExtremal := by
-  have a₁ : IsAdmissibleExtension S.n fun _ => 1 := .const zero_le_one
-  refine IsExtremal.coordinateSubmodule hM (S.J.sum_certificate_of_ae_add (a₁.indicator3 hA) (a₁.indicator3 hA.compl) a₁
-    (.of_forall fun x => (indicator_self_add_compl_apply A (fun _ => 1) x).symm)) ?_ S.hPreservesExtremal
+  have a₁ : IsNonnegL2 S.n fun _ => 1 := .const zero_le_one
+  refine IsExtremal.left_of_orthogonal_decomp hM (S.J.sum_certificate_of_ae_add (a₁.indicator3 hA) (a₁.indicator3 hA.compl) a₁
+    (.of_forall fun x => (indicator_self_add_compl_apply A (fun _ => 1) x).symm)) ?_ S.one_isExtremal
   rw [S.J.pairing2 (a₁.indicator3 hA) (a₁.indicator3 hA.compl)]
   refine integral_eq_zero_of_ae (.of_forall fun x => ?_)
   by_cases hx : x ∈ A <;> simp [hx]
 
 variable (h₁ : 1 < lo) (h₂ : lo < p)
 include h₁ h₂
-theorem pull_admissible (γ : BoundedProfile (p := p)) : IsAdmissibleExtension S.n (pull γ) := by
+theorem pull_admissible (γ : BoundedProfile (p := p)) : IsNonnegL2 S.n (pull γ) := by
   obtain ⟨C, hC⟩ := γ.2.2
   refine .of_ae_bounds ((γ.2.1.comp measurable_foldToWindow).coe_nnreal_real.mul measurable_inv) C (S.supp.mono fun x hx => ?_)
   have hx1 : 1 ≤ x := h₁.le.trans hx.1
@@ -65,7 +65,7 @@ theorem pull_admissible (γ : BoundedProfile (p := p)) : IsAdmissibleExtension S
 theorem pull_indicator_extremal [IsAlgClosed K] (hM : M.mass2 = 1) (I : Set ℝ) (γ : BoundedProfile (p := p))
     (h : ∀ μ, γ.1 μ = I.indicator Real.toNNReal μ) : (S.J.I (pull γ)).IsExtremal := by
   have hp : (0 : ℝ) < p := by linarith
-  have a₁ : IsAdmissibleExtension S.n fun _ => 1 := .const zero_le_one
+  have a₁ : IsNonnegL2 S.n fun _ => 1 := .const zero_le_one
   let T := {x | γ.1 (foldToWindow p x) ≠ 0}
   have hT : MeasurableSet T := (γ.2.1.comp measurable_foldToWindow) (measurableSet_singleton 0).compl
   have hA : MeasurableSet (T ∩ Iio (p : ℝ)) := hT.inter measurableSet_Iio
@@ -95,21 +95,21 @@ theorem pull_indicator_extremal [IsAlgClosed K] (hM : M.mass2 = 1) (I : Set ℝ)
     by_cases hx : x < p <;> simp [hx]
 
 include S in
-theorem coordinateTransport [IsAlgClosed K] (hM : M.mass2 = 1) : Nonempty (ProfileRealization X) := by
+theorem nonempty_profileRealization [IsAlgClosed K] (hM : M.mass2 = 1) : Nonempty (ProfileRealization X) := by
   have hlo : 0 < lo := zero_lt_one.trans h₁
   have hz := S.inv_admissible hlo
   have hγ := S.pull_admissible h₁ h₂
   have hfin : IsFiniteMeasure (S.n.withDensity fun x => (x⁻¹ * x⁻¹).toNNReal) :=
-    isFiniteMeasure_withDensity_ofReal (hz.integrable_mul_comp hz).hasFiniteIntegral
+    isFiniteMeasure_withDensity_ofReal (hz.integrable_prod hz).hasFiniteIntegral
   refine ⟨{ m := S.m
             fin := by unfold m; infer_instance
             supp := ?_
-            weight3 := fun γ => S.J.I (pull γ)
+            realize := fun γ => S.J.I (pull γ)
             add := fun γ γ' gammaSum h => S.J.sum_certificate_of_ae_add (hγ _) (hγ _) (hγ _)
                 (.of_forall fun x => by simp [pull, h, add_mul])
             smul := fun c γ γ' h => S.J.eqv_smul c (hγ _) (hγ _) (.of_forall fun x => by simp [pull, h, mul_assoc])
             inner_eq_integral_mul := fun γ γ' => (S.J.pairing2 (hγ _) (hγ _)).trans (S.integral_pull_mul_eq γ γ')
-            one := eqv_trans (S.J.torsion_eq_iff_mod_eq hz (hγ _) (.of_forall fun x => by simp [pull,
+            one := eqv_trans (S.J.eqv_of_ae_eq hz (hγ _) (.of_forall fun x => by simp [pull,
                 BoundedProfile.const])) (S.inv_image_eqv hlo)
             indicator_profile := S.pull_indicator_extremal h₁ h₂ hM }⟩
   rw [m, Measure.map_apply measurable_foldToWindow measurableSet_Ico.compl]

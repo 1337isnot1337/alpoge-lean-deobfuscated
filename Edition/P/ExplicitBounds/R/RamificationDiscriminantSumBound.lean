@@ -1,7 +1,12 @@
 /- Reading edition
-Relates prime valuations of integers to ramification and the different ideal, then bounds
-a weighted sum over primes dividing x or x − 1 by the bad-prime term plus log discriminant
-over degree.
+Relates the valuation of an integer at a finite place to ideal membership, shows a power
+of the place ideal divides the different ideal, and bounds a weighted sum of log absolute
+norms by log discriminant when the corresponding ideal product divides the different. It
+then bounds the Galois-averaged weighted sum over an arbitrary finite set of primes. The
+weight is smaller only at places where both the parameter and the parameter minus one are
+units. The bound is the logarithmic radical term plus log discriminant over degree.
+Name warning: `hNonzero` in the prime uniqueness lemma means the two primes differ, not
+that anything is nonzero. Elsewhere the same name does bind a nonvanishing statement.
 -/
 
 import P.ExplicitBounds.G.GaloisLocalGlobalStatements
@@ -69,7 +74,7 @@ private theorem prime_eq_of_mem_ideal {P : FinitePlace3 F} {q r : ℕ} (hq : q.P
   simp only [eq_intCast, Int.cast_natCast]
   exact P.asIdeal.add_mem (P.asIdeal.mul_mem_left u hqMemIdeal) (P.asIdeal.mul_mem_left v hrMemIdeal)
 
-private theorem finite_valuation_ne_one2 {y : F} (hy : y ≠ 0) :
+private theorem finite_valuation_ne_one {y : F} (hy : y ≠ 0) :
     {v : FinitePlace3 F | v.valuation F y ≠ 1}.Finite := by
   refine ((HeightOneSpectrum.Support.finite (𝓞 F) y).union
     (HeightOneSpectrum.Support.finite (𝓞 F) y⁻¹)).subset fun v hWitness => ?_
@@ -87,7 +92,7 @@ private theorem finset_sum_bad_log_le_finsum {x : F} (hx0 : x ≠ 0) (hx1 : x �
         Real.log (Ideal.absNorm v.asIdeal) := by
   classical
   have hfin : {v : FinitePlace3 F | v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1}.Finite :=
-    (finite_valuation_ne_one2 hx0).union (finite_valuation_ne_one2 (sub_ne_zero.mpr hx1))
+    (finite_valuation_ne_one hx0).union (finite_valuation_ne_one (sub_ne_zero.mpr hx1))
   change _ ≤ ∑ᶠ v ∈ {v : FinitePlace3 F | v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1}, _
   rw [finsum_mem_eq_finite_toFinset_sum _ hfin, ← Finset.sum_filter]
   refine Finset.sum_le_sum_of_subset_of_nonneg (fun v hWitness => ?_)
@@ -140,11 +145,11 @@ private theorem ramificationWeight_mul_ord (x : F) (q : ℕ) (P : FinitePlace3 F
 end Lemmas
 
 theorem ramified_prime_sum_bound : RamifiedPrimeSumBound := by
-  intro baseField L F _ _ _ _ _ σ w x P S hw hx0 hx1 hP
+  intro hFiberCountInput L F _ _ _ _ _ σ w x P S hw hx0 hx1 hP
   classical
   have hn : (0 : ℝ) < Module.finrank ℚ F := Nat.cast_pos.mpr Module.finrank_pos
   have hN : (0 : ℝ) < Nat.card (L ≃ₐ[ℚ] L) := Nat.cast_pos.mpr Nat.card_pos
-  have hqMemIdeal2 : ∀ (q : Nat.Primes) (g : L ≃ₐ[ℚ] L), ((q : ℕ) : 𝓞 F) ∈ (P q g).asIdeal := by
+  have hqMemPlaceIdeal : ∀ (q : Nat.Primes) (g : L ≃ₐ[ℚ] L), ((q : ℕ) : 𝓞 F) ∈ (P q g).asIdeal := by
     intro q g
     rw [← valuation_lt_one_iff_mem2, map_natCast, hP q g, map_natCast σ, map_natCast g,
       ← map_natCast (algebraMap (𝓞 L) L), valuation_lt_one_iff_mem2]
@@ -171,12 +176,12 @@ theorem ramified_prime_sum_bound : RamifiedPrimeSumBound := by
         Nat.card_eq_fintype_card, Fintype.card_subtype]
     rw [nsmul_eq_mul, ← hcard]
     linear_combination ramificationWeight x (q : ℕ) (P q g₀) *
-      baseField L F σ (w q) q (P q g₀) (hw q) (hqMemIdeal2 q g₀)
+      hFiberCountInput L F σ (w q) q (P q g₀) (hw q) (hqMemPlaceIdeal q g₀)
   set T := S.sigma fun q => Finset.univ.image (P q)
   have hPrimeMemIdeal : ∀ a ∈ T, ((a.1 : ℕ) : 𝓞 F) ∈ a.2.asIdeal := by
     intro a ha
     obtain ⟨g, -, hg⟩ := Finset.mem_image.mp (Finset.mem_sigma.mp ha).2
-    exact hg ▸ hqMemIdeal2 a.1 g
+    exact hg ▸ hqMemPlaceIdeal a.1 g
   have hinj : Set.InjOn (fun a : (_ : Nat.Primes) × FinitePlace3 F => a.2) T := by
     intro a ha b hb (h : a.2 = b.2)
     exact Sigma.ext (Subtype.ext (prime_eq_of_mem_ideal a.1.2 b.1.2 (hPrimeMemIdeal a ha)

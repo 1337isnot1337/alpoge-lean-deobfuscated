@@ -21,7 +21,7 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
 open FiniteRankModel SubmoduleModel
 open MetricCone AuxiliaryTheory.PrimeCoordinates
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ}
   {σ : Type} [Fintype σ] [DecidableEq σ] {j : σ → ℕ} {E : σ × Bool → SampleDomain → ZMod (p ^ n)}
 
 def shearFrame (z : σ → ℤ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) : σ × Bool → SampleDomain → ZMod (p ^ n)
@@ -29,12 +29,12 @@ def shearFrame (z : σ → ℤ) (E : σ × Bool → SampleDomain → ZMod (p ^ n
   | (β, true) => E (β, true)
 def pairedLevelWeights (n : ℕ) (j : σ → ℕ) (s t : σ → ℝ≥0) : (σ × Bool) × Fin n → ℝ≥0 := fun q =>
   if (q.2 : ℕ) = j q.1.1 then (if q.1.2 then t q.1.1 else s q.1.1) else 0
-def shearedFiltration (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) (z : σ → ℤ)
+def shearedFiltration (ζ : GrowthScaleModels.PrimePowerCombination W n) (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) (z : σ → ℤ)
     (s t : σ → ℝ≥0) : W.M.F :=
   ζ (shearFrame z E) (pairedLevelWeights n j s t)
 private theorem shearedFiltration_eq (z : σ → ℤ) (s t : σ → ℝ≥0) :
     shearedFiltration ζ j E z s t = ζ (shearFrame z E) (pairedLevelWeights n j s t) := rfl
-structure GaussianFiltrationData (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (κ : ℝ) (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) where
+structure GaussianFiltrationData (ζ : GrowthScaleModels.PrimePowerCombination W n) (κ : ℝ) (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) where
   ex : IsAdmissibleZeta ζ κ
   lt : ∀ β, j β < n
   exists_uniform_multiplier_of_lifts : Uniform2 fun ω α => E α ω
@@ -297,7 +297,7 @@ private theorem shearedFiltration_add_single (z : σ → ℤ) (β : σ) (c : ℤ
   convert hz.shearMatrix (shearFrame z E) (pairedLevelWeights n j s t) (β, false) (β, true) 1 c (by simp) isUnit_one
     (d.nondegenerate_shearFrame z)
     (fun m => by
-      unfold EffectiveMixedShimuraModelForm.level2
+      unfold GrowthScaleModels.level2
       exact Finset.sum_le_sum fun i _ => by simp only [pairedLevelWeights]; split_ifs <;> simp_all) using 2
   funext ⟨β', b⟩ ω
   rcases eq_or_ne β' β with rfl | ne

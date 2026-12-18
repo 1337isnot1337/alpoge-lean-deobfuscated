@@ -1,7 +1,7 @@
 /- Reading edition
-Specializes conditional results to the established joint input, including explicit
-constants, the imported two-variety statement, the closing condition, and general and
-basic forms.
+The joint input gives the two-variety statement, model and coordinate bounds,
+ordered levels and component estimates. The final component bound for faithful
+actions already holds without that input.
 -/
 
 import P.SpecialSubvarieties.A.AckermannComponentEstimateAssembly

@@ -55,7 +55,7 @@ private theorem smallCoordinateFamily_eq_lifts {c : ℤ} (hc : c = 0 ∨ c = 1) 
 theorem exists_level_perturbation_bound (hR : PerturbationDistanceBound) : ∃ c : ℕ, ∀ (w : Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (Lp : ℕ) (t : TowerConstants2 g Lp)
     (L : LevelData) (G₀ e₀ ε₀ : ℝ), L.AdmissibleScale c sc g t G₀ e₀ ε₀ → ∀ k < L.n,
     (∀ x x' : w.A.M.F, w.IsGoodCombinedPoint sc (L.levelProfiles t k) (L.largeCoordinateFamily k (lift2 (L.X k))) x →
-      w.IsGoodCombinedPoint sc (L.levelProfiles t k) (L.largeCoordinateFamily k (L.hundred_le_lam k)) x' →
+      w.IsGoodCombinedPoint sc (L.levelProfiles t k) (L.largeCoordinateFamily k (L.largeRecursionAtLevel k)) x' →
       dist ((w.A.pl L.q₀).nu2 (g.β.toNNReal • x')) ((w.A.pl L.q₀).nu2 (g.β.toNNReal • x)) ≤ g.β / sc.T) ∧
     ∀ c' : ℤ, (c' = 0 ∨ c' = 1) →
     ∀ x x' : w.A.M.F, w.IsGoodCombinedPoint sc (L.levelProfiles t k) (L.smallCoordinateFamily c' k (lift2 (L.X k))) x →
@@ -89,7 +89,7 @@ theorem exists_level_perturbation_bound (hR : PerturbationDistanceBound) : ∃ c
     (Nat.cast_le.mpr (LiftCoords.card_lowBlock_le L k)).trans (LiftCoords.base_pow_le_exp_T L hF (by nlinarith))
   have hSecondCardLeExp : (Fintype.card ((LiftCoords.HighBlock L k)) : ℝ) ≤ Real.exp sc.T :=
     (Nat.cast_le.mpr (LiftCoords.card_highBlock_le L k)).trans (LiftCoords.base_pow_le_exp_T L hF (by nlinarith))
-  have hN : ((L.modulus_eq_step_mul_succ2 k : ℕ) : ℝ) ≤ Real.exp sc.T := by
+  have hN : ((L.stepModulus k : ℕ) : ℝ) ≤ Real.exp sc.T := by
     have : 2 * L.b * (L.n - k - 1) ≤ 2 * L.b * L.n := Nat.mul_le_mul_left _ (by omega)
     exact (LiftCoords.pow_bounds_of_exponent_range L hF (e := L.b + 2 * L.b * (L.n - k - 1) + L.b₀) (by have := L.hb0Large; omega)
       (by omega)).2
@@ -107,8 +107,8 @@ theorem exists_level_perturbation_bound (hR : PerturbationDistanceBound) : ∃ c
     linarith
   have hXLow : ∀ a : Fin k, determinedBy (L.X a) ((LiftCoords.low L k)) := fun a ω ω' e =>
     congrFun e ⟨⟨a, by have := a.2; omega⟩, a.2⟩
-  have hIndexBounds : ∀ a : Fin k, sc.Y ^ sc.n * (g.β * sc.T) ^ c₀ ≤ ((L.modulus_eq_step_mul_succ2 a : ℕ) : ℝ) ∧
-      ((L.modulus_eq_step_mul_succ2 a : ℕ) : ℝ) ≤ Real.exp sc.T := fun a => by
+  have hIndexBounds : ∀ a : Fin k, sc.Y ^ sc.n * (g.β * sc.T) ^ c₀ ≤ ((L.stepModulus a : ℕ) : ℝ) ∧
+      ((L.stepModulus a : ℕ) : ℝ) ≤ Real.exp sc.T := fun a => by
     have := a.2
     have : 2 * L.b * (L.n - a - 1) ≤ 2 * L.b * L.n := Nat.mul_le_mul_left _ (by omega)
     exact LiftCoords.pow_bounds_of_exponent_range L hF (by have := L.hb0Large; omega) (by omega)
@@ -117,8 +117,8 @@ theorem exists_level_perturbation_bound (hR : PerturbationDistanceBound) : ∃ c
     rw [dist_comm]
     refine H w sc g hF.width_params_exist L.q₀ hF.hLogQBound5 (Fin k) (Fin (L.n - k)) zeroIndex hcard
       (fun α => t.trunc (L.n - L.levelIndex4 k α)) (fun _ _ => rfl) hf l Lp hw1 hEqOutsideBlock hF.parameter_bounds
-      (L.modulus_eq_step_mul_succ2 k) ((LiftCoords.LowBlock L k)) ((LiftCoords.HighBlock L k)) (L.X k) ((LiftCoords.low L k)) ((LiftCoords.high L k)) hFirstCardLeExp hSecondCardLeExp ((LiftCoords.nondegenerate_step_triple L k hk))
-      ((LiftCoords.splitModuli L k)) ((LiftCoords.splitValues L k)) ?_ hXLow ?_ ?_ ?_ ?_ hN 0 (L.s : ℤ) ?_ hLogZeroLeT ?_ (lift2 (L.X k)) (L.hundred_le_lam k)
+      (L.stepModulus k) ((LiftCoords.LowBlock L k)) ((LiftCoords.HighBlock L k)) (L.X k) ((LiftCoords.low L k)) ((LiftCoords.high L k)) hFirstCardLeExp hSecondCardLeExp ((LiftCoords.nondegenerate_step_triple L k hk))
+      ((LiftCoords.splitModuli L k)) ((LiftCoords.splitValues L k)) ?_ hXLow ?_ ?_ ?_ ?_ hN 0 (L.s : ℤ) ?_ hLogZeroLeT ?_ (lift2 (L.X k)) (L.largeRecursionAtLevel k)
       (LiftCoords.loc_of_nondegenerate (LiftCoords.nondegenerate_coord6 L hk)) ?_ (hZeroShiftError _) ?_ x x' ?_ ?_
     · rintro (a | b)
       · exact LiftCoords.nondegenerate_coord6 L (by have := a.2; omega)
@@ -162,7 +162,7 @@ theorem exists_level_perturbation_bound (hR : PerturbationDistanceBound) : ∃ c
       exact hs.trans (LiftCoords.base_pow_le_exp_T L hF (hE.trans (Nat.le_mul_of_pos_left _ (by omega))))
     · rw [← L.integerLift_reduce_level hk.le]
       exact LiftCoords.loc_of_nondegenerate (L.reduce_level_nondegenerate hk.le)
-    · have e : lift2 ((LiftCoords.splitValues L k) (.inr zeroIndex)) = L.hundred_le_lam (k + 1) := by
+    · have e : lift2 ((LiftCoords.splitValues L k) (.inr zeroIndex)) = L.largeRecursionAtLevel (k + 1) := by
         rw [LiftCoords.integerLift_splitValues L k hk]
         simp only [Sum.elim_inr, hj0, add_zero]
         exact ite_eq_right_of_eq_false _ _ (eq_false (by omega))
@@ -176,7 +176,7 @@ theorem exists_level_perturbation_bound (hR : PerturbationDistanceBound) : ∃ c
     rw [dist_comm]
     refine H w sc g hF.width_params_exist L.q₀ hF.hLogQBound5 (Fin k) (Fin (L.n - k)) zeroIndex hcard
       (fun α => t.trunc (L.n - L.levelIndex4 k α)) (fun _ _ => rfl) hf l Lp hw1 hEqOutsideBlock hF.parameter_bounds
-      (L.modulus_eq_step_mul_succ2 k) ((LiftCoords.LowBlock L k)) ((LiftCoords.HighBlock L k)) (L.X k) ((LiftCoords.low L k)) ((LiftCoords.high L k)) hFirstCardLeExp hSecondCardLeExp ((LiftCoords.nondegenerate_step_triple L k hk))
+      (L.stepModulus k) ((LiftCoords.LowBlock L k)) ((LiftCoords.HighBlock L k)) (L.X k) ((LiftCoords.low L k)) ((LiftCoords.high L k)) hFirstCardLeExp hSecondCardLeExp ((LiftCoords.nondegenerate_step_triple L k hk))
       ((LiftCoords.cutModuli L k)) ((LiftCoords.cutValues L c' k)) ?_ hXLow ?_ ?_ ?_ ?_ hN 0
       (if k + 1 < L.n then (L.q₀ : ℤ) else (L.q₀ : ℤ) * c') ?_ hLogZeroLeT ?_ (lift2 (L.X k))
       (L.small (L.scaledTop c') k) (LiftCoords.loc_of_nondegenerate (LiftCoords.nondegenerate_coord6 L hk)) ?_ (hZeroShiftError _) ?_ x x' ?_ ?_
@@ -185,7 +185,7 @@ theorem exists_level_perturbation_bound (hR : PerturbationDistanceBound) : ∃ c
       · have := b.2
         show Uniform2 (project2 _ (L.smallCoordinates c' k (k + 1 + b)))
         by_cases h : k + 1 + (b : ℕ) < L.n
-        · refine LiftCoords.nondegenerate_of_modulus_eq (m := L.modulus_eq_step_mul_succ2 (k + 1 + b)) (by simp [LiftCoords.cutModuli, h]) ?_
+        · refine LiftCoords.nondegenerate_of_modulus_eq (m := L.stepModulus (k + 1 + b)) (by simp [LiftCoords.cutModuli, h]) ?_
           rw [LiftCoords.smallCoords_eq_small L c' (by omega) h]
           exact L.reduce_small_nondegenerate hc' h
         · refine LiftCoords.nondegenerate_of_modulus_eq (m := (L.q₀ : ℕ) ^ L.b₁) (by simp [LiftCoords.cutModuli, h]) ?_

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a uniform comparison between torus translates related by a shear and proves it at
-level zero for distinct coordinates and complementary units.
+Compares inverse torus translates of the sheared −1 block and the 1 block for units
+summing to 1. Proves uniform approximation and unit compatibility at level zero for a ≠ b.
 -/
 
 module
@@ -16,9 +16,9 @@ open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels
 open MetricCone AuxiliaryTheory.PrimeCoordinates
-variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ) {ι : Type}
+variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ) {ι : Type}
 
-namespace TorusOrbits
+namespace EquivariantGaussianEmbedding
 def inverseTorusTranslate (i a b : ℕ) (s : ZMod (p ^ (m + 1))) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) : Ω.F :=
   unitAction2 ((X.coordGrading a).tor p D t)⁻¹ • X.ζ (twistedBlock i a b s)
 def ComplementaryUnitApprox (i a b : ℕ) : Prop :=
@@ -30,11 +30,11 @@ theorem level_zero_unit_block_compatible {a b : ℕ} (h : a ≠ b) {s : ZMod (p 
     X.levelCompatible (Finsupp.single a 1) (twistedBlock 0 a b s) := by
   obtain ⟨u, rfl⟩ := hs
   have one : X.levelCompatible (Finsupp.single a 1) (twistedBlock 0 a b 1) := ⟨1, .of_forall fun D _ =>
-      TwistedBlockOrbits.primeFiltrationFamily_constrainedValue X h D⟩
-  have hMapOne := one.map (scaleCoordinate_preserves_grading u b _) (.inl (TwistedBlockOrbits.slopeBlock_fg 0 1))
+      TwistedBlockOrbits.primeFiltrationFamily_twistedBlockValue X h D⟩
+  have hMapOne := one.map (scaleCoordinate_preserves_grading u b _) (.inl (TwistedBlockOrbits.twistedBlock_fg 0 1))
   rwa [TwistedBlockOrbits.scaleCoordinate_twistedBlock h, one_mul] at hMapOne
 theorem complementaryUnitApprox_zero {a b : ℕ} (h : a ≠ b) : X.ComplementaryUnitApprox 0 a b :=
   ⟨6, .of_forall fun D q => TwistedBlockOrbits.controlledApprox_of_units_add_one X h D q.2⟩
-end TorusOrbits
+end EquivariantGaussianEmbedding
 
 end AuxiliaryTheory.CoordinateModels

@@ -25,11 +25,11 @@ theorem rel_axioms_scale (M : FiniteRankModel.{u} R) (c : ℝ≥0) : IsMeasuredS
 theorem isStrictCompleteFinite_smul (M : FiniteRankModel.{u} R) (c : ℝ≥0) (hc : c ≠ 0) :
     IsStrictCompleteFinite (MeasuredSystem.of_dist_le2 M.toSubmoduleModel (fun A B => c * M.rel A B) (rel_axioms_scale M c)) :=
   SubobjectBounds.isStrictCompleteFinite_smul M c hc _
-def of_le_params (M : FiniteRankModel.{u} R) (c : ℝ≥0) (hc : c ≠ 0) : FiniteRankModel.{u} R :=
+def rescale (M : FiniteRankModel.{u} R) (c : ℝ≥0) (hc : c ≠ 0) : FiniteRankModel.{u} R :=
   FiniteRankModel.of_dist_le2 (MeasuredSystem.of_dist_le2 M.toSubmoduleModel (fun A B => c * M.rel A B) (rel_axioms_scale M c))
     (isStrictCompleteFinite_smul M c hc)
 theorem dimension_rescale (M : FiniteRankModel.{u} R) (c : ℝ≥0) (hc : c ≠ 0) {ι : Type} [Fintype ι] (S : M.Sub ι) :
-    size2 (M := M.of_le_params c hc) S = c * size2 S :=
+    size2 (M := M.rescale c hc) S = c * size2 S :=
   ENNReal.toReal_mul.trans (congrArg (· * _) (ENNReal.coe_toReal c))
 end FiniteRankModel
 

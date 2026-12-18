@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the three parts of the remaining torsion condition, beginning by constructing
-an algebraic extension from the supplied embedding.
+Extends an embedding of the number field to its algebraic closure, realizes a period
+lattice, and obtains a period matrix compatible with the given complex structure.
 -/
 
 import P.AdditionalResults.U.UniformizationPairingFromFrames
@@ -8,7 +8,7 @@ import P.Periods.N.NormalizedExponentialExistence
 
 set_option autoImplicit false
 
-theorem TorsionPoints2.P.remaining_condition : TorsionPoints2.PeriodicMapCuspLimit := by
+theorem TorsionPoints2.P.remaining_condition : TorsionPoints2.EmbeddingAndPeriodMatrixExistence := by
   intro K _ A _ σ
   refine ⟨?_, ?_, ?_⟩
   · let _ := σ.toAlgebra
@@ -20,5 +20,5 @@ theorem TorsionPoints2.P.remaining_condition : TorsionPoints2.PeriodicMapCuspLim
   · rintro e g Φ Λ ⟨F, hj, -, -⟩ ⟨u, U, t, rfl, h1, h2, h3, h4⟩
     have d := F.dim_eq
     subst d
-    obtain ⟨P, b, -⟩ := TorsionPoints2.P.PairingCompatibility.eventual_base_mem F (U := U) (t := t) (u := u) ⟨h1, h2, h3, h4⟩
+    obtain ⟨P, b, -⟩ := TorsionPoints2.P.PairingCompatibility.exists_compatible_lattice_period_matrix F (U := U) (t := t) (u := u) ⟨h1, h2, h3, h4⟩
     exact ⟨P, by rw [hj]; exact b⟩

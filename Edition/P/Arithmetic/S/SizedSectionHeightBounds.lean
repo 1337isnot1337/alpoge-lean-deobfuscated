@@ -56,7 +56,7 @@ theorem sizedSectionBound_of_vojta {G₀ G G' : ℕ → ℕ} (le : ∀ b, G₀ b
     exact additionLawsExistIff.2.2.2.2.1 X.independentParameterField4 _ _ _ _ ⟨(Fintype.card_fin _).trans_le (le_trans (by omega) hGStep),
       (Fintype.card_fin _).trans_le (le_trans (by omega) hGStep),
       fun b => alg_of_size_mono2 (le_trans (by omega) hGStep) (size b)⟩
-      h₄ (P.auxProof.ge trivial)
+      h₄ (P.coordinatesGenerateField.ge trivial)
   have h₀ := ZeroCoordinateReplacement.specialises_coord_eq_zero hy
   have h₁ := ZeroCoordinateReplacement.specialises_first_coord_eq_one hy X.one
   have key := periodBounds_simplify (G^[5] g) P X.T m k N (fun i => aeval X.x (p i) * q) (fun i => ZeroCoordinateReplacement.zeroCoordSubstitution X.x (p i)) q⁻¹

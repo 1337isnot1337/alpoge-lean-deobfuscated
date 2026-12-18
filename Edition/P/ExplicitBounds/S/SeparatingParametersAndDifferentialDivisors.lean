@@ -38,6 +38,6 @@ def differentialDivisor (x : F) : Divisor3 k F :=
   else 0
 
 variable (k) in
-def pluricanonicalSpace (x : F) (n : ℕ) : Submodule k F := combinedStageValue ((n : ℤ) • differentialDivisor k x)
+def pluricanonicalSpace (x : F) (n : ℕ) : Submodule k F := riemannRochSpace ((n : ℤ) • differentialDivisor k x)
 
 end ArithBounds.FunctionFields2

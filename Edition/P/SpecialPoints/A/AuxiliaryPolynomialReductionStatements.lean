@@ -36,28 +36,28 @@ def UniformlyHolds (P : ∀ (D E : Datum2) (j : ℕ) (_ : Fin j × Fin D.n ≃ F
 def auxiliaryStatement2 : Prop := ∀ (D : Datum2) j, ∃ (E : Datum2) (e : Fin j × Fin D.n ≃ Fin E.n), PowerOfTwoConstraints e ∧ ∀ R, isBoundedDatum D R → j ≤ R → isBoundedDatum E (R * R)
 def ProductModelCompatibility : Prop := UniformlyHolds fun D E _ e C => (∃ 𝒯, Siegel2.F.ImportedModel E.X (signMatrix e (C.θ 3)) 𝒯) ∧ Siegel2.F.idealDefinedOver (signMatrix e (C.θ 3)) Siegel2.F.AlgNumbers E.X ∧
   (∀ W, LinearGroup.approxClosure E 3 W ↔ Siegel2.F.Closed2 E.X (coordForm (signMatrix e (C.θ 3))) W) ∧
-  ∀ p q, shiftedVertexProduct e q ∈ relfinrank_bounds_of_orbit_card (E.level2 3) {shiftedVertexProduct e p} ↔ ∀ i, q i ∈ relfinrank_bounds_of_orbit_card (D.level2 3) {p i}
-def DimensionUltraproduct : Prop := UniformlyHolds fun D E j e _ => ∀ U y₀ (p : Fin j → Vec2 D.n ℝ), D.TorsionMatrixCompatibility U y₀ → (∀ i, p i ∈ D.scheme_bound_of_auxiliary_inputs U y₀) →
+  ∀ p q, shiftedVertexProduct e q ∈ orbitSet (E.level2 3) {shiftedVertexProduct e p} ↔ ∀ i, q i ∈ orbitSet (D.level2 3) {p i}
+def DimensionUltraproduct : Prop := UniformlyHolds fun D E j e _ => ∀ U y₀ (p : Fin j → Vec2 D.n ℝ), D.TorsionMatrixCompatibility U y₀ → (∀ i, p i ∈ D.subspaceSlice U y₀) →
   E.sd (shiftedVertexProduct e p) ≤ D.n + ∑ i, Module.finrank ℂ ↥(D.slice U (p i) ⊓ D.slice (D.partner (p i)) (p i))
 def DuplicationModelHeightLowerBound : Prop := UniformlyHolds fun D E j e C => ∀ V (p : Fin j → Vec2 D.n ℝ) (k : ℕ), IsIrreducibleClosed D (C.θ 3) V → (∀ i, p i ∈ V) →
-  (∀ U y, D.TorsionMatrixCompatibility U y → V ⊆ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y) → k ≤ D.hFinMod U y) →
+  (∀ U y, D.TorsionMatrixCompatibility U y → V ⊆ orbitSet (D.level2 3) (D.subspaceSlice U y) → k ≤ D.hFinMod U y) →
   (∀ q : Fin j → Vec2 D.n ℝ, (∀ i, q i ∈ V) → shiftedVertexProduct e q ∈ E.pointSpecialClosure (shiftedVertexProduct e p)) → j * k ≤ E.sd (shiftedVertexProduct e p)
 def PrimeToPTorsionGeneration : Prop := UniformlyHolds fun D E j e C => ∀ (W : Fin j → Set (Vec2 D.n ℝ)) (K : Subfield ℂ), Countable K → IsAlgClosed K →
-  (∀ i, IsIrreducibleClosed D (C.θ 3) (W i)) → ∃ p : Fin j → Vec2 D.n ℝ, (∀ i, p i ∈ W i ∧ W i ⊆ Siegel2.F.compare_of_coordinate_dependence D.X (C.θ 3) K (p i)) ∧
-    (∀ q : Fin j → Vec2 D.n ℝ, (∀ i, q i ∈ W i) → shiftedVertexProduct e q ∈ Siegel2.F.compare_of_coordinate_dependence E.X (signMatrix e (C.θ 3)) K (shiftedVertexProduct e p)) ∧
-    ∑ i, complexDimension2 D (C.θ 3) (W i) ≤ complexDimension2 E (signMatrix e (C.θ 3)) (Siegel2.F.compare_of_coordinate_dependence E.X (signMatrix e (C.θ 3)) K (shiftedVertexProduct e p))
-def ProductEquationBound : Prop := ∀ (κ : Type) [Fintype κ] v d j R, ContainsSpecialLinear2 R → Fintype.card κ ≤ R → d ≤ R → j ≤ R →
+  (∀ i, IsIrreducibleClosed D (C.θ 3) (W i)) → ∃ p : Fin j → Vec2 D.n ℝ, (∀ i, p i ∈ W i ∧ W i ⊆ Siegel2.F.pointClosureOver D.X (C.θ 3) K (p i)) ∧
+    (∀ q : Fin j → Vec2 D.n ℝ, (∀ i, q i ∈ W i) → shiftedVertexProduct e q ∈ Siegel2.F.pointClosureOver E.X (signMatrix e (C.θ 3)) K (shiftedVertexProduct e p)) ∧
+    ∑ i, complexDimension2 D (C.θ 3) (W i) ≤ complexDimension2 E (signMatrix e (C.θ 3)) (Siegel2.F.pointClosureOver E.X (signMatrix e (C.θ 3)) K (shiftedVertexProduct e p))
+def ProductEquationBound : Prop := ∀ (κ : Type) [Fintype κ] v d j R, ScaleAtLeast65536 R → Fintype.card κ ≤ R → d ≤ R → j ≤ R →
   ∀ c : Fin (segmentProfile (Fintype.card κ) d + j * v + 2) → Fin j → κ, ∃ P : MvPolynomial _ ℂ, P ≠ 0 ∧ CoordDual rationalSet (A 1 R) P ∧
     ∀ (B : Type) (X : Set B) (θ : B → κ → ℂ) 𝒯 V, Siegel2.F.ImportedModel X θ 𝒯 → Siegel2.F.Subvariety2 X (coordForm θ) V → Siegel2.F.dim X (coordForm θ) V = v →
       CoordinateRelationDegreeBound θ v d V → ∀ p : Fin j → B, (∀ i, p i ∈ V) → eval (fun l => ∏ i, θ (p i) (c l i)) P = 0
-def KeyVanishingStatement : Prop := UniformlyHolds fun D E j e C => ∀ μ R V Z, ContainsSpecialLinear2 R → C.r 3 ^ j ≤ R → μ + D.n < j → IsIrreducibleClosed D (C.θ 3) V →
+def KeyVanishingStatement : Prop := UniformlyHolds fun D E j e C => ∀ μ R V Z, ScaleAtLeast65536 R → C.r 3 ^ j ≤ R → μ + D.n < j → IsIrreducibleClosed D (C.θ 3) V →
   Siegel2.F.Closed2 E.X (coordForm (signMatrix e (C.θ 3))) Z → (∀ q : Fin j → Vec2 D.n ℝ, (∀ i, q i ∈ V) → shiftedVertexProduct e q ∈ Z) →
   (∀ W ⊆ Z, IsIrreducibleClosed E (signMatrix e (C.θ 3)) W → complexDimension2 E (signMatrix e (C.θ 3)) W ≤ μ + j * complexDimension2 D (C.θ 3) V) →
   optimalFamilyBounds E (signMatrix e (C.θ 3)) Set.univ R Z → VanishingWitness D (C.θ 3) (A 1 R) V
-def IterationCountBound : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b f, ContainsSpecialLinear2 b → C.r 3 ≤ b → CoordinateRelationDegreeBound (C.θ 3) (complexDimension2 D (C.θ 3) D.X) b D.X → Monotone f →
+def IterationCountBound : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b f, ScaleAtLeast65536 b → C.r 3 ≤ b → CoordinateRelationDegreeBound (C.θ 3) (complexDimension2 D (C.θ 3) D.X) b D.X → Monotone f →
   (∀ x, A 1 x ≤ f x) → auxiliaryPolynomialExists2 D (C.θ 3) f → ∀ δ V, IsCutOutByHomogeneousEquations D.X (C.θ 3) Set.univ δ V →
     optimalFamilyBounds D (C.θ 3) Set.univ (f^[3 * b + 9] (δ + b) : ℕ) V
-def ComponentBoundsTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b (c : ℕ → ℕ), ContainsSpecialLinear2 b → D.n ≤ b → C.r 3 ≤ b → (∃ k ≤ b, scaleFactor5.ExpansionTermIndex 3 k (C.θ 3)) → Monotone c →
+def ComponentBoundsTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b (c : ℕ → ℕ), ScaleAtLeast65536 b → D.n ≤ b → C.r 3 ≤ b → (∃ k ≤ b, scaleFactor5.ExpansionTermIndex 3 k (C.θ 3)) → Monotone c →
   (∀ δ V, IsCutOutByHomogeneousEquations D.X (C.θ 3) Set.univ δ V → optimalFamilyBounds D (C.θ 3) Set.univ (c δ) V) → ∀ J ∈ periodPoints2 D.L, D.y₀ ∈ hermitianDomain2 D.L J →
   ∀ Γ, Index2 D.L J Γ b → HasComponentBounds D.L J Γ fun δ => A 1 (c (A 1 (δ + b)) + b)
 def existsLevelData : Prop := ZilberPink2 → ∀ (D : Datum2) (C : D.ThetaFamilyData), ∃ f, Monotone f ∧ (∀ x, A 1 x ≤ f x) ∧ auxiliaryPolynomialExists2 D (C.θ 3) f

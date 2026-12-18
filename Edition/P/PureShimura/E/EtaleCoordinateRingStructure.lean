@@ -10,7 +10,7 @@ import P.PureShimura.E.EtaleChartsOverWittLikeRings
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E
+open FrobeniusChartsAndTransfer.E
 open Ideal (span)
 open Ideal.Quotient (mk mk_surjective eq_zero_iff_mem)
 open MvPolynomial (eval₂Hom eval₂Hom_X' X)
@@ -160,7 +160,7 @@ theorem base_scale_input {d : Fin n → Derivation ℤ R R} (hd : DualCoordinate
   exact ⟨⟨y', DFunLike.congr_fun (mvPolynomial_ringHom_ext (g := y'.comp (ev τ)) fun l => by simpa using congrFun this l)⟩, AlgHom.ext hLiftCongr⟩
 omit h
 
-theorem shiftDerivation : existsWeightZeroQuotient := fun _ _ _ t h => ⟨Classical.skolem.1 fun i => exists_derivation_with_coord_values h _, fun d hd => ⟨fun i j a => by
+theorem exists_etale_coord_derivations : existsWeightZeroQuotient := fun _ _ _ t h => ⟨Classical.skolem.1 fun i => exists_derivation_with_coord_values h _, fun d hd => ⟨fun i j a => by
   simpa [LieRing.of_associative_ring_bracket, hd _ _, apply_ite (d _), sub_eq_zero] using chain_of_normal h hd (twisted_of_comp_derivation2 (.id _) ⁅d i, d j⁆) a,
   fun _ _ _ _ => chain_of_normal h hd⟩⟩
 theorem etale_coordinate_ring_properties : EtaleCoordinateProperties := fun _ _ _ t h => ⟨isNoetherianRing_of_finiteType h, finiteType_int_of_etale_coords h, fun _ => natCast_isRegular h, fun A _ φ => ⟨etale_coords_comp_iff h φ, fun q e ⟨_, _, _⟩ ⟨_, _, _⟩ r d =>
@@ -195,7 +195,7 @@ theorem padicLift_iff {ι : R →+* S} : tailComplementSum p ι ↔ isChartPlace
 theorem isDomain_quotient_of_padicLift {ι : R →+* S} (i : EquivariantBasisChanges p ι) [IsDomain (R ⧸ I p R)] : IsDomain (S ⧸ I p S) :=
   (RingEquiv.ofBijective _ (frame_compatibility_map_iff.1 i)).symm.toMulEquiv.isDomain _
 theorem torsion_bound_of_projection_inputs : UniversalLiftExists := fun p n R _ t hp ⟨h, _, _⟩ => by
-  refine ⟨by simpa only [padicLift_iff] using hCoordBounds.E.torsion_bound_of_projection_inputs (natCast_isRegular h hp.pos), fun S _ ι c => ?_⟩
+  refine ⟨by simpa only [padicLift_iff] using FrobeniusChartsAndTransfer.E.torsion_bound_of_projection_inputs (natCast_isRegular h hp.pos), fun S _ ι c => ?_⟩
   obtain ⟨c, i⟩ := padicLift_iff.1 c
   have := isDomain_quotient_of_padicLift i
   have := isNoetherianRing_of_finiteType h

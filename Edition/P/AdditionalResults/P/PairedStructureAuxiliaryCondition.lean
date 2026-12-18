@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the left auxiliary condition by unpacking the supplied structural data for
-each of two objects over a common field.
+Combines the period data of two representations over the
+same field to construct a Siegel model for their direct sum.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -18,6 +18,6 @@ theorem left_auxiliary_condition_proof : CompatibleSumClosed := by
   · simp only [symplectic_form_eq (finSumFinEquiv (m := g) (n := g')), ← j, ← j', z, transpose_eq, reindexedBlockDiag_mul, Fin.sum_univ_eight, add_eq2]
   · rw [z, apply_reindexedBlockDiag _ s s', neg_eq2, reindexedBlockDiag_mul, c, c', ← reindexedBlockDiag_mul _ (.refl _)]; rfl
   obtain ⟨⟨u, ⟨w, p, q⟩, r⟩, u', ⟨w', p', q'⟩, r'⟩ := And.intro (m σ) (m' σ)
-  exact ⟨reindexedBlockDiag (hIdem4 finSumFinEquiv) (hIdem4 finSumFinEquiv) u u', ⟨_, positivePowerValues_reindexedBlockDiag _ p p', fun N => (map_reindexedBlockDiag _ _ _ _ rfl).trans
+  exact ⟨reindexedBlockDiag (hIdem4 finSumFinEquiv) (hIdem4 finSumFinEquiv) u u', ⟨_, galoisCompatibleData_reindexedBlockDiag _ p p', fun N => (map_reindexedBlockDiag _ _ _ _ rfl).trans
     ((congrArg₂ _ (q N) (q' N)).trans (map_reindexedBlockDiag _ _ _ _ Int.cast_zero).symm)⟩, fun i => by rw [z, reindexedBlockDiag_mul, r, r', ← reindexedBlockDiag_mul _ (.refl _)]; rfl⟩
 end TorsionPoints2.P

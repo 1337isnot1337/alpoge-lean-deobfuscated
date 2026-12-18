@@ -74,7 +74,7 @@ theorem card_relation_index_mul_le_count (t : ℕ) :
   linarith
 
 theorem jet_threshold_eq_discriminant_term (t : ℕ) (F : Type) [Field F] [NumberField F] :
-    (ratio_const_of_sq_eq (t + 1) : ℝ) * taylorJetHeightBound (order (t + 1)) F =
+    (heightBoundFactor (t + 1) : ℝ) * taylorJetHeightBound (order (t + 1)) F =
       (discriminantCoefficient t : ℝ) * ((1 + Real.log (finrank ℚ F)) ^ 2 + logRootDiscriminant F) := by
   simp only [taylorJetHeightBound, discriminantCoefficient]
   push_cast
@@ -121,7 +121,7 @@ theorem slope_one_reduction : SlopeOneReduction := by
   have hHeightLe : StatementData.logarithmicRadical2 x ≤ (1 - 1 / (((t + 1 : ℕ) : ℝ) + 1)) * StatementData.ht x := by
     push_cast
     exact radical_le_of_slope_bound _ _ _ hu (by nlinarith)
-  have hsize : (ratio_const_of_sq_eq (t + 1) : ℝ) * taylorJetHeightBound (order (t + 1)) F ≤ StatementData.ht x := by
+  have hsize : (heightBoundFactor (t + 1) : ℝ) * taylorJetHeightBound (order (t + 1)) F ≤ StatementData.ht x := by
     rw [jet_threshold_eq_discriminant_term]
     nlinarith
   obtain ⟨c, hC2, hGen, hgen⟩ := hcov F x (t + 1) hx0 hx1 hsize hHeightLe

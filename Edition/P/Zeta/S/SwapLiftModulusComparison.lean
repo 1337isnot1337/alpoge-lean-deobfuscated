@@ -94,7 +94,7 @@ private theorem le_sub_val_stack_local {Q₀ : σ → ℕ} [∀ α, NeZero (Q₀
     Le (fun (B : ∀ α, ZMod (Q₀ α)) (d : (∀ α, ZMod (q' α)) × (∀ α, ZMod (q α))) =>
         fun α => B α - (((d.2 α).val : ℕ) : ZMod (Q₀ α)))
       (StructuralData.stack fun α => (J₀ α).toRationalApproximantFamily.toStructuralData) (comap2 Prod.snd snd_isBalanced (StructuralData.scaledPartitionFamily 1))
-      (Fintype.card σ * (70 * sc.e + 40 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)) := by
+      (Fintype.card σ * (70 * sc.e + 40 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)) := by
   refine ⟨fun d => ?_, ?_⟩
   · exact (Equiv.subRight (fun α => (((d.2 α).val : ℕ) : ZMod (Q₀ α)))).bijective
   intro A V hAV
@@ -135,7 +135,7 @@ theorem le_shiftAdd_sub_swapLift {Q₀ : σ → ℕ} [∀ α, NeZero (Q₀ α)] 
     Le (fun (B : ∀ α, ZMod (Q₀ α)) (d : (∀ α, ZMod (q' α)) × (∀ α, ZMod (q α))) =>
         fun α => liftAdd B (liftAdd d.2 d.1) α - (((d.2 α).val : ℕ) : ZMod (Q₀ α)))
       (StructuralData.stack fun α => (J₀ α).toRationalApproximantFamily.toStructuralData) (swapLiftModulusFamily 1 q' y)
-      (δ₁ + Fintype.card σ * (70 * sc.e + 40 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)) := by
+      (δ₁ + Fintype.card σ * (70 * sc.e + 40 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)) := by
   have h1 := le_add_right2 (le_comap_right hIndexJ (is_balanced_map_swapped q'))
     (comap2 Prod.snd snd_isBalanced (StructuralData.scaledPartitionFamily 1))
   have h2 := le_add_right2 (le_sub_val_stack_local q' J₀ hSmallTermBound hTau0Nonneg hqLe6 hqLeExp)

@@ -152,9 +152,9 @@ private theorem homogenize_int_weight_bound {Φ ζ : Type} [Fintype Φ] {K : Typ
       fun l _ => zero_coord_variable_weight_bound (p := p) hn _
     have hX := pow_mem_weight_le (zero_coord_variable_weight_bound (p := p) (K := K) (ι := ζ ⊕ Option Φ) hn (.inr none))
       (d - ∑ l, α l)
-    have hPolyEq := mul_mem_weightAtMost hP hX
+    have hProdMem := mul_mem_weightAtMost hP hX
     rw [mul_assoc, C_mul']
-    refine Submodule.smul_mem _ _ (mem_weight_at_most_mono hPolyEq (le_of_eq ?_))
+    refine Submodule.smul_mem _ _ (mem_weight_at_most_mono hProdMem (le_of_eq ?_))
     have e : ((d - ∑ l, α l : ℕ) : ℝ) = d - ∑ l, (α l : ℝ) := by
       rw [Nat.cast_sub hs]
       push_cast
@@ -255,7 +255,7 @@ private theorem homogeneous_factor_model_on_units {W : Type} [CommRing W] (b D :
     homogeneousFactorModel 𝒞 b D (Sum.elim v (Sum.elim (fun j => (u j : W)) fun j => ((u j)⁻¹ : Wˣ))) f =
       𝒞.homogeneousFactor b D v u f := by
   simp only [homogeneousFactorModel, laurentTermModel, single_copy_model_on_units, Sum.elim_inl,
-      LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components,
+      LaurentFrameData.homogeneousFactor, LaurentFrameData.evalBeta,
     evalLaurentTerm]
 
 private theorem extended_coordinates_model_on_units {W : Type} [CommRing W] (inv : Φ → Φ) (v : Φ → W) (u : η → Wˣ)

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.T
 open Matrix PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (Closed2 coordForm AlgNumbers)
 open MixedShimura2 (reindexedBlockDiagonal siegelBlockMatrices co modular_uniform_below_budget)
 open MixedShimura2.C (projectively_equivalent_symm)
@@ -22,7 +22,7 @@ variable {g r M : ℕ}
 section
 variable {κ κ₂ : Type} {π₁ π₂ : κ₂ → κ} {a a' b b' : κ → ℂ} {u : κ} (unitaryLieAlgebra : ∀ k, ∃ i, π₁ i = k ∧ π₂ i = u) (hu : b u ≠ 0)
 include unitaryLieAlgebra hu
-theorem proportional_left_of_product (h : Orthogonal2 (fun i => a (π₁ i) * b (π₂ i)) fun i => a' (π₁ i) * b' (π₂ i)) (n : a ≠ 0) : Orthogonal2 a a' := by
+theorem proportional_left_of_product (h : NonzeroScalarProportional (fun i => a (π₁ i) * b (π₂ i)) fun i => a' (π₁ i) * b' (π₂ i)) (n : a ≠ 0) : NonzeroScalarProportional a a' := by
   obtain ⟨s, -, e⟩ := projectively_equivalent_symm h
   have e : a = (s * b' u / b u) • a' := funext fun k => by
     obtain ⟨i, rfl, rfl⟩ := unitaryLieAlgebra k
@@ -38,9 +38,9 @@ end
 
 section
 variable (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) {κ : Type} [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ}
-  {𝒯 : Finset (Finset κ)} (b : B.D.Base M θ 𝒯) {p z : B.P r} (m : p ∈ B.X r) (h : z ∈ relfinrank_bounds_of_orbit_card M {p})
+  {𝒯 : Finset (Finset κ)} (b : B.D.Base M θ 𝒯) {p z : B.P r} (m : p ∈ B.X r) (h : z ∈ levelOrbit M {p})
 include a 𝒟 m h in
-theorem hom_isSaturated {T} (t : T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p.1) : ∃ w ∈ relfinrank_bounds_of_orbit_card M {((T, p.2) : B.P r)}, w.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) z.1 ∧ B.flipFirstBlock w = B.flipFirstBlock z := by
+theorem hom_isSaturated {T} (t : T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p.1) : ∃ w ∈ levelOrbit M {((T, p.2) : B.P r)}, w.1 ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) z.1 ∧ B.flipFirstBlock w = B.flipFirstBlock z := by
   obtain ⟨γ, u, δ, v, _, rfl, rfl⟩ := h
   have i := MixedShimura2.fixes_low_of_mem_level_group a.l u
   have w := ((MixedShimura2.eq_zero_of_posDef_adjoint_trace a.G a.l i ((a.l.subvar g r _ ((a.l.hOptimalInput g r).2.2.1 γ i).1).2.1 𝔲)).2.2 _ m.1).2.2.1.le ⟨T, t, rfl⟩
@@ -51,7 +51,7 @@ theorem hom_isSaturated {T} (t : T ∈ MixedShimura2.scheme_bound_of_auxiliary_i
   ext i j
   simp [MixedShimura2.tau2, MixedShimura2.idempotent_combination_mul]
 include a x b m h in
-theorem mem_X_and_proportional_stateAt : z ∈ B.X r ∧ Orthogonal2 (stateAt 𝒟.θ θ p) (stateAt 𝒟.θ θ z) := by
+theorem mem_X_and_proportional_stateAt : z ∈ B.X r ∧ NonzeroScalarProportional (stateAt 𝒟.θ θ p) (stateAt 𝒟.θ θ z) := by
   obtain ⟨γ, u, δ, v, _, rfl, rfl⟩ := h
   have d := PrimeFiltrationFamily.arithmetic_action_mem_domain (((x.lv _ M).1 δ).1 v).1 m.2
   exact ⟨⟨MixedShimura2.arithmeticAction_mem_of_terms a.G a.l (MixedShimura2.fixes_low_of_mem_level_group a.l u) m.1, d⟩, tensor_proportional2 (𝒟.proportional_arithmetic_action a.G a.l u m.1) ((b.sep _ m.2 _ d).2 ⟨δ, v, rfl⟩)⟩
@@ -62,11 +62,11 @@ theorem continuousOn_stateAt (i) : ContinuousOn (fun p => stateAt 𝒟.θ θ p i
 end
 
 theorem consequence_of_branch_hypotheses (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (l1 : SpecialSubvarietyAxioms) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (al : SliceSubvarietyAndDimension) (main_statement_of_component_inputs : SpecialPointDensity) (slotDegree : ProductCompatibility4) : ProductCorrespondenceClosedOverField := by
-  refine fun g => MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase (g + g)) (MixedShimura2.FrobeniusData.conj2 (a.b.stabilizer2 (g + g))
-    (MixedShimura2.FrobeniusData.conj2 (al (g + g)) (quadratic_limit_of_bounded_defect (g + g)))))) ?_
+  refine fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase (g + g)) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.stabilizer2 (g + g))
+    (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (al (g + g)) (quadratic_limit_of_bounded_defect (g + g)))))) ?_
   rintro M m0 ⟨⟨c, 𝒮, hg⟩, ⟨c₂, scalePair, hg₂⟩, mu, al, quadratic_limit_of_bounded_defect⟩ hBound r 𝔲 otherSub 𝒟 otherDatum B B' E₂ e₂ 𝔥 G κ κ' _ _ θ θ' 𝒯 familyPrime K p₂ b b' le cm hDomain hSubalgebra
-  generalize hW : {p ∈ B.X r ×ˢ B'.X r | ∃ z ∈ relfinrank_bounds_of_orbit_card M {p.1}, ∃ z' ∈ relfinrank_bounds_of_orbit_card M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z'} = W
-  have hMemWIff : ∀ p, p ∈ W ↔ (p.1 ∈ B.X r ∧ p.2 ∈ B'.X r) ∧ ∃ z ∈ relfinrank_bounds_of_orbit_card M {p.1}, ∃ z' ∈ relfinrank_bounds_of_orbit_card M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z' :=
+  generalize hW : {p ∈ B.X r ×ˢ B'.X r | ∃ z ∈ levelOrbit M {p.1}, ∃ z' ∈ levelOrbit M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z'} = W
+  have hMemWIff : ∀ p, p ∈ W ↔ (p.1 ∈ B.X r ∧ p.2 ∈ B'.X r) ∧ ∃ z ∈ levelOrbit M {p.1}, ∃ z' ∈ levelOrbit M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z' :=
     fun p => hW ▸ Iff.rfl
   have hWSubsetProd : W ⊆ B.X r ×ˢ B'.X r := fun p h => ((hMemWIff p).1 h).1
   have hDetProd2 := a.b.hMLeB2 g r M c 𝒮 hg

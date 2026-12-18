@@ -18,8 +18,8 @@ variable {K V X Y Z : Type} [Field K] [Fintype V] [DecidableEq V] [Fintype X] [F
   [Fintype Z]
 
 omit [Fintype X] in
-lemma RatRestricts.trans {S : (V → X) → K} {T : (V → Y) → K} {R : (V → Z) → K}
-    (h : RatRestricts S T) (h' : RatRestricts T R) : RatRestricts S R := by
+lemma TensorRestricts.trans {S : (V → X) → K} {T : (V → Y) → K} {R : (V → Z) → K}
+    (h : TensorRestricts S T) (h' : TensorRestricts T R) : TensorRestricts S R := by
   obtain ⟨A, hA⟩ := h
   obtain ⟨B, hB⟩ := h'
   refine ⟨fun v x z => ∑ y, A v x y * B v y z, fun x => ?_⟩
@@ -28,30 +28,30 @@ lemma RatRestricts.trans {S : (V → X) → K} {T : (V → Y) → K} {R : (V →
   exact Finset.sum_comm
 
 omit [Fintype X] in
-lemma RatRestricts.sub2 {S : (V → X) → K} {T : (V → Y) → K} (a : V → X → K) (g : V → X → Y)
-    (h : ∀ x, S x = (∏ v, a v (x v)) * T fun v => g v (x v)) : RatRestricts S T := by
+lemma TensorRestricts.sub2 {S : (V → X) → K} {T : (V → Y) → K} (a : V → X → K) (g : V → X → Y)
+    (h : ∀ x, S x = (∏ v, a v (x v)) * T fun v => g v (x v)) : TensorRestricts S T := by
   classical
   exact ⟨fun v x y => if y = g v x then a v x else 0, fun x => by
     simp [h, Finset.prod_ite_zero, ← funext_iff]⟩
 
 omit [Fintype X] in
-lemma RatRestricts.sub' {S : (V → X) → K} {T : (V → Y) → K} (g : V → X → Y)
-    (h : ∀ x, S x = T fun v => g v (x v)) : RatRestricts S T := by
-  exact RatRestricts.sub2 (fun _ _ => 1) g fun x => by simp [h]
+lemma TensorRestricts.sub' {S : (V → X) → K} {T : (V → Y) → K} (g : V → X → Y)
+    (h : ∀ x, S x = T fun v => g v (x v)) : TensorRestricts S T := by
+  exact TensorRestricts.sub2 (fun _ _ => 1) g fun x => by simp [h]
 
-lemma RatRestricts.refl2 (S : (V → X) → K) : RatRestricts S S := by
-  exact RatRestricts.sub' (fun _ x => x) fun _ => rfl
+lemma TensorRestricts.refl2 (S : (V → X) → K) : TensorRestricts S S := by
+  exact TensorRestricts.sub' (fun _ x => x) fun _ => rfl
 
 omit [Fintype X] in
-lemma RatRestricts.compare_of_coordinate_dependence {S : (V → X) → K} {T : (V → Y) → K} (o : V) (a : X → K) (g : V → X → Y)
-    (h : ∀ x, S x = a (x o) * T fun v => g v (x v)) : RatRestricts S T := by
-  exact RatRestricts.sub2 (fun v x => if v = o then a x else 1) g fun x => by simp [h]
+lemma TensorRestricts.compare_of_coordinate_dependence {S : (V → X) → K} {T : (V → Y) → K} (o : V) (a : X → K) (g : V → X → Y)
+    (h : ∀ x, S x = a (x o) * T fun v => g v (x v)) : TensorRestricts S T := by
+  exact TensorRestricts.sub2 (fun v x => if v = o then a x else 1) g fun x => by simp [h]
 
 def tensor2 (S : (V → X) → K) (T : (V → Y) → K) (z : V → X × Y) : K :=
   S (fun v => (z v).1) * T fun v => (z v).2
 
-lemma RatRestricts.mul {X' Y' : Type} {S : (V → X') → K} {S' : (V → Y') → K} {T : (V → X) → K}
-    {T' : (V → Y) → K} (h : RatRestricts S T) (h' : RatRestricts S' T') : RatRestricts (tensor2 S S') (tensor2 T T') := by
+lemma TensorRestricts.mul {X' Y' : Type} {S : (V → X') → K} {S' : (V → Y') → K} {T : (V → X) → K}
+    {T' : (V → Y) → K} (h : TensorRestricts S T) (h' : TensorRestricts S' T') : TensorRestricts (tensor2 S S') (tensor2 T T') := by
   obtain ⟨A, hA⟩ := h
   obtain ⟨B, hB⟩ := h'
   refine ⟨fun v p q => A v p.1 q.1 * B v p.2 q.2, fun z => ?_⟩
@@ -62,8 +62,8 @@ lemma RatRestricts.mul {X' Y' : Type} {S : (V → X') → K} {S' : (V → Y') �
 
 def controlledTensor (o : V) (G : X → (V → Y) → K) (z : V → X × Y) : K := G (z o).1 fun v => (z v).2
 
-lemma RatRestricts.linear_combination2 (o : V) (a : Y → X → K) (G : X → (V → Y) → K) :
-    RatRestricts (fun z : V → Y => ∑ t, a (z o) t * G t z) (controlledTensor o G) := by
+lemma TensorRestricts.linear_combination2 (o : V) (a : Y → X → K) (G : X → (V → Y) → K) :
+    TensorRestricts (fun z : V → Y => ∑ t, a (z o) t * G t z) (controlledTensor o G) := by
   classical
   rcases isEmpty_or_nonempty X with hX | ⟨⟨t0⟩⟩
   · have : Nonempty V := ⟨o⟩
@@ -86,10 +86,10 @@ lemma RatRestricts.linear_combination2 (o : V) (a : Y → X → K) (G : X → (V
     intro v hWitness
     simp [hWitness]
 
-lemma RatRestricts.of_linear_combination_eq (o : V) (a : Y → X → K) {G : X → (V → Y) → K} {S : (V → Y) → K}
-    (h : ∀ z, S z = ∑ t, a (z o) t * G t z) : RatRestricts S (controlledTensor o G) := by
+lemma TensorRestricts.of_linear_combination_eq (o : V) (a : Y → X → K) {G : X → (V → Y) → K} {S : (V → Y) → K}
+    (h : ∀ z, S z = ∑ t, a (z o) t * G t z) : TensorRestricts S (controlledTensor o G) := by
   rw [funext h]
-  exact RatRestricts.linear_combination2 o a G
+  exact TensorRestricts.linear_combination2 o a G
 
 open Classical in
 noncomputable def indicator2 (p : Prop) : K := if p then 1 else 0
@@ -119,7 +119,7 @@ attribute [instance] FiniteTensor.fin
 abbrev ofFunction (f : (V → X) → K) : FiniteTensor K V := ⟨X, f⟩
 instance : Mul (FiniteTensor K V) := ⟨fun S T => ofFunction (tensor2 S.f T.f)⟩
 instance : One (FiniteTensor K V) := ⟨ofFunction fun _ : V → Unit => 1⟩
-scoped notation:50 S:51 " ≼ " T:51 => RatRestricts (FiniteTensor.f S) (FiniteTensor.f T)
+scoped notation:50 S:51 " ≼ " T:51 => TensorRestricts (FiniteTensor.f S) (FiniteTensor.f T)
 
 private lemma mul_f (S T : FiniteTensor K V) : (S * T).f = tensor2 S.f T.f := rfl
 private lemma one_f : (1 : FiniteTensor K V).f = fun _ => 1 := rfl
@@ -131,12 +131,12 @@ structure AsympRestriction (ψ : FiniteTensor K V → ℝ) : Prop where
 
 variable {ψ φ : FiniteTensor K V → ℝ}
 
-lemma AsympRestriction.upper_companion (h : AsympRestriction ψ) {S : (V → X) → K} {T : (V → Y) → K} (H : RatRestricts S T) :
+lemma AsympRestriction.upper_companion (h : AsympRestriction ψ) {S : (V → X) → K} {T : (V → Y) → K} (H : TensorRestricts S T) :
     ψ (ofFunction S) ≤ ψ (ofFunction T) := by
   exact h.mono (ofFunction S) (ofFunction T) H
 lemma AsympRestriction.sub2 (h : AsympRestriction ψ) {S : (V → X) → K} {T : (V → Y) → K} (g : V → X → Y)
     (H : ∀ x, S x = T fun v => g v (x v)) : ψ (ofFunction S) ≤ ψ (ofFunction T) := by
-  exact h.upper_companion (RatRestricts.sub' g H)
+  exact h.upper_companion (TensorRestricts.sub' g H)
 
 lemma AsympRestriction.sum2 (h : AsympRestriction ψ) {ι : Type*} (s : Finset ι) (F : ι → (V → X) → K) :
     ψ (ofFunction (∑ i ∈ s, F i)) ≤ ∑ i ∈ s, ψ (ofFunction (F i)) := by
@@ -156,14 +156,14 @@ variable [Inhabited V]
 
 lemma AsympRestriction.nonneg2 (h : AsympRestriction ψ) (T) : 0 ≤ ψ T := by
   have := h.mono (ofFunction (0 : (V → T.X) → K)) T
-    (RatRestricts.compare_of_coordinate_dependence default (fun _ => 0) (fun _ x => x) fun x => by simp)
+    (TensorRestricts.compare_of_coordinate_dependence default (fun _ => 0) (fun _ x => x) fun x => by simp)
   rwa [h.zero] at this
 
 open Classical in
 lemma point_mass_restricts_of_ne_zero (F : (V → X) → K) (y : V → X) (T : (V → Y) → K) (t : V → Y) (ht : T t ≠ 0) :
-    RatRestricts (fun x => if x = y then F y else 0) T := by
+    TensorRestricts (fun x => if x = y then F y else 0) T := by
   classical
-  exact RatRestricts.sub2 (fun v x => if x = y v then (if v = default then F y / T t else 1) else 0)
+  exact TensorRestricts.sub2 (fun v x => if x = y v then (if v = default then F y / T t else 1) else 0)
     (fun v _ => t v) fun x => by
       by_cases hx : x = y <;> simp [hx, Finset.prod_ite_zero, ← funext_iff, div_mul_cancel₀ _ ht]
 
@@ -195,7 +195,7 @@ lemma card_cone_asymp_restriction : Cone (fun T : FiniteTensor K V => (Fintype.c
     · intro X _
       simp [hf.zero]
   · intro f hf S
-    refine ⟨fun U U' h => hf.mono _ _ (RatRestricts.mul (RatRestricts.refl2 S.f) h), ?_, ?_⟩
+    refine ⟨fun U U' h => hf.mono _ _ (TensorRestricts.mul (TensorRestricts.refl2 S.f) h), ?_, ?_⟩
     · intro X _ F G
       exact (hf.add _ (tensor2 S.f F) (tensor2 S.f G)).trans_eq'
         (congrArg (fun H => f (ofFunction H)) (funext fun z => (mul_add _ _ _).symm))
@@ -203,10 +203,10 @@ lemma card_cone_asymp_restriction : Cone (fun T : FiniteTensor K V => (Fintype.c
       exact (congrArg (fun H => f (ofFunction H)) (funext fun z => mul_zero _)).trans (hf.zero _)
   · intro f hf S T U
     refine le_antisymm (hf.mono _ _ ?_) (hf.mono _ _ ?_) <;>
-      exact RatRestricts.sub' (fun _ p => (p.2.1, p.1, p.2.2)) fun x => by simp only [mul_f, tensor2]; ring
+      exact TensorRestricts.sub' (fun _ p => (p.2.1, p.1, p.2.2)) fun x => by simp only [mul_f, tensor2]; ring
   · intro f hf S
-    exact le_antisymm (hf.mono _ _ (RatRestricts.sub' (fun _ p => p.1) fun x => by simp [mul_f, tensor2, one_f]))
-      (hf.mono _ _ (RatRestricts.sub' (fun _ a => (a, ())) fun x => by simp [mul_f, tensor2, one_f]))
+    exact le_antisymm (hf.mono _ _ (TensorRestricts.sub' (fun _ p => p.1) fun x => by simp [mul_f, tensor2, one_f]))
+      (hf.mono _ _ (TensorRestricts.sub' (fun _ a => (a, ())) fun x => by simp [mul_f, tensor2, one_f]))
 
 structure SubFamily (φ : FiniteTensor K V → ℝ) : Prop extends AsympRestriction φ where
   one : φ 1 = 1
@@ -225,11 +225,11 @@ lemma SubFamily.mul' (h : SubFamily φ) (S : (V → X) → K) (T : (V → Y) →
 
 lemma SubFamily.one_le_height (h : SubFamily φ) (T : (V → X) → K) (t) (ht : T t ≠ 0) : 1 ≤ φ (ofFunction T) := by
   rw [← h.one]
-  exact h.mono 1 (ofFunction T) (RatRestricts.compare_of_coordinate_dependence (S := fun _ : V → Unit => (1 : K)) default (fun _ => (T t)⁻¹)
+  exact h.mono 1 (ofFunction T) (TensorRestricts.compare_of_coordinate_dependence (S := fun _ : V → Unit => (1 : K)) default (fun _ => (T t)⁻¹)
     (fun v _ => t v) fun x => by simp [ht])
 
 lemma SubFamily.single_coordinate_le_one (h : SubFamily φ) (o : V) (a : X → K) : φ (ofFunction fun z : V → X => a (z o)) ≤ 1 := by
-  exact (h.mono _ 1 (RatRestricts.compare_of_coordinate_dependence (T := fun _ : V → Unit => (1 : K)) o a (fun _ _ => ())
+  exact (h.mono _ 1 (TensorRestricts.compare_of_coordinate_dependence (T := fun _ : V → Unit => (1 : K)) o a (fun _ _ => ())
     fun x => by simp)).trans h.one.le
 
 def scale2 (n : ℕ) (T : (V → X) → K) (z : V → Fin n → X) : K := ∏ i, T fun v => z v i
@@ -238,13 +238,13 @@ lemma SubFamily.pow (h : SubFamily φ) (T : (V → X) → K) (n : ℕ) : φ (ofF
   induction n with
   | zero =>
     rw [pow_zero]
-    exact le_antisymm ((h.mono _ 1 (RatRestricts.sub' (T := fun _ : V → Unit => (1 : K)) (fun _ _ => ())
+    exact le_antisymm ((h.mono _ 1 (TensorRestricts.sub' (T := fun _ : V → Unit => (1 : K)) (fun _ _ => ())
       fun x => by simp [scale2])).trans h.one.le) (h.one_le_height _ (fun _ => Fin.elim0) (by simp [scale2]))
   | succ n ih =>
     rw [pow_succ', ← ih, ← h.mul']
-    exact le_antisymm (h.mono _ _ (RatRestricts.sub' (fun _ z => (z 0, Fin.tail z)) fun z => by
+    exact le_antisymm (h.mono _ _ (TensorRestricts.sub' (fun _ z => (z 0, Fin.tail z)) fun z => by
       simp [scale2, tensor2, Fin.prod_univ_succ, Fin.tail]))
-      (h.mono _ _ (RatRestricts.sub' (fun _ p => Fin.cons p.1 p.2) fun z => by
+      (h.mono _ _ (TensorRestricts.sub' (fun _ p => Fin.cons p.1 p.2) fun z => by
         simp [scale2, tensor2, Fin.prod_univ_succ]))
 
 end TensorRestrictions

@@ -41,7 +41,7 @@ theorem eval_bound_of_polynomial_rep (m0 : FrobeniusNorm m R) {f} (h : SubFamily
     rw [coeff_map]; exact K.P.height_bound_map _ (p.2 α)⟩ (boundedPoly_C (of_int_cast_abs_le (Int.ofNat_le.2 (K.P.eq_zero_of_zsmul_eq_zero m0.1 (k := 1))) (K.P.eq_zero_of_zsmul_eq_zero m0.1))) (by simp)
       (by rw [eval_C, Int.cast_one, mul_one, eval_map, comp_aeval_apply]; rfl)
 
-theorem coordinateTail (g : GroundRelation F) (r1 : AlgRelTransitivity F) (en : M.BoundedIntegralProps F) (gatherAt : genericDerivativeBound F) (hRowTransition : boundedRowTransition F) (kl : realizedFrameIdentities) {D : Datum2} {o : TorsionExponents T D} {K : scaleFactor5.LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {ψ}
+theorem coordinateTail (g : MonotoneWithAckermannLowerBound F) (r1 : AlgRelTransitivity F) (en : M.BoundedIntegralProps F) (gatherAt : genericDerivativeBound F) (hRowTransition : boundedRowTransition F) (kl : realizedFrameIdentities) {D : Datum2} {o : TorsionExponents T D} {K : scaleFactor5.LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {ψ}
     {a₀ a : complementDigitSum m n} {c₀ c : matrixSubring2.FiniteCoords μ n} {L : Subring T.F} {P : isChartPlace L N n} {𝓔 e e' f} {v v' : List (Fin n)}
     {w : Fin N → List (Fin n)} {b : Fin N → Fin n} (ms : HasBoundedModelData m R) (hIgnore : hasSplitHeight μ o m ψ) (gp : FrameworkConditions ξ ε)
     (h₀ : ∀ b, ψ (a₀.t b) = c₀.t b ∧ ∀ f, ψ (a₀.d b f) = c₀.δ b (ψ f)) (h : ∀ b, ψ (a.t b) = c.t b ∧ ∀ f, ψ (a.d b f) = c.δ b (ψ f))
@@ -97,7 +97,7 @@ theorem coordinateTail (g : GroundRelation F) (r1 : AlgRelTransitivity F) (en : 
   have hAlgY : firstRadius ℂ (s.affineLineGrading 33) (hCrossIntegral m ξ) (Y.map ε) := algebraic_over_coords_pi fun i => algebraic_over_coords_pi fun j => value_bound_right_inverse_entry r1 a2 (k := 31) (fun i j => by
     convert value_bound_of_polynomial_map r1 (fun q : Fin N → SquareMatrix N ℂ => (q i * q j).trace) hAlgC using 1
     exact (AddMonoidHom.map_trace φ _).trans (congrArg _ Matrix.map_mul)) ((map_mul ε.mapMatrix _ _).symm.trans ((congrArg _ hYInv).trans (map_one _))) i j
-  have hMatOne : normProduct.criterion_of_coordinate_denominators (o.mat 1) = 1 := (congrArg _ (map_one _)).trans (map_one (Rat.castHom ℂ).mapMatrix)
+  have hMatOne : normProduct.ratMatrixToComplex (o.mat 1) = 1 := (congrArg _ (map_one _)).trans (map_one (Rat.castHom ℂ).mapMatrix)
   obtain ⟨κ, t1, -, t2⟩ := hRowTransition T m _ (frobenius_norm_mono ms.1 (hBaseLe 10)) ξ ε gp D o K μ ψ n a₀ a c₀ c 1 .refl hIgnore
     (fun b => ⟨(h₀ b).1, (h b).1, fun f => ⟨(h₀ b).2 f, (h b).2 f⟩⟩) (fun x => ⟨fun y => by rw [hMatOne, one_mulVec]; rfl, fun y _ => by
       rw [map_one, PureShimura2.L.realMatrix_one, one_mulVec]; exact ⟨Iff.rfl, fun _ => rfl⟩⟩)
@@ -124,7 +124,7 @@ theorem coordinateTail (g : GroundRelation F) (r1 : AlgRelTransitivity F) (en : 
     exact this
   have := levelPowerOperator.mk (ms.1.2.2.2.1.trans (hBaseLe 0))
   have := levelPowerOperator.mk (ms.1.2.2.2.2.1.trans (hBaseLe 0))
-  exact ⟨d, d1.trans ((hBaseLe 50).trans_eq hFifty), Φ, d2, (((en 36 Φ).2 (s.succ_of_scale_by_q 35 ▸ (en 35 Φ).1 ξ gp.1 hAlgEv)).2.2.1 _ (o097893 s _ _) d3 d2).imp fun _ q =>
+  exact ⟨d, d1.trans ((hBaseLe 50).trans_eq hFifty), Φ, d2, (((en 36 Φ).2 (s.succ_of_scale_by_q 35 ▸ (en 35 Φ).1 ξ gp.1 hAlgEv)).2.2.1 _ (le_affineLineGrading_of_le s _ _) d3 d2).imp fun _ q =>
     ⟨permutation_expansion_mono q.1 ((s.succ_of_scale_by_q 36).ge.trans (s.up.trans_eq hFifty)), q.2⟩, d3, hD⟩
 
 end PureShimuraBounds2.C.GenericValueBounds

@@ -24,7 +24,7 @@ theorem operator_pair_properties : SmoothnessLaws → LaplacianIdentity → Mode
   have l := l n S M
   obtain ⟨⟨a1, a2⟩, ⟨hScaledLe, hCapacityLe, hCardLe, hCostLe⟩, c1, c2, hFiniteness, hSlotLabels⟩ := OperatorAnticommutators.all (OperatorAnticommutators.gradient_hessian_relations l F) (D := M.D F) (D' := M.D' F) (P := M.P F) (P' := M.P' F) rfl rfl rfl rfl rfl
   exact ⟨ProductExpansionNormBounds.sub2 (ProductExpansionNormBounds.adjoint_pair_sum_mul_of_commute (fun i => M.isActiveSlot.adj (.inl i)) (fun i => M.mAdjoint (pderiv i F)) fun i => (l.em _ _).2.2.2)
-      (ProductExpansionNormBounds.adjoint_pair_sum_mul_of_commute (fun i => M.isActiveSlot.adj (.inr i)) (fun i => (l.adjointsP i).symm) fun i => (l.f670928 _ _).2.2.1), hScaledLe,
-    ProductExpansionNormBounds.add (ProductExpansionNormBounds.adjoint_pair_sum_mul_of_commute (fun i => M.isActiveSlot.adj (.inl i)) l.adjointsP fun i => (l.f670928 _ _).2.2.2)
+      (ProductExpansionNormBounds.adjoint_pair_sum_mul_of_commute (fun i => M.isActiveSlot.adj (.inr i)) (fun i => (l.adjointsP i).symm) fun i => (l.ep_commute _ _).2.2.1), hScaledLe,
+    ProductExpansionNormBounds.add (ProductExpansionNormBounds.adjoint_pair_sum_mul_of_commute (fun i => M.isActiveSlot.adj (.inl i)) l.adjointsP fun i => (l.ep_commute _ _).2.2.2)
       (ProductExpansionNormBounds.adjoint_pair_sum_mul_of_commute (fun i => M.isActiveSlot.adj (.inr i)) (fun i => (M.mAdjoint (pderiv i F)).symm) fun i => (l.em _ _).2.2.1), hCapacityLe, hCardLe, hCostLe, c1, c2, (add_comm _ _).trans hFiniteness, hSlotLabels, a2.trans a1.symm⟩
 end SmoothHypersurfaces2.OperatorModel

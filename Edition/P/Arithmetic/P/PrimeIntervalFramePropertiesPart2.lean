@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem primeIntervalLocalLaws_holds : PrimeIntervalZetaLaws := by
   intro A d n W P hP

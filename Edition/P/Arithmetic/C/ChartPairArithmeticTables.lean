@@ -125,7 +125,7 @@ structure Valid2 : Prop where
 
 def selectiveStack : ψ ⊕ φ → Set R
   | .inl f => (t.pair f).selectiveStack t.base (c.first f) c.power
-  | .inr f => insert (t.small c f) (t.classes.selectiveStack c.toLineSelection t.base f ∪ t.base.ratio_const_of_sq_eq '' c.vertices f ∪
+  | .inr f => insert (t.small c f) (t.classes.selectiveStack c.toLineSelection t.base f ∪ t.base.branchDiffRatio '' c.vertices f ∪
       Set.range (fun ij : Fin s.β.r × Fin s.β.r => t.part f ij.1 ij.2) ∪
       Set.range fun ij : Fin s.β.r × Fin s.β.r => t.complement2 f ij.1 ij.2)
 

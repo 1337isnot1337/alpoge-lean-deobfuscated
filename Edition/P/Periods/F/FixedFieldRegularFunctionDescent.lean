@@ -87,25 +87,25 @@ theorem exists_power_clearing_basic_open {Y : Scheme.{0}} {V W : Y.Opens} (hV : 
 
 theorem sum_eq_zero_of_eventually_eq_zero (hu : IsNormalizedExponential t u) {ι : Type} [Fintype ι] {c : ι → (Fin g → ℂ) → ℂ}
     (hc : ∀ k, Differentiable ℂ (c k)) (r : ι → Γ(A.X.left, W)) (hW : (W : Set A.X.left).Nonempty) {z₀ : Fin g → ℂ}
-    (h : ∀ᶠ z in 𝓝 z₀, ∑ k, c k z * ev (u z).exists_morphism_of_point_map W (r k) = 0) {z : Fin g → ℂ} (hz : ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ W) :
-    ∑ k, c k z * ev (u z).exists_morphism_of_point_map W (r k) = 0 := by
+    (h : ∀ᶠ z in 𝓝 z₀, ∑ k, c k z * ev (u z).schemeHom W (r k) = 0) {z : Fin g → ℂ} (hz : ⊤ ≤ (u z).schemeHom ⁻¹ᵁ W) :
+    ∑ k, c k z * ev (u z).schemeHom W (r k) = 0 := by
   have : IsIntegral A.X.left := GeometricallyIntegral.isIntegral_of_subsingleton A.X.hom
   have diff {V : A.X.left.Opens} (r : ι → Γ(A.X.left, V)) : DifferentiableOn ℂ
-      (fun z => ∑ k, c k z * ev (u z).exists_morphism_of_point_map V (r k)) {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V} :=
+      (fun z => ∑ k, c k z * ev (u z).schemeHom V (r k)) {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V} :=
     DifferentiableOn.fun_sum fun k _ => (hc k).differentiableOn.mul (hu.holomorphic V _).2
-  let Z := {x | ∀ᶠ z in 𝓝 x, ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ W → ∑ k, c k z * ev (u z).exists_morphism_of_point_map W (r k) = 0}
+  let Z := {x | ∀ᶠ z in 𝓝 x, ⊤ ≤ (u z).schemeHom ⁻¹ᵁ W → ∑ k, c k z * ev (u z).schemeHom W (r k) = 0}
   have op : IsOpen Z := isOpen_setOfPred_eventually_nhds
   have cl : IsClosed Z := by
     refine isClosed_of_closure_subset fun x hx => ?_
     obtain ⟨V, hV, v₁, -⟩ := exists_isAffineOpen_mem_and_subset (X := A.X.left) (U := ⊤)
-      (x := (u x).exists_morphism_of_point_map default) trivial
+      (x := (u x).schemeHom default) trivial
     obtain ⟨ε, ε₀, hε⟩ := Metric.isOpen_iff.1 (hu.holomorphic V 0).1 x (top_le_preimage_iff_default_mem.2 v₁)
     obtain ⟨y, y₁, y₂⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε₀)
     obtain ⟨q, q₁, q₂⟩ := nonempty_preirreducible_inter V.2 W.2 ⟨_, v₁⟩ hW
     obtain ⟨s, s₁, s₂⟩ := hV.exists_basicOpen_le (V := W) ⟨q, q₂⟩ q₁
     obtain ⟨n, r', hr⟩ := exists_power_clearing_basic_open hV s₁ r
-    have e {z} (k : ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ A.X.left.basicOpen s) : ∑ k, c k z * ev (u z).exists_morphism_of_point_map V (r' k) =
-        ev (u z).exists_morphism_of_point_map V s ^ n * ∑ k, c k z * ev (u z).exists_morphism_of_point_map W (r k) := by
+    have e {z} (k : ⊤ ≤ (u z).schemeHom ⁻¹ᵁ A.X.left.basicOpen s) : ∑ k, c k z * ev (u z).schemeHom V (r' k) =
+        ev (u z).schemeHom V s ^ n * ∑ k, c k z * ev (u z).schemeHom W (r k) := by
       simp only [hr _ k, Finset.mul_sum, mul_left_comm]
     obtain ⟨y', ⟨b₁, b₂⟩, b₃⟩ := (((ThetaArithmetic.T.frequently_point_mem_nonempty_open hu ⟨q, s₂⟩ y).and_eventually
       (Metric.isOpen_ball.mem_nhds y₁)).and_eventually (Eventually.eventually_nhds y₂)).exists
@@ -114,7 +114,7 @@ theorem sum_eq_zero_of_eventually_eq_zero (hu : IsNormalizedExponential t u) {ι
         filter_upwards [b₃, (hu.holomorphic _ 0).1.mem_nhds b₁] with w a b
         rw [e b, a fun _ k => s₁ (b k), mul_zero, Pi.zero_apply])
     refine Eventually.mono (Metric.ball_mem_nhds x ε₀) fun v hvBall k => ?_
-    refine ThetaArithmetic.T.eq_on_of_eq_where_ne_zero (b := fun z => ev (u z).exists_morphism_of_point_map V s) (Metric.isOpen_ball.inter (hu.holomorphic W 0).1)
+    refine ThetaArithmetic.T.eq_on_of_eq_where_ne_zero (b := fun z => ev (u z).schemeHom V s) (Metric.isOpen_ball.inter (hu.holomorphic W 0).1)
       ((diff r).mono Set.inter_subset_right) (differentiableOn_const 0) (fun z _ => ?_) (fun z hz b => ?_) v ⟨hvBall, k⟩
     · exact (ThetaArithmetic.T.frequently_point_mem_nonempty_open hu ⟨q, s₂⟩ z).mono fun w hw =>
         (preimage_basic_open_iff_ev_ne_zero (fun a ha => A.X.left.basicOpen_le s (hw ha)) s).1 hw
@@ -125,22 +125,22 @@ theorem sum_eq_zero_of_eventually_eq_zero (hu : IsNormalizedExponential t u) {ι
 theorem exists_regular_function_expression {K : ComplexSubfield} [NumberField K] {A : AbelianVariety3 K} {σ : K →+* ℂ} {g : ℕ} {U : A.X.left.Opens}
     {t : Fin g → Γ(A.X.left, U)} {u : (Fin g → ℂ) →+ CoordinateFamily A σ} (hu : IsNormalizedExponential t u) {L : Type} [Field L] [NumberField L]
     (i : L →+* ℂ) {p q : (Fin g → ℂ) → ℂ} (hp : Differentiable ℂ p) (hq : Differentiable ℂ q) (q₀ : q ≠ 0)
-    (fixed : ∀ (τ : RingAut ℂ) z, (∀ x, τ (i x) = i x) → specMap2 (τ : ℂ →+* ℂ) ≫ (u z).exists_morphism_of_point_map = (u z).exists_morphism_of_point_map →
+    (fixed : ∀ (τ : RingAut ℂ) z, (∀ x, τ (i x) = i x) → specMap2 (τ : ℂ →+* ℂ) ≫ (u z).schemeHom = (u z).schemeHom →
       τ (p z / q z) = p z / q z) : ∃ (n : ℕ) (a : Fin n → L) (O : A.X.left.Opens) (s : Fin n → Γ(A.X.left, O)),
-      Nonempty O ∧ ∀ z, ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ O → p z = q z * ∑ k, i (a k) * ev (u z).exists_morphism_of_point_map O (s k) := by
+      Nonempty O ∧ ∀ z, ⊤ ≤ (u z).schemeHom ⁻¹ᵁ O → p z = q z * ∑ k, i (a k) * ev (u z).schemeHom O (s k) := by
   have : IsIntegral A.X.left := GeometricallyIntegral.isIntegral_of_subsingleton A.X.hom
   obtain ⟨W, hW, w₁, -⟩ := exists_isAffineOpen_mem_and_subset (X := A.X.left) (U := ⊤)
-    (x := (u 0).exists_morphism_of_point_map default) trivial
+    (x := (u 0).schemeHom default) trivial
   have := countable_sections hW
   have : Countable L := (Module.finBasis ℚ L).equivFun.injective.countable
-  let D := {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ W} ∩ {z | q z ≠ 0}
+  let D := {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ W} ∩ {z | q z ≠ 0}
   have hD : IsOpen D := (hu.holomorphic W 0).1.inter (isOpen_ne_fun hq.continuous continuous_const)
   let ι := Σ n : ℕ, (Fin n → L) × (Option (Fin n) → Γ(A.X.left, W))
   let c (κ : ι) (k : Option (Fin κ.1)) (z : Fin g → ℂ) : ℂ := k.elim (-p z) fun k => q z * i (κ.2.1 k)
   have hc (κ k) : Differentiable ℂ (c κ k) := by
     cases k
     exacts [hp.neg, hq.mul_const _]
-  let F (κ : ι) (z : Fin g → ℂ) : ℂ := ∑ k, c κ k z * ev (u z).exists_morphism_of_point_map W (κ.2.2 k)
+  let F (κ : ι) (z : Fin g → ℂ) : ℂ := ∑ k, c κ k z * ev (u z).schemeHom W (κ.2.2 k)
   have dense := dense_iUnion_interior_of_closed (f := fun κ : ι => {z | z ∈ D → κ.2.2 none ≠ 0 ∧ F κ z = 0})
     (fun κ => by
       rw [← isOpen_compl_iff]
@@ -178,12 +178,12 @@ theorem exists_regular_function_expression {K : ComplexSubfield} [NumberField K]
   refine ⟨n, a, A.X.left.basicOpen (r none), fun k => IsLocalization.mk' _ (r (some k))
     (⟨_, Submonoid.mem_powers _⟩ : Submonoid.powers (r none)), ?_, fun z hz => ?_⟩
   · exact ((TopologicalSpace.Opens.ne_bot_iff_nonempty _).1 (mt (basicOpen_eq_bot_iff _).1 s₀)).to_subtype
-  have hz' : ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ W := fun x k => A.X.left.basicOpen_le _ (hz k)
+  have hz' : ⊤ ≤ (u z).schemeHom ⁻¹ᵁ W := fun x k => A.X.left.basicOpen_le _ (hz k)
   have e (k) := congrArg (evalHom3 _ hz) (IsLocalization.mk'_spec Γ(A.X.left, A.X.left.basicOpen (r none)) (r (some k))
     (⟨_, Submonoid.mem_powers _⟩ : Submonoid.powers (r none)))
-  have e' (k) : ev (u z).exists_morphism_of_point_map W (r (some k)) = ev (u z).exists_morphism_of_point_map _ (IsLocalization.mk' _ (r (some k))
+  have e' (k) : ev (u z).schemeHom W (r (some k)) = ev (u z).schemeHom _ (IsLocalization.mk' _ (r (some k))
       (⟨_, Submonoid.mem_powers _⟩ : Submonoid.powers (r none)) : Γ(A.X.left, A.X.left.basicOpen (r none))) *
-      ev (u z).exists_morphism_of_point_map W (r none) := by
+      ev (u z).schemeHom W (r none) := by
     have := e k
     rw [map_mul, ← ev_eq_eval_hom, ← ev_eq_eval_hom, ← ev_eq_eval_hom] at this
     erw [ev_restrict (A.X.left.basicOpen_le _) hz, ev_restrict (A.X.left.basicOpen_le _) hz] at this

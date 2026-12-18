@@ -8,7 +8,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.IntegerRelationBound
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open Siegel2.uniformHeightOrSubspace.G
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}

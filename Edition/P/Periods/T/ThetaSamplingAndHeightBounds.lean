@@ -24,14 +24,14 @@ theorem theta_nonvanishing_of_even_level (N₀ : N ≠ 0) (hN : Even N) : Tangen
   let s (u : Fin 2) : Fin (2 * m) := ⟨u * m, Nat.mul_lt_mul_of_pos_right u.2 m₀.bot_lt⟩
   have e (b : LayeredIndex (Fin g) 2) : point2 (s ∘ b.1, s ∘ b.2) = point2 b := by ext <;> simp [point2, s, mul_div_mul_right _ _ m₁]
   refine level_two_tangent_criterion g Ω h a (_root_.funext fun I => Eq.trans ?_ (congrFun z fun j => (s ∘ (I j).1, s ∘ (I j).2)))
-  exact congrArg Matrix.det (Matrix.ext fun j l => by simp only [Matrix.submatrix_apply, eventual_base_mem, Matrix.of_apply, e])
+  exact congrArg Matrix.det (Matrix.ext fun j l => by simp only [Matrix.submatrix_apply, jetMatrix, Matrix.of_apply, e])
 
 variable (N Ω f) in
 def NoHomogeneousRelation : Prop :=
   ∀ (Q : MvPolynomial (Option (Fin g)) ℂ) n, Q.IsHomogeneous n → (∀ a, eval (trivialAbelianVariety N Ω a ∘ f) Q = 0) → Q = 0
 
 theorem exists_independent_theta_coordinates (h : CellAssignment Ω) (N₀ : N ≠ 0) (hN : Even N) : ∃ f, NoHomogeneousRelation N Ω f :=
-  exists_algebraically_independent_selection (p := trivialAbelianVariety N Ω) (eventual_base_mem N Ω) (theta_simultaneous_nonvanishing h hN id) (fun n Q => relation_gradient_kernel g N n Ω Q h)
+  exists_algebraically_independent_selection (p := trivialAbelianVariety N Ω) (jetMatrix N Ω) (theta_simultaneous_nonvanishing h hN id) (fun n Q => relation_gradient_kernel g N n Ω Q h)
     fun a => ne_iff.1 (theta_nonvanishing_of_even_level N₀ hN Ω h a)
 
 variable (N Ω t k) in
@@ -131,7 +131,7 @@ theorem IsZariskiDenseOrbit.height_bound_of_dense {e : ℕ → ℕ} {s : ℕ →
       simp only [specialize_universalPoly]
       refine ⟨nondegenerate_of_simple_roots z, low l, fun v hWitness => ?_⟩
       obtain ⟨κ, hκ, q⟩ := hx l
-      have := minors_eq_det_smul_tangentMinors i hκ z hWitness (eventual_base_mem N Ω (t l)) fun b hb j => by
+      have := minors_eq_det_smul_tangentMinors i hκ z hWitness (jetMatrix N Ω (t l)) fun b hb j => by
         rw [← q, ← map_genericPoly]
         exact relation_gradient_kernel g N d Ω _ h ((hom b).map i) (hρ b hb).1 _ j
       have := theta_height_bound F i Ω (t l) y _ _ h hy (hx l)

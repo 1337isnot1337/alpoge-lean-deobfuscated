@@ -43,7 +43,7 @@ theorem valuation_eq_one_of_mem_inv_mem5 {K : Type} [Field K] {O : ValuationSubr
   rw [map_inv₀] at h₂'
   exact le_antisymm ((O.valuation_le_one_iff _).2 h₁) ((inv_le_one₀ (zero_lt_iff.2 hNonzero)).1 h₂')
 
-theorem local_model_log_estimate {O : ValuationSubring X.K} (hO : ∀ q : ℚ, algebraMap ℚ X.K q ∈ O) :
+theorem exists_valuation_chart {O : ValuationSubring X.K} (hO : ∀ q : ℚ, algebraMap ℚ X.K q ∈ O) :
     ∃ b, IsValuationChart X O b := by
   obtain ⟨b, -, hb⟩ := Finset.exists_max_image Finset.univ (fun i => O.valuation (X.x i))
     Finset.univ_nonempty
@@ -70,7 +70,7 @@ theorem det_controlled_of_volume_bound {m : ℕ} {f : X.K} (hf : ∀ O b, IsValu
     refine ⟨fun l => ⟨u l, (O.valuation_le_one_iff _).1 (hU hoff l).le⟩, ?_⟩
     rw [det_coordinate_derivations_eq_jacobian, chart_indicator_eq_one X B hμ, ceilDiv_one, Nat.sub_self, pow_zero, mul_one, ← hValEq]
     exact hfu
-  · obtain ⟨b, hbMem44⟩ := local_model_log_estimate X hO
+  · obtain ⟨b, hbMem44⟩ := exists_valuation_chart X hO
     obtain ⟨u, hu0, hfu, -⟩ := hf O b hbMem44
     obtain ⟨w, hw, hwv⟩ := exists_integral_tuple_volume_bound O (fun j => X.D j) hπ hu0
     refine ⟨fun l => ⟨w l, hw l⟩, ?_⟩
@@ -90,7 +90,7 @@ theorem isSection_of_det_controlled (hn : 0 < X.n) {m : ℕ} (hm : 0 < m) {g : X
   have hq : ∀ q : ℚ, algebraMap ℚ X.K q ∈ O := hO.1
   obtain ⟨w, hw⟩ := h O hValSpec (constants_mem_of_rat_mem X hq) π hπ
   rw [det_coordinate_derivations_eq_jacobian] at hw
-  have hBinaryNeZero : base_scale_input (fun j => X.D j) (fun l => (w l : X.K)) ≠ 0 := by
+  have hJacDetNeZero : base_scale_input (fun j => X.D j) (fun l => (w l : X.K)) ≠ 0 := by
     intro h0
     rw [h0, map_zero, zero_pow hm.ne'] at hw
     apply hg
@@ -107,23 +107,23 @@ theorem isSection_of_det_controlled (hn : 0 < X.n) {m : ℕ} (hm : 0 < m) {g : X
         exact h1.resolve_left h
     let w' : Fin X.n → O := fun l => if IsUnit (w l) then w l else w l + 1
     have hv1 : ∀ l, O.valuation (w' l : X.K) = 1 := fun l => (O.valuation_eq_one_iff _).1 (hunit l)
-    have hBinaryEq : base_scale_input (fun j => X.D j) (fun l => (w' l : X.K)) = base_scale_input (fun j => X.D j) fun l => (w l : X.K) := by
+    have hJacDetEq : base_scale_input (fun j => X.D j) (fun l => (w' l : X.K)) = base_scale_input (fun j => X.D j) fun l => (w l : X.K) := by
       unfold base_scale_input
       congr 1
       ext i j
       by_cases h : IsUnit (w i) <;> simp [w', h]
     have hvol : O.valuation (X.determinantValue fun l => (w' l : X.K)) =
         O.valuation (base_scale_input (fun j => X.D j) fun l => (w l : X.K)) := by
-      rw [← hBinaryEq]
+      rw [← hJacDetEq]
       exact valuation_volume_eq_of_units O _ hv1
-    have hFormNeZero : X.determinantValue (fun l => (w' l : X.K)) ≠ 0 := fun h0 => hBinaryNeZero (by
+    have hFormNeZero : X.determinantValue (fun l => (w' l : X.K)) ≠ 0 := fun h0 => hJacDetNeZero (by
       rw [h0, map_zero, eq_comm, Valuation.zero_iff] at hvol
       exact hvol)
     refine ⟨fun l => (w' l : X.K), hFormNeZero, ?_, fun _ l => hv1 l⟩
     rw [pow_zero, one_mul, ← O.valuation_le_one_iff, map_div₀, map_pow, hvol]
-    exact (div_le_one₀ (zero_lt_iff.2 (pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hBinaryNeZero)))).2 hw
+    exact (div_le_one₀ (zero_lt_iff.2 (pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hJacDetNeZero)))).2 hw
   · rw [chart_indicator_eq_zero X B hμ, ceilDiv_zero, Nat.sub_zero, map_mul, map_pow] at hw
-    obtain ⟨u, hu, hle⟩ := exists_log_det_uniformizer_bound O (fun j => X.D j) hq hO.2.1 X.basis hπ (fun l => (w l).2) hBinaryNeZero
+    obtain ⟨u, hu, hle⟩ := exists_log_det_uniformizer_bound O (fun j => X.D j) hq hO.2.1 X.basis hπ (fun l => (w l).2) hJacDetNeZero
     refine ⟨u, hu, ?_, fun hoff => ((not_imp.1 hμ).2 ⟨b, ⟨hq, hb, hi⟩, hoff⟩).elim⟩
     have hValPowPos : 0 < O.valuation (π : X.K) ^ m := zero_lt_iff.2 (pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hPiNeZero))
     have hvu : O.valuation (volume3 (fun j => X.D j) u) ≠ 0 := (Valuation.ne_zero_iff _).2 hu

@@ -43,20 +43,20 @@ theorem exists_finset_small_polys [Fintype ι] {n : ℕ} (hn : Fintype.card ι �
           Nat.lt_succ_of_le (((monomial_le_degreeOf i hs).trans (degreeOf_le_totalDegree H i)).trans hd)
         exact hα ⟨fun i => ⟨α i, hi i⟩, Finsupp.ext fun i => rfl⟩
 
-theorem le_iterate_correction (e : ℕ → ℕ) (t n : ℕ) : n ≤ (exists_power_series_correction e)^[t] n := by
+theorem le_iterate_correction (e : ℕ → ℕ) (t n : ℕ) : n ≤ (boundStep e)^[t] n := by
   induction t with
   | zero => exact le_rfl
   | succ t ih =>
     rw [iterate_succ_apply']
-    exact ih.trans (by unfold exists_power_series_correction; omega)
+    exact ih.trans (by unfold boundStep; omega)
 
 theorem le_bound2 (e : ℕ → ℕ) (n : ℕ) : n ≤ bound e n := le_iterate_correction e _ n
 
 theorem computable_bound6 (he : Computable e) : Computable (bound e) := by
-  have hs : Computable (exists_power_series_correction e) := by
-    unfold exists_power_series_correction
+  have hs : Computable (boundStep e) := by
+    unfold boundStep
     fun_prop
-  exact Computable2.tailComplementSum.iterate (h := fun (_ : ℕ) x => exists_power_series_correction e x) (n := fun n : ℕ => n + 1) (g := fun n : ℕ => n)
+  exact Computable2.tailComplementSum.iterate (h := fun (_ : ℕ) x => boundStep e x) (n := fun n : ℕ => n + 1) (g := fun n : ℕ => n)
     (hs.comp Computable.snd) Computable.succ Computable.id
 
 end Bound3

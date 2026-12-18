@@ -12,7 +12,7 @@ import P.AdditionalResults.C.ComplexEmbeddingsAndIndependentTuples
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.V
+namespace PureShimura2.ModelValuationsAndHeights.V
 open MvPolynomial W W.Closure4 A Topology
 open Filter hiding map
 open Siegel2.F (AlgNumbers definingIdealOver)
@@ -258,4 +258,4 @@ theorem isIntegral_of_norm_growth {𝔄 Λ : Type} [CommRing 𝔄] [IsDomain �
   rw [he, Algebra.smul_def q a, map_mul, map_pow, ← pow_sub_mul_pow _ k.2.le]
   ring
 
-end PureShimura2.hLtMulDivSucc.V
+end PureShimura2.ModelValuationsAndHeights.V

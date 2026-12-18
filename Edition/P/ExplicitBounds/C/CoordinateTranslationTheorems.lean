@@ -17,7 +17,7 @@ noncomputable section
 
 namespace ArithBounds.CoordinateTranslation
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithBounds.TowerApproximation2
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithBounds.TowerApproximation2
 
 def coordinateTranslationResults : Prop :=
   coordinateUpdateEstimates ∧ fiberReductionPrimePartition ∧ translationFamilyExistence ∧ admissiblePairAdapted ∧ fiberArithmeticBounds ∧

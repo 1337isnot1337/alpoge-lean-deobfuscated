@@ -37,7 +37,7 @@ theorem completed_dedekind_growth_bound (hFE : dedekindZetaFunctionalEquation) (
     rw [Complex.cpow_def_of_ne_zero ha]
     exact Complex.exp_ne_zero _
   have heq : ∀ s : ℂ, 1 < s.re →
-      scaledFunction s = s * (s - 1) * (HeckeCharacter.trivialValue K).gammaFactor2 s * (HeckeCharacter.trivialValue K).lSeries s := by
+      scaledFunction s = s * (s - 1) * (HeckeCharacter.trivialValue K).heckeGammaFactor s * (HeckeCharacter.trivialValue K).lSeries s := by
     intro s hs
     simp only [hGen2]
     rw [completedZeta_eq_of_one_lt_re hFE K hs, HeckeCharacter.one_gammaFactor, HeckeCharacter.one_lSeries_eq_dedekindZeta]

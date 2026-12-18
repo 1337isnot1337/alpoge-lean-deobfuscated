@@ -17,7 +17,7 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
 
 namespace exists_constant_field_representation
 
-def trivial_of_quartic_vanish (ω : importedLogForms ρ) {E K : Type} [Field E] [Field K] [Algebra k K] [Algebra E K]
+def linearCombinationOfLogForms (ω : importedLogForms ρ) {E K : Type} [Field E] [Field K] [Algebra k K] [Algebra E K]
     (o : Fin (r + 1)) (ξ : Fin (r + 1) → K) (lam : Fin ω.g → E) : Derivation E K K →ₗ[K] K where
   toFun D := ∑ a, lam a • ω.value2 a o ξ D
   map_add' D D' := by
@@ -28,7 +28,7 @@ def trivial_of_quartic_vanish (ω : importedLogForms ρ) {E K : Type} [Field E] 
 
 theorem logFormCombo_apply (ω : importedLogForms ρ) {E K : Type} [Field E] [Field K] [Algebra k K] [Algebra E K]
     (o : Fin (r + 1)) (ξ : Fin (r + 1) → K) (lam : Fin ω.g → E) (D : Derivation E K K) :
-    trivial_of_quartic_vanish ω o ξ lam D = ∑ a, lam a • ω.value2 a o ξ D := rfl
+    linearCombinationOfLogForms ω o ξ lam D = ∑ a, lam a • ω.value2 a o ξ D := rfl
 
 end exists_constant_field_representation
 
@@ -53,7 +53,7 @@ theorem exists_constant_field_representation [CharZero k] (ω : importedLogForms
   choose coeffElems hDiffAux2 using fun j =>
     FieldDerivations.exists_derivation_of_independent (C := K) (K := K) hAlgIndep fun l => if l = j then (1 : K) else 0
   have hLevelExp : ∀ j l, coeffElems j (algebraMap C K (y l)) = if l = j then 1 else 0 := hDiffAux2
-  have hDerivZero : ∀ d : Derivation E K K, (∀ l, d (algebraMap C K (y l)) = 0) → ∀ i, trivial_of_quartic_vanish ω o ξ (lam i) d = 0 := by
+  have hDerivZero : ∀ d : Derivation E K K, (∀ l, d (algebraMap C K (y l)) = 0) → ∀ i, linearCombinationOfLogForms ω o ξ (lam i) d = 0 := by
     intro d hd i
     have hdBase : ∀ f : C, d (algebraMap C K f) = 0 := fun f =>
       FieldDerivations.derivation_zero_of_algebraic_adjoin (d.compAlgebraMap C) (S := Set.range y)
@@ -63,7 +63,7 @@ theorem exists_constant_field_representation [CharZero k] (ω : importedLogForms
     have h := hLamLowerBound v i
     rw [hvEqD] at h
     exact h
-  have hconst : ∀ i j, ∃ c : C, algebraMap C K c = trivial_of_quartic_vanish ω o ξ (lam i) (coeffElems j) := by
+  have hconst : ∀ i j, ∃ c : C, algebraMap C K c = linearCombinationOfLogForms ω o ξ (lam i) (coeffElems j) := by
     intro i j
     refine RingHom.mem_range.mp (hC _ fun v => ?_)
     set v' : Derivation k K K := v.restrictScalars k
@@ -81,7 +81,7 @@ theorem exists_constant_field_representation [CharZero k] (ω : importedLogForms
       split_ifs <;> simp) i
     have hBracketEq : (⇑w : K → K) = ⇑(⁅v', D'⁆ : Derivation k K K) := funext hw
     have hSum := hLamLowerBound v i
-    calc v (trivial_of_quartic_vanish ω o ξ (lam i) (coeffElems j)) = ∑ a, lam i a • v (ω.value2 a o ξ (coeffElems j)) := by
+    calc v (linearCombinationOfLogForms ω o ξ (lam i) (coeffElems j)) = ∑ a, lam i a • v (ω.value2 a o ξ (coeffElems j)) := by
           rw [logFormCombo_apply, map_sum]
           exact Finset.sum_congr rfl fun a _ => v.map_smul_of_tower _ _
       _ = ∑ a, lam i a • (coeffElems j (ω.value2 a o ξ v) + ω.value2 a o ξ w) := by
@@ -89,7 +89,7 @@ theorem exists_constant_field_representation [CharZero k] (ω : importedLogForms
           rw [hBracketEq, ← hOmega a]
           simp only [v', D', Derivation.coe_restrictScalars]
           ring_nf
-      _ = coeffElems j (∑ a, lam i a • ω.value2 a o ξ v) + trivial_of_quartic_vanish ω o ξ (lam i) w := by
+      _ = coeffElems j (∑ a, lam i a • ω.value2 a o ξ v) + linearCombinationOfLogForms ω o ξ (lam i) w := by
           rw [logFormCombo_apply, map_sum, ← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun a _ => by rw [smul_add, (coeffElems j).map_smul]
       _ = 0 := by rw [hSum, map_zero, hw0, zero_add]

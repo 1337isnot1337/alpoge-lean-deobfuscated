@@ -167,7 +167,7 @@ theorem mem_locus_iff_coordinate_mem_slice : MemSubvarietyIffCoordInSlice := by
   set Y := realSliceMatrix τ₀ s with hY6
   have hsymm : s.IsSymm := hs.1
   obtain ⟨hSymm, hAntiComm⟩ := h7.1 s hsymm
-  have hanti : hcLe2 τ₀ * Y + Y * hcLe2 τ₀ = 0 := by simpa [lower_left_trace_eq_zero] using hAntiComm
+  have hanti : hcLe2 τ₀ * Y + Y * hcLe2 τ₀ = 0 := by simpa [anticommutingSubmodule] using hAntiComm
   obtain ⟨hint, hpos⟩ := h7.2.2.1 s hs
   rw [hTauSlice] at hint
   have hSliceIff : s ∈ slice 𝔩 τ₀ ↔ Y ∈ project2 𝔩 := by
@@ -180,7 +180,7 @@ theorem mem_locus_iff_coordinate_mem_slice : MemSubvarietyIffCoordInSlice := by
   have hIndexJ := commutator_mem_realSpan2 hN
   have hD := complex_structure_difference_formula hanti hint hu
   rw [hSliceIff]
-  simp only [scheme_bound_of_auxiliary_inputs, Set.mem_ofPred_eq, hτ, true_and, hD]
+  simp only [lieLocus, Set.mem_ofPred_eq, hτ, true_and, hD]
   constructor
   · intro hmem
     have hconj := (projection_structure_bounds g 𝔩 τ₀ hN).1 _ hmem

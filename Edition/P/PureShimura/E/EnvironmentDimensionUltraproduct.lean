@@ -11,6 +11,6 @@ set_option exponentiation.threshold 999
 set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 def DimensionUltraproductEnv : Prop := LatticeModel.forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 1)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => normProduct.DimensionUltraproduct e.𝒜
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

@@ -42,7 +42,7 @@ lemma normalizer_admissible_and_hull_le {𝔲 : Sub r} (hu : depth4 𝔲) {T : C
   have a := (((l.hMatrixInput g r).2.2 T hT).2.2.2.2.2 𝔲 hu).1
   have le : specialHull 𝔲 T ≤ beta2 𝔲 T := le_inf (LieSubalgebra.le_normalizer _) fun A x => (block_condition_iff_decomposition l).2 (a.2.1 A x)
   ⟨a.up le fun _ x => (block_condition_iff_decomposition l).1 x.2, le⟩
-lemma normalizer_orbit_subset_hull_orbit {𝔲 : Sub r} (hu : depth4 𝔲) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) : MixedShimura2.scheme_bound_of_auxiliary_inputs (beta2 𝔲 T) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T := by
+lemma normalizer_orbit_subset_hull_orbit {𝔲 : Sub r} (hu : depth4 𝔲) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) : MixedShimura2.lieLocus (beta2 𝔲 T) T ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T := by
   have a := (((l.hMatrixInput g r).2.2 T hT).2.2.2.2.2 𝔲 hu).1
   obtain ⟨b, le⟩ := normalizer_admissible_and_hull_le l hu hT
   refine ((l.hPartitionInput g r _ T (b.left_combined_of_linear_input l)).2.2.2.1 _ (a.left_combined_of_linear_input l)).2.2.2.1.2 ?_
@@ -55,7 +55,7 @@ lemma normalizer_orbit_subset_hull_orbit {𝔲 : Sub r} (hu : depth4 𝔲) {T : 
   have L : periodGraphQuotient T * inducedMap T = -(I • periodGraphQuotient T) := by
     rw [e, Matrix.mul_assoc, eq_neg_of_add_eq_zero_right (infinitesimal_symplectic_complexification (fun A x => (a.2.1 A x).1) a.2.2), Matrix.mul_neg,
       ← Matrix.mul_assoc, ← transpose_mul, R, transpose_smul, Matrix.smul_mul]
-  have m : ∀ X ∈ degreeBlock (specialHull 𝔲 T), periodGraphQuotient T * (MixedShimura2.toC A * X - X * MixedShimura2.toC A) * periodGraphInclusion T ∈ eval_smul_of_homogeneous (specialHull 𝔲 T) T := fun X hX => by
+  have m : ∀ X ∈ degreeBlock (specialHull 𝔲 T), periodGraphQuotient T * (MixedShimura2.toC A * X - X * MixedShimura2.toC A) * periodGraphInclusion T ∈ lieTangentSubspace (specialHull 𝔲 T) T := fun X hX => by
     induction hX using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨B, hB, rfl⟩ := hx
@@ -80,8 +80,8 @@ lemma le_normalizer_of_parabolic (𝔲 : Sub r) {𝔩 : Lie (g + r)} (h : ∀ A 
   rw [Ring.lie_def, (m1 ℚ (-c) 0 0 a 0 v 0 S S').2.2.2.2 ha (by simp [IsInfinitesimallySymplectic])]
   exact (hRProp 𝔲 _).2 ⟨(2 * c) • S', 𝔲.smul_mem _ hS, by simp [scaledBoxBudget]⟩
 lemma sup_admissible_and_rank_increase {𝔲 : Sub r} (hu : depth4 𝔲) {T : CoordinateFamily (g + r)} {𝔩 : Lie (g + r)} (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T)
-    (s : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T) : MixedShimura2.TorsionMatrixCompatibility (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) T ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T ∧
-      (¬ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T → Module.finrank ℚ 𝔲 < MixedShimura2.hFinMod (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) T) := by
+    (s : MixedShimura2.lieLocus 𝔩 T ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T) : MixedShimura2.TorsionMatrixCompatibility (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) T ∧ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) T ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T ∧
+      (¬ MixedShimura2.lieLocus 𝔩 T ⊆ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T → Module.finrank ℚ 𝔲 < MixedShimura2.hFinMod (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) T) := by
   obtain ⟨a, n, d, -⟩ := ((l.hMatrixInput g r).2.2 T h.1).2.2.2.2.2 𝔲 hu
   have i := ((l.hPartitionInput g r _ T h).2.2.2.1 _ (a.left_combined_of_linear_input l)).1
   obtain ⟨n1, e1⟩ := ((l.hPartitionInput g r _ T n).2.2.2.1 _ h).2.2.2.2 (le_normalizer_of_parabolic l 𝔲 h.2.1)
@@ -94,8 +94,8 @@ lemma sup_admissible_and_rank_increase {𝔲 : Sub r} (hu : depth4 𝔲) {T : Co
   have := ((l.hPartitionInput g r _ T h).2.2.2.1 _ n).2.2.2.1.not.1 c
   rw [inf_comm] at this
   omega
-lemma hull_orbit_eq_of_mem {𝔲 : Sub r} (hu : depth4 𝔲) {p T : CoordinateFamily (g + r)} (hp : p ∈ siegelBlockMatrices g r) (h : T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p) :
-    MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T = MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p) p := by
+lemma hull_orbit_eq_of_mem {𝔲 : Sub r} (hu : depth4 𝔲) {p T : CoordinateFamily (g + r)} (hp : p ∈ siegelBlockMatrices g r) (h : T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p) :
+    MixedShimura2.lieLocus (specialHull 𝔲 T) T = MixedShimura2.lieLocus (specialHull 𝔲 p) p := by
   have a := (((l.hMatrixInput g r).2.2 p hp).2.2.2.2.2 𝔲 hu).1
   have b := (((l.hMatrixInput g r).2.2 T h.1).2.2.2.2.2 𝔲 hu).1
   have a' := a.mem_lie_domain_iff_admissible.1 (locus_mono le_sup_right p h)
@@ -136,8 +136,8 @@ lemma lattice_bound_of_le {c c' : ℝ} {τ : CoordinateFamily g} (h : IsReduced3
     fun m => (mul_le_mul_of_nonneg_right hc (Finset.sum_nonneg fun i _ =>
       mul_nonneg (c0.le.trans (hc.trans (h.2.1 i))) (sq_nonneg _))).trans (h.2.2.2.1 m), h.2.2.2.2⟩
 theorem shearedGrading (q : Siegel2.uniformHeightOrSubspace.FrobeniusCharacterization) (go : unipotentGrowth) (lc : UniformFrobeniusCondition) : LatticeModel := by
-  have one : ∀ G, FrobeniusData fun M => ∃ c 𝒯, Good G M c 𝒯 ∧ ∀ U, U ∈ 𝒯 ↔ Siegel2.uniformHeightOrSubspace.IsCharacteristicCover U := fun G =>
-    FrobeniusData.mono (FrobeniusData.conj2 (q G) (go G)) fun M _ ⟨⟨𝒯, lv, hq⟩, c₁, _, h⟩ => by
+  have one : ∀ G, EventuallyOnPositiveMultiples fun M => ∃ c 𝒯, Good G M c 𝒯 ∧ ∀ U, U ∈ 𝒯 ↔ Siegel2.uniformHeightOrSubspace.IsCharacteristicCover U := fun G =>
+    EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (q G) (go G)) fun M _ ⟨⟨𝒯, lv, hq⟩, c₁, _, h⟩ => by
       obtain ⟨-, -, c, c', -, c0, le, -, red, -, b⟩ := id lv
       rcases le_total c' c₁ with e | e
       · obtain ⟨C, δ, d0, d⟩ := b.decay
@@ -146,8 +146,8 @@ theorem shearedGrading (q : Siegel2.uniformHeightOrSubspace.FrobeniusCharacteriz
         exact ⟨c', 𝒯, ⟨lv, ⟨c0, fun τ x => (red τ x).imp fun _ y => lattice_bound_of_le y le c0⟩, b,
           ⟨C, C0, fun τ x => d τ (lattice_bound_of_le x e h.red.1)⟩, h.is_galois_of_algebraic_alg_closed⟩, hq⟩
   intro g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (one g) (one (g + g))) (lc (g + g)))
-    (⟨64, by norm_num, fun _ _ h => h⟩ : FrobeniusData (64 ∣ ·))) fun M _ h => ⟨h.2, ?_, h.1.2⟩
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (one g) (one (g + g))) (lc (g + g)))
+    (⟨64, by norm_num, fun _ _ h => h⟩ : EventuallyOnPositiveMultiples (64 ∣ ·))) fun M _ h => ⟨h.2, ?_, h.1.2⟩
   rintro G (rfl | rfl)
   exacts [h.1.1.1, h.1.1.2]
 end MixedShimura2.Special2

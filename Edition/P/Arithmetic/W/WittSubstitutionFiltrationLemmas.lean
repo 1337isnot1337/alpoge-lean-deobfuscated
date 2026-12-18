@@ -1,7 +1,7 @@
 /- Reading edition
-States coefficient expansion, formal inversion and filtration membership results for Witt
-vector polynomials under linear, tangent, rescaled chart and triangular substitutions,
-plus implications deriving them from filtration and change of variables principles.
+State the Witt coefficient and filtration bounds for changes of variables.
+Relate successive stages to local rescaling, adelic bases and triangular
+factorization, then assemble the tangent and characteristic polynomial bounds.
 -/
 
 import P.Arithmetic.W.WittChainTransferStatements
@@ -10,7 +10,7 @@ import P.Arithmetic.E.ExplicitFactorialHeightBoundPart2
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -18,22 +18,22 @@ section Defs
 variable (p : ℕ) [Fact p.Prime] (m : ℕ) {K S ι κ : Type} [Field K] [CommRing S] [Algebra K S]
 def index (Γ : ℕ) (I : WittMultiIndex fun _ : κ => m + 1) : ℕ :=
   Finsupp.weight (fun v => p ^ v.1.2 * (Γ - 2 * v.1.2)) I
-def segmentPoint [Fintype κ] (x : CoordinateFamily p ι S) (ν : Matrix ι κ (WittVector p S)) (Q : JetCoeffIndex K (m + 1) ι) :
+def segmentPoint [Fintype κ] (x : CoordinateFamily p ι S) (ν : Matrix ι κ (WittVector p S)) (Q : WittCoordinatePolynomial K (m + 1) ι) :
     CoordPolynomial S fun _ : κ => m + 1 :=
   ev K _ (fun l => WittVector.map C (x l) + ∑ k,
       WittVector.map C (ν l k) * wittVariables p (fun _ : κ => m + 1) S k) Q
-def ActiveKeysBounded (Γ θ : ℕ) (x : CoordinateFamily p ι S) (Q : JetCoeffIndex K (m + 1) ι) (𝔅 : Submodule K S) : Prop :=
+def ActiveKeysBounded (Γ θ : ℕ) (x : CoordinateFamily p ι S) (Q : WittCoordinatePolynomial K (m + 1) ι) (𝔅 : Submodule K S) : Prop :=
   ∀ I, index p m Γ I < θ * p ^ m → (shift p m x Q).coeff I ∈ 𝔅
 def isBoundedUnit (K : Type) [Field K] [Algebra K S] {η : Type} (w : η → WittVector p S) (c : ℕ)
     (a : WittVector p S) : Prop :=
   WittWeightBound p K (m + 1) w c a ∧ ∃ a', a * a' = 1 ∧ WittWeightBound p K (m + 1) w c a'
-def Preliminaries6 (B T : ℕ) (Q : JetCoeffIndex K (m + 1) ι) : Prop := ∀ a : ι → ℕ, (∀ l, 1 ≤ a l ∧ a l ≤ B) →
+def Preliminaries6 (B T : ℕ) (Q : WittCoordinatePolynomial K (m + 1) ι) : Prop := ∀ a : ι → ℕ, (∀ l, 1 ≤ a l ∧ a l ≤ B) →
   ∀ I ∈ (segmentPoint p m (wittVariables p (fun _ : ι => m + 1) K)
       (Matrix.of fun l (_ : Unit) => (a l : WittVector p _)) Q).support,
     slotDegree p I () ≤ T * p ^ m
 def JacobianMultipleInThickening {σ ν : Type} [Fintype ν] [DecidableEq ν]
     (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (θ k : ℕ)
-    (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) : Prop :=
+    (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) : Prop :=
   ∃ E ≤ k, (evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (jacobianDet9 ρ)).coeff
       0 ^ (E * p ^ m) * Q ∈
     squareThickening p K (m + 1) θ k (fun i => evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (ρ i)) * weightAtMost
@@ -55,17 +55,17 @@ def AuxiliaryPolynomials : Prop := ∀ (p : ℕ) [Fact p.Prime] (K σ ν : Type)
 def LinearSubstitutionCoeffFormula : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ : ℕ) (K κ μ : Type) [Field K] [CharP K p]
     [Fintype κ] [Fintype μ]
   [DecidableEq κ] [DecidableEq μ], 2 * m ≤ Γ → ∃ M : (WittMultiIndex fun _ : κ => m + 1) →
-      (WittMultiIndex fun _ : μ => m + 1) → JetCoeffIndex K (m + 1) (κ × μ),
+      (WittMultiIndex fun _ : μ => m + 1) → WittCoordinatePolynomial K (m + 1) (κ × μ),
     (∀ I' I, ∀ b ∈ (M I' I).support, (∀ i, ∑ k, slotDegree p b (i, k) = slotDegree p I' i) ∧
         (∀ k, ∑ i, slotDegree p b (i, k) = slotDegree p I k) ∧
       index p m Γ I' + 2 * Finsupp.weight (fun v => v.1.2 * p ^ v.1.2) b ≤ index p m Γ I) ∧
     ∀ (S : Type) [CommRing S] [Algebra K S] (a : Matrix κ μ (WittVector p S))
         (I : WittMultiIndex fun _ : μ => m + 1),
-      (∀ (ι : Type) (x : CoordinateFamily p ι S) (ν : Matrix ι κ (WittVector p S)) (Q : JetCoeffIndex K (m + 1) ι),
+      (∀ (ι : Type) (x : CoordinateFamily p ι S) (ν : Matrix ι κ (WittVector p S)) (Q : WittCoordinatePolynomial K (m + 1) ι),
         (segmentPoint p m x (ν * a) Q).coeff I =
           ∑ I' ∈ (segmentPoint p m x ν Q).support,
               (segmentPoint p m x ν Q).coeff I' * ev K _ (fun q => a q.1 q.2) (M I' I)) ∧
-      ∀ (x : CoordinateFamily p κ S) (Q : JetCoeffIndex K (m + 1) κ), (segmentPoint p m x a Q).coeff I =
+      ∀ (x : CoordinateFamily p κ S) (Q : WittCoordinatePolynomial K (m + 1) κ), (segmentPoint p m x a Q).coeff I =
         ∑ I' ∈ (shift p m x Q).support, (shift p m x Q).coeff I' * ev K _ (fun q => a q.1 q.2)
             (M I' I)
 
@@ -101,7 +101,7 @@ def ShiftedGridVanishingCriterion : Prop := ∀ (K ι : Type) [Field K] [Fintype
 
 def HighDegreeCoeffFiltration : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ B T d c : ℕ) (K S ι κ η : Type) [Field K]
     [CharP K p] [CommRing S]
-  [Algebra K S] [Fintype ι] [Fintype κ] [DecidableEq κ] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S)
+  [Algebra K S] [Fintype ι] [Fintype κ] [DecidableEq κ] (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι S)
   (ν : Matrix ι κ (WittVector p S))
   (w : η → WittVector p S) (𝔅 : Submodule K S) (I : WittMultiIndex fun _ : κ => m + 1) (k : κ), 2 * m ≤
       Γ → B < p →
@@ -113,7 +113,7 @@ def HighDegreeCoeffFiltration : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ B 
 def TangentSubstitutionFiltration : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ t k c : ℕ) (K S σ ν κ η : Type) [Field K]
     [CharP K p] [Field S]
   [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype κ] [DecidableEq κ]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (v : Matrix (σ ⊕ ν) κ (WittVector p S)) (A : Finset κ) (w : η → WittVector p S)
   (𝔅 : Submodule K S)
   (I : WittMultiIndex fun _ : κ => m + 1), 2 * m + 2 ≤ Γ → m + Γ + θ + card (σ ⊕ ν) ≤ k →
@@ -129,7 +129,7 @@ def TangentSubstitutionFiltration : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ �
 
 def RescaledChartFiltration : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ D k c ε N δ : ℕ) (K S ι κ η : Type)
     [Field K] [CharP K p]
-  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ)
+  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : WittCoordinatePolynomial K (m + 1) ι) (e : ι → ℤ)
       (x u' t : CoordinateFamily p ι S) (u : WittVector p S)
   (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S)) (w : η → WittVector p S)
   (𝔅 : Submodule K S)
@@ -164,7 +164,7 @@ def TriangularPivotFiltration : Prop := ∀ (p : ℕ) [Fact p.Prime] (m N j T y 
 def LayeredLineFamily (G : ℕ → ℕ → ℕ) : Prop := ∀ m d : ℕ, ∃ e ≤ G m d, ∀ (p : ℕ) [Fact p.Prime], G m d < p →
   ∀ (K S ι : Type) [Field K] [CharP K p] [Infinite K] [CommRing S] [Algebra K S] [Fintype ι]
       [DecidableEq ι]
-    (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S) (𝔅 : Submodule K S) (l : ι) (t : ℕ), Q ≠ 0 →
+    (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι S) (𝔅 : Submodule K S) (l : ι) (t : ℕ), Q ≠ 0 →
         (∀ a ∈ Q.support, ∀ i, slotDegree p a i ≤ d * p ^ m) →
     (∀ I, indexWeight p 1 I ≤ ((card ι - 1) * d + 1 : ℕ) → (shift p m x Q).coeff I ∈ 𝔅) →
     (x l).coeff 0 ^ (e * p ^ m) ∈ Submodule.span K {(x l).coeff 0 ^ ((e + t) * p ^ m)} *
@@ -190,7 +190,7 @@ namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
 open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open ArithmeticCore.One (lead LeadingMinorPivotBounds BorderedMinorLinearCombination factorialBound)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht)
@@ -235,7 +235,7 @@ namespace Wiring
 variable {s r : ℕ} {φ R : Type} [CommRing R] (P : Wiring s r φ) (z : SystemData2 s r φ R)
 def eventual_base_mem (j : ℕ) : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) R := fun l k =>
   if h : (k : ℕ) < j ∧ (k : ℕ) < s then z.ν l ⟨k, h.2⟩ else if l = P.π j k then 1 else 0
-def int_matrix_ext_of_mod_mul_vec (j : Option (Fin (s + 1))) (f : φ) : SystemVarIndex s r → R :=
+def variableAssignment (j : Option (Fin (s + 1))) (f : φ) : SystemVarIndex s r → R :=
   Sum.elim (Sum.elim (Sum.elim (fun o => o.elim (z.u (P.shape f).real) (z.u' f)) (z.t f))
       (z.y (j.getD 0) f))
     fun o => o.elim (z.v (P.shape f).real) (z.b (j.getD 0) f)
@@ -255,7 +255,7 @@ def HoldsOnWiringData (q : R → Prop) : Prop := (∀ l, q (z.x l)) ∧ (∀ a, 
   q ((P.eventual_base_mem z j).submatrix finSumFinEquiv.symm id).det ∧ ∀ f i, q (z.b j f (i, i))
 def allEntriesSatisfy (q : R → Prop) : Prop := (∀ l, q (z.x l) ∧ ∀ k, q (z.ν l k)) ∧
     (∀ a, q (z.u a) ∧ q (z.v a)) ∧
-  ∀ j f i, q (P.int_matrix_ext_of_mod_mul_vec z j f i)
+  ∀ j f i, q (P.variableAssignment z j f i)
 def CutParameters (W T θ g : ℕ) : Prop := 1 ≤ P.j₁ ∧ P.j₁ ≤ s ∧ r * T + 3 ≤ θ + P.y s ∧
     (∀ f, (P.shape f).IsAdmissible12 W) ∧
   (∀ j, P.G j ≤ g ∧ ∀ k, P.σ j k ≤ g) ∧
@@ -279,7 +279,7 @@ def StageChainWittFiltration (G : ℕ → ℕ → ℕ) : Prop := ∀ m D : ℕ, 
     (∀ a j, weightedColumnBlocks a = some j → P.j₁ ≤ j.val) ∧ ∀ (p : ℕ) [Fact p.Prime], g < p →
     ∀ (K S η : Type) [Field K] [CharP K p] [Infinite K] [Field S] [Algebra K S]
       (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K))
-      (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+      (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
       (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S), (∀ i, (ρ i).totalDegree ≤ g) →
       IsWeightedWittAuxiliary p m K ρ D W θ Q → JacobianMultipleInThickening p m ρ θ g Q → Preliminaries6 p m B (T - 1) Q →
           P.AdmissibleScale z D W T e t →
@@ -287,7 +287,7 @@ def StageChainWittFiltration (G : ℕ → ℕ → ℕ) : Prop := ∀ m D : ℕ, 
       P.allEntriesSatisfy z (WittWeightBound p K (m + 1) w g) → ∀ k ≥ (g + 2) ^ 100, HasStageChain (evalSpace p K (m + 1) w k)
         (positiveFilteredSpan p K (m + 1) k (differenceChartEquations (fun i => (ρ i).map (WittVector.map (algebraMap K S))) z))
         (fun a f => Submodule.span K {(z.β (weightedColumnBlocks a) f).coeff 0 ^ p ^ m} * evalSpace p K (m + 1)
-            (P.int_matrix_ext_of_mod_mul_vec z (weightedColumnBlocks a) f) k) len
+            (P.variableAssignment z (weightedColumnBlocks a) f) k) len
 
 def StageRepresentativeParametrization : Prop := ∀ (s r D W T θ e t g : ℕ) (φ : Type) [Fintype φ] (P : Wiring s r φ)
     (𝓛 : RationalPolynomialData (Fin s) r),
@@ -301,7 +301,7 @@ def StageRepresentativeParametrization : Prop := ∀ (s r D W T θ e t g : ℕ) 
       let q' := fun a : R => q a ∧ ∃ a', a * a' = 1 ∧ q a'
       ∃ z : SystemData2 s r φ R, P.AdmissibleScale z D W T e t ∧ P.HoldsOnWiringData z q' ∧
           q' (eval z.x (jacobianDet9 fun i => subst c (𝓛.ρ i))) ∧
-        P.allEntriesSatisfy z q ∧ (∀ j f, z.β j f = E * evalParamsVars c x (𝒜.β j f) ∧ ∀ i, P.int_matrix_ext_of_mod_mul_vec z j f i =
+        P.allEntriesSatisfy z q ∧ (∀ j f, z.β j f = E * evalParamsVars c x (𝒜.β j f) ∧ ∀ i, P.variableAssignment z j f i =
             E * evalParamsVars c x (𝒜.z j f i)) ∧
         ∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = evalParamsVars c x (𝒜.ρ i)) ∧
     ∀ (F : Type) [Field F] (c : 𝓛.γ → F) (z : SystemData2 s r φ F) (q : F → Prop), P.AdmissibleScale z D W T e t →
@@ -309,7 +309,7 @@ def StageRepresentativeParametrization : Prop := ∀ (s r D W T θ e t g : ℕ) 
       eval z.x (jacobianDet9 fun i => subst c (𝓛.ρ i)) ≠ 0 → P.allEntriesSatisfy z q → ∃ x : ι → F,
           (∀ l, q (x l)) ∧
         evalParamsVars c x 𝒜.D ≠ 0 ∧ (∀ j f, evalParamsVars c x (𝒜.β j f) / evalParamsVars c x 𝒜.D = z.β j f ∧
-          ∀ i, evalParamsVars c x (𝒜.z j f i) / evalParamsVars c x 𝒜.D = P.int_matrix_ext_of_mod_mul_vec z j f i) ∧
+          ∀ i, evalParamsVars c x (𝒜.z j f i) / evalParamsVars c x 𝒜.D = P.variableAssignment z j f i) ∧
         ∀ i, evalParamsVars c x (𝒜.ρ i) = differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i
 
 def LocalRescalingShapeSelection : Prop := ∀ (F ι : Type) [Field F] [NumberField F] [Fintype ι] [Nonempty ι]
@@ -368,7 +368,7 @@ def StageChainFromNoRelation (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F
       (K + 1) ^ K ≤ W →
   r * T + 3 ≤ θ + y → 20 * k * (K + 1) ^ 2 * (2 ^ s * (s + 2).factorial * (y + 12 * (K + 1))) ≤ T →
       W ≤ g → 𝓛.Size2 g →
-  FieldInequalityAt 𝓛 c x V A → G g * (parameterHeight c + fieldConstant2 F) ≤ J → ∑ l, ht (x l) ≤ K * J →
+  IsTangentFrameAt 𝓛 c x V A → G g * (parameterHeight c + fieldConstant2 F) ≤ J → ∑ l, ht (x l) ≤ K * J →
       ¬ hasSmallTangentRelation x V (J / k) →
   ∃ (φ : Type) (_ : Fintype φ) (P : Wiring s r φ), card φ ≤ (W + 2) ^ (4 * K) ∧
       P.CutParameters W T θ (G g) ∧ ∀ e : ℕ,
@@ -376,8 +376,8 @@ def StageChainFromNoRelation (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F
         P.AdmissibleScale z D W T e (G g) ∧
       P.HoldsOnWiringData z (· ≠ 0) ∧ P.allEntriesSatisfy z (ht · ≤ G g * J) ∧
           (∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = 0) ∧
-      (∀ j (w : InfinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (a w) i) ≤ 1) ∧
-          (∀ j (w : FinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (b w) i) ≤ 1) ∧
+      (∀ j (w : InfinitePlace F) i, w (P.variableAssignment z j (a w) i) ≤ 1) ∧
+          (∀ j (w : FinitePlace F) i, w (P.variableAssignment z j (b w) i) ≤ 1) ∧
       ∀ j, (∀ j' : Fin (s + 1), j = some j' → P.j₁ ≤ j'.val) → finrank ℚ F * J ≤
           negLogPlaceSum (z.β j) a b
 
@@ -386,7 +386,7 @@ def mainScaleExponent (K k L s : ℕ) : ℕ := 10 ^ 25 * k * (K + 1) ^ 7 * (2 ^ 
 def SmallTangentRelationExists : Prop := ∀ (F : Type) [Field F] [NumberField F] (K k L s r : ℕ)
     (𝓛 : RationalPolynomialData (Fin s) r) (c : 𝓛.γ → F)
   (x : Fin s ⊕ Fin r → F) V A (J : ℝ), 0 < k → k ≤ 2 ^ L → 0 < s → 0 < r → s + r ≤ K →
-      𝓛.Size2 (2 ^ 2 ^ L) → FieldInequalityAt 𝓛 c x V A →
+      𝓛.Size2 (2 ^ 2 ^ L) → IsTangentFrameAt 𝓛 c x V A →
   (2 ^ 2 ^ mainScaleExponent K k L s : ℕ) * (parameterHeight c + logDegreeDiscScale (2 ^ mainScaleExponent K k L s) F) ≤ J → ∑ l,
       ht (x l) ≤ K * J →
   hasSmallTangentRelation x V (J / k)

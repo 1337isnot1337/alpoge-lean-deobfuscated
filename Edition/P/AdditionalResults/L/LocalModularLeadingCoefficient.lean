@@ -23,9 +23,9 @@ theorem eq_one_or_neg_one_of_sign {p : ℕ} [Fact p.Prime] (M : ModMatrix p) (h 
   grind
 
 theorem hecke_reduction_lift : Loc := by
-  intro O p A _ f _ hValBounds hf P s m δ μ ρ hIntegral Ps cm inj hs lim
+  intro O p A _ f _ hSixLevelInvMem hf P s m δ μ ρ hIntegral Ps cm inj hs lim
   have : Fact (1 < p) := ⟨(Fact.out : p.Prime).one_lt⟩
-  obtain ⟨hTwoUnit, hValAux, -⟩ := inverses_mem_of_six_level_inv_mem hValBounds
+  obtain ⟨hTwoUnit, hValAux, -⟩ := inverses_mem_of_six_level_inv_mem hSixLevelInvMem
   have hControlled : ∀ Q ∈ insert P s, CongruentModPlace O p Q P := Finset.forall_mem_insert .. |>.2
     ⟨⟨by simp, by simp, by simp⟩, fun Q q => (hs Q q).1⟩
   have hC4Mem : ∀ Q ∈ insert P s, Q.c₄ ∈ O := fun Q q => mem_of_sub_mem_nonunits hIntegral (hControlled Q q).1
@@ -33,8 +33,8 @@ theorem hecke_reduction_lift : Loc := by
   have PT := Finset.mem_insert_self P s
   obtain ⟨u, u0, hu⟩ := exists_unit_combination (O := O) (κ := {a : Fin 2 → ZMod p // a ≠ 0})
     (ι := {e : (Fin 2 → ZMod p) → Fin 2 → ZMod p // (∀ a, a ≠ 0 → e a ≠ 0) ∧ ∃ a, a ≠ 0 ∧ e a ≠ a ∧ e a ≠ -a})
-    (fun e a => P.x p (e.1 a) - P.x p a) (fun e a => sub_mem (thetaVar2 hValBounds hIntegral (e.2.1 a a.2)) (thetaVar2 hValBounds hIntegral a.2))
-    fun e => let ⟨a, h, k⟩ := e.2.2; ⟨⟨a, h⟩, torsion_x_sub_not_mem_nonunits hValBounds hIntegral (e.2.1 a h) h k.1 k.2⟩
+    (fun e a => P.x p (e.1 a) - P.x p a) (fun e a => sub_mem (torsion_x_mem hSixLevelInvMem hIntegral (e.2.1 a a.2)) (torsion_x_mem hSixLevelInvMem hIntegral a.2))
+    fun e => let ⟨a, h, k⟩ := e.2.2; ⟨⟨a, h⟩, torsion_x_sub_not_mem_nonunits hSixLevelInvMem hIntegral (e.2.1 a h) h k.1 k.2⟩
   let Φ : SL(2, ℤ) → (SixthRootPoint → ℂ) × (SixthRootPoint → ℂ) := fun g => (fun R => ∑ a, u a * R.x p (inverseTorsionAction g a.1), fun R => f (g • R.τ))
   have hΦ : ∀ g g', inverseTorsionAction (N := p) g = inverseTorsionAction g' → Φ g = Φ g' := fun g g' e => by
     refine Prod.ext (by simp only [Φ, e]) (funext fun R => ?_)
@@ -54,7 +54,7 @@ theorem hecke_reduction_lift : Loc := by
     simpa [this] using (ac 1 (-1)).symm
   have hom : ∀ g, Hom O p 1 (Φ g).1 := fun g => by
     convert Hom.sum2 (s := Finset.univ) fun a _ =>
-      Hom.mul (k := 0) ⟨_, constant_mem_expansion_ring (u0 a), (mul_one _).symm⟩ (hom_torsion_x hValBounds (inverse_torsion_action_ne_zero g a.2)) using 1
+      Hom.mul (k := 0) ⟨_, constant_mem_expansion_ring (u0 a), (mul_one _).symm⟩ (hom_torsion_x hSixLevelInvMem (inverse_torsion_action_ne_zero g a.2)) using 1
     funext R; simp [Φ]
   obtain ⟨⟨n, R, r1, r2⟩, pr⟩ := orbit_polynomial_and_interpolation (O := O) (N := p) s2 Prod.fst
     (fun x h => let ⟨g, e⟩ := (s1 x).1 h; e ▸ hom g) (fun _ _ _ => rfl) ((s1 _).2 ⟨1, rfl⟩)
@@ -64,7 +64,7 @@ theorem hecke_reduction_lift : Loc := by
     exact mem_of_integral_fourier_expansion b a) fun _ _ _ => rfl
   obtain ⟨D, d1, d2⟩ := pr (fun _ => 1) (fun _ _ => one_mem _) fun _ _ _ => rfl
   have hPhiMem : ∀ Q ∈ insert P s, ∀ g, (Φ g).1 Q ∈ O := fun Q q g =>
-    sum_mem fun a _ => mul_mem (u0 a) (thetaVar2 hValBounds (hC4Mem Q q) (inverse_torsion_action_ne_zero g a.2))
+    sum_mem fun a _ => mul_mem (u0 a) (torsion_x_mem hSixLevelInvMem (hC4Mem Q q) (inverse_torsion_action_ne_zero g a.2))
   have un : ∀ Q ∈ insert P s, ∏ x ∈ S.erase (Φ 1), (-(Φ 1).1 P + x.1 Q) ∉ O.nonunits := fun Q q => by
     refine Finset.prod_induction _ (· ∉ O.nonunits) (fun _ _ => mul_not_mem_nonunits2) one_not_mem_nonunits fun x h => ?_
     obtain ⟨ne, h⟩ := Finset.mem_erase.1 h

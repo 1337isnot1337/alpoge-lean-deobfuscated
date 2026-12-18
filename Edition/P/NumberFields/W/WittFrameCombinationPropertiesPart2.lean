@@ -9,8 +9,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
 
@@ -25,7 +25,7 @@ def FrameWeightHomogeneity (ξ : WittFrameCombination W n) : Prop :=
 def FrameGramFormula (ξ : WittFrameCombination W n) (κ : ℝ) : Prop :=
   ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) a b, Uniform2 (fun ω α => Z α ω) → IsFrame2 w →
-    pairing2 (ξ Z w a) (ξ Z w b) = ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b y
+    pairing2 (ξ Z w a) (ξ Z w b) = ∑ x, ∑ y, (a x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b y
 
 def FrameRowRestriction (ξ : WittFrameCombination W n) : Prop :=
   ∀ {A σ τ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [Fintype τ] (Z : A → SampleDomain → ZMod (p ^ n))
@@ -34,7 +34,7 @@ def FrameRowRestriction (ξ : WittFrameCombination W n) : Prop :=
 
 def GaussianLimits (ξ : WittFrameCombination W n) : Prop :=
   ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) a,
-    Uniform2 (fun ω α => Z α ω) → IsFrame2 w → MatchedGenerated (ξ Z w a)
+    Uniform2 (fun ω α => Z α ω) → IsFrame2 w → IsCenteredGaussian (ξ Z w a)
 
 def FrameUnitRowInvariance (ξ : WittFrameCombination W n) : Prop :=
   ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) a
@@ -44,7 +44,7 @@ def FrameUnitRowInvariance (ξ : WittFrameCombination W n) : Prop :=
 def IsInvariantUnderAdmissibleRowAddition (ξ : WittFrameCombination W n) : Prop :=
   ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) a (α γ : σ) (i : ℕ) (χ : ResidueClosureWittVectors p), α ≠ γ → Uniform2 (fun ω α => Z α ω) → IsFrame2 w →
-    (∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m) →
+    (∀ m, tailWeight (fun j => a (α, j)) (m + i) ≤ tailWeight (fun j => a (γ, j)) m) →
     ξ Z (w.updateRow α (w α + ((p : ResidueClosureWittVectors p) ^ i * χ) • w γ)) a = ξ Z w a
 
 def SingleRowDistanceBound (ξ : WittFrameCombination W n) (l : ℝ≥0) : Prop :=

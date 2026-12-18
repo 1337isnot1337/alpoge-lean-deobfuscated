@@ -25,13 +25,13 @@ variable {g M b b' : ℕ} {Y : Set (CoordinateFamily g)}
 theorem coordDual_mono {κ : Type} {P : MvPolynomial κ ℂ} (l : b ≤ b') (h : CoordDual univ b P) : CoordDual univ b' P :=
   ⟨h.1.imp fun _ k => ⟨k.1.trans l, k.2⟩, h.2⟩
 theorem cut_out_mono2 (l : b ≤ b') (h : IsCutOutByThetaEquations univ M b Y) : IsCutOutByThetaEquations univ M b' Y := h.imp fun _ k => ⟨fun P m => coordDual_mono l (k.1 P m), k.2⟩
-theorem definable_inter_zero (h : IsCutOutByThetaEquations univ M b Y) {Θ} (t : CoordDual univ b Θ) : IsCutOutByThetaEquations univ M b {σ ∈ Y | eval (bound_of_combined_polynomial_families M σ) Θ = 0} := by
+theorem definable_inter_zero (h : IsCutOutByThetaEquations univ M b Y) {Θ} (t : CoordDual univ b Θ) : IsCutOutByThetaEquations univ M b {σ ∈ Y | eval (thetaConstantAtLevel M σ) Θ = 0} := by
   obtain ⟨𝒢, a, rfl⟩ := h
   exact ⟨insert Θ 𝒢, forall_mem_insert.2 ⟨t, a⟩, Set.ext fun σ => ⟨fun m => ⟨m.1.1, forall_mem_insert.2 ⟨m.2, m.1.2⟩⟩,
     fun m => ⟨⟨m.1, fun P u => m.2 P (.inr u)⟩, m.2 Θ (.inl rfl)⟩⟩⟩
 theorem closed_of_definable (h : IsCutOutByThetaEquations univ M b Y) : Closed2 (thetaForms M) Y := by
   obtain ⟨𝒢, a, rfl⟩ := h
-  exact ⟨(fun P τ => eval (bound_of_combined_polynomial_families M τ) P) '' 𝒢, image_subset_iff.2 fun P m => let ⟨⟨k, _, u⟩, v⟩ := a P m; ⟨k, P, u, v, rfl⟩,
+  exact ⟨(fun P τ => eval (thetaConstantAtLevel M τ) P) '' 𝒢, image_subset_iff.2 fun P m => let ⟨⟨k, _, u⟩, v⟩ := a P m; ⟨k, P, u, v, rfl⟩,
     Set.ext fun σ => and_congr_right fun _ => by rw [forall_mem_image]⟩
 theorem definable_of_closed (no : F.NoetherianClosedSystem (siegelProof g) (thetaForms M)) (h : Closed2 (thetaForms M) Y) : ∃ b, IsCutOutByThetaEquations univ M b Y := by
   obtain ⟨s, k⟩ := closed_iff_separating.1 h
@@ -40,7 +40,7 @@ theorem definable_of_closed (no : F.NoetherianClosedSystem (siegelProof g) (thet
   refine ⟨b, (l.antisymm fun σ u => by_contra fun n => ?_) ▸ c⟩
   obtain ⟨_, ⟨e, P, p, q, rfl⟩, v, w⟩ := k σ ((closed_iff_separating.1 (closed_of_definable c)).1 u) n
   exact v (m ⟨⟨_, definable_inter_zero (cut_out_mono2 (le_max_left b e) c) ⟨⟨e, le_max_right b e, p⟩, q⟩⟩, fun x y => ⟨l y, w x y⟩⟩ (sep_subset _ _) u).2
-theorem subset_orbit2 (routing_lower_bound : GramDeterminantBounds) (E : Set (CoordinateFamily g)) : E ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) E := fun x u => ⟨1, one_mem _, x, u, (action_one routing_lower_bound x).symm⟩
+theorem subset_orbit2 (routing_lower_bound : GramDeterminantBounds) (E : Set (CoordinateFamily g)) : E ⊆ orbitSet (diagonal_equalizer_stable g M) E := fun x u => ⟨1, one_mem _, x, u, (action_one routing_lower_bound x).symm⟩
 
 theorem derive_level_vanishing_bound (f : GrowthBounds.IsTrivialOn) (alg : LieDomainAlgebraicityAndIrreducibility) : IterationCountBound := fun g M a C S V L _ le unmatched_card_bound_of_mixing s c l o => by
   obtain ⟨-, hMaxEq, hSample, hPeriod, hPeriodAlt⟩ := f.hNSucc _ _ _ (f.hFieldInput _ _ _ _ _ (f.bounded8 g M _ L.1)).1
@@ -67,7 +67,7 @@ theorem derive_level_vanishing_bound (f : GrowthBounds.IsTrivialOn) (alg : LieDo
   exact ⟨t1.subset e, (ncard_le_ncard e t1).trans t2, fun W w => cut_out_mono2 (Nat.le_self_pow (by simp) _) (hOpt W (e w))⟩
 
 theorem exists_subalgebra_eq_orbit_domain (f : GrowthBounds.IsTrivialOn) (locUnif : LocalUniformization) (hTransfer47 : LocalFinitenessAndTranslateLifting) (L : logT g M) {𝔥 : Lie g} {τ} (h : IsAdmissibleExtension 𝔥 τ) (t1 : IsSpecialSet (diagonal_equalizer_stable g M) Y)
-    (t2 : Y ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥)) : ∃ 𝔨 ≤ 𝔥, (domain2 𝔨).Nonempty ∧ Y = relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔨) := by
+    (t2 : Y ⊆ orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥)) : ∃ 𝔨 ≤ 𝔥, (domain2 𝔨).Nonempty ∧ Y = orbitSet (diagonal_equalizer_stable g M) (domain2 𝔨) := by
   have routing_lower_bound := f.hLTwo
   obtain ⟨hSub, hBound, -, ad, -⟩ := (f.hStabilizer g τ).2.1 𝔥 h
   obtain ⟨𝔨, x, hxMem, rfl⟩ := ((f.reduction_spec g M _ L.1).1 Y).1 t1
@@ -94,7 +94,7 @@ end
 open PureShimura2
 open Siegel2 (diagonal_equalizer_stable thetaForms)
 theorem gammaOrbit_frameZeroSet {D : Datum2} {Λ : Subgroup (IntGL D.n)} (hIsAutOfLam : ∀ γ ∈ Λ, IsAut2 D.L D.y₀ γ) {k f} (h : IsForm2 D.L D.y₀ Λ k f) :
-    relfinrank_bounds_of_orbit_card Λ (frameZeroSet D f) = frameZeroSet D f := by
+    orbitSet Λ (frameZeroSet D f) = frameZeroSet D f := by
   have o : ∀ y : Vec2 D.n ℝ, act2 1 y = y := fun y => by simp [act2]
   refine Subset.antisymm ?_ fun y m => ⟨1, one_mem _, y, m, (o y).symm⟩
   rintro _ ⟨γ, l, y, m, rfl⟩
@@ -115,7 +115,7 @@ theorem component_bounds_assembly (f : GrowthBounds.IsTrivialOn) (l1 : Siegel2.c
     let ⟨x, u, o⟩ := periodPoints2 _ _ _ _ _ c D.mem σ h; ⟨x, u, (l1 g).2.1 (hIgnore x u).1.1 h.1 ((hIgnore x u).2.trans o.2.symm)⟩
   have hIsAutOfLam : ∀ γ ∈ Λ, IsAut2 D.L D.y₀ γ := fun γ h => let ⟨_, _, t⟩ := (lam.1 γ).1 h; (((lv D 3).1 γ).1 t.1).1
   have hActInvariant : ∀ γ ∈ Λ, ∀ x ∈ D.X, act2 γ x ∈ D.X := fun γ h x u => (hIsAutOfLam γ h).2.le ⟨x, u, rfl⟩
-  have key : ∀ E ⊆ D.X, restrictedPreimage D.X τ (Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (τ '' E)) = relfinrank_bounds_of_orbit_card Λ E := fun E h => Set.ext fun x => by
+  have key : ∀ E ⊆ D.X, restrictedPreimage D.X τ (Siegel2.orbitSet (diagonal_equalizer_stable g M) (τ '' E)) = orbitSet Λ E := fun E h => Set.ext fun x => by
     constructor
     · rintro ⟨u, δ, d, _, ⟨y, v, rfl⟩, e⟩
       obtain ⟨γ, t⟩ := lam.2 δ d y (h v) x u e
@@ -129,30 +129,30 @@ theorem component_bounds_assembly (f : GrowthBounds.IsTrivialOn) (l1 : Siegel2.c
     fun 𝔨 l U k => Subset.antisymm (image_subset_iff.2 fun x u => (k _ x (hIgnore x u.1)).2 u) fun σ u => by
       obtain ⟨x, v, rfl⟩ := on σ (domain_mono2 l u)
       exact ⟨x, (k _ x (hIgnore x v)).1 u, rfl⟩
-  have hS : Siegel2.IsSpecialSet (diagonal_equalizer_stable g M) (Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2)) := ⟨_, ⟨_, hComp.1⟩, rfl⟩
-  have hTauMem : ∀ x ∈ D.X, τ x ∈ Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2) := fun x u => subset_orbit2 routing_lower_bound _ (hIgnore x u).1
-  have sp : ∀ Y, IsSpecialSet D.L D.y₀ Λ Y ↔ ∃ T, Siegel2.IsSpecialSet (diagonal_equalizer_stable g M) T ∧ T ⊆ Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2) ∧ Y = restrictedPreimage D.X τ T := by
+  have hS : Siegel2.IsSpecialSet (diagonal_equalizer_stable g M) (Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2)) := ⟨_, ⟨_, hComp.1⟩, rfl⟩
+  have hTauMem : ∀ x ∈ D.X, τ x ∈ Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2) := fun x u => subset_orbit2 routing_lower_bound _ (hIgnore x u).1
+  have sp : ∀ Y, IsSpecialSet D.L D.y₀ Λ Y ↔ ∃ T, Siegel2.IsSpecialSet (diagonal_equalizer_stable g M) T ∧ T ⊆ Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2) ∧ Y = restrictedPreimage D.X τ T := by
     refine fun Y => ⟨fun ⟨U, s, n, e⟩ => ?_, fun ⟨T, t1, t2, e⟩ => ?_⟩
     · obtain ⟨𝔨, l, k⟩ := x1 U s
       have i := im 𝔨 l U k
       exact ⟨_, ⟨𝔨, i ▸ n.image τ, rfl⟩, fun _ ⟨s, u, x, v, e⟩ => ⟨s, u, x, domain_mono2 l v, e⟩,
-        e.trans ((key _ (sep_subset _ _)).symm.trans (congrArg (fun E => restrictedPreimage D.X τ (Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) E)) i))⟩
+        e.trans ((key _ (sep_subset _ _)).symm.trans (congrArg (fun E => restrictedPreimage D.X τ (Siegel2.orbitSet (diagonal_equalizer_stable g M) E)) i))⟩
     · obtain ⟨𝔨, l, n, rfl⟩ := exists_subalgebra_eq_orbit_domain f locUnif hTransfer47 L (HermitianTransfer.B.scaleFilter locUnif hComp) t1 t2
       obtain ⟨U, s, k⟩ := hx1 𝔨 l n
       rw [← im 𝔨 l U k] at n e
       exact ⟨U, s, n.of_image, e.trans (key _ (sep_subset _ _))⟩
-  have le : ∀ Z Z', Siegel2.Closed2 (thetaForms M) Z → Siegel2.Closed2 (thetaForms M) Z' → Z ⊆ Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2) →
+  have le : ∀ Z Z', Siegel2.Closed2 (thetaForms M) Z → Siegel2.Closed2 (thetaForms M) Z' → Z ⊆ Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2) →
       restrictedPreimage D.X τ Z ⊆ restrictedPreimage D.X τ Z' → Z ⊆ Z' := fun Z Z' z z' u v σ h => by
     obtain ⟨s, s1, y, theta_mem_projective_cone, rfl⟩ := u h
     obtain ⟨x, t, rfl⟩ := on y theta_mem_projective_cone
     exact (inv Z' z').subset ⟨s, s1, _, (v ⟨t, (inv Z z).subset ⟨s⁻¹, inv_mem s1, _, h, (action_inv_action routing_lower_bound s theta_mem_projective_cone.1).symm⟩⟩).2, rfl⟩
   have cS := closed_iff_separating.1 (s0.1 _ hS).1
-  generalize Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2) = S at *
+  generalize Siegel2.orbitSet (diagonal_equalizer_stable g M) (Siegel2.domain2 c.logHeight2) = S at *
   have mk : ∀ T : Set (Frame2 D.L D.y₀ → ℂ), (∀ f ∈ T, ∃ k, IsForm2 D.L D.y₀ Λ k f) →
-      Siegel2.Closed2 (thetaForms M) {σ ∈ S | ∀ f ∈ T, σ ∈ Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f)} ∧
-      restrictedPreimage D.X τ {σ ∈ S | ∀ f ∈ T, σ ∈ Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f)} =
+      Siegel2.Closed2 (thetaForms M) {σ ∈ S | ∀ f ∈ T, σ ∈ Siegel2.orbitSet (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f)} ∧
+      restrictedPreimage D.X τ {σ ∈ S | ∀ f ∈ T, σ ∈ Siegel2.orbitSet (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f)} =
         {J ∈ hermitianDomain2 D.L D.y₀ | ∀ f ∈ T, ∀ B, IsAdaptedFrame2 D.L D.y₀ J B → f B = 0} := fun T t => by
-    have z : ∀ f ∈ T, restrictedPreimage D.X τ (Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f)) = frameZeroSet D f := fun f u => (t f u).elim fun _ k =>
+    have z : ∀ f ∈ T, restrictedPreimage D.X τ (Siegel2.orbitSet (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f)) = frameZeroSet D f := fun f u => (t f u).elim fun _ k =>
       (key _ (sep_subset _ _)).trans (gammaOrbit_frameZeroSet hIsAutOfLam k)
     refine ⟨closed_iff_separating.2 ⟨(sep_subset _ _).trans cS.1, fun σ u n => ?_⟩, Set.ext fun x => and_congr_right fun u =>
       ⟨fun v f i => ((z f i).le ⟨u, v.2 f i⟩).2, fun v => ⟨hTauMem x u, fun f i => ((z f i).ge ⟨u, v f i⟩).2⟩⟩⟩
@@ -167,7 +167,7 @@ theorem component_bounds_assembly (f : GrowthBounds.IsTrivialOn) (l1 : Siegel2.c
   clear e₀
   obtain ⟨v1, v2⟩ := mk T fun f u => (t f u).imp fun _ k => k.2
   obtain ⟨f1, f2, hUnmatched⟩ := unmatched_card_bound_of_mixing δ _ (sep_subset _ _) ⟨v1, fun Y y s n => by
-    obtain ⟨f, i, j⟩ := not_forall₂.1 fun v : ∀ f ∈ T, Y ⊆ Siegel2.relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f) => n fun σ u => ⟨s u, fun f i => v f i u⟩
+    obtain ⟨f, i, j⟩ := not_forall₂.1 fun v : ∀ f ∈ T, Y ⊆ Siegel2.orbitSet (diagonal_equalizer_stable g M) (τ '' frameZeroSet D f) => n fun σ u => ⟨s u, fun f i => v f i u⟩
     obtain ⟨k, l, q⟩ := t f i
     exact ((off k f q).2 Y y s j).imp fun Θ v => ⟨coordDual_mono (hStepDo l) v.1, v.2.1, fun σ u => v.2.2 σ ⟨u.1, u.2.2 f i⟩⟩⟩
   have i := first_joint_of_inputs (X := D.X) (τ := τ) (approxClosure := Closed2 D.L D.y₀ Λ) (closedPred := Siegel2.Closed2 (thetaForms M)) (S := S) (fun Z z => (definable_of_closed no z).elim fun b k => (hWeights b Z k).imp fun _ u =>

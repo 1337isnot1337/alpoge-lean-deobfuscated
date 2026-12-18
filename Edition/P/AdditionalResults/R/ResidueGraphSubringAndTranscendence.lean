@@ -186,11 +186,11 @@ theorem growthRate (y : κ → L) (i : κ) {n B : ℕ} (μ : Fin n → L) {δ : 
   refine (Submodule.finrank_mono (span_le.2 ?_)).trans ((finrank_range_le_card (R := Ω⟮y i⟯) v).trans (by simp))
   rintro _ ⟨α, rfl⟩
   simpa [d] using l (h α)
-theorem heightConductorBound_of_le_max [Fintype ι] [Nonempty ι] {D : κ → Derivation Ω L L} {O : ValuationSubring L} {m : ℕ} {γ : O.ValueGroup} {g : ι → L} (h : ∀ α, FieldInequalityAt D O m (g α) γ) {f : L}
-    (l : O.valuation f ≤ maxValuation2 O g) : FieldInequalityAt D O m f γ := by
+theorem heightConductorBound_of_le_max [Fintype ι] [Nonempty ι] {D : κ → Derivation Ω L L} {O : ValuationSubring L} {m : ℕ} {γ : O.ValueGroup} {g : ι → L} (h : ∀ α, HasLogJacobianValuationBound D O m (g α) γ) {f : L}
+    (l : O.valuation f ≤ maxValuation2 O g) : HasLogJacobianValuationBound D O m f γ := by
   obtain ⟨α, -, e⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun α => O.valuation (g α)
   exact (h α).imp fun _ p => ⟨p.1, (l.trans_eq e).trans p.2⟩
-theorem generalType_of_growth_bound (level2 : uniformGeneralTypeBound) (hundred_le_lam : boundedCommonFieldExtension) (bound_of_inverse_algebraicity : valuationBoundedSubspaceEstimate) (fin : TaggedSpanBound) [CharZero Ω] [Fintype ι] {y : κ → L} {D : κ → Derivation Ω L L} (f : hFLe3 y D) (x : ι → L) (a C : ℕ)
+theorem generalType_of_growth_bound (level2 : uniformGeneralTypeBound) (hundred_le_lam : boundedCommonFieldExtension) (bound_of_inverse_algebraicity : valuationBoundedSubspaceEstimate) (fin : TaggedSpanBound) [CharZero Ω] [Fintype ι] {y : κ → L} {D : κ → Derivation Ω L L} (f : TranscendenceBasisWithDualDerivations y D) (x : ι → L) (a C : ℕ)
     (H : ∀ J, ∃ m, 0 < m ∧ m ≤ C * (J + 1) ∧ ∃ g : (κ → Fin (J + 1)) → L, LinearIndependent Ω g ∧ ∀ α, TaggedIndex D m (fun O => ht x O ^ a) (g α)) : GeneralType2 Ω L := by
   obtain ⟨δ, d, c, n, μ, hf⟩ := fin Ω L f.fg κ y D f ι x
   obtain ⟨u, u0, l, hl⟩ := level2 Ω L κ ι y x fun _ => f.tb.isAlgebraic_field.1 _

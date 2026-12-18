@@ -116,7 +116,7 @@ theorem sum_option_split (D : σ → Derivation Ω R R) (c : σ → R) (s : Fins
   | insert a s n ih =>
     obtain ⟨δ, h⟩ := ih
     exact ⟨c a • D a + δ, fun g => by simp [Finset.sum_insert n, h]⟩
-theorem normalize_with_positions [CharZero Ω] [Fintype I] [Fintype σ] [DecidableEq σ] (o : Fin r) (n0 : ∀ i, ψ i ≠ 0) (ι : I → R →ₐ[Ω] L) (f : Fin r × Fin r ↪ I)
+theorem derivation_map_eq_zero_of_matrix_action [CharZero Ω] [Fintype I] [Fintype σ] [DecidableEq σ] (o : Fin r) (n0 : ∀ i, ψ i ≠ 0) (ι : I → R →ₐ[Ω] L) (f : Fin r × Fin r ↪ I)
     (scale2 : ∀ (κ : Type) (ω : κ → R), LinearIndependent Ω ω → LinearIndependent Ω fun J : I → κ => ∏ i, ι i (ω (J i)))
     (u u' : σ → Fin r) (D : σ → Derivation Ω R R) (tb : IsTranscendenceBasis Ω fun a => ψ (u a) / ψ (u' a))
     (du : ∀ a b, D a (ψ (u b) / ψ (u' b)) = if a = b then 1 else 0)

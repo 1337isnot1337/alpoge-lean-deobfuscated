@@ -62,7 +62,7 @@ private lemma scaledPoint_mul_eq_half {N n : ℕ} (hn : N = 2 * n) (hN : 0 < N) 
 private lemma norm_theta_translate [Fintype ι] [DecidableEq ι] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {θ : (ι → ℝ) → ℂ}
     (hθ : thetaChar E J θ) (p : ι → ℝ) (d : ι → ℤ) : ‖θ (p + augmentedCoords d)‖ = ‖θ p‖ := by
   have h2 : ‖hIdem4 (logDeriv2 E (augmentedCoords d) p / 2) * θ (p + augmentedCoords d)‖ = ‖θ p‖ := by
-    have e : hIdem4 (logDeriv2 E (augmentedCoords d) p / 2) * θ (p + augmentedCoords d) = shift_invariant_of_le E (augmentedCoords d) θ p := rfl
+    have e : hIdem4 (logDeriv2 E (augmentedCoords d) p / 2) * θ (p + augmentedCoords d) = twistedTranslate E (augmentedCoords d) θ p := rfl
     rcases hθ.remaining_condition d with h' | h' <;> simp [e, h']
   rwa [norm_mul, norm_expTwoPiI2, one_mul] at h2
 
@@ -130,11 +130,11 @@ private lemma mulVec_injective_of_isUnit_det [Fintype ι] [DecidableEq ι] {q : 
 
 private lemma galois_action_on_half_values [Fintype ι] [DecidableEq ι] {E : Matrix ι ι ℤ} {θ : (ι → ℝ) → ℂ} {N n : ℕ}
     (hn : N = 2 * n) (hN : 0 < N) {σ' : ℂ ≃+* ℂ} {u : Matrix ι ι ℤ} {κ : ℂ} {e : ι → ℤ}
-    (hc : ∀ a, σ' (θ (survives N a)) = κ * shift_invariant_of_le E (survives 2 e) θ (survives N (u *ᵥ a))) (a : ι → ℤ) :
+    (hc : ∀ a, σ' (θ (survives N a)) = κ * twistedTranslate E (survives 2 e) θ (survives N (u *ᵥ a))) (a : ι → ℤ) :
     σ' (θ (survives 2 a)) = κ * hIdem4 (logDeriv2 E (survives 2 e) (survives 2 (u *ᵥ a)) / 2) * θ (survives 2 (u *ᵥ a + e)) := by
   have h := hc ((n : ℤ) • a)
   rw [scaledPoint_mul_eq_half hn hN, mulVec_smul, scaledPoint_mul_eq_half hn hN] at h
-  rw [h, shift_invariant_of_le, survives_add]; ring
+  rw [h, twistedTranslate, survives_add]; ring
 
 private lemma norm_scalar_eq_one [Fintype ι] [DecidableEq ι] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ}
     {θ : (ι → ℝ) → ℂ} (hθ : thetaChar E J θ) (hNonzero : ∃ a, θ (survives 2 a) ≠ 0) {u : Matrix ι ι ℤ} {M : ℤ}
@@ -308,14 +308,14 @@ private lemma exists_galois_lift_growth (h0 : ArithmeticComputability) (hAux58 :
   apply Subtype.ext
   simp only [IntermediateField.coe_mul]
   rw [← hσ', hb, (hAux58 ι E J θ hθ).1 N hN]
-  have L1 : σ' (θ (survives N y + survives N x)) = κ * shift_invariant_of_le E (survives 2 e) θ (survives N (u *ᵥ y) + survives N (u *ᵥ x)) := by
+  have L1 : σ' (θ (survives N y + survives N x)) = κ * twistedTranslate E (survives 2 e) θ (survives N (u *ᵥ y) + survives N (u *ᵥ x)) := by
     rw [← survives_add, hc1, mulVec_add, survives_add]
   have hShiftAdd : survives N (u *ᵥ x + (n : ℤ) • e) = survives N (u *ᵥ x) + survives 2 e := by rw [survives_add, scaledPoint_mul_eq_half hn hN]
   have hP : constrainedValue E θ N a b = hIdem4 (logDeriv2 E (survives N x) (survives N y) / 2) * θ (survives N y + survives N x) := by
     rw [hx, hy]; rfl
   change σ' (constrainedValue E θ N a b) = _
   rw [hP, map_mul, hCompSpec, L1, hShiftAdd]
-  simp only [shift_invariant_of_le, pairing_add_left5, pairing_add_right3, add_div, expTwoPiI_add, add_assoc]
+  simp only [twistedTranslate, pairing_add_left5, pairing_add_right3, add_div, expTwoPiI_add, add_assoc]
   ring
 
 end Group

@@ -176,7 +176,7 @@ def doubleCoverPoly : RingSize2 R[X] where
   bounded_mul5 := ν.weighted_poly_size_mul_le
   auxStep5 p q := (ν.weighted_poly_size_add_le p q).trans (by omega)
 
-abbrev importedPlaneHeightTheorem : RingSize2 R[X][Y] := ν.doubleCoverPoly.doubleCoverPoly
+abbrev bivariatePolySize : RingSize2 R[X][Y] := ν.doubleCoverPoly.doubleCoverPoly
 
 theorem polySize_add_le_max (p q : R[X]) : ν.doubleCoverPoly.size (p + q) ≤ max (ν.doubleCoverPoly.size p) (ν.doubleCoverPoly.size q) + 1 :=
   ν.weighted_poly_size_add_le p q
@@ -238,7 +238,7 @@ theorem polySize_map_le (μ : RingSize2 S) (f : R →+* S) (hf : ∀ r, μ.size 
   · rw [e, map_list_sum_monomials]
 
 theorem bivariateSize_map_le (μ : RingSize2 S) (f : R →+* S) (hf : ∀ r, μ.size (f r) ≤ ν.size r) (p : R[X][Y]) :
-    μ.importedPlaneHeightTheorem.size (p.map (mapRingHom f)) ≤ ν.importedPlaneHeightTheorem.size p := by
+    μ.bivariatePolySize.size (p.map (mapRingHom f)) ≤ ν.bivariatePolySize.size p := by
   exact ν.doubleCoverPoly.polySize_map_le μ.doubleCoverPoly (mapRingHom f) (fun r => ν.polySize_map_le μ f hf r) p
 
 section Level
@@ -264,7 +264,7 @@ theorem polySize_le_of_degree_coeff_bound (hp : p.natDegree ≤ G^[i] b) (hc : �
   exact (ν.polySize_le_degree_add_coeff hp hc).trans (hG.val_add_le le_rfl le_rfl)
 
 theorem bivariateSize_le_of_bounds (hu : u.natDegree ≤ G^[i] b) (hu' : ∀ l, (u.coeff l).natDegree ≤ G^[i] b)
-    (hc : ∀ k l, ν.size ((u.coeff l).coeff k) ≤ G^[i] b) : ν.importedPlaneHeightTheorem.size u ≤ G^[i + 2] b := by
+    (hc : ∀ k l, ν.size ((u.coeff l).coeff k) ≤ G^[i] b) : ν.bivariatePolySize.size u ≤ G^[i + 2] b := by
   have hc' : ∀ l, ν.doubleCoverPoly.size (u.coeff l) ≤ G^[i + 1] b := fun l =>
     ν.polySize_le_of_degree_coeff_bound hG (hu' l) fun k => hc k l
   exact (ν.doubleCoverPoly.polySize_le_degree_add_coeff (hG.up hu (Nat.le_succ i)) hc').trans (hG.val_add_le le_rfl le_rfl)
@@ -329,7 +329,7 @@ theorem bounded_comp (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hq : ν.doubl
     ν.doubleCoverPoly.size (p.comp q) ≤ G^[i + 4] b := by
   exact ν.size_eval2_le_iterate hG ν.doubleCoverPoly C ν.polySize_C_le hp hq
 
-theorem bivariateSize_map_C_le (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) : ν.importedPlaneHeightTheorem.size (p.map C) ≤ G^[i] b := by
+theorem bivariateSize_map_C_le (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) : ν.bivariatePolySize.size (p.map C) ≤ G^[i] b := by
   exact hG.up ((ν.polySize_map_le ν.doubleCoverPoly C ν.polySize_C_le p).trans hp) le_rfl
 
 end Level

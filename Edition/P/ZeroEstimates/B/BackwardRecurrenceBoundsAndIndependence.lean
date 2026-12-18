@@ -41,21 +41,21 @@ theorem coordReduce_integerLift_apply {q m : ℕ} (x : ResidueVector D q) (j : D
 
 variable {c : ℝ} (G : ChainGluingData b c)
 
-theorem digit_top_eq_integerLift_Z (ω : SampleDomain) : G.hundred_le_lam G.n ω = lift2 b (G.Z ω) := by
-  simp [ChainGluingData.hundred_le_lam, ChainGluingData.largeRec]
+theorem digit_top_eq_integerLift_Z (ω : SampleDomain) : G.largeRecursionAtLevel G.n ω = lift2 b (G.Z ω) := by
+  simp [ChainGluingData.largeRecursionAtLevel, ChainGluingData.largeRec]
 
 theorem digit_eq_integerLift_coordReduce {k : ℕ} (hk : k < G.n) (ω : SampleDomain) :
-    G.hundred_le_lam k ω = lift2 b (coordReduce b (G.M k) (lift2 b (G.X k ω) + (G.s : 𝓞 L) * G.hundred_le_lam (k + 1) ω)) := by
+    G.largeRecursionAtLevel k ω = lift2 b (coordReduce b (G.M k) (lift2 b (G.X k ω) + (G.s : 𝓞 L) * G.largeRecursionAtLevel (k + 1) ω)) := by
   have h : G.n - k = (G.n - (k + 1)) + 1 := by omega
   have h' : G.n - (G.n - (k + 1) + 1) = k := by omega
-  simp only [ChainGluingData.hundred_le_lam, h, ChainGluingData.largeRec]
+  simp only [ChainGluingData.largeRecursionAtLevel, h, ChainGluingData.largeRec]
   rw [h']
 
 theorem small_top_eq_top (top : SampleDomain → 𝓞 L) : G.small top G.n = top := by
   simp [ChainGluingData.small, ChainGluingData.descendFromTop]
 
 theorem small_eq_integerLift_coordReduce_step (top : SampleDomain → 𝓞 L) {k : ℕ} (hk : k < G.n) (ω : SampleDomain) :
-    G.small top k ω = lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 k) (lift2 b (G.X k ω) + G.π k * G.small top (k + 1) ω)) := by
+    G.small top k ω = lift2 b (coordReduce b (G.stepModulus k) (lift2 b (G.X k ω) + G.π k * G.small top (k + 1) ω)) := by
   have h : G.n - k = (G.n - (k + 1)) + 1 := by omega
   have h' : G.n - (G.n - (k + 1) + 1) = k := by omega
   simp only [ChainGluingData.small, h, ChainGluingData.descendFromTop]
@@ -71,19 +71,19 @@ theorem modulus_eq_step_mul_succ_of_lt {k : ℕ} (hk : k < G.n) : G.M k = G.s * 
   rw [this]
   ring_nf
 
-theorem topModulus_eq_mul_succ (k : ℕ) : G.modulus_eq_step_mul_succ2 k = G.u * G.M (k + 1) := by
-  simp only [ChainGluingData.modulus_eq_step_mul_succ2, ChainGluingData.M, ChainGluingData.u]
+theorem topModulus_eq_mul_succ (k : ℕ) : G.stepModulus k = G.u * G.M (k + 1) := by
+  simp only [ChainGluingData.stepModulus, ChainGluingData.M, ChainGluingData.u]
   rw [← mul_assoc, ← pow_add, Nat.sub_sub]
 
-theorem smallMod_step {k : ℕ} (hk : k + 1 < G.n) : G.modulus_eq_step_mul_succ2 k = G.s * G.modulus_eq_step_mul_succ2 (k + 1) := by
-  simp only [ChainGluingData.modulus_eq_step_mul_succ2, ChainGluingData.s]
+theorem smallMod_step {k : ℕ} (hk : k + 1 < G.n) : G.stepModulus k = G.s * G.stepModulus (k + 1) := by
+  simp only [ChainGluingData.stepModulus, ChainGluingData.s]
   rw [← mul_assoc, ← pow_add]
   have : G.n - k - 1 = G.n - (k + 1) - 1 + 1 := by omega
   rw [this]
   ring_nf
 
-theorem smallMod_last {k : ℕ} (hk : k + 1 = G.n) : G.modulus_eq_step_mul_succ2 k = G.u * G.B₀ := by
-  simp only [ChainGluingData.modulus_eq_step_mul_succ2, ChainGluingData.u]
+theorem smallMod_last {k : ℕ} (hk : k + 1 = G.n) : G.stepModulus k = G.u * G.B₀ := by
+  simp only [ChainGluingData.stepModulus, ChainGluingData.u]
   rw [show G.n - k - 1 = 0 by omega]
   simp
 
@@ -93,7 +93,7 @@ theorem s_eq_base_factor_mul_q0 : G.s = G.u * G.u := by
 
 theorem u_dvd_M (k : ℕ) : G.u ∣ G.M k := Dvd.dvd.mul_left G.hQZeroPowDvdBZero _
 
-theorem step_dvd_topModulus (k : ℕ) : G.s ∣ G.modulus_eq_step_mul_succ2 k := by
+theorem step_dvd_topModulus (k : ℕ) : G.s ∣ G.stepModulus k := by
   rw [topModulus_eq_mul_succ G k, s_eq_base_factor_mul_q0 G]
   exact mul_dvd_mul_left _ (u_dvd_M G _)
 
@@ -102,7 +102,7 @@ theorem u_pos : 0 < G.u := pow_pos G.q₀.2.pos _
 theorem step_pos : 0 < G.s := pow_pos G.q₀.2.pos _
 
 theorem repr_digit_mem_range {k : ℕ} (hk : k ≤ G.n) (ω : SampleDomain) (j : D) :
-    0 ≤ b.repr (G.hundred_le_lam k ω) j ∧ b.repr (G.hundred_le_lam k ω) j < G.M k := by
+    0 ≤ b.repr (G.largeRecursionAtLevel k ω) j ∧ b.repr (G.largeRecursionAtLevel k ω) j < G.M k := by
   rcases Nat.lt_or_ge k G.n with h | h
   · rw [digit_eq_integerLift_coordReduce G h ω, repr_integerLift b]
     exact ⟨by positivity, by exact_mod_cast ZMod.val_lt _⟩
@@ -111,16 +111,16 @@ theorem repr_digit_mem_range {k : ℕ} (hk : k ≤ G.n) (ω : SampleDomain) (j :
     rw [digit_top_eq_integerLift_Z G ω, repr_integerLift b, M_n_eq_B0 G]
     exact ⟨by positivity, by exact_mod_cast ZMod.val_lt _⟩
 
-theorem integerLift_coordReduce_iter {k : ℕ} (hk : k ≤ G.n) (ω : SampleDomain) : lift2 b (coordReduce b (G.M k) (G.hundred_le_lam k ω)) = G.hundred_le_lam k ω :=
+theorem integerLift_coordReduce_iter {k : ℕ} (hk : k ≤ G.n) (ω : SampleDomain) : lift2 b (coordReduce b (G.M k) (G.largeRecursionAtLevel k ω)) = G.largeRecursionAtLevel k ω :=
   integerLift_coordReduce_of_repr_lt fun j => repr_digit_mem_range G hk ω j
 
 theorem repr_iter_eq_coordReduce_val {k : ℕ} (hk : k ≤ G.n) (ω : SampleDomain) (j : D) :
-    b.repr (G.hundred_le_lam k ω) j = ((coordReduce b (G.M k) (G.hundred_le_lam k ω) j).val : ℤ) := by
+    b.repr (G.largeRecursionAtLevel k ω) j = ((coordReduce b (G.M k) (G.largeRecursionAtLevel k ω) j).val : ℤ) := by
   conv_lhs => rw [← integerLift_coordReduce_iter G hk ω]
   rw [repr_integerLift b]
 
 theorem repr_small_mem_range (top : SampleDomain → 𝓞 L) {k : ℕ} (hk : k < G.n) (ω : SampleDomain) (j : D) :
-    0 ≤ b.repr (G.small top k ω) j ∧ b.repr (G.small top k ω) j < G.modulus_eq_step_mul_succ2 k := by
+    0 ≤ b.repr (G.small top k ω) j ∧ b.repr (G.small top k ω) j < G.stepModulus k := by
   rw [small_eq_integerLift_coordReduce_step G top hk ω, repr_integerLift b]
   exact ⟨by positivity, by exact_mod_cast ZMod.val_lt _⟩
 
@@ -143,7 +143,7 @@ theorem descendFromTop_congr_of_tail (top : SampleDomain → 𝓞 L) {j : ℕ} (
     rw [hX (G.n - (j + 1)) le_rfl (by omega), ih (by omega) (fun i hi hi' => hX i (by omega) hi')]
 
 theorem digit_determinedBy_tail {k : ℕ} (hk : k ≤ G.n) :
-    determinedBy (G.hundred_le_lam k) (fun ω => ((fun j : {j : Fin G.n // k ≤ (j : ℕ)} => G.X j ω), G.Z ω)) := by
+    determinedBy (G.largeRecursionAtLevel k) (fun ω => ((fun j : {j : Fin G.n // k ≤ (j : ℕ)} => G.X j ω), G.Z ω)) := by
   intro ω ω' h
   have hX : ∀ j : {j : Fin G.n // k ≤ (j : ℕ)}, G.X j ω = G.X j ω' :=
     fun j => congrFun (congrArg Prod.fst h) j
@@ -203,9 +203,9 @@ theorem tail_determinedBy_erase {k : ℕ} (hk : k < G.n) :
   exact congrFun hX ⟨j.1, fun e => by have := congrArg Fin.val e; simp at this; omega⟩
 
 theorem indep_X_coordReduce_digit_succ {k : ℕ} (hk : k < G.n) :
-    Indep (G.X k) (fun ω => coordReduce b (G.M (k + 1)) (G.hundred_le_lam (k + 1) ω)) :=
+    Indep (G.X k) (fun ω => coordReduce b (G.M (k + 1)) (G.largeRecursionAtLevel (k + 1) ω)) :=
   (indep_X_erase G hk).mono (Locality.factors_through_self _)
-    (modulus_eq_step_mul_succ (Locality.determined_comp (G.hundred_le_lam (k + 1)) (coordReduce b (G.M (k + 1))))
+    (modulus_eq_step_mul_succ (Locality.determined_comp (G.largeRecursionAtLevel (k + 1)) (coordReduce b (G.M (k + 1))))
       (modulus_eq_step_mul_succ (digit_determinedBy_tail G (by omega)) (tail_determinedBy_erase_fst G hk)))
 
 theorem indep_X_small_succ (c₀ : ℤ) {k : ℕ} (hk : k < G.n) : Indep (G.X k) (G.small (G.scaledTop c₀) (k + 1)) :=

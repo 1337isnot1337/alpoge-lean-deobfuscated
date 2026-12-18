@@ -9,7 +9,7 @@ import P.PureShimura.S.SpectralCalculusForQSymmetricMatrices
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Finset
 variable {n : ℕ}
 
@@ -74,4 +74,4 @@ theorem IsPlaneNorm.controlled_approx_of_same_point {Q N} (h : IsPlaneNorm (n :=
   rw [show w * x - 1 - (x - 1) - (w - 1) * (x - 1) = w - 1 by noncomm_ring] at e
   nlinarith [h.sub (w * x - 1) (x - 1), h.mul (w - 1) (x - 1), h.nn (w - 1)]
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

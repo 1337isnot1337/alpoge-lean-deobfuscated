@@ -94,12 +94,12 @@ theorem exists_compatible_morphism {F' : Type} [Field F'] (i : F →+* F') (M' :
     (h : ∀ y, ∃ U A, M.IsAffineChart U A ∧ A.map i ≤ M'.CoordPolynomial y) :
     ∃ π : M'.X ⟶ M.X, IsProper π ∧ point2 M' ≫ π = Spec.map (CommRingCat.ofHom i) ≫ point2 M := by
   have lift (y : M'.X) : ∃ l : Spec (M'.X.presheaf.stalk y) ⟶ M.X,
-      Spec.map (compare_of_coordinate_dependence M' y) ≫ l = Spec.map (CommRingCat.ofHom i) ≫ point2 M := by
+      Spec.map (stalkToField M' y) ≫ l = Spec.map (CommRingCat.ofHom i) ≫ point2 M := by
     obtain ⟨U, A, hU, hA⟩ := h y
     obtain ⟨χ, -, -, hp⟩ := exists_openImmersion_of_chart M hU
-    let e := RingEquiv.ofBijective (compare_of_coordinate_dependence M' y).hom.rangeRestrict
-      ⟨fun a b h => stalkToField_injective M' y (congrArg Subtype.val h), (compare_of_coordinate_dependence M' y).hom.rangeRestrict_surjective⟩
-    let ψ : A →+* (compare_of_coordinate_dependence M' y).hom.range := (i.comp A.subtype).codRestrict _ fun a => (mem_local_ring_iff_exists_stalk_element M').1 (hA ⟨a, a.2, rfl⟩)
+    let e := RingEquiv.ofBijective (stalkToField M' y).hom.rangeRestrict
+      ⟨fun a b h => stalkToField_injective M' y (congrArg Subtype.val h), (stalkToField M' y).hom.rangeRestrict_surjective⟩
+    let ψ : A →+* (stalkToField M' y).hom.range := (i.comp A.subtype).codRestrict _ fun a => (mem_local_ring_iff_exists_stalk_element M').1 (hA ⟨a, a.2, rfl⟩)
     let ψ' : CommRingCat.of A ⟶ M'.X.presheaf.stalk y := CommRingCat.ofHom (e.symm.toRingHom.comp ψ)
     refine ⟨Spec.map ψ' ≫ χ, ?_⟩
     rw [← hp, ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
@@ -107,14 +107,14 @@ theorem exists_compatible_morphism {F' : Type} [Field F'] (i : F →+* F') (M' :
     ext a
     exact congrArg Subtype.val (e.apply_symm_apply (ψ a))
   obtain ⟨p, hp⟩ := lift (genericPoint M'.X)
-  have hl : compare_of_coordinate_dependence M' (genericPoint M'.X) = copyIndex M' := by
-    rw [compare_of_coordinate_dependence, TopCat.Presheaf.stalkSpecializes_refl, Category.id_comp]
+  have hl : stalkToField M' (genericPoint M'.X) = copyIndex M' := by
+    rw [stalkToField, TopCat.Presheaf.stalkSpecializes_refl, Category.id_comp]
   rw [hl] at hp
   have := isDominant_spec_of_injective (copyIndex M') M'.ι.injective
   obtain ⟨π, hπ⟩ := extend2 M'.b M.b p (spec_rat_hom_ext _ _) fun y => by
     obtain ⟨l, hl⟩ := lift y
     refine ⟨l, ext_of_isDominant (Spec.map (copyIndex M')) ?_, spec_rat_hom_ext _ _⟩
-    rw [hp, ← hl, compare_of_coordinate_dependence, Spec.map_comp, Category.assoc]
+    rw [hp, ← hl, stalkToField, Spec.map_comp, Category.assoc]
   have e : π ≫ M.b = M'.b := ext_of_isDominant (point2 M') (spec_rat_hom_ext _ _)
   have : IsProper (π ≫ M.b) := e ▸ inferInstance
   exact ⟨π, .of_comp π M.b, by rw [point2, Category.assoc, hπ, hp]⟩

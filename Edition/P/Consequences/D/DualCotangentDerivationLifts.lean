@@ -29,14 +29,14 @@ theorem exists_dual_cotangent_derivations {k : Type} [Field k] [NumberField k] {
       e (V' j y) = algebraMap _ _ (∑ t, coeffs25 j t * MvPowerSeries.pderiv t Y))
     (hEntrySpec2 : ∀ j a,
       e (Z.tripleForm ω a (V' j)) = algebraMap _ _ (∑ t, coeffs25 j t * formalCotangentEntry ω o w indexedWittVariables a t))
-    (hRatioZero : ∀ j I, V' j (Z.ratio_const_of_sq_eq ω I₀ I) = 0) (P : Fin d → Fin ω.g)
+    (hRatioZero : ∀ j I, V' j (Z.cotangentMinorRatio ω I₀ I) = 0) (P : Fin d → Fin ω.g)
     (hP : MvPowerSeries.constantCoeff
       (Matrix.of fun i j => ∑ t, coeffs25 j t * formalCotangentEntry ω o w indexedWittVariables (P i) t).det ≠ 0) :
     ∃ (V : Fin d → Derivation ℚ Z.K Z.K) (coeffs26 : Fin d → T → MvPowerSeries T F),
       (∀ j t, IsRegularFraction x w (coeffs26 j t)) ∧
       (∀ j (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
         e (V j y) = algebraMap _ _ (∑ t, coeffs26 j t * MvPowerSeries.pderiv t Y)) ∧
-      (∀ j I, V j (Z.ratio_const_of_sq_eq ω I₀ I) = 0) ∧ ∀ i j, Z.tripleForm ω (P i) (V j) = if i = j then 1 else 0 := by
+      (∀ j I, V j (Z.cotangentMinorRatio ω I₀ I) = 0) ∧ ∀ i j, Z.tripleForm ω (P i) (V j) = if i = j then 1 else 0 := by
   classical
   set N : Matrix (Fin d) (Fin d) Z.K := Matrix.of fun i j => Z.tripleForm ω (P i) (V' j)
   set M : Matrix (Fin d) (Fin d) (MvPowerSeries T F) :=

@@ -7,7 +7,7 @@ import P.PureShimura.A.AdicCompletenessAndPowerSeriesDivision
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.LatticeModel.hVolumeBound
+namespace PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts
 open MvPowerSeries
 
 theorem torsion_bound_of_projection_inputs : UniversalLiftExists := fun p A _ φ h hp hProjInput hProjBound => by
@@ -91,4 +91,4 @@ theorem torsion_bound_of_projection_inputs : UniversalLiftExists := fun p A _ φ
       rw [map_mul, map_mul, map_natCast, map_pow, q, ← w]; ring)
     exact ⟨t + k, h ^ t * b, by rw [pow_add, mul_assoc, y, mul_left_comm]⟩
 
-end PureShimura2.LatticeModel.hVolumeBound
+end PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts

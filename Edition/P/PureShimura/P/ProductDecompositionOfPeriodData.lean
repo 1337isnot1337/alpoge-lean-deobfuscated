@@ -12,12 +12,12 @@ noncomputable section
 namespace PureShimura2.FiniteCoords
 open Matrix Set PureShimura2.HasLocalProductExpansion PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace Module
 open Siegel4.FiniteIndexZilberPink (closed_iff2 subset_of_closed3)
-variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {x : Vec2 D.n ℝ} {y : Vec2 D'.n ℝ} {G : ShiftedBaseIndex E.n}
+variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {x : Vec2 D.n ℝ} {y : Vec2 D'.n ℝ} {G : RationalSubspace E.n}
 
 variable (e) in
-def firstProjectionSubspace (G : ShiftedBaseIndex E.n) : ShiftedBaseIndex D.n := (G.comap (concatLinear ℚ e)).map (LinearMap.fst ℚ _ _)
+def firstProjectionSubspace (G : RationalSubspace E.n) : RationalSubspace D.n := (G.comap (concatLinear ℚ e)).map (LinearMap.fst ℚ _ _)
 variable (e) in
-def tensor2 (G : ShiftedBaseIndex E.n) : ShiftedBaseIndex D'.n := (G.comap (concatLinear ℚ e)).comap (LinearMap.inr ℚ _ _)
+def tensor2 (G : RationalSubspace E.n) : RationalSubspace D'.n := (G.comap (concatLinear ℚ e)).comap (LinearMap.inr ℚ _ _)
 theorem mem_firstProjection_iff {a} : a ∈ firstProjectionSubspace e G ↔ ∃ b, hJT e a b ∈ G := ⟨fun ⟨p, u, k⟩ => ⟨p.2, k ▸ u⟩, fun ⟨b, u⟩ => ⟨(a, b), u, rfl⟩⟩
 theorem mem_secondSlice_iff {b} : b ∈ tensor2 e G ↔ hJT e 0 b ∈ G := Iff.rfl
 theorem linearMap_comp_append (φ : ℝ →ₗ[ℚ] ℚ) : φ ∘ hJT e x y = hJT e (φ ∘ x) (φ ∘ y) := map_concat_comp x y φ
@@ -47,7 +47,7 @@ include h
 theorem admissible_firstProj (a : E.IsAdmissibleExtension G (hJT e x y)) : D.IsAdmissibleExtension (firstProjectionSubspace e G) x :=
   ⟨((concat_mem_domain_iff h x y).1 a.1).1, fun _ u _ v => let ⟨_, u⟩ := mem_firstProjection_iff.1 u; let ⟨_, v⟩ := mem_firstProjection_iff.1 v
     mem_firstProjection_iff.2 ⟨_, (congrArg (· ∈ G) (ad_concat_mulVec h _ _ _ _)).mp (a.2.1 _ u _ v)⟩, mem_realSpan_firstProj_iff.2 ⟨y, a.2.2⟩⟩
-theorem secondSlice_fiber_eq (a : E.IsAdmissibleExtension G (hJT e x y)) : D'.TorsionMatrixCompatibility (tensor2 e G) y ∧ certificateBoxes e x (E.scheme_bound_of_auxiliary_inputs G (hJT e x y)) = D'.scheme_bound_of_auxiliary_inputs (tensor2 e G) y := by
+theorem secondSlice_fiber_eq (a : E.IsAdmissibleExtension G (hJT e x y)) : D'.TorsionMatrixCompatibility (tensor2 e G) y ∧ certificateBoxes e x (E.subspaceSlice G (hJT e x y)) = D'.subspaceSlice (tensor2 e G) y := by
   obtain ⟨b, c⟩ := (concat_mem_domain_iff h x y).1 a.1
   refine ⟨⟨c, fun s u t v => ?_, fun s u => mem_realSpan_secondSlice_iff.2 ?_⟩, Set.ext fun t => and_congr ((concat_mem_domain_iff h x t).trans (and_iff_right b)) ?_⟩
   · have := a.2.1 _ (mem_secondSlice_iff.1 u) _ (mem_secondSlice_iff.1 v)
@@ -121,9 +121,9 @@ theorem closed_fiber_slice (w : Siegel2.F.Closed2 E.X 𝓖 W) (u : x ∈ D.X) : 
   · have := b.inv2 w ((g _).2 ⟨1, one_mem _, β, m, rfl⟩) t
     rwa [action_pair_concat, arithmeticAction_one_apply] at this
 theorem change_support_weight_bound (s : IsSpecialSet E.L E.y₀ Δ W) (f : Siegel2.F.Subvariety2 D'.X 𝓕' V) (l : V ⊆ certificateBoxes e x W) (u : y ∈ V) :
-    ∃ G, E.IsAdmissibleExtension G (hJT e x y) ∧ W = relfinrank_bounds_of_orbit_card Δ (E.scheme_bound_of_auxiliary_inputs G (hJT e x y)) ∧ V ⊆ relfinrank_bounds_of_orbit_card Γ' (D'.scheme_bound_of_auxiliary_inputs (tensor2 e G) y) := by
+    ∃ G, E.IsAdmissibleExtension G (hJT e x y) ∧ W = orbitSet Δ (E.subspaceSlice G (hJT e x y)) ∧ V ⊆ orbitSet Γ' (D'.subspaceSlice (tensor2 e G) y) := by
   obtain ⟨_, ⟨G, ⟨t, m, k⟩, rfl⟩, z⟩ := a'.gen V f _ ((to_countable {G | ∃ t, E.IsAdmissibleExtension G (hJT e x t) ∧
-    W = relfinrank_bounds_of_orbit_card Δ (E.scheme_bound_of_auxiliary_inputs G (hJT e x t))}).image fun G => relfinrank_bounds_of_orbit_card Γ' (certificateBoxes e x (domain2 E.L E.y₀ G))) (by
+    W = orbitSet Δ (E.subspaceSlice G (hJT e x t))}).image fun G => orbitSet Γ' (certificateBoxes e x (domain2 E.L E.y₀ G))) (by
       rintro _ ⟨G, ⟨t, m, -⟩, rfl⟩
       simp only [(admissible_compatible_and_domain_eq m).2, (secondSlice_fiber_eq h m).2]
       exact (a'.finite_orbit_dim_eq _ _ (secondSlice_fiber_eq h m).1).1.1) fun t w =>

@@ -15,11 +15,11 @@ def PointMorphisms : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (k :
   ∑ ℓ ∈ s, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ ≤ DegreeBound3 d E
 
 def hTwoLeC : Prop := ∀ (A : ArithmeticModel) (k : ℕ) (E : IntegralSupportData A k) (s : ℤ) (j : ℕ), 2 ≤ k → E.IsAdapted ((s : ℚ), 1) →
-  E.product_le_sections (j + 1) ≤ commutant_bound_of_pow_sub (LocalModels.symPowMatrix !![1, -s; 0, 1] (j + 1))
+  E.sectionSubmodule (j + 1) ≤ mapIntMatrix (LocalModels.symPowMatrix !![1, -s; 0, 1] (j + 1))
     (LocalModels.productSub fun i : Fin (j + 1) => (E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - (i : ℕ) * k))
 
 def FieldEmbeddingTransfer : Prop := ∀ (A : ArithmeticModel) (k : ℕ) (E : IntegralSupportData A k) (ℓ : Nat.Primes) (s : ℤ) (j : ℕ), 2 ≤ k → s ≠ 0 → E.IsAdapted ((s : ℚ), 1) →
-  (A.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤
+  (A.placeImage ℓ (E.sectionSubmodule (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤
     (A.pl ℓ).T.scale2 (((E.degree2 : ℝ) - j) / k * padicValInt ℓ s)
       ((A.pl ℓ).lubMap ((padicValInt ℓ s : ℝ≥0) • (k : ℝ≥0)⁻¹ • E.eval2 ((s : ℚ), 1))).pt.1
 
@@ -40,7 +40,7 @@ def ValuativeCertificate : Prop := ∀ (A : ArithmeticModel) (k : ℕ) (E : Inte
   E.IsAdapted (0, 1) → E.IsAdapted ((s : ℚ), 1) →
   (A.pl ℓ).T.rel (A.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j)))
     ((A.pl ℓ).T.joinShiftedUnit ((G : ℝ) * padicValInt ℓ u) (A.placeImage ℓ ((E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - G * k)))) ≤
-    A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))
+    A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSubmodule (j + 1))
 
 def growthStatement : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (k : ℕ) (E : IntegralSupportData A k) (s : ℤ) (u G L : ℕ) (a₀ : ℤ), 2 ≤ k → s ≠ 0 →
   (u : ℤ) ∣ s → E.IsAdapted (0, 1) → E.IsAdapted ((s : ℚ), 1) → 0 < L → ∃ a : ℤ, a₀ < a ∧ a ≤ a₀ + L ∧
@@ -68,11 +68,11 @@ def ValuationMatrixBounds : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory 
 
 def StepDescentProperty : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ),
   (A.pl q).volume3 n = 0 → A.isFiniteBasic y → LocalModels.IsIntegerStep y R → 0 < L →
-  A.isFiniteBasic (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧ LocalModels.IsIntegerStep (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) (R + L) ∧
-  d.D (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ≤ d.D y ∧ norm2 (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧
-  (∀ P, A.restrictValue P (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) = EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (A.restrictValue P y)) ∧
+  A.isFiniteBasic (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧ LocalModels.IsIntegerStep (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) (R + L) ∧
+  d.D (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ≤ d.D y ∧ norm2 (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧
+  (∀ P, A.restrictValue P (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) = GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (A.restrictValue P y)) ∧
   ∃ c : ℤ, a < c ∧ c ≤ a + L ∧
-    localFiltrationValue d q n (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) - localFiltrationValue d q n y ≤ L * constrainedValue d q n (y.step c)
+    localFiltrationValue d q n (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) - localFiltrationValue d q n y ≤ L * constrainedValue d q n (y.step c)
 
 def relationAxioms : Prop := ∀ (A : ArithmeticModel) (_ : DegreeTheory A) (q : Nat.Primes) (U U' : A.M.Sub Unit), A.Generated U → A.Generated U' →
   (∀ (m : ℕ) (φ φ' : ℝ), 0 ≤ φ → φ ≤ φ' → Preliminaries.weightedShiftedRelation A m φ U U' ≤ Preliminaries.weightedShiftedRelation A m φ' U U') ∧

@@ -13,9 +13,9 @@ noncomputable section
 namespace PureShimura2.hwLe
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius.P PureShimura2.Lattice3 PureShimura2.Lattice3.Q PureShimura2.normProduct.RealRootApproximation
 open PureShimura2.LinearGroup hiding k
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 translateWitt criterion_of_coordinate_denominators)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace translateWitt ratMatrixToComplex)
 open LT.A (ofReal_injective2 ofReal_ad_mulVec bracket_apply)
-variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {δ : SquareMatrix D.n ℚ}
+variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ}
 
 theorem hScaledFixed2 {a : ℂ} (h : IsAlgebraic ℚ a) : HasBoundedProjectiveCoords fun p v => a ∈ v.V ∧ ∀ σ : ℂ ≃+* ℂ, (∀ x, IsAlgebraic ℚ x → (σ x ∈ v.V ↔ x ∈ v.V)) →
     v.V.valuation (a ^ p - a) < 1 → σ a = a := by
@@ -38,24 +38,24 @@ theorem fixed_of_preserves_algebraic_valuation (K : TriBits) [FiniteDimensional 
       ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (Module.finBasis ℚ K i)).algHom K.val)))) fun _ _ _ ⟨s, h⟩ σ k a r =>
   LinearMap.congr_fun ((Module.finBasis ℚ K).ext (f₁ := (σ.toRingHom.toRatAlgHom.comp K.val).toLinearMap) (f₂ := K.val.toLinearMap)
     fun i => (h i).2 σ k (s _ (Module.finBasis ℚ K i).2 (h i).1)) ⟨a, r⟩
-theorem commute_of_kernel_commuting (b : ContainsSpecialLinear2 D c 𝔱) {A A' : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, A *ᵥ a = 0 ∧ A * ad D.L ℚ a = ad D.L ℚ a * A)
+theorem commute_of_kernel_commuting (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) {A A' : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, A *ᵥ a = 0 ∧ A * ad D.L ℚ a = ad D.L ℚ a * A)
     (h' : ∀ a ∈ 𝔱, A' *ᵥ a = 0 ∧ A' * ad D.L ℚ a = ad D.L ℚ a * A') : A * A' = A' * A := by
   obtain ⟨I, _, β, χ, e, s⟩ := TorusWeightDecomposition.exists_simultaneous_eigenbasis b.1 b.2.1
-  have k : ∀ A : SquareMatrix D.n ℚ, (∀ a ∈ 𝔱, A *ᵥ a = 0 ∧ A * ad D.L ℚ a = ad D.L ℚ a * A) → ∀ j, ∃ r : ℂ, r • β j = criterion_of_coordinate_denominators A *ᵥ β j := fun A h j =>
-    (s j).elim (fun z => ⟨0, (zero_smul _ _).trans (.symm ((degreeBlock_le_iff2 (V := LinearMap.ker (criterion_of_coordinate_denominators A).mulVecLin)).2 (fun u d => funext fun i =>
+  have k : ∀ A : SquareMatrix D.n ℚ, (∀ a ∈ 𝔱, A *ᵥ a = 0 ∧ A * ad D.L ℚ a = ad D.L ℚ a * A) → ∀ j, ∃ r : ℂ, r • β j = ratMatrixToComplex A *ᵥ β j := fun A h j =>
+    (s j).elim (fun z => ⟨0, (zero_smul _ _).trans (.symm ((degreeBlock_le_iff2 (V := LinearMap.ker (ratMatrixToComplex A).mulVecLin)).2 (fun u d => funext fun i =>
       (RingHom.map_mulVec (Rat.castHom ℂ) A u i).symm.trans (by simp [(h u d).1])) z))⟩) fun z => Submodule.mem_span_singleton.1
     (LT.mem_of_basis_support_mem β fun l d => by_contra fun q => (z l fun o => q (o ▸ Submodule.mem_span_singleton_self _)).elim fun t g =>
       g (TorusWeightDecomposition.eigenvalue_eq_of_repr_ne_zero β (e t) (by
         rw [← mulVec_smul, ← e, bracket_apply, bracket_apply, mulVec_mulVec, mulVec_mulVec]
-        exact congrArg (· *ᵥ β j) ((degreeBlock_le_iff2 (V := LinearMap.eqLocus (LinearMap.mulRight ℂ (criterion_of_coordinate_denominators A) ∘ₗ adLinear D.L ℂ)
-          (LinearMap.mulLeft ℂ (criterion_of_coordinate_denominators A) ∘ₗ adLinear D.L ℂ))).2 (fun u d => show ad D.L ℂ _ * criterion_of_coordinate_denominators A = criterion_of_coordinate_denominators A * ad D.L ℂ _ by
-            rw [show ad D.L ℂ (LT.A.criterion_of_coordinate_denominators u) = criterion_of_coordinate_denominators (ad D.L ℚ u) from (adjoint_map_ringHom D.L (Rat.castHom ℂ) u).symm, ← rat_cast_int_matrix_mulVec, ← rat_cast_int_matrix_mulVec, (h u d).2]) t.2)) d).symm)
+        exact congrArg (· *ᵥ β j) ((degreeBlock_le_iff2 (V := LinearMap.eqLocus (LinearMap.mulRight ℂ (ratMatrixToComplex A) ∘ₗ adLinear D.L ℂ)
+          (LinearMap.mulLeft ℂ (ratMatrixToComplex A) ∘ₗ adLinear D.L ℂ))).2 (fun u d => show ad D.L ℂ _ * ratMatrixToComplex A = ratMatrixToComplex A * ad D.L ℂ _ by
+            rw [show ad D.L ℂ (LT.A.ratVecToComplex u) = ratMatrixToComplex (ad D.L ℚ u) from (adjoint_map_ringHom D.L (Rat.castHom ℂ) u).symm, ← rat_cast_int_matrix_mulVec, ← rat_cast_int_matrix_mulVec, (h u d).2]) t.2)) d).symm)
   refine Matrix.map_injective (Rat.cast_injective (α := ℂ)) (toLin'.injective (β.ext fun j => ?_))
   obtain ⟨r, q⟩ := k A h j
   obtain ⟨r', q'⟩ := k A' h' j
   simp only [toLin'_apply, rat_cast_int_matrix_mulVec, ← mulVec_mulVec, ← q, ← q', mulVec_smul, smul_comm r r']
-theorem galois_matrix_commutes_of_fixes_torus (hStabilizer2 : StabilizerFixesCentralizerModLevel) (b : ContainsSpecialLinear2 D c 𝔱) {C : D.ThetaFamilyData} {σ u} (n : C.GaloisCompatibleData σ c c u) (h : D.Hom D δ) (k : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
-    smooth_hypersurfaces_result u * mul_le_shifted_ack_pow δ = mul_le_shifted_ack_pow δ * smooth_hypersurfaces_result u := by
+theorem galois_matrix_commutes_of_fixes_torus (hStabilizer2 : StabilizerFixesCentralizerModLevel) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) {C : D.ThetaFamilyData} {σ u} (n : C.GaloisCompatibleData σ c c u) (h : D.Hom D δ) (k : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
+    smooth_hypersurfaces_result u * ratMatrixToAlgebra δ = ratMatrixToAlgebra δ * smooth_hypersurfaces_result u := by
   obtain ⟨u', w, -⟩ := (inverse_matching_holds D (correspondenceOfDatum C) σ _ _ u n).1
   have f : ∀ a ∈ 𝔱, smooth_hypersurfaces_result u *ᵥ auxWidth a = auxWidth a := fun a r => (transports_iff_limMatrix w.c).1 (by
     obtain ⟨d, A, -, p, e, -⟩ := exists_common_denominator_vec a a
@@ -63,10 +63,10 @@ theorem galois_matrix_commutes_of_fixes_torus (hStabilizer2 : StabilizerFixesCen
       (cast_mem_complexSpan_iff.2 (e ▸ 𝔱.smul_mem _ r))).trans (funext fun _ => rfl)))) N i l⟩)
   have hRatLinear : ∀ (φ : firstCoordsSubmodule →ₗ[ℚ] ℚ) (x : firstCoordsSubmodule) (q : ℚ), φ (x * algebraMap ℚ firstCoordsSubmodule q) = φ x * q := fun φ x q => by
     rw [mul_comm, ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
-  have l : ∀ (φ : firstCoordsSubmodule →ₗ[ℚ] ℚ) (g : SquareMatrix D.n firstCoordsSubmodule) (A : SquareMatrix D.n ℚ), (g * mul_le_shifted_ack_pow A).map φ = g.map φ * A ∧ (mul_le_shifted_ack_pow A * g).map φ = A * g.map φ :=
-    fun φ g A => ⟨Matrix.ext fun i j => by simp [mul_apply, mul_le_shifted_ack_pow, hRatLinear],
-      Matrix.ext fun i j => by simp [mul_apply, mul_le_shifted_ack_pow, ← Algebra.smul_def]⟩
-  suffices (smooth_hypersurfaces_result u - 1) * mul_le_shifted_ack_pow (δ - 1) = mul_le_shifted_ack_pow (δ - 1) * (smooth_hypersurfaces_result u - 1) by
+  have l : ∀ (φ : firstCoordsSubmodule →ₗ[ℚ] ℚ) (g : SquareMatrix D.n firstCoordsSubmodule) (A : SquareMatrix D.n ℚ), (g * ratMatrixToAlgebra A).map φ = g.map φ * A ∧ (ratMatrixToAlgebra A * g).map φ = A * g.map φ :=
+    fun φ g A => ⟨Matrix.ext fun i j => by simp [mul_apply, ratMatrixToAlgebra, hRatLinear],
+      Matrix.ext fun i j => by simp [mul_apply, ratMatrixToAlgebra, ← Algebra.smul_def]⟩
+  suffices (smooth_hypersurfaces_result u - 1) * ratMatrixToAlgebra (δ - 1) = ratMatrixToAlgebra (δ - 1) * (smooth_hypersurfaces_result u - 1) by
     rw [map_sub, ratEmbed_one] at this
     exact sub_eq_zero.1 (.trans (by noncomm_ring) (sub_eq_zero.2 this))
   refine Matrix.ext fun i j => sub_eq_zero.1 ((Module.forall_dual_apply_eq_zero_iff ℚ _).1 fun φ => (map_sub φ _ _).trans (sub_eq_zero.2
@@ -101,8 +101,8 @@ theorem degree_closure_realization : ProjectorRealizationFromExt := by
   rw [ratCongr_iff_limMatrix_intertwines (action_entry_compatible n) (action_entry_compatible n'')] at li
   simp only [limMatrix_mul, preservesLie_complexify] at e₁ e₂
   refine ⟨γ₁, g₁, γ₂, g₂, injective_restrict ?_⟩
-  rw [← mul_one (mul_le_shifted_ack_pow β), ← w'.i, ← mul_assoc, ← li, ratEmbed_mul, ratEmbed_mul, ratEmbed_mul, ratEmbed_mul, ← mul_assoc (smooth_hypersurfaces_result u''), e₂, mul_assoc, mul_assoc,
-    mul_assoc, ← mul_assoc (smooth_hypersurfaces_result r), l, e₁, mul_assoc, mul_assoc, mul_assoc, ← mul_assoc (mul_le_shifted_ack_pow (queryKey γ⁻¹.1)), ← ratEmbed_mul, (castMatrix_inv_mul_and_mul_inv γ).1, ratEmbed_one,
+  rw [← mul_one (ratMatrixToAlgebra β), ← w'.i, ← mul_assoc, ← li, ratEmbed_mul, ratEmbed_mul, ratEmbed_mul, ratEmbed_mul, ← mul_assoc (smooth_hypersurfaces_result u''), e₂, mul_assoc, mul_assoc,
+    mul_assoc, ← mul_assoc (smooth_hypersurfaces_result r), l, e₁, mul_assoc, mul_assoc, mul_assoc, ← mul_assoc (ratMatrixToAlgebra (queryKey γ⁻¹.1)), ← ratEmbed_mul, (castMatrix_inv_mul_and_mul_inv γ).1, ratEmbed_one,
     one_mul, w'.i, mul_one]
 
 end PureShimura2.hwLe

@@ -46,7 +46,7 @@ def LocalPolynomialData.SplittingData.AdmissibleScale (T : LocalFrame R η ζ A 
   T.s = S.s ∧ T.vp = χ 𝒞.vp ∧ T.β = χ 𝒞.β ∧
     (∀ i σ, T.exceptionRateNNReal i σ = (𝒞.θ i).eval₂ χ (S.ρ i σ) ∧ T.ep' i σ = (𝒞.e' i).eval₂ χ (S.ρ i σ) ∧
       χ 𝒞.D * T.z i σ = (𝒞.extraSets i).eval₂ χ (S.ρ i σ)) ∧
-    ∀ a, T.f670928 a = 𝒞.e.eval₂ χ (S.Θ a) ∧ χ 𝒞.D * T.be a = 𝒞.be.eval₂ χ (S.Θ a) ∧
+    ∀ a, T.pointScale a = 𝒞.e.eval₂ χ (S.Θ a) ∧ χ 𝒞.D * T.be a = 𝒞.be.eval₂ χ (S.Θ a) ∧
       ∀ j, χ 𝒞.D * T.y j a = (𝒞.y j).eval₂ χ (S.Θ a)
 
 def LocalPolynomialData.SplittingData.GeneralPosition2 (k₂ : ℕ) : Prop :=

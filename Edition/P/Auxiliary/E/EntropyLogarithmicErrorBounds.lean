@@ -12,7 +12,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem binEntropy_inv_le_log_add_one_div {J : ℝ} (hIndexJ : 1 < J) : Real.binEntropy (1 / J) ≤ (Real.log J + 1) / J := by
@@ -61,11 +61,11 @@ variable {R : GrowthScale} (S : FinitePlace2 R)
 include S in
 theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ c)
     (hq : ∀ᶠ i in (R.U : Filter ℕ), Real.log (q i) ≤ c * Real.log (R.J i)) : ∀ᶠ i in (R.U : Filter ℕ),
-    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) ∧
-    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) * √(Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) := by
+    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) ≤ √(1 / R.twentiethRoot i) ∧
+    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) * √(Real.log (q i)) ≤ √(1 / R.twentiethRoot i) := by
   set K := 21 + 60 * c
   filter_upwards [R.eventually_le_twentieth_root (2 + K + 20 * c * K), R.eventually_twentieth_root_identities, hq] with i ht hIndexJ hq5
-  set t := R.encoding_of_combined_input i
+  set t := R.twentiethRoot i
   have hK : 0 ≤ K := by positivity
   have t1 : 1 ≤ t := by nlinarith
   have t0 : 0 < t := one_pos.trans_le t1
@@ -110,9 +110,9 @@ theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ 
         _ = t ^ 20 := by ring
         _ = 1 * t ^ 20 := (one_mul _).symm
 
-theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.GrowthScale.tendsto_sqrt_inv_twentieth_root (R : GrowthScale) :
-    Tendsto (fun i => √(1 / R.encoding_of_combined_input i)) (R.U : Filter ℕ) (𝓝 0) := by
-  have ht : Tendsto R.encoding_of_combined_input (R.U : Filter ℕ) atTop := tendsto_atTop.2 R.eventually_le_twentieth_root
+theorem _root_.AuxiliaryTheory.GrowthScaleModels.GrowthScale.tendsto_sqrt_inv_twentieth_root (R : GrowthScale) :
+    Tendsto (fun i => √(1 / R.twentiethRoot i)) (R.U : Filter ℕ) (𝓝 0) := by
+  have ht : Tendsto R.twentiethRoot (R.U : Filter ℕ) atTop := tendsto_atTop.2 R.eventually_le_twentieth_root
   have h := (Real.continuous_sqrt.tendsto 0).comp (tendsto_inv_atTop_zero.comp ht)
   simpa only [Function.comp_def, one_div, Real.sqrt_zero] using h
 
@@ -129,4 +129,4 @@ theorem ControlledApprox.tendsto_scaled_norm {S : FinitePlace2 R} {w w' : S.Prim
   simpa using hs.add hdiff
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

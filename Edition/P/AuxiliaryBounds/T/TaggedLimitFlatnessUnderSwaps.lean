@@ -103,7 +103,7 @@ private theorem survives_pairShear_mul_swap (i : ℕ) : basisImage (pairShear p 
     (survives_shear_to_base i).2.2 1 (by omega) (by omega), fun l a b c d => by
       rw [survives_mul, (survives_swapBaseWithPair i).2.2.2.2 l a b c d]
       exact (survives_shear_to_base i).2.2 l c d⟩
-variable [W.IsDense] {O : GrowthLiftData D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G) {u Φ : W.M.F}
+variable [W.IsDense] {O : GrowthLiftData D η l G} (h : WindowBounds p η l) (hG : Good D η l j G) {u Φ : W.M.F}
 omit h hG in
 theorem HasTaggedMatrixLimit.outputNode (hΦ : HasTaggedMatrixLimit O u Φ) : InFixedPolar Φ := by
   obtain ⟨Ξ, hXiSpec, R⟩ := exists_shearReductionData W j 2
@@ -270,7 +270,7 @@ theorem HasTaggedMatrixLimit.perm_apply_eq_of_fixes_torsion (hΦ : HasTaggedMatr
   have hRenamingAux : ∀ (δ : RenamingGroup) (I : Finset CoordSlot), Renaming δ.1 I →
       Disjoint (pairDigitIndices p j (2 * m + 2) (2 * m + 3)) I →
       ∀ (g : LinearGroup p j) {y : W.M.F}, (pairExpansion g 0 1).On2 y →
-      (pairExpansion g 0 1).cast_val_of_dvd = agreeOff (pairDigitIndices p j (2 * m + 2) (2 * m + 3)) →
+      (pairExpansion g 0 1).offBlockPartition = agreeOff (pairDigitIndices p j (2 * m + 2) (2 * m + 3)) →
       (∀ ω, evenForm (basisImage g 0) (δ.1 ω) = evenForm (basisImage g 0) ω) → (∀ ω, evenForm (basisImage g 1) (δ.1 ω) = evenForm (basisImage g 1) ω) →
       δ • y = y := by
     intro δ I hδ hd g y hy hc e₀ e₁

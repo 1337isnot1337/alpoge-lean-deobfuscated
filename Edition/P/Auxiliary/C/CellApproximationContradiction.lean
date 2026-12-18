@@ -28,7 +28,7 @@ noncomputable section
 
 structure CellContradictionBounds (𝓛 : LayeredLayout) (V : Val) (Frame2 : Frame) (p : BoxBudget)
     (y k₀ k₁ r h h₀ x depth7 c₁ c m normExp g m₁ m₃ b w finalScale : ℕ) : Prop where
-  hr : r = 1 + k₀ + (𝓛.H + 1) * k₁ + 1 + (𝓛.H + 1) * p.f670928
+  hr : r = 1 + k₀ + (𝓛.H + 1) * k₁ + 1 + (𝓛.H + 1) * p.span
   hh : h = h₀ * 2 ^ 𝓛.T + 1
   H0 : Frame2.H 0 = h
   H1 : Frame2.H (1 + k₀ + (𝓛.H + 1) * k₁) = h
@@ -101,7 +101,7 @@ private lemma CellContradictionBounds.split {E : (𝓛.GateInput → F) → Laur
     IsNearInteger (2 * k₀ / 2 ^ Frame2.s) (frameEval Frame2.H 1 (zeroVarMonomial h * U (assembleLine δ xl rightPoint))) (frameEval Frame2.H (1 + k₀)
       (zeroVarMonomial h * pairConsistencyIndicator.tripleForm (cmFieldPropertiesProof δ) (fun _ z a b => 𝓛.leadingCoefficientSpace (prodGates E) z * indicator2 (a = b)) xl rightPoint)) := by
   have hL := H (fun z => indicator2 (z = assembleLine δ xl rightPoint) * zeroVarMonomial h)
-    (fun z => (IsSign.indicator2 _).f670928.mul (vars_in_range_zero_monomial h))
+    (fun z => (IsSign.indicator2 _).varsInRange.mul (vars_in_range_zero_monomial h))
     (by
       rw [Finset.sum_eq_single (assembleLine δ xl rightPoint) (fun z _ hz => by simp [bool_indicator_of_false hz]) (by simp)]
       simpa using norm_pow_two_mono (norm_zero_monomial_le Frame2.D_pos h) n.c1)
@@ -129,8 +129,8 @@ theorem false_of_approximation_and_cells {𝓛 : LayeredLayout} {V : Val} {Frame
   choose mid hR hM hB using cells
   have hj (j : Fin (𝓛.H + 1)) k : j * k + k ≤ (𝓛.H + 1) * k := by nlinarith [j.2]
   have := n.hMThreeLower; have := n.hRegular18; have := n.hHLower; have := Nat.zero_le (h / Frame2.D); have := n.hr
-  have hBAtShift := fun j : Fin (𝓛.H + 1) => (hB j (1 + k₀ + (𝓛.H + 1) * k₁ + 1 + j * p.f670928)
-    (Nat.le_add_right _ _) (by have := hj j p.f670928; omega)).tensorPow_regroup 𝓛.RestIndex n.faces
+  have hBAtShift := fun j : Fin (𝓛.H + 1) => (hB j (1 + k₀ + (𝓛.H + 1) * k₁ + 1 + j * p.span)
+    (Nat.le_add_right _ _) (by have := hj j p.span; omega)).tensorPow_regroup 𝓛.RestIndex n.faces
   choose BoundedWittIndex haBound3 hBoundPair hIterBound8 using hBAtShift
   obtain ⟨U, hU, hUSpec2⟩ := n.exists_universal_diagonal_correction hψ hn haBound3
   obtain ⟨pairConsistencyIndicator, hPBound⟩ := hUniversal2 U hU
@@ -150,15 +150,15 @@ theorem false_of_approximation_and_cells {𝓛 : LayeredLayout} {V : Val} {Frame
   obtain ⟨A, hALe, hAStep, hCeilBound⟩ := combine_half_identity_approximations (r := r)
     (fun xl rightPoint => by have := n.split hψ hPBound δ xl rightPoint; rwa [hδ, n.hr] at this)
     (controlledApprox_lineFamily pairConsistencyIndicator (cmFieldPropertiesProof δ) h (r := r) (fun j => kernel_approx_diagonal (hR j)) (by omega) (by omega)
-      (fun j z a b => (varsInRange_leadingSpace (fun z => (hE z).2) z).mul (IsSign.indicator2 _).f670928)
-      (fun j z a b => (hM j z).2.mul (IsSign.indicator2 _).f670928)
+      (fun j z a b => (varsInRange_leadingSpace (fun z => (hE z).2) z).mul (IsSign.indicator2 _).varsInRange)
+      (fun j z a b => (hM j z).2.mul (IsSign.indicator2 _).varsInRange)
       (fun j z a b => norm_mul_sign_le_pow_two (norm_pow_two_mono (normFromZero_leadingSpace_le (fun z => (hE z).1) z) (by omega))
         (IsSign.indicator2 _)) (nm _ (by omega)) (by omega) hg hS n.heightCostBound)
     (multiplicity_near_integer_step pairConsistencyIndicator (cmFieldPropertiesProof δ) h (by omega)
-      (fun j z a b => ((hM j z).2.mono le_rfl (by have := hj j k₁; omega)).mul (IsSign.indicator2 _).f670928)
+      (fun j z a b => ((hM j z).2.mono le_rfl (by have := hj j k₁; omega)).mul (IsSign.indicator2 _).varsInRange)
       (nm m₃ (by omega)) (by omega) hg hS (by rw [n.H1]; omega))
     (controlledApprox_lineFamily pairConsistencyIndicator (cmFieldPropertiesProof δ) h (fun j => hIterBound8 j ((𝓛.H + 3) * (g + m₃)) (by omega)) (by omega) n.hr.ge
-      (fun j z a b => ((hM j z).2.mono le_rfl (by have := hj j k₁; omega)).mul (IsSign.indicator2 _).f670928)
+      (fun j z a b => ((hM j z).2.mono le_rfl (by have := hj j k₁; omega)).mul (IsSign.indicator2 _).varsInRange)
       (fun j z a b => (hBoundPair j _).2)
       (nm m₃ (by omega))
       (fun j z a b => norm_pow_two_mono (hBoundPair j _).1 (by omega)) (by omega) hg hS le_rfl)

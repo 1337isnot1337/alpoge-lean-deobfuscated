@@ -418,7 +418,7 @@ theorem finite_type_data_of_symm_and_split : InputsImplyFiniteTypeValuation := b
     exact hl'
   all_goals
     have hs := ((hSplit Q L' _ (algebraMap L' (AlgebraicClosure L')) (ρ₀ ∘ x')).2.2 hCond).2.2 O'
-  · rw [← hs.1 a, hCompEq, hbelow, System.importedProjectiveLevelBound, pow_mul]
+  · rw [← hs.1 a, hCompEq, hbelow, System.valuationExponent, pow_mul]
     simp_rw [hMapProp, hw0, hw1, hLiftEq]
     have h := padded_symm_valuation_le_iff hTranslate O' (Q.den rhoInt) (Q.coordProduct3 rhoInt)
       (algebraMap L' (AlgebraicClosure L') a ^ Q.W) h₁ h₁' hn₁

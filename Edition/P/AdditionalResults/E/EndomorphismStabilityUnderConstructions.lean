@@ -16,10 +16,10 @@ open scoped Kronecker
 section
 variable {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-theorem mem_hom_iff {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} :
+theorem mem_hom_iff {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} :
     a ∈ Hom L L' Δ ↔ (intMatrixCast4 ℝ a * L.j = L'.j * intMatrixCast4 ℝ a ∧ ∀ s ∈ Δ, intMatrixCast4 ProfiniteIntegers a * L.ρ s = L'.ρ s * intMatrixCast4 ProfiniteIntegers a) := Iff.rfl
 
-theorem mem_hom_bot_iff {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {a : Matrix κ ι ℤ} :
+theorem mem_hom_bot_iff {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {a : Matrix κ ι ℤ} :
     a ∈ Hom L L' ⊥ ↔ intMatrixCast4 ℝ a * L.j = L'.j * intMatrixCast4 ℝ a := by
   rw [mem_hom_iff]
   refine ⟨And.left, fun h => ⟨h, fun s hs => ?_⟩⟩
@@ -31,7 +31,7 @@ theorem int_matrix_cast_nsmul2 {R : Type} [Ring R] (n : ℕ) (a : Matrix κ ι �
 theorem intMatrixCast_one5 {R : Type} [Ring R] : intMatrixCast4 R (1 : Matrix ι ι ℤ) = 1 :=
   Matrix.map_one _ Int.cast_zero Int.cast_one
 
-theorem rho_mul_rho_inv2 (L : Scheme2 Γ ι) (s : Γ) : L.ρ s * L.ρ s⁻¹ = 1 := by
+theorem rho_mul_rho_inv2 (L : LatticeRepresentationData Γ ι) (s : Γ) : L.ρ s * L.ρ s⁻¹ = 1 := by
   rw [← map_mul, mul_inv_cancel, map_one]
 
 theorem real_matrix_nsmul_cancel {m n : Type} (d : ℕ) (hd : 0 < d) (X Y : Matrix m n ℝ) (h : d • X = d • Y) : X = Y := by
@@ -40,7 +40,7 @@ theorem real_matrix_nsmul_cancel {m n : Type} (d : ℕ) (hd : 0 < d) (X Y : Matr
   simp only [Matrix.smul_apply, nsmul_eq_mul] at this
   exact mul_left_cancel₀ (by exact_mod_cast hd.ne') this
 
-theorem profinite_matrix_nsmul_cancel (base_input_of_profinite_integers : ApproximationStatement) {m n : Type} (d : ℕ) (hd : 0 < d) (X Y : Matrix m n ProfiniteIntegers) (h : d • X = d • Y) :
+theorem profinite_matrix_nsmul_cancel (base_input_of_profinite_integers : ProfiniteIntegerLaws) {m n : Type} (d : ℕ) (hd : 0 < d) (X Y : Matrix m n ProfiniteIntegers) (h : d • X = d • Y) :
     X = Y := by
   refine Matrix.ext fun i j => ?_
   have := congr_fun (congr_fun h i) j
@@ -48,7 +48,7 @@ theorem profinite_matrix_nsmul_cancel (base_input_of_profinite_integers : Approx
   refine sub_eq_zero.1 (base_input_of_profinite_integers.2.1 (d : ℤ) (X i j - Y i j) (by exact_mod_cast hd.ne') ?_)
   rw [smul_sub, Nat.cast_smul_eq_nsmul ℤ, Nat.cast_smul_eq_nsmul ℤ, this, sub_self]
 
-theorem exists_int_nsmul_of_cast_nsmul (base_input_of_profinite_integers : ApproximationStatement) {m n : Type} (d : ℕ) (a : Matrix m n ℤ) (M : Matrix m n ProfiniteIntegers) (h : intMatrixCast4 ProfiniteIntegers a = d • M) :
+theorem exists_int_nsmul_of_cast_nsmul (base_input_of_profinite_integers : ProfiniteIntegerLaws) {m n : Type} (d : ℕ) (a : Matrix m n ℤ) (M : Matrix m n ProfiniteIntegers) (h : intMatrixCast4 ProfiniteIntegers a = d • M) :
     ∃ c : Matrix m n ℤ, a = d • c := by
   have hd : ∀ i j, (d : ℤ) ∣ a i j := fun i j => base_input_of_profinite_integers.2.2.2.1 d (a i j) (M i j) (by
     have := congr_fun (congr_fun h i) j
@@ -57,7 +57,7 @@ theorem exists_int_nsmul_of_cast_nsmul (base_input_of_profinite_integers : Appro
   choose c hc using hd
   exact ⟨of c, by ext i j; simp [hc i j]⟩
 
-theorem conj_stable_of_isogeny (base_input_of_profinite_integers : ApproximationStatement) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (hI : IsometricMatch L L') (hN : TorsionMatrixCompatibility L' L') : TorsionMatrixCompatibility L L := by
+theorem conj_stable_of_isogeny (base_input_of_profinite_integers : ProfiniteIntegerLaws) (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (hI : IsometricMatch L L') (hN : TorsionMatrixCompatibility L' L') : TorsionMatrixCompatibility L L := by
   obtain ⟨hcard, T, hT, δ, hδ, T', hT'⟩ := hI
   have hTT' : T * T' = δ • 1 := by
     have hDeltaNe : (δ : ℚ) ≠ 0 := by exact_mod_cast hδ.ne'
@@ -121,7 +121,7 @@ theorem conj_stable_of_isogeny (base_input_of_profinite_integers : Approximation
   · apply profinite_matrix_nsmul_cancel base_input_of_profinite_integers (δ * δ) (Nat.mul_pos hδ hδ)
     rw [← key, hc, int_matrix_cast_nsmul2, Matrix.smul_mul]
 
-theorem conj_stable_sum (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (h1 : TorsionMatrixCompatibility L L) (h2 : TorsionMatrixCompatibility L L') (h3 : TorsionMatrixCompatibility L' L) (h4 : TorsionMatrixCompatibility L' L') :
+theorem conj_stable_sum (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (h1 : TorsionMatrixCompatibility L L) (h2 : TorsionMatrixCompatibility L L') (h3 : TorsionMatrixCompatibility L' L) (h4 : TorsionMatrixCompatibility L' L') :
     TorsionMatrixCompatibility (L.sum2 L') (L.sum2 L') := by
   intro s a ha
   obtain ⟨A, B, C, D, rfl⟩ : ∃ A B C D, a = fromBlocks A B C D :=
@@ -172,10 +172,10 @@ theorem block_int_matrix_cast {R : Type} [Ring R] (X : Matrix (ι × μ) (ι × 
     matrixBlock (intMatrixCast4 R X) p q = intMatrixCast4 R (matrixBlock X p q) := by
   ext; rfl
 
-theorem pow_complex_structure (L : Scheme2 Γ ι) : (L.pow μ).j = blockDiagonal fun _ => L.j := rfl
-theorem pow_representation (L : Scheme2 Γ ι) (s : Γ) : (L.pow μ).ρ s = blockDiagonal fun _ => L.ρ s := rfl
+theorem pow_complex_structure (L : LatticeRepresentationData Γ ι) : (L.pow μ).j = blockDiagonal fun _ => L.j := rfl
+theorem pow_representation (L : LatticeRepresentationData Γ ι) (s : Γ) : (L.pow μ).ρ s = blockDiagonal fun _ => L.ρ s := rfl
 
-theorem conj_stable_pow (L : Scheme2 Γ ι) (h : TorsionMatrixCompatibility L L) : TorsionMatrixCompatibility (L.pow μ) (L.pow μ) := by
+theorem conj_stable_pow (L : LatticeRepresentationData Γ ι) (h : TorsionMatrixCompatibility L L) : TorsionMatrixCompatibility (L.pow μ) (L.pow μ) := by
   intro s a ha
   rw [mem_hom_bot_iff, pow_complex_structure] at ha
   have hb : ∀ p q, ∃ b ∈ Hom L L ⊥, L.ρ s * intMatrixCast4 ProfiniteIntegers (matrixBlock a p q) = intMatrixCast4 ProfiniteIntegers b * L.ρ s := by
@@ -196,7 +196,7 @@ theorem conj_stable_pow (L : Scheme2 Γ ι) (h : TorsionMatrixCompatibility L L)
     rw [block_mul_block_diagonal, block_diagonal_mul_block, block_int_matrix_cast, block_int_matrix_cast, hEq]
     exact hbs p q
 
-theorem compatible_form_pow (χ : Γ → ProfiniteIntegers) (L : Scheme2 Γ ι) (h : ArithmeticCompatibleForms χ L) : ArithmeticCompatibleForms χ (L.pow μ) := by
+theorem compatible_form_pow (χ : Γ → ProfiniteIntegers) (L : LatticeRepresentationData Γ ι) (h : ArithmeticCompatibleForms χ L) : ArithmeticCompatibleForms χ (L.pow μ) := by
   obtain ⟨E, hj, ⟨hE, hpos⟩, hs⟩ := h
   refine ⟨blockDiagonal fun _ => E, ?_, ⟨?_, ?_⟩, fun s => ?_⟩
   · rw [pow_complex_structure, ← blockDiagonal_mul, hj]
@@ -226,7 +226,7 @@ end pow
 end
 end TorsionPoints2.P.EndomorphismStability
 
-theorem TorsionPoints2.P.stability_properties_of_base (base_input_of_profinite_integers : TorsionPoints2.ApproximationStatement) (hPointBound11 : TorsionPoints2.CyclicIsogenyBounds) : TorsionPoints2.EndomorphismStability := by
+theorem TorsionPoints2.P.stability_properties_of_base (base_input_of_profinite_integers : TorsionPoints2.ProfiniteIntegerLaws) (hPointBound11 : TorsionPoints2.HomSaturationAndIsometricMatchLaws) : TorsionPoints2.EndomorphismStability := by
   intro Γ ι κ _ _ _ _ _ L L'
   exact ⟨TorsionPoints2.P.EndomorphismStability.conj_stable_of_isogeny base_input_of_profinite_integers L L', TorsionPoints2.P.EndomorphismStability.conj_stable_sum L L',
     fun μ _ _ => ⟨TorsionPoints2.P.EndomorphismStability.conj_stable_pow L, fun χ => TorsionPoints2.P.EndomorphismStability.compatible_form_pow χ L⟩⟩

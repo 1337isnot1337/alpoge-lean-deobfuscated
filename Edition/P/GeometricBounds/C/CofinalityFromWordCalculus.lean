@@ -129,28 +129,28 @@ private lemma exists_reduced_product_of_suffix_cancel {d : ℕ} (y : List (Fin d
 
 private lemma sign_defect_eq_one {d : ℕ} (j : ℕ) (e : Fin (d + 2)) (he : e ≠ cyclicIndex d j)
     (hr : ∀ a, (cyclicWord d j).getLast? = some a → e ≠ a) :
-    exists_power_series_correction (cyclicWord d j).getLast? (some (cyclicIndex d j)) + exists_power_series_correction (some (cyclicIndex d j)) (some e) -
-      exists_power_series_correction (cyclicWord d j).getLast? (some e) = 1 := by
+    stepSign (cyclicWord d j).getLast? (some (cyclicIndex d j)) + stepSign (some (cyclicIndex d j)) (some e) -
+      stepSign (cyclicWord d j).getLast? (some e) = 1 := by
   have hlt := e.isLt
   rcases j with _ | i
   · have h0 : e.val ≠ 0 := fun h => he (Fin.ext (by simp [h, cyclic_index_val]))
-    simp only [cyclicWord, List.range_zero, List.map_nil, List.getLast?_nil, exists_power_series_correction, cyclic_index_val, Nat.zero_mod, int_sign_sub_nat]
+    simp only [cyclicWord, List.range_zero, List.map_nil, List.getLast?_nil, stepSign, cyclic_index_val, Nat.zero_mod, int_sign_sub_nat]
     split_ifs <;> omega
   · rw [cyclic_word_last]
     have h1 : e.val ≠ i % (d + 2) := fun h => hr _ (cyclic_word_last d i) (Fin.ext (by simp [h, cyclic_index_val]))
     have h2 : e.val ≠ (i + 1) % (d + 2) := fun h => he (Fin.ext (by simp [h, cyclic_index_val]))
     have hi := Nat.mod_lt i (show 0 < d + 2 by omega)
-    simp only [exists_power_series_correction, cyclic_index_val, int_sign_sub_nat]
+    simp only [stepSign, cyclic_index_val, int_sign_sub_nat]
     rcases succ_mod_cases (d + 2) i (by omega) with h | ⟨h, h'⟩ <;> rw [h] at h2 ⊢ <;>
       split_ifs <;> omega
 
 private lemma sign_defect_terminal_eq_one {d : ℕ} (k : ℕ) (hk : k % (d + 2) ≠ 0) :
-    exists_power_series_correction (cyclicWord d k).getLast? (some (cyclicIndex d k)) + exists_power_series_correction (some (cyclicIndex d k)) none -
-      exists_power_series_correction (cyclicWord d k).getLast? none = 1 := by
+    stepSign (cyclicWord d k).getLast? (some (cyclicIndex d k)) + stepSign (some (cyclicIndex d k)) none -
+      stepSign (cyclicWord d k).getLast? none = 1 := by
   obtain ⟨i, rfl⟩ : ∃ i, k = i + 1 := ⟨k - 1, by rcases k with _ | k <;> simp_all⟩
   rw [cyclic_word_last]
   have hi := Nat.mod_lt i (show 0 < d + 2 by omega)
-  simp only [exists_power_series_correction, cyclic_index_val, int_sign_sub_nat]
+  simp only [stepSign, cyclic_index_val, int_sign_sub_nat]
   rcases succ_mod_cases (d + 2) i (by omega) with h | ⟨h, h'⟩ <;> rw [h] at hk ⊢ <;>
     split_ifs <;> omega
 

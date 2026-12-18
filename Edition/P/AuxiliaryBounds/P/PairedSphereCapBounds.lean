@@ -193,7 +193,7 @@ theorem gram_coord_le_reduce_add (hτ : S.E.frame4.τ = S.D.frame4.τ) (hη : S.
     exact mul_le_mul_of_nonneg_left S.gram_updated_le_baseMoment hTNonneg
   have hUBound := S.E.dist_coord_le_of_order_bound hOr S.u' S.hEval23
   rw [← hY] at hUBound
-  have hFieldBound := ZeroEstimates.Field.LowerBound.auxiliary_structure_of_components _ OnePoint.infty θ ε hThetaPos hThetaLtOne hε0 hg1 hg2 hg3 hUBound
+  have hFieldBound := ZeroEstimates.Field.LowerBound.le_local_pairing_add_smul_sub _ OnePoint.infty θ ε hThetaPos hThetaLtOne hε0 hg1 hg2 hg3 hUBound
   have hFTop : F = w.restrictValue p (S.expansionY.top w.W) := by
     rw [reduce_top, hF]; exact S.matrixIs.top.symm
   have hTopOpposite : Filtration2.IsOpposite (w.restrictValue p (S.expansionY.top w.W)) (w.restrictValue p (S.expansionY.neg2 w.W)) := by

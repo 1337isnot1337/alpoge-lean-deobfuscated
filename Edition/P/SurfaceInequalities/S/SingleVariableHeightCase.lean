@@ -20,7 +20,7 @@ theorem single_variable_height_case : PositivityReduction := by
   let e := Pi.basisFun K (Fin 1)
   let G : Finset (Fin 1 → K) := Finset.univ.biUnion fun i => (1 : Finset K).image (· • e i)
   have hch : IsLeadingDivisorBasis L Ω o G e (fun _ => finsetDivisor K (1 : Finset K)) :=
-    importedChain_of_diagonal (L := L) (Ω := Ω) o e (fun _ => 1) (fun _ => hasNonzero_one)
+    isLeadingDivisorBasis_of_diagonal (L := L) (Ω := Ω) o e (fun _ => 1) (fun _ => hasNonzero_one)
   have hs1 : MutuallyComparable L Ω (finsetDivisor K (1 : Finset K)) 0 := fun V _ => by rw [budget_valClosure_one, budget_zero]
   have h1 : ∀ E, B (finsetDivisor K (1 : Finset K)) E = 0 := fun E => by
     rw [hB.symm, LinearlyEquivalent.right hB hs1.toMvPolynomial3 E, map_zero]

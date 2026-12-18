@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.heightSubmodule.Q
 open Matrix Complex PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.H PureShimura2.heightSubmodule.P
 open PureShimura2.L (cayley_param_bijection lie_domain_chart_structure canonical_heights_holds3)
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring IsKilledByAd)
+open PureShimura2.LinearGroup (chartJetDet IsKilledByAd)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (matrixBlock)
 variable {D : Datum2} {α β : SquareMatrix D.n ℚ}
@@ -56,12 +56,12 @@ theorem twisted_wronskian_coset_rigidity (cn : ProjectiveThetaImageInvariance) (
   have W := wn D 3 _ _ _ three_pos dvd_rfl B c
   have ho : ∀ i, D.IsHolomorphicAtIdentity (exceptionRateNNReal C i) := fun i => (B.holomorphic i).1
   obtain ⟨I, hI⟩ := (W x m).2
-  have up : ∀ p f, local_constancy_of_analytic_ring c (Function.update (exceptionRateNNReal C ∘ I) p f) x =
+  have up : ∀ p f, chartJetDet c (Function.update (exceptionRateNNReal C ∘ I) p f) x =
       ((of fun i => aevalTower_aeval_scaled c (exceptionRateNNReal C (I i)) x).updateRow p (aevalTower_aeval_scaled c f x)).det := fun p f =>
     congrArg det (funext fun i => Function.apply_update (fun _ f => aevalTower_aeval_scaled c f x) (exceptionRateNNReal C ∘ I) p f i)
   have hAlphaBetaEq : ∀ i, aevalTower_aeval_scaled c (heightSubmodule.exists_lattice_matrix_factorization α k (exceptionRateNNReal C i)) x = aevalTower_aeval_scaled c (heightSubmodule.exists_lattice_matrix_factorization β k (exceptionRateNNReal C i)) x := fun i => eq_of_det_updateRow_eq hI fun p =>
     (up p _).symm.trans ((mul_right_cancel₀ (pow_ne_zero _ hI) (e (I, p, i))).trans (up p _))
-  obtain ⟨δ, d, hδ⟩ := (B.sep _ (action_mem_domain a m) _ (action_mem_domain b m)).1 ⟨D.idx5 (criterion_of_coordinate_denominators β) x ^ k / D.idx5 (criterion_of_coordinate_denominators α) x ^ k,
+  obtain ⟨δ, d, hδ⟩ := (B.sep _ (action_mem_domain a m) _ (action_mem_domain b m)).1 ⟨D.idx5 (ratMatrixToComplex β) x ^ k / D.idx5 (ratMatrixToComplex α) x ^ k,
     div_ne_zero (pow_ne_zero _ (det_ne_zero_of_equivariant cn b m)) (pow_ne_zero _ (det_ne_zero_of_equivariant cn a m)), funext fun i =>
       ((eq_div_iff (pow_ne_zero _ (det_ne_zero_of_equivariant cn b m))).1 (congrFun (hAlphaBetaEq i) 0)).symm.trans (by
         change C.θ 3 (modularAction D α x) i / _ * _ = _ / _ * C.θ 3 (modularAction D α x) i
@@ -86,7 +86,7 @@ theorem twisted_wronskian_coset_rigidity (cn : ProjectiveThetaImageInvariance) (
     (wronskian_slash_eq c cayley_param_bijection lie_domain_chart_structure cn b m fun i => ho (J i)).trans_ne (div_ne_zero hJSpec (pow_ne_zero _ (det_ne_zero_of_equivariant cn b m)))
   have o := ((isUnit_iff_isUnit_det _).2 n0.isUnit).mul_left_cancel ((mul_one _).trans (funext fun i => hBetaVecMulEq (J i) :
     (of fun i => aevalTower_aeval_scaled c (heightSubmodule.exists_lattice_matrix_factorization β k (exceptionRateNNReal C (J i))) x) = (of fun i => aevalTower_aeval_scaled c (heightSubmodule.exists_lattice_matrix_factorization β k (exceptionRateNNReal C (J i))) x) * matrixBlock _ r _))
-  generalize 1 / D.idx5 (criterion_of_coordinate_denominators s) x ^ k = z at o
+  generalize 1 / D.idx5 (ratMatrixToComplex s) x ^ k = z at o
   obtain rfl : 1 = z := (one_apply_eq _).symm.trans (congrFun₂ o 0 0)
   obtain rfl : 1 = T := Matrix.ext fun i j => by simpa [matrixBlock, one_apply] using congrFun₂ o i.succ j.succ
   obtain ⟨G, -, g2⟩ := survives c cayley_param_bijection lie_domain_chart_structure m

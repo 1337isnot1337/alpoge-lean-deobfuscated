@@ -50,11 +50,11 @@ def UnipotentCriterion : Prop := ForAllPrimes fun e _ => ∀ Λ b j ϱ (n : ℕ)
 def MainReductionFromNeatness : Prop := FiniteGrowthAlgebra.BoundedSeminormKernelGenerators → GlobalPositivityFromOnePoint → WeightSupportKernelCharacterization → AdKernelInvariantUnderLift → liftCondition2 → UnipotentCriterion → FrobeniusLevelReduction
 
 def HasBoundedDenominator2 (B : ℝ) (x : ℂ) : Prop := ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic B d ∧ IsBoundedAlgebraic B (d * x)
-def RankEmbeddingsFromSampling : Prop := ∀ D, Top.IsVariableOrZero D → Lie.IsIrreducibleRational D.L → hPowDiv2.hasBoundedRepresentationData D
+def RankEmbeddingsFromSampling : Prop := ∀ D, Top.IsVariableOrZero D → Lie.IsIrreducibleRational D.L → SubdataAndModularForms.hasBoundedRepresentationData D
 def GaloisConjugateCurveStability : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s : TaggedSlotIndex) K N (g : normProduct.GlobalChartModel C s.s K N) x y E (σ : ℂ ≃+* ℂ) u M S Z w w', Top.IsVariableOrZero D → 0 < M →
   3 ∣ M → g.On2 x y E → (∀ r, σ (x r) = x r) → σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y u → LinearGroup.approxClosure D M S →
   IsNilpotentFrameCurve s E Z w → IsNilpotentFrameCurve s E (σ ∘ Z) w' →
-  (∀ᶠ z in 𝓝 (0 : ℂ), w z ∈ S) → ∀ᶠ z in 𝓝 (0 : ℂ), w' z ∈ Siegel2.F.commutant_bound_of_pow_sub (C.IsConjugateAtLevel σ u M) S
+  (∀ᶠ z in 𝓝 (0 : ℂ), w z ∈ S) → ∀ᶠ z in 𝓝 (0 : ℂ), w' z ∈ Siegel2.F.relImage (C.IsConjugateAtLevel σ u M) S
 def GaloisStableSpecialFiber (S : Scheme2) : Prop := ∀ D (g : DominatesLogIterates D (S.C D)), Top.IsVariableOrZero D → ∀ a ∈ g.𝒢, ∀ x y E U t (σ : ℂ ≃+* ℂ), a.On2 x y E → GeneralPosition2 D U t y →
   (∀ r, σ (x r) = x r) → ∀ z ∈ E.mulVec '' compatibleVectors D U t y, σ ∘ z ∈ E.mulVec '' compatibleVectors D U t y
 def AlgebraicSeriesCoeffHeightBound : Prop := ∀ d J : ℕ, ∃ c : ℕ, ∀ (X : ℝ) (τ : Fin d → ℂ) (φ : MvPowerSeries (Fin d) ℂ) (P : MvPolynomial (Option (Fin d)) ℂ),
@@ -69,8 +69,8 @@ structure Formula {D : Datum2} {C : D.ThetaFamilyData} (s : TaggedSlotIndex) {K 
     ∀ δ : Derivation ℂ (MvPowerSeries (Fin d) ℂ) (MvPowerSeries (Fin d) ℂ),
       Y.map δ = ad s.H.L _ (∑ j, δ (ψ (g.t j)) • fun c => ψ (g.A j c)) * Y
 def ConjugatePairSeriesRelation : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s : TaggedSlotIndex) K N (g : normProduct.GlobalChartModel C s.s K N) x y E Λ (q c : SquareMatrix s.s.N ℂ) n δ, g.On2 x y E → Lie.isAutomorphismMatrix s.H.L q →
-  isWeightTriangular s.H s.μ q → normProduct.IsBoundedIsogeny D D n δ → normProduct.translateWitt δ y = y → E * normProduct.criterion_of_coordinate_denominators δ = c * E → ∃ (I : Fin (generatorPencil s Λ) → _) (ψ ψ' : _)
-    (W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (generatorPencil s Λ)) ℂ)),
+  isWeightTriangular s.H s.μ q → normProduct.IsBoundedIsogeny D D n δ → normProduct.translateWitt δ y = y → E * normProduct.ratMatrixToComplex δ = c * E → ∃ (I : Fin (negOneWeightCard s Λ) → _) (ψ ψ' : _)
+    (W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ)),
     Formula s g x ψ W ∧ Formula s g x ψ' W' ∧ (∀ i, ψ (g.f (I i)) = .C (x (g.f (I i))) + .X i) ∧ ActiveKeysBounded s.H s.μ Λ Z ∧
     Function.Injective (of fun a k => MvPowerSeries.coeff (Finsupp.single k 1) (Z a)).mulVec ∧
     isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) ∧ isWeightTriangular s.H s.μ (ex s.H (-W') * c.map MvPowerSeries.C * ex s.H W) ∧
@@ -81,13 +81,13 @@ def LiftCoeffHeightBound : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s :
     (∀ a, x (g.o a) = (a : K)) → Formula (d := d) s g x ψ W →
     (∀ j (ν : _ →₀ ℕ), ν.degree ≤ J → HasBoundedDenominator2 X ((ψ (g.f j)).coeff ν)) → ∀ i (ν : _ →₀ ℕ), ν.degree ≤ J → HasBoundedDenominator2 (X ^ c) ((W i).coeff ν)
 def SupportEquationsHeightBound : Prop := ∀ s : TaggedSlotIndex, (∀ a : Vec2 s.s.N ℂ, (∀ Z, ActiveKeysBounded s.H s.μ ⊤ Z → ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 → (ex s.H Z *ᵥ a) i = 0) → a = 0) →
-  ∃ c : ℕ, ∀ (X : ℝ) Λ (q : SquareMatrix s.s.N ℂ) (W Z : Vec2 s.s.N (MvPowerSeries (Fin (generatorPencil s Λ)) ℂ)), 2 ≤ X → Lie.isAutomorphismMatrix s.H.L q → ActiveKeysBounded s.H s.μ ⊤ W →
+  ∃ c : ℕ, ∀ (X : ℝ) Λ (q : SquareMatrix s.s.N ℂ) (W Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ)), 2 ≤ X → Lie.isAutomorphismMatrix s.H.L q → ActiveKeysBounded s.H s.μ ⊤ W →
     ActiveKeysBounded s.H s.μ Λ Z → (∀ i, (W i).constantCoeff = 0 ∧ (Z i).constantCoeff = 0) →
     Function.Injective (of fun a k => MvPowerSeries.coeff (Finsupp.single k 1) (Z a)).mulVec →
     isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) → (∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 X ((W i).coeff ν)) →
     (∃ L : SquareMatrix s.s.N ℂ, (∀ i j, HasBoundedDenominator2 (X ^ c) (L i j)) ∧ ∀ a, compatLocus s Λ (q *ᵥ a) ↔ L *ᵥ a = 0) ∧
       (Λ = ⊤ → (∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 X ((Z i).coeff ν)) → ∀ i j, HasBoundedDenominator2 (X ^ c) (q i j))
-def boundedFieldExtensionStatement (S : Scheme2) : Prop := ∀ D (g : DominatesLogIterates D (S.C D)), Top.IsVariableOrZero D → hPowDiv2.hasBoundedRepresentationData D → ∃ c : ℕ, ∀ a ∈ g.𝒢, ∀ x y E k η U t (B : ℕ), a.On2 x y E →
+def boundedFieldExtensionStatement (S : Scheme2) : Prop := ∀ D (g : DominatesLogIterates D (S.C D)), Top.IsVariableOrZero D → SubdataAndModularForms.hasBoundedRepresentationData D → ∃ c : ℕ, ∀ a ∈ g.𝒢, ∀ x y E k η U t (B : ℕ), a.On2 x y E →
   (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → GeneralPosition2 D U t y → D.PrimePowerOrbitLocalSpec U B → (∀ i, |t i| ≤ B) → ∃ L : Fin 2 → SquareMatrix g.s.N ℂ,
     (∀ l i j, HasBoundedDenominator2 ((Module.finrank ℚ k + η + B + 2) ^ c) (L l i j)) ∧ ∀ z, z ∈ E.mulVec '' compatibleVectors D U t y ↔ ∀ l, L l *ᵥ z = 0
 def BoundedFieldExtensionReduction : Prop := ∀ S, GeometricPointStabilizers.DoubleCoverWithSmallBoundary S → GeometricPointStabilizers.uniformRestrictedStabilizerBound → ThetaWithPolyHeightExists → FrameRigidityStatement → ChartFillsSpecialLocus → AdaptedChartExistence → WeightSupportKernelCharacterization → AlgebraicSeriesCoeffHeightBound → ConjugatePairSeriesRelation → LiftCoeffHeightBound → SupportEquationsHeightBound → boundedFieldExtensionStatement S
@@ -106,6 +106,6 @@ def BoundedBadPrimeProduct : Prop := ∀ n : ℕ, ∃ c : ℕ, ∀ (k : H.Comple
     ∀ p (v : RulePiece p), ¬ p ∣ r → (∀ i, v.ν (b i) ≤ 1) ∧ ((∀ i, v.σ (b i) = b i) →
       ∀ a ∈ IntermediateField.adjoin ℚ (Set.range b), ∀ ε : ℝ, 0 < ε → ∃ q : ℚ, v.ν (a - q) < ε)
 def MainTheoremReduction : Prop := ∀ S, Top.RelativeScaledBasisBound → FiniteGrowthAlgebra.BoundedSeminormKernelGenerators → boundedFiberWitnesses → frobeniusLiftsExist → factorization3 → LatticeModel.AdaptedPolynomialBasis → tubeRelationProperties → galoisConjugationProperties → RankEmbeddingsFromSampling → AdaptedChartExistence → GaloisStableSpecialFiber S → boundedFieldExtensionStatement S → CartanConjugacy → BoundedBadPrimeProduct → AuxFieldAndModelExists S
-def AuxiliarySchemeReduction : Prop := ∀ S, hPowDiv2.ModelProjectiveEmbeddingBounds S → H.GaloisEquivThetaRatios → GaloisTransportOfHomomorphisms → RankEmbeddingsFromSampling → ThetaCoordinateCompatibility → ResidueBox S
+def AuxiliarySchemeReduction : Prop := ∀ S, SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → H.GaloisEquivThetaRatios → GaloisTransportOfHomomorphisms → RankEmbeddingsFromSampling → ThetaCoordinateCompatibility → ResidueBox S
 
 end PureShimura2.TangentSymplecticCorrespondence

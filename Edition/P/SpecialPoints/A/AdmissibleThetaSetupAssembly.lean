@@ -10,13 +10,13 @@ noncomputable section
 namespace PureShimuraBounds2.ThetaChartSetup
 open Matrix PureShimura2 PureShimura2.Datum2 HeightSizeComparisons Filter
 
-theorem iterate_shifted_ack_le {c t : ℕ} (B : ContainsSpecialLinear2 t) (l : c ≤ t) (k : ℕ) : (fun t => A 10 (t + c))^[k] t ≤ A (11 * k) t := by
+theorem iterate_shifted_ack_le {c t : ℕ} (B : ScaleAtLeast65536 t) (l : c ≤ t) (k : ℕ) : (fun t => A 10 (t + c))^[k] t ≤ A (11 * k) t := by
   induction k with
   | zero => exact le_rfl
   | succ k h =>
     rw [Function.iterate_succ_apply']
     exact (ack_iterate_mono_right 10 (Setup6.ad B h (Setup6.standardProductBasis l))).trans_eq (Setup6.A_comp_eq_add.trans (congrArg (A · t) (by ring)))
-theorem shifted_growth_le_double_ack {c t : ℕ} (B : ContainsSpecialLinear2 t) (l : c ≤ t) : integerLogHeight (hxPolar fun t => A 10 (t + c)) t ≤ ack 7 (ack 7 (A 1 t)) := by
+theorem shifted_growth_le_double_ack {c t : ℕ} (B : ScaleAtLeast65536 t) (l : c ≤ t) : integerLogHeight (hxPolar fun t => A 10 (t + c)) t ≤ ack 7 (ack 7 (A 1 t)) := by
   have h : hxPolar _ t ≤ _ := iterate_shifted_ack_le B l 99
   unfold integerLogHeight
   generalize hxPolar (fun t => A 10 (t + c)) t = y at h ⊢
@@ -29,22 +29,22 @@ theorem shifted_growth_le_double_ack {c t : ℕ} (B : ContainsSpecialLinear2 t) 
 theorem admissible_setup_of_theta_bounds (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (F S) : AdmissibleSetupFromThetaData F S := fun hBranchWitness li ac g hG ge hLocal re D C M R sd c l => by
   obtain rfl : C = S.C D := c.2.trans (hG D).2.symm
   obtain ⟨K, ζ, z, b₀, hB0, i⟩ := hLocal D M R sd l
-  have r := J.le_ground_apply g.toGroundRelation
-  have B : ContainsSpecialLinear2 (F R) := sd.1.trans (r R)
+  have r := J.le_ground_apply g.toMonotoneWithAckermannLowerBound
+  have B : ScaleAtLeast65536 (F R) := sd.1.trans (r R)
   have n1 : D.n ≤ F R := sd.2.1.1.trans (r R)
   have fa : ∀ {j} x, j ≤ 9 → A j x ≤ F x := fun x h => (Setup6.ack_iterate_mono_index h).trans (g.le x)
   have hAckLe : ∀ x, ack 7 x ≤ F x := fun x => le_trans (ack_le_ack (by decide) le_rfl) (g.hAtZero3 x)
   obtain ⟨b, hb⟩ : ∃ b, b = A 3 (F R) := ⟨_, rfl⟩
   have b1 : F R ≤ b := hb ▸ Setup6.standardProductBasis le_rfl
   have b2 : b ≤ F (F R) := hb ▸ fa _ (by decide)
-  have first_index_card_le_two_pow_T : F b ≤ hxPolar F R := (g.mono b2).trans (J.ground_iterate_mono_count g.toGroundRelation (a := 3) (by decide) R)
-  have B' : ContainsSpecialLinear2 b := B.trans b1
-  have p0 : (0 : ℝ) < F R := Nat.cast_pos.2 (J.scaled_adjoint_product_nonneg g.toGroundRelation R)
+  have first_index_card_le_two_pow_T : F b ≤ hxPolar F R := (g.mono b2).trans (J.ground_iterate_mono_count g.toMonotoneWithAckermannLowerBound (a := 3) (by decide) R)
+  have B' : ScaleAtLeast65536 b := B.trans b1
+  have p0 : (0 : ℝ) < F R := Nat.cast_pos.2 (J.scaled_adjoint_product_nonneg g.toMonotoneWithAckermannLowerBound R)
   have hBounded : isBoundedDatum D b := have e := (r R).trans b1
     ⟨B', ⟨n1.trans b1, fun i j k => (sd.2.1.2 i j k).trans (Nat.cast_le.2 e)⟩, fun j =>
       let ⟨P, u, v, w, x⟩ := sd.2.2 j; ⟨P, u, v.trans e, fun i => (w i).trans (Nat.cast_le.2 e), x⟩⟩
   obtain ⟨PP, p1, p2⟩ := exists_finset_bounded_matrices D.n b
-  refine ⟨J.scaled_adjoint_product_nonneg (J.ground_iterate99 g.toGroundRelation) R, PP, 1 / b, p1.trans (((Setup6.scale2 B' (Setup6.ad B' (Setup6.segmentProfile (j := 0) B' (Setup6.constantLift B' (by decide)) le_rfl)
+  refine ⟨J.scaled_adjoint_product_nonneg (J.ground_iterate99 g.toMonotoneWithAckermannLowerBound) R, PP, 1 / b, p1.trans (((Setup6.scale2 B' (Setup6.ad B' (Setup6.segmentProfile (j := 0) B' (Setup6.constantLift B' (by decide)) le_rfl)
     (Setup6.constantLift B' (by decide))) (Setup6.segmentProfile B' (Setup6.standardProductBasis (n1.trans b1)) (Setup6.standardProductBasis (n1.trans b1)))).trans (fa _ (by decide))).trans first_index_card_le_two_pow_T),
     fun y m => ?_, fun P m => ⟨fun U y N u v w => ?_, counting_bound_mono (hBranchWitness D M _ _ _ l.1 l.2.1 ((S.C D).base M l.1 l.2.1).1 1 ![ζ] _ b
       (li 1 _ _ B (le_trans (by decide) B) fun i => by rwa [Subsingleton.elim i 0]) (ge D R b sd b1).1
@@ -57,7 +57,7 @@ theorem admissible_setup_of_theta_bounds (lv : PureShimura2.F.CanonicalHeights2)
     exact ⟨q, fun i j => le_trans (by exact_mod_cast (re D b hBounded).2.1 U y N q ⟨P, (p2 P).1 m, u⟩ v k i j)
       (mul_le_mul_of_nonneg_right (Nat.cast_le.2 first_index_card_le_two_pow_T) (sq_nonneg _)), k.2⟩
   · exact (shifted_growth_le_double_ack B' b1).trans ((hAckLe _).trans ((g.mono ((hAckLe _).trans (g.mono ((fa _ (by decide)).trans (g.mono b2))))).trans
-      (J.ground_iterate_mono_count g.toGroundRelation (a := 5) (by decide) R)))
+      (J.ground_iterate_mono_count g.toMonotoneWithAckermannLowerBound (a := 5) (by decide) R)))
 
 theorem counting_consequence_of_index_bound : FinitenessFromComparisonInputs := fun hBranchWitness li ac ge i0 re hRe D C M M0 hM0 => by
   obtain ⟨K, s, ζ, b₀, i⟩ := i0 D C M M0 hM0

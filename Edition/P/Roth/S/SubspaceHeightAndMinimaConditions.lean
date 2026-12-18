@@ -1,6 +1,13 @@
 /- Reading edition
-Packages scalar invariance of heights and approximation expressions, positivity properties
-for nonzero vectors, and positivity and monotonicity conditions for successive minima.
+Defines HeightAndSuccessiveMinimaProperties, a conjunction stating: scalar
+invariance of absoluteLogProjectiveHeight and of lhs; positivity of
+relativeMultiplicativeHeight and nonnegativity of
+absoluteLogProjectiveHeight for nonzero vectors; height monotonicity under
+coordinate subvectors; an upper bound from integrality and house bounds;
+bounds relating absoluteLogProjectiveHeight, formHeight2 and listHeight2;
+nonnegativity of log |discr K|, log (placesNormProduct T) and listHeight2,
+with 1 ≤ subspaceHeightParameter L T; and positivity and monotonicity of
+successiveMinima exponents under PlacewiseLinearIndependent.
 -/
 
 module

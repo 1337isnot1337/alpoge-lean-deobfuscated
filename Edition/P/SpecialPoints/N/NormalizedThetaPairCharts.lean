@@ -12,12 +12,12 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.ThetaChartSetup.FieldInequalityAt
 open Matrix MvPolynomial PureShimura2 PureShimura2.Datum2 HeightSizeComparisons Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {r r' s b b' M : ℕ} {ζ : V s}
 
 def hProd5 (i : Fin r) (x : V r) : V r := (x i)⁻¹ • x
 theorem normalize_coord_self {i : Fin r} {x : V r} (h : x i ≠ 0) : hProd5 i x i = 1 := inv_mul_cancel₀ h
-theorem normalize_eq_of_proportional {i : Fin r} {x x' : V r} (h : Orthogonal2 x x') : hProd5 i x' = hProd5 i x ∧ (x i ≠ 0 → x' i ≠ 0) := by
+theorem normalize_eq_of_proportional {i : Fin r} {x x' : V r} (h : NonzeroScalarProportional x x') : hProd5 i x' = hProd5 i x ∧ (x i ≠ 0 → x' i ≠ 0) := by
   obtain ⟨t, t0, rfl⟩ := h
   exact ⟨by rw [hProd5, hProd5, smul_smul, Pi.smul_apply, smul_eq_mul, _root_.mul_inv_rev, inv_mul_cancel_right₀ t0], mul_ne_zero t0⟩
 theorem normalize_eq_smul_of_coord_one {i : Fin r} {x : V r} {t : ℂ} (h : (t • x) i = 1) : hProd5 i x = t • x ∧ x i ≠ 0 :=

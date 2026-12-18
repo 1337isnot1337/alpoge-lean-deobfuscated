@@ -45,12 +45,12 @@ theorem hAtZero3 : hFirstFamily := by
     omega
 
 omit [DecidableEq ι] in
-theorem thetaTranslate_smul (E : Matrix ι ι ℤ) (y : ι → ℝ) (s : ℂ) (θ : (ι → ℝ) → ℂ) : shift_invariant_of_le E y (s • θ) = s • shift_invariant_of_le E y θ := by
+theorem thetaTranslate_smul (E : Matrix ι ι ℤ) (y : ι → ℝ) (s : ℂ) (θ : (ι → ℝ) → ℂ) : twistedTranslate E y (s • θ) = s • twistedTranslate E y θ := by
   ext p
-  simp only [shift_invariant_of_le, Pi.smul_apply, smul_eq_mul]
+  simp only [twistedTranslate, Pi.smul_apply, smul_eq_mul]
   ring
 
-theorem cast_finrank_pos : D_one_pos := by
+theorem cast_finrank_pos : ThetaScalingInvariance := by
   refine fun ι _ _ E J θ s s0 => ⟨fun T => ⟨T.right_base_of_compatible_forms, ⟨T.holomorphic.cont.const_smul s, fun q w => ?_⟩, fun a => ?_,
     fun x => congrArg (s * ·) (T.even x), smul_ne_zero s0 T.ne⟩, fun g ⟨t, t1, h⟩ => ⟨t, t1, fun x y z w => ?_⟩,
     fun k Q G σ hσ N hNProp => ?_⟩

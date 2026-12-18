@@ -9,7 +9,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 theorem is_probability_measure_map {α β : Type} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} [IsProbabilityMeasure μ] {g : α → β} (hg : Measurable g) :
@@ -28,9 +28,9 @@ theorem box_approx_restrict : profileRestriction := by
     unfold extendedGroupLaw
     rw [Measure.map_map Measurable.of_discrete hl]
     rfl
-  have h2 : (Measure.pi fun b => box_estimate_of_components ((z ∘ e) b)) =
-      (Measure.pi fun α => box_estimate_of_components (z α)).map (fun x b => x (e b)) :=
-    (map_pi_comp_embedding (fun α => box_estimate_of_components (z α)) e).symm
+  have h2 : (Measure.pi fun b => uniformExpIntervalMeasure ((z ∘ e) b)) =
+      (Measure.pi fun α => uniformExpIntervalMeasure (z α)).map (fun x b => x (e b)) :=
+    (map_pi_comp_embedding (fun α => uniformExpIntervalMeasure (z α)) e).symm
   rw [h1, h2]
   have := is_probability_measure_joint_law h.1
   exact (total_variation_map_le _ _ _).trans h.2
@@ -43,8 +43,8 @@ theorem box_approx_marginal : profileMarginal := by
     unfold extendedGroupLaw
     rw [Measure.map_map Measurable.of_discrete hl]
     rfl
-  have h2 : box_estimate_of_components (z α) = (Measure.pi fun α => box_estimate_of_components (z α)).map (fun x => x α) :=
-    ((measurePreserving_eval (fun α => box_estimate_of_components (z α)) α).map_eq).symm
+  have h2 : uniformExpIntervalMeasure (z α) = (Measure.pi fun α => uniformExpIntervalMeasure (z α)).map (fun x => x α) :=
+    ((measurePreserving_eval (fun α => uniformExpIntervalMeasure (z α)) α).map_eq).symm
   rw [h1, h2]
   have := is_probability_measure_joint_law h.1
   exact (total_variation_map_le _ _ _).trans h.2
@@ -70,7 +70,7 @@ theorem box_approx_of_disagreement : profileTransferByDisagreement := by
     by_contra hc
     simp only [Set.mem_setOf_eq, not_exists, not_not] at hc
     exact hω (funext fun α => (hc α).symm)
-  have h2 := total_variation_triangle (extendedGroupLaw Z') (extendedGroupLaw Z) (Measure.pi fun α => box_estimate_of_components (z α))
+  have h2 := total_variation_triangle (extendedGroupLaw Z') (extendedGroupLaw Z) (Measure.pi fun α => uniformExpIntervalMeasure (z α))
   linarith [h.2]
 
 end ArithmeticCore.E.CoordIndex

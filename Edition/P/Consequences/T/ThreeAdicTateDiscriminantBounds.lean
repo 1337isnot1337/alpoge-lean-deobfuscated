@@ -89,13 +89,13 @@ private lemma type_ii_three_pow_six_not_dvd_delta : TateDiscriminantOrderLt 3 .i
 private lemma type_iii_three_pow_seven_not_dvd_delta : TateDiscriminantOrderLt 3 .importedTypeIII 7 := by
   intro W hW
   simp only [IsTateForm2, HasCuspAtOrigin2, Nat.cast_ofNat] at hW ⊢
-  obtain ⟨⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, -, ⟨β, h₂⟩⟩, ⟨y₆, h₆⟩, hDiscRest⟩ := hW
+  obtain ⟨⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, -, ⟨β, h₂⟩⟩, ⟨y₆, h₆⟩, hb8NotDvd⟩ := hW
   have hγ : ¬ (3 : ℤ_[3]) ∣ 2 * x₄ + W.a₁ * x₃ := by
     rintro ⟨g, hg⟩
     have h₈ : 4 * W.b₈ = 3 ^ 3 * (β * (x₃ ^ 2 + 4 * y₆) - 3 * g ^ 2) := by
       rw [b_relation, b₄, b₆, h₂, h₃, h₄, h₆]
       linear_combination (-9 * (2 * x₄ + W.a₁ * x₃ + 3 * g)) * hg
-    exact hDiscRest ⟨7 * (β * (x₃ ^ 2 + 4 * y₆) - 3 * g ^ 2) - W.b₈, by linear_combination 7 * h₈⟩
+    exact hb8NotDvd ⟨7 * (β * (x₃ ^ 2 + 4 * y₆) - 3 * g ^ 2) - W.b₈, by linear_combination 7 * h₈⟩
   exact fun hΔ => type_iii_factor_not_dvd_by_three_four (β := β) (δ := x₃ ^ 2 + 4 * y₆) hγ
     (three_pow_dvd_of_four_delta_eq (k := 3) (by rw [four_delta_eq_b_invariants, b₄, b₆, h₂, h₃, h₄, h₆]; ring) hΔ)
 

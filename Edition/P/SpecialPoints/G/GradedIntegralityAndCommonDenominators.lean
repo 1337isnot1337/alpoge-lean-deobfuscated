@@ -49,11 +49,11 @@ theorem bounded_integral_of_add_eq_zero {a : ℕ} (l : 1 ≤ a) {f f' : T.R} (p 
   · rwa [Polynomial.coeff_add, Polynomial.coeff_X_zero, Polynomial.coeff_C_zero, zero_add]
   · have : flagWeightsSatisfy a ((if i = 0 then 1 else 0 : ℤ) : AlgNumbers) := of_int_cast_abs_le (by rw [abs_le]; split_ifs <;> omega) l
     exact ⟨C _, subFamily_C (σ := m.κ) this, by rw [coeff_succ_X_add_C, aeval_C, map_intCast]⟩
-theorem bounded_integral_int_linear_comb (o : ContainsSpecialLinear2 B) (n : card m.κ ≤ B) {c : m.κ → ℤ} (h : ∀ i, |c i| ≤ B) : IsBoundedIntegral m (A 1 B) (∑ i, c i • m.z i) :=
+theorem bounded_integral_int_linear_comb (o : ScaleAtLeast65536 B) (n : card m.κ ≤ B) {c : m.κ → ℤ} (h : ∀ i, |c i| ≤ B) : IsBoundedIntegral m (A 1 B) (∑ i, c i • m.z i) :=
   bounded_integral_of_add_eq_zero m (Setup6.constantLift o (by omega)) (exists_bounded_linear_comb_polynomial (k := AlgNumbers) o n m.z (c := fun i => -c i) fun i => (abs_neg _).trans_le (h i))
     (Finset.sum_add_distrib.symm.trans (Finset.sum_eq_zero fun i _ => by rw [neg_smul, add_neg_cancel]))
 
-theorem hRelation3 (val : ∀ K, ValuationRing (coefficientRing2 V K)) {r : ℕ} {x : Fin r → T.R} {y : T.R} (o : ContainsSpecialLinear2 B) (n : card m.κ ≤ B) (n' : r ≤ B)
+theorem hRelation3 (val : ∀ K, ValuationRing (coefficientRing2 V K)) {r : ℕ} {x : Fin r → T.R} {y : T.R} (o : ScaleAtLeast65536 B) (n : card m.κ ≤ B) (n' : r ≤ B)
     (w0 : ∀ o : Option _, ∃ c : m.κ → ℤ, (∀ i, |c i| ≤ B) ∧ o.elim y x = ∑ i, c i • m.z i) (scaled_C_zero_add_beta_le_C_zero_aux : AlgebraicIndependent AlgNumbers x)
     (hs : ∀ i, Polynomial.aeval y (minpoly (adjoin AlgNumbers (range x)) y).derivative * m.z i ∈ adjoin (adjoin AlgNumbers (range x)) {y})
     (q : Option m.κ → Polynomial (MvPolynomial (Fin r) AlgNumbers)) (hq : ∀ o, (q o).Monic ∧ Irreducible (q o) ∧ (q o).natDegree ≤ B ∧
@@ -134,7 +134,7 @@ theorem exists_homogeneous_common_denominator {π : Matrix (Fin (T.n + 1)) m.κ 
   exact ⟨D', a, a', fun j b u v => (c b v).elim (exists_homogeneous_numerator2 m V r hr _ D' (a ▸ hD) j b u)⟩
 
 theorem exists_common_fixing_subgroup (R : ℕ) (E : Finset T.R) (h : ∀ f ∈ E, IsBoundedIntegral m R f) :
-    ∃ A, Lattice3.logT m A ∧ (∀ f ∈ E, f ∈ T.perm_apply_eq_of_fixes_torsion A) ∧ A.relIndex m.Γ ∣ R.factorial ^ E.card := by
+    ∃ A, Lattice3.logT m A ∧ (∀ f ∈ E, f ∈ T.fixedPoints A) ∧ A.relIndex m.Γ ∣ R.factorial ^ E.card := by
   classical
   choose Q cartanForm_map_one complement_mul_add theta_structure_properties hMinpoly4 using fun f : E => h f f.2
   have r : ∀ f a, a ∈ (Q f).roots.toFinset ↔ (Q f).eval a = 0 := fun f a =>
@@ -150,7 +150,7 @@ theorem exists_common_fixing_subgroup (R : ℕ) (E : Finset T.R) (h : ∀ f ∈ 
       mul_smul g g' a := Subtype.ext (rho_mul_apply g.1 g'.1 a.1) }
   let φ := Pi.monoidHom fun f => MulAction.toPermHom m.Γ (Q f).roots.toFinset
   have k : (φ.ker.map m.Γ.subtype).subgroupOf m.Γ = φ.ker := Subgroup.comap_map_eq_self_of_injective Subtype.val_injective _
-  obtain ⟨C, c1, c2, finiteness_branch_of_auxiliary_results⟩ : ∃ C ∈ T.Op, C ≤ m.Γ ∧ ∀ a ∈ Finset.univ.biUnion fun f => (Q f).roots.toFinset, a ∈ T.perm_apply_eq_of_fixes_torsion C := by
+  obtain ⟨C, c1, c2, finiteness_branch_of_auxiliary_results⟩ : ∃ C ∈ T.Op, C ≤ m.Γ ∧ ∀ a ∈ Finset.univ.biUnion fun f => (Q f).roots.toFinset, a ∈ T.fixedPoints C := by
     generalize (Finset.univ.biUnion fun f => (Q f).roots.toFinset) = s
     induction s using Finset.induction_on with
     | empty => exact ⟨_, m.op.1, le_rfl, by simp⟩
@@ -168,16 +168,16 @@ theorem exists_common_fixing_subgroup (R : ℕ) (E : Finset T.R) (h : ∀ f ∈ 
     rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_coe]
     exact Nat.factorial_dvd_factorial ((Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans (complement_mul_add f)))
 
-theorem level2 : uniformGeneralTypeBound := fun _ m => exists_common_fixing_subgroup m
+theorem level2 : IntegralFamilyStabilizerIndexBound := fun _ m => exists_common_fixing_subgroup m
 
-theorem integrality_bound_of_normalization {F : ℕ → ℕ} (g : GroundRelation F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (hPrimElem : BoundedPrimitiveElement2 F) (hGrowthInput4 : BoundedIntegralEquation F) (flt : IntegralLinearSolvability F) (hUnramSplit : UnramifiedAndSplitPrimeBound F) : ReductionDenominatorBound (hxPolar F) := by
+theorem integrality_bound_of_normalization {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (hPrimElem : BoundedNoetherProjectionAndPrimitiveElement F) (hGrowthInput4 : BoundedIntegralEquation F) (flt : IntegralLinearSolvability F) (hUnramSplit : UnramifiedAndSplitPrimeBound F) : ReductionDenominatorBound (hxPolar F) := by
   classical
   intro T m R ms
   obtain ⟨π, x, s, ⟨x0, hx, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n⟩, hs⟩ := hPrimElem T m R ms.1
   obtain ⟨framework, -, ⟨x₀, r₀⟩, -⟩ := noether_normalization2 T m R ms.1
   obtain ⟨o, n, -, n', -⟩ := id ms.1
   have ch := g.selectCoordinateBlock o
-  have hMonoBound : ∀ {a}, R ≤ a → ContainsSpecialLinear2 a := fun l => o.trans l
+  have hMonoBound : ∀ {a}, R ≤ a → ScaleAtLeast65536 a := fun l => o.trans l
   replace n' : T.n + 1 ≤ F R := (Setup6.ad (j := 0) o n' (Setup6.constantLift o (by omega))).trans g.iter_le_of_le_nine
   have sf : ∀ {c : m.κ → ℤ}, (∀ i, |c i| ≤ F R) → IsBoundedIntegral m (F (F R)) (∑ i, c i • m.z i) := fun h =>
     (bounded_integral_int_linear_comb m (hMonoBound ch.2.1) (by omega) h).up g.iter_le_of_le_nine
@@ -197,10 +197,10 @@ theorem integrality_bound_of_normalization {F : ℕ → ℕ} (g : GroundRelation
   have iteratedDerivation4 : IsDirectSumDecomposition (coefficientRing2 ⊤ (boundedAlgField b)) m.z := of_ideal_generators framework fun P u d => ⟨trivial, mem_boundedField (PureShimuraBounds2.K.P.height_bound_map (algebraMap AlgNumbers ℂ) (u.1.2 d))⟩
   refine ⟨logDetDefect m iteratedDerivation4 inferInstance, fun p hp t V v => ?_⟩
   have t' : F b < p := (g.hMax2 1).trans_lt t
-  have := g.m768693 b
+  have := g.le_apply_self b
   suffices G : m.Good V (boundedAlgField b) π s p from ⟨G, d2 _ V p G⟩
   obtain ⟨scaleChain, gen, hScaleSpec⟩ := ValuationRingEtaleCharts.curve_point_gives_solution g noether_normalization2 flt ms p hp (show F (F (F R)) < p by omega) V v (boundedAlgField b) (boundedField_mono (show F (F R) ≤ b by omega))
-  have ok := ValuationRingEtaleCharts.bounded_descent_of_flatness flt (b := F (F (F (F R)))) (hMonoBound (by omega)) (g.m768693 _) p hp (by omega) V v
+  have ok := ValuationRingEtaleCharts.bounded_descent_of_flatness flt (b := F (F (F (F R)))) (hMonoBound (by omega)) (g.le_apply_self _) p hp (by omega) V v
   obtain ⟨ν, _, γ, c, u, e⟩ := ValuationRingEtaleCharts.exists_finite_bounded_generators (b := F R) fun P : MvPolynomial m.κ AlgNumbers => aeval m.z P = 0
   rw [← framework] at e
   replace c : 1 + card ν ≤ F (F R) := (Setup6.ad (hMonoBound ch.2.1) (Setup6.constantLift (hMonoBound ch.2.1) (by omega)) (c.trans (Setup6.scale2 (hMonoBound ch.2.1)

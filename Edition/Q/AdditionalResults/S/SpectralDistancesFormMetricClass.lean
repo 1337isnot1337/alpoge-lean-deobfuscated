@@ -1,6 +1,6 @@
 /- Reading edition
-Defines spectral distances as the closure of base distances and shows they satisfy the
-metric class axioms, deriving subadditivity and symmetry for the associated plane norms.
+Proves subadditivity and N (-v) = N v for any MetricClass plane norm. Defines Spec K
+as closure (Base K) and proves MetricClass (Spec K) via closure and bounded fibers.
 -/
 
 module
@@ -13,7 +13,7 @@ open Filter Topology Set
 variable {S : ∀ Y : Type, (Y → Y → ℝ) → Prop} (I : MetricClass S) {Y : Type} {d : Y → Y → ℝ} {N : ℝ × ℝ → ℝ}
 
 include I
-lemma IsPlaneNorm.add (h : IsPlaneNorm S N) (u v) : N (u + v) ≤ N u + N v := by simpa using I.degree_blockSum_ge h.1 (u + v) v 0
+lemma IsPlaneNorm.add (h : IsPlaneNorm S N) (u v) : N (u + v) ≤ N u + N v := by simpa using I.dist_triangle h.1 (u + v) v 0
 lemma IsPlaneNorm.neg2 (h : IsPlaneNorm S N) (v) : N (-v) = N v := by simpa using I.comm h.1 0 v
 
 end Place2.M
@@ -29,7 +29,7 @@ theorem spec_metricClass : M.MetricClass (Spec K) where
   comm {Y _} h x y := closure_minimal (t := {D : Y → Y → ℝ | D x y = D y x}) (by
     rintro _ ⟨V, _, _, _, φ, s, f, h, s0, rfl⟩; simp [d_comm (f x)])
     (isClosed_eq (by fun_prop) (by fun_prop)) h
-  degree_blockSum_ge := triangle_of_mem_closure
+  dist_triangle := triangle_of_mem_closure
   pull h g := map_mem_closure (f := fun D x y => D (g x) (g y)) (by fun_prop) h (by
     rintro _ ⟨V, _, _, _, φ, s, f, h, s0, rfl⟩; exact ⟨V, _, _, ‹_›, φ, s, f ∘ g, h, s0, rfl⟩)
   scale h t t0 := map_mem_closure (f := fun D x y => t * D x y) (by fun_prop) h (by
@@ -38,7 +38,7 @@ theorem spec_metricClass : M.MetricClass (Spec K) where
   lim F _ e he ht := isClosed_closure.mem_of_tendsto (f := e) (b := F) (tendsto_pi_nhds.2 fun x =>
     tendsto_pi_nhds.2 fun y => ht x y) (.of_forall he)
   exists_uniform_weighted_dist_bound h a c b b' e e' := ⟨_, fun m v hVCondition => (exists_uniform_weighted_dist_bound (K := K) m v hVCondition).imp fun l H =>
-    asymptotic_cost_le (F := fun d => l * d a c + m * d b e)
+    le_of_mem_closure_base (F := fun d => l * d a c + m * d b e)
       (G := fun d => (d a b + d a c + d a e + d a b' + d a e') +
       max (l * (d a b + d b b' + d b' c) + m * d b' e + (v + 1) * d b b')
         (l * (d a e + d e e' + d e' c) + m * d b e' - v * d e e')) h (by fun_prop) (by fun_prop) (by
@@ -56,9 +56,9 @@ theorem spec_metricClass : M.MetricClass (Spec K) where
       (by prove_predicate_closed) (fun z w D => D.1 (z.elim id (·.1)) (z.elim id (·.2.1)) +
         D.1 (z.elim id (·.1)) (w.elim id (·.1)) + D.1 (w.elim id (·.1)) (w.elim id (·.2.1)))
       (fun _ _ => by fun_prop) (fun D h => by
-        obtain ⟨E, h1, h2, h3, h4⟩ := Base.hom_isSaturated h.1 h.2
+        obtain ⟨E, h1, h2, h3, h4⟩ := Base.exists_approx_interpolation h.1 h.2
         refine ⟨E, ⟨subset_closure h1, h2, h4⟩, fun z w => ?_⟩
-        have := Base.rowSchedule h1 (fun z => .inl (z.elim id (·.1))) z w
+        have := Base.nonneg_and_three_step_le h1 (fun z => .inl (z.elim id (·.1))) z w
         have b : ∀ z : Y ⊕ Y × Y × ℝ, E (.inl (z.elim id (·.1))) z ≤
             D.1 (z.elim id (·.1)) (z.elim id (·.2.1)) := by
           rintro (z | z); exacts [(h2 ..).le, h3 ..]

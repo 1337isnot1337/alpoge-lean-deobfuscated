@@ -16,9 +16,9 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -67,12 +67,12 @@ theorem core_estimate_of_auxiliary_results (uniformSpreadGain_holds : PureShimur
     rw [← Real.sq_sqrt (show 0 ≤ blockMinGram D y ^ k₀ from pow_nonneg (norm_nonneg _) _), ← mul_pow]
     exact pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _)) (hUZero y m) 2⟩
   obtain ⟨s, s1, s2⟩ := hStepHi D X hn stateLabels dt _ 1 ((X + 2) ^ c₁ + 4 * c₃) l1
-  have : ∀ p ∈ D.X, ∃ β χ, LocalAlgebraicChart c₃ D 1 p (d := expTwoPiIDeriv D) β χ := fun p m => by
+  have : ∀ p ∈ D.X, ∃ β χ, LocalAlgebraicChart c₃ D 1 p (d := domainComplexDimension D) β χ := fun p m => by
     obtain ⟨d, -, e, h⟩ := H₃ D hn 1 p ⟨⟨⟨by simp, by simp⟩, by simp⟩, mul_one _, one_mulVec _, m⟩
     obtain rfl := e rfl
     exact h
   choose! β χ hc using this
-  have en : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
+  have en : domainComplexDimension D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
   have hLtPowLog := Nat.lt_pow_succ_log_self one_lt_two (X + (k + k₀) + 2)
   have hPowLogLe := Nat.pow_log_le_self 2 (X + (k + k₀) + 1).succ_ne_zero
   generalize Nat.log 2 (X + (k + k₀) + 2) = l at hLtPowLog hPowLogLe
@@ -84,10 +84,10 @@ theorem core_estimate_of_auxiliary_results (uniformSpreadGain_holds : PureShimur
         (by ring))) (by rw [pow_succ]; nlinarith [Nat.zero_le (X * k), Nat.zero_le (k₀ * k)])
   obtain ⟨u, hu, i, hi⟩ := Fintype.not_linearIndependent_iff.1 fun q : LinearIndependent ℂ fun i (p : s × E) => f i (χ p.1.1.2 p.2) =>
     lt.not_ge (by simpa using q.fintype_card_le_finrank)
-  have g : D.hFLe3 3 k fun x => ∑ i, u i * f i x := mem_coefficientSpace_iff2.1 (sum_mem_coefficientSpace (fun i => mem_of_level_three_form le_rfl (a i)) u)
+  have g : D.IsAutomorphicForm 3 k fun x => ∑ i, u i * f i x := mem_coefficientSpace_iff2.1 (sum_mem_coefficientSpace (fun i => mem_of_level_three_form le_rfl (a i)) u)
   obtain ⟨x₀, m₀, n₀⟩ : ∃ x ∈ D.X, (∑ i, u i * f i x) * u₀ x ≠ 0 := by
     by_contra! z
-    exact (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity _ g.1 _ u1.1 z).elim (fun q => hi (Fintype.linearIndependent_iff.1 li u (funext fun x =>
+    exact (eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity _ g.1 _ u1.1 z).elim (fun q => hi (Fintype.linearIndependent_iff.1 li u (funext fun x =>
       (Finset.sum_apply _ _ _).trans (q _ x.2)) i)) fun q => u4 (q _ t₁.1)
   obtain ⟨z, f1, f2, x, m, hmSpec⟩ := exists_normalized_scalar cn (homogeneous_mul g u1) (bddAbove_normFromZero ch cn guardedPhi co (homogeneous_mul g u1) (FinitelyGeneratedOfDegree2.bounded_family_mul_homogeneous guardedPhi three_pos g hRowSched)) m₀ n₀
   have v0 : ∀ p ∈ s, ∀ a ∈ E, (z • fun x => (∑ i, u i * f i x) * u₀ x) (χ p.2 a) = 0 := fun p o a o' => mul_eq_zero_of_right _
@@ -109,4 +109,4 @@ theorem core_estimate_of_auxiliary_results (uniformSpreadGain_holds : PureShimur
   rw [pow_mul]
   exact_mod_cast le_trans (by beta_reduce; rw [show X + (k + k₀) + 2 + 3 = X + 1 + 1 + (k + k₀) + 1 + 2 by ring]; omega)
     ((hChart (X + (k + k₀) + 2) (by omega)).trans (Nat.pow_le_pow_left hLtPowLog.le _))
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

@@ -8,15 +8,15 @@ import P.PureShimura.T.TraceFormAndKillingPairBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsBoundedAlgebraic HasBoundedRepresentative IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
 open W (SubFamily)
-open PureShimura2.hPowDiv2.T (doubleCoverPoly clear)
+open PureShimura2.SubdataAndModularForms.T (doubleCoverPoly clear)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y v : Vec2 D.n ℝ} {T : ℝ}
   {m : ℕ} {V : SquareMatrix D.n ℤ} {R : Fin D.n → MatrixFamily g ℤ}
 
@@ -24,7 +24,7 @@ theorem intCast_matrix_injective {κ : Type} {A A' : Matrix κ κ ℤ} (h : intM
   Matrix.ext fun i j => Int.cast_injective (α := ℝ) (congrFun (congrFun h i) j)
 theorem castVector_sum_smul {a : ℕ} {κ : Type} [Fintype κ] (c : κ → ℤ) (b : κ → Vec2 a ℤ) : frameZeroSet (∑ i, c i • b i) = ∑ i, (c i : ℝ) • frameZeroSet (b i) :=
   funext fun j => by simp [frameZeroSet, countable_algebraicClosure_rat, matrixCentralizer]
-theorem global_construction_of_inputs {U : ShiftedBaseIndex D.n} (a : D.IsAdmissibleExtension U y) (b : ∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' ∈ D.partner y) (s : D.sd y = 0) :
+theorem global_construction_of_inputs {U : RationalSubspace D.n} (a : D.IsAdmissibleExtension U y) (b : ∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' ∈ D.partner y) (s : D.sd y = 0) :
     ∀ u ∈ project2 U, ∀ u' ∈ project2 U, ad D.L ℝ u *ᵥ u' = 0 := by
   have c := bracket_mem_of_generators (L := D.L) fun x m x' m' => cast_mem_realSpan (b x m x' m')
   have z : project2 (D.partner y) ⊓ D.pp y = ⊥ := Submodule.finrank_eq_zero.1 ((finrank_inf_pp_eq_two_mul (compatible_of_admissible (admissible_minimal_subspace a.1))).trans (congrArg (2 * ·) s))
@@ -171,4 +171,4 @@ theorem torsion_branch_assembly (k : ModelDimensionFormula) : PeriodMapPropertie
   obtain ⟨U', u1, hLeMul3⟩ := exists_commuting_span_bounded_height h z hy u t t2 hTCond
   exact ⟨U', u1, fun A a => ⟨symplectic_cast_iff.1 (hLeMul3 A a).1, by exact_mod_cast (hLeMul3 A a).2.2.1.trans_eq (pow_mul _ _ _).symm, (hLeMul3 A a).2.2.2⟩⟩
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

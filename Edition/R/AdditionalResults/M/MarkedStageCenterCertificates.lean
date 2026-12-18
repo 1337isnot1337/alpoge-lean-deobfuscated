@@ -46,7 +46,7 @@ namespace MarkedBlowupStage
 variable {k : Type u} [Field k]
 
 theorem boundary_support_transport_iso (D : MarkedBlowupStage.{u} k) {A : Scheme.{u}} (e : A ≅ D.scheme3) :
-    (D.approximable_of_good_approx e).boundarySupport2 = e.hom.base ⁻¹' D.boundarySupport2 := by
+    (D.transport e).boundarySupport2 = e.hom.base ⁻¹' D.boundarySupport2 := by
   ext x
   constructor
   · rintro ⟨J, hJMem, hx⟩

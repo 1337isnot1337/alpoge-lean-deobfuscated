@@ -49,7 +49,7 @@ theorem charts_and_compatibility_of_hypotheses (_ : Siegel2.F.domainAutomorphism
     (_ : EntrywiseAnalyticAt.existsEquivariantMatrixForm) (_ : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.ThetaBaseWithDivisibleWeight) (_ : FunctionalTranscendence.PeriodCoordinateTopology) (_ : FunctionalTranscendence.DefiningMatrixHeightBound) (_ : HasLocalProductExpansion.ComponentBoundsTransfer) (_ : HasLocalProductExpansion.AutomorphicClosedSetCriterion) (_ : HasLocalProductExpansion.WeakSpecialTranscendenceBound) (_ : AdaptedPolynomialBasis) (_ : ThetaBaseExistence) (_ : PrimeFiltrationFamily)
     (_ : ThetaAlgebraicityFromTorsion) : LocalChartsExist ∧ ChartThetaCompatibility := by
   have : powerSumNonvanishing := by apply PureShimura2.scaleFactor5.PowerInjectivity.pow <;> assumption
-  have : ApproximatingTranslateExists := by apply PureShimura2.scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point <;> assumption
+  have : ApproximatingTranslateExists := by apply PureShimura2.scaleFactor5.LimitFixedSubfields.approximatingTranslateExists <;> assumption
   have : IntertwinerEntryBound := by apply PureShimura2.scaleFactor5.IntertwinerBoundFromModularData.standardProductBasis <;> assumption
   have : JetCorrespondenceRingLaws := by apply PureShimura2.scaleFactor5.JetCorrespondenceAlgebra.jet_correspondence_ring_laws <;> assumption
   have : AlgebraicDerivativeBounds := by apply PureShimura2.scaleFactor5.LocalLiftData.twistedKillingForm <;> assumption
@@ -58,7 +58,7 @@ theorem charts_and_compatibility_of_hypotheses (_ : Siegel2.F.domainAutomorphism
   have : valuationModelCriterion := by apply PureShimura2.scaleFactor5.ChartVectorFieldCalculus.valuation_criterion_of_bound <;> assumption
   have : torsionLevelFromThreeBounds := by apply PureShimura2.scaleFactor5.ChartVectorFieldCalculus.hcLe2 <;> assumption
   have : ConjugationDataLaws := by apply PureShimura2.scaleFactor5.ChartVectorFieldCalculus.conjugation_data_laws_hold <;> assumption
-  have : AlgebraicIdempotentExists := by apply PureShimura2.scaleFactor5.SpanProjection.f670928 <;> assumption
+  have : AlgebraicIdempotentExists := by apply PureShimura2.scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate <;> assumption
   have : CompactProjectionLaws := by apply PureShimura2.scaleFactor5.SpanProjection.flip_conjugate_holds <;> assumption
   have : CommutationCriterion := by apply PureShimura2.scaleFactor5.CayleyChart.perm_apply_eq_of_fixes_torsion <;> assumption
   have : FinitelyGeneratedOfDegree2 := by apply PureShimura2.scaleFactor5.SiegelSetFinitenessAndGeneration.finitely_generated_of_assembly <;> assumption

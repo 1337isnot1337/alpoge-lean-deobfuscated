@@ -305,13 +305,13 @@ def BoundedTensorSublattice (X : M.Sub (ι × n)) (T : Matrix n n K) : Prop :=
 theorem map_add_le_sup {κ μ : Type} [Fintype κ] [Fintype μ] (t t' : Matrix κ μ K) (X : M.Sub μ) :
     X.map (t + t') ≤ X.map t ⊔ X.map t' := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [arithmeticAction_add_apply]
+  rw [matrixAction_add_apply]
   exact Submodule.add_mem_sup ⟨x, hx, rfl⟩ ⟨x, hx, rfl⟩
 
 theorem map_smul_matrix_le {κ μ : Type} [Fintype κ] [Fintype μ] (s : K) (t : Matrix κ μ K) (X : M.Sub μ) :
     X.map (s • t) ≤ X.map t := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [arithmeticAction_smul_apply]
+  rw [matrixAction_smul_apply]
   exact Submodule.smul_mem _ s ⟨x, hx, rfl⟩
 
 theorem boundedTensor_one [DecidableEq n] (X : M.Sub (ι × n)) : BoundedTensorSublattice X 1 := by
@@ -398,8 +398,8 @@ theorem exists_diagonal_projector [DecidableEq n] (X : M.Sub (ι × n)) (hX : �
     exact Finset.prod_eq_zero (Finset.mem_erase.2 ⟨hk, Finset.mem_univ _⟩) (by simp [g])
 
 theorem kronecker_action_apply (x : ι × n → M.W) (k : ι) (i : Fin f) :
-    act2 M.W ((1 : Matrix ι ι K) ⊗ₖ V) x (k, i) = act2 M.W (blockDiagonalMatrix ι (V i)) x k := by
-  simp only [arithmeticAction_apply, kroneckerMap_apply, blockDiagonalMatrix, of_apply, one_apply]
+    matrixAction M.W ((1 : Matrix ι ι K) ⊗ₖ V) x (k, i) = matrixAction M.W (blockDiagonalMatrix ι (V i)) x k := by
+  simp only [matrixAction_apply, kroneckerMap_apply, blockDiagonalMatrix, of_apply, one_apply]
   refine Finset.sum_congr rfl fun p _ => ?_
   split_ifs <;> simp
 
@@ -423,18 +423,18 @@ theorem map_kronecker_eq_stack [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀ r
     have hz' := fun i => SubmoduleModel.Sub.mem_pi2.1 hz i
     choose y hy hyz using hz'
     choose D hD hDLe24 using exists_diagonal_projector ρ V χ c X hX hχ hc
-    refine ⟨∑ i, act2 M.W ((1 : Matrix ι ι K) ⊗ₖ D i) (y i),
+    refine ⟨∑ i, matrixAction M.W ((1 : Matrix ι ι K) ⊗ₖ D i) (y i),
       Submodule.sum_mem _ fun i _ => hD i ⟨y i, hy i, rfl⟩, ?_⟩
     funext ⟨k, j⟩
     rw [map_sum, Finset.sum_apply]
-    have e : ∀ i, act2 M.W ((1 : Matrix ι ι K) ⊗ₖ V) (act2 M.W ((1 : Matrix ι ι K) ⊗ₖ D i) (y i))
+    have e : ∀ i, matrixAction M.W ((1 : Matrix ι ι K) ⊗ₖ V) (matrixAction M.W ((1 : Matrix ι ι K) ⊗ₖ D i) (y i))
         (k, j) =
-        (Pi.single i (1 : K) : Fin f → K) j • act2 M.W (blockDiagonalMatrix ι (V j)) (y i) k := by
+        (Pi.single i (1 : K) : Fin f → K) j • matrixAction M.W (blockDiagonalMatrix ι (V j)) (y i) k := by
       intro i
       have row : (diagonal (Pi.single i (1 : K)) * V) j = fun l =>
           (Pi.single i (1 : K) : Fin f → K) j * V j l :=
         funext fun l => diagonal_mul _ _ _ _
-      rw [← arithmeticAction_mul_apply, ← one_kronecker_mul, hDLe24 i, kronecker_action_apply, row, blockDiagonalMatrix_smul, arithmeticAction_smul_apply,
+      rw [← matrixAction_mul_apply, ← one_kronecker_mul, hDLe24 i, kronecker_action_apply, row, blockDiagonalMatrix_smul, matrixAction_smul_apply,
           Pi.smul_apply]
     simp only [e]
     rw [Finset.sum_eq_single j (fun i _ hi => by rw [Pi.single_eq_of_ne' hi, zero_smul]) (by simp),
@@ -443,13 +443,13 @@ theorem map_kronecker_eq_stack [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀ r
 theorem dim_map_kronecker_eq_sum [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀ r, BoundedTensorSublattice X (ρ r))
     (hχ : ∀ r, V * ρ r = diagonal (fun i => χ i r) * V)
     (hc : ∀ i j, i ≠ j → χ i (c i j) ≠ χ j (c i j)) :
-    FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ V)) = ∑ i, FiniteRankModel.size2 (X.map (blockDiagonalMatrix ι (V i))) := by
+    FiniteRankModel.relativeDimension (X.map ((1 : Matrix ι ι K) ⊗ₖ V)) = ∑ i, FiniteRankModel.relativeDimension (X.map (blockDiagonalMatrix ι (V i))) := by
   rw [map_kronecker_eq_stack ρ V χ c X hX hχ hc, FiniteRankModel.dim_prod]
 
 theorem dim_map_add_kernel_le (X : M.Sub (ι × n)) {A : Matrix n n K} (hA : V * A = 0)
     (hDimBound12 : BoundedTensorSublattice X A) :
-    FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ V)) + FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ A)) ≤
-        FiniteRankModel.size2 X := by
+    FiniteRankModel.relativeDimension (X.map ((1 : Matrix ι ι K) ⊗ₖ V)) + FiniteRankModel.relativeDimension (X.map ((1 : Matrix ι ι K) ⊗ₖ A)) ≤
+        FiniteRankModel.relativeDimension X := by
   have h := FiniteRankModel.dim_eq_map_add_ker ((1 : Matrix ι ι K) ⊗ₖ V) X
   have hle : X.map ((1 : Matrix ι ι K) ⊗ₖ A) ≤ X ⊓ SubmoduleModel.Sub.comap2 ((1 : Matrix ι ι K) ⊗ₖ V) ⊥ := by
     refine le_inf hDimBound12 (SubmoduleModel.Sub.map_le_iff_le_comap2.1 ?_)
@@ -459,7 +459,7 @@ theorem dim_map_add_kernel_le (X : M.Sub (ι × n)) {A : Matrix n n K} (hA : V *
 theorem dim_map_factored_le {κ : Type} [Fintype κ] (X : M.Sub (ι × n)) {B : Matrix n n K}
     (C : Matrix n κ K)
     (W : Matrix κ n K) (hB : B = C * W) :
-    FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ B)) ≤ FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ W)) := by
+    FiniteRankModel.relativeDimension (X.map ((1 : Matrix ι ι K) ⊗ₖ B)) ≤ FiniteRankModel.relativeDimension (X.map ((1 : Matrix ι ι K) ⊗ₖ W)) := by
   rw [hB, one_kronecker_mul, ← SubmoduleModel.Sub.map_map2]
   exact FiniteRankModel.dim_map_le _ _
 

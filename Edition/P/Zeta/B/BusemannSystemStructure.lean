@@ -52,9 +52,9 @@ namespace BusemannSystem
 
 variable (S : BusemannSystem 𝔏 X)
 
-def auxiliary_structure_of_components (n : X) (y : Filtration2 𝔏) (m : X) : ℝ := S.b y m - S.b y n
+def busemannDifference (n : X) (y : Filtration2 𝔏) (m : X) : ℝ := S.b y m - S.b y n
 
-def sectionMassDefect (n : X) (y z : Filtration2 𝔏) : ℝ := S.auxiliary_structure_of_components n y (S.R n z) - pairing2 y z
+def sectionMassDefect (n : X) (y z : Filtration2 𝔏) : ℝ := S.busemannDifference n y (S.R n z) - pairing2 y z
 
 theorem isCentered_smul {z : Filtration2 𝔏} (hz : HasZeroFirstMoment z) (t : ℝ≥0) : HasZeroFirstMoment (t • z) := by
   unfold HasZeroFirstMoment at *
@@ -63,7 +63,7 @@ theorem isCentered_smul {z : Filtration2 𝔏} (hz : HasZeroFirstMoment z) (t : 
 theorem section_mass_defect_nonneg2 {n : X} (hn : n ∈ S.baseSubmodule) {y z : Filtration2 𝔏} (hy : HasZeroFirstMoment y) (hz : HasZeroFirstMoment z) :
     0 ≤ S.sectionMassDefect n y z := by
   have := S.hGramAddLe n hn y z hy hz
-  unfold sectionMassDefect auxiliary_structure_of_components
+  unfold sectionMassDefect busemannDifference
   linarith
 
 theorem section_mass_defect_smul_mono {n : X} (hn : n ∈ S.baseSubmodule) {y z : Filtration2 𝔏} (hy : HasZeroFirstMoment y) (hz : HasZeroFirstMoment z)
@@ -73,7 +73,7 @@ theorem section_mass_defect_smul_mono {n : X} (hn : n ∈ S.baseSubmodule) {y z 
   have hD : ∀ u : ℝ≥0, S.sectionMassDefect n y (u • z) = f u - S.b y n - u * pairing2 y z := by
     intro u
     rw [hf]
-    simp only [sectionMassDefect, auxiliary_structure_of_components, inner_smul_right2, Real.toNNReal_coe]
+    simp only [sectionMassDefect, busemannDifference, inner_smul_right2, Real.toNNReal_coe]
   have hpos : ∀ u : ℝ≥0, 0 ≤ f u - S.b y n - u * pairing2 y z := fun u =>
     hD u ▸ S.section_mass_defect_nonneg2 hn hy (isCentered_smul hz u)
   rw [hD s, hD t]

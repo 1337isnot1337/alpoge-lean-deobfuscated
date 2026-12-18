@@ -13,11 +13,11 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
 
 private lemma shift_coeff_eq_mul_witt_lift_coeff (hL : PerturbationStabilityStatement) (hI : LeadingComponentPullback) {p : ℕ} [Fact p.Prime] {m : ℕ}
-    {K ι μ : Type} [Field K] [CharP K p] [Fintype ι] [Fintype μ] (Q : JetCoeffIndex K (m + 1) ι) (D : ℕ)
+    {K ι μ : Type} [Field K] [CharP K p] [Fintype ι] [Fintype μ] (Q : UniformCoordPolynomial K (m + 1) ι) (D : ℕ)
     (e : ι → ℤ) (ε N : ℕ) (R : CoordPolynomial K fun _ : Option ι ⊕ ι => m + 1)
     (hR : ∀ (A : Type) [CommRing A] [Algebra K A] (x u' : CoordinateFamily p ι A) (u : WittVector p A) (t : ι →
         A),

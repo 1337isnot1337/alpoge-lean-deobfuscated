@@ -13,7 +13,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial E291425 IntermediateField
+open MvPolynomial ArithmeticBackground IntermediateField
 noncomputable section
 
 def ForAlmostAllResiduePrimes (q : ValuationSubring Qbar → Prop) : Prop := ∃ m : ℕ, 0 < m ∧ ∀ p : ℕ, p.Prime → ¬ p ∣ m →
@@ -1431,7 +1431,7 @@ theorem valuation_aeval_difference_bound {ι Ω : Type} [Field Ω] [Algebra k Ω
         pderiv_X_of_ne (Option.some_ne_none i)
       simp only [map_mul, Derivation.leibniz, smul_eq_mul, map_add, aeval_X, h0, map_zero, Option.elim_some, Option.elim_none]
       linear_combination U i * h
-theorem GaussianRayAgreement.controlled_approx_of_same_point (h : GaussianRayAgreement I u θ Δ N) {Ω : Type} [Field Ω] [Algebra k Ω] {y y' : σ → Ω} (hy : I ≤ defectIdeal k y)
+theorem GaussianRayAgreement.eq_of_valuation_sub_lt_one (h : GaussianRayAgreement I u θ Δ N) {Ω : Type} [Field Ω] [Algebra k Ω] {y y' : σ → Ω} (hy : I ≤ defectIdeal k y)
     (hy' : I ≤ defectIdeal k y') (hu : ∀ a, aeval y' (u a) = aeval y (u a)) {O : ValuationSubring Ω} {D} (hc : IsValuationCenter O y D) (hD : Δ ∉ D)
     (hn : ∀ i, O.valuation (y' i - y i) < 1) : y' = y := by
   obtain ⟨hk, hMemO15, hD'⟩ := hc
@@ -2537,7 +2537,7 @@ theorem place_residue_eq_zero_of_small {K : Type} [Field K] [Algebra k K] (v : I
 
 theorem place_residue_aeval_eq {K : Type} [Field K] [Algebra k K] (v : IndexSet k K) {ι : Type} (x : ι → placeRing v)
     (hx : AlgebraicIndependent k fun i => IsLocalRing.residue (placeRing v) (x i)) :
-    AlgebraicIndependent k fun o : Option ι => o.elim v.exists_uniform_multiplier_of_lifts fun i => (x i : K) := by
+    AlgebraicIndependent k fun o : Option ι => o.elim v.uniformizer fun i => (x i : K) := by
   let φ : MvPolynomial ι k →+* placeRing v := eval₂Hom ((algebraMap k K).codRestrict (placeRing v) (algebra_map_mem_place_ring v)) x
   have hA : ∀ Q : MvPolynomial ι k, ((φ Q : placeRing v) : K) = aeval (fun i => (x i : K)) Q := by
     intro Q
@@ -2569,29 +2569,29 @@ theorem place_residue_aeval_eq {K : Type} [Field K] [Algebra k K] (v : IndexSet 
     have : φ Q = 0 := Subtype.ext hQ
     rw [this, map_zero]
   rw [transcendental_iff]
-  have hu : v.val v.exists_uniform_multiplier_of_lifts < 1 := by
+  have hu : v.val v.uniformizer < 1 := by
     rw [v.val_uniformizer, ← WithZero.exp_zero, WithZero.exp_lt_exp]; norm_num
   have hD : ∀ p : Polynomial (Algebra.adjoin k (Set.range fun i => (x i : K))),
-      v.val (Polynomial.aeval v.exists_uniform_multiplier_of_lifts p) ≤ 1 := by
+      v.val (Polynomial.aeval v.uniformizer p) ≤ 1 := by
     intro p
     rw [Polynomial.aeval_eq_sum_range]
     refine Valuation.map_sum_le _ fun i _ => ?_
     rw [Subalgebra.smul_def, smul_eq_mul, map_mul, map_pow]
     exact mul_le_one' (hC _ (p.coeff i).2).1 (pow_le_one' hu.le _)
   have key : ∀ n, ∀ p : Polynomial (Algebra.adjoin k (Set.range fun i => (x i : K))),
-      p.natDegree = n → Polynomial.aeval v.exists_uniform_multiplier_of_lifts p = 0 → p = 0 := by
+      p.natDegree = n → Polynomial.aeval v.uniformizer p = 0 → p = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
     | _ n ih =>
     intro p hn hp
     by_contra hNonzero
     have e := Polynomial.divX_mul_X_add p
-    have hp' : Polynomial.aeval v.exists_uniform_multiplier_of_lifts p =
-        Polynomial.aeval v.exists_uniform_multiplier_of_lifts p.divX * v.exists_uniform_multiplier_of_lifts + ((p.coeff 0 : Algebra.adjoin k (Set.range fun i => (x i : K))) : K) := by
+    have hp' : Polynomial.aeval v.uniformizer p =
+        Polynomial.aeval v.uniformizer p.divX * v.uniformizer + ((p.coeff 0 : Algebra.adjoin k (Set.range fun i => (x i : K))) : K) := by
       conv_lhs => rw [← e]
       simp
     by_cases hc : p.coeff 0 = 0
-    · have h0 : Polynomial.aeval v.exists_uniform_multiplier_of_lifts p.divX = 0 := by
+    · have h0 : Polynomial.aeval v.uniformizer p.divX = 0 := by
         rw [hp', hc] at hp
         simpa [v.uniformizer_ne_zero3] using hp
       have hIndexWeightEq : p.natDegree ≠ 0 := fun h =>
@@ -2604,7 +2604,7 @@ theorem place_residue_aeval_eq {K : Type} [Field K] [Algebra k K] (v : IndexSet 
     · have hCoeffZeroNe : ((p.coeff 0 : Algebra.adjoin k (Set.range fun i => (x i : K))) : K) ≠ 0 :=
         fun h => hc (by exact_mod_cast h)
       have h1 := (hC _ (p.coeff 0).2).2 hCoeffZeroNe
-      have hlt : v.val (Polynomial.aeval v.exists_uniform_multiplier_of_lifts p.divX * v.exists_uniform_multiplier_of_lifts) <
+      have hlt : v.val (Polynomial.aeval v.uniformizer p.divX * v.uniformizer) <
           v.val ((p.coeff 0 : Algebra.adjoin k (Set.range fun i => (x i : K))) : K) := by
         rw [h1, map_mul]
         exact lt_of_le_of_lt (mul_le_of_le_one_left' (hD _)) hu
@@ -3242,14 +3242,14 @@ theorem exists_ramification_relation {K : Type} [Field K] [Algebra k K] {n e : �
     ∃ (β : MvPolynomial (Fin n) k) (a : Fin n), aeval s β ≠ 0 ∧ v.ord2 (aeval s β) = e ∧ v.val (aeval s (pderiv a β)) = 1 := by
   have he : (0 : ℤ) < e := by exact_mod_cast h.1
   have hu0 := v₀.uniformizer_ne_zero3
-  have huNe : ((v₀.exists_uniform_multiplier_of_lifts : adjoin k (Set.range s)) : K) ≠ 0 := fun h' => hu0 (Subtype.ext h')
-  have hValEq2 : v.ord2 ((v₀.exists_uniform_multiplier_of_lifts : adjoin k (Set.range s)) : K) = e := by
+  have huNe : ((v₀.uniformizer : adjoin k (Set.range s)) : K) ≠ 0 := fun h' => hu0 (Subtype.ext h')
+  have hValEq2 : v.ord2 ((v₀.uniformizer : adjoin k (Set.range s)) : K) = e := by
     rw [valuation_power_in_intermediate_field h, IndexSet.ord_uniformizer, mul_one]
-  obtain ⟨P₀, Q₀, hQ2, hPQ⟩ := independent_ramification_bound hs hWitness h (v₀.exists_uniform_multiplier_of_lifts).2
+  obtain ⟨P₀, Q₀, hQ2, hPQ⟩ := independent_ramification_bound hs hWitness h (v₀.uniformizer).2
     ((v.ordGe_iff_le_ord huNe).2 (by rw [hValEq2]; exact he.le))
   have hQNe : aeval s Q₀ ≠ 0 := by intro h0; rw [h0, map_zero] at hQ2; exact zero_ne_one hQ2
   have hQ0Val : v.ord2 (aeval s Q₀) = 0 := by simp [IndexSet.ord2, hQ2]
-  have hP0Eq : aeval s P₀ = ((v₀.exists_uniform_multiplier_of_lifts : adjoin k (Set.range s)) : K) * aeval s Q₀ := by
+  have hP0Eq : aeval s P₀ = ((v₀.uniformizer : adjoin k (Set.range s)) : K) * aeval s Q₀ := by
     rw [hPQ]; field_simp
   have hPNe : aeval s P₀ ≠ 0 := by rw [hP0Eq]; exact mul_ne_zero huNe hQNe
   have hP0Val : v.ord2 (aeval s P₀) = e := by rw [hP0Eq, v.order_mul6 huNe hQNe, hValEq2, hQ0Val, add_zero]
@@ -3568,11 +3568,11 @@ theorem derivation_polynomial_eval {K : Type} [Field K] [Algebra k K] (D : Deriv
   ring
 
 theorem exists_uniformizer_power_unit {K : Type} [Field K] [Algebra k K] (v : IndexSet k K) {b : K} {e : ℕ} (h0 : b ≠ 0)
-    (hOrd : v.ord2 b = e) : b / v.exists_uniform_multiplier_of_lifts ^ e ≠ 0 ∧ v.ord2 (b / v.exists_uniform_multiplier_of_lifts ^ e) = 0 ∧ v.OrderGE (b / v.exists_uniform_multiplier_of_lifts ^ e) 0 ∧
-      v.val (b / v.exists_uniform_multiplier_of_lifts ^ e) = 1 ∧ b = v.exists_uniform_multiplier_of_lifts ^ e * (b / v.exists_uniform_multiplier_of_lifts ^ e) := by
+    (hOrd : v.ord2 b = e) : b / v.uniformizer ^ e ≠ 0 ∧ v.ord2 (b / v.uniformizer ^ e) = 0 ∧ v.OrderGE (b / v.uniformizer ^ e) 0 ∧
+      v.val (b / v.uniformizer ^ e) = 1 ∧ b = v.uniformizer ^ e * (b / v.uniformizer ^ e) := by
   have hu := v.uniformizer_ne_zero3
-  have hw : b / v.exists_uniform_multiplier_of_lifts ^ e ≠ 0 := div_ne_zero h0 (pow_ne_zero _ hu)
-  have ho : v.ord2 (b / v.exists_uniform_multiplier_of_lifts ^ e) = 0 := by
+  have hw : b / v.uniformizer ^ e ≠ 0 := div_ne_zero h0 (pow_ne_zero _ hu)
+  have ho : v.ord2 (b / v.uniformizer ^ e) = 0 := by
     rw [v.order_div2 h0 (pow_ne_zero _ hu), v.order_pow_mul, IndexSet.ord_uniformizer, hOrd]; ring
   refine ⟨hw, ho, (v.ordGe_iff_le_ord hw).2 ho.ge, ?_, ?_⟩
   · rw [v.val_eq_measure hw, ho]; rfl
@@ -3589,12 +3589,12 @@ theorem valuation_derivation_pow_mul {K : Type} [Field K] [Algebra k K] (v : Ind
     v.OrderGE (D b) ((e : ℤ) - 1) := by
   obtain ⟨hw, -, hw0, -, hb⟩ := exists_uniformizer_power_unit v h0 hOrd
   rw [hb, derivation_pow_mul]
-  have hCoeffNe16 : v.OrderGE v.exists_uniform_multiplier_of_lifts 0 := (v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)
-  have hUnifOne : v.OrderGE v.exists_uniform_multiplier_of_lifts 1 := (v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)
+  have hCoeffNe16 : v.OrderGE v.uniformizer 0 := (v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)
+  have hUnifOne : v.OrderGE v.uniformizer 1 := (v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)
   refine IndexSet.OrderGE.add ?_ ?_
   · have := (hUnifOne.pow e).mul (hD _ hw0)
     exact this.mono (by push_cast; omega)
-  · have h1 : v.OrderGE ((e : K) * (b / v.exists_uniform_multiplier_of_lifts ^ e)) 0 := by
+  · have h1 : v.OrderGE ((e : K) * (b / v.uniformizer ^ e)) 0 := by
       have := (v.ordGe_zero_algebraMap (e : k)).mul hw0
       simpa using this
     have h2 := (h1.mul (hUnifOne.pow (e - 1))).mul (hD _ hCoeffNe16)
@@ -3602,24 +3602,24 @@ theorem valuation_derivation_pow_mul {K : Type} [Field K] [Algebra k K] (v : Ind
 
 theorem valuation_derivation_parameter {K : Type} [Field K] [Algebra k K] (v : IndexSet k K) (D : Derivation k K K) {b : K} {e : ℕ}
     (he : 0 < e) (heNe : (e : k) ≠ 0) (h0 : b ≠ 0) (hOrd : v.ord2 b = e) (hDerivOrd : v.OrderGE (D b) ((e : ℤ) - 1)) :
-    ∀ c : ℕ, 1 ≤ c → (∀ g, v.OrderGE g 0 → v.OrderGE (D g) (-c)) → v.OrderGE (D v.exists_uniform_multiplier_of_lifts) (1 - c) := by
+    ∀ c : ℕ, 1 ≤ c → (∀ g, v.OrderGE g 0 → v.OrderGE (D g) (-c)) → v.OrderGE (D v.uniformizer) (1 - c) := by
   intro c hc hb
   obtain ⟨hw, hwo, hw0, -, hbe⟩ := exists_uniformizer_power_unit v h0 hOrd
-  set w := b / v.exists_uniform_multiplier_of_lifts ^ e
-  have hUnifOne : v.OrderGE v.exists_uniform_multiplier_of_lifts 1 := (v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)
-  have key : (e : K) * w * v.exists_uniform_multiplier_of_lifts ^ (e - 1) * D v.exists_uniform_multiplier_of_lifts = D b - v.exists_uniform_multiplier_of_lifts ^ e * D w := by
+  set w := b / v.uniformizer ^ e
+  have hUnifOne : v.OrderGE v.uniformizer 1 := (v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)
+  have key : (e : K) * w * v.uniformizer ^ (e - 1) * D v.uniformizer = D b - v.uniformizer ^ e * D w := by
     conv_rhs => rw [hbe, derivation_pow_mul]
     ring
-  have hNegOne2 : v.OrderGE ((e : K) * w * v.exists_uniform_multiplier_of_lifts ^ (e - 1) * D v.exists_uniform_multiplier_of_lifts) (((e : ℤ) - 1) + (1 - c)) := by
+  have hNegOne2 : v.OrderGE ((e : K) * w * v.uniformizer ^ (e - 1) * D v.uniformizer) (((e : ℤ) - 1) + (1 - c)) := by
     rw [key]
     refine IndexSet.OrderGE.sub2 (hDerivOrd.mono (by omega)) ?_
     have := (hUnifOne.pow e).mul (hb w hw0)
     exact this.mono (by push_cast; omega)
   have hCastEq : (e : K) = algebraMap k K (e : k) := by simp
-  have hDerivNe : (e : K) * w * v.exists_uniform_multiplier_of_lifts ^ (e - 1) ≠ 0 := by
+  have hDerivNe : (e : K) * w * v.uniformizer ^ (e - 1) ≠ 0 := by
     refine mul_ne_zero (mul_ne_zero ?_ hw) (pow_ne_zero _ v.uniformizer_ne_zero3)
     rw [hCastEq]; exact (map_ne_zero _).2 heNe
-  have hUo : v.ord2 ((e : K) * w * v.exists_uniform_multiplier_of_lifts ^ (e - 1)) = (e : ℤ) - 1 := by
+  have hUo : v.ord2 ((e : K) * w * v.uniformizer ^ (e - 1)) = (e : ℤ) - 1 := by
     have hc0 : (e : K) ≠ 0 := by rw [hCastEq]; exact (map_ne_zero _).2 heNe
     rw [v.order_mul6 (mul_ne_zero hc0 hw) (pow_ne_zero _ v.uniformizer_ne_zero3), v.order_mul6 hc0 hw, hwo, v.order_pow_mul,
       IndexSet.ord_uniformizer, hCastEq, IndexSet.order_algebra_map]
@@ -3729,7 +3729,7 @@ theorem ramification_derivation_estimate {K : Type} [Field K] [Algebra k K] {n e
     have h1 := (v.ordGe_iff_le_ord hgaAux).1 (hg0 a)
     have h2 : ¬ v.OrderGE (g a) 1 := by rw [IndexSet.ordGe_one_iff, hgaVal]; exact lt_irrefl _
     rw [v.ordGe_iff_le_ord hgaAux] at h2; omega
-  have hUnifOne : v.OrderGE v.exists_uniform_multiplier_of_lifts 1 := (v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)
+  have hUnifOne : v.OrderGE v.uniformizer 1 := (v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)
   constructor
   · intro D hD
     have hDerivOrd : ∀ i, v.OrderGE (D i (aeval s β)) ((e : ℤ) - 1) := fun i =>
@@ -3752,9 +3752,9 @@ theorem ramification_derivation_estimate {K : Type} [Field K] [Algebra k K] {n e
     obtain ⟨d, hd⟩ := independent_extension_separable hs
     have heNe := ramification_separability_bound hp h
     have hInvDom : v.OrderGE (g a)⁻¹ 0 := by rw [IndexSet.ordGe_zero_iff, map_inv₀, hgaVal, inv_one]
-    let x : Fin n → K := fun i => if i = a then v.exists_uniform_multiplier_of_lifts ^ (e - 1) * (g a)⁻¹ else -(g i * (g a)⁻¹)
+    let x : Fin n → K := fun i => if i = a then v.uniformizer ^ (e - 1) * (g a)⁻¹ else -(g i * (g a)⁻¹)
     let D : Fin n → Derivation k K K := fun i =>
-      if i = a then (v.exists_uniform_multiplier_of_lifts ^ (e - 1) * (g a)⁻¹) • d a else d i - (g i * (g a)⁻¹) • d a
+      if i = a then (v.uniformizer ^ (e - 1) * (g a)⁻¹) • d a else d i - (g i * (g a)⁻¹) • d a
     have hDs : ∀ i j, D i (s j) = (Matrix.updateCol (1 : Matrix (Fin n) (Fin n) K) a x) i j := by
       intro i j
       by_cases hj : j = a
@@ -3790,7 +3790,7 @@ theorem ramification_derivation_estimate {K : Type} [Field K] [Algebra k K] {n e
       intro i
       by_cases hi : i = a
       · subst hi
-        have : D i (aeval s β) = v.exists_uniform_multiplier_of_lifts ^ (e - 1) := by
+        have : D i (aeval s β) = v.uniformizer ^ (e - 1) := by
           simp only [D, ite_true, Derivation.smul_apply, hDerivEq, smul_eq_mul]
           field_simp
         rw [this]
@@ -3799,13 +3799,13 @@ theorem ramification_derivation_estimate {K : Type} [Field K] [Algebra k K] {n e
           simp only [D, hi, ite_false, Derivation.sub_apply, Derivation.smul_apply, hDerivEq, smul_eq_mul]
           field_simp; ring
         rw [this]; exact v.order_ge_zero_left _
-    have hDetEq : base_scale_input D s = v.exists_uniform_multiplier_of_lifts ^ (e - 1) * (g a)⁻¹ := by
+    have hDetEq : base_scale_input D s = v.uniformizer ^ (e - 1) * (g a)⁻¹ := by
       unfold base_scale_input
       have : (Matrix.of fun i j => D i (s j)) = Matrix.updateCol 1 a x := by
         ext i j; exact hDs i j
       rw [this, one_mul_vec_apply]; simp [x]
     refine ⟨D, fun i y hy => ?_, ?_, ?_⟩
-    · refine valuation_derivation_bound3 v (D i) v.exists_uniform_multiplier_of_lifts v.ord_uniformizer (fun z hz => ?_)
+    · refine valuation_derivation_bound3 v (D i) v.uniformizer v.ord_uniformizer (fun z hz => ?_)
         (valuation_derivation_parameter v (D i) he heNe hBetaNe6 hBetaDeriv (hDerivDom i)) (independent_aeval_factorization hs hWitness (D i) (hDomDs i)) y hy
       obtain ⟨f, hCoeffZero35, hfx, hf'⟩ := exists_separable_residue_relation hs hp hWitness h z hz
       refine ⟨f, fun l => ?_, hfx, hf'⟩
@@ -4319,8 +4319,8 @@ theorem exists_bounded_representation2 (hy : S.GeneralPosition2 y) (hD : S.IsPri
     intro x
     rw [← hWitness, IndexSet.ordGe_zero_iff]
     exact Iff.rfl
-  have hu : (v.exists_uniform_multiplier_of_lifts : E) ≠ 0 := v.uniformizer_ne_zero3
-  refine ⟨algebraMap E Ω v.exists_uniform_multiplier_of_lifts, v.exists_uniform_multiplier_of_lifts.2, (map_ne_zero _).2 hu, ?_, ?_⟩
+  have hu : (v.uniformizer : E) ≠ 0 := v.uniformizer_ne_zero3
+  refine ⟨algebraMap E Ω v.uniformizer, v.uniformizer.2, (map_ne_zero _).2 hu, ?_, ?_⟩
   · rw [← comap_valuation_lt_one_iff6 (algebraMap E Ω) O, valuation_lt_one_iff6]
     right
     rw [hmem, v.ordGe_iff_le_ord (inv_ne_zero hu), IndexSet.order_inv2, IndexSet.ord_uniformizer]
@@ -4329,12 +4329,12 @@ theorem exists_bounded_representation2 (hy : S.GeneralPosition2 y) (hD : S.IsPri
     set a' : E := ⟨a, ha⟩
     have ha' : a' ≠ 0 := fun h => ha0 (congrArg Subtype.val h)
     refine ⟨v.ord2 a', ?_⟩
-    have hz : v.exists_uniform_multiplier_of_lifts ^ v.ord2 a' ≠ 0 := zpow_ne_zero _ hu
+    have hz : v.uniformizer ^ v.ord2 a' ≠ 0 := zpow_ne_zero _ hu
     have key : ∀ b c : E, b ≠ 0 → c ≠ 0 → v.ord2 b = v.ord2 c → algebraMap E Ω b / algebraMap E Ω c ∈ O := by
       intro b c hb hc' h
       rw [← map_div₀, ← ValuationSubring.mem_comap, hmem, v.ordGe_iff_le_ord (div_ne_zero hb hc'), IndexSet.order_div2 _ hb hc', h,
         sub_self]
-    have hOrd : v.ord2 a' = v.ord2 (v.exists_uniform_multiplier_of_lifts ^ v.ord2 a') := by rw [IndexSet.order_zpow2, IndexSet.ord_uniformizer, mul_one]
+    have hOrd : v.ord2 a' = v.ord2 (v.uniformizer ^ v.ord2 a') := by rw [IndexSet.order_zpow2, IndexSet.ord_uniformizer, mul_one]
     rw [← map_zpow₀, ← map_zpow₀ (algebraMap E Ω)]
     show O.valuation (algebraMap E Ω a') = _
     exact valuation_eq_of_div_mem_of_div_mem O ((map_ne_zero _).2 ha') ((map_ne_zero _).2 hz) (key _ _ ha' hz hOrd)
@@ -4417,7 +4417,7 @@ theorem independent_adjoin_trdeg_eq {K : Type} [Field K] [Algebra k K] {n : ℕ}
   have hft := ramification_derivation_estimate hs hp hWitness hL
   have he : 0 < e := hL.1
   have hOrd : v.ord2 β = e := by
-    set a : E := v₀.exists_uniform_multiplier_of_lifts
+    set a : E := v₀.uniformizer
     have ha0 : (a : K) ≠ 0 := fun h0 => v₀.uniformizer_ne_zero3 (Subtype.ext h0)
     obtain ⟨m, hm⟩ := hgen (a : K) a.2 ha0
     have h1 : v.ord2 (a : K) = m * v.ord2 β := by

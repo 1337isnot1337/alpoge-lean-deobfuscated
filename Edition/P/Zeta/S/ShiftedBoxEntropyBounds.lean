@@ -27,7 +27,7 @@ theorem dist_shift_box_le_entropy {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] 
     (J' : w.VanishingWeights sc q₂ a₂) (ha : ∀ m μ, a₁ m μ ≤ a₂ m μ) {X : SampleDomain → ZMod q₁} {Y' : SampleDomain → ZMod q₂}
     (hXY : Uniform2 (pair2 X Y')) {τ₀ : ℝ} (hSmallTermBound : τ₀ ≤ 1 / 8) (hq : (q₂ : ℝ) ≤ τ₀ * q₁) :
     dist (J.Y (shift2 X (lift2 Y')) ⊞₂ J'.Y Y') (J.Y X ⊞₂ J'.Y Y') ≤
-      24 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+      24 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
   obtain ⟨hX, hY, hIndepXY⟩ := nondegenerate_pair_iff.1 hXY
   have hX' : Uniform2 (shift2 X (lift2 Y')) :=
     (Indep.shearMatrix hX hIndepXY fun c => Equiv.addRight (((c.val : ℕ) : ℤ) : ZMod q₁)).1
@@ -47,10 +47,10 @@ theorem dist_shift_box_le_entropy {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] 
     by_contra hn
     push_neg at hn
     nlinarith only [hn, hQRealPos, hq2Pos, hq]
-  have hSqrtTermNonneg : 0 ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+  have hSqrtTermNonneg : 0 ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
   have hDistMost : sc.ω.ForMostGoodPrimes (1 / 2) fun P =>
       dist (w.A.restrictValue P (J.Y (shift2 X (lift2 Y'))) ⊞₂ w.A.restrictValue P (J'.Y Y'))
-        (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (J'.Y Y')) ≤ 4 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+        (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (J'.Y Y')) ≤ 4 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     have n₁ : sc.ω.ForMostGoodPrimes sc.e _ := J.names _ hX'
     have n₂ : sc.ω.ForMostGoodPrimes sc.e _ := J.names X hX
     have n₃ : sc.ω.ForMostGoodPrimes sc.e _ := J'.names Y' hY
@@ -102,7 +102,7 @@ theorem dist_shift_box_le_entropy {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] 
       Real.binEntropy_strictMonoOn.monotoneOn ⟨hp0, by linarith⟩ ⟨by linarith, by linarith⟩ hp
     have hmul := mul_le_mul hp hLogCardZModLeT hLogCardZModNonneg (by linarith)
     have hConeDist : dist (w.cone2 P sc.n a₁ E'') (w.cone2 P sc.n a₁ (fun ω => E ω + eHat ω)) ≤
-        4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+        4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
       simp only [Setup2.cone2, dif_pos h7]
       rw [(w.core P).isometry_pushforward.dist_eq]
       refine le_trans (ZeroEstimates.Cone.dist_layeredDigitSum_le_entropy (w.sys P h7) J.toBoundedStep (ϱ := 1) (fun μ _ => J.le_one 0 μ) hEApprox.1 hSumNondeg) ?_
@@ -116,7 +116,7 @@ theorem dist_shift_box_le_entropy {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] 
             (w.cone2 P sc.n a₁ (fun ω => E ω + eHat ω) ⊞₂ w.cone2 P sc.n a₂ eHat) +
           dist (w.cone2 P sc.n a₁ (fun ω => E ω + eHat ω) ⊞₂ w.cone2 P sc.n a₂ eHat)
             (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (J'.Y Y')) := dist_triangle4 _ _ _ _
-      _ ≤ (sc.e + sc.e) + (4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T + 0) + (sc.e + sc.e) := by
+      _ ≤ (sc.e + sc.e) + (4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T + 0) + (sc.e + sc.e) := by
           refine add_le_add (add_le_add (le_trans (dist_box_eq_of_compatible _ _ _ _) (add_le_add d₁ d₃))
             (le_trans (dist_box_eq_of_compatible _ _ _ _) ?_)) ?_
           · rw [dist_self]; exact add_le_add hConeDist le_rfl
@@ -124,7 +124,7 @@ theorem dist_shift_box_le_entropy {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] 
             refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
             rw [dist_comm (w.cone2 P sc.n a₁ E), dist_comm (w.cone2 P sc.n a₂ eHat)]
             exact add_le_add d₂ d₃
-      _ = 4 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by ring
+      _ = 4 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by ring
   have hG : 100 ≤ sc.G := le_trans sc.hundred_le_T sc.threshold_le_half
   have heLeOne : sc.e ≤ 1 := by linarith
   have hGLeDiv : sc.G ≤ sc.G / sc.e := by
@@ -134,7 +134,7 @@ theorem dist_shift_box_le_entropy {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] 
   linarith
 
 theorem entropy_error_le_hundred_div_T {T e τ : ℝ} (hT : 100 ≤ T) (he0 : 0 ≤ e) (he1 : e ≤ 1 / T) (hTauLower : 0 ≤ τ)
-    (hτ : τ ≤ (e / T) ^ 4) : 24 * e + 4 * conditionalEntropy_le_error_bound (2 * ((T ^ 4)⁻¹ / 2) + 2 * τ) T ≤ 100 / T := by
+    (hτ : τ ≤ (e / T) ^ 4) : 24 * e + 4 * entropyScale (2 * ((T ^ 4)⁻¹ / 2) + 2 * τ) T ≤ 100 / T := by
   have hTPos : 0 < T := by linarith
   have hu0 : 0 < T⁻¹ := inv_pos.2 hTPos
   have hInvMul : T⁻¹ * T = 1 := inv_mul_cancel₀ hTPos.ne'

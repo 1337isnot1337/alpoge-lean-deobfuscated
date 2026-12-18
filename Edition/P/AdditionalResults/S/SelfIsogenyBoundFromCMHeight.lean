@@ -39,8 +39,8 @@ theorem exists_primitive_quadratic (τ : ℂ) (a0 exists_injective_family_of_dis
   · exact ⟨a1, b1, c1, h, hp, hQuadratic⟩
 
 theorem bound_mono5 {A : ℝ} (hA : 0 ≤ A) (B : ℕ) {m n : ℕ} (h : m ≤ n) :
-    CyclicIsogenyBounds.stripRegion A B m ≤ CyclicIsogenyBounds.stripRegion A B n := by
-  unfold CyclicIsogenyBounds.stripRegion
+    CyclicIsogenyBounds.isogenyBoundFactor A B m ≤ CyclicIsogenyBounds.isogenyBoundFactor A B n := by
+  unfold CyclicIsogenyBounds.isogenyBoundFactor
   apply Nat.ceil_mono
   have hmn : (6 * (m : ℝ)) ≤ 6 * (n : ℝ) := by
     have : (m : ℝ) ≤ n := by exact_mod_cast h
@@ -51,20 +51,20 @@ theorem bound_mono5 {A : ℝ} (hA : 0 ≤ A) (B : ℕ) {m n : ℕ} (h : m ≤ n)
   exact mul_le_mul_of_nonneg_left hp hScaleNonneg
 
 theorem fourth_pow_le_auxiliary_bound {A : ℝ} (hA : 0 ≤ A) (B : ℕ) {d' d : ℕ} (h : d' ≤ 12 * d) {C : ℝ} (hC : 0 ≤ C) :
-    (8 * (6 * (d' : ℝ)) * (CyclicIsogenyBounds.stripRegion A B (6 * d') : ℝ) ^ CyclicIsogenyBounds.k1_2 + C) ^ 4 ≤ hTwoLeX2 A B d C := by
+    (8 * (6 * (d' : ℝ)) * (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * d') : ℝ) ^ CyclicIsogenyBounds.k1_2 + C) ^ 4 ≤ hTwoLeX2 A B d C := by
   unfold hTwoLeX2
   have h1 : 6 * (d' : ℝ) ≤ 72 * (d : ℝ) := by
     have : (d' : ℝ) ≤ 12 * d := by exact_mod_cast h
     linarith
-  have h2 : (CyclicIsogenyBounds.stripRegion A B (6 * d') : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B (72 * d) : ℝ) := by
+  have h2 : (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * d') : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B (72 * d) : ℝ) := by
     exact_mod_cast bound_mono5 hA B (by omega)
-  have h3 : (CyclicIsogenyBounds.stripRegion A B (6 * d') : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ (CyclicIsogenyBounds.stripRegion A B (72 * d) : ℝ) ^ CyclicIsogenyBounds.k1_2 :=
+  have h3 : (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * d') : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B (72 * d) : ℝ) ^ CyclicIsogenyBounds.k1_2 :=
     pow_le_pow_left₀ (Nat.cast_nonneg _) h2 _
-  have h4 : 6 * (d' : ℝ) * (CyclicIsogenyBounds.stripRegion A B (6 * d') : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤
-      72 * (d : ℝ) * (CyclicIsogenyBounds.stripRegion A B (72 * d) : ℝ) ^ CyclicIsogenyBounds.k1_2 :=
+  have h4 : 6 * (d' : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * d') : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤
+      72 * (d : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B (72 * d) : ℝ) ^ CyclicIsogenyBounds.k1_2 :=
     mul_le_mul h1 h3 (pow_nonneg (Nat.cast_nonneg _) _) (by positivity)
-  have h5 : 8 * (6 * (d' : ℝ)) * (CyclicIsogenyBounds.stripRegion A B (6 * d') : ℝ) ^ CyclicIsogenyBounds.k1_2 + C ≤
-      8 * (72 * (d : ℝ)) * (CyclicIsogenyBounds.stripRegion A B (72 * d) : ℝ) ^ CyclicIsogenyBounds.k1_2 + C := by
+  have h5 : 8 * (6 * (d' : ℝ)) * (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * d') : ℝ) ^ CyclicIsogenyBounds.k1_2 + C ≤
+      8 * (72 * (d : ℝ)) * (CyclicIsogenyBounds.isogenyBoundFactor A B (72 * d) : ℝ) ^ CyclicIsogenyBounds.k1_2 + C := by
     nlinarith
   exact pow_le_pow_left₀ (add_nonneg (mul_nonneg (by positivity) (pow_nonneg (Nat.cast_nonneg _) _)) hC) h5 4
 

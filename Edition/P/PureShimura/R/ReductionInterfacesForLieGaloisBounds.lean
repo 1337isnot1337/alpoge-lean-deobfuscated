@@ -22,7 +22,7 @@ structure respectsWeights (T : Finset ℤ) (P : ℤ → SquareMatrix n K) : Prop
   kernel_iff_of_simple_factors : ∀ k l, k ≠ l → P k * P l = 0
   monoElt : ∀ k l m x, m ≠ k + l → P m * ad L K (P k *ᵥ x) * P l = 0
 def Filtration2 (P : ℤ → SquareMatrix n K) (g : SquareMatrix n K) : Prop := ∀ k l, l < k → P l * g * P k = 0
-def VanishesBelowZero (P : ℤ → SquareMatrix n K) (U : ShiftedBaseIndex n) : Prop := ∀ a ∈ U, ∀ k < 0, (P k *ᵥ fun i => (a i : K)) = 0
+def VanishesBelowZero (P : ℤ → SquareMatrix n K) (U : RationalSubspace n) : Prop := ∀ a ∈ U, ∀ k < 0, (P k *ᵥ fun i => (a i : K)) = 0
 def IsNeat (g : SquareMatrix n ℂ) : Prop := ∀ z ∈ Subgroup.closure {u : ℂˣ | g.charpoly.IsRoot u}, IsOfFinOrder z → z = 1
 variable (ℓ : ℕ) [Fact ℓ.Prime]
 def EntrywiseNormBound2 {m : ℕ} (c : ℤ) (g : Matrix (Fin m) (Fin n) ℚ_[ℓ]) : Prop := ∀ i k, ‖g i k‖ ≤ (ℓ : ℝ) ^ (-c)

@@ -73,9 +73,9 @@ theorem determined_of_entropy_le {f : A → α} {g : A → β} (h : ∀ a a', f 
 end Finite
 
 set_option linter.unusedSectionVars false
-variable {N : Type} [SizedIndex N] [DecidableEq N] {I I' : Finset N} {Y Y' : CoordIndex N}
+variable {N : Type} [SizedIndex N] [DecidableEq N] {I I' : Finset N} {Y Y' : ConfigPartition N}
 
-private theorem iff_of_agreeOn {Z : CoordIndex N} {J : Finset N} (hDataZ : Z.On2 J) {x x' y y' : Config N}
+private theorem iff_of_agreeOn {Z : ConfigPartition N} {J : Finset N} (hDataZ : Z.DependsOnlyOn J) {x x' y y' : Config N}
     (hx : agreeOn J x x') (hy : agreeOn J y y') : Z x y ↔ Z x' y' :=
   ⟨fun q => Z.trans' (Z.symm' (hDataZ hx)) (Z.trans' q (hDataZ hy)),
     fun q => Z.trans' (hDataZ hx) (Z.trans' q (Z.symm' (hDataZ hy)))⟩
@@ -83,7 +83,7 @@ private theorem iff_of_agreeOn {Z : CoordIndex N} {J : Finset N} (hDataZ : Z.On2
 theorem agree_on_extend (I : Finset N) (ω : Config N) : agreeOn I (extend2 I fun n => ω n) ω :=
   funext fun n => by simp [extend2]
 
-theorem entropy_eq_quotient_entropy (I : Finset N) (Y : CoordIndex N) :
+theorem entropy_eq_quotient_entropy (I : Finset N) (Y : ConfigPartition N) :
     partitionEntropy I Y =
       FiniteEntropy.H fun a : (n : I) → Fin (SizedIndex.size (n : N)) => Quotient.mk Y (extend2 I a) := by
   classical
@@ -100,10 +100,10 @@ theorem entropy_antitone (I : Finset N) (h : Y ≤ Y') : partitionEntropy I Y' �
   rw [entropy_eq_quotient_entropy, entropy_eq_quotient_entropy]
   exact FiniteEntropy.entropy_le_of_determined fun a b e => Quotient.eq.2 (h (Quotient.eq.1 e))
 
-theorem entropy_top (I : Finset N) : partitionEntropy I (⊤ : CoordIndex N) = 0 := by
+theorem entropy_top (I : Finset N) : partitionEntropy I (⊤ : ConfigPartition N) = 0 := by
   simp [partitionEntropy]
 
-theorem eq_of_le_of_entropy_le (hY : Y.On2 I) (h : Y ≤ Y') (e : partitionEntropy I Y ≤ partitionEntropy I Y') : Y = Y' := by
+theorem eq_of_le_of_entropy_le (hY : Y.DependsOnlyOn I) (h : Y ≤ Y') (e : partitionEntropy I Y ≤ partitionEntropy I Y') : Y = Y' := by
   rw [entropy_eq_quotient_entropy, entropy_eq_quotient_entropy] at e
   refine Setoid.ext fun x y => ⟨fun q => h q, fun q => ?_⟩
   have hx := hY (agree_on_extend I x)
@@ -112,7 +112,7 @@ theorem eq_of_le_of_entropy_le (hY : Y.On2 I) (h : Y ≤ Y') (e : partitionEntro
     (Quotient.eq.2 (Y'.trans' (h hx) (Y'.trans' q (Y'.symm' (h hy)))))
   exact Y.trans' (Y.symm' hx) (Y.trans' (Quotient.eq.1 k) hy)
 
-theorem entropy_inf_of_disjoint_support (hd : Disjoint I I') (hY : Y.On2 I) (hY' : Y'.On2 I') :
+theorem entropy_inf_of_disjoint_support (hd : Disjoint I I') (hY : Y.DependsOnlyOn I) (hY' : Y'.DependsOnlyOn I') :
     partitionEntropy (I ∪ I') (Y ⊓ Y') = partitionEntropy I Y + partitionEntropy I' Y' := by
   let e := Equiv.piFinsetUnion (fun n : N => Fin (SizedIndex.size n)) hd
   rw [entropy_eq_quotient_entropy, entropy_eq_quotient_entropy, entropy_eq_quotient_entropy, ← entropy_prod_eq_add,
@@ -125,7 +125,7 @@ theorem entropy_inf_of_disjoint_support (hd : Disjoint I I') (hY : Y.On2 I) (hY'
   simp only [Function.comp_apply, Prod.mk.injEq, Quotient.eq]
   exact and_congr (iff_of_agreeOn hY (l z) (l z')) (iff_of_agreeOn hY' (r z) (r z'))
 
-theorem entropy_eq_of_support_subset (h : I ⊆ I') (hY : Y.On2 I) : partitionEntropy I' Y = partitionEntropy I Y := by
+theorem entropy_eq_of_support_subset (h : I ⊆ I') (hY : Y.DependsOnlyOn I) : partitionEntropy I' Y = partitionEntropy I Y := by
   have := entropy_inf_of_disjoint_support Finset.disjoint_sdiff hY (le_top : agreeOn (I' \ I) ≤ ⊤)
   rwa [Finset.union_sdiff_of_subset h, inf_top_eq, entropy_top, add_zero] at this
 

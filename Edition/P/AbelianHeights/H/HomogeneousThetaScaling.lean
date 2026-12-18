@@ -1,7 +1,7 @@
 /- Reading edition
-Uses that homogeneous polynomials scale by the d-th power under coordinate rescaling,
-together with theta-function axioms and density, to establish a projective scaling
-property of theta coordinates.
+Scale homogeneous polynomials in the theta coordinates and use density to
+construct a generic theta point. Its zeroth coordinate is one, its entries
+generate the field and its homogeneous relations are the theta relations.
 -/
 
 module
@@ -47,13 +47,13 @@ public theorem theta_scaling_spec : thetaScalingStep := by
   · apply Subtype.ext
     rw [OneMemClass.coe_one]
     exact div_self h0
-  · intro P d hdMem
+  · intro P d hHomog
     have hcoe := DFunLike.congr_fun (MvPolynomial.comp_aeval (R := AlgebraicNumbers3) (f := x) F.val) P
     have hScaleEq : (fun c => F.val (x c)) =
         fun c => (thetaSeries M τ (z ()) (zeroCharacteristic hM))⁻¹ * thetaSeries M τ (z ()) c := by
       funext c
       exact div_eq_inv_mul _ _
-    rw [hScaleEq, aeval_mul_of_is_homogeneous7 hdMem] at hcoe
+    rw [hScaleEq, aeval_mul_of_is_homogeneous7 hHomog] at hcoe
     rw [← map_eq_zero_iff F.val Subtype.val_injective, AlgHom.comp_apply] at *
     rw [show F.val (aeval x P) = _ from hcoe, mul_eq_zero, or_iff_right (pow_ne_zero _ (inv_ne_zero h0)),
       mem_theta_relations_iff]

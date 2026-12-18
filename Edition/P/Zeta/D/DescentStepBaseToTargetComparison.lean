@@ -26,7 +26,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone CompleteCATZero
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem galois_lift_zero_eq_digits_add_V (E : ZeroDensityData2 L) (F : E.DescentStepData) (o : SampleDomain) :
-    E.w.galoisIntegerLift 1 (F.X.X 0) o = 1 * E.w.galoisIntegerLift 1 F.X.baseCoord7 o + (F.S.Ω : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (F.X.V o) := by
+    E.w.galoisIntegerLift 1 (F.X.X 0) o = 1 * E.w.galoisIntegerLift 1 F.X.baseCoord7 o + (F.S.Ω : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (F.X.V o) := by
   have hXZeroValDecomp : ∀ c, (((F.X.X 0 o c).val : ℕ) : ℤ) =
       (F.S.Ω : ℤ) * ((F.X.V o c).val : ℤ) + ((F.X.baseCoord7 o c).val : ℤ) := by
     intro c
@@ -41,9 +41,9 @@ theorem galois_lift_zero_eq_digits_add_V (E : ZeroDensityData2 L) (F : E.Descent
     rw [hX, ZMod.val_natCast_of_lt hlt]
     push_cast
     ring
-  show (∑ c, (((F.X.X 0 o c).val : ℕ) : ℤ) • E.w.right_independent_of_basis_change 1 c) =
-    1 * (∑ c, (((F.X.baseCoord7 o c).val : ℕ) : ℤ) • E.w.right_independent_of_basis_change 1 c) +
-      (F.S.Ω : 𝓞 L) * ∑ c, (((F.X.V o c).val : ℕ) : ℤ) • E.w.right_independent_of_basis_change 1 c
+  show (∑ c, (((F.X.X 0 o c).val : ℕ) : ℤ) • E.w.galoisConjugateBasis 1 c) =
+    1 * (∑ c, (((F.X.baseCoord7 o c).val : ℕ) : ℤ) • E.w.galoisConjugateBasis 1 c) +
+      (F.S.Ω : 𝓞 L) * ∑ c, (((F.X.V o c).val : ℕ) : ℤ) • E.w.galoisConjugateBasis 1 c
   rw [one_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [hXZeroValDecomp c]
@@ -99,9 +99,9 @@ theorem pairing_base_le_target_with_partition (hH : Quantitative2.BandApproximan
   have hZeroSpec : ZetaTheory.ShiftChainCondition E.w E.sc E.depth6 E.B F.m (E.weight3 F.v) :=
     ⟨F.initialSizeParams.1, F.initialSizeParams.2.1, E.g, E.width_params_exist, E.hAdmit, F.initialSizeParams.2.2.2.1⟩
   have hpr : prob (fun o => E.w.galoisIntegerLift 1 (F.X.X 0) o ≠
-      1 * E.w.galoisIntegerLift 1 F.X.baseCoord7 o + (F.S.Ω : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (F.X.V o)) ≤ E.sc.τ / 8 := by
+      1 * E.w.galoisIntegerLift 1 F.X.baseCoord7 o + (F.S.Ω : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (F.X.V o)) ≤ E.sc.τ / 8 := by
     have h0 : (fun o => E.w.galoisIntegerLift 1 (F.X.X 0) o ≠
-        1 * E.w.galoisIntegerLift 1 F.X.baseCoord7 o + (F.S.Ω : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (F.X.V o)) = fun _ => False :=
+        1 * E.w.galoisIntegerLift 1 F.X.baseCoord7 o + (F.S.Ω : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (F.X.V o)) = fun _ => False :=
       funext fun o => by rw [galois_lift_zero_eq_digits_add_V E F o]; simp
     rw [h0]
     have hp0 : prob (fun _ : SampleDomain => False) = 0 := by simp [prob]
@@ -109,7 +109,7 @@ theorem pairing_base_le_target_with_partition (hH : Quantitative2.BandApproximan
     exact div_nonneg E.sc.tauPos.le (by norm_num)
   have hd : dist (F.B ⊞₂ partitionValue E.w.W F.X.V) (F.gatheredWeight ⊞₂ partitionValue E.w.W F.X.V) ≤ E.sc.e * E.sc.T ^ 2 :=
     ZetaTheory.RealizationSystem.dist_shift_box_add_partition_le E.ℛ hc1 hZeroSpec hSecondCondition hFinalComponent hPairRemainderVNondegenerate hNondegX hEntropyVLeTSq 1 (Or.inl rfl)
-      (fun v => (F.S.Ω : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) v) hpr
+      (fun v => (F.S.Ω : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) v) hpr
   have hvol : E.S.stageFactor.volume3 (E.S.stageFactor.nu2 F.digitPartitionSum) = 0 := (E.S.stageFactor.center_properties F.digitPartitionSum F.digitPartitionSum).2.1
   have hlip := (E.S.stageFactor.center_properties (F.B ⊞₂ partitionValue E.w.W F.X.V) (F.gatheredWeight ⊞₂ partitionValue E.w.W F.X.V)).2.2.2.2
     (E.S.stageFactor.nu2 F.digitPartitionSum) ImportedChain.o hvol E.S.stageFactor.height_origin
@@ -129,7 +129,7 @@ theorem pairing_base_le_target_with_partition (hH : Quantitative2.BandApproximan
     exact h
   have hPartitionNormLeSqrtT : ∀ j, norm2 (partitionValue E.w.W (E.upper_companion (j + 1) F.X.baseCoord7)) ≤ √E.sc.T := fun j =>
     ZeroEstimates.Field.Quantitative2.PartitionNormBounds2.norm_partition_element_comp_le_sqrt E.w hU10
-      (fun x => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (lift2 (E.w.right_independent_of_basis_change 1) x)) hSecondCondition.2
+      (fun x => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (lift2 (E.w.galoisConjugateBasis 1) x)) hSecondCondition.2
   have hPi : norm2 (E.piSuffixProd F.σ F.r F.X.baseCoord7) ≤ F.σ 0 * √E.sc.T := by
     unfold ZeroDensityData2.piSuffixProd
     refine (ZeroEstimates.Field.Quantitative2.LowerBound.ExpansionBounds3.norm_from_zero_finset_box_sum_le_sum _ _).trans ?_

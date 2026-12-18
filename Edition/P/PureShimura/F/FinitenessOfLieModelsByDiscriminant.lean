@@ -55,7 +55,7 @@ theorem isEquivariant.periodPoints2 {g g' : SquareMatrix n ℝ} (a : isEquivaria
     rw [← transpose_mul, e, transpose_one, one_mul]
 theorem isEquivariant.realMatrix_and_inv {α α' : SquareMatrix n ℚ} (a : isEquivariant L L' α) (e : α * α' = 1) : isEquivariant L L' (realMatrix α) ∧ realMatrix α * realMatrix α' = 1 :=
   ⟨isLieMap_iff_kron.2 (by ext k p; simpa [mul_apply, mulSpec, realMatrix] using congrArg (Rat.cast : ℚ → ℝ) (congrFun₂ (isLieMap_iff_kron.1 a) k p)),
-    (map_mul (criterion_of_coordinate_denominators ℝ) α α').symm.trans (by rw [e, map_one])⟩
+    (map_mul (ratMatrixCastHom ℝ) α α').symm.trans (by rw [e, map_one])⟩
 theorem isEquivariant.equivariantBasisChange {α α' : SquareMatrix n ℚ} (a : isEquivariant L L' α) (e : α * α' = 1) {J J'} (h : J ∈ PureShimura2.periodPoints2 L) (h' : J' ∈ PureShimura2.periodPoints2 L') (p : realMatrix α *ᵥ J ∈ hermitianDomain2 L' J') :
     Datum2.EquivariantBasisChanges ⟨n, L, J, h⟩ ⟨n, L', J', h'⟩ α := by
   refine ⟨(rank_of_isUnit α (IsUnit.of_mul_eq_one _ e)).trans (Fintype.card_fin n), rfl, a, fun x hx => ?_⟩
@@ -216,7 +216,7 @@ theorem exists_rational_approximant (ℓ : ℕ) [Fact ℓ.Prime] {J₀} (h₀ : 
     have := congrArg det (a.killingMatrix2 i)
     rw [det_mul, det_mul, det_transpose, mul_right_comm, mul_eq_right₀ (killing_det_ne_zero h₀)] at this
     rcases mul_self_eq_one_iff.1 this with v | v <;> simp [v]
-  have dq : ∀ X : SquareMatrix n ℚ, (criterion_of_coordinate_denominators ℚ_[ℓ] X).det = (X.det : ℚ) := fun X => ((Rat.castHom ℚ_[ℓ]).map_det X).symm
+  have dq : ∀ X : SquareMatrix n ℚ, (ratMatrixCastHom ℚ_[ℓ] X).det = (X.det : ℚ) := fun X => ((Rat.castHom ℚ_[ℓ]).map_det X).symm
   obtain ⟨z, hz⟩ := exists_int_of_norm_le_one (det_mem_subring5 s) (by
     have : ‖_‖ ≤ 1 := det_mem_subring5 b
     rwa [det_mul, norm_mul, dg, one_mul, dq] at this)

@@ -49,7 +49,7 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {q : σ → ℕ} [∀ α, NeZ
 
 def initialNodeLabel (w : Setup2 L) (component2 : L ≃ₐ[ℚ] L) (𝔫 : Ideal (𝓞 L)) (Ω : σ → ℕ) (α : σ)
     (p : (∀ α, ResidueVector w.D (q α)) × (∀ α, fiber3 α)) : (𝓞 L ⧸ 𝔫) × (w.D → ℕ) × fiber3 α :=
-  (Ideal.Quotient.mk 𝔫 (lift2 (w.right_independent_of_basis_change component2) (p.1 α)), coordinateQuotient2 (Ω α) (p.1 α), p.2 α)
+  (Ideal.Quotient.mk 𝔫 (lift2 (w.galoisConjugateBasis component2) (p.1 α)), coordinateQuotient2 (Ω α) (p.1 α), p.2 α)
 
 theorem mutually_indep_initial_node_label (w : Setup2 L) (component2 : L ≃ₐ[ℚ] L) (𝔫 : Ideal (𝓞 L)) (Ω : σ → ℕ)
     {E : SampleDomain → (∀ α, ResidueVector w.D (q α)) × (∀ α, fiber3 α)} (hE : Uniform2 E) :
@@ -58,7 +58,7 @@ theorem mutually_indep_initial_node_label (w : Setup2 L) (component2 : L ≃ₐ[
   have h2 : mutuallyIndep fun α ω => ((E ω).1 α, (E ω).2 α) :=
     ((nondegenerate_family_iff (E := fun α ω => ((E ω).1 α, (E ω).2 α))).mp h1).2
   exact mutuallyIndep_comp h2 fun α (p : ResidueVector w.D (q α) × fiber3 α) =>
-    (Ideal.Quotient.mk 𝔫 (lift2 (w.right_independent_of_basis_change component2) p.1), coordinateQuotient2 (Ω α) p.1, p.2)
+    (Ideal.Quotient.mk 𝔫 (lift2 (w.galoisConjugateBasis component2) p.1), coordinateQuotient2 (Ω α) p.1, p.2)
 
 theorem equivariant_polar_family_mix_rows (w : Setup2 L) (component2 : L ≃ₐ[ℚ] L) (𝔫 : Ideal (𝓞 L)) (Ω : σ → ℕ) (s : σ → ℝ≥0) :
     EquivariantPolarFamily (fun E : SampleDomain → (∀ α, ResidueVector w.D (q α)) × (∀ α, fiber3 α) =>
@@ -99,7 +99,7 @@ end CombinedHeightAssembly
 
 theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (hH : BandApproximantExists L) :
     CombinedHeightEstimate L := by
-  obtain ⟨c₀, hBaseEstimate⟩ := local_box_estimate_of_perturbation L hH (shearMatrix hH)
+  obtain ⟨c₀, hBaseEstimate⟩ := local_box_estimate_of_perturbation L hH (profile_perturbation_bound_of_band_approximant hH)
   refine ⟨max c₀ 12, ?_⟩
   intro w sc g hApply component2 σ _ _ hCardSigma S hFinite hi hVSub q _ z hq hqz hZBound J R D ε hFamilyEstimate hR1 hRG hGEq hε0 hLeOne Ω hOneLeOmega
     hMapRel2 Ps hPrimes2 π 𝔫 hπ s radius7 hs hSLe4 hRadiusNonneg3 N hNLeT hNBeta fiber3 _ _ _ hThetaLeRoot2 X Rx hU ν hνs hNuEq8
@@ -178,7 +178,7 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
   let evalMap : (SampleDomain → ∀ α, ResidueVector w.D (q α)) → w.W.M.F := fun E => w.combinedApproximant J fun α ω => E ω α
   let tt : Place2 L → (SampleDomain → (∀ α, ResidueVector w.D (q α)) × (∀ α, fiber3 α)) → w.W.M.F := fun p E =>
     mixRows w.W (fun α ω => CombinedHeightAssembly.initialNodeLabel w component2 (𝔫 p) Ω α (E ω)) fun α => (s α p).toNNReal
-  let γ : Place2 L → ℝ := fun p => ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / (2 * sc.T))
+  let γ : Place2 L → ℝ := fun p => ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / (2 * sc.T))
   let ϱ : Place2 L → ℝ := fun p => 10 * sM p * Real.sqrt (k * z)
   have hExistsFiniteModel : ∀ p : Place2 L, ∃ (Θ : Type) (_ : Fintype Θ) (_ : Nonempty Θ) (r : (SampleDomain → Θ) → w.W.M.F),
       Eqv r ∧ (∀ G, Uniform2 G → InFixedPolar (r G)) ∧ (p ∈ Ps → ∀ (E : SampleDomain → ∀ α, ResidueVector w.D (q α))
@@ -224,10 +224,10 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
     refine CombinedHeightAssembly.finset_box_sum_prod_swap w hPairFamilyNondeg.2 _ fun k => ⟨?_, ?_⟩
     · exact (CombinedHeightAssembly.fixed_polar_tangent_realization w.toLocalExpansionData).smul _ _ (polar_partitionElement ((hPairFamilyNondeg.1 k).1.comp
         fun pr : ResidueVector w.D (q k.1) × fiber3 k.1 =>
-          (Ideal.Quotient.mk (𝔫 p) (lift2 (w.right_independent_of_basis_change component2) pr.1), coordinateQuotient2 (Ω k.1) pr.1, pr.2)))
+          (Ideal.Quotient.mk (𝔫 p) (lift2 (w.galoisConjugateBasis component2) pr.1), coordinateQuotient2 (Ω k.1) pr.1, pr.2)))
     · refine (stabilizer_fixed_closed_subcone _).1.smul _ _ ((partitionElement_fixedByStabilizer ((hPairFamilyNondeg.1 k).1.comp
         fun pr : ResidueVector w.D (q k.1) × fiber3 k.1 =>
-          (Ideal.Quotient.mk (𝔫 p) (lift2 (w.right_independent_of_basis_change component2) pr.1), coordinateQuotient2 (Ω k.1) pr.1, pr.2))).mono ?_)
+          (Ideal.Quotient.mk (𝔫 p) (lift2 (w.galoisConjugateBasis component2) pr.1), coordinateQuotient2 (Ω k.1) pr.1, pr.2))).mono ?_)
       intro ω ω' e
       simp only [Function.comp, Prod.mk.injEq] at e ⊢
       rw [e.1, e.2]
@@ -265,7 +265,7 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
   have hPowTwelveLeMaxPow : ((N : ℝ) * R * sc.T) ^ 12 ≤ ((N : ℝ) * R * sc.T) ^ max c₀ 12 := pow_le_pow_right₀ hOneLeNRT hTwelveLeMax
   have hpow2 : ((N : ℝ) * R * sc.T * Real.log (g.β * sc.G)) ^ 12 ≤
       ((N : ℝ) * R * sc.T * Real.log (g.β * sc.G)) ^ max c₀ 12 := pow_le_pow_right₀ hOneLeNRTLogBetaG hTwelveLeMax
-  have hper : ∀ p ∈ Ps, w.logPrimeWeight p * ((N : ℝ) * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
+  have hper : ∀ p ∈ Ps, w.logPrimeWeight p * ((N : ℝ) * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
       400 * w.supportedSet * ε * radius7 p * Real.sqrt z)) ≤ w.logPrimeWeight p * (N * (γ p - ((w.supportedSet + 1) * (ε * √k) +
         1 / (N * sc.T ^ 5)) * ϱ p) - (√N * (2 * √sc.T * k + ((w.supportedSet + 1) * (ε * √k) + 1 / (N * sc.T ^ 5))) +
           32 * N ^ 2 * (1 / (N * sc.T ^ 5))) * ϱ p) := by
@@ -275,11 +275,11 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
     have hnum := combined_error_terms_le (T := sc.T) (N := N) (k := k) (z := z) (ε := ε) (β := g.β)
       (ζ := 2 * √sc.T * k) (radius7 := radius7 p) (δ := 1 / (N * sc.T ^ 5)) (supportedSet := w.supportedSet) hHundredLeT hOneLeParam hParamLeT hOneLeK hCardSigma
       hZNonneg hZBound hε0 hLeOne hTPowNineLeN hNBeta hTwoSqrtTMulKNonneg le_rfl (hRadiusNonneg3 p) rfl
-    have e1 : ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T - 400 * w.supportedSet * ε * radius7 p * Real.sqrt z) =
-        ∑ α, (S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - k * (g.β / sc.T) -
+    have e1 : ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T - 400 * w.supportedSet * ε * radius7 p * Real.sqrt z) =
+        ∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - k * (g.β / sc.T) -
           k * (400 * w.supportedSet * ε * radius7 p * Real.sqrt z) := by
       simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hk]
-    have e2 : γ p = ∑ α, (S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - k * (g.β / (2 * sc.T)) := by
+    have e2 : γ p = ∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - k * (g.β / (2 * sc.T)) := by
       simp only [γ, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hk]
     have hRhoDef : ϱ p = 10 * min (radius7 p) (g.β * sc.T) * √(k * z) := rfl
     rw [e1, e2, hRhoDef]
@@ -288,9 +288,9 @@ theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField 
   refine ⟨y, hy1.mono (m1.trans hPowTwelveLeMaxPow) (by linarith), ?_, ?_⟩
   · rw [hXEqBoxSum]
     exact hy2.trans hMul
-  · have hScaledDifference : (N : ℝ) * (D - ∑ p ∈ Ps, w.logPrimeWeight p * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) -
+  · have hScaledDifference : (N : ℝ) * (D - ∑ p ∈ Ps, w.logPrimeWeight p * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) -
         g.β / sc.T - 400 * w.supportedSet * ε * radius7 p * Real.sqrt z)) = N * D - ∑ p ∈ Ps, w.logPrimeWeight p *
-          ((N : ℝ) * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
+          ((N : ℝ) * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
             400 * w.supportedSet * ε * radius7 p * Real.sqrt z)) := by
       rw [mul_sub, Finset.mul_sum]
       congr 1

@@ -12,7 +12,7 @@ public import P.Auxiliary.H.HeightModelAndLocalPointAxiomsPart2
 
 open Filter Topology
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 namespace GrowthScale
 variable {R : GrowthScale} {Q Q' : (ℕ → ℕ) → Prop}
 
@@ -90,4 +90,4 @@ theorem withinBounds_of_mem_prime_range {P : ℕ → ℕ} (h : ∀ᶠ i in (R.U 
 theorem generic_finite_withinBounds : R.ForGenericSequence fun P => (Place2.fin P).withinBounds R := eventually_mem_prime_range.mono fun _ => withinBounds_of_mem_prime_range
 
 end GrowthScale
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

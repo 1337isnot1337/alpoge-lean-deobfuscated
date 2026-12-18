@@ -24,12 +24,12 @@ def residueDigit (x : R) : k := (hd x).choose
 
 theorem uniformizer_dvd_sub_digit (x : R) : ϖ ∣ x - ι (residueDigit ι ϖ hd x) := (hd x).choose_spec
 
-def exists_power_series_correction (x : R) : R := (uniformizer_dvd_sub_digit ι ϖ hd x).choose
+def subDigitQuotient (x : R) : R := (uniformizer_dvd_sub_digit ι ϖ hd x).choose
 
-theorem sub_digit_eq_uniformizer_mul_correction (x : R) : x - ι (residueDigit ι ϖ hd x) = ϖ * exists_power_series_correction ι ϖ hd x :=
+theorem sub_digit_eq_uniformizer_mul_correction (x : R) : x - ι (residueDigit ι ϖ hd x) = ϖ * subDigitQuotient ι ϖ hd x :=
   (uniformizer_dvd_sub_digit ι ϖ hd x).choose_spec
 
-def expansionDigit (n : ℕ) (x : R) : k := residueDigit ι ϖ hd ((exists_power_series_correction ι ϖ hd)^[n] x)
+def expansionDigit (n : ℕ) (x : R) : k := residueDigit ι ϖ hd ((subDigitQuotient ι ϖ hd)^[n] x)
 
 theorem digit_eq_of_dvd_sub (hϖ : ¬IsUnit ϖ) {x : R} {a : k} (h : ϖ ∣ x - ι a) :
     residueDigit ι ϖ hd x = a := by
@@ -48,13 +48,13 @@ theorem coeff_expansion (x : R) (i : ℕ) :
   PowerSeries.coeff_mk _ _
 
 theorem eq_eval_trunc_add_pow_mul_iterate (n : ℕ) (x : R) :
-    x = (PowerSeries.trunc n (order_zero_constant_coeff ι ϖ hd x)).eval₂ ι ϖ + ϖ ^ n * (exists_power_series_correction ι ϖ hd)^[n] x := by
+    x = (PowerSeries.trunc n (order_zero_constant_coeff ι ϖ hd x)).eval₂ ι ϖ + ϖ ^ n * (subDigitQuotient ι ϖ hd)^[n] x := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [PowerSeries.trunc_succ, eval₂_add, eval₂_monomial, Function.iterate_succ_apply',
       coeff_expansion]
-    have := sub_digit_eq_uniformizer_mul_correction ι ϖ hd ((exists_power_series_correction ι ϖ hd)^[n] x)
+    have := sub_digit_eq_uniformizer_mul_correction ι ϖ hd ((subDigitQuotient ι ϖ hd)^[n] x)
     unfold expansionDigit
     linear_combination ih + ϖ ^ n * this
 
@@ -73,12 +73,12 @@ theorem digit_eq_coeff_of_truncation (hϖ : ¬IsUnit ϖ) (hPiNeZero7 : ϖ ≠ 0)
     have h1 : x - ι (p.coeff 0) = ϖ * (p.divX.eval₂ ι ϖ + ϖ ^ n * y) := by
       rw [hx, hp]; ring
     have hEvalCoeff : residueDigit ι ϖ hd x = p.coeff 0 := digit_eq_of_dvd_sub ι ϖ hd hϖ ⟨_, h1⟩
-    have hs : exists_power_series_correction ι ϖ hd x = p.divX.eval₂ ι ϖ + ϖ ^ n * y := by
+    have hs : subDigitQuotient ι ϖ hd x = p.divX.eval₂ ι ϖ + ϖ ^ n * y := by
       apply mul_left_cancel₀ hPiNeZero7
       rw [← sub_digit_eq_uniformizer_mul_correction, hEvalCoeff, h1]
     rcases i with _ | i
     · exact hEvalCoeff
-    · have := ih (exists_power_series_correction ι ϖ hd x) p.divX y hs i (Nat.lt_of_succ_lt_succ hi)
+    · have := ih (subDigitQuotient ι ϖ hd x) p.divX y hs i (Nat.lt_of_succ_lt_succ hi)
       rw [coeff_divX] at this
       unfold expansionDigit
       rw [Function.iterate_succ_apply]
@@ -106,7 +106,7 @@ theorem expansion_add (x y : R) :
   have hy := eq_eval_trunc_add_pow_mul_iterate ι ϖ hd (i + 1) y
   have := digit_eq_coeff_of_truncation ι ϖ hd hϖ hPiNeZero7 (i + 1) (x + y)
     (PowerSeries.trunc (i + 1) (order_zero_constant_coeff ι ϖ hd x) + PowerSeries.trunc (i + 1) (order_zero_constant_coeff ι ϖ hd y))
-    ((exists_power_series_correction ι ϖ hd)^[i + 1] x + (exists_power_series_correction ι ϖ hd)^[i + 1] y)
+    ((subDigitQuotient ι ϖ hd)^[i + 1] x + (subDigitQuotient ι ϖ hd)^[i + 1] y)
     (by rw [eval₂_add]; linear_combination hx + hy) i (Nat.lt_succ_self i)
   rw [map_add]
   simp only [coeff_expansion] at this ⊢
@@ -120,8 +120,8 @@ theorem expansion_mul (x y : R) :
   have hy := eq_eval_trunc_add_pow_mul_iterate ι ϖ hd (i + 1) y
   set a := PowerSeries.trunc (i + 1) (order_zero_constant_coeff ι ϖ hd x)
   set b := PowerSeries.trunc (i + 1) (order_zero_constant_coeff ι ϖ hd y)
-  set s := (exists_power_series_correction ι ϖ hd)^[i + 1] x
-  set t := (exists_power_series_correction ι ϖ hd)^[i + 1] y
+  set s := (subDigitQuotient ι ϖ hd)^[i + 1] x
+  set t := (subDigitQuotient ι ϖ hd)^[i + 1] y
   have := digit_eq_coeff_of_truncation ι ϖ hd hϖ hPiNeZero7 (i + 1) (x * y) (a * b)
     (a.eval₂ ι ϖ * t + s * b.eval₂ ι ϖ + ϖ ^ (i + 1) * s * t)
     (by rw [eval₂_mul]; linear_combination y * hx + (a.eval₂ ι ϖ + ϖ ^ (i + 1) * s) * hy)

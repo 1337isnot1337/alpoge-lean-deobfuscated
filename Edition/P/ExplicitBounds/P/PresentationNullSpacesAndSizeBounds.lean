@@ -41,11 +41,11 @@ def PresentationSizeBounds : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d →
     Fintype.card (PresentationVariable N q d) ≤ auxiliaryBound N q d t u ∧ Fintype.card (PresentationEquation N q d) ≤
         auxiliaryBound N q d t u ∧
-    d + 1 ≤ auxiliaryBound N q d t u ∧ hShift4 N q t + 1 ≤ auxiliaryBound N q d t u ∧ (∀ j ≤ d,
+    d + 1 ≤ auxiliaryBound N q d t u ∧ presentationQuadraticDegree N q t + 1 ≤ auxiliaryBound N q d t u ∧ (∀ j ≤ d,
         presentationExponentSequence N q d t u j ≤ auxiliaryBound N q d t u) ∧
     ∀ (R : Type) [CommRing R] (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q)
       (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (x : PresentationEquation N q d),
-      (presentationPolynomial R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (hMapEq13 N q d t) (shiftDifferenceBound N q t)
+      (presentationPolynomial R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (presentationEnergyExponent N q d t) (shiftDifferenceBound N q t)
           (scaledShiftBound N q t) x).totalDegree ≤ auxiliaryBound N q d t u
 
 end ArithBounds.SubspaceTheorem2

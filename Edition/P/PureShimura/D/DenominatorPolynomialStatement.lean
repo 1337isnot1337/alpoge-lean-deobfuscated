@@ -13,8 +13,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.FieldPredicate2.H
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A Filter Topology
+namespace PureShimura2.SubdataAndModularForms.FieldPredicate2.H
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A Filter Topology
 variable {A κ : Type} [Fintype κ] {Y : Set A} {z : A → κ → ℂ} {σ τ : Type} {d : ℕ}
 theorem denominator_polynomial_statement_holds : PureShimura2.FurtherProperties.homogeneousDenominatorFamily := by
   classical
@@ -46,7 +46,7 @@ theorem denominator_polynomial_statement_holds : PureShimura2.FurtherProperties.
   have hUNine : U + U * U ≤ U ^ 9 := le_trans (by nlinarith [Nat.mul_le_mul_right (U * U) (show 2 ≤ U by omega)])
     (Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ 9))
   rw [pow_one] at hDOne
-  have hW := discriminant_estimates_le_bound N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hCastLe)
+  have hW := poly_le_pow_nine N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hCastLe)
     (le_trans (Nat.cast_le.2 (by omega : d ≤ U)) hCastLe) (by linarith) (by linarith) (by linarith)
   choose 𝒟 e1 e2 using fun y : Y => show ∃ 𝒟 : MvPolynomial κ ℂ, eval (z y) 𝒟 ≠ 0 ∧ 𝒟.IsHomogeneous (d - 1) ∧
       (∀ μ, IsBoundedAlgebraic (W ^ 9) (𝒟.coeff μ)) ∧ ∀ k f i (P Q : MvPolynomial κ ℂ), Int Y Set.univ k f z → P.IsHomogeneous (i + k) →
@@ -55,7 +55,7 @@ theorem denominator_polynomial_statement_holds : PureShimura2.FurtherProperties.
     obtain ⟨Φ, p1, p2, hTwoPowAck, hFourSmul, hQuintic⟩ := hs y y.2
     have : IsDomain (CoordinateRing5 Y 1 z) := cone_ring_isDomain h.exists_torsion_mul_eval_ne_zero ⟨y, y.2⟩
     rw [← closure_eq_homogeneous_vanishing, ← p2] at hQuintic
-    obtain ⟨M, m1, hRhoInv, hBoundTwo, hMul, v, hStep, hKeyAux⟩ := normalize_with_positions h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
+    obtain ⟨M, m1, hRhoInv, hBoundTwo, hMul, v, hStep, hKeyAux⟩ := exists_bounded_projection_with_nonzero_deriv h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
     obtain ⟨w, t1, t2, hwSpec⟩ := joint_consequence_of_inputs h hB (by omega) M _ m1 hN v hStep _ hKeyAux
     exact ⟨_, by rw [eval_aeval_linearForm, ← p2, ← evalNoneDeriv_apply]; exact t2, aeval_linearForm_isHomogeneous _ (combination_isHomogeneous w).pderiv, fun μ => FurtherProperties.P.mono (hwSpec μ) (by push_cast; exact hW),
       exists_homogeneous_derivative_relation hRhoInv hBoundTwo hMul (combination_isHomogeneous w) t1⟩
@@ -66,4 +66,4 @@ theorem denominator_polynomial_statement_holds : PureShimura2.FurtherProperties.
   obtain ⟨c, hc⟩ := hSum J hFirstCond ⟨y, hy⟩
   obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero ((hc ⟨y, hy⟩).symm.trans_ne (e1 ⟨y, hy⟩))
   exact ⟨j, right_ne_zero_of_mul hj⟩
-end PureShimura2.hPowDiv2.FieldPredicate2.H
+end PureShimura2.SubdataAndModularForms.FieldPredicate2.H

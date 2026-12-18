@@ -1,7 +1,7 @@
 /- Reading edition
-States sharper explicit abc and uniform height inequalities with towers of heights three
-and two, plus a triple-logarithmic bound on how far log c can exceed the log of the
-radical.
+States abc with ε = 1/(n+1) and a height-3 tower on 12n+90, and degree-d abc with a
+height-2 tower on 2500·2^d·(n+2). For positive coprime a, b with c = a+b ≥ 4 and L =
+log₂ log₂ log₂ c > 78, the log gap bound is log c − log rad(abc) ≤ 12 log c/(L−78).
 -/
 
 import P.AdditionalResults.T.TowerBoundAbcStatements

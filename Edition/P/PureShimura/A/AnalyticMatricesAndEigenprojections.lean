@@ -64,11 +64,11 @@ end
 
 section
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {A E X : Matrix κ κ ℂ} {c : ℂ} {v : κ → ℂ}
-def mul_le_shifted_ack_pow (A : Matrix κ κ ℂ) : Matrix κ κ ℂ := (2 : ℂ)⁻¹ • (I • A - A ^ 2)
+def negIEigenproj (A : Matrix κ κ ℂ) : Matrix κ κ ℂ := (2 : ℂ)⁻¹ • (I • A - A ^ 2)
 def cartan_form_lie_y (A : Matrix κ κ ℂ) : Matrix κ κ ℂ := -((2 : ℂ)⁻¹ • (I • A + A ^ 2))
-theorem mul_projections_of_mul_eq_neg_I (h : X * A = -I • X) : X * mul_le_shifted_ack_pow A = X ∧ X * cartan_form_lie_y A = 0 := by
+theorem mul_projections_of_mul_eq_neg_I (h : X * A = -I • X) : X * negIEigenproj A = X ∧ X * cartan_form_lie_y A = 0 := by
   have := I_mul_I
-  simp only [mul_le_shifted_ack_pow, cartan_form_lie_y, mul_neg, mul_smul_comm, mul_sub, mul_add, pow_two, ← mul_assoc, h, smul_mul_assoc]
+  simp only [negIEigenproj, cartan_form_lie_y, mul_neg, mul_smul_comm, mul_sub, mul_add, pow_two, ← mul_assoc, h, smul_mul_assoc]
   constructor <;> match_scalars <;> grind
 theorem mul_plusProj_of_mul_eq_I (h : X * A = I • X) : X * cartan_form_lie_y A = X := by
   have := I_mul_I
@@ -80,26 +80,26 @@ theorem plusProj_mulVec_of_eigen_I (h : A *ᵥ v = I • v) : cartan_form_lie_y 
   simp only [cartan_form_lie_y, neg_mulVec, smul_mulVec, add_mulVec, pow_two, ← mulVec_mulVec, h, mulVec_smul]
   match_scalars
   grind
-theorem minusProj_mulVec_of_mulVec_zero (h : A *ᵥ v = 0) : mul_le_shifted_ack_pow A *ᵥ v = 0 := by
-  simp only [mul_le_shifted_ack_pow, smul_mulVec, sub_mulVec, pow_two, ← mulVec_mulVec, h, mulVec_zero, smul_zero, sub_self]
-theorem minusProj_intertwine (h : A * X = X * E) : mul_le_shifted_ack_pow A * X = X * mul_le_shifted_ack_pow E := by
-  simp only [mul_le_shifted_ack_pow, smul_mul_assoc, mul_smul_comm, sub_mul, mul_sub, pow_two, mul_assoc, h]
+theorem minusProj_mulVec_of_mulVec_zero (h : A *ᵥ v = 0) : negIEigenproj A *ᵥ v = 0 := by
+  simp only [negIEigenproj, smul_mulVec, sub_mulVec, pow_two, ← mulVec_mulVec, h, mulVec_zero, smul_zero, sub_self]
+theorem minusProj_intertwine (h : A * X = X * E) : negIEigenproj A * X = X * negIEigenproj E := by
+  simp only [negIEigenproj, smul_mul_assoc, mul_smul_comm, sub_mul, mul_sub, pow_two, mul_assoc, h]
   rw [← mul_assoc A, h, mul_assoc]
-theorem norm_sub_le3 (A : Matrix κ κ ℂ) : I • (cartan_form_lie_y A - mul_le_shifted_ack_pow A) = A := by
+theorem norm_sub_le3 (A : Matrix κ κ ℂ) : I • (cartan_form_lie_y A - negIEigenproj A) = A := by
   have := I_mul_I
-  rw [cartan_form_lie_y, mul_le_shifted_ack_pow]
+  rw [cartan_form_lie_y, negIEigenproj]
   match_scalars <;> grind
 variable (h : A ^ 3 = -A)
 include h
-theorem ratEmbed_mul : mul_le_shifted_ack_pow A * A = -I • mul_le_shifted_ack_pow A := by
+theorem ratEmbed_mul : negIEigenproj A * A = -I • negIEigenproj A := by
   have := I_mul_I
-  rw [mul_le_shifted_ack_pow, smul_mul_assoc, sub_mul, smul_mul_assoc, ← pow_succ, h, ← pow_two]
+  rw [negIEigenproj, smul_mul_assoc, sub_mul, smul_mul_assoc, ← pow_succ, h, ← pow_two]
   match_scalars <;> grind
 theorem padic_cast_mul : cartan_form_lie_y A * A = I • cartan_form_lie_y A := by
   have := I_mul_I
   rw [cartan_form_lie_y, neg_mul, smul_mul_assoc, add_mul, smul_mul_assoc, ← pow_succ, h, ← pow_two]
   match_scalars <;> grind
-theorem minusProj_idempotent : mul_le_shifted_ack_pow A * mul_le_shifted_ack_pow A = mul_le_shifted_ack_pow A := (mul_projections_of_mul_eq_neg_I (ratEmbed_mul h)).1
+theorem minusProj_idempotent : negIEigenproj A * negIEigenproj A = negIEigenproj A := (mul_projections_of_mul_eq_neg_I (ratEmbed_mul h)).1
 theorem map_filter_compl (e : X * A = c • X) (hc : c * c = -4) : X = 0 := by
   have := congrArg (X * ·) h
   simp only [pow_three', ← mul_assoc, e, smul_mul_assoc, smul_smul, mul_neg] at this
@@ -108,7 +108,7 @@ theorem eq_zero_of_eigen_sq_neg_four (e : A *ᵥ v = c • v) (hc : c * c = -4) 
   have := congrArg (· *ᵥ v) h
   simp only [pow_three', ← mulVec_mulVec, e, mulVec_smul, smul_smul, neg_mulVec] at this
   exact (smul_eq_zero.1 ((add_smul _ _ _).trans (add_eq_zero_iff_eq_neg.2 this))).resolve_left (by grind)
-theorem mulVec_eq_neg_I_of_minusProj_fixed (e : mul_le_shifted_ack_pow A *ᵥ v = v) : A *ᵥ v = -I • v := by
+theorem mulVec_eq_neg_I_of_minusProj_fixed (e : negIEigenproj A *ᵥ v = v) : A *ᵥ v = -I • v := by
   rw [← e, mulVec_mulVec, ← minusProj_intertwine rfl, ratEmbed_mul h, smul_mulVec]
 omit h
 theorem commutator_eq_two_mul {rightProj leftProj HasLocalFactorNetwork IsApproxIntertwined C : Matrix κ κ ℂ} (h1 : leftProj * IsApproxIntertwined = leftProj) (h2 : IsApproxIntertwined * leftProj = IsApproxIntertwined) (h3 : HasLocalFactorNetwork * rightProj = rightProj) (h4 : rightProj * HasLocalFactorNetwork = HasLocalFactorNetwork)
@@ -131,16 +131,16 @@ theorem ad_injective {R : Type} [Field R] [CharZero R] : Function.Injective (ad 
   (injective_iff_map_eq_zero (adLinear D.L R)).2 fun _ => eq_zero_of_ad_eq_zero D.mem
 theorem ad_mulVec_self {R : Type} [Field R] [CharZero R] (x : Vec2 D.n R) : ad D.L R x *ᵥ x = 0 :=
   eq_zero_of_ad_eq_zero D.mem (by rw [ad_bracket_eq_commutator, sub_self])
-theorem transpose_minusProj_mul_killing (a : Vec2 D.n ℂ) : (mul_le_shifted_ack_pow (ad D.L ℂ a))ᵀ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * cartan_form_lie_y (ad D.L ℂ a) := by
+theorem transpose_minusProj_mul_killing (a : Vec2 D.n ℂ) : (negIEigenproj (ad D.L ℂ a))ᵀ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * cartan_form_lie_y (ad D.L ℂ a) := by
   have t : (ad D.L ℂ a)ᵀ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * -ad D.L ℂ a := by rw [mul_neg]; exact eq_neg_of_add_eq_zero_left (ad_skew_killing a)
-  rw [show (mul_le_shifted_ack_pow (ad D.L ℂ a))ᵀ = mul_le_shifted_ack_pow (ad D.L ℂ a)ᵀ by simp only [mul_le_shifted_ack_pow, transpose_smul, transpose_sub, transpose_pow], minusProj_intertwine t,
-    mul_le_shifted_ack_pow, cartan_form_lie_y, neg_sq]
+  rw [show (negIEigenproj (ad D.L ℂ a))ᵀ = negIEigenproj (ad D.L ℂ a)ᵀ by simp only [negIEigenproj, transpose_smul, transpose_sub, transpose_pow], minusProj_intertwine t,
+    negIEigenproj, cartan_form_lie_y, neg_sq]
   congr 1
   module
 
-theorem projection_relation (hb : ad D.L ℂ b ^ 3 = -ad D.L ℂ b) (h1 : mul_le_shifted_ack_pow (ad D.L ℂ a) * mul_le_shifted_ack_pow (ad D.L ℂ b) = mul_le_shifted_ack_pow (ad D.L ℂ a))
-    (h2 : mul_le_shifted_ack_pow (ad D.L ℂ b) * mul_le_shifted_ack_pow (ad D.L ℂ a) = mul_le_shifted_ack_pow (ad D.L ℂ b)) : ad D.L ℂ b *ᵥ (b - a) = I • (b - a) := by
-  have t : ∀ {a b}, mul_le_shifted_ack_pow (ad D.L ℂ a) * mul_le_shifted_ack_pow (ad D.L ℂ b) = mul_le_shifted_ack_pow (ad D.L ℂ a) → cartan_form_lie_y (ad D.L ℂ b) * cartan_form_lie_y (ad D.L ℂ a) = cartan_form_lie_y (ad D.L ℂ a) :=
+theorem projection_relation (hb : ad D.L ℂ b ^ 3 = -ad D.L ℂ b) (h1 : negIEigenproj (ad D.L ℂ a) * negIEigenproj (ad D.L ℂ b) = negIEigenproj (ad D.L ℂ a))
+    (h2 : negIEigenproj (ad D.L ℂ b) * negIEigenproj (ad D.L ℂ a) = negIEigenproj (ad D.L ℂ b)) : ad D.L ℂ b *ᵥ (b - a) = I • (b - a) := by
+  have t : ∀ {a b}, negIEigenproj (ad D.L ℂ a) * negIEigenproj (ad D.L ℂ b) = negIEigenproj (ad D.L ℂ a) → cartan_form_lie_y (ad D.L ℂ b) * cartan_form_lie_y (ad D.L ℂ a) = cartan_form_lie_y (ad D.L ℂ a) :=
     fun h => cancel_left_of_det_ne_zero (killing_det_ne_zero D.mem) (by rw [← mul_assoc, ← transpose_minusProj_mul_killing, mul_assoc, ← transpose_minusProj_mul_killing, ← mul_assoc, ← transpose_mul, h])
   have := I_mul_I
   refine sub_eq_zero.1 (eq_zero_of_eigen_sq_neg_four hb (ad_injective ?_) two_I_sq.1)
@@ -149,8 +149,8 @@ theorem projection_relation (hb : ad D.L ℂ b ^ 3 = -ad D.L ℂ b) (h1 : mul_le
       rw [ad_eq_ad_linear (_ - _), map_sub, map_smul, ← ad_eq_ad_linear (_ *ᵥ _), ad_bracket_eq_commutator, ad_eq_ad_linear (_ - _), map_sub, ← ad_eq_ad_linear, ← ad_eq_ad_linear]
       have hSubaddA := norm_sub_le3 (ad D.L ℂ a)
       have hSubaddB := norm_sub_le3 (ad D.L ℂ b)
-      generalize cartan_form_lie_y (ad D.L ℂ a) - mul_le_shifted_ack_pow (ad D.L ℂ a) = S at *
-      generalize cartan_form_lie_y (ad D.L ℂ b) - mul_le_shifted_ack_pow (ad D.L ℂ b) = T at *
+      generalize cartan_form_lie_y (ad D.L ℂ a) - negIEigenproj (ad D.L ℂ a) = S at *
+      generalize cartan_form_lie_y (ad D.L ℂ b) - negIEigenproj (ad D.L ℂ b) = T at *
       rw [← hSubaddA, ← hSubaddB]
       simp only [smul_mul_assoc, mul_smul_comm, mul_sub, sub_mul]
       match_scalars <;> grind)
@@ -159,19 +159,19 @@ theorem projection_relation (hb : ad D.L ℂ b ^ 3 = -ad D.L ℂ b) (h1 : mul_le
   rw [← norm_sub_le3 (ad D.L ℂ b), smul_mul_assoc, mul_smul_comm, ← smul_sub, e]
   module
 
-theorem proj_ad_proj_of_proj_annihilates (hb : ad D.L ℂ b ^ 3 = -ad D.L ℂ b) (h : mul_le_shifted_ack_pow (ad D.L ℂ b) *ᵥ a = 0) :
-    mul_le_shifted_ack_pow (ad D.L ℂ b) * ad D.L ℂ a * mul_le_shifted_ack_pow (ad D.L ℂ b) = mul_le_shifted_ack_pow (ad D.L ℂ b) * ad D.L ℂ a := by
-  rw [mul_le_shifted_ack_pow, smul_mulVec, smul_eq_zero_iff_right (inv_ne_zero two_ne_zero), sub_mulVec, sub_eq_zero, smul_mulVec, pow_two,
+theorem proj_ad_proj_of_proj_annihilates (hb : ad D.L ℂ b ^ 3 = -ad D.L ℂ b) (h : negIEigenproj (ad D.L ℂ b) *ᵥ a = 0) :
+    negIEigenproj (ad D.L ℂ b) * ad D.L ℂ a * negIEigenproj (ad D.L ℂ b) = negIEigenproj (ad D.L ℂ b) * ad D.L ℂ a := by
+  rw [negIEigenproj, smul_mulVec, smul_eq_zero_iff_right (inv_ne_zero two_ne_zero), sub_mulVec, sub_eq_zero, smul_mulVec, pow_two,
     ← mulVec_mulVec] at h
   have e := congrArg (adLinear D.L ℂ) h
   rw [map_smul, ← ad_eq_ad_linear, ← ad_eq_ad_linear, ad_bracket_eq_commutator b (_ *ᵥ _)] at e
-  have k := map_filter_compl hb (X := mul_le_shifted_ack_pow (ad D.L ℂ b) * ad D.L ℂ (ad D.L ℂ b *ᵥ a)) (by
+  have k := map_filter_compl hb (X := negIEigenproj (ad D.L ℂ b) * ad D.L ℂ (ad D.L ℂ b *ᵥ a)) (by
     rw [mul_assoc, eq_sub_of_add_eq' (add_eq_of_eq_sub e), mul_sub, ← mul_assoc, ratEmbed_mul hb, smul_mul_assoc, mul_smul_comm]
     module) two_I_sq.2
   rw [ad_bracket_eq_commutator, mul_sub, sub_eq_zero, ← mul_assoc, ← mul_assoc, ratEmbed_mul hb, smul_mul_assoc] at k
   exact (mul_projections_of_mul_eq_neg_I k.symm).1
 
-theorem ad_mul_minusProj_eq_zero (hb : ad D.L ℂ b ^ 3 = -ad D.L ℂ b) (h : mul_le_shifted_ack_pow (ad D.L ℂ b) *ᵥ a = a) : ad D.L ℂ a * mul_le_shifted_ack_pow (ad D.L ℂ b) = 0 := by
+theorem ad_mul_minusProj_eq_zero (hb : ad D.L ℂ b ^ 3 = -ad D.L ℂ b) (h : negIEigenproj (ad D.L ℂ b) *ᵥ a = a) : ad D.L ℂ a * negIEigenproj (ad D.L ℂ b) = 0 := by
   have e := congrArg (adLinear D.L ℂ) (mulVec_eq_neg_I_of_minusProj_fixed hb h)
   rw [map_smul, ← ad_eq_ad_linear, ← ad_eq_ad_linear, ad_bracket_eq_commutator] at e
   refine matrix_ext_of_dot_mul_vec fun _ v => congrArg _ ((eq_zero_of_eigen_sq_neg_four hb ?_ two_I_sq.2).trans (zero_mulVec v).symm)
@@ -212,15 +212,15 @@ theorem transport6 {y₀ y₁ : Vec2 D.n ℝ} (h₀ : y₀ ∈ D.X) (h₁ : y₁
   have q : _ = k * D.pm y₀ := minusProj_intertwine (u.2 (permutationTags y₀)).symm
   have s₀ : D.pm y₀ * D.pm y₀ = D.pm y₀ := minusProj_idempotent (ResidueVector h₀)
   have s₁ : D.pm y₁ * D.pm y₁ = D.pm y₁ := minusProj_idempotent (ResidueVector h₁)
-  have g1 : D.pm y₁ * mul_le_shifted_ack_pow (ad D.L ℂ (k *ᵥ permutationTags y₀)) * D.pm y₁ = D.pm y₁ * mul_le_shifted_ack_pow (ad D.L ℂ (k *ᵥ permutationTags y₀)) := by
+  have g1 : D.pm y₁ * negIEigenproj (ad D.L ℂ (k *ᵥ permutationTags y₀)) * D.pm y₁ = D.pm y₁ * negIEigenproj (ad D.L ℂ (k *ᵥ permutationTags y₀)) := by
     generalize ad D.L ℂ (k *ᵥ permutationTags y₀) = A at *
     have : D.pm y₁ * (A * A) * D.pm y₁ = D.pm y₁ * (A * A) := by
       linear_combination (norm := noncomm_ring) D.pm y₁ * A * f + f * A - f * A * D.pm y₁
-    simp only [mul_le_shifted_ack_pow, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, pow_two, f, this]
+    simp only [negIEigenproj, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, pow_two, f, this]
   have i := mul_nonsing_inv k u.1
-  suffices mul_le_shifted_ack_pow (ad D.L ℂ (k *ᵥ permutationTags y₀)) * D.pm y₁ = mul_le_shifted_ack_pow (ad D.L ℂ (k *ᵥ permutationTags y₀)) ∧
-      D.pm y₁ * mul_le_shifted_ack_pow (ad D.L ℂ (k *ᵥ permutationTags y₀)) = D.pm y₁ from ⟨h₁, plusProj_mulVec_of_eigen_I (projection_relation (ResidueVector h₁) this.1 this.2)⟩
-  generalize mul_le_shifted_ack_pow (ad D.L ℂ (k *ᵥ permutationTags y₀)) = Q at *
+  suffices negIEigenproj (ad D.L ℂ (k *ᵥ permutationTags y₀)) * D.pm y₁ = negIEigenproj (ad D.L ℂ (k *ᵥ permutationTags y₀)) ∧
+      D.pm y₁ * negIEigenproj (ad D.L ℂ (k *ᵥ permutationTags y₀)) = D.pm y₁ from ⟨h₁, plusProj_mulVec_of_eigen_I (projection_relation (ResidueVector h₁) this.1 this.2)⟩
+  generalize negIEigenproj (ad D.L ℂ (k *ᵥ permutationTags y₀)) = Q at *
   generalize D.pm y₀ = P₀ at *
   generalize D.pm y₁ = P₁ at *
   generalize k⁻¹ = k' at *

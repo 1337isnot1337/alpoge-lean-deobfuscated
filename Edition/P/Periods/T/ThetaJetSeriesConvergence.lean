@@ -109,7 +109,7 @@ theorem jets_none_eq_theta (h : Ω.IsSymm) (a : V ν) : jets Ω a none = thetaCh
 
 omit [DecidableEq ν] in
 theorem trivialAbelianVariety_eq_translate (h : Ω.IsSymm) (N : ℕ) (a : V ν) (b : LayeredIndex ν N) : trivialAbelianVariety N Ω a b = translateWitt 1 (point2 b) (thetaChar Ω) a := by
-  simp [trivialAbelianVariety, eventual_base_mem, translateWitt, jets_none_eq_theta h]
+  simp [trivialAbelianVariety, jetMatrix, translateWitt, jets_none_eq_theta h]
 
 omit [DecidableEq ν] in
 theorem jets_translate_lattice (a : V ν) (l : (ν → ℤ) × (ν → ℤ)) (j : Option ν) :

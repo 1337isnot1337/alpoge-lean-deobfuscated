@@ -29,7 +29,7 @@ theorem defined_over_of_dense_algebraic_ratios (hLower8 : F.ProductExpansionNorm
     exact closure_minimal (t := {0}) (by rintro _ ⟨x, hx, rfl⟩; exact h x hx) isClosed_singleton
       ((((MvPolynomial.continuous_eval P).comp_continuousOn (continuousOn_pi.2 hc) T hT).mono
         fun _ h => h.1).mem_closure_image (d T hT)))
-theorem compare_vanishing_transfer {A κ : Type} {X : Set A} {θ : A → κ → ℂ} {K : Subfield ℂ} {a b : A} (h : a ∈ F.compare_of_coordinate_dependence X θ K b) {c₀ : κ}
+theorem compare_vanishing_transfer {A κ : Type} {X : Set A} {θ : A → κ → ℂ} {K : Subfield ℂ} {a b : A} (h : a ∈ F.pointClosureOver X θ K b) {c₀ : κ}
     (ha : θ a c₀ ≠ 0) : θ b c₀ ≠ 0 ∧ ∀ P, Over K P → eval (F.embed2 θ c₀ b) P = 0 → eval (F.embed2 θ c₀ a) P = 0 := by
   have hb : θ b c₀ ≠ 0 := fun e => ha (by
     simpa using h.2 _ ⟨1, MvPolynomial.X c₀, isHomogeneous_X _ _, over_X K c₀, rfl⟩ (by simpa using e))
@@ -37,7 +37,7 @@ theorem compare_vanishing_transfer {A κ : Type} {X : Set A} {θ : A → κ → 
   obtain ⟨n, Q, cartanForm_map_one, complement_mul_add, theta_structure_properties⟩ := exists_homogenization_over o c₀
   exact (mul_eq_zero.1 ((theta_structure_properties _ ha).symm.trans (h.2 _ ⟨n, Q, cartanForm_map_one, complement_mul_add, rfl⟩
     ((theta_structure_properties _ hb).trans (mul_eq_zero_of_right _ e))))).resolve_left (pow_ne_zero _ ha)
-theorem eval_ratio_vanish_transfer {A κ ι : Type} {X : Set A} {θ : A → κ → ℂ} {K : Subfield ℂ} {a b : A} (h : a ∈ F.compare_of_coordinate_dependence X θ K b) {c₀ : κ}
+theorem eval_ratio_vanish_transfer {A κ ι : Type} {X : Set A} {θ : A → κ → ℂ} {K : Subfield ℂ} {a b : A} (h : a ∈ F.pointClosureOver X θ K b) {c₀ : κ}
     (ha : θ a c₀ ≠ 0) (j : ι → κ) {P : MvPolynomial ι ℂ} (o : Over K P) (e : eval (fun i => θ b (j i) / θ b c₀) P = 0) :
     eval (fun i => θ a (j i) / θ a c₀) P = 0 :=
   (eval_rename j (F.embed2 θ c₀ a) P).symm.trans
@@ -55,11 +55,11 @@ include l b1 in
 theorem hSegment (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯) {𝔥 : Lie (g + r)} {T : CoordinateFamily (g + r)} (n : TorsionMatrixCompatibility 𝔥 T) {c₀ : PreservesUpper g r M}
     (h0 : co M T c₀ ≠ 0) {m : ℕ} (e : hFinMod 𝔥 T = m) : ∃ (Ψ : (Fin m → ℂ) → PreservesUpper g r M → ℂ) (ρ : ℝ), 0 < ρ ∧
       Ψ 0 = F.embed2 (co M) c₀ T ∧ DifferentiableOn ℂ Ψ (Metric.ball 0 ρ) ∧ Function.Injective (fderiv ℂ Ψ 0) ∧
-      ∀ w ∈ Metric.ball (0 : Fin m → ℂ) ρ, Ψ w ∈ F.embed2 (co M) c₀ '' {x ∈ scheme_bound_of_auxiliary_inputs 𝔥 T | co M x c₀ ≠ 0} := by
+      ∀ w ∈ Metric.ball (0 : Fin m → ℂ) ρ, Ψ w ∈ F.embed2 (co M) c₀ '' {x ∈ lieLocus 𝔥 T | co M x c₀ ≠ 0} := by
   subst e
   obtain ⟨D, Φ, Ξ, h⟩ := l.dataExists g r 𝔥 T n
   obtain ⟨op, -, z, e0, im⟩ := h.op
-  have mem : ∀ w ∈ D, Φ w ∈ scheme_bound_of_auxiliary_inputs 𝔥 T := fun w a => im.le ⟨w, a, rfl⟩
+  have mem : ∀ w ∈ D, Φ w ∈ lieLocus 𝔥 T := fun w a => im.le ⟨w, a, rfl⟩
   have hAnalytic2 : ∀ w ∈ D, ∀ i, AnalyticAt ℂ (fun w => co M (Φ w) i) w := fun w a =>
     analytic_at_co_comp b1 (fun i j => h.hAnalytic2 i j w a) (mem w a).1 M
   have ev : ∀ᶠ w in 𝓝 0, w ∈ D ∧ co M (Φ w) c₀ ≠ 0 :=
@@ -100,7 +100,7 @@ theorem closed_iff_common_zero_locus (blockSumEmbedding : isBoundedMeasurable2) 
   intro g r M c 𝒯 hg 𝔥 T a
   classical
   have b := blockSumEmbedding g r M c 𝒯 hg
-  have r1 : ∀ x ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, growthRate F.AlgNumbers (co M x) ≤ hFinMod 𝔥 T := fun x hx => by
+  have r1 : ∀ x ∈ lieLocus 𝔥 T, growthRate F.AlgNumbers (co M x) ≤ hFinMod 𝔥 T := fun x hx => by
     have hm := G.f.hEquivariant9 g M 𝒯 hg.grading_rep
     have hs := G.exists_theta_specialSet g M 𝒯 hg.grading_rep hg.is_galois_of_algebraic_alg_closed
     have n0 := hm.ne (tau2 x) hx.1.2
@@ -122,8 +122,8 @@ theorem closed_iff_common_zero_locus (blockSumEmbedding : isBoundedMeasurable2) 
     (MvPolynomial.cardinalMk_le_max.trans (max_le (max_le Cardinal.mk_le_aleph0 Cardinal.mk_le_aleph0) le_rfl))
   obtain ⟨w₀, hw₀, gen⟩ := k.genericPoint3 _ D (Set.range fun Q w => eval (co M (Φ w)) (map F.AlgNumbers.subtype Q)) op
     (hOpSpec.isConnected ⟨0, z⟩) (Set.countable_range _) (by rintro _ ⟨Q, rfl⟩; exact hAnalytic2 _)
-  have m₀ : Φ w₀ ∈ scheme_bound_of_auxiliary_inputs 𝔥 T := im.le ⟨_, hw₀, rfl⟩
-  have sub : scheme_bound_of_auxiliary_inputs 𝔥 T ⊆ F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) F.AlgNumbers (Φ w₀) := fun x hx => ⟨hx.1, by
+  have m₀ : Φ w₀ ∈ lieLocus 𝔥 T := im.le ⟨_, hw₀, rfl⟩
+  have sub : lieLocus 𝔥 T ⊆ F.pointClosureOver (siegelBlockMatrices g r) (co M) F.AlgNumbers (Φ w₀) := fun x hx => ⟨hx.1, by
     rintro _ ⟨n, P, -, o, rfl⟩ e
     obtain ⟨Q, rfl⟩ := over_iff_exists_map.1 o
     obtain ⟨w, hw, rfl⟩ := im.ge hx
@@ -142,8 +142,8 @@ theorem closed_iff_common_zero_locus (blockSumEmbedding : isBoundedMeasurable2) 
     exact eval_ratio_vanish_transfer (sub hy.1) hy.2 j o e
   choose cc hcc using hxNot
   obtain ⟨c₀, hc⟩ : ∃ c₀, x c₀ ≠ 0 := ⟨_, hcc none⟩
-  let A := F.embed2 (co M) c₀ '' {y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T | co M y c₀ ≠ 0}
-  have mv : ∀ P, P ∈ vanishingIdeal ℂ A ↔ ∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, co M y c₀ ≠ 0 → eval (F.embed2 (co M) c₀ y) P = 0 := fun P =>
+  let A := F.embed2 (co M) c₀ '' {y ∈ lieLocus 𝔥 T | co M y c₀ ≠ 0}
+  have mv : ∀ P, P ∈ vanishingIdeal ℂ A ↔ ∀ y ∈ lieLocus 𝔥 T, co M y c₀ ≠ 0 → eval (F.embed2 (co M) c₀ y) P = 0 := fun P =>
     ⟨fun h y a b => h _ ⟨y, ⟨a, b⟩, rfl⟩, fun h _ ⟨y, a, e⟩ => e ▸ h y a.1 a.2⟩
   have hVanishEval : ∀ P ∈ vanishingIdeal ℂ A, eval (fun i => x i / x c₀) P = 0 := fun P h =>
     let ⟨n, Q, cartanForm_map_one, complement_mul_add⟩ := exists_homogenization13 P c₀
@@ -173,7 +173,7 @@ theorem closed_iff_common_zero_locus (blockSumEmbedding : isBoundedMeasurable2) 
       obtain ⟨K, K1, K2, ProductExpansionNormBounds⟩ := local_compact_nhds ((MvPolynomial.continuous_eval _).continuousAt.eventually_ne h0)
       obtain ⟨K', s1, s2, hProper⟩ := b.proper K ProductExpansionNormBounds fun y h =>
         ⟨⟨U, hU, Finset.prod_ne_zero_iff.2 ((hh y).1 (K2 h)).1⟩, fun o => ⟨_, ((hh y).1 (K2 h)).2 o⟩⟩
-      have : ∀ y, ∃ p, y ∈ K ∩ A → p ∈ K' ∧ p ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T) ∧ ∀ i, co M p i = y i * co M p c₀ := fun y => by
+      have : ∀ y, ∃ p, y ∈ K ∩ A → p ∈ K' ∧ p ∈ orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T) ∧ ∀ i, co M p i = y i * co M p c₀ := fun y => by
         by_cases h : y ∈ K ∩ A
         swap
         · exact ⟨T, fun a => (h a).elim⟩
@@ -210,7 +210,7 @@ theorem closed_iff_common_zero_locus (blockSumEmbedding : isBoundedMeasurable2) 
   rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, show co M y i / co M y c₀ = _ from congrFun e i, div_mul_cancel₀ _ hc]
 
 include G l in
-theorem exists_full_lie_domain : ∃ (𝔭 : Lie (g + r)) (T : CoordinateFamily (g + r)), IsAdmissibleExtension 𝔭 T ∧ scheme_bound_of_auxiliary_inputs 𝔭 T = siegelBlockMatrices g r ∧ ∀ A, IsParabolicInfinitesimal A → A ∈ 𝔭 := by
+theorem exists_full_lie_domain : ∃ (𝔭 : Lie (g + r)) (T : CoordinateFamily (g + r)), IsAdmissibleExtension 𝔭 T ∧ lieLocus 𝔭 T = siegelBlockMatrices g r ∧ ∀ A, IsParabolicInfinitesimal A → A ∈ 𝔭 := by
   obtain ⟨𝔭, hp, h⟩ := (l.hMatrixInput g r).2.1
   obtain ⟨τ, hτ⟩ := (G.f.hCoefficientNorm g).2.2.2
   have m := ((l.hSymmetricInput g r).2.1 τ hτ 0 0 isSymm_zero).1

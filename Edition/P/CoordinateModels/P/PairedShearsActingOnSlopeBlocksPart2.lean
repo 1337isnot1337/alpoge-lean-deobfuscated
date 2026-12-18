@@ -165,11 +165,11 @@ theorem pairedShear_slopeBlock (h : FourPointHypotheses a b c d) :
     not_false_eq_true] <;> module
 
 theorem erase_pair_pairedShear_slopeBlock (h : FourPointHypotheses a b c d) :
-    ((modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s)).map (consequence_of_common_and_shared c)).map (consequence_of_common_and_shared d) =
+    ((modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s)).map (eraseCoord c)).map (eraseCoord d) =
       twistedBlock i a b s := by
   rw [pairedShear_slopeBlock h, slopeBlock_eq_sup_lines]
   simp only [Submodule.map_sup, Submodule.map_span, Set.image_singleton]
-  congr 3 <;> simp [consequence_of_common_and_shared, Finsupp.single_apply, h.all_pairwise_ne] <;> module
+  congr 3 <;> simp [eraseCoord, Finsupp.single_apply, h.all_pairwise_ne] <;> module
 
 theorem span_add_sup_eq_of_mem (h : v ∈ N) : toFamily2 (u + v) ⊔ N = toFamily2 u ⊔ N :=
   le_antisymm

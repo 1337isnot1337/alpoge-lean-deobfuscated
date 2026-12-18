@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs bounded grid approximations of scaled filtration sums and controls prime-step
-orbit displacement using mean squared interpolation error and reduction error.
+With DegreeEstimates and 10 ≤ C₀, builds eventual GridApproximation and bounds
+interpolation degree and reduction. Bounds prime-step orbit shift by RMS and mod-P error.
 -/
 
 module
@@ -23,12 +23,12 @@ structure GridApproximation (d : DegreeTheory A) (C₀ : ℕ) (s : Sc) (y G : A.
   low : R + 3 * s.lam * s.t ≤ r * s.exceptionRateNNReal 16
   high : (r : ℝ) * s.exceptionRateNNReal 16 ≤ R + 3 * s.lam * s.t + s.invLambdaPow 16
   fin : A.isFiniteBasic z₀
-  clippedFloor : IsDiscreteBounded z₀ (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16)
+  discreteBounded : IsDiscreteBounded z₀ (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16)
   ht : d.D z₀ ≤ D
-  mean : |z₀.mean2| ≤ 2 * s.invLambdaPow 16
-  controlled_approx_of_same_point : dist z₀ (y ⊞₂ upperScaleNN s.etaOfScale s.lam • G) ≤ 3 * s.invLambdaPow 16
-  red : ForMostGoodPrimes (s.invLambdaPow 16) fun p : PowerOfTwoConstraints C₀ s.J =>
-    dist (A.restrictValue p.1 z₀) (A.restrictValue p.1 y ⊞₂ upperScaleNN s.etaOfScale s.lam • A.restrictValue p.1 G) ≤ 3 * s.invLambdaPow 16
+  mean : |z₀.firstMoment| ≤ 2 * s.invLambdaPow 16
+  dist_le : dist z₀ (y ⊞₂ upperScaleNN s.etaOfScale s.lam • G) ≤ 3 * s.invLambdaPow 16
+  red : ForMostGoodPrimes (s.invLambdaPow 16) fun p : PrimeInDyadicInterval C₀ s.J =>
+    dist (A.reduceFiltration p.1 z₀) (A.reduceFiltration p.1 y ⊞₂ upperScaleNN s.etaOfScale s.lam • A.reduceFiltration p.1 G) ≤ 3 * s.invLambdaPow 16
 
 theorem IsRat.radius_nonneg3 {y : A.M.F} {R D : ℝ} (h : IsRat d y R D) : 0 ≤ R :=
   (normOf_nonneg y).trans (h.range.norm_le_of_boundedBy A.mass).1
@@ -39,7 +39,7 @@ theorem exists_grid_approximation (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀
   obtain ⟨C', box⟩ := exists_rat_approx_add_reduction hA h₀ 16
   refine ⟨c + C' + 2, ?_⟩
   filter_upwards [box, eventually_le_log 5, eventually_mul_log_pow_le_lambda 2 1, eventually_le_lambda 4, eventually_mul_lambda_pow_le_J 2 (c + 1), eventually_le_J 1, eventually_invPowers_pos_antitone]
-    with s box ht hl hRange2 hIndexJ hJ₁ anti y G R D hy hG hR hD
+    with s box ht hl hFourLeLam hTwoLamPowLeJ hJ₁ anti y G R D hy hG hR hD
   have l₁ : 1 ≤ s.lam := by linarith
   have ϱ := upperScaleNN_le_two_mul (zero_le_one.trans l₁) (by linarith)
   have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h
@@ -52,8 +52,8 @@ theorem exists_grid_approximation (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀
   have height : (upperScaleNN s.etaOfScale s.lam : ℝ) * s.lam ^ c ≤ 2 * s.lam ^ (c + 1) := by
     rw [pow_succ', ← mul_assoc]
     gcongr
-  obtain ⟨w, hw, controlled_approx_of_same_point, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN s.etaOfScale s.lam)) (hR.trans (hLamMono (by norm_num)))
-    (range.trans (hLamMulLeCube.trans (hLamMono (by norm_num)))) (hD.trans hJLeCube) (height.trans (hIndexJ.trans hJLeCube))
+  obtain ⟨w, hw, hDistW, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN s.etaOfScale s.lam)) (hR.trans (hLamMono (by norm_num)))
+    (range.trans (hLamMulLeCube.trans (hLamMono (by norm_num)))) (hD.trans hJLeCube) (height.trans (hTwoLamPowLeJ.trans hJLeCube))
   have pos : 0 < s.invLambdaPow 16 := anti.2.2.1 16
   have one : s.invLambdaPow 16 ≤ 1 := anti.2.2.2 (Nat.zero_le 16)
   have R₀ := IsRat.radius_nonneg3 hy
@@ -63,16 +63,16 @@ theorem exists_grid_approximation (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀
   have high : (r : ℝ) * s.invLambdaPow 16 ≤ R + 3 * s.lam * s.t + s.invLambdaPow 16 := by
     have := mul_le_mul_of_nonneg_right (Nat.ceil_lt_add_one (div_nonneg top pos.le)).le pos.le
     rwa [add_mul, div_mul_cancel₀ _ pos.ne', one_mul] at this
-  obtain ⟨z₀, fin, clippedFloor, ht', hAuxBound, mean⟩ := hw.discretize hA pos (R' := r * s.invLambdaPow 16) (by nlinarith)
-  rw [← coe_cut_weight (zero_le_one.trans l₁)] at low clippedFloor
-  refine ⟨r, z₀, low, (coe_cut_weight (zero_le_one.trans l₁) 16).symm ▸ high, fin, clippedFloor, ht'.trans ?_, mean, ?_,
+  obtain ⟨z₀, fin, hDiscrete, ht', hDistZW, mean⟩ := hw.discretize hA pos (R' := r * s.invLambdaPow 16) (by nlinarith)
+  rw [← coe_exceptionRateNNReal (zero_le_one.trans l₁)] at low hDiscrete
+  refine ⟨r, z₀, low, (coe_exceptionRateNNReal (zero_le_one.trans l₁) 16).symm ▸ high, fin, hDiscrete, ht'.trans ?_, mean, ?_,
     red.mono le_rfl fun p hp => ?_⟩
   · have : s.lam ^ (c + C' + 1) * 4 ≤ s.lam ^ (c + C' + 2) := by rw [pow_succ _ (c + C' + 1)]; gcongr
     linarith [hLamMono (show c + 1 ≤ c + C' + 1 by omega), hLamMono (show C' ≤ c + C' + 1 by omega),
       pow_nonneg (zero_le_one.trans l₁) C']
   · linarith [dist_triangle z₀ w (y ⊞₂ upperScaleNN s.etaOfScale s.lam • G)]
   · rw [ArithmeticModel.reduce_smul] at hp
-    linarith [dist_triangle (A.restrictValue p.1 z₀) (A.restrictValue p.1 w) (A.restrictValue p.1 y ⊞₂ upperScaleNN s.etaOfScale s.lam • A.restrictValue p.1 G),
+    linarith [dist_triangle (A.reduceFiltration p.1 z₀) (A.reduceFiltration p.1 w) (A.reduceFiltration p.1 y ⊞₂ upperScaleNN s.etaOfScale s.lam • A.reduceFiltration p.1 G),
       lipschitz_reduce p.1 z₀ w]
 
 theorem orbit_interpolation_degree_reduction (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ (r : ℕ) (z₀ : A.M.F)
@@ -81,40 +81,40 @@ theorem orbit_interpolation_degree_reduction (hA : DegreeEstimates d C) (h₀ : 
     Function.Injective (castSuccIndex ℚ ∘ σ) →
     A.isFiniteBasic (genericFiberPoint A.mass (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i => g i • z₀) σ 0) ∧
     d.D (genericFiberPoint A.mass (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i => g i • z₀) σ 0) ≤ d.D z₀ + s.lam ^ 42 ∧
-    ForMostGoodPrimes (s.invLambdaPow 21) fun p : PowerOfTwoConstraints C₀ s.J => Function.Injective (castSuccIndex (algClosureZMod p.1) ∘ σ) → ∀ x : ℕ,
+    ForMostGoodPrimes (s.invLambdaPow 21) fun p : PrimeInDyadicInterval C₀ s.J => Function.Injective (castSuccIndex (algClosureZMod p.1) ∘ σ) → ∀ x : ℕ,
       (∀ v, (x : algClosureZMod p.1) ≠ castSuccIndex _ (σ v)) →
-      dist (A.restrictValue p.1 (genericFiberPoint A.mass (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i => g i • z₀) σ x))
-        (genericFiberPoint (A.res p.1).mass (castSuccIndex _) (s.exceptionRateNNReal 16) r (fun i => g i • A.restrictValue p.1 z₀) σ x) ≤ s.invLambdaPow 21 := by
+      dist (A.reduceFiltration p.1 (genericFiberPoint A.mass (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i => g i • z₀) σ x))
+        (genericFiberPoint (A.res p.1).mass (castSuccIndex _) (s.exceptionRateNNReal 16) r (fun i => g i • A.reduceFiltration p.1 z₀) σ x) ≤ s.invLambdaPow 21 := by
   filter_upwards [reduction_genericFiber_close hA h₀ 21, eventually_forward_sample_bounds h₀, eventually_le_lambda 2, eventually_le_lambda (4 * C), eventually_mul_lambda_pow_le_J 1 16, eventually_le_J 1, eventually_invPowers_pos_antitone]
-    with s fib sizes hl hC hIndexJ hJ₁ anti r z₀ g σ fin clippedFloor hr hD h
+    with s fib sizes hl hC hLamPowLeJ hJ₁ anti r z₀ g σ fin hDiscrete hr hD h
   obtain ⟨count, log, -, -⟩ := sizes r hr
   have l₀ : 0 < s.lam := by linarith
-  have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_cut_weight l₀.le]; exact anti.2.2.1 16
-  have one : (s.exceptionRateNNReal 16 : ℝ) ≤ 1 := by rw [coe_cut_weight l₀.le]; exact anti.2.2.2 (Nat.zero_le 16)
-  obtain ⟨witness, ht⟩ := interpolation_zero_finite_degree g hA pos fin clippedFloor h
-  refine ⟨witness, ht.trans (add_le_add_right ?_ _), ?_⟩
+  have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_exceptionRateNNReal l₀.le]; exact anti.2.2.1 16
+  have one : (s.exceptionRateNNReal 16 : ℝ) ≤ 1 := by rw [coe_exceptionRateNNReal l₀.le]; exact anti.2.2.2 (Nat.zero_le 16)
+  obtain ⟨hFinZero, ht⟩ := interpolation_zero_finite_degree g hA pos fin hDiscrete h
+  refine ⟨hFinZero, ht.trans (add_le_add_right ?_ _), ?_⟩
   · have C₀ := hA.nonneg
     calc _ ≤ s.exceptionRateNNReal 16 * (C * (2 * r) ^ 2 * s.lam) := by gcongr
       _ ≤ 1 * (C * (2 * s.lam ^ 20) ^ 2 * s.lam) := by gcongr
       _ = 4 * C * s.lam ^ 41 := by ring
       _ ≤ s.lam * s.lam ^ 41 := by gcongr
       _ = s.lam ^ 42 := by ring
-  obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA pos fin clippedFloor
+  obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA pos fin hDiscrete
   obtain ⟨E, hE, hH, hg⟩ := exists_integral_successor_data h h₁
-  have degree2 : E.degree2 = 2 * r := by simp [hE, LocalModels.Data2.degree2, chartData3]
+  have totalRadius : E.totalRadius = 2 * r := by simp [hE, LocalModels.Data2.totalRadius, chartData3]
   have sum : ∑ v, d.D (E.z v) ≤ s.J ^ 4 := by
     have e : ∑ v, d.D (E.z v) = d.D z₀ * s.lam ^ 16 := by
-      have inv : (s.exceptionRateNNReal 16 : ℝ) * s.lam ^ 16 = 1 := by rw [coe_cut_weight l₀.le]; exact exceptionRate_add_mul_pow l₀ 0 16
+      have inv : (s.exceptionRateNNReal 16 : ℝ) * s.lam ^ 16 = 1 := by rw [coe_exceptionRateNNReal l₀.le]; exact exceptionRate_add_mul_pow l₀ 0 16
       rw [← h₂, mul_right_comm, inv, one_mul, hE]
       rfl
     calc _ = d.D z₀ * s.lam ^ 16 := e
       _ ≤ s.J ^ 2 * s.J := by gcongr; linarith
       _ ≤ s.J ^ 4 := by rw [← pow_succ]; exact pow_le_pow_right₀ hJ₁ (by norm_num)
   refine (fib E ?_ ?_ sum).mono le_rfl fun p hp h' x hx => (dist_reduce_interpolation_le g p.1 h h' hE hg hp x hx).trans ?_
-  · rw [degree2, pow_succ']
+  · rw [totalRadius, pow_succ']
     push_cast
     gcongr
-  · rw [degree2, hH]
+  · rw [totalRadius, hH]
     push_cast
     exact log.trans (le_self_pow₀ (by linarith) (by norm_num))
   · exact mul_le_of_le_one_left (anti.2.2.1 21).le one
@@ -131,26 +131,26 @@ theorem orbit_interpolation_estimate {K ι : Type} [Field K] [Infinite K] [Finty
   ring
 
 theorem prime_orbit_displacement_le (P : Nat.Primes) {m k : ℕ} (hk : 8 * k ≤ (P : ℕ)) (hm : 4 * (P : ℕ) ≤ m + 1) {g : ℕ → RenamingGroup}
-    (hg : ∀ v v', g (v + v') = g v * g v') (z₀ : A.M.F) (ξ : ℚ → A.M.F) (compositeMap : algClosureZMod P → (A.res P).M.F)
-    (c : Fin k → algClosureZMod P) {δ : ℝ} (h : ∀ x : ℕ, (∀ v, (x : algClosureZMod P) ≠ c v) → dist (A.restrictValue P (ξ x)) (compositeMap x) ≤ δ) :
-    dist (g P • A.restrictValue P z₀) (A.restrictValue P z₀) ≤
+    (hg : ∀ v v', g (v + v') = g v * g v') (z₀ : A.M.F) (ξ : ℚ → A.M.F) (reducedMap : algClosureZMod P → (A.res P).M.F)
+    (c : Fin k → algClosureZMod P) {δ : ℝ} (h : ∀ x : ℕ, (∀ v, (x : algClosureZMod P) ≠ c v) → dist (A.reduceFiltration P (ξ x)) (reducedMap x) ≤ δ) :
+    dist (g P • A.reduceFiltration P z₀) (A.reduceFiltration P z₀) ≤
       3 * √(𝔼 i : Fin (m + 1), dist (g (i + 1) • z₀) (ξ (castSuccIndex ℚ i)) ^ 2) + 2 * δ := by
   obtain ⟨i, i', off, e, sum⟩ := exists_prime_spaced_pair_rms_le (K := algClosureZMod P) P P.2.pos hk hm c
     fun i => dist (g (i + 1) • z₀) (ξ (castSuccIndex ℚ i))
   have hCastSuccEq : (((i' : ℕ) + 1 : ℕ) : algClosureZMod P) = (((i : ℕ) + 1 : ℕ) : algClosureZMod P) := by
     rw [e, add_right_comm, Nat.cast_add _ (P : ℕ), CharP.cast_eq_zero (algClosureZMod P) P, add_zero]
-  have h₁ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i))) (compositeMap _) ≤ δ := h _ off
-  have h₂ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (compositeMap _) ≤ δ := h _ (hCastSuccEq ▸ off)
+  have h₁ : dist (A.reduceFiltration P (ξ (castSuccIndex ℚ i))) (reducedMap _) ≤ δ := h _ off
+  have h₂ : dist (A.reduceFiltration P (ξ (castSuccIndex ℚ i'))) (reducedMap _) ≤ δ := h _ (hCastSuccEq ▸ off)
   have d₁ := lipschitz_reduce P (ξ (castSuccIndex ℚ i)) (g (i + 1) • z₀)
   have d₂ := lipschitz_reduce P (g (i' + 1) • z₀) (ξ (castSuccIndex ℚ i'))
-  have shift : dist (g (i' + 1) • A.restrictValue P z₀) (g (i + 1) • A.restrictValue P z₀) = dist (g P • A.restrictValue P z₀) (A.restrictValue P z₀) := by
+  have shift : dist (g (i' + 1) • A.reduceFiltration P z₀) (g (i + 1) • A.reduceFiltration P z₀) = dist (g P • A.reduceFiltration P z₀) (A.reduceFiltration P z₀) := by
     rw [e, add_right_comm, hg, mul_smul, _root_.dist_smul]
   rw [hCastSuccEq] at h₂
   rw [reduce_smul_action, dist_comm (ξ _)] at d₁
   rw [reduce_smul_action] at d₂
-  have t₁ := dist_triangle4 (g (i' + 1) • A.restrictValue P z₀) (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (compositeMap ((i : ℕ) + 1 : ℕ))
-    (g (i + 1) • A.restrictValue P z₀)
-  have t₂ := dist_triangle_left (compositeMap ((i : ℕ) + 1 : ℕ)) (g (i + 1) • A.restrictValue P z₀) (A.restrictValue P (ξ (castSuccIndex ℚ i)))
+  have t₁ := dist_triangle4 (g (i' + 1) • A.reduceFiltration P z₀) (A.reduceFiltration P (ξ (castSuccIndex ℚ i'))) (reducedMap ((i : ℕ) + 1 : ℕ))
+    (g (i + 1) • A.reduceFiltration P z₀)
+  have t₂ := dist_triangle_left (reducedMap ((i : ℕ) + 1 : ℕ)) (g (i + 1) • A.reduceFiltration P z₀) (A.reduceFiltration P (ξ (castSuccIndex ℚ i)))
   linarith
 
 end AuxiliaryTheory.PrimeCoordinates.ForwardStep

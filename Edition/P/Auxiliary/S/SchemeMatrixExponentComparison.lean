@@ -18,7 +18,7 @@ open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.Interp
 
-variable {ρ κ : Type} [Fintype ρ] [Fintype κ] (s : Scheme2 BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ)
+variable {ρ κ : Type} [Fintype ρ] [Fintype κ] (s : PathScheme BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ)
   (j : ℕ) (L : ℝ)
 
 def schemeExpression : WeightedTensor where
@@ -138,7 +138,7 @@ theorem matrix_ex_le_scheme_ex (hE : ∀ i, IsBreakpointSet (s.x i) E) :
     matrix_pair_mono (fun _ => Compatibility.Reaches.refl2 _) (fun i => (breakpointConfig_mono (breakpoints_subset (hE i))).up le_rfl) _
   exact (hp.trans (matrix_le_scheme s I E j L)).ex_le F hL
 
-theorem scheme_ex_le_matrix_ex_mul_exp (hx : ∀ i, (s.x i).IsAdapted2) (hE : ∀ e ∈ E, 0 < e) {R : ℝ} (h0 : 0 ≤ R)
+theorem scheme_ex_le_matrix_ex_mul_exp (hx : ∀ i, (s.x i).IsFinitelyAdapted) (hE : ∀ e ∈ E, 0 < e) {R : ℝ} (h0 : 0 ≤ R)
     (hR : ∀ e ∈ E, e * dyadicScale j ≤ R) :
     (schemeExpression s I E j L).ex F L ≤ (matrixExpression s I j L fun i => minimalBreakpoints (s.x i)).ex F L *
       Real.exp (R * (7 * (Real.log (Fintype.card κ) + Real.log (Fintype.card ρ)) +
@@ -163,9 +163,9 @@ theorem scheme_ex_le_matrix_ex_mul_exp (hx : ∀ i, (s.x i).IsAdapted2) (hE : �
       congr 2
       ring
 
-theorem matrix_ex_eq_unit_scale (hF : F.PositivelyHomogeneous) (hx : ∀ i, (s.x i).IsAdapted2) :
+theorem matrix_ex_eq_unit_scale (hF : F.PositivelyHomogeneous) (hx : ∀ i, (s.x i).IsFinitelyAdapted) :
     (matrixExpression s I j L fun i => minimalBreakpoints (s.x i)).ex F L =
-      (matrixPair 1 (fun _ : ρ => (canonicalConfig I j PartitionPath.topPath).up (-0))
+      (matrixPair 1 (fun _ : ρ => (canonicalConfig I j PartitionPath.zeroPath).up (-0))
         (fun i => (canonicalConfig I j (shift3 (s.x i) (1 / L))).up (1 / L * s.β i)) (s.v.map (↑))).ex F 1 := by
   have ht : 0 < 1 / L := one_div_pos.2 hL
   have hu (e : Compatibility (CMFieldProperties2 I j)) : e.up (-0) = e := by simp [Compatibility.up]

@@ -7,7 +7,7 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposurePart3
 
 open scoped NNReal
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 open ArithmeticCore.E.scaleParams (etaOfScale ceilLogPow)
 
 private theorem twenty_le_scale {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) :
@@ -81,7 +81,7 @@ theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (h
     (hDataZ : scaleParams.PrimeIntervalZetaLaws) (hK : scaleParams.AckermannAndIntervalFirstMomentBounds)
     {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) (𝔖 : Finset ℝ)
     (h𝔖 : ∀ z ∈ 𝔖, W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J) (hc : 100 * (n : ℝ) * 𝔖.card ≤ W.t ^ 3) :
-    ∃ S : FrobeniusData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ' ∧
+    ∃ S : PrimePowerApproximationData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ' ∧
       S.W ⊆ primeInterval W.J ∧ S.κ' = CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ∧ S.lam = (ceilLogPow W.b W.t : ℝ≥0) := by
   have hB := W.special_linear
   have hb := hB.twenty_le_b

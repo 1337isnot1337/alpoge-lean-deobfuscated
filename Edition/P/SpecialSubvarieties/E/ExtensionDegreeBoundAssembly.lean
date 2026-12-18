@@ -12,19 +12,19 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.S
 open Siegel2 MixedShimura2 MixedShimura2.SymmetricOrbitExtensions
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 
-theorem dimension_constant_le_E_one {g R : ℕ} (hR : ContainsSpecialLinear2 R) (h : g ≤ R) : Siegel2.N.reduce2 g ≤ E 1 R := by
+theorem dimension_constant_le_E_one {g R : ℕ} (hR : ScaleAtLeast65536 R) (h : g ≤ R) : Siegel2.N.reduce2 g ≤ E 1 R := by
   have a : Le 0 R g := .pairSub h
   have n : ∀ a, a ≤ 9 → Le 0 R a := fun a h => .of_nat2 (by omega)
   have n1 := n 1 (by omega)
   have hAtTwo := n 2 (by omega)
-  exact GrowthBounds.cross_layer_cons_zero hR ((segmentProfile hAtTwo (segmentProfile (segmentProfile (pow_le_of_le_max (ad a n1) hAtTwo) (pow_le_of_le_max (n 4 (by omega)) a))
+  exact GrowthBounds.le_E_one_of_Le hR ((segmentProfile hAtTwo (segmentProfile (segmentProfile (pow_le_of_le_max (ad a n1) hAtTwo) (pow_le_of_le_max (n 4 (by omega)) a))
     (ad (pow_le_of_le_max (ad hAtTwo (segmentProfile (segmentProfile hAtTwo (pow_le_of_le_max a hAtTwo)) (pow_le_of_le_max hAtTwo a))) a) n1))).mono (by norm_num))
 
 theorem extension_degree_bound_of_hyp (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) (h : BoundedLieEquationsStatement) : extensionDegreeBound2 := fun g M lv r R hR2 => by
-  have hR : ContainsSpecialLinear2 R := (lv.large_level.E 95).mono hR2.1
+  have hR : ScaleAtLeast65536 R := (lv.large_level.E 95).mono hR2.1
   have hg : g ≤ R := (Nat.le_add_right _ _).trans hR2.2
   obtain ⟨e, e1, e2⟩ := h g r (1 / Siegel2.N.reduce2 g) (by unfold Siegel2.N.reduce2; positivity) (E 1 R) (hR.E 1) (GrowthBounds.le_E_of_le 1 hg)
     (GrowthBounds.le_E_of_le 1 ((Nat.le_add_left _ _).trans hR2.2)) (by rw [one_div, inv_inv]; exact Nat.cast_le.2 (dimension_constant_le_E_one hR hg))

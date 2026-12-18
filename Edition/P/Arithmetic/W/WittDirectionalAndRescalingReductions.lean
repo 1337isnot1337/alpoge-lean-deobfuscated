@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittSubstitutionFiltrationLemmas
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -36,7 +36,7 @@ end Defs
 
 def UniversalColumnCoeffReduction : Prop := LinearSubstitutionCoeffFormula → ∀ (p : ℕ) [Fact p.Prime] (m Γ θ d : ℕ)
   (K S ι κ : Type) [Field K] [CharP K p] [CommRing S] [Algebra K S] [Fintype ι] [Fintype κ]
-  [DecidableEq κ] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S) (𝔅 : Submodule K S)
+  [DecidableEq κ] (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι S) (𝔅 : Submodule K S)
   (I : WittMultiIndex fun _ : κ => m + 1) (k : κ), 2 * m ≤ Γ → Q ∈ weightAtMost p _ K 1 d → ActiveKeysBounded p m Γ θ x Q 𝔅 →
   index p m Γ I < (θ + 1) * p ^ m →
     ∃ G : CoordPolynomial (CoordPolynomial S fun _ : ι × κ => m + 1) fun _ : ι => m + 1,
@@ -55,7 +55,7 @@ def UniversalColumnCoeffReduction : Prop := LinearSubstitutionCoeffFormula → �
 
 def DirectionalSlotDegreeBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m B T : ℕ) (K R ι κ : Type) [Field K]
   [CharP K p] [CommRing R] [Algebra K R] [Fintype ι] [Fintype κ] [DecidableEq κ]
-  (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι R) (ν : Matrix ι κ (WittVector p R)) (a : ι → ℕ) (k : κ)
+  (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι R) (ν : Matrix ι κ (WittVector p R)) (a : ι → ℕ) (k : κ)
   (I : WittMultiIndex fun _ : κ => m + 1), (∀ l, 1 ≤ a l ∧ a l ≤ B) → Preliminaries6 p m B T Q →
   (T + 1) * p ^ m ≤ slotDegree p I k →
     ∀ c ∈ ((segmentPoint p m (CoordinateFamily.map C x) (translatedColumnMatrix p m a k ν) Q).coeff I).support,
@@ -99,7 +99,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -119,7 +119,7 @@ def IsBoundedTruncatedInverse (K : Type) [Field K] [Algebra K S] {η : Type} (w 
         T < a.degree
 
 def shiftedWittJetSubstitution (x : CoordinateFamily p (σ ⊕ ν) S) (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S))
-    (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) : CoordPolynomial S fun _ : σ ⊕ ν => m + 1 :=
+    (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) : CoordPolynomial S fun _ : σ ⊕ ν => m + 1 :=
   ev K _ (fun l => WittVector.map C (x l) +
     eval₂Hom (WittVector.map C) (wittVariables p (fun _ : σ ⊕ ν => m + 1) S) (g l)) Q
 end Defs
@@ -135,7 +135,7 @@ def BoundedWittTranslationInverse : Prop := ∀ (p : ℕ) [Fact p.Prime] (m c k 
 def ActiveKeySubstitutionBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ c k T : ℕ) (K S σ ν η : Type) [Field K]
     [CharP K p]
   [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S)
   (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1), 2 * m + 2 ≤ Γ → m + Γ + θ + card (σ ⊕ ν) ≤ k →
       Q ∈ weightAtMost p _ K 1 k →
@@ -147,7 +147,7 @@ def ActiveKeySubstitutionBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ c
 def PerturbedWittJetBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ t c k T : ℕ) (K S σ ν η : Type)
     [Field K] [CharP K p]
   [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (w : η → WittVector p S)
   (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1), 2 * m + 2 ≤ Γ → m + Γ + card (σ ⊕ ν) ≤ k → T ≤ 2 * k * p ^ m →
   (∀ i, (ρ i).totalDegree ≤ k) → Q ∈ weightAtMost p _ K 1 k → JacobianMultipleInThickening p m ρ t k Q →
@@ -162,7 +162,7 @@ def DirectionalSegmentCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ
     [Field K] [CharP K p]
   [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype κ]
       [DecidableEq κ]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (v : Matrix (σ ⊕ ν) κ (WittVector p S))
   (A : Finset κ)
   (w : η → WittVector p S) (𝔅 : Submodule K S) (I : WittMultiIndex fun _ : κ => m + 1),
@@ -185,7 +185,7 @@ def DirectionalSegmentCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ
 def JacobianThickeningVanishing : Prop := ∀ (p : ℕ) [Fact p.Prime] (m t k : ℕ) (K S σ ν : Type) [Field K]
     [CharP K p]
   [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S),
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S),
   k < t → JacobianMultipleInThickening p m ρ t k Q → IsUnit (evalWittPolynomial p K x (jacobianDet9 ρ)) → Q = 0
 
 def FilteredWittTranslationReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → FormalInverseWithGrowth →
@@ -203,7 +203,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -231,7 +231,7 @@ end Defs
 
 def SubstitutedJetFiltrationBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ c k T : ℕ) (K S σ ν η : Type)
   [Field K] [CharP K p] [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν]
-  [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν))
+  [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν))
   (x : CoordinateFamily p (σ ⊕ ν) S) (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S))
   (w : η → WittVector p S) (I' : WittMultiIndex fun _ : σ ⊕ ν => m + 1),
   2 * m + 2 ≤ Γ → m + Γ + θ + card (σ ⊕ ν) ≤ k → Q ∈ weightAtMost p _ K 1 k →
@@ -243,7 +243,7 @@ def SubstitutedJetFiltrationBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ �
 def SegmentCoeffReconstruction : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ k d : ℕ) (K S σ ν κ η : Type)
   [Field K] [CharP K p] [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν]
   [DecidableEq ν] [Fintype κ] [DecidableEq κ] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K))
-  (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
+  (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (v : Matrix (σ ⊕ ν) κ (WittVector p S))
   (w : η → WittVector p S) (I : WittMultiIndex fun _ : κ => m + 1),
   2 * m + 2 ≤ Γ → m + Γ + θ + card (σ ⊕ ν) ≤ k → (∀ i, (ρ i).totalDegree ≤ k) →
@@ -285,7 +285,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -302,12 +302,12 @@ def rescaledWittFamily (x : CoordinateFamily p ι S) (u₁ : WittVector p S) (e 
       wittVariables p (fun _ : Option ι => m + 1) S none) (e l) n *
     (1 + wittVariables p (fun _ : Option ι => m + 1) S (some l))
 
-def rescaledWittJet {K : Type} [Field K] [Algebra K S] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S)
+def rescaledWittJet {K : Type} [Field K] [Algebra K S] (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι S)
     (u₁ : WittVector p S) (e : ι → ℤ) (δ n : ℕ) : CoordPolynomial S fun _ : Option ι => m + 1 :=
   ev K _ (rescaledWittFamily p m x u₁ e δ n) Q
 
 def RescalingHypotheses {K κ η : Type} [Field K] [Algebra K S] [Fintype ι]
-    (Γ θ D k c ε N δ : ℕ) (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S) (u : WittVector p S)
+    (Γ θ D k c ε N δ : ℕ) (Q : WittCoordinatePolynomial K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S) (u : WittVector p S)
     (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S)) (w : η → WittVector p S) :
     Prop :=
   2 * m + 2 ≤ Γ ∧ m + θ + D + N + ε + card ι + ∑ l, (e l).natAbs ≤ k ∧ Q ∈ weightAtMost p _ K 1 k ∧
@@ -319,7 +319,7 @@ end Defs
 
 def RescalingTransitionMatrixBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ D k c ε N δ : ℕ)
     (K S ι κ η : Type) [Field K] [CharP K p]
-  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ)
+  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : WittCoordinatePolynomial K (m + 1) ι) (e : ι → ℤ)
       (x u' t : CoordinateFamily p ι S)
   (u u₁ : WittVector p S) (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S))
   (w : η → WittVector p S),
@@ -337,7 +337,7 @@ def RescalingTransitionMatrixBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ 
 
 def RescaledActiveCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ D k c ε N δ : ℕ) (K S ι κ η : Type)
     [Field K] [CharP K p]
-  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ)
+  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : WittCoordinatePolynomial K (m + 1) ι) (e : ι → ℤ)
       (x u' t : CoordinateFamily p ι S)
   (u u₁ : WittVector p S) (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S))
   (w : η → WittVector p S) (𝔅 : Submodule K S),
@@ -347,7 +347,7 @@ def RescaledActiveCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ D k
 
 def RescaledCoeffSpanDecomposition : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ D k c ε N δ : ℕ) (K S ι κ η : Type)
     [Field K] [CharP K p]
-  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ)
+  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : WittCoordinatePolynomial K (m + 1) ι) (e : ι → ℤ)
       (x u' t : CoordinateFamily p ι S)
   (u u₁ : WittVector p S) (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S))
   (w : η → WittVector p S) (𝔅 : Submodule K S),
@@ -375,7 +375,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 section Defs
@@ -396,7 +396,7 @@ end Defs
 
 def RescalingCorrectionCoeffFormula : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ δ n : ℕ) (K S ι : Type) [Field K]
     [CharP K p] [CommRing S]
-  [Algebra K S] [Fintype ι] [DecidableEq ι] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ) (x : CoordinateFamily p ι S)
+  [Algebra K S] [Fintype ι] [DecidableEq ι] (Q : WittCoordinatePolynomial K (m + 1) ι) (e : ι → ℤ) (x : CoordinateFamily p ι S)
       (u₁ : WittVector p S)
   (I : WittMultiIndex fun _ : Option ι => m + 1), 2 * m + 2 ≤ Γ → index p m Γ I < n →
     (segmentPoint p m x (rescalingLinearMatrix p x u₁ e δ) Q).coeff I =

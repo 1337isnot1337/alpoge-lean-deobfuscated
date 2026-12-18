@@ -20,25 +20,25 @@ open MetricCone Filtration2
 section One
 variable {L : Type*} [CompleteValuedLattice L]
 
-theorem integrable_norm_sq_distribution (x : Filtration2 L) : Integrable (fun a : ℝ => ‖a‖ ^ 2) x.extendedGroupLaw := by
+theorem integrable_norm_sq_distribution (x : Filtration2 L) : Integrable (fun a : ℝ => ‖a‖ ^ 2) x.marginalMeasure := by
   simpa only [Real.norm_eq_abs, sq_abs] using (memLp_two_id2 x).integrable_sq
 
-theorem dist_sq_truncate_eq_integral (A : ℝ≥0) (x : Filtration2 L) : dist x (x.truncate2 A) ^ 2 = ∫ a, reductionDefect A a ∂x.extendedGroupLaw := dist_truncate_sq A x
+theorem dist_sq_truncate_eq_integral (A : ℝ≥0) (x : Filtration2 L) : dist x (x.truncate2 A) ^ 2 = ∫ a, squaredNormExcess A a ∂x.marginalMeasure := dist_truncate_sq A x
 
-theorem distribution_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : (comp φ h x).extendedGroupLaw = x.extendedGroupLaw.map φ := by
+theorem distribution_comp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : (comp φ h x).marginalMeasure = x.marginalMeasure.map φ := by
   have hm := h.mono.measurable
-  rw [extendedGroupLaw, jointMeasure_comp, ← map_fst_jointMeasure x x, Measure.map_map measurable_fst (by fun_prop),
+  rw [marginalMeasure, jointMeasure_comp, ← map_fst_jointMeasure x x, Measure.map_map measurable_fst (by fun_prop),
     Measure.map_map hm measurable_fst]
   rfl
 
-theorem dist_comp_truncate_le {φ : ℝ → ℝ} (h : FrobeniusData φ) {K : ℝ≥0} (hK : ∀ a, |φ a| ≤ K * (1 + |a|)) (A : ℝ≥0)
+theorem dist_comp_truncate_le {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) {K : ℝ≥0} (hK : ∀ a, |φ a| ≤ K * (1 + |a|)) (A : ℝ≥0)
     (x : Filtration2 L) : dist (comp φ h x) ((comp φ h x).truncate2 (K * (1 + A))) ≤ K * dist x (x.truncate2 A) := by
   refine (sq_le_sq₀ dist_nonneg (by positivity)).1 ?_
   rw [mul_pow, dist_sq_truncate_eq_integral, dist_sq_truncate_eq_integral, distribution_comp,
     integral_map h.mono.measurable.aemeasurable (continuous_squaredExcess _).aestronglyMeasurable, ← integral_const_mul]
   refine integral_mono_of_nonneg (ae_of_all _ fun a => sq_nonneg _)
     ((integrable_squaredExcess (integrable_norm_sq_distribution x) A).const_mul _) (ae_of_all _ fun a => ?_)
-  simp only [reductionDefect, ← mul_pow, Real.norm_eq_abs]
+  simp only [squaredNormExcess, ← mul_pow, Real.norm_eq_abs]
   refine pow_le_pow_left₀ (le_max_right _ _) (max_le ?_ (by positivity)) 2
   have := mul_le_mul_of_nonneg_left (le_max_left (|a| - A) 0) K.coe_nonneg
   push_cast
@@ -79,18 +79,18 @@ theorem congr (hx : uniformlyApproximableAlong 𝒰 x) (h : ∀ᶠ i in (𝒰 : 
   fun ε hε => (hx ε hε).imp fun _ hA => (hA.and h).mono fun _ hi => hi.2 ▸ hi.1
 
 theorem of_eventually_measure_eq {L' : I → Type u} [∀ i, CompleteValuedLattice (L' i)] {x' : ∀ i, Filtration2 (L' i)} (hx : uniformlyApproximableAlong 𝒰 x)
-    (h : ∀ᶠ i in (𝒰 : Filter I), (x' i).extendedGroupLaw = (x i).extendedGroupLaw) : uniformlyApproximableAlong 𝒰 x' := fun ε hε =>
+    (h : ∀ᶠ i in (𝒰 : Filter I), (x' i).marginalMeasure = (x i).marginalMeasure) : uniformlyApproximableAlong 𝒰 x' := fun ε hε =>
   (hx ε hε).imp fun A hA => (hA.and h).mono fun i hi => le_trans (le_of_eq <|
     (sq_eq_sq₀ dist_nonneg dist_nonneg).1 (by rw [dist_truncate_sq, dist_truncate_sq, hi.2])) hi.1
 
-theorem of_eventually_const_measure {μ : Measure ℝ} (h : ∀ᶠ i in (𝒰 : Filter I), (x i).extendedGroupLaw = μ) : uniformlyApproximableAlong 𝒰 x := by
+theorem of_eventually_const_measure {μ : Measure ℝ} (h : ∀ᶠ i in (𝒰 : Filter I), (x i).marginalMeasure = μ) : uniformlyApproximableAlong 𝒰 x := by
   obtain ⟨j, hj⟩ := h.exists
   intro ε hε
   obtain ⟨A, hA⟩ := (Metric.tendsto_nhds.1 (tendsto_truncate (x j)) ε hε).exists
   refine ⟨A, h.mono fun i hi => le_trans (le_of_eq ?_) (dist_comm (x j) _ ▸ hA).le⟩
   exact (sq_eq_sq₀ dist_nonneg dist_nonneg).1 (by rw [dist_truncate_sq, dist_truncate_sq, hi, hj])
 
-theorem exists_common_support {ι : Type*} (s : Finset ι) {z : ι → ∀ i, Filtration2 (L i)} (h : ∀ k ∈ s, uniformlyApproximableAlong 𝒰 (z k)) {ε : ℝ}
+theorem exists_common_truncation {ι : Type*} (s : Finset ι) {z : ι → ∀ i, Filtration2 (L i)} (h : ∀ k ∈ s, uniformlyApproximableAlong 𝒰 (z k)) {ε : ℝ}
     (hε : 0 < ε) : ∃ A : ℝ≥0, ∀ᶠ i in (𝒰 : Filter I), ∀ k ∈ s, dist (z k i) ((z k i).truncate2 A) ≤ ε := by
   choose! A hA using fun k hk => h k hk (ε / 2) (half_pos hε)
   refine ⟨s.sup A, (eventually_all_finset s).2 fun k hk => (hA k hk).mono fun i hi => ?_⟩
@@ -98,12 +98,12 @@ theorem exists_common_support {ι : Type*} (s : Finset ι) {z : ι → ∀ i, Fi
 
 theorem pair2 (hx : uniformlyApproximableAlong 𝒰 x) (hy : uniformlyApproximableAlong 𝒰 y) {ε : ℝ} (hε : 0 < ε) : ∃ A : ℝ≥0, ∀ᶠ i in (𝒰 : Filter I),
     dist (x i) ((x i).truncate2 A) ≤ ε ∧ dist (y i) ((y i).truncate2 A) ≤ ε := by
-  obtain ⟨A, hA⟩ := exists_common_support Finset.univ (z := fun b : Bool => if b then x else y)
+  obtain ⟨A, hA⟩ := exists_common_truncation Finset.univ (z := fun b : Bool => if b then x else y)
     (fun b _ => by cases b; exacts [hy, hx]) hε
   exact ⟨A, hA.mono fun i hi => ⟨hi true (Finset.mem_univ _), hi false (Finset.mem_univ _)⟩⟩
 
-theorem comp (hx : uniformlyApproximableAlong 𝒰 x) {φ : ℝ → ℝ} (h : FrobeniusData φ) : uniformlyApproximableAlong 𝒰 fun i => (x i).comp φ h := by
-  obtain ⟨C, hC⟩ := h.card_weightLevel_sqrt_growth
+theorem comp (hx : uniformlyApproximableAlong 𝒰 x) {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) : uniformlyApproximableAlong 𝒰 fun i => (x i).comp φ h := by
+  obtain ⟨C, hC⟩ := h.linear_growth
   have hK : ∀ a, |φ a| ≤ C.toNNReal * (1 + |a|) := fun a =>
     (hC a).trans (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal C) (by positivity))
   intro ε hε
@@ -116,7 +116,7 @@ theorem box (hx : uniformlyApproximableAlong 𝒰 x) (hy : uniformlyApproximable
   refine of_uniform_approx fun ε hε => ?_
   obtain ⟨A, hA⟩ := hx.pair2 hy (half_pos hε)
   refine ⟨fun i => (x i).truncate2 A ⊞₂ (y i).truncate2 A, of_bounded (.of_forall fun i =>
-    bounded_box (truncate_supportedIn _ A) (truncate_supportedIn _ A)), hA.mono fun i hi => (dist_box_eq_of_compatible _ _ _ _).trans ?_⟩
+    bounded_box (truncate_supportedIn _ A) (truncate_supportedIn _ A)), hA.mono fun i hi => (dist_box_le_add_dist _ _ _ _).trans ?_⟩
   linarith [hi.1, hi.2]
 
 end uniformlyApproximableAlong

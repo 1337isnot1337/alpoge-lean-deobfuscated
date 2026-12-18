@@ -10,9 +10,9 @@ public import P.Auxiliary.H.HeightModelAndLocalPointAxiomsPart2
 public import P.AuxiliaryBounds.C.CombinationSystemStructure
 public import P.PrimeCoordinates.P.ProjectiveTripleSupportFibreSplitting
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
-export _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm (finiteRenamingGroup blockMinGram level2 mass2)
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
+export _root_.AuxiliaryTheory.GrowthScaleModels (finiteRenamingGroup blockMinGram level2 mass2)
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
 namespace AuxiliaryTheory.AuxiliaryBounds
 end AuxiliaryTheory.AuxiliaryBounds
 open AuxiliaryTheory.AuxiliaryBounds
@@ -23,8 +23,8 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
-open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
+open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 section FieldSection4
@@ -92,4 +92,4 @@ def ShearInterpolationBound {W : PrimeCoordinates.ResidueClosureModel p} {n : �
 def windowBand {W : PrimeCoordinates.ResidueClosureModel p} {n η Λ} (𝒥 : PrimeCoordinates.WeightedLevelCombination W n η Λ) : PrimePowerCombination W n :=
   fun E a => 𝒥.comb E fun q => a (q.1, q.2.2) * (PrimeCoordinates.lo η q.2.1).toNNReal
 
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels

@@ -8,7 +8,7 @@ import P.PureShimura.E.EtaleCoordinateRingStructure
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E IsLocalRing
+open FrobeniusChartsAndTransfer.E IsLocalRing
 open Ideal (span)
 open Ideal.Quotient (mk mk_surjective eq_zero_iff_mem)
 open MvPolynomial (eval₂Hom eval₂Hom_X' X)
@@ -30,7 +30,7 @@ theorem composeLeft : HolomorphicCoordinateHeightComparison := fun n R _ t h p h
   have := IsPrincipalIdealRing.of_surjective (mk (I p ℤ)) mk_surjective
   obtain ⟨-, m, e, e1, e2⟩ := isReduced_and_idempotents_of_etale (etaleModP_evalHom_iff.1 (etaleIdentityChart_of_etale (p := p) h))
   obtain ⟨-, m', f, f1, f2⟩ := isReduced_and_idempotents_of_etale h
-  have : ∀ i, ∃ a, mk (I p R) a = e i ∧ GroundRelation p (algebraMap R (Localization.Away a) ∘ t) := fun i => by
+  have : ∀ i, ∃ a, mk (I p R) a = e i ∧ EtaleCoordsWithDomainQuotient p (algebraMap R (Localization.Away a) ∘ t) := fun i => by
     have := e2 i
     obtain ⟨a, ha⟩ := mk_surjective (e i)
     obtain ⟨j, b⟩ := exists_idempotent_eq_one f1 ((mk (span {1 - e i})).comp (mk (I p R)))
@@ -99,7 +99,7 @@ theorem exists_pow_eval_lower_bound : ModularApproximation := fun F _ P S S' h h
   obtain ⟨g, rfl⟩ := branchSelector m s ν fun z q => (Ideal.span_singleton_le_iff_mem (RingHom.ker ν)).2 (by simp [d]) (k.ge q)
   exact ⟨g, m1 ▸ rfl, hNeZero44 ▸ rfl⟩
 
-theorem periodPoints2 {φ : S →+* R} (h : φ.Etale) {k : Type} [Field k] [IsAlgClosed k] (x : S →+* k) {q : Ideal R} (a : q.IsPrime)
+theorem exists_lift_with_ker_of_etale {φ : S →+* R} (h : φ.Etale) {k : Type} [Field k] [IsAlgClosed k] (x : S →+* k) {q : Ideal R} (a : q.IsPrime)
     (e : q.comap φ = RingHom.ker x) : ∃ y : R →+* k, y.comp φ = x ∧ RingHom.ker y = q := by
   have := RingHom.ker_isPrime x
   algebraize [φ]
@@ -137,7 +137,7 @@ theorem etale_unique_lift_to_valuationSubring {φ : S →+* R} (h : φ.Etale) {K
     algebraize [η]
     obtain ⟨P, l, a, b⟩ := Ideal.exists_ideal_le_liesOver_of_le (p := ⊥) (q := .under V (RingHom.ker ζ)) (RingHom.ker ζ) bot_le
     exact ⟨P, l, a, b.1⟩
-  obtain ⟨y, hLiftEq23, rfl⟩ := periodPoints2 E V.subtype a (b.symm.trans ((RingHom.injective_iff_ker_eq_bot _).1 V.subtype_injective).symm)
+  obtain ⟨y, hLiftEq23, rfl⟩ := exists_lift_with_ker_of_etale E V.subtype a (b.symm.trans ((RingHom.injective_iff_ker_eq_bot _).1 V.subtype_injective).symm)
   replace hLiftEq23 : ∀ a, y (η a) = a := DFunLike.congr_fun hLiftEq23
   have m : ∀ τ, y τ ∈ V := fun τ => by_contra fun q => by
     obtain ⟨c, d⟩ := ValuationSubring.mem_nonunits_iff_exists_mem_maximalIdeal.1 (V.inv_mem_nonunits_iff.2 (.inr q))
@@ -155,7 +155,7 @@ theorem exists_finite_valuation_conditions {g : A →+* B} (h : g.Etale) (f : B)
     (PrimeSpectrum.isOpenMap_comap_of_hasGoingDown_of_finitePresentation (R := A) _ (PrimeSpectrum.basicOpen f).2)
   refine ⟨b, m, fun k _ _ x z => ?_⟩
   obtain ⟨Q, c, d⟩ := l (show ⟨_, RingHom.ker_isPrime x⟩ ∈ PrimeSpectrum.basicOpen b from z)
-  obtain ⟨y, hLiftEq23, y2⟩ := periodPoints2 h x Q.2 (congrArg PrimeSpectrum.asIdeal d)
+  obtain ⟨y, hLiftEq23, y2⟩ := exists_lift_with_ker_of_etale h x Q.2 (congrArg PrimeSpectrum.asIdeal d)
   exact ⟨y, hLiftEq23, fun z => c (y2.le z)⟩
 theorem cast_val_of_dvd : PeriodRepresentationOfChartBounds := fun S ι _ R _ φ h => ⟨fun i => exists_finite_valuation_conditions (h i), fun J c => by
   classical

@@ -121,7 +121,7 @@ theorem controlledApprox_subfamily_iff {n : ℕ} {E : σ → SampleDomain → ZM
   show asymptoticDist _ x y = 0 ↔ asymptoticDist _ x y = 0
   rw [controlled_dist_prefix_subfamily hE i hx hy]
 
-theorem shiftedStep_norm_and_approx (h : Orthogonal2 p η l) {j : ℕ} {ϱ : ℝ≥0} {γ} (hγ : isAdmissibleWeight p γ)
+theorem shiftedStep_norm_and_approx (h : WindowParameterBounds p η l) {j : ℕ} {ϱ : ℝ≥0} {γ} (hγ : isAdmissibleWeight p γ)
     {q y : LevelFunction W (j + 1)} (hq : Eqv q)
     (hy : Eqv y) (hPolar : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (q L) (degree4 D η l j ϱ γ L))
     (ny : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (y L) (degree4 D η l j ϱ 0 L))
@@ -145,7 +145,7 @@ private theorem eq_of_norm_le_of_sq_le_inner {x y : W.M.F} (h : norm2 x ≤ norm
 private theorem eqv_smul2 {j : ℕ} {G : LevelFunction W j} (hG : Eqv G) (t : ℝ≥0) : Eqv fun L => t • G L :=
   fun g L hL => by rw [smul_comm, hG g L hL]
 
-theorem Good.scaled_growth_restrict_eq (h : Orthogonal2 p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G)
+theorem Good.scaled_growth_restrict_eq (h : WindowParameterBounds p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G)
     {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
     {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : meet2 W c (fun E => ϱ • G E) E = c • G E := by
   obtain ⟨E', hEPrimeNondeg, hI⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) hE.1
@@ -211,7 +211,7 @@ theorem Good.scaled_growth_restrict_eq (h : Orthogonal2 p η l) {j : ℕ} {G : L
     linarith
   exact eq_of_norm_le_of_sq_le_inner h1 ((hNormSqLeGram.trans_eq (inner_comm _ _)).trans (hpr.2.2.1 _ hu))
 
-theorem Good.scaled_shift_eq_successor (h : Orthogonal2 p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G)
+theorem Good.scaled_shift_eq_successor (h : WindowParameterBounds p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G)
     {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
     {E : SampleDomain → ZMod (p ^ (j + 1))} {E' : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 (pair2 E E')) :
     stabilizerProj E (c • partitionValue W (fun ω => E ω + up p j (E' ω)) ⊞₂ ϱ • G E') = c • prependDigit G E := by

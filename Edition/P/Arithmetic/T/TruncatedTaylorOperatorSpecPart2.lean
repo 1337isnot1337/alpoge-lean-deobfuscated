@@ -29,7 +29,7 @@ def indicesWeightBelow (p : ℕ) [Fact p.Prime] {ι : Type} [Finite ι] (dep : �
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
 
-def clearWittDenominator {ζ : Type} (k : ℕ) (R : JetCoeffIndex K n ζ) : JetCoeffIndex K n (Option ζ) :=
+def clearWittDenominator {ζ : Type} (k : ℕ) (R : UniformCoordPolynomial K n ζ) : UniformCoordPolynomial K n (Option ζ) :=
   ∑ a ∈ R.support, R.coeff a • ((wittVariables p (fun _ : Option ζ => n) K none).coeff 0 ^ (n * (p ^ (n - 1) * k - frobeniusWeight2 p a)) *
     ev K _ (fun w => wittVariables p (fun _ : Option ζ => n) K (some w) * wittInverseNumerator n (wittVariables p (fun _ : Option ζ => n) K none))
       (monomial a 1))
@@ -39,12 +39,12 @@ end
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
 
-def iterateTransform {ι : Type} (T : JetCoeffIndex K n ι →ₗ[K] JetCoeffIndex K n ι) (θ a : ℕ) (P : JetCoeffIndex K n ι) : Submodule K (JetCoeffIndex K n ι) :=
+def iterateTransform {ι : Type} (T : UniformCoordPolynomial K n ι →ₗ[K] UniformCoordPolynomial K n ι) (θ a : ℕ) (P : UniformCoordPolynomial K n ι) : Submodule K (UniformCoordPolynomial K n ι) :=
   Submodule.span K {x | ∃ I : WittMultiIndex fun _ : ι => n, indexWeight p 1 I ≤ (θ : ℝ) - 1 ∧ x = D p K I (T (P ^ (a + θ)))}
 
 variable {α β : Type} (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K))
 
-structure TaylorOperatorSpec (T : JetCoeffIndex K n (α ⊕ β) →ₗ[K] JetCoeffIndex K n (α ⊕ β)) (c θ : ℕ) : Prop where
+structure TaylorOperatorSpec (T : UniformCoordPolynomial K n (α ⊕ β) →ₗ[K] UniformCoordPolynomial K n (α ⊕ β)) (c θ : ℕ) : Prop where
   pull : ∀ N A, T (pull p K n .inl N * A) = pull p K n .inl N * T A
   one : T 1 = denominatorFrobeniusPower p K n (β := β) den ^ (n * θ)
   deg : ∀ (τ : α ⊕ β → ℝ) (t₀ γ : ℝ) A, 0 ≤ t₀ → (∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) → A ∈ weightAtMost p _ K τ γ →

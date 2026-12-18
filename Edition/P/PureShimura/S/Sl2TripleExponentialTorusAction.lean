@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 section CharacterEstimates
@@ -326,7 +326,7 @@ theorem sl2_case_of_exp_estimates (hProjBound3 : NilpotentExpEstimates) : Sl2Cas
   have hAdFKillsH : ad L ℚ_[l] d.F *ᵥ d.h = 0 := by rw [PureShimura2.L.ad_mul_vec_antisymm, mem_wt_iff3.1 hCard]; simp
   have hSFixesH : s.1 *ᵥ d.h = d.h := by
     rw [hSValProduct, ← mulVec_mulVec, ← mulVec_mulVec, quadExp_mulVec_of_kernel hAdEKillsH, quadExp_mulVec_of_kernel hAdFKillsH, quadExp_mulVec_of_kernel hAdEKillsH]
-  have hSMemStabilizer : s ∈ smul_up_eq_self d.h := ⟨hSFixesH, by
+  have hSMemStabilizer : s ∈ vecStabilizer d.h := ⟨hSFixesH, by
     change (s⁻¹).1 *ᵥ d.h = d.h
     conv_lhs => rw [← hSFixesH]
     rw [mulVec_mulVec, Units.inv_mul, one_mulVec]⟩
@@ -376,4 +376,4 @@ theorem sl2_case_of_exp_estimates (hProjBound3 : NilpotentExpEstimates) : Sl2Cas
 
 theorem sl2_case_conj_inverse (hProjBound3 : NilpotentExpEstimates) : Sl2CaseConjugateInverse := sl2_case_of_exp_estimates hProjBound3
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

@@ -30,8 +30,8 @@ lemma modularForm_add2 {k : ℕ} {u v : CoordinateFamily g → ℂ} (hu : IsRest
   · rw [hu.inv τ hτ τ' hτ' s h, hWitness.inv τ hτ τ' hτ' s h]
     ring
   · calc ‖u τ + v τ‖ ≤ ‖u τ‖ + ‖v τ‖ := norm_add_le _ _
-      _ ≤ C₁ * ‖bound_of_combined_polynomial_families M τ‖ ^ k + C₂ * ‖bound_of_combined_polynomial_families M τ‖ ^ k := add_le_add (hC₁ τ hτ) (hC₂ τ hτ)
-      _ = (C₁ + C₂) * ‖bound_of_combined_polynomial_families M τ‖ ^ k := by ring
+      _ ≤ C₁ * ‖thetaConstantAtLevel M τ‖ ^ k + C₂ * ‖thetaConstantAtLevel M τ‖ ^ k := add_le_add (hC₁ τ hτ) (hC₂ τ hτ)
+      _ = (C₁ + C₂) * ‖thetaConstantAtLevel M τ‖ ^ k := by ring
 
 lemma modularForm_mul2 {a b : ℕ} {u v : CoordinateFamily g → ℂ} (hu : IsRestrictedBoundedForm W Δ M a u) (hWitness : IsRestrictedBoundedForm W Δ M b v) :
     IsRestrictedBoundedForm W Δ M (a + b) fun τ => u τ * v τ := by
@@ -41,9 +41,9 @@ lemma modularForm_mul2 {a b : ℕ} {u v : CoordinateFamily g → ℂ} (hu : IsRe
   · rw [hu.inv τ hτ τ' hτ' s h, hWitness.inv τ hτ τ' hτ' s h]
     ring
   · calc ‖u τ * v τ‖ = ‖u τ‖ * ‖v τ‖ := norm_mul _ _
-      _ ≤ (C₁ * ‖bound_of_combined_polynomial_families M τ‖ ^ a) * (C₂ * ‖bound_of_combined_polynomial_families M τ‖ ^ b) :=
+      _ ≤ (C₁ * ‖thetaConstantAtLevel M τ‖ ^ a) * (C₂ * ‖thetaConstantAtLevel M τ‖ ^ b) :=
         mul_le_mul (hC₁ τ hτ) (hC₂ τ hτ) (norm_nonneg _) ((norm_nonneg _).trans (hC₁ τ hτ))
-      _ = C₁ * C₂ * ‖bound_of_combined_polynomial_families M τ‖ ^ (a + b) := by ring
+      _ = C₁ * C₂ * ‖thetaConstantAtLevel M τ‖ ^ (a + b) := by ring
 
 end AuxLemmas8
 

@@ -12,7 +12,7 @@ namespace ArithmeticCore.PointBounds2
 open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open MvPolynomial Height ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties
 open Fintype (card)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]
 
 private theorem pderiv_aeval_chain_rule4 {σ ι R : Type} [CommRing R] [Fintype σ] [DecidableEq σ] [DecidableEq ι]

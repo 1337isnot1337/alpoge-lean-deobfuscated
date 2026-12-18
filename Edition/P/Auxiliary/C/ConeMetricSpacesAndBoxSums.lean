@@ -1,7 +1,7 @@
 /- Reading edition
-Defines metric spaces with a nonnegative scaling action and base point, the induced norm
-and Gram form, a doubled-midpoint box operation, additive subcones, orthogonality, and
-iterated box sums of sequences.
+Defines MetricCone, norm2 and pairing2. PairingSumZero n n′ z requires that z
+pair with n and n′ to opposite values. In the complete CAT(0) case, the box sum
+doubles the midpoint. The file also defines FlatSubcone and finite box sums.
 -/
 
 module
@@ -33,7 +33,7 @@ structure FlatSubcone (K : Set X) : Prop where
   smul : ∀ (a : ℝ≥0), ∀ x ∈ K, a • x ∈ K
   box : ∀ x ∈ K, ∀ y ∈ K, x ⊞₂ y ∈ K
   add : ∀ x ∈ K, ∀ y ∈ K, ∀ z ∈ K, pairing2 z (x ⊞₂ y) = pairing2 z x + pairing2 z y
-def Orthogonal2 (n n' z : X) : Prop := pairing2 z n + pairing2 z n' = 0
+def PairingSumZero (n n' z : X) : Prop := pairing2 z n + pairing2 z n' = 0
 def boxSum (x : ℕ → X) : ℕ → X
   | 0 => 0
   | n + 1 => boxSum x n ⊞₂ x n

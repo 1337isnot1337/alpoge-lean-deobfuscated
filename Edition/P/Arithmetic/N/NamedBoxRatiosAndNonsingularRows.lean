@@ -18,7 +18,7 @@ open ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 def TangentEntrySizeBound : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] {c₀ : 𝓛.γ → F}
   (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin r) F) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F), 𝓛.Size2 g →
-      FieldInequalityAt 𝓛 c₀ x V A →
+      IsTangentFrameAt 𝓛 c₀ x V A →
   ∀ l, (∀ i, QuotOfSize2 (liftedSizeBound2 (card σ + r) g) (Sum.elim c₀ x) (V i l)) ∧
     ∀ k, QuotOfSize2 (liftedSizeBound2 (card σ + r) g) (Sum.elim c₀ x) (A k l)
 
@@ -37,7 +37,7 @@ structure CoordinateNamingData {σ Φ ψ Ξ : Type} [Fintype σ] [DecidableEq σ
     (nm : Ξ → Φ) : Prop where
   size : 𝓛.Size2 g
   degree : ∀ i, (subst c₀ (𝓛.ρ i)).totalDegree ≤ 2 ^ δ
-  point : FieldInequalityAt 𝓛 c₀ x V A
+  point : IsTangentFrameAt 𝓛 c₀ x V A
   normal : ∀ b, IsTangentVectorAt2 𝓛 c₀ x (ν b)
   names : 𝒩.name.map (fun o => o.elim 0 q) = normalizedColumnExchange2 𝒩.ε x V A ν
   named : ∀ k φ, boxCoord 𝒩.name k = some φ → φ ∈ Set.range nm
@@ -53,9 +53,9 @@ structure CoordinateNamingData {σ Φ ψ Ξ : Type} [Fintype σ] [DecidableEq σ
   classes : ∀ f, (𝒩.classes.β f).1 ∈ Set.range nm ∧ ∀ i μ, 𝒩.classes.z f i = some μ →
       μ.1 ∈ Set.range nm
   chartRelations : ∀ f, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (some (𝒩.classes.β f))
-      ((𝒩.chart2 f).auxiliary_structure_of_components (normalizedColumnExchange2 𝒩.ε x V A ν) D W l') ∧
+      ((𝒩.chart2 f).scaledQuotientTuple (normalizedColumnExchange2 𝒩.ε x V A ν) D W l') ∧
     ∀ i, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (𝒩.classes.z f i)
-        ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange2 𝒩.ε x V A ν) i)
+        ((𝒩.chart2 f).differenceQuotientData (normalizedColumnExchange2 𝒩.ε x V A ν) i)
 
 def JacobianUnitTransfer : Prop := PolynomialBoundProperties →
     ∀ (σ Φ ψ Ξ S : Type) [Fintype σ] [DecidableEq σ] [CommRing S]
@@ -101,8 +101,8 @@ def ChartClassValueTransfer2 : Prop := PolynomialBoundProperties → Certificate
       (∀ φ, IsUnit (v φ)) →
   let z := 𝒩.name.map fun o => o.elim 0 v
   ∀ f, (𝒩.chart2 f).BoundedWithUnitMinors z W ∧ RepresentsDifferenceQuotient v (𝒩.chart2 f).real (some (𝒩.classes.β f))
-      ((𝒩.chart2 f).auxiliary_structure_of_components z D W l') ∧
-    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec z i)
+      ((𝒩.chart2 f).scaledQuotientTuple z D W l') ∧
+    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).differenceQuotientData z i)
 
 def chartExpressionValues {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] (c₀ : 𝓛.γ → F) (ε : Fin s ≃ σ) (W D l' : ℕ)
@@ -114,15 +114,15 @@ def chartExpressionValues {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : �
       else evalParamsVars c₀ (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det ∨
     y = (Matrix.of fun i j => Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (span j)).det ∨
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧ (y = κ.base_proof z ∨ (∃ i, y = κ.leadingMinor z i) ∨
-      y = (κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1 ∨ ∃ i, y =
-          (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1))}
+      y = (κ.scaledQuotientTuple z D W l').1 / (κ.scaledQuotientTuple z D W l').2.1 ∨ ∃ i, y =
+          (κ.differenceQuotientData z i).1 / (κ.differenceQuotientData z i).2.1))}
 
 def ChartPointCountSizeBound : Prop := PolynomialBoundProperties → ∀ (σ γ' : Type) [Fintype σ] [DecidableEq σ] [Fintype γ']
     (s r r' g D W l' : ℕ)
   (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] {c₀ : 𝓛.γ → F} (ε : Fin s ≃ σ) (c' : γ' → F) (x : σ ⊕ Fin r → F) V A
   (ν : Matrix (Fin r') (σ ⊕ Fin r) F)
-  (span : σ → Fin 𝓛.s ⊕ Fin r'), 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → r' ≤ card σ →
+  (span : σ → Fin 𝓛.s ⊕ Fin r'), 𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A → r' ≤ card σ →
   (∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) →
   let P := chartExpressionValues 𝓛 c₀ ε W D l' x V A ν span
   P.Finite ∧ P.ncard ≤ agreementSizeBound (card σ + r) 𝓛.s W ∧
@@ -130,7 +130,7 @@ def ChartPointCountSizeBound : Prop := PolynomialBoundProperties → ∀ (σ γ'
 
 def LiftedEquationsRegular : Prop := ∀ (σ γ' : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] {c₀ : 𝓛.γ → F} (c' : γ' → F)
-  (x : σ ⊕ Fin r → F) V A, 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → (∀ i, Bounded2 g (combinedRelations 𝓛 γ' i)) ∧
+  (x : σ ⊕ Fin r → F) V A, 𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A → (∀ i, Bounded2 g (combinedRelations 𝓛 γ' i)) ∧
     IsRegularSystemAt (Finset.univ.map (𝓛.e.trans (Function.Embedding.inl)))
       (fun i => subst (Sum.elim c₀ c') (combinedRelations 𝓛 γ' i)) x
 
@@ -176,14 +176,14 @@ variable {F : Type} [Field F]
 
 namespace SpanningColumnSelection
 
-def importedIteratedJumpAckermannBound {σ : Type} {s' r' : ℕ} (A : Matrix (Fin s') σ F) (ν : Matrix (Fin r') σ F) :
+def combinedRows {σ : Type} {s' r' : ℕ} (A : Matrix (Fin s') σ F) (ν : Matrix (Fin r') σ F) :
     Fin s' ⊕ Fin r' → σ → F :=
   Sum.elim (fun a => A a) (fun b => ν b)
 
 theorem span_range_eq_top {σ : Type} [Fintype σ] {s' r' : ℕ} (A : Matrix (Fin s') σ F)
     (ν : Matrix (Fin r') σ F) (h : ∀ z : σ → F, ∃ y y', z =
         Matrix.vecMul y A + Matrix.vecMul y' ν) :
-    Submodule.span F (Set.range (importedIteratedJumpAckermannBound A ν)) = ⊤ := by
+    Submodule.span F (Set.range (combinedRows A ν)) = ⊤ := by
   refine eq_top_iff.2 fun z _ => ?_
   obtain ⟨y, y', rfl⟩ := h z
   refine Submodule.add_mem _ ?_ ?_
@@ -199,17 +199,17 @@ end SpanningColumnSelection
 open SpanningColumnSelection in
 theorem exists_nonzero_minor_of_spanning_rows : SpanningColumnSelection := by
   intro σ _ _ s' r' F _ A ν h
-  obtain ⟨κ, a, -, hSpan, hli⟩ := exists_linearIndependent' F (importedIteratedJumpAckermannBound A ν)
-  have htop : ⊤ ≤ Submodule.span F (Set.range (importedIteratedJumpAckermannBound A ν ∘ a)) := by
+  obtain ⟨κ, a, -, hSpan, hli⟩ := exists_linearIndependent' F (combinedRows A ν)
+  have htop : ⊤ ≤ Submodule.span F (Set.range (combinedRows A ν ∘ a)) := by
     rw [hSpan, span_range_eq_top A ν h]
   let e : σ ≃ κ := (Pi.basisFun F σ).indexEquiv (Module.Basis.mk hli htop)
   refine ⟨a ∘ e, ?_⟩
   have hcol : LinearIndependent F
       (Matrix.of fun i j => Sum.elim (fun a => A a i) (fun b => ν b i) ((a ∘ e) j)).col := by
     have : (Matrix.of fun i j => Sum.elim (fun a => A a i) (fun b => ν b i) ((a ∘ e) j)).col =
-        (importedIteratedJumpAckermannBound A ν ∘ a) ∘ e := by
+        (combinedRows A ν ∘ a) ∘ e := by
       funext j i
-      simp only [Matrix.col_apply, Matrix.of_apply, Function.comp_apply, importedIteratedJumpAckermannBound]
+      simp only [Matrix.col_apply, Matrix.of_apply, Function.comp_apply, combinedRows]
       cases a (e j) <;> rfl
     rw [this]
     exact hli.comp e e.injective
@@ -261,10 +261,10 @@ private theorem box_expressions_eval_universalBox (hN : CertificateMapCompatibil
     (κ : GaussianRayAgreement σ s s' r) {R : Type} [CommRing R] (z : GaussianRayData (σ ⊕ Fin r) s s' r' R) (D W l' : ℕ) :
     (∀ i, κ.leadingMinor z i = aeval (boxCoord z) (κ.leadingMinor (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
       κ.base_proof z = aeval (boxCoord z) (κ.base_proof (universalBox (σ ⊕ Fin r) s s' r')) ∧
-      (∀ i, κ.int_matrix_ext_of_mod_mul_vec z i = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
-        (κ.int_matrix_ext_of_mod_mul_vec (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
-      κ.auxiliary_structure_of_components z D W l' = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
-        (κ.auxiliary_structure_of_components (universalBox (σ ⊕ Fin r) s s' r') D W l') := by
+      (∀ i, κ.differenceQuotientData z i = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
+        (κ.differenceQuotientData (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
+      κ.scaledQuotientTuple z D W l' = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
+        (κ.scaledQuotientTuple (universalBox (σ ⊕ Fin r) s s' r') D W l') := by
   have h := hN σ s s' r r' D W l' κ _ R (aeval (R := ℤ) (boxCoord z)).toRingHom
       (universalBox (σ ⊕ Fin r) s s' r')
   rw [universalBox_map_aeval_boxCoord] at h

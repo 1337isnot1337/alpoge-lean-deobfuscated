@@ -1,7 +1,7 @@
 /- Reading edition
-Introduces a parameter coordinate and the binomial ρ, a power of it minus the last-slot
-variable, showing ρ has exact weight one, is fixed by integer translations, and that
-parameter powers divide embedded polynomials.
+Defines parameterSlot and rho2, proving exact weight 1 if ω 4 = ω 6 = 1 and
+supportLowerBound divisibility of embedCoordPoly. In characteristic p, sig-indexed integer
+translations fix rho2 and binomial expansion splits truncated X^(p^m*k)*B for g + θ < k.
 -/
 
 module
@@ -64,17 +64,17 @@ theorem translateWitt_rho [CharP K p] (z : Fin 3 → ℤ) : translateWitt _ K (i
   ring
 
 theorem rho_pow_mem_translatedAbove [CharP K p] (z : Fin 3 → ℤ) {θ : ℝ} {i : ℕ} (hi : θ < i) :
-    rho2 p K m ^ i ∈ translatedWeightAbove _ K (integerWittPoint p K (sig v e z)) (indicatorWeight2 one2) θ := by
-  show translateWitt _ K (integerWittPoint p K (sig v e z)) (rho2 p K m ^ i) ∈ weightAbove p _ K (indicatorWeight2 one2) θ
+    rho2 p K m ^ i ∈ translatedWeightAbove _ K (integerWittPoint p K (sig v e z)) (indicatorWeight2 activeSlots) θ := by
+  show translateWitt _ K (integerWittPoint p K (sig v e z)) (rho2 p K m ^ i) ∈ weightAbove p _ K (indicatorWeight2 activeSlots) θ
   rw [map_pow, translateWitt_rho]
-  have h := rho_mem_exactWeight_one (p := p) (K := K) (m := m) (ω := indicatorWeight2 one2) (by simp [indicatorWeight2,
-      one2]) (by simp [indicatorWeight2, one2])
+  have h := rho_mem_exactWeight_one (p := p) (K := K) (m := m) (ω := indicatorWeight2 activeSlots) (by simp [indicatorWeight2,
+      activeSlots]) (by simp [indicatorWeight2, activeSlots])
   exact mem_weightAbove_of_atLeast (mem_weightAtLeast_of_exact (weightedHomog_pow_mem h i)) (by simpa using hi)
 
 theorem split [CharP K p] {g θ N : ℝ} {k : ℕ} (hk : g + θ < k) {B : CoordPolynomial K (sevenSlotDepth (m + 1))}
     (hB : X (parameterSlot m) ^ (p ^ m * k) * B ∈ truncatedSpace p _ K N) :
     X (parameterSlot m) ^ (p ^ m * k) * B ∈ ((⨅ z : Fin 3 → ℤ, translatedWeightAbove _ K (integerWittPoint p K
-        (sig v e z)) (indicatorWeight2 one2) θ) ⊓ truncatedSpace p _ K N) ⊔
+        (sig v e z)) (indicatorWeight2 activeSlots) θ) ⊓ truncatedSpace p _ K N) ⊔
       (weightAbove p _ K (indicatorWeight2 {6}) g ⊓ truncatedSpace p _ K N) := by
   have hB' : B ∈ weightBelow p _ K 1 (N - k) := by
     have := mem_weightBelow_of_X_pow_mul hB
@@ -103,13 +103,13 @@ theorem split [CharP K p] {g θ N : ℝ} {k : ℕ} (hk : g + θ < k) {B : CoordP
     linarith [not_lt.1 hθ]
 
 omit [Fact p.Prime] in
-theorem embed_X_parameter : coordLevel K m v (X (parameterCoord m)) = X (parameterSlot m) := rename_X _ _
+theorem embed_X_parameter : embedCoordPoly K m v (X (parameterCoord m)) = X (parameterSlot m) := rename_X _ _
 
 theorem parameter_pow_dvd_embed {A : CoordPolynomial K (constantDepth 3 (m + 1))} {s : ℝ} (hA : A ∈ supportLowerBound p K m s) :
-    X (parameterSlot m) ^ (p ^ m * ⌊s⌋₊) ∣ coordLevel K m v A := by
+    X (parameterSlot m) ^ (p ^ m * ⌊s⌋₊) ∣ embedCoordPoly K m v A := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   rw [← embed_X_parameter v, ← map_pow]
-  refine map_dvd _ (exists_X_pow_mul_of_support_le fun a ha => ?_)
+  refine map_dvd _ (X_pow_dvd_of_le_support fun a ha => ?_)
   have h1 : s ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m := hA ha
   have h2 : (⌊s⌋₊ : ℝ) ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m :=
     (Nat.cast_le.2 (Nat.floor_mono h1)).trans (Nat.floor_le (by positivity))

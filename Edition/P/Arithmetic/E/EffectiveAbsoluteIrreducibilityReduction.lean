@@ -80,8 +80,8 @@ theorem absolute_irreducibility_reduction : absoluteIrreducibilityReduction := b
   have hC : 1 ≤ D.sexticBound a N := Nat.succ_le_of_lt (by unfold D.sexticBound; positivity)
   have hl : 0 ≤ 2 * Λ + Real.log (D.sexticBound a N) := by
     have := Real.log_nonneg (by exact_mod_cast hC : (1 : ℝ) ≤ D.sexticBound a N); linarith
-  have hWeightEq : D.dehomogenizeCoefficients (LevelPolynomial.of_le_const_level a N paramIdx) = paramIdx := dehomogenize_homogenized hRel.deg.le hRel.wt
-  obtain ⟨hFirstEntryBound, hSecondEntryBound⟩ := D.matrix_entry_log_house_bounds a N F (LevelPolynomial.of_le_const_level a N paramIdx) Λ hΛ (homogenized_is_homogeneous_monic hRel) (hB.of_le_const_level a N)
+  have hWeightEq : D.dehomogenizeCoefficients (LevelPolynomial.homogenizedFrame a N paramIdx) = paramIdx := dehomogenize_homogenized hRel.deg.le hRel.wt
+  obtain ⟨hFirstEntryBound, hSecondEntryBound⟩ := D.matrix_entry_log_house_bounds a N F (LevelPolynomial.homogenizedFrame a N paramIdx) Λ hΛ (homogenized_is_homogeneous_monic hRel) (hB.of_le_const_level a N)
   rw [hWeightEq] at hFirstEntryBound hSecondEntryBound
   obtain ⟨hUnit, hCNonneg, hFirstRankSize, hLeftRestrict⟩ := D.exists_integer_preserving_rank d F hd _ _ (D.differentialMatrix a N paramIdx) _ hl hFirstEntryBound
   obtain ⟨secondDet, hSecondWithin, hSecondRankSize, hRightRestrict⟩ := D.exists_integer_preserving_rank d F hd _ _ (D.syzygyMatrix a N paramIdx) _ hl hSecondEntryBound

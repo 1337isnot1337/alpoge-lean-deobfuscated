@@ -15,7 +15,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+namespace AuxiliaryTheory.GrowthScaleModels.ClassWordReduction
 variable {R : GrowthScale} (S : FinitePlace2 R) {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess}
   (E : ∀ p : ℕ × Nat.Primes, σ → SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)) (α γ : σ) (w : σ × Fin R.n → ℝ≥0)
 
@@ -34,14 +34,14 @@ theorem rep_update_integer_shear (hE : R.PrimePowerApproximation Z E) (hNonzero 
     (χ := fun _ => u)
 
 theorem eventually_eval_dist_and_norm_le (hN : Function.Injective N) (u u' : Fin k → S.PrimeFiltrationFamily) (s₁ s₂ : IntegerSequence) :
-    ∀ᶠ p in R.indexedPrimeFilter, dist (twice_score_sub_norm_sq_le N u s₁ s₂ p) (twice_score_sub_norm_sq_le N u' s₁ s₂ p) ≤ ∑ v, dist (u v p) (u' v p) ∧
-      MetricCone.norm2 (twice_score_sub_norm_sq_le N u s₁ s₂ p) ≤ ∑ v, MetricCone.norm2 (u v p) := by
+    ∀ᶠ p in R.indexedPrimeFilter, dist (perfectFieldFiltrationFamily N u s₁ s₂ p) (perfectFieldFiltrationFamily N u' s₁ s₂ p) ≤ ∑ v, dist (u v p) (u' v p) ∧
+      MetricCone.norm2 (perfectFieldFiltrationFamily N u s₁ s₂ p) ≤ ∑ v, MetricCone.norm2 (u v p) := by
   filter_upwards [eventually_injective_int_cast R hN] with p inj
   exact dist_and_norm_charPGlued_le (S.A.res p.2).mass p.2 (residue_point_injective.comp inj) _ _ _
 
 theorem eventually_shear_eval_norm_le (hE : R.PrimePowerApproximation Z E) (hNonzero : α ≠ γ) (hN : Function.Injective N) (h₂ : R.ExpBounded s₂)
     (unit : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0) : ∀ᶠ p in R.indexedPrimeFilter,
-    MetricCone.norm2 (twice_score_sub_norm_sq_le N (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂ p) ≤
+    MetricCone.norm2 (perfectFieldFiltrationFamily N (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂ p) ≤
       k * MetricCone.norm2 (linearUpdateFrame S E α γ w s₁ s₂ p) := by
   filter_upwards [eventually_eval_dist_and_norm_le S hN (fun v => integerShearFrame S E α γ w (N v)) 0 s₁ s₂, S.scheme_tensor_admissible,
     (hE.shearMatrix hNonzero h₂ unit (χ := s₁)).1, eventually_all.2 fun v => (rep_update_integer_shear hE hNonzero (N v)).1]
@@ -53,7 +53,7 @@ theorem eventually_shear_eval_gram_lower (hn : 0 < R.n) (hE : R.PrimePowerApprox
     (unit : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0) (ε : ℝ) (hε : 0 < ε) : ∀ᶠ p in R.indexedPrimeFilter,
     k * MetricCone.norm2 (linearUpdateFrame S E α γ w s₁ s₂ p) ^ 2 - (mass2 R.n (S.numerator p.1) (fun j => w (α, j)) -
         mass2 R.n (S.numerator p.1) fun j => w (γ, j)) - ε * (S.lam p.1 : ℝ) ^ 2 ≤ MetricCone.pairing2
-      (twice_score_sub_norm_sq_le N (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂ p) (linearUpdateFrame S E α γ w s₁ s₂ p) := by
+      (perfectFieldFiltrationFamily N (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂ p) (linearUpdateFrame S E α γ w s₁ s₂ p) := by
   filter_upwards [S.auxiliary_arithmetic_input α γ w k ε hNonzero hw hε, S.scheme_tensor_admissible, hE.1, eventually_injective_int_cast R hN,
     (hE.shearMatrix hNonzero h₂ unit (χ := s₁)).1, cast_coprime_pair_ne_zero h₂ unit, ModularEquidistribution.eventually_isUnit_mod h₂ unit]
     with p bound hζ hu inj hCoeffBound15 ne hRatio8
@@ -61,4 +61,4 @@ theorem eventually_shear_eval_gram_lower (hn : 0 < R.n) (hE : R.PrimePowerApprox
     (residueRatio s₁ s₂ p) hu (by simpa [reduce_prime_pow_int_cast hn] using inj) hRatio8
     (by rw [reduce_prime_pow_int_cast hn, reduce_prime_pow_int_cast hn, residueRatio, div_mul_cancel₀ _ ne])
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+end AuxiliaryTheory.GrowthScaleModels.ClassWordReduction

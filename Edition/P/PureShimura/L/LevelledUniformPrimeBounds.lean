@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over inSomeLocalChart)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over inSomeLocalChart)
 open Transfer4 (queryKey)
 abbrev LevelledUniform (degree18 : ℕ) (Sₜ : PureShimuraBounds2.Y.KernelTestBounds) (P : EnvironmentProperty) : Prop := forAllLargePrimesEnv (degree18 := degree18) (Sₜ := Sₜ) fun e _ => P e
 theorem LevelledUniform.up {sourceLevel degree18 targetLevel : ℕ} {Sₜ sourceBounds : PureShimuraBounds2.Y.KernelTestBounds} {P} (hSource2 : LevelledUniform (degree18 := sourceLevel) (Sₜ := sourceBounds) P) [approachInst : PureShimuraBounds2.Y.Control Sₜ sourceBounds targetLevel]
@@ -30,7 +30,7 @@ variable {R R' A B : Type} [CommRing R] [CommRing R'] [CommRing A] [CommRing B] 
 end
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ}
 variable {L L' M d d' : ℕ} {α β : SquareMatrix D.n ℚ} {y y' : Vec2 D.n ℝ} {γ : IntGL D.n}
-variable [Fact p.Prime] {e : Environment D 𝒞 p} {a : GaussianRayAgreement e.w 𝒞 e.s L} {b : GaussianRayAgreement e.w 𝒞 e.s L'} {x x' : a.R →+* e.w.V} {E E' : hFLe3 e}
+variable [Fact p.Prime] {e : Environment D 𝒞 p} {a : GaussianRayAgreement e.w 𝒞 e.s L} {b : GaussianRayAgreement e.w 𝒞 e.s L'} {x x' : a.R →+* e.w.V} {E E' : EnvironmentMatrix e}
   {η : b.R →+* a.R} {g : GL (Fin e.s.N) a.R} {P Q T : CoordinateFamily e}
 variable (h3 : 3 < p)
 include h3

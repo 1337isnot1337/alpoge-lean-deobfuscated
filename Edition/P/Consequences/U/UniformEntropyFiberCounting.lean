@@ -137,7 +137,7 @@ private lemma fiber_size_congr {Ω β γ : Type} {s : Finset Ω} (Y : Ω → β)
 
 theorem count2 : TransferCostCountingContradiction := by
   unfold TransferCostCountingContradiction
-  intro hE η κ R₀ K _ _ P A B C N n₀ baseSetoid L hη hEtaLe hκ hCeilBound hR₀ hA hB hC hNonneg hCNonneg hAN hBN hCN hR hm hmAux hsum hHeightProd
+  intro hE η κ R₀ K _ _ P A B C N n₀ baseSetoid L hη hEtaLe hκ hCeilBound hR₀ hA hB hC hNonneg hCNonneg hAN hBN hCN hR hm hmAux hsum hProdCard
     hres hL hdisj hcover hTotalBound2
   have hProdNonempty : (A ×ˢ B ×ˢ C).Nonempty := hA.product (hB.product hC)
   have hProdCardPos : (0 : ℝ) < #(A ×ˢ B ×ˢ C) := by exact_mod_cast hProdNonempty.card_pos
@@ -287,7 +287,7 @@ theorem count2 : TransferCostCountingContradiction := by
       (fun ω hω => Finset.mul_mem_mul (hmem ω hω).1 (hmem ω hω).2.2) (by positivity)).trans ?_
     rw [hCardTriple]
     calc (#(A * C) : ℝ) * (#B * T) ≤ (#A * #C * (N : ℝ) ^ (-η)) * (#B * T) :=
-          mul_le_mul_of_nonneg_right hHeightProd (by positivity)
+          mul_le_mul_of_nonneg_right hProdCard (by positivity)
       _ = #A * #B * #C * (Real.exp (-(η * m)) * Real.exp (η * m)) / 10 := by rw [hRpowEq, hTDef]; ring
       _ = #A * #B * #C / 10 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
   have hLogMono2 : ∀ {x y : ℕ}, 1 ≤ x → x ≤ y → Real.log x ≤ Real.log y := fun hx hxy =>

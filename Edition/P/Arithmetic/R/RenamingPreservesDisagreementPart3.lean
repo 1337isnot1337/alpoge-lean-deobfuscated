@@ -9,7 +9,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 def renamingMeasurableEquiv (g : finiteRenamingGroup) : SampleDomain ≃ᵐ SampleDomain where
   toEquiv := g.1.symm

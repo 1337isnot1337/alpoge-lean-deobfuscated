@@ -15,12 +15,12 @@ open PureShimura2.EntrywiseAnalyticAt (SideFactorFamily ProjectiveThetaImageInva
 open Siegel2 (ex)
 variable {D : Datum2}
 
-theorem linear_comparison_bounds {K B A t y l n : ℝ} (K0 : 0 ≤ K) (importedConstantZero : 0 ≤ B) (hANonneg11 : 0 ≤ A) (t0 : 0 ≤ t) (hyPos : 0 ≤ y) (h : n ≤ B)
+theorem linear_comparison_bounds {K B A t y l n : ℝ} (K0 : 0 ≤ K) (hBNonneg : 0 ≤ B) (hANonneg11 : 0 ≤ A) (t0 : 0 ≤ t) (hyPos : 0 ≤ y) (h : n ≤ B)
     (h1 : t ≤ K * l) (h2 : l ≤ A * t) (h4 : 2⁻¹ * l ≤ n + y) (h5 : y ≤ n + 2⁻¹ * l) :
     t ≤ (2 * K * (1 + B) + (B + A)) * (1 + y) ∧ y ≤ (2 * K * (1 + B) + (B + A)) * (1 + t) := by
-  have hlLe : l ≤ 2 * ((1 + B) * (1 + y)) := by linarith [mul_nonneg importedConstantZero hyPos]
+  have hlLe : l ≤ 2 * ((1 + B) * (1 + y)) := by linarith [mul_nonneg hBNonneg hyPos]
   exact ⟨by linarith [mul_le_mul_of_nonneg_left hlLe K0, (by positivity : 0 ≤ (B + A) * (1 + y))],
-    by linarith [(by positivity : 0 ≤ 2 * K * (1 + B) * (1 + t)), mul_nonneg importedConstantZero t0, mul_nonneg hANonneg11 t0]⟩
+    by linarith [(by positivity : 0 ≤ 2 * K * (1 + B) * (1 + t)), mul_nonneg hBNonneg t0, mul_nonneg hANonneg11 t0]⟩
 theorem linearIndependent_norm_equiv {m n : ℕ} {v : Fin m → Fin n → ℝ} (h : LinearIndependent ℝ v) : ∃ K A : ℝ, 0 ≤ K ∧ 0 < A ∧
     ∀ t : Fin m → ℝ, ‖t‖ ≤ K * ‖∑ j, t j • v j‖ ∧ ‖∑ j, t j • v j‖ ≤ A * ‖t‖ := by
   obtain ⟨L, e⟩ : ∃ L : (Fin m → ℝ) →ₗ[ℝ] Fin n → ℝ, ∀ t, L t = ∑ j, t j • v j :=
@@ -37,7 +37,7 @@ theorem norm_half_triangle {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   exact ⟨(congrArg norm (add_sub_cancel_left _ _)).symm.trans_le (norm_sub_le _ _),
     (congrArg norm (add_sub_cancel_right _ _)).symm.trans_le (norm_sub_le _ _)⟩
 theorem vertexProduct (a : D.NilpotentConeData) : ∃ C : ℝ, 0 < C ∧ ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ x ∈ a.K, ∀ y,
-    D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y → ‖t‖ ≤ C * (1 + ‖y‖) ∧ ‖y‖ ≤ C * (1 + ‖t‖) := by
+    D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y → ‖t‖ ≤ C * (1 + ‖y‖) ∧ ‖y‖ ≤ C * (1 + ‖t‖) := by
   obtain ⟨B, hB⟩ := a.rowSchedule
   obtain ⟨K, A, K0, hANonneg11, hK⟩ := linearIndependent_norm_equiv (v := fun j i => (a.N j i : ℝ))
     (by

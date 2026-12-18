@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that the shear automorphism shifting two Witt coordinates by fixed integer
-polynomials is inverted by the opposite shear, computes it on variables, and bounds how it
-changes weight filtrations.
+Proves shearInverse (shearForward Q) = Q and evaluates shearInverse on variables
+via relationWittTuple. For 2 ≤ r, bounds uniform weight of shearInverse by 6r^4 x
+from x and of shearForward by x + 6r^4 y, preserving {prodA, prodB}-weight y ≥ 0.
 -/
 
 import P.ExplicitBounds.A.AlgebraicStepDefinitions
@@ -25,7 +25,7 @@ variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Φ : WittAuxiliary.Fi
 
 private theorem has_witt_degree_bound_int_cast2 (c : ℤ) : WittAuxiliary.HasWittDegreeBound Φ 0 m (c : WittVector p S) := by
   induction c using Int.induction_on with
-  | zero => simpa using WittAuxiliary.HasWittDegreeBound.topPath
+  | zero => simpa using WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | succ i ih => push_cast; exact ih.add WittAuxiliary.HasWittDegreeBound.one2
   | pred i ih => simpa [sub_eq_add_neg] using ih.add WittAuxiliary.HasWittDegreeBound.one2.neg2
 
@@ -142,10 +142,10 @@ theorem shearInverse_shearForward (p : ℕ) [Fact p.Prime] (r m : ℕ) (Q : Coor
   have hR : ∀ R : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) ℤ, aeval z R = aeval U R →
       WittVector.truncate (m + 1) (WittVector.map φ (aeval U R)) =
         WittVector.truncate (m + 1) (aeval U R) := by
-    intro R hRing
+    intro R hEvalEq
     rw [map_aeval_int, map_aeval_int (WittVector.truncate (m + 1))]
     simp only [hT]
-    rw [← map_aeval_int (WittVector.truncate (m + 1)) z R, hRing]
+    rw [← map_aeval_int (WittVector.truncate (m + 1)) z R, hEvalEq]
   have hc := aeval_shift_polys_congr (f := z) (f' := U) fun y ha hb =>
     (shear_families_apply_of_ne ha hb).2
   have h : ∀ l, WittVector.truncate (uniformDepth r m l) (CoordinateFamily.map φ (shearForwardFamily p K r m) l) =
@@ -275,7 +275,7 @@ theorem shearInverse_mem_weightAtMost (p : ℕ) [Fact p.Prime] (r m : ℕ) (hr :
     · subst hb; rw [shearInverseFamily_second_eq_rel]; exact aeval_degree_bound_of_totalDegree _ (relation_polynomial_bounds hr 1).1
     rw [(shear_families_apply_of_ne ha hb).2]
     exact witt_variable_degree_bound_univ l |>.mono SevenSlotEmbedding.filtration_mono h1
-  have := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz hQ
+  have := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hz hQ
   rw [shearInverse_eq_ev]
   convert this using 2
   push_cast; ring
@@ -332,7 +332,7 @@ theorem shearForward_mem_weightAtMost (p : ℕ) [Fact p.Prime] (r m : ℕ) (hr :
     have hU' : ∀ s, WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) K (m + 1) T) 0 m (U' s) := by
       intro s
       by_cases hs : s ∈ T
-      · simpa [U', hs] using WittAuxiliary.HasWittDegreeBound.topPath
+      · simpa [U', hs] using WittAuxiliary.HasWittDegreeBound.zero_wittVector
       · simpa [U', hs] using has_witt_degree_bound_variable_indicator (p := p) (K := K) (m := m) T s
     have hc := aeval_shift_polys_congr (f := U) (f' := U') fun s ha hb => by simp [U', T, ha, hb]
     have h0 : ∀ R : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) ℤ, aeval U R = aeval U' R →

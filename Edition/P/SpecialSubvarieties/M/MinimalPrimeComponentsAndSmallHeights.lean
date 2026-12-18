@@ -10,7 +10,7 @@ import P.PureShimura.B.BihomogeneousSeparatedExpansion
 set_option autoImplicit false
 namespace ShimuraComponentBounds.H.PeriodDomainPowers
 open MvPolynomial Set
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F
 open PureShimura2.TranscendenceData (toFiltration_smul2)
 variable {P κ : Type} [Fintype κ] {X Y Z : Set P} {θ : P → κ → ℂ}
@@ -34,8 +34,8 @@ theorem exists_prime_homogeneous_ideal (u : κ → ℂ) : ∃ q : Ideal (MvPolyn
     simp only [Polynomial.eval_finset_sum, Polynomial.eval_monomial, toFiltration_smul2 (homogeneousComponent_isHomogeneous _ f), mul_comm]
   simpa [Polynomial.coeff_monomial, Nat.lt_succ_of_le l] using congrArg (Polynomial.coeff · k) this
 theorem exists_minimal_prime_cut_out (n1 : hNPos4) (n : NoetherianClosedSystem X (coordForm θ)) (y : Closed2 X (coordForm θ) Y) (z : Maximal (fun W => Subvariety2 X (coordForm θ) W ∧ W ⊆ Y) Z) :
-    ∃ q ∈ (vanishingIdeal ℂ {x | ∃ p ∈ Y, Orthogonal2 (θ p) x}).minimalPrimes,
-      ∀ x, (∃ p ∈ Z, Orthogonal2 (θ p) x) ↔ (∃ p ∈ Y, Orthogonal2 (θ p) x) ∧ ∀ f ∈ q, eval x f = 0 := by
+    ∃ q ∈ (vanishingIdeal ℂ {x | ∃ p ∈ Y, NonzeroScalarProportional (θ p) x}).minimalPrimes,
+      ∀ x, (∃ p ∈ Z, NonzeroScalarProportional (θ p) x) ↔ (∃ p ∈ Y, NonzeroScalarProportional (θ p) x) ∧ ∀ f ∈ q, eval x f = 0 := by
   obtain ⟨-, c, u, -⟩ := n1 P X _ n
   obtain ⟨c1, c2⟩ := c Y y
   have yx : Y ⊆ X := let ⟨_, _, e⟩ := y; e ▸ sep_subset _ _
@@ -45,11 +45,11 @@ theorem exists_minimal_prime_cut_out (n1 : hNPos4) (n : NoetherianClosedSystem X
     by_contra! k
     exact b (e.ge ⟨yx (z.1.2 a), k⟩)
   obtain ⟨j, H, hH, -, rfl⟩ := t m
-  obtain ⟨_, ⟨q, o, rfl⟩, w⟩ := (u _ ((Ideal.finite_minimalPrimes_of_isNoetherianRing _ (vanishingIdeal ℂ {x | ∃ p ∈ Y, Orthogonal2 (θ p) x})).image fun q =>
+  obtain ⟨_, ⟨q, o, rfl⟩, w⟩ := (u _ ((Ideal.finite_minimalPrimes_of_isNoetherianRing _ (vanishingIdeal ℂ {x | ∃ p ∈ Y, NonzeroScalarProportional (θ p) x})).image fun q =>
     {p ∈ X | ∀ g ∈ {g : P → ℂ | ∃ f ∈ q, ∃ k, g = fun p => eval (θ p) (homogeneousComponent k f)}, g p = 0}) (forall_mem_image.2 fun q _ =>
       ⟨_, by rintro _ ⟨f, -, k, rfl⟩; exact ⟨k, _, homogeneousComponent_isHomogeneous k f, fun _ => trivial, rfl⟩, rfl⟩)).2 Z z.1.1 fun p a => by
     obtain ⟨l, _, k⟩ := exists_prime_homogeneous_ideal (θ p)
-    obtain ⟨q, o, r⟩ := Ideal.exists_minimalPrimes_le (I := vanishingIdeal ℂ {x | ∃ p ∈ Y, Orthogonal2 (θ p) x}) (J := l)
+    obtain ⟨q, o, r⟩ := Ideal.exists_minimalPrimes_le (I := vanishingIdeal ℂ {x | ∃ p ∈ Y, NonzeroScalarProportional (θ p) x}) (J := l)
       fun f i => (k f).1 fun s t => i _ ⟨p, z.1.2 a, s, t, rfl⟩
     exact ⟨_, ⟨q, o, rfl⟩, yx (z.1.2 a), by rintro _ ⟨f, i, j, rfl⟩; exact (k f).2 (r i) j⟩
   have k : ∀ p ∈ Z, ∀ f ∈ q, ∀ s : ℂ, eval (s • θ p) f = 0 := fun p a f i s => by

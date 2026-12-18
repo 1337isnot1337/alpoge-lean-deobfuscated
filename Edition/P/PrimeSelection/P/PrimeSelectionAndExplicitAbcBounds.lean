@@ -1,6 +1,6 @@
 /- Reading edition
-Given the auxiliary height estimate and the family of lifts, select a prime uniformly.
-Use the resulting radical bound and a single cutoff for both rational abc and the log gap.
+A height estimate and lifts give uniform prime selection. With the stated reductions, one
+cutoff gives rational abc and its log gap. A coefficient bound gives number field abc.
 -/
 
 import P.ExplicitBounds.N.NullVanishingFromLengthWitnesses
@@ -19,7 +19,7 @@ namespace ArithmeticCore.PrimeBounds
 variable (hAuxiliaryEstimate : AuxiliaryEstimate auxiliaryHeight) (lifts : E.PrimeLifting.LiftFamily)
 include hAuxiliaryEstimate lifts
 
-theorem uniform_prime_selection_bound : AbcCriteria.UniformBound PrimeSelectionBound (enlargeGrowth explicitGrowth) :=
+theorem uniform_prime_selection_bound : AbcCriteria.UniformBound PrimeSelectionVanishing (enlargeGrowth explicitGrowth) :=
   assemble_uniform_bound
     PolynomialElimination.extend_from_bounded_grid @hAuxiliaryEstimate
     apply_rule_with_height
@@ -28,7 +28,7 @@ theorem uniform_prime_selection_bound : AbcCriteria.UniformBound PrimeSelectionB
     (rule_of_scale_and_sizes choose_scale (realize_sizes_of_lifts @lifts))
 
 theorem combine_abc_estimates
-    (deriveLogBound : ∀ B, AbcCriteria.UniformBound PrimeSelectionBound B →
+    (deriveLogBound : ∀ B, AbcCriteria.UniformBound PrimeSelectionVanishing B →
       ∀ j, 2 ≤ j → AbcCriteria.LogRadicalLowerBoundAboveCutoff j (AbcCriteria.cutoffAt B j))
     (size : AbcCriteria.SizeBound) (nat : AbcCriteria.ThresholdReduction) (h : AbcCriteria.LogGapReduction) :
     StatementData.RationalAbcInequality ∧ StatementData.AbcLogarithmicGap :=

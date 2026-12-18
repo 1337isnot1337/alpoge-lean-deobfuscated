@@ -16,7 +16,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm
+open GrowthScaleModels
 
 structure IsAdapted2 (X : ExponentVector) (R : GrowthScale) extends FinitePlace2 R where
   exact : ∀ᶠ p in R.indexedPrimeFilter, X p.2 (A.res p.2) R.n (ζ p) (numerator p.1)

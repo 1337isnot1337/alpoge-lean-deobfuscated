@@ -249,7 +249,7 @@ theorem symplectic_decomposition_holds : DerivationImplication := by
     have hmem : (⟨x, hx⟩ : H) ∈ R.comap H.subtype ⊔ q := hq.sup_eq_top ▸ Submodule.mem_top
     obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.1 hmem
     exact Submodule.mem_sup.2 ⟨a, ha, b, ⟨b, hb, rfl⟩, by rw [← Submodule.coe_add, hab]⟩
-  obtain ⟨hCFinite, hInjAux⟩ := finrank_add_two_le hi₀ hinj hCLeH
+  obtain ⟨hCFinite, hCFinrankBound⟩ := finrank_add_two_le hi₀ hinj hCLeH
   obtain ⟨e, heMem, he⟩ := hsurj (Pi.single i₀ 1)
   have hPairingOne : logDerivPairing f g e = 1 := by
     simp only [logDerivPairing, he]
@@ -279,7 +279,7 @@ theorem symplectic_decomposition_holds : DerivationImplication := by
     have h0 := (mem_pairingKernel.1 (sup_le hRLeH hCLeH hx)).2
     rw [← pairingMap_apply, map_smul, pairingMap_apply, hPairingOne, smul_eq_mul, mul_one] at h0
     rw [h0, zero_smul]
-  refine ⟨finrank K R, finrank K C, Sum.elim (Sum.elim u w) fun _ => e, hDecompR, hInjAux, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨finrank K R, finrank K C, Sum.elim (Sum.elim u w) fun _ => e, hDecompR, hCFinrankBound, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine (hUIndep.sum_type hWIndep (by rw [hu, hw]; exact hdisj)).sum_type (linearIndependent_unique_iff.2 he0) ?_
     rw [hSpanSum, Set.range_const]
     exact hDisjointSpan

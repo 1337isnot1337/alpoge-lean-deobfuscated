@@ -19,26 +19,26 @@ variable (s) in
 theorem hRelation3 : TaggedIndex s.H s.μ ℂ := (⟨s.hH.1.killingMatrix2.isUnit, by norm_num, fun i => by
   have := s.hH.2.2 i; have := (s.s.w i).2; rw [abs_le]; omega⟩ : TaggedIndex s.H s.μ ℚ).map (Rat.castHom ℂ)
 variable (s) in
-def coe_coeff_ne_zero : Vec2 s.s.N ℂ := I • (hRelation3 s).h
-theorem projector_scaling_spec : IsNilpotentCube s.H.L (coe_coeff_ne_zero s) ∧ negProj (scaling_zero_iff_components s.H.L (coe_coeff_ne_zero s)) = adjointProjector s.H (-s.μ) ℂ ∧ posProj (scaling_zero_iff_components s.H.L (coe_coeff_ne_zero s)) = adjointProjector s.H s.μ ℂ := by
+def scaledGradingVec : Vec2 s.s.N ℂ := I • (hRelation3 s).h
+theorem projector_scaling_spec : IsNilpotentCube s.H.L (scaledGradingVec s) ∧ negProj (iSmulAd s.H.L (scaledGradingVec s)) = adjointProjector s.H (-s.μ) ℂ ∧ posProj (iSmulAd s.H.L (scaledGradingVec s)) = adjointProjector s.H s.μ ℂ := by
   have t : ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 ∨ s.H.wt i ⬝ᵥ s.μ = 0 ∨ s.H.wt i ⬝ᵥ s.μ = 1 := fun i => by
     have := abs_le.1 ((hRelation3 s).w i); omega
-  rw [IsNilpotentCube, scaling_zero_iff_components, coe_coeff_ne_zero, ad_smul, TaggedIndex.ad_gradingElement, smul_smul, I_mul_I, neg_one_smul]
+  rw [IsNilpotentCube, iSmulAd, scaledGradingVec, ad_smul, TaggedIndex.ad_gradingElement, smul_smul, I_mul_I, neg_one_smul]
   simp only [negProj, posProj, weightDiagonal2, adjointProjector, diagonal_neg, diagonal_mul_diagonal, diagonal_sub, diagonal_add, ← diagonal_smul]
   refine ⟨?_, ?_, ?_⟩ <;> refine congrArg diagonal (funext fun i => ?_) <;> rcases t i with h | h | h <;>
     norm_num [h, dotProduct_neg]
-theorem adjoin_eq_ev {n : ℕ} (L : LieLattice2 n) (c : Vec2 n ℂ) : (negProj (scaling_zero_iff_components L c))ᵀ * killingMatrix2 L ℂ = killingMatrix2 L ℂ * posProj (scaling_zero_iff_components L c) := by
-  have a : (scaling_zero_iff_components L c)ᵀ * killingMatrix2 L ℂ = -(killingMatrix2 L ℂ * scaling_zero_iff_components L c) := by
-    rw [scaling_zero_iff_components, transpose_smul, smul_mul_assoc, ad_transpose_killing, mul_smul_comm, smul_neg]
+theorem adjoin_eq_ev {n : ℕ} (L : LieLattice2 n) (c : Vec2 n ℂ) : (negProj (iSmulAd L c))ᵀ * killingMatrix2 L ℂ = killingMatrix2 L ℂ * posProj (iSmulAd L c) := by
+  have a : (iSmulAd L c)ᵀ * killingMatrix2 L ℂ = -(killingMatrix2 L ℂ * iSmulAd L c) := by
+    rw [iSmulAd, transpose_smul, smul_mul_assoc, ad_transpose_killing, mul_smul_comm, smul_neg]
   rw [negProj, posProj, transpose_smul, smul_mul_assoc, mul_smul_comm, transpose_sub, transpose_mul]
-  exact congrArg _ (by linear_combination (norm := noncomm_ring) (scaling_zero_iff_components L c)ᵀ * a - a * scaling_zero_iff_components L c - a)
-theorem upper_iff_projection_fixed : Upper s.H.L (coe_coeff_ne_zero s) z ↔ adjointProjector s.H (-s.μ) ℂ *ᵥ z = z := by rw [Upper, projector_scaling_spec.2.1]
-theorem lowerProj_absorb_iff_upperProj {c' : Vec2 s.s.N ℂ} : negProj (scaling_zero_iff_components s.H.L c') * negProj (scaling_zero_iff_components s.H.L c) = negProj (scaling_zero_iff_components s.H.L c) ↔
-    posProj (scaling_zero_iff_components s.H.L c) * posProj (scaling_zero_iff_components s.H.L c') = posProj (scaling_zero_iff_components s.H.L c) := by
+  exact congrArg _ (by linear_combination (norm := noncomm_ring) (iSmulAd L c)ᵀ * a - a * iSmulAd L c - a)
+theorem upper_iff_projection_fixed : Upper s.H.L (scaledGradingVec s) z ↔ adjointProjector s.H (-s.μ) ℂ *ᵥ z = z := by rw [Upper, projector_scaling_spec.2.1]
+theorem lowerProj_absorb_iff_upperProj {c' : Vec2 s.s.N ℂ} : negProj (iSmulAd s.H.L c') * negProj (iSmulAd s.H.L c) = negProj (iSmulAd s.H.L c) ↔
+    posProj (iSmulAd s.H.L c) * posProj (iSmulAd s.H.L c') = posProj (iSmulAd s.H.L c) := by
   simpa only [one_mul, mul_one] using mul_eq_iff_transpose_conj (g := 1) (g' := 1) (hRelation3 s).k (adjoin_eq_ev _ c) (adjoin_eq_ev _ c') (by simp)
-theorem mem_upper_iff (finalCost : IsNilpotentCube s.H.L c) : Upper s.H.L (coe_coeff_ne_zero s) (coe_coeff_ne_zero s - c) ↔ adjointProjector s.H (-s.μ) ℂ * negProj (scaling_zero_iff_components s.H.L c) = negProj (scaling_zero_iff_components s.H.L c) ∧
-    adjointProjector s.H s.μ ℂ * posProj (scaling_zero_iff_components s.H.L c) = adjointProjector s.H s.μ ℂ := by
-  have pp : ∀ {c}, IsNilpotentCube s.H.L c → ∀ v, Upper s.H.L c (negProj (scaling_zero_iff_components s.H.L c) *ᵥ v) := fun {c} h v => by
+theorem mem_upper_iff (finalCost : IsNilpotentCube s.H.L c) : Upper s.H.L (scaledGradingVec s) (scaledGradingVec s - c) ↔ adjointProjector s.H (-s.μ) ℂ * negProj (iSmulAd s.H.L c) = negProj (iSmulAd s.H.L c) ∧
+    adjointProjector s.H s.μ ℂ * posProj (iSmulAd s.H.L c) = adjointProjector s.H s.μ ℂ := by
+  have pp : ∀ {c}, IsNilpotentCube s.H.L c → ∀ v, Upper s.H.L c (negProj (iSmulAd s.H.L c) *ᵥ v) := fun {c} h v => by
     rw [Upper, mulVec_mulVec]
     refine congrArg (· *ᵥ v) ?_
     unfold IsNilpotentCube at h
@@ -50,14 +50,14 @@ theorem mem_upper_iff (finalCost : IsNilpotentCube s.H.L c) : Upper s.H.L (coe_c
     fun ⟨a, b⟩ => ?_⟩
   have a' := lowerProj_absorb_iff_upperProj.1 a
   have b' := lowerProj_absorb_iff_upperProj.2 b
-  have e : ad s.H.L ℂ (I • (coe_coeff_ne_zero s - c)) = posProj (scaling_zero_iff_components s.H.L (coe_coeff_ne_zero s)) - posProj (scaling_zero_iff_components s.H.L c) + (negProj (scaling_zero_iff_components s.H.L c) - negProj (scaling_zero_iff_components s.H.L (coe_coeff_ne_zero s))) := by
-    rw [ad_smul, ad_sub, smul_sub, ← scaling_zero_iff_components, ← scaling_zero_iff_components]
+  have e : ad s.H.L ℂ (I • (scaledGradingVec s - c)) = posProj (iSmulAd s.H.L (scaledGradingVec s)) - posProj (iSmulAd s.H.L c) + (negProj (iSmulAd s.H.L c) - negProj (iSmulAd s.H.L (scaledGradingVec s))) := by
+    rw [ad_smul, ad_sub, smul_sub, ← iSmulAd, ← iSmulAd]
     simp only [negProj, posProj]
     module
   rw [projector_scaling_spec.2.1] at a b' e
   rw [projector_scaling_spec.2.2] at a' b e
   have w := fun i => abs_le.1 ((hRelation3 s).w i)
-  suffices k : SubFamily s.H {v | 1 ≤ v ⬝ᵥ s.μ} (ad s.H.L ℂ (I • (coe_coeff_ne_zero s - c))) from upper_iff_projection_fixed.2 (projector_mulVec_of_supported (Λ := ⊤) fun i n => ⟨by
+  suffices k : SubFamily s.H {v | 1 ≤ v ⬝ᵥ s.μ} (ad s.H.L ℂ (I • (scaledGradingVec s - c))) from upper_iff_projection_fixed.2 (projector_mulVec_of_supported (Λ := ⊤) fun i n => ⟨by
     have : 1 ≤ s.H.wt i ⬝ᵥ s.μ := (hRelation3 s).weightDifference k i (mul_ne_zero I_ne_zero n)
     have := w i
     rw [dotProduct_neg]; omega, trivial⟩)
@@ -65,19 +65,19 @@ theorem mem_upper_iff (finalCost : IsNilpotentCube s.H.L c) : Upper s.H.L (coe_c
   refine SubFamily.add (fun i j n => ?_) fun i j n => ?_
   · have h1 := Matrix.ext_iff.2 ((sub_mul _ _ _).trans (congrArg₂ (· - ·) SubmoduleModel a')) i j
     have h2 := Matrix.ext_iff.2 ((mul_sub _ _ _).trans ((congrArg₂ (· - ·) SubmoduleModel b).trans (sub_self _))) i j
-    generalize adjointProjector s.H s.μ ℂ - posProj (scaling_zero_iff_components s.H.L c) = X at n h1 h2
+    generalize adjointProjector s.H s.μ ℂ - posProj (iSmulAd s.H.L c) = X at n h1 h2
     simp only [adjointProjector, mul_diagonal, diagonal_mul, Matrix.zero_apply] at h1 h2
     have := w i
     rw [Set.mem_setOf, sub_dotProduct]
     split_ifs at h1 h2 <;> first | omega | simp_all
   · have h1 := Matrix.ext_iff.2 ((mul_sub _ _ _).trans (congrArg₂ (· - ·) a SubmoduleModel)) i j
     have h2 := Matrix.ext_iff.2 ((sub_mul _ _ _).trans ((congrArg₂ (· - ·) b' SubmoduleModel).trans (sub_self _))) i j
-    generalize negProj (scaling_zero_iff_components s.H.L c) - adjointProjector s.H (-s.μ) ℂ = X at n h1 h2
+    generalize negProj (iSmulAd s.H.L c) - adjointProjector s.H (-s.μ) ℂ = X at n h1 h2
     simp only [adjointProjector, mul_diagonal, diagonal_mul, Matrix.zero_apply, dotProduct_neg] at h1 h2
     have := w j
     rw [Set.mem_setOf, sub_dotProduct]
     split_ifs at h1 h2 <;> first | omega | simp_all
-theorem weightTriangular_iff_upper (a : harm s.H.L q) (e : q * q' = 1) : isWeightTriangular s.H s.μ q ↔ Upper s.H.L (coe_coeff_ne_zero s) (coe_coeff_ne_zero s - q *ᵥ coe_coeff_ne_zero s) := by
+theorem weightTriangular_iff_upper (a : harm s.H.L q) (e : q * q' = 1) : isWeightTriangular s.H s.μ q ↔ Upper s.H.L (scaledGradingVec s) (scaledGradingVec s - q *ᵥ scaledGradingVec s) := by
   have e' := mul_eq_one_comm.1 e
   rw [mem_upper_iff (a.finalCost e projector_scaling_spec.1), a.scaling_zero_iff_components e, negProj_conj e', posProj_conj e', projector_scaling_spec.2.1, projector_scaling_spec.2.2, (hRelation3 s).lowerTriangular_iff_projector]
   exact ⟨fun ⟨h, k⟩ => ⟨by rw [← mul_assoc, k], by rw [← mul_assoc, ← mul_assoc, h, mul_assoc, e, mul_one]⟩, fun ⟨h, k⟩ =>
@@ -123,19 +123,19 @@ theorem isFormula_set_eq (m : y ∈ D.X) : S *ᵥ E *ᵥ permutationTags y = per
     rw [h.haStep, ← h.as, eq_comm, ← sub_eq_zero, ← mulVec_sub]
     exact (h.ker _).1 (by rw [mulVec_sub, h.e_mul_s_mul, sub_self]) y m : ad D.L ℂ (S *ᵥ E *ᵥ permutationTags y) = ad D.L ℂ (permutationTags y)), sub_self,
     mul_zero, trace_zero])
-theorem mul_scaling_components_comm (a v : Vec2 D.n ℂ) : E *ᵥ negProj (scaling_zero_iff_components D.L a) *ᵥ v = negProj (scaling_zero_iff_components s.H.L (E *ᵥ a)) *ᵥ E *ᵥ v ∧
-    E *ᵥ posProj (scaling_zero_iff_components D.L a) *ᵥ v = posProj (scaling_zero_iff_components s.H.L (E *ᵥ a)) *ᵥ E *ᵥ v := by
-  simp only [negProj, posProj, scaling_zero_iff_components, smul_mulVec, sub_mulVec, add_mulVec, ← mulVec_mulVec, mulVec_smul, mulVec_sub, mulVec_add,
+theorem mul_scaling_components_comm (a v : Vec2 D.n ℂ) : E *ᵥ negProj (iSmulAd D.L a) *ᵥ v = negProj (iSmulAd s.H.L (E *ᵥ a)) *ᵥ E *ᵥ v ∧
+    E *ᵥ posProj (iSmulAd D.L a) *ᵥ v = posProj (iSmulAd s.H.L (E *ᵥ a)) *ᵥ E *ᵥ v := by
+  simp only [negProj, posProj, iSmulAd, smul_mulVec, sub_mulVec, add_mulVec, ← mulVec_mulVec, mulVec_smul, mulVec_sub, mulVec_add,
     h.ad_intertwine3, and_self]
-theorem projections_mulVec_intertwine (y : Vec2 D.n ℝ) : negProj (scaling_zero_iff_components s.H.L (E *ᵥ permutationTags y)) * E = E * D.bracket2 y ∧ posProj (scaling_zero_iff_components s.H.L (E *ᵥ permutationTags y)) * E = E * D.pm y := by
+theorem projections_mulVec_intertwine (y : Vec2 D.n ℝ) : negProj (iSmulAd s.H.L (E *ᵥ permutationTags y)) * E = E * D.bracket2 y ∧ posProj (iSmulAd s.H.L (E *ᵥ permutationTags y)) * E = E * D.pm y := by
   simp only [ext_iff_mulVec, ← mulVec_mulVec, upperProj_eq, pm_eq_lowerProj, h.mul_scaling_components_comm, implies_true, and_self]
-theorem section_intertwines_projections (a : Vec2 D.n ℂ) (z : Vec2 s.s.N ℂ) : negProj (scaling_zero_iff_components D.L a) *ᵥ S *ᵥ z = S *ᵥ negProj (scaling_zero_iff_components s.H.L (E *ᵥ a)) *ᵥ z ∧
-    posProj (scaling_zero_iff_components D.L a) *ᵥ S *ᵥ z = S *ᵥ posProj (scaling_zero_iff_components s.H.L (E *ᵥ a)) *ᵥ z := by
-  simp only [negProj, posProj, scaling_zero_iff_components, smul_mulVec, sub_mulVec, add_mulVec, ← mulVec_mulVec, mulVec_smul, mulVec_sub, mulVec_add,
+theorem section_intertwines_projections (a : Vec2 D.n ℂ) (z : Vec2 s.s.N ℂ) : negProj (iSmulAd D.L a) *ᵥ S *ᵥ z = S *ᵥ negProj (iSmulAd s.H.L (E *ᵥ a)) *ᵥ z ∧
+    posProj (iSmulAd D.L a) *ᵥ S *ᵥ z = S *ᵥ posProj (iSmulAd s.H.L (E *ᵥ a)) *ᵥ z := by
+  simp only [negProj, posProj, iSmulAd, smul_mulVec, sub_mulVec, add_mulVec, ← mulVec_mulVec, mulVec_smul, mulVec_sub, mulVec_add,
     h.as, and_self]
 theorem finalCost (m : y ∈ D.X) : IsNilpotentCube s.H.L (E *ᵥ permutationTags y) := ext_iff_mulVec.2 fun z => by
   have := congrArg (E *ᵥ · *ᵥ S *ᵥ z) (tripotent_of_mem_period (connectedComponentIn_subset _ _ m) : IsNilpotentCube D.L (permutationTags y))
-  simpa only [scaling_zero_iff_components, smul_mulVec, ← mulVec_mulVec, mulVec_smul, h.ad_intertwine3, h.e_mul_s_mul] using this
+  simpa only [iSmulAd, smul_mulVec, ← mulVec_mulVec, mulVec_smul, h.ad_intertwine3, h.e_mul_s_mul] using this
 theorem isAut_unipotent_real (a : harm s.H.L q) (e : q * q' = 1) : coefficientSpace (q * E) (S * q') := by
   refine ⟨fun z => ?_, fun b v => ?_, fun b z => ?_, fun v => ?_⟩
   · rw [← mulVec_mulVec, ← mulVec_mulVec, h.e_mul_s_mul, mulVec_mulVec, e, one_mulVec]
@@ -145,12 +145,12 @@ theorem isAut_unipotent_real (a : harm s.H.L q) (e : q * q' = 1) : coefficientSp
   · rw [← h.ker, ← mulVec_mulVec]
     exact map_eq_zero_iff q.mulVecLin (mulVec_injective_iff_isUnit.2 (IsUnit.of_mul_eq_one _ e))
 end coefficientSpace
-theorem frame_iff_exists_section (m : y ∈ D.X) : normProduct.Frame s.s y E ↔ (∃ S, coefficientSpace E S) ∧ Upper s.H.L (coe_coeff_ne_zero s) (coe_coeff_ne_zero s - E *ᵥ permutationTags y) := by
+theorem frame_iff_exists_section (m : y ∈ D.X) : normProduct.Frame s.s y E ↔ (∃ S, coefficientSpace E S) ∧ Upper s.H.L (scaledGradingVec s) (scaledGradingVec s - E *ᵥ permutationTags y) := by
   have hNegMuIffWeightTwo : ∀ a, s.H.wt a ⬝ᵥ -s.μ = -1 ↔ s.s.w a = 2 := fun a => by
     have := s.hH.2.2 a; rw [dotProduct_neg, Fin.ext_iff, Fin.val_two]; omega
   have hMuIffWeightZero : ∀ a, s.H.wt a ⬝ᵥ s.μ = -1 ↔ s.s.w a = 0 := fun a => by
     have := s.hH.2.2 a; rw [Fin.ext_iff, Fin.val_zero]; omega
-  have k : ∀ S, coefficientSpace E S → (Upper s.H.L (coe_coeff_ne_zero s) (coe_coeff_ne_zero s - E *ᵥ permutationTags y) ↔
+  have k : ∀ S, coefficientSpace E S → (Upper s.H.L (scaledGradingVec s) (scaledGradingVec s - E *ᵥ permutationTags y) ↔
       ∀ a, (s.s.w a ≠ 2 → E a ᵥ* D.bracket2 y = 0) ∧ (s.s.w a = 0 → E a ᵥ* D.pm y = E a)) := fun S h => by
     have c : ∀ P Q : SquareMatrix s.s.N ℂ, P * E = Q * E ↔ P = Q := fun P Q => ⟨fun e => ext_iff_mulVec.2 fun z => by
       rw [← h.e_mul_s_mul z, mulVec_mulVec (S *ᵥ z), e, mulVec_mulVec (S *ᵥ z)], fun e => by rw [e]⟩
@@ -187,7 +187,7 @@ theorem coefficientSpace.lift_isAutomorphism (h : coefficientSpace E S) (a : har
   simp only [← mulVec_mulVec, lift_mulVec, ad_add, ad_sub, add_mulVec, sub_mulVec, mulVec_add, mulVec_sub, h.as, h.haStep, h.ad_intertwine3,
     h.e_mul_s_mul, a.monoElt]
   abel
-theorem coefficientSpace.frame_iff_lift_rel (h : coefficientSpace E S) (f : Upper s.H.L (coe_coeff_ne_zero s) (coe_coeff_ne_zero s - E *ᵥ permutationTags y)) (m : y ∈ D.X) (a : harm s.H.L q) (e : q * q' = 1) :
+theorem coefficientSpace.frame_iff_lift_rel (h : coefficientSpace E S) (f : Upper s.H.L (scaledGradingVec s) (scaledGradingVec s - E *ᵥ permutationTags y)) (m : y ∈ D.X) (a : harm s.H.L q) (e : q * q' = 1) :
     x ∈ D.X ∧ normProduct.Frame s.s x (q' * E) ↔ N.movesTo D (lift E S q) y x := and_congr_right fun k => by
   have e' := mul_eq_one_comm.1 e
   have h' := h.isAut_unipotent_real (a.inv2 e) e'

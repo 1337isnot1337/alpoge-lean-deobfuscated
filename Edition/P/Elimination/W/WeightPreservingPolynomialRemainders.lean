@@ -1,6 +1,6 @@
 /- Reading edition
-Reduces monomials by weight induction and combines their remainders to obtain a congruent
-polynomial with bounded exponents and the original weight bound.
+Proves WeightedBoxRemainder by u-weight induction. For G with pure-power leads and
+combined weight at most g, F reduces mod G to exponents below a with its weight bound.
 -/
 
 import P.Elimination.W.WeightedPolynomialEliminationPrinciples
@@ -57,33 +57,33 @@ private lemma zero_has_weighted_remainder : HasWeightedRemainder w u a G y 0 :=
 private lemma HasWeightedRemainder.add {F F' : MvPolynomial φ (Polynomial (MvPolynomial σ K))}
     (hF : HasWeightedRemainder w u a G y F) (hF' : HasWeightedRemainder w u a G y F') : HasWeightedRemainder w u a G y (F + F') := by
   classical
-  obtain ⟨R, hR, hRRep2, hRProperty⟩ := hF
-  obtain ⟨R', hR', hRemainder, hControl⟩ := hF'
-  refine ⟨R + R', fun β hβ => ?_, ?_, combined_weight_bound_add hRProperty hControl⟩
+  obtain ⟨R, hR, hSubMem, hRWeight⟩ := hF
+  obtain ⟨R', hR', hSubMem2, hRWeight2⟩ := hF'
+  refine ⟨R + R', fun β hβ => ?_, ?_, combined_weight_bound_add hRWeight hRWeight2⟩
   · rcases Finset.mem_union.mp (MvPolynomial.support_add hβ) with hβ | hβ
     exacts [hR β hβ, hR' β hβ]
   · rw [add_sub_add_comm]
-    exact add_mem hRRep2 hRemainder
+    exact add_mem hSubMem hSubMem2
 
 private lemma HasWeightedRemainder.neg2 {F : MvPolynomial φ (Polynomial (MvPolynomial σ K))}
     (hF : HasWeightedRemainder w u a G y F) : HasWeightedRemainder w u a G y (-F) := by
-  obtain ⟨R, hR, hRRep2, hRProperty⟩ := hF
-  refine ⟨-R, fun β hβ => hR β (by rwa [support_neg] at hβ), ?_, combined_weight_bound_neg hRProperty⟩
+  obtain ⟨R, hR, hSubMem, hRWeight⟩ := hF
+  refine ⟨-R, fun β hβ => hR β (by rwa [support_neg] at hβ), ?_, combined_weight_bound_neg hRWeight⟩
   rw [neg_sub_neg, ← neg_sub]
-  exact neg_mem hRRep2
+  exact neg_mem hSubMem
 
 private lemma HasWeightedRemainder.of_sub_mem_ideal {F F' : MvPolynomial φ (Polynomial (MvPolynomial σ K))}
     (hF' : HasWeightedRemainder w u a G y F') (h : F - F' ∈ Ideal.span (Set.range G)) : HasWeightedRemainder w u a G y F := by
-  obtain ⟨R, hR, hRRep2, hRProperty⟩ := hF'
-  refine ⟨R, hR, ?_, hRProperty⟩
+  obtain ⟨R, hR, hSubMem, hRWeight⟩ := hF'
+  refine ⟨R, hR, ?_, hRWeight⟩
   rw [← sub_add_sub_cancel F F' R]
-  exact add_mem h hRRep2
+  exact add_mem h hSubMem
 
 private lemma sum_has_weighted_remainder {ι : Type} (s : Finset ι) (F : ι → MvPolynomial φ (Polynomial (MvPolynomial σ K)))
     (hF : ∀ i ∈ s, HasWeightedRemainder w u a G y (F i)) : HasWeightedRemainder w u a G y (∑ i ∈ s, F i) :=
   Finset.sum_induction _ _ (fun _ _ => HasWeightedRemainder.add) zero_has_weighted_remainder hF
 
-private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePowerLeads u a g G) (hComponentCondition : ∀ v,
+private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePowerLeads u a g G) (hGWeight : ∀ v,
     HasCombinedWeightBound w u (G v) g)
     (n : ℕ) : ∀ (β : φ →₀ ℕ) (c : Polynomial (MvPolynomial σ K)), weight u β = n →
       (∀ i, ∀ m ∈ (c.coeff i).support, weight w m + weight u β ≤ y) → HasWeightedRemainder w u a G y (monomial β c) := by
@@ -97,7 +97,7 @@ private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePow
     exact hBetaLt3
   push Not at hBetaLt3
   obtain ⟨v, hALeBeta⟩ := hBetaLt3
-  obtain ⟨hav, hCoeffWeight⟩ := hG.2 v
+  obtain ⟨hav, hTailWeight⟩ := hG.2 v
   set β' := β - Finsupp.single v (a v)
   have hβ : β = β' + Finsupp.single v (a v) := (tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hALeBeta)).symm
   have hWeightEq : weight u β = weight u β' + g := by
@@ -108,7 +108,7 @@ private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePow
       ← hβ, sub_sub_cancel]
   have hsum : HasWeightedRemainder w u a G y (∑ γ ∈ H.support, monomial (β' + γ) (c * H.coeff γ)) := by
     refine sum_has_weighted_remainder _ _ fun γ hγ => ?_
-    have hGammaWeight := hCoeffWeight γ hγ
+    have hGammaWeight := hTailWeight γ hγ
     have hSingleNeGamma : Finsupp.single v (a v) ≠ γ := by
       rintro rfl
       rw [weight_single, smul_eq_mul, hav] at hGammaWeight
@@ -120,7 +120,7 @@ private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePow
       omega
     obtain ⟨j, k, m₁, hm₁, m₂, hm₂, rfl⟩ := support_mul_coeff_decomposition hm
     have h₁ := hc j m₁ hm₁
-    have h₂ := hComponentCondition v γ k m₂ (hCoeffEq ▸ hm₂)
+    have h₂ := hGWeight v γ k m₂ (hCoeffEq ▸ hm₂)
     rw [map_add, map_add]
     omega
   rw [hsplit]
@@ -129,10 +129,10 @@ private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePow
   exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨v, rfl⟩)
 
 theorem weightedRemainderBound : WeightedBoxRemainder := by
-  intro σ φ K _ _ w u a g y G F hG hComponentCondition hF
+  intro σ φ K _ _ w u a g y G F hG hGWeight hF
   classical
   rw [as_sum F]
-  exact sum_has_weighted_remainder _ _ fun β _ => monomial_has_weighted_remainder hG hComponentCondition _ β
+  exact sum_has_weighted_remainder _ _ fun β _ => monomial_has_weighted_remainder hG hGWeight _ β
       _ rfl fun i m hm => hF β i m hm
 
 end ArithmeticCore.PolynomialElimination

@@ -2,6 +2,7 @@
 Extends multihomogeneous addition relations from geometric points to ring-valued points
 and uses separation of projected fibers to obtain locally regular representations of
 integral fractions on cones.
+Warning: `hWSpec19`, `hNear9`, `hInCone4`, `hMulVec8` and `t2` each carry different meanings in different proofs below. Read each from its binder, not from the name.
 -/
 
 import P.ExplicitBounds.G.GaloisDescentOfAlgebraicHomomorphisms
@@ -148,7 +149,7 @@ theorem addition_relation_base_change_finite {I : Type} [Finite I] (c : Projecti
     · have := MonObj.comp_mul (overPointOfBaseChange t ha s hs) a b
       rw [h1, h2] at this
       exact congrArg CommaMorphism.left this
-  choose j hMem177 hSum8 hEq86 using hy
+  choose j hChartMem hSum8 hCoordsEq using hy
   obtain ⟨z, hz⟩ :=
     exists_section_eval_coordinates (V := ⨅ i, f i ⁻¹ᵁ c.U (j i)) c t f j (fun i => iInf_le _ i) p
   have z0 : z = 0 := section_zero_of_rational_values t fun s hs hV => by
@@ -177,14 +178,14 @@ theorem addition_relation_base_change_finite {I : Type} [Finite I] (c : Projecti
     (Over.OverMorphism.ext ((pullback.lift_fst_assoc _ _ _ _).trans (quotient_local_point_fst _ _ _)))
     (Over.OverMorphism.ext ((pullback.lift_snd_assoc _ _ _ _).trans (quotient_local_point_fst _ _ _)))
   have hV : ⊤ ≤ s ⁻¹ᵁ ⨅ i, f i ⁻¹ᵁ c.U (j i) := fun w hw => by
-    have : ∀ i, s w ∈ f i ⁻¹ᵁ c.U (j i) := fun i => (k i ▸ hMem177 i) hw
+    have : ∀ i, s w ∈ f i ⁻¹ᵁ c.U (j i) := fun i => (k i ▸ hChartMem i) hw
     change s w ∈ ((⨅ i, f i ⁻¹ᵁ c.U (j i) : (pullback u u).Opens) : Set _)
     rw [TopologicalSpace.Opens.coe_iInf]
     exact Set.mem_iInter.2 this
   have v := hz R e s hs hV
   rw [z0, section_value_eq_hom hV, map_zero] at v
   simp only [k] at v
-  rw [show (fun s : Σ _ : Fin 3, I => y s.1 s.2) = _ from funext fun s => hEq86 s.1 s.2,
+  rw [show (fun s : Σ _ : Fin 3, I => y s.1 s.2) = _ from funext fun s => hCoordsEq s.1 s.2,
     eval2_scale_by_variable_group e hp fun i => y i (j i), ← v, mul_zero]
 
 theorem addition_relation_base_change (c : ProjectiveCoordinateCover A.X ι) {x : AlgebraicPoints2 A → ι →
@@ -212,15 +213,15 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensiona
   [Fintype ι] {U : Set E} {g : E → ι → ℂ}
 
 omit [NormedSpace ℂ E] [FiniteDimensional ℂ E] in
-theorem is_closed_cone_of_compact2 {K : Set E} (hK : IsCompact K) (hContinuous18 : ContinuousOn g K)
+theorem is_closed_cone_of_compact2 {K : Set E} (hK : IsCompact K) (hContinuousOn : ContinuousOn g K)
     (ne : ∀ k ∈ K, g k ≠ 0) :
     IsClosed (coneSet K g) := by
-  obtain ⟨m, m0, hm⟩ := hK.exists_forall_le' hContinuous18.norm (a := 0) fun k hk => norm_pos_iff.2 (ne k hk)
+  obtain ⟨m, m0, hm⟩ := hK.exists_forall_le' hContinuousOn.norm (a := 0) fun k hk => norm_pos_iff.2 (ne k hk)
   refine isClosed_of_closure_subset fun v hvClosure => ?_
   have cp : IsCompact ((fun w : ℂ × E => w.1 • g w.2) ''
       Metric.closedBall 0 ((‖v‖ + 1) / m) ×ˢ K) :=
     ((isCompact_closedBall _ _).prod hK).image_of_continuousOn
-      (continuousOn_fst.smul (hContinuous18.comp continuousOn_snd fun _ hw => hw.2))
+      (continuousOn_fst.smul (hContinuousOn.comp continuousOn_snd fun _ hw => hw.2))
   obtain ⟨w, hw, rfl⟩ := closure_minimal (t := (fun w : ℂ × E => w.1 • g w.2) ''
     Metric.closedBall 0 ((‖v‖ + 1) / m) ×ˢ K) (by
       rintro _ ⟨hz, k, hk, c, rfl⟩
@@ -300,8 +301,8 @@ theorem eventually_uniform_fiber_separation (h : AnalyticConeFamily U g)
     (h₁ : hasLocalProjectiveLifts U fun _ : Unit => g) {u₀ : E} (hu : u₀ ∈ U) {κ : Type}
     [Fintype κ] (L : (ι → ℂ) →L[ℂ] κ → ℂ) {Γ : (ℂ × E) ≃L[ℂ] κ → ℂ}
     (hStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L (w.1 • g w.2)) (Γ : ℂ × E →L[ℂ] _) (1, u₀))
-    (k : MvPolynomial ι ℂ) {Q : ι → Polynomial (MvPolynomial κ ℂ)} (hMonic80 : ∀ i, (Q i).Monic)
-    (hRoots20 : ∀ i, ∀ z ∈ coneSet U g, (Q i).eval₂ (eval (L z)) (z i) = 0)
+    (k : MvPolynomial ι ℂ) {Q : ι → Polynomial (MvPolynomial κ ℂ)} (hMonic : ∀ i, (Q i).Monic)
+    (hRoots : ∀ i, ∀ z ∈ coneSet U g, (Q i).eval₂ (eval (L z)) (z i) = 0)
     (t2 : ∀ z ∈ coneSet U g, L z = L (g u₀) → z ≠ g u₀ → eval z k ≠ eval (g u₀) k) :
     ∃ δ > 0, ∀ᶠ w : ℂ × E in 𝓝 (1, u₀), ∀ z ∈ coneSet U g, L z = L (w.1 • g w.2) →
       eval z k ≠ eval (w.1 • g w.2) k → δ ≤ ‖eval (w.1 • g w.2) k - eval z k‖ := by
@@ -311,35 +312,35 @@ theorem eventually_uniform_fiber_separation (h : AnalyticConeFamily U g)
     hStrictDeriv.eventually_left_inverse)
   have hContinuous := L.continuous
   have cp : IsCompact ((coneSet U g ∩ L ⁻¹' Metric.closedBall (L (g u₀)) 1) \ W) := by
-    choose C hC using fun i => exists_root_bound_monic_near (hMonic80 i) (L (g u₀))
+    choose C hC using fun i => exists_root_bound_monic_near (hMonic i) (L (g u₀))
     exact ((isCompact_univ_pi fun i => isCompact_closedBall (0 : ℂ) (C i)).of_isClosed_subset
       ((isClosed_coneSet h).inter (Metric.isClosed_closedBall.preimage hContinuous)) fun z hz i _ =>
-        mem_closedBall_zero_iff.2 (hC i _ hz.2 _ (hRoots20 i z hz.1))).diff hWMem
+        mem_closedBall_zero_iff.2 (hC i _ hz.2 _ (hRoots i z hz.1))).diff hWMem
   obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1
     (cp.image (hContinuous.prodMk (MvPolynomial.continuous_eval k))).isClosed.isOpen_compl
     (L (g u₀), eval (g u₀) k) (by
       rintro ⟨z, hz, e⟩
       exact t2 z hz.1.1 (congrArg Prod.fst e) (fun c => hz.2 (c ▸ hWSubset)) (congrArg Prod.snd e))
-  have hTendsto23 : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
+  have hTendstoSmul : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
     simpa using (analyticAt_smul_family h (w := (1, u₀)) hu).continuousAt.tendsto
   refine ⟨_, half_pos ε0, ?_⟩
-  filter_upwards [hStrictDeriv.eventually_left_inverse, ((hContinuous.tendsto _).comp hTendsto23).eventually
+  filter_upwards [hStrictDeriv.eventually_left_inverse, ((hContinuous.tendsto _).comp hTendstoSmul).eventually
     (Metric.ball_mem_nhds _ (lt_min ε0 one_pos)),
-    (((MvPolynomial.continuous_eval k).tendsto _).comp hTendsto23).eventually
-      (Metric.ball_mem_nhds _ (half_pos ε0))] with w hNear9 hDist25 hDistSmall2 z hInCone4 hMulVec8 hr
+    (((MvPolynomial.continuous_eval k).tendsto _).comp hTendstoSmul).eventually
+      (Metric.ball_mem_nhds _ (half_pos ε0))] with w hNear9 hDistLt hDistSmall z hInCone4 hMulVec8 hr
   have hzNotMemW : z ∉ W := fun c => by
     obtain ⟨w', a1, a2⟩ := hWOpen z c hInCone4
     have a3 : hStrictDeriv.localInverse _ _ _ (L (w'.1 • g w'.2)) = w' := a1
     rw [a2, hMulVec8, hNear9] at a3
     exact hr (by rw [← a2, a3])
   by_contra c
-  replace hDist25 : dist (L (w.1 • g w.2)) (L (g u₀)) < min ε 1 := hDist25
-  rw [lt_min_iff, ← hMulVec8] at hDist25
-  refine hε (a := (L z, eval z k)) ?_ ⟨z, ⟨⟨hInCone4, hDist25.2.le⟩, hzNotMemW⟩, rfl⟩
+  replace hDistLt : dist (L (w.1 • g w.2)) (L (g u₀)) < min ε 1 := hDistLt
+  rw [lt_min_iff, ← hMulVec8] at hDistLt
+  refine hε (a := (L z, eval z k)) ?_ ⟨z, ⟨⟨hInCone4, hDistLt.2.le⟩, hzNotMemW⟩, rfl⟩
   rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff]
-  refine ⟨hDist25.1, (dist_triangle_left _ _ (eval (w.1 • g w.2) k)).trans_lt ?_⟩
+  refine ⟨hDistLt.1, (dist_triangle_left _ _ (eval (w.1 • g w.2) k)).trans_lt ?_⟩
   rw [← add_halves ε]
-  exact add_lt_add ((dist_eq_norm _ _).trans_lt (not_le.1 c)) hDistSmall2
+  exact add_lt_add ((dist_eq_norm _ _).trans_lt (not_le.1 c)) hDistSmall
 
 set_option maxHeartbeats 600000 in
 theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
@@ -359,7 +360,7 @@ theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
   classical
   have := FiniteDimensional.complete ℂ E
   obtain ⟨L, L1, L2⟩ := exists_integral_tangent_projection h hu
-  choose Q hMonic80 IsGoodPlace2 using L2
+  choose Q hMonic IsGoodPlace2 using L2
   let y : Fin (Module.finrank ℂ E + 1) → MvPolynomial ι ℂ := fun i => ∑ l, C (L i l) * X l
   have hEvalMulVec : ∀ z P, eval z (aeval y P) = eval (L.mulVec z) P := fun z P => by
     rw [eval_aeval_eq_eval_comp7]
@@ -431,7 +432,7 @@ theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
       exact isIntegral_algebraMap
     | add p q hp hq => exact map_add π p q ▸ hp.add hq
     | mul_X p i hp =>
-      refine map_mul π p _ ▸ hp.mul ⟨Q i, hMonic80 i, (hPolyProp _ _).symm.trans ((z0 _).2 ((hI _).2 ?_))⟩
+      refine map_mul π p _ ▸ hp.mul ⟨Q i, hMonic i, (hPolyProp _ _).symm.trans ((z0 _).2 ((hI _).2 ?_))⟩
       rintro _ ⟨u, hu, c, rfl⟩
       rw [ey', eval_X]
       exact IsGoodPlace2 i u hu c⟩
@@ -441,14 +442,14 @@ theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
   have : Module.Finite (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ) R :=
     Algebra.IsIntegral.finite
 
-  have hRoots20 : ∀ i, ∀ z ∈ coneSet U g, (Q i).eval₂ (eval (L.mulVec z)) (z i) = 0 := by
+  have hRoots : ∀ i, ∀ z ∈ coneSet U g, (Q i).eval₂ (eval (L.mulVec z)) (z i) = 0 := by
     rintro i _ ⟨u, hu, c, rfl⟩
     exact IsGoodPlace2 i u hu c
   have fin : {z ∈ coneSet U g | L.mulVec z = L.mulVec (g u₀) ∧ z ≠ g u₀}.Finite :=
     (Set.Finite.pi' fun i =>
       (((Q i).map (eval (L.mulVec (g u₀)))).roots.toFinset).finite_toSet).subset
-      fun z hz i => Multiset.mem_toFinset.2 ((Polynomial.mem_roots ((hMonic80 _).map _).ne_zero).2
-        ((Polynomial.eval_map _ _).trans (hz.2.1 ▸ hRoots20 i z hz.1)))
+      fun z hz i => Multiset.mem_toFinset.2 ((Polynomial.mem_roots ((hMonic _).map _).ne_zero).2
+        ((Polynomial.eval_map _ _).trans (hz.2.1 ▸ hRoots i z hz.1)))
   choose i hi using fun z : fin.toFinset => Function.ne_iff.1 (fin.mem_toFinset.1 z.2).2.2.symm
   obtain ⟨s, s1, s2⟩ : ∃ s : MvPolynomial ι ℂ, eval (g u₀) s ≠ 0 ∧ ∀ z : fin.toFinset,
     eval z s = 0 :=
@@ -490,16 +491,16 @@ theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
   obtain ⟨D, hDegPos, sp⟩ :=
     exists_discriminant_separable_specialization (minpoly.monic int) (minpoly.irreducible int)
   obtain ⟨δ, δ0, hδ⟩ :=
-    eventually_uniform_fiber_separation h h₁ hu linearMapCLM hStrictDeriv k hMonic80 hRoots20 fun z hInCone4 hMulVec8 hzBound =>
+    eventually_uniform_fiber_separation h h₁ hu linearMapCLM hStrictDeriv k hMonic hRoots fun z hInCone4 hMulVec8 hzBound =>
     t2 ⟨z, fin.mem_toFinset.2 ⟨hInCone4, hMulVec8, hzBound⟩⟩
-  have hTendsto23 : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
+  have hTendstoSmul : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
     simpa using hDerivAt.continuousAt.tendsto
   rw [ey']
   refine derivative_ne_zero_of_separated_roots (η := fun w : ℂ × E =>
     L.mulVec (w.1 • g w.2))
     (t := fun w => eval (w.1 • g w.2) k) (p := (L.mulVec (g u₀), eval (g u₀) k)) (minpoly.monic int)
-    (((linearMapCLM.continuous.tendsto _).comp hTendsto23).prodMk_nhds
-      (((MvPolynomial.continuous_eval k).tendsto _).comp hTendsto23)) δ0
+    (((linearMapCLM.continuous.tendsto _).comp hTendstoSmul).prodMk_nhds
+      (((MvPolynomial.continuous_eval k).tendsto _).comp hTendstoSmul)) δ0
     (((fr D hDegPos).and_eventually (hNearU.and hδ)).mono ?_)
   rintro w ⟨hWSpec19, hNotMemRange, hNear9⟩
   refine ⟨sp _ hWSpec19, (ey' _ _ _).symm.trans (P0 _ ⟨_, hNotMemRange, _, rfl⟩), fun r hr e => ?_⟩

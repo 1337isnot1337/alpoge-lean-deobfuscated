@@ -13,7 +13,7 @@ import P.Siegel.F.FrameReductionAndEventualConstancy
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace Siegel2.Count2.hFLe3
+namespace Siegel2.Count2.LatticeCoordinateRescaling
 
 noncomputable section
 
@@ -52,7 +52,7 @@ theorem analytic_exp_comp_definable {N ℓ K : ℕ} {T : ℕ → ℝ} (hT : Modu
     isModelledFunction T S (fun m x => φ (expMap (zeta7 m + (L x.1 + ratMatrixLinearMap κ' x.2)))) := by
   classical
   let e := Fintype.equivFin {j // P j}
-  let π : Orthogonal2 ℓ :=
+  let π : PointFamilyParameters ℓ :=
     { r := K
       p := Fintype.card {j // P j}
       lam := fun m j => if P j then 0 else hIdem4 (zeta7 m j) - qs j
@@ -113,7 +113,7 @@ theorem analytic_exp_comp_definable {N ℓ K : ℕ} {T : ℕ → ℝ} (hT : Modu
     rw [expTwoPiI_add, expTwoPiI_add]
     by_cases h : P j
     · rw [dif_pos h]
-      simp only [Orthogonal2.nu2, π, Equiv.symm_apply_apply, rational_linear_map_apply]
+      simp only [PointFamilyParameters.nu2, π, Equiv.symm_apply_apply, rational_linear_map_apply]
       ring
     · rw [dif_neg h]
       simp [π, h, rational_linear_map_apply, (h1 j h).1, expTwoPiI_zero]
@@ -395,9 +395,9 @@ theorem local_form_near_constant {K : ℕ} {T : ℕ → ℝ} (hOneLeT19 : ∀ m,
         have hB : 0 ≤ ∑ j, |((μ j : ℚ) : ℝ)| * |c| := Finset.sum_nonneg fun _ _ => by positivity
         nlinarith
 
-theorem exists_subdatum_large_imaginary {K : ℕ} {T : ℕ → ℝ} (hT : ModularFiniteness.GL.baseMultiplicity T) {S : SetSequence K 0} (hSpecialLinear2 : ContainsSpecialLinear2 T S)
+theorem exists_subdatum_large_imaginary {K : ℕ} {T : ℕ → ℝ} (hT : ModularFiniteness.GL.baseMultiplicity T) {S : SetSequence K 0} (hSpecialLinear2 : EventuallyPowerLowerBound T S)
     (hMax : ModularFiniteness.GL.isLocStable T S) (hImPos8 : On2 S (fun _ x => ∀ j, 0 ≤ (x.1 j).im)) :
-    ∃ S' : SetSequence K 0, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ ∀ j : Fin K,
+    ∃ S' : SetSequence K 0, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ ∀ j : Fin K,
       (Pi.single j (1 : ℚ) : Fin K → ℚ) ∉ ModularFiniteness.GL.Loc T S →
         On2 S' (fun m x => BoxInputIndex T m < (x.1 j).im) := by
   classical
@@ -443,7 +443,7 @@ def IsLinearizable {K : ℕ} {ι L : Type} (T : ℕ → ℝ) (S : SetSequence K 
       (Q → r = ℓ → ∃ C : ℝ, ∀ᶠ m in PointCountHypotheses, ∀ E, ‖E‖ ≤ T m ^ C * ‖B m E‖)
 
 theorem exists_reduced_definable_family (M : ImportedModel) (T : ℕ → ℝ) (S : SetSequence M.K 0) (g : IntegerMatrixFamily M) (hTGrowth : ModularFiniteness.GL.baseMultiplicity T)
-    (hSpecialLinear2 : ContainsSpecialLinear2 T S) (hMax : ModularFiniteness.GL.isLocStable T S) {α β L : Type} [Fintype α] [Fintype β] [Fintype L]
+    (hSpecialLinear2 : EventuallyPowerLowerBound T S) (hMax : ModularFiniteness.GL.isLocStable T S) {α β L : Type} [Fintype α] [Fintype β] [Fintype L]
     (F : α → (Fin M.K → ℂ) → ℂ) (a : ℕ → β → α → ℂ) (𝔉 : Set (Fin M.K → ℂ)) (c : ℝ)
     (HasLocalFactorNetwork : ℕ → L → MvPolynomial (M.ι ⊕ Fin M.K) ℂ) (degBound4 : ℕ)
     (hUpperHalf : ∀ ζ ∈ 𝔉, ∀ j, 0 ≤ (ζ j).im ∧ |(ζ j).re| ≤ c)
@@ -454,7 +454,7 @@ theorem exists_reduced_definable_family (M : ImportedModel) (T : ℕ → ℝ) (S
     (Q : Prop) (hReduction44 : IsLinearizable T S HasLocalFactorNetwork Q)
     (Pm : M.ι → ℕ → MvPolynomial M.ι ℂ) (δ : ℕ) (hDegBound22 : ∀ e m, (Pm e m).totalDegree ≤ δ)
     (hPolyVanish2 : ∀ e, On2 S (fun m x => MvPolynomial.eval (hBoxCompat (g m x)) (Pm e m) = 0)) :
-    ∃ (S' : SetSequence M.K 0) (Frame2 : ReductionData2 M), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧
+    ∃ (S' : SetSequence M.K 0) (Frame2 : ReductionData2 M), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧
       D.FrameData Frame2 T S' g (ModularFiniteness.GL.Loc T S) Pm ∧
       (Q → Frame2.numRelations = Frame2.ℓ → ∃ C : ℝ, ∀ᶠ m in PointCountHypotheses, ∀ x x' : X Frame2.bigN Frame2.ℓ,
         ‖x.2 - x'.2‖ ≤ T m ^ C * (‖x.1 - x'.1‖ + ‖Frame2.h m x - Frame2.h m x'‖)) := by
@@ -611,4 +611,4 @@ theorem exists_reduced_definable_family (M : ImportedModel) (T : ℕ → ℝ) (S
 
 end
 
-end Siegel2.Count2.hFLe3
+end Siegel2.Count2.LatticeCoordinateRescaling

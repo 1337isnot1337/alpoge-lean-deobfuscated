@@ -1,7 +1,10 @@
 /- Reading edition
-States a result about coordinate vectors combining a simplex-valued variable, residue data
-modulo an auxiliary modulus, and a level vector, used in refining a projected modular
-family.
+Proves uniformity, locality, independence, and determination facts for a uniform
+triple. Given `Uniform2 (fun o => (X₀ o, D o, B' o))`, the pair of `B'` with
+`residualShiftAct (X₀ o) (D o)` is uniform. The variables `X₀`, `D`, `B'`, and
+`shiftModVector 1 (B' o) (X₀ o)` are local. The stated independence pairs hold,
+and each of the shifted pair with `X₀` and the pair of `B'` with `X₀` determines
+the other.
 -/
 
 module

@@ -42,24 +42,24 @@ theorem valuation_div_pow (P : Place5 k F) {f y : F} (hf : f ≠ 0) (hy : y ≠ 
     valuation_order_inv L P (pow_ne_zero _ hy), order_pow18 L P hy]
   ring
 
-theorem principal_divisor_apply2 {y : F} (hy : y ≠ 0) (P : Place5 k F) : isBetweenAt_of_affine k y P = P.order3 y := by
+theorem principal_divisor_apply2 {y : F} (hy : y ≠ 0) (P : Place5 k F) : principalDivisor k y P = P.order3 y := by
   have h : (Function.support fun P : Place5 k F => P.order3 y).Finite := L.finiteSupport2 k F y hy
-  unfold isBetweenAt_of_affine Divisor2.ofFunctionOrZero
+  unfold principalDivisor Divisor2.ofFunctionOrZero
   simp only [h, ↓reduceDIte]
   rfl
 
 omit L
 
 def scaledPoleDivisor (k : Type) {F : Type} [Field k] [Field F] [Algebra k F] (y : F) (c : ℕ) : Divisor2 k F :=
-  (c : ℤ) • (isBetweenAt_of_affine k y).mapRange (fun n => max 0 (-n)) (by simp)
+  (c : ℤ) • (principalDivisor k y).mapRange (fun n => max 0 (-n)) (by simp)
 
 omit [IsCurveFunctionField k F] in
 theorem scaledPoleDivisor_apply (y : F) (c : ℕ) (P : Place5 k F) :
-    scaledPoleDivisor k y c P = c * max 0 (-(isBetweenAt_of_affine k y P)) := by
+    scaledPoleDivisor k y c P = c * max 0 (-(principalDivisor k y P)) := by
   simp [scaledPoleDivisor]
 
 omit [IsCurveFunctionField k F] in
-theorem scaledPoleDivisor_degree_eq (y : F) (c : ℕ) : (scaledPoleDivisor k y c).indexWeight = c * (isBetweenAt_of_affine k y).poleDegree := by
+theorem scaledPoleDivisor_degree_eq (y : F) (c : ℕ) : (scaledPoleDivisor k y c).indexWeight = c * (principalDivisor k y).poleDegree := by
   unfold scaledPoleDivisor Divisor2.indexWeight Divisor2.poleDegree
   rw [Finsupp.sum_smul_index (by simp), Finsupp.sum_mapRange_index (by simp), Finsupp.mul_sum]
 

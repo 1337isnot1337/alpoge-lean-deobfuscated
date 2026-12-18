@@ -114,13 +114,13 @@ theorem fixes_point_of_theta_ratio_fixed {K : ComplexSubfield} [NumberField K] {
   obtain ⟨b', hb'⟩ := tr.jet_block_map_eq_top (conjugateMap B (fun z _ => h₁ z) (j b))
   obtain ⟨d, hd⟩ := k b b' hb'.symm
   obtain ⟨κ, hKappaInj, hκ⟩ := exists_common_theta_series_factor (M := M) s ((M : ℝ) • b)
-  have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * mul_vec_eq_of_cm_fixed_torsion M Ω b c := by
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
+  have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * scaledTranslatedThetaChar M Ω b c := by
+    rw [Transcendence.K.scaledTranslatedThetaChar, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
   simp only [v, s.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, mul_assoc, mul_div_mul_left _ _ hKappaInj,
-    mul_left_comm (thetaCharacteristicPhase _) (ex _), mul_div_mul_left _ _ (hBetaLe5.ex_ne_zero _), map_div₀, map_mul, phase, congrFun hd,
+    mul_left_comm (thetaCharacteristicPhase _) (ex _), mul_div_mul_left _ _ (PiIExponential.ex_ne_zero _), map_div₀, map_mul, phase, congrFun hd,
     mul_ne_zero_iff] at h₂ n₀
   obtain ⟨l, hl⟩ := ((theta_level_projective_immersion s (even_iff_two_dvd.2 (.trans (by decide) hNormOne10)) hM).4 (remaining_condition Ω b)
-    (remaining_condition Ω b')).1 ⟨_, funext fun c => mul_left_cancel₀ (show thetaCharacteristicPhase c ≠ 0 from hBetaLe5.ex_ne_zero _) (by
+    (remaining_condition Ω b')).1 ⟨_, funext fun c => mul_left_cancel₀ (show thetaCharacteristicPhase c ≠ 0 from PiIExponential.ex_ne_zero _) (by
       rw [(div_eq_iff (mul_ne_zero n₀.2.2.1 n₀.2.2.2)).1 (h₂ c).symm, div_mul_eq_mul_div, mul_div_assoc, mul_assoc,
         mul_right_comm d]
       rfl)⟩
@@ -167,7 +167,7 @@ theorem theta_ratio_representation : thetaRatioRepresentationStatement := by
     | mul_X _ c a => simpa only [map_mul, eval₂Hom_X'] using a.fun_mul (diff c)
   obtain ⟨hD, D₀⟩ := meet (diff _) ne (o.inter ((x.holomorphic W r).1.preimage T.continuous)) (dense V₀ o m)
   set D := V₀ ∩ _ ∩ _
-  let h (z) := ev (CoordinateFamily.exists_morphism_of_point_map (A := B) (u (T z))) W r
+  let h (z) := ev (CoordinateFamily.schemeHom (A := B) (u (T z))) W r
   have hh : ContinuousOn h D := (x.holomorphic W r).2.continuousOn.comp T.continuous.continuousOn fun _ k => k.1.2
   have := countable_algebraic_numbers
   have : Countable (MvPolynomial (ThetaCharacteristic A.dim M) AlgNumbers) := Cardinal.mk_le_aleph0_iff.1
@@ -188,8 +188,8 @@ theorem theta_ratio_representation : thetaRatioRepresentationStatement := by
       obtain ⟨p, q, n, a, b, c, k⟩ := exists_homogeneous_ratio_of_fixed e hz.2 (x := h z) fun τ h₁ h₂ => by
         obtain ⟨b, hb⟩ := P.surjective ((M : ℂ)⁻¹ • z)
         rw [hP] at hb
-        have k : specMap2 (τ : ℂ →+* ℂ) ≫ (j b).exists_morphism_of_point_map = (j b).exists_morphism_of_point_map :=
-          congrArg CoordinateFamily.exists_morphism_of_point_map (fixes_point_of_theta_ratio_fixed tr principal hM.ne' hNormOne10 hb h₁ hz.2 h₂)
+        have k : specMap2 (τ : ℂ →+* ℂ) ≫ (j b).schemeHom = (j b).schemeHom :=
+          congrArg CoordinateFamily.schemeHom (fixes_point_of_theta_ratio_fixed tr principal hM.ne' hNormOne10 hb h₁ hz.2 h₂)
         rw [hj, hb] at k
         exact ((SchemePointEval.top_le_preimage_and_ev_spec_map hz.1.2 (τ : ℂ →+* ℂ)).2 r).symm.trans (congrArg (ev · W r) k)
       exact ⟨⟨(p, q), ⟨n, a, b⟩, fun o => c (congrFun o z)⟩, fun _ => sub_eq_zero.2 k⟩))).inter_open_nonempty D hD D₀

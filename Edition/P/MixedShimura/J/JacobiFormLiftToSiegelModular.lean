@@ -39,7 +39,7 @@ theorem hat_of_principal_level (H : FiniteCoords) {Γ : Subgroup (SubFamily g)} 
   ⟨fun _ h => h.1, N, hPos13, fun γ p h => mem_hat_of_congruent H hN p fun i j => by rw [← topLeftBlock_one (r := r)]; exact h _ _⟩
 theorem closure_le_hat_of_dvd (H : FiniteCoords) (blockSumEmbedding : ThetaFamilyStructure g (n + 1) M 𝒯) {Γ : Subgroup (SubFamily g)} {N : ℕ}
     (hN : ∀ γ : SubFamily g, CongruentMod N γ.1 1 → γ ∈ Γ) (hNDvdM : N ∣ M) : degree_closure_realization g (n + 1) M ≤ hat H Γ (n + 1) := fun δ h =>
-  mem_hat_of_congruent H hN ((blockSumEmbedding.mem δ).1 h).1 (hMulBound6.matrix_congr_of_dvd (hNDvdM.mul_left 2)
+  mem_hat_of_congruent H hN ((blockSumEmbedding.mem δ).1 h).1 (CongruenceAndGaloisLifting.matrix_congr_of_dvd (hNDvdM.mul_left 2)
     ((blockSumEmbedding.hLiftCongr δ h).1.resolve_right fun a => n.succ_ne_zero a.1))
 
 def jacobiColumn (T : CoordinateFamily (g + (n + 1))) : Fin g → ℂ := fun i => T (Fin.castAdd _ i) (Fin.natAdd g 0)
@@ -55,7 +55,7 @@ theorem corner_pointToModel (τ : CoordinateFamily g) (V : IsPowerProductForm g 
   simp only [point2, reindex_apply, submatrix_apply, finSumFinEquiv_symm_apply_natAdd, fromBlocks_apply₂₂,
     Matrix.sub_apply, Matrix.smul_apply, Matrix.add_apply, a, b, smul_eq_mul]
   ring
-theorem exp_two_pi_i_add2 (a b : ℂ) : hIdem4 (a + b) = hIdem4 a * hIdem4 b := hMulBound6.ex_add a b
+theorem exp_two_pi_i_add2 (a b : ℂ) : hIdem4 (a + b) = hIdem4 a * hIdem4 b := CongruenceAndGaloisLifting.ex_add a b
 def fourierJacobiLift (m : ℕ) (f : CoordinateFamily g → (Fin g → ℂ) → ℂ) (T : CoordinateFamily (g + (n + 1))) : ℂ :=
   f (tau2 T) (jacobiColumn T) * hIdem4 (m * T (Fin.natAdd g 0) (Fin.natAdd g 0))
 theorem liftedForm_pointToModel (H : FiniteCoords) (f : CoordinateFamily g → (Fin g → ℂ) → ℂ) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (V : IsPowerProductForm g (n + 1) ℝ)
@@ -75,7 +75,7 @@ theorem liftedForm_action_of_decomp (H : FiniteCoords) {Γ : Subgroup (SubFamily
     {γ : SubFamily (g + (n + 1))} {γ₀ b κ} (d : IsBlockLift γ γ₀ b κ) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (V : IsPowerProductForm g (n + 1) ℝ)
     {s : CoordinateFamily (n + 1)} (hs : s.IsSymm) : fourierJacobiLift m f (act2 γ.1 (point2 τ V s)) =
       twistedJacobiFunction m f (act2 γ₀.1 τ) (toR (intToRat γ₀.1) *ᵥ fun i => V i 0) * hIdem4 (m * s 0 0) := by
-  have a := hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ
+  have a := CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ
   have hFirstColumnEq : (fun i => realMatrix (hBoxCompat b) i 0) = fun i => ((b i 0 : ℤ) : ℝ) := by funext i; simp [realMatrix, hBoxCompat]
   have e1 : (fun i => (toR (intToRat γ₀.1) * V + realMatrix (hBoxCompat b)) i 0) =
       (toR (intToRat γ₀.1) *ᵥ fun i => V i 0) + fun i => ((b i 0 : ℤ) : ℝ) := by rw [← hFirstColumnEq]; rfl
@@ -93,7 +93,7 @@ theorem liftedForm_action_of_decomp (H : FiniteCoords) {Γ : Subgroup (SubFamily
     rw [hx, symplecticPairing_antisymm (fun i => ((b i 0 : ℤ) : ℝ)), Rat.cast_intCast]; ring
   rw [H.action_on_grid_components hτ V hs d, liftedForm_pointToModel H f a _ (hs.add (complexify_isSymm (H.shift_isSymm _ _ d.hyPolar V))), e1, h.2.1 _ a _ fun i => b i 0,
     Matrix.add_apply, local_rules, Matrix.map_apply, e2, mul_comm (hIdem4 _), mul_assoc, ← exp_two_pi_i_add2, ← mul_one (hIdem4 (m * s 0 0)),
-    ← show hIdem4 ((m * x : ℤ) : ℂ) = 1 from hMulBound6.ex_eq_of_integer_shift _, ← exp_two_pi_i_add2, logDeriv2]
+    ← show hIdem4 ((m * x : ℤ) : ℂ) = 1 from CongruenceAndGaloisLifting.ex_eq_of_integer_shift _, ← exp_two_pi_i_add2, logDeriv2]
   congr 2; push_cast; ring
 theorem liftedForm_modular_of_jacobi (H : FiniteCoords) (hRegimeBound : JacobiRealModelStatement) {Γ : Subgroup (SubFamily g)} {f : CoordinateFamily g → (Fin g → ℂ) → ℂ} (h : IsJacobiForm Γ k m f) :
     IsFourierJacobiForm (hat H Γ (n + 1)) k ((m : ℚ) • single 0 0 1) (fourierJacobiLift m f) := by
@@ -130,14 +130,14 @@ theorem liftedForm_modular_of_jacobi (H : FiniteCoords) (hRegimeBound : JacobiRe
     exact (mul_le_of_le_one_right (norm_nonneg _) hExpNormLeOne).trans (hC τ hτ p1 _)
 
 def diagEntry (j : Fin n) : UpperIndex (n + 1) := some ⟨(j.succ, j.succ), le_rfl⟩
-theorem diagSlot_vector_eq_single {K : Type} [DivisionRing K] (j : Fin n) : (fun i => (mul_vec_eq_of_cm_fixed_torsion (diagEntry j) i : K)) = Pi.single j.succ 1 := by
+theorem diagSlot_vector_eq_single {K : Type} [DivisionRing K] (j : Fin n) : (fun i => (pairIndicator (diagEntry j) i : K)) = Pi.single j.succ 1 := by
   funext i
-  simp only [mul_vec_eq_of_cm_fixed_torsion, diagEntry, Option.elim, or_self, Pi.single_apply]
+  simp only [pairIndicator, diagEntry, Option.elim, or_self, Pi.single_apply]
   split_ifs <;> simp
 theorem character_diagSlot (j : Fin n) (S : CoordinateFamily (n + 1)) : traceCharacter (segmentProfile (diagEntry j)) S = ex (S j.succ j.succ / 2) := by
   rw [tailWitt_segmentProfile, diagSlot_vector_eq_single]; simp
 theorem character_none_eq_one (S : CoordinateFamily r) : traceCharacter (segmentProfile none) S = 1 := by
-  rw [show segmentProfile none = (0 : ReducedFourVertexData r ℚ) by ext i j; simp [segmentProfile, mul_vec_eq_of_cm_fixed_torsion], tailWitt_zero_left]
+  rw [show segmentProfile none = (0 : ReducedFourVertexData r ℚ) by ext i j; simp [segmentProfile, pairIndicator], tailWitt_zero_left]
 theorem smul_single_isSymm (t : ℂ) : (t • single 0 0 1 : CoordinateFamily (n + 1)).IsSymm :=
   Matrix.IsSymm.smul (by rw [Matrix.IsSymm, transpose_single]) t
 theorem exists_lift_decomposition (hRegimeBound : JacobiRealModelStatement) {p : SiegelFiberTorusPoint g n} (h : p ∈ univ2 g n) : ∃ v, p.2.1 = remaining_condition p.1 v ∧
@@ -149,7 +149,7 @@ theorem lift_mem_and_topBlock (H : FiniteCoords) (hRegimeBound : JacobiRealModel
   obtain ⟨v, -, e, s⟩ := exists_lift_decomposition hRegimeBound h
   rw [e]; exact ⟨H.mem_hom_iff_intertwines h.1 _ s, H.tau_point_to_model h.1 _ s⟩
 theorem coord_lift_diagSlot (H : FiniteCoords) (b1 : hBOne) (hRegimeBound : JacobiRealModelStatement) {p : SiegelFiberTorusPoint g n} (h : p ∈ univ2 g n) (x : LayeredIndex g M) (j : Fin n) :
-    co M (signMatrix p) (diagEntry j, x) = bound_of_combined_polynomial_families M p.1 x * p.2.2 j := by
+    co M (signMatrix p) (diagEntry j, x) = thetaConstantAtLevel M p.1 x * p.2.2 j := by
   obtain ⟨v, -, e, s⟩ := exists_lift_decomposition hRegimeBound h
   have t0 := H.mem_hom_iff_intertwines h.1 (0 : IsPowerProductForm g (n + 1) ℝ) isSymm_zero
   have hEvalEq := (co_eq_theta_mul_trace_character (M := M) b1 t0 (none, x)).symm.trans (coord_none_eq_thetaNull b1 t0 x)
@@ -234,11 +234,11 @@ theorem zeroLocus_jacobiPoly_closed (H : FiniteCoords) (st : ModularAndThetaForm
     refine ⟨(H.symmetric_corner_translation t.1 (smul_single_isSymm u)).1, ?_⟩
     rw [Pi.pow_apply, hTransform14, mul_pow]
     exact mul_eq_zero_of_right _ t.2⟩)
-  have ev : ∀ p ∈ univ2 g n, Ψ (signMatrix p) = bound_of_combined_polynomial_families M p.1 x ^ (n * A) * ∑ α ∈ s, f α p.1 p.2.1 * ∏ j, p.2.2 j ^ α j :=
+  have ev : ∀ p ∈ univ2 g n, Ψ (signMatrix p) = thetaConstantAtLevel M p.1 x ^ (n * A) * ∑ α ∈ s, f α p.1 p.2.1 * ∏ j, p.2.2 j ^ α j :=
     fun p h => by
       rw [hPsiSumEq, Finset.mul_sum]
       refine Finset.sum_congr rfl fun α a => ?_
-      have := sc (bound_of_combined_polynomial_families M p.1 x) α a p.2.2 1
+      have := sc (thetaConstantAtLevel M p.1 x) α a p.2.2 1
       simp only [mul_one, one_pow] at this
       simp only [coord_lift_diagSlot H b1 hRegimeBound h, coord_none_eq_thetaNull b1 (lift_mem_and_topBlock H hRegimeBound h).1, (lift_mem_and_topBlock H hRegimeBound h).2]
       rw [this, liftedForm_lift_eq H hRegimeBound _ h]; ring

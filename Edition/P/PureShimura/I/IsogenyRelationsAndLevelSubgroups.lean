@@ -12,8 +12,8 @@ noncomputable section
 namespace PureShimura2.LatticeModel.B
 open Matrix Datum2 K
 open Transfer4 (logT queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open Siegel2 (Orthogonal2)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
+open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {p d M N m : ℕ} {a b k t t' κ γ η : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {q : PrimesAwayFromP p}
 
 theorem exists_int_approx (h : m ≠ 0) : ∀ x : HasBoundedProjectiveCoords p, (∀ q, ‖x q‖ ≤ 1) → ∃ z : ℤ, ∀ q : PrimesAwayFromP p, ‖(z : ℚ_[q.1.1]) - x q‖ ≤ ‖(m : ℚ_[q.1.1])‖ := by
@@ -75,10 +75,10 @@ theorem IsogenyRelated.symm (h : IsogenyRelated P Q) : IsogenyRelated Q P := let
   ⟨d, _, c, admissible_inv a, by rw [b, ← rational_action_mul, admissible_inv_mul a, rational_action_one], by rw [f, ← mul_assoc, padic_inv_mul_of_admissible a, one_mul]⟩
 theorem IsogenyRelated.trans (h : IsogenyRelated P Q) (h' : IsogenyRelated Q T) : IsogenyRelated P T := let ⟨_, _, c, a, b, f⟩ := h; let ⟨_, _, c', a', b', f'⟩ := h'
   ⟨_, _, c'.mul_left c, isogeny_trans a' a, by rw [b', b, rational_action_mul], by rw [f', f, adelic_map_mul, mul_assoc]⟩
-theorem IsogenyRelated.height_properties_of_number_field_eq (h : IsogenyRelated P Q) (η) : IsogenyRelated (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η) := let ⟨d, α, c, a, b, f⟩ := h
+theorem IsogenyRelated.height_properties_of_number_field_eq (h : IsogenyRelated P Q) (η) : IsogenyRelated (P.rightMulA η) (Q.rightMulA η) := let ⟨d, α, c, a, b, f⟩ := h
   ⟨d, α, c, a, b, (congrArg (· * η) f).trans (mul_assoc _ _ _)⟩
 theorem IsogenyRelated.eq (h : IsogenyRelated P Q) : ∃ E, Eq P ⟨Q.y, Q.a, E⟩ := let ⟨d, α, c, a, b, f⟩ := h
-  ⟨P.E * criterion_of_coordinate_denominators α⁻¹, d, c, α, a, b, f, by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, admissible_inv_mul a, rat_cast_single_one, Matrix.mul_one]⟩
+  ⟨P.E * ratMatrixToComplex α⁻¹, d, c, α, a, b, f, by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, admissible_inv_mul a, rat_cast_single_one, Matrix.mul_one]⟩
 theorem IsogenyRelated.bounded_descent_of_flatness (h : IsogenyRelated P Q) (o : P.withinBounds) : Q.withinBounds := let ⟨_, _, _, a, b, f⟩ := h
   ⟨by rw [b]; exact e.rowSchedule _ _ _ a o.1, by rw [f]; exact gen_mul_mem (mem_gen_of_admissible a) o.2⟩
 theorem isogenyRelated_of_congruence {δ : IntGL D.n} (g : δ ∈ D.level2 3) (h : Q.y = act2 δ P.y) (h' : Q.a = auxWidth p (castMap2 δ) * P.a) : IsogenyRelated P Q :=
@@ -91,22 +91,22 @@ theorem withinBounds_of_rel (r : IntegralChangeOfBasis P Q) : P.withinBounds := 
   obtain ⟨δ, g, ⟨i, s, -⟩, -⟩ := h 1 one_pos (Nat.coprime_one_left p)
   exact ((eq' a).trans (isogenyRelated_of_congruence (Q := ⟨_, _, P.E⟩) g rfl rfl)).symm.bounded_descent_of_flatness ⟨⟨i, s⟩, gen_mul_mem (mem_gen_of_admissible (height_of_mem_congruence g)) c.1⟩
 theorem mem_domain_of_withinBounds (o : P.withinBounds) : P.y ∈ D.X := let ⟨_, c⟩ := o.1; c.1
-theorem act_act (P : CoordinateFamily e) (a b) : (P.height_properties_of_number_field_eq a).height_properties_of_number_field_eq b = P.height_properties_of_number_field_eq (a * b) := congrArg (CoordinateFamily.mk P.y · P.E) (mul_assoc _ _ _)
-theorem act_one8 (P : CoordinateFamily e) : P.height_properties_of_number_field_eq 1 = P := congrArg (CoordinateFamily.mk P.y · P.E) (mul_one _)
-theorem ratio_const_of_sq_eq {κ : Type} {x x' : κ → ℂ} (h : Orthogonal2 x x') (j i) : x' j / x' i = x j / x i :=
+theorem act_act (P : CoordinateFamily e) (a b) : (P.rightMulA a).rightMulA b = P.rightMulA (a * b) := congrArg (CoordinateFamily.mk P.y · P.E) (mul_assoc _ _ _)
+theorem act_one8 (P : CoordinateFamily e) : P.rightMulA 1 = P := congrArg (CoordinateFamily.mk P.y · P.E) (mul_one _)
+theorem coord_ratio_eq {κ : Type} {x x' : κ → ℂ} (h : NonzeroScalarProportional x x') (j i) : x' j / x' i = x j / x i :=
   let ⟨_, z, e⟩ := h; e ▸ mul_div_mul_left _ _ z
 theorem chartClose_of_congruence_translates {δ δ' : IntGL D.n} (g : δ ∈ D.level2 3) (g' : δ' ∈ D.level2 3) {y y'} (m : y ∈ D.X) (m' : y' ∈ D.X)
     (h : normProduct.SubFamily e.w C 3 0 (act2 δ y) (act2 δ' y')) : normProduct.SubFamily e.w C 3 0 y y' := by
   have k : ∀ δ ∈ D.level2 3, ∀ y ∈ D.X, ∀ i, normProduct.LocalAlgebraicChart e.w C i (act2 δ y) → normProduct.LocalAlgebraicChart e.w C i y ∧
       ∀ j, C.θ 3 (act2 δ y) j / C.θ 3 (act2 δ y) i = C.θ 3 y j / C.θ 3 y i := fun δ g y m i ⟨a, b, c, f⟩ => by
-    have r := fun j => ratio_const_of_sq_eq (((C.base 3 three_pos dvd_rfl).1.sep y m _ a).2 ⟨δ, g, rfl⟩) j i
+    have r := fun j => coord_ratio_eq (((C.base 3 three_pos dvd_rfl).1.sep y m _ a).2 ⟨δ, g, rfl⟩) j i
     simp only [r] at c f
     exact ⟨⟨m, fun z => one_ne_zero ((div_self b).symm.trans ((r i).trans (by rw [z, zero_div]))), c, f⟩, r⟩
   obtain ⟨i, a, b, c⟩ := (e.exists_iterated_contraction.red _ _).1 h
   simp only [(k δ g y m i a).2, (k δ' g' y' m' i b).2] at c
   exact (e.exists_iterated_contraction.red _ _).2 ⟨i, (k δ g y m i a).1, (k δ' g' y' m' i b).1, c⟩
 def Frame2 (P P' : CoordinateFamily e) : Prop := ∃ u u', C.GaloisCompatibleData e.v.σ P.y P'.y u ∧ HasTaggedMatrixLimit u u' ∧ P'.a = u' * P.a
-theorem Frame2.height_properties_of_number_field_eq (h : Frame2 P P') (η) : Frame2 (P.height_properties_of_number_field_eq η) (P'.height_properties_of_number_field_eq η) := let ⟨u, u', a, b, c⟩ := h
+theorem Frame2.height_properties_of_number_field_eq (h : Frame2 P P') (η) : Frame2 (P.rightMulA η) (P'.rightMulA η) := let ⟨u, u', a, b, c⟩ := h
   ⟨u, u', a, b, (congrArg (· * η) c).trans (mul_assoc _ _ _)⟩
 theorem residue_eq_iff2 {V : ValuationSubring ℂ} (x y : V) : IsLocalRing.residue V x = IsLocalRing.residue V y ↔ V.valuation (x - y : ℂ) < 1 := by
   rw [← sub_eq_zero, ← map_sub, IsLocalRing.residue_eq_zero_iff, V.valuation_lt_one_iff]; rfl
@@ -174,7 +174,7 @@ theorem chartClose_of_rel (r : IntegralChangeOfBasis P Q) (u : P.a ∈ levelCong
   obtain ⟨δ₂, g₂, e₂⟩ := exists_congruence_of_related h3 (eq' b) v this
   rw [e₁, e₂, ← mulVec_castInt_eq, ← mulVec_castInt_eq δ₁, ← rational_action_mul, ← castGL_mul, mulVec_castInt_eq] at s
   exact chartClose_of_congruence_translates (mul_mem g g₁) g₂ o m s
-theorem exists_frobenius_frame (o : P.withinBounds) : ∃ P', Frame2 P P' ∧ (P.a ∈ levelCongruenceSet D p 3 → P'.a ∈ levelCongruenceSet D p 3) ∧ Orthogonal2 (fun i => e.v.σ (C.θ 3 P.y i)) (C.θ 3 P'.y) :=
+theorem exists_frobenius_frame (o : P.withinBounds) : ∃ P', Frame2 P P' ∧ (P.a ∈ levelCongruenceSet D p 3 → P'.a ∈ levelCongruenceSet D p 3) ∧ NonzeroScalarProportional (fun i => e.v.σ (C.θ 3 P.y i)) (C.θ 3 P'.y) :=
   let ⟨y, u, m, c⟩ := exists_frobenius_conjugate_point e (mem_domain_of_withinBounds o); let ⟨u', a, b⟩ := exists_congruence_lift2 h3 e m
   ⟨⟨y, u' * P.a, P.E⟩, ⟨u, u', m, b, rfl⟩, levelSet_mul_mem a, c⟩
 theorem related_of_two_frames (h : Frame2 P P') (h' : Frame2 P Q') : IsogenyRelated P' Q' := by

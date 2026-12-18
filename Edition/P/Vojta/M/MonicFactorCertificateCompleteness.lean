@@ -16,23 +16,23 @@ namespace ArithmeticCore.V.SchemeSetting2
 
 open MvPolynomial Encodable ArithmeticCore.V.Vojta
 
-private abbrev polyVal (p : SearchProcedure2) : MvPolynomial ℕ ℤ := p.val X
+private abbrev polyVal (p : SignedPolynomialCode) : MvPolynomial ℕ ℤ := p.val X
 
 section Laws
 
 variable (hL : SignedPolynomialCorrectness)
 include hL
 
-private lemma polyVal_append (p q : SearchProcedure2) : polyVal (p ++ q) = polyVal p + polyVal q :=
+private lemma polyVal_append (p q : SignedPolynomialCode) : polyVal (p ++ q) = polyVal p + polyVal q :=
   (hL p q).1
 
-private lemma polyVal_sub (p q : SearchProcedure2) : polyVal (p.sub2 q) = polyVal p - polyVal q :=
+private lemma polyVal_sub (p q : SignedPolynomialCode) : polyVal (p.sub2 q) = polyVal p - polyVal q :=
   (hL p q).2.1
 
-private lemma polyVal_mul (p q : SearchProcedure2) : polyVal (p.mul q) = polyVal p * polyVal q :=
+private lemma polyVal_mul (p q : SignedPolynomialCode) : polyVal (p.mul q) = polyVal p * polyVal q :=
   (hL p q).2.2.1
 
-private lemma is_zero_iff_polynomial_eq_zero (p : SearchProcedure2) : p.isZero2 = true ↔ polyVal p = 0 :=
+private lemma is_zero_iff_polynomial_eq_zero (p : SignedPolynomialCode) : p.isZero2 = true ↔ polyVal p = 0 :=
   (hL p p).2.2.2.2.1
 
 end Laws
@@ -42,14 +42,14 @@ section Preliminaries9
 private abbrev evalAtNextVariable (N : ℕ) : Polynomial (MvPolynomial (Fin N) ℤ) →+* MvPolynomial ℕ ℤ :=
   Polynomial.eval₂RingHom (rename (Fin.val : Fin N → ℕ)).toRingHom (X N)
 
-private def truncatedCoeffPoly (N : ℕ) (c : SearchProcedure2) : MvPolynomial (Fin N) ℤ :=
+private def truncatedCoeffPoly (N : ℕ) (c : SignedPolynomialCode) : MvPolynomial (Fin N) ℤ :=
   (c.map fun m => (if m.1 then -1 else 1) *
     ((m.2.filter (· < N)).map fun i => if h : i < N then X ⟨i, h⟩ else 1).prod).sum
 
-private lemma polyVal_filter_replicate (N k : ℕ) (c : SearchProcedure2) :
+private lemma polyVal_filter_replicate (N k : ℕ) (c : SignedPolynomialCode) :
     polyVal (c.map fun m => (m.1, m.2.filter (· < N) ++ List.replicate k N)) =
       rename (Fin.val : Fin N → ℕ) (truncatedCoeffPoly N c) * X N ^ k := by
-  simp only [polyVal, SearchProcedure2.val, truncatedCoeffPoly, map_list_sum, List.map_map, ← List.sum_map_mul_right]
+  simp only [polyVal, SignedPolynomialCode.val, truncatedCoeffPoly, map_list_sum, List.map_map, ← List.sum_map_mul_right]
   congr 1
   refine List.map_congr_left fun m _ => ?_
   have hProd22 : rename (Fin.val : Fin N → ℕ) (((m.2.filter (· < N)).map
@@ -64,10 +64,10 @@ private lemma polyVal_filter_replicate (N k : ℕ) (c : SearchProcedure2) :
     List.prod_replicate, map_mul, hProd22]
   split_ifs <;> simp
 
-private lemma polyVal_flatMap (hL : SignedPolynomialCorrectness) {α : Type} (l : List α) (g : α → SearchProcedure2) :
+private lemma polyVal_flatMap (hL : SignedPolynomialCorrectness) {α : Type} (l : List α) (g : α → SignedPolynomialCode) :
     polyVal (l.flatMap g) = (l.map fun x => polyVal (g x)).sum := by
   induction l with
-  | nil => simp [SearchProcedure2.val]
+  | nil => simp [SignedPolynomialCode.val]
   | cons x l ih => rw [List.flatMap_cons, polyVal_append hL, ih, List.map_cons, List.sum_cons]
 
 private lemma degree_list_sum_lt {R : Type} [CommRing R] (l : List (Polynomial R)) (n : ℕ)
@@ -79,9 +79,9 @@ private lemma degree_list_sum_lt {R : Type} [CommRing R] (l : List (Polynomial R
     exact lt_of_le_of_lt (Polynomial.degree_add_le _ _)
       (max_lt (h p List.mem_cons_self) (ih fun q hq => h q (List.mem_cons_of_mem _ hq)))
 
-private lemma exists_monic_lift (hL : SignedPolynomialCorrectness) (N : ℕ) (w : List SearchProcedure2) :
+private lemma exists_monic_lift (hL : SignedPolynomialCorrectness) (N : ℕ) (w : List SignedPolynomialCode) :
     ∃ W : Polynomial (MvPolynomial (Fin N) ℤ),
-      W.Monic ∧ evalAtNextVariable N W = polyVal (SearchProcedure2.monicPolynomial N w) := by
+      W.Monic ∧ evalAtNextVariable N W = polyVal (SignedPolynomialCode.monicPolynomial N w) := by
   refine ⟨Polynomial.X ^ w.length + (w.zipIdx.map fun c =>
     Polynomial.C (truncatedCoeffPoly N c.1) * Polynomial.X ^ c.2).sum, ?_, ?_⟩
   · refine Polynomial.monic_X_pow_add (degree_list_sum_lt _ _ fun p hp => ?_)
@@ -90,12 +90,12 @@ private lemma exists_monic_lift (hL : SignedPolynomialCorrectness) (N : ℕ) (w 
       have := List.mem_zipIdx hc
       omega
     exact lt_of_le_of_lt (Polynomial.degree_C_mul_X_pow_le _ _) (by exact_mod_cast hk)
-  · rw [SearchProcedure2.monicPolynomial, show ∀ (x : Bool × List ℕ) (l : SearchProcedure2), x :: l = [x] ++ l from fun _ _ => rfl,
+  · rw [SignedPolynomialCode.monicPolynomial, show ∀ (x : Bool × List ℕ) (l : SignedPolynomialCode), x :: l = [x] ++ l from fun _ _ => rfl,
       polyVal_append hL, polyVal_flatMap hL]
     simp only [evalAtNextVariable, map_add, map_pow, map_list_sum, List.map_map, Polynomial.coe_eval₂RingHom,
       Polynomial.eval₂_X]
     congr 1
-    · simp [SearchProcedure2.val, List.prod_replicate]
+    · simp [SignedPolynomialCode.val, List.prod_replicate]
     · congr 1
       refine List.map_congr_left fun c _ => ?_
       rw [polyVal_filter_replicate]
@@ -384,7 +384,7 @@ private lemma exists_certificate_of_irreducible (hP : AtlasCertificateOfValuatio
     (W : Polynomial (MvPolynomial (Fin (a + n)) ℤ)) (hW : W.Monic)
     (hirr : Irreducible (W.map (algebraMap (MvPolynomial (Fin (a + n)) ℤ)
       (FractionRing (MvPolynomial (Fin (a + n)) ℤ))))) :
-    ∃ P : FactorCertificate, polyVal P.1 = evalAtNextVariable (a + n) W ∧ P.check a (a + n) = true := by
+    ∃ P : FactorAtlasCertificate, polyVal P.1 = evalAtNextVariable (a + n) W ∧ P.check a (a + n) = true := by
   have : Fact (Irreducible (W.map (algebraMap (MvPolynomial (Fin (a + n)) ℤ)
       (FractionRing (MvPolynomial (Fin (a + n)) ℤ))))) := ⟨hirr⟩
   have : CharZero (RootField W) := rootField_charZero W
@@ -397,21 +397,21 @@ private lemma exists_certificate_of_irreducible (hP : AtlasCertificateOfValuatio
         AdjoinRoot.aeval_eq, AdjoinRoot.mk_self])
     (liftMonic_dvd_of_aeval_eq_zero W hW) (exists_supported_fraction_of_root_field W) J A hcomp
 
-private lemma polyVal_foldr_mul (hL : SignedPolynomialCorrectness) (c : List FactorCertificate) :
+private lemma polyVal_foldr_mul (hL : SignedPolynomialCorrectness) (c : List FactorAtlasCertificate) :
     polyVal (c.foldr (fun P q => P.1.mul q) [(false, [])]) =
       (c.map fun P => polyVal P.1).prod := by
   induction c with
-  | nil => simp [SearchProcedure2.val]
+  | nil => simp [SignedPolynomialCode.val]
   | cons P c ih => simp [polyVal_mul hL, ih]
 
 private lemma exists_valid_certificate_list (hL : SignedPolynomialCorrectness) (hP : AtlasCertificateOfValuationCover) (hA : FiniteAtlasExistence) (a n : ℕ)
-    (w : List SearchProcedure2) :
-    ∃ c, checkFactorization (a, n, w) c = true := by
+    (w : List SignedPolynomialCode) :
+    ∃ c, checkFactorizationAndCharts (a, n, w) c = true := by
   obtain ⟨W, hW, hWSpec⟩ := exists_monic_lift hL (a + n) w
   obtain ⟨factors4, hProd22, hWs⟩ := exists_monic_irreducible_factorization (a + n) W hW
-  have hP : ∀ V ∈ factors4, ∃ P : FactorCertificate, polyVal P.1 = evalAtNextVariable (a + n) V ∧
+  have hP : ∀ V ∈ factors4, ∃ P : FactorAtlasCertificate, polyVal P.1 = evalAtNextVariable (a + n) V ∧
       P.check a (a + n) = true := fun V hV => exists_certificate_of_irreducible hP hA a n V (hWs V hV).1 (hWs V hV).2
-  obtain ⟨c, hc1, hCheck⟩ : ∃ c : List FactorCertificate, c.map (fun P => polyVal P.1) =
+  obtain ⟨c, hc1, hCheck⟩ : ∃ c : List FactorAtlasCertificate, c.map (fun P => polyVal P.1) =
       factors4.map (evalAtNextVariable (a + n)) ∧ ∀ P ∈ c, P.check a (a + n) = true := by
     clear hProd22 hWs
     induction factors4 with
@@ -425,7 +425,7 @@ private lemma exists_valid_certificate_list (hL : SignedPolynomialCorrectness) (
       · exact h2
       · exact hCheck P' hP'
   refine ⟨c, ?_⟩
-  simp only [checkFactorization, Bool.and_eq_true, List.all_eq_true]
+  simp only [checkFactorizationAndCharts, Bool.and_eq_true, List.all_eq_true]
   refine ⟨?_, hCheck⟩
   rw [is_zero_iff_polynomial_eq_zero hL, polyVal_sub hL, sub_eq_zero, polyVal_foldr_mul hL, hc1, ← map_list_prod,
     hProd22, hWSpec]
@@ -434,7 +434,7 @@ end Preliminaries9
 
 theorem certificate_search_complete : AtlasSearchOfCertificate := by
   intro hP hL hA i
-  rcases h : (decode i : Option (ℕ × ℕ × List SearchProcedure2)) with _ | ⟨a, n, w⟩
+  rcases h : (decode i : Option (ℕ × ℕ × List SignedPolynomialCode)) with _ | ⟨a, n, w⟩
   · exact ⟨0, by simp [checkEncodedCertificate, h]⟩
   · obtain ⟨c, hc⟩ := exists_valid_certificate_list hL hP hA a n w
     exact ⟨encode c, by simp [checkEncodedCertificate, h, hc]⟩

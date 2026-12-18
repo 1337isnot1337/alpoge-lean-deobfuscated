@@ -9,9 +9,9 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
-theorem isWit_zero {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
+theorem isWit_zero {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
     (Z : σ → IntegerObservable) (p m : ℝ) (hm : 0 ≤ m) : IsWittRepresentation S Z 0 0 0 p m := by
   refine ⟨∅, by simpa using hm, fun P hP _ E hE => ?_⟩
   have hζ := (S.scheme_tensor_admissible P hP).smul E 0 0 hE.1

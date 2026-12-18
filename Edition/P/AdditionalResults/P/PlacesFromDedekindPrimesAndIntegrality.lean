@@ -6,7 +6,7 @@ specializing points and high-order combinations.
 
 import P.AdditionalResults.D.DiscreteValuationPlacesAndOrders
 
-namespace E291425
+namespace ArithmeticBackground
 open IntermediateField WithZero
 variable {k Φ : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
 
@@ -92,11 +92,11 @@ theorem algebra_map_mem_integral_closure_range (t : Φ) (c : k) :
 
 theorem IndexSet.ord_map_eq_mul_of_dominates {L : Type} [Field L] [Algebra k L] (φ : Φ →+* L) (v : IndexSet k Φ)
     (w : IndexSet k L) (h : ∀ u, v.OrderGE u 0 → w.OrderGE (φ u) 0) (u : Φ) :
-    w.ord2 (φ u) = w.ord2 (φ v.exists_uniform_multiplier_of_lifts) * v.ord2 u := by
+    w.ord2 (φ u) = w.ord2 (φ v.uniformizer) * v.ord2 u := by
   by_cases hu : u = 0
   · simp [hu]
   have h0 := zpow_ne_zero (v.ord2 u) v.uniformizer_ne_zero3
-  have h1 : v.ord2 (u / v.exists_uniform_multiplier_of_lifts ^ v.ord2 u) = 0 := by simp [v.order_div2 hu h0]
+  have h1 : v.ord2 (u / v.uniformizer ^ v.ord2 u) = 0 := by simp [v.order_div2 hu h0]
   have h2 := div_ne_zero hu h0
   have h3 := (w.ordGe_iff_le_ord ((map_ne_zero φ).2 h2)).1 (h _ ((v.ordGe_iff_le_ord h2).2 h1.ge))
   have h4 := (w.ordGe_iff_le_ord ((map_ne_zero φ).2 (inv_ne_zero h2))).1
@@ -107,9 +107,9 @@ theorem IndexSet.ord_map_eq_mul_of_dominates {L : Type} [Field L] [Algebra k L] 
   linarith
 
 theorem IndexSet.eq_of_integral_le {v w : IndexSet k Φ} (h : ∀ u, v.OrderGE u 0 → w.OrderGE u 0) : v = w := by
-  have h1 : ∀ u, w.ord2 u = w.ord2 v.exists_uniform_multiplier_of_lifts * v.ord2 u := v.ord_map_eq_mul_of_dominates (RingHom.id Φ) w h
+  have h1 : ∀ u, w.ord2 u = w.ord2 v.uniformizer * v.ord2 u := v.ord_map_eq_mul_of_dominates (RingHom.id Φ) w h
   have h2 := Int.eq_one_of_mul_eq_one_right ((w.ordGe_iff_le_ord v.uniformizer_ne_zero3).1
-    (h _ ((v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)))) ((h1 w.exists_uniform_multiplier_of_lifts).symm.trans w.ord_uniformizer)
+    (h _ ((v.ordGe_iff_le_ord v.uniformizer_ne_zero3).2 (by simp)))) ((h1 w.uniformizer).symm.trans w.ord_uniformizer)
   refine IndexSet.ext (Valuation.ext fun u => ?_)
   by_cases hu : u = 0
   · simp [hu]
@@ -257,15 +257,15 @@ theorem exists_integral_linear_independent_powers {t : Φ} (ht : Transcendental 
     linearIndependent_smul h1 (b.linearIndependent.comp _ e.symm.injective)⟩
 
 theorem IndexSet.exists_common_frame_coordinates (v : IndexSet k Φ) (M : ℕ) : ∀ u, v.OrderGE u 0 →
-    ∃ a : Fin M → k, v.OrderGE (u - ∑ j, a j • v.exists_uniform_multiplier_of_lifts ^ (j : ℕ)) M := by
+    ∃ a : Fin M → k, v.OrderGE (u - ∑ j, a j • v.uniformizer ^ (j : ℕ)) M := by
   induction M with
   | zero => exact fun u hu => ⟨0, by simpa using hu⟩
   | succ M ih =>
     intro u hu
     obtain ⟨c, hc⟩ := v.exists_const_order_sub_ge_one hu
-    obtain ⟨a, ha⟩ := ih _ (by simpa using hc.mul (v.ordGe_ord_self v.exists_uniform_multiplier_of_lifts⁻¹))
+    obtain ⟨a, ha⟩ := ih _ (by simpa using hc.mul (v.ordGe_ord_self v.uniformizer⁻¹))
     refine ⟨Fin.cons c a, ?_⟩
-    convert ha.mul (v.ordGe_ord_self v.exists_uniform_multiplier_of_lifts) using 1
+    convert ha.mul (v.ordGe_ord_self v.uniformizer) using 1
     · rw [sub_mul, inv_mul_cancel_right₀ v.uniformizer_ne_zero3, Finset.sum_mul, Fin.sum_univ_succ, sub_sub]
       simp [Algebra.smul_def, pow_succ, mul_assoc]
     · simp
@@ -284,4 +284,4 @@ theorem exists_combination_high_order {ι : Type} [Fintype ι] (m : ι → Φ) (
   rw [Finset.sum_comm]
   simp [← Finset.sum_smul, h1]
 
-end E291425
+end ArithmeticBackground

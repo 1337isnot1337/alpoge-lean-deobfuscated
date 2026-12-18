@@ -1,6 +1,7 @@
 /- Reading edition
 For refined setups over zero-density data, bounds a band-width error by 8x^(−27) for large
 x, and states a further estimate for nondegenerate inputs above a threshold.
+Warning: `Support2` is the whole zero density data input, not a support set.
 -/
 
 module

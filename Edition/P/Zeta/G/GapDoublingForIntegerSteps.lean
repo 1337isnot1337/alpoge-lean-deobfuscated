@@ -30,12 +30,12 @@ theorem generated_expansion_comap {k : ℕ} (E : h.ExpansionData k) (z : Fin k �
 
 theorem gap_double_eq_of_integer_step {k : ℕ} (E : h.ExpansionData k) (h₀ : E.IsAdapted (0, 1)) (u : Fin k → h.W.M.F) (b : ℕ)
     (hu : ∀ v, LocalModels.IsIntegerStep (u v) b) (hf : ∀ v, h.isFiniteBasic (u v)) :
-    generatorPencil h E u (2 * b) = generatorPencil h E u b := by
+    normalizedDegreeScoreDiff h E u (2 * b) = normalizedDegreeScoreDiff h E u b := by
   obtain ⟨cV, hV⟩ := DoublingDecomposition.signedDigit_double_eq_blockSum h u b hu
   obtain ⟨auxiliaryG, hG⟩ := DoublingDecomposition.roundedGamma_double_eq_blockSum h E h₀ u b hu
   have hUBound := generated_signedDigit_of_finite h u hf b
   have hEUBound := generated_expansion_comap h E u hf b
-  unfold generatorPencil
+  unfold normalizedDegreeScoreDiff
   rw [hV, hG, h.score_map_equiv cV _ (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.bot _) (SubmoduleModel.Generated.blockSum hUBound (SubmoduleModel.Generated.top _))),
     h.score_map_equiv auxiliaryG _ (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top _) (SubmoduleModel.Generated.blockSum hEUBound (SubmoduleModel.Generated.bot _))),
     h.score_blockSum _ _ (SubmoduleModel.Generated.bot _) (SubmoduleModel.Generated.blockSum hUBound (SubmoduleModel.Generated.top _)), h.score_blockSum _ _ hUBound (SubmoduleModel.Generated.top _),

@@ -88,7 +88,7 @@ theorem hBoxFixed (e : P * P' = 1) (h : g * P = P * diagonal d) {s s' t u : Matr
 section
 variable {ν : AbsoluteValue k ℝ} (add7 : IsNonarchimedean ν)
 include add7
-def forall_mem_countable {t : ℝ} (h : 0 ≤ t) : AddSubgroup k where
+def closedBallAddSubgroup {t : ℝ} (h : 0 ≤ t) : AddSubgroup k where
   carrier := {x | ν x ≤ t}
   add_mem' := fun a b => (add7 _ _).trans (max_le a b)
   zero_mem' := ν.map_zero.trans_le h
@@ -97,7 +97,7 @@ theorem eigenvalue_le_of_entries_le (e : P * P' = 1) (h : A * P = P * diagonal d
   obtain ⟨a, -, m⟩ := Finset.exists_max_image Finset.univ (fun a => ν (P a i)) ⟨i, Finset.mem_univ i⟩
   have t0 := (ν.nonneg _).trans (b i i)
   have p : 0 < ν (P a i) := ν.pos fun z => transpose_row_ne_zero e i (funext fun j => ν.nonpos_iff.1 (by simpa [z] using m j (Finset.mem_univ j)))
-  have : (A * P) a i ∈ forall_mem_countable add7 (mul_nonneg t0 p.le) := sum_mem fun j _ =>
+  have : (A * P) a i ∈ closedBallAddSubgroup add7 (mul_nonneg t0 p.le) := sum_mem fun j _ =>
     (ν.map_mul _ _).trans_le (mul_le_mul (b a j) (m j (Finset.mem_univ j)) (ν.nonneg _) t0)
   rw [h, mul_diagonal, mul_comm (P a i)] at this
   exact le_of_mul_le_mul_right ((ν.map_mul _ _).ge.trans this) p
@@ -107,10 +107,10 @@ theorem eq_one_of_root_of_unity_near_one {p N : ℕ} (hp : p.Prime) (hNormLeR : 
   rw [ν.map_pow] at b
   have hNuPos : 0 < ν (x - 1) := ν.pos (sub_ne_zero.2 n)
   have r1 : ν (x - 1) < 1 := not_le.1 fun q => (b.trans_lt p1).not_ge (one_le_pow₀ q)
-  have x1 : x ∈ forall_mem_countable add7 zero_le_one := sub_add_cancel x 1 ▸ add_mem r1.le ν.map_one.le
+  have x1 : x ∈ closedBallAddSubgroup add7 zero_le_one := sub_add_cancel x 1 ▸ add_mem r1.le ν.map_one.le
   have hNuLe : ∀ a : ℕ, ν (1 - x ^ a) ≤ ν (x - 1) := fun a => by
     rw [ν.map_sub, ← geom_sum_mul, ν.map_mul]
-    exact mul_le_of_le_one_left hNuPos.le (sum_mem (S := forall_mem_countable add7 zero_le_one) fun j _ => (ν.map_pow _ _).trans_le (pow_le_one₀ (ν.nonneg _) x1))
+    exact mul_le_of_le_one_left hNuPos.le (sum_mem (S := closedBallAddSubgroup add7 zero_le_one) fun j _ => (ν.map_pow _ _).trans_le (pow_le_one₀ (ν.nonneg _) x1))
   have o := (isOfFinOrder_iff_pow_eq_one.2 ⟨m, m0, e⟩).orderOf_pos
   obtain ⟨q, hq, a, ha⟩ := Nat.exists_prime_and_dvd (orderOf_eq_one_iff.not.2 n)
   obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hq.ne_zero
@@ -121,7 +121,7 @@ theorem eq_one_of_root_of_unity_near_one {p N : ℕ} (hp : p.Prime) (hNormLeR : 
   rcases eq_or_ne (q + 1) p with rfl | c
   · exact (hNormLeR.ge.trans w).not_gt ((pow_lt_pow_right_of_lt_one₀ hNuPos r1 (by omega)).trans_le b)
   obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 ((Nat.coprime_primes hq hp).2 c)
-  have : u • ((q + 1 : ℕ) : k) + v • (p : k) ∈ forall_mem_countable add7 (le_max_of_le_left (ν.nonneg p) : 0 ≤ max _ (ν (x - 1) ^ q)) :=
+  have : u • ((q + 1 : ℕ) : k) + v • (p : k) ∈ closedBallAddSubgroup add7 (le_max_of_le_left (ν.nonneg p) : 0 ≤ max _ (ν (x - 1) ^ q)) :=
     add_mem (zsmul_mem (le_max_of_le_right w) u) (zsmul_mem (le_max_left (ν (p : k)) _) v)
   rw [show u • ((q + 1 : ℕ) : k) + v • (p : k) = 1 by simpa [mul_add] using congrArg (Int.cast : ℤ → k) huv] at this
   exact (ν.map_one.ge.trans this).not_gt (max_lt (hNormLeR ▸ p1) (pow_lt_one₀ hNuPos.le r1 (by have := hq.two_le; omega)))

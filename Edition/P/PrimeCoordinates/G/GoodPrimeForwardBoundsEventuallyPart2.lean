@@ -27,7 +27,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_goodPrime_ge_seven2 {C₀ : ℕ}
   exact_mod_cast (hIndexJ.trans (le_self_pow₀ (by linarith) (by omega))).trans p.2.1
 theorem _root_.ArithmeticCore.Scales.eventually_primePower_withinBounds (n C₀ : ℕ)
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
-    withinBounds ((p.1 : ℕ) ^ n) s.lam (ArithmeticCore.Scales.etaOfScale s) (2 * s.J⁻¹ ^ 4) (20 * s.lam)⁻¹ (ArithmeticCore.Scales.encoding_of_combined_input s) := by
+    withinBounds ((p.1 : ℕ) ^ n) s.lam (ArithmeticCore.Scales.etaOfScale s) (2 * s.J⁻¹ ^ 4) (20 * s.lam)⁻¹ (ArithmeticCore.Scales.constT s) := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_scale_pos,
     ArithmeticCore.Scales.eventually_entropy_error_le 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
@@ -39,14 +39,14 @@ theorem _root_.ArithmeticCore.Scales.eventually_primePower_withinBounds (n C₀ 
   have hJPos : 0 < s.J := by linarith
   have hLamPos : 0 < s.lam := by linarith
   have hp0 : (0 : ℝ) < (p.1 : ℕ) := by exact_mod_cast p.1.2.pos
-  have hLogPLe : Real.log (p.1 : ℕ) ≤ (C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s) :=
+  have hLogPLe : Real.log (p.1 : ℕ) ≤ (C₀ + 1) * (ArithmeticCore.Scales.constT s) :=
     calc Real.log (p.1 : ℕ) ≤ Real.log (s.J ^ (C₀ + 1)) :=
           Real.log_le_log hp0 (p.2.2.trans (by rw [pow_succ']; gcongr))
-      _ ≤ (C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s) := by rw [Real.log_pow]; push_cast; exact mul_le_mul_of_nonneg_left hScaleCondition2 (by positivity)
-  have hLogCardZModLeSq : Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ n))) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by
+      _ ≤ (C₀ + 1) * (ArithmeticCore.Scales.constT s) := by rw [Real.log_pow]; push_cast; exact mul_le_mul_of_nonneg_left hScaleCondition2 (by positivity)
+  have hLogCardZModLeSq : Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ n))) ≤ (ArithmeticCore.Scales.constT s) ^ 2 := by
     rw [ZMod.card, Nat.cast_pow, Real.log_pow]
-    calc n * Real.log (p.1 : ℕ) ≤ n * ((C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s)) := by gcongr
-      _ ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by nlinarith
+    calc n * Real.log (p.1 : ℕ) ≤ n * ((C₀ + 1) * (ArithmeticCore.Scales.constT s)) := by gcongr
+      _ ≤ (ArithmeticCore.Scales.constT s) ^ 2 := by nlinarith
   have inv : s.J⁻¹ ≤ 1 / 2 := by rw [one_div]; gcongr
   have share : 2 * s.J⁻¹ ^ 4 ≤ s.J⁻¹ ^ 3 := by
     rw [pow_succ, mul_left_comm]

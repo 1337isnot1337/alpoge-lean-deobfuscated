@@ -101,7 +101,7 @@ theorem computable_explicit_size_bounds : Computable (frobeniusLiftExponent iter
   rotate_left
   refine step (stageExponentBound.eq_1 explicitTransferCost) ?_ fun _ => ?_
   rotate_left
-  refine step (exponent_le_vanishing_bound.eq_1 explicitTransferCost) ?_ fun _ => ?_
+  refine step (modelTransferBound.eq_1 explicitTransferCost) ?_ fun _ => ?_
   rotate_left
   refine step (stageCountBound.eq_1 explicitTransferCost) ?_ fun _ => ?_
   rotate_left

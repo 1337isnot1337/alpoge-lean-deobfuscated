@@ -17,40 +17,40 @@ theorem standing_assumptions_of_compatible (h : LiftedConstraints.satisfiesStage
     ArithBounds.LatticeRealization.StandingAssumptions T s m :=
   ⟨h.wf, h.tau, h.k, h.A, h.e, h.N, h.hOneLeMulN⟩
 
-def toCompatLattice {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
+def toLiftedConstraintModel {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
     (L : ArithBounds.LatticeRealization.AlmostSuperadditive T s m dp w ε) : LiftedConstraints.LatticeModel2 T s m dp w ε where
   𝔏 := L.carrier
   rk := L.rankInst
   val := L.value
   Ψ := L.slope
-  io := L.io2
-  finiteIndex := L.localDist
+  io := L.joinMeetDefect
+  pieceDiscrepancy := L.localDist
   hNonneg18 := L.nonneg4
-  rel_bound := L.symm2
-  finiteIndex_triangle := L.triangle2
-  supMono := L.shiftLeft
-  inf_bound := L.shiftRight
+  rel_bound := L.localDist_le_rel
+  pieceDiscrepancy_triangle := L.triangle2
+  sup_bound := L.localDist_sup_left
+  inf_bound := L.localDist_inf_right
   top := L.topCondition
-  hPotential := L.monotone2
+  hPotential := L.slope_join_meet_bound
   hFlat8 := L.boundary3
   con := L.compat5
   liouville2 := L.liouville
 
-def toCoreHypothesis {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
+def toAlmostSuperadditive {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
     (L : LiftedConstraints.LatticeModel2 T s m dp w ε) : ArithBounds.LatticeRealization.AlmostSuperadditive T s m dp w ε where
   carrier := L.𝔏
   rankInst := L.rk
   value := L.val
   slope := L.Ψ
-  io2 := L.io
-  localDist := L.finiteIndex
+  joinMeetDefect := L.io
+  localDist := L.pieceDiscrepancy
   nonneg4 := L.hNonneg18
-  symm2 := L.rel_bound
-  triangle2 := L.finiteIndex_triangle
-  shiftLeft := L.supMono
-  shiftRight := L.inf_bound
+  localDist_le_rel := L.rel_bound
+  triangle2 := L.pieceDiscrepancy_triangle
+  localDist_sup_left := L.sup_bound
+  localDist_inf_right := L.inf_bound
   topCondition := L.top
-  monotone2 := L.hPotential
+  slope_join_meet_bound := L.hPotential
   boundary3 := L.hFlat8
   compat5 := L.con
   liouville := L.liouville2

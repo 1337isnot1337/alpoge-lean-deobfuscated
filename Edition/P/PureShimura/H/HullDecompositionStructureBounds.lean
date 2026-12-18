@@ -88,7 +88,7 @@ theorem cast_int_lin_comb_three {n : ℕ} (p q r : ℤ) (b1 b2 matrixC : Vec2 n 
   ext i
   simp [matrixCentralizer]
 
-theorem orthogonal_sup_level (D : Datum2) (Z E U : ShiftedBaseIndex D.n) (N N' N'' : ℕ)
+theorem orthogonal_sup_level (D : Datum2) (Z E U : RationalSubspace D.n) (N N' N'' : ℕ)
     (hKillingOrthE : ∀ a ∈ Z, ∀ b ∈ E, a ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ b = 0) (hKillingOrthU : ∀ a ∈ Z, ∀ b ∈ U, a ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ b = 0)
     (one_le_Co : ∀ a ∈ E, ∀ b ∈ U, a ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ b = 0)
     (hDataZ : D.PrimePowerOrbitLocalSpec Z N) (hE : D.PrimePowerOrbitLocalSpec E N') (hU : D.PrimePowerOrbitLocalSpec U N'') : D.PrimePowerOrbitLocalSpec (Z ⊔ E ⊔ U) (N * N' * N'') := by
@@ -163,7 +163,7 @@ theorem realify_span (s : Set (Vec2 n ℚ)) : project2 (Submodule.span ℚ s) = 
   rw [h1, Submodule.span_span_of_tower]
   try rfl
 
-theorem finrank_realify (W : ShiftedBaseIndex n) : Module.finrank ℝ (project2 W) = Module.finrank ℚ W := by
+theorem finrank_realify (W : RationalSubspace n) : Module.finrank ℝ (project2 W) = Module.finrank ℚ W := by
   let b := Module.finBasis ℚ W
   let v : Fin (Module.finrank ℚ W) → Vec2 n ℚ := fun i => (b i : Vec2 n ℚ)
   have hWitness : LinearIndependent ℚ v := b.linearIndependent.map' W.subtype (Submodule.ker_subtype W)
@@ -179,10 +179,10 @@ theorem finrank_realify (W : ShiftedBaseIndex n) : Module.finrank ℝ (project2 
     congr 1
   rw [hr, finrank_span_eq_card hv', Fintype.card_fin]
 
-theorem realify_mono {A B : ShiftedBaseIndex n} (h : A ≤ B) : project2 A ≤ project2 B :=
+theorem realify_mono {A B : RationalSubspace n} (h : A ≤ B) : project2 A ≤ project2 B :=
   Submodule.span_mono (Set.image_mono h)
 
-theorem realify_sup (A B : ShiftedBaseIndex n) : project2 (A ⊔ B) = project2 A ⊔ project2 B := by
+theorem realify_sup (A B : RationalSubspace n) : project2 (A ⊔ B) = project2 A ⊔ project2 B := by
   refine le_antisymm ?_ (sup_le (realify_mono le_sup_left) (realify_mono le_sup_right))
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨x, hx, rfl⟩
@@ -190,7 +190,7 @@ theorem realify_sup (A B : ShiftedBaseIndex n) : project2 (A ⊔ B) = project2 A
   rw [← ratToRealLinear_apply, map_add]
   exact Submodule.add_mem_sup (Submodule.subset_span ⟨a, ha, rfl⟩) (Submodule.subset_span ⟨b, hb, rfl⟩)
 
-theorem realify_inf (A B : ShiftedBaseIndex n) : project2 (A ⊓ B) = project2 A ⊓ project2 B := by
+theorem realify_inf (A B : RationalSubspace n) : project2 (A ⊓ B) = project2 A ⊓ project2 B := by
   refine Submodule.eq_of_le_of_finrank_eq (le_inf (realify_mono inf_le_left) (realify_mono inf_le_right)) ?_
   have h1 := Submodule.finrank_sup_add_finrank_inf_eq (project2 A) (project2 B)
   have h2 := Submodule.finrank_sup_add_finrank_inf_eq A B
@@ -198,15 +198,15 @@ theorem realify_inf (A B : ShiftedBaseIndex n) : project2 (A ⊓ B) = project2 A
   rw [finrank_realify]
   omega
 
-theorem realify_top : project2 (⊤ : ShiftedBaseIndex n) = ⊤ := by
+theorem realify_top : project2 (⊤ : RationalSubspace n) = ⊤ := by
   apply Submodule.eq_top_of_finrank_eq
   rw [finrank_realify, finrank_top, Module.finrank_fin_fun, Module.finrank_fin_fun]
 end
 
 theorem hull_is_sub_and_mem (D : Datum2) (y : Vec2 D.n ℝ) : D.Sub (D.partner y) ∧ y ∈ project2 (D.partner y) := by
-  let S : Set (ShiftedBaseIndex D.n) := {U | D.Sub U ∧ y ∈ project2 U}
-  have top : (⊤ : ShiftedBaseIndex D.n) ∈ S := ⟨fun _ _ _ _ => Submodule.mem_top, by rw [realify_top]; exact Submodule.mem_top⟩
-  obtain ⟨U₀, h0, hMin⟩ := (wellFounded_lt (α := ShiftedBaseIndex D.n)).has_min S ⟨⊤, top⟩
+  let S : Set (RationalSubspace D.n) := {U | D.Sub U ∧ y ∈ project2 U}
+  have top : (⊤ : RationalSubspace D.n) ∈ S := ⟨fun _ _ _ _ => Submodule.mem_top, by rw [realify_top]; exact Submodule.mem_top⟩
+  obtain ⟨U₀, h0, hMin⟩ := (wellFounded_lt (α := RationalSubspace D.n)).has_min S ⟨⊤, top⟩
   have key : ∀ U ∈ S, U₀ ≤ U := by
     intro U hU
     have hi : U₀ ⊓ U ∈ S := ⟨fun x hx x' hx' => ⟨h0.1 x hx.1 x' hx'.1, hU.1 x hx.2 x' hx'.2⟩,
@@ -246,11 +246,11 @@ theorem eq_zero_of_complex_cast_eq_zero {n : ℕ} {x : Vec2 n ℚ} (h : permutat
   have := congrFun h i
   simpa [permutationTags, countable_algebraicClosure_rat] using this
 
-theorem mem_centralizer_iff5 {D : Datum2} {U : ShiftedBaseIndex D.n} {z : Vec2 D.n ℚ} : z ∈ D.lieCenter U ↔ ∀ x ∈ U, ad D.L ℚ x *ᵥ z = 0 := by
+theorem mem_centralizer_iff5 {D : Datum2} {U : RationalSubspace D.n} {z : Vec2 D.n ℚ} : z ∈ D.lieCenter U ↔ ∀ x ∈ U, ad D.L ℚ x *ᵥ z = 0 := by
   unfold Datum2.lieCenter
   simp only [Submodule.mem_iInf, LinearMap.mem_ker, Matrix.mulVecLin_apply]
 
-theorem killing_centralizer_derived_eq_zero (D : Datum2) (U : ShiftedBaseIndex D.n) (e b : Vec2 D.n ℚ) (he : e ∈ D.lieCenter U) (hb : b ∈ D.shiftDerivation U) :
+theorem killing_centralizer_derived_eq_zero (D : Datum2) (U : RationalSubspace D.n) (e b : Vec2 D.n ℚ) (he : e ∈ D.lieCenter U) (hb : b ∈ D.shiftDerivation U) :
     e ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ b = 0 := by
   unfold Datum2.shiftDerivation at hb
   induction hb using Submodule.span_induction with
@@ -262,7 +262,7 @@ theorem killing_centralizer_derived_eq_zero (D : Datum2) (U : ShiftedBaseIndex D
   | add u v _ _ hu hWitness => rw [killing_add_right, hu, hWitness, add_zero]
   | smul a u _ hu => rw [Matrix.mulVec_smul, dotProduct_smul, hu, smul_zero]
 
-theorem inf_centralizer_eq_bot (D : Datum2) (U : ShiftedBaseIndex D.n) (hU : IsSemisimpleSubalgebra D.L (degreeBlock U)) : U ⊓ D.lieCenter U = ⊥ := by
+theorem inf_centralizer_eq_bot (D : Datum2) (U : RationalSubspace D.n) (hU : IsSemisimpleSubalgebra D.L (degreeBlock U)) : U ⊓ D.lieCenter U = ⊥ := by
   have hz : ∀ a ∈ degreeBlock U, ∀ b ∈ degreeBlock (U ⊓ D.lieCenter U), monoElt D.L ℂ a b = 0 := by
     intro a ha b hb
     unfold degreeBlock at hb
@@ -304,7 +304,7 @@ theorem inf_centralizer_eq_bot (D : Datum2) (U : ShiftedBaseIndex D.n) (hU : IsS
   rw [hI] at this
   exact (Submodule.mem_bot ℚ).mpr (eq_zero_of_complex_cast_eq_zero ((Submodule.mem_bot ℂ).mp this))
 
-theorem derived_le_sup_derived (D : Datum2) (y : Vec2 D.n ℝ) (𝔢 U : ShiftedBaseIndex D.n) (hm' : D.partner y = traceOrthogonalCenter y ⊔ (𝔢 ⊔ U)) (hSub5 : D.Sub 𝔢)
+theorem derived_le_sup_derived (D : Datum2) (y : Vec2 D.n ℝ) (𝔢 U : RationalSubspace D.n) (hm' : D.partner y = traceOrthogonalCenter y ⊔ (𝔢 ⊔ U)) (hSub5 : D.Sub 𝔢)
     (hc : ∀ a ∈ 𝔢, ∀ b ∈ U, ad D.L ℚ a *ᵥ b = 0 ∧ ad D.L ℚ b *ᵥ a = 0) : D.shiftDerivation (D.partner y) ≤ 𝔢 ⊔ D.shiftDerivation U := by
   have hW : 𝔢 ⊔ U ≤ D.partner y := by rw [hm']; exact le_sup_right
   have hCentral5 : ∀ z ∈ traceOrthogonalCenter y, ∀ w ∈ D.partner y, ad D.L ℚ w *ᵥ z = 0 := fun z hz w hw =>
@@ -328,7 +328,7 @@ theorem derived_le_sup_derived (D : Datum2) (y : Vec2 D.n ℝ) (𝔢 U : Shifted
   rw [ad_add3, Matrix.add_mulVec, a1, zero_add, Matrix.mulVec_add, a2, zero_add]
   exact hB w hw w' hw'
 
-theorem kernel_test_bound_of_admissible (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (hr : D.partner y = traceOrthogonalCenter y ⊔ D.shiftDerivation (D.partner y)) (𝔢 U : ShiftedBaseIndex D.n)
+theorem kernel_test_bound_of_admissible (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (hr : D.partner y = traceOrthogonalCenter y ⊔ D.shiftDerivation (D.partner y)) (𝔢 U : RationalSubspace D.n)
     (hd : isAdmissible y U 𝔢) (hU : IsSemisimpleSubalgebra D.L (degreeBlock U)) (N N' N'' : ℕ) (h1 : D.PrimePowerOrbitLocalSpec (traceOrthogonalCenter y) N) (h2 : D.PrimePowerOrbitLocalSpec 𝔢 N')
     (h3 : D.PrimePowerOrbitLocalSpec U N'') : D.KernelTestBounds y (N * N' * N'') := by
   obtain ⟨hsub, hrs⟩ := hull_is_sub_and_mem D y
@@ -392,7 +392,7 @@ theorem ad_real_cast_mulVec (x x' : Vec2 n ℚ) : ad L ℝ (countable_algebraicC
   push_cast
   rfl
 
-theorem bracket_realify_mem (V W : ShiftedBaseIndex n) (T : Submodule ℝ (Vec2 n ℝ)) (h : ∀ x ∈ V, ∀ x' ∈ W, countable_algebraicClosure_rat (ad L ℚ x *ᵥ x') ∈ T) :
+theorem bracket_realify_mem (V W : RationalSubspace n) (T : Submodule ℝ (Vec2 n ℝ)) (h : ∀ x ∈ V, ∀ x' ∈ W, countable_algebraicClosure_rat (ad L ℚ x *ᵥ x') ∈ T) :
     ∀ a ∈ project2 V, ∀ b ∈ project2 W, ad L ℝ a *ᵥ b ∈ T := by
   intro a ha b hb
   unfold project2 at hb
@@ -418,7 +418,7 @@ theorem ad_real_leibniz (y a b : Vec2 n ℝ) : ad L ℝ y *ᵥ (ad L ℝ a *ᵥ 
   abel
 end
 
-theorem eq_zero_of_killing_orthogonal_stable (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (V : ShiftedBaseIndex D.n)
+theorem eq_zero_of_killing_orthogonal_stable (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (V : RationalSubspace D.n)
     (hV : ∀ x ∈ project2 V, ad D.L ℝ y *ᵥ x ∈ project2 V) (u : Vec2 D.n ℚ) (hu : u ∈ V)
     (h0 : ∀ v ∈ V, u ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ v = 0) : u = 0 := by
   have hP : y ∈ periodPoints2 D.L := connectedComponentIn_subset _ _ hy
@@ -526,7 +526,7 @@ theorem hull_splits_center_derived : HullSplitsCenterDerived := by
   have hle : traceOrthogonalCenter y ⊔ D.shiftDerivation M ≤ M := sup_le hCenterLeM hShiftLe
   exact (Submodule.eq_of_le_of_finrank_le hle (by omega)).symm
 
-theorem bracket_complexify_mem {n : ℕ} (L : LieLattice2 n) (V W : ShiftedBaseIndex n) (T : Submodule ℂ (Vec2 n ℂ))
+theorem bracket_complexify_mem {n : ℕ} (L : LieLattice2 n) (V W : RationalSubspace n) (T : Submodule ℂ (Vec2 n ℂ))
     (h : ∀ x ∈ V, ∀ x' ∈ W, permutationTags (countable_algebraicClosure_rat (ad L ℚ x *ᵥ x')) ∈ T) : ∀ a ∈ degreeBlock V, ∀ b ∈ degreeBlock W, ad L ℂ a *ᵥ b ∈ T := by
   intro a ha b hb
   unfold degreeBlock at hb
@@ -546,7 +546,7 @@ theorem bracket_complexify_mem {n : ℕ} (L : LieLattice2 n) (V W : ShiftedBaseI
   | add u v _ _ hu hWitness => rw [Matrix.mulVec_add]; exact T.add_mem hu hWitness
   | smul c u _ hu => rw [Matrix.mulVec_smul]; exact T.smul_mem c hu
 
-theorem complexify_isLieSub (D : Datum2) (V : ShiftedBaseIndex D.n) (hV : D.Sub V) : PureShimura2.Lie.Sub D.L (degreeBlock V) := fun a ha b hb =>
+theorem complexify_isLieSub (D : Datum2) (V : RationalSubspace D.n) (hV : D.Sub V) : PureShimura2.Lie.Sub D.L (degreeBlock V) := fun a ha b hb =>
   bracket_complexify_mem D.L V V (degreeBlock V) (fun x hx x' hx' => Submodule.subset_span ⟨_, hV x hx x' hx', rfl⟩) a ha b hb
 
 def AdmissiblePartsNoAbelianIdeals : Prop := ∀ D : Datum2, ∀ y ∈ D.X, ∀ 𝔢 U, isAdmissible (D := D) y U 𝔢 →
@@ -564,7 +564,7 @@ theorem parts_semisimple_of_no_abelian_ideals (h : AdmissiblePartsNoAbelianIdeal
 theorem structure_bounds_of_no_abelian_ideals (hz : CenterSpannedByIntegralEigen) (he : AdmissibleDecompositionExists) (hk : AdmissiblePartsNoAbelianIdeals) : poincareSeriesConvergence :=
   structure_bounds_of_parts hull_splits_center_derived hz he (parts_semisimple_of_no_abelian_ideals hk)
 
-theorem ad_stable_of_torsion_compat (D : Datum2) (V : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) (h : D.TorsionMatrixCompatibility V y) : ∀ x ∈ project2 V, ad D.L ℝ y *ᵥ x ∈ project2 V := by
+theorem ad_stable_of_torsion_compat (D : Datum2) (V : RationalSubspace D.n) (y : Vec2 D.n ℝ) (h : D.TorsionMatrixCompatibility V y) : ∀ x ∈ project2 V, ad D.L ℝ y *ᵥ x ∈ project2 V := by
   intro x hx
   unfold project2 at hx
   induction hx using Submodule.span_induction with
@@ -575,7 +575,7 @@ theorem ad_stable_of_torsion_compat (D : Datum2) (V : ShiftedBaseIndex D.n) (y :
   | add u v _ _ hu hWitness => rw [Matrix.mulVec_add]; exact Submodule.add_mem _ hu hWitness
   | smul c u _ hu => rw [Matrix.mulVec_smul]; exact Submodule.smul_mem _ c hu
 
-theorem admissible_parts_properties (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (𝔢 U : ShiftedBaseIndex D.n) (hd : isAdmissible y U 𝔢) :
+theorem admissible_parts_properties (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (𝔢 U : RationalSubspace D.n) (hd : isAdmissible y U 𝔢) :
     U ⊓ D.lieCenter U = ⊥ ∧ 𝔢 ⊓ D.lieCenter 𝔢 = ⊥ ∧ U ≤ D.shiftDerivation U ∧ 𝔢 ≤ D.shiftDerivation 𝔢 := by
   have hr := hull_splits_center_derived D y hy
   have hPartnerSpec := center_inf_derived_eq_bot D y hy
@@ -634,7 +634,7 @@ theorem admissible_parts_properties (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ 
     rw [(Submodule.mem_bot ℚ).mp this, zero_add]
     exact hq
 
-def StableSubNoAbelianIdeals : Prop := ∀ D : Datum2, ∀ y ∈ D.X, ∀ V : ShiftedBaseIndex D.n, D.Sub V → (∀ x ∈ project2 V, ad D.L ℝ y *ᵥ x ∈ project2 V) →
+def StableSubNoAbelianIdeals : Prop := ∀ D : Datum2, ∀ y ∈ D.X, ∀ V : RationalSubspace D.n, D.Sub V → (∀ x ∈ project2 V, ad D.L ℝ y *ᵥ x ∈ project2 V) →
   V ≤ D.shiftDerivation V → V ⊓ D.lieCenter V = ⊥ → ∀ I ≤ degreeBlock V, (∀ a ∈ degreeBlock V, ∀ b ∈ I, monoElt D.L ℂ a b ∈ I) → (∀ a ∈ I, Intertwining2 D.L a I) → I = ⊥
 
 theorem no_abelian_ideals_of_stable_sub2 (h : StableSubNoAbelianIdeals) : AdmissiblePartsNoAbelianIdeals := by

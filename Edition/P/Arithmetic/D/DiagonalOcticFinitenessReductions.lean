@@ -18,7 +18,7 @@ def ForAllDyadicData (P : ∀ (K F : Type) [NormedField K] [Field F] [Algebra K 
     Prop := ∀ (K F : Type) [NormedField K] [IsUltrametricDist K] [IsAlgClosed K] [CharZero K] [Field F]
   [Algebra K F] (D : Derivation K F F) (a : Fin 4 → F) (la : K), ‖(2 : K)‖ = 1 / 2 → P K F D a la
 
-def PairingCriterionOfMatchedBasic : Prop := ForAllDyadicData fun K F _ _ _ D a _ => RegularDerivationWithConstantKernel D → IsCurveFunctionField K F → ComplexExists D → OcticBounds.NondegenerateSolution D a → OctavicParametrization (pairing_radical_bound a)
+def PairingCriterionOfMatchedBasic : Prop := ForAllDyadicData fun K F _ _ _ D a _ => RegularDerivationWithConstantKernel D → IsCurveFunctionField K F → ComplexExists D → OcticBounds.NondegenerateSolution D a → OctavicParametrization (signedEighthPowers a)
 def TwoAdicDerivationAndComplexExistence : Prop := PadicModelTransfer fun p _ F _ _ D => p = 2 → RegularDerivationWithConstantKernel D ∧ IsCurveFunctionField (PadicAlgCl p) F ∧ ComplexExists D
 def FiniteNormalizedRationalQuadruples : Prop := ∀ (R : Type) [Field R] [CharZero R],
   {u : Fin 4 → ℚ | u 0 = 1 ∧ (∀ i, u i ≠ 0) ∧ OctavicParametrization fun i => (u i : R)}.Finite
@@ -43,18 +43,18 @@ def LocalRadiusBounds : Prop := ForAllDyadicData fun K _ _ _ _ D a la => FullHyp
   ∃ r < twoPowNeg (1 / 2), LocalConfiguration K a r
 def ControlledApproxUpgradeBelowHalf : Prop := ForAllDyadicData fun K _ _ _ _ D a la => FullHypotheses D a la → ApproximationData D a la → ∀ r < twoPowNeg (1 / 2), LocalConfiguration K a r →
   LocalConfiguration K a (twoPowNeg (7 / 4))
-def PairingCriterionOfControlledApprox : Prop := ForAllDyadicData fun K _ _ _ _ D a la => FullHypotheses D a la → ApproximationData D a la → LocalConfiguration K a (twoPowNeg (7 / 4)) → OctavicParametrization (pairing_radical_bound a)
+def PairingCriterionOfControlledApprox : Prop := ForAllDyadicData fun K _ _ _ _ D a la => FullHypotheses D a la → ApproximationData D a la → LocalConfiguration K a (twoPowNeg (7 / 4)) → OctavicParametrization (signedEighthPowers a)
 
 def AtlasReductionFromGraphAndDiscriminant : Prop := TranscendentalCoordinateSpec → LabeledRadiusGraphExistence → DiophantineExamples.ExistsControlledSquareDecomposition → ComplexExistenceFromVanishingAtlas
 def TwoAdicReductionFromCubicAtlases : Prop := padicApproximateLogExists → NormalizedWeierstrassModelTransfer → DerivationFlowFromSmoothCubic → UnitDiscriminantAtlasWithChartData → LargeParameterAtlasWithChartData → ComplexExistenceFromVanishingAtlas → TwoAdicDerivationAndComplexExistence
-def WeightedColumnReductionOfAuxiliaryData : Prop := OcticBounds.DyadicOcticApproximationBounds → OcticBounds.Choice → OcticBounds.SelectionNondegeneracy → OcticBounds.OcticMinorNonvanishingAndPlaceRegularity → OcticBounds.UniformGraphDichotomy → OcticBounds.SubmoduleIterationData → NormalizedWeightedColumnReduction
+def WeightedColumnReductionOfAuxiliaryData : Prop := OcticBounds.DyadicOcticApproximationBounds → OcticBounds.Choice → OcticBounds.SelectionNondegeneracy → OcticBounds.OcticMinorNonvanishingAndPlaceRegularity → OcticBounds.UniformGraphDichotomy → OcticBounds.FlatMinorScaleBound → NormalizedWeightedColumnReduction
 def CoordinateBoundsFromCrossPair : Prop := CrossPairApproximationBound → IntegralCoordinatesAndHalfRepresentation
 def SupportPointExclusionReduction : Prop := CrossPairApproximationBound → SupportPointExcludesSpecialization
 def PairedQuadraticsFromLocalEstimates : Prop := TranscendentalCoordinateSpec → LocalApproximationFromComplex → NormalizedWeightedColumnReduction → One → IntegralCoordinatesAndHalfRepresentation → SupportPointExcludesSpecialization → LocalRadiusBounds → ControlledApproxUpgradeBelowHalf → PairingCriterionOfControlledApprox → PairingCriterionOfMatchedBasic
 def OcticFinitenessFromRepresentation : Prop := DiagonalLowGenusModelReduction → TwoAdicDerivationAndComplexExistence → OcticBounds.OcticMinorNonvanishingAndPlaceRegularity → OcticBounds.RationalFieldDerivationExists → PairingCriterionOfMatchedBasic → FiniteNormalizedRationalQuadruples → PrimitiveDiagonalOcticFiniteness
 
 theorem paired_quadratics_of_local_inputs (r : OcticBounds.DyadicOcticApproximationBounds) (c : OcticBounds.Choice) (t : OcticBounds.SelectionNondegeneracy) (w : OcticBounds.OcticMinorNonvanishingAndPlaceRegularity) (p : OcticBounds.UniformGraphDichotomy)
-    (y : OcticBounds.SubmoduleIterationData) (h1 : TranscendentalCoordinateSpec) (h2 : LocalApproximationFromComplex) (h3 : WeightedColumnReductionOfAuxiliaryData) (h4 : One) (h5 : CrossPairApproximationBound) (hPowBound44 : CoordinateBoundsFromCrossPair)
+    (y : OcticBounds.FlatMinorScaleBound) (h1 : TranscendentalCoordinateSpec) (h2 : LocalApproximationFromComplex) (h3 : WeightedColumnReductionOfAuxiliaryData) (h4 : One) (h5 : CrossPairApproximationBound) (hPowBound44 : CoordinateBoundsFromCrossPair)
     (h7 : SupportPointExclusionReduction) (hMulLe33 : LocalRadiusBounds) (hAtlasLarge : ControlledApproxUpgradeBelowHalf) (hValEq61 : PairingCriterionOfControlledApprox) (hAdmissible82 : PairedQuadraticsFromLocalEstimates) : PairingCriterionOfMatchedBasic :=
   hAdmissible82 h1 h2 (h3 r c t w p y) h4 (hPowBound44 h5) (h7 h5) hMulLe33 hAtlasLarge hValEq61
 

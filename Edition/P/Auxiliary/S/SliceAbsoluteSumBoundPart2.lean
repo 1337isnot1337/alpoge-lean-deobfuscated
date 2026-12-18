@@ -14,9 +14,9 @@ open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.MatrixConstruction2
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
-abbrev entryAbs (s : Scheme2 BinaryIndex ρ κ) (r : ρ) (i : κ) : ℝ := |(s.v r i : ℝ)|
+abbrev entryAbs (s : PathScheme BinaryIndex ρ κ) (r : ρ) (i : κ) : ℝ := |(s.v r i : ℝ)|
 
 theorem row_fiber_sum_le_of_prod_bound {M : ℝ} (hMNonneg10 : 0 ≤ M)
     (hM : ∀ (r : Fin n → ρ) (U : Finset (Fin n → κ)), (∀ i ∈ U, AdmissibleIndexWords s τ r i) →
@@ -30,7 +30,7 @@ theorem row_fiber_sum_le_of_prod_bound {M : ℝ} (hMNonneg10 : 0 ≤ M)
     obtain ⟨r, i₀, ω, -, rfl⟩ := exists_admissible_of_apply_ne_zero h₀
     rw [← sum_filter_ne_zero]
     refine (sum_le_sum_of_subset_of_nonneg
-      (t := (univ.filter (AdmissibleIndexWords s τ r)).image (int_matrix_ext_of_mod_mul_vec s E r · ω)) ?_
+      (t := (univ.filter (AdmissibleIndexWords s τ r)).image (schemeAssignmentTuple s E r · ω)) ?_
       fun _ _ _ => abs_nonneg _).trans ?_
     · intro x hx
       obtain ⟨hxW, hAbsNe⟩ := mem_filter.1 hx

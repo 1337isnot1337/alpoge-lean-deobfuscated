@@ -37,7 +37,7 @@ private theorem pow_dvd_of_isRelPrime_mul2 {R : Type} [CommRing R] [Decompositio
 
 theorem expansion_coeffs_divisible : AffineCoefficientDivisibility := by
   classical
-  intro p _ a b r T h u v c Q hu hDecomp hVProp hc j hj
+  intro p _ a b r T h u v c Q hu hDecomp hQDegLe hc j hj
   haveI : DecompositionMonoid (BivariatePolynomial p) := by
     first
       | exact inferInstance

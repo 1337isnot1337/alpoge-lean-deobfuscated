@@ -1,7 +1,9 @@
 /- Reading edition
-Defines weighted polynomial transfer conditions on Witt graphs, integral lifting
-hypotheses, homogeneous relations of bounded height, and arithmetic approximation and
-denominator clearing statements.
+Defines weighted polynomial transfer conditions on Witt graphs, integral presentation
+bounds, homogeneous relations of bounded height, auxiliary graph and presentation
+definitions, and arithmetic approximation and denominator clearing statements. The
+namespace name `QuotientAndDeterminantSizeBounds` overclaims: no quotient or determinant
+object is defined in this file.
 -/
 
 import P.ExplicitBounds.T.TruncatedWittPolynomialRelationToolkit

@@ -11,7 +11,7 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 namespace CoprimeCongruenceBound
 
@@ -60,9 +60,9 @@ theorem valuation_sum_le_rel (hLiftLower : WeightedLiftRelLowerBound) (hCoprimeS
     (a : Fin k → A.CoordPolynomial) (U : A.M.Sub Unit) (ha : ∀ v, a v ≠ 0 ∧ DividesAt ℓ (a v) (s - N v * Q))
     (hPairwise4 : Pairwise fun v w => IsCoprimeAt ℓ (a v) (a w)) :
     ∑ v, ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ (a v)) / A.dim * ∑ i ∈ Finset.range (2 * R),
-        max (FiniteRankModel.size2 U - FiniteRankModel.size2 ((z v).step ((R : ℝ) - i))) 0) ≤
+        max (FiniteRankModel.relativeDimension U - FiniteRankModel.relativeDimension ((z v).step ((R : ℝ) - i))) 0) ≤
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) (A.B.op ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e)
-          (A.B.placeImage ℓ (C.E.product_le_sections e))) := by
+          (A.B.placeImage ℓ (C.E.sectionSpace e))) := by
   refine (Finset.sum_le_sum fun v _ => hLiftLower A ℓ (a v) (fun i => (z v).step ((R : ℝ) - i))
       (2 * R) U (ha v).1
     fun i i' h => (z v).anti (by have : (i : ℝ) ≤ i' := Nat.cast_le.2 h; linarith)).trans ?_
@@ -114,11 +114,11 @@ theorem coprime_congruence_bound : CoprimeCongruenceBound := by
     Real.log_nonneg (Nat.one_le_cast.2 ℓ.2.one_lt.le)
   have key : ∀ j ∈ Finset.range (2 * (k * R)), ∀ ℓ ∈ 𝔓,
       ∑ v, (padicValInt ℓ (Algebra.norm ℤ (a ℓ v)) / A.dim * ∑ i ∈ Finset.range (2 * R),
-        max (FiniteRankModel.size2 ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ))) - FiniteRankModel.size2
+        max (FiniteRankModel.relativeDimension ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ))) - FiniteRankModel.relativeDimension
             ((z v).step ((R : ℝ) - i))) 0) ≤
-      (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))).toReal := by
+      (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.sectionSpace (j + 1))).toReal := by
     intro j _ ℓ _
-    have hfin := lift_index_ne_top hDegree16 (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))
+    have hfin := lift_index_ne_top hDegree16 (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.sectionSpace (j + 1))
       (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) (j + 1) (j + 1)).2 ℓ
     have hle := valuation_sum_le_rel hLiftLower hCoprimeSum hEvalLiftLe2 C ℓ s Q (j + 1) (a ℓ)
         ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ)))
@@ -129,10 +129,10 @@ theorem coprime_congruence_bound : CoprimeCongruenceBound := by
         (Finset.sum_nonneg fun _ _ => le_max_right _ _)]
     rw [← (hCardBound18 j).2]
     exact hle
-  have comon : ∀ v, ((k * R : ℝ) + (vectorJet C s Q).mean2) * (R - (z v).mean2) - norm2
-      (vectorJet C s Q).center2 * norm2 (z v).center2 ≤
+  have comon : ∀ v, ((k * R : ℝ) + (vectorJet C s Q).firstMoment) * (R - (z v).firstMoment) - norm2
+      (vectorJet C s Q).centerByFirstMoment * norm2 (z v).centerByFirstMoment ≤
       ∑ j ∈ Finset.range (2 * (k * R)), ∑ i ∈ Finset.range (2 * R),
-        max (FiniteRankModel.size2 ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ))) - FiniteRankModel.size2
+        max (FiniteRankModel.relativeDimension ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ))) - FiniteRankModel.relativeDimension
             ((z v).step ((R : ℝ) - i))) 0 := fun v => by
     have := hJetEstimate A (vectorJet C s Q) (z v) (k * R) R hint (hz v)
     push_cast at this ⊢
@@ -142,10 +142,10 @@ theorem coprime_congruence_bound : CoprimeCongruenceBound := by
     fun v => Finset.sum_nonneg fun ℓ _ => mul_nonneg (hLogBound28 ℓ) (by positivity)
   have last : ∑ j ∈ Finset.range (2 * (k * R)), ∑ ℓ ∈ 𝔓, Real.log ℓ *
       ∑ v, (padicValInt ℓ (Algebra.norm ℤ (a ℓ v)) / A.dim * ∑ i ∈ Finset.range (2 * R),
-        max (FiniteRankModel.size2 ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ))) - FiniteRankModel.size2
+        max (FiniteRankModel.relativeDimension ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ))) - FiniteRankModel.relativeDimension
             ((z v).step ((R : ℝ) - i))) 0) ≤
       ∑ j ∈ Finset.range (2 * (k * R)), ∑ ℓ ∈ 𝔓,
-        Real.log ℓ * (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))).toReal :=
+        Real.log ℓ * (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.sectionSpace (j + 1))).toReal :=
     Finset.sum_le_sum fun j hj => Finset.sum_le_sum fun ℓ hℓ =>
         mul_le_mul_of_nonneg_left (key j hj ℓ hℓ) (hLogBound28 ℓ)
   beta_reduce
@@ -234,8 +234,8 @@ private theorem padic_val_norm_pow (a : A.CoordPolynomial) (n : ℕ) :
 
 private theorem rel_inf_pow_submodule (a : A.CoordPolynomial) (ha : a ≠ 0) (S : A.M.Sub Unit) (i : ℕ) :
     (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ S ⊓ powSubmodule A ℓ a i) (powSubmodule A ℓ a (i + 1)) =
-      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * FiniteRankModel.size2 S) := by
-  set c : ℝ := padicValInt ℓ (Algebra.norm ℤ a) / A.dim * FiniteRankModel.size2 S
+      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * FiniteRankModel.relativeDimension S) := by
+  set c : ℝ := padicValInt ℓ (Algebra.norm ℤ a) / A.dim * FiniteRankModel.relativeDimension S
   have hc : 0 ≤ c := mul_nonneg (div_nonneg (Nat.cast_nonneg _) (zero_le_one.trans A.one_le_dim2))
       (FiniteRankModel.dim_nonneg S)
   have scalar : ∀ n : ℕ, (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ S) (powSubmodule A ℓ a n) =
@@ -250,13 +250,13 @@ private theorem rel_inf_pow_submodule (a : A.CoordPolynomial) (ha : a ≠ 0) (S 
   have e : A.B.placeImage ℓ S ⊓ powSubmodule A ℓ a i ⊓ powSubmodule A ℓ a (i + 1) =
       A.B.placeImage ℓ S ⊓ powSubmodule A ℓ a (i + 1) := by
     rw [inf_assoc, inf_eq_right.2 hle]
-  rw [(A.bracket2 ℓ).T.rel_refl, (A.bracket2 ℓ).T.rel_refl, ← e, (A.bracket2 ℓ).T.rel_refl, scalar, scalar,
+  rw [(A.bracket2 ℓ).T.rel_inf_right, (A.bracket2 ℓ).T.rel_inf_right, ← e, (A.bracket2 ℓ).T.rel_inf_right, scalar, scalar,
       Nat.cast_succ, add_one_mul,
     ENNReal.ofReal_add (mul_nonneg (Nat.cast_nonneg _) hc) hc] at key
   exact ((ENNReal.add_right_inj ENNReal.ofReal_ne_top).1 key).symm
 
 private theorem rel_lower_bound_step (a : A.CoordPolynomial) (ha : a ≠ 0) (Z : ℕ → A.M.Sub Unit) (i : ℕ) (U : A.M.Sub Unit) :
-    ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * max (FiniteRankModel.size2 U - FiniteRankModel.size2 (Z i)) 0) ≤
+    ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * max (FiniteRankModel.relativeDimension U - FiniteRankModel.relativeDimension (Z i)) 0) ≤
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U ⊓ powSubmodule A ℓ a i)
         (A.B.placeImage ℓ (Z i) ⊔ powSubmodule A ℓ a (i + 1)) := by
   set P := A.B.placeImage ℓ U ⊓ powSubmodule A ℓ a i
@@ -276,7 +276,7 @@ private theorem rel_lower_bound_step (a : A.CoordPolynomial) (ha : a ≠ 0) (Z :
   rw [hP] at hSupInfComparison
   refine le_trans ?_ (tsub_le_iff_right.2 hSupInfComparison)
   rw [← ENNReal.ofReal_sub _ (mul_nonneg hWitness (FiniteRankModel.dim_nonneg _))]
-  rcases le_total (FiniteRankModel.size2 U - FiniteRankModel.size2 (Z i)) 0 with h | h
+  rcases le_total (FiniteRankModel.relativeDimension U - FiniteRankModel.relativeDimension (Z i)) 0 with h | h
   · simp [max_eq_right h]
   · rw [max_eq_left h, mul_sub]
 
@@ -295,7 +295,7 @@ theorem tower_rel_lower_bound : WeightedLiftRelLowerBound := by
     | succ n ih => rw [Finset.sum_range_succ, ← ih,
                      (A.bracket2 ℓ).T.rel_add (anti (Nat.le_succ n)) (anti (Nat.zero_le n))]
   have step : ∀ i < r, ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * max
-      (FiniteRankModel.size2 U - FiniteRankModel.size2 (Z i)) 0) ≤
+      (FiniteRankModel.relativeDimension U - FiniteRankModel.relativeDimension (Z i)) 0) ≤
       (A.bracket2 ℓ).T.rel (W i) (W (i + 1)) := by
     intro i hi
     have hle : X ⊔ powSubmodule A ℓ a (i + 1) ≤ X ⊔ powSubmodule A ℓ a i :=
@@ -303,7 +303,7 @@ theorem tower_rel_lower_bound : WeightedLiftRelLowerBound := by
     have e : W (i + 1) = W i ⊓ (X ⊔ powSubmodule A ℓ a (i + 1)) := by
       simp only [W]
       rw [inf_assoc, inf_eq_right.2 hle]
-    rw [e, (A.bracket2 ℓ).T.rel_refl]
+    rw [e, (A.bracket2 ℓ).T.rel_inf_right]
     refine (rel_lower_bound_step a ha Z i U).trans ((A.bracket2 ℓ).T.rel_mono_antitone (inf_le_inf_left _ le_sup_right) ?_)
     exact sup_le (le_frobenius_lift_sup_of_lt a hDataZ hi) le_sup_right
   have last : W r = V ⊓ X := by
@@ -332,7 +332,7 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace LocalHeightBound2
 variable {A : LocalExpansionData}
@@ -427,7 +427,7 @@ theorem local_height_bound : LocalHeightBound2 := by
     (mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg Q)) fun _ i => log_house_eval_row_le hQ hs j i
   rw [Finset.sum_insert hq] at hvol
   have hb := local_height_le_kernel_add_image hChangeBasis hData37 hGoodPrime3 hc S (hNonzero q)
-  have hlg : FiniteRankModel.size2 (S.map (toFieldMatrix t) : A.M.Sub Unit) ≤ 1 := by
+  have hlg : FiniteRankModel.relativeDimension (S.map (toFieldMatrix t) : A.M.Sub Unit) ≤ 1 := by
     have h := FiniteRankModel.dim_strictMono.monotone (le_top : (S.map (toFieldMatrix t) : A.M.Sub Unit) ≤ ⊤)
     rwa [FiniteRankModel.dim_top, Fintype.card_unit, Nat.cast_one, one_mul, A.mass2] at h
   have hNonneg : 0 ≤ degreeErrorConstant2 A.F := by unfold degreeErrorConstant2; positivity

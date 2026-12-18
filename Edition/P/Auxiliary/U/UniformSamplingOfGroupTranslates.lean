@@ -1,6 +1,6 @@
 /- Reading edition
-Uses exponential moment bounds for finite transitive group actions to select translates
-whose coverage counts approximate their expected values uniformly over all points.
+For finite pretransitive actions, exponential moments give m translates hitting
+S within (1 ± ε) m p (and G × G covers) if 0 < ε ≤ 1 and 4 log(2|X|) ≤ m p ε^2.
 -/
 
 module
@@ -31,12 +31,12 @@ theorem exists_uniform_product_bound {G Y : Type*} [Fintype G] [Nonempty G] [Fin
 variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [MulAction G X] [MulAction.IsPretransitive G X]
 
 theorem card_mul_orbit_sum (f : X → ℝ) (x : X) : Fintype.card X * ∑ g : G, f (g • x) = Fintype.card G * ∑ y, f y := by
-  have target_matches (y : X) : ∑ g : G, f (g • y) = ∑ g : G, f (g • x) := by
+  have hOrbitSumEq (y : X) : ∑ g : G, f (g • y) = ∑ g : G, f (g • x) := by
     obtain ⟨a, rfl⟩ := MulAction.exists_smul_eq G x y
     exact Fintype.sum_equiv (Equiv.mulRight a) _ _ fun g => by rw [Equiv.coe_mulRight, mul_smul]
   have hSumSmul (g : G) : ∑ y, f (g • y) = ∑ y, f y := Fintype.sum_equiv (MulAction.toPerm g) _ _ fun _ => rfl
   calc Fintype.card X * ∑ g : G, f (g • x) = ∑ y : X, ∑ g : G, f (g • y) := by
-        simp only [target_matches, sum_const, card_univ, nsmul_eq_mul]
+        simp only [hOrbitSumEq, sum_const, card_univ, nsmul_eq_mul]
     _ = ∑ g : G, ∑ y, f (g • y) := sum_comm
     _ = _ := by simp only [hSumSmul, sum_const, card_univ, nsmul_eq_mul]
 

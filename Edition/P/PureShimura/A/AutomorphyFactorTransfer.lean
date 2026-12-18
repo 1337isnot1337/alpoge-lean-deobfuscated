@@ -13,8 +13,8 @@ import P.PureShimura.A.AutomorphicFormsAndChartDerivations
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (FrameworkConditions isIrreducibleDatum AdmissibleExtension reindexRat CoordinateRankEmbedding Int)
 open EntrywiseAnalyticAt (ProjectiveThetaImageInvariance domainActionMatrix ActiveKeysBounded)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
@@ -50,10 +50,10 @@ theorem e2_line_derivative (a : D.NilpotentConeData) (z : Fin a.m → ℂ) : pla
       dsimp only
       rw [nilpotentSum_smul, Datum2.e2, ad_smul, coe_smul, smul_pow, smul_comm, map_add, map_add, map_smul, map_smul]; rfl
     · simp⟩
-abbrev pushforwardImage (φ : Matrix (Fin D.n) (Fin H.n) ℚ) : ShiftedBaseIndex D.n := (⊤ : ShiftedBaseIndex H.n).map φ.mulVecLin
+abbrev pushforwardImage (φ : Matrix (Fin D.n) (Fin H.n) ℚ) : RationalSubspace D.n := (⊤ : RationalSubspace H.n).map φ.mulVecLin
 variable (s' : isIrreducibleDatum H) (s : isIrreducibleDatum D) (b : AdmissibleExtension H D φ N X)
 include s' s b
-theorem lie_domain_eq_of_admissible : D.TorsionMatrixCompatibility (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) ∧ D.scheme_bound_of_auxiliary_inputs (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) = (realMatrix φ).mulVec '' H.X := by
+theorem lie_domain_eq_of_admissible : D.TorsionMatrixCompatibility (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) ∧ D.subspaceSlice (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) = (realMatrix φ).mulVec '' H.X := by
   obtain ⟨h, e, -⟩ := basis_change_eval_wronskian s' s b
   refine ⟨compatible_of_admissible ⟨b.2.2.2.1 _ base_point_mem_domain, by rintro _ ⟨u, -, rfl⟩ _ ⟨v, -, rfl⟩; exact ⟨_, trivial, (intertwines_mulVec (b.2.2.1 u).symm v).symm⟩,
     map_real_span_mem φ ▸ ⟨_, mem_realSpan_top, rfl⟩⟩, Set.ext fun x => ⟨fun ⟨m, k⟩ => ?_, ?_⟩⟩
@@ -62,9 +62,9 @@ theorem lie_domain_eq_of_admissible : D.TorsionMatrixCompatibility (pushforwardI
     exact ⟨_, h.eq_of_comp_equiv_symm_eq (by positivity) (by rwa [add_zero]), rfl⟩
   · rintro ⟨y, m, rfl⟩
     exact ⟨b.2.2.2.1 y m, map_real_span_mem φ ▸ ⟨y - H.y₀, mem_realSpan_top, map_sub _ _ _⟩⟩
-theorem trace_transfer {Z : Vec2 H.n ℂ} {x y : Vec2 H.n ℝ} (m : y ∈ H.X) : D.shift_invariant_of_le ((realMatrix φ).map ofReal *ᵥ Z) (realMatrix φ *ᵥ x) (realMatrix φ *ᵥ y) ↔ H.shift_invariant_of_le Z x y := by
+theorem trace_transfer {Z : Vec2 H.n ℂ} {x y : Vec2 H.n ℝ} (m : y ∈ H.X) : D.IsAdjointDomainShift ((realMatrix φ).map ofReal *ᵥ Z) (realMatrix φ *ᵥ x) (realMatrix φ *ᵥ y) ↔ H.IsAdjointDomainShift Z x y := by
   have h := (basis_change_eval_wronskian s' s b).1
-  simpa only [add_zero, movesTo, Datum2.shift_invariant_of_le] using h.translateWitt (x := x) (h.e2 Z) (by rw [complexify_eq_linear, map_zero, mulVec_zero]) m
+  simpa only [add_zero, movesTo, Datum2.IsAdjointDomainShift] using h.translateWitt (x := x) (h.e2 Z) (by rw [complexify_eq_linear, map_zero, mulVec_zero]) m
 theorem pull (sl : EntrywiseAnalyticAt.localSliceParametrization) (a : D.NilpotentConeData) (n : ∀ j, matrixCentralizer (a.N j) ∈ pushforwardImage φ) : ∃ (a' : H.NilpotentConeData) (ζ : (Fin a.m → ℂ) → Fin a'.m → ℂ),
     ∀ z, (realMatrix φ).map ofReal *ᵥ a'.coordVal (ζ z) = a.coordVal z ∧ ((∀ j, 0 ≤ (z j).im) → ∀ j, 0 ≤ (ζ z j).im) := by
   choose v _ hWitness using n
@@ -106,10 +106,10 @@ theorem pull (sl : EntrywiseAnalyticAt.localSliceParametrization) (a : D.Nilpote
     obtain ⟨-, -, -, -, k, -⟩ := sl D a _ _ (lie_domain_eq_of_admissible s' s b).1 fun j => ⟨v j, trivial, hWitness j⟩
     obtain ⟨y, m', rfl⟩ := (lie_domain_eq_of_admissible s' s b).2.le (k _ _ y ((lie_domain_eq_of_admissible s' s b).2.ge ⟨x, m, rfl⟩) t)
     exact ⟨y, (trace_transfer s' s b m').1 (by rw [hMulVecEq]; exact t)⟩
-theorem normalize_with_positions (cn : ProjectiveThetaImageInvariance) (k : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) : ∃ u ∈ H.polynomialGrowthFunctions, (fun y => (u y)⁻¹) ∈ H.polynomialGrowthFunctions ∧ ∀ x ∈ H.X, u x ≠ 0 ∧
+theorem exists_intertwining_automorphy_factor (cn : ProjectiveThetaImageInvariance) (k : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) : ∃ u ∈ H.polynomialGrowthFunctions, (fun y => (u y)⁻¹) ∈ H.polynomialGrowthFunctions ∧ ∀ x ∈ H.X, u x ≠ 0 ∧
     (∀ γ ∈ D.level2 3, ∀ γ', IsAut2 H.L H.y₀ γ' → queryKey γ * φ = φ * queryKey γ' → act2 γ (realMatrix φ *ᵥ x) = realMatrix φ *ᵥ act2 γ' x ∧
       u (act2 γ' x) * D.idx5 (domainActionMatrix D γ) (realMatrix φ *ᵥ x) = H.idx5 (domainActionMatrix H γ') x ^ (D.n / H.n) * u x) ∧ ∀ (a : D.NilpotentConeData) (a' : H.NilpotentConeData) z z' y,
-      (realMatrix φ).map ofReal *ᵥ a'.coordVal z' = a.coordVal z → (∀ j, 0 ≤ (z' j).im) → H.shift_invariant_of_le (a'.coordVal z') x y →
+      (realMatrix φ).map ofReal *ᵥ a'.coordVal z' = a.coordVal z → (∀ j, 0 ≤ (z' j).im) → H.IsAdjointDomainShift (a'.coordVal z') x y →
         u y * D.idx5 (D.e2 (a.coordVal z)) (realMatrix φ *ᵥ x) = H.idx5 (H.e2 (a'.coordVal z')) x ^ (D.n / H.n) * u x := by
   obtain ⟨h, -, un⟩ := basis_change_eval_wronskian s' s b
   obtain ⟨u, u1, hLeMul3, hMemCover2⟩ := exists_automorphy_factor3 h cn k
@@ -126,7 +126,7 @@ theorem normalize_with_positions (cn : ProjectiveThetaImageInvariance) (k : Mode
     have c := (hMemCover2 x m).2.2 _ (act2 γ' x) (map_ofReal l'.hZero5.1.1) (mulVec_affine_eq ⟨i, mulVec_zero _⟩ x ▸ movesTo_map_ofReal l'.hZero5.1 (h.mem x m))
     rw [domainActionMatrix_eq_map, domainActionMatrix_eq_map, ← add_zero (realMatrix φ *ᵥ x), c, add_zero]
     exact ⟨intertwines_mulVec i x, congrArg (· * _) ((pow_one _).symm.trans (add_zero (realMatrix φ *ᵥ x) ▸ l.j x m :))⟩
-  · have r : ∀ (t : ℂ) y, H.shift_invariant_of_le (a'.coordVal (t • z')) x y → movesTo D (D.e2 (a.coordVal (t • z))) (realMatrix φ *ᵥ x + 0) (realMatrix φ *ᵥ y + 0) := fun t y k => by
+  · have r : ∀ (t : ℂ) y, H.IsAdjointDomainShift (a'.coordVal (t • z')) x y → movesTo D (D.e2 (a.coordVal (t • z))) (realMatrix φ *ᵥ x + 0) (realMatrix φ *ᵥ y + 0) := fun t y k => by
       rw [add_zero, add_zero, nilpotentSum_smul, ← e, ← mulVec_smul, ← nilpotentSum_smul]; exact (trace_transfer s' s b k.1).2 k
     have := h.channelSide.automorphy_factor_pow_eq cn rfl hOneMul (G := fun t => D.e2 (a.coordVal ((t : ℂ) • z))) (e ▸ e2_line_derivative a z :) (e2_line_derivative a' z') m fun t t0 =>
       ⟨EntrywiseAnalyticAt.Y.isAutomorphism_e2_shift (D := D) domain_automorphism_properties3 a _, EntrywiseAnalyticAt.Y.isAutomorphism_e2_shift domain_automorphism_properties3 a' _, (a'.pos ((t : ℂ) • z') (fun j => by
@@ -138,20 +138,20 @@ omit s' s b in
 theorem exists_automorphy_factor2 (cn : ProjectiveThetaImageInvariance) (k : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) (red : AdaptedPolynomialBasis) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) (homogeneous4 : EntrywiseAnalyticAt.automorphicFormsClosure) (bp : EntrywiseAnalyticAt.finiteCover) (sl : EntrywiseAnalyticAt.localSliceParametrization) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily)
     (fg : ProjectiveEmbeddingFromForms) (congruence_level_transfer : LevelCongruenceCompatibility) (D H : Datum2) (φ : Matrix (Fin D.n) (Fin H.n) ℚ) (N X : ℕ) (s : isIrreducibleDatum D) (s' : isIrreducibleDatum H) (b : AdmissibleExtension H D φ N X) :
     ∃ j : Vec2 H.n ℝ → ℂ, (∀ y ∈ H.X, j y ≠ 0) ∧ H.IsHolomorphicAtIdentity j ∧ (∀ M M' w f, 3 ∣ M → (∀ γ' ∈ H.level2 M', ∃ γ ∈ D.level2 M, queryKey γ * φ = φ * queryKey γ') →
-      D.hFLe3 M w f → H.hFLe3 M' (D.n / H.n * w) fun y => j y ^ w * f (reindexRat φ y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f,
-        CoordinateRankEmbedding D M w z Δ → 0 < M' → H.hFLe3 M' (D.n / H.n * w * k) f → Int H.X Set.univ k f fun y => j y ^ w • z (reindexRat φ y) := by
+      D.IsAutomorphicForm M w f → H.IsAutomorphicForm M' (D.n / H.n * w) fun y => j y ^ w * f (reindexRat φ y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f,
+        CoordinateRankEmbedding D M w z Δ → 0 < M' → H.IsAutomorphicForm M' (D.n / H.n * w * k) f → Int H.X Set.univ k f fun y => j y ^ w • z (reindexRat φ y) := by
   obtain ⟨h, e0, -⟩ := basis_change_eval_wronskian s' s b
-  obtain ⟨u, u1, ⟨-, boundConst, boundExp, hLeMul3⟩, hMemCover2⟩ := normalize_with_positions s' s b cn k inner_frame_apply_eq_matrix_sum
+  obtain ⟨u, u1, ⟨-, boundConst, boundExp, hLeMul3⟩, hMemCover2⟩ := exists_intertwining_automorphy_factor s' s b cn k inner_frame_apply_eq_matrix_sum
   generalize D.n / H.n = e at *
   have lm : ∀ {M M' γ}, M ∣ M' → γ ∈ D.level2 M' → γ ∈ D.level2 M := fun d => by
     apply Subgroup.closure_mono fun γ h => ?_
     exact ⟨h.1, fun i j => (Int.natCast_dvd_natCast.2 d).trans (h.2 i j)⟩
-  have law : ∀ M w f, 3 ∣ M → D.hFLe3 M w f → ∀ γ ∈ D.level2 M, ∀ M', ∀ γ' ∈ H.level2 M', queryKey γ * φ = φ * queryKey γ' → ∀ y ∈ H.X,
+  have law : ∀ M w f, 3 ∣ M → D.IsAutomorphicForm M w f → ∀ γ ∈ D.level2 M, ∀ M', ∀ γ' ∈ H.level2 M', queryKey γ * φ = φ * queryKey γ' → ∀ y ∈ H.X,
       u (act2 γ' y) ^ w * f (realMatrix φ *ᵥ act2 γ' y) = H.idx5 (domainActionMatrix H γ') y ^ (e * w) * (u y ^ w * f (realMatrix φ *ᵥ y)) := fun M w f d a γ g M' γ' g' t y m => by
     obtain ⟨p, r⟩ := (hMemCover2 y m).2.1 γ (lm d g) γ' (((canonical_heights_holds3 H M').1 _).1 g').1 t
     rw [← p, a.2 γ g (realMatrix φ *ᵥ y) (b.2.2.2.1 y m), pow_mul, ← mul_assoc, ← mul_assoc, ← mul_pow, ← mul_pow, ← r]; rfl
-  have coordForm : ∀ M M' w f, 3 ∣ M → (∀ γ' ∈ H.level2 M', ∃ γ ∈ D.level2 M, queryKey γ * φ = φ * queryKey γ') → D.hFLe3 M w f →
-      H.hFLe3 M' (e * w) fun y => u y ^ w * f (reindexRat φ y) := fun M M' w f d l a => ⟨EntrywiseAnalyticAt.P.mem_polynomialGrowth_of_eqOn ((EntrywiseAnalyticAt.P.relMatrix H).mul_mem (pow_mem u1 w)
+  have coordForm : ∀ M M' w f, 3 ∣ M → (∀ γ' ∈ H.level2 M', ∃ γ ∈ D.level2 M, queryKey γ * φ = φ * queryKey γ') → D.IsAutomorphicForm M w f →
+      H.IsAutomorphicForm M' (e * w) fun y => u y ^ w * f (reindexRat φ y) := fun M M' w f d l a => ⟨EntrywiseAnalyticAt.P.mem_polynomialGrowth_of_eqOn ((EntrywiseAnalyticAt.P.relMatrix H).mul_mem (pow_mem u1 w)
         (h.polynomialGrowthFunctions k a.1)) fun y _ => by simp [reindexRat, realMatrix], fun γ' g' y m => let ⟨γ, g, t⟩ := l γ' g'; law M w f d a γ g M' γ' g' t y m⟩
   refine ⟨u, fun y m => (hMemCover2 y m).1, u1.1, coordForm, fun M w r z Δ M' k f E M0 F => ?_⟩
   obtain ⟨-, hMPos, hAuxPos, hExtraPos, -⟩ := E.pos
@@ -160,7 +160,7 @@ theorem exists_automorphy_factor2 (cn : ProjectiveThetaImageInvariance) (k : Mod
     b.2.2.2.1, b.2.2.2.2.1.trans (by omega), b.2.2.2.2.2⟩ (by rw [Int.abs_eq_natAbs]; omega)
   refine (fg H _ _ (e * w) _ _ s' (SpecialPointAlgebraicity.grading_rep (mul_pos hMPos q0) (hAuxPos.mul_right q)) (mul_pos e0 hExtraPos) (fun i => GradedRelations.mem_coefficientSpace_iff2.2 (coordForm M _ w _ hAuxPos
     (fun γ' g => (congruence_level_transfer M γ' g).imp fun _ p => ⟨lm (dvd_mul_left _ _) p.1, p.2⟩) (E.coordForm i))) fun k f F => ?_).2 _ _ k f
-      (SpecialPointAlgebraicity.grading_rep (mul_pos three_pos M0) (dvd_mul_right _ _)) (GradedRelations.mem_coefficientSpace_iff2.2 (hLtMulDivSucc.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)))
+      (SpecialPointAlgebraicity.grading_rep (mul_pos three_pos M0) (dvd_mul_right _ _)) (GradedRelations.mem_coefficientSpace_iff2.2 (ModelValuationsAndHeights.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)))
   obtain ⟨K, K0, hK⟩ := exists_congruence_level_lift s' b.2.1 b.2.2.1
   obtain ⟨n, ws⟩ := lie_domain_eq_of_admissible s' s b
   obtain ⟨𝒞, f1, f2, hCover⟩ := EntrywiseAnalyticAt.Y.exists_finite_cusp_cover red periodLinearMap cn homogeneous4 bp D (M * K) _ _ (mul_pos hMPos K0) n
@@ -177,7 +177,7 @@ theorem exists_automorphy_factor2 (cn : ProjectiveThetaImageInvariance) (k : Mod
       c2))).exists_bound_of_continuousOn (t1.continuousOn.mono (Set.prod_mono (Metric.closedBall_subset_ball
         (Real.one_lt_exp_iff.2 (by positivity))) hModRel))
     obtain ⟨R, hR⟩ := c1.isBounded.exists_norm_le
-    obtain ⟨C, hC⟩ := exists_const_bound_of_integral (E.int _ k₀ _ (mul_pos hMPos K0) (hLtMulDivSucc.K.homogeneous_pow3 hGBound w))
+    obtain ⟨C, hC⟩ := exists_const_bound_of_integral (E.int _ k₀ _ (mul_pos hMPos K0) (ModelValuationsAndHeights.K.homogeneous_pow3 hGBound w))
     refine ⟨|T| * ((|boundConst| * (1 + |R|) ^ boundExp) ^ w * (1 + |C| / ε ^ w)) ^ k, fun y m ⟨t, t0, x, x1, tr⟩ => ?_⟩
     obtain ⟨x, hXMem, rfl⟩ := a1 x1
     have i0 : ∀ j, 0 ≤ (I * t j).im := fun j => by simpa using t0 j
@@ -227,5 +227,5 @@ theorem automorphy_transfer_holds : PullbackFormTransfer := fun D H φ N X s s' 
 theorem exists_uniform_bound6 : ExistsBoundedModularForm := fun n => (congruence_level_transfer n).imp fun _ l D H φ N a s s' b d => by
   obtain ⟨q, q0, hQAux, t⟩ := l D H φ N a s s' b d
   obtain ⟨j, hFirstCond, hSum, hCubic, hEstimate⟩ := exists_automorphy_factor2 cn k inner_frame_apply_eq_matrix_sum red periodLinearMap homogeneous4 bp sl guardedPhi fg congruence_level_transfer D H φ N N s s' b
-  exact ⟨q, j, q0, hQAux, hSum, hFirstCond, fun M w f F => hCubic _ _ w f (dvd_mul_right 3 M) (t M) (hLtMulDivSucc.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)), hEstimate⟩
-end PureShimura2.hDivMulLe.logDisc
+  exact ⟨q, j, q0, hQAux, hSum, hFirstCond, fun M w f F => hCubic _ _ w f (dvd_mul_right 3 M) (t M) (ModelValuationsAndHeights.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)), hEstimate⟩
+end PureShimura2.ModularFunctionBounds.logDisc

@@ -153,7 +153,7 @@ end one
 
 theorem det_sum_elim_eq_mul_prod {k Ω R L τ κ I : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Field L] [Algebra k Ω] [Algebra Ω R] [Algebra Ω L]
     [Algebra k L] [IsScalarTower k Ω L] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [Fintype I] [DecidableEq I]
-    {t : τ → Ω} (tb : IsTranscendenceBasis k t) {y : κ → R} {D : κ → Derivation Ω R R} (homogeneous_coefficients : hFLe3 y D) (ι : I → R →ₐ[Ω] L)
+    {t : τ → Ω} (tb : IsTranscendenceBasis k t) {y : κ → R} {D : κ → Derivation Ω R R} (homogeneous_coefficients : TranscendenceBasisWithDualDerivations y D) (ι : I → R →ₐ[Ω] L)
     {D' : τ ⊕ I × κ → Derivation k L L} (du : ∀ a b, D' a (Z t y ι b) = if a = b then 1 else 0) :
     (∀ p c, D' (.inr p) (algebraMap Ω L c) = 0) ∧ (∀ p i h, D' (.inr p) (ι i h) = if p.1 = i then ι i (D p.2 h) else 0) ∧
     ∀ (s : τ → Ω) (u : I → κ → R), map_log_jacobian_det D' (Sum.elim (algebraMap Ω L ∘ s) fun p => ι p.1 (u p.1 p.2)) =
@@ -200,7 +200,7 @@ theorem init : UniformBounds2.SubFamilyProductsHaveGrowth := by
     obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hc
     exact valuation_le_inv_height (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O i
   have H1 := one_le_height7 (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O
-  show FieldInequalityAt D' O m _ (ht (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O ^ _)
+  show HasLogJacobianValuationBound D' O m _ (ht (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O ^ _)
   generalize ht (algebraMap Ω L ∘ (T ++ Finset.univ.toList.map t).get) O = H at hb H1 ⊢
   have f : ∀ i, ∃ u : κ → R, (∀ b, ι i (u b) ∈ O) ∧
       O.valuation (ι i (g (J i))) ≤ H ^ T.length * O.valuation (ι i (map_log_jacobian_det D u)) ^ m := fun i => by

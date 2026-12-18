@@ -7,7 +7,7 @@ sets.
 import P.AdditionalResults.H.HomogeneousMapsAndJacobianIteration
 import P.AdditionalResults.E.EventuallyPeriodicPolynomialOrbitZeros
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial NumberField Height
 noncomputable section
 variable {K : Type} [Field K] [NumberField K]
@@ -349,4 +349,4 @@ def squareDivisorMassBound : Prop := ∀ H : ArithmeticCompatibleForms ℚ 2, Co
     ∀ T : Finset (FinitePlace K), (∀ w ∈ T, w (aeval x H) ≤ (norm2 w)⁻¹ ^ 2) → mass2 T ≤ 9 * logHeight x + c
 
 end
-end E291425
+end ArithmeticBackground

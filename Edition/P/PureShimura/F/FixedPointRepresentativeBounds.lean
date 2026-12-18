@@ -12,18 +12,18 @@ set_option exponentiation.threshold 999
 set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instApproachAdd {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.hPowDiv2.U.e2 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.hPowDiv2.U.e2 (n idx9)) stepCount2 := instApprox
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instApproachMul {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) stepCount2 := instApprox
-local instance PureShimuraBounds2.WeightedTensor.instLinearApproachE2_4 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.e2 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.e2 n)) stepCount2 := instApprox
-local instance PureShimuraBounds2.WeightedTensor.instLinearApproachQuadBound3 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.hIdem4 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.hIdem4 n)) stepCount2 := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instApproachAdd {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.e2 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.SubdataAndModularForms.U.e2 (n idx9)) stepCount2 := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instApproachMul {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) stepCount2 := instApprox
+local instance PureShimuraBounds2.WeightedTensor.instLinearApproachE2_4 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.e2 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.e2 n)) stepCount2 := instApprox
+local instance PureShimuraBounds2.WeightedTensor.instLinearApproachQuadBound3 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.hIdem4 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.hIdem4 n)) stepCount2 := instApprox
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 variable {n : ℕ} {D : Datum2}
 theorem uniform_spread_gain_representative (w : ReductionTheoryBounds) : uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 9)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D X => 0 < c ∧ ∀ Z y, IsReduced2 D Z y → ∃ P, BoundedSubdatumReduction D y P ((X + Z + 2) ^ c) := fun n =>
   let (.intro (b := _) c w) := w n
@@ -61,4 +61,4 @@ theorem bounded_fixed_point_representatives (w : ReductionTheoryBounds) : Bounde
     rw [← mk_eq_of_eventuallyEq, PrimeFiltrationFamily.arithmeticAction_mul_apply]
     exact hGammaBound
 theorem fixed_point_counting_reduction_holds : FixedPointCountingReduction := fun _ => bounded_fixed_point_representatives
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

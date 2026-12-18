@@ -531,7 +531,7 @@ theorem boundaryFactorization_along_sequence (hG : ResolutionBlowupHypotheses.{u
             T.mult ?_
           rw [hStepSpec, ← hIdealStep]
           simp only [MarkedBlowupSequence.monomialTransform_succ, mul_comm, mul_left_comm]
-        have hLevelBound := ResolutionProblem.Valid3.importedProjectiveLevelBound hTransformRule hStandard s n (le_of_lt hn')
+        have hLevelBound := ResolutionProblem.Valid3.stageProblem_valid hTransformRule hStandard s n (le_of_lt hn')
         have hSmooth31 : AlgebraicGeometry.Smooth ((s.center n).subschemeι ≫ s.stageStructureMap n) := by
           rw [MarkedBlowupSequence.stageStructureMap_eq]
           exact s.smooth_component_union_center n hn'

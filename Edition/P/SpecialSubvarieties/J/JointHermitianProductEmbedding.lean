@@ -85,7 +85,7 @@ theorem preserves_of_mem (locUnif : Siegel2.LocalUniformization) : ∀ A ∈ log
   obtain ⟨a, t, b⟩ := (e.monoElt x).1
   exact ⟨blockSum_form_condition_iff.2 ⟨a, generated_lie_is_symplectic c locUnif _ ((mem_lie_span_iff_rho_add_central c _).2 ⟨_, _, rfl⟩)⟩, t, (blockSum_low_action_iff t).2 ⟨b, fun j => j.elim0⟩⟩
 theorem sizeAtMost_imageSet (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) {R : ℕ} (s : separatedImageBound e R) (z : PureShimuraBounds2.hermitianDataHeightAtMost c R) : MixedShimura2.SizeAtMost2 (logHeight2 e c) (E 2 R) := by
-  have b : GrowthBounds.ContainsSpecialLinear2 R := s.2.2.1.1.1
+  have b : GrowthBounds.ScaleAtLeast65536 R := s.2.2.1.1.1
   have p : 65536 ≤ R := b
   have l : R ≤ (R * R + R * R) ^ R := (show R ≤ R * R + R * R by nlinarith).trans (Nat.le_self_pow (by omega) _)
   have h0 : PureShimuraBounds2.HeightAtMost2 ((R * R + R * R) ^ R) 0 := ⟨Nat.zero_le _, le_trans (show 1 ≤ R by omega) l⟩
@@ -98,7 +98,7 @@ theorem sizeAtMost_imageSet (algebraic_height_properties : PureShimuraBounds2.K.
       exact heightAtMost_mono (heightAtMost_sum _ fun k => heightAtMost_mul (heightAtMost_of_flagWeights algebraic_height_properties (s.2.2.2.1 k i)) (z.2.2.1 k u v))
         (Nat.pow_le_pow_right (by nlinarith) (by simpa using s.2.2.1.1.2.1.1)), h0, h0, h0, heightAtMost_mono (z.2.2.2 k u v) l]
   have A : ∀ {j}, Le j R R := Le.pairSub le_rfl
-  have N := GrowthBounds.up (k := 2) (GrowthBounds.cross_layer_cons_zero b (Le.mul (Le.factorial3 (Le.pow (Le.add (Le.mul A A) (Le.mul A A)) A))
+  have N := GrowthBounds.up (k := 2) (GrowthBounds.le_E_one_of_Le b (Le.mul (Le.factorial3 (Le.pow (Le.add (Le.mul A A) (Le.mul A A)) A))
     (Le.pow (Le.add (Le.mul A A) (Le.mul A A)) A)))
   generalize (R * R + R * R) ^ R = b at h N
   refine ⟨1, fun _ => one_mulVec _, Submodule.span_le.2 ?_⟩
@@ -145,7 +145,7 @@ theorem mem_domain_of_twistedBlock (l1 : Siegel2.coefficientNorm2) (periodPoints
   exact ⟨d1, congrArg (reindexedBlockDiagonal s) ((l1 _).2.1 (hCompatible12 x x1).1.1 t ((hCompatible12 x x1).2.trans hxSpec.symm))⟩
 omit h4 hCompatible12
 
-theorem admissible_extension_exists (l1 : Siegel2.coefficientNorm2) (locUnif : Siegel2.LocalUniformization) (h4 : MixedShimura2.ComplexStructureEquivariance) (periodPoints2 : HermitianTransfer.DomainPointsHaveHermitianLifts) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) : first_height_le_second_height := by
+theorem admissible_extension_exists (l1 : Siegel2.coefficientNorm2) (locUnif : Siegel2.LocalUniformization) (h4 : MixedShimura2.ComplexStructureEquivariance) (periodPoints2 : HermitianTransfer.DomainPointsHaveHermitianLifts) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) : BoundedAdmissibleExtensionExists := by
   intro n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R s z hCompatible12 _ _ _ _
   have f := fun μ => weightedSupportSum_mem_and_eq (g' := g') (c := c) (μ := μ) e h4 hCompatible12
   have k := fun μ h => (mem_complexify_iff (g' := g') e c).2 ⟨_, _, (f μ h).2⟩

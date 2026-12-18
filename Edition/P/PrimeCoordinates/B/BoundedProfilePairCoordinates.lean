@@ -90,10 +90,10 @@ theorem profile_pair_eq_of_cross_add_eq (h : s ≠ t) {γ γ' δ δ' : GaloisWei
   simp only [Pi.zero_apply, pow_eq_zero_iff two_ne_zero]
   linarith
 theorem profile_pair_add_distinct_seconds (hst : s ≠ t) (hsu : s ≠ u) (htu : t ≠ u) (γ γ' : GaloisWeightFamily) :
-    B.profilePair γ γ' s t ⊞₂ B.profilePair γ γ' s u = (2 : ℝ≥0) • (B.weight3 (γ.fourth_supplement_of_torsion_coords γ')).coordinateSetoid s := by
-  set P := B.weight3 (γ.fourth_supplement_of_torsion_coords γ')
-  set N := B.weight3 (γ'.fourth_supplement_of_torsion_coords γ)
-  have e : ∀ μ, γ.1 μ + (γ'.fourth_supplement_of_torsion_coords γ).1 μ = (γ.fourth_supplement_of_torsion_coords γ').1 μ + γ'.1 μ := fun μ =>
+    B.profilePair γ γ' s t ⊞₂ B.profilePair γ γ' s u = (2 : ℝ≥0) • (B.weight3 (γ.weightTruncatedSub γ')).coordinateSetoid s := by
+  set P := B.weight3 (γ.weightTruncatedSub γ')
+  set N := B.weight3 (γ'.weightTruncatedSub γ)
+  have e : ∀ μ, γ.1 μ + (γ'.weightTruncatedSub γ).1 μ = (γ.weightTruncatedSub γ').1 μ + γ'.1 μ := fun μ =>
     add_tsub_eq_max.trans tsub_add_eq_max.symm
   have hPairingZero : pairing4 P N = 0 := by
     rw [B.inner_eq_integral_mul]

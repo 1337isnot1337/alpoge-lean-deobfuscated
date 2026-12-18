@@ -62,11 +62,11 @@ All that remains is to construct the right characters.
 The three steps below are theorems in the quoted modules, except for one
 explicit hypothesis: `w165825`, the Artin meromorphy statement for **all**
 finite-dimensional representations. [`artinMeromorphyStatement`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L53-L56)
-(`P.M58662 47–50`) says that every such $\rho$ has `hasArtinPoleOrder`:
+(`P.M58662 47–50`) says that every such $\rho$ has `hasEntireArtinNumerator`:
 valid local Euler factors $P_v$ exist at every $v$, and for every such
 choice there is a differentiable $f$ whose product of inverse Euler
 factors has limit $f(s)/(s-1)^{\dim V^G}$ on $\Re s>1$
-([`hasArtinPoleOrder`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L46-L51),
+([`hasEntireArtinNumerator`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L46-L51),
 `P.M58662 40–45`). Nothing in `P.M13345`, `P.M29016`, or `P.M81545` proves
 `w165825`; `w621281` below takes it as the argument `h`.
 

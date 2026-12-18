@@ -1,7 +1,12 @@
 /- Reading edition
-Studies bivariate monomials and homogeneous supports, defining when a polynomial is a
-degree-bounded combination of a form and a power of one variable, and proves such
-combinations for suitable monomial powers.
+Defines `boundedCombination f k m N D g` for bivariate polynomials: `g = u * f + v * X k ^ N`,
+with `u.totalDegree ≤ D - m` and `v.totalDegree ≤ D - N`. The definition assumes no homogeneity
+of `f` and does not tie `m` to a degree of `f`. Proves closure under zero, addition, and
+constant multiplication, monomial support facts, and, for homogeneous `f` and a support
+exponent minimal in the `k`-coordinate, bounded combinations for monomials under the stated
+exponent inequalities. Concludes `monomialCombinationStatement`. Names left unchanged:
+`boundedCombination.topPath` states only that `0` is a bounded combination, with no path.
+`hWitness` binds a degree bound for `v`, not a witness.
 -/
 
 import P.ExplicitBounds.R.RothMethodComponentStatements
@@ -67,7 +72,7 @@ theorem boundedCombination.const_mul3 {f : MvPolynomial (Fin 2) K} {k : Fin 2} {
 
 theorem monomial_bounded_combination {i k : Fin 2} (hik : i ≠ k) {f : MvPolynomial (Fin 2) K} {m : ℕ}
     (hf : f.IsHomogeneous m) {s : Fin 2 →₀ ℕ} (hs : s ∈ f.support)
-        (hBelowFind : ∀ t ∈ f.support, s k ≤ t k)
+        (hsKMin : ∀ t ∈ f.support, s k ≤ t k)
     (N : ℕ) : ∀ a b : ℕ, s k ≤ b → m + N ≤ a + b + 1 + s k →
       boundedCombination f k m N (a + b) (X i ^ a * X k ^ b) := by
   intro a
@@ -117,7 +122,7 @@ theorem monomial_bounded_combination {i k : Fin 2} (hik : i ≠ k) {f : MvPolyno
     obtain ⟨htNe, htf⟩ := Finset.mem_erase.mp ht
     have hAux := support_exponent_sum_eq hik hf htf
     have hskLtTk : s k < t k := by
-      refine lt_of_le_of_ne (hBelowFind t htf) fun h => htNe (finsupp_ext_two_coords hik ?_ h.symm)
+      refine lt_of_le_of_ne (hsKMin t htf) fun h => htNe (finsupp_ext_two_coords hik ?_ h.symm)
       omega
     have hab' : a - s i + t i + (b - s k + t k) = a + b := by omega
     have key := ih (a - s i + t i) (by omega) (b - s k + t k) (by omega) (by omega)
@@ -128,20 +133,20 @@ theorem monomial_power_combination_holds : monomialCombinationStatement := by
   have e1 : (X 1 : MvPolynomial (Fin 2) K) ^ (2 * H) = X 1 ^ (H + δ) * X 1 ^ (H - δ) := by
     rw [← pow_add]; congr 1; omega
   constructor
-  · obtain ⟨s, hs, hBelowFind⟩ := exists_min_exponent_in_support hh 1
+  · obtain ⟨s, hs, hsKMin⟩ := exists_min_exponent_in_support hh 1
     have hsum := support_exponent_sum_eq (by decide : (0 : Fin 2) ≠ 1) hhom hs
     obtain ⟨u, v, huv, hu, hWitness⟩ := monomial_bounded_combination
-        (by decide : (0 : Fin 2) ≠ 1) hhom hs hBelowFind
+        (by decide : (0 : Fin 2) ≠ 1) hhom hs hsKMin
       (2 * H + δ) (2 * H) (H + δ) (by omega) (by omega)
     refine ⟨u, v, hu.trans (by omega), hWitness.trans (by omega), ?_⟩
     have e2 : (X 1 : MvPolynomial (Fin 2) K) ^ (3 * H) = X 1 ^ (2 * H + δ) * X 1 ^ (H - δ) := by
       rw [← pow_add]; congr 1; omega
     rw [mul_pow, e1, e2]
     linear_combination (X 1 : MvPolynomial (Fin 2) K) ^ (H - δ) * huv
-  · obtain ⟨s, hs, hBelowFind⟩ := exists_min_exponent_in_support hh 0
+  · obtain ⟨s, hs, hsKMin⟩ := exists_min_exponent_in_support hh 0
     have hsum := support_exponent_sum_eq (by decide : (1 : Fin 2) ≠ 0) hhom hs
     obtain ⟨u, v, huv, hu, hWitness⟩ := monomial_bounded_combination
-        (by decide : (1 : Fin 2) ≠ 0) hhom hs hBelowFind
+        (by decide : (1 : Fin 2) ≠ 0) hhom hs hsKMin
       (3 * H) (H + δ) (2 * H) (by omega) (by omega)
     refine ⟨u, X 1 ^ (H - δ) * v, hu.trans (by omega),
       (totalDegree_mul _ _).trans (by rw [totalDegree_X_pow]; omega), ?_⟩

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines weighted ideal-power elimination with the Witt shear construction by converting
-integer coordinate weights to normalized Witt index weights.
+Given weighted elimination and a complement Witt shear, proves SupportedPowerOfShear
+for derivativeIdeal powers via weight rescaling and volume_le_ncard_weight_lt.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly
@@ -34,16 +34,16 @@ private theorem weight_eq_pow_mul_index_weight {p : ℕ} [Fact p.Prime] {r m : �
   | zero => simp [indexWeight]
   | add a b ha hb => rw [map_add, Nat.cast_add, ha, hb, multiIndexWeight_add, mul_add]
   | single v k =>
-    have hWitness : v.1.2 ≤ m := Nat.lt_succ_iff.1 v.2
+    have hLeM : v.1.2 ≤ m := Nat.lt_succ_iff.1 v.2
     rw [weight_single, PolynomialElimination.multiIndexWeight_single, coordWeight, smul_eq_mul, Nat.cast_mul, Nat.cast_pow]
     show (k : ℝ) * (p : ℝ) ^ v.1.2 = (p : ℝ) ^ m * (k * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ (m + 1)))
     rw [pow_succ, pow_succ, mul_div_mul_right _ _ hp]
-    generalize v.1.2 = j at hWitness ⊢
-    rw [← Nat.add_sub_cancel' hWitness, pow_add]
+    generalize v.1.2 = j at hLeM ⊢
+    rw [← Nat.add_sub_cancel' hLeM, pow_add]
     field_simp
 
 theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
-  intro hExtraction hshift p _ K _ _ r m S Q c γ δ e hS hQ hδ hUpper he hInf
+  intro hExtraction hshift p _ K _ _ r m S Q c γ δ e hS hQ hδ hUpper he hExistsSupported
   classical
   obtain ⟨τ, hτ, hcoeff⟩ := hshift p K r (m + 1) S hS
   have hp0 : 0 < p := (Fact.out : p.Prime).pos
@@ -56,7 +56,7 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
     Submodule.span K ((fun I => D p K I Q) '' {I : WittMultiIndex (constantDepth r (m + 1)) | indexWeight p 1 I ≤ c})
   have hUMemDerivativeIdeal : ∀ Q' ∈ U, Q' ∈ derivativeIdeal p c Q := fun Q' hQ' =>
     (Submodule.span_le (p := (derivativeIdeal p c Q).restrictScalars K)).2
-      (by rintro _ ⟨I, hI, rfl⟩; exact PolynomialElimination.D_mem_eliminationSpace hI Q) hQ'
+      (by rintro _ ⟨I, hI, rfl⟩; exact PolynomialElimination.D_mem_derivativeIdeal hI Q) hQ'
   have hUMemLevel : ∀ Q' ∈ U, Q' ∈ weightAtMost p (constantDepth r (m + 1)) K 1 γ := fun Q' hQ' =>
     (Submodule.span_le (p := weightAtMost p (constantDepth r (m + 1)) K 1 γ)).2 (by
       rintro _ ⟨I, -, rfl⟩ a ha
@@ -74,11 +74,11 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
         exact mul_le_mul_of_nonneg_left h1 hpCastPowPos.le
       exact_mod_cast h3
     · exact Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self γ) hpPowPos
-    · have hWitness : v.1.1.2 ≤ m := Nat.lt_succ_iff.1 v.1.2
+    · have hLeM : v.1.1.2 ≤ m := Nat.lt_succ_iff.1 v.1.2
       show (γ + 1) * p ^ (m - v.1.1.2) * p ^ v.1.1.2 = (γ + 1) * p ^ m
-      rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hWitness]
-    · obtain ⟨R, hR, hSizePos2, hRS⟩ := hInf
-      refine ⟨R, ?_, hSizePos2, by rwa [hrange]⟩
+      rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hLeM]
+    · obtain ⟨R, hR, hRNeZero, hRS⟩ := hExistsSupported
+      refine ⟨R, ?_, hRNeZero, by rwa [hrange]⟩
       refine (Ideal.span_le.2 ?_) hR
       rintro _ ⟨I, hI, rfl⟩
       exact Ideal.subset_span (Submodule.subset_span ⟨I, hI, rfl⟩)
@@ -86,12 +86,12 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
   have hLowWeightCoeffMem : ∀ Q' ∈ U, ∀ β, weight (w ∘ f) β ≤ δ * p ^ m → (τ Q').coeff β ∈ derivativeIdeal p (c + δ) Q := by
     intro Q' hQ' β hβ
     rw [hcoeff]
-    refine PolynomialElimination.eliminationSpace_mono ?_ Q (diff_mem_derivative_ideal (hUMemDerivativeIdeal Q' hQ') _)
+    refine PolynomialElimination.derivativeIdeal_mono ?_ Q (diff_mem_derivative_ideal (hUMemDerivativeIdeal Q' hQ') _)
     have h2 : weight (w ∘ f) β = weight w (β.mapDomain Subtype.val) := (weight_map_domain3 w _ β).symm
     have h3 : ((weight (w ∘ f) β : ℕ) : ℝ) ≤ ((δ * p ^ m : ℕ) : ℝ) := by exact_mod_cast hβ
     rw [h2, weight_eq_pow_mul_index_weight, Nat.cast_mul, Nat.cast_pow, mul_comm (δ : ℝ)] at h3
     linarith [le_of_mul_le_mul_left h3 hpCastPowPos]
-  obtain ⟨R, hSizePos2, hRS, hRAux, hRSpec⟩ :=
+  obtain ⟨R, hRNeZero, hRS, hRMemPow, hRWeight⟩ :=
     hExtraction (CoordIndex (constantDepth r (m + 1))) {v // v ∉ S} K w f τ U ex _ _ (δ * p ^ m)
         (derivativeIdeal p (c + δ) Q) hfd hlt hLowWeightCoeffMem
   set A : Set ({v // v ∉ S} →₀ ℕ) := {β | weight (w ∘ f) β ≤ δ * p ^ m} with hA
@@ -139,9 +139,9 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
       _ = e ^ k * T ^ k := mul_pow _ _ _
       _ ≤ e ^ k * (A.ncard * (k.factorial * ∏ v, wr v)) := mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = k.factorial * e ^ k * A.ncard * ∏ v, wr v := by ring
-  refine ⟨A.ncard, R, (Set.ncard_pos hfin).2 ⟨0, by simp [hA]⟩, hSizePos2, by rwa [hrange] at hRS, hRAux, ?_⟩
+  refine ⟨A.ncard, R, (Set.ncard_pos hfin).2 ⟨0, by simp [hA]⟩, hRNeZero, by rwa [hrange] at hRS, hRMemPow, ?_⟩
   intro a ha
-  have h3 : ((weight w a : ℕ) : ℝ) ≤ ((γ * p ^ m * ∏ v, ex v : ℕ) : ℝ) := by exact_mod_cast hRSpec a ha
+  have h3 : ((weight w a : ℕ) : ℝ) ≤ ((γ * p ^ m * ∏ v, ex v : ℕ) : ℝ) := by exact_mod_cast hRWeight a ha
   rw [weight_eq_pow_mul_index_weight, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow] at h3
   show indexWeight p 1 a ≤ ((γ * Sᶜ.ncard.factorial * e ^ Sᶜ.ncard * A.ncard : ℕ) : ℝ)
   rw [hk]

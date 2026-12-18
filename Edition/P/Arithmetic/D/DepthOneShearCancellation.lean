@@ -11,7 +11,7 @@ import P.PrimeCoordinates.R.RenamingSupportsAndConjugation
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 namespace DepthOneShear
@@ -112,7 +112,7 @@ theorem masterChain_holds : MasterChainReduction := by
       hundred_le_lam := fun δ => (a.size δ).2
       card := hInitialInput.card.2.2
       ne := by simp
-      importedHeightGapProof := a.importedHeightGapProof b₀
+      widthGap := a.widthGap b₀
       hCardBound4 := (mk.mv (a.mv z) (V.x s 0) (V.fin s 0)).2.2.2.1 representative
       shifted_power_root_bound := rk.mv a.F _ _ _ _ _ (a.mv z) a.hCoordFamily.1 hrp
       isPairCompatible := hFalseWeightCondition

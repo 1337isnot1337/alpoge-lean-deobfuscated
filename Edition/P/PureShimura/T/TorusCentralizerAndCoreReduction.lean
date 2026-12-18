@@ -24,11 +24,11 @@ def TorusFixesAndRegularElement : Prop := ∀ (D : Datum2) 𝔱 x, isAdmissibleT
   ∀ (F : Type) [Field F] [CharZero F] (g : SquareMatrix D.n F), inUnipotentClosure D.L g → g * δ.map Rat.cast = δ.map Rat.cast * g →
     ∀ a ∈ 𝔱, (g *ᵥ fun i => (a i : F)) = fun i => (a i : F)) ∧
   ∃ t, matrixCentralizer t ∈ 𝔱 ∧ D.n ≤ (minpoly ℚ (ad D.L ℚ (matrixCentralizer t))).natDegree - 1 + Module.finrank ℚ 𝔱
-def FixesCombinedOffsets (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (𝔱 : ShiftedBaseIndex D.n) (g : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : Prop := ∀ x ∈ 𝔱, (a * g) *ᵥ a⁻¹ *ᵥ alpha_coroot p x = alpha_coroot p x
-def BoxTagIndex {C : D.ThetaFamilyData} (e : Environment D C p) (γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (θ : SquareMatrix D.n ℚ) (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (𝔱 : ShiftedBaseIndex D.n) : Prop :=
+def FixesCombinedOffsets (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (𝔱 : RationalSubspace D.n) (g : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : Prop := ∀ x ∈ 𝔱, (a * g) *ᵥ a⁻¹ *ᵥ alpha_coroot p x = alpha_coroot p x
+def BoxTagIndex {C : D.ThetaFamilyData} (e : Environment D C p) (γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (θ : SquareMatrix D.n ℚ) (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (𝔱 : RationalSubspace D.n) : Prop :=
   a ∈ levelCongruenceSet D p 3 ∧ (∃ x, isAdmissibleTorusPoint D 𝔱 x) ∧ ∀ g ∈ e.hImageMem4, (g * γ = γ * g ∧ g * auxWidth p θ = auxWidth p θ * g ↔ FixesCombinedOffsets a 𝔱 g) ∧
     ∀ g' ∈ e.hImageMem4, FixesCombinedOffsets a 𝔱 g → FixesCombinedOffsets a 𝔱 g' → g * g' = g' * g
-def padicSpan (p : ℕ) (U : ShiftedBaseIndex D.n) : Submodule (HasBoundedProjectiveCoords p) (Vec2 D.n (HasBoundedProjectiveCoords p)) := Submodule.span (HasBoundedProjectiveCoords p) (alpha_coroot p '' (U : Set (Vec2 D.n ℚ)))
+def padicSpan (p : ℕ) (U : RationalSubspace D.n) : Submodule (HasBoundedProjectiveCoords p) (Vec2 D.n (HasBoundedProjectiveCoords p)) := Submodule.span (HasBoundedProjectiveCoords p) (alpha_coroot p '' (U : Set (Vec2 D.n ℚ)))
 def TorusFixingProperty : Prop := forAllLargePrimeData fun {D C p _} e _ => ∀ (r₀ : ℕ) U t y u γ θ N a 𝔱 x δ (f : ℕ), r₀.Prime → 2 < r₀ → r₀ ≠ p → GeneralPosition2 D U t y →
   C.GaloisCompatibleData e.v.σ y y u → HasTaggedMatrixLimit u γ → sameValueAt r₀ (u r₀) 1 → weightedSimplex r₀ u t → thetaChar D t θ N → a ∈ levelCongruenceSet D p 3 → isAdmissibleTorusPoint D 𝔱 x → FixesCombinedOffsets a 𝔱 γ → 0 < f →
   isFixedTorusConjugate D 𝔱 δ → auxWidth p δ * a = a * γ ^ f → (∃ (m : ℕ) (θ' : SquareMatrix D.n ℚ), 0 < m ∧ isFixedTorusConjugate D 𝔱 θ' ∧ auxWidth p θ' * a = a * auxWidth p θ ^ m) →
@@ -39,15 +39,15 @@ def SmallTorsionElementExists : Prop := UniformDedekindZetaZeroFreeRegion → fo
   0 < N₀ → IsIntegral ℤ ((N₀ : ℚ) • δ₀) → Lower2 (N₀ ^ j) δ₀ → ∃ η j' q, ∃ N' : ℕ, weightAt P γ η j' ∧ FixesCombinedOffsets a 𝔱 η ∧ hasDenominatorBound N' η ∧
     (N' : ℝ) ≤ (N * p + Real.log N₀) ^ c ∧ fixedVectorsCommuteAt D q η ∧
     ((η - 1).map (· q)).rank ≤ (minpoly ℚ_[q.1.1] (η.map (· q))).natDegree - 1
-def ApproximatingTranslateExists : Prop := forAllLargePrimeData fun {D _ p _} e c => ∀ Λ ϱ, ∀ j ∈ FiniteGrowthAlgebra.G e.H ⊤ e.W.toSubring, ∀ (E : hFLe3 e) (δ : SquareMatrix D.n ℚ) x (N : ℕ),
-  e.DiagonalTorsion Λ ϱ → e.isFixedTorusConjugate ϱ j → (∀ i, e.H.wt i ≠ 0 → (ϱ⁻¹ * e.C j * ϱ) i i ≠ 1) → E.rank = e.s.N → e.C j * E = E * normProduct.criterion_of_coordinate_denominators δ →
+def ApproximatingTranslateExists : Prop := forAllLargePrimeData fun {D _ p _} e c => ∀ Λ ϱ, ∀ j ∈ FiniteGrowthAlgebra.G e.H ⊤ e.W.toSubring, ∀ (E : EnvironmentMatrix e) (δ : SquareMatrix D.n ℚ) x (N : ℕ),
+  e.DiagonalTorsion Λ ϱ → e.isFixedTorusConjugate ϱ j → (∀ i, e.H.wt i ≠ 0 → (ϱ⁻¹ * e.C j * ϱ) i i ≠ 1) → E.rank = e.s.N → e.C j * E = E * normProduct.ratMatrixToComplex δ →
   x ∈ D.X → normProduct.IsBoundedIsogeny D D N δ → normProduct.translateWitt δ x = x → ∃ rhoPrime, ∃ B : ℕ, e.DiagonalTorsion Λ rhoPrime ∧ (∀ g, e.isFixedTorusConjugate ϱ g → e.isFixedTorusConjugate rhoPrime g) ∧
     p ^ B ≤ (N * p) ^ c ∧ ∀ i i', e.v.ν (rhoPrime i i') ≤ p ^ B
 def BoundedStabilizerCard : Prop := forAllLargePrimeData fun {D _ p _} e c => ∀ (P : CoordinateFamily e) b γ (S : Submonoid (SquareMatrix D.n (HasBoundedProjectiveCoords p))) (N : ℕ), ExpansionTermIndex P b γ →
-  (∀ η ∈ S, η ∈ e.hImageMem4 ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq η) ∧ η * γ = γ * η ∧ hasDenominatorBound N η) → (S : Set (SquareMatrix D.n (HasBoundedProjectiveCoords p))).encard ≤ p ^ c
+  (∀ η ∈ S, η ∈ e.hImageMem4 ∧ IntegralChangeOfBasis P (P.rightMulA η) ∧ η * γ = γ * η ∧ hasDenominatorBound N η) → (S : Set (SquareMatrix D.n (HasBoundedProjectiveCoords p))).encard ≤ p ^ c
 def ReductionFromSubgroupCounting : Prop := forAllLargePrimeData fun {D C p _} e c => ∀ (P : CoordinateFamily e) b γ u t θ N (w : ℕ → IntGL D.n) w' 𝔱 U x, ExpansionTermIndex P b γ →
   C.GaloisCompatibleData e.v.σ P.y P.y u → HasTaggedMatrixLimit u γ → Nat.Coprime N p → thetaChar D t θ N → ad D.L ℝ P.y *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0 →
-  HasTaggedMatrixLimit (fun M => (w M).1) w' → BoxTagIndex e γ θ w'⁻¹ 𝔱 → x ∈ D.scheme_bound_of_auxiliary_inputs U P.y → (∀ z ∈ 𝔱, w' *ᵥ alpha_coroot p z ∈ padicSpan p U) →
+  HasTaggedMatrixLimit (fun M => (w M).1) w' → BoxTagIndex e γ θ w'⁻¹ 𝔱 → x ∈ D.subspaceSlice U P.y → (∀ z ∈ 𝔱, w' *ᵥ alpha_coroot p z ∈ padicSpan p U) →
   (∀ M, logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) → Transfer4.Sub p ((N * p) ^ c) U t P.y x u w 𝔱
 def DeltaBoundFromSubgroupCounting : Prop := ∀ r₀ c₁ : ℕ, 0 < r₀ → 0 < c₁ → forAllLargePrimeData fun {_ C p _} e c => ∀ (P : CoordinateFamily e) b γ u E f x w 𝔱 δ₀ δ, ExpansionTermIndex P b γ →
   C.GaloisCompatibleData e.v.σ P.y P.y u → HasTaggedMatrixLimit u γ → shareChannel C e.v r₀ P.y u c₁ E f x w 𝔱 δ₀ δ → Transfer4.boundedIntegralGeneratorData p (p ^ c) u w δ

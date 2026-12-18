@@ -6,7 +6,7 @@ with the embedded norm at both weak and strict unit thresholds.
 import P.AdditionalResults.P.PadicEmbeddingPrimesAndValuations
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 
-namespace Hypotheses.hFamilyEq
+namespace Hypotheses.PlaceValuationNormComparison
 
 open NumberField AbelianVarietyArithmetic IsDedekindDomain WithZero
 variable {K : ComplexSubfield} [NumberField K] {w : FinitePlace6 K}
@@ -27,4 +27,4 @@ theorem valuation_lt_one_iff_norm_lt_one (E : CoordinateRankEmbedding w) {a : K}
   rw [map_inv₀, inv_le_one₀ h1, IntermediateField.coe_inv, map_inv₀, norm_inv, inv_le_one₀ h2] at h
   rw [← not_le, ← not_le, h]
 
-end Hypotheses.hFamilyEq
+end Hypotheses.PlaceValuationNormComparison

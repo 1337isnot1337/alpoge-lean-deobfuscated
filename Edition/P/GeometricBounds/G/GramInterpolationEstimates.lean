@@ -156,7 +156,7 @@ theorem estimates_of_covering : EstimatesStep := by
       intro y hy T hT
       have hm : Y y T ∈ (u.F T).roots := by rw [(hYRoots T hT).2]; exact Multiset.mem_map_of_mem _ hy
       exact (Polynomial.mem_roots (hYRoots T hT).1.ne_zero).1 hm
-    have hPairMem : ∀ y ∈ R, (T₀, Y y T₀) ∈ u.saturated_of_lift_base O := fun y hy => ⟨hT₀.1, hs₀, hRoots23 y hy T₀ hWMem8⟩
+    have hPairMem : ∀ y ∈ R, (T₀, Y y T₀) ∈ u.separableRootLocus O := fun y hy => ⟨hT₀.1, hs₀, hRoots23 y hy T₀ hWMem8⟩
     have hPairDiffAt : ∀ y ∈ R, DifferentiableAt ℂ (fun T => (T, Y y T)) T₀ := fun y hy =>
       differentiableAt_id.prodMk ((hYDiff y hy).differentiableAt hWNhds)
     have hBDiffAt : ∀ y ∈ R, ∀ a, DifferentiableAt ℂ (fun T => b (T, Y y T) a) T₀ := by
@@ -165,7 +165,7 @@ theorem estimates_of_covering : EstimatesStep := by
       exact differentiableAt_pi.1 (h1.comp T₀ (hPairDiffAt y hy)) a
     have hEEvEq : ∀ y ∈ R, ∀ᶠ T in 𝓝 T₀, e (T, Y y T) = e (T₀, Y y T₀) := by
       intro y hy
-      have ht : Tendsto (fun T => (T, Y y T)) (𝓝 T₀) (𝓝[u.saturated_of_lift_base univ] (T₀, Y y T₀)) :=
+      have ht : Tendsto (fun T => (T, Y y T)) (𝓝 T₀) (𝓝[u.separableRootLocus univ] (T₀, Y y T₀)) :=
         tendsto_nhdsWithin_iff.2 ⟨(hPairDiffAt y hy).continuousAt.tendsto,
           Filter.mem_of_superset hWNhds fun T hT => ⟨mem_univ _, (hYRoots T hT).1, hRoots23 y hy T hT⟩⟩
       exact ht.eventually (hz _ (hPairMem y hy)).2.2.2

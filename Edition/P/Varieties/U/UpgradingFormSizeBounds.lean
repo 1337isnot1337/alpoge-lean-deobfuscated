@@ -37,7 +37,7 @@ theorem upgrade_form_size_bound_of_monotone : DirectionsIncluded → ArithmeticT
     fun σ N n d a b K _ _ S I hσ a0 k h ln hBounded => ?_⟩
   obtain ⟨P0, D1, hLogPos⟩ := LocalEquivalenceHeightBounds.norm2 S
   have hLogNonneg := add_nonneg (add_nonneg zero_le_one (Real.log_nonneg (Nat.one_le_cast.2 P0))) (Real.log_nonneg D1)
-  rw [SmoothHypersurfaces2.EffectiveCase2.discriminantBound5, ← hLogPos]
+  rw [SmoothHypersurfaces2.EffectiveCase2.logConductorSize, ← hLogPos]
   rcases o.stabilizerProperty N n d a b K I a0 h ln with z | ⟨s, hs, F, hFamily33, rfl⟩
   · refine ⟨1, {g | g ∈ I ∧ g.IsHomogeneous d}, by rw [(B.move N K I 1).1]; exact h.cut, fun f hf => ⟨hf.2, fun α => ?_⟩⟩
     obtain rfl : f = 0 := z.le hf.1
@@ -57,7 +57,7 @@ theorem upgrade_form_size_bound_of_monotone : DirectionsIncluded → ArithmeticT
   rintro _ ⟨β, rfl⟩
   refine ⟨hgLeft.nice.1.1 β, fun α => ?_⟩
   have r1 : 1 ≤ Module.finrank ℚ K := Module.finrank_pos
-  obtain ⟨H, H1, nb, H2⟩ := hUPowFifteen.discriminant_estimates_le_bound optionElimMap.heightBound19 (cm (τ σ)) r1 D1 t0 one_pos P0 ht (Nat.cast_one.trans_le (D1.trans (optionElimMap.heightBound19 _ 0 _ 0 0 _ 0 r1 D1).1))
+  obtain ⟨H, H1, nb, H2⟩ := hUPowFifteen.exists_rowSchedule_mul_log_bound optionElimMap.heightBound19 (cm (τ σ)) r1 D1 t0 one_pos P0 ht (Nat.cast_one.trans_le (D1.trans (optionElimMap.heightBound19 _ 0 _ 0 0 _ 0 r1 D1).1))
   rw [mul_one] at nb
   have := ((o.sizeHeightComparison K _).2.1 _ H1 ⟨(hg (e β α)).1, fun ι => ((hg (e β α)).2 ι).trans nb⟩).trans H2
   rwa [← he] at this

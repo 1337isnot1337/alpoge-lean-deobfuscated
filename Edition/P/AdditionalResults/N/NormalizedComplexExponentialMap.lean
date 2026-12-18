@@ -21,10 +21,10 @@ noncomputable def ev {R : Type} [CommRing R] {Y : Scheme} (P : Spec (.of R) ⟶ 
 structure IsNormalizedExponential {X : AbelianVariety3 F} {σ : F →+* ℂ} {I : Type} [Fintype I] {U : X.X.left.Opens}
     (t : I → Γ(X.X.left, U)) (u : (I → ℂ) →+ CoordinateFamily X σ) : Prop where
   surj : Function.Surjective u
-  holomorphic : ∀ (V : X.X.left.Opens) (s : Γ(X.X.left, V)), IsOpen {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V} ∧
-    DifferentiableOn ℂ (fun z => ev (u z).exists_morphism_of_point_map V s) {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V}
-  mem : ⊤ ≤ (u 0).exists_morphism_of_point_map ⁻¹ᵁ U
-  deriv : HasFDerivAt (fun z i => ev (u z).exists_morphism_of_point_map U (t i)) (ContinuousLinearMap.id ℂ (I → ℂ)) 0
+  holomorphic : ∀ (V : X.X.left.Opens) (s : Γ(X.X.left, V)), IsOpen {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V} ∧
+    DifferentiableOn ℂ (fun z => ev (u z).schemeHom V s) {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V}
+  mem : ⊤ ≤ (u 0).schemeHom ⁻¹ᵁ U
+  deriv : HasFDerivAt (fun z i => ev (u z).schemeHom U (t i)) (ContinuousLinearMap.id ℂ (I → ℂ)) 0
 
 variable [NumberField F] [NumberField K]
 end Neron2

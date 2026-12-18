@@ -78,28 +78,28 @@ private theorem mixed_trace_pairing_smul_right (c : ℝ) (u v : mixedSpace F) :
   rw [mixed_trace_pairing_comm, mixed_trace_pairing_smul_left, mixed_trace_pairing_comm]
 
 theorem exists_codifferent_pair_norm_le_dual (x : mixedSpace F) {ε : ℝ} (hε : 0 < ε) (y : EuclideanMixedPair F) (hy : y ≠ 0)
-    (hInSpan : isTraceFreeDualVector (Submodule.span ℤ (Set.range fun p : 𝓞 F × 𝓞 F => shearMatrix F x ε ((p.1 : F), (p.2 : F)))) y) :
+    (hInSpan : isTraceFreeDualVector (Submodule.span ℤ (Set.range fun p : 𝓞 F × 𝓞 F => shearedMixedEmbedding F x ε ((p.1 : F), (p.2 : F)))) y) :
     ∃ a ∈ FractionalIdeal.dual ℤ ℚ (1 : FractionalIdeal (𝓞 F)⁰ F),
       ∃ b ∈ FractionalIdeal.dual ℤ ℚ (1 : FractionalIdeal (𝓞 F)⁰ F),
-        (a ≠ 0 ∨ b ≠ 0) ∧ ‖shearMatrix F x ε (a, b)‖ ≤ ‖y‖ := by
+        (a ≠ 0 ∨ b ≠ 0) ∧ ‖shearedMixedEmbedding F x ε (a, b)‖ ≤ ‖y‖ := by
   set e := euclidean.toMixed F
   set y₁ := (WithLp.ofLp y).1
   set y₂ := (WithLp.ofLp y).2
   set p := tracePairingTransform (e y₁)
   set q := tracePairingTransform (e y₂)
   have hε0 : ε ≠ 0 := hε.ne'
-  have key : ∀ a b : F, inner ℝ y (shearMatrix F x ε (a, b)) =
+  have key : ∀ a b : F, inner ℝ y (shearedMixedEmbedding F x ε (a, b)) =
       mixedTracePairing F (ε • p + ε⁻¹ • (x * q)) (mixedEmbedding F a) + mixedTracePairing F (ε⁻¹ • q) (mixedEmbedding F b) := by
     intro a b
-    have hs : shearMatrix F x ε (a, b) = WithLp.toLp 2 (e.symm (ε • mixedEmbedding F a),
+    have hs : shearedMixedEmbedding F x ε (a, b) = WithLp.toLp 2 (e.symm (ε • mixedEmbedding F a),
         e.symm (ε⁻¹ • (mixedEmbedding F b + x * mixedEmbedding F a))) := rfl
     rw [hs, WithLp.prod_inner_apply, WithLp.ofLp_toLp, inner_eq_mixed_trace_pairing, inner_eq_mixed_trace_pairing]
     change mixedTracePairing F p _ + mixedTracePairing F q _ = _
     simp only [mixed_trace_pairing_add_left, mixed_trace_pairing_add_right, mixed_trace_pairing_smul_left, mixed_trace_pairing_smul_right]
     rw [mixed_trace_pairing_mul_transfer q x]
     ring
-  have hmem : ∀ a b : 𝓞 F, shearMatrix F x ε ((a : F), (b : F)) ∈
-      Submodule.span ℤ (Set.range fun p : 𝓞 F × 𝓞 F => shearMatrix F x ε ((p.1 : F), (p.2 : F))) :=
+  have hmem : ∀ a b : 𝓞 F, shearedMixedEmbedding F x ε ((a : F), (b : F)) ∈
+      Submodule.span ℤ (Set.range fun p : 𝓞 F × 𝓞 F => shearedMixedEmbedding F x ε ((p.1 : F), (p.2 : F))) :=
     fun a b => Submodule.subset_span ⟨(a, b), rfl⟩
   obtain ⟨α, hα, hαq⟩ := exists_codifferent_of_integral_pairing (ε⁻¹ • q) fun b => by
     obtain ⟨m, hm⟩ := hInSpan _ (hmem 0 b)
@@ -114,8 +114,8 @@ theorem exists_codifferent_pair_norm_le_dual (x : mixedSpace F) {ε : ℝ} (hε 
   have hq : q = ε • mixedEmbedding F α := by rw [hαq, smul_inv_smul₀ hε0]
   have hp : p = ε⁻¹ • (mixedEmbedding F β - x * mixedEmbedding F α) := by
     rw [hBeta, hq, mul_smul_comm, inv_smul_smul₀ hε0, add_sub_cancel_right, inv_smul_smul₀ hε0]
-  have hEval : shearMatrix F x ε (-α, β) = WithLp.toLp 2 (e.symm (-q), e.symm p) := by
-    have hs : shearMatrix F x ε (-α, β) = WithLp.toLp 2 (e.symm (ε • mixedEmbedding F (-α)),
+  have hEval : shearedMixedEmbedding F x ε (-α, β) = WithLp.toLp 2 (e.symm (-q), e.symm p) := by
+    have hs : shearedMixedEmbedding F x ε (-α, β) = WithLp.toLp 2 (e.symm (ε • mixedEmbedding F (-α)),
         e.symm (ε⁻¹ • (mixedEmbedding F β + x * mixedEmbedding F (-α)))) := rfl
     rw [hs, hq, hp, map_neg, smul_neg, mul_neg, ← sub_eq_add_neg]
   refine ⟨-α, FractionalIdeal.mem_coe.mp (Submodule.neg_mem _ (FractionalIdeal.mem_coe.mpr hα)), β, hβ, ?_, ?_⟩

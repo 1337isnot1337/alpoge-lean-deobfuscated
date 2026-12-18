@@ -1,6 +1,6 @@
 /- Reading edition
-Combines tensor valuation inequalities with a finite approximation of the unit disk to
-obtain asymptotic restriction estimates and quantitative bounds on auxiliary tensors.
+Proves AsympRestricts of oppositeSideDelta from valuation bounds. For a homogeneous
+monotone Flat F, builds a disk grid, power ϱ, and integral b with F.val bound.
 -/
 
 module
@@ -34,17 +34,17 @@ theorem asympRestricts_of_valuation_bounds (he : ∀ l, pos (e l) = referencePoi
     {X Y : Λ → Type} [∀ p, Fintype (X p)] [∀ p, Fintype (Y p)] {x : (∀ p, X p) → ℚ} {b : (∀ p, Y p) → ℚ}
     (hx : Integral x ∧ x ≠ 0) (hb : Integral b ∧ b ≠ 0) {ι : Type} {A : ι → Λ → Type} [∀ i p, Fintype (A i p)]
     (ℓ : ∀ i, (∀ p, A i p) → ℚ) (a : ℝ) (ρ : ι → ℝ)
-    (hParameterBound5 : ∀ f : TensorValuation Λ, ∃ s : ℝ, 0 ≤ s ∧ (∀ z ∈ offDiagonalPairs e, f.d z.1 z.2 ≤ s * dist (pos z.1) (pos z.2)) ∧
+    (hValScaleWitness : ∀ f : TensorValuation Λ, ∃ s : ℝ, 0 ≤ s ∧ (∀ z ∈ offDiagonalPairs e, f.d z.1 z.2 ≤ s * dist (pos z.1) (pos z.2)) ∧
       ∀ i, ℓ i ≠ 0 → a * f.val (mkLabeled (ℓ i) id) + ρ i * s ≤ f.val (mkLabeled b id))
     (h : ∀ f : TensorValuation Λ, f.asympMonotoneAll → (∀ p q, NotOppositePair e p q → f.d p q ≤ dist (pos p) (pos q)) →
       (∀ i, ℓ i ≠ 0 → a * f.val (mkLabeled (ℓ i) id) + ρ i ≤ f.val (mkLabeled b id)) →
       (∑ i, f.d (e (i, true)) (e (i, false))) * Real.log (Fintype.card Q) ≤ f.val (mkLabeled x id) + f.val (mkLabeled b id)) :
     AsympRestricts GrowthClass.allFunctions (push e (oppositeSideDelta Q)) (tensor2 x b) := by
   have : Nonempty Λ := ⟨e (0, true)⟩
-  refine AsympRestricts.eventually_restricts_tensorPow (hx.1.tensor2 hb.1) (tensor_ne_zero hx.2 hb.2) fun f hf => ?_
+  refine AsympRestricts.of_forall_val_le (hx.1.tensor2 hb.1) (tensor_ne_zero hx.2 hb.2) fun f hf => ?_
   rw [f.push', f.mul _ _ _ hx.2 hb.2]
   refine (val_oppositeDelta_le f e Q).trans ?_
-  obtain ⟨s, hs, hd, hDistBound⟩ := hParameterBound5 f
+  obtain ⟨s, hs, hd, hValBound⟩ := hValScaleWitness f
   have hd' : ∀ p q, NotOppositePair e p q → f.d p q ≤ s * dist (pos p) (pos q) := fun p q hpq => by
     by_cases hp : p = q
     · rw [hp, f.d_self, dist_self, mul_zero]
@@ -52,10 +52,10 @@ theorem asympRestricts_of_valuation_bounds (he : ∀ l, pos (e l) = referencePoi
   rcases hs.eq_or_lt with rfl | hs
   · have h1 := mul_le_mul_of_nonneg_right (sum_opposite_dist_le he f le_rfl hd') (Real.log_natCast_nonneg (Fintype.card Q))
     linarith [f.nonneg2 (mkLabeled x id), f.nonneg2 (mkLabeled b id)]
-  have h1 := h (f.scale_transfer_props s⁻¹ (inv_nonneg.2 hs.le)) (TensorValuation.AsympMonotone.scale_transfer_props hf _ _)
+  have h1 := h (f.scale s⁻¹ (inv_nonneg.2 hs.le)) (TensorValuation.AsympMonotone.scale hf _ _)
     (fun p q hpq => by rw [TensorValuation.scale_d, inv_mul_le_iff₀ hs]; exact hd' p q hpq) fun i hi => by
       rw [TensorValuation.scale_val, TensorValuation.scale_val, le_inv_mul_iff₀ hs]
-      refine le_trans (le_of_eq ?_) (hDistBound i hi)
+      refine le_trans (le_of_eq ?_) (hValBound i hi)
       field_simp
   simp only [TensorValuation.scale_val, TensorValuation.scale_d, ← mul_sum, ← mul_add, mul_assoc] at h1
   exact le_of_mul_le_mul_left h1 (inv_pos.2 hs)
@@ -93,12 +93,12 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
       ∀ (x : LabeledTensor EuclideanPlane) (N v : ℝ), Integral x.T → x.T ≠ 0 → (∀ u, ‖x.y u‖ ≤ 1) → 1 ≤ N → x.logFormatSize ≤ N →
         (∀ G : Flat, G.asympMonotoneAll → G.PositivelyHomogeneous → (∀ i, G.val (l i) ≤ F.val (l i) + δ) → v ≤ G.val x) →
         ∃ (w : ℕ) (Y : Λ → Type) (_ : ∀ p, Fintype (Y p)) (b : (∀ p, Y p) → ℚ), 2 ≤ w ∧ Integral b ∧
-          AsympRestricts GrowthClass.allFunctions (push e (oppositeSideDelta (Fin w))) (tensor2 (scale2 ϱ (push (π ∘ x.y) x.T)) b) ∧
+          AsympRestricts GrowthClass.allFunctions (push e (oppositeSideDelta (Fin w))) (tensor2 (tensorPow ϱ (push (π ∘ x.y) x.T)) b) ∧
           ∑ p, Real.log (Fintype.card (Y p)) ≤ B * N ∧ (∀ z, |(b z : ℝ)| ≤ Real.exp (B * N)) ∧
           Real.log w ≤ B * N ∧ F.val (mkLabeled b pos) ≤ 32 * Real.log w - ϱ * (v - κ * N) := by
   obtain ⟨κ', hκ', hKappaSmall, hKappaDelta⟩ := exists_small_scale_logFormatSize l hδ hκ
   obtain ⟨γ, hγ, hcases⟩ := flat_near_gadget_trichotomy F l hl hκ' hKappaDelta
-  obtain ⟨Λ, _, _, pos, e, π, hpos, he, hπ⟩ := exists_fine_grid_net hκ'
+  obtain ⟨Λ, _, _, pos, e, π, hpos, he, hπ⟩ := exists_unitBall_net hκ'
   have : Nonempty Λ := ⟨e (0, true)⟩
   choose q hq hint using fun i => exists_integral_scaling (l i).T
   have hq' : ∀ i, (q i : ℚ) ≠ 0 := fun i => Nat.cast_ne_zero.2 (hq i).ne'
@@ -107,7 +107,7 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
     (f.push' _ _ _).trans (f.smul (hq' i) _ _)
   have hEllNeZero : ℓ i₀ ≠ 0 := push_ne_zero (smul_ne_zero (hq' i₀) h₀) _
   have hValZero : ∀ f : TensorValuation Λ, f.val (mkLabeled (ℓ i₀) id) = 0 := fun f =>
-    (hℓ f i₀).trans (f.preservesRelation2 _ _ fun u v => by rw [Subsingleton.elim u v])
+    (hℓ f i₀).trans (f.constLabel_zero _ _ fun u v => by rw [Subsingleton.elim u v])
   obtain ⟨c, hc, hCSpec⟩ := exists_liouville_witness (A := fun i _ => ∀ v, (l i).X v) (E := offDiagonalPairs e)
     (len := fun z => dist (pos z.1) (pos z.2)) (ℓ := ℓ) (F.comap2 pos) (offDiagonalPairs_nonempty he)
     (fun z hz => dist_pos.2 (hpos.ne (mem_distinct_related_pairs.1 hz).1)) (fun z _ => by rw [TensorValuation.comap_d, F.distEq])
@@ -127,12 +127,12 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
   have hB₂ : 0 ≤ c * (32 * (t + 1) + α + 1) := by positivity
   refine ⟨Λ, inferInstance, inferInstance, pos, e, π, ϱ, ϱ * Fintype.card Λ + (t + 1) + c * (32 * (t + 1) + α + 1),
     he, fun p hp => (hπ p hp).1.trans (by linarith), Nat.cast_pos.1 hRhoPos, by linarith,
-    fun x N v hx hx0 hy hN hxFamily hv => ?_⟩
+    fun x N v hx hx0 hy hN hxLogSizeLe hv => ?_⟩
   have hNPos : 0 < N := by linarith
   obtain ⟨w, hw, hw₁, hw₂⟩ := exists_nat_log_between (mul_pos hTPos hNPos)
   have hKappaNNonneg : 0 ≤ 2 * κ' * N := by positivity
   have hVLeN : v ≤ N := by
-    have := F.val_le_of_ball (x.bound_self.mono hxFamily) 0 zero_le_one fun u => by simpa [F.distEq] using hy u
+    have := F.val_le_of_ball (x.bound_self.mono hxLogSizeLe) 0 zero_le_one fun u => by simpa [F.distEq] using hy u
     linarith [hv F hF hF' fun i => by linarith]
   obtain ⟨u, hu0, huv, hULeN, hu⟩ : ∃ u, 0 ≤ u ∧ v - 2 * κ' * N ≤ u ∧ u ≤ N ∧
       ∀ r, 0 ≤ r → v - 2 * κ' * N ≤ r → u ≤ r :=
@@ -155,7 +155,7 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
     have h3 := Real.log_natCast_nonneg w
     rw [ht] at hw₁
     linarith
-  obtain ⟨Y, _, b, hb, hBMem, hY, hbz, hBDist, hParameterBound5⟩ := hCSpec a _ hΓ
+  obtain ⟨Y, _, b, hb, hbNeZero, hY, hbz, hValBLe, hValScaleWitness⟩ := hCSpec a _ hΓ
   have hsize : c * (32 * Real.log w - ϱ * u + a + 1) ≤
       (ϱ * Fintype.card Λ + (t + 1) + c * (32 * (t + 1) + α + 1)) * N := by
     have h1 : c * (32 * Real.log w - ϱ * u + a + 1) ≤ c * ((32 * (t + 1) + α + 1) * N) := by
@@ -166,8 +166,8 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
   refine ⟨w, Y, inferInstance, b, hw, hb, ?_, hY.trans hsize, fun z => (hbz z).trans (Real.exp_le_exp.2 hsize),
     ?_, ?_⟩
   · have : Nonempty (Fin w) := ⟨⟨0, by omega⟩⟩
-    refine asympRestricts_of_valuation_bounds he _ ⟨(hx.push _).scale2 _, tensorPow_ne_zero (push_ne_zero hx0 _) _⟩ ⟨hb,
-        hBMem⟩ ℓ a _ hParameterBound5
+    refine asympRestricts_of_valuation_bounds he _ ⟨(hx.push _).tensorPow _, tensorPow_ne_zero (push_ne_zero hx0 _) _⟩ ⟨hb,
+        hbNeZero⟩ ℓ a _ hValScaleWitness
       fun f hf hd hfb => ?_
     have hx' : 0 ≤ f.val (mkLabeled x.T (π ∘ x.y)) := f.nonneg2 _
     have hRhoFNonneg : 0 ≤ ϱ * f.val (mkLabeled x.T (π ∘ x.y)) := by positivity
@@ -176,7 +176,7 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
     have hgauge := hfb i₀ hEllNeZero
     rw [hValZero, hValZero] at hgauge
     rw [f.pow, f.push', Fintype.card_fin, Function.id_comp]
-    rcases hcases Λ pos e π he hπ x N v hy hxFamily hv f hf hd with h | ⟨i, h⟩ | h
+    rcases hcases Λ pos e π he hπ x N v hy hxLogSizeLe hv f hf hd with h | ⟨i, h⟩ | h
     ·
       linarith [mul_le_mul_of_nonneg_right h hLogWNonneg]
     ·
@@ -192,7 +192,7 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
   · have h1 : ϱ * κ ≤ ϱ * κ * N := le_mul_of_one_le_right (by positivity) hN
     have h2 := mul_le_mul_of_nonneg_left huv hRhoPos.le
     have h3 := mul_le_mul_of_nonneg_left hKappaSmall (by positivity : 0 ≤ ϱ * N)
-    have h4 : F.val (mkLabeled b pos) ≤ 32 * Real.log w - ϱ * u + c := hBDist
+    have h4 : F.val (mkLabeled b pos) ≤ 32 * Real.log w - ϱ * u + c := hValBLe
     linarith
 
 end Liouville

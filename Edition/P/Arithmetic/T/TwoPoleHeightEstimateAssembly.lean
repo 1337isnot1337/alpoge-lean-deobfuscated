@@ -11,7 +11,7 @@ namespace ArithmeticCore.Effective.TwoPoleHeights
 open ArithmeticCore.AbelianHeights2 ArithmeticCore.AbelianHeights2.Neron2 ArithmeticCore.AbelianHeights2.FaltingsHeightBounds ArithmeticCore.V.Vojta ArithmeticCore.Effective.TranscendenceBasisAlgSize ArithmeticCore.Effective.EffectiveHeightBounds3 PeriodLatticeRealization
 open scoped Nat
 
-theorem readCoordinate : CountingPrerequisites := by
+theorem counting_prerequisites : CountingPrerequisites := by
   have hStep := theta_poly_analytic_consequence analyticOnNhd_theta_series2 analytic_zero_set_null
   have hClaim : thetaRatioJacobianNonzero := theta_reduction_of_first_condition ThetaNonvanishing3.theta_derivatives_linearIndependent
   have hU := valuationSubring_eq_of_comap_eq henselian_two_valuations_false
@@ -58,11 +58,11 @@ theorem logarithmic_error_le_bound (g M : ℕ) : Real.log (separationFactorialBo
   rw [Real.log_mul (by positivity) (by positivity), Real.log_sqrt (by positivity), Real.log_inv]
   linarith [Real.log_le_self (Nat.cast_nonneg (separationFactorialBound g M * (thetaRelationCountingBound g M)! ^ (6 * g)))]
 
-theorem two_pole_bounds_of_filtration (S : Neron2.AuxiliaryParameterEstimates) {M₁ : ℕ → ℕ → ℕ} {C₁ : ℕ → ℕ → ℕ → ℕ → ℕ} (hθ : VectorFiltrationSystem.thetaHeightDiscriminantBound2 M₁ C₁)
+theorem two_pole_bounds_of_filtration (S : Neron2.NeronHeightAssemblySteps) {M₁ : ℕ → ℕ → ℕ} {C₁ : ℕ → ℕ → ℕ → ℕ → ℕ} (hθ : VectorFiltrationSystem.thetaHeightDiscriminantBound2 M₁ C₁)
     {C : ℕ → ℕ → ℕ → ℕ}
     (le : ∀ g n d, degreeBound21 M₁ (fun g => auxiliaryLevelFactor g * auxiliaryLevelFactor g) C₁ logarithmicErrorBound g n d ≤ C g n d) :
     MultipliersEqSmoothOfNeronOrProper ∧ conductorHeightBound C ∧ modelHeightBound C :=
-  cases_of_input_bound readCoordinate S hθ auxiliary_level_estimates (fun g M hM hd =>
+  cases_of_input_bound counting_prerequisites S hθ auxiliary_level_estimates (fun g M hM hd =>
     level_structure_transfer g M hM ((auxiliary_level_estimates g).2 M hM hd).2.2.2.2.1) logarithmic_error_le_bound le
 
 theorem two_pole_factor_le_growth_iterate {H : ℕ → ℕ} (h : Good H) {M₁ N δ : ℕ → ℕ → ℕ} {L₁ L₂ L₃ C₁ : ℕ → ℕ}
@@ -83,7 +83,7 @@ theorem two_pole_factor_le_growth_iterate {H : ℕ → ℕ} (h : Good H) {M₁ N
     | apply two hδ | apply unary_iterate_bound_of_le h h₁ | apply unary_iterate_bound_of_le h h₂ | apply unary_iterate_bound_of_le h h₃ | apply unary_iterate_bound_of_le h hC
     | apply h.val_add_le | apply h.val_prod_le_add | apply h.twice_pow_le | apply h.factorial_le_growth | beta_reduce
 
-theorem two_pole_height_bounds_ack (S : VectorFiltrationSystem.AuxiliaryParameterEstimates) (S' : Neron2.AuxiliaryParameterEstimates) {M₃ : ℕ → ℕ → ℕ} (hA : VectorFiltrationSystem.SeparationWithHeights M₃)
+theorem two_pole_height_bounds_ack (S : VectorFiltrationSystem.ThetaHeightReductionSteps) (S' : Neron2.NeronHeightAssemblySteps) {M₃ : ℕ → ℕ → ℕ} (hA : VectorFiltrationSystem.SeparationWithHeights M₃)
     (hM : ∀ g n, M₃ g n ≤ ack 6 (g + n + 5)) :
     MultipliersEqSmoothOfNeronOrProper ∧ (conductorHeightBound fun g n d => ack 28 (g + n + d + 5)) ∧ modelHeightBound fun g n d => ack 28 (g + n + d + 5) := by
   have hN := explicit_tower_constant_bounds

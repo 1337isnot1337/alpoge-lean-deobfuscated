@@ -22,19 +22,19 @@ def BoundedGoodShearExists : Prop := ∀ (F : Type) [Field F] [NumberField F] (q
           Real.log (w ((x : F) + j * y))
 
 def ShearIdentities : Prop := ∀ (R : Type) [CommRing R] (j : R) (G : MvPolynomial (Fin 2) R),
-  (∀ q, G.IsHomogeneous q → (shearMatrix j G).IsHomogeneous q) ∧
-  (∀ x y : R, evalBinaryForm (shearMatrix j G) (x + j * y) y = evalBinaryForm G x y) ∧
-  evalBinaryForm (shearMatrix j G) 0 1 = evalBinaryForm G (-j) 1 ∧
-  (∀ (S : Type) [CommRing S] (f : R →+* S), map f (shearMatrix j G) = shearMatrix (f j) (map f G)) ∧
-  shearMatrix (-j) (shearMatrix j G) = G
+  (∀ q, G.IsHomogeneous q → (shearPoly j G).IsHomogeneous q) ∧
+  (∀ x y : R, evalBinaryForm (shearPoly j G) (x + j * y) y = evalBinaryForm G x y) ∧
+  evalBinaryForm (shearPoly j G) 0 1 = evalBinaryForm G (-j) 1 ∧
+  (∀ (S : Type) [CommRing S] (f : R →+* S), map f (shearPoly j G) = shearPoly (f j) (map f G)) ∧
+  shearPoly (-j) (shearPoly j G) = G
 
 def ShearPreservesSquarefree : Prop := ∀ (K : Type) [Field K] (j : K) (G : MvPolynomial (Fin 2) K),
-  Squarefree G → Squarefree (shearMatrix j G)
+  Squarefree G → Squarefree (shearPoly j G)
 
 def ShearCoeffLogHouseBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q : ℕ)
     (G : MvPolynomial (Fin 2) (𝓞 F)) (B : ℝ)
   (j : ℕ), G.IsHomogeneous q → 0 ≤ B → (∀ i, logHouse (G.coeff i) ≤ B) →
-    ∀ i, logHouse ((shearMatrix (j : 𝓞 F) G).coeff i) ≤ B + q * Real.log (2 * (j + 1)) + Real.log (q + 1)
+    ∀ i, logHouse ((shearPoly (j : 𝓞 F) G).coeff i) ≤ B + q * Real.log (2 * (j + 1)) + Real.log (q + 1)
 
 def DehomogenizationIdentities : Prop := ∀ (R : Type) [CommRing R] (q : ℕ) (G : MvPolynomial (Fin 2) R),
     G.IsHomogeneous q →
@@ -68,7 +68,7 @@ def ProjectiveLossInvariance : Prop := ∀ (F : Type) [Field F] [NumberField F] 
 
 def ShearLossInvariance : Prop := ∀ (F : Type) [Field F] [NumberField F] (q : ℕ)
     (G : MvPolynomial (Fin 2) (𝓞 F))
-  (j : ℕ) (x y : 𝓞 F), normalizedValuationLoss q (shearMatrix (j : 𝓞 F) G) (x + j * y) y =
+  (j : ℕ) (x y : 𝓞 F), normalizedValuationLoss q (shearPoly (j : 𝓞 F) G) (x + j * y) y =
       normalizedValuationLoss q G x y
 
 def HomogeneousEvalLogHouseBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q : ℕ)

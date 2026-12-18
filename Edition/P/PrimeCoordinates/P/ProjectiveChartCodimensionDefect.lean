@@ -1,7 +1,7 @@
 /- Reading edition
-Computes codimensions of transformed filtration submodules and expresses their
-intersection defect through a quadratic filtration invariant, including the prime-field
-projective line case.
+If g.det ≠ 0, IsIntegerStep z R, and 2*R ≤ q, codim2 (transformedChartSubmodule g z R
+q) = q * linearMomentDeficit z R - quadraticMomentDeficit z R. For infinite K, s ≠ 0,
+and 2*D.totalRadius ≤ q, linear terms cancel in Data2 and OnePoint (ZMod p) defects.
 -/
 
 module
@@ -21,34 +21,34 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 abbrev transformedChartSubmodule (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (R q : ℕ) : M.Sub (JetCoeffIndex q) :=
   blockOfSubmodules q (PolynomialAction.transformedFamily g fun j => z.step (R - j))
 
-theorem codim_eq_sum_mass_sub {e : ℕ} {A : M.Sub (Fin e)} {a : ℕ → ℝ} (h : size2 A = ∑ j ∈ Finset.range e, a j) :
+theorem codim_eq_sum_mass_sub {e : ℕ} {A : M.Sub (Fin e)} {a : ℕ → ℝ} (h : relativeDimension A = ∑ j ∈ Finset.range e, a j) :
     codim2 A = ∑ j ∈ Finset.range e, (M.mass2 - a j) := by
   simp [codim2, h, dim_top]
 
 theorem codim_transformed_chart_submodule {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) {z : M.F} {R :
     ℕ} (hz : IsIntegerStep z R) {q : ℕ}
     (hq : 2 * R ≤ q) : codim2 (transformedChartSubmodule g z R q) = q * linearMomentDeficit z R - quadraticMomentDeficit z R := by
-  rw [jet_blocks_value_eq_sum, ← triangular_step_codim_sum_eq hz hq]
+  rw [jet_blocks_codim_eq_sum, ← triangular_step_codim_sum_eq hz hq]
   refine Finset.sum_congr rfl fun d _ => codim_eq_sum_mass_sub ?_
   rw [PolynomialAction.transformedFamily, PolynomialTruncation.dim_map_of_comap_bot
-      (PolynomialTruncation.comap_bot_of_det_ne_zero (det_symPowMatrix_ne_zero hg _)), rank_sigmaTensor,
-    Finset.sum_range fun j => size2 (z.step (R - j))]
+      (PolynomialTruncation.comap_bot_of_det_ne_zero (det_symPowMatrix_ne_zero hg _)), size_productSub,
+    Finset.sum_range fun j => relativeDimension (z.step (R - j))]
 
 variable [Infinite K]
 
-theorem chart_codim_defect_eq_fiber_difference {k : ℕ} (D : Data2 M k) {s : K × K} (hs : s ≠ 0) {q : ℕ} (hq : 2 * D.degree2 ≤ q) :
+theorem chart_codim_defect_eq_fiber_difference {k : ℕ} (D : Data2 M k) {s : K × K} (hs : s ≠ 0) {q : ℕ} (hq : 2 * D.totalRadius ≤ q) :
     ∑ v, codim2 (transformedChartSubmodule (D.g v) (D.z v) (D.R v) q) - codim2 (⨅ v, transformedChartSubmodule (D.g v)
         (D.z v) (D.R v) q) =
-      quadraticMomentDeficit (D.supportFiltration.eval2 s) D.degree2 - ∑ v, quadraticMomentDeficit (D.z v) (D.R v) := by
+      quadraticMomentDeficit (D.supportFiltration.eval2 s) D.totalRadius - ∑ v, quadraticMomentDeficit (D.z v) (D.R v) := by
   have hR : ∀ v, 2 * D.R v ≤ q := fun v =>
     (Nat.mul_le_mul_left 2 (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v))).trans hq
   have h₁ : codim2 (⨅ v, transformedChartSubmodule (D.g v) (D.z v) (D.R v) q) =
-      q * linearMomentDeficit (D.supportFiltration.eval2 s) D.degree2 - quadraticMomentDeficit
-          (D.supportFiltration.eval2 s) D.degree2 := by
-    rw [iInf_jet_blocks, jet_blocks_value_eq_sum, ← triangular_step_codim_sum_eq (D.supportFiltration_eval_boundedBy hs) hq]
-    exact Finset.sum_congr rfl fun d _ => codim_eq_sum_mass_sub (D.dim_product_eq_sum_steps hs (d + 1))
-  have h₂ : linearMomentDeficit (D.supportFiltration.eval2 s) D.degree2 = ∑ v, linearMomentDeficit (D.z v) (D.R v) := by
-    simp only [linearMomentDeficit, D.supportFiltration_degree_eq_sum hs, Data2.degree2, Nat.cast_sum,
+      q * linearMomentDeficit (D.supportFiltration.eval2 s) D.totalRadius - quadraticMomentDeficit
+          (D.supportFiltration.eval2 s) D.totalRadius := by
+    rw [iInf_jet_blocks, jet_blocks_codim_eq_sum, ← triangular_step_codim_sum_eq (D.supportFiltration_eval_boundedBy hs) hq]
+    exact Finset.sum_congr rfl fun d _ => codim_eq_sum_mass_sub (D.dim_sections_eq_sum_steps hs (d + 1))
+  have h₂ : linearMomentDeficit (D.supportFiltration.eval2 s) D.totalRadius = ∑ v, linearMomentDeficit (D.z v) (D.R v) := by
+    simp only [linearMomentDeficit, D.supportFiltration_degree_eq_sum hs, Data2.totalRadius, Nat.cast_sum,
         Finset.sum_mul, Finset.sum_sub_distrib]
   rw [h₁, h₂, Finset.sum_congr rfl fun v _ => codim_transformed_chart_submodule (D.det v) (D.int v) (hR v), Finset.sum_sub_distrib,
     ← Finset.mul_sum]
@@ -77,8 +77,8 @@ theorem prime_field_chart_codim_defect {y : OnePoint (ZMod p) → M.F} {R : ℕ}
   have hg : ∀ t, D.g (e t) = chartMatrix (embed2 p t) := fun t => congrArg chartMatrix (he t)
   have hz : ∀ t, D.z (e t) = y t := fun t => by
     simp only [D, chartSupportData, extendProjectiveFamily, he, Function.leftInverse_invFun (embed2 p).injective t, (hy t).normalizeTrunc]
-  have hR : D.degree2 = (p + 1) * R := by
-    rw [Data2.degree2, ← e.sum_comp, ← card_one_point_zmod]
+  have hR : D.totalRadius = (p + 1) * R := by
+    rw [Data2.totalRadius, ← e.sum_comp, ← card_one_point_zmod]
     simp [D, chartSupportData]
   have h := chart_codim_defect_eq_fiber_difference D (pointToModel_ne_zero OnePoint.infty) (hR ▸ hq)
   rw [← e.sum_comp, ← e.sum_comp, ← e.iInf_comp, hR] at h

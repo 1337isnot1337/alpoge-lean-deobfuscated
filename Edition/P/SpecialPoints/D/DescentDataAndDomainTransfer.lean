@@ -54,7 +54,7 @@ theorem composeLeft (lv : PureShimura2.F.CanonicalHeights2) (coordForm : HasLoca
   obtain ⟨T, t1, t2⟩ := ar.2
   have v : Γ ≤ D.level2 1 := fun γ g => HasLocalProductExpansion.mem_level_one_of_isAut lv (ar.1 γ g)
   have hCosetRep : ∀ γ, IsAut2 D.L D.y₀ γ → ∃ t ∈ t1.toFinset, t⁻¹ * γ ∈ Γ := fun γ g => (t2 γ g).imp fun _ k => ⟨t1.mem_toFinset.2 k.1, k.2⟩
-  obtain ⟨N, U, m1, -, hBound, -, hStep⟩ := normalize_with_positions (H := D.level2 1) (fun γ g => hCosetRep γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => hCosetRep γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
+  obtain ⟨N, U, m1, -, hBound, -, hStep⟩ := exists_subgroup_normalized_le_inf_coset_reps (H := D.level2 1) (fun γ g => hCosetRep γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => hCosetRep γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
   have i : Index2 D.L D.y₀ N U.card := ⟨fun γ g => ar.1 γ (m1 g), U, le_rfl, fun γ g => hStep γ (HasLocalProductExpansion.mem_level_one_of_isAut lv g)⟩
   obtain ⟨P, -, p⟩ := exists_descent_data_of_normal_subgroup lv coordForm exists_bezout_on_zero_locus hProd5 i ⟨ar.1, _, le_rfl, hCosetRep⟩ m1 hBound
   obtain ⟨Q, -, q⟩ := exists_descent_data_of_normal_subgroup lv coordForm exists_bezout_on_zero_locus hProd5 i (Γ := D.level2 1) ⟨fun γ g => HasLocalProductExpansion.isAut_unipotent_real lv g, U, le_rfl, fun γ g =>

@@ -9,7 +9,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 
 theorem three_circles_sq_bound {F : ℂ → ℂ} {c : ℂ} {R M m : ℝ} (hR : 0 < R) (hF : DifferentiableOn ℂ F (ball c R))
@@ -111,8 +111,8 @@ theorem hScaledBound : ThreeCirclesBound := fun F _ _ M hR hF hM => ⟨fun _ hm 
 theorem exists_const_smul_of_torsion_lifts : ChainPropagationFromInputs := by
   rintro domain codomain ch hScaledBound g k n _ _ f M Z ha hf ⟨x, rfl, rfl, hx⟩ hM hDataZ hn
   obtain ⟨C, -, hE⟩ := codomain g
-  have hs : ∀ b : SubmoduleReindexing g, b.bounded_descent_of_flatness → sym (b.β b.c) ∈ siegelProof g := fun b hb => hb.2.2 (mem_ball_self hb.1)
-  have h1 : ∀ i ≤ k, (x i).bounded_descent_of_flatness ∧ ∀ t ∈ closedBall (x i).c ((x i).R / 2),
+  have hs : ∀ b : SubmoduleReindexing g, b.IsAnalyticDisc → sym (b.β b.c) ∈ siegelProof g := fun b hb => hb.2.2 (mem_ball_self hb.1)
+  have h1 : ∀ i ≤ k, (x i).IsAnalyticDisc ∧ ∀ t ∈ closedBall (x i).c ((x i).R / 2),
       Eqv (3 * 2 ^ k) (sym ((x 0).β (x 0).c)) (sym ((x i).β t)) := fun i hi => by
     obtain ⟨h2, h3, -⟩ := (ch g i (x 0) ha).1 (x i) ⟨x, rfl, rfl, fun j hj => hx j (by omega)⟩
     refine ⟨h2, fun t ht => ?_⟩

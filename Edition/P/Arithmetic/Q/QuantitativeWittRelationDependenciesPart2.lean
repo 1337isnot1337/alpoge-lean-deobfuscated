@@ -113,7 +113,7 @@ def UniformChartNormWittBound : Prop := ∀ (γ σ ν ζ φ ψ : Type) [Fintype 
       eval (fun l => t (.inl l)) H = 0 → H = 0) →
     ∀ κ : ψ → GaussianRayAgreement X.K L d fun f i => evalCoeffPoly c' t ϑ (𝒜.z f i) / evaluationHom2 c' t 𝒜.D, (∀ j, (κ j).lossWeight β (n * k) ≠ 0) →
       (∀ j i, AlgOfSize2 g y ((κ j).expTower i)) → ∃ k' ≤ G g, ∃ S 𝒢, IsAdmissible8 (G g) y S ∧ IsAdmissible8 (G g) y 𝒢 ∧
-        CommonWittEvaluationWitnesses X S 𝒢 (fun j => (κ j).auxiliary_structure_of_components β (n * k) (n ^ 3 * k)) (fun j => (κ j).expTower) n k'
+        CommonWittEvaluationWitnesses X S 𝒢 (fun j => (κ j).inverseNormProduct β (n * k) (n ^ 3 * k)) (fun j => (κ j).expTower) n k'
 
 def IdealApproximationBound : Prop := ∀ d : ℕ, ∃ C ≤ (G d : ℝ), ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
   (∀ (x : 𝓞 F) (m : ℕ), m ≠ 0 → ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧
@@ -131,7 +131,7 @@ def UniformChartApproximationBound : Prop := ∀ (φ ζ : Type) [Fintype φ] [Fi
     ∃ (κ : Fin 3 → GaussianRayAgreement E F (finrank E F) z) (b' : FinitePlace E → Fin 3),
       (∀ j, (κ j).lossWeight β N ≠ 0 ∧ ht (κ j).θ ≤ C' * J ∧ ∀ f, ht ((κ j).ε f) ≤ C' * J) ∧
       (∀ (v : FinitePlace E) i, v ((κ (b' v)).expTower i) ≤ 1) ∧ (∀ (v : InfinitePlace E) i, v ((κ 0).expTower i) ≤ 1) ∧
-      negativeLocalLogSum β a b - M * Real.log |(discr F : ℝ)| - C' ≤ negativeLocalLogSum (fun j => (κ j).auxiliary_structure_of_components β N M) (fun _ => 0) b'
+      negativeLocalLogSum β a b - M * Real.log |(discr F : ℝ)| - C' ≤ negativeLocalLogSum (fun j => (κ j).inverseNormProduct β N M) (fun _ => 0) b'
 
 def UniformPowerBasisDiscriminantBounds : Prop := ∀ d₀ : ℕ, ∃ C ≤ (G d₀ : ℝ), ∀ (E F : Type) [Field E] [NumberField E] [Field F] [NumberField F]
   [Algebra E F], finrank ℚ F = d₀ →
@@ -142,7 +142,7 @@ def UniformPowerBasisDiscriminantBounds : Prop := ∀ d₀ : ℕ, ∃ C ≤ (G d
 
 def SumProductStateReduction : Prop := ∀ (g : ℕ) (σ F : Type) [Fintype σ] [Field F] [NumberField F] (S : SumProductState σ)
   (c : S.γ → F) (t : σ → F), card σ ≤ g → S.Size2 g → S.FieldInequalityAt c t →
-  (Exceptional2 g (S.linear_combination_not_torsion c t) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧
+  (Exceptional2 g (S.restrictedCoordinates c t) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧
     Set.range c' = Set.range c ∧ (S'.T.card < S.T.card ∨ S'.T = S.T ∧ S'.U.card < S.U.card)) ∧
   ∀ r : ℝ, (HasBoundedRelation g r fun i : S.T => t i) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧
     (∀ j, ∃ j', c' j' = c j) ∧ (∀ j', (∃ j, c' j' = c j) ∨ ht (c' j') ≤ r) ∧ S'.T.card < S.T.card
@@ -151,7 +151,7 @@ def SumProductUniformDichotomy : Prop := ∀ G G', IteratedLift 2 G G' → SumPr
   [Field E] [NumberField E] (J : ℝ) (c : γ → E) (y : τ → E), card γ + card τ ≤ g₀ → (∀ j, G' g₀ * ht (c j) ≤ J) → 0 ≤ J →
     ¬ ∀ (g g' : ℕ) (r : ℝ) (S : SumProductState τ) (c' : S.γ → E), g₀ ≤ g → g ≤ g' → G g' ≤ G' g₀ → 1 ≤ g' * r → S.Size2 g →
       S.FieldInequalityAt c' y → (∀ j, ∃ j', c' j' = c j) → (∀ j', G g' * ht (c' j') ≤ J) →
-      Exceptional2 (G g) (S.linear_combination_not_torsion c' y) ∨ HasBoundedRelation (G g) (r * J) fun i : S.T => y i
+      Exceptional2 (G g) (S.restrictedCoordinates c' y) ∨ HasBoundedRelation (G g) (r * J) fun i : S.T => y i
 
 def LocalLogSumRelationAtScale {γ σ ν ζ φ : Type} (𝒜 : PeriodRepresentation γ (σ ⊕ ν) ζ φ) (I : Ideal (MvPolynomial γ ℤ)) (d e B : ℕ) (δ C r ρ : ℝ)
     (good : ∀ (F : Type) [Field F] [NumberField F], Prop) : Prop :=

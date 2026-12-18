@@ -81,9 +81,9 @@ def AdjointSectionsInShiftedBound : Prop := ∀ (n : ℕ) (X : Type) [Topologica
 variable [Algebra k ℂ]
 
 def weightedLogNorm (A : BasicAtlas k K n) {R : Subalgebra k K} (U : BranchedDomain (ComplexPoint R) n) (c : ℕ) (ω : Fin A.N → K) (φ : ComplexPoint R) : ℝ :=
-  Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun b => A.σ b ^ c * ω b)) - c * U.α φ
+  Real.log (normSq2 (φ.evalFamily fun b => A.σ b ^ c * ω b)) - c * U.α φ
 
-def RepresentsUpperLevels.hundred_le_lam (P : RepresentsUpperLevels K) {R : Subalgebra k K} (φ : ComplexPoint R) : ℝ := Real.log (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)))
+def RepresentsUpperLevels.logOneAddNormSq (P : RepresentsUpperLevels K) {R : Subalgebra k K} (φ : ComplexPoint R) : ℝ := Real.log (1 + normSq2 (φ.evalFamily (P.w 4)))
 
 def AtlasWeightRepresentationFacts : Prop := ∀ (k K : Type) [Field k] [Algebra k ℂ] [Field K] [Algebra k K] (n c : ℕ) (A : BasicAtlas k K n)
   (R : Subalgebra k K) (U : BranchedDomain (ComplexPoint R) n), A.IsAdmissibleAtlas c → A.AdmissibleScale R → IsGoodAnalyticModel U A.affineCoordinates3 A.D →
@@ -91,7 +91,7 @@ def AtlasWeightRepresentationFacts : Prop := ∀ (k K : Type) [Field k] [Algebra
     ∀ b T, A.IsSmoothFormDisk b T → T.Adapted2 U → T.HasBoundedLogDifference (weightedLogNorm A U c ω) (ComplexPoint.val (ω b) ∘ T.ι)) ∧
   ∀ b T, A.IsSmoothFormDisk b T → T.Adapted2 U → (∀ s ∈ R, DifferentiableOn ℂ (ComplexPoint.val s ∘ T.ι) T.regularLocus) ∧
     ∀ (r : ℕ) (w : Fin r → K) (s : K), s ≠ 0 → s ∈ R → s⁻¹ ∈ R → (∀ j, w j / s ∈ A.ring b) → (∃ j, s / w j ∈ A.ring b ∧
-      w j ≠ 0) → T.HasBoundedLogDifference (fun φ => Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion w))) (ComplexPoint.val s ∘ T.ι)
+      w j ≠ 0) → T.HasBoundedLogDifference (fun φ => Real.log (normSq2 (φ.evalFamily w))) (ComplexPoint.val s ∘ T.ι)
 
 def ForCompatibleMonomialAtlas (Q : ∀ {k K : Type} [Field k] [Algebra k ℂ] [Field K] [Algebra k K] {n : ℕ} {R : Subalgebra k K}
     (A : BasicAtlas k K n), RepresentsUpperLevels K → (Fin A.N → Fin n → ℕ) → BranchedDomain (ComplexPoint R) n → ℕ → Prop) : Prop :=
@@ -100,18 +100,18 @@ def ForCompatibleMonomialAtlas (Q : ∀ {k K : Type} [Field k] [Algebra k ℂ] [
     A.IsAdmissibleAtlas c → HasWeightedTransitions A c (monomialVolumeRatio A a) → (HasWeightedTransitions A c fun b => P.w 0 (l b 0) / P.w 1 (l b 1)) → A.AdmissibleScale R →
     (∀ i j, P.w i j ∈ R ∧ (P.w i j)⁻¹ ∈ R) → IsGoodAnalyticModel U A.affineCoordinates3 A.D → 0 < P.m → Q A P a U c
 
-def AdaptedAnalyticChartData : Prop := ForCompatibleMonomialAtlas fun A P a U c => (∀ i, U.IsLogSumOfSquares (P.logNormSq i)) ∧ U.IsLogSumOfSquares P.hundred_le_lam ∧
+def AdaptedAnalyticChartData : Prop := ForCompatibleMonomialAtlas fun A P a U c => (∀ i, U.IsLogSumOfSquares (P.logNormSq i)) ∧ U.IsLogSumOfSquares P.logOneAddNormSq ∧
   ∃ (N : ℕ) (b : Fin N → Fin A.N) (T : Fin N → LocalChart3 _ _) (integerShift ψ : _ → ℝ) (σ : _) (a₀ : _),
-    U.IsNormalizedConfiguration (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion ![0, 1]) ∧ WeightedChartCover U (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion ![0, 1]) integerShift T σ a₀ c ∧ U.Le ψ P.ψ ∧ U.Le P.ψ ψ ∧ U.Le 0 P.θ ∧
+    U.IsNormalizedConfiguration (ComplexPoint.evalFamily ![0, 1]) ∧ WeightedChartCover U (ComplexPoint.evalFamily ![0, 1]) integerShift T σ a₀ c ∧ U.Le ψ P.ψ ∧ U.Le P.ψ ψ ∧ U.Le 0 P.θ ∧
     U.IsLogSumOfSquares ((P.m : ℝ) • ψ + (c : ℝ) • U.α) ∧ U.IsLogSumOfSquares (weightedLogNorm A U c (monomialVolumeRatio A a) + (c : ℝ) • U.α) ∧ ∀ γ,
       ((T γ).HasBoundedLogDifference P.θ fun ζ => (∏ i, ζ i ^ a (b γ) i)⁻¹) ∧
       ((T γ).HasBoundedLogDifference (weightedLogNorm A U c (monomialVolumeRatio A a)) fun ζ => (T γ).J ((T γ).ι ζ) / supportProduct (a (b γ)) ζ) ∧
       (T γ).ExistsRegularLift U.α ∧ (T γ).ExistsRegularLift ((P.m : ℝ) • ψ) ∧ (T γ).ExistsRegularLift (weightedLogNorm A U c (monomialVolumeRatio A a)) ∧
-      (T γ).ExistsRegularLift P.hundred_le_lam ∧ ∀ i, (T γ).ExistsRegularLift (P.logNormSq i)
+      (T γ).ExistsRegularLift P.logOneAddNormSq ∧ ∀ i, (T γ).ExistsRegularLift (P.logNormSq i)
 
 def target (A : BasicAtlas k K n) (P : RepresentsUpperLevels K) (a : Fin A.N → Fin n → ℕ) {R : Subalgebra k K} (U : BranchedDomain (ComplexPoint R) n)
     (c M j e r : ℕ) : ComplexPoint R → ℝ :=
-  (M : ℝ) • weightedLogNorm A U c (monomialVolumeRatio A a) - (j : ℝ) • (P.logNormSq 0 - P.logNormSq 1) - (e : ℝ) • P.logNormSq 4 + (r : ℝ) • P.hundred_le_lam
+  (M : ℝ) • weightedLogNorm A U c (monomialVolumeRatio A a) - (j : ℝ) • (P.logNormSq 0 - P.logNormSq 1) - (e : ℝ) • P.logNormSq 4 + (r : ℝ) • P.logOneAddNormSq
 
 def TargetEstimates : Prop := ForCompatibleMonomialAtlas fun {_ _} _ _ _ _ {n _} A P a U c => ∀ B : TowerConstants2 _, 0 < n → B.MonodromyTranslatesByGrowth U P.ψ →
   B.TrivialMonodromyIffZeroSlope U P.θ → U.DirectionalRigidity P.θ → (∀ ε > (0 : ℝ), U.Vojta (weightedLogNorm A U c (monomialVolumeRatio A a) - P.ψ + ε • U.α)) ∧ ∀ M j e r,

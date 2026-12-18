@@ -92,7 +92,7 @@ end
 theorem published_result : DedekindConjecture.Compositum := by
   first
   | (refine of_galois_intermediate_fields fun L _ _ _ K M => ?_
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositumIdentity L K M
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositum_intersection_quotient_entire L K M
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -103,7 +103,7 @@ theorem published_result : DedekindConjecture.Compositum := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | (refine of_galois_intermediate_fields fun L _ _ _ K M => ?_
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositumIdentity ℚ L K M
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositum_intersection_quotient_entire ℚ L K M
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -114,7 +114,7 @@ theorem published_result : DedekindConjecture.Compositum := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | (refine of_galois_intermediate_fields fun L _ _ _ K M => ?_
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositumIdentity L ℚ K M
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositum_intersection_quotient_entire L ℚ K M
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -125,7 +125,7 @@ theorem published_result : DedekindConjecture.Compositum := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | (refine of_galois_intermediate_fields fun L _ _ _ K M => ?_
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositumIdentity K M
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositum_intersection_quotient_entire K M
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -136,7 +136,7 @@ theorem published_result : DedekindConjecture.Compositum := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | (refine of_galois_subfields fun L _ _ _ K M => ?_
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositumIdentity L K M
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositum_intersection_quotient_entire L K M
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -147,7 +147,7 @@ theorem published_result : DedekindConjecture.Compositum := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | (refine of_galois_subfields fun L _ _ _ K M => ?_
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositumIdentity K M
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositum_intersection_quotient_entire K M
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -158,7 +158,7 @@ theorem published_result : DedekindConjecture.Compositum := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | (refine of_complex_intermediate_fields fun K M _ _ _ _ => ?_
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositumIdentity K M
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.compositum_intersection_quotient_entire K M
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -168,6 +168,6 @@ theorem published_result : DedekindConjecture.Compositum := by
         | linear_combination -e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
-  | exact ZetaTheory.DedekindResults.compositumIdentity
+  | exact ZetaTheory.DedekindResults.compositum_intersection_quotient_entire
 
 end DedekindCompositumProof

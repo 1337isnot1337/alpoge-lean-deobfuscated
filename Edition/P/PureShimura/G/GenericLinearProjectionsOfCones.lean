@@ -8,8 +8,8 @@ import P.PureShimura.P.PolynomialFunctionsHomogeneousBases
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.FieldPredicate2
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A Filter Topology
+namespace PureShimura2.SubdataAndModularForms.FieldPredicate2
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A Filter Topology
 
 variable {A κ : Type} [Fintype κ] {Y : Set A} {z : A → κ → ℂ} {σ τ : Type} {d : ℕ}
 def blockProjectionMatrix (a : σ × κ → ℂ) (x : κ → ℂ) (o : σ) : ℂ := ∑ i, a (o, i) * x i
@@ -122,7 +122,7 @@ theorem noether_of_nonzero_functional [Fintype τ] [DecidableEq τ] [Nontrivial 
 variable (Y z) in
 def Loc (x₀ : κ → ℂ) (a : Option τ × κ → ℂ) : Prop := map (blockProjectionMatrix a · ∘ some) (𝓝[transport2 Y 1 z] x₀) = 𝓝 (blockProjectionMatrix a x₀ ∘ some) ∧
   ∃ Ψ : (τ → ℂ) → κ → ℂ, ∀ᶠ x in 𝓝[transport2 Y 1 z] x₀, Ψ (blockProjectionMatrix a x ∘ some) = x
-theorem compare_of_coordinate_dependence [Fintype τ] {Φ : (τ → ℂ) → κ → ℂ} (h1 : AnalyticAt ℂ Φ 0) (h2 : Function.Injective (fderiv ℂ Φ 0))
+theorem exists_poly_ne_zero_and_loc [Fintype τ] {Φ : (τ → ℂ) → κ → ℂ} (h1 : AnalyticAt ℂ Φ 0) (h2 : Function.Injective (fderiv ℂ Φ 0))
     (h3 : map Φ (𝓝 0) = 𝓝[transport2 Y 1 z] (Φ 0)) {p : (Option τ × κ → ℂ) → ℂ} (hp : IsPolynomialFunctionDegLe d p) {a} (ha : p a ≠ 0) :
     ∃ a, p a ≠ 0 ∧ Loc Y z (Φ 0) a := by
   classical
@@ -184,7 +184,7 @@ theorem exists_homogeneous_relation_pderiv_ne_zero {e Δ : ℕ} [IsDomain (Coord
   obtain ⟨χ, hχ⟩ := point2 hx
   rw [← hom_aeval_firstCost_eq hχ, hb, map_mul, hχ, eval_aeval_linearForm, ← exists_coordinate_polynomial, toFamily_pderiv_none] at x1
   rw [h0, dist_zero_right, ← exists_coordinate_polynomial, toFamily_pderiv_none] at hDegreeLt
-  refine absurd (shiftDerivation _ (hHProperties.mon.map _) _ ((exists_coordinate_polynomial H _).trans (hHEvalZero x hx)) (left_ne_zero_of_mul x1) (η / 2) (half_pos n0).le
+  refine absurd (pow_le_norm_derivative_eval_of_sep _ (hHProperties.mon.map _) _ ((exists_coordinate_polynomial H _).trans (hHEvalZero x hx)) (left_ne_zero_of_mul x1) (η / 2) (half_pos n0).le
     fun r r1 r2 => not_lt.1 fun hStrictLt => r2 ?_) (by rw [hHProperties.mon.natDegree_map, hHProperties.deg]; exact hDegreeLt.not_ge)
   obtain ⟨v, hVSpec, v1⟩ := up (L a) (fun T hT hs => nn T hT fun j => hs _) (fun o => o.elim r (blockProjectionMatrix a x ∘ some)) fun F hF => by
     obtain ⟨c, rfl⟩ := (hHDivisibility F).1 hF
@@ -202,4 +202,4 @@ theorem exists_homogeneous_relation_pderiv_ne_zero {e Δ : ℕ} [IsDomain (Coord
   rw [v3]
   exact (v1 none).symm
 
-end PureShimura2.hPowDiv2.FieldPredicate2
+end PureShimura2.SubdataAndModularForms.FieldPredicate2

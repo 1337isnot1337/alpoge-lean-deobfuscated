@@ -15,12 +15,12 @@ namespace UniformPoints2.GrowthAndSpan.P
 open UniformBounds2 BoundContext DerivationHeights.Frame2.J Set MvPolynomial UniformPoints2.JacobianValuationBounds.W
 variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {O : ValuationSubring K}
 
-theorem jacobian_le_or_power_ratio_basis (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) {v h : σ → K} {i : σ} {a : σ → ℕ}
-    (d : IsValuationAdaptedBasis k O v i) (u : Uniform2 O (v i)) (hh : ∀ j, h j ∈ O) (hValEq62 : ∀ j, O.valuation (h j) = O.valuation (v i) ^ a j) :
+theorem jacobian_le_or_power_ratio_basis (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {v h : σ → K} {i : σ} {a : σ → ℕ}
+    (d : IsValuationAdaptedBasis k O v i) (u : IsValuationUniformizer O (v i)) (hh : ∀ j, h j ∈ O) (hValEq62 : ∀ j, O.valuation (h j) = O.valuation (v i) ^ a j) :
     O.valuation (map_log_jacobian_det D h) ≤ O.valuation (map_log_jacobian_det D v * ∏ j, h j) ∨
       ∃ (i₀ : σ) (y : σ → K), IsValuationAdaptedBasis k O y i₀ ∧ y i₀ = h i₀ ∧ ∀ j ≠ i₀, y j = h j ^ a i₀ / h i₀ ^ a j := by
-  obtain ⟨-, E, hBasisSpec13, e, hFactor⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation left_supplement_of_base shiftDerivation f d u
-  obtain ⟨⟨-, o⟩, -, -, -, size2, -⟩ := dvr_of_transcendence_center k K f.fg σ O v i d
+  obtain ⟨-, E, hBasisSpec13, e, hFactor⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation hDualDerivations shiftDerivation f d u
+  obtain ⟨⟨-, o⟩, -, -, -, size2, -⟩ := hAdaptedBasisProps k K f.fg σ O v i d
   have p0 : 0 < O.valuation (v i) := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 u.1)
   have h0 : ∀ j, h j ≠ 0 := fun j => (Valuation.ne_zero_iff O.valuation).1 ((hValEq62 j).trans_ne (pow_pos p0 _).ne')
   rw [e h, map_mul, map_mul]
@@ -81,7 +81,7 @@ theorem jacobian_le_or_power_ratio_basis (left_supplement_of_base : AnalyticFram
       rw [Function.update_of_ne q.2, hValOne c q.1]) (by simp) (by simp), Function.update_of_ne (Ne.symm m), Function.update_self, hyBase2] at this
     exact le_of_mul_le_mul_right (this.trans (mul_le_mul_right l _)) p0
 
-theorem sup_order_eq_of_valuation_pow {π a : K} (u : Uniform2 O π) {n : ℕ} (h : O.valuation a = O.valuation π ^ n) : sSup {e | ∀ π, Uniform2 O π → O.valuation a ≤ O.valuation π ^ e} = n :=
+theorem sup_order_eq_of_valuation_pow {π a : K} (u : IsValuationUniformizer O π) {n : ℕ} (h : O.valuation a = O.valuation π ^ n) : sSup {e | ∀ π, IsValuationUniformizer O π → O.valuation a ≤ O.valuation π ^ e} = n :=
   IsGreatest.csSup_eq ⟨fun _ u' => h.trans_le (pow_le_pow_left' (u'.2.2 _ u.2.1) n),
     fun _ m => (pow_le_pow_iff_right_of_lt_one₀ (O.valuation.pos_iff.2 u.1) u.2.1).1 (h.ge.trans (m π u))⟩
 
@@ -101,34 +101,34 @@ theorem mul_pow_le_iff_div_le_pow {Γ : Type} [LinearOrderedCommGroupWithZero Γ
   rw [div_le_iff₀ e0, ← mul_le_mul_iff_left₀ (pow_pos (div_pos H0 hJPos10) (r + t)), ← mul_le_mul_iff_left₀ (b := g * _) (c := p ^ r * e) (pow_pos p0 t), mul_assoc e, ← mul_pow, this,
     mul_right_comm g, mul_right_comm (p ^ r), ← pow_add, mul_comm e]
 
-theorem local_bound_iff_integral_and_order (left_supplement_of_base : AnalyticFrameCoordinates) (dichotomy3 : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) (coordBounds : localJacobianBoundProperties) {z h : σ → K} {D D' : σ → Derivation k K K} (f : hFLe3 z D) (order2 : K → ℕ)
-    (hValExp2 : ∀ π a n, Uniform2 O π → O.valuation a = O.valuation π ^ n → order2 a = n) {m r : ℕ} (l : r ≤ m) (g : K) {e : K} (o : RelativeDerivation k O) (f' : hFLe3 h D') (hh : ∀ i, h i ∈ O) (e0 : e ≠ 0) :
+theorem local_bound_iff_integral_and_order (hDualDerivations : DualDerivationsAndJacobianChange) (dichotomy3 : jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) (coordBounds : localJacobianBoundProperties) {z h : σ → K} {D D' : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) (order2 : K → ℕ)
+    (hValExp2 : ∀ π a n, IsValuationUniformizer O π → O.valuation a = O.valuation π ^ n → order2 a = n) {m r : ℕ} (l : r ≤ m) (g : K) {e : K} (o : IsDiscreteValuationRingOver k O) (f' : TranscendenceBasisWithDualDerivations h D') (hh : ∀ i, h i ∈ O) (e0 : e ≠ 0) :
     ((¬ ∃ (i : σ) (y : σ → K), IsValuationAdaptedBasis k O y i ∧ y i = h i ∧ ∀ j ≠ i, y j = h j ^ order2 (h i) / h i ^ order2 (h j)) → g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e ∈ O →
-      ∀ π, Uniform2 O π → FieldInequalityAt D O m (g * π ^ (m - r)) (O.valuation e)) ∧
+      ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound D O m (g * π ^ (m - r)) (O.valuation e)) ∧
     ((∃ (i : σ) (y : σ → K), IsValuationAdaptedBasis k O y i ∧ y i = h i ∧ ∀ j ≠ i, y j = h j ^ order2 (h i) / h i ^ order2 (h j)) → (∀ i c, O.valuation (h i * D' i c) ≤ O.valuation c) ∧
-      ((∀ π, Uniform2 O π → FieldInequalityAt D O m (g * π ^ (m - r)) (O.valuation e)) ↔ g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e ∈ O ∧
+      ((∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound D O m (g * π ^ (m - r)) (O.valuation e)) ↔ g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e ∈ O ∧
         (g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e ≠ 0 → r ≤ order2 (g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e)))) := by
   have := o.1
   obtain ⟨ϖ, un, fac⟩ := DiscreteValuationDerivation.exists_uniformizer_factorization O
-  have hValPow : ∀ π, Uniform2 O π → ∀ a ∈ O, a ≠ 0 → O.valuation a = O.valuation π ^ order2 a := fun π u a m n => by
+  have hValPow : ∀ π, IsValuationUniformizer O π → ∀ a ∈ O, a ≠ 0 → O.valuation a = O.valuation π ^ order2 a := fun π u a m n => by
     obtain ⟨c, w, hwUnit, e⟩ := fac a m n
     have : O.valuation a = O.valuation π ^ c := by rw [e, map_mul, hwUnit, one_mul, map_pow, le_antisymm (u.2.2 _ un.2.1) (un.2.2 _ u.2.1)]
     rwa [hValExp2 π a c u this]
   have h0 : ∀ i, h i ≠ 0 := f'.tb.1.ne_zero
   have H0 : ∏ i, h i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => h0 i
-  obtain ⟨hJPos10, ch⟩ := (left_supplement_of_base k K f.fg σ h f'.tb).2 z D f
+  obtain ⟨hJPos10, ch⟩ := (hDualDerivations k K f.fg σ h f'.tb).2 z D f
   refine ⟨fun n q π u => ?_, fun ⟨i₀, y, d, hyBase2, hyOther⟩ => ?_⟩
-  · have a : FieldInequalityAt D O 1 (map_log_jacobian_det D h / ∏ i, h i) 1 := by
+  · have a : HasLogJacobianValuationBound D O 1 (map_log_jacobian_det D h / ∏ i, h i) 1 := by
       obtain a | ⟨v, i, d, p⟩ := dichotomy3 k K f.fg σ z D f O o
       · exact a _
-      refine ⟨v, (dvr_of_transcendence_center k K f.fg σ O v i d).2.1, ?_⟩
+      refine ⟨v, (hAdaptedBasisProps k K f.fg σ O v i d).2.1, ?_⟩
       rw [one_mul, pow_one, map_div₀, div_le_iff₀ (O.valuation.pos_iff.2 H0), ← map_mul]
-      exact (jacobian_le_or_power_ratio_basis left_supplement_of_base dvr_of_transcendence_center shiftDerivation f d p hh fun j => hValPow _ p _ (hh j) (h0 j)).resolve_right n
+      exact (jacobian_le_or_power_ratio_basis hDualDerivations hAdaptedBasisProps shiftDerivation f d p hh fun j => hValPow _ p _ (hh j) (h0 j)).resolve_right n
     have b := (a.pow m).smul (g' := g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e * π ^ (m - r) * e) (γ' := O.valuation e) (by
       rw [one_pow, mul_one, map_mul, map_mul, map_pow]
       exact mul_le_of_le_one_left' (mul_le_one' ((O.valuation_le_one_iff _).2 q) (pow_le_one' u.2.1.le _)))
     rwa [mul_one, mul_right_comm _ _ e, div_mul_cancel₀ _ e0, mul_right_comm, mul_assoc g, ← mul_pow, div_mul_div_cancel₀ hJPos10, div_self H0, one_pow, mul_one] at b
-  obtain ⟨-, hyMem57, -, hProp, -⟩ := dvr_of_transcendence_center k K f.fg σ O y i₀ d
+  obtain ⟨-, hyMem57, -, hProp, -⟩ := hAdaptedBasisProps k K f.fg σ O y i₀ d
   have c1 : ∀ i c, O.valuation (h i * D' i c) ≤ O.valuation c := fun i => by
     have t : ∀ j, (h i • D' i) (h j) / h j ∈ O := fun j => by
       rw [Derivation.smul_apply, f'.dual]
@@ -137,15 +137,15 @@ theorem local_bound_iff_integral_and_order (left_supplement_of_base : AnalyticFr
         exact one_mem O
       · rw [smul_zero, zero_div]
         exact zero_mem O
-    exact (derivation_mem_and_valuation_le left_supplement_of_base dvr_of_transcendence_center shiftDerivation f.fg d (h i • D' i) fun j n => by
+    exact (derivation_mem_and_valuation_le hDualDerivations hAdaptedBasisProps shiftDerivation f.fg d (h i • D' i) fun j n => by
       have := hyMem57 j
       rw [hyOther j n] at this ⊢
       rw [derivation_div_powers _ (h0 _) (h0 _)]
       exact mul_mem this (sub_mem (mul_mem (natCast_mem O _) (t _)) (mul_mem (natCast_mem O _) (t _)))).2 _ (h0 i₀) (hyBase2 ▸ d.2.1) (t i₀)
-  have key : ∀ π, Uniform2 O π → (FieldInequalityAt D O m (g * π ^ (m - r)) (O.valuation e) ↔ O.valuation (g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e) ≤ O.valuation π ^ r) := fun π u => by
+  have key : ∀ π, IsValuationUniformizer O π → (HasLogJacobianValuationBound D O m (g * π ^ (m - r)) (O.valuation e) ↔ O.valuation (g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e) ≤ O.valuation π ^ r) := fun π u => by
     obtain ⟨v, d', rfl⟩ : ∃ v : σ → K, IsValuationAdaptedBasis k O v i₀ ∧ v i₀ = π := ⟨_, hProp π u, Function.update_self ..⟩
-    obtain ⟨-, E, hBasisSpec13, e', -⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation left_supplement_of_base shiftDerivation f d' u
-    obtain ⟨-, hSecond, -, -, size2, -⟩ := dvr_of_transcendence_center k K f.fg σ O v i₀ d'
+    obtain ⟨-, E, hBasisSpec13, e', -⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation hDualDerivations shiftDerivation f d' u
+    obtain ⟨-, hSecond, -, -, size2, -⟩ := hAdaptedBasisProps k K f.fg σ O v i₀ d'
     obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le l
     rw [(coordBounds k K f.fg σ z D f O o).2.1 v i₀ _ _ _ d' u, Nat.add_sub_cancel_left]
     simp only [map_mul, map_pow, map_div₀]

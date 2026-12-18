@@ -11,7 +11,7 @@ import P.PureShimura.L.LocalAnalyticIdealNilpotence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.BoundedReductionData
+namespace PureShimura2.SubdataAndModularForms.BoundedReductionData
 open Matrix Filter Topology Metric Siegel4.HasPermutationExpansion
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (arithmeticAction_mem_of_terms arithmeticAction_one_apply arithmeticAction_mul_apply action_mul6 finite_coord_valuations_below_one one_le_one_add_norm3)
@@ -71,9 +71,9 @@ theorem _root_.PureShimuraBounds2.ThetaEval.BasisChartInverses.poincare_series_m
       generalize 1 + ‖y‖ = t
       ring⟩
   exact ⟨(EntrywiseAnalyticAt.P.tsum_mem_polynomialGrowth c ho (hu.mul_left _) hUniformGrowthBound).1, fun γ i y hy => K.extendedGroupLaw k ⟨γ, i⟩ hy⟩
-end PureShimura2.hPowDiv2.BoundedReductionData
+end PureShimura2.SubdataAndModularForms.BoundedReductionData
 
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance SideFactorFamily)
 open EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mem_of_terms arithmeticAction_one_apply arithmeticAction_mul_apply one_le_one_add_norm3 matrixPointMap_one)
 
@@ -82,7 +82,7 @@ theorem _root_.PureShimuraBounds2.ThetaEval.BasisChartInverses.separating_forms_
     PureShimuraBounds2.ThetaEval.SeparatingFormsExist := by
   intro D M k r s 𝒯 p d _ wt Γ le b w hb hn hr hk hw y hy
   have fs := heightSubmodule.P.automorphic_of_tuple_coord wt
-  have h : ∀ j f, D.hFLe3 M (k * j) f → W.Int D.X Set.univ j f s := fun j f q => by
+  have h : ∀ j f, D.IsAutomorphicForm M (k * j) f → W.Int D.X Set.univ j f s := fun j f q => by
     obtain ⟨P, p1, p2⟩ := (wt.2 j f).1 q
     refine ⟨Polynomial.X - Polynomial.C P, Polynomial.monic_X_sub_C P, fun m => ⟨?_, fun _ => trivial⟩, fun x hx => by
       rw [Polynomial.eval₂_sub, Polynomial.eval₂_X, Polynomial.eval₂_C, p2 x hx, sub_self]⟩
@@ -96,7 +96,7 @@ theorem _root_.PureShimuraBounds2.ThetaEval.BasisChartInverses.separating_forms_
   obtain ⟨μ, hμ⟩ := coord_pow_mem_cross_ideal c hc ce normExponent hDistLe6 wz he p d wt.1 (fun i => (fs i).1.1) h hy n0
   obtain ⟨hOneLeIndex, hThreeLeTwoPowIndex, hOneLeCo, hKMulCoBound⟩ := shifted_domain_open_convex_bounded c hy
   obtain ⟨G, g1, g2, hGEstimate⟩ := dg _ _ ((4 * D.n + 1) * k) _ μ _ hOneLeIndex hThreeLeTwoPowIndex hOneLeCo hKMulCoBound (Nat.mul_pos (Nat.succ_pos _) wt.1) (fun i => by
-    have f : D.hFLe3 M k fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
+    have f : D.IsAutomorphicForm M k fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
       ((relMatrix D).smul_mem (fs i₀).1 _), fun γ a x b => by simp only [(fs _).2 γ a x b]; ring⟩
     obtain ⟨C, q⟩ := tagCoordMap ch idealUnit cn guardedPhi intCast_mulVec_eq hyPolar p d f
     exact growth_relation_of_poly_bound c hc ce hy f.1.1 (C := |C|) fun x m => (q x m).trans (mul_le_mul (le_abs_self C)
@@ -117,4 +117,4 @@ theorem _root_.PureShimuraBounds2.ThetaEval.BasisChartInverses.separating_forms_
     rw [e, EntrywiseAnalyticAt.certificateBoxes, arithmeticAction_one_apply, show domainActionMatrix D 1 = 1 from Matrix.map_one _ Int.cast_zero Int.cast_one, matrixPointMap_one cn hy, one_pow, div_one, shiftedCoordEval, sub_self]
     exact g2
   · rw [← arithmeticAction_mul_apply, hVanishOnNontrivialOrbit _ (mul_mem (le γ.2) i) fun e => q (by rw [eq_inv_of_mul_eq_one_right e]; exact inv_mem γ.2), zero_div]
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

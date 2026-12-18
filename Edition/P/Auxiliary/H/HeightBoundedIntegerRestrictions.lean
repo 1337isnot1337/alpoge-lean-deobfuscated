@@ -1,7 +1,7 @@
 /- Reading edition
-Studies restrictions where a bounded positive integer multiple of one tensor integrally
-restricts to another, proving monotonicity, transitivity with multiplied bounds, and
-compatibility with products and tensor powers.
+Defines HeightRestricts H S T via IntRestricts on an integer multiple 0 < q <= H of S.
+Proves monotonicity, transitivity, tensor bounds, and on nonempty V proves
+power_le_power for nonzero integral T and diagonalIndicator splitting of IntRestricts.
 -/
 
 module
@@ -45,31 +45,31 @@ theorem RatRestricts.exists_height [Nonempty V] (h : RatRestricts S T) : ∃ H, 
   exact ⟨_, q ^ Fintype.card V, pow_pos hq _, le_rfl, by simpa using h⟩
 
 theorem HeightRestricts.mono (h : HeightRestricts H S T) (hH : H ≤ H') : HeightRestricts H' S T :=
-  let ⟨q, hq, hQBound25, h⟩ := h
-  ⟨q, hq, hQBound25.trans hH, h⟩
+  let ⟨q, hq, hqLeH, h⟩ := h
+  ⟨q, hq, hqLeH.trans hH, h⟩
 
 protected theorem HeightRestricts.trans (h : HeightRestricts H S T) (h' : HeightRestricts H' T U) : HeightRestricts (H * H') S U := by
-  obtain ⟨q, hq, hQBound25, h⟩ := h
-  obtain ⟨q', hq', hPosQ, h'⟩ := h'
+  obtain ⟨q, hq, hqLeH, h⟩ := h
+  obtain ⟨q', hq', hqPrimeLeHPrime, h'⟩ := h'
   refine ⟨q * q', by positivity, ?_, ?_⟩
   · push_cast
-    exact mul_le_mul hQBound25 hPosQ (by positivity) ((Nat.cast_nonneg q).trans hQBound25)
+    exact mul_le_mul hqLeH hqPrimeLeHPrime (by positivity) ((Nat.cast_nonneg q).trans hqLeH)
   · have := (h.smul_both q').trans h'
     rwa [smul_smul, mul_comm, ← Nat.cast_mul] at this
 
 theorem HeightRestricts.trans_intRestricts (h : HeightRestricts H S T) (h' : IntRestricts T U) : HeightRestricts H S U := by
   simpa using h.trans (h'.toHeightRestricts2 le_rfl)
 
-theorem IntRestricts.intRestricts_trans (h : IntRestricts S T) (h' : HeightRestricts H T U) : HeightRestricts H S U := by
+theorem IntRestricts.trans_height_restriction (h : IntRestricts S T) (h' : HeightRestricts H T U) : HeightRestricts H S U := by
   simpa using (h.toHeightRestricts2 le_rfl).trans h'
 
 protected theorem HeightRestricts.tensor2 {X' Y' : V → Type} [∀ v, Fintype (Y' v)] {S' : (∀ v, X' v) → ℚ} {T' : (∀ v, Y' v) → ℚ}
     (h : HeightRestricts H S T) (h' : HeightRestricts H' S' T') : HeightRestricts (H * H') (tensor2 S S') (tensor2 T T') := by
-  obtain ⟨q, hq, hQBound25, h⟩ := h
-  obtain ⟨q', hq', hPosQ, h'⟩ := h'
+  obtain ⟨q, hq, hqLeH, h⟩ := h
+  obtain ⟨q', hq', hqPrimeLeHPrime, h'⟩ := h'
   refine ⟨q * q', by positivity, ?_, ?_⟩
   · push_cast
-    exact mul_le_mul hQBound25 hPosQ (by positivity) ((Nat.cast_nonneg q).trans hQBound25)
+    exact mul_le_mul hqLeH hqPrimeLeHPrime (by positivity) ((Nat.cast_nonneg q).trans hqLeH)
   · convert h.tensor2 h' using 1
     funext z
     simp only [tensor2, Pi.smul_apply, smul_eq_mul, Nat.cast_mul]
@@ -78,20 +78,20 @@ protected theorem HeightRestricts.tensor2 {X' Y' : V → Type} [∀ v, Fintype (
 protected theorem HeightRestricts.bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X Y : ι → V → Type} [∀ i v, Fintype (Y i v)]
     {S : ∀ i, (∀ v, X i v) → ℚ} {T : ∀ i, (∀ v, Y i v) → ℚ} {H : ι → ℝ} (h : ∀ i, HeightRestricts (H i) (S i) (T i)) :
     HeightRestricts (∏ i, H i) (bigTensor S) (bigTensor T) := by
-  choose q hq hQBound25 h using h
+  choose q hq hqLeH h using h
   refine ⟨∏ i, q i, prod_pos fun i _ => hq i, ?_, ?_⟩
   · push_cast
-    exact prod_le_prod₀ (fun i _ => by positivity) fun i _ => hQBound25 i
+    exact prod_le_prod₀ (fun i _ => by positivity) fun i _ => hqLeH i
   · convert IntRestricts.bigTensor h using 1
     funext z
     simp [bigTensor, prod_mul_distrib]
 
-protected theorem HeightRestricts.scale2 (h : HeightRestricts H S T) (n : ℕ) : HeightRestricts (H ^ n) (scale2 n S) (scale2 n T) := by
+protected theorem HeightRestricts.tensorPow (h : HeightRestricts H S T) (n : ℕ) : HeightRestricts (H ^ n) (tensorPow n S) (tensorPow n T) := by
   simpa [tensorPow_eq_bigTensor] using HeightRestricts.bigTensor (ι := Fin n) (X := fun _ => X) (Y := fun _ =>
       Y) (H := fun _ => H) fun _ => h
 
 theorem HeightRestricts.power_le_power [Nonempty V] (hT : Integral T) (h0 : T ≠ 0) (hH : ∀ y, |(T y : ℝ)| ≤ H) {m n : ℕ}
-    (h : m ≤ n) : HeightRestricts (H ^ (n - m)) (scale2 m T) (scale2 n T) := by
+    (h : m ≤ n) : HeightRestricts (H ^ (n - m)) (tensorPow m T) (tensorPow n T) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
   obtain ⟨y, hy⟩ := Function.ne_iff.1 h0
   obtain ⟨t, ht⟩ := hT y
@@ -103,8 +103,8 @@ theorem HeightRestricts.power_le_power [Nonempty V] (hT : Integral T) (h0 : T �
   refine ⟨t.natAbs ^ k, pow_pos (Int.natAbs_pos.2 hTNeZero) k, ?_, ?_⟩
   · push_cast
     exact pow_le_pow_left₀ (by positivity) hNatAbsTLeH k
-  · have h1 : IntRestricts ((t : ℚ) ^ k • scale2 m T) (tensor2 (scale2 m T) (scale2 k T)) :=
-      IntRestricts.sub' (fun v x => (x, fun _ => y v)) fun x => by simp [tensor2, scale2, ht, mul_comm]
+  · have h1 : IntRestricts ((t : ℚ) ^ k • tensorPow m T) (tensor2 (tensorPow m T) (tensorPow k T)) :=
+      IntRestricts.sub' (fun v x => (x, fun _ => y v)) fun x => by simp [tensor2, tensorPow, ht, mul_comm]
     have h2 := ((IntRestricts.intSmul_self (t.sign ^ k) _).trans h1).trans (tensorPow_add T m k).2
     have h3 : ((t.sign ^ k : ℤ) : ℚ) * (t : ℚ) ^ k = ((t.natAbs ^ k : ℕ) : ℚ) := by
       rw [Int.cast_pow, ← mul_pow, ← Int.cast_mul, Int.sign_mul_self_eq_natAbs, Int.cast_natCast, Nat.cast_pow]

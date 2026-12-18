@@ -74,7 +74,7 @@ theorem linear_dependence_mod_theta_ideal [NumberField L] (z : AlgebraicThetaPoi
   choose x hx _ using theta_height_at_division_points g M (M * k) L z (mul_ne_zero hM hk) (dvd_mul_right M k)
   choose κ hKappaNorm hx using hx
   have value (l) {P : MvPolynomial (ThetaCharacteristic g M) L} (hP : P.IsHomogeneous k) :
-      eval (fun b => thetaCharacteristicPhase b * trivialAbelianVariety M z.Ω (torsion_of_smooth_case (M * k) l) b) (map z.i P) =
+      eval (fun b => thetaCharacteristicPhase b * trivialAbelianVariety M z.Ω (scaledShiftPoint (M * k) l) b) (map z.i P) =
         κ l ^ k * z.i (eval (φ * x l) P) := by
     rw [map_eval, ← eval_smul_of_isHomogeneous (hP.map z.i), hx l]
     congr 2
@@ -86,7 +86,7 @@ theorem linear_dependence_mod_theta_ideal [NumberField L] (z : AlgebraicThetaPoi
   obtain ⟨c, c₀, e⟩ := descend_linear_relation z.i (v := fun a l => eval (φ * x l) (G a)) w₀ fun l =>
     mul_left_cancel₀ (pow_ne_zero k (hKappaNorm l)) (by
       simpa only [value l (hG _), Finset.mul_sum, mul_left_comm, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-        Pi.zero_apply, mul_zero] using congrFun hw (torsion_of_smooth_case (M * k) l))
+        Pi.zero_apply, mul_zero] using congrFun hw (scaledShiftPoint (M * k) l))
   have hP : (∑ a, c a • G a).IsHomogeneous k := (homogeneousSubmodule _ L k).sum_mem fun a _ =>
     (homogeneousSubmodule _ L k).smul_mem _ (hG a)
   refine ⟨c, fun o => c₀ (congrFun o a), mem_theta_ideal_iff2.2 fun w => ?_⟩

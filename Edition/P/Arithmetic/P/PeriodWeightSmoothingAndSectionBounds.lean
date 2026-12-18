@@ -25,7 +25,7 @@ def complexJacobianNormSq (f : ComplexVec n → ComplexVec n) (y : ComplexVec n)
 def penalizedMollification (ρ : ComplexVec n → ℝ) (τ : ℝ) (a w : ComplexVec n → ℝ) (y : ComplexVec n) : ℝ :=
   sInf ((fun σ => convolve ρ (Real.exp σ) w y - τ * σ - τ * Real.log (a y - σ)) '' Iio (a y))
 
-def exists_chart_valuation_of_not_integral (ε x : ℝ) : ℝ := if x ≤ 1 then Real.log (max x ε) + 1 - x else 0
+def truncatedLogPerturbation (ε x : ℝ) : ℝ := if x ≤ 1 then Real.log (max x ε) + 1 - x else 0
 
 def SmoothPlurisubharmonicWeight (Z : PeriodRepresentation n) (W : ComplexVec n × ℂ → ℝ) : Prop := ∀ U t, Z.IsLocalSection U t →
   ContDiffOn ℝ ∞ (fun ξ => W (ξ, t ξ)) U ∧ ∀ y ∈ U, ∀ v, 0 ≤ leviForm2 (fun ξ => W (ξ, t ξ)) y v
@@ -87,9 +87,9 @@ def PenalizedMollificationEstimates : Prop := ∀ (n : ℕ) (Ω U : Set (Complex
 
 def PeriodWeightRegularization : Prop := ∀ (n N e b : ℕ) (Z : PeriodRepresentation n) (X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ))
   (w : ComplexVec n × ℂ → ℝ) (a A μ τ : ℝ), 0 ≤ a → 0 < τ → X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e) → Z.isViscosityPshOnBranches w →
-  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.ratio_const_of_sq_eq X e p))) → HasViscosityMass Z w μ →
+  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.normalizedPolynomialEval X e p))) → HasViscosityMass Z w μ →
   ∃ (W : ComplexVec n × ℂ → ℝ) (A' : ℝ), SmoothPlurisubharmonicWeight Z W ∧ HasPointwiseLeviMass Z W (μ / 2 ^ n) ∧
-    ∀ p ∈ Z.periodPoints2, W p ≤ A' + (a + τ) * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.ratio_const_of_sq_eq X e p))
+    ∀ p ∈ Z.periodPoints2, W p ≤ A' + (a + τ) * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.normalizedPolynomialEval X e p))
 
 def LocalLeviMatrixLowerBound : Prop := ∀ (n : ℕ) (f : ComplexVec n → ℝ) (y : ComplexVec n) (c : ℝ), 0 < n → 0 < c → ContDiffAt ℝ 2 f y →
   hasMongeAmpereLowerBound c f y → ∃ P : Matrix (Fin n) (Fin n) ℂ, c / 2 ≤ ‖P.det‖ ^ 2 ∧ ∀ᶠ z in 𝓝 y, ∀ v, normSq2 (P *ᵥ v) ≤ leviForm2 f z v
@@ -101,10 +101,10 @@ def CompactLinearPackingBound : Prop := ∀ (n : ℕ) (K : Set (ComplexVec n)) (
   ∃ (k : ℕ) (y : Fin k → ComplexVec n), (∀ i, y i ∈ K) ∧ (Pairwise fun i j => δ ≤ ‖P *ᵥ (y i - y j)‖) ∧
     ‖P.det‖ ^ 2 * (volume K).toReal ≤ k * (Real.pi * δ ^ 2) ^ n
 
-def TruncatedLogPerturbation : Prop := ∀ ε ∈ Ioc (0 : ℝ) (1 / 3), Continuous (exists_chart_valuation_of_not_integral ε) ∧ (∀ x ≥ 0, exists_chart_valuation_of_not_integral ε x ≤ 0) ∧
+def TruncatedLogPerturbation : Prop := ∀ ε ∈ Ioc (0 : ℝ) (1 / 3), Continuous (truncatedLogPerturbation ε) ∧ (∀ x ≥ 0, truncatedLogPerturbation ε x ≤ 0) ∧
   ∀ (n : ℕ) (U : Set (ComplexVec n)) (W : ComplexVec n → ℝ) (P : Matrix (Fin n) (Fin n) ℂ) (y : ComplexVec n) (N : ℝ), IsOpen U →
     0 ≤ N → ContDiffOn ℝ ∞ W U → (∀ ξ ∈ U, ∀ v, N * normSq2 (P *ᵥ v) ≤ leviForm2 W ξ v) →
-      isViscosityPsh U fun ξ => W ξ + N * exists_chart_valuation_of_not_integral ε (normSq2 (P *ᵥ (ξ - y)))
+      isViscosityPsh U fun ξ => W ξ + N * truncatedLogPerturbation ε (normSq2 (P *ᵥ (ξ - y)))
 
 def IsSeparatedLeviChartFamily (Z : PeriodRepresentation n) (W : ComplexVec n × ℂ → ℝ) {k : ℕ} (U : Fin k → Set (ComplexVec n)) (t : Fin k → ComplexVec n → ℂ)
     (y : Fin k → ComplexVec n) (P : Fin k → Matrix (Fin n) (Fin n) ℂ) : Prop :=
@@ -115,13 +115,13 @@ def IsSeparatedLeviChartFamily (Z : PeriodRepresentation n) (W : ComplexVec n ×
 def ChartPerturbationGluing : Prop := ∀ (n k : ℕ) (Z : PeriodRepresentation n) (W : ComplexVec n × ℂ → ℝ) (U : Fin k → Set (ComplexVec n))
   (t : Fin k → ComplexVec n → ℂ) (y : Fin k → ComplexVec n) (P : Fin k → Matrix (Fin n) (Fin n) ℂ), SmoothPlurisubharmonicWeight Z W →
   IsSeparatedLeviChartFamily Z W U t y P → ∀ ε ∈ Ioc (0 : ℝ) (1 / 3), ∃ w, Z.isViscosityPshOnBranches w ∧ (∀ p, w p ≤ W p) ∧
-    ∀ i, ∀ ξ ∈ U i, w (ξ, t i ξ) = W (ξ, t i ξ) + (n + 1) * exists_chart_valuation_of_not_integral ε (normSq2 (P i *ᵥ (ξ - y i)))
+    ∀ i, ∀ ξ ∈ U i, w (ξ, t i ξ) = W (ξ, t i ξ) + (n + 1) * truncatedLogPerturbation ε (normSq2 (P i *ᵥ (ξ - y i)))
 
 def WeightedHolomorphicApproximation : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation n), ∃ a : ℕ, ∀ (U : Set (ComplexVec n)) (t : ComplexVec n → ℂ) (y₀ : ComplexVec n)
   (r : ℝ), Z.IsLocalSection U t → closedBall y₀ r ⊆ U → ∃ C : NNReal, ∀ (w : ComplexVec n × ℂ → ℝ) (g : ComplexVec n → ℂ),
     Z.isViscosityPshOnBranches w → isTestFunctionOn (ball y₀ r) g → ∃ h, Z.isHolomorphicOnBranches h ∧
       Z.hasUniformWeightedMassBound a (fun p => w p + Real.log (1 + normSq2 p.1)) h ∧ ∀ V u, Z.IsLocalSection V u →
-        mass2 V (fun ξ => Z.importedHeightGapProof a ξ * ‖{ζ | u ζ = t ζ}.indicator g ξ - h (ξ, u ξ)‖ ^ 2)
+        mass2 V (fun ξ => Z.scaledEvalPower a ξ * ‖{ζ | u ζ = t ζ}.indicator g ξ - h (ξ, u ξ)‖ ^ 2)
             (fun ξ => w (ξ, u ξ) + Real.log (1 + normSq2 ξ)) ≤
           C * mass2 (ball y₀ r) (fun ξ => normSq2 fun j => wirtingerDbar g ξ (restrictToVar j))
             (fun ξ => w (ξ, t ξ) + Real.log (1 + normSq2 ξ))
@@ -137,10 +137,10 @@ def AsymptoticLeviChartPacking : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation
 
 def IndependentPolynomialSectionBound : Prop := ∀ (n N e b : ℕ) (Z : PeriodRepresentation n) (X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ))
   (w : ComplexVec n × ℂ → ℝ) (a A μ τ : ℝ), 0 < n → 0 ≤ a → 0 < τ → X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e) → Z.isViscosityPshOnBranches w →
-  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.ratio_const_of_sq_eq X e p))) → HasViscosityMass Z w μ →
+  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.normalizedPolynomialEval X e p))) → HasViscosityMass Z w μ →
   ∃ E : ℕ, ∀ᶠ m : ℕ in atTop, ∃ (k : ℕ) (S : Fin k → Polynomial (MvPolynomial (Fin n) ℂ)),
     μ * m ^ n ≤ k * (240 * (n + 1)) ^ n ∧ LinearIndependent ℂ S ∧ ∀ i, (S i).natDegree < Z.eqn.natDegree ∧ ∃ B : ℝ,
-      ∀ p ∈ Z.periodPoints2, ‖evalAt4 (S i) p‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq X e p) ^ (b * m) ≤ B * (1 + normSq2 p.1) ^ (⌈m * (a + τ)⌉₊ + E)
+      ∀ p ∈ Z.periodPoints2, ‖evalAt4 (S i) p‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval X e p) ^ (b * m) ≤ B * (1 + normSq2 p.1) ^ (⌈m * (a + τ)⌉₊ + E)
 
 def ViscosityMassFromJacobian : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation n) (w : ComplexVec n × ℂ → ℝ) (η : ComplexVec n × ℂ → ComplexVec n) (Q : Set (ComplexVec n))
   (κ : ℝ), 0 < κ → IsOpen Q → Q ⊆ η '' Z.periodPoints2 → (∀ j, Z.isHolomorphicOnBranches fun p => η p j) →

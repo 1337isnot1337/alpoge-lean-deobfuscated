@@ -1,6 +1,6 @@
 /- Reading edition
-Uses coordinate swaps and cell splitting on a coordinate hyperplane to establish Gram
-vanishing for indicators and nonnegativity against a shifted vertex.
+On coordForm2 p 2 = 0, cell-split indicators pair to 0 with X.F, X.H. Under Φ.Good
+i, zero pairing on X.h 0 and that X.F gives 0 ≤ pairing with Φ.shiftedVertexProduct.
 -/
 
 module
@@ -33,9 +33,9 @@ theorem coord_two_reindexed_swap_eq_zero {n : ℕ} (hn : n ≠ 1) (s : OnePoint 
   | infty => exact (congrArg _ h₁).trans h₂
   | coe s => simp [projectiveVector, h₀, h₁, h₂]
 
-theorem exists_basis_in_coord_two_kernel {v : CoordSpace p} (hWitness : v ≠ 0) (h : coordForm2 p 2 v = 0) :
+theorem exists_basis_in_coord_two_kernel {v : CoordSpace p} (hvSpec : v ≠ 0) (h : coordForm2 p 2 v = 0) :
     ∃ j, coordForm2 p 2 (e p j) = 0 ∧ vectorToForm v (e p j) ≠ 0 := by
-  obtain ⟨j, hj⟩ := Finsupp.ne_iff.1 hWitness
+  obtain ⟨j, hj⟩ := Finsupp.ne_iff.1 hvSpec
   refine ⟨j, ?_, ?_⟩
   · rw [coordForm_e, ite_eq_right]
     rintro rfl
@@ -44,19 +44,19 @@ theorem exists_basis_in_coord_two_kernel {v : CoordSpace p} (hWitness : v ≠ 0)
 
 theorem gram_indicator_zero_of_cell_split (X : EquivariantFiltrationPair a) {A : M.Sub Unit}
     (hA : ∀ v ψ, coordForm2 p 2 v = 0 → IsAdmissibleForm p ψ → ψ v ≠ 0 → Filtration2.IsCellSplit (X.F v) (X.H ψ) A) {v : CoordSpace p}
-    (hWitness : v ≠ 0) (h : coordForm2 p 2 v = 0) : pairing2 (Filtration2.indicator2 A) (X.F v) = 0 ∧
+    (hvSpec : v ≠ 0) (h : coordForm2 p 2 v = 0) : pairing2 (Filtration2.indicator2 A) (X.F v) = 0 ∧
         pairing2 (Filtration2.indicator2 A) (X.H (vectorToForm v)) = 0 := by
-  obtain ⟨ψ, hψ, h₁⟩ := exists_homogeneous_chart_numerator hWitness
-  obtain ⟨j, hj, h₂⟩ := exists_basis_in_coord_two_kernel hWitness h
+  obtain ⟨ψ, hψ, h₁⟩ := exists_admissible_dual_eval_one hvSpec
+  obtain ⟨j, hj, h₂⟩ := exists_basis_in_coord_two_kernel hvSpec h
   exact ⟨(X.gram_indicator_zero_of_cellSplit (.inr (admissible_coordForm 2)) hA h hψ (h₁ ▸ one_ne_zero)).1,
-    (X.gram_indicator_zero_of_cellSplit (.inr (admissible_coordForm 2)) hA hj (admissible_vectorToForm hWitness) h₂).2⟩
+    (X.gram_indicator_zero_of_cellSplit (.inr (admissible_coordForm 2)) hA hj (admissible_vectorToForm hvSpec) h₂).2⟩
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] {X : EquivariantFiltrationPair a₂} (Φ :
     EquivariantFamilyData X 0)
 variable {i : EquivariantEmbedding a a₂} (hΦ : Φ.Good i) {z : M.F} (h₀ : pairing2 (i.toFiltration3 z) (X.h 0) = 0)
   (hz : ∀ v ≠ 0, coordForm2 p 2 v = 0 → pairing2 (i.toFiltration3 z) (X.F v) = 0)
 include hΦ h₀ hz
-theorem gram_basis_dual_nonneg_of_ne_one {n : ℕ} (hn : n ≠ 1) : 0 ≤ pairing2 (i.toFiltration3 z) (Φ.H (e p n)) := by
+theorem gram_H_basis_nonneg_of_ne_one {n : ℕ} (hn : n ≠ 1) : 0 ≤ pairing2 (i.toFiltration3 z) (Φ.H (e p n)) := by
   set g := reindexHom p succEmbedding (swapCoords p 0 n) with hg
   have back : a₂.toFiltration3 g (i.toFiltration3 (a.toFiltration3 g⁻¹ z)) = i.toFiltration3 z := by
     rw [← i.toFiltration_equivariant, ← GroupAction2.act_mul, mul_inv_cancel, GroupAction2.act_one]
@@ -74,8 +74,8 @@ theorem gram_basis_dual_nonneg_of_ne_one {n : ℕ} (hn : n ≠ 1) : 0 ≤ pairin
 theorem gram_shifted_vertex_nonneg : 0 ≤ pairing2 (i.toFiltration3 z) Φ.shiftedVertexProduct := by
   have hb : 0 ≤ pairing2 Φ.b (i.toFiltration3 z) := Φ.pairwise_H_basis.le_inner_limit_of_eventually <| by
     filter_upwards [eventually_ne_atTop 1] with n hn
-    exact (gram_basis_dual_nonneg_of_ne_one Φ hΦ h₀ hz hn).trans_eq (inner_comm _ _)
-  refine le_trans ?_ (inner_box_left_of_compatible _ _ _)
+    exact (gram_H_basis_nonneg_of_ne_one Φ hΦ h₀ hz hn).trans_eq (inner_comm _ _)
+  refine le_trans ?_ (inner_add_le_inner_box _ _ _)
   rwa [inner_smul_right2, h₀, mul_zero, add_zero, inner_comm]
 
 end AuxiliaryTheory.PrimeCoordinates.WeightedExtensions

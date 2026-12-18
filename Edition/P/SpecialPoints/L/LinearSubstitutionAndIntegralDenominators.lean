@@ -15,7 +15,7 @@ theorem matrix_map_inv {K K' : Type} [Field K] [Field K'] {n : ℕ} (f : K →+*
   have d : (A.map f).det = f A.det := (f.map_det A).symm
   ext i j
   simp [inv_def, a, d]
-theorem exists_power_series_correction {A : Type} [CommRing A] {N : ℕ} (d : Derivation ℤ A A) (c : Fin N → Matrix (Fin N) (Fin N) A)
+theorem deriv_add_vecMul_vecMul_apply {A : Type} [CommRing A] {N : ℕ} (d : Derivation ℤ A A) (c : Fin N → Matrix (Fin N) (Fin N) A)
     (Γ : Matrix (Fin N) (Fin N) A) (r : Fin N → A) (j k : Fin N) (h : Γ * c j - c j * Γ = (c j).map d + ∑ p, Γᵀ j p • c p) :
     ((d ∘ r + r ᵥ* Γ) ᵥ* c j) k = d ((r ᵥ* c j) k) + (∑ p, (r ᵥ* c j) p * Γ p k + ∑ p, Γ p j * (r ᵥ* c p) k) := by
   have e : d ((r ᵥ* c j) k) = ((d ∘ r) ᵥ* c j) k + (r ᵥ* (c j).map d) k := by

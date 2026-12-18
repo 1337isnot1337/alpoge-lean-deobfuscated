@@ -38,7 +38,7 @@ theorem HasLocalBranchCharts.exists_analytic_extension_at_zero (hE : HasLocalBra
     exact Function.update_of_ne h _ _
 
 theorem HasLocalBranchCharts.exists_periodPoint_tendsto (hE : HasLocalBranchCharts u Δ β e σ r) (H : RegularPlaneModel φ f b u Δ x) (i : ι) :
-    ∃ p ∈ periodPoints2 φ β, ∀ y, Tendsto (fun s => x (σ i s) y) (𝓝[≠] 0) (𝓝 (p y)) := by
+    ∃ p ∈ algHomFiber φ β, ∀ y, Tendsto (fun s => x (σ i s) y) (𝓝[≠] 0) (𝓝 (p y)) := by
   have h : ∀ y, ∃ c, Tendsto (fun s => x (σ i s) y) (𝓝[≠] 0) (𝓝 c) := fun y =>
     let ⟨G, hG, hG'⟩ := hE.exists_analytic_extension_at_zero H i y
     ⟨G 0, hG.continuousAt.continuousWithinAt.tendsto.congr' hG'⟩

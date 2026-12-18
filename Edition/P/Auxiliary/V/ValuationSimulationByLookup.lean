@@ -106,14 +106,14 @@ lemma representable_relation_product [Fintype K] [Fintype N] [Nonempty V.Index7]
     (arg : C → @RelationInput V → ι) (rel : C → @LocalRelation V) :
     @hasSizeBound W ι (s * (b + 12) + lookupCost s b) fun x => ∏ c, @LocalRelation.ev V (rel c) fun t => x (arg c t) := by
   rcases isEmpty_or_nonempty C with _ | ⟨⟨c₀⟩⟩
-  · exact congr_fun2 representable_one fun x => by simp
+  · exact hasSizeBound_of_pointwise_eq representable_one fun x => by simp
   have : Nonempty ι := ⟨arg c₀ (.inl 0)⟩
-  have hApply := @representable_parallel_lookup (ι ⊕ C × K) s b W _ C (N ⊕ Fin V.a) K _ _ _ hC (by simpa using h1) h2
+  have hLookup := @representable_parallel_lookup (ι ⊕ C × K) s b W _ C (N ⊕ Fin V.a) K _ _ _ hC (by simpa using h1) h2
     (fun x c => relationLookupKey nm (rel c) fun t => x (.inl (arg c t))) (fun x c k => x (.inr (c, k))) (valuationLookupTable nm enc)
     (fun c => lookup_key_depends_on_one_coord (ι := ι ⊕ C × K) nm (rel c) fun t => .inl (arg c t)) fun _ _ => DependsOnOneCoord.coord3 _
   have read := prod_uniform fun c => representable_evalWithLookup (ι := ι ⊕ C × K) h (rel c) (fun t =>
       .inl (arg c t)) fun k => .inr (c, k)
-  refine (sum_aux_vars (hApply.mul read)).mono ?_ fun x => ?_
+  refine (sum_aux_vars (hLookup.mul read)).mono ?_ fun x => ?_
   · rw [Fintype.card_prod, h2]
     calc _ = card C * (b + 12) + lookupCost s b := by ring
       _ ≤ _ := by gcongr

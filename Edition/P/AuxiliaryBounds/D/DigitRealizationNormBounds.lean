@@ -36,7 +36,7 @@ def realizationPoint (ST : FactorizationScaleData w sc g component2 S hi q J p s
     s₀ • partitionValue w.W G
 
 def entropyErrorBudget (ST : FactorizationScaleData w sc g component2 S hi q J p s cS) : ℝ :=
-  conditionalEntropy_le_error_bound (2 * (4 * (sc.T ^ 40)⁻¹) + 2 * ST.scale10.τ) ST.scale10.T
+  entropyScale (2 * (4 * (sc.T ^ 40)⁻¹) + 2 * ST.scale10.τ) ST.scale10.T
 
 private theorem combinedCoords_nondegenerate (ST : FactorizationScaleData w sc g component2 S hi q J p s cS) {G : SampleDomain → ST.ResidueSpace} (hG : Uniform2 G) :
     (Uniform2 fun ω α => (G ω).1 α) ∧
@@ -177,7 +177,7 @@ theorem norm_full_realization_le (ST : FactorizationScaleData w sc g component2 
       (fun ω => (Ideal.Quotient.mk 𝔫 (w.galoisIntegerLift component2 (fun o => X o α) ω), coordinateQuotient2 (Ω α) (X ω α), Rx ω α))) ≤
       s₀ * √(2 * Fintype.card σ * z) :=
     norm_weighted_partition_sum_le w hq hWitness hs'
-      (fun α pr => (Ideal.Quotient.mk 𝔫 (lift2 (w.right_independent_of_basis_change component2) pr.1), coordinateQuotient2 (Ω α) pr.1, pr.2)) X Rx hXR
+      (fun α pr => (Ideal.Quotient.mk 𝔫 (lift2 (w.galoisConjugateBasis component2) pr.1), coordinateQuotient2 (Ω α) pr.1, pr.2)) X Rx hXR
   have hr0 : 0 ≤ √(Fintype.card σ * z) := Real.sqrt_nonneg _
   have h2 : √(2 * Fintype.card σ * z) = √2 * √(Fintype.card σ * z) := by
     rw [mul_assoc, Real.sqrt_mul (by norm_num)]

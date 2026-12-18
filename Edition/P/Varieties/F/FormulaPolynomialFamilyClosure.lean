@@ -18,6 +18,6 @@ theorem polynomial_family_closure_of_formulas : DefinabilityToolkit → Polynomi
     fun _ _ a b => ⟨hasExpansion_add K a b, isPolynomial_mul K a b, isPolynomial_sub K a b, fun _ => expansion_pow K a, fun _ => definable_eval K v a⟩, fun _ _ => hasExpansion_det K v f.more,
     fun _ _ _ _ t h => ⟨hasExpansion_sum K v t h, expansion_prod K v t h, fun _ => expansion_aeval2 K v t h, fun _ _ _ => expansion_sum_elim K v t h⟩⟩,
   fun _ _ _ _ t _ G n h => ⟨hasLocalProduct_zeroSet K (sort_fin2 K n) t h, fun c hc =>
-    expansion_sum_elim K (G' := fun a (u : (Fin (c a) → _) × (Fin (c a) → _)) => exists_eval_det_ne_zero_of_indep (G a) u.1 u.2) (sort_fin2 K n) t h (expansion_jacobian_minor K (sort_fin2 K n) h f.more hc)⟩⟩
+    expansion_sum_elim K (G' := fun a (u : (Fin (c a) → _) × (Fin (c a) → _)) => jacobianMinor (G a) u.1 u.2) (sort_fin2 K n) t h (expansion_jacobian_minor K (sort_fin2 K n) h f.more hc)⟩⟩
 
 end ProjectiveVarieties2.E

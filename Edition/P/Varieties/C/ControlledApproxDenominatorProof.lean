@@ -60,7 +60,7 @@ theorem ValuativeSpecialization.good_reduction_of_saturated (o : DirectionsInclu
   have hAlgMapInj : Function.Injective (algebraMap A (AlgebraicClosure K)) := by
     rw [st]
     exact (algebraMap K (AlgebraicClosure K)).injective.comp inj
-  obtain ⟨t, t0, ht⟩ := periodPoints2 (Ω := AlgebraicClosure K) (fun k _ _ φ => SpreadingOut3.ext (fun x y h => hAlgMapInj (congrArg Subtype.val h)) φ) hG
+  obtain ⟨t, t0, ht⟩ := exists_ne_zero_linear_form_valuation_lower_bound (Ω := AlgebraicClosure K) (fun k _ _ φ => SpreadingOut3.ext (fun x y h => hAlgMapInj (congrArg Subtype.val h)) φ) hG
     fun l h => sp _ (algebraMap K _) l fun x hx => h x fun j => by
       rw [aeval_def, st]
       exact ((on K _ _ _ x).1 hx).2 j

@@ -1,6 +1,8 @@
 /- Reading edition
-Proves eventual linear domination of 2|B|·log x and small power inequalities used when
-choosing scale data with T a power of x and derived tolerances.
+Proves eventual linear domination of 2|B|·log x and small power inequalities, then
+chooses scale data for large x with T a power of x, derived tolerances, field scale
+hypotheses, and witness bounds at every grid point in range. Warning:
+`tau_eq_toReal_extendedTau` is a pure power identity. No tau appears in it.
 -/
 
 module
@@ -41,9 +43,9 @@ theorem pow_mono {T : ℝ} (hT : 1 ≤ T) {i j : ℕ} (h : i ≤ j) : T ^ i ≤ 
 theorem tau_eq_toReal_extendedTau (T : ℝ) (c : ℕ) : ((T ^ c)⁻¹ / T) ^ 4 = (T ^ ((c + 1) * 4))⁻¹ := by
   rw [div_eq_mul_inv, ← mul_inv, ← pow_succ, inv_pow, ← pow_mul]
 
-theorem mul_le_pow_add_two {T x v : ℝ} (hT : 1 ≤ T) (hXLeT3 : x ≤ T) (a : ℕ) (hWitness : v ≤ T ^ a * x) :
+theorem mul_le_pow_add_two {T x v : ℝ} (hT : 1 ≤ T) (hXLeT : x ≤ T) (a : ℕ) (hWitness : v ≤ T ^ a * x) :
     v * T ≤ T ^ (a + 2) := by
-  have h1 : T ^ a * x ≤ T ^ a * T := mul_le_mul_of_nonneg_left hXLeT3 (by positivity)
+  have h1 : T ^ a * x ≤ T ^ a * T := mul_le_mul_of_nonneg_left hXLeT (by positivity)
   calc v * T ≤ T ^ a * T * T := mul_le_mul_of_nonneg_right (hWitness.trans h1) (by linarith)
     _ = T ^ (a + 2) := by ring
 
@@ -81,7 +83,7 @@ theorem exists_scale_hypotheses (w₀ : Setup2 L) (c c' : ℕ) (hc : 2 ≤ c) :
   have hLogCoeffNonneg : 0 ≤ logCoeff := by rw [hBt]; positivity
   refine ⟨logCoeff, ?_⟩
   filter_upwards [hCProperty w₁ hw₁, ScaleChoiceLemmas.eventually_two_abs_mul_log_le logCoeff, Filter.eventually_ge_atTop (max 100 C),
-    Real.tendsto_log_atTop.eventually_ge_atTop (max (w₁.supportedSet ^ 10) (Real.log 2))] with x hx hLogBound28 hXLarge2 hLogXLower
+    Real.tendsto_log_atTop.eventually_ge_atTop (max (w₁.supportedSet ^ 10) (Real.log 2))] with x hx hLogBound hXLarge2 hLogXLower
   have hHundredLeX : (100 : ℝ) ≤ x := (le_max_left _ _).trans hXLarge2
   have hxC : C ≤ x := (le_max_right _ _).trans hXLarge2
   have hx1 : (1 : ℝ) ≤ x := by linarith
@@ -90,10 +92,10 @@ theorem exists_scale_hypotheses (w₀ : Setup2 L) (c c' : ℕ) (hc : 2 ≤ c) :
   have hLogTwoLeLogX : Real.log 2 ≤ Real.log x := (le_max_right _ _).trans hLogXLower
   have hLogXNonneg : 0 ≤ Real.log x := Real.log_nonneg hx1
   obtain ⟨T, hT⟩ : ∃ T : ℝ, T = x ^ c := ⟨_, rfl⟩
-  have hXLeT3 : x ≤ T := by rw [hT]; exact le_self_pow₀ hx1 (by omega)
-  have hOneLeT : 1 ≤ T := hx1.trans hXLeT3
+  have hXLeT : x ≤ T := by rw [hT]; exact le_self_pow₀ hx1 (by omega)
+  have hOneLeT : 1 ≤ T := hx1.trans hXLeT
   have hTPos : 0 < T := by linarith
-  have hHundredLeT : 100 ≤ T := hHundredLeX.trans hXLeT3
+  have hHundredLeT : 100 ≤ T := hHundredLeX.trans hXLeT
   have hXSqLeT : x ^ 2 ≤ T := by rw [hT]; exact pow_le_pow_right₀ hx1 hc
   obtain ⟨ζ, hζ⟩ : ∃ z : ℝ, z = (T ^ cm)⁻¹ := ⟨_, rfl⟩
   have hζ1 : ζ ≤ 1 := by rw [hζ]; exact inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT)
@@ -149,7 +151,7 @@ theorem exists_scale_hypotheses (w₀ : Setup2 L) (c c' : ℕ) (hc : 2 ≤ c) :
     calc ((⌈x⌉₊ : ℕ) : ℝ) * Real.log (2 * (Y : ℝ)) ≤ (2 * x) * (logCoeff * Real.log x) :=
           mul_le_mul hn hLogTwoYBound hLogTwoY (by linarith)
       _ = x * (2 * |logCoeff| * Real.log x) := by rw [abs_of_nonneg hLogCoeffNonneg]; ring
-      _ ≤ x * x := mul_le_mul_of_nonneg_left hLogBound28 hx0.le
+      _ ≤ x * x := mul_le_mul_of_nonneg_left hLogBound hx0.le
       _ = x ^ 2 := by ring
       _ ≤ T := hXSqLeT
   let sc : InfiniteDepthScaling :=
@@ -164,7 +166,7 @@ theorem exists_scale_hypotheses (w₀ : Setup2 L) (c c' : ℕ) (hc : 2 ≤ c) :
     intro v hv1 hVUpper k hk
     have hNz2 : 0 ≤ v := (pow_pos hTPos a).le.trans hv1
     calc (v * T) ^ k ≤ (T ^ (a + 2)) ^ k :=
-          pow_le_pow_left₀ (mul_nonneg hNz2 hTPos.le) (ScaleChoiceLemmas.mul_le_pow_add_two hOneLeT hXLeT3 a hVUpper) k
+          pow_le_pow_left₀ (mul_nonneg hNz2 hTPos.le) (ScaleChoiceLemmas.mul_le_pow_add_two hOneLeT hXLeT a hVUpper) k
       _ = T ^ ((a + 2) * k) := by rw [← pow_mul]
       _ ≤ T ^ W := ScaleChoiceLemmas.pow_mono hOneLeT (by rw [hW]; exact Nat.mul_le_mul_left _ hk)
   have hScaledInvVBound : ∀ v : ℝ, T ^ a ≤ v → 100 * T * v⁻¹ ≤ ((T ^ c)⁻¹ / T) ^ 4 := by
@@ -225,6 +227,6 @@ theorem exists_scale_hypotheses (w₀ : Setup2 L) (c c' : ℕ) (hc : 2 ≤ c) :
       hLevel15, hInvVBound g.β hg1⟩
     calc w'.supportedSet ^ 10 ≤ Real.log x := hNewParamPowTenLeLogX
       _ ≤ x := (Real.log_le_sub_one_of_pos hx0).trans (by linarith)
-      _ ≤ T := hXLeT3
+      _ ≤ T := hXLeT
 
 end ZetaTheory.ParameterEstimates.ScaleChoice

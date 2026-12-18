@@ -7,7 +7,7 @@ import P.PureShimura.E.EtaleModPChartsAndFrobeniusStructures
 import P.PureShimura.F.FrobeniusLiftsOnPowerSeries
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.AuxiliaryHypothesis
+namespace PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis
 open MvPowerSeries LatticeModel LatticeModel.AuxiliaryHypothesis
 open Ideal (span mem_span_singleton)
 
@@ -137,4 +137,4 @@ def piChart {ι : Type} [Finite ι] (V : ι → degreeFactor2 p W m) : degreeFac
 theorem chartMorphism_trans {U V V' : degreeFactor2 p W m} {π π'} (a : harm U V π) (b : harm V V' π') : harm U V' (π'.comp π) :=
   ⟨by rw [RingHom.comp_assoc, a.1, b.1], fun i => by rw [RingHom.comp_apply, a.2, b.2]⟩
 
-end PureShimura2.hCoordBounds.AuxiliaryHypothesis
+end PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis

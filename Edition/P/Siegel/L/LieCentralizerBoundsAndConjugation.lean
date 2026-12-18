@@ -8,7 +8,7 @@ import P.Siegel.K.KroneckerAdjointEntryBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -201,7 +201,7 @@ theorem hEstimate13 (h1 : coefficientNorm2) (h2 : GramDeterminantBounds) (h3 : h
       (agreeOff h1 h5 hProdNonneg24 h hOneLeZ2 hDetNe22 hZSpec hvEq)
 
 theorem kernel_level_poly_bound (h4 : LocalUniformization) (hIntBound3 : SubvarietyBasicProperties) (blockLie : BlockLieProducts) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.MatrixSubspaceSizeProperties) (hGLe4 : FactorNormBound) {c : ℝ} (hc : 0 < c) :
-    ∃ κ : ℕ, ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
+    ∃ κ : ℕ, ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ lieLocus 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
       KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ := by
   obtain ⟨κ, H⟩ := hGLe4 g c hc
   obtain ⟨b, Z⟩ := dvd_of_hat_eq_zero (SymplecticIndex g)
@@ -278,4 +278,4 @@ theorem both_finiteness_of_orthogonality (gatherAt : AdaptedPolynomialBasis) (h2
     ((h2 g).2.2.1 τ).1] at this
   exact ⟨N, this, b2⟩
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

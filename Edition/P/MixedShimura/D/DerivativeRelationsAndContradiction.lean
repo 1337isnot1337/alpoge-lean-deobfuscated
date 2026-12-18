@@ -15,7 +15,7 @@ open MvPolynomial (aeval)
 variable {g r M : ℕ} {X : Type} [Fintype X]
 
 def isDerivativeRelation (c₀ : LayeredIndex g M) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) (o : UpperIndex r) (ω : LayeredIndex g M → k) (d : LayeredIndex g M → LayeredIndex g M → k) : Prop :=
-  ∃ w, (∀ b, (ω b : ℂ) = derivation_div_self_sub M (tau2 T) c₀ 0 w b) ∧ ∀ c c', MixedShimura2.co M T (o, c) ≠ 0 → (d c c' : ℂ) = derivation_div_self_sub M (tau2 T) c (localLift T o) w c'
+  ∃ w, (∀ b, (ω b : ℂ) = thetaRatioDirectionalDeriv M (tau2 T) c₀ 0 w b) ∧ ∀ c c', MixedShimura2.co M T (o, c) ≠ 0 → (d c c' : ℂ) = thetaRatioDirectionalDeriv M (tau2 T) c (localLift T o) w c'
 theorem posLog_le_log_of_le {x E : ℝ} (hE : 1 ≤ E) (h0 : 0 ≤ x) (h : x ≤ E) : posLog x ≤ Real.log E := by
   rw [Real.posLog_eq_log_max_one h0]
   exact Real.log_le_log (by positivity) (max_le hE h)
@@ -111,7 +111,7 @@ theorem shareChannel.fin (L : shareChannel D T 𝒟) (hD : D.withinBounds) [None
     (h : ∀ m (Δ : CoordinateFamily (g + r)) (Z : CoordinateFamily r), Δ.IsSymm → tau2 Δ = 0 → Z.IsSymm → (∀ f : MvPolynomial (PreservesUpper g r M ⊕ X) K,
       (∀ m, aeval (hNormSmul D.c₀ D.e (T m)) f = 0) → ∀ᶠ s in 𝓝 (0 : ℂ), aeval (hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) Δ Z s)) f = 0) →
       ∀ j, ∀ᶠ s in 𝓝 (0 : ℂ), hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) Δ Z s) j = hNormSmul D.c₀ D.e (T m) j) : False := by
-  obtain ⟨δ, ⟨j, hj⟩, h1, h2⟩ := hD.normalize_with_positions h0 hGlobal3 hTransfer43
+  obtain ⟨δ, ⟨j, hj⟩, h1, h2⟩ := hD.exists_nonzero_compatible_derivation h0 hGlobal3 hTransfer43
   obtain ⟨Δ, G⟩ := L.exists_ratio_derivation_lift tan δ
   obtain ⟨Z, hDataZ, tr, ev⟩ := L.exists_symmetric_flow_preserving_relations G flow K hK h1 h2
   have := derivation_eq_of_mem_liftRing (d := 0) (tr j) (ev.mono fun m hm => (hasDerivAt_const _ _).congr_of_eventuallyEq

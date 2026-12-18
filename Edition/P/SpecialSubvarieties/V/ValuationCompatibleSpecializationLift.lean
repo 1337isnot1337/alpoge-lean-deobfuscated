@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.K
 open MvPolynomial Finset Siegel2.FrobeniusProjectiveFiltration
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
 open TorusUnlikelyIntersections (polyEvalAt)
 
 variable {α σ τ Ω : Type} [Field Ω] [Algebra ℂ Ω]
@@ -152,7 +152,7 @@ theorem has_permutation_expansion_of_coeff_bound {f : MvPolynomial σ ℤ} {D : 
 
 theorem option_equiv_left_degree_and_coeff_bounds [Fintype α] {R : ℕ} {f : MvPolynomial (Option α) ℤ} (h : HasPermutationExpansion f R (2 ^ R)) (hα : Fintype.card α ≤ R) :
     (optionEquivLeft ℤ α f).natDegree ≤ R ∧ coeffsBounded (optionEquivLeft ℤ α f) ((R + 1) ^ 2) := by
-  obtain ⟨h1, h2⟩ := hTwoLeShift.weight_polynomial_matrix_bound _ f _ _ h
+  obtain ⟨h1, h2⟩ := PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ f _ _ h
   refine ⟨(natDegree_optionEquivLeft _ _).trans_le ((degreeOf_le_totalDegree _ _).trans h1), fun k => ?_⟩
   have h3 := (totalDegree_coeff_optionEquivLeft_le _ _ f k).trans h1
   refine (has_permutation_expansion_of_coeff_bound h3 (B := 2 ^ R) fun μ => by rw [optionEquivLeft_coeff_coeff]; exact h2 _).mono (by nlinarith) ?_
@@ -160,7 +160,7 @@ theorem option_equiv_left_degree_and_coeff_bounds [Fintype α] {R : ℕ} {f : Mv
   exact_mod_cast (Nat.mul_le_mul_right _ h4).trans (by
     rw [← pow_mul, ← pow_add]; exact Nat.pow_le_pow_right two_pos (by nlinarith))
 
-theorem one2 [IsAlgClosed Ω] [Fintype α] {R : ℕ} (hR : ContainsSpecialLinear2 R) (hα : Fintype.card α ≤ R) {a : α → ℂ} (u : ℂ) {x : α → Ω}
+theorem one2 [IsAlgClosed Ω] [Fintype α] {R : ℕ} (hR : ScaleAtLeast65536 R) (hα : Fintype.card α ≤ R) {a : α → ℂ} (u : ℂ) {x : α → Ω}
     (h : thetaChar (slotDegree 5 R) a x) : ∃ y, thetaChar R (fun o : Option α => o.elim u a) fun o => o.elim y x := by
   have hPowLe : ((R + 1) ^ 2) ^ (R + 3) ≤ slotDegree 5 R :=
     Le.pow (Le.pow (j := 1) (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) Le.discriminant_estimates_le_bound) (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) hR
@@ -198,7 +198,7 @@ theorem one2 [IsAlgClosed Ω] [Fintype α] {R : ℕ} (hR : ContainsSpecialLinear
   have := not_lt.1 fun v => g2 ((hG _ _).2 ⟨f, v, v2, v3, hVal⟩)
   exact (y2.resolve_left (by omega)).imp fun m v => ⟨v.1.trans this, v.2⟩
 
-theorem exists_extension_of_bounded_relations [IsAlgClosed Ω] [Fintype α] {a : α → ℂ} {x : α → Ω} (n : ℕ) : ∀ R, ContainsSpecialLinear2 R → Fintype.card α + n ≤ R →
+theorem exists_extension_of_bounded_relations [IsAlgClosed Ω] [Fintype α] {a : α → ℂ} {x : α → Ω} (n : ℕ) : ∀ R, ScaleAtLeast65536 R → Fintype.card α + n ≤ R →
     ∀ b : Fin n → ℂ, thetaChar (slotDegree (5 * n) R) a x → ∃ y, thetaChar R (Sum.elim a b) (Sum.elim x y) := by
   induction n with
   | zero =>
@@ -220,7 +220,7 @@ theorem ideal_condition_iff_point_condition {R : ℕ} {S : σ → ℂ} {x : σ �
   simp only [IsValuationCompatible, thetaChar, h, e, hq, true_and]
   rfl
 
-theorem exists_extension_realizing_ideal {β : Type} [Fintype α] [Fintype β] {R : ℕ} (hR : ContainsSpecialLinear2 R) (hα : Fintype.card α ≤ R + R) (hβ : Fintype.card β ≤ R)
+theorem exists_extension_realizing_ideal {β : Type} [Fintype α] [Fintype β] {R : ℕ} (hR : ScaleAtLeast65536 R) (hα : Fintype.card α ≤ R + R) (hβ : Fintype.card β ≤ R)
     {a : α → ℂ} (b : β → ℂ) {q' : Ideal (MvPolynomial α ℂ)} (h : IsValuationCompatible (E 2 R) a q') :
     ∃ (L : Type) (_ : Field L) (_ : Algebra ℂ L) (x : α → L) (y : β → L), thetaChar R (Sum.elim a b) (Sum.elim x y) ∧
       ∀ P, aeval x P = 0 ↔ P ∈ q' := by

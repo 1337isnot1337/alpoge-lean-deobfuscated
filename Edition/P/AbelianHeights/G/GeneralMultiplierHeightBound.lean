@@ -23,11 +23,11 @@ def generalMultiplierBound : Prop := ForallDescentForms fun K _ _ L _ _ ι _ _ _
 
 theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationTheory → DerivationExtension2 → InertiaDecomposition → DerivationBoundOnAlgebraic →
     IntegralSmoothModelExists → PlaceResidueProperties → SumPointCompatibility → RootReductionProperties → DescentDataProperties → DerivativeValueLowerBound → generalMultiplierBound := by
-  intro hK hG hDerivationAux hIntegrable hHeightSum hSI hVLoc hValuationAux hRadius hPAux hDegreeEstimate _ K _ A L _ W ι _ _ G δ n 𝒞 g φ x F _ _
+  intro hK hG hDerivationAux hInertiaDecomp hAlgebraicDerivBound hSI hVLoc hSumPointCompat hRootReduction hPAux hDerivLowerBound _ K _ A L _ W ι _ _ G δ n 𝒞 g φ x F _ _
     ψ s hψ hx hφ m₀ _ _ _ hm₀ hd c hc
   obtain ⟨u₀, l, Φ, hEquations⟩ := 𝒞.equations
   have hn : n ≠ 0 := 𝒞.ne
-  obtain ⟨L', _, J', _, θ, θ', hThetaSpec, hroots, hdiag⟩ := hd.exists_extension_adjoin_roots hn fun i => (hEquations i).1
+  obtain ⟨L', _, J', _, θ, θ', hSubfieldLe, hroots, hdiag⟩ := hd.exists_extension_adjoin_roots hn fun i => (hEquations i).1
   obtain ⟨⟨w, T, hT⟩, hWSpec⟩ := hG s (Fin G × J')
   obtain ⟨hWSpec2, hwc, hint, hWAux⟩ := hWSpec w T hT
   have hNCastNe : (n : AlgebraicNumbers3) ≠ 0 := Nat.cast_ne_zero.2 hn
@@ -42,13 +42,13 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
     funext i
     simp [u, Algebra.smul_def]
   obtain ⟨b, χ, hBSpec, hbu, hχ⟩ := (hPAux K A L W ι G δ n 𝒞).2 u hUIndep
-  set y : ι → ℂ := fun i => MvPolynomial.aeval u (l i) * ratio_const_of_sq_eq 𝒞.p 𝒞.f b i with hy
+  set y : ι → ℂ := fun i => MvPolynomial.aeval u (l i) * chartRatio 𝒞.p 𝒞.f b i with hy
   have hEvalZero : ∀ i, (Φ i).eval₂ (MvPolynomial.aeval u).toRingHom (y i) = 0 := by
     intro i
     have h := (hEquations i).2 b hBSpec
     rw [hbu] at h
     exact h
-  have hRootBound := fun i => hRadius L L' G δ n u₀ (l i) (Φ i) J' θ s w T u (y i) (hEquations i).1 hn hThetaSpec
+  have hRootBound := fun i => hRootReduction L L' G δ n u₀ (l i) (Φ i) J' θ s w T u (y i) (hEquations i).1 hn hSubfieldLe
     (hroots i)
     (fun j => (hdiag.theta_mem_integral j).2.1) hT (fun i => rfl) (hEvalZero i)
   have hValNNe : s.v (n : AlgebraicNumbers3) ≠ 0 := (Valuation.ne_zero_iff _).2 hNCastNe
@@ -57,10 +57,10 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
     have h1 := (hRootBound i).1
     rw [h, map_zero] at h1
     exact hValNNe (le_antisymm h1 zero_le)
-  have hValMulLe : ∀ i, s.v n * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) ≤ 1 := by
+  have hValMulLe : ∀ i, s.v n * w (chartRatio 𝒞.p 𝒞.f b i) ≤ 1 := by
     intro i
-    calc s.v n * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i)
-          ≤ w (MvPolynomial.aeval u (l i)) * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) := by
+    calc s.v n * w (chartRatio 𝒞.p 𝒞.f b i)
+          ≤ w (MvPolynomial.aeval u (l i)) * w (chartRatio 𝒞.p 𝒞.f b i) := by
           gcongr; exact (hRootBound i).1
       _ = w (y i) := (map_mul w _ _).symm
       _ ≤ 1 := (hRootBound i).2.1
@@ -108,7 +108,7 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
         IntermediateField.smul_mem _ (subset_adjoin _ _ (Set.mem_range_self (i, j)))))
   have hYAlg : ∀ i, IsAlgebraicOver u (y i) := fun i => algebraic_over_range_of_monic_root (hEquations i).1.monic (hEvalZero i)
   obtain ⟨Z, hZSpec, hZAux⟩ := exists_finite_rational_generators L'
-  obtain ⟨N, M, I, hEBound3, hTraceZero, hIN, hMLe, hMI, hFamilyInput⟩ := hIntegrable w E₀ (Finset.univ.image y ∪ Z) hECountable (by
+  obtain ⟨N, M, I, hEBound3, hTraceZero, hIN, hMLe, hMI, hFamilyInput⟩ := hInertiaDecomp w E₀ (Finset.univ.image y ∪ Z) hECountable (by
     intro z hz
     rcases Finset.mem_union.1 hz with hz | hz
     · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hz
@@ -122,7 +122,7 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
       σ (u i) = (u₀ i : ℂ) + (n : ℂ) ^ 2 * ∑ j, σ (algebraMap AlgebraicNumbers3 ℂ (θ j)) * T (i, j) := by
     intro σ hσ i
     simp [u, map_add, map_mul, map_sum, Algebra.smul_def, hFixT σ hσ]
-  have hFixedMono : ∀ ρ : ℂ ≃+* ℂ, IsGaloisFixed ρ L' → IsGaloisFixed ρ L := fun ρ h c => h ⟨c, hThetaSpec c.2⟩
+  have hFixedMono : ∀ ρ : ℂ ≃+* ℂ, IsGaloisFixed ρ L' → IsGaloisFixed ρ L := fun ρ h c => h ⟨c, hSubfieldLe c.2⟩
   have hFixU : ∀ ρ ∈ I, IsGaloisFixed ρ L' → ∀ i, ρ (u i) = u i := by
     intro ρ hρ hRhoMem14 i
     rw [hSigmaU ρ hρ i]
@@ -137,29 +137,29 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
     have hFixY : ∀ i, ρ (y i) = y i := fun i => (hRootBound i).2.2 N ρ
       (hTraceZero _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))))
       (hZAux N fun z hz => hTraceZero _ (Finset.mem_union_right _ hz)) hRhoMem14 (hFixU ρ hρ hRhoMem14) (hIN ρ hρ)
-    have hFixRoot : ∀ i, ρ (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) = ratio_const_of_sq_eq 𝒞.p 𝒞.f b i := by
+    have hFixRoot : ∀ i, ρ (chartRatio 𝒞.p 𝒞.f b i) = chartRatio 𝒞.p 𝒞.f b i := by
       intro i
-      have h1 : ratio_const_of_sq_eq 𝒞.p 𝒞.f b i = y i / MvPolynomial.aeval u (l i) := by
+      have h1 : chartRatio 𝒞.p 𝒞.f b i = y i / MvPolynomial.aeval u (l i) := by
         rw [eq_div_iff (hlu i)]
         simp only [y]
         ring
       rw [h1, map_div₀, hFixY i, aeval_fixed_of_coeff_fixed (hFixedMono ρ hRhoMem14) (hFixU ρ hρ hRhoMem14) (hEquations i).1.theta_mem_integral.1]
     have hsend : ValuesConjugate 𝒞.p ρ b b := by
       refine ⟨ρ (𝒞.p b (𝒞.f none)) / 𝒞.p b (𝒞.f none), funext fun i => ?_⟩
-      have h2 : 𝒞.p b i = ratio_const_of_sq_eq 𝒞.p 𝒞.f b i * 𝒞.p b (𝒞.f none) := by
-        simp [ratio_const_of_sq_eq, div_mul_cancel₀ _ hBSpec]
+      have h2 : 𝒞.p b i = chartRatio 𝒞.p 𝒞.f b i * 𝒞.p b (𝒞.f none) := by
+        simp [chartRatio, div_mul_cancel₀ _ hBSpec]
       rw [Pi.smul_apply, smul_eq_mul, h2, map_mul, hFixRoot i]
       field_simp
     obtain ⟨h, hh⟩ := 𝒞.imageCompat ρ (hFixedMono ρ hRhoMem14) b b hsend
     have h3 := (hPL.2.2.2 ℂ (ρ : ℂ →+* ℂ) (base_proof K) h).2 _ _ hχ
     rw [hh] at h3
     exact (hPL.2.1 _ _ hχ).2 _ h3
-  have hAlgRoot : ∀ i, IsAlgebraicOver u (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) := by
+  have hAlgRoot : ∀ i, IsAlgebraicOver u (chartRatio 𝒞.p 𝒞.f b i) := by
     intro i
     have hl : IsAlgebraicOver u (MvPolynomial.aeval u (l i)) := algebraic_over_range_of_mem_adjoin
       (IntermediateField.algebra_adjoin_le_adjoin AlgebraicNumbers3 _ (by
         rw [← MvPolynomial.aeval_range]; exact ⟨l i, rfl⟩))
-    have h1 : ratio_const_of_sq_eq 𝒞.p 𝒞.f b i = y i / MvPolynomial.aeval u (l i) := by
+    have h1 : chartRatio 𝒞.p 𝒞.f b i = y i / MvPolynomial.aeval u (l i) := by
       rw [eq_div_iff (hlu i)]
       simp only [y]
       ring
@@ -179,12 +179,12 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
     refine algebraic_over_range_subfield_closure ?_ _ (hAlgClosure z)
     rintro z (⟨c, rfl⟩ | ⟨⟨i, j⟩, rfl⟩)
     · exact algebraic_over_range_of_mem_adjoin (IntermediateField.algebraMap_mem _ _)
-    · have h1 : 𝒞.p b i / 𝒞.p b j = ratio_const_of_sq_eq 𝒞.p 𝒞.f b i / ratio_const_of_sq_eq 𝒞.p 𝒞.f b j := by
-        simp only [ratio_const_of_sq_eq]
+    · have h1 : 𝒞.p b i / 𝒞.p b j = chartRatio 𝒞.p 𝒞.f b i / chartRatio 𝒞.p 𝒞.f b j := by
+        simp only [chartRatio]
         rw [div_div_div_cancel_right₀ hBSpec]
       simp only
       rw [h1]
-      refine algebraic_over_range_subfield_closure (S := {ratio_const_of_sq_eq 𝒞.p 𝒞.f b i, ratio_const_of_sq_eq 𝒞.p 𝒞.f b j}) ?_ _
+      refine algebraic_over_range_subfield_closure (S := {chartRatio 𝒞.p 𝒞.f b i, chartRatio 𝒞.p 𝒞.f b j}) ?_ _
         (div_mem (Subfield.subset_closure (by simp)) (Subfield.subset_closure (by simp)))
       rintro z (rfl | rfl)
       exacts [hAlgRoot i, hAlgRoot j]
@@ -205,7 +205,7 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
     rw [hSigmaU _ (hTauMem r) i]
     exact add_mem (_root_.intCast_mem _ _) (mul_mem (pow_mem (_root_.natCast_mem _ _) _)
       (subset_adjoin _ _ (Set.mem_range_self i)))
-  obtain ⟨ζ, hζ, hZetaSpec⟩ := hValuationAux K A g φ x R (Fin G) t P inducedMap hx hφ hTIndep (fun r => ⟨hP r, hInducedAlg r⟩)
+  obtain ⟨ζ, hζ, hZetaSpec⟩ := hSumPointCompat K A g φ x R (Fin G) t P inducedMap hx hφ hTIndep (fun r => ⟨hP r, hInducedAlg r⟩)
   have hFixZeta : ∀ σ ∈ I, ∀ z, σ (ζ z) = ζ z := by
     intro σ hσ z
     obtain ⟨π, hπ⟩ := hTauFinal σ hσ
@@ -259,7 +259,7 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
   obtain ⟨O, hO, hOSpec⟩ :=
     hSI K (Fin G × J') s w T E₀ M hT rfl hMLe hFamilyInput A.functionField2 g x ζ hx hZetaBase hZetaMem
   have hreg := hc O hO (fun r => O.algebraMap_mem r)
-  have hHeightBound := fun k => hHeightSum K (Fin G × J') s w T E₀ M hT rfl hMLe hFamilyInput (E k) β (hEBound k)
+  have hDerivValBound := fun k => hAlgebraicDerivBound K (Fin G × J') s w T E₀ M hT rfl hMLe hFamilyInput (E k) β (hEBound k)
   have hInducedNone : inducedMap none = χ := by
     rw [hChiMap]
     simp only [hτ1]
@@ -272,7 +272,7 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
       exact Derivation.map_algebraMap _ _
     have h1 :=
       ((hVLoc K A.functionField2 g (algebraMap K A.functionField2 c * φ) x ζ (E ∘ I') w β).1 hEBaseZero).2
-      (O : Set A.functionField2) (fun z hz => ⟨hOSpec z hz, fun k => hHeightBound (I' k) _ (hZetaMem z) (hOSpec z hz)⟩)
+      (O : Set A.functionField2) (fun z hz => ⟨hOSpec z hz, fun k => hDerivValBound (I' k) _ (hZetaMem z) (hOSpec z hz)⟩)
       (by simpa only [tripleForm, mul_smul] using hreg)
     have h2 : value2 (algebraMap K A.functionField2 c * φ) x ζ (E ∘ I') =
         base_proof K c * value2 φ x ζ (E ∘ I') := by
@@ -282,7 +282,7 @@ theorem generalMultiplierBound_holds : CountingPrerequisites → GaussValuationT
     rcases hZetaSpec (E ∘ I') (fun k r i => hESome _ r i) with h | h <;> rw [hInducedNone] at h
     · rwa [h] at h1
     · rwa [h, Valuation.map_neg] at h1
-  have hEstimate := hDegreeEstimate K A L W ι G δ n 𝒞 g φ x F ψ s hψ hx hφ w b χ E hBSpec (by rw [hbu]; exact hUIndep) hχ
+  have hEstimate := hDerivLowerBound K A L W ι G δ n 𝒞 g φ x F ψ s hψ hx hφ w b χ E hBSpec (by rw [hbu]; exact hUIndep) hχ
     hwc
     (fun z hz => hWAux z (algebraic_over_range_trans hUAdjoin (by rw [hbu] at hz; exact hz))) hValMulLe
     (fun i j => by rw [hbu]; exact hEDual i j)
@@ -320,12 +320,12 @@ theorem ThetaCoverData.heightBelow_of_idealBound (k : CountingPrerequisites) [Al
       Real.log |(discr K : ℝ)| / finrank ℚ K) + (Fintype.card ι * δ + 6 : ℕ) * Real.log n)) := by
   have S := allPrerequisites
   have extend : ValuationExtendsToComplex := S.countingBase k
-  have chartData : GaussValuationTheory := S.countingSetup k extend
-  have basis : GaussFrameExists := S.countingAux k chartData
+  have gaussValuationTheory : GaussValuationTheory := S.countingSetup k extend
+  have basis : GaussFrameExists := S.countingAux k gaussValuationTheory
   have fields : DescentDataProperties := S.automorphismEstimate k S.automorphismBase
-  have hD : generalMultiplierBound := generalMultiplierBound_holds k chartData S.derivationExtension2 (S.automorphismCount S.automorphismBase (S.inertia S.decomposition))
-    (S.countingConsequence k chartData) (S.countingEstimate k chartData basis (S.countingReduction2 k chartData basis)) S.dual_joint_package
-    (S.jointCountingStep k S.derivationExtension2 S.exchange) (S.setupConsequence chartData) fields
+  have hD : generalMultiplierBound := generalMultiplierBound_holds k gaussValuationTheory S.derivationExtension2 (S.automorphismCount S.automorphismBase (S.inertia S.decomposition))
+    (S.countingConsequence k gaussValuationTheory) (S.countingEstimate k gaussValuationTheory basis (S.countingReduction2 k gaussValuationTheory basis)) S.dual_joint_package
+    (S.jointCountingStep k S.derivationExtension2 S.exchange) (S.setupConsequence gaussValuationTheory) fields
     (S.tangent k S.derivationExtension2 S.exchange S.dual_joint_package fields S.tangentInput2 (S.tangentSpace2 k extend) S.tangentAux)
   have hx := ((k.dual_points_input K A.functionField2 A.dim).1 m).1
   have : IsLocalization (⊥ : Submonoid (𝓞 K)) (𝓞 K) := IsLocalization.self bot_le

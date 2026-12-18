@@ -22,7 +22,7 @@ def truncateSub {A : ArithmeticModel} (q : ℕ) {r : ℕ} (G : A.M.Sub (Fin r)) 
   SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (LocalModels.multMatrix (X ^ q : ℤ[X]) (r - q) r)) G
 
 def cellClosure {A : ArithmeticModel} (i : ℕ) {r : ℕ} (G : A.M.Sub (Fin r)) : A.M.Sub Unit :=
-  ArithmeticModel.commutant_bound_of_pow_sub (LocalModels.coord2 ℤ (r - i) 0) (truncateSub i G)
+  ArithmeticModel.mapIntMatrix (LocalModels.coord2 ℤ (r - i) 0) (truncateSub i G)
 
 variable {A : ArithmeticModel}
 
@@ -74,7 +74,7 @@ theorem mem_tail_iff {q r : ℕ} {G : A.M.Sub (Fin r)} {x : Fin (r - q) → A.M.
 
 theorem mem_cell_closure_iff {i r : ℕ} (hi : i < r) {G : A.M.Sub (Fin r)} {c : Unit → A.M.W} :
     c ∈ (cellClosure i G).1 ↔ ∃ g ∈ G.1, (∀ j : Fin r, (j : ℕ) < i → g j = 0) ∧ g ⟨i, hi⟩ = c () := by
-  unfold cellClosure ArithmeticModel.commutant_bound_of_pow_sub
+  unfold cellClosure ArithmeticModel.mapIntMatrix
   rw [SubmoduleModel.Sub.mem_map2]
   constructor
   · rintro ⟨x, hx, rfl⟩

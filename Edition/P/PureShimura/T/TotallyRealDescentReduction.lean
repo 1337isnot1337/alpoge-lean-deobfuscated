@@ -8,11 +8,11 @@ import P.PureShimura.G.GaloisConjugateProjectionLifts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix NumberField
 open E (ComplexSubfield)
 open W (isIrreducibleDatum AdmissibleExtension)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 def totallyRealDescentStatement : Prop := ∀ (F : Type) [Field F] [NumberField F] [IsTotallyReal F] (D : Datum2) (ε : SquareMatrix D.n F), isIrreducibleDatum D → ε ∈ lieCenter D.L F →
   ε * ε = ε → ε ≠ 0 → (∀ X ∈ lieCenter D.L F, ∃ t : F, ε * X = t • ε) → ∃ (D₁ : Datum2) (P : Matrix (Fin D.n) (Fin D₁.n) F)
@@ -151,4 +151,4 @@ theorem reduction_exists_of_descent (hA : Siegel2.F.domainAutomorphismProperties
   · rw [Int.natAbs_mul, ← mul_assoc]; exact dvd_mul_right _ _
   · rw [hKillingMulJEq, ← PureShimura2.L.killing_matrix_transpose, ← transpose_mul]; exact hDiscrMulEntryIntegral j i
   · rw [Int.natAbs_mul, mul_comm]; exact dvd_mul_left _ _
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

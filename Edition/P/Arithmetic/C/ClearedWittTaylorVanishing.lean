@@ -135,10 +135,10 @@ section Evaluation
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ : Type}
 
 theorem map_C_coeffwise_degree_one (m : ℕ) (σ : Type) (ω : ι → ℝ) (γ : ℝ)
-    (Z : WittVector p (JetCoeffIndex K (m + 1) ι))
+    (Z : WittVector p (WittCoordinatePolynomial K (m + 1) ι))
     (hDataZ : ∀ k < m + 1, Z.coeff k ∈ weightAtMost p _ K ω (γ * ((p : ℝ) ^ (k + 1) / (p : ℝ) ^ (m + 1)))) :
     WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration2 p K (fun _ : ι => m + 1) σ ω (γ * ((p : ℝ) / (p : ℝ) ^ (m + 1)))) 1 m
-      (WittVector.map (C : JetCoeffIndex K (m + 1) ι →+* MvPolynomial σ (JetCoeffIndex K (m + 1) ι)) Z) := by
+      (WittVector.map (C : WittCoordinatePolynomial K (m + 1) ι →+* MvPolynomial σ (WittCoordinatePolynomial K (m + 1) ι)) Z) := by
   intro k hk
   refine mem_coeffwise_weight_at_most.2 fun a => ?_
   classical
@@ -151,9 +151,9 @@ theorem map_C_coeffwise_degree_one (m : ℕ) (σ : Type) (ω : ι → ℝ) (γ :
     exact hDataZ k (by omega)
   · exact zero_mem _
 
-theorem eval_mem_exact_image_mul_weight {n : ℕ} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (ω : ι → ℝ) (w γ' : ℝ)
-    (P : CoordPolynomial (JetCoeffIndex K n ι) fun _ : κ => n) (h1 : ∀ a, P.coeff a ∈ weightAtMost p (fun _ : ι => n) K ω γ')
-    (h2 : P ∈ exactWeight p (fun _ : κ => n) (JetCoeffIndex K n ι) 1 w) :
+theorem eval_mem_exact_image_mul_weight {n : ℕ} (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) (ω : ι → ℝ) (w γ' : ℝ)
+    (P : CoordPolynomial (WittCoordinatePolynomial K n ι) fun _ : κ => n) (h1 : ∀ a, P.coeff a ∈ weightAtMost p (fun _ : ι => n) K ω γ')
+    (h2 : P ∈ exactWeight p (fun _ : κ => n) (WittCoordinatePolynomial K n ι) 1 w) :
     MvPolynomial.eval (fun v : CoordIndex (fun _ : κ => n) => (r v.1.1).coeff v.1.2) P ∈
       positiveFilteredSpan p K n w r * weightAtMost p _ K ω γ' := by
   classical
@@ -168,30 +168,30 @@ theorem eval_mem_exact_image_mul_weight {n : ℕ} (r : CoordinateFamily p κ (Je
     rw [MvPolynomial.aeval_monomial, map_one, one_mul]
     rfl
 
-theorem coeff_mul_eq_eval {m : ℕ} (r : CoordinateFamily p κ (JetCoeffIndex K (m + 1) ι)) (i : κ)
-    (Z : WittVector p (JetCoeffIndex K (m + 1) ι))
+theorem coeff_mul_eq_eval {m : ℕ} (r : CoordinateFamily p κ (WittCoordinatePolynomial K (m + 1) ι)) (i : κ)
+    (Z : WittVector p (WittCoordinatePolynomial K (m + 1) ι))
     {j : ℕ} (hj : j ≤ m) :
     (r i * Z).coeff j = MvPolynomial.eval
         (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      ((wittVariables p (fun _ : κ => m + 1) (JetCoeffIndex K (m + 1) ι) i *
-        WittVector.map (C : JetCoeffIndex K (m + 1) ι →+* CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : κ => m + 1) Z).coeff
+      ((wittVariables p (fun _ : κ => m + 1) (WittCoordinatePolynomial K (m + 1) ι) i *
+        WittVector.map (C : WittCoordinatePolynomial K (m + 1) ι →+* CoordPolynomial (WittCoordinatePolynomial K (m + 1) ι) fun _ : κ => m + 1) Z).coeff
             j) := by
   rw [← WittVector.map_coeff, map_mul]
   have hDataZ : WittVector.map (MvPolynomial.eval fun v : CoordIndex (fun _ : κ => m + 1) =>
       (r v.1.1).coeff v.1.2)
-      (WittVector.map (C : JetCoeffIndex K (m + 1) ι →+* CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : κ => m + 1) Z) = Z := by
+      (WittVector.map (C : WittCoordinatePolynomial K (m + 1) ι →+* CoordPolynomial (WittCoordinatePolynomial K (m + 1) ι) fun _ : κ => m + 1) Z) = Z := by
     ext k
     simp [WittVector.map_coeff]
   have hY : ∀ k ≤ m, (r i).coeff k = (WittVector.map
       (MvPolynomial.eval fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      (wittVariables p (fun _ : κ => m + 1) (JetCoeffIndex K (m + 1) ι) i)).coeff k := by
+      (wittVariables p (fun _ : κ => m + 1) (WittCoordinatePolynomial K (m + 1) ι) i)).coeff k := by
     intro k hk
     rw [WittVector.map_coeff]
     have hk' : k < m + 1 := by omega
     show (r i).coeff k = MvPolynomial.eval
         (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
       (if h : k < m + 1 then
-        (X (⟨(i, k), h⟩ : CoordIndex fun _ : κ => m + 1) : CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : κ => m + 1) else 0)
+        (X (⟨(i, k), h⟩ : CoordIndex fun _ : κ => m + 1) : CoordPolynomial (WittCoordinatePolynomial K (m + 1) ι) fun _ : κ => m + 1) else 0)
     simp only [hk', ↓reduceDIte]
     exact (MvPolynomial.eval_X (f := fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
       (⟨(i, k), hk'⟩ : CoordIndex fun _ : κ => m + 1)).symm
@@ -209,7 +209,7 @@ theorem witt_product_coeff_bound : HasWittProductCoeffBound := by
   have h1 := (witt_variable_coeffwise_degree_zero (p := p) (K := K) (dep := fun _ : ι => m + 1) (m + 1) m ω
     (γ * ((p : ℝ) / (p : ℝ) ^ (m + 1))) i).mul
     (map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) ω γ Z hDataZ) j hj'
-  have h2 := (witt_variable_exact_degree_one (p := p) (K := JetCoeffIndex K (m + 1) ι) (m + 1) m i).mul
+  have h2 := (witt_variable_exact_degree_one (p := p) (K := WittCoordinatePolynomial K (m + 1) ι) (m + 1) m i).mul
     (map_C_exact_degree_zero (dep := fun _ : κ => m + 1) m ((p : ℝ) / (p : ℝ) ^ (m + 1)) Z) j hj'
   rw [coeff_mul_eq_eval r i Z hj']
   have e1 : γ * ((p : ℝ) / (p : ℝ) ^ (m + 1)) * ((((0 : ℤ) + 1) * (p : ℤ) ^ j : ℤ) : ℝ) =
@@ -311,26 +311,26 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {n : ℕ} {α
 
 private theorem quotient_correction_under_map (hE : HasTruncatedInverseIdentity) {S : Type} [CommRing S] [Algebra K S]
     [CharP S p]
-    (φ : JetCoeffIndex K n (α ⊕ β) →ₐ[K] S) (l : β) (y : WittVector p S)
-    (hy : WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den) * y =
-      WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S)
+    (φ : WittCoordinatePolynomial K n (α ⊕ β) →ₐ[K] S) (l : β) (y : WittVector p S)
+    (hy : WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den) * y =
+      WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S)
           (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) (num l)))
     {j : ℕ} (hj : j < n) :
     φ ((graphSubstitution2 p K n den num (.inr l)).coeff j) =
       (φ ((evaluatedDenominator p K n (β := β) den).coeff 0) ^ n) ^ p ^ j *
-        (y - WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (wittVariables p _ K (.inr l))).coeff j := by
-  have key : WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (graphSubstitution2 p K n den num (.inr l)) =
-      (y - WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (wittVariables p _ K (.inr l))) *
-        (WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den) *
-          wittInverseNumerator n (WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S)
+        (y - WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (wittVariables p _ K (.inr l))).coeff j := by
+  have key : WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (graphSubstitution2 p K n den num (.inr l)) =
+      (y - WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (wittVariables p _ K (.inr l))) *
+        (WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den) *
+          wittInverseNumerator n (WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S)
               (evaluatedDenominator p K n (β := β) den))) := by
     simp only [graphSubstitution2, Sum.elim_inr, rel, map_mul, map_neg, map_sub, map_witt_inverse_numerator]
     rw [← hy]
     simp only [evaluatedDenominator]
     ring
-  have hEval := hE p S n (WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den))
+  have hEval := hE p S n (WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den))
   have hc : φ ((graphSubstitution2 p K n den num (.inr l)).coeff j) =
-      (WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (graphSubstitution2 p K n den num (.inr l))).coeff j :=
+      (WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (graphSubstitution2 p K n den num (.inr l))).coeff j :=
     (WittVector.map_coeff _ _ _).symm
   rw [hc, key, mul_coeff_eq_of_truncated_eq hEval _ hj, ← map_pow, mul_comm, WittAuxiliary.teichmuller_mul_coeff2,
       WittVector.map_coeff]
@@ -343,7 +343,7 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {n : ℕ} {α
   [Fintype β]
   (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K))
 
-private theorem addition_pullback_support_subset {b : ℕ} {A : JetCoeffIndex K n (α ⊕ β)} (hA : A ∈ weightAtMost p _ K 1 b) :
+private theorem addition_pullback_support_subset {b : ℕ} {A : WittCoordinatePolynomial K n (α ⊕ β)} (hA : A ∈ weightAtMost p _ K 1 b) :
     (wittAdditionPullback p _ K A).support ⊆ indicesWeightAtMost p (fun _ : α ⊕ β => n) b := by
   classical
   intro I hI
@@ -362,7 +362,7 @@ private theorem addition_pullback_support_subset {b : ℕ} {A : JetCoeffIndex K 
 
 private theorem cleared_taylor_vanishing_under_map (hE : HasTruncatedInverseIdentity) {S : Type} [Field S] [Algebra K S]
     [CharP S p]
-    (φ : JetCoeffIndex K n (α ⊕ β) →ₐ[K] S) (hφ : Function.Injective φ) {b : ℕ} {A : JetCoeffIndex K n (α ⊕ β)}
+    (φ : WittCoordinatePolynomial K n (α ⊕ β) →ₐ[K] S) (hφ : Function.Injective φ) {b : ℕ} {A : WittCoordinatePolynomial K n (α ⊕ β)}
     (hn : 0 < n)
     (hden : denominatorFrobeniusPower p K n (β := β) den ≠ 0) (hA : A ∈ weightAtMost p _ K 1 b)
     (hV : VanishesOnGraph p K n den num A) :
@@ -376,30 +376,30 @@ private theorem cleared_taylor_vanishing_under_map (hE : HasTruncatedInverseIden
     rw [h, zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)]
   obtain ⟨d0, hD0Eq⟩ : ∃ d0, φ ((evaluatedDenominator p K n (β := β) den).coeff 0) = d0 := ⟨_, rfl⟩
   have hD0NeZero : d0 ≠ 0 := fun h => hc0 (hφ (by rw [hD0Eq, h, map_zero]))
-  let X : CoordinateFamily p (α ⊕ β) S := CoordinateFamily.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (wittVariables p _ K)
-  let mappedDen : WittVector p S := WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den)
+  let X : CoordinateFamily p (α ⊕ β) S := CoordinateFamily.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (wittVariables p _ K)
+  let mappedDen : WittVector p S := WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den)
   have hCoeffZero : mappedDen.coeff 0 = d0 := by
     rw [WittVector.map_coeff]
     exact hD0Eq
   have hU : IsUnit mappedDen := WittVector.isUnit_of_coeff_zero_ne_zero mappedDen (by rw [hCoeffZero]; exact hD0NeZero)
   let y : β → WittVector p S := fun l =>
-    WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S)
+    WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S)
         (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) (num l)) * ↑hU.unit⁻¹
   have hy : ∀ l, mappedDen * y l =
-      WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S)
+      WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S)
           (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) (num l)) := fun l => by
     show mappedDen * (_ * ↑hU.unit⁻¹) = _
     rw [mul_left_comm, hU.mul_val_inv, mul_one]
   let η : CoordinateFamily p (α ⊕ β) S := Sum.elim 0 fun l => y l - X (.inr l)
   have hxl : (X + η) ∘ Sum.inl = fun a =>
-      WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (wittVariables p _ K (.inl a)) := by
+      WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (wittVariables p _ K (.inl a)) := by
     funext a
     simp [η, X, CoordinateFamily.map]
   have hDenEq : evalWittPolynomial p K ((X + η) ∘ Sum.inl) den = mappedDen := by
     rw [hxl, map_witt_eval4]
     all_goals rfl
   have hNumEq : ∀ l, evalWittPolynomial p K ((X + η) ∘ Sum.inl) (num l) =
-      WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S)
+      WittVector.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S)
           (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) (num l)) := fun l => by
     rw [hxl, map_witt_eval4]
   have hEvZero : ev K _ (X + η) A = 0 := hV S (X + η) (by rw [hDenEq, hCoeffZero]; exact hD0NeZero) fun l => by
@@ -417,7 +417,7 @@ private theorem cleared_taylor_vanishing_under_map (hE : HasTruncatedInverseIden
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate]
     rcases l with a | l
     · simp [graphSubstitution2, CoordinateFamily.map, η]
-    · rw [show (CoordinateFamily.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (graphSubstitution2 p K n den num) (.inr l)).coeff
+    · rw [show (CoordinateFamily.map (φ : WittCoordinatePolynomial K n (α ⊕ β) →+* S) (graphSubstitution2 p K n den num) (.inr l)).coeff
           (i : ℕ) =
           φ ((graphSubstitution2 p K n den num (.inr l)).coeff (i : ℕ)) from WittVector.map_coeff _ _ _,
         quotient_correction_under_map den num hE φ l (y l) (hy l) i.2, WittAuxiliary.teichmuller_mul_coeff2, hD0Eq]
@@ -451,12 +451,12 @@ end ArithmeticCore.UniformSelection.IsSplitGadget
 
 theorem ArithmeticCore.UniformSelection.IsSplitGadget.taylor_vanishing_of_inverse_identity : ArithmeticCore.UniformSelection.IsSplitGadget.TaylorVanishingOfInverseIdentity := by
   intro hE p _ K _ _ n α β _ _ den num b A hn hden hA hV
-  haveI : CharP (FractionRing (ArithmeticCore.UniformSelection.WittPolynomialInputs.JetCoeffIndex K n (α ⊕ β))) p :=
+  haveI : CharP (FractionRing (ArithmeticCore.UniformSelection.WittPolynomialInputs.WittCoordinatePolynomial K n (α ⊕ β))) p :=
     charP_of_injective_algebraMap (algebraMap K
-        (FractionRing (ArithmeticCore.UniformSelection.WittPolynomialInputs.JetCoeffIndex K n (α ⊕ β)))).injective p
+        (FractionRing (ArithmeticCore.UniformSelection.WittPolynomialInputs.WittCoordinatePolynomial K n (α ⊕ β)))).injective p
   exact ArithmeticCore.UniformSelection.IsSplitGadget.cleared_taylor_vanishing_under_map den num hE
-    (IsScalarTower.toAlgHom K (ArithmeticCore.UniformSelection.WittPolynomialInputs.JetCoeffIndex K n (α ⊕ β))
-        (FractionRing (ArithmeticCore.UniformSelection.WittPolynomialInputs.JetCoeffIndex K n (α ⊕ β))))
+    (IsScalarTower.toAlgHom K (ArithmeticCore.UniformSelection.WittPolynomialInputs.WittCoordinatePolynomial K n (α ⊕ β))
+        (FractionRing (ArithmeticCore.UniformSelection.WittPolynomialInputs.WittCoordinatePolynomial K n (α ⊕ β))))
     (IsFractionRing.injective _ _) hn hden hA hV
 
 end

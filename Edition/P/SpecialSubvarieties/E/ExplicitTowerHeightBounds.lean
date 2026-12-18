@@ -10,9 +10,9 @@ noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
-open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
+open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof thetaConstantAtLevel GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
-open GrowthBounds (E Le ContainsSpecialLinear2 exists_power_series_correction cross_layer_cons_zero le_E_of_le)
+open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
@@ -22,13 +22,13 @@ theorem height_of_polynomial_bound {q : ℚ} (h : PureShimuraBounds2.flagWeights
   obtain ⟨P', p1, -, c', e'⟩ := PureShimuraBounds2.K.EqualityExpansion.inv2 p0 c d e
   obtain rfl | z := eq_or_ne q 0
   exacts [Nat.zero_le _, Rat.den_inv_of_ne_zero z ▸ PureShimuraBounds2.K.EqualityExpansion.den p1 c' e']
-theorem sum_inclusion_projection (li : GaloisAnnihilatorHeightBound) : ScaledBoundStatement := fun n D μ₀ h₀ g r B 𝔲 e R ⟨hScaleChain, hGraph, hSubAdd, sα, hRhoSpec, _⟩ => by
+theorem sum_inclusion_projection (li : BoundedGeneralizedInverse) : ScaledBoundStatement := fun n D μ₀ h₀ g r B 𝔲 e R ⟨hScaleChain, hGraph, hSubAdd, sα, hRhoSpec, _⟩ => by
   obtain ⟨hCore, sd, -⟩ : PureShimuraBounds2.isBoundedDatum B.D R := hSubAdd.1
-  replace hCore : ContainsSpecialLinear2 R := hCore
+  replace hCore : ScaleAtLeast65536 R := hCore
   refine ⟨le_E_of_le 3 hScaleChain.1, le_E_of_le 3 (le_add_self.trans hGraph), fun i p p' => heightAtMost_mono (height_of_polynomial_bound (hRhoSpec i p p')) (GrowthBounds.le_E 3 R), fun t h A hBound b i => ?_⟩
   have cd : Fintype.card ((SymplecticIndex (g + r) × SymplecticIndex (g + r)) ⊕ Fin B.D.n) ≤ E 1 R := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact cross_layer_cons_zero hCore (.add (.mul (.add (.pairSub hGraph) (.pairSub hGraph)) (.add (.pairSub hGraph) (.pairSub hGraph))) (.pairSub sd.1))
+    exact le_E_one_of_Le hCore (.add (.mul (.add (.pairSub hGraph) (.pairSub hGraph)) (.add (.pairSub hGraph) (.pairSub hGraph))) (.pairSub sd.1))
   obtain ⟨Q, hQ, ht⟩ := li _ _ _ (fromRows (of fun p i => e.ρ (Pi.single i 1) p.1 p.2) e.α) (hCore.E 1) cd
     ((Fintype.card_fin n).trans_le (le_E_of_le 1 hScaleChain.1)) (by
       rintro (p | p) j
@@ -56,5 +56,5 @@ theorem sum_inclusion_projection (li : GaloisAnnihilatorHeightBound) : ScaledBou
     rw [GrowthBounds.E_comp] at this
     exact show |((Q i p : ℚ) : ℝ)| ≤ E 2 R by exact_mod_cast this
   · rw [nsmul_eq_mul, ← mul_assoc, ← Nat.cast_mul]
-    exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (exists_power_series_correction hCore (.mul (.pairSub (GrowthBounds.up cd)) (.pairSub le_rfl)))) hBound
+    exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (le_E_succ_of_Le hCore (.mul (.pairSub (GrowthBounds.up cd)) (.pairSub le_rfl)))) hBound
 end ShimuraComponentBounds.IsProductDecomp

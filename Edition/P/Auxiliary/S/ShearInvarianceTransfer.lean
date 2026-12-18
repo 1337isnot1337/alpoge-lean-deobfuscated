@@ -13,7 +13,7 @@ public import P.Auxiliary.H.HeightModelPairingDefect
 open Filter Topology
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 theorem GrowthScale.JointBoxLaw.level_add_smul {R : GrowthScale} {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) {α γ : σ}
     (hNonzero : α ≠ γ) {u : IntegerSequence}
@@ -245,4 +245,4 @@ theorem pairing_lower_bound_perturb (hWithinBounds3 : 𝔭.withinBounds R) {z₀
   · nlinarith [mul_le_mul_of_nonneg_right hle hNNonneg]
 
 end HeightModel
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

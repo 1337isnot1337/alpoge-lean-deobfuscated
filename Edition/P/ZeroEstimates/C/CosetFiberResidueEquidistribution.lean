@@ -110,11 +110,11 @@ theorem gatherAt_energy_equidistributed (T : w.BranchCertificate ω Y ζ) (β : 
     [NeZero (w.cosetFiberSize Y N')] (hY : 2 ≤ Y) (hN : 2 ≤ N') {P : Nat.Primes} (hP : P ∈ w.SubFamily) (hCompatible6 : Y < (P : ℕ))
     {n : ℕ} [NeZero ((P : ℕ) ^ n)] (a : ZMod Y) (s : ZMod ((P : ℕ) ^ n)) (S : Finset (ZMod ((P : ℕ) ^ n))) :
     ((Finset.univ.filter fun t : ZMod (w.cosetFiberSize Y N') =>
-        w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (a, t))) - s ∈ S).card : ℝ) / Fintype.card (ZMod (w.cosetFiberSize Y N')) ≤
+        w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (a, t))) - s ∈ S).card : ℝ) / Fintype.card (ZMod (w.cosetFiberSize Y N')) ≤
       (S.card : ℝ) / Fintype.card (ZMod ((P : ℕ) ^ n)) + ((P : ℕ) ^ n : ℝ) / N' := by
   classical
   haveI : NeZero (Y * N') := ⟨Nat.mul_ne_zero (NeZero.ne Y) (NeZero.ne N')⟩
-  have hψ : ∀ a a' x x', lift2 (w.right_independent_of_basis_change β) (T.energy β N' (a, x)) - lift2 (w.right_independent_of_basis_change β) (T.energy β N' (a', x')) ∈ T.𝔞 ↔
+  have hψ : ∀ a a' x x', lift2 (w.galoisConjugateBasis β) (T.energy β N' (a, x)) - lift2 (w.galoisConjugateBasis β) (T.energy β N' (a', x')) ∈ T.𝔞 ↔
       a = a' := (T.exists_equiv_sub_mem_ideal_iff β N').choose_spec
   obtain ⟨j, hj⟩ := w.exists_is_unit_basis_image hP β n
   obtain ⟨C, hC⟩ : ∃ C : Finset (ResidueVector w.D (Y * N')),
@@ -123,7 +123,7 @@ theorem gatherAt_energy_equidistributed (T : w.BranchCertificate ω Y ζ) (β : 
     intro x
     rw [hC]
     simp
-  have hMemCIffSubMemIdeal : ∀ x, x ∈ C ↔ lift2 (w.right_independent_of_basis_change β) x - lift2 (w.right_independent_of_basis_change β) (T.energy β N' (a, 0)) ∈ T.𝔞 := by
+  have hMemCIffSubMemIdeal : ∀ x, x ∈ C ↔ lift2 (w.galoisConjugateBasis β) x - lift2 (w.galoisConjugateBasis β) (T.energy β N' (a, 0)) ∈ T.𝔞 := by
     intro x
     have h := hψ ((T.energy β N').symm x).1 a ((T.energy β N').symm x).2 0
     rw [Prod.mk.eta, Equiv.apply_symm_apply] at h
@@ -158,7 +158,7 @@ theorem gatherAt_energy_equidistributed (T : w.BranchCertificate ω Y ζ) (β : 
   obtain ⟨e, he⟩ : ∃ e : ZMod N' → ResidueVector w.D (Y * N'),
       e = fun t => Pi.single j ((t.val * Y : ℕ) : ZMod (Y * N')) := ⟨_, rfl⟩
   have het : ∀ t, e t = Pi.single j ((t.val * Y : ℕ) : ZMod (Y * N')) := fun t => by rw [he]
-  have hinv : ∀ x t, lift2 (w.right_independent_of_basis_change β) (x + e t) - lift2 (w.right_independent_of_basis_change β) x ∈ T.𝔞 := by
+  have hinv : ∀ x t, lift2 (w.galoisConjugateBasis β) (x + e t) - lift2 (w.galoisConjugateBasis β) x ∈ T.𝔞 := by
     intro x t
     rw [het, integerLift_add_single, add_sub_cancel_left]
     have hd : (Y : ℤ) ∣ (((x j + ((t.val * Y : ℕ) : ZMod (Y * N'))).val : ℤ) - ((x j).val : ℤ)) := by
@@ -179,8 +179,8 @@ theorem gatherAt_energy_equidistributed (T : w.BranchCertificate ω Y ζ) (β : 
     · intro h
       have h' := T.𝔞.add_mem (hinv x t) h
       rwa [sub_add_sub_cancel] at h'
-  have hshift : ∀ t, (C.filter fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (x + e t)) - s ∈ S).card =
-      (C.filter fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) x) - s ∈ S).card := by
+  have hshift : ∀ t, (C.filter fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (x + e t)) - s ∈ S).card =
+      (C.filter fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) x) - s ∈ S).card := by
     intro t
     refine Finset.card_bij (fun x _ => x + e t) ?_ ?_ ?_
     · intro x hx
@@ -193,10 +193,10 @@ theorem gatherAt_energy_equidistributed (T : w.BranchCertificate ω Y ζ) (β : 
       refine ⟨y - e t, ?_, sub_add_cancel y (e t)⟩
       simp only [Finset.mem_filter, sub_add_cancel]
       exact ⟨(hAddEMemCIff (y - e t) t).1 (by rw [sub_add_cancel]; exact hy.1), hy.2⟩
-  have hsum : (N' : ℝ) * (C.filter fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) x) - s ∈ S).card =
-      ∑ x ∈ C, ((Finset.univ.filter fun t : ZMod N' => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (x + e t)) - s ∈ S).card : ℝ) := by
-    have h : ∑ t : ZMod N', ((C.filter fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (x + e t)) - s ∈ S).card : ℝ) =
-        (N' : ℝ) * (C.filter fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) x) - s ∈ S).card := by
+  have hsum : (N' : ℝ) * (C.filter fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) x) - s ∈ S).card =
+      ∑ x ∈ C, ((Finset.univ.filter fun t : ZMod N' => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (x + e t)) - s ∈ S).card : ℝ) := by
+    have h : ∑ t : ZMod N', ((C.filter fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (x + e t)) - s ∈ S).card : ℝ) =
+        (N' : ℝ) * (C.filter fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) x) - s ∈ S).card := by
       simp only [hshift, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
     rw [← h]
     simp only [Finset.card_filter]
@@ -206,12 +206,12 @@ theorem gatherAt_energy_equidistributed (T : w.BranchCertificate ω Y ζ) (β : 
     Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd P.2).2 (Nat.not_dvd_of_pos_of_lt (NeZero.pos Y) hCompatible6))
   have hYIsUnit : IsUnit ((Y : ℕ) : ZMod ((P : ℕ) ^ n)) :=
     (ZMod.isUnit_iff_coprime Y ((P : ℕ) ^ n)).2 (Nat.Coprime.pow_right n hcop)
-  obtain ⟨u, hu⟩ : ∃ u, u = w.evalOrZero P n (w.right_independent_of_basis_change β j) := ⟨_, rfl⟩
+  obtain ⟨u, hu⟩ : ∃ u, u = w.evalOrZero P n (w.galoisConjugateBasis β j) := ⟨_, rfl⟩
   obtain ⟨v, hvEqYMulU⟩ : ∃ v : ZMod ((P : ℕ) ^ n), v = (Y : ZMod ((P : ℕ) ^ n)) * u := ⟨_, rfl⟩
   have hWitness : IsUnit v := by
     rw [hvEqYMulU, hu]
     exact hYIsUnit.mul hj
-  have hShiftFilterCardLe : ∀ x, ((Finset.univ.filter fun t : ZMod N' => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (x + e t)) - s ∈ S).card : ℝ) ≤
+  have hShiftFilterCardLe : ∀ x, ((Finset.univ.filter fun t : ZMod N' => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (x + e t)) - s ∈ S).card : ℝ) ≤
       S.card * ((N' : ℝ) / ((P : ℕ) ^ n : ℕ) + 1) := by
     intro x
     obtain ⟨r, hrEqMod⟩ : ∃ r, r = (x j).val % Y := ⟨_, rfl⟩
@@ -222,15 +222,15 @@ theorem gatherAt_energy_equidistributed (T : w.BranchCertificate ω Y ζ) (β : 
     have hr : r < Y := hrEqMod ▸ Nat.mod_lt _ (NeZero.pos Y)
     have hs0 : s0 < N' := hQuotEqDiv ▸ Nat.div_lt_of_lt_mul (ZMod.val_lt _)
     obtain ⟨c0, hc0⟩ : ∃ c0 : ZMod ((P : ℕ) ^ n),
-        c0 = w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) x) - s - ((Y * s0 : ℕ) : ZMod ((P : ℕ) ^ n)) * u := ⟨_, rfl⟩
-    have key : ∀ t : ZMod N', w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (x + e t)) - s ∈ S ↔
+        c0 = w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) x) - s - ((Y * s0 : ℕ) : ZMod ((P : ℕ) ^ n)) * u := ⟨_, rfl⟩
+    have key : ∀ t : ZMod N', w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (x + e t)) - s ∈ S ↔
         c0 + (((t + (s0 : ZMod N')).val : ℕ) : ZMod ((P : ℕ) ^ n)) * v ∈ S := by
       intro t
       have hShiftedValEq : (x j + ((t.val * Y : ℕ) : ZMod (Y * N'))).val = r + Y * (t + (s0 : ZMod N')).val := by
         rw [ZMod.val_add (x j), ZMod.val_natCast, Nat.add_mod_mod, ZMod.val_add t, ZMod.val_cast_of_lt hs0, hValEqRemAddMul,
           show r + Y * s0 + t.val * Y = r + Y * (t.val + s0) by ring]
         exact add_mul_mod_mul_eq hr (NeZero.pos N')
-      have hrd : w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (x + e t)) - s =
+      have hrd : w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (x + e t)) - s =
           c0 + (((t + (s0 : ZMod N')).val : ℕ) : ZMod ((P : ℕ) ^ n)) * v := by
         rw [het, integerLift_add_single, map_add, map_zsmul, hShiftedValEq, hValEqRemAddMul, zsmul_eq_mul, hc0, hvEqYMulU, hu]
         push_cast
@@ -248,19 +248,19 @@ theorem gatherAt_energy_equidistributed (T : w.BranchCertificate ω Y ζ) (β : 
     have h := Finset.card_le_univ S
     rw [ZMod.card] at h
     exact_mod_cast h
-  have hbound : (N' : ℝ) * (C.filter fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) x) - s ∈ S).card ≤
+  have hbound : (N' : ℝ) * (C.filter fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) x) - s ∈ S).card ≤
       (w.cosetFiberSize Y N' : ℝ) * (S.card * ((N' : ℝ) / ((P : ℕ) ^ n : ℕ) + 1)) := by
     rw [hsum]
     calc _ ≤ ∑ _x ∈ C, ((S.card : ℝ) * ((N' : ℝ) / ((P : ℕ) ^ n : ℕ) + 1)) := Finset.sum_le_sum fun x _ => hShiftFilterCardLe x
       _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, hCardCEq]
   have hF : ((Finset.univ.filter fun t : ZMod (w.cosetFiberSize Y N') =>
-      w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (a, t))) - s ∈ S).card : ℝ) =
-      (C.filter fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) x) - s ∈ S).card := by
-    exact_mod_cast hFilterCount (fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) x) - s ∈ S)
+      w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (a, t))) - s ∈ S).card : ℝ) =
+      (C.filter fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) x) - s ∈ S).card := by
+    exact_mod_cast hFilterCount (fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) x) - s ∈ S)
   rw [hF, ZMod.card, ZMod.card, div_le_iff₀ hM]
   have hCastPPow : (((P : ℕ) : ℝ) ^ n) = (((P : ℕ) ^ n : ℕ) : ℝ) := by push_cast; rfl
   rw [hCastPPow]
-  generalize ((C.filter fun x => w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) x) - s ∈ S).card : ℝ) = K at hbound ⊢
+  generalize ((C.filter fun x => w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) x) - s ∈ S).card : ℝ) = K at hbound ⊢
   generalize (((P : ℕ) ^ n : ℕ) : ℝ) = m at hbound hCardSLePPow hm0 ⊢
   generalize (S.card : ℝ) = c at hbound hCardSLePPow ⊢
   generalize (w.cosetFiberSize Y N' : ℝ) = M at hbound hM ⊢

@@ -21,7 +21,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 theorem dist_translate_one (x : M.F) : dist (x.translate2 1) x = √M.mass2 := by
   rw [← Real.sqrt_sq dist_nonneg, dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self,
       Filtration2.inner_translate_left, Filtration2.inner_translate_right,
-    Filtration2.inner_translate_left, Filtration2.degree_translate]
+    Filtration2.inner_translate_left, Filtration2.firstMoment_translate]
   congr 1
   rw [show AuxiliaryTheory.mass2 (M.Sub Unit) = M.mass2 from rfl]
   ring
@@ -45,7 +45,7 @@ namespace AffineWeightedSystem
 variable (S : AffineWeightedSystem M)
 
 theorem dim_upperTail_inf_lower_le {θ : ℝ} (hθ : 0 ≤ θ) (H : ℤ) :
-    size2 (S.G.upperTail H ⊓ S.Lower θ H) ≤ size2 (S.L₀.step (H * S.h)) - size2 (S.L₀.step (H * S.h + θ)) := by
+    relativeDimension (S.G.upperTail H ⊓ S.Lower θ H) ≤ relativeDimension (S.L₀.step (H * S.h)) - relativeDimension (S.L₀.step (H * S.h + θ)) := by
   have h := dim_sup_add_dim_inf (S.G.upperTail H ⊓ S.Lower θ H) (S.L₀.step (H * S.h + θ))
   have bot : S.G.upperTail H ⊓ S.Lower θ H ⊓ S.L₀.step (H * S.h + θ) = ⊥ := by
     rw [inf_assoc, inf_comm (S.Lower θ H), Lower, (S.compl _).inf_eq_bot, inf_bot_eq]
@@ -54,15 +54,15 @@ theorem dim_upperTail_inf_lower_le {θ : ℝ} (hθ : 0 ≤ θ) (H : ℤ) :
   rw [bot, dim_bot] at h
   linarith [dim_mono le]
 
-theorem eventually_dim_errorSubspace_le (hh : 0 < S.h) (ha : ∀ a, S.L₀.extendedGroupLaw {a} = 0) {ε : ℝ} (hε : 0 < ε) :
-    ∃ N : ℕ, ∀ᶠ θ in 𝓝 (0 : ℝ), 0 ≤ θ → size2 (errorSubspace S.G (S.Lower θ) N) ≤ ε := by
+theorem eventually_dim_errorSubspace_le (hh : 0 < S.h) (ha : ∀ a, S.L₀.marginalMeasure {a} = 0) {ε : ℝ} (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ᶠ θ in 𝓝 (0 : ℝ), 0 ≤ θ → relativeDimension (errorSubspace S.G (S.Lower θ) N) ≤ ε := by
   have h3 : 0 < ε / 3 := by positivity
   obtain ⟨n, h₀, h'⟩ := (((Filtration2.tendsto_val_step_atTop S.L₀).eventually_le_const h3).and
     ((Filtration2.tendsto_val_step_atTop S.L').eventually_le_const h3)).exists
   obtain ⟨N, hN⟩ := exists_nat_ge (n / S.h)
   have hN : (n : ℝ) ≤ N * S.h := (div_le_iff₀ hh).1 hN
   have lim : Tendsto (fun θ : ℝ => ∑ H ∈ Finset.Ico (-N : ℤ) N,
-      (size2 (S.L₀.step (H * S.h)) - size2 (S.L₀.step (H * S.h + θ)))) (𝓝 0) (𝓝 (∑ _H ∈ Finset.Ico (-N : ℤ) N, 0)) := by
+      (relativeDimension (S.L₀.step (H * S.h)) - relativeDimension (S.L₀.step (H * S.h + θ)))) (𝓝 0) (𝓝 (∑ _H ∈ Finset.Ico (-N : ℤ) N, 0)) := by
     refine tendsto_finsetSum _ fun H _ => ?_
     have : Tendsto (fun θ : ℝ => H * S.h + θ) (𝓝 0) (𝓝 (H * S.h)) := by
       simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).const_add (H * S.h)
@@ -70,21 +70,21 @@ theorem eventually_dim_errorSubspace_le (hh : 0 < S.h) (ha : ∀ a, S.L₀.exten
     rwa [sub_self] at this
   rw [Finset.sum_const_zero] at lim
   refine ⟨N, (lim.eventually_le_const h3).mono fun θ hθ h => (dim_errorSubspace_le _).trans ?_⟩
-  have t₀ : size2 (S.G.upperTail N) ≤ ε / 3 := by
+  have t₀ : relativeDimension (S.G.upperTail N) ≤ ε / 3 := by
     rw [S.ge]; exact (dim_mono (S.L₀.anti (by simpa using hN))).trans h₀
-  have t' : size2 (S.G.lowerTail (-N)) ≤ ε / 3 := by
+  have t' : relativeDimension (S.G.lowerTail (-N)) ≤ ε / 3 := by
     rw [S.lt]; exact (dim_mono (S.L'.anti (by simpa using hN))).trans h'
   linarith [Finset.sum_le_sum fun H (_ : H ∈ Finset.Ico (-N : ℤ) N) => S.dim_upperTail_inf_lower_le h H]
 
 variable [Infinite K]
 
 def GenericFiberDistBound (v : K × K) (Λ : ℝ≥0) : Prop := ∀ T : FiltrationConfiguration M,
-    dist (T.exists_geometric_base_change.supportFiltration.eval2 v) (Λ • S.L₁) ≤
+    dist (T.threeBranchData.supportFiltration.eval2 v) (Λ • S.L₁) ≤
   dist T.x₀ (Λ • S.L₀) + dist T.x₁ (Λ • S.L₁) + dist T.x' (Λ • S.L')
 
 theorem eventually_half_norm_sq_loss_le (v : K × K) : ∃ E : ℝ, ∀ (Λ : ℝ≥0) (hΛ : Λ ≠ 0), 1 ≤ Λ →
     S.GenericFiberDistBound v Λ → ∀ᶠ R in atTop,
-    (norm2 (S.component2 hΛ R).x₁ ^ 2 - norm2 ((S.component2 hΛ R).exists_geometric_base_change.supportFiltration.eval2
+    (norm2 (S.filtrationConfig hΛ R).x₁ ^ 2 - norm2 ((S.filtrationConfig hΛ R).threeBranchData.supportFiltration.eval2
         v) ^ 2) / 2 ≤ E * Λ := by
   set c : ℝ := 2 * √M.mass2 + 1 with hc
   have μ := Real.sqrt_nonneg M.mass2
@@ -93,8 +93,8 @@ theorem eventually_half_norm_sq_loss_le (v : K × K) : ∃ E : ℝ, ∀ (Λ : �
     eventually_dist_normalize_trunc_le ((Λ • S.L').translate2 1)] with R d₀ d₁ d'
   have d'' := dist_triangle (normalizeTrunc R ((Λ • S.L').translate2 1)) ((Λ • S.L').translate2 1) (Λ • S.L')
   rw [dist_translate_one] at d''
-  have hx : dist (S.component2 hΛ R).x₁ (Λ • S.L₁) ≤ c := d₁.trans (by linarith)
-  have hy : dist ((S.component2 hΛ R).exists_geometric_base_change.supportFiltration.eval2 v) (Λ • S.L₁) ≤ 3 * c :=
+  have hx : dist (S.filtrationConfig hΛ R).x₁ (Λ • S.L₁) ≤ c := d₁.trans (by linarith)
+  have hy : dist ((S.filtrationConfig hΛ R).threeBranchData.supportFiltration.eval2 v) (Λ • S.L₁) ≤ 3 * c :=
     (hfix _).trans ((add_le_add (add_le_add d₀ d₁) d'').trans (by linarith))
   refine (half_norm_sq_sub_le_of_dist_bounds hx hy).trans ?_
   have : (1 : ℝ) ≤ Λ := h₁
@@ -106,12 +106,12 @@ variable (p : ℕ) [Fact p.Prime] [CharP K p]
 theorem rel_binomial_image_le_dim_error {j : ℕ} (hh : S.h = 1 / p ^ j) {v : K × K} (hWitness : v ≠ 0) (hfix : ∀ e,
     S.GenericFiberDistBound v ((p : ℝ≥0) ^ e))
     (n a : ℕ) (β : ℝ) (N : ℤ) :
-    ValuedLattice.rel ((S.L₁.step β).mapEnd (S.G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) : M.Sub Unit)
-      (S.L₁.step (β - n * S.h - 1 / p ^ (j + a))) ≤ size2 (errorSubspace S.G (S.Lower (1 / p ^ (j + a))) N) := by
+    ValuedLattice.rel ((S.L₁.step β).mapEnd (S.G.diagonal (binomialSequence K (-1) (-1) n)) : M.Sub Unit)
+      (S.L₁.step (β - n * S.h - 1 / p ^ (j + a))) ≤ relativeDimension (errorSubspace S.G (S.Lower (1 / p ^ (j + a))) N) := by
   have hp : 1 < p := (Fact.out : p.Prime).one_lt
   have hp' : (1 : ℝ) < p := by exact_mod_cast hp
   obtain ⟨E, hE⟩ := S.eventually_half_norm_sq_loss_le v
-  have lim : Tendsto (fun b : ℕ => E * p ^ (j + a) / (p : ℝ) ^ b + size2 (errorSubspace S.G (S.Lower (1 / p ^ (j + a))) N)) atTop
+  have lim : Tendsto (fun b : ℕ => E * p ^ (j + a) / (p : ℝ) ^ b + relativeDimension (errorSubspace S.G (S.Lower (1 / p ^ (j + a))) N)) atTop
       (𝓝 (0 + _)) := ((tendsto_pow_atTop_atTop_of_one_lt hp').const_div_atTop _).add_const _
   rw [zero_add] at lim
   refine ge_of_tendsto' lim fun b => ?_
@@ -129,9 +129,9 @@ theorem rel_binomial_image_le_dim_error {j : ℕ} (hh : S.h = 1 / p ^ j) {v : K 
   · refine (div_le_div_of_nonneg_right hk (by positivity)).trans_eq ?_
     push_cast; field_simp; ring
 
-theorem localPairScore {j : ℕ} (hh : S.h = 1 / p ^ j) (ha : ∀ a, S.L₀.extendedGroupLaw {a} = 0) {v : K × K} (hWitness : v ≠ 0)
+theorem endoShift_binomial {j : ℕ} (hh : S.h = 1 / p ^ j) (ha : ∀ a, S.L₀.marginalMeasure {a} = 0) {v : K × K} (hWitness : v ≠ 0)
     (hfix : ∀ e, S.GenericFiberDistBound v ((p : ℝ≥0) ^ e)) (n : ℕ) (β : ℝ) :
-    (S.L₁.step β).mapEnd (S.G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) ≤ S.L₁.step (β - n * S.h) := by
+    (S.L₁.step β).mapEnd (S.G.diagonal (binomialSequence K (-1) (-1) n)) ≤ S.L₁.step (β - n * S.h) := by
   have hp : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   have lim : Tendsto (fun a : ℕ => 1 / (p : ℝ) ^ (j + a)) atTop (𝓝 0) :=
     ((tendsto_pow_atTop_atTop_of_one_lt hp).comp

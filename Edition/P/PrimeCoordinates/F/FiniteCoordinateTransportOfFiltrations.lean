@@ -21,7 +21,7 @@ variable {p : ℕ} [hp : Fact p.Prime] {i : ℕ} {u u' : ℕ ↪ ℕ}
 
 abbrev all : ℕ ↪ ℕ := Function.Embedding.refl ℕ
 def reindex2 (g : finitaryGL p) : RenamingGroup := rho2 p all g
-theorem rename_tripleForm_reindex (g : finitaryGL p) (d : CoordSpace p) : rename2 (reindex2 g) (tripleForm p all d) = tripleForm p all (g.1 d) :=
+theorem rename_tripleForm_reindex (g : finitaryGL p) (d : CoordSpace p) : rename2 (reindex2 g) (coordLinearForm p all d) = coordLinearForm p all (g.1 d) :=
   rho_apply_linear_form all hp.out.two_le g d
 
 theorem mem_initial_span_of_supportBelow {d : CoordSpace p} (h : supportBelow p i d) : d ∈ Submodule.span (ZMod p) (e p '' Set.Iio i) := by
@@ -33,11 +33,11 @@ theorem supportBelow_of_supported_action {g : finitaryGL p} (hg : finitaryLinear
     Submodule.span_le.2 (by rintro _ ⟨l, hl, rfl⟩; exact hg.2 l hl)
   exact this (mem_initial_span_of_supportBelow h)
 
-structure MapsIntegerSteps (i : ℕ) (u u' : ℕ ↪ ℕ) where
+structure FinitaryPrefixTransport (i : ℕ) (u u' : ℕ ↪ ℕ) where
   σ : Equiv.Perm ℕ
   fin : ∀ᶠ n in atTop, σ n = n
   eq : ∀ m < i, σ (u m) = u' m
-theorem MapsIntegerSteps.nonempty2 (i : ℕ) (u u' : ℕ ↪ ℕ) : Nonempty (MapsIntegerSteps i u u') := by
+theorem FinitaryPrefixTransport.nonempty2 (i : ℕ) (u u' : ℕ ↪ ℕ) : Nonempty (FinitaryPrefixTransport i u u') := by
   induction i with
   | zero => exact ⟨1, .of_forall fun _ => rfl, by simp⟩
   | succ i ih =>
@@ -49,10 +49,10 @@ theorem MapsIntegerSteps.nonempty2 (i : ℕ) (u u' : ℕ ↪ ℕ) : Nonempty (Ma
       · exact Equiv.swap_apply_left _ _
       · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne (by simpa using hm.ne)
           (by rw [c.eq m hm]; simpa using hm.ne), c.eq m hm]
-def MapsIntegerSteps.coordinateFamily (c : MapsIntegerSteps i u u') (p : ℕ) [Fact p.Prime] : finitaryGL p := ofFinitaryPerm c.σ c.fin
-theorem MapsIntegerSteps.induced_gl_apply_basis (c : MapsIntegerSteps i u u') (n : ℕ) : (c.coordinateFamily p).1 (e p n) = e p (c.σ n) := ofFinitaryPerm_e _ _ n
-theorem MapsIntegerSteps.induced_gl_embedVector (c : MapsIntegerSteps i u u') {d : CoordSpace p} (h : supportBelow p i d) : (c.coordinateFamily p).1 (embedVector u d) = embedVector u' d :=
-  LinearMap.eqOn_span' (f := (c.coordinateFamily p).1.toLinearMap ∘ₗ embedVector u) (g := embedVector u')
+def FinitaryPrefixTransport.toFinitaryGL (c : FinitaryPrefixTransport i u u') (p : ℕ) [Fact p.Prime] : finitaryGL p := ofFinitaryPerm c.σ c.fin
+theorem FinitaryPrefixTransport.induced_gl_apply_basis (c : FinitaryPrefixTransport i u u') (n : ℕ) : (c.toFinitaryGL p).1 (e p n) = e p (c.σ n) := ofFinitaryPerm_e _ _ n
+theorem FinitaryPrefixTransport.induced_gl_embedVector (c : FinitaryPrefixTransport i u u') {d : CoordSpace p} (h : supportBelow p i d) : (c.toFinitaryGL p).1 (embedVector u d) = embedVector u' d :=
+  LinearMap.eqOn_span' (f := (c.toFinitaryGL p).1.toLinearMap ∘ₗ embedVector u) (g := embedVector u')
     (by rintro _ ⟨m, hm, rfl⟩; simp [c.induced_gl_apply_basis, c.eq m hm]) (mem_initial_span_of_supportBelow h)
 theorem embedForm_zero_off_initial_image {φ : CoordDual p} (h : ∀ l, i ≤ l → φ (e p l) = 0) {n : ℕ} (hn : ∀ m < i, u m ≠ n) :
     embedForm u φ (e p n) = 0 := by
@@ -60,10 +60,10 @@ theorem embedForm_zero_off_initial_image {φ : CoordDual p} (h : ∀ l, i ≤ l 
   · obtain ⟨m, rfl⟩ := h'
     rw [← embedVector_e, embedForm_embedVector, h m (not_lt.1 fun hm => hn m hm rfl)]
   · exact embedForm_basis_zero_of_notMem_range φ h'
-theorem MapsIntegerSteps.dualAction_embedForm (c : MapsIntegerSteps i u u') {φ : CoordDual p} (h : ∀ l, i ≤ l → φ (e p l) = 0) :
-    dualAction (c.coordinateFamily p) (embedForm u φ) = embedForm u' φ := linearMap_ext_basis fun n => by
+theorem FinitaryPrefixTransport.dualAction_embedForm (c : FinitaryPrefixTransport i u u') {φ : CoordDual p} (h : ∀ l, i ≤ l → φ (e p l) = 0) :
+    dualAction (c.toFinitaryGL p) (embedForm u φ) = embedForm u' φ := linearMap_ext_basis fun n => by
   obtain ⟨n, rfl⟩ := c.σ.surjective n
-  have : dualAction (c.coordinateFamily p) (embedForm u φ) (e p (c.σ n)) = embedForm u φ (e p n) := by simp [← c.induced_gl_apply_basis]
+  have : dualAction (c.toFinitaryGL p) (embedForm u φ) (e p (c.σ n)) = embedForm u φ (e p n) := by simp [← c.induced_gl_apply_basis]
   rw [this]
   by_cases hn : ∃ m < i, u m = n
   · obtain ⟨m, hm, rfl⟩ := hn
@@ -80,18 +80,18 @@ theorem agreeOn_digit_image_iff (S : Finset ℕ) (ω ω' : SampleDomain) :
   have : Setoid.ker (coord2 p l) = agreeOn {digitIndex p l} := singleton_copySupport_is_coord hp.out.two_le l
   rw [← Setoid.ker_def, this, PartitionPathRenaming.agree_on_iff]
   simp
-theorem MapsIntegerSteps.move_coordinate_relations (c : MapsIntegerSteps i u u') (S : Finset ℕ) :
-    (agreeOn (S.image (digitIndex p))).move (reindex2 (c.coordinateFamily p)).1 = agreeOn ((S.image c.σ).image (digitIndex p)) := by
-  have coord : ∀ l ω, coord2 p l ((reindex2 (c.coordinateFamily p)).1.symm ω) = coord2 p (c.σ l) ω := fun l ω => by
-    have := congrFun (rename_tripleForm_reindex (c.coordinateFamily p) (e p l)) ω
+theorem FinitaryPrefixTransport.move_coordinate_relations (c : FinitaryPrefixTransport i u u') (S : Finset ℕ) :
+    (agreeOn (S.image (digitIndex p))).move (reindex2 (c.toFinitaryGL p)).1 = agreeOn ((S.image c.σ).image (digitIndex p)) := by
+  have coord : ∀ l ω, coord2 p l ((reindex2 (c.toFinitaryGL p)).1.symm ω) = coord2 p (c.σ l) ω := fun l ω => by
+    have := congrFun (rename_tripleForm_reindex (c.toFinitaryGL p) (e p l)) ω
     rwa [c.induced_gl_apply_basis, e, e, linear_form_single_one, linear_form_single_one] at this
   ext ω ω'
   simp only [PartitionPathRenaming.move_iff, agreeOn_digit_image_iff, Finset.forall_mem_image, coord]
-theorem MapsIntegerSteps.move_agreeOff_digit_image (c : MapsIntegerSteps i u u') (S : Finset ℕ) :
-    (agreeOff (S.image (digitIndex p))).move (reindex2 (c.coordinateFamily p)).1 = agreeOff ((S.image c.σ).image (digitIndex p)) := by
-  obtain ⟨n, hn, hS⟩ := ((finitaryLinearGroup.eventually_supportedOn (R := ZMod p) (c.coordinateFamily p)).and
+theorem FinitaryPrefixTransport.move_agreeOff_digit_image (c : FinitaryPrefixTransport i u u') (S : Finset ℕ) :
+    (agreeOff (S.image (digitIndex p))).move (reindex2 (c.toFinitaryGL p)).1 = agreeOff ((S.image c.σ).image (digitIndex p)) := by
+  obtain ⟨n, hn, hS⟩ := ((finitaryLinearGroup.eventually_supportedOn (R := ZMod p) (c.toFinitaryGL p)).and
     (tendsto_finset_range.eventually_ge_atTop S)).exists
-  have reindex2 : Renaming (reindex2 (c.coordinateFamily p)).1 ((Finset.range n).image (digitIndex p)) := rho_renaming_of_supportedOn all hp.out.two_le hn
+  have reindex2 : Renaming (reindex2 (c.toFinitaryGL p)).1 ((Finset.range n).image (digitIndex p)) := rho_renaming_of_supportedOn all hp.out.two_le hn
   have keep : (Finset.range n).image c.σ = Finset.range n := by
     refine Finset.eq_of_subset_of_card_le (Finset.image_subset_iff.2 fun l hl => ?_)
       (Finset.card_image_of_injective _ c.σ.injective).ge
@@ -101,10 +101,10 @@ theorem MapsIntegerSteps.move_agreeOff_digit_image (c : MapsIntegerSteps i u u')
   have split : ∀ S ⊆ Finset.range n, agreeOff (S.image (digitIndex p)) =
       agreeOn ((Finset.range n \ S).image (digitIndex p)) ⊓ agreeOff ((Finset.range n).image (digitIndex p)) := fun S hS => by
     rw [← agree_off_sdiff, ← Finset.image_sdiff _ _ digitIndex_comp_injective, Finset.sdiff_sdiff_eq_self hS]
-  rw [split S hS, split _ ((Finset.image_subset_image hS).trans keep.le), CoordIndex.move_inf, reindex2.move_coordinate_relations.2, c.move_coordinate_relations,
+  rw [split S hS, split _ ((Finset.image_subset_image hS).trans keep.le), ConfigPartition.move_inf, reindex2.move_coordinate_relations.2, c.move_coordinate_relations,
     Finset.image_sdiff _ _ c.σ.injective, keep]
-theorem MapsIntegerSteps.move (c : MapsIntegerSteps i u u') : (agreeOn (initialCoordSet p u i)).move (reindex2 (c.coordinateFamily p)).1 = agreeOn (initialCoordSet p u' i) ∧
-    (agreeOff (initialCoordSet p u i)).move (reindex2 (c.coordinateFamily p)).1 = agreeOff (initialCoordSet p u' i) := by
+theorem FinitaryPrefixTransport.move (c : FinitaryPrefixTransport i u u') : (agreeOn (initialCoordSet p u i)).move (reindex2 (c.toFinitaryGL p)).1 = agreeOn (initialCoordSet p u' i) ∧
+    (agreeOff (initialCoordSet p u i)).move (reindex2 (c.toFinitaryGL p)).1 = agreeOff (initialCoordSet p u' i) := by
   have hImageEq : ∀ u : ℕ ↪ ℕ, initialCoordSet p u i = ((Finset.range i).image u).image (digitIndex p) := fun u => by
     rw [Finset.image_image]; rfl
   have : ((Finset.range i).image u).image c.σ = (Finset.range i).image u' := by
@@ -119,13 +119,13 @@ theorem disjoint_initialCoordSet_of_avoids (h : Disjoint (Set.range u) (Set.rang
   obtain ⟨m', -, e⟩ := Finset.mem_image.1 hn'
   exact Set.disjoint_left.1 h ⟨m, rfl⟩ ⟨m', digitIndex_comp_injective e⟩
 
-theorem nondegenerate_linear_form (ι : ℕ ↪ ℕ) {d : CoordSpace p} (hd : d ≠ 0) : Uniform2 (tripleForm p ι d) :=
+theorem nondegenerate_linear_form (ι : ℕ ↪ ℕ) {d : CoordSpace p} (hd : d ≠ 0) : Uniform2 (coordLinearForm p ι d) :=
   (nondegenerate_of_linearIndependent ι (fun _ : Unit => d) (linearIndependent_unique_iff.2 hd)).comp
     (uniform_fibers_equiv (Equiv.funUnique Unit _))
 theorem initialHyperplaneForms_dependsOn (ι : ℕ ↪ ℕ) (φ : CoordDual p) : DependsOn (initialHyperplaneForms ι i φ) (initialCoordSet p ι i : Set CoordSlot) :=
   fun _ _ h => funext fun d => linear_form_dependsOn_initial ι d.2.1 h
 
-theorem map_negStep_eq_box_indexElement {K : Type} [Field K] {W : EquivariantModel K} {Y : CoordIndex CoordSlot} {I : Finset CoordSlot} (h : Y.On2 I) :
+theorem map_negStep_eq_box_indexElement {K : Type} [Field K] {W : EquivariantModel K} {Y : ConfigPartition CoordSlot} {I : Finset CoordSlot} (h : Y.DependsOnlyOn I) :
     W.F (.negStep Y I) = W.F (.F Y) ⊞₂ indexElement W I := by
   have on := PartitionPath.supported_negative_step h
   have lift : (PartitionPath.negStep Y I).lift ((1 : ℝ≥0) : ℝ) I = .F Y := by
@@ -144,10 +144,10 @@ theorem map_negStep_eq_box_indexElement {K : Type} [Field K] {W : EquivariantMod
   have hEmptyPath := W.embed_add_relation on (PartitionPath.supported_zero (I := ∅)) (Finset.disjoint_empty_right I)
   rw [PartitionPath.add_zero2, (W.embed_negPair I).compatible_iff_inner_add_eq_zero] at hEmptyPath
   rw [← lift, W.lift 1 I _ on, one_smul, box_comm (W.F (.F _))]
-  exact (Orthogonal2.field_point_ext_of_base_change (W.embed_negPair I) hEmptyPath).symm
+  exact (PairingSumZero.box_add_cancel_of_orthogonal (W.embed_negPair I) hEmptyPath).symm
 
 variable {W : ResidueClosureModel p} (D : WeightedSupportSystem W)
-theorem F_one_eq {d : CoordSpace p} (hd : d ≠ 0) : (D.B all).F 1 d = partitionValue W (tripleForm p all d) :=
+theorem F_one_eq {d : CoordSpace p} (hd : d ≠ 0) : (D.B all).F 1 d = partitionValue W (coordLinearForm p all d) :=
   (D.link all 1 d (isAdmissibleWeight.const 1) hd).trans (D.one _ (nondegenerate_linear_form all hd))
 theorem reindex_smul_F_one (g : finitaryGL p) {d : CoordSpace p} (hd : d ≠ 0) : reindex2 g • (D.B all).F 1 d = (D.B all).F 1 (g.1 d) := by
   rw [F_one_eq D hd, F_one_eq D (by simpa using hd), smul_partitionElement _ (nondegenerate_linear_form all hd).1, rename_tripleForm_reindex]
@@ -157,8 +157,8 @@ theorem reindex_smul_H_one (g : finitaryGL p) {φ : CoordDual p} (hφ : IsAdmiss
     ((eventually_forall_ge_atTop.2 hφ.2).and (eventually_forall_ge_atTop.2 (hφ.dualAction g).2))).exists
   have reindex2 : Renaming (reindex2 g).1 (initialCoordSet p all n) := rho_renaming_of_supportedOn all hp.out.two_le hg
   have neg : NormalizedScaling.reindex2 g • indexElement W (initialCoordSet p all n) = indexElement W (initialCoordSet p all n) :=
-    (SignedDigitExpansion.neg_eq_of_agreeOff_eq (B := ⟨_, _⟩) (B' := .copySupport _) reindex2.move_coordinate_relations.2).trans (one_smul _ _)
-  have val : ∀ ω d, rename2 (NormalizedScaling.reindex2 g) (initialHyperplaneForms all n φ) ω d = tripleForm p all (g.1 d) ω := fun ω d =>
+    (CoordBlock.neg_eq_of_agreeOff_eq (B := ⟨_, _⟩) (B' := .ofFinset _) reindex2.move_coordinate_relations.2).trans (one_smul _ _)
+  have val : ∀ ω d, rename2 (NormalizedScaling.reindex2 g) (initialHyperplaneForms all n φ) ω d = coordLinearForm p all (g.1 d) ω := fun ω d =>
     congrFun (rename_tripleForm_reindex g d) ω
   rw [D.firstH all φ n h₁ hφ.1, D.firstH all _ n h₂ (hφ.dualAction g).1, smul_box2, neg, smul_partitionElement _ ⟨_, initialHyperplaneForms_dependsOn all φ⟩]
   refine congrArg (· ⊞₂ _) (partitionElement_eq_of_refines (fun ω ω' h => funext fun d => ?_) fun ω ω' h => funext fun d => ?_)
@@ -168,12 +168,12 @@ theorem reindex_smul_H_one (g : finitaryGL p) {φ : CoordDual p} (hφ : IsAdmiss
     rwa [val, val, LinearEquiv.apply_symm_apply] at this
 
 structure LocallyTransportedFamily (i : ℕ) (y : (ℕ ↪ ℕ) → W.M.F) : Prop where
-  scaledPartitionFamily : ∃ x : PartitionPath CoordSlot, x.Adapted2 (initialCoordSet p all i) ∧ W.F x = y all
-  carry : ∀ u u' (c : MapsIntegerSteps i u u'), reindex2 (c.coordinateFamily p) • y u = y u'
+  exists_adapted_all : ∃ x : PartitionPath CoordSlot, x.AdaptedTo (initialCoordSet p all i) ∧ W.F x = y all
+  carry : ∀ u u' (c : FinitaryPrefixTransport i u u'), reindex2 (c.toFinitaryGL p) • y u = y u'
 theorem LocallyTransportedFamily.exists_adapted_representative {y : (ℕ ↪ ℕ) → W.M.F} (h : LocallyTransportedFamily i y) (u : ℕ ↪ ℕ) :
-    ∃ x : PartitionPath CoordSlot, x.Adapted2 (initialCoordSet p u i) ∧ W.F x = y u := by
-  obtain ⟨x, on, hx⟩ := h.scaledPartitionFamily
-  obtain ⟨c⟩ := MapsIntegerSteps.nonempty2 i all u
+    ∃ x : PartitionPath CoordSlot, x.AdaptedTo (initialCoordSet p u i) ∧ W.F x = y u := by
+  obtain ⟨x, on, hx⟩ := h.exists_adapted_all
+  obtain ⟨c⟩ := FinitaryPrefixTransport.nonempty2 i all u
   exact ⟨_, on.move c.move.1 c.move.2, by rw [← smul_F_of_adapted _ ⟨_, on⟩, hx, h.carry]⟩
 
 theorem eventually_locally_transported_F {d : CoordSpace p} (hd : d ≠ 0) : ∀ᶠ i in atTop, LocallyTransportedFamily i fun u => (D.B all).F 1 (embedVector u d) := by

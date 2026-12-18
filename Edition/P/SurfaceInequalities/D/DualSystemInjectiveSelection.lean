@@ -22,17 +22,17 @@ theorem valuation_le_of_mem_integral_span (ρ : F →ₗ[Ω] Ω) {t : ℝ≥0} {
     (fun _ _ hc h => by simpa using (mul_le_of_le_one_left' hc).trans h) h
 
 theorem exists_injective_selection_of_dual (hMinorDom : ProductMinorDominates) {S : NodalConfiguration L} {M : GaussianRayAgreement Ω F S} {E : Finset S.ComponentPlace} {l : ℕ → S.ComponentPlace → F →ₗ[Ω] Ω}
-    {c : S.ComponentPlace → Ω} {g : ℕ → S.ComponentPlace → F} (h : ResidueFunctionalData X b M E l c g) (hb : linearCombinations (valuationReal b) (forall_mem_countable X b 32) ⊆ forall_mem_countable X b 32)
-    (hp : setProduct (forall_mem_countable X b 2) (forall_mem_countable X b 30) ⊆ forall_mem_countable X b 32) (c1 : ∀ β ∈ E, b (c β) < 1) {γ ν : ℕ}
+    {c : S.ComponentPlace → Ω} {g : ℕ → S.ComponentPlace → F} (h : ResidueFunctionalData X b M E l c g) (hb : linearCombinations (valuationReal b) (gaussSupNormUnitBall X b 32) ⊆ gaussSupNormUnitBall X b 32)
+    (hp : setProduct (gaussSupNormUnitBall X b 2) (gaussSupNormUnitBall X b 30) ⊆ gaussSupNormUnitBall X b 32) (c1 : ∀ β ∈ E, b (c β) < 1) {γ ν : ℕ}
     (G : ∀ w, Fin (dim γ w) → F) (q κ μ : Ω) (m : ℕ → ℕ) (ρ : Fin ν → F →ₗ[Ω] Ω) (e : Fin ν → Fin (dim γ 32))
     (hν : ν ≤ dim γ 2) (hKappaLe19 : b κ ≤ 1) (μ1 : b μ ≤ 1) (hm : ∀ i, 0 < m i) (hq : b q < b κ ^ (4 * dim γ 2 + 5) * b μ ^ 2)
-    (sc : ∀ w ∈ ({2, 7, 17, 30, 32} : Finset ℕ), (∀ j, κ • G w j ∈ forall_mem_countable X b w) ∧
-      ∀ f ∈ forall_mem_countable X b w, κ • f ∈ linearCombinations (valuationReal b) (.range (G w)))
+    (sc : ∀ w ∈ ({2, 7, 17, 30, 32} : Finset ℕ), (∀ j, κ • G w j ∈ gaussSupNormUnitBall X b w) ∧
+      ∀ f ∈ gaussSupNormUnitBall X b w, κ • f ∈ linearCombinations (valuationReal b) (.range (G w)))
     (hDual18 : ∀ i j, ρ i (G 32 j) = if j = e i then 1 else 0) (he : Function.Injective e)
     (r2 : ∀ i j j' k, b (κ * ρ i ((G 7 j * X.D (G 7 j') - G 7 j' * X.D (G 7 j)) * G 17 k)) ≤ b q ^ m i)
     (hTailLe : ∀ i (j : Fin (dim γ 2)) k, ν ≤ j → b (κ * ρ i (G 2 j * G 30 k)) ≤ b q)
-    (sp : ∀ f ∈ forall_mem_countable X b 32, (∀ β ∈ E, inBranchIdeal M β (f * M.gen X β ^ 32)) →
-      μ ^ 2 • f ∈ linearCombinations (valuationReal b) (setProduct (wronskianSet X b) (forall_mem_countable X b 17))) :
+    (sp : ∀ f ∈ gaussSupNormUnitBall X b 32, (∀ β ∈ E, inBranchIdeal M β (f * M.gen X β ^ 32)) →
+      μ ^ 2 • f ∈ linearCombinations (valuationReal b) (setProduct (wronskianSet X b) (gaussSupNormUnitBall X b 17))) :
     ∃ σ : Fin ν → S.ComponentPlace, Function.Injective σ ∧
       (∀ i, σ i ∈ E ∧ b κ ^ (4 * dim γ 2 + 5) * b μ ^ 2 * b (c (σ i)) ≤ b q ^ m i) ∧
       ∀ β ∈ E, β ∉ Set.range σ → ∃ j : Fin (dim γ 2), ν ≤ j ∧ b κ ^ (2 * dim γ 2) ≤ b (l 2 β (κ • G 2 j)) := by
@@ -47,7 +47,7 @@ theorem exists_injective_selection_of_dual (hMinorDom : ProductMinorDominates) {
   have g2 := fun β hβ => h.dual β hβ 2 le_rfl
   have hDual8 := fun β hβ => h.dual β hβ 30 (by norm_num)
   have hDual32 := fun β hβ => h.dual β hβ 32 (by norm_num)
-  have w : ∀ f ∈ forall_mem_countable X b 32, (∀ β ∈ E, inBranchIdeal M β (f * M.gen X β ^ 32)) → ∀ i,
+  have w : ∀ f ∈ gaussSupNormUnitBall X b 32, (∀ β ∈ E, inBranchIdeal M β (f * M.gen X β ^ 32)) → ∀ i,
       b (κ ^ 4 * μ ^ 2 * ρ i f) ≤ b q ^ m i := fun f f1 f2 i => by
     have := valuation_le_of_mem_integral_span (b := b) (κ ^ 4 • ρ i) (t := b q ^ m i) (by
       rintro _ ⟨_, ⟨x, hx, y, hy, rfl⟩, z, hz, rfl⟩

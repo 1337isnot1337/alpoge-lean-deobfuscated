@@ -9,15 +9,15 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex Finset PureShimura2.L
-open hPowDiv2 (hPolar derivation_div_self_sub rho2 ModelDimensionFormula NumericalBounds)
+open SubdataAndModularForms (hPolar domainSeparation rho2 ModelDimensionFormula NumericalBounds)
 open EntrywiseAnalyticAt (tensor2)
 open NormedSpace (exp)
 
-theorem exists_nearby_unique_adjoint_zero (D : Datum2) : ∀ x ∈ D.X, ∀ v, (400 : ℕ) * derivation_div_self_sub D x v ≤ 1 → ∃ x' ∈ D.X, derivation_div_self_sub D x x' ≤ (400 : ℕ) * derivation_div_self_sub D x v ∧
+theorem exists_nearby_unique_adjoint_zero (D : Datum2) : ∀ x ∈ D.X, ∀ v, (400 : ℕ) * domainSeparation D x v ≤ 1 → ∃ x' ∈ D.X, domainSeparation D x x' ≤ (400 : ℕ) * domainSeparation D x v ∧
     (∀ y ∈ D.X, ad D.L ℝ v *ᵥ y = 0 ↔ y = x') ∧ ∀ w, ad D.L ℝ v *ᵥ w = 0 → ad D.L ℝ x' *ᵥ w = 0 := fun x hx v hvKernel => (by
   have h := mem_periods_of_mem_domain hx
   obtain ⟨N, m⟩ := exists_plane_norm h
-  have e : ∀ v, derivation_div_self_sub D x v = N (v - x) ^ 2 := fun v => (m.sq _).symm
+  have e : ∀ v, domainSeparation D x v = N (v - x) ^ 2 := fun v => (m.sq _).symm
   have hNormSubNonneg := apply_nonneg N (v - x)
   have η : N (v - x) ≤ 1 / 20 := le_of_sq_le_sq_nonneg4 (by rw [e] at hvKernel; push_cast at hvKernel; linarith)
   have H : ∀ z ∈ D.X, -(z ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v) ≤ -(x ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v) → N (z - x) ≤ 3 * N (v - x) := fun z hz l => by

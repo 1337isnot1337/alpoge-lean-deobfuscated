@@ -113,7 +113,7 @@ theorem dvd_of_map_dvd {σ : Type} {f p : MvPolynomial σ K} (hf : f ≠ 0)
   have hf' : MvPolynomial.map (algebraMap K AlgNumbers) f ≠ 0 := fun h0 => hf (hinj (h0.trans (map_zero _).symm))
   have hfix : ∀ m, Q.coeff m ∈ K := by
     intro m
-    have := Hypotheses.hTwoLeC.twoVarietyResultProof ℚ
+    have := Hypotheses.GaloisActionOnAlgIntegers.twoVarietyResultProof ℚ
     rw [← InfiniteGalois.fixedField_fixingSubgroup K, IntermediateField.mem_fixedField_iff]
     intro γ hγ
     let g : absoluteGaloisGroup K := ⟨γ.toRingEquiv, (IntermediateField.mem_fixingSubgroup_iff _ _).1 hγ⟩
@@ -180,7 +180,7 @@ theorem elliptic_projective_data (hprime : Prime (W.baseChange AlgNumbers).polyn
 
 theorem dim_eq_one_of_equiv_elliptic (A : AbelianVariety3 K) (θ : Hypotheses.GeometricPoint2 A ≃+ (W.baseChange AlgNumbers).Point)
     (hTorsionCard2 : Nat.card {P : (W.baseChange AlgNumbers).Point // 2 • P = 0} = 4) : Hypotheses.dim A = 1 := by
-  have h2 := (Torsion5.convolveMatrix K A 2 two_ne_zero).2
+  have h2 := (Torsion5.geometric_divisibility_and_torsion K A 2 two_ne_zero).2
   have hcard : Nat.card (nsmulAddMonoidHom (α := Hypotheses.GeometricPoint2 A) 2).ker =
       Nat.card {P : (W.baseChange AlgNumbers).Point // 2 • P = 0} := by
     refine Nat.card_congr (θ.toEquiv.subtypeEquiv fun P => ?_)

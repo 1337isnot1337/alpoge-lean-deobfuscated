@@ -21,9 +21,9 @@ theorem character_log_prime_sum_extension (hB : galoisShareKernelHypothesis) {N 
     ∃ G : ℂ → ℂ, DifferentiableOn ℂ G {w : ℂ | 1 / 2 < w.re} ∧ ∀ w : ℂ, 1 < w.re →
       G w = ∑' p : Nat.Primes, (χ (p : ℕ) * (Real.log p : ℂ)) * (p : ℂ) ^ (-w) := by
   obtain ⟨G, hG, hCyclotomicSpec⟩ := weighted_share_sum_sub_pole_extension (CyclotomicField N ℚ)
-    (hB (CyclotomicField N ℚ)) (logInner_congr_of_prod_eq N χ)
+    (hB (CyclotomicField N ℚ)) (dirichletValueOnGalois N χ)
   set f₁ : ℕ → ℂ := fun n =>
-    (∑ c, logInner_congr_of_prod_eq N χ c * (frobeniusShare (CyclotomicField N ℚ) c n : ℂ)) * (Real.log n : ℂ)
+    (∑ c, dirichletValueOnGalois N χ c * (frobeniusShare (CyclotomicField N ℚ) c n : ℂ)) * (Real.log n : ℂ)
     with hf₁
   set f₂ : ℕ → ℂ := fun n => χ n * (Real.log n : ℂ) with hf₂
   set g : ℕ → ℂ := fun n => f₁ n - f₂ n with hg

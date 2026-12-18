@@ -15,17 +15,17 @@ namespace ArithmeticCore.V.SchemeSetting2
 
 open MvPolynomial
 
-namespace SearchProcedure2
+namespace SignedPolynomialCode
 
-private lemma val_cons {R : Type} [CommRing R] (x : ℕ → R) (m : Bool × List ℕ) (p : SearchProcedure2) :
+private lemma val_cons {R : Type} [CommRing R] (x : ℕ → R) (m : Bool × List ℕ) (p : SignedPolynomialCode) :
     val x (m :: p) = (if m.1 then -1 else 1) * (m.2.map x).prod + val x p := by
   simp [val]
 
-private lemma val_append {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchProcedure2) :
+private lemma val_append {R : Type} [CommRing R] (x : ℕ → R) (p q : SignedPolynomialCode) :
     val x (p ++ q) = val x p + val x q := by
   simp [val]
 
-private lemma val_flip_signs {R : Type} [CommRing R] (x : ℕ → R) (q : SearchProcedure2) :
+private lemma val_flip_signs {R : Type} [CommRing R] (x : ℕ → R) (q : SignedPolynomialCode) :
     val x (q.map fun m => (!m.1, m.2)) = -val x q := by
   induction q with
   | nil => simp [val]
@@ -33,12 +33,12 @@ private lemma val_flip_signs {R : Type} [CommRing R] (x : ℕ → R) (q : Search
     rw [List.map_cons, val_cons, val_cons, ih]
     cases m.1 <;> simp <;> ring
 
-private lemma val_sub9 {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchProcedure2) :
+private lemma val_sub9 {R : Type} [CommRing R] (x : ℕ → R) (p q : SignedPolynomialCode) :
     val x (p.sub2 q) = val x p - val x q := by
   rw [sub2, val_append, val_flip_signs, sub_eq_add_neg]
 
 private lemma val_map_mul_monomial {R : Type} [CommRing R] (x : ℕ → R) (m : Bool × List ℕ)
-    (q : SearchProcedure2) :
+    (q : SignedPolynomialCode) :
     val x (q.map fun m' => (xor m.1 m'.1, m.2 ++ m'.2)) =
       (if m.1 then -1 else 1) * (m.2.map x).prod * val x q := by
   induction q with
@@ -47,7 +47,7 @@ private lemma val_map_mul_monomial {R : Type} [CommRing R] (x : ℕ → R) (m : 
     rw [List.map_cons, val_cons, val_cons, ih, List.map_append, List.prod_append]
     cases m.1 <;> cases m'.1 <;> simp <;> ring
 
-private lemma val_mul20 {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchProcedure2) :
+private lemma val_mul20 {R : Type} [CommRing R] (x : ℕ → R) (p q : SignedPolynomialCode) :
     val x (p.mul q) = val x p * val x q := by
   induction p with
   | nil => simp [mul, val]
@@ -57,7 +57,7 @@ private lemma val_mul20 {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchPro
     rw [h, val_append, val_map_mul_monomial, ih, val_cons]
     ring
 
-private lemma val_eq_aeval_val_X {R : Type} [CommRing R] (x : ℕ → R) (p : SearchProcedure2) :
+private lemma val_eq_aeval_val_X {R : Type} [CommRing R] (x : ℕ → R) (p : SignedPolynomialCode) :
     val x p = aeval x (val (X : ℕ → MvPolynomial ℕ ℤ) p) := by
   induction p with
   | nil => simp [val]
@@ -90,7 +90,7 @@ private lemma pderiv_prod_X_eq_count_mul_erase (l : ℕ) (t : List ℕ) :
       ring
 
 
-private lemma val_pderiv (l : ℕ) (p : SearchProcedure2) :
+private lemma val_pderiv (l : ℕ) (p : SignedPolynomialCode) :
     val (X : ℕ → MvPolynomial ℕ ℤ) (p.partialDerivative l) = pderiv l (val X p) := by
   induction p with
   | nil => simp [partialDerivative, val]
@@ -111,7 +111,7 @@ private lemma prod_map_variables_eq_monomial (l : List ℕ) :
     rw [List.map_cons, List.prod_cons, ih, ← Multiset.cons_coe, ← Multiset.singleton_add,
       Multiset.toFinsupp_add, Multiset.toFinsupp_singleton, X, monomial_mul_monomial, one_mul]
 
-private lemma coeff_val_eq_count_sub_count (s : ℕ →₀ ℕ) (p : SearchProcedure2) :
+private lemma coeff_val_eq_count_sub_count (s : ℕ →₀ ℕ) (p : SignedPolynomialCode) :
     (val (X : ℕ → MvPolynomial ℕ ℤ) p).coeff s =
       (p.countP fun m => !m.1 && decide (Multiset.toFinsupp (m.2 : Multiset ℕ) = s) : ℤ) -
         (p.countP fun m => m.1 && decide (Multiset.toFinsupp (m.2 : Multiset ℕ) = s) : ℤ) := by
@@ -129,7 +129,7 @@ private lemma is_perm_eq_decide_exponents_eq (a b : List ℕ) :
   rw [Bool.eq_iff_iff, List.isPerm_iff, decide_eq_true_iff, EmbeddingLike.apply_eq_iff_eq,
     Multiset.coe_eq_coe]
 
-private lemma is_zero_iff_val_X_eq_zero (p : SearchProcedure2) :
+private lemma is_zero_iff_val_X_eq_zero (p : SignedPolynomialCode) :
     p.isZero2 = true ↔ val (X : ℕ → MvPolynomial ℕ ℤ) p = 0 := by
   simp only [isZero2, List.all_eq_true, beq_iff_eq, is_perm_eq_decide_exponents_eq]
   constructor
@@ -154,14 +154,14 @@ private lemma is_zero_iff_val_X_eq_zero (p : SearchProcedure2) :
     simp only [AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at h
     omega
 
-private lemma val_flat_map {α : Type} (g : α → SearchProcedure2) (l : List α) :
+private lemma val_flat_map {α : Type} (g : α → SignedPolynomialCode) (l : List α) :
     val (X : ℕ → MvPolynomial ℕ ℤ) (l.flatMap g) = (l.map fun a => val X (g a)).sum := by
   induction l with
   | nil => simp [val]
   | cons a l ih => rw [List.flatMap_cons, val_append, ih, List.map_cons, List.sum_cons]
 
 private lemma exists_representation_with_length_support (f : MvPolynomial ℕ ℤ) :
-    ∃ r : SearchProcedure2, val X r = f ∧ r.length = ∑ m ∈ f.support, (f.coeff m).natAbs ∧
+    ∃ r : SignedPolynomialCode, val X r = f ∧ r.length = ∑ m ∈ f.support, (f.coeff m).natAbs ∧
       ∀ m ∈ r, (m.2 : Multiset ℕ).toFinsupp ∈ f.support := by
   refine ⟨f.support.toList.flatMap fun s =>
     List.replicate (f.coeff s).natAbs (decide (f.coeff s < 0), (Finsupp.toMultiset s).toList),
@@ -181,13 +181,13 @@ private lemma exists_representation_with_length_support (f : MvPolynomial ℕ �
     obtain ⟨s, hs, _, rfl⟩ := hm
     simpa using hs
 
-end SearchProcedure2
+end SignedPolynomialCode
 
 theorem signed_polynomial_correctness : SignedPolynomialCorrectness := by
   intro p q
-  exact ⟨SearchProcedure2.val_append X p q, SearchProcedure2.val_sub9 X p q, SearchProcedure2.val_mul20 X p q,
-    fun l => SearchProcedure2.val_pderiv l p, SearchProcedure2.is_zero_iff_val_X_eq_zero p, fun R _ x =>
-        SearchProcedure2.val_eq_aeval_val_X x p,
-    SearchProcedure2.exists_representation_with_length_support⟩
+  exact ⟨SignedPolynomialCode.val_append X p q, SignedPolynomialCode.val_sub9 X p q, SignedPolynomialCode.val_mul20 X p q,
+    fun l => SignedPolynomialCode.val_pderiv l p, SignedPolynomialCode.is_zero_iff_val_X_eq_zero p, fun R _ x =>
+        SignedPolynomialCode.val_eq_aeval_val_X x p,
+    SignedPolynomialCode.exists_representation_with_length_support⟩
 
 end ArithmeticCore.V.SchemeSetting2

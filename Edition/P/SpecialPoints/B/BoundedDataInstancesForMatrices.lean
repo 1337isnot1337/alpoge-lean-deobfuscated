@@ -23,7 +23,7 @@ theorem upperBound_of_finite_family {j : ℕ} {α : Type 1} [HasSizeBound2 α] {
     [h : ∀ a, Control (S.conj2 (Condition a)) (Condition (c a)) j] : ExponentVector S (Nat.add j i) Condition fun z => z ∈ upperBounds (c '' s) :=
   .intro (f.toFinset.sup c) (b := ⟨fun R t => Finset.sup_le fun a m => ((h a).le _ ⟨S.mono t (le_ack_iterate2 i R),
     (b a (f.mem_toFinset.1 m)).le R t⟩).trans (port_index_add2 j i R).ge⟩) fun _ ⟨_, m, e⟩ => e ▸ Finset.le_sup (f.mem_toFinset.2 m)
-theorem stageChoice {k : ℕ} {β : Type 1} {F : β → KernelTestBounds} {P : β → Prop} (j : ℕ) (o : ∃ c, P c) (h : ∀ R, ContainsSpecialLinear2 R → S.p R → ∃ c, (F c).p (A j R) ∧ P c)
+theorem stageChoice {k : ℕ} {β : Type 1} {F : β → KernelTestBounds} {P : β → Prop} (j : ℕ) (o : ∃ c, P c) (h : ∀ R, ScaleAtLeast65536 R → S.p R → ∃ c, (F c).p (A j R) ∧ P c)
     [Le (Nat.add j 2) k] : ExponentVector S k F P :=
   .of_dist_le2 o fun R s => (h _ (bigCell_decomposition_of_unit_lead R) (S.mono s (le_ack_iterate2 2 R))).imp fun c h => ⟨(F c).mono h.1 ((iterate_le_shifted_bound j R).trans (monotone_A Le.le le_rfl)), h.2⟩
 omit [TenVarPoly] in

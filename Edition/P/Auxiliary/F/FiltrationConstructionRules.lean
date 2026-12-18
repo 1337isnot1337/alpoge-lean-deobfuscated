@@ -1,7 +1,7 @@
 /- Reading edition
-Verifies filtration axioms for elementary step functions, translations, positive
-dilations, discretizations, bounded maps, lattice operations, truncations, convolution
-sums and monotone level sets.
+Shows IsFiltration via tail/reparametrization criteria for step functions (sups with
+join ⊤), shifts, positive dilations, δ>0 discretizations, ⊔, ⊓, truncations, sums,
+monotone ⊤/⊥-preserving val-Lipschitz maps, and linearly bounded monotone level sets.
 -/
 
 module
@@ -93,13 +93,13 @@ theorem valid_discretize {δ : ℝ} (θ : ℝ) (hδ : 0 < δ) (x : Filtration2 L
     linarith [down (-a)]
 
 theorem valid_map_bounded {L' : Type*} [CompleteValuedLattice L'] {f : L → L'} (hf : Monotone f) {C : ℝ}
-    (hWitness : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ C * (val a - val b)) (ht : f ⊤ = ⊤) (hb : f ⊥ = ⊥) (x : Filtration2 L) :
+    (hValLip : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ C * (val a - val b)) (ht : f ⊤ = ⊤) (hb : f ⊥ = ⊥) (x : Filtration2 L) :
     IsFiltration fun a => f (x.step a) := by
   refine is_filtration_of_tail_bounds (hf.comp_antitone x.anti) (fun a => ?_) ((has_vanishing_tail_val_step x).const_mul2 C)
     ((has_vanishing_tail_mass_sub_val x).const_mul2 C) (.of_forall fun a => ?_) (.of_forall fun a => ?_)
-  · rw [step_eq_iInf_subtype x a, map_iInf_directed hf hWitness (directed_ge_steps_below x a), iInf_subtype']
-  · simpa only [hb, val_bot, sub_zero] using hWitness (x.step a) ⊥ bot_le
-  · simpa only [ht, mass2] using hWitness ⊤ (x.step (-a)) le_top
+  · rw [step_eq_iInf_subtype x a, map_iInf_directed hf hValLip (directed_ge_steps_below x a), iInf_subtype']
+  · simpa only [hb, val_bot, sub_zero] using hValLip (x.step a) ⊥ bot_le
+  · simpa only [ht, mass2] using hValLip ⊤ (x.step (-a)) le_top
 
 theorem valid_sup (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊔ y.step a := by
   refine is_filtration_of_tail_bounds (x.anti.sup y.anti) (fun a => ?_) ((has_vanishing_tail_val_step x).add
@@ -117,20 +117,20 @@ theorem valid_inf (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊓ y.s
   refine is_filtration_of_tail_bounds (x.anti.inf y.anti) (fun a => ?_) (has_vanishing_tail_val_step x)
       ((has_vanishing_tail_mass_sub_val x).add (has_vanishing_tail_mass_sub_val y))
     (.of_forall fun a => val_mono inf_le_left) (.of_forall fun a => ?_)
-  · exact le_inf (le_pointInsertion x fun b hb => iInf₂_le_of_le b hb inf_le_left)
-      (le_pointInsertion y fun b hb => iInf₂_le_of_le b hb inf_le_right)
+  · exact le_inf (le_step_of_Iio x fun b hb => iInf₂_le_of_le b hb inf_le_left)
+      (le_step_of_Iio y fun b hb => iInf₂_le_of_le b hb inf_le_right)
   · linarith [val_sup_add_val_inf2 (x.step (-a)) (y.step (-a)), val_le_total (x.step (-a) ⊔ y.step (-a))]
 
 theorem valid_truncate (A : ℝ) (x : Filtration2 L) :
     IsFiltration fun a => if a ≤ -A then ⊤ else if a ≤ A then x.step a else ⊥ := by
-  convert valid_sup (.of_dist_le2 _ (valid_const (-A))) (.of_dist_le2 _ (valid_inf x (.of_dist_le2 _ (valid_const A)))) using 2 with a
+  convert valid_sup (.ofIsFiltration _ (valid_const (-A))) (.ofIsFiltration _ (valid_inf x (.ofIsFiltration _ (valid_const A)))) using 2 with a
   dsimp only
   split_ifs <;> simp
 
 theorem valid_sum (x y : Filtration2 L) :
     IsFiltration fun c => ⨅ c' ∈ Iio c, ⨆ a, x.step a ⊓ y.step (c' - a) := by
   refine is_filtration_of_scaled_bounds (fun a b h => biInf_mono fun c hc => lt_of_lt_of_le hc h) (fun c => ?_)
-    (.of_dist_le2 _ (valid_sup x y)) (.of_dist_le2 _ (valid_inf x y)) four_pos ?_ ?_
+    (.ofIsFiltration _ (valid_sup x y)) (.ofIsFiltration _ (valid_inf x y)) four_pos ?_ ?_
   · refine le_iInf₂ fun c' hc' => ?_
     obtain ⟨b, hb, hbc⟩ := exists_between (mem_Iio.1 hc')
     exact iInf₂_le_of_le b hbc (iInf₂_le c' hb)
@@ -159,7 +159,7 @@ theorem left_inf_bound_level_sets {φ : ℝ → ℝ} (mono : Monotone φ) (x : F
   by_cases bdd : BddBelow {b | a ≤ φ b}
   · have hInfIsGLB := isGLB_csInf ne bdd
     rcases le_or_gt a (φ (sInf {b | a ≤ φ b})) with h | h
-    · refine le_iSup₂_of_le _ h (le_pointInsertion x fun b hb => hInfSupLeStep (not_le.1 fun hab => hb.not_ge (hInfIsGLB.1 hab)))
+    · refine le_iSup₂_of_le _ h (le_step_of_Iio x fun b hb => hInfSupLeStep (not_le.1 fun hab => hb.not_ge (hInfIsGLB.1 hab)))
     · refine (below h).trans (biSup_mono fun b hb => ?_)
       obtain ⟨c, hc, hcb⟩ := (isGLB_lt_iff hInfIsGLB).1 hb
       exact le_trans hc (mono hcb.le)
@@ -169,10 +169,10 @@ theorem left_inf_bound_level_sets {φ : ℝ → ℝ} (mono : Monotone φ) (x : F
     obtain ⟨c, hc, hcb⟩ := not_bddBelow_iff.1 bdd b
     exact le_iSup₂_of_le c hc (x.anti hcb.le)
 
-theorem levelSets_lp {φ : ℝ → ℝ} (mono : Monotone φ) {C : ℝ} (card_weightLevel_sqrt_growth : ∀ a,
+theorem valid_comp {φ : ℝ → ℝ} (mono : Monotone φ) {C : ℝ} (hLinearGrowth : ∀ a,
     |φ a| ≤ C * (1 + |a|)) (x : Filtration2 L) :
     IsFiltration fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b := by
-  have hC : 0 ≤ C := by simpa using (abs_nonneg _).trans (card_weightLevel_sqrt_growth 0)
+  have hC : 0 ≤ C := by simpa using (abs_nonneg _).trans (hLinearGrowth 0)
   have hk : 0 < 2 * C + 1 := by linarith
   have small : ∀ᶠ a in atTop, |φ (a / (2 * C + 1))| < a ∧ |φ (-(a / (2 * C + 1)))| < a := by
     filter_upwards [eventually_gt_atTop (2 * C)] with a ha
@@ -180,7 +180,7 @@ theorem levelSets_lp {φ : ℝ → ℝ} (mono : Monotone φ) {C : ℝ} (card_wei
     have hScaledRatioLtA : C * (1 + a / (2 * C + 1)) < a := by
       have : (2 * C + 1) * (a / (2 * C + 1)) = a := mul_div_cancel₀ a hk.ne'
       linarith
-    refine ⟨(card_weightLevel_sqrt_growth _).trans_lt ?_, (card_weightLevel_sqrt_growth _).trans_lt ?_⟩
+    refine ⟨(hLinearGrowth _).trans_lt ?_, (hLinearGrowth _).trans_lt ?_⟩
     · rwa [abs_of_nonneg pos]
     · rwa [abs_neg, abs_of_nonneg pos]
   refine is_filtration_of_scaled_bounds (fun a b h => biSup_mono fun c hc => h.trans hc) (left_inf_bound_level_sets mono x) x x hk ?_ ?_

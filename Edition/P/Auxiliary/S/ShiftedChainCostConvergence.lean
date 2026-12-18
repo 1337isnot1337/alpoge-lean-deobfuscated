@@ -21,8 +21,8 @@ open SubmoduleModel SubmoduleModel.Sub
 variable {ρ : Type} [Fintype ρ] [DecidableEq ρ] {n : ℕ}
 
 def rankStructure (x : ρ → PartitionPath CoordSlot) (b : ρ → ℝ) (v : Matrix ρ (Fin n) ℤ) (ξ ϑ : ℝ) :
-    Scheme2 CoordSlot ρ (ρ ⊕ Fin n) :=
-  ⟨Matrix.fromCols 1 v, Sum.elim (fun j => (x j).scale_transfer_props ξ) fun _ => PartitionPath.topPath, importedMixedShimuraHeightsProof n b ξ ϑ⟩
+    PathScheme CoordSlot ρ (ρ ⊕ Fin n) :=
+  ⟨Matrix.fromCols 1 v, Sum.elim (fun j => (x j).rescaleTime ξ) fun _ => PartitionPath.zeroPath, extendedShifts n b ξ ϑ⟩
 
 def expNNReal (t : ℝ) : ℝ≥0 := ⟨Real.exp t, (Real.exp_pos t).le⟩
 
@@ -37,12 +37,12 @@ private theorem rel_joinShiftedUnit_left_eq {T : Closed2} {ι : Type} [Fintype �
     T.rel (T.joinShiftedUnit φ A) (T.joinShiftedUnit φ B) = T.rel A (T.joinShiftedUnit φ B) := by
   rw [Closed2.joinShiftedUnit, sup_comm]
   exact T.toMeasuredSystem.rel_sup_eq_right_of_le (le_sup_right : _ ≤ B ⊔ _) A
-variable {Z : Full2} {x : ρ → PartitionPath CoordSlot} (hx : ∀ j, (x j).IsAdapted2) {b : ρ → ℝ} {v : Matrix ρ (Fin n) ℤ}
+variable {Z : Full2} {x : ρ → PartitionPath CoordSlot} (hx : ∀ j, (x j).IsFinitelyAdapted) {b : ρ → ℝ} {v : Matrix ρ (Fin n) ℤ}
   {S : ℕ → Z.M.Sub ρ} (h : ColumnChain (fun j => Z.F (x j)) b v S) {ϑ : ℝ} (hTheta13 : 0 < ϑ)
 
 omit [Fintype ρ] in
 include hx in
-theorem scaledScheme_isStandard (t : ℝ) : (rankStructure x b v (Real.exp t) ϑ).IsStandard PartitionPath.IsAdapted2 := by
+theorem scaledScheme_isStandard (t : ℝ) : (rankStructure x b v (Real.exp t) ϑ).IsStandard PartitionPath.IsFinitelyAdapted := by
   refine ⟨?_, fromCols_one_has_basis_columns v⟩
   rintro (j | i)
   · exact chainClosure_reachable.scale (hx j) (Real.exp_pos t)
@@ -86,15 +86,15 @@ theorem tendsto_shiftedChainCost : Tendsto (shiftedChainCost D v S) atTop
     (mapVector_mem _ base_pow_mem_closed))).congr fun φ => rel_joinShiftedUnit_left_eq φ _ _
 include hx h in
 theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
-    D.R.T.rel ((span_bounded_elements_eq_top (rankStructure x b v (Real.exp t) ϑ).v fun i =>
+    D.R.T.rel ((columnImageSpan (rankStructure x b v (Real.exp t) ϑ).v fun i =>
         D.R.T.scale2 (-(rankStructure x b v (Real.exp t) ϑ).β i)
         (D.R.U ((rankStructure x b v (Real.exp t) ϑ).x i))) ⊓ D.R.T.o.pow ρ)
       (low (D.placeEmbedding.placeImage (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ) ≤
         localApproxError D x b (ϑ * (n + 1)) t := by
   have ho : D.R.T.o ∈ D.R.T.C Unit := base_pow_mem_closed
-  set A₁ := span_bounded_elements_eq_top (1 : Matrix ρ ρ ℤ) fun j =>
-    D.R.T.scale2 (Real.exp t * b j) (D.R.U ((x j).scale_transfer_props (Real.exp t))) with hA₁
-  set A₂ := span_bounded_elements_eq_top v fun i : Fin n => D.R.T.scale2 (ϑ * ((i : ℕ) + 1)) D.R.T.o with hA₂
+  set A₁ := columnImageSpan (1 : Matrix ρ ρ ℤ) fun j =>
+    D.R.T.scale2 (Real.exp t * b j) (D.R.U ((x j).rescaleTime (Real.exp t))) with hA₁
+  set A₂ := columnImageSpan v fun i : Fin n => D.R.T.scale2 (ϑ * ((i : ℕ) + 1)) D.R.T.o with hA₂
   set L := low (D.placeEmbedding.placeImage (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ
   have hALePow : A₂ ≤ D.R.T.o.pow ρ := le_of_component_bounds fun i => (mapVector_le_pow _ _).trans
     ((Closed2.shift_pow _ ho).symm.le.trans (D.R.T.pow_le_pow_of_le _ (by positivity) _ Closed2.base_pow_mem_closed))
@@ -104,12 +104,12 @@ theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
   calc _ = D.R.T.rel ((A₁ ⊔ A₂) ⊓ D.R.T.o.pow ρ) L := by
         congr 2
         refine (columnSpan_fromCols _ _ _).trans ?_
-        simp only [hA₁, hA₂, rankStructure, importedMixedShimuraHeightsProof, Sum.elim_inl, Sum.elim_inr, neg_neg, D.R.U_zero]
+        simp only [hA₁, hA₂, rankStructure, extendedShifts, Sum.elim_inl, Sum.elim_inr, neg_neg, D.R.U_zero]
     _ ≤ D.R.T.rel (A₁ ⊓ D.R.T.o.pow ρ) L + D.R.T.rel A₂ L :=
         (D.R.T.toMeasuredSystem.rel_mono_left (le_of_eq (by
           rw [sup_comm A₁ A₂, sup_inf_assoc_of_le A₁ hALePow, sup_comm])) _).trans
           (rel_sup_le_add2 _ _ _ _)
-    _ = D.R.T.rel (span_bounded_elements_eq_top 1 fun j => D.R.truncatedScaledSub (x j) (b j) t) L := by
+    _ = D.R.T.rel (columnImageSpan 1 fun j => D.R.truncatedScaledSub (x j) (b j) t) L := by
         rw [D.R.T.rel_eq_zero_of_le hALeL, add_zero, hA₁, columnSpan_one_inf_pow]
         rfl
     _ ≤ _ := (rel_columnSpan_le_sum _ _ _ _).trans (Finset.sum_le_sum fun j _ => by
@@ -130,7 +130,7 @@ include hx h hTheta13 hℓ in
 theorem shiftedChainCost_le_gap_add_error (t : ℝ) : shiftedChainCost D v S ϑ ≤
     ENNReal.ofReal (Z.J (rankStructure x b v (Real.exp t) ϑ) - Z.Δ ℓ (rankStructure x b v (Real.exp t) ϑ)) +
       localApproxError D x b (ϑ * (n + 1)) t := by
-  have hs : (rankStructure x b v (Real.exp t) ϑ).IsStandard PartitionPath.IsAdapted2 := scaledScheme_isStandard hx t
+  have hs : (rankStructure x b v (Real.exp t) ϑ).IsStandard PartitionPath.IsFinitelyAdapted := scaledScheme_isStandard hx t
   obtain ⟨B, hBProp, hB⟩ := exists_tower_bound_with_rel_eq hℓ D hs
   rw [scaledScheme_filtrations_eq hx t] at hBProp
   have hLiftPure : ∀ k, D.R.T.isIntegralSaturated (D.placeEmbedding.placeImage (S k)) := fun k => (D.placeEmbedding.pure _).1
@@ -167,11 +167,11 @@ theorem exists_transportEntropy_bound (D : ∀ ℓ : Nat.Primes, Z.Local2 ℓ) (
     (tendsto_dim_step_sub_div_exp (Z.F (x j)) (b j) (c := ϑ * n + 1) (by positivity))).2 _
       (lt_add_of_pos_right _ hε))).exists
   set s := rankStructure x b v (Real.exp t) ϑ
-  have hs : s.IsStandard PartitionPath.IsAdapted2 := scaledScheme_isStandard hx t
-  obtain ⟨sh, w, hSh, hw, hStar⟩ := Z.model.transfer_prime_family_laws.star s hs (P.map (.subtype _))
+  have hs : s.IsStandard PartitionPath.IsFinitelyAdapted := scaledScheme_isStandard hx t
+  obtain ⟨sh, w, hSh, hw, hStar⟩ := Z.model.primeDefects.star s hs (P.map (.subtype _))
     (fun _ hℓ => (Finset.mem_map.1 hℓ).elim fun p hp => hp.2 ▸ p.2) (ε / 2) hε₂
   have hFromCols : ∀ β', integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n (fun j => Z.F (x j)) (expNNReal t))
-      (importedMixedShimuraHeightsProof n b (expNNReal t) ϑ) + ∑ i, sh i * (β' i - importedMixedShimuraHeightsProof n b (expNNReal t) ϑ i) ≤
+      (extendedShifts n b (expNNReal t) ϑ) + ∑ i, sh i * (β' i - extendedShifts n b (expNNReal t) ϑ i) ≤
         integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n (fun j => Z.F (x j)) (expNNReal t)) β' := fun β' => by
     have e := hSh β'
     dsimp only at e
@@ -185,7 +185,7 @@ theorem exists_transportEntropy_bound (D : ∀ ℓ : Nat.Primes, Z.Local2 ℓ) (
   calc _ ≤ ENNReal.ofReal (∑ ℓ ∈ P, Real.log ℓ * (Z.J s - Z.Δ ℓ s)) +
         ∑ ℓ ∈ P, ENNReal.ofReal (Real.log ℓ) * localApproxError (D ℓ) x b (ϑ * (n + 1)) t := by
         rw [ENNReal.ofReal_sum_of_nonneg fun (ℓ : Nat.Primes) _ => mul_nonneg
-          (Real.log_natCast_nonneg _) (sub_nonneg.2 (Z.model.transfer_prime_family_laws.le ℓ ℓ.2 _ hs)),
+          (Real.log_natCast_nonneg _) (sub_nonneg.2 (Z.model.primeDefects.le ℓ ℓ.2 _ hs)),
           ← Finset.sum_add_distrib]
         refine Finset.sum_le_sum fun ℓ _ => ?_
         rw [ENNReal.ofReal_mul (Real.log_natCast_nonneg _), ← mul_add]

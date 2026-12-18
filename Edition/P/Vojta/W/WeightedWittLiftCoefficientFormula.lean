@@ -1,6 +1,10 @@
 /- Reading edition
-Combines the perturbation chain rule and initial form formula with filtration estimates
-for Witt lifts to obtain a coefficient formula with controlled weight.
+Combines the assumed perturbation chain rule and leading component pullback inputs with
+signed weight filtration estimates for Witt lifts. It obtains a coefficient formula and a
+universal coefficient weight bound. The name `ratio_scalar_descends` is a linear
+substitution, `coordinateSubmodule` is a weighted homogeneous component rather than a
+submodule, and `RationalPairAbove` is a weight-at-least condition. The name
+`hAuxBound6` is the defining equation for the quotient map, not a bound.
 -/
 
 import P.Vojta.W.WittUnitRescalingByGeometricSeries
@@ -11,12 +15,12 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
 
 private lemma shift_coeff_eq_mul_witt_lift_coeff (hL : WeightedLinearPartCalculus) (hI : LeadingComponentPullback)
     {p : ℕ} [Fact p.Prime] {m : ℕ}
-    {K ι μ : Type} [Field K] [CharP K p] [Fintype ι] [Fintype μ] (Q : JetCoeffIndex K (m + 1) ι) (D : ℕ)
+    {K ι μ : Type} [Field K] [CharP K p] [Fintype ι] [Fintype μ] (Q : WittCoordinatePolynomial K (m + 1) ι) (D : ℕ)
     (e : ι → ℤ) (ε N : ℕ) (R : CoordPolynomial K fun _ : Option ι ⊕ ι => m + 1)
     (hR : ∀ (A : Type) [CommRing A] [Algebra K A] (x u' : CoordinateFamily p ι A) (u : WittVector p A) (t : ι →
         A),
@@ -39,7 +43,7 @@ private lemma shift_coeff_eq_mul_witt_lift_coeff (hL : WeightedLinearPartCalculu
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap K Ω).injective p
   set w := perturbationIndexWeight p m I with hw
   obtain ⟨x', hLin, hx0, hrel⟩ := exists_rescaled_perturbation_mod_ideal (m := m) hL e x u' u y w hu hxu
-  obtain ⟨hInductionLeft, hInductionRight⟩ := hI p m K Ω ι μ Q x _ x' w hA hLin
+  obtain ⟨hLeadingLeft, hLeadingRight⟩ := hI p m K Ω ι μ Q x _ x' w hA hLin
   set mk := Ideal.Quotient.mk (highWeightIdeal p m μ Ω w) with hAuxBound6
   set U := wittGeomLift m u (y none) with hU
   set U' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : μ => m + 1) := fun l => wittGeomLift m (u' l) fun a => (u' l).coeff 0 * y
@@ -108,10 +112,10 @@ private lemma shift_coeff_eq_mul_witt_lift_coeff (hL : WeightedLinearPartCalculu
   have hb : constantCoeff ((∏ l, (x' l).coeff 0) ^ (D * p ^ m)) ≠ 0 := by
     rw [map_pow, map_prod]
     exact pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun l _ => by rw [hx0]; exact hx l)
-  have hc := constantCoeff_of_weighted_relation hInductionLeft hL' hb rfl
+  have hc := constantCoeff_of_weighted_relation hLeadingLeft hL' hb rfl
   rw [map_pow, hcU, map_pow, map_prod] at hc
   simp only [hx0] at hc
-  rw [← hc, ← hInductionRight]
+  rw [← hc, ← hLeadingRight]
   simp only [coordinateSubmodule, coeff_weightedHomogeneousComponent]
   split_ifs with h
   · rfl
@@ -338,24 +342,24 @@ private lemma universal_witt_lift_coeff_weight_bound {p : ℕ} [Fact p.Prime] {m
       have h1 := hR ha
       simp only [Set.mem_ofPred_eq] at h1
       have h2 := index_weight_mul_pow_eq_raw_weight (p := p) a
-      have hPowPos9 : (0 : ℝ) < (p : ℝ) ^ m := by
+      have hPowPos : (0 : ℝ) < (p : ℝ) ^ m := by
         have := (Fact.out : p.Prime).pos; positivity
       have : (rawWeight p a : ℝ) ≤ k * (p : ℝ) ^ m := by
-        rw [← h2]; exact mul_le_mul_of_nonneg_right h1 hPowPos9.le
+        rw [← h2]; exact mul_le_mul_of_nonneg_right h1 hPowPos.le
       exact_mod_cast this
   rw [weightAtMost, mem_restrictSupport_iff]
   intro a ha
   have h1 := hG I a ha
   have h2 := index_weight_mul_pow_eq_raw_weight (p := p) a
   have h3 := index_weight_mul_pow_eq_raw_weight (p := p) I
-  have hPowPos9 : (0 : ℝ) < (p : ℝ) ^ m := by
+  have hPowPos : (0 : ℝ) < (p : ℝ) ^ m := by
     have := (Fact.out : p.Prime).pos; positivity
   change indexWeight p 1 a ≤ ((k + θ : ℕ) : ℝ)
   have hWeightCastLe : (rawWeight p a : ℝ) ≤ k * (p : ℝ) ^ m + rawWeight p I := by exact_mod_cast h1
-  have h4 : indexWeight p 1 I * (p : ℝ) ^ m ≤ θ * (p : ℝ) ^ m := mul_le_mul_of_nonneg_right hI hPowPos9.le
+  have h4 : indexWeight p 1 I * (p : ℝ) ^ m ≤ θ * (p : ℝ) ^ m := mul_le_mul_of_nonneg_right hI hPowPos.le
   have : indexWeight p 1 a * (p : ℝ) ^ m ≤ ((k + θ : ℕ) : ℝ) * (p : ℝ) ^ m := by
     push_cast; nlinarith
-  exact le_of_mul_le_mul_right this hPowPos9
+  exact le_of_mul_le_mul_right this hPowPos
 
 theorem coefficient_formula_from_perturbations : ScaledComponentFromPullback := by
   intro hL hI p _ m K ι μ _ _ _ _ Q D k θ e ε N I hT hθ

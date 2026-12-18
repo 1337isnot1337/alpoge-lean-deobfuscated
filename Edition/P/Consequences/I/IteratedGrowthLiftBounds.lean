@@ -46,10 +46,10 @@ end SubgroupDecompositionReduction
 
 open SubgroupDecompositionReduction in
 theorem lift_growth_stabilizer_bound : SubgroupDecompositionReduction := by
-  intro hsub hPolyBound G G' hTorusMulJ hT hInitialBound S g θ hS Ω C _ _ _ _ _ _ _ _ _ _ _ _ _ P o ξ Γ
-  have hG : Good G := hTorusMulJ.1
+  intro hsub hPolyBound G G' hLift hT hInitialBound S g θ hS Ω C _ _ _ _ _ _ _ _ _ _ _ _ _ P o ξ Γ
+  have hG : Good G := hLift.1
   have hL : Size2.BoxEstimates G := hT.1
-  have hle : G^[4] (2 * g) ≤ G' g := iterate_four_double_le hTorusMulJ g
+  have hle : G^[4] (2 * g) ≤ G' g := iterate_four_double_le hLift g
   have hmono : ∀ i j, i ≤ j → G^[i] (2 * g) ≤ G^[j] (2 * g) := fun i j hij => hG.iterate_growth_le_tower hij le_rfl
   obtain ⟨Q, η, hη, hQ, hQEta, hspec⟩ := ProductCompatibility.DifferentialBasisData.exists_bounded_specialisation S hG hInitialBound Γ
   obtain ⟨t, ht⟩ := ProductCompatibility.DifferentialBasisData.exists_log_derivative_combination_expansion S Γ
@@ -70,9 +70,9 @@ theorem lift_growth_stabilizer_bound : SubgroupDecompositionReduction := by
     have h3 : 2 * g ≤ G (G^[2] (2 * g)) := hG.le_growth_iterate 3 (2 * g)
     simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_coe]
     omega
-  obtain ⟨T', hTCard, hTSpec⟩ := S.exists_bounded_transcendence_basis hL.dependent hG hAlgIndep hcard.1 z hcard.2 hzs
+  obtain ⟨T', hTIndep, hTSpec⟩ := S.exists_bounded_transcendence_basis hL.dependent hG hAlgIndep hcard.1 z hcard.2 hzs
   refine ⟨Q, η, H, _, o', z, T', hη, hQ, fun l => (hQEta l).mono ((hmono 2 4 (by norm_num)).trans hle), hspec, rfl,
-    hH, hHSpec, hz, hzSpec, (S.algebraic_independent_iff_rat _).2 hTCard, fun l => (hTSpec l).mono (le_of_eq_of_le ?_ hle)⟩
+    hH, hHSpec, hz, hzSpec, (S.algebraic_independent_iff_rat _).2 hTIndep, fun l => (hTSpec l).mono (le_of_eq_of_le ?_ hle)⟩
   rfl
 
 end ArithmeticResults.LogCotangent2

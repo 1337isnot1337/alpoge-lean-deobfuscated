@@ -1,7 +1,7 @@
 /- Reading edition
-Shows a finite measure on [1,p) with total mass log p that is invariant under
-multiplication by √2 reduced modulo powers of p must equal the canonical measure, using
-norms of coordinate box sums.
+For prime p ≥ 3 with W.IsDense, proves D.m = logMeasure p for a WeightedSupportSystem
+D. A common finite-rank source pairs coordinates with (√(q α))⁻¹-scaled box sums, so
+q = 2 norms give fractionalScale p √2 invariance and scaling rigidity applies.
 -/
 
 module
@@ -22,32 +22,32 @@ open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense]
 
 omit [W.IsDense] in
-private theorem exists_shear_matching (D : WeightedSupportSystem W) {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod p}
+private theorem exists_renaming_matching (D : WeightedSupportSystem W) {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod p}
     (hE : Uniform2 fun ω α => E α ω) {n : σ → ℕ} (hn : Function.Injective n) :
-    ∃ g : RenamingGroup, ∀ γ, isAdmissibleWeight p γ → ∀ α, g • D.fibre_interp_indicator_eq_box_add γ (coord2 p (n α)) =
-        D.fibre_interp_indicator_eq_box_add γ (E α) := by
-  have names := nondegenerate_coord_family (Fact.out : p.Prime).two_le ⟨n, hn⟩
+    ∃ g : RenamingGroup, ∀ γ, isAdmissibleWeight p γ → ∀ α, g • D.weightedSupport γ (coord2 p (n α)) =
+        D.weightedSupport γ (E α) := by
+  have names := uniform_coord_family (Fact.out : p.Prime).two_le ⟨n, hn⟩
   obtain ⟨g, hg⟩ := conj' names.1 hE.1 fun c => (names.2 c).trans (hE.2 c).symm
-  exact ⟨g, fun γ hγ α => (D.eqv γ hγ g _ ((nondegenerate_family_iff.1 names).1 α)).trans
+  exact ⟨g, fun γ hγ α => (D.eqv γ hγ g _ ((uniform_family_iff.1 names).1 α)).trans
     (congrArg _ (funext fun ω => congrFun (congrFun hg ω) α))⟩
 
 set_option linter.unusedSectionVars false in
-theorem WeightedSupportSystem.power2 (D : WeightedSupportSystem W) {σ : Type} [Fintype σ] [DecidableEq σ] (q : σ → ℕ) (hq : ∀ α, 0 < q α)
+theorem WeightedSupportSystem.exists_scaled_box_sum_model (D : WeightedSupportSystem W) {σ : Type} [Fintype σ] [DecidableEq σ] (q : σ → ℕ) (hq : ∀ α, 0 < q α)
     {E : σ → SampleDomain → ZMod p} {E' : (Σ α, Fin (q α)) → SampleDomain → ZMod p} (hE : Uniform2 fun ω α => E α ω)
-    (hRenamed : Uniform2 fun ω a => E' a ω) : ∃ (M₀ : FiniteRankModel.{0} (PrimeFieldClosure p)) (φ ψ :
+    (hBlockUniform : Uniform2 fun ω a => E' a ω) : ∃ (M₀ : FiniteRankModel.{0} (PrimeFieldClosure p)) (φ ψ :
         M₀.toSubmoduleModel.Hom W.M.toSubmoduleModel)
-      (hφ : ∀ S : M₀.Sub Unit, FiniteRankModel.size2 (M := W.M) (φ.app Unit S) = FiniteRankModel.size2 S)
-      (hψ : ∀ S : M₀.Sub Unit, FiniteRankModel.size2 (M := W.M) (ψ.app Unit S) = FiniteRankModel.size2 S)
+      (hφ : ∀ S : M₀.Sub Unit, FiniteRankModel.relativeDimension (M := W.M) (φ.app Unit S) = FiniteRankModel.relativeDimension S)
+      (hψ : ∀ S : M₀.Sub Unit, FiniteRankModel.relativeDimension (M := W.M) (ψ.app Unit S) = FiniteRankModel.relativeDimension S)
       (x x' : σ × {γ : ℝ → ℝ≥0 // isAdmissibleWeight p γ} → M₀.F), Filtration2.CompatibleOppositePairs x x' ∧ ∀ α γ,
-        FiniteRankModel.mapFiltration φ hφ (x (α, γ)) = D.fibre_interp_indicator_eq_box_add γ.1 (E α) ∧
+        FiniteRankModel.mapFiltration φ hφ (x (α, γ)) = D.weightedSupport γ.1 (E α) ∧
             FiniteRankModel.mapFiltration ψ hψ (x (α, γ)) =
-          (NNReal.sqrt (q α))⁻¹ • coneSum Finset.univ fun l => D.fibre_interp_indicator_eq_box_add (γ.1 ∘
+          (NNReal.sqrt (q α))⁻¹ • coneSum Finset.univ fun l => D.weightedSupport (γ.1 ∘
               fractionalScale p √(q α)) (E' ⟨α, l⟩) := by
   obtain ⟨s, hs⟩ := NormalizedScaling.exists_disjoint_embeddings σ
   obtain ⟨t, ht⟩ := NormalizedScaling.exists_disjoint_embeddings (Σ α, Fin (q α))
   obtain ⟨M₀, φ, ψ, hφ, hψ, x, x', comm, h⟩ := NormalizedScaling.exists_weighted_common_source hq hs ht D
-  obtain ⟨g, hg⟩ := exists_shear_matching D hE hs.app_injective2
-  obtain ⟨g', hg'⟩ := exists_shear_matching D hRenamed ht.app_injective2
+  obtain ⟨g, hg⟩ := exists_renaming_matching D hE hs.eval_zero_injective
+  obtain ⟨g', hg'⟩ := exists_renaming_matching D hBlockUniform ht.eval_zero_injective
   refine ⟨M₀, (W.act.hom g).comp φ, (W.act.hom g').comp ψ, fun S => (W.hActDim g Unit _).trans (hφ S),
     fun S => (W.hActDim g' Unit _).trans (hψ S), x, x', comm, fun α γ => ⟨?_, ?_⟩⟩
   · exact (congrArg (g • ·) (h α γ).1).trans (hg _ γ.2 α)
@@ -59,17 +59,17 @@ theorem measure_eq_of_scaling_invariant (hp : 3 ≤ p) (m : Measure ℝ) [IsFini
   NormalizedScaling.eq_logMeasure_of_sqrt_two_invariant hp m h0 h1 h
 
 private theorem coord_nondegenerate (n : ℕ) : Uniform2 (coord2 p n) :=
-  (nondegenerate_family_iff.1 (nondegenerate_coord_family (Fact.out : p.Prime).two_le ⟨fun _ : Unit => n, fun _ _ _ => rfl⟩)).1 ()
+  (uniform_family_iff.1 (uniform_coord_family (Fact.out : p.Prime).two_le ⟨fun _ : Unit => n, fun _ _ _ => rfl⟩)).1 ()
 private theorem nondegenerate_coord_pair2 : Uniform2 fun ω (l : Fin 2) => coord2 p l ω :=
-  nondegenerate_coord_family (Fact.out : p.Prime).two_le Fin.valEmbedding
+  uniform_coord_family (Fact.out : p.Prime).two_le Fin.valEmbedding
 
 private theorem norm_sq_boxSum_two_coords (D : WeightedSupportSystem W) {γ : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) :
-    norm2 (coneSum Finset.univ fun l : Fin 2 => D.fibre_interp_indicator_eq_box_add γ (coord2 p l)) ^ 2 =
+    norm2 (coneSum Finset.univ fun l : Fin 2 => D.weightedSupport γ (coord2 p l)) ^ 2 =
         2 * ∫ μ, (γ μ * γ μ : ℝ) ∂D.m := by
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat nondegenerate_coord_pair2
-  have hInnerZero : pairing2 (D.fibre_interp_indicator_eq_box_add γ (coord2 p 0)) (D.fibre_interp_indicator_eq_box_add γ
+  have hInnerZero : pairing2 (D.weightedSupport γ (coord2 p 0)) (D.weightedSupport γ
       (coord2 p 1)) = 0 := by
-    have := (D.B NormalizedScaling.all).gram_F_F_indep hγ hγ (NormalizedScaling.linearIndependent_first_two zero_ne_one)
+    have := (D.B NormalizedScaling.all).gram_F_F_indep hγ hγ (NormalizedScaling.linearIndependent_e_pair zero_ne_one)
     rwa [D.link _ _ _ hγ (e_ne_zero2 _), D.link _ _ _ hγ (e_ne_zero2 _), e, e, linear_form_single_one, linear_form_single_one] at this
   have hEraseEmpty : ((Finset.univ : Finset (Fin 2)).erase 0).erase 1 = ∅ := by decide
   rw [flat.finsetBoxSum_split_pair zero_ne_one fun l => mem γ l hγ, hEraseEmpty, finsetBoxSum_empty, box_zero,
@@ -79,7 +79,7 @@ private theorem norm_sq_boxSum_two_coords (D : WeightedSupportSystem W) {γ : �
 
 private theorem integral_sq_scaling_invariant (D : WeightedSupportSystem W) {γ : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) :
     ∫ μ, (γ μ * γ μ : ℝ) ∂D.m = ∫ μ, (γ (fractionalScale p √2 μ) * γ (fractionalScale p √2 μ) : ℝ) ∂D.m := by
-  obtain ⟨M₀, φ, ψ, hφ, hψ, x, -, -, h⟩ := D.power2 (fun _ : Unit => 2) (fun _ => two_pos) (E := fun _ => coord2 p 0)
+  obtain ⟨M₀, φ, ψ, hφ, hψ, x, -, -, h⟩ := D.exists_scaled_box_sum_model (fun _ : Unit => 2) (fun _ => two_pos) (E := fun _ => coord2 p 0)
     (E' := fun a => coord2 p a.2) ((coord_nondegenerate 0).comp (uniform_fibers_equiv (Equiv.funUnique Unit _).symm))
     (nondegenerate_coord_pair2.comp (uniform_fibers_equiv ((Equiv.uniqueSigma fun _ : Unit => Fin 2).symm.arrowCongr (Equiv.refl _))))
   have e := congrArg (· ^ 2) ((norm_mapFiltration φ hφ (x ((), ⟨γ, hγ⟩))).trans (norm_mapFiltration ψ hψ _).symm)

@@ -20,7 +20,7 @@ theorem connected_family_arithmetic_of_inputs (hUniformS : UniformPoints2.S.gene
   have e1 (q : π → k) (o) : tensorEval2 (aeval q) (.id k L) (a o) = ∑ l, q (i o l) • β l := by simp [a, tensor_eval_tmul]
   have e2 (o) : tensorEval2 (aeval η) j (a o) = ∑ l, η (i o l) • (j ∘ β) l := by simp [a, tensor_eval_tmul]
   have hwRatio (q : π → k) : w q = fun o => tensorEval2 (aeval q) (.id k L) (a (some o)) / tensorEval2 (aeval q) (.id k L) (a none) := funext fun o => by rw [e1, e1]; rfl
-  obtain ⟨w', hw, hwRatioEta⟩ : ∃ w' : Option σ → L', (w' = mem_roots_map_of_eval_eq_zero (j ∘ β) fun o l => η (i o l)) ∧ w' = fun o => tensorEval2 (aeval η) j (a (some o)) / tensorEval2 (aeval η) j (a none) :=
+  obtain ⟨w', hw, hwRatioEta⟩ : ∃ w' : Option σ → L', (w' = ratioOfLinearForms (j ∘ β) fun o l => η (i o l)) ∧ w' = fun o => tensorEval2 (aeval η) j (a (some o)) / tensorEval2 (aeval η) j (a none) :=
     ⟨_, rfl, funext fun o => by rw [e2, e2]; rfl⟩
   have r (q) (m : q ∈ Z) (n : ∑ l, q (i none l) • β l ≠ 0) {ν : Type} [Fintype ν] {c : ν → L} (h : PolynomiallyIndependentCoefficients k (w q ∘ some) c) : PolynomiallyIndependentCoefficients F (w' ∘ some) (j ∘ c) := by
     rw [hwRatio] at h

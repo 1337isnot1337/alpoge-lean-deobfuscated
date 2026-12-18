@@ -184,7 +184,7 @@ theorem exists_uniformizer_of_not_mem [IsDiscreteValuationRing O] (t : Ω) (ht :
     exact congrArg _ (Subtype.ext hc.symm)
 
 open Cardinal in
-theorem normalize_with_positions [IsDiscreteValuationRing O] [Algebra k valSubring3] [IsScalarTower k valSubring3 Ω] [Algebra k O] [IsScalarTower k O R]
+theorem exists_transcendenceBasis_tower_with_uniformizer [IsDiscreteValuationRing O] [Algebra k valSubring3] [IsScalarTower k valSubring3 Ω] [Algebra k O] [IsScalarTower k O R]
     [IsScalarTower k valSubring3 O] {τ κ : Type} [Fintype τ] [Fintype κ] {t : τ → Ω} {u : τ ⊕ κ → R} {i : τ ⊕ κ}
     (tt : IsTranscendenceBasis k t) (hBasisU2 : IsTranscendenceBasis k u) (l : O.valuation (u i) < 1)
     (h : ∀ P : MvPolynomial (τ ⊕ κ) k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval u P) = 1) (s : Ω) (hs : s ∉ valSubring3) :
@@ -301,6 +301,6 @@ theorem exists_adapted_basis_restriction {k Ω R : Type} [Field k] [Field Ω] [F
     exact algebraMap_mem3 h c)).toAlgebra
   have : IsScalarTower k valSubring3 Ω := .of_algebraMap_eq fun _ => rfl
   have : IsScalarTower k valSubring3 O := .of_algebraMap_eq fun c => Subtype.ext (IsScalarTower.algebraMap_apply k Ω R c)
-  exact normalize_with_positions tt hBasisU2 l h s fun q => hs ((m s).1 q)
+  exact exists_transcendenceBasis_tower_with_uniformizer tt hBasisU2 l h s fun q => hs ((m s).1 q)
 
 end UniformBounds2.AdaptedBasisValuations

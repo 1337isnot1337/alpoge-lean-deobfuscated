@@ -196,7 +196,7 @@ theorem good_prime_data_and_card_bound {c' : ℕ} (hc' : 1 ≤ c') (hc : 2000 * 
         g.β / sc.T ^ 2 ≤ transfer16.betaScale2 * ((transfer16.a (none, transfer16.τ) m μ : ℝ) - transfer16.a (some (.inr transfer16.j), transfer16.τ) m μ) ∧
         transfer16.betaScale2 * ((transfer16.a (none, transfer16.τ) m μ : ℝ) - transfer16.a (some (.inr transfer16.j), transfer16.τ) m μ) ≤ μ := by
     intro m μ hNonzero
-    obtain ⟨h1, h2⟩ := transfer16.importedHeightGapProof m μ hNonzero
+    obtain ⟨h1, h2⟩ := transfer16.scaledGapBounds m μ hNonzero
     have hμ : μ < g.β * sc.T + 1 := by
       by_cases ha : transfer16.a (none, transfer16.τ) m μ = 0
       · have hb : transfer16.a (some (.inr transfer16.j), transfer16.τ) m μ ≠ 0 := by

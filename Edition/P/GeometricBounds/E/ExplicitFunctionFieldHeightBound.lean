@@ -13,12 +13,12 @@ namespace ArithmeticCore.MilnorWood2
 open Genus2.LaurentFiltrations (gradedFamily)
 
 theorem Field.scheme_geometric_inputs : Field.SchemeSetting2 :=
-  Field.scheme_setting_of_bounded_coordinates (Field.slope_one_ingredients.top gradedFamily ArithmeticModel.finite_place_facts).1 (PlaneCurveHeights.slope_one_ingredients.smoothness gradedFamily)
-    (PlaneCurveHeights.slope_one_ingredients.goodReduction3 gradedFamily (PlaneCurveHeights.slope_one_ingredients.smoothness gradedFamily))
+  Field.scheme_setting_of_bounded_coordinates (Field.function_field_reduction_steps.top gradedFamily ArithmeticModel.finite_place_facts).1 (PlaneCurveHeights.plane_curve_reduction_steps.smoothness gradedFamily)
+    (PlaneCurveHeights.plane_curve_reduction_steps.goodReduction3 gradedFamily (PlaneCurveHeights.plane_curve_reduction_steps.smoothness gradedFamily))
 
 theorem function_field_height_bound_explicit (s g : ℕ) (pos : 0 < g) (le : g ≤ s) :
     FunctionFieldDifferentialBound g s (1 / (s + 1)) (nestedBound2 22 s + 4 * s + 2 * s * ((4 * g + 2) ^ 4).factorial) :=
-  (Field.slope_one_ingredients.top gradedFamily ArithmeticModel.finite_place_facts).2 Field.scheme_geometric_inputs g s _ _ pos (by positivity)
+  (Field.function_field_reduction_steps.top gradedFamily ArithmeticModel.finite_place_facts).2 Field.scheme_geometric_inputs g s _ _ pos (by positivity)
     (div_le_one_of_le₀ (by linarith [s.cast_nonneg (α := ℝ)]) (by positivity)) (reciprocalTaylorHeight s g pos le)
 
 end ArithmeticCore.MilnorWood2

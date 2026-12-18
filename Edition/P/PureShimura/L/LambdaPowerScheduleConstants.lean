@@ -10,20 +10,20 @@ import P.PureShimura.H.HolomorphicRatioAndLocalExpansion
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
 open Matrix PureShimura2.W.CramerKernelSpan
 open W (IsBoundedAlgebraic)
-theorem linear_power_bound_encoded {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {n : ℕ} (_ : n ≤ level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 30 level10) fun x => (n + 1) * (x ^ (1 + n ^ 2 + n) * (n + 1) ^ n * 1) + x := by
+theorem linear_power_bound_encoded {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {n : ℕ} (_ : n ≤ level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 30 level10) fun x => (n + 1) * (x ^ (1 + n ^ 2 + n) * (n + 1) ^ n * 1) + x := by
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
-theorem composite_bound_encoded {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {n c₁ : ℕ} (_ : n ≤ level10) (_ : c₁ ≤ level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 30 level10) fun V => V * V ^ n ^ 2 * (V * (V * V + 1) + 1) ^ n +
+theorem composite_bound_encoded {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {n c₁ : ℕ} (_ : n ≤ level10) (_ : c₁ ≤ level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 30 level10) fun V => V * V ^ n ^ 2 * (V * (V * V + 1) + 1) ^ n +
     ((V + V * (V * V + 1) + V ^ (n + 1) + cubicTagBound n V + 2) ^ c₁ + V) + (V * (V * V + 1) + (V * (V * V + 1) + V * (V * (V * (V * V))))) := by
   simp only [cubicTagBound, b1]
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
 open Matrix PureShimura2.W.CramerKernelSpan
 open W (IsBoundedAlgebraic)
-theorem exists_bound_discriminant_estimates {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {n c₁ : ℕ} (h0 : n ≤ level10) (h1 : c₁ ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 32 level10, PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => discriminant_estimates_le_bound n c₁) c := by
+theorem exists_bound_discriminant_estimates {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {n c₁ : ℕ} (h0 : n ≤ level10) (h1 : c₁ ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 32 level10, PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => exists_pow_bound_with_upper_bound n c₁) c := by
   obtain ⟨a, s₁, ha⟩ := PureShimuraBounds2.Schedule.hRBound7 hContainsSL (linear_power_bound_encoded hContainsSL h0)
   obtain ⟨b, s₂, hb⟩ := PureShimuraBounds2.Schedule.hRBound7 hContainsSL (composite_bound_encoded hContainsSL h0 h1)
   beta_reduce at ha hb
@@ -36,12 +36,12 @@ theorem exists_bound_discriminant_estimates {level10 : ℕ} (hContainsSL : PureS
     rw [traceOrthogonalCenter]; push_cast; gcongr
   have h3 : (0 : ℝ) ≤ traceOrthogonalCenter n Δ := Nat.cast_nonneg _
   exact ⟨(Δ + B + 2) ^ a, by linarith, by linarith, (hb _ (by linarith)).trans_eq (pow_mul _ _ _).symm⟩
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
-open Matrix PureShimura2.hLtMulDivSucc.K
-open W (IsBoundedAlgebraic HasBoundedRepresentative HolomorphicGrowth expTwoPiIDeriv local_constancy_of_analytic_ring)
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+open Matrix PureShimura2.ModelValuationsAndHeights.K
+open W (IsBoundedAlgebraic HasBoundedRepresentative HolomorphicGrowth domainComplexDimension directionalJetDet)
 set_option maxSynthPendingDepth 3 in
-theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) (monoElt : ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) {n : ℕ} (h0 : n ≤ level10) (li : ∃ c ≤ level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n) c) :
+theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (monoElt : ModelChartReductionBridge) (pr : SubdataAndModularForms.QuotientGrowthBound) {n : ℕ} (h0 : n ≤ level10) (li : ∃ c ≤ level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n) c) :
     ∃ c ≤ PureShimuraBounds2.A 32 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.existsGoodWronskianScalar => h n) c := by
   obtain ⟨c₁, h1, li⟩ := li
   obtain ⟨c, h2, nu⟩ := exists_bound_discriminant_estimates hContainsSL h0 h1
@@ -51,16 +51,16 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
   clear h2
   obtain ⟨cd, ch⟩ := ex monoElt hβ
   obtain ⟨-, M0, hMSpec, hWSpec, wr'⟩ := E.pos
-  have en : expTwoPiIDeriv D ≤ n := ((Fintype.card_fin _).symm.trans_le (hβ.1.fintype_card_le_finrank.trans_eq (Module.finrank_fin_fun ℂ))).trans hDown
+  have en : domainComplexDimension D ≤ n := ((Fintype.card_fin _).symm.trans_le (hβ.1.fintype_card_le_finrank.trans_eq (Module.finrank_fin_fun ℂ))).trans hDown
   have hPr := fun J => (pr D M w r z β J M0 hMSpec E.coordForm hβ).1
-  have hΔ : Δ * M ^ D.n ^ 2 * w ^ expTwoPiIDeriv D ≤ (Δ + 1) ^ (1 + n ^ 2 + n) := by
+  have hΔ : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ (Δ + 1) ^ (1 + n ^ 2 + n) := by
     rw [pow_add, pow_add, pow_one]
     exact Nat.mul_le_mul (Nat.mul_le_mul Δ.le_succ ((Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right Δ.succ_pos
       (Nat.pow_le_pow_left hDown 2)))) ((Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right Δ.succ_pos en))
-  have hBound : (expTwoPiIDeriv D + 1) * ((Δ + 1) ^ (1 + n ^ 2 + n) * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D * 1) ≤ traceOrthogonalCenter n Δ :=
+  have hBound : (domainComplexDimension D + 1) * ((Δ + 1) ^ (1 + n ^ 2 + n) * (domainComplexDimension D + 1) ^ domainComplexDimension D * 1) ≤ traceOrthogonalCenter n Δ :=
     Nat.mul_le_mul (by omega) (Nat.mul_le_mul_right 1 (Nat.mul_le_mul_left _ ((Nat.pow_le_pow_left (by omega) _).trans
       (Nat.pow_le_pow_right n.succ_pos en))))
-  have eZ : expTwoPiIDeriv D + 1 ≤ traceOrthogonalCenter n Δ := (Nat.le_mul_of_pos_right _ (by positivity)).trans hBound
+  have eZ : domainComplexDimension D + 1 ≤ traceOrthogonalCenter n Δ := (Nat.le_mul_of_pos_right _ (by positivity)).trans hBound
   have hDeltaLe : Δ + 1 ≤ traceOrthogonalCenter n Δ := ((Nat.le_self_pow (by omega) _).trans ((Nat.le_mul_of_pos_right _ (by positivity)).trans
     ((mul_one _).ge.trans (Nat.le_mul_of_pos_left _ (by omega))))).trans hBound
   obtain ⟨V, hZLeV, hAuxB, hV⟩ := nu Δ B importedConstantZero
@@ -74,22 +74,22 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
     rw [add_zero] at hVZeroAux
     push_cast
     exact le_trans (by gcongr) ((le_add_of_nonneg_left (by positivity)).trans hVZeroAux))) hQ
-  have mZ : w * (expTwoPiIDeriv D + 1) + 1 ≤ Z * Z + 1 := by gcongr
-  have m0 : 0 < w * (expTwoPiIDeriv D + 1) + 1 := Nat.succ_pos _
+  have mZ : w * (domainComplexDimension D + 1) + 1 ≤ Z * Z + 1 := by gcongr
+  have m0 : 0 < w * (domainComplexDimension D + 1) + 1 := Nat.succ_pos _
   have hMulLe := Nat.mul_le_mul hWLeZ mZ
   have hWZLe : w * Z ≤ Z * (Z * Z + 1) := Nat.mul_le_mul hWLeZ ((Nat.le_mul_self Z).trans (Nat.le_succ _))
   choose! t t0 ht using fun y m => (hS y m).1.2
   obtain ⟨I, hI⟩ := E.theta_tangent_eq_zero_of_proportional β hβ _ (EntrywiseAnalyticAt.P.base_point_mem_domain (D := D))
-  obtain ⟨d, d1, G, g1, ⟨x, hx, g2⟩, hGSpec⟩ := admissible_of_choice ch E hFormulaSet (fun y m => ⟨t0 y m, fun i => W.CramerKernelSpan.mono (ht y m i) hAuxB⟩) hΔ hBound (by omega) hZLeV en hI
+  obtain ⟨d, d1, G, g1, ⟨x, hx, g2⟩, hGSpec⟩ := exists_proportional_bounded_weighted_sections ch E hFormulaSet (fun y m => ⟨t0 y m, fun i => W.CramerKernelSpan.mono (ht y m i) hAuxB⟩) hΔ hBound (by omega) hZLeV en hI
     rZ eZ fun J => (hPr J).1.1
   have hNestedMulLe := Nat.mul_le_mul hWLeZ (Nat.mul_le_mul hWLeZ d1)
-  have hSpanSingle : ∀ i, D.hFLe3 M _ (u · i) := fun i => (sp _).2 ⟨Pi.single i 1, fun y _ => (single_one_dotProduct i _).symm⟩
+  have hSpanSingle : ∀ i, D.IsAutomorphicForm M _ (u · i) := fun i => (sp _).2 ⟨Pi.single i 1, fun y _ => (single_one_dotProduct i _).symm⟩
   have hDim := E.dim M _ _ _ M0 hSpanSingle hLinearIndep
   have hBLeAux := importedConstantZero.trans hAuxB
   have hCastLeV : ∀ {a : ℕ}, a ≤ Z → (a : ℝ) ≤ V := fun h => (Nat.cast_le.2 h).trans hZLeV
   have hOneLeV : 1 ≤ V := Nat.cast_one.symm.trans_le (hCastLeV (by omega))
-  have hCastLeVSq : ((w * (expTwoPiIDeriv D + 1) + 1 : ℕ) : ℝ) ≤ V * V + 1 := (Nat.cast_le.2 mZ).trans (by push_cast; gcongr)
-  have hCastLeVCube : ((w * (w * (expTwoPiIDeriv D + 1) + 1) : ℕ) : ℝ) ≤ V * (V * V + 1) := (Nat.cast_le.2 hMulLe).trans (by push_cast; gcongr)
+  have hCastLeVSq : ((w * (domainComplexDimension D + 1) + 1 : ℕ) : ℝ) ≤ V * V + 1 := (Nat.cast_le.2 mZ).trans (by push_cast; gcongr)
+  have hCastLeVCube : ((w * (w * (domainComplexDimension D + 1) + 1) : ℕ) : ℝ) ≤ V * (V * V + 1) := (Nat.cast_le.2 hMulLe).trans (by push_cast; gcongr)
   have hRLe : (r' : ℝ) ≤ V * V ^ n ^ 2 * (V * (V * V + 1) + 1) ^ n := (Nat.cast_le.2 hDim).trans (by
     rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, Nat.cast_succ]
     exact mul_le_mul (mul_le_mul (hCastLeV (by omega)) ((pow_le_pow_left₀ (by positivity) (hCastLeV (by omega)) _).trans (pow_le_pow_right₀ hOneLeV
@@ -98,7 +98,7 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
   have p1 : 0 ≤ V * (V * (V * b1 (n + 2) V + V)) := by unfold b1; positivity
   have p2 : B ≤ (V * V + 1) * V := hAuxB.trans (le_mul_of_one_le_left hBLeAux (le_add_of_nonneg_left (by positivity)))
   have L : ∀ (κ : Type) [Fintype κ] (h g : Vec2 D.n ℝ → κ → ℂ) (k' : ℕ), (Fintype.card κ : ℝ) ≤ V ^ (n + 1) →
-      w * (w * (expTwoPiIDeriv D + 1) + 1) + w * k' ≤ Q → (∀ j, BoundedWeightedSection M w k' S t (g · j) (cubicTagBound n V) ∧ D.hFLe3 M (w * (w * (expTwoPiIDeriv D + 1) + 1)) (h · j)) →
+      w * (w * (domainComplexDimension D + 1) + 1) + w * k' ≤ Q → (∀ j, BoundedWeightedSection M w k' S t (g · j) (cubicTagBound n V) ∧ D.IsAutomorphicForm M (w * (w * (domainComplexDimension D + 1) + 1)) (h · j)) →
       (∀ y ∈ D.X, ∃ i, h y i ≠ 0 ∧ ∀ l, g y l * h y i = g y i * h y l) → (∃ y ∈ D.X, ∃ i, g y i ≠ 0) → ∃ lam : ℂ, lam ≠ 0 ∧
         ∀ y ∈ S, ∀ s : ℂ, (∀ i, IsBoundedAlgebraic B (s * u y i)) → ∀ j, IsBoundedAlgebraic ((Δ + B + 2) ^ c) (s * (lam * h y j)) := fun κ _ h g k' a1 a2 a3 hIterAckFour ⟨y, hy, i, hYI⟩ => by
     have e := (Fintype.equivFin κ).symm
@@ -118,14 +118,14 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
       ((le_add_of_nonneg_right (by positivity)).trans hV))
   have hExistsNonzero : ∀ y ∈ D.X, ∃ i, z y i ≠ 0 := fun y hy => Function.ne_iff.1 fun o => let ⟨J, hIndexJ⟩ := E.theta_tangent_eq_zero_of_proportional β hβ y hy
     hIndexJ (det_eq_zero_of_column_eq_zero 0 fun j => congrFun o (J j))
-  have hPowSpan : ∀ i, D.hFLe3 M (w * (w * (expTwoPiIDeriv D + 1) + 1)) fun y => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1) := fun i => by
+  have hPowSpan : ∀ i, D.IsAutomorphicForm M (w * (w * (domainComplexDimension D + 1) + 1)) fun y => z y i ^ (w * (domainComplexDimension D + 1) + 1) := fun i => by
     rw [mul_comm w]; exact homogeneous_pow3 (E.coordForm i) _
-  obtain ⟨l₁, n₁, h₁⟩ := L (Fin r) (fun y i => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1)) (fun y i => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1)) (w * (expTwoPiIDeriv D + 1) + 1)
+  obtain ⟨l₁, n₁, h₁⟩ := L (Fin r) (fun y i => z y i ^ (w * (domainComplexDimension D + 1) + 1)) (fun y i => z y i ^ (w * (domainComplexDimension D + 1) + 1)) (w * (domainComplexDimension D + 1) + 1)
     (by rw [Fintype.card_fin]; exact (hCastLeV rZ).trans (le_self_pow₀ hOneLeV n.succ_ne_zero)) (by omega) (fun i => ⟨⟨hPowSpan i, fun y m => by
       rw [← mul_pow]
       exact W.CramerKernelSpan.mono (W.CramerKernelSpan.pow (ht y m i) _) ((mul_le_mul hCastLeVSq hAuxB importedConstantZero (by positivity)).trans (le_add_of_nonneg_left p1))⟩, hPowSpan i⟩)
     (fun y hy => (hExistsNonzero y hy).imp fun i o => ⟨pow_ne_zero _ o, fun l => mul_comm _ _⟩) ⟨x, hx, (hExistsNonzero x hx).imp fun i o => pow_ne_zero _ o⟩
-  obtain ⟨l₂, n₂, h₂⟩ := L (Fin (expTwoPiIDeriv D + 1) → Fin r) (fun y J => local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ^ w) (fun y J => G J y ^ w) (w * d) (by
+  obtain ⟨l₂, n₂, h₂⟩ := L (Fin (domainComplexDimension D + 1) → Fin r) (fun y J => directionalJetDet D β (fun x => z x ∘ J) y ^ w) (fun y J => G J y ^ w) (w * d) (by
       rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow]
       exact (pow_le_pow_left₀ (by positivity) (hCastLeV rZ) _).trans (pow_le_pow_right₀ hOneLeV (by omega))) (by omega)
     (fun J => ⟨((g1 J).pow w).mono ((mul_le_mul_of_nonneg_right (hCastLeV hWLeZ) (by unfold b1; positivity)).trans
@@ -140,21 +140,21 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
     exact h₁ y m s hs i
   · rw [hl, mul_assoc, ← mul_assoc l₁, mul_div_cancel₀ _ n₁]
     exact h₂ y m s hs J
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
-namespace PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights
 open Matrix MvPolynomial
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation heightBound24 isGaussValued logDerivIntegral logDerivIntegralityExtends boundedIntegralFromGaloisBound
 theorem explicit_integrality_const (hFinrank13 : ModelChartReductionBridge) (n₀ : ℕ) : PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n₀) (2 * (2 + n₀ ^ 2 + n₀) + 2) := by
   intro D r M w z Δ hDelta hDim2 hE k r' n u h g k' S B hB0 hS hu hli hg hPointwise hgne hH
   have hM : 0 < M := hE.pos.2.1
-  have hde : expTwoPiIDeriv D ≤ D.n := by
+  have hde : domainComplexDimension D ≤ D.n := by
     obtain ⟨β, hβ⟩ := (hFinrank13 D).1
     simpa using hβ.1.fintype_card_le_finrank
-  have hr' : r' ≤ Δ * M ^ D.n ^ 2 * (k + 1) ^ expTwoPiIDeriv D := hE.dim M k r' (fun i y => u y i) hM hu hli
-  have hGHomogeneous : ∀ j, D.hFLe3 M k' (g · j) := fun j => (hg j).1
+  have hr' : r' ≤ Δ * M ^ D.n ^ 2 * (k + 1) ^ domainComplexDimension D := hE.dim M k r' (fun i y => u y i) hM hu hli
+  have hGHomogeneous : ∀ j, D.IsAutomorphicForm M k' (g · j) := fun j => (hg j).1
   choose coeffVector4 hCoeffSpec14 using fun j => (hg j).2
   let H : Vec2 D.n ℝ → Fin n → ℂ := fun y j => coeffVector4 j ⬝ᵥ u y
-  have hHHomogeneous : ∀ j, D.hFLe3 M k (H · j) := fun j => weighted_form_dotProduct hu (coeffVector4 j)
+  have hHHomogeneous : ∀ j, D.IsAutomorphicForm M k (H · j) := fun j => weighted_form_dotProduct hu (coeffVector4 j)
   have hHEqOnX : ∀ y ∈ D.X, h y = H y := fun y hy => funext fun j => hCoeffSpec14 j y hy
   have hHNeZeroOnX : ∀ y ∈ D.X, H y ≠ 0 := fun y hy => hHEqOnX y hy ▸ (hPointwise y hy).1
   have hgs : ∀ y ∈ D.X, ∃ t : ℂ, ∀ i, g y i = t * H y i := fun y hy => by
@@ -237,10 +237,10 @@ theorem explicit_integrality_const (hFinrank13 : ModelChartReductionBridge) (n�
       rcases mul_eq_zero.1 h3 with h4 | h4
       · exact absurd h4 (mul_ne_zero (hFactorNeZero2 ⟨y, hy⟩ hg0) (hValueNonneg3 ⟨y, hy⟩))
       · exact h4
-  have hVHomogeneous : ∀ j, D.hFLe3 M k (V v · j) := fun j => weighted_form_dotProduct hu (fun l => v (j, l))
+  have hVHomogeneous : ∀ j, D.IsAutomorphicForm M k (V v · j) := fun j => weighted_form_dotProduct hu (fun l => v (j, l))
   have hMinorsZeroOnX : ∀ y ∈ D.X, ∀ i j, g y i * V v y j - g y j * V v y i = 0 := by
     intro y hy i j
-    have hF : D.hFLe3 M (k' + k) (fun y => g y i * V v y j - g y j * V v y i) :=
+    have hF : D.IsAutomorphicForm M (k' + k) (fun y => g y i * V v y j - g y j * V v y i) :=
       weighted_form_sub (weighted_form_mul (hGHomogeneous i) (hVHomogeneous j)) (weighted_form_mul (hGHomogeneous j) (hVHomogeneous i))
     exact hS.2 (k' + k) (by omega) _ hF (fun y hy => hMinorsZeroOnS y hy i j) y hy
   obtain ⟨y₁, hy₁, hg₁⟩ := hgne
@@ -288,11 +288,11 @@ theorem explicit_integrality_const (hFinrank13 : ModelChartReductionBridge) (n�
       apply hVCoordNeZero
       rw [hPsiRelation y₂ hy₂ j₂, hc y₂ hy₂, h0, zero_mul]
     · intro j l
-      exact CramerKernelSpan.mono (hVBound (j, l)) (rank_product_bound_le_pow n₀ D.n (expTwoPiIDeriv D) Δ M k n r' B hB0 hDelta (hde.trans hDelta) hDim2 hr')
+      exact CramerKernelSpan.mono (hVBound (j, l)) (rank_product_bound_le_pow n₀ D.n (domainComplexDimension D) Δ M k n r' B hB0 hDelta (hde.trans hDelta) hDim2 hr')
     · intro y hy j
       rw [hCoeffSpec14 j y hy, ← hc y hy]
       exact (hPsiRelation y hy j).symm
-theorem integrality_const_level_five {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) (b : ModelChartReductionBridge) {n : ℕ} (_ : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 5 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n) c := ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, explicit_integrality_const b n⟩
-theorem lam_power_const_level_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) (b : ModelChartReductionBridge) (p : hPowDiv2.QuotientGrowthBound) {n : ℕ} (h : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 37 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.existsGoodWronskianScalar => h n) c :=
-  PureShimuraBounds2.Schedule.exists_le_ack_add (j := 32) (k := 5) (PureShimura2.hLtMulDivSucc.RationalPeriodMap.lam_power_const_of_integrality (PureShimuraBounds2.Setup6.hundred_le_lam hContainsSL) b p (PureShimuraBounds2.Setup6.standardProductBasis h) (integrality_const_level_five hContainsSL b h))
-end PureShimura2.hLtMulDivSucc
+theorem integrality_const_level_five {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (b : ModelChartReductionBridge) {n : ℕ} (_ : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 5 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n) c := ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, explicit_integrality_const b n⟩
+theorem lam_power_const_level_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (b : ModelChartReductionBridge) (p : SubdataAndModularForms.QuotientGrowthBound) {n : ℕ} (h : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 37 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.existsGoodWronskianScalar => h n) c :=
+  PureShimuraBounds2.Schedule.exists_le_ack_add (j := 32) (k := 5) (PureShimura2.ModelValuationsAndHeights.RationalPeriodMap.lam_power_const_of_integrality (PureShimuraBounds2.Setup6.hundred_le_lam hContainsSL) b p (PureShimuraBounds2.Setup6.standardProductBasis h) (integrality_const_level_five hContainsSL b h))
+end PureShimura2.ModelValuationsAndHeights

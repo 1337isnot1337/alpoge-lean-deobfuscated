@@ -83,17 +83,17 @@ theorem finite_place_estimate_of_auxiliary_data : FinitePlaceTripleReduction := 
   intro hR hT hL hP F _ _ x θ a b r f S m y hB hf hS
   obtain ⟨π, A, n, E, L, hπ, hn, hE, hLBound, hLDef, hNonneg, hrel, hBoundedPi, hComm4, hCount5, hcLe3, hf3, hFixQ, evenLinearForm, fn, hFixPair, hValEq⟩ :=
     exists_left_auxiliary_integers hR hT hL hP hB hf hS
-  obtain ⟨hLowerBound, hlNonempty, hThetaBound15, hTailBound5, hsum⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.eventual_base_mem
+  obtain ⟨hLowerBound, hlNonempty, hThetaBound15, hTailBound5, hsum⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.tripleIndex
   have hθ := theta_nonneg_of_level_downward_closed hB
   have hw : f.lossWeight = ![7 * f.e, 14 * f.k + 20, 21 * f.k + 20, 7, 7] := by
     rcases f with f | f
     · rfl
     · simp at hf
   refine ⟨![π ^ f.e, E, n, 1, A], ?_⟩
-  have hfst : aeval (localAssignment a b ![π ^ f.e, E, n, 1, A]) f.selectedLinearForm = ![a, b, a + b] f.eventual_base_mem := by
-    unfold RelationIndex3.selectedLinearForm; generalize f.eventual_base_mem = j; fin_cases j <;> simp [localAssignment]
-  have hsnd : aeval (localAssignment a b ![π ^ f.e, E, n, 1, A]) f.snd = ![b, a, a] f.eventual_base_mem := by
-    unfold RelationIndex3.snd; generalize f.eventual_base_mem = j; fin_cases j <;> simp [localAssignment]
+  have hfst : aeval (localAssignment a b ![π ^ f.e, E, n, 1, A]) f.selectedLinearForm = ![a, b, a + b] f.tripleIndex := by
+    unfold RelationIndex3.selectedLinearForm; generalize f.tripleIndex = j; fin_cases j <;> simp [localAssignment]
+  have hsnd : aeval (localAssignment a b ![π ^ f.e, E, n, 1, A]) f.snd = ![b, a, a] f.tripleIndex := by
+    unfold RelationIndex3.snd; generalize f.tripleIndex = j; fin_cases j <;> simp [localAssignment]
   have hCoord2 : ∀ i, aeval (localAssignment a b ![π ^ f.e, E, n, 1, A]) (f.constraintVariable i) = ![π ^ f.e, E, n, 1, A] i :=
     fun i => by simp [RelationIndex3.constraintVariable, localAssignment]
   have hunit : aeval (localAssignment a b ![π ^ f.e, E, n, 1, A]) f.scaleParameter = 1 := by
@@ -101,7 +101,7 @@ theorem finite_place_estimate_of_auxiliary_data : FinitePlaceTripleReduction := 
   have htop : aeval (localAssignment a b ![π ^ f.e, E, n, 1, A]) f.top = L := by
     unfold RelationIndex3.top; rw [hLDef]; split_ifs <;> simp [hCoord2, hfst, hsnd]
   have hEvalEq6 : ∀ s, aeval (localAssignment a b ![π ^ f.e, E, n, 1, A]) (f.tripleForm s) =
-      ![![a, b, a + b] f.eventual_base_mem, ![b, a, a] f.eventual_base_mem, L, π ^ f.e, E, n] s := by
+      ![![a, b, a + b] f.tripleIndex, ![b, a, a] f.tripleIndex, L, π ^ f.e, E, n] s := by
     intro s; fin_cases s <;> simp [RelationIndex3.tripleForm, hfst, hsnd, htop, hCoord2]
   have sY : logHouse (π ^ f.e) ≤ ((7 * f.e : ℕ) : ℝ) * θ := by
     calc logHouse (π ^ f.e) ≤ f.e * logHouse π := log_house_pow_le3 _ _
@@ -140,13 +140,13 @@ theorem finite_place_estimate_of_auxiliary_data : FinitePlaceTripleReduction := 
     obtain ⟨hSMem5, hm, hBound133⟩ := hS v hWitness
     obtain ⟨hValPi, hNormV, hvProp⟩ := hValEq v hWitness
     have hpo : finiteOrders f a b ![π ^ f.e, E, n, 1, A] v =
-        ![((primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v : ℕ) : ℝ), (primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) : ℝ), (primeMultiplicity2 v L : ℝ),
+        ![((primeMultiplicity2 v (![b, a, a] f.tripleIndex) + m v : ℕ) : ℝ), (primeMultiplicity2 v (![b, a, a] f.tripleIndex) : ℝ), (primeMultiplicity2 v L : ℝ),
           ((f.e * y v : ℕ) : ℝ), (primeMultiplicity2 v E : ℝ), ((differentOrder v + 1 : ℕ) : ℝ)] := by
       funext s
       unfold finiteOrders
       rw [hEvalEq6]
       fin_cases s <;> simp [hm, order_pow6 v hπ, hValPi, hNormV]
-    have hValSum : primeMultiplicity2 v n + primeMultiplicity2 v L = f.k * primeMultiplicity2 v π + (primeMultiplicity2 v E + primeMultiplicity2 v (![b, a, a] f.eventual_base_mem)) := by
+    have hValSum : primeMultiplicity2 v n + primeMultiplicity2 v L = f.k * primeMultiplicity2 v π + (primeMultiplicity2 v E + primeMultiplicity2 v (![b, a, a] f.tripleIndex)) := by
       have := congrArg (primeMultiplicity2 v) hrel
       rwa [order_mul12 v hn hLBound, order_mul12 v (pow_ne_zero _ hπ) (mul_ne_zero hE hlNonempty), order_pow6 v hπ,
         order_mul12 v hE hlNonempty] at this

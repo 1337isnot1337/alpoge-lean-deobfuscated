@@ -17,7 +17,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.E
 open Pointwise
-theorem exists_trace_descent_constant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) {c : ℕ} (_ : c ≤ bitBound) : ∃ e ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.frobeniusDegreeConst c e := ⟨2 * c + 2 * ((c + 1).factorial * 2 ^ c) * c, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, fun P X hX h0 h => by
+theorem exists_trace_descent_constant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) {c : ℕ} (_ : c ≤ bitBound) : ∃ e ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.frobeniusDegreeConst c e := ⟨2 * c + 2 * ((c + 1).factorial * 2 ^ c) * c, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, fun P X hX h0 h => by
   classical
   obtain ⟨y', p, b⟩ := h _ (Nat.find_spec h0)
   refine ⟨_, Nat.find_spec h0, ?_⟩
@@ -47,7 +47,7 @@ theorem exists_trace_descent_constant {bitBound : ℕ} (exists_model_with_given_
   rw [← pow_mul]
   exact pow_le_pow_right₀ hOneLeX le_add_self⟩
 end PureShimura2.E
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -81,12 +81,12 @@ theorem exists_bounded_constant (d : ℕ) : ∃ c ≤ (d.factorial + d * d) * 2,
   rw [pow_mul, pow_add, pow_mul]
   exact Nat.pow_le_pow_left (Nat.mul_le_mul ((Nat.factorial_le hd).trans (Nat.lt_pow_self (by omega)).le)
     (Nat.pow_le_pow_right (by positivity) hd)) 2⟩
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 namespace PureShimura2.E.galoisDescent2
 open Polynomial
 open W (IsBoundedAlgebraic)
 open Transfer4 (RulePiece)
-theorem exists_bounded_constant3 {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (S : Scheme2) (D : Datum2) (_ : (S.C D).r 3 ≤ bitBound) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.envelopeAuxConst S D c := ⟨(S.C D).r 3 + 4, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, fun y k η ⟨hy, fd, _, _⟩ ⟨hFinite36, s, s0, hs⟩ => by
+theorem exists_bounded_constant3 {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (S : Scheme2) (D : Datum2) (_ : (S.C D).r 3 ≤ bitBound) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.envelopeAuxConst S D c := ⟨(S.C D).r 3 + 4, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, fun y k η ⟨hy, fd, _, _⟩ ⟨hFinite36, s, s0, hs⟩ => by
   choose N hPos13 b hN using fun i => one2 (hs i).1 (hs i).2 hFinite36
   have hModel := ((S.C D).base 3 three_pos dvd_rfl).1.model
   refine ⟨∏ i, N i, Finset.prod_pos fun i _ => hPos13 i, ?_, fun p v d f => ?_⟩
@@ -131,7 +131,7 @@ end PureShimura2.E.galoisDescent2
 namespace PureShimura2.E.galoisDescent2
 open Polynomial NumberField Module
 open W (IsBoundedAlgebraic)
-theorem exists_algebraic_root_constant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (S : Scheme2) (D : Datum2) (az : PureShimuraBounds2.flagWeightsSatisfy bitBound ((S.C D).ζ 3)) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.envelopeConst S D c := by
+theorem exists_algebraic_root_constant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (S : Scheme2) (D : Datum2) (az : PureShimuraBounds2.flagWeightsSatisfy bitBound ((S.C D).ζ 3)) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.envelopeConst S D c := by
   obtain ⟨bs, al⟩ := (S.C D).base 3 three_pos dvd_rfl
   obtain ⟨m, c, cl, m0, hm⟩ := PureShimuraBounds2.Setup6.exists_int_multiple_bounded az
   have : bitBound ≤ bitBound := le_rfl
@@ -210,7 +210,7 @@ theorem exists_power_absorbing_constant (c₁ e : ℕ) : ∃ C ≤ 4 ^ (2 * c₁
     _ ≤ (A ^ (2 * t + 1)) ^ c₁ * A ^ e := by gcongr
     _ = A ^ ((2 * t + 1) * c₁ + e) := by rw [← pow_mul, ← pow_add]
     _ ≤ A ^ (4 ^ t) := pow_le_pow_right₀ hA1 hC
-theorem exists_conductor_constant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (hFrobPrime : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.frobeniusPrimeConst c) (hCoordDen : PadicFrobeniusLift.CoordinateDenominatorBound) (hD : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.fieldEnlargementConst c) (hR : _root_.Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.globalConst c := by
+theorem exists_conductor_constant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (hFrobPrime : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.frobeniusPrimeConst c) (hCoordDen : PadicFrobeniusLift.CoordinateDenominatorBound) (hD : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.fieldEnlargementConst c) (hR : _root_.Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.globalConst c := by
   classical
   obtain ⟨c₁, _, hc₁⟩ := hFrobPrime
   obtain ⟨c₂, _, hc₂⟩ := hD
@@ -366,15 +366,15 @@ theorem exists_conductor_constant {bitBound : ℕ} (exists_model_with_given_peri
 end PureShimura2.EffectiveLieBound
 namespace PureShimura2.EffectiveLieBound
 open Matrix LieModule LieAlgebra PureShimura2.L
-open hEAux7 (Condition RootDecomposition)
-open GeometricPointStabilizers (centralizerSet left_combined_of_linear_input)
+open PadicLevelBounds (Condition RootDecomposition)
+open GeometricPointStabilizers (centralizerSet lieNormalizer)
 open LieAlgebra.IsKilling
 theorem exists_wellformed_constant_pow (n : ℕ) : ∃ c ≤ n ^ n, PureShimuraBounds2.Setup6.dimensionConst2 n c := by
-  exact ⟨n ^ n, le_rfl, fun L e 𝔰 _ hs hc => ⟨WellFormed.fin hs hc, WellFormed.exists_torsion_mul_eval_ne_zero hs hc, WellFormed.span_bounded_elements_eq_top hs hc⟩⟩
+  exact ⟨n ^ n, le_rfl, fun L e 𝔰 _ hs hc => ⟨WellFormed.fin hs hc, WellFormed.le_span_mulVec_image hs hc, WellFormed.span_bounded_elements_eq_top hs hc⟩⟩
 end PureShimura2.EffectiveLieBound
 namespace PureShimura2.EffectiveLieBound
 open Matrix
-theorem primeToPTorsion_of_core_inputs {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (D : Datum2) (scaleChain : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.thetaLevelConst D c) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.orbitConst D c := by
+theorem primeToPTorsion_of_core_inputs {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (D : Datum2) (scaleChain : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.ProjectionAndSpanExponent D c) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.orbitConst D c := by
   obtain ⟨c, _, hc⟩ := scaleChain
   refine ⟨((c + 1) * c + 1) * c + 1, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, fun y U t B h hProp => ?_⟩
   have r := framework_extension_properties overflow_le_bucket_capacity minLie main_statement_of_component_inputs y U t B h

@@ -22,8 +22,8 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates Z
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem to_bounded_step_of_height_le_one2 (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem shiftedIndicatorProfile_le_one {N k M : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (β : Fin N × Fin k × Fin M) (j : ℕ) (μ : ℝ) :
@@ -36,7 +36,7 @@ theorem profile_of_height_apply2 {N k : ℕ} (f : Fin N → ℤ → ℕ) (h η :
     totalIndicatorProfile (n := k) f h η t j μ ≤ k := by
   unfold totalIndicatorProfile
   simp only [Finset.sum_apply]
-  calc ∑ c : Fin k, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun x => f t x - (c : ℕ)) h η j μ
+  calc ∑ c : Fin k, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun x => f t x - (c : ℕ)) h η j μ
         ≤ ∑ _c : Fin k, (1 : ℝ≥0) := Finset.sum_le_sum fun c _ => to_bounded_step_of_height_le_one2 _ _ _ _ _
     _ = k := by simp
 
@@ -83,14 +83,14 @@ theorem shiftedProfile_support_window (hW : ZeroEstimates.StandardWindowConventi
 theorem profileFamily_uniformBounds (w : Setup2 L) {ω : PrimeWeights2} {S : ℝ} {n N k M r : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ)
     {c₀ : ℝ≥0} (hCZeroLeOne2 : c₀ ≤ 1)
     (hcard : (Fintype.card (((Fin N × Fin k × Fin M) × Fin (r + 1)) × (L ≃ₐ[ℚ] L)) : ℝ) ≤ S)
-    {β₀ : ℝ} (hAdmissible22 : UnitIntervalModel ω n k f β₀ h η) (hLogPowLe : ∀ P ∈ ω.S, (n : ℝ) * Real.log ((P : ℕ) : ℝ) ≤ S) :
+    {β₀ : ℝ} (hUnitModel : UnitIntervalModel ω n k f β₀ h η) (hLogPowLe : ∀ P ∈ ω.S, (n : ℝ) * Real.log ((P : ℕ) : ℝ) ≤ S) :
     HasUniformProfileBounds ω S n fun _ (ν : (Fin N × Fin k × Fin M) × Fin (r + 1) × w.D) =>
       c₀ • profileMonomialTable (n := k) f h η r ν.1 ν.2.1 := by
   have hD : Fintype.card w.D = Fintype.card (L ≃ₐ[ℚ] L) := by
     rw [← Module.finrank_eq_card_basis w.b, Fintype.card_eq_nat_card (α := L ≃ₐ[ℚ] L),
       IsGalois.card_aut_eq_finrank]
   refine ⟨fun P _ => ⟨fun α => ?_, fun α m μ => ?_⟩, ?_, fun P hP => hLogPowLe P hP⟩
-  · exact is_decreasing_profile_smul (linear_stage_weights_decreasing (shifted_indicator_decreasing hAdmissible22 α.1) (total_indicator_decreasing hAdmissible22 α.1.1) α.2.1) c₀
+  · exact is_decreasing_profile_smul (linear_stage_weights_decreasing (shifted_indicator_decreasing hUnitModel α.1) (total_indicator_decreasing hUnitModel α.1.1) α.2.1) c₀
   · have hWitness : (c₀ • profileMonomialTable (n := k) f h η r α.1 α.2.1) m μ ≤ (r : ℝ≥0) + k := by
       rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul]
       refine (mul_le_of_le_one_left zero_le hCZeroLeOne2).trans ?_
@@ -110,13 +110,13 @@ theorem profileFamily_uniformBounds (w : Setup2 L) {ω : PrimeWeights2} {S : ℝ
 theorem tiltedWeights_uniformBounds (hW : ZeroEstimates.StandardWindowConventions) {ω : PrimeWeights2} {S : ℝ} {n N k M r : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ)
     {c₀ : ℝ≥0} (hCZeroLeOne2 : c₀ ≤ 1)
     (hcard : (Fintype.card (((Fin N × Fin k × Fin M) × Fin (r + 1)) × (L ≃ₐ[ℚ] L)) : ℝ) ≤ S)
-    {β₀ : ℝ} (hAdmissible22 : UnitIntervalModel ω n k f β₀ h η) (hLogPowLe : ∀ P ∈ ω.S, (n : ℝ) * Real.log ((P : ℕ) : ℝ) ≤ S) :
+    {β₀ : ℝ} (hUnitModel : UnitIntervalModel ω n k f β₀ h η) (hLogPowLe : ∀ P ∈ ω.S, (n : ℝ) * Real.log ((P : ℕ) : ℝ) ≤ S) :
     HasUniformProfileBounds ω S n fun _ (ν : ((Fin N × Fin k × Fin M) × Fin (r + 1)) × (L ≃ₐ[ℚ] L)) =>
       c₀ • tiltedProfileWeights (n := k) f h η r h ν.1.1 ν.1.2 := by
-  have hh : 0 < h := hAdmissible22.1
+  have hh : 0 < h := hUnitModel.1
   refine ⟨fun P hP => ⟨fun α => ?_, fun α m μ => ?_⟩, hcard, fun P hP => hLogPowLe P hP⟩
-  · exact is_decreasing_profile_smul (tilted_stage_weights_decreasing hh (shifted_indicator_decreasing hAdmissible22 α.1.1) (total_indicator_decreasing hAdmissible22 α.1.1.1)
-      (fun j μ hNonzero => shiftedProfile_support_window hW hAdmissible22 hP α.1.1 j μ hNonzero) α.1.2) c₀
+  · exact is_decreasing_profile_smul (tilted_stage_weights_decreasing hh (shifted_indicator_decreasing hUnitModel α.1.1) (total_indicator_decreasing hUnitModel α.1.1.1)
+      (fun j μ hNonzero => shiftedProfile_support_window hW hUnitModel hP α.1.1 j μ hNonzero) α.1.2) c₀
   · have hWitness : (c₀ • tiltedProfileWeights (n := k) f h η r h α.1.1 α.1.2) m μ ≤ (r : ℝ≥0) + k := by
       rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul]
       refine (mul_le_of_le_one_left zero_le hCZeroLeOne2).trans ?_
@@ -125,8 +125,8 @@ theorem tiltedWeights_uniformBounds (hW : ZeroEstimates.StandardWindowConvention
       refine add_le_add (profile_of_height_apply2 f h η α.1.1.1 m μ) ?_
       rcases shifted_indicator_zero_or_one f h η α.1.1 m μ with h0 | h1
       · rw [h0, mul_zero]; exact zero_le
-      · obtain ⟨-, hμ1, hMuProp⟩ := mem_window_and_bounds_of_profile_ne_zero hW hAdmissible22 hP α.1.1 m μ (by rw [h1]; exact one_ne_zero)
-        rw [h1, mul_one]; exact rho_weight_to_nnreal_le2 hh hμ1 hMuProp α.1.2
+      · obtain ⟨-, hμ1, hMuLe⟩ := mem_window_and_bounds_of_profile_ne_zero hW hUnitModel hP α.1.1 m μ (by rw [h1]; exact one_ne_zero)
+        rw [h1, mul_one]; exact rho_weight_to_nnreal_le2 hh hμ1 hMuLe α.1.2
     calc ((c₀ • tiltedProfileWeights (n := k) f h η r h α.1.1 α.1.2) m μ : ℝ) ≤ (((r : ℝ≥0) + k : ℝ≥0) : ℝ) := by
           exact_mod_cast hWitness
       _ = (r : ℝ) + k := by push_cast; ring

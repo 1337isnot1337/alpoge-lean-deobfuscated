@@ -11,7 +11,7 @@ import P.NumberFields.R.RelativeNearInvarianceAmplification
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E
 open AuxiliaryTheory.PrimeCoordinates (pair2 restrictTo)
 
 theorem pair_index_mutual_dependence {Γ : Type} {E : SampleDomain → Γ} {I : Finset CoordSlot} (h : DependsOn E (I : Set CoordSlot)) : PrimeCoordinates.determinedBy E (restrictTo I) :=
@@ -38,7 +38,7 @@ theorem relabel_preserves_independence : translateIndepTransfer := by
     Prod.ext (hSep.depends_on_rename hI dep e) (hLocal fun n hn => e n (Finset.mem_coe.2 (Finset.mem_union_left _ hn)))
   have hBothLocal := PrimeCoordinates.indep_of_disjoint_supports (PrimeCoordinates.Locality.restrict_dependsOn K) both
     (Finset.disjoint_union_right.2 ⟨(hI.mono_right Finset.subset_union_left).symm, hK.symm⟩)
-  refine ⟨keep, (hBothLocal.box_assoc2 hIndep).2.mono (fun _ _ e => e) fun _ _ e => funext fun n => ?_⟩
+  refine ⟨keep, (hBothLocal.pair_reassoc hIndep).2.mono (fun _ _ e => e) fun _ _ e => funext fun n => ?_⟩
   rcases Finset.mem_union.1 n.2 with h | h
   exacts [congrFun (congrArg Prod.snd e) ⟨n, h⟩, congrFun (congrArg Prod.fst e) ⟨n, h⟩]
 
@@ -78,41 +78,41 @@ theorem slope_estimate_of_combined_bounds : ModApproxDisjointSupport := by
   · exact hK hx (Finset.mem_union_right _ (Finset.mem_union_left _ hxI))
 
 private theorem norm_from_zero_centered_action {K : Type} [Field K] (W : EquivariantModel K) (g : finiteRenamingGroup) (z : W.M.F) :
-    norm2 (W.modularAction g z).center2 = norm2 z.center2 := by
-  have e : (W.modularAction g z).center2 = W.modularAction g z.center2 := by rw [Filtration2.center2, W.degree_actOn]; rfl
-  rw [e, MetricCone.norm2, MetricCone.norm2, ← (W.isometry_actOn g).dist_eq z.center2 0, W.actOn_zero]
+    norm2 (W.actOn g z).centerByFirstMoment = norm2 z.centerByFirstMoment := by
+  have e : (W.actOn g z).centerByFirstMoment = W.actOn g z.centerByFirstMoment := by rw [Filtration2.centerByFirstMoment, W.firstMoment_actOn]; rfl
+  rw [e, MetricCone.norm2, MetricCone.norm2, ← (W.isometry_actOn g).dist_eq z.centerByFirstMoment 0, W.actOn_zero]
 
 private theorem dist_modularAction_le {K : Type} [Field K] (W : EquivariantModel K) (g : finiteRenamingGroup) (z : W.M.F) :
-    dist z (W.modularAction g z) ≤ 2 * norm2 z.center2 := by
-  have e : dist z (W.modularAction g z) = dist z.center2 (W.modularAction g z.center2) := by
-    rw [← Filtration2.dist_translate_translate z (W.modularAction g z) (-z.mean2)]
+    dist z (W.actOn g z) ≤ 2 * norm2 z.centerByFirstMoment := by
+  have e : dist z (W.actOn g z) = dist z.centerByFirstMoment (W.actOn g z.centerByFirstMoment) := by
+    rw [← Filtration2.dist_translate_translate z (W.actOn g z) (-z.firstMoment)]
     rfl
-  have e0 : dist 0 (W.modularAction g z.center2) = norm2 z.center2 := by
+  have e0 : dist 0 (W.actOn g z.centerByFirstMoment) = norm2 z.centerByFirstMoment := by
     rw [← W.actOn_zero g, (W.isometry_actOn g).dist_eq, dist_comm]
     rfl
   rw [e]
-  calc dist z.center2 (W.modularAction g z.center2) ≤ dist z.center2 0 + dist 0 (W.modularAction g z.center2) := dist_triangle _ _ _
-    _ = 2 * norm2 z.center2 := by rw [e0, two_mul]; rfl
+  calc dist z.centerByFirstMoment (W.actOn g z.centerByFirstMoment) ≤ dist z.centerByFirstMoment 0 + dist 0 (W.actOn g z.centerByFirstMoment) := dist_triangle _ _ _
+    _ = 2 * norm2 z.centerByFirstMoment := by rw [e0, two_mul]; rfl
 
 private theorem reduce_centered_norm {A : LocalExpansionData} (P : A.pairConsistencyIndicator) (y : A.M.F) :
-    norm2 (A.restrictValue P y).center2 = norm2 y.center2 := by
-  change norm2 ((A.restrictValue P y).translate2 (-(A.restrictValue P y).mean2)) = norm2 (y.translate2 (-y.mean2))
+    norm2 (A.reduceFiltration P y).centerByFirstMoment = norm2 y.centerByFirstMoment := by
+  change norm2 ((A.reduceFiltration P y).translate2 (-(A.reduceFiltration P y).firstMoment)) = norm2 (y.translate2 (-y.firstMoment))
   rw [LocalExpansionData.degree_reduce, ← LocalExpansionData.reduce_translate, LocalExpansionData.norm_reduce]
 
 theorem good_primes_lift_holds : nearFixedRelativeStep := by
   intro spec A n S 𝒜 _ _ F I₀ I g y e p m m' hMem free
   refine (spec S).mono ((spec S).and hMem free) le_rfl fun P _ ⟨hx, E, hE, Γ, V, hV, fix⟩ => ?_
   obtain ⟨x, hfix, hd⟩ := hx E hE
-  have hr : A.restrictValue P (g • y) = g • A.restrictValue P y := LocalExpansionData.reduce_action P g y
-  have hd' : dist (g • A.restrictValue P y) (g • x) ≤ e := by rwa [_root_.dist_smul]
+  have hr : A.reduceFiltration P (g • y) = g • A.reduceFiltration P y := LocalExpansionData.reduce_action P g y
+  have hd' : dist (g • A.reduceFiltration P y) (g • x) ≤ e := by rwa [_root_.dist_smul]
   refine ⟨Γ, V, g • x, hV, fun h k e => ?_, fun h _ _ => ?_, hr ▸ hd'⟩
   · have := hfix (g⁻¹ * h * g) fun α =>
       (congrArg (rename2 g⁻¹) (fix h k e α)).trans (funext fun ω => congrArg (E α) (g.1.symm_apply_apply ω))
     rwa [mul_smul, mul_smul, inv_smul_eq_iff] at this
-  · have hz : dist (g • A.restrictValue P y) (h • g • A.restrictValue P y) ≤ _ := dist_modularAction_le (A.upper_companion P) h (g • A.restrictValue P y)
-    have hc : norm2 (g • A.restrictValue P y).center2 = norm2 y.center2 := (norm_from_zero_centered_action (A.upper_companion P) g (A.restrictValue P y)).trans (reduce_centered_norm P y)
-    have h₁ := dist_triangle4 (g • x) (g • A.restrictValue P y) (h • g • A.restrictValue P y) (h • g • x)
-    have h₂ : dist (h • g • A.restrictValue P y) (h • g • x) ≤ e := by rwa [_root_.dist_smul]
+  · have hz : dist (g • A.reduceFiltration P y) (h • g • A.reduceFiltration P y) ≤ _ := dist_modularAction_le (A.upper_companion P) h (g • A.reduceFiltration P y)
+    have hc : norm2 (g • A.reduceFiltration P y).centerByFirstMoment = norm2 y.centerByFirstMoment := (norm_from_zero_centered_action (A.upper_companion P) g (A.reduceFiltration P y)).trans (reduce_centered_norm P y)
+    have h₁ := dist_triangle4 (g • x) (g • A.reduceFiltration P y) (h • g • A.reduceFiltration P y) (h • g • x)
+    have h₂ : dist (h • g • A.reduceFiltration P y) (h • g • x) ≤ e := by rwa [_root_.dist_smul]
     rw [dist_comm] at hd'
     linarith
 

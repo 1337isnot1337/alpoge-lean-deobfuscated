@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 variable {ι σ τ γ ν F A : Type} [Field F] [CommRing A]
 
 abbrev Condition (Y : ℕ) (f : MvPolynomial ι ℤ) : Prop := HasPermutationExpansion f Y (2 ^ Y)
@@ -32,7 +32,7 @@ theorem mem_relative_tangent_iff [Fintype γ] [Fintype ν] {Y : ℕ} {κ : γ �
     v ∈ relativeTangent Y κ x ↔ Sum.elim (0 : γ → F) v ∈ tangentSpace3 Y (Sum.elim κ x) := Iff.rfl
 def Stab (X Z : ℕ) (z : ι → F) : Prop := ∀ (σ : Type) (I : σ → ι), Indep (z ∘ I) X → Indep (z ∘ I) Z
 structure HasLocalProductExpansion [Fintype ι] (X Y : ℕ) (z : ι → F) : Prop where
-  hundred_le_lam : ContainsSpecialLinear2 X
+  hundred_le_lam : ScaleAtLeast65536 X
   card : Fintype.card ι ≤ X
   le : slotDegree 4 X ≤ Y
   diagonal_equalizer_stable : Stab X (slotDegree 40 Y) z
@@ -133,7 +133,7 @@ theorem diagonal_equalizer_stable [Fintype ι] (z : ι → F) (a : ℕ) {P : ℕ
   have := key _ le_rfl
   omega
 
-theorem intStep [Fintype ι] (z : ι → F) (a : ℕ) {P : ℕ} (hP : ContainsSpecialLinear2 P) (l : Fintype.card ι ≤ P) :
+theorem intStep [Fintype ι] (z : ι → F) (a : ℕ) {P : ℕ} (hP : ScaleAtLeast65536 P) (l : Fintype.card ι ≤ P) :
     ∃ X, P ≤ X ∧ X ≤ slotDegree ((44 + a) * 2 ^ Fintype.card ι) P ∧ HasLocalProductExpansion X (slotDegree (4 + a) X) z := by
   obtain ⟨X, h1, h2, h3⟩ := diagonal_equalizer_stable z (44 + a) (le_trans (by norm_num) hP)
   exact ⟨X, h1, h2, hP.mono h1, l.trans h1, GrowthBounds.tower_mono_height (Nat.le_add_right 4 a) X, by
@@ -171,7 +171,7 @@ theorem coeff_bound_option {f : MvPolynomial (Option σ) ℤ} {D : ℕ} {B : ℝ
     rw [Polynomial.eval_map]
     exact (congrArg norm (aeval_eq_eval_option (fun o => o.elim V t) f)).symm.trans_le (h _ ρ h1 (Option.rec (hV.trans_le h1) h2))
 theorem pi_mul_U [Fintype σ] {f : MvPolynomial (Option σ) ℤ} {D : ℕ} {B : ℝ} (h : HasPermutationExpansion f D B) : (U f).natDegree ≤ D :=
-  ((natDegree_optionEquivLeft _ _).trans_le (degreeOf_le_totalDegree f none)).trans (hTwoLeShift.weight_polynomial_matrix_bound _ f D B h).1
+  ((natDegree_optionEquivLeft _ _).trans_le (degreeOf_le_totalDegree f none)).trans (PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ f D B h).1
 
 theorem exists_relation_with_pderiv_ne_zero [Fintype σ] [CharZero F] {x : Option σ → F} {X : ℕ} (h : Indep (x ∘ some) X) (hn : ¬ Indep x X) :
     ∃ P, Condition (X + X * X) P ∧ aeval x P = 0 ∧ aeval x (pderiv none P) ≠ 0 := by
@@ -184,7 +184,7 @@ theorem exists_relation_with_pderiv_ne_zero [Fintype σ] [CharZero F] {x : Optio
       | zero => exact ⟨rfl, by simpa using s⟩
       | succ k ih =>
         rw [Function.iterate_succ_apply', Function.iterate_succ_apply', pderiv_none_eq_derivative2, ih.1]
-        exact ⟨rfl, ((hTwoLeShift.hStep16 _ _ _ _ none).1 ih.2).mono le_rfl (le_of_eq (by ring))⟩
+        exact ⟨rfl, ((PolynomialCoefficientEstimates.hStep16 _ _ _ _ none).1 ih.2).mono le_rfl (le_of_eq (by ring))⟩
   have top : aeval x ((pderiv none)^[(U f).natDegree] f) ≠ 0 := by
     rw [aeval_eq_eval_option, (e _).1, Polynomial.eq_C_of_natDegree_le_zero ((Polynomial.natDegree_iterate_derivative _ _).trans_eq
       (Nat.sub_self _)), Polynomial.eval₂_C, Polynomial.coeff_iterate_derivative, zero_add, Nat.descFactorial_self,

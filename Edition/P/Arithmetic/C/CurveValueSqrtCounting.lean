@@ -1,7 +1,7 @@
 /- Reading edition
-Combines curve height bounds, rational parametrizations and a derivative counting lemma to
-show values of f on zeros of a nonzero H, off finitely many polynomial sections, number
-O(√N).
+Count values of f of absolute value at most N on integer zeros of a nonzero H,
+outside finitely many polynomial sections. Combine height and integral point bounds
+with polynomial parametrizations over ℚ and a derivative estimate to obtain O(√N).
 -/
 
 module
@@ -107,10 +107,10 @@ theorem poly_values_sqrt_count (SL : PolyDerivLowerCount) (g : ℚ[X]) (hg : 2 �
     have hle : |((preimageOf r : ℤ) : ℝ)| ≤ M :=
       Finset.single_le_sum (f := fun n : ℤ => |(n : ℝ)|) (fun _ _ => abs_nonneg _) hn
     refine ⟨abs_le.mp hle, ?_⟩
-    have hEvalCastRoot : gReal.eval ((preimageOf r : ℤ) : ℝ) = ((g.eval ((preimageOf r : ℤ) : ℚ) : ℚ) : ℝ) := by
+    have hEvalCast : gReal.eval ((preimageOf r : ℤ) : ℝ) = ((g.eval ((preimageOf r : ℤ) : ℚ) : ℚ) : ℝ) := by
       rw [hgAux, Polynomial.eval_map]
       simp
-    rw [hEvalCastRoot, htf r hr]
+    rw [hEvalCast, htf r hr]
     exact (hT r hr).1
   have hbound := hC gReal (-M) M leadConst N (T.image preimageOf) hLeadConstPos hNNonneg14 (fun x _ => by rw [hIterDerivEval]) hImageBounds
   rw [hcard] at hbound
@@ -132,7 +132,7 @@ theorem poly_values_sqrt_count (SL : PolyDerivLowerCount) (g : ℚ[X]) (hg : 2 �
     _ ≤ max C 0 * (K * N ^ (1 / 2 : ℝ)) := mul_le_mul_of_nonneg_left hsum (le_max_right _ _)
     _ = max C 0 * K * N ^ (1 / 2 : ℝ) := by ring
 
-theorem sqrt_count_nonrational_curve (hWeightedHeight2 : IntegralPointBoundOffPolynomialCurves) (hCurveHeight4 : CurveHeightBound) (f G : BinaryPolynomial2) (hG : Irreducible G)
+theorem sqrt_count_nonpolynomial_curve (hIntPtBound : IntegralPointBoundOffPolynomialCurves) (hCurveHeight4 : CurveHeightBound) (f G : BinaryPolynomial2) (hG : Irreducible G)
     (hno : ¬ ∃ p q : ℚ[X], (0 < p.natDegree ∨ 0 < q.natDegree) ∧ MvPolynomial.aeval ![p, q] G = 0) :
     ∃ C : ℝ, ∀ N : ℝ, 1 ≤ N → ∀ T : Finset ℚ,
       (∀ r ∈ T, |(r : ℝ)| ≤ N ∧ ∃ z : ℤ × ℤ, val G z = 0 ∧ val f z = r) →
@@ -141,7 +141,7 @@ theorem sqrt_count_nonrational_curve (hWeightedHeight2 : IntegralPointBoundOffPo
   obtain ⟨E, C₀, A, hE⟩ := hCurveHeight4 f G hG
   set ε : ℝ := 1 / (2 * ((A : ℝ) + 1)) with hε
   have hEpsPos : 0 < ε := by positivity
-  obtain ⟨C₁, hC₁⟩ := hWeightedHeight2 G ε hG.ne_zero hEpsPos
+  obtain ⟨C₁, hC₁⟩ := hIntPtBound G ε hG.ne_zero hEpsPos
   set K : ℝ := max 1 (|C₀| * 2 ^ A) with hK
   have hK1 : 1 ≤ K := le_max_left _ _
   have hAε : (A : ℝ) * ε ≤ 1 / 2 := by
@@ -286,7 +286,7 @@ theorem exists_curve_value_count_bound (hWeightedHeight2 : IntegralPointBoundOff
   · obtain ⟨p, q, hpq, hParamRoot⟩ := hParamExists
     obtain ⟨p₀, q₀, E, hE⟩ := hRatParam G p q hG hpq hParamRoot
     exact sqrt_count_param_curve SL f G p₀ q₀ E hE
-  · obtain ⟨C, hC⟩ := sqrt_count_nonrational_curve hWeightedHeight2 hCurveHeight4 f G hG hParamExists
+  · obtain ⟨C, hC⟩ := sqrt_count_nonpolynomial_curve hWeightedHeight2 hCurveHeight4 f G hG hParamExists
     refine ⟨∅, by simp, C, fun N hN T hT => hC N hN T fun r hr => ?_⟩
     obtain ⟨h1, z, hz, hfz, -⟩ := hT r hr
     exact ⟨h1, z, hz, hfz⟩
@@ -316,8 +316,8 @@ theorem curve_value_sqrt_count : CurveCountAssembly := by
       ∀ l ∈ exceptSet3 G, (l.1.eval r, l.2.eval r) ≠ ((z.1 : ℚ), (z.2 : ℚ)) with hAuxEstimate5
     have hsub : T ⊆ F.biUnion rootsByFactor := by
       intro r hr
-      obtain ⟨-, z, hzBound, hfz, hL⟩ := hT r hr
-      obtain ⟨G, hGMem, hGZero⟩ := exists_factor_vanishing hH hzBound
+      obtain ⟨-, z, hHZero, hfz, hL⟩ := hT r hr
+      obtain ⟨G, hGMem, hGZero⟩ := exists_factor_vanishing hH hHZero
       have hGMemF : G ∈ F := Multiset.mem_toFinset.mpr hGMem
       exact Finset.mem_biUnion.mpr ⟨G, hGMemF, Finset.mem_filter.mpr ⟨hr, z, hGZero, hfz,
         fun l hl => hL l (Finset.mem_biUnion.mpr ⟨G, hGMemF, hl⟩)⟩⟩

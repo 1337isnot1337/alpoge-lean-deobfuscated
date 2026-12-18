@@ -71,6 +71,6 @@ theorem theta_eq_of_torsion_congruence (h : CellAssignment Ω) {n : ℕ} (hn : n
     simp only [nsmul_eq_mul]
     push_cast
     ring
-  rw [this, hBetaLe5.ex_eq_of_sub_even (t := 0) (2 * n ^ 2 * t + s) (by push_cast; ring), hBetaLe5.ex_zero, one_mul]
+  rw [this, PiIExponential.ex_eq_of_sub_even (t := 0) (2 * n ^ 2 * t + s) (by push_cast; ring), PiIExponential.ex_zero, one_mul]
 
 end ThetaArithmetic.T

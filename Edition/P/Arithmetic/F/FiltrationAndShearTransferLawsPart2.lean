@@ -8,16 +8,16 @@ import P.Arithmetic.V.ValueContextAndTransvectionHypothesesPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
-def FrameReductionEstimates : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q →
+def FrameReductionEstimates : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q →
   4000 ≤ t ∧ t ^ 20 ≤ (S.lam : ℝ) ∧ (S.lam : ℝ) * t ^ 29 ≤ J ^ (1 / 10 : ℝ) ∧ t ^ (b + 30) ≤ J ^ (1 / 10 : ℝ) ∧
     Real.exp (-t) ≤ J⁻¹
-def frameNumericalBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).Admissible6
-def frameBoundedRepresentationExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasBoundedWittRepresentatives
-def framePrimePowerTransvectionControl : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasPrimePowerTransvectionControl
-def frameShiftedTransvectionBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasShiftedTransvectionBound
+def frameNumericalBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).Admissible6
+def frameBoundedRepresentationExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasBoundedWittRepresentatives
+def framePrimePowerTransvectionControl : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasPrimePowerTransvectionControl
+def frameShiftedTransvectionBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasShiftedTransvectionBound
 
 structure BoundedFiltrationLaws {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n) : Prop where
   low : ∀ c y, K.HasScaledBounds c y → c ≤ K.Q ^ 60 → K.S.ActiveKeysBounded y
@@ -56,7 +56,7 @@ def gradedFamilyOfGeodesicProfile : Prop := ∀ {A : ArithmeticModel} {d : Degre
 def representationMetricEstimates : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n), K.Admissible6 → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' : ℝ)
   (i i' c c' : ℕ), StructuralData K.S Z (10 * K.π) 0 → K.WittRepresentable Z a y e i c → K.WittRepresentable Z b y' e' i' c' → 10 ≤ i → 10 ≤ i' → c + c' ≤ K.Q ^ 59 →
   |dist y y' - hRelation3 K.S a b| ≤ e + e' + 1 ∧
-  |pairing2 y.center2 y'.center2 - product_le_sections K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
+  |pairing2 y.center2 y'.center2 - blockMinGramForm K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
   |norm2 y.center2 - hRelation3 K.S a 0| ≤ e ∧ |y.mean2| ≤ e ∧ hRelation3 K.S a a = 0
 
 def coordinateShearRenamingExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n), K.Admissible6 → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] {B : Type} [Fintype B] (top bot : B → σ) (c : B → ℤ)

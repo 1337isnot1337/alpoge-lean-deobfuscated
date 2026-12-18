@@ -9,14 +9,14 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g g₀ g₁ r : ℕ}
 
 theorem sup_locus_subset_of_le_normalizer (extInput : WeaklySpecialLatticeStatement) {𝔫 𝔪 : Lie (g + r)} {T : CoordinateFamily (g + r)} (a : MixedShimura2.TorsionMatrixCompatibility 𝔫 T) (b : MixedShimura2.TorsionMatrixCompatibility 𝔪 T) (c : 𝔪 ≤ 𝔫.normalizer)
-    (d : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔫 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔪 T) : MixedShimura2.scheme_bound_of_auxiliary_inputs (𝔫 ⊔ 𝔪) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔪 T := by
+    (d : MixedShimura2.lieLocus 𝔫 T ⊆ MixedShimura2.lieLocus 𝔪 T) : MixedShimura2.lieLocus (𝔫 ⊔ 𝔪) T ⊆ MixedShimura2.lieLocus 𝔪 T := by
   obtain ⟨-, -, -, e, f⟩ := (extInput g r 𝔫 T a).2.2.2.1 𝔪 b
   refine ((extInput g r _ T (f c).1).2.2.2.1 𝔪 b).2.2.2.1.2 ?_
   have := (f c).2

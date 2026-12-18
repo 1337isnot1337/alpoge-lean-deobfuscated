@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs fine planar nets containing four gadget points, computes their distances,
-bounds opposite-edge distance sums, and proves a trichotomy for valuations near admissible
-flats.
+Adjoins four reference points to a finite net of the unit disk. Their cross
+distances squared are 128. An s-Lipschitz bound on nonopposite pairs bounds the
+sum of opposite distances by 32s, a step toward the flat valuation trichotomy.
 -/
 
 module
@@ -19,7 +19,7 @@ open TensorWordExpansion
 
 namespace Liouville
 
-theorem exists_fine_grid_net {κ : ℝ} (hκ : 0 < κ) :
+theorem exists_unitBall_net {κ : ℝ} (hκ : 0 < κ) :
     ∃ (Λ : Type) (_ : Fintype Λ) (_ : DecidableEq Λ) (pos : Λ → EuclideanPlane) (e : CellSide → Λ) (π : EuclideanPlane → Λ),
       Function.Injective pos ∧ (∀ l, pos (e l) = referencePoint l) ∧
         ∀ p, ‖p‖ ≤ 1 → dist p (pos (π p)) ≤ κ ∧ ‖pos (π p)‖ ≤ 1 := by
@@ -64,7 +64,7 @@ theorem sum_opposite_dist_le (he : ∀ l, pos (e l) = referencePoint l) (f : Ten
   have side : ∀ b c, f.d (e (0, b)) (e (1, c)) ^ 2 ≤ 128 * s ^ 2 := fun b c => by
     have h1 := pow_le_pow_left₀ (f.d_nonneg ..) (h _ _ (notOppositePair_cross he b c)) 2
     rwa [mul_pow, he, he, dist_sq_gadget_points, mul_comm] at h1
-  have hq := f.distance_bounds (e (0, true)) (e (1, true)) (e (0, false)) (e (1, false))
+  have hq := f.dist_four_point_sq_le (e (0, true)) (e (1, true)) (e (0, false)) (e (1, false))
   rw [f.d_comm (e (1, true)) (e (0, false)), f.d_comm (e (1, false)) (e (0, true))] at hq
   rw [Fin.sum_univ_two]
   refine le_of_sq_le_sq ?_ (by positivity)
@@ -75,12 +75,12 @@ theorem val_oppositeDelta_le (f : TensorValuation Λ) (e : CellSide → Λ) (Q :
     f.val (mkLabeled (oppositeSideDelta Q) e) ≤ (∑ i, f.d (e (i, true)) (e (i, false))) * Real.log (Fintype.card Q) := by
   have h : RatRestricts (oppositeSideDelta Q) (edgeDiagonal (fun (i : Fin 2) b => ((i, !b) : CellSide)) fun _ => Q) :=
     RatRestricts.sub' (fun _ x _ => x) fun _ => by simp [oppositeSideDelta, edgeDiagonal]
-  refine (f.upper_companion h e).trans_eq ?_
+  refine (f.val_le_of_ratRestricts h e).trans_eq ?_
   rw [f.edgeDiagonal, sum_mul]
   rfl
 
 theorem flat_near_gadget_trichotomy (F : Flat) {ι : Type} (l : ι → LabeledTensor EuclideanPlane) (hl : ∀ i v, ‖(l i).y v‖ ≤ 1) {δ κ : ℝ}
-    (hκ : 0 < κ) (hSmall14 : ∀ i, 4 * (κ * (l i).logFormatSize) ≤ δ) : ∃ γ > 0, ∀ (Λ : Type) (pos : Λ → EuclideanPlane) (e : CellSide → Λ)
+    (hκ : 0 < κ) (hFourKappaSizeLe : ∀ i, 4 * (κ * (l i).logFormatSize) ≤ δ) : ∃ γ > 0, ∀ (Λ : Type) (pos : Λ → EuclideanPlane) (e : CellSide → Λ)
       (π : EuclideanPlane → Λ), (∀ l, pos (e l) = referencePoint l) → (∀ p, ‖p‖ ≤ 1 → dist p (pos (π p)) ≤ κ ∧ ‖pos (π p)‖ ≤ 1) →
       ∀ (x : LabeledTensor EuclideanPlane) (N v : ℝ), (∀ u, ‖x.y u‖ ≤ 1) → x.logFormatSize ≤ N →
         (∀ G : Flat, G.asympMonotoneAll → G.PositivelyHomogeneous → (∀ i, G.val (l i) ≤ F.val (l i) + δ) → v ≤ G.val x) →
@@ -106,7 +106,7 @@ theorem flat_near_gadget_trichotomy (F : Flat) {ι : Type} (l : ι → LabeledTe
     have a : F.val (mkLabeled (l i).T (pos ∘ π ∘ (l i).y)) ≤ F.val (l i) + κ * (l i).logFormatSize :=
       F.val_le_of_close (l i).bound_self (pos ∘ π ∘ (l i).y) hκ.le fun u => by
         rw [F.distEq]; exact (hπ _ (hl i u)).1
-    linarith [below (l i) _ (hl i) le_rfl, h2 i, hSmall14 i]
+    linarith [below (l i) _ (hl i) le_rfl, h2 i, hFourKappaSizeLe i]
   linarith [hV G hG hG' hGLeFAddDelta, below x N hx hN]
 
 end Liouville

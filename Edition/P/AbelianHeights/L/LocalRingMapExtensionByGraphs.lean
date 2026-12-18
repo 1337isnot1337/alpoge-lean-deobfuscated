@@ -1,13 +1,13 @@
 /- Reading edition
-Encodes partial ring maps as subrings of a product and extends a residue field map across
-adjoining an element when the extended maximal ideal remains proper.
+Applies Zorn’s lemma to graphs of partial ring maps. A map into an
+algebraically closed field extends to a valuation ring of the ambient field.
 -/
 
 import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -66,7 +66,7 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
     simp only [RingHom.prod_apply, Prod.mk.injEq] at hr
     have hr0 : r = 0 := hj (by rw [hr.1, map_zero])
     rw [← hr.2, hr0, map_zero]
-  obtain ⟨G, hGMem10, hmax⟩ := zorn_le_nonempty₀
+  obtain ⟨G, hG0LeG, hmax⟩ := zorn_le_nonempty₀
     {G : Subring (K × Ω) | IsFunctionalGraph G ∧ G₀ ≤ G} (by
       intro c hcs hc y hy
       have hcNonempty : c.Nonempty := ⟨y, hy⟩
@@ -75,7 +75,7 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
       exact (hcs hH).1 t htMemH) G₀ ⟨hG₀, le_rfl⟩
   have hGf : IsFunctionalGraph G := hmax.1.1
   have hGMaximal : ∀ H : Subring (K × Ω), IsFunctionalGraph H → G ≤ H → H ≤ G :=
-    fun H hH hle => hmax.2 ⟨hH, hGMem10.trans hle⟩ hle
+    fun H hH hle => hmax.2 ⟨hH, hG0LeG.trans hle⟩ hle
   let B : Subring K := G.map (RingHom.fst K Ω)
   have hB : ∀ b : B, ∃ c : Ω, ((b : K), c) ∈ G := by
     rintro ⟨_, ⟨⟨a, c⟩, h, rfl⟩⟩
@@ -180,7 +180,7 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
     have H : IsUnit p.leadingCoeff := of_not_not fun h => by simpa using sub_mem h hp
     exact ⟨.C H.unit⁻¹.1 * p, by simp [Polynomial.Monic], by simpa using .inr hpx⟩
   let O : ValuationSubring K := { B with mem_or_inv_mem' := hMemOrInvMem }
-  have hbase : ∀ r, (j r, f r) ∈ G := fun r => hGMem10 ⟨r, rfl⟩
+  have hbase : ∀ r, (j r, f r) ∈ G := fun r => hG0LeG ⟨r, rfl⟩
   exact ⟨O, g, fun a => (hGraphMem (hbase a)).1, fun a => (hGraphMem (hbase a)).2⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

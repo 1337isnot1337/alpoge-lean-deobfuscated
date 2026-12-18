@@ -61,7 +61,7 @@ theorem embed2 {δ : Derivation k K K} {t x l : K} (a : ∀ y : K, IsAlgebraic (
   have := charZero_of_injective_algebraMap (algebraMap k K).injective
   (exists_rat_eq_of_log_deriv_eigenvalue (δ := derivationOverConstants2 δ) (l := ⟨l, hl⟩) a t0 x0 ht hx).imp fun q e => by exact (congrArg (algebraMap (constantField3 δ) K) e).trans (map_ratCast _ q)
 omit [CharZero k] in
-theorem integer_relation_of_log_deriv_trdeg (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformBounds2.ForAllDerivationBases fun k K σ _ _ _ _ _ ξ D => ∀ J ≠ (0 : K), ∀ i₀, let γ := fun i => ξ i * D i J / J; 2 ≤ Algebra.trdeg (adjoin k (range γ)) K →
+theorem integer_relation_of_log_deriv_trdeg (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformBounds2.ForAllDerivationBases fun k K σ _ _ _ _ _ ξ D => ∀ J ≠ (0 : K), ∀ i₀, let γ := fun i => ξ i * D i J / J; 2 ≤ Algebra.trdeg (adjoin k (range γ)) K →
     ∃ a ≠ (0 : σ → ℤ), ∃ c : ℤ, a i₀ = 0 ∧ ∑ i, (a i : K) * γ i = c := by
   intro k K _ _ _ _ fg σ _ _ ξ D coordForm J hJData i₀ γ two
   have := charZero_of_injective_algebraMap (algebraMap k K).injective
@@ -78,7 +78,7 @@ theorem integer_relation_of_log_deriv_trdeg (left_supplement_of_base : UniformBo
   obtain ⟨δ, δ0, hDeltaXi⟩ : ∃ δ : Derivation k K K, (∀ s ∈ range γ ∪ ξ '' T, δ s = 0) ∧ δ (ξ i) = ξ i := by
     have a := hAlgAdjoin _ (subset_adjoin k _)
     have tr : Transcendental (adjoin k (range γ ∪ ξ '' T)) (ξ i) := fun h => hMaximal.1 fun x => have := isAlgebraic_adjoin_simple h.isIntegral; (a x).restrictScalars _
-    obtain ⟨D', f', -⟩ := (left_supplement_of_base (adjoin k (range γ ∪ ξ '' T)) K (IntermediateField.FG.of_restrictScalars (K := k) coordForm.fg) Unit (fun _ => ξ i)
+    obtain ⟨D', f', -⟩ := (hDualDerivations (adjoin k (range γ ∪ ξ '' T)) K (IntermediateField.FG.of_restrictScalars (K := k) coordForm.fg) Unit (fun _ => ξ i)
       ((algebraicIndependent_unique_type_iff.2 tr).isTranscendenceBasis_iff_isAlgebraic.2 ⟨fun x => isAlgebraic_adjoin_iff.1 (by rw [range_const]; exact a x)⟩)).1
     exact ⟨ξ i • (D' ()).restrictScalars k, fun s m => (congrArg (ξ i * ·) ((D' ()).map_algebraMap ⟨s, subset_adjoin k _ m⟩)).trans (mul_zero _),
       (congrArg (ξ i * ·) (f'.dual () ())).trans (mul_one _)⟩

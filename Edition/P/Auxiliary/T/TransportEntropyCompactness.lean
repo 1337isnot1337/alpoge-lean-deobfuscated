@@ -1,6 +1,6 @@
 /- Reading edition
-Uses compactness and maximal row entropy to obtain a limiting transport with unit row sums
-and convergence of scaled column sums and entropy differences.
+If probability transports π satisfy L(log |ρ| - rowEntropy π) ≤ K and L → ∞ on an
+ultrafilter, compactness gives an IsTransport with scaled column and entropy limits.
 -/
 
 module
@@ -85,8 +85,8 @@ theorem exists_probabilityTransport_limit (u : Ultrafilter α) {π : α → ρ �
   have hπ' : Tendsto π u (𝓝 π₀) := hπ
   have he (r : ρ) (i : κ) : Tendsto (fun p => π p r i) u (𝓝 (π₀ r i)) :=
     tendsto_pi_nhds.1 (tendsto_pi_nhds.1 hπ' r) i
-  refine ⟨π₀, ⟨fun r i => ge_of_tendsto (he r i) (h.mono fun p hp => hp.nonneg r i), fun r i hWitness => ?_, ?_⟩, hπ'⟩
-  · exact tendsto_nhds_unique (he r i) (tendsto_const_nhds.congr' (h.mono fun p hp => (hp.supp r i hWitness).symm))
+  refine ⟨π₀, ⟨fun r i => ge_of_tendsto (he r i) (h.mono fun p hp => hp.nonneg r i), fun r i hvZero => ?_, ?_⟩, hπ'⟩
+  · exact tendsto_nhds_unique (he r i) (tendsto_const_nhds.congr' (h.mono fun p hp => (hp.supp r i hvZero).symm))
   · exact tendsto_nhds_unique (tendsto_finsetSum _ fun r _ => tendsto_finsetSum _ fun i _ => he r i)
       (tendsto_const_nhds.congr' (h.mono fun p hp => hp.total.symm))
 
@@ -109,7 +109,7 @@ theorem exists_transport_of_entropy_gap (u : Ultrafilter α) {π : α → ρ →
       ring
     simp only [rowEntropy, this, ← sum_mul, h₀.total, one_mul]
   refine ⟨fun r i => Fintype.card ρ * π₀ r i, ⟨fun r i => mul_nonneg (Nat.cast_nonneg _) (h₀.nonneg r i),
-    fun r i hWitness => by rw [h₀.supp r i hWitness, mul_zero], fun r => by rw [← mul_sum, hu r], fun _ => rfl⟩, fun i => ?_, ?_⟩
+    fun r i hvZero => by rw [h₀.supp r i hvZero, mul_zero], fun r => by rw [← mul_sum, hu r], fun _ => rfl⟩, fun i => ?_, ?_⟩
   · rw [← mul_sum]
     exact (tendsto_finsetSum _ fun r _ => tendsto_pi_nhds.1 (tendsto_pi_nhds.1 hπ r) i).const_mul _
   · rw [transportEntropy_scale h₀, ← hLogCardEq]

@@ -1,6 +1,9 @@
 /- Reading edition
-Defines reductions connecting exponential zero sets to finite unions of cosets and prime
-power equations to bounded solutions and computable solvability.
+Defines Prop statements only and proves none of them: exponential and
+matrix-product zero sets, prime-power solution and exponent bounds,
+computability, unit-sum finiteness and height bounds. Warning: names such as
+ExponentialZerosOfSubspaceBound are implications from
+UnitEquationBoundExistence, not proved reductions or subspace hypotheses.
 -/
 
 module

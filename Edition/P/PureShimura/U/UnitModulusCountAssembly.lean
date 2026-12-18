@@ -11,14 +11,14 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
 open GeometricPointStabilizers.HasBoundedProjectiveCoords (exists_complex_auto_extending)
 variable {K : Type} [Field K]
 variable [NumberField K]
-theorem unit_modulus_count_bound_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.T.unitModulusIntegralCountBound := fun d => ⟨3 ^ d + 2 * d, fun F _ N hd h => by
+theorem unit_modulus_count_bound_core [PureShimuraBounds2.T.Sc] : PureShimura2.PadicLevelBounds.T.unitModulusIntegralCountBound := fun d => ⟨3 ^ d + 2 * d, fun F _ N hd h => by
   refine (Set.encard_le_encard fun χ c => ?_).trans ((Set.encard_image_le (fun α : 𝓞 F => algebraMap F ℂ α / N) _).trans
     ((card_unit_modulus_divisors_le h).trans (Nat.cast_le.2 ?_)))
   · exact (exists_divisor_of_unit_modulus (algebraMap F ℂ) (x := ⟨χ, c.1⟩) c.2.1 c.2.2).imp fun α e =>
@@ -27,7 +27,7 @@ theorem unit_modulus_count_bound_core [PureShimuraBounds2.T.Sc] : PureShimura2.h
   exact Nat.mul_le_mul ((Nat.pow_le_pow_right three_pos hd).trans (Nat.le_add_right _ _))
     (Nat.pow_le_pow_right (card_pos.2 ⟨1, Nat.one_mem_divisors.2 h.ne'⟩)
       (le_trans (by omega) (Nat.le_add_left (2 * d) _)))⟩
-theorem degree_bound_statement_holds [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.T.FieldEnlargementBound := fun d => ⟨(d.factorial + d * d) * 2, fun F K _ _ S H hd e l h => by
+theorem degree_bound_statement_holds [PureShimuraBounds2.T.Sc] : PureShimura2.PadicLevelBounds.T.FieldEnlargementBound := fun d => ⟨(d.factorial + d * d) * 2, fun F K _ _ S H hd e l h => by
   let _ := (IntermediateField.inclusion l).toRingHom.toAlgebra
   refine (Nat.le_of_dvd (Int.natAbs_pos.2 (discr_ne_zero F)) (Int.natAbs_dvd_natAbs.2 (discr_dvd_discr K F))).trans ?_
   obtain ⟨T, hT⟩ : ∃ T : ℕ → Set F, ∀ k z, z ∈ T k ↔ IsIntegral ℤ z ∧ ∀ φ : F →+* ℂ, ‖φ z‖ ≤ ((H + 2) ^ k : ℕ) :=
@@ -56,4 +56,4 @@ theorem degree_bound_statement_holds [PureShimuraBounds2.T.Sc] : PureShimura2.hE
   rw [pow_mul, pow_add, pow_mul]
   exact Nat.pow_le_pow_left (Nat.mul_le_mul ((Nat.factorial_le hd).trans (Nat.lt_pow_self (by omega)).le)
     (Nat.pow_le_pow_right (by positivity) hd)) 2⟩
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

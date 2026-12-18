@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds integrals of products of band-constant profiles by a logarithmic indicator, giving
-an energy inequality that controls squared distances between transfer family outputs.
+Bounds integrals of products of band-constant profiles by a logarithmic indicator.
+Profiles bounded by one with pointwise gap δ give an energy inequality, and squared
+distance between transfer family outputs is at most the energy difference plus an
+explicit error term.
 -/
 
 module
@@ -21,7 +23,7 @@ namespace ZetaTheory.FamilySumApprox
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 private theorem abs_integrand_le_indicator_inv {g : ExtendedGridPoint} {a b : ℕ → ℝ → ℝ≥0} (ht : g.IsBandConstant a)
-    (h1 : ∀ m μ, a m μ ≤ 1) (hDistConeLe : ∀ m μ, b m μ ≤ 1) (m : ℕ) {μ : ℝ} (hμ : 0 < μ) :
+    (h1 : ∀ m μ, a m μ ≤ 1) (hSecondProfileLeOne : ∀ m μ, b m μ ≤ 1) (m : ℕ) {μ : ℝ} (hμ : 0 < μ) :
     |(a m μ : ℝ) * b m μ / μ| ≤
       (Set.Ioc g.β (g.β * Real.exp (g.K * g.η))).indicator (fun μ : ℝ => μ⁻¹) μ := by
   by_cases hI : μ ∈ Set.Ioc g.β (g.β * Real.exp (g.K * g.η))
@@ -29,7 +31,7 @@ private theorem abs_integrand_le_indicator_inv {g : ExtendedGridPoint} {a b : �
     have h0 : (0 : ℝ) ≤ a m μ := (a m μ).2
     have hBNonneg : (0 : ℝ) ≤ b m μ := (b m μ).2
     have hALeOne : (a m μ : ℝ) ≤ 1 := by exact_mod_cast h1 m μ
-    have hb1 : (b m μ : ℝ) ≤ 1 := by exact_mod_cast hDistConeLe m μ
+    have hb1 : (b m μ : ℝ) ≤ 1 := by exact_mod_cast hSecondProfileLeOne m μ
     rw [abs_of_nonneg (by positivity), div_eq_mul_inv]
     have : (a m μ : ℝ) * b m μ ≤ 1 := by nlinarith
     have hinv : 0 ≤ μ⁻¹ := inv_nonneg.mpr hμ.le
@@ -61,7 +63,7 @@ private theorem integral_indicator_inv_eq (g : ExtendedGridPoint) :
         rw [hB, mul_div_cancel_left₀ _ (ne_of_gt hβ), Real.log_exp]
 
 private theorem integrableOn_prod_div {g : ExtendedGridPoint} {a b : ℕ → ℝ → ℝ≥0} (ha : ∀ m, Measurable (a m))
-    (hb : ∀ m, Measurable (b m)) (ht : g.IsBandConstant a) (h1 : ∀ m μ, a m μ ≤ 1) (hDistConeLe : ∀ m μ, b m μ ≤ 1)
+    (hb : ∀ m, Measurable (b m)) (ht : g.IsBandConstant a) (h1 : ∀ m μ, a m μ ≤ 1) (hSecondProfileLeOne : ∀ m μ, b m μ ≤ 1)
     (m : ℕ) : IntegrableOn (fun μ : ℝ => (a m μ : ℝ) * b m μ / μ) (Set.Ioi 0) := by
   have hmeas : Measurable fun μ : ℝ => (a m μ : ℝ) * b m μ / μ := by
     have := ha m
@@ -70,18 +72,18 @@ private theorem integrableOn_prod_div {g : ExtendedGridPoint} {a b : ℕ → ℝ
   refine Integrable.mono' (integral_indicator_inv_eq g).1 hmeas.aestronglyMeasurable ?_
   refine (ae_restrict_iff' measurableSet_Ioi).mpr (Filter.Eventually.of_forall fun μ hμ => ?_)
   rw [Real.norm_eq_abs]
-  exact abs_integrand_le_indicator_inv ht h1 hDistConeLe m hμ
+  exact abs_integrand_le_indicator_inv ht h1 hSecondProfileLeOne m hμ
 
 private theorem integral_sq_diff_le {g : ExtendedGridPoint} {a a' : ℕ → ℝ → ℝ≥0} (ha : ∀ m, Measurable (a m))
     (ha' : ∀ m, Measurable (a' m)) (ht : g.IsBandConstant a) (ht' : g.IsBandConstant a') (h1 : ∀ m μ, a m μ ≤ 1)
-    (hDistConeLe : ∀ m μ, a' m μ ≤ 1) {δ : ℝ} (hδ : ∀ m μ, |(a m μ : ℝ) - a' m μ| ≤ δ) (m : ℕ) :
+    (hSecondProfileLeOne : ∀ m μ, a' m μ ≤ 1) {δ : ℝ} (hδ : ∀ m μ, |(a m μ : ℝ) - a' m μ| ≤ δ) (m : ℕ) :
     (∫ μ in Set.Ioi (0 : ℝ), (a m μ : ℝ) * a m μ / μ) + (∫ μ in Set.Ioi (0 : ℝ), (a' m μ : ℝ) * a' m μ / μ) -
         2 * ∫ μ in Set.Ioi (0 : ℝ), (a m μ : ℝ) * a' m μ / μ ≤ g.K * g.η * δ ^ 2 := by
   set u := (Set.Ioc g.β (g.β * Real.exp (g.K * g.η))).indicator fun μ : ℝ => μ⁻¹ with hu
   have hSelfProductA := integrableOn_prod_div ha ha ht h1 h1 m
-  have hSelfProductAPrime := integrableOn_prod_div ha' ha' ht' hDistConeLe hDistConeLe m
-  have hMixedProduct := integrableOn_prod_div ha ha' ht h1 hDistConeLe m
-  obtain ⟨hGFirst, hGSpec⟩ := integral_indicator_inv_eq g
+  have hSelfProductAPrime := integrableOn_prod_div ha' ha' ht' hSecondProfileLeOne hSecondProfileLeOne m
+  have hMixedProduct := integrableOn_prod_div ha ha' ht h1 hSecondProfileLeOne m
+  obtain ⟨hIndicatorIntegrable, hIndicatorIntegralEq⟩ := integral_indicator_inv_eq g
   have hIntegrableSum : IntegrableOn (fun μ : ℝ => (a m μ : ℝ) * a m μ / μ + (a' m μ : ℝ) * a' m μ / μ) (Set.Ioi 0) :=
     hSelfProductA.add hSelfProductAPrime
   rw [← integral_add hSelfProductA hSelfProductAPrime, ← integral_const_mul, ← integral_sub hIntegrableSum (hMixedProduct.const_mul 2)]
@@ -107,14 +109,14 @@ private theorem integral_sq_diff_le {g : ExtendedGridPoint} {a a' : ℕ → ℝ 
   calc ∫ μ in Set.Ioi (0 : ℝ),
         ((a m μ : ℝ) * a m μ / μ + (a' m μ : ℝ) * a' m μ / μ - 2 * ((a m μ : ℝ) * a' m μ / μ))
       ≤ ∫ μ in Set.Ioi (0 : ℝ), δ ^ 2 * u μ :=
-        setIntegral_mono_on (hIntegrableSum.sub (hMixedProduct.const_mul 2)) (hGFirst.const_mul _) measurableSet_Ioi hbound
+        setIntegral_mono_on (hIntegrableSum.sub (hMixedProduct.const_mul 2)) (hIndicatorIntegrable.const_mul _) measurableSet_Ioi hbound
     _ = g.K * g.η * δ ^ 2 := by
-        rw [integral_const_mul, hGSpec]
+        rw [integral_const_mul, hIndicatorIntegralEq]
         ring
 
 theorem energy_sq_diff_le {g : ExtendedGridPoint} {n : ℕ} {a a' : ℕ → ℝ → ℝ≥0} (ha : ∀ m, Measurable (a m))
     (ha' : ∀ m, Measurable (a' m)) (ht : g.IsBandConstant a) (ht' : g.IsBandConstant a') (h1 : ∀ m μ, a m μ ≤ 1)
-    (hDistConeLe : ∀ m μ, a' m μ ≤ 1) {δ : ℝ} (hδ : ∀ m μ, |(a m μ : ℝ) - a' m μ| ≤ δ) :
+    (hSecondProfileLeOne : ∀ m μ, a' m μ ≤ 1) {δ : ℝ} (hδ : ∀ m μ, |(a m μ : ℝ) - a' m μ| ≤ δ) :
     crossEnergy n a a + crossEnergy n a' a' - 2 * crossEnergy n a a' ≤ n * g.K * g.η * δ ^ 2 := by
   unfold crossEnergy
   rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
@@ -122,7 +124,7 @@ theorem energy_sq_diff_le {g : ExtendedGridPoint} {n : ℕ} {a a' : ℕ → ℝ 
           (∫ μ in Set.Ioi (0 : ℝ), (a' m μ : ℝ) * a' m μ / μ) -
           2 * ∫ μ in Set.Ioi (0 : ℝ), (a m μ : ℝ) * a' m μ / μ)
       ≤ ∑ _m ∈ Finset.range n, (g.K * g.η * δ ^ 2 : ℝ) :=
-        Finset.sum_le_sum fun m _ => integral_sq_diff_le ha ha' ht ht' h1 hDistConeLe hδ m
+        Finset.sum_le_sum fun m _ => integral_sq_diff_le ha ha' ht ht' h1 hSecondProfileLeOne hδ m
     _ = n * g.K * g.η * δ ^ 2 := by
         simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         ring

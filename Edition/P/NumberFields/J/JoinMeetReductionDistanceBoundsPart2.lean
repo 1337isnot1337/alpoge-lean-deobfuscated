@@ -8,7 +8,7 @@ import P.NumberFields.L.LocalJoinAndMeetDefectConditionPart2
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Box
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace JoinMeetReductionDistanceBounds
 

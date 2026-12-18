@@ -37,11 +37,11 @@ theorem weightPairing_sum_right {ι : Type} {s : Finset ι} {f : ι → ℝ → 
 abbrev schemeTensor (η l : ℝ) : ℝ → ℝ≥0 := (lo η l).toNNReal • windowIndicator η l
 
 omit [Fact p.Prime] in
-theorem half_le_lo (h : PrimeCoordinates.Orthogonal2 p η l) : l / 2 ≤ lo η l := by
+theorem half_le_lo (h : PrimeCoordinates.WindowBounds p η l) : l / 2 ≤ lo η l := by
   unfold lo
   nlinarith [h.one_le_scale, h.hComponent9]
 
-theorem weightPairing_window_self (h : PrimeCoordinates.Orthogonal2 p η l) :
+theorem weightPairing_window_self (h : PrimeCoordinates.WindowBounds p η l) :
     logInner p (schemeTensor η l) (schemeTensor η l) = lo η l ^ 2 * dyadicScale η := by
   have hLoNonneg : 0 ≤ lo η l := le_trans (by linarith [h.one_le_scale]) (half_le_lo h)
   have e : ∀ μ, (schemeTensor η l μ : ℝ) * schemeTensor η l μ = lo η l ^ 2 * (windowIndicator η l μ : ℝ) := fun μ => by
@@ -77,7 +77,7 @@ theorem scaledWindow_le_restrictedWeight {U : Set ℝ} (h : joinShiftedUnit η l
     exact Real.toNNReal_le_toNNReal hμ.1.le
   · simp [windowIndicator, hμ]
 
-theorem window_errors_le_weightPairing (h : PrimeCoordinates.Orthogonal2 p η l) {t : ℝ} (ht : 0 < t) (hOneLeT4 : t ≤ 1) (hη : η ≤ t ^ 2) :
+theorem window_errors_le_weightPairing (h : PrimeCoordinates.WindowBounds p η l) {t : ℝ} (ht : 0 < t) (hOneLeT4 : t ≤ 1) (hη : η ≤ t ^ 2) :
     √(2 * (η * l) ^ 2 * dyadicScale η) ≤ 4 * t * logInner p (schemeTensor η l) (schemeTensor η l) ∧
       2 * (η * l) ^ 2 * dyadicScale η ≤ 8 * t * logInner p (schemeTensor η l) (schemeTensor η l) := by
   rw [weightPairing_window_self h]

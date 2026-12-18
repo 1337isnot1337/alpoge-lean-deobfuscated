@@ -15,17 +15,17 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.Approx4
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
-open PureShimuraBounds2 (GroundRelation flagWeightsSatisfy isBoundedDatum)
-open GrowthBounds (ContainsSpecialLinear2 E Le le_E)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum)
+open GrowthBounds (ScaleAtLeast65536 E Le le_E)
 open GrowthBounds.U (A)
-theorem discriminant_estimates_le_bound {F : ℕ → ℕ} (g : GroundRelation F) (hF : ∀ R, PureShimuraBounds2.ContainsSpecialLinear2 R → F R ≤ ack 11 R) {s g₀ g' r R M b δ : ℕ} (hR : R = E 8 (F (F (s + 65536))))
+theorem nested_ack_le_ack_14 {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, PureShimuraBounds2.ScaleAtLeast65536 R → F R ≤ ack 11 R) {s g₀ g' r R M b δ : ℕ} (hR : R = E 8 (F (F (s + 65536))))
     (l : g₀ + r ≤ R) (l' : g' ≤ R) (hM : M = (E 9 (g₀ + g' + 65536) + F R).factorial)
     (hb : b ≤ ((r + 0) * (r + 0) + 1) * M ^ (g₀ + g' + (g₀ + g'))) : ack 6 (F (ack 6 (ack 8 (F (ack 6 (δ + F (R + M)) + R + M) + M +
       (r + 0)) + (b + 65536)) + R + M) + F (R + M)) ≤ ack 14 (δ + s + 1) := by
   refine le_trans ?_ ((ack_le_ack (show 12 ≤ 13 by norm_num) ((lt_ack_right 10 _).le.trans ((PureShimuraBounds2.B.fin (δ + s)).trans
     ((ack_succ_right_le_ack_succ_left 12 _).trans (ack_le_ack (show 13 ≤ 13 + 1 by norm_num) le_rfl))))).trans_eq (ack_succ_succ 13 _).symm)
   obtain ⟨x, hx⟩ : ∃ x, δ + s + 65536 = x := ⟨_, rfl⟩
-  obtain ⟨hXLowerBound, d, t⟩ : ContainsSpecialLinear2 x ∧ δ ≤ x ∧ s + 65536 ≤ x := ⟨(Nat.le_add_left _ _).trans_eq hx, by omega, by omega⟩
+  obtain ⟨hXLowerBound, d, t⟩ : ScaleAtLeast65536 x ∧ δ ≤ x ∧ s + 65536 ≤ x := ⟨(Nat.le_add_left _ _).trans_eq hx, by omega, by omega⟩
   rw [hx]
   have f : ∀ {k a}, A 6 x k a → A 6 x (k + 1) (F a) := fun h => (g.mono h).trans ((hF _ (A.hundred_le_lam hXLowerBound)).trans (GrowthBounds.U.ack_le_ack_succ_of_le 11 le_rfl))
   have a0 : A 6 x 18 R := hR.trans_le (PureShimuraBounds2.B.iterated_step_bound hXLowerBound (f (f (A.pairSub (k := 0) t))) 8)
@@ -63,7 +63,7 @@ theorem isFormula_set_eq {g r : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Su
   let ⟨a, b, c, d, f, i⟩ := h
   ⟨small_mono29 a l, b.trans l, valuationChartCover_mono2 c l, fun x y => flagWeightsSatisfy_mono3 (d x y) l, fun x y z => flagWeightsSatisfy_mono3 (f x y z) l,
     i.trans (Submodule.span_mono fun _ m => ⟨m.1, m.2.imp fun _ k => ⟨fun x y => (k.1 x y).trans (Nat.cast_le.2 l), k.2⟩⟩)⟩
-theorem controlled_approx_of_same_point (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) {D : Datum2} (h : isBoundedDatum D R) (l : R < R') : PureShimuraBounds2.B.IsBoundedApproximation D R' :=
+theorem isBoundedApproximation_of_isBoundedDatum (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) {D : Datum2} (h : isBoundedDatum D R) (l : R < R') : PureShimuraBounds2.B.IsBoundedApproximation D R' :=
   ⟨(sd h l.le).1, (sd h l.le).2.1, D.y₀, mem_connectedComponentIn D.mem, fun i => by
     obtain ⟨P, a, b, c, d⟩ := h.2.2 (i, ())
     have := (algebraic_height_properties R (algebraMap ℝ ℂ (D.y₀ i)) ⟨P, a, b, c, by
@@ -83,7 +83,7 @@ theorem component_bounds_of_geometric_inputs (u : OptimalSubvarietyInputs) (go :
   have lt := lt_growth_self graphSubgroup
   obtain ⟨g, r, B, 𝔲, e, s1⟩ := emb n D μ₀ h₀ (s + 65536) (Nat.le_add_left _ _) (small_mono29 h₁ (Nat.le_add_right _ _))
   obtain ⟨m₀, c₀, s2⟩ := castValOfDvd n D μ₀ h₀ g r B 𝔲 e h₃ _ s1
-  obtain ⟨g', m, c, q, q0, hBalancedQ, cs, hBalanceSpec⟩ := bal B.D g m₀ c₀ _ (controlled_approx_of_same_point algebraic_height_properties s1.2.2.1.1 (lt _)) s2
+  obtain ⟨g', m, c, q, q0, hBalancedQ, cs, hBalanceSpec⟩ := bal B.D g m₀ c₀ _ (isBoundedApproximation_of_isBoundedDatum algebraic_height_properties s1.2.2.1.1 (lt _)) s2
   choose! τ ignoreExtra using on g' _ m _ _ c B.D.mem
   replace s1 := isFormula_set_eq s1 ((lt _).le.trans (le_E 8 _))
   have hShiftedLevelBound := (lt (s + 65536)).le.trans ((lt _).le.trans (le_E 8 _))
@@ -105,5 +105,5 @@ theorem component_bounds_of_geometric_inputs (u : OptimalSubvarietyInputs) (go :
       ⟨a, b.trans w, fun W o i => (c W o i).imp fun _ p => ⟨p.1, PureShimuraBounds2.B.coordForm p.2.1 w, p.2.2⟩⟩
   exact pow_bound_le_counting_bound (finiteIndex n D μ₀ h₀ Λ Γ _ _ ((Nat.le_add_left _ _).trans (hShiftedLevelBound.trans r1)) (small_mono29 s1.1 r1) hLambdaBound (stepIndex h₂ (by omega))
     (fun _ _ l => hShiftedFMono (ack_mono_right 6 (Nat.add_le_add_right (ack_mono_right 8 (Nat.add_le_add_right (Nat.add_le_add_right (hShiftedFMono l) _) _)) _)))
-    (sat n D μ₀ h₀ Λ _ lb.1 k)) fun δ => discriminant_estimates_le_bound graphSubgroup hF hR.symm s1.2.1 cs.1 hM (ZilberPink3.ProjectiveTransfer.card_coords_le _ _ _)
+    (sat n D μ₀ h₀ Λ _ lb.1 k)) fun δ => nested_ack_le_ack_14 graphSubgroup hF hR.symm s1.2.1 cs.1 hM (ZilberPink3.ProjectiveTransfer.card_coords_le _ _ _)
 end ShimuraComponentBounds.Approx4

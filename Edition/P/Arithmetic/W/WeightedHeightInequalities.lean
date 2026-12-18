@@ -9,7 +9,7 @@ public import P.Arithmetic.E.EvaluationRatioHeightInputs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.heightBound29.WeightedHeightBounds2
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedHeightBounds2
 
 variable {W : Type} [Fintype W] (wt : W → ℝ)
 
@@ -177,4 +177,4 @@ theorem eight_mul_add_add_le_height_bound {mCard g₂ G E η H ρ n V U Q : ℝ}
       mul_le_mul_of_nonneg_left hYLe hκ
     _ = _ := by ring
 
-end ArithmeticCore.hData34.heightBound29.WeightedHeightBounds2
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedHeightBounds2

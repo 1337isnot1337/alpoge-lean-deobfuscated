@@ -12,7 +12,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Z.logT
 open Matrix MvPolynomial Filter Topology PureShimura2.Datum2 PureShimura2.H PureShimura2.L PureShimura2.LinearGroup
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2 AlgNumbers)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.EntrywiseAnalyticAt (ProjectiveThetaImageInvariance)

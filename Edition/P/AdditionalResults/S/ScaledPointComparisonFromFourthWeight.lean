@@ -19,9 +19,9 @@ theorem CanonicalHeights2.P.exists_scaled_point_comparison : CanonicalHeights2.T
   have ev : Even 4 := ⟨2, rfl⟩
   obtain ⟨Λ, -, hTSpec⟩ := ThetaArithmetic.T.exists_level_four_parametrization sg
   obtain ⟨π, hπ⟩ := sg.exists_differential_equiv_rat
-  have hScaleEq : ∀ v, trivialAbelianVariety 4 W (((4 : ℕ) : ℝ) • v) = mul_vec_eq_of_cm_fixed_torsion 4 W v := fun v => _root_.funext (theta_const_eq_translate sg _)
-  have hMulVecNe : ∀ v, mul_vec_eq_of_cm_fixed_torsion 4 W v ≠ 0 := fun v => hScaleEq v ▸ trivialAbelianVariety_ne_zero sg ev four_ne_zero _
-  have hProportional : ∀ v, ∃ s : ℂ, s ≠ 0 ∧ mul_vec_eq_of_cm_fixed_torsion 4 W v = s • thetaLevel 4 W (π v) := fun v =>
+  have hScaleEq : ∀ v, trivialAbelianVariety 4 W (((4 : ℕ) : ℝ) • v) = scaledTranslatedThetaChar 4 W v := fun v => _root_.funext (theta_const_eq_translate sg _)
+  have hMulVecNe : ∀ v, scaledTranslatedThetaChar 4 W v ≠ 0 := fun v => hScaleEq v ▸ trivialAbelianVariety_ne_zero sg ev four_ne_zero _
+  have hProportional : ∀ v, ∃ s : ℂ, s ≠ 0 ∧ scaledTranslatedThetaChar 4 W v = s • thetaLevel 4 W (π v) := fun v =>
     ⟨_, left_ne_zero_of_smul ((sg.shifted_eq_exp_smul 4 v).symm.trans_ne (hMulVecNe v)), (sg.shifted_eq_exp_smul 4 v).trans (by rw [hπ])⟩
   have r1 : ∀ z, ∃ (a : _) (s : ℂ), s ≠ 0 ∧ trivialAbelianVariety 4 W a = s • thetaLevel 4 W z := fun z => by
     obtain ⟨v, rfl⟩ := π.surjective z
@@ -43,7 +43,7 @@ theorem CanonicalHeights2.P.exists_scaled_point_comparison : CanonicalHeights2.T
       simp only [b]
       exact IsWeightedAutomorphic.eval (w := 1) (isSection_theta_const sg ev) a
     exact exists_relation_of_dependent_evals (fun a => L (trivialAbelianVariety 4 W a)) h1 h2 fun i =>
-      left_independent_input_proof g (IsWeightedAutomorphic.card_le_of_linearIndependent2 sg ev four_ne_zero (by positivity) (fun u => IsWeightedAutomorphic.eval (w := 1) s (h1 u)) i)
+      not_card_fun_option_le_pow g (IsWeightedAutomorphic.card_le_of_linearIndependent2 sg ev four_ne_zero (by positivity) (fun u => IsWeightedAutomorphic.eval (w := 1) s (h1 u)) i)
   have n0 : e ∘ y ≠ 0 := fun z => hTranscNe (_root_.funext fun i => (map_eq_zero e).1 (congrFun z i))
   obtain ⟨z, a, ha⟩ := hTSpec.closure_subset2 n0 fun R d hR hdProp => by_contra fun n => by
     obtain ⟨Q, hQData, hQBound, hQSpec⟩ := exists_homogeneous_degree_witness (p := trivialAbelianVariety 4 W) 0 (embeddingPrime fun H => cp Bool H) free dep (y := e ∘ y) hR (fun a => by
@@ -53,7 +53,7 @@ theorem CanonicalHeights2.P.exists_scaled_point_comparison : CanonicalHeights2.T
     obtain ⟨r, hr⟩ := exists_monomial_expansion4 _ Q hQData
     refine hQSpec ?_
     rw [hr, CanonicalHeights2.P.HomogeneousVanishing.toTensor2]
-    refine evalRight e r (fun t => CanonicalHeights2.degree_le_of_bounded_shear _ (x t)) (CanonicalHeights2.degree_le_of_bounded_shear _ y) H fun t => ?_
+    refine evalRight e r (fun t => CanonicalHeights2.tensorPower _ (x t)) (CanonicalHeights2.tensorPower _ y) H fun t => ?_
     obtain ⟨v, hRhoEq⟩ := QuotientAddGroup.mk_surjective (ρ t)
     obtain ⟨s, hs⟩ := P.val t v hRhoEq.symm
     have u := hQBound (((4 : ℕ) : ℝ) • v)
@@ -64,7 +64,7 @@ theorem CanonicalHeights2.P.exists_scaled_point_comparison : CanonicalHeights2.T
   obtain ⟨v, rfl⟩ := π.surjective z
   obtain ⟨s, s0, hs⟩ := hProportional v
   have a0 : a ≠ 0 := left_ne_zero_of_smul (ha.symm.trans_ne n0)
-  have q : mul_vec_eq_of_cm_fixed_torsion 4 W v = (s / a) • (e ∘ y) := by rw [ha, smul_smul, div_mul_cancel₀ _ a0, hs]
+  have q : scaledTranslatedThetaChar 4 W v = (s / a) • (e ∘ y) := by rw [ha, smul_smul, div_mul_cancel₀ _ a0, hs]
   obtain ⟨t, ht⟩ := P.all v _ y q
   obtain ⟨b, hb⟩ := P.val t v ht
   exact ⟨t, CanonicalHeights2.P.DenseAdditionLawDescent.exists_nonzero_smul_of_map_proportional e (div_ne_zero s0 a0) (left_ne_zero_of_smul (hb.symm.trans_ne (hMulVecNe v))) (congrFun (q.symm.trans hb))⟩

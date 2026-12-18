@@ -9,7 +9,7 @@ import P.PureShimura.R.ReductionCellsPeakFormsAndFourierVanishing
 set_option autoImplicit false
 
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 
 lemma ratCast_apply {n : ℕ} (v : Vec2 n ℤ) (i : Fin n) : matrixCentralizer v i = (v i : ℚ) := rfl
@@ -393,4 +393,4 @@ theorem bounded_integral_kernel2 : boundedIntegralKernelStatement := by
     have := (hNBound2.trans hfin).trans (hPowLe (8 * n ^ 2 + 15 * n) (by omega))
     exact_mod_cast this
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

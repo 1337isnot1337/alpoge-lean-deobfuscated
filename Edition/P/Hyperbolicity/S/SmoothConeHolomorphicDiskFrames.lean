@@ -112,13 +112,13 @@ def infimumEnvelope (y : ComplexVec N) : ℝ := sInf {a | ∃ ψ, C.isAdmissible
 def weightedGreenEnergy (X : ℂ → ComplexVec N) : ℝ :=
   ∫ z in ball (0 : ℂ) 1, 2 / Real.pi * (-Real.log ‖z‖) * C.tripleForm δ φ (X z) (deriv X z)
 
-def auxiliary_structure_of_components (ε : ℝ) (X : ℂ → ComplexVec N) : ℝ := projectiveMetricSq (X 0) (deriv X 0) - C.weightedGreenEnergy δ φ X - ε * diskEnergy X
+def diskFunctional (ε : ℝ) (X : ℂ → ComplexVec N) : ℝ := projectiveMetricSq (X 0) (deriv X 0) - C.weightedGreenEnergy δ φ X - ε * diskEnergy X
 
 def IsAdmissibleDisc (x : ComplexVec N) (X : ℂ → ComplexVec N) : Prop := C.IsSmoothFormDisk X ∧ (∃ c : ℂ, X 0 = c • x) ∧
   IntegrableOn (fun z => normSq2 (deriv X z) / normSq2 (X z)) (ball 0 1)
 
 def isExtremalDisk (ε : ℝ) (x : ComplexVec N) (X : ℂ → ComplexVec N) : Prop :=
-  C.IsAdmissibleDisc x X ∧ ∀ Y, C.IsAdmissibleDisc x Y → C.auxiliary_structure_of_components δ φ ε Y ≤ C.auxiliary_structure_of_components δ φ ε X
+  C.IsAdmissibleDisc x X ∧ ∀ Y, C.IsAdmissibleDisc x Y → C.diskFunctional δ φ ε Y ≤ C.diskFunctional δ φ ε X
 
 def isFrameCertificate {R : ℕ} (e : ℕ) (σ : Fin R → Fin N → MvPolynomial (Fin N) ℂ)
     (c : Fin R → Fin R → MvPolynomial (Fin N × Fin N) ℂ) : Prop :=

@@ -12,14 +12,14 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.M.IntegralityBoundReduction
 open PureShimura2 Matrix
-open normProduct (queryKey criterion_of_coordinate_denominators)
-theorem f670928 {F : ℕ → ℕ} (e2 : scaleFactor5.CompactProjectionLaws) (g : GroundRelation F) (lin : LatticeExpressionJoinBound.GaloisAnnihilatorHeightBound F) : AlgebraicIdempotentExists (hxPolar F) := fun D R e s hHyp => by
+open normProduct (queryKey ratMatrixToComplex)
+theorem algebraicIdempotentExists_of_groundRelation {F : ℕ → ℕ} (e2 : scaleFactor5.CompactProjectionLaws) (g : MonotoneWithAckermannLowerBound F) (lin : LatticeExpressionJoinBound.BoundedLinearSystemSolutions F) : AlgebraicIdempotentExists (hxPolar F) := fun D R e s hHyp => by
   classical
   have := g.selectCoordinateBlock s.1
   have n := s.2.1.1
   obtain ⟨sq, hEqPair, -⟩ := e2 D e hHyp
   have cm := fun x => (hEqPair x).1.trans (hEqPair x).2.symm
-  have hEntryProp : ∀ i j, flagWeightsSatisfy (F R) (e.map Complex.ofReal i j) := fun i j => (hBetaLe5.ThetaNormalization2.commuting_idempotent_entry_bound s (p := e.map Complex.ofReal)
+  have hEntryProp : ∀ i j, flagWeightsSatisfy (F R) (e.map Complex.ofReal i j) := fun i j => (ThetaCoordinateBounds.ThetaNormalization2.commuting_idempotent_entry_bound s (p := e.map Complex.ofReal)
     ((Matrix.map_mul (f := Complex.ofRealHom)).symm.trans (congrArg (Matrix.map · Complex.ofReal) sq)) (fun x => (cm x).symm) i j).up g.iter_le_of_le_nine
   refine ⟨fun i j => (hEntryProp i j).up, ?_⟩
   generalize e.map Complex.ofReal = E at cm hEntryProp

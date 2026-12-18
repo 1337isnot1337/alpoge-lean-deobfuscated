@@ -10,11 +10,11 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix BinaryPolynomial2 Polynomial
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {c c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 
 theorem exists_domain_genus_constant_le_A60 (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (red : Siegel2.AdaptedPolynomialBasis) (s1 : Siegel2.WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : Siegel2.ReducedBoundProperties) (exists_lower_bound_of_four_places : Siegel2.placesFour) (hFrame7 : Siegel2.TraceBoundedConjugatesInSet) (base : Siegel2.ThetaBaseExistence)
-    (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (localReg : galoisCompatibilityStatement) (r1 : uniformImpliesSemisimpleData) (hLeMul3 : centerSpectrumBoundStatement) (shiftedCoordEval : integralModelExistenceStatement) (gp : QuadraticFieldExtensionBound) (is : LinearDescentOfTrivialTorsionFiber)
+    (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.ThetaAndLieBounds.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (localReg : CongruenceOfGaloisCompatibility) (r1 : uniformImpliesSemisimpleData) (hLeMul3 : centerSpectrumBoundStatement) (shiftedCoordEval : integralModelExistenceStatement) (gp : QuadraticFieldExtensionBound) (is : LinearDescentOfTrivialTorsionFiber)
     (bp : UniformStatement) (S : Scheme2) (powAct : BoundedFieldOfDefinition S) : ModelDescentOverBoundedField S := fun D g => by
   classical
   obtain ⟨m, shiftedCoordEval⟩ := shiftedCoordEval D g
@@ -38,7 +38,7 @@ theorem exists_domain_genus_constant_le_A60 (l1 : Siegel2.coefficientNorm2) (rou
     (@bp y U ρ τ i m _ h l ⟨Nat.prime_of_mem_primeFactors l.2⟩ (Nat.dvd_of_mem_primeFactors l.2)).1
   obtain ⟨q, hQGe, hQPrime⟩ := Nat.exists_infinite_primes (a.factorial * m * N + 1)
   have := Fact.mk hQPrime
-  obtain ⟨T, t1, t2⟩ := left_independent_input_proof (fun _ => True) (fun x v => (F x, fun l => F' l x) = v) (fun x t => ∃ γ : Siegel2.SubFamily G, Siegel2.act2 γ.1 x.τ = t)
+  obtain ⟨T, t1, t2⟩ := exists_finset_card_le_mul_of_approximableFamily (fun _ => True) (fun x v => (F x, fun l => F' l x) = v) (fun x t => ∃ γ : Siegel2.SubFamily G, Siegel2.act2 γ.1 x.τ = t)
     (P := fun _ => True) ⟨.univ, le_rfl, fun v _ => Finset.mem_univ v⟩ (fun x _ => ⟨_, trivial, rfl⟩) fun c₁ _ _ p =>
       (hE _ (mul_pos c.factorial_pos (mul_pos two_pos cr.1)) _ c₁.re.2.1).imp fun T t => ⟨t.1, fun c₂ s => by
         obtain ⟨s, s'⟩ := Prod.ext_iff.1 (p.trans s.2.symm)

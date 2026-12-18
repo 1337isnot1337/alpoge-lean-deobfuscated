@@ -1,6 +1,10 @@
 /- Reading edition
 Combines algebraic size estimates, specialised polynomial relations, and weighted height
 inequalities to derive a frame bound for a lifted growth function.
+Warning: `few_optimal_union` and `few_optimal_image_of_alg_of_size` state no
+optimality. They build admissible sets. `hUMem` says a logarithmic Jacobian lies in
+the local ring, not the coordinates themselves. `hIndexJ` says that Jacobian value
+is nonzero. It binds no index.
 -/
 
 module
@@ -101,7 +105,7 @@ private lemma few_optimal_image_of_alg_of_size {τ ι K : Type} [Field K] [Decid
     IsAdmissible8 a y (Finset.univ.image f) :=
   ⟨Finset.card_image_le.trans (by simpa using hc), by simpa using hf⟩
 
-private lemma few_optimal_mono {τ K : Type} [Field K] {y : τ → K} {a b : ℕ} {s : Finset K} (h : a ≤ b)
+private lemma admissible_mono {τ K : Type} [Field K] {y : τ → K} {a b : ℕ} {s : Finset K} (h : a ≤ b)
     (hs : IsAdmissible8 a y s) : IsAdmissible8 b y s :=
   ⟨hs.1.trans h, fun x hx ↦ alg_of_size_mono2 h (hs.2 x hx)⟩
 
@@ -189,7 +193,7 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
     (h0 : ∀ p, aeval (fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (relPoly3 p) = 0)
     {F : Type} [Field F] [NumberField F] (z : RationalPoint2 P.K F) (hxA : ∀ t, P.x (T t) ∈ z.A)
     (huMem19 : ∀ β i, u β i ∈ z.A) (hInvUMem : ∀ β i, (u β i)⁻¹ ∈ z.A)
-    (hShiftMem8 : ∀ s β i, P.shiftDerivation s (u β i) ∈ z.A) (hIndexJ : ∀ β, z.val (P.logJacobian2 (u β)) ≠ 0)
+    (hShiftMem8 : ∀ s β i, P.basisOfQDerivations s (u β i) ∈ z.A) (hIndexJ : ∀ β, z.val (P.logJacobian2 (u β)) ≠ 0)
     (hq : ∀ p, z.val (aeval (fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (relPoly3 p))) ≠ 0) :
     Exceptional2 (e rankParam) (fun i ↦ z.val (P.x (T i))) ∨ ∀ a b,
       placeLogSum (fun β ↦ z.val (P.logJacobian2 (u β))) (fun β i ↦ z.val (u β i)) a b ≤
@@ -205,10 +209,10 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
     cases l with
     | inl t => exact hxA _
     | inr p => exact huMem19 _ _
-  have hShiftYMem : ∀ s l, P.shiftDerivation s (Y l) ∈ z.A := fun s l ↦ by
+  have hShiftYMem : ∀ s l, P.basisOfQDerivations s (Y l) ∈ z.A := fun s l ↦ by
     cases l with
     | inl t =>
-      change P.shiftDerivation s (P.x (T t)) ∈ z.A
+      change P.basisOfQDerivations s (P.x (T t)) ∈ z.A
       rw [hD t s]
       split_ifs
       exacts [one_mem _, zero_mem _]
@@ -226,7 +230,7 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
     rw [aeval_rename, hYComp]
     exact h0 p
   let X : Fin P.n ⊕ B × Fin P.n → F := fun l ↦ z.val (Y l)
-  let v : Fin P.n → Fin P.n ⊕ B × Fin P.n → F := fun s l ↦ z.val (P.shiftDerivation s (Y l))
+  let v : Fin P.n → Fin P.n ⊕ B × Fin P.n → F := fun s l ↦ z.val (P.basisOfQDerivations s (Y l))
   have htan : IsTangentData ρ X v := by
     refine ⟨fun p ↦ ?_, ?_, fun s t ↦ ?_, fun s p ↦ ?_⟩
     · exact (aeval_mem_and_val_aeval23 z Y hYMem (ρ p)).2.symm.trans (by rw [hRhoRoot, val_zero2])
@@ -249,13 +253,13 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
           rw [pderiv_eq_zero_of_notMem_vars h', map_zero]
       rw [hdiag, Matrix.det_diagonal]
       exact Finset.prod_ne_zero_iff.2 fun p _ ↦ hq p
-    · change z.val (P.shiftDerivation s (P.x (T t))) = _
+    · change z.val (P.basisOfQDerivations s (P.x (T t))) = _
       rw [hD t s]
       by_cases h : s = t
       · subst h
         simp [val_one2]
       · simp [h, Ne.symm h, val_zero2]
-    · have hch := derivation_aeval_eq_sum_pderiv20 (P.shiftDerivation s) Y (ρ p)
+    · have hch := derivation_aeval_eq_sum_pderiv20 (P.basisOfQDerivations s) Y (ρ p)
       rw [hRhoRoot, map_zero] at hch
       rw [← val_zero2 z, hch, val_sum_of_mem5 z _ fun l ↦ mul_mem (aeval_mem_and_val_aeval23 z Y hYMem _).1 (hShiftYMem s l)]
       refine Finset.sum_congr rfl fun l _ ↦ ?_
@@ -263,7 +267,7 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
       exact mul_comm _ _
   have hValEq : ∀ β, tangentLogMinor X v (fun s ↦ Sum.inr (β, s)) = z.val (P.logJacobian2 (u β)) := by
     intro β
-    change (Matrix.of fun s t ↦ z.val (P.shiftDerivation s (u β t)) / z.val (u β t)).det = _
+    change (Matrix.of fun s t ↦ z.val (P.basisOfQDerivations s (u β t)) / z.val (u β t)).det = _
     rw [Pair.logJacobian2, val_det_of_mem2 z _ fun i j ↦ ?_]
     · conv_rhs => rw [← Matrix.det_transpose]
       congr 1
@@ -341,18 +345,18 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
   obtain ⟨-, -, -, -, -, hMLast⟩ := hMAux E g (P.x 0) (P.x 0) (hx 0) (hx 0)
   have hu1 : ∀ β i, AlgOfSize2 (G g) E.y (u β i) := fun β i ↦
     (hBallMem E g (Fin (P.M + 1))).1 P.x (u β i) hx (hu β i)
-  have hdy : ∀ s t, AlgOfSize2 (G g) E.y (P.shiftDerivation s (E.y t)) := fun s t ↦ by
-    change AlgOfSize2 (G g) E.y (P.shiftDerivation s (P.x (T t)))
+  have hdy : ∀ s t, AlgOfSize2 (G g) E.y (P.basisOfQDerivations s (E.y t)) := fun s t ↦ by
+    change AlgOfSize2 (G g) E.y (P.basisOfQDerivations s (P.x (T t)))
     rw [hD t s]
     split_ifs
     · simpa using hMLast 1 (by simpa using Nat.one_le_two_pow)
     · simpa using hMLast 0 (by simp)
-  have hdu : ∀ s β i, AlgOfSize2 (G (G g)) E.y (P.shiftDerivation s (u β i)) := fun s β i ↦
-    hScoreEq E (G g) (P.shiftDerivation s) (u β i) ⟨by change card (Fin P.n) ≤ G g; simpa using hn1,
+  have hdu : ∀ s β i, AlgOfSize2 (G (G g)) E.y (P.basisOfQDerivations s (u β i)) := fun s β i ↦
+    hScoreEq E (G g) (P.basisOfQDerivations s) (u β i) ⟨by change card (Fin P.n) ≤ G g; simpa using hn1,
       by change card (Fin P.n) ≤ G g; simpa using hn1, hdy s⟩ (hu1 β i)
   have hui : ∀ β i, AlgOfSize2 (G (G g)) E.y (u β i)⁻¹ := fun β i ↦
     (hMAux E (G g) _ _ (hu1 β i) (hu1 β i)).2.2.2.1
-  have hShiftBound6 : ∀ β i s, AlgOfSize2 (G (G (G g))) E.y (P.shiftDerivation s (u β i) / u β i) := fun β i s ↦ by
+  have hShiftBound6 : ∀ β i s, AlgOfSize2 (G (G (G g))) E.y (P.basisOfQDerivations s (u β i) / u β i) := fun β i s ↦ by
     rw [div_eq_mul_inv]
     exact (hMAux E (G (G g)) _ _ (hdu s β i) (hui β i)).2.1
   have hJs : ∀ β, AlgOfSize2 (G (G (G (G g)))) E.y (P.logJacobian2 (u β)) := fun β ↦
@@ -360,7 +364,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
       fun i s ↦ hShiftBound6 β i s
   have hJi : ∀ β, AlgOfSize2 (G (G (G (G (G g))))) E.y (P.logJacobian2 (u β))⁻¹ := fun β ↦
     (hMAux E _ _ _ (hJs β) (hJs β)).2.2.2.1
-  choose relPoly3 hPb hP0 hPolySpec11 using fun p : B × Fin P.n ↦ hInvLe E (G g) (u p.1 p.2) (hu1 p.1 p.2)
+  choose relPoly3 hPb hP0 hQNe using fun p : B × Fin P.n ↦ hInvLe E (G g) (u p.1 p.2) (hu1 p.1 p.2)
   set q : B × Fin P.n → P.K := fun p ↦
     aeval (fun o : Option (Fin P.n) ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (relPoly3 p)) with hq
   have hqs : ∀ p, AlgOfSize2 (G (G (G (G g)))) E.y (q p) := by
@@ -392,11 +396,11 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
     ⟨by change card (Fin P.n) ≤ G g; simpa using hn1, by simpa using hM,
       fun l ↦ alg_of_size_mono2 (le_growth12 hG g) (hx l)⟩
     (few_optimal_image_of_alg_of_size _ (fun p ↦ hu1 p.1 p.2) (by simpa using hCardMulLe))
-    (fun f _ ↦ by rw [show gen P.x = ⊤ from P.auxProof]; exact IntermediateField.mem_top)
+    (fun f _ ↦ by rw [show gen P.x = ⊤ from P.coordinatesGenerateField]; exact IntermediateField.mem_top)
   let extra : Fin (P.M + 1) ⊕ (B × Fin P.n) ⊕ (B × Fin P.n) ⊕ (Fin P.n × B × Fin P.n) ⊕ B ⊕ B ⊕
       (B × Fin P.n) ⊕ (B × Fin P.n) → P.K :=
     Sum.elim P.x <| Sum.elim (fun p ↦ u p.1 p.2) <| Sum.elim (fun p ↦ (u p.1 p.2)⁻¹) <|
-      Sum.elim (fun p ↦ P.shiftDerivation p.1 (u p.2.1 p.2.2)) <| Sum.elim (fun β ↦ P.logJacobian2 (u β)) <|
+      Sum.elim (fun p ↦ P.basisOfQDerivations p.1 (u p.2.1 p.2.2)) <| Sum.elim (fun β ↦ P.logJacobian2 (u β)) <|
       Sum.elim (fun β ↦ (P.logJacobian2 (u β))⁻¹) <| Sum.elim q fun p ↦ (q p)⁻¹
   have hN : ∀ k ≤ 5, G^[k] g ≤ G^[5] g := fun k hk ↦ lv hk
   have hExtraGood : ∀ k, AlgOfSize2 (G^[5] g) E.y (extra k) := by
@@ -425,7 +429,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
     have hCardLe : card B ≤ G^[2] g := hB1.trans (lv (by norm_num))
     have h7 := hN 3 (by norm_num)
     omega
-  refine ⟨hRFirst ∪ Finset.univ.image extra, few_optimal_mono ?_ (few_optimal_union (few_optimal_mono (hN 2 (by norm_num)) hRSecond)
+  refine ⟨hRFirst ∪ Finset.univ.image extra, admissible_mono ?_ (few_optimal_union (admissible_mono (hN 2 (by norm_num)) hRSecond)
     (few_optimal_image_of_alg_of_size extra hExtraGood hcard)), ?_⟩
   · exact (add_mul_le_later_iterate hG (i := 5) (j := 6) (by norm_num) le_rfl le_rfl).1.trans
       ((lv (by norm_num : 6 ≤ 99)).trans (hL.2 g))
@@ -500,7 +504,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
     (fun β i ↦ hE (.inr (.inl (β, i)))) (fun β i ↦ hE (.inr (.inr (.inl (β, i)))))
     (fun s β i ↦ hE (.inr (.inr (.inr (.inl (s, β, i))))))
     (fun β ↦ (val_ne_zero_and_val_inv_of_mem z (hUMem β) (hJacobianInvMem2 β) (hIndexJ β)).1)
-    (fun p ↦ (val_ne_zero_and_val_inv_of_mem z (hQMem p) (hQInvMem p) (hPolySpec11 p)).1) with hex | hBoundCase
+    (fun p ↦ (val_ne_zero_and_val_inv_of_mem z (hQMem p) (hQInvMem p) (hQNe p)).1) with hex | hBoundCase
   · refine Or.inl (exceptional_mono ?_ hex)
     rw [← Function.iterate_succ_apply' G 6 g]
     exact (lv (by norm_num : 7 ≤ 99)).trans (hL.2 g)

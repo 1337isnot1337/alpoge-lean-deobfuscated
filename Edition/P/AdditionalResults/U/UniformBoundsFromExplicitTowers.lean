@@ -46,7 +46,7 @@ theorem exists_curve_counting_constant (g M : ℕ) (hM : 0 < M) {c : ℝ} (hc : 
   rw [ha, Set.forall_mem_image]
   refine forall₂_congr fun P hP => ?_
   obtain ⟨⟨k, hk, hk'⟩, -⟩ := h1 P hP
-  rw [Finset.sum_coe_sort _ fun m => P.coeff m * eval (bound_of_combined_polynomial_families M τ) (monomial m 1), ← Finset.sum_subset (s₁ := P.support)
+  rw [Finset.sum_coe_sort _ fun m => P.coeff m * eval (thetaConstantAtLevel M τ) (monomial m 1), ← Finset.sum_subset (s₁ := P.support)
     (fun m hm => by simpa using! (le_totalDegree hm).trans (hk'.totalDegree_le.trans hk))
     fun m _ hm => by rw [notMem_support_iff.1 hm, zero_mul], eval_eq]
   simp only [eval_monomial, one_mul, Finsupp.prod]
@@ -60,7 +60,7 @@ theorem uniform_of_explicit_tower_bounds (f : IsTrivialOn) (hR : AdaptedPolynomi
   obtain ⟨⟨⟨⟨𝒯, l⟩, ga⟩, as⟩, c', k, hk⟩ := h M hM hd
   obtain ⟨C, hC⟩ := exists_curve_counting_constant g M hM hc
   obtain ⟨b, hb⟩ : ∃ b, 16 + M + M ^ (2 * g) + ⌈B⌉₊ + c' + k ≤ b := ⟨_, le_rfl⟩
-  refine ⟨_, _, eventual_base_mem f g M 𝒯 _ c b C l ga as (by omega) (by omega) (by omega) hc hBound (fun _ h => h)
+  refine ⟨_, _, frameExistence2_of_isTrivialOn f g M 𝒯 _ c b C l ga as (by omega) (by omega) (by omega) hc hBound (fun _ h => h)
     (fun 𝔩 τ N h1 h2 h3 => ?_) (fun d τ hτ hd => ?_) hC⟩
   · obtain ⟨v, a1, a2⟩ := hB 𝔩 τ N h1 h2 h3
     exact ⟨v, fun i j => (a1 i j).trans

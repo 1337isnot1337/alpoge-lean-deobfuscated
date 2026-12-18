@@ -138,7 +138,7 @@ private theorem continuous_sq_norm {P : ℕ} : Continuous (normSq2 (ι := Fin P)
   continuous_finsetSum _ fun i _ => (continuous_norm.comp (continuous_apply i)).pow 2
 
 
-theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
+theorem aux_poly_exists_step : CertificateStep := by
   intro hInitial hIdem hPairing formHeight N n C δ φ hsup
   obtain ⟨hCompact, -, -⟩ := hIdem N n C.toPair.toCone
   obtain ⟨⟨H, hHom, hH⟩, ⟨hHCont, hHProp⟩, -, -⟩ := formHeight N n C δ φ hsup.1

@@ -87,7 +87,7 @@ theorem has_witt_degree_bound_eval_sub_eval2 (hm : Monotone Φ.F) (f : R →+* W
   have hu0 : ∀ i, WittAuxiliary.HasWittDegreeBound Φ 0 m (u i) := fun i => by
     simpa using ((hu i).mono hm hγ).add (hc i)
   induction P using MvPolynomial.induction_on with
-  | C a => simpa using WittAuxiliary.HasWittDegreeBound.topPath
+  | C a => simpa using WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | add P Q hP hQ =>
     have e : eval₂ f u (P + Q) - eval₂ f c (P + Q) =
         (eval₂ f u P - eval₂ f c P) + (eval₂ f u Q - eval₂ f c Q) := by
@@ -224,13 +224,13 @@ theorem bounded_vanishing_filtration_zero {τ : Type} [Fintype τ] [DecidableEq 
 omit [Fintype κ] [DecidableEq κ] in
 variable {p} in
 theorem lifted_point_at_full_depth {k : ℕ} (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
-    (v : VertexInputIndex ι s (b_le_T2 ι n s k)) (l : AuxiliaryBounds ι κ Unit s) (hl : coordinateDepth ι κ Unit n s l = n) :
+    (v : VertexInputIndex ι s (vertexInputBound ι n s k)) (l : AuxiliaryBounds ι κ Unit s) (hl : coordinateDepth ι κ Unit n s l = n) :
     vertexWittFamily (s := s) (k := k) n z ρ pl v l = inputTupleValue (s := s) (k := k) n z ρ pl v l := by
   simp only [vertexWittFamily, CoordinateFamily.iterateFrobenius2, hl, Nat.sub_self, Function.iterate_zero, id]
 
 variable {p} in
 theorem paired_coeff_mem_vanishing_filtration {k : ℕ} (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
-    (i : Fin s) (g : ι → Fin (b_le_T2 ι n s k + 1)) (v : CoordIndex (pairedDepth2 κ n)) :
+    (i : Fin s) (g : ι → Fin (vertexInputBound ι n s k + 1)) (v : CoordIndex (pairedDepth2 κ n)) :
     (pairedSubstitution s p ρ v.1.1).coeff v.1.2 ∈
       (vanishingFiltration (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) n (stageSlots2 (ι := ι) (φ := Unit) κ i)
         (vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))))).F
@@ -441,7 +441,7 @@ theorem ev_paired_substitution_filtration_zero (hn : 0 < n) (ρ : κ → MvPolyn
     (fun v : CoordIndex (pairedDepth2 κ n) => -(scaledCoordWeight p n (falseCopies κ) v : ℤ)) (pairedSubstitution (n := n) s p ρ)
         (paired_substitution_coeff_mem_neg p ρ) a
   rw [weight_neg_nat_cast2] at h
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
   have h2 := WittAuxiliary.mem_weightFiltration_iff.1 h b hb
   rw [weight_neg_nat_cast2] at h2
   have h3 : (Finsupp.weight (scaledCoordWeight p n (falseCopies κ)) a : ℝ) ≤
@@ -459,7 +459,7 @@ theorem ev_paired_substitution_filtration_zero (hn : 0 < n) (ρ : κ → MvPolyn
 variable {p} in
 theorem translate_lifted_point_eval (hn : 0 < n) {k : ℕ} (z : ι → ResidueClosureWittVectors p)
     (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p))
-    (pl : ℕ → ι) (i : Fin s) (g : ι → Fin (b_le_T2 ι n s k + 1)) (a : WittMultiIndex (pairedDepth2 κ n)) :
+    (pl : ℕ → ι) (i : Fin s) (g : ι → Fin (vertexInputBound ι n s k + 1)) (a : WittMultiIndex (pairedDepth2 κ n)) :
     translateWitt (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p)
              (vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))))
              (ev (PrimeCoordinates.PrimeFieldClosure p) (pairedDepth2 κ n) (pairedSubstitution (n := n) s p ρ) (monomial a 1)) ∈
@@ -472,7 +472,7 @@ theorem translate_lifted_point_eval (hn : 0 < n) {k : ℕ} (z : ι → ResidueCl
     (pairedSubstitution (n := n) s p ρ) (paired_coeff_mem_vanishing_filtration z ρ pl i g) a
   rw [weight_neg_nat_cast2] at h
   have h' := AddSubgroup.mem_comap.1 h
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
   have h2 := WittAuxiliary.mem_weightFiltration_iff.1 h' b hb
   rw [weight_neg_nat_cast2] at h2
   have h3 : (Finsupp.weight (scaledCoordWeight p n (trueCopies κ)) a : ℝ) ≤

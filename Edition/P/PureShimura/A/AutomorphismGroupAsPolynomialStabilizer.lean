@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.matrixSubring2
 open Matrix
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 
 section
 variable {n : ℕ} (L : LieLattice2 n) {R : Type} [CommRing R]
@@ -128,7 +128,7 @@ theorem top_withinBounds (m : ℕ) : FiniteGrowthAlgebra.withinBounds m (⊤ : S
   ⟨((m.factorial : ℂ))⁻¹, trivial, inv_mul_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero m)⟩
 
 theorem exists_finite_coset_reps4 (hR : FiniteGrowthAlgebra.BoundedSeminormKernelGenerators) (hA : FiniteGrowthAlgebra.domainAutomorphismProperties) {N l : ℕ} (H : Transfer4.WeightedLieData N l) (hs : FiniteGrowthAlgebra.Std H) :
-    ∃ S : Finset (SquareMatrix N ℚ), ∀ g : SquareMatrix N ℂ, Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ ⊤, g = k * criterion_of_coordinate_denominators δ := by
+    ∃ S : Finset (SquareMatrix N ℚ), ∀ g : SquareMatrix N ℂ, Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ ⊤, g = k * ratMatrixToComplex δ := by
   classical
   obtain ⟨c, -, hc⟩ := hR N l H hs
   obtain ⟨c', -, hc'⟩ := hA N l H hs
@@ -159,17 +159,17 @@ theorem exists_finite_coset_reps4 (hR : FiniteGrowthAlgebra.BoundedSeminormKerne
     rw [RingHom.mapMatrix_apply, Rat.coe_castHom, hC] at hm
     rw [← hm, h0, Rat.cast_zero]
   refine ⟨(c'.factorial : ℚ) • deltaQ⁻¹, Finset.mem_image.mpr ⟨δ, hδ, rfl⟩, k', hk', ?_⟩
-  have hq : criterion_of_coordinate_denominators ((c'.factorial : ℚ) • deltaQ⁻¹) = k * g := by
+  have hq : ratMatrixToComplex ((c'.factorial : ℚ) • deltaQ⁻¹) = k * g := by
     have hu : IsUnit (δ.map (Int.cast : ℤ → ℂ)).det := isUnit_iff_ne_zero.mpr hDetNe
-    have h2 : δ.map (Int.cast : ℤ → ℂ) * criterion_of_coordinate_denominators ((c'.factorial : ℚ) • deltaQ⁻¹) = f • 1 := by
-      have : criterion_of_coordinate_denominators ((c'.factorial : ℚ) • deltaQ⁻¹) = f • (deltaQ⁻¹).map (Rat.cast : ℚ → ℂ) := by
-        ext i j; simp [criterion_of_coordinate_denominators, hf]
+    have h2 : δ.map (Int.cast : ℤ → ℂ) * ratMatrixToComplex ((c'.factorial : ℚ) • deltaQ⁻¹) = f • 1 := by
+      have : ratMatrixToComplex ((c'.factorial : ℚ) • deltaQ⁻¹) = f • (deltaQ⁻¹).map (Rat.cast : ℚ → ℂ) := by
+        ext i j; simp [ratMatrixToComplex, hf]
       have hmul : (deltaQ * deltaQ⁻¹).map (Rat.castHom ℂ) = deltaQ.map (Rat.castHom ℂ) * (deltaQ⁻¹).map (Rat.castHom ℂ) :=
         Matrix.map_mul
       rw [Matrix.mul_nonsing_inv _ hDetUnit, Matrix.map_one _ (map_zero _) (map_one _)] at hmul
       simp only [Rat.coe_castHom] at hmul
       rw [this, mul_smul_comm, ← hC, ← hmul]
-    calc criterion_of_coordinate_denominators ((c'.factorial : ℚ) • deltaQ⁻¹) = (δ.map (Int.cast : ℤ → ℂ))⁻¹ * (δ.map (Int.cast : ℤ → ℂ) * criterion_of_coordinate_denominators ((c'.factorial : ℚ) • deltaQ⁻¹)) := by
+    calc ratMatrixToComplex ((c'.factorial : ℚ) • deltaQ⁻¹) = (δ.map (Int.cast : ℤ → ℂ))⁻¹ * (δ.map (Int.cast : ℤ → ℂ) * ratMatrixToComplex ((c'.factorial : ℚ) • deltaQ⁻¹)) := by
           rw [← mul_assoc, Matrix.nonsing_inv_mul _ hu, one_mul]
       _ = (δ.map (Int.cast : ℤ → ℂ))⁻¹ * (δ.map (Int.cast : ℤ → ℂ) * (k * g)) := by rw [h2, hB]
       _ = k * g := by rw [← mul_assoc, Matrix.nonsing_inv_mul _ hu, one_mul]
@@ -597,14 +597,14 @@ theorem truncatedExp_mem_group (hR : FiniteGrowthAlgebra.BoundedSeminormKernelGe
       Pi.smul_apply, smul_eq_mul, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
       Polynomial.eval_pow, pow_two, smul_smul, smul_mul_assoc, mul_smul_comm, ← hD]
     ring
-  have hEvalMem : ∀ t : ℂ, F.eval t ∈ S.image fun δ => MvPolynomial.aeval (criterion_of_coordinate_denominators δ *ᵥ y) Q := by
+  have hEvalMem : ∀ t : ℂ, F.eval t ∈ S.image fun δ => MvPolynomial.aeval (ratMatrixToComplex δ *ᵥ y) Q := by
     intro t
     have hImageAux7 : Lie.isAutomorphismMatrix H.L (Lie.truncatedExp H.L (t • Z)) :=
       truncatedExp_isAutomorphism H.L (t • Z) (by rw [ad_smul5, smul_pow, hZ, smul_zero])
     obtain ⟨δ, hδ, inverseFactor, hDetEq11, e⟩ := hS _ hImageAux7
     rw [hEvalT, e, ← mulVec_mulVec, hInitial5 inverseFactor hDetEq11]
     exact Finset.mem_image_of_mem _ hδ
-  have hProdZero : ∏ s ∈ S.image (fun δ => MvPolynomial.aeval (criterion_of_coordinate_denominators δ *ᵥ y) Q), (F - Polynomial.C s) = 0 := by
+  have hProdZero : ∏ s ∈ S.image (fun δ => MvPolynomial.aeval (ratMatrixToComplex δ *ᵥ y) Q), (F - Polynomial.C s) = 0 := by
     apply Polynomial.eq_zero_of_infinite_isRoot
     convert Set.infinite_univ (α := ℂ)
     ext t

@@ -25,10 +25,10 @@ instance : Algebra ℚ (CompanionAlgebra f) := inferInstanceAs (Algebra ℚ (Alg
 
 instance : DecidableEq (CompanionAlgebra f) := fun a b => decidable_of_iff (a.1 = b.1) Subtype.ext_iff.symm
 
-def exists_root_of_pow_eq : CompanionAlgebra f := ⟨companionMatrix3 f, Algebra.self_mem_adjoin_singleton ℚ _⟩
+def companionGenerator : CompanionAlgebra f := ⟨companionMatrix3 f, Algebra.self_mem_adjoin_singleton ℚ _⟩
 
 def powerBasisCombinations (Q : Finset ℚ) : Finset (CompanionAlgebra f) :=
-  (Fintype.piFinset fun _ : Fin (s + 1) => Q).image fun v => ∑ i, v i • exists_root_of_pow_eq f ^ i.1
+  (Fintype.piFinset fun _ : Fin (s + 1) => Q).image fun v => ∑ i, v i • companionGenerator f ^ i.1
 
 def commonZeros2 (B : ℕ) : Finset (CompanionAlgebra f) := {r ∈ powerBasisCombinations f (boundedRationals2 B) | r ^ (s + 1) = ∑ i, f i • r ^ i.1}
 
@@ -76,7 +76,7 @@ variable (f) in
 def exists_shift_large_norm_denominator : ℕ := (of fun i j : Fin (s + 1) => (companionMatrix3 f ^ (i.1 + j.1)).trace).det.num.natAbs
 
 def filteredPowerBasisElement (Z : Finset (CompanionAlgebra f)) (v : Fin (s + 1) → Fin (exists_shift_large_norm_denominator f + 1)) : CompanionAlgebra f :=
-  let x := ∑ i, ((v i : ℕ) / exists_shift_large_norm_denominator f : ℚ) • exists_root_of_pow_eq f ^ i.1
+  let x := ∑ i, ((v i : ℕ) / exists_shift_large_norm_denominator f : ℚ) • companionGenerator f ^ i.1
   if ImportedBelow Z (fun _ : Unit => 0) (fun _ => 1) x then x else 0
 
 def RatioInvariantOrScaledDivisibility {n : ℕ} (Z : Finset (CompanionAlgebra f)) (κ : Fin n → CompanionAlgebra f) (δ x y : CompanionAlgebra f) : Prop :=

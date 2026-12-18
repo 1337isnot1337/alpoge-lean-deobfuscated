@@ -21,15 +21,15 @@ set_option warn.classDefReducibility false
 universe u
 
 section Specialization10
-variable (P : LimitConstruction) {f : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsAdapted2 P.J f) {ρ κ : Type} [Fintype ρ]
+variable (P : LimitConstruction) {f : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsFinitelyAdapted P.J f) {ρ κ : Type} [Fintype ρ]
   [DecidableEq ρ] [Fintype κ] {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v) (β : κ → ℝ)
 include hf hWitness
 
 private theorem abs_sub_add_le_sum_norm {I I' : Finset CoordSlot} (hd : Disjoint I I') {a b : κ → PartitionPath CoordSlot}
-    (ha : ∀ i, (a i).Adapted2 I) (hb : ∀ i, (b i).Adapted2 I') :
+    (ha : ∀ i, (a i).AdaptedTo I) (hb : ∀ i, (b i).AdaptedTo I') :
     |f ⟨v, fun i => (a i).add (b i), β⟩ - f ⟨v, a, β⟩| ≤ ∑ i, (b i).norm := by
-  have pa : ∀ i, (a i).IsAdapted2 := fun i => ⟨I, ha i⟩
-  have pab : ∀ i, ((a i).add (b i)).IsAdapted2 := fun i => ⟨_, (ha i).add (hb i) hd⟩
+  have pa : ∀ i, (a i).IsFinitelyAdapted := fun i => ⟨I, ha i⟩
+  have pab : ∀ i, ((a i).add (b i)).IsFinitelyAdapted := fun i => ⟨_, (ha i).add (hb i) hd⟩
   have key : ∀ i, dist (P.F (a i)) (P.F ((a i).add (b i))) = (b i).norm := fun i => by
     rw [P.add _ _ _ _ (ha i) (hb i) hd, MetricCone.dist_self_box,
       (P.rep.state_comparison_of_same_subset chainClosure_reachable P.model ⟨I', hb i⟩).2]
@@ -43,7 +43,7 @@ private theorem abs_sub_weightedCopies_le {m : ℕ} {I : Fin m → Finset CoordS
     [DecidableEq A'] (𝓕 : WeightedCopyFamily I A) (𝓖 : WeightedCopyFamily I A') {t : Finset A} (ht : t ⊆ 𝓕.s) {e : A → A'}
     (inj : Function.Injective e)
     (mem : t.image e ⊆ 𝓖.s) (hj : ∀ a ∈ t, 𝓖.j (e a) = 𝓕.j a) (hw : ∀ a ∈ t, 𝓖.w (e a) = 𝓕.w a)
-    {x : κ → Fin m → PartitionPath CoordSlot} (hx : ∀ i j, (x i j).Adapted2 (I j))
+    {x : κ → Fin m → PartitionPath CoordSlot} (hx : ∀ i j, (x i j).AdaptedTo (I j))
     (total : ∀ i, (𝓕.weightedCopies 𝓕.s (x i)).norm = (𝓖.weightedCopies 𝓖.s (x i)).norm) :
     |f ⟨v, fun i => 𝓕.weightedCopies 𝓕.s (x i), β⟩ - f ⟨v, fun i => 𝓖.weightedCopies 𝓖.s (x i), β⟩| ≤
       2 * ∑ i, (𝓕.weightedCopies (𝓕.s \ t) (x i)).norm := by
@@ -56,12 +56,12 @@ private theorem abs_sub_weightedCopies_le {m : ℕ} {I : Fin m → Finset CoordS
     fun i => 𝓖.supported_weighted_copies (hx i) hSdiffSubset
   have mv : f ⟨v, fun i => 𝓖.weightedCopies (t.image e) (x i), β⟩ = f ⟨v, fun i => 𝓕.weightedCopies t (x i), β⟩ := by
     rw [← hf.additionLawsExistIff.move ⟨v, fun i => 𝓕.weightedCopies t (x i), β⟩ g ⟨fun i => ⟨_, 𝓕.supported_weighted_copies (hx i) ht⟩, hWitness⟩ hGSpec]
-    simp [Scheme2.mapPaths, hg _ (hx _)]
+    simp [PathScheme.mapPaths, hg _ (hx _)]
   have nR : ∀ i, (𝓖.weightedCopies (𝓖.s \ t.image e) (x i)).norm ≤ (𝓕.weightedCopies (𝓕.s \ t) (x i)).norm := fun i => by
     have a1 := PartitionPath.norm_sq_add_of_disjoint (𝓕.supported_weighted_copies (hx i) ht) (𝓕.supported_weighted_copies (hx i) sF) (𝓕.disjoint_supports_sdiff ht)
     have a2 := PartitionPath.norm_sq_add_of_disjoint (𝓖.supported_weighted_copies (hx i) mem) (𝓖.supported_weighted_copies (hx i) hSdiffSubset) (𝓖.disjoint_supports_sdiff mem)
     rw [← 𝓕.weighted_copies_split ht, total i] at a1
-    rw [← 𝓖.weighted_copies_split mem, ← hg _ (hx i), PartitionPath.IsAdapted2.norm_move ⟨_, 𝓕.supported_weighted_copies (hx i) ht⟩ hGSpec] at a2
+    rw [← 𝓖.weighted_copies_split mem, ← hg _ (hx i), PartitionPath.IsFinitelyAdapted.norm_move ⟨_, 𝓕.supported_weighted_copies (hx i) ht⟩ hGSpec] at a2
     exact le_of_sq_le_sq (by linarith) (PartitionPath.norm_nonneg2 _)
   have hS := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => nR i
   rw [funext fun i => 𝓕.weighted_copies_split ht (x i), funext fun i => 𝓖.weighted_copies_split mem (x i)]
@@ -70,7 +70,7 @@ private theorem abs_sub_weightedCopies_le {m : ℕ} {I : Fin m → Finset CoordS
 omit hf hWitness in
 private theorem norm_weightedCopies_tail_le {m : ℕ} {W : SystemTransform} (c : DisjointCopySystem m) {δ : ℝ} (hδ : 0 ≤ δ)
     {T : Fin m → Finset ℕ} (hT : ∀ j, ∑ n ∈ W.s \ T j, W.w n ^ 2 ≤ δ ^ 2) {x : Fin m → PartitionPath CoordSlot}
-    (hx : ∀ j, (x j).Adapted2 (c.I j)) :
+    (hx : ∀ j, (x j).AdaptedTo (c.I j)) :
     ((power2 W c).weightedCopies ((power2 W c).s \ Finset.univ.sigma fun j => Finset.univ ×ˢ T j) x).norm ≤
       δ * √(∑ j, (x j).norm ^ 2) := by
   have e : (power2 W c).s \ Finset.univ.sigma (fun j => Finset.univ ×ˢ T j) =
@@ -89,7 +89,7 @@ private theorem norm_weightedCopies_tail_le {m : ℕ} {W : SystemTransform} (c :
     _ ≤ δ ^ 2 * (x j).norm ^ 2 := by gcongr; exact hT j
 private theorem abs_sub_weightedCopies_pow_le {m : ℕ} {W : SystemTransform} (c : DisjointCopySystem m) {δ : ℝ} (hδ : 0 ≤ δ)
     (hW : ∀ j, ∃ T e, ApproximateCopyEmbedding W (c.q j) (δ ^ 2) T e) {x : κ → Fin m → PartitionPath CoordSlot}
-    (hx : ∀ i j, (x i j).Adapted2 (c.I j)) :
+    (hx : ∀ i j, (x i j).AdaptedTo (c.I j)) :
     |f ⟨v, fun i => W.weightedCopies (c.pow (x i)), β⟩ -
       f ⟨v, fun i => W.weightedCopies (PartitionPath.listSum2 (List.ofFn (x i))), β⟩| ≤
       δ * (2 * ∑ i, √(∑ j, (x i j).norm ^ 2)) := by
@@ -113,10 +113,10 @@ private theorem abs_sub_weightedCopies_pow_le {m : ℕ} {W : SystemTransform} (c
     norm_weightedCopies_tail_le c hδ (fun j => (hA j).combined_hypotheses) (hx i)) two_pos.le
 end Specialization10
 
-private theorem power_invariant_of_tendsto (P : LimitConstruction) {f f' : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsAdapted2 P.J f)
+private theorem power_invariant_of_tendsto (P : LimitConstruction) {f f' : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsFinitelyAdapted P.J f)
     {l : Filter ℕ} [l.NeBot] (hl : l ≤ atTop)
-    (lim : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 CoordSlot ρ κ),
-      s.IsStandard PartitionPath.IsAdapted2 → Tendsto (fun i => f (s.mapPaths (generated_app i).weightedCopies)) l (𝓝 (f' s))) :
+    (lim : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme CoordSlot ρ κ),
+      s.IsStandard PartitionPath.IsFinitelyAdapted → Tendsto (fun i => f (s.mapPaths (generated_app i).weightedCopies)) l (𝓝 (f' s))) :
     RespectsPathPowers f' := by
   intro m c ρ κ _ _ _ v x β hWitness hx
   have lim' := ((lim ⟨v, fun i => c.pow (x i), β⟩ ⟨fun i => (c.finite_support_pow_and_list_sum (hx i)).1, hWitness⟩).sub

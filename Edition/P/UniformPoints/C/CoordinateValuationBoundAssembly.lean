@@ -1,6 +1,6 @@
 /- Reading edition
-Combines structural results on valuations adapted to a transcendence basis with three
-auxiliary hypotheses to establish the required uniform valuation bound.
+Counts valuation rings adapted to the chosen coordinates using the extension degree bound. Then
+bounds valuations of polynomial values, the original generators and Jacobian determinants.
 -/
 
 import P.UniformPoints.U.UniformFieldBoundStatements
@@ -9,7 +9,7 @@ import P.UniformPoints.C.CoordinateValuationsAndExtensionDegree
 set_option autoImplicit false
 namespace UniformPoints2.CoordinateValuations.W
 open MvPolynomial IntermediateField Set
-theorem relfinrank_bounds_of_orbit_card (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (orbitBounds : UniformBounds2.LocalSeparationAndMonogenicity) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) : UniformPoints2.W.AdaptedValuationEstimates := by
+theorem adapted_valuation_count_and_bounds (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (orbitBounds : UniformBounds2.LocalSeparationAndMonogenicity) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) : UniformPoints2.W.AdaptedValuationEstimates := by
   intro k K _ _ _ _ fg σ _ _ z D hDProp ι _ x top s y i _ rel sub
   have poly := fun (tb : IsTranscendenceBasis k y) θ (m : θ ∈ Submodule.span k (range x)) => (rel (Fintype.card (Option σ)) (by
       choose J hIndexJ using range_subset_iff.1 sub
@@ -27,7 +27,7 @@ theorem relfinrank_bounds_of_orbit_card (left_supplement_of_base : UniformBounds
   · rcases eq_empty_or_nonempty {O | UniformBounds2.IsValuationAdaptedBasis k O y i} with e | ⟨O, d⟩
     · simp [e]
     obtain ⟨_, l⟩ := dim top d.1 (poly d.1)
-    exact (left_independent_input_proof fun O d => (orbitBounds k K fg σ O y i d).1.imp fun _ h => h.2).trans (Nat.cast_le.2 l)
+    exact (encard_adapted_places_le_finrank fun O d => (orbitBounds k K fg σ O y i d).1.imp fun _ h => h.2).trans (Nat.cast_le.2 l)
   obtain ⟨_, l⟩ := dim top d.1 (poly d.1)
   have hValBound := ramificationBound d u l
   have hValLower : ∀ p ≠ (0 : MvPolynomial σ k), ∀ n, p.totalDegree ≤ n → O.valuation π ^ (s * n) ≤ O.valuation (aeval y p) := fun p p0 n h => by
@@ -36,10 +36,10 @@ theorem relfinrank_bounds_of_orbit_card (left_supplement_of_base : UniformBounds
     exact (pow_le_pow_left' hValBound n).trans (pow_le_pow_right_of_le_one' d.2.1.le (la.trans h))
   refine ⟨fun p p0 => hValLower p p0 _ le_rfl, fun a a0 => (le_total 1 (O.valuation (x a))).elim (pow_le_one' u.2.1.le _).trans fun q => ?_, fun w hw => ?_⟩
   · obtain ⟨Q, hQ, -, c, e⟩ := poly d.1 _ (Submodule.subset_span ⟨a, rfl⟩)
-    obtain ⟨m, n, t, m0, -, t0, -, e⟩ := eq_zero_of_zsmul_eq_zero O d.1.1 hQ a0 e
+    obtain ⟨m, n, t, m0, -, t0, -, e⟩ := exists_coeff_valuation_eq_mul_pow_of_eval2_eq_zero O d.1.1 hQ a0 e
     exact (hValLower _ m0 s (c m)).trans (e.le.trans ((mul_le_of_le_one_left' (valuation_aeval_le_one d _)).trans ((pow_le_pow_right_of_le_one' q t0).trans_eq (pow_one _))))
-  · obtain ⟨hBase, -, -, up, -⟩ := dvr_of_transcendence_center k K fg σ O y i d
-    obtain ⟨-, D', f', c, hFactor⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation left_supplement_of_base shiftDerivation hDProp (up π u) (by rwa [Function.update_self])
+  · obtain ⟨hBase, -, -, up, -⟩ := hAdaptedBasisProps k K fg σ O y i d
+    obtain ⟨-, D', f', c, hFactor⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation hDualDerivations shiftDerivation hDProp (up π u) (by rwa [Function.update_self])
     have e := ValuationDerivation.update_transcendence_coordinate f'.dual i (y i)
     rw [Function.update_idem, Function.update_eq_self] at e
     have a := (O.valuation_le_one_iff _).2 (ValuationDerivation.prod_mul_logJacobian_mem (D := D') w 1 fun a b => (one_mul (D' a (w b))).symm ▸ hFactor a _ (hw b))

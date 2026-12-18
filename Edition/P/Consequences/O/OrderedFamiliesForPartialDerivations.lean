@@ -189,7 +189,7 @@ theorem assemble_ordered_derivative_families : OrderedDerivativeFamilies := by
     have h1 := (hReverseOrder x y).not.mp (by omega)
     have h2 := (hReverseOrder y x).not.mp (by omega)
     omega
-  let R : M → Finset P.L := fun i => if i ∈ insert o (Set.range j) then ∅ else {ratio_const_of_sq_eq P j o a₀ a₁ i}
+  let R : M → Finset P.L := fun i => if i ∈ insert o (Set.range j) then ∅ else {relativeEvalRatio P j o a₀ a₁ i}
   refine ⟨augmentedCandidates P r localCandidates (candidates ∪ hAux) R, augmentedCandidates P r' localCandidates (candidates ∪ hAux) fun _ => ∅, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine stage_family_derivative_conditions P r hr localCandidates _ R hc h₀₁ fun i u hu => ?_
     by_cases hi : i ∈ insert o (Set.range j)

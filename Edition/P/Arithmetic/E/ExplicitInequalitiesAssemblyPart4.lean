@@ -1,7 +1,7 @@
 /- Reading edition
-Assembles the second effective companion and explicit inequalities from proof ingredients,
-bounds the resulting growth function by an Ackermann value, and derives a single-element
-pair predicate from its tuple form.
+The first theorem supplies the proof inputs for the explicit inequalities.
+The file bounds weakAckermannBound g by ack 17 (g + 5) and applies the
+family estimate to a singleton to show that a log form is divisorial.
 -/
 
 import P.Arithmetic.P.ProofPipelineAssembly
@@ -13,7 +13,7 @@ import P.Vojta.D.DerivationCoordinatesForPluriForms
 namespace ArithmeticCore.ProofSteps
 open StatementData ArithmeticCore.V ArithmeticCore.V.SchemeSetting2 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
 
-theorem second_effective_companion : ProofInputs where
+theorem explicit_inequality_inputs : ProofInputs where
   logDeriv6 := TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point
   closure := TensorValuationExtension.derivation_lift_to_algebraic_closure
   dual := LogJacobianBounds.finite_dual_derivations_exist
@@ -23,8 +23,8 @@ theorem second_effective_companion : ProofInputs where
   basis := rational_derivation_basis
   evaluation := pluriform_evaluation_of_basis
 
-theorem explicit_inequalities (p : AuxiliaryParameterEstimates) : ExplicitInequalities2 :=
-  explicit_atlas_bounds_holds Complete2.readCoordinate ExplicitBoundAssembly.readCoordinate EffectiveDerivationBounds.slope_one_ingredients Complete2.basicSubs Complete2.IdealSheafHeightBounds.ideal_sheaf_inputs second_effective_companion p
+theorem explicit_inequalities (p : ExplicitInequalitySteps) : ExplicitInequalities2 :=
+  explicit_atlas_bounds_holds Complete2.counting_prerequisites ExplicitBoundAssembly.counting_prerequisites EffectiveDerivationBounds.derivation_height_steps Complete2.basicSubs Complete2.IdealSheafHeightBounds.ideal_sheaf_inputs explicit_inequality_inputs p
     intermediate_growth_bound combined_computable_growth_bound
 
 theorem effective_bound_le_ack (g : ℕ) : weakAckermannBound g ≤ ack 17 (g + 5) := ExplicitBoundAssembly.iterate_jump_le_ack 3 g

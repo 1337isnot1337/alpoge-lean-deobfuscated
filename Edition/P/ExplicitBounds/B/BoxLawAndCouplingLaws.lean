@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Measure.Real
 open MeasureTheory
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 def BoxLawRestrict : Prop := ∀ {σ τ : Type} [Fintype σ] [Fintype τ] (Z : σ → IntRandomVariable)
   (z : σ → ℝ) (π : ℝ), ApproxProductUniform Z z π → ∀ e : τ ↪ σ, ApproxProductUniform (Z ∘ e) (z ∘ e) π
@@ -72,25 +72,25 @@ theorem box_law_restrict : BoxLawRestrict := by
   have h1 : jointLaw (Z ∘ e) = (jointLaw Z).map fun x b => x (e b) := by
     rw [jointLaw, jointLaw, Measure.map_map Measurable.of_discrete (measurable_local_family h.1)]
     rfl
-  rw [h1, show (Measure.pi fun b => box_estimate_of_components ((z ∘ e) b)) = _ from
-    (map_pi_comp_embedding (fun α => box_estimate_of_components (z α)) e).symm]
+  rw [h1, show (Measure.pi fun b => integerBoxLaw ((z ∘ e) b)) = _ from
+    (map_pi_comp_embedding (fun α => integerBoxLaw (z α)) e).symm]
   exact (total_variation_map_le _ _ _).trans h.2
 
 theorem box_law_coord : BoxLawCoord := by
   intro σ _ Z z π h α
   refine ⟨h.1 α, ?_⟩
   have := law_isProbabilityMeasure h.1
-  have h1 : pairConsistencyIndicator.map (Z α) = (jointLaw Z).map fun x => x α := by
+  have h1 : uniformProductMeasure.map (Z α) = (jointLaw Z).map fun x => x α := by
     rw [jointLaw, Measure.map_map Measurable.of_discrete (measurable_local_family h.1)]
     rfl
-  rw [h1, ← (measurePreserving_eval (fun α => box_estimate_of_components (z α)) α).map_eq]
+  rw [h1, ← (measurePreserving_eval (fun α => integerBoxLaw (z α)) α).map_eq]
   exact (total_variation_map_le _ _ _).trans h.2
 
 theorem box_law_rename : BoxLawRename := by
   intro σ _ Z z π h g
   refine ⟨fun α => (h.1 α).rename2 g, ?_⟩
   have e : jointLaw (renameFamily g Z) = jointLaw Z := by
-    have h' := Measure.map_map (μ := pairConsistencyIndicator) (measurable_local_family h.1) (measurable_renaming g⁻¹)
+    have h' := Measure.map_map (μ := uniformProductMeasure) (measurable_local_family h.1) (measurable_renaming g⁻¹)
     rw [map_renaming_eq_self] at h'
     exact h'.symm
   rw [e]
@@ -107,7 +107,7 @@ theorem box_law_of_coupled : BoxLawOfCoupled := by
     by_contra hc
     simp only [Set.mem_ofPred_eq, not_exists, not_not] at hc
     exact hω (funext fun α => (hc α).symm)
-  linarith [h.2, total_variation_triangle (jointLaw Z') (jointLaw Z) (Measure.pi fun α => box_estimate_of_components (z α))]
+  linarith [h.2, total_variation_triangle (jointLaw Z') (jointLaw Z) (Measure.pi fun α => integerBoxLaw (z α))]
 
 theorem coupled_map : CoupledMap := by
   intro σ τ _ Z Z' π h f
@@ -117,9 +117,9 @@ theorem coupled_map : CoupledMap := by
 
 theorem box_law_tail : BoxLawTail := by
   intro X x π ⟨hl, ht⟩
-  have key := abs_sub_le_total_variation (pairConsistencyIndicator.map X) (box_estimate_of_components x) {y : ℤ | Real.exp x < |(y : ℝ)|}
+  have key := abs_sub_le_total_variation (uniformProductMeasure.map X) (integerBoxLaw x) {y : ℤ | Real.exp x < |(y : ℝ)|}
   rw [map_measureReal_apply (measurable_of_local hl) MeasurableSet.of_discrete,
-    measureReal_def (box_estimate_of_components _), PiMeasureBox.box_measure_outside_zero, ENNReal.toReal_zero, sub_zero] at key
+    measureReal_def (integerBoxLaw _), PiMeasureBox.box_measure_outside_zero, ENNReal.toReal_zero, sub_zero] at key
   exact ((le_abs_self _).trans key).trans ht
 
 theorem coupled_symm : CoupledSymm := by
@@ -131,7 +131,7 @@ theorem coupled_trans : CoupledTrans := by
   intro σ _ Z Z' Z'' π π' h h'
   refine le_trans ?_ (add_le_add h h')
   refine le_trans (measureReal_mono fun ω (hω : ∃ α, Z α ω ≠ Z'' α ω) => ?_)
-    (measureReal_union_le (μ := pairConsistencyIndicator) {ω | ∃ α, Z α ω ≠ Z' α ω} {ω | ∃ α, Z' α ω ≠ Z'' α ω})
+    (measureReal_union_le (μ := uniformProductMeasure) {ω | ∃ α, Z α ω ≠ Z' α ω} {ω | ∃ α, Z' α ω ≠ Z'' α ω})
   obtain ⟨α, hα⟩ := hω
   by_cases h1 : Z α ω = Z' α ω
   · exact Or.inr ⟨α, h1 ▸ hα⟩
@@ -141,9 +141,9 @@ theorem mod_approx_mono : ModApproxMono := fun _ _ _ _ _ _ h hp => ⟨h.1, h.2.t
 
 theorem coupled_rename : CoupledRename := by
   intro σ _ Z Z' π g _ _ h
-  have hP : pairConsistencyIndicator.map (renamingMeasEquiv g) = pairConsistencyIndicator := map_renaming_eq_self g⁻¹
+  have hP : uniformProductMeasure.map (renamingMeasEquiv g) = uniformProductMeasure := map_renaming_eq_self g⁻¹
   refine le_of_eq_of_le ?_ h
-  change pairConsistencyIndicator.real (renamingMeasEquiv g ⁻¹' {ω | ∃ α, Z α ω ≠ Z' α ω}) = _
+  change uniformProductMeasure.real (renamingMeasEquiv g ⁻¹' {ω | ∃ α, Z α ω ≠ Z' α ω}) = _
   rw [measureReal_def, ← (renamingMeasEquiv g).map_apply, hP]
   rfl
 

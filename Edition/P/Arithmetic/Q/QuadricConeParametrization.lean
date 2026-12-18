@@ -1,7 +1,7 @@
 /- Reading edition
-Parametrizes points of a quadric intersection by a conic map, decomposes pulled back forms
-into even and odd parts, and shows homogeneous forms vanishing at a nonconstant point
-vanish on its cone.
+Works over an algebraically closed field of characteristic zero with δ² = −2 and
+β⁸ = γ⁸ = 4. For a point on both quadrics with a transcendental coordinate ratio,
+the homogeneous vanishing locus is the entire intersection of the quadrics.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -145,7 +145,7 @@ theorem quadric_aux_ne_zero {k : Type} [Field k] [CharZero k] {δ β γ σ κ : 
     norm_num at hδ
   exact hDeltaNeZero ((mul_eq_zero.mp hDelta).resolve_right (by norm_num))
 
-theorem even_odd_eq_zero {k : Type} [Field k] (δ β κ r : k) (hr : κ * r ^ 2 = β ^ 2) (hTwoPos : r + r ≠ 0)
+theorem even_odd_eq_zero {k : Type} [Field k] (δ β κ r : k) (hr : κ * r ^ 2 = β ^ 2) (hTwoRNeZero : r + r ≠ 0)
     (hκ : κ ≠ 0) (hB : (B δ β κ).eval r ≠ 0) (e o : Polynomial k)
     (h : e ^ 2 * A β κ + B δ β κ * o ^ 2 = 0) : e = 0 ∧ o = 0 := by
   have hA : A β κ = Polynomial.C (-κ) *
@@ -162,7 +162,7 @@ theorem even_odd_eq_zero {k : Type} [Field k] (δ β κ r : k) (hr : κ * r ^ 2 
     rw [hA, Polynomial.rootMultiplicity_mul (hA ▸ hANeZero8), Polynomial.rootMultiplicity_C,
       Polynomial.rootMultiplicity_mul hX, Polynomial.rootMultiplicity_X_sub_C_self,
       Polynomial.rootMultiplicity_eq_zero]
-    simpa [Polynomial.IsRoot] using hTwoPos
+    simpa [Polynomial.IsRoot] using hTwoRNeZero
   have hRootMultB : Polynomial.rootMultiplicity r (-B δ β κ) = 0 :=
     Polynomial.rootMultiplicity_eq_zero (by simpa [Polynomial.IsRoot] using hB)
   by_cases ho : o = 0

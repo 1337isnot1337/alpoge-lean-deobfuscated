@@ -9,12 +9,12 @@ import P.PureShimura.G.GaloisKernelsAndSpectrumCounts
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2}
 theorem unit_square_roots_finite_field {D : Datum2} {U₀} (h : Top.boundedSubspaceWithPrime D U₀) : Top.IsVariableOrZero D := let ⟨E, p, a, _⟩ := h.2; ⟨E, p, a⟩
 theorem lt_prime_of_factorial_dvd {p c r : ℕ} (v : RulePiece p) (h : ¬ p ∣ r) (d : c.factorial ∣ r) : c < p :=
@@ -25,7 +25,7 @@ theorem extension_of_inputs (vanishing_of_lattice_translates : BoundedFrobeniusP
   obtain ⟨c, c', ζ, c0, az, hIgnore⟩ := x.hIgnore.2.1 D (unit_square_roots_finite_field s) r₀ r2
   obtain ⟨_, hRelation3⟩ := x.ar.2.2.2.1 D
   obtain ⟨r, hrZeroCond, -, hRelation3⟩ := hRelation3 y k η hi hh
-  obtain ⟨_, st⟩ := exists_power_series_correction coordWeight ne unipotentCriterion_holds log hScalarAction D l
+  obtain ⟨_, st⟩ := exists_bounded_index_normal_subgroup_coset_max coordWeight ne unipotentCriterion_holds log hScalarAction D l
   obtain ⟨_, pl⟩ := exists_small_prime_frobenius_in_coset (vanishing_of_lattice_translates x.ar.2.1) hIndex2
   have := hi.2.1
   have relativeMass := (Fact.out : l.Prime).pos
@@ -77,8 +77,8 @@ theorem discriminant_estimates_le_bound (a a' n n' b b' c : ℕ) : ∃ e : ℕ, 
   ⟨_, fun _ _ _ _ _ _ _ x _ _ _ _ d N s t t' I => pow_le_pow_mul5 (add_le_pow_succ_add x (add_le_pow_succ_add x (mul_le_pow_add7 x (I.trans (mul_le_pow_add7 x (natCast_le_pow_self3 x a') (mul_le_pow_add7 x (natCast_le_pow_self3 x a)
     (mul_le_pow_add7 x (pow_le_pow_mul5 N n) (pow_le_pow_mul5 N n'))))) d) (add_le_pow_succ_add x s (add_le_pow_succ_add x t t'))) (x.trans_eq (pow_one _).symm)) c⟩
 theorem main_statement_of_inputs4 (vanishing_of_lattice_translates : BoundedFrobeniusPrime → EffectiveBoundStatement) (hIndex2 : NumberFieldGaloisIndex) (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) : ExtImpliesSplitPrimes S := fun x D D' s s' => by
-  obtain ⟨a, st⟩ := exists_power_series_correction coordWeight ne unipotentCriterion_holds log hScalarAction D 3
-  obtain ⟨a', st'⟩ := exists_power_series_correction coordWeight ne unipotentCriterion_holds log hScalarAction D' 3
+  obtain ⟨a, st⟩ := exists_bounded_index_normal_subgroup_coset_max coordWeight ne unipotentCriterion_holds log hScalarAction D 3
+  obtain ⟨a', st'⟩ := exists_bounded_index_normal_subgroup_coset_max coordWeight ne unipotentCriterion_holds log hScalarAction D' 3
   obtain ⟨b, hBSpec⟩ := x_of_ground_relation_and_m x.hIgnore.2.2.2.2.2 s
   obtain ⟨b', hBPrimeSpec⟩ := x_of_ground_relation_and_m x.hIgnore.2.2.2.2.2 s'
   obtain ⟨c, pl⟩ := exists_small_prime_frobenius_in_coset (vanishing_of_lattice_translates x.ar.2.1) hIndex2

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a split gadget condition and combines representations for paired and inactive rows
-to enforce equality among rows sharing an active key.
+Row splitting, sparse support and independence on the true branch yield a batched
+test for opposite pairs, equal data at equal active keys and matching halves.
 -/
 
 module
@@ -27,14 +27,14 @@ def HasRowSplitGadget (D i : ℕ) (p : GadgetParams) : Prop := ∀ (y : Bool →
 abbrev sideMaskIndex (b : Bool) : MaskAssignmentIndex x w ⊕ TaggedSlotIndex x w := .inl (.inl (.inl (.inl b)))
 def pairedRowProduct (c : J → Bool ⊕ CodeBit → F) (y : J → BlockCoordinate x w → F) (t : J → Bool × BlockCoordinate x w → F) (v : J → MaskAssignmentIndex x w ⊕ TaggedSlotIndex x w → F) : LaurentPoly :=
   indicator2 (hasOppositePairs c) * (indicator2 (∀ j, v j = v (partner2 c j)) *
-    ∏ j, squareInterp A (c j) (fun k => v j (.inl k)) (fun k => v j (.inr k)) (y j) (t j))
+    ∏ j, rowGadgetEval A (c j) (fun k => v j (.inl k)) (fun k => v j (.inr k)) (y j) (t j))
 
 variable {A}
-lemma sum_selector_indicators_eq_elim {R : Type} {a : Bool ⊕ R → F} (h : hWitness a ≤ 1) (k : Bool → ℕ) :
+lemma sum_selector_indicators_eq_elim {R : Type} {a : Bool ⊕ R → F} (h : selectorWeight a ≤ 1) (k : Bool → ℕ) :
     ∑ st : TriState, indicator2 ((fun c => if st = some c then 1 else 0) = k) * indicator2 (IsSelectorCode a st) =
       (indicator2 ((fun c => if a (.inl c) = 1 then 1 else 0) = k) : LaurentPoly) := by
   obtain ⟨s, hs⟩ : ∃ s : TriState, ∀ c, a (.inl c) = 1 ↔ s = some c := by
-    simp only [hWitness, weight_eq_sum_single_bit_encodings, Fintype.sum_bool] at h
+    simp only [selectorWeight, weight_eq_sum_single_bit_encodings, Fintype.sum_bool] at h
     by_cases h0 : a (.inl false) = 1 <;> by_cases h1 : a (.inl true) = 1
     · simp [h0, h1] at h
     exacts [⟨some false, by simp [h0, h1]⟩, ⟨some true, by simp [h0, h1]⟩, ⟨none, by simp [h0, h1]⟩]
@@ -53,7 +53,7 @@ lemma batched_box_rep_equality (h0 : TrueBranchIndependent A) (h1 : HasSparseSup
         A false (Sum.elim (fun k => v (.inl k)) (Sum.elim (Sum.elim y fun k => v (.inr k)) t)) *
         (A true (Sum.elim (fun k => v (.inl k)) (Sum.elim (Sum.elim y' fun k => v (.inr k)) t')) * equalHalvesIndicator t'))
       fun _ v c => if v (sideMaskIndex c) = 1 then 1 else 0 := by
-  refine (batched_box_rep_mul_left (m' := 0) (batchedBoxRep.one2 fun _ : Unit => h2 (cond · y' y) t) (fun _ => equalHalvesIndicator t') (fun _ => (IsSign.indicator2 _).f670928)
+  refine (batched_box_rep_mul_left (m' := 0) (batchedBoxRep.single_gadget fun _ : Unit => h2 (cond · y' y) t) (fun _ => equalHalvesIndicator t') (fun _ => (IsSign.indicator2 _).varsInRange)
     fun _ => by simpa [equalHalvesIndicator] using norm_indicator_le_one _).congr (fun _ => by simp only [equalHalvesIndicator, ← indicator_mul, cond]; ring) fun _ k => ?_
   simp only [sum_sum_elim, Sum.elim_inl, Sum.elim_inr, mul_sum, Fintype.prod_bool, cond, h0 _ _ t' t]
   simp only [sum_comm (s := (univ : Finset TriState))]
@@ -68,7 +68,7 @@ lemma batched_box_rep_equality (h0 : TrueBranchIndependent A) (h1 : HasSparseSup
 lemma inactive_row_batched_box_rep (t : Bool × BlockCoordinate x w → F) : batchedBoxRep D i p 1 0 (fun _ : Unit => equalHalvesIndicator t)
     (fun _ (v : MaskAssignmentIndex x w ⊕ TaggedSlotIndex x w → F) => indicator2 ((fun k => v (.inl k)) = 0 ∧ (fun k => v (.inr k)) = 0) * equalHalvesIndicator t)
     fun _ v c => if v (sideMaskIndex c) = 1 then 1 else 0 := by
-  refine ((batchedBoxRep.const (f := fun _ : Unit => equalHalvesIndicator t) (m := 0) (fun _ => (IsSign.indicator2 _).f670928)
+  refine ((batchedBoxRep.const (f := fun _ : Unit => equalHalvesIndicator t) (m := 0) (fun _ => (IsSign.indicator2 _).varsInRange)
     fun _ => by simpa [equalHalvesIndicator] using norm_indicator_le_one _).mono zero_le_one le_rfl).congr (fun _ => rfl) fun _ k => ?_
   have e : ∀ v : MaskAssignmentIndex x w ⊕ TaggedSlotIndex x w → F, ((fun k => v (.inl k)) = 0 ∧ (fun k => v (.inr k)) = 0) ↔ v = 0 := fun v => by
     simp [funext_iff]
@@ -83,34 +83,34 @@ lemma paired_rows_batched_box_rep (h0 : TrueBranchIndependent A) (h1 : HasSparse
   swap
   · exact batched_box_rep_of_zero (fun _ => by simp [hWitness]) fun _ _ => by simp [pairedRowProduct, hWitness]
   have h := chosen_pairing_is_involution c hWitness
-  let f := fun j (v : MaskAssignmentIndex x w ⊕ TaggedSlotIndex x w → F) => squareInterp A (c j) (fun k => v (.inl k)) (fun k => v (.inr k)) (y j) (t j)
+  let f := fun j (v : MaskAssignmentIndex x w ⊕ TaggedSlotIndex x w → F) => rowGadgetEval A (c j) (fun k => v (.inl k)) (fun k => v (.inr k)) (y j) (t j)
   let g := fun j => indicator2 (c j (.inl true) = 1 → ∀ k, y j k = y (partner2 c j) k) * equalHalvesIndicator (t j)
-  have one : ∀ j : {j // DegreeCompatible c j}, batchedBoxRep D i p 1 0 (fun _ : Unit => g j * if partner2 c j = j then 1 else g (partner2 c j))
+  have one : ∀ j : {j // ActiveImpliesSideOne c j}, batchedBoxRep D i p 1 0 (fun _ : Unit => g j * if partner2 c j = j then 1 else g (partner2 c j))
       (fun _ v => f j v * if partner2 c j = j then 1 else f (partner2 c j) v)
       fun _ v b => if v (sideMaskIndex b) = 1 then 1 else 0 := fun ⟨j, a⟩ => by
     by_cases n : partner2 c j = j
-    · simpa only [f, g, squareInterp, n, fixed_point_inactive h n, ite_true, ite_false, mul_one, false_imp_iff, boolIndicator_true, one_mul]
+    · simpa only [f, g, rowGadgetEval, n, fixed_point_inactive h n, ite_true, ite_false, mul_one, false_imp_iff, boolIndicator_true, one_mul]
         using inactive_row_batched_box_rep (t j)
     · have k := paired_activity_and_side_bits h n a
       refine (batched_box_rep_equality h0 h1 h2 (y j) (y (partner2 c j)) (t j) (t (partner2 c j))).congr (fun _ => ?_) fun _ _ => ?_
       · simp only [g, n, k, ite_false, true_imp_iff, (h j).1, ← funext_iff (f := y _)]
         by_cases e : y j = y (partner2 c j) <;> simp [e]
-      · simp only [f, squareInterp, n, k, ite_true, ite_false]
-  refine batched_box_rep_congr_weight (n := fun _ v b => ∑ j : {j // DegreeCompatible c j}, if v j (sideMaskIndex b) = 1 then 1 else 0)
-    (((batchedBoxRep.abelianProd one).mono (by simpa using Fintype.card_subtype_le _) (by simp)).congr (fun _ => ?_) fun _ k => ?_)
+      · simp only [f, rowGadgetEval, n, k, ite_true, ite_false]
+  refine batched_box_rep_congr_weight (n := fun _ v b => ∑ j : {j // ActiveImpliesSideOne c j}, if v j (sideMaskIndex b) = 1 then 1 else 0)
+    (((batchedBoxRep.indexed_product one).mono (by simpa using Fintype.card_subtype_le _) (by simp)).congr (fun _ => ?_) fun _ k => ?_)
     fun _ v z => funext fun b => ?_
   · rw [bool_indicator_congr (and_iff_right hWitness), same_key_eq_iff_paired_eq h, ← prod_boolIndicator, ← prod_mul_distrib, prod_pair (pairing_involution_side_properties h)]
   · simp only [pairedRowProduct, hWitness, boolIndicator_true, one_mul]
-    exact sum_invariant_assignments_eq_orbits (pairing_involution_side_properties h) (fun v : {j // DegreeCompatible c j} → MaskAssignmentIndex x w ⊕ TaggedSlotIndex x w → F =>
+    exact sum_invariant_assignments_eq_orbits (pairing_involution_side_properties h) (fun v : {j // ActiveImpliesSideOne c j} → MaskAssignmentIndex x w ⊕ TaggedSlotIndex x w → F =>
       indicator2 ((fun b => ∑ j, if v j (sideMaskIndex b) = 1 then 1 else 0) = k)) f
-  · have z := fun j => (supportFunction h1 (prod_ne_zero_iff.1 (right_ne_zero_of_mul (right_ne_zero_of_mul z)) j
+  · have z := fun j => (mask_support_of_ne_zero h1 (prod_ne_zero_iff.1 (right_ne_zero_of_mul (right_ne_zero_of_mul z)) j
       (mem_univ _))).1.1
-    rw [← sum_subtype (univ.filter (DegreeCompatible c)) (by simp) fun j => if v j (sideMaskIndex b) = 1 then 1 else 0, sum_filter,
+    rw [← sum_subtype (univ.filter (ActiveImpliesSideOne c)) (by simp) fun j => if v j (sideMaskIndex b) = 1 then 1 else 0, sum_filter,
       weight_eq_sum_single_bit_encodings]
     refine sum_congr rfl fun j _ => ?_
     by_cases a : v j (sideMaskIndex b) = 1
     · have := not_not.1 fun o => ne_one_iff_eq_zero.2 (congrFun (z j o) (.inl (.inl b))) a
-      simp [a, DegreeCompatible, this]
+      simp [a, ActiveImpliesSideOne, this]
     · simp [ne_one_iff_eq_zero.1 a]
 
 end

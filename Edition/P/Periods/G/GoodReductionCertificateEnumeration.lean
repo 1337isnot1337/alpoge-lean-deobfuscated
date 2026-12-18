@@ -18,8 +18,8 @@ def FixedByInertia (K : ComplexSubfield) (δ z : AlgNumbers) : Prop := ∀ (p : 
   ‖ι δ‖ = 1 → ActsByResiduePower ι 1 γ.1 → γ.1 z = z
 
 structure ThetaCertificate.GoodReductionAwayFrom {g k m : ℕ} (c : ThetaCertificate g k m) (K : ComplexSubfield) (δ : AlgNumbers) : Prop where
-  separation2 : ∀ a b : LayeredIndex (Fin g) 8, DominatedAtUnitPlaces δ (c.thetaNullValue a) (c.thetaNullValue '' {b' | ∃ t, hBetaLe5.up b' = hBetaLe5.up b + 2 • t})
-  fixed : ∀ l, ∀ a ∈ c.classes, ∀ t, hBetaLe5.up l = (4 * certificateDenominator g k) • (hBetaLe5.up a + k • t) →
+  separation2 : ∀ a b : LayeredIndex (Fin g) 8, DominatedAtUnitPlaces δ (c.thetaNullValue a) (c.thetaNullValue '' {b' | ∃ t, PiIExponential.up b' = PiIExponential.up b + 2 • t})
+  fixed : ∀ l, ∀ a ∈ c.classes, ∀ t, PiIExponential.up l = (4 * certificateDenominator g k) • (PiIExponential.up a + k • t) →
     ∀ i j, FixedByInertia K δ (c.value i l / c.value j l)
 
 def ComputableCertificateEnumeration : Prop := ∀ [Primcodable AlgNumbers], fieldOpsComputable →

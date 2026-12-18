@@ -57,7 +57,7 @@ theorem preservesStageValues.differential_divisor_reduction (hStage12 : R.preser
   linarith
 
 theorem preservesStageValues.residue_pluricanonical_eq_stage (hStage12 : R.preservesStageValues sp) (h : R.IsGoodReduction) (hz : R.IsSeparatingReduction z)
-    (n : ℕ) : pluricanonicalSpace residueField6 (R.residueMap8 z) n = combinedStageValue (((n : ℤ) • differentialDivisor k z).mapDomain sp) := by
+    (n : ℕ) : pluricanonicalSpace residueField6 (R.residueMap8 z) n = riemannRochSpace (((n : ℤ) • differentialDivisor k z).mapDomain sp) := by
   rw [pluricanonicalSpace, hStage12.differential_divisor_reduction h hz, Finsupp.mapDomain_smul]
 
 omit [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in

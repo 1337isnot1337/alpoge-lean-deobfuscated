@@ -9,8 +9,8 @@ public import P.Arithmetic.C.CurveSpecializationDerivationDefect
 
 @[expose] public section
 
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
-theorem exists_power_series_correction : ArithmeticResults.Curves2.ForwardStep := curve_specialization_derivation_spec model_specialization_exists
+theorem forward_step : ArithmeticResults.Curves2.ForwardStep := curve_specialization_derivation_spec model_specialization_exists
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

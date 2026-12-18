@@ -1,7 +1,7 @@
 /- Reading edition
-Computes the archimedean square norm of a zero dimensional model as |s(b)|². Shows regular
-models exist and are unique up to scalars, then assembles the pointed curve existence
-statement.
+Compute the archimedean square norm in dimension zero. Combine the
+cases to obtain good reduction outside finitely many primes and
+regular top-form models of abelian varieties, unique up to scalars.
 -/
 
 module
@@ -86,7 +86,7 @@ theorem exists_regular_model_unique_up_to_scalar (hL : ModelNormCompat) (hs : Fu
 
 end PointedCurveExistence
 
-public theorem pointed_curve_existence_holds : familiesStep := by
+public theorem families_step_of_theta_height_bound : familiesStep := by
   intro hAL hRefinement hN hS R C fibreInterp K _ A
   refine ⟨(hS K A).2, ?_⟩
   rcases Nat.eq_zero_or_pos A.dim with h0 | hg

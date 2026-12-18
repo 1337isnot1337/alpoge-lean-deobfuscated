@@ -17,12 +17,12 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.U.IterationCountBound
 open Siegel2 MvPolynomial Finset ModularZilberPink.ValuationLowerBound2
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 variable {A κ L : Type} [Fintype κ] {Y : Set A} {θ : A → κ → ℂ} {𝒯 : Finset (Finset κ)} [Field L] [Algebra ℂ L] {n : ℕ}
 
 omit [Fintype κ] in
-theorem scale_transfer_props {Q : MvPolynomial κ ℂ} {k : ℕ} (hQ : Q.IsHomogeneous k) {y : κ → L} {u : L} (hu : u ≠ 0) :
+theorem aeval_div_eq_zero_iff {Q : MvPolynomial κ ℂ} {k : ℕ} (hQ : Q.IsHomogeneous k) {y : κ → L} {u : L} (hu : u ≠ 0) :
     aeval (fun c => y c / u) Q = 0 ↔ aeval y Q = 0 := by
   simp only [div_eq_inv_mul]
   rw [GrowthBounds.X.aeval_smul_homogeneous4 hQ, mul_eq_zero_iff_left (pow_ne_zero _ (inv_ne_zero hu))]
@@ -31,7 +31,7 @@ omit [Fintype κ] in
 theorem mem_vanishing_ideal {Q : MvPolynomial κ ℂ} {k : ℕ} (hQ : Q.IsHomogeneous k) (c₀ : κ) {W : Set A}
     (h : ∀ τ ∈ W, eval (θ τ) Q = 0) : Q ∈ F.hSegment θ c₀ W := by
   rintro _ ⟨τ, hτ, rfl⟩
-  exact (scale_transfer_props hQ hτ.2).2 (h τ hτ.1)
+  exact (aeval_div_eq_zero_iff hQ hτ.2).2 (h τ hτ.1)
 
 omit [Fintype κ] in
 theorem subset_of_ideal_le {V W : Set A} (hV : F.Closed2 Y (F.coordForm θ) V) (hW : F.Closed2 Y (F.coordForm θ) W) (h : ∀ (Q : MvPolynomial κ ℂ) k,
@@ -54,7 +54,7 @@ theorem homogenize_isHomogeneous9 (c₀ : κ) (f : MvPolynomial κ ℂ) : (smoot
 omit [Fintype κ] in
 theorem aeval_homogenize_eq_zero_iff {c₀ : κ} (f : MvPolynomial κ ℂ) {y : κ → L} (h : y c₀ ≠ 0) :
     aeval y (smooth_hypersurfaces_result c₀ f) = 0 ↔ aeval (fun c => y c / y c₀) f = 0 := by
-  rw [← scale_transfer_props (homogenize_isHomogeneous9 c₀ f) h, smooth_hypersurfaces_result, map_sum]
+  rw [← aeval_div_eq_zero_iff (homogenize_isHomogeneous9 c₀ f) h, smooth_hypersurfaces_result, map_sum]
   simp only [map_mul, map_pow, aeval_X, div_self h, one_pow, one_mul]
   rw [← map_sum, sum_homogeneousComponent]
 
@@ -73,19 +73,19 @@ theorem prod_X_isHomogeneous (T : Finset κ) : (∏ i ∈ T, X i : MvPolynomial 
 theorem chart2 (fx : IsTrivialOn) (hM : F.ImportedModel Y θ 𝒯) {y : κ → L} {c₀ : κ} {T : Finset κ} (h0 : y c₀ ≠ 0) (hT : T ∈ 𝒯)
     (h1 : aeval y (∏ i ∈ T, X i : MvPolynomial κ ℂ) ≠ 0) {𝓔 : Set (MvPolynomial κ ℂ)}
     (h2 : ∀ x : κ → ℂ, (∀ f ∈ 𝓔, aeval x f = 0) → ∏ i ∈ T, x i ≠ 0 → ∃ τ ∈ Y, θ τ c₀ ≠ 0 ∧ F.embed2 θ c₀ τ = x)
-    (h3 : ∀ f ∈ 𝓔, aeval y (smooth_hypersurfaces_result c₀ f) = 0) : ∃ V, F.Subvariety2 Y (F.coordForm θ) V ∧ total_degree_aeval_le_sq ℂ y ≤ F.dim Y (F.coordForm θ) V + 1 ∧
+    (h3 : ∀ f ∈ 𝓔, aeval y (smooth_hypersurfaces_result c₀ f) = 0) : ∃ V, F.Subvariety2 Y (F.coordForm θ) V ∧ rangeTrDeg ℂ y ≤ F.dim Y (F.coordForm θ) V + 1 ∧
       ∀ (Q : MvPolynomial κ ℂ) k, Q.IsHomogeneous k → (aeval y Q = 0 ↔ ∀ τ ∈ V, eval (θ τ) Q = 0) := by
   obtain ⟨P, hP, p0⟩ : ∃ P : Ideal (MvPolynomial κ ℂ), (∀ G, G ∈ P ↔ aeval (fun c => y c / y c₀) G = 0) ∧ P.IsPrime :=
     ⟨RingHom.ker (aeval fun c => y c / y c₀), fun _ => Iff.rfl, RingHom.ker_isPrime _⟩
-  have p1 : ∏ i ∈ T, X i ∉ P := fun h => h1 ((scale_transfer_props (prod_X_isHomogeneous T) h0).1 ((hP _).1 h))
+  have p1 : ∏ i ∈ T, X i ∉ P := fun h => h1 ((aeval_div_eq_zero_iff (prod_X_isHomogeneous T) h0).1 ((hP _).1 h))
   obtain ⟨v1, v2⟩ := (((fx.hAnticommutators A κ Y θ 𝒯 hM).2 c₀).2 P fun G g => (p0.mem_or_mem (p0.isRadical
     ((vanishingIdeal_zeroLocus_eq_radical (K := ℂ) P).le fun x hx => by
       rw [map_mul]
       refine mul_eq_zero.2 (or_iff_not_imp_left.2 fun u => ?_)
       obtain ⟨τ, a, b, rfl⟩ := h2 x (fun f hf => hx f ((hP f).2 ((aeval_homogenize_eq_zero_iff f h0).1 (h3 f hf)))) (by simpa using u)
       exact g _ ⟨τ, ⟨a, b⟩, rfl⟩))).resolve_left p1).2 p0 ⟨T, hT, p1⟩
-  refine ⟨_, v1, ?_, fun Q k hQ => ⟨fun h τ hτ => hτ.2 Q ((hP Q).2 ((scale_transfer_props hQ h0).2 h)) k hQ,
-    fun h => (scale_transfer_props hQ h0).1 ((hP Q).1 (v2.le (mem_vanishing_ideal hQ c₀ h)))⟩⟩
+  refine ⟨_, v1, ?_, fun Q k hQ => ⟨fun h τ hτ => hτ.2 Q ((hP Q).2 ((aeval_div_eq_zero_iff hQ h0).2 h)) k hQ,
+    fun h => (aeval_div_eq_zero_iff hQ h0).1 ((hP Q).1 (v2.le (mem_vanishing_ideal hQ c₀ h)))⟩⟩
   rw [(fx.hFieldInput A κ Y θ 𝒯 hM).2 _ c₀ v1 (by_contra fun u => p0.ne_top ((Ideal.eq_top_iff_one _).2 (v2.le (by
     rintro _ ⟨τ, hτ, rfl⟩
     exact absurd ⟨τ, hτ⟩ u)))), v2]
@@ -100,7 +100,7 @@ theorem chart2 (fx : IsTrivialOn) (hM : F.ImportedModel Y θ 𝒯) {y : κ → L
     (subset_relAlgClosure _ ⟨none, rfl⟩)
 
 theorem ring_krull_dim_le_of_trdeg_le {q : Ideal (MvPolynomial (Fin n) ℂ)} {x : Fin n → L} (h : q.IsPrime) (hq : ∀ G, aeval x G = 0 ↔ G ∈ q) :
-    ModularFiniteness.quotientTranscendenceDegree q ≤ total_degree_aeval_le_sq ℂ x := by
+    ModularFiniteness.quotientTranscendenceDegree q ≤ rangeTrDeg ℂ x := by
   obtain ⟨S, _, g, g1, g2⟩ := ModularFiniteness.Z.GenericPoints.exists_trdeg_independent_coords q
   have := Fintype.ofFinite S
   rw [← g1, Nat.card_eq_fintype_card]
@@ -189,7 +189,7 @@ theorem le_of_bounds {e : κ ≃ Fin n} {p q : Ideal (MvPolynomial (Fin n) ℂ)}
   rw [rename_rename, e.self_comp_symm, rename_id_apply] at b
   exact b.2 (h G g k)
 
-theorem frameEquations {g M b : ℕ} (hq : ∀ T, T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T) (h : BoundedThetaRatioEquations g M b) : DefiningMatrices (siegelProof g) (bound_of_combined_polynomial_families M) (admissibleFamilies g M) b := by
+theorem frameEquations {g M b : ℕ} (hq : ∀ T, T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T) (h : BoundedThetaRatioEquations g M b) : DefiningMatrices (siegelProof g) (thetaConstantAtLevel M) (admissibleFamilies g M) b := by
   intro c₀
   obtain ⟨𝓔, h1, h2, h3⟩ := h c₀
   generalize ex (1 / (8 * M ^ 2)) = ζ at h2 h3
@@ -212,7 +212,7 @@ theorem frameEquations {g M b : ℕ} (hq : ∀ T, T ∈ admissibleFamilies g M �
   · rintro _ ⟨τ, hτ, rfl⟩
     exact (ev _ f).trans (h2 τ hτ.1 hτ.2 f hf)
 
-theorem discriminant_estimates_le_bound {b x : ℕ} {f : ℕ → ℕ} (hb : ContainsSpecialLinear2 b) (hn : n ≤ b) (f1 : Monotone f) (f2 : ∀ x, x ≤ f x) (hx : b ≤ x) :
+theorem discriminant_estimates_le_bound {b x : ℕ} {f : ℕ → ℕ} (hb : ScaleAtLeast65536 b) (hn : n ≤ b) (f1 : Monotone f) (f2 : ∀ x, x ≤ f x) (hx : b ≤ x) :
     ((fun e => f e ^ 2 ^ (n + 5))^[n + 1] x) ^ (n + 1) ^ 2 ≤ (fun e => E 1 (f e))^[b + 2] x := by
   have m := Function.monotone_iterate_of_id_le (f := fun e => E 1 (f e)) fun e => (f2 e).trans (le_E 1 _)
   have h0 : ∀ k, b ≤ f ((fun e => E 1 (f e))^[k] x) := fun k => hx.trans ((m (Nat.zero_le k) x).trans (f2 _))
@@ -221,10 +221,10 @@ theorem discriminant_estimates_le_bound {b x : ℕ} {f : ℕ → ℕ} (hb : Cont
     | zero => exact le_rfl
     | succ k ih =>
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-      exact cross_layer_cons_zero (hb.mono (h0 k)) (Le.mono (j := 5) (Le.pow (Le.pairSub (f1 ih)) (Le.pow (j := 1) Le.discriminant_estimates_le_bound
+      exact le_E_one_of_Le (hb.mono (h0 k)) (Le.mono (j := 5) (Le.pow (Le.pairSub (f1 ih)) (Le.pow (j := 1) Le.discriminant_estimates_le_bound
         (Le.add (Le.pairSub (hn.trans (h0 k))) Le.discriminant_estimates_le_bound))))
   rw [Function.iterate_succ_apply' _ (b + 1)]
-  exact cross_layer_cons_zero (hb.mono (h0 _)) (Le.mono (j := 5) (Le.pow (Le.pairSub ((h _).trans ((m (Nat.succ_le_succ hn) x).trans (f2 _))))
+  exact le_E_one_of_Le (hb.mono (h0 _)) (Le.mono (j := 5) (Le.pow (Le.pairSub ((h _).trans ((m (Nat.succ_le_succ hn) x).trans (f2 _))))
     (Le.pow (j := 1) (Le.add (Le.pairSub (hn.trans (h0 _))) Le.discriminant_estimates_le_bound) Le.discriminant_estimates_le_bound)))
 
 theorem derive_level_vanishing_bound (hq : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T) (fx : IsTrivialOn) : IterationCountBound := by
@@ -269,7 +269,7 @@ theorem derive_level_vanishing_bound (hq : ∀ g M, 0 < M → ∀ T, T ∈ admis
         obtain ⟨⟨k, k1_2, k2⟩, -⟩ := g1 P a
         exact one _ c ((totalDegree_rename_le _ _).trans (k2.totalDegree_le.trans (le_trans (by omega) (f2 d))))
           (by omega) fun W h _ => (theta_structure_properties W h P k k2).2 fun σ s => (hV.le (h.2.1 s)).2 P a
-  have eq : ∀ {W W' r}, Sub M W → Sub M W' → Has2 (bound_of_combined_polynomial_families M) e r W → Has2 (bound_of_combined_polynomial_families M) e r W' → W = W' := fun a b c d =>
+  have eq : ∀ {W W' r}, Sub M W → Sub M W' → Has2 (thetaConstantAtLevel M) e r W → Has2 (thetaConstantAtLevel M) e r W' → W = W' := fun a b c d =>
     (subset_of_ideal_le b.1 a.1 fun Q k h z => (c Q k h).1 ((d Q k h).2 z)).antisymm
       (subset_of_ideal_le a.1 b.1 fun Q k h z => (d Q k h).1 ((c Q k h).2 z))
   have inj : Set.InjOn q {W | OptimalWithin2 M V W} := fun W h W' h' z => eq h.1 h'.1 (theta_structure_properties W h) (z ▸ theta_structure_properties W' h')

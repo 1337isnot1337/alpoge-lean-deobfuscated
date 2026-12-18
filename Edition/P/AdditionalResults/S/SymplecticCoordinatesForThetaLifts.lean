@@ -131,7 +131,7 @@ theorem exists_positivePowerValues_lift {e : AlgNumbers →+* ℂ} {ε θ c} {W 
     field_simp at this
     exact ⟨m i, by exact_mod_cast this⟩
   · have : NeZero N := ⟨a.ne'⟩
-    have pr := Siegel2.hErrorNonneg2.isPrimitiveRoot_ex_inv (n := N) a
+    have pr := Siegel2.ThetaAndLieBounds.isPrimitiveRoot_ex_inv (n := N) a
     obtain ⟨k, -, hk⟩ := pr.eq_pow_of_pow_eq_one (ξ := σ (Siegel2.ex (1 / N))) (by rw [← map_pow, pr.pow_eq_one, map_one])
     have hk' : σ (Siegel2.ex (1 / N)) = Siegel2.ex ((k : ℤ) / N) := by
       rw [← hk, ← zpow_natCast, ← Siegel2.GaloisActionOnDomainPoints.ex_int_mul2, mul_one_div]

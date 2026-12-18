@@ -1,7 +1,7 @@
 /- Reading edition
-Shows how truncation inherits filtration steps and proves cancellation, uniqueness,
-distance identities, and preservation results for opposite filtrations under
-dimension-preserving maps.
+Defines UsesStepsOf2, proves step inheritance for truncation, opposite uniqueness and
+distance equality under CancelsOnSteps, and shows DimensionPreservingMap preserves
+pairings and opposites given a pairing inequality or AsymptoticCompatibility.
 -/
 
 module
@@ -28,7 +28,7 @@ theorem truncate_usesStepsOf (A : ℝ≥0) (x : Filtration2 L) : UsesStepsOf2 (x
   split_ifs
   exacts [.inl rfl, .inr (.inr ⟨a, rfl⟩), .inr (.inl rfl)]
 
-theorem UsesStepsOf2.eval_pairing_cancels {z b n n' : Filtration2 L} (h : UsesStepsOf2 z b) (hn : Filtration2.IsOpposite n n') (hb : Filtration2.CancelsOnSteps n n' b) :
+theorem UsesStepsOf2.cancelsOnSteps {z b n n' : Filtration2 L} (h : UsesStepsOf2 z b) (hn : Filtration2.IsOpposite n n') (hb : Filtration2.CancelsOnSteps n n' b) :
     Filtration2.CancelsOnSteps n n' z := fun a => by
   rcases h a with e | e | ⟨t, e⟩ <;> rw [e]
   exacts [hn.compatible_elements_closed.2.1, hn.compatible_elements_closed.1, hb t]
@@ -52,7 +52,7 @@ theorem box_step_bounds_of_bounded {x : Filtration2 L} {B : ℝ} (hx : Filtratio
       exact bot_le
 
 theorem opposite_unique_of_cancelsOnSteps {z z' w : Filtration2 L} (h : Filtration2.IsOpposite z z') (hw : Filtration2.IsOpposite z w) (hk : Filtration2.CancelsOnSteps z z' w) : w = z' :=
-  h.field_point_ext_of_base_change hk h.compatible_right ((box_comm _ _).trans (hw.trans ((box_comm _ _).trans h).symm))
+  h.box_right_cancel hk h.compatible_right ((box_comm _ _).trans (hw.trans ((box_comm _ _).trans h).symm))
 
 theorem dist_opposites_eq_of_cancels {b b' z z' : Filtration2 L} (hb : Filtration2.IsOpposite b b') (hz : Filtration2.IsOpposite z z') (h : Filtration2.CancelsOnSteps b b' z')
     (h' : Filtration2.CancelsOnSteps z z' b) : dist z' b' = dist z b := by
@@ -90,7 +90,7 @@ theorem UsesStepsOf2.pushforward2 (d : FiniteRankModel.DimensionPreservingMap M 
   rcases h a with e | e | ⟨r, e⟩ <;> rw [e]
   exacts [.inl (d.split_top Unit), .inr (.inl d.split_bot), .inr (.inr ⟨r, rfl⟩)]
 
-theorem isOpposite_of_eventually_isOpposite (d : FiniteRankModel.DimensionPreservingMap M N) {x x' : M.F} (h : Filtration2.IsOpposite x x') (e : pairing2 (d.toFiltration3 x) (d.toFiltration3 x') ≤ pairing2 x x') :
+theorem isOpposite_toFiltration_of_pairing_le (d : FiniteRankModel.DimensionPreservingMap M N) {x x' : M.F} (h : Filtration2.IsOpposite x x') (e : pairing2 (d.toFiltration3 x) (d.toFiltration3 x') ≤ pairing2 x x') :
     Filtration2.IsOpposite (d.toFiltration3 x) (d.toFiltration3 x') :=
   box_eq_zero_of_norm_eq_inner_le (by rw [d.normOf_transfer, d.normOf_transfer, (norm_inner_dist_of_box_eq_zero h).1]) (by rw [d.normOf_transfer, ← (norm_inner_dist_of_box_eq_zero h).2.1]; exact e)
 
@@ -102,18 +102,18 @@ theorem opposite_cancels_map {x x' : M.F} (ho : Filtration2.IsOpposite x x') (hk
     Filtration2.CancelsOnSteps (c.toFiltration3 x) (c.toFiltration3 x') (c.toFiltration3 V) ∧ Filtration2.CancelsOnSteps (c.toFiltration3 x) (c.toFiltration3 x') V' := by
   have zero : x ⊞₂ x' = 0 := ho
   have of_equiv2 : Filtration2.IsOpposite (c.toFiltration3 x) (c.toFiltration3 x') :=
-    c.transfer_equiv_of_dist_eq ho (h.preserves_pairing_of_additivity (by rw [zero, inner_zero_right2, (ho.compatible_iff_inner_add_eq_zero _).1 hk]))
-  have hEquivSpec := (map_cancellation_and_gram c of_equiv2 hk).1
-  refine ⟨of_equiv2, hEquivSpec, (of_equiv2.compatible_iff_inner_add_eq_zero _).2 ?_⟩
-  have h₁ := (h.of_equiv2.compatible_iff_inner_add_eq_zero _).1 (h.eval_pairing_cancels x)
-  have h₂ := (h.of_equiv2.compatible_iff_inner_add_eq_zero _).1 (h.eval_pairing_cancels x')
-  have h₃ := (of_equiv2.compatible_iff_inner_add_eq_zero _).1 hEquivSpec
+    c.transfer_isOpposite_of_dist_eq ho (h.preserves_dist_of_additivity (by rw [zero, inner_zero_right2, (ho.compatible_iff_inner_add_eq_zero _).1 hk]))
+  have hCancelsMap := (map_cancellation_and_gram c of_equiv2 hk).1
+  refine ⟨of_equiv2, hCancelsMap, (of_equiv2.compatible_iff_inner_add_eq_zero _).2 ?_⟩
+  have h₁ := (h.isOpposite.compatible_iff_inner_add_eq_zero _).1 (h.eval_pairing_cancels x)
+  have h₂ := (h.isOpposite.compatible_iff_inner_add_eq_zero _).1 (h.eval_pairing_cancels x')
+  have h₃ := (of_equiv2.compatible_iff_inner_add_eq_zero _).1 hCancelsMap
   rw [inner_comm V', inner_comm V']
   rw [inner_comm (c.toFiltration3 V), inner_comm (c.toFiltration3 V)] at h₃
   linarith
 
 theorem map_opposite_eq_target {W : M.F} (ho : Filtration2.IsOpposite V W) : c.toFiltration3 W = V' :=
-  opposite_unique_of_cancelsOnSteps h.of_equiv2 (opposite_cancels_map h ho ho.compatible_left).1 (h.eval_pairing_cancels W)
+  opposite_unique_of_cancelsOnSteps h.isOpposite (opposite_cancels_map h ho ho.compatible_left).1 (h.eval_pairing_cancels W)
 end UsesStepsOf
 
 end AuxiliaryTheory.PrimeCoordinates.OppositeApproximation

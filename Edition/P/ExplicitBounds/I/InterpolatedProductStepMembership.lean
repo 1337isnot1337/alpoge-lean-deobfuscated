@@ -1,7 +1,7 @@
 /- Reading edition
-Factors interpolated products, bounds total degrees of their factors, and shows each
-successive product lies in the span of a power generator, relations and the previous
-product.
+For nonzero homogeneous h (deg δ ≤ κ), 1 ≤ d, 2 ≤ r, 2s+1 ≤ l, j < d, prime p > k ≥ D
+= requiredDegree, degree bounds place the Witt Frobenius lift of interpolatedProduct
+(j+1) in (c-power span ⊔ relationSubspaceProd ⊔ j-lift span) * weightAtMost (D/2).
 -/
 
 import P.ExplicitBounds.C.CopyEmbeddingCompatibility
@@ -65,7 +65,7 @@ private theorem substFormCopy_totalDegree_le (h : MvPolynomial (Fin 2) K) {δ : 
 
 private theorem monomialFactor_totalDegree_le (κ δ : ℕ) (i : Fin d) :
     (monomialFactor K d r κ δ i).totalDegree ≤
-      δ + renamingExponent d κ i + renamingExponent d κ i * d := by
+      δ + degreeStepExponent d κ i + degreeStepExponent d κ i * d := by
   refine (totalDegree_mul _ _).trans (add_le_add ((totalDegree_mul _ _).trans
     (add_le_add ?_ ?_)) ?_) <;> refine (totalDegree_pow _ _).trans ?_
   · simp
@@ -82,7 +82,7 @@ private theorem frobenius_mem_weightAtMost_of_totalDegree {ι : Type} {p : ℕ}
     mem_weight_at_most_of_le (frobeniusLift_mem_weightAtMost2 h0 (isHomogeneous_monomial _ rfl)) ?_
   exact_mod_cast (le_totalDegree ha).trans hf
 
-private theorem renamingGroup_monotone {d : ℕ} (hd : 1 ≤ d) (κ : ℕ) {i j : ℕ} (h : i ≤ j) : ArithmeticCore.HeightElimination.degreeStepFactor d κ i ≤
+private theorem degreeStepFactor_mono {d : ℕ} (hd : 1 ≤ d) (κ : ℕ) {i j : ℕ} (h : i ≤ j) : ArithmeticCore.HeightElimination.degreeStepFactor d κ i ≤
     ArithmeticCore.HeightElimination.degreeStepFactor d κ j :=
   Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) h)
 
@@ -93,9 +93,9 @@ private theorem step_degree_le_half_bound {d : ℕ} (hd : 1 ≤ d) {r : ℕ} (hr
       ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 := by
   have hG : ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) = 8 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ j := by unfold ArithmeticCore.HeightElimination.degreeStepFactor; ring
   have hκ : κ + 1 ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ j := Nat.le_mul_of_pos_left _ (pow_pos (by omega) _)
-  have hRenamingGroupLower : 8 * d * (κ + 1) ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := hG ▸ Nat.mul_le_mul_left _ hκ
-  have hScaledRenamingGroupLe := Nat.mul_le_mul_left (50 * d) (renamingGroup_monotone hd κ (show j + 1 ≤ d + 1 by omega))
-  have hRenamingGroupLeHalf : 50 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 := by
+  have hDegreeStepLower : 8 * d * (κ + 1) ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := hG ▸ Nat.mul_le_mul_left _ hκ
+  have hScaledDegreeStepLe := Nat.mul_le_mul_left (50 * d) (degreeStepFactor_mono hd κ (show j + 1 ≤ d + 1 by omega))
+  have hDegreeStepLeHalf : 50 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 := by
     rw [Nat.le_div_iff_mul_le (by norm_num), ArithmeticCore.HeightElimination.requiredDegree]
     calc 50 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) * 2 = 100 * d * 1 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) := by ring
       _ ≤ 100 * d * r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1)) :=
@@ -145,20 +145,20 @@ theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
     have := relationSubspace_map_le p d r m k i₀
       (Submodule.mem_map_of_mem (frobenius_rel_mem_relationSubspace p r m k t hOneLeK))
     rwa [AlgHom.toLinearMap_apply, embedCopy_frobenius] at this
-  have hfSpec2 (i : Fin d) :
+  have hFactorDegLe (i : Fin d) :
       (interpolatedFactor (K := PrimeFieldClosure p) (r := r) h κ δ j i).totalDegree ≤ κ + (d + 1) * ArithmeticCore.HeightElimination.degreeStepFactor d κ j :=
           by
     unfold interpolatedFactor
     split_ifs with hji
     · exact (substFormCopy_totalDegree_le h hh i).trans (by omega)
     · refine (monomialFactor_totalDegree_le κ δ i).trans ?_
-      have := renamingGroup_monotone hd κ (show (i : ℕ) + 1 ≤ j by omega)
+      have := degreeStepFactor_mono hd κ (show (i : ℕ) + 1 ≤ j by omega)
       have := Nat.mul_le_mul_right d this
-      unfold renamingExponent
+      unfold degreeStepExponent
       nlinarith
   have hR : R.totalDegree ≤ d * (κ + (d + 1) * ArithmeticCore.HeightElimination.degreeStepFactor d κ j) := by
     refine (totalDegree_finsetProd _ _).trans
-      ((Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hfSpec2 i).trans ?_)
+      ((Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hFactorDegLe i).trans ?_)
     rw [smul_eq_mul]
     exact Nat.mul_le_mul_right _ ((Finset.card_le_univ _).trans (by simp))
   have hC : C.totalDegree ≤ G * d := (totalDegree_pow _ _).trans

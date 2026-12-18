@@ -1,6 +1,7 @@
 /- Reading edition
 Identifies lattice-preserving rational endomorphisms with integral matrices and transfers
 complex linearity and quadratic bounds to period coordinates and symplectic pairings.
+Warning: `mul_eq_smul_one_of_reverse` states commutation with the complex structure, not a scalar multiple of the identity. `remaining_condition` is the period map and `hcLe2` is the complex structure matrix; neither name states that.
 -/
 
 import P.AdditionalResults.S.SiegelPeriodDescentAndProfiniteLifts
@@ -21,7 +22,7 @@ variable {h : ℕ} {W : Siegel2.CoordinateFamily h}
 
 theorem hvInj {e : AlgNumbers →+* ℂ} {ε θ c} (hFinMod : ArithmeticThetaValues e W c ε θ) {a b : RatCharSpace (Fin h)} (q : levelThetaCoord 4 ε θ a = levelThetaCoord 4 ε θ b) :
     a - b ∈ intLattice (Fin h) := by
-  have v : ∀ a, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 W (withTensor a) = c • (e ∘ levelThetaCoord 4 ε θ a) := fun a => by
+  have v : ∀ a, Transcendence.K.scaledTranslatedThetaChar 4 W (withTensor a) = c • (e ∘ levelThetaCoord 4 ε θ a) := fun a => by
     rw [← ThetaArithmetic.T.LevelFourTheta.rational_theta_coords_eq_complex]
     funext i
     simp only [levelThetaCoord, hFinMod.exceptionRateNNReal, ← hFinMod.ex, map_mul, Pi.smul_apply, Function.comp, smul_eq_mul]

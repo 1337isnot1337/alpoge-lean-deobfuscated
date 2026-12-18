@@ -26,7 +26,7 @@ theorem exists_left_inverse2 (s : isBoundedDatum D R) (c : FunctionalTranscenden
   have : levelPowerOperator (hcLe3 s.1) D.n 0 := ⟨s.2.1.1⟩
   have : levelPowerOperator (hcLe3 s.1) c.N 0 := ⟨(chart_dimension_le c).trans s.2.1.1⟩
   have : smallCols ℂ (hcLe3 s.1) c.B 0 := ⟨h⟩
-  obtain ⟨G, hOneLe11, G2⟩ := (ValuationMatrixBounds.complex_bounded_witness (hundred_le_lam (j := 30) s.1) (S := fun G : Matrix (Fin c.N) (Fin D.n) ℂ => G * c.B = 1) (o097893 (hcLe3 s.1) _ 30)
+  obtain ⟨G, hOneLe11, G2⟩ := (ValuationMatrixBounds.complex_bounded_witness (hundred_le_lam (j := 30) s.1) (S := fun G : Matrix (Fin c.N) (Fin D.n) ℂ => G * c.B = 1) (le_affineLineGrading_of_le (hcLe3 s.1) _ 30)
     (predicate_bound_at_level (hcLe3 s.1) 30) (x := LinearMap.toMatrix' F) (ext_of_mulVec_single fun i => by
       rw [← mulVec_mulVec, LinearMap.toMatrix'_mulVec, hF, one_mulVec])).1
   rw [A_comp_eq_add] at G2
@@ -41,9 +41,9 @@ theorem chart_witnesses_of_bounded_matrix (s : isBoundedDatum D R) (c : Function
   exact exists_local_chart_map c R.cast_nonneg (by positivity) (fun i j k => by exact_mod_cast s.2.1.2 i j k) (base_point_norm_le_add_one s) hOneLe11 G2 rfl (by
     exact_mod_cast le_trans (show 200 * (D.n * (D.n * R * (D.n * (R + 1))) + D.n * (A 35 R + 1) + (R + 1)) ^ 4 ≤ A 50 R from by repeat' first | exact standardProductBasis ‹_› | exact up ‹_› | exact constantLift sBase (by decide) | with_reducible first | apply Setup6.ad sBase | apply segmentProfile sBase | apply scale2 sBase | apply toPoint2 sBase) l)
 
-variable {F : ℕ → ℕ} (g : GroundRelation F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
-theorem uniform_matrix_entries_of_valuation (h : ValuationMatrixBounds.valuationBounds3 F) : uniformMatrixEntryBound F := fun D R b s l =>
+theorem uniform_matrix_entries_of_valuation (h : ValuationMatrixBounds.QuadraticFormGrowthAtPeriodPoints F) : uniformMatrixEntryBound F := fun D R b s l =>
   have := (J.le_ground_apply g R).trans l
   killing_positive_lattice_bound (le_trans (by decide) (s.1.trans this)) (s.2.1.1.trans this) fun y m => ((h D R b s l).1 y m).imp_right (·.1)
 theorem uniform_chart_witness_bound : uniformChartWitnessBound (hxPolar F) := fun _ R _ s l c h => chart_witnesses_of_bounded_matrix s c h.1 ((ValuationMatrixBounds.A_iterate_le_iterate g R (i := 0) (k := 9)).trans (ValuationMatrixBounds.iterate_le_of_scale_le g l))

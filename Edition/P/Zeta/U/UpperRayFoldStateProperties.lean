@@ -129,7 +129,7 @@ theorem firstMoment_blockEmbedding_eq (h : Ext L) (y : h.W.M.F) : ((permutingSym
   show (copyEmbed (ext_generatedDense h) y).mean2 = y.mean2
   simp only [copyEmbed, Filtration2.mean2, FiniteRankModel.isoTransfer_preserves_total]
 
-theorem gram_blockEmbedding_adapted_eq_zero (h : Ext L) {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) {z : h.W.M.F}
+theorem gram_blockEmbedding_adapted_eq_zero (h : Ext L) {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) {z : h.W.M.F}
     (hz : ∃ J : Finset CoordSlot, AvoidsZeroDirection J ∧ SupportedOn J z) : pairing2 ((permutingSymmetry h).φ (h.W.F x)) z = 0 := by
   haveI := h.isDense
   obtain ⟨J, hIndexJ, hzJ⟩ := hz
@@ -192,7 +192,7 @@ theorem b_blockEmbedding_pointToModel_ge {y : h.W.M.F} (hy : y.mean2 = 0) :
     obtain ⟨J, hIndexJ, hzJ⟩ := s.eventually_low_gap_top z hz
     exact FixedProjectionPairings.neg_norm_mul_le_gram_of_centered h.toExt hy (s.hMeanZero8 z hz) hIndexJ hzJ
 
-theorem b_opposite_adapted_add_le_zero {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2)
+theorem b_opposite_adapted_add_le_zero {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted)
     (hTopNegCompatible : Filtration2.IsOpposite (h.W.F x) (h.W.F x')) (n : (h.stageFactor p).T.toMeasuredLattice.X) (hn : (h.stageFactor p).volume3 n = 0) :
     (h.stageFactor p).b ((permutingSymmetry h.toExt).φ (h.W.F x)) n + (h.stageFactor p).b ((permutingSymmetry h.toExt).φ (h.W.F x')) n ≤ 0 := by
   haveI := h.isDense
@@ -216,11 +216,11 @@ theorem b_opposite_adapted_add_le_zero {x x' : PartitionPath CoordSlot} (hx : x.
   rw [e1, e2, hPairX, hPairXOther]
   exact k
 
-theorem b_opposite_pointToModel_nonneg {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2)
+theorem b_opposite_pointToModel_nonneg {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted)
     (hTopNegCompatible : Filtration2.IsOpposite (h.W.F x) (h.W.F x')) :
     0 ≤ (h.stageFactor p).b ((permutingSymmetry h.toExt).φ (h.W.F x)) s.point2 +
       (h.stageFactor p).b ((permutingSymmetry h.toExt).φ (h.W.F x')) s.point2 := by
-  have key : ∀ {u : PartitionPath CoordSlot}, u.IsAdapted2 → 0 ≤ (h.stageFactor p).b ((permutingSymmetry h.toExt).φ (h.W.F u)) s.point2 := by
+  have key : ∀ {u : PartitionPath CoordSlot}, u.IsFinitelyAdapted → 0 ≤ (h.stageFactor p).b ((permutingSymmetry h.toExt).φ (h.W.F u)) s.point2 := by
     intro u hu
     have hc : HasZeroFirstMoment ((permutingSymmetry h.toExt).φ (h.W.F u)) :=
       (UpperRayFold.firstMoment_blockEmbedding_eq h.toExt _).trans (h.W.degree_norm_embed hu).1

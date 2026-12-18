@@ -26,7 +26,7 @@ theorem boundedExpansion_of_pullback (h : BoundedExpansion θ acc J H S' T) (g :
     BoundedExpansion θ acc J H S T := by
   obtain ⟨ι, _, R, c, Z, hc, hR, h⟩ := h
   refine ⟨ι, _, fun i x => R i fun v => g v (x v), c, fun x => Z fun v => g v (x v), hc,
-    fun i => ⟨(IntRestricts.sub' g fun _ => rfl).intRestricts_trans (hR i).1, fun _ => (hR i).2 _⟩, fun x => ?_⟩
+    fun i => ⟨(IntRestricts.sub' g fun _ => rfl).trans_height_restriction (hR i).1, fun _ => (hR i).2 _⟩, fun x => ?_⟩
   rw [hg]
   exact h _
 

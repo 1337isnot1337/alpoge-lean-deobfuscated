@@ -1,7 +1,9 @@
 /- Reading edition
-Bounds shifted and total indicator profiles, locates their support inside the window,
-determines when slices of tilted weights equal zero or one, and bounds bad slice indices
-by sixty times good ones.
+Bounds shifted and total indicator profiles and locates a nonzero shifted profile in
+the height window. Slices of tilted weights recover the shifted profile or vanish
+under the stated index bounds. At the stated scale, bad slice indices number at most
+sixty times the good ones.
+Warning: suffixes in shared names such as `profile2` and `rho2` carry no meaning.
 -/
 
 module
@@ -24,8 +26,8 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 namespace IsFiberStable
 
 theorem indicatorStep_le_one (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem totalIndicatorProfile_le {N n : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (t : Fin N) (j : ℕ) (μ : ℝ) :
@@ -39,10 +41,10 @@ theorem totalIndicatorProfile_le {N n : ℕ} (f : Fin N → ℤ → ℕ) (h η :
 
 theorem shiftedIndicator_zero_or_one {N n M : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (β : Fin N × Fin n × Fin M) (j : ℕ) (μ : ℝ) :
     profile2 f h η β j μ = 0 ∨ profile2 f h η β j μ = 1 := by
-  unfold profile2 WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+  unfold profile2 WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
-theorem mem_window_of_shifted_ne_zero {N n M : ℕ} {f : Fin N → ℤ → ℕ} {β₀ h η : ℝ} (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η n (f t))
+theorem mem_window_of_shifted_ne_zero {N n M : ℕ} {f : Fin N → ℤ → ℕ} {β₀ h η : ℝ} (hAdmissible : ∀ t, isAdmissibleProfile β₀ η n (f t))
     (hh : 0 < h) (hη : 0 < η) (β : Fin N × Fin n × Fin M) {j : ℕ} {μ : ℝ} (hNonzero : profile2 f h η β j μ ≠ 0) :
     h < μ ∧ μ ≤ h * Real.exp β₀ := by
   by_cases hμ : 0 < μ
@@ -50,9 +52,9 @@ theorem mem_window_of_shifted_ne_zero {N n M : ℕ} {f : Fin N → ℤ → ℕ} 
   · exact absurd (by simp [profile2, WeightSystem.toBoundedStep, hμ]) hNonzero
   by_cases hj : j < f β.1 (⌈Real.log (μ / h) / η⌉ - 1) - β.2.1
   swap
-  · exact absurd (by simp [profile2, WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate, hμ, hj]) hNonzero
+  · exact absurd (by simp [profile2, WeightSystem.toBoundedStep, WeightSystem.indicatorBelow, hμ, hj]) hNonzero
   have hf : f β.1 (⌈Real.log (μ / h) / η⌉ - 1) ≠ 0 := by omega
-  obtain ⟨hK0, hKSpec⟩ := (hAdmissible22 β.1).2 _ hf
+  obtain ⟨hK0, hKSpec⟩ := (hAdmissible β.1).2 _ hf
   have hx0 : 0 < Real.log (μ / h) / η := Int.ceil_pos.1 (by omega)
   have hLogEq : Real.log (μ / h) = Real.log (μ / h) / η * η := by field_simp
   have hLogLeBeta : Real.log (μ / h) ≤ β₀ := by
@@ -87,10 +89,10 @@ theorem one_sub_ratio_bounds {β₀ h μ : ℝ} (hβ₀ : β₀ ≤ 1 / 100) (hh
 
 theorem slice_eq_one_of_le {D : ℕ} {Θ : ℝ} (hΘ : 0 < Θ) (hD : 0 < D) {a : ℕ → ℝ → ℝ≥0} {α j : ℕ} {μ x : ℝ}
     (ha : x ≤ (a j μ : ℝ)) (hα : ((α : ℝ) + 1) * Θ / D ≤ x) : slice D Θ a α j μ = 1 := by
-  have hDPos6 : (0 : ℝ) < D := by exact_mod_cast hD
+  have hDPosReal : (0 : ℝ) < D := by exact_mod_cast hD
   have h1 : (α : ℝ) + 1 ≤ D * a j μ / Θ := by
     rw [le_div_iff₀ hΘ]
-    rw [div_le_iff₀ hDPos6] at hα
+    rw [div_le_iff₀ hDPosReal] at hα
     nlinarith
   unfold slice
   apply min_eq_left
@@ -99,10 +101,10 @@ theorem slice_eq_one_of_le {D : ℕ} {Θ : ℝ} (hΘ : 0 < Θ) (hD : 0 < D) {a :
 
 theorem slice_eq_zero_of_le {D : ℕ} {Θ : ℝ} (hΘ : 0 < Θ) (hD : 0 < D) {a : ℕ → ℝ → ℝ≥0} {α j : ℕ} {μ x : ℝ}
     (ha : (a j μ : ℝ) ≤ x) (hα : x ≤ (α : ℝ) * Θ / D) : slice D Θ a α j μ = 0 := by
-  have hDPos6 : (0 : ℝ) < D := by exact_mod_cast hD
+  have hDPosReal : (0 : ℝ) < D := by exact_mod_cast hD
   have h1 : D * a j μ / Θ ≤ α := by
     rw [div_le_iff₀ hΘ]
-    rw [le_div_iff₀ hDPos6] at hα
+    rw [le_div_iff₀ hDPosReal] at hα
     nlinarith
   unfold slice
   rw [Real.toNNReal_of_nonpos (by linarith)]
@@ -110,11 +112,11 @@ theorem slice_eq_zero_of_le {D : ℕ} {Θ : ℝ} (hΘ : 0 < Θ) (hD : 0 < D) {a 
 
 end IsFiberStable
 
-section Preliminaries10
+section SlicePreliminaries
 
 variable {N k M : ℕ} (f : Fin N → ℤ → ℕ) {β₀ h η : ℝ}
 
-theorem slice_tilted_eq_one (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η k (f t)) (hβ₀ : β₀ ≤ 1 / 100) (hh : 0 < h) (hη : 0 < η)
+theorem slice_tilted_eq_one (hAdmissible : ∀ t, isAdmissibleProfile β₀ η k (f t)) (hβ₀ : β₀ ≤ 1 / 100) (hh : 0 < h) (hη : 0 < η)
     {r : ℕ} (hr : r = 50 * k) (β : Fin N × Fin k × Fin M) (i : Fin (r + 1)) (hi : 4 * (i : ℕ) ≤ r)
     {D : ℕ} {Θ : ℝ} (hΘ : 0 < Θ) (hD : 0 < D) (α : ℕ) (hα : 22 * (k : ℝ) ≤ α * Θ / D)
     (hα' : (α + 1) * Θ / D ≤ 29 * (k : ℝ)) :
@@ -122,7 +124,7 @@ theorem slice_tilted_eq_one (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
   funext j μ
   have hr' : (r : ℝ) = 50 * k := by exact_mod_cast hr
   have hi' : 4 * ((i : ℕ) : ℝ) ≤ r := by exact_mod_cast hi
-  have hCardNe2 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hkNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   rcases IsFiberStable.shiftedIndicator_zero_or_one f h η β j μ with hb | hb
   · rw [hb]
     refine IsFiberStable.slice_eq_zero_of_le hΘ hD (x := 22 * k) ?_ hα
@@ -130,8 +132,8 @@ theorem slice_tilted_eq_one (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
     exact (IsFiberStable.totalIndicatorProfile_le f h η β.1 j μ).trans (by linarith)
   · rw [hb]
     refine IsFiberStable.slice_eq_one_of_le hΘ hD (x := 29 * k) ?_ hα'
-    obtain ⟨hμ1, hMuLeThreeHalves⟩ := IsFiberStable.mem_window_of_shifted_ne_zero hAdmissible22 hh hη β (by rw [hb]; exact one_ne_zero)
-    obtain ⟨hc1, -⟩ := IsFiberStable.one_sub_ratio_bounds hβ₀ hh hμ1 hMuLeThreeHalves
+    obtain ⟨hμ1, hMuLeExpWindow⟩ := IsFiberStable.mem_window_of_shifted_ne_zero hAdmissible hh hη β (by rw [hb]; exact one_ne_zero)
+    obtain ⟨hc1, -⟩ := IsFiberStable.one_sub_ratio_bounds hβ₀ hh hμ1 hMuLeExpWindow
     simp only [tiltedProfileWeights, tiltedStageWeights, hb, mul_one, NNReal.coe_add]
     have hρ : 25 / 2 * (k : ℝ) ≤ ZetaTheory.ProjectiveLineShells.rho2 r i := by
       unfold ZetaTheory.ProjectiveLineShells.rho2
@@ -144,7 +146,7 @@ theorem slice_tilted_eq_one (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
     have hc : (0 : ℝ) ≤ (totalIndicatorProfile (n := k) f h η β.1 j μ : ℝ) := NNReal.coe_nonneg _
     linarith
 
-theorem slice_tilted_of_lower_bound (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η k (f t)) (hβ₀ : β₀ ≤ 1 / 100) (hh : 0 < h) (hη : 0 < η)
+theorem slice_tilted_of_lower_bound (hAdmissible : ∀ t, isAdmissibleProfile β₀ η k (f t)) (hβ₀ : β₀ ≤ 1 / 100) (hh : 0 < h) (hη : 0 < η)
     {r : ℕ} (hr : r = 50 * k) (β : Fin N × Fin k × Fin M) (i : Fin (r + 1)) (hi : 4 * (i : ℕ) ≤ r)
     {D : ℕ} {Θ : ℝ} (hΘ : 0 < Θ) (hD : 0 < D) (α : ℕ) (hα : 22 * (k : ℝ) ≤ α * Θ / D) :
     slice D Θ (tiltedProfileWeights (n := k) f h η r h β (Fin.rev i)) α = 0 := by
@@ -152,14 +154,14 @@ theorem slice_tilted_of_lower_bound (hAdmissible22 : ∀ t, isAdmissibleProfile 
   simp only [Pi.zero_apply]
   have hr' : (r : ℝ) = 50 * k := by exact_mod_cast hr
   have hi' : 4 * ((i : ℕ) : ℝ) ≤ r := by exact_mod_cast hi
-  have hCardNe2 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hkNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hcc := IsFiberStable.totalIndicatorProfile_le (n := k) f h η β.1 j μ
   refine IsFiberStable.slice_eq_zero_of_le hΘ hD (x := 22 * k) ?_ hα
   rcases IsFiberStable.shiftedIndicator_zero_or_one f h η β j μ with hb | hb
   · simp only [tiltedProfileWeights, tiltedStageWeights, hb, mul_zero, add_zero]
     linarith
-  · obtain ⟨hμ1, hMuLeThreeHalves⟩ := IsFiberStable.mem_window_of_shifted_ne_zero hAdmissible22 hh hη β (by rw [hb]; exact one_ne_zero)
-    obtain ⟨hc1, -⟩ := IsFiberStable.one_sub_ratio_bounds hβ₀ hh hμ1 hMuLeThreeHalves
+  · obtain ⟨hμ1, hMuLeExpWindow⟩ := IsFiberStable.mem_window_of_shifted_ne_zero hAdmissible hh hη β (by rw [hb]; exact one_ne_zero)
+    obtain ⟨hc1, -⟩ := IsFiberStable.one_sub_ratio_bounds hβ₀ hh hμ1 hMuLeExpWindow
     simp only [tiltedProfileWeights, tiltedStageWeights, hb, mul_one, NNReal.coe_add]
     have hir : (i : ℕ) ≤ r := Nat.lt_succ_iff.mp i.2
     have hRevCast : (((Fin.rev i : Fin (r + 1)) : ℕ) : ℝ) = r - i := by
@@ -187,7 +189,7 @@ theorem card_bad_slices_le {r D : ℕ} (hk : 1 ≤ k) (hr : r = 50 * k) (hD : 2 
   classical
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
   have hD0 : 0 < D := by omega
-  have hDPos6 : (0 : ℝ) < D := by exact_mod_cast hD0
+  have hDPosReal : (0 : ℝ) < D := by exact_mod_cast hD0
   have hhi : 29 * D / 64 ≤ D := by omega
   let g1 : Fin (r / 4 + 1) → Fin (r + 1) := fun a => ⟨a, by have := a.isLt; omega⟩
   let g2 : Fin (29 * D / 64 - (22 * D + 63) / 64) → Fin D :=
@@ -208,12 +210,12 @@ theorem card_bad_slices_le {r D : ℕ} (hk : 1 ≤ k) (hr : r = 50 * k) (hD : 2 
       have := a.isLt
       omega
     · show 22 * (k : ℝ) ≤ (((22 * D + 63) / 64 + b : ℕ) : ℝ) * (64 * k) / D
-      rw [le_div_iff₀ hDPos6]
+      rw [le_div_iff₀ hDPosReal]
       have h1 : 22 * D ≤ 64 * ((22 * D + 63) / 64 + b) := by omega
       have h2 : (22 * D : ℝ) ≤ 64 * (((22 * D + 63) / 64 + b : ℕ) : ℝ) := by exact_mod_cast h1
       nlinarith
     · show ((((22 * D + 63) / 64 + b : ℕ) : ℝ) + 1) * (64 * k) / D ≤ 29 * k
-      rw [div_le_iff₀ hDPos6]
+      rw [div_le_iff₀ hDPosReal]
       have h1 : 64 * ((22 * D + 63) / 64 + b + 1) ≤ 29 * D := by omega
       have h2 : 64 * ((((22 * D + 63) / 64 + b : ℕ) : ℝ) + 1) ≤ 29 * D := by exact_mod_cast h1
       nlinarith
@@ -235,6 +237,6 @@ theorem card_bad_slices_le {r D : ℕ} (hk : 1 ≤ k) (hr : r = 50 * k) (hD : 2 
   generalize (r + 1) * D = T at hProdLe ⊢
   omega
 
-end Preliminaries10
+end SlicePreliminaries
 
 end ZetaTheory.GridApproximation

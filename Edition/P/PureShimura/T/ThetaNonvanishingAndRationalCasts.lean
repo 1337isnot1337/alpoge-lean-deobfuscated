@@ -12,7 +12,7 @@ import P.Siegel.R.RationalSymplecticActionOnSiegelSpace
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
+namespace PureShimura2.SubdataAndModularForms.T
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
@@ -93,8 +93,8 @@ theorem complexMatrix_intCast (A : MatrixFamily g ℤ) : hMem8 (intToRat A) = Ga
 
 theorem embed2 {M N : ℕ} {c : ℝ} {𝒯 : _} (b : Base g M c 𝒯) (hM : 0 < M) (hN : 0 < N) (hτ : τ ∈ siegelProof g) (s0 : s ≠ 0) (h : everyAtom s B τ)
     {α : MatrixFamily g ℚ} (hα : α ∈ symplecticGroup (Fin g) ℚ) (hd : ∀ i j, (α i j).den ∣ N) : ∃ s' ≠ 0, ∀ i,
-      IsBoundedAlgebraic (3 * g * N + 4 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + 2 * B) (s' * Sum.elim (fun i => bound_of_combined_polynomial_families M (rationalSymplecticAction α τ) i ^ 2)
-        (fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * bound_of_combined_polynomial_families M τ i ^ 2) i) := by
+      IsBoundedAlgebraic (3 * g * N + 4 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + 2 * B) (s' * Sum.elim (fun i => thetaConstantAtLevel M (rationalSymplecticAction α τ) i ^ 2)
+        (fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * thetaConstantAtLevel M τ i ^ 2) i) := by
   have n0 : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
   have n1 : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   obtain ⟨A, hA : intToRat A = _⟩ := clear hd
@@ -158,13 +158,13 @@ theorem embed2 {M N : ℕ} {c : ℝ} {𝒯 : _} (b : Base g M c 𝒯) (hM : 0 < 
       exact_mod_cast Int.le_of_dvd (by positivity) ((abs_dvd _ _).2 (Dvd.intro_left _ this))
     refine mono (x := _) (by
       convert mul (mul (natPow_isBoundedAlgebraic R (2 * g)) (int_isBoundedAlgebraic _ hDetLe)) (pow (h fun j => ((i j : ℕ) : ℚ) / M) 2) using 1
-      rw [Sum.elim_inr, show (GaloisActionOnDomainPoints.hMem8 d).det = d.det from ((Int.castRingHom ℂ).map_det d).symm, bound_of_combined_polynomial_families, inv_pow]
+      rw [Sum.elim_inr, show (GaloisActionOnDomainPoints.hMem8 d).det = d.det from ((Int.castRingHom ℂ).map_det d).symm, thetaConstantAtLevel, inv_pow]
       field_simp
       ring) ?_
     push_cast
     nlinarith [show (0 : ℝ) ≤ g * N by positivity, show (0 : ℝ) ≤ g * R by positivity]
 
-theorem exists_theta_ne_zero3 {M : ℕ} {c : ℝ} {𝒯 : _} (b : Base g M c 𝒯) (hτ : τ ∈ siegelProof g) : ∃ i, bound_of_combined_polynomial_families M τ i ≠ 0 := by
+theorem exists_theta_ne_zero3 {M : ℕ} {c : ℝ} {𝒯 : _} (b : Base g M c 𝒯) (hτ : τ ∈ siegelProof g) : ∃ i, thetaConstantAtLevel M τ i ≠ 0 := by
   obtain ⟨T, hT, h⟩ := b.ratIndicator τ hτ
   obtain ⟨i, hi⟩ := Finset.card_pos.1 ((b.card T hT).symm ▸ (by positivity : 0 < 4 ^ g))
   exact ⟨i, Finset.prod_ne_zero_iff.1 h i hi⟩
@@ -176,7 +176,7 @@ theorem exceptionRateNNReal (base : Siegel2.ThetaBaseExistence) : boundedCoordin
   obtain ⟨m', hMPrimeSpec, b'⟩ := H (M * N) (by positivity) (hd.mul_right N)
   have a : everyAtom (2 ^ g * s) (6 * g + B) τ := by
     obtain rfl : M = 2 * (2 * m) := by omega
-    exact all (hErrorNonneg2.theta_standard_rational complex_structure_properties base (hErrorNonneg2.dist2 complex_structure_properties)) hτ (by omega) s0 hs
+    exact all (ThetaAndLieBounds.theta_standard_rational complex_structure_properties base (ThetaAndLieBounds.dist2 complex_structure_properties)) hτ (by omega) s0 hs
   have s1 : 2 ^ g * s ≠ 0 := by simp [s0]
   have hTwoLeBase : 2 ≤ B + N + 2 := by have : (0 : ℝ) ≤ N := N.cast_nonneg; linarith
   have hExpBound : 3 * g * N + 4 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + 2 * (6 * g + B) ≤ (B + N + 2) ^ (15 * g + 8 * g * M ^ 2 + 2 + 4) := by
@@ -205,8 +205,8 @@ theorem zeroShift (base : Siegel2.ThetaBaseExistence) : FrobeniusChoiceStatement
   · obtain ⟨π, ζ, hOneLeZ2, -, dvd_of_hat_eq_zero⟩ := b.mono δ
     obtain ⟨t, t2, hEstimate13⟩ := dvd_of_hat_eq_zero _ hτ
     obtain ⟨i, hi⟩ := exists_theta_ne_zero3 b hτ
-    have k : ∀ k : ℕ, (s ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ ((π ^ k : Equiv.Perm _) i) ^ (8 * M ^ 2) =
-        (t ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ i ^ (8 * M ^ 2) := fun k => by
+    have k : ∀ k : ℕ, (s ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ ((π ^ k : Equiv.Perm _) i) ^ (8 * M ^ 2) =
+        (t ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ i ^ (8 * M ^ 2) := fun k => by
       induction k with
       | zero => simp
       | succ k ih =>
@@ -226,4 +226,4 @@ theorem zeroShift (base : Siegel2.ThetaBaseExistence) : FrobeniusChoiceStatement
       mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hM.ne'), ex_intCast, one_mul, RingEquiv.refl_apply] at this
     rw [Pi.smul_apply, this, smul_eq_mul, inv_mul_cancel_left₀ hKappa]
 
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

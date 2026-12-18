@@ -12,7 +12,7 @@ open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.Number
 open MvPolynomial StatementData Height ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
 open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]
 
 private theorem bounded_rename_of_injective26 {σ τ : Type} {g : ℕ} {f : σ → τ} (hf : Function.Injective f)

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines individual prime power moves into a chain transfer and bounds the base point’s
-displacement under renamings that nearly preserve the chain coordinates.
+From PrimeStepConditions, proves hasTransferMove, bounds scaledBasePoint renaming shift
+and origin distance, and shows AlmostSuperadditive for -adjustedFiltrationDegree.
 -/
 
 import P.ExplicitBounds.B.BlockGramDistanceEstimates
@@ -10,22 +10,22 @@ import P.ExplicitBounds.L.LocalDegreeEstimateAssembly
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
   {K : ScaleParameters d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
 
 private theorem dist_scaled_nu_le (q : Nat.Primes) (m : ℕ) (y y' : A.M.F) :
-    dist ((A.pl q).nu2 ((m : ℝ≥0) • y)) ((A.pl q).nu2 ((m : ℝ≥0) • y')) ≤ m * dist y y' := by
-  refine ((A.pl q).center_properties _ _).1.trans ?_
-  rw [Filtration2.truncation_smul, Filtration2.truncation_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
-  exact mul_le_mul_of_nonneg_left (Filtration2.dist_truncation_le (A.pl q).mass_eq_one y y') (Nat.cast_nonneg m)
+    dist ((A.pl q).centeredLift ((m : ℝ≥0) • y)) ((A.pl q).centeredLift ((m : ℝ≥0) • y')) ≤ m * dist y y' := by
+  refine ((A.pl q).centeredLift_bounds _ _).1.trans ?_
+  rw [Filtration2.centerByFirstMoment_smul, Filtration2.centerByFirstMoment_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
+  exact mul_le_mul_of_nonneg_left (Filtration2.dist_centerByFirstMoment_le (A.pl q).mass_eq_one y y') (Nat.cast_nonneg m)
 
 private theorem dist_rename_scaled_nu_le (q : Nat.Primes) (g : finiteRenamingGroup) (m : ℕ) (y : A.M.F) :
-    dist (g • (A.pl q).nu2 ((m : ℝ≥0) • y)) ((A.pl q).nu2 ((m : ℝ≥0) • y)) ≤
+    dist (g • (A.pl q).centeredLift ((m : ℝ≥0) • y)) ((A.pl q).centeredLift ((m : ℝ≥0) • y)) ≤
       m * dist (g • y) y := by
-  rw [← (A.placeData_actOn q g _ y ((A.pl q).nu2 y)).1, A.toEquivariantModel.actOn_smul]
+  rw [← (A.placeData_actOn q g _ y ((A.pl q).centeredLift y)).1, A.toEquivariantModel.actOn_smul]
   exact dist_scaled_nu_le q m (g • y) y
 
 private theorem mul_log_two_mul_le_two_mul_sq {c : ℝ} (hc : 0 ≤ c) {R : ℕ} (hR : 1 ≤ R) :
@@ -36,7 +36,7 @@ private theorem mul_log_two_mul_le_two_mul_sq {c : ℝ} (hc : 0 ≤ c) {R : ℕ}
     _ = 2 * c * (R : ℝ) ^ 2 := by ring
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem two_le_q_pow_fifty_nine (h : K.NumericalBounds3) : 1 + 1 ≤ K.Q ^ 59 := by
+private theorem two_le_q_pow_fifty_nine (h : K.ScaleInequalities) : 1 + 1 ≤ K.Q ^ 59 := by
   have := h.hundred_mul_q_pow_le_nat (i := 0) (j := 59) (by norm_num)
   rw [pow_zero] at this
   omega
@@ -44,7 +44,7 @@ private theorem two_le_q_pow_fifty_nine (h : K.NumericalBounds3) : 1 + 1 ≤ K.Q
 namespace PrimeStepConditions
 variable {R : ChainFrame K dep τ} {q : Nat.Primes} {m : ℕ}
 
-theorem has_transfer_move (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
+theorem has_transfer_move (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
     R.hasTransferMove q m := by
   have hloc : ∀ α, Loc (R.Z α) := R.hCoordFamily.1
   have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
@@ -55,11 +55,11 @@ theorem has_transfer_move (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep
   have hy := (ScaleParameters.representsWeights.distance_gram_and_norm_bounds h hFrameCondition2 R.baseRepresents
       R.stepRepresents.2 (by norm_num) (by norm_num)
     hc).1
-  have hd : dist ((A.pl q).nu2 ((m : ℝ≥0) • R.yp)) (R.scaledBasePoint q m) ≤
+  have hd : dist ((A.pl q).centeredLift ((m : ℝ≥0) • R.yp)) (R.scaledBasePoint q m) ≤
       m * (7 / 10 * (K.Q : ℝ) ^ 2 * K.lambdaScale + (K.levelLambdaDivPow 60 + K.levelLambdaDivPow 60 + 1)) := by
     refine (dist_scaled_nu_le q m R.yp R.y₀).trans (mul_le_mul_of_nonneg_left ?_ hm)
     rw [dist_comm]
-    linarith [(abs_le.1 hy).2, gramDist_chainWeight_fullWeight_le h hs]
+    linarith [(abs_le.1 hy).2, gramDist_baseWeight2_stepWeight_le h hs]
   have hp : (K.Q : ℝ) ^ 15 * (K.π / (K.Q : ℝ) ^ 20) ≤ K.π / 4 := by
     rw [h.q_pow_mul_div_q_pow K.π (a := 15) (i := 5) (j := 20) rfl]
     have := h.hundred_mul_q_pow_le_real (i := 0) (j := 5) (by norm_num)
@@ -80,7 +80,7 @@ theorem has_transfer_move (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep
   rw [e1]
   nlinarith [mul_le_mul_of_nonneg_left hunit hm]
 
-theorem base_point_displacement_le (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
+theorem base_point_displacement_le (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ)
     (hg : PrimeStepConditions R q m) (g : finiteRenamingGroup) (hoff : FamilyDisagreementBound (renameFamily g (R.Z ∘ Sum.inl)) (R.Z ∘
         Sum.inl) K.π) :
     dist (g • R.scaledBasePoint q m) (R.scaledBasePoint q m) ≤ m * (3 * K.levelLambdaDivPow 60) := by
@@ -97,7 +97,7 @@ theorem base_point_displacement_le (h : K.NumericalBounds3) (hs : DepthWeightBou
     linarith [(abs_le.1 hy.1).2, hy.2.2.2.2, h.one_le_scaled_lambda (i := 60) le_rfl]
   exact (dist_rename_scaled_nu_le q g m R.y₀).trans (mul_le_mul_of_nonneg_left this m.cast_nonneg)
 
-theorem base_point_origin_bound (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
+theorem base_point_origin_bound (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
     hasBoundedOriginDistance K q (R.scaledBasePoint q m) := by
   have hFrameCondition2 := (K.frame_conditions_of_size_bounds h (Z' := R.Z) 1 R.hCoordFamily (fun α =>
       (scaleAt_mem_sizes_and_ge_base h α).2)
@@ -106,8 +106,8 @@ theorem base_point_origin_bound (h : K.NumericalBounds3) (hs : DepthWeightBounds
   have hy := (ScaleParameters.representsWeights.distance_gram_and_norm_bounds h hFrameCondition2 R.baseRepresents
       R.baseRepresents (by norm_num) (by norm_num)
     hc).2.2.1
-  have hN : 0 ≤ norm2 R.y₀.center2 := by
-    rw [← IndexSet.dist_center_origin (A.pl q)]
+  have hN : 0 ≤ norm2 R.y₀.centerByFirstMoment := by
+    rw [← FiltrationPlace.dist_centeredLift_origin (A.pl q)]
     exact dist_nonneg
   have hlu : m * Real.log (q : ℕ) ≤ K.chainSpacing := by linarith [hg.hi, h.scaleWidthBound.1]
   have hScaledJLe : K.levelLambdaDivPow 73 * K.J ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale / 2 * K.J := by
@@ -116,8 +116,8 @@ theorem base_point_origin_bound (h : K.NumericalBounds3) (hs : DepthWeightBounds
     rw [K.scaled_lambda_zero, pow_zero] at *
     exact mul_le_mul_of_nonneg_right (by nlinarith [h.lambda_pos]) h.j_pos.le
   unfold hasBoundedOriginDistance ChainFrame.scaledBasePoint
-  rw [IndexSet.dist_center_origin, Filtration2.truncation_smul, normOf_smul, NNReal.coe_natCast]
-  calc Real.log (q : ℕ) * (m * norm2 R.y₀.center2) = (m * Real.log (q : ℕ)) * norm2 R.y₀.center2 := by ring
+  rw [FiltrationPlace.dist_centeredLift_origin, Filtration2.centerByFirstMoment_smul, normOf_smul, NNReal.coe_natCast]
+  calc Real.log (q : ℕ) * (m * norm2 R.y₀.centerByFirstMoment) = (m * Real.log (q : ℕ)) * norm2 R.y₀.centerByFirstMoment := by ring
     _ ≤ K.chainSpacing * (TowerApproximation2.coefficientDistance K.level (baseWeight2 K dep τ) 0 +
         K.levelLambdaDivPow                                60) :=
         by
@@ -129,18 +129,18 @@ theorem base_point_origin_bound (h : K.NumericalBounds3) (hs : DepthWeightBounds
         K.J := by
         rw [mul_add, K.chain_spacing_mul_scaled_lambda]
     _ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J := by
-        linarith [stepScale_mul_gramNorm_chainWeight_le h hs]
+        linarith [chainSpacing_mul_gramNorm_baseWeight2_le h hs]
 
-theorem residueRatio (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
+theorem almostSuperadditive_neg_adjustedFiltrationDegree (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
     Symmetrization.AlmostSuperadditive K.level R.I (fun y => -LocalDegreeBounds.adjustedFiltrationDegree d q (R.scaledBasePoint q m) y)
       ((K.Q : ℝ) ^ 8 * K.lambdaScale * K.J) (K.levelLambdaDivPow 60 * K.J) (K.J / (K.Q : ℝ) ^ 60) := by
-  have hvol : (A.pl q).volume3 (R.scaledBasePoint q m) = 0 := ((A.pl q).center_properties _ 0).2.1
+  have hvol : (A.pl q).relativeVolume (R.scaledBasePoint q m) = 0 := ((A.pl q).centeredLift_bounds _ 0).2.1
   refine ⟨fun y z hy hz => ?_, fun g y hg' hy => ?_, fun y hy => ?_⟩
   · have := (LocalDegreeBounds.local_degree_estimates.boxSum A d q (R.scaledBasePoint q m) hvol).2 K.level.degreeEstimateConstant y z
-      K.level.quarterRootScale K.level.hScaleBound29.box
-      K.level.hOneLeFloor hy.1 hz.1 hy.2.1 hz.2.1
-    have := mul_log_two_mul_le_two_mul_sq K.level.hScaleBound29.nonneg K.level.hOneLeFloor
-    linarith [h.exponent_le_vanishing_bound]
+      K.level.quarterRootScale K.level.degreeEstimates.box
+      K.level.oneLeQuarterRootScale hy.1 hz.1 hy.2.1 hz.2.1
+    have := mul_log_two_mul_le_two_mul_sq K.level.degreeEstimates.nonneg K.level.oneLeQuarterRootScale
+    linarith [h.degreeEstimate_bound]
   · obtain ⟨I', hdisj, hDisjointWitness⟩ := hg'
     have hTranslatedInl : FamilyDisagreementBound (renameFamily g (R.Z ∘ Sum.inl)) (R.Z ∘ Sum.inl) K.π := by
       rw [show renameFamily g (R.Z ∘ Sum.inl) = R.Z ∘ Sum.inl from
@@ -156,31 +156,31 @@ theorem residueRatio (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) 
     have hdist : dist (g⁻¹ • R.scaledBasePoint q m) (R.scaledBasePoint q m) =
         dist (g • R.scaledBasePoint q m) (R.scaledBasePoint q m) := by
       rw [← dist_smul g, smul_inv_smul, dist_comm]
-    have hn : 0 ≤ norm2 y.center2 := dist_nonneg
+    have hn : 0 ≤ norm2 y.centerByFirstMoment := dist_nonneg
     have hThreeMLogQLeJ : 3 * (m * Real.log ((q : ℕ) : ℝ)) ≤ K.J := by
       have := h.hundred_mul_q_pow_le_real (i := 0) (j := 13) (by norm_num)
       have := h.q_pow_mul_chain_spacing
       nlinarith [hg.hi, h.scaleWidthBound.1, h.chain_spacing_pos]
-    have hLogQDistBound : Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * dist (g⁻¹ • R.scaledBasePoint q m) (R.scaledBasePoint q m))
-        ≤ K.levelLambdaDivPow 60 * K.J * norm2 y.center2 := by
+    have hLogQDistBound : Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * dist (g⁻¹ • R.scaledBasePoint q m) (R.scaledBasePoint q m))
+        ≤ K.levelLambdaDivPow 60 * K.J * norm2 y.centerByFirstMoment := by
       rw [hdist]
-      calc Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * dist (g • R.scaledBasePoint q m) (R.scaledBasePoint q m))
-          ≤ Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * (m * (3 * K.levelLambdaDivPow 60))) := by gcongr
-        _ = K.levelLambdaDivPow 60 * norm2 y.center2 * (3 * (m * Real.log ((q : ℕ) : ℝ))) := by ring
-        _ ≤ K.levelLambdaDivPow 60 * norm2 y.center2 * K.J := by
+      calc Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * dist (g • R.scaledBasePoint q m) (R.scaledBasePoint q m))
+          ≤ Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * (m * (3 * K.levelLambdaDivPow 60))) := by gcongr
+        _ = K.levelLambdaDivPow 60 * norm2 y.centerByFirstMoment * (3 * (m * Real.log ((q : ℕ) : ℝ))) := by ring
+        _ ≤ K.levelLambdaDivPow 60 * norm2 y.centerByFirstMoment * K.J := by
           gcongr
           exact mul_nonneg (h.scaled_lambda_pos 60).le hn
-        _ = K.levelLambdaDivPow 60 * K.J * norm2 y.center2 := by ring
-    change -LocalDegreeBounds.adjustedFiltrationDegree d q (R.scaledBasePoint q m) y - K.levelLambdaDivPow 60 * K.J * norm2 y.center2 ≤
-      -LocalDegreeBounds.adjustedFiltrationDegree d q (R.scaledBasePoint q m) (A.toEquivariantModel.modularAction g y)
+        _ = K.levelLambdaDivPow 60 * K.J * norm2 y.centerByFirstMoment := by ring
+    change -LocalDegreeBounds.adjustedFiltrationDegree d q (R.scaledBasePoint q m) y - K.levelLambdaDivPow 60 * K.J * norm2 y.centerByFirstMoment ≤
+      -LocalDegreeBounds.adjustedFiltrationDegree d q (R.scaledBasePoint q m) (A.toEquivariantModel.actOn g y)
     rw [e1]
     linarith [(abs_le.1 e2).2]
   · calc -LocalDegreeBounds.adjustedFiltrationDegree d q (R.scaledBasePoint q m) y
-        ≤ Real.log ((q : ℕ) : ℝ) * dist (R.scaledBasePoint q m) ImportedChain.o * norm2 y.center2 :=
+        ≤ Real.log ((q : ℕ) : ℝ) * dist (R.scaledBasePoint q m) IntegrableChain.o * norm2 y.centerByFirstMoment :=
           (LocalDegreeBounds.local_degree_estimates.lipschitz A d q _ _ hvol hvol).2.2.2.1 y hy.1
-      _ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J * norm2 y.center2 :=
+      _ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J * norm2 y.centerByFirstMoment :=
           mul_le_mul_of_nonneg_right (hg.base_point_origin_bound h hs) dist_nonneg
 
 end PrimeStepConditions
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

@@ -22,7 +22,7 @@ theorem product_formula_criterion : ProductFormulaCriterion := by
   have hPiCover := hπ.2.2
   set a' : N.1 := ⟨a, haN a (Finset.mem_singleton_self a)⟩
   have ha' : a' ≠ 0 := fun h => ha (congrArg Subtype.val h)
-  set ψ : Place5 L N.1 →₀ ℝ := (isBetweenAt_of_affine L a').mapRange (fun n : ℤ => (n : ℝ)) Int.cast_zero with hψ
+  set ψ : Place5 L N.1 →₀ ℝ := (principalDivisor L a').mapRange (fun n : ℤ => (n : ℝ)) Int.cast_zero with hψ
   have hFunEq : (fun b : NormalizedPlace L t => size2 (b.1 a)) = fun b => ψ (π b) * b.positiveOrderInf N := by
     funext b
     rw [hψ, Finsupp.mapRange_apply, principal_divisor_apply2 hc.finiteSupport2 ha', ← hPiCover b a']
@@ -30,7 +30,7 @@ theorem product_formula_criterion : ProductFormulaCriterion := by
   rw [hFunEq]
   refine ⟨hSDecomp, ?_⟩
   rw [hSEq]
-  have hsum : ψ.sum (fun _ x => x) = ((isBetweenAt_of_affine L a').indexWeight : ℝ) := by
+  have hsum : ψ.sum (fun _ x => x) = ((principalDivisor L a').indexWeight : ℝ) := by
     rw [hψ, Finsupp.sum_mapRange_index (fun _ => rfl), Divisor2.indexWeight, Finsupp.sum, Finsupp.sum,
       Int.cast_sum]
   rw [hsum, hc.gluingBound L N.1 a' ha']

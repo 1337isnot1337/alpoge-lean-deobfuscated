@@ -99,7 +99,7 @@ def frobeniusRelativeValue (ℓ : Nat.Primes) (a : 𝓞 F) (U U' : B.M.Sub Unit)
   ((B.pl ℓ).T.rel (B.placeImage ℓ U) (B.placeImage ℓ U' ⊔ B.op ℓ (Matrix.of fun _ _ : Unit => a) (B.pl ℓ).T.o)).toReal
 open Classical in
 def relativeHeightAwayFrom (q : Nat.Primes) (a : 𝓞 F) (U U' : B.M.Sub Unit) : ℝ :=
-  ∑ ℓ ∈ (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q, Real.log ℓ * B.frobeniusRelativeValue ℓ a U U'
+  ∑ ℓ ∈ (GrowthScaleModels.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q, Real.log ℓ * B.frobeniusRelativeValue ℓ a U U'
 def localPairingDefect (q : Nat.Primes) (z x : B.M.F) : ℝ := (B.pl q).b z ((B.pl q).nu2 x) - pairing2 x.center2 z.center2
 structure IntegralSupportData (k : ℕ) extends LocalModels.Data2 B.M k where
   mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ

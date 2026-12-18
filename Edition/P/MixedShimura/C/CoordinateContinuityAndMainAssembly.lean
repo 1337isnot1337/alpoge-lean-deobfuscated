@@ -8,13 +8,13 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 open Siegel2.IsKeyConsistent
 open MixedShimura2.Special2.MainReduction3 (imaginaryCornerShift ArcReductionData ExistsBoundedCommonLieAlgebra)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem continuous_coordinates {G : ℕ} : Continuous (projective_chart_result_of_embedding : CoordinateFamily G → Point3 G) := continuous_pi fun p => continuous_id.matrix_elem p.1.1 p.1.2
+theorem continuous_coordinates {G : ℕ} : Continuous (upperTriangularCoords : CoordinateFamily G → Point3 G) := continuous_pi fun p => continuous_id.matrix_elem p.1.1 p.1.2
 
 set_option maxHeartbeats 1000000 in
 theorem main_bound_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (hSum8 : AnalyticUniformization.hLambdaBounds) (hStep53 : AnalyticUniformization.hJCube) (hAnalyticInput9 : AnalyticUniformization.ActionCocycleIdentities) (hDiffInput2 : SiegelProductProjections) (hUniform12 : AnalyticUniformization.AdjointRepresentationExists) (ht : TensorSquareRepresentation)
@@ -37,7 +37,7 @@ theorem main_bound_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : Gra
     line_period_statement_holds _ _ d e X h S Γ (shiftImaginaryCorner (g := g + g) (r := r + r) (lam + 1)) Γ.subtype hX' hzBound.size hz hzBound.cast_val_of_dvd hzBound.conn hzBound.bound7
       ⟨fun _ _ => analyticAt_id.add analyticAt_const, fun p hp h2 => show sym _ ∈ siegelProof _ by
         rw [sym_embedVector, hLamEq]; exact up_add_one_mem (hzBound.matrixBlock p hp).1 (upImagPosSemidef_of_mem (hOnS p hp h2).1), fun γ p hp => by
-        show _ = projective_chart_result_of_embedding (act2 γ.1.1 (sym (shiftImaginaryCorner (g := g + g) (r := r + r) (lam + 1) p.2.1)))
+        show _ = upperTriangularCoords (act2 γ.1.1 (sym (shiftImaginaryCorner (g := g + g) (r := r + r) (lam + 1) p.2.1)))
         rw [sym_embedVector, up, (action_mem_mixed_and_compat routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec (fixesLowVectors_of_product hzBound hRegular18 γ) (hzBound.matrixBlock p hp).1).2.2 _ (isSymm_smul_one _)]
         rfl⟩
   obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = _ := ⟨_, rfl⟩
@@ -70,7 +70,7 @@ theorem main_bound_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : Gra
   let F : Bool → Point3 (augmentedCoordinates g r) → Point3 (g + r) := fun j v => restrictSymmetricCoordinates (finiteIndex j) (shiftImaginaryCorner (g := g + g) (r := r + r) (lam + 1) v)
   have sF : ∀ j v, sym (F j v) = up (lam + 1) (principalSymmetricBlock j v) := fun j v => by
     simp only [F]; rw [sym_restrictCoords, sym_embedVector, up_submatrix_finiteIndex]; rfl
-  have cF : ∀ j v, F j v = projective_chart_result_of_embedding (up (lam + 1) (principalSymmetricBlock j v)) := fun j v => by rw [← sF, ((hSum8 _).2.1 _).1]
+  have cF : ∀ j v, F j v = upperTriangularCoords (up (lam + 1) (principalSymmetricBlock j v)) := fun j v => by rw [← sF, ((hSum8 _).2.1 _).1]
   have hFAnalytic : ∀ j v, AnalyticAt ℂ (F j) v := fun j v => (analyticAt_restrictCoords _ _).comp (analyticAt_id.add analyticAt_const)
   have mF : ∀ p ∈ S, ‖p.1‖ ≤ Real.exp W → ∀ j, up (lam + 1) (principalSymmetricBlock j p.2.1) ∈ siegelProof (g + r) := fun p hp h2 j =>
     up_add_one_mem (principal_block_mem_domain hzBound hRegular18 hp j) (upImagPosSemidef_of_mem ((hOnS p hp h2).2 j))
@@ -83,7 +83,7 @@ theorem main_bound_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : Gra
     (fun u hu => show sym _ ∈ siegelProof _ by rw [sF]; exact mF _ (hBetaMemS i u hu) (hRay u hu) j) (P0.remaining_condition i).1 (isNearInteger_rho hzBound j _)
     fun u hu => by
       rw [(P0.remaining_condition i).2.2 u hu, act5, sF, cF]
-      exact congrArg projective_chart_result_of_embedding (hUpEquivariant _ (hBetaMemS i u hu) (T i) j)
+      exact congrArg upperTriangularCoords (hUpEquivariant _ (hBetaMemS i u hu) (T i) j)
   obtain ⟨h₀, n₀⟩ := hSAux 0 (mem_ball_self hValid.1)
   have r₀ := hwAux 0 1 one_pos zero_le_one
   rw [Nat.cast_zero, zero_div, Nat.cast_one, Real.log_one, add_zero] at r₀
@@ -107,7 +107,7 @@ theorem main_bound_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : Gra
   have e2 : ∀ i j b, isCuspLimit (fun u => principalSymmetricBlock j (β i u).1) b → up (lam + 1) b ∈ siegelProof (g + r) ∧
       Eqv (K * K) (up (lam + 1) (principalSymmetricBlock j (σ 0).1)) (up (lam + 1) b) := fun i j b hb => by
     obtain ⟨a1, a2⟩ := shifted_limit_mem_and_tendsto lam hb fun u hu => (hOnS _ (hBetaMemS i u hu) (hRay u hu)).2 j
-    have := (hM i j).2.2.2.2.2 (projective_chart_result_of_embedding (up (lam + 1) b)) ⟨show sym _ ∈ siegelProof _ by rwa [sym_of_isSymm a1.1], by
+    have := (hM i j).2.2.2.2.2 (upperTriangularCoords (up (lam + 1) b)) ⟨show sym _ ∈ siegelProof _ by rwa [sym_of_isSymm a1.1], by
       simpa only [cF] using a2⟩
     rw [sF, sym_of_isSymm a1.1] at this
     exact ⟨a1, eqv_trans (e1 i j) (eqv_mono this (hUpBetaMem i j) a1
@@ -165,7 +165,7 @@ theorem main_bound_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : Gra
         have a1 := congrArg tau2 (component_action_eq_rho_action hzBound hAnalyticInput9 hRegular18 (T i) (hBetaMemS i u hu) j)
         rw [(action_mem_mixed_and_compat routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec ((hzBound.grp _).2.2 j) (principal_block_mem_domain hzBound hRegular18 (hBetaMemS i u hu) j)).2.1, h1] at a1
         rw [(P0.remaining_condition i).2.2 u hu, act5, hSymRestrict]
-        exact congrArg projective_chart_result_of_embedding a1).2.2.1 rfl
+        exact congrArg upperTriangularCoords a1).2.2.1 rfl
     exact ⟨sym b, b1, ((continuous_sym2.tendsto b).comp first_index_card_le_two_pow_T).congr fun t => hSymRestrict _⟩
   · have a1 : Eqv (K * K * (K * K)) (up (lam + 1) (principalSymmetricBlock j (σ 0).1)) (act2 (ρ j γ).1 (up (lam + 1) (principalSymmetricBlock j (σ 0).1))) := by
       rcases hγ with hγ | ⟨i, rfl⟩

@@ -1,6 +1,8 @@
 /- Reading edition
-Proves that two filtrations which approximate each other within distance zero are equal,
-by comparing their step functions pointwise in both directions.
+Proves `eq_of_controlled_approx_zero`, of type `ControlledApproxZeroEq`. Inputs: `L`, `x`, `y`,
+and `h = ⟨hxy, hyx⟩`, the two-sided zero bound from the imported statement. Proof: `ext a`; `hxy
+a` and `hyx a`, after `sub_zero`, give the two inequalities between `x a` and `y a`;
+`le_antisymm` closes the goal.
 -/
 
 module

@@ -12,22 +12,22 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FiniteCoords
 open Matrix Set PureShimura2.HasLocalProductExpansion PureShimura2.LinearGroup MvPolynomial
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (BoundedAlgebraicDegree GaloisRelated)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix)
 
 section
 variable {ι : Type} {x y z : ι → ℂ} {d : ℕ} {σ : ℂ ≃+* ℂ}
-theorem orthogonal_symm (h : Orthogonal2 x y) : Orthogonal2 y x := let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
-theorem orthogonal_trans (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem orthogonal_symm (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
+theorem orthogonal_trans (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, a, e⟩ := h; let ⟨t, b, e'⟩ := h'; ⟨t * s, mul_ne_zero b a, by rw [e', e, mul_smul]⟩
-theorem proportional_of_cross_products_eq (x0 : x ≠ 0) (hyPos : y ≠ 0) (h : ∀ i j, x i * y j = x j * y i) : Orthogonal2 x y := by
+theorem proportional_of_cross_products_eq (x0 : x ≠ 0) (hyPos : y ≠ 0) (h : ∀ i j, x i * y j = x j * y i) : NonzeroScalarProportional x y := by
   obtain ⟨i, a⟩ := Function.ne_iff.1 x0
   have e : y = (y i / x i) • x := funext fun j => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, mul_comm, ← h, mul_div_cancel_left₀ _ a]
   exact ⟨_, fun b => hyPos (by rw [e, b, zero_smul]), e⟩
 def HasBoundedDuplicationModel (K : Set ℂ) (d : ℕ) (x : ι → ℂ) : Prop :=
-  ∃ Q : Finset (ι → ℂ), Q.card ≤ d ∧ ∀ σ : ℂ ≃+* ℂ, (∀ z ∈ K, σ z = z) → ∃ w ∈ Q, Orthogonal2 (fun i => σ (x i)) w
+  ∃ Q : Finset (ι → ℂ), Q.card ≤ d ∧ ∀ σ : ℂ ≃+* ℂ, (∀ z ∈ K, σ z = z) → ∃ w ∈ Q, NonzeroScalarProportional (fun i => σ (x i)) w
 theorem boundedDuplication_of_supportDegree {s : Set ℂ} (x0 : x ≠ 0) (h : BoundedAlgebraicDegree (Subfield.closure s) d x) : HasBoundedDuplicationModel s d x := by
   classical
   obtain ⟨L, _, l, m⟩ := h
@@ -40,7 +40,7 @@ theorem boundedDuplication_of_supportDegree {s : Set ℂ} (x0 : x ≠ 0) (h : Bo
   exact (map_div₀ σ _ _).trans (div_eq_inv_mul _ _)
 variable [Fintype ι]
 theorem exists_degree_le_encard_of_conjugates (a2 : Siegel2.F.GaloisTransitivity) (s : Finset ℂ) (x0 : x ≠ 0) {R : Set (ι → ℂ)} (r : R.Countable)
-    (h : ∀ σ : ℂ ≃+* ℂ, (∀ z ∈ s, σ z = z) → ∃ w ∈ R, Orthogonal2 (fun i => σ (x i)) w) :
+    (h : ∀ σ : ℂ ≃+* ℂ, (∀ z ∈ s, σ z = z) → ∃ w ∈ R, NonzeroScalarProportional (fun i => σ (x i)) w) :
     ∃ d, BoundedAlgebraicDegree (Subfield.closure (s : Set ℂ)) d x ∧ (d : ℕ∞) ≤ R.encard := by
   obtain ⟨-, b, c⟩ := a2 (Subfield.closure (s : Set ℂ)) (Cardinal.mk_le_aleph0_iff.1
     ((Subfield.cardinalMk_closure_le_max _).trans (max_le Cardinal.mk_le_aleph0 le_rfl)))
@@ -68,7 +68,7 @@ theorem exists_finite_coset_representatives2 {G : Type} [Group G] {Λ H : Subgro
     exact a.out⁻¹.2
   · obtain ⟨ρ, e⟩ := QuotientGroup.mk_out_eq_mul (Λ.subgroupOf H) ⟨γ, g⟩⁻¹
     exact ⟨_, (Finite.mem_toFinset _).2 ⟨_, congrArg (fun a : H => a⁻¹.1) e⟩, ρ.1.1, ρ.2, by simp⟩
-theorem rowSpans_map_bound {n : ℕ} {U : ShiftedBaseIndex n} {X H : ℕ} (h : SpannedByBounded U X) {γ : IntGL n} (b : ∀ i j, |γ.1 i j| ≤ H) :
+theorem rowSpans_map_bound {n : ℕ} {U : RationalSubspace n} {X H : ℕ} (h : SpannedByBounded U X) {γ : IntGL n} (b : ∀ i j, |γ.1 i j| ≤ H) :
     SpannedByBounded (U.map (castMap2 γ).mulVecLin) (n * (H * X)) := Submodule.map_le_iff_le_comap.2 (HeightBoundedSubspaces.indicator2 h fun a m c =>
   Submodule.subset_span ⟨⟨_, m, rfl⟩, γ.1 *ᵥ a, (PrimeFiltrationFamily.int_cast_mulVec_rat _ a).symm, fun i => HeightBoundedSubspaces.rowSchedule (b i) c⟩)
 
@@ -92,7 +92,7 @@ theorem exists_uniform_translate_vanishing (f : IntegralOverCoordinates D 3 Λ) 
 variable (hProd5 : GaloisEquivThetaRatios) (ar : IsArithmeticSubgroup D.L D.y₀ Γ) (c : SeparatingFamily D Γ k u)
 include hProd5 ar c
 theorem exists_finset_conjugate_orthogonal (B : D.Base 3 θ 𝒯) : ∃ s : Finset ℂ, ∀ σ : ℂ ≃+* ℂ, (∀ z ∈ s, σ z = z) → ∀ p p', GaloisRelated D.X θ σ p p' →
-    ∃ γ ∈ D.level2 3, Orthogonal2 (fun i => σ (u p i)) (u (act2 γ p')) := by
+    ∃ γ ∈ D.level2 3, NonzeroScalarProportional (fun i => σ (u p i)) (u (act2 γ p')) := by
   classical
   obtain ⟨-, Λ, le, -, f, -⟩ := (v.finiteIndex D).2 Γ ar
   have l : ∀ i, AutomorphyHypothesis D Λ k fun y => u y i := fun i γ g => (c.hFinMod i).2 γ (le g)
@@ -147,13 +147,13 @@ theorem is_galois_of_algebraic_alg_closed (ms : PartnerRowSpanBound) {S : Scheme
   obtain ⟨e, he⟩ := HeightBoundedSubspaces.exists_eval_le_pow (.C D.n * (.C H * (.C (PP.sup C) * (.C c₁ * (.X * .C R.card) ^ k₁) ^ 2 + .C 2) ^ m))
   refine ⟨e, fun d p i ⟨Q, hCardQLe, hQCover⟩ => ?_⟩
   obtain ⟨N, n1, hNSpec⟩ := hcLe2 (d * R.card) p i (supportDegree_of_boundedDuplication v.a2 (B.model.ne p i) ⟨(Q ×ˢ R).image fun w =>
-    (S.C D).θ 3 (act2 w.2 (Classical.epsilon fun z => z ∈ D.X ∧ Orthogonal2 w.1 (u z))), Finset.card_image_le.trans
+    (S.C D).θ 3 (act2 w.2 (Classical.epsilon fun z => z ∈ D.X ∧ NonzeroScalarProportional w.1 (u z))), Finset.card_image_le.trans
       ((Finset.card_product _ _).le.trans (Nat.mul_le_mul_right _ hCardQLe)), fun σ fx => by
     obtain ⟨p', b, -⟩ := (v.spec S D).is_galois_of_algebraic_alg_closed σ (fx _ (by simp)) p i
     obtain ⟨γ, g, o⟩ := h σ (fun z w => fx z (by simp [w])) p p' b
     obtain ⟨w, hWMemQ, hWRelation⟩ := hQCover σ fun z w => fx z (by simp [w])
     have o' := orthogonal_trans (orthogonal_symm hWRelation) o
-    obtain ⟨hChoiceMemX, hChoiceProportional⟩ := Classical.epsilon_spec (p := fun z => z ∈ D.X ∧ Orthogonal2 w (u z)) ⟨_, arithmeticAction_mem_of_terms v.lv g b.2.1, o'⟩
+    obtain ⟨hChoiceMemX, hChoiceProportional⟩ := Classical.epsilon_spec (p := fun z => z ∈ D.X ∧ NonzeroScalarProportional w (u z)) ⟨_, arithmeticAction_mem_of_terms v.lv g b.2.1, o'⟩
     obtain ⟨β, j, _, rfl, y⟩ := c.sep _ hChoiceMemX _ (arithmeticAction_mem_of_terms v.lv g b.2.1) (orthogonal_trans (orthogonal_symm hChoiceProportional) o')
     obtain ⟨t, hTMemR, l, hLSpec, rfl⟩ := r2 β j
     exact ⟨_, Finset.mem_image_of_mem _ (Finset.mk_mem_product hWMemQ hTMemR), orthogonal_trans b.2.2

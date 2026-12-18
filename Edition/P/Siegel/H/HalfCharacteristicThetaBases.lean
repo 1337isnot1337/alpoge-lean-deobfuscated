@@ -21,11 +21,11 @@ def admissibleFamilies (g M : ℕ) : Finset (Finset (LayeredIndex g M)) := Finse
 
 theorem mem_halfCharacteristicSets {g M : ℕ} {T : Finset (LayeredIndex g M)} : T ∈ admissibleFamilies g M ↔ isHalfCharacteristicSet T := by simp [admissibleFamilies]
 
-def ThetaBaseEventually : Prop := ∀ g (c : ℝ), 0 < c → FrobeniusData fun M => 4 ∣ M ∧ Base g M c (admissibleFamilies g M)
+def ThetaBaseEventually : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => 4 ∣ M ∧ Base g M c (admissibleFamilies g M)
 
-def GradingEventually : Prop := ∀ g, FrobeniusData fun M => GradingRep g M (admissibleFamilies g M)
+def GradingEventually : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => GradingRep g M (admissibleFamilies g M)
 
-def GaloisThetaTwist : Prop := ∀ g, FrobeniusData fun L => ∀ (σ : ℂ ≃+* ℂ) (k : ℤ),
+def GaloisThetaTwist : Prop := ∀ g, EventuallyOnPositiveMultiples fun L => ∀ (σ : ℂ ≃+* ℂ) (k : ℤ),
   σ (ex (1 / (2 * L ^ 2))) = ex (k / (2 * L ^ 2)) → ∀ τ ∈ siegelProof g, ∃ τ' ∈ siegelProof g, ∃ κ : ℂ, κ ≠ 0 ∧
     ∀ y : SymplecticIndex g → ℤ, σ (exceptionRateNNReal τ fun i => (y i : ℚ) / L) =
       κ * exceptionRateNNReal τ' fun i => ((((fromBlocks (k • 1) 0 0 1 : MatrixFamily g ℤ) *ᵥ y) i : ℤ) : ℚ) / L

@@ -8,7 +8,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -189,7 +189,7 @@ theorem no_exceptional_p_torsion_immersion (hCharImage : BoundedCharacterImage) 
       rw [← hPDef4, e2]
       exact inv_mem h1
     exact (hN2 m _ hm (hFixAll _ hPhiFix2)).2 R j f hj (fun y => (hφ i).2.1 _ (hint y)) h2
-  choose g hGMul hgSpec18 using hg
+  choose g hgCompEq hgSpec18 using hg
   have hga : ∀ i, g i y₀ = a i := fun i => by
     have h1 := (hgSpec18 i y₀).2
     rw [hy₀] at h1
@@ -217,7 +217,7 @@ theorem no_exceptional_p_torsion_immersion (hCharImage : BoundedCharacterImage) 
       AlgHom.ext fun x => by simp [τ, AlgEquiv.mul_apply, AlgEquiv.aut_inv]
     rw [hχ, _root_.div_mul_cancel, e, ← specMap_comp_specMap2, Category.assoc]
   have hcc : specMap2 (g i) ≫ j = specMap2 (g i') ≫ j := by
-    rw [hGMul, hGMul, hc i, hc i']
+    rw [hgCompEq, hgCompEq, hc i, hc i']
     simp only [Function.comp_apply] at hii
     rw [hii]
   have := hj
@@ -235,4 +235,4 @@ theorem abelian_p_torsion_finite : CharTorsionReduction := by
   · exact h
   · exact (CharacteristicTorsionFiniteness.no_exceptional_p_torsion_immersion hCharImage hFrobPlaces hCoords5 lan red B j f hj hjPow hf).elim
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

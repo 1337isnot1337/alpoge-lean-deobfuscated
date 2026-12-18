@@ -28,7 +28,7 @@ def subfieldModel (X : ImportedModel L K) : ImportedModel F (sub2 X F) where
   x i := ⟨X.x i, IntermediateField.subset_adjoin F _ ⟨i, rfl⟩⟩
   x_zero := Subtype.ext X.x_zero
   x_ne b h := X.x_ne b (congrArg Subtype.val h)
-  auxProof := by
+  coordinatesGenerateField := by
     apply IntermediateField.lift_injective
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
     rfl
@@ -106,7 +106,7 @@ theorem trdeg_le_subfield_model_trdeg (X : ImportedModel L K) {n n' : ℕ} (hn :
   have : Algebra.IsAlgebraic (Algebra.adjoin L (Set.range X.x)) K := by
     constructor
     intro z
-    have hz : z ∈ IntermediateField.adjoin L (Set.range X.x) := X.auxProof ▸ trivial
+    have hz : z ∈ IntermediateField.adjoin L (Set.range X.x) := X.coordinatesGenerateField ▸ trivial
     obtain ⟨r, hr, t, ht, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 hz
     by_cases h0 : t = 0
     · rw [h0, div_zero]

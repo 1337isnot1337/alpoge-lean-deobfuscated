@@ -655,9 +655,9 @@ theorem isAlgebraic_mono_base (hK6 : IntermediateField ℚ ℂ)
   exact h.tower_top (IntermediateField.adjoin hK6 ({x} : Set ℂ))
 
 theorem derivation_quotient_formula [IsDomain EntrywiseAnalyticAt] (D : Derivation ℂ (FractionRing EntrywiseAnalyticAt) (FractionRing EntrywiseAnalyticAt))
-    (hD : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = det_eq_sum_vandermonde_div f ∧
+    (hD : ∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = intervalDeriv f ∧
       D (algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) f) = algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) g)
-    (f u w : EntrywiseAnalyticAt) (h : ∀ s, det_eq_sum_vandermonde_div f s = det_eq_sum_vandermonde_div u s * (w : OpenUnitInterval → ℂ) s) :
+    (f u w : EntrywiseAnalyticAt) (h : ∀ s, intervalDeriv f s = intervalDeriv u s * (w : OpenUnitInterval → ℂ) s) :
     D (algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) f) =
       D (algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) u) * algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) w := by
   obtain ⟨factorF, hgf, hDf⟩ := hD f
@@ -954,10 +954,10 @@ theorem card_le_trdeg_add_defect [IsDomain EntrywiseAnalyticAt] [FaithfulSMul �
   let thirdEntry : Fin n → EntrywiseAnalyticAt := fun i => ⟨_, (hRFourSpec i).2.2.1⟩
   let fourthEntry : Fin n → EntrywiseAnalyticAt := fun i => ⟨_, (hRFourSpec i).2.2.2.1⟩
   have heqs : ∀ i (s : OpenUnitInterval),
-      det_eq_sum_vandermonde_div (secondEntry i) s = det_eq_sum_vandermonde_div (firstEntry i) s * ((secondEntry i : OpenUnitInterval → ℂ) s ^ 2 - (thirdEntry i : OpenUnitInterval → ℂ) s) ∧
-      det_eq_sum_vandermonde_div (thirdEntry i) s = det_eq_sum_vandermonde_div (firstEntry i) s * (4 * ((secondEntry i : OpenUnitInterval → ℂ) s * (thirdEntry i : OpenUnitInterval → ℂ) s -
+      intervalDeriv (secondEntry i) s = intervalDeriv (firstEntry i) s * ((secondEntry i : OpenUnitInterval → ℂ) s ^ 2 - (thirdEntry i : OpenUnitInterval → ℂ) s) ∧
+      intervalDeriv (thirdEntry i) s = intervalDeriv (firstEntry i) s * (4 * ((secondEntry i : OpenUnitInterval → ℂ) s * (thirdEntry i : OpenUnitInterval → ℂ) s -
         (fourthEntry i : OpenUnitInterval → ℂ) s)) ∧
-      det_eq_sum_vandermonde_div (fourthEntry i) s = det_eq_sum_vandermonde_div (firstEntry i) s * (6 * ((secondEntry i : OpenUnitInterval → ℂ) s * (fourthEntry i : OpenUnitInterval → ℂ) s -
+      intervalDeriv (fourthEntry i) s = intervalDeriv (firstEntry i) s * (6 * ((secondEntry i : OpenUnitInterval → ℂ) s * (fourthEntry i : OpenUnitInterval → ℂ) s -
         (thirdEntry i : OpenUnitInterval → ℂ) s ^ 2)) ∧
       (thirdEntry i : OpenUnitInterval → ℂ) s ^ 3 ≠ (fourthEntry i : OpenUnitInterval → ℂ) s ^ 2 ∧
       1728 * (thirdEntry i : OpenUnitInterval → ℂ) s ^ 3 / ((thirdEntry i : OpenUnitInterval → ℂ) s ^ 3 - (fourthEntry i : OpenUnitInterval → ℂ) s ^ 2) =

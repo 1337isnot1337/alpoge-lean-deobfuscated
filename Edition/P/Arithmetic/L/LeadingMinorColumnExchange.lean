@@ -23,7 +23,7 @@ theorem sum_cast_le_eq_sum_of_zero_tail {m : ℕ} (h : m ≤ n) (f : Fin n → L
     (fun j hj => hf j (not_lt.1 fun hl => hj ⟨⟨j, hl⟩, rfl⟩)) fun _ => rfl
 
 theorem bordered_minor_eq_lead_mul_sum {c : Fin n → L} (h₁ : c i = 1) (h₂ : ∀ j, i < j → c j = 0) (h₃ : ∀ a < i, ∑ j, M (τ a) j * c j = 0) (l : ι) :
-    exists_eval_det_ne_zero_of_indep M τ i l = lead M τ i.castSucc * ∑ j, M l j * c j := by
+    updatedLeadingMinor M τ i l = lead M τ i.castSucc * ∑ j, M l j * c j := by
   let P : Matrix (Fin (i + 1)) (Fin (i + 1)) L := M.submatrix (Function.update τ i l ∘ Fin.castLE i.2) (Fin.castLE i.2)
   have key := det_updateCol_sum P (Fin.last i) fun b => c (b.castLE i.2)
   have row : ∀ a : Fin i, Function.update τ i l (Fin.castLE i.2 a.castSucc) = τ (Fin.castLE i.2.le a) := fun a =>
@@ -40,7 +40,7 @@ theorem bordered_minor_eq_lead_mul_sum {c : Fin n → L} (h₁ : c i = 1) (h₂ 
   rw [submatrix_apply, updateCol_ne (Fin.castSucc_lt_last b).ne]
   exact congrArg (M · _) (row a)
 
-theorem bordered_minor_self_eq_lead_succ : exists_eval_det_ne_zero_of_indep M τ i (τ i) = lead M τ i.succ := by rw [exists_eval_det_ne_zero_of_indep, Function.update_eq_self]
+theorem bordered_minor_self_eq_lead_succ : updatedLeadingMinor M τ i (τ i) = lead M τ i.succ := by rw [updatedLeadingMinor, Function.update_eq_self]
 
 theorem exists_normalized_column_combination (h : lead M τ i.castSucc ≠ 0) :
     ∃ c : Fin n → L, c i = 1 ∧ (∀ j, i < j → c j = 0) ∧ ∀ a < i, ∑ j, M (τ a) j * c j = 0 := by
@@ -66,7 +66,7 @@ theorem leading_minor_pivot_bounds : LeadingMinorPivotBounds := by
   obtain ⟨τ, hτ⟩ := Finite.exists_max fun τ : Fin n ≃ ι => toLex fun i : Fin n => w (lead M τ i.succ)
   have congr : ∀ (τ τ' : Fin n → ι) (i : Fin (n + 1)), (∀ a : Fin n, (a : ℕ) < i → τ a = τ' a) → lead M τ i = lead M τ' i :=
     fun τ τ' i h => congrArg (fun f => (M.submatrix f _).det) (funext fun a => h _ a.2)
-  have hLead : ∀ i a : Fin n, i ≤ a → w (exists_eval_det_ne_zero_of_indep M τ i (τ a)) ≤ w (lead M τ i.succ) := fun i a hia => by
+  have hLead : ∀ i a : Fin n, i ≤ a → w (updatedLeadingMinor M τ i (τ a)) ≤ w (lead M τ i.succ) := fun i a hia => by
     have low : ∀ b < i, ((Equiv.swap i a).trans τ) b = τ b := fun b hb => by
       rw [Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hb.ne (hb.trans_le hia).ne]
     refine not_lt.1 fun hlt => (hτ ((Equiv.swap i a).trans τ)).not_gt ⟨i, fun j hj => congrArg w
@@ -75,10 +75,10 @@ theorem leading_minor_pivot_bounds : LeadingMinorPivotBounds := by
     rcases (show b ≤ i from Nat.le_of_lt_succ hb).eq_or_lt with rfl | hb
     · rw [Function.update_self, Equiv.trans_apply, Equiv.swap_apply_left]
     · rw [Function.update_of_ne hb.ne, low b hb]
-  have step : ∀ i : Fin n, lead M τ i.castSucc ≠ 0 → lead M τ i.succ ≠ 0 ∧ ∀ l, w (exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ) := by
+  have step : ∀ i : Fin n, lead M τ i.castSucc ≠ 0 → lead M τ i.succ ≠ 0 ∧ ∀ l, w (updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ) := by
     intro i h
     obtain ⟨c, h₁, h₂, h₃⟩ := exists_normalized_column_combination M τ i h
-    have le : ∀ l, w (exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ) := fun l => by
+    have le : ∀ l, w (updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ) := fun l => by
       obtain ⟨a, rfl⟩ := τ.surjective l
       rcases lt_or_ge a i with ha | ha
       · rw [bordered_minor_eq_lead_mul_sum M τ i h₁ h₂ h₃, h₃ a ha, mul_zero, map_zero]
@@ -105,10 +105,10 @@ theorem leading_minor_pivot_bounds : LeadingMinorPivotBounds := by
       obtain ⟨d, d₁, d₂, d₃⟩ := exists_normalized_column_combination M τ j' (ne _)
       have hd := bordered_minor_eq_lead_mul_sum M τ j' d₁ d₂ d₃
       have e : ∀ l, ∑ k, M l k * (c k - (∑ k, M (τ j') k * c k) * (lead M τ j'.castSucc / lead M τ j'.succ) * d k) =
-          ∑ k, M l k * c k + -((∑ k, M (τ j') k * c k) * (exists_eval_det_ne_zero_of_indep M τ j' l / lead M τ j'.succ)) := fun l => by
+          ∑ k, M l k * c k + -((∑ k, M (τ j') k * c k) * (updatedLeadingMinor M τ j' l / lead M τ j'.succ)) := fun l => by
         simp only [mul_sub, Finset.sum_sub_distrib, mul_left_comm (M l _), ← Finset.mul_sum, hd]
         ring
-      have b : ∀ l, w (-((∑ k, M (τ j') k * c k) * (exists_eval_det_ne_zero_of_indep M τ j' l / lead M τ j'.succ))) ≤ w (∑ k, M (τ j') k * c k) :=
+      have b : ∀ l, w (-((∑ k, M (τ j') k * c k) * (updatedLeadingMinor M τ j' l / lead M τ j'.succ))) ≤ w (∑ k, M (τ j') k * c k) :=
         fun l => by
           rw [w.map_neg, map_mul, map_div₀]
           exact mul_le_of_le_one_right (w.nonneg _) (div_le_one_of_le₀ ((step j' (ne _)).2 l) (w.nonneg _))

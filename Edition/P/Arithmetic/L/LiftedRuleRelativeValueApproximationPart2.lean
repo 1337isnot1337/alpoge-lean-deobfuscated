@@ -13,7 +13,7 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 theorem abs_rel_eval_sub_rel_constraint_eval_le (hLiftIdentity : mappedLiftEvaluationIdentity) (hRuleBounds2 : ruleExpressionListBounds) (hRelPerturb2 : relativeValuePerturbationBound) {T : ArithmeticCore.RuleSystem} {s : InfiniteDepthScaling} {m : ℕ}
     {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ} (L : LatticeModel2 T s m dp w ε) (hH : satisfiesStageHypotheses T s m) (hε : 0 ≤ ε)
-    (hw : 35 * m ^ 3 ≤ w) {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n)
+    (hw : 35 * m ^ 3 ≤ w) {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} (ζ : GrowthScaleModels.PrimePowerCombination W T.n)
     (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ)
     (hy : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
     (hDecomp31 : L.approximatesStageValues T (cmFieldPropertiesProof T s) ζ σ E (fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))))

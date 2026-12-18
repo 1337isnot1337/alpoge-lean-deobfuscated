@@ -75,8 +75,8 @@ theorem algebraic_dependence_degree : ConstraintPolynomialDegreeBound := by
       (totalDegree_mul _ _).trans (by
         rw [← C_pow, totalDegree_C]
         omega)
-    have hB : (X Constraint.beta ^ r * X Constraint.normalize_with_positions : MvPolynomial (Constraint r) R).totalDegree ≤ r + 1 :=
-      ((isHomogeneous_X_pow Constraint.beta r).mul (isHomogeneous_X R Constraint.normalize_with_positions)).totalDegree_le
+    have hB : (X Constraint.beta ^ r * X Constraint.coreVar : MvPolynomial (Constraint r) R).totalDegree ≤ r + 1 :=
+      ((isHomogeneous_X_pow Constraint.beta r).mul (isHomogeneous_X R Constraint.coreVar)).totalDegree_le
     exact (totalDegree_sub _ _).trans (max_le (by omega) (by omega))
   ·
     have hC : (C n₀ * constraintForm R r G).totalDegree ≤ q :=

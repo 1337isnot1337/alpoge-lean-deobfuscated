@@ -1,6 +1,6 @@
 /- Reading edition
-Represents generated rational submodules by integer matrices encoding generators, kernel
-constraints, and projections when the generating family contains the top submodule.
+Integer matrix presentations are closed under maps and meets. If the generators include ⊤, every
+generated rational submodule has one. Its dimension is a difference of two span dimensions.
 -/
 
 module
@@ -43,22 +43,22 @@ variable [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ι'] [Fintype κ']
 
 theorem comap_fromRows_bot (s : Matrix κ ι R) (t : Matrix μ ι R) :
     comap2 (fromRows s t) (⊥ : M.Sub (κ ⊕ μ)) = comap2 s ⊥ ⊓ comap2 t ⊥ :=
-  ext2 fun x => by simp [arithmeticAction_fromRows, funext_iff]
+  ext2 fun x => by simp [matrixAction_fromRows, funext_iff]
 
 theorem columnSpan_le_pow (v : Matrix ι κ R) {U : κ → M.Sub Unit} {V : M.Sub Unit} (h : ∀ i, U i ≤ V) :
-    span_bounded_elements_eq_top v U ≤ V.pow ι :=
+    matrixCombination v U ≤ V.pow ι :=
   Finset.sup_le fun i _ => (map_mono2 _ ((h i).trans (pow_unit V).ge)).trans (map_pow_le _ V)
 
 theorem columnSpan_fromCols (v : Matrix ι κ R) (v' : Matrix ι κ' R) (U : κ → M.Sub Unit) (U' : κ' → M.Sub Unit) :
-    span_bounded_elements_eq_top (fromCols v v') (Sum.elim U U') = span_bounded_elements_eq_top v U ⊔
-        span_bounded_elements_eq_top v' U' := by
+    matrixCombination (fromCols v v') (Sum.elim U U') = matrixCombination v U ⊔
+        matrixCombination v' U' := by
   refine eq_of_forall_ge_iff fun B => ?_
-  simp only [span_bounded_elements_eq_top, Finset.sup_le_iff, Finset.mem_univ, forall_true_left, Sum.forall, sup_le_iff]
+  simp only [matrixCombination, Finset.sup_le_iff, Finset.mem_univ, forall_true_left, Sum.forall, sup_le_iff]
   rfl
 
 theorem columnSpan_fromBlocks (v : Matrix ι κ R) (v' : Matrix ι' κ' R) (U : κ → M.Sub Unit) (U' : κ' → M.Sub Unit) :
-    span_bounded_elements_eq_top (fromBlocks v 0 0 v') (Sum.elim U U') = (span_bounded_elements_eq_top v U).blockSum
-        (span_bounded_elements_eq_top v' U') := by
+    matrixCombination (fromBlocks v 0 0 v') (Sum.elim U U') = (matrixCombination v U).blockSum
+        (matrixCombination v' U') := by
   classical
   have e : (1 : Matrix (ι ⊕ ι') (ι ⊕ ι') R) = fromCols (fromRows 1 0) (fromRows 0 1) := by
     rw [fromCols_fromRows_eq_fromBlocks, fromBlocks_one]
@@ -67,7 +67,7 @@ theorem columnSpan_fromBlocks (v : Matrix ι κ R) (v' : Matrix ι' κ' R) (U : 
     fromCols_fromRows_eq_fromBlocks]
   simp only [Matrix.one_mul, Matrix.zero_mul]
 
-theorem stack_eq_columnSpan_selection (U : κ → M.Sub Unit) : Sub.stack U = span_bounded_elements_eq_top
+theorem stack_eq_columnSpan_selection (U : κ → M.Sub Unit) : Sub.stack U = matrixCombination
     (selectionMatrix R Prod.snd) U := by
   classical
   have e : (fun j p : Unit × κ => selectionMatrix R Prod.snd j p.2) = (1 : Matrix (Unit × κ) (Unit × κ) R) := by
@@ -81,9 +81,9 @@ theorem map_block_kernel_eq_inf (X : M.Sub ι) (X' : M.Sub ι') (k : Matrix κ �
       (X ⊓ comap2 k ⊥).map p ⊓ (X' ⊓ comap2 k' ⊥).map p' := by
   refine ext2 fun y => ?_
   have elim : ∀ (a : κ → M.W) (b : κ' → M.W), Sum.elim a b = 0 ↔ a = 0 ∧ b = 0 := fun a b => by simp [funext_iff]
-  simp only [comap_fromRows_bot, mem_map2, mem_inf2, mem_prod2, mem_comap2, mem_bot2, arithmeticAction_fromBlocks,
-      arithmeticAction_fromCols, arithmeticAction_zero_apply,
-    arithmeticAction_neg_apply, add_zero, zero_add, add_neg_eq_zero, elim]
+  simp only [comap_fromRows_bot, mem_map2, mem_inf2, mem_prod2, mem_comap2, mem_bot2, matrixAction_fromBlocks,
+      matrixAction_fromCols, matrixAction_zero_apply,
+    matrixAction_neg_apply, add_zero, zero_add, add_neg_eq_zero, elim]
   constructor
   · rintro ⟨x, ⟨⟨h, h'⟩, ⟨hk, hk'⟩, e⟩, rfl⟩
     exact ⟨⟨_, ⟨h, hk⟩, rfl⟩, _, ⟨h', hk'⟩, e.symm⟩
@@ -106,7 +106,7 @@ namespace MatrixPresentation
 variable {A ι κ : Type} [Fintype ι] [Fintype κ] {R : Type} [CommRing R] {M : SubmoduleModel.{u} R}
 
 def eval (d : MatrixPresentation A ι) (U : A → M.Sub Unit) : M.Sub ι :=
-  (span_bounded_elements_eq_top (intMatrixCast R d.v) (fun i => U (d.a i)) ⊓ comap2 (intMatrixCast R d.k) ⊥).map (intMatrixCast R d.p)
+  (matrixCombination (intMatrixCast R d.v) (fun i => U (d.a i)) ⊓ comap2 (intMatrixCast R d.k) ⊥).map (intMatrixCast R d.p)
 
 def gen (a : A) : MatrixPresentation A Unit := ⟨Unit, Unit, Unit, 1, fun _ => a, 0, 1⟩
 def map (t : Matrix κ ι ℤ) (d : MatrixPresentation A ι) : MatrixPresentation A κ := ⟨d.ρ, d.κ, d.μ, d.v, d.a, d.k, t * d.p⟩
@@ -117,10 +117,10 @@ def inf2 (d d' : MatrixPresentation A ι) : MatrixPresentation A ι :=
 variable (U : A → M.Sub Unit)
 
 theorem eval_gen (a : A) : (gen a).eval U = U a := by
-  change (span_bounded_elements_eq_top (intMatrixCast R (1 : Matrix Unit Unit ℤ)) (fun _ =>
+  change (matrixCombination (intMatrixCast R (1 : Matrix Unit Unit ℤ)) (fun _ =>
       U a) ⊓ comap2 (intMatrixCast R (0 : Matrix Unit Unit ℤ)) ⊥).map
     (intMatrixCast R (1 : Matrix Unit Unit ℤ)) = U a
-  rw [castMatrix_one, castMatrix_zero, comap_zero2, inf_top_eq, Sub.map_one2, span_bounded_elements_eq_top,
+  rw [castMatrix_one, castMatrix_zero, comap_zero2, inf_top_eq, Sub.map_one2, matrixCombination,
       Finset.univ_unique, Finset.sup_singleton]
   exact Sub.map_one2 _
 
@@ -137,7 +137,7 @@ theorem eval_inf (d d' : MatrixPresentation A ι) : (d.inf2 d').eval U = d.eval 
 
 theorem exists_presentation_of_generated {M : SubmoduleModel.{u} ℚ} {U : A → M.Sub Unit} (top : ∃ a, U a = ⊤) {S : M.Sub ι}
     (h : Generated (Set.range U) ι S) : ∃ d : MatrixPresentation A ι, d.eval U = S := by
-  obtain ⟨n, m, W, k, p, hW, rfl⟩ := h.exists_gaussian_dim
+  obtain ⟨n, m, W, k, p, hW, rfl⟩ := h.exists_presentation
   choose a ha using fun j => show ∃ a, U a = W j from (hW j).elim id fun e => e ▸ top
   obtain ⟨c, k', hc, rfl⟩ := exists_unit_smul_intMatrix k
   obtain ⟨c', p', hc', rfl⟩ := exists_unit_smul_intMatrix p
@@ -145,11 +145,11 @@ theorem exists_presentation_of_generated {M : SubmoduleModel.{u} ℚ} {U : A →
   rw [map_smul_of_isUnit hc', comap_smul_of_isUnit hc, stack_eq_columnSpan_selection, ← funext ha, ← castMatrix_selectionMatrix (R := ℚ)]
   rfl
 
-theorem exists_dim_formula {M : FiniteRankModel.{u} R} (U : A → M.Sub Unit) (d : MatrixPresentation A ι) :
-    FiniteRankModel.size2 (M := M) (d.eval U) =
-    FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top (intMatrixCast R (fromRows d.k d.p * d.v)) fun i => U (d.a i)) -
-      FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top (intMatrixCast R (d.k * d.v)) fun i => U (d.a i)) := by
-  set X : M.Sub d.ρ := span_bounded_elements_eq_top (intMatrixCast R d.v) fun i => U (d.a i)
+theorem dim_eval_eq_sub {M : FiniteRankModel.{u} R} (U : A → M.Sub Unit) (d : MatrixPresentation A ι) :
+    FiniteRankModel.relativeDimension (M := M) (d.eval U) =
+    FiniteRankModel.relativeDimension (M := M) (matrixCombination (intMatrixCast R (fromRows d.k d.p * d.v)) fun i => U (d.a i)) -
+      FiniteRankModel.relativeDimension (M := M) (matrixCombination (intMatrixCast R (d.k * d.v)) fun i => U (d.a i)) := by
+  set X : M.Sub d.ρ := matrixCombination (intMatrixCast R d.v) fun i => U (d.a i)
   have h₁ := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast R d.k) X
   have h₂ := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast R (fromRows d.k d.p)) X
   have h₃ := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast R d.p) (X ⊓ comap2 (intMatrixCast R d.k) ⊥)

@@ -9,18 +9,18 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem mass_le {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) :
-    EffectiveMixedShimuraModelForm.mass2 n κ a ≤ n * κ * ∑ j, (a j : ℝ) := by
-  unfold EffectiveMixedShimuraModelForm.mass2
+    GrowthScaleModels.mass2 n κ a ≤ n * κ * ∑ j, (a j : ℝ) := by
+  unfold GrowthScaleModels.mass2
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun j _ => ?_
   have hj : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast j.isLt
   have ha : (0 : ℝ) ≤ a j := (a j).2
   nlinarith [mul_nonneg (mul_nonneg ha hκ) (sub_nonneg.2 hj)]
 
-theorem total_nonneg {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) : 0 ≤ EffectiveMixedShimuraModelForm.mass2 n κ a :=
+theorem total_nonneg {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) : 0 ≤ GrowthScaleModels.mass2 n κ a :=
   Finset.sum_nonneg fun j _ => mul_nonneg (mul_nonneg (a j).2 (by positivity)) hκ
 
 theorem ValueContext.affineHeight_nonneg_and_le {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n) {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -29,7 +29,7 @@ theorem ValueContext.affineHeight_nonneg_and_le {A : ArithmeticModel} {d : Degre
   have hκ := K.S.kappa_nonneg3
   unfold ValueContext.affineHeight2
   refine ⟨Finset.sum_nonneg fun α _ => mul_nonneg (total_nonneg hκ _) (hz α).1, ?_⟩
-  calc ∑ α, EffectiveMixedShimuraModelForm.mass2 n K.S.κ (fun j => a (α, j)) * z α
+  calc ∑ α, GrowthScaleModels.mass2 n K.S.κ (fun j => a (α, j)) * z α
       ≤ ∑ α, (n * K.S.κ * ∑ j, (a (α, j) : ℝ)) * B :=
         Finset.sum_le_sum fun α _ => mul_le_mul (mass_le hκ _) (hz α).2 (hz α).1
           (mul_nonneg (mul_nonneg (Nat.cast_nonneg n) hκ) (Finset.sum_nonneg fun j _ => (a (α, j)).2))

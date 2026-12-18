@@ -16,7 +16,7 @@ open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
 
 theorem adjoin_coordinate_ratios_eq_top (P : Pair) (b : Fin (P.M + 1)) :
     IntermediateField.adjoin ℚ (Set.range fun i => P.x i / P.x b) = ⊤ := by
-  refine eq_top_iff.2 (P.auxProof ▸ IntermediateField.adjoin_le_iff.2 ?_)
+  refine eq_top_iff.2 (P.coordinatesGenerateField ▸ IntermediateField.adjoin_le_iff.2 ?_)
   rintro _ ⟨i, rfl⟩
   have hxi : P.x i = (P.x i / P.x b) / (P.x 0 / P.x b) := by
     rw [P.x_zero]; field_simp [P.x_ne b]
@@ -46,14 +46,14 @@ theorem exists_unit_basis_logJacobian_ne_zero (P : Pair) (O : ValuationSubring P
         rw [h0, map_zero] at h1
         exact zero_ne_one h1
       · exact hw0 l
-    have hShiftEq : ∀ l j, P.shiftDerivation j (v l) = P.shiftDerivation j (w l) := by
+    have hShiftEq : ∀ l j, P.basisOfQDerivations j (v l) = P.basisOfQDerivations j (w l) := by
       intro l j
       simp only [hWitness, hw]
       split_ifs
       · rw [map_add, Derivation.map_one_eq_zero, zero_add]
       · rfl
-    have hMatrixEq : (Matrix.of fun i j => P.shiftDerivation j (v i) / v i) =
-        Matrix.diagonal (fun l => w l / v l) * Matrix.of fun i j => P.shiftDerivation j (w i) / w i := by
+    have hMatrixEq : (Matrix.of fun i j => P.basisOfQDerivations j (v i) / v i) =
+        Matrix.diagonal (fun l => w l / v l) * Matrix.of fun i j => P.basisOfQDerivations j (w i) / w i := by
       ext i j
       rw [Matrix.diagonal_mul, Matrix.of_apply, Matrix.of_apply, hShiftEq]
       field_simp [hvNeZero i, hw0 i]

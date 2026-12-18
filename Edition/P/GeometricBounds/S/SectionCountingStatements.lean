@@ -120,7 +120,7 @@ def AdjunctionImplication : Prop := BoxEstimates → CurveSectionDimension → C
 
 def RationalExtensionImplication : Prop := BoxEstimates → CuspL2Characterization → CurveSectionDimension → AdjunctionInequality
 
-structure AuxiliaryParameterEstimates : Prop where
+structure SectionCountingSteps : Prop where
   generation2 : CommutingKernelElimination
   stability : GenericFiberIntegrability
   boundedness2 : ShiftFiltrationBasis
@@ -142,7 +142,7 @@ structure AuxiliaryParameterEstimates : Prop where
   riemannRochStep : AdjunctionImplication
   adjunction : RationalExtensionImplication
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (x : L2ExtensionFromSlice) (p : PointwiseL2Interpolation) :
+theorem SectionCountingSteps.top (s : SectionCountingSteps) (l : BoxEstimates) (x : L2ExtensionFromSlice) (p : PointwiseL2Interpolation) :
     GeometricInputs2 := by
   have saturation := s.saturation s.generation2
   have saturationResult := s.saturationResult l saturation

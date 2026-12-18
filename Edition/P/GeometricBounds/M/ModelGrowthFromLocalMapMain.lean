@@ -20,7 +20,7 @@ import P.GeometricBounds.L.LocalModelGrowthAssemblyProof
 
 namespace ArithmeticCore.MilnorWood2.Genus2.LocalModelGrowth
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem model_growth_assembly_steps : ModelGrowthAssemblySteps where
   universalCover := meromorphic_germ_field_exists
   germFacts2 := meromorphic_germ_dvr_facts
   logGrowth := log_growth_valuation_step
@@ -36,6 +36,6 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   model_growth_from_local_map := assembly_from_geometric_estimates
 
 theorem model_growth_from_local_map (hInput63 : DiscAndPullbackCompatibility) (cells : LaurentFiltrations.CellDecomposition) (roots : RootMonodromy.monicPolynomialRootFacts) (puiseux_root_parametrization : RootMonodromy.puiseuxRootParametrization) :
-    ModelGrowthFromLocalMap := model_growth_of_auxiliary_bundle hInput63 cells roots puiseux_root_parametrization slope_one_ingredients
+    ModelGrowthFromLocalMap := model_growth_of_auxiliary_bundle hInput63 cells roots puiseux_root_parametrization model_growth_assembly_steps
 
 end ArithmeticCore.MilnorWood2.Genus2.LocalModelGrowth

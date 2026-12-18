@@ -1,7 +1,7 @@
 /- Reading edition
-Develops rational indicator identities and local restrictions for weighted sums of
-products, then computes flat valuations of copy tensors from half-perimeters and label
-cardinalities.
+Proves rational indicator identities, local-restriction and tensor-product rules for
+weightedProductSum, and evaluates Flat valuations of equalityTensor and combinedTensor
+for nonempty label types as sums of halfSupportIntegral2 (y '' S n) * log |L n|.
 -/
 
 module
@@ -134,7 +134,7 @@ theorem growth_subtype_eq_half_support_integral (F : Flat) (y : P → EuclideanP
   · have h0 : halfSupportIntegral2 ∅ = 0 := le_antisymm (halfPerimeter_singleton 0 ▸ halfPerimeter_mono
       (Set.empty_subset _) Bornology.isBounded_singleton)
       (halfPerimeter_nonneg Bornology.isBounded_empty)
-    rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => absurd u.2 (notMem_empty _)]
+    rw [TensorValuation.g, F.constLabel_zero _ _ fun u => absurd u.2 (notMem_empty _)]
     simp [h0]
   · have := hS.to_subtype
     rw [F.g_eq_half_support_integral, halfSupport_eq_halfPerimeter, Set.image_eq_range]
@@ -166,11 +166,11 @@ theorem val_copy (F : Flat) {A : Type} [Fintype A] [Nonempty A] (S : Finset P) (
   rw [h, F.smul hc, F.val_uniform, growth_subtype_eq_half_support_integral]
 
 omit [Fintype P] [DecidableEq P] in
-def isComparisonPoint {N : Type} {L : N → Type} (S : N → Finset P) (p : P) (x l : ∀ n, L n) : Prop := ∀ n, p ∈ S n → x n = l n
+def agreesAt {N : Type} {L : N → Type} (S : N → Finset P) (p : P) (x l : ∀ n, L n) : Prop := ∀ n, p ∈ S n → x n = l n
 
 omit [Fintype P] [DecidableEq P] in
 theorem agreement_equivalence {N : Type} {L : N → Type} (S : N → Finset P) (p : P) :
-    Equivalence (isComparisonPoint (L := L) S p) :=
+    Equivalence (agreesAt (L := L) S p) :=
   ⟨fun _ _ _ => rfl, fun h n m => (h n m).symm, fun h k n m => (h n m).trans (k n m)⟩
 
 theorem prod_equivalence {R : Y → Y → Prop} {R' : Y' → Y' → Prop} (h : Equivalence R) (h' : Equivalence R') :
@@ -181,11 +181,11 @@ theorem prod_equivalence {R : Y → Y → Prop} {R' : Y' → Y' → Prop} (h : E
 section combinedTensor
 variable {N : Type} [Fintype N] [DecidableEq N] (L : N → Type) [∀ n, Fintype (L n)] (S : N → Finset P)
 
-def combinedTensor : (P → ∀ n, L n) → ℚ := weightedProductSum (fun _ : ∀ n, L n => 1) fun p l x => indicator2 (isComparisonPoint S p x l)
+def combinedTensor : (P → ∀ n, L n) → ℚ := weightedProductSum (fun _ : ∀ n, L n => 1) fun p l x => indicator2 (agreesAt S p x l)
 
 omit [DecidableEq P] in
 theorem multiCopy_eq_bigTensor : combinedTensor L S = bigTensor (X := fun n (_ : P) => L n) fun n => equalityTensor (L n) (S n) := by
-  simp only [equalityTensor, bigTensor_unweightedProductSum, prod_boolIndicator, combinedTensor, isComparisonPoint]
+  simp only [equalityTensor, bigTensor_unweightedProductSum, prod_boolIndicator, combinedTensor, agreesAt]
 
 variable [∀ n, Nonempty (L n)]
 

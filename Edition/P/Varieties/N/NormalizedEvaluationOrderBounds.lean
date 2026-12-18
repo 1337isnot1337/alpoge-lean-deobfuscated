@@ -120,7 +120,7 @@ theorem exists_saturation_exponent_bound {N : ℕ} {O s : Type} [CommRing O] [Is
   have hCoeff := k α
   rw [coeff_C_mul, coeff_map] at hCoeff
   exact a hCoeff
-theorem mem_or_exists_algebraic_relation (hDerivCrit : SmoothHypersurfaces2.DerivationCriteria) {N c : ℕ} {L : Type} [Field L] [CharZero L] (G : Fin c → Poly2 N L) (κ : Fin c → Fin N) (Q : Ideal (Poly2 N L)) [Q.IsPrime] (hG : ∀ j, G j ∈ Q) (hDetNotMem2 : exists_eval_det_ne_zero_of_indep G id κ ∉ Q)
+theorem mem_or_exists_algebraic_relation (hDerivCrit : SmoothHypersurfaces2.DerivationCriteria) {N c : ℕ} {L : Type} [Field L] [CharZero L] (G : Fin c → Poly2 N L) (κ : Fin c → Fin N) (Q : Ideal (Poly2 N L)) [Q.IsPrime] (hG : ∀ j, G j ∈ Q) (hDetNotMem2 : jacobianMinor G id κ ∉ Q)
     (F : Poly2 N L) : F ∈ Q ∨ ∃ u ≠ (0 : MvPolynomial {i // i ∉ Set.range κ} L), ∃ c, rename Subtype.val u - F * c ∈ Q := by
   refine or_iff_not_imp_left.2 fun n => by_contra fun z => ?_
   let β := IsScalarTower.toAlgHom L (Poly2 N L) Q.ResidueField
@@ -157,6 +157,6 @@ theorem flat {N : ℕ} {K L : Type} [Field K] [Field L] (φ : K →+* L) (I : Id
   let _i : Algebra (Poly2 N K) (Poly2 N L) := MvPolynomial.algebraMvPolynomial
   have _i : Module.FaithfullyFlat (Poly2 N K) (Poly2 N L) := .of_linearEquiv _ _ (Algebra.IsPushout.equiv K (Poly2 N K) L (Poly2 N L)).symm.toLinearEquiv
   exact (Ideal.comap_map_eq_self_of_faithfullyFlat (B := Poly2 N L) I).le h
-theorem jacobianMinor_map {N c : ℕ} {A B J : Type} [CommRing A] [CommRing B] (φ : A →+* B) (G : J → Poly2 N A) (ι : Fin c → J) (κ : Fin c → Fin N) : exists_eval_det_ne_zero_of_indep (fun j => map φ (G (ι j))) id κ = map φ (exists_eval_det_ne_zero_of_indep G ι κ) :=
+theorem jacobianMinor_map {N c : ℕ} {A B J : Type} [CommRing A] [CommRing B] (φ : A →+* B) (G : J → Poly2 N A) (ι : Fin c → J) (κ : Fin c → Fin N) : jacobianMinor (fun j => map φ (G (ι j))) id κ = map φ (jacobianMinor G ι κ) :=
   ((RingHom.map_det (map φ) _).trans (congrArg Matrix.det (Matrix.ext fun _ _ => pderiv_map.symm))).symm
 end ProjectiveVarieties2.F.Denominators

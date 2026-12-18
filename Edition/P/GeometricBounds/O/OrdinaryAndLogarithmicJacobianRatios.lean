@@ -74,11 +74,11 @@ private lemma det_mem_of_entries_mem6 {A : Subalgebra k K} (C : Matrix (Fin n) (
   exact SetLike.coe_mem _
 
 private lemma difference_product_scale (r : K) (x : Fin d → K) :
-    importedHeightGapProof (fun j => r * x j) = r ^ (∑ i : Fin d, (univ.erase i).card) * importedHeightGapProof x := by
-  simp only [importedHeightGapProof, ← mul_sub, prod_mul_distrib, prod_const, prod_pow_eq_pow_sum]
+    pairwiseDiffProduct (fun j => r * x j) = r ^ (∑ i : Fin d, (univ.erase i).card) * pairwiseDiffProduct x := by
+  simp only [pairwiseDiffProduct, ← mul_sub, prod_mul_distrib, prod_const, prod_pow_eq_pow_sum]
 
-private lemma difference_product_ne_zero {x : Fin d → K} (hx : Function.Injective x) : importedHeightGapProof x ≠ 0 := by
-  simp only [importedHeightGapProof, prod_ne_zero_iff, mem_univ, mem_erase, ne_eq, sub_eq_zero]
+private lemma difference_product_ne_zero {x : Fin d → K} (hx : Function.Injective x) : pairwiseDiffProduct x ≠ 0 := by
+  simp only [pairwiseDiffProduct, prod_ne_zero_iff, mem_univ, mem_erase, ne_eq, sub_eq_zero]
   intro i _ j hji h
   exact hji.1 (hx h).symm
 
@@ -107,14 +107,14 @@ private lemma chart_monomial_ratio_mem {y : Fin d → K} (hy : Function.Injectiv
   have hg0 := difference_product_ne_zero hinj
   have hP : ∏ i, z i ^ a i ≠ 0 := prod_ne_zero_iff.mpr fun i _ => pow_ne_zero _ (hc.mem i).2
   have hr0 : y l / y l' ≠ 0 := div_ne_zero hl hl'
-  have hg : importedHeightGapProof (fun j => y j / y l') =
-      (y l / y l') ^ (∑ i : Fin d, (univ.erase i).card) * importedHeightGapProof (fun j => y j / y l) := by
+  have hg : pairwiseDiffProduct (fun j => y j / y l') =
+      (y l / y l') ^ (∑ i : Fin d, (univ.erase i).card) * pairwiseDiffProduct (fun j => y j / y l) := by
     rw [← difference_product_scale]
     congr 1
     funext j
     field_simp
-  have e : (∏ i, z' i ^ a' i) / ∏ i, z i ^ a i = (∏ i, z' i ^ a' i) / importedHeightGapProof (fun j => y j / y l') *
-      (y l / y l') ^ (∑ i : Fin d, (univ.erase i).card) * (importedHeightGapProof (fun j => y j / y l) / ∏ i, z i ^ a i) := by
+  have e : (∏ i, z' i ^ a' i) / ∏ i, z i ^ a i = (∏ i, z' i ^ a' i) / pairwiseDiffProduct (fun j => y j / y l') *
+      (y l / y l') ^ (∑ i : Fin d, (univ.erase i).card) * (pairwiseDiffProduct (fun j => y j / y l) / ∏ i, z i ^ a i) := by
     rw [hg]
     field_simp
   rw [e]

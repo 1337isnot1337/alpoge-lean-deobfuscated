@@ -16,7 +16,7 @@ namespace intermediate_field_complex_embedding
 theorem mk_le_continuum_of_model (L K : Type) [Field L] [Algebra L ℂ] [Field K] [Algebra L K]
     (Y : ArithmeticCore.V.SchemeSetting2.ImportedModel L K) : Cardinal.mk K ≤ Cardinal.continuum := by
   have h := IntermediateField.cardinalMk_adjoin_le L (Set.range Y.x)
-  rw [Y.auxProof] at h
+  rw [Y.coordinatesGenerateField] at h
   have hK : Cardinal.mk K = Cardinal.mk (⊤ : IntermediateField L K) :=
     Cardinal.mk_congr IntermediateField.topEquiv.toEquiv.symm
   have hL : Cardinal.mk L ≤ Cardinal.continuum := by

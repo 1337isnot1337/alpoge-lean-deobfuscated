@@ -40,7 +40,7 @@ theorem cover_transitivity_holds : AdaptedColumnPrefixStep := by
     filter_upwards [hEventMem] with s hs w col hw hcol
     by_contra hoff
     push Not at hoff
-    have hExtendSpec := hG.cm_conj_central d (d + n) (Fin k) (Q.j w) (Q.ε w.saturated_of_lift_base) (Q.ε' w) (Q.extend w) col v
+    have hExtendSpec := hG.cm_conj_central d (d + n) (Fin k) (Q.j w) (Q.ε w.toRootMonodromyGood) (Q.ε' w) (Q.extend w) col v
       (transitive_of_extends hG (Q.extend w) ((hE k d n Q).2 w).1) (((hE k d n Q).2 w).2.1 v).1 hcol.1
       (fun l t => hoff l t)
     have hm : Q.m w i ∉ Set.range (Q.j w) := (Q.cover w (Q.m w i)).2 ⟨i, rfl⟩
@@ -53,10 +53,10 @@ theorem cover_transitivity_holds : AdaptedColumnPrefixStep := by
     filter_upwards [hEventMem, hTower] with s hs hConjugate w col hw hcol
     by_contra hoff
     push Not at hoff
-    have hExtendSpec := hG.cm_conj_central d (d + n) (Fin k) (Q.j w) (Q.ε w.saturated_of_lift_base) (Q.ε' w) (Q.extend w) col v
+    have hExtendSpec := hG.cm_conj_central d (d + n) (Fin k) (Q.j w) (Q.ε w.toRootMonodromyGood) (Q.ε' w) (Q.extend w) col v
       (transitive_of_extends hG (Q.extend w) ((hE k d n Q).2 w).1) (((hE k d n Q).2 w).2.1 v).1 hcol.1
       (fun l t => hoff l t)
-    obtain ⟨l, t, hlt⟩ := hConjugate w.saturated_of_lift_base (col ∘ Q.j w) (by rw [← hw]; rfl) ((hOu w (hw ▸ hs)).2 col hcol).1
+    obtain ⟨l, t, hlt⟩ := hConjugate w.toRootMonodromyGood (col ∘ Q.j w) (by rw [← hw]; rfl) ((hOu w (hw ▸ hs)).2 col hcol).1
     exact hExtendSpec.1 l t hlt
 
 end ArithmeticCore.MilnorWood2.StepBounds.PairedEmbedding

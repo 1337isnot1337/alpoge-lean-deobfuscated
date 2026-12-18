@@ -236,7 +236,7 @@ theorem Invariant2.supported_on_of_depends_on {Z : SampleDomain → Γ} {y : X} 
 
 theorem Invariant2.on {Z : SampleDomain → Γ} {y : X} (h : Invariant2 Z y) {B : SignedDigitExpansion} (hDataZ : B.refinesBlock Z) : B.On2 y := by
   refine Invariant2.supported_on_of_depends_on (h.smul B.g⁻¹) ?_
-  rw [dependsOn_iff_kerOn, ker_rename, AuxiliaryTheory.CoordIndex.On2, Setoid.le_def]
+  rw [dependsOn_iff_kerOn, ker_rename, AuxiliaryTheory.ConfigPartition.DependsOnlyOn, Setoid.le_def]
   exact fun hab => hDataZ (show AuxiliaryTheory.agreeOn B.I _ _ by simpa [Equiv.Perm.inv_def] using hab)
 
 theorem SupportedOn.mono {I J : Finset CoordSlot} {y : X} (h : SupportedOn I y) (hIndexJ : I ⊆ J) : SupportedOn J y :=
@@ -257,7 +257,7 @@ private theorem agree_off_iff {I : Finset CoordSlot} {a b : SampleDomain} : agre
 private theorem agree_on_iff {I : Finset CoordSlot} {a b : SampleDomain} : agreeOn I a b ↔ ∀ n ∈ I, a n = b n := by
   unfold agreeOn; rw [Setoid.ker_def, funext_iff]; simp
 
-private theorem move_iff_apply {Y Y' : CoordIndex CoordSlot} {q : Equiv.Perm SampleDomain}
+private theorem move_iff_apply {Y Y' : ConfigPartition CoordSlot} {q : Equiv.Perm SampleDomain}
     (h : Y.move q = Y') (a b : SampleDomain) :
     Y a b ↔ Y' (q a) (q b) := by
   subst h; show _ ↔ Y (q.symm (q a)) (q.symm (q b)); simp
@@ -282,7 +282,7 @@ private theorem agree_off_iff_renaming {g : Equiv.Perm SampleDomain} {I I' : Fin
   · have := agree_on_iff.1 (agree_on_of_renaming_image hg (agree_on_iff.2 fun n hn => h n (hd' hn))); grind
 
 private theorem move_agree_off_of_disjoint {g : RenamingGroup} {I I' : Finset CoordSlot} (hg : Renaming (↑g) I')
-    (hd : Disjoint I I') : CoordIndex.move (↑g) (agreeOff I) = agreeOff I :=
+    (hd : Disjoint I I') : ConfigPartition.move (↑g) (agreeOff I) = agreeOff I :=
   Setoid.ext fun ω ω' => (agree_off_iff_renaming hg hd _ _).trans <| by
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
 
@@ -329,14 +329,14 @@ theorem SignedDigitExpansion.On2.finitely_supported {B : SignedDigitExpansion} {
 theorem Invariant2.finitely_supported {Z : SampleDomain → Γ} {y : X} (h : Invariant2 Z y) (hDataZ : Loc Z) : FinitelySupported y :=
   ⟨_, Invariant2.supported_on_of_depends_on h hDataZ.choose_spec⟩
 
-private theorem on_of_data_eq {B B' : SignedDigitExpansion} (hWitness : B.coord3 = B'.coord3) (hc : B.cast_val_of_dvd = B'.cast_val_of_dvd) {y : X}
+private theorem on_of_data_eq {B B' : SignedDigitExpansion} (hWitness : B.coord3 = B'.coord3) (hc : B.offBlockPartition = B'.offBlockPartition) {y : X}
     (hy : B.On2 y) : B'.On2 y := by
-  have e : ∀ Y Y' : CoordIndex CoordSlot, Y.move (B.g : Equiv.Perm SampleDomain) = Y'.move (B'.g : Equiv.Perm SampleDomain) →
+  have e : ∀ Y Y' : ConfigPartition CoordSlot, Y.move (B.g : Equiv.Perm SampleDomain) = Y'.move (B'.g : Equiv.Perm SampleDomain) →
       Y.move ((B'.g⁻¹ * B.g : RenamingGroup) : Equiv.Perm SampleDomain) = Y' := fun Y Y' h => by
-    rw [Subgroup.coe_mul, CoordIndex.move_mul, h, ← CoordIndex.move_mul, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
+    rw [Subgroup.coe_mul, ConfigPartition.move_mul, h, ← ConfigPartition.move_mul, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
   simpa [SignedDigitExpansion.On2, mul_smul] using supported_on_smul_of_move hy (e _ _ hWitness) (e _ _ hc)
 
-theorem SignedDigitExpansion.on_iff_of_relations_eq {B B' : SignedDigitExpansion} (h : B.coord3 = B'.coord3) (h' : B.cast_val_of_dvd = B'.cast_val_of_dvd)
+theorem SignedDigitExpansion.on_iff_of_relations_eq {B B' : SignedDigitExpansion} (h : B.coord3 = B'.coord3) (h' : B.offBlockPartition = B'.offBlockPartition)
     (y : X) : B.On2 y ↔ B'.On2 y :=
   ⟨on_of_data_eq h h', on_of_data_eq h.symm h'.symm⟩
 

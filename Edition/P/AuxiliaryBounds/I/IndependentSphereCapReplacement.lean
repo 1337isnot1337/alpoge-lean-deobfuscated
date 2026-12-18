@@ -105,12 +105,12 @@ theorem exists_indep_coordinate_replacement (hH : BandApproximantExists L) : ∃
     simp [hOneLe29, hP0]
   have hCopyMismatchBound : prob (fun o => w.galoisIntegerLift 1 (coordFamily2 α₀) o ≠ w.galoisIntegerLift 1 (T1 α₀) o + ((K.Γ ^ 2 : ℕ) : 𝓞 L) * w.galoisIntegerLift 1 combinedCopy o) ≤
       sc.τ / 4 := by
-    have e := integerLift_updateModulusFamily_self (w.right_independent_of_basis_change 1) coordFamily2 α₀ X₁
-    have hp := prob_splitDigits_lift_ne_le (w.right_independent_of_basis_change 1) hsN hSDvdN hNondegL hNondegROne hOutputIndepROne
+    have e := integerLift_updateModulusFamily_self (w.galoisConjugateBasis 1) coordFamily2 α₀ X₁
+    have hp := prob_splitDigits_lift_ne_le (w.galoisConjugateBasis 1) hsN hSDvdN hNondegL hNondegROne hOutputIndepROne
     refine le_trans (le_of_eq ?_) (hp.trans hScaleSpec)
     congr 1
     funext o
-    rw [show w.galoisIntegerLift 1 (T1 α₀) o = lift2 (w.right_independent_of_basis_change 1) (X₁ o) from congrFun e o]
+    rw [show w.galoisIntegerLift 1 (T1 α₀) o = lift2 (w.galoisConjugateBasis 1) (X₁ o) from congrFun e o]
   have dA := mv (Function.update N α₀ N₁) N hA1 hN hS1 hS0 hoff T1 coordFamily2
     (fun α h => (updateModulusFamily_heq_of_ne coordFamily2 α₀ X₁ h).symm) (N α₀ / K.Γ ^ 2) combinedCopy hAuxSpec (by rw [Function.update_self]; exact hModelMZero)
     hNondegTOneCopy hLAux _ hGammaSqImageZero hls hCopyMismatchBound
@@ -135,7 +135,7 @@ theorem exists_indep_coordinate_replacement (hH : BandApproximantExists L) : ∃
     hFreshIndepCombined.mono (determined_by_of_eq_comp (fun t => t.1) fun _ => rfl) (Locality.factors_through_self _)
   have hCombinedRIndepZ : Indep (pair2 (pair2 W (pair2 (fun o α => coordFamily2 α o) R₁)) R) Z' :=
     ((show Indep (pair2 W (pair2 (fun o α => coordFamily2 α o) R₁)) (pair2 R Z') from hFreshIndepCombined.symm).box_assoc2 hIndepRZ).1
-  set X₂ : SampleDomain → ResidueVector w.D N₁ := fun ω => shiftByElement (w.right_independent_of_basis_change 1) (X₁ ω) (π * lift2 (w.right_independent_of_basis_change 1) (R ω)) with hX₂
+  set X₂ : SampleDomain → ResidueVector w.D N₁ := fun ω => shiftByElement (w.galoisConjugateBasis 1) (X₁ ω) (π * lift2 (w.galoisConjugateBasis 1) (R ω)) with hX₂
   have hXOneIndepOutside : Indep X₁ (outsideOutputs coordFamily2 α₀) := hCombinedIndepOutside.mono (Locality.fst_factors_through_pair _ _) (Locality.factors_through_self _)
   have hNondegXOneOutside : Uniform2 (pair2 X₁ (outsideOutputs coordFamily2 α₀)) := nondegenerate_pair_iff.2 ⟨Locality.nondegenerate_fst_of_pair hNondegCombined, hOu, hXOneIndepOutside⟩
   have hQR : Indep (pair2 X₁ (outsideOutputs coordFamily2 α₀)) R :=
@@ -144,7 +144,7 @@ theorem exists_indep_coordinate_replacement (hH : BandApproximantExists L) : ∃
         fun α : {α // α ≠ α₀} => b.2.1 α)) fun _ => rfl)).symm
   have hNondegXTwoOutside : Uniform2 (pair2 X₂ (outsideOutputs coordFamily2 α₀)) :=
     (Indep.shearMatrix hNondegXOneOutside hQR fun r => Equiv.prodCongr
-      (Equiv.addRight (coordReduce (w.right_independent_of_basis_change 1) N₁ (π * lift2 (w.right_independent_of_basis_change 1) r))) (Equiv.refl _)).1
+      (Equiv.addRight (coordReduce (w.galoisConjugateBasis 1) N₁ (π * lift2 (w.galoisConjugateBasis 1) r))) (Equiv.refl _)).1
   have hNondegTOneR : Uniform2 fun o => ((fun α => T1 α o), R o) :=
     nondegenerate_modulus_update_pair coordFamily2 α₀ (nondegenerate_pair_swap (nondegenerate_pair_iff.2 ⟨hNondegXOneOutside, hNondegR, hQR⟩))
   set updatedOutputs := updateModulusFamily coordFamily2 α₀ X₂ with hTSqLe6
@@ -157,52 +157,52 @@ theorem exists_indep_coordinate_replacement (hH : BandApproximantExists L) : ∃
     have : NumberField.house (π : L) ≤ w.supportedSet * (underlyingPrime p : ℕ) := by simpa [underlyingPrime] using hPiHouseBound
     linarith
   have hBoxParamNonneg : 0 ≤ w.supportedSet := by linarith [w.reduction8.hundred]
-  have hB : ∀ ω j, |(((w.right_independent_of_basis_change 1).repr (π * lift2 (w.right_independent_of_basis_change 1) (R ω)) j : ℤ) : ℝ)| ≤
+  have hB : ∀ ω j, |(((w.galoisConjugateBasis 1).repr (π * lift2 (w.galoisConjugateBasis 1) (R ω)) j : ℤ) : ℝ)| ≤
       w.supportedSet * ((w.supportedSet * (underlyingPrime p : ℕ)) * (w.supportedSet * Fintype.card w.D * ρ)) := by
     intro ω j
-    have h1 := (w.reduction8.house 1 (π * lift2 (w.right_independent_of_basis_change 1) (R ω))).1 j
-    have h2 : NumberField.house (((π * lift2 (w.right_independent_of_basis_change 1) (R ω) : 𝓞 L)) : L) ≤
-        NumberField.house (π : L) * NumberField.house ((lift2 (w.right_independent_of_basis_change 1) (R ω) : 𝓞 L) : L) := by
+    have h1 := (w.reduction8.house 1 (π * lift2 (w.galoisConjugateBasis 1) (R ω))).1 j
+    have h2 : NumberField.house (((π * lift2 (w.galoisConjugateBasis 1) (R ω) : 𝓞 L)) : L) ≤
+        NumberField.house (π : L) * NumberField.house ((lift2 (w.galoisConjugateBasis 1) (R ω) : 𝓞 L) : L) := by
       push_cast
       exact NumberField.house_mul_le _ _
     have h3 := Setup2.house_integerLift_le w 1 (R ω)
     have hHousePiBound : NumberField.house (π : L) ≤ w.supportedSet * (underlyingPrime p : ℕ) := by simpa [underlyingPrime] using hPiHouseBound
-    have h4 : NumberField.house (π : L) * NumberField.house ((lift2 (w.right_independent_of_basis_change 1) (R ω) : 𝓞 L) : L) ≤
+    have h4 : NumberField.house (π : L) * NumberField.house ((lift2 (w.galoisConjugateBasis 1) (R ω) : 𝓞 L) : L) ≤
         (w.supportedSet * (underlyingPrime p : ℕ)) * (w.supportedSet * Fintype.card w.D * ρ) :=
       mul_le_mul hHousePiBound h3 (NumberField.house_nonneg _) (by positivity)
-    calc _ ≤ w.supportedSet * NumberField.house (((π * lift2 (w.right_independent_of_basis_change 1) (R ω) : 𝓞 L)) : L) := h1
+    calc _ ≤ w.supportedSet * NumberField.house (((π * lift2 (w.galoisConjugateBasis 1) (R ω) : 𝓞 L)) : L) := h1
       _ ≤ _ := mul_le_mul_of_nonneg_left (h2.trans h4) hBoxParamNonneg
-  have hXOneIndepScaledR : Indep X₁ fun ω => π * lift2 (w.right_independent_of_basis_change 1) (R ω) :=
+  have hXOneIndepScaledR : Indep X₁ fun ω => π * lift2 (w.galoisConjugateBasis 1) (R ω) :=
     hRIndepCombined.symm.mono (determined_by_of_eq_comp (fun b => splitLowDigits (K.Γ ^ 2) (N₁ := N₁) (b.2.1 α₀) b.2.2) fun _ => rfl)
-      (determined_by_of_eq_comp (fun r => π * lift2 (w.right_independent_of_basis_change 1) r) fun _ => rfl)
+      (determined_by_of_eq_comp (fun r => π * lift2 (w.galoisConjugateBasis 1) r) fun _ => rfl)
   have hPiMismatchLeQuarterTau : prob (fun o => w.galoisIntegerLift 1 (updatedOutputs α₀) o ≠ w.galoisIntegerLift 1 (T1 α₀) o + π * w.galoisIntegerLift 1 R o) ≤ sc.τ / 4 := by
-    have e1 := integerLift_updateModulusFamily_self (w.right_independent_of_basis_change 1) coordFamily2 α₀ X₁
-    have e2 := integerLift_updateModulusFamily_self (w.right_independent_of_basis_change 1) coordFamily2 α₀ X₂
-    have hp := ModulusSelection3.prob_integerLift_shift_ne_le (w.right_independent_of_basis_change 1) (Locality.nondegenerate_fst_of_pair hNondegCombined) hXOneIndepScaledR hB
+    have e1 := integerLift_updateModulusFamily_self (w.galoisConjugateBasis 1) coordFamily2 α₀ X₁
+    have e2 := integerLift_updateModulusFamily_self (w.galoisConjugateBasis 1) coordFamily2 α₀ X₂
+    have hp := ModulusSelection3.prob_integerLift_shift_ne_le (w.galoisConjugateBasis 1) (Locality.nondegenerate_fst_of_pair hNondegCombined) hXOneIndepScaledR hB
     refine le_trans (le_of_eq ?_) (hp.trans hLocalBound)
     congr 1
     funext o
-    rw [show w.galoisIntegerLift 1 (T1 α₀) o = lift2 (w.right_independent_of_basis_change 1) (X₁ o) from congrFun e1 o,
-      show w.galoisIntegerLift 1 (updatedOutputs α₀) o = lift2 (w.right_independent_of_basis_change 1) (X₂ o) from congrFun e2 o]
+    rw [show w.galoisIntegerLift 1 (T1 α₀) o = lift2 (w.galoisConjugateBasis 1) (X₁ o) from congrFun e1 o,
+      show w.galoisIntegerLift 1 (updatedOutputs α₀) o = lift2 (w.galoisConjugateBasis 1) (X₂ o) from congrFun e2 o]
   have hUpdatedComparison := mv (Function.update N α₀ N₁) (Function.update N α₀ N₁) hA1 hA1 hS1 hS1 (fun α _ => rfl) T1 updatedOutputs
     (fun α h => (updateModulusFamily_heq_of_ne coordFamily2 α₀ X₂ h).trans (updateModulusFamily_heq_of_ne coordFamily2 α₀ X₁ h).symm) ρ R hRhoBound
     (by rw [Function.update_self]; exact hSizeSpec) hNondegTOneR hNondegUpdatedOutputs π hPiImageZero hLogHousePiLeTSq hPiMismatchLeQuarterTau
   have hNM : N α₀ = K.Γ ^ 2 * (N α₀ / K.Γ ^ 2) := (Nat.mul_div_cancel' hsN).symm
   have hX : ∀ ω j, (((X₁ ω j).val : ℕ) : ZMod (K.Γ ^ 2)) = (((coordFamily2 α₀ ω j).val : ℕ) : ZMod (K.Γ ^ 2)) :=
     fun ω j => (ZMod.natCast_eq_natCast_iff' _ _ _).2 (splitLowDigits_val_mod hsN hSDvdN _ _ j)
-  set L₀ : SampleDomain → ResidueVector w.D (N α₀) := fun ω => combineShiftMod (w.right_independent_of_basis_change 1) π (K.Γ ^ 2) (N α₀) (X₁ ω) (R ω) (Z' ω) with hLogEstimate
+  set L₀ : SampleDomain → ResidueVector w.D (N α₀) := fun ω => combineShiftMod (w.galoisConjugateBasis 1) π (K.Γ ^ 2) (N α₀) (X₁ ω) (R ω) (Z' ω) with hLogEstimate
   have hi : Indep (fun ω => (R ω, Z' ω))
       (fun ω => ((W ω, fun α : {α // α ≠ α₀} => coordFamily2 α ω), coordFamily2 α₀ ω, X₁ ω)) :=
     hFreshIndepCombined.mono (determined_by_of_eq_comp (fun t => (t.1, t.2)) fun _ => rfl)
       (determined_by_of_eq_comp (fun b => ((b.1, fun α : {α // α ≠ α₀} => b.2.1 α), b.2.1 α₀,
         splitLowDigits (K.Γ ^ 2) (N₁ := N₁) (b.2.1 α₀) b.2.2)) fun _ => rfl)
-  obtain ⟨hReductionSpec, hReductionAux⟩ := nondegenerate_indep_combineShiftMod p.1.ι (w.right_independent_of_basis_change 1) hπ' hNM hSDvdN hRadiusBound hNondegL hX hNondegRZ hE.2.1 hi hE
+  obtain ⟨hReductionSpec, hReductionAux⟩ := nondegenerate_indep_combineShiftMod p.1.ι (w.galoisConjugateBasis 1) hπ' hNM hSDvdN hRadiusBound hNondegL hX hNondegRZ hE.2.1 hi hE
   have hNondegLZeroOutside : Uniform2 (pair2 L₀ (outsideOutputs coordFamily2 α₀)) :=
     nondegenerate_pair_iff.2 ⟨hReductionSpec, hOu, hReductionAux.mono (Locality.factors_through_self _) (Locality.snd_factors_through_pair W _)⟩
   have hNondegLZeroUpdate := nondegenerate_update_of_injective coordFamily2 α₀ hNondegLZeroOutside
   have hXTwoOutsideIndepZ : Indep (pair2 X₂ (outsideOutputs coordFamily2 α₀)) Z' :=
-    hCombinedRIndepZ.mono (determined_by_of_eq_comp (fun v => (shiftByElement (w.right_independent_of_basis_change 1) (splitLowDigits (K.Γ ^ 2) (N₁ := N₁) (v.1.2.1 α₀) v.1.2.2)
-      (π * lift2 (w.right_independent_of_basis_change 1) v.2), fun α : {α // α ≠ α₀} => v.1.2.1 α)) fun _ => rfl) (Locality.factors_through_self _)
+    hCombinedRIndepZ.mono (determined_by_of_eq_comp (fun v => (shiftByElement (w.galoisConjugateBasis 1) (splitLowDigits (K.Γ ^ 2) (N₁ := N₁) (v.1.2.1 α₀) v.1.2.2)
+      (π * lift2 (w.galoisConjugateBasis 1) v.2), fun α : {α // α ≠ α₀} => v.1.2.1 α)) fun _ => rfl) (Locality.factors_through_self _)
   have hNondegUpdatedZ : Uniform2 fun o => ((fun α => updatedOutputs α o), Z' o) :=
     nondegenerate_modulus_update_pair coordFamily2 α₀ (nondegenerate_pair_swap (nondegenerate_pair_iff.2 ⟨hNondegXTwoOutside, hNondegZ, hXTwoOutsideIndepZ⟩))
   have hZIndepXOneR : Indep Z' fun ω => (X₁ ω, R ω) :=
@@ -210,18 +210,18 @@ theorem exists_indep_coordinate_replacement (hH : BandApproximantExists L) : ∃
       (Locality.factors_through_self _)).symm
   have hLZeroMismatchBound : prob (fun o => w.galoisIntegerLift 1 (Function.update coordFamily2 α₀ L₀ α₀) o ≠
       w.galoisIntegerLift 1 (updatedOutputs α₀) o + ((K.Γ ^ 2 : ℕ) : 𝓞 L) * w.galoisIntegerLift 1 Z' o) ≤ sc.τ / 4 := by
-    have e2 := integerLift_updateModulusFamily_self (w.right_independent_of_basis_change 1) coordFamily2 α₀ X₂
-    have hp := prob_combineShiftMod_lift_ne_le (w.right_independent_of_basis_change 1) π hNM hSDvdN hNondegZ hZIndepXOneR
+    have e2 := integerLift_updateModulusFamily_self (w.galoisConjugateBasis 1) coordFamily2 α₀ X₂
+    have hp := prob_combineShiftMod_lift_ne_le (w.galoisConjugateBasis 1) π hNM hSDvdN hNondegZ hZIndepXOneR
     refine le_trans (le_of_eq ?_) (hp.trans hScaleSpec)
     congr 1
     funext o
-    rw [Function.update_self, show w.galoisIntegerLift 1 (updatedOutputs α₀) o = lift2 (w.right_independent_of_basis_change 1) (X₂ o) from congrFun e2 o]
+    rw [Function.update_self, show w.galoisIntegerLift 1 (updatedOutputs α₀) o = lift2 (w.galoisConjugateBasis 1) (X₂ o) from congrFun e2 o]
   have hLZeroComparison := mv (Function.update N α₀ N₁) N hA1 hN hS1 hS0 hoff updatedOutputs (Function.update coordFamily2 α₀ L₀)
     (fun α h => by rw [Function.update_of_ne h]; exact (updateModulusFamily_heq_of_ne coordFamily2 α₀ X₂ h).symm) (N α₀ / K.Γ ^ 2) Z' hAuxSpec
     (by rw [Function.update_self]; exact hModelMZero) hNondegUpdatedZ hNondegLZeroUpdate _ hGammaSqImageZero hls hLZeroMismatchBound
   refine ⟨L₀, hReductionSpec, ?_, hReductionAux, ?_⟩
   · funext o
-    exact map_integerLift_combineShiftMod p.1.ι (w.right_independent_of_basis_change 1) hπ' hNM hSDvdN (hX o) (R o) (Z' o)
+    exact map_integerLift_combineShiftMod p.1.ι (w.galoisConjugateBasis 1) hπ' hNM hSDvdN (hX o) (R o) (Z' o)
   · have t1 := dist_triangle (w.restrictValue p (K.U.sumAdmissibleExtensions N hN (Function.update coordFamily2 α₀ L₀)))
       (w.restrictValue p (K.U.sumAdmissibleExtensions (Function.update N α₀ N₁) hA1 updatedOutputs)) (w.restrictValue p (K.U.sumAdmissibleExtensions N hN coordFamily2))
     have t2 := dist_triangle (w.restrictValue p (K.U.sumAdmissibleExtensions (Function.update N α₀ N₁) hA1 updatedOutputs))

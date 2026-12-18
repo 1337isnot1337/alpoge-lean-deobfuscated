@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a linear map extracting coefficients outside one Witt slot and proves that it
-intertwines integer translation in that slot with single-slot translation.
+For b supported off Witt slot l, builds the K-linear slice extracting Q's slot-l
+polynomial at b and proves it intertwines slot-l and 1-slot integer Witt translations.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly
@@ -14,7 +14,7 @@ section
 variable {d n : ℕ}
 
 private theorem retarget_coord_injective (l : Fin d) : Function.Injective (embedWittCoord (n := n) l) := by
-  rintro ⟨⟨i, j⟩, hu⟩ ⟨⟨i', j'⟩, hWitness⟩ h
+  rintro ⟨⟨i, j⟩, hu⟩ ⟨⟨i', j'⟩, hu2⟩ h
   have hj : j = j' := congrArg (fun v : CoordIndex (constantDepth d n) => v.1.2) h
   have hi : i = i' := Subsingleton.elim _ _
   subst hi hj
@@ -25,9 +25,9 @@ private theorem add_retarget_index_injective (l : Fin d) (b : WittMultiIndex (co
   (add_right_injective b).comp (mapDomain_injective (retarget_coord_injective l))
 
 private theorem retarget_index_eq_zero_off_slot {l : Fin d} (I : WittMultiIndex (constantDepth 1 n)) {v :
-    CoordIndex (constantDepth d n)} (hWitness : v.1.1 ≠ l) :
+    CoordIndex (constantDepth d n)} (hvOffSlot : v.1.1 ≠ l) :
     mapDomain (embedWittCoord l) I v = 0 :=
-  mapDomain_of_notMem_range _ _ fun ⟨_, hu⟩ => hWitness (hu ▸ rfl)
+  mapDomain_of_notMem_range _ _ fun ⟨_, hu⟩ => hvOffSlot (hu ▸ rfl)
 
 private theorem add_retarget_eq_iff {l : Fin d} {e b : WittMultiIndex (constantDepth d n)} (he : ∀ v ∈ e.support, v.1.1 ≠ l)
     (hb : ∀ v ∈ b.support, v.1.1 ≠ l) {I J : WittMultiIndex (constantDepth 1 n)} :
@@ -68,27 +68,27 @@ private theorem index_eq_off_slot_add_retarget (l : Fin d) (a : WittMultiIndex (
       mapDomain (embedWittCoord l) (comapDomain (embedWittCoord l) a (retarget_coord_injective l).injOn) := by
   ext v
   rw [Finsupp.add_apply, filter_apply]
-  by_cases hWitness : v.1.1 = l
+  by_cases hvSlotEq : v.1.1 = l
   · let u : CoordIndex (constantDepth 1 n) := ⟨(0, v.1.2), v.2⟩
     have hvu : embedWittCoord l u = v := by
       obtain ⟨⟨i, j⟩, h⟩ := v
-      dsimp only at hWitness
-      subst hWitness
+      dsimp only at hvSlotEq
+      subst hvSlotEq
       rfl
-    simp only [hWitness, ne_eq, not_true_eq_false, ↓reduceIte, zero_add]
+    simp only [hvSlotEq, ne_eq, not_true_eq_false, ↓reduceIte, zero_add]
     rw [← hvu, mapDomain_apply_of_injective (retarget_coord_injective l), comapDomain_apply]
-  · simp only [hWitness, ne_eq, not_false_eq_true, ↓reduceIte]
-    rw [retarget_index_eq_zero_off_slot _ hWitness, add_zero]
+  · simp only [hvSlotEq, ne_eq, not_false_eq_true, ↓reduceIte]
+    rw [retarget_index_eq_zero_off_slot _ hvSlotEq, add_zero]
 
 end
 
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d n : ℕ}
 
-private theorem translate_single_X_off_slot {l : Fin d} (z : ℤ) {v : CoordIndex (constantDepth d n)} (hWitness : v.1.1 ≠ l) :
+private theorem translate_single_X_off_slot {l : Fin d} (z : ℤ) {v : CoordIndex (constantDepth d n)} (hvOffSlot : v.1.1 ≠ l) :
     translateWitt _ K (integerWittPoint p K (Pi.single l z)) (X v) = X v := by
   rw [translateWitt, ev_X, Pi.add_apply, CoordinateFamily.map_integer_family, integerWittPoint,
-      Pi.single_eq_of_ne hWitness, Int.cast_zero, zero_add, wittVariables,
+      Pi.single_eq_of_ne hvOffSlot, Int.cast_zero, zero_add, wittVariables,
     WittVector.coeff_mk]
   split_ifs with h
   · rfl
@@ -99,7 +99,7 @@ private theorem translate_single_monomial_off_slot {l : Fin d} (z : ℤ) {e : Wi
     (r : K) : translateWitt _ K (integerWittPoint p K (Pi.single l z)) (monomial e r) = monomial e r := by
   rw [monomial_eq, map_mul, ← algebraMap_eq, AlgHom.commutes, map_finsuppProd]
   congr 1
-  exact Finsupp.prod_congr fun v hWitness => by rw [map_pow, translate_single_X_off_slot z (he v hWitness)]
+  exact Finsupp.prod_congr fun v hvSupport => by rw [map_pow, translate_single_X_off_slot z (he v hvSupport)]
 
 private theorem translate_single_rename_retarget (l : Fin d) (z : ℤ) (R : CoordPolynomial K (constantDepth 1 n)) :
     translateWitt _ K (integerWittPoint p K (Pi.single l z)) (rename (embedWittCoord l) R) =
@@ -150,9 +150,9 @@ theorem sliceCommutesWithTranslation : TranslationCompatibleCoeffSlice := by
   | monomial a r =>
     have ha := index_eq_off_slot_add_retarget l a
     have hoff : ∀ v ∈ (a.filter fun v => v.1.1 ≠ l).support, v.1.1 ≠ l := by
-      intro v hWitness
-      rw [support_filter, Finset.mem_filter] at hWitness
-      exact hWitness.2
+      intro v hvFiltered
+      rw [support_filter, Finset.mem_filter] at hvFiltered
+      exact hvFiltered.2
     have hMonomialSplit : monomial a r = monomial (a.filter fun v => v.1.1 ≠ l) r *
         rename (embedWittCoord l) (monomial (comapDomain (embedWittCoord l) a (retarget_coord_injective l).injOn) 1) := by
       rw [rename_monomial, monomial_mul_monomial, mul_one, ← ha]

@@ -8,7 +8,7 @@ import P.Periods.T.ThetaTranslateSeparationByDuality
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Torsion5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Torsion5 Matrix
 
 variable {g h k j n : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {W : Matrix (Fin h) (Fin h) ℂ} {κ ν ν' : ℂ} {R : Subring ℂ}
   {x z : V (Fin h)} {B B' : V (Fin h) → V (Fin h) → ℝ} {F G : V (Fin h) → ℂ} {v w : V (Fin h) →ₗ[ℝ] V (Fin h)}

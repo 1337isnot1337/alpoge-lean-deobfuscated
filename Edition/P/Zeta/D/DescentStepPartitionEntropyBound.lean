@@ -62,8 +62,8 @@ theorem partition_sum_zero_moment_fixed_polar (E : ZeroDensityData2 L) (σ : ℕ
 
 theorem low_digits_loc_and_determined_by (E : ZeroDensityData2 L) {q : ℕ} (X : SampleDomain → ResidueVector E.w.D q) (hX : Loc X) (k : ℕ) :
     Loc (E.upper_companion k X) ∧ determinedBy (E.upper_companion k X) X := by
-  refine ⟨hX.comp fun x => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ k) (lift2 (E.w.right_independent_of_basis_change 1) x), fun ω ω' h => ?_⟩
-  show coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ k) (lift2 (E.w.right_independent_of_basis_change 1) (X ω)) = coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ k) (lift2 (E.w.right_independent_of_basis_change 1) (X ω'))
+  refine ⟨hX.comp fun x => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ k) (lift2 (E.w.galoisConjugateBasis 1) x), fun ω ω' h => ?_⟩
+  show coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ k) (lift2 (E.w.galoisConjugateBasis 1) (X ω)) = coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ k) (lift2 (E.w.galoisConjugateBasis 1) (X ω'))
   rw [h]
 
 theorem entropy_le_partition_pairing_of_loc (E : ZeroDensityData2 L) (F : E.DescentStepData)

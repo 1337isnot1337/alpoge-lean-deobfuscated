@@ -1,7 +1,7 @@
 /- Reading edition
-Studies the algebra map substituting scaled variables times an inverse homogenizer series,
-proving filtration degree bounds, homogenizer freeness, auxiliary weight zero, and
-compatibility with Frobenius lifts.
+Via weightFiltration2, for 0 < n weightedInverseTailSubst maps unit weight ≤ d and scaledWeight
+≤ e to liftedWeight ≤ e+(n-1)d and unit weight ≤ nd, and avoids homogenizingCoord. It also
+gives auxiliaryWeight 0 and commutes with wittFrobeniusSubstitution.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData
@@ -118,7 +118,7 @@ private theorem substitution_monomial_mem (k : ℕ) (τ : ι → ℝ)
     (hG : ∀ v : CoordIndex (fun _ : ι => n), (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl v.1.1) *
       truncatedInversePower p K n (scaledWeight n k τ v.1.1)).coeff v.1.2 ∈ (WittAuxiliary.weightFiltration2 K u).F (G v))
     (a : WittMultiIndex (fun _ : ι => n)) (c : K) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ (monomial a c) ∈
+    weightedInverseTailSubst (s := s) (φ := φ) p K n k τ (monomial a c) ∈
       (WittAuxiliary.weightFiltration2 K u).F (Finsupp.weight G a) := by
   have hC : ∀ c : K, algebraMap K (CoordPolynomial K (fun _ : LiftedVar ι φ s => n)) c ∈
       (WittAuxiliary.weightFiltration2 K u).F 0 := fun c => by
@@ -132,7 +132,7 @@ private theorem substitution_mem_zero_filtration (k : ℕ) (τ : ι → ℝ)
     (u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ)
     (hx : ∀ l j (hj : j < n), u ⟨(Sum.inl l, j), hj⟩ ≤ 0)
     (hν : ∀ j (hj : 0 < j ∧ j < n), u ⟨(homogVar, j), hj.2⟩ ≤ 0) (P : CoordPolynomial K (fun _ : ι => n)) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈ (WittAuxiliary.weightFiltration2 K u).F 0 := by
+    weightedInverseTailSubst (s := s) (φ := φ) p K n k τ P ∈ (WittAuxiliary.weightFiltration2 K u).F 0 := by
   rw [P.as_sum, map_sum]
   refine sum_mem fun a _ => ?_
   have h := substitution_monomial_mem (p := p) (K := K) k τ u (fun _ => 0) (fun v =>
@@ -146,7 +146,7 @@ private theorem substitution_mem_zero_filtration (k : ℕ) (τ : ι → ℝ)
 private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (weights6 : LiftedVar ι φ s → ℕ)
     (c : ι → ℕ) (g : ℕ) (hc : ∀ l, weights6 (Sum.inl l) ≤ c l) (hg : weights6 homogVar ≤ g)
     (a : WittMultiIndex (fun _ : ι => n)) (c₀ : K) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ (monomial a c₀) ∈ weightAtMost p _ K (fun l => (weights6 l : ℝ))
+    weightedInverseTailSubst (s := s) (φ := φ) p K n k τ (monomial a c₀) ∈ weightAtMost p _ K (fun l => (weights6 l : ℝ))
       (indexWeight p (fun l => (c l : ℝ)) a + ((n : ℝ) - 1) * indexWeight p (fun _ => (g : ℝ)) a) := by
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   set u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ := fun v => ((weights6 v.1.1 * p ^ v.1.2 : ℕ) : ℤ)
@@ -181,17 +181,17 @@ private theorem inverseSeries_coeff_zero (hn : 0 < n) (m : ℕ) :
   simp [-WittVector.constantCoeff_apply, hν]
 
 private theorem substitution_comp_lift (k : ℕ) (τ : ι → ℝ) :
-    (weightedHomogenization (s := s) (φ := φ) p K n k τ).comp (wittFrobeniusSubstitution p (fun _ : ι => n) K) =
+    (weightedInverseTailSubst (s := s) (φ := φ) p K n k τ).comp (wittFrobeniusSubstitution p (fun _ : ι => n) K) =
       (wittFrobeniusSubstitution p (fun _ : LiftedVar ι φ s => n) K).comp (rename Sum.inl) := by
   refine MvPolynomial.algHom_ext fun l => ?_
-  have e : weightedHomogenization (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0) =
+  have e : weightedInverseTailSubst (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0) =
       (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l)).coeff 0 := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · have h0 : ∀ (σ : Type) (l : σ), (wittVariables p (fun _ : σ => 0) K l).coeff 0 = 0 := by
         simp [wittVariables]
       rw [h0, h0, map_zero]
-    · calc weightedHomogenization (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0)
-          _ = weightedHomogenization (s := s) (φ := φ) p K n k τ (X ⟨(l, 0), hn⟩) := by
+    · calc weightedInverseTailSubst (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0)
+          _ = weightedInverseTailSubst (s := s) (φ := φ) p K n k τ (X ⟨(l, 0), hn⟩) := by
             rw [show (wittVariables p (fun _ : ι => n) K l).coeff 0 = X ⟨(l, 0), hn⟩ by simp [wittVariables, hn]]
           _ = (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l) *
               truncatedInversePower p K n (scaledWeight n k τ l)).coeff 0 := by
@@ -205,8 +205,8 @@ section
 variable {ι φ : Type} {s : ℕ} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} (k : ℕ)
   (τ : ι → ℝ)
 
-theorem substitution_homogenizer_free (hn : 0 < n) (P : CoordPolynomial K (fun _ : ι => n)) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈
+theorem substitution_homogenizingCoord_free (hn : 0 < n) (P : CoordPolynomial K (fun _ : ι => n)) :
+    weightedInverseTailSubst (s := s) (φ := φ) p K n k τ P ∈
       restrictSupport K {a | a (homogenizingCoord n hn) = 0} := by
   have h := substitution_mem_zero_filtration (s := s) (φ := φ) (p := p) (K := K) k τ
     (Finsupp.single (homogenizingCoord n hn) 1)
@@ -221,7 +221,7 @@ theorem substitution_homogenizer_free (hn : 0 < n) (P : CoordPolynomial K (fun _
   omega
 
 theorem substitution_aux_weight_zero (P : CoordPolynomial K (fun _ : ι => n)) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K auxiliaryWeight 0 := by
+    weightedInverseTailSubst (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K auxiliaryWeight 0 := by
   have h := mem_weightAtMost_of_filtration2 (p := p) auxIndicator
     (substitution_mem_zero_filtration (s := s) (φ := φ) (p := p) (K := K) k τ _
       (fun l j hj => by simp [auxIndicator])
@@ -232,8 +232,8 @@ theorem substitution_aux_weight_zero (P : CoordPolynomial K (fun _ : ι => n)) :
 
 theorem substitution_degree_bound {P : CoordPolynomial K (fun _ : ι => n)} {d e : ℝ} (hn : 0 < n)
     (hd : P ∈ weightAtMost p _ K 1 d) (he : P ∈ weightAtMost p _ K (fun l => (scaledWeight n k τ l : ℝ)) e) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K (liftedWeight n k τ) (e + (n - 1) * d) ∧
-      weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K 1 (n * d) := by
+    weightedInverseTailSubst (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K (liftedWeight n k τ) (e + (n - 1) * d) ∧
+      weightedInverseTailSubst (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K 1 (n * d) := by
   rw [P.as_sum, map_sum]
   constructor
   · refine sum_mem fun a ha => ?_
@@ -256,7 +256,7 @@ theorem substitution_degree_bound {P : CoordPolynomial K (fun _ : ι => n)} {d e
       _ ≤ n * d := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hd a ha) n.cast_nonneg
 
 theorem substitution_lift_map (U : MvPolynomial ι ℤ) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ (wittFrobeniusSubstitution p _ K (MvPolynomial.map (Int.castRingHom K) U)) =
+    weightedInverseTailSubst (s := s) (φ := φ) p K n k τ (wittFrobeniusSubstitution p _ K (MvPolynomial.map (Int.castRingHom K) U)) =
       wittFrobeniusSubstitution p _ K (MvPolynomial.map (Int.castRingHom K)
         (rename (Sum.inl : ι → LiftedVar ι φ s) U)) := by
   rw [map_rename]

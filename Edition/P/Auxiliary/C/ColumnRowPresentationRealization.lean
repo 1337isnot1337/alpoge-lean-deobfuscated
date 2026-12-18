@@ -113,7 +113,7 @@ theorem nonempty_rank_realization : Nonempty (RankRealization r) := by
   refine ⟨⟨M.toStrictMeasuredSystem, U ∘ columnPresentation R, U ∘ rowPresentation C, hU.comp monotone_column_presentation, hU.comp monotone_row_presentation,
     fun a b p q => ?_⟩⟩
   simp only [Function.comp_assoc]
-  have e : ∀ K : _ → M.Sub Unit, importedIteratedJumpAckermannBound p K = (span2 1 K).comap2 p := fun K => by
+  have e : ∀ K : _ → M.Sub Unit, matrixComapInf p K = (span2 1 K).comap2 p := fun K => by
     rw [span_one, comap_row_preimage, Matrix.one_mul]
   rw [e, ← MeasuredSystem.rel_map_eq_rel_comap, map_column_span, ← MeasuredSystem.rel_sup_left,
     ← ENNReal.toReal_eq_toReal_iff' (FiniteRankModel.rel_ne_top _ _) ENNReal.coe_ne_top, ENNReal.coe_toReal,

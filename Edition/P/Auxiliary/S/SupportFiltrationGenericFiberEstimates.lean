@@ -24,9 +24,9 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {k : ℕ}
 
 set_option linter.unusedSectionVars false in
 theorem map_product_le_sections {N : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M N) (D : Data2 M k) (D' : Data2 N k) (hg : D'.g = D.g)
-    (hR : D'.R = D.R) (hz : ∀ v, D'.z v = d.toFiltration3 (D.z v)) (e : ℕ) : d.inducedMap _ (D.product_le_sections e) ≤ D'.product_le_sections e := by
+    (hR : D'.R = D.R) (hz : ∀ v, D'.z v = d.toFiltration3 (D.z v)) (e : ℕ) : d.inducedMap _ (D.sectionSubmodule e) ≤ D'.sectionSubmodule e := by
   classical
-  unfold Data2.product_le_sections
+  unfold Data2.sectionSubmodule
   refine le_iInf fun v => ((d.inducedMap _).mono (iInf_le _ v)).trans ?_
   have hu := (det_symPowMatrix_ne_zero (D.det v) e).isUnit
   rw [d.split_map_of_invertible (Matrix.mul_nonsing_inv _ hu) (Matrix.nonsing_inv_mul _ hu), hg, hR, hz v]
@@ -51,9 +51,9 @@ private theorem supportFiltration_eval_step_radius_sub (p : K × K) (j : ℕ) :
     (D.supportFiltration.eval2 p).step (D.degree2 - j) = (D.generatedFamily (j + 1)).eval2 p := by
   rw [supportFiltration_eval_step, DataLemmas.stepIndex_totalRadius_sub]
 theorem dim_product_eq_sum_steps {p : K × K} (hp : p ≠ 0) (e : ℕ) :
-    FiniteRankModel.size2 (D.product_le_sections e) = ∑ j ∈ Finset.range e, FiniteRankModel.size2 ((D.supportFiltration.eval2 p).step (D.degree2 - j)) := by
+    FiniteRankModel.size2 (D.sectionSubmodule e) = ∑ j ∈ Finset.range e, FiniteRankModel.size2 ((D.supportFiltration.eval2 p).step (D.degree2 - j)) := by
   simp only [supportFiltration_eval_step_radius_sub, SaturatedFamily.dim_eval_eq_growthRate _ hp, growthRate_generatedFamily, rho2, Nat.add_one_sub_one]
-  rw [Finset.sum_range_sub (fun j => FiniteRankModel.size2 (D.product_le_sections j)), LinearProducts.dim_fin_zero, sub_zero]
+  rw [Finset.sum_range_sub (fun j => FiniteRankModel.size2 (D.sectionSubmodule j)), LinearProducts.dim_fin_zero, sub_zero]
 theorem supportFiltration_degree_eq_sum {p : K × K} (hp : p ≠ 0) : (D.supportFiltration.eval2 p).mean2 = ∑ v, (D.z v).mean2 := by
   have h := (D.supportFiltration_eval_boundedBy hp).state_comparison_of_same_subset
   have h' := D.dim_sections_shift 0
@@ -62,7 +62,7 @@ theorem supportFiltration_degree_eq_sum {p : K × K} (hp : p ≠ 0) : (D.support
   rw [← D.dim_product_eq_sum_steps hp, h', Finset.sum_add_distrib, ← Finset.sum_mul] at h
   simp only [degree2, Nat.cast_sum] at h
   linarith
-theorem sum_dim_product_eq_norm_sq {p : K × K} (hp : p ≠ 0) : ∑ e ∈ Finset.range (2 * D.degree2), FiniteRankModel.size2 (D.product_le_sections (e + 1)) =
+theorem sum_dim_product_eq_norm_sq {p : K × K} (hp : p ≠ 0) : ∑ e ∈ Finset.range (2 * D.degree2), FiniteRankModel.size2 (D.sectionSubmodule (e + 1)) =
     (norm2 (D.supportFiltration.eval2 p) ^ 2 + (2 * D.degree2 + 1) * ∑ v, (D.z v).mean2 + D.degree2 * (D.degree2 + 1) * M.mass2) / 2 := by
   have hI := D.supportFiltration_eval_boundedBy hp
   have h1 :=
@@ -84,7 +84,7 @@ theorem sum_dim_product_eq_norm_sq {p : K × K} (hp : p ≠ 0) : ∑ e ∈ Finse
   ring
 set_option linter.unusedSectionVars false in
 theorem tendsto_familyScore {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) : Tendsto
-    (fun e : ℕ => FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.product_le_sections e) - (e - D.degree2) * 𝔟.growthRate) atTop (𝓝 (D.familyScore 𝔟)) := by
+    (fun e : ℕ => FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.sectionSubmodule e) - (e - D.degree2) * 𝔟.growthRate) atTop (𝓝 (D.familyScore 𝔟)) := by
   have hq : ∑ v, 2 * D.R v = 2 * D.degree2 := by rw [degree2, Finset.mul_sum]
   have hj := 𝔟.tendsto_dim_distinct_jet_constraints D.g D.det D.pairwise_first_rows_independent (fun v => 2 * D.R v) fun v => jetStepSpace (D.z v) (D.R v)
   beta_reduce at hj
@@ -105,7 +105,7 @@ theorem familyScore_le_inner {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegre
   simp only [supportFiltration_eval_step_radius_sub, SaturatedFamily.dim_eval_eq_growthRate _ hp] at h1
   linarith
 private theorem inner_generatedFamily_eq (e : ℕ) {p : K × K} (hp : p ≠ 0) :
-    pairing2 (Filtration2.indicator2 ((D.generatedFamily e).eval2 p)) (D.supportFiltration.eval2 p) = FiniteRankModel.size2 (D.product_le_sections e) - (e - D.degree2) * D.rho2 e := by
+    pairing2 (Filtration2.indicator2 ((D.generatedFamily e).eval2 p)) (D.supportFiltration.eval2 p) = FiniteRankModel.size2 (D.sectionSubmodule e) - (e - D.degree2) * D.rho2 e := by
   have h1 :=
     DataLemmas.gram_indicator_add_eq_dim_sum (D.supportFiltration_eval_boundedBy hp) ((D.generatedFamily e).eval2 p) (n := e + 2 * D.degree2) (by omega)
   rw [Finset.sum_range_add] at h1
@@ -129,7 +129,7 @@ theorem familyScore_generatedFamily_eq_inner (e : ℕ) {p : K × K} (hp : p ≠ 
   rw [D.inner_generatedFamily_eq e hp]
   refine ge_of_tendsto (D.tendsto_familyScore (D.generatedFamily_hasFiniteDegree e)) (eventually_atTop.2 ⟨e, fun n hn => ?_⟩)
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
-  have h1 : D.product_le_shiftSpan e (e + j) ≤ (D.generatedFamily e).b (e + j) ⊓ D.product_le_sections (e + j) :=
+  have h1 : D.shiftSpan e (e + j) ≤ (D.generatedFamily e).b (e + j) ⊓ D.sectionSubmodule (e + j) :=
     le_inf (D.shiftSpan_le_saturatedFamily (by omega)) (D.shiftSpan_le_sections (by omega))
   have h2 := FiniteRankModel.dim_mono h1
   rw [D.dim_shiftSpan] at h2
@@ -140,12 +140,12 @@ theorem familyScore_add_le_join_inf {𝔟 otherFamily4 : SaturatedFamily M} (h :
     D.familyScore 𝔟 + D.familyScore otherFamily4 ≤ D.familyScore (𝔟.join2 otherFamily4) + D.familyScore (𝔟.inf2 otherFamily4) := by
   refine le_of_tendsto_of_tendsto' ((D.tendsto_familyScore h).add (D.tendsto_familyScore h'))
     ((D.tendsto_familyScore (h.join2 h')).add (D.tendsto_familyScore (h.inf2 h'))) fun e => ?_
-  have hm := FiniteRankModel.dim_sup_add_dim_inf (𝔟.b e ⊓ D.product_le_sections e) (otherFamily4.b e ⊓ D.product_le_sections e)
-  have h1 : 𝔟.b e ⊓ D.product_le_sections e ⊔ otherFamily4.b e ⊓ D.product_le_sections e ≤ (𝔟.join2 otherFamily4).b e ⊓ D.product_le_sections e :=
+  have hm := FiniteRankModel.dim_sup_add_dim_inf (𝔟.b e ⊓ D.sectionSubmodule e) (otherFamily4.b e ⊓ D.sectionSubmodule e)
+  have h1 : 𝔟.b e ⊓ D.sectionSubmodule e ⊔ otherFamily4.b e ⊓ D.sectionSubmodule e ≤ (𝔟.join2 otherFamily4).b e ⊓ D.sectionSubmodule e :=
     sup_le (inf_le_inf_right _ (SaturatedFamily.le_iff_pointwise.1 SaturatedFamily.le_join_left2 e))
       (inf_le_inf_right _ (SaturatedFamily.le_iff_pointwise.1 SaturatedFamily.le_join_right e))
-  have h2 : 𝔟.b e ⊓ D.product_le_sections e ⊓ (otherFamily4.b e ⊓ D.product_le_sections e) = (𝔟.inf2 otherFamily4).b e ⊓ D.product_le_sections e := by
-    show _ = 𝔟.b e ⊓ otherFamily4.b e ⊓ D.product_le_sections e
+  have h2 : 𝔟.b e ⊓ D.sectionSubmodule e ⊓ (otherFamily4.b e ⊓ D.sectionSubmodule e) = (𝔟.inf2 otherFamily4).b e ⊓ D.sectionSubmodule e := by
+    show _ = 𝔟.b e ⊓ otherFamily4.b e ⊓ D.sectionSubmodule e
     exact (inf_inf_distrib_right _ _ _).symm
   have hr : ((e : ℝ) - D.degree2) * (𝔟.join2 otherFamily4).growthRate + ((e : ℝ) - D.degree2) * (𝔟.inf2 otherFamily4).growthRate =
       ((e : ℝ) - D.degree2) * 𝔟.growthRate + ((e : ℝ) - D.degree2) * otherFamily4.growthRate := by
@@ -160,9 +160,9 @@ theorem familyScore_le_pushforward {N : FiniteRankModel.{0} K} (d : FiniteRankMo
   rw [hrk, hTotalRadiusEq]
   have hs : d.inducedMap (Fin e) (𝔟.b e) ≤ (𝔟.pushforward2 d).b e :=
     LinearProducts.le_saturation (fun e => d.inducedMap (Fin e) (𝔟.b e)) e
-  have h1 : d.inducedMap _ (𝔟.b e ⊓ D.product_le_sections e) ≤ (𝔟.pushforward2 d).b e ⊓ D'.product_le_sections e :=
+  have h1 : d.inducedMap _ (𝔟.b e ⊓ D.sectionSubmodule e) ≤ (𝔟.pushforward2 d).b e ⊓ D'.sectionSubmodule e :=
     ((d.inducedMap _).mono.map_inf_le _ _).trans (inf_le_inf hs (map_product_le_sections d D D' hg hR hz e))
-  linarith [FiniteRankModel.dim_mono h1, d.rank_split_eq _ (𝔟.b e ⊓ D.product_le_sections e)]
+  linarith [FiniteRankModel.dim_mono h1, d.rank_split_eq _ (𝔟.b e ⊓ D.sectionSubmodule e)]
 omit [Infinite K] in
 private theorem filtrationScore_eq_integral (c : SaturatedFiltration M) :
     Integrable (fun a => D.familyScore (c.step a) - if a < 0 then ∑ v, (D.z v).mean2 else 0) ∧

@@ -1,6 +1,9 @@
 /- Reading edition
-Combines lifting, regularity, row independence and basis hypotheses using a parameter
-estimate and nonvanishing of the empty logarithmic Jacobian determinant.
+Proves `assemble_germ_lift : LiftedRealizationPackage`. The lifting, regularity, row, basis and algebraic-relation inputs are assumed, not proved.
+The proof derives the `weightedSimplex` and rational-value facts, `LinearIndependent` rows, and a `BoundedAlgebraicRelation` with an empty index family.
+It uses `sq_le_base_bound`, `stage_bound_sq_le_parameter`, and `empty_logJacobianDet_ne_zero`, then applies the assumed lifting input.
+Warning: `stage_bound_sq_le_parameter` bounds `elimSizeBound 0 (baseBudget a β)` squared by `towerBudget a β`. The name does not state this.
+Warning: only row linear independence of `derivationEvalMatrix` is used here. No Ackermann bound is stated or proved in this file.
 -/
 
 import P.Vojta.G.GermMatrixTransferInterfaces
@@ -38,11 +41,11 @@ theorem assemble_germ_lift : LiftedRealizationPackage := by
     refine ⟨(hreg F 𝒢' 0 X L).1 _ _ _ (by omega) le_rfl (Nat.le_add_right _ _)
       (hRegAux.1 ℚ F 𝒢 𝒢' ε X L _ (hc k)), 𝒢.z.val (c k), ?_⟩
     rw [Function.comp_apply, (ε.val _ (hc k).1).2, eq_ratCast]
-  have hRowsIndep : LinearIndependent F (𝒢'.importedIteratedJumpAckermannBound (𝒢'.D ∘ ε.e) (ε.j ∘ c)).row := by
+  have hRowsIndep : LinearIndependent F (𝒢'.derivationEvalMatrix (𝒢'.D ∘ ε.e) (ε.j ∘ c)).row := by
     refine hrows F 𝒢' (Fin 𝒢.s) _ ε.e (ε.j ∘ c) ε.e.injective fun k => ?_
     obtain ⟨m, hm⟩ := hT k
     exact ⟨m, by simp [hm, ε.coord]⟩
-  have hRelElim : BoundedAlgebraicRelation (baseBudget a β) (ε.j ∘ c) (ξ ∘ (Fin.elim0 : Fin 0 → σ ⊕ Fin r)) ξ := by
+  have hBoundedRelation : BoundedAlgebraicRelation (baseBudget a β) (ε.j ∘ c) (ξ ∘ (Fin.elim0 : Fin 0 → σ ⊕ Fin r)) ξ := by
     have h : ξ ∘ (Fin.elim0 : Fin 0 → σ ⊕ Fin r) = Fin.elim0 := funext fun i => i.elim0
     rw [h]
     exact halg
@@ -51,6 +54,6 @@ theorem assemble_germ_lift : LiftedRealizationPackage := by
     (stage_bound_sq_le_parameter a β) (hcard.trans (hs.trans (sq_le_base_bound a β)))
     (hLiftAux F 𝒢 𝒢' ε _ X _ 6 he hR) hU (hbasis hreg ℚ F 𝒢 𝒢' ε X _ he hX)
     (by rw [Fintype.card_prod, Fintype.card_fin]; exact hσ.trans (sq_le_base_bound a β)) hy
-    (fun k => k.elim0) (fun i => i.elim0) (empty_logJacobianDet_ne_zero _ _) hRowsIndep hRelElim
+    (fun k => k.elim0) (fun i => i.elim0) (empty_logJacobianDet_ne_zero _ _) hRowsIndep hBoundedRelation
 
 end ArithmeticCore.V.AtlasAssembly.GermBounds.MatrixTransfer

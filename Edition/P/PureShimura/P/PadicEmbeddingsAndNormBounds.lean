@@ -10,7 +10,7 @@ import P.PureShimura.C.ComplexEmbeddingsAndHeightBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -173,4 +173,4 @@ theorem divisor_bound_holds : divisorCountBounds := fun k => ⟨(k ^ k) ^ 2 ^ k,
   rw [one_mul]
   exact (Nat.pow_le_pow_left Nat.lt_two_pow_self k).trans ((pow_right_comm 2 a k).trans_le (Nat.pow_le_pow_left (not_lt.1 e) a))⟩
 
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

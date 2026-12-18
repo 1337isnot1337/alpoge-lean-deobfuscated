@@ -1,7 +1,7 @@
 /- Reading edition
-Grid extension, an auxiliary estimate and a uniform rule bound yield uniform prime selection.
-Given the resulting radical bound above a controlled cutoff, recover the explicit tower in
-rational abc and the logarithmic gap estimate with constants 12 and 78.
+Given the grid, height, lift and reduction hypotheses, obtain uniform prime
+selection. Separate reductions use the cutoff and radical bounds to deduce the
+abc tower of height three at 12n + 90 and the log gap with constants 12 and 78.
 -/
 
 import P.PrimeSelection.L.LiftBoundReductionStatements
@@ -28,7 +28,7 @@ def CutoffBound : Prop := ∀ j : ℕ, 2 ≤ j → AbcCriteria.cutoffAt (enlarge
 
 def PrimeFrameOfLifts : Prop := LiftFamily → PrimeFrameWithPrescribedSizes
 def RuleLiftOfScaleAndFrame : Prop := IntermediateScaleBound → PrimeFrameWithPrescribedSizes → UniformRuleLiftBound explicitGrowth
-def CutoffReduction : Prop := AbcCriteria.SizeBound → HeightBound → CutoffBound
+def CutoffReduction : Prop := AbcCriteria.SizeBound → CutoffPowerBound → CutoffBound
 
 theorem assemble_uniform_bound
     (span : PolynomialElimination.GridExtension PolynomialElimination.gridBound)
@@ -36,7 +36,7 @@ theorem assemble_uniform_bound
     (deriveLengthBound : scaleToLengthReduction) (loc : lengthToSelectionReduction)
     (selectPrimeOfVanishing : AbcCriteria.PrimeSelectionOfNullVanishing)
     {L : ℕ → ℕ → ℕ} (rule : UniformRuleLiftBound L) :
-    AbcCriteria.UniformBound PrimeSelectionBound (enlargeGrowth L) :=
+    AbcCriteria.UniformBound PrimeSelectionVanishing (enlargeGrowth L) :=
   selectPrimeOfVanishing _ (loc span _ (deriveLengthBound hAuxiliaryEstimate L rule))
 
 section

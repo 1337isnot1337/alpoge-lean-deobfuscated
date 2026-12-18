@@ -17,10 +17,10 @@ namespace BasicRelationMemberships
 
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
 
-def iteratedFrobeniusCoeff3 (ι : Type) : WittVector p (JetCoeffIndex K n ι) →+* JetCoeffIndex K n ι :=
-  (iterateFrobenius (JetCoeffIndex K n ι) p (n - 1)).comp WittVector.constantCoeff
+def iteratedFrobeniusCoeff3 (ι : Type) : WittVector p (UniformCoordPolynomial K n ι) →+* UniformCoordPolynomial K n ι :=
+  (iterateFrobenius (UniformCoordPolynomial K n ι) p (n - 1)).comp WittVector.constantCoeff
 
-theorem iteratedFrobeniusCoeff_apply3 {ι : Type} (x : WittVector p (JetCoeffIndex K n ι)) :
+theorem iteratedFrobeniusCoeff_apply3 {ι : Type} (x : WittVector p (UniformCoordPolynomial K n ι)) :
     iteratedFrobeniusCoeff3 p K n ι x = x.coeff 0 ^ p ^ (n - 1) := by
   simp [iteratedFrobeniusCoeff3, iterateFrobenius_def, WittVector.constantCoeff_apply]
 
@@ -45,7 +45,7 @@ theorem map_pull_wittVariables {σ ι : Type} (e : σ → ι) (s : σ) :
   · simp [wittVariables, h]
 
 omit [CharP K p] in
-theorem map_pull_evalWittPolynomial {σ ι α : Type} (e : σ → ι) (x : α → WittVector p (JetCoeffIndex K n σ))
+theorem map_pull_evalWittPolynomial {σ ι α : Type} (e : σ → ι) (x : α → WittVector p (UniformCoordPolynomial K n σ))
     (P : MvPolynomial α (WittVector p K)) :
     WittVector.map (pull p K n e).toRingHom (evalWittPolynomial p K x P) =
       eval₂ (WittVector.map C) (fun l => WittVector.map (pull p K n e).toRingHom (x l)) P := by
@@ -55,7 +55,7 @@ theorem map_pull_evalWittPolynomial {σ ι α : Type} (e : σ → ι) (x : α �
   simp [WittVector.map_coeff, algebraMap_eq]
 
 omit [Fact p.Prime] [CharP K p] in
-theorem relationSpace_mono7 {ι κ : Type} {k₀ k : ℕ} (h : k₀ ≤ k) (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) :
+theorem relationSpace_mono7 {ι κ : Type} {k₀ k : ℕ} (h : k₀ ≤ k) (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) :
     relationSpace p K n k₀ r ≤ relationSpace p K n k r :=
   Submodule.map_mono (inf_le_inf_left _ (restrictSupport_mono K
     (Set.ofPred_subset_ofPred.2 fun _ ha => ha.trans (by exact_mod_cast h))))

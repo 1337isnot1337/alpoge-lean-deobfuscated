@@ -1,7 +1,11 @@
 /- Reading edition
-Combines certificate search, Jacobian chart covers and encoding bounds to derive effective
-atlas and height bounds from computable bounds, then deduces an imported Bombieri–Lang
-type statement from chart heights.
+Assumes `hW : EffectiveHeights.ComputableHeightAndCountBounds`. It proves
+`effective_atlas_and_height_bounds`, namely `CertificateSearchTotal` and
+`EffectiveAtlasAndHeightBounds h` for every `h`, by assembling imported certificate, Jacobian-
+chart, encoding, valuation-cover, pluriform and divisorial-regularity, and growth results
+through `certificate_totality_and_bounds`. It then proves `bombieri_lang_of_computable_bounds :
+ImportedBombieriLang` by applying `bombieri_lang_of_chart_height` to the chart-height component
+of that result.
 -/
 
 import P.Vojta.C.ChartCoverFromCertificate

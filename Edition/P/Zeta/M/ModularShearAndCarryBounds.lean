@@ -1,7 +1,9 @@
 /- Reading edition
 Constructs bijective digit-compression and modular-shear equivalences on residue product
 spaces, verifies integer-lift reduction identities, and bounds the carry-mismatch
-probability when adding residue-valued random variables.
+probability when adding residue-valued random variables. One name misleads:
+nondegenerate_update_unimodular shows the shear update preserves uniformity and involves
+no unimodular matrix.
 -/
 
 module
@@ -96,11 +98,11 @@ theorem prob_integer_lift_add_ne_le {O D : Type} [CommRing O] [Fintype D] [Decid
     {Y : SampleDomain → (α : σ) → ResidueVector D (N α)} {X' : SampleDomain → (α : σ) → ResidueVector D (q α)} (h : Uniform2 (pair2 Y X')) (α : σ) :
     prob (fun o => lift2 b (fun j => Y o α j + (((X' o α j).val : ℕ) : ZMod (N α))) ≠ lift2 b (Y o α) + lift2 b (X' o α)) ≤
       Fintype.card D * q α / N α := by
-  obtain ⟨hYNondeg, -, hPairIndep4⟩ := nondegenerate_pair_iff.1 h
-  have hYCoordNondeg : Uniform2 fun o => Y o α := ((nondegenerate_family_iff (E := fun α o => Y o α)).1 hYNondeg).1 α
+  obtain ⟨hYUniform, -, hPairIndep4⟩ := nondegenerate_pair_iff.1 h
+  have hYCoordUniform : Uniform2 fun o => Y o α := ((nondegenerate_family_iff (E := fun α o => Y o α)).1 hYUniform).1 α
   have hIndepCoord : AuxiliaryTheory.PrimeCoordinates.Indep (fun o => Y o α) (fun o => lift2 b (X' o α)) :=
     hPairIndep4.mono (fun o o' e => congrFun e α) fun o o' e => by rw [e]
-  have hw := ZeroEstimates.Field.prob_integerLift_shift_ne_le b hYCoordNondeg hIndepCoord (B := q α) fun o => max_coord_abs_integer_lift_le2 b (X' o α)
+  have hw := ZeroEstimates.Field.prob_integerLift_shift_ne_le b hYCoordUniform hIndepCoord (B := q α) fun o => max_coord_abs_integer_lift_le2 b (X' o α)
   have e : ∀ o, shiftByElement b (Y o α) (lift2 b (X' o α)) = fun j => Y o α j + (((X' o α j).val : ℕ) : ZMod (N α)) := by
     intro o
     funext j

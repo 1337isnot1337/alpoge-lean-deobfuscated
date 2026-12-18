@@ -133,7 +133,7 @@ theorem uniformizer5 (hC : FunctionFieldInputs) (X : Frame L K) (P Q : Place5 L 
   have hTailNegOneQ : Q.OrderAtLeast3 (-1) t := by
     rw [ht]
     exact Q.bounded_sub8 hM hC.dualSpan (Or.inr (le_of_eq hxQ.symm)) (Q.bounded_mono232 (by norm_num) (Q.ordGe_zero_algebraMap hC.valZero _))
-  have hD0 : ∀ R', 0 ≤ (isBetweenAt_of_affine L t + Finsupp.single Q 1 : Divisor2 L K) R' := by
+  have hD0 : ∀ R', 0 ≤ (principalDivisor L t + Finsupp.single Q 1 : Divisor2 L K) R' := by
     intro R'
     rw [Finsupp.add_apply, principal_divisor_apply2 hC.finiteSupport2 hTNeZero, Finsupp.single_apply]
     by_cases h : R' = Q

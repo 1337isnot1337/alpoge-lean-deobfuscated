@@ -1,7 +1,7 @@
 /- Reading edition
-Builds the residue subfield induced by a valuation extension and shows that algebraic
-independence of residues implies independence upstairs, deriving that Gauss coordinates
-form a transcendence basis with integral residues.
+Restrict a Gauss valuation on F to an intermediate field E of finite
+transcendence degree. Lift independent residue coordinates to find a
+transcendence basis of E for which the restriction is again Gauss.
 -/
 
 module

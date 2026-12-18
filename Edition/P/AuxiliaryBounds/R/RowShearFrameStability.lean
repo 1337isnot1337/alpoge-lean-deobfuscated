@@ -102,19 +102,19 @@ theorem fibre_norm_sq_perturbation_bound (hij : i ≠ j) (hT : 1 ≤ T) (hn : n 
     (N' : Finset (OnePoint (ZMod p))) (w : OnePoint (ZMod p)) (u : W.M.F) (hu : norm2 u ≤ 2 * scale12 * T) :
     norm2 (Cone.hEval6 N' (Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E i j)) w u)) ^ 2 ≤
       norm2 (Cone.hEval6 N' (Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E'' i j)) w u)) ^ 2 +
-        16 * N'.card ^ 2 * scale12 ^ 2 * T ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card I * τ) (3 * T ^ 2) := by
+        16 * N'.card ^ 2 * scale12 ^ 2 * T ^ 2 * entropyScale (8 * Fintype.card I * τ) (3 * T ^ 2) := by
   set ε := 8 * (Fintype.card I : ℝ) * τ with hε
-  set φ := conditionalEntropy_le_error_bound ε (3 * T ^ 2) with hφ
+  set φ := entropyScale ε (3 * T ^ 2) with hφ
   have hε0 : 0 ≤ ε := by positivity
   have hPhiNonneg : 0 ≤ φ := Real.sqrt_nonneg _
   have hTNonneg : 0 ≤ T := by linarith
   have hBZeroLe : ∀ α, ∀ μ ∈ AuxiliaryTheory.CoordinateModels.admissibleInterval p, b α 0 μ ≤ scale12.toNNReal := fun α μ _ => by
     rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hScaleNonneg9]; exact hLowerBound17 α 0 μ
-  have hSqrtCardMulLeTPhi : √(Fintype.card I : ℝ) * conditionalEntropy_le_error_bound ε (n * Real.log p) ≤ T * φ := by
+  have hSqrtCardMulLeTPhi : √(Fintype.card I : ℝ) * entropyScale ε (n * Real.log p) ≤ T * φ := by
     have h1 : √(Fintype.card I : ℝ) ≤ T := by
       rw [Real.sqrt_le_left hTNonneg]; nlinarith
-    have h2 : conditionalEntropy_le_error_bound ε (n * Real.log p) ≤ φ := by
-      simp only [hφ, conditionalEntropy_le_error_bound]
+    have h2 : entropyScale ε (n * Real.log p) ≤ φ := by
+      simp only [hφ, entropyScale]
       apply Real.sqrt_le_sqrt
       have : (n : ℝ) * Real.log p ≤ 3 * T ^ 2 := by nlinarith
       nlinarith

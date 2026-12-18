@@ -1,7 +1,7 @@
 /- Reading edition
-Relates weighted indices to slot degree sums and stage thresholds, then combines
-filtration closure facts and numerical inequalities to prove the active key bound
-reduction for Witt coordinate estimates.
+Reduce the two Witt coordinate bounds to estimates on directional
+segments and active keys. Compare the weighted index with
+sums of slot degrees to control the filtration at each stage.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions
@@ -11,7 +11,7 @@ import P.Arithmetic.W.WittStageCoefficientBoundReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 

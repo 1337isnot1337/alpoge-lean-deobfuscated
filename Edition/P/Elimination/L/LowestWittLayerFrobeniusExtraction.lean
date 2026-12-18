@@ -1,6 +1,6 @@
 /- Reading edition
-Expands ordinary translations and reduces exponents modulo pᵐ to extract a nonzero
-homogeneous Frobenius lift from a derivative of a lowest-layer Witt polynomial.
+For nonzero level-zero G of exact weight γ, choose a maximal residue β modulo p^m of weight ≤ r.
+Its β derivative is a Witt Frobenius substitution of a nonzero homogeneous form of degree ≤ γ.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly
@@ -36,8 +36,8 @@ theorem witt_addition_eq_ordinary_of_lowest {G : CoordPolynomial K dep} (hG : G 
   suffices e : (wittAdditionPullback p dep K).comp (rename Subtype.val) = ordinaryAdditionPullback.comp (rename Subtype.val) from
     DFunLike.congr_fun e G'
   refine algHom_ext fun v => ?_
-  obtain ⟨v, hWitness⟩ := v
-  have hv' : v.1.2 = 0 := hWitness
+  obtain ⟨v, hLevelZero⟩ := v
+  have hv' : v.1.2 = 0 := hLevelZero
   have hu := AdditionPullback.witt_variable_coeff_of_lt (p := p) (K := K) v
   have hu' := AdditionPullback.witt_variable_coeff_of_lt (p := p) (K := CoordPolynomial K dep) v
   rw [hv'] at hu hu'
@@ -100,15 +100,15 @@ theorem coeff_mul_of_dvd_support {σ A : Type} [CommSemiring A] {q : ℕ} {β : 
     (P Q : MvPolynomial σ A) (hQ : ∀ k ∈ Q.support, ∀ v, q ∣ k v) : (P * Q).coeff β = P.coeff β * Q.coeff 0 := by
   classical
   rw [coeff_mul, Finset.sum_eq_single (β, 0)]
-  · rintro ⟨j, k⟩ hjk hNonzero
+  · rintro ⟨j, k⟩ hjk hPairNe
     have hjk : j + k = β := by simpa using hjk
     by_cases hk : k = 0
     · subst hk
-      exact absurd (by simpa using hjk) hNonzero
+      exact absurd (by simpa using hjk) hPairNe
     by_cases hc : Q.coeff k = 0
     · rw [hc, mul_zero]
-    obtain ⟨v, hWitness⟩ := Finsupp.ne_iff.1 hk
-    have h1 := Nat.le_of_dvd (Nat.pos_of_ne_zero hWitness) (hQ k (MvPolynomial.mem_support_iff.2 hc) v)
+    obtain ⟨v, hCoordNeZero⟩ := Finsupp.ne_iff.1 hk
+    have h1 := Nat.le_of_dvd (Nat.pos_of_ne_zero hCoordNeZero) (hQ k (MvPolynomial.mem_support_iff.2 hc) v)
     have h2 : k v ≤ β v := by rw [← hjk]; simp
     exact absurd (hβ v) (by omega)
   · intro h
@@ -147,7 +147,7 @@ theorem addition_coeff_mod_pow [Finite ι] [CharP K p] {m : ℕ} {β : WittMulti
     (a : WittMultiIndex dep) (c : K) :
     (ordinaryAdditionPullback (monomial a c)).coeff β =
       (ordinaryAdditionPullback (monomial (indexMod (p ^ m) a) (1 : K))).coeff β * monomial (a - indexMod (p ^ m) a) c := by
-  obtain ⟨b, hb⟩ := PolynomialElimination.exists_up_of_ne_zero (f := id) (e := fun _ => p ^ m) (b := a - indexMod (p ^ m) a)
+  obtain ⟨b, hb⟩ := PolynomialElimination.exists_up_of_support_and_dvd (f := id) (e := fun _ => p ^ m) (b := a - indexMod (p ^ m) a)
     Function.injective_id (fun w hw => absurd ⟨w, rfl⟩ hw) fun v => by
       simp only [id, tsub_apply, indexMod, mapRange_apply]
       exact Nat.dvd_sub_mod _
@@ -191,31 +191,31 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
     have hc : H.coeff (a₀ - β) = G.coeff a₀ := by
       rw [hHDef, coeff_sum, Finset.sum_eq_single a₀]
       · exact (coeff_monomial _ _ _).trans (ite_eq_left rfl)
-      · intro a ha hNonzero
-        refine (coeff_monomial _ _ _).trans (ite_eq_right fun he => hNonzero ?_)
+      · intro a ha haNeBase
+        refine (coeff_monomial _ _ _).trans (ite_eq_right fun he => haNeBase ?_)
         rw [← tsub_add_cancel_of_le (hBetaLePreimage (Finset.mem_filter.1 ha).2), he,
             tsub_add_cancel_of_le (hBetaLePreimage hImageAZeroEqBeta)]
       · exact fun h => absurd (Finset.mem_filter.2 ⟨ha₀, hImageAZeroEqBeta⟩) h
     exact fun h => MvPolynomial.mem_support_iff.1 ha₀ (by rw [← hc, h]; simp)
   have h0 : ∀ l, 1 ≤ constantDepth r (m + 1) l := fun _ => Nat.le_add_left 1 m
   have hFrobeniusLiftX : ∀ l, wittFrobeniusSubstitution p (constantDepth r (m + 1)) K (X l) =
-      X (PolynomialElimination.map_const_bot h0 l) ^ (fun l => p ^ (constantDepth r (m + 1) l - 1)) l := fun l => by
+      X (PolynomialElimination.baseCoord h0 l) ^ (fun l => p ^ (constantDepth r (m + 1) l - 1)) l := fun l => by
     rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p :=
-        p) (PolynomialElimination.map_const_bot h0 l)]
+        p) (PolynomialElimination.baseCoord h0 l)]
     rfl
   obtain ⟨h, hh, hsupp⟩ := PolynomialElimination.exists_preimage_of_support_in_range hFrobeniusLiftX (R := H) fun b hb => by
-    obtain ⟨a, ha, hBetaLe9, rfl⟩ := hHs b hb
-    refine PolynomialElimination.exists_up_of_ne_zero (fun l l' hl => congrArg (fun w : CoordIndex (constantDepth r (m + 1)) => w.1.1) hl)
+    obtain ⟨a, ha, hIndexModEq, rfl⟩ := hHs b hb
+    refine PolynomialElimination.exists_up_of_support_and_dvd (fun l l' hl => congrArg (fun w : CoordIndex (constantDepth r (m + 1)) => w.1.1) hl)
       (fun w hw => ?_) fun l => ?_
     · have hw0 : w.1.2 ≠ 0 := fun h => hw ⟨w.1.1, Subtype.ext (Prod.ext rfl h.symm)⟩
       rw [tsub_apply, hOffZeroLevelVanish a ha w hw0, zero_tsub]
-    · rw [tsub_apply, ← hBetaLe9]
+    · rw [tsub_apply, ← hIndexModEq]
       simp only [constantDepth, Nat.add_sub_cancel, indexMod, mapRange_apply]
       exact Nat.dvd_sub_mod _
   have hHSupportIndexWeight : ∀ b ∈ H.support, indexWeight p 1 b = γ - indexWeight p 1 β := fun b hb => by
-    obtain ⟨a, ha, hBetaLe9, rfl⟩ := hHs b hb
+    obtain ⟨a, ha, hIndexModEq, rfl⟩ := hHs b hb
     have e : indexWeight p 1 a = indexWeight p 1 (a - β) + indexWeight p 1 β := by
-      conv_lhs => rw [← tsub_add_cancel_of_le (hBetaLePreimage hBetaLe9)]
+      conv_lhs => rw [← tsub_add_cancel_of_le (hBetaLePreimage hIndexModEq)]
       exact map_add _ _ _
     have := mem_exactWeight_iff.1 hγ a ha
     linarith
@@ -228,21 +228,21 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
   obtain ⟨a₁, ha₁⟩ := support_nonempty.2 hNonzero
   refine ⟨β, h, Finsupp.weight (1 : Fin r → ℕ) a₁, ?_, hNonzero, fun b hb => ?_, ?_, hh.trans hD.symm⟩
   ·
-    have hBetaSupportLevelZero : ∀ v ∈ β.support, v.1.2 = 0 := fun v hWitness => by_contra fun h =>
-      Finsupp.mem_support_iff.1 hWitness (Nat.eq_zero_of_le_zero ((hBetaLePreimage hImageAZeroEqBeta v).trans
+    have hBetaSupportLevelZero : ∀ v ∈ β.support, v.1.2 = 0 := fun v hvBetaSupport => by_contra fun h =>
+      Finsupp.mem_support_iff.1 hvBetaSupport (Nat.eq_zero_of_le_zero ((hBetaLePreimage hImageAZeroEqBeta v).trans
           (hOffZeroLevelVanish a₀ ha₀ v h).le))
-    have hBetaTermLeOne : ∀ v ∈ β.support, (β v : ℝ) * ((1 : Fin r → ℝ) v.1.1 * coordWeight p v) ≤ 1 := fun v hWitness => by
+    have hBetaTermLeOne : ∀ v ∈ β.support, (β v : ℝ) * ((1 : Fin r → ℝ) v.1.1 * coordWeight p v) ≤ 1 := fun v hvBetaSupport => by
       have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
       have hle : (β v : ℝ) * p ≤ (p : ℝ) ^ (m + 1) := by
         rw [pow_succ]
         exact_mod_cast Nat.mul_le_mul_right p (hBetaLtPow v).le
-      simp only [Pi.one_apply, one_mul, coordWeight, hBetaSupportLevelZero v hWitness, zero_add, pow_one, constantDepth]
+      simp only [Pi.one_apply, one_mul, coordWeight, hBetaSupportLevelZero v hvBetaSupport, zero_add, pow_one, constantDepth]
       rw [← mul_div_assoc, div_le_one (by positivity)]
       exact hle
     have hcard : β.support.card ≤ r := by
       refine (Finset.card_le_card_of_injOn (fun v => v.1.1) (t := Finset.univ) (fun _ _ => Finset.mem_coe.2
-        (Finset.mem_univ _)) fun v hWitness v' hv' he => Subtype.ext (Prod.ext he ?_)).trans (by simp)
-      rw [hBetaSupportLevelZero v (Finset.mem_coe.1 hWitness), hBetaSupportLevelZero v' (Finset.mem_coe.1 hv')]
+        (Finset.mem_univ _)) fun v hvBetaSupport v' hv' he => Subtype.ext (Prod.ext he ?_)).trans (by simp)
+      rw [hBetaSupportLevelZero v (Finset.mem_coe.1 hvBetaSupport), hBetaSupportLevelZero v' (Finset.mem_coe.1 hv')]
     calc indexWeight p 1 β = ∑ v ∈ β.support, (β v : ℝ) * ((1 : Fin r → ℝ) v.1.1 * coordWeight p v) := by
           rw [indexWeight, Finsupp.weight_apply, Finsupp.sum]
           exact Finset.sum_congr rfl fun v _ => nsmul_eq_mul _ _

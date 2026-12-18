@@ -30,7 +30,7 @@ theorem matrix_degree_of_local_det_bounds {L K : Type} [Field L] [NumberField L]
     {m n : ℕ} {h : ℝ} {s : Fin n → K} (hs : IsSectionBasis d m s) (H : ∀ (γ : InfinitePlace L → Matrix (Fin n) (Fin n) L)
       (γ' : FinitePlace L → Matrix (Fin n) (Fin n) L),
       (∀ v, (γ v).det ≠ 0 ∧ ∀ i σ, InfinitePlace.mk σ = v → embeddingMass σ m (∑ j, γ v i j • s j) t ≤ 1) →
-      (∀ v, (γ' v).det ≠ 0 ∧ ∀ i, IsLocallyIntegralLogForm d (forall_mem_countable v) m (∑ j, γ' v i j • s j)) →
+      (∀ v, (γ' v).det ≠ 0 ∧ ∀ i, IsLocallyIntegralLogForm d (placeValuationSubring v) m (∑ j, γ' v i j • s j)) →
       {v : FinitePlace L | v (γ' v).det ≠ 1}.Finite → ∑ v : InfinitePlace L, v.mult * Real.log (v (γ v).det) +
         ∑ᶠ v : FinitePlace L, Real.log (v (γ' v).det) ≤ h) : HasAdelicDeterminantBound d t m h := by
   intro n' s' γ γ' hs' h1 h2 h3

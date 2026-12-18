@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.EffectiveHeightBounds.Y
 open MvPolynomial IntermediateField Set GT UniformBounds2 Module NumberField ArithmeticCore.HeightTransfer2
-theorem exceptional_or_coordinate_height_bound (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (sub : GeneralTypeStableUnderBaseChange) (V : CertificateWiring.generalTypeRatiosGenerate) {G : ℕ → ℕ} (mono : Monotone G) (Lv : ArithmeticCore.ProjectiveHeights2.importedProjectiveLevelWith G)
+theorem exceptional_or_coordinate_height_bound (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (sub : GeneralTypeStableUnderBaseChange) (V : CertificateWiring.generalTypeRatiosGenerate) {G : ℕ → ℕ} (mono : Monotone G) (Lv : ArithmeticCore.ProjectiveHeights2.importedProjectiveLevelWith G)
     {g m M n : ℕ} (l : 2 ^ 2 ^ (g + 12) ≤ m) {K : Type} [Field K] [CharZero K] (hMLe25 : M ≤ g) (x : Fin M → K) (T : Fin n → Fin M)
     (top : adjoin ℚ (range x) = ⊤) (tb : IsTranscendenceBasis ℚ (x ∘ T)) (sz : ∀ b, EffectiveAlgebra.Vojta.AlgOfSize2 g (x ∘ T) (x b)) (gt : GeneralType2 ℚ K)
     (F : Type) [Field F] [NumberField F] (y : Fin M → F) (dg : finrank ℚ F ≤ g) (hDiscLe6 : (discr F).natAbs ≤ g) (sp : BoundContext.defectIdeal ℚ x ≤ BoundContext.defectIdeal ℚ y) :
@@ -19,7 +19,7 @@ theorem exceptional_or_coordinate_height_bound (left_supplement_of_base : Analyt
   have hnLeM : n ≤ M := by simpa using Fintype.card_le_of_injective T tb.1.injective.of_comp
   have l' : 2 ^ 2 ^ (n + 12) ≤ m := (Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (Nat.add_le_add_right (hnLeM.trans hMLe25) 12))).trans l
   have m0 : 0 < m := (Nat.two_pow_pos _).trans_le l
-  obtain ⟨D, hD, f, r, ind⟩ := exists_regular_independent_ratios left_supplement_of_base sub V tb gt l'
+  obtain ⟨D, hD, f, r, ind⟩ := exists_regular_independent_ratios hDualDerivations sub V tb gt l'
   clear l l'
   obtain ⟨B, hB⟩ := exists_basis_eq_derivations hD
   let X : ImportedHeightTransferSite M :=
@@ -33,7 +33,7 @@ theorem exceptional_or_coordinate_height_bound (left_supplement_of_base : Analyt
     · exact exceptional_mono2 (sz b) (by omega)
   have sec : ∀ i, X.CoordinateDomination (fun _ : Fin 1 => 1) m 0 (f i) := fun i O b hPlace _ _ => by
     obtain ⟨-, hCoordSpec, w, -, h⟩ := hPlace
-    obtain ⟨u, p, q, c⟩ := exists_unit_coords_regular_quotient (r i).2 (r i).1 m0 (valuation_condition_of_residue_rank dvr_of_transcendence_center gt.1 (r := n - 1) w tb (by omega) hCoordSpec h)
+    obtain ⟨u, p, q, c⟩ := exists_unit_coords_regular_quotient (r i).2 (r i).1 m0 (valuation_condition_of_residue_rank hAdaptedBasisProps gt.1 (r := n - 1) w tb (by omega) hCoordSpec h)
     have e : X.determinantValue u = BoundContext.logJacobianDet2 D u := (Matrix.det_transpose _).symm.trans (congrArg Matrix.det (Matrix.ext fun i j => by
       show B i (u j) / u j = D i (u j) / u j
       rw [hB]))
@@ -54,7 +54,7 @@ theorem exceptional_or_coordinate_height_bound (left_supplement_of_base : Analyt
     refine mul_le_mul_of_nonneg_right (Nat.cast_le.2 (mono (Nat.add_le_add_left dg _))) (add_nonneg zero_le_one ?_)
     rw [Real.log_abs]
     exact Real.log_intCast_nonneg _
-theorem specialization_height_dichotomy (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) : UniformPoints2.Y.HeightDichotomyFromRecursion := fun V Lv =>
+theorem specialization_height_dichotomy (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) : UniformPoints2.Y.HeightDichotomyFromRecursion := fun V Lv =>
   ⟨fun g => ack 19 (2 ^ 2 ^ (g + 12) + (g + 1) + g + 5) * (g + 1), bound, fun _ _ _ _ _ hMLe25 _ x T top tb sz gt F _ _ y dg hDiscLe6 sp =>
-    exceptional_or_coordinate_height_bound left_supplement_of_base dvr_of_transcendence_center sub V (G := fun g => ack 19 (g + 5)) (fun _ _ h => ack_mono_right 19 (Nat.add_le_add_right h 5)) Lv le_rfl hMLe25 x T top tb sz gt F y dg hDiscLe6 sp⟩
+    exceptional_or_coordinate_height_bound hDualDerivations hAdaptedBasisProps sub V (G := fun g => ack 19 (g + 5)) (fun _ _ h => ack_mono_right 19 (Nat.add_le_add_right h 5)) Lv le_rfl hMLe25 x T top tb sz gt F y dg hDiscLe6 sp⟩
 end UniformPoints2.EffectiveHeightBounds.Y

@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.ModPFrobenius.P
 open PureShimura2.MatrixGroup Matrix
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
-open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion queryKey criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion queryKey ratMatrixToComplex)
 
 variable {P Q : ℕ → ValuationSubring ℂ → Prop}
 theorem and_of (h : ForAlmostAllPrimes P) (k : ForAlmostAllPrimes Q) : ForAlmostAllPrimes fun p V => P p V ∧ Q p V := by

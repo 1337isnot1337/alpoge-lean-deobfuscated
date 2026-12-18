@@ -1,6 +1,11 @@
 /- Reading edition
-Derives two conditional bounds from an explicit constant hypothesis, using separate
-auxiliary assumptions for the binary and unary bound functions.
+Derives unit equation height bounds and zero-sum radical bounds from a uniform zero-sum
+radical bound. The first result also assumes unit equation, single term, form height, and
+list height inputs. The second assumes primitive integer and primitive pair inputs. The
+names `binary_bound_of_explicit_constant` and `unary_bound_of_explicit_constant` do not
+state those conclusions. The name `hANonneg21` holds a component of the form height input
+in the first proof and nonnegativity of `A` in the second. The name `hDataZ` holds the
+primitive integer input.
 -/
 
 module
@@ -14,10 +19,10 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
 theorem binary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN : UniformZeroSumRadicalBound A) (hU : UnitEquationHeightRadicalReduction)
-    (h1 : SingleTermUnitEquationHeightBound) (hB : FormHeightAndSupNormLowerBounds) (hDiscrBound8 : listHeightAndLogBounds) : UnitEquationHeightBounds (unitEquationBoundConstant A) := by
-  intro n d K _ _ hd T a x hx hsum hSubsumNeZero2
+    (h1 : SingleTermUnitEquationHeightBound) (hB : FormHeightAndSupNormLowerBounds) (hListHeightBounds : listHeightAndLogBounds) : UnitEquationHeightBounds (unitEquationBoundConstant A) := by
+  intro n d K _ _ hd T a x hx hsum hSubsumNeZero
   obtain ⟨hANonneg21, hAD⟩ := hB.1 K n a
-  obtain ⟨_, _, hADBound, _⟩ := hDiscrBound8 K n 0 (fun _ => 0) T
+  obtain ⟨_, _, hADBound, _⟩ := hListHeightBounds K n 0 (fun _ => 0) T
   have hD0 : 0 ≤ Real.log |(discr K : ℝ)| := by simp only [formHeightWithDiscriminant] at hAD; linarith
   have hOneLeDeg : (1 : ℝ) ≤ Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hcast : (unitEquationBoundConstant A n d : ℝ) =
@@ -27,7 +32,7 @@ theorem binary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN 
   have hANonneg2 : (0 : ℝ) ≤ A n d 0 := Nat.cast_nonneg _
   have hChooseNonneg : (0 : ℝ) ≤ n.choose 2 := Nat.cast_nonneg _
   have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  match n, a, x, hx, hsum, hSubsumNeZero2, hANonneg21, hAD, hcast, hANonneg2, hChooseNonneg, hNNonneg with
+  match n, a, x, hx, hsum, hSubsumNeZero, hANonneg21, hAD, hcast, hANonneg2, hChooseNonneg, hNNonneg with
   | 0, a, x, _, hsum, _, _, _, _, _, _, _ => simp at hsum
   | 1, a, x, _, hsum, _, hANonneg21, _, _, hANonneg2, hChooseNonneg, hNNonneg =>
     have hBase := h1 K a x (by simpa using hsum)
@@ -36,8 +41,8 @@ theorem binary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN 
       push_cast; nlinarith
     have := mul_le_mul_of_nonneg_right hOneLeConst (by positivity : (0 : ℝ) ≤ 1 + formHeight2 a + Real.log |(discr K : ℝ)| + Real.log (placesNormProduct T))
     nlinarith
-  | m + 2, a, x, hx, hsum, hSubsumNeZero2, hANonneg21, _, _, hANonneg2, hChooseNonneg, hNNonneg =>
-    obtain ⟨witnessN, hN1, hNBound2⟩ := hU K (m + 2) T a x hx hsum hSubsumNeZero2
+  | m + 2, a, x, hx, hsum, hSubsumNeZero, hANonneg21, _, _, hANonneg2, hChooseNonneg, hNNonneg =>
+    obtain ⟨witnessN, hN1, hNBound⟩ := hU K (m + 2) T a x hx hsum hSubsumNeZero
     have hs : ∑ i, augmentedUnitEquation a x i = 0 := by
       rw [Fin.sum_univ_succ]; simp only [augmentedUnitEquation, Fin.cons_zero, Fin.cons_succ]; rw [hsum]; ring
     have key := hN (m + 2) d 0 (by omega) K hd (augmentedUnitEquation a x) hs witnessN
@@ -62,19 +67,19 @@ theorem binary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN 
 
 theorem unary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN : UniformZeroSumRadicalBound A) (hDataZ : PrimitiveIntegerHeightRadicalBounds)
     (h2 : PrimitivePairAndDiscriminantFacts) : ZeroSumRadicalBounds (integerRadicalBoundConstant A) := by
-  intro n a hsum hgcd hSubsumNeZero2 i
+  intro n a hsum hgcd hSubsumNeZero i
   have hOneLePow : ∀ m : ℕ, (1 : ℝ) ≤ 2 * (primeRadical m : ℝ) → (1 : ℝ) ≤ (2 * (primeRadical m : ℝ)) ^ integerRadicalBoundConstant A n :=
     fun m h => one_le_pow₀ h
-  match n, a, hsum, hgcd, hSubsumNeZero2, i with
+  match n, a, hsum, hgcd, hSubsumNeZero, i with
   | 0, a, hsum, hgcd, _, _ =>
     exfalso
     have h0 : a 0 = 0 := by simpa using hsum
     have : Finset.univ.gcd a = 0 := Finset.gcd_eq_zero_iff.mpr (by intro j _; fin_cases j; exact h0)
     rw [this] at hgcd; exact zero_ne_one hgcd
-  | 1, a, hsum, hgcd, hSubsumNeZero2, i =>
+  | 1, a, hsum, hgcd, hSubsumNeZero, i =>
     have hNonzero : ∀ j, a j ≠ 0 := by
       intro j hj
-      have := hSubsumNeZero2 {j} (Finset.singleton_nonempty j) (by
+      have := hSubsumNeZero {j} (Finset.singleton_nonempty j) (by
         intro h; have := congrArg Finset.card h; simp at this)
       simp [hj] at this
     obtain ⟨_, hR, _⟩ := hDataZ 1 a hgcd hNonzero
@@ -83,17 +88,17 @@ theorem unary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN :
     have : |(a i : ℝ)| = 1 := by exact_mod_cast hi
     rw [this]
     exact hOneLePow _ (by linarith)
-  | m + 2, a, hsum, hgcd, hSubsumNeZero2, i =>
+  | m + 2, a, hsum, hgcd, hSubsumNeZero, i =>
     have hNonzero : ∀ j, a j ≠ 0 := by
       intro j hj
-      have := hSubsumNeZero2 {j} (Finset.singleton_nonempty j) (by
+      have := hSubsumNeZero {j} (Finset.singleton_nonempty j) (by
         intro h; have := congrArg Finset.card h; simp at this)
       simp [hj] at this
     obtain ⟨hH, hU, hR, hle⟩ := hDataZ (m + 2) a hgcd hNonzero
     have hSumCast : ∑ j, (a j : ℚ) = 0 := by exact_mod_cast hsum
     have hNondeg : NoVanishingSubsum (fun j => (a j : ℚ)) := by
       intro I hI hIProp h
-      apply hSubsumNeZero2 I hI hIProp
+      apply hSubsumNeZero I hI hIProp
       simp only at h
       exact_mod_cast h
     have key := hN (m + 2) 1 0 (by omega) ℚ (Module.finrank_self ℚ) (fun j => (a j : ℚ)) hSumCast hNondeg

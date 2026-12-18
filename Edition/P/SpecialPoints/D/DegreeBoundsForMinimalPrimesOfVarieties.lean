@@ -17,22 +17,22 @@ variable {k σ κ : Type} [Field k] [Fintype σ] [Fintype κ] {d e h R a b j x :
 def ex (μ : σ → Fin (d + 1)) : σ →₀ ℕ := Finsupp.equivFunOnFinite.symm fun i => μ i
 theorem exponentMap_injective : Injective (ex (σ := σ) (d := d)) := fun _ _ e => funext fun i => Fin.ext (DFunLike.congr_fun e i)
 variable (d) in
-def right_base_of_compatible_forms : ((σ → Fin (d + 1)) → k) →ₗ[k] MvPolynomial σ k := Fintype.linearCombination k fun μ => monomial (ex μ) 1
-theorem coeff_boxPoly (c : (σ → Fin (d + 1)) → k) (m : σ →₀ ℕ) : (right_base_of_compatible_forms d c).coeff m = ∑ μ, if ex μ = m then c μ else 0 := by
-  simp [right_base_of_compatible_forms, Fintype.linearCombination_apply, coeff_sum, coeff_monomial]
-theorem coeff_boxPoly_exponent (c : (σ → Fin (d + 1)) → k) (μ) : (right_base_of_compatible_forms d c).coeff (ex μ) = c μ := by simp [coeff_boxPoly, exponentMap_injective.eq_iff]
-theorem exponent_or_coeff_boxPoly_zero (c : (σ → Fin (d + 1)) → k) (m) : (∃ μ, ex (d := d) μ = m) ∨ ((¬ ∃ μ, ex (d := d) μ = m) ∧ (right_base_of_compatible_forms d c).coeff m = 0) :=
+def polyOfCoeffs : ((σ → Fin (d + 1)) → k) →ₗ[k] MvPolynomial σ k := Fintype.linearCombination k fun μ => monomial (ex μ) 1
+theorem coeff_boxPoly (c : (σ → Fin (d + 1)) → k) (m : σ →₀ ℕ) : (polyOfCoeffs d c).coeff m = ∑ μ, if ex μ = m then c μ else 0 := by
+  simp [polyOfCoeffs, Fintype.linearCombination_apply, coeff_sum, coeff_monomial]
+theorem coeff_boxPoly_exponent (c : (σ → Fin (d + 1)) → k) (μ) : (polyOfCoeffs d c).coeff (ex μ) = c μ := by simp [coeff_boxPoly, exponentMap_injective.eq_iff]
+theorem exponent_or_coeff_boxPoly_zero (c : (σ → Fin (d + 1)) → k) (m) : (∃ μ, ex (d := d) μ = m) ∨ ((¬ ∃ μ, ex (d := d) μ = m) ∧ (polyOfCoeffs d c).coeff m = 0) :=
   (em _).imp_right fun n => ⟨n, (coeff_boxPoly c m).trans (Finset.sum_eq_zero fun μ _ => if_neg fun e => n ⟨μ, e⟩)⟩
-theorem boxPoly_coeffs_eq_self (t : f.totalDegree ≤ d) : right_base_of_compatible_forms d (fun μ => f.coeff (ex μ)) = f := MvPolynomial.ext _ _ fun m =>
+theorem boxPoly_coeffs_eq_self (t : f.totalDegree ≤ d) : polyOfCoeffs d (fun μ => f.coeff (ex μ)) = f := MvPolynomial.ext _ _ fun m =>
   (exponent_or_coeff_boxPoly_zero _ m).elim (fun ⟨μ, e⟩ => e ▸ coeff_boxPoly_exponent _ μ) fun ⟨n, z⟩ => z.trans (by_contra fun u => n ⟨fun i => ⟨m i, Nat.lt_succ_of_le
     ((monomial_le_degreeOf i (mem_support_iff.2 (Ne.symm u))).trans ((degreeOf_le_totalDegree f i).trans t))⟩, Finsupp.ext fun _ => rfl⟩)
 theorem sum_exponents_le_card_mul2 (μ : σ → Fin (d + 1)) : (ex μ).sum (fun _ e => e) ≤ Fintype.card σ * d :=
   (Finsupp.sum_fintype _ _ fun _ => rfl).trans_le (Finset.sum_le_card_nsmul _ _ d fun i _ => Nat.le_of_lt_succ (μ i).2)
-theorem totalDegree_boxPoly_le (c : (σ → Fin (d + 1)) → k) : (right_base_of_compatible_forms d c).totalDegree ≤ Fintype.card σ * d := totalDegree_finsetSum_le fun μ _ =>
+theorem totalDegree_boxPoly_le (c : (σ → Fin (d + 1)) → k) : (polyOfCoeffs d c).totalDegree ≤ Fintype.card σ * d := totalDegree_finsetSum_le fun μ _ =>
   (totalDegree_smul_le _ _).trans ((totalDegree_monomial_le _ _).trans (sum_exponents_le_card_mul2 μ))
-theorem ideal_le_span_of_comap_le {q : Ideal (MvPolynomial σ k)} (l : q = Lower q d) {S : Set _} (s : (q.restrictScalars k).comap (right_base_of_compatible_forms d) ≤ .span k S) :
-    q ≤ .span (right_base_of_compatible_forms d '' S) := l.trans_le (Ideal.span_le.2 fun f u => Submodule.span_le_restrictScalars k _ _ (by
-  rw [← Submodule.map_span]; exact ⟨_, s (show right_base_of_compatible_forms d _ ∈ q from (boxPoly_coeffs_eq_self u.2).symm ▸ u.1), boxPoly_coeffs_eq_self u.2⟩))
+theorem ideal_le_span_of_comap_le {q : Ideal (MvPolynomial σ k)} (l : q = Lower q d) {S : Set _} (s : (q.restrictScalars k).comap (polyOfCoeffs d) ≤ .span k S) :
+    q ≤ .span (polyOfCoeffs d '' S) := l.trans_le (Ideal.span_le.2 fun f u => Submodule.span_le_restrictScalars k _ _ (by
+  rw [← Submodule.map_span]; exact ⟨_, s (show polyOfCoeffs d _ ∈ q from (boxPoly_coeffs_eq_self u.2).symm ▸ u.1), boxPoly_coeffs_eq_self u.2⟩))
 theorem weightedColumnBlocks (U : Submodule k (κ → k)) : ∃ g : κ → κ → k, (∀ j, g j ∈ U) ∧ U ≤ .span k (range g) := by
   obtain ⟨p, hp⟩ := U.subtype.exists_leftInverse_of_injective U.ker_subtype
   refine ⟨fun j => p (Pi.single j 1), fun j => (p _).2, fun v m => (Submodule.mem_span_range_iff_exists_fun _).2 ⟨v, .trans ?_
@@ -60,12 +60,12 @@ theorem ideal_eq_truncation_of_syzygy_bound (K : SyzygyDegreeBound k R h) {ι : 
 theorem int (K : SyzygyDegreeBound k R h) {𝒬 : Set (Ideal (MvPolynomial σ k))} (bounds_pull : 𝒬.Finite) (l : ∀ q ∈ 𝒬, q = Lower q d) (r1 : Fintype.card σ ≤ R)
     (r2 : Fintype.card σ * d ≤ R) (hRBound21 : 𝒬.ncard * (d + 1) ^ Fintype.card σ + 1 ≤ R) : sInf 𝒬 = Lower (sInf 𝒬) h := by
   have := bounds_pull.fintype
-  choose g g1 g2 using fun q : 𝒬 => weightedColumnBlocks ((q.1.restrictScalars k).comap (right_base_of_compatible_forms d))
-  refine ideal_eq_truncation_of_syzygy_bound K (fun q j => right_base_of_compatible_forms d (g q j)) r1 (fun _ _ => (totalDegree_boxPoly_le _).trans r2) (by
+  choose g g1 g2 using fun q : 𝒬 => weightedColumnBlocks ((q.1.restrictScalars k).comap (polyOfCoeffs d))
+  refine ideal_eq_truncation_of_syzygy_bound K (fun q j => polyOfCoeffs d (g q j)) r1 (fun _ _ => (totalDegree_boxPoly_le _).trans r2) (by
     rwa [Fintype.card_fun, Fintype.card_fin, ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]) fun f =>
     Submodule.mem_sInf.trans (Subtype.forall'.trans (forall_congr' fun q => ⟨fun u => Ideal.mem_span_range_iff_exists_fun.1 ?_,
       fun ⟨c, e⟩ => e ▸ sum_mem fun j _ => Ideal.mul_mem_left _ _ (g1 q j)⟩))
-  rw [range_comp' (right_base_of_compatible_forms d)]
+  rw [range_comp' (polyOfCoeffs d)]
   exact ideal_le_span_of_comap_le (l q q.2) (g2 q) u
 def IsNormalizedAt (U : Set (κ → k)) (i : κ) (Z : Set κ) (c : κ → k) : Prop := c ∈ U ∧ c i = 1 ∧ ∀ j ∈ Z, c j = 0
 theorem le_span_unique_normalized (U : Submodule k (κ → k)) : U ≤ .span k {c | ∃ i Z, IsNormalizedAt U i Z c ∧ ∀ c', IsNormalizedAt U i Z c' → c' = c} := fun x m => by

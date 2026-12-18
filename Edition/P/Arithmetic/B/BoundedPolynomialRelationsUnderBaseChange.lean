@@ -34,8 +34,8 @@ theorem map_aeval_X_zero (r : Polynomial E) :
   | monomial k a => simp [Polynomial.aeval_monomial, MvPolynomial.algebraMap_eq]
 
 theorem map_ratioScalar_of_int_coeffs (c : Fin 4 → Fin 3 → ℤ) (j : Fin 4) :
-    map i (ratio_scalar_descends c 1 (X 0) (X 1) j : MvPolynomial (Fin 2) E) = ratio_scalar_descends c 1 (X 0) (X 1) j := by
-  simp [ratio_scalar_descends]
+    map i (fourLinearForms c 1 (X 0) (X 1) j : MvPolynomial (Fin 2) E) = fourLinearForms c 1 (X 0) (X 1) j := by
+  simp [fourLinearForms]
 
 theorem within_bounds_map (n : ℕ) (Q : E → Prop) (Q' : M → Prop) (hQ : ∀ q, Q q → Q' (i q))
     {P : MvPolynomial (Fin 2) E} (h : withinBounds n E Q P) : withinBounds n M Q' (map i P) :=

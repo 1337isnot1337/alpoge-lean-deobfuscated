@@ -26,9 +26,9 @@ private theorem comap_tensor_incl_right_eq_flat (X : A.M.Sub ((ι ⊕ κ) × n))
   rcases p with ⟨i | k, c⟩ <;> rfl
 
 private theorem map_tensor_proj_left_eq_reindexed (X : A.M.Sub ((ι ⊕ κ) × n)) :
-    ArithmeticModel.commutant_bound_of_pow_sub (matrixTensorIdentity n (projLeft ι κ)) X = ArithmeticModel.sharp_inequalities_and_all_degrees (ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n) X) := by
+    ArithmeticModel.mapIntMatrix (matrixTensorIdentity n (projLeft ι κ)) X = ArithmeticModel.sharp_inequalities_and_all_degrees (ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n) X) := by
   refine SubmoduleModel.Sub.ext2 fun y => ?_
-  dsimp only [ArithmeticModel.commutant_bound_of_pow_sub]
+  dsimp only [ArithmeticModel.mapIntMatrix]
   rw [SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_map2]
   constructor
   · rintro ⟨x, hx, rfl⟩

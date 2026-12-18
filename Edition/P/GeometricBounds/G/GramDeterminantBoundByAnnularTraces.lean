@@ -254,15 +254,15 @@ lemma sq_le_of_forall_pos_bound {q α β : ℝ} (hq : 0 ≤ q) (hα : 0 < α) (h
 
 lemma trace_const_sq_le_norm_sq {A : Subalgebra ℂ ℂ⸨X⸩} (φ a y : A) (D Q : ℂ[X]) (k : ℕ) (B R : ℝ)
     (hR : 0 ≤ R) (hD : D ≠ 0) (hB0 : 0 < B) (hk : 0 < k)
-    (hQ : ∀ᶠ T in cofinite, ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = D.eval T * Q.eval T)
-    (hfin : ∀ᶠ T in cofinite, (periodPoints2 φ T).Finite ∧ (periodPoints2 φ T).ncard ≤ k)
-    (hB : ∀ T ∈ unitWidthAnnulus R, ∀ x ∈ periodPoints2 φ T, ‖x y‖ ≤ B) (hE : differentialNormSq φ a D ≠ ⊤) :
+    (hQ : ∀ᶠ T in cofinite, ∑ᶠ x ∈ algHomFiber φ T, x y * x a = D.eval T * Q.eval T)
+    (hfin : ∀ᶠ T in cofinite, (algHomFiber φ T).Finite ∧ (algHomFiber φ T).ncard ≤ k)
+    (hB : ∀ T ∈ unitWidthAnnulus R, ∀ x ∈ algHomFiber φ T, ‖x y‖ ≤ B) (hE : differentialNormSq φ a D ≠ ⊤) :
     ‖Q.coeff 0‖ ^ 2 * (volume (unitWidthAnnulus R)).toReal ≤ k * B ^ 2 * (differentialNormSq φ a D).toReal := by
   set V := (volume (unitWidthAnnulus R)).toReal with hV
   have hVPos : 0 < V := ENNReal.toReal_pos (volume_annulus_pos R hR).ne' (volume_annulus_lt_top R).ne
   set E := (differentialNormSq φ a D).toReal with hEEq
   have hENonneg : 0 ≤ E := ENNReal.toReal_nonneg
-  set G : ℂ → ℝ≥0∞ := fun T => ∑' x : periodPoints2 φ T, ‖x.1 a / D.eval T‖ₑ ^ 2 with hG
+  set G : ℂ → ℝ≥0∞ := fun T => ∑' x : algHomFiber φ T, ‖x.1 a / D.eval T‖ₑ ^ 2 with hG
   have hIntEq : differentialNormSq φ a D = ∫⁻ T, G T := rfl
   have hD' : ∀ᶠ T in cofinite, D.eval T ≠ 0 := by
     rw [Filter.eventually_cofinite]
@@ -270,8 +270,8 @@ lemma trace_const_sq_le_norm_sq {A : Subalgebra ℂ ℂ⸨X⸩} (φ a y : A) (D 
   have hEventually := hD'.and (hQ.and hfin)
   rw [Filter.eventually_cofinite] at hEventually
   have hae : ∀ᵐ T ∂volume, D.eval T ≠ 0 ∧
-      (∑ᶠ x ∈ periodPoints2 φ T, x y * x a = D.eval T * Q.eval T) ∧
-      ((periodPoints2 φ T).Finite ∧ (periodPoints2 φ T).ncard ≤ k) := by
+      (∑ᶠ x ∈ algHomFiber φ T, x y * x a = D.eval T * Q.eval T) ∧
+      ((algHomFiber φ T).Finite ∧ (algHomFiber φ T).ncard ≤ k) := by
     rw [ae_iff]; exact hEventually.measure_zero _
   have hCoeffBound : ∀ ε > 0, ‖Q.coeff 0‖ ≤ (k * B ^ 2 / 2) * ε + (E / (2 * V)) / ε := by
     intro ε hε
@@ -283,7 +283,7 @@ lemma trace_const_sq_le_norm_sq {A : Subalgebra ℂ ℂ⸨X⸩} (φ a y : A) (D 
       set Fs := hf.toFinset with hFs
       have hGEq : G T = ∑ x ∈ Fs, ‖x a / D.eval T‖ₑ ^ 2 := by
         simp only [hG]
-        rw [tsum_subtype (periodPoints2 φ T) (fun x => ‖x a / D.eval T‖ₑ ^ 2)]
+        rw [tsum_subtype (algHomFiber φ T) (fun x => ‖x a / D.eval T‖ₑ ^ 2)]
         rw [tsum_eq_sum (s := Fs) (fun x hx => Set.indicator_of_notMem (by simpa [hFs] using hx) _)]
         exact Finset.sum_congr rfl (fun x hx => Set.indicator_of_mem (by simpa [hFs] using hx) _)
       have hQe : Q.eval T = ∑ x ∈ Fs, x y * (x a / D.eval T) := by
@@ -300,7 +300,7 @@ lemma trace_const_sq_le_norm_sq {A : Subalgebra ℂ ℂ⸨X⸩} (φ a y : A) (D 
             ≤ ∑ x ∈ Fs, (B ^ 2 * ε / 2 + ‖x a / D.eval T‖ ^ 2 / (2 * ε)) := by
               refine Finset.sum_le_sum fun x hx => ?_
               rw [norm_mul]
-              have hxp : x ∈ periodPoints2 φ T := by simpa [hFs] using hx
+              have hxp : x ∈ algHomFiber φ T := by simpa [hFs] using hx
               calc ‖x y‖ * ‖x a / D.eval T‖ ≤ B * ‖x a / D.eval T‖ :=
                     mul_le_mul_of_nonneg_right (hB T hT6 x hxp) (norm_nonneg _)
                 _ ≤ _ := mul_le_weighted_sq_sum _ _ _ hε
@@ -569,7 +569,7 @@ theorem frame_bound_of_estimates : GramLowerBoundOfDuality := by
     have hF1Pole : IsMonicPole (2 * g + 1) f1.1 := gram_lower_bound_of_duality.monic_pole_of_two_genus_le hStandardSpan _ hvs _ (by omega)
     have hFProp := hF g (C s) hvs
     set ω := ∑ i, c i • gapDifferential (C s) i with hω
-    have hωc : ∀ a, ω.coeff (scaled_adjoint_product_nonneg (C s) a - 1 : ℤ) = c a := by
+    have hωc : ∀ a, ω.coeff (nthGap (C s) a - 1 : ℤ) = c a := by
       intro a
       rw [hω, HahnSeries.coeff_sum]
       simp only [HahnSeries.coeff_smul, smul_eq_mul, hFProp.1, mul_ite, mul_one, mul_zero,
@@ -583,17 +583,17 @@ theorem frame_bound_of_estimates : GramLowerBoundOfDuality := by
       exact ⟨D, hD⟩
     have hdu := hGram _ g (2 * g) Φ f1 ω hRingProp hPos64 hPhiPole hF1Pole
     obtain ⟨a', hrep⟩ := (hdu.1 hOmegaMem.2).1 D hDiv
-    have hpos : 1 ≤ scaled_adjoint_product_nonneg (C s) b ∧ scaled_adjoint_product_nonneg (C s) b < 2 * g := by
-      have hMemSet : scaled_adjoint_product_nonneg (C s) b ∈ ((C s).order_nonpos_and_gap_encard_eq : Set ℕ) := by rw [← hFProp.2.2.1.2.2]; exact ⟨b, rfl⟩
-      have hmem : scaled_adjoint_product_nonneg (C s) b ∈ (C s).order_nonpos_and_gap_encard_eq := Finset.mem_coe.mp hMemSet
+    have hpos : 1 ≤ nthGap (C s) b ∧ nthGap (C s) b < 2 * g := by
+      have hMemSet : nthGap (C s) b ∈ ((C s).order_nonpos_and_gap_encard_eq : Set ℕ) := by rw [← hFProp.2.2.1.2.2]; exact ⟨b, rfl⟩
+      have hmem : nthGap (C s) b ∈ (C s).order_nonpos_and_gap_encard_eq := Finset.mem_coe.mp hMemSet
       exact hvs.range _ hmem
-    obtain ⟨Q, hQCoeff, hQ⟩ := (hdu.1 hOmegaMem.2).2 a' D (gram_lower_bound_of_duality.lift (C s) (scaled_adjoint_product_nonneg (C s) b)) hrep
-    have hres : ((gram_lower_bound_of_duality.lift (C s) (scaled_adjoint_product_nonneg (C s) b)).1 * ω / Φ.1).coeff (-1) = c b := by
-      rw [gram_lower_bound_of_duality.residue_div_pole_eq_coeff (k := 2 * g) (scaled_adjoint_product_nonneg (C s) b : ℤ) hPhiPole hOmegaMem.1
+    obtain ⟨Q, hQCoeff, hQ⟩ := (hdu.1 hOmegaMem.2).2 a' D (gram_lower_bound_of_duality.lift (C s) (nthGap (C s) b)) hrep
+    have hres : ((gram_lower_bound_of_duality.lift (C s) (nthGap (C s) b)).1 * ω / Φ.1).coeff (-1) = c b := by
+      rw [gram_lower_bound_of_duality.residue_div_pole_eq_coeff (k := 2 * g) (nthGap (C s) b : ℤ) hPhiPole hOmegaMem.1
         (gram_lower_bound_of_duality.lift_sub_shift_coeff_eq_zero hStandardSpan (C s) hvs _), ← hωc b]
     have hCoeffNorm : ‖Q.coeff 0‖ = ‖c b‖ := by rw [hQCoeff, hres, norm_neg]
     have hHBound := hH.2 c Φ a' D (by rw [gram_lower_bound_of_duality.order_of_monic_pole2 hPhiPole]; omega) hrep
-    have hfin : ∀ᶠ T in cofinite, (periodPoints2 Φ T).Finite ∧ (periodPoints2 Φ T).ncard ≤ 2 * g := by
+    have hfin : ∀ᶠ T in cofinite, (algHomFiber Φ T).Finite ∧ (algHomFiber Φ T).ncard ≤ 2 * g := by
       have hFamilyAux := hE.equationData _ g (2 * g) Φ f1 hRingProp hPos64 hPhiPole hF1Pole
       obtain ⟨c0, hc0, -⟩ := hFamilyAux.2.1
       have hu := hFamilyAux.2.2.2 0 (c0, Fin.elim0) hc0
@@ -602,8 +602,8 @@ theorem frame_bound_of_estimates : GramLowerBoundOfDuality := by
       obtain ⟨-, hMapsTo, hbij⟩ := hu.2 T
       rw [(hbij hT).ncard_eq]
       exact (Polynomial.ncard_rootSet_le _ _).trans hMapsTo.le
-    have hB' : ∀ T ∈ gram_lower_bound_of_duality.unitWidthAnnulus R, ∀ x ∈ periodPoints2 Φ T,
-        ‖x (gram_lower_bound_of_duality.lift (C s) (scaled_adjoint_product_nonneg (C s) b))‖ ≤ B :=
+    have hB' : ∀ T ∈ gram_lower_bound_of_duality.unitWidthAnnulus R, ∀ x ∈ algHomFiber Φ T,
+        ‖x (gram_lower_bound_of_duality.lift (C s) (nthGap (C s) b))‖ ≤ B :=
       fun T hT x hx => hEvalAt p x T hT hx _ hpos.2
     have hNeTop : differentialNormSq Φ a' D ≠ ⊤ := by rw [hHBound]; exact ENNReal.ofReal_ne_top
     have hGramBound := gram_lower_bound_of_duality.trace_const_sq_le_norm_sq Φ a' _ D Q (2 * g) B R (by linarith) hrep.1 hB0 hPos64

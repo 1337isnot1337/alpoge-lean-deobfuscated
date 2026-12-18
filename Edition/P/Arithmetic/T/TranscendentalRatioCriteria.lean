@@ -80,12 +80,12 @@ theorem isAlgebraic_curvePointMap {E : Type} [Field E] [Algebra k E] {P : E × E
     (h1 : IsAlgebraic k P.1) (h2 : IsAlgebraic k P.2) (i : Fin 4) :
     IsAlgebraic k (ellipticToOctic P i) := by
   have c2 : IsAlgebraic k (2 : E) := by simpa using isAlgebraic_natCast2 (k := k) (E := E) 2
-  have hFineThree : IsAlgebraic k (3 : E) := by simpa using isAlgebraic_natCast2 (k := k) (E := E) 3
+  have hAlg3 : IsAlgebraic k (3 : E) := by simpa using isAlgebraic_natCast2 (k := k) (E := E) 3
   have hAlg32 : IsAlgebraic k (32 : E) := by
     simpa using isAlgebraic_natCast2 (k := k) (E := E) 32
   fin_cases i
-  · exact (((h1.pow 2).add hFineThree).sub (c2.mul h2)).pow 2
-  · exact (((h1.pow 2).add hFineThree).add (c2.mul h2)).pow 2
+  · exact (((h1.pow 2).add hAlg3).sub (c2.mul h2)).pow 2
+  · exact (((h1.pow 2).add hAlg3).add (c2.mul h2)).pow 2
   · exact c2.neg.mul ((h1.add isAlgebraic_one).pow 4)
   · exact hAlg32.neg
 

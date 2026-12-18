@@ -12,7 +12,7 @@ import P.Auxiliary.B.BoxSumAndMonotoneReparametrization
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
 
 theorem centered_box_centered3 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
@@ -141,7 +141,7 @@ theorem level_step_of_indep_and_displacement (hR : DegreeTransferLaws) (hX : Ind
     le_sqrt_two_mul_add_of_sq_eq2 (MetricCone.normOf_nonneg _) (MetricCone.normOf_nonneg _) (by linarith) dist_nonneg (norm_centered_box_smul_sq g y) hchain
   obtain ⟨exceptSet2, hExceptCard, h2⟩ := hT S y (g • y) hSetAux (hSmul g)
   refine ⟨g, hGI, hnorm, ?_⟩
-  unfold HasIndependentInvariantApprox FrobeniusData.ForMostGoodPrimes
+  unfold HasIndependentInvariantApprox PrimePowerApproximationData.ForMostGoodPrimes
   refine ⟨badSet ∪ exceptSet2, ?_, fun Q hQ hQNotMem => ?_⟩
   · have hc := Finset.card_union_le badSet exceptSet2
     have hc' : ((badSet ∪ exceptSet2).card : ℝ) ≤ badSet.card + exceptSet2.card := by exact_mod_cast hc

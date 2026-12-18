@@ -23,7 +23,7 @@ variable (lv : F.CanonicalHeights2) (coordForm : HasLocalProductExpansion.Analyt
 include lv coordForm
 theorem valClosure (h : Index2 D.L D.y₀ Γ i) : Closed2 D.L D.y₀ Γ = Siegel2.F.Closed2 D.X (HasLocalProductExpansion.adjugateTracePairing D Γ) :=
   funext fun W => propext (coordForm D Γ (fun γ g => HasLocalProductExpansion.mem_level_one_of_isAut lv (h.1 γ g)) W)
-theorem inv2 (h : Index2 D.L D.y₀ Γ i) {V} (c : Closed2 D.L D.y₀ Γ V) : relfinrank_bounds_of_orbit_card Γ V ⊆ V := by
+theorem inv2 (h : Index2 D.L D.y₀ Γ i) {V} (c : Closed2 D.L D.y₀ Γ V) : orbitSet Γ V ⊆ V := by
   rw [valClosure lv coordForm h] at c
   obtain ⟨T, t, rfl⟩ := c
   rintro _ ⟨γ, g, y, ⟨a, b⟩, rfl⟩
@@ -70,7 +70,7 @@ open PureShimura2 GrowthBounds LayeredIndex
 theorem transfer_from_equality_expansion (lv : F.CanonicalHeights2) (coordForm : HasLocalProductExpansion.AnalyticFrameCoordinates) : TransferFromEqualityExpansion := fun exists_bezout_on_zero_locus hProd5 D Λ Γ R C hHundredLeLam a b weightedMonomial h => by
   obtain ⟨T, t1, t2⟩ := b.2
   obtain ⟨T', hTSpec, hUpper⟩ := a.2
-  obtain ⟨N, U, n1, hSupEqMax, sampleDegrees, hPeriod, hPeriodN⟩ := normalize_with_positions (H := D.level2 1) (fun γ g => t2 γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => hUpper γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
+  obtain ⟨N, U, n1, hSupEqMax, sampleDegrees, hPeriod, hPeriodN⟩ := exists_subgroup_normalized_le_inf_coset_reps (H := D.level2 1) (fun γ g => t2 γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => hUpper γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
   have i : Index2 D.L D.y₀ N (R * R).factorial :=
     ⟨fun γ g => b.1 γ (n1 g), U, hPeriod.trans (Nat.factorial_le (Nat.mul_le_mul t1 hTSpec)), fun γ g => hPeriodN γ (HasLocalProductExpansion.mem_level_one_of_isAut lv g)⟩
   obtain ⟨P, -, p⟩ := exists_descent_data_of_normal_subgroup lv coordForm exists_bezout_on_zero_locus hProd5 i b n1 sampleDegrees
@@ -78,6 +78,6 @@ theorem transfer_from_equality_expansion (lv : F.CanonicalHeights2) (coordForm :
   let := arithmeticMulAction D.n
   refine (p.up (pow_pos (Nat.factorial_pos _) 2) (q.dropUnit h)).mono p.c' fun δ => ?_
   have f : ∀ {j x}, Le (j + 3) (x + R) (R * R).factorial := ((Le.pairSub (Nat.le_add_left _ _)).mul (Le.pairSub (Nat.le_add_left _ _))).factorial3
-  exact cross_layer_cons_zero (hHundredLeLam.mono (Nat.le_add_left _ _)) ((f.pow Le.discriminant_estimates_le_bound).mul ((Le.pow Le.discriminant_estimates_le_bound (Le.of_le2 hQSpec f)).mul ((Le.of_le2 hQSpec f).mul (Le.pairSub ((weightedMonomial
-    (cross_layer_cons_zero (hHundredLeLam.mono (Nat.le_add_left _ _)) ((f.pow Le.discriminant_estimates_le_bound).mul (Le.pairSub (Nat.le_add_right _ _))))).trans (Nat.le_add_right _ _))))))
+  exact le_E_one_of_Le (hHundredLeLam.mono (Nat.le_add_left _ _)) ((f.pow Le.discriminant_estimates_le_bound).mul ((Le.pow Le.discriminant_estimates_le_bound (Le.of_le2 hQSpec f)).mul ((Le.of_le2 hQSpec f).mul (Le.pairSub ((weightedMonomial
+    (le_E_one_of_Le (hHundredLeLam.mono (Nat.le_add_left _ _)) ((f.pow Le.discriminant_estimates_le_bound).mul (Le.pairSub (Nat.le_add_right _ _))))).trans (Nat.le_add_right _ _))))))
 end PureShimuraBounds2.B

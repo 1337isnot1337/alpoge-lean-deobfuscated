@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.LatticeModel.B
 open Matrix Polynomial
 open L (harm)
-variable {n m : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {U V W : ShiftedBaseIndex n} {A B π : SquareMatrix n ℚ} {x y : Vec2 n K}
+variable {n m : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {U V W : RationalSubspace n} {A B π : SquareMatrix n ℚ} {x y : Vec2 n K}
 
 theorem intertwine_aeval2 {A : SquareMatrix n K} {B : SquareMatrix m K} {W : Matrix (Fin m) (Fin n) K} (h : W * A = B * W) (P : K[X]) :
     W * aeval A P = aeval B P * W := by
@@ -93,7 +93,7 @@ theorem inverseTransport_of_fixing (boundInput : hasTranslationInvariantSize.Fix
   have f2 : ∀ v, a *ᵥ v ∈ baseChangeSpan K 𝔱 → g *ᵥ v = v := fun v c => hMulVecInj (by rw [mulVec_mulVec, ← e, ← mulVec_mulVec, fixes_cone_of_fixes_rational it.2.2 c])
   have k : (Rat.castHom K).mapMatrix (killingMatrix2 D.L ℚ) = killingMatrix2 D.L K := Matrix.ext fun _ _ => Rat.cast_intCast _
   have r := isAutomorphism_map (Rat.castHom K) (⟨(isUnit_iff_isUnit_det ρ).2 it.2.1.isUnit, it.1.1⟩ : Lie.isAutomorphismMatrix D.L ρ)
-  refine normalize_with_positions (g := g) hk (by simpa only [one_mul] using hProjAbsorb 1 fun v m => by rwa [one_mulVec]) ?_ (fun u => hProjAbsorb _ fun v => ad_mulVec_mem_of_rational
+  refine mulVec_eq_self_of_lieAut_fixed (g := g) hk (by simpa only [one_mul] using hProjAbsorb 1 fun v m => by rwa [one_mulVec]) ?_ (fun u => hProjAbsorb _ fun v => ad_mulVec_mem_of_rational
     (fun a m b m' => Submodule.subset_span ⟨_, hU.2.1 a m b m', rfl⟩) (hProjMem u)) ((map_mulVec_cast2 π a₀).trans (congrArg _ (p2 _ u1)))
     (fun b c => fixes_cone_of_fixes_rational p2 (PureShimura2.L.mem_span_iff_functionals.2 fun φ => hA0Bound _ ?_)) ?_ ?_ (hProjAbsorb g fun _ => mulVec_mem_of_mem_span hg) (fun m o v c => f2 v (f1 m o v c))
     (fun v w c c' => hMulVecInj ?_) (f2 _ ?_)

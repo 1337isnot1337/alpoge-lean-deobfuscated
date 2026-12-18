@@ -25,7 +25,7 @@ theorem character_generator_evaluation (h : BranchSelectorEvaluation) : Characte
   simp only [map_prod, h p dep c A hp]
   rw [← prod_index_eq_prod_range (fun l i => wittCharacterSeries c (dep l) (iterateWittFrobenius p i
       (CoordinateFamily.map (algebraMap K A) y l)) (ν l i))
-    (fun l i hi => by rw [hν l i hi, truncExp_apply_zero hc]) hM, wittCharacterProduct, map_prod]
+    (fun l i hi => by rw [hν l i hi, wittCharacterSeries_apply_zero hc]) hM, wittCharacterProduct, map_prod]
   refine Finset.prod_congr rfl fun β _ => (map_witt_character_series c _ (gen dep K ν : CoordPolynomial K dep →+* A) _ _).trans ?_
   have hC : ((gen dep K ν : CoordPolynomial K dep →+* A).comp (C : K →+* CoordPolynomial K dep)) = algebraMap K A :=
     RingHom.ext fun a => aeval_C _ a

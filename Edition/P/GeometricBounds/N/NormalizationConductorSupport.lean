@@ -15,7 +15,7 @@ open Genus2
 
 variable {A B : Subalgebra ℂ ℂ⸨X⸩} {γ k : ℕ}
 
-theorem IsNormalization.additionLawsExistIff (hGap9 : GenusGapProperties) (hA : HasGapCount A γ) (hB : IsNormalization A B) :
+theorem IsNormalization.le_isIntegrallyClosed_exists_gapCount (hGap9 : GenusGapProperties) (hA : HasGapCount A γ) (hB : IsNormalization A B) :
     A ≤ B ∧ IsIntegrallyClosed B ∧ ∃ γ', HasGapCount B γ' := by
   obtain ⟨B', γ', h₁, h₂, h₃, h₄, -⟩ := (hGap9.2 A γ hA).2.2.2
   obtain rfl : B' = B := SetLike.ext fun y => (h₁ y).trans (hB y).symm
@@ -32,7 +32,7 @@ theorem DiscriminantFacts.exists_discr_square_factor_conductor (dl : Discriminan
 
 theorem conductorSupport_finite (hGap9 : GenusGapProperties) (fl : PlaneEquationFacts) (dl : DiscriminantFacts) (hA : HasGapCount A γ) (hB : IsNormalization A B) :
     (conductorSupport A B).Finite := by
-  obtain ⟨i, -, γ', hB'⟩ := hB.additionLawsExistIff hGap9 hA
+  obtain ⟨i, -, γ', hB'⟩ := hB.le_isIntegrallyClosed_exists_gapCount hGap9 hA
   obtain ⟨φ, hφA, hφ⟩ := (hGap9.2 A γ hA).1 (2 * γ + 1) (by omega)
   obtain ⟨f, hfA, hf⟩ := (hGap9.2 A γ hA).1 (2 * γ + 1 + 1) (by omega)
   have hk : 0 < 2 * γ + 1 := by omega

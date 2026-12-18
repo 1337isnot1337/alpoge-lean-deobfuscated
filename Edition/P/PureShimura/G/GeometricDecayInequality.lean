@@ -13,7 +13,7 @@ open Siegel2.F (AlgNumbers embed2)
 open MixedShimura2 (IsAlgebraicUltralimit)
 open MixedShimura2.Special2 (projectiveHeight logRootDiscriminant2)
 open Module (finrank)
-theorem discriminant_estimates_le_bound {d c m : ℕ} {R h u : ℝ} (hRNonneg3 : 0 ≤ R) (a : ((d : ℝ) + 2) ^ m * (R + 1) < h * d) (m1 : c + 1 ≤ m)
+theorem one_le_and_div_le_half_pow {d c m : ℕ} {R h u : ℝ} (hRNonneg3 : 0 ≤ R) (a : ((d : ℝ) + 2) ^ m * (R + 1) < h * d) (m1 : c + 1 ≤ m)
     (b : u ≤ ((d : ℝ) + 2) ^ c * (R + 1)) : 1 ≤ h ∧ u / h ≤ (1 / 2) ^ (m - (c + 1)) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' m1
   have d0 : (0 : ℝ) ≤ d := d.cast_nonneg

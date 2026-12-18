@@ -1,7 +1,7 @@
 /- Reading edition
-Shows derivative determinants of integral elements stay integral and that a small root of
-an integral polynomial forces its trailing coefficient to have small valuation, assembling
-a derivative-based criterion.
+If all partial derivatives of the coordinates lie in the valuation ring,
+so does their determinant. A nonzero root of value below one forces
+the evaluated trailing coefficient to have value below one as well.
 -/
 
 module
@@ -66,9 +66,9 @@ theorem generated_mono [CharZero K] {g g' : ℕ} {z : Fin n → K} (h : g ≤ g'
 theorem alg_of_size_two_coord2 (z : Fin n → K) (l : Fin n) : AlgOfSize2 2 z (z l) := by
   obtain ⟨-, -, hX, -, hneg, -⟩ :=
     polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (X (some l)) (0 : MvPolynomial (Option (Fin n)) ℤ)
-  obtain ⟨-, -, -, -, -, hDetEq, -⟩ :=
+  obtain ⟨-, -, -, -, -, hAddBounded, -⟩ :=
     polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (-X (some l)) (X none)
-  refine ⟨-X (some l) + X none, ?_, hDetEq (hneg (hX _)) (hX _), by simp⟩
+  refine ⟨-X (some l) + X none, ?_, hAddBounded (hneg (hX _)) (hX _), by simp⟩
   rw [Ne, neg_add_eq_zero]
   exact fun h => Option.some_ne_none l (X_injective h)
 
@@ -134,22 +134,22 @@ open TrailingCoeffCriterion in
 theorem small_derivative_criterion : TrailingCoeffCriterion := by
   intro hSAux hRefinement G G' hLift _ hDescent hSA g K _ _ O n z D c hSpan hD hz hc hcs hcSpec hStarEq
   have hG : Good G := hLift.1
-  obtain ⟨H, hHSpec, hErrorBound, hHNonneg3⟩ := hcs
+  obtain ⟨H, hHSpec, hHBounded, hHNonneg3⟩ := hcs
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = optionEquivLeft ℤ (Fin n) H := ⟨_, rfl⟩
   have hQNeZero : Q ≠ 0 := by
     rw [hQ]
     exact fun h => hHSpec ((optionEquivLeft ℤ (Fin n)).injective (h.trans (map_zero _).symm))
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hLast, -⟩ := polynomial_bound_properties2 (Fin n) (Fin n) g g 0 0
-  have hTrailingBounded : Bounded2 g Q.trailingCoeff := hQ ▸ (hLast H hErrorBound).2 _
+  have hTrailingBounded : Bounded2 g Q.trailingCoeff := hQ ▸ (hLast H hHBounded).2 _
   have hc0 : Q.trailingCoeff ≠ 0 := mt Polynomial.trailingCoeff_eq_zero.mp hQNeZero
   have hTrailingRel := trailing_coeff_valuation_lt hz hc hcSpec (hQ ▸ (aeval_option_eq_eval2 z c H).symm.trans hHNonneg3)
   obtain ⟨p, i, hpb, -, hpVal, hpu⟩ := hSAux K O n g z Q.trailingCoeff hz hc0 hTrailingBounded hTrailingRel
   obtain ⟨-, -, -, -, -, -, -, -, hpd, -⟩ := polynomial_bound_properties2 (Fin n) (Fin n) (g * g + g) (g * g + g) p 0
   obtain ⟨z', hz'⟩ : ∃ z', z' = Function.update z i (aeval z p) := ⟨_, rfl⟩
-  have hBinaryEq : jacobianDet4 D z' = aeval z (pderiv i p) := by rw [hz', (hRefinement K n D z).1 hD i, derivation_aeval_eq_aeval_pderiv hD]
-  have hBinaryValOne : O.valuation (jacobianDet4 D z') = 1 := hBinaryEq ▸ hpu
-  have hBinaryNeZero : jacobianDet4 D z' ≠ 0 := fun h => by rw [h, map_zero] at hBinaryValOne; exact zero_ne_one hBinaryValOne
-  obtain ⟨hDerivInput, D', hD', hchain⟩ := (hRefinement K n D z').2 hBinaryNeZero
+  have hJacEq : jacobianDet4 D z' = aeval z (pderiv i p) := by rw [hz', (hRefinement K n D z).1 hD i, derivation_aeval_eq_aeval_pderiv hD]
+  have hJacValOne : O.valuation (jacobianDet4 D z') = 1 := hJacEq ▸ hpu
+  have hJacNeZero : jacobianDet4 D z' ≠ 0 := fun h => by rw [h, map_zero] at hJacValOne; exact zero_ne_one hJacValOne
+  obtain ⟨hDerivInput, D', hD', hchain⟩ := (hRefinement K n D z').2 hJacNeZero
   have hg1 : 2 * (g * g + g) + 3 ≤ G^[4] g := by
     have hB : g * g + g ≤ G^[2] g := hG.val_add_le (hG.val_prod_le_add le_rfl le_rfl) (hG.le_growth_iterate 1 g)
     have h3 : 3 ≤ G^[2] g := le_trans (by norm_num) (hG.thousand_le_iterate g)
@@ -180,9 +180,9 @@ theorem small_derivative_criterion : TrailingCoeffCriterion := by
       · simpa using ⟨hx, alg_of_size_mono2 hTripleLe hxz⟩
       · simpa [Function.update_apply, hl] using ⟨hzPrimeMem l, alg_of_size_mono2 hG1Le (hzPrimeSize l)⟩
     have hmem : jacobianDet4 D (Function.update z' j x) ∈ O := derivative_det_mem D fun l k => hStarEq _ (hUpdateMem4 l).1 (hUpdateMem4 l).2 k
-    have hinv : (jacobianDet4 D z')⁻¹ ∈ O := (O.valuation_le_one_iff _).mp (by rw [map_inv₀, hBinaryValOne, inv_one])
+    have hinv : (jacobianDet4 D z')⁻¹ ∈ O := (O.valuation_le_one_iff _).mp (by rw [map_inv₀, hJacValOne, inv_one])
     have h3 : D' j x = jacobianDet4 D (Function.update z' j x) * (jacobianDet4 D z')⁻¹ := by
-      rw [← (hRefinement K n D' z').1 hD' j x, hchain, mul_inv_cancel_right₀ hBinaryNeZero]
+      rw [← (hRefinement K n D' z').1 hD' j x, hchain, mul_inv_cancel_right₀ hJacNeZero]
     rw [h3]
     exact mul_mem hmem hinv
   have hzPrimeValLt : O.valuation (z' i) < 1 := by simpa [hz'] using hpVal
@@ -196,8 +196,8 @@ theorem small_derivative_criterion : TrailingCoeffCriterion := by
     · simpa using hx
     · simpa [Function.update_apply, hl] using hzMemOPrime l
   have hmem : jacobianDet4 D' (Function.update z j x) ∈ O' := derivative_det_mem D' fun l k => hstab k _ (hUpdateMem4 l)
-  have hBinaryMemOPrime : jacobianDet4 D z' ∈ O' := by rw [hBinaryEq]; exact (hdom _ (hto _ hDerivSize)).1 (aeval_mem_of_contains_coords3 hz _)
+  have hJacMemOPrime : jacobianDet4 D z' ∈ O' := by rw [hJacEq]; exact (hdom _ (hto _ hDerivSize)).1 (aeval_mem_of_contains_coords3 hz _)
   rw [← (hRefinement K n D z).1 hD j x, hchain]
-  exact mul_mem hmem hBinaryMemOPrime
+  exact mul_mem hmem hJacMemOPrime
 
 end ArithmeticCore.ProofSteps

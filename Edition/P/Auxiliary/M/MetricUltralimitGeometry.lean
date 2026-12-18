@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes completeness and the CAT(0) property for metric ultralimits, characterizes
-equality of representatives, and constructs induced Lipschitz maps under eventual scaled
-distance bounds.
+Metric ultralimits of complete CAT(0) spaces remain complete CAT(0). Geodesics
+lift pointwise. Fiber maps descend if the scaled Lipschitz constants and the
+scaled distances between image and target basepoints are eventually bounded.
 -/
 
 module
@@ -23,7 +23,7 @@ instance {I : Type*} (𝒰 : Ultrafilter I) (X : I → Type*) [∀ i, MetricSpac
 namespace MetricUltralimit
 variable {I : Type*} {𝒰 : Ultrafilter I} {X Y : I → Type*} [∀ i, MetricSpace (X i)] [∀ i, MetricSpace (Y i)]
   {o : ∀ i, X i} {o' : ∀ i, Y i} {s : I → ℝ}
-theorem exists_hom_of_kernel_preserving (f : ∀ i, X i → Y i) (K : ℝ≥0) (hf : ∀ i, LipschitzWith K (f i))
+theorem exists_lipschitz_map (f : ∀ i, X i → Y i) (K : ℝ≥0) (hf : ∀ i, LipschitzWith K (f i))
     (ho : ∃ C, ∀ᶠ i in (𝒰 : Filter I), |s i| * dist (f i (o i)) (o' i) ≤ C) :
     ∃ F : MetricUltralimit 𝒰 X o s → MetricUltralimit 𝒰 Y o' s, LipschitzWith K F ∧
       ∀ (x : BoundedUltralimitFamily 𝒰 X o s) (y : BoundedUltralimitFamily 𝒰 Y o' s), (∀ i, y.val i = f i (x.val i)) →

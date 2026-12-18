@@ -1,6 +1,9 @@
 /- Reading edition
 Compares gathered points with approximants at another scale and with sums of rational
-approximants over field automorphisms, including explicit residue and entropy errors.
+approximants over field automorphisms. The first bound is e T^2. The second adds a term with
+the index count times 1000 times the approximant error and a conditional entropy error. The
+names scales2, firstScale3, secondScale3, weightSum3, depthBound2 and tauBound2 are archive
+names, not counts. The supported set size is a scale bound, not a logarithm.
 -/
 
 module
@@ -31,17 +34,17 @@ theorem dist_approximant_gather_le {scales2 : InfiniteDepthScaling} (hω : scale
   classical
   have hOneLeLo := GatheredComponentEstimates.one_le_lo ha
   obtain ⟨g, hGood13, -, -⟩ := ha.2.2
-  have hPowLeT5 : w.supportedSet ^ 10 ≤ sc.T := hGood13.2.2.2
-  have hOneLeCardD2 : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
+  have hSupportedPowTenLeT : w.supportedSet ^ 10 ≤ sc.T := hGood13.2.2.2
+  have hOneLeCardD : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
   have hdc : (Fintype.card w.D : ℝ) ≤ w.supportedSet := w.card_index_le_scale
-  have hc1 : (1 : ℝ) ≤ w.supportedSet := hOneLeCardD2.trans hdc
-  have hCLogTNonneg : w.supportedSet ≤ sc.T := (le_self_pow₀ hc1 (by norm_num)).trans hPowLeT5
+  have hc1 : (1 : ℝ) ≤ w.supportedSet := hOneLeCardD.trans hdc
+  have hSupportedSetLeT : w.supportedSet ≤ sc.T := (le_self_pow₀ hc1 (by norm_num)).trans hSupportedPowTenLeT
   have hT := sc.hundred_le_T
   have hTLeG := sc.threshold_le_half
   have hep := sc.tPowInvPos
   have hETLeOne := sc.power_bound
   have he0 := scales2.tPowInvPos
-  have hScaleTBound := scales2.hundred_le_T
+  have hHundredLeScaleT := scales2.hundred_le_T
   have hScaleAux := scales2.threshold_le_half
   have hScaleLower11 := scales2.power_bound
   have hTPos : 0 < sc.T := by linarith
@@ -60,7 +63,7 @@ theorem dist_approximant_gather_le {scales2 : InfiniteDepthScaling} (hω : scale
   have hInnerGDivELeM : scales2.G / scales2.e ≤ M := hMDef ▸ le_max_left _ _
   have hM₁ : sc.G / sc.e ≤ M := hMDef ▸ le_max_right _ _
   have hGLeDivE : scales2.G ≤ scales2.G / scales2.e := le_div_self (by linarith) he0 hELeOne
-  have hGLeM3 : sc.G ≤ sc.G / sc.e := le_div_self (by linarith) hep he1
+  have hGLeSelfDivE : sc.G ≤ sc.G / sc.e := le_div_self (by linarith) hep he1
   have hHundredLeM : 100 ≤ M := by linarith
   have hΛ : M ^ 20 ≤ sc.ω.Λ := by
     rcases le_total (scales2.G / scales2.e) (sc.G / sc.e) with h | h
@@ -81,17 +84,17 @@ theorem dist_approximant_gather_le {scales2 : InfiniteDepthScaling} (hω : scale
   have hInnerGLeM : scales2.G ≤ M := by linarith
   have hGLeM : sc.G ≤ M := by linarith
   obtain ⟨hCubicErrorLeLambda, hTotalErrorBound3⟩ := ScaleBudget2.budget_bounds_of_scale (firstScale3 := scales2.G) (secondScale3 := scales2.G) (e₁ := scales2.e) (e := sc.e) (G := sc.G)
-    hOneLeCardD2 hdc hcM (by linarith) hInnerGLeM (by linarith) hInnerGLeM he0 hELeOne hOneLeEMCube hep he1 hSmallBound3 (by linarith) hGLeM hHundredLeM hΛ
+    hOneLeCardD hdc hcM (by linarith) hInnerGLeM (by linarith) hInnerGLeM he0 hELeOne hOneLeEMCube hep he1 hSmallBound3 (by linarith) hGLeM hHundredLeM hΛ
     rfl rfl rfl
-  have hCardLeT7 : (Fintype.card w.D : ℝ) ≤ sc.T := hdc.trans hCLogTNonneg
+  have hCardDLeT : (Fintype.card w.D : ℝ) ≤ sc.T := hdc.trans hSupportedSetLeT
   have hde : (Fintype.card w.D : ℝ) * scales2.e ≤ sc.e / sc.T := by
-    calc (Fintype.card w.D : ℝ) * scales2.e ≤ sc.T * (sc.e / sc.T ^ 2) := mul_le_mul hCardLeT7 he he0.le hTPos.le
+    calc (Fintype.card w.D : ℝ) * scales2.e ≤ sc.T * (sc.e / sc.T ^ 2) := mul_le_mul hCardDLeT he he0.le hTPos.le
       _ = sc.e / sc.T := by field_simp
   have hEDivTLeEDivHundred : sc.e / sc.T ≤ sc.e / 100 := div_le_div_of_nonneg_left hep.le (by norm_num) hT
   have hε : (Fintype.card w.D : ℝ) * scales2.e ≤ 1 / 20 := by linarith
   have hτ : (Fintype.card w.D : ℝ) / sc.lo ≤ scales2.τ := by
     rw [div_le_iff₀ (by linarith)]; exact hd
-  have hApprox38 := GatheredComponentEstimates.dist_box_sum_components_gather_at_le R hc ha hq hm hX (fun τ => (ζ τ).Y X)
+  have hComponentDistBound := GatheredComponentEstimates.dist_box_sum_components_gather_at_le R hc ha hq hm hX (fun τ => (ζ τ).Y X)
     (fun τ => ((ζ τ).outputNode X hX).mean2) (fun τ => (ζ τ).approx X hX) (fun τ => (ζ τ).names X hX)
     (fun τ => (J τ).toBoundedStep) (by linarith) (by linarith) he0 hELeOne he0.le he0.le hε hτ rfl rfl rfl hCubicErrorLeLambda hTotalErrorBound3
   have hTSqGe : (14 : ℝ) ≤ sc.T ^ 2 := by nlinarith
@@ -103,31 +106,31 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
     (hst : ∀ τ, IsDecreasingProfile n (a τ)) (he₁ : e₁ ≤ 1)
     (hR : firstScale3 ≤ sc.G) (hSecondScaleLeG : secondScale3 ≤ sc.G) (hε : ε₁ ≤ 1 / (20 * Fintype.card w.D)) {X : SampleDomain → ResidueVector w.D q}
     (hX : Uniform2 X)
-    (hExistsApprox2 : ∀ P ∈ sc.ω.S, ∀ τ : L ≃ₐ[ℚ] L, ∃ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ₁ E (w.galoisIntegerLift τ X)) :
+    (hNearResiduesExists : ∀ P ∈ sc.ω.S, ∀ τ : L ≃ₐ[ℚ] L, ∃ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ₁ E (w.galoisIntegerLift τ X)) :
     dist (coneSum Finset.univ fun τ => (J τ).Y X) (R.evalOrZero a q X) ≤
-      Fintype.card w.D * (1000 * e₁ + 1000 * conditionalEntropy_le_error_bound (2 * τ₁) sc.T) + sc.e * sc.T ^ 2 := by
+      Fintype.card w.D * (1000 * e₁ + 1000 * entropyScale (2 * τ₁) sc.T) + sc.e * sc.T ^ 2 := by
   classical
   have hOneLeLo := GatheredComponentEstimates.one_le_lo ha
-  have hAuxFromCA := GatheredComponentEstimates.card_index_div_lo_le_tau hc ha
+  have hCardDDivLoLeTau := GatheredComponentEstimates.card_index_div_lo_le_tau hc ha
   obtain ⟨g, hGood13, -, hGAux⟩ := ha.2.2
-  have hPowLeT5 : w.supportedSet ^ 10 ≤ sc.T := hGood13.2.2.2
-  have hOneLeCardD2 : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
+  have hSupportedPowTenLeT : w.supportedSet ^ 10 ≤ sc.T := hGood13.2.2.2
+  have hOneLeCardD : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
   have hCardDNonneg : (0 : ℝ) ≤ Fintype.card w.D := by linarith
   have hCardDNeZero : (Fintype.card w.D : ℝ) ≠ 0 := by linarith
   have hdc : (Fintype.card w.D : ℝ) ≤ w.supportedSet := w.card_index_le_scale
-  have hc1 : (1 : ℝ) ≤ w.supportedSet := hOneLeCardD2.trans hdc
-  have hCLogTNonneg : w.supportedSet ≤ sc.T := (le_self_pow₀ hc1 (by norm_num)).trans hPowLeT5
+  have hc1 : (1 : ℝ) ≤ w.supportedSet := hOneLeCardD.trans hdc
+  have hSupportedSetLeT : w.supportedSet ≤ sc.T := (le_self_pow₀ hc1 (by norm_num)).trans hSupportedPowTenLeT
   have hT := sc.hundred_le_T
   have hTLeG := sc.threshold_le_half
   have hep := sc.tPowInvPos
   have hETLeOne := sc.power_bound
   have hTPos : 0 < sc.T := by linarith
   have he1 : sc.e ≤ 1 := hETLeOne.trans (by rw [div_le_one hTPos]; linarith)
-  have hCardLeT7 : (Fintype.card w.D : ℝ) ≤ sc.T := hdc.trans hCLogTNonneg
+  have hCardDLeT : (Fintype.card w.D : ℝ) ≤ sc.T := hdc.trans hSupportedSetLeT
   obtain ⟨P₀, hP₀⟩ : sc.ω.S.Nonempty :=
     Finset.nonempty_of_sum_ne_zero (by rw [sc.ω.weightSum3]; norm_num : ∑ P ∈ sc.ω.S, sc.ω.w P ≠ 0)
   have hTauOneNonneg : 0 ≤ τ₁ := by
-    obtain ⟨E, hE⟩ := hExistsApprox2 P₀ hP₀ 1
+    obtain ⟨E, hE⟩ := hNearResiduesExists P₀ hP₀ 1
     exact le_trans (by exact MeasureTheory.measureReal_nonneg) hE.2
   have he0 : 0 ≤ e₁ := by
     by_contra h
@@ -156,7 +159,7 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
   have hu0 : 0 ≤ sc.e / sc.T := by positivity
   have hEDivTFourthPowLe : (sc.e / sc.T) ^ 4 ≤ (1 / 100) ^ 4 := pow_le_pow_left₀ hu0 hEDivTLeHundredth 4
   have hu2 : (sc.e / sc.T) ^ 2 ≤ (1 / 100) ^ 2 := pow_le_pow_left₀ hu0 hEDivTLeHundredth 2
-  have hErrorBoundLeThreeEDivT : ∀ x : ℝ, 0 ≤ x → x ≤ 2 * (sc.e / sc.T) ^ 4 → conditionalEntropy_le_error_bound x sc.T ≤ 3 * (sc.e / sc.T) := by
+  have hErrorBoundLeThreeEDivT : ∀ x : ℝ, 0 ≤ x → x ≤ 2 * (sc.e / sc.T) ^ 4 → entropyScale x sc.T ≤ 3 * (sc.e / sc.T) := by
     intro x hx0 hx
     refine ZeroEstimates.entropy_error_le hx0 hu0 (by linarith) hx
       (ZeroEstimates.mul_le_sqrt_of_sq_le_one hx0 hTPos.le ?_)
@@ -181,7 +184,7 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
       have hx0 : 0 ≤ τ₁ + (Fintype.card w.D : ℝ) / sc.lo :=    by linarith
       have hx : τ₁ + (Fintype.card w.D : ℝ) / sc.lo ≤ 2 * (sc.e / sc.T) ^ 4 := by linarith
       have hf := hErrorBoundLeThreeEDivT _ hx0 hx
-      have hErrorBoundNonneg : 0 ≤ conditionalEntropy_le_error_bound (τ₁ + (Fintype.card w.D : ℝ) / sc.lo) sc.T := by unfold conditionalEntropy_le_error_bound; positivity
+      have hErrorBoundNonneg : 0 ≤ entropyScale (τ₁ + (Fintype.card w.D : ℝ) / sc.lo) sc.T := by unfold entropyScale; positivity
       have hs : τ₁ + (Fintype.card w.D : ℝ) / sc.lo ≤ 1 / 2    := by linarith
       have hNMulLogPLeT : ∀ P ∈ sc.ω.S, (n : ℝ) * Real.log ((P : ℕ) : ℝ) ≤ sc.T := by
         intro P hP
@@ -194,14 +197,14 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
         linarith only [mul_le_mul_of_nonneg_right hnn hLogPNonneg,
           mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg (α := ℝ) sc.n), hnl]
       refine ⟨(Fintype.card w.D : ℝ) / sc.lo,
-        eA + 4 * conditionalEntropy_le_error_bound (τ₁ + (Fintype.card w.D : ℝ) / sc.lo) sc.T, le_rfl, by positivity,
+        eA + 4 * entropyScale (τ₁ + (Fintype.card w.D : ℝ) / sc.lo) sc.T, le_rfl, by positivity,
         by linarith only [hf],
         fun τ => ?_⟩
-      have hW := ZeroEstimates.Field.Quantitative2.Setup2.EncodesPermutation.of_radius_le w (hst τ) (hGAux τ).2.2 ((J τ).names X hX) (fun P hP => hExistsApprox2 P hP τ) hNMulLogPLeT hs
+      have hW := ZeroEstimates.Field.Quantitative2.Setup2.EncodesPermutation.of_radius_le w (hst τ) (hGAux τ).2.2 ((J τ).names X hX) (fun P hP => hNearResiduesExists P hP τ) hNMulLogPLeT hs
       exact ZeroEstimates.Field.Quantitative2.Setup2.EncodesPermutation.mono w hW (by linarith) le_rfl (le_max_left _ _)
   have hOneLeG : (1 : ℝ) ≤ sc.G := by linarith
   obtain ⟨M, hMDef⟩ : ∃ M : ℝ, M = sc.G / sc.e := ⟨_, rfl⟩
-  have hGLeM3 : sc.G ≤ M := hMDef ▸ le_div_self (by linarith) hep he1
+  have hGLeSelfDivE : sc.G ≤ M := hMDef ▸ le_div_self (by linarith) hep he1
   have hHundredLeM : 100 ≤ M := by linarith
   have hΛ : M ^ 20 ≤ sc.ω.Λ := hMDef ▸ sc.lambdaLe
   have hSmallBound3 : 1 ≤ sc.e * M := by
@@ -221,9 +224,9 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
       _ ≤ eA * M ^ 3 := mul_le_mul_of_nonneg_right hEDivTCubeLeEA (by positivity)
   have hcM : w.supportedSet ≤ M := by linarith
   obtain ⟨hCubicErrorLeLambda, hTotalErrorBound3⟩ := ScaleBudget2.budget_bounds_of_scale (firstScale3 := sc.G) (secondScale3 := sc.G) (e₁ := eA) (e := sc.e) (G := sc.G)
-    hOneLeCardD2 hdc hcM hOneLeG hGLeM3 (by linarith) hGLeM3 hEABound hEALeOne hOneLeEAMCube hep he1 hSmallBound3 (by linarith) hGLeM3 hHundredLeM hΛ
+    hOneLeCardD hdc hcM hOneLeG hGLeSelfDivE (by linarith) hGLeSelfDivE hEABound hEALeOne hOneLeEAMCube hep he1 hSmallBound3 (by linarith) hGLeSelfDivE hHundredLeM hΛ
     rfl rfl rfl
-  have hApprox38 := GatheredComponentEstimates.dist_box_sum_components_gather_at_le R hc ha hq hn hX (fun τ => (J τ).Y X)
+  have hComponentDistBound := GatheredComponentEstimates.dist_box_sum_components_gather_at_le R hc ha hq hn hX (fun τ => (J τ).Y X)
     (fun τ => ((J τ).outputNode X hX).mean2) (fun τ => ZeroEstimates.Field.Quantitative2.Setup2.PathApproximation.mono w ((J τ).approx X hX) hR hSecondScaleLeG hEOneLeEA) hnm
     hst hOneLeG (by linarith) hEABound hEALeOne hErrorNonneg15 (le_max_right _ _) hCardDMulMaxEpsilonLe hτ' rfl rfl rfl hCubicErrorLeLambda hTotalErrorBound3
   have h1 : (Fintype.card w.D : ℝ) * eA ≤ (Fintype.card w.D : ℝ) * e₁ +
@@ -235,17 +238,17 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
     linarith
   have hCardMulEDivTLeE : (Fintype.card w.D : ℝ) * (sc.e / sc.T) ≤ sc.e := by
     calc (Fintype.card w.D : ℝ) * (sc.e / sc.T) ≤ sc.T * (sc.e / sc.T) :=
-          mul_le_mul_of_nonneg_right hCardLeT7 hu0
+          mul_le_mul_of_nonneg_right hCardDLeT hu0
       _ = sc.e := by field_simp
   have hCardMulEDivTCubeLeE : (Fintype.card w.D : ℝ) * (sc.e / sc.T ^ 3) ≤ sc.e :=
     (mul_le_mul_of_nonneg_left hEDivTCubeLeEDivT hCardDNonneg).trans hCardMulEDivTLeE
-  have hScaledErrorTermNonneg : 0 ≤ (Fintype.card w.D : ℝ) * (1000 * conditionalEntropy_le_error_bound (2 * τ₁) sc.T) := by
-    unfold conditionalEntropy_le_error_bound; positivity
+  have hScaledErrorTermNonneg : 0 ≤ (Fintype.card w.D : ℝ) * (1000 * entropyScale (2 * τ₁) sc.T) := by
+    unfold entropyScale; positivity
   have hCardDMulEOneNonneg : 0 ≤ (Fintype.card w.D : ℝ) * e₁ := mul_nonneg hCardDNonneg he0
   have hTSqGe : (100 : ℝ) ≤ sc.T ^ 2 := by nlinarith only [hT]
   have hEMulBound := mul_le_mul_of_nonneg_left hTSqGe hep.le
-  have hCardDErrorSumEq : (Fintype.card w.D : ℝ) * (1000 * e₁ + 1000 * conditionalEntropy_le_error_bound (2 * τ₁) sc.T) =
-      1000 * ((Fintype.card w.D : ℝ) * e₁) + (Fintype.card w.D : ℝ) * (1000 * conditionalEntropy_le_error_bound (2 * τ₁) sc.T) := by
+  have hCardDErrorSumEq : (Fintype.card w.D : ℝ) * (1000 * e₁ + 1000 * entropyScale (2 * τ₁) sc.T) =
+      1000 * ((Fintype.card w.D : ℝ) * e₁) + (Fintype.card w.D : ℝ) * (1000 * entropyScale (2 * τ₁) sc.T) := by
     ring
   rw [hCardDErrorSumEq]
   linarith

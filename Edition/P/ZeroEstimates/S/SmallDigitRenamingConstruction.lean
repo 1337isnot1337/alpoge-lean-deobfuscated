@@ -20,9 +20,9 @@ variable {L : Type} [Field L] [NumberField L] {D : Type} [Fintype D] [DecidableE
 namespace ChainGluingData
 variable {b : Module.Basis D ℤ (𝓞 L)} {c : ℝ} (G : ChainGluingData b c)
 
-private def smallDigitFold (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) : ℕ → 𝓞 L
+private def smallDigitFold (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.stepModulus k)) : ℕ → 𝓞 L
   | 0 => t
-  | j + 1 => lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 (G.n - (j + 1)))
+  | j + 1 => lift2 b (coordReduce b (G.stepModulus (G.n - (j + 1)))
       (lift2 b (y (G.n - (j + 1))) + G.π (G.n - (j + 1)) * smallDigitFold t y j))
 
 private theorem smallStep_eq_smallDigitFold (top : SampleDomain → 𝓞 L) (ω : SampleDomain) (j : ℕ) :
@@ -31,7 +31,7 @@ private theorem smallStep_eq_smallDigitFold (top : SampleDomain → 𝓞 L) (ω 
   | zero => rfl
   | succ j ih => simp only [descendFromTop, smallDigitFold, ih]
 
-private theorem smallDigitFold_congr_tail (t : 𝓞 L) {y y' : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k)} {j : ℕ} (hj : j ≤ G.n)
+private theorem smallDigitFold_congr_tail (t : 𝓞 L) {y y' : ∀ k : ℕ, ResidueVector D (G.stepModulus k)} {j : ℕ} (hj : j ≤ G.n)
     (h : ∀ m, G.n - j ≤ m → m < G.n → y m = y' m) : G.smallDigitFold t y j = G.smallDigitFold t y' j := by
   induction j with
   | zero => rfl
@@ -39,9 +39,9 @@ private theorem smallDigitFold_congr_tail (t : 𝓞 L) {y y' : ∀ k : ℕ, Resi
     have h' : ∀ m, G.n - j ≤ m → m < G.n → y m = y' m := fun m h1 h2 => h m (by omega) h2
     simp only [smallDigitFold, ih (by omega) h', h (G.n - (j + 1)) le_rfl (by omega)]
 
-private theorem smallDigitFold_sub_eq (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) {k : ℕ} (hk : k < G.n) :
+private theorem smallDigitFold_sub_eq (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.stepModulus k)) {k : ℕ} (hk : k < G.n) :
     G.smallDigitFold t y (G.n - k) =
-      lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 k) (lift2 b (y k) + G.π k * G.smallDigitFold t y (G.n - (k + 1)))) := by
+      lift2 b (coordReduce b (G.stepModulus k) (lift2 b (y k) + G.π k * G.smallDigitFold t y (G.n - (k + 1)))) := by
   obtain ⟨j, hj⟩ : ∃ j, G.n - k = j + 1 := ⟨G.n - k - 1, by omega⟩
   have hk' : k = G.n - (j + 1) := by omega
   have hj' : G.n - (k + 1) = j := by omega
@@ -49,9 +49,9 @@ private theorem smallDigitFold_sub_eq (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVect
   subst hk'
   rfl
 
-private theorem coordReduce_smallDigitFold_sub (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) {k : ℕ} (hk : k < G.n) :
-    coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.smallDigitFold t y (G.n - k)) =
-      y k + coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.π k * G.smallDigitFold t y (G.n - (k + 1))) := by
+private theorem coordReduce_smallDigitFold_sub (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.stepModulus k)) {k : ℕ} (hk : k < G.n) :
+    coordReduce b (G.stepModulus k) (G.smallDigitFold t y (G.n - k)) =
+      y k + coordReduce b (G.stepModulus k) (G.π k * G.smallDigitFold t y (G.n - (k + 1))) := by
   rw [G.smallDigitFold_sub_eq t y hk, coordReduce_integerLift, coordReduce_add, coordReduce_integerLift]
 
 private abbrev SmallDigitState : Type :=
@@ -63,11 +63,11 @@ private def smallDigitStateMap (ω : SampleDomain) : G.SmallDigitState :=
   ((fun k : Fin G.n => G.X k ω), G.Z ω, G.R ω, fun j : Fin G.N => (G.modulus5 j ω, G.baseCondition3 j ω))
 
 private def extendDigits2 (x : (k : Fin G.n) → ResidueVector D ((G.q₀ : ℕ) ^ (G.e + 2 * G.e * (G.n - k - 1)) * G.B₀)) :
-    ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k) :=
+    ∀ k : ℕ, ResidueVector D (G.stepModulus k) :=
   fun k => if h : k < G.n then x ⟨k, h⟩ else 0
 
 private def foldStateTransform (t : G.SmallDigitState) : G.SmallDigitState :=
-  ((fun k : Fin G.n => coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.smallDigitFold 0 (G.extendDigits2 t.1) (G.n - k))), t.2.1, t.2.2.1, t.2.2.2)
+  ((fun k : Fin G.n => coordReduce b (G.stepModulus k) (G.smallDigitFold 0 (G.extendDigits2 t.1) (G.n - k))), t.2.1, t.2.2.1, t.2.2.2)
 
 private theorem foldStateTransform_injective : Function.Injective G.foldStateTransform := by
   rintro ⟨x, z, r, w⟩ ⟨x', z', r', w'⟩ h
@@ -95,7 +95,7 @@ private theorem foldStateTransform_injective : Function.Injective G.foldStateTra
   simpa [extendDigits2, k.2] using e'
 
 private theorem small_recurrence (T : SampleDomain → 𝓞 L) {i : ℕ} (hi : i < G.n) (ω : SampleDomain) :
-    G.small T i ω = lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 i) (lift2 b (G.X i ω) + G.π i * G.small T (i + 1) ω)) := by
+    G.small T i ω = lift2 b (coordReduce b (G.stepModulus i) (lift2 b (G.X i ω) + G.π i * G.small T (i + 1) ω)) := by
   simp only [small, G.smallStep_eq_smallDigitFold]
   exact G.smallDigitFold_sub_eq (T ω) (fun k => G.X k ω) hi
 
@@ -186,37 +186,37 @@ private theorem prob_small_recurrence_ne_le (T : SampleDomain → 𝓞 L) (hT : 
     try rfl
   rw [hSmallFailureEq]
   have hu : (0 : ℝ) < (G.u : ℝ) := Nat.cast_pos.mpr (pow_pos G.q₀.2.pos _)
-  have hN : (0 : ℝ) < (G.modulus_eq_step_mul_succ2 i : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne _))
+  have hN : (0 : ℝ) < (G.stepModulus i : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne _))
   have hc1 : 1 ≤ c := G.law.one_le
   have hCardDLeC : (Fintype.card D : ℝ) ≤ c := G.law.card_le
   have hc3 : 0 ≤ c ^ 3 := pow_nonneg (by linarith) 3
   have hParamNonneg : 0 ≤ G.lowerScale := by linarith [G.hOneLeLowerScale]
   obtain ⟨K, hK0, hK, hKu⟩ : ∃ K : ℝ, 0 ≤ K ∧ (∀ ω, (maxCoordAbs b (G.small T (i + 1) ω) : ℝ) ≤ K) ∧
-      c ^ 4 * G.lowerScale * K * (G.u : ℝ) ≤ (G.modulus_eq_step_mul_succ2 i : ℝ) := by
+      c ^ 4 * G.lowerScale * K * (G.u : ℝ) ≤ (G.stepModulus i : ℝ) := by
     rcases Nat.lt_or_ge (i + 1) G.n with hlt | hSumLe23
-    · refine ⟨(G.modulus_eq_step_mul_succ2 (i + 1) : ℝ), by positivity, fun ω => ?_, ?_⟩
+    · refine ⟨(G.stepModulus (i + 1) : ℝ), by positivity, fun ω => ?_, ?_⟩
       · rw [G.small_recurrence T hlt ω]
         exact_mod_cast (maxCoordAbs_integerLift_lt b _).le
-      · have hIteratedBoundEq : (G.u : ℝ) * (G.u : ℝ) * (G.modulus_eq_step_mul_succ2 (i + 1) : ℝ) = (G.modulus_eq_step_mul_succ2 i : ℝ) := by
+      · have hIteratedBoundEq : (G.u : ℝ) * (G.u : ℝ) * (G.stepModulus (i + 1) : ℝ) = (G.stepModulus i : ℝ) := by
           obtain ⟨t, ht⟩ : ∃ t, G.n - i - 1 = t + 1 := ⟨G.n - i - 2, by omega⟩
           have ht' : G.n - (i + 1) - 1 = t := by omega
-          simp only [modulus_eq_step_mul_succ2, u]
+          simp only [stepModulus, u]
           rw [ht, ht']
           push_cast
           ring
         have hle : c ^ 4 * G.lowerScale ≤ (G.u : ℝ) := G.le_u
-        calc c ^ 4 * G.lowerScale * (G.modulus_eq_step_mul_succ2 (i + 1) : ℝ) * (G.u : ℝ)
-            = (c ^ 4 * G.lowerScale) * ((G.u : ℝ) * (G.modulus_eq_step_mul_succ2 (i + 1) : ℝ)) := by ring
-          _ ≤ (G.u : ℝ) * ((G.u : ℝ) * (G.modulus_eq_step_mul_succ2 (i + 1) : ℝ)) :=
+        calc c ^ 4 * G.lowerScale * (G.stepModulus (i + 1) : ℝ) * (G.u : ℝ)
+            = (c ^ 4 * G.lowerScale) * ((G.u : ℝ) * (G.stepModulus (i + 1) : ℝ)) := by ring
+          _ ≤ (G.u : ℝ) * ((G.u : ℝ) * (G.stepModulus (i + 1) : ℝ)) :=
             mul_le_mul_of_nonneg_right hle (by positivity)
-          _ = (G.modulus_eq_step_mul_succ2 i : ℝ) := by rw [← hIteratedBoundEq]; ring
+          _ = (G.stepModulus i : ℝ) := by rw [← hIteratedBoundEq]; ring
     · have hSuccEqN : i + 1 = G.n := by omega
       refine ⟨(G.topModulus : ℝ), by positivity, fun ω => ?_, ?_⟩
       · rw [hSuccEqN, G.small_at_n2]
         exact_mod_cast (hTSizeLt ω).le
-      · have hIteratedBoundEq : (G.modulus_eq_step_mul_succ2 i : ℝ) = (G.u : ℝ) * (G.B₀ : ℝ) := by
+      · have hIteratedBoundEq : (G.stepModulus i : ℝ) = (G.u : ℝ) * (G.B₀ : ℝ) := by
           have h0 : G.n - i - 1 = 0     := by omega
-          simp only [modulus_eq_step_mul_succ2, u]
+          simp only [stepModulus, u]
           rw [h0]
           push_cast
           ring
@@ -240,11 +240,11 @@ private theorem prob_small_recurrence_ne_le (T : SampleDomain → 𝓞 L) (hT : 
       ≤ c * (c ^ 3 * G.lowerScale * K) * (G.u : ℝ) :=
         mul_le_mul_of_nonneg_right (mul_le_mul hCardDLeC hfl (Nat.cast_nonneg _) (by linarith)) hu.le
     _ = c ^ 4 * G.lowerScale * K * (G.u : ℝ) := by ring
-    _ ≤ (G.modulus_eq_step_mul_succ2 i : ℝ) := hKu
-    _ = 1 * (G.modulus_eq_step_mul_succ2 i : ℝ) := by ring
+    _ ≤ (G.stepModulus i : ℝ) := hKu
+    _ = 1 * (G.stepModulus i : ℝ) := by ring
 
 theorem exists_renaming_shift_top : ∃ γ : RenamingGroup,
-    (∀ k < G.n, rename2 γ (G.X k) = fun ω => coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.small (fun _ => 0) k ω)) ∧ rename2 γ G.R = G.R ∧
+    (∀ k < G.n, rename2 γ (G.X k) = fun ω => coordReduce b (G.stepModulus k) (G.small (fun _ => 0) k ω)) ∧ rename2 γ G.R = G.R ∧
       rename2 γ G.Z = G.Z ∧ (∀ j < G.N, rename2 γ (G.modulus5 j) = G.modulus5 j ∧ rename2 γ (G.baseCondition3 j) = G.baseCondition3 j) ∧
       ∀ k < G.n, prob (fun ω => lift2 b (rename2 γ (fun ω => shiftByElement b (G.X k ω) (G.piSuffixProd k * lift2 b (G.R ω))) ω) ≠
         G.small (fun ω => lift2 b (G.R ω)) k ω) ≤ 2 * G.n / (G.u : ℝ) := by
@@ -253,13 +253,13 @@ theorem exists_renaming_shift_top : ∃ γ : RenamingGroup,
   have hU : Uniform2 fun ω => e (G.smallDigitStateMap ω) := Locality.nondegenerate_comp_equiv G.exists_uniform_multiplier_of_lifts e
   obtain ⟨γ, hγ⟩ := conj' G.exists_uniform_multiplier_of_lifts.1 hU.1 (Locality.same_law_of_nondegenerate G.exists_uniform_multiplier_of_lifts hU)
   have hc : ∀ ω, G.smallDigitStateMap (γ.1.symm ω) = G.foldStateTransform (G.smallDigitStateMap ω) := fun ω => congrFun hγ ω
-  have hX : ∀ k < G.n, rename2 γ (G.X k) = fun ω => coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.small (fun _ => 0) k ω) := by
+  have hX : ∀ k < G.n, rename2 γ (G.X k) = fun ω => coordReduce b (G.stepModulus k) (G.small (fun _ => 0) k ω) := by
     intro k hk
     funext ω
     have h1 := congrArg (fun t : G.SmallDigitState => t.1 ⟨k, hk⟩) (hc ω)
-    change G.X k (γ.1.symm ω) = coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.small (fun _ => 0) k ω)
+    change G.X k (γ.1.symm ω) = coordReduce b (G.stepModulus k) (G.small (fun _ => 0) k ω)
     refine h1.trans ?_
-    change coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.smallDigitFold 0 (G.extendDigits2 (fun k : Fin G.n => G.X k ω)) (G.n - k)) = _
+    change coordReduce b (G.stepModulus k) (G.smallDigitFold 0 (G.extendDigits2 (fun k : Fin G.n => G.X k ω)) (G.n - k)) = _
     congr 1
     simp only [small, G.smallStep_eq_smallDigitFold]
     exact G.smallDigitFold_congr_tail 0 (by omega) (fun m _ hOneLeMSq => by simp [extendDigits2, hOneLeMSq])
@@ -278,7 +278,7 @@ theorem exists_renaming_shift_top : ∃ γ : RenamingGroup,
         G.small (fun ω => lift2 b (G.R ω)) k ω := by
     intro ω hno
     have h1 := G.small_zero_add_piSuffixProd_eq ω (G.n - k) k rfl hk.le hno
-    have hXPreimageEq : G.X k (γ.1.symm ω) = coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.small (fun _ => 0) k ω) := congrFun (hX k hk) ω
+    have hXPreimageEq : G.X k (γ.1.symm ω) = coordReduce b (G.stepModulus k) (G.small (fun _ => 0) k ω) := congrFun (hX k hk) ω
     have hRPreimageEq : G.R (γ.1.symm ω) = G.R ω := congrFun hR ω
     change lift2 b (shiftByElement b (G.X k (γ.1.symm ω)) (G.piSuffixProd k * lift2 b (G.R (γ.1.symm ω)))) = _
     rw [hXPreimageEq, hRPreimageEq, shiftByElement, ← coordReduce_add, h1, G.small_recurrence _ hk ω, coordReduce_integerLift]

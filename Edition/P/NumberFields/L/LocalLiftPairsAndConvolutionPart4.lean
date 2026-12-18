@@ -10,7 +10,7 @@ import P.Auxiliary.L.LogSummableLocalLiftPairs
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 abbrev LocalLiftPair (A : LocalExpansionData) := A.M.Sub Unit × ∀ ℓ : Nat.Primes, (A.bracket2 ℓ).T.toSubmoduleModel.Sub Unit
 

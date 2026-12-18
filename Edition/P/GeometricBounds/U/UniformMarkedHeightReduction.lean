@@ -19,12 +19,12 @@ import P.GeometricBounds.W.WeightedFormAndSystemBoundAssembly
 namespace ArithmeticCore.MilnorWood2.StepBounds
 open Genus2.LocalModelGrowth Genus2.LaurentFiltrations
 
-theorem uniform_marked_height_of_reductions (r : MarkedHeightReductionInputs) (structureData4 : LocalModelGrowth2.AuxiliaryParameterEstimates) (expTower : PointEvaluationProperties2 → TowerFromMarkedModelGrowth)
+theorem uniform_marked_height_of_reductions (r : MarkedHeightReductionInputs) (structureData4 : LocalModelGrowth2.LocalModelGrowthSteps) (expTower : PointEvaluationProperties2 → TowerFromMarkedModelGrowth)
     (size : PointEvaluationProperties2 → MarkedMassEffectivityAndRigidity) : UniformMarkedHeightBound := by
   obtain ⟨point, -, hPointSpec, -, hHeightSpec, hMaximalEstimate, height, weights, last, -⟩ := r
   exact assemble_uniform_marked_height_bound hHeightSpec hMaximalEstimate Cone.finite_type_valuation_data (structureData4.top ⟨(OrderedLevels.grid_extension_and_elimination additionLawsExistIff).discPullback, gradedFamily, point, hPointSpec,
     meromorphic_germ_field_exists, meromorphic_germ_dvr_facts, log_growth_valuation_step meromorphic_germ_dvr_facts, fg_subalgebra_analytic_eval, basis_change_descent_step gradedFamily,
-    complete_section_family_step gradedFamily (finite_extension_ramified_split RootMonodromy.slope_one_ingredients.hCells RootMonodromy.puiseux_root_parametrization meromorphic_germ_dvr_facts)⟩) (expTower point)
+    complete_section_family_step gradedFamily (finite_extension_ramified_split RootMonodromy.root_monodromy_steps.hCells RootMonodromy.puiseux_root_parametrization meromorphic_germ_dvr_facts)⟩) (expTower point)
     (size point) weights Cone.system_bound_from_weighted_forms height last
 
 end ArithmeticCore.MilnorWood2.StepBounds

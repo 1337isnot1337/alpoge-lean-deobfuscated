@@ -242,7 +242,7 @@ theorem finite_translates_meeting_reduced_set2 : FiniteTranslatesMeetingReducedS
     exact ⟨by exact_mod_cast h.1, by exact_mod_cast h.2⟩
   · have hW : linearCombo (fun i => γ.1 * i.1 * (γ⁻¹).1) = intMatrixToReal2 γ.1 * (hcLe2 τ₀ - A₀) * intMatrixToReal2 (γ⁻¹).1 := by
       simp only [linearCombo, ← ha, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul, hMapConj]
-    have hImageEq : act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ = scheme_bound_of_auxiliary_inputs liePrime (rationalSymplecticAction (intToRat γ.1) τ₀) := by
+    have hImageEq : act2 γ.1 '' lieLocus 𝔩 τ₀ = lieLocus liePrime (rationalSymplecticAction (intToRat γ.1) τ₀) := by
       rw [← (hTauImage τ₀ hTauMem).2.2.2.1]
       exact Set.image_congr fun x _ => hact _ _
     obtain ⟨hActionCompat, -⟩ := action_transforms_structure_and_metric γ τ₀ hTauMem
@@ -251,7 +251,7 @@ theorem finite_translates_meeting_reduced_set2 : FiniteTranslatesMeetingReducedS
     have hA' := hconj A₀ hA₀
     rw [hImageEq]
     ext σ'
-    simp only [fiberSet, scheme_bound_of_auxiliary_inputs, Set.mem_ofPred_eq, hW, hConjAction]
+    simp only [fiberSet, lieLocus, Set.mem_ofPred_eq, hW, hConjAction]
     have hsplit : hcLe2 σ' - intMatrixToReal2 γ.1 * (hcLe2 τ₀ - A₀) * intMatrixToReal2 (γ⁻¹).1 =
         (hcLe2 σ' - intMatrixToReal2 γ.1 * hcLe2 τ₀ * intMatrixToReal2 (γ⁻¹).1) + intMatrixToReal2 γ.1 * A₀ * intMatrixToReal2 (γ⁻¹).1 := by
       simp only [Matrix.mul_sub, Matrix.sub_mul]; abel

@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittSubstitutionInterfaceStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -25,12 +25,12 @@ def rescaledWittFamily (x : CoordinateFamily p ι S) (u₁ : WittVector p S) (e 
       wittVariables p (fun _ : Option ι => m + 1) S none) (e l) n *
     (1 + wittVariables p (fun _ : Option ι => m + 1) S (some l))
 
-def rescaledWittJet {K : Type} [Field K] [Algebra K S] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S)
+def rescaledWittJet {K : Type} [Field K] [Algebra K S] (Q : UniformCoordPolynomial K (m + 1) ι) (x : CoordinateFamily p ι S)
     (u₁ : WittVector p S) (e : ι → ℤ) (δ n : ℕ) : CoordPolynomial S fun _ : Option ι => m + 1 :=
   ev K _ (rescaledWittFamily p m x u₁ e δ n) Q
 
 def RescalingHypotheses {K κ η : Type} [Field K] [Algebra K S] [Fintype ι]
-    (Γ θ D k c ε N δ : ℕ) (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S) (u : WittVector p S)
+    (Γ θ D k c ε N δ : ℕ) (Q : UniformCoordPolynomial K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S) (u : WittVector p S)
     (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S)) (w : η → WittVector p S) :
     Prop :=
   2 * m + 2 ≤ Γ ∧ m + θ + D + N + ε + card ι + ∑ l, (e l).natAbs ≤ k ∧ Q ∈ weightAtMost p _ K 1 k ∧
@@ -41,7 +41,7 @@ def RescalingHypotheses {K κ η : Type} [Field K] [Algebra K S] [Fintype ι]
 end Defs
 
 def RescalingTransitionMatrixBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ D k c ε N δ : ℕ) (K S ι κ η : Type) [Field K] [CharP K p]
-  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S)
+  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : UniformCoordPolynomial K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S)
   (u u₁ : WittVector p S) (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S))
   (w : η → WittVector p S),
   RescalingHypotheses p m Γ θ D k c ε N δ Q e x u' t u y v w → u * u₁ = 1 →
@@ -54,14 +54,14 @@ def RescalingTransitionMatrixBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ 
       evalSpace p K (m + 1) (Sum.elim (Sum.elim (fun o : Option ι => o.elim u u') t) y) ((k + 2) ^ 5 : ℕ)
 
 def RescaledActiveCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ D k c ε N δ : ℕ) (K S ι κ η : Type) [Field K] [CharP K p]
-  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S)
+  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : UniformCoordPolynomial K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S)
   (u u₁ : WittVector p S) (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S))
   (w : η → WittVector p S) (𝔅 : Submodule K S),
   RescalingHypotheses p m Γ θ D k c ε N δ Q e x u' t u y v w → u * u₁ = 1 → ActiveKeysBounded p m Γ θ x Q 𝔅 →
     ∀ J, index p m Γ J < θ * p ^ m → (rescaledWittJet p m Q x u₁ e δ ((θ + 1) * p ^ m + 1)).coeff J ∈ 𝔅 * evalSpace p K (m + 1) w ((c + k + 2) ^ 5 : ℕ)
 
 def RescaledCoeffSpanDecomposition : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ D k c ε N δ : ℕ) (K S ι κ η : Type) [Field K] [CharP K p]
-  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S)
+  [Field S] [Algebra K S] [Fintype ι] [Fintype κ] (Q : UniformCoordPolynomial K (m + 1) ι) (e : ι → ℤ) (x u' t : CoordinateFamily p ι S)
   (u u₁ : WittVector p S) (y : Option ι × κ → WittVector p S) (v : Matrix ι κ (WittVector p S))
   (w : η → WittVector p S) (𝔅 : Submodule K S),
   RescalingHypotheses p m Γ θ D k c ε N δ Q e x u' t u y v w → u * u₁ = 1 →

@@ -10,10 +10,10 @@ import P.PureShimura.I.IntegerCastAdjointCompatibility
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.IndexBound
+namespace PureShimuraBounds2.ThetaCoordinateBounds.IndexBound
 open PureShimura2 PureShimura2.Datum2 PureShimura2.L PureShimura2.LinearGroup.SubmoduleModel Matrix Filter Topology MvPolynomial
 open W (reindexRat hasBoundedDenominator realSquareMatrix)
-open hPowDiv2 (coefficientSpace GradingRep)
+open SubdataAndModularForms (coefficientSpace GradingRep)
 open EntrywiseAnalyticAt.P (relMatrix)
 open LinearGroup (queryKey int_cast_mulVec_rat)
 variable {D : Datum2} {β β' : SquareMatrix D.n ℚ} {d d' M : ℕ}
@@ -63,9 +63,9 @@ theorem comp_mem_polynomialGrowth {g : SquareMatrix D.n ℝ} (h : ∀ y ∈ D.X,
   rw [mul_assoc, ← mul_pow]
   exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (by positivity) (by nlinarith [norm_nonneg y]) k) (by positivity)
     (abs_nonneg C)
-theorem exists_automorphy_factor (tensor2 : hPowDiv2.ModelDimensionFormula) (tr : hPowDiv2.HasPairedFlagTransfer) (D : Datum2) (α : SquareMatrix D.n ℚ) (N : ℕ) (h : D.EquivariantBasisChanges D α) (a : hasBoundedDenominator N α) (b : hasBoundedDenominator N α⁻¹) :
-    ∃ (q : ℕ) (j : _ → ℂ), 0 < q ∧ q ≤ N ^ 2 ∧ (∀ y ∈ D.X, j y ≠ 0) ∧ ∀ M k f, D.hFLe3 M k f →
-      (D.hFLe3 (M * q) k fun y => j y ^ k * f (reindexRat α y)) ∧ ∃ g, D.hFLe3 (M * q) k g ∧ ∀ y ∈ D.X, f y = j y ^ k * g (reindexRat α y) := by
+theorem exists_automorphy_factor (tensor2 : SubdataAndModularForms.ModelDimensionFormula) (tr : SubdataAndModularForms.HasPairedFlagTransfer) (D : Datum2) (α : SquareMatrix D.n ℚ) (N : ℕ) (h : D.EquivariantBasisChanges D α) (a : hasBoundedDenominator N α) (b : hasBoundedDenominator N α⁻¹) :
+    ∃ (q : ℕ) (j : _ → ℂ), 0 < q ∧ q ≤ N ^ 2 ∧ (∀ y ∈ D.X, j y ≠ 0) ∧ ∀ M k f, D.IsAutomorphicForm M k f →
+      (D.IsAutomorphicForm (M * q) k fun y => j y ^ k * f (reindexRat α y)) ∧ ∃ g, D.IsAutomorphicForm (M * q) k g ∧ ∀ y ∈ D.X, f y = j y ^ k * g (reindexRat α y) := by
   obtain ⟨d, d0, d1, a⟩ := a
   obtain ⟨d', hdNewSpec, hdNewBound, b⟩ := b
   obtain ⟨α', i, i'⟩ := exists_inverse_of_rank_eq h.1 h.2.1
@@ -81,7 +81,7 @@ theorem exists_automorphy_factor (tensor2 : hPowDiv2.ModelDimensionFormula) (tr 
       D.idx5 (hgZero2 ℂ δ) (realMatrix α *ᵥ y) * j y = j (act2 γ y) * D.idx5 (hgZero2 ℂ γ) y := fun γ δ m e y hy => by
     have u := (((canonical_heights_holds3 D _).1 δ).1 m).1
     have := (hEstimate _ _ e).2.2 ⟨EntrywiseAnalyticAt.P.integral_cast_isAutomorphism u, fun y hy => u.2.le ⟨y, hy, rfl⟩⟩ y hy
-    simp only [hPowDiv2.realScaledPeriod, hgZero2, Matrix.map_map, Function.comp_def, Complex.ofReal_intCast] at this
+    simp only [SubdataAndModularForms.realScaledPeriod, hgZero2, Matrix.map_map, Function.comp_def, Complex.ofReal_intCast] at this
     exact ⟨(mulVec_mulVec _ _ _).trans ((congrArg (· *ᵥ y) e).trans (mulVec_mulVec _ _ _).symm), this⟩
   refine ⟨d * d', fun y => (j y)⁻¹, Nat.mul_pos d0 hdNewSpec, (Nat.mul_le_mul d1 hdNewBound).trans_eq (sq N).symm, fun y m => inv_ne_zero (hjNeZero y m),
     fun M k f m => ⟨⟨(relMatrix D).mul_mem ((relMatrix D).pow_mem hSum k) (comp_mem_polynomialGrowth hBij.mapsTo m.1 ((ho f).1 m.1.1)), fun γ g y hy => ?_⟩,
@@ -144,8 +144,8 @@ theorem norm_root_le4 {n : ℕ} {a : ℕ → ℂ} {c : ℕ → ℝ} {z : ℂ} {t
       _ ≤ c m * (‖z‖ ^ r * t) * (‖z‖ ^ m * ‖z‖) := by gcongr; exact le_trans ‹_› (by rw [pow_succ]; gcongr)
       _ = _ := by ring
   linarith [le_of_mul_le_mul_left this (pow_pos z0 n)]
-theorem height_domination_extension (bs : ThetaBaseExistence) (hHomog14 : hDivMulLe.LinearProjectiveEmbedding) (D : Datum2) (k : ℕ) (κ : Type) [Fintype κ] (u : Vec2 D.n ℝ → κ → ℂ) (hkPos9 : 0 < k)
-    (h : ∀ j f, D.hFLe3 3 (k * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖u y‖ ^ j) : (∀ y ∈ D.X, u y ≠ 0) ∧
+theorem height_domination_extension (bs : ThetaBaseExistence) (hHomog14 : ModularFunctionBounds.LinearProjectiveEmbedding) (D : Datum2) (k : ℕ) (κ : Type) [Fintype κ] (u : Vec2 D.n ℝ → κ → ℂ) (hkPos9 : 0 < k)
+    (h : ∀ j f, D.IsAutomorphicForm 3 (k * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖u y‖ ^ j) : (∀ y ∈ D.X, u y ≠ 0) ∧
     ∀ Γ Y j f, GradingRep D Γ Y → coefficientSpace D Γ 1 (k * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖u y‖ ^ j := by
   obtain ⟨r, θ, 𝒯, b⟩ := bs D 3 three_pos dvd_rfl
   obtain ⟨w, hwSpec, hSpanIff⟩ := b.full
@@ -180,4 +180,4 @@ theorem height_domination_extension (bs : ThetaBaseExistence) (hHomog14 : hDivMu
       rw [mul_pow _ _ w]; gcongr
       exact (le_add_of_nonneg_right zero_le_one).trans (le_self_pow₀ (le_add_of_nonneg_left (by positivity)) hwSpec.ne')
 
-end PureShimuraBounds2.hBetaLe5.IndexBound
+end PureShimuraBounds2.ThetaCoordinateBounds.IndexBound

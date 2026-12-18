@@ -9,8 +9,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace FrameDistanceOfSingleRow
 
@@ -69,7 +69,7 @@ theorem dist_le2 (rule : WittFrameCombinationLaws ζ ξ κ) {l : ℝ≥0} (one :
         · simp [h]
       rw [e, rule.add Z w _ _ hDataZ hw, rule.add Z' w _ _ hZ' hw, rule.smul Z w _ _ hDataZ hw, rule.smul Z' w _ _ hZ' hw,
         Finset.sum_insert hx]
-      refine (MetricCone.dist_box_eq_of_compatible _ _ _ _).trans ?_
+      refine (MetricCone.dist_box_le_add_dist _ _ _ _).trans ?_
       rw [MetricCone.dist_smul_smul]
       have h2 : (a x : ℝ) * dist (ξ Z w (Pi.single x 1)) (ξ Z' w (Pi.single x 1)) ≤ a x * (4 * (l * n) * S) :=
         mul_le_mul_of_nonneg_left (dist_single_weight_le rule one Z Z' w hDataZ hZ' hw x) (a x).2

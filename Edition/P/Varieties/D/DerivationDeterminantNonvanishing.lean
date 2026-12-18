@@ -7,7 +7,7 @@ that separate derivations.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.B.hDisc8
+namespace ProjectiveVarieties2.B.DerivationDeterminant
 open MvPolynomial Set Matrix
 variable {k A L σ T : Type} [Field k] [CommRing A] [Field L] [Algebra k L]
 
@@ -47,4 +47,4 @@ theorem det_eq_prod_of_identity_and_blocks [Fintype T] [DecidableEq T] (M : Matr
     · simp [h]
     · rfl
   exact (congrArg det e).trans (by rw [det_fromBlocks_zero₂₁, det_one, one_mul])
-end ProjectiveVarieties2.B.hDisc8
+end ProjectiveVarieties2.B.DerivationDeterminant

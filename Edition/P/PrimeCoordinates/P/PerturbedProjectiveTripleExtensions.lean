@@ -19,7 +19,7 @@ open MetricCone LocalModels SubmoduleModel FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prime] [CharP K p] [Algebra (ZMod p) K]
   [IsAlgClosed K]
 
-def perturbTriple (L : OnePoint K → TriBits M) (c : ℝ≥0) (s : OnePoint K) : TriBits (importedPlaneHeightTheorem M) :=
+def perturbTriple (L : OnePoint K → TriBits M) (c : ℝ≥0) (s : OnePoint K) : TriBits (doubledModel M) :=
   mapFiltration (doublingHom M) dim_doublingHom (L s) ⊞₂ c • shiftOverlap M s
 
 omit [IsAlgClosed K] in
@@ -48,14 +48,14 @@ theorem cancelsOnSteps_perturbTriple (h : s ≠ s') (o : Filtration2.IsOpposite 
   rwa [Orthogonal2, inner_isoTransfer, inner_isoTransfer]
 
 theorem law_perturbTriple (hc : c ≠ 0) (s : OnePoint K) : (perturbTriple L c s).extendedGroupLaw = (L s).extendedGroupLaw ∗ symmetricTwoPointMeasure (c * (1 / 2)) := by
-  have e : (shiftOverlap M s).extendedGroupLaw = symmetricTwoPointMeasure (1 / 2) := half_integer_mass_zero_and_step_eq (L := (importedPlaneHeightTheorem M).Sub Unit) (mass_doubled hM) (dim_lineFamily hM s)
+  have e : (shiftOverlap M s).extendedGroupLaw = symmetricTwoPointMeasure (1 / 2) := half_integer_mass_zero_and_step_eq (L := (doubledModel M).Sub Unit) (mass_doubled hM) (dim_lineFamily hM s)
   rw [perturbTriple, Filtration2.distribution_box, Filtration2.joint_measure_eq_prod_of_independent, isoTransfer_preserves_total, law_smul_of_symmetricLaw e hc]
   · rfl
   · intro a b
     exact dim_inf_eq_mul_of_indep (indep_map_centered_line_steps hM) ⟨_, rfl⟩ ⟨s, b / c, Filtration2.smul_step_of_ne_zero hc _ _⟩
 
 theorem dist_map_perturbTriple (s : OnePoint K) : dist (mapFiltration (doublingHom M) dim_doublingHom (L s)) (perturbTriple L c s) = c * (1 / 2) := by
-  rw [perturbTriple, dist_self_box, normOf_smul, shiftOverlap, norm_centeredIndicator (L := (importedPlaneHeightTheorem M).Sub Unit) (mass_doubled hM) (dim_lineFamily hM s)]
+  rw [perturbTriple, dist_self_box, normOf_smul, shiftOverlap, norm_centeredIndicator (L := (doubledModel M).Sub Unit) (mass_doubled hM) (dim_lineFamily hM s)]
 end One
 
 omit [CharP K p] [IsAlgClosed K] in
@@ -130,7 +130,7 @@ def admissibleDefect.topPath (hM : M.mass2 = 1) (hL : IsProjectiveTripleExtensio
 
 def admissibleDefect.convolveHalfInvPrimePow [SFinite ν] (S : admissibleDefect p L r ν) (i : ℕ) (h : r + (((p : ℝ≥0) ^ i)⁻¹ : ℝ≥0) * (1 / 2) ≤ r') :
     admissibleDefect p L r' (ν ∗ symmetricTwoPointMeasure ((((p : ℝ≥0) ^ i)⁻¹ : ℝ≥0) * (1 / 2))) where
-  N := importedPlaneHeightTheorem S.N
+  N := doubledModel S.N
   mass := mass_doubled S.mass
   φ := (doublingHom S.N).comp S.φ
   hDim7 := dim_preserving_comp S.hDim7 dim_doublingHom

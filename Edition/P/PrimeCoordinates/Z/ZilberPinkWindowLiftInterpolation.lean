@@ -25,7 +25,7 @@ open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j}
   [W.IsDense]
 
-variable {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G) {G' q x : LevelFunction W (j + 1)}
+variable {O : GrowthActionCompatibility D η l G} (h : WindowParameterBounds p η l) (hG : Good D η l j G) {G' q x : LevelFunction W (j + 1)}
 
 include h hG
 

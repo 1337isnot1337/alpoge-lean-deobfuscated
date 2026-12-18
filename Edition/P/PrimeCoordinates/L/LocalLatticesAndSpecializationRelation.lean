@@ -42,7 +42,7 @@ theorem co_mem {s : OnePoint K} {S : Submodule K W} (φ : Module.Dual K W) {w} (
   map_mem_of_mem_regularTensor (co φ) (Subalgebra.toSubmodule (CoordPolynomial s)) (fun r hr x _ => by
     rw [co_tmul]; exact Subalgebra.smul_mem _ hr _) hw
 theorem co_sum_tmul {J : Type} [Fintype J] (φ : Module.Dual K W) (f : J → K[X]) (x : J → W) :
-    co φ (∑ j, right_base_of_compatible_forms (f j) ⊗ₜ x j) = right_base_of_compatible_forms (∑ j, φ (x j) • f j) := by
+    co φ (∑ j, polyToRatFunc (f j) ⊗ₜ x j) = polyToRatFunc (∑ j, φ (x j) • f j) := by
   simp only [map_sum, co_tmul]
   exact Finset.sum_congr rfl fun j _ => by simp [Algebra.smul_def, RatFunc.algebraMap_C]
 
@@ -64,15 +64,15 @@ theorem specializesTo_sum {J : Type} (s : Finset J) {w : J → RatFunc K ⊗[K] 
 theorem mem_regularTensor_of_specializesTo (h : SpecializesTo c w x) : w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K W) := by
   obtain ⟨u, hu, rfl⟩ := h
   exact add_mem (tmul_mem_local_sections (one_mem _) Submodule.mem_top) (smul_mem_regularTensor (xSubC_mem_regularSubalgebra c c) hu)
-theorem specializesTo_poly_tmul (c : K) (p : K[X]) (x : W) : SpecializesTo c (right_base_of_compatible_forms p ⊗ₜ[K] x) (p.eval c • x) := by
-  refine ⟨right_base_of_compatible_forms (p /ₘ (X - C c)) ⊗ₜ x, tmul_mem_local_sections (algebraMap_mem_regularSubalgebra c _) Submodule.mem_top, ?_⟩
+theorem specializesTo_poly_tmul (c : K) (p : K[X]) (x : W) : SpecializesTo c (polyToRatFunc p ⊗ₜ[K] x) (p.eval c • x) := by
+  refine ⟨polyToRatFunc (p /ₘ (X - C c)) ⊗ₜ x, tmul_mem_local_sections (algebraMap_mem_regularSubalgebra c _) Submodule.mem_top, ?_⟩
   conv_lhs => rw [← modByMonic_add_div p (X - C c), modByMonic_X_sub_C_eq_C_eval]
   rw [map_add, map_mul, algebraMap_X_sub_C, add_tmul, TensorProduct.smul_tmul', smul_eq_mul, TensorProduct.tmul_smul,
     TensorProduct.smul_tmul', Algebra.smul_def, mul_one]
   simp [RatFunc.algebraMap_C]
 theorem specializesTo_xSubC_smul_zero (hw : w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K W)) : SpecializesTo c (wittVariables c • w) 0 :=
     ⟨w, hw, by simp⟩
-theorem specializesTo_poly_smul (p : K[X]) (h : SpecializesTo c w x) : SpecializesTo c (right_base_of_compatible_forms p • w) (p.eval c • x) := by
+theorem specializesTo_poly_smul (p : K[X]) (h : SpecializesTo c w x) : SpecializesTo c (polyToRatFunc p • w) (p.eval c • x) := by
   obtain ⟨u, hu, rfl⟩ := h
   have h₁ := specializesTo_add (specializesTo_poly_tmul c p x) (specializesTo_xSubC_smul_zero (smul_mem_regularTensor (algebraMap_mem_regularSubalgebra c p) hu))
   rw [add_zero] at h₁

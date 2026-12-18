@@ -355,7 +355,7 @@ w601290	exists_mem_space_val_eq_sub_one
 w601295	two_mul_pairing_int
 w601304	scaledFloor_reduction_eq_mod
 w601305	semistable_reduction_of_components
-w601307	stage_weight_bound
+w601307	empty_index_and_auxiliary_bounds
 w601309	strict_transform_chart_over_field
 w601312	dense_iUnion_bounded
 w601315	twice_log_factorial_le_sq
@@ -21808,7 +21808,7 @@ w678145	HasInjectiveOrbit
 w678147	rationalDistances_of_complex_image
 w678152	simpleRoots
 w678155	hCompatAux
-w678157	sourceFewIfBelow
+w678157	LandauFewOfBddBelow
 w678158	conjugate_square_prime_height_bound
 w678160	GeometricLiftBound
 w678164	hDerivValue

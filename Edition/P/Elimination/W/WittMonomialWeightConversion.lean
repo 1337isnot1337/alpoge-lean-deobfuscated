@@ -55,7 +55,7 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
     Submodule.span K ((fun I => D p K I Q) '' {I : WittMultiIndex (constantDepth r (m + 1)) | indexWeight p 1 I ≤ c})
   have hUMemDerivativeIdeal : ∀ Q' ∈ U, Q' ∈ derivativeIdeal p c Q := fun Q' hQ' =>
     (Submodule.span_le (p := (derivativeIdeal p c Q).restrictScalars K)).2
-      (by rintro _ ⟨I, hI, rfl⟩; exact PolynomialElimination.D_mem_eliminationSpace hI Q) hQ'
+      (by rintro _ ⟨I, hI, rfl⟩; exact PolynomialElimination.D_mem_derivativeIdeal hI Q) hQ'
   have hUMemLevel : ∀ Q' ∈ U, Q' ∈ weightAtMost p (constantDepth r (m + 1)) K 1 γ := fun Q' hQ' =>
     (Submodule.span_le (p := weightAtMost p (constantDepth r (m + 1)) K 1 γ)).2 (by
       rintro _ ⟨I, -, rfl⟩ a ha
@@ -85,7 +85,7 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
   have hLowWeightCoeffMem : ∀ Q' ∈ U, ∀ β, weight (w ∘ f) β ≤ δ * p ^ m → (τ Q').coeff β ∈ derivativeIdeal p (c + δ) Q := by
     intro Q' hQ' β hβ
     rw [hcoeff]
-    refine PolynomialElimination.eliminationSpace_mono ?_ Q (diff_mem_derivative_ideal (hUMemDerivativeIdeal Q' hQ') _)
+    refine PolynomialElimination.derivativeIdeal_mono ?_ Q (diff_mem_derivative_ideal (hUMemDerivativeIdeal Q' hQ') _)
     have h2 : weight (w ∘ f) β = weight w (β.mapDomain Subtype.val) := (weight_map_domain3 w _ β).symm
     have h3 : ((weight (w ∘ f) β : ℕ) : ℝ) ≤ ((δ * p ^ m : ℕ) : ℝ) := by exact_mod_cast hβ
     rw [h2, weight_eq_pow_mul_index_weight, Nat.cast_mul, Nat.cast_pow, mul_comm (δ : ℝ)] at h3

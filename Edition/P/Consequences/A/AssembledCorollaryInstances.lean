@@ -89,10 +89,10 @@ theorem pipeline_hypotheses_hold : CorollaryPipeline where
     (curve_points_bound_reducible bidegree_swap_properties)
   stepUp B h := inversion_collinear_bound_succ (B + 1)
     (collinear_bound_of_normalized_bound B (rational_distance_bound_of_sextic_bound B h))
-  importedPlaneHeightTheorem B N h h' := planar_concentration_of_complex _
+  toRationalDistanceStructure B N h h' := planar_concentration_of_complex _
     (complex_concentration_reduction rational_distance_set_scaled exists_imaginary_quadratic_field
       finrank_two_of_rational_fixed_field conjugate_equation_line_or_sphere B N h h')
-  importedLogarithmicGeneralBound := general_position_of_concentration
+  toGeneralPositionBound := general_position_of_concentration
 
 theorem integral_and_thue_corollaries : ConjugateSquareBounds.IntegralAndThueCorollaries :=
   pipeline_hypotheses_hold.integral_thue_of_pipeline noetherian_height_bound

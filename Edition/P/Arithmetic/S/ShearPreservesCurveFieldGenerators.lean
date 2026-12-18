@@ -52,14 +52,14 @@ def shearScaleAlgEquiv (κ : ℕ) (A : AlgNumbers) (hA : A ≠ 0) : MvPolynomial
 theorem irreducible_sheared_polynomial (f : 𝓞 K →+* AlgNumbers) (G₀ : MvPolynomial (Fin 2) (𝓞 K)) (N κ : ℕ) (hN : 1 ≤ N)
     (hG : G₀.totalDegree ≤ N) (hA : f ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) ≠ 0)
     (hirr : Irreducible (MvPolynomial.map f G₀)) :
-    Irreducible (bivariateToMvPolynomial2 ((shearMatrix G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ).map (mapRingHom f))) := by
+    Irreducible (bivariateToMvPolynomial2 ((shearedPoly G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ).map (mapRingHom f))) := by
   set A := f ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) with hADef
-  have heq : bivariateToMvPolynomial2 ((shearMatrix G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ).map (mapRingHom f)) =
+  have heq : bivariateToMvPolynomial2 ((shearedPoly G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ).map (mapRingHom f)) =
       MvPolynomial.C (A ^ (N - 1)) * shearScaleAlgEquiv κ A hA (MvPolynomial.map f G₀) := by
     refine MvPolynomial.funext fun P ↦ ?_
-    have h1 : MvPolynomial.eval P (bivariateToMvPolynomial2 ((shearMatrix G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ).map (mapRingHom f))) =
-        (shearMatrix G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ).eval₂ (eval₂RingHom f (P 0)) (P 1) :=
-      aeval_nestedToBivariate_map (Ω := AlgNumbers) f (shearMatrix G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ) P
+    have h1 : MvPolynomial.eval P (bivariateToMvPolynomial2 ((shearedPoly G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ).map (mapRingHom f))) =
+        (shearedPoly G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ).eval₂ (eval₂RingHom f (P 0)) (P 1) :=
+      aeval_nestedToBivariate_map (Ω := AlgNumbers) f (shearedPoly G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ) P
     rw [h1, map_mul, MvPolynomial.eval_C]
     have h2 := eval_sheared_polynomial f G₀ N (κ : 𝓞 K) hN hG (P 0) (A⁻¹ * P 1)
     rw [← hADef, mul_inv_cancel_left₀ hA] at h2

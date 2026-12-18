@@ -1,6 +1,6 @@
 /- Reading edition
-Proves the curve point map commutes with ring homomorphisms and uses this to transfer the
-plane octic property from a field to its algebraic closure.
+Shows that the elliptic parametrization commutes with field embeddings. Descending from the algebraic
+closure leaves only finitely many octic points with last coordinate −32 outside the parametrized image.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -38,10 +38,10 @@ theorem algebraic_closure_transfer : FiniteExceptionsOfRightInverseBirational :=
     Polynomial.finite_setOfPred_isRoot (Polynomial.X_pow_sub_C_ne_zero two_pos _)
   apply Set.Finite.of_finite_image (f := fun u : Fin 4 → F => fun i => f (u i))
   · apply ((hRFinite.prod hTFinite).image ellipticToOctic).subset
-    rintro _ ⟨u, ⟨h3, hsum, hNe, hnot⟩, rfl⟩
+    rintro _ ⟨u, ⟨h3, hsum, hOcticZero, hnot⟩, rfl⟩
     have hs : ∑ i, f (u i) = 0 := by rw [← map_sum, hsum, map_zero]
     have ho : planeOcticForm (fun i => f (u i)) = 0 := by
-      rw [algebraic_closure_transfer.plane_octic_form_map, hNe, map_zero]
+      rw [algebraic_closure_transfer.plane_octic_form_map, hOcticZero, map_zero]
     obtain ⟨c, hc | ⟨P, hP, hPEq22⟩⟩ := (fieldValue (AlgebraicClosure F) _).1 ⟨hs, ho⟩
     · exfalso
       have h := congrFun hc 3

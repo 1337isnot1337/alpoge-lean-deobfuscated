@@ -15,8 +15,8 @@ variable {D : Datum2} (idealUnit : N.domainAutomorphismProperties) {x₀ : Vec2 
   (hξ : ∀ i, D.pm x₀ *ᵥ ξ i = ξ i) (relfinrank_bounds_of_orbit_card : N.AdaptedValuationEstimates) (hM : 0 < M) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {η : ℝ}
   (hEtaPos : 0 < η) {Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → κ → ℂ}
   (hAnalytic2 : AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ ball (D.co D.y₀ x₀) η))
-  (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
-    Siegel2.Orthogonal2 (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
+  (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y →
+    Siegel2.NonzeroScalarProportional (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
 
 include hM in
 theorem exists_norm_graphPoint_bound (B : ℝ) : ∃ c : ℝ, 2 ≤ c ∧ ∀ (z : Fin a.m → ℂ) (t : Fin a.m → ℝ) y, (∀ j, ‖z j - I * (t j / (2 * M) : ℝ)‖ ≤ 2) →
@@ -43,7 +43,7 @@ include hξ in
 theorem exists_radius_analytic_orthogonal : ∃ r₁ : ℝ, 0 < r₁ ∧ ∀ r : ℝ, 0 < r → r < r₁ → r ≤ 1 / 4 → ∃ F : (Fin (a.m + k) → ℂ) → κ → ℂ,
     (∀ q ∈ closure (expMap '' {ζ | (∀ j, 0 ≤ (ζ j).im) ∧ ‖(P M r ζ).2‖ < r}), HasPolynomialCoordinates (analyticAtSubalgebra q) F) ∧
     ∀ ζ y, (∀ j, -r < ((P M r ζ).1 j).im) → ‖(P M r ζ).2‖ < r → movesTo D (G a ξ (P M r ζ)) x₀ y →
-      Siegel2.Orthogonal2 (F (expMap ζ)) (θ y) := by
+      Siegel2.NonzeroScalarProportional (F (expMap ζ)) (θ y) := by
   obtain ⟨ψ, r₁, hrPos5, hψ⟩ := energy idealUnit h₀ hξ relfinrank_bounds_of_orbit_card hEtaPos (a := a) hUniform14
   clear hUniform14 relfinrank_bounds_of_orbit_card
   refine ⟨min r₁ η, lt_min hrPos5 hEtaPos, fun r hrPos5 r1 r2 => ⟨fun q => Θ (fun j => Real.exp (Real.pi * r / M) *
@@ -118,8 +118,8 @@ theorem exists_nhds_tripleNormLimit (sl : LocalUnipotentChart) (B : ℝ) : ∃ s
       (continuous_const.add (continuous_affineChart M r)).norm.continuousAt.eventually_lt continuousAt_const e
     exact ev.mono fun ζ e' => ⟨fun w' => injective_affineChart r hM (add_left_cancel (s2 _ (hδ (mem_ball_zero_iff.2 (e'.trans r1.2.1))) _
       (hδ (mem_ball_zero_iff.2 (e.trans r1.2.1))) x ((translate_iff idealUnit h₀ hξ w' _ x).1 ((translate_iff idealUnit h₀ hξ w _ x).2 u)) u)),
-      fun y => hFSecond _ _ (box hM e' hrPos5 r1.2.2.le ht).2.2.2 (controlled_approx_of_same_point hM e').2⟩
-  · exact fun ζ ⟨t, ht, e, _⟩ => ⟨fun j => ((box hM e hrPos5 r1.2.2.le ht).1 j).1, (controlled_approx_of_same_point hM e).2⟩
+      fun y => hFSecond _ _ (box hM e' hrPos5 r1.2.2.le ht).2.2.2 (norm_coords_le_and_snd_lt_of_norm_add_lt hM e').2⟩
+  · exact fun ζ ⟨t, ht, e, _⟩ => ⟨fun j => ((box hM e hrPos5 r1.2.2.le ht).1 j).1, (norm_coords_le_and_snd_lt_of_norm_add_lt hM e).2⟩
   · obtain ⟨ζ, e⟩ := surjective_affineChart r hM ((fun j => I * (t j : ℂ), 0) + p)
     have e' : (-fun j => I * (t j : ℂ), 0) + P M r ζ = p := by
       rw [e]; exact Prod.ext (neg_add_cancel_left _ _) (by simp)

@@ -10,7 +10,7 @@ import P.Siegel.T.ThetaDualLatticeBound
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords ArithmeticCompatibleForms Std IntLatticeEnd)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}

@@ -353,7 +353,7 @@ theorem comp (d : M ∣ m) {V : ValuationSubring ℂ} (x : B →+* V) (u : IsUni
   have gi := signMatrix (universal_frame_equations P m J (.id B) (Nat.cast ∘ n))
   have l := IsLocalization.Away.lift_comp (S := Localization.Away (M : B)) (g := hShiftIndep3 P m J (.id B) (Nat.cast ∘ n)) (M : B)
     (by rw [map_natCast]; exact isUnit_of_dvd_unit (Nat.cast_dvd_cast d) (units_of_frame_determinant_product gi.2.2).1)
-  obtain ⟨E, e1, e2⟩ := extendLie.R.composeLeft _ _ _ ((extendLie.R.etale_coords_comp_iff expDot _).2 (hCoordBounds.E.etale_of_comp (RingHom.etale_algebraMap.2 (.of_isLocalizationAway (M : B)))
+  obtain ⟨E, e1, e2⟩ := extendLie.R.composeLeft _ _ _ ((extendLie.R.etale_coords_comp_iff expDot _).2 (FrobeniusChartsAndTransfer.E.etale_of_comp (RingHom.etale_algebraMap.2 (.of_isLocalizationAway (M : B)))
     (l ▸ hSpecialization))) 0 (.inl rfl)
   obtain ⟨e, heAdmissible, heSpec⟩ := e2 V θ (by simp)
   obtain ⟨heFirstCond, -, hSix, -⟩ := e1 e heAdmissible
@@ -367,7 +367,7 @@ omit hy [Algebra.FiniteType ℤ B] in
 theorem copyIndex (M0 : M ≠ 0) {t : Fin s.m → ℂ} (ht : AlgebraicIndependent ℤ t) : ∃ ε : B →+* ℂ, Function.Injective ε := by
   have l := powers_le_nonZeroDivisors_of_noZeroDivisors (Nat.cast_ne_zero (R := B) |>.2 M0)
   have := IsLocalization.isDomain_localization l
-  obtain ⟨y, -, e⟩ := extendLie.R.periodPoints2 expDot (aeval t).toRingHom Ideal.isPrime_bot (((RingHom.injective_iff_ker_eq_bot _).1
+  obtain ⟨y, -, e⟩ := extendLie.R.exists_lift_with_ker_of_etale expDot (aeval t).toRingHom Ideal.isPrime_bot (((RingHom.injective_iff_ker_eq_bot _).1
     ((injective_iff_map_eq_zero _).2 fun a o => by_contra fun z => (extendLie.R.etale_map_isRegular expDot (.of_ne_zero z)).ne_zero o)).trans
       ((RingHom.injective_iff_ker_eq_bot _).1 ht).symm)
   exact ⟨y.comp (algebraMap _ _), ((RingHom.injective_iff_ker_eq_bot y).2 e).comp (IsLocalization.injective _ l)⟩

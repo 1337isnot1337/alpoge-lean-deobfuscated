@@ -87,7 +87,7 @@ theorem malle_upper_of_unramified_outside2 {C : ℕ → ℕ} (index : FieldCount
           rw [div_le_one (by exact_mod_cast ha)]; exact_mod_cast ha)
       _ = X := Real.rpow_one X
   refine at_most_mono (at_most_of_bounded_union (T :=
-      FieldCounting.DiscriminantTools.DiscriminantFibers.unramified_outside_of_core d)
+      FieldCounting.DiscriminantTools.DiscriminantFibers.fieldsOfDegreeUnramifiedOutside d)
       (Nat.cast_nonneg (C g))
     (by positivity) (h g d hd) (by positivity) hY subset_rfl) ?_ (le_of_eq ?_)
   · rintro K ⟨hK, hKProp, hidx⟩

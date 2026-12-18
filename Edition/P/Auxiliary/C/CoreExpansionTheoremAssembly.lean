@@ -95,8 +95,8 @@ private lemma encoding_of_state {l D₀ degree15 z k k' km σ₁ extraDepth nR N
   have hz2 : z ^ 2 ≤ 2 ^ (a * I) := by omega
   have he : ∀ κ x, VarsInRange 0 (P.i₀ + k) (V κ x) := fun κ x => by
     rw [hV]
-    exact VarsInRange.sum2 fun a _ => (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul
-      (VarsInRange.abelianProd fun j _ => (show IsBoundedGenerator 𝓜 D₀ degree15 _ _ _ from hBound27 v j κ).2.1 _)).mul (IsSign.indicator2 _).f670928
+    exact VarsInRange.sum2 fun a _ => (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).varsInRange.mul
+      (VarsInRange.abelianProd fun j _ => (show IsBoundedGenerator 𝓜 D₀ degree15 _ _ _ from hBound27 v j κ).2.1 _)).mul (IsSign.indicator2 _).varsInRange
   refine ⟨R, X, Λ ⊕ D × Bool × Fin z, C ⊕ D × Bool × Fin z, D × X × Fin z, inferInstance,
       inferInstance,
     inferInstance, inferInstance, inferInstance, fun v i κ => Coloring2.extendedSlotState π (m · · κ) (st · · κ) v i,
@@ -174,7 +174,7 @@ private lemma expansion_of_translation_invariant_size {hyp : GradedFunctionFamil
     ((Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right hΓ _) _) _).trans S.last)
     (key.trans (by linarith [Nat.mul_le_mul_right I hWeightedBLeAN])) (by linarith [Nat.zero_le (c * B)])
 
-theorem normalize_with_positions (hR : PermutationContractionExistence) (C : ℕ) : ∃ n k₀, ∀ k ≥ k₀, ∀ (G : Type) [Fintype G]
+theorem exists_core_of_permutationContraction (hR : PermutationContractionExistence) (C : ℕ) : ∃ n k₀, ∀ k ≥ k₀, ∀ (G : Type) [Fintype G]
     (fl : G → Equiv.Perm (BinaryVector k)) (β ld : ℕ),
     0 < card G → card G ^ n ≤ 2 ^ k → 0 < β → (ld + 1) * card G ≤ C * β →
     ∃ a e, 1 ≤ a ∧ 1 ≤ e ∧ Core a e fl β ld := by

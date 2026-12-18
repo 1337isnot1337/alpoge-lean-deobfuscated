@@ -32,7 +32,7 @@ def BoundedTowerNormalization : Prop := ∀ d : ℕ, ∃ C : ℝ, ∀ (γ Φ B :
       (∀ w, (b' w).Admissible3 l c W A ∧ ∀ i, w ((b' w).expTower 𝓜 v u i) ≤ 1) ∧
       l * placeLogSum (fun β => (v (𝓜.twistedBlock β))⁻¹) (fun β i => v (𝓜.fr β i)) a b - (D + c + s) * ∑ f, logHeight₁ (v f) -
         W * finrank ℚ F * (3 * (∑ f, logHeight₁ (v f)) / A + 1) ≤
-        negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a' b'
+        negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a' b'
 def TowerNormalizationFromLocalBounds : Prop :=
   selectedPlaceHeightBound → finitePlaceNormPowerStatement → SmallHeightIntegerExistence → localTowerNormalizationStatement → natCastAndInverseHeightBound → BoundedTowerNormalization
 
@@ -48,7 +48,7 @@ def TowerLogSumRelationBound : Prop :=
           (∀ f, ht (v f) ≤ C * J) → (∀ j, ht (u j : F) ≤ C' * J) → evaluationHom2 c t 𝓜.dl ≠ 0 → evalCoeffPoly c t ϑ 𝓜.W = 0 →
           (∀ f, evaluationHom2 c t 𝓜.dl * v f = evalCoeffPoly c t ϑ (𝓜.el f)) →
           (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) → (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
-          d * J + M * Real.log |(discr F : ℝ)| ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b →
+          d * J + M * Real.log |(discr F : ℝ)| ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a b →
           HasBoundedRelation e (r * J) t
 def TowerRelationFromWittCertificates : Prop :=
   WittConstruction.FamilyEliminationBounds → Auxiliary11 → selectedPlaceHeightBound → (RelationBoundFromWittCertificate fun _ _ _ => True) → TowerLogSumRelationBound
@@ -75,7 +75,7 @@ def FrameLogJacobianRelationBound : Prop := ∀ (X : DerivationFrame), 0 < X.s �
           δ * d * J + M * Real.log |(discr F : ℝ)| ≤
             placeLogSum (fun β => z.val (logJacobianDet X.D (ξ β))) (fun β i => z.val (ξ β i)) a b →
           HasBoundedRelation e (c * J) fun i => z.val (X.T i)
-def FrameRelationFromGaussianModel : Prop := Derivations2.HasGaussianFiltrationModel → ModelPlaceLogSumRelationBound → FrameLogJacobianRelationBound
+def FrameRelationFromDerivationModel : Prop := Derivations2.HasDerivationFrameModel → ModelPlaceLogSumRelationBound → FrameLogJacobianRelationBound
 
 def PairLogJacobianHeightBound : Prop := ∀ (P : Pair) (B : Type) [Fintype B] (u : B → Fin P.n → P.K),
   (∀ β i, u β i ≠ 0) → (∀ β, P.logJacobian2 (u β) ≠ 0) → ∀ ε > (0 : ℝ),

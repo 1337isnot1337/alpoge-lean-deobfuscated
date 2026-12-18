@@ -14,9 +14,9 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators ThetaRatioCoordinates)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex ThetaRatioCoordinates)
 open MvPolynomial (X)
 open Ideal (mem_span_singleton)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {M L L' : ℕ} {α : SquareMatrix D.n ℚ} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
@@ -52,4 +52,4 @@ theorem adjusted_degree_rigidity (hEtaleIdempotent : EtaleDiagonalIdempotent) : 
   · have := key (X (.inr (.inr (i, i'))) - if i = i' then 1 else 0) fun _ _ => by by_cases z : i = i' <;> simp [val, one_apply, z]
     by_cases z : i = i' <;> simpa [val, one_apply, z] using this
   · simpa [val] using key 1 fun _ w => (z w).elim)
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

@@ -1,7 +1,7 @@
 /- Reading edition
-Shows algebraic elements have powers with valuation from the base, equivalent valuations
-agreeing on the base coincide, and combines this with joint valuation rings to extend
-valuations to a compositum.
+In an algebraic extension, some power of the value of each nonzero element comes
+from the base. Equivalent real valuations that agree on the base therefore agree
+upstairs. Use a joint valuation ring to extend both valuations to a compositum.
 -/
 
 module

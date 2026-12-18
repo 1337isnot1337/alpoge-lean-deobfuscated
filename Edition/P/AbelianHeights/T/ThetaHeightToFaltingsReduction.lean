@@ -50,19 +50,19 @@ theorem theta_to_height_holds : ThetaToHeightReduction := by
     (fun w hw => hU.low w hw) ker
   have hAlgW : IsAlgebraicPeriod W := hAlg _ W c ε θ hFinMod
   refine ⟨e.toAlgebra, X.Ω, m, u, W, T, m0, hAlg _ X.Ω X.c ε X.θ X.hFinMod, hAlgW, hU, hT, fun S good => ?_⟩
-  obtain ⟨hRNonneg, hAuxBound, hLogHeightLe⟩ := hR A.dim n
+  obtain ⟨hRPos, hRDvd, hLogHeightLe⟩ := hR A.dim n
   have hDimEq11 : AbelianVarietyGalois.dim B = A.dim := rfl
   obtain ⟨L, _, y, rfl, deg, le, hEq⟩ := exists_uniform_residue_field_bound (A := B)
-    (n := A.dim + R A.dim n + finrank ℚ K) (S := S) (Nat.le_add_left _ _) (by omega) hRNonneg.ne' (by omega) hAuxBound
+    (n := A.dim + R A.dim n + finrank ℚ K) (S := S) (Nat.le_add_left _ _) (by omega) hRPos.ne' (by omega) hRDvd
     (fun w hw γ ⟨F, h⟩ k Q nd => good w hw (.ofRingEquiv (f := γ.1) (map_ratCast γ.1)) (fun z => γ.2 z z.2)
       ⟨F.p, F.prime, F.e, F.above, fun z q => (congrArg (‖F.e <| γ.1 z - ·‖) (pow_one z)).ge.trans_lt (h z q)⟩ k Q
         fun c => nd ((Int.cast_natCast (R := 𝓞 K) k).symm ▸ c :)) z (by omega) one_ne_zero (by omega)
     fun γ a b => lift γ ⟨b, a⟩
-  obtain ⟨v, hV, -⟩ := y.exists_theta_constants_same_height hRNonneg.ne'
-  have h₁ := (hθ (8 * A.dim) n).2 (R A.dim n) hRNonneg hLogHeightLe y.Ω y.siegelProof _ y.i v hV
+  obtain ⟨v, hV, -⟩ := y.exists_theta_constants_same_height hRPos.ne'
+  have h₁ := (hθ (8 * A.dim) n).2 (R A.dim n) hRPos hLogHeightLe y.Ω y.siegelProof _ y.i v hV
   have h₂ := root_discr_le_explicit K L _ S le deg hEq
   have hFormNe : thetaConstant (R A.dim n) y.Ω ≠ 0 := fun h0 =>
-    (hTop (8 * A.dim) (R A.dim n) hRNonneg y.Ω (even_iff_two_dvd.2 (dvd_trans (by norm_num) hAuxBound)) hAlgW).1 0 h0
+    (hTop (8 * A.dim) (R A.dim n) hRPos y.Ω (even_iff_two_dvd.2 (dvd_trans (by norm_num) hRDvd)) hAlgW).1 0 h0
   refine thetaHeightBound_mono (hTheta12 _ _ y.Ω _ y.i v hFormNe hV) ?_
   have hd : (1 : ℝ) ≤ finrank ℚ L := Nat.one_le_cast.2 finrank_pos
   have hCBound := hC (show 8 * A.dim + n + R A.dim n + finrank ℚ L ≤

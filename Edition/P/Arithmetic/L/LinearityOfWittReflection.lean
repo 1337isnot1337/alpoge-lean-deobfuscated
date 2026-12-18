@@ -12,14 +12,14 @@ public import P.Arithmetic.W.WittSeriesShiftAndReflection
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 namespace PolynomialShiftData
 variable {ι κ : Type} [Fintype ι] [Fintype κ] {c p : ℕ} [Fact p.Prime] (S : PolynomialShiftData ι κ c p)
   (K : Type) [Field K]
 
 omit [Fintype ι] [Fact p.Prime] in
-private theorem reflected_sum_mul_add_pow (d r : JetCoeffIndex K 2 ι) (Q q : Polynomial (Polynomial (JetCoeffIndex K 2 ι))) :
+private theorem reflected_sum_mul_add_pow (d r : UniformCoordPolynomial K 2 ι) (Q q : Polynomial (Polynomial (UniformCoordPolynomial K 2 ι))) :
     ∑ j ∈ Finset.range p, Polynomial.eval d (Polynomial.reflect (2 * p)
       ((algebraMap _ (Polynomial (Polynomial _)) r * Q + Polynomial.X ^ p * q).coeff j)) =
       r * ∑ j ∈ Finset.range p, Polynomial.eval d (Polynomial.reflect (2 * p) (Q.coeff j)) := by
@@ -42,7 +42,7 @@ private theorem X_dvd_substituted_correction (l : ι) :
     obtain ⟨i, -, hi⟩ :=
       Finset.exists_ne_zero_of_sum_ne_zero (Nat.one_le_iff_ne_zero.1 (S.support l m hm).1)
     exact ⟨_, ⟨i, rfl⟩, hi⟩
-  let φ : MvPolynomial (ι ⊕ Option κ) ℤ →+* Polynomial (Polynomial (JetCoeffIndex K 2 ι)) :=
+  let φ : MvPolynomial (ι ⊕ Option κ) ℤ →+* Polynomial (Polynomial (UniformCoordPolynomial K 2 ι)) :=
     (ev K (fun _ : ι ⊕ Option κ => 2) (S.seriesSubstitution K)).toRingHom.comp
       (WittVector.constantCoeff.comp (aeval (wittVariables p (fun _ : ι ⊕ Option κ => 2) K)).toRingHom)
   have hle : Ideal.span ((X : ι ⊕ Option κ → MvPolynomial _ ℤ) ''
@@ -69,10 +69,10 @@ private theorem eval_shifted_witt_coeff_zero (l : ι) :
 private theorem shifted_frobenius_mod_X_pow [CharP K p] (h : MvPolynomial ι ℤ) :
     ∃ q, ev K _ (S.seriesSubstitution K) (S.shift K (wittEvalZeroPow p K h)) =
       algebraMap _ _ (wittEvalZeroPow p K h) + Polynomial.X ^ p * q := by
-  set I : Ideal (Polynomial (Polynomial (JetCoeffIndex K 2 ι))) := Ideal.span {Polynomial.X}
-  let Φ : JetCoeffIndex K 2 ι →+* Polynomial (Polynomial (JetCoeffIndex K 2 ι)) :=
+  set I : Ideal (Polynomial (Polynomial (UniformCoordPolynomial K 2 ι))) := Ideal.span {Polynomial.X}
+  let Φ : UniformCoordPolynomial K 2 ι →+* Polynomial (Polynomial (UniformCoordPolynomial K 2 ι)) :=
     ((ev K _ (S.seriesSubstitution K)).comp (S.shift K)).toRingHom
-  let Ψ : JetCoeffIndex K 2 ι →+* Polynomial (Polynomial (JetCoeffIndex K 2 ι)) := algebraMap _ _
+  let Ψ : UniformCoordPolynomial K 2 ι →+* Polynomial (Polynomial (UniformCoordPolynomial K 2 ι)) := algebraMap _ _
   have key : ((Ideal.Quotient.mk I).comp Φ).comp (aeval (R := ℤ) fun l =>
       (wittVariables p (fun _ : ι => 2) K l).coeff 0).toRingHom =
       ((Ideal.Quotient.mk I).comp Ψ).comp (aeval (R := ℤ) fun l =>
@@ -89,7 +89,7 @@ private theorem shifted_frobenius_mod_X_pow [CharP K p] (h : MvPolynomial ι ℤ
   have hb : wittEvalZeroPow p K h = aeval (fun l => (wittVariables p (fun _ : ι => 2) K l).coeff 0) h ^ p := by
     rw [wittEvalZeroPow, wittEvalPoly]
     congr 1
-    change (WittVector.constantCoeff (p := p) (R := JetCoeffIndex K 2 ι)).toIntAlgHom (aeval _ h) = _
+    change (WittVector.constantCoeff (p := p) (R := UniformCoordPolynomial K 2 ι)).toIntAlgHom (aeval _ h) = _
     rw [← AlgHom.comp_apply, comp_aeval]
     rfl
   have hr' := sub_eq_iff_eq_add'.1 hr

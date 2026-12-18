@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.KillingCongruence
 open Matrix PureShimura2.L PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators affineLineGrading)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex affineLineGrading)
 
 section
 variable {n : ℕ} {L : LieLattice2 n} {R R' : Type} [CommRing R] [CommRing R']
@@ -41,7 +41,7 @@ theorem det_killing_smul_eq_zero_of_ad_eq_zero {x : Vec2 n R} (h : ad L R x = 0)
   simp only [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec, mulVec_zero] at this
   rwa [← Int.cast_smul_eq_zsmul R, (Int.cast_det (killingMatrix2 L ℤ) : ((killingMatrix2 L ℤ).det : R) = (killingMatrix2 L R).det)]
 
-theorem normalize_with_positions {u u' Δ Δ' : SquareMatrix n ℤ} {P : SquareMatrix n R} {t c : ℤ} {S : Set (SquareMatrix n ℤ)} (h1 : intCastMatrix3 R (u * u') = intCastMatrix3 R 1) (h2 : Δ * Δ' = (t * t) • 1)
+theorem killing_det_smul_sub_mul_eq_zero_of_span {u u' Δ Δ' : SquareMatrix n ℤ} {P : SquareMatrix n R} {t c : ℤ} {S : Set (SquareMatrix n ℤ)} (h1 : intCastMatrix3 R (u * u') = intCastMatrix3 R 1) (h2 : Δ * Δ' = (t * t) • 1)
     (hu : ∀ a, intCastMatrix3 R (u * ad L ℤ a) = intCastMatrix3 R (ad L ℤ (u *ᵥ a) * u)) (hd : ∀ a, t • (Δ * ad L ℤ a) = ad L ℤ (Δ *ᵥ a) * Δ)
     (pu : intCastMatrix3 R u * P = P * intCastMatrix3 R u) (pd : intCastMatrix3 R Δ * P = P * intCastMatrix3 R Δ) (pd' : intCastMatrix3 R Δ' * P = P * intCastMatrix3 R Δ')
     (pc : ∀ i, intCastMatrix3 R (L.c i) * P = P * intCastMatrix3 R (L.c i)) (hs : ∀ i, c • L.c i ∈ Submodule.span ℤ S)
@@ -143,7 +143,7 @@ theorem consequence_of_common_and_shared (D : Datum2) : ∃ (m : ℤ) (P : Squar
   obtain ⟨e, h⟩ := scaleFactor5.SpanProjection.ex D
   have c : ∀ y, D.complexAdjoint y = Complex.ofRealHom.mapMatrix (ad D.L ℝ y) := fun y => (mapMatrix_ad Complex.ofRealHom y).symm
   choose s s0 hs using fun a : Fin D.n × Fin D.n =>
-    ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℝ).2 (scaleFactor5.SpanProjection.curve_valuation_ratio_cases h scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point a.1 a.2)).exists_integral_multiple
+    ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℝ).2 (scaleFactor5.SpanProjection.curve_valuation_ratio_cases h scaleFactor5.LimitFixedSubfields.approximatingTranslateExists a.1 a.2)).exists_integral_multiple
   have k : ∀ B, intCastMatrix3 ℝ B * e = e * intCastMatrix3 ℝ B → intCastMatrix3 ℂ B * Complex.ofRealHom.mapMatrix ((∏ a, s a) • (1 - e)) =
       Complex.ofRealHom.mapMatrix ((∏ a, s a) • (1 - e)) * intCastMatrix3 ℂ B := fun B b => by
     rw [← map_intCast_matrix Complex.ofRealHom, ← map_mul, ← map_mul, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, b, mul_one, one_mul]
@@ -199,7 +199,7 @@ theorem similitude_congr_of_span (main_statement_of_theta_inputs : AdjointBasisC
     have K0 := mul_pos hNSpec (Nat.pos_of_ne_zero hNOneNe)
     obtain ⟨s, K, nd, eK⟩ := Nat.exists_eq_pow_mul_and_not_dvd K0.ne' p hp.ne_one
     have z : ((N * N₁ : ℕ) : ZMod K) = 0 := by rw [eK, Nat.cast_mul, ZMod.natCast_self, mul_zero]
-    have := normalize_with_positions (P := (1 : SquareMatrix D.n (ZMod K))) (intCast_eq_of_congruent z (wf.inv _ K0).2) h2 (fun x => intCast_eq_of_congruent z (wf.monoElt _ K0 x).1) hd (by simp) (by simp) (by simp)
+    have := killing_det_smul_sub_mul_eq_zero_of_span (P := (1 : SquareMatrix D.n (ZMod K))) (intCast_eq_of_congruent z (wf.inv _ K0).2) h2 (fun x => intCast_eq_of_congruent z (wf.monoElt _ K0 x).1) hd (by simp) (by simp) (by simp)
       (by simp) hs (by
         rintro _ ⟨γ, g, rfl⟩
         obtain ⟨d, d', m, s, ⟨k, A, q⟩, -⟩ := powAct γ g
@@ -249,7 +249,7 @@ theorem similitude_congr_of_span (main_statement_of_theta_inputs : AdjointBasisC
     rw [← sub_eq_zero, ← sub_mul, ← map_sub, hMulZeroIff]
     intro r r'
     have := o (fun k => P k r') (fun k => (P k r').2) (fun y hy => funext fun k => congrFun₂ (hScalarsFormula y hy) k r') r
-    rwa [← map_sub, show criterion_of_coordinate_denominators (intCastMatrix3 ℚ (A - B)) = intCastMatrix3 ℂ (A - B) from map_intCast_matrix (Rat.castHom ℂ) _] at this
+    rwa [← map_sub, show ratMatrixToComplex (intCastMatrix3 ℚ (A - B)) = intCastMatrix3 ℂ (A - B) from map_intCast_matrix (Rat.castHom ℂ) _] at this
   have up : ∀ B, intCastMatrix3 ℂ B * v.V.subtype.mapMatrix P = v.V.subtype.mapMatrix P * intCastMatrix3 ℂ B → intCastMatrix3 _ B * P = P * intCastMatrix3 _ B := fun B h =>
     Matrix.map_injective v.V.subtype_injective (show v.V.subtype.mapMatrix _ = v.V.subtype.mapMatrix _ by rwa [map_mul, map_mul, map_intCast_matrix])
   have hCommute : ∀ B, intCastMatrix3 ℂ B * v.V.subtype.mapMatrix P = v.V.subtype.mapMatrix P * intCastMatrix3 ℂ B → intCastMatrix3 _ B * q.mapMatrix P = q.mapMatrix P * intCastMatrix3 _ B :=
@@ -264,7 +264,7 @@ theorem similitude_congr_of_span (main_statement_of_theta_inputs : AdjointBasisC
     | add _ _ _ _ a b => rw [map_add, mul_add, add_mul, a, b]
     | smul r X _ a =>
       rw [show q.mapMatrix (r • X) = q r • q.mapMatrix X from Matrix.ext fun k k' => map_mul q r (X k k'), mul_smul_comm, smul_mul_assoc, a]
-  have := (hMulZeroIff _).1 (normalize_with_positions (intCast_eq_of_congruent z (wf.inv _ hPowPos).2) h2 (fun x => intCast_eq_of_congruent z (wf.monoElt _ hPowPos x).1) hd (pu _ (flat P)) (hCommute _ (hJacobianDefinable _ _ _ _ H.2.1 hAlphaLe f))
+  have := (hMulZeroIff _).1 (killing_det_smul_sub_mul_eq_zero_of_span (intCast_eq_of_congruent z (wf.inv _ hPowPos).2) h2 (fun x => intCast_eq_of_congruent z (wf.monoElt _ hPowPos x).1) hd (pu _ (flat P)) (hCommute _ (hJacobianDefinable _ _ _ _ H.2.1 hAlphaLe f))
     (hCommute _ (hJacobianDefinable _ _ _ _ b hOneLeITwo f')) (fun k => hCommute _ (by have := fourCoordTensor (Pi.single k 1); rwa [ad_single_eq_cast] at this)) hs (by
       rintro _ ⟨γ, g, rfl⟩
       obtain ⟨d, d', m, s, -, o⟩ := powAct (j + s) γ g
@@ -283,7 +283,7 @@ theorem similitude_congr_of_span (main_statement_of_theta_inputs : AdjointBasisC
   rw [map_sub, sub_mulVec, Pi.sub_apply] at y'
   refine ⟨_, sub_mem (neg_mem (mul_mem hSSpec (sum_mem (t := Finset.univ) fun r _ => mul_mem (hMemV7 r) (xV r))))
     (sum_mem (t := Finset.univ) fun r _ => mul_mem (intCast_mem _ (B r)) (xV r)), ?_⟩
-  rw [show criterion_of_coordinate_denominators (δ - queryKey (u (p ^ j))) = (Rat.castHom ℂ).mapMatrix δ - intCastMatrix3 ℂ (u (p ^ j)) from (map_sub (Rat.castHom ℂ).mapMatrix _ _).trans
+  rw [show ratMatrixToComplex (δ - queryKey (u (p ^ j))) = (Rat.castHom ℂ).mapMatrix δ - intCastMatrix3 ℂ (u (p ^ j)) from (map_sub (Rat.castHom ℂ).mapMatrix _ _).trans
     (congrArg _ (map_intCast_matrix (Rat.castHom ℂ) _)), sub_mulVec, Pi.sub_apply]
   have C0 := Int.cast_ne_zero (α := ℂ).2 C0
   generalize ((c * (p ^ i : ℕ) * (p ^ i : ℕ) * (killingMatrix2 D.L ℤ).det * (p ^ i : ℕ) * m : ℤ) : ℂ) = C at y C0

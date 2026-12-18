@@ -21,7 +21,7 @@ open SecondAuxIndex (WittMultiIndex IntLatticeAut AdmissibleRing IsRegularCoweig
 open IsLocalRing
 variable {i j : Fin n} {m : ℤ} {ν : Fin l → ℤ} {Λ : AuxVar2 l}
 variable {p : ℕ} {W : Type} [CommRing W] [IsLocalRing W] {σ : W →+* W}
-theorem estimates_from_lattice_model (fiberWitnesses : LatticeModel.boundedFiberWitnesses) : hCoordBounds.SubmonoidGenerationCriterion2 := fun s => by
+theorem estimates_from_lattice_model (fiberWitnesses : LatticeModel.boundedFiberWitnesses) : FrobeniusChartsAndTransfer.SubmonoidGenerationCriterion2 := fun s => by
   obtain ⟨c, -, hc⟩ := s.hH.1.exists_good_ring_bound
   refine ⟨c + 17, by omega, ?_⟩
   rintro p e rfl hp k S

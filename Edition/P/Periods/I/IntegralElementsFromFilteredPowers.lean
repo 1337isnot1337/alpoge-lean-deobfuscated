@@ -58,7 +58,7 @@ private theorem exists_discr_clearing_integral_coords {L κ : Type} [Field L] [A
   exact ((Int.castRingHom ℚ).map_mulVec _ t i).symm
 
 open Polynomial in
-private theorem isIntegral_root : IsIntegral ℤ (exists_root_of_pow_eq f) := by
+private theorem isIntegral_root : IsIntegral ℤ (companionGenerator f) := by
   have monic : (X ^ (s + 1) - ∑ i : Fin (s + 1), C (f i) * X ^ (i : ℕ) : ℤ[X]).Monic :=
     monic_X_pow_sub (degree_sum_fin_lt f)
   refine ⟨_, monic, ?_⟩
@@ -93,7 +93,7 @@ theorem IsGaloisEmbedding.isIntegral_iff_mem_closure (h : IsGaloisEmbedding Z φ
     rfl
   have d₀ : (exists_shift_large_norm_denominator f : ℤ) ≠ 0 := by rw [den]; positivity
   have d₁ : (exists_shift_large_norm_denominator f : ℚ) ≠ 0 := by exact_mod_cast d₀
-  have hRepr : ∀ (v : Fin (s + 1) → Fin (exists_shift_large_norm_denominator f + 1)) y, y = ∑ i, ((v i : ℕ) / exists_shift_large_norm_denominator f : ℚ) • exists_root_of_pow_eq f ^ i.1 →
+  have hRepr : ∀ (v : Fin (s + 1) → Fin (exists_shift_large_norm_denominator f + 1)) y, y = ∑ i, ((v i : ℕ) / exists_shift_large_norm_denominator f : ℚ) • companionGenerator f ^ i.1 →
       IsIntegral ℤ y → y ∈ AddSubgroup.closure (Set.range (filteredPowerBasisElement Z)) := fun v y e hy =>
     AddSubgroup.subset_closure ⟨v, by rw [filteredPowerBasisElement, ← e, ite_eq_left ((below y).2 hy)]⟩
   choose m hm using fun i => show ∃ m : ℤ, exists_shift_large_norm_denominator f * b.repr x i = m by
@@ -103,7 +103,7 @@ theorem IsGaloisEmbedding.isIntegral_iff_mem_closure (h : IsGaloisEmbedding Z φ
   have lt : ∀ i, (m i % exists_shift_large_norm_denominator f).toNat < exists_shift_large_norm_denominator f + 1 := fun i => by
     have := Int.emod_lt_of_pos (m i) (Int.natCast_nonneg _ |>.lt_of_ne' d₀)
     omega
-  rw [← sub_add_cancel x (∑ i, (m i / exists_shift_large_norm_denominator f) • exists_root_of_pow_eq f ^ i.1)]
+  rw [← sub_add_cancel x (∑ i, (m i / exists_shift_large_norm_denominator f) • companionGenerator f ^ i.1)]
   refine add_mem (hRepr (fun i => ⟨_, lt i⟩) _ ?_ (hx.sub (IsIntegral.sum _ fun i _ => (isIntegral_root.pow _).zsmul _)))
     (sum_mem fun i _ => zsmul_mem (hRepr (Pi.single i (Fin.last _)) _ ?_ (isIntegral_root.pow _)) _)
   · rw [← b.sum_repr x]

@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that a geodesic valuation on points in a planar square whose non-diagonal distances
-are non-expansive and whose diagonal sum is nearly maximal admits an L¹-Lipschitz
-approximate planar embedding.
+For finite points in [-R, R]² with its corners (R, κ > 0), shows via hyperfilter ℕ
+a uniform γ > 0 so squareInterp gives an L¹-Lipschitz map from [-R, R]² to P with
+distances to ι within κ when ι is short off diagonals with diagonal sum ≥ 4√2R - γ.
 -/
 
 module
@@ -30,8 +30,8 @@ theorem exists_square_approx_embedding {Λ : Type} [Fintype Λ] (pos : Λ → Eu
         |G.d (SquareGeometry.squareInterp G (fun i j => ι (c i j)) R a) (ι p) - dist a (pos p)| ≤ κ by
     obtain ⟨γ, hγ, h⟩ := h
     exact ⟨γ, hγ, fun G ι hs hd => ⟨_, fun _ _ => SquareGeometry.IsShortOffDiagonal.squareInterp_dist_le_l1 hR hc hs, h _ G ι hs hd⟩⟩
-  by_contra! hProb3
-  choose P G ι hs hd a ha p hp using fun n : ℕ => hProb3 (1 / (n + 1)) (by positivity)
+  by_contra! hContra
+  choose P G ι hs hd a ha p hp using fun n : ℕ => hContra (1 / (n + 1)) (by positivity)
   obtain ⟨q, hq⟩ : ∃ q, ∀ᶠ n in hyperfilter ℕ, p n = q :=
     Ultrafilter.eventually_exists_iff.1 (.of_forall fun n => ⟨p n, rfl⟩)
   have coord : ∀ i, ∃ t ∈ Set.Icc (-R) R, Tendsto (fun n => a n i) (hyperfilter ℕ) (𝓝 t) := fun i =>

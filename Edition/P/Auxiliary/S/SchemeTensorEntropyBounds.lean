@@ -23,11 +23,11 @@ variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [DecidableEq 
 set_option linter.unusedSectionVars false
 
 omit [Fintype ρ] [DecidableEq ρ] [Fintype κ] [DecidableEq κ] in
-theorem typeWeights_eq_fst (s : Scheme2 BinaryIndex ρ κ) (j : ℕ) : schemeWeights s I E j = fun v a => typeWeights s I E j v a.1 := by
+theorem typeWeights_eq_fst (s : PathScheme BinaryIndex ρ κ) (j : ℕ) : schemeWeights s I E j = fun v a => typeWeights s I E j v a.1 := by
   funext v a
   rcases v with (_ | _) | _ <;> rcases a with ⟨_ | _, _⟩ <;> rfl
 
-theorem tensorModel_ne_zero [Nonempty ρ] {s : Scheme2 BinaryIndex ρ κ} {Q : PartitionPath BinaryIndex → Prop} (hs : s.IsStandard Q) {j : ℕ}
+theorem tensorModel_ne_zero [Nonempty ρ] {s : PathScheme BinaryIndex ρ κ} {Q : PartitionPath BinaryIndex → Prop} (hs : s.IsStandard Q) {j : ℕ}
     (hj : #I ≤ j) :
     schemeTensor s I E j ≠ 0 := by
   intro h0
@@ -38,10 +38,10 @@ theorem tensorModel_ne_zero [Nonempty ρ] {s : Scheme2 BinaryIndex ρ κ} {Q : P
   rw [scheme_tensor_assignment, hi r] at this
   simp at this
 
-theorem tensorModel_integral (s : Scheme2 BinaryIndex ρ κ) (j : ℕ) : Integral (schemeTensor s I E j) :=
+theorem tensorModel_integral (s : PathScheme BinaryIndex ρ κ) (j : ℕ) : Integral (schemeTensor s I E j) :=
   scheme_tensor_integral
 
-theorem typeClass_sums_eq {s : Scheme2 BinaryIndex ρ κ} {j n : ℕ} {τ} (h : typeModel s I E j n τ ≠ 0) :
+theorem typeClass_sums_eq {s : PathScheme BinaryIndex ρ κ} {j n : ℕ} {τ} (h : typeModel s I E j n τ ≠ 0) :
     ∑ i, colCount τ i = n ∧ ∑ r, trueRowMultiplicity τ r = n := by
   obtain ⟨r, i, -, ho⟩ := exists_admissible_of_slice_ne_zero h
   exact ⟨by rw [← ho.mapVector, sum_counts_eq_length], by rw [← ho.row, sum_counts_eq_length]⟩
@@ -78,7 +78,7 @@ theorem exists_halfPerimeter_bounds (hE : ∀ e ∈ E, 0 < e) : ∃ K : ℝ, ∀
       mul_le_mul_of_nonneg_right (le_absSum e.2) hw
 
 section bounds2
-variable {s : Scheme2 BinaryIndex ρ κ} {j n : ℕ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+variable {s : PathScheme BinaryIndex ρ κ} {j n : ℕ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
 private theorem typeModel_chainedConfig (hs : s.IsStandard (Local2 I E)) (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0) :
     ChainedSymmetricConfig (typeModel s I E j n τ) (fun e : E => e * dyadicScale j) (absSum E * dyadicScale j)
@@ -146,7 +146,7 @@ private theorem exists_spreadGain (hs : s.IsStandard (Local2 I E)) : ∃ K : ℝ
 
 end bounds2
 
-theorem exists_val_upper_bound {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
+theorem exists_val_upper_bound {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
     ∃ K : ℝ, ∀ (G : Flat) (j n : ℕ) (L : ℝ) τ,
     #I ≤ j → 1 ≤ L → 0 < n → typeModel s I E j n τ ≠ 0 →
     G.val (mkLabeled (typeModel s I E j n τ) (schemeLabels E j L)) ≤
@@ -173,7 +173,7 @@ private theorem prime_sum_le_of_spreadGain (C : MinimalFlatLiouvilleData) {E : T
     (fun x hx => mem_filter.2 ⟨mem_univ _, x, hx, rfl⟩) one_pos hj le_rfl hy hLowerBound18
     (fun a => hh a _ fun _ hx => (mem_filter.1 hx).2) S hS
 
-theorem exists_coupling_prime_sum_bound (C : MinimalFlatLiouvilleData) {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
+theorem exists_coupling_prime_sum_bound (C : MinimalFlatLiouvilleData) {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
     ∃ K : ℝ, ∀ (j n : ℕ) (L D : ℝ) τ, #I ≤ j → 2 ≤ L → 0 < n → 0 ≤ D → typeModel s I E j n τ ≠ 0 →
       n * L * (logBalancedWordCount I j + Real.log (Fintype.card ρ)) + ∑ i, colCount τ i * scaledPathLogCount (s.x i) I j - D ≤
         C.F.val (mkLabeled (typeModel s I E j n τ) (schemeLabels E j L)) →

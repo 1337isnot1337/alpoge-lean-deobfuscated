@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds the integral over 0 to log x of the squared first-variable coefficient times
-exp(−u) by the squared count times an exponential decay in the starting position.
+For `1 ≤ Support2.x`, `ν`, and `τ`, the integral from `0` to `Real.log Support2.x` of the
+square of `shiftedStepFunction Support2.η (fun j => (Support2.ψ ν τ j : ℝ)) (Support2.start ν) u`
+times `Real.exp (-u)` is at most
+`(Support2.num ν : ℝ) ^ 2 * Real.exp (-((Support2.start ν : ℝ) * Support2.η))`.
 -/
 
 module
@@ -18,7 +20,7 @@ namespace ZetaTheory.CorrelationBound
 open ZeroEstimates ZeroEstimates.Field AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
-variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ}
+variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowProfileNat bound5 upperExponent : ℕ}
 
 theorem integral_firstVariable_sq_le (hx : 1 ≤ Support2.x) (ν : Fin Support2.N) (τ : L ≃ₐ[ℚ] L) :
     ∫ u in (0 : ℝ)..Real.log Support2.x,

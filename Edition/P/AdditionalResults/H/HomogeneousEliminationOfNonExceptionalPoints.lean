@@ -19,7 +19,7 @@ theorem ev_smul {K σ : Type} [Field K] [Fintype σ] {P : MvPolynomial σ K} {k 
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, ← Finsupp.degree_eq_sum, this]
   ring
 variable {K τ : Type} [Field K] {ν e : ℕ} {t : τ → K} {Y : Set (CoordSpace K ν)}
-theorem left_supplement_of_base (n : ¬ Exceptional2 e t) {H : MvPolynomial (Fin ν ⊕ τ) ℤ} (h0 : H ≠ 0) (b : Bounded2 e H) : ∃ G : ProjPolynomial K ν, G ≠ 0 ∧ G.IsHomogeneous e ∧
+theorem exists_nonzero_homogeneous_of_not_exceptional (n : ¬ Exceptional2 e t) {H : MvPolynomial (Fin ν ⊕ τ) ℤ} (h0 : H ≠ 0) (b : Bounded2 e H) : ∃ G : ProjPolynomial K ν, G ≠ 0 ∧ G.IsHomogeneous e ∧
     ∀ x : CoordSpace K ν, x 0 ≠ 0 → aeval (Sum.elim (fun a => x a.succ / x 0) t) H = 0 → eval x G = 0 := by
   let Ψ : MvPolynomial (Fin ν ⊕ τ) ℤ →ₐ[ℤ] ProjPolynomial K ν := aeval (Sum.elim (fun a => X a.succ) fun s => C (t s) * X 0)
   let G := ∑ j ∈ Finset.range (H.totalDegree + 1), X 0 ^ (e - j) * Ψ (homogeneousComponent j H)
@@ -48,7 +48,7 @@ theorem one2 [Fintype τ] (c : BoundedPolyCountBound) (n : ¬ Exceptional2 e t) 
     fun _ h => h.2).trans (c (Fin ν ⊕ τ) e)
   have f := Set.finite_of_encard_le_coe b
   rw [f.encard_eq_coe_toFinset_card, Nat.cast_le, Fintype.card_sum, Fintype.card_fin] at b
-  choose! G hStepAux5 g1 g2 using fun H (h : H ∈ f.toFinset) => left_supplement_of_base n (f.mem_toFinset.1 h).1 (f.mem_toFinset.1 h).2
+  choose! G hStepAux5 g1 g2 using fun H (h : H ∈ f.toFinset) => exists_nonzero_homogeneous_of_not_exceptional n (f.mem_toFinset.1 h).1 (f.mem_toFinset.1 h).2
   refine g ⟨X 0 * ∏ H ∈ f.toFinset, G H, _, mul_ne_zero (X_ne_zero _) (Finset.prod_ne_zero_iff.2 hStepAux5), (isHomogeneous_X ..).mul
     (IsHomogeneous.prod _ _ (fun _ => e) g1), ?_, fun x m z => ?_⟩
   · rw [Finset.sum_const, smul_eq_mul]

@@ -2,6 +2,10 @@
 Clears signed powers in logarithmic coordinate polynomials and combines evaluation
 identities with weighted degree estimates to obtain bounded rescaling formulas for
 homogenized Witt charts.
+Warnings: `baseCoord3`, `liftedCoord3`, `ev_C5`, `ev_rename3`, and `coeff_zero_pow6`
+have meaningless numeric suffixes. `hCoeffMem37` carries two meanings, coefficient
+membership in the Witt coefficient space and the evaluation identity supplied by the
+reduction hypothesis, and stays unchanged.
 -/
 
 module
@@ -180,22 +184,22 @@ private theorem weighted_degeneration_twistedCoeffPoly {p : ℕ} {K : Type} [Fie
   exact Nat.add_le_add (twistExponent_le _ (hsupp a ha i)) (hsupp a ha i)
 
 private def twistedLift (K : Type) [Field K] {ι : Type} {n : ℕ} (m P N₀ : ℕ) (e : ι ≃ Fin n)
-    (c : Fin n → ℤ) (poly10 : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K)) :
+    (c : Fin n → ℤ) (chartPoly : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K)) :
     CoordPolynomial K (liftedLevels ι m) :=
-  X (baseCoord3 m none) ^ N₀ * ∑ b ∈ poly10.support, twistedCoeffPoly K m P e c (poly10.coeff b) *
+  X (baseCoord3 m none) ^ N₀ * ∑ b ∈ chartPoly.support, twistedCoeffPoly K m P e c (chartPoly.coeff b) *
     ∏ v ∈ b.support, X (liftedCoord3 e v) ^ b v
 
 private theorem eval_twisted_lift {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι A : Type}
     [CommRing A] [Algebra K A] {n m : ℕ} (N₀ : ℕ) (e : ι ≃ Fin n) (c : Fin n → ℤ)
-    (poly10 : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
-    (hCoeffMem37 : ∀ b, poly10.coeff b ∈ wittCoeffSpace p K n m)
+    (chartPoly : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
+    (hCoeffMem37 : ∀ b, chartPoly.coeff b ∈ wittCoeffSpace p K n m)
     (u : WittVector p A) (u' : ι → WittVector p A) (t : ι → A) (x : Fin n → A)
     (h : ∀ i, x i * u.coeff 0 ^ (-c i).toNat = u.coeff 0 ^ (c i).toNat * (u' (e.symm i)).coeff 0) :
     ev K (liftedLevels ι m)
         (Sum.elim (fun o : Option ι => o.elim u u') fun l => WittVector.teichmuller p (t l))
-      (twistedLift K m (p ^ m) N₀ e c poly10) = u.coeff 0 ^ (N₀ + p ^ m * ∑ i, (c i).natAbs) *
+      (twistedLift K m (p ^ m) N₀ e c chartPoly) = u.coeff 0 ^ (N₀ + p ^ m * ∑ i, (c i).natAbs) *
         eval₂ (aeval x).toRingHom
-          (wittVarEval p u (fun i => u' (e.symm i)) fun i => t (e.symm i)) poly10 := by
+          (wittVarEval p u (fun i => u' (e.symm i)) fun i => t (e.symm i)) chartPoly := by
   rw [twistedLift, map_mul, map_pow, ev_X, map_sum, eval₂_eq, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [map_mul, eval_twistedCoeffPoly m e c _ (hCoeffMem37 b) u u' t x h, map_prod]
@@ -204,10 +208,10 @@ private theorem eval_twisted_lift {p : ℕ} [Fact p.Prime] {K : Type} [Field K] 
   ring
 
 private theorem weighted_degeneration_twistedLift {p : ℕ} {K : Type} [Field K] {ι : Type} {n m : ℕ} (N₀ κ : ℕ)
-    (e : ι ≃ Fin n) (c : Fin n → ℤ) (poly10 : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
-    (hCoeffMem37 : ∀ b, poly10.coeff b ∈ wittCoeffSpace p K n m) (hW : WeightedDegeneration (wittReductionWeight p) κ poly10) :
+    (e : ι ≃ Fin n) (c : Fin n → ℤ) (chartPoly : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
+    (hCoeffMem37 : ∀ b, chartPoly.coeff b ∈ wittCoeffSpace p K n m) (hW : WeightedDegeneration (wittReductionWeight p) κ chartPoly) :
     WeightedDegeneration (frobeniusWeight p) (N₀ + (2 * (p ^ m * ∑ i, (c i).natAbs) + n * p ^ m + κ))
-      (twistedLift K m (p ^ m) N₀ e c poly10) := by
+      (twistedLift K m (p ^ m) N₀ e c chartPoly) := by
   refine weighted_degeneration_mul (weighted_degeneration_mono (weighted_degeneration_pow2 (weighted_degeneration_X _ _) N₀) (by simp [frobeniusWeight, baseCoord3])) ?_
   refine WeightedDegeneration.sum2 fun b hb => weighted_degeneration_mul (weighted_degeneration_twistedCoeffPoly m e c _ (hCoeffMem37 b)) ?_
   refine weighted_degeneration_mono (weighted_degeneration_prod fun v _ => weighted_degeneration_pow2 (weighted_degeneration_X _ _) (b v)) ?_
@@ -256,11 +260,11 @@ private theorem bounded_rescaling_formula {p : ℕ} [Fact p.Prime] {K : Type} [F
     (hN : N * p ^ m = N₀ + p ^ m * ∑ l, (c l).natAbs + N')
     (hk : κ + N₀ + 2 * (p ^ m * ∑ l, (c l).natAbs) + card ι * p ^ m ≤ k * p ^ m) :
     HasWeightedRescaling p m K (homogenizedWittLift p K e m D q) D k c ε N := by
-  obtain ⟨poly10, hCoeffBound, hCoeffSum, hCoeffMem37⟩ := hC
+  obtain ⟨chartPoly, hCoeffMem, hPolyWeight, hCoeffMem37⟩ := hC
   have hsum : ∑ i, (c (e.symm i)).natAbs = ∑ l, (c l).natAbs :=
     e.symm.sum_comp fun l => (c l).natAbs
-  refine ⟨twistedLift K m (p ^ m) N₀ e (fun i => c (e.symm i)) poly10, ?_, ?_⟩
-  · have hW := weighted_degeneration_twistedLift N₀ κ e (fun i => c (e.symm i)) poly10 hCoeffBound hCoeffSum
+  refine ⟨twistedLift K m (p ^ m) N₀ e (fun i => c (e.symm i)) chartPoly, ?_, ?_⟩
+  · have hW := weighted_degeneration_twistedLift N₀ κ e (fun i => c (e.symm i)) chartPoly hCoeffMem hPolyWeight
     rw [hsum] at hW
     intro a ha
     have hp : (0 : ℝ) < (p : ℝ) ^ m := by
@@ -282,18 +286,18 @@ private theorem bounded_rescaling_formula {p : ℕ} [Fact p.Prime] {K : Type} [F
       (fun i => u' (e.symm i)) u (fun i => ↑(hx (e.symm i)).unit⁻¹) (fun i => t (e.symm i)) hx' hu
       (fun i => ht (e.symm i)) (fun i j hj => hxu (e.symm i) j (Nat.lt_succ_of_le hj))
     rw [eval_weighted_witt_expansion e m D q hD x _ hx',
-      eval_twisted_lift N₀ e (fun i => c (e.symm i)) poly10 hCoeffBound u u' t _ (fun i => hCoeffZero (e.symm i)),
+      eval_twisted_lift N₀ e (fun i => c (e.symm i)) chartPoly hCoeffMem u u' t _ (fun i => hCoeffZero (e.symm i)),
       ← hApplied, hsum, hN]
     ring
 
 theorem witt_specialization_estimate : WittSpecializationEstimate := by
-  intro p _ K _ _ hC ι _ _ e l _g m D W q _ hLinDep hCardLeW hV hHeightLe2 hqW hRecover e' ε N hK
+  intro p _ K _ _ hC ι _ _ e l _g m D W q _ hLinDep hCardLeW hV hWeightBound hqW hRecover e' ε N hK
   obtain ⟨auxF, hF, hFSpec⟩ := hC
   have hsum : ∑ i, (e' (e.symm i)).natAbs = ∑ l, (e' l).natAbs :=
     e.symm.sum_comp fun l => (e' l).natAbs
   have hCardMul : card ι * p ^ m ≤ W * p ^ m := Nat.mul_le_mul_right _ hCardLeW
   rcases hK with ⟨rfl, rfl, rfl⟩ | ⟨⟨l₀, hl₀⟩, rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · refine bounded_rescaling_formula e m D _ q hHeightLe2 0 0 0 (2 * (W * p ^ m)) 0 0
+  · refine bounded_rescaling_formula e m D _ q hWeightBound 0 0 0 (2 * (W * p ^ m)) 0 0
       (auxF _ _ _ _ _ q hV hqW) (by simp) ?_
     simp only [Pi.zero_apply, Int.natAbs_zero, Finset.sum_const_zero, mul_zero, add_zero]
     have e1 : (5 * W + D) * p ^ m = 5 * (W * p ^ m) + D * p ^ m := by ring
@@ -310,7 +314,7 @@ theorem witt_specialization_estimate : WittSpecializationEstimate := by
       generalize ∑ l, (e' l).natAbs = S at h1 ⊢
       have e2 : (D + 2 * S) * p ^ m = (D + S) * p ^ m + p ^ m * S := by ring
       omega)
-    refine bounded_rescaling_formula e m D _ q hHeightLe2 e' 0            _ _ _ N₀ hFApplied ?_ ?_
+    refine bounded_rescaling_formula e m D _ q hWeightBound e' 0            _ _ _ N₀ hFApplied ?_ ?_
     · rw [hN₀]
       ring
     · generalize ∑ l, (e' l).natAbs = S at h1 hN₀ ⊢
@@ -319,7 +323,7 @@ theorem witt_specialization_estimate : WittSpecializationEstimate := by
         ring
       have e2 : (D + 2 * S) * p ^ m = (D + S) * p ^ m + p ^ m * S := by ring
       omega
-  · refine bounded_rescaling_formula e m D _ q hHeightLe2 e' 1 _ _ _ 0 (hFSpec _ _ _ _ _ q hV hqW _) (by ring) ?_
+  · refine bounded_rescaling_formula e m D _ q hWeightBound e' 1 _ _ _ 0 (hFSpec _ _ _ _ _ q hV hqW _) (by ring) ?_
     generalize ∑ l, (e' l).natAbs = S
     have e1 : (5 * W + D + 3 * S) * p ^ m = 5 * (W * p ^ m) + D * p ^ m + 3 * (p ^ m * S) := by ring
     omega

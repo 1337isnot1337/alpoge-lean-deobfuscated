@@ -85,19 +85,19 @@ private lemma disc_functional_smul (hF : FormRepresentationInput) (hφ : isScale
   simpa using ((hb _ (hX.2 z hz).1).2 (deriv X z)).2.2 c 0 hc
 
 private lemma penalized_functional_smul (hG : GramExistenceAndDeterminantChange) (hF : FormRepresentationInput) (hφ : isScaleInvariantSmooth φ) (ε : ℝ) {X : ℂ → ComplexVec N}
-    (hX : C.toPair.IsSmoothFormDisk X) {c : ℂ} (hc : c ≠ 0) : C.auxiliary_structure_of_components δ φ ε (fun z => c • X z) = C.auxiliary_structure_of_components δ φ ε X := by
+    (hX : C.toPair.IsSmoothFormDisk X) {c : ℂ} (hc : c ≠ 0) : C.diskFunctional δ φ ε (fun z => c • X z) = C.diskFunctional δ φ ε X := by
   have h0 : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
-  simp only [MetricCone3.auxiliary_structure_of_components, disc_functional_smul C δ φ hF hφ hX hc, disc_energy_smul C hX hc, deriv_const_smul_disc hX.1 c h0,
+  simp only [MetricCone3.diskFunctional, disc_functional_smul C δ φ hF hφ hX hc, disc_energy_smul C hX hc, deriv_const_smul_disc hX.1 c h0,
     projective_form_smul_both hG (hX.2 0 h0).1.1 _ hc]
 
 private lemma prelim_valid_const {x : ComplexVec N} (hx : x ∈ C.openLocus) : C.IsAdmissibleDisc x fun _ => x :=
   ⟨⟨differentiableOn_const x, fun _ _ => hx⟩, ⟨1, (one_smul ℂ x).symm⟩, by simp [normSq2]⟩
 
 private lemma penalized_functional_const (hF : FormRepresentationInput) (hφ : isScaleInvariantSmooth φ) (ε : ℝ) {x : ComplexVec N} (hx : x ∈ C.periodPoints2) :
-    C.auxiliary_structure_of_components δ φ ε (fun _ => x) = 0 := by
+    C.diskFunctional δ φ ε (fun _ => x) = 0 := by
   obtain ⟨H, -, hH⟩ := (hF N n C δ φ hφ).1
   have hAtZero : C.tripleForm δ φ x 0 = 0 := by rw [((hH x hx).2 0)]; simp [realQuadraticForm]
-  simp [MetricCone3.auxiliary_structure_of_components, MetricCone3.weightedGreenEnergy, diskEnergy, projectiveMetricSq, normSq2, hAtZero]
+  simp [MetricCone3.diskFunctional, MetricCone3.weightedGreenEnergy, diskEnergy, projectiveMetricSq, normSq2, hAtZero]
 
 private lemma prelim_valid_derivative_bound (hG : GramExistenceAndDeterminantChange) (hP : PairFrameProperties) {x : ComplexVec N} {D : ℝ} (hPairBound17 : C.toPair.hasTangentGrowthBound x D)
     {X : ℂ → ComplexVec N} (hX : C.IsAdmissibleDisc x X) : projectiveMetricSq (X 0) (deriv X 0) ≤ D := by
@@ -120,17 +120,17 @@ variable (C : MetricCone3 N n) (δ : ℝ) (φ : ComplexVec N → ℝ)
 
 private lemma penalized_functional_le_sub_energy (hG : GramExistenceAndDeterminantChange) (hP : PairFrameProperties) {x : ComplexVec N} {D A ε : ℝ} (hPairBound17 : C.toPair.hasTangentGrowthBound x D)
     (hA : ∀ X, C.IsAdmissibleDisc x X → -A ≤ C.weightedGreenEnergy δ φ X) {X : ℂ → ComplexVec N} (hX : C.IsAdmissibleDisc x X) :
-    C.auxiliary_structure_of_components δ φ ε X ≤ D + A - ε * diskEnergy X := by
+    C.diskFunctional δ φ ε X ≤ D + A - ε * diskEnergy X := by
   have h1 := prelim_valid_derivative_bound C hG hP hPairBound17 hX
   have h2 := hA X hX
-  simp only [MetricCone3.auxiliary_structure_of_components]
+  simp only [MetricCone3.diskFunctional]
   linarith
 
 private lemma exists_extremal_disc (hH : holomorphicMeanValueAndMontel) (hG : GramExistenceAndDeterminantChange) (hP : PairFrameProperties) (hF : FormRepresentationInput)
     (hE : DiscEnergyMeanValueBound) (hD : DiscRescalingEstimates) (operatorModel : RegularDiskLimitClosure) (hφ : isScaleInvariantSmooth φ) {x : ComplexVec N} {D A : ℝ} (hx : x ∈ C.openLocus)
     (hPairBound17 : C.toPair.hasTangentGrowthBound x D) (hA : ∀ X, C.IsAdmissibleDisc x X → -A ≤ C.weightedGreenEnergy δ φ X) {ε : ℝ} (hε : 0 < ε) :
     ∃ X, C.isExtremalDisk δ φ ε x X := by
-  set S := {g | ∃ X, C.IsAdmissibleDisc x X ∧ C.auxiliary_structure_of_components δ φ ε X = g} with hS
+  set S := {g | ∃ X, C.IsAdmissibleDisc x X ∧ C.diskFunctional δ φ ε X = g} with hS
   have hNonzero : S.Nonempty := ⟨_, fun _ => x, prelim_valid_const C hx, rfl⟩
   have hbdd : BddAbove S := by
     refine ⟨D + A, ?_⟩
@@ -138,7 +138,7 @@ private lemma exists_extremal_disc (hH : holomorphicMeanValueAndMontel) (hG : Gr
     have := penalized_functional_le_sub_energy C δ φ (ε := ε) hG hP hPairBound17 hA hX
     nlinarith [disc_energy_nonneg2 X]
   set M := sSup S with hM
-  have hseq : ∀ k : ℕ, ∃ X, C.IsAdmissibleDisc x X ∧ X 0 = x ∧ M - 1 / (k + 1) < C.auxiliary_structure_of_components δ φ ε X := by
+  have hseq : ∀ k : ℕ, ∃ X, C.IsAdmissibleDisc x X ∧ X 0 = x ∧ M - 1 / (k + 1) < C.diskFunctional δ φ ε X := by
     intro k
     have hpos : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
     obtain ⟨g, ⟨X, hX, rfl⟩, hg⟩ := exists_lt_of_lt_csSup hNonzero (show M - 1 / ((k : ℝ) + 1) < M by linarith)
@@ -201,7 +201,7 @@ private lemma exists_extremal_disc (hH : holomorphicMeanValueAndMontel) (hG : Gr
     operatorModel N n C.toPair (fun k => X (σ k)) Y (fun k => (hConvex9 (σ k)).1) hconv hYNonzero (hYAtZero ▸ hx)
   obtain ⟨hDiskLimit, hFrequentBound⟩ := DiskLimitEstimates.admissible_limit_and_frequently_le hF hD C δ φ hφ x ε L hε
     (fun k => X (σ k)) (fun k => hConvex9 (σ k)) (fun k => hBasepoint (σ k)) (fun k => hNormSqLe (σ k)) Y hSmoothDisk hconv
-  have hMLe : M ≤ C.auxiliary_structure_of_components δ φ ε Y := by
+  have hMLe : M ≤ C.diskFunctional δ φ ε Y := by
     refine le_of_forall_pos_lt_add fun θ hθ => ?_
     obtain ⟨K, hK⟩ := exists_nat_gt (2 / θ)
     obtain ⟨k, hk, hkBound⟩ := ((hFrequentBound (θ / 2) (half_pos hθ)).and_eventually (eventually_ge_atTop K)).exists
@@ -227,7 +227,7 @@ theorem right_regularity_condition : SmallPenaltyMaximizerExistenceStep := by
   set e : ℕ → ℝ := fun k => η / 2 / 2 ^ k with heDef2
   have he : ∀ k, 0 < e k := fun k => by positivity
   have hHalve : ∀ k, e (k + 1) = e k / 2 := fun k => by simp only [heDef2, pow_succ]; ring
-  set a : ℕ → ℝ := fun k => C.auxiliary_structure_of_components δ φ (e k) (scaleOf (e k)) with haDef
+  set a : ℕ → ℝ := fun k => C.diskFunctional δ φ (e k) (scaleOf (e k)) with haDef
   have ha0 : ∀ k, 0 ≤ a k := fun k => by
     have := (hXe (e k) (he k)).2 _ (prelim_valid_const C hx)
     rwa [penalized_functional_const C δ φ hF hφ _ hx.1] at this
@@ -236,7 +236,7 @@ theorem right_regularity_condition : SmallPenaltyMaximizerExistenceStep := by
     nlinarith [disc_energy_nonneg2 (scaleOf (e k)), he k]
   have hIncrease : ∀ k, a k + e k / 2 * diskEnergy (scaleOf (e k)) ≤ a (k + 1) := fun k => by
     have := (hXe (e (k + 1)) (he (k + 1))).2 _ (hXe (e k) (he k)).1
-    simp only [haDef, MetricCone3.auxiliary_structure_of_components, hHalve] at this ⊢
+    simp only [haDef, MetricCone3.diskFunctional, hHalve] at this ⊢
     linarith
   have hk : ∃ k, a (k + 1) - a k ≤ η / 4 := by
     by_contra hcon
@@ -261,7 +261,7 @@ theorem right_regularity_condition : SmallPenaltyMaximizerExistenceStep := by
   · have h1 := prelim_valid_derivative_bound C hG hP hPairBound17 (hXe (e k) (he k)).1
     have h2 := ha0 k
     have h3 := mul_nonneg (he k).le (disc_energy_nonneg2 (scaleOf (e k)))
-    simp only [haDef, MetricCone3.auxiliary_structure_of_components] at h2
+    simp only [haDef, MetricCone3.diskFunctional] at h2
     linarith
 
 end ArithmeticCore.Hyperbolic2.Log2

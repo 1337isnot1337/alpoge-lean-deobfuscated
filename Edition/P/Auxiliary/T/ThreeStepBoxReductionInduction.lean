@@ -65,9 +65,9 @@ lemma exists_box_step_parameters {x c c₂ C η k W G w v : ℕ} (hx : 64 * c �
 
 variable {x c c₂ C : ℕ} {V : Val} {Frame2 : Frame} {T h i₀ i₁ v₀ K n v M : ℕ}
 
-lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (hx : 64 * c ≤ x) (hc : 0 < c) (h0 : 0 < c₂)
+lemma flaggedBoxBound_of_threeStep (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (hx : 64 * c ≤ x) (hc : 0 < c) (h0 : 0 < c₂)
     (hC : c₂ ≤ 2 ^ C) (hv₀ : x * v₀ ≤ v) (hT : C * v ≤ 2 ^ T) {i W N k η τ w : ℕ} {p : BoxBudget} (hi : i₀ ≤ i)
-    (hi' : i + (3 + p.f670928) ≤ i₁) (hN : N ≤ 2 ^ k) (hk : k ≤ 2 * η) (hη : 2 * η ≤ k + 1) (hτ : (τ + η + 1) ^ 5 ≤ w)
+    (hi' : i + (3 + p.span) ≤ i₁) (hN : N ≤ 2 ^ k) (hk : k ≤ 2 * η) (hη : 2 * η ≤ k + 1) (hτ : (τ + η + 1) ^ 5 ≤ w)
     (hτ' : C * (2 * (η + 2) + 1) ≤ w) (hn : n ∣ w) (hw : 48 * T ≤ w) (hW : W * 2 ^ k * (x * w) ≤ v)
     (hWitness : 2 ^ (T / 2 + C) * 2 ^ η * (x * w) ≤ v) (hM : (C + 5 * 10 ^ 15) * (K * v * size2 w) ≤ M)
     (next : ∀ W' k', k' ≤ η + 2 + C → W' * 2 ^ k' * w ≤ v → FlaggedBoxBound Frame2 T h (i + 3) p W' (2 ^ k') (2 * (η + 2) + C) w) :
@@ -106,7 +106,7 @@ lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (E 
     calc v = 1 * v * 1 := by ring
       _ ≤ K * v * size2 w := by gcongr <;> omega
   rw [add_mul] at hM
-  refine ⟨by show 3 + p.f670928 + 0 ≤ 3 + p.f670928; omega, ?_, ?_, by show 0 + p.α + 0 ≤ 0 + p.α; omega, ?_⟩
+  refine ⟨by show 3 + p.span + 0 ≤ 3 + p.span; omega, ?_, ?_, by show 0 + p.α + 0 ≤ 0 + p.α; omega, ?_⟩
   · show C * K * (W₁ * (3 * 2 ^ η) * w) * size2 w + p.cm + 40 * (2 * v) ≤ M + p.cm
     linarith
   · show C * K * (W₁ * (3 * 2 ^ η) * w) * size2 w + p.s + (2 * 10 ^ 15 * (2 * v) + 40 * (2 * v)) ≤ M + p.s
@@ -151,7 +151,7 @@ lemma basic_companion (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup 
       show _ = BoxBudget.mk (3 + 3 * l) (M + (l + 1) * M) (M + (l + 1) * M) (0 + 0) (12 * v + 12 * l * v)
       congr 1 <;> ring
     rw [e, show x ^ (l + 1) * w = x * (x ^ l * w) by ring]
-    refine importedProjectiveLevelBound (η := (k + 1) / 2) H E hx hc h0 hC hv₀ hT hi (by show i + (3 + 3 * l) ≤ i₁; omega) hN
+    refine flaggedBoxBound_of_threeStep (η := (k + 1) / 2) H E hx hc h0 hC hv₀ hT hi (by show i + (3 + 3 * l) ≤ i₁; omega) hN
       (by omega) (by omega) ?_ ?_ (Dvd.dvd.mul_left hn _) (le_trans hw hw1)
       (by rw [← mul_assoc x, ← pow_succ']; exact hWProduct) ?_
       (le_trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (dim_mono (le_trans hxl hu)))) hM) ?_

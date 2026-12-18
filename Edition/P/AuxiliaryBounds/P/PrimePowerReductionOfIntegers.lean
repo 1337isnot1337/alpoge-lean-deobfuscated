@@ -109,24 +109,24 @@ theorem castHom_gatherAt {j n : ℕ} (hj : j ≤ n) (a : 𝓞 L) :
       w.atBadPrimes P hP m a]
     exact ih
 
-theorem exists_is_unit_basis_image (β : L ≃ₐ[ℚ] L) (n : ℕ) : ∃ j, IsUnit (w.primePowerReduction P n (w.right_independent_of_basis_change β j)) := by
+theorem exists_is_unit_basis_image (β : L ≃ₐ[ℚ] L) (n : ℕ) : ∃ j, IsUnit (w.primePowerReduction P n (w.galoisConjugateBasis β j)) := by
   classical
   by_contra hNonzero
   push Not at hNonzero
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · obtain ⟨j⟩ : Nonempty w.D := (w.right_independent_of_basis_change β).index_nonempty
+  · obtain ⟨j⟩ : Nonempty w.D := (w.galoisConjugateBasis β).index_nonempty
     apply hNonzero j
     have : NeZero ((P : ℕ) ^ 0) := ⟨pow_ne_zero _ P.2.ne_zero⟩
-    rw [← ZMod.natCast_zmod_val (w.primePowerReduction P 0 (w.right_independent_of_basis_change β j)), ZMod.isUnit_iff_coprime]
+    rw [← ZMod.natCast_zmod_val (w.primePowerReduction P 0 (w.galoisConjugateBasis β j)), ZMod.isUnit_iff_coprime]
     exact (Nat.coprime_one_right _ : Nat.Coprime _ 1)
-  · have key : ∀ j, w.primePowerReduction P 1 (w.right_independent_of_basis_change β j) = 0 := by
+  · have key : ∀ j, w.primePowerReduction P 1 (w.galoisConjugateBasis β j) = 0 := by
       intro j
       have : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
       rw [← w.castHom_gatherAt hP (j := 1) hn, ZMod.castHom_apply, ← ZMod.natCast_val, ZMod.natCast_eq_zero_iff,
         pow_one]
       exact ReductionModPrimePowers.prime_dvd_val_of_not_isUnit P n _ (hNonzero j)
     have h1 : w.primePowerReduction P 1 (1 : 𝓞 L) = 0 := by
-      rw [← (w.right_independent_of_basis_change β).sum_repr 1, map_sum]
+      rw [← (w.galoisConjugateBasis β).sum_repr 1, map_sum]
       exact Finset.sum_eq_zero fun j _ => by rw [map_zsmul, key j, zsmul_zero]
     have : Fact (1 < (P : ℕ) ^ 1) := ⟨by rw [pow_one]; exact P.2.one_lt⟩
     exact one_ne_zero ((w.primePowerReduction_one hP 1).symm.trans h1)

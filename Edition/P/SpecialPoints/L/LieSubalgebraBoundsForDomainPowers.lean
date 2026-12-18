@@ -33,27 +33,27 @@ end
 
 section
 variable {D : Datum2}
-def lieNormalizer (U : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n where
+def lieNormalizer (U : RationalSubspace D.n) : RationalSubspace D.n where
   carrier := {x | ∀ u ∈ U, ad D.L ℚ x *ᵥ u ∈ U}
   add_mem' := fun {a b} ha hb u hu => by rw [ad_add, add_mulVec]; exact U.add_mem (ha u hu) (hb u hu)
   zero_mem' := fun u _ => by rw [ad_zero, zero_mulVec]; exact U.zero_mem
   smul_mem' := fun c a ha u hu => by rw [ad_smul, smul_mulVec]; exact U.smul_mem c (ha u hu)
 
-theorem lie_normalizer_closed (U : ShiftedBaseIndex D.n) : D.Sub (lieNormalizer U) := fun x hx x' hx' u hu => by
+theorem lie_normalizer_closed (U : RationalSubspace D.n) : D.Sub (lieNormalizer U) := fun x hx x' hx' u hu => by
   show ad D.L ℚ (ad D.L ℚ x *ᵥ x') *ᵥ u ∈ U
   rw [eq_sub_of_add_eq (base_scale_input x x' u).symm]
   exact U.sub_mem (hx _ (hx' u hu)) (hx' _ (hx u hu))
 
-theorem ad_mem_real_span_of_domain_mem {U : ShiftedBaseIndex D.n} {y₀ y : Vec2 D.n ℝ} (hN : D.TorsionMatrixCompatibility U y₀) (hy : y ∈ D.scheme_bound_of_auxiliary_inputs U y₀) :
+theorem ad_mem_real_span_of_domain_mem {U : RationalSubspace D.n} {y₀ y : Vec2 D.n ℝ} (hN : D.TorsionMatrixCompatibility U y₀) (hy : y ∈ D.subspaceSlice U y₀) :
     ∀ x ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x ∈ project2 U := fun x hx => by
   have h : y = y₀ + (y - y₀) := (add_sub_cancel y₀ y).symm
   rw [h, ad_add, add_mulVec]
   exact (project2 U).add_mem (hN.2.2 x hx) (realSpan_isSub hN.2.1 _ hy.2 _ (cast_mem_realSpan hx))
 
-theorem compatibility_of_domain_mem {U : ShiftedBaseIndex D.n} {y₀ y : Vec2 D.n ℝ} (hN : D.TorsionMatrixCompatibility U y₀) (hy : y ∈ D.scheme_bound_of_auxiliary_inputs U y₀) : D.TorsionMatrixCompatibility U y :=
+theorem compatibility_of_domain_mem {U : RationalSubspace D.n} {y₀ y : Vec2 D.n ℝ} (hN : D.TorsionMatrixCompatibility U y₀) (hy : y ∈ D.subspaceSlice U y₀) : D.TorsionMatrixCompatibility U y :=
   ⟨hy.1, hN.2.1, ad_mem_real_span_of_domain_mem hN hy⟩
 
-theorem linear_image_mem_lie_normalizer {U : ShiftedBaseIndex D.n} {y₀ y : Vec2 D.n ℝ} (hN : D.TorsionMatrixCompatibility U y₀) (hy : y ∈ D.scheme_bound_of_auxiliary_inputs U y₀) (φ : ℝ →ₗ[ℚ] ℚ) :
+theorem linear_image_mem_lie_normalizer {U : RationalSubspace D.n} {y₀ y : Vec2 D.n ℝ} (hN : D.TorsionMatrixCompatibility U y₀) (hy : y ∈ D.subspaceSlice U y₀) (φ : ℝ →ₗ[ℚ] ℚ) :
     φ ∘ y ∈ lieNormalizer U := fun u hu => by
   rw [← functional_comp_ad_mulVec]
   exact mem_real_span_iff_rho_add_central.1 (ad_mem_real_span_of_domain_mem hN hy u hu) φ
@@ -62,7 +62,7 @@ theorem mem_real_span_point_subalgebra {y : Vec2 D.n ℝ} : y ∈ project2 (D.pa
 
 theorem point_subalgebra_closed (y : Vec2 D.n ℝ) : D.Sub (D.partner y) := sInf_isSub fun _ h => h.1
 
-theorem complexify_mem_complex_span {V : ShiftedBaseIndex D.n} {w : Vec2 D.n ℝ} (h : w ∈ project2 V) : permutationTags w ∈ degreeBlock V :=
+theorem complexify_mem_complex_span {V : RationalSubspace D.n} {w : Vec2 D.n ℝ} (h : w ∈ project2 V) : permutationTags w ∈ degreeBlock V :=
   mem_rationalSpan_iff_forall_functional.2 fun φ => mem_real_span_iff_rho_add_central.1 h (φ.comp Complex.ofRealHom.toRatAlgHom.toLinearMap)
 
 theorem projector_mulVec_eq_half {y w : Vec2 D.n ℝ} (hy : y ∈ D.X) (hw : w ∈ D.pp y) :
@@ -72,7 +72,7 @@ theorem projector_mulVec_eq_half {y w : Vec2 D.n ℝ} (hy : y ∈ D.X) (hw : w �
     rw [Datum2.complexAdjoint, ad_complexify, ← complexify_mulVec2, ad_sq_on_pp_eq_neg hy hw]; funext k; simp [permutationTags]
   rw [Datum2.pm, smul_mulVec, sub_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec, h1, h2, sub_neg_eq_add]
 
-theorem projector_mulVec_mem_complex_span {V : ShiftedBaseIndex D.n} {y w : Vec2 D.n ℝ} (hV : D.TorsionMatrixCompatibility V y) (hw : w ∈ project2 V ⊓ D.pp y) : D.pm y *ᵥ permutationTags w ∈ degreeBlock V := by
+theorem projector_mulVec_mem_complex_span {V : RationalSubspace D.n} {y w : Vec2 D.n ℝ} (hV : D.TorsionMatrixCompatibility V y) (hw : w ∈ project2 V ⊓ D.pp y) : D.pm y *ᵥ permutationTags w ∈ degreeBlock V := by
   rw [projector_mulVec_eq_half hV.1 hw.2]
   exact (degreeBlock V).smul_mem _ ((degreeBlock V).add_mem ((degreeBlock V).smul_mem _ (complexify_mem_complex_span (ad_mulVec_mem_of_generators hV.2.2 w hw.1))) (complexify_mem_complex_span hw.1))
 
@@ -84,7 +84,7 @@ theorem eq_zero_of_projector_mulVec_eq_zero {y w : Vec2 D.n ℝ} (hy : y ∈ D.X
     have := congrArg (fun v => (v k).re) h0
     simpa [permutationTags] using this
 
-theorem real_finrank_le_twice_complex {V : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} (hV : D.TorsionMatrixCompatibility V y) {S : Submodule ℂ (Vec2 D.n ℂ)}
+theorem real_finrank_le_twice_complex {V : RationalSubspace D.n} {y : Vec2 D.n ℝ} (hV : D.TorsionMatrixCompatibility V y) {S : Submodule ℂ (Vec2 D.n ℂ)}
     (hS : ∀ w ∈ project2 V ⊓ D.pp y, D.pm y *ᵥ permutationTags w ∈ S) : finrank ℝ ↥(project2 V ⊓ D.pp y) ≤ 2 * finrank ℂ S := by
   let g : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℂ := ((D.pm y).mulVecLin.restrictScalars ℝ).comp (LinearMap.pi fun i => Complex.ofRealAm.toLinearMap.comp (LinearMap.proj i))
   have hg : ∀ w, g w = D.pm y *ᵥ permutationTags w := fun _ => rfl
@@ -106,14 +106,14 @@ end
 section
 variable {D E : Datum2} {j : ℕ} (e : Fin j × Fin D.n ≃ Fin E.n)
 
-def tupleLieSubspace (U : ShiftedBaseIndex D.n) (p : Fin j → Vec2 D.n ℝ) : ShiftedBaseIndex E.n :=
+def tupleLieSubspace (U : RationalSubspace D.n) (p : Fin j → Vec2 D.n ℝ) : RationalSubspace E.n :=
   (⨅ i, ((D.partner (p i) ⊓ lieNormalizer U).comap (factorProjection e ℚ i))) ⊓ ⨅ i, ⨅ i', U.comap (factorProjection e ℚ i - factorProjection e ℚ i')
 
-theorem mem_tuple_lie_subspace_iff {U : ShiftedBaseIndex D.n} {p : Fin j → Vec2 D.n ℝ} {a : Vec2 E.n ℚ} : a ∈ tupleLieSubspace e U p ↔
+theorem mem_tuple_lie_subspace_iff {U : RationalSubspace D.n} {p : Fin j → Vec2 D.n ℝ} {a : Vec2 E.n ℚ} : a ∈ tupleLieSubspace e U p ↔
     (∀ i, factorCoordinates e a i ∈ D.partner (p i) ∧ factorCoordinates e a i ∈ lieNormalizer U) ∧ ∀ i i', factorCoordinates e a i - factorCoordinates e a i' ∈ U := by
   simp only [tupleLieSubspace, Submodule.mem_inf, Submodule.mem_iInf, Submodule.mem_comap, LinearMap.sub_apply, factor_projection_apply]
 
-theorem tuple_lie_subspace_closed (hP : PureShimuraBounds2.U.PowerOfTwoConstraints e) (U : ShiftedBaseIndex D.n) (p : Fin j → Vec2 D.n ℝ) : E.Sub (tupleLieSubspace e U p) := by
+theorem tuple_lie_subspace_closed (hP : PureShimuraBounds2.U.PowerOfTwoConstraints e) (U : RationalSubspace D.n) (p : Fin j → Vec2 D.n ℝ) : E.Sub (tupleLieSubspace e U p) := by
   intro a ha b hb
   rw [mem_tuple_lie_subspace_iff] at ha hb ⊢
   refine ⟨fun i => ?_, fun i i' => ?_⟩ <;> simp only [factor_coordinates_ad_mulVec e hP]
@@ -124,7 +124,7 @@ theorem tuple_lie_subspace_closed (hP : PureShimuraBounds2.U.PowerOfTwoConstrain
     rw [e1, ad_mul_vec_antisymm (factorCoordinates e a i - factorCoordinates e a i')]
     exact U.add_mem (U.neg_mem ((hb.1 i).2 _ (ha.2 i i'))) ((ha.1 i').2 _ (hb.2 i i'))
 
-theorem tuple_mem_real_span_tuple_subspace {U : ShiftedBaseIndex D.n} {y₀ : Vec2 D.n ℝ} {p : Fin j → Vec2 D.n ℝ} (hN : D.TorsionMatrixCompatibility U y₀) (hw : ∀ i, p i ∈ D.scheme_bound_of_auxiliary_inputs U y₀) :
+theorem tuple_mem_real_span_tuple_subspace {U : RationalSubspace D.n} {y₀ : Vec2 D.n ℝ} {p : Fin j → Vec2 D.n ℝ} (hN : D.TorsionMatrixCompatibility U y₀) (hw : ∀ i, p i ∈ D.subspaceSlice U y₀) :
     PureShimuraBounds2.U.shiftedVertexProduct e p ∈ project2 (tupleLieSubspace e U p) := by
   refine mem_real_span_iff_rho_add_central.2 fun φ => (mem_tuple_lie_subspace_iff e).2 ?_
   have s : ∀ i, factorCoordinates e (φ ∘ PureShimuraBounds2.U.shiftedVertexProduct e p) i = φ ∘ p i := fun i => by
@@ -138,8 +138,8 @@ theorem tuple_mem_real_span_tuple_subspace {U : ShiftedBaseIndex D.n} {y₀ : Ve
   convert this using 1
   funext k; simp
 
-theorem tuple_tangent_finrank_bound (hP : PureShimuraBounds2.U.PowerOfTwoConstraints e) (hj : 0 < j) {U : ShiftedBaseIndex D.n} {y₀ : Vec2 D.n ℝ} {p : Fin j → Vec2 D.n ℝ}
-    (hN : D.TorsionMatrixCompatibility U y₀) (hw : ∀ i, p i ∈ D.scheme_bound_of_auxiliary_inputs U y₀) :
+theorem tuple_tangent_finrank_bound (hP : PureShimuraBounds2.U.PowerOfTwoConstraints e) (hj : 0 < j) {U : RationalSubspace D.n} {y₀ : Vec2 D.n ℝ} {p : Fin j → Vec2 D.n ℝ}
+    (hN : D.TorsionMatrixCompatibility U y₀) (hw : ∀ i, p i ∈ D.subspaceSlice U y₀) :
     finrank ℝ ↥(project2 (tupleLieSubspace e U p) ⊓ E.pp (PureShimuraBounds2.U.shiftedVertexProduct e p)) ≤
       D.n + ∑ i, finrank ℝ ↥(project2 (U ⊓ D.partner (p i)) ⊓ D.pp (p i)) := by
   set W := project2 (tupleLieSubspace e U p) ⊓ E.pp (PureShimuraBounds2.U.shiftedVertexProduct e p)

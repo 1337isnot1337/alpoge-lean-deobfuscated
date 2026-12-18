@@ -16,7 +16,7 @@ import P.Arithmetic.W.WittTeichmullerAndTriangularWeights
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 section Graded
@@ -164,7 +164,7 @@ section Expansion
 variable {p : ℕ} [Fact p.Prime] {m : ℕ} {K S ι : Type} [Field K] [CommRing S] [Algebra K S]
 
 private lemma shifted_eval_coeff_eq_sum (x : CoordinateFamily p ι S) (ζ : CoordinateFamily p ι (CoordPolynomial S fun _ : Option ι => m + 1))
-    (Q : JetCoeffIndex K (m + 1) ι) (J : WittMultiIndex fun _ : Option ι => m + 1) :
+    (Q : WittCoordinatePolynomial K (m + 1) ι) (J : WittMultiIndex fun _ : Option ι => m + 1) :
     (ev K _ (fun l => WittVector.map C (x l) + ζ l) Q).coeff J =
       ∑ I ∈ (shift p m x Q).support,
         (shift p m x Q).coeff I * (ev K _ ζ (monomial I 1)).coeff J := by
@@ -197,7 +197,7 @@ private lemma shifted_eval_coeff_eq_sum (x : CoordinateFamily p ι S) (ζ : Coor
     simp only [WittVector.coeff_truncate, WittVector.map_coeff] at this
     exact this.symm
   have hom : (aeval fun v : CoordIndex (fun _ : ι => m + 1) =>
-      (WittVector.map C (x v.1.1) + ζ v.1.1).coeff v.1.2 : JetCoeffIndex K (m + 1) ι →ₐ[K] _) =
+      (WittVector.map C (x v.1.1) + ζ v.1.1).coeff v.1.2 : WittCoordinatePolynomial K (m + 1) ι →ₐ[K] _) =
       (φ.restrictScalars K).comp (aeval fun v => (z v.1.1).coeff v.1.2) := by
     refine MvPolynomial.algHom_ext fun v => ?_
     rw [aeval_X, AlgHom.comp_apply, aeval_X, AlgHom.restrictScalars_apply]
@@ -389,7 +389,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 

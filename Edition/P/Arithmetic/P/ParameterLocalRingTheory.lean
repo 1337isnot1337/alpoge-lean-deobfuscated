@@ -92,9 +92,9 @@ theorem swap (h : φ ∈ U) (h' : φ⁻¹ ∈ U) (hx : x ∈ hScaleBound10 W.toS
   exact (exists_mul_is_integral_of_denom (den W U φ) (fun _ a => a.1) (fun d hd => this hd) (mem_integralClosureOfGenerator_iff.1 hx)).imp
     fun s a => ⟨a.1, mem_integral_closure_of_is_integral a.2⟩
 
-theorem local_ring_inv : compare_of_coordinate_dependence W f⁻¹ U = compare_of_coordinate_dependence W f U := by rw [compare_of_coordinate_dependence, compare_of_coordinate_dependence, inv_inv, Set.pair_comm]
+theorem local_ring_inv : localizedCoordinateSubring W f⁻¹ U = localizedCoordinateSubring W f U := by rw [localizedCoordinateSubring, localizedCoordinateSubring, inv_inv, Set.pair_comm]
 
-theorem mem_approxClosure_iff (h : φ ∈ U) : x ∈ compare_of_coordinate_dependence W φ U ↔ ∃ s ∈ den W U φ, s * x ∈ hScaleBound10 W.toSubring φ := by
+theorem mem_approxClosure_iff (h : φ ∈ U) : x ∈ localizedCoordinateSubring W φ U ↔ ∃ s ∈ den W U φ, s * x ∈ hScaleBound10 W.toSubring φ := by
   refine ⟨fun hx => (Subring.closure_le (t := localizedSubring (den W U φ) _ fun _ a => a.1)).2 ?_ hx,
     fun ⟨s, a, b⟩ => Subring.subset_closure ⟨φ, .inl rfl, h, s, a.1, a.2, b⟩⟩
   rintro y ⟨ψ, rfl | rfl, h', s, a, b, c⟩
@@ -105,42 +105,42 @@ theorem mem_approxClosure_iff (h : φ ∈ U) : x ∈ compare_of_coordinate_depen
   rw [show r * (t * s) * y = t * (r * (s * y)) by ring]
   exact mul_mem hMem165.1 hr
 
-theorem integral_closure_le_local_ring (h : φ ∈ U) : hScaleBound10 W.toSubring φ ≤ compare_of_coordinate_dependence W φ U := fun _ hx =>
+theorem integral_closure_le_local_ring (h : φ ∈ U) : hScaleBound10 W.toSubring φ ≤ localizedCoordinateSubring W φ U := fun _ hx =>
   (mem_approxClosure_iff h).2 ⟨1, one_mem _, by simpa using hx⟩
 
 variable (W f U) in
-theorem exists_mem_or_inv_preserving_local_rings : ∃ φ ∈ U, φ ∈ ({f, f⁻¹} : Set L) ∧ ∀ T, compare_of_coordinate_dependence W f T = compare_of_coordinate_dependence W φ T :=
+theorem exists_mem_or_inv_preserving_local_rings : ∃ φ ∈ U, φ ∈ ({f, f⁻¹} : Set L) ∧ ∀ T, localizedCoordinateSubring W f T = localizedCoordinateSubring W φ T :=
   (U.mem_or_inv_mem f).elim (fun h => ⟨f, h, .inl rfl, fun _ => rfl⟩) fun h =>
     ⟨f⁻¹, h, .inr rfl, fun _ => local_ring_inv.symm⟩
 
-theorem algebra_map_mem_local_ring {a : K} (h : a ∈ W) : algebraMap K L a ∈ compare_of_coordinate_dependence W f U := by
+theorem algebra_map_mem_local_ring {a : K} (h : a ∈ W) : algebraMap K L a ∈ localizedCoordinateSubring W f U := by
   obtain ⟨φ, hφ, -, e⟩ := exists_mem_or_inv_preserving_local_rings W U f
   exact e U ▸ integral_closure_le_local_ring hφ (algebraMap_mem_integral_closure h)
 
-theorem local_ring_le_valuation_subring (hU : LiesOver3 W U) : compare_of_coordinate_dependence W f U ≤ U.toSubring := fun x hx => by
+theorem local_ring_le_valuation_subring (hU : LiesOver3 W U) : localizedCoordinateSubring W f U ≤ U.toSubring := fun x hx => by
   obtain ⟨φ, hφ, -, e⟩ := exists_mem_or_inv_preserving_local_rings W U f
   obtain ⟨s, a, b⟩ := (mem_approxClosure_iff hφ).1 (e U ▸ hx)
   have := (U.valuation_le_one_iff _).2 (integral_closure_le_valuation_subring hU hφ b)
   rwa [map_mul, a.2, one_mul, U.valuation_le_one_iff] at this
 
-theorem inv_mem_local_ring_of_val_eq_one (hx : x ∈ compare_of_coordinate_dependence W f U) (h : U.valuation x = 1) : x⁻¹ ∈ compare_of_coordinate_dependence W f U := by
+theorem inv_mem_local_ring_of_val_eq_one (hx : x ∈ localizedCoordinateSubring W f U) (h : U.valuation x = 1) : x⁻¹ ∈ localizedCoordinateSubring W f U := by
   obtain ⟨φ, hφ, -, e⟩ := exists_mem_or_inv_preserving_local_rings W U f
   obtain ⟨s, a, b⟩ := (mem_approxClosure_iff hφ).1 (e U ▸ hx)
   have x0 : x ≠ 0 := fun z => by simp [z] at h
   exact e U ▸ (mem_approxClosure_iff hφ).2 ⟨s * x, ⟨b, by rw [map_mul, a.2, h, mul_one]⟩, by simpa [x0] using a.1⟩
 
-theorem mem_local_ring_of_is_integral (hx : IsIntegral (compare_of_coordinate_dependence W f U) x) : x ∈ compare_of_coordinate_dependence W f U := by
+theorem mem_local_ring_of_is_integral (hx : IsIntegral (localizedCoordinateSubring W f U) x) : x ∈ localizedCoordinateSubring W f U := by
   obtain ⟨φ, hφ, -, e⟩ := exists_mem_or_inv_preserving_local_rings W U f
   rw [e U] at hx ⊢
   exact (mem_approxClosure_iff hφ).2 ((exists_mul_is_integral_of_denom (den W U φ) (fun _ a => a.1) (fun d hd => (mem_approxClosure_iff hφ).1 hd) hx).imp
     fun s a => ⟨a.1, mem_integral_closure_of_is_integral a.2⟩)
 
-theorem val_lt_one_of_le_of_val_lt_one (hU : LiesOver3 W U) (h : ∀ y ∈ compare_of_coordinate_dependence W f U, y ∈ U') (hx : x ∈ compare_of_coordinate_dependence W f U) (h' : U'.valuation x < 1) :
+theorem val_lt_one_of_le_of_val_lt_one (hU : LiesOver3 W U) (h : ∀ y ∈ localizedCoordinateSubring W f U, y ∈ U') (hx : x ∈ localizedCoordinateSubring W f U) (h' : U'.valuation x < 1) :
     U.valuation x < 1 := lt_of_le_of_ne ((U.valuation_le_one_iff _).2 (local_ring_le_valuation_subring hU hx)) fun e =>
   h'.ne (valuation_eq_one_of_mem_of_inv_mem2 (fun z => by simp [z] at e) (h _ hx) (h _ (inv_mem_local_ring_of_val_eq_one hx e)))
 
-theorem local_ring_eq_iff_dominates (hU : LiesOver3 W U) (hU' : LiesOver3 W U') : compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U' ↔
-    ∀ x ∈ compare_of_coordinate_dependence W f U, x ∈ U' ∧ (U.valuation x < 1 → U'.valuation x < 1) := by
+theorem local_ring_eq_iff_dominates (hU : LiesOver3 W U) (hU' : LiesOver3 W U') : localizedCoordinateSubring W f U = localizedCoordinateSubring W f U' ↔
+    ∀ x ∈ localizedCoordinateSubring W f U, x ∈ U' ∧ (U.valuation x < 1 → U'.valuation x < 1) := by
   refine ⟨fun e x hx => ⟨local_ring_le_valuation_subring hU' (e.le hx), val_lt_one_of_le_of_val_lt_one hU' (fun y hy => local_ring_le_valuation_subring hU (e.ge hy)) (e.le hx)⟩,
     fun h => ?_⟩
   obtain ⟨φ, hφ, -, e⟩ := exists_mem_or_inv_preserving_local_rings W U f
@@ -153,8 +153,8 @@ theorem local_ring_eq_iff_dominates (hU : LiesOver3 W U) (hU' : LiesOver3 W U') 
   ext y
   rw [e, e, mem_approxClosure_iff hφ, mem_approxClosure_iff hφ', this]
 
-theorem local_ring_le_of_mem (hU : LiesOver3 W U) (h : φ ∈ compare_of_coordinate_dependence W f U) : compare_of_coordinate_dependence W φ U ≤ compare_of_coordinate_dependence W f U := fun y hy => by
-  have : hScaleBound10 W.toSubring φ ≤ compare_of_coordinate_dependence W f U := fun z hz => mem_local_ring_of_is_integral (isIntegral_of_le5
+theorem local_ring_le_of_mem (hU : LiesOver3 W U) (h : φ ∈ localizedCoordinateSubring W f U) : localizedCoordinateSubring W φ U ≤ localizedCoordinateSubring W f U := fun y hy => by
+  have : hScaleBound10 W.toSubring φ ≤ localizedCoordinateSubring W f U := fun z hz => mem_local_ring_of_is_integral (isIntegral_of_le5
     (gen_le_iff.2 ⟨fun _ => algebra_map_mem_local_ring, Set.singleton_subset_iff.2 h⟩) (mem_integralClosureOfGenerator_iff.1 hz))
   obtain ⟨s, a, b⟩ := (mem_approxClosure_iff (local_ring_le_valuation_subring hU h)).1 hy
   have s0 : s ≠ 0 := fun z => by simpa [z] using a.2

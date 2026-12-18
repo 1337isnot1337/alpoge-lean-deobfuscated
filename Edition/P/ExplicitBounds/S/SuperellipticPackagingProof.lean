@@ -33,12 +33,12 @@ theorem superelliptic_packaging_holds : superellipticPackaging (fun _ m => m + 2
   have haN : 1 ≤ a * N := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
   have hFDegreeCases : f.natDegree = a * N ∨ f.natDegree + 1 = a * N := by rw [hfm]; exact hm
   have hle : f.natDegree ≤ a * N := by omega
-  obtain ⟨j, hj, hJAux⟩ := exists_nat_le_natDegree_eval_ne_zero hFNeZero
+  obtain ⟨j, hj, hEvalNeZero⟩ := exists_nat_le_natDegree_eval_ne_zero hFNeZero
   refine ⟨superellipticEquation f (a * N) N, 1, (j : F), 0, ⟨hOneLeA, hN, superelliptic_coord_dual f hN1,
     MvPolynomial.isHomogeneous_zero _ _ _, irreducible_superelliptic_over_closure hf hN1 hFDegreeCases haN,
         fun h h1 h2 => ?_⟩,
     ?_, fun s t hst => ?_⟩
-  · rw [common_divisor_totalDegree_zero hf hN1 hFDegreeCases hJAux h1 h2, zero_add]
+  · rw [common_divisor_totalDegree_zero hf hN1 hFDegreeCases hEvalNeZero h1 h2, zero_add]
     have h3 : 3 * N ≤ a * (N - 1) * N := Nat.mul_le_mul_right N ha
     have h4 : a * N * (N - 1) = a * (N - 1) * N := by ring
     omega

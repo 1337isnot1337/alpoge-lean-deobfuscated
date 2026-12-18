@@ -26,22 +26,22 @@ open MetricCone CompleteCATZeroSpace DigitCombination
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
 
-variable [W.IsDense] (h : ∀ l ∈ Λ, Orthogonal2 p η l) (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l')
+variable [W.IsDense] (h : ∀ l ∈ Λ, WindowParameterBounds p η l) (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l')
   (T : ∀ l : Λ, IntervalDimensionModel D n η l)
 
 include h hd
 
 omit h hd in
 private def towerCombinationSystem [NeZero p] (h : SeparatedWindows p η Λ) (hp : 3 ≤ p) : CombinationSystem W n η Λ where
-  comb := trivial_of_quartic_vanish T
+  comb := weightedGeneratorConeSum T
   weightedGeneratorSum_add _ a b hE := cone_add_eq_join T h hE a b
   weighted_sum_smul E t a _ := by
-    rw [trivial_of_quartic_vanish, trivial_of_quartic_vanish, smul_box_sum]
+    rw [weightedGeneratorConeSum, weightedGeneratorConeSum, smul_box_sum]
     exact finsetBoxSum_congr fun α _ => weighted_sum_smul T t _ _
   gram _ a b hE := gram_combination T h hE a b
   sub _ i _ hE ha := combination_restrict T h hE i ha
   hEquivariant E a g hE := by
-    rw [trivial_of_quartic_vanish, smul_finset_box_sum]
+    rw [weightedGeneratorConeSum, smul_finset_box_sum]
     exact finsetBoxSum_congr fun α _ => (equivariant_polar_family_of_weights2 T h _).eqv g _ ((nondegenerate_family_iff.1 hE).1 α)
   familyChange _ _ _ _ _ e := finsetBoxSum_congr fun α _ => weightedGeneratorSum_congr_mod T _ (e α)
   shearMatrix _ a _ _ β χ i e hE ha := cone_update_eq T h hE a β χ i e ha
@@ -82,7 +82,7 @@ theorem exists_system_recovering_tower [NeZero p] (hp : 7 ≤ p) (hη : 0 < η �
   refine ⟨towerCombinationSystem T hw hp3, fun l j E₁ E₂ N s hE hN => ?_, fun l j E hE => ?_⟩
   · have hThreeLeCardN : (3 : ℝ) ≤ N.card := by exact_mod_cast hN
     obtain ⟨h1, h2, -⟩ := (T l).mix_rows_large_set_estimate    j j.2 1 le_rfl N E₁ E₂ s hE (by
-      have := (Orthogonal2.variance_le_two (h l l.2)).2.2
+      have := (WindowParameterBounds.variance_le_two (h l l.2)).2.2
       push_cast; linarith [hη.2])
     have key : ∀ v,
         (towerCombinationSystem T hw hp3).constrainedValue l j E₁ E₂ v = component2 ((T l).G (j + 1)) ((T l).G j) E₁ E₂ v := by
@@ -99,7 +99,7 @@ theorem exists_system_recovering_tower [NeZero p] (hp : 7 ≤ p) (hη : 0 < η �
       have hNondegPair : Uniform2 fun ω α => ![projectiveForm E₁ E₂ v, projectiveCompanion E₁ E₂ v] α ω := by
         convert u.comp (uniform_fibers_equiv (finTwoArrowEquiv (ZMod (p ^ n))).symm) using 2 with ω
         ext α; fin_cases α <;> rfl
-      suffices key : trivial_of_quartic_vanish T ![projectiveForm E₁ E₂ v, projectiveCompanion E₁ E₂ v]
+      suffices key : weightedGeneratorConeSum T ![projectiveForm E₁ E₂ v, projectiveCompanion E₁ E₂ v]
           (fun q => if q.2.1 = l ∧ (q.2.2 : ℕ) + q.1 = j then 1 else 0) = component2 _ _ E₁ E₂ v by
         cases v <;> exact key
       rw [weighted_sum_split_two_coords T hw hNondegPair (show (0 : Fin 2) ≠ 1 by decide)]
@@ -119,7 +119,7 @@ theorem exists_system_recovering_tower [NeZero p] (hp : 7 ≤ p) (hη : 0 < η �
       (((T l).up_symmetric _ j.2.le).eqv.perm_apply_eq_of_fixes_torsion hL'), ((T l).gram_partition_generator _ j.2 _ hL).2,
       ((T l).gram_partition_generator _ j.2.le _ hL').2]
     simp [Real.coe_toNNReal _ hLoNonneg]; ring
-  · rw [show (towerCombinationSystem T hw hp3).comb = trivial_of_quartic_vanish T from rfl, combination_unit]
+  · rw [show (towerCombinationSystem T hw hp3).comb = weightedGeneratorConeSum T from rfl, combination_unit]
     exact (weightedGeneratorSum_single T hE hw (l, j) fun q e => if_neg fun h' => e h').trans (by simp)
 
 end AuxiliaryTheory.PrimeCoordinates

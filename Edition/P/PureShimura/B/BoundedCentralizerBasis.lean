@@ -14,19 +14,19 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.exponentialTransportMatrix
+namespace PureShimura2.PadicLevelBounds.exponentialTransportMatrix
 open Matrix
 open L (ad_mul_vec_antisymm killing_det_ne_zero matrix_ext_of_dot_mul_vec pos_coeff)
 open LT (hLowBound3 galois_symm_cancel ad_ratToComplex ratToComplex_ad_mulVec galois_smul map_ne_zero3)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 ratCastMatrix_mem_adCentralizer killingForm_centralizer_symm adjoin_eq_ev)
 open GeometricPointStabilizers (toFamily2 ExplicitAbc IsEquivariantEmbedding AllIntegral)
 open GeometricPointStabilizers.R (RestIndex hasBoundedSpanningSet monoElt bounded_generated_field_properties localRelation_iff_minimalProjector semisimple_commutantSpan transpose_killing_comm_iff toFamily_le_iff le_commutantSpan complex_commutant_preserves_span span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv ringEquiv_mem_complexSpan forall_of_forall_conj)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n n' : ℕ} {L : LieLattice2 n} {L' : LieLattice2 n'} {S : Submodule ℂ (Vec2 n ℂ)} {e : SquareMatrix n ℂ} {e' : SquareMatrix n' ℂ}
   {ψ : Matrix (Fin n') (Fin n) ℂ}
 end
-variable {D D' : Datum2} {U : ShiftedBaseIndex D.n} {U' : ShiftedBaseIndex D'.n} {β : GeometricPointStabilizers.SymplecticGrowth D D'} {e : SquareMatrix D.n ℂ} {e' : SquareMatrix D'.n ℂ} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ}
+variable {D D' : Datum2} {U : RationalSubspace D.n} {U' : RationalSubspace D'.n} {β : GeometricPointStabilizers.SymplecticGrowth D D'} {e : SquareMatrix D.n ℂ} {e' : SquareMatrix D'.n ℂ} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ}
 variable (t : ExplicitAbc ψ U U' β e e')
 include t
 omit t
@@ -45,7 +45,7 @@ theorem adjoin_finite_real_galoisStable (S : Set ℂ) (f : S.Finite) (h : ∀ z 
   | add a b _ _ p q => exact ⟨by rw [map_add]; exact add_mem p.1 q.1, by rw [star_add, p.2, q.2]⟩
   | inv a _ p => exact ⟨by rw [map_inv₀]; exact inv_mem p.1, by rw [star_inv₀, p.2]⟩
   | mul a b _ _ p q => exact ⟨by rw [map_mul]; exact mul_mem p.1 q.1, by rw [star_mul', p.2, q.2]⟩
-theorem retractionForLocalCharts_of_minimal [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (hStructProps : structureProperties) (minLie : F.MinimalLieDomainProperties) : PureShimura2.hEAux7.T.RetractionForLocalCharts := fun D D' => by
+theorem retractionForLocalCharts_of_minimal [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (hStructProps : structureProperties) (minLie : F.MinimalLieDomainProperties) : PureShimura2.PadicLevelBounds.T.RetractionForLocalCharts := fun D D' => by
   obtain ⟨Y, hYSpec, hT⟩ := exists_bounded_int_span_centralizer D'
   have hSpectrumGalois : ∀ (ω : SquareMatrix D'.n ℚ) (σ : ℂ ≃+* ℂ), ∀ z ∈ spectrum ℂ (hMem8 ω), σ z ∈ spectrum ℂ (hMem8 ω) := fun ω σ z m => by
     obtain ⟨x, d, e⟩ := mem_spectrum_iff_exists_eigenvector3.1 m
@@ -71,4 +71,4 @@ theorem retractionForLocalCharts_of_minimal [PureShimuraBounds2.T.Sc] [PureShimu
     exact idempotent_integral_of_compat (compat_refl p.1) (localRelation_iff_minimalProjector.1 t.fac.1) s d k (mul_dvd_mul (Nat.dvd_factorial q0 cartanForm_map_one) (dvd_mul_right _ _))
   · obtain ⟨-, ⟨q, q', q0, cartanForm_map_one, -, -, k⟩, -⟩ := hStructProps _ _ _ _ ℂ T R e e' ψ (killing_det_ne_zero D.mem) (killing_det_ne_zero D'.mem) p sl
     exact idempotent_integral_of_compat p (localRelation_iff_minimalProjector.1 t.fac.2) s' d' k (mul_dvd_mul (Nat.dvd_factorial q0 cartanForm_map_one) (dvd_mul_left _ _))
-end PureShimura2.hEAux7.exponentialTransportMatrix
+end PureShimura2.PadicLevelBounds.exponentialTransportMatrix

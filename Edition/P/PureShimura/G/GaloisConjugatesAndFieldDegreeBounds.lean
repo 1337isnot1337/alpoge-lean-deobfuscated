@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints IntermediateField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 ValuationMatrixBounds frobeniusData_and2 isPrimitiveRoot_level)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 ValuationMatrixBounds frobeniusData_and2 isPrimitiveRoot_level)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
@@ -87,7 +87,7 @@ theorem support_degree_bot_of_supported {M : ℕ} {k : ComplexSubfield} {τ : Co
       exact ⟨q, Subtype.ext (by simpa using hq)⟩⟩) (.refl _) (Subsingleton.elim _ _)
   exact ⟨L, Module.finite_of_finrank_pos (e ▸ Module.finrank_pos), e.ge, h.2.2.2⟩
 
-theorem indexWeight (base : Siegel2.ThetaBaseExistence) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (g : ℕ) : FrobeniusData fun M => ∃ C : ℕ, ∀ (k : ComplexSubfield) (τ : CoordinateFamily g), FiniteDimensional ℚ k →
+theorem indexWeight (base : Siegel2.ThetaBaseExistence) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (g : ℕ) : EventuallyOnPositiveMultiples fun M => ∃ C : ℕ, ∀ (k : ComplexSubfield) (τ : CoordinateFamily g), FiniteDimensional ℚ k →
     (∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → IsGaloisConjugateUpToGroup σ τ) → ∃ k₁, Support2 M k₁ τ ∧ Module.finrank ℚ k₁ ≤ C * Module.finrank ℚ k := by
   obtain ⟨M₀, h0, H⟩ := base g 1 one_pos
   refine ⟨M₀, h0, fun M hM d => ?_⟩
@@ -119,9 +119,9 @@ theorem den (locUnif : LocalUniformization) (energyBounds : SubvarietyBasicPrope
   obtain ⟨m1, hMOne⟩ := (locUnif g).2.2.2.2 τ i.1
   have n1 := ((hBlock5 g τ).2.1 _ h1).1
   have hNOne := ((hBlock5 g τ).2.1 _ m1).1
-  have mono : ∀ {x y : Lie g}, x ≤ y → scheme_bound_of_auxiliary_inputs x τ ⊆ scheme_bound_of_auxiliary_inputs y τ := fun l _ p =>
+  have mono : ∀ {x y : Lie g}, x ≤ y → lieLocus x τ ⊆ lieLocus y τ := fun l _ p =>
     ⟨p.1, Submodule.span_mono (Set.image_mono l) p.2⟩
-  have w : scheme_bound_of_auxiliary_inputs (Siegel2.partner τ) τ = scheme_bound_of_auxiliary_inputs 𝔥 τ := ((((energyBounds g _ τ hNOne).2.2.2.1 _ n1).2 (mono (hMOne _ h1.2.2))).2 h2.le)
+  have w : lieLocus (Siegel2.partner τ) τ = lieLocus 𝔥 τ := ((((energyBounds g _ τ hNOne).2.2.2.1 _ n1).2 (mono (hMOne _ h1.2.2))).2 h2.le)
   obtain ⟨ambientLie, hOneLeI, hThreeLeTwoPow, hOneLeCo, hKCoLe⟩ := (minLie g 𝔥 τ).1 n1
   obtain ⟨-, p1, p2⟩ := (minLie g ambientLie τ).2 hThreeLeTwoPow
   obtain ⟨-, hTSpec, hScalarsFormula⟩ := (minLie g 𝔩 τ).2 t

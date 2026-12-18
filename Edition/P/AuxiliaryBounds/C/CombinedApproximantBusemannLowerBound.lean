@@ -39,13 +39,13 @@ theorem combined_approximant_busemann_lower (ST : FactorizationScaleData w sc g 
       dist ((w.stageFactor p).nu2 (w.weightedVanishingSum ST.frameData5 (fun α => (s α).toNNReal) U ⊞₂
           w.weightedVanishingSum ST.excluded (fun α => (s α).toNNReal) values4))
         ((w.stageFactor p).nu2 (w.weightedVanishingSum ST.frameData5 (fun α => (s α).toNNReal)
-            (fun α ω => U α ω - coordReduce (w.right_independent_of_basis_change component2) (ST.hU2 α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 α ω))) ⊞₂
+            (fun α ω => U α ω - coordReduce (w.galoisConjugateBasis component2) (ST.hU2 α) (π * lift2 (w.galoisConjugateBasis component2) (values4 α ω))) ⊞₂
           w.weightedVanishingSum ST.excluded (fun α => (s α).toNNReal) values4)) ≤ η)
     {fiber3 : σ → Type} [∀ α, Fintype (fiber3 α)] [∀ α, Nonempty (fiber3 α)]
     (X : SampleDomain → ∀ α, ResidueVector w.D (q α)) (Rx : SampleDomain → ∀ α, fiber3 α) (G : SampleDomain → ST.ResidueSpace) (hU : Uniform2 (pair2 (pair2 X Rx) G)) :
     ∃ (Y₀ : SampleDomain → ∀ α, ResidueVector w.D (ST.D α)) (X'' : SampleDomain → ∀ α, ResidueVector w.D (q α)),
       Uniform2 (pair2 (fun ω α => ((X'' ω α, Y₀ ω α), Rx ω α)) G) ∧
-      (∀ ω α, X ω α = X'' ω α - coordReduce (w.right_independent_of_basis_change component2) (q α) (π * lift2 (w.right_independent_of_basis_change component2) (Y₀ ω α))) ∧
+      (∀ ω α, X ω α = X'' ω α - coordReduce (w.galoisConjugateBasis component2) (q α) (π * lift2 (w.galoisConjugateBasis component2) (Y₀ ω α))) ∧
       ∑ α, s α * (crossEnergy sc.n (S α).toBoundedStep (scaledTowerProfile g (S α) (hi α) (s α) ((p.1.P : ℕ)) (s α) 0) -
             totalWeight5 sc.n (scaledTowerProfile g (S α) (hi α) (s α) ((p.1.P : ℕ)) (s α) 1)) -
           Fintype.card σ * s₀ * (10000 * √(2 * sc.T) * (ST.scale10.e + entropyErrorBudget ST) +
@@ -71,30 +71,30 @@ theorem combined_approximant_busemann_lower (ST : FactorizationScaleData w sc g 
   have hG : pair2 U (pair2 V₀ (pair2 H Lt)) = G := rfl
   have hU' : Uniform2 (pair2 (pair2 X Rx) (pair2 U (pair2 V₀ (pair2 H Lt)))) := by rw [hG]; exact hU
   obtain ⟨Y₀, hv1, hVSpec, hVal, hUDetG, hVFiveDet, hWDet, hSevenProp, hvEight, hVPow, hSigmaAux, hAuxSpec, hSigmaU, hAuxBound, hLastSpec⟩ :=
-    exists_renaming_shift_repack (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X Rx U V₀ H Lt hU'
-  refine ⟨Y₀, correctedZ (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π)
-    (shiftedX2 (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U (packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀))
+    exists_renaming_shift_repack (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X Rx U V₀ H Lt hU'
+  refine ⟨Y₀, correctedZ (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π)
+    (shiftedX2 (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U (packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀))
       U V₀, ?_, hvEight, ?_⟩
   · rw [← hG]; exact hVPow
   ·
     set s' : σ → ℝ≥0 := fun α => (s α).toNNReal with hs'
     have hs'₀ : ∀ α, s' α ≤ s₀ := fun α => Real.toNNReal_le_iff_le_coe.2 (hs₀ α)
     let values4 := packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀
-    let Z := shiftedX2 (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U values4
+    let Z := shiftedX2 (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U values4
     let W := translationOffset (fun _ => ST.h) ST.D H Lt Y₀
     let liftFamily : ∀ α, SampleDomain → ResidueVector w.D (ST.hU2 α) := fun α ω =>
-      U ω α - coordReduce (w.right_independent_of_basis_change component2) (ST.hU2 α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 ω α))
+      U ω α - coordReduce (w.galoisConjugateBasis component2) (ST.hU2 α) (π * lift2 (w.galoisConjugateBasis component2) (values4 ω α))
     let uRealized := w.weightedVanishingSum ST.frameData5 s' (fun α ω => U ω α)
     let e₀ := w.weightedVanishingSum ST.frameData5 s' liftFamily
     let vRealized := w.weightedVanishingSum ST.excluded s' (fun α ω => values4 ω α)
     let wRealized := w.weightedVanishingSum ST.excluded s' (fun α ω => translatedCoordinate (fun _ => ST.h) ST.D values4 W ω α)
     let lRealized := w.weightedVanishingSum ST.excluded s' (fun α ω => combineDigitCoords ST V₀ H Lt ω α)
     let κ : (∀ α, ResidueVector w.D (ST.hU2 α)) × (∀ α, ResidueVector w.D (ST.D α * ST.h ^ 2)) → (∀ α, ResidueVector w.D (q α)) :=
-      fun uy α => coordReduce (w.right_independent_of_basis_change component2) (q α) (lift2 (w.right_independent_of_basis_change component2) (uy.1 α)) -
-        coordReduce (w.right_independent_of_basis_change component2) (q α) (π * lift2 (w.right_independent_of_basis_change component2) (uy.2 α))
+      fun uy α => coordReduce (w.galoisConjugateBasis component2) (q α) (lift2 (w.galoisConjugateBasis component2) (uy.1 α)) -
+        coordReduce (w.galoisConjugateBasis component2) (q α) (π * lift2 (w.galoisConjugateBasis component2) (uy.2 α))
     let κ' : ST.ResidueSpace → (∀ α, ResidueVector w.D (q α)) :=
-      fun gg α => coordReduce (w.right_independent_of_basis_change component2) (q α) (lift2 (w.right_independent_of_basis_change component2) (gg.1 α)) -
-        coordReduce (w.right_independent_of_basis_change component2) (q α) (π * (ST.D α • lift2 (w.right_independent_of_basis_change component2) (gg.2.1 α)))
+      fun gg α => coordReduce (w.galoisConjugateBasis component2) (q α) (lift2 (w.galoisConjugateBasis component2) (gg.1 α)) -
+        coordReduce (w.galoisConjugateBasis component2) (q α) (π * (ST.D α • lift2 (w.galoisConjugateBasis component2) (gg.2.1 α)))
     let m : (SampleDomain → ∀ α, ResidueVector w.D (q α)) → w.W.M.F := fun E => mixRows w.W (fun α ω => E ω α) s'
     let evalMap : (SampleDomain → ∀ α, ResidueVector w.D (q α)) → w.W.M.F := fun E => w.combinedApproximant J fun α ω => E ω α
     have hXκ : (fun ω => Z ω + κ (U ω, values4 ω)) = X := by
@@ -201,7 +201,7 @@ theorem combined_approximant_busemann_lower (ST : FactorizationScaleData w sc g 
         Fintype.card σ * (70 * ST.scale10.e + 40 * entropyErrorBudget ST) := by
       have hRenamedCoordNondeg : ∀ α, Uniform2 (fun ω => rename2 hSigmaAux X ω α) := (nondegenerate_family_iff.1 (hX.rename2 hSigmaAux)).1
       have hps := w.combined_approximant_dist_le ST.firstMap hWLeST (fun α ω => X ω α) (fun α ω => rename2 hSigmaAux X ω α) (fun α ω => W ω α) hnFourth
-        hSigma hRenamedCoordNondeg (fun α d => -(π * lift2 (w.right_independent_of_basis_change component2) d)) hn1 hnLast (fun α => (hSigmaSpec α).trans hn2)
+        hSigma hRenamedCoordNondeg (fun α d => -(π * lift2 (w.galoisConjugateBasis component2) d)) hn1 hnLast (fun α => (hSigmaSpec α).trans hn2)
       have e1 : evalMap (rename2 hSigmaAux fun ω => Z ω + κ (U ω, values4 ω)) = w.combinedApproximant ST.firstMap (fun α ω => rename2 hSigmaAux X ω α) := by
         rw [hXκ]; simp only [evalMap, Setup2.combinedApproximant, ST.spec2]
       have e2 : evalMap (fun ω => Z ω + κ (U ω, values4 ω)) = w.combinedApproximant ST.firstMap (fun α ω => X ω α) := by
@@ -224,7 +224,7 @@ theorem combined_approximant_busemann_lower (ST : FactorizationScaleData w sc g 
       hAuxBound hSigmaSmulLifted hLiftedDistLeEta hWeightedSumDiff ho ho' hExpansionLowerBound hJointNormBound
     have hB : evalMap (fun ω => Z ω + κ (U ω, values4 ω)) = w.combinedApproximant J fun α ω => X ω α := by
       simp only [evalMap]; congr 1; funext α ω; exact congrFun (congrFun hXκ ω) α
-    have hM : m (fun ω => Z ω + κ' (G ω)) = mixRows w.W (fun α ω => correctedZ (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h)
+    have hM : m (fun ω => Z ω + κ' (G ω)) = mixRows w.W (fun α ω => correctedZ (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h)
         ST.D (fun _ => π) Z U V₀ ω α) s' := by
       simp only [m]; congr 1; funext α ω; simp only [Pi.add_apply, κ', correctedZ]; abel
     have hR : (uRealized ⊞₂ lRealized) ⊞₂ s₀ • partitionValue w.W G = realizationPoint ST s₀ G := rfl

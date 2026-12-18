@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.B.HeightLinearAlgebra.Q
 open Matrix PureShimura2 PureShimura2.L
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 
 variable {B j R : ℕ} {q : ℚ}
 theorem height_at_most_inv2 (h : HeightAtMost2 B q) : HeightAtMost2 B q⁻¹ := by
@@ -24,7 +24,7 @@ theorem height_at_most_prod {ι : Type} {f : ι → ℚ} (s : Finset ι) (h : �
   | empty => exact ⟨by simp, by simp⟩
   | cons a s ha ih => rw [Finset.prod_cons, Finset.card_cons, pow_succ']; exact heightAtMost_mul (h a) ih
 section
-variable {κ : Type} [Fintype κ] [DecidableEq κ] {M : Matrix κ κ ℚ} (g : ContainsSpecialLinear2 R) (l : Fintype.card κ ≤ R) (h : matrixTracedHeight j R M)
+variable {κ : Type} [Fintype κ] [DecidableEq κ] {M : Matrix κ κ ℚ} (g : ScaleAtLeast65536 R) (l : Fintype.card κ ≤ R) (h : matrixTracedHeight j R M)
 include g l h
 theorem traced_height_det : tracedHeight (j + 5) R M.det := by
   rw [det_apply]
@@ -45,6 +45,6 @@ theorem ratio_scalar_descends : PureShimura2.CommutantLifting.PseudoInverseHeigh
   obtain ⟨κ, _, _, f, l, e⟩ := exists_bounded_inner_inverse A
   have m : ∀ j, matrixTracedHeight j R (A.submatrix id f) := fun j x y => .pairSub (h _ _) le_rfl
   have t : ∀ j, matrixTracedHeight j R (A.submatrix id f)ᵀ := fun j x y => m j y x
-  exact ⟨_, e, fun x y => tracedHeight.exists_power_series_correction (k := 0) g (matrixTracedHeight.mul g (l.trans lb) (matrixTracedHeight.mul g (l.trans lb) (fun x y => matrixTracedHeight.one2 x (f y))
+  exact ⟨_, e, fun x y => tracedHeight.heightAtMost_E_succ (k := 0) g (matrixTracedHeight.mul g (l.trans lb) (matrixTracedHeight.mul g (l.trans lb) (fun x y => matrixTracedHeight.one2 x (f y))
     (matrix_traced_height_inv g (l.trans lb) (matrixTracedHeight.mul g la (t 0) (m 0)))) (t _) x y)⟩
 end PureShimuraBounds2.B.HeightLinearAlgebra.Q

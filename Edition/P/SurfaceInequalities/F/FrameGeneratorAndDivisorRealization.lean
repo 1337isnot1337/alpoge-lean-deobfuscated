@@ -114,7 +114,7 @@ theorem inv_frame_generators_spec (k : GaloisBasis) (hB : FunctionFieldBase L t)
   · obtain ⟨c, hc⟩ := hK.scale i (X.D (M.z i)) (hDNeZero i)
     have hr0 : M.red i (c • X.D (M.z i)) ≠ 0 := (hV.val_eq_one_iff_reduce_ne_zero hc.le).mp hc
     have e : componentDivisor M (M.gen X)⁻¹ i =
-        (S.X i).K + S.indicatorDivisor i - isBetweenAt_of_affine L (M.red i (c • X.D (M.z i))) := by
+        (S.X i).K + S.indicatorDivisor i - principalDivisor L (M.red i (c • X.D (M.z i))) := by
       unfold componentDivisor
       refine assemble_eq_of_eq _ _ fun P => ?_
       have h1 := hK.addMul (⟨i, P⟩ : S.ComponentPlace) _ _ (hg0 ⟨i, P⟩) (inv_ne_zero (hg0 ⟨i, P⟩))

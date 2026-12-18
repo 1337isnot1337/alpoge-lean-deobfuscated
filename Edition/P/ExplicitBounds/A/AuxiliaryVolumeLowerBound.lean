@@ -11,12 +11,12 @@ open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 
 theorem lower_bound_of_volume_and_lift_estimates {N q d t : ℕ} {S E psiCoeff radius6 x J : ℝ} (hN : 2 ≤ N) (hd : 1 ≤ d) (hIndexJ : 0 < J)
     (hvol : S * J - E ≤ -((d : ℝ) * J / ((t : ℝ) + 1)))
-    (hψ : ((d : ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t) - importedKappa9 N q t *
+    (hψ : ((d : ℝ) * (2 * importedKappa11 N q d t * weightDenominator N q d t + importedKappa11 N q d t) - importedKappa9 N q t *
         S - d * N * importedKappa8 N
         q - d) * J ≤ psiCoeff)
     (hu : importedKappa9 N q t * E - importedKappa9 N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * importedKappa8 N q * J ≤ radius6)
     (hx : psiCoeff + radius6 ≤ x) :
-    ((d : ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t + 1) + 1) * J ≤ x := by
+    ((d : ℝ) * (2 * importedKappa11 N q d t * weightDenominator N q d t + importedKappa11 N q d t + 1) + 1) * J ≤ x := by
   have ht : (0 : ℝ) < (t : ℝ) + 1 := by positivity
   have hl : (importedKappa9 N q t : ℝ) = 16 * N * importedKappa8 N q * ((t : ℝ) + 1) := by
     simp only [importedKappa9]; push_cast; ring
@@ -46,7 +46,7 @@ theorem initial_stage_estimate_bounds : InitialExponentInequality := by
   have hK : (1 : ℝ) ≤ complexityBound N q d t u := by
     have : 0 < complexityBound N q d t u := by unfold complexityBound; positivity
     exact_mod_cast this
-  have hxJ : (d : ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t + 1) + 1 ≤ x / J := by
+  have hxJ : (d : ℝ) * (2 * importedKappa11 N q d t * weightDenominator N q d t + importedKappa11 N q d t + 1) + 1 ≤ x / J := by
     rw [le_div_iff₀ hIndexJ]; exact hAuxBound
   have hReciprocalLeOne : 1 / (complexityBound N q d t u : ℝ) ≤ 1 := by
     rw [div_le_one (by linarith)]; exact hK

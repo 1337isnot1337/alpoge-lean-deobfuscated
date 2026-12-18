@@ -81,9 +81,9 @@ theorem model_compatibility (n : AssemblyContext) : CoordinateComparisonAndActio
 theorem lie_input_of_height_consequence (n : AssemblyContext) : LocalFinitenessOfTranslates :=
   MixedShimura3.LocalUniformization.local_finiteness_of_translates geometric_arithmetic_inputs lie_and_local_inputs (height_consequence n)
 theorem auxiliary_geometric_input (n : AssemblyContext) : ClosedPullbackFromCombinedDomain :=
-  MixedShimura3.keyEstimate.closedPullback_of_inputs geometric_arithmetic_inputs lie_and_local_inputs auxiliary_generator_inputs (BundledAxiomProjections.derived_analytic_input ⟨⟩) (BundledAxiomProjections.lambda_bounds_hold ⟨⟩) (BundledAxiomProjections.analytic_uniformization_conjugation ⟨⟩) (HermitianTransfer.AnalyticFrames.left_supplement_of_base InputAssembly.periodPoints2 InputAssembly.jet_block_map_eq_top)
+  MixedShimura3.keyEstimate.closedPullback_of_inputs geometric_arithmetic_inputs lie_and_local_inputs auxiliary_generator_inputs (BundledAxiomProjections.derived_analytic_input ⟨⟩) (BundledAxiomProjections.lambda_bounds_hold ⟨⟩) (BundledAxiomProjections.analytic_uniformization_conjugation ⟨⟩) (HermitianTransfer.AnalyticFrames.left_supplement_of_base InputAssembly.domain_points_have_hermitian_lifts InputAssembly.jet_block_map_eq_top)
 theorem optimal_subvariety_input (n : AssemblyContext) : LevelSaturatedSlicesClosed :=
-  MixedShimura2.hPowLe11.level_saturated_slices_proof geometric_arithmetic_inputs
+  MixedShimura2.LevelSaturatedSlices.level_saturated_slices_proof geometric_arithmetic_inputs
 theorem combined_height_input (n : AssemblyContext) : CountableFieldSliceGrowthBound :=
   MixedShimura3.LevelStructure4.countable_field_slice_growth_bound geometric_arithmetic_inputs lie_and_local_inputs (heights_statement n) (linear_input_of_heights n) (lie_input_of_heights n) (model_compatibility n) (auxiliary_geometric_input n) (optimal_subvariety_input n)
 theorem height_reduction_result (n : AssemblyContext) : SliceSubvarietyAndDimension :=
@@ -135,7 +135,7 @@ theorem zilber_pink_reduction (n : AssemblyContext) : ConclusionFromSpecialSet :
 theorem three_term_reduction (n : AssemblyContext) : FinalLiftAssembly :=
   MixedShimura3.uniform_family_holds
 theorem three_term_bound_distinct (n : AssemblyContext) : uniformLevelBound :=
-  MixedShimura3.normalize_with_positions geometric_arithmetic_inputs.G geometric_arithmetic_inputs.k
+  MixedShimura3.core_of_theta_comparison_and_special_of_geometric_inputs geometric_arithmetic_inputs.G geometric_arithmetic_inputs.k
 theorem three_term_companion (n : AssemblyContext) : optFiniteOfCoreAndLift :=
   MixedShimura3.finiteness_proof geometric_arithmetic_inputs.G geometric_arithmetic_inputs.k
 theorem model_comparison_reduction (n : AssemblyContext) : ComparisonAssembly :=

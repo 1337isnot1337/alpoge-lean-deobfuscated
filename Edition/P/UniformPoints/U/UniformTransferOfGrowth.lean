@@ -18,9 +18,9 @@ open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChang
 open DerivationHeights.ModPReduction.Preliminaries12
 open Coordinates4 (Qbar)
 
-theorem normalize_with_positions (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) {Ω R τ κ κ' : Type} [Field Ω] [Field R] [Algebra Qbar Ω] [Algebra Ω R]
+theorem exists_linearIndependent_family_of_reduction_spans (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) {Ω R τ κ κ' : Type} [Field Ω] [Field R] [Algebra Qbar Ω] [Algebra Ω R]
     [Algebra Qbar R] [IsScalarTower Qbar Ω R] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [Fintype κ'] [DecidableEq κ']
-    {t : τ → Ω} {y : κ → R} {D : κ → Derivation Ω R R} (hFG12 : FinitelyGeneratedExtension Qbar Ω) (tb : IsTranscendenceBasis Qbar t) (hD : hFLe3 y D)
+    {t : τ → Ω} {y : κ → R} {D : κ → Derivation Ω R R} (hFG12 : FinitelyGeneratedExtension Qbar Ω) (tb : IsTranscendenceBasis Qbar t) (hD : TranscendenceBasisWithDualDerivations y D)
     (interp : FinitenessOverClosure Ω R) {W : ValuationFamily Qbar} (hW : IntegralChangeOfBasis W) {m m' c' l' : ℕ} {b' : Fin l' → Ω} {V : Submodule Ω R} (hVFG3 : V.FG) {x₀ : κ' → R}
     (m1 : 1 < m) {F : ℕ → Set R} (hF : ∀ p, ∀ g ∈ F p, g ∈ V ∧ g ∈ W R p)
     (hh : ∀ᶠ p in primesAtTop, p % m = 1 → ∃ h ∈ F p, residueImage2 (W R p) h ≠ 0 ∧ ∀ i, ∃ g ∈ F p, residueImage2 (W R p) g = residueImage2 _ h * residueImage2 _ (x₀ i))
@@ -54,7 +54,7 @@ theorem normalize_with_positions (left_supplement_of_base : UniformBounds2.Analy
     obtain ⟨fL, -, -, hPowPart, lL, -, mp⟩ := pow.2 Ω R hD.fg interp L _ ι scale2
     have := boundedStrip_of_finiteType2 (hFG12.trans fL)
     obtain ⟨M, hSmulFixed, hDepthCeil, sM⟩ := hM _ L ι scale2
-    obtain ⟨n, w, T, lw, hw, hT⟩ := exists_power_series_correction hW hU ψ ι (lL _ ψ li) hF' hB hSmulFixed (fun g hg => exists_coeffs_of_mem_prod_map_span ψ ι (hDepthCeil g hg).2)
+    obtain ⟨n, w, T, lw, hw, hT⟩ := exists_antisymmetrized_blockDetProduct_reduction hW hU ψ ι (lL _ ψ li) hF' hB hSmulFixed (fun g hg => exists_coeffs_of_mem_prod_map_span ψ ι (hDepthCeil g hg).2)
       (by
         filter_upwards [hU sM, hm] with p h1 h2
         intro _ T e
@@ -68,7 +68,7 @@ theorem normalize_with_positions (left_supplement_of_base : UniformBounds2.Analy
     rw [← e1, ev_antisymmetrize]
     refine sum_mem fun π _ => zsmul_mem ?_ _
     obtain ⟨α, hα⟩ := mp L' I ι' ((Equiv.prodCongrRight π).trans e).toEmbedding hIota
-    have g1 := growthFunction_map left_supplement_of_base (t := t) (y := y) ((Equiv.prodCongrRight π).trans e) α hα (hFG12.trans fL) (isTranscendenceBasis_sum_elim tb (hPowPart κ y hD.tb)) (hDepthCeil _ ha).1
+    have g1 := growthFunction_map hDualDerivations (t := t) (y := y) ((Equiv.prodCongrRight π).trans e) α hα (hFG12.trans fL) (isTranscendenceBasis_sum_elim tb (hPowPart κ y hD.tb)) (hDepthCeil _ ha).1
     rw [algHom_ev] at g1
     simp only [hα] at g1
     exact mem_growthSpace_iff.2 g1
@@ -121,7 +121,7 @@ theorem normalize_with_positions (left_supplement_of_base : UniformBounds2.Analy
         rw [reduce_sum3 _ fun x => mul_mem (a x.1 x.2).2 (hcMem x (i, l))] at hCoMem
         refine Eq.trans (Finset.sum_congr rfl fun x _ => ?_) hCoMem
         exact ((reduce_mul4 (a x.1 x.2).2 (hcMem x (i, l))).trans (congrArg₂ (· * ·) (reduce_coe2 (a x.1 x.2)) (reduce_of_mem2 (hcMem x (i, l))))).symm
-      · have hMulLe63 : ∀ J : Fin r → Fin ν, limitForm (W Ω p) (u (J ∘ Prod.snd)) = d * m768693 (B p) J := fun J =>
+      · have hMulLe63 : ∀ J : Fin r → Fin ν, limitForm (W Ω p) (u (J ∘ Prod.snd)) = d * columnMinorDet (B p) J := fun J =>
           (congrFun e2 _).trans (congrArg (d * ·) (Fin.prod_univ_one _))
         simp only [hMulLe63]
         exact spanDefect_eq_zero_of_mem_span d (B p) (e := limitForm (W Ω p) ∘ a o) (hB.2.1 ⟨a o, (hFinsumEq2 o).symm ▸ fa o, rfl⟩) J₀ j)

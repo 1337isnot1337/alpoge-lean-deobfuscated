@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext.pairs
-open MvPolynomial IntermediateField E291425
+open MvPolynomial IntermediateField ArithmeticBackground
 noncomputable section
 variable {k Ω ι : Type} [Field k] [Field Ω] [Algebra k Ω] {n : ℕ}
 
@@ -639,7 +639,7 @@ theorem exists_centered_place_of_nongeneric [IsAlgClosed Ω] (h : S.GeneralPosit
     [Algebra k K] {z : S.ι → K} (hz : S.On2 z) (hz' : ¬ S.GeneralPosition2 z) :
     ∃ (O : ValuationSubring Ω) (v : IndexSet k (coordinateField2 k (S.point2 y))), IsValuationCenter O y (defectIdeal k z) ∧
       O.comap (algebraMap (coordinateField2 k (S.point2 y)) Ω) = placeRing v ∧ ∀ (P : MvPolynomial (Fin S.n) k) (μ : ℕ),
-        O.valuation (aeval (S.point2 y) P) ≤ O.valuation (v.exists_uniform_multiplier_of_lifts : Ω) ^ μ →
+        O.valuation (aeval (S.point2 y) P) ≤ O.valuation (v.uniformizer : Ω) ^ μ →
           MvPolynomial.map (algebraMap k K) P ∈ pointEvaluationIdeal (S.point2 z) ^ μ := by
   have hon := on_of_generic h
   obtain ⟨O₁, h1⟩ := exists_valuation_subring_centered y (D := defectIdeal k z) (RingHom.ker_isPrime _) (h.le.trans hz)
@@ -686,8 +686,8 @@ theorem exists_centered_place_of_nongeneric [IsAlgClosed Ω] (h : S.GeneralPosit
     exact hValLe18 _ (is_integral_adjoin_trans (is_integral_coord_over_base hon) (is_integral_adjoin_aeval y P))
   · refine (hWitness P ⟨_, aeval_mem_coordinate_field (S.point2 y) P⟩ rfl).2.2 μ ?_
     rw [← map_pow] at hP
-    refine ((valuation_le_iff_of_comap_eq hComapEq ⟨_, aeval_mem_coordinate_field (S.point2 y) P⟩ (v.exists_uniform_multiplier_of_lifts ^ μ)).1 hP).trans ?_
-    simpa [IndexSet.OrderGE] using (v.ordGe_ord_self v.exists_uniform_multiplier_of_lifts).pow μ
+    refine ((valuation_le_iff_of_comap_eq hComapEq ⟨_, aeval_mem_coordinate_field (S.point2 y) P⟩ (v.uniformizer ^ μ)).1 hP).trans ?_
+    simpa [IndexSet.OrderGE] using (v.ordGe_ord_self v.uniformizer).pow μ
 
 theorem exists_bounded_iterate_monomial_prod {h : S.R} {H₀ : ℕ} (hh : S.HasDegreeBound2 h H₀) (i j : ℕ) {m : ℕ} (s : Fin m → Fin S.n) (α : Fin m → ℕ) :
     ∃ g : S.R, S.HasDegreeBound2 g (H₀ * S.d ^ i * j + ∑ a, α a) ∧

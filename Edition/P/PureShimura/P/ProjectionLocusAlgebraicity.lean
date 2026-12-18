@@ -26,7 +26,7 @@ theorem hom {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous
 theorem eq_of_close {A κ : Type} (θ : A → κ → ℂ) (c₀ : κ) (y : A) : embed2 θ c₀ y = (θ y c₀)⁻¹ • θ y :=
   funext fun _ => div_eq_inv_mul _ _
 theorem quadraticCombo_left_mul {n m : ℕ} (H : SquareMatrix n ℂ) (l : Option (Fin m) × Option (Fin m) → SquareMatrix n ℂ) (η : Fin m → ℂ) :
-    quadratic_limit_of_bounded_defect (fun a => H * l a) η = H * quadratic_limit_of_bounded_defect l η := by simp only [quadratic_limit_of_bounded_defect, Finset.mul_sum, mul_smul_comm]
+    quadraticCombination (fun a => H * l a) η = H * quadraticCombination l η := by simp only [quadraticCombination, Finset.mul_sum, mul_smul_comm]
 
 abbrev ProjectorVars (κ : Type) (n m : ℕ) := (Option κ ⊕ (Option (Fin m) × Option (Fin m)) × Fin n × Fin n) ⊕ Fin m ⊕ Fin n × Fin n
 def assembledMatrix2 {κ R : Type} [CommRing R] {n m : ℕ} (z : ProjectorVars κ n m → R) : SquareMatrix n R :=
@@ -53,7 +53,7 @@ def productPoint {κ ν : Type} {n : ℕ} (x : κ → ℂ) (H : SquareMatrix n �
   Sum.elim x fun p => (H * l p.1) p.2.1 p.2.2
 theorem mem_combinedLocus_twisted_iff {κ : Type} {n m : ℕ} {I : Ideal (MvPolynomial κ ℂ)} {π H : SquareMatrix n ℂ} {x : Option κ → ℂ} {l}
     {r : Fin m ⊕ Fin n × Fin n → ℂ} : Sum.elim (productPoint x H l) r ∈ projectorLocus m I π ↔ x ∘ some ∈ zeroLocus ℂ I ∧
-      (1 - π) * (H * quadratic_limit_of_bounded_defect l fun i => r (.inl i)) = 0 ∧ (H * quadratic_limit_of_bounded_defect l fun i => r (.inl i)) * (of fun p q => r (.inr (p, q))) = π := by
+      (1 - π) * (H * quadraticCombination l fun i => r (.inl i)) = 0 ∧ (H * quadraticCombination l fun i => r (.inl i)) * (of fun p q => r (.inr (p, q))) = π := by
   rw [← quadraticCombo_left_mul]; rfl
 theorem hMax2 {n : ℕ} {H π p : SquareMatrix n ℂ} (d : H.det ≠ 0) (scaled_C_zero_add_beta_le_C_zero_aux : π * H * p = H * p) (hInvProj : p * H⁻¹ * π = H⁻¹ * π) (Q u : SquareMatrix n ℂ) :
     ((1 - π) * (H * Q) = 0 ∧ H * Q * u = π → (1 - p) * Q = 0 ∧ ∃ u, Q * u = p) ∧
@@ -126,14 +126,14 @@ theorem interp (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.OperatorAnticommu
   have hMonoSub : ∀ {W S}, Siegel2.F.Subvariety2 D.X (coordForm θ) W → Siegel2.F.Subvariety2 D.X (coordForm θ) S → W ⊆ S →
       Siegel2.F.dim D.X (coordForm θ) S ≤ Siegel2.F.dim D.X (coordForm θ) W → W = S := fun {W S} u v x y =>
     by_contra fun n => ((hCubicLe W u).2 S v (x.ssubset_of_ne n)).not_ge y
-  have : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ)))
+  have : Countable (RationalSubspace D.n) := Function.Surjective.countable (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ)))
     fun U => IsNoetherian.noetherian U
-  obtain ⟨en, hEnumSurj⟩ := exists_surjective_nat (ShiftedBaseIndex D.n)
+  obtain ⟨en, hEnumSurj⟩ := exists_surjective_nat (RationalSubspace D.n)
   by_contra con
   choose W hW using fun n => not_forall.1 fun u => con ⟨en '' Iic n, (finite_Iic n).image en, u⟩
   have op := fun n => (Classical.not_imp.1 (hW n)).1
   choose S hS using fun n => s0.2 _ (op n).1
-  suffices ∃ U, ∀ᶠ n in (hyperfilter ℕ : Filter ℕ), ∃ y, D.TorsionMatrixCompatibility U y ∧ S n = relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) by
+  suffices ∃ U, ∀ᶠ n in (hyperfilter ℕ : Filter ℕ), ∃ y, D.TorsionMatrixCompatibility U y ∧ S n = orbitSet (D.level2 M) (D.subspaceSlice U y) by
     obtain ⟨U, h⟩ := this
     obtain ⟨k, rfl⟩ := hEnumSurj U
     obtain ⟨n, ⟨y, u, v⟩, x⟩ := (h.and ((eventually_ge_atTop k).filter_mono Nat.hyperfilter_le_atTop)).exists
@@ -198,13 +198,13 @@ theorem interp (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.OperatorAnticommu
       (eq_of_close θ c₀ y).symm).trans (x Q q)))).resolve_left (pow_ne_zero _ (inv_ne_zero v))⟩
   have zc : ∀ l (v : Fin c.N ⊕ Fin m ⊕ Fin D.n × Fin D.n → ℂ), v ∘ Sum.inl ∈ c.Ω → eval (θ (c.pt (v ∘ Sum.inl))) h ≠ 0 →
       Sum.elim (φ l (v ∘ Sum.inl)) (v ∘ Sum.inr) ∈ projectorLocus m (hSegment θ c₀ V) (D.bracket2 D.y₀) →
-      c.pt (v ∘ Sum.inl) ∈ V ∧ CongruentLevel D (c.pt (v ∘ Sum.inl)) (quadratic_limit_of_bounded_defect l fun i => v (.inr (.inl i))) := fun l v u x z => by
+      c.pt (v ∘ Sum.inl) ∈ V ∧ CongruentLevel D (c.pt (v ∘ Sum.inl)) (quadraticCombination l fun i => v (.inr (.inl i))) := fun l v u x z => by
     obtain ⟨x0, x1, -, scaled_C_zero_add_beta_le_C_zero_aux, hInvProj, -⟩ := hPtSpec2 _ u x
     exact (mem_combinedLocus_twisted_iff.1 z).imp (hZeroLocusMem _ (c.bij.1 _ u).1 x0) (hMax2 x1 scaled_C_zero_add_beta_le_C_zero_aux hInvProj _ _).1
   have G : ∀ n, Siegel2.F.dim D.X (coordForm θ) (W n) = w + 1 ∧ Siegel2.F.dim D.X (coordForm θ) (S n) = m ∧
       ¬ W n ⊆ {y ∈ D.X | eval (θ y) h = 0} → ∃ (l : Option (Fin m) × Option (Fin m) → SquareMatrix D.n ℂ) (j : Fin (w + 1) → κ)
       (s : (Fin (w + 1) → ℂ) → Fin c.N ⊕ Fin m ⊕ Fin D.n × Fin D.n → ℂ) (W' : Set (Vec2 D.n ℝ)), Siegel2.F.Closed2 D.X (coordForm θ) W' ∧
-      {y ∈ D.X | eval (θ y) h = 0} ⊆ W' ∧ (∀ y ∈ V, y ∉ W' → ∀ z, CongruentLevel D y (quadratic_limit_of_bounded_defect l z) → y ∈ W n) ∧ AnalyticAt ℂ s 0 ∧
+      {y ∈ D.X | eval (θ y) h = 0} ⊆ W' ∧ (∀ y ∈ V, y ∉ W' → ∀ z, CongruentLevel D y (quadraticCombination l z) → y ∈ W n) ∧ AnalyticAt ℂ s 0 ∧
       ∀ᶠ τ in 𝓝 0, (s τ ∘ Sum.inl ∈ c.Ω ∧ c.pt (s τ ∘ Sum.inl) ∉ W') ∧
         Sum.elim (φ l (s τ ∘ Sum.inl)) (s τ ∘ Sum.inr) ∈ projectorLocus m (hSegment θ c₀ V) (D.bracket2 D.y₀) ∧
         ∀ i, embed2 θ c₀ (c.pt (s τ ∘ Sum.inl)) (j i) = embed2 θ c₀ (c.pt (s 0 ∘ Sum.inl)) (j i) + τ i := fun n ⟨e1, e2, e3⟩ => by
@@ -257,11 +257,11 @@ theorem interp (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.OperatorAnticommu
     fun t u => (c.bij.1 _ (hIndexBound t u).1.1).1, t₀, hBetaSpec, fun e => hCapacity (congrArg (embed2 θ c₀) e)⟩
   have hPtSpec := fun t u => (hPtSpec2 _ (hIndexBound t u).1.1 (hIndexBound t u).1.2).1
   obtain ⟨U, o, u1, hUSpec2⟩ := as D M κ θ 𝒯 m0 hBound bs _ c₀ hDiffCurve hPtSpec
-  have hPolyEntry : ∀ p : Fin D.n × Fin D.n, ∃ f : MvPolynomial (Fin m) ℂ, ∀ z, eval z f = quadratic_limit_of_bounded_defect l₀ z p.1 p.2 := fun p =>
+  have hPolyEntry : ∀ p : Fin D.n × Fin D.n, ∃ f : MvPolynomial (Fin m) ℂ, ∀ z, eval z f = quadraticCombination l₀ z p.1 p.2 := fun p =>
     ⟨∑ a : Option (Fin m) × Option (Fin m), a.1.elim 1 X * a.2.elim 1 X * C (l₀ a p.1 p.2), fun z => by
-      simp only [quadratic_limit_of_bounded_defect, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_mul, eval_C]
+      simp only [quadraticCombination, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_mul, eval_C]
       exact Finset.sum_congr rfl fun ⟨a, a'⟩ _ => by cases a <;> cases a' <;> simp⟩
-  have hq : Siegel2.IsHolomorphicAtIdentity (Siegel2.partitionEntropy fun t => quadratic_limit_of_bounded_defect l₀ fun i => β t (.inr (.inl i))) := fun p => (hPolyEntry p).elim fun f e =>
+  have hq : Siegel2.IsHolomorphicAtIdentity (Siegel2.partitionEntropy fun t => quadraticCombination l₀ fun i => β t (.inr (.inl i))) := fun p => (hPolyEntry p).elim fun f e =>
     DifferentiableOn.congr (fun t u => (analyticAt_aeval2 (γ := fun t i => β t (.inr (.inl i)))
       (fun i => analyticAt_pi_iff.1 (hScaledLe2 t u) _) f).differentiableAt.differentiableWithinAt) fun t _ => (e _).symm
   have hArcBound := hUSpec2 _ b (arc_bound_of_chart_properties D _ _ _ hDiffCurve hq (fun t u => (zc l₀ _ (hIndexBound t u).1.1 (hIndexBound t u).1.2 (hIndexBound t u).2).2)
@@ -271,7 +271,7 @@ theorem interp (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.OperatorAnticommu
   rw [Fintype.card_fin, r1 U _ o] at hArcBound
   have z0 := Metric.mem_ball_self (x := (0 : ℂ)) one_pos
   have hRelIff : ∀ p ∈ D.X, ∀ q ∈ D.X, θ p c₀ ≠ 0 → θ q c₀ ≠ 0 → ((∀ f ∈ 𝓡 U, eval (Sum.elim (embed2 θ c₀ p) (embed2 θ c₀ q)) f = 0) ↔
-      ∃ y, D.TorsionMatrixCompatibility U y ∧ p ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {y} ∧ q ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)) :=
+      ∃ y, D.TorsionMatrixCompatibility U y ∧ p ∈ orbitSet (D.level2 M) {y} ∧ q ∈ orbitSet (D.level2 M) (D.subspaceSlice U y)) :=
     fun p u q v x y => by rw [eq_of_close, eq_of_close]; exact r2 U p u q v _ _ (inv_ne_zero x) (inv_ne_zero y)
   refine ⟨U, (P.and hSizeLe).mono fun n u => ?_⟩
   obtain ⟨τ, ⟨Y, hvMem9, y2, hvEq2⟩, v⟩ := (u.2.and_eventually (hLocal45 n u.1)).exists
@@ -289,8 +289,8 @@ theorem interp (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.OperatorAnticommu
     exact (show hSegment θ c₀ (W n) ⊔ vanishingIdeal ℂ Y ≤ RingHom.ker (eval (embed2 θ c₀ (c.pt (x ∘ Sum.inl)))) from sup_le
       (fun f y => y _ ⟨_, ⟨hApprox49 n u.1 _ z.1 hyMem22.2 _ z.2, (hPtSpec2 _ hyMem22.1 nz).1⟩, rfl⟩) fun f y => y _ hYSpec28) hgZero2
   generalize hp : c.pt (s n τ ∘ Sum.inl) = p at hBijMem
-  let 𝒞 := ⋃ y ∈ {y | D.TorsionMatrixCompatibility U y ∧ p ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {y}},
-    {Y | Maximal (fun Y => Siegel2.F.Subvariety2 D.X (coordForm θ) Y ∧ Y ⊆ V ∩ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)) Y}
+  let 𝒞 := ⋃ y ∈ {y | D.TorsionMatrixCompatibility U y ∧ p ∈ orbitSet (D.level2 M) {y}},
+    {Y | Maximal (fun Y => Siegel2.F.Subvariety2 D.X (coordForm θ) Y ∧ Y ⊆ V ∩ orbitSet (D.level2 M) (D.subspaceSlice U y)) Y}
   have : Countable (SquareMatrix D.n ℤ) := inferInstanceAs (Countable (Fin D.n → Fin D.n → ℤ))
   have : Countable (IntGL D.n) := Units.val_injective.countable
   have hCountable : 𝒞.Countable := Countable.biUnion ((countable_range fun γ : IntGL D.n => act2 γ p).mono fun y ⟨_, γ, _, _, e, e'⟩ =>

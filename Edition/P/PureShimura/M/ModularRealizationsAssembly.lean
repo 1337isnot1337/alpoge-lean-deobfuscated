@@ -13,12 +13,12 @@ set_option autoImplicit false
 set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 section
 variable {n : ℕ} (L : LieLattice2 n) {K : Type} [Field K] [CharZero K] (v : Val K)
 end
-theorem modular_realizations_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimura2.hEAux7.T.GoodReductionBound2) (hE : PureShimura2.hEAux7.T.NilpotentExpEstimates) (hU : PureShimura2.hEAux7.T.UnipotentWordTranslation) : PureShimura2.hEAux7.T.hasModularRealizations := by
+theorem modular_realizations_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) (hE : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) (hU : PureShimura2.PadicLevelBounds.T.UnipotentWordTranslation) : PureShimura2.PadicLevelBounds.T.hasModularRealizations := by
   intro c
   obtain ⟨gBound, hGBound⟩ := hG c
   obtain ⟨eBound, hCE⟩ := hE c
@@ -151,4 +151,4 @@ theorem modular_realizations_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimu
   rw [← hWEqInf, hW, ← Submodule.map_comp]
   have : u.1.mulVecLin ∘ₗ (u⁻¹).1.mulVecLin = LinearMap.id := LinearMap.ext fun x => by simp [mulVec_mulVec]
   rw [this, Submodule.map_id]
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

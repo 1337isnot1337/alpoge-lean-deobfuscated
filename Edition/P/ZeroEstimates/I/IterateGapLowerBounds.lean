@@ -27,7 +27,7 @@ theorem step_one_eq_weighted_average {om : ℕ → ℝ} (h : ∀ i, 0 ≤ om i) 
 
 def gapSequence (N : ℕ) : ℕ → ℝ
   | 0 => 1
-  | k + 1 => iterate_bound_of_nonneg_gain 1 0 N k - iterate_bound_of_nonneg_gain 1 0 N (k + 1)
+  | k + 1 => thresholdIterate 1 0 N k - thresholdIterate 1 0 N (k + 1)
 
 theorem gapSequence_nonneg (N k : ℕ) : 0 ≤ gapSequence N k := by
   cases k with
@@ -151,10 +151,10 @@ theorem decayFactor_pow_cube_bound (L : ℕ) : decayFactor L ^ ((L + 2) ^ 3) * (
     _ ≤ 1 := hPowProductLeOne
 
 theorem half_le_gap_of_lt (j : ℕ) {i : ℕ} (hi : i < j) :
-    1 / 2 ≤ iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i - iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) (i + 1) := by
+    1 / 2 ≤ thresholdIterate 1 0 ((4 * j + 2) ^ 3) i - thresholdIterate 1 0 ((4 * j + 2) ^ 3) (i + 1) := by
   have hL : 1 ≤ 4 * j := by omega
   have h := lowerProfile_le_gapSequence (4 * j) hL ((4 * j + 2) ^ 3) (i + 1) (by omega)
-  have hg : gapSequence ((4 * j + 2) ^ 3) (i + 1) = iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i - iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) (i + 1) :=
+  have hg : gapSequence ((4 * j + 2) ^ 3) (i + 1) = thresholdIterate 1 0 ((4 * j + 2) ^ 3) i - thresholdIterate 1 0 ((4 * j + 2) ^ 3) (i + 1) :=
     rfl
   rw [← hg]
   refine le_trans ?_ h

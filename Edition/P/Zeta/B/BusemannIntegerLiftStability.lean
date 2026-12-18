@@ -61,7 +61,7 @@ theorem norm_piSuffixProd_le (E : ZeroDensityData2 L) {σ : ℕ → ℝ} {r m q 
     intro j _
     rw [AuxiliaryTheory.MetricCone.normOf_smul]
     exact mul_le_mul_of_nonneg_left (ZeroEstimates.Field.Quantitative2.PartitionNormBounds2.norm_partition_element_comp_le_sqrt E.w hX
-      (fun x => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (lift2 (E.w.right_independent_of_basis_change 1) x)) hq.2) (by positivity)
+      (fun x => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (lift2 (E.w.galoisConjugateBasis 1) x)) hq.2) (by positivity)
   refine (Finset.sum_le_sum h1).trans ?_
   rw [← Finset.sum_mul]
   exact mul_le_mul_of_nonneg_right (sum_to_nnreal_sub_succ_le hσ hr) (Real.sqrt_nonneg _)
@@ -70,12 +70,12 @@ theorem dist_low_digits_sum_of_lift_prob (E : ZeroDensityData2 L) {σ : ℕ → 
     {X' : SampleDomain → ResidueVector E.w.D q'} (hX : Uniform2 X) (hX' : Uniform2 X') (hσ : Antitone σ) (hr : ∀ j, r ≤ j → σ j = 0)
     {x F : ℝ} (hx : prob (fun o => E.w.galoisIntegerLift 1 X o ≠ E.w.galoisIntegerLift 1 X' o) ≤ x) (hx2 : x ≤ 1 / 2)
     (hF : (r : ℝ) * ((Fintype.card E.w.D : ℝ) * Real.log (E.P : ℝ)) ≤ F) :
-    dist (E.piSuffixProd σ r X) (E.piSuffixProd σ r X') ≤ σ 0 * (2 * conditionalEntropy_le_error_bound x F) := by
+    dist (E.piSuffixProd σ r X) (E.piSuffixProd σ r X') ≤ σ 0 * (2 * entropyScale x F) := by
   unfold ZeroDensityData2.piSuffixProd
   refine (dist_finset_box_sum_le3 _ _ _).trans ?_
   have h1 : ∀ j ∈ Finset.range r, dist ((σ j - σ (j + 1)).toNNReal • partitionValue E.w.W (E.upper_companion (j + 1) X))
       ((σ j - σ (j + 1)).toNNReal • partitionValue E.w.W (E.upper_companion (j + 1) X')) ≤
-      ((σ j - σ (j + 1)).toNNReal : ℝ) * (2 * conditionalEntropy_le_error_bound x F) := by
+      ((σ j - σ (j + 1)).toNNReal : ℝ) * (2 * entropyScale x F) := by
     intro j hj
     haveI : NeZero (E.P ^ (j + 1)) := ⟨pow_ne_zero _ E.p.1.P.prop.ne_zero⟩
     rw [AuxiliaryTheory.MetricCone.dist_smul_smul]
@@ -90,14 +90,14 @@ theorem dist_low_digits_sum_of_lift_prob (E : ZeroDensityData2 L) {σ : ℕ → 
       have h3 := mul_le_mul_of_nonneg_right hj' (mul_nonneg (Nat.cast_nonneg (Fintype.card E.w.D)) hl)
       linarith
     refine partition_dist_le_of_disagreement E.w.W
-      (hX.1.comp (fun x => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (lift2 (E.w.right_independent_of_basis_change 1) x)))
-      (hX'.1.comp (fun x => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (lift2 (E.w.right_independent_of_basis_change 1) x))) ?_ hx2 hc
+      (hX.1.comp (fun x => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (lift2 (E.w.galoisConjugateBasis 1) x)))
+      (hX'.1.comp (fun x => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (lift2 (E.w.galoisConjugateBasis 1) x))) ?_ hx2 hc
     refine le_trans (ZeroEstimates.probability_mono (B := fun o => E.w.galoisIntegerLift 1 X o ≠ E.w.galoisIntegerLift 1 X' o) fun o h he => h ?_) hx
-    show coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (E.w.galoisIntegerLift 1 X o) = coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (E.w.galoisIntegerLift 1 X' o)
+    show coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (E.w.galoisIntegerLift 1 X o) = coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (E.w.galoisIntegerLift 1 X' o)
     rw [he]
   refine (Finset.sum_le_sum h1).trans ?_
   rw [← Finset.sum_mul]
-  have h0 : 0 ≤ 2 * conditionalEntropy_le_error_bound x F := by unfold conditionalEntropy_le_error_bound; positivity
+  have h0 : 0 ≤ 2 * entropyScale x F := by unfold entropyScale; positivity
   exact mul_le_mul_of_nonneg_right (sum_to_nnreal_sub_succ_le hσ hr) h0
 
 theorem busemann_low_digits_sum_stability : ∀ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
@@ -175,8 +175,8 @@ theorem busemann_low_digits_sum_stability : ∀ k : ℕ, ∃ c : ℕ, ∀ E : Ze
       show dist _ 0 ≤ dist _ z' + dist z' 0
       exact dist_triangle _ _ _
     linarith
-  have hVolumeZero : E.S.stageFactor.volume3 (E.S.nu2 (E.piSuffixProd σ r X)) = 0 := ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor _
-  have hVolumeZeroRight : E.S.stageFactor.volume3 (E.S.nu2 (E.piSuffixProd σ r X')) = 0 := ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor _
+  have hVolumeZero : E.S.stageFactor.volume3 (E.S.nu2 (E.piSuffixProd σ r X)) = 0 := ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor _
+  have hVolumeZeroRight : E.S.stageFactor.volume3 (E.S.nu2 (E.piSuffixProd σ r X')) = 0 := ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor _
   have hL := E.S.stageFactor.abs_pairing_sub_le_dist (E.ℛ.evalOrZero a q X) (E.ℛ.evalOrZero a q' X') hVolumeZero
   have hR := E.S.stageFactor.abs_pairing_sub_le_norm (E.ℛ.evalOrZero a q' X') hVolumeZero hVolumeZeroRight
   have hDistLe : dist (E.S.nu2 (E.piSuffixProd σ r X)) ImportedChain.o ≤ E.g.β * E.Z * E.sc.T := by
@@ -199,10 +199,10 @@ theorem busemann_low_digits_sum_stability : ∀ k : ℕ, ∃ c : ℕ, ∀ E : Ze
       _ ≤ E.sc.T ^ 20 := pow_le_pow_right₀ hOneLeT (by norm_num)
   have hf := ZeroEstimates.Field.Quantitative2.WeightEstimates2.conditional_entropy_error_le_inv_pow hT hInvUpsilonNonneg hInvUpsilonLeT
   have hdn : dist (E.S.nu2 (E.piSuffixProd σ r X)) (E.S.nu2 (E.piSuffixProd σ r X')) ≤ E.g.β * E.Z * (4 * (E.sc.T ^ 10)⁻¹) := by
-    refine (ZeroEstimates.Field.Quantitative2.hEmbed10.center_dist_le E.S.stageFactor _ _).trans
+    refine (ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.center_dist_le E.S.stageFactor _ _).trans
       ((dist_low_digits_sum_of_lift_prob E hX hX' hσ hCompat hpr hInvUpsilonLeHalf hF).trans ?_)
-    have h0 : 0 ≤ 2 * conditionalEntropy_le_error_bound (E.Υ : ℝ)⁻¹ (E.sc.T ^ 20) := by unfold conditionalEntropy_le_error_bound; positivity
-    calc σ 0 * (2 * conditionalEntropy_le_error_bound (E.Υ : ℝ)⁻¹ (E.sc.T ^ 20)) ≤ (E.g.β * E.Z) * (2 * (2 * (E.sc.T ^ 10)⁻¹)) :=
+    have h0 : 0 ≤ 2 * entropyScale (E.Υ : ℝ)⁻¹ (E.sc.T ^ 20) := by unfold entropyScale; positivity
+    calc σ 0 * (2 * entropyScale (E.Υ : ℝ)⁻¹ (E.sc.T ^ 20)) ≤ (E.g.β * E.Z) * (2 * (2 * (E.sc.T ^ 10)⁻¹)) :=
           mul_le_mul hSigmaZero2 (by linarith) h0 (by positivity)
       _ = E.g.β * E.Z * (4 * (E.sc.T ^ 10)⁻¹) := by ring
   have hZPowPos : 0 < E.Z ^ (k + 1) := by positivity

@@ -15,15 +15,15 @@ namespace PureShimura2.hwLe
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.ModPFrobenius.P PureShimura2.Lattice3 PureShimura2.Lattice3.Q
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul)
 open PureShimura2.LinearGroup (queryKey congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum)
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 translateWitt)
-open SquareMatrix3 (first_height_le_second_height IsAdmissibleData2)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace translateWitt)
+open SquareMatrix3 (coprimeIntertwinedIsogenySet IsAdmissibleData2)
 variable {D : Datum2} {p M : ℕ} {γ : IntGL D.n} {δ β : SquareMatrix D.n ℚ}
 
 theorem castMatrix_inv_mul_and_mul_inv (γ : IntGL D.n) : queryKey γ⁻¹.1 * queryKey γ.1 = 1 ∧ queryKey γ.1 * queryKey γ⁻¹.1 = 1 :=
   ⟨by rw [← intMatrixToRat_mul, Units.inv_mul, castMatrix_one3], by rw [← intMatrixToRat_mul, Units.mul_inv, castMatrix_one3]⟩
 theorem hkBound5 (h : γ ∈ D.level2 M) : IsBoundedIsogeny D D 1 (queryKey γ.1) := ⟨one_pos, (exists_denomIso_of_mem_congruence h).choose_spec.2.1, queryKey γ⁻¹.1, (exists_denomIso_of_mem_congruence (inv_mem h)).choose_spec.2.1,
   (castMatrix_inv_mul_and_mul_inv γ).1, (castMatrix_inv_mul_and_mul_inv γ).2, fun i j => by simp⟩
-theorem mul_congruence_mem_coset_set (b : β ∈ first_height_le_second_height D p M δ) (h : γ ∈ D.level2 M) : queryKey γ.1 * β ∈ first_height_le_second_height D p M δ ∧ β * queryKey γ.1 ∈ first_height_le_second_height D p M δ := by
+theorem mul_congruence_mem_coset_set (b : β ∈ coprimeIntertwinedIsogenySet D p M δ) (h : γ ∈ D.level2 M) : queryKey γ.1 * β ∈ coprimeIntertwinedIsogenySet D p M δ ∧ β * queryKey γ.1 ∈ coprimeIntertwinedIsogenySet D p M δ := by
   obtain ⟨a, b, d, η, η', c, k, k', e⟩ := b
   have q : Eqv p M (queryKey γ.1) 1 := castMatrix_one3 (n := D.n) ▸ eqv_of_same_value (congr_one_of_mem_congruence h)
   exact ⟨⟨one_mul p ▸ TorusWeightDecomposition.isogeny_trans (hkBound5 h) a, TorusWeightDecomposition.eqv_one_mul q b, d, η, _, c, k, one_mul d ▸ TorusWeightDecomposition.isogeny_trans (hkBound5 h) k', by rw [mul_assoc, e, mul_assoc]⟩,
@@ -61,11 +61,11 @@ theorem level3_orbit_relation_criterion_holds : Level3OrbitRelationCriterion := 
   refine ⟨fun ⟨_, u, h⟩ => ?_, fun ⟨i, c, c', h⟩ => ⟨pt, T.ev x (m.z (e.symm fun _ => i)) ^ p / T.ev x' (m.z (e.symm fun _ => i)), fun l => ?_⟩⟩
   · obtain ⟨c, c1, c2⟩ := (termModel.membership_iff.1 pt).2
     obtain ⟨l, l1⟩ := termModel.support_nonempty4 c1
-    obtain ⟨i, i0, hiProp⟩ := scale_transfer_props v.V (C.θ 3 (o.pr x)) ⟨e l 0, fun z => (valuation_eq_one_iff6.1 (c2 l l1)).1 (by
+    obtain ⟨i, i0, hiProp⟩ := exists_div_mem_valuationSubring v.V (C.θ 3 (o.pr x)) ⟨e l 0, fun z => (valuation_eq_one_iff6.1 (c2 l l1)).1 (by
       obtain ⟨s, h⟩ := hVertical x
       rw [h, Finset.prod_eq_zero (Finset.mem_univ 0) z, mul_zero])⟩
     have q := fun l r => valuation_eq_one_of_mul_eq_one5 (pt.1 _) (prod_mem fun j _ => hiProp (e l j)) (k x i i0 l ▸ c2 l r)
-    have u1 := controlled_approx_of_same_point (by rw [map_pow, (q l l1).1, one_pow]) (h (e.symm fun _ => i))
+    have u1 := valuation_eq_one_of_sub_lt_one (by rw [map_pow, (q l l1).1, one_pow]) (h (e.symm fun _ => i))
     have hThetaNeZero : C.θ 3 (o.pr x') i ≠ 0 := fun z => (valuation_eq_one_iff6.1 u1).1 (by obtain ⟨s, h⟩ := hVertical x'; simp [h, z])
     have f : ∀ j, v.V.valuation (C.θ 3 (o.pr x') j / C.θ 3 (o.pr x') i - (C.θ 3 (o.pr x) j / C.θ 3 (o.pr x) i) ^ p) < 1 := fun j => by
       have := h (e.symm (Fin.cons j fun _ => i))
@@ -82,7 +82,7 @@ theorem level3_orbit_relation_criterion_holds : Level3OrbitRelationCriterion := 
       rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ n)] at this
       exact (valuation_eq_one_of_mul_eq_one5 (hiProp _) (prod_mem fun j _ => hiProp _) this).1
     exact ⟨i, ⟨pr_mem_domain3 x, i0, hiProp, A, A1, t⟩, ⟨pr_mem_domain3 x', hThetaNeZero, fun j => by simpa using add_mem (mem_of_valuation_lt_one (f j)) (pow_mem (hiProp j) p), A, A1,
-      fun j r => controlled_approx_of_same_point (by rw [map_pow, t j r, one_pow]) (f j)⟩, f⟩
+      fun j r => valuation_eq_one_of_sub_lt_one (by rw [map_pow, t j r, one_pow]) (f j)⟩, f⟩
   obtain ⟨n, n0⟩ := m.exists_ev_ne_zero x'
   rw [k x i c.2.1 l, k x' i c'.2.1 l, ← mul_assoc, div_mul_cancel₀ _ (left_ne_zero_of_mul (k x' i c'.2.1 n ▸ n0)), mul_pow, ← mul_sub,
     ← Finset.prod_pow]
@@ -121,7 +121,7 @@ theorem reduction_step3 (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExi
       (sameValueAt_symm (action_entry_compatible n₀ _ _ hOneLeZ2 (Dvd.intro_left _ rfl))))))))))
   rw [← intMatrixToRat_mul, Units.inv_mul_cancel_right, e] at hEvalProp
   exact ⟨_, mul_mem q f, by rwa [← mulVec_castInt_eq, ← rational_action_mul], (agree_iff_eqv_and_adapted ev.P ev.i hp (Nat.mul_pos three_pos (pos_of_coprime_prime hp k)) (action_entry_compatible n)).1 hEvalProp⟩
-theorem action_mem_of_fixes_torus {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} (h : c ∈ project2 𝔱) (k : ∀ a ∈ 𝔱, δ *ᵥ a = a) : translateWitt (D' := D) δ c = c :=
+theorem action_mem_of_fixes_torus {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} (h : c ∈ project2 𝔱) (k : ∀ a ∈ 𝔱, δ *ᵥ a = a) : translateWitt (D' := D) δ c = c :=
   (Submodule.span_le.2 (by
     rintro _ ⟨a, r, rfl⟩
     exact funext fun i => (RingHom.map_mulVec (Rat.castHom ℝ) δ a i).symm.trans (congrArg (Rat.cast : ℚ → ℝ) (congrFun (k a r) i))) :

@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicFormalLiftsAndEtaleResidueFields
 import P.PureShimura.F.FiniteExtensionsOfLaurentSeriesFields
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ramanujanIdentities
+namespace PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities
 open PowerSeries
 open Ideal (span)
 
@@ -153,4 +153,4 @@ theorem exists_padic_powerSeries_curve_lift [IsAlgClosed k] {p : ℕ} {q : W →
   rw [RingHom.comp_assoc, g2]
   exact MvPolynomial.ringHom_ext (fun c => by simp [hz]) fun i => by simp [t2]
 
-end PureShimura2.hCoordBounds.ramanujanIdentities
+end PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities

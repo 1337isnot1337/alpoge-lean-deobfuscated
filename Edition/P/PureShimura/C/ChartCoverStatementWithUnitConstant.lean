@@ -12,12 +12,12 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hInitialBound3
+namespace PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts
 open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2 MvPolynomial
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L M N d k : ℕ} {a a' : LevelStructure2 e L}
   {P B K : Type} [CommRing P] [CommRing B] {𝓗 : Set (SquareMatrix D.n ℚ)} {ι : a.R →+* B} {ι' : a'.R →+* B} {ω : B} {ζ : e.w.V} {c : SquareMatrix e.s.N B}
-  {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : hFLe3 e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
+  {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 section
 variable {j : e.W →+* P} {u : a.R → P} {u' : a'.R → P} {G Γ : SquareMatrix e.s.N P} (T : BoxTagIndex a a' 𝓗 B ι ι' ω ζ k c)
 include T
@@ -32,4 +32,4 @@ theorem chart_cover_uniform_of_large_primes : WitnessAndValuationCriteria := fun
     let ⟨α, y, _, t⟩ := extended_group_law_consequences hCoprime24 m m' False fun f u => h f fun α y ζ ζ' Γ' => u α y ζ ζ' Γ' False.elim; ⟨α, y, t⟩, fun h =>
     let ⟨α, y, v, t⟩ := extended_group_law_consequences hCoprime24 m m' True fun f u => h f fun α y ζ ζ' Γ' v => u α y ζ ζ' Γ' fun _ => v; ⟨α, y, v trivial, t⟩⟩,
     curve_valuation_ratio_cases hCoprime24 m m'⟩⟩
-end PureShimura2.hCoordBounds.hInitialBound3
+end PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts

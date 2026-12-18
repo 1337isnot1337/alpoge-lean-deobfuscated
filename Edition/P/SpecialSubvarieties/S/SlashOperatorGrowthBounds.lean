@@ -43,11 +43,11 @@ theorem factor_ne_zero (D : ActionCompatibilityData 𝔥 a j w) (γ : G) {τ : C
 
 def certificateBoxes (a : G → CoordinateFamily g → CoordinateFamily g) (j : G → CoordinateFamily g → ℂ) (k : ℕ) (f : CoordinateFamily g → ℂ) (γ : G) (τ : CoordinateFamily g) : ℂ := f (a γ τ) / j γ τ ^ k
 
-def GroundRelation (𝔥 : Lie g) (e : ℕ) (f : CoordinateFamily g → ℂ) : Prop := IsHolomorphicAtIdentity (domain2 𝔥) f ∧ ∃ (C : ℝ) (n : ℕ), ∀ τ ∈ domain2 𝔥, ∀ Y,
+def HasHolomorphicWeightedGrowth (𝔥 : Lie g) (e : ℕ) (f : CoordinateFamily g → ℂ) : Prop := IsHolomorphicAtIdentity (domain2 𝔥) f ∧ ∃ (C : ℝ) (n : ℕ), ∀ τ ∈ domain2 𝔥, ∀ Y,
   isComplexStructureAt τ Y → ‖f τ‖ ^ 2 * (τ.map im).det ^ e ≤ C * (1 + (Yᵀ * Y).trace) ^ n
 
-theorem growth_prod {ι : Type} {e : ℕ} (F : ι → CoordinateFamily g → ℂ) (h : ∀ i, GroundRelation 𝔥 e (F i)) (s : Finset ι) :
-    GroundRelation 𝔥 (e * s.card) fun τ => ∏ i ∈ s, F i τ := by
+theorem growth_prod {ι : Type} {e : ℕ} (F : ι → CoordinateFamily g → ℂ) (h : ∀ i, HasHolomorphicWeightedGrowth 𝔥 e (F i)) (s : Finset ι) :
+    HasHolomorphicWeightedGrowth 𝔥 (e * s.card) fun τ => ∏ i ∈ s, F i τ := by
   classical
   induction s using Finset.induction_on with
   | empty => exact ⟨differentiableOn_const 1, 1, 0, fun τ _ Y _ => by simp⟩
@@ -60,7 +60,7 @@ theorem growth_prod {ι : Type} {e : ℕ} (F : ι → CoordinateFamily g → ℂ
     rw [norm_mul, mul_pow, mul_add_one, add_comm _ e, pow_add, pow_add, mul_mul_mul_comm, mul_mul_mul_comm C]
     exact mul_le_mul (h2 τ hτ Y hY) (h4 τ hτ Y hY) (by positivity) (le_trans (by positivity) (h2 τ hτ Y hY))
 
-theorem slash_growthBound (D : ActionCompatibilityData 𝔥 a j w) (h : GroundRelation 𝔥 (w * k) f) (γ : G) : GroundRelation 𝔥 (w * k) (certificateBoxes a j k f γ) := by
+theorem slash_growthBound (D : ActionCompatibilityData 𝔥 a j w) (h : HasHolomorphicWeightedGrowth 𝔥 (w * k) f) (γ : G) : HasHolomorphicWeightedGrowth 𝔥 (w * k) (certificateBoxes a j k f γ) := by
   obtain ⟨h1, C, n, h2⟩ := h
   obtain ⟨-, ψ, -, h3⟩ := D.rat γ
   obtain ⟨C', h4⟩ := exists_trace_bound_linear ψ

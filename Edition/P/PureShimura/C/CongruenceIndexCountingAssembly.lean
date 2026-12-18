@@ -14,7 +14,7 @@ import P.PureShimura.S.Sl2TripleExponentialTorusAction
 
 set_option autoImplicit false
 
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 
@@ -272,7 +272,7 @@ theorem lower_invariant_of_fix {n : ℕ} (L : LieLattice2 n) {K : Type} [Field K
   exact lower_invariant_of_commute L hc i
 
 theorem mem_flagApprox_of_fix {n : ℕ} (L : LieLattice2 n) {l : ℕ} [Fact l.Prime] (h : Vec2 n ℚ_[l]) (r : ℝ)
-    (g : padicGL n l) (hG : g ∈ G L ℚ_[l]) (hf : g ∈ smul_up_eq_self h) (one_le_I_two : RationalPeriodMap (padicVal l) 1 g.1) (alpha_add_three_le_two_pow_I_two : RationalPeriodMap (padicVal l) 1 (g⁻¹).1) :
+    (g : padicGL n l) (hG : g ∈ G L ℚ_[l]) (hf : g ∈ vecStabilizer h) (one_le_I_two : RationalPeriodMap (padicVal l) 1 g.1) (alpha_add_three_le_two_pow_I_two : RationalPeriodMap (padicVal l) 1 (g⁻¹).1) :
     g ∈ filtrationApproxSubgroup L (padicVal l) h r := by
   obtain ⟨hH, _⟩ := Subgroup.mem_inf.1 hG
   obtain ⟨h1, h2⟩ := (Submonoid.mem_units_iff _ _).1 hH
@@ -1247,4 +1247,4 @@ end IntersectionBounds
 theorem index_bound (hQuotientFamily : boundedQuotientFamily) (hProjectionBounds : Sl2CaseConjugateBounded) (hProjectorReal : BoundedProjectorRealization) : Sl2CaseOrbitCount :=
   index_bound_of_inputs hQuotientFamily (sl2_case_conj_inverse unipotent_exponential_bounds) hProjectionBounds hProjectorReal relIndex_conj_inversion congruence_cover_count unipotent_exponential_bounds good_reduction_bound_holds2
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

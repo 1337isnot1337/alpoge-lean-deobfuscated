@@ -370,7 +370,7 @@ theorem eval_mem_auxiliary_span_mul (hAuxFactorization : auxiliaryEvaluationFact
       simpa using homogeneous_frobenius_lift_mem_weight_at_most (p := p) (dep := auxVarDepth r m) (fun _ => Nat.le_add_left 1 m) (isHomogeneous_X (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) y)
     have hab : frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB ∈ weightAtMost p (auxVarDepth r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 (1 + 1) :=
       mul_mem_weightAtMost (hX AuxVar2.unitA) (hX AuxVar2.unitB)
-    have hDegreeCalc := SevenSlotEmbedding.ev_mem_degreeSubmodule (p := p) (dep := auxVarDepth r m) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (m := m)
+    have hDegreeCalc := SevenSlotEmbedding.ev_mem_weightAtMost (p := p) (dep := auxVarDepth r m) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (m := m)
       (fun _ => le_rfl) (c := r + 1) (z := auxiliaryWittPair p _ r m) (witt_degree_bound_le_succ r m) hA
     rw [show (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ unitFactorExponent r s l m * CoordinateFamily *
         ev (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p _ r m) A =
@@ -457,10 +457,10 @@ theorem prod_mem_relation_null_submodule {d r s l m κ k : ℕ} (τ : AuxVar2 r 
     le_rfl (by linarith) (by linarith) hA hy (fun i => (hg i).1) Finset.univ).2
   simp only [Finset.card_univ, Fintype.card_fin] at hP
   have hU : ∏ i : Fin d, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (AuxVar2.energy, i)) ^ (baseMultiplicity m * (l - (2 * s + 1))) =
-      (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r 0, i))) ^ dyadicPairEntry d s l m κ 0 := by
+      (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (energyThenC r 0, i))) ^ dyadicPairEntry d s l m κ 0 := by
     rw [Finset.prod_pow]; rfl
   refine mem_null_succ4 (rr := copiedWittRelations p _ d r m) (τ := fun x => τ x.1) (γ := indicatorWeight d r s l m κ τ)
-    (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r j, i))) ^ dyadicPairEntry d s l m κ j)
+    (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (energyThenC r j, i))) ^ dyadicPairEntry d s l m κ j)
     (j := 0) ?_ ?_ fun f => ?_
   · refine mem_weight_at_most_of_le15 (prod_mem_weight_at_most5 _ g _ fun i _ => (hg i).1) ?_
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]

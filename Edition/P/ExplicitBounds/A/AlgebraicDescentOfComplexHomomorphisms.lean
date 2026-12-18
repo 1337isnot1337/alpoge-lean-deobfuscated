@@ -1,7 +1,9 @@
 /- Reading edition
 Defines compatible period and torsion models, descends equivariant complex homomorphisms
 to algebraic homomorphisms on geometric points, and proves that torsion determines such
-maps.
+maps. Warning: `hInCone4` and `hMulVec8` each carry several meanings in this file, none
+involving a cone or a matrix product, and `one_le_I_two` states an equality of ring
+homomorphisms, not an inequality. Those names are left unchanged.
 -/
 
 import Mathlib.AlgebraicGeometry.SpreadingOut
@@ -312,7 +314,7 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
   let φ' := AddMonoidHom.mk' φ fun P Q => map_points_injective_of_fields B e rfl (by
     simp only [hφ, map_add])
   refine ⟨φ', ?_, hφ⟩
-  obtain ⟨i, one_le_I_two, hSecond2, hThird⟩ := exists_generic_complex_point_orbit (pullback.snd _ _ : geometricBaseChange A ⟶ _) e
+  obtain ⟨i, one_le_I_two, hDominant, hOrbit⟩ := exists_generic_complex_point_orbit (pullback.snd _ _ : geometricBaseChange A ⟶ _) e
   obtain ⟨Q, hQ⟩ := exists_local_point_of_base_map rfl one_le_I_two
   have mv : ∀ (σ : RingAut ℂ) R,
     specMap3 (σ : ℂ →+* ℂ) ≫ baseChangePoint e rfl Q = baseChangePoint e rfl R →
@@ -337,7 +339,7 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
     ⟨specMap3 i ≫ U.fromSpecStalkOfMem _ hU, by
       rw [Category.assoc, Scheme.Opens.fromSpecStalkOfMem_ι]; exact hQ, by
       rw [Category.assoc, ← r1]; exact hy⟩
-  rw [hQ] at hSecond2 hThird
+  rw [hQ] at hDominant hOrbit
   let t := U.ι ≫ (pullback.snd _ _ : geometricBaseChange A ⟶ _)
   let r : Over.mk (t ≫ specMap3 (algebraMap F RationalAlgebraicClosure)) ⟶ B.X :=
     Over.homMk ρ (r2.trans (Category.assoc _ _ _).symm)
@@ -370,7 +372,7 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
   choose ζ hInCone4 hMulVec8 using fun P : AlgebraicPoints2 A => show ∃ ζ : Spec (.of ℂ) ⟶ U,
       ζ ≫ U.ι ≫ translationByPoint (P - P₀) = baseChangePoint e rfl Q ∧ ζ ≫ (r * constantGeometricPoint t (φ P - R₀)).left =
         (f Q + f (Points2.mapPoints A e rfl P₀) - Points2.mapPoints B e rfl R₀).toSchemeHom by
-    obtain ⟨σ, hσ⟩ := hThird (baseChangePoint e rfl Q ≫ translationByPoint (P₀ - P)) inferInstance
+    obtain ⟨σ, hσ⟩ := hOrbit (baseChangePoint e rfl Q ≫ translationByPoint (P₀ - P)) inferInstance
     refine ⟨specMap3 (σ : ℂ →+* ℂ) ≫ ξ, by
       rw [Category.assoc, reassoc_of% n1, reassoc_of% hσ, translation_comp_eq_id_of_add_eq_zero (by
         abel), Category.comp_id], ?_⟩
@@ -385,9 +387,9 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
     (q := pullback.snd _ _ ≫ specMap3 (algebraMap F RationalAlgebraicClosure)) (fun P => (Over.w _).trans (by
       change (U.ι ≫ _) ≫ _ = (U.ι ≫ translationByPoint _) ≫ _
       rw [Category.assoc, Category.assoc, translation_comp_snd_assoc])) ζ hInCone4 hMulVec8
-  refine ⟨G, g1, fun P q hFirst hSecond => ?_⟩
-  obtain rfl : q = s ≫ U.ι ≫ translationByPoint (P - P₀) := (pullback.hom_ext (by rw [hFirst, quotient_local_point_fst])
-    (by rw [hSecond, quotient_local_point_snd, specMap_id])).trans (st P).symm
+  refine ⟨G, g1, fun P q hFstEq hSndEq => ?_⟩
+  obtain rfl : q = s ≫ U.ι ≫ translationByPoint (P - P₀) := (pullback.hom_ext (by rw [hFstEq, quotient_local_point_fst])
+    (by rw [hSndEq, quotient_local_point_snd, specMap_id])).trans (st P).symm
   refine Eq.trans ?_ ((Category.assoc _ _ _).trans (congrArg (s ≫ ·) (g2 P))).symm
   refine Eq.trans ?_ (eval_mul_constant_point hs (id_comp_algebraMap F) r
     (Q := R₀) rfl _).symm

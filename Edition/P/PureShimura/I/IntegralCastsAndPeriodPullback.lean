@@ -15,26 +15,26 @@ open Matrix PureShimura2.L PureShimura2.Lie Complex
 variable {n m k : ℕ} {L : LieLattice2 n} {L' : LieLattice2 m}
 
 def domainActionMatrix (x : Vec2 n ℤ) : Vec2 n ℂ := fun i => x i
-def criterion_of_coordinate_denominators (x : Vec2 n ℚ) : Vec2 n ℂ := fun i => x i
+def ratVecToComplex (x : Vec2 n ℚ) : Vec2 n ℂ := fun i => x i
 def intToComplex (M : Matrix (Fin m) (Fin n) ℤ) : Matrix (Fin m) (Fin n) ℂ := M.map Int.cast
 section
 variable (σ : IsIntegralAutomorph) (M : Matrix (Fin m) (Fin n) ℤ)
 theorem int_cast_ad_mulVec (x y : Vec2 n ℤ) : domainActionMatrix (ad L ℤ x *ᵥ y) = B L (domainActionMatrix x) (domainActionMatrix y) := funext fun i => by
   simp only [domainActionMatrix, bracket_apply, ad, mulVec, dotProduct, Matrix.sum_apply, Matrix.smul_apply, map_apply, smul_eq_mul, Int.cast_sum,
     Int.cast_mul, Int.cast_id]
-theorem rat_cast_ad_mulVec (x y : Vec2 n ℚ) : criterion_of_coordinate_denominators (ad L ℚ x *ᵥ y) = B L (criterion_of_coordinate_denominators x) (criterion_of_coordinate_denominators y) := funext fun i => by
-  simp [criterion_of_coordinate_denominators, bracket_apply, ad, mulVec, dotProduct, Matrix.sum_apply]
+theorem rat_cast_ad_mulVec (x y : Vec2 n ℚ) : ratVecToComplex (ad L ℚ x *ᵥ y) = B L (ratVecToComplex x) (ratVecToComplex y) := funext fun i => by
+  simp [ratVecToComplex, bracket_apply, ad, mulVec, dotProduct, Matrix.sum_apply]
 theorem action_mul6 (x : Vec2 n ℤ) : domainActionMatrix (M *ᵥ x) = intToComplex M *ᵥ domainActionMatrix x := funext fun i => by simp [domainActionMatrix, intToComplex, mulVec, dotProduct]
-theorem rat_cast_int_matrix_mulVec (x : Vec2 n ℚ) : criterion_of_coordinate_denominators (M.map Int.cast *ᵥ x) = intToComplex M *ᵥ criterion_of_coordinate_denominators x := funext fun i => by simp [criterion_of_coordinate_denominators, intToComplex, mulVec, dotProduct]
+theorem rat_cast_int_matrix_mulVec (x : Vec2 n ℚ) : ratVecToComplex (M.map Int.cast *ᵥ x) = intToComplex M *ᵥ ratVecToComplex x := funext fun i => by simp [ratVecToComplex, intToComplex, mulVec, dotProduct]
 theorem real_cast_int_matrix_mulVec (x : Vec2 n ℝ) : permutationTags (graphPoint M *ᵥ x) = intToComplex M *ᵥ permutationTags x := funext fun i => by simp [permutationTags, graphPoint, intToComplex, mulVec, dotProduct]
 theorem galois_fixes_int_cast (x : Vec2 n ℤ) : S σ (domainActionMatrix x) = domainActionMatrix x := funext fun _ => map_intCast σ _
-theorem galois_fixes_rat_cast (x : Vec2 n ℚ) : S σ (criterion_of_coordinate_denominators x) = criterion_of_coordinate_denominators x := funext fun _ => map_ratCast σ _
+theorem galois_fixes_rat_cast (x : Vec2 n ℚ) : S σ (ratVecToComplex x) = ratVecToComplex x := funext fun _ => map_ratCast σ _
 theorem galois_comm_int_matrix_mulVec (x : Vec2 n ℂ) : S σ (intToComplex M *ᵥ x) = intToComplex M *ᵥ S σ x :=
   (galoisMap_mulVec σ x _).trans (congrArg (· *ᵥ _) (Matrix.ext fun _ _ => map_intCast σ _))
 theorem domainActionMatrix_single (i : Fin n) : domainActionMatrix (Pi.single i 1) = Pi.single i 1 := funext fun j => by simp [domainActionMatrix, Pi.single_apply]
-theorem rat_cast_single_one (i : Fin n) : criterion_of_coordinate_denominators (Pi.single i 1) = Pi.single i 1 := funext fun j => by
-  by_cases h : j = i <;> simp [criterion_of_coordinate_denominators, Pi.single_apply, h]
-theorem ratCast_matrix_injective : Function.Injective (criterion_of_coordinate_denominators (n := n)) := fun _ _ e => funext fun i => Rat.cast_injective (congrFun e i)
+theorem rat_cast_single_one (i : Fin n) : ratVecToComplex (Pi.single i 1) = Pi.single i 1 := funext fun j => by
+  by_cases h : j = i <;> simp [ratVecToComplex, Pi.single_apply, h]
+theorem ratCast_matrix_injective : Function.Injective (ratVecToComplex (n := n)) := fun _ _ e => funext fun i => Rat.cast_injective (congrFun e i)
 theorem Support2.intToComplex {E : IntermediateField ℚ ℂ} {x : Vec2 n ℂ} (h : Support2 E x) : Support2 E (intToComplex M *ᵥ x) := fun i =>
   show ∑ j, (M i j : ℂ) * x j ∈ E from sum_mem fun j _ => mul_mem (intCast_mem E _) (h j)
 theorem col_mem {Θ : Matrix (Fin m) (Fin n) ℂ} {W : Submodule ℂ (Vec2 m ℂ)} (h : ∀ j, Θ *ᵥ Pi.single j 1 ∈ W) (x : Vec2 n ℂ) :
@@ -88,7 +88,7 @@ theorem rational_of_galois_fixed (a2 : Siegel2.F.GaloisTransitivity) {c : ℂ} (
   obtain rfl := IntermediateField.finrank_eq_one_iff.1 (le_antisymm (l1.trans this) Module.finrank_pos)
   obtain ⟨⟨_, q, rfl⟩, e⟩ := IntermediateField.mem_bot.1 (hL 0 1)
   exact ⟨q, e.trans (div_one c)⟩
-theorem den (q : Vec2 n ℚ) : ∃ (d : ℤ) (x : Vec2 n ℤ), d ≠ 0 ∧ matrixCentralizer x = (d : ℚ) • q ∧ domainActionMatrix x = (d : ℂ) • criterion_of_coordinate_denominators q := by
+theorem den (q : Vec2 n ℚ) : ∃ (d : ℤ) (x : Vec2 n ℤ), d ≠ 0 ∧ matrixCentralizer x = (d : ℚ) • q ∧ domainActionMatrix x = (d : ℂ) • ratVecToComplex q := by
   obtain ⟨⟨d, hd⟩, h⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) q
   choose x hx using h
   have : ∀ i, (x i : ℚ) = d * q i := fun i => (hx i).trans (zsmul_eq_mul _ _)
@@ -108,7 +108,7 @@ theorem dual_apply_sum_mul_eval (a2 : Siegel2.F.GaloisTransitivity) {Θ : Matrix
     · simp only [map_sub, galoisMap_smul, mulVec_sub, mulVec_smul, galoisMap_galoisMap, h, smul_zero, sub_zero]
   choose q hq using fun i => rational_of_galois_fixed a2 (c := ((v k)⁻¹ • v) i) fun ρ => congrFun (sub_eq_zero.1 (a ρ)) i
   obtain ⟨e, x, e0, -, hx⟩ := den q
-  rw [show criterion_of_coordinate_denominators q = (v k)⁻¹ • v from funext hq] at hx
+  rw [show ratVecToComplex q = (v k)⁻¹ • v from funext hq] at hx
   obtain rfl : x = 0 := inj (show Θ *ᵥ domainActionMatrix x = Θ *ᵥ domainActionMatrix 0 by
     rw [hx, mulVec_smul, mulVec_smul, show Θ *ᵥ v = 0 from h (.refl ℂ), show domainActionMatrix 0 = (0 : Vec2 n ℂ) from funext fun _ => Int.cast_zero]
     simp)

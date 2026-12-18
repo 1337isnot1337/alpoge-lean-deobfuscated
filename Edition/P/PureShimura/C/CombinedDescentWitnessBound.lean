@@ -10,16 +10,16 @@ set_option autoImplicit false
 set_option linter.all false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
-open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
 open PureShimura2.LT (hLowBound3 ad_ratToComplex ratToComplex_ad_mulVec)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open scoped IntermediateField
-theorem exists_combined_descent_witness_bound {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) {S : Scheme2} (hIndex2 : NumberFieldGaloisIndex) (mk : CompatibleSystemsExist) (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) (main_of_inputs5 : hTwoLeShift.N.ZetaTheory S) {mm : ℕ} {D U₀ D' shiftedIndexPrime} (hMem54 : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.envelopeConst S D c)
+theorem exists_combined_descent_witness_bound {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) {S : Scheme2} (hIndex2 : NumberFieldGaloisIndex) (mk : CompatibleSystemsExist) (projectiveNumerator : PadicLevelBounds.BoundedSplitPrimeForPairs) (main_of_inputs5 : PrimePowerGaloisDescent.N.ZetaTheory S) {mm : ℕ} {D U₀ D' shiftedIndexPrime} (hMem54 : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.envelopeConst S D c)
     (mf' : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.envelopeConst S D' c) (main_statement_of_inputs4 : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.pairComparisonConst S D D' c) (assembled_statement_of_inputs : ∃ N ≤ bitBound, ∃ ζ, PureShimuraBounds2.flagWeightsSatisfy bitBound ζ ∧ ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.subspaceTripleConst S D U₀ c N ζ)
     (hTraceInput : ∃ N ≤ bitBound, ∃ ζ, PureShimuraBounds2.flagWeightsSatisfy bitBound ζ ∧ ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.subspaceTripleConst S D' shiftedIndexPrime c N ζ) {f n₀ : ℕ} (_ : n₀ ≤ bitBound)
     (main_theorem8 : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.primeReductionWitness S D U₀ mm c n₀) (evalRight : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.levelBoundWitness S D mm f c) (out : PureShimuraBounds2.Setup6.transportStepWitness S D D' mm 1) : ∃ c ≤ PureShimuraBounds2.A 70 bitBound, PureShimuraBounds2.Setup6.pairedTowerConst S D D' U₀ shiftedIndexPrime f c := by
@@ -44,7 +44,7 @@ theorem exists_combined_descent_witness_bound {bitBound : ℕ} (exists_model_wit
   have hLogAbsDiscrNonneg : 0 ≤ Real.log |(discr F : ℝ)| := (Real.log_intCast_nonneg _).trans_eq (Real.log_abs _).symm
   generalize hY : finrank ℚ k + η + B + 2 + Real.log |(discr F : ℝ)| + Real.log r = Y
   have hYGeTwo : 2 ≤ Y := by linarith
-  have hStep : ∀ N, ∀ τ ∈ K R N₀ ⊓ K R' N₀, hTwoLeShift.N.SchemeClass R U t e F N τ → ∃ (p : ℕ) (v : RulePiece p) (d E : ℕ), ∃ σ ∈ K R N₀ ⊓ K R' N₀, ∃ x w 𝔱 δ₀,
+  have hStep : ∀ N, ∀ τ ∈ K R N₀ ⊓ K R' N₀, PrimePowerGaloisDescent.N.SchemeClass R U t e F N τ → ∃ (p : ℕ) (v : RulePiece p) (d E : ℕ), ∃ σ ∈ K R N₀ ⊓ K R' N₀, ∃ x w 𝔱 δ₀,
       v.σ = σ ∧ ¬ p ∣ r ∧ strongSegmentCondition mm (S.C D) y U t v E x w 𝔱 δ₀ ∧ GaloisCompatibility D.L e (intervalProjection2 e 𝔱) F ∧ R'.AdmissibleFrame σ p d ∧
         (p + (E + d) : ℝ) ≤ (Y + N) ^ g := fun N τ m cl => by
     have n : (0 : ℝ) ≤ N := N.cast_nonneg
@@ -59,7 +59,7 @@ theorem exists_combined_descent_witness_bound {bitBound : ℕ} (exists_model_wit
     exact ⟨p, v, d', E, σ, G, x, w, 𝔱, δ₀, e, fun a => hDvdClosed ((a.mul_right _).mul_left _), selectByKeyOrder,
       cl.2 p v σ E x w 𝔱 δ₀ e (fun a => hDvdClosed ((a.mul_left _).mul_left _)) cn selectByKeyOrder.to_combined_input, neg_one_zpow_mul_self3, le_trans (by linarith)
         (hg ▸ add_le_pow_succ_add Z bp (hLocalRelation.trans (pow_le_pow_mul5 (add_le_pow_succ_add Z X ((le_add_of_nonneg_right (by positivity)).trans bp)) a)))⟩
-  obtain ⟨N, ⟨τ, m, cl⟩, bN⟩ := de (fun N => ∃ τ ∈ K R N₀ ⊓ K R' N₀, hTwoLeShift.N.SchemeClass R U t e F N τ) Y hYGeTwo (st k' y R U t B j gp e F _ hFactorization.fac.1
+  obtain ⟨N, ⟨τ, m, cl⟩, bN⟩ := de (fun N => ∃ τ ∈ K R N₀ ⊓ K R' N₀, PrimePowerGaloisDescent.N.SchemeClass R U t e F N τ) Y hYGeTwo (st k' y R U t B j gp e F _ hFactorization.fac.1
     inferInstance (Subgroup.index_inf_ne_zero (kernel_index_le R hN0Spec).1 (kernel_index_le R' hN0Spec).1)) fun N ⟨τ, m, cl⟩ => by
     obtain ⟨p, v, d, E, σ, G, x, w, 𝔱, δ₀, ev, -, selectByKeyOrder, hExponent5, -, bp⟩ := hStep N τ m cl
     obtain ⟨N', hNPrimeCondition, bN⟩ := hbSpec k' y R U t B j gp e F p v σ E x w 𝔱 δ₀ hFactorization.fac.1 hRCondition ev selectByKeyOrder hExponent5

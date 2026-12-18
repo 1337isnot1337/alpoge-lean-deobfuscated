@@ -87,7 +87,7 @@ private theorem isBoundedBy_of_isIntegerStep {A : ArithmeticModel} {y : A.M.F} {
 private theorem nondegenerate_shear6 {σ : Type} [Fintype σ] [DecidableEq σ] {m : ℕ} [NeZero m]
     {E : σ → SampleDomain → ZMod m} (hE : Uniform2 fun o α => E α o) {i j' : σ} (hij : i ≠ j') (s : ZMod m) :
     Uniform2 fun o α => rowShear2 E i j' s α o := by
-  have h := AuxiliaryTheory.EffectiveMixedShimuraModelForm.SignedDigits.nondegenerate_update_unimodular hE hij (isUnit_one (M := ZMod m)) s
+  have h := AuxiliaryTheory.GrowthScaleModels.SignedDigits.nondegenerate_update_unimodular hE hij (isUnit_one (M := ZMod m)) s
   simpa only [rowShear2, one_mul] using h
 
 private theorem norm_neg_eq_norm_top2 {K : Type} [Field K] (W : EquivariantModel K) (hSignedDigits : SignedDigitExpansion) :

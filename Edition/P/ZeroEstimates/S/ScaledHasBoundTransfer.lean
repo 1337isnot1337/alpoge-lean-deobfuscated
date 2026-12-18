@@ -129,7 +129,7 @@ theorem unitBound_of_sieveBound (h : ParameterizedProfileApproximation) : DepthO
     (by norm_num) (by norm_num) (by push_cast; linarith) (by push_cast; linarith) hFactorBound hCeil hEightEllPowLeY hEightEllCubeLeG
     (hQBound 13 le_rfl) (by linarith) hQSpec hLogLeS
   obtain ⟨hgm, hGLeQuarter, hGProperty⟩ := clipped_tent_props hKCondition hEllPos
-  have hIterateEq : iterate_bound_of_nonneg_gain (rampDefectProfile k (8 * l)) (1 / (2 * ((4 : ℕ) : ℝ))) 1 =
+  have hIterateEq : thresholdProfile (rampDefectProfile k (8 * l)) (1 / (2 * ((4 : ℕ) : ℝ))) 1 =
       singleLayerProfile fun μ => (max (max (rampDefectProfile k (8 * l) μ) 0 / 2 - 1 / 8) 0 / 2).toNNReal := by
     rw [show (1 / (2 * ((4 : ℕ) : ℝ))) = 1 / 8 by norm_num]
     exact iterate_bound_one_eq _ (by norm_num)

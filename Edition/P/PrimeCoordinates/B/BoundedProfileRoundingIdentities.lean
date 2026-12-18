@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes geometric ceiling bounds and idempotence, then relates a bounded profile’s
-rounding excess and deficit to its signed and squared rounding errors.
+For prime p, proves geometricCeil bounds and idempotence, then on [1, p) relates
+roundingExcess and roundingDeficit to (p+1)γ/2 - geometricCeil and roundedProfile.
 -/
 
 module
@@ -36,7 +36,7 @@ variable [Fact p.Prime] {t μ : ℝ}
 theorem one_lt_prime_cast2 : (1 : ℝ) < p := Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt
 theorem geometricCeil_bounds_strict (ht : 0 < t) (hμ : 0 < μ) : t ≤ geometricCeil p t μ ∧ geometricCeil p t μ < p * t := by
   rw [geometricCeil, ite_eq_right ht.ne']
-  exact GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ
+  exact GeometricRounding.ceil_logb_scale_bounds one_lt_prime_cast2 ht hμ
 theorem geometricCeil_bounds (ht : 0 ≤ t) (hμ : 0 < μ) : t ≤ geometricCeil p t μ ∧ geometricCeil p t μ ≤ p * t := by
   rcases ht.eq_or_lt with rfl | ht
   · simp [geometricCeil]
@@ -44,7 +44,7 @@ theorem geometricCeil_bounds (ht : 0 ≤ t) (hμ : 0 < μ) : t ≤ geometricCeil
 theorem geometricCeil_eq_of_bounds (ht : 0 < t) (hμ : 0 < μ) {n : ℤ} (h : t ≤ μ * (p : ℝ) ^ n ∧ μ * (p : ℝ) ^ n < p * t) :
     geometricCeil p t μ = μ * (p : ℝ) ^ n := by
   rw [geometricCeil, ite_eq_right ht.ne', GeometricRounding.unique2 one_lt_prime_cast2 hμ
-      (GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ) h]
+      (GeometricRounding.ceil_logb_scale_bounds one_lt_prime_cast2 ht hμ) h]
 theorem geometricCeil_idempotent (ht : 0 < t) (hμ : 0 < μ) : geometricCeil p (geometricCeil p t μ) μ = geometricCeil p t μ := by
   have h := ht.trans_le (geometricCeil_bounds_strict (p := p) ht hμ).1
   rw [geometricCeil, ite_eq_right ht.ne'] at h
@@ -69,7 +69,7 @@ theorem coe_rounded_profile : (γ.roundedProfile.1 μ : ℝ) = geometricCeil p (
 theorem le_rounded_profile : γ.1 μ ≤ γ.roundedProfile.1 μ := by
   rw [← NNReal.coe_le_coe, γ.coe_rounded_profile hμ]
   exact (geometricCeil_bounds (γ.1 μ).2 (one_pos.trans_le hμ.1)).1
-theorem eventually_ceil_mul_lambda_le : γ.roundedProfile.1 μ ≤ p * γ.1 μ := by
+theorem rounded_profile_le_mul : γ.roundedProfile.1 μ ≤ p * γ.1 μ := by
   rw [← NNReal.coe_le_coe, γ.coe_rounded_profile hμ]
   exact (geometricCeil_bounds (γ.1 μ).2 (one_pos.trans_le hμ.1)).2
 theorem rounded_eq_zero_or_geometric : γ.roundedProfile.1 μ = 0 ∨ ∃ n : ℤ, γ.roundedProfile.1 μ = μ * (p : ℝ) ^ n := by

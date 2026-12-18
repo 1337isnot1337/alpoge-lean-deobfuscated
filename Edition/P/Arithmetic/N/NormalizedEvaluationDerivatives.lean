@@ -9,7 +9,7 @@ public import P.Arithmetic.E.EvaluationRatioHeightInputs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.heightBound29.EvaluationDerivatives
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives
 open ArithmeticResults.Curves2
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {M : Type} [DecidableEq M]
@@ -26,7 +26,7 @@ theorem pd_parameter_difference {i l : M} (h : l ≠ i) : P.pd (.inr i) (P.x (.i
 
 theorem pd_inverse_evaluation_entry_eq_zero {i : M} (hi : i ∉ Set.range j) (a b : 𝓑.Index2) : P.pd (.inr i) (inverseEvaluationEntry P j a b) = 0 := by
   classical
-  set A : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b' c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b' with hADef
+  set A : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b' c => coordinateValue P (.inr (j c)) b' with hADef
   have hA : ∀ b' c, P.pd (.inr i) (A b' c) = 0 := fun b' c =>
     pd_coordinate_other P (fun h => hi ⟨c, h⟩) _
   show P.pd (.inr i) (A⁻¹ a b) = 0
@@ -51,12 +51,12 @@ theorem pd_inverse_evaluation_entry_eq_zero {i : M} (hi : i ∉ Set.range j) (a 
 
 theorem pd_normalized_eval_other {i l : M} (hi : i ∉ Set.range j) (h : l ≠ i) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a l) = 0 := by
-  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, pd_coordinate_other P h, smul_zero, add_zero,
+  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, coordinateValue, pd_coordinate_other P h, smul_zero, add_zero,
     Finset.sum_const_zero]
 
 theorem pd_normalized_evaluation {i : M} (hi : i ∉ Set.range j) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a i) = ∑ b, inverseEvaluationEntry P j a b * P.x (.inr i) (𝓑.D (𝓑.s b)) := by
-  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, pd_coordinate_self, smul_eq_mul, mul_zero,
+  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, coordinateValue, pd_coordinate_self, smul_eq_mul, mul_zero,
     add_zero]
 
 theorem residue_ratio_eq_derivative_quotient {o i : M} (a₀ a₁ : 𝓑.Index2) (hi : i ∉ Set.range j) (hiNeO : o ≠ i)
@@ -64,9 +64,9 @@ theorem residue_ratio_eq_derivative_quotient {o i : M} (a₀ a₁ : 𝓑.Index2)
     ArithmeticResults.Curves2.normalizedFactor2 P j o a₀ a₁ i = normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o *
       (normalizedEvaluation P j a₀ i * P.pd (.inr i) (normalizedEvaluation P j a₁ i) -
         normalizedEvaluation P j a₁ i * P.pd (.inr i) (normalizedEvaluation P j a₀ i)) / normalizedEvaluation P j a₀ i ^ 3 := by
-  have hr : ratio_const_of_sq_eq P j o a₀ a₁ i =
+  have hr : relativeEvalRatio P j o a₀ a₁ i =
       normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o * (normalizedEvaluation P j a₁ i / normalizedEvaluation P j a₀ i) := by
-    unfold ratio_const_of_sq_eq
+    unfold relativeEvalRatio
     field_simp
   have hc : P.pd (.inr i) (normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o) = 0 := by
     rw [Derivation.leibniz_div, pd_normalized_eval_other P j hi hiNeO, pd_normalized_eval_other P j hi hiNeO]
@@ -76,4 +76,4 @@ theorem residue_ratio_eq_derivative_quotient {o i : M} (a₀ a₁ : 𝓑.Index2)
     smul_eq_mul, smul_eq_mul]
   field_simp
 
-end ArithmeticCore.hData34.heightBound29.EvaluationDerivatives
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives

@@ -176,7 +176,7 @@ theorem residue_entropy_le_of_predictor (hE : EntropyBasics) {ε κ κ₂ : ℝ}
     field_simp
   have hμ : (FiniteDistribution.uniform2 s).IsProbability := ResidueRefinementDisagreement.uniform_is_probability (hA'.product (hB.product hC))
   have hμt : (FiniteDistribution.uniform2 t).IsProbability := ResidueRefinementDisagreement.uniform_is_probability (hAOneNonempty.product (hB.product hC))
-  have state_comparison_of_same_subset : ∀ {α β : Type} (X : K × K × K → α) (Y : K × K × K → β),
+  have hWeightedCondEntropySplit : ∀ {α β : Type} (X : K × K × K → α) (Y : K × K × K → β),
       (#A₁ / #σ.A' : ℝ) * (FiniteDistribution.uniform2 t).condEntropy X Y +
         (#(σ.A' \ A₁) / #σ.A' : ℝ) * (FiniteDistribution.uniform2 ((σ.A' \ A₁) ×ˢ B ×ˢ C)).condEntropy X Y =
       (FiniteDistribution.uniform2 s).condEntropy X (fun ω => (Y ω, membershipBit t ω)) := by
@@ -189,7 +189,7 @@ theorem residue_entropy_le_of_predictor (hE : EntropyBasics) {ε κ κ₂ : ℝ}
     have h1 := (mem_filter.1 ha).2
     have h2 := (mem_filter.1 ha').2
     rw [← coset_eq_iff_sub_mem, h1, h2, h]
-  have hProjEq13 : ∀ {γ : Type} (S : K × K × K → γ),
+  have hCondEntEqOnT : ∀ {γ : Type} (S : K × K × K → γ),
       (FiniteDistribution.uniform2 t).condEntropy (fun ω => ω.1) (fun ω => (S ω, localBallFamily P n' ω.1)) =
         (FiniteDistribution.uniform2 t).condEntropy (fun ω => ω.1) (fun ω => (S ω, localBallFamily P σ.n ω.1)) := by
     intro γ S
@@ -217,9 +217,9 @@ theorem residue_entropy_le_of_predictor (hE : EntropyBasics) {ε κ κ₂ : ℝ}
       ((FiniteDistribution.uniform2 s).condEntropy (fun ω => ω.2.2) (fun ω => (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk σ.mu ω.2.2)) -
         (FiniteDistribution.uniform2 s).condEntropy (fun ω => ω.2.2)
           (fun ω => ((ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk σ.mu ω.2.2), membershipBit t ω))) := by
-    rw [← state_comparison_of_same_subset, ← state_comparison_of_same_subset]
+    rw [← hWeightedCondEntropySplit, ← hWeightedCondEntropySplit]
     simp only [SumProductState.mean2, SumProductState.transferCost, SumProductState.extendedGroupLaw]
-    rw [hProjEq13 (fun ω => ω.1 + ω.2.1)]
+    rw [hCondEntEqOnT (fun ω => ω.1 + ω.2.1)]
     ring
   have hb1 := bool_cond_entropy_drop_bounds hE _ hμ (fun ω => ω.1) (fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)) (membershipBit t)
   have hb2 := bool_cond_entropy_drop_bounds hE _ hμ (fun ω => ω.2.2)
@@ -241,15 +241,15 @@ theorem residue_entropy_le_of_predictor (hE : EntropyBasics) {ε κ κ₂ : ℝ}
         (FiniteDistribution.uniform2 s).condEntropy (fun ω => ω.2.2) (fun ω => (Quotient.mk σ.mu ω.2.2, membershipBit t ω))) +
       ((FiniteDistribution.uniform2 s).condEntropy (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) -
         (FiniteDistribution.uniform2 s).condEntropy (fun ω => ω.1 * ω.2.2) (fun ω => (Quotient.mk σ.F (ω.1, ω.2.2), membershipBit t ω))) := by
-    rw [← state_comparison_of_same_subset, ← state_comparison_of_same_subset, ← state_comparison_of_same_subset, ← state_comparison_of_same_subset]
+    rw [← hWeightedCondEntropySplit, ← hWeightedCondEntropySplit, ← hWeightedCondEntropySplit, ← hWeightedCondEntropySplit]
     simp only [SumProductState.mean2, SumProductState.distancePotential, SumProductState.extendedGroupLaw]
     rw [hdet']
     ring
   have hc1 := bool_cond_entropy_drop_bounds hE _ hμ (fun ω => ω.1) (fun ω => localBallFamily P σ.n ω.1) (membershipBit t)
   have hc3 := bool_cond_entropy_drop_bounds hE _ hμ (fun ω => ω.1) (fun ω => Quotient.mk σ.lam ω.1) (membershipBit t)
-  have hMuMap := bool_cond_entropy_drop_bounds hE _ hμ (fun ω => ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2) (membershipBit t)
-  have hFMap := bool_cond_entropy_drop_bounds hE _ hμ (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) (membershipBit t)
-  have e2_add_smul_of_ad_cube_zero := cond_entropy_uniform_product_middle σ.A' B C hA' hC (fun b => b) (fun b => localBallFamily P σ.n b)
+  have hMuDropBounds := bool_cond_entropy_drop_bounds hE _ hμ (fun ω => ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2) (membershipBit t)
+  have hFDropBounds := bool_cond_entropy_drop_bounds hE _ hμ (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) (membershipBit t)
+  have hEntMiddle := cond_entropy_uniform_product_middle σ.A' B C hA' hC (fun b => b) (fun b => localBallFamily P σ.n b)
   have hEntAOne := cond_entropy_uniform_product_middle A₁ B C hAOneNonempty hC (fun b => b) (fun b => localBallFamily P n' b)
   have hEntA := cond_entropy_uniform_product_middle σ.A' B C hA' hC (fun b => valuationResidueClass q (σ.n q + g) b) (fun b => localBallFamily P σ.n b)
   have hWeightedEntropy : t₂ * (FiniteDistribution.uniform2 u).condEntropy (fun ω => ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1) =
@@ -295,7 +295,7 @@ theorem residue_entropy_le_of_predictor (hE : EntropyBasics) {ε κ κ₂ : ℝ}
   have hKappaLe : κ₂ ≤ t₁ := by rw [ht₁, le_div_iff₀ hACardPos]; exact hx₀
   show (FiniteDistribution.uniform2 s).condEntropy (fun ω => valuationResidueClass q (σ.n q + g) ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1) ≤ _
   rw [hEntA]
-  rw [hDiffEqAlt, hWeightedEntropy, hEntAOne, e2_add_smul_of_ad_cube_zero] at hEstimate
+  rw [hDiffEqAlt, hWeightedEntropy, hEntAOne, hEntMiddle] at hEstimate
   rw [le_div_iff₀ (mul_pos hε hκ₂)]
   set H := (FiniteDistribution.uniform2 B).condEntropy (fun b => valuationResidueClass q (σ.n q + g) b) (fun b => localBallFamily P σ.n b)
   have hTHBound : t₁ * H ≤ (FiniteDistribution.uniform2 B).condEntropy (fun b => b) (fun b => localBallFamily P σ.n b) -
@@ -306,6 +306,6 @@ theorem residue_entropy_le_of_predictor (hE : EntropyBasics) {ε κ κ₂ : ℝ}
     ring_nf
     linarith
   have hKappaH : κ₂ * H ≤ t₁ * H := mul_le_mul_of_nonneg_right hKappaLe hEntBound
-  nlinarith [hc1.1, hc3.1, hMuMap.1, hFMap.1, hb1.2, hb2.2]
+  nlinarith [hc1.1, hc3.1, hMuDropBounds.1, hFDropBounds.1, hb1.2, hb2.2]
 
 end ArithmeticResults.SumProduct2.ResidueEntropyTransfer

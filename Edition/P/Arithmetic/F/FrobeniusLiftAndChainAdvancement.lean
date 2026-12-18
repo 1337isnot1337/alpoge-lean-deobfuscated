@@ -58,7 +58,7 @@ variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [F
 
 open ArithmeticCore.V.QuotientClosure.Construction14 ArithmeticCore.UniformSelection.HasSmallRelation3 TaylorSpanEstimate in
 theorem mem_scaledGerm_succ_of_mul_mem {j E K : ℕ} (hj : j % 3 ≠ 1) (hE : E ≤ D.c) (hK : K ≤ 2 * D.c ^ 2)
-    {B : JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)} (hB : B ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.c) (hBWeight : B ∈ weightAtMost p _ (PrimeFieldClosure p) D.τ D.c)
+    {B : UniformCoordPolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)} (hB : B ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.c) (hBWeight : B ∈ weightAtMost p _ (PrimeFieldClosure p) D.τ D.c)
     (h : D.pullLeft D.denominatorFrobeniusPower2 ^ E * B ∈ (D.scaledGermValuation j ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 K) :
     B ∈ D.scaledGermValuation (j + 1) := by
   classical
@@ -114,7 +114,7 @@ theorem mem_scaledGerm_succ_of_mul_mem {j E K : ℕ} (hj : j % 3 ≠ 1) (hE : E 
   have hGCast : ((g : ℕ) : ℝ) = D.c + 1 := by rw [hg]; push_cast; ring
   have e1 : (1 - frobTrue) * S = 1 - frobTrue ^ g := by
     have := geom_sum_mul frobTrue g
-    linear_combination (-1 : JetCoeffIndex (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) * this
+    linear_combination (-1 : UniformCoordPolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) * this
   have e2 : 1 - (1 - frobTrue ^ g) ^ E = frobTrue ^ g * C := by
     have := geom_sum_mul (1 - frobTrue ^ g) E
     rw [← hC] at this

@@ -527,11 +527,11 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
     linarith [hmo (show 1 ≤ 3 by norm_num), hst 3 4 rfl, hx l, hP0 3]
   rcases i with (((_ | l) | l) | ⟨_ | l, i⟩) | _ | q
   · refine key 2 (by norm_num) _ ?_
-    simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hu (ch.shape f).real
+    simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hu (ch.shape f).real
   · refine key 4 (by norm_num) _ ?_
-    simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hu' l
+    simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hu' l
   · refine key 5 (by norm_num) _ ?_
-    simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, Sum.elim_inl, Sum.elim_inr]
+    simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, Sum.elim_inl, Sum.elim_inr]
     refine (ht_div_le _ _).trans ?_
     have h1 : ht (d.u (ch.shape f).real ^ (if (ch.shape f).kind = 2 then 1 else 0)) ≤
         N ^ 2 * d.J := by
@@ -540,18 +540,18 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
       · rw [pow_zero, ht_one]; exact hP0 2
     linarith [hu' l, hmo (show 2 ≤ 4 by norm_num), hst 4 5 rfl, hP0 4]
   · refine key 14 le_rfl _ ?_
-    simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, Sum.elim_inl, Sum.elim_inr]
+    simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, Sum.elim_inl, Sum.elim_inr]
     split_ifs
     · exact (hfac f _).1 _ _
     · rw [ht_zero]; exact hP0 14
   · refine key 14 le_rfl _ ?_
-    simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, Sum.elim_inl, Sum.elim_inr]
+    simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, Sum.elim_inl, Sum.elim_inr]
     split_ifs
     · rw [ht_zero]; exact hP0 14
     · exact (hfac f _).1 _ _
   · refine key 1 (by norm_num) _ ?_
-    simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hWitness (ch.shape f).real
+    simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hWitness (ch.shape f).real
   · refine key 14 le_rfl _ ?_
-    simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3] using (hfac f _).2 q.1 q.2
+    simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3] using (hfac f _).2 q.1 q.2
 
 end ArithmeticCore.FixedDegree2

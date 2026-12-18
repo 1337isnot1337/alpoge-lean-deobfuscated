@@ -12,7 +12,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.LatticeModel.hVolumeBound
+namespace PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts
 open MvPowerSeries Matrix
 variable {p : ℕ} {e : Loc p} (r : IsRegularCoweight e) {d j : ℕ} {y : r.O}
 theorem frobenius_equation_descent_of_bounds (hOrderAux : PowerSeriesLiftProperties) (wt : boundedFiberWitnesses) : FrobeniusEquationDescent := fun _ => ⟨1, one_pos, fun p e _ p1 r n c B B' d j m h => by
@@ -39,4 +39,4 @@ theorem frobenius_equation_descent_of_bounds (hOrderAux : PowerSeriesLiftPropert
     obtain ⟨s', w', q'⟩ := x (b + 1)
     exact approx_of_p_mul r ⟨s' - s, w', by rw [map_sub]; linear_combination q' - q⟩) (z i k))
   exact ⟨of s, Matrix.ext q⟩⟩
-end PureShimura2.LatticeModel.hVolumeBound
+end PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts

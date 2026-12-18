@@ -1,7 +1,16 @@
 /- Reading edition
-Constructs a weighted companion matrix whose power has trace equal to weighted root power
-sums, using Vandermonde eigenvectors, and bounds the degree and coefficient size of the
-resulting polynomial.
+Defines `companionDerivativeMatrix` and `powerSumPolynomial`, the latter as the trace of the
+`E`-th power of `companionDerivativeMatrix`. It proves in `power_sum_polynomial_aeval_coeffs`
+that evaluating `powerSumPolynomial` at the coefficients of the product of the linear factors
+gives the sum of the `E`-th powers of `lossWeight`; this equality is after that evaluation, not
+an equality for the trace polynomial itself. It also proves the `Bounded2` bound in
+`bounded_power_sum_polynomial` and the specification `power_sum_polynomial_spec` for
+`RepresentsLossWeightPowerSum`. The definitions of `lossWeight`, `RepresentsLossWeightPowerSum`,
+and `Bounded2`, and the imported bounds `bounded_mul26` and `bounded_mono92`, are assumed
+inputs. The final `root_derivative_power_sum_bound` additionally assumes the growth and jump
+hypotheses on its bounding functions and transfers the polynomial bound to them. Warning:
+`companion_row_sum_eq_pow_succ` states the eigenvector equation for the Vandermonde vector, not
+a row-sum equality, and its `hNonzero` binds index inequalities, not a nonzero value.
 -/
 
 module
@@ -21,7 +30,7 @@ namespace powerSumPolynomialStep
 open scoped Matrix
 open ArithmeticCore.V.Vojta.Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92 bounded_zero bounded_one)
 
-theorem bounded_sum12 {σ ι : Type} {g : ℕ} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) (hf : ∀ i ∈ s, Bounded2 g (f i)) :
+theorem bounded_sum {σ ι : Type} {g : ℕ} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) (hf : ∀ i ∈ s, Bounded2 g (f i)) :
     Bounded2 (g + s.card) (∑ i ∈ s, f i) := by
   refine ⟨(MvPolynomial.totalDegree_finsetSum s f).trans (Finset.sup_le fun i hi => (hf i hi).1.trans
     (Nat.le_add_right _ _)), ?_⟩
@@ -37,7 +46,7 @@ theorem bounded_sum12 {σ ι : Type} {g : ℕ} (s : Finset ι) (f : ι → MvPol
 theorem bounded_natCast {σ : Type} (n : ℕ) : Bounded2 n (n : MvPolynomial σ ℤ) := by
   have h : (n : MvPolynomial σ ℤ) = ∑ _i ∈ Finset.range n, 1 := by simp
   rw [h]
-  simpa using bounded_sum12 (Finset.range n) (fun _ => (1 : MvPolynomial σ ℤ)) fun _ _ => bounded_one 0
+  simpa using bounded_sum (Finset.range n) (fun _ => (1 : MvPolynomial σ ℤ)) fun _ _ => bounded_one 0
 
 theorem bounded_X {σ : Type} (i : σ) : Bounded2 1 (MvPolynomial.X i : MvPolynomial σ ℤ) := by
   refine ⟨by rw [MvPolynomial.totalDegree_X], ?_⟩
@@ -53,7 +62,7 @@ theorem bounded_neg2 {σ : Type} {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bound
 theorem bounded_matrix_mul_apply {σ : Type} {N a b : ℕ} {A B : Matrix (Fin N) (Fin N) (MvPolynomial σ ℤ)}
     (hA : ∀ i j, Bounded2 a (A i j)) (hB : ∀ i j, Bounded2 b (B i j)) (i k : Fin N) : Bounded2 (a + b + N) ((A * B) i k) := by
   rw [Matrix.mul_apply]
-  simpa using bounded_sum12 Finset.univ (fun j => A i j * B j k) fun j _ => bounded_mul26 (hA i j) (hB j k)
+  simpa using bounded_sum Finset.univ (fun j => A i j * B j k) fun j _ => bounded_mul26 (hA i j) (hB j k)
 
 def coeffVar (N k : ℕ) : MvPolynomial (Fin N) ℤ := if h : k < N then MvPolynomial.X ⟨k, h⟩ else 1
 
@@ -94,7 +103,7 @@ theorem bounded_companion_pow_entry (N k : ℕ) (i j : Fin N) :
 theorem bounded_weighted_matrix_entry (N : ℕ) (i j : Fin N) :
     Bounded2 ((N + 1) * (N + 1) + (N + 1)) (companionDerivativeMatrix N i j) := by
   unfold companionDerivativeMatrix
-  have h := bounded_sum12 (g := (N + 1) * (N + 1)) (Finset.range (N + 1))
+  have h := bounded_sum (g := (N + 1) * (N + 1)) (Finset.range (N + 1))
     (fun k => ((k : MvPolynomial (Fin N) ℤ) * coeffVar N k) * (companionMatrix2 N ^ k) i j) fun k hk => by
       have hk' : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       refine bounded_mono92 ?_ (bounded_mul26 (bounded_mul26 (bounded_natCast k) (bounded_coeffVar N k))
@@ -117,7 +126,7 @@ theorem bounded_weighted_matrix_pow_entry (N E : ℕ) (i j : Fin N) :
 
 theorem bounded_power_sum_polynomial (N E : ℕ) : Bounded2 (E * ((N + 1) * (N + 1) + (N + 1) + N) + N) (powerSumPolynomial N E) := by
   unfold powerSumPolynomial Matrix.trace
-  simpa using bounded_sum12 Finset.univ (fun i => (companionDerivativeMatrix N ^ E).diag i) fun i _ =>
+  simpa using bounded_sum Finset.univ (fun i => (companionDerivativeMatrix N ^ E).diag i) fun i _ =>
     bounded_weighted_matrix_pow_entry N E i i
 
 
@@ -240,7 +249,7 @@ theorem power_sum_polynomial_aeval_coeffs (N E : ℕ) :
     rw [Finset.sum_congr rfl fun k hk => by rw [hcoeff k hk], ← Polynomial.eval_eq_sum_range' (by omega)]
     rw [Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
-  have hDerivSumZero : ∀ i, ∑ k ∈ Finset.range (N + 1), (k : MvPolynomial (Fin N) ℤ) * ψ (coeffVar N k) *
+  have hDerivSumEqLossWeight : ∀ i, ∑ k ∈ Finset.range (N + 1), (k : MvPolynomial (Fin N) ℤ) * ψ (coeffVar N k) *
       MvPolynomial.X i ^ k = lossWeight MvPolynomial.X i := by
     intro i
     rw [lossWeight, derivative_eval_mul_self g hgDeg.le]
@@ -251,7 +260,7 @@ theorem power_sum_polynomial_aeval_coeffs (N E : ℕ) :
   change ψ (powerSumPolynomial N E) = _
   rw [hTraceEq]
   refine trace_eq_sum_eigenvalues2 _ MvPolynomial.X_injective _ _ fun i => ?_
-  rw [weighted_matrix_pow_mulVec ψ _ (hSumZero i), hDerivSumZero i]
+  rw [weighted_matrix_pow_mulVec ψ _ (hSumZero i), hDerivSumEqLossWeight i]
 
 theorem power_sum_polynomial_spec (N E : ℕ) : RepresentsLossWeightPowerSum E (powerSumPolynomial N E) := by
   intro S _ ε
@@ -272,7 +281,7 @@ theorem power_sum_polynomial_spec (N E : ℕ) : RepresentsLossWeightPowerSum E (
   simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.aeval_X] at h
   rw [h]
 
-theorem linear_le_self_pow (N E : ℕ) :
+theorem polynomial_bound_le_self_pow (N E : ℕ) :
     E * ((N + 1) * (N + 1) + (N + 1) + N) + N ≤ (N + E + 2) ^ (N + E + 2) := by
   rcases Nat.eq_zero_or_pos (N + E) with h | h
   · have hN : N = 0 := by omega
@@ -293,7 +302,7 @@ open powerSumPolynomialStep in
 theorem root_derivative_power_sum_bound : powerSumPolynomialStep := by
   intro G G' hG N E
   refine ⟨powerSumPolynomial N E, ArithmeticCore.V.Vojta.Size2.MonicRootAddMulBound.bounded_mono92 ?_ (bounded_power_sum_polynomial N E), power_sum_polynomial_spec N E⟩
-  calc E * ((N + 1) * (N + 1) + (N + 1) + N) + N ≤ (N + E + 2) ^ (N + E + 2) := linear_le_self_pow N E
+  calc E * ((N + 1) * (N + 1) + (N + 1) + N) + N ≤ (N + E + 2) ^ (N + E + 2) := polynomial_bound_le_self_pow N E
     _ ≤ G (N + E) := hG.1.2 (N + E)
     _ ≤ jump2 G (N + E) := Good.le_jump hG.1 (N + E)
     _ ≤ G' (N + E) := by simpa using hG.2 (N + E)

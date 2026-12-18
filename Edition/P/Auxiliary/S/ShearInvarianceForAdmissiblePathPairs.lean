@@ -12,7 +12,7 @@ public import P.Auxiliary.V.ValuationInvarianceUnderPlaceShears
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.DepthStep2
+namespace AuxiliaryTheory.GrowthScaleModels.DepthStep2
 
 open HeightModel
 
@@ -98,4 +98,4 @@ theorem valuation_inf_transvect (hn : 0 < R.n) (h : (Place2.inf u).withinBounds 
   exact valuation_update_eq W hn h hP.depth hDataZ hNonzero (hP.hXEq8.mono fun i hi => hi.ge) hAtomCount2 hdt hw
     hL hBudgetEq3 (hDataZ.coordinate2 α) hAtomCount2 rfl hi hu hK
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.DepthStep2
+end AuxiliaryTheory.GrowthScaleModels.DepthStep2

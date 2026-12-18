@@ -551,8 +551,8 @@ theorem uniformizer_bounds_and_fractions {T : AuxiliaryBounds} (m : T.termModel)
     (K : IntermediateField ℚ ℂ) (hSubset6 : ∀ f, f ∈ m.A V K ↔ f ∈ Submodule.span (T.constantLift V K) S)
     (π : AlgNumbers) (hPiMem14 : π.1 ∈ K) (hPiNeZero : π ≠ 0) (hValLtOne15 : V.valuation π.1 < 1)
     (hUniformizer5 : ∀ a ∈ K, V.valuation a < 1 → a / π.1 ∈ V)
-    (w : ValuationSubring T.Ω) (hw : m.IsAdaptedValuation2 V w) (hPowMulMem : ∀ y : T.Ω, ∃ j : ℕ, dist_sq_le_of_segment T π ^ j * y ∈ w) :
-    isUniformizerFor (HasCompatibleGaloisLift T K (.range m.z)) w (dist_sq_le_of_segment T π) ∧ ∀ y ∈ HasCompatibleGaloisLift T K (.range m.z), y ∈ w →
+    (w : ValuationSubring T.Ω) (hw : m.IsAdaptedValuation2 V w) (hPowMulMem : ∀ y : T.Ω, ∃ j : ℕ, algToOmega T π ^ j * y ∈ w) :
+    isUniformizerFor (HasCompatibleGaloisLift T K (.range m.z)) w (algToOmega T π) ∧ ∀ y ∈ HasCompatibleGaloisLift T K (.range m.z), y ∈ w →
             ∃ a b : m.A V ⊤, b ∉ m.toFamily2 V ⊤ ∧ y * T.ι b.1 = T.ι a.1 := by
   have hι : Function.Injective T.ι := IsFractionRing.injective T.R T.Ω
   have hPiMemV : (π : ℂ) ∈ V := (V.valuation_le_one_iff _).1 hValLtOne15.le
@@ -582,7 +582,7 @@ theorem uniformizer_bounds_and_fractions {T : AuxiliaryBounds} (m : T.termModel)
     rw [e, map_mul]
     calc w.valuation (T.ι (algebraMap AlgNumbers T.R (c / π))) * w.valuation (T.ι (algebraMap AlgNumbers T.R π))
         ≤ 1 * w.valuation (T.ι (algebraMap AlgNumbers T.R π)) := mul_le_mul_of_nonneg_right hle zero_le
-      _ = w.valuation (dist_sq_le_of_segment T π) := one_mul _
+      _ = w.valuation (algToOmega T π) := one_mul _
   · intro y hy hyw
     by_cases hy0 : y = 0
     · refine ⟨0, 1, fun h => hIsPrime.ne_top ((Ideal.eq_top_iff_one _).2 h), ?_⟩
@@ -602,11 +602,11 @@ theorem uniformizer_bounds_and_fractions {T : AuxiliaryBounds} (m : T.termModel)
     rw [div_mul_cancel₀ _ hgZero, map_mul]
 
 def FieldDegreeBound : Prop := ∀ (T : AuxiliaryBounds) (m : T.termModel) (V : ValuationSubring ℂ) (p : ℕ), TaggedIndex m V p → ∀ A ∈ T.Op,
-  ∀ u ⊆ T.perm_apply_eq_of_fixes_torsion A, u.Finite → ∃ K₀ : IntermediateField ℚ ℂ, FiniteDimensional ℚ K₀ ∧ ∀ K, K₀ ≤ K →
+  ∀ u ⊆ T.fixedPoints A, u.Finite → ∃ K₀ : IntermediateField ℚ ℂ, FiniteDimensional ℚ K₀ ∧ ∀ K, K₀ ≤ K →
     FiniteDimensional ℚ K → HasSpanningSetOfCard (HasCompatibleGaloisLift T K (.range m.z)) (HasCompatibleGaloisLift T K (.range m.z ∪ u)) (A.relIndex m.Γ)
 
 def UniformizerPowerClearing : Prop := ∀ (T : AuxiliaryBounds) (m : T.termModel) (V : ValuationSubring ℂ) (p : ℕ), TaggedIndex m V p →
-  ∀ w, m.IsAdaptedValuation2 V w → ∀ π : AlgNumbers, π ≠ 0 → V.valuation (π : ℂ) < 1 → ∀ y : T.Ω, ∃ j : ℕ, dist_sq_le_of_segment T π ^ j * y ∈ w
+  ∀ w, m.IsAdaptedValuation2 V w → ∀ π : AlgNumbers, π ≠ 0 → V.valuation (π : ℂ) < 1 → ∀ y : T.Ω, ∃ j : ℕ, algToOmega T π ^ j * y ∈ w
 
 theorem uniformGeneralTypeBound_holds (hD : FieldDegreeBound) (hC : UniformizerPowerClearing) : uniformGeneralTypeBound := by
   refine ⟨exists_good_field_family, ?_⟩
@@ -900,7 +900,7 @@ theorem uniformizerPowerClearing_holds : UniformizerPowerClearing := by
   obtain ⟨hLambdaBounds, hJ2⟩ := exists_pow_valuation_le2 m V hWitness hp π hPiNeZero hValLtOne15 hw hTheta22.paired_common_condition_proof hS (hOneMem3 ⊤ le_top) b hNonneg6
   refine ⟨hOneLeJ + hLambdaBounds, ?_⟩
   rw [← w.valuation_le_one_iff]
-  have e : dist_sq_le_of_segment T π ^ (hOneLeJ + hLambdaBounds) * (T.ι a / T.ι b) =
+  have e : algToOmega T π ^ (hOneLeJ + hLambdaBounds) * (T.ι a / T.ι b) =
       T.ι (algebraMap AlgNumbers T.R π ^ hOneLeJ * a) * (T.ι (algebraMap AlgNumbers T.R π) ^ hLambdaBounds / T.ι b) := by
     rw [map_mul, map_pow, pow_add]
     ring
@@ -1110,7 +1110,7 @@ theorem algebraMap_mem_generatedField {T : AuxiliaryBounds} (m : T.termModel) (x
   | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
   | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
 
-theorem exists_monic_poly_degree_le_relIndex {T : AuxiliaryBounds} (m : T.termModel) (A : Subgroup T.G) (hA : A ∈ T.Op) (u : Set T.R) (hu : u ⊆ T.perm_apply_eq_of_fixes_torsion A)
+theorem exists_monic_poly_degree_le_relIndex {T : AuxiliaryBounds} (m : T.termModel) (A : Subgroup T.G) (hA : A ∈ T.Op) (u : Set T.R) (hu : u ⊆ T.fixedPoints A)
     (θ : T.Ω) (hθ : θ ∈ HasCompatibleGaloisLift T ⊤ (Set.range m.z ∪ u)) :
     ∃ p : Polynomial T.Ω, p.Monic ∧ p.natDegree ≤ A.relIndex m.Γ ∧ p.eval θ = 0 ∧
       ∀ i, p.coeff i ∈ HasCompatibleGaloisLift T ⊤ (Set.range m.z) := by
@@ -1159,7 +1159,7 @@ theorem exists_monic_poly_degree_le_relIndex {T : AuxiliaryBounds} (m : T.termMo
     rw [coeff_scaleRoots, coeff_map]
     exact mul_mem (algebraMap_mem_generatedField m _ (hPc i)) (pow_mem (inv_mem (algebraMap_mem_generatedField m _ hn)) _)
 
-theorem isIntegral_minpoly_degree_le {T : AuxiliaryBounds} (m : T.termModel) (A : Subgroup T.G) (hA : A ∈ T.Op) (u : Set T.R) (hu : u ⊆ T.perm_apply_eq_of_fixes_torsion A)
+theorem isIntegral_minpoly_degree_le {T : AuxiliaryBounds} (m : T.termModel) (A : Subgroup T.G) (hA : A ∈ T.Op) (u : Set T.R) (hu : u ⊆ T.fixedPoints A)
     (θ : T.Ω) (hθ : θ ∈ HasCompatibleGaloisLift T ⊤ (Set.range m.z ∪ u)) :
     IsIntegral (HasCompatibleGaloisLift T ⊤ (Set.range m.z)) θ ∧ (minpoly (HasCompatibleGaloisLift T ⊤ (Set.range m.z)) θ).natDegree ≤ A.relIndex m.Γ := by
   obtain ⟨p, hpMonic, hpd, hp0, hpc⟩ := exists_monic_poly_degree_le_relIndex m A hA u hu θ hθ
@@ -1174,7 +1174,7 @@ theorem isIntegral_minpoly_degree_le {T : AuxiliaryBounds} (m : T.termModel) (A 
   exact hpd
 
 
-theorem exists_field_degree_bound {T : AuxiliaryBounds} (m : T.termModel) (A : Subgroup T.G) (hA : A ∈ T.Op) (u : Set T.R) (hu : u ⊆ T.perm_apply_eq_of_fixes_torsion A)
+theorem exists_field_degree_bound {T : AuxiliaryBounds} (m : T.termModel) (A : Subgroup T.G) (hA : A ∈ T.Op) (u : Set T.R) (hu : u ⊆ T.fixedPoints A)
     (hfin : u.Finite) : ∃ K₀ : IntermediateField ℚ ℂ, FiniteDimensional ℚ K₀ ∧ ∀ K, K₀ ≤ K →
     FiniteDimensional ℚ K → HasSpanningSetOfCard (HasCompatibleGaloisLift T K (.range m.z)) (HasCompatibleGaloisLift T K (.range m.z ∪ u)) (A.relIndex m.Γ) := by
   classical

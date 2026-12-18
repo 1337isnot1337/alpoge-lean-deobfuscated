@@ -33,7 +33,7 @@ theorem polar_form_bound_from_local_estimates : PolarFormBoundFromLocalEstimates
     obtain ⟨ι, hι⟩ := hμ w
     have hσ : InfinitePlace.mk (w.embedding.comp (algebraMap F E)) = w.comap (algebraMap F E) := by
       rw [← InfinitePlace.comap_mk, InfinitePlace.mk_embedding]
-    have hdisc : IsPointedSmoothFormDisk g χ (InfinitePlace.mk w.embedding).1 ι (μ w) := by rwa [InfinitePlace.mk_embedding]
+    have hdisc : IsMarkedDisc2 g χ (InfinitePlace.mk w.embedding).1 ι (μ w) := by rwa [InfinitePlace.mk_embedding]
     have hb := hinf F E g n m A χ w.embedding ι (μ w) (η (w.comap (algebraMap F E))) hg hm hDegAux hdisc
       (hη _).1 ((hη _).2.2 _ hσ)
     rw [map_mul, map_pow, norm_mul, norm_pow, InfinitePlace.norm_embedding_eq,

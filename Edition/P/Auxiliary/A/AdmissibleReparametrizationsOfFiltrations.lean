@@ -18,18 +18,18 @@ namespace Filtration2
 open MetricCone
 variable {L : Type*} [CompleteValuedLattice L]
 
-theorem FrobeniusData.of_abs_le {φ : ℝ → ℝ} (mono : Monotone φ) {C : ℝ} (h : ∀ a, |φ a| ≤ C) : FrobeniusData φ :=
+theorem MonotoneWithLinearGrowth.of_abs_le {φ : ℝ → ℝ} (mono : Monotone φ) {C : ℝ} (h : ∀ a, |φ a| ≤ C) : MonotoneWithLinearGrowth φ :=
   ⟨mono, C, fun a => by nlinarith [h a, h 0, abs_nonneg (φ 0), abs_nonneg a]⟩
 
-theorem admissible_mul_const (t : ℝ≥0) : FrobeniusData fun a => (t : ℝ) * a :=
+theorem admissible_mul_const (t : ℝ≥0) : MonotoneWithLinearGrowth fun a => (t : ℝ) * a :=
   ⟨fun _ _ h => by gcongr, t, fun a => by
     simp only [abs_mul, NNReal.abs_eq]
     nlinarith [t.coe_nonneg, abs_nonneg a]⟩
 
-private theorem box_comp_add_eq_box_smul {φ ψ : ℝ → ℝ} (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) {K : ℝ≥0}
+private theorem box_comp_add_eq_box_smul {φ ψ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) {K : ℝ≥0}
     (e : ψ + φ = fun a => (K : ℝ) * a) (z V : Filtration2 L) :
     z ⊞₂ comp φ hφ V ⊞₂ comp ψ hψ V = z ⊞₂ K • V := by
-  have h : FrobeniusData (ψ + φ) := by rw [e]; exact admissible_mul_const K
+  have h : MonotoneWithLinearGrowth (ψ + φ) := by rw [e]; exact admissible_mul_const K
   rw [box_comm (z ⊞₂ _), box_comm z, box_comp_box_comp _ _ hψ hφ h, smul_eq_comp K (admissible_mul_const K),
     box_comm]
   congr
@@ -38,11 +38,11 @@ theorem box_smul_add (x V : Filtration2 L) (s t : ℝ≥0) : x ⊞₂ s • V �
   rw [smul_eq_comp s (admissible_mul_const s), smul_eq_comp t (admissible_mul_const t)]
   exact box_comp_add_eq_box_smul _ _ (by ext; simp; ring) x V
 
-theorem dist_box_smul_le {φ : ℝ → ℝ} (hφ : FrobeniusData φ) {K : ℝ≥0} (h : Monotone fun a => K * a - φ a)
+theorem dist_box_smul_le {φ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) {K : ℝ≥0} (h : Monotone fun a => K * a - φ a)
     (V x y : Filtration2 L) :
     dist (x ⊞₂ K • V) (y ⊞₂ K • V) ≤ dist (x ⊞₂ comp φ hφ V) (y ⊞₂ comp φ hφ V) := by
-  obtain ⟨C, hC⟩ := hφ.card_weightLevel_sqrt_growth
-  have hψ : FrobeniusData fun a => (K : ℝ) * a - φ a := ⟨h, K + C, fun a => by
+  obtain ⟨C, hC⟩ := hφ.linear_growth
+  have hψ : MonotoneWithLinearGrowth fun a => (K : ℝ) * a - φ a := ⟨h, K + C, fun a => by
     have := abs_sub ((K : ℝ) * a) (φ a)
     rw [abs_mul, NNReal.abs_eq] at this
     nlinarith [hC a, abs_nonneg a, K.coe_nonneg]⟩
@@ -71,7 +71,7 @@ theorem isDecreasingProfile_mono : Monotone (toBoundedStep s ρ) := fun _ _ hab 
 theorem abs_stepSum_le (a : ℝ) : |toBoundedStep s ρ a| ≤ s.card * ρ :=
   abs_sum_le_card_mul_of_nonneg s ρ fun g => by split_ifs <;> simp
 
-theorem admissible_stepSum : FrobeniusData (toBoundedStep s ρ) := FrobeniusData.of_abs_le (isDecreasingProfile_mono s ρ) (abs_stepSum_le s ρ)
+theorem admissible_stepSum : MonotoneWithLinearGrowth (toBoundedStep s ρ) := MonotoneWithLinearGrowth.of_abs_le (isDecreasingProfile_mono s ρ) (abs_stepSum_le s ρ)
 
 theorem stepSum_add_le {g a : ℝ} (hg : g ∈ s) (h : a < g) : toBoundedStep s ρ a + ρ ≤ toBoundedStep s ρ g := by
   unfold toBoundedStep
@@ -91,8 +91,8 @@ theorem abs_rampSum_le (n : ℕ) (a : ℝ) : |rampSum s ρ n a| ≤ s.card * ρ 
   abs_sum_le_card_mul_of_nonneg s ρ fun _ => ⟨mul_nonneg ρ.coe_nonneg (le_max_left _ _),
     mul_le_of_le_one_right ρ.coe_nonneg (max_le zero_le_one (min_le_left _ _))⟩
 
-theorem admissible_rampSum (n : ℕ) : FrobeniusData (rampSum s ρ n) :=
-  FrobeniusData.of_abs_le (fun a b hab => by unfold rampSum; gcongr) (abs_rampSum_le s ρ n)
+theorem admissible_rampSum (n : ℕ) : MonotoneWithLinearGrowth (rampSum s ρ n) :=
+  MonotoneWithLinearGrowth.of_abs_le (fun a b hab => by unfold rampSum; gcongr) (abs_rampSum_le s ρ n)
 
 theorem linear_sub_rampSum_monotone (n : ℕ) :
     Monotone fun a => ((s.card * (ρ * n) : ℝ≥0) : ℝ) * a - rampSum s ρ n a := by
@@ -140,18 +140,18 @@ theorem iInf_dist_le_dist_comp_stepSum (V x y : Filtration2 L) : ⨅ t : ℝ≥0
   exact (ciInf_le ⟨0, by rintro _ ⟨t, rfl⟩; exact dist_nonneg⟩ _).trans
     (dist_box_smul_le (admissible_rampSum s ρ n) (linear_sub_rampSum_monotone s ρ n) V x y)
 
-theorem step_le_comp_step {φ : ℝ → ℝ} (hφ : FrobeniusData φ) (V : Filtration2 L) (g : ℝ) :
+theorem step_le_comp_step {φ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (V : Filtration2 L) (g : ℝ) :
     V.step g ≤ (comp φ hφ V).step (φ g) := by
   rw [step_comp]
   exact le_iSup₂_of_le (f := fun b (_ : b ∈ {b | φ g ≤ φ b}) => V.step b) g
     (le_refl (φ g)) le_rfl
 
-theorem comp_step_le_step {φ : ℝ → ℝ} (hφ : FrobeniusData φ) (V : Filtration2 L) {g a : ℝ} (h : ∀ b < g, φ b < a) :
+theorem comp_step_le_step {φ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (V : Filtration2 L) {g a : ℝ} (h : ∀ b < g, φ b < a) :
     (comp φ hφ V).step a ≤ V.step g := by
   rw [step_comp]
   exact iSup₂_le fun b hb => V.anti (not_lt.1 fun hbg => (h b hbg).not_ge hb)
 
-theorem step_comparable {φ : ℝ → ℝ} (hφ : FrobeniusData φ) (V : Filtration2 L) (g a : ℝ) :
+theorem step_comparable {φ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (V : Filtration2 L) (g a : ℝ) :
     V.step g ≤ (comp φ hφ V).step a ∨ (comp φ hφ V).step a ≤ V.step g := by
   by_cases hb : ∃ b ≤ g, a ≤ φ b
   · obtain ⟨b, hbg, hab⟩ := hb
@@ -160,7 +160,7 @@ theorem step_comparable {φ : ℝ → ℝ} (hφ : FrobeniusData φ) (V : Filtrat
     exact .inr (comp_step_le_step hφ V fun b hbg => hb b hbg.le)
 
 theorem box_step_comparable {x Z : Filtration2 L} {A α β : ℝ} (hx : SupportedIn x A) {c : L} (hβ : c ≤ Z.step β)
-    (hα : ∀ a > α, Z.step a ≤ c) (importedHeightGapProof : α + 2 * A ≤ β) (t : ℝ) :
+    (hα : ∀ a > α, Z.step a ≤ c) (hStepGap : α + 2 * A ≤ β) (t : ℝ) :
     c ≤ (x ⊞₂ Z).step t ∨ (x ⊞₂ Z).step t ≤ c := by
   by_cases ht : t ≤ β - A
   · have e := inf_step_le_box_step_add x Z (-A) (t + A)

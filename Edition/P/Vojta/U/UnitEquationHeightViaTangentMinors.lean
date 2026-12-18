@@ -1,7 +1,10 @@
 /- Reading edition
-Bounds the height of a point with nonzero 1 plus coordinate sum by expressing it through
-tangent minors of an explicit linear system, proving the nonexceptional height bound
-statement.
+Proves an exceptional or height dichotomy. If a coordinate or one plus the
+coordinate sum vanishes, an exceptional bounded polynomial vanishes at the point.
+Otherwise it bounds the logarithmic height of the tuple with one prepended, using
+tangent minors, an imported place sum bound, and discriminant terms.
+Warning: tangentLogMinor takes no logarithm. The names hHNonneg and hErrorBound
+state a nonzero polynomial and a size bound, not nonnegativity or an error bound.
 -/
 
 module
@@ -14,7 +17,7 @@ namespace ArithmeticCore.V.Main7.Compatibility
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.AbcCriteria.Compatibility
 open Fintype (card)
 
-private theorem sum_nat_abs_coeff_add_le6 {σ : Type} (P Q : MvPolynomial σ ℤ) :
+private theorem sum_nat_abs_coeff_add_le {σ : Type} (P Q : MvPolynomial σ ℤ) :
     ∑ a ∈ (P + Q).support, ((P + Q).coeff a).natAbs ≤
       ∑ a ∈ P.support, (P.coeff a).natAbs + ∑ a ∈ Q.support, (Q.coeff a).natAbs := by
   classical
@@ -31,10 +34,10 @@ private theorem coeffNorm_one_add_sum_X_le {σ : Type} {n : ℕ} (f : Fin n → 
   classical
   let c : MvPolynomial σ ℤ → ℕ := fun P => ∑ a ∈ P.support, (P.coeff a).natAbs
   have hsum : c (∑ i, X (f i)) ≤ ∑ i, c (X (f i)) :=
-    Finset.le_sum_of_subadditive c (by simp [c]) (sum_nat_abs_coeff_add_le6) _ _
+    Finset.le_sum_of_subadditive c (by simp [c]) (sum_nat_abs_coeff_add_le) _ _
   have hX : ∀ i, c (X (f i)) = 1 := fun i => by simp [c, support_X]
   have h1 : c 1 = 1 := by simp [c]
-  calc c (1 + ∑ i, X (f i)) ≤ c 1 + c (∑ i, X (f i)) := sum_nat_abs_coeff_add_le6 _ _
+  calc c (1 + ∑ i, X (f i)) ≤ c 1 + c (∑ i, X (f i)) := sum_nat_abs_coeff_add_le _ _
     _ ≤ 1 + ∑ i, c (X (f i)) := by rw [h1]; exact Nat.add_le_add_left hsum 1
     _ = n + 1 := by simp [hX, add_comm]
 
@@ -61,7 +64,7 @@ private theorem one_add_sum_X_ne_zero {σ : Type} {n : ℕ} (f : Fin n → σ) :
   have := congrArg (fun P : MvPolynomial σ ℤ => P.coeff 0) h
   simp [coeff_zero_X] at this
 
-private theorem le_growth9 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
+private theorem le_growth {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
   (Nat.le_add_right b 2).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 b))
 
 private theorem growth_iterate_mono {G : ℕ → ℕ} (hG : Good G) {i j : ℕ} (hij : i ≤ j) (b : ℕ) :
@@ -73,59 +76,59 @@ private theorem growth_iterate_mono {G : ℕ → ℕ} (hG : Good G) {i j : ℕ} 
   | zero => exact le_rfl
   | succ m ih =>
     rw [Function.iterate_succ_apply']
-    exact (ih (Nat.le_add_right i m)).trans (le_growth9 hG _)
+    exact (ih (Nat.le_add_right i m)).trans (le_growth hG _)
 
 private def prependOneAddSum {F : Type} [Field F] {n : ℕ} (x : Fin n → F) (k : Option (Fin n)) : F :=
   k.elim (1 + ∑ i, x i) x
 
-private def exchangeIndex {n : ℕ} (k : Option (Fin n)) (t : Fin n) : Option (Fin n) :=
+private def chartIndexOmitting {n : ℕ} (k : Option (Fin n)) (t : Fin n) : Option (Fin n) :=
   if some t = k then none else some t
 
 private def augmentedIdentityEntry {F : Type} [Field F] {n : ℕ} (s : Fin n) (k : Option (Fin n)) : F :=
   k.elim 1 fun i => if s = i then 1 else 0
 
-private theorem det_tangent_submatrix_eq_one {F : Type} [Field F] {n : ℕ} (k : Option (Fin n)) :
-    (Matrix.of fun s t : Fin n => (augmentedIdentityEntry s (exchangeIndex k t) : F)).det = 1 := by
+private theorem det_augmentedIdentity_omittedIndex_eq_one {F : Type} [Field F] {n : ℕ} (k : Option (Fin n)) :
+    (Matrix.of fun s t : Fin n => (augmentedIdentityEntry s (chartIndexOmitting k t) : F)).det = 1 := by
   cases k with
   | none =>
-    have : (Matrix.of fun s t : Fin n => (augmentedIdentityEntry s (exchangeIndex none t) : F)) = 1 := by
+    have : (Matrix.of fun s t : Fin n => (augmentedIdentityEntry s (chartIndexOmitting none t) : F)) = 1 := by
       ext s t
-      simp [augmentedIdentityEntry, exchangeIndex, Matrix.one_apply]
+      simp [augmentedIdentityEntry, chartIndexOmitting, Matrix.one_apply]
     rw [this, Matrix.det_one]
   | some j =>
-    have : (Matrix.of fun s t : Fin n => (augmentedIdentityEntry s (exchangeIndex (some j) t) : F)) =
+    have : (Matrix.of fun s t : Fin n => (augmentedIdentityEntry s (chartIndexOmitting (some j) t) : F)) =
         1 + Matrix.replicateCol Unit (fun s => if s = j then (0 : F) else 1) *
           Matrix.replicateRow Unit (Pi.single j (1 : F)) := by
       ext s t
       by_cases ht : t = j
       · subst ht
         by_cases hs : s = t
-        · subst hs; simp [augmentedIdentityEntry, exchangeIndex, Matrix.mul_apply]
-        · simp [augmentedIdentityEntry, exchangeIndex, Matrix.mul_apply, hs]
-      · simp [augmentedIdentityEntry, exchangeIndex, Matrix.one_apply, Matrix.mul_apply, ht]
+        · subst hs; simp [augmentedIdentityEntry, chartIndexOmitting, Matrix.mul_apply]
+        · simp [augmentedIdentityEntry, chartIndexOmitting, Matrix.mul_apply, hs]
+      · simp [augmentedIdentityEntry, chartIndexOmitting, Matrix.one_apply, Matrix.mul_apply, ht]
     rw [this]
     exact (Matrix.det_one_add_replicateCol_mul_replicateRow _ _).trans (by simp)
 
 private theorem tangent_log_minor_eq_div_prod {F : Type} [Field F] {n : ℕ} (z : Option (Fin n) → F) (hz : ∀ k, z k ≠ 0)
-    (k : Option (Fin n)) : tangentLogMinor z augmentedIdentityEntry (exchangeIndex k) = z k / ∏ k', z k' := by
-  have hM : (Matrix.of fun s t => augmentedIdentityEntry s (exchangeIndex k t) / z (exchangeIndex k t)) =
-      (Matrix.of fun s t : Fin n => (augmentedIdentityEntry s (exchangeIndex k t) : F)) *
-        Matrix.diagonal fun t => (z (exchangeIndex k t))⁻¹ := by
+    (k : Option (Fin n)) : tangentLogMinor z augmentedIdentityEntry (chartIndexOmitting k) = z k / ∏ k', z k' := by
+  have hM : (Matrix.of fun s t => augmentedIdentityEntry s (chartIndexOmitting k t) / z (chartIndexOmitting k t)) =
+      (Matrix.of fun s t : Fin n => (augmentedIdentityEntry s (chartIndexOmitting k t) : F)) *
+        Matrix.diagonal fun t => (z (chartIndexOmitting k t))⁻¹ := by
     ext s t
     simp [Matrix.mul_diagonal, div_eq_mul_inv]
-  rw [tangentLogMinor, hM, Matrix.det_mul, det_tangent_submatrix_eq_one, Matrix.det_diagonal, one_mul,
+  rw [tangentLogMinor, hM, Matrix.det_mul, det_augmentedIdentity_omittedIndex_eq_one, Matrix.det_diagonal, one_mul,
     Finset.prod_inv_distrib, Fintype.prod_option]
   have hP : ∏ t, z (some t) ≠ 0 := Finset.prod_ne_zero_iff.2 fun t _ => hz _
   cases k with
   | none =>
-    simp only [exchangeIndex, reduceCtorEq, ite_false]
+    simp only [chartIndexOmitting, reduceCtorEq, ite_false]
     field_simp [hz none]
   | some j =>
-    have h1 : ∏ t, z (exchangeIndex (some j) t) = z none * ∏ t ∈ Finset.univ.erase j, z (some t) := by
+    have h1 : ∏ t, z (chartIndexOmitting (some j) t) = z none * ∏ t ∈ Finset.univ.erase j, z (some t) := by
       rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j)]
       congr 1
-      · simp [exchangeIndex]
-      · exact Finset.prod_congr rfl fun t ht => by simp [exchangeIndex, Finset.ne_of_mem_erase ht]
+      · simp [chartIndexOmitting]
+      · exact Finset.prod_congr rfl fun t ht => by simp [chartIndexOmitting, Finset.ne_of_mem_erase ht]
     have h2 : ∏ t, z (some t) = z (some j) * ∏ t ∈ Finset.univ.erase j, z (some t) :=
       (Finset.mul_prod_erase _ _ (Finset.mem_univ j)).symm
     have hE : ∏ t ∈ Finset.univ.erase j, z (some t) ≠ 0 := Finset.prod_ne_zero_iff.2 fun t _ => hz _
@@ -176,21 +179,21 @@ private theorem finite_nonunit_places2 {F : Type} [Field F] [NumberField F] {n :
   · exact Set.mem_iUnion.2 ⟨none, h⟩
   · exact Set.mem_iUnion.2 ⟨some i, h⟩
 
-private theorem exists_charts_logNorm_le {F : Type} [Field F] [NumberField F] {n : ℕ} (x : Fin n → F)
+private theorem exists_charts_height_sub_logNorm_le_placeLogSum {F : Type} [Field F] [NumberField F] {n : ℕ} (x : Fin n → F)
     (hz : ∀ k, prependOneAddSum x k ≠ 0) :
     ∃ (a : InfinitePlace F → Fin n → Option (Fin n)) (b : FinitePlace F → Fin n → Option (Fin n)),
       (∀ w, tangentLogMinor (prependOneAddSum x) augmentedIdentityEntry (a w) ≠ 0) ∧ (∀ w, tangentLogMinor (prependOneAddSum x) augmentedIdentityEntry (b w) ≠ 0) ∧
       logHeight (prependOneAddSum x) - ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
         importedCharts.logNorm2 w ≤ placeLogSum (tangentLogMinor (prependOneAddSum x) augmentedIdentityEntry) (fun I s => prependOneAddSum x (I s)) a b := by
-  set z := prependOneAddSum x with hDef9
-  set P := ∏ k, z k with hPDef10
+  set z := prependOneAddSum x with hZDef
+  set P := ∏ k, z k with hPDef
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun k _ => hz k
   set J : Option (Fin n) → F := fun k => z k / P with hJDef2
   have hJNeZero : ∀ k, J k ≠ 0 := fun k => div_ne_zero (hz k) hP
-  have hJ' : ∀ k, tangentLogMinor z augmentedIdentityEntry (exchangeIndex k) = J k := tangent_log_minor_eq_div_prod z hz
-  choose maxIndex2 hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
+  have hJ' : ∀ k, tangentLogMinor z augmentedIdentityEntry (chartIndexOmitting k) = J k := tangent_log_minor_eq_div_prod z hz
+  choose maxIndex hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
   choose kw hWeightAux2 using fun w : FinitePlace F => exists_eq_ciSup_of_finite (f := fun k => w (J k))
-  refine ⟨fun v => exchangeIndex (maxIndex2 v), fun w => exchangeIndex (kw w), fun v => by rw [hJ']; exact hJNeZero _,
+  refine ⟨fun v => chartIndexOmitting (maxIndex v), fun w => chartIndexOmitting (kw w), fun v => by rw [hJ']; exact hJNeZero _,
     fun w => by rw [hJ']; exact hJNeZero _, ?_⟩
   have hfin := finite_nonunit_places2 x hz
   set S := hfin.toFinset with hS
@@ -205,7 +208,7 @@ private theorem exists_charts_logNorm_le {F : Type} [Field F] [NumberField F] {n
     | some i => exact hw.2 i
   have hJSupOne : ∀ w ∉ S, ⨆ k, w (J k) = 1 := by
     intro w hw
-    have hwP : w P = 1 := by rw [hPDef10, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
+    have hwP : w P = 1 := by rw [hPDef, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
     simp [hJDef2, map_div₀, hzUnitOutside w hw, hwP]
   have hInfSupPos : ∀ v : InfinitePlace F, 0 < ⨆ k, v (J k) := fun v =>
     (v.pos_iff.2 (hJNeZero none)).trans_le (le_ciSup (f := fun k => v (J k)) (Finite.bddAbove_range _) none)
@@ -242,7 +245,7 @@ private theorem exists_charts_logNorm_le {F : Type} [Field F] [NumberField F] {n
     · exact log_norm_nonneg w
   · simp [hzUnitOutside w hw]
 
-private theorem bounded_mono53 {σ : Type} {e e' : ℕ} {H : MvPolynomial σ ℤ} (h : Bounded2 e H) (he : e ≤ e') :
+private theorem bounded_mono {σ : Type} {e e' : ℕ} {H : MvPolynomial σ ℤ} (h : Bounded2 e H) (he : e ≤ e') :
     Bounded2 e' H :=
   ⟨h.1.trans he, h.2.trans (Nat.pow_le_pow_right (by norm_num) he)⟩
 
@@ -260,7 +263,7 @@ private theorem twice_degree_add_growth_le_lift {G G' : ℕ → ℕ} (hL : Lift 
     (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 g)
   have hb2 : G ((g + 2) ^ 2) ≤ G (G g) := hG.1 hsq
   have hDegLeGG : d * (n + 1) ≤ G (G g) :=
-    le_trans (by nlinarith) (hsq.trans (le_growth9 hG _))
+    le_trans (by nlinarith) (hsq.trans (le_growth hG _))
   have hFourGGLe : 4 * G (G g) ≤ G (G (G g)) := by
     set c := G (G g)
     have : (c + 2) ^ 2 ≤ (c + 2) ^ (c + 2) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -313,9 +316,9 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
   rcases hQ' with hE | imported_bound_spec
   · left
     obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hE
-    exact ⟨H, hHNonneg, bounded_mono53 hErrorBound (apply_sq_le_lift hL g), hHx⟩
+    exact ⟨H, hHNonneg, bounded_mono hErrorBound (apply_sq_le_lift hL g), hHx⟩
   right
-  obtain ⟨a, b, ha, hb, hDecomp⟩ := exists_charts_logNorm_le x hz
+  obtain ⟨a, b, ha, hb, hHeightSubLogNormLePlaceLogSum⟩ := exists_charts_height_sub_logNorm_le_placeLogSum x hz
   have hSumEq := imported_bound_spec a b ha hb
   simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hSumEq
   set Y := logHeight (Fin.cons 1 x : Fin (n + 1) → F)

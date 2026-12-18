@@ -20,13 +20,13 @@ theorem degree_smul_indicator (A : LocalExpansionData) (T : A.M.Sub Unit) (x : �
   rw [h, mul_neg]
 
 theorem busemann_indicator_eq_local_height3 (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) (T :
-    A.M.Sub Unit) (h0 : (A.bracket2 q).volume3 n = 0) :
+    A.M.Sub Unit) (h0 : (A.bracket2 q).relativeVolume n = 0) :
     (A.bracket2 q).b (Filtration2.indicator2 T) n = A.B.localHeight q T n := by
   rw [(A.bracket2 q).busemann_eq_integral _ (FiltrationCost.finite_range_boolIndicator T) n h0]
   have htop : (A.bracket2 q).T.heightAt ((A.bracket2 q).placeImage ⊤) n.pt.1 = 0 := by
     have h := (A.bracket2 q).T.heightAt_origin_pow (ι := Unit) n.pt.2
     rw [SubmoduleModel.Sub.pow_unit] at h
-    rw [(A.bracket2 q).lift_top2, h, show (A.bracket2 q).T.toMeasuredLattice.volume3 n.pt.1 = 0 from h0, mul_zero]
+    rw [(A.bracket2 q).lift_top2, h, show (A.bracket2 q).T.toMeasuredLattice.relativeVolume n.pt.1 = 0 from h0, mul_zero]
   have hbot : (A.bracket2 q).T.heightAt ((A.bracket2 q).placeImage ⊥) n.pt.1 = 0 := by
     rw [(A.bracket2 q).lift_bot]
     exact (A.bracket2 q).T.heightAt_bot n.pt.2

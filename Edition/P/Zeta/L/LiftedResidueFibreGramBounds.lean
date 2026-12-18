@@ -1,6 +1,15 @@
 /- Reading edition
-Derives Gram lower bounds for support fibre limits over lifted integer residues and
-infinity, including comparisons with reduced shifted approximants.
+Defines `residuePoints P ν` as the finite set of lifted integer residues in
+`OnePoint (ZMod (P : ℕ))`. It proves a lower bound for the pairing of
+`supportFiberLimit`, supported on the lifted points together with infinity and
+evaluated at a distinct residue `s`, against `w.A.restrictValue P y`. The
+bound is an explicit main term minus approximation error terms. A threshold
+version then gives the analogous bound for the shifted and sheared approximant
+at `s`, with error parameter `(sc.T ^ c₁)⁻¹`, for most good primes `P`.
+Warning: `hTransferAux2` is an equality for a chart matrix, not a transfer
+statement. `hIntervalAux` supplies a fixed-term approximation, not an interval
+statement. `hSpan2` gives fixed-remainder approximations, not a span
+statement.
 -/
 
 module
@@ -33,7 +42,7 @@ open ZeroEstimates.Cone in
 open Classical in
 theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) {Pl Rest σ : Type} [Fintype Pl] [Fintype Rest] [Fintype σ]
     [DecidableEq σ] (e : PairDecomposition Pl Rest σ) (st : σ → ℕ → ℝ → ℝ≥0)
-    (hst : ∀ α, IsDecreasingProfile sc.n (st α)) (hle : ∀ α j μ, st α j μ ≤ 1) (hStepCompatibility : isInterlacedProfile e st)
+    (hst : ∀ α, IsDecreasingProfile sc.n (st α)) (hle : ∀ α j μ, st α j μ ≤ 1) (hInterlacedProfile : isInterlacedProfile e st)
     (lo hi : ℝ) (hsupp : ∀ α j μ, st α j μ ≠ 0 → lo ≤ μ ∧ μ ≤ hi)
     (hs1 : ∀ α j μ, st α j μ ≠ 0 → 1 < μ) (hhi : hi ≤ 19 / 10 * lo) (hlh : lo ≤ hi)
     (σ' : ℝ≥0) (hσ1 : 1 ≤ σ') (hSigmaLeLo : (σ' : ℝ) ≤ lo)
@@ -41,32 +50,32 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
     (E : σ → SampleDomain → ZMod ((P : ℕ) ^ sc.n)) (hE : Uniform2 fun o α => E α o)
     {k : ℕ} (hk : 3 ≤ k) (ν : Fin k → ℤ) (hinj : Function.Injective fun v => (ν v : ZMod P))
     (s : ℤ) (hSNotNu : ∀ v, (ν v : ZMod P) ≠ (s : ZMod P))
-    (x : Fin k → w.A.M.F) (jetFiltration2 y : w.A.M.F) {δ₁ η coords4 : ℝ} (hδ₁ : 0 ≤ δ₁)
+    (x : Fin k → w.A.M.F) (inftyElement y : w.A.M.F) {δ₁ η normBound : ℝ} (hδ₁ : 0 ≤ δ₁)
     (hx : ∀ v : Fin k, ∃ fixedRemainder : (w.core P).W'.M.F, FixedByFiniteCoordStabilizer fixedRemainder ∧
       dist (w.A.restrictValue P (x v)) ((w.core P).shiftIncrement (coneSum Finset.univ (Sum.elim
         (fun π => pairedCone (w.sys P hPrimeGeSeven) sc.n (st (e.up π)) (st (e.lo π)) (E (e.up π)) (E (e.lo π))
           ((((ν v : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ)))))
         (fun i => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (st (e (Sum.inr i))) (E (e (Sum.inr i))))) ⊞₂ fixedRemainder)) ≤ δ₁)
     (hxi : ∃ fixedTerm : (w.core P).W'.M.F, FixedByFiniteCoordStabilizer fixedTerm ∧
-      dist (w.A.restrictValue P jetFiltration2) ((w.core P).shiftIncrement (coneSum Finset.univ (Sum.elim
+      dist (w.A.restrictValue P inftyElement) ((w.core P).shiftIncrement (coneSum Finset.univ (Sum.elim
         (fun π => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (prefixProfile sc.n fun _ => 1) (E (e.lo π)))
         (fun i => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (prefixProfile sc.n fun _ => 1) (E (e (Sum.inr i))))) ⊞₂ fixedTerm)) ≤ δ₁)
     (hy : dist (w.A.restrictValue P y) ((w.core P).shiftIncrement (coneSum Finset.univ (Sum.elim
         (fun π => pairedCone (w.sys P hPrimeGeSeven) sc.n (st (e.up π)) (st (e.lo π)) (E (e.up π)) (E (e.lo π))
           (((s : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ)))))
         (fun i => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (st (e (Sum.inr i))) (E (e (Sum.inr i))))))) ≤ δ₁)
-    (D : LocalModels.Data2 w.A.M (k + 1)) (hNormDzLe : ∀ u, norm2 (D.z u) ≤ coords4)
+    (D : LocalModels.Data2 w.A.M (k + 1)) (hNormDzLe : ∀ u, norm2 (D.z u) ≤ normBound)
     (hDz : ∀ u : Fin k, dist (D.z u.castSucc) (σ' • x u) ≤ η)
-    (hLastDistLe : dist (D.z (Fin.last k)) (hi.toNNReal • jetFiltration2) ≤ η)
+    (hLastDistLe : dist (D.z (Fin.last k)) (hi.toNNReal • inftyElement) ≤ η)
     (hp : 16 * (sc.n : ℝ) ^ 2 * (k + 2) * hi ≤ (P : ℕ))
-    (hPLowerBound : 8 * √(sc.n : ℝ) * ((k + 1) * (coords4 + η + ((σ' : ℝ) + hi) * δ₁)) ≤ (P : ℕ))
+    (hPLowerBound : 8 * √(sc.n : ℝ) * ((k + 1) * (normBound + η + ((σ' : ℝ) + hi) * δ₁)) ≤ (P : ℕ))
     (z : OnePoint (algClosureZMod P) → (w.A.res P).M.F) (hz : ∀ v, z (intLiftPoints P ν v) = w.A.restrictValue P (D.z v.castSucc))
     (hzi : z OnePoint.infty = w.A.restrictValue P (D.z (Fin.last k))) :
     k * σ' * totalSelfEnergy sc.n st + hi * lowerTotalWeight e sc.n st - 2 * Fintype.card Pl -
-        ((k + 1) * (η + ((σ' : ℝ) + hi) * δ₁) * norm2 y + δ₁ * ((k + 1) * (coords4 + η + ((σ' : ℝ) + hi) * δ₁))) ≤
+        ((k + 1) * (η + ((σ' : ℝ) + hi) * δ₁) * norm2 y + δ₁ * ((k + 1) * (normBound + η + ((σ' : ℝ) + hi) * δ₁))) ≤
       pairing2 (supportFiberLimit (P : ℕ) (insert OnePoint.infty (Finset.univ.image (intLiftPoints P ν))) z
         ((s : algClosureZMod P) : OnePoint (algClosureZMod P))) (w.A.restrictValue P y) := by
-  have hOneLeSigmaPrime2 : (1 : ℝ) ≤ σ' := by exact_mod_cast hσ1
+  have hOneLeSigmaPrime : (1 : ℝ) ≤ σ' := by exact_mod_cast hσ1
   have hHiPos : (0 : ℝ) ≤ hi := by linarith
   have hHiCoe : ((hi.toNNReal : ℝ≥0) : ℝ) = hi := Real.coe_toNNReal _ hHiPos
   have hι : Function.Injective fun u : Fin k => (((ν u : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ))) :=
@@ -79,24 +88,24 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
     obtain ⟨v, -, hWitness⟩ := h
     exact OnePoint.coe_ne_infty _ hWitness
   choose fixedRemainder hSpan2 using hx
-  obtain ⟨fixedTerm, hXiRight⟩ := hxi
+  obtain ⟨fixedTerm, hFixedTermApprox⟩ := hxi
   obtain ⟨B, hB⟩ : ∃ B : Fin k → (w.core P).W'.M.F, ∀ u, B u = coneSum Finset.univ (Sum.elim
       (fun π => pairedCone (w.sys P hPrimeGeSeven) sc.n (st (e.up π)) (st (e.lo π)) (E (e.up π)) (E (e.lo π))
         ((((ν u : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ)))))
       (fun i => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (st (e (Sum.inr i))) (E (e (Sum.inr i))))) := ⟨_, fun u => rfl⟩
-  obtain ⟨bi, hBi⟩ : ∃ bi : (w.core P).W'.M.F, bi = coneSum Finset.univ (Sum.elim
+  obtain ⟨inftyConeSum, hBi⟩ : ∃ inftyConeSum : (w.core P).W'.M.F, inftyConeSum = coneSum Finset.univ (Sum.elim
       (fun π => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (prefixProfile sc.n fun _ => 1) (E (e.lo π)))
       (fun i => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (prefixProfile sc.n fun _ => 1) (E (e (Sum.inr i))))) := ⟨_, rfl⟩
   have hFixedApprox : ∀ u, FixedByFiniteCoordStabilizer (fixedRemainder u) ∧ dist (w.A.restrictValue P (x u)) ((w.core P).shiftIncrement (B u ⊞₂ fixedRemainder u)) ≤ δ₁ := fun u => by
     rw [hB u]
     exact hSpan2 u
-  have hFixedApproxZero : FixedByFiniteCoordStabilizer fixedTerm ∧ dist (w.A.restrictValue P jetFiltration2) ((w.core P).shiftIncrement (bi ⊞₂ fixedTerm)) ≤ δ₁ := by
+  have hFixedApproxZero : FixedByFiniteCoordStabilizer fixedTerm ∧ dist (w.A.restrictValue P inftyElement) ((w.core P).shiftIncrement (inftyConeSum ⊞₂ fixedTerm)) ≤ δ₁ := by
     rw [hBi]
-    exact hXiRight
-  obtain ⟨zc, hZcProperty, hZcApprox⟩ : ∃ zc : OnePoint (ZMod (P : ℕ)) → (w.core P).W'.M.F,
+    exact hFixedTermApprox
+  obtain ⟨zc, hZcAtResidues, hZcApprox⟩ : ∃ zc : OnePoint (ZMod (P : ℕ)) → (w.core P).W'.M.F,
       (∀ u, zc ((((ν u : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ)))) = σ' • (B u ⊞₂ fixedRemainder u)) ∧
-        zc OnePoint.infty = hi.toNNReal • (bi ⊞₂ fixedTerm) := by
-    refine ⟨fun v => if v = OnePoint.infty then hi.toNNReal • (bi ⊞₂ fixedTerm) else
+        zc OnePoint.infty = hi.toNNReal • (inftyConeSum ⊞₂ fixedTerm) := by
+    refine ⟨fun v => if v = OnePoint.infty then hi.toNNReal • (inftyConeSum ⊞₂ fixedTerm) else
       Function.extend (fun u : Fin k => (((ν u : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ))))
         (fun u => σ' • (B u ⊞₂ fixedRemainder u)) (fun _ => 0) v, fun u => ?_, ?_⟩
     · simp only [if_neg (OnePoint.coe_ne_infty _)]
@@ -109,12 +118,12 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
     intro v hWitness
     rw [residuePoints, Finset.mem_image] at hWitness
     obtain ⟨u, -, rfl⟩ := hWitness
-    exact ⟨fixedRemainder u, (hSpan2 u).1, by rw [hZcProperty u, hB u]⟩
+    exact ⟨fixedRemainder u, (hSpan2 u).1, by rw [hZcAtResidues u, hB u]⟩
   have hzI : ∃ ei' : (w.core P).W'.M.F, FixedByFiniteCoordStabilizer ei' ∧
       zc OnePoint.infty = hi.toNNReal • (coneSum Finset.univ (Sum.elim
         (fun π => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (prefixProfile sc.n fun _ => 1) (E (e.lo π)))
         (fun i => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (prefixProfile sc.n fun _ => 1) (E (e (Sum.inr i))))) ⊞₂ ei') :=
-    ⟨fixedTerm, hXiRight.1, by rw [hZcApprox, hBi]⟩
+    ⟨fixedTerm, hFixedTermApprox.1, by rw [hZcApprox, hBi]⟩
   have hs' : (((s : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ))) ∉ insert OnePoint.infty (residuePoints P ν) := by
     rw [Finset.mem_insert, not_or]
     refine ⟨OnePoint.coe_ne_infty _, ?_⟩
@@ -133,16 +142,16 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
     intro a b
     show dist a 0 ≤ dist b 0 + dist b a
     linarith [dist_triangle a b 0, dist_comm a b]
-  have hNormZcLe : ∀ v ∈ insert OnePoint.infty (residuePoints P ν), norm2 (zc v) ≤ coords4 + η + ((σ' : ℝ) + hi) * δ₁ := by
+  have hNormZcLe : ∀ v ∈ insert OnePoint.infty (residuePoints P ν), norm2 (zc v) ≤ normBound + η + ((σ' : ℝ) + hi) * δ₁ := by
     intro v hWitness
     rw [Finset.mem_insert] at hWitness
     rcases hWitness with rfl | hWitness
     · rw [hZcApprox, MetricCone.normOf_smul, hHiCoe]
-      have h1 := hDistTransfer jetFiltration2 _ hFixedApproxZero.2
-      have h3 := hNormLeNormAddDist (hi.toNNReal • jetFiltration2) (D.z (Fin.last k))
+      have h1 := hDistTransfer inftyElement _ hFixedApproxZero.2
+      have h3 := hNormLeNormAddDist (hi.toNNReal • inftyElement) (D.z (Fin.last k))
       rw [MetricCone.normOf_smul, hHiCoe] at h3
       have h4 := hNormDzLe (Fin.last k)
-      have h5 : hi * norm2 (bi ⊞₂ fixedTerm) ≤ hi * norm2 jetFiltration2 + hi * δ₁ := by
+      have h5 : hi * norm2 (inftyConeSum ⊞₂ fixedTerm) ≤ hi * norm2 inftyElement + hi * δ₁ := by
         rw [← mul_add]
         exact mul_le_mul_of_nonneg_left h1 hHiPos
       have h6 : 0 ≤ (σ' : ℝ) * δ₁ := by positivity
@@ -150,7 +159,7 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
       linarith [hLastDistLe]
     · rw [residuePoints, Finset.mem_image] at hWitness
       obtain ⟨u, -, rfl⟩ := hWitness
-      rw [hZcProperty u, MetricCone.normOf_smul]
+      rw [hZcAtResidues u, MetricCone.normOf_smul]
       have h1 := hDistTransfer (x u) _ (hFixedApprox u).2
       have h3 := hNormLeNormAddDist (σ' • x u) (D.z u.castSucc)
       rw [MetricCone.normOf_smul] at h3
@@ -161,7 +170,7 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
       have h6 : 0 ≤ hi * δ₁ := by positivity
       have h7 : ((σ' : ℝ) + hi) * δ₁ = σ' * δ₁ + hi * δ₁ := by ring
       linarith [hDz u]
-  have hwit := ZetaTheory.IsAdmissibleZeta.ProfileWindowEquivalence.layered_digit_sum_decomposition w sc e st hst hle hStepCompatibility lo hi hsupp hs1 hhi hlh σ' hσ1 hSigmaLeLo P hPrimeGeSeven
+  have hwit := ZetaTheory.IsAdmissibleZeta.ProfileWindowEquivalence.layered_digit_sum_decomposition w sc e st hst hle hInterlacedProfile lo hi hsupp hs1 hhi hlh σ' hσ1 hSigmaLeLo P hPrimeGeSeven
     E hE (residuePoints P ν) hInftyNotMem (by rw [hNcard]; exact hk) zc hExistsAtEachPoint hzI _ hs' hNormZcLe (by rw [hNcard]; exact hp)
     (by rw [hNcard]; exact hPLowerBound)
   rw [hNcard] at hwit
@@ -169,7 +178,7 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
       ((w.core P).shiftIncrement (zc ((((ν v : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ)))))) ≤
       η + ((σ' : ℝ) + hi) * δ₁ := by
     intro v
-    rw [hz v, hZcProperty v, Core.pushforward_smul]
+    rw [hz v, hZcAtResidues v, Core.pushforward_smul]
     have h1 := dist_triangle (w.A.restrictValue P (D.z v.castSucc)) (w.A.restrictValue P (σ' • x v))
       (σ' • (w.core P).shiftIncrement (B v ⊞₂ fixedRemainder v))
     rw [AuxiliaryTheory.ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul] at h1
@@ -181,10 +190,10 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
     linarith [hDz v]
   have hDistInftyLe : dist (z OnePoint.infty) ((w.core P).shiftIncrement (zc OnePoint.infty)) ≤ η + ((σ' : ℝ) + hi) * δ₁ := by
     rw [hzi, hZcApprox, Core.pushforward_smul]
-    have h1 := dist_triangle (w.A.restrictValue P (D.z (Fin.last k))) (w.A.restrictValue P (hi.toNNReal • jetFiltration2))
-      (hi.toNNReal • (w.core P).shiftIncrement (bi ⊞₂ fixedTerm))
+    have h1 := dist_triangle (w.A.restrictValue P (D.z (Fin.last k))) (w.A.restrictValue P (hi.toNNReal • inftyElement))
+      (hi.toNNReal • (w.core P).shiftIncrement (inftyConeSum ⊞₂ fixedTerm))
     rw [AuxiliaryTheory.ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, hHiCoe] at h1
-    have h2 := w.reduceFiltration_dist_le P (D.z (Fin.last k)) (hi.toNNReal • jetFiltration2)
+    have h2 := w.reduceFiltration_dist_le P (D.z (Fin.last k)) (hi.toNNReal • inftyElement)
     rw [AuxiliaryTheory.ArithmeticModel.reduce_smul] at h2
     have h3 := mul_le_mul_of_nonneg_left hFixedApproxZero.2 hHiPos
     have h4 : 0 ≤ (σ' : ℝ) * δ₁ := by positivity
@@ -193,11 +202,11 @@ theorem lifted_residue_fibre_gram_lower (w : ZeroEstimates.Setup2) (sc : Infinit
   have hfin := ZetaTheory.IsAdmissibleZeta.FiniteApproximation.lifted_fibre_gram_lower_of_approx w P ν s zc _ hwit z hDistZToLift hDistInftyLe (w.A.restrictValue P y) hy
   rw [AuxiliaryTheory.ArithmeticModel.norm_reduce] at hfin
   have hsum : ∑ v ∈ insert OnePoint.infty (residuePoints P ν), norm2 (zc v) ≤
-      (k + 1) * (coords4 + η + ((σ' : ℝ) + hi) * δ₁) := by
+      (k + 1) * (normBound + η + ((σ' : ℝ) + hi) * δ₁) := by
     calc ∑ v ∈ insert OnePoint.infty (residuePoints P ν), norm2 (zc v)
-        ≤ ∑ _v ∈ insert OnePoint.infty (residuePoints P ν), (coords4 + η + ((σ' : ℝ) + hi) * δ₁) :=
+        ≤ ∑ _v ∈ insert OnePoint.infty (residuePoints P ν), (normBound + η + ((σ' : ℝ) + hi) * δ₁) :=
           Finset.sum_le_sum hNormZcLe
-      _ = (k + 1) * (coords4 + η + ((σ' : ℝ) + hi) * δ₁) := by
+      _ = (k + 1) * (normBound + η + ((σ' : ℝ) + hi) * δ₁) := by
           rw [Finset.sum_const, Finset.card_insert_eq_ite, if_neg hInftyNotMem, hNcard, nsmul_eq_mul]
           push_cast
           ring
@@ -218,7 +227,7 @@ theorem shifted_approximant_fibre_gram_lower (hS : BandApproximantExists) (c₁ 
     ∀ (B' : SampleDomain → Box Q) (Z : SampleDomain → Box N), Uniform2 (pair2 B' Z) → ∀ s : ℤ, (|s| : ℝ) ≤ H → (∀ u, s ≠ ν u) →
     ∀ D : LocalModels.Data2 w.A.M (k + 1), (∀ u : Fin k, D.g u.castSucc = shear6 (ν u)) →
       D.g (Fin.last k) = LocalModels.chartMatrix OnePoint.infty →
-    ∀ η coords4 : ℝ, 0 ≤ η → η ≤ 5 * ((σ' : ℝ) + hi) → coords4 ≤ 10 * ((σ' : ℝ) + hi) * sc.T → (∀ u, norm2 (D.z u) ≤ coords4) →
+    ∀ η normBound : ℝ, 0 ≤ η → η ≤ 5 * ((σ' : ℝ) + hi) → normBound ≤ 10 * ((σ' : ℝ) + hi) * sc.T → (∀ u, norm2 (D.z u) ≤ normBound) →
       (∀ u : Fin k, dist (D.z u.castSucc) (σ' • (reweightedShearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν u) N).Y (pair2 B' Z)) ≤ η) →
       dist (D.z (Fin.last k)) (hi.toNNReal • partitionValue w.A.toEquivariantModel (restrictLower e Z) ⊞₂ hi.toNNReal • partitionValue w.A.toEquivariantModel (restrictLower e B')) ≤ η →
     sc.ω.ForMostGoodPrimes (2 * (sc.T ^ c₁)⁻¹) fun P => Function.Injective (fun v => (ν v : ZMod P)) ∧
@@ -227,25 +236,25 @@ theorem shifted_approximant_fibre_gram_lower (hS : BandApproximantExists) (c₁ 
         z OnePoint.infty = w.A.restrictValue P (D.z (Fin.last k)) →
         k * σ' * totalSelfEnergy sc.n st + hi * lowerTotalWeight e sc.n st - 2 * Fintype.card Pl -
             ((k + 1) * (η + ((σ' : ℝ) + hi) * (sc.T ^ c₁)⁻¹) * norm2 ((shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) s).Y (fun o => liftAdd (B' o) (Z o))) +
-              (sc.T ^ c₁)⁻¹ * ((k + 1) * (coords4 + η + ((σ' : ℝ) + hi) * (sc.T ^ c₁)⁻¹))) ≤
+              (sc.T ^ c₁)⁻¹ * ((k + 1) * (normBound + η + ((σ' : ℝ) + hi) * (sc.T ^ c₁)⁻¹))) ≤
           pairing2 (supportFiberLimit (P : ℕ) (insert OnePoint.infty (Finset.univ.image (intLiftPoints P ν))) z
             ((s : algClosureZMod P) : OnePoint (algClosureZMod P))) (w.A.restrictValue P ((shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) s).Y (fun o => liftAdd (B' o) (Z o)))) := by
-  obtain ⟨level, hL⟩ := ZetaTheory.IsAdmissibleZeta.FiberElementPrimeApprox.fiberElement_prime_approx_bound hS c₁
-  refine ⟨level + c₁ + 8, ?_⟩
-  intro c hc w sc g hBalance hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hLevelSet lo hi hsupp hhi hlh J k ν hNuInj hk hkLeTPow
-    hNuAbsLe2 σ' hσ1 hSigmaLeLo hKSigmaPrimeNonneg hΛ B' Z hNondegPair11 s hSLe5 hSNotNu D hGEq15 hTransferAux2 η coords4 hEtaLower5 hEtaEstimate hErrBound6 hNormDzLe hDz hLastDistLe
+  obtain ⟨approxLevel, hL⟩ := ZetaTheory.IsAdmissibleZeta.FiberElementPrimeApprox.fiberElement_prime_approx_bound hS c₁
+  refine ⟨approxLevel + c₁ + 8, ?_⟩
+  intro c hc w sc g hScaleConditions hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hLevelSet lo hi hsupp hhi hlh J k ν hNuInj hk hkLeTPow
+    hNuAbsLeH σ' hσ1 hSigmaLeLo hFourHiLeKSigmaPrime hΛ B' Z hUniformPair s hAbsSLeH hSNotNu D hDgCastSuccEqShear hTransferAux2 η normBound hEtaNonneg hEtaEstimate hErrBound6 hNormDzLe hDz hLastDistLe
   have hT := sc.hundred_le_T
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
   have hScaleBound := sc.threshold_le_half
-  have hOneLeSigmaPrime2 : (1 : ℝ) ≤ σ' := by exact_mod_cast hσ1
-  have hOneLeLo : (1 : ℝ) ≤ lo := hOneLeSigmaPrime2.trans hSigmaLeLo
+  have hOneLeSigmaPrime : (1 : ℝ) ≤ σ' := by exact_mod_cast hσ1
+  have hOneLeLo : (1 : ℝ) ≤ lo := hOneLeSigmaPrime.trans hSigmaLeLo
   have hHiPos : (0 : ℝ) ≤ hi := by linarith
   have hLeTOfLeRoot : ∀ x : ℝ, x ≤ sc.T ^ ((1 : ℝ) / 100) → x ≤ sc.T := fun x hx => by
     have := Real.rpow_le_rpow_of_exponent_le hOneLeT (show (1 : ℝ) / 100 ≤ 1 by norm_num)
     rw [Real.rpow_one] at this
     linarith
-  have hkLeT2 : (k : ℝ) ≤ sc.T := hLeTOfLeRoot _ hkLeTPow
-  have hUX : Uniform2 fun o => liftAdd (B' o) (Z o) := Uniform2.comp hNondegPair11 shiftAdd_isBalanced
+  have hkLeT : (k : ℝ) ≤ sc.T := hLeTOfLeRoot _ hkLeTPow
+  have hUX : Uniform2 fun o => liftAdd (B' o) (Z o) := Uniform2.comp hUniformPair shiftAdd_isBalanced
   have hTLeSigmaGT : sc.T ≤ (σ' : ℝ) * sc.G * sc.T := by
     have h1 : (1 : ℝ) ≤ (σ' : ℝ) * sc.G := by nlinarith
     nlinarith
@@ -253,14 +262,14 @@ theorem shifted_approximant_fibre_gram_lower (hS : BandApproximantExists) (c₁ 
     refine le_trans ?_ hΛ
     calc sc.T ^ (c₁ + 2) ≤ sc.T ^ c := pow_le_pow_right₀ hOneLeT (by omega)
       _ ≤ ((σ' : ℝ) * sc.G * sc.T) ^ c := pow_le_pow_left₀ (by linarith) hTLeSigmaGT c
-  have hNuAux := ZetaTheory.IsAdmissibleZeta.PrimeResidueSeparation.most_primes_injective_and_avoid sc.ω c₁ ν hNuInj s hSNotNu hT hkLeTPow hLevelSet.one_le_height_of_totalRadius_pos hLevelSet.hLogHLe2
-    hNuAbsLe2 hSLe5 hTPowLeLambda
-  have hLApplied := hL c (by omega) w sc g hBalance hG e st m l L q₀ N Q H hLevelSet J ν hkLeTPow hNuAbsLe2 s hSLe5 B' Z hNondegPair11
-  refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω hLApplied hNuAux) (two_mul _).symm.le ?_
-  rintro P hPIn ⟨hl, hinj, hPCondition⟩
-  refine ⟨hinj, hPCondition, fun z hz hzi => ?_⟩
+  have hMostPrimesNuSep := ZetaTheory.IsAdmissibleZeta.PrimeResidueSeparation.most_primes_injective_and_avoid sc.ω c₁ ν hNuInj s hSNotNu hT hkLeTPow hLevelSet.one_le_height_of_totalRadius_pos hLevelSet.hLogHLe2
+    hNuAbsLeH hAbsSLeH hTPowLeLambda
+  have hLApplied := hL c (by omega) w sc g hScaleConditions hG e st m l L q₀ N Q H hLevelSet J ν hkLeTPow hNuAbsLeH s hAbsSLeH B' Z hUniformPair
+  refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω hLApplied hMostPrimesNuSep) (two_mul _).symm.le ?_
+  rintro P hPIn ⟨hl, hinj, hNuNeSModP⟩
+  refine ⟨hinj, hNuNeSModP, fun z hz hzi => ?_⟩
   haveI : Fact (P : ℕ).Prime := ⟨P.prop⟩
-  obtain ⟨-, -, hBalanceBound, hBalanceAux, -, -, -, hBalanceLast⟩ := id hBalance.2
+  obtain ⟨-, -, hBalanceBound, hBalanceAux, -, -, -, hBalanceLast⟩ := id hScaleConditions.2
   have hOneLeBeta : 1 ≤ g.β := (one_le_pow₀ hOneLeT).trans hBalanceBound
   have hOneLeBetaT : 1 ≤ g.β * sc.T := one_le_mul_of_one_le_of_one_le hOneLeBeta hOneLeT
   have hPBounds := sc.bounded2 P hPIn
@@ -275,7 +284,7 @@ theorem shifted_approximant_fibre_gram_lower (hS : BandApproximantExists) (c₁ 
   have hδ₁ : (sc.T ^ c₁)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT)
   have hInvTPowNonneg : 0 ≤ (sc.T ^ c₁)⁻¹ := by positivity
   obtain ⟨hp, hPLowerBound⟩ := ZetaTheory.IsAdmissibleZeta.LargePrimeThresholds.scale_error_bounds_le_prime (c := c) (n := sc.n) (k := k) (p := ((P : ℕ) : ℝ)) (by omega) hT hScaleBound
-    hOneLeSigmaPrime2 sc.n_le_T2 hkLeT2 hHiPos hKSigmaPrimeNonneg hErrBound6 hEtaEstimate hδ₁ hΛ sc.Lambda_le_Y_sq hYNonneg (hBalanceLast.trans (mul_le_mul_of_nonneg_left hPBounds.1 (by norm_num)))
+    hOneLeSigmaPrime sc.n_le_T2 hkLeT hHiPos hFourHiLeKSigmaPrime hErrBound6 hEtaEstimate hδ₁ hΛ sc.Lambda_le_Y_sq hYNonneg (hBalanceLast.trans (mul_le_mul_of_nonneg_left hPBounds.1 (by norm_num)))
   have hq : ∀ α, (Fintype.card σ : ℝ) * (10 * sc.Y ^ sc.n / Q α) ≤ sc.τ / 4 := by
     intro α
     have hQ := hLevelSet.alphaBound2 α
@@ -283,7 +292,7 @@ theorem shifted_approximant_fibre_gram_lower (hS : BandApproximantExists) (c₁ 
     have hYPowNonneg : 0 ≤ sc.Y ^ sc.n := pow_nonneg hYNonneg _
     have hQPos : (0 : ℝ) < Q α := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne _))
     have hcard : (Fintype.card σ : ℝ) ≤ sc.T := hLeTOfLeRoot _ hLevelSet.card_le
-    have hτ : g.β⁻¹ ≤ sc.τ := hBalance.1.2
+    have hτ : g.β⁻¹ ≤ sc.τ := hScaleConditions.1.2
     have hBetaPos : (0 : ℝ) < g.β := by linarith
     have h1 : 10 * sc.Y ^ sc.n / Q α ≤ 10 / (g.β * sc.T) ^ 2 := by
       rw [div_le_div_iff₀ hQPos (by positivity)]
@@ -314,20 +323,20 @@ theorem shifted_approximant_fibre_gram_lower (hS : BandApproximantExists) (c₁ 
         | simp [Matrix.one_apply, pr]
     rw [h0]
     exact div_nonneg sc.tauPos.le (by norm_num)
-  obtain ⟨E, hEProperty, hEBound, -⟩ := ZetaTheory.SelectedCoordinatePairs.PrimeReductionTransfer.exists_matrix_compatible_residues (1 : Matrix σ σ ℤ) hPIn
+  obtain ⟨E, hEUniform, hEBound, -⟩ := ZetaTheory.SelectedCoordinatePairs.PrimeReductionTransfer.exists_matrix_compatible_residues (1 : Matrix σ σ ℤ) hPIn
     (X := fun α o => liftAdd (B' o) (Z o) α) (X' := fun α o => liftAdd (B' o) (Z o) α) hUX hCoordNeBound hq
   have hTauCondition : Bounds5 sc.τ E (fun α => lift2 fun o => liftAdd (B' o) (Z o) α) :=
-    ⟨hEProperty, fun α => (hEBound α).trans (by linarith [sc.tauPos])⟩
-  obtain ⟨hxl, hIntervalAux, hLastCondition⟩ := hl hPrimeGeSeven E hTauCondition
+    ⟨hEUniform, fun α => (hEBound α).trans (by linarith [sc.tauPos])⟩
+  obtain ⟨hxl, hIntervalAux, hYApproxDistLe⟩ := hl hPrimeGeSeven E hTauCondition
   have hLastDistBound : dist (D.z (Fin.last k)) (hi.toNNReal • (partitionValue w.A.toEquivariantModel (restrictLower e Z) ⊞₂
       partitionValue w.A.toEquivariantModel (restrictLower e B'))) ≤ η := by
     rw [MetricCone.smul_box]
     exact hLastDistLe
-  exact lifted_residue_fibre_gram_lower w sc e st (fun α => (J α).toBoundedStep) hLevelSet.le_one hLevelSet.importedPlaneHeightTheorem lo hi hsupp
-    (fun α j μ h => ((J α).supp j μ h).1) hhi hlh σ' hσ1 hSigmaLeLo P hPrimeGeSeven E hEProperty hk ν hinj s hPCondition
+  exact lifted_residue_fibre_gram_lower w sc e st (fun α => (J α).toBoundedStep) hLevelSet.le_one hLevelSet.interlacedProfile lo hi hsupp
+    (fun α j μ h => ((J α).supp j μ h).1) hhi hlh σ' hσ1 hSigmaLeLo P hPrimeGeSeven E hEUniform hk ν hinj s hNuNeSModP
     (fun u => (reweightedShearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν u) N).Y (pair2 B' Z))
     (partitionValue w.A.toEquivariantModel (restrictLower e Z) ⊞₂ partitionValue w.A.toEquivariantModel (restrictLower e B'))
-    ((shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) s).Y (fun o => liftAdd (B' o) (Z o))) hInvTPowNonneg hxl hIntervalAux hLastCondition D hNormDzLe hDz
+    ((shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) s).Y (fun o => liftAdd (B' o) (Z o))) hInvTPowNonneg hxl hIntervalAux hYApproxDistLe D hNormDzLe hDz
     hLastDistBound hp hPLowerBound z hz hzi
 
 end ZetaTheory.IsAdmissibleZeta.LiftedResidueFibreBounds

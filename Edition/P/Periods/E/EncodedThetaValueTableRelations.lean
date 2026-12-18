@@ -8,7 +8,7 @@ import P.AdditionalResults.T.ThetaRelationsUnderFieldEmbeddings
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois diagonalEqualizer.K
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois diagonalEqualizer.K
 
 def firstTorsionDigit (s g L i : ℕ) : ℕ := L / s ^ g / s ^ i % s
 
@@ -44,7 +44,7 @@ theorem table_relation_iff_theta_value [NeZero M] (hM : N ∣ M) {Ω : Matrix (F
     (hCoordEq27 : ∀ r : LayeredIndex (Fin g) M, thetaNullValue M Ω r = W (encodeTorsionDigits (N * M) g (firstTorsionDigit M g (torsionPairIndex r))
       (secondTorsionDigit M g (torsionPairIndex r))) 0) (l : LayeredIndex (Fin g) (N * M)) (b : LayeredIndex (Fin g) N) :
     ThetaTableEntryRelation g N M (ex (1 / M ^ 2)) W (torsionPairIndex l) (torsionPairIndex b) ↔
-      trivialAbelianVariety N Ω (torsion_of_smooth_case M (up l)) b = W (torsionPairIndex l) (torsionPairIndex b) := by
+      trivialAbelianVariety N Ω (scaledShiftPoint M (up l)) b = W (torsionPairIndex l) (torsionPairIndex b) := by
   obtain ⟨j, hj⟩ := hM
   have N₀ : N ≠ 0 := left_ne_zero_of_mul (hj ▸ NeZero.ne M)
   have N₁ : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 N₀
@@ -63,7 +63,7 @@ theorem table_relation_iff_theta_value [NeZero M] (hM : N ∣ M) {Ω : Matrix (F
     rw [hRatioEq, Int.cast_natCast, Int.cast_natCast]
     field_simp
     linarith
-  have e : torsion_of_smooth_case M (up l) + point2 b = point2 r + localShiftPoint q := Prod.ext (funext fun i => one _ _) (funext fun i => one _ _)
+  have e : scaledShiftPoint M (up l) + point2 b = point2 r + localShiftPoint q := Prod.ext (funext fun i => one _ _) (funext fun i => one _ _)
   have power (n : ℕ) (t : ℂ) : ex t ^ n = ex (n * t) := by rw [ex, ex, ← Complex.exp_nat_mul, mul_left_comm]
   have col := hCoordEq27 r
   simp only [encodeTorsionDigits, sum_map_range_eq_sum_fin2, torsion_pair_index_digits] at col
@@ -74,7 +74,7 @@ theorem table_relation_iff_theta_value [NeZero M] (hM : N ∣ M) {Ω : Matrix (F
   rw [div_eq_iff (pow_ne_zero _ (ex_ne_zero2 _)), theta_const_eq_translate h, translateWitt, e, theta_lattice_shift h, ← ex_intCast, ← ex_add, ← mul_assoc,
     ← ex_add, mul_right_comm, power, power, ← ex_add, thetaNullValue]
   congr 2
-  simp only [sym, dotProduct, point2, hRatioEq, torsion_of_smooth_case, localShiftPoint, up, q, r, Fin.val_ofNat, Prod.smul_fst, Prod.smul_snd,
+  simp only [sym, dotProduct, point2, hRatioEq, scaledShiftPoint, localShiftPoint, up, q, r, Fin.val_ofNat, Prod.smul_fst, Prod.smul_snd,
     Pi.smul_apply, smul_eq_mul, Int.cast_natCast, Nat.cast_sum, Int.cast_sum, Int.cast_mul, Complex.ofReal_sub,
     Complex.ofReal_sum, Complex.ofReal_one, one_mul, Finset.sum_mul, ← Finset.sum_add_distrib,
     ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
@@ -132,7 +132,7 @@ theorem exists_computable_theta_table_bounds : ∃ D T : ℕ → ℕ, Computable
       rw [theta_const_eq_translate h, translateWitt, show point2 (0 : LayeredIndex (Fin g) N) = 0 by ext <;> simp [point2], ← encode_digits_eq_torsion_pair_index (s := N * M)
         (fun i => (r.1 i).castLE le, fun i => (r.2 i).castLE le) (torsion_pair_index_digits r),
         ← encode_digits_eq_torsion_pair_index (f := 0) (f' := 0) 0 (by simp)] at this
-      refine (congrArg (thetaChar Ω) (torsionPoint_eq_inv_smul r)).trans (.trans (b := thetaChar Ω (torsion_of_smooth_case M (up (m := N * M)
+      refine (congrArg (thetaChar Ω) (torsionPoint_eq_inv_smul r)).trans (.trans (b := thetaChar Ω (scaledShiftPoint M (up (m := N * M)
         (fun i => (r.1 i).castLE le, fun i => (r.2 i).castLE le)))) rfl ?_)
       simpa [sym, encodeTorsionDigits, ex] using this
     have v (r : LayeredIndex (Fin g) M) : thetaChar Ω (Torsion5.withTensor (Torsion5.hpq2 r)) = κ * e (y (clampIndex g M r)) := by

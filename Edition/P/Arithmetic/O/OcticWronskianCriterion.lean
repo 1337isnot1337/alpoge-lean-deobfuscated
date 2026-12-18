@@ -125,17 +125,17 @@ theorem square_interp_bounds_of_z_max {u : Valuation F Γ} (hu : IsGeometricValu
   obtain ⟨y', rfl⟩ : ∃ y', y = z * y' := ⟨y / z, by field_simp⟩
   have hx1 : u x' ≤ 1 := le_one_of_mul_le_left2 huzNe (by rw [← map_mul]; exact hxz)
   have hy1 : u y' ≤ 1 := le_one_of_mul_le_left2 huzNe (by rw [← map_mul]; exact hyz)
-  have f670928 : scaledWronskianQuotient D γ (z * x') (z * y') z = scaledWronskianQuotient D γ x' y' 1 / z ^ 5 := by
+  have hQuotientRescale : scaledWronskianQuotient D γ (z * x') (z * y') z = scaledWronskianQuotient D γ x' y' 1 / z ^ 5 := by
     rw [← square_interp_scale D γ hz, mul_one]
   have hp := scaled_wronskian_quotient_one_le_one D hu hreg hγ hx1 hy1
   have hScale : ∀ a c : F, a / z ^ 5 * (z * c) ^ 5 = a * c ^ 5 := by
     intro a c; rw [mul_pow]; field_simp
   refine ⟨?_, ?_, ?_⟩
-  · rw [f670928, hScale, map_mul, map_pow]
+  · rw [hQuotientRescale, hScale, map_mul, map_pow]
     exact mul_le_one' hp (pow_le_one' hx1 _)
-  · rw [f670928, hScale, map_mul, map_pow]
+  · rw [hQuotientRescale, hScale, map_mul, map_pow]
     exact mul_le_one' hp (pow_le_one' hy1 _)
-  · rw [f670928, div_mul_cancel₀ _ (pow_ne_zero _ hz)]
+  · rw [hQuotientRescale, div_mul_cancel₀ _ (pow_ne_zero _ hz)]
     exact hp
 
 theorem square_interp_bounds_of_octic [CharZero K] {u : Valuation F Γ} (hu : IsGeometricValuation K u)
@@ -517,7 +517,7 @@ theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
   refine ⟨hDigitCombo, ?_, ?_⟩
   · intro u hu i j hij
     obtain ⟨m, hm⟩ := hmax u
-    have hnA : n746359 u a = u (a m) :=
+    have hnA : supCoordValuation u a = u (a m) :=
       le_antisymm (Finset.sup_le fun i _ => hm i) (Finset.le_sup (f := fun i => u (a i))
         (Finset.mem_univ m))
     rw [hnA]

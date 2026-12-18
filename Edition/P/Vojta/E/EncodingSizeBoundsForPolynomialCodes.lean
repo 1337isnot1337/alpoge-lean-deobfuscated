@@ -25,7 +25,7 @@ theorem length_le_and_encode_mem_lt {β : Type} [Encodable β] (l : List β) :
     · have := Nat.left_le_pair (encode b) (encode l); omega
     · have := ih.2 b hb; omega
 
-theorem length_and_indices_bounded_by_encode (c : SearchProcedure2) : c.length ≤ encode c ∧ ∀ m ∈ c, m.2.length ≤ encode c ∧ ∀ i ∈ m.2, i < encode c := by
+theorem length_and_indices_bounded_by_encode (c : SignedPolynomialCode) : c.length ≤ encode c ∧ ∀ m ∈ c, m.2.length ≤ encode c ∧ ∀ i ∈ m.2, i < encode c := by
   refine ⟨(length_le_and_encode_mem_lt c).1, fun m hm => ?_⟩
   have h1 := (length_le_and_encode_mem_lt c).2 m hm
   have h2 : encode m.2 ≤ encode m := by
@@ -71,9 +71,9 @@ theorem encode_list_le_tower {β : Type} [Encodable β] (b : ℕ) (l : List β) 
     rw [sq] at h3
     omega
 
-theorem val_congr {R : Type} [CommRing R] (c : SearchProcedure2) (x x' : ℕ → R) (h : ∀ m ∈ c, ∀ i ∈ m.2, x i = x' i) :
+theorem val_congr {R : Type} [CommRing R] (c : SignedPolynomialCode) (x x' : ℕ → R) (h : ∀ m ∈ c, ∀ i ∈ m.2, x i = x' i) :
     c.val x = c.val x' := by
-  unfold SearchProcedure2.val
+  unfold SignedPolynomialCode.val
   congr 1
   refine List.map_congr_left fun m hm => ?_
   rw [List.map_congr_left (h m hm)]
@@ -131,14 +131,14 @@ theorem signed_prod_degree_and_coeff_norm_bounds {V : Type} (s : Bool) (L : List
           rw [neg_one_mul, map_neg]
         simpa [this] using coeff_norm_monomial_le6 d (-1)
 
-theorem val_degree_and_coeffAbsSum_le {V : Type} (c : SearchProcedure2) (y : ℕ → MvPolynomial V ℤ) (hy : ∀ i, y i = 0 ∨ ∃ t, y i = X t)
+theorem val_degree_and_coeffAbsSum_le {V : Type} (c : SignedPolynomialCode) (y : ℕ → MvPolynomial V ℤ) (hy : ∀ i, y i = 0 ∨ ∃ t, y i = X t)
     (B : ℕ) (hB : ∀ m ∈ c, m.2.length ≤ B) : (c.val y).totalDegree ≤ B ∧ coeffNorm13 (c.val y) ≤ c.length := by
   induction c with
-  | nil => simp [SearchProcedure2.val, coeffNorm13]
+  | nil => simp [SignedPolynomialCode.val, coeffNorm13]
   | cons m c ih =>
     have ih := ih fun m' hm' => hB m' (List.mem_cons_of_mem _ hm')
-    have hValCons : SearchProcedure2.val y (m :: c) = (if m.1 then -1 else 1) * (m.2.map y).prod + SearchProcedure2.val y c := by
-      simp only [SearchProcedure2.val, List.map_cons, List.sum_cons]
+    have hValCons : SignedPolynomialCode.val y (m :: c) = (if m.1 then -1 else 1) * (m.2.map y).prod + SignedPolynomialCode.val y c := by
+      simp only [SignedPolynomialCode.val, List.map_cons, List.sum_cons]
     rw [hValCons]
     obtain ⟨t1, t2⟩ := signed_prod_degree_and_coeff_norm_bounds m.1 (m.2.map y) (by
       simp only [List.mem_map]

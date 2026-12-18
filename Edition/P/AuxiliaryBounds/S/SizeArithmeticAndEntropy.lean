@@ -145,7 +145,7 @@ theorem binEntropy_le_sqrt {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
   linarith
 
 theorem four_mul_error_le_inv {T τ τ' : ℝ} {c₁ : ℕ} (hT : 100 ≤ T) (h0 : 0 ≤ τ) (hτ : τ ≤ τ')
-    (hτ' : τ' = (T ^ (4 * c₁ + 4))⁻¹) : 4 * conditionalEntropy_le_error_bound (τ + τ') T ≤ (T ^ c₁)⁻¹ / 4 := by
+    (hτ' : τ' = (T ^ (4 * c₁ + 4))⁻¹) : 4 * entropyScale (τ + τ') T ≤ (T ^ c₁)⁻¹ / 4 := by
   have hTPos4 : 0 < T := by linarith
   set t := T⁻¹ with ht
   have hInvTPos : 0 < t := inv_pos.2 hTPos4
@@ -187,8 +187,8 @@ theorem four_mul_error_le_inv {T τ τ' : ℝ} {c₁ : ℕ} (hT : 100 ≤ T) (h0
   have hEntropyAddXTLe : Real.binEntropy x + x * T ≤ (s / 16) ^ 2 := by
     have hDivSixteenSqEq : (s / 16) ^ 2 = s ^ 2 / 256 := by ring
     rw [hDivSixteenSqEq]; linarith
-  have hf : conditionalEntropy_le_error_bound x T ≤ s / 16 := by
-    unfold conditionalEntropy_le_error_bound
+  have hf : entropyScale x T ≤ s / 16 := by
+    unfold entropyScale
     rw [show s / 16 = Real.sqrt ((s / 16) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
     exact Real.sqrt_le_sqrt hEntropyAddXTLe
   linarith

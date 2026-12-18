@@ -13,10 +13,10 @@ import P.Auxiliary.E.EquivariantFiltrationModelErgodicity
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.HasLabelSymmetry
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
 
 theorem filtration_map_comp {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht : f ⊤ = ⊤)
-    {φ : ℝ → ℝ} (h : Filtration2.FrobeniusData φ) (hc : Continuous φ) (x : Filtration2 L) :
+    {φ : ℝ → ℝ} (h : Filtration2.MonotoneWithLinearGrowth φ) (hc : Continuous φ) (x : Filtration2 L) :
     Filtration2.map2 f hWitness ht (Filtration2.comp φ h x) = Filtration2.comp φ h (Filtration2.map2 f hWitness ht x) := by
   ext a
   rw [Filtration2.step_map]
@@ -76,12 +76,12 @@ theorem near_fixed_pair_reduction : NearFixedPairReduction := by
     obtain ⟨u, hu, d1⟩ := hw P hP hP1 E hE
     obtain ⟨u', hu', d2⟩ := hw' P hP hP2 E hE
     refine ⟨u ⊞₂ u', fun g hg => ?_, ?_⟩
-    · show (A.res P).modularAction g (u ⊞₂ u') = u ⊞₂ u'
+    · show (A.res P).actOn g (u ⊞₂ u') = u ⊞₂ u'
       rw [EquivariantModel.actOn_add]
       exact congrArg₂ (· ⊞₂ ·) (hu g hg) (hu' g hg)
     · have t := (hc P hP hRemainingSpec).2.1
-      have hConeMetricBound := AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u u'
-      have degree_blockSum_ge := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ u')
+      have hConeMetricBound := AuxiliaryTheory.MetricCone.dist_box_le_add_dist (A.reduceFiltration P y) (A.reduceFiltration P y') u u'
+      have degree_blockSum_ge := dist_triangle (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') (u ⊞₂ u')
       linarith
 
 theorem near_fixed_smul_reduction : NearFixedSmulReduction := by
@@ -90,7 +90,7 @@ theorem near_fixed_smul_reduction : NearFixedSmulReduction := by
   refine ⟨B, hB, fun P hP hNotMem97 E hE => ?_⟩
   obtain ⟨u, hu, d1⟩ := hw P hP hNotMem97 E hE
   refine ⟨ξ • u, fun g hg => ?_, ?_⟩
-  · show (A.res P).modularAction g (ξ • u) = ξ • u
+  · show (A.res P).actOn g (ξ • u) = ξ • u
     rw [EquivariantModel.actOn_smul]
     exact congrArg (ξ • ·) (hu g hg)
   · rw [ArithmeticModel.reduce_smul, AuxiliaryTheory.MetricCone.dist_smul_smul]
@@ -102,9 +102,9 @@ theorem near_fixed_of_dist_reduction : NearFixedOfDistReduction := by
   refine ⟨B, hB, fun P hP hNotMem97 E hE => ?_⟩
   obtain ⟨u, hu, d1⟩ := hw P hP hNotMem97 E hE
   refine ⟨u, hu, ?_⟩
-  have hReduceDistLe : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
+  have hReduceDistLe : dist (A.reduceFiltration P y') (A.reduceFiltration P y) ≤ dist y' y := by
     simpa using (AuxiliaryTheory.ArithmeticModel.lipschitz_reduce (A := A) P).dist_le_mul y' y
-  have degree_blockSum_ge := dist_triangle (A.restrictValue P y') (A.restrictValue P y) u
+  have degree_blockSum_ge := dist_triangle (A.reduceFiltration P y') (A.reduceFiltration P y) u
   linarith
 
 theorem near_fixed_comp_reduction : NearFixedCompReduction := by
@@ -117,7 +117,7 @@ theorem near_fixed_comp_reduction : NearFixedCompReduction := by
         (A.res P).M.Sub Unit →o (A.res P).M.Sub Unit) ((A.res P).hActDim g Unit)
         (((A.res P).act.hom g).app Unit).map_top' hφ hL.continuous u
     exact e0.trans (congrArg (Filtration2.comp φ hφ) (hu g hg))
-  · have e1 : A.restrictValue P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.restrictValue P y) :=
+  · have e1 : A.reduceFiltration P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.reduceFiltration P y) :=
       filtration_map_comp (A.red P (ι := Unit)) (A.dim_red P) (A.reduction_top P) hφ hL.continuous y
     rw [e1]
     refine ((Filtration2.lipschitz_comp hφ hL).dist_le_mul _ _).trans ?_

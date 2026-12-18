@@ -9,7 +9,7 @@ public import P.Arithmetic.R.RegularDifferentialTraceStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 open nonZeroDivisors
 
@@ -66,4 +66,4 @@ theorem ramification_power_not_dvd_different : DifferentExponentLtRamification :
       ← map_one (algebraMap (A ⧸ p) (B ⧸ P ^ e)), Algebra.trace_algebraMap, nsmul_one]
     exact Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

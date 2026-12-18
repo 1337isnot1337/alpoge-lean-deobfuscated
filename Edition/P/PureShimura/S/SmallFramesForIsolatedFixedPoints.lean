@@ -59,7 +59,7 @@ namespace PureShimura2.GeometricPointStabilizers.FixedPointFrames
 open Matrix PureShimura2.L
 open heightSubmodule.E (PolynomiallyBounded2)
 open Transfer4 (queryKey)
-theorem exists_integral_vector_bound {scale27 : ℕ} {D : Datum2} (hDist7 : PureShimuraBounds2.EffectiveStabilizerBounds.hzPrimeBound D scale27) (tensor2 : PureShimuraBounds2.EffectiveStabilizerBounds.TwistedTorsionFiberOfHeightBounds) {C : ℝ} (_ : ⌈C⌉₊ ≤ scale27) (c : ℝ) : ∃ b ≤ PureShimuraBounds2.A 30 scale27, ∀ P,
+theorem exists_integral_vector_bound {scale27 : ℕ} {D : Datum2} (hDist7 : PureShimuraBounds2.EffectiveStabilizerBounds.hzPrimeBound D scale27) (tensor2 : PureShimuraBounds2.EffectiveStabilizerBounds.AuxiliaryDimensionWitnessBound) {C : ℝ} (_ : ⌈C⌉₊ ≤ scale27) (c : ℝ) : ∃ b ≤ PureShimuraBounds2.A 30 scale27, ∀ P,
     PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartPairWitness D P P c C → ∀ x (δ δ' : SquareMatrix D.n ℚ) (N : ℕ) A B, D.IntegralChangeOfBasis P c x →
     x ∈ D.X → D.Hom D δ → δ * δ' = 1 → 0 < N → queryKey A = (N : ℚ) • δ → queryKey B = (N : ℚ) • δ' → (∀ y ∈ D.X, realMatrix δ *ᵥ y = y ↔ y = x) →
     ∃ t : Vec2 D.n ℤ, E.RationalSlTwoFrame D ⊤ t x ∧ |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ (((N + 2) ^ b : ℕ) : ℤ) := by
@@ -115,8 +115,8 @@ theorem exists_integral_vector_bound {scale27 : ℕ} {D : Datum2} (hDist7 : Pure
     (Finset.sum_le_sum fun j _ => ?_))
   rw [mul_left_comm, abs_mul, abs_mul, sq]
   exact mul_le_mul_of_nonneg_left (mul_le_mul (s i) (s j) (abs_nonneg _) ((abs_nonneg _).trans (s i))) (abs_nonneg _)
-theorem exists_bound7 {scale27 : ℕ} {D : Datum2} (hDist7 : PureShimuraBounds2.EffectiveStabilizerBounds.hzPrimeBound D scale27) (tensor2 : PureShimuraBounds2.EffectiveStabilizerBounds.TwistedTorsionFiberOfHeightBounds) :
-    ∃ b ≤ PureShimuraBounds2.A 30 scale27, PureShimuraBounds2.Setup6.rowSchedule (fun h : IsolatedFixedPointHeightBound ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2) b := by
+theorem exists_bound7 {scale27 : ℕ} {D : Datum2} (hDist7 : PureShimuraBounds2.EffectiveStabilizerBounds.hzPrimeBound D scale27) (tensor2 : PureShimuraBounds2.EffectiveStabilizerBounds.AuxiliaryDimensionWitnessBound) :
+    ∃ b ≤ PureShimuraBounds2.A 30 scale27, PureShimuraBounds2.Setup6.rowSchedule (fun h : IsolatedFixedPointHeightBound ∧ SubdataAndModularForms.hasBoundedRepresentationData D => h.1 D h.2) b := by
   obtain ⟨c, PP, hParameterCondition, -, -, C, hCSpec, bs⟩ := PureShimuraBounds2.EffectiveStabilizerBounds.B.reduce2 hDist7.red
   obtain ⟨b, shiftedVertexProduct, hb⟩ := exists_integral_vector_bound hDist7 tensor2 hCSpec c
   refine ⟨b, shiftedVertexProduct, fun x δ N h ⟨hPos13, d, A, B, a, a'⟩ m f => ?_⟩
@@ -149,7 +149,7 @@ theorem exists_bound7 {scale27 : ℕ} {D : Datum2} (hDist7 : PureShimuraBounds2.
 end PureShimura2.GeometricPointStabilizers.FixedPointFrames
 namespace PureShimura2.GeometricPointStabilizers
 open Matrix
-theorem linear_descent_of_trivial_torsion_fiber3 (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.LinearDescentOfTrivialTorsionFiber S := by
+theorem linear_descent_of_trivial_torsion_fiber3 (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.FirstJointWitnessFromStabilizerAndSupport S := by
   rintro tensor2 D scale27 hDist7 ⟨c, _, hc⟩ pt
   have hLamLarge := hDist7.hundred_le_lam
   have : scale27 ≤ scale27 := le_rfl

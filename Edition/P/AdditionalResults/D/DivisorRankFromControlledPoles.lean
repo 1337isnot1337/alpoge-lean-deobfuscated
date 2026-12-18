@@ -7,7 +7,7 @@ import P.AdditionalResults.C.CurveHeightAndSpecializationInputs
 set_option autoImplicit false
 noncomputable section
 namespace PartialHomomorphisms.DivisorRankLowerBound
-open IntermediateField E291425
+open IntermediateField ArithmeticBackground
 variable {k E : Type} [Field k] [Field E] [Algebra k E]
 def divisorSpace (A : IndexSet k E → ℤ) : Submodule k E where
   carrier := {f | ∀ v : IndexSet k E, v.OrderGE f (-A v)}
@@ -41,7 +41,7 @@ theorem sum_le_divisor_rank_of_pole_bounds {t : E} (ht : Transcendental k t) {n 
   exact (c.symm.trans ((Cardinal.mk_range_eq _ i.injective).symm.trans (rank_span i).symm)).trans_le
     (Submodule.rank_mono (Submodule.span_le.2 (Set.range_subset_iff.2 fun s => scale2 (l s.1) (q s))))
 variable [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k E]
-theorem exists_power_series_correction (A A' : IndexSet k E → ℤ) (w : IndexSet k E) (h : ∀ v ≠ w, A' v = A v) (e : A' w = A w + 1) : divisorRank A' ≤ divisorRank A + 1 := by
+theorem divisorRank_le_add_one_of_eq_add_one (A A' : IndexSet k E → ℤ) (w : IndexSet k E) (h : ∀ v ≠ w, A' v = A v) (e : A' w = A w + 1) : divisorRank A' ≤ divisorRank A + 1 := by
   by_cases c : divisorSpace A' ≤ divisorSpace A
   · exact (Submodule.rank_mono c).trans le_self_add
   obtain ⟨g, g1, g2⟩ := SetLike.not_le_iff_exists.1 c
@@ -74,7 +74,7 @@ theorem divisor_rank_add_le_rank_add_degree (B : IndexSet k E →₀ ℕ) : ∀ 
     | zero => simp
     | succ n ih =>
       rw [Nat.cast_succ, ← add_assoc]
-      exact (exists_power_series_correction _ _ w (fun v q => by simp [q.symm]) (by simp [add_assoc])).trans (add_le_add ih le_rfl)
+      exact (divisorRank_le_add_one_of_eq_add_one _ _ w (fun v q => by simp [q.symm]) (by simp [add_assoc])).trans (add_le_add ih le_rfl)
 theorem exists_nonzero_vanishing_away_from_poles {t : E} (ht : Transcendental k t) (D : IndexSet k E →₀ ℕ) : ∃ h : E, h ≠ 0 ∧ ∀ v : IndexSet k E, v.OrderGE t 0 → v.OrderGE h (D v) := by
   classical
   induction D using Finsupp.induction_linear with
@@ -86,7 +86,7 @@ theorem exists_nonzero_vanishing_away_from_poles {t : E} (ht : Transcendental k 
   | single w n =>
     by_cases q : w.OrderGE t 0
     · obtain ⟨c, hc⟩ := w.exists_const_order_sub_ge_one q
-      refine ⟨(t - algebraMap k E c) ^ n, pow_ne_zero _ (sub_ne_zero.2 (E291425.transcendental_iff_ne_algebra_map.1 ht c)), fun v u => ?_⟩
+      refine ⟨(t - algebraMap k E c) ^ n, pow_ne_zero _ (sub_ne_zero.2 (ArithmeticBackground.transcendental_iff_ne_algebra_map.1 ht c)), fun v u => ?_⟩
       by_cases e : w = v
       · subst e
         exact (hc.pow n).mono (by simp)

@@ -1,7 +1,5 @@
 /- Reading edition
-Shows relative heights are at least one when some coordinate equals one, derives
-nonnegativity of heights and the discriminant logarithm, and that nonzero integer vectors
-have height at least one.
+Shows relativeMultiplicativeHeight x is at least one when a coordinate of x equals one. It also proves formHeight2 is nonnegative, the logarithm of the absolute discriminant is nonnegative, and intSupNorm is at least one for a nonzero integer vector. These bounds are bundled in height_basic_bounds. Warning: one_le_relative_log_height_of_apply_eq_one bounds relativeMultiplicativeHeight, not a logarithmic height. Warning: one_le_intHeight_of_ne_zero bounds intSupNorm, not a separate integer height.
 -/
 
 module

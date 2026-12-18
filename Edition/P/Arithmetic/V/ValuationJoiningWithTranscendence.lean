@@ -21,7 +21,7 @@ theorem valuation_comparison_of_join (h : HypWithResidueLevel) : ValuationMember
   · exact comp ⟨U, hU, f, mv⟩ mv hs
   obtain ⟨-, -, -, hb, hQ⟩ := h.basic K L W hW
   have lw := h.valuationBounds K L W hW f hF
-  have mem : ∀ U' : ValuationSubring L, LiesOver3 W U' → compare_of_coordinate_dependence W f U' = compare_of_coordinate_dependence W f U → ∀ x ∈ s, x ∈ U' := by
+  have mem : ∀ U' : ValuationSubring L, LiesOver3 W U' → localizedCoordinateSubring W f U' = localizedCoordinateSubring W f U → ∀ x ∈ s, x ∈ U' := by
     intro U' hU' e x hx
     by_cases hNotAlgebraic2 : Transcendental K x
     · refine (lw U' hU').2.2.1 (e ▸ ?_)

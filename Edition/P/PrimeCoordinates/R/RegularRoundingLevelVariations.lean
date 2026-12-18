@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that irregular rounding levels are countable and bounds symmetric difference
-quotients of squared rounding scores, proving pointwise convergence to zero away from
-rounding thresholds.
+A finite measure has only countably many irregular rounding levels. For a measure on
+[1,p), a regular constant level l and bounded profile γ, the symmetric second difference
+of the rounding error integral at l along ±εγ, divided by ε, tends to zero as ε ↓ 0.
 -/
 
 module
@@ -36,7 +36,7 @@ theorem countable_irregular_rounding_levels (m : Measure ℝ) [IsFiniteMeasure m
   exact hl ⟨hl₀, measure_mono_null (exact_rounding_subset_zpow_orbit hl₀) (measure_iUnion_null hc.2)⟩
 
 def symmetricScoreQuotient (p : ℕ) (l g ε : ℝ≥0) (μ : ℝ) : ℝ :=
-  (2 * pairScore p (l + ε * g : ℝ≥0) μ ^ 2 + 2 * pairScore p (l - ε * g : ℝ≥0) μ ^ 2 - 2 * (2 * pairScore p l μ ^ 2)) / ε
+  (2 * ceilMidpointDeviation p (l + ε * g : ℝ≥0) μ ^ 2 + 2 * ceilMidpointDeviation p (l - ε * g : ℝ≥0) μ ^ 2 - 2 * (2 * ceilMidpointDeviation p l μ ^ 2)) / ε
 
 theorem tendsto_symmetricScoreQuotient_zero {l : ℝ≥0} (hl : 0 < l) (g : ℝ≥0) {μ : ℝ} (hμ : 0 < μ) (h : geometricCeil p l μ ≠ l) :
     Tendsto (fun ε => symmetricScoreQuotient p l g ε μ) (𝓝[>] 0) (𝓝 0) := by
@@ -62,7 +62,7 @@ theorem abs_symmetricScoreQuotient_le (l : ℝ≥0) {g C ε : ℝ≥0} (hg : g �
   have hEpsGLe : ε * g ≤ ε * C := mul_le_mul_right hg ε
   have hC : ε * g ≤ C := (mul_le_of_le_one_left zero_le hε₁).trans hg
   have key : ∀ t : ℝ≥0, t ≤ l + ε * g → l ≤ t + ε * g →
-      |pairScore p t μ ^ 2 - pairScore p l μ ^ 2| ≤ ((p + 1) / 2) ^ 2 * ((2 * l + C) * C) * ε := fun t h₁ h₂ => by
+      |ceilMidpointDeviation p t μ ^ 2 - ceilMidpointDeviation p l μ ^ 2| ≤ ((p + 1) / 2) ^ 2 * ((2 * l + C) * C) * ε := fun t h₁ h₂ => by
     have h₁' : (t : ℝ) ≤ l + ε * g := by exact_mod_cast h₁
     have h₂' : (l : ℝ) ≤ t + ε * g := by exact_mod_cast h₂
     have h₃ : (ε : ℝ) * g ≤ ε * C := by exact_mod_cast hEpsGLe
@@ -78,22 +78,22 @@ theorem abs_symmetricScoreQuotient_le (l : ℝ≥0) {g C ε : ℝ≥0} (hg : g �
 
 theorem profile_estimate_at_regular_level (m : Measure ℝ) [IsFiniteMeasure m] (h : m (Ico 1 (p : ℝ))ᶜ = 0) {l : ℝ≥0}
     (hl : IsRegularRoundingLevel p m l) (γ : BoundedProfile (p := p)) :
-    Tendsto (fun ε : ℝ≥0 => (((const l).add (γ.smul ε)).roundingErrorIntegral m + ((const l).fourth_supplement_of_torsion_coords (γ.smul ε)).roundingErrorIntegral m -
+    Tendsto (fun ε : ℝ≥0 => (((const l).add (γ.smul ε)).roundingErrorIntegral m + ((const l).tsub (γ.smul ε)).roundingErrorIntegral m -
       2 * (const (p := p) l).roundingErrorIntegral m) / ε) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C, hC⟩ := γ.2.2
   have hae : ∀ᵐ μ ∂m, μ ∈ Ico (1 : ℝ) p := h
-  have hIntAdd : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * pairScore p (l + ε * γ.1 μ : ℝ≥0) μ ^ 2) m :=
+  have hIntAdd : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * ceilMidpointDeviation p (l + ε * γ.1 μ : ℝ≥0) μ ^ 2) m :=
     fun ε => integrable_twice_pair_score_sq h ((const l).add (γ.smul ε))
-  have hIntSub : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * pairScore p (l - ε * γ.1 μ : ℝ≥0) μ ^ 2) m :=
-    fun ε => integrable_twice_pair_score_sq h ((const l).fourth_supplement_of_torsion_coords (γ.smul ε))
-  have int : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * pairScore p (l + ε * γ.1 μ : ℝ≥0) μ ^ 2 +
-      2 * pairScore p (l - ε * γ.1 μ : ℝ≥0) μ ^ 2) m := fun ε => (hIntAdd ε).add (hIntSub ε)
-  have hIntBase : Integrable (fun μ => 2 * (2 * pairScore p l μ ^ 2)) m := (integrable_twice_pair_score_sq h (const l)).const_mul 2
-  have e : ∀ ε : ℝ≥0, (((const l).add (γ.smul ε)).roundingErrorIntegral m + ((const l).fourth_supplement_of_torsion_coords (γ.smul ε)).roundingErrorIntegral m -
+  have hIntSub : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * ceilMidpointDeviation p (l - ε * γ.1 μ : ℝ≥0) μ ^ 2) m :=
+    fun ε => integrable_twice_pair_score_sq h ((const l).tsub (γ.smul ε))
+  have int : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * ceilMidpointDeviation p (l + ε * γ.1 μ : ℝ≥0) μ ^ 2 +
+      2 * ceilMidpointDeviation p (l - ε * γ.1 μ : ℝ≥0) μ ^ 2) m := fun ε => (hIntAdd ε).add (hIntSub ε)
+  have hIntBase : Integrable (fun μ => 2 * (2 * ceilMidpointDeviation p l μ ^ 2)) m := (integrable_twice_pair_score_sq h (const l)).const_mul 2
+  have e : ∀ ε : ℝ≥0, (((const l).add (γ.smul ε)).roundingErrorIntegral m + ((const l).tsub (γ.smul ε)).roundingErrorIntegral m -
       2 * (const (p := p) l).roundingErrorIntegral m) / ε = ∫ μ, symmetricScoreQuotient p l (γ.1 μ) ε μ ∂m := fun ε => by
     simp only [symmetricScoreQuotient]
     rw [integral_div, integral_sub (int ε) hIntBase, integral_add (hIntAdd ε) (hIntSub ε), integral_const_mul 2 fun μ =>
-      2 * pairScore p l μ ^ 2, rounding_integral_eq_score_integral, rounding_integral_eq_score_integral, rounding_integral_eq_score_integral]
+      2 * ceilMidpointDeviation p l μ ^ 2, rounding_integral_eq_score_integral, rounding_integral_eq_score_integral, rounding_integral_eq_score_integral]
     rfl
   simp only [e]
   have lim := tendsto_integral_filter_of_dominated_convergence (μ := m) (l := 𝓝[>] (0 : ℝ≥0))
@@ -102,7 +102,7 @@ theorem profile_estimate_at_regular_level (m : Measure ℝ) [IsFiniteMeasure m] 
   · simpa only [integral_zero] using lim
   · filter_upwards [Ioc_mem_nhdsGT one_pos] with ε hε
     exact hae.mono fun μ hμ => abs_symmetricScoreQuotient_le l (hC ⟨μ, hμ, rfl⟩) hε.1 hε.2 (one_pos.trans_le hμ.1)
-  · filter_upwards [hae, measure_eq_zero_iff_ae_notMem.1 hl.2] with μ hμ hNonzero
-    exact tendsto_symmetricScoreQuotient_zero hl.1 _ (one_pos.trans_le hμ.1) hNonzero
+  · filter_upwards [hae, measure_eq_zero_iff_ae_notMem.1 hl.2] with μ hμ hCeilNe
+    exact tendsto_symmetricScoreQuotient_zero hl.1 _ (one_pos.trans_le hμ.1) hCeilNe
 
 end AuxiliaryTheory.PrimeCoordinates.ProfileRoundingAnalysis

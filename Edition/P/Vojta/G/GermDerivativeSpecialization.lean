@@ -24,7 +24,7 @@ theorem derivative_matrix_extension : DerivativeMatrixExtension := by
   intro hRLtL F₀ F _ _ _ _ 𝒢 𝒢' ε a X L ι g hR hg
   refine ⟨fun l => (ε.val (g l) (hg l).1).2, ?_⟩
   ext i l
-  simp only [Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Matrix.map_apply, Function.comp_apply]
+  simp only [Germ.derivationEvalMatrix, Matrix.of_apply, Matrix.map_apply, Function.comp_apply]
   rw [(ε.deriv (g l)).1 i]
   exact (ε.val _ (deriv_mem_of_locally_realizable hRLtL 𝒢 hR (hg l) i)).2
 

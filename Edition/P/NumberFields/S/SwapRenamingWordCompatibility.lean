@@ -208,7 +208,7 @@ theorem primitive_mem_of_closure_props : PrimitiveClosureCriterion := by
     (fun g h hgh hg => cancelsOnSteps_of_congr_mod_pow hν hF hcong hgh hg)).2 gᵀ (by rw [det_transpose, hg])
   set r : Option v.support := some (i ())
   have hbasis : patchState ν (Pi.single r 1) ∈ C := by
-    have hmem := hint (basisVector (ν r)) ⟨swapBasis p m 0 (ν r), by simp [PrimeCoordinates.survives, swapNodes_basis]⟩
+    have hmem := hint (basisVector (ν r)) ⟨swapBasis p m 0 (ν r), by simp [PrimeCoordinates.basisImage, swapBasis_basisVector]⟩
       fun f hf => Finsupp.single_eq_of_ne (hF f hf r).symm
     rw [liftLevelVector_basisVector] at hmem
     convert hmem using 1
@@ -240,7 +240,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace SwapRenamingWordCompatibility
@@ -249,19 +249,19 @@ variable {p m : ℕ} [Fact p.Prime]
 
 open Classical in
 def torusWordProduct {M : FiniteRankModel.{0} (PrimeFieldClosure p)} (L : LevelVector p m → GradingRep M) (D : ℕ) : LevelVector p m → List (LevelVector p m × PrimeFieldClosure p) →
-    (Compatibility M)ˣ
+    (EndomorphismAlgebra M)ˣ
   | _, [] => 1
   | v, l :: u => if h : l.2 = 0 then torusWordProduct L D v u else
       ((L v).tor p D (Units.mk0 _ h))⁻¹ * (L (v + l.1)).tor p D (Units.mk0 _ h) * torusWordProduct L D
           (v + l.1) u
 
-variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
+variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ)
 
-theorem energy_eq_affine_line_energy (D : ℕ) (v : LevelVector p m) (u : List (LevelVector p m × PrimeFieldClosure p)) : X.energy D v u =
+theorem energy_eq_affine_line_energy (D : ℕ) (v : LevelVector p m) (u : List (LevelVector p m × PrimeFieldClosure p)) : X.affineTorusWordProduct D v u =
     torusWordProduct X.affineLineGrading D v u := by
   induction u generalizing v with
   | nil => rfl
-  | cons l u ih => simp only [TorusOrbits.energy, torusWordProduct, ih]
+  | cons l u ih => simp only [EquivariantGaussianEmbedding.affineTorusWordProduct, torusWordProduct, ih]
 
 theorem torusWordProduct_map {M M' : FiniteRankModel.{0} (PrimeFieldClosure p)} {Φ : M.toSubmoduleModel.Hom M'.toSubmoduleModel} (hΦ : FiniteRankModel.PreservesDim Φ)
     (L : LevelVector p m → GradingRep M)
@@ -290,28 +290,28 @@ theorem torusWordProduct_relabel {M : FiniteRankModel.{0} (PrimeFieldClosure p)}
     · exact ih v hWitness
     · rw [hL v hWitness, hL _ hl, ih _ hl, map_add]
 
-theorem upperStack_map_word (g : LinearGroup p m) (u : List (LevelVector p m × PrimeFieldClosure p)) : UpperStack (u.map fun l => (g.1 l.1, l.2)) =
-    g.1 (UpperStack u) := by
-  rw [UpperStack, UpperStack, map_list_sum, List.map_map, List.map_map]
+theorem upperStack_map_word (g : LinearGroup p m) (u : List (LevelVector p m × PrimeFieldClosure p)) : activeSum (u.map fun l => (g.1 l.1, l.2)) =
+    g.1 (activeSum u) := by
+  rw [activeSum, activeSum, map_list_sum, List.map_map, List.map_map]
   refine congrArg _ (List.map_congr_left fun l _ => ?_)
   by_cases h : l.2 = 0 <;> simp [h]
 
 theorem upper_stack_mem {P : AddSubmonoid (LevelVector p m)} {u : List (LevelVector p m × PrimeFieldClosure p)} (h : ∀ l ∈ u, l.1 ∈ P) :
-    UpperStack u ∈ P := by
+    activeSum u ∈ P := by
   refine list_sum_mem fun x hx => ?_
   obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hx
   split_ifs
   exacts [zero_mem _, h l hl]
 
-theorem tensor_pow_eq_energy_smul_up (D : ℕ) (u : List (LevelVector p m × PrimeFieldClosure p)) : X.scale2 D u =
-    unitAction2 (X.energy D 0 u) • (X.affineLineGrading (UpperStack u)).up := by
+theorem tensor_pow_eq_energy_smul_up (D : ℕ) (u : List (LevelVector p m × PrimeFieldClosure p)) : X.levelOrbitPoint D u =
+    unitAction2 (X.affineTorusWordProduct D 0 u) • (X.affineLineGrading (activeSum u)).up := by
   have h := X.shear_smul_word_filtration D 0 u
   rwa [transvectionElem_zero, map_one, one_smul, zero_add] at h
 
 theorem mapFilt_tensorPow {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (hΦ : FiniteRankModel.PreservesDim Φ) (D : ℕ)
     (u : List (LevelVector p m × PrimeFieldClosure p)) :
-    mapFilt hΦ (X.scale2 D u) = unitAction2 (torusWordProduct (fun w => GradingRep.map hΦ (X.affineLineGrading w)) D 0 u) •
-        (GradingRep.map hΦ (X.affineLineGrading (UpperStack u))).up := by
+    mapFilt hΦ (X.levelOrbitPoint D u) = unitAction2 (torusWordProduct (fun w => GradingRep.map hΦ (X.affineLineGrading w)) D 0 u) •
+        (GradingRep.map hΦ (X.affineLineGrading (activeSum u))).up := by
   rw [tensor_pow_eq_energy_smul_up, mapFilt_unitAction, energy_eq_affine_line_energy, torusWordProduct_map]
   rfl
 
@@ -358,23 +358,23 @@ theorem mapFilt_swap_lineGrading {M : FiniteRankModel.{0} (PrimeFieldClosure p)}
     (z : Condition p m → M.F)
     (hz : ∀ N, isTame N → mapFilt hφ (X.ζ N) = z N) {s : LinearGroup p m} {i : ℕ} (hs : IsSwapGenerator s i) {w : LevelVector p m}
     (h0 : w 0 = 0) (hi : w i = 0) :
-    mapFilt ((X.act.hom_preserves_rank s).comp hφ) (X.affineLineGrading w).up = z (toFamily2 (basisVector i + w)) ∧
+    mapFilt ((X.act.hom_preserves_rank s).comp hφ) (X.affineLineGrading w).up = z (spanSingleton (basisVector i + w)) ∧
       mapFilt ((X.act.hom_preserves_rank s).comp hφ) (X.affineLineGrading w).down2 = z (hyp 1 i) := by
   constructor
-  · change mapFilt _ (X.ζ (toFamily2 (basisVector 0 + w.erase 0))) = _
+  · change mapFilt _ (X.ζ (spanSingleton (basisVector 0 + w.erase 0))) = _
     rw [← mapFilt_act_smul, X.action_smul_zeta s (.inl (Submodule.fg_span_singleton _)), act_span, Set.image_singleton,
         map_add,
       Finsupp.erase_of_notMem_support (by simpa using h0), swap_fix_of_coords_zero hs h0 hi, hs,
           Equiv.swap_apply_left]
     exact hz _ (.inl (Submodule.fg_span_singleton _))
   · change mapFilt _ (X.ζ (hyp 1 0)) = _
-    rw [← mapFilt_act_smul, X.action_smul_zeta s (.inr (SupportedCoordinates.hyp_of_cofinite 0)), modularAction_swap_hyp_zero hs]
-    exact hz _ (.inr (SupportedCoordinates.hyp_of_cofinite i))
+    rw [← mapFilt_act_smul, X.action_smul_zeta s (.inr (SupportedCoordinates.isCofinite_hyp 0)), modularAction_swap_hyp_zero hs]
+    exact hz _ (.inr (SupportedCoordinates.isCofinite_hyp i))
 
 omit [Fact p.Prime] in
 theorem coordForm_add (ι : ℕ ↪ ℕ) (a b : LevelVector p m) : coordForm ι (a + b) = coordForm ι a + coordForm ι b := by
   funext ω
-  simp [coordForm, PrimeCoordinates.tripleForm, Finsupp.sum_add_index', add_mul]
+  simp [coordForm, PrimeCoordinates.coordLinearForm, Finsupp.sum_add_index', add_mul]
 
 def compatibleCoordSubmonoid (h : finiteRenamingGroup) (g : LinearGroup p m) (ι : ℕ ↪ ℕ) (i : ℕ) : AddSubmonoid (LevelVector p m) where
   carrier := {w | w 0 = 0 ∧ w i = 0 ∧ g.1 w 0 = 0 ∧ g.1 w i = 0 ∧ rename2 h (coordForm ι w) = coordForm ι (g.1 w)}
@@ -387,7 +387,7 @@ def compatibleCoordSubmonoid (h : finiteRenamingGroup) (g : LinearGroup p m) (ι
     refine ⟨rfl, rfl, by simp, by simp, ?_⟩
     simp only [map_zero]
     funext ω
-    simp [coordForm, PrimeCoordinates.tripleForm]
+    simp [coordForm, PrimeCoordinates.coordLinearForm]
 
 end SwapRenamingWordCompatibility
 
@@ -405,13 +405,13 @@ theorem swap_renaming_word_compat : SwapRenamingWordCompatibility := by
     · change mapFilt (K.comp (W.hActDim h)) (X.affineLineGrading w).up = mapFilt K (X.affineLineGrading (g.1 w)).up
       rw [mapFilt_comp K (W.hActDim h), up, up']
       have e := hBasisShift p W D S U lam m hU hUI hWithin ι h (basisVector i + w) (basisVector i + g.1 w) (m + 1)
-        (basis_image_of_coord_eq_one (l := i) (by simp [hi])) (basis_image_of_coord_eq_one (l := i) (by simp [hgi])) le_rfl
+        (isPrimitive2_of_coord_eq_one (l := i) (by simp [hi])) (isPrimitive2_of_coord_eq_one (l := i) (by simp [hgi])) le_rfl
         (by rw [coordForm_add, coordForm_add, ← hWitness]; exact congrArg (· + rename2 h (coordForm ι w)) huAux)
       rwa [linePoint_full, linePoint_full] at e
     · change mapFilt (K.comp (W.hActDim h)) (X.affineLineGrading w).down2 = mapFilt K (X.affineLineGrading (g.1 w)).down2
       rw [mapFilt_comp K (W.hActDim h), down2, hUpAux]
       exact hfix _ (hHZ p W D S U lam m ι i hU hUI hWithin).2
-  rw [mapFilt_act_smul, mapFilt_act_smul, show h • mapFilt K (X.scale2 E u) = mapFilt (K.comp (W.hActDim h)) (X.scale2 E u) from
+  rw [mapFilt_act_smul, mapFilt_act_smul, show h • mapFilt K (X.levelOrbitPoint E u) = mapFilt (K.comp (W.hActDim h)) (X.levelOrbitPoint E u) from
     Filtration2.ext (funext fun _ => rfl), mapFilt_tensorPow, mapFilt_tensorPow,
         torusWordProduct_relabel _ (fun w => GradingRep.map K (X.affineLineGrading w)) g _ hL E u hu' 0
     (zero_mem _), map_zero,

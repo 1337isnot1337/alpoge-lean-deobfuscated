@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs finite breakpoint lists for finite-range filtrations, derives an exact formula
-for sum steps, and proves sublattice closure and commutativity.
+Builds OrderedLevels for finite-range filtrations, derives the step formula and
+sublattice closure for sum2 when one summand has finite range, and proves sum2 commutes.
 -/
 
 module
@@ -16,13 +16,13 @@ namespace AuxiliaryTheory.Filtration2.Pairing2
 variable {L : Type*} [CompleteValuedLattice L]
 
 theorem iInf_sup_le_of_antitone {ι : Type*} [LinearOrder ι] [Nonempty ι] {u v : ι → L} (hu : Antitone u)
-    (hWitness : Antitone v) : ⨅ c, u c ⊔ v c ≤ (⨅ c, u c) ⊔ ⨅ c, v c := by
-  rw [CompleteValuedLattice.sup_iInf_directed hWitness.directed_ge]
+    (hvAntitone : Antitone v) : ⨅ c, u c ⊔ v c ≤ (⨅ c, u c) ⊔ ⨅ c, v c := by
+  rw [CompleteValuedLattice.sup_iInf_directed hvAntitone.directed_ge]
   refine le_iInf fun c => ?_
   rw [sup_comm, CompleteValuedLattice.sup_iInf_directed hu.directed_ge]
   refine le_iInf fun d => iInf_le_of_le (max c d) ?_
   rw [sup_comm]
-  exact sup_le_sup (hWitness (le_max_left c d)) (hu (le_max_right c d))
+  exact sup_le_sup (hvAntitone (le_max_left c d)) (hu (le_max_right c d))
 
 theorem iInf_finset_sup_le_of_antitone {ι κ : Type*} [LinearOrder ι] [Nonempty ι] {u : κ → ι → L}
     (hu : ∀ k, Antitone (u k)) (s : Finset κ) : ⨅ c, s.sup (u · c) ≤ s.sup fun k => ⨅ c, u k c := by
@@ -40,7 +40,7 @@ structure OrderedLevels (x : Filtration2 L) {n : ℕ} (β : Fin (n + 1) → ℝ)
   next : ∀ a, x.step a = ⊥ ∨ ∃ i, a ≤ β i ∧ x.step a = x.step (β i)
   high : ∀ a, β (Fin.last n) < a → x.step a = ⊥
 
-theorem exists_lp_isometry_of_opposite_pairs {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ (n : ℕ) (β :
+theorem exists_orderedLevels_of_finite_step_range {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ (n : ℕ) (β :
     Fin (n + 1) → ℝ), OrderedLevels x β := by
   obtain ⟨n, β, strict, top, step⟩ := exists_finite_step_representation hx
   have none : ∀ a, (∀ i, ¬ a ≤ β i) → x.step a = ⊥ := fun a h => by
@@ -57,7 +57,7 @@ theorem exists_lp_isometry_of_opposite_pairs {x : Filtration2 L} (hx : (range x.
     · exact .inl (none a (not_exists.1 h))
   · exact ((strict.monotone (Fin.le_last i)).trans_lt ha).not_ge hi
 
-theorem OrderedLevels.map_const_bot {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) → ℝ} (h : OrderedLevels x β) : ∃ a, x.step a = ⊥ :=
+theorem OrderedLevels.exists_step_eq_bot {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) → ℝ} (h : OrderedLevels x β) : ∃ a, x.step a = ⊥ :=
   ⟨_, h.high _ (lt_add_one _)⟩
 
 theorem OrderedLevels.iSup_inf_step_eq_finset_sup {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) →
@@ -76,7 +76,7 @@ theorem iInf_step_sub_le (y : Filtration2 L) (c b : ℝ) : ⨅ c' : Iio c, y.ste
 
 theorem sum_step_of_finite_range {x : Filtration2 L} (hx : (range x.step).Finite) (y : Filtration2 L) (c : ℝ) :
     (sum2 x y).step c = ⨆ a, x.step a ⊓ y.step (c - a) := by
-  obtain ⟨n, β, h⟩ := exists_lp_isometry_of_opposite_pairs hx
+  obtain ⟨n, β, h⟩ := exists_orderedLevels_of_finite_step_range hx
   rw [step_sum]
   refine le_antisymm ?_ (le_iInf₂ fun c' hc' => iSup_mono fun a =>
     inf_le_inf_left _ (y.anti (sub_le_sub_right (le_of_lt hc') a)))
@@ -91,8 +91,8 @@ theorem sum_step_of_finite_range {x : Filtration2 L} (hx : (range x.step).Finite
 
 theorem sum_step_mem_sublattice {S : Sublattice L} {x y : Filtration2 L} (hx : (range x.step).Finite) (hxS : ∀ a, x.step a ∈ S)
     (hyS : ∀ a, y.step a ∈ S) (c : ℝ) : (sum2 x y).step c ∈ S := by
-  obtain ⟨n, β, h⟩ := exists_lp_isometry_of_opposite_pairs hx
-  obtain ⟨a, ha⟩ := h.map_const_bot
+  obtain ⟨n, β, h⟩ := exists_orderedLevels_of_finite_step_range hx
+  obtain ⟨a, ha⟩ := h.exists_step_eq_bot
   rw [sum_step_of_finite_range hx, h.iSup_inf_step_eq_finset_sup]
   exact Finset.sup_induction (ha ▸ hxS a) (fun _ h₁ _ h₂ => S.supClosed h₁ h₂)
     fun i _ => S.infClosed (hxS _) (hyS _)

@@ -1,6 +1,6 @@
 /- Reading edition
-Expands grade exposure as a finite sum, proves nonvanishing for surjective node maps, and
-constructs rational restrictions from enlarged coordinate tensors to the desired tensors.
+Proves exposeGrades nonzero for nonzero T₀ and surjective D.node, and restricts
+maskedGradedTensor and the full-box tensor to pushed exposeGrades and weightedLabelSum.
 -/
 
 module
@@ -19,10 +19,10 @@ def gradeCopyFactor (hz : Q D → Prop) : ∀ p, (∀ v, X₀ v) × (B → Z₀)
   | .inl v, h, x => indicator2 (x = h.1 v)
   | .inr q, h, x => indicator2 (q.isLeft → x.2 = h.2.2 (auxNode D q)) * indicator2 (hz q → x.1 = h.2.1 (auxNode D q))
 
-def maskedGradedTensor (T₀ : StructuralData B Z₀ W₀ V X₀) (hz : Q D → Prop) : (∀ p, sumFamily X₀ (fun _ : Q D => Z₀ × W₀) p) → ℚ :=
+def maskedGradedTensor (T₀ : GradedTensor B Z₀ W₀ V X₀) (hz : Q D → Prop) : (∀ p, sumFamily X₀ (fun _ : Q D => Z₀ × W₀) p) → ℚ :=
   weightedProductSum (fun h => T₀ h.2.1 h.2.2 h.1) (gradeCopyFactor hz)
 
-variable (T₀ : StructuralData B Z₀ W₀ V X₀)
+variable (T₀ : GradedTensor B Z₀ W₀ V X₀)
 
 theorem copy_left_eq_grade_sum (x : ∀ p, sumFamily X₀ (fun _ : Q D => Z₀ × W₀) p) : maskedGradedTensor T₀ (fun q => q.isLeft) x =
     ∑ z : B → Z₀, ∑ w : B → W₀, indicator2 (∀ a, x (.inr (.inl a)) = (z (D.node a), w (D.node a))) *
@@ -43,7 +43,7 @@ omit [Fintype V] [DecidableEq V] [∀ v, Fintype (X₀ v)] in
 theorem node_tensor_eq_sum_indicator (x : ∀ p, sumFamily X₀ (fun _ : D.A => Z₀ × W₀) p) : T₀.exposeGrades D.node x =
     ∑ z : B → Z₀, ∑ w : B → W₀, indicator2 (∀ a, x (.inr a) = (z (D.node a), w (D.node a))) *
       T₀ z w fun v => x (.inl v) := by
-  simp only [StructuralData.exposeGrades, indicator2, ite_mul, one_mul, zero_mul]
+  simp only [GradedTensor.exposeGrades, indicator2, ite_mul, one_mul, zero_mul]
 
 def patchState {Y : V → Type} {M : Type} :
     ∀ p : V ⊕ Q D, (∀ p' : V ⊕ D.A, sumFamily Y (fun _ => M) p') → sumFamily Y (fun _ : Q D => M) p
@@ -75,13 +75,13 @@ theorem expose_grades_ne_zero (hD : Function.Surjective D.node) (h0 : T₀ ≠ 0
   · exact sum_eq_zero fun _ _ => mul_eq_zero_of_left
       (boolIndicator_of_false fun k => hz' (funext (hD.forall.2 fun a => (congrArg Prod.fst (k a)).symm))) _
 
-variable (t : Decoration D Z W) (T : StructuralData B Z W V X)
+variable (t : Decoration D Z W) (T : GradedTensor B Z W V X)
 
 def fullBoxFactor : ∀ p, (∀ v, X v) × LabelAssignment t → sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p → ℚ
   | .inl v, h, x => indicator2 (x = h.1 v)
   | .inr q, h, x => boxCoord t (IsSelected univ q) q (readCoordinate t q h.2) x.1 x.2
 
-def act2 : (∀ p, sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p) → ℚ := weightedProductSum (fun h =>
+def fullBoxTensor : (∀ p, sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p) → ℚ := weightedProductSum (fun h =>
     nodeWeightedContraction t T h.2.1 h.1) (fullBoxFactor t)
 
 def embedAuxFiber : ∀ p, sumFamily X t.auxFibers p → sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p
@@ -98,8 +98,8 @@ theorem full_box_point_eq_indicator (a : D.A) (l l' : t.ExtendedLabel) (m : t.Db
   | some i => rw [box_coord_of_active t ⟨i, mem_univ i, h⟩]; simp [post]
 
 theorem weighted_label_sum_eq_reindexed_tensor (x : ∀ p, sumFamily X t.auxFibers p) : t.weightedLabelSum T x =
-    act2 t T fun p => embedAuxFiber t p (x p) := by
-  rw [act2, weightedProductSum, Fintype.sum_prod_type, Fintype.sum_eq_single (fun v => x (.inl v)) fun ξ hξ => ?_,
+    fullBoxTensor t T fun p => embedAuxFiber t p (x p) := by
+  rw [fullBoxTensor, weightedProductSum, Fintype.sum_prod_type, Fintype.sum_eq_single (fun v => x (.inl v)) fun ξ hξ => ?_,
     Fintype.sum_prod_type, Decoration.weightedLabelSum]
   · refine sum_congr rfl fun l _ => ?_
     rw [Fintype.sum_eq_single (fun j => x (.inr (.inr (.inr j)))) fun m hm => ?_]
@@ -118,7 +118,7 @@ theorem weighted_label_sum_eq_reindexed_tensor (x : ∀ p, sumFamily X t.auxFibe
   · obtain ⟨v, hWitness⟩ := Function.ne_iff.1 hξ
     exact sum_eq_zero fun _ _ => mul_eq_zero_of_right _ (prod_eq_zero (mem_univ (Sum.inl v)) (boolIndicator_of_false hWitness.symm))
 
-theorem aux_tensor_restrict_full_box : RatRestricts (t.weightedLabelSum T) (act2 t T) :=
+theorem aux_tensor_restrict_full_box : RatRestricts (t.weightedLabelSum T) (fullBoxTensor t T) :=
     RatRestricts.sub' (embedAuxFiber t) (weighted_label_sum_eq_reindexed_tensor t T)
 
 end AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors

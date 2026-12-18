@@ -1,7 +1,7 @@
 /- Reading edition
-Defines interpolation over projective points of the prime field and a graded point
-obtained by evaluating a family along the pencil of lines through a fixed vector, using
-graded jet spaces.
+Defines primeFieldInterp via projectiveLimit on OnePoint (ZMod p) and incidentLine v
+through e p 0 along embedVector succEmbedding v. Sets gradedPencilPoint to
+gradedJetSpace j at 0 of primeFieldInterp (X.F ∘ incidentLine v) with primePowerCell.
 -/
 
 module
@@ -27,6 +27,6 @@ open Classical in
 def primeFieldInterp (z : OnePoint (ZMod p) → M.F) : FrobeniusProjectiveFiltration p M :=
   projectiveLimit p (Finset.univ.map (embed2 p)) fun v => z (Function.invFun (embed2 p) v)
 def EquivariantFiltrationPair.gradedPencilPoint (X : EquivariantFiltrationPair a) (j : ℕ) (θ : ℝ) (ϱ : ℕ) (v : CoordSpace p) : M.F :=
-  (primeFieldInterp fun s => X.F (incidentLine v s)).gradedJetSpace j (0 : K) (primePowerCell p X.of_equiv2 j θ ϱ)
+  (primeFieldInterp fun s => X.F (incidentLine v s)).gradedJetSpace j (0 : K) (primePowerCell p X.isOpposite_base j θ ϱ)
 
 end AuxiliaryTheory.PrimeCoordinates

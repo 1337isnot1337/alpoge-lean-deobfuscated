@@ -9,7 +9,7 @@ import P.MixedShimura.B.BlockDiagonalScalarExtension
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords ArithmeticCompatibleForms Std IntLatticeEnd)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -20,18 +20,18 @@ theorem span_bot_eq_partner (m1 : LieBlockAlgebraStatement) (T : CoordinateFamil
   simp only [one_smul, add_zero, mul_zero, add_eq_left] at this
   exact this ▸ zero_mem _
 
-theorem lift_isLowFixingSymplectic (rho_inv_mul_rho : JacobiGroupLiftStatement) (v : MixedShimura2.IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (h : s.IsSymm) : IsLowFixingSymplectic (group_compatibility_of_lifts 1 v s) :=
+theorem lift_isLowFixingSymplectic (rho_inv_mul_rho : JacobiGroupLiftStatement) (v : MixedShimura2.IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (h : s.IsSymm) : IsLowFixingSymplectic (jacobiBlockMatrix 1 v s) :=
   (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨1, one_mem _, v, s, h, rfl⟩
 
 theorem conj_lift_block_formula (rho_inv_mul_rho : JacobiGroupLiftStatement) (v : MixedShimura2.IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (h : s.IsSymm) (t : ℚ) {a} (w S) (ha : IsInfinitesimallySymplectic a) :
-    group_compatibility_of_lifts 1 v s * toSubmodule2 t a w S * (group_compatibility_of_lifts 1 v s)⁻¹ = toSubmodule2 t a (w - a * v + t • v) (S + scaledBoxBudget v w - (2 : ℚ)⁻¹ • scaledBoxBudget v (a * v) + (2 * t) • s) := by
+    jacobiBlockMatrix 1 v s * toSubmodule2 t a w S * (jacobiBlockMatrix 1 v s)⁻¹ = toSubmodule2 t a (w - a * v + t • v) (S + scaledBoxBudget v w - (2 : ℚ)⁻¹ • scaledBoxBudget v (a * v) + (2 * t) • s) := by
   rw [(((rho_inv_mul_rho g r).1 ℚ).2.2 1 (one_mem _) v s).2.2 t a w S ha,
     mul_nonsing_inv_cancel_right _ _ (SymplecticGroup.symplectic_det (lift_isLowFixingSymplectic rho_inv_mul_rho v h).1)]
   simp
 
 theorem translate_components (base_ad_cube_mul_vec : MixedCoordinateStatement) (routing_lower_bound : GramDeterminantBounds) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) (v : MixedShimura2.IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm)
-    (hT : rationalSymplecticAction (group_compatibility_of_lifts 1 v s) T ∈ siegelBlockMatrices g r) : tau2 (rationalSymplecticAction (group_compatibility_of_lifts 1 v s) T) = tau2 T ∧ lowerUnit (rationalSymplecticAction (group_compatibility_of_lifts 1 v s) T) = lowerUnit T + realMatrix v ∧
-      hSignSq (rationalSymplecticAction (group_compatibility_of_lifts 1 v s) T) = shiftedCentralBlock T v + local_rules (realMatrix s) := by
+    (hT : rationalSymplecticAction (jacobiBlockMatrix 1 v s) T ∈ siegelBlockMatrices g r) : tau2 (rationalSymplecticAction (jacobiBlockMatrix 1 v s) T) = tau2 T ∧ lowerUnit (rationalSymplecticAction (jacobiBlockMatrix 1 v s) T) = lowerUnit T + realMatrix v ∧
+      hSignSq (rationalSymplecticAction (jacobiBlockMatrix 1 v s) T) = shiftedCentralBlock T v + local_rules (realMatrix s) := by
   obtain ⟨a1, a2, -⟩ := (base_ad_cube_mul_vec g r).1 T h
   have e := ((base_ad_cube_mul_vec g r).2.1 (tau2 T) h.2 (lowerUnit T) _ a2).2.2.2.2 1 (one_mem _) v s hs
   rw [show point2 _ (lowerUnit T) (hSignSq T) = T from a1, ((routing_lower_bound g).2.2.1 _).1, show toR (1 : MatrixFamily g ℚ) = 1 from map_one ThetaMatrixArithmetic.ratMatrixToRealHom,
@@ -46,12 +46,12 @@ theorem translate_components (base_ad_cube_mul_vec : MixedCoordinateStatement) (
 theorem relationSpaceConjugacy_of_ext (x : Ext) : RelationSpaceConjugacy := by
   obtain ⟨f, -, -, ⟨m1, rho_inv_mul_rho, base_ad_cube_mul_vec, hExtra, hMPart, hMExtra, hLast⟩, -⟩ := x
   intro g r T hT v₀ U s₀ L mU hUL
-  have hGridStable : ∀ T ∈ siegelBlockMatrices g r, ∀ v s, s.IsSymm → rationalSymplecticAction (group_compatibility_of_lifts 1 v s) T ∈ siegelBlockMatrices g r ∧
-      HasBoundedDuplicationModel (group_compatibility_of_lifts 1 v s) (MixedShimura2.partner T) (MixedShimura2.partner (rationalSymplecticAction (group_compatibility_of_lifts 1 v s) T)) := fun T h v s hs =>
+  have hGridStable : ∀ T ∈ siegelBlockMatrices g r, ∀ v s, s.IsSymm → rationalSymplecticAction (jacobiBlockMatrix 1 v s) T ∈ siegelBlockMatrices g r ∧
+      HasBoundedDuplicationModel (jacobiBlockMatrix 1 v s) (MixedShimura2.partner T) (MixedShimura2.partner (rationalSymplecticAction (jacobiBlockMatrix 1 v s) T)) := fun T h v s hs =>
     ⟨((hExtra g r T h).2.2.2 _ (lift_isLowFixingSymplectic rho_inv_mul_rho v hs)).1, by simpa only [span_bot_eq_partner m1] using (hMExtra g r _ (lift_isLowFixingSymplectic rho_inv_mul_rho v hs)).2.2.1 ⊥ T h⟩
   obtain ⟨h0, c0⟩ := hGridStable T hT v₀ s₀ hUL.1
   obtain ⟨e1, e2, hEStep⟩ := translate_components base_ad_cube_mul_vec f.hL2 hT v₀ hUL.1 h0
-  generalize rationalSymplecticAction (group_compatibility_of_lifts 1 v₀ s₀) T = T₀ at h0 c0 e1 e2 hEStep
+  generalize rationalSymplecticAction (jacobiBlockMatrix 1 v₀ s₀) T = T₀ at h0 c0 e1 e2 hEStep
   have am := ((f.existsSubspace g).2.2.2.2 (tau2 T) hT.2).1
   have hPartner : IsSplitGadget (Siegel2.partner (tau2 T)) U L := ⟨am.2.1, hUL.2.1, mU.1, hUL.2.2.1⟩
   refine le_antisymm (((hMPart g r).2.2 T₀ h0).2.1 _ ((((hLast g r T₀ h0).2.1 _ _ _ hPartner).1.2
@@ -59,7 +59,7 @@ theorem relationSpaceConjugacy_of_ext (x : Ext) : RelationSpaceConjugacy := by
   obtain ⟨v₁, s₁, hWMem, hw⟩ := (hLast g r T₀ h0).1
   obtain ⟨h1, c1⟩ := hGridStable T₀ h0 v₁ s₁ hWMem
   obtain ⟨d1, d2, d3⟩ := translate_components base_ad_cube_mul_vec f.hL2 h0 v₁ hWMem h1
-  generalize rationalSymplecticAction (group_compatibility_of_lifts 1 v₁ s₁) T₀ = T₁ at h1 c1 d1 d2 d3 hw
+  generalize rationalSymplecticAction (jacobiBlockMatrix 1 v₁ s₁) T₀ = T₁ at h1 c1 d1 d2 d3 hw
   have a1 := ((hMPart g r).2.2 T₁ h1).1
   obtain ⟨t1, -, hTOneSpec, -⟩ := (hLast g r T₁ h1).2.2.1 _ a1.2.1 (LieSubalgebra.le_normalizer _ hw)
   replace hTOneSpec := hTOneSpec hw

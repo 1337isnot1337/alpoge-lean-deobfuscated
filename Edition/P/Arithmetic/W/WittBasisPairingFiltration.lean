@@ -60,7 +60,7 @@ theorem ChartPairTables.Valid2.scaled_basis_pairing_mem_filtration (h : t.Valid2
         (wittWeightedFiltration p (t.selectiveStack c (.inr f))).level 1 := by
     intro q hq
     have he : (fun x : WittPoint p A => Difference.differenceRatio (fun l => (x (t.base.value2 l)).coeff 0) q) =
-        residueEvaluation p (t.base.ratio_const_of_sq_eq q) := by
+        residueEvaluation p (t.base.branchDiffRatio q) := by
       funext x
       have e := ChartBranchData.branch_ratio_eq_of_ne (h.base.map x.residueMap8).branch (c.ne_of_mem f q hq)
       rw [ChartBranchData.quadruple_expression_map] at e

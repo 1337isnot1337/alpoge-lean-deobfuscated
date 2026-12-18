@@ -28,7 +28,7 @@ theorem compare_of_coordinate_dependence : PureShimuraBounds2.EffectiveResidueSe
   have h3 : psiWithZero.card ≤ B := hΨ ▸ (@Finset.card_insert_le _ _ (_) _).trans (by omega)
   have cr : Fintype.card (Fin (C.r 3)) ≤ B := by rw [Fintype.card_fin]; omega
   obtain ⟨q, hq, eq⟩ := PureShimuraBounds2.EffectiveResidueSeparation.exists_common_annihilator_family hB (T := t) (a := fun c => N * b (some c)) cr fun c => h2 _ (hb _).1
-  obtain ⟨W, slotLabels, hPowerLower, exponentialParameterOffset, v0, v1, v2, v3, hInitialBound, hValBound, v6, hLastSpec⟩ := discriminant_estimates_le_bound hB (N := N) (M := M) (n := n) (by omega) (by omega) (by omega)
+  obtain ⟨W, slotLabels, hPowerLower, exponentialParameterOffset, v0, v1, v2, v3, hInitialBound, hValBound, v6, hLastSpec⟩ := exists_E_bounds_le_E_nine hB (N := N) (M := M) (n := n) (by omega) (by omega) (by omega)
   generalize E 1 B = c1 at hq v1
   have x1 := (PureShimuraBounds2.EffectiveResidueSeparation.Place2.const (X := W) e).mul .id2
   have hMulId := x1.mul .id2
@@ -68,13 +68,13 @@ theorem compare_of_coordinate_dependence : PureShimuraBounds2.EffectiveResidueSe
       rw [Nat.cast_mul, mul_assoc, hu, ← map_natCast i, ← map_mul,
         show intPolyEval (fun r => i (t r)) = i.comp (intPolyEval t) from RingHom.ext fun f => (map_aeval8 i t f).symm, ← Polynomial.hom_eval₂, eq, map_zero]
   generalize e * (P + Y) * (P + Y) + (P + Y) + (c1 + N * M + 1) = Y' at h4 hRSpec hRBound
-  generalize hDataZ : mem_roots_map_of_eval_eq_zero (mem_roots_map_of_eval_eq_zero Y') + 1 + ((n ^ n * Y') ^ Fintype.card (Fin (C.r 3)) * Y') ^ 2 = Z at h4
+  generalize hDataZ : scaledRootBound (scaledRootBound Y') + 1 + ((n ^ n * Y') ^ Fintype.card (Fin (C.r 3)) * Y') ^ 2 = Z at h4
   rw [← Nat.cast_pow] at hRBound
-  have S : HasLocalProductExpansion Λ I.c₀ p Ψ t N e M ((N * M) ^ mem_roots_map_of_eval_eq_zero Y') a i J T (fun o => i (b o) / M) V := ⟨hm, hz, hp, p0, tow, hT, mon, M0,
+  have S : HasLocalProductExpansion Λ I.c₀ p Ψ t N e M ((N * M) ^ scaledRootBound Y') a i J T (fun o => i (b o) / M) V := ⟨hm, hz, hp, p0, tow, hT, mon, M0,
     mul_pos e0 Nat.card_pos, fun o => ⟨ju o, (h1 o).imp (fun h => by rw [h, map_zero, zero_div]) fun h => ⟨_, h, hu o⟩⟩,
     fun z => ⟨(hV z).1, (hRBound _ (hV z).2).1⟩⟩
   have key : ∀ z : Λ.A × Λ.A, ∃ N' : ℕ, 0 < N' ∧ N' ≤ 2 ^ (Z * Z * (Z * Z) + (Z + 1) * Z) ∧ (V z.1 ≠ V z.2 →
-      ∃ (Q : Polynomial (MvPolynomial _ ℤ)) (μ : _ →₀ ℕ), Q.eval₂ (intPolyEval T) (((N * M) ^ mem_roots_map_of_eval_eq_zero Y' : ℕ) * (V z.1 - V z.2)) = 0 ∧
+      ∃ (Q : Polynomial (MvPolynomial _ ℤ)) (μ : _ →₀ ℕ), Q.eval₂ (intPolyEval T) (((N * M) ^ scaledRootBound Y' : ℕ) * (V z.1 - V z.2)) = 0 ∧
         μ.degree = (Q.coeff 0).totalDegree ∧ N' = ((∏ i, (μ i).factorial : ℕ) * (Q.coeff 0).coeff μ).natAbs) := fun z => by
     by_cases h : V z.1 = V z.2
     · exact ⟨1, one_pos, Nat.one_le_two_pow, fun a => (a h).elim⟩

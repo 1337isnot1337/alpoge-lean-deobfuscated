@@ -1,7 +1,7 @@
 /- Reading edition
-Defines when a bounded-size encoding with row stores, operators and product expansion
-exists, and derives such encodings from iterated state invariants under flatness and
-numeric size constraints.
+Defines hasBoundedEncoding and Core, lifts permutation expansions via IteratedContraction
+under flatness, and proves PermutationContractionExistence yields Core for large k when 0
+< card G, 0 < β, card G ^ n ≤ 2 ^ k, and (ld + 1) * card G ≤ C * β.
 -/
 
 module
@@ -25,27 +25,27 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-def hasBoundedEncoding {l} (𝓜 : BaseFamily l) (P : ProductExpansionParams) (k σ₁ a I n : ℕ) {ExtraInput : Type} [Fintype ExtraInput] (f : (ExtraInput → LatticeExpression l) → LaurentPoly) : Prop :=
+def hasBoundedEncoding {l} (𝓜 : BaseFamily l) (P : ProductExpansionParams) (k σ₁ a I n : ℕ) {ExtraInput : Type} [Fintype ExtraInput] (f : (ExtraInput → BinaryVectorFn l) → LaurentPoly) : Prop :=
   ∃ (R X Λ C AuxIndex3 : Type) (_ : Fintype R) (_ : Fintype X) (_ : Fintype Λ) (_ : Fintype C) (_ : Fintype AuxIndex3)
-    (st : X → Λ → (R → F) → Option (Option (ExtraInput ⊕ AuxIndex3 × Bool))) (op : X → C → (R → F) → (Λ → LatticeExpression l) → LaurentPoly)
-    (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (ExtraInput → LatticeExpression l) → LaurentPoly), boundedProductExpansion P k f component2 V ∧
+    (st : X → Λ → (R → F) → Option (Option (ExtraInput ⊕ AuxIndex3 × Bool))) (op : X → C → (R → F) → (Λ → BinaryVectorFn l) → LaurentPoly)
+    (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (ExtraInput → BinaryVectorFn l) → LaurentPoly), boundedProductExpansion P k f component2 V ∧
     card R ≤ 2 ^ (a * I) * n ∧ card AuxIndex3 ≤ 2 ^ (a * I) * n ∧ 2 ^ I * card X ≤ a * n ∧
     card Λ ≤ 2 ^ (a * I) ∧ card C ≤ 2 ^ (a * I) ∧
     (∀ v i, IsSmallEncodable (a * I) (2 ^ (a * I)) (st v i)) ∧ (∀ v c, IsSmallEncodable (a * I) (2 ^ (a * I)) (op v c)) ∧
-    (∀ v c κ, op v c κ = 1 ∨ 𝓜.FieldInequalityAt Λ (op v c κ)) ∧
+    (∀ v c κ, op v c κ = 1 ∨ 𝓜.IsShiftInstance Λ (op v c κ)) ∧
     (∀ κ, Good σ₁ component2 κ →
       #{p : X × Λ | st p.1 p.2 κ ≠ none} + #{p : X × C | op p.1 p.2 κ ≠ 1} ≤ a * I * n ∧
       2 ^ I * #{p : X × Λ | ∃ t, st p.1 p.2 κ = some (some (.inr t))} ≤ a * n) ∧
     (∀ κ o, ∃! p : X × Λ, st p.1 p.2 κ = some (some (.inl o))) ∧
     (∀ κ t, (∀ b, ∃! p : X × Λ, st p.1 p.2 κ = some (some (.inr (t, b)))) ∨
       ∀ b v i, st v i κ ≠ some (some (.inr (t, b)))) ∧
-    ∀ κ x, V κ x = ∑ y : AuxIndex3 → LatticeExpression l, indicator2 (∀ t, (∀ b v i, st v i κ ≠ some (some (.inr (t, b)))) → y t = 0) *
-      ∏ v, ∑ w : Λ → LatticeExpression l, indicator2 (∀ i, IsSaturated2 (Sum.elim x fun t => y t.1) (st v i κ) (w i)) * ∏ c, op v c κ w
+    ∀ κ x, V κ x = ∑ y : AuxIndex3 → BinaryVectorFn l, indicator2 (∀ t, (∀ b v i, st v i κ ≠ some (some (.inr (t, b)))) → y t = 0) *
+      ∏ v, ∑ w : Λ → BinaryVectorFn l, indicator2 (∀ i, MatchesOption (Sum.elim x fun t => y t.1) (st v i κ) (w i)) * ∏ c, op v c κ w
 
 def Core (a e : ℕ) {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H] (fl : G → Equiv.Perm H) (β ld : ℕ) : Prop :=
   ∀ (val2 V : Val) (D i₀ l s I : ℕ) (p : GadgetParams), 0 < D → val2.Le V → val2.withinBounds D 0 i₀ → 2 ^ l ≤ s → 1 ≤ I → val2.a + 3 ≤ 2 ^ I →
     (∀ j, i₀ ≤ j → j < i₀ + e * I → @hasSquareGadget V D j p l s ∧ @hasShiftGadget V D j p l s _ _ _ _ _ fl β ld) →
-    ∃ 𝓜 : BaseFamily l, card 𝓜.squareCoords ≤ card (@LocalRelation val2) + a * I ∧ (∀ k, card (𝓜.RelationInput k) ≤ val2.a + a) ∧
+    ∃ 𝓜 : BaseFamily l, card 𝓜.Index ≤ card (@LocalRelation val2) + a * I ∧ (∀ k, card (𝓜.RelationInput k) ≤ val2.a + a) ∧
       (∀ k, @hasCubeInputSize V _ _ s (𝓜.base k)) ∧
       ∀ (T' T y n σ₁ : ℕ) (ε : BinaryVector T' × BinaryVector l ≃+ BinaryVector T) (Pl : Type) [Fintype Pl] (P : ProductExpansionParams), 1 ≤ y →
         card Pl ≤ y → n = (val2.a + 3) ^ 2 * y * 2 ^ T' → (val2.a + 3) ^ 2 * y * 2 ^ (a * I) ≤ 2 ^ T' →
@@ -53,7 +53,7 @@ def Core (a e : ℕ) {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H] (fl :
         P.c + P.Q * (2 ^ (a * I) * n) * (2 ^ l + 2 * s + p.m + 3) + P.Frame2.s ≤ P.h →
         p.AdmissibleScale P.h (P.Q * (2 ^ (a * I) * n)) P.σ →
         ∀ f : (BinaryVector T → Pl → F) → LaurentPoly, @hasTranslationInvariantSize val2 _ _ y f → hasBoundedEncoding 𝓜 P (e * I) σ₁ a I n
-          fun x : Pl × BinaryVector T' → LatticeExpression l => f fun g q => x (q, (ε.symm g).1) (ε.symm g).2
+          fun x : Pl × BinaryVector T' → BinaryVectorFn l => f fun g q => x (q, (ε.symm g).1) (ε.symm g).2
 
 private lemma productExpansion_extend_of_flat {p : ProductExpansionParams} {k : ℕ} {X R : Type} [Fintype X] [Fintype R] {f : X → LaurentPoly}
     {component2 : R → Option (ℕ × Bool)} {V : (R → F) → X → LaurentPoly} (H : boundedProductExpansion p k f component2 V) (he : ∀ κ x, VarsInRange 0 (p.i₀ + k) (V κ x))
@@ -65,13 +65,13 @@ private lemma productExpansion_extend_of_flat {p : ProductExpansionParams} {k : 
 
 private lemma encoding_of_state {l D₀ toExponent2 z k k' km σ₁ sigmaPrime2 nR N K level4 s B B' a I n : ℕ} [Fact (2 ≤ z)] {𝓜 : BaseFamily l} {val2 : Val}
     {h : ContainsRelationProducts 𝓜 val2} {ExtraInput D : Type} [Fintype ExtraInput] [Fintype D] {Γ : ValueContext (Fin z) z} {P : ProductExpansionParams} {p : GadgetParams}
-    {f : (ExtraInput → LatticeExpression l) → LaurentPoly}
+    {f : (ExtraInput → BinaryVectorFn l) → LaurentPoly}
     (H : HasPermutationExpansion ⟨boundedGeneratorFamily h D₀ toExponent2, ExtraInput, z, Γ, P, p, k, km, σ₁, sigmaPrime2, f⟩ 0 D nR N K level4 s (B / 2 ^ I) ((B' / 2 ^ I) ^ 2))
     (hF : P.Frame2.Flat P.i₀ (P.i₀ + (k + k')) P.h) (h1 : nR ≤ 2 ^ (a * I) * n) (h2 : card D * (B * z) ≤ 2 ^ (a * I) * n)
     (h3 : B ≤ a * n) (h4 : Γ.S + 1 + card D * (2 * z) + z ^ 2 ≤ 2 ^ (a * I)) (h5 : N + 4 * B' ≤ a * I * n)
     (h6 : 2 * B' ≤ a * n) : hasBoundedEncoding 𝓜 P (k + k') σ₁ a I n f := by
-  obtain ⟨X, _, _, π, Ψ, a1, -, ⟨R, Λ, _, _, cl, m, component2, V, a2, hR, ⟨C, _, st, op, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, hFirstSize, hFirstBound, hSecondBound, hBBound⟩,
-    a3, -, hMulLeftLe⟩, hHeightMul⟩ := H
+  obtain ⟨X, _, _, π, Ψ, a1, -, ⟨R, Λ, _, _, cl, m, component2, V, a2, hR, ⟨C, _, st, op, b1, b2, hStEnc, hOpEnc, hOpSpec, hActiveCountLe, hOrigSlotUnique, hVEq⟩,
+    a3, -, hSumSqLe⟩, hQuadBound⟩ := H
   dsimp only at *
   have c0 : Γ.budget 0 = Γ.S + 1 := by simp [ValueContext.budget]
   have hGamma0Le : Γ.budget 0 ≤ 2 ^ (a * I) := by omega
@@ -80,38 +80,38 @@ private lemma encoding_of_state {l D₀ toExponent2 z k k' km σ₁ sigmaPrime2 
     rw [le_div_iff₀' (by positivity)] at a1
     exact_mod_cast a1
   have c2 : ∀ κ, Good σ₁ component2 κ → 2 ^ I * ∑ k, ∑ o, m k o κ ≤ B' := fun κ hκ =>
-    scaled_sum_le_of_sum_sq_le (hMulLeftLe κ hκ) (by exact_mod_cast hHeightMul)
-  have he : ∀ κ x, VarsInRange 0 (P.i₀ + k) (V κ x) := fun κ x => hBBound κ x ▸ VarsInRange.sum2 fun a _ =>
-    (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => (hFirstSize v j κ).2.1 _)).mul (IsSign.indicator2 _).f670928
+    scaled_sum_le_of_sum_sq_le (hSumSqLe κ hκ) (by exact_mod_cast hQuadBound)
+  have he : ∀ κ x, VarsInRange 0 (P.i₀ + k) (V κ x) := fun κ x => hVEq κ x ▸ VarsInRange.sum2 fun a _ =>
+    (VarsInRange.finset_prod fun v _ => (IsSign.indicator2 _).varsInRange.mul (VarsInRange.finset_prod fun j _ => (hOpSpec v j κ).2.1 _)).mul (IsSign.indicator2 _).varsInRange
   refine ⟨R, X, Λ ⊕ D × Bool × Fin z, C ⊕ D × Bool × Fin z, D × X × Fin z, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, fun v i κ => PermutationEdgeExpansion.extendedSlotState π (m · · κ) (st · · κ) v i,
     fun v j κ => PermutationEdgeExpansion.extendedLocalFactor π cl (m · · κ) (op · · κ) v j, component2, V, productExpansion_extend_of_flat hR he k' hF, a2.trans h1, le_trans ?_ h2,
     c1.trans h3, by simp; omega, by simp; omega, ?_, ?_, ?_, fun κ hκ => ⟨?_, ?_⟩,
-    fun κ o => PermutationEdgeExpansion.original_slot_unique _ _ _ (hSecondBound κ o), fun κ t => PermutationEdgeExpansion.edge_unique_endpoints_or_absent .., fun κ x => (hBBound κ x).trans ?_⟩
+    fun κ o => PermutationEdgeExpansion.original_slot_unique _ _ _ (hOrigSlotUnique κ o), fun κ t => PermutationEdgeExpansion.edge_unique_endpoints_or_absent .., fun κ x => (hVEq κ x).trans ?_⟩
   · simp only [Fintype.card_prod, Fintype.card_fin]
     gcongr
     exact (Nat.le_mul_of_pos_left _ (by positivity)).trans c1
   · rintro v (i | i)
-    exacts [(CoordPolynomial.map (first_index_card_le_two_pow_T v i) (Option.map (·.map Sum.inl))).of_power_of_two_bounds hGamma0Le hGamma0Le,
-      (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeSlotState π ExtraInput v i)).of_power_of_two_bounds hZPowLe hGamma0Le]
+    exacts [(HasDecodeBudget.map (hStEnc v i) (Option.map (·.map Sum.inl))).of_power_of_two_bounds hGamma0Le hGamma0Le,
+      (HasDecodeBudget.map (a3 ..) (PermutationEdgeExpansion.edgeSlotState π ExtraInput v i)).of_power_of_two_bounds hZPowLe hGamma0Le]
   · rintro v (i | i)
-    exacts [(CoordPolynomial.map (first_construction_cost_le_size v i) fun f (w : _ ⊕ _ → _) => f fun i => w (.inl i)).of_power_of_two_bounds hGamma0Le hGamma0Le,
-      (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeEqualityFactor cl (LatticeExpression l) i)).of_power_of_two_bounds hZPowLe hGamma0Le]
+    exacts [(HasDecodeBudget.map (hOpEnc v i) fun f (w : _ ⊕ _ → _) => f fun i => w (.inl i)).of_power_of_two_bounds hGamma0Le hGamma0Le,
+      (HasDecodeBudget.map (a3 ..) (PermutationEdgeExpansion.edgeEqualityFactor cl (BinaryVectorFn l) i)).of_power_of_two_bounds hZPowLe hGamma0Le]
   · rintro v (i | i) κ
-    · exact ((hFirstSize v i κ).reindex2 fun j => some (Sum.inl j)).1
+    · exact ((hOpSpec v i κ).reindex2 fun j => some (Sum.inl j)).1
     · simp only [PermutationEdgeExpansion.extendedLocalFactor, PermutationEdgeExpansion.edgeEqualityFactor, Sum.elim_inr]
       split_ifs
       exacts [(IsBoundedGenerator.eq (D := D₀) (toExponent2 := toExponent2) (i := 0) h ..).1, .inl rfl]
   · have hLeMul := (Nat.le_mul_of_pos_left _ (by positivity)).trans (c2 κ hκ)
-    have hAction := PermutationEdgeExpansion.extended_state_factor_count_le π cl (m · · κ) (st · · κ) (op · · κ)
-    have hFirstBoundK := hFirstBound κ hκ
+    have hExtCountLe := PermutationEdgeExpansion.extended_state_factor_count_le π cl (m · · κ) (st · · κ) (op · · κ)
+    have hActiveCountK := hActiveCountLe κ hκ
     rw [← count_eq_card_filter, ← count_eq_card_filter]
-    exact hAction.trans (by omega)
+    exact hExtCountLe.trans (by omega)
   · rw [← count_eq_card_filter]
     refine (Nat.mul_le_mul_left _ (PermutationEdgeExpansion.edge_slot_count_le π (m · · κ) (st · · κ))).trans ?_
     rw [mul_left_comm]
     exact (Nat.mul_le_mul_left 2 (c2 κ hκ)).trans h6
-  · exact PermutationEdgeExpansion.value2 π cl (m · · κ) (st · · κ) (op · · κ) x
+  · exact PermutationEdgeExpansion.permutation_edge_expansion π cl (m · · κ) (st · · κ) (op · · κ) x
 
 private lemma expansion_of_translation_invariant_size {hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop} {D : Type} [Fintype D] {c f e a : ℕ} (hD : 4 ≤ card D)
     (h : IteratedContraction hyp D c f e) (a1 : (c + 3) * (2 * c + 2 * card D + 20) ≤ a) (a2 : (5 * c + 1) * (card D * 2) ≤ a)
@@ -123,8 +123,8 @@ private lemma expansion_of_translation_invariant_size {hyp : GradedFunctionFamil
     (hF : P.Frame2.Flat P.i₀ (P.i₀ + (e + 1) * I) P.h)
     (hc : P.c + P.Q * (2 ^ (a * I) * n) * (2 ^ l + 2 * s + p.m + 3) + P.Frame2.s ≤ P.h)
     (hp : p.AdmissibleScale P.h (P.Q * (2 ^ (a * I) * n)) P.σ) {φ : (BinaryVector T → Pl → F) → LaurentPoly} (hφ : @hasTranslationInvariantSize val2 _ _ y φ) :
-    hasBoundedEncoding 𝓜 P ((e + 1) * I) σ₁ a I n fun x : Pl × BinaryVector T' → LatticeExpression l => φ fun g q => x (q, (ε.symm g).1) (ε.symm g).2 := by
-  obtain ⟨z, S⟩ : ∃ z, TranscendenceBasisAlgSize c (card D) a I z := ⟨_, intermediate_bounds_of_final_bound hI a1⟩
+    hasBoundedEncoding 𝓜 P ((e + 1) * I) σ₁ a I n fun x : Pl × BinaryVector T' → BinaryVectorFn l => φ fun g q => x (q, (ε.symm g).1) (ε.symm g).2 := by
+  obtain ⟨z, S⟩ : ∃ z, DecodeBudgetBounds c (card D) a I z := ⟨_, intermediate_bounds_of_final_bound hI a1⟩
   have : Fact (2 ≤ z) := ⟨S.two⟩
   obtain ⟨s', rfl, hs'⟩ := width_params_exist a3 (Nat.le_add_left ..) hy hT
   obtain ⟨B, hB⟩ : ∃ B, B = card D * (2 * n) := ⟨_, rfl⟩
@@ -134,18 +134,18 @@ private lemma expansion_of_translation_invariant_size {hyp : GradedFunctionFamil
   have b1 : c ^ (I + 1) * B * (z + z ^ c) ≤ 2 ^ (a * I) * n := scale S.cells (by rw [hB]; ring)
   have b2 : c * 2 ^ I * (z * σ₁) ≤ B :=
     calc c * 2 ^ I * (z * σ₁) = c * 2 ^ I * z * σ₁ := by ring
-      _ ≤ n := (Nat.mul_le_mul_right _ S.activeBoolBitCount).trans hσ
+      _ ≤ n := (Nat.mul_le_mul_right _ S.scaled_arity).trans hσ
       _ ≤ B := by rw [hB]; nlinarith
-  have first_index_card_le_two_pow_T : card D * (B * z) ≤ 2 ^ (a * I) * n := scale S.tags (by rw [hB]; ring)
+  have hAuxCardLe : card D * (B * z) ≤ 2 ^ (a * I) * n := scale S.tags (by rw [hB]; ring)
   have hIEq : (e + 1) * I = 0 + e * I + I := by ring
   obtain ⟨Γ, hΓ, H⟩ := h I (initialAssembly hM P.Frame2.D (2 * s) z P p ((e + 1) * I) σ₁ (2 ^ (a * I) * n) _) _ _ _ _ s' B
     ⟨rfl, hF, hc, hp⟩ hg (hIEq.ge.trans' (Nat.le_add_right ..)) (S.load _ hα) hs' hScaleBound b1 b2
     (initial_state hM (Nat.mul_le_mul_left 2 hs) (hα.trans S.arity) hV hD ε hy hP hφ (hn ▸ hB))
-  have first_construction_cost_le_size : Γ.S + 1 + card D * (2 * z) + z ^ 2 ≤ 2 ^ (a * I) := le_trans (by gcongr) S.last
+  have hBudgetSumLe : Γ.S + 1 + card D * (2 * z) + z ^ 2 ≤ 2 ^ (a * I) := le_trans (by gcongr) S.last
   rw [← Nat.cast_mul] at H
   rw [hIEq] at hF ⊢
   have hB' : B = card D * 2 * n := by rw [hB]; ring
-  refine encoding_of_state (h := hM) H hF hScaleBound first_index_card_le_two_pow_T ?_ first_construction_cost_le_size ?_ ?_
+  refine encoding_of_state (h := hM) H hF hScaleBound hAuxCardLe ?_ hBudgetSumLe ?_ ?_
   all_goals
     rw [hB']
     generalize card D * 2 = d at a2
@@ -156,26 +156,26 @@ private lemma expansion_of_translation_invariant_size {hyp : GradedFunctionFamil
     rw [mul_assoc, add_mul, mul_assoc]
     omega
 
-theorem normalize_with_positions (hR : PermutationContractionExistence) (C : ℕ) : ∃ n k₀, ∀ k ≥ k₀, ∀ (G : Type) [Fintype G] (fl : G → Equiv.Perm (BinaryVector k))
+theorem core_of_permutation_contraction (hR : PermutationContractionExistence) (C : ℕ) : ∃ n k₀, ∀ k ≥ k₀, ∀ (G : Type) [Fintype G] (fl : G → Equiv.Perm (BinaryVector k))
     (β ld : ℕ), 0 < card G → card G ^ n ≤ 2 ^ k → 0 < β → (ld + 1) * card G ≤ C * β →
     ∃ a e, 1 ≤ a ∧ 1 ≤ e ∧ Core a e fl β ld := by
   obtain ⟨n, k₀, h⟩ := hR C
-  refine ⟨n, k₀, fun k hk G _ fl β ld g1 g2 hFirstCond hSecondCond => ?_⟩
-  obtain ⟨D, _, c, f, e, hD, h⟩ := h k hk G fl β ld g1 g2 hFirstCond hSecondCond
-  obtain ⟨a, a1, a2, a3, hMulLeftLe, hHeightMul⟩ : ∃ a, (c + 3) * (2 * c + 2 * card D + 20) ≤ a ∧ (5 * c + 1) * (card D * 2) ≤ a ∧
+  refine ⟨n, k₀, fun k hk G _ fl β ld g1 g2 hBetaPos hLdCardLe => ?_⟩
+  obtain ⟨D, _, c, f, e, hD, h⟩ := h k hk G fl β ld g1 g2 hBetaPos hLdCardLe
+  obtain ⟨a, a1, a2, a3, hFamilySizeLe, hRelationInputLe⟩ : ∃ a, (c + 3) * (2 * c + 2 * card D + 20) ≤ a ∧ (5 * c + 1) * (card D * 2) ≤ a ∧
       c + f + 1 ≤ a ∧ (e + 1) * (16 + 3 * card (BinaryVector k) ^ 2) ≤ a ∧
       16 + (2 * β + 2 * card G * (ld + 1 + 2 * β * card (BinaryVector k))) ≤ a := by
     have key : ∀ t₁ t₂ t₃ t₄ t₅ : ℕ, ∃ a, t₁ ≤ a ∧ t₂ ≤ a ∧ t₃ ≤ a ∧ t₄ ≤ a ∧ t₅ ≤ a := fun t₁ t₂ t₃ t₄ t₅ =>
       ⟨t₁ + t₂ + t₃ + t₄ + t₅, by omega⟩
     exact key ..
-  refine ⟨a, e + 1, by omega, by omega, fun val2 V D₀ i₀ l s I p hPBound hle hV hs hI hα hg => ?_⟩
-  obtain ⟨𝓜, hM, m1, hRhoInvMul, hBound2, hMul⟩ := exists_combined_monomial_table fl β ld hPBound hle hs hg
-  refine ⟨𝓜, m1.trans (Nat.add_le_add_left ?_ _), fun k => (hRhoInvMul k).trans (Nat.add_le_add_left hHeightMul _), hBound2, ?_⟩
+  refine ⟨a, e + 1, by omega, by omega, fun val2 V D₀ i₀ l s I p hD0Pos hle hV hs hI hα hg => ?_⟩
+  obtain ⟨𝓜, hM, m1, hInputCardLe, hCubeSize, hHyp⟩ := exists_combined_baseFamily fl β ld hD0Pos hle hs hg
+  refine ⟨𝓜, m1.trans (Nat.add_le_add_left ?_ _), fun k => (hInputCardLe k).trans (Nat.add_le_add_left hRelationInputLe _), hCubeSize, ?_⟩
   · rw [mul_right_comm]
-    exact Nat.mul_le_mul_right _ hMulLeftLe
-  rintro T' T y n σ₁ ε Pl _ P hy hP hn hT hσ hSigma rfl hF hc hp φ hφ
+    exact Nat.mul_le_mul_right _ hFamilySizeLe
+  rintro T' T y n σ₁ ε Pl _ P hy hP hn hT hσ hDLe rfl hF hc hp φ hφ
   exact expansion_of_translation_invariant_size hD h a1 a2 (by omega) hM
-    (fun t => ⟨(hV t).1, (hV t).2.1, fun v => ((hV t).2.2 v).trans (Nat.cast_le.2 hSigma)⟩) hs hI hα (hMul _ hSigma) ε hy hP
+    (fun t => ⟨(hV t).1, (hV t).2.1, fun v => ((hV t).2.2 v).trans (Nat.cast_le.2 hDLe)⟩) hs hI hα (hHyp _ hDLe) ε hy hP
     hn hT hσ hF hc hp hφ
 
 end

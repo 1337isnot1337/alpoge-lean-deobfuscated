@@ -12,7 +12,7 @@ namespace UniformPoints2.ProductDescentBounds.S
 open MvPolynomial Set
 variable {k B Ω ι : Type} [Field k] [Field Ω] [Algebra k Ω]
 
-theorem left_independent_input_proof {α β : Type} (s : Finset α) (S : α → Set β) (n : ℕ∞) (h : ∀ a, (S a).encard ≤ n) : (⋃ a ∈ s, S a).encard ≤ s.card * n := by
+theorem encard_biUnion_le_card_mul {α β : Type} (s : Finset α) (S : α → Set β) (n : ℕ∞) (h : ∀ a, (S a).encard ≤ n) : (⋃ a ∈ s, S a).encard ≤ s.card * n := by
   classical
   induction s using Finset.induction_on with
   | empty => simp

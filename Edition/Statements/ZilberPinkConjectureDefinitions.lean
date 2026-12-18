@@ -35,7 +35,7 @@ theorem periodPoints2 : ZilberPinkConjecture.PureShimura.periodPoints L = PureSh
 theorem dom : ZilberPinkConjecture.PureShimura.hermitianDomain L J₀ = PureShimura2.hermitianDomain2 (toL L) J₀ := rfl
 theorem complexDimension2 : ZilberPinkConjecture.PureShimura.complexDimension L J₀ = PureShimura2.complexDimension2 (toL L) J₀ := rfl
 theorem period_nondensity_and_density : ZilberPinkConjecture.PureShimura.Arithmetic L J₀ Γ = PureShimura2.IsArithmeticSubgroup (toL L) J₀ Γ := rfl
-theorem importedLogarithmicSpecialBound : ZilberPinkConjecture.PureShimura.Special L J₀ Γ = PureShimura2.IsSpecialSet (toL L) J₀ Γ := rfl
+theorem pure_special_eq : ZilberPinkConjecture.PureShimura.Special L J₀ Γ = PureShimura2.IsSpecialSet (toL L) J₀ Γ := rfl
 theorem pure_is_form_eq : ZilberPinkConjecture.PureShimura.IsForm L J₀ Γ = PureShimura2.IsForm2 (toL L) J₀ Γ :=
   funext fun _ => funext fun _ => propext
     ⟨fun h => ⟨h.holo, h.wt, h.inv, h.bdd⟩, fun h => ⟨h.holo, h.wt, h.inv, h.bdd⟩⟩
@@ -67,7 +67,7 @@ theorem dim : ZilberPinkConjecture.PureShimura.krullDimension L J₀ Γ = PureSh
 theorem defect : ZilberPinkConjecture.PureShimura.defect L J₀ Γ = PureShimura2.sectionMassDefect (toL L) J₀ Γ := by
   funext W
   unfold ZilberPinkConjecture.PureShimura.defect PureShimura2.sectionMassDefect
-  rewrite [importedLogarithmicSpecialBound L J₀ Γ, dim L J₀ Γ]
+  rewrite [pure_special_eq L J₀ Γ, dim L J₀ Γ]
   exact rfl
 
 theorem pure_optimal_eq : ZilberPinkConjecture.PureShimura.Optimal L J₀ Γ = PureShimura2.Optimal2 (toL L) J₀ Γ := by
@@ -79,17 +79,17 @@ theorem pure_optimal_eq : ZilberPinkConjecture.PureShimura.Optimal L J₀ Γ = P
 theorem pure_atypical_eq : ZilberPinkConjecture.PureShimura.Atypical L J₀ Γ = PureShimura2.Atypical2 (toL L) J₀ Γ := by
   funext S V W
   unfold ZilberPinkConjecture.PureShimura.Atypical PureShimura2.Atypical2
-  rewrite [importedLogarithmicSpecialBound L J₀ Γ, pure_subvariety_eq L J₀ Γ, dim L J₀ Γ]
+  rewrite [pure_special_eq L J₀ Γ, pure_subvariety_eq L J₀ Γ, dim L J₀ Γ]
   exact rfl
 
 theorem pure_atyp_finite_eq : ZilberPinkConjecture.PureShimura.AtypFinite L J₀ Γ = PureShimura2.AtypFinite2 (toL L) J₀ Γ := by
   unfold ZilberPinkConjecture.PureShimura.AtypFinite PureShimura2.AtypFinite2
-  rewrite [importedLogarithmicSpecialBound L J₀ Γ, pure_subvariety_eq L J₀ Γ, pure_atypical_eq L J₀ Γ]
+  rewrite [pure_special_eq L J₀ Γ, pure_subvariety_eq L J₀ Γ, pure_atypical_eq L J₀ Γ]
   exact rfl
 
 theorem sound : ZilberPinkConjecture.PureShimura.WellDefined L J₀ Γ = PureShimura2.FinitenessConditions (toL L) J₀ Γ := by
   unfold ZilberPinkConjecture.PureShimura.WellDefined PureShimura2.FinitenessConditions
-  rewrite [importedLogarithmicSpecialBound L J₀ Γ, pure_subvariety_eq L J₀ Γ, chains L J₀ Γ]
+  rewrite [pure_special_eq L J₀ Γ, pure_subvariety_eq L J₀ Γ, chains L J₀ Γ]
   exact rfl
 
 theorem comp : ZilberPinkConjecture.PureShimuraBounds.Comp L J₀ Γ = PureShimuraBounds2.Comp2 (toL L) J₀ Γ := by
@@ -127,7 +127,7 @@ theorem subvariety_eq : @ZilberPinkConjecture.OptimalSubvarieties.Subvariety = @
 theorem optimal_eq : @ZilberPinkConjecture.OptimalSubvarieties.Optimal = @MixedShimura2.Optimal2 := rfl
 theorem zilber_pink_holds_eq : @ZilberPinkConjecture.OptimalSubvarieties.ZilberPinkHolds = @MixedShimura2.ZilberPinkHolds2 := rfl
 
-section siegelBlockMatrices
+section mixedModelTransfer
 variable (D : ZilberPinkConjecture.MixedShimura.Datum n) (μ₀ : Fin n → ℂ) (Γ : Subgroup (GL (Fin n) ℤ))
 
 theorem mixed_period_points_eq : ZilberPinkConjecture.MixedShimura.periodPoints D = MixedShimura3.periodPoints2 (toD D) := rfl
@@ -139,7 +139,7 @@ theorem mixed_is_form_eq : ZilberPinkConjecture.MixedShimura.IsForm D μ₀ Γ =
   funext fun _ => funext fun _ => funext fun _ => propext
     ⟨fun h => ⟨h.holo, h.wt, h.inv, h.index, h.bdd⟩, fun h => ⟨h.holo, h.wt, h.inv, h.index, h.bdd⟩⟩
 
-theorem fourierJacobiSums : ZilberPinkConjecture.MixedShimura.forms D μ₀ Γ = MixedShimura3.forms2 (toD D) μ₀ Γ := by
+theorem mixed_forms_eq : ZilberPinkConjecture.MixedShimura.forms D μ₀ Γ = MixedShimura3.forms2 (toD D) μ₀ Γ := by
   unfold ZilberPinkConjecture.MixedShimura.forms MixedShimura3.forms2
   rewrite [mixed_is_form_eq D μ₀ Γ]
   exact rfl
@@ -159,19 +159,19 @@ theorem mixed_cut_out_in_weight_eq : ZilberPinkConjecture.MixedShimuraBounds.Cut
 theorem mixed_optimal_within_eq : ZilberPinkConjecture.MixedShimuraBounds.OptimalWithin D μ₀ Γ = ShimuraComponentBounds.OptimalWithin2 (toD D) μ₀ Γ := by
   funext V W
   unfold ZilberPinkConjecture.MixedShimuraBounds.OptimalWithin ShimuraComponentBounds.OptimalWithin2
-  rewrite [fourierJacobiSums D μ₀ Γ]
+  rewrite [mixed_forms_eq D μ₀ Γ]
   exact rfl
 
 theorem mixed_comp_eq : ZilberPinkConjecture.MixedShimuraBounds.Comp D μ₀ Γ = ShimuraComponentBounds.Comp2 (toD D) μ₀ Γ := by
   funext W Z
   unfold ZilberPinkConjecture.MixedShimuraBounds.Comp ShimuraComponentBounds.Comp2
-  rewrite [fourierJacobiSums D μ₀ Γ]
+  rewrite [mixed_forms_eq D μ₀ Γ]
   exact rfl
 
 theorem mixed_optimal_bound_eq : ZilberPinkConjecture.MixedShimuraBounds.OptimalBound D μ₀ Γ = ShimuraComponentBounds.HasComponentBounds (toD D) μ₀ Γ := by
   funext C
   unfold ZilberPinkConjecture.MixedShimuraBounds.OptimalBound ShimuraComponentBounds.HasComponentBounds
-  rewrite [fourierJacobiSums D μ₀ Γ, mixed_cut_out_in_weight_eq D μ₀ Γ, mixed_optimal_within_eq D μ₀ Γ, mixed_comp_eq D μ₀ Γ]
+  rewrite [mixed_forms_eq D μ₀ Γ, mixed_cut_out_in_weight_eq D μ₀ Γ, mixed_optimal_within_eq D μ₀ Γ, mixed_comp_eq D μ₀ Γ]
   exact rfl
 
 theorem mixed_statement_iff :
@@ -179,10 +179,10 @@ theorem mixed_statement_iff :
       (ZilberPinkConjecture.MixedShimura.complexDimension D μ₀ - Module.finrank ℚ D.u) =
     MixedShimura2.ZilberPinkHolds2 (MixedShimura3.hermitianDomain2 (toD D) μ₀) (MixedShimura3.forms2 (toD D) μ₀ Γ) (MixedShimura3.IsSpecialSet (toD D) μ₀ Γ) (MixedShimura3.Eqv (toD D) Γ)
       (MixedShimura3.complexDimension2 (toD D) μ₀ - Module.finrank ℚ (toD D).u) := by
-  rewrite [fourierJacobiSums D μ₀ Γ, mixed_special_eq D μ₀ Γ, mixed_hermitian_domain_eq D μ₀, mixed_complex_dimension_eq D μ₀, zilber_pink_holds_eq]
+  rewrite [mixed_forms_eq D μ₀ Γ, mixed_special_eq D μ₀ Γ, mixed_hermitian_domain_eq D μ₀, mixed_complex_dimension_eq D μ₀, zilber_pink_holds_eq]
   exact rfl
 
-end siegelBlockMatrices
+end mixedModelTransfer
 
 theorem pure_zilber_pink_iff : ZilberPinkConjecture.PureShimura.ZilberPink ↔ PureShimura2.ZilberPink2 :=
   ⟨fun h n L J₀ Γ a b => (pure_well_defined_iff (fromL L) J₀ Γ).mp (h n (fromL L) J₀ Γ a b),

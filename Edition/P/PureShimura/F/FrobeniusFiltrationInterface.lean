@@ -12,11 +12,11 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ShiftedBaseIndex
+namespace PureShimura2.PadicLevelBounds.ShiftedBaseIndex
 open Matrix NumberField Instances3
 open L (harm twistMatrix ad_mul_vec_antisymm ad_smul ad_sub ad_add ad_sum ad_zero killing_symm ad_transpose_killing)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8 hPolar)
+open SubdataAndModularForms (hMem8 hPolar)
 open W (reindexRat)
 section
 variable {n m : ℕ} {L : LieLattice2 n} {L₁ : LieLattice2 m} {T : Submodule ℂ (Vec2 n ℂ)} (R : RootDecomposition L T) {e ε π : SquareMatrix n ℂ}
@@ -24,7 +24,7 @@ variable {n m : ℕ} {L : LieLattice2 n} {L₁ : LieLattice2 m} {T : Submodule �
 include p
 end
 variable {D D' : Datum2} {i : Support2 D D'} {c q c₁ C C' q₁ : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s} (κ : LiftedCellData τ c₁ C C' q₁)
-theorem frobeniusProjectiveFiltration_of_core [PureShimuraBounds2.T.Sc] (exists_iterated_contraction : PureShimura2.hEAux7.T.BoundedSymplecticDiagonalization) (rational_norm_bound_holds : productFormulaBound) (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (structProps : structureProperties) : PureShimura2.hEAux7.T.FrobeniusProjectiveFiltration := by
+theorem frobeniusProjectiveFiltration_of_core [PureShimuraBounds2.T.Sc] (exists_iterated_contraction : PureShimura2.PadicLevelBounds.T.BoundedSymplecticDiagonalization) (rational_norm_bound_holds : productFormulaBound) (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (structProps : structureProperties) : PureShimura2.PadicLevelBounds.T.FrobeniusProjectiveFiltration := by
   intro c c₁
   refine (exists_iterated_contraction c₁).imp_of_const fun C₀ h C C' hC => (h C hC).elim fun E sp => ⟨2 * E + 3 + 2, ?_⟩
   intro D D' i q s τ q₁ κ q₂ a y y' tr e hAdNilpotent pa hScaleChain
@@ -98,4 +98,4 @@ theorem frobeniusProjectiveFiltration_of_core [PureShimuraBounds2.T.Sc] (exists_
     (congrFun (eq_zero_of_conj_vanish κ.b fun σ => by rw [← sY, u, CellAssignment.valuation_pointX_nonneg_of_torsion]) k))
   have : matrixCentralizer y = 0 := by rw [← one_mulVec (matrixCentralizer y), ← a.inv_mul, ← mulVec_mulVec, ← e, this, mulVec_zero]
   exact funext fun k => Int.cast_eq_zero.1 (congrFun this k)
-end PureShimura2.hEAux7.ShiftedBaseIndex
+end PureShimura2.PadicLevelBounds.ShiftedBaseIndex

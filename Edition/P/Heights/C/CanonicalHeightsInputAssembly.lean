@@ -2,6 +2,10 @@
 Wires many imported analytic, arithmetic and height results into a single package of
 preliminary hypotheses, chaining number-field height facts, period realizations, torsion
 bounds and dual inputs into staged consequences.
+Coded field names keep their archive spelling because other modules build this
+structure. Read hDual5 as the eighth-power norm bounds, hThird4 as the algebraic
+extension zero bound, hJoint7 as the reduced form generator bound and base_input3
+as the numerical bounds.
 -/
 
 import P.Heights.C.CanonicalHeightBoundsFromHypotheses
@@ -122,14 +126,14 @@ structure ImportedInputs : Prop where
   neronSpec : ArithmeticCore.AbelianHeights2.Neron2.abelianBaseChangeExists
   dualSpec : ArithmeticCore.AbelianHeights2.Neron2.faltingsHeightLeFormBound
   semistableInput : ArithmeticCore.AbelianHeights2.Semistable2.ModelDegreeBoundCriterion
-  hThird4 : TorsionPoints2.AlgebraicExtensionZeroBound
+  hThird4 : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy
   sharedConsequence : TorsionPoints2.kernelBoundTransfer
   hJoint7 : TorsionPoints2.ReducedFormGeneratorBound
   relationConsequence : TorsionPoints2.MinimalSubspaceSpanBound
   base_input3 : TorsionPoints2.NumericalBounds
   commonSharedConsequence : TorsionPoints2.SiegelProjectionStatement
   heightCondition : CoordinateHeightImprovement
-  rescaledSupportFiber : CanonicalHeights2.P.TopFormTransfer.FrobeniusData
+  rescaledSupportFiber : CanonicalHeights2.P.TopFormTransfer.HasEffectiveThetaLevels
 
 theorem growth_function_properties : TowerGrowthBounds := CanonicalHeights2.P.slot_degree_growth_bounds
 theorem height_eq_log_height_div_degree : HeightNormalization := CanonicalHeights2.P.height_embedding_eq_log_height_div
@@ -191,7 +195,7 @@ theorem height_class_uniqueness : FormEqualityOfHeightsOnDenseSubgroup := Canoni
 theorem finite_zero_height_points : FiniteRationalZeroHeightSet := CanonicalHeights2.P.consequence_of_height_comparison height_eq_log_height_div_degree number_field_height_properties nat_mod_reduction_input height_le_canonical_add_const
 theorem linear_descent_of_trivial_torsion_fiber : LinearDescentOfTrivialTorsionFiber := CanonicalHeights2.P.first_joint_of_inputs number_field_height_properties nat_mod_reduction_input integral_conjugate_exists invariant_coordinate_extension canonical_height_of_product height_class_uniqueness finite_zero_height_points
 theorem galois_equivariance_input : ClosureAndGaloisTransferFromTorsion := CanonicalHeights2.P.projective_equivariance_of_torsion
-theorem domain_hermitian_lifts : MainStatement2 := CanonicalHeights2.P.periodPoints2
+theorem domain_hermitian_lifts : MainStatement2 := CanonicalHeights2.P.theta_addition_law_and_point_data
 theorem hermitian_lift_consequence : ThetaGaloisLawOnTorsion := CanonicalHeights2.P.level_four_theta_of_hermitian_lifts domain_hermitian_lifts
 theorem torsion_count_assembly (i : ImportedInputs) : BoundedPeriodEndomorphismGeneration := CanonicalHeights2.P.consequence_of_torsion_point_inputs hermitian_lift_consequence i.sharedConsequence i.relationConsequence i.commonSharedConsequence i.hJoint7 i.hThird4 i.base_input3
 theorem charpoly_input : EndomorphismPushProperties := CanonicalHeights2.P.endomorphism_push_properties
@@ -224,7 +228,7 @@ theorem dual_base_input : DualBoundOfThetaHeight := CanonicalHeights2.P.dual_hei
 theorem dual_stage_assembly (i : ImportedInputs) : RegularFormBoundOfThetaHeight := CanonicalHeights2.P.height_consequence_of_dual_frobenius dual_base_input i.dualInput i.dualHeightInput i.shearForward2 i.dualStepConsequence i.dualPointsInput i.dualPointsConsequence i.dualAuxiliaryReduction i.dualFoundationTriple i.dual_foundation2 i.dualPointsReductionBound i.dualHeightJump i.hDual5 i.rescaledSupportFiber
 theorem auxiliary_dual_assembly (i : ImportedInputs) : ImportedHeightBoundCriterion := CanonicalHeights2.P.height_bound_of_neron_criteria i.dualSpec i.semistableInput i.neronSpec
 theorem final_auxiliary_input : GeneratesOfMultipleInClosure := CanonicalHeights2.P.transfer_of_smul_mem_closure
-theorem small_point_gap_and_counting2 : SmallPointGapAndCounting := CanonicalHeights2.P.left_independent_input_proof hermitian_form_of_positive_quadratic
+theorem small_point_gap_and_counting2 : SmallPointGapAndCounting := CanonicalHeights2.P.small_point_gap_and_counting_of_quadratic_height_laws hermitian_form_of_positive_quadratic
 theorem minimality_input : IndependentLatticeVectorBound := CanonicalHeights2.P.min
 theorem regulator_bound_input : GramDeterminantAndGenerationBounds := CanonicalHeights2.P.reg2 minimality_input
 theorem preliminary_hypotheses (i : ImportedInputs) (a : TorsionPoints2.importedTwoVarietyStatement) : PreliminaryHeightHypotheses :=

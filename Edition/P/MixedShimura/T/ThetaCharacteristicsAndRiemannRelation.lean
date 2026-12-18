@@ -92,21 +92,21 @@ theorem exists_root_of_pow_eq {M : ℕ} (h : 0 < M) (k : ℤ) : ∃ n : ℕ, ex 
   have e := congrArg (Int.cast : ℤ → ℂ) e
   push_cast at e ⊢
   rw [e]; field_simp; ring
-def hCardEq7 {M : ℕ} (c : LayeredIndex g M) : AuxVar2 g := fun i => ((c i : ℕ) : ℤ)
+def liftToIntegerVector {M : ℕ} (c : LayeredIndex g M) : AuxVar2 g := fun i => ((c i : ℕ) : ℤ)
 def thetaWithCharacteristic2 (M : ℕ) (τ : CoordinateFamily g) (a : AuxVar2 g) : (Fin g → ℂ) → ℂ := thetaChar τ ((M : ℂ)⁻¹ • matrixCentralizer a)
 theorem levelTheta_neg (M : ℕ) (τ : CoordinateFamily g) (a : AuxVar2 g) (z : Fin g → ℂ) : thetaWithCharacteristic2 M τ (-a) (-z) = thetaWithCharacteristic2 M τ a z := by
   rw [thetaWithCharacteristic2, thetaWithCharacteristic2, map_neg, smul_neg, theta_neg_neg]
-theorem levelTheta_zero_eq_nullValue {M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaWithCharacteristic2 M τ (hCardEq7 c) 0 = bound_of_combined_polynomial_families M τ c :=
-  (thetaChar_zero _ _).trans ((theta_rational_eq τ (hCardEq7 c) M).symm.trans (by simp [bound_of_combined_polynomial_families, hCardEq7]))
-theorem reduce2 {M : ℕ} (h : 0 < M) (a : AuxVar2 g) : ∃ (c : LayeredIndex g M) (k : ℤ), (∀ i, (M : ℤ) ∣ a i - hCardEq7 c i) ∧
-    ∀ τ z, thetaWithCharacteristic2 M τ a z = ex (k / (2 * M)) * thetaWithCharacteristic2 M τ (hCardEq7 c) z := by
+theorem levelTheta_zero_eq_nullValue {M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaWithCharacteristic2 M τ (liftToIntegerVector c) 0 = thetaConstantAtLevel M τ c :=
+  (thetaChar_zero _ _).trans ((theta_rational_eq τ (liftToIntegerVector c) M).symm.trans (by simp [thetaConstantAtLevel, liftToIntegerVector]))
+theorem reduce2 {M : ℕ} (h : 0 < M) (a : AuxVar2 g) : ∃ (c : LayeredIndex g M) (k : ℤ), (∀ i, (M : ℤ) ∣ a i - liftToIntegerVector c i) ∧
+    ∀ τ z, thetaWithCharacteristic2 M τ a z = ex (k / (2 * M)) * thetaWithCharacteristic2 M τ (liftToIntegerVector c) z := by
   have m0 : (0 : ℤ) < M := Int.natCast_pos.2 h
   have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h.ne'
-  obtain ⟨c, n, rfl⟩ : ∃ (c : LayeredIndex g M) (n : AuxVar2 g), a = hCardEq7 c + (M : ℤ) • n :=
+  obtain ⟨c, n, rfl⟩ : ∃ (c : LayeredIndex g M) (n : AuxVar2 g), a = liftToIntegerVector c + (M : ℤ) • n :=
     ⟨fun i => ⟨(a i % M).toNat, (Int.toNat_lt (Int.emod_nonneg _ m0.ne')).2 (Int.emod_lt_of_pos _ m0)⟩, fun i => a i / M,
       funext fun i => (Int.emod_add_mul_ediv _ _).symm.trans
         (congrArg (· + _) (Int.toNat_of_nonneg (Int.emod_nonneg _ m0.ne')).symm)⟩
-  refine ⟨c, M * signMatrix n + toFamily2 n (hCardEq7 c), fun i => ⟨n i, add_sub_cancel_left _ _⟩, fun τ z => ?_⟩
+  refine ⟨c, M * signMatrix n + toFamily2 n (liftToIntegerVector c), fun i => ⟨n i, add_sub_cancel_left _ _⟩, fun τ z => ?_⟩
   rw [thetaWithCharacteristic2, thetaWithCharacteristic2, map_add, intVecToComplex_zsmul, smul_add, Int.cast_natCast, inv_smul_smul₀ this, thetaChar_add_integer, form_smul_right, form_intCast_eq]
   congr 2; push_cast; field_simp
 theorem cellsFromWires {h : ℕ} (h0 : 0 < h) {κ : Type} (a m : κ → ℤ) :
@@ -114,7 +114,7 @@ theorem cellsFromWires {h : ℕ} (h0 : 0 < h) {κ : Type} (a m : κ → ℤ) :
   have : (h : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h0.ne'
   rw [map_add, intVecToComplex_zsmul, smul_add, smul_smul]; congr 2; push_cast; field_simp
 theorem weightLevelSet {M : ℕ} (h4 : 4 ∣ M) (h : 0 < M) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (a : AuxVar2 g) :
-    ∃ p : LayeredIndex g M, bound_of_combined_polynomial_families M τ p ≠ 0 ∧ ∀ i, 2 ∣ a i + hCardEq7 p i := by
+    ∃ p : LayeredIndex g M, thetaConstantAtLevel M τ p ≠ 0 ∧ ∀ i, 2 ∣ a i + liftToIntegerVector p i := by
   obtain ⟨q, rfl⟩ : ∃ q, M = 2 * (2 * q) := h4.imp fun _ e => by omega
   obtain ⟨m, hm⟩ := exists_halfShift_thetaChar_ne_zero hτ ((((2 * (2 * q) : ℕ) : ℂ))⁻¹ • matrixCentralizer a) 0
   rw [← cellsFromWires (by omega)] at hm
@@ -123,12 +123,12 @@ theorem weightLevelSet {M : ℕ} (h4 : 4 ∣ M) (h : 0 < M) {τ : CoordinateFami
   obtain ⟨t, ht⟩ := d i
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at ht
   push_cast at ht
-  exact ⟨2 * q * t - q * m i + hCardEq7 p i, by linear_combination ht⟩
+  exact ⟨2 * q * t - q * m i + liftToIntegerVector p i, by linear_combination ht⟩
 theorem theta_addition_formula2 {M : ℕ} (h2 : 2 ∣ M) (h : 0 < M) {a b c d s : AuxVar2 g} (e : a + b + c + d = s + s) :
     ∃ (n : (SymplecticIndex g → Fin 2) → ℕ) (p : (SymplecticIndex g → Fin 2) → Fin 4 → LayeredIndex g M), ∀ τ ∈ siegelProof g, ∀ x y z u w, x + y + z + u + w + w = 0 →
       2 ^ g * (thetaWithCharacteristic2 M τ a x * thetaWithCharacteristic2 M τ b y * thetaWithCharacteristic2 M τ c z * thetaWithCharacteristic2 M τ d u) = ∑ η, ex (1 / (8 * M ^ 2)) ^ n η *
-        (thetaWithCharacteristic2 M τ (hCardEq7 (p η 0)) (-(z + w)) * thetaWithCharacteristic2 M τ (hCardEq7 (p η 1)) (-(u + w)) * thetaWithCharacteristic2 M τ (hCardEq7 (p η 2)) (x + w) *
-          thetaWithCharacteristic2 M τ (hCardEq7 (p η 3)) (-(y + w))) := by
+        (thetaWithCharacteristic2 M τ (liftToIntegerVector (p η 0)) (-(z + w)) * thetaWithCharacteristic2 M τ (liftToIntegerVector (p η 1)) (-(u + w)) * thetaWithCharacteristic2 M τ (liftToIntegerVector (p η 2)) (x + w) *
+          thetaWithCharacteristic2 M τ (liftToIntegerVector (p η 3)) (-(y + w))) := by
   obtain ⟨q, rfl⟩ := h2
   choose C k _ H using reduce2 (g := g) h
   choose N hN using exists_root_of_pow_eq h
@@ -138,8 +138,8 @@ theorem theta_addition_formula2 {M : ℕ} (h2 : 2 ∣ M) (h : 0 < M) {a b c d s 
   refine (thetaChar_riemann_quartic hτ (y := (((2 * q : ℕ) : ℂ))⁻¹ • matrixCentralizer (-s)) (by
     simp only [← smul_add, ← map_add]; rw [e]; simp) e').trans (Finset.sum_congr rfl fun η _ => ?_)
   simp only [← smul_add, ← map_add, ← cellsFromWires (show 0 < q by omega)]
-  change _ * (thetaWithCharacteristic2 _ τ (f a η) _ * thetaWithCharacteristic2 _ τ (f b η) _ * thetaWithCharacteristic2 _ τ (f c η) _ * thetaWithCharacteristic2 _ τ (f d η) _) = _ * (thetaWithCharacteristic2 _ τ (hCardEq7 (C (-f c η))) _ *
-    thetaWithCharacteristic2 _ τ (hCardEq7 (C (-f d η))) _ * thetaWithCharacteristic2 _ τ (hCardEq7 (C (f a η))) _ * thetaWithCharacteristic2 _ τ (hCardEq7 (C (-f b η))) _)
+  change _ * (thetaWithCharacteristic2 _ τ (f a η) _ * thetaWithCharacteristic2 _ τ (f b η) _ * thetaWithCharacteristic2 _ τ (f c η) _ * thetaWithCharacteristic2 _ τ (f d η) _) = _ * (thetaWithCharacteristic2 _ τ (liftToIntegerVector (C (-f c η))) _ *
+    thetaWithCharacteristic2 _ τ (liftToIntegerVector (C (-f d η))) _ * thetaWithCharacteristic2 _ τ (liftToIntegerVector (C (f a η))) _ * thetaWithCharacteristic2 _ τ (liftToIntegerVector (C (-f b η))) _)
   rw [← levelTheta_neg _ _ (f b η), ← levelTheta_neg _ _ (f c η), ← levelTheta_neg _ _ (f d η), H (f a η), H (-f b η), H (-f c η), H (-f d η), hN,
     form_smul_left, form_intCast_eq]
   simp only [Int.cast_add, add_div, ex_add]

@@ -36,7 +36,7 @@ private theorem false_of_incompatible_weight_bounds {n wt m M T D Q U B f : ℝ}
     le_of_mul_le_mul_left (by nlinarith) hn
   nlinarith [mul_le_mul_of_nonneg_left a hn.le]
 
-theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_rational_fiber_discrepancy → one_le_tau_add → BalancedSubsetGivesNormalization → GenericFiberClosure → ClosedFiberDiscrepancySumZero → ExistsNonzeroFiberDiscrepancy → FinitePlaceLogSumHeightBound → RationalMapCloseValuesBound → NoOrderedComponentPair := by
+theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_rational_fiber_discrepancy → ExistsBalancedSubset → BalancedSubsetGivesNormalization → GenericFiberClosure → ClosedFiberDiscrepancySumZero → ExistsNonzeroFiberDiscrepancy → FinitePlaceLogSumHeightBound → RationalMapCloseValuesBound → NoOrderedComponentPair := by
   intro p1 localStep hStageGain s1 hThreeIterates hAlgProjection hCentralizerBounds hTwistedBlockNe finite_place_log_sum_le_height rational_map_close_values_holds K L _ _ _ _ S thetaChar O₁ O₂ ρ₁ ρ₂ hD
   obtain ⟨τ₁, A, hA⟩ := s1 K L S
   have hC := hThreeIterates K L S τ₁ A hA
@@ -54,8 +54,8 @@ theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_r
   have hNLtCard : S.P.N < S.X.card := hN.trans_le (card_le_card (filter_subset _ _))
   have hFailBound : 4096 * (S.P.m ^ 2 * S.P.M' * S.P.fail) ≤ S.P.N := by
     refine le_trans (le_of_eq ?_) S.P.hN
-    unfold Orthogonal2.fail Orthogonal2.quarticErrorBound; ring
-  have hf1 : 1 ≤ S.P.fail := Nat.succ_le_of_lt (by unfold Orthogonal2.fail Orthogonal2.quarticErrorBound; positivity)
+    unfold InterpolationParams.fail InterpolationParams.quarticErrorBound; ring
+  have hf1 : 1 ≤ S.P.fail := Nat.succ_le_of_lt (by unfold InterpolationParams.fail InterpolationParams.quarticErrorBound; positivity)
   have hb₁ : S.P.fail ≤ S.P.m ^ 2 * S.P.M' * S.P.fail := Nat.le_mul_of_pos_left _ (by positivity)
   have hb₂ : S.P.m ^ 2 ≤ S.P.m ^ 2 * S.P.M' * S.P.fail := by
     rw [mul_assoc]; exact Nat.le_mul_of_pos_right _ (by positivity)

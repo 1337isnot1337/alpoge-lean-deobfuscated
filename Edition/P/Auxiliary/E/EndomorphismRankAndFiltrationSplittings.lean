@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes rank inequalities and completeness for endomorphisms, constructs projections
-representing measurable cells, and extends compatibility with opposite filtrations from
-generators to generated submodules.
+Defines endomorphism image rank, proves completeness and convergence for summable ranks, and
+constructs dimension-preserving maps from units. Builds finitely additive, multiplicative
+projections on measurable cells and extends cell splitting from generators to power filtrations.
 -/
 
 module
@@ -22,43 +22,43 @@ universe u
 namespace FiniteRankModel
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ι : Type} [Fintype ι]
 open MetricCone
-theorem exists_idempotent_of_opposite {x x' : M.F} (h : Filtration2.IsOpposite x x') (a : ℝ) (ha : x.extendedGroupLaw {a} = 0) :
+theorem exists_idempotent_of_opposite {x x' : M.F} (h : Filtration2.IsOpposite x x') (a : ℝ) (ha : x.marginalMeasure {a} = 0) :
     ∃ e : M.toSubmoduleModel.endomorphismAlgebra, e * e = e ∧ SubmoduleModel.Sub.mapEnd e ⊤ = x.step a ∧ SubmoduleModel.Sub.mapEnd (1 - e) ⊤ = x'.step (-a) :=
   SubmoduleModel.exists_projector_of_isCompl (h.isCompl_step_of_no_atom ha)
-theorem compatible_iff_inner_add_eq_zero {x x' : M.F} (h : Filtration2.IsOpposite x x') (_hm : x.mean2 = 0) (S : M.Sub Unit) : Filtration2.IsCellSplit x x' S ↔
-    ∀ a, x.extendedGroupLaw {a} = 0 → S = (S ⊓ x.step a) ⊔ (S ⊓ x'.step (-a)) := h.isCellSplit_iff S
-def growthRate (f : M.toSubmoduleModel.endomorphismAlgebra) : ℝ := size2 (SubmoduleModel.Sub.mapEnd f (⊤ : M.Sub Unit))
-theorem rank_nonneg (f : M.toSubmoduleModel.endomorphismAlgebra) : 0 ≤ growthRate f := ENNReal.toReal_nonneg
-theorem rank_eq_zero_iff2 {f : M.toSubmoduleModel.endomorphismAlgebra} : growthRate f = 0 ↔ f = 0 :=
+theorem isCellSplit_iff_step_split {x x' : M.F} (h : Filtration2.IsOpposite x x') (_hm : x.firstMoment = 0) (S : M.Sub Unit) : Filtration2.IsCellSplit x x' S ↔
+    ∀ a, x.marginalMeasure {a} = 0 → S = (S ⊓ x.step a) ⊔ (S ⊓ x'.step (-a)) := h.isCellSplit_iff S
+def endoRank (f : M.toSubmoduleModel.endomorphismAlgebra) : ℝ := relativeDimension (SubmoduleModel.Sub.mapEnd f (⊤ : M.Sub Unit))
+theorem rank_nonneg (f : M.toSubmoduleModel.endomorphismAlgebra) : 0 ≤ endoRank f := ENNReal.toReal_nonneg
+theorem rank_eq_zero_iff2 {f : M.toSubmoduleModel.endomorphismAlgebra} : endoRank f = 0 ↔ f = 0 :=
   ⟨fun h => EndomorphismTheory.endoMap_top_eq_bot_iff.1 (CompleteValuedLattice.eq_bot_of_val_nonpos (L := M.Sub Unit) h.le),
-    fun h => by rw [growthRate, EndomorphismTheory.endoMap_top_eq_bot_iff.2 h, dim_bot]⟩
-theorem rank_add_le (f g : M.toSubmoduleModel.endomorphismAlgebra) : growthRate (f + g) ≤ growthRate f + growthRate g :=
+    fun h => by rw [endoRank, EndomorphismTheory.endoMap_top_eq_bot_iff.2 h, dim_bot]⟩
+theorem rank_add_le (f g : M.toSubmoduleModel.endomorphismAlgebra) : endoRank (f + g) ≤ endoRank f + endoRank g :=
   (dim_mono (SubmoduleModel.Sub.mapEnd_add_le f g ⊤)).trans (EndomorphismTheory.dim_sup_le_add _ _)
-theorem rank_neg (f : M.toSubmoduleModel.endomorphismAlgebra) : growthRate (-f) = growthRate f := by rw [growthRate, EndomorphismTheory.endoMap_neg, growthRate]
-theorem rank_mul_le_both (f g : M.toSubmoduleModel.endomorphismAlgebra) : growthRate (f * g) ≤ growthRate f ∧ growthRate (f * g) ≤ growthRate g :=
-  ⟨dim_mono (EndomorphismTheory.endoMap_mul_top_le f g), by rw [growthRate, SubmoduleModel.Sub.mapEnd_mul]; exact EndomorphismTheory.dim_endoMap_le f _⟩
-theorem rank_add_orthogonal_idempotents {e e' : M.toSubmoduleModel.endomorphismAlgebra} (he : e * e = e) (hOneLeE4 : e' * e' = e') (h : e * e' = 0)
-    (h' : e' * e = 0) : growthRate (e + e') = growthRate e + growthRate e' := by
-  obtain ⟨sup, inf⟩ := EndomorphismTheory.orthogonal_idempotent_images (ι := Unit) he hOneLeE4 h h'
-  rw [growthRate, growthRate, growthRate, ← dim_sup_add_dim_inf, ← sup, inf, dim_bot, add_zero]
+theorem rank_neg (f : M.toSubmoduleModel.endomorphismAlgebra) : endoRank (-f) = endoRank f := by rw [endoRank, EndomorphismTheory.endoMap_neg, endoRank]
+theorem rank_mul_le_both (f g : M.toSubmoduleModel.endomorphismAlgebra) : endoRank (f * g) ≤ endoRank f ∧ endoRank (f * g) ≤ endoRank g :=
+  ⟨dim_mono (EndomorphismTheory.endoMap_mul_top_le f g), by rw [endoRank, SubmoduleModel.Sub.mapEnd_mul]; exact EndomorphismTheory.dim_endoMap_le f _⟩
+theorem rank_add_orthogonal_idempotents {e e' : M.toSubmoduleModel.endomorphismAlgebra} (he : e * e = e) (hePrime : e' * e' = e') (h : e * e' = 0)
+    (h' : e' * e = 0) : endoRank (e + e') = endoRank e + endoRank e' := by
+  obtain ⟨sup, inf⟩ := EndomorphismTheory.orthogonal_idempotent_images (ι := Unit) he hePrime h h'
+  rw [endoRank, endoRank, endoRank, ← dim_sup_add_dim_inf, ← sup, inf, dim_bot, add_zero]
 theorem dist_images_le_rank_sub (f g : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub ι) :
-    ValuedLattice.dist2 (S.mapEnd f : M.Sub ι) (S.mapEnd g) ≤ 2 * Fintype.card ι * growthRate (f - g) := by
-  have h₁ : _ ≤ _ * growthRate (f - g) := EndomorphismTheory.rel_map_le_dim_sub_add f g S
-  have h₂ : _ ≤ _ * growthRate (g - f) := EndomorphismTheory.rel_map_le_dim_sub_add g f S
+    ValuedLattice.dist2 (S.mapEnd f : M.Sub ι) (S.mapEnd g) ≤ 2 * Fintype.card ι * endoRank (f - g) := by
+  have h₁ : _ ≤ _ * endoRank (f - g) := EndomorphismTheory.rel_map_le_card_mul_rank_sub f g S
+  have h₂ : _ ≤ _ * endoRank (g - f) := EndomorphismTheory.rel_map_le_card_mul_rank_sub g f S
   rw [← neg_sub, rank_neg] at h₂
   rw [ValuedLattice.valDist_eq_rel_add_rel]
   linarith
 theorem exists_rank_limit_of_cauchy (f : ℕ → M.toSubmoduleModel.endomorphismAlgebra)
-    (h : ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N, size2 (SubmoduleModel.Sub.mapEnd (f m - f n) (⊤ : M.Sub Unit)) < ε) :
-    ∃ g : M.toSubmoduleModel.endomorphismAlgebra, Tendsto (fun n => size2 (SubmoduleModel.Sub.mapEnd (f n - g) (⊤ : M.Sub Unit))) atTop (𝓝 0) :=
+    (h : ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N, relativeDimension (SubmoduleModel.Sub.mapEnd (f m - f n) (⊤ : M.Sub Unit)) < ε) :
+    ∃ g : M.toSubmoduleModel.endomorphismAlgebra, Tendsto (fun n => relativeDimension (SubmoduleModel.Sub.mapEnd (f n - g) (⊤ : M.Sub Unit))) atTop (𝓝 0) :=
   EndomorphismTheory.exists_limit_of_cauchy f h
 private def rankSeminorm (M : FiniteRankModel.{u} R) : AddGroupSeminorm M.toSubmoduleModel.endomorphismAlgebra where
-  toFun := growthRate
+  toFun := endoRank
   map_zero' := rank_eq_zero_iff2.2 rfl
   add_le' := rank_add_le
   neg' := rank_neg
-theorem exists_rank_sum_of_summable {J : Type*} (f : J → M.toSubmoduleModel.endomorphismAlgebra) (h : Summable fun j => growthRate (f j)) :
-    ∃ g : M.toSubmoduleModel.endomorphismAlgebra, Tendsto (fun s : Finset J => growthRate (∑ j ∈ s, f j - g)) atTop (𝓝 0) := by
+theorem exists_rank_sum_of_summable {J : Type*} (f : J → M.toSubmoduleModel.endomorphismAlgebra) (h : Summable fun j => endoRank (f j)) :
+    ∃ g : M.toSubmoduleModel.endomorphismAlgebra, Tendsto (fun s : Finset J => endoRank (∑ j ∈ s, f j - g)) atTop (𝓝 0) := by
   let := (rankSeminorm M).toSeminormedAddCommGroup
   have : CompleteSpace M.toSubmoduleModel.endomorphismAlgebra := Metric.complete_of_cauchySeq_tendsto fun a ha => by
     simp only [Metric.cauchySeq_iff, dist_eq_norm] at ha

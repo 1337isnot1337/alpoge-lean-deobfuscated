@@ -1,7 +1,7 @@
 /- Reading edition
 Defines integer combinations of characters induced from linear characters of subgroups,
-groups with a normal cyclic subgroup of p-power index and coprime order, and
-irreducibility of complex representations.
+groups with, for some prime p, a normal cyclic subgroup whose order is coprime to p
+and whose index is a power of p, and irreducibility of complex representations.
 -/
 
 module

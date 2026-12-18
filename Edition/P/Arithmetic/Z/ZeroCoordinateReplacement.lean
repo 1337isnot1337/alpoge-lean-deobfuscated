@@ -118,7 +118,7 @@ abbrev pair2 [CharZero K] (hx : x 0 = 1) (top : IntermediateField.adjoin ℚ (Se
   x := replaceZeroCoords x x
   x_zero := (fill_eq_self_of_ne_zero x (hx ▸ one_ne_zero)).trans hx
   x_ne := replace_zero_coords_self_ne_zero
-  auxProof := by
+  coordinatesGenerateField := by
     refine top_unique (top.ge.trans (IntermediateField.adjoin_le_iff.2 ?_))
     rintro _ ⟨b, rfl⟩
     by_cases h : x b = 0
@@ -126,7 +126,7 @@ abbrev pair2 [CharZero K] (hx : x 0 = 1) (top : IntermediateField.adjoin ℚ (Se
       exact zero_mem _
     · exact IntermediateField.subset_adjoin _ _ ⟨b, fill_eq_self_of_ne_zero x h⟩
   n := n
-  shiftDerivation := D
+  basisOfQDerivations := D
   r := r
   g j := zeroCoordSubstitution x (B j)
   deg := e

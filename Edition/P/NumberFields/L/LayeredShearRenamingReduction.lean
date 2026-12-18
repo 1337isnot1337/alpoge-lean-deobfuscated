@@ -11,7 +11,7 @@ import P.Arithmetic.I.IndependentApproximationAndNearFixedness
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -64,7 +64,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence := by
       (IsPlaneNorm dep × K.C → ZMod ((P.1 : ℕ) ^ n)) ≃ (IsPlaneNorm dep × K.C → ZMod ((P.1 : ℕ) ^ n)) :=
     fun c => Equiv.piCongrRight fun α => (Units.mulLeft (w α)).trans (Equiv.addLeft (s c α))
   have he : ∀ c x α, e c x α = s c α + (w α : ZMod ((P.1 : ℕ) ^ n)) * x α := fun _ _ _ => rfl
-  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.shearMatrix hE.1 hind e
+  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.uniform_and_indep_fiberwise_equiv hE.1 hind e
   let E₁ : IsPlaneNorm dep × K.C → SampleDomain → ZMod ((P.1 : ℕ) ^ n) := fun α ω =>
     e (PrimeCoordinates.restrictTo R.I ω) (fun α => E α ω) α
   have key : ∀ ω, (∀ α, E α ω = ((R.Z (e₀ α) ω : ℤ) : ZMod ((P.1 : ℕ) ^ n))) → ∀ β,

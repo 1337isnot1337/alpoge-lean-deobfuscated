@@ -1,7 +1,7 @@
 /- Reading edition
-Defines matrices from linear forms, symmetric powers, polynomial multiplication and
-shifts, charts on the projective line, and Frobenius data with its prime characteristic
-instance.
+Defines filtration discretization helpers, polynomial multiplication, shift, truncation,
+and symmetric power matrices, projective line charts, and FrobeniusData with trivial and
+perfect prime-characteristic instances and iterated maps on OnePoint K.
 -/
 
 module
@@ -17,7 +17,7 @@ namespace AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace
 
 def IsFiltration.toFiltration3 {L : Type*} [CompleteValuedLattice L] {f : ℝ → L} (h : IsFiltration f) : Filtration2 L :=
-    Filtration2.of_dist_le2 f h
+    Filtration2.ofIsFiltration f h
 @[simp] theorem IsFiltration.toFiltration_step {L : Type*} [CompleteValuedLattice L] {f : ℝ →
     L} (h : IsFiltration f) (a : ℝ) : h.toFiltration3.step a = f a := rfl
 
@@ -43,7 +43,7 @@ def shiftMatrix (α β : A) (e : ℕ) : Matrix (Fin (e + 1)) (Fin e) A := fun i 
 def trunc (A : Type) [CommRing A] (q e : ℕ) : Matrix (Fin q) (Fin e) A := fun i j => if (i : ℕ) = j then 1 else 0
 def coord2 (A : Type) [CommRing A] (e i : ℕ) : Matrix Unit (Fin e) A := fun _ j => if (j : ℕ) = i then 1 else 0
 end Ring
-def kernelVector (g : Matrix (Fin 2) (Fin 2) K) : K × K := (-g 0 1, g 0 0)
+def firstRowKernelVector (g : Matrix (Fin 2) (Fin 2) K) : K × K := (-g 0 1, g 0 0)
 def chartMatrix (s : OnePoint K) : Matrix (Fin 2) (Fin 2) K := s.elim !![0, 1; -1, 0] fun a => !![1, -a; 0, 1]
 def point2 (s : OnePoint K) : K × K := s.elim (1, 0) fun a => (a, 1)
 
@@ -53,17 +53,17 @@ structure FrobeniusData (K : Type) [Field K] where
   q : ℕ
   q_pos : 0 < q
   φ : K ≃+* K
-  action_eq_iff_eventually : ∀ x, φ x = x ^ q
+  map_eq_pow : ∀ x, φ x = x ^ q
   poly : ∀ s, (X - C s) ^ q = X ^ q - C (φ s)
 namespace FrobeniusData
 def one2 (K : Type) [Field K] : FrobeniusData K := ⟨1, one_pos, RingEquiv.refl K, by simp, by simp⟩
-def iterateFrobenius2 (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p] : FrobeniusData K :=
+def ofCharP (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p] : FrobeniusData K :=
   ⟨p, (Fact.out : p.Prime).pos, frobeniusEquiv K p, fun _ => rfl, fun s => by
     rw [sub_pow_char, ← C_pow]; rfl⟩
 variable (Λ : FrobeniusData K)
 def Q (f : ℕ) : ℝ≥0 := (Λ.q ^ f : ℕ)
 def up (f : ℕ) : OnePoint K → OnePoint K := OnePoint.map Λ.φ^[f]
-def exists_root_of_pow_eq (f : ℕ) : OnePoint K → OnePoint K := OnePoint.map Λ.φ.symm^[f]
+def down (f : ℕ) : OnePoint K → OnePoint K := OnePoint.map Λ.φ.symm^[f]
 theorem qpow_pos (f : ℕ) : 0 < Λ.Q f := by
   unfold Q; exact_mod_cast pow_pos Λ.q_pos f
 @[simp] theorem one_qpow (f : ℕ) : (one2 K).Q f = 1 := by simp [Q, one2]

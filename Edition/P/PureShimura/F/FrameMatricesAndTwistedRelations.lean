@@ -10,13 +10,13 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over)
 open FiniteGrowthAlgebra.ChevalleyLocal (G_map)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L L' M d : ℕ} {a : GaussianRayAgreement e.w 𝒞 e.s L}
   {a' : GaussianRayAgreement e.w 𝒞 e.s L'} {η : a'.R →+* a.R} {g : GL (Fin e.s.N) a.R} {α : SquareMatrix D.n ℚ} {P P' Q : CoordinateFamily e} {b h h' : SquareMatrix e.s.N e.K}
   {G G₀ k : SquareMatrix e.s.N e.W} {x : a.R →+* e.W}
 theorem thetaData_over_transport (h3 : 3 < p) (l : 3 ∣ L) (u : IsBoundedIsogeny D D d α) (o : Over a a' η g α) (w : IsFrameFactorization a P x h k) (y : P'.y = translateWitt α P.y)
-    (z : P'.E * criterion_of_coordinate_denominators α = P.E) : IsFrameFactorization a' P' (x.comp η) h (k * g⁻¹.1.map x) := by
+    (z : P'.E * ratMatrixToComplex α = P.E) : IsFrameFactorization a' P' (x.comp η) h (k * g⁻¹.1.map x) := by
   obtain ⟨E, w, t⟩ := w
   obtain ⟨E', w', s⟩ := on_over_transport h3 l o w
   refine ⟨E', y ▸ w', mul_right_cancel_of_hom u ?_⟩
@@ -93,7 +93,7 @@ theorem mem_group_of_frameMatrix (f : Frame2 P h b) : b ∈ FiniteGrowthAlgebra.
   have := mul_mem (mul_mem m.1 (t ▸ mul_mem (mem_G_top_of_integral u) (FiniteGrowthAlgebra.T_le_G (FiniteGrowthAlgebra.torusElt_mem_T _ trivial trivial)))) (κ.inv_mem4 (frobenius_map_mem_group m.1)).2.2
   rwa [mul_assoc, mul_assoc _ _ _⁻¹, (κ.inv_mem4 (frobenius_map_mem_group m.1)).1, mul_one, ← mul_assoc, (κ.inv_mem4 m.1).1, one_mul] at this
 include red
-theorem frameMatrix_scale (f : Frame2 P h b) {θ} (m : θ ∈ e.hImageMem4) : Frame2 (P.height_properties_of_number_field_eq θ) h b := by
+theorem frameMatrix_scale (f : Frame2 P h b) {θ} (m : θ ∈ e.hImageMem4) : Frame2 (P.rightMulA θ) h b := by
   obtain ⟨k, mk, hMk2, w⟩ := f
   obtain ⟨_, w', k', mk', rfl⟩ := (formRelation_main_properties.2 P _ b w).2.2.1 θ m
   obtain ⟨hLevel20, c, x, t, -⟩ := w

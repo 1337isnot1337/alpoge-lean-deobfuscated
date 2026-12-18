@@ -1,7 +1,8 @@
 /- Reading edition
-Bounds an exponential by a power of the large parameter when its exponent is logarithmic,
-shows n ≤ Θⁿ for Θ ≥ 2, and selects constants making the balance and wide-scale conditions
-hold.
+Bounds an exponential by a power of Θ when its exponent is at most a multiple of log Θ
+plus two, shows n ≤ Θⁿ for Θ ≥ 2, and chooses a constant so the base grid satisfies the
+scale conditions, the grid parameters, and the bound (β * T) ^ c ≤ G under the stated
+size hypotheses.
 -/
 
 module
@@ -51,8 +52,8 @@ theorem exists_const_for_balance_and_scale : ∀ c₀ c : ℕ, ∃ c' : ℕ, ∀
   obtain ⟨g, hg⟩ : ∃ g, g = Base.baseGrid2 h η hh hη eta_le_one_div_fifty i₀ logTwoSteps := ⟨_, rfl⟩
   rw [← hg]
   have hβ : g.β = h * Real.exp (-((i₀ : ℝ) * η)) := by rw [hg]; rfl
-  have hGK : g.K = i₀ + logTwoSteps := by rw [hg]; rfl
-  have hGerm : g.η = η := by rw [hg]; rfl
+  have hKEq : g.K = i₀ + logTwoSteps := by rw [hg]; rfl
+  have hEtaEq : g.η = η := by rw [hg]; rfl
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
   have hTPos : (0 : ℝ) < sc.T := by linarith
   have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith
@@ -86,7 +87,7 @@ theorem exists_const_for_balance_and_scale : ∀ c₀ c : ℕ, ∃ c' : ℕ, ∀
     rw [h1]
     exact mul_le_mul (hi₀.trans h2) hInvLe hEtaInvPos.le (by positivity)
   have hK : (g.K : ℝ) ≤ sc.T := by
-    rw [hGK]
+    rw [hKEq]
     push_cast
     have hc := cast_le_pow_of_two_le (by linarith : (2 : ℝ) ≤ Θ) (c + 3)
     push_cast at hc
@@ -97,7 +98,7 @@ theorem exists_const_for_balance_and_scale : ∀ c₀ c : ℕ, ∃ c' : ℕ, ∀
       _ = Θ ^ (c + 5) := by rw [← pow_add]
       _ ≤ sc.T := hPowLeT (c + 5) (by omega)
   have hExpLeT : Real.exp (g.K * g.η) ≤ sc.T := by
-    rw [hGK, hGerm]
+    rw [hKEq, hEtaEq]
     push_cast
     refine (exp_le_pow_of_log_bound hΘ ?_).trans (hPowLeT (c + 1) (by omega))
     nlinarith
@@ -114,7 +115,7 @@ theorem exists_const_for_balance_and_scale : ∀ c₀ c : ℕ, ∃ c' : ℕ, ∀
     calc (g.β * sc.T) ^ d ≤ (h * sc.T) ^ d :=
           pow_le_pow_left₀ (mul_nonneg g.betaPos.le hTPos.le) (by nlinarith) d
       _ ≤ (h * sc.T) ^ (c₀ + c + 6) := pow_le_pow_right₀ hOneLeHT hd
-  have hStep : ∀ d, d + 1 ≤ c₀ + c + 6 → GridParameters d sc g sc.T := by
+  have hGridParametersOfSuccLe : ∀ d, d + 1 ≤ c₀ + c + 6 → GridParameters d sc g sc.T := by
     intro d hd
     unfold GridParameters
     refine ⟨hK, hExpLeT, ?_, (hPowLe d (by omega)).trans hS.lamLower, (hPowLe d (by omega)).trans hS.lambdaLe,
@@ -129,9 +130,9 @@ theorem exists_const_for_balance_and_scale : ∀ c₀ c : ℕ, ∃ c' : ℕ, ∀
       intro P hP
       obtain ⟨h1, h2⟩ := hS.thin P hP
       exact ⟨h1, h2.trans (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _))⟩
-  refine ⟨?_, hStep c (by omega), (hPowLe c (by omega)).trans hS.scaleCondition⟩
+  refine ⟨?_, hGridParametersOfSuccLe c (by omega), (hPowLe c (by omega)).trans hS.scaleCondition⟩
   unfold ScaleConditions2
-  refine ⟨⟨?_, ?_⟩, hStep c₀ (by omega)⟩
+  refine ⟨⟨?_, ?_⟩, hGridParametersOfSuccLe c₀ (by omega)⟩
   · rw [hS.eEq]
     exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT hce)
   · rw [hβ, mul_inv, Real.exp_neg, inv_inv]

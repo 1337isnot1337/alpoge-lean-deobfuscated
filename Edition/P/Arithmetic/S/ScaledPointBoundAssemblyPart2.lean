@@ -8,7 +8,7 @@ import P.Arithmetic.S.ScaledLevelEstimateComponentsPart2
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.ScaledPointBound
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2 HasBoundedMatchedGenerators)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt height2 HasBoundedMatchedGenerators)
 open StatementData (ht)
 open Fintype (card)
 open ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.AuxiliaryOrTangentAlternative (add_two_le_growth growth_le_forward_growth size_mono25)

@@ -1,6 +1,9 @@
 /- Reading edition
 Combines bounds for matrix inverses and monomial quotients with local evaluation
 identities, leading derivative terms, and rational place height estimates.
+Warning: `slot_optional_label_card_le` is a retained archive name; it is a
+`ProductFormulaProperties` hypothesis, not a cardinality inequality about slots
+or labels.
 -/
 
 module
@@ -101,8 +104,8 @@ private theorem alg_of_size_inverse_entry {G : ℕ → ℕ} (hs : Size2.BoxEstim
       · simpa [Pi.single_apply, hq] using h0
     · exact hM' p q
   have hadj := alg_of_size_det2 hs X hind (hr.trans hd) _ hUpdateAlg
-  have hInvAlg := alg_of_size_det2 hs X hind (hr.trans hd) M hM'
-  have hinv := (alg_of_size_mul_inv_zero_one hs X hind hInvAlg hInvAlg).2.1
+  have hDetAlg := alg_of_size_det2 hs X hind (hr.trans hd) M hM'
+  have hinv := (alg_of_size_mul_inv_zero_one hs X hind hDetAlg hDetAlg).2.1
   have := (alg_of_size_mul_inv_zero_one hs X hind hinv (alg_of_size_mono2 hadj (hGrowth9.lowerTail _).le)).1
   rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv', Matrix.adjugate_apply]
   exact this
@@ -202,8 +205,8 @@ private theorem place_bound_pow_mul (Λ μ : ℝ) (m : ℕ) (w : Option Nat.Prim
 private theorem finite_support_and_log_sum_le_ht (slot_optional_label_card_le : ProductFormulaProperties) {x : ℚ} (hx : x ≠ 0) :
     (Function.support fun w => Real.log (max 1 (placeNorm w x))).Finite ∧
       ∑ᶠ w, Real.log (max 1 (placeNorm w x)) ≤ ht x := by
-  obtain ⟨hValEq14, -, hSlotCard⟩ := slot_optional_label_card_le
-  obtain ⟨hfin, hsum, hle⟩ := hSlotCard x hx
+  obtain ⟨hValEq14, -, hFiniteSupportAndLogSums⟩ := slot_optional_label_card_le
+  obtain ⟨hfin, hsum, hle⟩ := hFiniteSupportAndLogSums x hx
   have hpos : ∀ w, 0 < placeNorm w x := fun w => by rw [← hValEq14]; exact (stageFactor w).pos hx
   have key : ∀ w, Real.log (max 1 (placeNorm w x)) =
       (Real.log (placeNorm w x) + |Real.log (placeNorm w x)|) / 2 := by

@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt DiagonalTorsion)
 open PureShimura2.ModPFrobenius
 
 section
@@ -39,17 +39,17 @@ theorem eventually_mem_of_algebraic_number (h : a ∈ AlgNumbers) : HasBoundedPr
 theorem valData_matrix_integral {l m : Type} [Finite l] [Finite m] {A : Matrix l m ℂ} (h : MultiIndex2 AlgNumbers.toSubalgebra.toSubring A) : HasBoundedProjectiveCoords fun _ v => MultiIndex2 v.V.toSubring A :=
   valData_forall fun i => valData_forall fun j => eventually_mem_of_algebraic_number (h i j)
 theorem eventually_integral_of_span {n : ℕ} {S : Set (SquareMatrix n ℚ)} {X} (h : X ∈ Submodule.span ℚ S) : HasBoundedProjectiveCoords fun _ v => ∀ A B : SquareMatrix n ℂ,
-    (∀ s ∈ S, MultiIndex2 v.V.toSubring (A * criterion_of_coordinate_denominators s * B)) → MultiIndex2 v.V.toSubring (A * criterion_of_coordinate_denominators X * B) := by
+    (∀ s ∈ S, MultiIndex2 v.V.toSubring (A * ratMatrixToComplex s * B)) → MultiIndex2 v.V.toSubring (A * ratMatrixToComplex X * B) := by
   induction h using Submodule.span_induction with
   | mem x m => exact valData_mono_imp (large_primes_admissible 0) fun _ _ _ _ _ _ k => k x m
   | zero => exact valData_mono_imp (large_primes_admissible 0) fun _ _ _ _ _ _ _ _ _ => by simp
   | add x y _ _ a b =>
     refine valData_mono_imp (valData_and a b) fun _ _ _ c A B k => ?_
-    rw [show criterion_of_coordinate_denominators (x + y) = criterion_of_coordinate_denominators x + criterion_of_coordinate_denominators y from map_add (Rat.castHom ℂ).mapMatrix x y, mul_add, add_mul]
+    rw [show ratMatrixToComplex (x + y) = ratMatrixToComplex x + ratMatrixToComplex y from map_add (Rat.castHom ℂ).mapMatrix x y, mul_add, add_mul]
     exact (c.1 A B k).add (c.2 A B k)
   | smul t x _ a =>
     refine valData_mono_imp (valData_and a (eventually_mem_of_algebraic_number (SubfieldClass.ratCast_mem AlgNumbers t))) fun _ _ _ c A B k => ?_
-    rw [show criterion_of_coordinate_denominators (t • x) = (t : ℂ) • criterion_of_coordinate_denominators x from Matrix.ext fun _ _ => Rat.cast_mul _ _, mul_smul_comm, smul_mul_assoc]
+    rw [show ratMatrixToComplex (t • x) = (t : ℂ) • ratMatrixToComplex x from Matrix.ext fun _ _ => Rat.cast_mul _ _, mul_smul_comm, smul_mul_assoc]
     exact (c.1 A B k).smul c.2
 end
 
@@ -102,7 +102,7 @@ theorem exists_small_nondegenerate_subspace {n p : ℕ} [Fact p.Prime] {F : Type
       show (ω - t • 1) *ᵥ x = 0 from hx, zero_dotProduct]
   · exact funext fun j => ι.injective (by simpa [sub_mulVec, smul_mulVec, sub_eq_zero] using congrFun q j)
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {ρ : firstRadius D 𝔱} {p M d : ℕ} {v : Place2 p} {σ : Fin ρ.r} {β β' δ : SquareMatrix D.n ℚ} {γ : IntGL D.n}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {ρ : firstRadius D 𝔱} {p M d : ℕ} {v : Place2 p} {σ : Fin ρ.r} {β β' δ : SquareMatrix D.n ℚ} {γ : IntGL D.n}
 theorem killing_transpose_of_commutes {R : Type} [CommRing R] {z : SquareMatrix D.n R} (h : ∀ t, z * ad D.L R t = ad D.L R t * z) : zᵀ * killingMatrix2 D.L R = killingMatrix2 D.L R * z := by
   have e : ∀ t, ad D.L R (z *ᵥ t) = z * ad D.L R t := fun t => ext_iff_mulVec.2 fun w => by
     rw [ad_mul_vec_antisymm, mulVec_mulVec, ← h, ← mulVec_mulVec, ← mulVec_mulVec, ad_mul_vec_antisymm t, mulVec_neg]
@@ -126,16 +126,16 @@ theorem congruence_mem_degree_one (h : γ ∈ D.level2 M) : IsBoundedIsogeny D D
   have k : ∀ γ ∈ D.level2 M, D.Hom D (queryKey γ.1) := fun γ h => ((canonical_heights_holds3 D M).2 γ (((canonical_heights_holds3 D M).1 γ).1 h).1).2.2
   rw [absoluteHeight_iff, castMatrix_inv_eq2, Nat.cast_one, one_smul, one_smul]
   exact ⟨one_pos, (cast_integral_matrix_inv_products γ).1, k γ h, k _ (inv_mem h), ⟨_, rfl⟩, _, rfl⟩
-theorem map_ratCast_intCast {n : ℕ} (A : SquareMatrix n ℤ) : criterion_of_coordinate_denominators (queryKey A) = A.map Int.cast := Matrix.ext fun _ _ => Rat.cast_intCast _
-theorem integral_castMatrix {n : ℕ} {S : Subring ℂ} (A : SquareMatrix n ℤ) : MultiIndex2 S (criterion_of_coordinate_denominators (queryKey A)) := map_ratCast_intCast A ▸ fun _ _ => intCast_mem S _
+theorem map_ratCast_intCast {n : ℕ} (A : SquareMatrix n ℤ) : ratMatrixToComplex (queryKey A) = A.map Int.cast := Matrix.ext fun _ _ => Rat.cast_intCast _
+theorem integral_castMatrix {n : ℕ} {S : Subring ℂ} (A : SquareMatrix n ℤ) : MultiIndex2 S (ratMatrixToComplex (queryKey A)) := map_ratCast_intCast A ▸ fun _ _ => intCast_mem S _
 theorem mem_H_iff : β ∈ ρ.H v.V p M σ ↔ IsBoundedIsogeny D D p β ∧ Eqv p M β 1 ∧ Commute β (queryKey ρ.ω) ∧
-    MultiIndex2 v.V.toSubring ((ρ.ω.map Int.cast - ρ.a σ • 1) * criterion_of_coordinate_denominators β) ∧ ¬ MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators β) := by
+    MultiIndex2 v.V.toSubring ((ρ.ω.map Int.cast - ρ.a σ • 1) * ratMatrixToComplex β) ∧ ¬ MultiIndex2 v.V.toSubring (ratMatrixToComplex β) := by
   simp only [MultiIndex2, not_forall]; rfl
-theorem shifted_omega_commutes (h : Commute β (queryKey ρ.ω)) : (ρ.ω.map Int.cast - ρ.a σ • 1) * criterion_of_coordinate_denominators β = criterion_of_coordinate_denominators β * (ρ.ω.map Int.cast - ρ.a σ • 1) := by
+theorem shifted_omega_commutes (h : Commute β (queryKey ρ.ω)) : (ρ.ω.map Int.cast - ρ.a σ • 1) * ratMatrixToComplex β = ratMatrixToComplex β * (ρ.ω.map Int.cast - ρ.a σ • 1) := by
   rw [← map_ratCast_intCast, sub_mul, mul_sub, ← rat_cast_int_matrix_mulVec, ← rat_cast_int_matrix_mulVec, h.eq, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
 theorem commute_inv_of_commute (h : IsBoundedIsogeny D D d β) {z} (c : Commute β z) : Commute β⁻¹ z := show β⁻¹ * z = z * β⁻¹ by
   linear_combination (norm := noncomm_ring) admissible_inv_mul h * z * β⁻¹ - β⁻¹ * z * admissible_mul_inv h - β⁻¹ * c.eq * β⁻¹
-theorem killing_mul_inv_eq_transpose (h : IsBoundedIsogeny D D d β) : killingMatrix2 D.L ℂ * criterion_of_coordinate_denominators β⁻¹ = (criterion_of_coordinate_denominators β)ᵀ * killingMatrix2 D.L ℂ := by
+theorem killing_mul_inv_eq_transpose (h : IsBoundedIsogeny D D d β) : killingMatrix2 D.L ℂ * ratMatrixToComplex β⁻¹ = (ratMatrixToComplex β)ᵀ * killingMatrix2 D.L ℂ := by
   conv_lhs => rw [← (homogeneous_rep_of_height h).killingMatrix2 (ratMatrix_mul_inv_of_isogeny h), mul_assoc, ratMatrix_mul_inv_of_isogeny h, mul_one]
 theorem integralMatrix_killingMatrix {S : Subring ℂ} : MultiIndex2 S (killingMatrix2 D.L ℂ) := fun _ _ => intCast_mem _ _
 section
@@ -153,12 +153,12 @@ theorem inv_mem_bad_set (h : β ∈ ρ.H v.V p M σ) : β⁻¹ ∈ ρ.H v.V p M 
     exact MultiIndex2.mul (fun i j => e j i) integralMatrix_killingMatrix
   · rw [← inv_inv_of_height a, killing_mul_inv_eq_transpose (admissible_inv a)]
     exact MultiIndex2.mul (fun i j => m j i) integralMatrix_killingMatrix
-theorem bad_set_not_ad_integral (h : β ∈ ρ.H v.V p M σ) (m : ∀ i, MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators β⁻¹ * criterion_of_coordinate_denominators (ad D.L ℚ (Pi.single i 1)) * criterion_of_coordinate_denominators β)) : False := by
+theorem bad_set_not_ad_integral (h : β ∈ ρ.H v.V p M σ) (m : ∀ i, MultiIndex2 v.V.toSubring (ratMatrixToComplex β⁻¹ * ratMatrixToComplex (ad D.L ℚ (Pi.single i 1)) * ratMatrixToComplex β)) : False := by
   refine (mem_H_iff.1 (inv_mem_bad_set k h)).2.2.2.2 (hcAux7 k fun i j => ?_)
   have e := m j
-  rw [show criterion_of_coordinate_denominators (ad D.L ℚ _) = _ from ad_map_ringHom (Rat.castHom ℂ) _, ← (homogeneous_rep_of_height (admissible_inv h.1)).ad_mulVec_eq_conj (inv_mul_cancel_of_height h.1),
+  rw [show ratMatrixToComplex (ad D.L ℚ _) = _ from ad_map_ringHom (Rat.castHom ℂ) _, ← (homogeneous_rep_of_height (admissible_inv h.1)).ad_mulVec_eq_conj (inv_mul_cancel_of_height h.1),
     show Rat.castHom ℂ ∘ Pi.single j 1 = Pi.single j 1 from funext fun a => by simp [Pi.single_apply, apply_ite (Rat.cast : ℚ → ℂ)]] at e
-  rw [show (killingMatrix2 D.L ℂ * criterion_of_coordinate_denominators β⁻¹) i j = Pi.single i 1 ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ criterion_of_coordinate_denominators β⁻¹ *ᵥ Pi.single j 1 by simp [mul_apply, mulVec, dotProduct, Pi.single_apply], killing_eq_trace_ad_mul]
+  rw [show (killingMatrix2 D.L ℂ * ratMatrixToComplex β⁻¹) i j = Pi.single i 1 ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ ratMatrixToComplex β⁻¹ *ᵥ Pi.single j 1 by simp [mul_apply, mulVec, dotProduct, Pi.single_apply], killing_eq_trace_ad_mul]
   refine sum_mem fun y _ => (MultiIndex2.ad fun z => ?_).mul e y y
   rw [Pi.single_apply]; split_ifs; exacts [one_mem _, zero_mem _]
 end
@@ -190,7 +190,7 @@ theorem diagonal_conj_integral_iff {S : Subring ℂ} {E E' : SquareMatrix D.n �
   · rw [diagonal_apply]; split_ifs; exacts [h x, zero_mem _]
 
 open IsLocalRing in
-theorem o097893 (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) : RepSubgroupConjAndIndex := fun D 𝔱 ρ M M0 hMSpec hRhoSpec => by
+theorem repSubgroupConjAndIndex_of_eigenbasis (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) : RepSubgroupConjAndIndex := fun D 𝔱 ρ M M0 hMSpec hRhoSpec => by
   classical
   obtain ⟨E, E', t, i, hESpec, hEPrimeSpec, -, dg⟩ := exists_algebraic_eigenbasis ρ
   have hDiagRho := dg _ _ ρ.lieCenter.2.2
@@ -215,7 +215,7 @@ theorem o097893 (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_stat
       obtain ⟨γ', -, b⟩ := (g _).1 (by_contra fun o => n ⟨x, (g x).2 ⟨γ, m, e⟩, o⟩)
       rw [map_mul, map_mul, hMuInv, e] at b
       rw [← rat_cast_int_matrix_mulVec, ← rat_cast_int_matrix_mulVec]
-      exact (congrArg (fun X => MultiIndex2 _ (criterion_of_coordinate_denominators X)) b).mpr (integral_castMatrix _)
+      exact (congrArg (fun X => MultiIndex2 _ (ratMatrixToComplex X)) b).mpr (integral_castMatrix _)
     have := Fact.mk hp
     have := tailWittPolynomial (v := v) hp
     let ι := ZMod.castHom (dvd_refl p) (ResidueField v.V)
@@ -251,32 +251,32 @@ theorem o097893 (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_stat
       let x := fun j i => (B i j : ZMod p)
       have x0 : ∀ j j', x j ⬝ᵥ killingMatrix2 D.L (ZMod p) *ᵥ x j' = 0 := fun j j' => by
         simpa [mul_apply, mulVec, dotProduct, killingMatrix2, x, -zsmul_eq_mul] using congrArg (Int.cast : ℤ → ZMod p) (congrFun₂ ((mul_assoc Bᵀ _ B).symm.trans o :) j j')
-      have hCastBEq : B.map Int.cast = (p : ℂ) • criterion_of_coordinate_denominators (μ β) := (map_ratCast_intCast B).symm.trans (eB ▸ Matrix.ext fun _ _ => by simp)
+      have hCastBEq : B.map Int.cast = (p : ℂ) • ratMatrixToComplex (μ β) := (map_ratCast_intCast B).symm.trans (eB ▸ Matrix.ext fun _ _ => by simp)
       have hXMemW : ∀ j, x j ∈ W := fun j => hMemWOfEq _ (funext fun y => by
         have := (residue_eq_zero_iff10 ((((ρ.ω * B) y j : ℤ) : v.V) - a₀ σ * ((B y j : ℤ) : v.V))).2 (Eq.trans_lt (congrArg _ (by
           have : (ρ.ω.map Int.cast * B.map Int.cast - ρ.a σ • B.map Int.cast : SquareMatrix D.n ℂ) =
-              (p : ℂ) • ((ρ.ω.map Int.cast - ρ.a σ • 1) * criterion_of_coordinate_denominators (μ β) : SquareMatrix D.n ℂ) := by
+              (p : ℂ) • ((ρ.ω.map Int.cast - ρ.a σ • 1) * ratMatrixToComplex (μ β) : SquareMatrix D.n ℂ) := by
             rw [← mul_smul_comm, ← hCastBEq, sub_mul, smul_mul_assoc, one_mul]
           simpa [mul_apply, a₀] using congrFun₂ this y j)) (scaleChain (e y j) l))
         simpa [mul_apply, mulVec, dotProduct, x, sub_eq_zero] using this)
       obtain ⟨j, x1⟩ : ∃ j, x j ≠ 0 := by_contra fun z => n fun y j => by
         obtain ⟨m, e⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).1 (congrFun (not_not.1 (not_exists.1 z j)) y)
-        rw [← mul_left_cancel₀ (Nat.cast_ne_zero.2 hp.ne_zero) (show (p : ℂ) * m = p * criterion_of_coordinate_denominators (μ β) y j by simpa [e] using congrFun₂ hCastBEq y j)]
+        rw [← mul_left_cancel₀ (Nat.cast_ne_zero.2 hp.ne_zero) (show (p : ℂ) * m = p * ratMatrixToComplex (μ β) y j by simpa [e] using congrFun₂ hCastBEq y j)]
         exact intCast_mem _ _
       obtain ⟨s, m, c, e⟩ := s2 _ (hXMemW j) (x0 j j) x1
       choose c' e' using fun j' => ln _ (hXMemW j) _ (hXMemW j') x1 (x0 j j) (x0 j j') (x0 j' j')
       have z : ∀ j' y, x j' y = s y * (c' j' * c) := fun j' y => by rw [e' j', e]; simp only [Pi.smul_apply, smul_eq_mul]; ring
       exact ⟨s, m, h, B, eB, fun y y' => ⟨killingMatrix2 D.L ℤ y y', by simp [o, -zsmul_eq_mul]⟩, fun j => c' j * c,
         fun q => x1 (funext fun y => by rw [z, show c' j * c = 0 from congrFun q j, mul_zero]; rfl), Matrix.ext fun y j' => z j' y⟩
-    have B : ∀ β β' s, liftCondition β s → liftCondition β' s → MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators ((μ β)⁻¹ * μ β')) := by
+    have B : ∀ β β' s, liftCondition β s → liftCondition β' s → MultiIndex2 v.V.toSubring (ratMatrixToComplex ((μ β)⁻¹ * μ β')) := by
       rintro β β' s ⟨h, B, e, b⟩ ⟨-, B', e', b'⟩
       choose Z z using hkLe3 _ p _ B B' s hp (by omega) killing_matrix_transpose (by rintro _ (rfl | rfl); exacts [b, b'])
       have o : queryKey (of Z) = (μ β)ᵀ * killingMatrix2 D.L ℚ * μ β' := Matrix.ext fun x y => mul_left_cancel₀ (pow_ne_zero 2 p0) (by
         simpa using (congrArg (Int.cast : ℤ → ℚ) ((z x y).symm.trans (sub_zero _))).trans (congrFun₂ (hKillingProductCast e e') x y))
       refine hcAux7 k ?_
       have := integral_castMatrix (S := v.V.toSubring) (of Z)
-      rwa [o, rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, show criterion_of_coordinate_denominators (killingMatrix2 D.L ℚ) = killingMatrix2 D.L ℂ from Matrix.ext fun _ _ => Rat.cast_intCast _,
-        show criterion_of_coordinate_denominators (μ β)ᵀ = (criterion_of_coordinate_denominators (μ β))ᵀ from rfl, ← killing_mul_inv_eq_transpose h.1, mul_assoc, ← rat_cast_int_matrix_mulVec] at this
+      rwa [o, rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, show ratMatrixToComplex (killingMatrix2 D.L ℚ) = killingMatrix2 D.L ℂ from Matrix.ext fun _ _ => Rat.cast_intCast _,
+        show ratMatrixToComplex (μ β)ᵀ = (ratMatrixToComplex (μ β))ᵀ from rfl, ← killing_mul_inv_eq_transpose h.1, mul_assoc, ← rat_cast_int_matrix_mulVec] at this
     choose! y hy using fun s (h : ∃ β, liftCondition β s) => h
     refine ⟨S.image y, Finset.card_image_le.trans s1, fun β h => ?_⟩
     obtain ⟨s, m, c⟩ := A β h
@@ -285,7 +285,7 @@ theorem o097893 (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_stat
       ((pow_one p).symm ▸ h.1) (eqv_trans c'.1.2.1 (eqv_symm h.2.1)) (B _ _ s c' c) (B _ _ s c c')
     exact ⟨_, Finset.mem_image_of_mem y m, (g _).2 ⟨γ, b, by rw [map_mul, hMuInv, e, ← mul_assoc, admissible_inv_mul c'.1.1, one_mul]⟩⟩
   obtain rfl := inv_eq_right_inv e
-  choose x hx using IsIntegralAutomorph.automorph_fixing_middle_diagonal ρ.wt (homogeneous_rep_of_height hk) fun τ => (Submodule.span_le (p := LinearMap.eqLocus (criterion_of_coordinate_denominators δ).mulVecLin .id)).2 (by
+  choose x hx using IsIntegralAutomorph.automorph_fixing_middle_diagonal ρ.wt (homogeneous_rep_of_height hk) fun τ => (Submodule.span_le (p := LinearMap.eqLocus (ratMatrixToComplex δ).mulVecLin .id)).2 (by
     rintro _ ⟨a, m, rfl⟩
     exact (complexify_action_mulVec δ _).symm.trans (congrArg permutationTags ((realMatrix_mulVec_cast δ a).trans (congrArg countable_algebraicClosure_rat (f a m))))) (ρ.tor τ)
   have hDiagX := dg _ _ hx
@@ -303,7 +303,7 @@ theorem o097893 (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_stat
     (c.mul_left ?_).mul_left (commute_inv_of_commute h c), ?_, fun m => ?_⟩
   · refine Matrix.map_injective (f := (Rat.cast : ℚ → ℂ)) Rat.cast_injective ((rat_cast_int_matrix_mulVec ..).trans (Eq.trans ?_ (rat_cast_int_matrix_mulVec ..).symm))
     exact IsIntegralAutomorph.matrix_ext_of_basis_mulVec ρ.e fun j => by simp only [map_ratCast_intCast, ← mulVec_mulVec, ρ.lieCenter.2.2, hx, mulVec_smul, smul_smul, mul_comm]
-  · rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, ← mul_assoc, ← mul_assoc, shifted_omega_commutes c, mul_assoc (criterion_of_coordinate_denominators η), dg (_ * criterion_of_coordinate_denominators δ) (fun j => x j * (ρ.a j.1 - ρ.a σ)) fun j => by
+  · rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, ← mul_assoc, ← mul_assoc, shifted_omega_commutes c, mul_assoc (ratMatrixToComplex η), dg (_ * ratMatrixToComplex δ) (fun j => x j * (ρ.a j.1 - ρ.a σ)) fun j => by
       simp only [← mulVec_mulVec, hx, mulVec_smul, sub_mulVec, ρ.lieCenter.2.2, smul_mulVec, one_mulVec, ← sub_smul, smul_smul]]
     refine (r.mul ((diagonal_conj_integral_iff i a a').2 fun j => ?_)).mul r'
     by_cases o : σ = (t j).1

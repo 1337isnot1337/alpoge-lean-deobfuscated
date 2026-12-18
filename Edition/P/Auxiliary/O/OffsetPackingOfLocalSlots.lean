@@ -134,7 +134,7 @@ lemma shiftedBlockOp_admissible (eg : V → E → P) {m : ℕ} {A : V → (Λ �
 lemma concat_gadget_of_blocks (eg : V → E → P) (hEndpoint3 : ∀ v e, ∃ b, en (eg v e) b = v) (on : I → Prop) (m : I → ℕ)
     (A : ∀ i, V → (Λ ⊕ E × Fin (m i) → 𝓦.W) → LaurentPoly) (hA : ∀ i v, 𝓦.FieldInequalityAt _ (A i v)) {wd : I → ℕ}
     (hw : ∀ i, wd i = if on i then m i else 0) (hM : M = ∑ i, wd i) (hMLe9 : M ≤ z) :
-    HasLinkedLocalExpansion (card V * (card P * M + o097893 on)) en (fun _ => M)
+    HasLinkedLocalExpansion (card V * (card P * M + countSatisfying on)) en (fun _ => M)
       (fun x => ∏ i, if on i then
         ∑ θ : P → Fin (m i) → 𝓦.W, ∏ v, A i v (Sum.elim (x v) fun q => θ (eg v q.1) q.2) else 1)
       (id : P × Fin z → P × Fin z) (fun v s => (∃ b, en s.1 b = v) ∧ s.2 < M)
@@ -164,14 +164,14 @@ lemma concat_gadget_of_blocks (eg : V → E → P) (hEndpoint3 : ∀ v e, ∃ b,
   have hoff : ∀ i v (w : Λ ⊕ P × Fin z → 𝓦.W), ¬ on i → shiftedBlockOp eg (A i) (on i) (agreeOff wd i) v w = 1 := fun _ _ _ hn => ite_eq_right hn
   refine ⟨fun v i => shiftedBlockOp_admissible eg (hA i) _ _ v, ?_, fun x => ?_⟩
   ·
-    have hl : ∀ v, o097893 (fun s : P × Fin z => (∃ b, en s.1 b = v) ∧ s.2 < M) ≤ card P * M := fun v => by
+    have hl : ∀ v, countSatisfying (fun s : P × Fin z => (∃ b, en s.1 b = v) ∧ s.2 < M) ≤ card P * M := fun v => by
       rw [count_prod2]
-      calc _ ≤ ∑ p : P, o097893 (fun j : Fin z => (j : ℕ) < M) :=
+      calc _ ≤ ∑ p : P, countSatisfying (fun j : Fin z => (j : ℕ) < M) :=
             Finset.sum_le_sum fun p _ => count_mono2 fun j h => h.2
         _ = card P * M := by simp [count_eq_card_filter, Fin.card_filter_val_lt, min_eq_right hMLe9]
-    have ho : ∀ v, o097893 (fun i => shiftedBlockOp eg (A i) (on i) (agreeOff wd i) v ≠ 1) ≤ o097893 on := fun v =>
+    have ho : ∀ v, countSatisfying (fun i => shiftedBlockOp eg (A i) (on i) (agreeOff wd i) v ≠ 1) ≤ countSatisfying on := fun v =>
       count_mono2 fun i h => by_contra fun hn => h (funext fun w => hoff i v w hn)
-    calc _ ≤ ∑ v : V, (card P * M + o097893 on) :=
+    calc _ ≤ ∑ v : V, (card P * M + countSatisfying on) :=
           Finset.sum_le_sum fun v _ => Nat.add_le_add (hl v) (ho v)
       _ = _ := by simp
   ·
@@ -214,7 +214,7 @@ lemma concat_gadget_of_blocks (eg : V → E → P) (hEndpoint3 : ∀ v e, ∃ b,
 
 lemma HasLinkedLocalExpansion.guard [Nonempty V] {n : P → ℕ} {g : (V → Λ → 𝓦.W) → LaurentPoly} {cl : P × Fin z → U} {lv : V → U → Prop}
     {op : V → C → (Λ ⊕ U → 𝓦.W) → LaurentPoly} (h : HasLinkedLocalExpansion N en n g cl lv op) (HasBlockViolation : I → Prop) :
-    HasLinkedLocalExpansion (N + card V * o097893 HasBlockViolation) en n (fun x => indicator2 (∀ i, ¬ HasBlockViolation i) * g x) cl lv
+    HasLinkedLocalExpansion (N + card V * countSatisfying HasBlockViolation) en n (fun x => indicator2 (∀ i, ¬ HasBlockViolation i) * g x) cl lv
       fun v (c : C ⊕ I) => c.elim (op v) fun i _ => indicator2 (¬ HasBlockViolation i) := by
   refine ⟨fun v c => ?_, ?_, fun x => ?_⟩
   · rcases c with c | i
@@ -222,11 +222,11 @@ lemma HasLinkedLocalExpansion.guard [Nonempty V] {n : P → ℕ} {g : (V → Λ 
     · refine 𝓦.constantLift (indicator2 (¬ HasBlockViolation i)) ?_
       by_cases hb : HasBlockViolation i <;> simp [indicator2, hb]
   · dsimp only
-    have hb : ∀ v, o097893 (fun c : C ⊕ I => c.elim (op v) (fun i _ => indicator2 (¬ HasBlockViolation i)) ≠ 1) ≤
-        o097893 (op v · ≠ 1) + o097893 HasBlockViolation := fun v => by
+    have hb : ∀ v, countSatisfying (fun c : C ⊕ I => c.elim (op v) (fun i _ => indicator2 (¬ HasBlockViolation i)) ≠ 1) ≤
+        countSatisfying (op v · ≠ 1) + countSatisfying HasBlockViolation := fun v => by
       rw [count_sum2]
       exact Nat.add_le_add_left (count_mono2 fun i hi => by_contra fun hb => hi (funext fun _ => by simp [indicator2, hb])) _
-    calc _ ≤ ∑ v, (o097893 (lv v) + o097893 (op v · ≠ 1) + o097893 HasBlockViolation) :=
+    calc _ ≤ ∑ v, (countSatisfying (lv v) + countSatisfying (op v · ≠ 1) + countSatisfying HasBlockViolation) :=
           Finset.sum_le_sum fun v _ => by have := hb v; omega
       _ ≤ _ := by
         rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, smul_eq_mul]

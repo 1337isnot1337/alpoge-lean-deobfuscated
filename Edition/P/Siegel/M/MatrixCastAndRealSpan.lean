@@ -8,7 +8,7 @@ import P.Siegel.D.DyadicThetaDependenceHypotheses
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -31,7 +31,7 @@ theorem intToRat_injective {A B : MatrixFamily g ℤ} (h : intToRat A = intToRat
   simpa [intToRat] using congrFun (congrFun h i) j
 theorem toR_intCast2 (A : MatrixFamily g ℤ) : toR (intToRat A) = intMatrixToReal2 A := by ext; simp [toR, intToRat, intMatrixToReal2]
 
-theorem scale_transfer_props (A : MatrixFamily g ℚ) : ∃ (m : ℤ) (B : MatrixFamily g ℤ), (m : ℚ) ≠ 0 ∧ intToRat B = (m : ℚ) • A := by
+theorem exists_int_multiple (A : MatrixFamily g ℚ) : ∃ (m : ℤ) (B : MatrixFamily g ℤ), (m : ℚ) ≠ 0 ∧ intToRat B = (m : ℚ) • A := by
   obtain ⟨m, hm⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ)
     fun p : SymplecticIndex g × SymplecticIndex g => A p.1 p.2
   choose c hc using hm
@@ -64,4 +64,4 @@ theorem trace_commutator_mul2 {R : Type} [CommRing R] (a b c : MatrixFamily g R)
   rw [sub_mul, mul_sub, trace_sub, trace_sub, mul_assoc b, trace_mul_comm b, mul_assoc, mul_assoc]
 theorem J_mul_hodgeMetric (τ : CoordinateFamily g) : J (Fin g) ℝ * extendModuli τ = hcLe2 τ := by simp [extendModuli, ← mul_assoc, J_squared]
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

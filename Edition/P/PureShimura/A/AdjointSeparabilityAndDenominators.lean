@@ -48,7 +48,7 @@ theorem ad_minpoly_separable_of_period {y : Vec2 n ℝ} (h : y ∈ periodPoints2
 
 theorem doubleLowerThreshold (idealUnit : hasTranslationInvariantSize.FixingEndomorphismProperties) : ThetaWithPolyHeightExists := fun D => by
   classical
-  obtain ⟨c, hc⟩ := normalize_with_positions smul_up_eq_self (D.n + 1)
+  obtain ⟨c, hc⟩ := exists_equivariant_add_to_mul_map smul_up_eq_self (D.n + 1)
   obtain ⟨C, hC⟩ := (Set.finite_range fun i => ∑ j, ∑ k, (D.L.c k i j).natAbs).bddAbove
   refine ⟨(C + 1 + 1) * (2 * (D.n + 1) * (D.n + 1) + c), fun y hy t B hB e => ?_⟩
   have eT : ad D.L ℚ (matrixCentralizer t) = Transfer4.queryKey (ad D.L ℤ t) := by

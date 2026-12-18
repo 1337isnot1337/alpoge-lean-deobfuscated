@@ -8,7 +8,7 @@ import P.NumberFields.O.OrbitFrameTransformationLawsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 private theorem tagged_identity_row_eq_lift {p : ℕ} [Fact p.Prime] (m : ℕ) {σ : Type} [Fintype σ] [DecidableEq σ] (α : σ) :
@@ -35,7 +35,7 @@ private theorem smul_extended_rep_linear_combo2 {p : ℕ} [Fact p.Prime] {W : Re
 
 theorem orbit_frame_base_of_renaming : OrbitFrameBaseLaw := by
   intro hC p _ _ W _ D S U lam m _ _ ok R σ _ _ E a hE
-  unfold orbitFrameCombination Scheme2.trivial_of_quartic_vanish
+  unfold orbitFrameCombination Scheme2.primePowerCombination
   rw [PrimeCoordinates.smul_finset_box_sum]
   refine PrimeCoordinates.finsetBoxSum_congr fun α _ => ?_
   rw [PrimeCoordinates.smul_finset_box_sum]

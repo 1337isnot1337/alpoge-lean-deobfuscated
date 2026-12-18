@@ -18,7 +18,7 @@ open SmoothHypersurfaces2 renaming
 open SmoothHypersurfaces2.Quantitative2 renaming
   GoodReduction2 → importedGoodReduction
 open SmoothHypersurfaces2.EffectiveCase2 renaming
-  discriminantBound5 → importedConductor,
+  logConductorSize → importedConductor,
   Szpiro2 → ImportedSzpiro,
   Count2 → ImportedCount
 open EffectiveHeightResults (importedHypersurfaceSzpiroProof)

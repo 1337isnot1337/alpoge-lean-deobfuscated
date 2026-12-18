@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs injective routing for masks satisfying a weight threshold, with explicit bounds
-on the output alphabet and the shifted auxiliary representation.
+For card Q ≤ W, κ ≤ j, and 2^(T/2+1+j) ≤ W ≤ 2^T, composes two routing stages and
+injective routing to bound card Q' and translation-invariant maskedPushforward size.
 -/
 
 module
@@ -38,8 +38,8 @@ theorem exists_bounded_masked_pushforward : ∃ c, ∀ (T W j κ : ℕ) (Q Kv : 
         indicator2 (Good (fun p => x p.1 (.inl p.2)) ∧ ∀ g q k, x g (.inr (.inr q, k)) =
           maskedPushforward (fun p => x p.1 (.inl p.2)) (ν fun p => x p.1 (.inl p.2))
             (fun p => x p.1 (.inr (.inl p.2, k))) (g, q)) := by
-  obtain ⟨c, c0, scaledGermValuation⟩ := SupportRouting.scaledGermValuation
-  obtain ⟨c', con⟩ := localPairing
+  obtain ⟨c, c0, balanceStage⟩ := SupportRouting.exists_load_balancing_stage
+  obtain ⟨c', con⟩ := hasSparseInjectiveRouting
   obtain ⟨C, hC⟩ : ∃ C, C = 11 * c ^ 2 := ⟨_, rfl⟩
   refine ⟨2 * c + 2 * c * (C + 4) + 2 * c ^ 2 + 2 * c ^ 2 * (C + 4) + 2 * c' * C * (C + 4),
     fun T W j κ Q Kv _ _ hQ hκ hW hT => ?_⟩
@@ -65,15 +65,15 @@ theorem exists_bounded_masked_pushforward : ∃ c, ∀ (T W j κ : ℕ) (Q Kv : 
   have hN₂ : 2 ^ j * (b * a) ≤ b * (2 * W) := by rw [mul_left_comm]; gcongr
   have hN₃ : 2 ^ κ * (11 * b ^ 2 * a') ≤ 11 * b ^ 2 * (2 * W) := by rw [mul_left_comm]; gcongr
   have hb2 : b ≤ 11 * b ^ 2 := by nlinarith
-  obtain ⟨Q₁, _, G₁, ν₁, hQ₁, g₁, m₁, n₁⟩ := scaledGermValuation T Q (Option Kv) T₁ ι₁ j a k (hQ.trans ha)
+  obtain ⟨Q₁, _, G₁, ν₁, hQ₁, g₁, m₁, n₁⟩ := balanceStage T Q (Option Kv) T₁ ι₁ j a k (hQ.trans ha)
     (hRoundedJ.trans (le_trans (Nat.le_mul_of_pos_left _ (by positivity)) hScaledBSqLePow)) (hPowLeDivSucc _ hT₁)
   rw [← hb] at hQ₁ n₁
-  obtain ⟨Q₂, _, G₂, ν₂, hQ₂, g₂, m₂, n₂⟩ := scaledGermValuation T Q₁ (Option Kv) T₂ ι₂ j (b * a) k (by rwa [mul_left_comm])
+  obtain ⟨Q₂, _, G₂, ν₂, hQ₂, g₂, m₂, n₂⟩ := balanceStage T Q₁ (Option Kv) T₂ ι₂ j (b * a) k (by rwa [mul_left_comm])
     (hN₂.trans (le_trans (Nat.mul_le_mul_right _ hb2) hScaledBSqLePow)) ((hPowLeDivSucc _ hT₂).trans (Nat.le_mul_of_pos_left _ hBPos))
   rw [← hb] at hQ₂ n₂
   replace hQ₁ : card Q₁ ≤ b * (2 * W) := hQ₁.trans (Nat.mul_le_mul_left _ hRoundedJ)
   replace hQ₂ : card Q₂ ≤ b * (b * (2 * W)) := hQ₂.trans (Nat.mul_le_mul_left _ hN₂)
-  obtain ⟨Q', _, hQConstruction, hQ', m₃⟩ := con Q₂ Kv κ (11 * b ^ 2 * a') k
+  obtain ⟨Q', _, route3, hQ', m₃⟩ := con Q₂ Kv κ (11 * b ^ 2 * a') k
     (hQ₂.trans (by nlinarith [Nat.mul_le_mul_left (b ^ 2) ha', Nat.zero_le (b ^ 2 * (2 ^ κ * a'))]))
     (le_trans (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos κ)) (hN₃.trans hScaledBSqLePow))
   have all := m₁.comp (m₂.comp (SupportRouting.HasBoundedRouting.shift (T := T) (Good := fun S => wt S ≤ 11 * b ^ 2 * a') m₃ 0))

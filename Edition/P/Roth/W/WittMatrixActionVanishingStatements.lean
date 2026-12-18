@@ -1,7 +1,8 @@
 /- Reading edition
-Defines Witt-vector matrix actions, monomial twists and vanishing-order submodules, then
-states auxiliary polynomial existence and how derivatives lower vanishing order or lower
-weight under these actions.
+Defines Witt vector matrix families, monomial twists, and a first coordinate weight
+submodule. It defines auxiliary polynomial existence and derivative weight loss statements
+under these actions. The existence and loss statements are defined here, not proved. The
+name AuxiliaryPolynomialExistence3 carries an archive suffix.
 -/
 
 module
@@ -16,9 +17,9 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
 
-def matrixWittFamily (m N : ℕ) (wittMatrix3 : Matrix (Fin N) (Fin N) (WittVector p K)) :
+def matrixWittFamily (m N : ℕ) (wittMatrix : Matrix (Fin N) (Fin N) (WittVector p K)) :
     CoordinateFamily p (Fin N) (CoordPolynomial K fun _ : Fin N => m + 1) :=
-  fun i => ∑ j, WittVector.map (C : K →+* CoordPolynomial K fun _ : Fin N => m + 1) (wittMatrix3 i j) * wittVariables p (fun _ : Fin N => m + 1) K j
+  fun i => ∑ j, WittVector.map (C : K →+* CoordPolynomial K fun _ : Fin N => m + 1) (wittMatrix i j) * wittVariables p (fun _ : Fin N => m + 1) K j
 
 def weightedHomogenizedWittFamily (m N : ℕ) (e : Fin N → ℕ) : CoordinateFamily p (Fin N) (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) :=
   fun i => wittVariables p (fun _ : Fin (N + 1) => m + 1) K 0 ^ e i * wittVariables p (fun _ : Fin (N + 1) => m + 1) K i.succ
@@ -29,33 +30,33 @@ end
 
 def AuxiliaryPolynomialExistence3 : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (N q r₁ b c' l m T : ℕ)
-    (wittMatrix3 : Fin q → Matrix (Fin N) (Fin N) (WittVector p K)),
+    (wittMatrix : Fin q → Matrix (Fin N) (Fin N) (WittVector p K)),
     1 ≤ N → r₁ < p → 8 * (q + 1) * N ≤ 2 ^ b → 8 * (q + 1) * N * 2 ^ N * 2 ^ ((b + 1) * N) ≤ 2 ^ c' →
     m = 4 ^ ((l + 3 + b + 1) / 2) - 1 → (m + 1) * (m + 2) ≤ T →
     ∃ (P₀ : CoordPolynomial K fun _ : Fin N => m + 1) (γ : ℝ), P₀ ≠ 0 ∧ P₀ ∈ exactWeight p (fun _ : Fin N => m + 1) K 1 γ ∧
       γ ≤ N * (l + 3 + (b + 1 + 2 * c')) * T ∧
-      (∀ f i, ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N (wittMatrix3 f)) P₀ ∈
+      (∀ f i, ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N (wittMatrix f)) P₀ ∈
         weightAtLeast p (fun _ : Fin N => m + 1) K (indicatorWeight2 {i}) ((l + 3) * T)) ∧
       ∀ f (e : Fin N → ℕ), e ≠ 0 → (∀ i, e i ≤ r₁) →
-        ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N (wittMatrix3 f)) P₀) ∈
+        ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N (wittMatrix f)) P₀) ∈
           firstCoordinateWeightAtLeast p K m N ((((l + 1) * (∑ i, e i : ℕ) : ℝ) - l - 3 - (b + 1 + 2 * c')) * T)
 
 def DerivativeVanishingOrderLoss : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (N r₁ m c : ℕ) (wittMatrix3 : Matrix (Fin N) (Fin N) (WittVector p K))
-    (e : Fin N → ℕ) (P : CoordPolynomial K fun _ : Fin N => m + 1) (σ : ℝ), wittMatrix3.det.coeff 0 ≠ 0 → (∀ i, e i ≤ r₁) →
-    ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix3) P) ∈
+  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (N r₁ m c : ℕ) (wittMatrix : Matrix (Fin N) (Fin N) (WittVector p K))
+    (e : Fin N → ℕ) (P : CoordPolynomial K fun _ : Fin N => m + 1) (σ : ℝ), wittMatrix.det.coeff 0 ≠ 0 → (∀ i, e i ≤ r₁) →
+    ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix) P) ∈
       firstCoordinateWeightAtLeast p K m N σ →
     ∀ I : WittMultiIndex fun _ : Fin N => m + 1, indexWeight p 1 I ≤ c →
       ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e)
-          (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix3) (D p K I P)) ∈
+          (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix) (D p K I P)) ∈
         firstCoordinateWeightAtLeast p K m N (σ - (m + 1) * (r₁ + 1) * c)
 
 def MatrixDerivativeWeightLoss : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (N m : ℕ) (wittMatrix3 : Matrix (Fin N) (Fin N) (WittVector p K))
-    (P : CoordPolynomial K fun _ : Fin N => m + 1) (δ c : ℝ), wittMatrix3.det.coeff 0 ≠ 0 →
-    (∀ j, ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix3) P ∈ weightAtLeast p (fun _ : Fin N => m + 1) K (indicatorWeight2 {j}) δ) →
+  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (N m : ℕ) (wittMatrix : Matrix (Fin N) (Fin N) (WittVector p K))
+    (P : CoordPolynomial K fun _ : Fin N => m + 1) (δ c : ℝ), wittMatrix.det.coeff 0 ≠ 0 →
+    (∀ j, ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix) P ∈ weightAtLeast p (fun _ : Fin N => m + 1) K (indicatorWeight2 {j}) δ) →
     ∀ I : WittMultiIndex fun _ : Fin N => m + 1, indexWeight p 1 I ≤ c → ∀ j,
-      ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix3) (D p K I P) ∈
+      ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix) (D p K I P) ∈
         weightAtLeast p (fun _ : Fin N => m + 1) K (indicatorWeight2 {j}) (δ - c)
 
 end ArithmeticCore.Roth2.Subspace2

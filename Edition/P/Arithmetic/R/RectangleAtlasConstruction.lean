@@ -37,7 +37,7 @@ theorem IsSeparatingPlaneChart.rescale_and_ratios_eq {A : Divisor3 k K} {s : Fin
     abel
   · rw [hx]; exact h.transcendental
   · rw [hx, hy]; exact h.heightBound22
-  · rw [hx, hy]; exact h.importedPlaneHeightTheorem
+  · rw [hx, hy]; exact h.isPlaneModel
   · rw [hx]; exact h.is_separating_parameter2
 
 namespace RectangleRepresentation
@@ -119,7 +119,7 @@ theorem RealizesPlaneAtlas.pluricanonical_coordinate_identity {x : σ.ChartParam
         (chartNumerator x c t) * derivativeWrt k ξ (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c) ^ σ.wt t := by
   have hG : aevalAeval (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c) (σ.chartY3 ξ υ (equation2 x) (baseNumerator x) c)
       (derivative (equation2 x c)) ≠ 0 :=
-    (h.chart2 c).importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 (h.chart2 c).is_separating_parameter2
+    (h.chart2 c).isPlaneModel.derivative_ne_zero_iff_separating.2 (h.chart2 c).is_separating_parameter2
   rw [h.value c t, chartSectionEval, normalizedEval, div_mul_eq_mul_div, div_mul_cancel₀ _ (pow_ne_zero _ hG)]
 
 end RectangleRepresentation

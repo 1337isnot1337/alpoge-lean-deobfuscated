@@ -11,11 +11,11 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial
 open L (harm)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n : ℕ} (L : LieLattice2 n) {K : Type} [Field K] (v : Val K)
 variable {L v} {g : GL (Fin n) K} {h : Vec2 n K} {r : ℝ}
@@ -25,7 +25,7 @@ section
 variable {K : Type} [Field K] {v : Val K}
 end
 variable {l : ℕ} [Fact l.Prime] {v : Place2 l}
-theorem deep_congruence_of_lifting [PureShimuraBounds2.T.Sc] (intervalGrading : T.GoodReductionBound2) (hE : ResiduePowerLifting) : PureShimura2.hEAux7.T.DeepCongruenceInPGroup := by
+theorem deep_congruence_of_lifting [PureShimuraBounds2.T.Sc] (intervalGrading : T.GoodReductionBound2) (hE : ResiduePowerLifting) : PureShimura2.PadicLevelBounds.T.DeepCongruenceInPGroup := by
   intro c c₁
   obtain ⟨N, hN⟩ := intervalGrading c₁
   refine ⟨N + 2, fun C C' hC => ⟨0, fun D D' i q s τ q₁ κ l m k hk p0 k₁ g₁ e₁ => ?_⟩⟩
@@ -98,4 +98,4 @@ theorem deep_congruence_of_lifting [PureShimuraBounds2.T.Sc] (intervalGrading : 
       · exact pt _ (h ▸ s.proj2.1.mu.2.2.2.2.1)
       · rw [h, sub_self, mulVec_zero])
     rwa [mulVec_mulVec, c1, ← mulVec_mulVec, e2] at this
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

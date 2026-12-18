@@ -66,13 +66,13 @@ theorem mainApproximation_of_hypotheses (hF : FilterStatement) (hH : ZeroEstimat
   obtain ⟨C, c, hOneLeC, hc1, hc⟩ := hBaseConstant ce hce
   obtain ⟨C₀, hu⟩ := controlled_approx_core c₀ ce
   refine ⟨C₀, C, c, ?_⟩
-  intro w sc g hR hDense hG hGPowLeLambda he hT ε Θ m κ hε hEpsLeOne hη hκ hm hmn hMLeTheta hKappaLe hInvEpsLe hY hΘ hThetaLowerAux hThetaLeT ϖ i₀ kl logTwoSteps hCeil hKH hϖ hKTwoLt
+  intro w sc g hR hDense hG hGPowLeLambda he hT ε Θ m κ hε hEpsLeTenth hη hκ hm hmn hMLeTheta hKappaLe hInvEpsLe hY hΘ hThetaLowerAux hThetaLeT ϖ i₀ kl logTwoSteps hKlLeI0 hKH hϖ hLogTwoStepsEq
     hKlEqCeil N _ hN hLogNLe3
-  obtain ⟨𝓔, hMatrixDef, hinj, hAtomCount, hImportedBound⟩ := hc w sc g hR hDense hG hGPowLeLambda he hT ε Θ m κ hε hEpsLeOne hη hκ hm hmn hMLeTheta hKappaLe hInvEpsLe hY hΘ
-    hThetaLowerAux hThetaLeT ϖ i₀ kl logTwoSteps hCeil hKH hϖ hKTwoLt hKlEqCeil N hN hLogNLe3
-  refine ⟨𝓔, hMatrixDef, hinj, hAtomCount, fun R hR1 hRSqBound => ?_⟩
-  obtain ⟨hs, hBoundAux, hBoundConclusion⟩ := hImportedBound R hR1 hRSqBound
-  exact ⟨hs, hBoundAux, hBoundConclusion, hu C c hOneLeC hc1 w sc g hR hDense hG hGPowLeLambda he hT ε Θ m κ hε hEpsLeOne hη hκ hm hmn hMLeTheta hKappaLe hInvEpsLe (log_le_of_mul_log_le (hm.trans hmn) hΘ hY) hΘ hThetaLowerAux
-    hThetaLeT ϖ i₀ kl logTwoSteps hCeil hKH hϖ hKTwoLt hKlEqCeil N hN hLogNLe3 𝓔 hMatrixDef hinj hAtomCount R hR1 hRSqBound hs hBoundAux hBoundConclusion⟩
+  obtain ⟨𝓔, hGridNonempty, hinj, hGridLiftBound, hImportedBound⟩ := hc w sc g hR hDense hG hGPowLeLambda he hT ε Θ m κ hε hEpsLeTenth hη hκ hm hmn hMLeTheta hKappaLe hInvEpsLe hY hΘ
+    hThetaLowerAux hThetaLeT ϖ i₀ kl logTwoSteps hKlLeI0 hKH hϖ hLogTwoStepsEq hKlEqCeil N hN hLogNLe3
+  refine ⟨𝓔, hGridNonempty, hinj, hGridLiftBound, fun R hR1 hRUpper => ?_⟩
+  obtain ⟨hs, hBoundAux, hBoundConclusion⟩ := hImportedBound R hR1 hRUpper
+  exact ⟨hs, hBoundAux, hBoundConclusion, hu C c hOneLeC hc1 w sc g hR hDense hG hGPowLeLambda he hT ε Θ m κ hε hEpsLeTenth hη hκ hm hmn hMLeTheta hKappaLe hInvEpsLe (log_le_of_mul_log_le (hm.trans hmn) hΘ hY) hΘ hThetaLowerAux
+    hThetaLeT ϖ i₀ kl logTwoSteps hKlLeI0 hKH hϖ hLogTwoStepsEq hKlEqCeil N hN hLogNLe3 𝓔 hGridNonempty hinj hGridLiftBound R hR1 hRUpper hs hBoundAux hBoundConclusion⟩
 
 end ZetaTheory.BlockIndex3

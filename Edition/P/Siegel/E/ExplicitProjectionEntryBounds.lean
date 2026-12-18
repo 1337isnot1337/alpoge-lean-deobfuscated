@@ -136,7 +136,7 @@ private lemma hodge_trace_eq_symplectic_trace (τ : CoordinateFamily g) (hC : hc
     trace_mul_comm]
   simp only [Matrix.mul_assoc]
 
-theorem exists_explicit_projection_constant (hOneLeL4 : coefficientNorm2) (polyBounds : SpecialLieStructure) (g : ℕ) (c : ℝ) (R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hc : 0 < c)
+theorem exists_explicit_projection_constant (hOneLeL4 : coefficientNorm2) (polyBounds : SpecialLieStructure) (g : ℕ) (c : ℝ) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hc : 0 < c)
     (hcR : c⁻¹ ≤ R₀) : ∃ C : ℝ, C ≤ GrowthBounds.E 10 R₀ ∧ GrowthBounds.projectionEntryBound g c C := by
   have hAux := dominance_closure_properties
   obtain ⟨c₁, hc1Prop, hc₁, h₄⟩ := explicit_reduced_metric_bounds g c hc R₀ hR hκ hcR

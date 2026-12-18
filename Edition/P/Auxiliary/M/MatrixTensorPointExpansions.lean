@@ -1,6 +1,6 @@
 /- Reading edition
-Defines finite expansions of tensors into weighted point indicators and derives an
-explicit expansion for matrix tensors whose component entries are point indicators.
+Defines point-indicator expansions and proves Reaches from equal coefficients,
+local dependence and weight bounds. Expands attachCopies and indicator matrixPair.
 -/
 
 module
@@ -17,10 +17,10 @@ variable {P : Type} [Fintype P]
 
 def HasPointExpansion2 (a : WeightedTensor) (n : P → ∀ v, a.X v) (c : P → ℚ) : Prop := ∀ x, a.T x = ∑ p, ratIndicator (x = n p) * c p
 
-theorem HasPointExpansion2.commutant_bound_of_pow_sub {a b : WeightedTensor} {n : P → ∀ v, a.X v} {n' : P →
+theorem HasPointExpansion2.reaches {a b : WeightedTensor} {n : P → ∀ v, a.X v} {n' : P →
     ∀ v, b.X v} {c : P → ℚ} (ha : HasPointExpansion2 a n c)
     (hb : HasPointExpansion2 b n' c) (h : ∀ v p p', (∀ v', b.y v' = a.y v → n' p v' = n' p' v') → n p v = n p' v)
-    (hw : ∀ p, a.UpperStack (n p) ≤ b.UpperStack (n' p)) : a.Reaches b := by
+    (hw : ∀ p, a.totalWeight (n p) ≤ b.totalWeight (n' p)) : a.Reaches b := by
   let R (v : a.V) (x : ∀ v, a.X v) (x' : ∀ v, b.X v) : Prop :=
     ∃ p, x v = n p v ∧ ∀ v', b.y v' = a.y v → x' v' = n' p v'
   have hR (x p) : (∀ v, R v x (n' p)) ↔ x = n p :=
@@ -28,7 +28,7 @@ theorem HasPointExpansion2.commutant_bound_of_pow_sub {a b : WeightedTensor} {n 
       fun H v => ⟨p, congrFun H v, fun _ _ => rfl⟩⟩
   refine (WeightedTensor.forward_step_of_local_kernel (indicator_mem_of_local_forall a.y R (fun v _ _ _ _ h₁ h₂ =>
       propext (exists_congr fun p => ?_))
-    fun _ _ => Iff.rfl) (fun x => ?_) fun x x' h₀ hK => ?_).commutant_bound_of_pow_sub
+    fun _ _ => Iff.rfl) (fun x => ?_) fun x x' h₀ hK => ?_).reaches
   · rw [h₁ v rfl]
     exact and_congr_right fun _ => forall₂_congr fun v' hv' => by rw [h₂ v' hv']
   · simp only [ha x, hb _, mul_sum]
@@ -39,10 +39,10 @@ theorem HasPointExpansion2.commutant_bound_of_pow_sub {a b : WeightedTensor} {n 
     obtain rfl := (hR x p).1 (rat_indicator_ne_zero_iff.1 hK)
     exact hw p
 
-theorem HasPointExpansion2.diagonalColorTensor {a : WeightedTensor} {n : P → ∀ v, a.X v} {c : P →
+theorem HasPointExpansion2.attach_copies {a : WeightedTensor} {n : P → ∀ v, a.X v} {c : P →
     ℚ} (ha : HasPointExpansion2 a n c) {M Q : Type} [Fintype M] [Fintype Q]
     [DecidableEq Q] (v₀ : a.V) (r : a.X v₀ → M) (q : Q → EuclideanPlane) :
-    HasPointExpansion2 (a.diagonalColorTensor v₀ r q) (fun p => Sum.rec (n p) fun _ => r (n p v₀)) c := fun z => by
+    HasPointExpansion2 (a.attachCopies v₀ r q) (fun p => Sum.rec (n p) fun _ => r (n p v₀)) c := fun z => by
   refine (ite_eq_rat_indicator_mul _).trans ((congrArg _ (ha _)).trans ((mul_sum ..).trans (sum_congr rfl fun p _ => ?_)))
   refine (mul_assoc ..).symm.trans (congrArg (· * _) ((rat_indicator_and _ _).symm.trans (congrArg ratIndicator (propext ?_))))
   refine ⟨fun h => funext ?_, ?_⟩
@@ -54,20 +54,20 @@ theorem HasPointExpansion2.diagonalColorTensor {a : WeightedTensor} {n : P → �
 variable {A ι κ : Type} [Fintype A] [Fintype ι] [Fintype κ]
 
 omit [Fintype A] in
-private theorem matrix_block_eq_point_indicator {a : ι → Compatibility A} {ψ : ∀ i, A → ∀ l, (a i).X l} (h :
+private theorem matrix_block_eq_point_indicator {a : ι → WeightedTensorFamily A} {ψ : ∀ i, A → ∀ l, (a i).X l} (h :
     ∀ i ω x, (a i).T ω x = ratIndicator (x = ψ i ω))
-    (α : ι × A) (z) : (Compatibility.matrixBlock a).T α z = ratIndicator (z = Compatibility.copyIndex a α.1 (ψ α.1 α.2)) := by
-  simp only [Compatibility.matrix_block_tensor_expansion, h, mul_comm (ratIndicator (z = _)), sum_indicator_eq_mul2]
+    (α : ι × A) (z) : (WeightedTensorFamily.matrixBlock a).T α z = ratIndicator (z = WeightedTensorFamily.copyIndex a α.1 (ψ α.1 α.2)) := by
+  simp only [WeightedTensorFamily.matrix_block_tensor_expansion, h, mul_comm (ratIndicator (z = _)), sum_indicator_eq_mul2]
 
-theorem matrix_tensor_has_point_expansion (s : ℝ) {b : κ → Compatibility A} {a : ι → Compatibility A} {φ : ∀ k, A → ∀ l, (b k).X l}
+theorem matrix_tensor_has_point_expansion (s : ℝ) {b : κ → WeightedTensorFamily A} {a : ι → WeightedTensorFamily A} {φ : ∀ k, A → ∀ l, (b k).X l}
     {ψ : ∀ i, A → ∀ l, (a i).X l} (hb : ∀ k ω x, (b k).T ω x = ratIndicator (x = φ k ω))
     (ha : ∀ i ω x, (a i).T ω x = ratIndicator (x = ψ i ω)) (m : Matrix κ ι ℚ) :
     HasPointExpansion2 (matrixPair s b a m)
-      (fun p : κ × ι × A => Sum.rec (Compatibility.copyIndex b p.1 (φ p.1 p.2.2)) (Compatibility.copyIndex a p.2.1 (ψ p.2.1 p.2.2)))
+      (fun p : κ × ι × A => Sum.rec (WeightedTensorFamily.copyIndex b p.1 (φ p.1 p.2.2)) (WeightedTensorFamily.copyIndex a p.2.1 (ψ p.2.1 p.2.2)))
       fun p => m p.1 p.2.1 := fun z => by
   classical
-  have key (k i ω) : ratIndicator (z = Sum.rec (Compatibility.copyIndex b k (φ k ω)) (Compatibility.copyIndex a i (ψ i ω))) =
-      (Compatibility.matrixBlock b).T (k, ω) (fun l => z (.inl l)) * (Compatibility.matrixBlock a).T (i, ω) fun l => z (.inr l) := by
+  have key (k i ω) : ratIndicator (z = Sum.rec (WeightedTensorFamily.copyIndex b k (φ k ω)) (WeightedTensorFamily.copyIndex a i (ψ i ω))) =
+      (WeightedTensorFamily.matrixBlock b).T (k, ω) (fun l => z (.inl l)) * (WeightedTensorFamily.matrixBlock a).T (i, ω) fun l => z (.inr l) := by
     refine Eq.trans ?_ ((rat_indicator_and _ _).trans (congrArg₂ (· * ·) (matrix_block_eq_point_indicator hb _ _)
         (matrix_block_eq_point_indicator ha _ _)).symm)
     refine congrArg ratIndicator (propext ⟨?_, fun h => funext ?_⟩)

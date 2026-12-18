@@ -14,8 +14,8 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup
 open Matrix Complex MvPolynomial PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
-open Siegel2.F (coordForm commutant_bound_of_pow_sub)
+open Siegel2 (NonzeroScalarProportional)
+open Siegel2.F (coordForm relImage)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 
 structure GaloisCorrespondence2 (D : Datum2) where
@@ -37,8 +37,8 @@ def GaloisCorrespondence2.IsConjugateAtLevel (T : GaloisCorrespondence2 D) (σ :
   ∃ v, T.GaloisCompatibleData σ x x' v ∧ sameValueAt N (v N) (u N)
 def GaloisCorrespondence2.MapsIntoAtAllLevels (T : GaloisCorrespondence2 D) (σ : ℂ ≃+* ℂ) (u : ℕ → SquareMatrix D.n ℤ) (B S : Set (Vec2 D.n ℝ)) : Prop :=
   ∀ N, 0 < N → ∀ x ∈ B, ∃ x' ∈ S, T.IsConjugateAtLevel σ u N x x'
-def approxClosure (D : Datum2) (M : ℕ) (W : Set (Vec2 D.n ℝ)) : Prop := Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ relfinrank_bounds_of_orbit_card (D.level2 M) W = W
-def LocalPowers (T : GaloisCorrespondence2 D) : Prop := ∀ M σ y y' u, 0 < M → 3 ∣ M → T.GaloisCompatibleData σ y y' u → ∀ W, approxClosure D M W → approxClosure D M (commutant_bound_of_pow_sub (T.IsConjugateAtLevel σ u M) W)
+def approxClosure (D : Datum2) (M : ℕ) (W : Set (Vec2 D.n ℝ)) : Prop := Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ orbitSet (D.level2 M) W = W
+def LocalPowers (T : GaloisCorrespondence2 D) : Prop := ∀ M σ y y' u, 0 < M → 3 ∣ M → T.GaloisCompatibleData σ y y' u → ∀ W, approxClosure D M W → approxClosure D M (relImage (T.IsConjugateAtLevel σ u M) W)
 structure LocalCompatibility2 (D : Datum2) (u u' : ℕ → SquareMatrix D.n ℤ) : Prop where
   action_entry_compatible : ∀ N N', 0 < N' → N ∣ N' → sameValueAt N (u N) (u N') ∧ sameValueAt N (u' N) (u' N')
   monoElt : ∀ N, 0 < N → ∀ a, sameValueAt N (u N * ad D.L ℤ a) (ad D.L ℤ (u N *ᵥ a) * u N) ∧
@@ -46,13 +46,13 @@ structure LocalCompatibility2 (D : Datum2) (u u' : ℕ → SquareMatrix D.n ℤ)
   inv : ∀ N, 0 < N → sameValueAt N (u' N * u N) 1 ∧ sameValueAt N (u N * u' N) 1
 def shareChannel (u : ℕ → SquareMatrix n ℤ) (a a' : Vec2 n ℚ) : Prop := ∃ (d : ℕ) (A A' : Vec2 n ℤ), 0 < d ∧ matrixCentralizer A = (d : ℚ) • a ∧
   matrixCentralizer A' = (d : ℚ) • a' ∧ ∀ N : ℕ, 0 < N → ∀ i, (N : ℤ) ∣ (u N *ᵥ A - A') i
-def congruentIntertwinerOn (u : ℕ → SquareMatrix n ℤ) (u₁ : ℕ → SquareMatrix n' ℤ) (U : ShiftedBaseIndex n) (α β : Matrix (Fin n') (Fin n) ℚ) : Prop :=
+def congruentIntertwinerOn (u : ℕ → SquareMatrix n ℤ) (u₁ : ℕ → SquareMatrix n' ℤ) (U : RationalSubspace n) (α β : Matrix (Fin n') (Fin n) ℚ) : Prop :=
   ∃ (d : ℕ) (A B : Matrix (Fin n') (Fin n) ℤ), 0 < d ∧ A.map (Int.cast : ℤ → ℚ) = (d : ℚ) • α ∧
     B.map (Int.cast : ℤ → ℚ) = (d : ℚ) • β ∧ ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ U → ∀ i, (N : ℤ) ∣ ((u₁ N * A - B * u N) *ᵥ a) i
 def bounded_generated_field_properties (D : Datum2) {R : Type} [CommRing R] (a b : Vec2 D.n R) : R := a ⬝ᵥ killingMatrix2 D.L R *ᵥ b
 def IsKilledByAd (D : Datum2) (y : Vec2 D.n ℝ) (a : Vec2 D.n ℚ) : Prop := ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a = 0
 def IsAdjointIntertwiner (D D' : Datum2) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) : Prop := ∀ x, α * ad D.L ℚ x = ad D'.L ℚ (α *ᵥ x) * α
-def UniformPowerComparison (D D' : Datum2) (U : ShiftedBaseIndex D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (y : Vec2 D.n ℝ) (y₁ : Vec2 D'.n ℝ) : Prop :=
+def UniformPowerComparison (D D' : Datum2) (U : RationalSubspace D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (y : Vec2 D.n ℝ) (y₁ : Vec2 D'.n ℝ) : Prop :=
   D.IsMinimalLie U y ∧ y₁ ∈ D'.X ∧ ∀ x ∈ U, (∀ x' ∈ U, α *ᵥ (ad D.L ℚ x *ᵥ x') = ad D'.L ℚ (α *ᵥ x) *ᵥ (α *ᵥ x')) ∧
     ad D'.L ℝ y₁ *ᵥ countable_algebraicClosure_rat (α *ᵥ x) = realMatrix α *ᵥ (ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x)
 variable (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n)
@@ -64,7 +64,7 @@ def IsProductTriple (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D'
   T.GaloisCompatibleData σ x y u ∧ T'.GaloisCompatibleData σ x' y' u' ∧ z = prob e x x' ∧ z' = prob e y y' ∧ ∀ N, 0 < N → sameValueAt N (w N) (shiftedVertexProduct e (u N) (u' N))
 def stateAt {κ κ' : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (θ' : Vec2 D'.n ℝ → κ' → ℂ) (z : Vec2 E.n ℝ) (p : κ × κ') : ℂ :=
   θ (fun i => z (e (.inl i))) p.1 * θ' (fun i => z (e (.inr i))) p.2
-def GroundRelation (U : ShiftedBaseIndex D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (G : ShiftedBaseIndex E.n) : Prop := ∀ z, z ∈ G ↔ ∃ x ∈ U, z = prob e x (α *ᵥ x)
+def IsMatrixGraph (U : RationalSubspace D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (G : RationalSubspace E.n) : Prop := ∀ z, z ∈ G ↔ ∃ x ∈ U, z = prob e x (α *ᵥ x)
 def Pair (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D') : Prop :=
   ∃ (E : Datum2) (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n) (P : GaloisCorrespondence2 E), IsProductDatum e ∧ IsProductTriple e T T' P ∧ LocalPowers P
 end
@@ -79,7 +79,7 @@ def Transfer4 : Prop := ∀ (D : Datum2) u u', LocalCompatibility2 D u u' → (�
     (∀ b b', shareChannel u b b' → shareChannel u (a + b) (a' + b') ∧ shareChannel u (ad D.L ℚ a *ᵥ b) (ad D.L ℚ a' *ᵥ b') ∧ bounded_generated_field_properties D a b = bounded_generated_field_properties D a' b' ∧
       (a = b → a' = b')) ∧ (∀ U U', IsModularlyIntertwined u U U' → a ∈ U → a' ∈ U') ∧ IsRationallyIntertwined u u (ad D.L ℚ a) (ad D.L ℚ a') ∧
     ∀ A, a = matrixCentralizer A → ∃ A', a' = matrixCentralizer A' ∧ ∀ N : ℕ, 0 < N → ∀ i, (N : ℤ) ∣ (u N *ᵥ A - A') i) ∧
-  (∀ U U' : ShiftedBaseIndex D.n, (∀ a ∈ U, ∃ a' ∈ U', shareChannel u a a') → IsModularlyIntertwined u U U') ∧
+  (∀ U U' : RationalSubspace D.n, (∀ a ∈ U, ∃ a' ∈ U', shareChannel u a a') → IsModularlyIntertwined u U U') ∧
   (∀ a B, IsRationallyIntertwined u u (ad D.L ℚ a) B → ∃ a', shareChannel u a a' ∧ B = ad D.L ℚ a') ∧
   ∀ α β (Q : Polynomial ℚ), IsRationallyIntertwined u u α β → IsRationallyIntertwined u u (Polynomial.aeval α Q) (Polynomial.aeval β Q)
 def MatrixTransportAxioms : Prop := ∀ (D D' : Datum2) u u' v v' α, LocalCompatibility2 D u u' → LocalCompatibility2 D' v v' →
@@ -93,25 +93,25 @@ def FrobeniusNorm : Prop := ∀ (D : Datum2) (T : GaloisCorrespondence2 D) σ y 
     ∀ N, 0 < N → sameValueAt N (u'' N * γ.1) (β.1 * u N)) ∧
   (∀ γ ∈ D.level2 3, T.GaloisCompatibleData σ y (act2 γ y') (fun N => γ.1 * u N) ∧ T.GaloisCompatibleData σ (act2 γ y) y' fun N => u N * γ⁻¹.1) ∧
   ∀ M x x', 0 < M → 3 ∣ M → T.IsConjugateAtLevel σ u M x x' → (∀ N, N ∣ M → T.IsConjugateAtLevel σ u N x x') ∧
-    ∀ z z', T.IsConjugateAtLevel σ u M z z' → (z ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {x} ↔ z' ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {x'})
+    ∀ z z', T.IsConjugateAtLevel σ u M z z' → (z ∈ orbitSet (D.level2 M) {x} ↔ z' ∈ orbitSet (D.level2 M) {x'})
 
 def CorrespondencePreservesClosedSets : Prop := ForAllThetaBases fun D M _ _ θ => ∀ (T : GaloisCorrespondence2 D) σ y y' u, LocalPowers T → T.GaloisCompatibleData σ y y' u → ∀ W, Siegel2.F.Closed2 D.X (coordForm θ) W →
-  Siegel2.F.Closed2 D.X (coordForm θ) (commutant_bound_of_pow_sub (T.IsConjugateAtLevel σ u M) W) ∧ (∀ x x', T.IsConjugateAtLevel σ u M x x' → (x ∈ W ↔ x' ∈ commutant_bound_of_pow_sub (T.IsConjugateAtLevel σ u M) W)) ∧
-    (Siegel2.F.Subvariety2 D.X (coordForm θ) W → Siegel2.F.Subvariety2 D.X (coordForm θ) (commutant_bound_of_pow_sub (T.IsConjugateAtLevel σ u M) W)) ∧
-    Siegel2.F.chains2 D.X (coordForm θ) (commutant_bound_of_pow_sub (T.IsConjugateAtLevel σ u M) W) = Siegel2.F.chains2 D.X (coordForm θ) W
+  Siegel2.F.Closed2 D.X (coordForm θ) (relImage (T.IsConjugateAtLevel σ u M) W) ∧ (∀ x x', T.IsConjugateAtLevel σ u M x x' → (x ∈ W ↔ x' ∈ relImage (T.IsConjugateAtLevel σ u M) W)) ∧
+    (Siegel2.F.Subvariety2 D.X (coordForm θ) W → Siegel2.F.Subvariety2 D.X (coordForm θ) (relImage (T.IsConjugateAtLevel σ u M) W)) ∧
+    Siegel2.F.chains2 D.X (coordForm θ) (relImage (T.IsConjugateAtLevel σ u M) W) = Siegel2.F.chains2 D.X (coordForm θ) W
 def PointMorphisms : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData), LocalPowers (correspondenceOfDatum C)
 def DiagonalAbsoluteValueEstimates : Prop := ∀ (D : Datum2) (T : GaloisCorrespondence2 D) σ x' x u U y B, LocalPowers T → T.GaloisCompatibleData σ x' x u → D.TorsionMatrixCompatibility U y → x' ∈ B → B ⊆ D.X → D.IsAnalyticallyIrreducible B →
-  (∀ b ∈ B, ∃ z ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y), T.IsConjugateAtLevel σ u 3 b z) →
-    ∃ γ ∈ D.level2 3, x ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y ∧ T.MapsIntoAtAllLevels σ u B (act2 γ '' D.scheme_bound_of_auxiliary_inputs U y)
-def ValuativeCertificate : Prop := ∀ (D : Datum2) (T : GaloisCorrespondence2 D) σ x' x u U U' B, T.GaloisCompatibleData σ x' x u → D.IsMinimalLie U x → D.GeneralPosition2 (D.scheme_bound_of_auxiliary_inputs U x) x →
-  x' ∈ B → T.MapsIntoAtAllLevels σ u B (D.scheme_bound_of_auxiliary_inputs U x) → D.IsMinimalLie U' x' → D.IsMonotoneSubadditive B U' → IsModularlyIntertwined u U' U
+  (∀ b ∈ B, ∃ z ∈ orbitSet (D.level2 3) (D.subspaceSlice U y), T.IsConjugateAtLevel σ u 3 b z) →
+    ∃ γ ∈ D.level2 3, x ∈ act2 γ '' D.subspaceSlice U y ∧ T.MapsIntoAtAllLevels σ u B (act2 γ '' D.subspaceSlice U y)
+def ValuativeCertificate : Prop := ∀ (D : Datum2) (T : GaloisCorrespondence2 D) σ x' x u U U' B, T.GaloisCompatibleData σ x' x u → D.IsMinimalLie U x → D.GeneralPosition2 (D.subspaceSlice U x) x →
+  x' ∈ B → T.MapsIntoAtAllLevels σ u B (D.subspaceSlice U x) → D.IsMinimalLie U' x' → D.IsMonotoneSubadditive B U' → IsModularlyIntertwined u U' U
 def growthStatement : Prop := ∀ (D : Datum2) (T : GaloisCorrespondence2 D) σ y' y u₀ U y₀, LocalPowers T → T.GaloisCompatibleData σ y' y u₀ → D.IsMinimalLie U y₀ → ∃ U' x' x u,
-  D.IsMinimalLie U' x' ∧ D.GeneralPosition2 (D.scheme_bound_of_auxiliary_inputs U y₀) x ∧ T.GaloisCompatibleData σ x' x u ∧ IsModularlyIntertwined u U' U ∧
-    commutant_bound_of_pow_sub (flip (T.IsConjugateAtLevel σ u₀ 3)) (relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y₀)) ⊆ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U' x')
+  D.IsMinimalLie U' x' ∧ D.GeneralPosition2 (D.subspaceSlice U y₀) x ∧ T.GaloisCompatibleData σ x' x u ∧ IsModularlyIntertwined u U' U ∧
+    relImage (flip (T.IsConjugateAtLevel σ u₀ 3)) (orbitSet (D.level2 3) (D.subspaceSlice U y₀)) ⊆ orbitSet (D.level2 3) (D.subspaceSlice U' x')
 def MinimalLieDomainGaloisTransport : Prop := ∀ (D : Datum2) (T : GaloisCorrespondence2 D) σ y y' u U, LocalPowers T → T.GaloisCompatibleData σ y y' u → D.IsMinimalLie U y → ∃ U', D.IsMinimalLie U' y' ∧
   IsModularlyIntertwined u U U' ∧ Module.finrank ℚ U' = Module.finrank ℚ U ∧ D.hFinMod U' y' = D.hFinMod U y ∧
-    ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ x' ∈ D.scheme_bound_of_auxiliary_inputs U' y', ∃ v, T.GaloisCompatibleData σ x x' v ∧ ∀ N, 0 < N → ∃ γ ∈ D.level2 3,
-      act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y' = D.scheme_bound_of_auxiliary_inputs U' y' ∧ sameValueAt N (v N) (γ.1 * u N)
+    ∀ x ∈ D.subspaceSlice U y, ∃ x' ∈ D.subspaceSlice U' y', ∃ v, T.GaloisCompatibleData σ x x' v ∧ ∀ N, 0 < N → ∃ γ ∈ D.level2 3,
+      act2 γ '' D.subspaceSlice U' y' = D.subspaceSlice U' y' ∧ sameValueAt N (v N) (γ.1 * u N)
 
 def ProductDatumExists : Prop := ∀ D D' : Datum2, ∃ (E : Datum2) (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n), IsProductDatum e
 def ForAllThetaCoordinateModels (P : ∀ D D' E : Datum2, (Fin D.n ⊕ Fin D'.n ≃ Fin E.n) → Prop) : Prop := ∀ D D' E e, IsProductDatum e → P D D' E e
@@ -122,15 +122,15 @@ def BoundedEntries : Prop := ForAllThetaCoordinateModels fun D D' E e => ∀ (T 
 def ProductClosedSetsViaThetaProducts : Prop := ForAllThetaCoordinateModels fun D D' E e => ∀ (M : ℕ) (κ κ' : Type) [Fintype κ] [Fintype κ'] (θ : Vec2 D.n ℝ → κ → ℂ) 𝒯
   (θ' : Vec2 D'.n ℝ → κ' → ℂ) blockFamily2, 0 < M → 3 ∣ M → D.Base M θ 𝒯 → D'.Base M θ' blockFamily2 → ∀ W, approxClosure E M W ↔ Siegel2.F.Closed2 E.X (coordForm (stateAt e θ θ')) W
 def hasSizeBound : Prop := ∀ (D D' : Datum2) (C : D.ThetaFamilyData) (C' : D'.ThetaFamilyData), Pair (correspondenceOfDatum C) (correspondenceOfDatum C')
-def LeafIsExpOrbit : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → ∀ x, x ∈ D.scheme_bound_of_auxiliary_inputs U y ↔ ∃ Y ∈ project2 U, x = NormedSpace.exp (ad D.L ℝ Y) *ᵥ y
-def LinearLeafMapIntoTarget : Prop := ∀ (D D' : Datum2) U α y y₁, UniformPowerComparison D D' U α y y₁ → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, y₁ + realMatrix α *ᵥ (x - y) ∈ D'.X
-def ProductCompatibility3 : Prop := ForAllThetaCoordinateModels fun D D' E e => (∀ U α, ∃ G, GroundRelation e U α G) ∧
-  (∀ G : ShiftedBaseIndex E.n, (∀ x', prob e 0 x' ∈ G → x' = 0) → ∃ U α, GroundRelation e U α G) ∧ ∀ U α G, GroundRelation e U α G →
+def LeafIsExpOrbit : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → ∀ x, x ∈ D.subspaceSlice U y ↔ ∃ Y ∈ project2 U, x = NormedSpace.exp (ad D.L ℝ Y) *ᵥ y
+def LinearLeafMapIntoTarget : Prop := ∀ (D D' : Datum2) U α y y₁, UniformPowerComparison D D' U α y y₁ → ∀ x ∈ D.subspaceSlice U y, y₁ + realMatrix α *ᵥ (x - y) ∈ D'.X
+def ProductCompatibility3 : Prop := ForAllThetaCoordinateModels fun D D' E e => (∀ U α, ∃ G, IsMatrixGraph e U α G) ∧
+  (∀ G : RationalSubspace E.n, (∀ x', prob e 0 x' ∈ G → x' = 0) → ∃ U α, IsMatrixGraph e U α G) ∧ ∀ U α G, IsMatrixGraph e U α G →
     Module.finrank ℚ G = Module.finrank ℚ U ∧ (∀ x x', prob e x x' ∈ project2 G ↔ x ∈ project2 U ∧ x' = realMatrix α *ᵥ x) ∧
     ∀ y y₁, E.IsMinimalLie G (prob e y y₁) ↔ UniformPowerComparison D D' U α y y₁
 def PairedLeafTransport : Prop := ∀ (D D' : Datum2) (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D') σ U α y y' u y₁ yFirst v, Pair T T' → UniformPowerComparison D D' U α y y₁ →
   T.GaloisCompatibleData σ y y' u → T'.GaloisCompatibleData σ y₁ yFirst v → ∃ U' β, UniformPowerComparison D D' U' β y' yFirst ∧ IsModularlyIntertwined u U U' ∧
-    Module.finrank ℚ U' = Module.finrank ℚ U ∧ congruentIntertwinerOn u v U α β ∧ ∀ N, 0 < N → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ x' ∈ D.scheme_bound_of_auxiliary_inputs U' y',
+    Module.finrank ℚ U' = Module.finrank ℚ U ∧ congruentIntertwinerOn u v U α β ∧ ∀ N, 0 < N → ∀ x ∈ D.subspaceSlice U y, ∃ x' ∈ D.subspaceSlice U' y',
       T.IsConjugateAtLevel σ u N x x' ∧ T'.IsConjugateAtLevel σ v N (y₁ + realMatrix α *ᵥ (x - y)) (yFirst + realMatrix β *ᵥ (x' - y'))
 def BoundedSymplecticDiagonalization : Prop := ∀ D : Datum2, (∃ U, IsCompl U (D.lieCenter U) ∧ (∀ a, a ∈ D.lieCenter U ↔ ∀ x ∈ D.X, IsKilledByAd D x a) ∧
     ∀ y ∈ D.X, D.IsMinimalLie U y ∧ y ∈ project2 U ∧ ∀ V, D.IsMinimalLie V y → V ≤ U) ∧ ∀ y ∈ D.X, (∀ a, a ∈ D.lieCenter (D.partner y) ↔ IsKilledByAd D y a) ∧
@@ -149,16 +149,16 @@ def RootMultiplicativeSeparation : Prop := ∀ f : Polynomial ℚ, f ≠ 0 → �
 def SpecialPointFixingAutomorphism : Prop := ∀ (D : Datum2), ∀ y ∈ D.X, ∀ a, IsKilledByAd D y a → ∃ (α : SquareMatrix D.n ℚ) (Q : Polynomial ℚ), D.EquivariantBasisChanges D α ∧ realMatrix α *ᵥ y = y ∧
   Q.eval 1 = 0 ∧ ad D.L ℚ a = Polynomial.aeval α Q
 def ChartVariationExists : Prop := ∀ (D : Datum2) (T : GaloisCorrespondence2 D) σ y y' u a, Pair T T → T.GaloisCompatibleData σ y y' u → IsKilledByAd D y a → ∃ a', IsKilledByAd D y' a' ∧ shareChannel u a a'
-def local_constancy_of_analytic_ring {D : Datum2} (c : ThetaCoordinateChange D) (f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℂ := (Matrix.of fun i => Fin.cons (f i y)
+def chartJetDet {D : Datum2} (c : ThetaCoordinateChange D) (f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℂ := (Matrix.of fun i => Fin.cons (f i y)
   fun p => fderiv ℂ (fun v => f i (c.pt v)) (c.cd y) (Pi.single p 1) : Matrix (Fin (c.N + 1)) (Fin (c.N + 1)) ℂ).det
 def WronskianNonvanishing : Prop := ForAllThetaBases fun D _ κ _ θ => ∀ c : ThetaCoordinateChange D, ∀ y ∈ D.X, c.N = D.hFinMod ⊤ y ∧
-  ∃ I : Fin (c.N + 1) → κ, local_constancy_of_analytic_ring c (fun i x => θ x (I i)) y ≠ 0
+  ∃ I : Fin (c.N + 1) → κ, chartJetDet c (fun i x => θ x (I i)) y ≠ 0
 def WronskianGaloisEquivariance : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (c : ThetaCoordinateChange D) σ y y' u (M w : ℕ) (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ), 0 < M →
-  3 ∣ M → C.GaloisCompatibleData σ y y' u → (∀ i, D.hFLe3 M w (F i) ∧ D.hFLe3 M w (F' i)) →
-  (∀ x x', C.IsConjugateAtLevel σ u M x x' → Orthogonal2 (fun i => σ (F i x)) fun i => F' i x') → ∀ I J : Fin (c.N + 1) → ι,
-    σ (local_constancy_of_analytic_ring c (F ∘ I) y) * local_constancy_of_analytic_ring c (F' ∘ J) y' = σ (local_constancy_of_analytic_ring c (F ∘ J) y) * local_constancy_of_analytic_ring c (F' ∘ I) y'
-def SL : Prop := ∀ (D : Datum2) α, D.EquivariantBasisChanges D α → (∀ M, 0 < M → ∃ M', 0 < M' ∧ ∀ k f, D.hFLe3 M k f →
-    D.hFLe3 M' k fun x => f (realMatrix α *ᵥ x) / D.idx5 (α.map (Rat.cast : ℚ → ℂ)) x ^ k) ∧ ∀ c : ThetaCoordinateChange D, ∀ y ∈ D.X,
+  3 ∣ M → C.GaloisCompatibleData σ y y' u → (∀ i, D.IsAutomorphicForm M w (F i) ∧ D.IsAutomorphicForm M w (F' i)) →
+  (∀ x x', C.IsConjugateAtLevel σ u M x x' → NonzeroScalarProportional (fun i => σ (F i x)) fun i => F' i x') → ∀ I J : Fin (c.N + 1) → ι,
+    σ (chartJetDet c (F ∘ I) y) * chartJetDet c (F' ∘ J) y' = σ (chartJetDet c (F ∘ J) y) * chartJetDet c (F' ∘ I) y'
+def SL : Prop := ∀ (D : Datum2) α, D.EquivariantBasisChanges D α → (∀ M, 0 < M → ∃ M', 0 < M' ∧ ∀ k f, D.IsAutomorphicForm M k f →
+    D.IsAutomorphicForm M' k fun x => f (realMatrix α *ᵥ x) / D.idx5 (α.map (Rat.cast : ℚ → ℂ)) x ^ k) ∧ ∀ c : ThetaCoordinateChange D, ∀ y ∈ D.X,
   D.idx5 (α.map (Rat.cast : ℚ → ℂ)) y ≠ 0 ∧ AnalyticAt ℂ (fun v => c.cd (realMatrix α *ᵥ c.pt v)) (c.cd y) ∧ (realMatrix α *ᵥ y = y →
     ∑ p, fderiv ℂ (fun v => c.cd (realMatrix α *ᵥ c.pt v)) (c.cd y) (Pi.single p 1) p = (α.map (Rat.cast : ℚ → ℂ) * D.pm y).trace)
 def GaloisEquivarianceOfCharpoly : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ α β y y' u, D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → realMatrix α *ᵥ y = y → realMatrix β *ᵥ y' = y' →
@@ -175,35 +175,35 @@ def CorrespondenceCommutesWithCentralizer : Prop := ∀ (D : Datum2) (C : D.Thet
   (∀ x, z * ad D.L ℤ x = ad D.L ℤ x * z) → ∀ N, 0 < N → sameValueAt N (u N * z) (z * u N)
 def SchemeSpecializationReduction : Prop := Siegel2.F.GaloisTransitivity → Siegel2.F.ProductExpansionNormBounds → F.CanonicalHeights2 → F.BlockLieProducts → F.LieDomainTransportByIsomorphism → F.SpecialPointCountabilityAndDensity → F.FiniteCompatibleSubspacesAtLevel → F.LevelThreeSpecialSetDescription → HasLocalProductExpansion.HolomorphicFunctionAxioms → AdaptedPolynomialBasis → ThetaAlgebraicityFromTorsion → GaloisTransportOfLieDomains → LevelThreeSpecialSetSpec
 def positiveRepresentationTraceBounds : Prop := ForAllThetaCoordinateModels fun D D' E e => ∀ (C : D.ThetaFamilyData) (C' : D'.ThetaFamilyData) M U α G y y₁, 0 < M → 3 ∣ M → UniformPowerComparison D D' U α y y₁ →
-  GroundRelation e U α G → Siegel2.F.Subvariety2 E.X (coordForm (stateAt e (C.θ M) (C'.θ M))) (relfinrank_bounds_of_orbit_card (E.level2 M) (E.scheme_bound_of_auxiliary_inputs G (prob e y y₁))) ∧ (D.IsSpecialPoint y → D'.IsSpecialPoint y₁ →
-    Siegel2.F.idealDefinedOver (stateAt e (C.θ M) (C'.θ M)) Siegel2.F.AlgNumbers (relfinrank_bounds_of_orbit_card (E.level2 M) (E.scheme_bound_of_auxiliary_inputs G (prob e y y₁))))
+  IsMatrixGraph e U α G → Siegel2.F.Subvariety2 E.X (coordForm (stateAt e (C.θ M) (C'.θ M))) (orbitSet (E.level2 M) (E.subspaceSlice G (prob e y y₁))) ∧ (D.IsSpecialPoint y → D'.IsSpecialPoint y₁ →
+    Siegel2.F.idealDefinedOver (stateAt e (C.θ M) (C'.θ M)) Siegel2.F.AlgNumbers (orbitSet (E.level2 M) (E.subspaceSlice G (prob e y y₁))))
 
-def SpannedByBounded {n : ℕ} (U : ShiftedBaseIndex n) (X : ℕ) : Prop := U ≤ Submodule.span ℚ {x ∈ U | ∃ a, x = matrixCentralizer a ∧ ∀ i, |a i| ≤ X}
-def commutatorPreimage (D : Datum2) (U V : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n := ⨅ x ∈ U, V.comap (ad D.L ℚ x).mulVecLin
-def RationalSlTwoFrame (D : Datum2) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Prop := matrixCentralizer t ∈ U ∧ ∀ a ∈ U, ad D.L ℚ a *ᵥ matrixCentralizer t = 0 → IsKilledByAd D y a
+def SpannedByBounded {n : ℕ} (U : RationalSubspace n) (X : ℕ) : Prop := U ≤ Submodule.span ℚ {x ∈ U | ∃ a, x = matrixCentralizer a ∧ ∀ i, |a i| ≤ X}
+def commutatorPreimage (D : Datum2) (U V : RationalSubspace D.n) : RationalSubspace D.n := ⨅ x ∈ U, V.comap (ad D.L ℚ x).mulVecLin
+def RationalSlTwoFrame (D : Datum2) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Prop := matrixCentralizer t ∈ U ∧ ∀ a ∈ U, ad D.L ℚ a *ᵥ matrixCentralizer t = 0 → IsKilledByAd D y a
 def DominatingRationalVectorExists : Prop := ∀ D : Datum2, ∃ t : Vec2 D.n ℤ, ∀ x ∈ D.X, ‖x‖ ≤ -bounded_generated_field_properties D (countable_algebraicClosure_rat (matrixCentralizer t)) x
 def HeightSizeComparisons : Prop := ∀ (D : Datum2) t U y N v, (∀ x ∈ D.X, ‖x‖ ≤ -bounded_generated_field_properties D (countable_algebraicClosure_rat (matrixCentralizer t)) x) → D.TorsionMatrixCompatibility U y → D.IsCellProjection U N v →
-  ∃ y₁ ∈ D.scheme_bound_of_auxiliary_inputs U y, RationalSlTwoFrame D U (v *ᵥ t) y₁
+  ∃ y₁ ∈ D.subspaceSlice U y, RationalSlTwoFrame D U (v *ᵥ t) y₁
 def BlockStatementFamily : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ U X, SpannedByBounded U X → (∀ y, D.TorsionMatrixCompatibility U y → ∃ N ≤ (X + 2) ^ c, D.PrimePowerOrbitLocalSpec U N) ∧
   ∀ V, SpannedByBounded V X → SpannedByBounded (U ⊓ V) ((X + 2) ^ c) ∧ SpannedByBounded (commutatorPreimage D U V) ((X + 2) ^ c)
 def IntertwinerEntryBound : Prop := ∀ (D : Datum2) P P' (c : ℝ), 0 < c → ∃ C : ℝ, ∀ x x' (A B : SquareMatrix D.n ℤ) (ν : ℝ), D.IntegralChangeOfBasis P c x → D.IntegralChangeOfBasis P' c x' →
   (Siegel2.intMatrixToReal2 A)ᵀ * D.twistedKillingForm x' = D.twistedKillingForm x * Siegel2.intMatrixToReal2 B → 0 < ν → (B * A).trace ≤ ν → ∀ i j, |(A i j : ℝ)| ≤ C * ν
-def hMulLe17 : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y u U t y₁, C.GaloisCompatibleData σ y y u → D.IsMinimalLie U y → y₁ ∈ D.scheme_bound_of_auxiliary_inputs U y → RationalSlTwoFrame D U t y₁ →
-  ∃ t' x v, x ∈ D.scheme_bound_of_auxiliary_inputs U y ∧ C.GaloisCompatibleData σ y₁ x v ∧ RationalSlTwoFrame D U t' x ∧ bounded_generated_field_properties D t' t' = bounded_generated_field_properties D t t
+def hMulLe17 : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y u U t y₁, C.GaloisCompatibleData σ y y u → D.IsMinimalLie U y → y₁ ∈ D.subspaceSlice U y → RationalSlTwoFrame D U t y₁ →
+  ∃ t' x v, x ∈ D.subspaceSlice U y ∧ C.GaloisCompatibleData σ y₁ x v ∧ RationalSlTwoFrame D U t' x ∧ bounded_generated_field_properties D t' t' = bounded_generated_field_properties D t t
 def hBetaLe5 : Prop := ∀ (D : Datum2) P P' (c : ℝ), 0 < c → ∃ k : ℕ, ∀ y U (X Y : ℕ), D.IntegralChangeOfBasis P c y → D.IsMinimalLie U y → D.PrimePowerOrbitLocalSpec U X →
-  ∃ S : Finset (Vec2 D.n ℝ), S.card ≤ (X + Y + 2) ^ k ∧ ∀ t, ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∀ γ ∈ D.level2 3, RationalSlTwoFrame D U t x → |bounded_generated_field_properties D t t| ≤ Y →
+  ∃ S : Finset (Vec2 D.n ℝ), S.card ≤ (X + Y + 2) ^ k ∧ ∀ t, ∀ x ∈ D.subspaceSlice U y, ∀ γ ∈ D.level2 3, RationalSlTwoFrame D U t x → |bounded_generated_field_properties D t t| ≤ Y →
     D.IntegralChangeOfBasis P' c (act2 γ x) → act2 γ x ∈ S
 def ValuationMatrixBounds : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) k y, C.Support2 k y → (∀ γ ∈ D.level2 3, C.Support2 k (act2 γ y)) ∧
   (∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → ∃ u, C.GaloisCompatibleData σ y y u) ∧ ∀ x (S : Finset (Vec2 D.n ℝ)),
     (∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → ∃ x' ∈ S, ∃ v, C.GaloisCompatibleData σ x x' v) →
       ∃ k₁, C.Support2 k₁ x ∧ Module.finrank ℚ k₁ ≤ Module.finrank ℚ k * S.card
-def StepDescentProperty : Prop := ∀ D : Datum2, (∀ U t y x, D.IsMinimalLie U y → U ≤ D.partner y → U ≠ ⊥ → x ∈ D.scheme_bound_of_auxiliary_inputs U y → RationalSlTwoFrame D U t x → D.partner x < D.partner y) ∧
+def StepDescentProperty : Prop := ∀ D : Datum2, (∀ U t y x, D.IsMinimalLie U y → U ≤ D.partner y → U ≠ ⊥ → x ∈ D.subspaceSlice U y → RationalSlTwoFrame D U t x → D.partner x < D.partner y) ∧
   ∀ y ∈ D.X, (∃ N, D.KernelTestBounds y N) ∧ ∀ N, D.KernelTestBounds y N → (∀ γ ∈ D.level2 3, D.KernelTestBounds (act2 γ y) N) ∧
     ∃ U, D.IsAdmissibleExtension U y ∧ D.hFinMod U y = D.sd y ∧ D.PrimePowerOrbitLocalSpec U N
-def relationAxioms : Prop := ∀ D : Datum2, ∃ k : ℕ, ∀ U y x X N₁, D.TorsionMatrixCompatibility U y → U ≤ D.partner y → x ∈ D.scheme_bound_of_auxiliary_inputs U y → D.PrimePowerOrbitLocalSpec U X → D.KernelTestBounds x N₁ →
+def relationAxioms : Prop := ∀ D : Datum2, ∃ k : ℕ, ∀ U y x X N₁, D.TorsionMatrixCompatibility U y → U ≤ D.partner y → x ∈ D.subspaceSlice U y → D.PrimePowerOrbitLocalSpec U X → D.KernelTestBounds x N₁ →
   ∃ N, D.KernelTestBounds y N ∧ N ≤ (X + N₁ + 2) ^ k
 def uniformDescentFromAuxiliaryBounds : Prop := AdaptedPolynomialBasis → QuadraticProjectionBound → F.CanonicalHeights2 → F.LieDomainTransportByIsomorphism → FrobeniusNorm → DominatingRationalVectorExists → HeightSizeComparisons → hMulLe17 → hBetaLe5 → ValuationMatrixBounds → StepDescentProperty → relationAxioms → ∀ S, uniformDimensionDescent S
-def LevelThreeDescriptionReduction : Prop := Siegel2.hErrorNonneg2.ValuationBoundStatement → F.LevelThreeSpecialSetDescription → StepDescentProperty → TorsionBoundReduction
+def LevelThreeDescriptionReduction : Prop := Siegel2.ThetaAndLieBounds.ValuationBoundStatement → F.LevelThreeSpecialSetDescription → StepDescentProperty → TorsionBoundReduction
 
 def IsSiegelModel {g : ℕ} (D : Datum2) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.MatrixFamily g ℚ) (π : Siegel2.CoordinateFamily g → Vec2 D.n ℝ) : Prop := Function.Injective ρ ∧
   (∀ A, Siegel2.IsInfinitesimallySymplectic A ↔ A ∈ LinearMap.range ρ) ∧ (∀ a, (∃ b, a = matrixCentralizer b) ↔ ∃ B, ρ a = Siegel2.intToRat B) ∧
@@ -220,12 +220,12 @@ def GaloisConjugationStatement : Prop := ForAllPeriodSetups fun _ D ρ π => ∃
   ∃ u, T.GaloisCompatibleData σ (π τ) (π τ') u ∧ ∀ N, 0 < N → ∀ a A B, Siegel2.intToRat A = ρ (matrixCentralizer a) → Siegel2.intToRat B = ρ (matrixCentralizer (u N *ᵥ a)) →
     Siegel2.CongruentMod N (v N * A) (B * v N)
 structure GrowthHypothesis (D : Datum2) (M M' k : ℕ) {κ : Type} [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) : Prop where
-  coordForm : 0 < k ∧ 0 < M' ∧ 3 ∣ M ∧ M ∣ M' ∧ ∀ i, D.hFLe3 M' k fun y => θ y i
-  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, Orthogonal2 (θ y) (θ y') → y' ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {y}
+  coordForm : 0 < k ∧ 0 < M' ∧ 3 ∣ M ∧ M ∣ M' ∧ ∀ i, D.IsAutomorphicForm M' k fun y => θ y i
+  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, NonzeroScalarProportional (θ y) (θ y') → y' ∈ orbitSet (D.level2 M) {y}
   theta_tangent_eq_zero_of_proportional : ∀ y, D.LocalModelGrowth y → ∀ s : ℂ, (∀ i, deriv (fun t => θ (y t) i) 0 = s * θ (y 0) i) →
     ∀ i, deriv (fun t => D.co D.y₀ (y t) i) 0 = 0
   boundedCoannihilator : ∀ x ∈ D.X, ∃ (j : ℕ) (h : MvPolynomial κ ℂ), 0 < j ∧ h.IsHomogeneous j ∧ eval (θ x) h ≠ 0 ∧ ∀ ε : ℝ, 0 < ε →
-    ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, ε * ‖θ y‖ ^ j ≤ ‖eval (θ y) h‖ → θ y ≠ 0 → y ∈ relfinrank_bounds_of_orbit_card (D.level2 M') K
+    ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, ε * ‖θ y‖ ^ j ≤ ‖eval (θ y) h‖ → θ y ≠ 0 → y ∈ orbitSet (D.level2 M') K
 def boundedThetaComparisonData : Prop := ∀ (D : Datum2) M M' k (κ : Type) [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ), GrowthHypothesis D M M' k θ →
   ∀ W, approxClosure D M W → Siegel2.F.Closed2 D.X (coordForm θ) W
 def ThetaBaseProducts : Prop := ForAllThetaCoordinateModels fun D D' E e => ∀ M M' k k' (κ κ' : Type) [Fintype κ] [Fintype κ'] (θ : Vec2 D.n ℝ → κ → ℂ)
@@ -233,7 +233,7 @@ def ThetaBaseProducts : Prop := ForAllThetaCoordinateModels fun D D' E e => ∀ 
     (stateAt e (fun x (I : Fin k' → κ) => ∏ j, θ x (I j)) fun x (I : Fin k → κ') => ∏ j, θ' x (I j))
 def CorrespondenceActsOnThetaBases : Prop := ForAllPeriodSetups fun _ D ρ π => ∀ T, IsSiegelCorrespondence ρ π T → ∀ M, 0 < M → 3 ∣ M → ∃ (M' k r : ℕ) (θ : Vec2 D.n ℝ → Fin r → ℂ),
   GrowthHypothesis D M M' k θ ∧ ∀ σ y y' u, T.GaloisCompatibleData σ y y' u → ∃ A : Matrix (Fin r) (Fin r) ℂ,
-    ∀ x x', T.IsConjugateAtLevel σ u M' x x' → Orthogonal2 (fun i => σ (θ x i)) (A *ᵥ θ x')
+    ∀ x x', T.IsConjugateAtLevel σ u M' x x' → NonzeroScalarProportional (fun i => σ (θ x i)) (A *ᵥ θ x')
 def HasPermutationExpansion : Prop := ForAllPeriodSetups fun _ _ ρ π => ∀ T, IsSiegelCorrespondence ρ π T → ∀ (D : Datum2) (C : D.ThetaFamilyData), Pair (correspondenceOfDatum C) T
 def SiegelPairingReduction : Prop := FrobeniusNorm → K → MatrixTransportAxioms → PairedLeafTransport → SiegelModelExists → GaloisConjugationStatement → HasPermutationExpansion → GaloisTransportOfRealizations
 end PureShimura2.LinearGroup

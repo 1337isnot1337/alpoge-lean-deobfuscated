@@ -42,7 +42,7 @@ theorem norm_support_fiber_le_of_map {M' : FiniteRankModel.{0} K} (d : FiniteRan
       ⟨p ^ f * f, by rw [← d.transfer_smul]; exact LimitEstimates.is_integer_step_to_filtration d (isIntegerStep_smul_shiftedStep p f (z v))⟩
     have h := norm_support_genericFiber_le_of_map d D D' (hD'.g.trans hD.g.symm)
         (fun v => by rw [hD'.z, hD.z, d.transfer_smul])
-      _ _ (pointToModel_ne_zero (exists_root_of_pow_eq p f s)) (pointToModel_ne_zero (exists_root_of_pow_eq p f s'))
+      _ _ (pointToModel_ne_zero (invFrobeniusPow p f s)) (pointToModel_ne_zero (invFrobeniusPow p f s'))
     rw [hD.fib, hD'.fib, normOf_smul, normOf_smul] at h
     exact le_of_mul_le_mul_left h (coe_prime_pow_pos p f)
   have cn : Continuous (norm2 : TriBits M → ℝ) := continuous_id.dist continuous_const
@@ -59,26 +59,26 @@ theorem support_fiber_cancels_on_steps {n n' : TriBits M} (hn : Filtration2.IsOp
         cancelsOnSteps_support_genericFiber n n' hn D (fun v => hD v) q hq b) hk s a
 
 omit [Infinite K] in
-private theorem comp_step_eq_of_threshold {φ : ℝ → ℝ} (h : Filtration2.FrobeniusData φ) (x : TriBits M) {a c : ℝ}
+private theorem comp_step_eq_of_threshold {φ : ℝ → ℝ} (h : Filtration2.MonotoneWithLinearGrowth φ) (x : TriBits M) {a c : ℝ}
     (hc : ∀ b, a ≤ φ b ↔ c ≤ b) :
     (Filtration2.comp φ h x).step a = x.step c := by
   rw [Filtration2.step_comp]
   exact le_antisymm (iSup₂_le fun b hb => x.anti ((hc b).1 hb))
       (le_iSup₂_of_le c ((hc c).2 le_rfl) le_rfl)
 
-private theorem frobeniusData_neg_comp_neg {φ : ℝ → ℝ} (h : Filtration2.FrobeniusData φ) : Filtration2.FrobeniusData fun a => -φ (-a) :=
-  ⟨fun _ _ hab => neg_le_neg (h.mono (neg_le_neg hab)), h.card_weightLevel_sqrt_growth.imp fun _ hC a =>
+private theorem frobeniusData_neg_comp_neg {φ : ℝ → ℝ} (h : Filtration2.MonotoneWithLinearGrowth φ) : Filtration2.MonotoneWithLinearGrowth fun a => -φ (-a) :=
+  ⟨fun _ _ hab => neg_le_neg (h.mono (neg_le_neg hab)), h.linear_growth.imp fun _ hC a =>
       by simpa using hC (-a)⟩
 
-private theorem frobeniusData_floor : Filtration2.FrobeniusData fun a : ℝ => ((⌊a⌋ : ℤ) : ℝ) :=
+private theorem frobeniusData_floor : Filtration2.MonotoneWithLinearGrowth fun a : ℝ => ((⌊a⌋ : ℤ) : ℝ) :=
   ⟨fun _ _ h => Int.cast_le.2 (Int.floor_mono h), 1, fun a => abs_le.2
     ⟨by linarith [Int.lt_floor_add_one a, neg_abs_le a], by linarith [Int.floor_le a, le_abs_self a]⟩⟩
 
-private theorem frobenius_data_mul_left (t : ℝ≥0) : Filtration2.FrobeniusData fun a => (t : ℝ) * a :=
+private theorem frobenius_data_mul_left (t : ℝ≥0) : Filtration2.MonotoneWithLinearGrowth fun a => (t : ℝ) * a :=
   ⟨fun _ _ h => mul_le_mul_of_nonneg_left h t.2, t, fun a => by
     rw [abs_mul, NNReal.abs_eq]; exact mul_le_mul_of_nonneg_left (by linarith [abs_nonneg a]) t.2⟩
 
-private theorem frobenius_data_clamp (A : ℝ≥0) : Filtration2.FrobeniusData fun a => max (-(A : ℝ)) (min A a) :=
+private theorem frobenius_data_clamp (A : ℝ≥0) : Filtration2.MonotoneWithLinearGrowth fun a => max (-(A : ℝ)) (min A a) :=
   ⟨fun _ _ h => max_le_max le_rfl (min_le_min le_rfl h), A, fun a =>
     (abs_le.2 ⟨le_max_left _ _, max_le (by linarith [A.2]) (min_le_left _ _)⟩).trans
       (le_mul_of_one_le_right A.2 (by linarith [abs_nonneg a]))⟩
@@ -132,7 +132,7 @@ private theorem support_fiber_add_discrete_shifts {n n' : TriBits M} (hn : Filtr
   have box := support_genericFiber_box_sum c D D' (hD'.g.trans hD.g.symm)
     (fun v => by rw [hD.z v]; exact c.of_equiv2.compatible_smul (hShiftedStepsCancel _ (nodeIndex_mem N v)) _)
     (fun v => m (branchSpace N v)) (fun v => by rw [hD'.z v, hD.z v]; exact hScaledBoxEq _) _
-        (pointToModel_ne_zero (exists_root_of_pow_eq p (f + f) s))
+        (pointToModel_ne_zero (invFrobeniusPow p (f + f) s))
   rw [hD'.fib, hD.fib] at box
   refine smul_cancel_of_ne_zero (prime_pow_nnreal_ne_zero p (f + f)) ?_
   rw [box, smul_box]
@@ -176,7 +176,7 @@ theorem support_fiber_add_of_independent {𝒰 𝒰' : Set (UnitSubobject M)} (h
     have sum := LocalModels.add h E E' E'' (generated_step_of_decomposition p N hz hE) (generated_step_of_decomposition p N hz' hEPrimeSpec)
       ⟨hEPrimeSpec.g.trans hE.g.symm, hRepSum.g.trans hE.g.symm⟩
           (fun v => by rw [hRepSum.z, hE.z, hEPrimeSpec.z, smul_box])
-      _ (pointToModel_ne_zero (exists_root_of_pow_eq p f s))
+      _ (pointToModel_ne_zero (invFrobeniusPow p f s))
     rw [hRepSum.fib, hE.fib, hEPrimeSpec.fib, ← smul_box] at sum
     exact smul_cancel_of_ne_zero (prime_pow_nnreal_ne_zero p f) sum
   exact tendsto_nhds_unique (tendsto_supportFiberLimit2 p N

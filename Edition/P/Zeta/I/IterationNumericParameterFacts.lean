@@ -96,7 +96,7 @@ theorem numericFacts_of_hypotheses (supportedSet c : ℕ) (hc : 10 ^ 6 * (suppor
     induction s with
     | zero => exact le_rfl
     | succ k ih =>
-      have hg := H.importedHeightGapProof k (by omega)
+      have hg := H.stepGap k (by omega)
       exact le_trans (ih (by omega)) (by omega)
   have hS : (L.sum : ℝ) ≤ (m : ℝ) * ∑ s ∈ Finset.range (m + 1), (e' s : ℝ) := by
     have h1 : L.sum ≤ m * ∑ s ∈ Finset.range (m + 1), e' s :=

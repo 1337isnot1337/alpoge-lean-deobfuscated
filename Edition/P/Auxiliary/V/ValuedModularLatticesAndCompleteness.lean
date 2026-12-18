@@ -1,7 +1,7 @@
 /- Reading edition
-Develops lattices with a strictly monotone modular valuation, proving modularity, the
-induced metric and its completeness, existence of suprema and infima, closures, interval
-sublattices and continuity of directed suprema.
+Tail suprema give metric completeness of valued lattices. Proves modularity, constructs
+complete valued lattices on bounded orders with val ⊥ = 0 and on nonempty intervals,
+and shows monotone maps with a valuation increment bound preserve directed limits.
 -/
 
 module
@@ -77,11 +77,11 @@ theorem valDist_sup_le (a b c : L) : dist2 (a ⊔ c) (b ⊔ c) ≤ dist2 a b := 
 theorem valDist_inf_le (a b c : L) : dist2 (a ⊓ c) (b ⊓ c) ≤ dist2 a b := by
   rw [valDist_eq_rel_add_rel, valDist_eq_rel_add_rel]; exact add_le_add (rel_inf_le ..) (rel_inf_le ..)
 theorem rel_map_le {L' : Type*} [Lattice L'] [ValuedLattice L'] {f : L → L'} (hf : Monotone f)
-    (hWitness : ∀ a, val (f a) = val a) (a b : L) : rel (f a) (f b) ≤ rel a b := by
-  rw [rel, rel, hWitness, ← hWitness (a ⊓ b)]; exact sub_le_sub_left (val_mono (hf.map_inf_le a b)) _
+    (hValPres : ∀ a, val (f a) = val a) (a b : L) : rel (f a) (f b) ≤ rel a b := by
+  rw [rel, rel, hValPres, ← hValPres (a ⊓ b)]; exact sub_le_sub_left (val_mono (hf.map_inf_le a b)) _
 theorem valDist_map_le {L' : Type*} [Lattice L'] [ValuedLattice L'] {f : L → L'} (hf : Monotone f)
-    (hWitness : ∀ a, val (f a) = val a) (a b : L) : dist2 (f a) (f b) ≤ dist2 a b := by
-  rw [valDist_eq_rel_add_rel, valDist_eq_rel_add_rel]; exact add_le_add (rel_map_le hf hWitness a b) (rel_map_le hf hWitness b a)
+    (hValPres : ∀ a, val (f a) = val a) (a b : L) : dist2 (f a) (f b) ≤ dist2 a b := by
+  rw [valDist_eq_rel_add_rel, valDist_eq_rel_add_rel]; exact add_le_add (rel_map_le hf hValPres a b) (rel_map_le hf hValPres b a)
 theorem valDist_self (a : L) : dist2 a a = 0 := by simp [dist2]
 theorem valDist_comm (a b : L) : dist2 a b = dist2 b a := by rw [dist2, dist2, sup_comm, inf_comm]
 theorem valDist_triangle (a b c : L) : dist2 a c ≤ dist2 a b + dist2 b c := by
@@ -102,14 +102,14 @@ private theorem exists_lub_directed_aux {s : Set L} (hs : DirectedOn (· ≤ ·)
   have hM := isLUB_csSup (ne.image val) hb
   set M := sSup (val '' s)
   obtain ⟨u, -, -, hu, hus⟩ := hM.exists_seq_monotone_tendsto (ne.image val)
-  choose a has_transfer hau using hus
+  choose a haMem hau using hus
   obtain rfl : u = fun n => val (a n) := funext fun n => (hau n).symm
   have hc : ∀ n, ∃ e ∈ s, partialSups a n ≤ e := fun n => by
     induction n with
-    | zero => exact ⟨a 0, has_transfer 0, (partialSups_zero a).le⟩
+    | zero => exact ⟨a 0, haMem 0, (partialSups_zero a).le⟩
     | succ n ih =>
       obtain ⟨e, he, hle⟩ := ih
-      obtain ⟨e', hNextWitness, h₁, h₂⟩ := hs e he _ (has_transfer (n + 1))
+      obtain ⟨e', hNextWitness, h₁, h₂⟩ := hs e he _ (haMem (n + 1))
       exact ⟨e', hNextWitness, (partialSups_add_one a n).le.trans (sup_le (hle.trans h₁) h₂)⟩
   have hcM : ∀ n, val (partialSups a n) ≤ M := fun n => by
     obtain ⟨e, he, hle⟩ := hc n
@@ -120,10 +120,10 @@ private theorem exists_lub_directed_aux {s : Set L} (hs : DirectedOn (· ≤ ·)
   have h0 : Tendsto (fun n => M - val (a n)) atTop (𝓝 0) := by simpa using hu.const_sub M
   refine ⟨b, ⟨fun x hx => le_of_rel_nonpos (ge_of_tendsto' h0 fun n => ?_),
     fun y hy => le_of_rel_nonpos (ge_of_tendsto' h0 fun n => ?_)⟩, hValEqMax ▸ hM⟩
-  · obtain ⟨e, he, h₁, h₂⟩ := hs x hx _ (has_transfer n)
+  · obtain ⟨e, he, h₁, h₂⟩ := hs x hx _ (haMem n)
     calc rel x b ≤ rel e (a n) := (rel_anti_right x (hab n)).trans (rel_mono_left h₁ _)
       _ ≤ M - val (a n) := (rel_of_ge h₂).le.trans (sub_le_sub_right (hM.1 ⟨e, he, rfl⟩) _)
-  · exact (rel_anti_right b (hy (has_transfer n))).trans (by rw [rel_of_ge (hab n), hValEqMax])
+  · exact (rel_anti_right b (hy (haMem n))).trans (by rw [rel_of_ge (hab n), hValEqMax])
 private theorem exists_lub_of_geometric (u : ℕ → L) {ε : ℝ} (hε : 0 ≤ ε)
     (h : ∀ k, rel (u (k + 1)) (u k) ≤ ε * (1 / 2) ^ k) :
     ∃ b, IsLUB (Set.range u) b ∧ val b ≤ val (u 0) + 2 * ε := by
@@ -163,7 +163,7 @@ private theorem exists_limit_of_fast_cauchy (u : ℕ → L) (h : ∀ N n m, N �
   have h₁ := valDist_triangle (u n) (b n) x
   rw [valDist_of_le (hUpperBound7 n), valDist_comm (b n), valDist_of_le (hx n)] at h₁
   linarith [hWitness n]
-theorem importedComplete : @CompleteSpace L (toMetricSpace2 (L := L)).toUniformSpace := by
+theorem completeSpace : @CompleteSpace L (toMetricSpace2 (L := L)).toUniformSpace := by
   let := toMetricSpace2 (L := L)
   refine Metric.complete_of_convergent_controlled_sequences (fun n => (1 / 2) ^ n) (fun n => by positivity)
     fun u hu => ?_
@@ -197,7 +197,7 @@ theorem exists_glb_codirected {s : Set L} (hs : DirectedOn (· ≥ ·) s) (ne : 
 theorem exists_limit_of_cauchy (a : ℕ → L) (h : ∀ ε > 0, ∃ k, ∀ m ≥ k, ∀ n ≥ k, dist2 (a m) (a n) < ε) :
     ∃ b, Tendsto (fun n => dist2 (a n) b) atTop (𝓝 0) := by
   let := toMetricSpace2 (L := L)
-  have := importedComplete (L := L)
+  have := completeSpace (L := L)
   obtain ⟨b, hb⟩ := cauchySeq_tendsto_of_complete (u := a) (Metric.cauchySeq_iff.2 h)
   exact ⟨b, tendsto_iff_dist_tendsto_zero.1 hb⟩
 theorem le_of_tendsto_of_le {α : Type*} {l : Filter α} [l.NeBot] {a b : α → L} {x y : L}
@@ -276,23 +276,23 @@ private theorem le_zero_of_le_mul_glb {g : ι → ℝ} (hg : IsGLB (Set.range g)
   have h₁ := (lt_div_iff₀ hC).1 hi
   nlinarith [h i, mul_le_mul_of_nonneg_right (le_abs_self C) h₀]
 private theorem map_iSup_directed_aux {L' : Type*} [CompleteValuedLattice L'] {f : L → L'} (hf : Monotone f) {C : ℝ}
-    (hWitness : ∀ x y, y ≤ x → val (f x) - val (f y) ≤ C * (val x - val y)) (h : Directed (· ≤ ·) a) :
+    (hValLip : ∀ x y, y ≤ x → val (f x) - val (f y) ≤ C * (val x - val y)) (h : Directed (· ≤ ·) a) :
     f (⨆ i, a i) = ⨆ i, f (a i) := by
   have hl := isLUB_val_iSup h
   have hg : IsGLB (Set.range fun i => val (⨆ i, a i) - val (a i)) 0 :=
     ⟨Set.forall_mem_range.2 fun i => sub_nonneg.2 (hl.1 ⟨i, rfl⟩), fun c hc => by
       linarith [hl.2 (Set.forall_mem_range.2 fun i => le_sub_comm.1 (hc ⟨i, rfl⟩))]⟩
   refine (ValuedLattice.eq_of_le_of_val_le hf.le_map_iSup (sub_nonpos.1 (le_zero_of_le_mul_glb hg (C := C) fun i => ?_))).symm
-  exact (sub_le_sub_left (ValuedLattice.val_mono (le_iSup (fun i => f (a i)) i)) _).trans (hWitness _ _ (le_iSup a i))
+  exact (sub_le_sub_left (ValuedLattice.val_mono (le_iSup (fun i => f (a i)) i)) _).trans (hValLip _ _ (le_iSup a i))
 private theorem map_iInf_directed_aux {L' : Type*} [CompleteValuedLattice L'] {f : L → L'} (hf : Monotone f) {C : ℝ}
-    (hWitness : ∀ x y, y ≤ x → val (f x) - val (f y) ≤ C * (val x - val y)) (h : Directed (· ≥ ·) a) :
+    (hValLip : ∀ x y, y ≤ x → val (f x) - val (f y) ≤ C * (val x - val y)) (h : Directed (· ≥ ·) a) :
     f (⨅ i, a i) = ⨅ i, f (a i) := by
   have hl := isGLB_val_iInf h
   have hg : IsGLB (Set.range fun i => val (a i) - val (⨅ i, a i)) 0 :=
     ⟨Set.forall_mem_range.2 fun i => sub_nonneg.2 (hl.1 ⟨i, rfl⟩), fun c hc => by
       linarith [hl.2 (Set.forall_mem_range.2 fun i => le_sub_iff_add_le'.1 (hc ⟨i, rfl⟩))]⟩
   refine ValuedLattice.eq_of_le_of_val_le hf.map_iInf_le (sub_nonpos.1 (le_zero_of_le_mul_glb hg (C := C) fun i => ?_))
-  exact (sub_le_sub_right (ValuedLattice.val_mono (iInf_le (fun i => f (a i)) i)) _).trans (hWitness _ _ (iInf_le a i))
+  exact (sub_le_sub_right (ValuedLattice.val_mono (iInf_le (fun i => f (a i)) i)) _).trans (hValLip _ _ (iInf_le a i))
 theorem inf_iSup_directed (h : Directed (· ≤ ·) a) (b : L) : b ⊓ ⨆ i, a i = ⨆ i, b ⊓ a i := by
   refine map_iSup_directed_aux (f := fun x => b ⊓ x) (fun _ _ hxy => inf_le_inf_left b hxy) (C := 1) (fun x y hxy => ?_) h
   have h₁ := ValuedLattice.rel_inf_le x y b
@@ -304,11 +304,11 @@ theorem sup_iInf_directed (h : Directed (· ≥ ·) a) (b : L) : b ⊔ ⨅ i, a 
   rw [ValuedLattice.rel_of_ge (sup_le_sup_right hxy b), ValuedLattice.rel_of_ge hxy, sup_comm x, sup_comm y] at h₁
   rwa [one_mul]
 theorem map_iSup_directed {L' : Type*} [CompleteValuedLattice L'] {f : L → L'} (hf : Monotone f) {C : ℝ}
-    (hWitness : ∀ x y, y ≤ x → val (f x) - val (f y) ≤ C * (val x - val y)) (h : Directed (· ≤ ·) a) :
-    f (⨆ i, a i) = ⨆ i, f (a i) := map_iSup_directed_aux hf hWitness h
+    (hValLip : ∀ x y, y ≤ x → val (f x) - val (f y) ≤ C * (val x - val y)) (h : Directed (· ≤ ·) a) :
+    f (⨆ i, a i) = ⨆ i, f (a i) := map_iSup_directed_aux hf hValLip h
 theorem map_iInf_directed {L' : Type*} [CompleteValuedLattice L'] {f : L → L'} (hf : Monotone f) {C : ℝ}
-    (hWitness : ∀ x y, y ≤ x → val (f x) - val (f y) ≤ C * (val x - val y)) (h : Directed (· ≥ ·) a) :
-    f (⨅ i, a i) = ⨅ i, f (a i) := map_iInf_directed_aux hf hWitness h
+    (hValLip : ∀ x y, y ≤ x → val (f x) - val (f y) ≤ C * (val x - val y)) (h : Directed (· ≥ ·) a) :
+    f (⨅ i, a i) = ⨅ i, f (a i) := map_iInf_directed_aux hf hValLip h
 end Directed
 theorem tendsto_val_iSup {ι : Type*} [SemilatticeSup ι] [Nonempty ι] {a : ι → L} (h : Monotone a) :
     Tendsto (fun i => val (a i)) atTop (𝓝 (val (⨆ i, a i))) :=

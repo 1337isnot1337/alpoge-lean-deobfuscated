@@ -1,6 +1,6 @@
 /- Reading edition
-Uses lowest weighted homogeneous components and negated weights to bound product support
-weights on both sides of any chosen sum of factor weights over a domain.
+Over a domain, proves productWeightExtremes via lowest weighted homogeneous components
+for ±w, finding terms in F*G of weight ≤ and ≥ any sum of factor support weights.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly

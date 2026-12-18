@@ -8,7 +8,7 @@ public import P.Arithmetic.W.WeightedHeightInequalityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.hData34.heightBound29
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29
 
 namespace WeightedPositiveDifferenceBound
 
@@ -28,4 +28,4 @@ theorem weighted_positive_difference_bound : WeightedPositiveDifferenceBound := 
     simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
   linarith
 
-end ArithmeticCore.hData34.heightBound29
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29

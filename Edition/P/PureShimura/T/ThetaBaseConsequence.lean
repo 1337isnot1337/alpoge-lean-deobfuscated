@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
+namespace PureShimura2.SubdataAndModularForms.T
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
@@ -30,8 +30,8 @@ theorem theta_base_consequence (base : PureShimuraBounds2.WeightedTensor.ThetaBa
   · obtain ⟨π, ζ, hPiSpec, -, hMono⟩ := b.mono δ
     obtain ⟨t, t2, hT⟩ := hMono _ hτ
     obtain ⟨i, hi⟩ := exists_theta_ne_zero3 b hτ
-    have k : ∀ k : ℕ, (s ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ ((π ^ k : Equiv.Perm _) i) ^ (8 * M ^ 2) =
-        (t ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ i ^ (8 * M ^ 2) := fun k => by
+    have k : ∀ k : ℕ, (s ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ ((π ^ k : Equiv.Perm _) i) ^ (8 * M ^ 2) =
+        (t ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ i ^ (8 * M ^ 2) := fun k => by
       induction k with
       | zero => simp
       | succ k ih =>
@@ -50,4 +50,4 @@ theorem theta_base_consequence (base : PureShimuraBounds2.WeightedTensor.ThetaBa
       IsKeyConsistent.thetaValue_shift_by_level _ _ _ hM, ← IsKeyConsistent.thetaNull_eq_rational, ← IsKeyConsistent.thetaNull_eq_rational, uniformHeightOrSubspace.toFamily2, smul_dotProduct, smul_eq_mul, Int.cast_mul, Int.cast_natCast,
       mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hM.ne'), ex_intCast, one_mul, RingEquiv.refl_apply] at this
     rw [Pi.smul_apply, this, smul_eq_mul, inv_mul_cancel_left₀ hKappa]
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

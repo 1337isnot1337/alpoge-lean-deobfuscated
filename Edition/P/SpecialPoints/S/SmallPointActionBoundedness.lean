@@ -10,9 +10,9 @@ import P.PureShimura.M.ModularDescentOfCorrespondences
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
-namespace PureShimuraBounds2.hBetaLe5.Morphism3
+namespace PureShimuraBounds2.ThetaCoordinateBounds.Morphism3
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
-open hPowDiv2.J (mem_coeff_space_inf_level grading_rep)
+open SubdataAndModularForms.J (mem_coeff_space_inf_level grading_rep)
 variable {D : Datum2} {κ : Type} [Fintype κ] {F : ℕ → ℕ} {M w r j k R B Z : ℕ} (lv : PureShimura2.F.CanonicalHeights2) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms)
 open scaleFactor5.ModularDescentOfCorrespondences (roundedWeight_le_scaled slash_eq_of_congruence slash_eq_of_coset)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -23,7 +23,7 @@ theorem bounded_projective_coords_smul {x : κ → ℂ} {c : ℂ} (h : HasBounde
   let ⟨s, a, b⟩ := h.2
   ⟨fun e => h.1 (funext fun i => (mul_eq_zero.1 (congrFun e i)).resolve_left n), s * c⁻¹, mul_ne_zero a (inv_ne_zero n), fun i => by
     rw [mul_assoc, inv_mul_cancel_left₀ n]; exact b i⟩
-theorem modularAction {G : Matrix (Fin r) (Fin r) ℝ} {y : Fin r → ℝ} (z : ContainsSpecialLinear2 Z) (l : r ≤ Z) (a : hasBoundedCoords ℝ Z G) (b : hasBoundedCoords ℝ Z y) :
+theorem modularAction {G : Matrix (Fin r) (Fin r) ℝ} {y : Fin r → ℝ} (z : ScaleAtLeast65536 Z) (l : r ≤ Z) (a : hasBoundedCoords ℝ Z G) (b : hasBoundedCoords ℝ Z y) :
     hasBoundedCoords ℝ (A 1 Z) (G *ᵥ y) :=
   have : levelPowerOperator (hFrame7 z) r 0 := ⟨l⟩
   have : smallCols ℝ (hFrame7 z) G 0 := ⟨a⟩
@@ -31,7 +31,7 @@ theorem modularAction {G : Matrix (Fin r) (Fin r) ℝ} {y : Fin r → ℝ} (z : 
   bounded_coords_mono (K.degreeBlock (hFrame7 z) 99) (double_ack_level_le_ack_six z 99)
 variable (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity)
 include lv overflow_le_bucket_capacity map_arithmeticAction2 frameworkInput
-theorem small_point_action_bounded {γ : IntGL D.n} {y} (z : ContainsSpecialLinear2 Z) (n : D.n ≤ Z) (h : γ ∈ D.level2 M) (s : ∀ i j, |γ.1 i j| ≤ Z) (c : fiberTranslationCentralizer D Z y) :
+theorem small_point_action_bounded {γ : IntGL D.n} {y} (z : ScaleAtLeast65536 Z) (n : D.n ≤ Z) (h : γ ∈ D.level2 M) (s : ∀ i j, |γ.1 i j| ≤ Z) (c : fiberTranslationCentralizer D Z y) :
     fiberTranslationCentralizer D (A 1 Z) (act2 γ y) := by
   obtain ⟨-, -, a, b, -⟩ := map_arithmeticAction2 D D _ _ y ((lv D 3).2 γ (isAut_of_mem_congruence h))
     (L.compatible_of_admissible (overflow_le_bucket_capacity D ⊤ y ⟨c.1.1, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩).2.2.2.2.1)
@@ -39,13 +39,13 @@ theorem small_point_action_bounded {γ : IntGL D.n} {y} (z : ContainsSpecialLine
   exact ⟨((frameworkInput D).2.1 _ (HasLocalProductExpansion.arithmeticAction_mem_of_terms lv h c.1.1)).2 ((congrArg (D.hFinMod · _) b).trans (a.trans (((frameworkInput D).2.1 y c.1.1).1 c.1))),
     modularAction z n (fun x => of_int_cast_abs_le (s x.1 x.2.1) (le_trans (by decide) z)) c.2⟩
 include hDistLe6 it ho
-theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (g : GroundRelation F) : BoundedThetaActionMatrices F := fun D R q B b M w r η m l u v γ h => by
-  have z : ContainsSpecialLinear2 B := le_trans q.sd.1 b
+theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (g : MonotoneWithAckermannLowerBound F) : BoundedThetaActionMatrices F := fun D R q B b M w r η m l u v γ h => by
+  have z : ScaleAtLeast65536 B := le_trans q.sd.1 b
   have a1 := le_apply_of_ground_relation g B
   have a2 := le_apply_of_ground_relation g (F B)
   have a3 := le_apply_of_ground_relation g (F (F B))
   have hBoundF := le_apply_of_ground_relation g (F (F (F B)))
-  have hEtaCoord : ∀ i, D.hFLe3 M w (η · i) := fun i => by
+  have hEtaCoord : ∀ i, D.IsAutomorphicForm M w (η · i) := fun i => by
     have := (u.2.2 1 (η · i)).2 ⟨X i, isHomogeneous_X _ i, by simp⟩
     rwa [mul_one] at this
   have hCongrLe : D.level2 M ≤ D.level2 3 := roundedWeight_le_scaled m.2.1
@@ -88,19 +88,19 @@ theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.Pr
         ((slash_eq_of_congruence cn (hEtaCoord i) nm.1.1 y.2).trans (congrFun (one_mulVec _) i).symm))))) a))
   rw [det_pow, det_smul, det_one, Fintype.card_fin] at dt
   replace hnLeIndex := hnLeIndex.trans ((grading_rep lv m.1).2.2.trans (finiteIndex g (isBoundedDatum_mono3 q.sd b) m))
-  have hBoundA := hBetaLe5.le_ack_iterate2 4 (F (F (F (F B))))
+  have hBoundA := ThetaCoordinateBounds.le_ack_iterate2 4 (F (F (F (F B))))
   have e : A 5 (A 4 (F (F (F (F B))))) ≤ F^[9] B := (ack_iterate_comp _ _ _).trans_le ((g.le _).trans (ground_iterate_mono_index g (j := 5) (k := 9) (by omega) B))
   generalize A 4 _ = Y at n1 hBoundA e
-  have y : ContainsSpecialLinear2 Y := le_trans z (by omega)
+  have y : ScaleAtLeast65536 Y := le_trans z (by omega)
   refine ⟨τ • N, fun i a => ?_, hNSpec⟩
   have : levelPowerOperator (hFrame7 y) r 0 := ⟨show r ≤ Y by omega⟩
   have : levelPowerOperator (hFrame7 y) n 0 := ⟨show n ≤ Y by omega⟩
   have : smallCols ℂ (hFrame7 y) N 0 := ⟨fun x => n1 x.1 x.2.1⟩
   have hPolySet : ArithmeticCompatibleForms ℂ ((hFrame7 y).affineLineGrading 99) fun p : Unit × ℂ => (p.2 ^ r * N.det) ^ n - 1 := bracket2 _ 99
-  have : smallCols ℂ (hcLe3 y) τ 2 := ⟨bounded_coords_mono (everyAtom.coordinate_height_transfer.1 Unit ℂ _ ((hFrame7 y).exists_model_with_given_periods 99) (Nat.zero_le _) (o097893 _ _ 99) () τ (·.elim)
+  have : smallCols ℂ (hcLe3 y) τ 2 := ⟨bounded_coords_mono (everyAtom.coordinate_height_transfer.1 Unit ℂ _ ((hFrame7 y).exists_model_with_given_periods 99) (Nat.zero_le _) (le_affineLineGrading_of_le _ _ 99) () τ (·.elim)
     (dependent_of_nontrivial_root hPolySet (sub_eq_zero.2 dt) ⟨0, by simp [i.pos.ne', n0.ne']⟩)) ((ack_monotone 1 (double_ack_level_le_ack_six y 99)).trans_eq (ack_iterate_comp 1 1 Y))⟩
   have : smallCols ℂ (hcLe3 y) (N i a) 0 := ⟨fun _ => n1 i a⟩
   have := K.degreeBlock (K := ℂ) (hcLe3 y) 5 (b := τ * N i a)
   exact weight_mono4 (this ()) e
 
-end PureShimuraBounds2.hBetaLe5.Morphism3
+end PureShimuraBounds2.ThetaCoordinateBounds.Morphism3

@@ -10,7 +10,7 @@ import P.Arithmetic.E.ExplicitTowerGrowthConstantsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.TowerConstants2
-open E AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial HeightElimination
+open E AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial HeightElimination
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
 def lengthBoundHolds (F : ℕ → ℕ → ℕ) : Prop := ∀ (T : RuleSystem) (a : ℕ), T.WellFormed → (∀ l, T.τ l ≤ 1) →

@@ -19,7 +19,7 @@ namespace PureShimura2.LatticeModel.Y
 open Matrix K A MvPowerSeries IsLocalRing
 open TriBits (map_ringHom2 nonsing_inv bounded_det2 bounded_mul4 isLatticeAutomorphism_one isWeightTriangular_map isWeightTriangular_mul inv10 inv_map pScaling_map)
 open Witness hiding lattice_automorphism_top
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p N : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {P Q P' Q' : CoordinateFamily e} {r : IsRegularCoweight e.toLoc} {Λ : FiniteGrowthAlgebra.AuxVar2 e.l}
 theorem exists_algebraic_conjugator_of_diag (E : StructuralHypotheses e) (hOrderAux : PowerSeriesLiftProperties) {frobenius_power_series_extension : FrobeniusDeformationUnique} (hLocal42 : locAtZero frobenius_power_series_extension e.toLoc) {fdDatum : OverCompatibility} (fd : envAtZero fdDatum e) {rcDatum : PairWitnessIntegral} (rc : envAtZero rcDatum e) {main_of_components5 : ApproximateSolutionExists}
     (reflection_self : envAtZero main_of_components5 e) {exists_poincare_approximants : BaseChangeInvariance} (selectByKeyOrder : envAtZero exists_poincare_approximants e) {delta5 : DerivationCompatibility2} (nb : locAtZero delta5 e.toLoc) (hSourceSlot : PureShimura2.E.SourceSlot D) (ψ : LocalHypotheses e) (𝔟 : firstCoordsSubmodule r N)

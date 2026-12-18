@@ -146,7 +146,7 @@ theorem withinBounds.det_ratio_mem_base_field (hD : D.withinBounds) [Nonempty C]
   rw [e1 c fun o => hD.nz _ _ _ _ (hc o).1, e2 c fun o => hD.nz _ _ _ _ (hc o).1]
   exact ⟨fin I, fin I'⟩
 
-theorem withinBounds.normalize_with_positions (hD : D.withinBounds) [Nonempty C] (h0 : GlobalSections2) (hGlobal3 : DerivationHeightStatement) (hTransfer43 : DeterminantRatioDichotomy) :
+theorem withinBounds.exists_nonzero_compatible_derivation (hD : D.withinBounds) [Nonempty C] (h0 : GlobalSections2) (hGlobal3 : DerivationHeightStatement) (hTransfer43 : DeterminantRatioDichotomy) :
     ∃ δ : D.BaseDerivation, (∃ j, δ (D.gen j) ≠ 0) ∧ (∀ o b, δ (D.SampleDomain δ o b) = 0) ∧ ∀ χ, δ (D.correctedLogDerivative δ χ) = 0 := by
   classical
   obtain ⟨ρ, I, δ, tr, hI, hK, hz⟩ := right_independent_of_basis_change (F := D.k₀) D.gen

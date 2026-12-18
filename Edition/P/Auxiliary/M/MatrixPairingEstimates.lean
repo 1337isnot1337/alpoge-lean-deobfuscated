@@ -1,7 +1,7 @@
 /- Reading edition
-Derives matrix pairing estimates for sums, blocks, minimum-degree terms and matrix
-multiplication, together with reindexing and shift formulas and bounds by individual
-pairings.
+Proves matrixPair.ex shift scaling, reindexing invariance, and for G > 0 minimum-degree
+and G = s block-sum lower bounds. Under G > 0, 0 ≤ R, ‖d‖ ≤ R, proves reachability
+product bounds, plus sum and pair-sum upper bounds when 0 ≤ s, s + 4 R ≤ G.
 -/
 
 module
@@ -19,7 +19,7 @@ variable {A B M ι ι' κ κ' : Type} [Fintype A] [Fintype B] [Fintype M] [Finty
 
 theorem WeightedTensor.minimum_degree_filtration (a : WeightedTensor) (g : ∀ v, a.X v → ℕ) (e : ℕ) (h : ∀ x,
     a.T x ≠ 0 → e ≤ ∑ v, g v (x v)) :
-    (a.withTensor2 fun x => if ∑ v, g v (x v) = e then a.T x else 0).filtrationScore a := by
+    (a.withTensor2 fun x => if ∑ v, g v (x v) = e then a.T x else 0).PolynomialForwardStep a := by
   classical
   let A (v : a.V) (x x' : ∀ v, a.X v) : Polynomial ℚ := if x v = x' v then Polynomial.X ^ g v (x v) else 0
   have hA (x x') : ∏ v, A v x x' = if x = x' then Polynomial.X ^ ∑ v, g v (x v) else 0 := by
@@ -36,10 +36,10 @@ theorem WeightedTensor.minimum_degree_filtration (a : WeightedTensor) (g : ∀ v
     · simp [h0]
     · have := h x h0
       split_ifs <;> first | rfl | omega
-  · obtain rfl : x = x' := funext fun v => not_not.1 fun hWitness => hx v (ite_eq_right hWitness)
+  · obtain rfl : x = x' := funext fun v => not_not.1 fun hCoordNe => hx v (ite_eq_right hCoordNe)
     exact le_rfl
 
-theorem kernel_pair_half_support_le (hs : 0 ≤ s) (t : Compatibility B) (u : Compatibility A) (k : B → A →
+theorem kernel_pair_half_support_le (hs : 0 ≤ s) (t : WeightedTensorFamily B) (u : WeightedTensorFamily A) (k : B → A →
     ℚ) (hR : 0 ≤ R) (ht : ∀ l, ‖t.d l‖ ≤ R)
     (hu : ∀ l, ‖u.d l‖ ≤ R) : halfSupportIntegral (contract2 s t u k).y ≤ s + 4 * R := by
   have h₀ (p q : EuclideanPlane) : dist (p + q) q = ‖p‖ := by simp
@@ -55,12 +55,12 @@ theorem kernel_pair_half_support_le (hs : 0 ≤ s) (t : Compatibility B) (u : Co
   exact h₁.trans (add_le_add h₂ (mul_le_mul_of_nonneg_right Real.pi_le_four hR))
 
 omit [Fintype A] in
-theorem Compatibility.matrix_block_norm_le {a : ι → Compatibility A} (hR : 0 ≤ R) (h : ∀ i l, ‖(a i).d l‖ ≤ R)
+theorem WeightedTensorFamily.matrix_block_norm_le {a : ι → WeightedTensorFamily A} (hR : 0 ≤ R) (h : ∀ i l, ‖(a i).d l‖ ≤ R)
     (o) : ‖(matrixBlock a).d o‖ ≤ R := by
   rcases o with _ | ⟨i, l⟩
   exacts [norm_zero.trans_le hR, h i l]
 
-variable (b : κ → Compatibility A) (a : ι → Compatibility A)
+variable (b : κ → WeightedTensorFamily A) (a : ι → WeightedTensorFamily A)
 
 theorem matrix_pair_tensor_apply (s : ℝ) (m : Matrix κ ι ℚ) (z) : (matrixPair s b a m).T z =
     m (z (.inl none)) (z (.inr none)) * (matrixPair s b a fun _ _ => 1).T z := by
@@ -68,10 +68,10 @@ theorem matrix_pair_tensor_apply (s : ℝ) (m : Matrix κ ι ℚ) (z) : (matrixP
   by_cases hβ : z (.inl none) = β.1
   · by_cases hα : z (.inr none) = α.1
     · rw [hβ, hα, ← mul_assoc, ← mul_assoc, mul_ite, mul_one, mul_zero]
-    · have h := Compatibility.matrix_block_tensor_zero_of_tag_ne (a := a) (z := fun l => z (.inr l)) hα
+    · have h := WeightedTensorFamily.matrix_block_tensor_zero_of_tag_ne (a := a) (z := fun l => z (.inr l)) hα
       exact (mul_eq_zero_of_right _ (mul_eq_zero_of_right _ h)).trans (mul_eq_zero_of_right _ h).symm
-  · have h (c : ℚ) : c * _ * (Compatibility.matrixBlock a).T α (fun l => z (.inr l)) = 0 := mul_eq_zero_of_left
-      (mul_eq_zero_of_right _ (Compatibility.matrix_block_tensor_zero_of_tag_ne (a := b) (z := fun l => z (.inl l)) hβ)) _
+  · have h (c : ℚ) : c * _ * (WeightedTensorFamily.matrixBlock a).T α (fun l => z (.inr l)) = 0 := mul_eq_zero_of_left
+      (mul_eq_zero_of_right _ (WeightedTensorFamily.matrix_block_tensor_zero_of_tag_ne (a := b) (z := fun l => z (.inl l)) hβ)) _
     exact (mul_eq_zero_of_right _ (h _)).trans (h _).symm
 
 theorem matrix_pair_eq_with_tensor (s : ℝ) (m m' : Matrix κ ι ℚ) (T : (∀ v, (matrixPair s b a m).X v) → ℚ)
@@ -79,10 +79,10 @@ theorem matrix_pair_eq_with_tensor (s : ℝ) (m m' : Matrix κ ι ℚ) (T : (∀
     matrixPair s b a m' = (matrixPair s b a m).withTensor2 T :=
   congrArg (matrixPair s b a m).withTensor2 (funext fun z => (matrix_pair_tensor_apply b a s m' z).trans (h z))
 
-theorem matrix_pair_upper_stack (s : ℝ) (m : Matrix κ ι ℚ) (z) : (matrixPair s b a m).UpperStack z =
-    (Compatibility.matrixBlock b).UpperStack (fun l => z (.inl l)) + (Compatibility.matrixBlock a).UpperStack (fun l =>
+theorem matrix_pair_totalWeight (s : ℝ) (m : Matrix κ ι ℚ) (z) : (matrixPair s b a m).totalWeight z =
+    (WeightedTensorFamily.matrixBlock b).totalWeight (fun l => z (.inl l)) + (WeightedTensorFamily.matrixBlock a).totalWeight (fun l =>
         z (.inr l)) - s * Real.log (Fintype.card A) :=
-  (WeightedTensor.upper_stack_up ..).trans ((congrArg (· + _) (kernel_pair_upper_stack ..)).trans (sub_eq_add_neg ..).symm)
+  (WeightedTensor.totalWeight_up ..).trans ((congrArg (· + _) (kernel_pair_totalWeight ..)).trans (sub_eq_add_neg ..).symm)
 
 theorem matrix_pair_ex_zero : (matrixPair s b a 0).ex F G = 0 :=
   WeightedTensor.ex_eq_zero_of_tensor_eq_zero F G (funext fun z => (matrix_pair_tensor_apply b a s 0 z).trans (zero_mul _))
@@ -91,8 +91,8 @@ theorem matrix_pair_ex_sum_le (hs : 0 ≤ s) (m : M → Matrix κ ι ℚ) (hR : 
     (ha : ∀ i l, ‖(a i).d l‖ ≤ R) (hG : s + 4 * R ≤ G) (h0 : 0 < G) :
     (matrixPair s b a (∑ j, m j)).ex F G ≤ ∑ j, (matrixPair s b a (m j)).ex F G := by
   have hV : halfSupportIntegral (matrixPair s b a 0).y ≤ G :=
-    (kernel_pair_half_support_le hs _ _ (fun _ _ => 0) hR (Compatibility.matrix_block_norm_le hR hb)
-        (Compatibility.matrix_block_norm_le hR ha)).trans hG
+    (kernel_pair_half_support_le hs _ _ (fun _ _ => 0) hR (WeightedTensorFamily.matrix_block_norm_le hR hb)
+        (WeightedTensorFamily.matrix_block_norm_le hR ha)).trans hG
   refine le_trans (le_of_eq (congrArg (WeightedTensor.ex F G) (matrix_pair_eq_with_tensor b a s 0 _ _ fun z => ?_)))
     (WeightedTensor.ex_sum_le F (matrixPair s b a 0) (fun j => (matrixPair s b a (m j)).T) h0 hV)
   refine (congrArg (· * _) (Matrix.sum_apply ..)).trans ((sum_mul ..).trans (Eq.symm ?_))
@@ -141,8 +141,8 @@ theorem minimum_degree_ex_le (m : Matrix κ ι ℚ) (ρ : κ → ℕ) (γ : ι �
   exact (ite_mul ..).trans (if_congr (iff_of_eq (congrArg (· = e) (hg z).symm)) (matrix_pair_tensor_apply b a s m z).symm (zero_mul _))
 
 omit [Fintype A] in
-theorem Compatibility.matrix_block_upper_stack_up (c : ℝ) (z) : (matrixBlock fun i => (a i).up c).UpperStack z =
-    (matrixBlock a).UpperStack z + c := by
+theorem WeightedTensorFamily.matrix_block_totalWeight_up (c : ℝ) (z) : (matrixBlock fun i => (a i).up c).totalWeight z =
+    (matrixBlock a).totalWeight z + c := by
   refine (add_zero _).trans ((Fintype.sum_option fun o => (matrixBlock fun i => (a i).up c).wt o (z o)).trans (Eq.symm ?_))
   refine (congrArg (· + c) ((add_zero _).trans (Fintype.sum_option fun o => (matrixBlock a).wt o (z o)))).trans ?_
   exact add_right_comm ..
@@ -150,18 +150,18 @@ theorem Compatibility.matrix_block_upper_stack_up (c : ℝ) (z) : (matrixBlock f
 theorem matrix_pair_ex_up (m : Matrix κ ι ℚ) (c c' : ℝ) :
     (matrixPair s (fun k => (b k).up c) (fun i => (a i).up c') m).ex F G =
       Real.exp ((c + c') / G) * (matrixPair s b a m).ex F G := by
-  refine Eq.trans (WeightedTensor.ex_eq_of_upper_stack_eq F G ((matrixPair s b a m).up (c + c'))
+  refine Eq.trans (WeightedTensor.ex_eq_of_totalWeight_eq F G ((matrixPair s b a m).up (c + c'))
     (matrixPair s (fun k => (b k).up c) (fun i => (a i).up c') m).wt (matrixPair s b a m).w0 fun z => ?_) (WeightedTensor.ex_up F _ _)
   have key {x y x' y' w : ℝ} (h : x' = x + c) (h' : y' = y + c') : x' + y' - w = x + y - w + (c + c') := by linarith
-  exact (matrix_pair_upper_stack (fun k => (b k).up c) (fun i => (a i).up c') s m z).trans
-    ((key (Compatibility.matrix_block_upper_stack_up b c _) (Compatibility.matrix_block_upper_stack_up a c' _)).trans
-      ((WeightedTensor.upper_stack_up ..).trans (congrArg (· + (c + c')) (matrix_pair_upper_stack b a s m z))).symm)
+  exact (matrix_pair_totalWeight (fun k => (b k).up c) (fun i => (a i).up c') s m z).trans
+    ((key (WeightedTensorFamily.matrix_block_totalWeight_up b c _) (WeightedTensorFamily.matrix_block_totalWeight_up a c' _)).trans
+      ((WeightedTensor.totalWeight_up ..).trans (congrArg (· + (c + c')) (matrix_pair_totalWeight b a s m z))).symm)
 
 theorem matrix_pair_reaches_reindex (m : Matrix κ ι ℚ) (e : ι' ≃ ι) (f : κ' ≃ κ) :
     (matrixPair s b a m).Reaches (matrixPair s (b ∘ f) (a ∘ e) (m.submatrix f e)) := by
   refine WeightedTensor.Reaches.up (WeightedTensor.Reaches.trans ?_ (kernel_pair_forward_of_loc
-      (Compatibility.matrix_block_comap_loc_reindexed b f) (Compatibility.matrix_block_comap_loc_reindexed a
-      e) _).commutant_bound_of_pow_sub) _
+      (WeightedTensorFamily.matrix_block_comap_loc_reindexed b f) (WeightedTensorFamily.matrix_block_comap_loc_reindexed a
+      e) _).reaches) _
   rw [kernel_pair_comap s _ _ _ _ fun g => ?_]
   · exact WeightedTensor.Reaches.refl2 _
   · exact Fintype.sum_equiv (f.prodCongr (Equiv.refl A)) _ _ fun β =>
@@ -172,31 +172,31 @@ theorem matrix_pair_ex_reindex (m : Matrix κ ι ℚ) (e : ι' ≃ ι) (f : κ' 
   refine WeightedTensor.ex_eq_of_mutual_reachability F G ?_ (matrix_pair_reaches_reindex b a m e f)
   simpa [Function.comp_assoc] using matrix_pair_reaches_reindex (s := s) (b ∘ f) (a ∘ e) (m.submatrix f e) e.symm f.symm
 
-theorem matrix_pair_ex_mul_right_le (a' : ι' → Compatibility A) (m : Matrix κ ι ℚ) (q : Matrix ι ι' ℚ)
+theorem matrix_pair_ex_mul_right_le (a' : ι' → WeightedTensorFamily A) (m : Matrix κ ι ℚ) (q : Matrix ι ι' ℚ)
     (h : ∀ i i', q i i' ≠ 0 → (a' i').Reaches (a i)) (hR : 0 ≤ R) (ha : ∀ i l, ‖(a i).d l‖ ≤ R) (hG : 0 < G) :
     (matrixPair s b a' (m * q)).ex F G ≤
       (matrixPair s b a m).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card (ι × ι')) / G) := by
   rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up, mul_assoc]
   refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) (ex_mixed_matrix_block_le F s _ a a' q h _ hR ha hG))
     (Real.exp_pos _).le
-  refine congrArg (fun k => (contract2 s (Compatibility.matrixBlock b) (Compatibility.matrixBlock a') k).ex F G) (funext₂ fun β α => ?_)
+  refine congrArg (fun k => (contract2 s (WeightedTensorFamily.matrixBlock b) (WeightedTensorFamily.matrixBlock a') k).ex F G) (funext₂ fun β α => ?_)
   split_ifs <;> simp [Matrix.mul_apply]
 
-theorem matrix_pair_ex_mul_left_le (b' : κ' → Compatibility A) (m : Matrix κ ι ℚ) (p : Matrix κ' κ ℚ)
+theorem matrix_pair_ex_mul_left_le (b' : κ' → WeightedTensorFamily A) (m : Matrix κ ι ℚ) (p : Matrix κ' κ ℚ)
     (h : ∀ k' k, p k' k ≠ 0 → (b' k').Reaches (b k)) (hR : 0 ≤ R) (hb : ∀ k l, ‖(b k).d l‖ ≤ R) (hG : 0 < G) :
     (matrixPair s b' a (p * m)).ex F G ≤
       (matrixPair s b a m).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card (κ × κ')) / G) := by
   rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up, mul_assoc, kernel_pair_ex_swap,
-      kernel_pair_ex_swap F G s (Compatibility.matrixBlock b)]
+      kernel_pair_ex_swap F G s (WeightedTensorFamily.matrixBlock b)]
   refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_)
     (ex_mixed_matrix_block_le F (-s) _ b b' (fun k k' => p k' k) (fun k k' => h k' k) _ hR hb hG)) (Real.exp_pos _).le
-  refine congrArg (fun k => (contract2 (-s) (Compatibility.matrixBlock a) (Compatibility.matrixBlock b') k).ex F G)
+  refine congrArg (fun k => (contract2 (-s) (WeightedTensorFamily.matrixBlock a) (WeightedTensorFamily.matrixBlock b') k).ex F G)
       (funext₂ fun α β => ?_)
   split_ifs <;> simp [Matrix.mul_apply, mul_comm]
 
 open Classical in
 private theorem matrix_pair_single_eq_kernel_pair (k : κ) (i : ι) (c : ℚ) : matrixPair s b a (Matrix.single k i c) =
-    (contract2 s ((Compatibility.matrixBlock b).comap2 (Prod.mk k)) ((Compatibility.matrixBlock a).comap2 (Prod.mk i)) fun β α =>
+    (contract2 s ((WeightedTensorFamily.matrixBlock b).comap2 (Prod.mk k)) ((WeightedTensorFamily.matrixBlock a).comap2 (Prod.mk i)) fun β α =>
       c * if β = α then 1 else 0).up (-(s * Real.log (Fintype.card A))) := by
   refine congrArg (WeightedTensor.up · _) (kernel_pair_comap s _ _ _ _ fun f => ?_).symm
   simp [Fintype.sum_prod_type, Matrix.single_apply, ite_and, eq_comm]
@@ -205,15 +205,15 @@ open Classical in
 theorem matrix_pair_single_reaches_pair (k : κ) (i : ι) (c : ℚ) : (matrixPair s b a (Matrix.single k i c)).Reaches
     (pair2 s (b k) (a i)) :=
   matrix_pair_single_eq_kernel_pair b a k i c ▸ ((kernel_pair_smul_reaches ..).trans
-    (kernel_pair_forward_of_loc (Compatibility.matrix_block_comap_loc_component b k)
-        (Compatibility.matrix_block_comap_loc_component a i) _).commutant_bound_of_pow_sub).up _
+    (kernel_pair_forward_of_loc (WeightedTensorFamily.matrix_block_comap_loc_component b k)
+        (WeightedTensorFamily.matrix_block_comap_loc_component a i) _).reaches).up _
 
 open Classical in
 theorem pair_reaches_matrix_pair_single_one (k : κ) (i : ι) : (pair2 s (b k) (a i)).Reaches (matrixPair s b a (Matrix.single k i 1)) := by
   rw [matrix_pair_single_eq_kernel_pair]
   simp only [one_mul]
-  exact (kernel_pair_forward_of_loc (Compatibility.component_loc_matrix_block_comap b k)
-      (Compatibility.component_loc_matrix_block_comap a i) _).commutant_bound_of_pow_sub.up _
+  exact (kernel_pair_forward_of_loc (WeightedTensorFamily.component_loc_matrix_block_comap b k)
+      (WeightedTensorFamily.component_loc_matrix_block_comap a i) _).reaches.up _
 
 theorem matrix_pair_ex_le_sum_pair_ex (hs : 0 ≤ s) (m : Matrix κ ι ℚ) (hR : 0 ≤ R) (hb : ∀ k l, ‖(b k).d l‖ ≤ R)
     (ha : ∀ i l, ‖(a i).d l‖ ≤ R) (hG : s + 4 * R ≤ G) (h0 : 0 < G) :
@@ -224,7 +224,7 @@ theorem matrix_pair_ex_le_sum_pair_ex (hs : 0 ≤ s) (m : Matrix κ ι ℚ) (hR 
   refine h.trans (sum_le_sum fun k _ => sum_le_sum fun i _ => ?_)
   convert (matrix_pair_single_reaches_pair b a k i (m k i)).ex_le F h0
 
-theorem pair_ex_up (t u : Compatibility A) (c c' : ℝ) :
+theorem pair_ex_up (t u : WeightedTensorFamily A) (c c' : ℝ) :
     (pair2 s (t.up c) (u.up c')).ex F G = Real.exp ((c + c') / G) * (pair2 s t u).ex F G := by
   rw [pair2, pair2, kernel_pair_up, WeightedTensor.ex_up, WeightedTensor.ex_up, WeightedTensor.ex_up, mul_left_comm]
 

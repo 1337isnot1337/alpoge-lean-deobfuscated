@@ -124,7 +124,7 @@ theorem dist_partition_le_of_close (w : Setup2 L) (sc : InfiniteDepthScaling) {�
     linarith
   have hf := partition_dist_le_of_disagreement w.W hDataZ hZ' hδ h12 hΓ
   have hAppliedEstimate := DistanceBounds2.conditionalEntropy_le_two_mul hDeltaNonneg (by positivity) h12 hx hDeltaTSqBound
-  calc dist (partitionValue w.W Z) (partitionValue w.W Z') ≤ 2 * conditionalEntropy_le_error_bound δ (sc.T ^ 2) := hf
+  calc dist (partitionValue w.W Z) (partitionValue w.W Z') ≤ 2 * entropyScale δ (sc.T ^ 2) := hf
     _ ≤ 2 * (2 * (sc.e / Real.sqrt sc.T)) := by linarith
     _ = 4 * sc.e / Real.sqrt sc.T := by ring
 
@@ -139,7 +139,7 @@ theorem nearResidues_of_perturb (w : Setup2 L) {ν : Type} [Fintype ν] {P : Nat
   intro o hB hC
   push_neg at hB hC
   have hEvalVEqVPrime : w.galoisIntegerLift 1 (V α) o = w.galoisIntegerLift 1 (V' α) o := by
-    show ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (V α o) = ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (V' α o)
+    show ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (V α o) = ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (V' α o)
     simp only [ZeroEstimates.Field.lift2, hC α]
   show ¬(E (α, τ') o ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (V α) o))
   rw [hEvalVEqVPrime, hB]

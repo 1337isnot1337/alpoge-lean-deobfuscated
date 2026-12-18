@@ -51,9 +51,9 @@ theorem exists_special_field_containing (s : Finset TriBits) (n : ℕ) (cm : ∀
 end PureShimura2.Top.RealRootApproximation
 namespace PureShimura2.Lattice3.ForwardStep2
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.DomainOrbitGeometry PureShimura2.Top.KernelBound Submodule
-open normProduct (isAdaptedTripleBlock ContainsSpecialLinear2)
+open normProduct (isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace)
 set_option maxSynthPendingDepth 3 in
-theorem forwardStep_of_injective_hom (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (sp : LinearGroup.BoundedSymplecticDiagonalization) {D : Datum2} {c 𝔱 U} (b : ContainsSpecialLinear2 D c 𝔱) (r : isAdaptedTripleBlock c 𝔱 U) {D₁ : Datum2} {φ : weights5 D.n D₁.n ℤ}
+theorem forwardStep_of_injective_hom (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (sp : LinearGroup.BoundedSymplecticDiagonalization) {D : Datum2} {c 𝔱 U} (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) (r : isAdaptedTripleBlock c 𝔱 U) {D₁ : Datum2} {φ : weights5 D.n D₁.n ℤ}
     (inj : Function.Injective φ.mulVec) (hom : ∀ x, φ * ad D₁.L ℤ x = ad D.L ℤ (φ *ᵥ x) * φ) (la : ∀ x, matrixCentralizer x ∈ U ↔ ∃ x₁, x = φ *ᵥ x₁)
     (z : ad D.L ℝ (c - φ.map Int.cast *ᵥ D₁.y₀) * φ.map (Int.cast : ℤ → ℝ) = 0) :
     holdsAfterForwardStep c 𝔱 U D₁ (𝔱.comap (φ.map Int.cast).mulVecLin) φ (c - φ.map Int.cast *ᵥ D₁.y₀) := by
@@ -67,7 +67,7 @@ theorem forwardStep_of_injective_hom (overflow_le_bucket_capacity : F.SpecialLie
   have hRange := realCast_intToRat φ
   rw [← hRange] at z hr
   suffices k : ∀ α : Matrix _ _ ℚ, α = φ.map Int.cast → ModPFrobenius.One D₁ (𝔱.comap α.mulVecLin) ∧ Top.HasCompatibleGaloisLift D₁ D α (c - realMatrix α *ᵥ D₁.y₀) ∧
-      D.scheme_bound_of_auxiliary_inputs U c = (realMatrix α *ᵥ · + (c - realMatrix α *ᵥ D₁.y₀)) '' D₁.X ∧ (𝔱.comap α.mulVecLin).map α.mulVecLin = U ⊓ 𝔱 from
+      D.subspaceSlice U c = (realMatrix α *ᵥ · + (c - realMatrix α *ᵥ D₁.y₀)) '' D₁.X ∧ (𝔱.comap α.mulVecLin).map α.mulVecLin = U ⊓ 𝔱 from
     let ⟨k1_2, k2, hLower8, hPowEq19⟩ := k _ rfl
     ⟨⟨k1_2, b, r⟩, ⟨hRange ▸ k2, inj, la⟩, ⟨(add_sub_cancel _ _).symm, hRange ▸ hLower8⟩, hPowEq19⟩
   intro α eα
@@ -99,7 +99,7 @@ theorem forwardStep_of_injective_hom (overflow_le_bucket_capacity : F.SpecialLie
     obtain ⟨v, rfl⟩ := (hMemIff u).1 m
     rw [ad_mul_vec_antisymm, mulVec_mulVec, z, zero_mulVec, neg_zero])
   have tor : (𝔱.comap α.mulVecLin).map α.mulVecLin = U ⊓ 𝔱 := by rw [map_comap_eq, hLift, Submodule.map_top]
-  have fr := fun V : ShiftedBaseIndex D₁.n => (equivMapOfInjective _ iq V).finrank_eq
+  have fr := fun V : RationalSubspace D₁.n => (equivMapOfInjective _ iq V).finrank_eq
   have r1 : isAdaptedTripleBlock D₁.y₀ (𝔱.comap α.mulVecLin) ⊤ := ⟨hData.1, fun _ _ _ _ => trivial, by rw [top_inf_eq, fr, fr, tor, ← hLift, r.2.2.1],
     fun x _ n => (exists_ad_preimage_of_nilpotent D₁ n).elim fun y q => iq ((r.2.2.2 _ (hLift.ge ⟨x, trivial, rfl⟩) (empty2 (H := ad D.L ℚ (α *ᵥ y)) (by
       rw [mulVecLin_apply, ← ad_bracket_eq_commutator, ← hAlphaPreservesAd, q]))).trans (map_zero _).symm)⟩

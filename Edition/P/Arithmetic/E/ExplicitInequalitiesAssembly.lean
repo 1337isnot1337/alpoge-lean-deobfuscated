@@ -14,7 +14,7 @@ import P.Vojta.N.NonzeroIntegralPrimitiveElement
 namespace ArithmeticCore.Complete2
 open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2
 
-theorem readCoordinate : CountingPrerequisites where
+theorem counting_prerequisites : CountingPrerequisites where
   wedge := wedge_sum_collapse
   evaluation := det_pairing_exists
   basis := derivation_basis_exists
@@ -26,7 +26,7 @@ theorem readCoordinate : CountingPrerequisites where
   hRegular41 := computable_amplify_growth
 
 theorem explicit_inequalities_of_preliminaries (s : Preliminaries) : ExplicitInequalities2 :=
-  explicit_atlas_bounds_holds readCoordinate s ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds.intermediate_growth_bound ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds.combined_computable_growth_bound
+  explicit_atlas_bounds_holds counting_prerequisites s ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds.intermediate_growth_bound ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds.combined_computable_growth_bound
 
 theorem effective_bound_le_ack (g : ℕ) : weakAckermannBound g ≤ ack 16 (g + 5) := by
   have step : ∀ x, x + 5 ≤ ack 13 x := fun x => by

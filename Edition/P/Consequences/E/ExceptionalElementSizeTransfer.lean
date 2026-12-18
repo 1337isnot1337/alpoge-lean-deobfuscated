@@ -1,6 +1,6 @@
 /- Reading edition
-Uses preservation of exceptional elements under algebra maps and monotonicity of algebraic
-size to establish a bound for a lifted growth function.
+Choose independent coordinates and distinguish the empty and nonempty cases. Produce a bounded integer polynomial nonzero at
+the original coordinates, then bound the sum of heights at admissible number field specializations where it stays nonzero.
 -/
 
 module
@@ -28,11 +28,11 @@ private theorem iterate_le_of_iterated_lift {G G' : ℕ → ℕ} (hIndexJ : Iter
 
 private theorem alg_of_size_of_exceptional_singleton {τ C : Type} [CommRing C] {e : ℕ} (u : τ → C) {t : C}
     (ht : Exceptional2 e fun _ : Unit => t) : AlgOfSize2 e u t := by
-  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHNe9⟩ := ht
+  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHEvalZero⟩ := ht
   have hFormProp := (ArithmeticCore.V.Vojta.polynomial_bound_properties2 Unit (Option τ) e 0 H H).2.2.2.2.2.2.2.2.2.1
   refine ⟨rename (fun _ => (none : Option τ)) H, ?_, hFormProp hPolyBound18 _, ?_⟩
   · exact fun h => hPolyNeZero8 (rename_injective _ (fun _ _ _ => rfl) (h.trans (map_zero _).symm))
-  · rw [aeval_rename]; exact hHNe9
+  · rw [aeval_rename]; exact hHEvalZero
 
 private theorem alg_of_size_mono2 {τ C : Type} [CommRing C] {e e' : ℕ} (u : τ → C) {t : C} (he : e ≤ e')
     (ht : AlgOfSize2 e u t) : AlgOfSize2 e' u t := by
@@ -46,7 +46,7 @@ private theorem exceptional_singleton_algebra_map {A B : Type} [CommRing A] [Com
   have : (fun _ : Unit => algebraMap A B t) = algebraMap A B ∘ fun _ : Unit => t := rfl
   rw [this, MvPolynomial.aeval_algebraMap_apply, hHNe9, map_zero]
 
-theorem exceptional_size_transfer_holds : CoordinateHeightReduction := by
+theorem specialised_coordinate_height_bound_of_quantitative_inputs : CoordinateHeightReduction := by
   intro G G' hIndexJ hT S g θ hS C _ _ _ _ _ a N p u n o y lam w hN hg hu hProp1 hProp2 hy hProp3 W
   classical
   have hGrowth9 := hIndexJ.1

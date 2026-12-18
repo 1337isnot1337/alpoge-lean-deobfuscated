@@ -16,17 +16,17 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hJCube
+namespace CuspCharts
 
-open hLambdaBounds
+open ModularStripCharts
 
-theorem twistedBlock_ne_zero (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) : twistedBlock z ≠ 0 := by
+theorem twistedBlock_ne_zero (h0 : ModularDifferentialIdentities) {z : ℂ} (h : 12 ≤ z.im) : twistedBlock z ≠ 0 := by
   intro e
   have := norm_twistedBlock_sub_one_le h0 h
   rw [e, zero_sub, norm_neg, norm_one] at this
   norm_num at this
 
-theorem inj (h0 : hJ8) {z w : ℂ} (hz : 12 < z.im) (hw : 12 < w.im) (hr : |z.re - w.re| < 2)
+theorem inj (h0 : ModularDifferentialIdentities) {z w : ℂ} (hz : 12 < z.im) (hw : 12 < w.im) (hr : |z.re - w.re| < 2)
     (e : complex_rho_grade_two_blocks z = complex_rho_grade_two_blocks w) : z = w := by
   have cS : Convex ℝ {c : ℂ | 12 < c.im} := convex_halfSpace_im_gt 12
   have exists_derivative_valuation_step : ‖twistedBlock w - twistedBlock z‖ ≤ 1 / 10 ^ 20 * ‖w - z‖ :=
@@ -109,7 +109,7 @@ theorem inj (h0 : hJ8) {z w : ℂ} (hz : 12 < z.im) (hw : 12 < w.im) (hr : |z.re
 
 def seq2 (z : ℂ) : ℂ := (complex_rho_grade_two_blocks z)⁻¹
 
-theorem hasDerivAt_rhoInv (h0 : hJ8) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) (hn : complex_rho_grade_two_blocks z ≠ 0) :
+theorem hasDerivAt_rhoInv (h0 : ModularDifferentialIdentities) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) (hn : complex_rho_grade_two_blocks z ≠ 0) :
     HasDerivAt seq2 (twoPiI * widthBound z * (hComp10 z * seq2 z * seq2 z / 3)) z := by
   have k := (h0.1 z hz).2.2.2.2.2.1.inv hn
   refine k.congr_deriv ?_
@@ -117,18 +117,18 @@ theorem hasDerivAt_rhoInv (h0 : hJ8) {z : ℂ} (hz : z ∈ ModularUnlikelyInters
   field_simp
   try ring
 
-theorem frame_reduction_with_inverse (h0 : hJ8) (hd : ChartClosureRules) {U : Set ℂ} (hU : IsOpen U) (hs : U ⊆ ModularUnlikelyIntersections.upperHalf) (hi : InjOn complex_rho_grade_two_blocks U)
-    (hn2 : ∀ z ∈ U, complex_rho_grade_two_blocks z ≠ 0) (hn3 : ∀ z ∈ U, hComp10 z ≠ 0) : FrameReduction ((modularChart U).adjoin_eq_ev seq2) 9 := by
+theorem frame_reduction_with_inverse (h0 : ModularDifferentialIdentities) (hd : ChartClosureRules) {U : Set ℂ} (hU : IsOpen U) (hs : U ⊆ ModularUnlikelyIntersections.upperHalf) (hi : InjOn complex_rho_grade_two_blocks U)
+    (hn2 : ∀ z ∈ U, complex_rho_grade_two_blocks z ≠ 0) (hn3 : ∀ z ∈ U, hComp10 z ≠ 0) : FrameReduction ((modularChart U).adjoinComplex seq2) 9 := by
   have P := frame_reduction_of_injective_coord h0 hd hU hs (Or.inl ⟨hi, hn3⟩)
   have hDerivOnU : ∀ z ∈ U, HasDerivAt seq2 (twoPiI * widthBound z * (hComp10 z * seq2 z * seq2 z / 3)) z :=
     fun z hz => hasDerivAt_rhoInv h0 (hs hz) (hn2 z hz)
   have hDifferentiableOn : DifferentiableOn ℂ seq2 U := fun z hz => (hDerivOnU z hz).differentiableAt.differentiableWithinAt
-  have hGeneratorsSubset : (modularChart U).G ⊆ ((modularChart U).adjoin_eq_ev seq2).G := fun g hg => mem_insert_of_mem _ (mem_insert_of_mem _ hg)
-  have u : ∀ {d : ℕ} {f : ℂ → ℝ}, ArithmeticCompatibleForms (modularChart U) d f → ArithmeticCompatibleForms ((modularChart U).adjoin_eq_ev seq2) d f :=
-    fun hf => hLambdaBounds.up (C := modularChart U) (D := (modularChart U).adjoin_eq_ev seq2) subset_rfl hGeneratorsSubset hf
-  have hRootZ : IsPolyMap ((modularChart U).adjoin_eq_ev seq2) 1 seq2 := complex_right_base_supplement.2 ⟨ArithmeticCompatibleForms.gen (mem_insert _ _),
+  have hGeneratorsSubset : (modularChart U).G ⊆ ((modularChart U).adjoinComplex seq2).G := fun g hg => mem_insert_of_mem _ (mem_insert_of_mem _ hg)
+  have u : ∀ {d : ℕ} {f : ℂ → ℝ}, ArithmeticCompatibleForms (modularChart U) d f → ArithmeticCompatibleForms ((modularChart U).adjoinComplex seq2) d f :=
+    fun hf => ModularStripCharts.up (C := modularChart U) (D := (modularChart U).adjoinComplex seq2) subset_rfl hGeneratorsSubset hf
+  have hRootZ : IsPolyMap ((modularChart U).adjoinComplex seq2) 1 seq2 := complex_right_base_supplement.2 ⟨ArithmeticCompatibleForms.gen (mem_insert _ _),
     ArithmeticCompatibleForms.gen (mem_insert_of_mem _ (mem_insert _ _))⟩
-  have hExtendedCondition : IsPolyMap ((modularChart U).adjoin_eq_ev seq2) 1 hComp10 := fun l => u (hStep16 U l)
+  have hExtendedCondition : IsPolyMap ((modularChart U).adjoinComplex seq2) 1 hComp10 := fun l => u (hStep16 U l)
   refine ⟨hs, ⟨hU, ?_⟩, ?_, ?_, fun g hg => hGeneratorsSubset hg⟩
   · rintro g (rfl | rfl | hg)
     exacts [contDiffOn_re_of_differentiableOn hU hDifferentiableOn, contDiffOn_im_of_differentiableOn hU hDifferentiableOn, P.smooth.2 g hg]
@@ -136,12 +136,12 @@ theorem frame_reduction_with_inverse (h0 : hJ8) (hd : ChartClosureRules) {U : Se
     exact (hd.2.2 (modularChart U) 5 2 P.smooth P.base).2.1 seq2 (fun p => complex_rho_grade_two_blocks p.1 * p.2 - 1) (contDiffOn_of_differentiableOn hU hDifferentiableOn)
       (isPolyMap_sub (mul8 x1 isPolyMap_ext_coord) (isPolyMap_const 2 1)) fun z hz => ⟨by simp [seq2, hn2 z hz], complex_rho_grade_two_blocks z, hn2 z hz,
         ((hasDerivAt_id (seq2 z)).const_mul (complex_rho_grade_two_blocks z) |>.sub_const 1).congr_deriv (by simp)⟩
-  · have a := frame_derivs_poly_of_deriv_form (D := (modularChart U).adjoin_eq_ev seq2) (α := 3) (fun z hz => ⟨(h0.1 z (hs hz)).1, hDerivOnU z hz⟩)
+  · have a := frame_derivs_poly_of_deriv_form (D := (modularChart U).adjoinComplex seq2) (α := 3) (fun z hz => ⟨(h0.1 z (hs hz)).1, hDerivOnU z hz⟩)
       (isPolyMap_congr (fun z => by ring) (isPolyMap_mono (le_refl 3) (mul8 (mul8 (mul8 hExtendedCondition hRootZ) hRootZ) (isPolyMap_const 0 (1 / 3)))))
     rintro g (rfl | rfl | hg) e
     exacts [(a e).1, (a e).2, u (P.fr g hg e)]
 
-end hJCube
+end CuspCharts
 
 end
 

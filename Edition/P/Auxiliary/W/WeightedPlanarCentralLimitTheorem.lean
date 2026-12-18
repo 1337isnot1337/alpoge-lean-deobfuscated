@@ -1,7 +1,7 @@
 /- Reading edition
-Uses characteristic functions to prove Gaussian convergence of weighted sums of
-independent centered planar samples with finite second moments for continuous tests of at
-most linear growth.
+Proves weighted_planar_central_limit via characteristic functions and L2 bounds.
+Under VanishingWeights, weighted sums of centered finite-second-moment planar samples
+converge on linear-growth continuous tests to the covariance-matched Gaussian.
 -/
 
 module
@@ -22,7 +22,7 @@ set_option warn.classDefReducibility false
 universe u
 
 def SystemTransform.VanishingWeights (W : ℕ → SystemTransform) : Prop := ∀ ε > 0, ∀ᶠ i in atTop, ∀ c ∈ (W i).s, (W i).w c ≤ ε
-def SystemTransform.extendedGroupLaw (W : SystemTransform) (μ : Measure (ℝ × ℝ)) : Measure (ℝ × ℝ) :=
+def SystemTransform.weightedSumLaw (W : SystemTransform) (μ : Measure (ℝ × ℝ)) : Measure (ℝ × ℝ) :=
   (Measure.pi fun _ : W.s => μ).map fun ω => ∑ c : W.s, W.w c • ω c
 
 section FiniteDistribution
@@ -32,18 +32,18 @@ variable (W : SystemTransform) {μ : Measure (ℝ × ℝ)} [IsProbabilityMeasure
 private theorem measurable_weighted_sum : Measurable fun ω : W.s → ℝ × ℝ => ∑ c : W.s, W.w c • ω c := by
   fun_prop
 
-private theorem weighted_sum_is_probability : IsProbabilityMeasure (W.extendedGroupLaw μ) := by
-  unfold SystemTransform.extendedGroupLaw
+private theorem weighted_sum_is_probability : IsProbabilityMeasure (W.weightedSumLaw μ) := by
+  unfold SystemTransform.weightedSumLaw
   infer_instance
 
-private theorem memLp_two_weighted_sum (h2 : MemLp id 2 μ) : MemLp id 2 (W.extendedGroupLaw μ) := by
-  rw [SystemTransform.extendedGroupLaw, memLp_map_measure_iff aestronglyMeasurable_id (measurable_weighted_sum W).aemeasurable]
+private theorem memLp_two_weighted_sum (h2 : MemLp id 2 μ) : MemLp id 2 (W.weightedSumLaw μ) := by
+  rw [SystemTransform.weightedSumLaw, memLp_map_measure_iff aestronglyMeasurable_id (measurable_weighted_sum W).aemeasurable]
   exact memLp_finsetSum _ fun c _ =>
     (h2.comp_measurePreserving (measurePreserving_eval (fun _ : W.s => μ) c)).const_smul (W.w c)
 
 private theorem char_fun_dual_weighted_sum (L : StrongDual ℝ (ℝ × ℝ)) :
-    charFunDual (W.extendedGroupLaw μ) L = ∏ c ∈ W.s, charFun (μ.map L) (W.w c) := by
-  rw [← Finset.prod_coe_sort, charFunDual_apply, SystemTransform.extendedGroupLaw,
+    charFunDual (W.weightedSumLaw μ) L = ∏ c ∈ W.s, charFun (μ.map L) (W.w c) := by
+  rw [← Finset.prod_coe_sort, charFunDual_apply, SystemTransform.weightedSumLaw,
     integral_map (measurable_weighted_sum W).aemeasurable (by fun_prop)]
   simp_rw [charFun_map_eq_charFunDual_smul, charFunDual_apply, ← integral_fintype_prod_eq_prod, map_sum,
     Complex.ofReal_sum, Finset.sum_mul, Complex.exp_sum]
@@ -55,7 +55,7 @@ private theorem integral_dual_eq_zero (h2 : MemLp id 2 μ) (h0 : ∫ z, z ∂μ 
   rw [L.integral_comp_comm hint, h0, map_zero]
 
 private theorem integral_dual_sq_weighted_sum (h2 : MemLp id 2 μ) (h0 : ∫ z, z ∂μ = 0) (L : StrongDual ℝ (ℝ × ℝ)) :
-    ∫ z, L z ^ 2 ∂W.extendedGroupLaw μ = ∫ z, L z ^ 2 ∂μ := by
+    ∫ z, L z ^ 2 ∂W.weightedSumLaw μ = ∫ z, L z ^ 2 ∂μ := by
   have hL (c : W.s) : MemLp (fun z => W.w c * L z) 2 μ := (memLp_two_dual h2 L).const_mul _
   have hWeightedMeanZero : ∫ ω, ∑ c : W.s, W.w c * L (ω c) ∂Measure.pi (fun _ : W.s => μ) = 0 := by
     have hint (c : W.s) : Integrable (fun ω : W.s → ℝ × ℝ => W.w c * L (ω c)) (Measure.pi fun _ : W.s => μ) :=
@@ -70,12 +70,12 @@ private theorem integral_dual_sq_weighted_sum (h2 : MemLp id 2 μ) (h0 : ∫ z, 
   rw [variance_of_integral_eq_zero (Measurable.aemeasurable (by fun_prop)) hWeightedMeanZero, ← Finset.sum_mul,
     Finset.sum_coe_sort W.s (fun c => W.w c ^ 2), W.sq, one_mul,
     variance_of_integral_eq_zero (by fun_prop) (integral_dual_eq_zero h2 h0 L)] at hWeightedVariance
-  rw [SystemTransform.extendedGroupLaw, integral_map (measurable_weighted_sum W).aemeasurable (by fun_prop), ← hWeightedVariance]
+  rw [SystemTransform.weightedSumLaw, integral_map (measurable_weighted_sum W).aemeasurable (by fun_prop), ← hWeightedVariance]
   simp
 
 private theorem tendsto_char_fun_dual_weighted_sum {W : ℕ → SystemTransform} (hW : SystemTransform.VanishingWeights W) (h2 : MemLp id 2 μ)
     (h0 : ∫ z, z ∂μ = 0) (L : StrongDual ℝ (ℝ × ℝ)) :
-    Tendsto (fun i => charFunDual ((W i).extendedGroupLaw μ) L) atTop (𝓝 (Complex.exp (-((∫ z, L z ^ 2 ∂μ : ℝ) / 2)))) := by
+    Tendsto (fun i => charFunDual ((W i).weightedSumLaw μ) L) atTop (𝓝 (Complex.exp (-((∫ z, L z ^ 2 ∂μ : ℝ) / 2)))) := by
   have hL : AEMeasurable L μ := L.continuous.aemeasurable
   have hL2 : MemLp id 2 (μ.map L) := (memLp_map_measure_iff aestronglyMeasurable_id hL).2 (memLp_two_dual h2 L)
   have hMapMeanZero : ∫ x, x ∂μ.map L = 0 := by
@@ -93,13 +93,13 @@ theorem SystemTransform.VanishingWeights.weighted_planar_central_limit {W : ℕ 
     [IsProbabilityMeasure μ] (h2 : MemLp id 2 μ) (h0 : ∫ z, z ∂μ = 0) :
     ∃ p q r : ℝ, p ^ 2 = ∫ z, z.1 ^ 2 ∂μ ∧ p * q = ∫ z, z.1 * z.2 ∂μ ∧ q ^ 2 + r ^ 2 = ∫ z, z.2 ^ 2 ∂μ ∧
       ∀ (f : ℝ × ℝ → ℝ) (C : ℝ), Continuous f → (∀ z, |f z| ≤ C * (1 + ‖z‖)) →
-        Tendsto (fun i => ∫ z, f z ∂(W i).extendedGroupLaw μ) atTop (𝓝 (∫ z, f (p * z.1, q * z.1 + r * z.2)
+        Tendsto (fun i => ∫ z, f z ∂(W i).weightedSumLaw μ) atTop (𝓝 (∫ z, f (p * z.1, q * z.1 + r * z.2)
           ∂(ProbabilityTheory.gaussianReal 0 1).prod (ProbabilityTheory.gaussianReal 0 1))) := by
   obtain ⟨p, q, r, hp, hq, hr⟩ := GaussianConvergence.exists_triangular_factor fun s t =>
     (integral_nonneg fun z => sq_nonneg _).trans_eq (GaussianConvergence.integral_linear_combination_sq h2 s t)
   refine ⟨p, q, r, hp, hq, hr, fun f C hf hC => ?_⟩
-  have (i : ℕ) : IsProbabilityMeasure ((W i).extendedGroupLaw μ) := weighted_sum_is_probability (W i)
-  have hchar (L : StrongDual ℝ (ℝ × ℝ)) : Tendsto (fun i => charFunDual ((W i).extendedGroupLaw μ) L) atTop
+  have (i : ℕ) : IsProbabilityMeasure ((W i).weightedSumLaw μ) := weighted_sum_is_probability (W i)
+  have hchar (L : StrongDual ℝ (ℝ × ℝ)) : Tendsto (fun i => charFunDual ((W i).weightedSumLaw μ) L) atTop
       (𝓝 (charFunDual (GaussianConvergence.gaussianPair p q r) L)) := by
     have hQ : (L (1, 0) * p + L (0, 1) * q) ^ 2 + (L (0, 1) * r) ^ 2 = ∫ z, L z ^ 2 ∂μ := by
       rw [integral_congr_ae (ae_of_all _ fun z => congrArg (· ^ 2) (GaussianConvergence.dual_apply_pair L z)),
@@ -107,10 +107,10 @@ theorem SystemTransform.VanishingWeights.weighted_planar_central_limit {W : ℕ 
       ring
     rw [GaussianConvergence.charFunDual_gaussianPair, hQ]
     exact tendsto_char_fun_dual_weighted_sum hW h2 h0 L
-  have hbound (i : ℕ) : ∫ z, f z ^ 2 ∂(W i).extendedGroupLaw μ ≤ 2 * C ^ 2 * (1 + (∫ z, z.1 ^ 2 ∂μ + ∫ z, z.2 ^ 2 ∂μ)) := by
-    have h₁ : ∫ z, z.1 ^ 2 ∂(W i).extendedGroupLaw μ = ∫ z, z.1 ^ 2 ∂μ :=
+  have hbound (i : ℕ) : ∫ z, f z ^ 2 ∂(W i).weightedSumLaw μ ≤ 2 * C ^ 2 * (1 + (∫ z, z.1 ^ 2 ∂μ + ∫ z, z.2 ^ 2 ∂μ)) := by
+    have h₁ : ∫ z, z.1 ^ 2 ∂(W i).weightedSumLaw μ = ∫ z, z.1 ^ 2 ∂μ :=
       integral_dual_sq_weighted_sum (W i) h2 h0 (ContinuousLinearMap.fst ℝ ℝ ℝ)
-    have h₂ : ∫ z, z.2 ^ 2 ∂(W i).extendedGroupLaw μ = ∫ z, z.2 ^ 2 ∂μ :=
+    have h₂ : ∫ z, z.2 ^ 2 ∂(W i).weightedSumLaw μ = ∫ z, z.2 ^ 2 ∂μ :=
       integral_dual_sq_weighted_sum (W i) h2 h0 (ContinuousLinearMap.snd ℝ ℝ ℝ)
     rw [← h₁, ← h₂]
     exact GaussianConvergence.integral_sq_le_of_linear_growth (memLp_two_weighted_sum (W i) h2) hf hC

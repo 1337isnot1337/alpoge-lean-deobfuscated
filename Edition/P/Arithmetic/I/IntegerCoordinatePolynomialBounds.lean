@@ -179,11 +179,11 @@ section Main
 variable {F : Type} [Field F] [NumberField F]
 
 def scaledCoordinatePolynomial (θ : 𝓞 F) (d : ℕ) (Δ : ℤ) (k : ℕ) {ι : Type} (P : MvPolynomial ι (𝓞 F)) : MvPolynomial (ι × Fin d) (𝓞 F) :=
-  aeval (fun l : ι => powerBasisLinearForm θ d l) (of_le_const_level (Δ : 𝓞 F) k P)
+  aeval (fun l : ι => powerBasisLinearForm θ d l) (scaleByComplementaryDegree (Δ : 𝓞 F) k P)
 
 theorem scale_degree_succ2 {ι : Type} (Δ : 𝓞 F) (k : ℕ) (P : MvPolynomial ι (𝓞 F)) (hP : P.totalDegree ≤ k) :
-    of_le_const_level Δ (k + 1) P = C Δ * of_le_const_level Δ k P := by
-  unfold of_le_const_level
+    scaleByComplementaryDegree Δ (k + 1) P = C Δ * scaleByComplementaryDegree Δ k P := by
+  unfold scaleByComplementaryDegree
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl (fun m hm => ?_)
   rw [C_mul_monomial]
@@ -203,7 +203,7 @@ theorem scaled_coordinate_polynomial_coeff (θ : 𝓞 F) (d : ℕ) (Δ : ℤ) (k
     intro m c
     unfold substitutedMonomial
     rw [aeval_monomial, aeval_monomial, map_one, one_mul, algebraMap_eq]
-  unfold scaledCoordinatePolynomial of_le_const_level
+  unfold scaledCoordinatePolynomial scaleByComplementaryDegree
   rw [map_sum, coeff_sum]
   simp_rw [hEvalMonomial, coeff_C_mul]
   have hz : ∀ m : ι →₀ ℕ, m ≠ Finsupp.weight (coordinateWeight3 ι d) n → (substitutedMonomial θ d m).coeff n = 0 := by

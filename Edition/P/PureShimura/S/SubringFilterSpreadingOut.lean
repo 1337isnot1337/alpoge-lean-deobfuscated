@@ -181,7 +181,7 @@ theorem small {F : Type} [Field F] {a b : MvPolynomial κ F} (n : a * b ≠ 0) :
     isUnit_iff_totalDegree_of_isReduced]
   exact not_congr (and_iff_right_of_imp fun z => Ne.isUnit fun e => right_ne_zero_of_mul n (by
     rw [totalDegree_eq_zero_iff_eq_C.1 z, e, C_0]))
-theorem exists_torsion_mul_eval_ne_zero {μ : MvPolynomial κ k} (h : Irreducible μ) : ∀ᶠ O : Subring k in subringFilter k, ∃ ν : MvPolynomial κ O,
+theorem eventually_exists_lift_irreducible_map {μ : MvPolynomial κ k} (h : Irreducible μ) : ∀ᶠ O : Subring k in subringFilter k, ∃ ν : MvPolynomial κ O,
     map O.subtype ν = μ ∧ ∀ (F : Type) [Field F] (φ : O →+* F), Irreducible (map φ ν) := by
   classical
   let T := {d : κ →₀ ℕ | d.degree < μ.totalDegree}

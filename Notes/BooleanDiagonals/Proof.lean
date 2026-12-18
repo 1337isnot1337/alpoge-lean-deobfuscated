@@ -66,7 +66,7 @@ theorem diminishing (y : V → P) {S A : Finset V} (hS : S.Nonempty) (hSA : S �
     y S hS (fun _ bit => bit) supported q
   -- Read both entries of the augmented tensor from the same bit.
   have bound := le_trans
-    (F.upper_companion (S := diagonalIndicator (A := Bool) (insert q A))
+    (F.val_le_of_ratRestricts (S := diagonalIndicator (A := Bool) (insert q A))
       (RatRestricts.sub' (fun _ bit => (bit, bit)) fun z => by
         simp only [diagonalIndicator, ← ite_and]
         congr 1

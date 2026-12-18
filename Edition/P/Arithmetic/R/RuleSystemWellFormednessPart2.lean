@@ -227,35 +227,35 @@ theorem rounded_gamma_bounds2 (hk : 1 ≤ k) (x : RuleParameters ι φ s k) (i :
 
 
 theorem atom_count_product_le_sections2 (i : Fin s) :
-    atomCount (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = 1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι := by
+    atomCount (stageGridConstraintJoin κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) = 1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι := by
   classical
-  have key : ∀ {β : Type} (L : List β) (f : β → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))),
+  have key : ∀ {β : Type} (L : List β) (f : β → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))),
       (∀ b, atomCount (f b) = 1) → ((L.map f).map atomCount).sum = L.length := by
     intro β L f hf
     induction L with
     | nil => simp
     | cons b L ih => simp only [List.map_cons, List.sum_cons, hf, ih, List.length_cons]; omega
-  unfold product_le_sections
+  unfold stageGridConstraintJoin
   rw [atom_count_join_expressions6, atom_count_atom3, key _ _ (fun _ => rfl), Finset.length_toList, Finset.card_univ,
     Fintype.card_eq_nat_card, Nat.card_fun, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fin]
 
-theorem stage_rule_piece_spec3 (x : RuleParameters ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))))
-    {f : RulePiece (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))} (hf : f ∈ (stageRule2 κ n x i P).pl) :
-    f.P = P ⊓ product_le_sections κ n i ⊓ baseConstraint κ n ∧
+theorem stage_rule_piece_spec3 (x : RuleParameters ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))))
+    {f : RulePiece (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))} (hf : f ∈ (stageRule2 κ n x i P).pl) :
+    f.P = P ⊓ stageGridConstraintJoin κ n i ⊓ baseConstraint κ n ∧
       ∃ f' : φ, f.ϖ = .inr (.inr (.inl (i, f'))) ∧ ∃ j, f.g = nonnegativeOffsetGap k s j (x.2.2.1 i f') := by
   simp only [stageRule2, List.mem_map] at hf
   obtain ⟨f', -, rfl⟩ := hf
   exact ⟨rfl, f', rfl, _, rfl⟩
 
 theorem stage_rule_length_le (hφ : Fintype.card φ ≤ k) (x : RuleParameters ι φ s k) (i : Fin s)
-    (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) : (stageRule2 κ n x i P).pl.length ≤ k := by
+    (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) : (stageRule2 κ n x i P).pl.length ≤ k := by
   simp only [stageRule2, List.length_map]
   exact (List.length_filter_le _ _).trans (by rw [Finset.length_toList, Finset.card_univ]; exact hφ)
 
 theorem atom_count_stage_rule_k_le2 (hφ : Fintype.card φ ≤ k) (x : RuleParameters ι φ s k) (i : Fin s)
-    (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) :
-    atomCount ((stageRule2 κ n x i P).K (.inl ())) ≤ 1 + k * (atomCount P + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 2) := by
-  have h := atom_count_rule_k_le2 (Sum.inl ()) (stageRule2 κ n x i P) (atomCount P + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 1)
+    (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) :
+    atomCount ((stageRule2 κ n x i P).K (.inl ())) ≤ 1 + k * (atomCount P + (1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 2) := by
+  have h := atom_count_rule_k_le2 (Sum.inl ()) (stageRule2 κ n x i P) (atomCount P + (1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 1)
     (fun f hf => by rw [(stage_rule_piece_spec3 x i P hf).1, atom_count_inf4, atom_count_inf4, atom_count_product_le_sections2]; exact le_rfl)
   have hl := stage_rule_length_le (κ := κ) (n := n) hφ x i P
   calc _ ≤ _ := h
@@ -265,8 +265,8 @@ theorem stageExpression_succ (x : RuleParameters ι φ s k) (j : ℕ) : stageExp
     if h : j < s then stageExpression2 κ n x j ⊓ leftConstraintExpr κ n x ⟨j, h⟩ else stageExpression2 κ n x j := rfl
 
 theorem atom_count_prefix_add_le_pow_mul (hφ : Fintype.card φ ≤ k) (x : RuleParameters ι φ s k) : ∀ j : ℕ,
-    atomCount (stageExpression2 κ n x j) + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 3 ≤
-      (k + 2) ^ j * ((1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 4)
+    atomCount (stageExpression2 κ n x j) + (1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 3 ≤
+      (k + 2) ^ j * ((1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 4)
   | 0 => by
     simp only [pow_zero, one_mul]
     show 1 + _ + 3 ≤ _
@@ -277,12 +277,12 @@ theorem atom_count_prefix_add_le_pow_mul (hφ : Fintype.card φ ≤ k) (x : Rule
     split_ifs with h
     · rw [atom_count_inf4]
       have hK : atomCount (leftConstraintExpr κ n x ⟨j, h⟩) ≤
-          1 + k * (atomCount (stageExpression2 κ n x j) + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 2) :=
+          1 + k * (atomCount (stageExpression2 κ n x j) + (1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 2) :=
         atom_count_stage_rule_k_le2 hφ x ⟨j, h⟩ (stageExpression2 κ n x j)
-      calc atomCount (stageExpression2 κ n x j) + atomCount (leftConstraintExpr κ n x ⟨j, h⟩) + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 3
-          ≤ (k + 2) * (atomCount (stageExpression2 κ n x j) + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 3) := add_le_mul_of_le _ _ _ _ hK
-        _ ≤ (k + 2) * ((k + 2) ^ j * ((1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 4)) := Nat.mul_le_mul_left _ ih
-        _ = (k + 2) ^ (j + 1) * ((1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 4) := by ring
+      calc atomCount (stageExpression2 κ n x j) + atomCount (leftConstraintExpr κ n x ⟨j, h⟩) + (1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 3
+          ≤ (k + 2) * (atomCount (stageExpression2 κ n x j) + (1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 3) := add_le_mul_of_le _ _ _ _ hK
+        _ ≤ (k + 2) * ((k + 2) ^ j * ((1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 4)) := Nat.mul_le_mul_left _ ih
+        _ = (k + 2) ^ (j + 1) * ((1 + (amplifiedGridBound ι n s k + 1) ^ Fintype.card ι) + 4) := by ring
     · exact ih.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by omega)))
 
 theorem atom_count_prefix_expression (x : RuleParameters ι φ s k) : ∀ j : ℕ, atomCount (stageExpression2 κ n x j) =
@@ -310,24 +310,24 @@ section hRelation3
 variable (hk : 1 ≤ k) (hs : s ≤ k) (hR : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k) (hThreeLeSize2 : 3 ≤ Size2.sz k)
 include hk hR
 
-theorem every_atom_base_constraint2 : (baseConstraint κ n : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))).everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k) :=
+theorem every_atom_base_constraint2 : (baseConstraint κ n : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))).everyAtom (TaggedIndex ι κ φ s (vertexInputBound ι n s k) k) :=
   ⟨(within_bounds_t_iff3 _ _ _ _).2 ⟨⟨_, unit_mem_base_constraint_slots⟩, complex_equality_nonneg hk, by nlinarith [complex_equality_le_one (s := s) hk]⟩, origin_mem_allowed_vertices _⟩
 
 theorem every_atom_product_le_sections (i : Fin s) :
-    (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))).everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k) := by
+    (stageGridConstraintJoin κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))).everyAtom (TaggedIndex ι κ φ s (vertexInputBound ι n s k) k) := by
   have h0 := complex_equality_nonneg (s := s) hk
   have h1 := complex_equality_le_one (s := s) hk
-  unfold product_le_sections
-  refine everyAtom_supList (q := TaggedIndex ι κ φ s (b_le_T2 ι n s k) k) _ ?_ _ ?_
+  unfold stageGridConstraintJoin
+  refine everyAtom_supList (q := TaggedIndex ι κ φ s (vertexInputBound ι n s k) k) _ ?_ _ ?_
   · exact ⟨(within_bounds_t_iff3 _ _ _ _).2 ⟨⟨_, unit_mem_cover i⟩, by linarith, by nlinarith⟩, grid_vertex_mem_allowed_vertices _ i _⟩
   · intro w hw
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact ⟨(within_bounds_t_iff3 _ _ _ _).2 ⟨⟨_, unit_mem_cover i⟩, by linarith, by nlinarith⟩, grid_vertex_mem_allowed_vertices _ i _⟩
 
 include hs hThreeLeSize2 in
-theorem every_atom_stage_rule_k2 (x : RuleParameters ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))))
-    (hP : P.everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k)) :
-    ((stageRule2 κ n x i P).K (.inl ())).everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k) := by
+theorem every_atom_stage_rule_k2 (x : RuleParameters ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))))
+    (hP : P.everyAtom (TaggedIndex ι κ φ s (vertexInputBound ι n s k) k)) :
+    ((stageRule2 κ n x i P).K (.inl ())).everyAtom (TaggedIndex ι κ φ s (vertexInputBound ι n s k) k) := by
   have h0 := complex_equality_nonneg (s := s) hk
   have h1 := complex_equality_le_one (s := s) hk
   have hg := rounded_gamma_bounds2 hk x i
@@ -359,7 +359,7 @@ theorem every_atom_stage_rule_k2 (x : RuleParameters ι φ s k) (i : Fin s) (P :
         nlinarith
 
 include hs hThreeLeSize2 in
-theorem every_atom_prefix_expression2 (x : RuleParameters ι φ s k) : ∀ j : ℕ, (stageExpression2 κ n x j).everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k)
+theorem every_atom_prefix_expression2 (x : RuleParameters ι φ s k) : ∀ j : ℕ, (stageExpression2 κ n x j).everyAtom (TaggedIndex ι κ φ s (vertexInputBound ι n s k) k)
   | 0 => every_atom_base_constraint2 hk hR
   | j + 1 => by
     rw [stageExpression_succ]
@@ -407,7 +407,7 @@ theorem tuple_rule_systems_well_formed : SizeAndRuleSystemWellFormed := by
   · intro r hr
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hr
     refine ⟨?_, StageExpressionBounds.every_atom_stage_rule_k2 hk hs hSqLeSz hThreeLeSize2 x i _ (StageExpressionBounds.every_atom_prefix_expression2 hk hs hSqLeSz hThreeLeSize2 x i), ?_⟩
-    · show Constraint.withinBounds (Size2.sz k) (Constraint.t (Sum.inr (Sum.inl i) : VertexInputIndex ι s (b_le_T2 ι n s k)) (stageSlots2 κ i) (errorThreshold2 k s))
+    · show Constraint.withinBounds (Size2.sz k) (Constraint.t (Sum.inr (Sum.inl i) : VertexInputIndex ι s (vertexInputBound ι n s k)) (stageSlots2 κ i) (errorThreshold2 k s))
       exact (StageExpressionBounds.within_bounds_t_iff3 _ _ _ _).2 ⟨⟨_, StageExpressionBounds.unit_mem_cover i⟩, StageExpressionBounds.complex_equality_nonneg hk,
         by nlinarith [StageExpressionBounds.complex_equality_le_one (s := s) hk]⟩
     · intro f hf

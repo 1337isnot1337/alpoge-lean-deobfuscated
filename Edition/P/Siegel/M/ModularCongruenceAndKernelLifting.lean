@@ -13,7 +13,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem exists_smul_of_congr_zero {D : ℕ} {B : MatrixFamily g ℤ} (h : CongruentMod D B 0) : ∃ B' : MatrixFamily g ℤ, B = (D : ℤ) • B' := by
   choose z hz using h
@@ -209,5 +209,5 @@ theorem inertia_of_inputs (hComp10 : GaloisInverseAndCommutantTransport) (c0 : A
     obtain ⟨Z, hDataZ⟩ := exists_diff_of_congr (matrix_congr_trans (matrix_congr_symm b) (matrix_congr_trans a (hBPrimeEq N hN)))
     exact ⟨Z, hDataZ ▸ hB'⟩
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

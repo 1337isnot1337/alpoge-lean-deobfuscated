@@ -151,11 +151,11 @@ theorem exists_weighted_L2_holomorphic_section {IsAdmissible17 : Set (Fin n → 
   obtain ⟨l, l1, hl⟩ := exists_exponent_separation C (V := volume (ball y r)) (V' := volume (ball y s)) measure_ball_lt_top.ne
     measure_ball_lt_top.ne (measure_ball_pos _ _ s0) (M := M * exp (-c)) (half_pos hKappaPos5) hbPos4
   have hLNonneg : (0 : ℝ) ≤ l := l.cast_nonneg
-  have f670928 : ∀ i : ℕ, (0 : ℝ) < 1 / ((i : ℝ) + 1) := fun i => by positivity
+  have hInvSuccPos : ∀ i : ℕ, (0 : ℝ) < 1 / ((i : ℝ) + 1) := fun i => by positivity
   have e1 : ∀ i : ℕ, 1 / ((i : ℝ) + 1) ≤ 1 := fun i => by
     rw [div_le_one (by positivity)]
     linarith [i.cast_nonneg (α := ℝ)]
-  choose h holomorphic hIntBound4 using fun i : ℕ => solve _ (f670928 i) l (by exact_mod_cast l1)
+  choose h holomorphic hIntBound4 using fun i : ℕ => solve _ (hInvSuccPos i) l (by exact_mod_cast l1)
   obtain ⟨R, hR⟩ : ∃ R, R = C * (ENNReal.ofReal (M * exp (-c) * exp (-(l * b))) * volume (ball y r)) := ⟨_, rfl⟩
   have hScheduleLeR := fun i U' t' s' => (hIntBound4 i U' t' s').trans (show _ ≤ R by
     rw [hR, ← setLIntegral_const]
@@ -182,7 +182,7 @@ theorem exists_weighted_L2_holomorphic_section {IsAdmissible17 : Set (Fin n → 
     have hLowerSpec := ((hS _ _ s').2.1 ξ hξ).2
     have x : exp (-(w ε (ξ, t' ξ) + l * L₀ ξ)) ≤ exp (l * A) * exp (-(w (1 / ((i : ℝ) + 1)) (ξ, t' ξ) + l * L ξ)) := by
       rw [← exp_add, exp_le_exp]
-      linarith [hMono28 _ (f670928 i) ε hε (ξ, t' ξ), mul_le_mul_of_nonneg_left (hL ξ).1 hLNonneg]
+      linarith [hMono28 _ (hInvSuccPos i) ε hε (ξ, t' ξ), mul_le_mul_of_nonneg_left (hL ξ).1 hLNonneg]
     have q := norm_sub_sq_le_two_mul (if t' ξ = t ξ then g ξ else 0) ((if t' ξ = t ξ then g ξ else 0) - h i (ξ, t' ξ))
     rw [sub_sub_cancel] at q
     have hScaledQ := mul_le_mul_of_nonneg_left q (mul_pos hLowerSpec (exp_pos (-(w ε (ξ, t' ξ) + l * L₀ ξ)))).le
@@ -235,7 +235,7 @@ theorem exists_weighted_L2_holomorphic_section {IsAdmissible17 : Set (Fin n → 
       refine mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right (hs ξ m).1.2 (exp_pos _).le).trans ?_) (sq_nonneg _)
       rw [mul_assoc, ← exp_add]
       refine mul_le_mul_of_nonneg_left (exp_le_exp.2 ?_) (pt ξ (hs ξ m).1.1).2.le
-      linarith [hMono28 _ (f670928 (σ i)) 1 (e1 _) (ξ, t ξ), mul_le_mul_of_nonneg_left (hs ξ m).2.2 hLNonneg]
+      linarith [hMono28 _ (hInvSuccPos (σ i)) 1 (e1 _) (ξ, t ξ), mul_le_mul_of_nonneg_left (hs ξ m).2.2 hLNonneg]
   · exact (hσ.tendsto_atTop.eventually ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).eventually
       (ge_mem_nhds hε))).mono fun i m => up _ ε m U' t' s'
 

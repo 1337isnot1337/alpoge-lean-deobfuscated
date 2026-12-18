@@ -7,9 +7,9 @@ level2 combines two assertions valid at all positive multiples of their
 respective levels. Taking the product of the levels and then passing to
 3M lets the model and the compatible arithmetic group Γ₀ work together.
 
-The set up W consists of the points of B.X r whose theta coordinates are
-proportional to those of some embedded point of W. Here Orthogonal2 means
-proportional. Taking the preimage inside the Hermitian domain recovers
+The set up W consists of points of B.X r whose theta coordinates differ
+from those of an embedded point of W by a nonzero scalar. Taking the
+preimage of this set inside the Hermitian domain recovers
 each closed W from up W. Conversely, for a closed subset of the image
 of the whole domain under up, taking this preimage and applying up again
 recovers the given subset.
@@ -31,8 +31,8 @@ open MixedDatum hiding up
 open Siegel2.F (coordForm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem level2 {P Q : ℕ → Prop} (h : Siegel2.FrobeniusData P) (k : Siegel2.FrobeniusData Q) :
-    Siegel2.FrobeniusData fun M => P M ∧ Q M :=
+theorem level2 {P Q : ℕ → Prop} (h : Siegel2.EventuallyOnPositiveMultiples P) (k : Siegel2.EventuallyOnPositiveMultiples Q) :
+    Siegel2.EventuallyOnPositiveMultiples fun M => P M ∧ Q M :=
   let ⟨a, a0, h⟩ := h; let ⟨b, hbPos, k⟩ := k
   ⟨a * b, mul_pos a0 hbPos,
     fun M m d => ⟨h M m (dvd_of_mul_right_dvd d), k M m (dvd_of_mul_left_dvd d)⟩⟩
@@ -72,7 +72,7 @@ theorem intStep (n1 : Siegel2.F.hNPos4)
   have no := (modelDimension _ _ _ _ _ hModel).1
   have m : ∀ μ ∈ hermitianDomain2 D μ₀, e.σ μ ∈ B.X r := fun μ u => ((e.pt μ _).1 ⟨u, rfl⟩).1
   have hProportionalIff : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀,
-      Siegel2.Orthogonal2 (θ (e.σ μ)) (θ (e.σ μ')) ↔ Eqv D Γ₀ μ μ' := fun μ u μ' v =>
+      Siegel2.NonzeroScalarProportional (θ (e.σ μ)) (θ (e.σ μ')) ↔ Eqv D Γ₀ μ μ' := fun μ u μ' v =>
     (par _ (m μ u) _ (m μ' v)).trans (gp.2.2 μ u μ' v).2
   have hDomainClosed : ∀ 𝓕, Siegel2.F.Closed2 (hermitianDomain2 D μ₀) 𝓕 (hermitianDomain2 D μ₀) :=
     fun _ => ⟨∅, empty_subset _, by simp⟩
@@ -91,8 +91,8 @@ theorem intStep (n1 : Siegel2.F.hNPos4)
   have hUpMono : ∀ {W W'}, W ⊆ W' → up (B.X r) θ e.σ W ⊆ up (B.X r) θ e.σ W' :=
     fun s T ⟨t, x, u, q⟩ => ⟨t, x, s u, q⟩
   have hUpEq : ∀ U, IsLieStableSubspace D U → ∀ μ ∈ domain2 D μ₀ U,
-      up (B.X r) θ e.σ (domain2 D μ₀ U) = relfinrank_bounds_of_orbit_card (3 * M)
-        (scheme_bound_of_auxiliary_inputs (e.hLabelCoord U) (e.σ μ)) := fun U u μ v => by
+      up (B.X r) θ e.σ (domain2 D μ₀ U) = levelOrbit (3 * M)
+        (pairedLocus (e.hLabelCoord U) (e.σ μ)) := fun U u μ v => by
     obtain ⟨hAdmissible, hContainsRequiredSubspace, hLocusImage⟩ := d3 U u.1 μ v
     have c := (schemeSpec.sub _ ⟨_, _, hAdmissible, hContainsRequiredSubspace u.2, rfl⟩).1.1
     refine Subset.antisymm (ul (fun _ x => x.1) c
@@ -115,7 +115,7 @@ theorem intStep (n1 : Siegel2.F.hNPos4)
       {x ∈ hermitianDomain2 D μ₀ | e.σ x ∈ up (B.X r) θ e.σ W} = W := fun W c =>
     Set.ext fun x => ⟨fun h => (mu c h.1).1 h.2,
       fun h => ⟨closed_subset_ambient c h, (mu c (closed_subset_ambient c h)).2 h⟩⟩
-  have := @left_independent_input_proof
+  have := @countable_rat_submodule
   have : Countable (Siegel2.MatrixFamily (g + r) ℚ) := inferInstanceAs (Countable (_ → _ → ℚ))
   have : Countable (Siegel2.Lie (g + r)) :=
     (Function.Surjective.countable (f := fun s : Finset (Siegel2.MatrixFamily (g + r) ℚ) =>
@@ -127,7 +127,7 @@ theorem intStep (n1 : Siegel2.F.hNPos4)
     (Siegel4.FiniteIndexZilberPink.exists_local_minimal_denominator
       (SpecialSet2 := SpecialSet2 (3 * M) 𝔲) (fun V v 𝒵 => gen V 𝒵 v)
       ((countable_range fun l : B.L r =>
-        relfinrank_bounds_of_orbit_card (3 * M) {z | IsAdmissibleExtension l z}).mono (by
+        levelOrbit (3 * M) {z | IsAdmissibleExtension l z}).mono (by
       rintro _ ⟨l, x, h, -, rfl⟩; exact ⟨l, congrArg _ (Set.ext ((hLocusProperties l x).1 h).2).symm⟩))
       (fun S h => (schemeSpec.sub S h).1) fun x u => ⟨_, schemeSpec.least x u⟩)
     ⟨⊤, hTop.1, le_top, ⟨_, m0⟩, by rw [hTopLocusEqDomain, hl _ (hDomainClosed _)]⟩

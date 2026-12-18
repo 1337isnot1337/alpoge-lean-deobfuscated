@@ -40,7 +40,7 @@ theorem split_node_family_compat : ∃ c : ℕ, ∀ (w : ZeroEstimates.Setup2) (
     Q q' _ _ hQ hQAux23 hq' J₁ family8
   let J : ∀ i α, w.VanishingWeights sc Q (tripleGridProfile g f r m k i α) :=
     @Fin.cons 2 (fun i => ∀ α, w.VanishingWeights sc Q (tripleGridProfile g f r m k i α)) family8 (fun _ => J₁)
-  have hTransferEq : splitNodeFamily r k m J₁ family8 q' ϖ R = StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i =>
+  have hTransferEq : splitNodeFamily r k m J₁ family8 q' ϖ R = StructuralData.smul 3 (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun i =>
       StructuralData.smul (nodeWeight (nodeChoices i)) (GradedFlag.pushNodeFamily (fun _ : Unit × Fin (r + 1) => q') (nodeChoices i) 0
         (GradedFlag.weightedStackFamily (Q := fun _ => Q) 0 (J i)))) := by
     unfold splitNodeFamily combineNodes

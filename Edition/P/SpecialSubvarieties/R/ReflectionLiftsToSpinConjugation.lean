@@ -80,7 +80,7 @@ theorem induction_on_reflections [Fintype ι] (hB : ∀ v w, B v w = B w v) (e :
         exact h2 (by linarith)
     · exact key f hf h h0
 
-theorem exists_power_series_correction {g : ℕ} (c : V →ₗ[ℚ] MatrixFamily g ℚ) (h1 : ∀ v, IsInfinitesimallySymplectic (c v))
+theorem exists_symplectic_similitude_lift_reflection_comp {g : ℕ} (c : V →ₗ[ℚ] MatrixFamily g ℚ) (h1 : ∀ v, IsInfinitesimallySymplectic (c v))
     (h2 : ∀ v w, c v * c w + c w * c v = (-2 * B v w) • 1) (u : V) (f : V →ₗ[ℚ] V) (hu : B u u ≠ 0)
     (h : ∃ (x : MatrixFamily g ℚ) (ε ν : ℚ), ν ≠ 0 ∧ xᵀ * J (Fin g) ℚ * x = ν • J (Fin g) ℚ ∧ (ε = 1 ∨ ε = -1) ∧
       ∀ v, x * c v = ε • c (f v) * x) :
@@ -199,7 +199,7 @@ theorem isometryLifting_of_thetaAlgebraicity (alg : ThetaAlgebraicityFromTorsion
     (fun f => ∃ (x : MatrixFamily g ℚ) (ε ν : ℚ), ν ≠ 0 ∧ xᵀ * J (Fin g) ℚ * x = ν • J (Fin g) ℚ ∧ (ε = 1 ∨ ε = -1) ∧
       ∀ v, x * K.coordinateMap ℚ v = ε • K.coordinateMap ℚ (f v) * x)
     ⟨1, 1, 1, one_ne_zero, by simp, Or.inl rfl, fun v => by simp⟩
-    (exists_power_series_correction _ (K.coordinateMap ℚ) h1 fun v w => by rw [toLinearMap₂'_apply']; exact h3 v w)
+    (exists_symplectic_similitude_lift_reflection_comp _ (K.coordinateMap ℚ) h1 fun v w => by rw [toLinearMap₂'_apply']; exact h3 v w)
     (castMatrix ℚ h.1).mulVecLin (fun v w => by
       have := congrArg (castMatrix ℚ) hh
       rw [intCastMatrix_mul2, intCastMatrix_mul2] at this

@@ -10,7 +10,7 @@ import P.Vojta.W.WittUnitRescalingByGeometricSeries
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 

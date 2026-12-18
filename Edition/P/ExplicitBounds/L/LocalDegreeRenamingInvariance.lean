@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that simultaneous finite renaming preserves local heights, adjusted degrees, the
-local vector pairing and the weighted sum of shifted relations.
+Proves renaming_invariance and shifted_relation_invariance via Closed2 equivariance for
+localHeight, localBoxDefect, shiftedRelation and generated or finite-basic degrees.
 -/
 
 import P.ExplicitBounds.L.LocalDegreeEstimateStatements
@@ -22,7 +22,7 @@ private theorem height_at_action_eq {S n : T.Sub Unit} (hS : S ∈ T.C Unit) (hn
   congr 1
   funext φ
   simp only [SubmoduleModel.Sub.pow_unit]
-  have hp := T.tensorPow_mem (-φ) _ hS
+  have hp := T.scale_mem (-φ) _ hS
   have hi := (T.C Unit).inf_mem hn hp
   rw [← a.scale2 g (-φ) S hS, ← a.inf2 g hn hp, a.rel g _ hi _ hS, a.rel g _ hS _ hi]
 
@@ -31,7 +31,7 @@ private theorem finset_sup_action_and_mem {α : Type} (s : Finset α) (f : α �
     s.sup (fun i => a.app g (f i)) = a.app g (s.sup f) ∧ s.sup f ∈ T.C Unit := by
   classical
   induction s using Finset.induction_on with
-  | empty => exact ⟨(a.map_const_bot g).symm, T.bot_mem' Unit⟩
+  | empty => exact ⟨(a.action_app_bot g).symm, T.bot_mem' Unit⟩
   | insert i s _ ih =>
     rw [Finset.sup_insert, Finset.sup_insert, ih.1, a.sup g _ (hf i) _ ih.2]
     exact ⟨rfl, (T.C Unit).sup_mem (hf i) ih.2⟩
@@ -39,11 +39,11 @@ private theorem finset_sup_action_and_mem {α : Type} (s : Finset α) (f : α �
 private theorem join_shifted_unit_action (φ : ℝ) {S : T.Sub Unit} (hS : S ∈ T.C Unit) :
     T.joinShiftedUnit φ (a.app g S) = a.app g (T.joinShiftedUnit φ S) := by
   unfold Closed2.joinShiftedUnit
-  rw [a.sup g _ hS _ (T.tensorPow_mem _ _ Closed2.base_pow_mem_closed), a.app_tensorPow_base]
+  rw [a.sup g _ hS _ (T.scale_mem _ _ Closed2.base_pow_mem_closed), a.app_scale_base_pow]
 
 end Action2
 
-private theorem frobenius_lift_mem_cone (A : ArithmeticModel) (q : Nat.Primes) (S : A.M.Sub Unit) :
+private theorem placeImage_mem_closed (A : ArithmeticModel) (q : Nat.Primes) (S : A.M.Sub Unit) :
     A.placeImage q S ∈ (A.pl q).T.C Unit :=
   (A.pure2 q S).1.1
 
@@ -51,36 +51,36 @@ private theorem local_height_rename (A : ArithmeticModel) (q : Nat.Primes) (g : 
     (S : A.M.Sub Unit) : A.localHeight q (renameSubobject A g S) (g • n) = A.localHeight q S n := by
   unfold ArithmeticModel.localHeight renameSubobject
   rw [← A.actionCompat q g Unit S]
-  exact height_at_action_eq (A.localAction q) g (frobenius_lift_mem_cone A q S) ((A.pl q).T.closure3 Unit n.pt.2)
+  exact height_at_action_eq (A.localAction q) g (placeImage_mem_closed A q S) ((A.pl q).T.lattice_le_closed Unit n.pt.2)
 
-private theorem map_vector_rename (A : ArithmeticModel) (q : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (y z : A.M.F) :
-    A.mapVector q (A.toEquivariantModel.modularAction g y) (A.toEquivariantModel.modularAction g z) = A.mapVector q y z := by
-  unfold ArithmeticModel.mapVector
+private theorem local_box_defect_rename (A : ArithmeticModel) (q : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (y z : A.M.F) :
+    A.localBoxDefect q (A.toEquivariantModel.actOn g y) (A.toEquivariantModel.actOn g z) = A.localBoxDefect q y z := by
+  unfold ArithmeticModel.localBoxDefect
   congr 1
   funext c
   refine congrArg ENNReal.toReal (iInf_congr fun s => ?_)
   rw [← A.toEquivariantModel.actOn_add]
   simp only [EquivariantModel.actOn_step, ← map_inf, ← A.actionCompat q g Unit]
   have h := finset_sup_action_and_mem (A.localAction q) g s (fun a => A.placeImage q (y.step a ⊓ z.step (c - a)))
-    fun _ => frobenius_lift_mem_cone A q _
-  rw [h.1, (A.localAction q).rel g _ (frobenius_lift_mem_cone A q _) _ h.2]
+    fun _ => placeImage_mem_closed A q _
+  rw [h.1, (A.localAction q).rel g _ (placeImage_mem_closed A q _) _ h.2]
 
 theorem renaming_invariance : RenamingInvariance2 := by
   intro A d q g n
-  refine ⟨local_height_rename A q g n, fun S hS => ?_, fun y hy => ?_, map_vector_rename A q g⟩
+  refine ⟨local_height_rename A q g n, fun S hS => ?_, fun y hy => ?_, local_box_defect_rename A q g⟩
   · rw [adjustedDegree3, adjustedDegree3, local_height_rename, renameSubobject, d.act g S hS]
-  · rw [adjustedFiltrationDegree, adjustedFiltrationDegree, d.D_modularAction g hy, (A.placeData_actOn q g y y n).2]
+  · rw [adjustedFiltrationDegree, adjustedFiltrationDegree, d.D_actOn g hy, (A.placeData_actOn q g y y n).2]
 
 private theorem local_shifted_relation_rename (A : ArithmeticModel) (ℓ : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (φ : ℝ)
     (U U' : A.M.Sub Unit) :
     LocalRelations.localShiftedRel ℓ φ (renameSubobject A g U) (renameSubobject A g U') =
       LocalRelations.localShiftedRel ℓ φ U U' := by
-  have hU' := frobenius_lift_mem_cone A ℓ U'
+  have hU' := placeImage_mem_closed A ℓ U'
   have hW : (A.pl ℓ).T.joinShiftedUnit φ (A.placeImage ℓ U') ∈ (A.pl ℓ).T.C Unit :=
-    ((A.pl ℓ).T.C Unit).sup_mem hU' ((A.pl ℓ).T.tensorPow_mem _ _ Closed2.base_pow_mem_closed)
+    ((A.pl ℓ).T.C Unit).sup_mem hU' ((A.pl ℓ).T.scale_mem _ _ Closed2.base_pow_mem_closed)
   unfold LocalRelations.localShiftedRel renameSubobject
   rw [← A.actionCompat ℓ g Unit U, ← A.actionCompat ℓ g Unit U', join_shifted_unit_action (A.localAction ℓ) g φ hU',
-    (A.localAction ℓ).rel g _ (frobenius_lift_mem_cone A ℓ U) _ hW]
+    (A.localAction ℓ).rel g _ (placeImage_mem_closed A ℓ U) _ hW]
 
 theorem shifted_relation_invariance : ShiftedRelationInvariance := fun A g m φ U U' =>
   Finset.sum_congr rfl fun ℓ _ => by rw [local_shifted_relation_rename]

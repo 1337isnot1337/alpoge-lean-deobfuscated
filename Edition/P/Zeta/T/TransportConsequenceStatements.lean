@@ -18,7 +18,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 
 def FrameLinearityOfTransport : Prop := ControlledLimitLaws → ForAdmissibleFrameCombinations fun _ ξ _ => frameTransport ξ → FrameWeightAdditivity ξ ∧ FrameWeightHomogeneity ξ

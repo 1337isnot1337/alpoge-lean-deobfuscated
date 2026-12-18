@@ -139,7 +139,7 @@ theorem top [Fintype κ] (l : κ → Polynomial R) (c : κ → k) (h : ∀ i, (l
     exact congrArg _ (m d _).2
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((m d _).1.trans_lt (lt_of_le_of_ne (le_totalDegree u) e)), mul_zero]
 variable [CharZero k] [Nontrivial R]
-theorem exists_power_series_correction {r : ℕ} (x : Fin (r + 1) → R) (h : ¬ AlgebraicIndependent k x) : ∃ c : Fin (r + 1) → ℤ,
+theorem exists_int_linear_comb_isIntegral {r : ℕ} (x : Fin (r + 1) → R) (h : ¬ AlgebraicIndependent k x) : ∃ c : Fin (r + 1) → ℤ,
     ∀ i, IsIntegral (adjoin k (range fun i : Fin r => c 0 • x i.succ - c i.succ • x 0)) (x i) := by
   obtain ⟨f, f1, hfNeZero⟩ : ∃ f : MvPolynomial _ k, aeval x f = 0 ∧ f ≠ 0 :=
     by_contra fun n => h (algebraicIndependent_iff.2 fun f u => by_contra fun v => n ⟨f, u, v⟩)
@@ -177,7 +177,7 @@ theorem exists_bounded_linear_normalization [Fintype κ] (z : κ → R) : ∃ (r
   | succ r ih =>
     by_cases h : AlgebraicIndependent k x
     · exact ⟨_, x, a, h, b⟩
-    obtain ⟨c, hc⟩ := exists_power_series_correction x h
+    obtain ⟨c, hc⟩ := exists_int_linear_comb_isIntegral x h
     exact ih _ (fun i => sub_mem (Submodule.smul_mem _ _ (a _)) (Submodule.smul_mem _ _ (a _))) fun i => isIntegral_trans2
       (fun _ u => adjoin_le (S := (integralClosure _ R).restrictScalars k) (range_subset_iff.2 hc) u) (b i)
 

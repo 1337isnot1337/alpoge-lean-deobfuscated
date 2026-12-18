@@ -30,7 +30,7 @@ theorem span_fromCols (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) (U : ι �
   rfl
 
 theorem span_one [DecidableEq κ] (K : κ → M.Sub Unit) :
-    span2 (1 : Matrix κ κ ℚ) K = importedIteratedJumpAckermannBound (1 : Matrix κ κ ℚ) K := by
+    span2 (1 : Matrix κ κ ℚ) K = matrixPreimage (1 : Matrix κ κ ℚ) K := by
   refine le_antisymm (Finset.sup_le fun i _ => Finset.le_inf fun k _ => ?_) ?_
   · rintro _ ⟨x, hx, rfl⟩
     change (fun _ => ∑ m, (1 : Matrix κ κ ℚ) k m • ∑ u, (1 : Matrix κ κ ℚ) m i • x u) ∈ (K k).1
@@ -47,8 +47,8 @@ theorem span_one [DecidableEq κ] (K : κ → M.Sub Unit) :
     simp [Matrix.sum_apply, mul_apply, one_apply]
 
 theorem comap_row_preimage (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ) (K : κ → M.Sub Unit) :
-    (importedIteratedJumpAckermannBound p K).comap2 q = importedIteratedJumpAckermannBound (p * q) K := by
-  unfold importedIteratedJumpAckermannBound
+    (matrixPreimage p K).comap2 q = matrixPreimage (p * q) K := by
+  unfold matrixPreimage
   rw [Finset.apply_inf_eq_inf_comp (Sub.comap2 q) (Sub.comap_inf2 q) (Sub.comap_top2 q)]
   refine Finset.inf_congr rfl fun i _ => ?_
   exact Sub.comap_comap2 _ q (K i)
@@ -60,8 +60,8 @@ theorem hom_column_image (φ : M.Hom N) (q : Matrix μ ι ℚ) (U : ι → M.Sub
   exact Finset.sup_congr rfl fun i _ => φ.mapComm _ _
 
 theorem hom_apply_row_constraints (φ : M.Hom N) (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) :
-    φ.app μ (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound p (φ.app Unit ∘ K) := by
-  unfold importedIteratedJumpAckermannBound
+    φ.app μ (matrixPreimage p K) = matrixPreimage p (φ.app Unit ∘ K) := by
+  unfold matrixPreimage
   rw [map_finset_inf]
   exact Finset.inf_congr rfl fun i _ => φ.comapComm _ _
 

@@ -12,7 +12,7 @@ import P.Auxiliary.C.CATZeroGeodesicInterpolationPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace BusemannDistance
 theorem centered_box_add {L : Type*} [CompleteValuedLattice L] (u w : Filtration2 L) : (u ⊞₂ w).center2 = u.center2 ⊞₂ w.center2 := by

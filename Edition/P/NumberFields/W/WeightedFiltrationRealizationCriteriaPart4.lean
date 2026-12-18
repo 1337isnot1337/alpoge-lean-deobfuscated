@@ -10,7 +10,7 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposurePart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.E.InfiniteDepthScaling (hasNormalizedWeights)
@@ -23,10 +23,10 @@ def reductionStabilizerLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι
   ∀ {α : Type} (U : α → LocalSubmoduleFamily K dep) (x : LatticeExpression α), (∀ i, IsStabilizerInvariant (U i)) → IsStabilizerInvariant (K := K) (dep := dep) fun P E => x.eval fun i => U i P E
 def weightedDegreeLowerBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0) (y : A.M.F), 0 < N → (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
-  K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) ((N : ℝ≥0) • G.wt dep s t) y (N * K.invLogPow 50) 10 (K.Q ^ 10) →
+  K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) ((N : ℝ≥0) • G.wt dep s t) y (N * K.invLogPow 50) 10 (K.Q ^ 10) →
   N * (K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) - 3 * K.invLogPow 9 * K.lam * K.J) ≤ A.D y
 def existsStepWithValueLowerBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
-  (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ (w : IsPlaneNorm dep × Fin n → ℝ≥0) (x : A.M.F) (b : ℝ), K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) w x (K.invLogPow 60) 100 1 →
+  (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ (w : IsPlaneNorm dep × Fin n → ℝ≥0) (x : A.M.F) (b : ℝ), K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) w x (K.invLogPow 60) 100 1 →
   norm2 x.center2 ≤ K.Q * K.lam → A.localFiltrationValue a.q a.Λ x ≤ 2 * K.invLogPow 9 * K.lam * K.J →
   ∃ l : ℤ, b ≤ l ∧ l ≤ b + 2 * K.invLogPow 4 ∧ -(K.invLogPow 4 * K.J) ≤ A.constrainedValue a.q a.Λ (x.step l)
 def frameEvaluationExistence : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}

@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.E.Estimates31 Siegel2.FrobeniusProjectiveFiltration
 open Top (CoordDual boundedSubspaceWithPrime)
-variable {D D' D'' : Datum2} {U V W Z : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {N N' : ℕ} {t : Vec2 D.n ℤ}
+variable {D D' D'' : Datum2} {U V W Z : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {N N' : ℕ} {t : Vec2 D.n ℤ}
 
 theorem exists_uniform_bound_of_finite {ι : Type} {s : Set ι} (h : s.Finite) {P : ι → ℕ → Prop} (k : ∀ a ∈ s, ∃ c, P a c) : ∃ c, ∀ a ∈ s, ∃ c' ≤ c, P a c' := by
   choose! f hf using k
@@ -91,7 +91,7 @@ theorem exists_regular_integral_element (h : x ∈ D.X) {X : ℕ} (s : SpannedBy
     exact_mod_cast Nat.mul_le_mul_right _ (first_index_card_le_two_pow_T.fintype_card_le_finrank.trans_eq (by simp))
 theorem exists_bounded_framework_point (smul_of_isIntegral : QuadraticProjectionBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (scaleChain : BlockStatementFamily) (p0 : DominatingRationalVectorExists) (t1 : HeightSizeComparisons) (D : Datum2) (P : IntGL D.n) {c : ℝ} (hc : 0 < c) :
     ∃ k : ℕ, ∀ y U W (B : ℕ), 2 ≤ B → D.IntegralChangeOfBasis P c y → y ∈ project2 W → CoordDual D W → U ≤ W → IsMinimalFlat D U y → (∃ N ≤ B, D.PrimePowerOrbitLocalSpec (toFamily2 D U) N) →
-      (∃ N ≤ B, D.PrimePowerOrbitLocalSpec W N) → ∃ t x, x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y ∧ x ∈ project2 W ∧ FrameworkConditions D x U t (B ^ k) ∧ |LinearGroup.bounded_generated_field_properties D t t| ≤ (B ^ k : ℕ) := by
+      (∃ N ≤ B, D.PrimePowerOrbitLocalSpec W N) → ∃ t x, x ∈ D.subspaceSlice (D.lieCenter U) y ∧ x ∈ project2 W ∧ FrameworkConditions D x U t (B ^ k) ∧ |LinearGroup.bounded_generated_field_properties D t t| ≤ (B ^ k : ℕ) := by
   obtain ⟨C, hC⟩ := EffectiveHeightBounds4.exists_cell_projection_bound smul_of_isIntegral P hc
   obtain ⟨a, scaleChain⟩ := scaleChain D
   obtain ⟨t₀, p0⟩ := p0 D
@@ -120,7 +120,7 @@ theorem exists_bounded_framework_point (smul_of_isIntegral : QuadraticProjection
   have h1 : ∀ a ∈ D.lieCenter (.span ℚ {matrixCentralizer (v *ᵥ t₀)}) ⊓ (D.lieCenter U ⊓ W), IsKilledByAd D x a := fun a u => hXSpec.2 a u.2 (CoordinateAgreement.mem_centralizer_span_singleton_iff.1 u.1)
   obtain ⟨t, g1, g2, hTSpec⟩ := exists_regular_integral_element x1.1 (s2 hSpanBound (HeightBoundedSubspaces.mono hDimBound (le_add_self.trans (b2 B b)))) h1
   replace g1 : ∀ i, |t i| ≤ (B ^ c₃ : ℕ) := fun i => (g1 i).trans (Int.ofNat_le.2 (first_index_card_le_two_pow_T B b))
-  have hXMem : x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y := ⟨x1.1, (realSpan_inf.le x1.2).1⟩
+  have hXMem : x ∈ D.subspaceSlice (D.lieCenter U) y := ⟨x1.1, (realSpan_inf.le x1.2).1⟩
   have hXInW : x ∈ project2 W := sub_add_cancel x y ▸ add_mem (realSpan_inf.le x1.2).2 m
   have hCentral := DomainOrbitGeometry.mem_real_kernel_of_operator (h1 _ g2)
   have al : ∀ {a b : Vec2 D.n ℚ}, ad D.L ℚ a *ᵥ b = 0 → ad D.L ℚ b *ᵥ a = 0 := fun h => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 h)

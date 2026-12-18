@@ -131,8 +131,8 @@ theorem finset_inf2 {J : Type} (s : Finset J) {S : J → W.N.Sub ι} {S' : J →
   | empty => exact L.top ι
   | insert j s _ ih => rw [Finset.inf_insert, Finset.inf_insert]; exact (h j).inf2 ih
 
-theorem importedIteratedJumpAckermannBound (p : Matrix κ μ ℚ) {K : κ → W.N.Sub Unit} {K' : κ → W'.N.Sub Unit}
-    (h : ∀ k, MutuallyComparable k₀ W W' Unit (K k) (K' k)) : MutuallyComparable k₀ W W' μ (importedIteratedJumpAckermannBound p K) (importedIteratedJumpAckermannBound p K') :=
+theorem mutuallyComparable_matrixComapInf (p : Matrix κ μ ℚ) {K : κ → W.N.Sub Unit} {K' : κ → W'.N.Sub Unit}
+    (h : ∀ k, MutuallyComparable k₀ W W' Unit (K k) (K' k)) : MutuallyComparable k₀ W W' μ (matrixComapInf p K) (matrixComapInf p K') :=
   L.finset_inf2 _ fun k => L.comap2 _ (h k)
 
 theorem vectorTimesRow {S S' T T'} (hS : MutuallyComparable k₀ W W' ι S S') (hT : MutuallyComparable k₀ W W' κ T T') :
@@ -146,7 +146,7 @@ theorem mass_eq {S S'} (h : MutuallyComparable k₀ W W' ι S S') : FiniteRankMo
 theorem exists_generated_comparable {𝒰 : Set (W.N.Sub Unit)} {Q : W'.N.Sub Unit → Prop} (ht : Q ⊤) (hb : Q ⊥)
     (h𝒰 : ∀ U ∈ 𝒰, ∃ U', MutuallyComparable k₀ W W' Unit U U' ∧ Q U') {S : W.N.Sub ι} (hS : BasicGenerated 𝒰 ι S) :
     ∃ S', MutuallyComparable k₀ W W' ι S S' ∧ ∃ (κ : Type) (_ : Fintype κ) (U' : κ → W'.N.Sub Unit),
-      (∀ k, Q (U' k)) ∧ ((∃ q, S' = PlanarValuation.span2 q U') ∨ ∃ p, S' = PlanarValuation.importedIteratedJumpAckermannBound p U') := by
+      (∀ k, Q (U' k)) ∧ ((∃ q, S' = PlanarValuation.span2 q U') ∨ ∃ p, S' = PlanarValuation.matrixComapInf p U') := by
   obtain ⟨κ, _, U, hU, hS⟩ := basic_generated_sum_or_preimage hS
   have hExistsRelatedU : ∀ k, ∃ U', MutuallyComparable k₀ W W' Unit (U k) U' ∧ Q U' := fun k => by
     rcases hU k with h | h | h
@@ -154,7 +154,7 @@ theorem exists_generated_comparable {𝒰 : Set (W.N.Sub Unit)} {Q : W'.N.Sub Un
   choose U' hU' hQ using hExistsRelatedU
   rcases hS with ⟨q, rfl⟩ | ⟨p, rfl⟩
   exacts [⟨_, L.span2 q hU', κ, _, U', hQ, .inl ⟨q, rfl⟩⟩,
-    ⟨_, L.importedIteratedJumpAckermannBound p hU', κ, _, U', hQ, .inr ⟨p, rfl⟩⟩]
+    ⟨_, L.mutuallyComparable_matrixComapInf p hU', κ, _, U', hQ, .inr ⟨p, rfl⟩⟩]
 end SharedIntervalData
 
 theorem K_le_cut_out_le_sup (ρ : RankRealization r) (k₀ : Tag R) (γ : ℝ → C) (c b : ℝ) :

@@ -9,7 +9,7 @@ import P.PureShimura.A.ArithmeticGroupCellStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open E (ComplexSubfield IsMinimalFlat)
 open GeometricPointStabilizers (AllIntegral DiagonalTorsion ExplicitAbc respectsWeights HasIntegralScaling IsAnalyticallyIrreducible)
@@ -407,4 +407,4 @@ theorem conductor_bound_of_inputs2 (hPolyClosure : polynomialClosureProperties) 
         exact Nat.mul_le_mul (Nat.pow_le_pow_right hq (Nat.le_add_right _ _))
           (Nat.pow_le_pow_right hG (by rw [Nat.mul_comm T']; exact Nat.le_add_left _ _))
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

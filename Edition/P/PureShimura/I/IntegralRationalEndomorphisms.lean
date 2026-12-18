@@ -16,8 +16,8 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.bigN
 open Matrix Metric Polynomial PureShimura2.L
 open PureShimura2.Transfer4 (queryKey Lower2)
-open PureShimura2.hPowDiv2 (hMem8)
-variable {D : Datum2} {V : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} {N N' : ℕ} {α α' : SquareMatrix D.n ℚ}
+open PureShimura2.SubdataAndModularForms (hMem8)
+variable {D : Datum2} {V : RationalSubspace D.n} {y : Vec2 D.n ℝ} {N N' : ℕ} {α α' : SquareMatrix D.n ℚ}
 
 theorem intCast_mul3 {n : ℕ} (A B : SquareMatrix n ℤ) : queryKey (A * B) = queryKey A * queryKey B := Matrix.map_mul (f := Int.castRingHom ℚ)
 theorem complexMatrix_mul (α β : SquareMatrix D.n ℚ) : hMem8 (α * β) = hMem8 α * hMem8 β := Matrix.map_mul (f := Rat.castHom ℂ)

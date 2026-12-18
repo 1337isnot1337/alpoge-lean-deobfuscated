@@ -49,14 +49,14 @@ theorem le_exp_increment {η : ℝ} (hη : 0 ≤ η) {k : ℤ} (hk : 0 ≤ k) :
   nlinarith
 
 theorem wt_indicator_eq_sum (g : ℤ → ℕ) (η : ℝ) {m : ℕ} (hg : ∀ k, g k ≤ m) (k₀ k₁ : ℤ) :
-    WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate g) η m k₀ k₁ =
+    WeightSystem.wt (WeightSystem.indicatorBelow g) η m k₀ k₁ =
       ∑ k ∈ Finset.Ico k₀ k₁, (g k : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η)) := by
   unfold WeightSystem.wt
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [← Finset.sum_mul]
   congr 1
-  unfold WeightSystem.exists_weights_halve_of_truncate
+  unfold WeightSystem.indicatorBelow
   simp only [apply_ite (fun x : ℝ≥0 => (x : ℝ)), NNReal.coe_one, NNReal.coe_zero]
   rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul, mul_one]
   have : (Finset.range m).filter (fun j => j < g k) = Finset.range (g k) := by
@@ -64,17 +64,17 @@ theorem wt_indicator_eq_sum (g : ℤ → ℕ) (η : ℝ) {m : ℕ} (hg : ∀ k, 
   rw [this, Finset.card_range]
 
 theorem wt_indicator_mono {g₁ g₂ : ℤ → ℕ} (h12 : ∀ k, g₁ k ≤ g₂ k) {η : ℝ} (hη : 0 ≤ η) (m : ℕ)
-    (k₀ k₁ : ℤ) : WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate g₁) η m k₀ k₁ ≤ WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate g₂) η m k₀ k₁ := by
+    (k₀ k₁ : ℤ) : WeightSystem.wt (WeightSystem.indicatorBelow g₁) η m k₀ k₁ ≤ WeightSystem.wt (WeightSystem.indicatorBelow g₂) η m k₀ k₁ := by
   unfold WeightSystem.wt
   refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun k _ => ?_
   refine mul_le_mul_of_nonneg_right ?_ (sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith)))
-  unfold WeightSystem.exists_weights_halve_of_truncate
+  unfold WeightSystem.indicatorBelow
   have := h12 k
   split_ifs with h1 h2 <;> first | (exfalso; omega) | simp
 
 theorem wt_indicator_zero (η : ℝ) (m : ℕ) (k₀ k₁ : ℤ) :
-    WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun _ => 0) η m k₀ k₁ = 0 := by
-  unfold WeightSystem.wt WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.wt (WeightSystem.indicatorBelow fun _ => 0) η m k₀ k₁ = 0 := by
+  unfold WeightSystem.wt WeightSystem.indicatorBelow
   simp
 
 private theorem exp_step_bounds {η : ℝ} (hη : 0 < η) (k : ℤ) :
@@ -83,7 +83,7 @@ private theorem exp_step_bounds {η : ℝ} (hη : 0 < η) (k : ℤ) :
   exact ⟨Real.exp_lt_exp.mpr (by linarith), le_rfl⟩
 
 theorem fullSliceCount_le (g : ℤ → ℕ) {η : ℝ} (hη : 0 < η) (m : ℕ) (k : ℤ) :
-    fullSliceCount (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) 1 η) 1 η m k ≤ g k := by
+    fullSliceCount (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) 1 η) 1 η m k ≤ g k := by
   classical
   unfold fullSliceCount
   refine (Finset.card_le_card fun j hj => ?_).trans (Finset.card_range (g k)).le
@@ -95,7 +95,7 @@ theorem fullSliceCount_le (g : ℤ → ℕ) {η : ℝ} (hη : 0 < η) (m : ℕ) 
     rw [this, Int.ceil_intCast]; ring
   unfold WeightSystem.toBoundedStep at h1
   rw [if_pos (Real.exp_pos _), hc] at h1
-  unfold WeightSystem.exists_weights_halve_of_truncate at h1
+  unfold WeightSystem.indicatorBelow at h1
   rw [Finset.mem_range]
   by_contra hlt
   rw [if_neg hlt] at h1

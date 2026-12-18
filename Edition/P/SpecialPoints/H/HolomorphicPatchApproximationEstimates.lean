@@ -9,7 +9,7 @@ import P.PureShimura.U.UniformHolomorphicApproximationOfFamilies
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Metric Set PureShimura2.hKDLeW
+open Metric Set PureShimura2.HolomorphicDomainCharts
 variable {G X : Type} [Group G] [TopologicalSpace G] [MulAction G X] {e : ℕ} {d : Fin 2 → ℕ} (S : SubFamily G X e d)
 
 structure ReducedFourVertexData (η N : ℝ) : Prop where

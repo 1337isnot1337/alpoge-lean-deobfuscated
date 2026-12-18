@@ -22,8 +22,8 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
-open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
+open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 def digitCoord (q l : ℕ) : SampleDomain → ℕ := fun ω => ω (PrimeCoordinates.digitIndex q l)
@@ -137,4 +137,4 @@ theorem norm_genericFiber_tripleSteps_le {A : ArithmeticModel} {d : DegreeTheory
         (congrArg (normalizedFiltration ρ) (reduceFiltration_tripleSteps _ v)))).trans_le (dist_localRules_triple_le _ (by omega) h hρ v)).trans_eq ?_))
   simp
   ring
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels

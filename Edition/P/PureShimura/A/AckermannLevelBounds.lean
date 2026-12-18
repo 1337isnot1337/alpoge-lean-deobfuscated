@@ -10,20 +10,20 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.H.AuxiliaryAlgebra
 open Polynomial PureShimuraBounds2.heightSubmodule.WeightedSlTwoNormEstimate
-open PureShimuraBounds2.K (levelPowerOperator o097893 hcLe3)
+open PureShimuraBounds2.K (levelPowerOperator le_affineLineGrading_of_le hcLe3)
 theorem growth_main : PureShimuraBounds2.heightSubmodule.BoundedExistenceStatement := fun r f b dg cf hf hd => by
   classical
   have : levelPowerOperator (hcLe3 b) f.natDegree 0 := ⟨dg⟩
   have : levelPowerOperator (hcLe3 b) (f.coeff 0).natAbs 0 := ⟨Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (cf 0))⟩
   obtain ⟨n, hn⟩ : ∃ n, Fintype.card (Bool → Fin f.natDegree) = n := ⟨_, rfl⟩
-  have : levelPowerOperator (hcLe3 b) n 1 := ⟨hn ▸ o097893 _ _ _⟩
+  have : levelPowerOperator (hcLe3 b) n 1 := ⟨hn ▸ le_affineLineGrading_of_le _ _ _⟩
   obtain ⟨R, hRNonzero, hRBound, hREval⟩ := exists_root_difference_poly hf hd cf hn
   obtain ⟨c, _, hc₀⟩ : hMeasureEq (hcLe3 b) 9 fun U => n.factorial * (U + 2 * r) ^ n := frameCoordinateAndSubspaceBounds.ex (by
     repeat' with_reducible first
-      | exact frameCoordinateAndSubspaceBounds.const (o097893 _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (o097893 _ _ _))
+      | exact frameCoordinateAndSubspaceBounds.const (le_affineLineGrading_of_le _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (le_affineLineGrading_of_le _ _ _))
   have hc := fun U h u e => (hRBound U h e).trans (hc₀ U u)
   obtain ⟨T, _, hT⟩ : ∃ T : ℕ, levelPowerOperator (hcLe3 b) T 9 ∧ ∀ h : ℤ, T ≤ h.natAbs → R.eval h ≠ 0 ∧ f.divX.eval h ≠ 0 :=
-    ⟨n * (2 * r) + r + 2, ⟨o097893 _ _ _⟩, fun h e => ⟨fun z => by have := hREval h z; omega, fun z => by
+    ⟨n * (2 * r) + r + 2, ⟨le_affineLineGrading_of_le _ _ _⟩, fun h e => ⟨fun z => by have := hREval h z; omega, fun z => by
       have := (PureShimuraBounds2.K.everyAtom.algebraic_height_properties r _ (PureShimuraBounds2.K.P.height_bound_map (Int.castRingHom ℂ) (z := h) ⟨f.divX, fun e => hd.ne' (by
         rw [divX_eq_zero_iff.1 e, natDegree_C]), natDegree_divX_le.trans dg, fun i => coeff_divX (p := f) ▸ cf _,
           (congrFun (coe_aeval_eq_eval h) _).trans z⟩)).1
@@ -32,7 +32,7 @@ theorem growth_main : PureShimuraBounds2.heightSubmodule.BoundedExistenceStateme
       omega⟩⟩
   obtain ⟨c', lc, hc'⟩ : hMeasureEq (hcLe3 b) 30 fun Z => (T * (4 * Z) + 2) ^ (c * 4) + ((f.coeff 0).natAbs + T + 1) + T * (4 * Z) := frameCoordinateAndSubspaceBounds.ex (by
     repeat' with_reducible first
-      | exact frameCoordinateAndSubspaceBounds.const (o097893 _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (o097893 _ _ _))
+      | exact frameCoordinateAndSubspaceBounds.const (le_affineLineGrading_of_le _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (le_affineLineGrading_of_le _ _ _))
   refine ⟨c', lc.le, fun Z N hZ hZN hN => by_contra fun H => ?_⟩
   specialize hc (T * (4 * Z) + 2)
   specialize hc' Z hZ
@@ -110,7 +110,7 @@ end PureShimura2.H.AuxiliaryAlgebra
 namespace PureShimura2.heightSubmodule.ExpansionCoefficientBounds
 open Matrix PureShimura2.N PureShimura2.N.PowerSeriesHeightBounds Siegel2.FrobeniusProjectiveFiltration PureShimuraBounds2.heightSubmodule.WeightedSlTwoNormEstimate
 open Finsupp (degree single)
-open PureShimuraBounds2.K (levelPowerOperator o097893 hcLe3)
+open PureShimuraBounds2.K (levelPowerOperator le_affineLineGrading_of_le hcLe3)
 theorem index_level_bound_holds : PureShimuraBounds2.heightSubmodule.WronskianJetSizeBound := fun r k N j b l => by
   have : levelPowerOperator (hcLe3 b) N 0 := ⟨le_of_add_le_left l⟩
   have : levelPowerOperator (hcLe3 b) j 0 := ⟨le_of_add_le_right l⟩
@@ -118,7 +118,7 @@ theorem index_level_bound_holds : PureShimuraBounds2.heightSubmodule.WronskianJe
     (2 * X + X + (N + 1).factorial) * (1 + (((((1 + 1) * N + 1) * j + (1 + 2 * X) + 1) * (N + 1) + 1) +
     ((1 + 1) * (N + 1) + 1 + 1) * (j - 1) + 1)) := frameCoordinateAndSubspaceBounds.ex (by
     repeat' with_reducible first
-      | exact frameCoordinateAndSubspaceBounds.const (o097893 _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (nb _ _ _))
+      | exact frameCoordinateAndSubspaceBounds.const (le_affineLineGrading_of_le _ _ _) | exact frameCoordinateAndSubspaceBounds.id2 | apply frameCoordinateAndSubspaceBounds.add | apply frameCoordinateAndSubspaceBounds.mul | refine frameCoordinateAndSubspaceBounds.pow ?_ (nb _ _ _))
   refine ⟨c, lc.le, fun A _ _ R κ ι φ ψ T z M H h1 h2 => ?_⟩
   have m1 : M + 1 ≤ M + H + 2 ∧ H ≤ M + H + 2 ∧ 2 ≤ M + H + 2 := by omega
   generalize M + H + 2 = X at m1

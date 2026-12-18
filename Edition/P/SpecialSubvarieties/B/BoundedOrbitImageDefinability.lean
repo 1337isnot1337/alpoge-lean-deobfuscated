@@ -17,8 +17,8 @@ set_option synthInstance.maxHeartbeats 200000
 noncomputable section
 namespace ShimuraComponentBounds.H.BoundedRepresentativesProof
 open MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.K.P PureShimuraBounds2.AlgebraicHeight
-open PureShimuraBounds2 (ContainsSpecialLinear2 A coeffBound2 flagWeightsSatisfy productCoeff FiniteCoords lexKey complexEquality)
-open Siegel2 (Orthogonal2)
+open PureShimuraBounds2 (ScaleAtLeast65536 A coeffBound2 flagWeightsSatisfy productCoeff FiniteCoords lexKey complexEquality)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 open Fintype (card)
 attribute [local irreducible] GrowthBounds.E
@@ -33,7 +33,7 @@ theorem flagWeights_root_of_unity {n : ℕ} (h : 0 < n) : flagWeightsSatisfy n (
     split_ifs <;> simp <;> omega
   · rw [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C, map_one, Siegel2.ex, ← Complex.exp_nat_mul, sub_eq_zero]
     exact (congrArg Complex.exp (by field_simp)).trans Complex.exp_two_pi_mul_I
-theorem coord_algebraic_bound (al : PureShimuraBounds2.Ackermann2.algebraicBoundFromFieldAndHeight) (b : ContainsSpecialLinear2 R) {ι : Type} [Fintype ι] {x : ι → ℂ} (h : ZilberPink3.RelationInput x R R) (i : ι) : flagWeightsSatisfy (A 5 R) (x i) := by
+theorem coord_algebraic_bound (al : PureShimuraBounds2.Ackermann2.algebraicBoundFromFieldAndHeight) (b : ScaleAtLeast65536 R) {ι : Type} [Fintype ι] {x : ι → ℂ} (h : ZilberPink3.RelationInput x R R) (i : ι) : flagWeightsSatisfy (A 5 R) (x i) := by
   obtain ⟨k, _, y, d, e, t⟩ := h
   have p : (0 : ℝ) < Module.finrank ℚ k := Nat.cast_pos.2 Module.finrank_pos
   have t2 : Height.mulHeight₁ (y i) ≤ Real.exp (R * R : ℕ) := (Real.log_le_iff_le_exp (Height.mulHeight₁_pos _)).1
@@ -56,23 +56,23 @@ theorem coord_algebraic_bound (al : PureShimuraBounds2.Ackermann2.algebraicBound
         (Real.exp_pos _).le).trans ?_
       rw [← Real.exp_add, ← Nat.cast_add]
       exact Real.exp_le_exp.2 (Nat.cast_le.2 l1)⟩
-  have b' : ContainsSpecialLinear2 (A 3 (A 1 R)) := b.trans ((le_ack_iterate2 1 R).trans (le_ack_iterate2 3 _))
+  have b' : ScaleAtLeast65536 (A 3 (A 1 R)) := b.trans ((le_ack_iterate2 1 R).trans (le_ack_iterate2 3 _))
   have c : flagWeightsSatisfy (A 3 (A 1 R)) ((s : ℤ) : ℂ) := of_int_cast_abs_le (by rw [Nat.abs_cast]; exact Int.ofNat_le.2 (hSLeThreePow.trans (hThreePowLeA.trans (le_ack_iterate2 3 _)))) (eq_zero_of_zsmul_eq_zero b')
   have := alg_bound_mono (bounded_mul6 (bounded_inv c) a (eq_zero_of_zsmul_eq_zero b')) (iterate_le_A_one_of_large b')
   rwa [Int.cast_natCast, inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 s0), LevelVector, LevelVector] at this
 theorem bound_of_permutationExpansion {σ : Type} [Fintype σ] {P : MvPolynomial σ ℤ} {D : ℕ} (h : HasPermutationExpansion P D (2 ^ D)) : productCoeff (2 ^ D) (map (Int.castRingHom ℂ) P) :=
-  ⟨le_trans (Finset.sup_mono (support_map_subset _ _)) ((Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound σ P D _ h).1.trans Nat.lt_two_pow_self.le), fun m => by
+  ⟨le_trans (Finset.sup_mono (support_map_subset _ _)) ((Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound σ P D _ h).1.trans Nat.lt_two_pow_self.le), fun m => by
     rw [coeff_map]
-    exact of_int_cast_abs_le (c := P.coeff m) (by exact_mod_cast (Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound σ P D _ h).2 m) Nat.one_le_two_pow⟩
+    exact of_int_cast_abs_le (c := P.coeff m) (by exact_mod_cast (Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound σ P D _ h).2 m) Nat.one_le_two_pow⟩
 theorem sectionDefect_polynomial_vanishing {s : PureShimuraBounds2.K.Sc} {α σ : Type} [FiniteCoords ℂ α] [Fintype σ] (f : α → σ → ℂ) {i j k D : ℕ} [h : polyQbar ℂ s f i] [levelPowerOperator s (card σ) k] [levelPowerOperator s D j]
     {𝒢 : Set (MvPolynomial σ ℤ)} (g : ∀ P ∈ 𝒢, HasPermutationExpansion P D (2 ^ D)) :
     IsBoundedDefinable complexEquality s (fun _ a => ∀ P ∈ 𝒢, aeval (f a) P = 0) (max i (max j k) + 20) := by
   classical
   have : levelPowerOperator s (lexKey ℂ α) i := ⟨h.p.c⟩
-  refine ⟨o097893 s _ _, fun _ a _ a' e u P m => ?_⟩
+  refine ⟨le_affineLineGrading_of_le s _ _, fun _ a _ a' e u P m => ?_⟩
   have q : IsBoundedDefinable complexEquality s _ (max i (max j k) + 20) := (IsBoundedDefinable.rel (T := complexEquality) (h := Place2.eval_poly (s := s) (bound_of_permutationExpansion (g P m)) α f i) (g := fun _ => 0)).up
   exact (ZilberPink3.P.eval_map_int_cast_eq_aeval _ _).symm.trans (q.h _ _ _ _ e ((ZilberPink3.P.eval_map_int_cast_eq_aeval _ _).trans (u P m)))
-theorem definable_scaled_zero_set {κ μ : Type} [Fintype κ] [Fintype μ] (b : ContainsSpecialLinear2 R) (n : card κ ≤ R) (m : card μ ≤ R) {ζ : ℂ} (a : flagWeightsSatisfy R ζ) {ρ : μ → ℂ}
+theorem definable_scaled_zero_set {κ μ : Type} [Fintype κ] [Fintype μ] (b : ScaleAtLeast65536 R) (n : card κ ≤ R) (m : card μ ≤ R) {ζ : ℂ} (a : flagWeightsSatisfy R ζ) {ρ : μ → ℂ}
     (a' : ∀ i, flagWeightsSatisfy R (ρ i)) {D D' : ℕ} (d : D ≤ R) (d' : D' ≤ R) {𝓔 : Set (MvPolynomial (Option κ) ℤ)} {𝒢 : Set (MvPolynomial (μ ⊕ κ) ℤ)}
     (e : ∀ f ∈ 𝓔, HasPermutationExpansion f D (2 ^ D)) (g : ∀ f ∈ 𝒢, HasPermutationExpansion f D' (2 ^ D')) (N : Set κ) : coeffBound2 (A 1 R) fun z : κ → ℂ => ∃ t : ℂ,
       (∀ f ∈ 𝓔, aeval (fun o : Option κ => o.elim ζ (t • z)) f = 0) ∧ (∀ f ∈ 𝒢, aeval (Sum.elim ρ z) f = 0) ∧ ∀ k ∈ N, t * z k ≠ 0 := by
@@ -84,17 +84,17 @@ theorem definable_scaled_zero_set {κ μ : Type} [Fintype κ] [Fintype μ] (b : 
   have : smallCols ℂ (hFrame7 b) ρ 0 := ⟨fun x => a' x.1⟩
   have p : ∀ o : Option κ, polyQbar ℂ (hFrame7 b) (fun p : (κ → ℂ) × ℂ => (o.elim ζ (p.2 • p.1) : ℂ)) 9 := fun o => by
     rcases o with _ | k
-    exacts [⟨⟨o097893 _ _ _, bracket2 _ _ (f := fun _ : (κ → ℂ) × ℂ => ζ)⟩⟩, ⟨⟨o097893 _ _ _, bracket2 _ _ (f := fun p : (κ → ℂ) × ℂ => p.2 * p.1 k)⟩⟩]
+    exacts [⟨⟨le_affineLineGrading_of_le _ _ _, bracket2 _ _ (f := fun _ : (κ → ℂ) × ℂ => ζ)⟩⟩, ⟨⟨le_affineLineGrading_of_le _ _ _, bracket2 _ _ (f := fun p : (κ → ℂ) × ℂ => p.2 * p.1 k)⟩⟩]
   have h1 := sectionDefect_polynomial_vanishing (s := hFrame7 b) (fun (p : (κ → ℂ) × ℂ) (o : Option κ) => o.elim ζ (p.2 • p.1)) (h := polyQbar.stack (h := p)) e
   have h2 := sectionDefect_polynomial_vanishing (s := hFrame7 b) (fun p : (κ → ℂ) × ℂ => Sum.elim ρ p.1) g
-  have h3 : IsBoundedDefinable complexEquality (hFrame7 b) (fun _ (p : (κ → ℂ) × ℂ) => ∀ k ∈ N, p.2 * p.1 k ≠ 0) 20 := ⟨o097893 _ _ _, predicate_bound_at_level _ _⟩
+  have h3 : IsBoundedDefinable complexEquality (hFrame7 b) (fun _ (p : (κ → ℂ) × ℂ) => ∀ k ∈ N, p.2 * p.1 k ≠ 0) 20 := ⟨le_affineLineGrading_of_le _ _ _, predicate_bound_at_level _ _⟩
   exact predicate_bound_ack_six b (h := IsBoundedDefinable.ex (h := IsBoundedDefinable.conj2 (h := h1) (h' := IsBoundedDefinable.conj2 (h := h2) (h' := h3))))
 theorem transfer_of_support_imp {g r M : ℕ} {𝒯} {x y : MixedShimura2.PreservesUpper g r M → ℂ} (h : ∀ k, x k ≠ 0 → y k ≠ 0) (o : MixedShimura2.IsAdapted 𝒯 x) : MixedShimura2.IsAdapted 𝒯 y :=
   ⟨o.1.imp fun _ u => ⟨u.1, Finset.prod_ne_zero_iff.2 fun c m => h _ (Finset.prod_ne_zero_iff.1 u.2 c m)⟩, fun i => (o.2 i).imp fun _ => h _⟩
 theorem localPairing (blockSumEmbedding : MixedShimura2.isBoundedMeasurable2) (hgZero2 : ZilberPink3.UniformThetaBoundsAndRelations) (eq : ZilberPink3.BoundedThetaChartEquations) (ht : ZilberPink3.BoundedLieOrbitEquations) (al : PureShimuraBounds2.Ackermann2.algebraicBoundFromFieldAndHeight) : boundedRepresentatives := fun g M lv r R exists_finite_type_of_affine 𝔥 T ad sz => by
   have hLevelSix : ZilberPink3.logT 6 g M := lv.mono (by norm_num) le_rfl
   have m1 : M ≤ R := (GrowthBounds.le_E 95 M).trans exists_finite_type_of_affine.1
-  have b : ContainsSpecialLinear2 R := ((ZilberPink3.logT.hundred_le_lam g).E 8).mono (lv.le.trans m1)
+  have b : ScaleAtLeast65536 R := ((ZilberPink3.logT.hundred_le_lam g).E 8).mono (lv.le.trans m1)
   have hRLower : 65536 ≤ R := b
   have e1 : ∀ k ≤ 999, GrowthBounds.E k R ≤ A 1 R := fun k l => (explicit_le_ack_six (by omega) (by omega)).trans_eq (by unfold PureShimuraBounds2.A; rfl)
   have l1 : A 1 R ≤ A 6 R := ackIterate_mono (by norm_num) R
@@ -123,7 +123,7 @@ theorem localPairing (blockSumEmbedding : MixedShimura2.isBoundedMeasurable2) (h
       fun k u => mul_ne_zero (inv_ne_zero (mul_ne_zero s0 c0)) (mul_ne_zero s0 u)⟩
   obtain ⟨T'', v1, v2, v3⟩ := hSystemBound (t • z') u1 (transfer_of_support_imp hTBound o)
   have t0 := left_ne_zero_of_mul (hTBound _ c0)
-  have pa : Orthogonal2 (MixedShimura2.co M T'') z' := ⟨t⁻¹ * (MixedShimura2.co M T'' (none, c))⁻¹, mul_ne_zero (inv_ne_zero t0) (inv_ne_zero v2), funext fun k => by
+  have pa : NonzeroScalarProportional (MixedShimura2.co M T'') z' := ⟨t⁻¹ * (MixedShimura2.co M T'' (none, c))⁻¹, mul_ne_zero (inv_ne_zero t0) (inv_ne_zero v2), funext fun k => by
     have : _ / _ = t * z' k := congrFun v3 k
     rw [Pi.smul_apply, smul_eq_mul, mul_assoc, ← div_eq_inv_mul (MixedShimura2.co M T'' k), this, inv_mul_cancel_left₀ t0]⟩
   exact ⟨T'', ⟨v1, fun f m => (pr f m).2.elim fun _ h => (ZilberPink3.P.weighted_zero_iff_proportional ρ h pa).1 (hTCondition f m)⟩, pa⟩

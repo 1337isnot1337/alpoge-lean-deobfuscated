@@ -43,12 +43,12 @@ private theorem exists_local_root_section (hCellsAtInfinity : RootCoveringProps)
 theorem eventually_component_sep_of_cycle_sep (hCellsAtInfinity : RootCoveringProps) (hInfinityComparison : frameLocalCycleStructure)
     (S : Frame k d) (u₀ : WeightedPlaneAndMonicCoefficients k d) (A A' : ℝ) (B : ℂ) (b₀ : ℂ × ℂ → Fin k → ℂ) (hk : 0 < k)
     (hB : B.re ∈ Ioo A A') (hreg : ∀ T : ℂ, T.re ∈ Icc A A' → T ≠ B → (u₀.F T).Separable)
-    (hb₀ : ∀ z ∈ u₀.saturated_of_lift_base univ, ContinuousAt b₀ z) (h' : ℝ) (hh' : B.im < h') (c ρ : ℝ) (hρ : 0 < ρ)
+    (hb₀ : ∀ z ∈ u₀.separableRootLocus univ, ContinuousAt b₀ z) (h' : ℝ) (hh' : B.im < h') (c ρ : ℝ) (hρ : 0 < ρ)
     (hsep : ∀ x y : ℝ, x ∈ Ioo A A' → x ≠ B.re → (⟨x, y⟩ : ℂ) ∈ ball B ρ → ∀ j j',
       ¬(S.M u₀ A A' h').SameCycle j j' →
         c ≤ ‖b₀ (⟨x, y⟩, S.Y j' (u₀, x, y)) - b₀ (⟨x, y⟩, S.Y j (u₀, x, y))‖) :
-    ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ u₀.saturated_of_lift_base (ball B r \ {B}), ∀ z' ∈ u₀.saturated_of_lift_base (ball B r \ {B}),
-      z'.1 = z.1 → z' ∉ connectedComponentIn (u₀.saturated_of_lift_base (ball B r \ {B})) z → c ≤ ‖b₀ z' - b₀ z‖ := by
+    ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ u₀.separableRootLocus (ball B r \ {B}), ∀ z' ∈ u₀.separableRootLocus (ball B r \ {B}),
+      z'.1 = z.1 → z' ∉ connectedComponentIn (u₀.separableRootLocus (ball B r \ {B})) z → c ≤ ‖b₀ z' - b₀ z‖ := by
   obtain ⟨N, hN⟩ := eventually_atBot.1 (S.low u₀)
   set h := min N (B.im - 1) with hHDef2
   have hHLt : h < B.im := lt_of_le_of_lt (min_le_right _ _) (by linarith)
@@ -83,14 +83,14 @@ theorem eventually_component_sep_of_cycle_sep (hCellsAtInfinity : RootCoveringPr
     have h2 : r ≤ A' - B.re := hrs.2.le.trans ((min_le_right _ _).trans (min_le_right _ _))
     rw [abs_lt] at hle
     constructor <;> linarith
-  have key : ∀ (x y : ℝ) (Y Y' : ℂ), x ≠ B.re → ((⟨x, y⟩ : ℂ), Y) ∈ u₀.saturated_of_lift_base (ball B r \ {B}) →
-      ((⟨x, y⟩ : ℂ), Y') ∈ u₀.saturated_of_lift_base (ball B r \ {B}) →
-      ((⟨x, y⟩ : ℂ), Y') ∉ connectedComponentIn (u₀.saturated_of_lift_base (ball B r \ {B})) ((⟨x, y⟩ : ℂ), Y) →
+  have key : ∀ (x y : ℝ) (Y Y' : ℂ), x ≠ B.re → ((⟨x, y⟩ : ℂ), Y) ∈ u₀.separableRootLocus (ball B r \ {B}) →
+      ((⟨x, y⟩ : ℂ), Y') ∈ u₀.separableRootLocus (ball B r \ {B}) →
+      ((⟨x, y⟩ : ℂ), Y') ∉ connectedComponentIn (u₀.separableRootLocus (ball B r \ {B})) ((⟨x, y⟩ : ℂ), Y) →
       c ≤ ‖b₀ ((⟨x, y⟩ : ℂ), Y') - b₀ ((⟨x, y⟩ : ℂ), Y)‖ := by
     intro x y Y Y' hx hY hY' hnot
     have hxs : x ∈ Ioo A A' := hball _ hY.1.1
     obtain ⟨hbij, -, -⟩ := S.line u₀ x y (hSimplex2 x (Ioo_subset_Icc_self hxs) hx)
-    have hroots : ∀ Z, ((⟨x, y⟩ : ℂ), Z) ∈ u₀.saturated_of_lift_base (ball B r \ {B}) →
+    have hroots : ∀ Z, ((⟨x, y⟩ : ℂ), Z) ∈ u₀.separableRootLocus (ball B r \ {B}) →
         Z ∈ (u₀.F ⟨x, y⟩).rootSet ℂ := fun Z hDataZ =>
       (Polynomial.mem_rootSet_of_ne hDataZ.2.1.ne_zero).2 (by simpa using hDataZ.2.2)
     obtain ⟨j, -, hj⟩ := hbij.surjOn (hroots Y hY)
@@ -116,7 +116,7 @@ theorem eventually_component_sep_of_cycle_sep (hCellsAtInfinity : RootCoveringPr
   obtain ⟨ε₀, hε₀, hsub⟩ := Metric.isOpen_iff.1 ((hVo.inter hgPrime2).inter hUo) T ⟨⟨hTAction, hTSubV⟩, hz.1⟩
   have hLocalExt : ∀ (f : ℂ → ℂ) (W : Set ℂ) (Z : ℂ), ball T ε₀ ⊆ W → ContinuousOn f W → f T = Z →
       (∀ S ∈ W, (u₀.F S).IsRoot (f S)) → ∀ S ∈ ball T ε₀,
-        (S, f S) ∈ connectedComponentIn (u₀.saturated_of_lift_base (ball B r \ {B})) (T, Z) := by
+        (S, f S) ∈ connectedComponentIn (u₀.separableRootLocus (ball B r \ {B})) (T, Z) := by
     intro f W Z hW hf hFEq16 hfr S hS
     have hpre : IsPreconnected ((fun S => (S, f S)) '' ball T ε₀) :=
       (convex_ball T ε₀).isPreconnected.image _ ((continuousOn_id.prodMk hf).mono hW)
@@ -142,7 +142,7 @@ theorem eventually_component_sep_of_cycle_sep (hCellsAtInfinity : RootCoveringPr
     have : Continuous fun ε : ℝ => T + (ε : ℂ) := continuous_const.add Complex.continuous_ofReal
     simpa using this.tendsto 0
   have hExtend : ∀ (f : ℂ → ℂ) (W : Set ℂ) (Z : ℂ), IsOpen W → T ∈ W → ContinuousOn f W → f T = Z →
-      (T, Z) ∈ u₀.saturated_of_lift_base univ → Tendsto (fun ε : ℝ => b₀ (T + ε, f (T + ε))) (𝓝 0) (𝓝 (b₀ (T, Z))) := by
+      (T, Z) ∈ u₀.separableRootLocus univ → Tendsto (fun ε : ℝ => b₀ (T + ε, f (T + ε))) (𝓝 0) (𝓝 (b₀ (T, Z))) := by
     intro f W Z hW hTMem hf hFEq16 hDataZ
     subst hFEq16
     have hContAt : ContinuousAt (fun S => (S, f S)) T :=

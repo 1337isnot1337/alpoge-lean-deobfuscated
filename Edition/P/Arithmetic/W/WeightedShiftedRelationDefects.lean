@@ -12,14 +12,14 @@ open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.IsAdmissibleZeta
 open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone ValuedLattice
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
+open AuxiliaryTheory.GrowthScaleModels.AdmissibleModelData (primeFactorFinset)
 
 theorem local_shifted_rel_mono {A : ArithmeticModel} (ℓ : Nat.Primes) {φ φ' : ℝ} (hφ : 0 ≤ φ) (h : φ ≤ φ')
     (U U' : A.M.Sub Unit) : LocalRelations.localShiftedRel ℓ φ U U' ≤ LocalRelations.localShiftedRel ℓ φ' U U' :=
   ENNReal.toReal_mono (LocalRelations.rel_shifted_unit_ne_top (A.pure2 ℓ U).1.2.1 (hφ.trans h) _)
     ((A.pl ℓ).T.rel_anti_right _ (ClosedSubmoduleTheory.joinShiftedUnit_antitone h _))
 
-theorem not_mem_prime_support_of_not_dvd2 {q : Nat.Primes} {m : ℕ} (h : ¬ (q : ℕ) ∣ m) : q ∉ supportFunction m := fun hq =>
+theorem not_mem_prime_support_of_not_dvd2 {q : Nat.Primes} {m : ℕ} (h : ¬ (q : ℕ) ∣ m) : q ∉ primeFactorFinset m := fun hq =>
   h (Nat.dvd_of_mem_primeFactors (Finset.mem_subtype.1 hq))
 
 theorem sum_join_defects_le_valuation_defect {A : ArithmeticModel} (d : DegreeTheory A) (q : Nat.Primes) {U U' : A.M.Sub Unit} (hU : A.Generated U)
@@ -36,7 +36,7 @@ theorem sum_join_defects_le_valuation_defect {A : ArithmeticModel} (d : DegreeTh
 
 theorem log_mul_rel_sub_weighted_shifted_rel_le {A : ArithmeticModel} (d : DegreeTheory A) {m : ℕ} {φ : ℝ} (hφ : 0 ≤ φ) {U U' : A.M.Sub Unit}
     (hU : A.Generated U) (hU' : A.Generated U') :
-    Real.log m * φ * rel U U' - Preliminaries.weightedShiftedRelation A m φ U U' ≤ ∑ ℓ ∈ supportFunction m, Real.log ℓ * A.localJoinDefect ℓ U U' := by
+    Real.log m * φ * rel U U' - Preliminaries.weightedShiftedRelation A m φ U U' ≤ ∑ ℓ ∈ primeFactorFinset m, Real.log ℓ * A.localJoinDefect ℓ U U' := by
   rw [sub_le_iff_le_add', Preliminaries.WeightedRelationEstimates.log_mul_mul_eq_sum_factorization2]
   simp only [Preliminaries.weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
   exact Preliminaries.WeightedRelationEstimates.factor_log_sum_le fun ℓ =>
@@ -50,21 +50,21 @@ theorem weighted_shifted_relation_bounds : relationAxioms := by
       (mul_le_mul_of_nonneg_right hle (Nat.cast_nonneg _)) U U'
   · have hs := sum_join_defects_le_valuation_defect d q hU hU' (not_mem_prime_support_of_not_dvd2 hq)
     have hsup : Preliminaries.weightedShiftedRelation A m φ (U ⊔ U') V ≤
-        Preliminaries.weightedShiftedRelation A m φ U V + Preliminaries.weightedShiftedRelation A m φ U' V + ∑ ℓ ∈ supportFunction m, Real.log ℓ * A.localJoinDefect ℓ U U' := by
+        Preliminaries.weightedShiftedRelation A m φ U V + Preliminaries.weightedShiftedRelation A m φ U' V + ∑ ℓ ∈ primeFactorFinset m, Real.log ℓ * A.localJoinDefect ℓ U U' := by
       simp only [Preliminaries.weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
       exact Preliminaries.WeightedRelationEstimates.factor_log_sum_le fun ℓ =>
         LocalRelations.localShiftedRel_sup_le ℓ d (Preliminaries.WeightedRelationEstimates.mul_factorization_nonneg hφ ℓ) hU hU' V
     have hinf : Preliminaries.weightedShiftedRelation A m φ V (U ⊓ U') ≤
-        Preliminaries.weightedShiftedRelation A m φ V U + Preliminaries.weightedShiftedRelation A m φ V U' + ∑ ℓ ∈ supportFunction m, Real.log ℓ * A.localJoinDefect ℓ U U' := by
+        Preliminaries.weightedShiftedRelation A m φ V U + Preliminaries.weightedShiftedRelation A m φ V U' + ∑ ℓ ∈ primeFactorFinset m, Real.log ℓ * A.localJoinDefect ℓ U U' := by
       simp only [Preliminaries.weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
       exact Preliminaries.WeightedRelationEstimates.factor_log_sum_le fun ℓ =>
         LocalRelations.localShiftedRel_inf_right_le ℓ d (Preliminaries.WeightedRelationEstimates.mul_factorization_nonneg hφ ℓ) hU hU' V
     exact ⟨by linarith, by linarith⟩
   · classical
-    have hDisjoint : Set.PairwiseDisjoint (↑(Finset.univ : Finset ι)) fun f => supportFunction (m f) := fun f _ f' _ ne =>
+    have hDisjoint : Set.PairwiseDisjoint (↑(Finset.univ : Finset ι)) fun f => primeFactorFinset (m f) := fun f _ f' _ ne =>
       Finset.disjoint_left.2 fun ℓ hℓ hMemRight => Finset.disjoint_left.1 (hcop ne).disjoint_primeFactors
         (Finset.mem_subtype.1 hℓ) (Finset.mem_subtype.1 hMemRight)
-    have hq' : q ∉ Finset.univ.biUnion fun f => supportFunction (m f) := by
+    have hq' : q ∉ Finset.univ.biUnion fun f => primeFactorFinset (m f) := by
       simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, not_exists]
       exact fun f => not_mem_prime_support_of_not_dvd2 (hq f)
     refine (Finset.sum_le_sum fun f _ => log_mul_rel_sub_weighted_shifted_rel_le d (hφ f) hU hU').trans ?_

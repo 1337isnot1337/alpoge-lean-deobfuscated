@@ -40,8 +40,8 @@ def frameGaloisCoordinateAction : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (fr : F.Frame W)
     (σ : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K), (∀ i, σ (fr.e i) = fr.e i) →
     ∀ P : CoordinateFamily W,
-      pointX2 (fr.point2 (is_galois_of_algebraic_alg_closed W σ P)) = σ (pointX2 (fr.point2 P)) ∧
-        F.hInvLogMulLe (fr.point2 (is_galois_of_algebraic_alg_closed W σ P)) = σ fr.s / fr.s * σ (F.hInvLogMulLe (fr.point2 P))
+      pointX2 (fr.point2 (galoisPointMap W σ P)) = σ (pointX2 (fr.point2 P)) ∧
+        F.hInvLogMulLe (fr.point2 (galoisPointMap W σ P)) = σ fr.s / fr.s * σ (F.hInvLogMulLe (fr.point2 P))
 
 def frameJInvariantFormula : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (fr : F.Frame W),

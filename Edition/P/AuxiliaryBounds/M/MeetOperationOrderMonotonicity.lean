@@ -59,7 +59,7 @@ theorem meet_le_meet (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamil
   have hPairSumNondeg : Uniform2 (pair2 (pair2 (fun ω => E ω + V ω) fun ω => (B ω).1 + (B ω).2)
     (pair2 V fun ω => (B ω).2)) := all.pair_add_comp_left id
   have step := le_comp_equiv (changeCoordinates3 Γ) (pairSum_le_pairSum hx F hy.eqv F.eqv h (partition_element_le_self.smul c)) _ _ all
-  simp only [eq_zero_of_zsmul_eq_zero, Function.comp_def, changeCoordinates3, AddEquiv.coe_mk, Equiv.coe_fn_mk] at step
+  simp only [pairSum, Function.comp_def, changeCoordinates3, AddEquiv.coe_mk, Equiv.coe_fn_mk] at step
   rw [← stabilizerProj_meet hx hy c hx' hy' all, ← stabilizerProj_meet hx hy c hx' hy' hPairSumNondeg, stabilizerProj_add_left]
   exact congrArg (stabilizerProj (pair2 E V)) step
 

@@ -12,6 +12,6 @@ open AuxiliaryTheory
 
 theorem conclusion_of_existence_witness : HasGaussianFiltrationModel :=
   let ⟨c⟩ := SignedSumProduct.hard_fine_approx.minimalFlatData_nonempty
-  PlanarValuation.transportModel c
+  PlanarValuation.exists_gaussianFiltrationModel c
 
 end ArithmeticCore.G

@@ -8,16 +8,16 @@ set_option autoImplicit false
 
 namespace SupplementaryConsequences.Q
 def slotDegree (k x : ℕ) : ℕ := x ^ 2 ^ k
-def ContainsSpecialLinear2 (R : ℕ) : Prop := 65536 ≤ R
+def ScaleAtLeast65536 (R : ℕ) : Prop := 65536 ≤ R
 theorem slotDegree_succ (k x : ℕ) : slotDegree (k + 1) x = slotDegree k x * slotDegree k x := by rw [slotDegree, slotDegree, pow_succ, pow_mul, sq]
 theorem slotDegree_comp (a b x : ℕ) : slotDegree a (slotDegree b x) = slotDegree (a + b) x := by rw [slotDegree, slotDegree, slotDegree, ← pow_mul, ← pow_add, add_comm]
 theorem slotDegree_mono2 {a b : ℕ} (h : a ≤ b) (x : ℕ) : slotDegree a x ≤ slotDegree b x :=
   monotone_nat_of_le_succ (f := fun k => slotDegree k x) (fun k => (Nat.le_mul_self _).trans_eq (slotDegree_succ k x).symm) h
 theorem exponent_le_slotDegree (k x : ℕ) : x ≤ slotDegree k x := Nat.le_self_pow (by positivity) x
 theorem tower_mono_base (k : ℕ) {x y : ℕ} (h : x ≤ y) : slotDegree k x ≤ slotDegree k y := Nat.pow_le_pow_left h _
-theorem ContainsSpecialLinear2.mono {R R' : ℕ} (h : ContainsSpecialLinear2 R) (h' : R ≤ R') : ContainsSpecialLinear2 R' := le_trans h h'
-theorem ContainsSpecialLinear2.slotDegree {R : ℕ} (h : ContainsSpecialLinear2 R) (j : ℕ) : ContainsSpecialLinear2 (slotDegree j R) := h.mono (exponent_le_slotDegree j R)
-def Le (j R a : ℕ) : Prop := ContainsSpecialLinear2 R → a ≤ slotDegree j R
+theorem ScaleAtLeast65536.mono {R R' : ℕ} (h : ScaleAtLeast65536 R) (h' : R ≤ R') : ScaleAtLeast65536 R' := le_trans h h'
+theorem ScaleAtLeast65536.slotDegree {R : ℕ} (h : ScaleAtLeast65536 R) (j : ℕ) : ScaleAtLeast65536 (slotDegree j R) := h.mono (exponent_le_slotDegree j R)
+def Le (j R a : ℕ) : Prop := ScaleAtLeast65536 R → a ≤ slotDegree j R
 namespace Le
 variable {j R a b : ℕ}
 theorem pairSub (h : a ≤ R) : Le j R a := fun _ => h.trans (exponent_le_slotDegree j R)
@@ -33,7 +33,7 @@ theorem pow (i : ℕ) (ha : Le j R a) (hb : b ≤ 2 ^ i) : Le (j + i) R (a ^ b) 
   ((Nat.pow_le_pow_right (le_trans (by norm_num) (hR.slotDegree j)) hb).trans_eq ((slotDegree_comp i j R).trans (by rw [add_comm])))
 end Le
 def T (k x : ℕ) : ℕ := slotDegree k (x + 65536)
-theorem large_T (k x : ℕ) : ContainsSpecialLinear2 (T k x) := (Nat.le_add_left _ _).trans (exponent_le_slotDegree k _)
+theorem large_T (k x : ℕ) : ScaleAtLeast65536 (T k x) := (Nat.le_add_left _ _).trans (exponent_le_slotDegree k _)
 theorem self_le_T (k x : ℕ) : x ≤ T k x := (Nat.le_add_right _ _).trans (exponent_le_slotDegree k _)
 theorem T_mono {j k x y : ℕ} (h : j ≤ k) (h' : x ≤ y) : T j x ≤ T k y :=
   (slotDegree_mono2 h _).trans (tower_mono_base _ (Nat.add_le_add_right h' _))

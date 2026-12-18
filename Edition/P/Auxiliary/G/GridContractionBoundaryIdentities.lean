@@ -1,7 +1,7 @@
 /- Reading edition
-Gives combinatorial identities for grid contractions over axis sections. It covers cell
-edge surjectivity, vanishing factors and conditional factors, then evaluates opposite-side
-deltas and tensor powers of the line estimate tensor.
+Contracts opposite-side deltas to the opposite-boundary delta, expands sums and
+bounds values using integral restriction. For nonempty Q and n ≤ h k j, an
+embedding into the product of the index sets refines boundary tensor powers.
 -/
 
 module
@@ -15,10 +15,10 @@ open Finset
 
 namespace AuxiliaryTheory
 
-namespace TensorWordExpansion.MonicPolynomialData
+namespace TensorWordExpansion.WordProducts
 variable {g k : ℕ} {Q : Type}
 
-def axisSection (i : Fin 2) (a n : Fin g) : ImportedHeightTransferSite g := fun t => if t = i then a else n
+def axisSection (i : Fin 2) (a n : Fin g) : GridCell g := fun t => if t = i then a else n
 
 theorem cellEdge_axisSection (i : Fin 2) (a n : Fin g) (b : Bool) :
     cellEdge (axisSection i a n) (i, b) = (i, if b then a.succ else a.castSucc, n) := by
@@ -49,14 +49,14 @@ theorem edge_constant_iff (e : GridEdge g → Q) :
 
 variable [Fintype Q] [DecidableEq Q]
 
-theorem gridContraction_oppositeSideDelta : gridContraction2 (fun _ : ImportedHeightTransferSite g =>
-    oppositeSideDelta Q) = line_estimates g Q := by
+theorem gridContraction_oppositeSideDelta : gridContraction2 (fun _ : GridCell g =>
+    oppositeSideDelta Q) = oppositeBoundaryDelta g Q := by
   funext x
   have hAssignmentWeightEq : ∀ e : GridEdge g → Q,
-      (if ∀ p, e (boundaryEdge p) = x p then ∏ s : ImportedHeightTransferSite g, oppositeSideDelta Q (fun l => e (cellEdge s l)) else 0) =
-        if e = fun v => x (v.1, false, v.2.2) then line_estimates g Q x else 0 := by
+      (if ∀ p, e (boundaryEdge p) = x p then ∏ s : GridCell g, oppositeSideDelta Q (fun l => e (cellEdge s l)) else 0) =
+        if e = fun v => x (v.1, false, v.2.2) then oppositeBoundaryDelta g Q x else 0 := by
     intro e
-    simp only [oppositeSideDelta, Fintype.prod_boole, edge_constant_iff, line_estimates, ← ite_and]
+    simp only [oppositeSideDelta, Fintype.prod_boole, edge_constant_iff, oppositeBoundaryDelta, ← ite_and]
     refine if_congr ⟨?_, ?_⟩ rfl rfl
     · rintro ⟨hp, hc⟩
       have h0 : ∀ i n, e (i, 0, n) = x (i, false, n) := fun i n => hp (i, false, n)
@@ -69,31 +69,31 @@ theorem gridContraction_oppositeSideDelta : gridContraction2 (fun _ : ImportedHe
       · exact (hx i n).symm
   simp only [gridContraction2, hAssignmentWeightEq, sum_ite_eq', mem_univ, ite_true]
 
-theorem gridContraction_sum {ι : Type} [Fintype ι] [DecidableEq ι] (B : ImportedHeightTransferSite g → ι → (CellSide → Q) → ℚ) :
-    gridContraction2 (fun s => ∑ i, B s i) = ∑ i : ImportedHeightTransferSite g → ι, gridContraction2 fun s => B s (i s) := by
+theorem gridContraction_sum {ι : Type} [Fintype ι] [DecidableEq ι] (B : GridCell g → ι → (CellSide → Q) → ℚ) :
+    gridContraction2 (fun s => ∑ i, B s i) = ∑ i : GridCell g → ι, gridContraction2 fun s => B s (i s) := by
   funext x
   simp only [gridContraction2, Finset.sum_apply, Fintype.prod_sum]
   rw [sum_comm]
   refine sum_congr rfl fun e _ => ?_
   split_ifs <;> simp
 
-theorem gridContraction_eq_zero_of_factor {B : ImportedHeightTransferSite g → (CellSide → Q) →
-    ℚ} {s : ImportedHeightTransferSite g} (h : B s = 0) : gridContraction2 B = 0 := by
+theorem gridContraction_eq_zero_of_factor {B : GridCell g → (CellSide → Q) →
+    ℚ} {s : GridCell g} (h : B s = 0) : gridContraction2 B = 0 := by
   funext x
   refine sum_eq_zero fun e _ => ?_
   rw [prod_eq_zero (mem_univ s) (by rw [h]; rfl), ite_self]
 
-theorem gridContraction_ite (c : ImportedHeightTransferSite g → Prop) [DecidablePred c] (B :
-    ImportedHeightTransferSite g → (CellSide → Q) → ℚ) :
+theorem gridContraction_ite (c : GridCell g → Prop) [DecidablePred c] (B :
+    GridCell g → (CellSide → Q) → ℚ) :
     gridContraction2 (fun s => if c s then B s else 0) = if ∀ s, c s then gridContraction2 B else 0 := by
   split_ifs with h
   · simp only [h, ite_true]
   · obtain ⟨s, hs⟩ := not_forall.1 h
     exact gridContraction_eq_zero_of_factor (s := s) (by simp [hs])
 
-theorem abs_gridContraction_le (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) (x) : |(gridContraction2 B x :
+theorem abs_gridContraction_le (B : GridCell g → (CellSide → Q) → ℚ) (x) : |(gridContraction2 B x :
     ℝ)| ≤ ∏ s, ∑ z, |(B s z : ℝ)| := by
-  have hinj : Function.Injective fun (e : GridEdge g → Q) (s : ImportedHeightTransferSite g) (l : CellSide) => e (cellEdge s l) := by
+  have hinj : Function.Injective fun (e : GridEdge g → Q) (s : GridCell g) (l : CellSide) => e (cellEdge s l) := by
     intro e e' h
     funext v
     obtain ⟨s, l, rfl⟩ := exists_cellEdge_eq v
@@ -104,32 +104,32 @@ theorem abs_gridContraction_le (B : ImportedHeightTransferSite g → (CellSide �
         split_ifs
         · rw [Rat.cast_prod, abs_prod]
         · rw [Rat.cast_zero, abs_zero]; positivity
-    _ ≤ ∑ z : ImportedHeightTransferSite g → CellSide → Q, ∏ s, |(B s (z s) : ℝ)| := by
-        rw [← sum_image (f := fun z : ImportedHeightTransferSite g → CellSide → Q => ∏ s, |(B s (z s) : ℝ)|) hinj.injOn]
+    _ ≤ ∑ z : GridCell g → CellSide → Q, ∏ s, |(B s (z s) : ℝ)| := by
+        rw [← sum_image (f := fun z : GridCell g → CellSide → Q => ∏ s, |(B s (z s) : ℝ)|) hinj.injOn]
         exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun _ _ _ => by positivity
     _ = ∏ s, ∑ z, |(B s z : ℝ)| := (Fintype.prod_sum fun s z => |(B s z : ℝ)|).symm
 
-theorem intRestricts_push_boundary (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) :
+theorem intRestricts_push_boundary (B : GridCell g → (CellSide → Q) → ℚ) :
     IntRestricts (push boundaryEdge (gridContraction2 B)) (bigTensor fun s => push (cellEdge s) (B s)) := by
   refine ⟨fun v x y => ∑ q : Q, if y = fun _ _ => q then (if ∀ p, boundaryEdge p = v → q = x p then 1 else 0) else 0,
     fun x => ?_⟩
   push_cast
-  rw [localApply_sum_kernel fun (v : GridEdge g) (q : Q) (x : Compatibility g → Q) (y : ImportedHeightTransferSite g → CellSide → Q) =>
+  rw [localApply_sum_kernel fun (v : GridEdge g) (q : Q) (x : BoundaryIndex g → Q) (y : GridCell g → CellSide → Q) =>
     if y = fun _ _ => q then (if ∀ p, boundaryEdge p = v → q = x p then (1 : ℚ) else 0) else 0]
   simp only [push, gridContraction2, Finset.sum_apply]
   refine sum_congr rfl fun e _ => ?_
-  refine Eq.trans ?_ (localApply_functional (Y := fun _ => ImportedHeightTransferSite g → CellSide → Q)
-    (fun (v : GridEdge g) (x : Compatibility g → Q) => if ∀ p, boundaryEdge p = v → e v = x p then (1 : ℚ) else 0)
+  refine Eq.trans ?_ (localApply_functional (Y := fun _ => GridCell g → CellSide → Q)
+    (fun (v : GridEdge g) (x : BoundaryIndex g → Q) => if ∀ p, boundaryEdge p = v → e v = x p then (1 : ℚ) else 0)
     (fun v _ _ _ => e v) _ x).symm
   rw [Fintype.prod_boole, ite_mul, one_mul, zero_mul]
   refine if_congr ⟨fun h v p hp => hp ▸ h p, fun h p => h _ p rfl⟩ rfl rfl
 
-theorem val_gridContraction_le {P : Type} (F : TensorValuation P) (B : ImportedHeightTransferSite g → (CellSide →
+theorem val_gridContraction_le {P : Type} (F : TensorValuation P) (B : GridCell g → (CellSide →
     Q) → ℚ) (Φ : GridEdge g → P) :
     F.val (mkLabeled (gridContraction2 B) (Φ ∘ boundaryEdge)) ≤ ∑ s, F.val (mkLabeled (B s) (Φ ∘ cellEdge s)) := by
   by_cases h : ∀ s, B s ≠ 0
   · rw [← F.push']
-    refine (F.upper_companion (intRestricts_push_boundary B).upper_companion Φ).trans_eq ?_
+    refine (F.val_le_of_ratRestricts (intRestricts_push_boundary B).toRatRestricts Φ).trans_eq ?_
     rw [F.bigTensor _ fun s => push_ne_zero (h s) _]
     exact sum_congr rfl fun s _ => F.push' _ _ _
   · obtain ⟨s, hs⟩ := not_forall.1 h
@@ -137,20 +137,20 @@ theorem val_gridContraction_le {P : Type} (F : TensorValuation P) (B : ImportedH
     exact sum_nonneg fun s _ => F.nonneg2 _
 
 omit [Fintype Q] in
-theorem tensorPow_lineEstimates (n : ℕ) (x : Compatibility g → Fin n → Q) :
-    scale2 n (line_estimates g Q) x = if ∀ i d l, x (d, true, l) i = x (d, false, l) i then 1 else 0 := by
-  simp only [scale2, line_estimates, Fintype.prod_boole]
+theorem tensorPow_oppositeBoundaryDelta (n : ℕ) (x : BoundaryIndex g → Fin n → Q) :
+    tensorPow n (oppositeBoundaryDelta g Q) x = if ∀ i d l, x (d, true, l) i = x (d, false, l) i then 1 else 0 := by
+  simp only [tensorPow, oppositeBoundaryDelta, Fintype.prod_boole]
   congr
 
 omit [Fintype Q] in
 theorem exists_tensorPow_grid_refinement [Nonempty Q] {a h j n : ℕ} (hn : n ≤ h * k * j) :
-    ∃ r : ∀ _ : Compatibility (a * h), (Fin n → Q) → Fin j → Fin k → Q, ∀ x : Compatibility a → Fin n → Q,
-      scale2 n (line_estimates a Q) x = scale2 j (line_estimates (a * h) (Fin k → Q)) fun e => r e (x (coarsenBoundary e)) := by
+    ∃ r : ∀ _ : BoundaryIndex (a * h), (Fin n → Q) → Fin j → Fin k → Q, ∀ x : BoundaryIndex a → Fin n → Q,
+      tensorPow n (oppositeBoundaryDelta a Q) x = tensorPow j (oppositeBoundaryDelta (a * h) (Fin k → Q)) fun e => r e (x (coarsenBoundary e)) := by
   obtain ⟨ι⟩ : Nonempty (Fin n ↪ Fin h × Fin j × Fin k) :=
     Function.Embedding.nonempty_of_card_le (by simpa [mul_right_comm, mul_assoc, mul_comm j k] using hn)
   obtain ⟨q₀⟩ := ‹Nonempty Q›
   refine ⟨fun e u j' k' => Function.extend ι u (fun _ => q₀) (e.2.2.modNat, j', k'), fun x => ?_⟩
-  rw [tensorPow_lineEstimates, tensorPow_lineEstimates]
+  rw [tensorPow_oppositeBoundaryDelta, tensorPow_oppositeBoundaryDelta]
   refine if_congr ⟨fun H j' d l => ?_, fun H i d l => ?_⟩ rfl rfl
   · simp only [coarsenBoundary]
     rw [show x (d, true, l.divNat) = x (d, false, l.divNat) from funext fun i => H i d _]
@@ -161,6 +161,6 @@ theorem exists_tensorPow_grid_refinement [Nonempty Q] {a h j n : ℕ} (hn : n �
       congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (l, (ι i).1))
     simpa only [coarsenBoundary, hd, hm, Prod.mk.eta, ι.injective.extend_apply] using this
 
-end TensorWordExpansion.MonicPolynomialData
+end TensorWordExpansion.WordProducts
 
 end AuxiliaryTheory

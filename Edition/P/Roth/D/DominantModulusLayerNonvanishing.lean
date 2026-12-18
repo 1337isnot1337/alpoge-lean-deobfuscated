@@ -1,7 +1,7 @@
 /- Reading edition
-Considers the exponential sum over roots of maximal modulus R, normalizes them onto the
-unit torus, and relates shifted layer sums to derive a nonvanishing statement for the
-dominant layer.
+For a real-valued sum over bases of the same positive modulus, normalize
+the bases to lie on the unit circle. Under the torus recurrence hypothesis,
+one negative value implies negative values at arbitrarily large indices.
 -/
 
 module
@@ -33,7 +33,7 @@ private lemma modulus_layer_sum_shift {n : ℕ} (e z : Fin n → ℂ) {R : ℝ} 
         rw [hPowCancel, pow_add]; ring
     _ = (R : ℂ) ^ p * (e s * z s ^ m₁ + e s * z s ^ m₁ * ((z s / (R : ℂ)) ^ p - 1)) := by ring
 
-theorem dominant_layer_nonvanishing : DominantSumInfinitelyNegReduction := by
+theorem dominant_sum_infinitely_neg_of_torus_returns : DominantSumInfinitelyNegReduction := by
   intro hTR n e z R hR _ m₁ hneg M
   set F := Finset.univ.filter (fun s => ‖z s‖ = R)
   set V := modulusLayerSum e z R m₁ with hV

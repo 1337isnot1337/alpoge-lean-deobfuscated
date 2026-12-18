@@ -14,7 +14,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates
 open MetricCone AuxiliaryTheory.PrimeCoordinates
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ κ₁ : ℝ}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ κ₁ : ℝ}
   {l : ℝ≥0} {τ : Type} [Fintype τ] [DecidableEq τ] {E : τ → SampleDomain → ZMod (p ^ n)}
 
 def levelWeight2 (n : ℕ) (α : τ) (i : ℕ) : τ × Fin n → ℝ≥0 := fun q =>
@@ -30,7 +30,7 @@ theorem levelWeight_succ (α : τ) (i : Fin n) : levelWeight2 n α (i + 1) = Pi.
   funext q
   simp [levelWeight2, Pi.single_apply, Prod.ext_iff, Fin.ext_iff]
 
-variable (h : EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws ζ κ κ₁ l) (hE : Uniform2 fun ω α => E α ω)
+variable (h : GrowthScaleModels.PrimePowerCombinationLaws ζ κ κ₁ l) (hE : Uniform2 fun ω α => E α ω)
 include h hE
 
 theorem zeta_zero : ζ E 0 = 0 := by
@@ -68,6 +68,6 @@ theorem gram_zeta_levelWeight (α γ : τ) {i k : ℕ} (hi : i ≤ n) (hk : k �
     show levelWeight2 n γ (k + 1) = _ from levelWeight_succ γ ⟨k, hk⟩, h.gram E _ _ hE,
     Fintype.sum_eq_single (α, ⟨i, hi⟩) fun x hx => by simp [hx],
     Fintype.sum_eq_single (γ, ⟨k, hk⟩) fun y hy => by simp [hy]]
-  simp [EffectiveMixedShimuraModelForm.blockMinGram, min_add_add_right]
+  simp [GrowthScaleModels.blockMinGram, min_add_add_right]
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates

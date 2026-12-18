@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart4
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
@@ -63,18 +63,18 @@ theorem normalized_slope_of_nonneg {Γ X io Ψ₁ psiTwo3 e σ J ε : ℝ} (hσ 
   rw [eL, hExpand18]
   linarith
 
-theorem normalized_slope_of_degree_bound {mainTerm5 g σ J GroundRelation logP2 integralDeriv len io X Γ Ψ₁ psiTwo3 e e' ε : ℝ} (hσ : 0 < σ) (hIndexJ : 0 < J)
-    (hXNonneg14 : 0 ≤ X) (hX1 : X ≤ 1) (hNondegL2 : 0 ≤ mainTerm5) (hG : 0 ≤ GroundRelation) (hTermBound11 : 0 ≤ logP2) (hx : g * σ ≤ GroundRelation + 1)
-    (hShiftLift2 : GroundRelation * (mainTerm5 - logP2) ≤ integralDeriv) (hix : integralDeriv * X - len ≤ io) (hL : io ≤ Γ * σ * J * X - Ψ₁ - psiTwo3 + e)
-    (hWeightSum9 : GroundRelation * logP2 + mainTerm5 ≤ e') (hErrSum : e + e' ≤ ε * (σ * J)) :
+theorem normalized_slope_of_degree_bound {mainTerm5 g σ J slopeFactor logP2 integralDeriv len io X Γ Ψ₁ psiTwo3 e e' ε : ℝ} (hσ : 0 < σ) (hIndexJ : 0 < J)
+    (hXNonneg14 : 0 ≤ X) (hX1 : X ≤ 1) (hNondegL2 : 0 ≤ mainTerm5) (hG : 0 ≤ slopeFactor) (hTermBound11 : 0 ≤ logP2) (hx : g * σ ≤ slopeFactor + 1)
+    (hShiftLift2 : slopeFactor * (mainTerm5 - logP2) ≤ integralDeriv) (hix : integralDeriv * X - len ≤ io) (hL : io ≤ Γ * σ * J * X - Ψ₁ - psiTwo3 + e)
+    (hWeightSum9 : slopeFactor * logP2 + mainTerm5 ≤ e') (hErrSum : e + e' ≤ ε * (σ * J)) :
     (mainTerm5 / J * g - Γ) * X ≤ len / (σ * J) - Ψ₁ / (σ * J) - psiTwo3 / (σ * J) + ε := by
   have hc : 0 < σ * J := mul_pos hσ hIndexJ
-  have h1 : mainTerm5 * (g * σ) * X ≤ mainTerm5 * (GroundRelation + 1) * X :=
+  have h1 : mainTerm5 * (g * σ) * X ≤ mainTerm5 * (slopeFactor + 1) * X :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hx hNondegL2) hXNonneg14
-  have h2 : GroundRelation * (mainTerm5 - logP2) * X ≤ integralDeriv * X := mul_le_mul_of_nonneg_right hShiftLift2 hXNonneg14
-  have h3 : (GroundRelation * logP2 + mainTerm5) * X ≤ GroundRelation * logP2 + mainTerm5 :=
+  have h2 : slopeFactor * (mainTerm5 - logP2) * X ≤ integralDeriv * X := mul_le_mul_of_nonneg_right hShiftLift2 hXNonneg14
+  have h3 : (slopeFactor * logP2 + mainTerm5) * X ≤ slopeFactor * logP2 + mainTerm5 :=
     mul_le_of_le_one_right (add_nonneg (mul_nonneg hG hTermBound11) hNondegL2) hX1
-  have e1 : mainTerm5 * (GroundRelation + 1) * X = GroundRelation * (mainTerm5 - logP2) * X + (GroundRelation * logP2 + mainTerm5) * X := by ring
+  have e1 : mainTerm5 * (slopeFactor + 1) * X = slopeFactor * (mainTerm5 - logP2) * X + (slopeFactor * logP2 + mainTerm5) * X := by ring
   have key : mainTerm5 * (g * σ) * X - Γ * σ * J * X ≤ len - Ψ₁ - psiTwo3 + ε * (σ * J) := by linarith
   refine le_of_mul_le_mul_left ?_ hc
   have eL : σ * J * ((mainTerm5 / J * g - Γ) * X) = mainTerm5 * (g * σ) * X - Γ * σ * J * X := by field_simp
@@ -209,11 +209,11 @@ theorem map_stage_zero (hz : c T.o = 0) (s t : SignedDigitExpansion T.dep → �
   congrArg (fun z => (⟨z, s, t, β⟩ : G.StageDatum T.dep (T.ι → K.C → ℤ))) hz
 
 theorem map_stage_singleton_approx (hz : c T.o = 0) (s : CoordinateModels.InfiniteDepthScaling) (ϖ : T.ι) (g θ : ℝ) :
-    mapStageCoordinates c (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : E.LiftedConstraints.CoordinateFamily T) {ϖ} (g + θ)) =
+    mapStageCoordinates c (G.InfiniteDepthScaling.slotSubsetStageDatum T.dep s (0 : E.LiftedConstraints.CoordinateFamily T) {ϖ} (g + θ)) =
       ⟨0, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0,
-        G.o097893 T.dep {ϖ} * s.A - θ * s.N - g * s.N⟩ := by
+        G.coordinateCountOverSlots T.dep {ϖ} * s.A - θ * s.N - g * s.N⟩ := by
   change (⟨c T.o, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0,
-      G.o097893 T.dep {ϖ} * s.A - (g + θ) * s.N⟩ : G.StageDatum T.dep (T.ι → K.C → ℤ)) = _
+      G.coordinateCountOverSlots T.dep {ϖ} * s.A - (g + θ) * s.N⟩ : G.StageDatum T.dep (T.ι → K.C → ℤ)) = _
   rw [hz]
   congr 1
   ring
@@ -449,7 +449,7 @@ def core_slope_of_bounded_components (V : a.WeightedFiltrationData) (s : Coordin
     have hx0 : 0 ≤ f.g * s.N * K.sig := mul_nonneg hg0 hK.sig_pos.le
     obtain ⟨divisor, hdvd⟩ := rule_value_ne_zero_and_dvd hM hWitness hc hr (hS r hr).1 hf
     have h := hcon (c r.z) f.ϖ (y r.z f.ϖ) (rulePieceExponent s K f) (f.g * s.N)
-      (G.o097893 T.dep {f.ϖ} * s.A - r.θ * s.N)
+      (G.coordinateCountOverSlots T.dep {f.ϖ} * s.A - r.θ * s.N)
       (fun β => if G.SignedDigitExpansion.slot β ∈ ({f.ϖ} : Finset T.ι) then 1 else 0)
       (hc.adm r.z) hFCondition divisor hdvd (hShiftLift2 _ _ (rule_coordinate_dvd_modulus hWitness hr hf)).1 hLeQ (rule_piece_exponent_bounds s K f hx0).1
       (rule_piece_exponent_bounds s K f hx0).2 (fun β => by simp only [Finset.mem_singleton])

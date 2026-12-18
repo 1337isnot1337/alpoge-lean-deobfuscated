@@ -1,7 +1,10 @@
 /- Reading edition
-Declares the quantitative statements of a Witt-vector transfer argument, including Hensel
-root weights, power-sum memberships, label counts and auxiliary transfers, with step
-propositions deriving each statement from lifted growth functions.
+Definitions only. This module declares `Prop`-valued bounds parameterized by a growth function `G`, together with step propositions relating bounds at `G` to bounds at `G'`.
+The bounds cover Witt root weights, loss-weight power sums, coordinate-dual derivatives, Frobenius derivative spans, chart-tree realization, tower period representations, and bounded label counts.
+No step is proved here. Several steps assume extra inputs, including `CoordinateExistence`, `ApproxFixedPointExists`, `PolynomialRootLifting`, `HomogeneousClearing`, `frameConstructionStatement`, and `AuxiliaryTowerChoice`, as well as earlier bounds.
+`PeriodTransferOfLevelDownwardClosure` is an assumed input to `AllDegreesTransferOfDegreeOne`, not a conclusion derived here.
+Warning: several bound names summarize content not displayed in the statement itself. `TowerWittPolynomialBound` concludes a `StageSizeCondition` and displays no Witt polynomial. `SmallAuxPolynomialOfAuxiliaryTower` concludes `HasBoundedRelation` and displays no auxiliary polynomial.
+Warning: step names are labels for implications, not proofs. `derivativeIdealLiftStep` displays no ideal, and `projectiveActionStep` displays no projective action.
 -/
 
 module
@@ -15,7 +18,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial QuantitativeInputs)
 open ArithmeticCore.UniformSelection.Approximation3 (ChartTree)
 open Fintype (card)
 variable (G : ℕ → ℕ)
@@ -59,13 +62,13 @@ open MvPolynomial
 def WittCoordinatePerturbationBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B)
   (I : Ideal (MvPolynomial γ ℤ)) (g : ℕ), ModelRelationsHold 𝓜 I → HasCoordinateWitnesses 𝓜 I → ImportedModelSize g 𝓜 → ∃ N ≤ G g,
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n t : ℕ)
-    (c : γ → WittVector p K), 0 < n → VanishesOnIdeal I c → ∃ ρ : CoordinateFamily p Φ (CoordPolynomial (JetCoeffIndex K n Φ) fun _ : Fin s => n),
+    (c : γ → WittVector p K), 0 < n → VanishesOnIdeal I c → ∃ ρ : CoordinateFamily p Φ (CoordPolynomial (UniformCoordPolynomial K n Φ) fun _ : Fin s => n),
       (∀ f, ∀ j < n, ((ρ f).coeff j).coeff 0 = 0 ∧ ∀ J, ((ρ f).coeff j).coeff J ∈ weightAtMost p _ K 1 (N * indexWeight p 1 J)) ∧
       ∀ (A : Type) [CommRing A] [Algebra K A] (T ε : CoordinateFamily p (Fin s) A) (Θ : WittVector p A) (v : CoordinateFamily p Φ A),
         IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) T Θ v →
         (∀ J : WittMultiIndex fun _ : Fin s => n, t ≤ indexWeight p 1 J → ev K _ ε (monomial J 1) = 0) →
-        ∃ (thetaBase2 : WittVector p A) (v' : CoordinateFamily p Φ A),
-          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase2 v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
+        ∃ (thetaBase : WittVector p A) (v' : CoordinateFamily p Φ A),
+          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
             (1 + WittVector.map (eval₂Hom (ev K _ v).toRingHom fun x => (ε x.1.1).coeff x.1.2) (ρ f)))
 
 def CoordDualDerivativeBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B)
@@ -76,16 +79,16 @@ def CoordDualDerivativeBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintyp
       ∃ R', R' ∈ weightAtMost p _ _ 1 (k + D' : ℕ) ∧ κ.CoordDual 𝓜 l (E + D') p n c (D p _ J Q) R'
 
 def FrobeniusLiftDerivativeSpanBound : Prop := ∀ s n k : ℕ, 0 < n → ∃ e ≤ G (s + n + k), ∀ (p : ℕ) [Fact p.Prime], e < p →
-  ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (Q : JetCoeffIndex K n (Fin s)), Q ≠ 0 → Q ∈ weightAtMost p _ K 1 k →
-    ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → JetCoeffIndex K n (Fin s)) (h : MvPolynomial (Fin s) K),
+  ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (Q : UniformCoordPolynomial K n (Fin s)), Q ≠ 0 → Q ∈ weightAtMost p _ K 1 k →
+    ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → UniformCoordPolynomial K n (Fin s)) (h : MvPolynomial (Fin s) K),
       h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ K h = ∑ i, A i * D p K (J i) Q ∧
       ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧ A i ∈ weightAtMost p _ K 1 e
 
 def ScaledCoordDualBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B)
   (I : Ideal (MvPolynomial γ ℤ)) (g : ℕ), ModelRelationsHold 𝓜 I → HasCoordinateWitnesses 𝓜 I → ImportedModelSize g 𝓜 →
   ∀ n : ℕ, 0 < n → ∃ D' ≤ G (g + n), ∀ k a : ℕ, ∃ e ≤ G (g + n + k + a), ∀ (p : ℕ) [Fact p.Prime], e < p →
-    ∀ c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p), VanishesOnIdeal I c → ∀ Q₀ : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (Fin s), Q₀ ≠ 0 →
-    Q₀ ∈ weightAtMost p _ _ 1 k → ∃ (m : ℕ) (Q A : Fin m → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (Fin s))
+    ∀ c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p), VanishesOnIdeal I c → ∀ Q₀ : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n (Fin s), Q₀ ≠ 0 →
+    Q₀ ∈ weightAtMost p _ _ 1 k → ∃ (m : ℕ) (Q A : Fin m → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n (Fin s))
       (h : MvPolynomial (Fin s) (PrimeCoordinates.PrimeFieldClosure p)), h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i ∧
       ∀ i, A i ∈ weightAtMost p _ _ 1 e ∧ ∀ (κ : FrameExponentData Φ B s) (l E : ℕ) R₀, R₀ ∈ weightAtMost p _ _ 1 k → κ.CoordDual 𝓜 l E p n c Q₀ R₀ →
         ∃ R, R ∈ weightAtMost p _ _ 1 e ∧ FrameExponentData.CoordDual 𝓜 { κ with N := a * κ.N } (a * l) (a * E + D') p n c (Q i) R
@@ -108,7 +111,7 @@ def TowerPeriodRepresentationBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [
       let x : Fin s ⊕ Bool → F := Sum.elim t fun j => u j
       evaluationHom2 c x 𝒜.D ≠ 0 ∧ evalCoeffPoly c x ϑ 𝒜.W = 0 ∧
         (∀ f i, evalCoeffPoly c x ϑ (𝒜.z f i) / evaluationHom2 c x 𝒜.D = (κ f).expTower 𝓜 v u i) ∧
-        ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D = (κ f).auxiliary_structure_of_components 𝓜 l D v u
+        ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D = (κ f).evalFrameMonomial 𝓜 l D v u
 
 def BoundedLabelCount : Prop := ∀ (Φ B : Type) [Fintype Φ] [Fintype B] (s g : ℕ), s + card Φ + card B ≤ g →
   {κ : FrameExponentData Φ B s | labelBoundedBy g κ}.Finite ∧ {κ : FrameExponentData Φ B s | labelBoundedBy g κ}.ncard ≤ G g
@@ -130,7 +133,7 @@ def SmallAuxPolynomialOfAuxiliaryTower : Prop :=
           (∀ f, ht (v f) ≤ C * J) → (∀ j, ht (u j : F) ≤ C' * J) → evaluationHom2 c t 𝓜.dl ≠ 0 → evalCoeffPoly c t ϑ 𝓜.W = 0 →
           (∀ f, evaluationHom2 c t 𝓜.dl * v f = evalCoeffPoly c t ϑ (𝓜.el f)) →
           (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) → (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
-          d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
+          d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
 
 def henselRootWeightStep : Prop := ∀ G G', IteratedLift 1 G G' → WittRootWeightedSpanBound G'
 def powerSumMembershipStep : Prop := ∀ G G', Lift G G' → WittRootWeightedSpanBound G → LossWeightPowerSumFiltrationBound G'

@@ -264,8 +264,8 @@ private theorem witt_generators_mem_relation_space {ι : Type} [DecidableEq ι] 
   have hWeightSinglePow : indexWeight p 1 (Finsupp.single (wittZeroIndex i) p) = 1 := by
     simp [indexWeight, Finsupp.weight_single, coord_weight_zero_coord, hp0]
   have hk' : (1 : ℝ) ≤ k' := by exact_mod_cast hk
-  refine ⟨Submodule.mem_map.2 ⟨X (wittOneIndex i), Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 ?_, mem_weightAtMost_iff.2 ?_⟩, ?_⟩,
-    Submodule.mem_map.2 ⟨X (wittZeroIndex i) ^ p, Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 ?_, mem_weightAtMost_iff.2 ?_⟩, ?_⟩⟩
+  refine ⟨Submodule.mem_map.2 ⟨X (wittOneIndex i), Submodule.mem_inf.2 ⟨mem_weightAtLeast_iff.2 ?_, mem_weightAtMost_iff.2 ?_⟩, ?_⟩,
+    Submodule.mem_map.2 ⟨X (wittZeroIndex i) ^ p, Submodule.mem_inf.2 ⟨mem_weightAtLeast_iff.2 ?_, mem_weightAtMost_iff.2 ?_⟩, ?_⟩⟩
   · intro a ha
     rw [support_X, Finset.mem_singleton] at ha
     rw [ha, hWeightSingle]

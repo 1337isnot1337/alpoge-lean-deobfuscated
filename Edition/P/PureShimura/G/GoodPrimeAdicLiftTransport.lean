@@ -11,7 +11,7 @@ import P.PureShimura.T.TorusAndRootElementsOfChevalleyGroups
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hPowDiv2
+namespace PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts
 open Matrix LatticeModel LatticeModel.TriBits
 open PureShimura2.IsPrimrecBoundedIndex (FlatConnectionData withinBounds_zero transport_map connection_trans frobenius_congr_mod_p span_le_comap isChartPlace_span_p flat_connection_self EtaleIdentityChart eq_zero_of_mem_all_pow)
 open Transfer4 (WeightedLieData)
@@ -105,7 +105,7 @@ theorem commutes_index_pair_of_weight (h : isLatticeAutomorphism H (FiniteGrowth
     have := mt ((level2.1 h).2.2 i j) e
     rw [dotProduct_neg, dotProduct_neg] at this
     rw [show H.wt j ⬝ᵥ μ = H.wt i ⬝ᵥ μ by omega]
-theorem diagonal_isTriangular (d : Fin n → A) : isWeightTriangular H μ (diagonal d) := isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (scaled_adjoint_product_nonneg μ).zero_mem d)
+theorem diagonal_isTriangular (d : Fin n → A) : isWeightTriangular H μ (diagonal d) := isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (nonnegDotSubmonoid μ).zero_mem d)
 theorem mul_exp_eq_exp_mul_of_intertwine (h : g * ad H.L A Z = ad H.L A Z' * g) : g * ex H Z = ex H Z' * g := by
   rw [ex, ex, mul_add, mul_add, add_mul, add_mul, mul_one, one_mul, mul_smul_comm, smul_mul_assoc, sq, sq, ← mul_assoc, h,
     mul_assoc, h, mul_assoc]
@@ -142,4 +142,4 @@ theorem uniformization_comparison (hBaseCase8 : b.withinBounds p H μ Λ') {η :
 end LiftingHypotheses
 theorem uniformization_comparison : GaugeTransportCompatibility := transfer_of_forall fun _ _ _ _ _ _ _ K _ _ _ _ ok _ _ _ _ _ _ _ _ _ _ hBaseCase8 fl f c _ _ _ _ P _ => K.uniformization_comparison ok P hBaseCase8 fl f c
 
-end PureShimura2.hCoordBounds.hPowDiv2
+end PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts

@@ -17,7 +17,7 @@ open Finsupp (degree mapDomain linearCombination)
 
 section
 variable {κ : Type} {n N : ℕ} {α : Fin n → κ →₀ ℕ}
-theorem monomial_comp_eq_linearCombination (x : κ → ℂ) (a : Fin n →₀ ℕ) : normExponent (degree_le_of_bounded_shear α x) a = normExponent x (linearCombination ℕ α a) := by
+theorem monomial_comp_eq_linearCombination (x : κ → ℂ) (a : Fin n →₀ ℕ) : normExponent (monomialMap α x) a = normExponent x (linearCombination ℕ α a) := by
   induction a using Finsupp.induction_linear with
   | zero => simp
   | add a b h h' => rw [map_add, monomial_add3, monomial_add3, h, h']
@@ -41,7 +41,7 @@ theorem rep (a : Fin n →₀ ℕ) : ∀ e, degree a = e → ∃ j : Fin e → F
     exact ⟨fun _ => i, by simp⟩
 end
 
-theorem scale_transfer_props (l : auxiliaryForms) (b1 : hBOne) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) {s : UpperIndex r → ℂ} (s0 : ∀ o, s o ≠ 0) :
+theorem exists_mul_co_eq_smul (l : auxiliaryForms) (b1 : hBOne) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) {s : UpperIndex r → ℂ} (s0 : ∀ o, s o ≠ 0) :
     ∃ T' ∈ siegelBlockMatrices g r, ∃ t : ℂ, (fun k => s k.1 * co M T k) = t • co M T' := by
   choose w hw using fun o => (⟨_, ex_log_div (s0 o)⟩ : ∃ w, ex w = s o)
   obtain ⟨S, hyPolar, e⟩ := exists_symm_selectBlock_rep w
@@ -49,7 +49,7 @@ theorem scale_transfer_props (l : auxiliaryForms) (b1 : hBOne) {T : CoordinateFa
   rw [Pi.smul_apply, (corner_shift_mem_and_coord l b1 h hyPolar).2, ← hw, e, ex_add, smul_eq_mul, mul_assoc]
 
 theorem theta_model_existence_of_inputs (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b1 : hBOne) (good : unipotentGrowth) (blockSumEmbedding : isBoundedMeasurable2) (cl : uniformThetaSelfBound) : ThetaModelExistence := by
-  refine fun g => FrobeniusData.mono (good g) fun M _ ⟨c₁, 𝒯, hg⟩ r 𝔲 hyPolar => ?_
+  refine fun g => EventuallyOnPositiveMultiples.mono (good g) fun M _ ⟨c₁, 𝒯, hg⟩ r 𝔲 hyPolar => ?_
   classical
   have b := blockSumEmbedding g r M c₁ 𝒯 hg
   obtain ⟨𝔭, T₀, a₀, e₀, -⟩ := exists_full_lie_domain G l (g := g) (r := r)
@@ -194,7 +194,7 @@ theorem theta_model_existence_of_inputs (G : GeometricAndArithmeticHypotheses) (
               change normExponent _ _ = 0
               rw [h₀, monomial_lift_eq_prod]
               exact Finset.prod_eq_zero (Finset.mem_univ o) (by rw [z, zero_pow K.succ_ne_zero]))
-            obtain ⟨T', hT', s, e⟩ := scale_transfer_props (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
+            obtain ⟨T', hT', s, e⟩ := exists_mul_co_eq_smul (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
               (hWeightedMonomialNeZero this (Function.update (fun _ => K + 1) o K))
             rw [← mul_eq_zero_of_right (s ^ m) (h T' hT'), ← toFiltration_smul2 hP, ← e]
             congr 2
@@ -213,7 +213,7 @@ theorem theta_model_existence_of_inputs (G : GeometricAndArithmeticHypotheses) (
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Function.comp, Rat.cast_natCast, mul_comm (τ _)]
   · have cr : ∀ β β', IsWeightCompatible 𝔲 β β' → normExponent (co M T') β * normExponent (co M T) β' = normExponent (co M T') β' * normExponent (co M T) β := fun β β' h => by
       obtain ⟨γ, e, j, j', n0, k⟩ := pairSet (gen T' hT') h
-      have s : ∀ j : Fin e → Fin n, ∏ i, degree_le_of_bounded_shear α (co M T') (j i) = ρ ^ e * ∏ i, degree_le_of_bounded_shear α (co M T) (j i) := fun j => by
+      have s : ∀ j : Fin e → Fin n, ∏ i, monomialMap α (co M T') (j i) = ρ ^ e * ∏ i, monomialMap α (co M T) (j i) := fun j => by
         simp [hρ, Finset.prod_mul_distrib]
       refine mul_right_cancel₀ n0 ?_
       rw [mul_right_comm, (k _).1, mul_right_comm _ (normExponent (co M T) β), (k _).2, s, s, ← (k _).1, ← (k _).2]

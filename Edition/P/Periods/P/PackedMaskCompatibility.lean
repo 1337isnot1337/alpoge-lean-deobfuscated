@@ -20,7 +20,7 @@ theorem map_sub3 (Ω : Matrix (Fin g) (Fin g) ℂ) (x y : V (Fin g)) : remaining
 
 theorem section_lattice_translate (h : IsLatticeSection X.Ω X.lattice q F) {l : RatCharSpace (Fin g)} (hl : l ∈ X.lattice)
     (x : V (Fin g)) : F (x + withTensor l) = (ex ((q : ℝ) * sym (withTensor l) x))⁻¹ * F x := by
-  rw [← congrFun (h.2 l hl) x, translateWitt, inv_mul_cancel_left₀ (hBetaLe5.ex_ne_zero _)]
+  rw [← congrFun (h.2 l hl) x, translateWitt, inv_mul_cancel_left₀ (PiIExponential.ex_ne_zero _)]
 
 theorem conjugate_inverse_symm (r₀ : r ≠ 0) (hr : Even r) (h : IsLatticeSection X.Ω X.lattice (r ^ 2) F)
     (h' : IsLatticeSection X.Ω X.lattice (r ^ 2) F') (c : ConjugateOnRationalClasses (σ⁻¹).1 (X.action σ⁻¹) F F') :
@@ -42,10 +42,10 @@ theorem packed_masks_add_periods {a a' p p' : V (Fin g)} (h : X.ValuesConjugate 
   intro r r₀ hr
   obtain ⟨κ, hKappaNe6, hκ⟩ := h r r₀ hr
   refine ⟨σ.1 (ex (((r ^ 2 : ℕ) : ℝ) * sym (withTensor l) a))⁻¹ * κ * ex (((r ^ 2 : ℕ) : ℝ) * sym (withTensor l') a'),
-    mul_ne_zero (mul_ne_zero ((map_ne_zero _).2 (inv_ne_zero (hBetaLe5.ex_ne_zero _))) hKappaNe6) (hBetaLe5.ex_ne_zero _),
+    mul_ne_zero (mul_ne_zero ((map_ne_zero _).2 (inv_ne_zero (PiIExponential.ex_ne_zero _))) hKappaNe6) (PiIExponential.ex_ne_zero _),
     fun F F' hF hF' c => ?_⟩
   rw [section_lattice_translate hF hl, section_lattice_translate hF' hl', map_mul, hκ F F' hF hF' c, map_inv₀,
-    mul_assoc _ (ex _) _, mul_inv_cancel_left₀ (hBetaLe5.ex_ne_zero _), mul_assoc]
+    mul_assoc _ (ex _) _, mul_inv_cancel_left₀ (PiIExponential.ex_ne_zero _), mul_assoc]
 
 theorem packed_masks_diff_mem_torsion (hE : ThetaSpanEmbedding) {b a' b' : V (Fin g)} (h : X.ValuesConjugate σ b a') (h' : X.ValuesConjugate σ b b') :
     b' - a' ∈ X.periodLattice3 := by
@@ -76,7 +76,7 @@ theorem exists_triangular_factorization {a a' : RatCharSpace (Fin g)} (q : ℕ) 
   have h₁ := HasLabelSymmetry.of_dvd3 m₁ (one_dvd _) h
   rw [HasLabelSymmetry, Nat.cast_one, inv_one, one_smul, one_smul, ha] at h₁
   obtain ⟨l, hl, rfl⟩ : ∃ l ∈ X.lattice, a'' = a' + l := ⟨_, QuotientAddGroup.eq.1 h₁, (add_neg_cancel_left _ _).symm⟩
-  refine ⟨(ex ((q : ℝ) * sym (withTensor l) (withTensor a')))⁻¹, inv_ne_zero (hBetaLe5.ex_ne_zero _), fun F F' h' c => ?_⟩
+  refine ⟨(ex ((q : ℝ) * sym (withTensor l) (withTensor a')))⁻¹, inv_ne_zero (PiIExponential.ex_ne_zero _), fun F F' h' c => ?_⟩
   rw [conj_eval_of_section h' c n₀ hn h, withTensor_add2, section_lattice_translate h' hl]
 
 end PeriodLatticeRealization.ConcreteEstimates.PackedMaskCompatible

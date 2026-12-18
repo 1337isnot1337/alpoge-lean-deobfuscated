@@ -15,17 +15,17 @@ noncomputable section
 namespace PureShimura2.CommutantLifting
 open Matrix Finset PureShimura2.L
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator AdmissibleExtension ExponentVector)
-open hPowDiv2 (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition CutOutInWeight2 HasCompatibleGaloisLift)
-open hPowDiv2.A hDivMulLe hDivMulLe.GaloisTransferData
-open hDivMulLe.SubmoduleModel hiding M
+open SubdataAndModularForms (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition CutOutInWeight2 HasCompatibleGaloisLift)
+open SubdataAndModularForms.A ModularFunctionBounds ModularFunctionBounds.GaloisTransferData
+open ModularFunctionBounds.SubmoduleModel hiding M
 open PureShimuraBounds2 (ReducedFourVertexData flagWeightsSatisfy HeightAtMost2)
 
-def EffectiveHeightBound2 : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀ i H₀ φ₀ c₀ y' s₀ j H₁ φ₁ c₁ e₁ n R, PureShimuraBounds2.ContainsSpecialLinear2 R → n ≤ R → m₀ ≤ R → Datum2.n D₀ ≤ R →
+def EffectiveHeightBound2 : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀ i H₀ φ₀ c₀ y' s₀ j H₁ φ₁ c₁ e₁ n R, PureShimuraBounds2.ScaleAtLeast65536 R → n ≤ R → m₀ ≤ R → Datum2.n D₀ ≤ R →
   (∀ k, ReducedFourVertexData R (ρ₀ k)) → ReducedFourVertexData R a₀ → ReducedFourVertexData R φ₀ → ReducedFourVertexData R φ₁ → GaussianFiltrationData (D := D₀) (m := m₀) ρ₀ backMap a₀ y₀ z₀ t₀ e₀ →
   FixedLocusEmbedding D₀ (t₀ i) H₀ φ₀ c₀ → CutOutInWeight2 H₀ y' s₀ → FixedLocusEmbedding H₀ (s₀ j) H₁ φ₁ c₁ → e₁ * e₀ i = e₁ → (∀ b ∈ Intertwining2 ρ₀ a₀ φ₀, b * hMem8 e₁ = hMem8 e₁ * b) →
   PureShimuraBounds2.LatticeExpressionJoinBound.boundedPolynomialMatrixLift R ρ₀ backMap a₀ (reindexRat φ₀ y' + c₀) (φ₀ * φ₁) e₁ → ∃ c ≤ PureShimuraBounds2.A 23 R, ∀ D ι X t m ρ ψ a z e q α l e' H φ ι' s l', D.n ≤ n →
     AdmissibleExtension D₀ D ι X X → ExponentVector D ι t₀ t → HasLocalFactorNetwork (m := m) ρ ψ a z (reindexRat ι y₀) t e X q → shareChannel ρ ψ a z ι ρ₀ backMap a₀ z₀ e₀ e X → neatCompatibleMonoid D X α →
-    l * α = α * t i → shift_invariant_of_le ρ ψ a (realSquareMatrix α) (e i) e' → hasBoundedDenominator X e' → FixedLocusEmbedding D l H φ (reindexRat (α * ι) c₀) → hasBoundedDenominator 1 φ → φ * ι' = α * ι * φ₀ →
+    l * α = α * t i → HasIntertwiningLift ρ ψ a (realSquareMatrix α) (e i) e' → hasBoundedDenominator X e' → FixedLocusEmbedding D l H φ (reindexRat (α * ι) c₀) → hasBoundedDenominator 1 φ → φ * ι' = α * ι * φ₀ →
     AdmissibleExtension H₀ H ι' X X → ExponentVector H ι' s₀ s → HasCompatibleGaloisLift H X (s j) l' → ∃ d, 0 < d ∧ d ≤ (X + 2) ^ c ∧ ∀ (N : ℕ) (g : SquareMatrix m ℤ) A, 0 < N →
       A = (fun x => reindexRat φ x + reindexRat (α * ι) c₀) '' W.IsTrivialOn H (realSquareMatrix l') → ∀ x ∈ A, ∀ x' ∈ A, sameValueAt (d * N) g 1 → (Transfer4.queryKey g)ᵀ * ψ * Transfer4.queryKey g = ψ →
       Transfer4.queryKey g * (1 - e') = 1 - e' → realSquareMatrix (Transfer4.queryKey g) * (doubledPeriodMatrix ρ z x * realSquareMatrix e') = doubledPeriodMatrix ρ z x' * realSquareMatrix e' * realSquareMatrix (Transfer4.queryKey g) →
@@ -54,9 +54,9 @@ theorem le_ack (k R : ℕ) : GrowthBounds.E k R ≤ PureShimuraBounds2.A k R := 
     refine ((t _ _).trans (le_trans ?_ (ack_succ_right_le_ack_succ_left 5 _))).trans (ack_mono_right 6 i)
     rw [ack_succ_succ 4]
     exact ack_mono_right 4 (le_trans (show _ ≤ ack 2 (GrowthBounds.E k R) by rw [ack_two]; omega) (ack_mono_left _ (by norm_num : 2 ≤ 5)))
-theorem factorial_bound_le_ack {Q c n m : ℕ} (g : PureShimuraBounds2.ContainsSpecialLinear2 Q) (h : c ≤ GrowthBounds.E 22 Q) (u : n ≤ Q) (v : m ≤ Q) :
+theorem factorial_bound_le_ack {Q c n m : ℕ} (g : PureShimuraBounds2.ScaleAtLeast65536 Q) (h : c ≤ GrowthBounds.E 22 Q) (u : n ≤ Q) (v : m ≤ Q) :
     (c.factorial + Q.factorial + 2 * (m * n) + 2 + 2) * (n + 9) * 2 * c * 13 ≤ PureShimuraBounds2.A 23 Q :=
-  (GrowthBounds.exists_power_series_correction g (GrowthBounds.Le.mono (j := 10) (.mul (.mul (.mul (.mul (.add (.add (.add (.add (.factorial3 (.pairSub h)) (.factorial3 (.pairSub (GrowthBounds.le_E 22 Q))))
+  (GrowthBounds.le_E_succ_of_Le g (GrowthBounds.Le.mono (j := 10) (.mul (.mul (.mul (.mul (.add (.add (.add (.add (.factorial3 (.pairSub h)) (.factorial3 (.pairSub (GrowthBounds.le_E 22 Q))))
     (.mul .discriminant_estimates_le_bound (.mul (.pairSub (GrowthBounds.le_E_of_le 22 v)) (.pairSub (GrowthBounds.le_E_of_le 22 u))))) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound) (.add (.pairSub (GrowthBounds.le_E_of_le 22 u)) .discriminant_estimates_le_bound)) .discriminant_estimates_le_bound) (.pairSub h))
     .discriminant_estimates_le_bound))).trans (le_ack 23 Q)
 section
@@ -85,16 +85,16 @@ theorem extension_data_transfer {y : Vec2 D.n ℝ} (F : CompositeExtensionData �
   obtain ⟨x', r⟩ := hPsiConclusion fun i => x i
   rw [complexRho_cast_mulVec] at r
   exact ⟨_, sum_mem_of_generators_mem (ρ := ρ) (φ := φ * φ') (fun i => by exact Submodule.subset_span ⟨_, ⟨_, rfl⟩, rfl⟩) x', r⟩
-theorem exists_bounded_schedule (lin : PseudoInverseHeightBound) (g : PureShimuraBounds2.ContainsSpecialLinear2 Q) (mQ : m ≤ Q) (hDimLeQ : D.n ≤ Q) (hQ : H.n ≤ Q) (hQ' : H'.n ≤ Q) (hRhoSpec3 : ∀ k, ReducedFourVertexData Q (ρ k)) (haStep : ReducedFourVertexData Q a)
+theorem exists_bounded_schedule (lin : PseudoInverseHeightBound) (g : PureShimuraBounds2.ScaleAtLeast65536 Q) (mQ : m ≤ Q) (hDimLeQ : D.n ≤ Q) (hQ : H.n ≤ Q) (hQ' : H'.n ≤ Q) (hRhoSpec3 : ∀ k, ReducedFourVertexData Q (ρ k)) (haStep : ReducedFourVertexData Q a)
     (hPhiHeight : ReducedFourVertexData Q φ) (hCoreInput3 : ReducedFourVertexData Q φ') (isFormula_set_eq : ReducedFourVertexData Q f) (hCoeffHeight8 : ∀ i j, PureShimuraBounds2.productCoeff Q (Ψ i j)) (F : CompositeExtensionData ρ ψ a f φ φ' Ψ)
     (hS : B a = Algebra.adjoin ℚ (insert a (Set.range ρ))) : ∃ c ≤ GrowthBounds.E 22 Q, rowSchedule (fun _ : True => exists_integral_unitary_adjustment F hS) c := by
-  replace g : GrowthBounds.ContainsSpecialLinear2 Q := g
+  replace g : GrowthBounds.ScaleAtLeast65536 Q := g
   have z : ∀ {α β : Type} {x : Matrix α β ℚ}, ReducedFourVertexData Q x → EntriesBounded 0 Q x := fun h i j => heightAtMost_of_weights (h i j)
   have s : ∀ {H : Datum2} {φ : Matrix (Fin D.n) (Fin H.n) ℚ}, EntriesBounded 1 Q φ → ∀ i, EntriesBounded 4 Q (rhoRat ρ (φ *ᵥ Pi.single i 1)) := fun h i => by
     rw [mulVec_single_one]
     exact (sum4 g hDimLeQ fun k => exponent_arith_bound g (PureShimuraBounds2.B.matrixTracedHeight.smul (h.smooth_hypersurfaces_result k i) ((z (hRhoSpec3 k)).mono (l := 1)).smooth_hypersurfaces_result)).mono
   have hMSqTowerBound : GrowthBounds.Le 1 Q (m * m) := .mul (.pairSub mQ) (.pairSub mQ)
-  have hMSqLeTower : m * m ≤ GrowthBounds.E 4 Q := GrowthBounds.up (GrowthBounds.cross_layer_cons_zero g hMSqTowerBound.mono)
+  have hMSqLeTower : m * m ≤ GrowthBounds.E 4 Q := GrowthBounds.up (GrowthBounds.le_E_one_of_Le g hMSqTowerBound.mono)
   have hATowerBound : EntriesBounded 4 Q a := (z haStep).mono
   have e : generators6 ρ a (φ * φ') = Set.range fun o : Option (Fin H'.n) => o.elim a fun i => rhoRat ρ ((φ * φ') *ᵥ Pi.single i 1) := by
     rw [Option.range_eq]; rfl
@@ -103,7 +103,7 @@ theorem exists_bounded_schedule (lin : PseudoInverseHeightBound) (g : PureShimur
     (Set.forall_mem_insert.2 ⟨hATowerBound, Set.forall_mem_range.2 (s (z hPhiHeight).mono)⟩) ?_ ((z isFormula_set_eq).mono (l := 4)) fun i j k =>
       GrowthBounds.le_E_of_le 4 (heightAtMost_of_weights ((hCoeffHeight8 i j).2 k)).2
   rw [e]
-  exact fun x => mem_span_bounded (g.E 4) hMSqLeTower lin (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero g (GrowthBounds.Le.mono (j := 2) (.mul (by
+  exact fun x => mem_span_bounded (g.E 4) hMSqLeTower lin (GrowthBounds.up (GrowthBounds.le_E_one_of_Le g (GrowthBounds.Le.mono (j := 2) (.mul (by
     rw [Fintype.card_option, Fintype.card_fin]; exact .add (.pairSub hQ') .discriminant_estimates_le_bound) hMSqTowerBound))))
     (by exact Option.forall.2 ⟨hATowerBound, s (mul_rect g ((Fintype.card_fin _).trans_le hQ) (z hPhiHeight) (z hCoreInput3))⟩)
 end

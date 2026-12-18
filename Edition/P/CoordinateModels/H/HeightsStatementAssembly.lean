@@ -1,6 +1,6 @@
 /- Reading edition
-Combines lattice expression bookkeeping, a cubic growth estimate and an auxiliary weighted
-system to establish the main heights statement for the constructed data.
+At depth n > 0, scales bounded expression pairs so relations divided by a positive reference
+approximate normalized dimensions under uniform sampling, frame spread and large σ with σ³ ≤ p.
 -/
 
 module
@@ -20,7 +20,7 @@ namespace AuxiliaryTheory.CoordinateModels
 open AuxiliaryEstimate
 
 private theorem everyAtom_map {α β : Type} {q : β → Prop} {f : α → β} {x : LatticeExpression α} (h : x.everyAtom fun a => q (f a)) :
-    (x.map f).everyAtom q := LatticeExpression.everyAtom.compose_sum (q := fun a => q (f a)) (q' := q) (g :=
+    (x.map f).everyAtom q := LatticeExpression.everyAtom.substituteAtoms (q := fun a => q (f a)) (q' := q) (g :=
         fun a => .atom (f a)) (fun _ ha => ha) h
 
 private theorem withinBounds_map {V V' : Type} (f : V → V') {a : Constraint V} (h : a.withinBounds) : (a.map f).withinBounds := by
@@ -35,29 +35,29 @@ private theorem exists_cubic_dominant {ρ a : ℝ} : ∃ σ₁ : ℝ, ∀ σ, σ
 
 section Prime
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ :
-    EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {σ : ℝ}
-  {E : IsPlaneNorm n → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ (σ ^ 2)
-      (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (reindexSevenSlotFrame E)) {P : Orthogonal2}
+    GrowthScaleModels.PrimePowerCombination W n} {σ : ℝ}
+  {E : SevenSlotBranch n → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ (σ ^ 2)
+      (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (reindexSevenSlotFrame E)) {P : StripData}
 
 private theorem exists_depth_and_approximation (ok : P.withinBounds (coordLevel
     (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (σ ^ 2)) (hCut3 : P.R + P.Δ + 3 ≤ p) (hp : p ≠ 2) :
-    ∃ (D : ℕ) (m : AsympMonotone d.interp P D), Nonempty (WittLiftWithBasis p (dep :=
+    ∃ (D : ℕ) (m : GeometricRepresentationLift d.toGeometricPoint P D), Nonempty (WittLiftWithBasis p (dep :=
         CoordinateModels.WittPolynomials.sevenSlotDepth n) m.a.T D P.N) := by
   obtain ⟨c, hc⟩ := d.exists_eventual_translation_data hp
-  obtain ⟨D, hD, hD'⟩ := (hc.and (eventually_nonempty_geometric_lift d.interp ok c)).exists
+  obtain ⟨D, hD, hD'⟩ := (hc.and (eventually_nonempty_geometric_lift d.toGeometricPoint ok c)).exists
   obtain ⟨m⟩ := hD' hD
-  have hΔ : 0 < P.Δ := (mul_pos_iff_of_pos_left ok.ε_pos).1 (lt_of_lt_of_le (by norm_num) ok.hundred_le_lam)
+  have hΔ : 0 < P.Δ := (mul_pos_iff_of_pos_left ok.ε_pos).1 (lt_of_lt_of_le (by norm_num) ok.eight_le_eps_mul_delta)
   have hN : 0 < P.N := (mul_pos_iff_of_pos_left ok.ε_pos).1 (ok.delta_eq_eps_mul_N ▸ hΔ)
   exact ⟨D, m, nonempty_witt_lift_of_degree_cutoff (dep := CoordinateModels.WittPolynomials.sevenSlotDepth n) m.a.rep
-      (fun I β => m.cut2 hCut3 I β) (by linarith [ok.five_mul_N_le_R])⟩
+      (fun I β => m.coeff_eq_zero_of_slotDegree_ge hCut3 I β) (by linarith [ok.five_mul_N_le_R])⟩
 
 variable (ok : P.withinBounds (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (σ ^ 2)) (hCut3 :
-    P.R + P.Δ + 3 ≤ p) {D : ℕ} {m : AsympMonotone d.interp P D}
+    P.R + P.Δ + 3 ≤ p) {D : ℕ} {m : GeometricRepresentationLift d.toGeometricPoint P D}
   (h : WittLiftWithBasis p (dep := CoordinateModels.WittPolynomials.sevenSlotDepth n) m.a.T D P.N)
 abbrev AuxiliaryEstimate.toWeightedSystem : AffineWeightedSystem (CoordinateModels.WittPolynomials.sevenSlotDepth n) :=
-    ⟨p, W.M, σ ^ 2, d.interp, P, ok, D, m, hCut3, h⟩
+    ⟨p, W.M, σ ^ 2, d.toGeometricPoint, P, ok, D, m, hCut3, h⟩
 
-private theorem pair2 (hn : 0 < n) {s : InfiniteDepthScaling} (hA : P.A = s.A * σ) (hN : P.N = s.N * σ) (hΔ : P.Δ = s.ε * P.N)
+private theorem pair_of_bounded_constraint (hn : 0 < n) {s : InfiniteDepthScaling} (hA : P.A = s.A * σ) (hN : P.N = s.N * σ) (hΔ : P.Δ = s.ε * P.N)
     (a : Constraint (CoordinateFamily (ZMod (p ^ n)))) (ha : a.withinBounds) :
     (toWeightedSystem d ok hCut3 h).Pair ((s.S n a).eval (stageSubspace ζ E σ)) (constraintSpace p
         (PrimeCoordinates.PrimeFieldClosure p) n P.N a) := by
@@ -92,11 +92,11 @@ theorem heights_statement_holds : ApproximatesDistance frameSpreadPredicate norm
     have : ε ≤ η / (C * k + 1) := (min_le_right _ _).trans (min_le_right _ _)
     rw [le_div_iff₀ (by positivity)] at this
     nlinarith
-  obtain ⟨A, ρ, v₀, σ₀, hA, hParamAux, par⟩ := exists_scaled_parameters (coordLevel
+  obtain ⟨A, ρ, v₀, σ₀, hA, hv0Pos, par⟩ := exists_scaled_parameters (coordLevel
       (WittPolynomials.sevenSlotDepth n)) εpos hScaledEpsLeOne
   obtain ⟨σ₁, hSigmaThreshold⟩ := exists_cubic_dominant (ρ := ρ) (a := ε * (ε / A))
   refine ⟨⟨A, ε, hA, εpos⟩, v₀ / 2, max σ₀ σ₁, by positivity, ?_⟩
-  intro p _ _ W ζ σ E y ex hUniformMultiplier hσ hp val hValAux
+  intro p _ _ W ζ σ E y ex hSpread hσ hp val relMass
   obtain ⟨P, hParamBase, hNEq, hParamScale, hEpsEq, ok, hVolume⟩ := par σ ((le_max_left _ _).trans hσ)
   obtain ⟨cut, two⟩ := hSigmaThreshold σ ((le_max_right _ _).trans hσ)
   have hDeltaEq : P.Δ = ε * P.N := hEpsEq ▸ ok.delta_eq_eps_mul_N
@@ -107,20 +107,20 @@ theorem heights_statement_holds : ApproximatesDistance frameSpreadPredicate norm
     rintro rfl
     exact absurd (two.trans_le hp) (by norm_num)
   obtain ⟨blocks2⟩ := IsAdmissibleZeta.blocks ex (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n))
-      (reindexSevenSlotFrame E) (sevenSlot_level_lt hn) (nondegenerate_reindexSevenSlotFrame hUniformMultiplier)
+      (reindexSevenSlotFrame E) (sevenSlot_level_lt hn) (nondegenerate_reindexSevenSlotFrame hSpread)
   let d : GaussianFiltrationData ζ (σ ^ 2) (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n))
       (reindexSevenSlotFrame E) := ⟨ex, sevenSlot_level_lt hn,
-      nondegenerate_reindexSevenSlotFrame hUniformMultiplier, blocks2⟩
+      nondegenerate_reindexSevenSlotFrame hSpread, blocks2⟩
   obtain ⟨D, m, ⟨h⟩⟩ := exists_depth_and_approximation d ok hCut3 hp2
   let S := toWeightedSystem d ok hCut3 h
-  have relativeMass : hValAux = S.X.relativeMass S.P := congrArg₂ ValuedLattice.rel (eval_M_eq_geometric_M d hParamBase)
+  have relativeMass : relMass = S.X.relativeMass S.P := congrArg₂ ValuedLattice.rel (eval_M_eq_geometric_M d hParamBase)
       (eval_lower_eq_geometric_lower d hParamBase hNEq hDeltaEq)
-  have pair := pair2 d ok hCut3 h hn (s := ⟨A, ε, hA, εpos⟩) hParamBase hNEq hDeltaEq
+  have pair := pair_of_bounded_constraint d ok hCut3 h hn (s := ⟨A, ε, hA, εpos⟩) hParamBase hNEq hDeltaEq
   refine ⟨?_, fun q hq => ?_⟩
   · have hAbsLower := (abs_le.1 S.relativeMass_simplex_error).1
     have small : 10 * b * P.ε ≤ 1 / 2 := by rw [hEpsEq]; nlinarith
     have pos : 0 ≤ P.r * volume.real (simplex (CoordinateModels.WittPolynomials.CoordIndex
-        (CoordinateModels.WittPolynomials.sevenSlotDepth n)) P.N) := hParamAux.le.trans hVolume
+        (CoordinateModels.WittPolynomials.sevenSlotDepth n)) P.N) := hv0Pos.le.trans hVolume
     rw [relativeMass]
     change -(10 * b * P.ε * (P.r * volume.real (simplex _ P.N))) ≤ S.X.relativeMass S.P - P.r * volume.real (simplex _ P.N) at hAbsLower
     nlinarith

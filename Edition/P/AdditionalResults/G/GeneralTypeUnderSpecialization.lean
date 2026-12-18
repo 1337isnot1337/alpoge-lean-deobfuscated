@@ -22,28 +22,28 @@ theorem general_type_of_specialization2 (hSpecInput : UniformBounds2.ValuationEx
       (∀ x : ν → k, (∀ Q : MvPolynomial (ι ⊕ ν) k, aeval (Sum.elim (algebraMap Ω L ∘ c) ξ) Q = 0 → aeval (Sum.elim c' x) Q = 0) →
         ∀ P : MvPolynomial ν k, aeval compositeMap P = 0 → aeval x P = 0) → GeneralType2 k (adjoin k (range (compositeMap ∘ e))) → GeneralType2 Ω R := by
   classical
-  obtain ⟨Y, hY⟩ := hAdjoin9.right_independent_of_basis_change η hEtaTop
-  obtain ⟨Z, hZIndep⟩ := hAdjoin9.right_independent_of_basis_change c top
+  obtain ⟨Y, hY⟩ := ValuationSpecialization.right_independent_of_basis_change η hEtaTop
+  obtain ⟨Z, hZIndep⟩ := ValuationSpecialization.right_independent_of_basis_change c top
   have := Fintype.ofFinite Y
   have := Fintype.ofFinite Z
-  obtain ⟨s, s0, h⟩ := hAdjoin9.pre c top ξ e η hη (Subtype.val : Y → μ) hY.1
+  obtain ⟨s, s0, h⟩ := ValuationSpecialization.pre c top ξ e η hη (Subtype.val : Y → μ) hY.1
   refine ⟨s, s0, fun c' L' _ _ compositeMap s1 spec hLeBound5 gt => ?_⟩
   obtain ⟨h0, h1, h2⟩ := h c' L' compositeMap s1 spec hLeBound5
   by_cases eq : ∀ i, c i = algebraMap k Ω (c' i)
-  · obtain ⟨j, hj⟩ := hAdjoin9.lift (compositeMap ∘ e) η (h1 eq)
-    exact sub k Ω R _ j gt (hAdjoin9.fg_of_adjoin_finite_eq_top hEtaTop) (hAdjoin9.isAlgebraic_of_basis_subset hY _ fun o => subset_adjoin _ _ (hj _))
-  obtain ⟨A, a, overlapChart, domainAction, a0, ia, hA⟩ := hAdjoin9.exists_specialization_valuation c c' h0 (not_forall.1 eq)
-  obtain ⟨witnessData, t, i, d₀, hWitness, va⟩ := hSpecInput k Ω (hAdjoin9.fg_of_adjoin_finite_eq_top top) Z _ A a hZIndep overlapChart domainAction a0 ia
+  · obtain ⟨j, hj⟩ := ValuationSpecialization.lift (compositeMap ∘ e) η (h1 eq)
+    exact sub k Ω R _ j gt (ValuationSpecialization.fg_of_adjoin_finite_eq_top hEtaTop) (ValuationSpecialization.isAlgebraic_of_basis_subset hY _ fun o => subset_adjoin _ _ (hj _))
+  obtain ⟨A, a, overlapChart, domainAction, a0, ia, hA⟩ := ValuationSpecialization.exists_specialization_valuation c c' h0 (not_forall.1 eq)
+  obtain ⟨witnessData, t, i, d₀, hWitness, va⟩ := hSpecInput k Ω (ValuationSpecialization.fg_of_adjoin_finite_eq_top top) Z _ A a hZIndep overlapChart domainAction a0 ia
   obtain ⟨O, lt, hO, N, U⟩ := h2 witnessData (fun x => hWitness (A.algebraMap_mem x)) (hA witnessData hWitness va)
   have d : IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω R ∘ t) fun j : Y => η j) (.inl i) :=
-    ⟨hAdjoin9.vertexProduct d₀.1 hY, lt _ d₀.2.1, U Z t i d₀.2.2⟩
-  have hFgAlg : FinitelyGeneratedExtension k R := hAdjoin9.fg_top_trans_of_tower (hAdjoin9.fg_of_adjoin_finite_eq_top top) (hAdjoin9.fg_of_adjoin_finite_eq_top hEtaTop)
+    ⟨ValuationSpecialization.vertexProduct d₀.1 hY, lt _ d₀.2.1, U Z t i d₀.2.2⟩
+  have hFgAlg : FinitelyGeneratedExtension k R := ValuationSpecialization.fg_top_trans_of_tower (ValuationSpecialization.fg_of_adjoin_finite_eq_top top) (ValuationSpecialization.fg_of_adjoin_finite_eq_top hEtaTop)
   obtain ⟨relDimGain, placeSubring, -, -, -, reduceInteger⟩ := dvr_of_transcendence_center k R hFgAlg (Z ⊕ Y) O _ _ d
-  obtain ⟨S, _, _, φ, hPhiInj, lo, hc, ev⟩ := hAdjoin9.exists_residue_map2 (σ := μ) relDimGain.2
+  obtain ⟨S, _, _, φ, hPhiInj, lo, hc, ev⟩ := ValuationSpecialization.exists_residue_map2 (σ := μ) relDimGain.2
   obtain ⟨intLift, hIntLift⟩ := reduceInteger S φ (fun o => φ ⟨_, placeSubring o.1⟩) hPhiInj lo hc fun o => ⟨_, rfl⟩
-  obtain ⟨j, hj⟩ := hAdjoin9.lift (compositeMap ∘ e) (fun m => φ ⟨η m, hO m⟩) fun P => (ev η hO P).trans (N P)
+  obtain ⟨j, hj⟩ := ValuationSpecialization.lift (compositeMap ∘ e) (fun m => φ ⟨η m, hO m⟩) fun P => (ev η hO P).trans (N P)
   refine hBasisSpec10 k Ω R S Z Y t _ i O φ (fun o => φ ⟨_, placeSubring (.inl o.1)⟩) hFgAlg d₀.1 d hPhiInj lo hc (fun o => ⟨_, rfl⟩)
-    (sub k _ S _ j gt (hAdjoin9.fg_top_over_intermediate_base intLift) (hAdjoin9.isAlgebraic_of_basis_subset hIntLift _ ?_))
+    (sub k _ S _ j gt (ValuationSpecialization.fg_top_over_intermediate_base intLift) (ValuationSpecialization.isAlgebraic_of_basis_subset hIntLift _ ?_))
   rintro ⟨o | o, n⟩
   · have m : φ ⟨_, placeSubring (.inl o)⟩ ∈ adjoin k (range fun o : {j // j ≠ i} => φ ⟨_, placeSubring (.inl o.1)⟩) :=
       subset_adjoin k _ ⟨⟨o, fun z => n (congrArg _ z)⟩, rfl⟩
@@ -52,9 +52,9 @@ theorem general_type_of_specialization2 (hSpecInput : UniformBounds2.ValuationEx
 
 theorem general_type_specialization_principle (hSpecInput : UniformBounds2.ValuationExtensionExistence) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (hBasisSpec10 : UniformBounds2.GeneralTypeBasisSpecialization) : UniformBounds2.GeneralTypeOpenSpecialization := by
   intro k _ _ _ L ι ν μ _ _ _ _ _ c ξ e
-  obtain ⟨_, _, -⟩ := hAdjoin9.isScalarTower_intermediateField (adjoin k (range c)) (adjoin (adjoin k (range c)) (range (ξ ∘ e)))
-  obtain ⟨s, s0, h⟩ := general_type_of_specialization2 hSpecInput dvr_of_transcendence_center sub hBasisSpec10 (k := k) (L := L) _ (hAdjoin9.gen c) ξ e _
-    (hAdjoin9.gen (k := adjoin k (range c)) (ξ ∘ e)) fun _ => rfl
+  obtain ⟨_, _, -⟩ := ValuationSpecialization.isScalarTower_intermediateField (adjoin k (range c)) (adjoin (adjoin k (range c)) (range (ξ ∘ e)))
+  obtain ⟨s, s0, h⟩ := general_type_of_specialization2 hSpecInput dvr_of_transcendence_center sub hBasisSpec10 (k := k) (L := L) _ (ValuationSpecialization.gen c) ξ e _
+    (ValuationSpecialization.gen (k := adjoin k (range c)) (ξ ∘ e)) fun _ => rfl
   have mem : ∀ {σ M : Type} [Field M] [Algebra k M] (y : σ → M) (P : MvPolynomial σ k), P ∈ BoundContext.defectIdeal k y ↔ aeval y P = 0 :=
     fun _ _ => RingHom.mem_ker
   refine ⟨s, fun z => s0 ?_, fun c' L' _ _ compositeMap s1 spec hLeBound5 gt => h c' L' compositeMap (fun z => s1 ((mem _ _).2 z))

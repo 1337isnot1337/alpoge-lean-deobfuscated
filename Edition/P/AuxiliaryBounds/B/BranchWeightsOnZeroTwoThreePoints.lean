@@ -30,28 +30,28 @@ open MetricCone CompleteCATZeroSpace
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l : ℝ}
 
-theorem natCast_ne_of_lt_seven3 (h : Orthogonal2 p η l) {a b : ℕ} (ha : a < 7) (hb : b < 7) (hab : a ≠ b) :
+theorem natCast_ne_of_lt_seven3 (h : WindowBounds p η l) {a b : ℕ} (ha : a < 7) (hb : b < 7) (hab : a ≠ b) :
     (a : ZMod p) ≠ b := fun e =>
   hab (((ZMod.natCast_eq_natCast_iff a b p).1 e).eq_of_lt_of_lt (ha.trans_le h.hSevenLeP4)
     (hb.trans_le h.hSevenLeP4))
 
-private theorem natCast_ne_of_lt_seven2 (h : Orthogonal2 p η l) {a b : ℕ} (ha : a < 7 := by norm_num)
+private theorem natCast_ne_of_lt_seven2 (h : WindowBounds p η l) {a b : ℕ} (ha : a < 7 := by norm_num)
     (hb : b < 7 := by norm_num) (hab : a ≠ b := by norm_num) : (a : ZMod p) ≠ b :=
   natCast_ne_of_lt_seven3 h ha hb hab
 
-theorem card_zeroTwoThree (h : Orthogonal2 p η l) : (zeroTwoThreePoints p).card = 3 := by
+theorem card_zeroTwoThree (h : WindowBounds p η l) : (zeroTwoThreePoints p).card = 3 := by
   rw [zeroTwoThreePoints, Finset.card_map]
   exact Finset.card_eq_three.2 ⟨0, 2, 3, by exact_mod_cast natCast_ne_of_lt_seven2 h (a := 0) (b := 2),
     by exact_mod_cast natCast_ne_of_lt_seven2 h (a := 0) (b := 3), by exact_mod_cast natCast_ne_of_lt_seven2 h (a := 2) (b := 3), rfl⟩
 
-theorem six_not_mem_zeroTwoThreePoints (h : Orthogonal2 p η l) : ((6 : ZMod p) : OnePoint (ZMod p)) ∉ zeroTwoThreePoints p := by
+theorem six_not_mem_zeroTwoThreePoints (h : WindowBounds p η l) : ((6 : ZMod p) : OnePoint (ZMod p)) ∉ zeroTwoThreePoints p := by
   simp only [zeroTwoThreePoints, Finset.mem_map, Finset.mem_insert, Finset.mem_singleton]
   rintro ⟨x, hx | hx | hx, hCoeEq2⟩ <;> subst hx <;> have := OnePoint.coe_injective hCoeEq2
   · exact (natCast_ne_of_lt_seven2 h (a := 0) (b := 6)) (by exact_mod_cast this)
   · exact (natCast_ne_of_lt_seven2 h (a := 2) (b := 6)) (by exact_mod_cast this)
   · exact (natCast_ne_of_lt_seven2 h (a := 3) (b := 6)) (by exact_mod_cast this)
 
-theorem four_ne_zero2 (h : Orthogonal2 p η l) : (4 : ZMod p) ≠ 0 := by exact_mod_cast natCast_ne_of_lt_seven2 h (a := 4) (b := 0)
+theorem four_ne_zero2 (h : WindowBounds p η l) : (4 : ZMod p) ≠ 0 := by exact_mod_cast natCast_ne_of_lt_seven2 h (a := 4) (b := 0)
 
 theorem linearIndependent_single_pair {a b : ℕ} (h : a ≠ b) :
     LinearIndependent (ZMod p) ![(Finsupp.single a 1 : CoordSpace p), Finsupp.single b 1] := by
@@ -61,19 +61,19 @@ theorem linearIndependent_single_pair {a b : ℕ} (h : a ≠ b) :
   simp [h, h.symm] at ha hb
   exact ⟨ha, hb⟩
 
-def residue_zero_iff_exists_nsmul (p : ℕ) (l : ℝ) : ℝ≥0 := ((zeroTwoThreePoints p).card : ℝ≥0) * l.toNNReal
+def zeroTwoThreeWeight (p : ℕ) (l : ℝ) : ℝ≥0 := ((zeroTwoThreePoints p).card : ℝ≥0) * l.toNNReal
 
 omit [Fact p.Prime] in
-theorem doubleLowerThreshold_eq (h : Orthogonal2 p η l) : (doubleLowerThreshold η l : ℝ) = l * (2 - η / 2) :=
+theorem doubleLowerThreshold_eq (h : WindowBounds p η l) : (doubleLowerThreshold η l : ℝ) = l * (2 - η / 2) :=
   Real.coe_toNNReal _ (mul_nonneg (by linarith [h.one_le_l]) (by linarith [h.hComponent9]))
 
 omit [Fact p.Prime] in
-theorem upperThreshold_eq (h : Orthogonal2 p η l) : (upperThreshold η l : ℝ) = l * (1 + η / 2) :=
+theorem upperThreshold_eq (h : WindowBounds p η l) : (upperThreshold η l : ℝ) = l * (1 + η / 2) :=
   Real.coe_toNNReal _ (mul_nonneg (by linarith [h.one_le_l]) (by linarith [h.hEtaPos]))
 
-theorem residue_eq_upper_add_lower (h : Orthogonal2 p η l) : residue_zero_iff_exists_nsmul p l = upperThreshold η l + doubleLowerThreshold η l := by
+theorem residue_eq_upper_add_lower (h : WindowBounds p η l) : zeroTwoThreeWeight p l = upperThreshold η l + doubleLowerThreshold η l := by
   apply NNReal.eq
-  rw [NNReal.coe_add, doubleLowerThreshold_eq h, upperThreshold_eq h, residue_zero_iff_exists_nsmul, card_zeroTwoThree h]
+  rw [NNReal.coe_add, doubleLowerThreshold_eq h, upperThreshold_eq h, zeroTwoThreeWeight, card_zeroTwoThree h]
   push_cast
   rw [Real.coe_toNNReal _ (by linarith [h.one_le_l])]
   ring
@@ -89,7 +89,7 @@ structure ThresholdWeightSplit (p : ℕ) [Fact p.Prime] (η l : ℝ) (lowerWeigh
         B.F (S.indicator lowerWeight2) (pencilLine p d d' (6 : ZMod p)) ⊞₂
           B.F (S.indicator upperWeight) (pencilLine p d d' (2 : ZMod p))
 
-theorem exists_thresholdWeightSplit (h : Orthogonal2 p η l) : ∃ lowerWeight2 upperWeight, ThresholdWeightSplit p η l lowerWeight2 upperWeight := by
+theorem exists_thresholdWeightSplit (h : WindowBounds p η l) : ∃ lowerWeight2 upperWeight, ThresholdWeightSplit p η l lowerWeight2 upperWeight := by
   obtain ⟨lowerWeight2, upperWeight, hp, hm, hWtSpec, hc⟩ := exists_admissible_fibre_interp_weights h
   exact ⟨lowerWeight2, upperWeight, hp, hm, fun μ hμ => ⟨(hWtSpec μ hμ).1, (hWtSpec μ hμ).2.1⟩, hc⟩
 
@@ -101,18 +101,18 @@ theorem indicator_mul_windowIndicator (S : Set ℝ) (γ : ℝ → ℝ≥0) :
 
 variable {lowerWeight2 upperWeight : ℝ → ℝ≥0} {S : Set ℝ}
 
-private theorem energy_eq_zero_outside_window (h : Orthogonal2 p η l) {μ : ℝ} (hw : μ ∉ joinShiftedUnit η l) : energy η l μ = 0 := by
+private theorem energy_eq_zero_outside_window (h : WindowBounds p η l) {μ : ℝ} (hw : μ ∉ joinShiftedUnit η l) : energy η l μ = 0 := by
   by_contra ne
   exact hw ((h.energy_le_and_pos_iff μ).2.1 (pos_iff_ne_zero.2 ne))
 
-theorem ThresholdWeightSplit.scaled_adjoint_product_nonneg (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) (h : Orthogonal2 p η l) (hA : joinShiftedUnit η l ⊆ S)
+theorem ThresholdWeightSplit.scaled_adjoint_product_nonneg (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) (h : WindowBounds p η l) (hA : joinShiftedUnit η l ⊆ S)
     {i : ℕ} (hi : i < j + 1) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
-    degreeWeight η l j (residue_zero_iff_exists_nsmul p l) (S.indicator lowerWeight2) i μ - doubleLowerThreshold η l =
+    degreeWeight η l j (zeroTwoThreeWeight p l) (S.indicator lowerWeight2) i μ - doubleLowerThreshold η l =
         degreeWeight η l j (upperThreshold η l) (energy η l) i μ ∧
-      degreeWeight η l j (residue_zero_iff_exists_nsmul p l) (S.indicator upperWeight) i μ - doubleLowerThreshold η l =
+      degreeWeight η l j (zeroTwoThreeWeight p l) (S.indicator upperWeight) i μ - doubleLowerThreshold η l =
         degreeWeight η l j (upperThreshold η l) 0 i μ := by
   obtain ⟨hm, hp⟩ := hb.val μ hμ
-  have h3 : residue_zero_iff_exists_nsmul p l - doubleLowerThreshold η l = upperThreshold η l := by rw [residue_eq_upper_add_lower h, add_tsub_cancel_right]
+  have h3 : zeroTwoThreeWeight p l - doubleLowerThreshold η l = upperThreshold η l := by rw [residue_eq_upper_add_lower h, add_tsub_cancel_right]
   simp only [degreeWeight, Pi.add_apply]
   by_cases hw : μ ∈ joinShiftedUnit η l
   · have hS : μ ∈ S := hA hw
@@ -126,7 +126,7 @@ theorem ThresholdWeightSplit.scaled_adjoint_product_nonneg (hb : ThresholdWeight
     have o : windowWeight η l μ = 0 := by simp [windowWeight, hw]
     split_ifs <;> simp [o, ind _ gp, ind _ hm, hSubZero]
 
-theorem ThresholdWeightSplit.indicator_mul_energy_eq (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) (h : Orthogonal2 p η l)
+theorem ThresholdWeightSplit.indicator_mul_energy_eq (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) (h : WindowBounds p η l)
     (hA : joinShiftedUnit η l ⊆ S) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
     (S.indicator lowerWeight2 μ * energy η l μ : ℝ) = energy η l μ * energy η l μ + doubleLowerThreshold η l * energy η l μ := by
   obtain ⟨-, hp⟩ := hb.val μ hμ
@@ -188,7 +188,7 @@ theorem ThresholdWeightSplit.digitCone (hb : ThresholdWeightSplit p η l lowerWe
   rw [funext (hg _ hl), ← smul_fibre_interp, key, smul_box2,
     ← hg _ (hb.hp.indicator3 hS), ← hg _ (hb.hm.indicator3 hS), projectiveForm_finite, projectiveForm_finite]
 
-theorem ThresholdWeightSplit.smul_pairedWindowLift_box_endpoint (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) (h : Orthogonal2 p η l)
+theorem ThresholdWeightSplit.smul_pairedWindowLift_box_endpoint (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) (h : WindowBounds p η l)
     (hS : MeasurableSet S) (c : ℝ≥0) {X Y : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 X Y)) :
     c • pairWindowDigitSum D η l j X Y ⊞₂
         splitWindowFibreInterp D η l j (S.indicator fun _ => l.toNNReal) (zeroTwoThreePoints p) X Y (6 : ZMod p) =

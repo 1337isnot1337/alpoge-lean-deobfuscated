@@ -1,7 +1,8 @@
 /- Reading edition
 Defines alternatives between small polynomial relations, independent directions with
-bounded local determinants and equally colored vector pairs, together with reductions
-connecting these alternatives.
+bounded local determinants and equally colored vector pairs, together with implication
+statements connecting these alternatives. Every declaration is a definition. The
+reduction statements are stated, not proved.
 -/
 
 import P.Vojta.M.MinimalPolynomialCoefficientRigidity

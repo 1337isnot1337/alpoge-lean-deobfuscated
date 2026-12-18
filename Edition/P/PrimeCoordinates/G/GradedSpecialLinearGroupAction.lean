@@ -34,8 +34,8 @@ def w₀ : GradedFlag M := G.upperTail
 def oppositeFlag : GradedFlag M := fun i => G.lowerTail (-i)
 
 def tor (c : ℤ → ℤ) (t : Kˣ) : M.toSubmoduleModel.endomorphismAlgebraˣ where
-  val := G.subst_computed_inputs fun i => (t : K) ^ c i
-  inv := G.subst_computed_inputs fun i => (t : K) ^ (-c i)
+  val := G.diagonal fun i => (t : K) ^ c i
+  inv := G.diagonal fun i => (t : K) ^ (-c i)
   val_inv := by
     rw [← G.diagonal_mul2, ← G.diagonal_one2]
     congr 1
@@ -47,7 +47,7 @@ def tor (c : ℤ → ℤ) (t : Kˣ) : M.toSubmoduleModel.endomorphismAlgebraˣ w
     funext i
     simp [zpow_ne_zero]
 
-theorem tor_val (c : ℤ → ℤ) (t : Kˣ) : (G.tor c t).1 = G.subst_computed_inputs fun i => (t : K) ^ c i := rfl
+theorem tor_val (c : ℤ → ℤ) (t : Kˣ) : (G.tor c t).1 = G.diagonal fun i => (t : K) ^ c i := rfl
 
 theorem tor_mul (c : ℤ → ℤ) (s t : Kˣ) : G.tor c (s * t) = G.tor c s * G.tor c t := by
   refine Units.ext ?_
@@ -93,11 +93,11 @@ end IntegerGrading
 namespace GradedSL2Data
 variable (S : GradedSL2Data M)
 
-def upperUnit (α : K) : M.toSubmoduleModel.endomorphismAlgebraˣ := S.upper_signed_family.scaleParameter α
-def lowerUnit (β : K) : M.toSubmoduleModel.endomorphismAlgebraˣ := S.lower_signed_family.scaleParameter β
+def upperUnit (α : K) : M.toSubmoduleModel.endomorphismAlgebraˣ := S.upper_signed_family.evalUnit α
+def lowerUnit (β : K) : M.toSubmoduleModel.endomorphismAlgebraˣ := S.lower_signed_family.evalUnit β
 
-theorem upper_unit_add (α β : K) : S.upperUnit (α + β) = S.upperUnit α * S.upperUnit β := S.upper_signed_family.scale_parameter_add α β
-theorem lower_unit_add (α β : K) : S.lowerUnit (α + β) = S.lowerUnit α * S.lowerUnit β := S.lower_signed_family.scale_parameter_add α β
+theorem upper_unit_add (α β : K) : S.upperUnit (α + β) = S.upperUnit α * S.upperUnit β := S.upper_signed_family.evalUnit_add α β
+theorem lower_unit_add (α β : K) : S.lowerUnit (α + β) = S.lowerUnit α * S.lowerUnit β := S.lower_signed_family.evalUnit_add α β
 
 theorem upper_unit_mul_torus_param (α : K) (t : Kˣ) : S.upperUnit (α * t) = (S.toIntegerGrading.tor id t)⁻¹ *
     S.upperUnit α * S.toIntegerGrading.tor id t := by
@@ -112,22 +112,22 @@ theorem lower_unit_mul_inv_torus_param (β : K) (t : Kˣ) : S.lowerUnit (β * (t
 theorem lower_unit_is_unitriangular (β : K) : S.toIntegerGrading.IsLowerUnitriangular (S.v β) := fun a b hab => by
   rcases hab.eq_or_lt with rfl | hlt
   · rw [S.lower_signed_family.diagonal2, S.idem]
-  · rw [S.proj_v_proj_zero_of_lt β a b hlt, S.trace_zero_on_real_span a b hlt.ne]
+  · rw [S.proj_v_proj_zero_of_lt β a b hlt, S.orthogonal_proj a b hlt.ne]
 
 theorem upper_unit_smul_opposite_flag (α : K) : S.upperUnit α • S.toIntegerGrading.oppositeFlag = S.toIntegerGrading.oppositeFlag :=
   GradedFlag.smul_eq_self fun _ => S.toIntegerGrading.map_lower_tail_le_iff.2 fun a ha b hb =>
       S.proj_u_proj_zero_of_gt α a b (hb.trans_le ha)
 
 theorem lower_unit_smul_upper_flag (β : K) : S.lowerUnit β • S.toIntegerGrading.w₀ = S.toIntegerGrading.w₀ :=
-    GradedFlag.smul_eq_self (S.lower_unit_is_unitriangular β).diagonal_equalizer_stable
+    GradedFlag.smul_eq_self (S.lower_unit_is_unitriangular β).stab_upperTail
 
 theorem upper_smul_eq_inv_lower_smul {s : K} (hs : s ≠ 0) : S.upperUnit s • S.toIntegerGrading.w₀ =
     S.lowerUnit s⁻¹ • S.toIntegerGrading.oppositeFlag := by
   have join : S.upperUnit 1 • S.toIntegerGrading.w₀ = S.lowerUnit 1 • S.toIntegerGrading.oppositeFlag := funext S.join
   have hu := S.upper_unit_mul_torus_param 1 (Units.mk0 s hs)
-  have hWitness := S.lower_unit_mul_inv_torus_param 1 (Units.mk0 s hs)
-  rw [one_mul, Units.val_mk0] at hu hWitness
-  rw [hu, hWitness, mul_smul, mul_smul, mul_smul, mul_smul, IntegerGrading.tor_smul_upper_flag,
+  have hv := S.lower_unit_mul_inv_torus_param 1 (Units.mk0 s hs)
+  rw [one_mul, Units.val_mk0] at hu hv
+  rw [hu, hv, mul_smul, mul_smul, mul_smul, mul_smul, IntegerGrading.tor_smul_upper_flag,
       IntegerGrading.tor_smul_opposite_flag, join]
 
 theorem lower_smul_eq_inv_upper_smul {s : K} (hs : s ≠ 0) : S.lowerUnit s • S.toIntegerGrading.oppositeFlag =
@@ -141,10 +141,10 @@ theorem lower_unit_smul_smul (α β : K) (w : GradedFlag M) : S.lowerUnit α •
     S.lowerUnit (α + β) • w := by rw [lower_unit_add, mul_smul]
 
 theorem upper_unit_zero_smul (w : GradedFlag M) : S.upperUnit 0 • w = w := by rw [upperUnit,
-    S.upper_signed_family.scale_parameter_zero, one_smul]
+    S.upper_signed_family.evalUnit_zero, one_smul]
 
 theorem lower_unit_zero_smul (w : GradedFlag M) : S.lowerUnit 0 • w = w := by rw [lowerUnit,
-    S.lower_signed_family.scale_parameter_zero, one_smul]
+    S.lower_signed_family.evalUnit_zero, one_smul]
 
 theorem weyl_smul_eq (t : K) (w : GradedFlag M) : weylElement S.upperUnit S.lowerUnit t • w =
     S.upperUnit t • S.lowerUnit (-t⁻¹) • S.upperUnit t • w := by
@@ -184,10 +184,10 @@ theorem weyl_mul_inv_weyl_one (t : Kˣ) :
   have conj : weylElement S.upperUnit S.lowerUnit t = (S.toIntegerGrading.tor id t)⁻¹ *
       weylElement S.upperUnit S.lowerUnit 1 * S.toIntegerGrading.tor id t := by
     have hu := S.upper_unit_mul_torus_param 1 t
-    have hWitness := S.lower_unit_mul_inv_torus_param (-1) t
+    have hv := S.lower_unit_mul_inv_torus_param (-1) t
     rw [one_mul] at hu
-    rw [neg_one_mul] at hWitness
-    rw [weylElement, weylElement, hu, hWitness, inv_one]
+    rw [neg_one_mul] at hv
+    rw [weylElement, weylElement, hu, hv, inv_one]
     group
   rw [conj, mul_assoc _ (weylElement _ _ _), IntegerGrading.swap_flags_mul_tor (S.weyl_smul_upper_flag one_ne_zero)
       (S.weyl_smul_opposite_flag one_ne_zero),
@@ -207,7 +207,7 @@ theorem conj_upper_unit_is_unitriangular {n : M.toSubmoduleModel.endomorphismAlg
   have hPiMulEq : S.π (-i - 1) * S.u a * S.π (-j - 1) = S.π (-i - 1) * S.π (-j - 1) := by
     rcases hij.eq_or_lt with rfl | hlt
     · rw [S.upper_signed_family.diagonal2, S.idem]
-    · rw [S.proj_u_proj_zero_of_gt a _ _ (by omega), S.trace_zero_on_real_span _ _ (by omega)]
+    · rw [S.proj_u_proj_zero_of_gt a _ _ (by omega), S.orthogonal_proj _ _ (by omega)]
   calc S.π i * (n * S.upperUnit a * n⁻¹).1 * S.π j = n.1 * (S.π (-i - 1) * S.u a * S.π (-j - 1)) * (n⁻¹).1 := by
         rw [conj i, conj j]
         simp only [Units.val_mul, mul_assoc, Units.inv_mul_cancel_left]
@@ -224,7 +224,7 @@ theorem weyl_mul_upper_unit {t : K} (ht : t ≠ 0) (a : K) :
       S.toIntegerGrading.oppositeFlag := by
     rw [mul_smul, mul_smul, mul_smul, inv_smul_eq_iff.2 h₀.symm, S.weyl_smul_upper_orbit ht, inv_smul_smul]
   have one : (S.lowerUnit (-a / t ^ 2))⁻¹ * (n * S.upperUnit a * n⁻¹) = 1 := by
-    refine Units.ext (IntegerGrading.IsLowerUnitriangular.eq_one_of_stabilizes_grading
+    refine Units.ext (IntegerGrading.IsLowerUnitriangular.eq_one_of_stab_lowerTail
         ((S.lower_unit_is_unitriangular _).mul (S.conj_upper_unit_is_unitriangular h₀
         (S.weyl_smul_opposite_flag ht) a)) fun i => ?_)
     simpa only [Stab, GradedFlag.smul_apply3, IntegerGrading.oppositeFlag, neg_neg] using (congrFun fix (-i)).le
@@ -233,22 +233,22 @@ theorem weyl_mul_upper_unit {t : K} (ht : t ≠ 0) (a : K) :
 theorem weyl_mul_lower_unit {t : K} (ht : t ≠ 0) (b : K) :
     weylElement S.upperUnit S.lowerUnit t * S.lowerUnit b = S.upperUnit (-(t ^ 2 * b)) * weylElement S.upperUnit S.lowerUnit t := by
   have inv : weylElement S.upperUnit S.lowerUnit (-t) = (weylElement S.upperUnit S.lowerUnit t)⁻¹ := by
-    simp only [weylElement, upperUnit, lowerUnit, inv_neg, SignedGradedFamily.scale_parameter_neg]
+    simp only [weylElement, upperUnit, lowerUnit, inv_neg, SignedGradedFamily.evalUnit_neg]
     group
   have h := S.weyl_mul_upper_unit (neg_ne_zero.2 ht) (-(t ^ 2 * b))
   rw [inv, show -(-(t ^ 2 * b)) / (-t) ^ 2 = b by field_simp, inv_mul_eq_iff_eq_mul] at h
   rw [h, ← mul_assoc, inv_mul_cancel_right]
 
-theorem exists_measurable_rep : ∃ ρ : SpecialLinearGroup (Fin 2) K →* M.toSubmoduleModel.endomorphismAlgebraˣ,
+theorem exists_sl2_rep : ∃ ρ : SpecialLinearGroup (Fin 2) K →* M.toSubmoduleModel.endomorphismAlgebraˣ,
     (∀ α, ρ (lowerUnipotent α) = S.upperUnit α) ∧
     (∀ β, ρ (upperUnipotent β) = S.lowerUnit β) ∧ ∀ t : Kˣ, ρ (diagonalTorus t) = S.toIntegerGrading.tor (fun i => -2 * i - 1) t := by
-  obtain ⟨ρ, hu, hWitness⟩ := exists_hom_of_unipotent_relations S.upperUnit S.lowerUnit S.upper_unit_add S.lower_unit_add
+  obtain ⟨ρ, hu, hv⟩ := exists_hom_of_unipotent_relations S.upperUnit S.lowerUnit S.upper_unit_add S.lower_unit_add
       (fun _ => S.weyl_mul_upper_unit) (fun _ => S.weyl_mul_lower_unit)
     fun s hs t ht => by
       have h := S.toIntegerGrading.tor_mul (fun i => -2 * i - 1) (Units.mk0 s hs) (Units.mk0 t ht)
       simpa only [← S.weyl_mul_inv_weyl_one, Units.val_mul, Units.val_mk0] using h.symm
-  refine ⟨ρ, hu, hWitness, fun t => ?_⟩
+  refine ⟨ρ, hu, hv, fun t => ?_⟩
   rw [← S.weyl_mul_inv_weyl_one, ← PrimeCoordinates.weyl_mul_inv_weyl_one]
-  simp only [weylElement, map_mul, map_inv, hu, hWitness]
+  simp only [weylElement, map_mul, map_inv, hu, hv]
 end GradedSL2Data
 end AuxiliaryTheory.PrimeCoordinates

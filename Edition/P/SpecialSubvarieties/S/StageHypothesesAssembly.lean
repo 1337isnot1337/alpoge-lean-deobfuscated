@@ -1,6 +1,6 @@
 /- Reading edition
-Combines GRH for Dirichlet L-functions and the extended Riemann hypothesis with
-established analytic and character results to produce the full bundle of stage hypotheses.
+Combine the two critical-line hypotheses with the Dedekind functional
+equation, Hecke continuation and growth, and realization of Galois characters.
 -/
 
 import Mathlib
@@ -12,7 +12,7 @@ import P.Analytic.G.GaloisCharacterRealization
 
 namespace Deduction2
 
-theorem stage_hypotheses_of_grh_erh (h₁ : dirichletGRH) (h₂ : internalERH) : satisfiesStageHypotheses :=
-  ⟨h₁, h₂, base_analytic_result, character_result, completed_hecke_growth_bound_holds, exists_character_of_extension⟩
+theorem chebotarev_inputs_of_dirichlet_grh_and_erh (h₁ : dirichletGRH) (h₂ : internalERH) : ChebotarevAnalyticInputs :=
+  ⟨h₁, h₂, dedekind_zeta_functional_equation, character_result, completed_hecke_growth_bound_holds, exists_character_of_extension⟩
 
 end Deduction2

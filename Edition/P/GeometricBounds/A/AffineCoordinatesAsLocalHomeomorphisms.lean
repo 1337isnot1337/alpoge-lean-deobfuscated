@@ -23,7 +23,7 @@ private theorem val_coe_eq_apply2 {A : Subalgebra k K} (φ : ComplexPoint A) (a 
 
 private theorem aeval_coordinates_eq_val {A : Subalgebra k K} {σ : Type} (x : σ → K) (hx : ∀ s, x s ∈ A)
     (φ : ComplexPoint A) (P : MvPolynomial σ k) :
-    MvPolynomial.aeval (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x φ) P = φ.val (MvPolynomial.aeval x P) := by
+    MvPolynomial.aeval (ComplexPoint.evalFamily x φ) P = φ.val (MvPolynomial.aeval x P) := by
   let xA : σ → A := fun s => ⟨x s, hx s⟩
   have h : MvPolynomial.aeval x P = ((MvPolynomial.aeval xA P : A) : K) := by
     rw [← A.val_apply, MvPolynomial.comp_aeval_apply]
@@ -57,13 +57,13 @@ private theorem local_homeomorph_of_identity_jacobian {A : Subalgebra k K} {n M 
       MvPolynomial.aeval (Sum.elim z x) (MvPolynomial.pderiv (Sum.inr j) (f i)) = if i = j then 1 else 0)
     (hg : MvPolynomial.aeval (Sum.elim z x) g = 1)
     (hrel : ∀ h, MvPolynomial.aeval (Sum.elim z x) h = 0 → g * h ∈ Ideal.span (range f))
-    (hEmbedding : IsEmbedding (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion (Sum.elim z x) : ComplexPoint A → Fin n ⊕ Fin M → ℂ))
-    (hrange : range (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion (Sum.elim z x) : ComplexPoint A → Fin n ⊕ Fin M → ℂ) =
+    (hEmbedding : IsEmbedding (ComplexPoint.evalFamily (Sum.elim z x) : ComplexPoint A → Fin n ⊕ Fin M → ℂ))
+    (hrange : range (ComplexPoint.evalFamily (Sum.elim z x) : ComplexPoint A → Fin n ⊕ Fin M → ℂ) =
       {v | ∀ h : MvPolynomial (Fin n ⊕ Fin M) k, MvPolynomial.aeval (Sum.elim z x) h = 0 →
         MvPolynomial.aeval v h = 0}) :
-    IsLocalHomeomorph (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z : ComplexPoint A → ComplexVec n) := by
+    IsLocalHomeomorph (ComplexPoint.evalFamily z : ComplexPoint A → ComplexVec n) := by
   classical
-  let e : ComplexPoint A → Fin n ⊕ Fin M → ℂ := ComplexPoint.mul_vec_eq_of_cm_fixed_torsion (Sum.elim z x)
+  let e : ComplexPoint A → Fin n ⊕ Fin M → ℂ := ComplexPoint.evalFamily (Sum.elim z x)
   have hEvalChart : ∀ (φ : ComplexPoint A) (P : MvPolynomial (Fin n ⊕ Fin M) k),
       MvPolynomial.aeval (e φ) P = φ.val (MvPolynomial.aeval (Sum.elim z x) P) :=
     fun φ P => aeval_coordinates_eq_val _ hA φ P
@@ -90,7 +90,7 @@ private theorem local_homeomorph_of_identity_jacobian {A : Subalgebra k K} {n M 
     rcases s with i | j
     · exact continuous_apply i
     · exact continuous_const
-  have hFe : ∀ φ : ComplexPoint A, F (e φ) = ι (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z φ) := fun φ => by
+  have hFe : ∀ φ : ComplexPoint A, F (e φ) = ι (ComplexPoint.evalFamily z φ) := fun φ => by
     funext s
     rcases s with i | j
     · rfl
@@ -145,7 +145,7 @@ private theorem local_homeomorph_of_identity_jacobian {A : Subalgebra k K} {n M 
     rw [← hImage21, Φ.left_inv hwMem.1]
     exact ⟨hwMem, Function.invFun_eq (hmem w (fun j => congrFun hFw (Sum.inr j)) hwMem.2), (hΦ w).symm⟩
   let E : OpenPartialHomeomorph (ComplexPoint A) (ComplexVec n) :=
-    { toFun := ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z
+    { toFun := ComplexPoint.evalFamily z
       invFun := fun ζ => Function.invFun e (Φ.symm (ι ζ))
       source := e ⁻¹' S
       target := W

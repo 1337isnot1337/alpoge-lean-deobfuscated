@@ -44,19 +44,19 @@ theorem sheared_filtration_masking_bound (hT : 1 ≤ T) (hn : n * Real.log p ≤
     (N' : Finset (OnePoint (ZMod p))) (u : W.M.F) (hu : norm2 u ≤ 2 * scale12 * T) :
     norm2 (Cone.hEval6 N' (Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E none (some (.inr j)))) OnePoint.infty u)) ^ 2 ≤
       norm2 (Cone.hEval6 N' (Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E'' none (some (.inr j)))) OnePoint.infty u))
-              ^ 2 + 16 * N'.card ^ 2 * scale12 ^ 2 * T ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) := by
+              ^ 2 + 16 * N'.card ^ 2 * scale12 ^ 2 * T ^ 2 * entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) := by
   set ε := 8 * (Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) * τ with hε
-  set φ := conditionalEntropy_le_error_bound ε (3 * T ^ 2) with hφ
+  set φ := entropyScale ε (3 * T ^ 2) with hφ
   have hε0 : 0 ≤ ε := by positivity
   have hPhiNonneg : 0 ≤ φ := Real.sqrt_nonneg _
   have hTNonneg : 0 ≤ T := by linarith
   have hBZeroLe : ∀ α, ∀ μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow p, b α 0 μ ≤ scale12.toNNReal := fun α μ _ => by
     rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hScaleNonneg9]; exact hLowerBound17 α 0 μ
-  have hEntropyBound : √(Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) * conditionalEntropy_le_error_bound ε (n * Real.log p) ≤ T * φ := by
+  have hEntropyBound : √(Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) * entropyScale ε (n * Real.log p) ≤ T * φ := by
     have h1 : √(Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) ≤ T := by
       rw [Real.sqrt_le_left hTNonneg]; nlinarith
-    have h2 : conditionalEntropy_le_error_bound ε (n * Real.log p) ≤ φ := by
-      simp only [hφ, conditionalEntropy_le_error_bound]
+    have h2 : entropyScale ε (n * Real.log p) ≤ φ := by
+      simp only [hφ, entropyScale]
       apply Real.sqrt_le_sqrt
       have : (n : ℝ) * Real.log p ≤ 3 * T ^ 2 := by nlinarith
       nlinarith

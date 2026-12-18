@@ -9,7 +9,7 @@ public import P.Auxiliary.P.PermutationExpansionContractionFrameworkPart2
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget.ApproxClosureExistence
+namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget.TranslationRoutingExistence
 open Finset FiniteConstructions Classical
 open Fintype (card)
 set_option linter.unusedSectionVars false
@@ -26,13 +26,13 @@ lemma zero_constraint_realizable (en : P → Bool → V) (T : S → Prop) (v : S
     HasLocalFactorNetwork (card S) en (fun _ => 0)
       fun x : V → Λ → 𝓦.W => indicator2 (∀ s, T s → x (v s) (l s) = 0) :=
   ((HasLocalFactorNetwork.abelianProd (N := fun _ => 1) (n := fun _ _ => 0) (en := en) fun s =>
-    HasLocalFactorNetwork.compare_of_coordinate_dependence (v s) (representable_indicator_imp_eq_zero (𝓦 := 𝓦) (T s) (l s))).mono (by simp) fun _ => by simp).congr
+    HasLocalFactorNetwork.of_vertex (v s) (representable_indicator_imp_eq_zero (𝓦 := 𝓦) (T s) (l s))).mono (by simp) fun _ => by simp).congr
     fun x => (prod_boolIndicator fun s => T s → x (v s) (l s) = 0).symm
 
 lemma stepwise_shift_realizable [AddCommGroup H] (g : G → H) {pos : ℕ → E → H} {mv : ℕ → E → Option G}
     (step : ∀ i e, pos (i + 1) e = pos i e + (mv i e).elim 0 g) (i : ℕ) :
     CanRouteEqualities 𝓦 ((4 * i + 3) * card E) (permutationEdgeEndpoint fun o => Equiv.addRight (g o))
-      (fun p => ∑ s : Fin i, o097893 fun e => pos s e = p.1 ∧ mv s e = some p.2)
+      (fun p => ∑ s : Fin i, countSatisfying fun e => pos s e = p.1 ∧ mv s e = some p.2)
       (pos 0) (pos i) := by
   induction i with
   | zero =>
@@ -108,4 +108,4 @@ lemma exists_equality_gadget {en : P → Bool → H} {N : ℕ} {n : P → ℕ} {
       simp only [Sum.elim_inl, Sum.elim_inr]⟩
 
 end
-end AuxiliaryTheory.SignedSumProduct.DecodeBudget.ApproxClosureExistence
+end AuxiliaryTheory.SignedSumProduct.DecodeBudget.TranslationRoutingExistence

@@ -43,7 +43,7 @@ theorem three_step_corollaries_of_uniform (T : ExplicitBoundsAndTwoVarietyInputs
         poleHeightAt_of_expansion_bound T U pos (pointed_differential_height_bound s g n pos le)⟩⟩⟩
 
 theorem sharp_bounds_and_prime_selection (T : ExplicitBoundsAndTwoVarietyInputs) (U : AuxiliaryNonvanishingResults) : DifferenceHeightCoefficientsSharp ∧ AbcCriteria :=
-  ⟨line_height_bound_equivalence T U ArithmeticModel.finite_place_facts MilnorWood2.sharp_inequalities_and_all_degrees.1 MilnorWood2.sharp_inequalities_and_all_degrees.2.1,
+  ⟨diff_height_coefficients_sharp_of_roots_sharp T U ArithmeticModel.finite_place_facts MilnorWood2.sharp_inequalities_and_all_degrees.1 MilnorWood2.sharp_inequalities_and_all_degrees.2.1,
     arithmetic_conclusions_of_inputs T Field.PoleBoundedDimension.pointed_curve_field_realization Algebra3.point_height_coefficient_lower_bounds⟩
 
 theorem conclusion_of_auxiliary_bounds (T : ExplicitBoundsAndTwoVarietyInputs) (U : AuxiliaryNonvanishingResults) (V : SectionHeightResults) : ExplicitSectionHeightBounds ∧ SectionHeightCoefficientSharpness :=
@@ -54,6 +54,6 @@ theorem conclusion_of_auxiliary_bounds (T : ExplicitBoundsAndTwoVarietyInputs) (
 
 theorem pointed_curve_existence_and_bounds (T : ExplicitBoundsAndTwoVarietyInputs) (U : AuxiliaryNonvanishingResults) : PointedCurveExistence ∧ DegreeTwoPairsAndGoodOutside :=
   ⟨pointedCurveExistence_of T Field.PoleBoundedDimension.pointed_curve_field_realization good_reduction_almost_everywhere MilnorWood2.curve_existence_of_inputs,
-    pointed_curve_existence_equivalence T U Field.PoleBoundedDimension.pointed_curve_field_realization good_reduction_cofinite MilnorWood2.curve_existence_of_inputs⟩
+    degree_two_pairs_and_good_outside_of_existence T U Field.PoleBoundedDimension.pointed_curve_field_realization good_reduction_cofinite MilnorWood2.curve_existence_of_inputs⟩
 
 end ArithmeticCore.SmoothCurveData

@@ -32,7 +32,7 @@ abbrev extendLabels (p : P) (y : V → P) : Option V → P := fun o => o.elim p 
 
 abbrev extendLabelsTwice (q p : P) (y : V → P) : Option (Option V) → P := extendLabels q (extendLabels p y)
 
-def eq_zero_of_zsmul_eq_zero (T : (V → X) → ℚ) (u : V) (c : X → I) (z : Option (Option V) → X × I) : ℚ :=
+def copyLabelTwice (T : (V → X) → ℚ) (u : V) (c : X → I) (z : Option (Option V) → X × I) : ℚ :=
   if c (z (some (some u))).1 = (z (some none)).2 ∧ c (z (some (some u))).1 = (z none).2
     then T fun v => (z (some (some v))).1 else 0
 

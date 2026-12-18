@@ -32,9 +32,9 @@ theorem rational_torus_of_commuting (inner_frame_apply_eq_matrix_sum : Auxiliary
     exact (hPrimeInput g m q).powAct (isAutomorphism_component (hPrimeAux _ hKInput).1 q).2 (by rw [← map_mul, hPowActInput, map_one])
   have f1 : auxWidth p α⁻¹ * Z.a = Z.a * η := (congrArg (auxWidth p α⁻¹ * ·) e2).trans (by
     rw [← Matrix.mul_assoc, K.padic_inv_mul_of_admissible hk, Matrix.one_mul]; rfl)
-  have f2 : e.C j * Z.E = Z.E * normProduct.criterion_of_coordinate_denominators α⁻¹ := by
+  have f2 : e.C j * Z.E = Z.E * normProduct.ratMatrixToComplex α⁻¹ := by
     rw [← Matrix.mul_one (e.C j * Z.E), ← rat_cast_single_one, ← K.admissible_mul_inv hk, rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc]
-    exact congrArg (fun E : hFLe3 e => E * normProduct.criterion_of_coordinate_denominators α⁻¹) hAlphaAux
+    exact congrArg (fun E : EnvironmentMatrix e => E * normProduct.ratMatrixToComplex α⁻¹) hAlphaAux
   have hInvAlphaFixesY : normProduct.translateWitt α⁻¹ Z.y = Z.y := (congrArg (normProduct.translateWitt α⁻¹) e1).trans (by rw [← rational_action_mul, K.admissible_inv_mul hk, rational_action_one]; rfl)
   have hδ := K.admissible_inv hk
   generalize α⁻¹ = δ at f1 f2 hInvAlphaFixesY hδ
@@ -67,7 +67,7 @@ theorem rational_torus_of_commuting (inner_frame_apply_eq_matrix_sum : Auxiliary
     obtain ⟨sigmaWitness, hSigmaCond, hSigmaSpec⟩ := inv_mem_and_mul_inv σ t1.1
     have hDiagPowNeOne : ∀ i, e.H.wt i ≠ 0 → ∀ m : ℕ, 0 < m → (ϱ⁻¹ * e.C j * ϱ) i i ^ m ≠ 1 := fun i hi m m0 k => by
       obtain ⟨s, hs⟩ := FiniteGrowthAlgebra.exists_diagonal_of_mem_T t2.2
-      have h1 : ∀ m : ℕ, diagonal (s ^ m) * (ϱ⁻¹ * Z.E) = ϱ⁻¹ * Z.E * normProduct.criterion_of_coordinate_denominators (δ ^ m) := fun m => by
+      have h1 : ∀ m : ℕ, diagonal (s ^ m) * (ϱ⁻¹ * Z.E) = ϱ⁻¹ * Z.E * normProduct.ratMatrixToComplex (δ ^ m) := fun m => by
         induction m with
         | zero => rw [pow_zero, pow_zero, rat_cast_single_one, Matrix.mul_one]; exact Matrix.one_mul _
         | succ m ih => rw [← diagonal_pow, pow_succ, diagonal_pow, Matrix.mul_assoc, ← hs, Matrix.mul_assoc _ ϱ, ← Matrix.mul_assoc ϱ,
@@ -76,18 +76,18 @@ theorem rational_torus_of_commuting (inner_frame_apply_eq_matrix_sum : Auxiliary
       have h2 : ∀ i, (s ^ m) i = 1 → ∃ a ∈ baseChangeSpan ℂ 𝔱, ϱ⁻¹ *ᵥ Z.E *ᵥ a = Pi.single i 1 := fun i k => by
         obtain ⟨y, hy⟩ := a1.surjective_mulVec a2.1 (ϱ *ᵥ Pi.single i 1)
         obtain ⟨a, m1, _, ⟨z, rfl⟩, rfl⟩ := Submodule.mem_sup.1 (mem_span_sup_range (hTorusSpec m m0).2 y)
-        have h3 : normProduct.criterion_of_coordinate_denominators (δ ^ m) *ᵥ a - a = 0 := by
-          have := mulVec_mem_of_span (W := ⊥) (normProduct.criterion_of_coordinate_denominators (δ ^ m) - 1) (fun x k => show _ = 0 by
+        have h3 : normProduct.ratMatrixToComplex (δ ^ m) *ᵥ a - a = 0 := by
+          have := mulVec_mem_of_span (W := ⊥) (normProduct.ratMatrixToComplex (δ ^ m) - 1) (fun x k => show _ = 0 by
             rw [sub_mulVec, one_mulVec, ratCast_mulVec2, ((hTorusSpec m m0).1 x).2 k, sub_self]) a m1
           rwa [sub_mulVec, one_mulVec] at this
-        have h4 : ∀ x l, (ϱ⁻¹ *ᵥ Z.E *ᵥ (normProduct.criterion_of_coordinate_denominators (δ ^ m) *ᵥ x - x)) l = ((s ^ m) l - 1) * (ϱ⁻¹ *ᵥ Z.E *ᵥ x) l := fun x l => by
+        have h4 : ∀ x l, (ϱ⁻¹ *ᵥ Z.E *ᵥ (normProduct.ratMatrixToComplex (δ ^ m) *ᵥ x - x)) l = ((s ^ m) l - 1) * (ϱ⁻¹ *ᵥ Z.E *ᵥ x) l := fun x l => by
           rw [mulVec_mulVec, mulVec_sub, mulVec_mulVec, ← h1, ← mulVec_mulVec, Pi.sub_apply, mulVec_diagonal, mulVec_mulVec _ ϱ⁻¹,
             sub_one_mul]
         refine ⟨a, m1, funext fun l => ?_⟩
         have h5 := congrFun (congrArg (ϱ⁻¹ *ᵥ ·) hy) l
         have hAtAL := h4 a l
         simp only [mulVec_add, mulVecLin_apply, Pi.add_apply] at h5
-        rw [show ((δ ^ m - 1).map Rat.cast : SquareMatrix D.n ℂ) = normProduct.criterion_of_coordinate_denominators (δ ^ m) - normProduct.criterion_of_coordinate_denominators 1 from map_sub (Rat.castHom ℂ).mapMatrix _ _, rat_cast_single_one,
+        rw [show ((δ ^ m - 1).map Rat.cast : SquareMatrix D.n ℂ) = normProduct.ratMatrixToComplex (δ ^ m) - normProduct.ratMatrixToComplex 1 from map_sub (Rat.castHom ℂ).mapMatrix _ _, rat_cast_single_one,
           sub_mulVec, one_mulVec, h4, mulVec_mulVec _ ϱ⁻¹ ϱ, hSigmaSpec, one_mulVec] at h5
         rw [h3, mulVec_zero, mulVec_zero, Pi.zero_apply, zero_eq_mul] at hAtAL
         by_cases o : (s ^ m) l - 1 = 0

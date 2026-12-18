@@ -20,8 +20,8 @@ theorem reduced_main_assembly : AtlasEnvelopeReduction := by
   refine ⟨M₀, hAtlasBound, fun M hM hd r T c₀ ⟨hSCondition, hs⟩ ⟨t1, hTCondition, hTProperty⟩ h0 => ?_⟩
   obtain ⟨L, -, -, 𝒞, -, hcov⟩ := hGood15 M hM hd r c₀
   have hz : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
-  have hsym : ∀ t ∈ ball (0 : ℂ) 1, sym (projective_chart_result_of_embedding (T t)) = T t := fun t ht => sym_unsym_of_transpose_eq (hs t ht).1
-  set α : ℂ → Point3 (g + r) := fun t => projective_chart_result_of_embedding (T t) with hα
+  have hsym : ∀ t ∈ ball (0 : ℂ) 1, sym (upperTriangularCoords (T t)) = T t := fun t ht => sym_unsym_of_transpose_eq (hs t ht).1
+  set α : ℂ → Point3 (g + r) := fun t => upperTriangularCoords (T t) with hα
   have hSymAlphaMem : ∀ t ∈ ball (0 : ℂ) 1, sym (α t) ∈ siegelBlockMatrices g r := fun t ht => by rw [hsym t ht]; exact hs t ht
   have han : AnalyticOnNhd ℂ α (ball 0 1) := fun t ht =>
     analyticAt_pi_iff.2 fun p => (hSCondition p.1).analyticOnNhd isOpen_ball t ht
@@ -114,7 +114,7 @@ theorem reduced_main_assembly : AtlasEnvelopeReduction := by
   omega
 
 theorem exists_support_of_adapted {g r M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} {x : PreservesUpper g r M → ℂ} (h : IsAdapted 𝒯 x) :
-    ∃ 𝒰 : Finset (PreservesUpper g r M), ContainsSpecialLinear2 𝒯 𝒰 ∧ ∀ k, k ∈ 𝒰 ↔ x k ≠ 0 := by
+    ∃ 𝒰 : Finset (PreservesUpper g r M), CoversThetaIndices 𝒯 𝒰 ∧ ∀ k, k ∈ 𝒰 ↔ x k ≠ 0 := by
   classical
   obtain ⟨⟨T, hT, h1⟩, h2⟩ := h
   refine ⟨Finset.univ.filter fun k => x k ≠ 0, ⟨⟨T, hT, fun c hc => ?_⟩, fun o => (h2 o).imp fun c hc => ?_⟩,
@@ -122,7 +122,7 @@ theorem exists_support_of_adapted {g r M : ℕ} {𝒯 : Finset (Finset (LayeredI
   · simpa using Finset.prod_ne_zero_iff.1 h1 c hc
   · simpa using hc
 
-theorem adapted_of_nonvanishing_product {g r M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} {𝒰 : Finset (PreservesUpper g r M)} (h : ContainsSpecialLinear2 𝒯 𝒰)
+theorem adapted_of_nonvanishing_product {g r M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} {𝒰 : Finset (PreservesUpper g r M)} (h : CoversThetaIndices 𝒯 𝒰)
     {x : PreservesUpper g r M → ℂ} (hx : ∏ k ∈ 𝒰, x k ≠ 0) : IsAdapted 𝒯 x := by
   obtain ⟨⟨T, hT, h1⟩, h2⟩ := h
   rw [Finset.prod_ne_zero_iff] at hx
@@ -147,7 +147,7 @@ theorem subvariety_monodromy_assembly : ReductionViaPrimeLocusLift := by
     have := (cl g r M c 𝒯 hG 𝔭 T1 (hpSpec T1 (hWs _ hTMemW)).1).2.2.2 x (adapted_of_nonvanishing_product hCover hx0)
     rw [(hpSpec T1 (hWs _ hTMemW)).2.1] at this
     exact this hrel) W hW ⟨T1, hTMemW, hWs _ hTMemW, Finset.prod_ne_zero_iff.2 fun k hk => (h𝒰 k).1 hk⟩
-  have hMemAndCoord : ∀ T ∈ nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰, projective_chart_result_of_embedding T ∈ U.Ω ∧ U.x (projective_chart_result_of_embedding T) = ratioCoords2 (co M) (none, c₀) 𝒰 T := fun T h => by
+  have hMemAndCoord : ∀ T ∈ nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰, upperTriangularCoords T ∈ U.Ω ∧ U.x (upperTriangularCoords T) = ratioCoords2 (co M) (none, c₀) 𝒰 T := fun T h => by
     rw [hUCondition, hx, Set.mem_preimage]
     simp only [sym_unsym_of_transpose_eq h.1.1]
     exact ⟨h, trivial⟩

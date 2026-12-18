@@ -45,25 +45,25 @@ private lemma homogeneousEval_natDegree_succ (f : ℤ[X]) (a b : ℤ) :
 
 theorem effective_binary_form_bound {M : ℕ → ℕ → ℕ} (h : UniformBinaryFormRadicalBound M) :
     EffectiveBinaryFormBound (binaryFormExponent2 M) := by
-  intro n j f hsep h1 h2 base25 hTwoLe30 hIntegral99 a b hab hF
-  have hOneLeJet : (1 : ℝ) ≤ base25 := by exact_mod_cast (by omega : 1 ≤ base25)
+  intro n j f hsep h1 h2 base25 hTwoLe30 hCoeffBound a b hab hF
+  have hOneLeBase : (1 : ℝ) ≤ base25 := by exact_mod_cast (by omega : 1 ≤ base25)
   rcases (by omega : n = f.natDegree ∨ n = f.natDegree + 1) with hn | hn
   · subst hn
     rw [homogeneousEval_natDegree] at hF ⊢
-    have hT := binary_form_bound_of_radical_bound h f.natDegree j f hsep rfl base25 hTwoLe30 hIntegral99
+    have hT := binary_form_bound_of_radical_bound h f.natDegree j f hsep rfl base25 hTwoLe30 hCoeffBound
       a b hab hF
     refine hT.trans (mul_le_mul_of_nonneg_right ?_ (abs_nonneg _))
-    exact pow_le_pow_right₀ hOneLeJet (Nat.le_add_right _ _)
+    exact pow_le_pow_right₀ hOneLeBase (Nat.le_add_right _ _)
   · subst hn
     rw [homogeneousEval_natDegree_succ] at hF ⊢
-    have hR := h f hsep base25 j hTwoLe30 hIntegral99 a b hab hF
+    have hR := h f hsep base25 j hTwoLe30 hCoeffBound a b hab hF
     have hExponentEq : ((f.natDegree : ℕ) : ℝ) - 1 - 1 / ((j : ℝ) + 1) =
         ((f.natDegree + 1 : ℕ) : ℝ) - 2 - 1 / ((j : ℝ) + 1) := by
       push_cast; ring
     rw [hExponentEq] at hR
     refine hR.trans (mul_le_mul ?_ (naturalRadical_le_abs hF) (Nat.cast_nonneg _)
       (pow_nonneg (by positivity) _))
-    refine pow_le_pow_right₀ hOneLeJet ?_
+    refine pow_le_pow_right₀ hOneLeBase ?_
     simp only [binaryFormExponent2, Nat.add_sub_cancel]
     exact Nat.le_add_left _ _
 
@@ -85,12 +85,12 @@ theorem effective_binary_form_bound_eps {A : ℕ → ℕ → ℕ}
   refine ⟨2 * (A n j : ℝ), ?_⟩
   intro f hsep h1 h2 base25 hTwoLe30 hIntegral99 a b hab hF
   set H := ⌈base25⌉₊ with hH
-  have hCeilLeH : base25 ≤ H := Nat.le_ceil base25
+  have hBaseLeCeil : base25 ≤ H := Nat.le_ceil base25
   have hTwoLeH : 2 ≤ H := by exact_mod_cast (show (2 : ℝ) ≤ H by linarith)
   have hCoeffLeH : ∀ i, |f.coeff i| ≤ (H : ℤ) := by
     intro i
     have : ((|f.coeff i| : ℤ) : ℝ) ≤ ((H : ℤ) : ℝ) := by
-      push_cast; exact (hIntegral99 i).trans hCeilLeH
+      push_cast; exact (hIntegral99 i).trans hBaseLeCeil
     exact_mod_cast this
   have hW := h n j f hsep h1 h2 H hTwoLeH hCoeffLeH a b hab hF
   have hmax : (1 : ℝ) ≤ max |(a : ℝ)| |(b : ℝ)| := by

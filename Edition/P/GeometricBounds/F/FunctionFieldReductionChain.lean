@@ -133,7 +133,7 @@ def ModelGivesBoundedCoords : Prop := CellDecomposition → RegularRingFacts →
 
 def PlacesAndFormsGiveBound : Prop := FinitePlaceFacts → FormsBoundImpliesVector → SchemeSettingGivesBound
 
-structure AuxiliaryParameterEstimates : Prop where
+structure FunctionFieldReductionSteps : Prop where
   closure : IntegralClosureProperties
   regular : LocalAlgebraProperties
   placeData4 : FormsBoundImpliesVector
@@ -149,7 +149,7 @@ structure AuxiliaryParameterEstimates : Prop where
   exists_simultaneous_scaled_bounds : ModelGivesBoundedCoords
   placeBound : PlacesAndFormsGiveBound
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (c : CellDecomposition) (p : FinitePlaceFacts) :
+theorem FunctionFieldReductionSteps.top (s : FunctionFieldReductionSteps) (c : CellDecomposition) (p : FinitePlaceFacts) :
     GenusGapFiltrationRealization ∧ SchemeSettingGivesBound := by
   have place_properties := s.place_properties s.closure
   have closureBound := s.closureBound s.closure place_properties

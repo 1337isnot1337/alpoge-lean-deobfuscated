@@ -1,6 +1,6 @@
 /- Reading edition
-Uses the ceiling of a logarithm to select the unique integer exponent whose scaled power
-lies in the interval [t, qt).
+For q > 1, t > 0, and μ > 0, proves m = ⌈Real.logb q (t / μ)⌉ puts μ * q ^ m in
+[t, q * t), and proves uniqueness of such m for q > 1 and μ > 0.
 -/
 
 module
@@ -11,7 +11,7 @@ public import Mathlib
 
 namespace AuxiliaryTheory.GeometricRounding
 variable {q t μ : ℝ}
-theorem mem_hom_iff_intertwines (hq : 1 < q) (ht : 0 < t) (hμ : 0 < μ) :
+theorem ceil_logb_scale_bounds (hq : 1 < q) (ht : 0 < t) (hμ : 0 < μ) :
     t ≤ μ * q ^ ⌈Real.logb q (t / μ)⌉ ∧ μ * q ^ ⌈Real.logb q (t / μ)⌉ < q * t := by
   have e : q ^ Real.logb q (t / μ) = t / μ := Real.rpow_logb (by linarith) hq.ne' (div_pos ht hμ)
   have h₁ := Real.rpow_le_rpow_of_exponent_le hq.le (Int.le_ceil (Real.logb q (t / μ)))

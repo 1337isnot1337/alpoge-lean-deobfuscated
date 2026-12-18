@@ -237,11 +237,11 @@ theorem exists_homog_repr_coeffHeight_le {F ι κ : Type} [Field F] [NumberField
     ext y
     simp only [Set.mem_range, Function.comp_apply, r, J]
     exact ⟨fun ⟨i, hi⟩ => ⟨eq'.symm i, hi⟩, fun ⟨k, hk⟩ => ⟨eq' k, by simpa using hk⟩⟩
-  obtain ⟨ρ, -, hDetEq26⟩ := exists_nonzero_minor_of_linearIndep r hrIndep
+  obtain ⟨ρ, -, hDetNeZero⟩ := exists_nonzero_minor_of_linearIndep r hrIndep
   obtain ⟨u, hu⟩ := (Submodule.mem_span_range_iff_exists_fun F).1 (hSpanEq ▸ he)
   let A : Matrix (Fin s) (Fin s) F := Matrix.of fun k i => r i (ρ k)
   have hA : A.det ≠ 0 := by
-    have h := hDetEq26
+    have h := hDetNeZero
     rw [← Matrix.det_transpose] at h
     exact h
   have hMulVec : A *ᵥ u = fun k => e (ρ k) := by
@@ -284,9 +284,9 @@ theorem exists_homog_repr_coeffHeight_le {F ι κ : Type} [Field F] [NumberField
     simp only [r, c, hπ, col, coeff_monomial_mul', one_mul]
   let w : Fin s → Option (Fin s) → F := fun idx38 o => o.elim (e (ρ idx38)) fun i => r i (ρ idx38)
   have hw0 : ∀ idx38, w idx38 ≠ 0 := by
-    intro idx38 hRowMem
+    intro idx38 hRowZero
     apply hA
-    exact Matrix.det_eq_zero_of_row_eq_zero idx38 fun i => congrFun hRowMem (some i)
+    exact Matrix.det_eq_zero_of_row_eq_zero idx38 fun i => congrFun hRowZero (some i)
   have hwHeight : ∀ idx38, logHeight (w idx38) ≤ S := by
     intro idx38
     rw [← logHeight_comp_equiv (finSuccEquiv s) (w idx38)]
@@ -314,10 +314,10 @@ theorem exists_homog_repr_coeffHeight_le {F ι κ : Type} [Field F] [NumberField
     have hsum : ∑ idx38, logHeight (w idx38) ≤ s * S := by
       calc ∑ idx38, logHeight (w idx38) ≤ ∑ hIdx10 : Fin s, S := Finset.sum_le_sum fun idx38 _ => hwHeight idx38
         _ = s * S := by simp
-    have hWeight := log_factorial_mul_two_le_sq hs1
+    have hLogFactLeSq := log_factorial_mul_two_le_sq hs1
     rw [totalWeight_eq_finrank]
     have : (finrank ℚ F : ℝ) * Real.log (s.factorial * 2) ≤ finrank ℚ F * s ^ 2 :=
-      mul_le_mul_of_nonneg_left hWeight (Nat.cast_nonneg _)
+      mul_le_mul_of_nonneg_left hLogFactLeSq (Nat.cast_nonneg _)
     linarith
   let a : κ → MvPolynomial ι F := fun k =>
     ∑ i, if (J i).1 = k then monomial ((J i).2 : ι →₀ ℕ) (u i) else 0

@@ -104,7 +104,7 @@ theorem logDerivDet_perm_eq_or_neg {K : Type} [Field K] [CharZero K] {s : ℕ} (
   rw [logDerivDet_comp_perm]
   rcases Int.units_eq_one_or (Equiv.Perm.sign π) with h | h <;> simp [h]
 
-theorem frame_specialization_of_bounded_model : ConclusionOfFiltrationModel := by
+theorem frame_specialization_of_bounded_model : FieldTransferOfDerivationModel := by
   intro model 𝒟 gate X hs B _ ξ _ hξ
   classical
   obtain ⟨t, hgen⟩ := X.finiteSet

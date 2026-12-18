@@ -30,9 +30,9 @@ theorem norm_val_le_norm_val_natMul {A : Subring L} (φ : A →+* ℂ) {N : ℕ}
   rw [val_mul52 φ (natCast_mem _ N) ha, val_natCast2, norm_mul, Complex.norm_natCast]
   exact le_mul_of_one_le_left (norm_nonneg _) (by exact_mod_cast hN)
 
-theorem scale_transfer_props {b : τ → L} {N D E : ℕ} {B W : ℝ} (hN : 0 < N) (hW : 1 ≤ W) (hb : ∀ i, diagonalEqualizer T (N * b i) E W) {a : L}
+theorem diagonalEqualizer_pow_mul_of_valuation_bound {b : τ → L} {N D E : ℕ} {B W : ℝ} (hN : 0 < N) (hW : 1 ≤ W) (hb : ∀ i, diagonalEqualizer T (N * b i) E W) {a : L}
     (h1 : ∀ (O : ValuationSubring L) (γ : O.ValueGroup), 1 ≤ γ → (∀ i, O.valuation (b i) ≤ γ) → O.valuation a ≤ γ ^ D)
-    (h2 : GroundRelation (integralClosureSubring T) b a D B) : diagonalEqualizer T ((N ^ D : ℕ) * a) (E * D) (N ^ D * (B * W ^ D)) := by
+    (h2 : HasRingHomPolyBound (integralClosureSubring T) b a D B) : diagonalEqualizer T ((N ^ D : ℕ) * a) (E * D) (N ^ D * (B * W ^ D)) := by
   have ha : ((N ^ D : ℕ) : L) * a ∈ integralHull T := mem_integral_hull_iff.2 fun O hO => by
     have vp : 0 < O.valuation N := zero_lt_iff.2 (O.valuation.ne_zero_iff.2 (Nat.cast_ne_zero.2 hN.ne'))
     have := h1 O _ ((one_le_inv₀ vp).2 (valuation_natCast_le_one20 _ N)) fun i => by
@@ -94,7 +94,7 @@ theorem eval_aeval_affine_shift {F : Type} [Field F] (c : τ → ℕ) (P : MvPol
   · exact RingHom.ext_int _ _
   · funext i; simp
 
-theorem exists_power_series_correction (p1 : hMulBound6) [Fintype τ] {b : τ → L} {c : τ → ℕ} {N X d : ℕ} {ν : ℤ} {Q : (MvPolynomial τ ℤ)[X]} {V z : L}
+theorem exists_denom_sheared_root_bound (p1 : hMulBound6) [Fintype τ] {b : τ → L} {c : τ → ℕ} {N X d : ℕ} {ν : ℤ} {Q : (MvPolynomial τ ℤ)[X]} {V z : L}
     (hX : 2 ≤ X) (hN : 0 < N) (hN' : N ≤ 2 ^ X) (hb : ∀ i, diagonalEqualizer T (N * b i) X (2 ^ X)) (hc : ∀ i, c i ≤ X) (hν : ν ≠ 0)
     (d0 : 0 < d) (dX : d ≤ X) (hd : Q.natDegree = d) (hl : Q.coeff d = MvPolynomial.C ν)
     (hQ : ∀ k, HasPermutationExpansion (Q.coeff k) X (2 ^ X)) (hz : diagonalEqualizer T z X (2 ^ X)) (e : Q.eval₂ (intPolyEval b) V = z) :
@@ -105,7 +105,7 @@ theorem exists_power_series_correction (p1 : hMulBound6) [Fintype τ] {b : τ �
     have := (hl ▸ hQ d) 0 1 le_rfl (by simp)
     simpa [Nat.cast_natAbs] using this⟩
   have s1 : ∀ k, diagonalEqualizer T ((N ^ X : ℕ) * intPolyEval b (Q.coeff k)) (X * X) (2 ^ (3 * (X * X))) := fun k =>
-    (scale_transfer_props hN (one_le_two_pow2 X) hb (fun O γ g1 g2 => valuation_eval_le_pow_totalDegree g1 g2 (p1 _ _ _ _ (hQ k)).1) fun φ ρ r1 r2 => by
+    (diagonalEqualizer_pow_mul_of_valuation_bound hN (one_le_two_pow2 X) hb (fun O γ g1 g2 => valuation_eval_le_pow_totalDegree g1 g2 (p1 _ _ _ _ (hQ k)).1) fun φ ρ r1 r2 => by
       rw [eval_hom_apply, val_aeval6 φ fun i => mem_of_natCast_mul_mem hN (hb i).mem_adjoin]; exact hQ k _ ρ r1 r2).mono le_rfl
       (((bN.pow le_rfl).mul ((Control.htPos2 X).mul ((Control.htPos2 X).pow le_rfl))).le (by omega))
   have s2 : diagonalEqualizer T ((N ^ X : ℕ) * z) (X * X) (2 ^ (3 * (X * X))) := ((diagonalEqualizer.natCast _).mul hz).mono (by omega) (by
@@ -254,7 +254,7 @@ theorem model_with_generator_of_hypotheses (p1 : hMulBound6) (sh : ShearToMonicL
   have hScaled := eval_aeval_affine_shift e G b (T 0 / e 0)
   simp only [← eT] at hScaled
   change _ = T' 0 at hScaled
-  obtain ⟨N', n0, n1, hReduction⟩ := exists_power_series_correction (T := T') p1 (b := b) (c := e) (N := e 0) (X := A) (by omega) (he 0).1
+  obtain ⟨N', n0, n1, hReduction⟩ := exists_denom_sheared_root_bound (T := T') p1 (b := b) (c := e) (N := e 0) (X := A) (by omega) (he 0).1
     (((he 0).2.trans (by omega)).trans Nat.lt_two_pow_self.le) (Fin.cases (by simpa [b] using diagonalEqualizer.topPath (by positivity))
       fun j => by simpa [b, mul_div_cancel₀ _ e0] using (diagonalEqualizer.coord3 (T := T') j.succ).mono (by omega) (one_le_two_pow2 A))
     (fun i => (he i).2.trans (by omega)) hNeTwo (Nat.pos_of_ne_zero d0) (by omega) hBoundedDefinable hExistsScalars (fun k => (hEvalAdEqNeg _ _ hCoeffZeroSpec k).mono
@@ -278,7 +278,7 @@ theorem model_with_generator_of_hypotheses (p1 : hMulBound6) (sh : ShearToMonicL
     fun i => (hEvalHomEq _).trans (M.ev_eq_matrix_expression i), fun j => ⟨_, ((hHExpansion j).comp (one_le_two_pow2 X) scaleOfGrowthBound).mono (by omega)
       (((Control.htPos2 A).mul ((Control.htPos2 X).pow le_rfl)).le (by omega)), cG _⟩, ?_, fun f sf hf => ?_⟩, Q, sQ, hQEval⟩
   · rw [Nat.cast_mul, mul_assoc]
-    exact (scale_transfer_props n0 (one_le_two_pow2 _) hReduction ((h6 _ L T M.basis _ X _ (one_le_two_pow2 X)).1 (M.hs i)) (eA ▸ (M.hs i).2)).mono (by omega)
+    exact (diagonalEqualizer_pow_mul_of_valuation_bound n0 (one_le_two_pow2 _) hReduction ((h6 _ L T M.basis _ X _ (one_le_two_pow2 X)).1 (M.hs i)) (eA ▸ (M.hs i).2)).mono (by omega)
       (((bN'.pow le_rfl).mul ((Control.htPos2 X).mul ((Control.htPos2 _).pow le_rfl))).le (by omega))
   · have r1 := finrank_le_of_bound hBaseKernelLe (div_mem (var_mem_adjoin T 0) (natCast_mem _ (e 0))) hBMem eT (p := map (intPolyEval b) _ - Polynomial.C (T' 0))
       (fun h => by

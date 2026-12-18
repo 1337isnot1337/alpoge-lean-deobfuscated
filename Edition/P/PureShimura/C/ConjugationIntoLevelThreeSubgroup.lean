@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 theorem matBound_mono4 {n : ℕ} {K : Type} [Field K] {v : Val K} {r r' : ℝ} {A : Matrix (Fin n) (Fin n) K}
@@ -115,4 +115,4 @@ theorem conjugation_bound_holds : uniformApprox := by
     rw [Finset.mem_singleton] at hk'
     exact hk'.symm
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

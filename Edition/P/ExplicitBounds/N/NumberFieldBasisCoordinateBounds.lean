@@ -13,7 +13,7 @@ import Mathlib.NumberTheory.Height.NumberField
 import Mathlib.RingTheory.SimpleRing.Principal
 import P.Periods.F.FinitePeriodCertificateTests
 
-namespace ArithBounds.EffectiveBounds.hDenominator2
+namespace ArithBounds.EffectiveBounds.PeriodAndCoordinateBounds
 
 open Finset Height MvPolynomial Module NumberField Matrix
 
@@ -139,4 +139,4 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
     split_ifs
     exacts [t₂ j, A₂ j k]
 
-end ArithBounds.EffectiveBounds.hDenominator2
+end ArithBounds.EffectiveBounds.PeriodAndCoordinateBounds

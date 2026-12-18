@@ -16,9 +16,9 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.T
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits Witness K A MvPowerSeries
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 open Transfer4 (logT CoordDual queryKey)
-variable {D : Datum2} {C : D.ThetaFamilyData} {p d M M' B : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q Q' : CoordinateFamily e} {y y' : Vec2 D.n ℝ} {F F' : hFLe3 e}
+variable {D : Datum2} {C : D.ThetaFamilyData} {p d M M' B : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q Q' : CoordinateFamily e} {y y' : Vec2 D.n ℝ} {F F' : EnvironmentMatrix e}
   {a a' k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {α : SquareMatrix D.n ℚ} {c c' : GaussianRayAgreement e.w C e.s 3} {x x' : c.R →+* e.w.V} {g h h' κ : SquareMatrix e.s.N ℂ}
   {j Y : SquareMatrix e.s.N e.w.V} {Z : Vec2 e.s.N e.w.V} {z : Vec2 e.s.N ℂ}
 section
@@ -54,6 +54,6 @@ theorem large_prime_lift_statement : wittFamilyParametrizationStmt := fun D C g 
   obtain ⟨Z, rfl, t⟩ := exists_nilpotent_of_block s
   rw [pow_one]
   have t := scheme_bound_of_valuation_and_height t p
-  obtain ⟨x', Y, -, y, -, f'⟩ := o097893 (E.K ⊤) (bounded_descent_of_flatness u.1) E.isChartPlace_span_prime x (bounded_mul4 (adExp_preserves_of_irreducibleClosed E.hRelation3 (ad_cube_zero_neg t) fun _ _ => trivial) a) (pi_dvd_exp_neg_mul_of_weight_lt f)
+  obtain ⟨x', Y, -, y, -, f'⟩ := exists_lift_weightTriangular_mul_inv (E.K ⊤) (bounded_descent_of_flatness u.1) E.isChartPlace_span_prime x (bounded_mul4 (adExp_preserves_of_irreducibleClosed E.hRelation3 (ad_cube_zero_neg t) fun _ _ => trivial) a) (pi_dvd_exp_neg_mul_of_weight_lt f)
   exact ⟨(E.mk' t i a f u y f').1, fun Q s => ⟨E.ignoreExtra t ignoreExtra s, fun _ => E.model_hom_ext_of_projection t ignoreExtra s⟩⟩
 end PureShimura2.TangentSymplecticCorrespondence.T

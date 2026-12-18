@@ -94,7 +94,7 @@ private lemma weighted_active_count_bound {l a I n γ : ℕ} (hG : γ ≤ 2 ^ I)
     (hX : 2 ^ I * card X ≤ a * n) (hBounds2 : ∀ o, ∃! p : X × Λ, st p.1 p.2 = some (some (.inl o)))
     (h1 : #{p : X × Λ | st p.1 p.2 ≠ none} + #{p : X × C | op p.1 p.2 ≠ 1} ≤ a * I * n)
     (h2 : 2 ^ I * #{p : X × Λ | ∃ t, st p.1 p.2 = some (some (.inr t))} ≤ a * n) :
-    ∑ v, (γ * (1 + dist_sq_le_of_segment (ShiftedNames.activePort st op v true)) + dist_sq_le_of_segment (ShiftedNames.activePort st op v false)) ≤
+    ∑ v, (γ * (1 + predCount (ShiftedNames.activePort st op v true)) + predCount (ShiftedNames.activePort st op v false)) ≤
       a * (I + 2) * n + γ * card ExtraInput := by
   have := ShiftedNames.output_count_le_of_unique_left hBounds2
   rw [sum_add_distrib, ← mul_sum, sum_add_distrib, ShiftedNames.sum_active_input_count, ShiftedNames.sum_active_output_count, sum_const,

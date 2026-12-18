@@ -1,7 +1,7 @@
 /- Reading edition
-Shows relative tangent spaces shrink as bounds grow, compares their dimensions under an
-injectivity condition, proves vectors vanishing on base coordinates are zero, and
-assembles a uniform level bound.
+Shows that enlarging the bounds shrinks the relative tangent space. Uses the
+tangent dimension estimates and a Laurent polynomial bound to control the height
+of the point in terms of the parameters, field degree and log root discriminant.
 -/
 
 import P.SpecialSubvarieties.D.DerivationHeightBoundAssembly
@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2 MixedShimura2 Siegel2.FrobeniusProjectiveFiltration
-open GrowthBounds (ContainsSpecialLinear2 slotDegree E Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree E Le)
 open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly)
 open MixedShimura2.Special2.ResidueBox
 
@@ -37,13 +37,13 @@ theorem finrank_relTangent_eq_of_injective [CharZero F] {y : Φ → F} (h : HasL
     exact ⟨⟨_, relTangent_antitone h.le subset_rfl a⟩, rfl⟩
 end
 
-theorem le_tower_mul_of_nested_bound {X K j K' : ℕ} {h S B : ℝ} (hX : ContainsSpecialLinear2 X) (a : h ≤ slotDegree K (slotDegree j X) * S) (b : S ≤ slotDegree 3 X * B) (importedConstantZero : 0 ≤ B)
+theorem le_tower_mul_of_nested_bound {X K j K' : ℕ} {h S B : ℝ} (hX : ScaleAtLeast65536 X) (a : h ≤ slotDegree K (slotDegree j X) * S) (b : S ≤ slotDegree 3 X * B) (hBaseBoundNonneg : 0 ≤ B)
     (l : K + j + 4 ≤ K') : h ≤ slotDegree K' X * B := by
   have : slotDegree K (slotDegree j X) * slotDegree 3 X ≤ slotDegree K' X := ((Le.mul (j := K + j + 3) (fun _ => (GrowthBounds.tower_comp _ _ _).trans_le
     (GrowthBounds.tower_mono_height (by omega) X)) fun _ => GrowthBounds.tower_mono_height (by omega) X) hX).trans (GrowthBounds.tower_mono_height l X)
   refine (a.trans (mul_le_mul_of_nonneg_left b (Nat.cast_nonneg _))).trans ?_
   rw [← mul_assoc, ← Nat.cast_mul]
-  exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 this) importedConstantZero
+  exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 this) hBaseBoundNonneg
 
 theorem eq_zero_of_vanishing_base_coords {g r M n : ℕ} {k : ComplexSubfield} {X α : Type} [Fintype X] {D : KernelTestBounds g r M k X α} {W : Submodule k (D.tailIndices → k)}
     {d : Fin n → D.tailIndices → k} (hn : n = Module.finrank k W) (hd : ∀ i, d i ∈ W) (b : D.HasIdentityMinor d) {u} (hu : u ∈ W)
@@ -60,7 +60,7 @@ theorem eq_zero_of_vanishing_base_coords {g r M n : ℕ} {k : ComplexSubfield} {
   exact congrArg Subtype.val ((injective_iff_map_eq_zero f).1 this ⟨u, hu⟩ (funext fun j => by simp [f, KernelTestBounds.SampleDomain, h0]))
 
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree in
-theorem normalize_with_positions (extendModuli : H.LinearFormsHeightBound (slotDegree 20)) (t0 : torus_fixed_point_tangent_eigenvalues) (hZeros3 : derivationLiftStatement) (t2 : periodSymmetricDescent) (en : LieEnvelopeDimensionCondition) (hZetaCase : ZetaTheory) (hRealization4 : BoundedProjectorRealization) : uniformLevelBound := by
+theorem height_bound_of_laurent_poly_and_tangent_inputs (extendModuli : H.LinearFormsHeightBound (slotDegree 20)) (t0 : torus_fixed_point_tangent_eigenvalues) (hZeros3 : derivationLiftStatement) (t2 : periodSymmetricDescent) (en : LieEnvelopeDimensionCondition) (hZetaCase : ZetaTheory) (hRealization4 : BoundedProjectorRealization) : uniformLevelBound := by
   intro g r M k _ X α _ _ _ _ D N _ ok _ t hW
   obtain ⟨p1, p2, -⟩ := valuation_bound_nonneg_and_finrank_pos k hW
   have hFinrankPos : (1 : ℝ) ≤ Module.finrank ℚ k := Nat.one_le_cast.2 Module.finrank_pos
@@ -120,7 +120,7 @@ theorem normalize_with_positions (extendModuli : H.LinearFormsHeightBound (slotD
     have hCountLe := hGoodPrimes.trans x1
     have l := GrowthBounds.exponent_le_slotDegree 4 X
     have hHtLeB : ht κ + 1 ≤ B := by linarith
-    have importedConstantZero : 0 ≤ B := by linarith [hPos12 κ]
+    have hBaseBoundNonneg : 0 ≤ B := by linarith [hPos12 κ]
     replace rk := (Submodule.finrank_mono (relTangent_antitone (x := D.x) (x1.trans l) (subset_refl (Set.range κ)))).trans_lt rk
     have hStepRes := t0 _ _ _ k _ _ _ D N κ ok hκ X Y (hNLe.trans hCountLe) s
     by_cases z : relativeTangent (slotDegree 4 X) κ D.x = ⊥
@@ -134,7 +134,7 @@ theorem normalize_with_positions (extendModuli : H.LinearFormsHeightBound (slotD
       have z0 : (0 : k) ∈ Set.range (Sum.elim κ (D.logarithmicCoordinate δ)) := range_subset_range_sum_elim_left _ _ (hκ ⟨.inr (some (2, D.c₀.1 none)), rfl⟩)
       refine le_tower_mul_of_nested_bound s.hundred_le_lam (fin _ (Sum.elim κ (D.logarithmicCoordinate δ)) _ _ δ Δ 0 (hκ.trans (range_subset_range_sum_elim_left _ _)) (by
         rw [d3, hWidth]; rintro _ (⟨_, rfl⟩ | ⟨_, rfl⟩) <;> exact z0) (by rw [Fintype.card_sum]; omega) (hCountLe.trans l) rk
-        (relTangent_antitone le_rfl (range_subset_range_sum_elim_left _ _)) d1 d2 hΔ fun φ h => funext fun j => ?_) (by rw [ht_sum_elim]; exact hStepBound hCountLe hB importedConstantZero hTail) importedConstantZero (by omega)
+        (relTangent_antitone le_rfl (range_subset_range_sum_elim_left _ _)) d1 d2 hΔ fun φ h => funext fun j => ?_) (by rw [ht_sum_elim]; exact hStepBound hCountLe hB hBaseBoundNonneg hTail) hBaseBoundNonneg (by omega)
       have := h _ ((bounded_X_sub_X2 (.inr (.inr j)) (.inl (.inr j))).mono (le_trans (by norm_num) (s.hundred_le_lam.slotDegree 4))) (by simp)
       rw [directional_deriv_sub3, coeff_deriv_X, coeff_deriv_X] at this
       exact (sub_zero _).symm.trans this
@@ -152,7 +152,7 @@ theorem normalize_with_positions (extendModuli : H.LinearFormsHeightBound (slotD
     refine le_tower_mul_of_nested_bound s.hundred_le_lam (height_comp_le_of_tangent_injective extendModuli hW (κ := Sum.elim κ (D.SampleDomain (d 0))) (x := Sum.elim D.x (D.logarithmicCoordinate (d 0))) .inl
       (K := a + 4 + 44 * 2 ^ n + 8) (s.hundred_le_lam.slotDegree (9 + 4)) cc hXLe
       (fun v hWitness e => ?_) fun X' Y' B' hXY s' fr' hB' => ?_)
-      (by rw [ht_sum_elim]; exact hStepBound hCountLe hB importedConstantZero hWidth) importedConstantZero (by omega)
+      (by rw [ht_sum_elim]; exact hStepBound hCountLe hB hBaseBoundNonneg hWidth) hBaseBoundNonneg (by omega)
     · have e' : v = Sum.elim (0 : γ ⊕ PreservesUpper g r M → k) (Sum.elim (0 : D.tailIndices → k) (v ∘ .inr ∘ .inr)) :=
         funext (Sum.rec (fun i => congrFun e (.inl i)) (Sum.rec (fun i => congrFun e (.inr i)) fun _ => rfl))
       rw [e', inj (v ∘ .inr ∘ .inr) (mem_relative_tangent_iff.2 (by rw [← e']; exact hWitness)), Sum.elim_zero_zero, Sum.elim_zero_zero]

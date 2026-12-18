@@ -128,7 +128,7 @@ theorem GaloisThetaTransport.galois_exp_pairing (h : GaloisThetaTransport Ω σ 
   linear_combination -k * h1 + hn'
 
 def IsTranslationBound (Ω : Matrix ι ι ℤ) (J' : Matrix ι ι ℝ) (σ : ℂ ≃+* ℂ) (u : ℕ → Matrix ι ι ℤ) (f : (ι → ℂ) → ℂ) : Prop :=
-  ∃ f' ∈ first_height_le_second_height Ω J', ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N N' : ℕ, N₀ ∣ N → 0 < N' → 2 * N ^ 2 ∣ N' → ∀ y, (N : ℂ) • y ∈ integerLattice4 ι →
+  ∃ f' ∈ polarizedHolomorphicSubmodule Ω J', ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N N' : ℕ, N₀ ∣ N → 0 < N' → 2 * N ^ 2 ∣ N' → ∀ y, (N : ℂ) • y ∈ integerLattice4 ι →
     σ (f y) = f' (hMem8 (u N') *ᵥ y) ∧ ∀ v ∈ integerLattice4 ι, f' (y + (2 * N : ℂ) • v) = f' y
 theorem GaloisThetaTransport.isTranslationBound_translate (h : GaloisThetaTransport Ω σ Θ thetaTwo2 u) (D : ActionCompatibilityData Ω χ' J' thetaTwo2) {x : ι → ℂ} (hx : IsTorsionPoint x) :
     IsTranslationBound Ω J' σ u (L Ω x Θ) := by
@@ -171,10 +171,10 @@ theorem span_preserves_translation_bound {S : Set ((ι → ℂ) → ℂ)} (T : (
     obtain ⟨p, q⟩ := h N N' a b c y hy
     exact ⟨by simp only [Pi.smul_apply, smul_eq_mul, map_mul, p], fun v hWitness => by simp only [Pi.smul_apply, q v hWitness]⟩
 
-def GroundRelation (b : ℕ → Matrix ι ι ℤ) (t t' : ι → ℂ) : Prop :=
+def AgreesModLatticeOnMultiples (b : ℕ → Matrix ι ι ℤ) (t t' : ι → ℂ) : Prop :=
   ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ N, 0 < N → N₀ ∣ N → t' - hMem8 (b N) *ᵥ t ∈ integerLattice4 ι
-theorem GroundRelation.add {b : ℕ → Matrix ι ι ℤ} {s s' t t' : ι → ℂ} (h : GroundRelation b s s') (h' : GroundRelation b t t') :
-    GroundRelation b (s + t) (s' + t') := by
+theorem AgreesModLatticeOnMultiples.add {b : ℕ → Matrix ι ι ℤ} {s s' t t' : ι → ℂ} (h : AgreesModLatticeOnMultiples b s s') (h' : AgreesModLatticeOnMultiples b t t') :
+    AgreesModLatticeOnMultiples b (s + t) (s' + t') := by
   obtain ⟨N₀, h0, h⟩ := h
   obtain ⟨N₁, h1, h'⟩ := h'
   refine ⟨N₀ * N₁, by positivity, fun N hN a => ?_⟩
@@ -190,8 +190,8 @@ theorem exists_balanced_residue (a : ℤ) {N : ℕ} (hN : 0 < N) : ∃ r : ℤ, 
   · exact ⟨a % N - N, ⟨-(a / N) - 1, by linarith⟩, by rw [abs_of_neg (by linarith)]; linarith⟩
 
 theorem ActionCompatibilityData.continuous_level_four_map (D : ActionCompatibilityData Ω χ J Θ) {b : ℕ → Matrix ι ι ℤ} (action_entry_compatible : ∀ N N', 0 < N' → N ∣ N' → sameValueAt N (b N) (b N'))
-    {G : (ι → ℂ) → ℝ} (hG : Continuous G) (H : ∀ t t', IsTorsionPoint t → IsTorsionPoint t' → GroundRelation b t t' → ‖Θ t'‖ = G t)
-    (jet_block_map_eq_top : ∀ t', IsTorsionPoint t' → ∃ t, IsTorsionPoint t ∧ GroundRelation b t t') : ∃ B, ∀ N, 0 < N → sameValueAt N B (b N) := by
+    {G : (ι → ℂ) → ℝ} (hG : Continuous G) (H : ∀ t t', IsTorsionPoint t → IsTorsionPoint t' → AgreesModLatticeOnMultiples b t t' → ‖Θ t'‖ = G t)
+    (jet_block_map_eq_top : ∀ t', IsTorsionPoint t' → ∃ t, IsTorsionPoint t ∧ AgreesModLatticeOnMultiples b t t') : ∃ B, ∀ N, 0 < N → sameValueAt N B (b N) := by
   suffices h : ∀ i j, ∃ r : ℤ, ∀ N : ℕ, 0 < N → (N : ℤ) ∣ r - b N i j by
     choose B hB using h
     exact ⟨Matrix.of B, fun N hN i j => hB i j N hN⟩
@@ -216,7 +216,7 @@ theorem ActionCompatibilityData.continuous_level_four_map (D : ActionCompatibili
       refine le_trans ?_ (norm_le_pi_norm _ (l K))
       have : (N K : ℝ) ≤ 4 * ((|z K (l K)| : ℤ) : ℝ) := by exact_mod_cast hl K
       rw [hpn, le_div_iff₀ (hNPos K)]; linarith
-    have hgr : ∀ K, GroundRelation b (t K) (p K) := fun K => by
+    have hgr : ∀ K, AgreesModLatticeOnMultiples b (t K) (p K) := fun K => by
       have h0 : (N K : ℂ) ≠ 0 := by exact_mod_cast (hN K).ne'
       refine ⟨N K, hN K, fun N' hN' hd => ?_⟩
       obtain ⟨v, hWitness, e⟩ := (action_entry_compatible _ _ hN' hd).mul_vec_eq_of_cm_fixed_torsion (e := 1) (N := N K) (by simp) (y := t K)

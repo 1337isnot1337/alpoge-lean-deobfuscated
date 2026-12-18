@@ -15,13 +15,13 @@ open MvPolynomial V.SchemeSetting2 V.Vojta
 
 variable {α β : Type} [Primcodable α] [Primcodable β]
 
-def IsComputablePolyFamily (p : α → MvPolynomial ℕ ℤ) : Prop := ∃ c : α → SearchProcedure2, Computable c ∧ ∀ a, (c a).val X = p a
+def IsComputablePolyFamily (p : α → MvPolynomial ℕ ℤ) : Prop := ∃ c : α → SignedPolynomialCode, Computable c ∧ ∀ a, (c a).val X = p a
 
 def interleave6 (x y : ℕ → ℂ) (i : ℕ) : ℂ := if i % 2 = 0 then x (i / 2) else y (i / 2)
 
-def HasAuxiliarySolution (E : List SearchProcedure2) (x : ℕ → ℂ) : Prop := ∃ y, ∀ c ∈ E, c.val (interleave6 x y) = 0
+def HasAuxiliarySolution (E : List SignedPolynomialCode) (x : ℕ → ℂ) : Prop := ∃ y, ∀ c ∈ E, c.val (interleave6 x y) = 0
 
-def IsDiophantineRel (R : α → (ℕ → ℂ) → Prop) : Prop := ∃ E : α → List SearchProcedure2, Computable E ∧ ∀ a x, R a x ↔ HasAuxiliarySolution (E a) x
+def IsDiophantineRel (R : α → (ℕ → ℂ) → Prop) : Prop := ∃ E : α → List SignedPolynomialCode, Computable E ∧ ∀ a x, R a x ↔ HasAuxiliarySolution (E a) x
 
 def IsDecidableDiophantine (R : α → (ℕ → ℂ) → Prop) : Prop := IsDiophantineRel R ∧ IsDiophantineRel fun a x => ¬ R a x
 
@@ -30,7 +30,7 @@ def HasDefinableGraph (φ : α → (ℕ → ℂ) → ℂ) : Prop := IsDiophantin
 def IsComputableEnumeration2 {ι : α → Type} [∀ a, Fintype (ι a)] (enc : ∀ a, ι a → β) : Prop :=
   ∃ l : α → List β, Computable l ∧ ∀ a, (l a : Multiset β) = Finset.univ.val.map (enc a)
 
-def size (c : SearchProcedure2) : ℕ := (c.map fun m => m.2.length + 1).sum
+def size (c : SignedPolynomialCode) : ℕ := (c.map fun m => m.2.length + 1).sum
 
 def prepend {R : Type} (a : R) (x : ℕ → R) (i : ℕ) : R := i.casesOn a x
 
@@ -56,10 +56,10 @@ structure PolyFamilyClosure : Prop where
   det {α : Type} [Primcodable α] {n : α → ℕ} {p : α × ℕ × ℕ → _} : Computable n → IsComputablePolyFamily p →
     IsComputablePolyFamily fun a => (Matrix.of fun i j : Fin (n a) => p (a, i, j)).det
   isZero {α : Type} [Primcodable α] {p : α → _} : IsComputablePolyFamily p → ComputablePred fun a => p a = 0
-  deriv : Computable₂ SearchProcedure2.partialDerivative
+  deriv : Computable₂ SignedPolynomialCode.partialDerivative
   size : Computable size
-  bounded {τ : Type} (c : SearchProcedure2) (v : ℕ → MvPolynomial τ ℤ) : (∀ i, v i = 0 ∨ ∃ t, v i = X t) → Bounded2 (SearchHeights2.size c) (c.val v)
-  enumerate : ∃ l : ℕ → List SearchProcedure2, Computable l ∧ ∀ s, ∀ n ≤ s, ∀ H : MvPolynomial (Fin n) ℤ, Bounded2 s H →
+  bounded {τ : Type} (c : SignedPolynomialCode) (v : ℕ → MvPolynomial τ ℤ) : (∀ i, v i = 0 ∨ ∃ t, v i = X t) → Bounded2 (SearchHeights2.size c) (c.val v)
+  enumerate : ∃ l : ℕ → List SignedPolynomialCode, Computable l ∧ ∀ s, ∀ n ≤ s, ∀ H : MvPolynomial (Fin n) ℤ, Bounded2 s H →
     ∃ c ∈ l s, c.val X = rename Fin.val H
 
 structure REPredClosure : Prop where
@@ -109,7 +109,7 @@ structure DefinableFunctionClosure : Prop where
     Computable v → HasDefinableGraph fun a x => φ (f a) fun i => x (v (a, i))
   var {α : Type} [Primcodable α] {f : α → ℕ} : Computable f → HasDefinableGraph fun a x => x (f a)
   int {α : Type} [Primcodable α] {f : α → ℤ} : Computable f → HasDefinableGraph fun a _ => f a
-  val {α : Type} [Primcodable α] {c : α → SearchProcedure2} {φ : α × ℕ → _} : Computable c → HasDefinableGraph φ →
+  val {α : Type} [Primcodable α] {c : α → SignedPolynomialCode} {φ : α × ℕ → _} : Computable c → HasDefinableGraph φ →
     HasDefinableGraph fun a x => (c a).val fun i => φ (a, i) x
   add {α : Type} [Primcodable α] {φ ψ : α → _} : HasDefinableGraph φ → HasDefinableGraph ψ → HasDefinableGraph fun a x => φ a x + ψ a x
   sub {α : Type} [Primcodable α] {φ ψ : α → _} : HasDefinableGraph φ → HasDefinableGraph ψ → HasDefinableGraph fun a x => φ a x - ψ a x
@@ -143,8 +143,8 @@ structure DefinableFunctionClosure : Prop where
     {R : α × β → _} : IsComputableEnumeration2 e → IsDiophantineRel R →
       (IsDiophantineRel fun a x => ∀ i, R (a, e a i) x) ∧ IsDiophantineRel fun a x => ∃ i, R (a, e a i) x
 
-def CommonDenominatorBound2 : Prop := ∀ (E : List SearchProcedure2) (T : List ℕ), (∀ x, HasAuxiliarySolution E x → ¬ SelectedAlgebraicIndependent T x) →
-  ∃ D : SearchProcedure2, D.val (selectCoordinates (List.range T.length) (X : ℕ → MvPolynomial ℕ ℤ)) ≠ 0 ∧ ∀ x, HasAuxiliarySolution E x → D.val (selectCoordinates T x) = 0
+def CommonDenominatorBound2 : Prop := ∀ (E : List SignedPolynomialCode) (T : List ℕ), (∀ x, HasAuxiliarySolution E x → ¬ SelectedAlgebraicIndependent T x) →
+  ∃ D : SignedPolynomialCode, D.val (selectCoordinates (List.range T.length) (X : ℕ → MvPolynomial ℕ ℤ)) ≠ 0 ∧ ∀ x, HasAuxiliarySolution E x → D.val (selectCoordinates T x) = 0
 
 def EmptinessSemidecidable : Prop := ∀ (α : Type) [Primcodable α] (R : α → (ℕ → ℂ) → Prop), IsDiophantineRel R →
   (REPred fun a => ∀ x, ¬ R a x) ∧ ∀ T : α → List ℕ, Computable T → REPred fun a => ∀ x, R a x → ¬ SelectedAlgebraicIndependent (T a) x

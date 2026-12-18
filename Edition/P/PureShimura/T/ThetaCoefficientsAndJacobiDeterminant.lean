@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.Ab
 open Matrix Complex Filter Topology PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {κ : Type}
 
 theorem sum_det_updateRow_eq_det_mul_trace {n : Type} [Fintype n] [DecidableEq n] (A Z : Matrix n n ℂ) :
@@ -21,13 +21,13 @@ theorem sum_det_updateRow_eq_det_mul_trace {n : Type} [Fintype n] [DecidableEq n
   simp only [← cramer_transpose_apply, cramer_eq_adjugate_mulVec, ← adjugate_transpose, mulVec_transpose]
   refine Eq.trans (b := (A * Z * adjugate A).trace) rfl ?_
   rw [trace_mul_comm, ← mul_assoc, adjugate_mul, Matrix.smul_mul, one_mul, trace_smul, smul_eq_mul]
-theorem homogeneousCoeffs_of_level_dvd (lv : F.CanonicalHeights2) {M M' k : ℕ} (d : M ∣ M') {f : Vec2 D.n ℝ → ℂ} (h : D.hFLe3 M k f) : D.hFLe3 M' k f :=
+theorem homogeneousCoeffs_of_level_dvd (lv : F.CanonicalHeights2) {M M' k : ℕ} (d : M ∣ M') {f : Vec2 D.n ℝ → ℂ} (h : D.IsAutomorphicForm M k f) : D.IsAutomorphicForm M' k f :=
   ⟨h.1, fun γ i => h.2 γ (((lv D M).1 γ).2 ((((lv D M').1 γ).1 i).imp_right fun a p q =>
     (Int.natCast_dvd_natCast.2 d).trans (a p q)))⟩
-theorem homogeneous_mul {M k k' : ℕ} {f f' : Vec2 D.n ℝ → ℂ} (h : D.hFLe3 M k f) (h' : D.hFLe3 M k' f') : D.hFLe3 M (k + k') fun x => f x * f' x :=
+theorem homogeneous_mul {M k k' : ℕ} {f f' : Vec2 D.n ℝ → ℂ} (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M k' f') : D.IsAutomorphicForm M (k + k') fun x => f x * f' x :=
   ⟨(relMatrix D).mul_mem h.1 h'.1, fun γ i y hy => by simp only [h.2 γ i y hy, h'.2 γ i y hy]; ring⟩
-theorem homogeneousCoeffs_matrix_mulVec [Fintype κ] {M k : ℕ} {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.hFLe3 M k fun x => θ x i) (A : Matrix κ κ ℂ) (i : κ) :
-    D.hFLe3 M k fun x => (A *ᵥ θ x) i :=
+theorem homogeneousCoeffs_matrix_mulVec [Fintype κ] {M k : ℕ} {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.IsAutomorphicForm M k fun x => θ x i) (A : Matrix κ κ ℂ) (i : κ) :
+    D.IsAutomorphicForm M k fun x => (A *ᵥ θ x) i :=
   ⟨adjustedPlaceLogSum Finset.univ fun j => (relMatrix D).smul_mem (h j).1 (A i j), fun γ a y hy => by
     beta_reduce
     rw [show θ (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k • θ y from funext fun j => (h j).2 γ a y hy, mulVec_smul]; rfl⟩
@@ -37,9 +37,9 @@ def slotDegree (α : SquareMatrix D.n ℚ) (k : ℕ) (ϑ : κ → Vec2 D.n ℝ �
 
 theorem update_swap_eq_mul_trace (cn : ProjectiveThetaImageInvariance) (sl : SL) (c : ThetaCoordinateChange D) {α : SquareMatrix D.n ℚ} (h : D.EquivariantBasisChanges D α) {y : Vec2 D.n ℝ} (hy : y ∈ D.X)
     (e : realMatrix α *ᵥ y = y) (k : ℕ) {ϑ : κ → Vec2 D.n ℝ → ℂ} (o : ∀ i, D.IsHolomorphicAtIdentity (ϑ i)) {j : κ} (z : ϑ j y ≠ 0) (I : Fin (c.N + 1) → κ) :
-    (local_constancy_of_analytic_ring c (ϑ ∘ I) y ≠ 0 → local_constancy_of_analytic_ring c (slotDegree α k ϑ ∘ fun i => (I i, j)) y ≠ 0) ∧
-      ∑ i, local_constancy_of_analytic_ring c (slotDegree α k ϑ ∘ Function.update (fun i => (I i, j)) i (j, I i)) y =
-        local_constancy_of_analytic_ring c (slotDegree α k ϑ ∘ fun i => (I i, j)) y * (1 + (α.map (Rat.cast : ℚ → ℂ) * D.pm y).trace) := by
+    (chartJetDet c (ϑ ∘ I) y ≠ 0 → chartJetDet c (slotDegree α k ϑ ∘ fun i => (I i, j)) y ≠ 0) ∧
+      ∑ i, chartJetDet c (slotDegree α k ϑ ∘ Function.update (fun i => (I i, j)) i (j, I i)) y =
+        chartJetDet c (slotDegree α k ϑ ∘ fun i => (I i, j)) y * (1 + (α.map (Rat.cast : ℚ → ℂ) * D.pm y).trace) := by
   obtain ⟨m1, hPreimage, -⟩ := c.bij.2 y hy
   obtain ⟨hSlice, hAnalytic, tr⟩ := (sl D α h).2 c y hy
   have d := fun f (a : D.IsHolomorphicAtIdentity f) => (((holomorphic_iff_chart c).1 a).differentiableAt (c.op.1.mem_nhds m1)).hasFDerivAt
@@ -68,7 +68,7 @@ theorem update_swap_eq_mul_trace (cn : ProjectiveThetaImageInvariance) (sl : SL)
       (μ := fun w => ϑ j y * μ w + s * l j (T w)) (fun i => v0 _) fun i w => by rw [one_mulVec]; exact v1 _ w
     rw [det_one, mul_one, hl] at this
     exact fun a => this.trans_ne (mul_ne_zero (pow_ne_zero _ (mul_ne_zero z s0)) a)
-  · have := sum_det_updateRow_eq_det_mul_trace (FunctionalTranscendence.WronskianJacobian.local_constancy_of_analytic_ring (fun i => slotDegree α k ϑ (I i, j) y)
+  · have := sum_det_updateRow_eq_det_mul_trace (FunctionalTranscendence.WronskianJacobian.augmentedFunctionalMatrix (fun i => slotDegree α k ϑ (I i, j) y)
       fun i => fderiv ℂ (fun v => slotDegree α k ϑ (I i, j) (c.pt v)) (c.cd y)) (FunctionalTranscendence.WronskianJacobian.matrixBlock 1 (fun q => (s * l j (Pi.single q 1) +
         ϑ j y * μ (Pi.single q 1) - (ϑ j y * μ (T (Pi.single q 1)) + s * l j (T (T (Pi.single q 1))))) / (ϑ j y * s))
           (LinearMap.toMatrix' T.toLinearMap))
@@ -92,7 +92,7 @@ theorem jacobian_det_ne_zero_of_relations (cn : ProjectiveThetaImageInvariance) 
   obtain ⟨hy, hy', -⟩ := C.wf _ _ _ _ m
   have B := (C.base 3 three_pos dvd_rfl).1
   obtain ⟨k, -, hFull⟩ := B.full
-  have f1 : ∀ i, D.hFLe3 3 (k * 1) fun x => C.θ 3 x i := fun i =>
+  have f1 : ∀ i, D.IsAutomorphicForm 3 (k * 1) fun x => C.θ 3 x i := fun i =>
     (hFull 1 _).2 ⟨.X i, MvPolynomial.isHomogeneous_X ℂ i, fun _ _ => (MvPolynomial.eval_X _).symm⟩
   obtain ⟨A, hASpec, li⟩ := C.lin 3 σ y y' u three_pos dvd_rfl m
   obtain ⟨I, hI⟩ := (wz D 3 _ _ _ three_pos dvd_rfl B c y hy).2
@@ -103,7 +103,7 @@ theorem jacobian_det_ne_zero_of_relations (cn : ProjectiveThetaImageInvariance) 
   obtain ⟨M₃, p₃, s₃⟩ := un 3 three_pos
   let ϑ : _ ⊕ _ → Vec2 D.n ℝ → ℂ := Sum.elim (fun i x => C.θ 3 x i) fun i x => (A⁻¹.map σ.symm *ᵥ C.θ 3 x) i
   let coordFuns : _ ⊕ _ → Vec2 D.n ℝ → ℂ := Sum.elim (fun i x => (A *ᵥ C.θ 3 x) i) fun i x => C.θ 3 x i
-  have f2 : ∀ i, D.hFLe3 3 (k * 1) (ϑ i) ∧ D.hFLe3 3 (k * 1) (coordFuns i) := Sum.rec (fun i => ⟨f1 i, homogeneousCoeffs_matrix_mulVec f1 _ i⟩) fun i => ⟨homogeneousCoeffs_matrix_mulVec f1 _ i, f1 i⟩
+  have f2 : ∀ i, D.IsAutomorphicForm 3 (k * 1) (ϑ i) ∧ D.IsAutomorphicForm 3 (k * 1) (coordFuns i) := Sum.rec (fun i => ⟨f1 i, homogeneousCoeffs_matrix_mulVec f1 _ i⟩) fun i => ⟨homogeneousCoeffs_matrix_mulVec f1 _ i, f1 i⟩
   have pa : ∀ x x', C.IsConjugateAtLevel σ u 3 x x' → ∃ s : ℂ, s ≠ 0 ∧ ∀ i, coordFuns i x' = s * σ (ϑ i x) := fun x x' ⟨v, h1, h2⟩ => by
     obtain ⟨s, s0, e⟩ := (li x (C.wf _ _ _ _ h1).1).2 x' v h1 h2
     refine ⟨s, s0, Sum.rec (congrFun e) fun i => ?_⟩

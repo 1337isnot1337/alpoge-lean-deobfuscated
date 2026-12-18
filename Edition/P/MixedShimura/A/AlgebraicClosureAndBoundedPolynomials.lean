@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le exists_power_series_correction cross_layer_cons_zero le_E E_mono_index E_comp)
+open GrowthBounds (ScaleAtLeast65536 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -187,7 +187,7 @@ theorem finite_bounded_int_polys (σ : Type) [Fintype σ] (Z : ℕ) : ∃ s : Fi
     Finsupp.ext fun _ => rfl⟩) fun d _ hd => by rw [notMem_support_iff.1 hd, map_zero]).symm.trans f.as_sum.symm
 end
 
-theorem exists_specialization_preserving_relations2 (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) {α₀ α β : Type} [Fintype α₀] [Fintype α] [Fintype β] {R : ℕ} (hRBound19 : GrowthBounds.ContainsSpecialLinear2 R)
+theorem exists_specialization_preserving_relations2 (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) {α₀ α β : Type} [Fintype α₀] [Fintype α] [Fintype β] {R : ℕ} (hRBound19 : GrowthBounds.ScaleAtLeast65536 R)
     (c1 : Fintype.card (α₀ ⊕ α) ≤ R) (c2 : Fintype.card β ≤ R) (K : Subfield ℂ) [Countable K] (a₀ : α₀ → ℂ) (a : α → ℂ)
     (b : β → ℂ) : (∃ f : MvPolynomial (α₀ ⊕ α) ℤ, HasPermutationExpansion f (E 2 R) (2 ^ E 2 R) ∧ aeval (Sum.elim a₀ a) f = 0 ∧
       ∃ y, aeval (Sum.elim a₀ y) f ≠ 0) ∨ ∃ a' b', AlgebraicIndependent K a' ∧

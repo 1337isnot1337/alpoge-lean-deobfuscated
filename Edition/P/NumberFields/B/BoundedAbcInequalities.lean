@@ -25,17 +25,17 @@ namespace ArithmeticCore.NumberFields.Bounded2
 open AuxiliaryTheory
 
 theorem core_slope_hypothesis : ExplicitAbc.LatticeRealizationOfStageHypotheses := fun F _ _ T s m J hyp one hAux =>
-  SlopeEstimates.Bounded2.main_of_inputs3 (exists_compatible_cone_input (G.conclusion_of_existence_witness.elim cone_input_of_imported_model))
+  SlopeEstimates.Bounded2.main_of_inputs3 (exists_compatible_cone_input (G.conclusion_of_existence_witness.elim nonempty_arithmeticModel_of_imported))
       SlopeEstimates.Bounded2.bounded_slope_component
     BoxEstimates.combined_bound_of_box_estimate
     (witt_hom_counting_bounds witt_reduction_properties exists_witt_lift_of_unramified) number_field_house_bound bound_of_encoding_properties
-        (conditional_uniform_estimate AuxiliaryEstimates.auxiliary_input_of_combined_estimate)
-    SlopeEstimates.Bounded2.bounded_slope_input SlopeEstimates.Bounded2.slope_one_ingredients F T s m J hyp one
+        (frobenius_data_of_prime_power_lifts AuxiliaryEstimates.auxiliary_input_of_combined_estimate)
+    SlopeEstimates.Bounded2.bounded_slope_input SlopeEstimates.Bounded2.frame_slope_reduction_steps F T s m J hyp one
         (by rwa [SlopeEstimates.Bounded2.numberFieldHeightThreshold, add_comm])
 
 theorem inequality_fixed_degree : InequalityFixedDegree2 := fun t F _ _ x h₀ h₁ => by
   have := ExplicitAbc.explicit_abc_of_slope core_slope_hypothesis t F x h₀ h₁
-  rwa [ExplicitAbc.importedProjectiveLevelBound, add_comm _ (logRootDiscriminant F)] at this
+  rwa [ExplicitAbc.fieldErrorTerm, add_comm _ (logRootDiscriminant F)] at this
 
 theorem double_tower_abc_bound : uniformHeightConductorFamily fun t => StatementData.expTower 2 (2 ^ 16 * (t + 2)) :=
   ExplicitAbc.tower_abc_bound_of_slope core_slope_hypothesis
@@ -53,6 +53,6 @@ theorem triple_tower_abc_inequality : TripleTowerAbcInequality := fun t F _ _ x 
     Nat.pow_le_pow_right two_pos (show _ ≤ 2 ^ (2 ^ 11 * (t + 2)) by have := lin (2 ^ 11); omega)
   have := (ExplicitAbc.explicit_abc_of_slope core_slope_hypothesis t F x h₀ h₁).trans (add_le_add le_rfl
     (((ExplicitAbc.imported_projective_level_bound_properties _ F).2.1 _ _ C).trans ((ExplicitAbc.imported_projective_level_bound_properties _ F).2.2.2.1 _ _ e)))
-  rwa [ExplicitAbc.importedProjectiveLevelBound, add_comm _ (logRootDiscriminant F)] at this
+  rwa [ExplicitAbc.fieldErrorTerm, add_comm _ (logRootDiscriminant F)] at this
 
 end ArithmeticCore.NumberFields.Bounded2

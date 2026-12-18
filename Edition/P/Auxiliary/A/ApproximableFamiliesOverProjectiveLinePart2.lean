@@ -26,7 +26,7 @@ theorem pull_at_succ (𝔟 : SaturatedFamily M) (f : ℕ) : (𝔟.pull Λ).at Λ
   rw [𝔟.up_add_eq_up_comp Λ _ (projective_coordinates_ne_zero2 _)]
   congr 1
   induction s using OnePoint.rec <;>
-    simp [point2, FrobeniusData.exists_root_of_pow_eq, -Function.iterate_succ, Function.iterate_succ_apply']
+    simp [point2, FrobeniusData.onePointInverseIterate, -Function.iterate_succ, Function.iterate_succ_apply']
 
 private theorem controlled_approx_pull_succ {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ} (h : ControlledApprox Λ x f 𝔟 ε) :
     ControlledApprox Λ x (f + 1) (𝔟.pull Λ) ε :=
@@ -84,7 +84,7 @@ theorem dist_sup_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a b a' b' : L
     dist2 (a ⊔ a') (b ⊔ b') ≤ dist2 a b + dist2 a' b' := by
   linarith [dist_sup_inf_le_add a b a' b', valDist_nonneg (a ⊓ a') (b ⊓ b')]
 
-theorem tendsto_root_cofinite (f : ℕ) : Tendsto (Λ.exists_root_of_pow_eq f) cofinite cofinite :=
+theorem tendsto_root_cofinite (f : ℕ) : Tendsto (Λ.onePointInverseIterate f) cofinite cofinite :=
   Function.Injective.tendsto_cofinite (Option.map_injective (Λ.φ.symm.injective.iterate f))
 
 variable [Infinite K]

@@ -27,7 +27,7 @@ theorem transportModel (bound_of_analytic_frame_coordinates : UniformBounds2.jac
     have b : ht (Subtype.val : Z₀ → R) O ≠ 0 := (zero_lt_one.trans_le (le_max_left _ _)).ne'
     rw [map_mul]
     exact (mul_le_mul' l a).trans_eq ((mul_right_comm _ _ _).trans (congrArg (· * O.valuation (map_log_jacobian_det D u) ^ m) (inv_mul_cancel₀ b)))
-  obtain ⟨M, x, θ, e, N, h1, h2, h3, h4, h5⟩ := normalize_with_positions (map_log_jacobian_det D) (q := Fintype.card κ + 1) m0 (fun _ x => HasUniformBound Ω (D ·) x) (fun M x t u t0 r => by
+  obtain ⟨M, x, θ, e, N, h1, h2, h3, h4, h5⟩ := exists_submodule_pow_le_of_valuation_bound (map_log_jacobian_det D) (q := Fintype.card κ + 1) m0 (fun _ x => HasUniformBound Ω (D ·) x) (fun M x t u t0 r => by
     choose J hIndexJ using r
     exact subset_span ⟨J, (congrArg (wronskian9 (D ·)) (funext hIndexJ)).trans (det_scaled_jacobian_eq_pow_mul D t0 u)⟩) y hZ0 hRegular fun j O o => bound_of_analytic_frame_coordinates Ω R fg κ y D coordForm m m0 _ (reg j) O o
   exact ⟨M, x, θ, e, N, h1, h2, h3, h4, h5⟩

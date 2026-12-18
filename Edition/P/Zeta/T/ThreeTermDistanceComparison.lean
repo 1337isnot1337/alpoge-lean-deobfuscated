@@ -1,6 +1,10 @@
 /- Reading edition
-Compares two families on different moduli, each boxed with a common partition term, with
-an explicit bound in terms of T and an auxiliary discrepancy δ.
+Compares two cell families on different moduli, each boxed with a common partition
+term. Under uniformity and independence hypotheses, a shift equality, and a
+discrepancy bound `δ` between the two boxed partition terms, the distance between
+the boxed outputs is at most `2 / T + 2 * δ` plus an explicit square root term in
+`T` and `δ`. Warnings: the `nondegenerate` hypothesis names bind `Uniform2`
+uniformity, and shared names such as `gram_zero_left4` keep their suffixes.
 -/
 
 module
@@ -33,10 +37,10 @@ variable {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {q Q : ℕ} [NeZ
 theorem dist_box_partition_element_le {Γ : Type} [Fintype Γ] [AddCommGroup Γ] {q' : ℕ} [NeZero q'] {δ : ℝ}
     (hHundredLeT : (100 : ℝ) ≤ sc.T) (he : 100 * sc.e * sc.T ≤ 1 / sc.T) (hLogAux7 : Real.log Q ≤ sc.T / 2)
     (hQ : (q : ℝ) * sc.T ^ 10 ≤ Q) (hQ' : (q' : ℝ) * sc.T ^ 10 ≤ Q)
-    (hLogBound28 : Real.log (Fintype.card (ZMod Q × Γ)) ≤ sc.T)
+    (hLogCardLeT : Real.log (Fintype.card (ZMod Q × Γ)) ≤ sc.T)
     (J : w.VanishingWeights sc Q a) {ζ : CellStableFamily w sc q a} {ζ' : CellStableFamily w sc q' a} (hζ : CellApproximationBounds ζ) (hζ' : CellApproximationBounds ζ')
     {P : SampleDomain → Γ} {X : SampleDomain → ZMod q} {X' : SampleDomain → ZMod q'} {B₁ B' : SampleDomain → ZMod Q}
-    (hPXData : Uniform2 (pair2 P X')) (hXNondeg8 : Uniform2 X) (hNondegIff : determinedBy X (pair2 P X'))
+    (hPXData : Uniform2 (pair2 P X')) (hXUniform : Uniform2 X) (hXDeterminedByPair : determinedBy X (pair2 P X'))
     (hNondegBOne : Uniform2 B₁) (hIndepBOneC : Indep B₁ (pair2 P X')) (hNondegBPrime : Uniform2 B') (hBPrime : Indep B' (pair2 P X'))
     (hU : shift2 B₁ (lift2 X) = shift2 B' (lift2 X'))
     (hδ : dist (partitionValue w.A.toEquivariantModel B₁ ⊞₂ partitionValue w.A.toEquivariantModel P)
@@ -53,7 +57,7 @@ theorem dist_box_partition_element_le {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
   have hX' : Uniform2 X' := Locality.nondegenerate_snd_of_pair hPXData
   have hIndepPX : Indep P X' := ((nondegenerate_pair_iff).1 hPXData).2.2
   have hNondegB1X : Uniform2 fun o => (B₁ o, X o) :=
-    (nondegenerate_pair_iff).2 ⟨hNondegBOne, hXNondeg8, Indep.mono hIndepBOneC (Locality.factors_through_self _) hNondegIff⟩
+    (nondegenerate_pair_iff).2 ⟨hNondegBOne, hXUniform, Indep.mono hIndepBOneC (Locality.factors_through_self _) hXDeterminedByPair⟩
   have hNondegBX : Uniform2 fun o => (B' o, X' o) :=
     (nondegenerate_pair_iff).2 ⟨hNondegBPrime, hX', Indep.mono hBPrime (Locality.factors_through_self _) (Locality.snd_factors_through_pair P X')⟩
   have h1 := ζ.cell Q hQ hLogAux7 J B₁ X hNondegB1X
@@ -80,9 +84,9 @@ theorem dist_box_partition_element_le {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
   have hIndepUP : Indep U P := Indep.mono hIndepPairP hDetermined4 (Locality.factors_through_self _)
   have hIndepBOneP : Indep B₁ P := Indep.mono hIndepBOneC (Locality.factors_through_self _) (Locality.fst_factors_through_pair P X')
   have hIndepBPrimeP : Indep B' P := Indep.mono hBPrime (Locality.factors_through_self _) (Locality.fst_factors_through_pair P X')
-  have hIndepXB1 : Indep X B₁ := Indep.mono hIndepBOneC.symm hNondegIff (Locality.factors_through_self _)
+  have hIndepXB1 : Indep X B₁ := Indep.mono hIndepBOneC.symm hXDeterminedByPair (Locality.factors_through_self _)
   have hIndepXB : Indep X' B' := hIndepBX.symm
-  have hFixY : Invariant2 (pair2 P X') (ζ.Y X) := fixed_by_stabilizer_of_determined_by hNondegIff (ζ.fix X hXNondeg8)
+  have hFixY : Invariant2 (pair2 P X') (ζ.Y X) := fixed_by_stabilizer_of_determined_by hXDeterminedByPair (ζ.fix X hXUniform)
   have hFixP : Invariant2 P (partitionValue W P) := partitionElement_fixedByStabilizer hP.1
   have hFixPartP : Invariant2 (pair2 P X') (partitionValue W P) := fixed_by_stabilizer_of_determined_by (Locality.fst_factors_through_pair P X') hFixP
   have hFixYPrime : Invariant2 (pair2 P X') (ζ'.Y X') := fixed_by_stabilizer_of_determined_by (Locality.snd_factors_through_pair P X') (ζ'.fix X' hX')
@@ -90,7 +94,7 @@ theorem dist_box_partition_element_le {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
   have hFixBPrime : Invariant2 B' (partitionValue W B') := partitionElement_fixedByStabilizer hNondegBPrime.1
   have hFixPair : Invariant2 (pair2 B' X') (J.Y U) := fixed_by_stabilizer_of_determined_by hDetermined4 (J.fix U hUNondegenerate)
   have hFixPartB : Invariant2 (pair2 B' X') (partitionValue W B') := fixed_by_stabilizer_of_determined_by (Locality.fst_factors_through_pair B' X') hFixBPrime
-  have hMeanZero : (ζ.Y X).mean2 = 0 := ζ.mean X hXNondeg8
+  have hMeanZero : (ζ.Y X).mean2 = 0 := ζ.mean X hXUniform
   have hMeanZeroPrime : (ζ'.Y X').mean2 = 0 := ζ'.mean X' hX'
   have hMeanZeroU : (J.Y U).mean2 = 0 := J.mean U hUNondegenerate
   have mZ : (partitionValue W P).mean2 = 0 := partitionElement_firstMoment_zero P hP.1
@@ -125,7 +129,7 @@ theorem dist_box_partition_element_le {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
     rw [hFormulasU.2.1, gram_zero_left4]; ring
   have hNormAux := J.normSq_sub_crossEnergy_le w hUNondegenerate
   have hUpper := J.norm_le_of_boundedBy w hUNondegenerate
-  have hNormSqSum := hζ.norm_sq_eq_weighted_step_sum X hXNondeg8
+  have hNormSqSum := hζ.norm_sq_eq_weighted_step_sum X hXUniform
   have hNormSqEq3 := hζ'.norm_sq_eq_weighted_step_sum X' hX'
   have hInvTLe : 1 / sc.T ≤ 1 / 100 := one_div_le_one_div_of_le (by norm_num) hHundredLeT
   have hSqrtMono2 : 2 * √sc.T ≤ 2 * √(2 * sc.T) := by gcongr; linarith
@@ -162,20 +166,20 @@ theorem dist_box_partition_element_le {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
     rw [abs_le, hTwoDivEq]
     constructor <;> linarith
   have hEntropyBound : ∀ V : SampleDomain → ZMod Q, Loc V → H V ≤ 2 * sc.T := fun V hV =>
-    (AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hV).trans (by rw [ZMod.card]; linarith)
-  have hEstimate := ZetaTheory.SelectedCoordinatePairs.abs_gram_partition_le W hNondegBOne.1 hXNondeg8.1 hIndepXB1 hMeanZeroU hMeanZero hPolarY (ζ.fix X hXNondeg8) (hEntropyBound B₁ hNondegBOne.1) hNormULe hNormYLe h1 hn1
+    (AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hV).trans (by rw [ZMod.card]; linarith)
+  have hEstimate := ZetaTheory.SelectedCoordinatePairs.abs_gram_partition_le W hNondegBOne.1 hXUniform.1 hIndepXB1 hMeanZeroU hMeanZero hPolarY (ζ.fix X hXUniform) (hEntropyBound B₁ hNondegBOne.1) hNormULe hNormYLe h1 hn1
   have hEstimatePrime := ZetaTheory.SelectedCoordinatePairs.abs_gram_partition_le W hNondegBPrime.1 hX'.1 hIndepXB hMeanZeroU hMeanZeroPrime hPolarYPrime (ζ'.fix X' hX') (hEntropyBound B' hNondegBPrime.1) hNormULe hNormYLe2
     h2 hn2
   have hPairPart := (partitionElement_pair_of_indep (W := W) hIndepBOneP).1
   have hPairPartBP := (partitionElement_pair_of_indep (W := W) hIndepBPrimeP).1
-  have hPairNondeg : Uniform2 (pair2 B' P) := (nondegenerate_pair_iff).2 ⟨hNondegBPrime, hP, hIndepBPrimeP⟩
+  have hPairUniform : Uniform2 (pair2 B' P) := (nondegenerate_pair_iff).2 ⟨hNondegBPrime, hP, hIndepBPrimeP⟩
   have hNondegB1P : Uniform2 (pair2 B₁ P) := (nondegenerate_pair_iff).2 ⟨hNondegBOne, hP, hIndepBOneP⟩
   have hPartNormLe : ∀ V : SampleDomain → ZMod Q, Loc (pair2 V P) → norm2 (partitionValue W (pair2 V P)) ≤ √sc.T := by
     intro V hV
     rw [Real.le_sqrt (normOf_nonneg _) hTPos.le, normFromZero_partitionElement_sq hV]
-    exact (AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hV).trans hLogBound28
+    exact (AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hV).trans hLogCardLeT
   have hNormPartLe : norm2 (partitionValue W B₁ ⊞₂ partitionValue W P) ≤ √sc.T := by rw [← hPairPart]; exact hPartNormLe B₁ hNondegB1P.1
-  have hSumNormLe : norm2 (partitionValue W B' ⊞₂ partitionValue W P) ≤ √sc.T := by rw [← hPairPartBP]; exact hPartNormLe B' hPairNondeg.1
+  have hSumNormLe : norm2 (partitionValue W B' ⊞₂ partitionValue W P) ≤ √sc.T := by rw [← hPairPartBP]; exact hPartNormLe B' hPairUniform.1
   have hGramSub := gram_sub_gram_le (J.Y U) (partitionValue W B₁ ⊞₂ partitionValue W P) (partitionValue W B' ⊞₂ partitionValue W P)
   have hΔ : pairing2 (J.Y U) (partitionValue W B₁ ⊞₂ partitionValue W P) - pairing2 (J.Y U) (partitionValue W B' ⊞₂ partitionValue W P) ≤ δ * (6 * √sc.T) := by
     have hfac : 2 * norm2 (J.Y U) + norm2 (partitionValue W B₁ ⊞₂ partitionValue W P) + norm2 (partitionValue W B' ⊞₂ partitionValue W P) ≤ 6 * √sc.T := by

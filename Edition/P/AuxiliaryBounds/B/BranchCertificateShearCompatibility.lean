@@ -106,7 +106,7 @@ theorem branch_label_determined_by_coords (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZ
   have hDigitIndexMem : digitIndex (w.cosetFiberSize Y N') 2 ∈ w.branchIndexSet Y N' := by simp [Setup2.branchIndexSet, ZeroEstimates.sourceDigitIndices]
   simp only [degree_blockSum_ge, pair2, g _ _ m0, g _ _ m1, g _ _ hDigitIndexMem]
 
-open EffectiveMixedShimuraModelForm.UniformCoordinates in
+open GrowthScaleModels.UniformCoordinates in
 theorem branch_partition_norm_le {K : Type} [Field K] (W : EquivariantModel K) (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [NeZero N']
     (hY : 2 ≤ Y) (hN : 2 ≤ N') (l : Bool × 𝓞 L) :
     norm2 (partitionValue W (T.integerBranchValue β N' l)) ≤ Real.sqrt (2 * Real.log ((Y : ℝ) * w.cosetFiberSize Y N')) := by
@@ -185,13 +185,13 @@ theorem exists_renaming (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [NeZero N']
     rfl
   have hU : ∀ o, T.U β N' (g.1.symm o) = T.U' β N' o := by
     intro o
-    show lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 (g.1.symm o), coord2 M 1 (g.1.symm o))) =
-      lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 o, coord2 M 2 o))
+    show lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 (g.1.symm o), coord2 M 1 (g.1.symm o))) =
+      lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 o, coord2 M 2 o))
     rw [h0 o, h1 o]
   have hU' : ∀ o, T.U' β N' (g.1.symm o) = T.U β N' o := by
     intro o
-    show lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 (g.1.symm o), coord2 M 2 (g.1.symm o))) =
-      lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 o, coord2 M 1 o))
+    show lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 (g.1.symm o), coord2 M 2 (g.1.symm o))) =
+      lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 o, coord2 M 1 o))
     rw [h0 o, h2 o]
   refine ⟨g, ?_, ?_⟩
   · funext o
@@ -239,16 +239,16 @@ theorem exists_nondegenerate_mod_approx2 (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZe
   have hRDeterminedByW : determinedBy R₀ W := fun o o' h => by
     have h0 : coord2 Y 0 o = coord2 Y 0 o' := congrArg (fun x => x.1.1) h
     have h1 : coord2 M 1 o = coord2 M 1 o' := congrArg (fun x => x.1.2) h
-    show w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 o, coord2 M 1 o))) =
-      w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 o', coord2 M 1 o')))
+    show w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 o, coord2 M 1 o))) =
+      w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 o', coord2 M 1 o')))
     rw [h0, h1]
   have hZW : determinedBy (pair2 (T.V β N' 0) standardEnv) W := fun o o' h => by
     have h0 : coord2 Y 0 o = coord2 Y 0 o' := congrArg (fun x => x.1.1) h
     have h1 : coord2 M 1 o = coord2 M 1 o' := congrArg (fun x => x.1.2) h
     have ht : restrictTo U₁ o = restrictTo U₁ o' := congrArg Prod.snd h
     have hV : T.V β N' 0 o = T.V β N' 0 o' := by
-      show lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 o, coord2 M 1 o)) =
-        lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 o', coord2 M 1 o'))
+      show lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 o, coord2 M 1 o)) =
+        lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 o', coord2 M 1 o'))
       rw [h0, h1]
     have hE : standardEnv o = standardEnv o' := hFiniteZero o o' (by
       show (((), R₀ o), restrictTo U₁ o) = (((), R₀ o'), restrictTo U₁ o')
@@ -256,19 +256,19 @@ theorem exists_nondegenerate_mod_approx2 (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZe
     show (T.V β N' 0 o, standardEnv o) = (T.V β N' 0 o', standardEnv o')
     rw [hV, hE]
   let G : (ZMod Y × ZMod M) × ((m : U₁) → Fin (SizedIndex.size (m : CoordSlot))) → ZMod M → ZMod ((P : ℕ) ^ n) :=
-    fun v t => w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (v.1.1, t))) - w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (v.1.1, v.1.2)))
+    fun v t => w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (v.1.1, t))) - w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (v.1.1, v.1.2)))
   have hG : ∀ (v : (ZMod Y × ZMod M) × ((m : U₁) → Fin (SizedIndex.size (m : CoordSlot)))) (S : Finset (ZMod ((P : ℕ) ^ n))),
       ((Finset.univ.filter fun x => G v x ∈ S).card : ℝ) / Fintype.card (ZMod M) ≤
         (S.card : ℝ) / Fintype.card (ZMod ((P : ℕ) ^ n)) + ((P : ℕ) ^ n : ℝ) / N' := by
     intro v S
-    have := EnergyEquidistribution.gatherAt_energy_equidistributed T β hY hN hP hCompatible6 v.1.1 (w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (v.1.1, v.1.2)))) S
+    have := EnergyEquidistribution.gatherAt_energy_equidistributed T β hY hN hP hCompatible6 v.1.1 (w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (v.1.1, v.1.2)))) S
     convert this using 4
   obtain ⟨termModelEnv, hCovPos, hCovBound, hCovSpec⟩ :=
     EnergyEquidistribution.exists_independent_coupling_of_equidistributed hLocW (FiniteProbability.nondegenerate_coord hM 2) hCoordIndepW hZW G hG
   have hGEval : ∀ o, G (W o) (coord2 M 2 o) = w.primePowerReduction P n (T.V β N' 1 o) := by
     intro o
-    show w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 o, coord2 M 2 o))) -
-        w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (T.energy β N' (coord2 Y 0 o, coord2 M 1 o))) = w.primePowerReduction P n (T.U' β N' o - T.U β N' o)
+    show w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 o, coord2 M 2 o))) -
+        w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (T.energy β N' (coord2 Y 0 o, coord2 M 1 o))) = w.primePowerReduction P n (T.U' β N' o - T.U β N' o)
     rw [map_sub]
     rfl
   have hNPos2 : (0 : ℝ) < N' := by exact_mod_cast (show 0 < N' by omega)

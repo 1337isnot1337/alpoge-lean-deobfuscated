@@ -73,7 +73,7 @@ variable {Q k k' ι ν : Type} [Field Q] [CharZero Q] [Field k] [Field k'] [Alge
   {T : Set (MvPolynomial (ι ⊕ ν) Q)} {g : Prop} (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (down : UniformBounds2.GeneralTypeDescends) (twistedSpans : UniformBounds2.BaseChangeProperties2)
 include sub down twistedSpans
 
-theorem exists_power_series_correction (φ : k →ₐ[Q] k') (z : ι → k) : Datum2 (energy (φ ∘ z) '' T) g ↔ Datum2 (energy z '' T) g := by
+theorem datum2_energy_comp_iff (φ : k →ₐ[Q] k') (z : ι → k) : Datum2 (energy (φ ∘ z) '' T) g ↔ Datum2 (energy z '' T) g := by
   let := (φ : k →+* k').toAlgebra
   have := charZero_of_injective_algebraMap (algebraMap Q k).injective
   have e : energy (φ ∘ z) '' T = MvPolynomial.map (algebraMap k k') '' (energy z '' T) := by
@@ -85,21 +85,21 @@ theorem exists_power_series_correction (φ : k →ₐ[Q] k') (z : ι → k) : Da
 theorem transfer_of_same_vanishing {c : ι → k} {c' : ι → k'} (h : ∀ P : MvPolynomial ι Q, aeval c P = 0 ↔ aeval c' P = 0) (a : Datum2 (energy c '' T) g) :
     Datum2 (energy c' '' T) g := by
   obtain ⟨M, _, _, _, z, φ, φ', rfl, rfl⟩ := exists_common_model_of_same_ideal h
-  exact (exists_power_series_correction sub down twistedSpans φ' z).2 ((exists_power_series_correction sub down twistedSpans φ z).1 a)
+  exact (datum2_energy_comp_iff sub down twistedSpans φ' z).2 ((datum2_energy_comp_iff sub down twistedSpans φ z).1 a)
 end
 
-theorem low (frameCoords2 : UniformBounds2.AnalyticFrameCoordinates) (model : UniformBounds2.GeneralTypeHasCertificate) (cert : UniformBounds2.CertificateBoundsSubFamily) {k F G E σ κ : Type} [Field k] [CharZero k] [Field F] [CharZero F] [Field G] [Field E]
+theorem low (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (model : UniformBounds2.GeneralTypeHasCertificate) (cert : UniformBounds2.CertificateBoundsSubFamily) {k F G E σ κ : Type} [Field k] [CharZero k] [Field F] [CharZero F] [Field G] [Field E]
     {B : ℕ → Type} [∀ n, Field (B n)] {ϖ : (∀ n, B n) →+* G} [∀ n, Algebra k (B n)] [Algebra F E] {π : (ℕ → k) →+* F} (l : IsUltraproductMap2 π) (hLimit9 : IsUltraproductMap2 ϖ)
     (ρ : E →+* G) (h : ∀ f, ρ (algebraMap F E (π f)) = ϖ fun n => algebraMap k (B n) (f n)) {ξ : ∀ n, σ → B n} [Finite σ] [Fintype κ]
     {y : σ → E} (hy : ∀ i, ρ (y i) = ϖ fun n => ξ n i) (top : ∀ n, adjoin k (range (ξ n)) = ⊤) {e : κ → σ}
     (b : IsTranscendenceBasis F (y ∘ e)) (tb : ∀ᶠ n in hyperfilter ℕ, IsTranscendenceBasis k (ξ n ∘ e)) (g : GeneralType2 F E) :
     ∃ n, GeneralType2 k (B n) := by
   classical
-  obtain ⟨D, hD, -⟩ := (frameCoords2 F E g.1 κ _ b).1
+  obtain ⟨D, hD, -⟩ := (hDualDerivations F E g.1 κ _ b).1
   obtain ⟨M, x, θ, m, N, hModel⟩ := model F E g.1 κ _ D hD g
-  have this (n) : ∃ D' : κ → Derivation k (B n) (B n), IsTranscendenceBasis k (ξ n ∘ e) → hFLe3 (ξ n ∘ e) D' := by
+  have this (n) : ∃ D' : κ → Derivation k (B n) (B n), IsTranscendenceBasis k (ξ n ∘ e) → TranscendenceBasisWithDualDerivations (ξ n ∘ e) D' := by
     by_cases c : IsTranscendenceBasis k (ξ n ∘ e)
-    · exact (frameCoords2 k (B n) (fg_of_adjoin_range_eq_top2 (top n)) κ _ c).1.exists.imp fun _ p _ => p
+    · exact (hDualDerivations k (B n) (fg_of_adjoin_range_eq_top2 (top n)) κ _ c).1.exists.imp fun _ p _ => p
     · exact ⟨0, fun p => (c p).elim⟩
   choose D' hD' using this
   have r (a) (u : E) (f) (p : ϖ f = ρ u) : ρ (D a u) = ϖ fun n => D' n a (f n) := by
@@ -134,7 +134,7 @@ theorem low (frameCoords2 : UniformBounds2.AnalyticFrameCoordinates) (model : Un
   exact ⟨n, (cert k (B n) (fg_of_adjoin_range_eq_top2 (top n)) κ _ (D' n) (hD' n p0) M (fun i => x' i n) (θ' n) m N ⟨insert_subset p2 (range_subset_iff.2 hFiniteness),
     top_le_iff.1 ((top n).ge.trans (adjoin_le_iff.2 (range_subset_iff.2 hSlotLabels))), hWidth, hModel.pos, p1⟩).1⟩
 
-theorem exists_ultraproduct_generic_model (frameCoords2 : UniformBounds2.AnalyticFrameCoordinates) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (model : UniformBounds2.GeneralTypeHasCertificate) (cert : UniformBounds2.CertificateBoundsSubFamily) (weightedColumnBlocks : UniformBounds2.GeneralTypeOpenSpecialization) {Q k ι ν : Type} [Field Q] [CharZero Q] [Field k]
+theorem exists_ultraproduct_generic_model (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (model : UniformBounds2.GeneralTypeHasCertificate) (cert : UniformBounds2.CertificateBoundsSubFamily) (weightedColumnBlocks : UniformBounds2.GeneralTypeOpenSpecialization) {Q k ι ν : Type} [Field Q] [CharZero Q] [Field k]
     [Algebra Q k] [IsAlgClosed k] [Finite ι] [Fintype ν] {T : Set (MvPolynomial (ι ⊕ ν) Q)} {g : Prop} {c : ℕ → ι → k}
     (a : ∀ n, Datum2 (energy (c n) '' T) g) : ∃ (F : Type) (_ : Field F) (_ : IsAlgClosed F) (_ : Algebra Q F) (z : ι → F),
       (∀ P : MvPolynomial ι Q, aeval z P = 0 ↔ ∀ᶠ n in hyperfilter ℕ, aeval (c n) P = 0) ∧ Datum2 (energy z '' T) g := by
@@ -148,7 +148,7 @@ theorem exists_ultraproduct_generic_model (frameCoords2 : UniformBounds2.Analyti
   obtain ⟨κ, _, u, -, b⟩ := exists_sub_transcendence_basis t
   exact ⟨F, _, l.isAlgClosed3, _, fun i => π fun n => c n i, l.eval_ultraproduct (RingHom.id F) (γ := algebraMap Q F) (g := fun _ => algebraMap Q k) hq
     (z := c) (y := fun i => π fun n => c n i) fun _ => rfl, E, _, _, y, t, p,
-    fun q => (low frameCoords2 model cert l hLimit9 ρ h hy top b (eventually_transcendenceBasis l hLimit9 ρ h hy top pt b) q).elim fun n => (e n).1,
+    fun q => (low hDualDerivations model cert l hLimit9 ρ h hy top b (eventually_transcendenceBasis l hLimit9 ρ h hy top pt b) q).elim fun n => (e n).1,
     fun q => (generalType_adjoin_iff sub t).1 (generalType_ultraproduct_adjoin sub weightedColumnBlocks l hLimit9 ρ h hk hy pt id (fun _ => rfl) fun n => (generalType_adjoin_iff sub (top n)).2 ((e n).2 q))⟩
 
 theorem prepend : UniformBounds2.GeneralBaseTargetStep := by

@@ -8,7 +8,7 @@ import P.Arithmetic.D.DegreeTransferReductionStatementsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.ParameterSet
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem sum_exp_sub_le_inv {n : ℕ} {σ : Type} [Fintype σ] (J t logP2 : ℝ) (z : σ → ℝ)
     (hIndexJ : 20 ≤ J) (hLogBound28 : Real.log J ≤ t) (ht : 11 * (n : ℝ) + 20 ≤ t) (hDefEq3 : logP2 = 11 * t)
@@ -47,7 +47,7 @@ theorem orbit_estimate_of_transfer_laws (hR : DegreeTransferLaws) : GeodesicGrad
   intro A d n S σ _ _ b C J t Z z π hN hB hC hz hcard
   have h := hRSpec S Z z π hC
   have hs := sum_exp_sub_le_inv (n := n) J t S.logP2 z hB.powerBound3 hB.hLogLe46 hB.t_lower_bound.2.1 hN.logP2 hz hcard
-  unfold StructuralData FrobeniusData.ForMostGoodPrimes at h ⊢
+  unfold StructuralData PrimePowerApproximationData.ForMostGoodPrimes at h ⊢
   obtain ⟨B, hBc, hq⟩ := h
   refine ⟨B, hBc, fun P hP hPCond => ?_⟩
   obtain ⟨E, hEMem, hEBound2⟩ := hq P hP hPCond
@@ -87,14 +87,14 @@ theorem tol (J : ℝ) (hIndexJ : 64 ≤ J) :
     nlinarith [mul_le_mul_of_nonneg_left hsPowLeHalf hSSqNonneg, mul_le_mul_of_nonneg_left hSLeHalf hSSqNonneg]
   · nlinarith [mul_le_mul_of_nonneg_left hSLeHalf hs0]
 
-theorem weighted_mass_bound_expansion {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ]
+theorem weighted_mass_bound_expansion {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ]
     [DecidableEq σ]
     (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) :
-    weightedDegreeBudget S z a = (1 + S.hL) * ∑ α, mass2 n S.κ (fun j => a (α, j)) * z α + S.bounds_spec * ∑ x, (a x : ℝ) +
+    weightedDegreeBudget S z a = (1 + S.hL) * ∑ α, weightedLevelMass n S.κ (fun j => a (α, j)) * z α + S.bounds_spec * ∑ x, (a x : ℝ) +
       Fintype.card (σ × Fin n) * (2 * S.c₀ * (S.depth5 : ℝ) ^ 2) := by
   unfold weightedDegreeBudget
   congr 1
-  simp only [EffectiveMixedShimuraModelForm.mass2, Finset.mul_sum, Finset.sum_mul, Fintype.sum_prod_type]
+  simp only [GrowthScaleModels.weightedLevelMass, Finset.mul_sum, Finset.sum_mul, Fintype.sum_prod_type]
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun α _ => ?_
   rw [← Finset.sum_add_distrib]
@@ -102,9 +102,9 @@ theorem weighted_mass_bound_expansion {A : ArithmeticModel} {d : DegreeTheory A}
   ring
 
 theorem weighted_mass_eq_coordinate_sum {n : ℕ} {σ : Type} [Fintype σ] (κ : ℝ) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) :
-    ∑ α, mass2 n κ (fun j => a (α, j)) * z α = ∑ x : σ × Fin n,
+    ∑ α, weightedLevelMass n κ (fun j => a (α, j)) * z α = ∑ x : σ × Fin n,
         (a x : ℝ) * (((x.2 : ℕ) + 1) * κ * z x.1) := by
-  simp only [EffectiveMixedShimuraModelForm.mass2, Finset.sum_mul, Fintype.sum_prod_type]
+  simp only [GrowthScaleModels.weightedLevelMass, Finset.sum_mul, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 
@@ -198,7 +198,7 @@ theorem mass_estimate_of_limit_and_transfer (hW : limitEstimateLaws) (hR : Degre
   have hKappaNonneg2 := S.kappa_nonneg3
   have hκ : S.κ ≤ 2 / 5 * (S.lam : ℝ) ^ 2 := hN.ackermannBound2.2.1.trans hN.ackermannBound2.2.2.2
   set L : ℝ := (S.lam : ℝ) with hLDef
-  set M : ℝ := ∑ α, mass2 n S.κ (fun j => a (α, j)) * z α with hMDef
+  set M : ℝ := ∑ α, weightedLevelMass n S.κ (fun j => a (α, j)) * z α with hMDef
   have hsplit := weighted_mass_bound_expansion S z a
   rw [← hMDef, hHLEq] at hsplit
   have hX : t ^ 26 ≤ L ^ 2 / t ^ 14 := by
@@ -325,7 +325,7 @@ theorem mass_estimate_of_limit_and_transfer (hW : limitEstimateLaws) (hR : Degre
         have := mul_le_mul_of_nonneg_right hTwentyLeT this
         linarith
       set sumA : ℝ := ∑ x, (a x : ℝ) with hSBound3
-      calc sumA * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + max π 0 + J ^ (-1 / 3 : ℝ))) +
+      calc sumA * (S.eL + S.entropyErrorBound (S.scale25 + max π 0 + J ^ (-1 / 3 : ℝ))) +
             (Fintype.card (σ × Fin n) : ℝ) * (2 + S.translateWitt)
           ≤ sumA * (L * (4 / t ^ 3 + 1 / t ^ 5) + L / t ^ 6) + 5 * t ^ 7 :=
             add_le_add (mul_le_mul_of_nonneg_left (add_le_add hEL hf) ha0) hCardMulLe

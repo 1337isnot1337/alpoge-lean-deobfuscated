@@ -28,7 +28,7 @@ theorem unitBound3 : domainActionMatrix D 1 = 1 := HermitianTransfer.B.cast_inte
 
 theorem tensorEval (cn : ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) (scaleChain : poincareSeriesConvergence) (M : ℕ) {g : SquareMatrix D.n ℂ} {C : ℝ} {c : ℕ} (h : DegreeBoundCondition g C c) :
     ∃ (ι : Type) (G : ι → SquareMatrix D.n ℂ) (i₁ : ι), (∀ y ∈ D.X, D.idx5 (G i₁) y = D.idx5 g y ∧ ∀ i, D.idx5 (G i) y ≠ 0) ∧
-      ∀ k, 2 * c + 2 ≤ k → D.hFLe3 M k (fun y => ∑' i, 1 / D.idx5 (G i) y ^ k) ∧
+      ∀ k, 2 * c + 2 ≤ k → D.IsAutomorphicForm M k (fun y => ∑' i, 1 / D.idx5 (G i) y ^ k) ∧
         ∀ y ∈ D.X, Summable fun i => ‖1 / D.idx5 (G i) y ^ k‖ := by
   choose γ hγ eγ using fun φ : LayeredIndex M g => φ.2
   have ia := fun δ (h : δ ∈ D.level2 M) => (((lv D M).1 δ).1 h).1
@@ -70,7 +70,7 @@ theorem tensorEval (cn : ProjectiveThetaImageInvariance) (lv : F.CanonicalHeight
 
 theorem val (idealUnit : domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) (scaleChain : poincareSeriesConvergence) (M : ℕ) {g : SquareMatrix D.n ℂ} {C : ℝ} {c : ℕ} (h : DegreeBoundCondition g C c)
     (a : D.NilpotentConeData) (hg : ∀ z, D.bracket2 D.y₀ * g * D.e2 (a.coordVal z) = D.bracket2 D.y₀ * g) {x : Vec2 D.n ℝ} (hx : x ∈ D.X) :
-    ∃ k f l, 0 < k ∧ D.hFLe3 M k f ∧ l ≠ 0 ∧ ∀ y : ℝ → Vec2 D.n ℝ, (∀ t : ℝ, 0 ≤ t → D.shift_invariant_of_le (a.coordVal fun _ => I * t) x (y t)) →
+    ∃ k f l, 0 < k ∧ D.IsAutomorphicForm M k f ∧ l ≠ 0 ∧ ∀ y : ℝ → Vec2 D.n ℝ, (∀ t : ℝ, 0 ≤ t → D.IsAdjointDomainShift (a.coordVal fun _ => I * t) x (y t)) →
       Tendsto (fun t : ℝ => f (y t) / D.idx5 (D.e2 (a.coordVal fun _ => I * t)) x ^ k) atTop (𝓝 l) := by
   obtain ⟨ι, G, i₁, h1, h2⟩ := tensorEval cn lv scaleChain M h
   choose p hp using fun i => doubleCoverPoly a (G i) 1 x
@@ -115,11 +115,11 @@ theorem norm_exp_div_two_mul (M : ℕ) (z : ℂ) : ‖ex (z / (2 * M))‖ = Real
     re_ofReal_mul]
   simp
 
-theorem controlled_approx_of_same_point (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) {M : ℕ} (M0 : 0 < M) (a : D.NilpotentConeData) {x₀ : Vec2 D.n ℝ}
-    (hx : x₀ ∈ D.X) {k f} {l : ℂ} (hf : D.hFLe3 M k f) (hLNe2 : l ≠ 0)
-    (h : ∀ y : ℝ → Vec2 D.n ℝ, (∀ t : ℝ, 0 ≤ t → D.shift_invariant_of_le (a.coordVal fun _ => I * t) x₀ (y t)) →
+theorem exists_lower_bound_of_tendsto_ne_zero (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) {M : ℕ} (M0 : 0 < M) (a : D.NilpotentConeData) {x₀ : Vec2 D.n ℝ}
+    (hx : x₀ ∈ D.X) {k f} {l : ℂ} (hf : D.IsAutomorphicForm M k f) (hLNe2 : l ≠ 0)
+    (h : ∀ y : ℝ → Vec2 D.n ℝ, (∀ t : ℝ, 0 ≤ t → D.IsAdjointDomainShift (a.coordVal fun _ => I * t) x₀ (y t)) →
       Tendsto (fun t : ℝ => f (y t) / D.idx5 (D.e2 (a.coordVal fun _ => I * t)) x₀ ^ k) atTop (𝓝 l)) :
-    ∃ R : ℝ, 0 ≤ R ∧ ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, R ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
+    ∃ R : ℝ, 0 ≤ R ∧ ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, R ≤ (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y →
       ‖l‖ / 2 * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ k ≤ ‖f y‖ := by
   obtain ⟨η, hEtaPos, O, hOneLeIOne, hThreeLePow, -, H⟩ := guardedPhi D M a {x₀} M0 isCompact_singleton (Set.singleton_subset_iff.2 hx)
   obtain ⟨Θ, hThetaProp, e, -⟩ := H k f hf
@@ -149,8 +149,8 @@ theorem controlled_approx_of_same_point (ch : BoundedFrobeniusPrime) (idealUnit 
   exact fun j => (norm_exp_div_two_mul M _).trans_lt
     ((Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left (hz j) pM.le))).trans_lt hR)
 
-theorem comp (idealUnit : domainAutomorphismProperties) (a : D.NilpotentConeData) {z z' : Fin a.m → ℂ} {x x' y} (hx : x ∈ D.X) (t : D.shift_invariant_of_le (a.coordVal z') x x') :
-    D.shift_invariant_of_le (a.coordVal z) x' y ↔ D.shift_invariant_of_le (a.coordVal (z + z')) x y := by
+theorem comp (idealUnit : domainAutomorphismProperties) (a : D.NilpotentConeData) {z z' : Fin a.m → ℂ} {x x' y} (hx : x ∈ D.X) (t : D.IsAdjointDomainShift (a.coordVal z') x x') :
+    D.IsAdjointDomainShift (a.coordVal z) x' y ↔ D.IsAdjointDomainShift (a.coordVal (z + z')) x y := by
   have := rational_action_mul idealUnit hx (isAutomorphism_e2_shift idealUnit a z') t (y' := y) (isAutomorphism_e2_shift idealUnit a z)
   rwa [← (idealUnit D).2.1] at this
 
@@ -158,7 +158,7 @@ def shift (hc : IsClosed D.X) (idealUnit : domainAutomorphismProperties) (a : D.
     (s : K ⊆ a.K) : D.NilpotentConeData where
   m := a.m
   N := a.N
-  K := {y | ∃ x ∈ K, D.shift_invariant_of_le (a.coordVal fun _ => I * R) x y}
+  K := {y | ∃ x ∈ K, D.IsAdjointDomainShift (a.coordVal fun _ => I * R) x y}
   hCompact2 := ⟨by
     obtain ⟨B, hB⟩ := a.rowSchedule
     have c1 : Continuous (permutationTags : Vec2 D.n ℝ → _) := continuous_pi fun i => continuous_ofReal.comp (continuous_apply i)
@@ -193,8 +193,8 @@ def shift (hc : IsClosed D.X) (idealUnit : domainAutomorphismProperties) (a : D.
 theorem finite_cusp_cover_of_inputs (hc : Lie.Comparison2) (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (lv : F.CanonicalHeights2) (cn : ProjectiveThetaImageInvariance) (hEmbedding7 : automorphicFormsClosure) (scaleChain : poincareSeriesConvergence) (guardedPhi : SideFactorFamily) (sq : ultrafilterCuspApproach)
     (rational_subspace_slice_result : localSliceParametrization) (cusp_factor_counting_bound_holds : cuspFactorCountingBound) : finiteCover := by
   intro D M P c U y₁ M0 c0 hU
-  refine (exists_level {y | y ∈ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ D.IntegralChangeOfBasis P c y} {a : D.NilpotentConeData | a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧
-    ∃ k f, 0 < k ∧ D.hFLe3 M k f ∧ ActiveKeysBounded a k f} Datum2.NilpotentConeData.set fun 𝒰 hS => ?_).imp fun 𝒞 h =>
+  refine (exists_level {y | y ∈ D.subspaceSlice U y₁ ∧ D.IntegralChangeOfBasis P c y} {a : D.NilpotentConeData | a.K ⊆ D.subspaceSlice U y₁ ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧
+    ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f} Datum2.NilpotentConeData.set fun 𝒰 hS => ?_).imp fun 𝒞 h =>
       ⟨h.2.1, fun y a b => h.2.2 y ⟨a, b⟩, h.1⟩
   obtain ⟨a, b, x₀, h, pb, hN, hStepLeft, hStepRight, -, ev⟩ := sq D P c U y₁ 𝒰 c0 hU hS
   obtain ⟨g, C, c', g1, g2⟩ := cusp_factor_counting_bound_holds D b x₀ h pb
@@ -206,7 +206,7 @@ theorem finite_cusp_cover_of_inputs (hc : Lie.Comparison2) (ch : BoundedFrobeniu
       simpa [countable_algebraicClosure_rat, matrixCentralizer] using congrArg ofReal (congrFun (hρ j) q).symm
     simp only [Datum2.NilpotentConeData.coordVal, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, this, Finset.sum_mul, Finset.mul_sum, mul_assoc]
     exact Finset.sum_comm) hx
-  obtain ⟨R, hRNonneg3, hRBound⟩ := controlled_approx_of_same_point ch idealUnit cn guardedPhi M0 a hx hf hLNe2 hCoeffTendsto
+  obtain ⟨R, hRNonneg3, hRBound⟩ := exists_lower_bound_of_tendsto_ne_zero ch idealUnit cn guardedPhi M0 a hx hf hLNe2 hCoeffTendsto
   have up := fun x hx => a.pos (fun _ => I * R) (fun _ => by simpa using hRNonneg3) x hx
   have co := fun x hx y t => (cn D).1 _ (isAutomorphism_e2_shift idealUnit a fun _ => I * R) x hx y t
   have hNormPos : 0 < ‖D.idx5 (D.e2 (a.coordVal fun _ => I * R)) x₀‖ := (up x₀ hx).elim fun y t => norm_pos_iff.2 (co _ hx y t).1
@@ -219,7 +219,7 @@ theorem finite_cusp_cover_of_inputs (hc : Lie.Comparison2) (ch : BoundedFrobeniu
   refine ⟨shift (hc _ _ _ D.mem).2.2.2.1 idealUnit a hRNonneg3 (a.hCompact2.1.inter_left (isClosed_closedBall (x := x₀) (ε := r)))
     Set.inter_subset_right, ⟨fun y ⟨x, m, t⟩ => ws _ x y (hStepLeft m.2) t, fun j => (hN j).1, k, f, hLBound, hf, _,
       mul_pos (half_pos (norm_pos_iff.2 hLNe2)) (pow_pos (half_pos hNormPos) k), fun x' ⟨x, m, t⟩ (z : Fin a.m → ℂ) y
-        (hz : ∀ j : Fin a.m, 0 ≤ (z j).im) (t' : D.shift_invariant_of_le (a.coordVal z) x' y) => (?_ : _ * ‖D.idx5 (D.e2 (a.coordVal z)) x'‖ ^ k ≤ _)⟩,
+        (hz : ∀ j : Fin a.m, 0 ≤ (z j).im) (t' : D.IsAdjointDomainShift (a.coordVal z) x' y) => (?_ : _ * ‖D.idx5 (D.e2 (a.coordVal z)) x'‖ ^ k ≤ _)⟩,
     mem_of_superset (ev R _ (closedBall_mem_nhds x₀ hRPos23)) fun y ⟨x, m, t, ht, tr⟩ => ?_⟩
   · have hX := a.hCompact2.2 m.2
     obtain ⟨n1, hrSpec⟩ := hr ⟨m.1, hX⟩

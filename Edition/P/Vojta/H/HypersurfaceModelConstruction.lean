@@ -313,9 +313,9 @@ def pair2 (shiftDerivation : Basis (Fin n) (ModelField F) (Derivation ℚ (Model
   x := modelGenerator F
   x_zero := generator_zero_eq_one F hc
   x_ne := generator_ne_zero F hc
-  auxProof := adjoin_eq_top_of_subfield_closure (model_generators_closure_eq_top F)
+  coordinatesGenerateField := adjoin_eq_top_of_subfield_closure (model_generators_closure_eq_top F)
   n := n
-  shiftDerivation := shiftDerivation
+  basisOfQDerivations := shiftDerivation
   r := 1
   g := fun _ => 1
   deg := fun _ => 0

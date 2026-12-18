@@ -9,7 +9,7 @@ import P.PureShimura.M.ModelValuationInterfaceStatements
 
 set_option autoImplicit false
 
-namespace PureShimura2.hLtMulDivSucc
+namespace PureShimura2.ModelValuationsAndHeights
 
 theorem pow_card_le_multiset_prod (η : ℝ) (hη : 0 ≤ η) : ∀ (m : Multiset ℝ), (∀ x ∈ m, η ≤ x) →
     η ^ Multiset.card m ≤ m.prod := by
@@ -369,4 +369,4 @@ theorem prime_zero_locus_open_dense : PrimeZeroLocusOpenDense := by
   intro κ _ P hP h hh
   exact zeroLocus_subset_closure_ne_zero κ P hP h hh
 
-end PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights

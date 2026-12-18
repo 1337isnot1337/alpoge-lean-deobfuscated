@@ -192,7 +192,7 @@ lemma trdeg_eq_of_linearIndependent_preserved (j : K →ₐ[k] L) (hg : adjoin F
     (isAlgebraic_adjoin_iff_top.1 ⟨fun a => mem_algebraicClosure_iff.1 (h4 (hg.ge (mem_top (x := a))))⟩)
   rw [← h5.cardinalMk_eq_trdeg, hx.cardinalMk_eq_trdeg]
 
-lemma normalize_with_positions [CharZero k] [IsAlgClosed F] (j : K →ₐ[k] L) (hg : adjoin F (range j) = ⊤)
+lemma exists_intermediateField_adjoin_eq_iSup_image [CharZero k] [IsAlgClosed F] (j : K →ₐ[k] L) (hg : adjoin F (range j) = ⊤)
     (he : ∀ s : F →ₐ[k] F, ∃ α : L →ₐ[k] L, (∀ a, α (j a) = j a) ∧ ∀ c, α (algebraMap F L c) = algebraMap F L (s c))
     (hfg : ∀ C : IntermediateField k K, C.FG) (W : IntermediateField F L) :
     ∃ (C : IntermediateField k K) (ι : Type) (_ : Finite ι) (α : ι → L →+* L),

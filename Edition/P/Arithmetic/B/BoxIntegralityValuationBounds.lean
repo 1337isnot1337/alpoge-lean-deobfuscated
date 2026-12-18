@@ -252,12 +252,12 @@ structure Good (v w : Valuation F Γ) (D : Derivation K F F) (δ : F → F) (n e
   jetOrderEq : ∀ i j k, secondaryOrder (w (halfSymbol D δ (u i / u k) (u j / u k))) = secondaryOrder (v (halfSymbol D δ (u i / u k) (u j / u k)))
   x1 : ∀ i j, w (u i / u j) ≤ 1 → v (u i / u j) ≤ 1
   sumIntegral : ∀ i j k, w ((u i + u j) / u k) ≤ 1 → v ((u i + u j) / u k) ≤ 1
-  hnA : secondaryOrder (n746359 w u) = m0
+  hnA : secondaryOrder (supCoordValuation w u) = m0
   ord : ∀ i, secondaryOrder (v (u i)) - m0 = 0 ∨ a ≤ secondaryOrder (v (u i)) - m0
 
 theorem coordinate_sup_comp_perm2 (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) :
-    n746359 w (u ∘ σ) = n746359 w u := by
-  unfold n746359
+    supCoordValuation w (u ∘ σ) = supCoordValuation w u := by
+  unfold supCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ (σ i))
   · refine Finset.sup_le fun i _ => ?_
@@ -305,13 +305,13 @@ section D
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {v w : Valuation F Γ}
   {D : Derivation K F F} {δ : F → F} {n e a m0 : ℤ} {u : Fin 4 → F}
 
-theorem Good.coordinate_sup_ne_zero2 (h : Good v w D δ n e a m0 u) : n746359 w u ≠ 0 := by
-  have : w (u 0) ≤ n746359 w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
+theorem Good.coordinate_sup_ne_zero2 (h : Good v w D δ n e a m0 u) : supCoordValuation w u ≠ 0 := by
+  have : w (u 0) ≤ supCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
   exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr ((w.ne_zero_iff).mpr (h.generic3.ne 0))) this)
 
 theorem Good.exists_coord_order_eq_min (h : Good v w D δ n e a m0 u) : ∃ j, secondaryOrder (v (u j)) = m0 := by
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => w (u i))
-  refine ⟨j, ?_⟩; rw [← h.t1, ← h.hnA]; unfold ValuationComplexes.n746359; rw [hj]
+  refine ⟨j, ?_⟩; rw [← h.t1, ← h.hnA]; unfold ValuationComplexes.supCoordValuation; rw [hj]
 
 theorem Good.coord_order_sub_min_nonneg (h : Good v w D δ n e a m0 u) (i : Fin 4) : 0 ≤ secondaryOrder (v (u i)) - m0 := by
   rcases h.ord i with h' | h' <;> linarith [h.ha]
@@ -356,7 +356,7 @@ section C
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {v w : Valuation F Γ}
   {D : Derivation K F F} {δ : F → F} {n e a m0 : ℤ} {u : Fin 4 → F}
 
-theorem Good.coordinate_sup_pow_order_le (h : Good v w D δ n e a m0 u) (k : ℕ) : secondaryOrder (n746359 w u ^ k) ≤ k * m0 := by
+theorem Good.coordinate_sup_pow_order_le (h : Good v w D δ n e a m0 u) (k : ℕ) : secondaryOrder (supCoordValuation w u ^ k) ≤ k * m0 := by
   rw [valuation_order_pow17 h.coordinate_sup_ne_zero2, h.hnA]
 
 theorem Good.coordinate_order_bound2 (h : Good v w D δ n e a m0 u) (i : Fin 4) : HasOrderAtLeast2 (secondaryOrder (v (u i))) (w (u i)) := by
@@ -377,20 +377,20 @@ theorem Good.pp (h : Good v w D δ n e a m0 u) (i j : Fin 4) :
   have := h.ord i; have := h.ord j; have := h.he; have := h.ha
   simp only [orderAdjustedBound]; push_cast; omega
 
-theorem Good.f670928 (h : Good v w D δ n e a m0 u) : HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (DiophantineExamples.f670928 D w u) :=
+theorem Good.hasOrderAtLeast2_pairValuationSup (h : Good v w D δ n e a m0 u) : HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (DiophantineExamples.pairValuationSup D w u) :=
   HasOrderAtLeast2.finset_sup5 fun c => h.pp c.1 c.2
 
-theorem Good.o153732 (h : Good v w D δ n e a m0 u) : HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (DiophantineExamples.o153732 D w u) :=
+theorem Good.hasOrderAtLeast_pairValuationMax (h : Good v w D δ n e a m0 u) : HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (DiophantineExamples.pairValuationMax D w u) :=
   HasOrderAtLeast2.max (h.pp 0 1) (h.pp 2 3)
 
-theorem Good.pair_sup_ne_zero (h : Good v w D δ n e a m0 u) : DiophantineExamples.f670928 D w u ≠ 0 := by
+theorem Good.pair_sup_ne_zero (h : Good v w D δ n e a m0 u) : DiophantineExamples.pairValuationSup D w u ≠ 0 := by
   obtain ⟨i, j, hij⟩ := h.generic3.exists_nondegenerate_index
   have hp : DiophantineExamples.pp D w u i j ≠ 0 := by
     unfold DiophantineExamples.pp
     refine div_ne_zero ((w.ne_zero_iff).mpr ?_) (pow_ne_zero 2 h.coordinate_sup_ne_zero2)
     exact mul_ne_zero (mul_ne_zero (h.generic3.ne i) (h.generic3.ne j))
       (pow_ne_zero _ (div_ne_zero hij (div_ne_zero (h.generic3.ne i) (h.generic3.ne j))))
-  have : DiophantineExamples.pp D w u i j ≤ DiophantineExamples.f670928 D w u :=
+  have : DiophantineExamples.pp D w u i j ≤ DiophantineExamples.pairValuationSup D w u :=
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => DiophantineExamples.pp D w u c.1 c.2) (Finset.mem_univ (i, j))
   exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr hp) this)
 
@@ -452,7 +452,7 @@ theorem Good.pairMaxRatio (h : Good v w D δ n e a m0 u) : pairMaxRatio w u ≠ 
 
 theorem Good.scaled_pair_sum_symbol_order_bound (h : Good v w D δ n e a m0 u) (hN : LocalConfiguration D w u)
     (hj : secondaryOrder (w (scaledPairSumHalfSymbol D δ u)) = secondaryOrder (v (scaledPairSumHalfSymbol D δ u))) :
-    HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * n746359 w u ^ 3) := by
+    HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * supCoordValuation w u ^ 3) := by
   have hSumNe10 : u 0 + u 1 ≠ 0 := h.generic3.off 0 1 (by decide)
   have cr : ∀ k, w (u 0 + u 1) < w (u k) → secondaryOrder (v (u k)) ≤ secondaryOrder (v (u 0 + u 1)) := fun k hk => by
     have h1 : w ((u 0 + u 1) / u k) ≤ 1 := by
@@ -475,7 +475,7 @@ theorem Good.scaled_pair_sum_symbol_order_bound (h : Good v w D δ n e a m0 u) (
     simpa [scaledPairSumHalfSymbol] using hd
   have hw := HasOrderAtLeast2.translateWitt hj hSupEq12
   rw [w.map_mul, w.map_pow]
-  refine ((h.coordinate_product_order_bound.mul (hw.pow 7)).mul (HasOrderAtLeast2.self (n746359 w u ^ 3))).mono ?_
+  refine ((h.coordinate_product_order_bound.mul (hw.pow 7)).mul (HasOrderAtLeast2.self (supCoordValuation w u ^ 3))).mono ?_
   rw [valuation_order_pow17 h.coordinate_sup_ne_zero2, h.hnA]
   have t := h.min_pair_sum_order_coord_order_le (i := 0) (j := 1) (by decide)
   have s := h.min_order_le_pair_sum_order (i := 0) (j := 1) (by decide)
@@ -512,20 +512,20 @@ theorem Good.paired_max_order_bound_and_ne_zero (h : Good v w D δ n e a m0 u)
   obtain ⟨eq_zero_of_trace, hjMem, hjSpecAux⟩ := h.pairMaxRatio
   have hjs := h.paired_symbol_order_bound hj hGrowth71
   have hSumNe10 : u 0 + u 1 ≠ 0 := h.generic3.off 0 1 (by decide)
-  have hX : w (u 0 + u 1) / n746359 w u ≠ 0 := div_ne_zero ((w.ne_zero_iff).mpr hSumNe10) h.coordinate_sup_ne_zero2
-  have hRatioOrder : secondaryOrder (w (u 0 + u 1) / n746359 w u) = secondaryOrder (v (u 0 + u 1)) - m0 := by
+  have hX : w (u 0 + u 1) / supCoordValuation w u ≠ 0 := div_ne_zero ((w.ne_zero_iff).mpr hSumNe10) h.coordinate_sup_ne_zero2
+  have hRatioOrder : secondaryOrder (w (u 0 + u 1) / supCoordValuation w u) = secondaryOrder (v (u 0 + u 1)) - m0 := by
     rw [valuation_order_div3 ((w.ne_zero_iff).mpr hSumNe10) h.coordinate_sup_ne_zero2, h.t2, h.hnA]
-  have hPowerRatioNe : ((w (u 0 + u 1) / n746359 w u) ^ 7 * DiophantineExamples.f670928 D w u ^ 2 / ValuationComplexes.pairMaxRatio w u ^ 5) ^ 7 ≠ 0 :=
+  have hPowerRatioNe : ((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * DiophantineExamples.pairValuationSup D w u ^ 2 / ValuationComplexes.pairMaxRatio w u ^ 5) ^ 7 ≠ 0 :=
     pow_ne_zero _ (div_ne_zero (mul_ne_zero (pow_ne_zero _ hX) (pow_ne_zero _ h.pair_sup_ne_zero))
       (pow_ne_zero _ eq_zero_of_trace))
   have he := h.he; have ha := h.ha
   unfold DiophantineExamples.localValuationBound
   refine ⟨HasOrderAtLeast2.max (HasOrderAtLeast2.max ?_ ?_) (HasOrderAtLeast2.max ?_ ?_), ?_⟩
-  · exact ((h.f670928.mul h.o153732).pow 7).mono (by push_cast; omega)
-  · refine ((HasOrderAtLeast2.div_of_order_le (((HasOrderAtLeast2.self _).pow 7).mul (h.f670928.pow 2)) (pow_ne_zero 5 eq_zero_of_trace)
+  · exact ((h.hasOrderAtLeast2_pairValuationSup.mul h.hasOrderAtLeast_pairValuationMax).pow 7).mono (by push_cast; omega)
+  · refine ((HasOrderAtLeast2.div_of_order_le (((HasOrderAtLeast2.self _).pow 7).mul (h.hasOrderAtLeast2_pairValuationSup.pow 2)) (pow_ne_zero 5 eq_zero_of_trace)
       (le_of_eq (valuation_order_pow17 eq_zero_of_trace 5))).pow 7).mono ?_
     rw [hRatioOrder]; push_cast; omega
-  · exact (((((HasOrderAtLeast2.self (ValuationComplexes.pairMaxRatio w u)).mono hjMem).mul h.f670928).pow 6).mul (hjs.pow 8)).mono
+  · exact (((((HasOrderAtLeast2.self (ValuationComplexes.pairMaxRatio w u)).mono hjMem).mul h.hasOrderAtLeast2_pairValuationSup).pow 6).mul (hjs.pow 8)).mono
       (by push_cast; omega)
   · exact (hjs.pow 14).mono (by push_cast; omega)
   · exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr hPowerRatioNe) (le_max_of_le_left (le_max_right _ _)))
@@ -541,7 +541,7 @@ theorem Good.pairingGrowth (h : Good v w D δ n e a m0 u)
     have ga : Good v w D δ n e a m0 (swapPairs3 (permutePairing hz.choose u)) := by
       rw [swap_pairs_eq_comp_swaps]; exact g.comp_perm2 _
     exact g.paired_max_order_bound_and_ne_zero (hj _) ga
-  · refine ⟨((HasOrderAtLeast2.max h.f670928 (HasOrderAtLeast2.finset_sup5 fun k => (h.comp_perm2 (Equiv.swap 0 k)).normalizedRankWeight)).pow 14).mono
+  · refine ⟨((HasOrderAtLeast2.max h.hasOrderAtLeast2_pairValuationSup (HasOrderAtLeast2.finset_sup5 fun k => (h.comp_perm2 (Equiv.swap 0 k)).normalizedRankWeight)).pow 14).mono
       (by push_cast; omega), pow_ne_zero _ (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr h.pair_sup_ne_zero)
       (le_max_left _ _)))⟩
 
@@ -576,10 +576,10 @@ theorem box_integrality : RadiusOrderLowerBound := by
     have hle : v (u i) ≤ v (u maxIndex2) := by
       rw [← hSupEq12]; exact Finset.le_sup (f := fun i => v (u i)) (Finset.mem_univ i)
     exact box_integrality.valuation_order_antitone_of_dim_eq ((v.ne_zero_iff).mpr (uSpec.ne i)) (by rw [hWitness, hWitness]) hle
-  have hOrderMaxEq : secondaryOrder (n746359 v u) = secondaryOrder (n746359 w u) := by
-    unfold ValuationComplexes.n746359; rw [hMaxEq, hSupEq12, hmem _ (box_integrality.coord_mem_cone_generators3 D δ u maxIndex)]
+  have hOrderMaxEq : secondaryOrder (supCoordValuation v u) = secondaryOrder (supCoordValuation w u) := by
+    unfold ValuationComplexes.supCoordValuation; rw [hMaxEq, hSupEq12, hmem _ (box_integrality.coord_mem_cone_generators3 D δ u maxIndex)]
     have := lw maxIndex2; have := lv maxIndex; omega
-  have G : box_integrality.Good v w D δ n e a (secondaryOrder (n746359 w u)) u :=
+  have G : box_integrality.Good v w D δ n e a (secondaryOrder (supCoordValuation w u)) u :=
     { hWitness := hWitness, generic3 := uSpec, he := he, ha := ha, hD := hD, hδ := hδ, h2 := h2, hValTwo7 := hValTwo7
       t1 := fun i => hmem _ (box_integrality.coord_mem_cone_generators3 D δ u i)
       t2 := fun i j => hmem _ (box_integrality.pair_sum_mem_cone_generators2 D δ u i j)

@@ -56,7 +56,7 @@ open ArithmeticCore.V.SchemeSetting2
 
 namespace ArithmeticCore.PluriformRegularity
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem pluriform_reduction_steps : PluriformReductionSteps where
   trdeg := exists_trdeg_of_nonempty_model
   centre := exists_closed_point_local_ring_subset
   discrete := constants_and_uniformizer_of_model_divisor
@@ -102,25 +102,25 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   projective_height_bound2 := field_result_of_model_and_descent
   dense_weighted_example_exists := consequence_of_sextic_model
 
-theorem number_field_density_obstruction : NumberFieldDensityObstruction := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).1
+theorem number_field_density_obstruction : NumberFieldDensityObstruction := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).1
 
-theorem bounded_forms_image_non_dense : BoundedFormsImageNonDense := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.1
+theorem bounded_forms_image_non_dense : BoundedFormsImageNonDense := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.1
 
-theorem weighted_density_obstruction : WeightedDensityObstruction := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.1
+theorem weighted_density_obstruction : WeightedDensityObstruction := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.1
 
-theorem weighted_image_finiteness : WeightedImageFiniteness := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.1
+theorem weighted_image_finiteness : WeightedImageFiniteness := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.1
 
-theorem projective_height_bound2 : ProjectiveHeightBound2 := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.1
+theorem projective_height_bound2 : ProjectiveHeightBound2 := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.1
 
-theorem weighted_form_criterion : WeightedFormCriterion := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.1
+theorem weighted_form_criterion : WeightedFormCriterion := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.1
 
-theorem bounded_form_criterion : BoundedFormCriterion := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.2.1
+theorem bounded_form_criterion : BoundedFormCriterion := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.2.1
 
-theorem dense_weighted_example_exists : DenseWeightedExample := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.2.2.1
+theorem dense_weighted_example_exists : DenseWeightedExample := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.2.2.1
 
-theorem sextic_transcendental_criterion : SexticTranscendentalCriterion := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.2.2.2.1
+theorem sextic_transcendental_criterion : SexticTranscendentalCriterion := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.2.2.2.1
 
-theorem local_global_criteria_agree : LocalGlobalCriteriaAgree := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.2.2.2.2
+theorem local_global_criteria_agree : LocalGlobalCriteriaAgree := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.2.2.2.2
 
 theorem weighted_self_finiteness : WeightedSelfFiniteness :=
   have chain := jacobian_comparison_of_differential_facts inputs.differentials
@@ -138,8 +138,8 @@ theorem noBigForms_iff_noIndependentPowers (L K : Type) [Field L] [CharZero L] [
     NoBigFormSubfields L K ↔ ImportedLogarithmicSpecialAck.NoIndependentRegularPowers L K := (bounded_form_criterion L K h).1
 
 theorem universal_solution_gives_big_forms (L K : Type) [Field L] [CharZero L] [Field K] [Algebra L K] (t u x y : K)
-    (h : hValuation16.UniversalSolution L t u x y) : HasBigBoundedForms (IntermediateField.adjoin L {t}) := by
-  refine sextic_transcendental_criterion L K t (h.2.1.transcendental 0) fun O hO => hValuation16.solution_valuation_square_bound K O t u 1 x y 1 ?_
+    (h : DiagonalCubicParameters.UniversalSolution L t u x y) : HasBigBoundedForms (IntermediateField.adjoin L {t}) := by
+  refine sextic_transcendental_criterion L K t (h.2.1.transcendental 0) fun O hO => DiagonalCubicParameters.solution_valuation_square_bound K O t u 1 x y 1 ?_
     (Or.inr one_ne_zero) (Or.inr (Or.inr one_ne_zero)) h.2.2
   have h₁ := (O.valuation_le_one_iff _).2 (hO 6)
   have h₂ := (O.valuation_le_one_iff _).2 (hO 6⁻¹)

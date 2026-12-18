@@ -1,6 +1,6 @@
 /- Reading edition
 Bounds the local order of a Cartier image and proves that raising its residue to the pth
-power recovers the original residue.
+power recovers the original residue. Warning: `Place2`, `ord2` and `order_zpow2` are shared names. The numeral is not part of the mathematics.
 -/
 
 import P.ExplicitBounds.C.CartierKernelAndParameterChange
@@ -73,11 +73,11 @@ private theorem order_le_p_basis_term_order (P : Place2 k F) {u : F} (hu : P.ord
     exact hi₀ (by simp [ha, e, (Fact.out : p.Prime).ne_zero])
   have hlt : ∀ i ∈ Finset.univ.erase i₀, P.1 (a i) < P.1 (a i₀) := by
     intro i hi
-    have hiNeBase : i ≠ i₀ := Finset.ne_of_mem_erase hi
+    have hiNeMax : i ≠ i₀ := Finset.ne_of_mem_erase hi
     by_cases hci : c i = 0
     · rw [show a i = 0 by simp [ha, hci, (Fact.out : p.Prime).ne_zero], map_zero]
       exact zero_lt_iff.2 ((map_ne_zero _).2 hi₀)
-    refine lt_of_le_of_ne (hmax i (Finset.mem_univ _)) fun e => hiNeBase ?_
+    refine lt_of_le_of_ne (hmax i (Finset.mem_univ _)) fun e => hiNeMax ?_
     have e' : P.ord2 (a i) = P.ord2 (a i₀) := by rw [Place2.ord2, Place2.ord2, e]
     rw [hOrderFormula i hci, hOrderFormula i₀ hc₀] at e'
     have hi' : ((i : ℕ) : ℤ) < p := by exact_mod_cast i.2
@@ -118,12 +118,12 @@ theorem differential_order_div_le_cartier (hx : isSeparatingParameter k x) (P : 
     (P.ord2 h + differentialOrder k x P) / (p : ℤ) ≤ P.ord2 (cartier p x h) + differentialOrder k x P := by
   have hu := uniformizer_is_separating (k := k) P
   have hd : dualDerivation k P.u x ≠ 0 := (separating_iff_deriv_ne_zero hu).1 hx
-  have hProductAux := cartier_change_parameter p hu hx h
+  have hCartierChange := cartier_change_parameter p hu hx h
   have hc' : cartier p P.u (h * dualDerivation k P.u x) ≠ 0 := by
-    rw [hProductAux]
+    rw [hCartierChange]
     exact mul_ne_zero hc hd
   have key := order_le_cartier_uniformizer_bound p P hc'
-  rw [hProductAux, P.order_mul3 hc hd, P.order_mul3 hh hd] at key
+  rw [hCartierChange, P.order_mul3 hc hd, P.order_mul3 hh hd] at key
   have hp : 1 ≤ p := (Fact.out : p.Prime).one_lt.le
   have hp0 : (0 : ℤ) < p := by exact_mod_cast hp
   push_cast [Nat.cast_sub hp] at key

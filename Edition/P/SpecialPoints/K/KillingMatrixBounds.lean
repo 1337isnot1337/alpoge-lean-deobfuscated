@@ -8,7 +8,7 @@ import P.SpecialPoints.B.BoundedAlgebraicArithmeticAndLargePrimes
 set_option autoImplicit false
 namespace PureShimuraBounds2.M
 open PureShimura2
-variable {F : ℕ → ℕ} (g : GroundRelation F) {D : Datum2} {R : ℕ} (s : isBoundedDatum D R)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {D : Datum2} {R : ℕ} (s : isBoundedDatum D R)
 include g s
 theorem killing_matrix_entry_bounded (i j) : flagWeightsSatisfy (F R) (killingMatrix2 D.L ℂ i j) := by
   have := g.selectCoordinateBlock s.1

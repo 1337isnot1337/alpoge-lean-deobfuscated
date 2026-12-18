@@ -15,7 +15,7 @@ import P.Arithmetic.P.PlacewiseReductionStep
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
 open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2 ArithmeticCore.ProofSteps Real
-open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 mem_and_val_mul)
+open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 val_mul_of_mem)
 
 namespace PlacewiseRegularityBound
 
@@ -51,7 +51,7 @@ theorem mem_valuationSubring_iff_place (hG : ShiftChainCondition a G) {s h : ℕ
   have hInvMem : x⁻¹ ∈ z.A := hz _ hxi
   have hinv : x ≠ 0 → w (z.val x⁻¹) = (w (z.val x))⁻¹ := by
     intro h0
-    have h1 : z.val x * z.val x⁻¹ = 1 := by rw [← mem_and_val_mul z hxA hInvMem, mul_inv_cancel₀ h0, PlacewiseReduction.val_one2]
+    have h1 : z.val x * z.val x⁻¹ = 1 := by rw [← val_mul_of_mem z hxA hInvMem, mul_inv_cancel₀ h0, PlacewiseReduction.val_one2]
     rw [eq_inv_of_mul_eq_one_right h1, map_inv₀]
   have hValZero : w (z.val 0) = 0 := by rw [PlacewiseReduction.val_zero2, map_zero]
   refine ⟨⟨fun hMem => ?_, (hO x hxs).1⟩, ⟨fun hWitness => ?_, (hO x hxs).2⟩⟩
@@ -146,7 +146,7 @@ theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (descentSt
       not_lt.mp fun hLt => not_lt.mpr hCase (((hiff 5 (by norm_num) _ hc).2).mpr hLt)
     have hAZero := hA 0 (by norm_num) b hb
     have hAFour := hA 4 (by norm_num) _ hAlgSize
-    rwa [mem_and_val_mul z hAZero (z.A.pow_mem hAFour e), UnitHeightStep.val_pow2 z hAFour, map_mul, map_pow] at h1
+    rwa [val_mul_of_mem z hAZero (z.A.pow_mem hAFour e), UnitHeightStep.val_pow2 z hAFour, map_mul, map_pow] at h1
   · right
     have hJ' : AlgOfSize2 (G^[5] k) (P.x ∘ T) (P.logJacobian2 v') := by
       rw [Function.iterate_succ_apply]
@@ -171,7 +171,7 @@ theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (descentSt
       exact not_lt.mpr h2 hlt
     have hwq : w (z.val q) < 1 := ((hiff 7 le_rfl _ hqAlg).2).mp hqValLt
     have hValMul : z.val (P.logJacobian2 v) = z.val q * z.val (P.logJacobian2 v') := by
-      rw [← mem_and_val_mul z (hA 7 (by norm_num) _ hqAlg) (hA 5 (by norm_num) _ hJ'), hq, div_mul_cancel₀ _ hLogJacNe]
+      rw [← val_mul_of_mem z (hA 7 (by norm_num) _ hqAlg) (hA 5 (by norm_num) _ hJ'), hq, div_mul_cancel₀ _ hLogJacNe]
     refine ⟨v', hv', fun l => (hunit 1 (by norm_num) _ (hv'.1 l)).mp (hValSpec5 l), ?_⟩
     have hN := UnitHeightStep.abs_norm_mul_le_one w hwq
     have hpos : (0 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by

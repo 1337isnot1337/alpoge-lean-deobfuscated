@@ -23,8 +23,8 @@ theorem forall_mem_projective_image {P : OnePoint (ZMod p) → Prop} (h : ∀ v 
   obtain ⟨v, hWitness, rfl⟩ := Finset.mem_map.1 hw
   rw [inv_fun_projective_embedding_apply]
   exact h v hWitness
-theorem projective_op_congr (h : ∀ v ∈ C, z v = z' v) (s) : fibreInterp p C z s = fibreInterp p C z' s := supportFiberLimit_congr p _ _ _ _ (forall_mem_projective_image h)
-theorem sum_gram_le_projective_op_gram (C : Finset (OnePoint (ZMod p))) (z : OnePoint (ZMod p) → M.F) (s) (u : M.F) :
+theorem fibre_interp_congr (h : ∀ v ∈ C, z v = z' v) (s) : fibreInterp p C z s = fibreInterp p C z' s := supportFiberLimit_congr p _ _ _ _ (forall_mem_projective_image h)
+theorem sum_gram_le_fibre_interp_gram (C : Finset (OnePoint (ZMod p))) (z : OnePoint (ZMod p) → M.F) (s) (u : M.F) :
     ∑ v ∈ C, pairing2 (z v) u ≤ pairing2 (fibreInterp p C z s) u := by
   simpa only [fibreInterp, Finset.sum_map, inv_fun_projective_embedding_apply] using
     sum_gram_le_supportFiberLimit p (C.map (embed2 p)) (fun v => z (Function.invFun (embed2 p) v)) (embed2 p s) u
@@ -44,8 +44,8 @@ theorem fibre_interp_add_const_smul (c : ℝ≥0) (s) : fibreInterp p C (fun v =
   simpa only [fibreInterp, Finset.sum_const, Finset.card_map, nsmul_eq_mul] using
     support_fiber_add_smul p (C.map (embed2 p)) (fun v => z (Function.invFun (embed2 p) v)) (embed2 p s) hn (forall_mem_projective_image hk) fun _ => c
 theorem gram_fibre_interp_eq_sum (s) : pairing2 n (fibreInterp p C z s) = ∑ v ∈ C, pairing2 n (z v) := by
-  have h₁ := sum_gram_le_projective_op_gram C z s n
-  have h₂ := sum_gram_le_projective_op_gram C z s n'
+  have h₁ := sum_gram_le_fibre_interp_gram C z s n
+  have h₂ := sum_gram_le_fibre_interp_gram C z s n'
   have h₃ := (hn.compatible_iff_inner_add_eq_zero _).1 (fibre_interp_cancels_on_steps hn hk s)
   have h₄ : ∑ v ∈ C, pairing2 (z v) n + ∑ v ∈ C, pairing2 (z v) n' = 0 := by
     rw [← Finset.sum_add_distrib]

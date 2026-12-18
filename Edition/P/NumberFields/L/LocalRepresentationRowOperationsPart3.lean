@@ -8,7 +8,7 @@ import P.NumberFields.P.ProofStepStatementRegistryPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable ModApprox)
 
 private theorem is_frame_scale_rows_iff {p : ℕ} [Fact p.Prime] [NeZero p] {B σ : Type}

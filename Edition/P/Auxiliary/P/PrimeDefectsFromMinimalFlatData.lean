@@ -19,7 +19,7 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation
 
 theorem exists_primeDefects (C : MinimalFlatLiouvilleData) (Z : SchemeDimensionModel C.F) :
-    ∃ Δ, PrimeDefects PartitionPath.ImportedChain (integratedColumnDimension Z.F) Δ := by
+    ∃ Δ, PrimeDefects PartitionPath.IsPosAdapted (integratedColumnDimension Z.F) Δ := by
   refine exists_prime_defects_of_local _ fun I E P hP => exists_additive_prime_functionals I E _ (Z.integrated_column_dimension_sum I E)
     (Z.integrated_dimension_diagonal I E) P hP (primeFunctional C Z I E) (fun ℓ h => ?_) (prime_functional_entropy_bound C Z P hP)
   rw [prime_functional_eq_q C (hP ℓ h)]

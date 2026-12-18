@@ -80,7 +80,7 @@ theorem exists_extension_point_unit_valuation {J : Ideal (Poly2 N O)} (h : HasIr
   · rw [ev, (hPiSpec f).2 (hLeJ hf)]
     rfl
 
-theorem controlled_approx_of_same_point (o : DirectionsIncluded) (I : Ideal (Poly2 N L)) (h : importedIsModel n d a b (I.comap (map O.subtype))) : ChartValuationBound n a b O 1 I := by
+theorem chartValuationBound_of_comap_isModel (o : DirectionsIncluded) (I : Ideal (Poly2 N L)) (h : importedIsModel n d a b (I.comap (map O.subtype))) : ChartValuationBound n a b O 1 I := by
   have fl : Flat (I.comap (map O.subtype)) := fun u f u0 m => by
     rw [Ideal.mem_comap, map_mul, map_C] at m
     exact (Ideal.unit_mul_mem_iff_mem I ((Ne.isUnit fun z => u0 (Subtype.ext z)).map C)).1 m
@@ -101,5 +101,5 @@ theorem controlled_approx_of_same_point (o : DirectionsIncluded) (I : Ideal (Pol
 end ProjectiveVarieties2.ControlledApproximation3
 
 namespace ProjectiveVarieties2
-theorem good_model_controlled_approx : DirectionsIncluded → GoodModelControlledApprox := fun o _ _ _ _ _ _ _ _ O _ h => ControlledApproximation3.controlled_approx_of_same_point O o _ h.2
+theorem good_model_controlled_approx : DirectionsIncluded → GoodModelControlledApprox := fun o _ _ _ _ _ _ _ _ O _ h => ControlledApproximation3.chartValuationBound_of_comap_isModel O o _ h.2
 end ProjectiveVarieties2

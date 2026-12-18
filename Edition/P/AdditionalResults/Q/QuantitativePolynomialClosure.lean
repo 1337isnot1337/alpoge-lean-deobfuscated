@@ -14,7 +14,7 @@ import P.AdditionalResults.M.MultivariatePolynomialSizeEstimates
 import P.AdditionalResults.N.NonvanishingPartialDerivativeRelation
 import P.AdditionalResults.D.DerivationChainRuleForPolynomials
 set_option autoImplicit false
-open MvPolynomial BoundContext E291425 BoundConditions EffectiveAlgebra.Vojta
+open MvPolynomial BoundContext ArithmeticBackground BoundConditions EffectiveAlgebra.Vojta
 open SupplementaryConsequences (boostedConfig le_tower3 self_le_T T_comp_le T_mono)
 open SupplementaryConsequences.B.Z (bounded_mono183 bounded_X7 bounded_C3 b1 bounded_sub6 bounded_mul49 bounded_rename23 bounded_coeff_optionEquiv aeval_mem_of_total_degree_le eval_optionEquivLeft_eq_aeval2)
 open Fintype (card)
@@ -140,7 +140,7 @@ theorem subfield_param_main [Fintype σ] (c' : card σ ≤ g) {w : σ → K} (hw
   rintro (l | n)
   exacts [(hw l).mono (self_le_T 11 g), ((size_bound_coords_and_constants i c).2 _ (mem_bounded_algebraic_numbers.1 n.2)).mono (self_le_T 11 g)]
 theorem encard_sizeAtMost_le : {a | BoundedAlgebraicPresentation y g a}.encard ≤ (SupplementaryConsequences.T 12 g : ℕ) := by
-  obtain ⟨s, l, h⟩ := FurtherBoundConditions.left_independent_input_proof (c := g) (not_exceptional_of_alg_independent i)
+  obtain ⟨s, l, h⟩ := FurtherBoundConditions.exists_finset_card_le_mem_of_algOfSize (c := g) (not_exceptional_of_alg_independent i)
   have x : ∀ {j}, SupplementaryConsequences.Le j (SupplementaryConsequences.T 0 g) g := .pairSub (self_le_T 0 g)
   have a : g + card (Option κ) ≤ SupplementaryConsequences.T 2 g := by
     rw [Fintype.card_option]; exact boostedConfig 2 0 (.add x (.add (x.of_le2 c) .discriminant_estimates_le_bound))

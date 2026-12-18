@@ -10,7 +10,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio eventually_scale_iff le_T_of_le_million)
+open ArithmeticCore.Scales (logT tOfScale etaOfScale invLogPow residueRatio eventually_scale_iff le_T_of_le_million)
 open ArithmeticCore.E.PreliminaryApproximation (hasLevelRealization exists_combination_with_level_sites)
 
 namespace densityApproxOfAllLevels
@@ -46,9 +46,9 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
     (spanningFamily : ∀ (p : Nat.Primes) (η : ℝ) (Λ : Finset ℝ), 0 < η → η < 1 / 4 → (∀ l ∈ Λ, 2 ≤ l ∧ 2 * l ≤ (p : ℕ)) →
       (∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') → 7 ≤ (p : ℕ) →
       ∃ 𝒥 : CombinationSystem (p := p) (A.res p) n η Λ, (𝒥.SatisfiesFiberIdentity ∧ Q p n η Λ 𝒥) ∧ ∀ l : Λ,
-          ∃ S : ImportedHeightTransferSite (p := p) (A.res p) n l η,
+          ∃ S : TowerTransport (p := p) (A.res p) n l η,
         PreliminaryApproximation.hasLevelRealization S ∧ ∀ (j : Fin n) E, Uniform2 E →
-          𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) = S.shiftIncrement (S.T.G (j + 1) E))
+          𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) = S.pushforward (S.T.G (j + 1) E))
     (hn : 0 < n) (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t) (hIndexJ : t ^ (levelParameter2 n * 530) ≤ J)
     (hCoordinateDependence : 5 * (2 * Real.log J + 4) ^ n ≤ √t) : Scales.hasPrimeCombinationLifts d Q n 10 2
         (levelParameter2 n) (levelParameter2 n * 530) J t := by
@@ -83,7 +83,7 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
     calc l ^ 530 ≤ (t ^ levelParameter2 n) ^ 530 := pow_le_pow_left₀ (le_trans (by positivity) hPowLeL) hl' 530
       _ ≤ J := by rwa [← pow_mul]
   have H := fun l hl hl' => all ⟨J, l⟩ (ok l hl hl')
-  have e_t : ∀ s : Sc, encoding_of_combined_input s = t := fun _ => rfl
+  have e_t : ∀ s : Sc, tOfScale s = t := fun _ => rfl
   intro Λ hΛ hd
   have hη : (0 : ℝ) < t⁻¹ ^ 2 := by positivity
   have hInvSqLt : t⁻¹ ^ 2 < 1 / 4 := by

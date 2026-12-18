@@ -43,7 +43,7 @@ theorem aeval {p : F[X]} (h : HasBoundedRationalExpression2 F J x y (G^[i] b) w)
   · exact HasBoundedRationalExpression2.up hG h (Nat.le_succ i)
 
 theorem aevalAeval2 {P : F[X][Y]} (hu : HasBoundedRationalExpression2 F J x y (G^[i] b) u)
-    (hWitness : HasBoundedRationalExpression2 F J x y (G^[i] b) v) (hP : (scaledHeightSize F J).importedPlaneHeightTheorem.size P ≤ G^[i] b) :
+    (hWitness : HasBoundedRationalExpression2 F J x y (G^[i] b) v) (hP : (scaledHeightSize F J).bivariatePolySize.size P ≤ G^[i] b) :
     HasBoundedRationalExpression2 F J x y (G^[i + 10] b) (Polynomial.aevalAeval u v P) := by
   have e : Polynomial.aevalAeval u v P =
       ∑ j ∈ Finset.range (P.natDegree + 1), Polynomial.aeval u (P.coeff j) * v ^ j := by
@@ -67,8 +67,8 @@ theorem trans (h : HasBoundedRationalExpression2 F J u v (G^[i] b) w) (hu : HasB
 
 theorem exists_common_denominator15 {α : Type*} [Finite α] {f : α → K} (hα : Nat.card α ≤ G^[i] b)
     (hf : ∀ a, HasBoundedRationalExpression2 F J x y (G^[i] b) (f a)) :
-    ∃ (P : α → F[X][Y]) (Q : F[X][Y]), (∀ a, (scaledHeightSize F J).importedPlaneHeightTheorem.size (P a) ≤ G^[i + 2] b) ∧
-      (scaledHeightSize F J).importedPlaneHeightTheorem.size Q ≤ G^[i + 2] b ∧ Polynomial.aevalAeval x y Q ≠ 0 ∧
+    ∃ (P : α → F[X][Y]) (Q : F[X][Y]), (∀ a, (scaledHeightSize F J).bivariatePolySize.size (P a) ≤ G^[i + 2] b) ∧
+      (scaledHeightSize F J).bivariatePolySize.size Q ≤ G^[i + 2] b ∧ Polynomial.aevalAeval x y Q ≠ 0 ∧
       ∀ a, f a * Polynomial.aevalAeval x y Q = Polynomial.aevalAeval x y (P a) := by
   classical
   have := Fintype.ofFinite α
@@ -78,9 +78,9 @@ theorem exists_common_denominator15 {α : Type*} [Finite α] {f : α → K} (hα
     rwa [Finset.card_univ, ← Nat.card_eq_fintype_card]
   have hEraseCard : ∀ a, (Finset.univ.erase a).card ≤ G^[i] b := fun a => Finset.card_erase_le.trans hcard
   refine ⟨fun a => P a * ∏ c ∈ Finset.univ.erase a, Q c, ∏ c, Q c, fun a => ?_, ?_, ?_, fun a => ?_⟩
-  · exact (scaledHeightSize F J).importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (hP a) (Nat.le_succ i))
-      ((scaledHeightSize F J).importedPlaneHeightTheorem.size_prod_le_iterate hG (hEraseCard a) fun c _ => hQ c)
-  · exact hG.up ((scaledHeightSize F J).importedPlaneHeightTheorem.size_prod_le_iterate hG hcard fun c _ => hQ c) (Nat.le_succ _)
+  · exact (scaledHeightSize F J).bivariatePolySize.val_prod_le_add hG (hG.up (hP a) (Nat.le_succ i))
+      ((scaledHeightSize F J).bivariatePolySize.size_prod_le_iterate hG (hEraseCard a) fun c _ => hQ c)
+  · exact hG.up ((scaledHeightSize F J).bivariatePolySize.size_prod_le_iterate hG hcard fun c _ => hQ c) (Nat.le_succ _)
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.mpr fun c _ => hNonneg60 c
   · rw [map_mul, map_prod, map_prod,

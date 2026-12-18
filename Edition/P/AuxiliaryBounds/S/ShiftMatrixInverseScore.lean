@@ -150,7 +150,7 @@ theorem frobeniusScore_shift_le : ∃ c : ℝ, 0 ≤ c ∧ ∀ {e : ℕ} (S : h.
         _ = ⊥ := by rw [SubmoduleModel.Sub.comap_comap2, hTMulM, SubmoduleModel.Sub.comap_one]
     rw [hMFormula, h.deg.rationalVolume_intMatrixCast hw1]
     unfold DegreeTheory.volume3
-    simp only [ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.nsmul_eq_zero_of_mem_kernel]
+    simp only [ArithmeticModel.mapIntMatrix, ArithmeticModel.infKer]
     rw [← hMFormula, hInfBot, h.deg.deg_bot, MatrixAndDegreeTheory.tau_zero_of_left_inverse hsplit]
     ring
   have hle := h.deg.rationalVolume_le_of_entriesBoundedBy hAdmissibleMap hInvQPos hTBound

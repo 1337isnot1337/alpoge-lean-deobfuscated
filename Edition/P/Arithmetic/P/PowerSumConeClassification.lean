@@ -1,6 +1,6 @@
 /- Reading edition
-Classifies the cones of nonconstant solutions to ∑ aᵢᴺ = 0 over curves of genus at most
-one, using permutation invariance and excluding solutions with a vanishing coordinate.
+Uses the auxiliary octic and quadric results to classify the low-genus Fermat cones over an algebraically closed
+field of characteristic zero. For N ≥ 7 they are the paired cones, with additional quadric cones when N = 8.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -73,7 +73,7 @@ theorem cone_comp_perm (a : Fin 4 → L) (σ : Equiv.Perm (Fin 4)) (x : Fin 4 �
       rw [MvPolynomial.aeval_rename, hCompSymm]; exact hAux7)
     rwa [MvPolynomial.eval_rename, ex] at h1
 
-theorem quartic_form_map {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (u : Fin 4 → R) :
+theorem octic_form_map {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (u : Fin 4 → R) :
     planeOcticForm (f ∘ u) = f (planeOcticForm u) := by
   simp only [planeOcticForm, octicAuxiliaryPolynomial, Function.comp_apply, map_sub, map_mul, map_add, map_pow, map_ofNat]
 
@@ -168,7 +168,7 @@ theorem perm_table_values : (∀ j, swapOneSucc j 0 = 0) ∧ swapOneSucc 0 1 = 1
     swapOneSucc 2 1 = 3 := by
   decide
 
-theorem sub2 (hP : LowGenusPowerOctic) (hMulLe33 : OcticExponentAndRatioRigidity) (hOcticWitness : OcticImpliesEighthPowerWitness) (hMatchedGen3 : OcticQuadricsAfterPermutation)
+theorem sub2 (hP : LowGenusPowerOctic) (hMulLe33 : OcticExponentAndRatioRigidity) (hOcticWitness : OcticImpliesEighthPowerWitness) (hOcticQuadrics : OcticQuadricsAfterPermutation)
     (hLineCone : LineConeEquality) (hQuadricCone : QuadricConeEquality) {k L : Type} [Field k] [CharZero k] [IsAlgClosed k]
     [Field L] [Algebra k L] {N : ℕ} (hN : 7 ≤ N) (a : Fin 4 → L) (hc : IsCurveFunctionField k L)
     (hg : genus2 k L ≤ 1) (hm : HasTranscendentalRatio k a) (hs : ∑ i, a i ^ N = 0) :
@@ -181,13 +181,13 @@ theorem sub2 (hP : LowGenusPowerOctic) (hMulLe33 : OcticExponentAndRatioRigidity
       ((Equiv.sum_comp (Equiv.swap 0 m) (fun i => a i ^ N)).trans hs) (by simp [hm0])
   have line : ∀ j : Fin 3, (a ∘ swapOneSucc j) 0 ^ N + (a ∘ swapOneSucc j) 1 ^ N = 0 →
       homogeneousVanishingLocus k a ∈ pairedPowerCones k N := by
-    intro j hjNeZero
+    intro j hPairSumZero
     have hsj : ∑ i, (a ∘ swapOneSucc j) i ^ N = 0 :=
       (Equiv.sum_comp (swapOneSucc j) (fun i => a i ^ N)).trans hs
     rw [Fin.sum_univ_four] at hsj
-    obtain ⟨ζ, hζ, e0⟩ := exists_smul_of_pow_add_pow_eq_zero hc hNPos55 (hnz _) hjNeZero
+    obtain ⟨ζ, hζ, e0⟩ := exists_smul_of_pow_add_pow_eq_zero hc hNPos55 (hnz _) hPairSumZero
     have h23 : (a ∘ swapOneSucc j) 2 ^ N + (a ∘ swapOneSucc j) 3 ^ N = 0 := by
-      linear_combination hsj - hjNeZero
+      linear_combination hsj - hPairSumZero
     obtain ⟨η, hη, e2⟩ := exists_smul_of_pow_add_pow_eq_zero hc hNPos55 (hnz _) h23
     have hcone := hLineCone k L ζ η (a ∘ swapOneSucc j) (nonconstant_comp_perm _ hm) ⟨e0, e2⟩
     exact ⟨j, ζ, η, hζ, hη, Set.ext fun x =>
@@ -199,9 +199,9 @@ theorem sub2 (hP : LowGenusPowerOctic) (hMulLe33 : OcticExponentAndRatioRigidity
       (by have := congrArg (algebraMap L (AlgebraicClosure L)) hs; rwa [map_sum, map_zero] at this)
       (by
         obtain ⟨j, hj⟩ := hPrim7
-        exact ⟨j, (quartic_form_map (algebraMap L (AlgebraicClosure L))
+        exact ⟨j, (octic_form_map (algebraMap L (AlgebraicClosure L))
           ((fun i => a i ^ 8) ∘ swapOneSucc j)).trans (by rw [hj, map_zero])⟩)
-    obtain ⟨j, δ, β, γ, hδ, hβ, hγ, hq⟩ := hMatchedGen3 k L a hY
+    obtain ⟨j, δ, β, γ, hδ, hβ, hγ, hq⟩ := hOcticQuadrics k L a hY
     have hcone := hQuadricCone k L δ β γ (a ∘ swapOneSucc j) hδ hβ hγ (nonconstant_comp_perm _ hm) hq
     simp only [↓reduceIte]
     exact Or.inr ⟨j, δ, β, γ, hδ, hβ, hγ, Set.ext fun x =>
@@ -241,7 +241,7 @@ theorem permuted_cone_mem {k L : Type} [Field k] [Field L] [Algebra k L] {N : �
   show x ∘ σ ∈ S ↔ x ∈ homogeneousVanishingLocus k (b ∘ σ.symm)
   rw [cone_comp_perm (b ∘ σ.symm) σ x, e, hS]
 
-theorem lines_mem_family (hLineCone : LineConeEquality) (hQuadricCone : QuadricConeEquality) (hQP : GenusOneQuadricRealization) {k : Type} [Field k]
+theorem classified_cones_mem_family (hLineCone : LineConeEquality) (hQuadricCone : QuadricConeEquality) (hQP : GenusOneQuadricRealization) {k : Type} [Field k]
     [CharZero k] [IsAlgClosed k] {N : ℕ} {C : Set (Fin 4 → k)}
     (hC : C ∈ (if N = 8 then pairedPowerCones k N ∪ octicQuadricCones k else pairedPowerCones k N)) : C ∈ lowGenusFermatCones k N := by
   obtain ⟨δ, hδ⟩ := IsAlgClosed.exists_pow_nat_eq (-2 : k) (by norm_num : 0 < 2)
@@ -274,6 +274,6 @@ theorem cone_classification : FermatClassificationReduction := by
   constructor
   · rintro ⟨L, _, _, a, hc, hg, hm, hs, rfl⟩
     exact cone_classification.sub2 hP hMulLe33 hOcticWitness hMatchedGen3 hLineCone hQuadricCone hN a hc hg hm hs
-  · exact cone_classification.lines_mem_family hLineCone hQuadricCone hQP
+  · exact cone_classification.classified_cones_mem_family hLineCone hQuadricCone hQP
 
 end ArithmeticCore.PlaneOctic2

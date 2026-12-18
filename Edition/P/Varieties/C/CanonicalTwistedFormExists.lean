@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ProjectiveVarieties2.OperatorModel
 open MvPolynomial Filter Topology SmoothHypersurfaces2 DegreeOneCanonicalForm
-namespace hOneLeY6
+namespace CanonicalTwistedForm
 variable {n N a e : ℕ} {J : Type} {G : J → ComplexPolynomial N} {γ : Fin N → (Fin a → Fin (n + 1) → Fin N) → ComplexPolynomial N} {p : E n → E N} {y : E n}
 def MonomialRatioRelation (e : ℕ) (γ : Fin N → (Fin a → Fin (n + 1) → Fin N) → ComplexPolynomial N) (p : E n → E N) (y : E n) (ω : ℂ) : Prop :=
   ∀ l S, ω * eval (p y) (γ l S) = p y l ^ e * ∏ t, frameMinor p (S t) y
@@ -47,20 +47,20 @@ theorem pull (h : DeterminantChartData n a 0 e (Ideal.span (Set.range G)) γ) {p
   rw [q.self_of_nhds.2, eval_smul_of_isHomogeneous27 (h.1 _ _), Pi.smul_apply, smul_eq_mul, add_zero] at u
   refine mul_left_cancel₀ (pow_ne_zero (e + a * (n + 1)) q.self_of_nhds.1) ?_
   linear_combination (toMatrix5 (fderiv ℝ τ y)).det ^ a * u + (s y * p y l) ^ e * k
-end hOneLeY6
-open hOneLeY6
+end CanonicalTwistedForm
+open CanonicalTwistedForm
 theorem canonical_twisted_form_exists_of_core : CoreAnalyticInputs → canonicalTwistedFormExists := by
   intro o n N d a e J G Z ε γ a0 pj h
   have pt := o.commutatorTerm2
   choose P hP using fun x : Z.M => (pj.holomorphic _).1 (Z.holomorphic x) x (mem_chart_source _ x)
-  have k := fun (c : ComplexChart n Z.M) p x (q : Orthogonal2 G ε c p x) => exists_monomial_ratio h q.2.self_of_nhds.2.1 fun w => (q.2.self_of_nhds.2.2.2 w).1
+  have k := fun (c : ComplexChart n Z.M) p x (q : IsRegularProjectiveLiftAt G ε c p x) => exists_monomial_ratio h q.2.self_of_nhds.2.1 fun w => (q.2.self_of_nhds.2.2.2 w).1
   choose Ω hLocal53 hOmegaSpec5 using fun x => (k _ _ x (hP x)).1
-  have key : ∀ (c : ComplexChart n Z.M) p y, y ∈ c.target → Orthogonal2 G ε c p (c.symm y) → MonomialRatioRelation e γ p y (valid4 a Ω c y) := fun c p y m r => by
+  have key : ∀ (c : ComplexChart n Z.M) p y, y ∈ c.target → IsRegularProjectiveLiftAt G ε c p (c.symm y) → MonomialRatioRelation e γ p y (valid4 a Ω c y) := fun c p y m r => by
     obtain ⟨-, t, s, hRel, w⟩ := (pt n N d J Z.M G ε c _ p (P (c.symm y)) _).2 ((pt n N d J Z.M G ε c c p p _).1 r).1
       ((pt n N d J Z.M G ε _ c _ p _).1 (hP (c.symm y))).1
     have b := r.2.self_of_nhds.1.1
     rw [c.right_inv m] at t hRel w b
-    exact hOneLeY6.pull h (τ := chartAt (E n) (c.symm y) ∘ c.symm) b (hP (c.symm y)).2.self_of_nhds.1.1 t hRel w (hOmegaSpec5 (c.symm y))
+    exact CanonicalTwistedForm.pull h (τ := chartAt (E n) (c.symm y) ∘ c.symm) b (hP (c.symm y)).2.self_of_nhds.1.1 t hRel w (hOmegaSpec5 (c.symm y))
   refine ⟨Ω, ⟨a0, fun x => ⟨hLocal53 x, _, Z.holomorphic x, mem_chart_source _ x, ?_⟩⟩, fun c p x _ q =>
     ⟨(k c p x q).2, key c p (c x) (c.map_source q.1) (by rwa [c.left_inv q.1])⟩⟩
   obtain ⟨l, S, n0⟩ := (k _ _ x (hP x)).2

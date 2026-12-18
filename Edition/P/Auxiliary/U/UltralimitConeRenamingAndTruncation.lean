@@ -17,17 +17,17 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone FiltrationApproximation
 namespace FinitePlace2
 variable {R : GrowthScale} (S : FinitePlace2 R)
-abbrev ambientCone := AuxiliaryTheory.EffectiveMixedShimuraModelForm.ambientCone R S.lam S.A
-abbrev IsAdmissibleExtension := AuxiliaryTheory.EffectiveMixedShimuraModelForm.IsAdmissibleExtension S.d R S.lam
-abbrev DegreeCompatible := AuxiliaryTheory.EffectiveMixedShimuraModelForm.DegreeCompatible S.d R S.lam
-abbrev boundedStepSet := AuxiliaryTheory.EffectiveMixedShimuraModelForm.boundedStepSet S.d R S.lam
-abbrev ShiftChainCondition := AuxiliaryTheory.EffectiveMixedShimuraModelForm.ShiftChainCondition S.d R S.lam
-abbrev infimalHeight := AuxiliaryTheory.EffectiveMixedShimuraModelForm.infimalHeight S.d R S.lam
+abbrev ambientCone := AuxiliaryTheory.GrowthScaleModels.ambientCone R S.lam S.A
+abbrev IsAdmissibleExtension := AuxiliaryTheory.GrowthScaleModels.IsAdmissibleExtension S.d R S.lam
+abbrev DegreeCompatible := AuxiliaryTheory.GrowthScaleModels.DegreeCompatible S.d R S.lam
+abbrev boundedStepSet := AuxiliaryTheory.GrowthScaleModels.boundedStepSet S.d R S.lam
+abbrev ShiftChainCondition := AuxiliaryTheory.GrowthScaleModels.ShiftChainCondition S.d R S.lam
+abbrev infimalHeight := AuxiliaryTheory.GrowthScaleModels.infimalHeight S.d R S.lam
 def ht (y : ℕ → S.A.M.F) : ℝ := exists_ultrafilter_limit R.U fun i => S.d.D (y i) / ((S.lam i : ℝ) ^ 2 * R.J i)
 
 theorem lipschitz_renaming (g : ProjectiveVarieties2) (i : ℕ) : LipschitzWith 1 fun y : S.A.M.F => g i • y := by
@@ -359,4 +359,4 @@ theorem gram_renameCone (g : ProjectiveVarieties2) (x z : S.ambientCone) : Metri
     fun i => congrArg _ (EquivariantModel.inner_actOn _ (g i) (p.val i) (q.val i)).symm)
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

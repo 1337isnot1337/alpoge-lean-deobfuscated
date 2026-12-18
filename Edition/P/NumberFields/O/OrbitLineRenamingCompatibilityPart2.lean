@@ -8,7 +8,7 @@ import P.NumberFields.W.WittOrbitLineExtensionConditionsPart2
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -50,12 +50,12 @@ theorem orbitLineRenaming_of_inputs (eventually_low_gap_top : SwappedLineLaw) (h
         (smul_apply_zero_of_apply_zero _ hviZero) hg0 hgh
     (fun l hl => ⟨hgi l (apply_ne_zero_of_smul_apply_ne_zero hl), hFinalCondition l (apply_ne_zero_of_smul_apply_ne_zero hl)⟩) hiSpec hfix
   rw [hTransformedSpec] at hLimitAux
-  have hLevelTame : isTame (linearCombo (basisVector i : LevelVector p m) (m + 1 - j)) := .inl (linePoint_fg _ _)
-  have hBasisSpanTame : isTame (toFamily2 (basisVector i : LevelVector p m)) := .inl (Submodule.fg_span_singleton _)
+  have hLevelTame : isTame (cyclicSubmodule (basisVector i : LevelVector p m) (m + 1 - j)) := .inl (linePoint_fg _ _)
+  have hBasisSpanTame : isTame (spanSingleton (basisVector i : LevelVector p m)) := .inl (Submodule.fg_span_singleton _)
   have on := hBasisLines p W D S U lam m hU hI ok ι i (m + 1 - j) (Nat.sub_le _ _)
   replace e1 := congrArg (mapFilt hφ) e1
   replace e2 := congrArg (mapFilt hφ) e2
-  simp only [mapFilt, FiniteRankModel.isoTransfer_add] at e1 e2
+  simp only [mapFilt, FiniteRankModel.mapFiltration_add] at e1 e2
   rw [← mapFilt, ← mapFilt, ← mapFilt, ← mapFilt, link _ hLevelTame, link _ hBasisSpanTame] at e1 e2
   replace e1 := congrArg (h • ·) e1
   simp only [(hPreservesSteps p W h).1, hfix _ on.1, hfix _ on.2] at e1

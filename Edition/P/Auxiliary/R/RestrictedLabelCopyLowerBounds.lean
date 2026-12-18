@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the valuation loss from restricting to a large label subset and combines
-collision-free restrictions into a lower bound for twisted double copies.
+Separated overlaps yield a gain of g log |J| on twisted copies. For T ≠ 0 with transitive
+label symmetry and 2|Aᶜ| ≤ |I| < 2^R, an R-translate cover bounds restriction loss by g log R.
 -/
 
 module
@@ -25,10 +25,10 @@ theorem copy_label_ne_zero (h0 : T ≠ 0) : copyLabel T u c ≠ 0 := by
 
 theorem le_val_twisted_copy_of_injective [Nonempty J] (A : J → Finset I)
     (hinj : ∀ j j' i, i ∈ A j → i ∈ A j' → w j • i = w j' • i → j = j') {s : ℝ}
-    (h : ∀ j, copyLabel (restrictedStabilizer (A j) T u c) u c ≠ 0 ∧
-      s ≤ F.val (mkLabeled (copyLabel (restrictedStabilizer (A j) T u c) u c) (extendLabels p y))) :
-    s + F.g (extendLabels p y) * Real.log (Fintype.card J) ≤ F.val (mkLabeled (frobeniusRootMatrix w T u c) (extendLabelsTwice p p y)) := by
-  have chain := F.chain_of_normal (X := fun _ => X × I) (fun j => copyLabel (restrictedStabilizer (A j) T u c) u c) (extendLabels p y) univ
+    (h : ∀ j, copyLabel (restrictLabel (A j) T u c) u c ≠ 0 ∧
+      s ≤ F.val (mkLabeled (copyLabel (restrictLabel (A j) T u c) u c) (extendLabels p y))) :
+    s + F.g (extendLabels p y) * Real.log (Fintype.card J) ≤ F.val (mkLabeled (copyLabelWithAction w T u c) (extendLabelsTwice p p y)) := by
+  have chain := F.val_partialDiagonal_lower_bound (X := fun _ => X × I) (fun j => copyLabel (restrictLabel (A j) T u c) u c) (extendLabels p y) univ
     univ_nonempty h (Classical.arbitrary J)
   have hg : (F.g fun v : (univ : Finset (Option V)) => extendLabels p y v) = F.g (extendLabels p y) :=
     F.g_eq_of_range_eq (by ext b; simp)
@@ -41,10 +41,10 @@ theorem le_val_twisted_copy_of_injective [Nonempty J] (A : J → Finset I)
     (fun o a => o.elim ((a.1.1, w a.2 • a.1.2), a.2) fun _ => a) (fun z => ?_) _)
   have prod : (∏ v : V, if v = u ∧ c (z (some v)).1.1 ∉ A (z (some v)).2 then (0 : ℚ) else 1) =
       if c (z (some u)).1.1 ∈ A (z (some u)).2 then 1 else 0 := by
-    rw [prod_eq_single u (fun v _ hWitness => by simp [hWitness]) (by simp)]
+    rw [prod_eq_single u (fun v _ hvNe => by simp [hvNe]) (by simp)]
     simp
   rw [sum_eq_single (z (some u)).2 (fun j _ hj => ite_eq_right fun hz => hj (hz.1 _ (mem_univ _)).symm) (by simp)]
-  simp only [Fintype.prod_option, Option.elim, prod, frobeniusRootMatrix, copyLabel, restrictedStabilizer, Option.join_some, Option.join_none,
+  simp only [Fintype.prod_option, Option.elim, prod, copyLabelWithAction, copyLabel, restrictLabel, Option.join_some, Option.join_none,
     mem_univ, forall_const, Option.forall, not_true_eq_false, IsEmpty.forall_iff, and_true]
   by_cases hi : c (z (some u)).1.1 = (z none).1.2
   · by_cases hj : (z none).2 = (z (some u)).2
@@ -57,24 +57,24 @@ theorem le_val_twisted_copy_of_injective [Nonempty J] (A : J → Finset I)
 
 theorem copy_label_large_subset_bound [Nonempty I] [MulAction.IsPretransitive G I] (hG : HasLabelSymmetry G T u c) (h0 : T ≠ 0) {A : Finset I}
     (hA : 2 * #Aᶜ ≤ Fintype.card I) {R : ℕ} (hR : Fintype.card I < 2 ^ R) (y' : Option V → P) :
-    copyLabel (restrictedStabilizer A T u c) u c ≠ 0 ∧ F.val (mkLabeled (copyLabel T u c) y') - F.g y' * Real.log R ≤
-      F.val (mkLabeled (copyLabel (restrictedStabilizer A T u c) u c) y') := by
+    copyLabel (restrictLabel A T u c) u c ≠ 0 ∧ F.val (mkLabeled (copyLabel T u c) y') - F.g y' * Real.log R ≤
+      F.val (mkLabeled (copyLabel (restrictLabel A T u c) u c) y') := by
   obtain ⟨g, κ, hκ⟩ := exists_finite_cover G hA hR
   choose r hT hc using hG
-  let part (k : Fin R) := copyLabel (restrictedStabilizer {i | κ i = k} T u c) u c
+  let part (k : Fin R) := copyLabel (restrictLabel {i | κ i = k} T u c) u c
   have hsum : ∑ k, part k = copyLabel T u c := by
     ext z
-    simp only [part, copyLabel, restrictedStabilizer, Finset.sum_apply, mem_filter, mem_univ, true_and]
+    simp only [part, copyLabel, restrictLabel, Finset.sum_apply, mem_filter, mem_univ, true_and]
     split_ifs <;> simp
-  have hres : ∀ k, RatRestricts (part k) (copyLabel (restrictedStabilizer A T u c) u c) := by
+  have hres : ∀ k, RatRestricts (part k) (copyLabel (restrictLabel A T u c) u c) := by
     intro k
     refine RatRestricts.sub2 (fun o a => o.elim 1 fun v => if v = u ∧ κ (c a.1) ≠ k then 0 else 1)
       (fun o a => o.elim (a.1, g k • a.2) fun v => (r (g k) v a.1, a.2)) fun z => ?_
     have prod : (∏ v : V, if v = u ∧ κ (c (z (some v)).1) ≠ k then (0 : ℚ) else 1) =
         if κ (c (z (some u)).1) = k then 1 else 0 := by
-      rw [prod_eq_single u (fun v _ hWitness => by simp [hWitness]) (by simp)]
+      rw [prod_eq_single u (fun v _ hvNe => by simp [hvNe]) (by simp)]
       simp
-    simp only [Fintype.prod_option, Option.elim, prod, part, copyLabel, restrictedStabilizer, mem_filter, mem_univ, true_and, hc,
+    simp only [Fintype.prod_option, Option.elim, prod, part, copyLabel, restrictLabel, mem_filter, mem_univ, true_and, hc,
       hT, smul_left_cancel_iff, one_mul]
     by_cases hk : κ (c (z (some u)).1) = k
     · simp [hk, hk ▸ hκ (c (z (some u)).1)]
@@ -82,7 +82,7 @@ theorem copy_label_large_subset_bound [Nonempty I] [MulAction.IsPretransitive G 
   have hPartSumNeZero : ∑ k, part k ≠ 0 := hsum ▸ copy_label_ne_zero u c h0
   obtain ⟨k, -, hk⟩ := exists_ne_zero_of_sum_ne_zero hPartSumNeZero
   refine ⟨(hres k).ne_zero_of_ne_zero hk, ?_⟩
-  have := F.val_sum_le_log_card part y' (fun k _ => F.upper_companion (hres k) y') hPartSumNeZero
+  have := F.val_sum_le_log_card part y' (fun k _ => F.val_le_of_ratRestricts (hres k) y') hPartSumNeZero
   rw [hsum, Fintype.card_fin] at this
   linarith
 

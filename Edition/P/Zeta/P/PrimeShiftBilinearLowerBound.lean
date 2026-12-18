@@ -1,7 +1,13 @@
 /- Reading edition
-Proves interval integrability for bounded measurable step functions and finite-sum
-reordering identities, then combines prime-power counting asymptotics to establish a lower
-bound for the prime-shift bilinear correlation form.
+Proves measurability for step constant functions, interval integrability bounds, and
+finite sum reordering identities. From an assumed prime power sum approximation, it
+establishes a lower bound for the prime shift bilinear correlation. The names
+hDataZ, hRegular8, hIndexJ and hPairingEq state data, regularity, an index, and a
+pairing equality. They hold an exponential bound, step constancy of F, a jump count
+bound, and step
+constancy of P. The name measurable_of_is_lift_step2 states a lift step. Its hypothesis
+is step constancy. The name hENonneg holds the definition of errorBound, not its
+nonnegativity.
 -/
 
 module
@@ -60,9 +66,9 @@ theorem sum_triple_comm_sigma {α β γ δ ε : Type*} (A : Finset α) (B : α �
 
 end LowerBoundHelpers
 
-theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftLift2 : ∀ c p, 0 ≤ sh c p) (K₀ : ℕ) (C : ℝ)
+theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftNonneg : ∀ c p, 0 ≤ sh c p) (K₀ : ℕ) (C : ℝ)
     (hC : ∀ σ : G, ∀ ξ : ℝ, 1 ≤ ξ → |primePowerSum sh K₀ σ ξ - ξ / Fintype.card G| ≤ C * ξ ^ (9 / 10 : ℝ))
-    {η' l L Z : ℝ} {n J : ℕ} (hη : 0 < η') (hl : 0 ≤ l) (hLLe : l < L) (hDataZ : Real.exp (2 * L) ≤ Z)
+    {η' l L Z : ℝ} {n J : ℕ} (hη : 0 < η') (hl : 0 ≤ l) (hLLt : l < L) (hDataZ : Real.exp (2 * L) ≤ Z)
     (F P : G → ℝ → ℝ) (hF0 : ∀ τ u, 0 ≤ F τ u) (hFn : ∀ τ u, F τ u ≤ n)
     (hFs : ∀ τ u, u < 0 ∨ l ≤ u → F τ u = 0) (hRegular8 : ∀ τ, IsStepConstant η' (F τ))
     (hIndexJ : ∀ τ, jumpCount η' (F τ) (-1) (⌈l / η'⌉ + 1) ≤ J)
@@ -72,7 +78,7 @@ theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftLift2 : �
         2 * |C| * (Fintype.card G : ℝ) ^ 2 * (n : ℝ) ^ 2 * (J + 1) * L * Real.exp (-(L - l) / 10) ≤
       primeCorrelation sh K₀ Z (2 * L) F P := by
   classical
-  choose K Δ hKc hK hDecomposition2 using fun τ =>
+  choose K Δ hKc hK hDecomposition using fun τ =>
     StepJumps.exists_jump_sum_of_grid_step hη hl (hF0 τ) (hFn τ) (hFs τ) (hRegular8 τ) (hIndexJ τ)
   have hCardGPos : (0 : ℝ) < Fintype.card G := by exact_mod_cast Fintype.card_pos
   have hLPos : 0 < L := by linarith
@@ -80,7 +86,7 @@ theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftLift2 : �
   have hAbsCNonneg : 0 ≤ |C| := abs_nonneg C
   have hSumDeltaZero : ∀ τ, ∑ t ∈ K τ, Δ τ t = 0 := by
     intro τ
-    have h := (hDecomposition2 τ l).symm
+    have h := (hDecomposition τ l).symm
     rw [hFs τ l (Or.inr le_rfl)] at h
     rw [← h]
     exact Finset.sum_congr rfl fun t ht => (if_pos (hK τ t ht).2.1).symm
@@ -89,7 +95,7 @@ theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftLift2 : �
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [← StepJumps.integral_jump_sum_mul_exp_neg hl (fun t ht => ⟨(hK τ t ht).1, (hK τ t ht).2.1⟩) (hSumDeltaZero τ)]
     refine intervalIntegral.integral_congr fun x _ => ?_
-    simp only [hDecomposition2 τ x]
+    simp only [hDecomposition τ x]
   have hValueNonneg : 0 ≤ dampedMass l F := by
     unfold dampedMass
     exact Finset.sum_nonneg fun τ _ =>
@@ -139,7 +145,7 @@ theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftLift2 : �
         ∑ τ, ∑ t ∈ K τ, if t ≤ x then Δ τ t * (P (σ * τ) u * Real.exp (-u)) else 0 := by
       intro x σ
       refine Finset.sum_congr rfl fun τ _ => ?_
-      rw [hDecomposition2 τ x, Finset.sum_mul, Finset.sum_mul]
+      rw [hDecomposition τ x, Finset.sum_mul, Finset.sum_mul]
       refine Finset.sum_congr rfl fun t _ => ?_
       split_ifs <;> ring
     have hPrimePowerSum : ∀ τ, ∀ t ∈ K τ,
@@ -232,7 +238,7 @@ theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftLift2 : �
         _ ≤ ∑ τ : G, ∑ t ∈ K τ, ∑ _σ : G, (n : ℝ) * (n * (|C| * Real.exp (-(L - l) / 10))) :=
             Finset.sum_le_sum fun τ _ => Finset.sum_le_sum fun t ht =>
               Finset.sum_le_sum fun σ _ => hAbsSummandLe τ t ht σ
-        _ ≤ ∑ automorphism2 : G, (J : ℝ) * ((Fintype.card G : ℝ) * (n * (n * (|C| * Real.exp (-(L - l) / 10))))) := by
+        _ ≤ ∑ groupIndex : G, (J : ℝ) * ((Fintype.card G : ℝ) * (n * (n * (|C| * Real.exp (-(L - l) / 10))))) := by
             refine Finset.sum_le_sum fun τ _ => ?_
             simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
             have : ((K τ).card : ℝ) ≤ J := by exact_mod_cast hKc τ

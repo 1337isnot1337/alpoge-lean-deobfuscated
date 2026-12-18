@@ -1,6 +1,6 @@
 /- Reading edition
-Eliminates the highest ranked variable from relatively prime polynomials while retaining
-quantitative upper and lower weight bounds under triangular substitutions.
+Triangular τ act as Taylor shifts. On coprime P ≠ 0, Q (weighted degree N ≤ M s),
+resultants drop rank l to R ≠ 0, N' ≤ 8(M+1)^2 s', and τ R of order ≥ s' from order s.
 -/
 
 module
@@ -19,7 +19,7 @@ open scoped Polynomial ENNReal
 namespace Elimination
 
 theorem exponent_le_univariate_natDegree {σ k : Type*} [CommRing k] [DecidableEq σ] (y : σ)
-    {P : MvPolynomial σ k} {a : σ →₀ ℕ} (ha : a ∈ P.support) : a y ≤ (exceptionRateNNReal y P).natDegree := by
+    {P : MvPolynomial σ k} {a : σ →₀ ℕ} (ha : a ∈ P.support) : a y ≤ (polyInVar y P).natDegree := by
   apply Polynomial.le_natDegree_of_ne_zero
   rw [MvPolynomial.ne_zero_iff]
   refine ⟨a - Finsupp.single y (a y), ?_⟩
@@ -30,20 +30,20 @@ theorem exponent_le_univariate_natDegree {σ k : Type*} [CommRing k] [DecidableE
 
 theorem univariate_triangular_eq_taylor {σ k : Type*} [CommRing k] [Nontrivial k] [DecidableEq σ] {rk : σ → ℕ}
     (hrk : Function.Injective rk) {l : ℕ} {y : σ} (hy : rk y = l)
-    {τ : MvPolynomial σ k →ₐ[k] MvPolynomial σ k} (hτ : IsSplitGadget rk τ)
+    {τ : MvPolynomial σ k →ₐ[k] MvPolynomial σ k} (hτ : IsUnitriangular rk τ)
     {P : MvPolynomial σ k} (hP : P ∈ supported k {v | rk v < l + 1}) :
-    exceptionRateNNReal y (τ P) = Polynomial.taylor (τ (X y) - X y)
-      ((exceptionRateNNReal y P).map (τ : MvPolynomial σ k →+* MvPolynomial σ k)) := by
+    polyInVar y (τ P) = Polynomial.taylor (τ (X y) - X y)
+      ((polyInVar y P).map (τ : MvPolynomial σ k →+* MvPolynomial σ k)) := by
   set c := τ (X y) - X y with hc
   have hcs : c ∈ supported k {v | rk v < l} := by have := hτ y; rwa [hy] at this
   have hYNotMemLower : y ∉ {v | rk v < l} := by simp [hy]
   have hTauFixesConstants : ∀ a, τ (C a) = C a := fun a => by rw [← MvPolynomial.algebraMap_eq]; exact τ.commutes a
   rw [supported_eq_range_rename] at hP
   obtain ⟨P', rfl⟩ := hP
-  have : ((exceptionRateNNReal y).comp (τ : MvPolynomial σ k →+* MvPolynomial σ k)).comp
+  have : ((polyInVar y).comp (τ : MvPolynomial σ k →+* MvPolynomial σ k)).comp
       (rename ((↑) : {v | rk v < l + 1} → σ)).toRingHom =
       (((Polynomial.taylorAlgHom c).toRingHom).comp
-        ((Polynomial.mapRingHom (τ : MvPolynomial σ k →+* MvPolynomial σ k)).comp (exceptionRateNNReal y))).comp
+        ((Polynomial.mapRingHom (τ : MvPolynomial σ k →+* MvPolynomial σ k)).comp (polyInVar y))).comp
       (rename ((↑) : {v | rk v < l + 1} → σ)).toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro a
@@ -60,7 +60,7 @@ theorem univariate_triangular_eq_taylor {σ k : Type*} [CommRing k] [Nontrivial 
           have h1 := hτ (u : σ)
           have h2 : X (u : σ) ∈ supported k {v | rk v < l} := X_mem_supported.mpr hul
           have h3 : τ (X (u : σ)) - X (u : σ) ∈ supported k {v | rk v < l} :=
-            supported_mono (fun v (hWitness : rk v < rk (u : σ)) => (lt_trans hWitness hul : rk v < l)) h1
+            supported_mono (fun v (hvLt : rk v < rk (u : σ)) => (lt_trans hvLt hul : rk v < l)) h1
           simpa using add_mem h3 h2
         simp [polyInVar_X_of_ne huy, polyInVar_of_supported hYNotMemLower hTauXSupported]
   have := congrArg (fun f => f P') this
@@ -74,15 +74,15 @@ variable {σ α k : Type*} [Field k] {w rk : σ → ℕ}
 theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolynomial σ k}
     {N s M l : ℕ} (hP : P ≠ 0) (hPQ : IsRelPrime P Q)
     (hPl : P ∈ supported k {v | rk v < l + 1}) (hQl : Q ∈ supported k {v | rk v < l + 1})
-    (hPN : WeightedDegeneration w N P) (hQDegeneration : WeightedDegeneration w N Q) (hs : 0 < s) (hM : N ≤ M * s) :
-    ∃ (R : MvPolynomial σ k) (N' s' : ℕ), R ≠ 0 ∧ R ∈ supported k {v | rk v < l} ∧ WeightedDegeneration w N' R ∧
+    (hPN : WeightedDegreeAtMost w N P) (hQN : WeightedDegreeAtMost w N Q) (hs : 0 < s) (hM : N ≤ M * s) :
+    ∃ (R : MvPolynomial σ k) (N' s' : ℕ), R ≠ 0 ∧ R ∈ supported k {v | rk v < l} ∧ WeightedDegreeAtMost w N' R ∧
       0 < s' ∧ N' ≤ 8 * (M + 1) ^ 2 * s' ∧
-      ∀ τ, IsSplitGadget rk τ → WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w s (τ Q) → WeightedOrderAtLeast w s' (τ R) := by
+      ∀ τ, IsUnitriangular rk τ → WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w s (τ Q) → WeightedOrderAtLeast w s' (τ R) := by
   classical
   have hSupported2 : P ∈ supported k {v | rk v < l} →
       ∃ (R : MvPolynomial σ k) (N' s' : ℕ), R ≠ 0 ∧ R ∈ supported k {v | rk v < l} ∧
-        WeightedDegeneration w N' R ∧ 0 < s' ∧ N' ≤ 8 * (M + 1) ^ 2 * s' ∧
-        ∀ τ, IsSplitGadget rk τ → WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w s (τ Q) → WeightedOrderAtLeast w s' (τ R) := by
+        WeightedDegreeAtMost w N' R ∧ 0 < s' ∧ N' ≤ 8 * (M + 1) ^ 2 * s' ∧
+        ∀ τ, IsUnitriangular rk τ → WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w s (τ Q) → WeightedOrderAtLeast w s' (τ R) := by
     intro h
     refine ⟨P, N, s, hP, h, hPN, hs, ?_, fun τ _ h1 _ => h1⟩
     calc N ≤ M * s := hM
@@ -96,7 +96,7 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
     simp only [Set.mem_ofPred_eq] at hWitness ⊢
     have := hy v; omega
   obtain ⟨y, hy⟩ := hy
-  by_cases hδ1 : (Elimination.exceptionRateNNReal y P).natDegree = 0
+  by_cases hδ1 : (Elimination.polyInVar y P).natDegree = 0
   · apply hSupported2
     rw [mem_supported] at hPl ⊢
     intro u hu
@@ -113,9 +113,9 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
     show rk u < l
     omega
   have hdP := Elimination.natDegree_polyInVar_mul_le (y := y) hPN
-  have hElimY := Elimination.natDegree_polyInVar_mul_le (y := y) hQDegeneration
-  set F := Elimination.exceptionRateNNReal y P with hF
-  set G := Elimination.exceptionRateNNReal y Q with hG
+  have hdQ := Elimination.natDegree_polyInVar_mul_le (y := y) hQN
+  set F := Elimination.polyInVar y P with hF
+  set G := Elimination.polyInVar y Q with hG
   have hsum := Elimination.weight_sum_pos_and_degree_bound (δ := F.natDegree + G.natDegree) (W := w y) (M := M) (N := N)
     (by omega) (hw y) hs hM
     (by rw [Nat.add_mul]; omega)
@@ -129,7 +129,7 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
       simpa using hu.map (Elimination.splitVariableEquiv y)
     have hP' : Elimination.splitVariableEquiv (k := k) y P ≠ 0 :=
       fun h => hP ((Elimination.splitVariableEquiv y).injective (h.trans (map_zero _).symm))
-    have hElimRelation := Elimination.resultant_ne_zero_of_isRelPrime hP' hrel
+    have hResNeZero := Elimination.resultant_ne_zero_of_isRelPrime hP' hrel
     have hResultantEq : Polynomial.resultant F G F.natDegree G.natDegree =
         rename (Subtype.val : {u // u ≠ y} → σ) (Polynomial.resultant (Elimination.splitVariableEquiv y P)
             (Elimination.splitVariableEquiv y Q)) := by
@@ -139,7 +139,7 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
       rfl
     rw [hResultantEq]
     intro h0
-    apply hElimRelation
+    apply hResNeZero
     exact rename_injective _ Subtype.val_injective (h0.trans (map_zero _).symm)
   ·
     exact Elimination.resultant_mem_subring (supported k {v | rk v < l}).toSubring
@@ -147,11 +147,11 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
           Elimination.polyInVar_coeff_supported_lower_rank hrk hy hQl i) _ _
   ·
     exact Elimination.resultant_weighted_degree_le (fun i => (Elimination.polyInVar_coeff_degree_bound hPN i).mono (Nat.sub_le _ _))
-      (fun i => (Elimination.polyInVar_coeff_degree_bound hQDegeneration i).mono (Nat.sub_le _ _)) _ _
+      (fun i => (Elimination.polyInVar_coeff_degree_bound hQN i).mono (Nat.sub_le _ _)) _ _
   ·
     intro τ hτ hTauF hTauG
     have e1 : τ (Polynomial.resultant F G F.natDegree G.natDegree) =
-        Polynomial.resultant (Elimination.exceptionRateNNReal y (τ P)) (Elimination.exceptionRateNNReal y
+        Polynomial.resultant (Elimination.polyInVar y (τ P)) (Elimination.polyInVar y
             (τ Q)) F.natDegree G.natDegree := by
       rw [Elimination.univariate_triangular_eq_taylor hrk hy hτ hPl, Elimination.univariate_triangular_eq_taylor hrk hy hτ hQl,
           Elimination.resultant_taylor_eq _ _ _

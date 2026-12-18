@@ -7,7 +7,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -68,4 +68,4 @@ theorem algebraic_of_both_parameter_closures : IntegralAtZeroAndInftyConstant :=
   rw [iInf_valuationSubring_superset] at hmem
   exact hmem
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

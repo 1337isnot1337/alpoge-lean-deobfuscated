@@ -13,10 +13,10 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction.S
 open Matrix Complex PureShimura2.L PureShimura2.LT.M
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData FrameworkConditions)
-open hPowDiv2 (hMem8 complexRho Intertwining2)
+open SubdataAndModularForms (hMem8 complexRho Intertwining2)
 open LT.A (IsIntegralAutomorph Place2)
 open Top.U (padicVal hqMem3)
-open PureShimuraBounds2.LatticeExpressionJoinBound (DominatesIterates GaloisAnnihilatorHeightBound NumberFieldBounds3 frameCoordinateAndSubspaceBounds BoundedFrameMatrixExists self_le_ground exists_model_with_given_periods large_growth_iterate up b2 height_bound_one height_bound_map bound_of_injective_map height_bound_mul height_bound_sub height_bound_neg height_bound_prod height_bound_sum_mul matrix_height_bound_mul matrix_height_bound_sum matrix_height_bound_ad bounded_datum_iff_lattice_and_point bounded_datum_mono)
+open PureShimuraBounds2.LatticeExpressionJoinBound (DominatesIterates BoundedLinearSystemSolutions BoundedNumberFieldAndConjugates frameCoordinateAndSubspaceBounds BoundedFrameMatrixExists self_le_ground exists_model_with_given_periods large_growth_iterate up b2 height_bound_one height_bound_map bound_of_injective_map height_bound_mul height_bound_sub height_bound_neg height_bound_prod height_bound_sum_mul matrix_height_bound_mul matrix_height_bound_sum matrix_height_bound_ad bounded_datum_iff_lattice_and_point bounded_datum_mono)
 open PureShimuraBounds2.LatticeExpressionJoinBound.TorsionRigidity
 open PureShimuraBounds2.AlgebraicHeight (alg_bound_mono bounded_zero3 of_int_cast_abs_le bounded_inv permutation_expansion_mono)
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : TriBits} {𝔉 𝔊 : ℕ → ℕ}
@@ -95,7 +95,7 @@ theorem exists_representation_with_sl2_images {r : ℕ} {A : Matrix (Fin r) (Fin
       simp [pow_two]
   · rw [comp_ad_mulVec, lie, ((hEmbeddingOrRhoZero _).resolve_left u i).1]; simp
 theorem rep_basis_bounded {r N₀ : ℕ} {A : Matrix (Fin r) (Fin r) ℤ} (P : Lie.RationalSlTwoFrame D.L J E A ⊤) {s : Finset (IntVector r)} (hIndexJ : J ∈ D.X) (cm : Lie.IsSpecialPoint E)
-    (g₀ : PureShimuraBounds2.GroundRelation 𝔉) (ln : GaloisAnnihilatorHeightBound 𝔉) (sl : PureShimuraBounds2.LatticeExpressionJoinBound.BoxRow N₀ D.L) (sp : PureShimuraBounds2.LatticeExpressionJoinBound.SubFamily N₀ P) (ci : Fintype.card s ≤ N₀) {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 s}
+    (g₀ : PureShimuraBounds2.MonotoneWithAckermannLowerBound 𝔉) (ln : BoundedLinearSystemSolutions 𝔉) (sl : PureShimuraBounds2.LatticeExpressionJoinBound.BoxRow N₀ D.L) (sp : PureShimuraBounds2.LatticeExpressionJoinBound.SubFamily N₀ P) (ci : Fintype.card s ≤ N₀) {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 s}
     (lie : ∀ x y, ρ (ad D.L ℂ x *ᵥ y) = ρ x * ρ y - ρ y * ρ x) (directionVector2 : (∀ i, ρ (P.e i) = IsRelated s i ∧ ρ (P.f i) = (IsRelated s i)ᵀ) ∧
       ∀ x, (∀ i, ad D.L ℂ x *ᵥ P.e i = 0 ∧ ad D.L ℂ x *ᵥ P.f i = 0) → ρ x = 0) (k) : PureShimuraBounds2.LatticeExpressionJoinBound.Condition (𝔉^[7] N₀) (ρ (Pi.single k 1)) := by
   have l := PureShimuraBounds2.LatticeExpressionJoinBound.up g₀ N₀ 0 2
@@ -118,7 +118,7 @@ theorem rep_basis_bounded {r N₀ : ℕ} {A : Matrix (Fin r) (Fin r) ℤ} (P : L
       ⟨IntermediateField.mem_top, fun _ => IntermediateField.mem_top⟩).1 x ((v x).2 y))
   exact all (L := G D.L) (EndomorphismLevelData.top P (connectedComponentIn_subset _ _ hIndexJ) cm) W z (fun i => ⟨(u1 i).1, (hLeMul3 i).1⟩)
     fun i x y => ⟨(u1 i).2 x y, (hLeMul3 i).2 x y⟩
-theorem boundedTermModel_of_dominance (hg : DominatesIterates 𝔉 𝔊) (ln : GaloisAnnihilatorHeightBound 𝔉) (exists_galois_basis : NumberFieldBounds3 𝔉) (fix_advice : frameCoordinateAndSubspaceBounds 𝔉) (fs : BoundedFrameMatrixExists) (lv : CanonicalHeights2) : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedTermModelExists 𝔊 :=
+theorem boundedTermModel_of_dominance (hg : DominatesIterates 𝔉 𝔊) (ln : BoundedLinearSystemSolutions 𝔉) (exists_galois_basis : BoundedNumberFieldAndConjugates 𝔉) (fix_advice : frameCoordinateAndSubspaceBounds 𝔉) (fs : BoundedFrameMatrixExists) (lv : CanonicalHeights2) : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedTermModelExists 𝔊 :=
     fun D N₀ J E r A P ϖ s col n sd sp hSlopeAux lw hWeightAux hIndexJ cm hFull5 w hn => by
   classical
   have pt : J ∈ periodPoints2 D.L := connectedComponentIn_subset _ _ hIndexJ

@@ -45,7 +45,7 @@ theorem final_statement_of_inputs (hMonomialLiftAux : AlgebraicLocusFromLocalCha
   have hx : ∀ k, x k ∈ integralClosureSubring T := by
     rintro (i | ⟨_ | _, a⟩)
     exacts [hξ i, (hU a).1, (hU a).2]
-  have hτ : ∀ (b : Bool), ∀ p ∈ 𝒮, sym (blockComponent3 b p.2.1) ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (sym (blockComponent3 b p.2.1)) c₀ ≠ 0 := by
+  have hτ : ∀ (b : Bool), ∀ p ∈ 𝒮, sym (blockComponent3 b p.2.1) ∈ siegelProof g ∧ thetaConstantAtLevel M (sym (blockComponent3 b p.2.1)) c₀ ≠ 0 := by
     intro b p hp
     obtain ⟨a1, a2, a3, hPointCondition, -⟩ := (cast_val_of_dvd.periodPoints2 p hp).1
     cases b

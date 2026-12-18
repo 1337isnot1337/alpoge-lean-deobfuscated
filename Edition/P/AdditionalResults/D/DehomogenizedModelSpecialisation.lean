@@ -11,13 +11,13 @@ set_option autoImplicit false
 
 namespace ValuationHeights3.M.P
 open MvPolynomial IntermediateField BoundContext DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.B.Z ValuationHeights3.M.K
-open SupplementaryConsequences.C (left_supplement_of_base)
+open SupplementaryConsequences.C (polynomialFromCoefficients)
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 variable {K L F R A τ τ' : Type} [Field K] [Field L] [Field F] [CommRing R] [CommRing A] {N d g : ℕ}
 
-def dehomogenizedForm2 (u : ExponentVector (N + 1) d → R) : hFLe3 N R := ∑ μ : ExponentVector (N + 1) d with ∑ i, (μ i : ℕ) = d, monomial (toFinsupp2 μ).tail (u μ)
-theorem dehomogenize_eq_toGeometricPoint (u : ExponentVector (N + 1) d → K) : dehomogenize11 (left_supplement_of_base u) = dehomogenizedForm2 u := dehomogenize_coefficients_sum u
+def dehomogenizedForm2 (u : ExponentVector (N + 1) d → R) : FinSuccPolynomial N R := ∑ μ : ExponentVector (N + 1) d with ∑ i, (μ i : ℕ) = d, monomial (toFinsupp2 μ).tail (u μ)
+theorem dehomogenize_eq_toGeometricPoint (u : ExponentVector (N + 1) d → K) : dehomogenize11 (polynomialFromCoefficients u) = dehomogenizedForm2 u := dehomogenize_coefficients_sum u
 theorem map_toGeometricPoint (φ : R →+* A) (u : ExponentVector (N + 1) d → R) : MvPolynomial.map φ (dehomogenizedForm2 u) = dehomogenizedForm2 (φ ∘ u) := by
   simp only [dehomogenizedForm2, map_sum, map_monomial, Function.comp]
 theorem coeff_toGeometricPoint (u : ExponentVector (N + 1) d → R) {μ : ExponentVector (N + 1) d} (e : ∑ i, (μ i : ℕ) = d) : (dehomogenizedForm2 u).coeff (toFinsupp2 μ).tail = u μ :=
@@ -60,7 +60,7 @@ theorem eval_sumAlgEquiv_eq_aeval (ψ : MvPolynomial τ ℤ →+* A) (x : τ' �
   | add p q a b => rw [map_add, eval₂_add, a, b, map_add]
   | mul_X p i a => rw [map_mul, eval₂_mul, a, map_mul]; rcases i with i | i <;> simp
 theorem exponent_arith_bound [Algebra K L] {v : τ → K} {v' : τ → F} (h : Specialises2 v v') (u : ExponentVector (N + 1) d → τ) {μ : ExponentVector (N + 1) d} (e : ∑ i, (μ i : ℕ) = d)
-    (o : v (u μ) = 1) {w : Fin (N + 1) → L} {w' : Fin (N + 1) → F} (G : ∀ P : hFLe3 N K, aeval w P = 0 → dehomogenizedForm2 (v ∘ u) ∣ P)
+    (o : v (u μ) = 1) {w : Fin (N + 1) → L} {w' : Fin (N + 1) → F} (G : ∀ P : FinSuccPolynomial N K, aeval w P = 0 → dehomogenizedForm2 (v ∘ u) ∣ P)
     (z : eval w' (dehomogenizedForm2 (v' ∘ u)) = 0) : Specialises2 (Sum.elim w (algebraMap K L ∘ v)) (Sum.elim w' v') := fun f q => by
   let ε : MvPolynomial τ ℤ →+* K := (aeval v : _ →ₐ[ℤ] K).toRingHom
   let π := Ideal.Quotient.mk (RingHom.ker ε)

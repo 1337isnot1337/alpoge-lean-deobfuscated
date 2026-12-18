@@ -14,7 +14,7 @@ import P.Auxiliary.C.CongruenceLevelBound
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+namespace AuxiliaryTheory.GrowthScaleModels.ExpBounds
 open GrowthScale
 variable {R : GrowthScale}
 
@@ -45,7 +45,7 @@ theorem small_below_exp_div_J {Y : IntegerProcess} (hY : R.Small2 Y) {f : ℕ �
     (hf : Tendsto (fun i => f i / R.J i) (R.U : Filter ℕ) (𝓝 s)) (h0 : 0 < s) :
     R.ImportedBelow Y fun i => Real.exp (f i) / R.J i := by
   refine (hY (s / 2) (by positivity)).mono' (Eventually.of_forall fun i => measureReal_nonneg) ?_
-  filter_upwards [eventually_le_of_div_J_limits (hAsymptotic.tendsto_linear_log_div_J (s / 2) 1) hf (by linarith),
+  filter_upwards [eventually_le_of_div_J_limits (ScaleAsymptotics.tendsto_linear_log_div_J (s / 2) 1) hf (by linarith),
     tendsto_scale_atTop.eventually_gt_atTop 0] with i hi hIndexJ
   have hle : Real.exp (s / 2 * R.J i) ≤ Real.exp (f i) / R.J i := calc
     _ = Real.exp (s / 2 * R.J i + Real.log (R.J i)) / R.J i := by
@@ -113,7 +113,7 @@ theorem chainIndex_zero : chainIndex R 𝔭 z 0 = z := by
 private theorem tendsto_log_add_mul_log_div_scale (hWithinBounds3 : 𝔭.withinBounds R) (k : ℝ) : Tendsto
     (fun i => (Real.log (𝔭.u i) + k * Real.log (R.J i)) / R.J i) (R.U : Filter ℕ)
     (𝓝 (𝔭.depth R)) := by
-  have := hWithinBounds3.2.1.tendsto_log_div.1.add ((hAsymptotic.tendsto_log_J_div_J2 (R := R)).const_mul k)
+  have := hWithinBounds3.2.1.tendsto_log_div.1.add ((ScaleAsymptotics.tendsto_log_J_div_J2 (R := R)).const_mul k)
   rw [mul_zero, add_zero] at this
   exact this.congr fun i => by ring
 
@@ -139,7 +139,7 @@ theorem chain_property_of_depth_lt (hn : 0 < R.n) (hWithinBounds3 : 𝔭.withinB
       fun i h => by linarith
     have := hle (α + 1) hα
     push_cast at this ⊢; linarith
-  · filter_upwards [hAsymptotic.eventually_le_modulus hWithinBounds3, tendsto_scale_atTop.eventually_ge_atTop 1, hWithinBounds3.1]
+  · filter_upwards [ScaleAsymptotics.eventually_le_modulus hWithinBounds3, tendsto_scale_atTop.eventually_ge_atTop 1, hWithinBounds3.1]
       with i hm hIndexJ hu
     have hu0 : (0 : ℝ) < 𝔭.u i := by exact_mod_cast (by omega : 0 < 𝔭.u i)
     have h5 : Real.exp (5 * Real.log (R.J i)) = R.J i ^ 5 := by
@@ -153,4 +153,4 @@ theorem chain_property_of_depth_lt (hn : 0 < R.n) (hWithinBounds3 : 𝔭.withinB
           mul_le_mul_of_nonneg_right hm' (Real.exp_pos _).le
       _ = _ := by ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+end AuxiliaryTheory.GrowthScaleModels.ExpBounds

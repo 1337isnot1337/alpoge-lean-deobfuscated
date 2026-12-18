@@ -132,15 +132,15 @@ theorem logHeight_eval_family_le {F : ι → MvPolynomial γ K} {d : ℕ} {B : �
   replace a := a.trans (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (Real.log_le_self (Nat.cast_nonneg _))
     (Nat.cast_nonneg _)) u) v)
   simpa [add_mul, mul_right_comm] using a
-def GroundRelation (γ K : Type) [Field K] (k : ℕ) : Set (γ → K) := {x | ∀ i, ∃ n ≤ k, x i = (n + 1 : ℕ)}
-theorem eq_zero_of_vanish_on_grid2 {k : ℕ} {G : MvPolynomial γ K} (d : G.totalDegree ≤ k) (h : ∀ x ∈ GroundRelation γ K k, eval x G = 0) : G = 0 := by
+def posNatGrid (γ K : Type) [Field K] (k : ℕ) : Set (γ → K) := {x | ∀ i, ∃ n ≤ k, x i = (n + 1 : ℕ)}
+theorem eq_zero_of_vanish_on_grid2 {k : ℕ} {G : MvPolynomial γ K} (d : G.totalDegree ≤ k) (h : ∀ x ∈ posNatGrid γ K k, eval x G = 0) : G = 0 := by
   classical
   refine eq_zero_of_eval_zero_at_prod_finset G (fun _ => (range (k + 1)).image fun n => ((n + 1 : ℕ) : K)) (fun i => ?_)
     fun x m => h x fun i => (mem_image.1 (m i)).imp fun n a => ⟨mem_range_succ_iff.1 a.1, a.2.symm⟩
   rw [card_image_of_injective _ fun a b e => by simpa using e, card_range]
   exact Nat.lt_succ_of_le ((degreeOf_le_totalDegree _ _).trans d)
 theorem logHeight_eval_le3 {F : Fin 3 → MvPolynomial (Fin 3) K} {d k : ℕ} {H : ℝ} (H1 : 1 ≤ H) (h : ∀ i, (F i).IsHomogeneous d)
-    (b : ∀ i α, logHeight ![1, (F i).coeff α] ≤ finrank ℚ K * H) {x : Fin 3 → K} (m : x ∈ GroundRelation (Fin 3) K k) {U : ℝ}
+    (b : ∀ i α, logHeight ![1, (F i).coeff α] ≤ finrank ℚ K * H) {x : Fin 3 → K} (m : x ∈ posNatGrid (Fin 3) K k) {U : ℝ}
     (hU : U = (4 * (d + 1) ^ 3 + (d + 1) * (3 * (k + 2)) : ℕ) * H) :
     (x ≠ 0 ∧ logHeight x / finrank ℚ K ≤ U) ∧ logHeight (fun i => eval x (F i)) / finrank ℚ K ≤ U := by
   have p : (0 : ℝ) < finrank ℚ K := Nat.cast_pos.2 Module.finrank_pos

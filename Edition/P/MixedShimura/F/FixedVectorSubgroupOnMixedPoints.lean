@@ -90,7 +90,7 @@ theorem exists_lift_first_column {γ₀ : SubFamily g} (h : γ₀ ∈ Γ) (l : S
   obtain ⟨x, rfl⟩ := (e3 g _).surjective x
   rw [mulVec_single_one]
   refine (congrFun (congrFun d.eq _) _).trans ?_
-  rw [group_compatibility_of_lifts, firstCol_isotropic]
+  rw [jacobiBlockMatrix, firstCol_isotropic]
   rcases x with i | i | i <;> simp [matrixBlock, hBoxCompat, firstColumnMatrix, Pi.single_apply, one_apply]
 
 include H
@@ -121,20 +121,20 @@ theorem add_slot_add_slot (h : T ∈ siegelBlockMatrices g (n + 1)) (t u : ℂ) 
 theorem actOnMixedPoint_of_decomp {γ₀ : SubFamily g} {l : SymplecticIndex g → ℤ} {x : ℤ} (d : IsBlockLift γ γ₀ (firstColumnMatrix n l) ((x : ℚ) • single 0 0 1)) {τ : CoordinateFamily g}
     (hτ : τ ∈ siegelProof g) (v : SymplecticIndex g → ℝ) (y : Fin n → ℂ) : ua γ (τ, remaining_condition τ v, y) =
       (act2 γ₀.1 τ, remaining_condition (act2 γ₀.1 τ) (toR (intToRat γ₀.1) *ᵥ v + fun i => (l i : ℝ)), y) := by
-  rw [ua, embedPoint_eq_pointToModel, action_pointToModel_of_decomp H d hτ v (logDiag_add_corner_isSymm y _), projectPoint_pointToModel H (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ ((logDiag_add_corner_isSymm y _).add (is_symm_smul_single_zero_zero _))]
+  rw [ua, embedPoint_eq_pointToModel, action_pointToModel_of_decomp H d hτ v (logDiag_add_corner_isSymm y _), projectPoint_pointToModel H (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ ((logDiag_add_corner_isSymm y _).add (is_symm_smul_single_zero_zero _))]
 theorem coord_diagSlot_eq_mul (b1 : hBOne) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (v : SymplecticIndex g → ℝ) {y : Fin n → ℂ} (hy : ∀ j, y j ≠ 0) (t : ℂ)
     (j : Fin n) (x : LayeredIndex g M) : co M (point2 τ (firstColumnMatrix n v) (size2 y + t • single 0 0 1)) (some ⟨(j.succ, j.succ), le_rfl⟩, x) =
       co M (point2 τ (firstColumnMatrix n v) (size2 y + t • single 0 0 1)) (none, x) * y j := by
   have m := H.mem_hom_iff_intertwines hτ (firstColumnMatrix n v) (logDiag_add_corner_isSymm y t)
   rw [co_eq_theta_mul_trace_character b1 m, co_eq_theta_mul_trace_character b1 m, H.lowerUnit_pointToModel hτ _ (logDiag_add_corner_isSymm y t), H.subspaceBlock_pointToModel hτ _ (logDiag_add_corner_isSymm y t),
-    character_logDiag_add_corner (α := Pi.single j 1) (fun i => by simp [segmentProfile, mul_vec_eq_of_cm_fixed_torsion, Pi.single_apply]) hy,
-    character_logDiag_add_corner (α := 0) (fun i => by simp [segmentProfile, mul_vec_eq_of_cm_fixed_torsion]) hy,
-    show (firstColumnMatrix n v *ᵥ fun i => (mul_vec_eq_of_cm_fixed_torsion (some ⟨(j.succ, j.succ), le_rfl⟩) i : ℝ)) = firstColumnMatrix n v *ᵥ fun i => (mul_vec_eq_of_cm_fixed_torsion none i : ℝ) by
-      funext i; simp [mulVec, dotProduct, firstColumnMatrix, mul_vec_eq_of_cm_fixed_torsion, Fin.sum_univ_succ, (Fin.succ_ne_zero j).symm]]
-  simp [segmentProfile, mul_vec_eq_of_cm_fixed_torsion, hIdem4, (Fin.succ_ne_zero j).symm, Pi.single_apply, pow_ite]
+    character_logDiag_add_corner (α := Pi.single j 1) (fun i => by simp [segmentProfile, pairIndicator, Pi.single_apply]) hy,
+    character_logDiag_add_corner (α := 0) (fun i => by simp [segmentProfile, pairIndicator]) hy,
+    show (firstColumnMatrix n v *ᵥ fun i => (pairIndicator (some ⟨(j.succ, j.succ), le_rfl⟩) i : ℝ)) = firstColumnMatrix n v *ᵥ fun i => (pairIndicator none i : ℝ) by
+      funext i; simp [mulVec, dotProduct, firstColumnMatrix, pairIndicator, Fin.sum_univ_succ, (Fin.succ_ne_zero j).symm]]
+  simp [segmentProfile, pairIndicator, hIdem4, (Fin.succ_ne_zero j).symm, Pi.single_apply, pow_ite]
 
 theorem theta_rel_iff_exists_group_slot (hGridInvariance : MumfordTateAlgebraStatement) (D : AsympMonotone g (n + 1) M (hENondegenerate2 n)) (h : T ∈ siegelBlockMatrices g (n + 1)) {T'} (h' : T' ∈ siegelBlockMatrices g (n + 1)) :
-    Orthogonal2 (D.θ T) (D.θ T') ↔ ∃ δ ∈ degree_closure_realization g (n + 1) M, ∃ t, T' = act2 δ.1 (T + firstDiagonalShift g n t) := by
+    NonzeroScalarProportional (D.θ T) (D.θ T') ↔ ∃ δ ∈ degree_closure_realization g (n + 1) M, ∃ t, T' = act2 δ.1 (T + firstDiagonalShift g n t) := by
   refine (D.sep T h T' h').trans (exists_congr fun δ => and_congr_right fun _ => ?_)
   rw [(((hGridInvariance g _).2.2 T h).2.2.2.2.2 _ cornerLine_isSymm).2.2.2]
   exact ⟨fun ⟨_, ⟨_, a, b⟩, e⟩ => (mem_complex_cornerLine_iff.1 a).imp fun t f => by rw [e, b, ← f, firstDiagonalShift],
@@ -154,7 +154,7 @@ theorem action_mem_and_exists_diagonal_shift (a : γ ∈ baseForm H Γ n) (h : p
   obtain ⟨τ, hτ, v, y, hy, rfl⟩ := exists_standard_form_of_mem hRegimeBound h
   obtain ⟨γ₀, -, l, x, d⟩ := levelSet2 H a
   rw [actOnMixedPoint_of_decomp H d hτ, embedPoint_eq_pointToModel, embedPoint_eq_pointToModel]
-  refine ⟨⟨hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ, hy⟩, jacobiPhase (act2 γ₀.1 τ) (toR (intToRat γ₀.1) *ᵥ v + fun i => (l i : ℝ)) - jacobiPhase τ v -
+  refine ⟨⟨CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ, hy⟩, jacobiPhase (act2 γ₀.1 τ) (toR (intToRat γ₀.1) *ᵥ v + fun i => (l i : ℝ)) - jacobiPhase τ v -
     ((x - logDeriv2 (fun i => l i) (toR (intToRat γ₀.1) *ᵥ v) : ℝ) : ℂ), ?_⟩
   rw [firstDiagonalShift, ← H.point_to_model_add_corner hτ _ (logDiag_add_corner_isSymm y _), action_pointToModel_of_decomp H d hτ v ((logDiag_add_corner_isSymm y _).add (is_symm_smul_single_zero_zero _))]
   congr 1

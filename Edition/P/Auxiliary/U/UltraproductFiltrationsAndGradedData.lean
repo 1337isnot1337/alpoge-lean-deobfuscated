@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes existence and uniqueness of ultraproduct filtrations under uniform
-approximation and bounded mass, proves Gram convergence and transfers graded constructions
-to the ultralimit.
+Characterizes unique ultraproduct filtrations, proving existence, pairing limits, and
+distance bounds under uniform approximation and bounded mass. Preserves scaling,
+integer steps, and matching section, span, saturation, and infinite-field fiber steps.
 -/
 
 module
@@ -21,7 +21,7 @@ variable {K : Type} [Field K] {I : Type} {𝒰 : Ultrafilter I} {M : I → Finit
   {U : FiniteRankModel.UltraLimit 𝒰 M M'} {C : ℝ}
 
 theorem is_ultraproduct_filtration_iff {x : ∀ i, (M i).F} {y : M'.F} :
-    isUltraproductFiltration U x y ↔ ∀ a, y.step a = ⨅ b ∈ Set.Iio a, U.weightLevelSet fun i => (x i).step b := by
+    isUltraproductFiltration U x y ↔ ∀ a, y.step a = ⨅ b ∈ Set.Iio a, U.submoduleClass fun i => (x i).step b := by
   refine ⟨fun h => h (fun b => SubmoduleModel.stackSub fun i => (x i).step b) fun _ _ => SubmoduleModel.mem_stackSub, fun h A hA a => ?_⟩
   obtain rfl : A = fun b => SubmoduleModel.stackSub (M := fun i => (M i).toSubmoduleModel) fun i => (x i).step b :=
     funext fun b => SubmoduleModel.Sub.ext fun w => (hA b w).trans SubmoduleModel.mem_stackSub.symm
@@ -97,12 +97,12 @@ theorem isUltraproductFiltration.smul {x : ∀ i, (M i).F} {y : M'.F} (h : isUlt
     refine iInf₂_le_of_le (b * c) hb' ?_
     rw [mul_div_cancel_right₀ _ hc'.ne']
 
-theorem is_ultraproduct_of_step_eq {x : ∀ i, (M i).F} {y : M'.F} (h : ∀ a, (U.weightLevelSet fun i => (x i).step a) = y.step a) :
+theorem is_ultraproduct_of_step_eq {x : ∀ i, (M i).F} {y : M'.F} (h : ∀ a, (U.submoduleClass fun i => (x i).step a) = y.step a) :
     isUltraproductFiltration U x y := is_ultraproduct_filtration_iff.2 fun a => by simpa only [h] using y.left a
 
 theorem isUltraproductFiltration.step_eq3 {x : ∀ i, (M i).F} {y : M'.F} (h : isUltraproductFiltration U x y)
     {R : ℕ} (hx : ∀ i, IsIntegerStep (x i) R) (a : ℝ) :
-    (U.weightLevelSet fun i => (x i).step a) = y.step a := by
+    (U.submoduleClass fun i => (x i).step a) = y.step a := by
   rw [is_ultraproduct_filtration_iff.1 h]
   refine le_antisymm (le_iInf₂ fun b hb => U.class_monotone fun i => (x i).anti (le_of_lt hb)) ?_
   have lt : ((⌈a⌉ - 1 : ℤ) : ℝ) < a := by
@@ -113,48 +113,48 @@ theorem isUltraproductFiltration.step_eq3 {x : ∀ i, (M i).F} {y : M'.F} (h : i
   refine iInf₂_le_of_le b hba (U.class_monotone fun i => ?_)
   rw [(hx i).1 b, (hx i).1 a, e]
 
-theorem isUltraproductFiltration.isIntegerStep_even_smul {x : ∀ i, (M i).F} {y : M'.F} (h :
+theorem isUltraproductFiltration.isIntegerStep {x : ∀ i, (M i).F} {y : M'.F} (h :
     isUltraproductFiltration U x y) {R : ℕ} (hx : ∀ i, IsIntegerStep (x i) R) :
     IsIntegerStep y R := by
   refine ⟨fun a => ?_, ?_, ?_⟩
   · rw [← h.step_eq3 hx, ← h.step_eq3 hx]
-    exact congrArg U.weightLevelSet (funext fun i => (hx i).1 a)
+    exact congrArg U.submoduleClass (funext fun i => (hx i).1 a)
   · rw [← h.step_eq3 hx, ← U.class_top]
-    exact congrArg U.weightLevelSet (funext fun i => (hx i).2.1)
+    exact congrArg U.submoduleClass (funext fun i => (hx i).2.1)
   · rw [← h.step_eq3 hx, ← U.class_bot]
-    exact congrArg U.weightLevelSet (funext fun i => (hx i).2.2)
+    exact congrArg U.submoduleClass (funext fun i => (hx i).2.2)
 
-section CMFieldProperties2
+section GradedData
 variable {k : ℕ} {D : ∀ i, Data2 (M i) k} {D' : Data2 M' k} (hg : ∀ i, (D i).g = D'.g) (hR : ∀ i, (D i).R = D'.R)
-  (hz : ∀ v a, (U.weightLevelSet fun i => ((D i).z v).step a) = (D'.z v).step a)
+  (hz : ∀ v a, (U.submoduleClass fun i => ((D i).z v).step a) = (D'.z v).step a)
 
-theorem level_set_sigma_tensor {J : Type} [Fintype J] (A : J → ∀ i, (M i).Sub Unit) :
-    (U.weightLevelSet fun i => productSub fun j => A j i) = productSub fun j => U.weightLevelSet (A j) := by
-  simp only [productSub, U.levelSet_iInf]
+theorem cls_productSub {J : Type} [Fintype J] (A : J → ∀ i, (M i).Sub Unit) :
+    (U.submoduleClass fun i => productSub fun j => A j i) = productSub fun j => U.submoduleClass (A j) := by
+  simp only [productSub, U.classMap_iInf]
   exact iInf_congr fun j => U.class_comap _ (A j)
 
 include hg hR hz
-theorem level_set_sections (e : ℕ) : (U.weightLevelSet fun i => (D i).product_le_sections e) = D'.product_le_sections e := by
-  simp only [Data2.product_le_sections, hg, hR, U.levelSet_iInf, U.class_map, level_set_sigma_tensor, hz]
-theorem level_set_shift_span (e e' : ℕ) : (U.weightLevelSet fun i => (D i).product_le_shiftSpan e e') = D'.product_le_shiftSpan e e' := by
-  simp only [Data2.product_le_shiftSpan, U.levelSet_iSup, U.class_map, level_set_sections hg hR hz]
-theorem level_set_saturated_family (e e' : ℕ) : (U.weightLevelSet fun i => (D i).product_le_saturatedFamily e e') =
-    D'.product_le_saturatedFamily e e' := by
-  have key : ∀ i, (D i).product_le_saturatedFamily e e' = ((D i).product_le_shiftSpan (min e (2 * D'.degree2 +
-      1)) (e' + 2 * D'.degree2)).comap2
-      (multMatrix D'.productPolynomial_mul e' (e' + 2 * D'.degree2)) := fun i => by
-    have h₁ : (D i).degree2 = D'.degree2 := by rw [Data2.degree2, hR, Data2.degree2]
-    have h₂ : (D i).productPolynomial_mul = D'.productPolynomial_mul := by rw [Data2.productPolynomial_mul,
-        hg, hR, Data2.productPolynomial_mul]
-    rw [Data2.product_le_saturatedFamily, h₂, h₁]
-  simp only [key, U.class_comap, level_set_shift_span hg hR hz]
+theorem cls_sections (e : ℕ) : (U.submoduleClass fun i => (D i).sectionSpace e) = D'.sectionSpace e := by
+  simp only [Data2.sectionSpace, hg, hR, U.classMap_iInf, U.class_map, cls_productSub, hz]
+theorem cls_shift_span (e e' : ℕ) : (U.submoduleClass fun i => (D i).shiftSpan e e') = D'.shiftSpan e e' := by
+  simp only [Data2.shiftSpan, U.classMap_iSup, U.class_map, cls_sections hg hR hz]
+theorem cls_saturated_family (e e' : ℕ) : (U.submoduleClass fun i => (D i).saturatedFamilyAt e e') =
+    D'.saturatedFamilyAt e e' := by
+  have key : ∀ i, (D i).saturatedFamilyAt e e' = ((D i).shiftSpan (min e (2 * D'.totalRadius +
+      1)) (e' + 2 * D'.totalRadius)).comap2
+      (multMatrix D'.denominatorPolynomial e' (e' + 2 * D'.totalRadius)) := fun i => by
+    have h₁ : (D i).totalRadius = D'.totalRadius := by rw [Data2.totalRadius, hR, Data2.totalRadius]
+    have h₂ : (D i).denominatorPolynomial = D'.denominatorPolynomial := by rw [Data2.denominatorPolynomial,
+        hg, hR, Data2.denominatorPolynomial]
+    rw [Data2.saturatedFamilyAt, h₂, h₁]
+  simp only [key, U.class_comap, cls_shift_span hg hR hz]
   rfl
-theorem level_set_generic_fiber_step [Infinite K] {p : K × K} (hp : p ≠ 0) (a : ℝ) :
-    (U.weightLevelSet fun i => ((D i).supportFiltration.eval2 p).step a) = (D'.supportFiltration.eval2 p).step a := by
-  have idx : ∀ i, (D i).stepIndex a = D'.stepIndex a := fun i => by rw [Data2.stepIndex, Data2.degree2, hR,
-      Data2.stepIndex, Data2.degree2]
+theorem cls_generic_fiber_step [Infinite K] {p : K × K} (hp : p ≠ 0) (a : ℝ) :
+    (U.submoduleClass fun i => ((D i).supportFiltration.eval2 p).step a) = (D'.supportFiltration.eval2 p).step a := by
+  have idx : ∀ i, (D i).stepIndex a = D'.stepIndex a := fun i => by rw [Data2.stepIndex, Data2.totalRadius, hR,
+      Data2.stepIndex, Data2.totalRadius]
   simp only [Data2.supportFiltration_eval_step, idx, Data2.eval_generatedFamily_eq_diagonal _ _ hp, U.class_map,
-      level_set_saturated_family hg hR hz]
-end CMFieldProperties2
+      cls_saturated_family hg hR hz]
+end GradedData
 
 end AuxiliaryTheory.LocalModels

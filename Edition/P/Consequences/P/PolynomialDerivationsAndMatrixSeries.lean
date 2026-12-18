@@ -204,11 +204,11 @@ lemma partial_shiftedParameterProduct (j : 𝓑.Index2) :
     inv_mul_cancel₀ (nat_cast_sub_coord_ne_zero (e := e) (.inl j)), one_mul, mul_neg_one]
 
 lemma dual_derivation_eq_inverse_sum (a : 𝓑.Index2) (c : P.L) :
-    coordinateDerivation P a c = ∑ j, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j * P.pd (.inl j) c := by
+    coordinateDerivation P a c = ∑ j, (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j * P.pd (.inl j) c := by
   simp [coordinateDerivation]
 
 lemma dual_derivation_parameter (a : 𝓑.Index2) (j : 𝓑.Index2) :
-    coordinateDerivation P a (P.x (.inl j) 𝓑.t) = (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j := by
+    coordinateDerivation P a (P.x (.inl j) 𝓑.t) = (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j := by
   rw [dual_derivation_eq_inverse_sum]
   simp [P.pdOnVars, 𝓑.hTrans4]
 
@@ -251,7 +251,7 @@ lemma weighted_derivation_inv_shift (i : M) (e : ℕ) (q : ι) : weightedBaseDer
   rw [Derivation.leibniz_inv, map_sub, Derivation.map_natCast, left_partial_right_embedding]
   simp
 
-lemma weighted_derivation_eq_dual_sum (i : M) (c : P.L) : weightedBaseDerivation p i c = ∑ a, mul_vec_eq_of_cm_fixed_torsion P (.inr (p i)) a * coordinateDerivation P a c := by
+lemma weighted_derivation_eq_dual_sum (i : M) (c : P.L) : weightedBaseDerivation p i c = ∑ a, coordinateValue P (.inr (p i)) a * coordinateDerivation P a c := by
   simp only [weightedBaseDerivation_apply, kernelCorrectionCoeff, dual_derivation_parameter]
   simp only [dual_derivation_eq_inverse_sum, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -267,14 +267,14 @@ lemma weighted_and_dual_poly_derivations (deltaBase : Derivation ℚ (MvPolynomi
     (hProductAux13 : ∀ q, deltaBase q = weightedCoeffDerivative (fun i => ⇑(weightedBaseDerivation p i)) q)
     (delta8 : Derivation ℚ (MvPolynomial 𝓑.Index2 P.L) (MvPolynomial 𝓑.Index2 P.L))
     (hPsMap : ∀ q, delta8 q = weightedCoeffDerivative (fun a => ⇑(rationalDualDerivation (P := P) a)) q) (q : MvPolynomial 𝓑.Index2 P.L) :
-    segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (directionalDerivation P q) = deltaBase (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) q) := by
+    segmentPoint (fun i => coordinateValue P (.inr (p i))) (directionalDerivation P q) = deltaBase (segmentPoint (fun i => coordinateValue P (.inr (p i))) q) := by
   have hF : ∀ q, directionalDerivation P q = delta8 q := fun q => (hPsMap q).symm
-  have hDeltaZero : ∀ a, deltaBase (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (MvPolynomial.X a)) = 0 := by
+  have hDeltaZero : ∀ a, deltaBase (segmentPoint (fun i => coordinateValue P (.inr (p i))) (MvPolynomial.X a)) = 0 := by
     intro a
     rw [segmentPoint, MvPolynomial.aeval_X, map_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [Derivation.leibniz, polynomial_derivation_X _ deltaBase hProductAux13, polynomial_derivation_C _ deltaBase hProductAux13]
-    simp [mul_vec_eq_of_cm_fixed_torsion, weighted_derivation_right_embedding]
+    simp [coordinateValue, weighted_derivation_right_embedding]
   induction q using MvPolynomial.induction_on
   next c =>
     rw [hF, polynomial_derivation_C _ delta8 hPsMap, segmentPoint, segmentPoint, map_sum, MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq,
@@ -411,12 +411,12 @@ theorem matrix_series_of_derivation_hypotheses : DetCongruenceFromSeriesIdentiti
       simp only [partial_shiftedParameterProduct, smul_eq_mul, neg_mul, Finset.sum_mul, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun j _ => by ring
     have hCoeffMul : ∀ (c : P.L) (q : MvPolynomial 𝓑.Index2 P.L),
-        segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (c • q) = c • segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) q :=
+        segmentPoint (fun i => coordinateValue P (.inr (p i))) (c • q) = c • segmentPoint (fun i => coordinateValue P (.inr (p i))) q :=
       fun c q => map_smul (MvPolynomial.aeval _) c q
-    have hC : segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (MvPolynomial.C (shiftedParameterProduct P e)) = MvPolynomial.C (shiftedParameterProduct P e) :=
+    have hC : segmentPoint (fun i => coordinateValue P (.inr (p i))) (MvPolynomial.C (shiftedParameterProduct P e)) = MvPolynomial.C (shiftedParameterProduct P e) :=
       MvPolynomial.aeval_C _ _
-    have hIterMem4 : ∀ r q, segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) ((directionalDerivation P)^[r] q) =
-        (⇑deltaBase)^[r] (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) q) := by
+    have hIterMem4 : ∀ r q, segmentPoint (fun i => coordinateValue P (.inr (p i))) ((directionalDerivation P)^[r] q) =
+        (⇑deltaBase)^[r] (segmentPoint (fun i => coordinateValue P (.inr (p i))) q) := by
       intro r
       induction r with
       | zero => exact fun q => rfl

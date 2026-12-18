@@ -1,6 +1,6 @@
 /- Reading edition
-Compares two valuation subrings through bounds on derivative expressions, and uses this
-comparison to derive a valuation inclusion statement from the main hypotheses.
+Compares the two valuation subrings on the prescribed derivative expressions. Each comparison
+yields an inclusion, so antisymmetry gives uniqueness under the geometric hypotheses.
 -/
 
 import P.Varieties.H.HypothesisPackagesAndMainAssembly
@@ -24,7 +24,7 @@ theorem AuxInequalities.le {K R : Type} [Field K] [Field R] [Algebra K R] {n : �
   rw [map_mul, e] at this
   exact (V'.valuation_le_one_iff f).1 ((mul_le_iff_le_one_left (pow_pos (V'.valuation.pos_iff.2 n') m)).1 this)
 
-theorem valuation_le_of_derivation_bounds : GeometricHypotheses → uniqueValuationGeneralType := fun o n K R _ _ _ _ O V z D f gt k => by
+theorem unique_valuation_of_derivation_bounds : GeometricHypotheses → uniqueValuationGeneralType := fun o n K R _ _ _ _ O V z D f gt k => by
   obtain ⟨ρ, hRhoMem, a, b⟩ := (k true).2.1
   obtain ⟨ρ', hRhoPrimeMem, a', b'⟩ := (k false).2.1
   have hOSubV : ∀ i, ∀ c ∈ O, algebraMap K R c ∈ V i := fun i c m => (k i).1.ge m

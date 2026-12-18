@@ -140,7 +140,7 @@ theorem complex_shift_mem_domain : SubvarietyContainsLines := by
       module
     rw [h4]
     exact Submodule.smul_mem _ _ h3
-  have hLineMem : ∀ a : ℝ, τ + (a : ℂ) • S.map ofReal ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ := by
+  have hLineMem : ∀ a : ℝ, τ + (a : ℂ) • S.map ofReal ∈ lieLocus 𝔩 τ := by
     intro a
     have hImEq4 : (τ + (a : ℂ) • S.map ofReal).map im = τ.map im := by ext i j; simp
     refine ⟨⟨hτ.1.add ((hS.map _).smul _), hImEq4 ▸ hτ.2⟩, ?_⟩

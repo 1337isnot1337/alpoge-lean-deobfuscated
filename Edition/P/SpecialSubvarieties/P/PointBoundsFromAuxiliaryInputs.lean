@@ -10,8 +10,8 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] GrowthBounds.E
 variable {g r M R : ℕ}
@@ -61,7 +61,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   have cl : ∀ s, heightBoundAtDim g r M s := fun s => by
     induction s with
     | zero => exact fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h => absurd h (Nat.not_lt_zero _)
-    | succ s ih => exact exists_power_series_correction H hWeighted iso polynomial_cut_statement_holds hAdmissible zilber_pink_statement_holds hPairExists lv ih
+    | succ s ih => exact heightBoundAtDim_succ H hWeighted iso polynomial_cut_statement_holds hAdmissible zilber_pink_statement_holds hPairExists lv ih
   obtain ⟨hLv, hLvAux⟩ := level_bound_large lv hEventually.1
   have level_seven_of_level_nine := lv.mono (show 7 ≤ 9 by norm_num) le_rfl
   have al := H.alg g M lv r 𝔲 D
@@ -70,10 +70,10 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   rw [show ex (1 / ((2 * M ^ 2 : ℕ) : ℂ)) = seq2 M by rw [seq2]; push_cast; rfl] at hRootSqLe
   obtain ⟨k, _, hAdjointPairs, hKAddTwo⟩ := a1.elim hRootSqLe
   have := Special2.numberField_sup_adjoin_range k hPower
-  have fin := (Special2.orbit_finite_and_card_le_finrank k _ (Special2.mem_sup_adjoin_range k (mem_roots_map_of_eval_eq_zero (D.θ p)))).1
-  obtain ⟨n, hn⟩ : ∃ n, n = (Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (D.θ p))).ncard := ⟨_, rfl⟩
+  have fin := (Special2.orbit_finite_and_card_le_finrank k _ (Special2.mem_sup_adjoin_range k (coordinateRatio (D.θ p)))).1
+  obtain ⟨n, hn⟩ : ∃ n, n = (Special2.HasBoundedDuplicationModel k (coordinateRatio (D.θ p))).ncard := ⟨_, rfl⟩
   have n1 : 1 ≤ n := hn ▸ (Set.ncard_pos fin).2 ⟨_, RingEquiv.refl ℂ, fun _ _ => rfl, rfl⟩
-  have dg : extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (D.θ p))) (n * (d * (2 * M ^ 2))) := ⟨_, this, (Special2.finrank_sup_adjoin_le_of_orbit_bound
+  have dg : extendedDegree (Sum.elim a (coordinateRatio (D.θ p))) (n * (d * (2 * M ^ 2))) := ⟨_, this, (Special2.finrank_sup_adjoin_le_of_orbit_bound
     (fun L c => (H.G.f.fieldTag L c).1) k hPower hn.ge).trans (Nat.mul_le_mul_left n hAdjointPairs), by
       rintro (i | i)
       exacts [le_sup_left (a := k) (hKAddTwo (.inl i)), Special2.mem_sup_adjoin_range k _ i]⟩
@@ -85,7 +85,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   have hMono := hLv.mono hE45
   have hTwoLeU : (2 : ℝ) ≤ U := by exact_mod_cast le_trans (by norm_num) hMono
   have mU : ((2 * M ^ 2 : ℕ) : ℝ) ≤ U :=
-    Nat.cast_le.2 (hLeU (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hLv (Le.mono (j := 3) (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub hLvAux) Le.discriminant_estimates_le_bound))))))
+    Nat.cast_le.2 (hLeU (GrowthBounds.up (GrowthBounds.le_E_one_of_Le hLv (Le.mono (j := 3) (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub hLvAux) Le.discriminant_estimates_le_bound))))))
   obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = (n * (d * (2 * M ^ 2)) : ℕ) + t + 2 := ⟨_, rfl⟩
   rw [← hY] at hb
   have d0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
@@ -98,7 +98,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
     rw [hY, Nat.cast_mul, Nat.cast_mul]
     nlinarith [mul_le_mul_of_nonneg_left mU (mul_nonneg (by linarith : (0 : ℝ) ≤ n) d0),
       mul_le_mul_of_nonneg_right b1 (show 0 ≤ t + 2 by linarith)]
-  have hGaloisConj : ∀ (σ : ℂ ≃+* ℂ), ∀ p' ∈ siegelBlockMatrices g r, (mem_roots_map_of_eval_eq_zero (D.θ p') = fun i => σ (mem_roots_map_of_eval_eq_zero (D.θ p) i)) →
+  have hGaloisConj : ∀ (σ : ℂ ≃+* ℂ), ∀ p' ∈ siegelBlockMatrices g r, (coordinateRatio (D.θ p') = fun i => σ (coordinateRatio (D.θ p) i)) →
       ∃ N : ℕ, (N : ℝ) ≤ Y ^ (E 1 U * U) ∧ D.KernelTestBounds (D.toFamily2 p') N := fun σ p' m e => by
     have w := scale2 hMono hTwoLeY (by linarith) (le_mul_of_one_le_left (by linarith) (by linarith))
       (show E (600 * ((g + r) ^ 2 + 1)) R ≤ U from (GrowthBounds.le_E 45 _).trans_eq hU.symm)
@@ -108,7 +108,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
       ((dg.map σ).of_dist_le2 le_rfl fun k h i => by rw [e]; exact h (.inr i))
       (fun i => by rw [e]; exact (logHeight_galois_invariant H.h0 σ _).trans_le ((hb i).trans w)) (by positivity) (by
         rw [Fintype.card_prod, Fintype.card_fin]
-        exact hLeU (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hLv (Le.mono (j := 1) (Le.mul (Le.pairSub hEventually.2.1) (Le.pairSub hEventually.2.1)))))))
+        exact hLeU (GrowthBounds.up (GrowthBounds.le_E_one_of_Le hLv (Le.mono (j := 1) (Le.mul (Le.pairSub hEventually.2.1) (Le.pairSub hEventually.2.1)))))))
     refine ⟨N, b1.trans ?_, b2⟩
     rw [pow_mul]
     refine (pow_le_pow_left₀ (by positivity) (discriminant_estimates_le_bound hMono hTwoLeY ?_) _).trans
@@ -116,7 +116,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
     generalize (U * Y) ^ U = W at hSolve ⊢
     have hWLe : W ≤ U * W := le_mul_of_one_le_left (by linarith) (by linarith)
     nlinarith [mul_le_mul_of_nonneg_right hTwoLeU (show 0 ≤ U * W by linarith)]
-  have ch : ∀ ξ ∈ Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (D.θ p)), ∃ p', mem_roots_map_of_eval_eq_zero (D.θ p') = ξ ∧ D.complexDimension2 (D.toFamily2 p') = D.complexDimension2 (D.toFamily2 p) ∧
+  have ch : ∀ ξ ∈ Special2.HasBoundedDuplicationModel k (coordinateRatio (D.θ p)), ∃ p', coordinateRatio (D.θ p') = ξ ∧ D.complexDimension2 (D.toFamily2 p') = D.complexDimension2 (D.toFamily2 p) ∧
       p' ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a ∧ ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p' ∧
       ∃ N : ℕ, (N : ℝ) ≤ Y ^ (E 1 U * U) ∧ D.KernelTestBounds (D.toFamily2 p') N := by
     rintro _ ⟨σ, x, rfl⟩
@@ -127,7 +127,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   choose! f f1 f2 hCombined3 hConstraint hSpec12 using ch
   have c0 : 0 < E 1 U * U := Nat.mul_pos (lt_of_lt_of_le (by norm_num) (hMono.E 1)) (lt_of_lt_of_le (by norm_num) hMono)
   have c1 : 2 * (E 1 U * U) ≤ E 2 U :=
-    GrowthBounds.exists_power_series_correction hMono (Le.mono (j := 2) (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 1 U)))))
+    GrowthBounds.le_E_succ_of_Le hMono (Le.mono (j := 2) (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 1 U)))))
   have hOneLePow : 1 ≤ Y ^ (E 1 U * U) := one_le_pow₀ (by linarith)
   have key : (n : ℝ) ≤ E 30 (E 2 U) * (⌊Y ^ (E 1 U * U)⌋₊ : ℝ) ^ (1 / ((2 * (E 1 U * U) : ℕ) : ℝ)) := by
     by_contra hc
@@ -153,7 +153,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   have hE33 := hMono.E 33
   have c2 : ((E 30 (E 2 U) : ℕ) : ℝ) * U ≤ E 33 U := by
     rw [GrowthBounds.E_comp]
-    exact_mod_cast GrowthBounds.exists_power_series_correction hMono (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 32 U))))
+    exact_mod_cast GrowthBounds.le_E_succ_of_Le hMono (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 32 U))))
   have finiteness_branch_of_auxiliary_results : Y ≤ (E 33 U * (d + t + 2)) ^ 2 := (hYLe.trans (mul_le_mul_of_nonneg_right hSolution (by positivity))).trans
     (le_trans (le_of_eq (by ring)) (pow_le_pow_left₀ (by positivity)
       (mul_le_mul_of_nonneg_right c2 (show 0 ≤ d + t + 2 by linarith)) 2))

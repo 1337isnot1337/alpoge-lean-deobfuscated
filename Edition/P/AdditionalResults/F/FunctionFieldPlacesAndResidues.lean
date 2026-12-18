@@ -17,19 +17,19 @@ namespace coordinateData.V
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-theorem mem_riemann_roch_iff_valuation_le {D : Divisor3 k F} {f : F} : f ∈ combinedStageValue D ↔ ∀ P, P.1 f ≤ WithZero.exp (D P) := Iff.rfl
+theorem mem_riemann_roch_iff_valuation_le {D : Divisor3 k F} {f : F} : f ∈ riemannRochSpace D ↔ ∀ P, P.1 f ≤ WithZero.exp (D P) := Iff.rfl
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-theorem mem_riemann_roch_iff_neg_le_order {D : Divisor3 k F} {f : F} (hf : f ≠ 0) : f ∈ combinedStageValue D ↔ ∀ P, -D P ≤ P.ord2 f := forall_congr' fun P => by
+theorem mem_riemann_roch_iff_neg_le_order {D : Divisor3 k F} {f : F} (hf : f ≠ 0) : f ∈ riemannRochSpace D ↔ ∀ P, -D P ≤ P.ord2 f := forall_congr' fun P => by
   change P.1 f ≤ _ ↔ _
   rw [Place2.ord2, neg_le_neg_iff, WithZero.log_le_iff_le_exp ((map_ne_zero _).2 hf)]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-theorem divisor_space_mono {D E : Divisor3 k F} (h : D ≤ E) : combinedStageValue D ≤ combinedStageValue E := fun _ hf P => (hf P).trans (WithZero.exp_le_exp.2 (h P))
+theorem divisor_space_mono {D E : Divisor3 k F} (h : D ≤ E) : riemannRochSpace D ≤ riemannRochSpace E := fun _ hf P => (hf P).trans (WithZero.exp_le_exp.2 (h P))
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-theorem mul_mem_combinedStageValue {D E : Divisor3 k F} {f g : F} (hf : f ∈ combinedStageValue D) (hg : g ∈ combinedStageValue E) :
-    f * g ∈ combinedStageValue (D + E) := fun v => by
+theorem mul_mem_combinedStageValue {D E : Divisor3 k F} {f g : F} (hf : f ∈ riemannRochSpace D) (hg : g ∈ riemannRochSpace E) :
+    f * g ∈ riemannRochSpace (D + E) := fun v => by
   change v.1 (f * g) ≤ _
   rw [map_mul, Finsupp.add_apply, WithZero.exp_add]
   exact mul_le_mul' (hf v) (hg v)
@@ -185,14 +185,14 @@ instance infinitePlaces : Infinite (Place2 k F) := by
   choose P hP using exists_place_valuation_sub_constant_lt_one ht
   exact Infinite.of_injective P fun a b e => residue_representative_unique (P b) (e ▸ hP a) (hP b)
 
-theorem lead (D : Divisor3 k F) (P : Place2 k F) : ∃ l : combinedStageValue D →ₗ[k] k,
-    (∀ f : combinedStageValue D, l f = P.ev (f * P.u ^ (D P))) ∧
-      ∀ f : combinedStageValue D, l f = 0 ↔ (f : F) ∈ combinedStageValue (D - point2 P) := by
+theorem lead (D : Divisor3 k F) (P : Place2 k F) : ∃ l : riemannRochSpace D →ₗ[k] k,
+    (∀ f : riemannRochSpace D, l f = P.ev (f * P.u ^ (D P))) ∧
+      ∀ f : riemannRochSpace D, l f = 0 ↔ (f : F) ∈ riemannRochSpace (D - point2 P) := by
   classical
   have e : ∀ f, P.1 (f * P.u ^ D P) = P.1 f / WithZero.exp (D P) := fun f => by
     rw [map_mul, map_zpow₀, valuation_uniformizer P, ← WithZero.exp_zsmul, smul_eq_mul, mul_neg_one,
       WithZero.exp_neg, div_eq_mul_inv]
-  have hNormLe : ∀ f : combinedStageValue D, P.1 (f * P.u ^ D P) ≤ 1 := fun f => by
+  have hNormLe : ∀ f : riemannRochSpace D, P.1 (f * P.u ^ D P) ≤ 1 := fun f => by
     rw [e, div_le_one₀ WithZero.exp_pos]
     exact mem_riemann_roch_iff_valuation_le.1 f.2 P
   refine ⟨⟨⟨fun f => P.ev (f * P.u ^ D P), fun f g => by

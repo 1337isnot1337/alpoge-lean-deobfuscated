@@ -10,7 +10,7 @@ import P.Arithmetic.W.WittDirectionalAndRescalingReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 
 namespace LinearChangeOfVariables
 
@@ -107,7 +107,7 @@ private def row {S : Type} [CommRing S] (a : Matrix κ μ (WittVector p S)) (i :
 
 variable (K : Type) [Field K] (κ μ) in
 private def change (I' : WittMultiIndex fun _ : κ => m + 1) (I : WittMultiIndex fun _ : μ => m + 1) :
-    JetCoeffIndex K (m + 1) (κ × μ) :=
+    WittCoordinatePolynomial K (m + 1) (κ × μ) :=
   (ev K _ (row p m (Matrix.of fun i k => wittVariables p (fun _ : κ × μ => m + 1) K (i, k)))
     (monomial I' 1)).coeff I
 
@@ -147,7 +147,7 @@ private theorem eval_change_eq_row_coeff {K S : Type} [Field K] [CommRing S] [Al
 
 private theorem affine_eval_matrix_mul {K S ι : Type} [Field K] [CommRing S] [Algebra K S] [Fintype κ]
     (x : CoordinateFamily p ι S) (ν : Matrix ι κ (WittVector p S)) (a : Matrix κ μ (WittVector p S))
-    (Q : JetCoeffIndex K (m + 1) ι) :
+    (Q : WittCoordinatePolynomial K (m + 1) ι) :
     segmentPoint p m x (ν * a) Q = ev S _ (row p m a) (segmentPoint p m x ν Q) := by
   rw [segmentPoint, segmentPoint, ← AlgHom.restrictScalars_apply K (ev S _ (row p m a)), alg_hom_eval]
   symm
@@ -167,7 +167,7 @@ private theorem affine_eval_matrix_mul {K S ι : Type} [Field K] [CommRing S] [A
     rfl
 
 private theorem affine_eval_eq_row_eval_shift {K S : Type} [Field K] [CommRing S] [Algebra K S]
-    (x : CoordinateFamily p κ S) (a : Matrix κ μ (WittVector p S)) (Q : JetCoeffIndex K (m + 1) κ) :
+    (x : CoordinateFamily p κ S) (a : Matrix κ μ (WittVector p S)) (Q : WittCoordinatePolynomial K (m + 1) κ) :
     segmentPoint p m x a Q = ev S _ (row p m a) (shift p m x Q) := by
   rw [segmentPoint, shift, ← AlgHom.restrictScalars_apply K (ev S _ (row p m a)), alg_hom_eval]
   symm

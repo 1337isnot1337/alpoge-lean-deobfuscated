@@ -117,7 +117,7 @@ private theorem block_relation_of_shift {R : (CoordIndex dep → ℕ) → (Coord
     (hR : ∀ t, R t (t + s)) : Z.HasBlockRelation R f := fun t u hNonzero => by
   by_cases hu : u = t + s
   · exact hu ▸ hR t
-  · rw [mul_assoc, hf, ← mul_assoc, Z.G.trace_zero_on_real_span u _ hu, zero_mul] at hNonzero
+  · rw [mul_assoc, hf, ← mul_assoc, Z.G.proj_mul_proj_eq_zero_of_ne u _ hu, zero_mul] at hNonzero
     exact (hNonzero rfl).elim
 
 private theorem block_relation_mono {R R' : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f : Z.N.toSubmoduleModel.endomorphismAlgebra}

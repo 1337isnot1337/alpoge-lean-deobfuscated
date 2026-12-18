@@ -21,13 +21,13 @@ variable {p : ℕ} (v : Place2 p) {D : Datum2} (C : D.ThetaFamilyData)
 def Place2.IsThetaFrobCongruent (σ : ℂ ≃+* ℂ) : Prop := ∀ x ∈ v.V, v.V.valuation (σ x - x ^ p) < 1
 def Place2.IsInertiaOnAlgebraic (σ : ℂ ≃+* ℂ) : Prop := ∀ x ∈ v.V, v.V.valuation (σ x - x) < 1
 abbrev queryKey {n : ℕ} (A : SquareMatrix n ℤ) : SquareMatrix n ℚ := A.map Int.cast
-abbrev criterion_of_coordinate_denominators {n : ℕ} (A : SquareMatrix n ℚ) : SquareMatrix n ℂ := A.map Rat.cast
+abbrev ratMatrixToComplex {n : ℕ} (A : SquareMatrix n ℚ) : SquareMatrix n ℂ := A.map Rat.cast
 def translateWitt {D' : Datum2} (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (y : Vec2 D.n ℝ) : Vec2 D'.n ℝ := α.map (Rat.cast : ℚ → ℝ) *ᵥ y
 def IsBoundedIsogeny (D D' : Datum2) (d : ℕ) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) : Prop := 0 < d ∧ D.Hom D' α ∧ ∃ β, D'.Hom D β ∧
   β * α = 1 ∧ α * β = 1 ∧ ∀ i j, (d * α i j).den = 1 ∧ (d * β j i).den = 1
 def Eqv {n : ℕ} (l M : ℕ) (α β : SquareMatrix n ℚ) : Prop := ∃ (k : ℕ) (A : SquareMatrix n ℤ), (l : ℚ) ^ k • (α - β) = (M : ℚ) • queryKey A
 def IsAdapted (D : Datum2) (j : ℕ) (α β : SquareMatrix D.n ℚ) : Prop := ∀ x : Vec2 D.n ℂ, (∀ i, x i ∈ v.V) → (∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0) →
-  ∀ i, ∃ w ∈ v.V, (criterion_of_coordinate_denominators (α - β) *ᵥ x) i = p ^ j * w
+  ∀ i, ∃ w ∈ v.V, (ratMatrixToComplex (α - β) *ᵥ x) i = p ^ j * w
 def affineLineGrading (D : Datum2) (M j : ℕ) : Set (IntGL D.n) := {γ | γ ∈ D.level2 M ∧ IsAdapted v D j (queryKey γ.1) 1}
 def LocalAlgebraicChart (i : Fin (C.r 3)) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ C.θ 3 y i ≠ 0 ∧ (∀ j, C.θ 3 y j / C.θ 3 y i ∈ v.V) ∧
   ∃ T ∈ C.𝒯 3, ∀ j ∈ T, v.V.valuation (C.θ 3 y j / C.θ 3 y i) = 1
@@ -51,38 +51,38 @@ def GoodReductionAndHeckeBounds (S : Scheme2) : Prop := ∀ D D' : Datum2, ∃ N
   (∀ M ∈ coprimeLevelSet D.n p, ShiftChainCondition v (S.C D) (3 * M) 0 ∧ ∀ d ∈ coprimeLevelSet D.n p, SubFamilyIsogenyCompatible v (S.C D) (S.C D') (3 * M) 0 d) ∧
   (∀ d α y, IsBoundedIsogeny D D' d α → inSomeLocalChart v (S.C D) y → inSomeLocalChart v (S.C D') (translateWitt α y)) ∧ ∀ y ∈ D.X, D.sd y = 0 → inSomeLocalChart v (S.C D) y
 
-def isAdaptedTripleBlock (c : Vec2 D.n ℝ) (𝔱 U : ShiftedBaseIndex D.n) : Prop := D.IsMinimalLie U c ∧ (∀ a ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U) ∧
+def isAdaptedTripleBlock (c : Vec2 D.n ℝ) (𝔱 U : RationalSubspace D.n) : Prop := D.IsMinimalLie U c ∧ (∀ a ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U) ∧
   Module.finrank ℚ U = 3 * Module.finrank ℚ ↥(U ⊓ 𝔱) ∧ ∀ x ∈ U, IsNilpotent (ad D.L ℚ x) → x = 0
-def ContainsSpecialLinear2 (D : Datum2) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) : Prop := D.IsAdmissibleExtension 𝔱 c ∧ (∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) ∧
+def IsAdaptedSelfCentralizingSubspace (D : Datum2) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) : Prop := D.IsAdmissibleExtension 𝔱 c ∧ (∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) ∧
   D.pp c ≤ ⨆ U, ⨆ _ : isAdaptedTripleBlock c 𝔱 U, project2 U
-def boundedCommonFieldExtension : Prop := ∀ D, Top.IsVariableOrZero D → ∃ 𝔱, ContainsSpecialLinear2 D D.y₀ 𝔱
+def boundedCommonFieldExtension : Prop := ∀ D, Top.IsVariableOrZero D → ∃ 𝔱, IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱
 def effectiveRealTailBounds : Prop := ∀ (L : Type) [Field L] [NumberField L] (ι : NumberField.RingOfIntegers L ≃+* NumberField.RingOfIntegers L),
   (∀ (τ : L →+* ℂ) a, τ (ι a : L) = starRingEnd ℂ (τ a)) → (∃ a, ι a ≠ a) → ∀ m : ℕ, 0 < m →
   ∃ (N₀ : ℕ) (f : Polynomial ℤ), 0 < N₀ ∧ f.Monic ∧ ∀ p : ℕ, p.Prime → ¬ p ∣ N₀ → (f.map (Int.castRingHom (ZMod p))).Splits →
     ∀ P : Ideal (NumberField.RingOfIntegers L), P.IsMaximal → (p : NumberField.RingOfIntegers L) ∈ P →
       ∃ a, a * ι a = p ^ 2 ∧ (m : NumberField.RingOfIntegers L) ∣ a - p ∧
         Ideal.span {a} * P.map ι = Ideal.span {(p : NumberField.RingOfIntegers L)} * P
-def DiagonalTorsion (𝔱 : ShiftedBaseIndex D.n) (m : ℕ) (h : Vec2 D.n ℂ) (δ : SquareMatrix D.n ℚ) : Prop := (∃ j, IsBoundedIsogeny D D (p ^ j) δ) ∧ (∀ a ∈ 𝔱, δ *ᵥ a = a) ∧
-  Eqv p m δ 1 ∧ ∀ (x : Vec2 D.n ℂ) (k : ℤ) (l : ℂ), x ≠ 0 → ad D.L ℂ h *ᵥ x = (k : ℂ) • x → criterion_of_coordinate_denominators δ *ᵥ x = l • x →
+def DiagonalTorsion (𝔱 : RationalSubspace D.n) (m : ℕ) (h : Vec2 D.n ℂ) (δ : SquareMatrix D.n ℚ) : Prop := (∃ j, IsBoundedIsogeny D D (p ^ j) δ) ∧ (∀ a ∈ 𝔱, δ *ᵥ a = a) ∧
+  Eqv p m δ 1 ∧ ∀ (x : Vec2 D.n ℂ) (k : ℤ) (l : ℂ), x ≠ 0 → ad D.L ℂ h *ᵥ x = (k : ℂ) • x → ratMatrixToComplex δ *ᵥ x = l • x →
     v.V.valuation l = v.V.valuation p ^ k
-def ResidueProductClosure (r m : ℕ) (c : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) : Prop := ∀ (k : ℕ) (h h' : MvPolynomial (Fin (C.r 3)) v.V),
-  h.IsHomogeneous k → h'.IsHomogeneous k → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, UniformResiduesBelowDepth v C h y) → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, UniformResiduesBelowDepth v C h' y) →
+def ResidueProductClosure (r m : ℕ) (c : Vec2 D.n ℝ) (U : RationalSubspace D.n) : Prop := ∀ (k : ℕ) (h h' : MvPolynomial (Fin (C.r 3)) v.V),
+  h.IsHomogeneous k → h'.IsHomogeneous k → (∃ y ∈ D.subspaceSlice U c, UniformResiduesBelowDepth v C h y) → (∃ y ∈ D.subspaceSlice U c, UniformResiduesBelowDepth v C h' y) →
   ∃ j α, IsBoundedIsogeny D D (r ^ j) α ∧ Eqv r m α 1 ∧ (∀ x ∈ U, α *ᵥ x ∈ U) ∧
     (∀ a, (∀ x ∈ U, ad D.L ℚ a *ᵥ x = 0) → α *ᵥ a = a) ∧ UniformResiduesBelowDepth v C (h * h') (translateWitt α c)
 def Frame2 (α : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) : Prop := ∀ σ y' u, v.IsThetaFrobCongruent σ → C.GaloisCompatibleData σ y y' u → ∀ M j : ℕ, M.Coprime p →
   ∃ γ ∈ D.level2 3, SubFamily v C (3 * M) j (act2 γ (translateWitt α y)) y' ∧ Eqv p (3 * M) (queryKey γ.1 * α) (queryKey (u (3 * M))) ∧
     IsAdapted v D j (queryKey γ.1 * α) (queryKey (u (p ^ j)))
-structure DiagonalFrameData (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) (δ : SquareMatrix D.n ℚ) : Prop where
+structure DiagonalFrameData (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) : Prop where
   bounded_equiv_of_indep_specialization : DiagonalTorsion v 𝔱 m (Complex.I • permutationTags c) δ
   upperRay : ∀ h ∈ Submodule.span ℂ (permutationTags '' (project2 𝔱 : Set (Vec2 D.n ℝ))),
     (∀ (x : Vec2 D.n ℂ) (l : ℂ), x ≠ 0 → ad D.L ℂ h *ᵥ x = l • x → ∃ k : ℤ, l = k) → ∃ δ', DiagonalTorsion v 𝔱 m h δ'
   fix : ∀ σ, v.IsThetaFrobCongruent σ ∨ v.IsInertiaOnAlgebraic σ → σ (C.ζ 3) = C.ζ 3 ∧ ∃ u, C.GaloisCompatibleData σ c c u
-  dense : ResidueProductClosure v C r m c ⊤ ∧ ∀ U, isAdaptedTripleBlock c 𝔱 U → ResidueProductClosure v C r m c U ∧ ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U c, inSomeLocalChart v C y
+  dense : ResidueProductClosure v C r m c ⊤ ∧ ∀ U, isAdaptedTripleBlock c 𝔱 U → ResidueProductClosure v C r m c U ∧ ∀ y ∈ D.subspaceSlice U c, inSomeLocalChart v C y
   expTower : ∀ M j : ℕ, M.Coprime p → ShiftChainCondition v C (3 * M) j ∧ IsFixedByInertia v C M j ∧ ∀ d : ℕ, d.Coprime p → SubFamilyIsogenyCompatible v C C (3 * M) j d
   hLiftCongr : Frame2 v C δ c ∧ ∃ (k : ℕ) (h : MvPolynomial (Fin (C.r 3)) v.V), h.IsHomogeneous k ∧ UniformResiduesBelowDepth v C h c ∧
     ∀ y, UniformResiduesBelowDepth v C h y → ∃ γ ∈ D.level2 3, Frame2 v C (δ * queryKey γ.1) y
   valuationBound2 : ∀ σ u (π : ℂ), v.IsInertiaOnAlgebraic σ → C.GaloisCompatibleData σ c c u → π ^ (p - 1) = -p → ∀ i j, v.V.valuation
-    ((criterion_of_coordinate_denominators (queryKey (u p)) - (1 + (σ π / π - 1) • D.pm c + (π / σ π - 1) • D.bracket2 c)) i j) < 1
+    ((ratMatrixToComplex (queryKey (u p)) - (1 + (σ π / π - 1) • D.pm c + (π / σ π - 1) • D.bracket2 c)) i j) < 1
 
 structure GradedPairingData where
   N : ℕ
@@ -120,7 +120,7 @@ variable {v C s} {M M' : ℕ} (a : GaussianRayAgreement v C s M) (b : GaussianRa
 def Flat (η : b.R →+* a.R) (G : SquareMatrix s.N a.R) : Prop := ∀ i,
   G.map (a.d i) + G * ad s.L a.R (a.A i) = ad s.L a.R (∑ j, a.d i (η (b.t j)) • fun c => η (b.A j c)) * G
 def FieldInequalityAt (k : ℕ) (η : b.R →+* a.R) (G : SquareMatrix s.N a.R) (α : SquareMatrix D.n ℚ) (x : a.R →+* v.V) (y : Vec2 D.n ℝ) : Prop :=
-  ∃ E E', a.On2 x y E ∧ b.On2 (x.comp η) (translateWitt α y) E' ∧ (k : ℂ) • (E' * criterion_of_coordinate_denominators α) = G.map (fun f => (x f : ℂ)) * E
+  ∃ E E', a.On2 x y E ∧ b.On2 (x.comp η) (translateWitt α y) E' ∧ (k : ℂ) • (E' * ratMatrixToComplex α) = G.map (fun f => (x f : ℂ)) * E
 def Lift (φ : a.R →+* a.R) : Prop := ∀ f, φ f - f ^ p ∈ Ideal.span {(p : a.R)}
 def constrainedValue (φ : a.R →+* a.R) (G : SquareMatrix s.N a.R) : Prop := Flat a a φ G ∧ isScaledLieCompatible s (p : a.R) G ∧
   ∃ g : GL (Fin s.N) a.R, G = diagonal (fun c => (p : a.R) ^ (2 - s.w c : ℕ)) * g.1
@@ -169,7 +169,7 @@ structure FrobeniusAtlasData (δ : SquareMatrix D.n ℚ) (𝒜 : ∀ M, Set (Gau
     ∃ (B : Type) (_ : CommRing B) (ι : a.R →+* B) (On2 : (B →+* v.V) → Vec2 D.n ℝ → Prop) (e : ℕ) (g : Fin (C.r 3) → B),
       ι.Finite ∧ IsRegular (p : B) ∧ (Localization.awayMap ι p).Etale ∧
       (∀ x y E, a.On2 x y E → ∃ x', RingHom.comp x' ι = x ∧ On2 x' y) ∧
-      (∀ x' y, On2 x' y → ∀ l, (x' (g l) : ℂ) * (D.idx5 (criterion_of_coordinate_denominators α) y ^ k * C.θ 3 y i) = p ^ e * C.θ 3 (translateWitt α y) l) ∧
+      (∀ x' y, On2 x' y → ∀ l, (x' (g l) : ℂ) * (D.idx5 (ratMatrixToComplex α) y ^ k * C.θ 3 y i) = p ^ e * C.θ 3 (translateWitt α y) l) ∧
       ∀ (K : Type) [Field K] [CharZero K] (O : ValuationSubring K) (x' : B →+* O),
         ∃ T ∈ C.𝒯 3, ∀ l ∈ T, x' (g l) ≠ 0 ∧ ∀ l', x' (g l) ∣ x' (g l')
   radius2 : ∀ M, ∀ a ∈ 𝒜 M, ∀ e : ℕ, 0 < e → ∃ c : ℕ, ∀ I, ∃ Q : SquareMatrix s.N a.R,
@@ -178,17 +178,17 @@ structure FrobeniusAtlasData (δ : SquareMatrix D.n ℚ) (𝒜 : ∀ M, Set (Gau
     (∀ I, (∏ i, (I i).factorial) • q I = ∏ i, (φ' (a.t i) - φ (a.t i)) ^ I i) → ∀ k : ℕ, ∀ᶠ n in Filter.atTop,
       ∃ Q : SquareMatrix s.N a.R, Φ a φ' - (∑ I ∈ Fintype.piFinset fun _ => Finset.range n, q I • (jets a (generated_app I)).map φ) * Φ a φ =
         p ^ k • Q
-def DefiningMatrixHeightBound (S : Scheme2) : Prop := ∀ D c 𝔱, ContainsSpecialLinear2 D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (r N₀ : ℕ) (f : Polynomial ℤ), r.Prime ∧ ¬ r ∣ 3 * m ∧
+def DefiningMatrixHeightBound (S : Scheme2) : Prop := ∀ D c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (r N₀ : ℕ) (f : Polynomial ℤ), r.Prime ∧ ¬ r ∣ 3 * m ∧
   0 < N₀ ∧ 3 * m * r ∣ N₀ ∧ f.Monic ∧ ∀ (p : ℕ) [Fact p.Prime], ¬ p ∣ N₀ → ∀ v : Place2 p, (∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v (S.C D) M 0) ∧
     ((f.map (Int.castRingHom (ZMod p))).Splits → ∃ δ, DiagonalFrameData v (S.C D) r (3 * m) c 𝔱 δ ∧
       (IsAdicComplete (Ideal.span {(p : v.V)}) v.V → ∃ 𝒜 Φ, FrobeniusAtlasData v (S.C D) s δ 𝒜 Φ))
-def FrobeniusLiftStatement2 (S : Scheme2) : Prop := ∀ D D' α z c 𝔱, Top.HasCompatibleGaloisLift D D' α z → ContainsSpecialLinear2 D' c 𝔱 → ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ p, p.Prime → ¬ p ∣ N₀ →
+def FrobeniusLiftStatement2 (S : Scheme2) : Prop := ∀ D D' α z c 𝔱, Top.HasCompatibleGaloisLift D D' α z → IsAdaptedSelfCentralizingSubspace D' c 𝔱 → ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ p, p.Prime → ¬ p ∣ N₀ →
   ∀ v : Place2 p, ∀ M ∈ coprimeLevelSet D'.n p, IsFixedByInertia v (S.C D) M 0
 def allAuxiliaryInputs : Prop := CharacterizationStatement ∧ PrimeFiltrationFamily ∧ ThetaAlgebraicityFromTorsion ∧ GaloisTransportOfLieDomains ∧ GaloisTransportOfHomomorphisms ∧ StabilizerFixesCentralizerModLevel ∧ LevelThreeSpecialSetSpec ∧ H.PowerGrowthBound ∧ H.GaloisEquivThetaRatios ∧
   LinearGroup.ProductDatumExists ∧ LinearGroup.hasSizeBound ∧ LinearGroup.PairedLeafTransport ∧ LinearGroup.positiveRepresentationTraceBounds ∧ LinearGroup.BoundedSymplecticDiagonalization ∧ LinearGroup.LeafIsExpOrbit ∧ LinearGroup.LinearLeafMapIntoTarget ∧ EntrywiseAnalyticAt.integralityFromGrowthBound
 def goodReductionFromInputs : Prop := allAuxiliaryInputs → ∀ S, GoodReductionAndHeckeBounds S
 def ReductionImpliesTailBounds : Prop := allAuxiliaryInputs → ∀ S, GoodReductionAndHeckeBounds S → effectiveRealTailBounds
-def consequence_of_second_aux_index : Prop := allAuxiliaryInputs → effectiveRealTailBounds → ∀ S, GoodReductionAndHeckeBounds S → DefiningMatrixHeightBound S
+def DefiningMatrixHeightBoundFromInputs : Prop := allAuxiliaryInputs → effectiveRealTailBounds → ∀ S, GoodReductionAndHeckeBounds S → DefiningMatrixHeightBound S
 def FinalSchemeStatementAssembly : Prop := allAuxiliaryInputs → ∀ S, GoodReductionAndHeckeBounds S → DefiningMatrixHeightBound S → FrobeniusLiftStatement2 S
 
 end PureShimura2.normProduct

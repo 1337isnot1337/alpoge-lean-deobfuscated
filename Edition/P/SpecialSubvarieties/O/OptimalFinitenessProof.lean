@@ -12,9 +12,9 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.Q.OptimalFinitenessProof
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K Set EntrywiseAnalyticAt
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar coeffBound2 scaledThetaPairs)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 scaledThetaPairs)
 open GrowthBounds (Le E)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open PureShimuraBounds2.K.P (predicate_bound_mono)
 
@@ -47,16 +47,16 @@ theorem complementDigitSum_mono {P κ : Type} [Fintype κ] {V : Set P} {Θ : P �
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 variable (a : OptimalSubvarietyInputs) (adjugateTracePairing : complexEquivalenceExtension) (defectIdeal : LatticeIndexBound) (algebraic_height_properties : algebraicHeightProperties) (kerFixedField : boundedPrimitiveElementStatement)
 include a adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField
-theorem normalize_with_positions {P κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set P} {Θ : P → κ → ℂ} {θ : P → κ' → ℂ} (ε : κ' ≃ κ) (hIdem4 : ∀ z k, θ z k = Θ z (ε k))
-    (hCoordEq25 : coordForm θ = coordForm Θ) {𝒯} (normExponent : Siegel2.F.ImportedModel X Θ 𝒯) {SpecialSet2 : Set P → Prop} {KernelTestBounds : Set P → ℕ → Prop} (sub : ∀ Z, SpecialSet2 Z → Siegel2.F.Closed2 X (coordForm θ) Z) {F : ℕ → ℕ} {R : ℕ}
-    (γ : GroundRelation F) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ' ≤ F^[2] R) (zp : ∀ Q, F^[1] R ≤ Q → ZilberPink3.OptimalSubvarietyBounds2 X θ SpecialSet2 KernelTestBounds Q (F Q))
+theorem optimal_finite_and_bounded {P κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set P} {Θ : P → κ → ℂ} {θ : P → κ' → ℂ} (ε : κ' ≃ κ) (hReindex : ∀ z k, θ z k = Θ z (ε k))
+    (hCoordEq25 : coordForm θ = coordForm Θ) {𝒯} (hModel : Siegel2.F.ImportedModel X Θ 𝒯) {SpecialSet2 : Set P → Prop} {KernelTestBounds : Set P → ℕ → Prop} (sub : ∀ Z, SpecialSet2 Z → Siegel2.F.Closed2 X (coordForm θ) Z) {F : ℕ → ℕ} {R : ℕ}
+    (γ : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (n : Fintype.card κ' ≤ F^[2] R) (zp : ∀ Q, F^[1] R ≤ Q → ZilberPink3.OptimalSubvarietyBounds2 X θ SpecialSet2 KernelTestBounds Q (F Q))
     (hs : ∀ Z ω, ω ≤ F^[8] R → KernelTestBounds Z ω → complementDigitSum Θ (F^[9] R) Z) (cl : Siegel2.F.Closed2 X (coordForm Θ) V) (v : complementDigitSum Θ R V) :
     {W | Siegel2.F.Optimal2 X (coordForm Θ) SpecialSet2 V W}.Finite ∧ {W | Siegel2.F.Optimal2 X (coordForm Θ) SpecialSet2 V W}.ncard ≤ hxPolar F R ∧
       ∀ W, Siegel2.F.Optimal2 X (coordForm Θ) SpecialSet2 V W → complementDigitSum Θ (hxPolar F R) W := by
   have up : ∀ {m n}, m ≤ n → F^[m] R ≤ F^[n] R := fun h => iterate_mono_count γ h R
   have n' := (Fintype.card_congr ε).ge.trans n
   have gp : coeffBound2 (F^[3] R) (scaledThetaPairs V θ θ) := predicate_bound_mono (EntrywiseAnalyticAt.self adjugateTracePairing (exists_model_with_given_periods γ b 2) n n' ε.symm
-    (fun p i => by rw [hIdem4, ε.apply_symm_apply]) (complementDigitSum_mono v (up (m := 0) (by omega)))) (haStep γ 1 le_rfl)
+    (fun p i => by rw [hReindex, ε.apply_symm_apply]) (complementDigitSum_mono v (up (m := 0) (by omega)))) (haStep γ 1 le_rfl)
   obtain ⟨𝒢, c, g1, g2, hGProp⟩ := integral_presentation_of_closed adjugateTracePairing (exists_model_with_given_periods γ b 3) (n.trans (up (by omega))) (n.trans (up (by omega))) defectIdeal gp algebraic_height_properties kerFixedField (T := ∅) (fun _ => False.elim)
     (show Siegel2.F.Closed2 X (coordForm θ) V by rwa [hCoordEq25]) (fun w m => ⟨w, ⟨m, fun _ => False.elim⟩, 1, one_ne_zero, (one_smul _ _).symm⟩)
     fun p m => ⟨p, m.1, rfl⟩
@@ -68,27 +68,27 @@ theorem normalize_with_positions {P κ κ' : Type} [Fintype κ] [Fintype κ'] {X
   rw [← hGProp, hCoordEq25] at w
   refine ⟨w.1, w.2.1.trans (hOmegaProp.trans (up (n := 99) (by omega))), fun W o => ?_⟩
   obtain ⟨-, Z, z, d⟩ := w.2.2 W o
-  have no := (a.G.f.hFieldInput _ _ _ _ 𝒯 normExponent).1
+  have no := (a.G.f.hFieldInput _ _ _ _ 𝒯 hModel).1
   have hSub := sub Z z.1.1
   rw [hCoordEq25] at hSub
-  have k : complementDigitSum Θ (A 9 (F^[9] R)) W := H.PeriodDomainPowers.composeLeft a.G.f.hNSucc a.G.f.hFieldInput defectIdeal _ _ _ _ 𝒯 _ _ _ normExponent (exists_model_with_given_periods γ b 9) (n'.trans (up (by omega)))
+  have k : complementDigitSum Θ (A 9 (F^[9] R)) W := H.PeriodDomainPowers.composeLeft a.G.f.hNSucc a.G.f.hFieldInput defectIdeal _ _ _ _ 𝒯 _ _ _ hModel (exists_model_with_given_periods γ b 9) (n'.trans (up (by omega)))
     ((a.G.f.hNSucc _ _ _ no).1 _ _ cl hSub) (hMax2 a.G.f.hNSucc no o z)
     (complexity_inter cl (fun _ m => hSub.elim fun _ u => (u.2.le m).1) (complementDigitSum_mono v (up (m := 0) (by omega))) (hs Z ω hOmegaProp d))
   exact complementDigitSum_mono k ((haStep γ 1 le_rfl).trans (up (n := 99) (by omega)))
 theorem exp_mul_exp_heisenberg : FinitenessFromBounds := by
   intro lm F S x ⟨fa, ht, zp⟩ g r M R B lv hLevel s Θ
-  have γ := x.inducedMap.toGroundRelation
+  have γ := x.inducedMap.toMonotoneWithAckermannLowerBound
   have b := s.1.1
   have up : ∀ {m n}, m ≤ n → F^[m] R ≤ F^[n] R := fun h => iterate_mono_count γ h R
   obtain ⟨h, 𝒟, ε, f, e, k⟩ := exists_local_datum a lm fa lv r B
   obtain ⟨t, n, -⟩ := k R _ b hLevel.2 ((GrowthBounds.le_E 95 M).trans hLevel.1) (iterate_bound_step (m := 0) γ b le_rfl) (bounded_mono239 s (up (m := 0) (by omega)))
-  have hs : ∀ m (l : B.L r) y, IsAdmissibleExtension l y → MixedDatum.SizeAtMost2 l (F^[m + 1] R) → complementDigitSum Θ (F^[m + 1 + 1] R) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l y)) := fun m l y c d =>
+  have hs : ∀ m (l : B.L r) y, IsAdmissibleExtension l y → MixedDatum.SizeAtMost2 l (F^[m + 1] R) → complementDigitSum Θ (F^[m + 1 + 1] R) (levelOrbit M (pairedLocus l y)) := fun m l y c d =>
     complementDigitSum_mono (Θ := Θ) (ht g M ⟨lv.1, (Nat.factorial_dvd_factorial (GrowthBounds.E_mono_index (by omega) _)).trans lv.2⟩ _ f _ (level_bound_mono t (up (by omega))) l y c d)
       (apply_le_iterate_succ5 γ le_rfl)
   have hIdem4 : ∀ z k, f.toFamily2.θ z k = Θ z (ε k.1, k.2) := fun x i => congrArg (· * (S.C B.D).θ M x.2 i.2) (e x.1 i.1)
   obtain ⟨𝒯, normExponent⟩ := h.mod
   refine ⟨fun l y c d => complementDigitSum_mono (hs 0 l y c (sizeAtMost_mono4 d (up (m := 0) (by omega)))) (up (n := 99) (by omega)), fun V cl v => ?_⟩
-  refine normalize_with_positions a adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField (θ := f.toFamily2.θ) (KernelTestBounds := KernelTestBounds M) (ε.prodCongr (.refl _)) hIdem4 (MixedShimura2.periodMatrix3.homogeneous_forms_eq_of_reindex (ε.prodCongr (.refl _)) hIdem4 _) normExponent
+  refine optimal_finite_and_bounded a adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField (θ := f.toFamily2.θ) (KernelTestBounds := KernelTestBounds M) (ε.prodCongr (.refl _)) hIdem4 (MixedShimura2.periodMatrix3.homogeneous_forms_eq_of_reindex (ε.prodCongr (.refl _)) hIdem4 _) normExponent
     (fun Z z => (f.spec.sub Z z).1.1) γ b (n.trans (apply_le_iterate_succ5 γ le_rfl)) (fun Q l => zp g M lv _ f Q (level_bound_mono t l)) ?_ cl v
   rintro _ ω u ⟨l, y, c, d, rfl⟩
   exact hs 7 l y c (sizeAtMost_mono4 d u)

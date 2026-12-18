@@ -210,15 +210,15 @@ private theorem boundary_getElem_eq_transform {k : Type u} [Field k] {X : Scheme
     {p : X ⟶ Spec (CommRingCat.of k)} {I : X.IdealSheafData} {m : ℕ} {E : List X.IdealSheafData}
     (u : MarkedBlowupSequenceData p I m E) (i : ℕ) (hi : i ≤ u.length) (n : ℕ) (hn : n < E.length)
     (hn' : n < (u.boundary i).length) :
-    (u.boundary i)[n]'hn' = u.approximable_of_good_approx i (E[n]'hn) := by
-  have h1 : u.boundary i = E.map (u.approximable_of_good_approx i) ++ u.boundaryList2 ([] : List X.IdealSheafData) i := by
+    (u.boundary i)[n]'hn' = u.strictTransformAt i (E[n]'hn) := by
+  have h1 : u.boundary i = E.map (u.strictTransformAt i) ++ u.boundaryList2 ([] : List X.IdealSheafData) i := by
     rw [← MarkedBlowupSequenceData.boundary_transform_eq_marked_boundary u i hi]
     exact BlowupSequenceData.boundary_list_eq_map_append_nil u.toBlowupSequenceData E i
-  have h2 : n < (E.map (u.approximable_of_good_approx i) ++ u.boundaryList2 ([] : List X.IdealSheafData) i).length := by
+  have h2 : n < (E.map (u.strictTransformAt i) ++ u.boundaryList2 ([] : List X.IdealSheafData) i).length := by
     rw [← h1]
     exact hn'
   rw [getElem_congr_list h1 n hn' h2]
-  exact getElem_map_append_left (u.approximable_of_good_approx i) E
+  exact getElem_map_append_left (u.strictTransformAt i) E
     (u.boundaryList2 ([] : List X.IdealSheafData) i) n hn h2
 
 private theorem append_orderLocus_succ_subset_preimage (hCoverCenter : CoverCenterHypotheses.{u}) {k : Type u} [Field k]
@@ -263,7 +263,7 @@ private theorem separationInvariant_append_succ (hCoverCenter : CoverCenterHypot
     (hCenterNeTop : ∀ r, r < t.length → t.center r ≠ ⊤) :
     SeparationInvariant S H (s.append4 t hinv) (j + 1) := by
   have hsub : ∀ r, r ≤ t.length →
-      ((t.approximable_of_good_approx r ((s.boundary s.length)[j]'hbj)).support : Set ↥(t.obj r)) ⊆
+      ((t.strictTransformAt r ((s.boundary s.length)[j]'hbj)).support : Set ↥(t.obj r)) ⊆
         ((K r).support : Set ↥(t.obj r)) := by
     intro r hr
     exact BlowupSequenceData.strict_support_subset_mixed_transform t.toBlowupSequenceData hN
@@ -271,7 +271,7 @@ private theorem separationInvariant_append_succ (hCoverCenter : CoverCenterHypot
   have hDisjOrderAll : ∀ r, r ≤ t.length →
       orderLocus (t.ideal r) S.mult ∩ ((K r).support : Set ↥(t.obj r)) = ∅ →
       orderLocus (t.ideal r) S.mult ∩
-        ((t.approximable_of_good_approx r ((s.boundary s.length)[j]'hbj)).support : Set ↥(t.obj r)) = ∅ := by
+        ((t.strictTransformAt r ((s.boundary s.length)[j]'hbj)).support : Set ↥(t.obj r)) = ∅ := by
     intro r hr hsep
     ext x
     simp only [Set.mem_empty_iff_false, iff_false]
@@ -358,7 +358,7 @@ private theorem separationInvariant_append_succ (hCoverCenter : CoverCenterHypot
             (fun D : (t.obj t.length).IdealSheafData => D.comap (eqToHom hObjEqT))
             (t.boundary t.length) j hjLtT hjMap)
       have hBoundaryGetEq : (t.boundary t.length)[j]'hjLtT
-          = t.approximable_of_good_approx t.length ((s.boundary s.length)[j]'hbj) :=
+          = t.strictTransformAt t.length ((s.boundary s.length)[j]'hbj) :=
         boundary_getElem_eq_transform t t.length (le_refl t.length) j hbj hjLtT
       refine orderLocus_disjoint_congr hIdealEq8 hBoundaryEqJ ?_
       refine orderLocus_disjoint_comap_eqToHom hinv hObjEqT (t.ideal t.length)

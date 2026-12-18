@@ -121,7 +121,7 @@ theorem Setup2.Has2.abelianProd {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} 
     have hsa : HasUniformProfileBounds ω S n (s a) :=
       ⟨fun P hP => ⟨hst a P hP, fun α m μ => (hle a P α m μ).trans hS1⟩, by simpa using hALeS, hnLogPLeS⟩
     have h2 := h1.extend_by_zero2 hsa
-      (fun (y : {x : Fin A × Fin A // x.2 ≠ a}) o => lift2 (w.right_independent_of_basis_change β) (X y.1 o))
+      (fun (y : {x : Fin A × Fin A // x.2 ≠ a}) o => lift2 (w.galoisConjugateBasis β) (X y.1 o))
     have hSumAdmissible : HasUniformProfileBounds ω S n (fun P => Sum.elim (s a P) (0 : {x : Fin A × Fin A // x.2 ≠ a} → ℕ → ℝ → ℝ≥0)) := by
       refine ⟨fun P hP => ⟨?_, ?_⟩, ?_, hnLogPLeS⟩
       · rintro (α | y)
@@ -142,9 +142,9 @@ theorem Setup2.Has2.abelianProd {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} 
         subst hx
         simp [ht, columnComplementEquiv]
       · simp [ht, columnComplementEquiv, hx]
-    have e2 : (fun (x : Fin A × Fin A) o => lift2 (w.right_independent_of_basis_change β) (X x o)) =
-        Sum.elim (fun (α : Fin A) o => lift2 (w.right_independent_of_basis_change β) (X (α, a) o))
-          (fun (y : {x : Fin A × Fin A // x.2 ≠ a}) o => lift2 (w.right_independent_of_basis_change β) (X y.1 o)) ∘
+    have e2 : (fun (x : Fin A × Fin A) o => lift2 (w.galoisConjugateBasis β) (X x o)) =
+        Sum.elim (fun (α : Fin A) o => lift2 (w.galoisConjugateBasis β) (X (α, a) o))
+          (fun (y : {x : Fin A × Fin A // x.2 ≠ a}) o => lift2 (w.galoisConjugateBasis β) (X y.1 o)) ∘
           (columnComplementEquiv A a).symm := by
       funext x
       by_cases hx : x.2 = a
@@ -153,7 +153,7 @@ theorem Setup2.Has2.abelianProd {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} 
         subst hx
         simp [columnComplementEquiv]
       · simp [columnComplementEquiv, hx]
-    show w.HasWeightedApprox ω S n (t a) (fun (x : Fin A × Fin A) o => lift2 (w.right_independent_of_basis_change β) (X x o)) (B a) (e a)
+    show w.HasWeightedApprox ω S n (t a) (fun (x : Fin A × Fin A) o => lift2 (w.galoisConjugateBasis β) (X x o)) (B a) (e a)
     rw [e1, e2]
     exact h3
   have hS := Setup2.Has2.sum2 hreg Finset.univ (by simpa using hALeS) (fun a _ => hTAdmissible a) (by rw [hsum]; exact hPairAdmissible)

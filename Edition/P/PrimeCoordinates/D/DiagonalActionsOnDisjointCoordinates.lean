@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a homomorphism acting identically on each selected coordinate copy and fixing
-the remaining basis vectors, then establishes compatibility with the dual action.
+For pairwise disjoint embeddings t and finite s, builds δ on finitaryGL p acting as g
+on copies in s and fixing the rest. For finite L, δ intertwines dualAction on univ.
 -/
 
 module
@@ -39,9 +39,9 @@ def IsDiagonalCopyAction (t : L → ℕ ↪ ℕ) (s : Finset L) (δ : finitaryGL
   (∀ l ∈ s, ∀ v, (δ g).1 (embedVector (t l) v) = embedVector (t l) (g.1 v)) ∧
     ∀ n, (∀ l ∈ s, n ∉ Set.range (t l)) → (δ g).1 (e p n) = e p n
 
-abbrev IsAdmissible4 (t : L → ℕ ↪ ℕ) : Prop := Pairwise fun a b => Disjoint (Set.range (t a)) (Set.range (t b))
+abbrev HasDisjointRanges (t : L → ℕ ↪ ℕ) : Prop := Pairwise fun a b => Disjoint (Set.range (t a)) (Set.range (t b))
 
-theorem exists_nat_cutoff_of_le_atTop {t : L → ℕ ↪ ℕ} (ht : IsAdmissible4 t) (s : Finset L) : ∃ δ :
+theorem exists_diagonalCopyAction {t : L → ℕ ↪ ℕ} (ht : HasDisjointRanges t) (s : Finset L) : ∃ δ :
     finitaryGL p →* finitaryGL p, IsDiagonalCopyAction t s δ := by
   classical
   induction s using Finset.induction_on with
@@ -74,7 +74,7 @@ theorem exists_nat_cutoff_of_le_atTop {t : L → ℕ ↪ ℕ} (ht : IsAdmissible
     · change (reindexHom p (t a) g).1 ((δ g).1 _) = _
       rw [(hδ g).2 n fun l hl => hn l (Finset.mem_insert_of_mem hl), reindexHom_e_of_notMem_range _ g (hn a (Finset.mem_insert_self a s))]
 
-theorem IsDiagonalCopyAction.dualAction [Fintype L] {t : L → ℕ ↪ ℕ} (ht : IsAdmissible4 t) {δ :
+theorem IsDiagonalCopyAction.dualAction [Fintype L] {t : L → ℕ ↪ ℕ} (ht : HasDisjointRanges t) {δ :
     finitaryGL p →* finitaryGL p} (h : IsDiagonalCopyAction t Finset.univ δ)
     (g : finitaryGL p) (l : L) (φ : CoordDual p) : dualAction (δ g) (embedForm (t l) φ) = embedForm (t l)
         (dualAction g φ) := linearMap_ext_basis fun n => by

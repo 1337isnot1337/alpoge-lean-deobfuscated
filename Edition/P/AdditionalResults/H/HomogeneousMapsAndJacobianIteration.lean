@@ -6,7 +6,7 @@ compositions and iterates.
 
 import Mathlib
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial
 noncomputable section
 
@@ -537,4 +537,4 @@ theorem exists_coord_dual_dvd_pull {A : ArithmeticCompatibleForms k N} (hA : Coo
 end HomogeneousSelfMap
 
 end
-end E291425
+end ArithmeticBackground

@@ -10,11 +10,11 @@ import P.PureShimura.C.CayleyChartComplexProjectors
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ShiftedBaseIndex
+namespace PureShimura2.PadicLevelBounds.ShiftedBaseIndex
 open Matrix NumberField Instances3
 open L (harm twistMatrix ad_mul_vec_antisymm ad_smul ad_sub ad_add ad_sum ad_zero killing_symm ad_transpose_killing)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8 hPolar)
+open SubdataAndModularForms (hMem8 hPolar)
 open W (reindexRat)
 
 section
@@ -231,4 +231,4 @@ theorem projective_filtration_of_diagonalization (exists_iterated_contraction : 
     (congrFun (eq_zero_of_conj_vanish κ.b fun σ => by rw [← sY, u, CellAssignment.valuation_pointX_nonneg_of_torsion]) k))
   have : matrixCentralizer y = 0 := by rw [← one_mulVec (matrixCentralizer y), ← a.inv_mul, ← mulVec_mulVec, ← e, this, mulVec_zero]
   exact funext fun k => Int.cast_eq_zero.1 (congrFun this k)
-end PureShimura2.hEAux7.ShiftedBaseIndex
+end PureShimura2.PadicLevelBounds.ShiftedBaseIndex

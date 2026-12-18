@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.TraceForms
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 variable {κ : Type} [Field κ]
 
 def jacobianNotInvariantPrimePower : Prop := FirstAuxIndex fun _ _ f => ∀ q c k, Prime q → CoordDual q → f.pull q = C c * q ^ f.d → ¬ Associated f.base_scale_input (q ^ k)

@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the residual, weighted height and norm of minimizing filtrations, then controls
-evaluation errors and objective values for sums of bounded filtrations.
+For a minimizer with quadratic growth, inputs of norm at most m give RMS residual
+≤ m and weighted degree ≤ m²/2. Bound evaluation errors under orthogonality.
 -/
 
 module
@@ -18,31 +18,31 @@ namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 open MetricCone
 
 theorem norm_box_le_add {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] (x y : X) : norm2 (x ⊞₂ y) ≤ norm2 x + norm2 y := by
-  simpa [norm2] using dist_box_eq_of_compatible x y 0 0
+  simpa [norm2] using dist_box_le_add_dist x y 0 0
 
 theorem norm_le_dist_add_norm {X : Type*} [MetricSpace X] [MetricCone X] (x y : X) : norm2 x ≤ dist x y + norm2 y := dist_triangle x y 0
 
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {hM : M.mass2 = 1} {L : EvaluationTransfer M hM}
 variable {ι : Type} [Fintype ι] [Nonempty ι] {ν : ι → K} {ϑ π R m ε : ℝ} {z : ι → M.F} {ξ ζ : Filtration2 L.S}
 
-abbrev importedHeightGapProof (L : EvaluationTransfer M hM) (ν : ι → K) (z : ι → M.F) (ξ : Filtration2 L.S) : ℝ :=
+abbrev evalResidual (L : EvaluationTransfer M hM) (ν : ι → K) (z : ι → M.F) (ξ : Filtration2 L.S) : ℝ :=
   rootMeanSquare fun i => dist (z i) (L.evalAt (ν i) ξ)
 
 omit [Nonempty ι] in
-theorem objective_eq_sq_div_two_add_penalty (z : ι → M.F) (ξ : Filtration2 L.S) : L.penalizedEnergy ν ϑ z ξ = importedHeightGapProof L ν z ξ ^ 2 / 2 + ϑ * (L.totalDegree2 ξ).toReal := by
+theorem objective_eq_sq_div_two_add_penalty (z : ι → M.F) (ξ : Filtration2 L.S) : L.penalizedEnergy ν ϑ z ξ = evalResidual L ν z ξ ^ 2 / 2 + ϑ * (L.totalDegree2 ξ).toReal := by
   rw [root_mean_square_sq, EvaluationTransfer.penalizedEnergy]
 
-theorem minimizer_residual_and_height_le (h : L.IsStrictMinimizer ν ϑ z ξ) (hTheta13 : 0 ≤ ϑ) (hz : ∀ i, norm2 (z i) ≤ m) :
-    importedHeightGapProof L ν z ξ ≤ m ∧ ϑ * (L.totalDegree2 ξ).toReal ≤ m ^ 2 / 2 := by
+theorem minimizer_residual_and_height_le (h : L.IsQuadraticGrowthMinimizer ν ϑ z ξ) (hTheta13 : 0 ≤ ϑ) (hz : ∀ i, norm2 (z i) ≤ m) :
+    evalResidual L ν z ξ ≤ m ∧ ϑ * (L.totalDegree2 ξ).toReal ≤ m ^ 2 / 2 := by
   have hm : 0 ≤ m := (normOf_nonneg _).trans (hz (Classical.arbitrary ι))
   have mean : (𝔼 i, norm2 (z i) ^ 2) ≤ m ^ 2 :=
     Finset.expect_le Finset.univ_nonempty fun i _ => pow_le_pow_left₀ (normOf_nonneg _) (hz i) 2
   have en := h.energy_le_mean_norm_sq
   rw [objective_eq_sq_div_two_add_penalty] at en
   have dg : 0 ≤ ϑ * (L.totalDegree2 ξ).toReal := by positivity
-  exact ⟨(abs_le_of_sq_le_sq' (by linarith) hm).2, by linarith [sq_nonneg (importedHeightGapProof L ν z ξ)]⟩
+  exact ⟨(abs_le_of_sq_le_sq' (by linarith) hm).2, by linarith [sq_nonneg (evalResidual L ν z ξ)]⟩
 
-theorem minimizer_norm_le (h : L.IsStrictMinimizer ν ϑ z ξ) (hTheta13 : 0 ≤ ϑ) (hz : ∀ i, norm2 (z i) ≤ m) : norm2 ξ ≤ m := by
+theorem minimizer_norm_le (h : L.IsQuadraticGrowthMinimizer ν ϑ z ξ) (hTheta13 : 0 ≤ ϑ) (hz : ∀ i, norm2 (z i) ≤ m) : norm2 ξ ≤ m := by
   have hm : 0 ≤ m := (normOf_nonneg _).trans (hz (Classical.arbitrary ι))
   have mean : (𝔼 i, pairing2 (z i) (L.evalAt (ν i) ξ)) ≤ m * norm2 ξ :=
     Finset.expect_le Finset.univ_nonempty fun i _ => (le_abs_self _).trans <| (abs_inner_le_norm_mul_norm _ _).trans <| by
@@ -67,17 +67,17 @@ theorem height_box_finite_and_subadditive (hξ : IsBoundedBy ξ R) (hζ : IsBoun
   rw [← ENNReal.toReal_add h₁ h₂]
   exact ENNReal.toReal_mono fin (L.totalDegree_box_le hξ hζ)
 
-theorem four_point_height_bound {x : ι → M.F} {χ psi5 : Filtration2 L.S} {β : ℝ} (hν : HasBoundedFibers ν π) (hTheta13 : 0 ≤ ϑ) (hR : 0 ≤ R) (hβ : 0 ≤ β)
+theorem penalizedEnergy_box_le {x : ι → M.F} {χ psi5 : Filtration2 L.S} {β : ℝ} (hν : HasBoundedFibers ν π) (hTheta13 : 0 ≤ ϑ) (hR : 0 ≤ R) (hβ : 0 ≤ β)
     (hz : ∀ i, norm2 (z i) ≤ m) (hχ : IsBoundedBy χ R) (fin : L.totalDegree2 χ ≠ ∞) (hx : ∀ i, dist (x i) (L.evalAt (ν i) χ) ≤ β)
-    (h₀ : L.IsStrictMinimizer ν ϑ z psi5) (hPsiBounded : IsBoundedBy psi5 R) (hε₀ : 0 ≤ ε)
+    (h₀ : L.IsQuadraticGrowthMinimizer ν ϑ z psi5) (hPsiBounded : IsBoundedBy psi5 R) (hε₀ : 0 ≤ ε)
     (hε : 2 * (π * (2 * R * ((L.totalDegree2 χ).toReal + (L.totalDegree2 psi5).toReal))) ≤ ε ^ 2) :
     L.penalizedEnergy ν ϑ (fun i => x i ⊞₂ z i) (χ ⊞₂ psi5) ≤
       L.penalizedEnergy ν ϑ z psi5 + m * (β + ε) + (β + ε) ^ 2 / 2 + ϑ * (L.totalDegree2 χ).toReal := by
-  have hSumGapLe : importedHeightGapProof L ν (fun i => x i ⊞₂ z i) (χ ⊞₂ psi5) ≤ importedHeightGapProof L ν z psi5 + (β + ε) := by
+  have hSumGapLe : evalResidual L ν (fun i => x i ⊞₂ z i) (χ ⊞₂ psi5) ≤ evalResidual L ν z psi5 + (β + ε) := by
     refine (root_mean_square_le_with_error hβ (fun _ => dist_nonneg) fun i => ?_).trans
       (add_le_add_right (add_le_add_right (rms_eval_box_error_le hν hR hχ hPsiBounded fin h₀.1 hε₀ hε) _) _)
     linarith [dist_triangle_right (x i ⊞₂ z i) (L.evalAt (ν i) (χ ⊞₂ psi5)) (L.evalAt (ν i) χ ⊞₂ L.evalAt (ν i) psi5),
-      dist_box_eq_of_compatible (x i) (z i) (L.evalAt (ν i) χ) (L.evalAt (ν i) psi5), hx i]
+      dist_box_le_add_dist (x i) (z i) (L.evalAt (ν i) χ) (L.evalAt (ν i) psi5), hx i]
   have sq := pow_le_pow_left₀ (root_mean_square_nonneg _) hSumGapLe 2
   have cross := mul_le_mul_of_nonneg_right (minimizer_residual_and_height_le h₀ hTheta13 hz).1 (add_nonneg hβ hε₀)
   have dg := mul_le_mul_of_nonneg_left (height_box_finite_and_subadditive hχ hPsiBounded fin h₀.1).2 hTheta13
@@ -87,7 +87,7 @@ theorem four_point_height_bound {x : ι → M.F} {χ psi5 : Filtration2 L.S} {β
 theorem eval_box_error_sq_le_of_orthogonal {x : ι → M.F} {x₀ : M.F} {c₀ : K} {χ psi5 : Filtration2 L.S} {β : ℝ} (hν : HasBoundedFibers ν π) (hR : 0 ≤ R)
     (hχ : IsBoundedBy χ R) (fin : L.totalDegree2 χ ≠ ∞) (hPsiBounded : IsBoundedBy psi5 R) (hPsiDegreeFinite : L.totalDegree2 psi5 ≠ ∞) (hm : norm2 psi5 ≤ m)
     (hx : ∀ i, dist (L.evalAt (ν i) χ) (x i) ≤ β) (hx₀ : dist (L.evalAt c₀ χ) x₀ ≤ β)
-    (trace_zero_on_real_span : ∀ i, pairing2 (L.evalAt (ν i) psi5) (x i) = 0) (hBaseGramZero : pairing2 (L.evalAt c₀ psi5) x₀ = 0)
+    (hGramZero : ∀ i, pairing2 (L.evalAt (ν i) psi5) (x i) = 0) (hBaseGramZero : pairing2 (L.evalAt c₀ psi5) x₀ = 0)
     (hε : 2 * (π * (2 * R * ((L.totalDegree2 χ).toReal + (L.totalDegree2 psi5).toReal))) ≤ ε ^ 2) :
     dist (L.evalAt c₀ (χ ⊞₂ psi5)) (L.evalAt c₀ χ ⊞₂ L.evalAt c₀ psi5) ^ 2 ≤ 4 * m * β + ε ^ 2 := by
   have small : ∀ (c : K) (y : M.F), dist (L.evalAt c χ) y ≤ β → pairing2 (L.evalAt c psi5) y = 0 →
@@ -97,7 +97,7 @@ theorem eval_box_error_sq_le_of_orthogonal {x : ι → M.F} {x₀ : M.F} {c₀ :
     exact this.trans (mul_le_mul hm hy dist_nonneg ((normOf_nonneg _).trans hm))
   have drop := L.expect_gram_evalAt_defect_le hν hR hχ hPsiBounded fin hPsiDegreeFinite
   have low : -(m * β) - pairing2 χ psi5 ≤ 𝔼 i, (pairing2 (L.evalAt (ν i) χ) (L.evalAt (ν i) psi5) - pairing2 χ psi5) :=
-    Finset.le_expect Finset.univ_nonempty fun i _ => by linarith [(abs_le.1 (small _ _ (hx i) (trace_zero_on_real_span i))).1]
+    Finset.le_expect Finset.univ_nonempty fun i _ => by linarith [(abs_le.1 (small _ _ (hx i) (hGramZero i))).1]
   linarith [L.dist_evalAt_box_sq_le c₀ χ psi5, (abs_le.1 (small _ _ hx₀ hBaseGramZero)).2]
 
 end AuxiliaryTheory.PrimeCoordinates.EventMeasure

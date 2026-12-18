@@ -1,6 +1,5 @@
 /- Reading edition
-Uses weighted homogeneity to isolate the leading coefficient contribution in Witt
-multiplication and derives transfer estimates between weighted coefficient ideals.
+Defines factor weights, Witt weight, coefficient monomials and weightIdeal3, the ideal spanned by coefficient monomials of at least a given Witt weight. It proves weighted homogeneity of Witt summands and of WittVector.wittMul, a factorisation and a vanishing result for monomial evaluations, and ideal closure facts. Under CharP S p it proves the coefficient decomposition wittMul_coeff_eq and transfer memberships between weight ideals of a factor and of a product. Warning: wittMul_support_weight proves a factorisation, with no weight conclusion. witt_mul_support_weight_bound proves a vanishing, not a bound. hMonomialEq binds an equality in one proof and a membership in another.
 -/
 
 module
@@ -13,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.WittProductIdeals
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-section PrimeParameters2
+section PrimeParameters
 variable (p : ℕ) [Fact p.Prime]
 
 def factorWeight (b : Fin 2) : Fin 2 × ℕ → ℕ := fun x => if x.1 = b then p ^ x.2 else 0
@@ -99,7 +98,7 @@ theorem le_of_prime_pow_le_pow2 {i j : ℕ} (h : p ^ i ≤ p ^ j) : i ≤ j := b
   have h5 : p ^ j < p ^ (j + 1) := by rw [pow_succ]; nlinarith
   omega
 
-end PrimeParameters2
+end PrimeParameters
 
 section Product
 variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S]
@@ -372,7 +371,7 @@ theorem coeff_zero_pow_mul_coeff_mem_product_ideal (l U : WittVector p S) {j : �
   | _ j ih =>
   have hF : (l * U).coeff j ∈ weightIdeal3 n (l * U) (p ^ j) := by
     simpa using coeff_pow_mem_weightedCoeffIdeal (l * U) hj 1
-  have hWeightedCoeffBound : ∀ a ∈ wittMulSupportFiltered p j, U.coeff 0 ^ (j * p ^ j) *
+  have hWeightedCoeffMem : ∀ a ∈ wittMulSupportFiltered p j, U.coeff 0 ^ (j * p ^ j) *
       evalWittMulMonomial l U a ((WittVector.wittMul p j).coeff a) ∈ weightIdeal3 n (l * U) (p ^ j) := by
     intro a ha
     rw [wittMulSupportFiltered, Finset.mem_filter] at ha
@@ -411,7 +410,7 @@ theorem coeff_zero_pow_mul_coeff_mem_product_ideal (l U : WittVector p S) {j : �
     rw [wittMul_coeff_eq l U j, ← Finset.mul_sum, add_one_mul, pow_add]
     ring
   rw [heq]
-  exact sub_mem (Ideal.mul_mem_left _ _ hF) (Ideal.sum_mem _ hWeightedCoeffBound)
+  exact sub_mem (Ideal.mul_mem_left _ _ hF) (Ideal.sum_mem _ hWeightedCoeffMem)
 
 theorem exists_subindex_tupleExpWeight_in_range (hn : 1 ≤ n) (w : ℕ) :
     ∀ k (a : WittMultiIndex (fun _ : Unit => n)), wittWeight p n a = k → w ≤ k →
@@ -474,17 +473,17 @@ theorem coeff_zero_pow_mul_mem_weight_ideal_mul (hn : 1 ≤ n) (l U : WittVector
     obtain ⟨b, hb, hb1, hb2⟩ := exists_subindex_tupleExpWeight_in_range (p := p) hn _ _ a rfl ha
     have hab : coeffMonomial n l a = coeffMonomial n l b * coeffMonomial n l (a - b) := by
       rw [← coeffMonomial_add, add_tsub_cancel_of_le hb]
-    have hTupleWeightLe : wittWeight p n b ≤ p ^ (n - 1) * (t + 1) := by
+    have hWittWeightLe : wittWeight p n b ≤ p ^ (n - 1) * (t + 1) := by
       have : p ^ (n - 1) * (t + 1) = t * p ^ (n - 1) + p ^ (n - 1) := by ring
       rw [this]; exact hb2.le
-    have hNTupleWeightLe : n * wittWeight p n b ≤ n * p ^ (n - 1) * (t + 1) := by
-      rw [mul_assoc]; exact Nat.mul_le_mul_left n hTupleWeightLe
+    have hNWittWeightLe : n * wittWeight p n b ≤ n * p ^ (n - 1) * (t + 1) := by
+      rw [mul_assoc]; exact Nat.mul_le_mul_left n hWittWeightLe
     have : U.coeff 0 ^ (n * p ^ (n - 1) * (t + 1)) * coeffMonomial n l a =
         (U.coeff 0 ^ (n * p ^ (n - 1) * (t + 1) - n * wittWeight p n b) * coeffMonomial n l (a - b)) *
           (U.coeff 0 ^ (n * wittWeight p n b) * coeffMonomial n l b) := by
       rw [hab]
       calc _ = U.coeff 0 ^ (n * p ^ (n - 1) * (t + 1) - n * wittWeight p n b + n * wittWeight p n b) *
-            (coeffMonomial n l b * coeffMonomial n l (a - b)) := by rw [Nat.sub_add_cancel hNTupleWeightLe]
+            (coeffMonomial n l b * coeffMonomial n l (a - b)) := by rw [Nat.sub_add_cancel hNWittWeightLe]
         _ = _ := by rw [pow_add]; ring
     rw [this]
     exact Ideal.mul_mem_left _ _ (weightedCoeffIdeal_antitone _ hb1 (hMonomialEq b))

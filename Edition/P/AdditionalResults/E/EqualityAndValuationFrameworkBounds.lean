@@ -7,7 +7,7 @@ import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.B.BoundedPolynomialMonotonicity
 import P.AdditionalResults.E.EqualityTestsAndAlgebraicBoundDescent
 set_option autoImplicit false
-open MvPolynomial E291425 BoundConditions
+open MvPolynomial ArithmeticBackground BoundConditions
 noncomputable section
 
 namespace ImportedFramework.K
@@ -39,7 +39,7 @@ theorem equality_and_valuation_consequences : AdditionalConsequences := fun K σ
   have u : U 1 (g + 1) ≤ U 2 g := uniform_comp_le (b := 0 + 1) (by omega)
   refine ⟨PureShimuraBounds2.FieldClosureComparison.equivalence_extension_of_closure (T := equalityComparison K) (fun _ => PureShimuraBounds2.FieldClosureComparison.comparison_unique2) fun _ _ => PureShimuraBounds2.FieldClosureComparison.equality_core_holds,
     PureShimuraBounds2.FieldClosureComparison.equivalence_extension_of_closure (T := valuationComparison K) (fun w : {O : ValuationSubring K // O ≠ ⊤} => PureShimuraBounds2.ValuationBound2.progression2 (v := w.1.valuation))
-      fun w w' : {O : ValuationSubring K // O ≠ ⊤} => PureShimuraBounds2.ValuationBound2.normalize_with_positions (PureShimuraBounds2.ValuationBound2.unipotentCriterion_holds w.2) (PureShimuraBounds2.ValuationBound2.unipotentCriterion_holds w'.2),
+      fun w w' : {O : ValuationSubring K // O ≠ ⊤} => PureShimuraBounds2.ValuationBound2.fieldClosureComparison_core_valuation_le (PureShimuraBounds2.ValuationBound2.unipotentCriterion_holds w.2) (PureShimuraBounds2.ValuationBound2.unipotentCriterion_holds w'.2),
     fun _ => PureShimuraBounds2.FieldClosureComparison.bounded_fiber_witnesses_of_one (T := equalityComparison K) (fun _ => PureShimuraBounds2.FieldClosureComparison.comparison_unique2) (fun _ _ => PureShimuraBounds2.FieldClosureComparison.equality_core_holds) fun _ => one_of_equality, fun c h => ?_,
     fun c h => height_bound_map.2 (bound_of_injective_map h), fun S => ⟨fun h _ z _ z' e => h z z' fun P p => ?_, fun h z z' e => h () z () z' fun P Q p q => ?_⟩⟩
   · obtain ⟨c, rfl⟩ := exists_root_of_pow_eq (k := Qbar) h

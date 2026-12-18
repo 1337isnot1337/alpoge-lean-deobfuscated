@@ -1,6 +1,7 @@
 /- Reading edition
-Defines periodicity of the zero predicate strictly beyond a cutoff. The first-zero search
-bound adds one period to the cutoff, leaving room for every residue class.
+Defines reverse state recurrences, exponential polynomial values, an integral house bound
+and periodicity of zeros beyond a cutoff. It also defines the period, threshold, level and
+search constants built from them. Nothing is proved here.
 -/
 
 module

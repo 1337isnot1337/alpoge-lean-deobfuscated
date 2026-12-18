@@ -11,10 +11,10 @@ import P.PureShimura.C.CongruenceIndexAndProjectiveAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
-open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
-open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds
+open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.logDisc Function
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
+open SubdataAndModularForms (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
 variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {x y : Vec2 D.n ℝ} {M N : ℕ} {γ : IntGL D.n} {g : IntGL D'.n}
@@ -22,7 +22,7 @@ variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {x y : Vec2 D.n 
 theorem iff_ad_rational (hy : y ∈ D.X) : D.IsSpecialPoint y ↔ ∀ φ ψ : ℝ →ₗ[ℚ] ℚ, ad D.L ℚ (φ ∘ y) *ᵥ (ψ ∘ y) = 0 := by
   refine ⟨fun c φ ψ => (Submodule.mem_bot ℚ).1 (c.2.le (Submodule.subset_span
     ⟨_, mem_real_span_iff_rho_add_central.1 (admissible_minimal_subspace hy).2.2 φ, _, mem_real_span_iff_rho_add_central.1 (admissible_minimal_subspace hy).2.2 ψ, rfl⟩)), fun e => ?_⟩
-  obtain ⟨U, u, k⟩ : ∃ U : ShiftedBaseIndex D.n, y ∈ project2 U ∧ ∀ a, (∀ φ : ℝ →ₗ[ℚ] ℚ, ad D.L ℚ a *ᵥ (φ ∘ y) = 0) → ∀ b ∈ U, ad D.L ℚ a *ᵥ b = 0 :=
+  obtain ⟨U, u, k⟩ : ∃ U : RationalSubspace D.n, y ∈ project2 U ∧ ∀ a, (∀ φ : ℝ →ₗ[ℚ] ℚ, ad D.L ℚ a *ᵥ (φ ∘ y) = 0) → ∀ b ∈ U, ad D.L ℚ a *ᵥ b = 0 :=
     ⟨Submodule.span ℚ (Set.range fun φ : ℝ →ₗ[ℚ] ℚ => φ ∘ y), mem_real_span_iff_rho_add_central.2 fun φ => Submodule.subset_span ⟨φ, rfl⟩, fun a h _ m =>
       (Submodule.span_le (p := LinearMap.ker (ad D.L ℚ a).mulVecLin)).2 (Set.range_subset_iff.2 h) m⟩
   have z : ∀ a ∈ U, ∀ b ∈ U, ad D.L ℚ a *ᵥ b = 0 := fun a p => k a fun φ => by rw [ad_mul_vec_antisymm, k _ (e φ) a p, neg_zero]
@@ -88,7 +88,7 @@ theorem roundedWeight_le_scaled (d : M ∣ N) : D.level2 N ≤ D.level2 M :=
   Subgroup.closure_mono fun _ h => ⟨h.1, fun i j => (Int.natCast_dvd_natCast.2 d).trans (h.2 i j)⟩
 theorem grading_rep_of_bounded_index {Γ : Subgroup (IntGL D.n)} {Y : ℕ} (l : Γ ≤ D.level2 N) (a : Γ.relIndex (D.level2 N) ≠ 0 ∧ Γ.relIndex (D.level2 N) ≤ Y)
     (p : 0 < N) (d : 3 ∣ N) : GradingRep D Γ (Y * N ^ D.n ^ 2) :=
-  have t := hDivMulLe.GradedRelations.grading_rep (D := D) p d
+  have t := ModularFunctionBounds.GradedRelations.grading_rep (D := D) p d
   ⟨l.trans t.1, by
     rw [← Subgroup.relIndex_mul_relIndex Γ _ _ l t.1]
     exact ⟨mul_pos (Nat.pos_of_ne_zero a.1) t.2.1, Nat.mul_le_mul a.2 t.2.2⟩⟩
@@ -124,6 +124,6 @@ def CorrespondenceActsOnThetaBases (Γ : Subgroup (IntGL D.n)) (k : ℕ) : Submo
   add_mem' a b := ⟨(EntrywiseAnalyticAt.P.relMatrix D).add_mem a.1 b.1, fun γ m y t => by rw [Pi.add_apply, Pi.add_apply, a.2 γ m y t, b.2 γ m y t, mul_add]⟩
   zero_mem' := ⟨(EntrywiseAnalyticAt.P.relMatrix D).zero_mem, fun _ _ _ _ => (mul_zero _).symm⟩
   smul_mem' c _ a := ⟨(EntrywiseAnalyticAt.P.relMatrix D).smul_mem a.1 c, fun γ m y t => by rw [Pi.smul_apply, Pi.smul_apply, a.2 γ m y t, mul_smul_comm]⟩
-theorem swapLabel {Γ k f} : coefficientSpace D Γ 1 k f ↔ f ∈ CorrespondenceActsOnThetaBases D Γ k := hDivMulLe.GradedRelations.mem_coefficientSpace_iff2
+theorem swapLabel {Γ k f} : coefficientSpace D Γ 1 k f ↔ f ∈ CorrespondenceActsOnThetaBases D Γ k := ModularFunctionBounds.GradedRelations.mem_coefficientSpace_iff2
 
-end PureShimuraBounds2.hBetaLe5.IntegralityBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds

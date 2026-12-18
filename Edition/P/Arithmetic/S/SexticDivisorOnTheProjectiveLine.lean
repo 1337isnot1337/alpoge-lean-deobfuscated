@@ -8,18 +8,18 @@ import P.Arithmetic.S.SexticParameterFiniteness
 
 noncomputable section
 
-open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.hValuation16.SexticParameterModel
+open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.DiagonalCubicParameters.SexticParameterModel
 
 namespace ArithmeticCore.PluriformRegularity.SexticExample
 
 variable {L K : Type} [Field L] [Field K] [Algebra L K] {X : ImportedModel L K} {b : Fin (X.M + 1)}
 
 theorem mem_singleton_span_iff {R : Set K} {ι : Type} [Fintype ι] [Unique ι] (z : ι → K) (w : K) :
-    w ∈ span_bounded_elements_eq_top R z ↔ ∃ c ∈ R, w = c * z default :=
+    w ∈ spanOver R z ↔ ∃ c ∈ R, w = c * z default :=
   ⟨fun ⟨c, hc, h⟩ => ⟨c default, hc _, by simpa using h⟩, fun ⟨c, hc, h⟩ => ⟨fun _ => c, fun _ => hc, by simpa using h⟩⟩
 
 theorem singleton_span_eq_local_maximal_ideal (q : PrimeSpectrum (X.chart2 b)) (g : X.chart2 b) (hg : g ∈ q.asIdeal)
-    (h : ∀ a ∈ q.asIdeal, ∃ t ∉ q.asIdeal, ∃ c, t * a = c * g) : span_bounded_elements_eq_top (X.localRing2 b q) ![(g : K)] = localMaximalIdeal X b q := by
+    (h : ∀ a ∈ q.asIdeal, ∃ t ∉ q.asIdeal, ∃ c, t * a = c * g) : spanOver (X.localRing2 b q) ![(g : K)] = localMaximalIdeal X b q := by
   ext w
   rw [mem_singleton_span_iff]
   constructor
@@ -30,7 +30,7 @@ theorem singleton_span_eq_local_maximal_ideal (q : PrimeSpectrum (X.chart2 b)) (
     have hc' : (t : K) * a = c * g := congrArg Subtype.val hc
     have h1 := ne_zero_of_notMem hs
     have h2 := ne_zero_of_notMem ht
-    refine ⟨c * (s : K)⁻¹ * (t : K)⁻¹, (compare_of_coordinate_dependence q).mul_mem ((compare_of_coordinate_dependence q).mul_mem (mem_local_ring_of_mem_chart q c.2)
+    refine ⟨c * (s : K)⁻¹ * (t : K)⁻¹, (localRingSubalgebra q).mul_mem ((localRingSubalgebra q).mul_mem (mem_local_ring_of_mem_chart q c.2)
       (inv_mem_local_ring_of_not_mem_prime hs)) (inv_mem_local_ring_of_not_mem_prime ht), ?_⟩
     rw [← hw] at hc'
     simp only [Matrix.cons_val_fin_one]
@@ -63,9 +63,9 @@ theorem exists_adapted_of_squarefree_equation (Δ : WeightedEquationSystem X) [U
       rw [mem_singleton_span_iff, mem_singleton_span_iff, hΔ]
       constructor
       · rintro ⟨c, hc, rfl⟩
-        exact ⟨c * e, (compare_of_coordinate_dependence q).mul_mem hc (mem_local_ring_of_mem_chart q e.2), by simp⟩
+        exact ⟨c * e, (localRingSubalgebra q).mul_mem hc (mem_local_ring_of_mem_chart q e.2), by simp⟩
       · rintro ⟨c, hc, rfl⟩
-        exact ⟨c * (e : K)⁻¹, (compare_of_coordinate_dependence q).mul_mem hc (inv_mem_local_ring_of_not_mem_prime hq), by simp [ne_zero_of_notMem hq]⟩
+        exact ⟨c * (e : K)⁻¹, (localRingSubalgebra q).mul_mem hc (inv_mem_local_ring_of_not_mem_prime hq), by simp [ne_zero_of_notMem hq]⟩
 
 theorem exists_differential_equiv_rat {A : Subalgebra L K} {s : K} (hs : Transcendental L s) (hA : A = Algebra.adjoin L {s}) :
     ∃ φ : Polynomial L ≃ₐ[L] A, ∀ P, (φ P : K) = Polynomial.aeval s P := by

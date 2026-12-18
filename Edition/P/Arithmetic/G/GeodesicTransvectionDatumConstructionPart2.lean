@@ -8,7 +8,7 @@ import P.Arithmetic.T.TransvectionFiberLawDependenciesPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.Datum3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem discriminant_second_factor_adapted : AdaptedOfWithinBounds := by
   intro A σ _ _ Z α γ y ρ k H N π' F s hs

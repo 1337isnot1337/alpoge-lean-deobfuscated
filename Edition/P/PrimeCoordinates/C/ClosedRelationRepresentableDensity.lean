@@ -62,7 +62,7 @@ structure Closed2 [Fact p.Prime] : Prop where
   add : ∀ γ γ' δ δ', R γ γ' → R δ δ' → R (γ.add δ) (γ'.add δ')
   smul : ∀ c γ γ', R γ γ' → R (γ.smul c) (γ'.smul c)
   neg : ∀ γ γ', R γ γ' → R γ' γ
-  pos : ∀ γ γ', R γ γ' → R (γ.fourth_supplement_of_torsion_coords γ') (.const 0)
+  pos : ∀ γ γ', R γ γ' → R (γ.weightTruncatedSub γ') (.const 0)
   one : R (.const 1) (.const 0)
   star : ∀ l, 0 < l → R ((const l).extendedProfile3.add (const l).roundingDeficit) (.const 0)
 variable {R} [Fact p.Prime] (H : Closed2 R) {θ θ' : ℝ → ℝ}
@@ -84,7 +84,7 @@ theorem represents_real_smul (c : ℝ) (h : DegreeCompatible R θ) : DegreeCompa
   · exact (H.represents_nnreal_smul (-c).toNNReal (H.represents_neg h)).congr fun μ _ => by simp [hc]
 theorem represents_positive_part (h : DegreeCompatible R θ) : DegreeCompatible R fun μ => max (θ μ) 0 := by
   obtain ⟨γ, γ', r, e⟩ := h
-  exact ⟨_, _, H.pos _ _ r, fun μ hμ => by simp [GaloisWeightFamily.fourth_supplement_of_torsion_coords, GaloisWeightFamily.const, NNReal.coe_sub_def, e μ hμ]⟩
+  exact ⟨_, _, H.pos _ _ r, fun μ hμ => by simp [GaloisWeightFamily.weightTruncatedSub, GaloisWeightFamily.const, NNReal.coe_sub_def, e μ hμ]⟩
 theorem represents_max (h : DegreeCompatible R θ) (h' : DegreeCompatible R θ') : DegreeCompatible R fun μ => max (θ μ) (θ' μ) :=
   (H.represents_add (H.represents_positive_part (H.represents_add h (H.represents_neg h'))) h').congr fun μ _ => by
     simp [← max_add_add_right]
@@ -96,7 +96,7 @@ theorem represents_const (c : ℝ) : DegreeCompatible R fun _ => c :=
 theorem represents_pair_score {l : ℝ} (hl : 0 < l) : DegreeCompatible R (pairScore p l) := by
   refine ⟨_, _, H.star l.toNNReal (by simpa), fun μ hμ => ?_⟩
   have := hl.le.trans (geometricCeil_bounds_strict2 (p := p) hl (one_pos.trans_le hμ.1)).1
-  simp [GaloisWeightFamily.add, GaloisWeightFamily.extendedProfile3, GaloisWeightFamily.roundingDeficit, GaloisWeightFamily.fourth_supplement_of_torsion_coords, GaloisWeightFamily.roundedProfile, GaloisWeightFamily.smul, GaloisWeightFamily.const, pairScore,
+  simp [GaloisWeightFamily.add, GaloisWeightFamily.extendedProfile3, GaloisWeightFamily.roundingDeficit, GaloisWeightFamily.weightTruncatedSub, GaloisWeightFamily.roundedProfile, GaloisWeightFamily.smul, GaloisWeightFamily.const, pairScore,
     NNReal.coe_sub_def, hl.le, max_eq_left this]
   rw [← max_zero_add_max_neg_zero_eq_abs_self, add_comm]; congr 2 <;> ring
 end Closed2

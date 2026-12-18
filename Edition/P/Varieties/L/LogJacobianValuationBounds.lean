@@ -8,7 +8,7 @@ import P.Varieties.I.ImportedAssumptionsAndReductions
 import P.AdditionalResults.H.HeightBoundsAndBoundedSubmodules
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.K.hOneLe11
+namespace ProjectiveVarieties2.K.LogJacobianValuation
 open Matrix IntermediateField Set UniformBounds2 DerivationHeights.Frame2.J
 
 variable {k E : Type} [Field k] [Field E] [Algebra k E] {n : ℕ}
@@ -38,7 +38,7 @@ theorem rescaleUnit (A : Subalgebra k E) (e : E) (eA : e ∈ A) (e0 : e ≠ 0) (
   exact ⟨⟨a, ha⟩, ⟨b, hb⟩, rfl⟩
 
 structure MonomialCertificate (A : Subalgebra k E) (𝓛 : Set (ValuationSubring E)) : Prop where
-  good_and_contains : ∀ O ∈ 𝓛, RelativeDerivation k O ∧ ∀ a ∈ A, a ∈ O
+  good_and_contains : ∀ O ∈ 𝓛, IsDiscreteValuationRingOver k O ∧ ∀ a ∈ A, a ∈ O
   fin : ∀ f, {O ∈ 𝓛 | f ∉ O}.Finite
   keep : ∀ δ : Derivation k E E, (∀ a ∈ A, δ a ∈ A) → ∀ O ∈ 𝓛, ∀ a ∈ O, δ a ∈ O
   mem_of_mem_all : ∀ q, (∀ O ∈ 𝓛, q ∈ O) → ∀ O : ValuationSubring E, (∀ a ∈ A, a ∈ O) → q ∈ O
@@ -76,7 +76,7 @@ theorem jacobian_valuation_le_of_row_bound (D : Fin n → Derivation k E E) (O :
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
     exact (mul_le_of_le_one_right' (Finset.prod_le_one' fun _ _ => (O.valuation_le_one_iff _).2 (h _ _))).trans (hi _)
 
-theorem tangent2 [CharZero k] (O : ValuationSubring E) (hO : RelativeDerivation k O) (δ : Derivation k E E) (hδ : ∀ a ∈ O, δ a ∈ O) (e : E) (e0 : e ≠ 0)
+theorem tangent2 [CharZero k] (O : ValuationSubring E) (hO : IsDiscreteValuationRingOver k O) (δ : Derivation k E E) (hδ : ∀ a ∈ O, δ a ∈ O) (e : E) (e0 : e ≠ 0)
     (e1 : O.valuation e < 1) (he : δ e / e ∈ O) (x : E) (hx : O.valuation x < 1) : O.valuation (δ x) < 1 := by
   have := hO.1
   have := charZero_of_algebra k E
@@ -114,12 +114,12 @@ theorem tangent2 [CharZero k] (O : ValuationSubring E) (hO : RelativeDerivation 
 
 variable [CharZero k] {z : Fin n → E} {D : Fin n → Derivation k E E}
 
-theorem jacobian_det_chain_rule2 (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (u : Fin n → E) : map_log_jacobian_det D' u = map_log_jacobian_det D' z * map_log_jacobian_det D u := by
+theorem jacobian_det_chain_rule2 (F : TranscendenceBasisWithDualDerivations z D) (D' : Fin n → Derivation k E E) (u : Fin n → E) : map_log_jacobian_det D' u = map_log_jacobian_det D' z * map_log_jacobian_det D u := by
   have := F.sector_and_auxiliary_inputs
   exact jacobian_comp_eq_mul F.dual (AlgHom.id k E) D' u
 
-theorem mul_jacobian_pow_mem (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (h : ∀ b, ∀ a ∈ O, D' b a ∈ O) {M : ℕ} {g : E}
-    (hg : FieldInequalityAt D O M g 1) : g * map_log_jacobian_det D' z ^ M ∈ O := by
+theorem mul_jacobian_pow_mem (F : TranscendenceBasisWithDualDerivations z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (h : ∀ b, ∀ a ∈ O, D' b a ∈ O) {M : ℕ} {g : E}
+    (hg : HasLogJacobianValuationBound D O M g 1) : g * map_log_jacobian_det D' z ^ M ∈ O := by
   obtain ⟨u, hu, h1⟩ := hg
   have h2 := valuation_jacobian_det_le_one D' O u fun a b => h a _ (hu b)
   rw [jacobian_det_chain_rule2 F, map_mul] at h2
@@ -129,7 +129,7 @@ theorem mul_jacobian_pow_mem (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (
   rw [← mul_pow, mul_comm]
   exact pow_le_one' h2 M
 
-theorem mul_jacobian_pow_mem_of_valuation_le (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (u : Fin n → E) (π : E) (hPiNe11 : π ≠ 0)
+theorem mul_jacobian_pow_mem_of_valuation_le (F : TranscendenceBasisWithDualDerivations z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (u : Fin n → E) (π : E) (hPiNe11 : π ≠ 0)
     (hPiLeOne : O.valuation π ≤ 1) (h : O.valuation (map_log_jacobian_det D' u) ≤ O.valuation π) {M s : ℕ} (hs : s ≤ M) {g : E}
     (hg : O.valuation (g * π ^ s) ≤ O.valuation (map_log_jacobian_det D u) ^ M) : g * map_log_jacobian_det D' z ^ M ∈ O := by
   have p0 : 0 < O.valuation π ^ M := pow_pos (O.valuation.pos_iff.2 hPiNe11) M
@@ -142,21 +142,21 @@ theorem mul_jacobian_pow_mem_of_valuation_le (F : hFLe3 z D) (D' : Fin n → Der
         mul_le_mul' le_rfl ((mul_le_mul' le_rfl (pow_le_pow_right_of_le_one' hPiLeOne hs)).trans hg)
     _ ≤ O.valuation π ^ M := by rw [← mul_pow]; exact pow_le_pow_left' h M
 
-theorem filteredWindow (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (F : hFLe3 z D) {A : Subalgebra k E} {𝓛 : Set (ValuationSubring E)} (c : MonomialCertificate A 𝓛) (D' : Fin n → Derivation k E E)
+theorem filteredWindow (hJacobianOrBasis : jacobianBoundOrAdaptedBasis) (F : TranscendenceBasisWithDualDerivations z D) {A : Subalgebra k E} {𝓛 : Set (ValuationSubring E)} (c : MonomialCertificate A 𝓛) (D' : Fin n → Derivation k E E)
     (hD : ∀ b, ∀ a ∈ A, D' b a ∈ A) (hJacNe3 : map_log_jacobian_det D' z ≠ 0) (q : E)
-    (hq : ∀ O ∈ 𝓛, ∀ (u : Fin n → E) i, IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → q ∈ O) (O : ValuationSubring E) (hO : ∀ a ∈ A, a ∈ O) : q ∈ O := by
+    (hq : ∀ O ∈ 𝓛, ∀ (u : Fin n → E) i, IsValuationAdaptedBasis k O u i → IsValuationUniformizer O (u i) → q ∈ O) (O : ValuationSubring E) (hO : ∀ a ∈ A, a ∈ O) : q ∈ O := by
   refine c.mem_of_mem_all q (fun O' h' => ?_) O hO
-  rcases valuation_div_eq_one_iff k E F.fg (Fin n) z D F O' (c.good_and_contains O' h').1 with h | ⟨u, i, h1, h2⟩
+  rcases hJacobianOrBasis k E F.fg (Fin n) z D F O' (c.good_and_contains O' h').1 with h | ⟨u, i, h1, h2⟩
   · have := mul_jacobian_pow_mem F D' O' (fun b => c.keep _ (hD b) O' h') (h (q / map_log_jacobian_det D' z))
     rwa [pow_one, div_mul_cancel₀ _ hJacNe3] at this
   · exact hq O' h' u i h1 h2
 
 omit [CharZero k] in
-theorem bounded_succ_of_bounded_one {O : ValuationSubring E} (h : ∀ a, FieldInequalityAt D O 1 a 1) (M : ℕ) (g : E) : FieldInequalityAt D O (M + 1) g 1 := by
+theorem bounded_succ_of_bounded_one {O : ValuationSubring E} (h : ∀ a, HasLogJacobianValuationBound D O 1 a 1) (M : ℕ) (g : E) : HasLogJacobianValuationBound D O (M + 1) g 1 := by
   simpa using ((h 1).pow M).mul (h g)
 
 theorem exists_finite_form_specialization (o : ImportedAssumptions) (ex : ∀ A : Subalgebra k E, A.FG → IsFractionRing A E → ∃ 𝓛, MonomialCertificate A 𝓛) {q : ℕ} (y : Fin q → E)
-    (μ : ValuationSubring E → ℕ) (F : hFLe3 z D) (hMu6 : IsAdmissibleRamification k y μ) : ∃ 𝒜, IsAdmissibleValuationSet D μ 𝒜 := by
+    (μ : ValuationSubring E → ℕ) (F : TranscendenceBasisWithDualDerivations z D) (hMu6 : IsAdmissibleRamification k y μ) : ∃ 𝒜, IsAdmissibleValuationSet D μ 𝒜 := by
   obtain ⟨q₁, P, A, z₁, D₁, hA, hFirstFamily⟩ := o.chartChoice k E (range y) (finite_range y) hMu6.1
   obtain ⟨q₂, B, e, D₂, z₂, hB, hSecondFamily⟩ := o.baseData3 k E n z (range y) F.fg F.tb (finite_range y)
   obtain rfl : P = n := by
@@ -169,7 +169,7 @@ theorem exists_finite_form_specialization (o : ImportedAssumptions) (ex : ∀ A 
   choose placesA hPlacesA using fun ν => ex (A ν) (hA ν).1 (hAFrac ν)
   choose placesB hPlacesB using fun ν => ex (B ν) (hB ν).1 (hBFrac ν)
   have hFiniteTransfer : ∀ p : ValuationSubring E → Prop, (∀ ν, {O ∈ placesA ν | p O}.Finite) → (∀ ν, {O ∈ placesB ν | p O}.Finite) →
-      {O ∈ {O : ValuationSubring E | (∃ (u : Fin P → E) (i : Fin P), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i)) ∧
+      {O ∈ {O : ValuationSubring E | (∃ (u : Fin P → E) (i : Fin P), IsValuationAdaptedBasis k O u i ∧ IsValuationUniformizer O (u i)) ∧
         ((∃ ν, O ∈ placesA ν) ∨ (∃ ν, O ∈ placesB ν) ∨ (¬ (∀ i, y i ∈ O) ∧ μ O ≠ 0))} | p O}.Finite := by
     intro p h1 h2
     refine ((finite_iUnion h1).union ((finite_iUnion h2).union hMu6.2.2)).subset ?_
@@ -186,7 +186,7 @@ theorem exists_finite_form_specialization (o : ImportedAssumptions) (ex : ∀ A 
     hFiniteTransfer _ (fun ν => kf _ _ (hPlacesA ν) (hA ν).1 (hAFrac ν)) fun ν => kf _ _ (hPlacesB ν) (hB ν).1 (hBFrac ν), fun M g H => ?_⟩
   have one : ∀ (O : ValuationSubring E) (π : E), (∀ i, y i ∈ O) → g * π ^ (M - M ⌈/⌉ μ O) = g := fun O π h => by
     rw [hMu6.2.1 O h, ceilDiv_one, Nat.sub_self, pow_zero, mul_one]
-  have hUniformizerBound : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → FieldInequalityAt D O M (g * π ^ M) 1 := by
+  have hUniformizerBound : ∀ O, IsDiscreteValuationRingOver k O → ∀ π, IsValuationUniformizer O π → HasLogJacobianValuationBound D O M (g * π ^ M) 1 := by
     intro O hO π hπ
     obtain ⟨ν, sub, -, dt⟩ := hSecondFamily O hO.2
     have e1 : (Matrix.of fun b i => D₂ ν b (z₂ ν i) / z₂ ν i).det = (∏ i, z₂ ν i)⁻¹ * map_log_jacobian_det (D₂ ν) (z₂ ν) := by
@@ -259,4 +259,4 @@ theorem exists_finite_form_specialization (o : ImportedAssumptions) (ex : ∀ A 
         · exact bounded_succ_of_bounded_one h M _
       · exact H O ⟨h, Or.inr (Or.inr ⟨hy, hμ⟩)⟩ π hπ
 
-end ProjectiveVarieties2.K.hOneLe11
+end ProjectiveVarieties2.K.LogJacobianValuation

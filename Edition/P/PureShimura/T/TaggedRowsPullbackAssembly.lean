@@ -8,8 +8,8 @@ import P.PureShimura.F.FixedVectorBoundedBasis
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open NormedSpace (exp)
 open W (isIrreducibleDatum IsTrivialOn realSquareMatrix reindexRat hasBoundedDenominator)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
@@ -20,7 +20,7 @@ theorem mulVec_mem_of_exp_sub_mem {n : ℕ} {S : Submodule ℝ (Vec2 n ℝ)} {A 
   (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff S _).1 fun f m => (scaleFactor5.SpanProjection.hxBound3 A x f).unique (by
     simpa only [fun t => sub_eq_zero.1 ((map_sub f _ _).symm.trans ((Submodule.mem_dualAnnihilator f).1 m _ (h t)))]
       using hasDerivAt_const (0 : ℝ) (f x))
-theorem adjoin_eq_top_of_tower_generators (s : isIrreducibleDatum H) {U : ShiftedBaseIndex H.n} (h : ∀ y ∈ H.X, ∀ x ∈ H.X, x - y ∈ project2 U) (v : Vec2 H.n ℚ) : v ∈ U :=
+theorem adjoin_eq_top_of_tower_generators (s : isIrreducibleDatum H) {U : RationalSubspace H.n} (h : ∀ y ∈ H.X, ∀ x ∈ H.X, x - y ∈ project2 U) (v : Vec2 H.n ℚ) : v ∈ U :=
   (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff U _).1 fun f m => exists_pth_power_decomp f (fun u v => (Submodule.mem_dualAnnihilator f).1 m _
     ((top s (U := U.comap (ad H.L ℚ u).mulVecLin) fun y p => mem_realSpan_comap_iff.2 (ad_rat_cast_real (L := H.L) u ▸ mulVec_mem_of_exp_sub_mem fun t =>
       h y p _ (ad_smul (L := H.L) t _ ▸ exp_ad_mem_hermitianDomain _ p))).ge (Submodule.mem_top (x := v)))) v
@@ -152,4 +152,4 @@ theorem uniform_bound_assembly (w : boundedBasisAndDisplacement) (hKernel10 : bo
     refine mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left (show (q' : ℝ) ≤ (⌈q'⌉₊ : ℕ) by exact_mod_cast Nat.le_ceil q')
       B.cast_nonneg).trans ?_) (GaloisTransferData.domainPairMatrix_nonneg m.1 u)
     exact_mod_cast (Nat.mul_le_mul hBLePow (GaloisTransferData.scale_le_level_bound _ B)).trans ((pow_add _ _ _).ge.trans (hPowMono (by omega)))
-end PureShimura2.hDivMulLe.logDisc
+end PureShimura2.ModularFunctionBounds.logDisc

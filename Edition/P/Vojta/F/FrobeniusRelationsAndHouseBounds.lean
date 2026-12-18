@@ -21,11 +21,11 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 namespace Denominators2
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
-theorem mem_weight_at_most_of_le16 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : JetCoeffIndex K n ι} (h : A ∈ weightAtMost p _ K ω x)
+theorem mem_weight_at_most_of_le16 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : WittCoordinatePolynomial K n ι} (h : A ∈ weightAtMost p _ K ω x)
     (hxy : x ≤ y) :
     A ∈ weightAtMost p _ K ω y := mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hxy
 
-theorem prod_mem_weight_at_most_sum11 {ι α : Type} {ω : ι → ℝ} (s : Finset α) (A : α → JetCoeffIndex K n ι) (d : α → ℝ)
+theorem prod_mem_weight_at_most_sum11 {ι α : Type} {ω : ι → ℝ} (s : Finset α) (A : α → WittCoordinatePolynomial K n ι) (d : α → ℝ)
     (h : ∀ i ∈ s, A i ∈ weightAtMost p _ K ω (d i)) : ∏ i ∈ s, A i ∈ weightAtMost p _ K ω (∑ i ∈ s, d i) := by
   classical
   induction s using Finset.induction_on with
@@ -35,12 +35,12 @@ theorem prod_mem_weight_at_most_sum11 {ι α : Type} {ω : ι → ℝ} (s : Fins
     exact mul_mem_weightAtMost (h a (Finset.mem_insert_self _ _))
         (ih fun b hb => h b (Finset.mem_insert_of_mem hb))
 
-theorem prod_mem_weight_at_most_card_mul2 {ι : Type} {ω : ι → ℝ} {a : ℕ} {γ : ℝ} (A : Fin a → JetCoeffIndex K n ι)
+theorem prod_mem_weight_at_most_card_mul2 {ι : Type} {ω : ι → ℝ} {a : ℕ} {γ : ℝ} (A : Fin a → WittCoordinatePolynomial K n ι)
     (h : ∀ j, A j ∈ weightAtMost p _ K ω γ) : ∏ j, A j ∈ weightAtMost p _ K ω (a * γ) := by
   have := prod_mem_weight_at_most_sum11 Finset.univ A (fun _ => γ) fun j _ => h j
   rwa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
 
-theorem mul_mem_submodule_mul_weight_at_most6 {ι : Type} {M : Submodule K (JetCoeffIndex K n ι)} {c c' : ℝ} {x y : JetCoeffIndex K n ι}
+theorem mul_mem_submodule_mul_weight_at_most6 {ι : Type} {M : Submodule K (WittCoordinatePolynomial K n ι)} {c c' : ℝ} {x y : WittCoordinatePolynomial K n ι}
     (hx : x ∈ M * weightAtMost p _ K 1 c) (hy : y ∈ weightAtMost p _ K 1 c') : x * y ∈ M * weightAtMost p _ K 1 (c + c') := by
   induction hx using Submodule.mul_induction_on' with
   | mem_mul_mem m hm d hd =>
@@ -50,7 +50,7 @@ theorem mul_mem_submodule_mul_weight_at_most6 {ι : Type} {M : Submodule K (JetC
     rw [add_mul]
     exact add_mem hx hz
 
-theorem relation_space_mul_weight_at_most_mono {ι κ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) {b k : ℕ} {c c' : ℝ} (hb : b ≤ k)
+theorem relation_space_mul_weight_at_most_mono {ι κ : Type} (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) {b k : ℕ} {c c' : ℝ} (hb : b ≤ k)
     (hc : c ≤ c') :
     relationSpace p K n b r * weightAtMost p _ K 1 c ≤ relationSpace p K n k r * weightAtMost p _ K 1 c' :=
   mul_le_mul' (Submodule.map_mono (inf_le_inf_left _ fun _ h =>
@@ -59,7 +59,7 @@ theorem relation_space_mul_weight_at_most_mono {ι κ : Type} (r : CoordinateFam
 
 def coordIndex4 {ι : Type} (l : ι) (j : ℕ) (h : j < n) : CoordIndex fun _ : ι => n := ⟨(l, j), h⟩
 
-def coordVar (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : JetCoeffIndex K n ι :=
+def coordVar (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : WittCoordinatePolynomial K n ι :=
   (wittVariables p (fun _ : ι => n) K l).coeff 0 ^ p ^ (n - 1)
 
 def frobeniusConstantCoeff (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Type) [CommRing S] [CharP S p] :
@@ -71,7 +71,7 @@ theorem frobeniusConstantCoeff_apply {S : Type} [CommRing S] [CharP S p] (y : Wi
 
 theorem coord_var_mem_weight_at_most_one {ι : Type} (hn : 0 < n) (l : ι) : coordVar p K n l ∈ weightAtMost p _ K 1 1 := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
-  have hu : (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (coordIndex4 l 0 hn) : JetCoeffIndex K n ι) := dif_pos hn
+  have hu : (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (coordIndex4 l 0 hn) : WittCoordinatePolynomial K n ι) := dif_pos hn
   rw [coordVar, hu, X_pow_eq_monomial]
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   rw [Finset.mem_singleton.1 (support_monomial_subset ha), indexWeight, Finsupp.weight_apply,
@@ -97,7 +97,7 @@ theorem pull_inl_witt_variables_coeff {α β : Type} (a : α) (j : ℕ) :
 
 theorem jet_relation_prod_sub_pow_mul_prod {α β : Type} {den : MvPolynomial α (WittVector p K)}
     {num : β → MvPolynomial α (WittVector p K)}
-    {a : ℕ} (P R : Fin a → JetCoeffIndex K n (α ⊕ β)) (g : JetCoeffIndex K n (α ⊕ β))
+    {a : ℕ} (P R : Fin a → WittCoordinatePolynomial K n (α ⊕ β)) (g : WittCoordinatePolynomial K n (α ⊕ β))
     (h : ∀ j, VanishesOnGraph p K n den num (P j - g * R j)) :
     VanishesOnGraph p K n den num (∏ j, P j - g ^ a * ∏ j, R j) := by
   intro S _ _ x h0 hrel
@@ -110,7 +110,7 @@ theorem jet_relation_prod_sub_pow_mul_prod {α β : Type} {den : MvPolynomial α
 
 theorem jet_relation_pow_sub_pow {α β : Type} {den : MvPolynomial α (WittVector p K)}
     {num : β → MvPolynomial α (WittVector p K)}
-    {Y Z : JetCoeffIndex K n (α ⊕ β)} (a : ℕ) (h : VanishesOnGraph p K n den num (Y - Z)) :
+    {Y Z : WittCoordinatePolynomial K n (α ⊕ β)} (a : ℕ) (h : VanishesOnGraph p K n den num (Y - Z)) :
     VanishesOnGraph p K n den num (Y ^ a - Z ^ a) := by
   intro S _ _ x h0 hrel
   have := h S x h0 hrel
@@ -147,13 +147,13 @@ theorem denominator_frobenius_power_weight_bound {α β : Type} (hn : 0 < n) {de
     (hden : den.totalDegree ≤ N) : denominatorFrobeniusPower p K n (β := β) den ∈ weightAtMost p
     (fun _ : α ⊕ β => n) K 1 N := by
   have key : denominatorFrobeniusPower p K n (β := β) den =
-      ((frobeniusConstantCoeff p n (JetCoeffIndex K n (α ⊕ β))).comp
+      ((frobeniusConstantCoeff p n (WittCoordinatePolynomial K n (α ⊕ β))).comp
           (evalWittPolynomial p K fun a => wittVariables p (fun _ : α ⊕ β => n) K (.inl a))) den := rfl
   rw [key, evalWittPolynomial, comp_eval₂Hom, coe_eval₂Hom, eval₂_eq]
   refine Submodule.sum_mem _ fun m hm => ?_
-  have hc : ((frobeniusConstantCoeff p n (JetCoeffIndex K n (α ⊕ β))).comp
-      (WittVector.map (algebraMap K (JetCoeffIndex K n (α ⊕ β))))) (den.coeff m) =
-      algebraMap K (JetCoeffIndex K n (α ⊕ β)) ((den.coeff m).coeff 0 ^ p ^ (n - 1)) := by
+  have hc : ((frobeniusConstantCoeff p n (WittCoordinatePolynomial K n (α ⊕ β))).comp
+      (WittVector.map (algebraMap K (WittCoordinatePolynomial K n (α ⊕ β))))) (den.coeff m) =
+      algebraMap K (WittCoordinatePolynomial K n (α ⊕ β)) ((den.coeff m).coeff 0 ^ p ^ (n - 1)) := by
     rw [RingHom.comp_apply, frobeniusConstantCoeff_apply, WittVector.map_coeff, map_pow]
   rw [hc, ← Algebra.smul_def]
   refine Submodule.smul_mem _ _ (mem_weight_at_most_of_le16 (prod_mem_weight_at_most_sum11 _ _ (fun i => (m i : ℝ) * 1)
@@ -211,7 +211,7 @@ theorem witt_coeff_degree_bound (m : ℕ) {κ : Type} (r : CoordinateFamily p κ
     rw [X_pow_eq_monomial] at ha
     exact Finset.mem_singleton.1 (support_monomial_subset ha)
   refine Submodule.mem_map.2 ⟨X (zeroCoordIndex4 m i) ^ p ^ m,
-      Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
+      Submodule.mem_inf.2 ⟨mem_weightAtLeast_iff.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
   · rw [hs a ha, hd]
   · rw [hs a ha, hd]
     exact_mod_cast hk

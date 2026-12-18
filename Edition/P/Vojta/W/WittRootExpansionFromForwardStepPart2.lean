@@ -106,12 +106,12 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   obtain ⟨a₀, hA2, b₀, e₀, hE⟩ := hC2
   by_cases hU : Nontrivial (UniversalRootRing 𝓜 c)
   swap
-  · refine ⟨0, fun _ => Submodule.zero_mem _, fun S _ _ T Θ v hCoeffBound15 => ?_⟩
+  · refine ⟨0, fun _ => Submodule.zero_mem _, fun S _ _ T Θ v hPointHypotheses => ?_⟩
     rcases subsingleton_or_nontrivial S with hS' | hS'
     · exact Subsingleton.elim _ _
-    obtain ⟨φ, -, -⟩ := exists_specialization_of_is_point 𝓜 c hCoeffBound15
+    obtain ⟨φ, -, -⟩ := exists_specialization_of_is_point 𝓜 c hPointHypotheses
     exact absurd φ.domain_nontrivial hU
-  obtain ⟨wittFrame, hFrame, hFrameSpec, hTheta⟩ := exists_witt_point_lifting_universal_root 𝓜 c hM hc
+  obtain ⟨wittFrame, hFrame, hFrameCoeffZero, hTheta⟩ := exists_witt_point_lifting_universal_root 𝓜 c hM hc
   set tU := universalWittVars 𝓜 c with hTU
   set cLift := liftedParams 𝓜 c with hcU
   set thetaZero := AdjoinRoot.root (localizedModelPolynomial 𝓜 c) with hθ₀
@@ -146,16 +146,16 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     exact h
   have hIntCastBound : ∀ m : ℤ, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g (m : WittVector p (UniversalRootRing 𝓜 c)) := fun m =>
     weighted_span_bound_mono2 (c := 0) (by simpa using hint m) (Nat.zero_le g)
-  set mappedW := 𝓜.W.map (evaluationHom2 cLift tU) with hPolyDef4
+  set mappedW := 𝓜.W.map (evaluationHom2 cLift tU) with hMappedWEq
   have hMappedWDeg : mappedW.natDegree ≤ g := Polynomial.natDegree_map_le.trans hWMem.1
   have hMappedWCoeffBound : ∀ k, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((2 * g + 1 : ℕ) : ℝ) (mappedW.coeff k) := fun k => by
-    rw [hPolyDef4, Polynomial.coeff_map]
+    rw [hMappedWEq, Polynomial.coeff_map]
     exact weighted_span_bound_mono2 (weight_eval_bounded y cLift tU hCLiftBound hTy' _ (hWMem.2 k).1) (by omega)
-  have hMappedWEval : mappedW.eval wittFrame = 0 := by rw [hPolyDef4, Polynomial.eval_map]; exact hTheta.2.1
+  have hMappedWEval : mappedW.eval wittFrame = 0 := by rw [hMappedWEq, Polynomial.eval_map]; exact hTheta.2.1
   have hCLift : VanishesOnIdeal I cLift := vanishes_on_ideal_comp4 (WittVector.map (algebraMap (PrimeFieldClosure p) (UniversalRootRing 𝓜 c))) hc
   obtain ⟨-, -, hParameterSpec⟩ := hE (WittVector p (UniversalRootRing 𝓜 c)) cLift tU wittFrame hFrame hCLift hTheta.1 hTheta.2.1 hTheta.2.2
   have hDerivativeCoeffInv : (hFrame e₀).coeff 0 * ((Polynomial.derivative mappedW).eval wittFrame).coeff 0 = 1 := by
-    rw [hPolyDef4, Polynomial.derivative_map, Polynomial.eval_map, ← WittVector.mul_coeff_zero]
+    rw [hMappedWEq, Polynomial.derivative_map, Polynomial.eval_map, ← WittVector.mul_coeff_zero]
     change (hFrame e₀ * evalCoeffPoly cLift tU wittFrame (Polynomial.derivative 𝓜.W)).coeff 0 = 1
     rw [hParameterSpec, WittVector.one_coeff_zero]
   have hPolyEvalCoeff : ∀ a' : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ),
@@ -164,7 +164,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     have e1 := map_eval_coeff_poly2 WittVector.constantCoeff cLift tU wittFrame a'
     have e2 := map_eval_coeff_poly2 WittVector.constantCoeff cLift tU (WittVector.teichmuller p thetaZero) a'
     simp only [WittVector.constantCoeff_apply] at e1 e2
-    rw [e1, e2, hFrameSpec, WittVector.teichmuller_coeff_zero]
+    rw [e1, e2, hFrameCoeffZero, WittVector.teichmuller_coeff_zero]
   have hParameterCoeffZero : (hFrame e₀).coeff 0 =
       u * (evalCoeffPoly cLift tU (WittVector.teichmuller p thetaZero) (𝓜.el e₀)).coeff 0 := by
     rw [← hPolyEvalCoeff, ← hTheta.2.2 e₀, WittVector.mul_coeff_zero, ← mul_assoc, mul_comm u, hDZeroMulU, one_mul]
@@ -175,7 +175,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     exact weighted_span_bound_mono2 (hSpanMul _ _ _ _ huy hz) (by omega)
   have hThetaLiftBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y c₁ wittFrame :=
     hR₁ p (PrimeFieldClosure p) _ (UniversalRootRing 𝓜 c) y mappedW wittFrame ((hFrame e₀).coeff 0) hMappedWDeg hMappedWCoeffBound hMappedWEval hDerivativeCoeffInv
-      (by rw [hFrameSpec]; exact weighted_span_bound_mono2 hTeichThetaCastBound (by omega)) hEvalBound
+      (by rw [hFrameCoeffZero]; exact weighted_span_bound_mono2 hTeichThetaCastBound (by omega)) hEvalBound
   set dInv : WittVector p (UniversalRootRing 𝓜 c) := ↑hD.unit⁻¹ with hTSq
   have hDMulInv : D * dInv = 1 := hD.mul_val_inv
   have hDInvCoeffZero : dInv.coeff 0 = u := by
@@ -246,8 +246,8 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     rw [← Finset.sum_range (fun k => evaluationHom2 (toUniversalRootRing2 𝓜 c ∘ residueParams c) (toUniversalRootRing2 𝓜 c ∘ residueVars p s)
       (𝓜.W.coeff k) * thetaZero ^ k)]
     linear_combination h0
-  obtain ⟨A, hA, hASpec⟩ := exists_witt_relation ω hOmegaWeight hθ hInvBoundAux
-  refine ⟨A, fun j => mem_weightAtMost_iff.2 fun d hd => (mem_weightAtMost_iff.1 (hA j) d hd).trans ?_, fun S _ _ T Θ v hCoeffBound15 => ?_⟩
+  obtain ⟨A, hA, hRelationEq⟩ := exists_witt_relation ω hOmegaWeight hθ hInvBoundAux
+  refine ⟨A, fun j => mem_weightAtMost_iff.2 fun d hd => (mem_weightAtMost_iff.1 (hA j) d hd).trans ?_, fun S _ _ T Θ v hPointHypotheses => ?_⟩
   · have h := hbound
     have h' : ((g : ℝ) + 1) * (((g + 1) * ((c₂ + (g + g * c₁)) * g) : ℕ) : ℝ) ≤ (G' g : ℝ) := by
       exact_mod_cast h
@@ -255,7 +255,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   rcases subsingleton_or_nontrivial S with hS' | hS'
   · exact Subsingleton.elim _ _
   have : CharP S p := char_p_of_residue_closure_hom3 (algebraMap (PrimeFieldClosure p) S)
-  obtain ⟨φ, hφ, hPhiSpec⟩ := exists_specialization_of_is_point 𝓜 c hCoeffBound15
+  obtain ⟨φ, hφ, hPhiSpec⟩ := exists_specialization_of_is_point 𝓜 c hPointHypotheses
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g) with hSRel
   have hf : ∀ k, φ (algebraMap (PrimeFieldClosure p) (UniversalRootRing 𝓜 c) k) = algebraMap (PrimeFieldClosure p) S k := fun k => by
     rw [← to_universal_root_ring_C, hφ, eval₂_C]
@@ -267,23 +267,23 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   rw [hP', hC] at hS2
   have hΘ : WittVector.map φ wittFrame = Θ := by
     refine witt_root_unique_of_unit_derivative2 (𝓜.W.map (evaluationHom2 cS T)) ?_ ?_ ?_ ?_
-    · rw [Polynomial.eval_map]; exact hCoeffBound15.2.1
+    · rw [Polynomial.eval_map]; exact hPointHypotheses.2.1
     · rw [Polynomial.eval_map]; exact hS2.2.1
-    · rw [WittVector.map_coeff, hFrameSpec, hPhiSpec]
+    · rw [WittVector.map_coeff, hFrameCoeffZero, hPhiSpec]
     · rw [Polynomial.derivative_map, Polynomial.eval_map]
       have hMappedConstraint : VanishesOnIdeal I cS := vanishes_on_ideal_comp4 (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc
-      exact ((hM (WittVector p S) cS T Θ v hMappedConstraint hCoeffBound15.1 hCoeffBound15.2.1 hCoeffBound15.2.2).1).map
+      exact ((hM (WittVector p S) cS T Θ v hMappedConstraint hPointHypotheses.1 hPointHypotheses.2.1 hPointHypotheses.2.2).1).map
         WittVector.constantCoeff
   have hMapEqV : (fun f => WittVector.map φ (hFrame f)) = v := by
     funext f
-    apply hCoeffBound15.1.mul_left_cancel
-    rw [hCoeffBound15.2.2 f]
+    apply hPointHypotheses.1.mul_left_cancel
+    rw [hPointHypotheses.2.2 f]
     have := hS2.2.2 f
     rw [hΘ] at this
     exact this
   have hD' : φ (D.coeff 0) = (evaluationHom2 cS T 𝓜.dl).coeff 0 := by
     rw [← WittVector.map_coeff, hDDef, map_eval_params_vars4, hP', hC]
-  have key := congrArg φ hASpec
+  have key := congrArg φ hRelationEq
   simp only [map_mul, map_pow, map_sum] at key
   rw [hD', hPhiSpec, ← ev_map_algHom φ hf hFrame P, hMapEqV] at key
   simp only [← ev_map_algHom φ hf tU, show (fun l => WittVector.map φ (tU l)) = T from hC] at key

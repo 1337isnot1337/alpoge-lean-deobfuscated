@@ -22,7 +22,7 @@ theorem level_reduce_of_mem {K : Type} [Field K] {V : ValuationSubring K} {a : K
 theorem reduce_eq_of_level {K : Type} [Field K] {V : ValuationSubring K} {a : K} {b : upperThreshold V} (h : LevelFunction (limitForm V) a b) : residueImage2 V a = b := (level_reduce_of_mem h.1).2.symm.trans h.2
 
 theorem family_congr {W : ValuationFamily Qbar} (red : IntegralChangeOfBasis W) {S σ : Type} [Field S] [Algebra Qbar S] [boundedStrip Qbar S] [Fintype σ] [DecidableEq σ] {w h : σ → S} {Δ : σ → Derivation Qbar S S}
-    (f : hFLe3 w Δ) {A : S} {r : ℕ} {G H N : Submodule Qbar S} {U : Set S} (fN : N.FG) (u : U ⊆ N) (hGrowth46 : DerivationHeights.ModPReduction.Good W w 1 G {r + 1} (fun _ => H) U)
+    (f : TranscendenceBasisWithDualDerivations w Δ) {A : S} {r : ℕ} {G H N : Submodule Qbar S} {U : Set S} (fN : N.FG) (u : U ⊆ N) (hGrowth46 : DerivationHeights.ModPReduction.Good W w 1 G {r + 1} (fun _ => H) U)
     (a : A * ∏ j, h j ∈ G) (b : A ^ (r + 1) * (∏ j, h j) ^ r * map_log_jacobian_det Δ h ∈ H) : A * map_log_jacobian_det Δ h ∈ N := by
   by_cases z : map_log_jacobian_det Δ h = 0
   · rw [z, mul_zero]

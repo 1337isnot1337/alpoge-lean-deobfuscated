@@ -154,13 +154,13 @@ theorem equivariant_polar_family_of_weights {A : ArithmeticModel} (s : σ → �
 
 private theorem exists_adapted_foldr {A : ArithmeticModel} {ι : Type} [DecidableEq ι] (I : ι → Finset CoordSlot)
     (hd : Pairwise fun a b => Disjoint (I a) (I b)) (s : ι → ℝ≥0) (y : ι → PartitionPath CoordSlot)
-    (hy : ∀ a, (y a).Adapted2 (I a)) :
-    ∀ l : List ι, l.Nodup → ∃ x : PartitionPath CoordSlot, x.Adapted2 (l.toFinset.biUnion I) ∧
+    (hy : ∀ a, (y a).AdaptedTo (I a)) :
+    ∀ l : List ι, l.Nodup → ∃ x : PartitionPath CoordSlot, x.AdaptedTo (l.toFinset.biUnion I) ∧
       A.F x = (l.map fun a => s a • A.F (y a)).foldr (· ⊞₂ ·) 0 := by
   classical
   intro l hl
   induction l with
-  | nil => exact ⟨PartitionPath.topPath, PartitionPath.topPath_adapted, A.toEquivariantModel.embed_base_eq_zero⟩
+  | nil => exact ⟨PartitionPath.zeroPath, PartitionPath.topPath_adapted, A.toEquivariantModel.embed_base_eq_zero⟩
   | cons a l ih =>
     obtain ⟨ha, hl'⟩ := List.nodup_cons.mp hl
     obtain ⟨x, hx, hF⟩ := ih hl'
@@ -168,10 +168,10 @@ private theorem exists_adapted_foldr {A : ArithmeticModel} {ι : Type} [Decidabl
       rw [Finset.disjoint_biUnion_right]
       intro b hb
       exact hd fun h => ha (h ▸ List.mem_toFinset.mp hb)
-    obtain ⟨xa, hxa, hFa⟩ : ∃ xa : PartitionPath CoordSlot, xa.Adapted2 (I a) ∧ A.F xa = s a • A.F (y a) := by
+    obtain ⟨xa, hxa, hFa⟩ : ∃ xa : PartitionPath CoordSlot, xa.AdaptedTo (I a) ∧ A.F xa = s a • A.F (y a) := by
       by_cases h0 : s a = 0
-      · exact ⟨PartitionPath.topPath, PartitionPath.topPath_adapted, by rw [h0, MetricCone.zero_smul2]; exact A.toEquivariantModel.embed_base_eq_zero⟩
-      · exact ⟨(y a).scale_transfer_props (s a), (hy a).scale_transfer_props (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr h0)),
+      · exact ⟨PartitionPath.zeroPath, PartitionPath.topPath_adapted, by rw [h0, MetricCone.zero_smul2]; exact A.toEquivariantModel.embed_base_eq_zero⟩
+      · exact ⟨(y a).rescaleTime (s a), (hy a).rescaleTime (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr h0)),
           A.toEquivariantModel.scale (s a) (y a) h0 ⟨I a, hy a⟩⟩
     refine ⟨xa.add x, ?_, ?_⟩
     · rw [List.toFinset_cons, Finset.biUnion_insert]
@@ -185,7 +185,7 @@ theorem mixRows_adaptedImage {A : ArithmeticModel} (s : σ → ℝ≥0) {E : Sam
   have hI : mutuallyIndep fun α ω => E ω α := mutuallyIndep_of_nondegenerate2 (X := fun α ω => E ω α) hE
   obtain ⟨g, I, hd, hCoordinateDependence⟩ := mutuallyIndep.exists_injective_variable_code hI
   have hL : ∀ α, Loc fun ω => E ω α := fun α => loc_apply hE.1 α
-  have hy : ∀ α, (PartitionPath.F (Setoid.ker (rename2 g fun ω => E ω α))).Adapted2 (I α) :=
+  have hy : ∀ α, (PartitionPath.F (Setoid.ker (rename2 g fun ω => E ω α))).AdaptedTo (I α) :=
     fun α => PartitionPath.supported_F (dependsOn_iff_kerOn.mp (hCoordinateDependence α))
   obtain ⟨x, hx, hF⟩ := exists_adapted_foldr (A := A) I hd s _ hy Finset.univ.toList (Finset.nodup_toList _)
   have hg : g • mixRows A.toEquivariantModel (fun α ω => E ω α) s =
@@ -196,7 +196,7 @@ theorem mixRows_adaptedImage {A : ArithmeticModel} (s : σ → ℝ≥0) {E : Sam
     funext α
     rw [smul_comm g (s α), smul_partitionElement g (hL α)]
     rfl
-  have hP : x.IsAdapted2 := ⟨_, hx⟩
+  have hP : x.IsFinitelyAdapted := ⟨_, hx⟩
   have hx' : A.F x = g • mixRows A.toEquivariantModel (fun α ω => E ω α) s := by
     rw [hg, hF]
     rfl

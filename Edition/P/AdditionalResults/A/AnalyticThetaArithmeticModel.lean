@@ -83,7 +83,7 @@ variable {g : ℕ} {e : AlgNumbers →+* ℂ} {E : ℚ → AlgNumbers} {L : Comp
   {θ : RatCharSpace (Fin g) → AlgNumbers}
 
 theorem model_levelCoord_eq (h : ArithmeticThetaValues e Ω c E θ) (a : RatCharSpace (Fin g)) (b : LayeredIndex (Fin g) 4) :
-    Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 E θ a b) := by
+    Transcendence.K.scaledTranslatedThetaChar 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 E θ a b) := by
   rw [← ThetaArithmetic.T.LevelFourTheta.rational_theta_coords_eq_complex, levelThetaCoord, levelThetaCoord, map_mul, h.ex, h.exceptionRateNNReal, mul_left_comm]
 
 theorem class_eq_of_levelCoord_proportional (h : ArithmeticThetaValues e Ω c E θ) {a a' : RatCharSpace (Fin g)} {x : AlgNumbers}

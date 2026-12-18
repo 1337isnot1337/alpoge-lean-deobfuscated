@@ -7,12 +7,12 @@ import P.PureShimura.E.EffectivePrimeBoundsForPowerConstraints
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra LatticeModel LatticeModel.K LatticeModel.A Complex
-open PureShimura2.LT.A hiding criterion_of_coordinate_denominators rat_cast_single_one rat_cast_int_matrix_mulVec ratCast_matrix_injective
+open PureShimura2.LT.A hiding ratVecToComplex rat_cast_single_one rat_cast_int_matrix_mulVec ratCast_matrix_injective
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt IsBoundedIsogeny PreservesIntegralityOnKernel)
+open normProduct (ratMatrixToComplex translateWitt IsBoundedIsogeny PreservesIntegralityOnKernel)
 open PureShimuraBounds2.FiniteGrowthAlgebra (powerOfTwo_bounds exists_cartan_unit_bound exists_factorial_unit_bound exists_common_denominator_bound det_inverse_integral_bound exists_separating_weight_vector exists_prime_separating_character transfer_lower_bound inverse_lower_bound projector_lower_bound)
 theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.intervalProjection2 (w : boundedFiberWitnesses) : PureShimuraBounds2.FiniteGrowthAlgebra.EffectivePrimeBound (PureShimuraBounds2.FiniteGrowthAlgebra.PowerOfTwoConstraints · 32) ExistenceStatement rfl := fun D C g selectionMatrix R₀ hTData => by
   have hT := powerOfTwo_bounds hTData.1
@@ -62,7 +62,7 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.intervalProjection2 (w : b
     rw [Matrix.mul_assoc] at e1
     change Commute _ (e.P₀ * S.map (toComplex2 e.toLoc) * netParams e F)
     generalize e.P₀ * S.map (toComplex2 e.toLoc) = T at *
-    have k : ∀ d β, IsBoundedIsogeny D D d β → T * netParams e F * criterion_of_coordinate_denominators β * (T * netParams e F) = T * netParams e F * criterion_of_coordinate_denominators β := fun d β hk => ext_iff_mulVec.2 fun x => by
+    have k : ∀ d β, IsBoundedIsogeny D D d β → T * netParams e F * ratMatrixToComplex β * (T * netParams e F) = T * netParams e F * ratMatrixToComplex β := fun d β hk => ext_iff_mulVec.2 fun x => by
       have := (f.ker _).2 (kernel_preserved_by_rational_action hk ((f.ker ((T * netParams e F) *ᵥ x - x)).1 (by
         rw [mulVec_sub, mulVec_mulVec, ← Matrix.mul_assoc, e1, Matrix.one_mul, sub_self])))
       rw [mulVec_sub, mulVec_sub, sub_eq_zero] at this
@@ -74,9 +74,9 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.intervalProjection2 (w : b
     rw [rat_cast_single_one, mul_one] at hAtOne
     generalize T * netParams e F = π at *
     have := IsCompatibleDerivation.topPath (killing_det_ne_zero D.mem) (fun y => (c.powAct (rational_period_map_of_height hk) (ratMatrix_mul_inv_of_isogeny hk) y).sub_left (c y)) (by
-      linear_combination (norm := noncomm_ring) criterion_of_coordinate_denominators α * π * ratMatrix_inv_mul_of_isogeny hk * π * criterion_of_coordinate_denominators α⁻¹ + criterion_of_coordinate_denominators α * hAtOne * criterion_of_coordinate_denominators α⁻¹ - criterion_of_coordinate_denominators α * hAtSucc - hAtK * criterion_of_coordinate_denominators α⁻¹ - π * ratMatrix_mul_inv_of_isogeny hk + hAtOne)
-    change criterion_of_coordinate_denominators α * π = π * criterion_of_coordinate_denominators α
-    linear_combination (norm := noncomm_ring) this * criterion_of_coordinate_denominators α - criterion_of_coordinate_denominators α * π * ratMatrix_inv_mul_of_isogeny hk
+      linear_combination (norm := noncomm_ring) ratMatrixToComplex α * π * ratMatrix_inv_mul_of_isogeny hk * π * ratMatrixToComplex α⁻¹ + ratMatrixToComplex α * hAtOne * ratMatrixToComplex α⁻¹ - ratMatrixToComplex α * hAtSucc - hAtK * ratMatrixToComplex α⁻¹ - π * ratMatrix_mul_inv_of_isogeny hk + hAtOne)
+    change ratMatrixToComplex α * π = π * ratMatrixToComplex α
+    linear_combination (norm := noncomm_ring) this * ratMatrixToComplex α - ratMatrixToComplex α * π * ratMatrix_inv_mul_of_isogeny hk
   · obtain ⟨g₂, hMem, rfl⟩ := e.approxData.inner_frame_apply_eq_matrix_sum _ _ a ha a' m _ _ _ _ _ _ on o
     exact ⟨_, mul_mem hMem g2, by rw [Matrix.mul_assoc, ← hE]⟩
   · obtain ⟨ν, u, dg⟩ := s.degree4 hk t.2.1
@@ -99,13 +99,13 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.intervalProjection2 (w : b
       · exact o.elim fun i a => exists_shift.weight_dot_eq_of_entry_ne_zero a ν ▸ rowSchedule i
       · rw [z j (funext fun i => by simpa using o i)]; simp
     · rw [← s.d.mulVec_inv_mulVec x, ← bracket_apply, ← s.d.rational_period_map, map_neg, LinearMap.neg_apply, z' _ (by rw [← mulVec_mulVec, s.d.mulVec_inv_mulVec, (f.ker x).2 a]), neg_zero, mulVec_zero]
-end PureShimura2.hCoordBounds.coordDiff
-namespace PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra LatticeModel LatticeModel.K LatticeModel.A Complex IsLocalRing Filter
-open PureShimura2.LT.A hiding criterion_of_coordinate_denominators rat_cast_single_one rat_cast_int_matrix_mulVec ratCast_matrix_injective
+open PureShimura2.LT.A hiding ratVecToComplex rat_cast_single_one rat_cast_int_matrix_mulVec ratCast_matrix_injective
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt IsBoundedIsogeny PreservesIntegralityOnKernel)
+open normProduct (ratMatrixToComplex translateWitt IsBoundedIsogeny PreservesIntegralityOnKernel)
 open PureShimuraBounds2.FiniteGrowthAlgebra (powerOfTwo_bounds exists_cartan_unit_bound exists_factorial_unit_bound exists_common_denominator_bound det_inverse_integral_bound exists_separating_weight_vector exists_prime_separating_character transfer_lower_bound inverse_lower_bound projector_lower_bound)
 theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_33 (w : boundedFiberWitnesses) : PureShimuraBounds2.FiniteGrowthAlgebra.EffectivePrimeBound (PureShimuraBounds2.FiniteGrowthAlgebra.PowerOfTwoConstraints · 33) heightsStatementFromUniform rfl := fun D C g selectionMatrix R₀ hTData => by
   have hT := powerOfTwo_bounds hTData.1
@@ -198,8 +198,8 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_33 (
     rw [complexify_torusMatrix, torusElement2]; simp only [map_prod, map_zpow, select_block_prod_pow]] at hUnitMap
   have ra' : ∀ σ : IsIntegralAutomorph, (e.P₀ * g * netParams e (torusElement2 e.H₀ (u₁ * fun j => ∏ o ∈ s, ζ o ^ ν o j)) * (g' * e.P₀⁻¹)).map σ =
       e.P₀ * g * netParams e (torusElement2 e.H₀ (u₁ * fun j => ∏ o ∈ s, ζ o ^ ν o j)) * (g' * e.P₀⁻¹) := fun σ => by
-    rw [← SecondAuxIndex.torusElement_mul, complexify_mul2, ← mul_assoc (_ * g), mul_assoc _ g, ← (hSpec2 g g1).eq, ← mul_assoc e.P₀, ← hScaled, mul_assoc (criterion_of_coordinate_denominators θ₁), mul_assoc (criterion_of_coordinate_denominators θ₁),
-      mul_assoc (criterion_of_coordinate_denominators θ₁), Matrix.map_mul, hUnitMap, show (criterion_of_coordinate_denominators θ₁).map σ = criterion_of_coordinate_denominators θ₁ from Matrix.ext fun i j => map_ratCast σ (θ₁ i j)]
+    rw [← SecondAuxIndex.torusElement_mul, complexify_mul2, ← mul_assoc (_ * g), mul_assoc _ g, ← (hSpec2 g g1).eq, ← mul_assoc e.P₀, ← hScaled, mul_assoc (ratMatrixToComplex θ₁), mul_assoc (ratMatrixToComplex θ₁),
+      mul_assoc (ratMatrixToComplex θ₁), Matrix.map_mul, hUnitMap, show (ratMatrixToComplex θ₁).map σ = ratMatrixToComplex θ₁ from Matrix.ext fun i j => map_ratCast σ (θ₁ i j)]
   generalize (u₁ * fun j => ∏ o ∈ s, ζ o ^ ν o j) = u at *
   have c := t.partitionEntropy (A := e.w.V.toSubring) (embed_mem_valuation_ring e.toLoc)
   have hTwoUnit : IsUnit (2 : e.w.V.toSubring) := map_ofNat e.ι 2 ▸ (hTwoVal ▸ two.isUnit).map e.ι
@@ -249,12 +249,12 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_33 (
       exact (smul_eq_zero.1 this.symm).resolve_left (mul_ne_zero u o)
     · exact x1 a (funext fun j => by simpa using o j)) hB
   refine ⟨θ, _, torusElement_mem_of_fixed (u := fun k => selectCoordinateBlock v (V k)) fun k => select_block_fixed v3 _, v1, ?_, fun a a' => ?_, ratCast_matrix_injective ?_, v6, hTheta⟩
-  · rw [← Matrix.mul_one (_ * criterion_of_coordinate_denominators θ), ← d.r, ← Matrix.mul_assoc, Matrix.mul_assoc _ (criterion_of_coordinate_denominators θ), v2, ← Matrix.mul_assoc, hIntertwine, complexify_mul2, Matrix.mul_assoc,
+  · rw [← Matrix.mul_one (_ * ratMatrixToComplex θ), ← d.r, ← Matrix.mul_assoc, Matrix.mul_assoc _ (ratMatrixToComplex θ), v2, ← Matrix.mul_assoc, hIntertwine, complexify_mul2, Matrix.mul_assoc,
       Matrix.mul_assoc, d.r, Matrix.mul_one]
   · rw [torusElement2, WeightedLieData.scale2, diagonal_sub, diagonal_apply, pow_one, Ideal.mem_span_singleton]
     split_ifs
     exacts [by rw [select_block_comp, dotProduct_mulVec]; exact hSpec _, dvd_zero _]
-  · have scaled_C_zero_add_beta_le_C_zero_aux : criterion_of_coordinate_denominators θ = e.P₀ * netParams e (torusElement2 e.H₀ v) * e.P₀⁻¹ := by rw [← v2, mul_assoc, d.r, mul_one]
+  · have scaled_C_zero_add_beta_le_C_zero_aux : ratMatrixToComplex θ = e.P₀ * netParams e (torusElement2 e.H₀ v) * e.P₀⁻¹ := by rw [← v2, mul_assoc, d.r, mul_one]
     have cubic_constant_bound_le_n : Commute (netParams e (torusElement2 e.H₀ v)) (netParams e (torusElement2 e.H₀ u)) := by
       change _ * _ = _ * _
       rw [← complexify_mul2, ← complexify_mul2, SecondAuxIndex.torusElement_mul, SecondAuxIndex.torusElement_mul, mul_comm]
@@ -262,4 +262,4 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_33 (
     rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, t1, scaled_C_zero_add_beta_le_C_zero_aux]
     linear_combination (norm := noncomm_ring) e.P₀ * hEq * e.P₀⁻¹            + e.P₀ * netParams e (torusElement2 e.H₀ v) * d.ignoreExtra * g * netParams e (torusElement2 e.H₀ u) * g' * e.P₀⁻¹ -
       e.P₀ * g * netParams e (torusElement2 e.H₀ u) * g' * d.ignoreExtra * netParams e (torusElement2 e.H₀ v) * e.P₀⁻¹
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

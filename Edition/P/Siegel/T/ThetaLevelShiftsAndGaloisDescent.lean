@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace Siegel2.IsKeyConsistent
-open Matrix Complex Filter Topology Siegel2.uniformHeightOrSubspace Siegel2.GaloisActionOnDomainPoints Siegel2.hMulBound6
+open Matrix Complex Filter Topology Siegel2.uniformHeightOrSubspace Siegel2.GaloisActionOnDomainPoints Siegel2.CongruenceAndGaloisLifting
 open MvPolynomial (eval C X aeval monomial)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -77,7 +77,7 @@ theorem ex_pow_eq_ex_mul (a : ℂ) (n : ℕ) : ex a ^ n = ex (n * a) := by rw [�
 theorem thetaComparison_eq_pow_four {M : ℕ} : seq2 M = ex (1 / (8 * M ^ 2)) ^ 4 := by
   rw [seq2, ex_pow_eq_ex_mul]; congr 1; push_cast; ring
 
-theorem theta_bound_of_descent (dq : galoisClosedDescent) (t0 : ten_pow_eight_le_T) : ThetaEquations := by
+theorem theta_bound_of_descent (dq : galoisClosedDescent) (t0 : ThetaGaloisTransportAndAlgebraicity) : ThetaEquations := by
   rintro g M ⟨-, ⟨𝒯, ⟨M0, -, -, c, -, -, -, -, -, -, B⟩, hT⟩, g1, -⟩ c₀
   have hz := thetaComparison_eq_pow_four (M := M)
   generalize ex (1 / (8 * M ^ 2)) = ζ at *
@@ -85,21 +85,21 @@ theorem theta_bound_of_descent (dq : galoisClosedDescent) (t0 : ten_pow_eight_le
   have e : ∀ x f, aeval (fun o : Option (LayeredIndex g M) => o.elim ζ x) f = eval x (φ f) := fun x =>
     RingHom.congr_fun (MvPolynomial.ringHom_ext' (f := (aeval fun o : Option (LayeredIndex g M) => o.elim ζ x : _ →ₐ[ℤ] ℂ).toRingHom)
       (g := (eval x).comp φ) (RingHom.ext_int _ _) fun o => by cases o <;> simp [φ])
-  obtain ⟨𝓔, hE⟩ := IsNoetherian.noetherian (⨅ τ ∈ {τ ∈ siegelProof g | bound_of_combined_polynomial_families M τ c₀ ≠ 0}, RingHom.ker ((eval (ratio_const_of_sq_eq M c₀ τ)).comp φ))
-  replace hE : ∀ f, f ∈ Ideal.span (𝓔 : Set _) ↔ ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eval (ratio_const_of_sq_eq M c₀ τ) (φ f) = 0 := fun f => by
+  obtain ⟨𝓔, hE⟩ := IsNoetherian.noetherian (⨅ τ ∈ {τ ∈ siegelProof g | thetaConstantAtLevel M τ c₀ ≠ 0}, RingHom.ker ((eval (valueRatio M c₀ τ)).comp φ))
+  replace hE : ∀ f, f ∈ Ideal.span (𝓔 : Set _) ↔ ∀ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0 → eval (valueRatio M c₀ τ) (φ f) = 0 := fun f => by
     rw [Ideal.span, hE]; simp
   simp only [e]
   refine ⟨𝓔, fun τ a b f c => (hE f).1 (Ideal.subset_span c) τ a b, fun x hx ⟨T, t1, t2⟩ => ?_⟩
-  replace hx : ∀ F ∈ φ.range, (∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eval (ratio_const_of_sq_eq M c₀ τ) F = 0) → eval x F = 0 := by
+  replace hx : ∀ F ∈ φ.range, (∀ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0 → eval (valueRatio M c₀ τ) F = 0) → eval x F = 0 := by
     rintro _ ⟨f, rfl⟩ a
     exact (Ideal.span_le (I := RingHom.ker ((eval x).comp φ))).2 hx ((hE f).2 a)
   have hXMemRange : ∀ c, X c ∈ φ.range := fun c => ⟨X (some c), by simp [φ]⟩
   have xC : ∀ a ∈ Subring.closure {ζ}, C a ∈ φ.range := (Subring.closure_le (t := φ.range.comap C)).2
     (Set.singleton_subset_iff.2 ⟨X none, by simp [φ]⟩)
-  have one : x c₀ - 1 = 0 := by simpa using hx _ (sub_mem (hXMemRange c₀) (one_mem _)) fun τ _ b => by simp [ratio_const_of_sq_eq, b]
+  have one : x c₀ - 1 = 0 := by simpa using hx _ (sub_mem (hXMemRange c₀) (one_mem _)) fun τ _ b => by simp [valueRatio, b]
   obtain ⟨τ, a, s, -, rfl⟩ := B.image x ⟨T, (hT T).2 t1, Finset.prod_ne_zero_iff.2 t2⟩ fun k P h z => by
     refine (Submodule.span_le (p := (RingHom.ker (eval x)).restrictScalars ℂ)).2 ?_
-      (dq _ _ (siegelProof g) (bound_of_combined_polynomial_families M) (Subfield.closure {ζ}) (Cardinal.mk_le_aleph0_iff.1
+      (dq _ _ (siegelProof g) (thetaConstantAtLevel M) (Subfield.closure {ζ}) (Cardinal.mk_le_aleph0_iff.1
         ((Subfield.cardinalMk_closure_le_max _).trans (max_le Cardinal.mk_le_aleph0 le_rfl))) (fun σ u p v =>
           ((t0 g M M0 g1).1 σ (by rw [hz, map_pow, u ζ (Subfield.subset_closure rfl)]) p v).imp
             fun _ w => w.elim fun _ w => w.2) k P h z)
@@ -119,13 +119,13 @@ theorem theta_bound_of_descent (dq : galoisClosedDescent) (t0 : ten_pow_eight_le
       ⟨1, one_ne_zero, one_mem _, by rw [mul_zero]; exact zero_mem _⟩ fun m _ => mono m
     rw [← Q.as_sum] at b1
     have := hx _ b1 fun τ a _ => by
-      rw [map_mul, show ratio_const_of_sq_eq M c₀ τ = (bound_of_combined_polynomial_families M τ c₀)⁻¹ • bound_of_combined_polynomial_families M τ from funext fun _ => div_eq_inv_mul _ _, eval_smul_of_isHomogeneous2 cartanForm_map_one,
+      rw [map_mul, show valueRatio M c₀ τ = (thetaConstantAtLevel M τ c₀)⁻¹ • thetaConstantAtLevel M τ from funext fun _ => div_eq_inv_mul _ _, eval_smul_of_isHomogeneous2 cartanForm_map_one,
         theta_structure_properties τ a, mul_zero, mul_zero]
     rw [map_mul, MvPolynomial.eval_C] at this
     exact (mul_eq_zero.1 this).resolve_left exists_injective_family_of_distinct_fibers
-  replace one : s * bound_of_combined_polynomial_families M τ c₀ = 1 := sub_eq_zero.1 one
+  replace one : s * thetaConstantAtLevel M τ c₀ = 1 := sub_eq_zero.1 one
   exact ⟨τ, a, right_ne_zero_of_mul_eq_one one, funext fun c => by
-    rw [ratio_const_of_sq_eq, div_eq_inv_mul, ← eq_inv_of_mul_eq_one_left one]; rfl⟩
+    rw [valueRatio, div_eq_inv_mul, ← eq_inv_of_mul_eq_one_left one]; rfl⟩
 
 theorem exists_shift_of_congruent_one {N : ℕ} {A : MatrixFamily g ℤ} (h : CongruentMod N A 1) (a : AuxVar2 g) : ∃ n, A *ᵥ a = a + (N : ℤ) • n := by
   choose B hB using h
@@ -139,7 +139,7 @@ theorem thetaValue_shift_by_level (τ : CoordinateFamily g) (a n : AuxVar2 g) {N
   simp only [signMatrix, toFamily2, smul_dotProduct, Pi.smul_apply, smul_eq_mul, mul_mul_mul_comm (2 : ℤ) _ 2, ← Finset.mul_sum]
   push_cast; field_simp; ring
 def cI2 {M : ℕ} (c : LayeredIndex g M) : AuxVar2 g := fun i => ((c i : ℕ) : ℤ)
-theorem thetaNull_eq_rational {M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) : bound_of_combined_polynomial_families M τ c = exceptionRateNNReal τ fun i => (cI2 c i : ℚ) / M := by simp [bound_of_combined_polynomial_families, cI2]
+theorem thetaNull_eq_rational {M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaConstantAtLevel M τ c = exceptionRateNNReal τ fun i => (cI2 c i : ℚ) / M := by simp [thetaConstantAtLevel, cI2]
 theorem shift_two_mul_eq_thetaValue (l : ℕ) (τ : CoordinateFamily g) (a : AuxVar2 g) : hShiftIndep2 (2 * l) τ a = exceptionRateNNReal τ fun i => (a i : ℚ) / (4 * l : ℕ) := by
   rw [hShiftIndep2]; congr 1; funext i; push_cast; ring
 
@@ -156,16 +156,16 @@ theorem local_charts_cover_places (routing_lower_bound : GramDeterminantBounds) 
     rw [huEq]; rintro (i | i) (j | j) <;> simp only [Matrix.sub_apply, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
       fromBlocks_apply₂₂, Matrix.smul_apply, Matrix.one_apply, Sum.inl.injEq, Sum.inr.injEq] <;> (try split_ifs) <;> simp_all
   obtain ⟨κ, hKappaNe4, hκ⟩ := mk.val
-  have n1 : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ * bound_of_combined_polynomial_families M τ₁ c := fun c => by
+  have n1 : ∀ c, σ (thetaConstantAtLevel M τ c) = κ * thetaConstantAtLevel M τ₁ c := fun c => by
     obtain ⟨n, hn⟩ := exists_shift_of_congruent_one hCong (cI2 c)
     rw [thetaNull_eq_rational, hκ M _ p2 dvd_rfl, hn, show ((2 * M ^ 2 : ℕ) : ℤ) = (2 * M : ℕ) * M by push_cast; ring, mul_smul,
       thetaValue_shift_by_level _ _ _ M0, ← thetaNull_eq_rational, toFamily2, smul_dotProduct, smul_eq_mul, Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ hMNeZero,
       ex_intCast, one_mul]
-  have hThetaNeZero2 : bound_of_combined_polynomial_families M τ₁ c₀ ≠ 0 := right_ne_zero_of_mul (n1 c₀ ▸ (map_ne_zero σ).2 h0)
-  have hThetaNeZero : bound_of_combined_polynomial_families M τ' c₀ ≠ 0 := fun z => by simpa [ratio_const_of_sq_eq, h0, z] using hr c₀
+  have hThetaNeZero2 : thetaConstantAtLevel M τ₁ c₀ ≠ 0 := right_ne_zero_of_mul (n1 c₀ ▸ (map_ne_zero σ).2 h0)
+  have hThetaNeZero : thetaConstantAtLevel M τ' c₀ ≠ 0 := fun z => by simpa [valueRatio, h0, z] using hr c₀
   obtain ⟨γ, hγ, rfl⟩ := B.sep τ₁ mk.tgt τ' hτ' ⟨_, div_ne_zero hThetaNeZero hThetaNeZero2, funext fun c => by
     have := hr c
-    rw [ratio_const_of_sq_eq, ratio_const_of_sq_eq, map_div₀, n1, n1, mul_div_mul_left _ _ hKappaNe4] at this
+    rw [valueRatio, valueRatio, map_div₀, n1, n1, mul_div_mul_left _ _ hKappaNe4] at this
     rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, this, div_mul_cancel₀ _ hThetaNeZero]⟩
   obtain ⟨ε, e1, e2⟩ := exists_congr_one_same_action routing_lower_bound γ (B.hLiftCongr γ hγ)
   rw [← e2 _ mk.tgt] at hThetaNeZero ⊢

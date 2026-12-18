@@ -50,23 +50,23 @@ theorem mk_quotientRep {n : ℕ} (q : R ⧸ (I ^ n • ⊤ : Submodule R R)) :
     Submodule.Quotient.mk (quotientRep I q) = q :=
   (Submodule.Quotient.mk_surjective _ q).choose_spec
 
-def importedProjectiveLevelBound (x : AdicCompletion I R) (n : ℕ) : R ⧸ (I ^ n • ⊤ : Submodule R R) :=
+def derivationAtLevel (x : AdicCompletion I R) (n : ℕ) : R ⧸ (I ^ n • ⊤ : Submodule R R) :=
   Submodule.Quotient.mk (d (quotientRep I (x.val (n + 1))))
 
-theorem importedLevelBound_apply_mk (x : AdicCompletion I R) (n : ℕ) (a : R) (ha : Submodule.Quotient.mk a = x.val (n + 1)) :
-    importedProjectiveLevelBound I d x n = Submodule.Quotient.mk (d a) :=
+theorem derivationAtLevel_apply_mk (x : AdicCompletion I R) (n : ℕ) (a : R) (ha : Submodule.Quotient.mk a = x.val (n + 1)) :
+    derivationAtLevel I d x n = Submodule.Quotient.mk (d a) :=
   mk_deriv_eq_of_mk_eq I d ((mk_quotientRep I _).trans ha.symm)
 
 theorem transitionMap_extendLevel (x : AdicCompletion I R) {m n : ℕ} (hmn : m ≤ n) :
-    AdicCompletion.transitionMap I R hmn (importedProjectiveLevelBound I d x n) = importedProjectiveLevelBound I d x m := by
+    AdicCompletion.transitionMap I R hmn (derivationAtLevel I d x n) = derivationAtLevel I d x m := by
   obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective _ (x.val (n + 1))
-  rw [importedLevelBound_apply_mk I d x n a ha, importedLevelBound_apply_mk I d x m a ?_]
+  rw [derivationAtLevel_apply_mk I d x n a ha, derivationAtLevel_apply_mk I d x m a ?_]
   · rfl
   · rw [← x.2 (Nat.succ_le_succ hmn), ← ha]
     rfl
 
 def extend2 (x : AdicCompletion I R) : AdicCompletion I R :=
-  ⟨importedProjectiveLevelBound I d x, fun hmn => transitionMap_extendLevel I d x hmn⟩
+  ⟨derivationAtLevel I d x, fun hmn => transitionMap_extendLevel I d x hmn⟩
 
 theorem val_eq_mk_of_val_succ_eq (x : AdicCompletion I R) (n : ℕ) (a : R)
     (ha : Submodule.Quotient.mk a = x.val (n + 1)) : x.val n = Submodule.Quotient.mk a := by
@@ -77,9 +77,9 @@ theorem extend_add (x y : AdicCompletion I R) : extend2 I d (x + y) = extend2 I 
   refine AdicCompletion.ext fun n => ?_
   obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective _ (x.val (n + 1))
   obtain ⟨b, hb⟩ := Submodule.Quotient.mk_surjective _ (y.val (n + 1))
-  show importedProjectiveLevelBound I d (x + y) n = importedProjectiveLevelBound I d x n + importedProjectiveLevelBound I d y n
-  rw [importedLevelBound_apply_mk I d (x + y) n (a + b) ?_, importedLevelBound_apply_mk I d x n a ha,
-      importedLevelBound_apply_mk I d y n b hb, map_add,
+  show derivationAtLevel I d (x + y) n = derivationAtLevel I d x n + derivationAtLevel I d y n
+  rw [derivationAtLevel_apply_mk I d (x + y) n (a + b) ?_, derivationAtLevel_apply_mk I d x n a ha,
+      derivationAtLevel_apply_mk I d y n b hb, map_add,
     Submodule.Quotient.mk_add]
   rw [Submodule.Quotient.mk_add, ha, hb]
   rfl
@@ -89,10 +89,10 @@ theorem extend_leibniz (x y : AdicCompletion I R) :
   refine AdicCompletion.ext fun n => ?_
   obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective _ (x.val (n + 1))
   obtain ⟨b, hb⟩ := Submodule.Quotient.mk_surjective _ (y.val (n + 1))
-  show importedProjectiveLevelBound I d (x * y) n = x.val n * importedProjectiveLevelBound I d y n + y.val n *
-      importedProjectiveLevelBound I d x n
-  rw [importedLevelBound_apply_mk I d (x * y) n (a * b) ?_, importedLevelBound_apply_mk I d x n a ha,
-      importedLevelBound_apply_mk I d y n b hb,
+  show derivationAtLevel I d (x * y) n = x.val n * derivationAtLevel I d y n + y.val n *
+      derivationAtLevel I d x n
+  rw [derivationAtLevel_apply_mk I d (x * y) n (a * b) ?_, derivationAtLevel_apply_mk I d x n a ha,
+      derivationAtLevel_apply_mk I d y n b hb,
     val_eq_mk_of_val_succ_eq I x n a ha, val_eq_mk_of_val_succ_eq I y n b hb, Derivation.leibniz]
   · rfl
   · rw [AdicCompletion.val_mul, ← ha, ← hb]
@@ -104,8 +104,8 @@ def adicCompletionDerivation : Derivation ℤ (AdicCompletion I R) (AdicCompleti
 theorem extend_algebraMap2 (a : R) :
     adicCompletionDerivation I d (algebraMap R _ a) = algebraMap R _ (d a) := by
   refine AdicCompletion.ext fun n => ?_
-  show importedProjectiveLevelBound I d (algebraMap R _ a) n = _
-  rw [importedLevelBound_apply_mk I d _ n a rfl]
+  show derivationAtLevel I d (algebraMap R _ a) n = _
+  rw [derivationAtLevel_apply_mk I d _ n a rfl]
   rfl
 
 end ExtendDerivationAdicCompletion

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines permutation lifts with additive fiber shifts and proves a coloring result, a
-two-coordinate counting bound, and a restricted Cauchy–Schwarz inequality.
+Defines Control and Lift with fiber shifts zero at fixed points. Proves proper coloring
+of non-fixed pairs if 2|D| < |C|, a two-coord bound, and filtered Cauchy-Schwarz.
 -/
 
 module
@@ -17,22 +17,22 @@ open Classical
 noncomputable section
 
 variable {D D' X X' LocalIndex R Λ : Type} [Fintype D] [Fintype D'] [Fintype X] [Fintype X']
-  [Fintype LocalIndex] [Fintype R] [Fintype Λ] {c c' nR largerRowBound K K' : ℕ} {Ψ leftMap : ℝ}
+  [Fintype LocalIndex] [Fintype R] [Fintype Λ] {c c' nR largerRowBound K K' : ℕ} {Ψ auxReal : ℝ}
 
 variable {en : D → Bool → LocalIndex → X}
 
 abbrev Control (z : ℕ) (Λ : Type) := ℕ × (Bool × Bool) × (Bool → Fin z → Λ)
 def Control.effectiveLength {z} (b : Control z Λ) : ℕ := if b.2.1.1 = b.2.1.2 then 0 else b.1
 
-def normalize_permutation_endpoints (π : D → Equiv.Perm X) (k : D) (b : Bool) : X → X := cond b (π k) id
-lemma conditional_perm_injective (π : D → Equiv.Perm X) (k b) : (normalize_permutation_endpoints π k b).Injective := by
+def condPerm (π : D → Equiv.Perm X) (k : D) (b : Bool) : X → X := cond b (π k) id
+lemma conditional_perm_injective (π : D → Equiv.Perm X) (k b) : (condPerm π k b).Injective := by
   cases b; exacts [Function.injective_id, (π k).injective]
 
 def Lift {F : Type} [AddCommGroup F] (π : D → Equiv.Perm X) (π' : D → Equiv.Perm X') (ε : X' × F ≃ X)
     (v : D → X' → F) : Prop :=
   (∀ k o f, π k (ε (o, f)) = ε (π' k o, f + v k o)) ∧ ∀ k o, π' k o = o → v k o = 0
 
-lemma exists_balanced_pair_coloring {C : Type} [Fintype C] (hC : 2 * Fintype.card D < Fintype.card C)
+lemma exists_perm_proper_coloring {C : Type} [Fintype C] (hC : 2 * Fintype.card D < Fintype.card C)
     (π : D → Equiv.Perm X) : ∃ χ : X → C,
     ∀ k o, π k o ≠ o → χ (π k o) ≠ χ o := by
   have : ∀ s : Finset X, ∃ χ : X → C,

@@ -308,8 +308,8 @@ theorem BoundedBelowByShift.U {l : StageRepresentative A σ} (h : l.BoundedBelow
   have hi : R.U l ≤ R.C.scale2 (-c) R.C.o := by
     simpa [hUEquivariant, uo] using R.mono (le_iff_zero_cost_comparison.2 ((MatrixExpBound.compare_scaled_identity_of_bound (X := l.toFamily2) hc).trans
         (top_compare_shift_origin (-c))))
-  have sp : SubmoduleModel.Sub.span_bounded_elements_eq_top (fun _ _ : Unit => (1 : ℤ)) (fun _ => R.U l) = R.U l := by
-    simp [SubmoduleModel.Sub.span_bounded_elements_eq_top, SubmoduleModel.Sub.mapVector]
+  have sp : SubmoduleModel.Sub.columnImageSpan (fun _ _ : Unit => (1 : ℤ)) (fun _ => R.U l) = R.U l := by
+    simp [SubmoduleModel.Sub.columnImageSpan, SubmoduleModel.Sub.mapVector]
     convert SubmoduleModel.Sub.map_one2 (R.U l); ext ⟨⟩ ⟨⟩; simp
   have hValueEqSub : _ = r d φ _ (fun _ => l) - _ := R.value φ (fun _ _ : Unit => (1 : ℤ)) _
   simp only [sp] at hValueEqSub

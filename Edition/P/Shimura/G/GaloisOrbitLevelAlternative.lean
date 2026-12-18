@@ -15,22 +15,22 @@ set_option linter.all false
 noncomputable section
 namespace MixedShimura3.MatrixPresentation
 open Matrix Module PureShimura2 PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 LaurentPoly isInertConjugate IsInertiaOnAlgebraic HasBoundedDuplicationModel WeightedTensor GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht logRootDiscriminant2 LaurentPoly isInertConjugate IsInertiaOnAlgebraic HasBoundedDuplicationModel WeightedTensor GlobalSections2)
 open CoordinateAgreement (add_le_pow_of_le_pows pow_le_pow_mul6)
 section
 variable {D : Datum2} (C : D.ThetaFamilyData)
 def SmallOrLocalProduct (c : ℕ) : Prop := ∀ A : ℝ, 2 ≤ A → ∀ y y' (k : ComplexSubfield) [NumberField k] ξ, ThetaCoordinatesOver C y k ξ → C.Support2 k y' → H.Small2 D y (A ^ c) ∨
-  LaurentPoly k (fun O => H.errorSubspace C y O ∨ (isInertConjugate (mem_roots_map_of_eval_eq_zero (C.θ 3 y)) (mem_roots_map_of_eval_eq_zero (C.θ 3 y')) O ∧ y' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {y})) (ht ξ / A + A ^ c)
+  LaurentPoly k (fun O => H.errorSubspace C y O ∨ (isInertConjugate (coordinateRatio (C.θ 3 y)) (coordinateRatio (C.θ 3 y')) O ∧ y' ∉ orbitSet (D.level2 3) {y})) (ht ξ / A + A ^ c)
 def HeightBoundedByLocal (c : ℝ) : Prop := ∀ y (k : ComplexSubfield) [NumberField k] ξ (t : ℝ), ThetaCoordinatesOver C y k ξ → LaurentPoly k (H.errorSubspace C y) t →
   ht ξ ≤ c * (logRootDiscriminant2 k + t + (finrank ℚ k : ℝ) ^ 2)
 def LevelOrLocalAlternative (c : ℕ) : Prop := ∀ A : ℝ, 2 ≤ A → ∀ y y' (k₀ k : ComplexSubfield) [NumberField k₀] [NumberField k], C.Support2 k₀ y → k₀ ≤ k → C.Support2 k y' →
-  levelPowerOperator D (A ^ c) y y' ∨ LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero (C.θ 3 y)) (mem_roots_map_of_eval_eq_zero (C.θ 3 y'))) (logRootDiscriminant2 k₀ / A + (A + finrank ℚ k) ^ c)
+  levelPowerOperator D (A ^ c) y y' ∨ LaurentPoly k (isInertConjugate (coordinateRatio (C.θ 3 y)) (coordinateRatio (C.θ 3 y'))) (logRootDiscriminant2 k₀ / A + (A + finrank ℚ k) ^ c)
 theorem LevelOrLocalAlternative.up {c c' : ℕ} (h : LevelOrLocalAlternative C c) (l : c ≤ c') : LevelOrLocalAlternative C c' := fun A A2 y y' k₀ k _ _ a b d => (h A A2 y y' k₀ k a b d).imp
   (fun ⟨V, M, a1, a2, a3, hMulLeftLe, ack_iterate_bound⟩ => ⟨V, M, a1, a2, a3, hMulLeftLe.trans (pow_le_pow_right₀ (by linarith) l), ack_iterate_bound⟩)
   fun h => localProduct_mono h (fun _ => id) (add_le_add le_rfl (pow_le_pow_right₀ (le_add_of_le_of_nonneg (by linarith) (Nat.cast_nonneg _)) l))
 end
 open PureShimuraBounds2 PureShimuraBounds2.AlgebraicHeight in
-theorem exists_uniform_level_of_height {R : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 R) {ζ : ℂ} (h : flagWeightsSatisfy R ζ) : ∃ N, 0 < N ∧ N ≤ A 4 R ∧ ∀ O σ, IsInertiaOnAlgebraic O σ → O.valuation (N : ℂ) < 1 ∨ σ ζ = ζ := by
+theorem exists_uniform_level_of_height {R : ℕ} (exists_model_with_given_periods : ScaleAtLeast65536 R) {ζ : ℂ} (h : flagWeightsSatisfy R ζ) : ∃ N, 0 < N ∧ N ≤ A 4 R ∧ ∀ O σ, IsInertiaOnAlgebraic O σ → O.valuation (N : ℂ) < 1 ∨ σ ζ = ζ := by
   refine ⟨R.factorial * (A 2 R).factorial, by positivity, Setup6.segmentProfile exists_model_with_given_periods (Setup6.toPoint2 exists_model_with_given_periods (Setup6.standardProductBasis le_rfl)) (Setup6.toPoint2 exists_model_with_given_periods le_rfl),
     fun O σ a => or_iff_not_imp_right.2 fun n => ?_⟩
   have b : 65536 ≤ R := exists_model_with_given_periods
@@ -60,9 +60,9 @@ theorem exponent_arith_bound {a κ W c₁ B c g q e : ℕ} (k1_2 : κ ≤ B) (hW
   omega
 attribute [local irreducible] PureShimuraBounds2.A
 theorem exists_finite_conjugate_reps (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (m0 : FrobeniusNorm) (t1 : HeightSizeComparisons) (t2 : hMulLe17) {D : Datum2} (C : D.ThetaFamilyData)
-    {A : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 A) (s : PureShimuraBounds2.Setup6.SizeAtMost2 D A) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily D A) (pt : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D A) :
+    {A : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 A) (s : PureShimuraBounds2.Setup6.SizeAtMost2 D A) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily D A) (pt : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D A) :
     ∃ κ ≤ PureShimuraBounds2.A 99 A, ∃ R : Set (Vec2 D.n ℝ), (∀ y ∈ D.X, ∃ γ ∈ D.level2 3, act2 γ y ∈ R) ∧ ∀ y ∈ R, ∀ U X, D.IsMinimalLie U y → D.PrimePowerOrbitLocalSpec U X →
-      ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ t, RationalSlTwoFrame D U t x ∧ ∃ Q : Finset (Vec2 D.n ℝ), Q.card ≤ (X + 2) ^ κ ∧
+      ∃ x ∈ D.subspaceSlice U y, ∃ t, RationalSlTwoFrame D U t x ∧ ∃ Q : Finset (Vec2 D.n ℝ), Q.card ≤ (X + 2) ^ κ ∧
         ∀ σ u, C.GaloisCompatibleData σ y y u → ∃ x' ∈ Q, ∃ v, C.GaloisCompatibleData σ x x' v := by
   classical
   obtain ⟨t, tb, pt⟩ := pt
@@ -87,12 +87,12 @@ theorem exists_finite_conjugate_reps (lv : F.CanonicalHeights2) (overflow_le_buc
 theorem alternative_of_uniform_level (wt : WeightedTensor) (h0 : GlobalSections2) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (powAct : GaloisTransportOfLieDomains) (m0 : FrobeniusNorm) (hK : K) (commutatorPreimage_eq : SelfCorrespondencePreservesLeafSpace) (hSecondary3 : ShimuraComponentBounds.DiscriminantOfAdjoin) {S : Scheme2} {D : Datum2}
     {c₂ : ℝ} {N W : ℕ} (sz : HeightBoundedByLocal (S.C D) c₂) (hPos13 : 0 < N) (un : ∀ O σ, IsInertiaOnAlgebraic O σ → O.valuation (N : ℂ) < 1 ∨ σ ((S.C D).ζ 3) = (S.C D).ζ 3)
     (hW : 2 * (Fintype.card (Fin ((S.C D).r 3)) : ℝ) ^ 2 * |c₂| + 2 + |(2 : ℝ)| + Real.log N ≤ W) : ∀ y y' x (k₀ k : ComplexSubfield) [NumberField k₀] [NumberField k] b (Q : Finset (Vec2 D.n ℝ))
-      (A A' B q : ℝ), (S.C D).Support2 k₀ y → k₀ ≤ k → (S.C D).Support2 k y' → D.IsMinimalLie b x → y ∈ D.scheme_bound_of_auxiliary_inputs b x →
+      (A A' B q : ℝ), (S.C D).Support2 k₀ y → k₀ ≤ k → (S.C D).Support2 k y' → D.IsMinimalLie b x → y ∈ D.subspaceSlice b x →
       (∀ σ u, (S.C D).GaloisCompatibleData σ y y u → ∃ x' ∈ Q, ∃ v, (S.C D).GaloisCompatibleData σ x x' v) →
       (∀ x' (k : ComplexSubfield) [NumberField k] ξ, ThetaCoordinatesOver (S.C D) x k ξ → (S.C D).Support2 k x' → LaurentPoly k (fun O => H.errorSubspace (S.C D) x O ∨
-        (isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 x)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 x')) O ∧ x' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {x})) (ht ξ / A' + B)) →
-      1 ≤ A → 0 ≤ A' → 0 ≤ B → Q.card + 1 ≤ q → W * q ^ 3 * A ≤ A' → y' ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs b x) ∨
-        LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y'))) (logRootDiscriminant2 k₀ / A + W * q ^ 3 * ((finrank ℚ k : ℝ) ^ 2 + B)) := by
+        (isInertConjugate (coordinateRatio ((S.C D).θ 3 x)) (coordinateRatio ((S.C D).θ 3 x')) O ∧ x' ∉ orbitSet (D.level2 3) {x})) (ht ξ / A' + B)) →
+      1 ≤ A → 0 ≤ A' → 0 ≤ B → Q.card + 1 ≤ q → W * q ^ 3 * A ≤ A' → y' ∈ orbitSet (D.level2 3) (D.subspaceSlice b x) ∨
+        LaurentPoly k (isInertConjugate (coordinateRatio ((S.C D).θ 3 y)) (coordinateRatio ((S.C D).θ 3 y'))) (logRootDiscriminant2 k₀ / A + W * q ^ 3 * ((finrank ℚ k : ℝ) ^ 2 + B)) := by
   classical
   have hDProp := @restrictedStabilizer D
   set C := S.C D with hC
@@ -103,7 +103,7 @@ theorem alternative_of_uniform_level (wt : WeightedTensor) (h0 : GlobalSections2
   intro y y' x k₀ k _ _ b Q A A' B q i₀ levelStepCount i' hiSpec hy hQ radius2 A1 hAProp hBProp hq hA
   refine or_iff_not_imp_left.2 fun nb => ?_
   have hx := hiSpec.1.1
-  let ρ := fun z => mem_roots_map_of_eval_eq_zero (C.θ 3 z)
+  let ρ := fun z => coordinateRatio (C.θ 3 z)
   have G : ∀ σ : ℂ ≃+* ℂ, σ (C.ζ 3) = C.ζ 3 → (ρ y = fun i => σ (ρ y i)) → ∃ x' ∈ Q, x' ∈ D.X ∧ ρ x' = fun i => σ (ρ x i) :=
     fun σ h e => by
       obtain ⟨u, m⟩ := exists_galois_lift_of_theta_eq m0 h hy.1 hy.1 e
@@ -179,14 +179,14 @@ theorem alternative_of_uniform_level (wt : WeightedTensor) (h0 : GlobalSections2
       exact hDProp powAct m0 hK commutatorPreimage_eq hiSpec hy s.1 m' i'.1 s.2)
     fun O _ ⟨σ, a, s⟩ => ⟨_, Finset.mem_filter.2 ⟨hT σ s, σ, s, rfl⟩, σ, a, rfl⟩
   refine localProduct_mono (localProduct_union wt hWtFilter ((wt k).2.1 N hPos13) fun O ⟨σ, a, e⟩ => (un O σ a).symm.imp_left fun z => ⟨σ, a, z, e⟩) (fun _ => id)
-    (le_trans ?_ (discriminant_estimates_le_bound hrNonneg (abs_nonneg _) (abs_nonneg _) (by linarith) A1 hBProp rootDiscriminant_nonneg t0 (Nat.one_le_cast.2 finrank_pos)
+    (le_trans ?_ (mul_add_le_div_add_of_linear_bound hrNonneg (abs_nonneg _) (abs_nonneg _) (by linarith) A1 hBProp rootDiscriminant_nonneg t0 (Nat.one_le_cast.2 finrank_pos)
       (Real.log_natCast_nonneg N) hW hA ht' hHtXiLe))
   rw [Finset.sum_const, nsmul_eq_mul, ← mul_assoc]
   refine add_le_add (mul_le_mul_of_nonneg_right (le_trans ?_ (pow_le_pow_left₀ q0 (by linarith) 3)) t0) le_rfl
   exact_mod_cast (Nat.mul_le_mul_right _ ((Finset.card_filter_le _ _).trans hTCardLe)).trans_eq (by ring)
 
 theorem exists_alternative_exponent (wt : WeightedTensor) (h0 : GlobalSections2) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (powAct : GaloisTransportOfLieDomains)
-    (m0 : FrobeniusNorm) (hK : K) (t1 : HeightSizeComparisons) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (commutatorPreimage_eq : SelfCorrespondencePreservesLeafSpace) (hSecondary3 : ShimuraComponentBounds.DiscriminantOfAdjoin) {S : Scheme2} {D : Datum2} {β c₁ c₂ : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 β)
+    (m0 : FrobeniusNorm) (hK : K) (t1 : HeightSizeComparisons) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (commutatorPreimage_eq : SelfCorrespondencePreservesLeafSpace) (hSecondary3 : ShimuraComponentBounds.DiscriminantOfAdjoin) {S : Scheme2} {D : Datum2} {β c₁ c₂ : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 β)
     (s : PureShimuraBounds2.Setup6.SizeAtMost2 D β) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily D β) (pt : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D β) (az : PureShimuraBounds2.flagWeightsSatisfy β ((S.C D).ζ 3)) (r1 : (S.C D).r 3 ≤ β) (l1 : c₁ ≤ β)
     (routing_lower_bound : c₂ ≤ β) (radius2 : SmallOrLocalProduct (S.C D) c₁) (sz : HeightBoundedByLocal (S.C D) c₂) : ∃ c ≤ PureShimuraBounds2.A 120 β, LevelOrLocalAlternative (S.C D) c := by
   obtain ⟨κ, k1_2, R, hR, hKRSpec⟩ := exists_finite_conjugate_reps lv overflow_le_bucket_capacity energyBounds minLie map_arithmeticAction2 exists_iterated_contraction m0 t1 t2 (S.C D) exists_model_with_given_periods s gatherAt pt
@@ -207,7 +207,7 @@ theorem exists_alternative_exponent (wt : WeightedTensor) (h0 : GlobalSections2)
   have key : ∀ j a : ℕ, ∃ c ≤ (a + 2) * (3 * (2 * B + 1) ^ 2) ^ j, ∀ A : ℝ, 2 ≤ A → ∀ y ∈ R, ∀ y' (k₀ k : ComplexSubfield) [NumberField k₀] [NumberField k],
       (S.C D).Support2 k₀ y → k₀ ≤ k → (S.C D).Support2 k y' → ∀ b (N : ℕ), D.IsMinimalLie b y → b ≤ D.partner y → D.PrimePowerOrbitLocalSpec b N → (N : ℝ) ≤ A ^ a →
       finrank ℚ (Vec2 D.n ℚ) < finrank ℚ b + j → levelPowerOperator D (A ^ c) y y' ∨
-        LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y'))) (logRootDiscriminant2 k₀ / A + (A + finrank ℚ k) ^ c) := by
+        LaurentPoly k (isInertConjugate (coordinateRatio ((S.C D).θ 3 y)) (coordinateRatio ((S.C D).θ 3 y'))) (logRootDiscriminant2 k₀ / A + (A + finrank ℚ k) ^ c) := by
     intro j
     induction j with
     | zero => exact fun _ => ⟨0, Nat.zero_le _, fun _ _ _ _ _ _ _ _ _ _ _ _ b _ _ _ _ _ h => absurd h (not_lt.2 (Submodule.finrank_le b))⟩
@@ -225,7 +225,7 @@ theorem exists_alternative_exponent (wt : WeightedTensor) (h0 : GlobalSections2)
       have p2 : 2 ≤ A + finrank ℚ k := by linarith
       by_cases scaleChain : H.Small2 D x ((A ^ e) ^ c₁)
       · obtain ⟨U, N', ne, hTU, hSubLe, hMem, hN'⟩ := scaleChain
-        obtain ⟨s1, s2, hScaleBound, hScaleAux⟩ := exists_power_series_correction overflow_le_bucket_capacity minLie exists_iterated_contraction tb lb w p hTU hSubLe ne hCond hMem
+        obtain ⟨s1, s2, hScaleBound, hScaleAux⟩ := isMinimalLie_sup_of_rationalSlTwoFrame overflow_le_bucket_capacity minLie exists_iterated_contraction tb lb w p hTU hSubLe ne hCond hMem
         refine (ih A A2 y hy y' k₀ k i₀ levelStepCount i' _ _ s1 s2 hScaleAux ?_ (by have := Submodule.finrank_lt_finrank_of_lt hScaleBound; omega)).imp
           (fun ⟨V, M, a1, a2, a3, hMulLeftLe, ack_iterate_bound⟩ => ⟨V, M, a1, a2, a3, hMulLeftLe.trans (pow_le_pow_right₀ A1 (by omega)), ack_iterate_bound⟩)
           fun h => localProduct_mono h (fun _ => id) (add_le_add le_rfl (pow_le_pow_right₀ (by linarith) (by omega)))
@@ -261,8 +261,8 @@ theorem exists_alternative_exponent (wt : WeightedTensor) (h0 : GlobalSections2)
   rwa [← PrimeFiltrationFamily.arithmeticAction_mul_apply, inv_mul_cancel, PrimeFiltrationFamily.arithmeticAction_one_apply] at this
 
 open PureShimuraBounds2 ShimuraComponentBounds in
-theorem main_of_level_alternative (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : LinearGroup.ValuationMatrixBounds) (pt : Ackermann2.valuationToIntegralVectorBounds) : FieldHeightFromDiscriminant := fun hSecondary3 F S p logDetDefect radius2 sz D R sd => by
-  have g := p.inducedMap.toGroundRelation
+theorem main_of_level_alternative (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : LinearGroup.ValuationMatrixBounds) (pt : Ackermann2.IntegralVectorBoundsFromDefinability) : FieldHeightFromDiscriminant := fun hSecondary3 F S p logDetDefect radius2 sz D R sd => by
+  have g := p.inducedMap.toMonotoneWithAckermannLowerBound
   have l : F R ≤ hxPolar F R := iterate_mono_count (m := 1) (n := 99) g (by norm_num) R
   have hBoundLe := (lt_growth_self g R).le.trans l
   have n := p.nm.nm D 3 R sd ⟨three_pos, dvd_rfl, le_trans (by norm_num) sd.1⟩

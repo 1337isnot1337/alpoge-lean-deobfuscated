@@ -133,8 +133,8 @@ private lemma finrank_eq_of_equiv_mem_iff {K V : Type} [Field K] [AddCommGroup V
   exact LinearEquiv.finrank_map_eq e p
 
 private lemma mem_anticommutant_conj_iff {A B : MatrixFamily g ℝ} (hBA : B * A = 1) {τ τ' : CoordinateFamily g}
-    (hcx : hcLe2 τ' = A * hcLe2 τ * B) (Y : MatrixFamily g ℝ) : Y ∈ lower_left_trace_eq_zero τ ↔ A * Y * B ∈ lower_left_trace_eq_zero τ' := by
-  simp only [lower_left_trace_eq_zero, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply,
+    (hcx : hcLe2 τ' = A * hcLe2 τ * B) (Y : MatrixFamily g ℝ) : Y ∈ anticommutingSubmodule τ ↔ A * Y * B ∈ anticommutingSubmodule τ' := by
+  simp only [anticommutingSubmodule, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply,
     LinearMap.mulRight_apply, hcx]
   have e : A * hcLe2 τ * B * (A * Y * B) + A * Y * B * (A * hcLe2 τ * B) =
       A * (hcLe2 τ * Y + Y * hcLe2 τ) * B := by
@@ -169,7 +169,7 @@ private lemma periodDim_eq_of_compatible {a b : MatrixFamily g ℚ} (hab : a * b
     hFinMod liePrime τ' = hFinMod 𝔩 τ := by
   unfold hFinMod
   rw [finrank_eq_of_equiv_mem_iff (conjEquiv (toR a) (toR b) (to_real_mul_eq_one hab) (to_real_mul_eq_one hba))
-    (project2 𝔩 ⊓ lower_left_trace_eq_zero τ) (project2 liePrime ⊓ lower_left_trace_eq_zero τ')]
+    (project2 𝔩 ⊓ anticommutingSubmodule τ) (project2 liePrime ⊓ anticommutingSubmodule τ')]
   intro Y
   rw [Submodule.mem_inf, Submodule.mem_inf, mem_realSpan_iff_conj_mem hab hba h Y, mem_anticommutant_conj_iff (to_real_mul_eq_one hba) hcx Y]
   rfl
@@ -264,7 +264,7 @@ private lemma isFlatAt_of_compatible {a b : MatrixFamily g ℚ} (ha : a ∈ symp
     (hcx : hcLe2 τ' = toR a * hcLe2 τ * toR b) (hT : IsMinimalLie 𝔩 τ) : IsMinimalLie liePrime τ' := by
   refine ⟨normalPair_of_compatible ha hab hba h hτ' hcx hT.1, fun 𝔪 hSubalgebraSpec2 => ?_⟩
   have hc := compatible_conjugateLie a b hba 𝔪
-  have hle : project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 (conjugateLie a b hba 𝔪) := by
+  have hle : project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 (conjugateLie a b hba 𝔪) := by
     intro Y hY
     rw [Submodule.mem_inf] at hY
     exact (mem_realSpan_iff_conj_mem hab hba hc Y).2

@@ -48,12 +48,12 @@ theorem isHomogeneous_stageSlot {σ : ι' → MvPolynomial (Fin (r + 1)) F} (hσ
 
 theorem aeval_embedding_stageSlot [Algebra k F] (σ : ι' → MvPolynomial (Fin (r + 1)) F) (z : Fin (r + 1) → F)
     (p : Fin (r + 1) × ι') : aeval (extendedCoordinates2 z (indexedCoeff σ)) (liftedEquation k σ p) = z p.1 * aeval z (σ p.2) := by
-  have hWitness : ∀ α ∈ (σ p.2).support, mul_vec_eq_of_cm_fixed_torsion (indexedCoeff σ) (coefficientSlot σ p.2 α) = (σ p.2).coeff α := by
+  have hWitness : ∀ α ∈ (σ p.2).support, extendedCoeffFactor (indexedCoeff σ) (coefficientSlot σ p.2 α) = (σ p.2).coeff α := by
     intro α hα
     by_cases h1 : (σ p.2).coeff α = 1
-    · simp [coefficientSlot, h1, mul_vec_eq_of_cm_fixed_torsion]
-    · simp [coefficientSlot, hα, h1, mul_vec_eq_of_cm_fixed_torsion, indexedCoeff]
-  have hnone : mul_vec_eq_of_cm_fixed_torsion (indexedCoeff σ) (none : ExtendedCoeffIndex (NonunitCoeffIndex σ)) = 1 := rfl
+    · simp [coefficientSlot, h1, extendedCoeffFactor]
+    · simp [coefficientSlot, hα, h1, extendedCoeffFactor, indexedCoeff]
+  have hnone : extendedCoeffFactor (indexedCoeff σ) (none : ExtendedCoeffIndex (NonunitCoeffIndex σ)) = 1 := rfl
   simp only [liftedEquation, Y, map_sum, map_mul, map_prod, map_pow, aeval_X]
   simp only [extendedCoordinates2, Equiv.symm_apply_apply, hnone, mul_one]
   conv_rhs => rw [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]

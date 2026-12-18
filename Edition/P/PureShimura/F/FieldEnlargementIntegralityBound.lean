@@ -39,7 +39,7 @@ theorem norm_ex2 (L : Subfield ℂ) {u : ℂ} (hu : IsIntegral L u) (u0 : u ≠ 
     rfl
   exact ⟨p, p1, (e x).symm.trans (Polynomial.aeval_eq_zero_of_dvd_aeval_eq_zero (minpoly.dvd L u ((e u).trans p2))
     (Polynomial.mem_aroots.1 c').2)⟩
-theorem scale_transfer_props {B : Type} [CommRing B] (r : ℚ →+* B) (i : σ → κ) (Q : Polynomial (MvPolynomial σ B)) (a b : MvPolynomial κ B)
+theorem exists_clear_denominators_eval2_eq_zero_iff {B : Type} [CommRing B] (r : ℚ →+* B) (i : σ → κ) (Q : Polynomial (MvPolynomial σ B)) (a b : MvPolynomial κ B)
     (g : MvPolynomial κ ℚ) : ∃ H : MvPolynomial κ B, ∀ (ψ : B →+* ℂ) z, eval₂Hom ψ z b ≠ 0 → (eval₂Hom ψ z H = 0 ↔
       Q.eval₂ (eval₂Hom ψ (z ∘ i)) (eval₂Hom ψ z a * aeval z g / eval₂Hom ψ z b) = 0) :=
   ⟨((Q.map (rename i : _ →ₐ[B] MvPolynomial κ B).toRingHom).scaleRoots b).eval (a * map r g), fun ψ z w => by
@@ -78,7 +78,7 @@ theorem evalRight : FieldEnlargementBound := fun κ τ _ _ η a b g R ha hb h =>
     (mul_ne_zero (left_ne_zero_of_mul n) (inv_ne_zero (right_ne_zero_of_mul n)))
   refine ⟨x, x1, hScaledCLe, r, hRelZero, fun t => k _ _ (fun z w => Algebra.adjoin_le (S := (Subfield.toIntermediateField _ hq).toSubalgebra)
     (Set.image_subset_iff.2 fun j _ => hη j) w) (eval₂_mem (fun _ _ => hq _) hη) ?_⟩
-  obtain ⟨H, e'⟩ := scale_transfer_props ((algebraMap AlgNumbers B).comp (Rat.castHom AlgNumbers)) Subtype.val (Q' t) a b (g t)
+  obtain ⟨H, e'⟩ := exists_clear_denominators_eval2_eq_zero_iff ((algebraMap AlgNumbers B).comp (Rat.castHom AlgNumbers)) Subtype.val (Q' t) a b (g t)
   rw [mul_right_comm, ← div_eq_mul_inv]
   have z := (e' ((algebraMap AlgNumbers ℂ).comp (φ : B →+* AlgNumbers)) η (right_ne_zero_of_mul n)).1 ((eval₂_map _ _ _ _).symm.trans
     (aeval_specialize_eq_zero_of_mem B φ (mem_prime_of_vanishing_where_ne_zero hP hb fun z hTraceBounds topGram => (eval_map _ _ _).trans

@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace DerivationHeights.hErrorNonneg2
+namespace DerivationHeights.TensorHeightEstimates
 open MvPolynomial
 noncomputable section
 
@@ -219,4 +219,4 @@ theorem exists_monotone_comap_value_group_map {L Q : Type} [Field L] [Field Q] (
   simpa [hs] using k (s γ * s δ)
 
 end
-end DerivationHeights.hErrorNonneg2
+end DerivationHeights.TensorHeightEstimates

@@ -12,14 +12,14 @@ attribute [local irreducible] SupplementaryConsequences.slotDegree
 
 namespace ValuationHeights3.HeightInputs
 open MvPolynomial Height Matrix
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 noncomputable section
 
 theorem toFiltration_smul2 {M : ℕ} (I : Ideal (MvPolynomial (Fin (M + 1)) Qbar)) (hI : BoundContext.Hom I)
     (x : Fin (M + 1) → Qbar) (t : Qbar) (h : I ≤ BoundContext.defectIdeal Qbar x) : I ≤ BoundContext.defectIdeal Qbar (t • x) := by
   intro P hP
   have key : ∀ m, aeval (t • x) (homogeneousComponent m P) = 0 := fun m => by
-    rw [E291425.aeval_smul_of_is_homogeneous (homogeneousComponent_isHomogeneous m P)]
+    rw [ArithmeticBackground.aeval_smul_of_is_homogeneous (homogeneousComponent_isHomogeneous m P)]
     have := h (hI P hP m)
     simp only [BoundContext.defectIdeal, RingHom.mem_ker] at this
     rw [this, mul_zero]
@@ -56,8 +56,8 @@ theorem point2 : ValuationHeights3.M.RationalPeriodicPointsBounded := by
   choose q' hq' using hxqSpec
   have ex : x = algebraMap ℚ Qbar ∘ q := funext fun i => by rw [hq i]; simp
   have hScaledEq : c • DerivationHeights.map_mem2 D.F x = algebraMap ℚ Qbar ∘ q' := funext fun i => by rw [hq' i]; simp
-  rw [ex, SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding] at hxU
-  rw [hScaledEq, SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding] at hyU
+  rw [ex, SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding] at hxU
+  rw [hScaledEq, SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding] at hyU
   obtain ⟨m, hm⟩ : ∃ m, q m ≠ 0 := by
     by_contra h
     push_neg at h
@@ -82,7 +82,7 @@ theorem point2 : ValuationHeights3.M.RationalPeriodicPointsBounded := by
     funext j
     dsimp only
     have happ : DerivationHeights.map_mem2 D.F (((q m : ℚ) : Qbar)⁻¹ • x) j =
-        ((q m : ℚ) : Qbar)⁻¹ ^ δ * DerivationHeights.map_mem2 D.F x j := E291425.aeval_smul_of_is_homogeneous (D.mapFilt j) _ x
+        ((q m : ℚ) : Qbar)⁻¹ ^ δ * DerivationHeights.map_mem2 D.F x j := ArithmeticBackground.aeval_smul_of_is_homogeneous (D.mapFilt j) _ x
     have hcCoeff : c * DerivationHeights.map_mem2 D.F x j = ((q' j : ℚ) : Qbar) := hq' j
     have htd : ((q m : ℚ) : Qbar)⁻¹ ^ δ ≠ 0 := pow_ne_zero _ hInvNeZero
     rw [hRatioSmul, Pi.smul_apply, smul_eq_mul, happ, Rat.cast_div, div_eq_mul_inv, ← hcCoeff]

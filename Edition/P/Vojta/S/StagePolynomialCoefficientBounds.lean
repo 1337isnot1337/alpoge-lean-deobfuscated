@@ -220,7 +220,7 @@ theorem auxiliary_from_labels_of_lift : auxiliaryFromLabelsStep := by
     have hW' : evalCoeffPoly c' (x ∘ Sum.inl) Θ 𝓜.W = 0 := by rw [← eval_at_root_map_inl]; exact hW
     have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hUnit.mul_left_cancel ((hZSpec i).trans
       (eval_stage_factor 𝓜 hWitness u hx (κ f) (by omega) (exponent_natAbs_le κ f) i))
-    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
+    have hβ' : β = (κ f).evalFrameMonomial 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
       (eval_stage_polynomial 𝓜 hWitness u hx (κ f) (by omega) (stageIndex_N_le_max κ f)))
     rw [hZ', hβ']
     exact hF S (fun i => x (.inl i)) Θ v u (hU ▸ U.isUnit) hW' hWitness

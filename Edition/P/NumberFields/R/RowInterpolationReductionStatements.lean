@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 def RowGramBoundOfExactInputs : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p)
     (n : ℕ) (ξ : WittFrameCombination W n) (κ : ℝ) (ζ : PrimePowerCombination W n),
@@ -28,6 +28,6 @@ def SaturationOfEqualPairedWeights : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZer
     (a b : σ × Fin n → ℝ≥0), Uniform2 (fun ω α => Z α ω) → IsFrame2 w → Function.Injective (Sum.elim top bot) →
     (∀ β j, b (top β, j) = b (bot β, j)) →
     SaturatedRowWitness ξ κ Z w top bot N s a b (LocalModels.ProjectiveFiltration.constantLift
-        (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) (ξ Z w b))
+        (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) (ξ Z w b))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration

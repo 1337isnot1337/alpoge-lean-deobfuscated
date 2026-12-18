@@ -9,7 +9,7 @@ import P.Auxiliary.G.GaussianFiltrationModelAxiomsPart2
 import P.CoordinateModels.F.FinitePlaceDataConstruction
 
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.GrowthScaleModels
 
 theorem adapted_of_gaussian_filtration (h : HasGaussianFiltrationModel) (R : GrowthScale) : Nonempty (IsAdapted2 frameSpreadPredicate R) := by
   obtain ⟨m⟩ := h

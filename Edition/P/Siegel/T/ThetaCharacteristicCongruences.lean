@@ -10,7 +10,7 @@ import P.Siegel.M.MatrixCongruenceAndThetaOrbitLemmas
 set_option autoImplicit false
 noncomputable section
 namespace Siegel2.FrobeniusInputs
-open Matrix Complex Siegel2.hMulBound6
+open Matrix Complex Siegel2.CongruenceAndGaloisLifting
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 open Siegel2.uniformHeightOrSubspace
@@ -61,14 +61,14 @@ theorem dvd_sub_mulVec_of_congr_one {K : ℕ} {A : MatrixFamily g ℤ} (h : Cong
     (K : ℤ) ∣ a i - (A *ᵥ a) i := by
   have := dvd_mulVec_sub_of_congr (matrix_congr_symm h) a i
   rwa [one_mulVec] at this
-theorem theta_slot_eq_eval_div (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) : bound_of_combined_polynomial_families M τ c = exceptionRateNNReal τ fun i => (((c i : ℕ) : ℤ) : ℚ) / M := by
-  simp [bound_of_combined_polynomial_families]
+theorem theta_slot_eq_eval_div (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaConstantAtLevel M τ c = exceptionRateNNReal τ fun i => (((c i : ℕ) : ℤ) : ℚ) / M := by
+  simp [thetaConstantAtLevel]
 theorem shifted_eq_eval_div (l : ℕ) (τ : CoordinateFamily g) (a : AuxVar2 g) : hShiftIndep2 (2 * l) τ a = exceptionRateNNReal τ fun i => (a i : ℚ) / (4 * l : ℕ) := by
   unfold hShiftIndep2; congr 1; funext i; push_cast; ring
 
 theorem galois_action_on_theta_values2 (t0 : ThetaTranslationAndLevelMonotonicity) {M : ℕ} (M0 : 0 < M) (c₀ : LayeredIndex g M) {u : ℕ → MatrixFamily g ℤ}
-    (hu : CongruentMod (2 * M) (u (2 * M ^ 2)) 1) : ∃ k : ℕ, ∀ σ τ τ', GaloisCompatibleData σ τ τ' u → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
-      bound_of_combined_polynomial_families M τ' c₀ ≠ 0 ∧ (CongruentMod (2 * M ^ 2) (u (2 * M ^ 2)) 1 → ex (1 / (8 * M ^ 2)) ^ k = 1) ∧
+    (hu : CongruentMod (2 * M) (u (2 * M ^ 2)) 1) : ∃ k : ℕ, ∀ σ τ τ', GaloisCompatibleData σ τ τ' u → thetaConstantAtLevel M τ c₀ ≠ 0 →
+      thetaConstantAtLevel M τ' c₀ ≠ 0 ∧ (CongruentMod (2 * M ^ 2) (u (2 * M ^ 2)) 1 → ex (1 / (8 * M ^ 2)) ^ k = 1) ∧
       ∀ l N : ℕ, 0 < N → 32 * l ^ 2 ∣ N → ∀ a,
         σ (modular_uniform_below_budget l c₀ τ a) = ex (1 / (8 * M ^ 2)) ^ k * modular_uniform_below_budget l c₀ τ' (u N *ᵥ a) := by
   obtain ⟨s, hs⟩ := exists_root_of_unity_factor_of_dvd_sub t0 M0 1 (a := fun i => (c₀ i : ℕ)) (b := u (2 * M ^ 2) *ᵥ fun i => (c₀ i : ℕ))
@@ -108,7 +108,7 @@ theorem bounded_theta_action_matrices (a2 : SecondAuxIndex) (h4 : GaloisComposit
   obtain ⟨s, s0, hs⟩ := ((a2 g M 𝒯 lv).1 γ).1 hγ τ hτ
   refine ⟨n1, ?_, fun l hL => ?_⟩
   · funext c
-    rw [ratio_const_of_sq_eq, ratio_const_of_sq_eq, hs]
+    rw [valueRatio, valueRatio, hs]
     exact mul_div_mul_left _ _ s0
   · have h1 : ∀ a, modular_uniform_below_budget l c₀ τ a = _ := h l _ (by positivity) dvd_rfl
     refine ⟨h1, fun c => funext fun a => ?_⟩

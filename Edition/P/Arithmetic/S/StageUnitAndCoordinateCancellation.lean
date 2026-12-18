@@ -49,7 +49,7 @@ theorem isUnit_eval_stage_factor (P : Wiring s r φ) (𝓛 : RationalPolynomialD
 
 omit [Fintype φ] [DecidableEq φ] in
 theorem stage_factor_unit_eq (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r) (a : Bool) :
-    stageFactorPoly P 𝓛 (unitFactorIndex a) = exists_uniform_multiplier_of_lifts a := rfl
+    stageFactorPoly P 𝓛 (unitFactorIndex a) = unitFactorVariable a := rfl
 
 omit [Fintype φ] [DecidableEq φ] in
 theorem stage_factor_coord_eq (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r) (l : Fin s ⊕ Fin r) :
@@ -74,11 +74,11 @@ theorem stage_rescaling_identities : StageRescalingIdentities := by
       (fun i => (Nat.add_le_add (indicatorExponent_le _ i _) (indicatorExponent_le _ i _)).trans (by omega))
       (inverseUnitPoly P 𝓛 f l)
     have e1 : evalParamsVars c x (shiftedCoordPoly P 𝓛 f l) = evalParamsVars c x (coord2 l) *
-        evalParamsVars c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^ (-(P.shape f).e l).toNat := by
+        evalParamsVars c x (unitFactorVariable (P.shape f).real) ^ (-(P.shape f).e l).toNat := by
       simp only [shiftedCoordPoly, map_mul, map_pow]
     have e2 : evalParamsVars c x (inverseUnitPoly P 𝓛 f l) =
-        evalParamsVars c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^ (if (P.shape f).kind = 2 then 1 else 0) *
-          evalParamsVars c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^ ((P.shape f).e l).toNat := by
+        evalParamsVars c x (unitFactorVariable (P.shape f).real) ^ (if (P.shape f).kind = 2 then 1 else 0) *
+          evalParamsVars c x (unitFactorVariable (P.shape f).real) ^ ((P.shape f).e l).toNat := by
       rw [inverseUnitPoly, pow_add, map_mul, map_pow, map_pow]
     rw [e1] at hKeySingle
     rw [e2] at hKeySum

@@ -204,7 +204,7 @@ theorem pre [CharZero K] [CharZero L] [Finite σ] [Algebra K L] [FiniteDimension
       (algebraMap K L).toRatAlgHom P)).trans (ga P n)
     exact (((O.comap (algebraMap K L)).valuation_le_one_iff _).2 ((O.valuation_le_one_iff _).1 e.le)).eq_of_not_lt fun z =>
       e.not_lt ((comap_valuation_lt_one_iff10 ..).1 z)
-  obtain ⟨h, n, N, ⟨m, rfl⟩, hUniformizerLt, n1, hTermBound⟩ := normalize_with_positions O q un I fg hFinite42 s0 w0 hy hValLe19
+  obtain ⟨h, n, N, ⟨m, rfl⟩, hUniformizerLt, n1, hTermBound⟩ := exists_trace_separating_submodule O q un I fg hFinite42 s0 w0 hy hValLe19
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : L →ₗ[ℚ] K, ∀ x, Λ x = Algebra.trace K L (h * J * x) :=
     ⟨((Algebra.trace K L).toAddMonoidHom.comp (AddMonoidHom.mulLeft _)).toRatLinearMap, fun _ => rfl⟩
   obtain ⟨_, ⟨g₁, m₁, rfl⟩, hgmSpec⟩ := exists_max_valuation_of_fg (O.comap (algebraMap K L)) (fun c : ℚ => show algebraMap K L (c : K) ∈ O from

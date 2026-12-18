@@ -44,7 +44,7 @@ import P.Curves.C.ClearingDenominatorsOnAffineOpens
 namespace ArithmeticCore.SmoothCurveData
 namespace MainAssembly
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem ultraproduct_height_inputs : UltraproductHeightInputs where
   baseInput2 := family_point_values_of_counting
   supportInput := points_separated_by_finite_generators
   frameInput2 := point_lift_compatibility
@@ -80,10 +80,10 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
 
 end MainAssembly
 
-theorem conclusion_of_uniform_bounds : LogHeightOfCanonicalAndModels := MainAssembly.slope_one_ingredients.top (MainAssembly.copy_family_assembly WeightedCopyFamily.slope_one_ingredients weighted_copy_family_properties)
+theorem conclusion_of_uniform_bounds : LogHeightOfCanonicalAndModels := MainAssembly.ultraproduct_height_inputs.top (MainAssembly.copy_family_assembly WeightedCopyFamily.weighted_copy_steps weighted_copy_family_properties)
 
-theorem higher_genus_input : MarkedModelsOfPlanePointHeight := MainAssembly.marked_models_of_plane_point_height weighted_copy_family_properties WeightedCopyFamily.slope_one_ingredients
+theorem higher_genus_input : MarkedModelsOfPlanePointHeight := MainAssembly.marked_models_of_plane_point_height weighted_copy_family_properties WeightedCopyFamily.weighted_copy_steps
 
-theorem genus_zero_family_exists : ThreePointLineFamilyExists := MainAssembly.three_point_line_family_exists weighted_copy_family_properties WeightedCopyFamily.slope_one_ingredients
+theorem genus_zero_family_exists : ThreePointLineFamilyExists := MainAssembly.three_point_line_family_exists weighted_copy_family_properties WeightedCopyFamily.weighted_copy_steps
 
 end ArithmeticCore.SmoothCurveData

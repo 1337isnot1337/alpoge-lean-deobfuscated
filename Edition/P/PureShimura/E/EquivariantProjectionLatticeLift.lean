@@ -165,14 +165,14 @@ theorem matrix_ext_of_dot_mul_vec (a2 : Siegel2.F.GaloisTransitivity) : Top.rati
       simp only [← mulVec_mulVec, rat_cast_ad_mulVec, rat_cast_int_matrix_mulVec, galois_comm_int_matrix_mulVec, hEigen17, hBracketMap, map_smul])
     rw [← (Pi.basisFun ℚ _).span_eq, Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    obtain ⟨y, hyMem, y2⟩ := ind (AddSubgroup.map (AddMonoidHom.mk' (fun y => Θ *ᵥ criterion_of_coordinate_denominators y) fun x y =>
+    obtain ⟨y, hyMem, y2⟩ := ind (AddSubgroup.map (AddMonoidHom.mk' (fun y => Θ *ᵥ ratVecToComplex y) fun x y =>
       (congrArg _ (funext fun _ => Rat.cast_add _ _)).trans (mulVec_add _ _ _)) (Submodule.span ℚ _).toAddSubgroup) (fun k x =>
       ⟨_, Submodule.subset_span (s := {v | ∃ (ω : SquareMatrix n ℚ) (x : Vec2 m ℚ), (∀ z, ω * ad L ℚ z = ad L ℚ z * ω) ∧
-        v = ω *ᵥ φ.map (Int.cast : ℤ → ℚ) *ᵥ x}) ⟨_, matrixCentralizer x, fun z => (c z).pow_left k, rfl⟩, show Θ *ᵥ criterion_of_coordinate_denominators _ = _ by
+        v = ω *ᵥ φ.map (Int.cast : ℤ → ℚ) *ᵥ x}) ⟨_, matrixCentralizer x, fun z => (c z).pow_left k, rfl⟩, show Θ *ᵥ ratVecToComplex _ = _ by
         induction k with
         | zero => rw [pow_zero, pow_zero, one_mulVec, one_smul, rat_cast_int_matrix_mulVec, hφ]; exact congrArg π (funext fun _ => Rat.cast_intCast _)
         | succ k ih => rw [pow_succ', ← mulVec_mulVec, rat_cast_int_matrix_mulVec, hEigen17, ih, pow_succ', mul_smul]⟩) j
-    rwa [Pi.basisFun_apply, ← ratCast_matrix_injective (ex _ _ fun σ => by rw [galois_fixes_rat_cast, galois_fixes_rat_cast, rat_cast_single_one]; exact y2 : criterion_of_coordinate_denominators y = criterion_of_coordinate_denominators (Pi.single j 1))]
+    rwa [Pi.basisFun_apply, ← ratCast_matrix_injective (ex _ _ fun σ => by rw [galois_fixes_rat_cast, galois_fixes_rat_cast, rat_cast_single_one]; exact y2 : ratVecToComplex y = ratVecToComplex (Pi.single j 1))]
   · rw [real_cast_int_matrix_mulVec, hBracketPhi, galoisMap_smul, mulVec_smul, galoisMap_galoisMap, Function.comp, ι2]
     split_ifs
     exacts [by rw [← hCommon, ← hShared, ← galoisMap_galoisMap, ← galoisMap_bracket, third_joint_of_generation_and_bounds, galoisMap_smul, map_smul], by simp]

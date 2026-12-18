@@ -15,7 +15,7 @@ noncomputable section
 
 open Filter Topology
 
-def paramProd {ℓ : ℕ} (π piRight2 : Orthogonal2 ℓ) : Orthogonal2 ℓ where
+def paramProd {ℓ : ℕ} (π piRight2 : PointFamilyParameters ℓ) : PointFamilyParameters ℓ where
   r := π.r + piRight2.r
   p := π.p + piRight2.p
   lam := fun m => Fin.append (π.lam m) (piRight2.lam m)
@@ -32,15 +32,15 @@ def paramProd {ℓ : ℕ} (π piRight2 : Orthogonal2 ℓ) : Orthogonal2 ℓ wher
     | left i => simpa using (tendsto_pi_nhds.1 π.tendsto2 i)
     | right i => simpa using (tendsto_pi_nhds.1 piRight2.tendsto2 i)
 
-theorem paramProd_lam {ℓ : ℕ} (π piRight2 : Orthogonal2 ℓ) (m : ℕ) :
+theorem paramProd_lam {ℓ : ℕ} (π piRight2 : PointFamilyParameters ℓ) (m : ℕ) :
     (paramProd π piRight2).lam m = Fin.append (π.lam m) (piRight2.lam m) := rfl
 
-theorem paramProd_nu {ℓ : ℕ} (π piRight2 : Orthogonal2 ℓ) (m : ℕ) (E : Fin ℓ → ℂ) :
+theorem paramProd_nu {ℓ : ℕ} (π piRight2 : PointFamilyParameters ℓ) (m : ℕ) (E : Fin ℓ → ℂ) :
     (paramProd π piRight2).nu2 m E = Fin.append (π.nu2 m E) (piRight2.nu2 m E) := by
   funext j
   induction j using Fin.addCases with
-  | left i => simp [Orthogonal2.nu2, paramProd]
-  | right i => simp [Orthogonal2.nu2, paramProd]
+  | left i => simp [PointFamilyParameters.nu2, paramProd]
+  | right i => simp [PointFamilyParameters.nu2, paramProd]
 
 def projLeftLinear (r1 r2 p1 p2 N : ℕ) :
     ((Fin (r1 + r2) → ℂ) × (Fin (p1 + p2) → ℂ) × (Fin N → ℂ)) →ₗ[ℂ]
@@ -74,7 +74,7 @@ theorem projRightCLM_apply (r1 r2 p1 p2 N : ℕ) (w : (Fin (r1 + r2) → ℂ) ×
     projSecond r1 r2 p1 p2 N w =
       (fun i => w.1 (Fin.natAdd r1 i), fun j => w.2.1 (Fin.natAdd p1 j), w.2.2) := rfl
 
-theorem projLeft_paramProd_arg {N ℓ : ℕ} (π piRight2 : Orthogonal2 ℓ) (m : ℕ) (y : X N ℓ) :
+theorem projLeft_paramProd_arg {N ℓ : ℕ} (π piRight2 : PointFamilyParameters ℓ) (m : ℕ) (y : X N ℓ) :
     projFirst π.r piRight2.r π.p piRight2.p N ((paramProd π piRight2).arg m y) = π.arg m y := by
   refine Prod.ext ?_ (Prod.ext ?_ rfl)
   · funext i
@@ -84,7 +84,7 @@ theorem projLeft_paramProd_arg {N ℓ : ℕ} (π piRight2 : Orthogonal2 ℓ) (m 
     rw [paramProd_nu]
     exact Fin.append_left _ _ i
 
-theorem projRight_paramProd_arg {N ℓ : ℕ} (π piRight2 : Orthogonal2 ℓ) (m : ℕ) (y : X N ℓ) :
+theorem projRight_paramProd_arg {N ℓ : ℕ} (π piRight2 : PointFamilyParameters ℓ) (m : ℕ) (y : X N ℓ) :
     projSecond π.r piRight2.r π.p piRight2.p N ((paramProd π piRight2).arg m y) = piRight2.arg m y := by
   refine Prod.ext ?_ (Prod.ext ?_ rfl)
   · funext i
@@ -94,7 +94,7 @@ theorem projRight_paramProd_arg {N ℓ : ℕ} (π piRight2 : Orthogonal2 ℓ) (m
     rw [paramProd_nu]
     exact Fin.append_right _ _ i
 
-theorem admissible_paramProd {N ℓ : ℕ} (T : ℕ → ℝ) (S : SetSequence N ℓ) (π piRight2 : Orthogonal2 ℓ) (h1 : IsAdmissibleExtension T π S)
+theorem admissible_paramProd {N ℓ : ℕ} (T : ℕ → ℝ) (S : SetSequence N ℓ) (π piRight2 : PointFamilyParameters ℓ) (h1 : IsAdmissibleExtension T π S)
     (h2 : IsAdmissibleExtension T piRight2 S) : IsAdmissibleExtension T (paramProd π piRight2) S := by
   intro C
   filter_upwards [h1 C, h2 C] with m hm1 hCovBound2 x hx
@@ -106,7 +106,7 @@ theorem admissible_paramProd {N ℓ : ℕ} (T : ℕ → ℝ) (S : SetSequence N 
   | left i => rw [Fin.append_left]; exact (norm_le_pi_norm _ i).trans a
   | right i => rw [Fin.append_right]; exact (norm_le_pi_norm _ i).trans b
 
-theorem generated_paramProd {N ℓ s : ℕ} (T : ℕ → ℝ) (S : SetSequence N ℓ) (π piRight2 : Orthogonal2 ℓ)
+theorem generated_paramProd {N ℓ s : ℕ} (T : ℕ → ℝ) (S : SetSequence N ℓ) (π piRight2 : PointFamilyParameters ℓ)
     (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (P : Fin s → π.W N → ℂ)
     (hT : IsAdmissibleEquationSystem T S s π A P) (hCompatible11 : IsAdmissibleExtension T piRight2 S) :
     IsAdmissibleEquationSystem T S s (paramProd π piRight2) A (fun j w => P j (projFirst π.r piRight2.r π.p piRight2.p N w)) := by
@@ -145,22 +145,22 @@ theorem base_mono {N ℓ : ℕ} {T : ℕ → ℝ} {S S' : SetSequence N ℓ} (h 
   obtain ⟨η, hη, h⟩ := h
   exact ⟨η, hη, eventuallyOn_of_subfamily h hs⟩
 
-theorem generated_mono3 {N ℓ s : ℕ} {T : ℕ → ℝ} {S S' : SetSequence N ℓ} {π : Orthogonal2 ℓ}
+theorem generated_mono3 {N ℓ s : ℕ} {T : ℕ → ℝ} {S S' : SetSequence N ℓ} {π : PointFamilyParameters ℓ}
     {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
     (h : IsAdmissibleEquationSystem T S s π A P) (hs : boundedSubdatumEmbedding S' S) : IsAdmissibleEquationSystem T S' s π A P := by
   obtain ⟨h1, h2, h3⟩ := h
   exact ⟨h1, fun C => eventuallyOn_of_subfamily (h2 C) hs,
     fun j => ⟨(h3 j).1, (h3 j).2.1, (h3 j).2.2.1, eventuallyOn_of_subfamily (h3 j).2.2.2 hs⟩⟩
 
-theorem continuous_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) :
+theorem continuous_arg {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) :
     Continuous fun y : X N ℓ => π.arg m y := by
   have hMapContinuous : Continuous fun E : Fin ℓ → ℂ => π.nu2 m E := by
     refine continuous_pi fun j => ?_
-    simp only [Orthogonal2.nu2, hIdem4]
+    simp only [PointFamilyParameters.nu2, hIdem4]
     fun_prop
   exact continuous_const.prodMk ((hMapContinuous.comp continuous_snd).prodMk continuous_fst)
 
-theorem eventually_eventually_arg {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ) (π : Orthogonal2 ℓ)
+theorem eventually_eventually_arg {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ) (π : PointFamilyParameters ℓ)
     (Q : π.W N → Prop) (hB : Base T S) (hA : IsAdmissibleExtension T π S) (hQ : ∀ᶠ w in 𝓝 (0 : π.W N), Q w) :
     On2 S (fun m x => ∀ᶠ y in 𝓝 x, Q (π.arg m y)) := by
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 hQ
@@ -174,7 +174,7 @@ theorem eventually_eventually_arg {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto 
   filter_upwards [h1, h2, h3, hEtaBound, hA 1] with m hm1 hCovBound2 hThirdLt hEventualLe hALe15 x hx
   have hx0 : π.arg m x ∈ Metric.ball (0 : π.W N) ε := by
     rw [mem_ball_zero_iff]
-    simp only [Orthogonal2.arg, Prod.norm_mk]
+    simp only [PointFamilyParameters.arg, Prod.norm_mk]
     exact max_lt hm1 (max_lt ((hALe15 x hx).trans_lt hThirdLt) ((hEventualLe x hx).trans_lt hCovBound2))
   exact Filter.mem_of_superset ((continuous_arg π m).continuousAt.preimage_mem_nhds
     (Metric.isOpen_ball.mem_nhds hx0)) fun y hy => hball _ hy
@@ -256,8 +256,8 @@ theorem change_support_weight_bound {Y : Type} [TopologicalSpace Y] (x : Y) (Z :
     exact Filter.not_eventually.1 he
 
 theorem exists_large_subfamily_of_finite_cover {α : Type} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : FinsetSequence α) (d : ℕ)
-    (Q : ℕ → α → Fin d → Prop) (hS : ContainsSpecialLinear2 T S) (hQ : On2 S (fun m x => ∃ i, Q m x i)) :
-    ∃ i : Fin d, ∃ S' : FinsetSequence α, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ On2 S' (fun m x => Q m x i) := by
+    (Q : ℕ → α → Fin d → Prop) (hS : EventuallyPowerLowerBound T S) (hQ : On2 S (fun m x => ∃ i, Q m x i)) :
+    ∃ i : Fin d, ∃ S' : FinsetSequence α, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ On2 S' (fun m x => Q m x i) := by
   classical
   obtain ⟨η, hη, hSGrowth⟩ := hS
   let filteredSets : Fin d → FinsetSequence α := fun i m => (S m).filter (fun x => Q m x i)

@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the coordinate-sum-zero octic vanishing locus with fixed last coordinate is exactly
-the image of the cubic curve parametrisation, via factoring the octic through quartic
-composites and fourth roots.
+Over an algebraically closed field of characteristic zero,
+describes the zero-sum octic locus as the union of the cone
+over the elliptic image and the line spanned by (1, 1, −2, 0).
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -74,7 +74,7 @@ theorem exists_fourth_root_of_vanishing {K : Type} [Field K] [CharZero K] (m p t
   · exact ⟨-(i * X), by linear_combination X ^ 4 * (i ^ 2 - 1) * hi, by rw [h]; ring⟩
 
 theorem exists_curve_point_of_vanishing {K : Type} [Field K] [CharZero K] [IsAlgClosed K] (v : Fin 4 → K)
-    (hs : ∑ i, v i = 0) (h3 : v 3 = -32) (ho : planeOcticForm v = 0) : ∃ P ∈ hScale11 K, v = ellipticToOctic P := by
+    (hs : ∑ i, v i = 0) (h3 : v 3 = -32) (ho : planeOcticForm v = 0) : ∃ P ∈ affineEllipticPoints K, v = ellipticToOctic P := by
   obtain ⟨X, hX⟩ := IsAlgClosed.exists_pow_nat_eq (-v 2 / 2) (by norm_num : 0 < 4)
   obtain ⟨i, hi⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : K) (by norm_num : 0 < 2)
   rw [Fin.sum_univ_four] at hs
@@ -106,7 +106,7 @@ theorem exists_curve_point_of_vanishing {K : Type} [Field K] [CharZero K] [IsAlg
 
 end core_property_holds
 
-theorem core_property_holds : IsRightInvertible := by
+theorem core_property_holds : PlaneOcticParametrization := by
   intro K _ _ _ u
   constructor
   · rintro ⟨hs, ho⟩

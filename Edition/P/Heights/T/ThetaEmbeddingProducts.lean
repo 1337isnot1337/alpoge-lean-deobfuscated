@@ -1,7 +1,11 @@
 /- Reading edition
-Shows that theta-type functions and embedding data are stable under pullback along linear
+Shows that theta type functions and embedding data are stable under pullback along linear
 maps, tensor products and products of lattices. Product vectors are nonzero with
 factorwise proportional derivatives.
+
+Warning: `prob` is the product lattice, with no probability. `product_lattice_preserves_unit`
+preserves the full lattice property, with no unit. `mem_product_level_iff` contains no
+level. The name `hMem116` carries two different membership meanings, so it stays unchanged.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements

@@ -87,7 +87,7 @@ theorem ThetaCoordinateProperties.dense_torsion (h : ThetaCoordinateProperties e
   · rw [dist_self_sub_right, norm_smul, norm_inv, Real.norm_natCast, inv_mul_lt_iff₀ n0]
     exact (hR w hMem115).trans_lt ((div_lt_iff₀ hε).1 ((le_max_right _ _).trans_lt hn))
 
-theorem ThetaCoordinateProperties.additionLawsExistIff (h : ThetaCoordinateProperties e Λ f) (h' : ThetaCoordinateProperties e Λ' f') {J : Type} [Fintype J]
+theorem ThetaCoordinateProperties.hasMultihomogeneousRepresentation_comp_linear (h : ThetaCoordinateProperties e Λ f) (h' : ThetaCoordinateProperties e Λ' f') {J : Type} [Fintype J]
     (T : (J → E) →L[ℂ] E') (hT : ∀ z, (∀ j, z j ∈ Λ) → T z ∈ Λ') :
     HasMultihomogeneousRepresentation e (fun (z : J → E) j => f (z j)) fun z => f' (T z) := by
   have a1 : ∀ j, AnalyticOnNhd ℂ (fun z : J → E => f (z j)) Set.univ := fun j =>
@@ -162,7 +162,7 @@ theorem ThetaCoordinateProperties.preserves_algebraic_coords (h : ThetaCoordinat
     (T : (J → E) →L[ℂ] E') (hT : ∀ z, (∀ j, z j ∈ Λ) → T z ∈ Λ') {z : J → E}
     (hz : ∀ j, ∃ (c : ℂ) (y : ι → AlgNumbers), f (z j) = c • fun i => e (y i)) :
     ∃ (c : ℂ) (y : κ → AlgNumbers), f' (T z) = c • fun i => e (y i) := by
-  obtain ⟨p, d, p1, p2, c', hSurj20⟩ := (h.additionLawsExistIff h' T hT z).imp fun _ k => k.imp fun _ k =>
+  obtain ⟨p, d, p1, p2, c', hSurj20⟩ := (h.hasMultihomogeneousRepresentation_comp_linear h' T hT z).imp fun _ k => k.imp fun _ k =>
     And.intro k.1 (And.intro k.2.1 (k.2.2 z))
   choose c x hx using hz
   obtain ⟨t, -, ht⟩ := exists_nonzero_scale_multihomogeneous (ι := fun _ => ι) e (fun j => scalar_ne_zero_of_eq_smul h (hx j)) d

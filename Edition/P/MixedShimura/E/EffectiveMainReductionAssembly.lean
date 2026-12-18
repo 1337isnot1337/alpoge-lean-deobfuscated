@@ -18,7 +18,7 @@ open Siegel2.uniformHeightOrSubspace (Control SubmoduleReindexing RelChain Integ
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 open Siegel2.uniformHeightOrSubspace.G
-theorem effective_level_propagation_proof (hSum8 : AnalyticUniformization.hLambdaBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (hGLe4 : hErrorNonneg2.LieSizeExponentBound) (hEstimate13 : uniformHeightOrSubspace.CellProjectionCommutatorBounds) (exists_point_coord : uniformHeightOrSubspace.HolomorphicCommutatorKernelLift)
+theorem effective_level_propagation_proof (hSum8 : AnalyticUniformization.hLambdaBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (hGLe4 : ThetaAndLieBounds.LieSizeExponentBound) (hEstimate13 : uniformHeightOrSubspace.CellProjectionCommutatorBounds) (exists_point_coord : uniformHeightOrSubspace.HolomorphicCommutatorKernelLift)
     (vanishingReduction2 : uniformHeightOrSubspace.SmallOrbitCommutatorVanishes) : EffectiveLevelPropagationStatement := by
   intro g r R₀ hF₀
   obtain ⟨κ, k₁, hκ⟩ := hGLe4 g 1 one_pos R₀ hF₀.hundred_le_lam hF₀.le_of_restriction (by
@@ -32,7 +32,7 @@ theorem effective_level_propagation_proof (hSum8 : AnalyticUniformization.hLambd
     have b1 := fun j => GrowthBounds.AbsLe.pairSub (j := j) (zero_le_one.trans hC) (GrowthBounds.real_le_E_of_le_E (k := 13) k₂)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 13) k₃)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 13) k₄)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 13) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 13) hF₀.hundred_le_lam ?_)
     rw [hConstPos8]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -72,7 +72,7 @@ theorem effective_level_propagation_proof (hSum8 : AnalyticUniformization.hLambd
   generalize B ^ (e + 1) = X at x1 first_index_card_le_two_pow_T hSmall32
   have hX : 2 ≤ X := hB.trans x1
   obtain ⟨Φ, hΦ, hPhiSpec⟩ := hF (uniformHeightOrSubspace.toReal2 v)
-  have hw : ∀ T ∈ siegelBlockMatrices g r, AnalyticUniformization.projective_chart_result_of_embedding (tau2 T) ∈ heightSubmodule g ∧ imagPartMatrix (AnalyticUniformization.projective_chart_result_of_embedding (tau2 T)) = hcLe2 (tau2 T) := fun T hT => by
+  have hw : ∀ T ∈ siegelBlockMatrices g r, AnalyticUniformization.upperTriangularCoords (tau2 T) ∈ heightSubmodule g ∧ imagPartMatrix (AnalyticUniformization.upperTriangularCoords (tau2 T)) = hcLe2 (tau2 T) := fun T hT => by
     have e1 := (hSum8 g).1 (tau2 T) hT.2
     exact ⟨by change sym _ ∈ siegelProof g; rw [e1]; exact hT.2, congrArg hcLe2 e1⟩
   have key := h₂ Γ (fun _ => π) 𝒯 A X (X ^ cF * (X ^ cF * X * ε)) v F hA hX
@@ -81,7 +81,7 @@ theorem effective_level_propagation_proof (hSum8 : AnalyticUniformization.hLambd
       obtain ⟨b1, b2⟩ := hBoundsAll γ ⟨L, hWidthBound.trans (by nlinarith), hLSpec⟩
       rw [← hact, ← (hw _ b1.1).2]
       refine ((hPhiSpec _ (hw _ b1.1).1).2 X _ hX (by rw [(hw _ b1.1).2]; exact bound_mono8 b1.2.2.1 x1)).2 fun p q => ?_
-      refine b2 (fun T => Φ (AnalyticUniformization.projective_chart_result_of_embedding (tau2 T)) p q) _
+      refine b2 (fun T => Φ (AnalyticUniformization.upperTriangularCoords (tau2 T)) p q) _
         (fun T hT => (hΦ p q).comp (differentiable_pi.2 fun a => hT _ _))
         (fun T hT => ((hPhiSpec _ (hw _ hT.1).1).2 X X hX (by rw [(hw _ hT.1).2]; exact bound_mono8 hT.2.2.1 x1)).1
           (entryBound_intCast_iff.2 first_index_card_le_two_pow_T) p q) fun T h => ?_
@@ -115,7 +115,7 @@ theorem effective_admissibility_proof (l1 : coefficientNorm2) (routing_lower_bou
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 11) k₃)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 11 hF₀.le_of_restriction)
     have hBoundR3 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 11 hF₀.r)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 11) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 11) hF₀.hundred_le_lam ?_)
     rw [k₄, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -300,7 +300,7 @@ open Siegel2.uniformHeightOrSubspace (Control SubmoduleReindexing RelChain Integ
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 open Siegel2.uniformHeightOrSubspace.G
-theorem effective_parameter_choice (c₀ p R₀ : ℕ) (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (k₁ : c₀ ≤ R₀) (k₂ : p ≤ R₀) : ∃ m c : ℕ, m ≤ GrowthBounds.E 1 R₀ ∧ c ≤ GrowthBounds.E 1 R₀ ∧
+theorem effective_parameter_choice (c₀ p R₀ : ℕ) (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀) (k₁ : c₀ ≤ R₀) (k₂ : p ≤ R₀) : ∃ m c : ℕ, m ≤ GrowthBounds.E 1 R₀ ∧ c ≤ GrowthBounds.E 1 R₀ ∧
     ∀ Y Z R : ℝ, 2 ≤ Y → Y ≤ Z → Real.exp (-Y) ≤ R → ∃ Q J : ℕ, 0 < Q ∧ J ≤ Q ∧
     (∀ j < J, (j : ℝ) / Q ≤ R / 18) ∧ (Y + Real.log Q) ^ c₀ ≤ Z ^ c ∧ (Y + Real.log Q) ^ c₀ ≤ Real.exp Z ^ (m + 1) ∧
     (Real.exp Z ^ (m + 1)) ^ p * Real.exp Z ≤ J := by
@@ -313,7 +313,7 @@ theorem effective_parameter_choice (c₀ p R₀ : ℕ) (hR₀ : GrowthBounds.Con
   refine ⟨(k + 1) * c₀, c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     rw [k₃]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -333,7 +333,7 @@ theorem effective_parameter_choice (c₀ p R₀ : ℕ) (hR₀ : GrowthBounds.Con
       | (apply GrowthBounds.AbsLe.of_nat2; norm_num; done)), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     rw [k₄, hD, k₃]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -404,9 +404,9 @@ theorem exists_bounded_split_presentation (rho_inv_mul_rho : JacobiGroupLiftStat
   obtain ⟨e, k₁, he⟩ := ms g r c hc R₀ hF₀.hundred_le_lam hF₀.le_of_restriction hF₀.r hc₀
   refine ⟨e, k₁, fun 𝔩 T N h1 h2 h3 h4 => ?_⟩
   obtain ⟨q, v₀, s₀, liePrime, a1, a2, a3, hEqZero3, hNLe25, hMem84, a7, hBoundQ, hBoundV, hBoundS, hFinalCondition⟩ := he 𝔩 T N h1 h2 h4
-  have hα : IsLowFixingSymplectic (group_compatibility_of_lifts 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) := (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨1, one_mem _, _, _, (a3.map _).smul _, rfl⟩
-  have hu : IsUnit (group_compatibility_of_lifts 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)).det := SymplecticGroup.symplectic_det hα.1
-  have hLiePrimeRelation : Siegel2.HasBoundedDuplicationModel (group_compatibility_of_lifts 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) liePrime 𝔩 := hMem84
+  have hα : IsLowFixingSymplectic (jacobiBlockMatrix 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) := (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨1, one_mem _, _, _, (a3.map _).smul _, rfl⟩
+  have hu : IsUnit (jacobiBlockMatrix 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)).det := SymplecticGroup.symplectic_det hα.1
+  have hLiePrimeRelation : Siegel2.HasBoundedDuplicationModel (jacobiBlockMatrix 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) liePrime 𝔩 := hMem84
   have b1 := (((auxInput6 g r _ (auxInput6 g r _ hα).1).2.2.2 𝔩 liePrime fun A => by
     rw [hLiePrimeRelation, nonsing_inv_nonsing_inv _ hu, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_nonsing_inv _ hu,
       Matrix.one_mul, Matrix.mul_assoc, mul_nonsing_inv _ hu, Matrix.mul_one]).2.2 T h1.1).2.1 h3
@@ -432,7 +432,7 @@ theorem effective_many_translates_proof (red : EffectiveReductionStatement) (hSu
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) (le_tower_add_of_le_tower_comp k₃))
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) (le_tower_add_of_le_tower_comp k₄))
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) hConstPos8)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 26) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 26) hF₀.hundred_le_lam ?_)
     rw [hThirdExponentDef, hFirstExponentDef]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -458,7 +458,7 @@ theorem effective_many_translates_proof (red : EffectiveReductionStatement) (hSu
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) (le_tower_add_of_le_tower_comp k₄))
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) hConstPos8)
     have hBoundR3 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) hConstPos7)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 26) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 26) hF₀.hundred_le_lam ?_)
     rw [hThirdExponentDef, hFirstExponentDef]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -484,7 +484,7 @@ theorem effective_many_translates_proof (red : EffectiveReductionStatement) (hSu
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 28) hA3Le)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 28) (le_tower_add_of_le_tower_comp hMBound))
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 28) (le_tower_add_of_le_tower_comp hCapacity2))
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 28) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 28) hF₀.hundred_le_lam ?_)
     rw [k']
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -629,7 +629,7 @@ theorem effective_main_assembly (en : uniformHeightOrSubspace.SiegelQuadraticNor
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 29) k₄)
     have hBoundR3 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 29) hConstPos8)
     have hBoundE3 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 29 hF₀.s)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 29) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 29) hF₀.hundred_le_lam ?_)
     rw [hConstPos7, Fintype.card_sum, Fintype.card_fin]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _

@@ -78,8 +78,8 @@ theorem congruentLevel_blocks {p : Matrix N N ℂ} {p' : Matrix N' N' ℂ} {Q} (
   exact ⟨⟨h1.1, _, h2.1⟩, h1.2.2.2, _, h2.2.2.2⟩
 omit [Fintype N] [DecidableEq N] [Fintype N'] [DecidableEq N'] in
 theorem quadratic_fromBlocks {m : ℕ} (q : _ → Matrix N N ℂ) (q' : _ → Matrix N' N' ℂ) (z : Fin m → ℂ) :
-    quadratic_limit_of_bounded_defect (fun a => fromBlocks (q a) 0 0 (q' a)) z = fromBlocks (quadratic_limit_of_bounded_defect q z) 0 0 (quadratic_limit_of_bounded_defect q' z) := by
-  ext (i | i) (k | k) <;> simp [quadratic_limit_of_bounded_defect, Matrix.sum_apply]
+    quadraticCombination (fun a => fromBlocks (q a) 0 0 (q' a)) z = fromBlocks (quadraticCombination q z) 0 0 (quadraticCombination q' z) := by
+  ext (i | i) (k | k) <;> simp [quadraticCombination, Matrix.sum_apply]
 end
 variable {g r L M : ℕ} {B : MixedDatum g}
 def blockPeriod (x : B.P r) : Matrix (SymplecticIndex (g + r) ⊕ Fin B.D.n) (SymplecticIndex (g + r) ⊕ Fin B.D.n) ℂ := fromBlocks (periodGraphInclusion x.1 * lo (g + r)) 0 0 (B.D.bracket2 x.2)
@@ -115,16 +115,16 @@ theorem transcendence_of_congruent_curve (a : OptimalSubvarietyInputs) (x : LieA
 
 theorem analytic_charts_of_domain_properties (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (routing_lower_bound : SpecialLocalParametrization) (G : UniformizingFamily B r L M) {l : B.L r} {y} (left_combined_of_linear_input : TorsionMatrixCompatibility l y) :
     ∃ (q : _ → FunctionalTranscendence.MatrixFamily G.interp ℂ) (η : FunctionalTranscendence.Point3 G.interp → Fin (hFinMod l y) → ℂ) (R : FunctionalTranscendence.Point3 G.interp → FunctionalTranscendence.MatrixFamily G.interp ℂ),
-      (∀ w, fromBlocks 1 0 0 0 * quadratic_limit_of_bounded_defect q w = quadratic_limit_of_bounded_defect q w * fromBlocks 1 0 0 0) ∧ (∀ z ∈ B.X r, ∀ w, (1 - blockPeriod z) * quadratic_limit_of_bounded_defect q w = 0 → z ∈ scheme_bound_of_auxiliary_inputs l y) ∧
-      ∀ v ∈ G.interp.X, G.point2 v ∈ scheme_bound_of_auxiliary_inputs l y → (AnalyticAt ℂ η v ∧ EntrywiseAnalyticAt R v) ∧ (1 - blockPeriod (G.point2 v)) * quadratic_limit_of_bounded_defect q (η v) = 0 ∧
-        quadratic_limit_of_bounded_defect q (η v) * R v * blockPeriod (G.point2 v) = blockPeriod (G.point2 v) := by
+      (∀ w, fromBlocks 1 0 0 0 * quadraticCombination q w = quadraticCombination q w * fromBlocks 1 0 0 0) ∧ (∀ z ∈ B.X r, ∀ w, (1 - blockPeriod z) * quadraticCombination q w = 0 → z ∈ pairedLocus l y) ∧
+      ∀ v ∈ G.interp.X, G.point2 v ∈ pairedLocus l y → (AnalyticAt ℂ η v ∧ EntrywiseAnalyticAt R v) ∧ (1 - blockPeriod (G.point2 v)) * quadraticCombination q (η v) = 0 ∧
+        quadraticCombination q (η v) * R v * blockPeriod (G.point2 v) = blockPeriod (G.point2 v) := by
   obtain ⟨⟨Ω, Φ, op, -, m0, e0, im, hAnalytic3, hAux, Ξ, b, h⟩, -⟩ := routing_lower_bound g r B l y left_combined_of_linear_input
   generalize hFinMod l y = m at *
-  have hSubset : scheme_bound_of_auxiliary_inputs l y ⊆ B.X r := fun z u => ⟨u.1.1, ((B.levelPowerOperator_prod.2.1 _ _).1 u.2.1).2⟩
+  have hSubset : pairedLocus l y ⊆ B.X r := fun z u => ⟨u.1.1, ((B.levelPowerOperator_prod.2.1 _ _).1 u.2.1).2⟩
   have hImLe := hSubset (im.le ⟨0, m0, e0⟩)
   have o := hImLe.2
   have hUnit := (a.l.hMFourth g r _ hImLe.1).1.isUnit
-  generalize MixedShimura2.left_supplement_of_base y.1 = F at h hUnit
+  generalize MixedShimura2.periodBasisMatrix y.1 = F at h hUnit
   let Λ₀ := (Fintype.linearCombination ℂ (M := Fin (g + r) → Fin (g + r) → ℂ) Ξ).prod (Fintype.linearCombination ℂ b)
   replace h : ∀ w, ∀ z ∈ B.X r, (w ∈ Ω ∧ Φ w = z) ↔ (∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ periodGraphInclusion z.1 * k = F * fromRows (1 : CoordinateFamily (g + r)) (of (Λ₀ w).1)) ∧
     B.D.co y.2 z.2 = (Λ₀ w).2 := h
@@ -140,14 +140,14 @@ theorem analytic_charts_of_domain_properties (a : OptimalSubvarietyInputs) (x : 
     have := (((x.ch B.D).1 _ o).2 _ u.2).1
     rw [((h _ _ u).1 ⟨t1, rfl⟩).2, map_smul, Prod.smul_snd, mulVec_smul] at this
     exact smul_right_injective _ t0 this
-  obtain ⟨q, eq⟩ : ∃ q, ∀ w, quadratic_limit_of_bounded_defect q w = fromBlocks (F * fromRows (1 : CoordinateFamily (g + r)) (of (Λ₀ w).1) * lo (g + r)) 0 0 (B.D.e2 (Λ₀ w).2 * B.D.bracket2 y.2) :=
+  obtain ⟨q, eq⟩ : ∃ q, ∀ w, quadraticCombination q w = fromBlocks (F * fromRows (1 : CoordinateFamily (g + r)) (of (Λ₀ w).1) * lo (g + r)) 0 0 (B.D.e2 (Λ₀ w).2 * B.D.bracket2 y.2) :=
     ⟨_, fun w => (quadratic_fromBlocks (fun a => a.2.elim (a.1.elim (F * fromRows (1 : CoordinateFamily (g + r)) (0 : CoordinateFamily (g + r)) * lo (g + r)) fun i => F * fromRows (0 : CoordinateFamily (g + r)) (Ξ i) * lo (g + r)) fun _ => 0)
       (fun a => a.1.elim (a.2.elim (B.D.bracket2 y.2) fun _ => 0) fun i => a.2.elim (ad B.D.L ℂ (b i) * B.D.bracket2 y.2) fun j =>
         (2 : ℂ)⁻¹ • (ad B.D.L ℂ (b i) * ad B.D.L ℂ (b j) * B.D.bracket2 y.2)) w).trans (by
       rw [show of (Λ₀ w).1 = ∑ i, w i • Ξ i from rfl, show fromRows (1 : CoordinateFamily (g + r)) (∑ i, w i • Ξ i) =
         fromRows 1 0 + ∑ i, w i • fromRows 0 (Ξ i) by ext (i | i) k <;> simp [Matrix.sum_apply],
         show (Λ₀ w).2 = ∑ i, w i • b i from rfl, Datum2.e2, PureShimura2.L.ad_sum, sq, Finset.sum_mul_sum]
-      simp only [quadratic_limit_of_bounded_defect, Fintype.sum_prod_type, Fintype.sum_option, Option.elim, one_mul, mul_one, one_smul, smul_zero,
+      simp only [quadraticCombination, Fintype.sum_prod_type, Fintype.sum_option, Option.elim, one_mul, mul_one, one_smul, smul_zero,
         Finset.sum_const_zero, add_zero, Finset.sum_add_distrib, ad_smul, smul_mul_smul_comm, add_mul, Finset.sum_mul, Finset.smul_sum,
         add_assoc, Matrix.mul_add, Matrix.add_mul, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
       simp only [smul_mul_assoc, smul_smul, mul_comm (2 : ℂ)⁻¹, zero_add, mul_comm (w _) (w _)])⟩

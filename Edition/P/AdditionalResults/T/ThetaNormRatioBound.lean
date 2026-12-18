@@ -245,7 +245,7 @@ theorem exists_uniform_torsion_nonvanishing (h : CellAssignment Ω) {r : ℕ} (h
   exact (mul_eq_zero.1 this).resolve_left (ex_ne_zero2 _)
 
 theorem level_theta_eq_inv_ex_smul (h : CellAssignment Ω) (m : ℕ) (a : V n) :
-    thetaLevel m Ω (remaining_condition Ω a) = (ex (m ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)))⁻¹ • Transcendence.K.mul_vec_eq_of_cm_fixed_torsion m Ω a := by
+    thetaLevel m Ω (remaining_condition Ω a) = (ex (m ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)))⁻¹ • Transcendence.K.scaledTranslatedThetaChar m Ω a := by
   rw [h.shifted_eq_exp_smul, smul_smul, inv_mul_cancel₀ (ex_ne_zero2 _), one_smul]
 
 theorem exists_defining_polys_level_theta (h : CellAssignment Ω) {m : ℕ} (hm : Even m) (m0 : m ≠ 0) (ι : AbelianVarietyArithmetic.AlgNumbers →+* ℂ)
@@ -315,7 +315,7 @@ theorem theta_norm_ratio_bounded (h : CellAssignment Ω) {r : ℕ} (hr : 2 ≤ r
     rw [level_theta_eq_inv_ex_smul h, mul_smul]
     congr 1
     funext i
-    simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, Pi.smul_apply, smul_eq_mul]
+    simp only [Transcendence.K.scaledTranslatedThetaChar, translateWitt, Pi.smul_apply, smul_eq_mul]
     rw [← to_real_nsmul, ← to_real_torsion_rep, ← to_real_add2, hθ, sym_to_real, map_mul, hMem115]
     simp only [Complex.ofReal_one, one_mul, Complex.ofReal_ratCast]
     ring
@@ -341,7 +341,7 @@ theorem theta_norm_ratio_bounded (h : CellAssignment Ω) {r : ℕ} (hr : 2 ≤ r
       have hCoordEq26 := congrFun hd i
       rw [hIndexJ ⟨(), i⟩ ((add_mem_cancel_right (nsmul_mem (mem_int_lattice_iff2.2 ⟨l, rfl⟩) _)).1 hbMem), map_zero, hP,
         level_theta_eq_inv_ex_smul h] at hCoordEq26
-      simp only [Pi.smul_apply, smul_eq_mul, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, zero_eq_mul, mul_eq_zero, inv_eq_zero,
+      simp only [Pi.smul_apply, smul_eq_mul, Transcendence.K.scaledTranslatedThetaChar, translateWitt, zero_eq_mul, mul_eq_zero, inv_eq_zero,
         ex_ne_zero2, right_ne_zero_of_mul hTagCapacity, or_false] at hCoordEq26
       exact nz x x0 () (by rw [hd, hCoordEq26, zero_smul])
   refine ⟨j, C, fun a b hb => ?_⟩

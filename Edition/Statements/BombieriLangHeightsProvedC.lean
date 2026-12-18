@@ -23,7 +23,7 @@ def toPair (P : BombieriLangHeights.AbcStatement.Pair) : _root_.StatementData.Pa
   @_root_.StatementData.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.adjoin_x P.n P.der P.r P.g P.deg P.homogeneous P.proper
 
 def ofPair (P : _root_.StatementData.Pair) : BombieriLangHeights.AbcStatement.Pair :=
-  @BombieriLangHeights.AbcStatement.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.auxProof P.n P.shiftDerivation P.r P.g P.deg P.homogeneous P.proper
+  @BombieriLangHeights.AbcStatement.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.coordinatesGenerateField P.n P.basisOfQDerivations P.r P.g P.deg P.homogeneous P.proper
 
 theorem inverse : (∀ P, ofPair (toPair P) = P) ∧ ∀ P, toPair (ofPair P) = P :=
   ⟨fun _ => rfl, fun _ => rfl⟩

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a quantifier for sequences whose graphs eventually lie in a filter set and proves
-countable conjunction, prime selection, and growth bounds.
+Defines generic sequences by eventual graph membership in sets of the prime-density filter.
+Uses diagonalization for countable conjunctions and proves generic bounds for finite places.
 -/
 
 module
@@ -12,7 +12,7 @@ public import P.Auxiliary.H.HeightModelAndLocalPointAxioms
 
 open Filter Topology
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 namespace GrowthScale
 variable {R : GrowthScale} {Q Q' : (ℕ → ℕ) → Prop}
 
@@ -42,8 +42,8 @@ theorem all {ι : Type*} [Countable ι] {Q : ι → (ℕ → ℕ) → Prop} (h :
   · exact of_forall2 fun _ => isEmptyElim
   obtain ⟨item, hItemSurjective⟩ := exists_surjective_nat ι
   choose A hA hQ using h
-  obtain ⟨𝒢, -, primeDensityFilter, sub⟩ := R.exists_diagonal_goodPrimes (fun m => A (item m)) fun m => hA _
-  refine ⟨_, primeDensityFilter, fun P hP t => ?_⟩
+  obtain ⟨𝒢, -, hMemFilter, sub⟩ := R.exists_diagonal_goodPrimes (fun m => A (item m)) fun m => hA _
+  refine ⟨_, hMemFilter, fun P hP t => ?_⟩
   obtain ⟨m, rfl⟩ := hItemSurjective t
   refine hQ _ P ?_
   filter_upwards [hP, sub m] with i hi hm using hm _ hi
@@ -54,11 +54,11 @@ theorem forall_mem_countable {ι : Type*} {s : Set ι} (hs : s.Countable) {Q : �
   have := hs.to_subtype
   (all fun t : s => h t t.2).mono fun _ hP t ht => hP ⟨t, ht⟩
 
-theorem exists_finset_witness (h : R.ForGenericSequence Q) : ∃ 𝒢 : ℕ → Finset ℕ, (∀ i, 𝒢 i ⊆ R.joinShiftedUnit i) ∧
+theorem exists_finset_witness (h : R.ForGenericSequence Q) : ∃ 𝒢 : ℕ → Finset ℕ, (∀ i, 𝒢 i ⊆ R.primeWindow i) ∧
     {p : ℕ × ℕ | p.2 ∈ 𝒢 p.1} ∈ R.primeDensityFilter ∧ ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ 𝒢 i) → Q P := by
   obtain ⟨A, hA, hQ⟩ := h
-  obtain ⟨𝒢, joinShiftedUnit, primeDensityFilter, sub⟩ := R.exists_diagonal_goodPrimes (fun _ => A) fun _ => hA
-  refine ⟨𝒢, joinShiftedUnit, primeDensityFilter, fun P hP => hQ P ?_⟩
+  obtain ⟨𝒢, hSubWindow, hMemFilter, sub⟩ := R.exists_diagonal_goodPrimes (fun _ => A) fun _ => hA
+  refine ⟨𝒢, hSubWindow, hMemFilter, fun P hP => hQ P ?_⟩
   filter_upwards [hP, sub 0] with i hi hm using hm _ hi
 end ForGenericSequence
 
@@ -70,29 +70,29 @@ theorem exists_prime_sequence_of_eventually {q : ℕ × Nat.Primes → Prop} (h 
     if hp : (P i).Prime then ⟨⟨P i, hp⟩, fun _ => rfl⟩ else ⟨⟨2, Nat.prime_two⟩, fun h => absurd h hp⟩
   choose ℓ hℓ using pick
   refine ⟨ℓ, ?_⟩
-  filter_upwards [hP, tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ
-  have prime : (P i).Prime := (R.mem_coefficient_window_iff hi.2 hIndexJ).1
+  filter_upwards [hP, tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hScaleGeOne
+  have prime : (P i).Prime := (R.prime_and_bounds_of_mem_primeWindow hi.2 hScaleGeOne).1
   exact ⟨hℓ i prime, (Subtype.ext (hℓ i prime) : ⟨P i, prime⟩ = ℓ i) ▸ hi.1 prime⟩
 
-theorem eventually_mem_prime_range : R.ForGenericSequence fun P => ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i :=
+theorem eventually_mem_prime_range : R.ForGenericSequence fun P => ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.primeWindow i :=
     ⟨_, R.eventually_mem_primeWindow, fun _ h => h⟩
 
-theorem withinBounds_of_mem_prime_range {P : ℕ → ℕ} (h : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) :
-    (Place2.fin P).withinBounds R := by
-  have hIndexJ := tendsto_scale_atTop (R := R).eventually_ge_atTop 1
+theorem withinBounds_of_mem_prime_range {P : ℕ → ℕ} (h : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.primeWindow i) :
+    (Place2.fin P).IsAdmissiblePlace R := by
+  have hScaleGeOne := tendsto_scale_atTop (R := R).eventually_ge_atTop 1
   refine ⟨?_, ⟨11, ?_⟩, fun _ e => by cases e⟩
-  · filter_upwards [h, hIndexJ] with i hi hIndexJ using (R.mem_coefficient_window_iff hi hIndexJ).1.two_le
-  · filter_upwards [h, hIndexJ] with i hi hIndexJ
+  · filter_upwards [h, hScaleGeOne] with i hi hScaleGeOne using (R.prime_and_bounds_of_mem_primeWindow hi hScaleGeOne).1.two_le
+  · filter_upwards [h, hScaleGeOne] with i hi hScaleGeOne
     have e : R.J i + 1 ≤ Real.exp (R.J i) := Real.add_one_le_exp _
-    simp only [Place2.u, constantLift, Int.cast_natCast, Nat.abs_cast]
-    calc (P i : ℝ) ≤ 2 * R.J i ^ 10 := (R.mem_coefficient_window_iff hi hIndexJ).2.2.1
+    simp only [Place2.u, asIntegerSequence, Int.cast_natCast, Nat.abs_cast]
+    calc (P i : ℝ) ≤ 2 * R.J i ^ 10 := (R.prime_and_bounds_of_mem_primeWindow hi hScaleGeOne).2.2.1
       _ ≤ Real.exp (R.J i) * Real.exp (R.J i) ^ 10 := by gcongr <;> linarith
       _ = Real.exp (11 * R.J i) := by
         rw [← pow_succ', ← Real.exp_nat_mul]
         norm_num
 
-theorem generic_finite_withinBounds : R.ForGenericSequence fun P => (Place2.fin P).withinBounds R :=
+theorem generic_finite_withinBounds : R.ForGenericSequence fun P => (Place2.fin P).IsAdmissiblePlace R :=
     eventually_mem_prime_range.mono fun _ => withinBounds_of_mem_prime_range
 
 end GrowthScale
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

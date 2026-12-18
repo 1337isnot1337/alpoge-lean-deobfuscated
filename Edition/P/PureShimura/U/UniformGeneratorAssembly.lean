@@ -19,7 +19,7 @@ namespace PureShimura2.LatticeModel
 open Matrix Datum2
 open Transfer4 (RulePiece logT Eqv queryKey Lower2 coordWeight)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [hp : Fact p.Prime] {e : Environment D C p}
-variable {Y c₀ Λ} {P : CoordinateFamily e} {b γ ϱ N f h₁ Q Z Δ} {𝔱 : ShiftedBaseIndex D.n} {r₀ c c' : ℕ}
+variable {Y c₀ Λ} {P : CoordinateFamily e} {b γ ϱ N f h₁ Q Z Δ} {𝔱 : RationalSubspace D.n} {r₀ c c' : ℕ}
 omit hp in
 theorem exists_algebraic_generator_fixing_pair {ζ ζ' : ℂ} (h : IsAlgebraic ℚ ζ) (h' : IsAlgebraic ℚ ζ') :
     PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition ζ).conj2 (PureShimuraBounds2.Y.Condition ζ')) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun (z : ℂ) => IsAlgebraic ℚ z ∧ ∀ σ : ℂ ≃+* ℂ, σ z = z → σ ζ = ζ ∧ σ ζ' = ζ' :=

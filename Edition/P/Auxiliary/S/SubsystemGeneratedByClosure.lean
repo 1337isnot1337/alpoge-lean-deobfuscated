@@ -1,7 +1,7 @@
 /- Reading edition
-Builds the subsystem consisting of subobjects approximable by those generated from a given
-family, shows it is again a complete measured system, and proves homomorphisms agreeing on
-generators agree everywhere.
+Constructs FiniteRankModel M.gen 𝒰 via approxClosure, proving PreservesDim
+homomorphisms are uniquely determined on dense generators. Restricts invariant actions
+to M.gen 𝒰 and lifts dimension-preserving maps or actions on dense generators.
 -/
 
 module
@@ -25,18 +25,18 @@ theorem isSubmoduleSystem_approxClosure (M : FiniteRankModel.{u} R) (𝒰 : Set 
     fun ι => {A | ∃ h : A ∈ M.D ι, ∀ [Fintype ι], (⟨A, h⟩ : M.Sub ι) ∈ M.approxClosure 𝒰 ι} :=
   (closure_isClosedFamily (SubmoduleModel.generated_isClosedFamily 𝒰)).isSubmoduleSystem
 def closureSystem (M : FiniteRankModel.{u} R) (𝒰 : Set (M.Sub Unit)) : SubmoduleModel.{u} R :=
-  SubmoduleModel.of_dist_le2 M.W (fun ι => {A | ∃ h : A ∈ M.D ι, ∀ [Fintype ι], (⟨A, h⟩ : M.Sub ι) ∈
+  SubmoduleModel.ofAxioms M.W (fun ι => {A | ∃ h : A ∈ M.D ι, ∀ [Fintype ι], (⟨A, h⟩ : M.Sub ι) ∈
       M.approxClosure 𝒰 ι}) (isSubmoduleSystem_approxClosure M 𝒰)
 theorem isMeasuredSystem_closure (M : FiniteRankModel.{u} R) (𝒰 : Set (M.Sub Unit)) :
     IsMeasuredSystem (closureSystem M 𝒰) fun A B => M.rel (⟨A.1, A.2.1⟩ : M.Sub _) ⟨B.1, B.2.1⟩ :=
   subsystem_isMeasuredSystem (closure_isClosedFamily (SubmoduleModel.generated_isClosedFamily 𝒰))
 theorem isStrictCompleteFinite_closure (M : FiniteRankModel.{u} R) (𝒰 : Set (M.Sub Unit)) : IsStrictCompleteFinite
-    (MeasuredSystem.of_dist_le2 (closureSystem M 𝒰) (fun A B => M.rel (⟨A.1, A.2.1⟩ : M.Sub _) ⟨B.1,
+    (MeasuredSystem.ofIsMeasuredSystem (closureSystem M 𝒰) (fun A B => M.rel (⟨A.1, A.2.1⟩ : M.Sub _) ⟨B.1,
         B.2.1⟩) (isMeasuredSystem_closure M 𝒰)) :=
   subsystem_isStrictCompleteFinite (closure_isClosedFamily (SubmoduleModel.generated_isClosedFamily 𝒰)) fun _ _ =>
       (ValuedLattice.valClosure_idem _).le
-def gen (M : FiniteRankModel.{u} R) (𝒰 : Set (M.Sub Unit)) : FiniteRankModel.{u} R := FiniteRankModel.of_dist_le2
-  (MeasuredSystem.of_dist_le2 (closureSystem M 𝒰) (fun A B => M.rel (⟨A.1, A.2.1⟩ : M.Sub _) ⟨B.1, B.2.1⟩) (isMeasuredSystem_closure M 𝒰))
+def gen (M : FiniteRankModel.{u} R) (𝒰 : Set (M.Sub Unit)) : FiniteRankModel.{u} R := FiniteRankModel.ofIsStrictCompleteFinite
+  (MeasuredSystem.ofIsMeasuredSystem (closureSystem M 𝒰) (fun A B => M.rel (⟨A.1, A.2.1⟩ : M.Sub _) ⟨B.1, B.2.1⟩) (isMeasuredSystem_closure M 𝒰))
   (isStrictCompleteFinite_closure M 𝒰)
 def closureInclusion (M : FiniteRankModel.{u} R) (𝒰 : Set (M.Sub Unit)) : (M.gen 𝒰).toSubmoduleModel.Hom M.toSubmoduleModel where
   app ι _ :=
@@ -53,7 +53,7 @@ theorem closureInclusion_preserves : PreservesDim (M.closureInclusion 𝒰) := f
 theorem generated_mem_approxClosure {A : M.Sub ι} (h : SubmoduleModel.Generated 𝒰 ι A) : A ∈ M.approxClosure 𝒰 ι :=
     ValuedLattice.subset_valClosure _ h
 theorem range_inclusion_eq_approxClosure : Set.range ((M.closureInclusion 𝒰).app ι) = M.approxClosure 𝒰 ι :=
-  (closure_isClosedFamily (SubmoduleModel.generated_isClosedFamily 𝒰)).range_projection_eq
+  (closure_isClosedFamily (SubmoduleModel.generated_isClosedFamily 𝒰)).range_inclusion_eq
 private theorem exists_preimage_generator : ∀ U ∈ 𝒰, ∃ V ∈ (M.closureInclusion 𝒰).app Unit ⁻¹' 𝒰,
     (M.closureInclusion 𝒰).app Unit V = U := by
   intro U hU
@@ -83,8 +83,8 @@ theorem approxClosure.eq_on_approxClosure {N : FiniteRankModel.{u} R} {φ ψ : M
   refine ValuedLattice.eq_of_valDist_eq_zero (L := N.Sub ι) (le_antisymm (le_of_forall_pos_le_add fun ε hε =>
       ?_) (ValuedLattice.valDist_nonneg ..))
   obtain ⟨B, hB, d⟩ := hA (ε / 2) (half_pos hε)
-  have hLift := ValuedLattice.valDist_triangle (L := N.Sub ι) (φ.app ι A) (φ.app ι B) (ψ.app ι A)
-  rw [hφ.dist2, φ.app_eq_of_eq_on_generators h hB, hψ.dist2, ValuedLattice.valDist_comm B] at hLift
+  have hTri := ValuedLattice.valDist_triangle (L := N.Sub ι) (φ.app ι A) (φ.app ι B) (ψ.app ι A)
+  rw [hφ.dist2, φ.app_eq_of_eq_on_generators h hB, hψ.dist2, ValuedLattice.valDist_comm B] at hTri
   linarith
 theorem range_filtrationMap_eq :
     Set.range (mapFiltration (M.closureInclusion 𝒰) (closureInclusion_preserves Unit)) = {y | ∀ a,
@@ -104,15 +104,15 @@ theorem GroupAction2.exists_restricted_action {G : Type} [Group G] (a : GroupAct
     fun g ι _ A => ?_⟩, hb⟩
   · rw [hb, a.one]
   · rw [hb, hb, hb, a.mul]
-  · rw [← closureInclusion_preserves, hb, a.size2, closureInclusion_preserves]
+  · rw [← closureInclusion_preserves, hb, a.preservesDimension, closureInclusion_preserves]
 end Gen
-theorem exists_complex_curve_evaluation {T : Type} (M N : FiniteRankModel.{u} R) (U : Option T → M.Sub Unit) (V : Option T → N.Sub Unit)
+theorem exists_hom_of_generators {T : Type} (M N : FiniteRankModel.{u} R) (U : Option T → M.Sub Unit) (V : Option T → N.Sub Unit)
     (hU : U none = ⊤) (hV : V none = ⊤) (hgen : ∀ (ι : Type) [Fintype ι], M.approxClosure (Set.range U) ι = Set.univ)
     (h : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (a : ι → Option T) (t : Matrix κ ι R),
-      size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) (U (a i))) =
-      size2 (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) (V (a i)))) :
+      relativeDimension (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) (U (a i))) =
+      relativeDimension (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) (V (a i)))) :
     ∃ φ : M.toSubmoduleModel.Hom N.toSubmoduleModel, (∀ j, φ.app Unit (U j) = V j) ∧
-      ∀ (ι : Type) [Fintype ι] (A : M.Sub ι), size2 (M := N) (φ.app ι A) = size2 A :=
+      ∀ (ι : Type) [Fintype ι] (A : M.Sub ι), relativeDimension (M := N) (φ.app ι A) = relativeDimension A :=
   exists_hom_of_dense_generators hU hV h hgen
 theorem hom_ext_of_generates {M N : FiniteRankModel.{u} R} {𝒰 : Set (M.Sub Unit)} (hgen : ∀ (ι : Type) [Fintype ι],
     M.approxClosure 𝒰 ι = Set.univ)
@@ -122,23 +122,23 @@ theorem hom_ext_of_generates {M N : FiniteRankModel.{u} R} {𝒰 : Set (M.Sub Un
 theorem exists_lifted_group_action {T G : Type} [Group G] [MulAction G T] (M : FiniteRankModel.{u} R) (U : T → M.Sub Unit)
     (hgen : ∀ (ι : Type) [Fintype ι], M.approxClosure (Set.range U) ι = Set.univ)
     (h : ∀ (g : G) {ι κ : Type} [Fintype ι] [Fintype κ] (a : ι → Option T) (t : Matrix κ ι R),
-      size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) ((a i).elim ⊤ U)) =
-      size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) ((a i).elim ⊤ fun j => U (g • j)))) :
+      relativeDimension (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) ((a i).elim ⊤ U)) =
+      relativeDimension (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) ((a i).elim ⊤ fun j => U (g • j)))) :
     ∃ b : GroupAction2 G M, ∀ g j, (b.hom g).app Unit (U j) = U (g • j) := by
   have gen : ∀ (ι : Type) [Fintype ι], M.approxClosure (Set.range fun o : Option T => o.elim ⊤ U) ι = Set.univ := fun ι _ =>
     Set.eq_univ_of_univ_subset ((hgen ι).ge.trans (approxClosure.mono (Set.range_subset_iff.2 fun j =>
       generated_mem_approxClosure (.gen ⟨some j, rfl⟩))))
-  choose φ hφ eval_pairing_cancels using fun g : G => exists_complex_curve_evaluation M M (fun o =>
+  choose φ hφ hPreserves using fun g : G => exists_hom_of_generators M M (fun o =>
       o.elim ⊤ U) (fun o => o.elim ⊤ fun j => U (g • j))
     rfl rfl gen (h g)
   have app : ∀ g j, (φ g).app Unit (U j) = U (g • j) := fun g j => hφ g (some j)
-  have one : φ 1 = SubmoduleModel.Hom.id2 _ := hom_ext_of_generates hgen (eval_pairing_cancels 1) (PreservesDim.id2 M)
+  have one : φ 1 = SubmoduleModel.Hom.id2 _ := hom_ext_of_generates hgen (hPreserves 1) (PreservesDim.id2 M)
     (Set.forall_mem_range.2 fun j => by rw [app, one_smul, SubmoduleModel.Hom.id_app2])
   have mul : ∀ g g', φ (g * g') = (φ g).comp (φ g') := fun g g' =>
-    hom_ext_of_generates hgen (eval_pairing_cancels _) (PreservesDim.comp (eval_pairing_cancels g') (eval_pairing_cancels g))
+    hom_ext_of_generates hgen (hPreserves _) (PreservesDim.comp (hPreserves g') (hPreserves g))
       (Set.forall_mem_range.2 fun j => by rw [SubmoduleModel.Hom.comp_app2, app, app, app, mul_smul])
   exact ⟨⟨⟨φ, fun _ _ _ => by rw [one, SubmoduleModel.Hom.id_app2], fun _ _ _ _ _ => by rw [mul,
-      SubmoduleModel.Hom.comp_app2]⟩, eval_pairing_cancels⟩, app⟩
+      SubmoduleModel.Hom.comp_app2]⟩, hPreserves⟩, app⟩
 end FiniteRankModel
 
 end AuxiliaryTheory

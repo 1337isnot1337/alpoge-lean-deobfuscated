@@ -28,8 +28,8 @@ theorem pole_degree_add_le (f g : K) : functionDegree k (f + g) ≤ functionDegr
   · simp [hg, functionDegree_zero]
   by_cases hfg : f + g = 0
   · rw [hfg, functionDegree_zero]; exact Nat.zero_le _
-  let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k g).support ∪
-    (ValuedFunctionFields.isBetweenAt_of_affine k (f + g)).support
+  let s := (ValuedFunctionFields.principalDivisor k f).support ∪ (ValuedFunctionFields.principalDivisor k g).support ∪
+    (ValuedFunctionFields.principalDivisor k (f + g)).support
   have hs1 : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_left _ (mem_support_principal_of_ord_ne_zero L hf h))
   have hgSupport2 : ∀ P : Place5 k K, P.order3 g ≠ 0 → P ∈ s := fun P h =>
@@ -51,8 +51,8 @@ theorem pole_degree_mul_le (f g : K) : functionDegree k (f * g) ≤ functionDegr
   by_cases hg : g = 0
   · simp [hg, functionDegree_zero]
   have hfg : f * g ≠ 0 := mul_ne_zero hf hg
-  let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k g).support ∪
-    (ValuedFunctionFields.isBetweenAt_of_affine k (f * g)).support
+  let s := (ValuedFunctionFields.principalDivisor k f).support ∪ (ValuedFunctionFields.principalDivisor k g).support ∪
+    (ValuedFunctionFields.principalDivisor k (f * g)).support
   have hs1 : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_left _ (mem_support_principal_of_ord_ne_zero L hf h))
   have hgSupport2 : ∀ P : Place5 k K, P.order3 g ≠ 0 → P ∈ s := fun P h =>
@@ -68,7 +68,7 @@ theorem pole_degree_mul_le (f g : K) : functionDegree k (f * g) ≤ functionDegr
 theorem pole_degree_inv (f : K) : functionDegree k f⁻¹ = functionDegree k f := by
   by_cases hf : f = 0
   · rw [hf, inv_zero]
-  let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support
+  let s := (ValuedFunctionFields.principalDivisor k f).support
   have hs : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h => mem_support_principal_of_ord_ne_zero L hf h
   have hs' : ∀ P : Place5 k K, P.order3 f⁻¹ ≠ 0 → P ∈ s := fun P h =>
     hs P (by rw [ord_inv2 L hf] at h; omega)
@@ -88,7 +88,7 @@ theorem pole_degree_eq_finrank_and_pos (f : K) (hc : ∀ c, f ≠ algebraMap k K
 theorem zeros_poles_finite_card_le (f : K) (hf : f ≠ 0) : {P : Place5 k K | P.OrderAtLeast3 1 f}.Finite ∧
     {P : Place5 k K | P.OrderAtLeast3 1 f}.ncard ≤ functionDegree k f ∧ {P : Place5 k K | ¬P.OrderAtLeast3 0 f}.Finite ∧
     {P : Place5 k K | ¬P.OrderAtLeast3 0 f}.ncard ≤ functionDegree k f := by
-  let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support
+  let s := (ValuedFunctionFields.principalDivisor k f).support
   have hs : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h => mem_support_principal_of_ord_ne_zero L hf h
   have e1 : {P : Place5 k K | P.OrderAtLeast3 1 f} = ↑(s.filter fun P => 1 ≤ P.order3 f) := by
     ext P
@@ -132,7 +132,7 @@ theorem zeros_poles_finite_card_le (f : K) (hf : f ≠ 0) : {P : Place5 k K | P.
 theorem order_nat_abs_le_pole_degree (f : K) (P : Place5 k K) : (P.order3 f).natAbs ≤ functionDegree k f := by
   by_cases hf : f = 0
   · rw [hf, ord_zero]; simp
-  let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support
+  let s := (ValuedFunctionFields.principalDivisor k f).support
   have hs : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h => mem_support_principal_of_ord_ne_zero L hf h
   by_cases h0 : P.order3 f = 0
   · rw [h0]; simp
@@ -158,10 +158,10 @@ theorem pole_degree_le_iff_exists_divisor (f : K) (e : ℕ) :
     simp [Divisor2.indexWeight]
   constructor
   · intro h
-    refine ⟨(ValuedFunctionFields.isBetweenAt_of_affine k f).mapRange (fun n => max 0 (-n)) (by simp), ?_, ?_, ?_⟩
+    refine ⟨(ValuedFunctionFields.principalDivisor k f).mapRange (fun n => max 0 (-n)) (by simp), ?_, ?_, ?_⟩
     · rw [Finsupp.le_def]; intro P; simp
-    · have : Divisor2.indexWeight ((ValuedFunctionFields.isBetweenAt_of_affine k f).mapRange (fun n => max 0 (-n)) (by simp)) =
-          (ValuedFunctionFields.isBetweenAt_of_affine k f).poleDegree := by
+    · have : Divisor2.indexWeight ((ValuedFunctionFields.principalDivisor k f).mapRange (fun n => max 0 (-n)) (by simp)) =
+          (ValuedFunctionFields.principalDivisor k f).poleDegree := by
         unfold Divisor2.indexWeight Divisor2.poleDegree
         rw [Finsupp.sum_mapRange_index (fun _ => rfl)]
       rw [this, ← functionDegree_eq_poleDeg]; exact_mod_cast h
@@ -172,7 +172,7 @@ theorem pole_degree_le_iff_exists_divisor (f : K) (e : ℕ) :
   · rintro ⟨E, hE, hd, hm⟩
     rw [L.spaceMono k K] at hm
     have hENonneg : ∀ P, 0 ≤ E P := fun P => by simpa using Finsupp.le_def.mp hE P
-    let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support ∪ E.support
+    let s := (ValuedFunctionFields.principalDivisor k f).support ∪ E.support
     have hs : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h =>
       Finset.mem_union_left _ (mem_support_principal_of_ord_ne_zero L hf h)
     have h1 : (functionDegree k f : ℤ) ≤ E.indexWeight := by

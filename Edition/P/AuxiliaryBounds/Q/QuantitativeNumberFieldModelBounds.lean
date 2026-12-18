@@ -19,14 +19,14 @@ open scoped BigOperators NumberField NNReal
 namespace ZeroEstimates.Field
 open AuxiliaryTheory MetricCone CompleteCATZeroSpace
 
-def Ext.right_independent_of_basis_change {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : Ext L) (τ : L ≃ₐ[ℚ] L) :
+def Ext.galoisConjugateBasis {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : Ext L) (τ : L ≃ₐ[ℚ] L) :
     Module.Basis h.D ℤ (𝓞 L) :=
   h.ω.map (MulSemiringAction.toAlgEquiv ℤ (𝓞 L) τ).toLinearEquiv
 
 namespace LocalExpansionData
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L) (supportedSet : ℝ) (m0 : ℕ)
 
-def discretizeHeightBound : Prop := ∀ (x : PartitionPath CoordSlot) (δ θ : ℝ) (hδ : 0 < δ) (a : ℝ≥0), x.IsAdapted2 →
+def discretizeHeightBound : Prop := ∀ (x : PartitionPath CoordSlot) (δ θ : ℝ) (hδ : 0 < δ) (a : ℝ≥0), x.IsFinitelyAdapted →
   h.isFiniteBasic (((h.W.F x).discretize δ θ hδ).truncate2 a) ∧
     h.negativeDegreeIntegral (((h.W.F x).discretize δ θ hδ).truncate2 a) ≤ supportedSet * (norm2 (h.W.F x) + δ)
 
@@ -40,11 +40,11 @@ def goodReductionBound : Prop := ∀ {k : ℕ} (E : h.ExpansionData k), ∃ redu
       dist (h.restrictValue p (E.eval2 ((q.1 : L), (q.2 : L)))) (E'.eval2 (p.1.ι q.1, p.1.ι q.2)) ^ 2 ≤ 4 * E.degree2 * reductionDefect p
 
 def idealCoverBound : Prop := ∀ (τ : L ≃ₐ[ℚ] L) (𝔞 : Ideal (𝓞 L)), 𝔞 ≠ ⊥ → ∀ x : 𝓞 L, ∃ y : 𝓞 L, x - y ∈ 𝔞 ∧
-  ∀ j, (|(h.right_independent_of_basis_change τ).repr y j| : ℝ) ≤ supportedSet * (Ideal.absNorm 𝔞 : ℝ) ^ ((1 : ℝ) / Fintype.card h.D)
+  ∀ j, (|(h.galoisConjugateBasis τ).repr y j| : ℝ) ≤ supportedSet * (Ideal.absNorm 𝔞 : ℝ) ^ ((1 : ℝ) / Fintype.card h.D)
 
 def houseCoordComparable : Prop := ∀ (τ : L ≃ₐ[ℚ] L) (a : 𝓞 L),
-  (∀ j, (|(h.right_independent_of_basis_change τ).repr a j| : ℝ) ≤ supportedSet * NumberField.house (a : L)) ∧
-    NumberField.house (a : L) ≤ supportedSet * ∑ j, (|(h.right_independent_of_basis_change τ).repr a j| : ℝ)
+  (∀ j, (|(h.galoisConjugateBasis τ).repr a j| : ℝ) ≤ supportedSet * NumberField.house (a : L)) ∧
+    NumberField.house (a : L) ≤ supportedSet * ∑ j, (|(h.galoisConjugateBasis τ).repr a j| : ℝ)
 
 def shortGeneratorBound : Prop := ∀ 𝔞 : Ideal (𝓞 L), 𝔞 ≠ ⊥ → ∃ π ∈ 𝔞, ∃ 𝔪 : Ideal (𝓞 L),
   Ideal.span {π} = 𝔞 * 𝔪 ∧ Ideal.span {((m0 : ℕ) : 𝓞 L)} ≤ 𝔪 ∧ ∀ φ : L →+* ℂ,

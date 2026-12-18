@@ -16,12 +16,12 @@ open Siegel2.uniformHeightOrSubspace (Control RelChain exists_linear_le_two_pow 
 open Siegel2.uniformHeightOrSubspace.G (bound_mono8 entryBound_intCast_iff exists_pow_bound_const_mul)
 variable {g : ActionDatum}
 
-theorem exists_const_smul_of_torsion_lifts (hScaledBound : Siegel2.uniformHeightOrSubspace.ThreeCirclesBound) {k n : ℕ} {a b : SubmoduleReindexing g} {f : Point3 g → ℂ} {M : ℝ} {Z : Finset ℂ} (ha : a.bounded_descent_of_flatness)
+theorem exists_const_smul_of_torsion_lifts (hScaledBound : Siegel2.uniformHeightOrSubspace.ThreeCirclesBound) {k n : ℕ} {a b : SubmoduleReindexing g} {f : Point3 g → ℂ} {M : ℝ} {Z : Finset ℂ} (ha : a.IsAnalyticDisc)
     (hf : DifferentiableOn ℂ f g.X) (s : RelChain IntegralAdjoints k a b) (hM : ∀ w ∈ g.X, ‖f w‖ ≤ M)
     (hDataZ : ∀ z ∈ Z, z ∈ closedBall a.c (a.R / 18) ∧ f (a.β z) = 0) (hn : n * 2 ^ k ≤ Z.card) :
     ∀ t ∈ closedBall b.c (b.R / 18), ‖f (b.β t)‖ ≤ M * (1 / 4) ^ n := by
   obtain ⟨x, rfl, rfl, hx⟩ := s
-  have h2 := fun (e : SubmoduleReindexing g) (o : e.bounded_descent_of_flatness) => hScaledBound (fun t => f (e.β t)) e.c e.R M o.1 (hf.comp o.2.1.differentiableOn o.2.2)
+  have h2 := fun (e : SubmoduleReindexing g) (o : e.IsAnalyticDisc) => hScaledBound (fun t => f (e.β t)) e.c e.R M o.1 (hf.comp o.2.1.differentiableOn o.2.2)
     fun t ht => hM _ (o.2.2 (closedBall_subset_ball (half_lt_self o.1) ht))
   have M0 : 0 ≤ M := (norm_nonneg _).trans (hM _ (ha.2.2 (mem_ball_self ha.1)))
   have h3 : ∀ i j, i + j = k → ∀ t ∈ closedBall (x i).c ((x i).R / 18), ‖f ((x i).β t)‖ ≤ M * (1 / 4) ^ (n * 2 ^ j) := by
@@ -50,7 +50,7 @@ theorem exists_const_smul_of_torsion_lifts (hScaledBound : Siegel2.uniformHeight
       ring
   exact fun t ht => by simpa using h3 k 0 rfl t ht
 
-theorem discriminant_estimates_le_bound (c₀ n K : ℕ) : ∃ p c : ℕ, K ≤ p ∧ ∀ Y R : ℝ, 2 ≤ Y → Real.exp (-Y) ≤ R → ∃ J Q : ℕ, 0 < Q ∧ J ≤ Q ∧
+theorem exists_exp_ratio_and_log_bounds (c₀ n K : ℕ) : ∃ p c : ℕ, K ≤ p ∧ ∀ Y R : ℝ, 2 ≤ Y → Real.exp (-Y) ≤ R → ∃ J Q : ℕ, 0 < Q ∧ J ≤ Q ∧
     (J : ℝ) / Q ≤ R / 18 ∧ (3 * Real.exp Y ^ p) ^ n * (Real.exp Y ^ p) ^ 4 ≤ J ∧ (Y + Real.log Q) ^ c₀ ≤ Y ^ c ∧
       (Y + Real.log Q) ^ c₀ * Real.exp Y ^ K ≤ Real.exp Y ^ p := by
   obtain ⟨m, hm⟩ := exists_linear_le_two_pow (c₀ * (n + 4)) ((K + c₀) * (n + 4) + n + 6)
@@ -100,7 +100,7 @@ theorem hNormSmul : ReductionToMain := fun hCapacity hScaledBound eq ch hPExists
   obtain ⟨cF, hF⟩ := hFExists D
   obtain ⟨c₂, h₂⟩ := hAuxBound D
   obtain ⟨K, hK⟩ : ∃ K, K = (cH + 1) * (2 * c₂ + 2) := ⟨_, rfl⟩
-  obtain ⟨p, c, hp, hn⟩ := discriminant_estimates_le_bound c₀ (Fintype.card (Fin D.n) * Fintype.card (Fin D.n)) (K * (cE + 1) * (cP + 1) + (2 * cF + 1 + c₂))
+  obtain ⟨p, c, hp, hn⟩ := exists_exp_ratio_and_log_bounds c₀ (Fintype.card (Fin D.n) * Fintype.card (Fin D.n)) (K * (cE + 1) * (cP + 1) + (2 * cF + 1 + c₂))
   refine ⟨c, fun g R Γ 𝒯 A a Y ⟨hY, F, gen, ⟨ok, c0, hR, mem⟩, ⟨k, hk, hch⟩, hExtra⟩ hb => ?_⟩
   obtain ⟨J, Q, hJSpec, hQSpec, n1, hIndexBound, sampleDegrees, hPeriod⟩ := hn Y a.R hY hR
   have hTwoPowLeExpPow : ∀ j : ℕ, (j + 1 : ℝ) ≤ (2 * c₂ + 2) * Y → (2 : ℝ) ^ ((cH + 1) * (j + 1)) ≤ Real.exp Y ^ K := fun j h => by
@@ -119,7 +119,7 @@ theorem hNormSmul : ReductionToMain := fun hCapacity hScaledBound eq ch hPExists
   have E2 : 2 ≤ E := by linarith
   have hTwoLeEPow : 2 ≤ E ^ p := E2.trans (hELePow (by omega))
   have hRPos6 := ok.1
-  have hBetaMemX : ∀ {b : SubmoduleReindexing g}, b.bounded_descent_of_flatness → ∀ t ∈ closedBall b.c (b.R / 18), b.β t ∈ g.X := fun o t h =>
+  have hBetaMemX : ∀ {b : SubmoduleReindexing g}, b.IsAnalyticDisc → ∀ t ∈ closedBall b.c (b.R / 18), b.β t ∈ g.X := fun o t h =>
     o.2.2 (closedBall_subset_ball (by linarith [o.1]) h)
   have cc : a.c ∈ closedBall a.c (a.R / 18) := mem_closedBall_self (by linarith)
   have hBallBound : ∀ (j : ℕ) b, (j + 1 : ℝ) ≤ (2 * c₂ + 2) * Y → RelChain IntegralAdjoints j a b → ∀ t ∈ closedBall b.c (b.R / 18),

@@ -62,11 +62,11 @@ def substFormCopy (h : MvPolynomial (Fin 2) K) (i : Fin d) : MvPolynomial (Arith
     K :=
   aeval ![X (ArithmeticCore.HeightElimination.AuxVar2.a, i), X (ArithmeticCore.HeightElimination.AuxVar2.c, i) - X (ArithmeticCore.HeightElimination.AuxVar2.a, i)] h
 
-def renamingExponent (κ : ℕ) (i : Fin d) : ℕ := ArithmeticCore.HeightElimination.degreeStepFactor d κ ((i : ℕ) + 1)
+def degreeStepExponent (κ : ℕ) (i : Fin d) : ℕ := ArithmeticCore.HeightElimination.degreeStepFactor d κ ((i : ℕ) + 1)
 
 def monomialFactor (κ δ : ℕ) (i : Fin d) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K :=
-  X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * X (ArithmeticCore.HeightElimination.AuxVar2.m, i) ^ renamingExponent d κ i *
-    (∏ i' ∈ Finset.univ.erase i, X (ArithmeticCore.HeightElimination.AuxVar2.c, i')) ^ renamingExponent d κ i
+  X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * X (ArithmeticCore.HeightElimination.AuxVar2.m, i) ^ degreeStepExponent d κ i *
+    (∏ i' ∈ Finset.univ.erase i, X (ArithmeticCore.HeightElimination.AuxVar2.c, i')) ^ degreeStepExponent d κ i
 
 def interpolatedProduct (h : MvPolynomial (Fin 2) K) (κ δ j : ℕ) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K :=
   (∏ i ∈ Finset.univ.filter (fun i : Fin d => j ≤ (i : ℕ)), substFormCopy K d r h i) *
@@ -82,9 +82,9 @@ def gapExponent (r s l m : ℕ) : ℕ := ArithmeticCore.HeightElimination.baseMu
 def auxDegreeBound (r s l m : ℕ) : ℕ := 3 * (6 * r ^ 4) * (2 * ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s))
 
 def cExponent (d κ δ : ℕ) (i : Fin d) : ℕ :=
-  δ + ∑ i' ∈ Finset.univ.erase i, renamingExponent d κ i'
+  δ + ∑ i' ∈ Finset.univ.erase i, degreeStepExponent d κ i'
 
-def mExponent (d κ : ℕ) (i : Fin d) : ℕ := renamingExponent d κ i
+def mExponent (d κ : ℕ) (i : Fin d) : ℕ := degreeStepExponent d κ i
 
 section AuxiliaryResults4
 
@@ -138,7 +138,7 @@ def weightedBudget (r s l m : ℕ) (τ : ArithmeticCore.HeightElimination.AuxVar
 def auxiliaryGenerators (p : ℕ) [Fact p.Prime] (r s l m k : ℕ) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) :
     Set (CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (uniformDepth r m)) :=
   {Q | Q ∈ (Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)
-        {frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.energy ^ (ArithmeticCore.HeightElimination.baseMultiplicity m * (l - (2 * s + 1)))} ⊔
+        {frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.excessFactorVar ^ (ArithmeticCore.HeightElimination.baseMultiplicity m * (l - (2 * s + 1)))} ⊔
         relationSubspace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m k) *
       weightAtMost p (uniformDepth r m) _ 1 (auxDegreeBound r s l m) ∧
     Q ∈ weightAtMost p (uniformDepth r m) _ 1 (auxDegreeBound r s l m) ∧

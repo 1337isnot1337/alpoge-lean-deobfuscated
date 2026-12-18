@@ -41,7 +41,7 @@ theorem embed2 (R : IntegralChangeOfBasis H 𝔲) (m : y.1 ∈ H) (c : ∀ z : �
   obtain ⟨J, _, B', w', W'⟩ := exists_weightBasis b'
   choose q _ e using fun i => ResidueVector (x := y) ((pow_three _).trans (LinearMap.ext c)) (b'.sl2 i).e_ne_zero
     (b'.baseSupp_apply_smul_e i ⟨y, m⟩).symm
-  choose η k using fun i j => (M.cross_layer_cons_zero (isSl2Triple_map (f := 𝔲.incl) Subtype.val_injective (b'.sl2 i)) (b.sl2 j).e_ne_zero
+  choose η k using fun i j => (M.integral_weight_and_shifted_vector_of_isSl2Triple (isSl2Triple_map (f := 𝔲.incl) Subtype.val_injective (b'.sl2 i)) (b.sl2 j).e_ne_zero
     (b.baseSupp_apply_smul_e j ⟨_, (b'.h' i).2⟩).symm).1
   have := congrArg (fun t : T => t.1.1) (sub_eq_zero.1 (W'.model_hom_ext_of_projection (x := b'.A.det • ⟨y, m⟩ - ∑ j, (adjugate b'.A *ᵥ q) j • b'.h' j)
     fun i => by rw [map_sub, rootValues_sum_smul_coroot, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec, map_zsmul, e]; simp))
@@ -50,16 +50,16 @@ theorem embed2 (R : IntegralChangeOfBasis H 𝔲) (m : y.1 ∈ H) (c : ∀ z : �
   simp only [map_sum, map_zsmul, k]
   simp [vecMul, dotProduct]
 omit [IsSimple ℂ 𝔤] in
-theorem sig {ν : 𝔤} (h : perm_apply_eq_of_fixes_torsion ν = ⊤) : ∃ σ : 𝔤 →ₗ⁅ℂ⁆ 𝔤, (∀ y, σ (σ y) = y) ∧ ∀ y, σ y = y ↔ y ∈ perm_apply_eq_of_fixes_torsion ((2 : ℂ)⁻¹ • ν) := by
+theorem sig {ν : 𝔤} (h : adIntEigenspaceSum ν = ⊤) : ∃ σ : 𝔤 →ₗ⁅ℂ⁆ 𝔤, (∀ y, σ (σ y) = y) ∧ ∀ y, σ y = y ↔ y ∈ adIntEigenspaceSum ((2 : ℂ)⁻¹ • ν) := by
   have l := fun c => Module.End.eigenspace_le_maxGenEigenspace (f := toEnd ℂ 𝔤 𝔤 ν) (μ := c)
   obtain ⟨σ, s, t⟩ := exists_parity_involution (a := ν) (.id ℂ) fun c y m n => by_contra fun q => n (((toEnd ℂ 𝔤 𝔤 ν).independent_maxGenEigenspace
     c).le_bot ⟨m, h.ge.trans (iSup_le fun k : ℤ => le_iSup₂_of_le (k : ℂ) (fun e => q ⟨k, e.symm⟩) (l k)) trivial⟩)
   have e : ∀ (k : ℤ) y, y ∈ (LieAlgebra.ad ℂ 𝔤 ((2 : ℂ)⁻¹ • ν)).eigenspace k ↔ y ∈ (toEnd ℂ 𝔤 𝔤 ν).eigenspace (2 * k : ℤ) := fun k y => by
     simp [inv_smul_eq_iff₀, smul_smul]
-  refine ⟨σ, s, fun y => ⟨fun k => ?_, fun k => (iSup_le fun k y m => ?_ : perm_apply_eq_of_fixes_torsion _ ≤ σ.toLinearMap.eqLocus .id) k⟩⟩
-  · have := h.ge.trans (iSup_le fun k y m => ?_ : perm_apply_eq_of_fixes_torsion ν ≤ (perm_apply_eq_of_fixes_torsion ((2 : ℂ)⁻¹ • ν)).comap (σ.toLinearMap + .id)) (Submodule.mem_top (x := y))
+  refine ⟨σ, s, fun y => ⟨fun k => ?_, fun k => (iSup_le fun k y m => ?_ : adIntEigenspaceSum _ ≤ σ.toLinearMap.eqLocus .id) k⟩⟩
+  · have := h.ge.trans (iSup_le fun k y m => ?_ : adIntEigenspaceSum ν ≤ (adIntEigenspaceSum ((2 : ℂ)⁻¹ • ν)).comap (σ.toLinearMap + .id)) (Submodule.mem_top (x := y))
     · exact (Submodule.smul_mem_iff _ (two_ne_zero' ℂ)).1 (by simpa [k, two_smul] using this)
-    change σ y + y ∈ perm_apply_eq_of_fixes_torsion _
+    change σ y + y ∈ adIntEigenspaceSum _
     rw [t _ k rfl y (l _ m)]
     obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
     · exact add_mem (Submodule.smul_mem _ _ (Submodule.mem_iSup_of_mem j ((e j y).2 m))) (Submodule.mem_iSup_of_mem j ((e j y).2 m))

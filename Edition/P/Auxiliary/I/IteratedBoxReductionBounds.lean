@@ -25,7 +25,7 @@ variable {V : Val} {Frame2 : Frame} {x c c₂ C C' T h i₀ i₁ v₀ K n : ℕ}
 
 lemma ultrafilterProd (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (c1 : 1 ≤ c) (hcLe2 : c ≤ x)
     (hBranch5 : 1 ≤ c₂) {k w Λ R : ℕ} {p : BoxBudget} (hn : n ∣ w) (hn' : 48 * n ≤ w) (r : ℕ) :
-    ∀ i U N τ, i₀ ≤ i → i + (3 * r + p.f670928) ≤ i₁ →
+    ∀ i U N τ, i₀ ≤ i → i + (3 * r + p.span) ≤ i₁ →
     c₂ ^ r * N ≤ 2 ^ k → 2 * k ≤ τ → C * (τ + r * C + 1) ≤ w → 2 ^ (T / 2 + C) ≤ U →
     C * (c ^ r * (c₂ ^ r * U * N)) ≤ 2 ^ T → T ≤ N → v₀ ≤ c₂ ^ r * U * N * w →
     c₂ ^ r * U * N * (x ^ r * w) ≤ R →
@@ -84,7 +84,7 @@ lemma iterate_from_plain_boxes (H : HasThreeStepBoxReduction x c c₂ C) (E : Fr
     (xC : x ≤ C)
     (hBranch5 : 1 ≤ c₂) {i U N k r w Λ R : ℕ} {p : BoxBudget} (hn : n ∣ w) (hn' : 48 * n ≤ w)
     (hw : C * (4 * k + r * C + 1) ≤ w) (hw' : 4 * k + r * C + w + 2 * (2 * k) + 3 ≤ widthFactor C * k)
-    (hi : i₀ ≤ i) (hi' : i + (3 * r + p.f670928) ≤ i₁) (hN : c₂ ^ r * N ≤ 2 ^ (2 * k))
+    (hi : i₀ ≤ i) (hi' : i + (3 * r + p.span) ≤ i₁) (hN : c₂ ^ r * N ≤ 2 ^ (2 * k))
     (hU : 2 ^ (T / 2 + C) ≤ U) (hTLeN3 : T ≤ N)
     (hWitness : v₀ ≤ c₂ ^ r * U * N * w) (hR : c₂ ^ r * U * N * (x ^ r * w) ≤ R)
     (hR' : c ^ r * U * 2 ^ (2 * k) * (widthFactor C * k) ≤ R) (hT : C * R ≤ 2 ^ T) (hΛ : size2 (x ^ r * w) ≤ Λ)

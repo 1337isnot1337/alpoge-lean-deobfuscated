@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that injective integer matrices preserve relative values and computes the relative
-value of a nonsingular matrix image using the ℓ-adic valuation of its determinant.
+Shows mulVec-injective integer matrices preserve rel on C ι and proves rel (o.pow
+ι) ((o.pow ι).map p) = padicValInt ℓ p.det for p.det ≠ 0 by matrix induction.
 -/
 
 module
@@ -21,8 +21,8 @@ theorem inf_ker_nonzero_smul_one_eq_bot [DecidableEq ι] {q : ℤ} (hq : q ≠ 0
     (hX : X ∈ (A.pl ℓ).T.C ι) :
     X ⊓ comap2 (q • (1 : Matrix ι ι ℤ)) ⊥ = ⊥ := by
   have hK := (A.pl ℓ).T.inf_comap (q • (1 : Matrix ι ι ℤ)) X hX ⊥ ((A.pl ℓ).T.bot_mem' ι)
-  refine le_bot_iff.1 ((tensor_pow_le_tensor_pow_iff (padicValInt ℓ q) hK ((A.pl ℓ).T.bot_mem' ι)).1 ?_)
-  rw [← A.shiftOverlap ℓ _ hK q hq, shift_bot]
+  refine le_bot_iff.1 ((scale_le_scale_iff (padicValInt ℓ q) hK ((A.pl ℓ).T.bot_mem' ι)).1 ?_)
+  rw [← A.place_map_smul_eq_scale ℓ _ hK q hq, shift_bot]
   exact map_le_iff_le_comap3.2 inf_le_right
 theorem inf_ker_eq_bot_of_mulVec_injective {t : Matrix κ ι ℤ} (ht : Function.Injective t.mulVec) {X : (A.pl ℓ).T.toSubmoduleModel.Sub ι}
     (hX : X ∈ (A.pl ℓ).T.C ι) : X ⊓ comap2 t ⊥ = ⊥ := by
@@ -47,27 +47,27 @@ theorem rel_base_map_eq_add_of_det_ne_zero {p : Matrix ι ι ℤ} (hp : p.det �
     rel_map_of_mulVec_injective A ℓ (mulVec_injective_of_det_ne_zero2 hp) (base_pow_mem_closed _) hY]
 theorem rel_base_smul_one_eq_padicValInt {q : ℤ} (hq : q ≠ 0) : (A.pl ℓ).T.rel ((A.pl ℓ).T.o.pow Unit)
     (((A.pl ℓ).T.o.pow Unit).map (q • (1 : Matrix Unit Unit ℤ))) = (padicValInt ℓ q : ℕ) := by
-  rw [A.shiftOverlap ℓ _ (base_pow_mem_closed _) q hq, rel_base_shifted_unit _ (Nat.cast_nonneg _)]
+  rw [A.place_map_smul_eq_scale ℓ _ (base_pow_mem_closed _) q hq, rel_base_shifted_unit _ (Nat.cast_nonneg _)]
   simp
 theorem map_pow_diagonal_update {R : Type} [CommRing R] {M : SubmoduleModel.{0} R} (U : M.Sub Unit) (i : ι) (q : R) :
     (pow ι U).map (Matrix.diagonal (Function.update 1 i q)) =
       pow ι U ⊓ ((pow Unit U).map (q • (1 : Matrix Unit Unit R))).comap2 (coordinateMatrix R fun _ => i) := by
   have hact : ∀ x : ι → M.W,
-      act2 M.W (Matrix.diagonal (Function.update 1 i q)) x = Function.update x i (q • x i) := fun x => by
+      matrixAction M.W (Matrix.diagonal (Function.update 1 i q)) x = Function.update x i (q • x i) := fun x => by
     funext k
-    by_cases hk : k = i <;> simp [arithmeticAction_apply, Matrix.diagonal_apply, hk]
+    by_cases hk : k = i <;> simp [matrixAction_apply, Matrix.diagonal_apply, hk]
   refine le_antisymm (le_inf (map_pow_le _ _) ?_) ?_
   · rintro _ ⟨x, hx, rfl⟩
-    refine ⟨fun _ => x i, mem_step_iff_fixed.2 fun _ => mem_step_iff_fixed.1 hx i, ?_⟩
+    refine ⟨fun _ => x i, mem_pow.2 fun _ => mem_pow.1 hx i, ?_⟩
     funext u
-    simp [arithmeticAction_smul_apply, arithmeticAction_one_apply, coordinateMatrix_action, hact]
+    simp [matrixAction_smul_apply, matrixAction_one_apply, coordinateMatrix_action, hact]
   · rintro y ⟨hy, z, hz, e⟩
-    refine ⟨Function.update y i (z ()), mem_step_iff_fixed.2 fun k => ?_, ?_⟩
+    refine ⟨Function.update y i (z ()), mem_pow.2 fun k => ?_, ?_⟩
     · by_cases hk : k = i
-      · simpa [hk] using mem_step_iff_fixed.1 hz ()
-      · simpa [hk] using mem_step_iff_fixed.1 hy k
+      · simpa [hk] using mem_pow.1 hz ()
+      · simpa [hk] using mem_pow.1 hy k
     · have := congrFun e ()
-      simp only [arithmeticAction_smul_apply, arithmeticAction_one_apply, coordinateMatrix_action, Pi.smul_apply] at this
+      simp only [matrixAction_smul_apply, matrixAction_one_apply, coordinateMatrix_action, Pi.smul_apply] at this
       simp [hact, this]
 theorem rel_base_map_eq_padicValInt_det {p : Matrix ι ι ℤ} (hp : p.det ≠ 0) :
     (A.pl ℓ).T.rel ((A.pl ℓ).T.o.pow ι) (((A.pl ℓ).T.o.pow ι).map p) = (padicValInt ℓ p.det : ℕ) := by
@@ -83,7 +83,7 @@ theorem rel_base_map_eq_padicValInt_det {p : Matrix ι ι ℤ} (hp : p.det ≠ 0
   · simp [Sub.map_one2, MeasuredSystem.rel_self]
   · have hsplit : coordinateMatrix ℤ (fun _ : Unit => i) * (coordinateMatrix ℤ fun _ : Unit => i).transpose = 1 :=
       coordinateMatrix_mul_transpose (Function.injective_of_subsingleton _)
-    rw [map_pow_diagonal_update, MeasuredSystem.rel_refl, ← MeasuredSystem.rel_map_eq_rel_comap, map_pow2 hsplit,
+    rw [map_pow_diagonal_update, MeasuredSystem.rel_inf_right, ← MeasuredSystem.rel_map_eq_rel_comap, map_pow2 hsplit,
         rel_base_smul_one_eq_padicValInt A ℓ hq]
     simp [Finset.prod_update_of_mem]
   · have hinv : Matrix.transvection i j c * Matrix.transvection i j (-c) = 1 := by

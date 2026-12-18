@@ -1,6 +1,6 @@
 /- Reading edition
 Uses products of finite place norms to clear denominators row by row and bounds the
-resulting coefficient sizes and logarithmic multipliers using the field degree and height.
+resulting coefficient sizes and logarithmic multipliers using the field degree and height. The name hkNeg2 carries two meanings, a negative exponent in one proof and a nonnegative exponent in another, so it stays unchanged.
 -/
 
 module
@@ -26,7 +26,7 @@ private theorem exists_finite_place_eq_residue_size_zpow (v : FinitePlace K) {x 
     WithZeroMulInt.toNNReal_neg_apply _ h0, NNReal.coe_zpow]
   simp [placeNorm2]
 
-private theorem finite_place_nat_cast_le_one12 (v : FinitePlace K) (a : ℕ) : v (a : K) ≤ 1 := by
+private theorem finite_place_nat_cast_le_one (v : FinitePlace K) (a : ℕ) : v (a : K) ≤ 1 := by
   have h := FinitePlace.norm_le_one K v.maximalIdeal (a : 𝓞 K)
   rwa [map_natCast, FinitePlace.norm_embedding_eq] at h
 
@@ -58,19 +58,19 @@ private theorem is_integral_of_finite_places_le_one {x : K} (h : ∀ v : FiniteP
         (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal w)).1 hw'
   exact y.isIntegral_coe
 
-private theorem one_le_finite_norm_cons_one2 (v : FinitePlace K) (l : Fin n → K) :
+private theorem one_le_finite_norm_cons_one (v : FinitePlace K) (l : Fin n → K) :
     1 ≤ finiteNorm2 v (Fin.cons 1 l : Fin (n + 1) → K) := by
   have h : v ((Fin.cons 1 l : Fin (n + 1) → K) 0) = 1 := by simp
   exact h.symm.le.trans (le_ciSup (f := fun i => v ((Fin.cons 1 l : Fin (n + 1) → K) i))
     (Set.finite_range _).bddAbove 0)
 
-private theorem one_le_infinite_norm_cons_one2 (w : InfinitePlace K) (l : Fin n → K) :
+private theorem one_le_infinite_norm_cons_one (w : InfinitePlace K) (l : Fin n → K) :
     1 ≤ infiniteNorm2 w (Fin.cons 1 l : Fin (n + 1) → K) := by
   have h : w ((Fin.cons 1 l : Fin (n + 1) → K) 0) = 1 := by simp
   exact h.symm.le.trans (le_ciSup (f := fun i => w ((Fin.cons 1 l : Fin (n + 1) → K) i))
     (Set.finite_range _).bddAbove 0)
 
-private theorem finite_place_apply_le_finite_norm2 (v : FinitePlace K) {m : ℕ} (x : Fin m → K) (i : Fin m) :
+private theorem finite_place_apply_le_finite_norm (v : FinitePlace K) {m : ℕ} (x : Fin m → K) (i : Fin m) :
     v (x i) ≤ finiteNorm2 v x :=
   le_ciSup (f := fun i => v (x i)) (Set.finite_range _).bddAbove i
 
@@ -80,7 +80,7 @@ private theorem finite_norm_cons_one_eq_residue_size_pow (v : FinitePlace K) (l 
     exists_eq_ciSup_of_finite (f := fun i => v ((Fin.cons 1 l : Fin (n + 1) → K) i))
   have hi' : finiteNorm2 v (Fin.cons 1 l : Fin (n + 1) → K) = v ((Fin.cons 1 l : Fin (n + 1) → K) i) :=
     hi.symm
-  have h1 := one_le_finite_norm_cons_one2 v l
+  have h1 := one_le_finite_norm_cons_one v l
   have hyi : (Fin.cons 1 l : Fin (n + 1) → K) i ≠ 0 := by
     intro h0
     rw [hi', h0, map_zero] at h1
@@ -108,7 +108,7 @@ private theorem exists_integral_scaling_eq_finprod (l : Fin n → K) :
   have hlj : ∀ (v : FinitePlace K) (j : Fin n), v (l j) ≤ placeNorm2 v ^ e v := by
     intro v j
     rw [← he v]
-    have h := finite_place_apply_le_finite_norm2 v (Fin.cons 1 l : Fin (n + 1) → K) j.succ
+    have h := finite_place_apply_le_finite_norm v (Fin.cons 1 l : Fin (n + 1) → K) j.succ
     rw [Fin.cons_succ] at h
     exact h
   have hsupp : Function.mulSupport
@@ -117,7 +117,7 @@ private theorem exists_integral_scaling_eq_finprod (l : Fin n → K) :
     rw [Function.mem_mulSupport] at hWitness
     rw [Set.Finite.coe_toFinset]
     have hlt : 1 < finiteNorm2 v (Fin.cons 1 l : Fin (n + 1) → K) :=
-      lt_of_le_of_ne (one_le_finite_norm_cons_one2 v l) (Ne.symm hWitness)
+      lt_of_le_of_ne (one_le_finite_norm_cons_one v l) (Ne.symm hWitness)
     obtain ⟨i, hi⟩ :=
       exists_eq_ciSup_of_finite (f := fun i => v ((Fin.cons 1 l : Fin (n + 1) → K) i))
     have hi' : 1 < v ((Fin.cons 1 l : Fin (n + 1) → K) i) := by rw [hi]; exact hlt
@@ -135,7 +135,7 @@ private theorem exists_integral_scaling_eq_finprod (l : Fin n → K) :
     · rw [← Finset.mul_prod_erase _ _ hWitness, Nat.cast_mul, Nat.cast_pow, map_mul, map_pow]
       have ha := finite_place_abs_norm_mul_residue_size_le_one v
       have ha0 : 0 ≤ v (Ideal.absNorm v.maximalIdeal.asIdeal : K) := apply_nonneg _ _
-      have hAux := finite_place_nat_cast_le_one12 v
+      have hEraseProdLeOne := finite_place_nat_cast_le_one v
         (∏ u ∈ hFinite.toFinset.erase v, Ideal.absNorm u.maximalIdeal.asIdeal ^ e u)
       have hN := one_lt_residue_field_size v
       calc v (Ideal.absNorm v.maximalIdeal.asIdeal : K) ^ e v *
@@ -143,7 +143,7 @@ private theorem exists_integral_scaling_eq_finprod (l : Fin n → K) :
               Ideal.absNorm u.maximalIdeal.asIdeal ^ e u : ℕ) : K) *
             v (l j)
           ≤ v (Ideal.absNorm v.maximalIdeal.asIdeal : K) ^ e v * 1 * placeNorm2 v ^ e v :=
-            mul_le_mul (mul_le_mul_of_nonneg_left hAux (pow_nonneg ha0 _)) (hlj v j)
+            mul_le_mul (mul_le_mul_of_nonneg_left hEraseProdLeOne (pow_nonneg ha0 _)) (hlj v j)
               (apply_nonneg _ _) (by rw [mul_one]; exact pow_nonneg ha0 _)
         _ = (v (Ideal.absNorm v.maximalIdeal.asIdeal : K) * placeNorm2 v) ^ e v := by
             rw [mul_one, mul_pow]
@@ -151,7 +151,7 @@ private theorem exists_integral_scaling_eq_finprod (l : Fin n → K) :
     · have h1 : v (l j) ≤ 1 := by
         by_contra hc
         exact hWitness ((Set.Finite.mem_toFinset hFinite).2 (Set.mem_iUnion.2 ⟨j, lt_of_not_ge hc⟩))
-      exact mul_le_one₀ (finite_place_nat_cast_le_one12 v _) (apply_nonneg _ _) h1
+      exact mul_le_one₀ (finite_place_nat_cast_le_one v _) (apply_nonneg _ _) h1
   · rw [finprod_eq_prod_of_mulSupport_subset _ hsupp]
     push_cast
     exact Finset.prod_congr rfl fun v _ => by rw [he v, placeNorm2]
@@ -163,8 +163,8 @@ private theorem infinite_norm_cons_one_le_prod (w : InfinitePlace K) (l : Fin n 
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ w)]
   have h1 : (1 : ℝ) ≤
       ∏ u ∈ Finset.univ.erase w, infiniteNorm2 u (Fin.cons 1 l : Fin (n + 1) → K) ^ u.mult :=
-    Finset.one_le_prod₀ fun u _ => one_le_pow₀ (one_le_infinite_norm_cons_one2 u l)
-  have h0 := one_le_infinite_norm_cons_one2 w l
+    Finset.one_le_prod₀ fun u _ => one_le_pow₀ (one_le_infinite_norm_cons_one u l)
+  have h0 := one_le_infinite_norm_cons_one w l
   calc infiniteNorm2 w (Fin.cons 1 l : Fin (n + 1) → K)
       ≤ infiniteNorm2 w (Fin.cons 1 l : Fin (n + 1) → K) ^ w.mult * 1 := by
         rw [mul_one]; exact le_self_pow₀ h0 InfinitePlace.mult_ne_zero
@@ -172,7 +172,7 @@ private theorem infinite_norm_cons_one_le_prod (w : InfinitePlace K) (l : Fin n 
 
 private theorem one_le_prod_infinite_norm_cons_one (l : Fin n → K) :
     1 ≤ ∏ u : InfinitePlace K, infiniteNorm2 u (Fin.cons 1 l : Fin (n + 1) → K) ^ u.mult :=
-  Finset.one_le_prod₀ fun u _ => one_le_pow₀ (one_le_infinite_norm_cons_one2 u l)
+  Finset.one_le_prod₀ fun u _ => one_le_pow₀ (one_le_infinite_norm_cons_one u l)
 
 private theorem house_apply_le_prod_infinite_norm_cons_one (l : Fin n → K) (j : Fin n) :
     house (l j) ≤ ∏ u : InfinitePlace K, infiniteNorm2 u (Fin.cons 1 l : Fin (n + 1) → K) ^ u.mult := by
@@ -187,7 +187,7 @@ private theorem house_apply_le_prod_infinite_norm_cons_one (l : Fin n → K) (j 
 
 theorem integral_form_scaling_bound_finrank : IntegralFormScalingBound fun _ _ d => d := by
   intro n R d K _ _ hd L
-  choose m hm0 hIntegral37 hmP using fun r => exists_integral_scaling_eq_finprod (L r)
+  choose m hm0 hIntegral hmP using fun r => exists_integral_scaling_eq_finprod (L r)
   have key : ∀ r, (m r : ℝ) * ∏ u : InfinitePlace K,
         infiniteNorm2 u (Fin.cons 1 (L r) : Fin (n + 1) → K) ^ u.mult ≤ Real.exp (d * (1 + listHeight2 L)) ∧
       (m r : ℝ) ≤ Real.exp (d * (1 + listHeight2 L)) := by
@@ -210,7 +210,7 @@ theorem integral_form_scaling_bound_finrank : IntegralFormScalingBound fun _ _ d
       exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg d))
     refine ⟨hrel ▸ hle, le_trans ?_ (hrel ▸ hle)⟩
     exact le_mul_of_one_le_right (by linarith) hQ
-  refine ⟨m, hm0, fun r j => ⟨hIntegral37 r j, ?_⟩, fun r => ?_⟩
+  refine ⟨m, hm0, fun r j => ⟨hIntegral r j, ?_⟩, fun r => ?_⟩
   · show house ((m r : K) * L r j) ≤ Real.exp (d * (1 + listHeight2 L))
     rw [house_nat_mul]
     exact (mul_le_mul_of_nonneg_left (house_apply_le_prod_infinite_norm_cons_one (L r) j) (Nat.cast_nonneg _)).trans

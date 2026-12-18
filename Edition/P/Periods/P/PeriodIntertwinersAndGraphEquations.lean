@@ -19,8 +19,8 @@ omit [NumberField K] in
 private theorem UniformizationData.IsAdapted5.action_map2 (h : F.IsAdapted5 Y) {σ : AbelianVarietyGalois.Invariant2 (e '' K)} {s : absoluteGaloisGroup K}
     (hs : ∀ z, σ.1 (e z) = e (s.1 z)) (P : GeometricPoint2 A) : Y.action σ (CoordinateFamily.map A e rfl P) = CoordinateFamily.map A e rfl (s • P) := by
   refine CoordinateFamily.ext ((h.2 _ _).trans ?_)
-  change CategoryTheory.CategoryStruct.comp _ (CategoryTheory.CategoryStruct.comp (specMap2 e) P.exists_morphism_of_point_map) =
-    CategoryTheory.CategoryStruct.comp (specMap2 e) (CategoryTheory.CategoryStruct.comp (specMap2 (s.1 : AlgNumbers →+* AlgNumbers)) P.exists_morphism_of_point_map)
+  change CategoryTheory.CategoryStruct.comp _ (CategoryTheory.CategoryStruct.comp (specMap2 e) P.schemeHom) =
+    CategoryTheory.CategoryStruct.comp (specMap2 e) (CategoryTheory.CategoryStruct.comp (specMap2 (s.1 : AlgNumbers →+* AlgNumbers)) P.schemeHom)
   simp only [← AlgebraicGeometry.Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
   rw [show e.comp (s.1 : AlgNumbers →+* AlgNumbers) = (σ.1 : ℂ →+* ℂ).comp e from RingHom.ext fun z => (hs z).symm]
 

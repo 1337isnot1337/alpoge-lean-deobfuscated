@@ -65,7 +65,7 @@ private theorem logDistSq_triangle (h : isAdmissibleWeight p γ) (h' : isAdmissi
   nlinarith [sq_nonneg ((γ μ : ℝ) - 2 * δ μ + γ' μ)]
 theorem exists_orthogonal_window (hp : 7 ≤ p) {a b : ℝ} (ha : 2 ≤ a) (hab : a < b) (hb : b ≤ p / 2)
     (short : 5 * b < 6 * a) :
-    ∃ η l, PrimeCoordinates.Orthogonal2 p η l ∧ lo η l = a ∧ upperWindow η l = b := by
+    ∃ η l, PrimeCoordinates.WindowParameterBounds p η l ∧ lo η l = a ∧ upperWindow η l = b := by
   have hs : 0 < 2 * a + b := by linarith
   have e1 : lo (4 * (b - a) / (2 * a + b)) ((2 * a + b) / 3) = a := by rw [lo]; field_simp; ring
   have e2 : upperWindow (4 * (b - a) / (2 * a + b)) ((2 * a + b) / 3) = b := by rw [upperWindow]; field_simp; ring
@@ -95,7 +95,7 @@ private theorem exists_continuous_approx (h : isWindowWeight p γ) {ε : ℝ} (h
     · rw [Set.indicator_of_notMem hμ, h.2 μ hμ, NNReal.coe_zero]; nlinarith [sq_nonneg (f μ)]
 theorem exists_window_combination_approx (hp : 7 ≤ p) (h : isWindowWeight p γ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (k : ℕ) (η l : Fin k → ℝ) (c : Fin k → ℝ≥0),
-      (∀ i, PrimeCoordinates.Orthogonal2 p (η i) (l i) ∧ joinShiftedUnit (η i) (l i) ⊆ admissibleWindow p) ∧
+      (∀ i, PrimeCoordinates.WindowParameterBounds p (η i) (l i) ∧ joinShiftedUnit (η i) (l i) ⊆ admissibleWindow p) ∧
       logDistSq p γ (∑ i, c i • windowIndicator (η i) (l i)) < ε := by
   obtain ⟨g, hGMeasurable, hg, hGApprox⟩ := exists_continuous_approx h (ε := ε / 4) (by positivity)
   obtain ⟨η, Λ, -, hW, hsub, hWindowApprox⟩ :=
@@ -157,10 +157,10 @@ theorem routing_union_moments {Λ : Finset ℝ} (h : DigitCombination.SeparatedW
     (f := fun μ => (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l) μ : ℝ) ^ n) (fun l hl μ hμ => by rw [identityIndicator_union_apply h hl hμ])
     (fun μ hμ => by simp [identityIndicator_union_eq_zero hμ, hn]) μ
   refine ⟨?_, ?_, ?_⟩
-  · rw [Finset.sum_congr rfl fun l hl => (Orthogonal2.window_indicator_moments (h.par l hl)).2.2.symm,
+  · rw [Finset.sum_congr rfl fun l hl => (WindowParameterBounds.window_indicator_moments (h.par l hl)).2.2.symm,
       ← integral_finsetSum _ fun l _ => integrable_pow_mul_window 2]
     exact integral_congr_ae (ae_of_all _ fun μ => by simpa [sq] using key 2 two_ne_zero μ)
-  · rw [Finset.sum_congr rfl fun l hl => (Orthogonal2.window_indicator_moments (h.par l hl)).2.1.symm,
+  · rw [Finset.sum_congr rfl fun l hl => (WindowParameterBounds.window_indicator_moments (h.par l hl)).2.1.symm,
       ← integral_finsetSum _ fun l _ => by simpa using integrable_pow_mul_window (p := p) (η := η) 1]
     exact integral_congr_ae (ae_of_all _ fun μ => by simpa using key 1 one_ne_zero μ)
   rw [logDistSq]
@@ -186,6 +186,6 @@ theorem routing_union_moments {Λ : Finset ℝ} (h : DigitCombination.SeparatedW
       rw [identityIndicator_union_eq_zero hμ, window_sum_apply_of_not_mem _ hμ, NNReal.coe_zero, sub_zero, sq, mul_zero]
       exact Finset.sum_nonneg fun l _ => by positivity
   rw [integral_finsetSum _ fun l _ => (hA l).const_mul _, Finset.sum_congr rfl fun l hl' => by
-    rw [integral_const_mul, (Orthogonal2.window_indicator_moments (h.par l hl')).1], Finset.sum_const, nsmul_eq_mul]
+    rw [integral_const_mul, (WindowParameterBounds.window_indicator_moments (h.par l hl')).1], Finset.sum_const, nsmul_eq_mul]
   ring
 end AuxiliaryTheory.CoordinateModels

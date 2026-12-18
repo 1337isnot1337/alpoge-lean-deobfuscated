@@ -28,7 +28,7 @@ def blockInput (x : H → Bool × Fin β → LatticeExpression l) (b : StepIndex
 
 def vertexFactor2 (v : H) (a : Bool × Fin β ⊕ (Bool × G) × Fin (ld + 1) → LatticeExpression l) : LaurentPoly :=
   indicator2 (∀ p, a (.inr (p, 0)) = a (.inr ((false, i₀), 0))) *
-    ((if v = v₀ then T.exists_root_of_pow_eq e (a (.inr ((false, i₀), 0))) else 1) * T.branchSpace e v (a (.inr ((false, i₀), 0)))
+    ((if v = v₀ then T.embeddedSlotCompression e (a (.inr ((false, i₀), 0))) else 1) * T.branchSpace e v (a (.inr ((false, i₀), 0)))
       (fun b p => a (.inl p.1) (ε (b, p.2))) fun b p => a (.inr (p.1, p.2.1.succ)) (ε (b, p.2.2)))
 
 def activeBoolBitCount (κ : ℕ) (s : TriState) (v : H) (a : Bool × Fin β ⊕ (Bool × G) × Fin r → LatticeExpression l) : LaurentPoly :=
@@ -53,7 +53,7 @@ lemma sum_root_factors_eq (h : IsTransitive fl) (x : H → Bool × Fin β → La
   refine Finset.sum_congr rfl fun u _ => ?_
   simp only [vertexFactor2, witnessEquiv, Equiv.coe_fn_mk, Sum.elim_inl, Sum.elim_inr, Fin.cons_zero, Fin.cons_succ,
     Equiv.symm_apply_apply]
-  refine (sum_orbit_constant_eq h i₀ fun v y => (if v = v₀ then T.exists_root_of_pow_eq e y else 1) *
+  refine (sum_orbit_constant_eq h i₀ fun v y => (if v = v₀ then T.embeddedSlotCompression e y else 1) *
     T.branchSpace e v y (fun b p => x v p.1 (ε (b, p.2))) fun b p => u b (incidentEdge2 fl v p.1, p.2)).trans ?_
   simp only [Finset.prod_mul_distrib, Fintype.prod_ite_eq']
   rfl

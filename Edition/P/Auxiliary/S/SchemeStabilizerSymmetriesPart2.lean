@@ -41,7 +41,7 @@ theorem slice_invariant_of_perm_and_maps {V : Type} {X Λ : V → Type} [Fintype
   · rw [slice_eq_zero_of_counts_ne c T h, slice_eq_zero_of_counts_ne c T fun h' => h fun v => (hn v).symm.trans (h' v)]
 
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
 def permuteWordPositions (g : Equiv.Perm (Fin (2 ^ j))) : Equiv.Perm (SchemeAlphabet ρ κ I j) :=
   (Equiv.refl _).prodCongr (g.arrowCongr (Equiv.refl _))
@@ -80,20 +80,20 @@ theorem exists_move_of_type_model_ne_zero (b : Bool) {x x' : SchemeVertex E → 
   have e := hσ k
   show permuteWordPositions (g k) (schemeAssignment s I E j (r (σ k)) (i (σ k)) (ω (σ k)) (.inl b)) = _
   rw [permute_word_positions_assignment, hg k]
-  cases b <;> simp only [stepIndex, int_matrix_ext_of_mod_mul_vec, schemeAssignment, Sum.inl.injEq, Sum.inr.injEq] at e ⊢ <;> rw [e]
+  cases b <;> simp only [stepIndex, schemeAssignmentTuple, schemeAssignment, Sum.inl.injEq, Sum.inr.injEq] at e ⊢ <;> rw [e]
 
 omit [Fintype ρ] [Fintype κ] in
 theorem column_assignment_eq_imp {r r' : Fin n → ρ} {i i' : Fin n → κ} {ω ω' : Fin n → CMFieldProperties2 I j}
-    (h : int_matrix_ext_of_mod_mul_vec s E r i ω (.inl false) = int_matrix_ext_of_mod_mul_vec s E r' i' ω' (.inl false)) : i = i' ∧ ω = ω' := by
+    (h : schemeAssignmentTuple s E r i ω (.inl false) = schemeAssignmentTuple s E r' i' ω' (.inl false)) : i = i' ∧ ω = ω' := by
   have h' := congrFun h
-  simp only [int_matrix_ext_of_mod_mul_vec, schemeAssignment, Prod.mk.injEq, Sum.inl.injEq] at h'
+  simp only [schemeAssignmentTuple, schemeAssignment, Prod.mk.injEq, Sum.inl.injEq] at h'
   exact ⟨funext fun k => (h' k).1, funext fun k => CMFieldProperties2.class_word_bot_injective (h' k).2⟩
 
 omit [Fintype ρ] [Fintype κ] in
 theorem row_assignment_eq_imp {r r' : Fin n → ρ} {i i' : Fin n → κ} {ω ω' : Fin n → CMFieldProperties2 I j}
-    (h : int_matrix_ext_of_mod_mul_vec s E r i ω (.inl true) = int_matrix_ext_of_mod_mul_vec s E r' i' ω' (.inl true)) : r = r' ∧ ω = ω' := by
+    (h : schemeAssignmentTuple s E r i ω (.inl true) = schemeAssignmentTuple s E r' i' ω' (.inl true)) : r = r' ∧ ω = ω' := by
   have h' := congrFun h
-  simp only [int_matrix_ext_of_mod_mul_vec, schemeAssignment, Prod.mk.injEq, Sum.inr.injEq] at h'
+  simp only [schemeAssignmentTuple, schemeAssignment, Prod.mk.injEq, Sum.inr.injEq] at h'
   exact ⟨funext fun k => (h' k).1, funext fun k => CMFieldProperties2.class_word_bot_injective (h' k).2⟩
 
 theorem dyadic_scale_pos (j : ℕ) : 0 < dyadicScale j := Real.sqrt_pos.2 (by positivity)
@@ -121,7 +121,7 @@ theorem chainedSymmetricConfig (hmono : ∀ i, Monotone (s.x i)) {M : ℝ} (hMNo
     have hle : (e : ℝ) ≤ e' := le_of_mul_le_mul_right hee (dyadic_scale_pos j)
     funext k
     have h1 := congrFun he k
-    simp only [int_matrix_ext_of_mod_mul_vec, schemeAssignment, Prod.mk.injEq, Sum.inl.injEq] at h1 ⊢
+    simp only [schemeAssignmentTuple, schemeAssignment, Prod.mk.injEq, Sum.inl.injEq] at h1 ⊢
     obtain ⟨hi, hl⟩ := h1
     rw [hi] at hl ⊢
     exact ⟨rfl, CMFieldProperties2.class_word_eq_of_le (hmono _ hle) hl⟩

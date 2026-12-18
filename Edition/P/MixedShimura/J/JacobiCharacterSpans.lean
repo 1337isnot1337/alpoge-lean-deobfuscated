@@ -17,9 +17,9 @@ def isHolomorphicOnMixed (f : CoordinateFamily (g + r) → ℂ) : Prop :=
   DifferentiableOn ℂ (fun T : Fin (g + r) → Fin (g + r) → ℂ => f (Matrix.of T)) {T | Matrix.of T ∈ siegelBlockMatrices g r}
 def traceCharacter (μ : ReducedFourVertexData r ℚ) (S : CoordinateFamily r) : ℂ := hIdem4 (μ.map (Rat.cast : ℚ → ℂ) * S).trace
 theorem tailWitt_add_right (μ : ReducedFourVertexData r ℚ) (S S' : CoordinateFamily r) : traceCharacter μ (S + S') = traceCharacter μ S * traceCharacter μ S' := by
-  rw [traceCharacter, Matrix.mul_add, trace_add]; exact hMulBound6.ex_add _ _
+  rw [traceCharacter, Matrix.mul_add, trace_add]; exact CongruenceAndGaloisLifting.ex_add _ _
 theorem tailWitt_add_left (μ μ' : ReducedFourVertexData r ℚ) (S : CoordinateFamily r) : traceCharacter (μ + μ') S = traceCharacter μ S * traceCharacter μ' S := by
-  rw [traceCharacter, Matrix.map_add _ Rat.cast_add, Matrix.add_mul, trace_add]; exact hMulBound6.ex_add _ _
+  rw [traceCharacter, Matrix.map_add _ Rat.cast_add, Matrix.add_mul, trace_add]; exact CongruenceAndGaloisLifting.ex_add _ _
 theorem tailWitt_zero_left (S : CoordinateFamily r) : traceCharacter 0 S = 1 := by simp [traceCharacter, hIdem4]
 theorem tailWitt_zero_right (μ : ReducedFourVertexData r ℚ) : traceCharacter μ 0 = 1 := by simp [traceCharacter, hIdem4]
 theorem norm_tailWitt (μ : ReducedFourVertexData r ℚ) (S : CoordinateFamily r) : ‖traceCharacter μ S‖ = Real.exp (-(2 * Real.pi * (realMatrix μ * S.map im).trace)) := by
@@ -37,7 +37,7 @@ theorem norm_tailWitt_le (μ : ReducedFourVertexData r ℚ) (S : CoordinateFamil
 structure IsBoundedFourierJacobiFunction (M k : ℕ) (μ : ReducedFourVertexData r ℚ) (f : CoordinateFamily (g + r) → ℂ) : Prop where
   holomorphic : isHolomorphicOnMixed f
   idx : ∀ T ∈ siegelBlockMatrices g r, ∀ S : CoordinateFamily r, S.IsSymm → f (T + idempotent_combination_mul g S) = traceCharacter μ S * f T
-  rowSchedule : ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖bound_of_combined_polynomial_families M (tau2 T)‖ ^ k * ‖traceCharacter μ (hSignSq T)‖
+  rowSchedule : ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖thetaConstantAtLevel M (tau2 T)‖ ^ k * ‖traceCharacter μ (hSignSq T)‖
 variable {M k k' : ℕ} {μ μ' : ReducedFourVertexData r ℚ} {f f' : CoordinateFamily (g + r) → ℂ} {Q Q' Q'' : Set (ReducedFourVertexData r ℚ)}
 theorem IsBoundedFourierJacobiFunction.add (h : IsBoundedFourierJacobiFunction M k μ f) (h' : IsBoundedFourierJacobiFunction M k μ f') : IsBoundedFourierJacobiFunction M k μ (f + f') := by
   obtain ⟨C, p, b⟩ := h.rowSchedule

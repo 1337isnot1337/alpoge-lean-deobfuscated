@@ -55,7 +55,7 @@ theorem ratio_zero_right_eq_sum (s : B → ℝ≥0) (ω : logT B) : ratio_scalar
   simp [ratio_scalar_descends]
 
 variable {p : ℕ} [Fact p.Prime] {j : B → ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} (X : GeometricPoint2 p Ω j κ)
-  (P : Orthogonal2)
+  (P : AuxiliaryEstimateParameters)
 
 theorem exists_dim_preserving_shift (z : B → ℤ) :
     ∃ g : Ω.Sub Unit ≃o Ω.Sub Unit, (∀ S, size2 (g S) = size2 S) ∧
@@ -72,11 +72,11 @@ theorem exists_dim_preserving_shift (z : B → ℤ) :
   have hFixed61 : isFixedCell X.C g P.admissibleRegion := by
     convert isFixedCell.iInter2 fun β => (hLevelSet P.A β).inter2 (hx β) using 1
     ext ω
-    simp [Orthogonal2.admissibleRegion]
+    simp [AuxiliaryEstimateParameters.admissibleRegion]
   have hFixedShift : isFixedCell X.C g P.exceptionalRegion := by
     convert hFixed61.inter2 ((isFixedCell.indicator_iUnion fun β => hLevelSet (P.A + P.Δ) β).union2 hn) using 1
     ext ω
-    simp [Orthogonal2.exceptionalRegion]
+    simp [AuxiliaryEstimateParameters.exceptionalRegion]
   exact ⟨g, hlg, hY, hFixed61.2, hFixedShift.2⟩
 
 theorem measure_interval_projection_sub_low {E : Set (logT B)} (hE : MeasurableSet E) : size2 (X.C.cell E) = (coordinateFamily j κ).real E := by
@@ -96,7 +96,7 @@ theorem dim_shifted_level_set_eq_measure (z : B → ℤ) (s t : B → ℝ≥0) (
 omit [DecidableEq B] in
 theorem mem_good_of_not_bad {ω : logT B} (h : ω ∈ P.admissibleRegion) (h' : ω ∉ P.exceptionalRegion) :
     ω ∈ P.sumStrip ∧ (∀ β, 0 ≤ (ω β).2) ∧ ∑ β, (ω β).2 < P.N := by
-  simp only [Orthogonal2.exceptionalRegion, Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq, not_and, not_or,
+  simp only [AuxiliaryEstimateParameters.exceptionalRegion, Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq, not_and, not_or,
     not_exists, not_le] at h'
   obtain ⟨h1, h2⟩ := h' h
   exact ⟨fun β => ⟨(h β).1, h1 β⟩, fun β => (h β).2, h2⟩

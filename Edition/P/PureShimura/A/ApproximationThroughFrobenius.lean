@@ -8,7 +8,7 @@ import P.PureShimura.L.LevelSubringsOfLocalCoordinateRing
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.LatticeModel.hVolumeBound
+namespace PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts
 open MvPowerSeries Matrix
 variable {p : ℕ} {e : Loc p} (r : IsRegularCoweight e) {d j : ℕ} {y : r.O}
 
@@ -91,4 +91,4 @@ theorem ext (hOrderAux : PowerSeriesLiftProperties) (wt : boundedFiberWitnesses)
     exact approx_of_p_mul r ⟨s' - s, w', by rw [map_sub]; linear_combination q' - q⟩) (z i k))
   exact ⟨of s, Matrix.ext q⟩⟩
 
-end PureShimura2.LatticeModel.hVolumeBound
+end PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts

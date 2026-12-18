@@ -1,6 +1,6 @@
 /- Reading edition
-Factors a four-vertex contraction into two side functions by separating internal and
-shared variables, then bounds the side functions using their support restrictions.
+Defines HasBoundedSideFactorization, links it to cube bounds, and factors
+fourVertexContraction into sideContraction products by reindexing active shared slots.
 -/
 
 module
@@ -30,18 +30,18 @@ def assembleSideValues (row : Bool) (a b : Bool → V) : Fin 4 → V := ![a true
 lemma prod_four_eq_prod_sides (row : Bool) (f : Fin 4 → K) : ∏ v, f v = ∏ sd, ∏ b, f (sideVertex row sd b) := by
   cases row <;> simp [Fin.prod_univ_four, sideVertex] <;> ring
 
-def orderedPairs (row : Bool) (cut int : Bool → V) : Fin 4 → V :=
+def packCutInternal (row : Bool) (cut int : Bool → V) : Fin 4 → V :=
   cond row ![cut false, cut true, int false, int true] ![int false, int true, cut false, cut true]
-lemma opposite_side_delta_at_edge (row sd b c : Bool) (cut int : Bool → V) :
-    orderedPairs row cut int (sharedEdgeIndex (sideVertex row sd b) c) = if c = row then int sd else cut (b == sd) := by
+lemma packCutInternal_sharedEdgeIndex (row sd b c : Bool) (cut int : Bool → V) :
+    packCutInternal row cut int (sharedEdgeIndex (sideVertex row sd b) c) = if c = row then int sd else cut (b == sd) := by
   cases row <;> cases sd <;> cases b <;> cases c <;> rfl
 lemma sum_four_eq_sum_cut_internal [Fintype V] (row : Bool) (f : (Fin 4 → V) → K) :
-    ∑ u, f u = ∑ cut, ∑ int, f (orderedPairs row cut int) := by
+    ∑ u, f u = ∑ cut, ∑ int, f (packCutInternal row cut int) := by
   rw [← Fintype.sum_prod_type']
-  refine (Fintype.sum_bijective (fun q : (Bool → V) × (Bool → V) => orderedPairs row q.1 q.2) ?_ _ _ fun _ => rfl).symm
+  refine (Fintype.sum_bijective (fun q : (Bool → V) × (Bool → V) => packCutInternal row q.1 q.2) ?_ _ _ fun _ => rfl).symm
   refine Function.bijective_iff_has_inverse.2 ⟨fun u => (fun t => u (sharedEdgeIndex (sideVertex row false !t) !row),
     fun sd => u (sharedEdgeIndex (sideVertex row sd true) row)), fun q => ?_, fun u => ?_⟩
-  · ext t <;> simp [opposite_side_delta_at_edge]
+  · ext t <;> simp [packCutInternal_sharedEdgeIndex]
   · ext e; cases row <;> fin_cases e <;> rfl
 
 lemma sum_eq_sum_option_prod {A B : Type} [Fintype V] [Fintype A] [Fintype B] (f : V → (A → B → V) → K) :
@@ -76,11 +76,11 @@ lemma prod_sum_eq_sum_prod_of_unique_index {C : Type} [Fintype C] [Fintype V] [N
     rw [prod_eq_zero (mem_univ v₀) (by simp [e]), sum_eq_zero fun c _ => prod_eq_zero (mem_univ v₀) (e c v₀)]
 end
 
-variable [Val] {D j l s : ℕ} {M : Type} [Fintype M] {row : Bool} {ψ : (Fin 4 → Fin 4 → LatticeExpression l) → LaurentPoly}
+variable [Val] {D j l s : ℕ} {M : Type} [Fintype M] {row : Bool} {ψ : (Fin 4 → Fin 4 → BinaryVectorFn l) → LaurentPoly}
 
 def HasBoundedSideFactorization (D j s : ℕ) (row : Bool) (M : Type) [Fintype M] (ψ : (Fin 4 → Fin 4 →
-    LatticeExpression l) → LaurentPoly) : Prop :=
-  ∃ B : Bool → (Bool × Fin 4 ⊕ M → LatticeExpression l) → LaurentPoly, (∀ sd, IsBoundedCubeFunction D j s (B sd)) ∧
+    BinaryVectorFn l) → LaurentPoly) : Prop :=
+  ∃ B : Bool → (Bool × Fin 4 ⊕ M → BinaryVectorFn l) → LaurentPoly, (∀ sd, IsBoundedCubeFunction D j s (B sd)) ∧
     ∀ x, ψ x = ∑ θ, ∏ sd, B sd (Sum.elim (fun p => x (sideVertex row sd p.1) p.2) θ)
 
 lemma HasBoundedSideFactorization.mono {s' : ℕ} (h : HasBoundedSideFactorization D j s row M ψ) (hs : s ≤ s') :
@@ -88,15 +88,15 @@ lemma HasBoundedSideFactorization.mono {s' : ℕ} (h : HasBoundedSideFactorizati
   let ⟨B, h1, h2⟩ := h; ⟨B, fun sd => (h1 sd).mono hs, h2⟩
 
 lemma HasBoundedSideFactorization.combinedTensor (h : HasBoundedSideFactorization D j s row M ψ) :
-    IsBoundedCubeFunction D j (card M * 2 ^ l + 2 * s) fun a : Fin 4 × Fin 4 → LatticeExpression l => ψ fun v t => a (v, t) := by
+    IsBoundedCubeFunction D j (card M * 2 ^ l + 2 * s) fun a : Fin 4 × Fin 4 → BinaryVectorFn l => ψ fun v t => a (v, t) := by
   obtain ⟨B, h1, h2⟩ := h
   have side := fun sd => (h1 sd).comp (κ := Fin 4 × Fin 4 ⊕ M)
     (t := fun y => Sum.elim (fun p => y (.inl (sideVertex row sd p.1, p.2))) fun m => y (.inr m))
     (by rintro (p | m) <;> exact IsCoordinateOrZero.coord3 _)
-  exact ((IsBoundedCubeFunction.abelianProd side).sum2.mono (by simp)).congr fun a => h2 _
+  exact ((IsBoundedCubeFunction.fintype_prod side).sum2.mono (by simp)).congr fun a => h2 _
 
 lemma HasBoundedSideFactorization.of_bounded_tensor_card_eight (h : IsBoundedCubeFunction D j s fun a : Fin 4 × Fin 4 →
-    LatticeExpression l => ψ fun v t => a (v, t)) (hM : card M = 8) :
+    BinaryVectorFn l => ψ fun v t => a (v, t)) (hM : card M = 8) :
     HasBoundedSideFactorization D j (s + 8 * 2 ^ l) row M ψ := by
   let q : Bool × Fin 4 ≃ M := Fintype.equivOfCardEq (by simp [hM])
   let z : Fin 4 → Fin 4 → Bool × Fin 4 ⊕ M := fun v t =>
@@ -110,41 +110,41 @@ lemma HasBoundedSideFactorization.of_bounded_tensor_card_eight (h : IsBoundedCub
     cases row <;> fin_cases v <;> simp [z, assembleSideValues, sideVertex]
 
 abbrev VertexInputIndex := Option (Fin 4 ⊕ Bool × Fin 5)
-def evaluate2 {W : Type} (θ : W) (x : Fin 4 → W) (u : Bool → Fin 5 → W) : VertexInputIndex → W :=
+def packVertexInput {W : Type} (θ : W) (x : Fin 4 → W) (u : Bool → Fin 5 → W) : VertexInputIndex → W :=
   fun o => o.elim θ (Sum.elim x fun p => u p.1 p.2)
-def fourVertexContraction (B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly) (x : Fin 4 →
-    Fin 4 → LatticeExpression l) : LaurentPoly :=
-  ∑ θ, ∑ u : Fin 4 → Fin 5 → LatticeExpression l, ∏ v, B v (evaluate2 θ (x v) fun c => u (sharedEdgeIndex v c))
+def fourVertexContraction (B : Fin 4 → (VertexInputIndex → BinaryVectorFn l) → LaurentPoly) (x : Fin 4 →
+    Fin 4 → BinaryVectorFn l) : LaurentPoly :=
+  ∑ θ, ∑ u : Fin 4 → Fin 5 → BinaryVectorFn l, ∏ v, B v (packVertexInput θ (x v) fun c => u (sharedEdgeIndex v c))
 
-def sideContraction (B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly) (row sd : Bool) (x :
-    Bool × Fin 4 → LatticeExpression l)
-    (z : Option (Bool × Fin 5) → LatticeExpression l) : LaurentPoly :=
-  ∑ i : Fin 5 → LatticeExpression l, ∏ b, B (sideVertex row sd b)
-    (evaluate2 (z none) (fun t => x (b, t)) fun c => if c = row then i else fun q => z (some (b == sd, q)))
+def sideContraction (B : Fin 4 → (VertexInputIndex → BinaryVectorFn l) → LaurentPoly) (row sd : Bool) (x :
+    Bool × Fin 4 → BinaryVectorFn l)
+    (z : Option (Bool × Fin 5) → BinaryVectorFn l) : LaurentPoly :=
+  ∑ i : Fin 5 → BinaryVectorFn l, ∏ b, B (sideVertex row sd b)
+    (packVertexInput (z none) (fun t => x (b, t)) fun c => if c = row then i else fun q => z (some (b == sd, q)))
 
-variable {B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly}
+variable {B : Fin 4 → (VertexInputIndex → BinaryVectorFn l) → LaurentPoly}
 
 omit [Val] in
-lemma four_vertex_eq_sum_prod_sides (row : Bool) (x : Fin 4 → Fin 4 → LatticeExpression l) :
+lemma four_vertex_eq_sum_prod_sides (row : Bool) (x : Fin 4 → Fin 4 → BinaryVectorFn l) :
     fourVertexContraction B x = ∑ z, ∏ sd, sideContraction B row sd (fun p => x (sideVertex row sd p.1) p.2) z := by
-  simp only [fourVertexContraction, sum_four_eq_sum_cut_internal row, prod_four_eq_prod_sides row, opposite_side_delta_at_edge]
-  exact (sum_eq_sum_option_prod _).trans (sum_congr rfl fun z _ => sum_prod_pi fun sd (i : Fin 5 → LatticeExpression l) =>
-    ∏ b, B (sideVertex row sd b) (evaluate2 (z none) (x (sideVertex row sd b)) fun c =>
+  simp only [fourVertexContraction, sum_four_eq_sum_cut_internal row, prod_four_eq_prod_sides row, packCutInternal_sharedEdgeIndex]
+  exact (sum_eq_sum_option_prod _).trans (sum_congr rfl fun z _ => sum_prod_pi fun sd (i : Fin 5 → BinaryVectorFn l) =>
+    ∏ b, B (sideVertex row sd b) (packVertexInput (z none) (x (sideVertex row sd b)) fun c =>
       if c = row then i else fun q => z (some (b == sd, q))))
 
 lemma side_contraction_bound (hB : ∀ v, IsBoundedCubeFunction D j s (B v)) (gatherAt : Option (Bool × Fin 5) → Option M) (row sd : Bool) :
-    IsBoundedCubeFunction D j (5 * 2 ^ l + 2 * s) fun a : Bool × Fin 4 ⊕ M → LatticeExpression l =>
+    IsBoundedCubeFunction D j (5 * 2 ^ l + 2 * s) fun a : Bool × Fin 4 ⊕ M → BinaryVectorFn l =>
       sideContraction B row sd (fun p => a (.inl p)) fun o => (gatherAt o).elim 0 fun m => a (.inr m) := by
   have hRowComp := fun b => (hB (sideVertex row sd b)).comp (κ := (Bool × Fin 4 ⊕ M) ⊕ Fin 5)
-    (t := fun y => evaluate2 ((gatherAt none).elim 0 fun m => y (.inl (.inr m))) (fun t => y (.inl (.inl (b, t))))
+    (t := fun y => packVertexInput ((gatherAt none).elim 0 fun m => y (.inl (.inr m))) (fun t => y (.inl (.inl (b, t))))
       fun c => if c = row then fun q => y (.inr q)
         else fun q => (gatherAt (some (b == sd, q))).elim 0 fun m => y (.inl (.inr m))) (by
       rintro (_ | t | ⟨c, q⟩)
       · exact IsCoordinateOrZero.opt _ _
       · exact IsCoordinateOrZero.coord3 _
-      · by_cases e : c = row <;> simp only [evaluate2, e, Option.elim_some, Sum.elim_inr, ite_true, ite_false]
+      · by_cases e : c = row <;> simp only [packVertexInput, e, Option.elim_some, Sum.elim_inr, ite_true, ite_false]
         exacts [IsCoordinateOrZero.coord3 _, IsCoordinateOrZero.opt _ _])
-  exact ((IsBoundedCubeFunction.abelianProd hRowComp).sum2.mono (by simp)).congr fun a => rfl
+  exact ((IsBoundedCubeFunction.fintype_prod hRowComp).sum2.mono (by simp)).congr fun a => rfl
 
 omit [Val] in
 lemma shared_input_zero_off_support {isActiveSlot : Fin 5 → Prop} (h0 : ∀ v y, B v y ≠ 0 → ∀ q, ¬ isActiveSlot q →
@@ -152,13 +152,13 @@ lemma shared_input_zero_off_support {isActiveSlot : Fin 5 → Prop} (h0 : ∀ v 
     {x z} (h : sideContraction B row false x z ≠ 0) (t : Bool) {q : Fin 5} (hq : ¬ isActiveSlot q) : z (some (t, q)) = 0 := by
   obtain ⟨i, -, hi⟩ := exists_ne_zero_of_sum_ne_zero h
   have := h0 _ _ (prod_ne_zero_iff.1 hi (!t) (mem_univ _)) q hq
-  simpa [evaluate2] using this
+  simpa [packVertexInput] using this
 
 lemma HasBoundedSideFactorization.cut2 (hB : ∀ v, IsBoundedCubeFunction D j s (B v)) (isActiveSlot : Fin 5 → Prop)
     (h0 : ∀ v y, B v y ≠ 0 → ∀ q, ¬ isActiveSlot q → y (some (.inr (!row, q))) = 0)
     (hM : card {o : Option (Bool × Fin 5) // ∀ p ∈ o, isActiveSlot p.2} = card M) :
     HasBoundedSideFactorization D j (5 * 2 ^ l + 2 * s) row M (fourVertexContraction B) := by
-  obtain ⟨gatherAt, hrd⟩ := exists_reindex_sum_of_support (V := LatticeExpression l) (K := LaurentPoly) (M := M)
+  obtain ⟨gatherAt, hrd⟩ := exists_reindex_sum_of_support (V := BinaryVectorFn l) (K := LaurentPoly) (M := M)
     (fun o : Option (Bool × Fin 5) => ∀ p ∈ o, isActiveSlot p.2) (by convert hM)
   refine ⟨_, side_contraction_bound hB gatherAt row, fun x => ?_⟩
   rw [four_vertex_eq_sum_prod_sides row x, hrd]

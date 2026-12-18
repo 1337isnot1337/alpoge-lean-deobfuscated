@@ -1,6 +1,10 @@
 /- Reading edition
-Under band approximation and weight stability, adding the weighted U partition sum to the
-gathered U and residual terms decreases the B evaluation by at most β/Zᵏ.
+`b_lower_bound_add_u_partitions` assumes `Quantitative2.BandApproximantExists L`.
+For every `k` it gives thresholds `k'` and `c` such that, for every `E` within bounds
+`c` and every descent step with the stated lift stability at `(E.Z ^ k')⁻¹`, adding
+`auxPartitionSum` to the gathered and residual partition sums lowers the `E.S.b`
+value by at most `E.g.β * (E.Z ^ k)⁻¹`. The proof combines the two imported bounds at
+`k + 1` and uses `100 ≤ E.Z`.
 -/
 
 module

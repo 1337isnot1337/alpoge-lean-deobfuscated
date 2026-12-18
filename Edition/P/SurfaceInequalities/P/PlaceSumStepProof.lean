@@ -51,7 +51,7 @@ theorem local_count_reduction : LocalCountReduction := by
   obtain ⟨a0, a1, a2⟩ := hQBound w (fun z hz => hw z (Finset.mem_union_left _ hz)) _ e
   obtain ⟨-, -, a3⟩ := hQAltBound w (fun z hz => hw z (Finset.mem_union_right _ hz)) _ e
   obtain ⟨s1, -, s2⟩ := (hBase Ω F).1 _ (hasNonzero_pair_one u)
-  have key : ∀ P ∈ (isBetweenAt_of_affine Ω (u - mapConstant Ω c) + divisorOfFinset Ω {1, u}).support, P.order3 (u - mapConstant Ω c) = 1 ∧ divisorOfFinset Ω {1, u} P = 0 := by
+  have key : ∀ P ∈ (principalDivisor Ω (u - mapConstant Ω c) + divisorOfFinset Ω {1, u}).support, P.order3 (u - mapConstant Ω c) = 1 ∧ divisorOfFinset Ω {1, u} P = 0 := by
     intro P hP
     rw [Finsupp.mem_support_iff, Finsupp.add_apply, principal_divisor_apply2 hC.finiteSupport2 a0] at hP
     have hPEq20 := (P.upperTail_iff_of_ne_zero one_ne_zero).1 ((hC.spaceMono Ω F _ _).1 (s1 1 (by simp)) P)
@@ -71,10 +71,10 @@ theorem local_count_reduction : LocalCountReduction := by
       omega
     · have := (P.upperTail_iff_of_ne_zero a0).1 (P.bounded_sub8 hC.existence3 hC.dualSpan (Or.inr h) (P.ordGe_zero_algebraMap hC.valZero _))
       omega
-  have e1 : isBetweenAt_of_affine Ω (u - mapConstant Ω c) + divisorOfFinset Ω {1, u} = ∑ P ∈ (isBetweenAt_of_affine Ω (u - mapConstant Ω c) + divisorOfFinset Ω {1, u}).support, Finsupp.single P 1 :=
+  have e1 : principalDivisor Ω (u - mapConstant Ω c) + divisorOfFinset Ω {1, u} = ∑ P ∈ (principalDivisor Ω (u - mapConstant Ω c) + divisorOfFinset Ω {1, u}).support, Finsupp.single P 1 :=
     (Finsupp.sum_single _).symm.trans (Finset.sum_congr rfl fun P hP => by
       simp [principal_divisor_apply2 hC.finiteSupport2 a0, key P hP])
-  generalize (isBetweenAt_of_affine Ω (u - mapConstant Ω c) + divisorOfFinset Ω {1, u}).support = Z at key e1
+  generalize (principalDivisor Ω (u - mapConstant Ω c) + divisorOfFinset Ω {1, u}).support = Z at key e1
   refine ⟨Z, ⟨a0, ⟨w, e⟩, e1⟩, fun P hP => ⟨(key P hP).1, (key P hP).2, fun b => ?_⟩, ?_⟩
   · have hPEq20 := (s2 P).1
     rw [(key P hP).2, eq_comm, neg_eq_zero] at hPEq20

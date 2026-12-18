@@ -8,7 +8,7 @@ import P.NumberFields.P.ProofStepStatementRegistryPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable)
 
 private theorem top_order_sum_le {σ B : Type} [Fintype σ] [Fintype B]

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 
@@ -51,7 +51,7 @@ theorem eval_specialization_eq_zero {σ L : Type} [Field L] {T : σ → L} (φ :
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [FrobeniusProjectiveFiltration.val_mul52 φ (h2 _) (pow_mem h k), FrobeniusProjectiveFiltration.eval_hom_apply, FrobeniusProjectiveFiltration.valuation_pow2 φ h, FrobeniusProjectiveFiltration.val_aeval6 φ (FrobeniusProjectiveFiltration.var_mem_rational_hull T)]; rfl
 
-theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (p1 : FrobeniusProjectiveFiltration.hMulBound6) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : hErrorNonneg2.IntegerRelationBound) : sourceThreeBounds := by
+theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (p1 : FrobeniusProjectiveFiltration.hMulBound6) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : ThetaAndLieBounds.IntegerRelationBound) : sourceThreeBounds := by
   rintro g M m n ⟨-, ⟨𝒯, ⟨hM, -, c, c', η, c1, c2, -, red, -, hExpansion⟩, -⟩, -, ce, hFinalCondition⟩
   obtain ⟨C, hC⟩ := hSizeBound9 g M c' 𝒯 hExpansion c1
   obtain ⟨e, he⟩ := exists_exponent_dominating_bounds m ce C
@@ -74,13 +74,13 @@ theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (p1 : 
   have hPMem : ∀ i, p.2.2 i ∈ k := fun i => by
     have := mul_mem (inv_mem (mul_mem (pow_mem (natCast_mem k q) X) (natCast_mem k N))) (hKCondition i (Finset.mem_univ i))
     rwa [← mul_assoc (_ ^ X), inv_mul_cancel_left₀ s0] at this
-  have hKAdmissible : hErrorNonneg2.Support2 M k (zilber_pink_main p.2) := ⟨hτ, hKSpec, hz ▸ hPMem _, fun c₁ c => by
+  have hKAdmissible : ThetaAndLieBounds.Support2 M k (zilber_pink_main p.2) := ⟨hτ, hKSpec, hz ▸ hPMem _, fun c₁ c => by
     have := div_mem (hPMem (I.u c)) (hPMem (I.u c₁))
-    rwa [(hr c).1, (hr c₁).1, ratio_const_of_sq_eq, ratio_const_of_sq_eq, div_div_div_cancel_right₀ h0] at this⟩
+    rwa [(hr c).1, (hr c₁).1, valueRatio, valueRatio, div_div_div_cancel_right₀ h0] at this⟩
   have hq : (1 : ℝ) ≤ q := by exact_mod_cast q0
-  have ho : hErrorNonneg2.HasIntegralHeightBound M k (zilber_pink_main p.2) (X + 2 * (X * W)) := by
-    refine ⟨by positivity, (q : ℂ) ^ X * N / bound_of_combined_polynomial_families M (zilber_pink_main p.2) c₀, div_ne_zero s0 h0, fun c => ?_⟩
-    rw [div_mul_eq_mul_div, mul_div_assoc, ← ratio_const_of_sq_eq, ← (hr c).1, mul_assoc]
+  have ho : ThetaAndLieBounds.HasIntegralHeightBound M k (zilber_pink_main p.2) (X + 2 * (X * W)) := by
+    refine ⟨by positivity, (q : ℂ) ^ X * N / thetaConstantAtLevel M (zilber_pink_main p.2) c₀, div_ne_zero s0 h0, fun c => ?_⟩
+    rw [div_mul_eq_mul_div, mul_div_assoc, ← valueRatio, ← (hr c).1, mul_assoc]
     refine ⟨hKCondition _ (Finset.mem_univ _), (hi _).1, fun σ => ?_⟩
     have hValCompSigma : ∀ x ∈ integralClosureSubring T, val ((σ : ℂ →+* ℂ).comp φ) x = σ (val φ x) := fun x hx => by
       rw [FrobeniusProjectiveFiltration.val_of_cleared_denominator _ hx, FrobeniusProjectiveFiltration.val_of_cleared_denominator _ hx]; rfl

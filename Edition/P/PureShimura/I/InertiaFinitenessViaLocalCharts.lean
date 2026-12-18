@@ -30,12 +30,12 @@ theorem consistentBlockSum_eval (k : ∀ a, (κ a : ℂ) = (a : K)) (c : LocalAl
   | C a => rw [eval₂_C, eval₂_C, k]; exact A.consistentBlockSum_kappa c.1 a
   | add _ _ a b => rw [eval₂_add, eval₂_add]; exact a.add b
   | mul_X _ l a => rw [eval₂_mul, eval₂_mul, eval₂_X, eval₂_X]; exact a.mul (A.hasValue_ratio_theta c.1 c.2.1 l)
-theorem left_supplement_of_base (b : W.S j) : ∃ (d : ℕ) (G : MvPolynomial _ (𝓞 K)) (u : W.S j), IsUnit u ∧ (G * W.U j).IsHomogeneous d ∧
+theorem exists_unit_mul_eq_eval_homogeneous (b : W.S j) : ∃ (d : ℕ) (G : MvPolynomial _ (𝓞 K)) (u : W.S j), IsUnit u ∧ (G * W.U j).IsHomogeneous d ∧
     (u * b).1 = eval₂ W.κ (W.f (W.i j)) (G * W.U j) := by
   have n : (N : W.F) ≠ 0 := Nat.cast_ne_zero.2 A.fin.2.2.1.ne'
   have n' := (A.gen j).2.1
   have m : W.h (W.i j) j 1 ∈ (eval₂Hom W.κ (W.f (W.i j))).range := ⟨W.U j, rfl⟩
-  obtain ⟨k, G, e⟩ := (A.S_le_iff (S := mulVec_w_eq_zero _ _ (mul_mem (natCast_mem _ N) m))).2 ⟨⟨fun a => le_awaySubring _ ⟨.C a, eval₂_C _ _ _⟩,
+  obtain ⟨k, G, e⟩ := (A.S_le_iff (S := awaySubring _ _ (mul_mem (natCast_mem _ N) m))).2 ⟨⟨fun a => le_awaySubring _ ⟨.C a, eval₂_C _ _ _⟩,
     fun l => le_awaySubring _ ⟨X l, eval₂_X _ _ _⟩⟩, ⟨1, by rwa [pow_one, mul_comm, inv_mul_cancel_left₀ n]⟩,
     1, by rw [pow_one, mul_inv_cancel_right₀ n']; exact natCast_mem _ N⟩ b.2
   obtain ⟨d, G', g, e'⟩ := exists_homogeneous_eval_eq W.κ (W.f (W.i j)) (i := W.i j) (div_self (A.exists_ev_ne_zero j)) G
@@ -58,7 +58,7 @@ theorem commutant_bound_of_pow_sub (etale_coordinate_ring_properties : EtaleCoor
   obtain ⟨b, hScaledLe, hTagCapacity⟩ := (cast_val_of_dvd _ Unit (fun _ => R) (fun _ => δ.φ) fun _ => intervalProjection2 A etale_coordinate_ring_properties δ).1 () 1 _ pr pr.one_notMem
   obtain ⟨x, y₁, t, u⟩ := (slotDegree _ _ _ _ W _ H N A p v P _ R δ).2.2.2 R (.id R) δ.inducedMap _ (mt mem_span_singleton.2 hScaledLe)
   replace t : W.CoordinateFamily y₁ (flattenMatrix v (x.comp δ.φ)) := t.upper_companion δ.hModLoc.le
-  obtain ⟨d, G, w, hWidthBound, hTwoMulDist, ternaryWeights⟩ := left_supplement_of_base A b
+  obtain ⟨d, G, w, hWidthBound, hTwoMulDist, ternaryWeights⟩ := exists_unit_mul_eq_eval_homogeneous A b
   have hEvalCast : ∀ a, (((x.comp δ.φ).comp (hK6 A _) a : v.V) : ℂ) = (a : K) := fun a => (t _).model_hom_ext_of_projection (A.consistentBlockSum_kappa t.mem_hom_iff_intertwines a)
   generalize (x.comp δ.φ).comp (hK6 A _) = κ at hEvalCast
   have hEvalWB : ∀ y (ε : W.S δ.j →+* v.V) (t : W.CoordinateFamily y (flattenMatrix v ε)), ε (w * b) = eval₂ κ (fun l => ⟨_, (A.selectCoordinateBlock t).2.2.1 l⟩) (G * W.U δ.j) :=
@@ -107,7 +107,7 @@ theorem inertia_of_inputs (etale_coordinate_ring_properties : EtaleCoordinatePro
   obtain ⟨⟨rho, χ, m1, hRhoInvMulRho⟩, -, hOffdiagPart, -⟩ := hTau
   obtain ⟨l₀, hl0Mem⟩ := Finsupp.support_nonempty_iff.2 fun z : χ = 0 => m.mapSub.1.ne' ((m.mapSub.2 χ m1).symm.trans (z ▸ map_zero _))
   obtain ⟨l₀, rfl⟩ := pathValue l₀
-  have u : IsUnit (∏ i ∈ χ.support, (⟨_, rho i⟩ : v.V) ^ χ i) := (v.V.valuation_eq_one_iff _).2 (by simpa [MatrixGroup.AuxiliaryBounds.termModel.degree_le_of_bounded_shear, Finsupp.prod] using hRhoInvMulRho)
+  have u : IsUnit (∏ i ∈ χ.support, (⟨_, rho i⟩ : v.V) ^ χ i) := (v.V.valuation_eq_one_iff _).2 (by simpa [MatrixGroup.AuxiliaryBounds.termModel.generatorMonomial, Finsupp.prod] using hRhoInvMulRho)
   replace u := (isUnit_pow_iff (Finsupp.mem_support_iff.1 hl0Mem)).1 (IsUnit.prod_iff.1 u _ hl0Mem)
   rw [show (⟨_, rho (e l₀)⟩ : v.V) = x (ι (δ.φ (hAtZero3 A _ l₀))) * ⟨_, rho _⟩ from Subtype.ext ((hOffdiagPart _).symm.trans
     ((congrArg constantCoeff (hThetaMul l₀)).symm.trans ((map_mul _ _ _).trans (congrArg₂ (· * ·) (cc _) (hOffdiagPart _)))))] at u

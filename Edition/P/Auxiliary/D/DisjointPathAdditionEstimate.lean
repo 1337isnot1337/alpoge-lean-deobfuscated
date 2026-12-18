@@ -1,7 +1,7 @@
 /- Reading edition
-Combines permutation invariance, logarithmic multiplicity estimates, and approximate
-additivity of path integrals to bound the change in weighted value when adding a disjoint
-adapted path.
+For Local2 disjointly adapted x, x' and HasPlanarSupportWeights, split covers bound
+C.relationValue on x.add x' minus x with weight shift +L*(logBalancedWordCount (I ∪
+I') j - logBalancedWordCount I j) by L*(2/2^j) + K*dyadicScale j*(j+1) + K'/L.
 -/
 
 module
@@ -17,24 +17,24 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PartitionTensorValues
 variable {ρ κ : Type} {E : Finset ℝ} {I I' J : Finset BinaryIndex} {j : ℕ} {L : ℝ}
 
-private theorem shifted_step_perm_eq_iff (Y : CoordIndex BinaryIndex) (g : Equiv.Perm (Fin (2 ^ j))) (ω ω' : CMFieldProperties2 I j) :
-    (g • ω).component2 Y = (g • ω').component2 Y ↔ ω.component2 Y = ω'.component2 Y := by
-  rw [CMFieldProperties2.class_word_smul, CMFieldProperties2.class_word_smul]
+private theorem shifted_step_perm_eq_iff (Y : ConfigPartition BinaryIndex) (g : Equiv.Perm (Fin (2 ^ j))) (ω ω' : BalancedWord I j) :
+    (g • ω).classWord Y = (g • ω').classWord Y ↔ ω.classWord Y = ω'.classWord Y := by
+  rw [BalancedWord.class_word_smul, BalancedWord.class_word_smul]
   exact ⟨fun h => funext fun i => by simpa using congrFun h (g i), fun h => by rw [h]⟩
 
-private theorem product_rel_iff_add_path_rel (h : I ⊆ J) (h' : I' ⊆ J) (hIndexJ : J ⊆ I ∪ I') (hE : ∀ a ∈ E, 0 < a)
-    {x : κ → PartitionPath BinaryIndex} {x' : PartitionPath BinaryIndex} (hx : ∀ i, (x i).Adapted2 I) (hx' : x'.Adapted2 I')
-    (g g' : Equiv.Perm (Fin (2 ^ j))) (q : Option (κ × E)) (a b : CMFieldProperties2 J j) :
-    productPathRelations (pathRelations x I E j) x' I' j q (g • a.upper_companion h, g' • a.upper_companion h') (g • b.upper_companion h, g' • b.upper_companion h') ↔
+private theorem product_rel_iff_add_path_rel (h : I ⊆ J) (h' : I' ⊆ J) (hJSubUnion : J ⊆ I ∪ I') (hE : ∀ a ∈ E, 0 < a)
+    {x : κ → PartitionPath BinaryIndex} {x' : PartitionPath BinaryIndex} (hx : ∀ i, (x i).AdaptedTo I) (hx' : x'.AdaptedTo I')
+    (g g' : Equiv.Perm (Fin (2 ^ j))) (q : Option (κ × E)) (a b : BalancedWord J j) :
+    productPathRelations (pathRelations x I E j) x' I' j q (g • a.restrict h, g' • a.restrict h') (g • b.restrict h, g' • b.restrict h') ↔
       pathRelations (fun i => (x i).add x') J E j q a b := by
   rcases q with _ | ⟨i, t, ht⟩
-  · refine ⟨fun ⟨h1, h2⟩ => CMFieldProperties2.split_injective h h' hIndexJ (Prod.ext ?_ ?_), fun hab => ?_⟩
+  · refine ⟨fun ⟨h1, h2⟩ => BalancedWord.split_injective h h' hJSubUnion (Prod.ext ?_ ?_), fun hab => ?_⟩
     · exact MulAction.injective g h1
     · exact MulAction.injective g' h2
     · rw [show a = b from hab]
   · have h0 := hE t ht
     refine ((shifted_step_perm_eq_iff ..).and (shifted_step_perm_eq_iff ..)).trans
-      ((CMFieldProperties2.shifted_step_inf_eq_iff h h' ((hx i).pos t h0) (hx'.pos t h0) a b).symm.trans ?_)
+      ((BalancedWord.class_word_inf_eq_iff h h' ((hx i).pos t h0) (hx'.pos t h0) a b).symm.trans ?_)
     rw [← show (x i).add x' t = x i t ⊓ x' t from ite_eq_right h0.not_ge]
     rfl
 
@@ -61,7 +61,7 @@ private theorem log_bounds_of_relative_error {k m lo hi A B : ℝ} (hk : 2 ≤ k
 
 private theorem exists_path_integral_add_error (hd : Disjoint I I') {n : ℕ} {e : Fin (n + 1) → ℝ} (he : OrderedLevels E n e) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ j, #(I ∪ I') ≤ j → ∀ x x' : PartitionPath BinaryIndex, Local2 (I ∪ I') E x → Local2 (I ∪ I') E x' →
-      x.Adapted2 I → x'.Adapted2 I' → scaledPathLogCount (x.add x') (I ∪ I') j ≤ scaledPathLogCount x I j + scaledPathLogCount x' I' j ∧
+      x.AdaptedTo I → x'.AdaptedTo I' → scaledPathLogCount (x.add x') (I ∪ I') j ≤ scaledPathLogCount x I j + scaledPathLogCount x' I' j ∧
         scaledPathLogCount x I j + scaledPathLogCount x' I' j ≤ scaledPathLogCount (x.add x') (I ∪ I') j + K * (dyadicScale j * (j + 1)) := by
   obtain ⟨C, hC⟩ := log_image_inf_bounds I I' hd
   refine ⟨e (Fin.last n) * |C| / 2, by have := he.nonneg2 (Fin.last n); positivity, fun j hj x x' hx hx' h h' => ?_⟩
@@ -70,7 +70,7 @@ private theorem exists_path_integral_add_error (hd : Disjoint I I') {n : ℕ} {e
   have hpos (α : Fin n) : 0 < e α.succ := he.zero ▸ he.mono (Fin.succ_pos α)
   have hCAtSucc (α : Fin n) := hC j hj _ _ (h.pos _ (hpos α)) (h'.pos _ (hpos α))
   have hAddEqInf (α : Fin n) : x.add x' (e α.succ) = x (e α.succ) ⊓ x' (e α.succ) := ite_eq_right (hpos α).not_ge
-  have hw : 0 ≤ dyadicScale j / 2 := by have := variance_nonneg2 j; positivity
+  have hw : 0 ≤ dyadicScale j / 2 := by have := dyadicScale_nonneg j; positivity
   have hK : e (Fin.last n) * |C| / 2 * (dyadicScale j * (j + 1)) =
       dyadicScale j / 2 * ∑ α : Fin n, (e α.succ - e α.castSucc) * (|C| * (j + 1)) := by
     rw [← sum_mul, he.sum_gaps_eq_last]
@@ -82,13 +82,13 @@ private theorem exists_path_integral_add_error (hd : Disjoint I I') {n : ℕ} {e
   exact le_abs_self C
 
 theorem exists_disjoint_path_value_error [Fintype ρ] [Fintype κ] (hd : Disjoint I I') {x : κ → PartitionPath BinaryIndex} {x' : PartitionPath BinaryIndex}
-    (hx : ∀ i, Local2 (I ∪ I') E (x i)) (hx' : Local2 (I ∪ I') E x') (h : ∀ i, (x i).Adapted2 I) (h' : x'.Adapted2 I') :
+    (hx : ∀ i, Local2 (I ∪ I') E (x i)) (hx' : Local2 (I ∪ I') E x') (h : ∀ i, (x i).AdaptedTo I) (h' : x'.AdaptedTo I') :
     ∃ K K' : ℝ, ∀ (j : ℕ) (L : ℝ) (C : ValueContext ρ κ E) (β : κ → ℝ), #(I ∪ I') + 1 ≤ j → 0 < L → HasPlanarSupportWeights C.φ j L →
       |(C.relationValue (pathRelations (fun i => (x i).add x') (I ∪ I') E j) fun i => β i - scaledPathLogCount ((x i).add x') (I ∪ I') j) -
         C.relationValue (pathRelations x I E j) fun i => β i - scaledPathLogCount (x i) I j + L * (logBalancedWordCount (I ∪ I') j - logBalancedWordCount I j)| ≤
       L * (2 / 2 ^ j) + K * (dyadicScale j * (j + 1)) + K' / L := by
   classical
-  obtain ⟨n, e, he⟩ := exists_lp_isometry_of_opposite_pairs hx'.2.2.1
+  obtain ⟨n, e, he⟩ := exists_orderedLevels hx'.2.2.1
   obtain ⟨K, hK, hKBound⟩ := exists_path_integral_add_error hd he
   obtain ⟨c, hc⟩ := exists_nearly_uniform_split_cover (subset_union_left (s₁ := I)) subset_union_right hd subset_rfl
   set Y := e (Fin.last n)
@@ -98,15 +98,15 @@ theorem exists_disjoint_path_value_error [Fintype ρ] [Fintype κ] (hd : Disjoin
   have hj' : #(I ∪ I') ≤ j := by omega
   have hCardLeft : #I ≤ j := (card_le_card subset_union_left).trans hj'
   have hCardRight : #I' ≤ j := (card_le_card subset_union_right).trans hj'
-  have := CMFieldProperties2.nonempty_of_card_le2 hj'
-  have := CMFieldProperties2.nonempty_of_card_le2 hCardLeft
-  have := CMFieldProperties2.nonempty_of_card_le2 hCardRight
-  have hw := variance_nonneg2 j
+  have := BalancedWord.nonempty_of_card_le2 hj'
+  have := BalancedWord.nonempty_of_card_le2 hCardLeft
+  have := BalancedWord.nonempty_of_card_le2 hCardRight
+  have hw := dyadicScale_nonneg j
   have hCountInstance := hCount (Classical.arbitrary _) (Classical.arbitrary _)
   have hm0 : 0 < m := (hlo.trans_le hCountInstance.1).trans_le ((card_filter_le ..).trans_eq (by simp))
   have hhi : 0 < hi := hlo.trans_le (hCountInstance.1.trans hCountInstance.2)
   have : Nonempty (Fin m) := ⟨⟨0, hm0⟩⟩
-  have hcard (I : Finset BinaryIndex) [Nonempty (CMFieldProperties2 I j)] : (0 : ℝ) < Fintype.card (CMFieldProperties2 I j) := by
+  have hcard (I : Finset BinaryIndex) [Nonempty (BalancedWord I j)] : (0 : ℝ) < Fintype.card (BalancedWord I j) := by
     exact_mod_cast Fintype.card_pos
   have hk : (2 : ℝ) ≤ 2 ^ j := le_self_pow₀ one_le_two (by omega)
   obtain ⟨hLogLower, hLogUpper⟩ := log_bounds_of_relative_error hk (by exact_mod_cast hm0) (by exact_mod_cast hhi) (hcard _)
@@ -122,10 +122,10 @@ theorem exists_disjoint_path_value_error [Fintype ρ] [Fintype κ] (hd : Disjoin
   have hScaledLogLe : Y * dyadicScale j * Real.log m ≤ Y * c * (dyadicScale j * (j + 1)) :=
     (mul_le_mul_of_nonneg_left hLogMLe (by positivity)).trans_eq (by ring)
   have huniv := mul_le_mul_of_nonneg_right (hC.univ_weight_le he hL) hLogMNonneg
-  have hbase := mul_le_mul_of_nonneg_right (hC.enlarged_size_le_seventh_power he) hLogMNonneg
+  have hbase := mul_le_mul_of_nonneg_right (hC.nontrue_weight_le he) hLogMNonneg
   have hMulLeft := mul_le_mul_of_nonneg_left hLogLower hL.le
   have hMulRight2 := mul_le_mul_of_nonneg_left hLogUpper hL.le
-  have hτ := fun c => product_rel_iff_add_path_rel subset_union_left subset_union_right subset_rfl he.scaled_adjoint_product_nonneg h h' (g c).1 (g c).2
+  have hτ := fun c => product_rel_iff_add_path_rel subset_union_left subset_union_right subset_rfl he.pos_of_mem h h' (g c).1 (g c).2
   have ht' (a b) (hab : productPathRelations (pathRelations x I E j) x' I' j none a b) : a = b := Prod.ext hab.1 hab.2
   have hCountLower := C.value_le_of_multiplicity_lower_bound _ hτ ht' hlo (fun p => by convert (hCount p.1 p.2).1)
     fun i => β i - scaledPathLogCount ((x i).add x') (I ∪ I') j - C.φ.g univ * Real.log m

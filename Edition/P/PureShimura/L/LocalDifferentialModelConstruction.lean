@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimura2.heightSubmodule.Q
 open Matrix Complex Filter Topology PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.H PureShimura2.heightSubmodule.P
 open PureShimura2.L (cayley_param_bijection lie_domain_chart_structure)
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring)
+open PureShimura2.LinearGroup (chartJetDet)
 variable {D : Datum2} {g g' : SquareMatrix D.n ℝ}
 
 theorem map_ofReal_mul8 (g g' : SquareMatrix D.n ℝ) : (g * g').map ofReal = g.map ofReal * g'.map ofReal := Matrix.map_mul (f := ofRealHom)
@@ -82,7 +82,7 @@ theorem exists_local_differential_model (cn : ProjectiveThetaImageInvariance) (h
       fun p => partialDeriv2 p (t (E ^ k * f i))) from Matrix.ext fun i j => Fin.cases rfl (fun p => (r _).2 p) j, ← AlgHom.map_det]
     refine (eq _ _).2 (nb.mono fun v m => (ht _ v).trans (Eq.trans ?_ ((ev v).map_det _).symm))
     have s := wronskian_mul_comp_eq c cayley_param_bijection lie_domain_chart_structure a m.1 (growth_function_comp_automorphism c cayley_param_bijection lie_domain_chart_structure a (E ^ k).2).1 fun i => (f i).2.1
-    have s' : local_constancy_of_analytic_ring c (fun i x => (E ^ k).1 (h *ᵥ x) * (f i).1 (h *ᵥ x)) (c.pt v) = ((ev v).mapMatrix (of fun i =>
+    have s' : chartJetDet c (fun i x => (E ^ k).1 (h *ᵥ x) * (f i).1 (h *ᵥ x)) (c.pt v) = ((ev v).mapMatrix (of fun i =>
         Fin.cons (t (E ^ k * f i)) fun p => partialDeriv2 p (t (E ^ k * f i)))).det := congrArg det (Matrix.ext fun i j =>
       Fin.cases (ht (E ^ k * f i) v).symm (fun p => congrArg₂ (fun F w => fderiv ℂ F w (Pi.single p 1))
         (funext (ht (E ^ k * f i))).symm m.2) j)
@@ -97,9 +97,9 @@ theorem exists_local_differential_model (cn : ProjectiveThetaImageInvariance) (h
     have hFixY0 : (h' * realMatrix g * h) *ᵥ D.y₀ = D.y₀ := by
       rw [← mulVec_mulVec, ← mulVec_mulVec, show realMatrix g *ᵥ h *ᵥ D.y₀ = _ from e, mulVec_mulVec, u', one_mulVec]
     have hAction : ∀ x ∈ D.X, D.idx5 ((h' * realMatrix g * h).map ofReal) x =
-        E.1 (modularAction D g (h *ᵥ x)) * D.idx5 (criterion_of_coordinate_denominators g) (h *ᵥ x) * D.idx5 (h.map ofReal) x := fun x m => by
+        E.1 (modularAction D g (h *ᵥ x)) * D.idx5 (ratMatrixToComplex g) (h *ᵥ x) * D.idx5 (h.map ofReal) x := fun x m => by
       rw [map_ofReal_mul8, map_ofReal_mul8, (spliceComm cn a m).2, (spliceComm cn (hZero5 i) (a.2 x m)).2, hE, realMatrix_map_ofReal2]; rfl
-    rw [show G * h'.map ofReal * criterion_of_coordinate_denominators g * (h.map ofReal * c.B) = G * ((h' * realMatrix g * h).map ofReal * c.B) by
+    rw [show G * h'.map ofReal * ratMatrixToComplex g * (h.map ofReal * c.B) = G * ((h' * realMatrix g * h).map ofReal * c.B) by
       simp only [map_ofReal_mul8, realMatrix_map_ofReal2, Matrix.mul_assoc]]
     generalize h' * realMatrix g * h = s at b hg hFixY0 hAction
     have hBMul : c.B * (G * (s.map ofReal * c.B)) = s.map ofReal * c.B := by
@@ -120,8 +120,8 @@ theorem exists_local_differential_model (cn : ProjectiveThetaImageInvariance) (h
     rw [← c.op.2.2.2.1 hDistLe, hbMem, hg]
     change E.1 (h *ᵥ c.pt v) ^ k * f'.1 (h *ᵥ c.pt v) = T.det ^ k * (E.1 (modularAction D g (h *ᵥ c.pt v)) ^ k * f.1 (modularAction D g (h *ᵥ c.pt v)))
     rw [hff, heightSubmodule.exists_lattice_matrix_factorization, mul_div_assoc', div_eq_iff (pow_ne_zero _ (det_ne_zero_of_equivariant cn i (a.2 _ m.1))),
-      show E.1 (h *ᵥ c.pt v) = T.det * E.1 (modularAction D g (h *ᵥ c.pt v)) * D.idx5 (criterion_of_coordinate_denominators g) (h *ᵥ c.pt v) by
-        linear_combination T.det * E.1 (modularAction D g (h *ᵥ c.pt v)) * D.idx5 (criterion_of_coordinate_denominators g) (h *ᵥ c.pt v) * e1 _ m.1 - E.1 (h *ᵥ c.pt v) * hRes]
+      show E.1 (h *ᵥ c.pt v) = T.det * E.1 (modularAction D g (h *ᵥ c.pt v)) * D.idx5 (ratMatrixToComplex g) (h *ᵥ c.pt v) by
+        linear_combination T.det * E.1 (modularAction D g (h *ᵥ c.pt v)) * D.idx5 (ratMatrixToComplex g) (h *ᵥ c.pt v) * e1 _ m.1 - E.1 (h *ᵥ c.pt v) * hRes]
     ring
 
 end PureShimura2.heightSubmodule.Q

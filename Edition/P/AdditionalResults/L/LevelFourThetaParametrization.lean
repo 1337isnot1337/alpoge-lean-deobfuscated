@@ -56,14 +56,14 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
   have hSubSmul : ∀ B : RatCharSpace (Fin g), (r - 2) • B = r • B - 2 • B := fun B => by
     rw [eq_sub_iff_add_eq, ← add_smul, Nat.sub_add_cancel hr]
   refine ⟨fun a q => ?_, fun i j l => ?_⟩
-  · obtain ⟨b, hStep63, hNormSub3⟩ := hs (r ^ 2 • a)
-    obtain ⟨z, hz⟩ := mem_int_lattice_iff.1 (sq_smul_mem_int_lattice hStep63)
+  · obtain ⟨b, hbTorsion, hNormSub3⟩ := hs (r ^ 2 • a)
+    obtain ⟨z, hz⟩ := mem_int_lattice_iff.1 (sq_smul_mem_int_lattice hbTorsion)
     obtain ⟨i, h1, -⟩ := exists_torsion_rep_mod m0 hz
     obtain ⟨v, -, hVSpec⟩ := twisted_theta_shift_lattice h h1
     have := hVSpec (r ^ 2 • a)
     rw [← hThetaEq, q, Pi.zero_apply, mul_zero] at this
     exact mul_ne_zero (ne_zero3 h _) hNormSub3 this
-  · obtain ⟨b, hStep63, hNormSub3⟩ := hs (hpq2 i - hpq2 j + ∑ s, hpq2 (l s))
+  · obtain ⟨b, hbTorsion, hNormSub3⟩ := hs (hpq2 i - hpq2 j + ∑ s, hpq2 (l s))
     let o : Fin r := ⟨0, by omega⟩
     let γ : Fin r → RatCharSpace (Fin g) := Function.update (fun _ => c) o (hpq2 i - hpq2 j + ∑ s, hpq2 (l s) + b)
     have g1 : ∏ s, θ (γ s) ≠ 0 := Finset.prod_ne_zero_iff.2 fun s _ => by
@@ -81,13 +81,13 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
             rw [show γ o = _ from Function.update_self .., smul_add, smul_add, smul_sub,
               Finset.smul_sum]
             exact add_mem (add_mem (sub_mem (nsmul_torsion_rep_mem m0 i) (nsmul_torsion_rep_mem m0 j))
-              (sum_mem fun s _ => nsmul_torsion_rep_mem m0 _)) (sq_smul_mem_int_lattice hStep63)
+              (sum_mem fun s _ => nsmul_torsion_rep_mem m0 _)) (sq_smul_mem_int_lattice hbTorsion)
           · change r ^ 2 • γ s ∈ _
             rw [show γ s = c from Function.update_of_ne q ..]
             exact sq_smul_mem_int_lattice c1
         · exact smul_neg (r ^ 2) (hpq2 (l s)) ▸ neg_mem (nsmul_torsion_rep_mem m0 _))
       (by
-        convert add_mem hStep63 (nsmul_mem c1 (Finset.univ \ {o}).card) using 1
+        convert add_mem hbTorsion (nsmul_mem c1 (Finset.univ \ {o}).card) using 1
         simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, γ,
           Finset.sum_update_of_mem (Finset.mem_univ o), Finset.sum_const, Finset.sum_neg_distrib,
           Finset.card_univ, Fintype.card_unit]
@@ -118,12 +118,12 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
 
 end
 
-open hBetaLe5
+open PiIExponential
 
 theorem rational_theta_coords_eq_complex (m : ℕ) (a : RatCharSpace (Fin g)) :
-    levelThetaCoord m (fun t => ex t) (fun a => thetaChar Ω (withTensor a)) a = mul_vec_eq_of_cm_fixed_torsion m Ω (withTensor a) := by
+    levelThetaCoord m (fun t => ex t) (fun a => thetaChar Ω (withTensor a)) a = scaledTranslatedThetaChar m Ω (withTensor a) := by
   funext b
-  simp only [levelThetaCoord, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt]
+  simp only [levelThetaCoord, Transcendence.K.scaledTranslatedThetaChar, translateWitt]
   congr 2
   · simp [hyPolar, sym, hpq2, point2, withTensor, dotProduct]
   · ext <;> simp [withTensor, hpq2, point2]
@@ -141,13 +141,13 @@ theorem mem_lattice_iff_exists_shift {a : V (Fin g)} : a ∈ standardLattice2 g 
     obtain ⟨l, rfl⟩ := p
     exact ⟨-l, by ext <;> simp [localShiftPoint]⟩
 
-theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : mul_vec_eq_of_cm_fixed_torsion 4 Ω a = c • mul_vec_eq_of_cm_fixed_torsion 4 Ω a') :
+theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : scaledTranslatedThetaChar 4 Ω a = c • scaledTranslatedThetaChar 4 Ω a') :
     ∃ l, a = a' + localShiftPoint l := by
   have k₁ : ∀ x, translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint x) (thetaChar Ω) ((4 : ℝ) • a) =
       c * translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint x) (thetaChar Ω) ((4 : ℝ) • a') := fun x => by
     obtain ⟨r, hr⟩ := reduce2 (m := 4) x
     obtain ⟨l, hl⟩ := hr 0
-    rw [show hBetaLe5.up (0 : LayeredIndex (Fin g) 4) = 0 from rfl, zero_add, zero_add] at hl
+    rw [show PiIExponential.up (0 : LayeredIndex (Fin g) 4) = 0 from rfl, zero_add, zero_add] at hl
     have e := translate_translate2 1 (point2 r) (localShiftPoint l) (thetaChar Ω)
     rw [h.translate_lattice_thetaChar, translate_smul, show point2 r + localShiftPoint l = (4 : ℝ)⁻¹ • localShiftPoint x by
       rw [hl, latticePoint_add, latticePoint_zsmul, smul_add, Int.cast_natCast, torsionPoint_eq_inv_smul]; simp [smul_smul]] at e
@@ -157,23 +157,23 @@ theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : mul_vec_eq
     simp only [Pi.smul_apply, smul_eq_mul] at e1 e2
     refine mul_left_cancel₀ (ex_ne_zero _) (e1.symm.trans ?_)
     rw [mul_left_comm, ← e2, hScaleEq, mul_left_comm]
-  have k₂ : ∀ x a i, mul_vec_eq_of_cm_fixed_torsion 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) i =
+  have k₂ : ∀ x a i, scaledTranslatedThetaChar 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) i =
       ex (sym (point2 i) ((4 : ℝ)⁻¹ • localShiftPoint x) : ℝ) * ex (-sym (localShiftPoint x) a : ℝ) *
-        translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • hBetaLe5.up i)) (thetaChar Ω) ((4 : ℝ) • a) := fun x a i => by
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, translateWitt, torsionPoint_eq_inv_smul, latticePoint_add, latticePoint_zsmul, ← mul_assoc, ← ex_add, ← ex_add]
+        translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • PiIExponential.up i)) (thetaChar Ω) ((4 : ℝ) • a) := fun x a i => by
+    rw [Transcendence.K.scaledTranslatedThetaChar, translateWitt, translateWitt, torsionPoint_eq_inv_smul, latticePoint_add, latticePoint_zsmul, ← mul_assoc, ← ex_add, ← ex_add]
     congr 2
     · simp only [smul_add, smul_smul, sym_add_left, sym_add_right, sym_smul_left, sym_smul_right]
       push_cast
       ring
     · push_cast
       module
-  have k₃ : ∀ x, ex (sym (localShiftPoint x) a : ℝ) • mul_vec_eq_of_cm_fixed_torsion 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) =
-      (c * ex (sym (localShiftPoint x) a' : ℝ)) • mul_vec_eq_of_cm_fixed_torsion 2 Ω ((2 : ℝ) • a' + (8 : ℝ)⁻¹ • localShiftPoint x) := fun x => by
+  have k₃ : ∀ x, ex (sym (localShiftPoint x) a : ℝ) • scaledTranslatedThetaChar 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) =
+      (c * ex (sym (localShiftPoint x) a' : ℝ)) • scaledTranslatedThetaChar 2 Ω ((2 : ℝ) • a' + (8 : ℝ)⁻¹ • localShiftPoint x) := fun x => by
     have z : ∀ t : ℝ, ex t * ex (-t : ℝ) = 1 := fun t => by rw [← ex_add]; simp [ex_zero]
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, k₂, k₁]
     linear_combination (ex (sym (point2 i) ((4 : ℝ)⁻¹ • localShiftPoint x) : ℝ) * c *
-      translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • hBetaLe5.up i)) (thetaChar Ω) ((4 : ℝ) • a')) *
+      translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • PiIExponential.up i)) (thetaChar Ω) ((4 : ℝ) • a')) *
         (z (sym (localShiftPoint x) a) - z (sym (localShiftPoint x) a'))
   obtain ⟨l, hl⟩ := h.exists_lattice_of_levelTwo_proportional ((eq_inv_smul_iff₀ (ex_ne_zero _)).2 (k₃ 0) |>.trans (smul_smul _ _ _))
   rw [latticePoint_zero, smul_zero, add_zero, add_zero] at hl
@@ -209,17 +209,17 @@ end LevelFourTheta
 
 open LevelFourTheta
 
-theorem level_four_addition_law (h : CellAssignment Ω) : HasBihomogeneousAdditionLaw 2 (mul_vec_eq_of_cm_fixed_torsion 4 Ω) := by
+theorem level_four_addition_law (h : CellAssignment Ω) : HasBihomogeneousAdditionLaw 2 (scaledTranslatedThetaChar 4 Ω) := by
   refine ⟨h.thetaTorsion_ne_zero (by decide) four_ne_zero, fun i i' l => ?_⟩
   obtain ⟨P, p1, p2⟩ := (addition_law_of_theta_relations (complex_theta_system h two_ne_zero) le_rfl two_ne_zero fun a => by
     obtain ⟨b, hb⟩ := Function.ne_iff.1 (h.thetaTorsion_ne_zero even_two two_ne_zero (withTensor ((2 : ℚ)⁻¹ • a)))
     rw [← rational_theta_coords_eq_complex, levelThetaCoord, ← Nat.cast_smul_eq_nsmul ℚ, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero] at hb
     exact ⟨_, TwistedTheta.nsmul_torsion_rep_mem two_ne_zero b, right_ne_zero_of_mul hb⟩).law i i' l
-  have c : ∀ b, Continuous fun a => mul_vec_eq_of_cm_fixed_torsion 4 Ω a b := fun b =>
+  have c : ∀ b, Continuous fun a => scaledTranslatedThetaChar 4 Ω a b := fun b =>
     (h.holomorphic.translateWitt h _).continuous2.comp (continuous_const_smul _)
   refine ⟨P, p1, fun a b => (dense_isRat.prod dense_isRat).induction (P := fun x : V _ × V _ =>
-    MvPolynomial.eval (Sum.elim (mul_vec_eq_of_cm_fixed_torsion 4 Ω x.1) (mul_vec_eq_of_cm_fixed_torsion 4 Ω x.2)) P =
-      mul_vec_eq_of_cm_fixed_torsion 4 Ω (x.1 + x.2) i * mul_vec_eq_of_cm_fixed_torsion 4 Ω (x.1 - x.2) i' * ∏ t, mul_vec_eq_of_cm_fixed_torsion 4 Ω x.2 (l t)) ?_
+    MvPolynomial.eval (Sum.elim (scaledTranslatedThetaChar 4 Ω x.1) (scaledTranslatedThetaChar 4 Ω x.2)) P =
+      scaledTranslatedThetaChar 4 Ω (x.1 + x.2) i * scaledTranslatedThetaChar 4 Ω (x.1 - x.2) i' * ∏ t, scaledTranslatedThetaChar 4 Ω x.2 (l t)) ?_
     (isClosed_eq ((MvPolynomial.continuous_eval P).comp (continuous_pi ?_)) ?_) (a, b)⟩
   · rintro ⟨x, y⟩ ⟨hx, hy⟩
     obtain ⟨x, rfl⟩ := RationalLattice.exists_rational_preimage hx
@@ -237,14 +237,14 @@ theorem level_four_addition_law (h : CellAssignment Ω) : HasBihomogeneousAdditi
 theorem exists_level_four_parametrization (h : CellAssignment Ω) : ∃ Λ, (∀ a, remaining_condition Ω a ∈ Λ ↔ a ∈ standardLattice2 g) ∧
     IsProjectiveTorusParametrization (RingHom.id ℂ) Λ (thetaLevel 4 Ω) := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
-  obtain ⟨K, hAdjPairs, hKAddTwo⟩ := exists_compact_fundamental_domain (n := Fin g)
+  obtain ⟨K, hKCompact, hKCover⟩ := exists_compact_fundamental_domain (n := Fin g)
   have hThetaDiff : ∀ m, Differentiable ℂ (thetaLevel m Ω) := fun m => differentiableOn_univ.1
     (analyticOnNhd_thetaLevel (Ω := fun _ => Ω) (z := fun z => z) isOpen_univ (fun _ _ => differentiableOn_const _)
       differentiableOn_id (fun _ _ => h) m).differentiableOn
   have mem : ∀ a, P a ∈ (standardLattice2 g).map (P : V (Fin g) →+ Fin g → ℂ) ↔ a ∈ standardLattice2 g := fun a =>
     AddSubgroup.mem_map_iff_mem (f := (P : V (Fin g) →+ Fin g → ℂ)) P.injective
   refine ⟨_, fun a => hP ▸ mem a, hThetaDiff 4, fun z => ?_, fun z w => ?_, fun z t c k => ?_,
-    ⟨P '' K, hAdjPairs.image P.continuous, fun z => ?_⟩, fun z _ _ _ => ⟨1, _, (one_smul _ _).symm⟩⟩
+    ⟨P '' K, hKCompact.image P.continuous, fun z => ?_⟩, fun z _ _ _ => ⟨1, _, (one_smul _ _).symm⟩⟩
   · obtain ⟨a, rfl⟩ := P.surjective z
     rw [hP, level_theta_eq_inv_ex_smul h]
     exact smul_ne_zero (inv_ne_zero (ex_ne_zero2 _)) (h.thetaTorsion_ne_zero (by decide) four_ne_zero a)
@@ -273,7 +273,7 @@ theorem exists_level_four_parametrization (h : CellAssignment Ω) : ∃ Λ, (∀
     rw [e2]
     exact funext fun b => congrFun k (D b)
   · obtain ⟨a, rfl⟩ := P.surjective z
-    obtain ⟨x, hx, l, rfl⟩ := hKAddTwo a
+    obtain ⟨x, hx, l, rfl⟩ := hKCover a
     exact ⟨_, ⟨x, hx, rfl⟩, by rw [← map_sub, mem, add_sub_cancel_left]; exact mem_lattice_iff_exists_shift.2 ⟨l, rfl⟩⟩
 
 end ThetaArithmetic.T

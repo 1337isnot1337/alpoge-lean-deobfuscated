@@ -2,6 +2,9 @@
 Combines height estimates for monomial tuples, bounded polynomial relations, and
 preservation of row independence under changes of derivations to establish a reduction
 step.
+Warning: `derivationEvalMatrix` is the matrix of evaluated derivations.
+It states no Ackermann bound. `hRecursiveStep2` packages height-bounded values, not a
+recursive step.
 -/
 
 module
@@ -52,10 +55,10 @@ private lemma evaluated_derivs_linear_combination {F : Type} [Field F] (𝒢 : G
     (P : Matrix κ κ' 𝒢.K)
     (v : κ' → Derivation ℚ 𝒢.K 𝒢.K) (g : ι → 𝒢.K) (hP : ∀ i b, P i b ∈ 𝒢.z.A)
     (hWitness : ∀ b l, v b (g l) ∈ 𝒢.z.A) :
-    𝒢.importedIteratedJumpAckermannBound (fun i => ∑ b, P i b • v b) g = P.map 𝒢.z.val * 𝒢.importedIteratedJumpAckermannBound v g := by
+    𝒢.derivationEvalMatrix (fun i => ∑ b, P i b • v b) g = P.map 𝒢.z.val * 𝒢.derivationEvalMatrix v g := by
   ext i l
   have h : (∑ b, P i b • v b) (g l) = ∑ b, P i b * v b (g l) := by simp
-  simp only [Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply, h]
+  simp only [Germ.derivationEvalMatrix, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply, h]
   exact val_sum_mul _ _ _ (hP i) fun b => hWitness b l
 
 private lemma exists_vector_of_invertible_row_change {ι κ : Type} [Fintype κ] [DecidableEq κ] {x : ι → ℚ}
@@ -327,10 +330,10 @@ private lemma rows_independent_iff_vec_mul_kernel {R : Type} [CommRing R] {κ ι
   simp only [sum_smul_rows_eq_vec_mul]
   exact ⟨fun h g hg => funext (h g hg), fun h g hg => congrFun (h g hg)⟩
 
-private lemma deriv_rows_independent_of_basis_rows (germBasics : GermBasicProperties) (chainRule3 : PerturbationStabilityStatement) (𝒢 : Germ ℚ) {a X L : ℕ} {κ ι : Type}
+private lemma deriv_rows_independent_of_basis_rows (germBasics : GermBasicProperties) (hPerturbationStability : PerturbationStabilityStatement) (𝒢 : Germ ℚ) {a X L : ℕ} {κ ι : Type}
     [Finite κ] (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (f : ι → 𝒢.K) (hR : 𝒢.Admissible4 a X L 2)
-    (hWitness : 𝒢.GridBoundary X L v) (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) (hD : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D f).row) :
-    LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v f).row := by
+    (hWitness : 𝒢.GridBoundary X L v) (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) (hD : LinearIndependent ℚ (𝒢.derivationEvalMatrix 𝒢.D f).row) :
+    LinearIndependent ℚ (𝒢.derivationEvalMatrix v f).row := by
   have := Fintype.ofFinite κ
   classical
   have hWeightApplied := germBasics ℚ 𝒢 a X L
@@ -343,7 +346,7 @@ private lemma deriv_rows_independent_of_basis_rows (germBasics : GermBasicProper
   have hMMem : ∀ b i, M b i ∈ 𝒢.z.A := fun b i => (hWitness.2 b i).1
   have hDA : ∀ i l, 𝒢.D i (f l) ∈ 𝒢.z.A := fun i l =>
     (hWeightApplied.2.2.2.2.2.1 (f l) (𝒢.D i) hR (hf l) (hXSpec.2 i)).1
-  have hrows : 𝒢.importedIteratedJumpAckermannBound v f = M.map 𝒢.z.val * 𝒢.importedIteratedJumpAckermannBound 𝒢.D f := by
+  have hrows : 𝒢.derivationEvalMatrix v f = M.map 𝒢.z.val * 𝒢.derivationEvalMatrix 𝒢.D f := by
     conv_lhs => rw [hVExpand]
     exact evaluated_derivs_linear_combination 𝒢 M 𝒢.D f hMMem hDA
   have hRowsIndep : LinearIndependent 𝒢.K M.row := by
@@ -360,7 +363,7 @@ private lemma deriv_rows_independent_of_basis_rows (germBasics : GermBasicProper
   have hRankEq : M.rank = card κ := by
     rw [Matrix.rank_eq_finrank_span_row]
     exact ((linearIndependent_iff_card_eq_finrank_span).mp hRowsIndep).symm
-  have hrank := (chainRule3 ℚ 𝒢 a X L hR).1 κ (Fin 𝒢.s) M (by simpa using hsa)
+  have hrank := (hPerturbationStability ℚ 𝒢 a X L hR).1 κ (Fin 𝒢.s) M (by simpa using hsa)
     fun b i => hWitness.2 b i
   rw [hRankEq] at hrank
   have hMappedRowIndep : LinearIndependent ℚ (M.map 𝒢.z.val).row := by
@@ -387,7 +390,7 @@ private lemma rows_independent_of_left_mul {κ ι : Type} [Fintype κ] [Decidabl
   exact Matrix.eq_zero_of_vecMul_eq_zero hM (hV _ hg)
 
 theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
-  intro hExtension germBasics chainRule3 hDual2 hAux 𝒢 a a' k X L r J ι β _ _ f v u hk hka hUpEq hReduction hDerivSpec
+  intro hExtension germBasics hPerturbationStability hDual2 hAux 𝒢 a a' k X L r J ι β _ _ f v u hk hka hUpEq hReduction hDerivSpec
   classical
   obtain ⟨derivBasis, hDerivBasis, ⟨hFamily12, hcard⟩, hInv⟩ := hDerivSpec
   have hD := hReduction
@@ -419,9 +422,9 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
   have hVFamily : 𝒢.GridBoundary X L v :=
     ⟨hFamily12.1.comp Sum.inl Sum.inl_injective, fun b i => hFamily12.2 (Sum.inl b) i⟩
   have hrs : r ≤ a' := by simp at hcard; omega
-  have hVRowIndep : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v f).row :=
-    deriv_rows_independent_of_basis_rows germBasics chainRule3 𝒢 v f (hRangeProp L 2 le_rfl (by omega)) hVFamily (fun l => (derivBasis.1.2 l).1) hDerivBasis
-  obtain ⟨I, hIndexSpec, -⟩ := hExtension ℚ ι (Fin r) AbsoluteValue.trivial (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) hfx hVRowIndep
+  have hVRowIndep : LinearIndependent ℚ (𝒢.derivationEvalMatrix v f).row :=
+    deriv_rows_independent_of_basis_rows germBasics hPerturbationStability 𝒢 v f (hRangeProp L 2 le_rfl (by omega)) hVFamily (fun l => (derivBasis.1.2 l).1) hDerivBasis
+  obtain ⟨I, hIndexSpec, -⟩ := hExtension ℚ ι (Fin r) AbsoluteValue.trivial (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) hfx hVRowIndep
   set t : Fin r → 𝒢.K := f ∘ I with ht
   have hInjI : Function.Injective I := by
     intro i j hij
@@ -431,10 +434,10 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
     hDerivProp L _ _ le_rfl (by omega) (derivBasis.1.2 (I i)).1 (hVFamily.2 a)
   have hEvalDetNe : logJacobianDet v t ≠ 0 := by
     let M : Matrix (Fin r) (Fin r) 𝒢.K := Matrix.of fun a i => v a (t i)
-    have hValDet : 𝒢.z.val M.det = (𝒢.importedIteratedJumpAckermannBound v t).det := val_det4 _ M fun a i => (hvt a i).1
-    have hEvalEq : ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I =
-        Matrix.of fun a b => (𝒢.z.val (t b))⁻¹ * 𝒢.importedIteratedJumpAckermannBound v t a b := by
-      ext a b; simp [ratioMinorMatrix, Germ.importedIteratedJumpAckermannBound, div_eq_inv_mul, t]
+    have hValDet : 𝒢.z.val M.det = (𝒢.derivationEvalMatrix v t).det := val_det4 _ M fun a i => (hvt a i).1
+    have hEvalEq : ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I =
+        Matrix.of fun a b => (𝒢.z.val (t b))⁻¹ * 𝒢.derivationEvalMatrix v t a b := by
+      ext a b; simp [ratioMinorMatrix, Germ.derivationEvalMatrix, div_eq_inv_mul, t]
     rw [hEvalEq, det_mul_row] at hIndexSpec
     have hMDetNe : M.det ≠ 0 := fun h0 => by
       rw [h0, val_zero2] at hValDet
@@ -452,10 +455,10 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
   have hPDetNe : P.det ≠ 0 := fun h0 => hMapDetNe (by
     rw [← val_det4 _ P fun i b => (hMatrixSpec i b).1, h0, val_zero2])
   have hLevelRange : ∀ {μ : Type} (g : μ → 𝒢.K) L₀, L ≤ L₀ → L₀ + endpointCutWeight a' 2 ≤ L + endpointCutWeight a' 7 →
-      (∀ l, 𝒢.weightedSimplex X L₀ (g l)) → 𝒢.importedIteratedJumpAckermannBound v' g = P.map 𝒢.z.val * 𝒢.importedIteratedJumpAckermannBound v g := fun g L₀ h1 h2 hg =>
+      (∀ l, 𝒢.weightedSimplex X L₀ (g l)) → 𝒢.derivationEvalMatrix v' g = P.map 𝒢.z.val * 𝒢.derivationEvalMatrix v g := fun g L₀ h1 h2 hg =>
     evaluated_derivs_linear_combination 𝒢 P v g (fun i b => (hMatrixSpec i b).1)
       fun b l => (hDerivProp L₀ _ _ h1 h2 (hg l) fun i => hmono h1 (hVFamily.2 b i)).1
-  have hRowsIndependent3 : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v' f).row := by
+  have hRowsIndependent3 : LinearIndependent ℚ (𝒢.derivationEvalMatrix v' f).row := by
     rw [hLevelRange f L le_rfl (by omega) fun l => (derivBasis.1.2 l).1]
     exact rows_independent_of_left_mul hMapDetNe hVRowIndep
   set K := 2 * (4 * a * k + 1) ^ r with hK

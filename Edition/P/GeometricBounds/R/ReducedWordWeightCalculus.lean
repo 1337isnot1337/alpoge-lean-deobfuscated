@@ -26,23 +26,23 @@ private lemma word_product_reverse (l : List (Fin d)) : wordProduct2 l.reverse =
   rw [wordProduct2, wordProduct2, List.prod_inv_reverse, List.map_map, List.map_reverse]
   simp [Function.comp_def, gen_inv]
 
-private lemma sign_term_antisymm (x y : Option (Fin d)) : exists_power_series_correction y x = -exists_power_series_correction x y := by
-  rcases x with _ | a <;> rcases y with _ | b <;> simp [exists_power_series_correction, ← Int.sign_neg]
+private lemma sign_term_antisymm (x y : Option (Fin d)) : stepSign y x = -stepSign x y := by
+  rcases x with _ | a <;> rcases y with _ | b <;> simp [stepSign, ← Int.sign_neg]
 
 private lemma word_weight_cons (a : Fin d) (l : List (Fin d)) :
-    wordWeight (a :: l) = exists_power_series_correction (some a) l.head? + wordWeight l := by
+    wordWeight (a :: l) = stepSign (some a) l.head? + wordWeight l := by
   cases l with
-  | nil => simp [wordWeight, exists_power_series_correction]
+  | nil => simp [wordWeight, stepSign]
   | cons b t => simp [wordWeight]
 
 private lemma fine_coordinates_append (u v : List (Fin d)) :
-    wordWeight (u ++ v) = wordWeight u + exists_power_series_correction u.getLast? v.head? + wordWeight v := by
+    wordWeight (u ++ v) = wordWeight u + stepSign u.getLast? v.head? + wordWeight v := by
   induction u with
-  | nil => simp [wordWeight, exists_power_series_correction]
+  | nil => simp [wordWeight, stepSign]
   | cons a t ih =>
     rw [List.cons_append, word_weight_cons, ih, word_weight_cons a t]
     cases t with
-    | nil => simp [wordWeight, exists_power_series_correction]
+    | nil => simp [wordWeight, stepSign]
     | cons b s =>
       simp only [List.cons_append, List.head?_cons, List.getLast?_cons_cons]
       ring

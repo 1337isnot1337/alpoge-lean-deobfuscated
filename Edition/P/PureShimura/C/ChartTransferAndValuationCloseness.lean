@@ -15,15 +15,15 @@ variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p :
 open scoped Classical
 variable {s : ℂˣ} {g : T.G} {Φ : IsIntegralAutomorph T} {q : ℕ}
 
-theorem eq_on_invariants_of_eq_coords {S : Type} [CommRing S] [Algebra AlgNumbers S] (a b : T.R →ₐ[AlgNumbers] S) (h : ∀ i, a (m.z i) = b (m.z i)) : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, a f = b f :=
+theorem eq_on_invariants_of_eq_coords {S : Type} [CommRing S] [Algebra AlgNumbers S] (a b : T.R →ₐ[AlgNumbers] S) (h : ∀ i, a (m.z i) = b (m.z i)) : ∀ f ∈ T.fixedPoints m.Γ, a f = b f :=
   fun f s => Algebra.adjoin_le (S := AlgHom.equalizer a b) (Set.range_subset_iff.2 h) ((m.full f).1 s)
-theorem trace_height_bound (x : T.X) (b : encodedChartWitness s g Φ) (l : m.logT A) (hy : ∀ γ ∈ m.Γ, (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ρ (g * γ * g⁻¹) f = f) → γ ∈ A) {k : ℕ}
-    {a a' : Fin k → T.R} {μ : T.R} (hb : ∀ i, a' i ∈ T.perm_apply_eq_of_fixes_torsion A) (e : ∀ γ ∈ m.Γ, ∑ i, a i * T.ρ γ (a' i) = if γ ∈ A then μ else 0)
-    {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) : ∃ t : Fin k → T.R, (∀ i, t i ∈ T.perm_apply_eq_of_fixes_torsion (HasLocalProductExpansion m (traceOrthogonalCenter m Φ))) ∧ Φ μ * f = ∑ i, t i * Φ (a i) := by
+theorem trace_height_bound (x : T.X) (b : encodedChartWitness s g Φ) (l : m.logT A) (hy : ∀ γ ∈ m.Γ, (∀ f ∈ T.fixedPoints A, T.ρ (g * γ * g⁻¹) f = f) → γ ∈ A) {k : ℕ}
+    {a a' : Fin k → T.R} {μ : T.R} (hb : ∀ i, a' i ∈ T.fixedPoints A) (e : ∀ γ ∈ m.Γ, ∑ i, a i * T.ρ γ (a' i) = if γ ∈ A then μ else 0)
+    {f : T.R} (hf : f ∈ T.fixedPoints A) : ∃ t : Fin k → T.R, (∀ i, t i ∈ T.fixedPoints (HasLocalProductExpansion m (traceOrthogonalCenter m Φ))) ∧ Φ μ * f = ∑ i, t i * Φ (a i) := by
   obtain ⟨ι, _, γ, h1, ⟨i₀, h2⟩, h3⟩ := left_common_of_level_four_rigidity (m := m) (H := HasLocalProductExpansion m (traceOrthogonalCenter m Φ)) (fun _ a => a.1) ((T.up A l.op).2.1 _ (conj_mem_open l.op g))
   choose γ' r q using fun i => (reduction_holds T m A l.op).1 T.R (T.ρ (g * γ i * g⁻¹) : T.R →+* T.R) (.id _) _ le_rfl
     (eq_on_invariants_of_eq_coords (T.ρ (g * γ i * g⁻¹) : T.R →ₐ[AlgNumbers] T.R) (.id _ _) fun j => Φ.injective ((rho_conj b _ _).symm.trans ((h1 i).2 _ ⟨j, rfl⟩)))
-  replace q : ∀ i, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ρ (g * γ i * g⁻¹) f = T.ρ (γ' i) f := q
+  replace q : ∀ i, ∀ f ∈ T.fixedPoints A, T.ρ (g * γ i * g⁻¹) f = T.ρ (γ' i) f := q
   have key : ∀ i, ∑ j, T.ρ (γ i) (f * Φ (a' j)) * Φ (a j) = if γ' i ∈ A then Φ μ * f else 0 := fun i => by
     have : ∑ j, T.ρ (γ i) (f * Φ (a' j)) * Φ (a j) = T.ρ (γ i) f * Φ (∑ j, a j * T.ρ (γ' i) (a' j)) := by
       rw [map_sum, Finset.mul_sum]

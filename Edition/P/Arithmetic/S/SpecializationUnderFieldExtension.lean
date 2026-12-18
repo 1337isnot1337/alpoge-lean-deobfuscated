@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularDifferentialSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial ArithmeticCore.V ArithmeticResults.Curves2
 
 namespace CurveSpecializationFromCover
@@ -98,4 +98,4 @@ theorem derive_curve_specialization : CurveSpecializationFromCover := by
     have h₄ := hd u (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ hu)))
     rw [h₄, smul_smul, h₃]
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

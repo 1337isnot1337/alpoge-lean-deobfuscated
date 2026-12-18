@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.TorsionRigidity
 open PureShimura2 Matrix Finset MvPolynomial PureShimuraBounds2.AlgebraicHeight
 open PureShimura2.Top (TriBits)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 open PureShimura2.LT.M (GaloisTraceDual Q map_eq_of_agree_on_field map_aeval_int21)
 variable {F G : Sc} {R m n : ℕ} {σ τ υ ι A A' : Type} [CommRing A] [CommRing A']
 theorem poly_bound_map (f : A →+* A') {P : MvPolynomial σ A} (h : productCoeff R P) : productCoeff R (map f P) :=
@@ -22,13 +22,13 @@ theorem productCoeff_of_map_injective (f : A →+* A') (i : Function.Injective f
   ⟨(sup_mono (support_map_of_injective P i).ge).trans h.1, fun w => bound_of_injective_map f i (coeff_map f P w ▸ h.2 w)⟩
 def adjointProjector (R : ℕ) (M : Matrix τ υ (MvPolynomial σ A)) : Prop := ∀ i j, productCoeff R (M i j)
 theorem bounded_map_automorph (s : IsIntegralAutomorph) {M : Matrix τ υ ℂ} (h : Condition R M) : Condition R (M.map s) := fun i j => height_bound_map s.toRingHom (h i j)
-theorem matrix_bound_diagonal [DecidableEq ι] (b : ContainsSpecialLinear2 R) {v : ι → A} (h : IsIrreducibleClosed R v) : Condition R (diagonal v) := fun i j => by
+theorem matrix_bound_diagonal [DecidableEq ι] (b : ScaleAtLeast65536 R) {v : ι → A} (h : IsIrreducibleClosed R v) : Condition R (diagonal v) := fun i j => by
   rw [diagonal_apply]; split_ifs; exacts [h i, bounded_zero3 (b2 b)]
-theorem height_bound_imaginary_unit (b : ContainsSpecialLinear2 R) : flagWeightsSatisfy R Complex.I := ⟨Polynomial.X ^ 2 + Polynomial.C 1, Polynomial.X_pow_add_C_ne_zero two_pos 1,
+theorem height_bound_imaginary_unit (b : ScaleAtLeast65536 R) : flagWeightsSatisfy R Complex.I := ⟨Polynomial.X ^ 2 + Polynomial.C 1, Polynomial.X_pow_add_C_ne_zero two_pos 1,
   Polynomial.natDegree_X_pow_add_C.trans_le (b2 b), fun i => le_trans (by
     rw [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C]; split_ifs <;> norm_num) (Int.ofNat_le.2 (b2 b (k := 2))), by simp⟩
 theorem and_of_imp_of_right {A B : Prop} (f : B → A) (b : B) : A ∧ B := ⟨f b, b⟩
-variable (g₀ : GroundRelation F) (b₀ : ContainsSpecialLinear2 R)
+variable (g₀ : MonotoneWithAckermannLowerBound F) (b₀ : ScaleAtLeast65536 R)
 include g₀ b₀
 theorem mul_le_growth {a c : ℕ} (p : a ≤ R) (q : c ≤ R) : a * c ≤ F R := (Setup6.segmentProfile b₀ (j := 0) p q).trans (ack_le_ground g₀ R)
 theorem poly_matrix_bound_mul [Fintype σ] [Fintype ι] (c : Fintype.card ι ≤ R) (d : Fintype.card σ ≤ R) {M : Matrix τ ι (MvPolynomial σ A)}
@@ -41,7 +41,7 @@ theorem weight_zpow {x : ℂ} (h : flagWeightsSatisfy R x) {k : ℤ} (l : |k| �
   rcases k.natAbs_eq with e | e
   · rwa [e, zpow_natCast]
   · rw [e, _root_.zpow_neg, zpow_natCast]; exact bounded_inv p
-variable (ln : GaloisAnnihilatorHeightBound F)
+variable (ln : BoundedLinearSystemSolutions F)
 include ln
 theorem huSpec3 [Fintype σ] (c : Fintype.card σ ≤ R) {M : Matrix τ σ ℂ} {x : σ → ℂ} (s : Condition R M) (v : IsIrreducibleClosed R (M *ᵥ x))
     (i : ∀ y, M *ᵥ y = 0 → y = 0) : IsIrreducibleClosed (F R) x := by
@@ -152,7 +152,7 @@ theorem exists_bounded_polynomial_transfer (hBlock2 : Condition R γ) (cd : K.d 
   rw [show (polyMatrix.map (MvPolynomial.aeval fun i => y i.1 i.2)).map θ = polyMatrix.map (MvPolynomial.aeval fun i => y.map θ i.1 i.2) from
     Matrix.ext fun p q => map_aeval_int21 θ _ (polyMatrix p q)]
 omit g₀ b₀ ci f cm sβ
-theorem reindexRat (h : DominatesIterates F G) (ln : GaloisAnnihilatorHeightBound F) : BoundedDescendedSections G := by
+theorem reindexRat (h : DominatesIterates F G) (ln : BoundedLinearSystemSolutions F) : BoundedDescendedSections G := by
   have g := h.1
   refine ⟨fun D J E ι _ _ _ _ _ ρ z R U t ⟨⟨b, s, _⟩, _, _, ci, hRepr⟩ a i k => ?_, fun _ _ _ ι _ _ _ _ _ _ m β _ _ _ _ _ M R X c b ci cm sβ s e => ?_⟩
   · have hRMem : Condition R (LieFrameReduction.totalVariationDistance U) := matrix_bound_diagonal b fun p => by

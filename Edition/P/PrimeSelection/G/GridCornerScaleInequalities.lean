@@ -1,13 +1,13 @@
 /- Reading edition
-Derives eight numerical relations among the grid corner parameters from the scale
-hypotheses, including lower bounds on strip width and an upper bound involving σ³.
+The strip scale hypotheses give eight numerical estimates. They include a lower
+bound for the width and an upper bound involving σ³.
 -/
 
 import P.PrimeSelection.U.UniformLengthBoundAssembly
 
 namespace ArithmeticCore.PrimeBounds
 
-private theorem grid_corner_numeric_bounds (b n : ℕ) (a e σ : ℝ) (hb' : (1 : ℝ) ≤ b) (hn' : (1 : ℝ) ≤ n)
+private theorem scaled_strip_numeric_bounds (b n : ℕ) (a e σ : ℝ) (hb' : (1 : ℝ) ≤ b) (hn' : (1 : ℝ) ≤ n)
     (he0 : 0 < e) (he : e ≤ 1 / 4) (ha : 3 ≤ a) (hσ : 320 * (b : ℝ) ^ 3 * n * a / e ^ 2 ≤ σ) :
     80 * b ≤ e / (2 * b) * (e / (2 * b) / (n * a) * σ) ∧
     8 * (e / (2 * b) * (e / (2 * b) / (n * a) * σ)) ≤ e / (2 * b) / (n * a) * σ ∧
@@ -51,10 +51,10 @@ private theorem grid_corner_numeric_bounds (b n : ℕ) (a e σ : ℝ) (hb' : (1 
     have hDeltaLeSigma : Δ ≤ σ := by linarith
     nlinarith [mul_le_mul_of_nonneg_left hσ1 (sq_nonneg σ), mul_le_mul_of_nonneg_left hσ1 hSigmaPos.le]
 
-theorem scaleInequalities : cornerScaleBounds := by
+theorem scaleInequalities : scaledStripInequalities := by
   intro b n a e σ P hS hP
   subst hP
   obtain ⟨hb, hn, ⟨he0, he⟩, ⟨ha, -⟩, hσ⟩ := hS
-  exact grid_corner_numeric_bounds b n a e σ (by exact_mod_cast hb) (by exact_mod_cast hn) he0 he ha hσ
+  exact scaled_strip_numeric_bounds b n a e σ (by exact_mod_cast hb) (by exact_mod_cast hn) he0 he ha hσ
 
 end ArithmeticCore.PrimeBounds

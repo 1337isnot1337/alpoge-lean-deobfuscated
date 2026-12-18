@@ -22,14 +22,14 @@ theorem subfield_param_main (hRationalBasis : UniformPoints2.S.boundedRationalTr
   refine ratios_of_generated_extension sub (fun L _ _ ξ hGenericPoint top W gt => ?_) ξ hGenericPoint W le gt
   let _ : Algebra Qbar L := ((algebraMap K L).comp (algebraMap Qbar K)).toAlgebra
   have : IsScalarTower Qbar K L := .of_algebraMap_eq' rfl
-  obtain ⟨d, hd, V, τ, p₀, k, hV, hτ, rfl, H⟩ := normalize_with_positions (κ := κ) hPolynomialClosure hEquivalenceExtension hT hGenericPoint hMinimalRelationDegree hRationalBasis va c top gt
+  obtain ⟨d, hd, V, τ, p₀, k, hV, hτ, rfl, H⟩ := exists_bounded_parametrization_of_general_type (κ := κ) hPolynomialClosure hEquivalenceExtension hT hGenericPoint hMinimalRelationDegree hRationalBasis va c top gt
   have b : Control 7 12 s (ackIterate 7 12 s) := le_rfl
   have hLinearS : Control 7 (100 ^ 4) s (ackIterate 7 12 s) := b.mono
   have hLinearU : Control 7 (100 ^ 4) s (C (U 27 (ackIterate 7 12 s))) := (Control.map_mem2 (c1 _) (Control.map_mem2 (UniformPoints2.EffectiveAlgebraicCharts.W.uniform_bound_le_ack_iterate 27 _) b)).mono
   have hLinearTwo : Control 7 (100 ^ 4) s 2 := Control.mono (j := 1) .discriminant_estimates_le_bound
   obtain ⟨q, m, z, ir⟩ := exists_irreducible_component (S := {p | Sum.elim κ p ∈ {z | ImportedFramework.Condition (U 27 (ackIterate 7 12 s)) (Sum.elim κ p₀) z}}) (p := p₀) fun _ _ => Iff.rfl
   obtain ⟨p, s1, s2, hSpec⟩ := c2 (U 27 (ackIterate 7 12 s)) K ι _ {z | ImportedFramework.Condition (U 27 (ackIterate 7 12 s)) (Sum.elim κ p₀) z} κ (k.trans (ImportedFramework.le_U _ _)) (fun _ _ a b => ImportedFramework.Condition.trans b a) q m
-  obtain ⟨T', -, t⟩ := UniformPoints2.ScaledLocalCharts.S.admissible_of_choice (k := K) τ (tagInput V ξ) hτ
+  obtain ⟨T', -, t⟩ := UniformPoints2.ScaledLocalCharts.S.exists_equations_for_ratio_vanishing (k := K) τ (tagInput V ξ) hτ
   have e := hSubfieldConstancy K L _ V (Fin d) (tagInput V ξ) (fun o l => .inl (o, l)) (UniformPoints2.ScaledLocalCharts.S.gen K _ τ) _ (top ▸ fg_adjoin_of_finite (finite_range ξ) : (⊤ : IntermediateField K L).FG) ir
     (fun p' a b => (t p' b).1 fun A r => a A (m.1.2 fun x y => (t x (H x y).1.1).2 (H x y).2 A r)) p₀ ⟨z, (H p₀ fun _ _ => Iff.rfl).1⟩ p ⟨fun A r => s2 r, (H p s1).1⟩ gt
   obtain ⟨a, a1, a2, a3⟩ := fin V hd (fun l r => (hV l r).trans hLinearS) ξ (fun o l => p (.inl (o, l))) (H p s1).1.1 (Φ := UniformPoints2.Y.BoundedAlgebraicOver (ackIterate 7 (100 ^ 4) s) κ)

@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem expansion_weighted_stage_reduction : weightedDegreeLowerBoundReduction := by
@@ -38,7 +38,7 @@ theorem expansion_weighted_stage_reduction : weightedDegreeLowerBoundReduction :
       _ ≤ K.Q ^ 59 := hK.hundred_mul_pow_le_pow_nat (show 10 <        59 by norm_num)
   have hSecond := (hSecondConseq K hK a.F _ _ _ y y _ _ 10 10 (K.Q ^ 10) (K.Q ^ 10) hStageBound hrp hrp le_rfl le_rfl
     hc).2.2.1
-  have hX : norm2 y.center2 ≤ N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50 := by
+  have hX : norm2 y.centerByFirstMoment ≤ N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50 := by
     have hw := ((hInitialConsequence K dep τ hK hS).weighted_bound_le N s t hst).1
     have := (abs_le.1 hSecond).2
     linarith
@@ -57,7 +57,7 @@ theorem expansion_weighted_stage_reduction : weightedDegreeLowerBoundReduction :
     calc K.J = K.J * 1 := (mul_one _).symm
       _ ≤ K.J * ((N : ℝ) * K.lam) := mul_le_mul_of_nonneg_left h1 hJPos.le
       _ = (N : ℝ) * K.J * K.lam := by ring
-  have a1 : K.invLogPow 10 * K.J * norm2 y.center2 ≤
+  have a1 : K.invLogPow 10 * K.J * norm2 y.centerByFirstMoment ≤
       K.invLogPow 10 * K.J * (N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50) :=
     mul_le_mul_of_nonneg_left hX (mul_nonneg hErr10Pos.le hJPos.le)
   have a2 : K.invLogPow 10 * K.J * (N * K.invLogPow 50) ≤ K.invLogPow 10 * ((N : ℝ) * K.J * K.lam) :=

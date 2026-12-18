@@ -33,7 +33,7 @@ theorem family_of_sup_compatible (l : W.S j ≤ S) (e : S' = S ⊔ W.S j') {ε :
   have n := A.generator_action_ne_zero (j' := j') absoluteHeight_self (A.exists_ev_ne_zero j)
   obtain rfl := e.trans (A.sup_baseChart_eq_away l j')
   obtain ⟨k, u⟩ := a.2
-  let h : mulVec_w_eq_zero S _ m := ⟨_, le_awaySubring m m⟩
+  let h : awaySubring S _ m := ⟨_, le_awaySubring m m⟩
   have z := pow_ne_zero k ((IsUnit.of_mul_eq_one (a := h) ⟨_, inv_mem_awaySubring m⟩ (Subtype.ext (mul_inv_cancel₀ n))).map ε).ne_zero
   have := A.isBetweenAt_of_affine (t (h ^ k * a) u) ((t h m).pow k) z
   rwa [map_mul, map_pow, mul_div_cancel_left₀ _ z, show (h ^ k * a).1 / h.1 ^ k = a from mul_div_cancel_left₀ _ (pow_ne_zero k n)] at this
@@ -65,7 +65,7 @@ variable (P : W.GoodPrimeData N v)
 include P
 theorem co (sat : ChartAdmissibilityStatement) (h : Has2 a δ ι) {f} (c : ThetaRatioCoordinates a i f) (l) : ι (δ.φ (hAtZero3 A _ l)) = ι (δ.φ (hAtZero3 A _ i)) * f l :=
   ((((sat _ _ _ _ W _ H N A p v P M R δ a ι h).2.2.1 _ fun _ => rfl).2 i f c l).symm.trans (mul_comm _ _))
-theorem normalize_with_positions (torsion_bound_of_projection_inputs : UniversalLiftExists) (hFlatRep : GramDeterminantAndGenerationBounds) (fb : RelativeScaledBasisBound) (mk : chartAlgebraExistence) (hAuxInput15 : chartMorphismUniqueness) (h : Has2 a δ ι) (h' : Has2 b δ' ι') (m : δ₁.IsTransition δ 1 η) (c : IsCompatibleRestriction δ₁ δ' η')
+theorem exists_common_chart_over_level2 (torsion_bound_of_projection_inputs : UniversalLiftExists) (hFlatRep : GramDeterminantAndGenerationBounds) (fb : RelativeScaledBasisBound) (mk : chartAlgebraExistence) (hAuxInput15 : chartMorphismUniqueness) (h : Has2 a δ ι) (h' : Has2 b δ' ι') (m : δ₁.IsTransition δ 1 η) (c : IsCompatibleRestriction δ₁ δ' η')
     {γ} (g : γ ∈ D.level2 3) {x} (t : δ₁.FieldInequalityAt x y) (t' : δ'.FieldInequalityAt (x.comp η') (act2 γ y)) {ι₁ : Q →+* Q'} (cp : tailComplementSum p ι₁) (hPrime24 : fiberTranslationCentralizer p B)
     {ζ : Q' →+* B} {ξ baseHom2} (z : (ζ.comp ι₁).comp η = RingHom.comp ξ ι) (z' : (ζ.comp ι₁).comp η' = RingHom.comp baseHom2 ι') :
     ∃ (c : GaussianRayAgreement v C s M) (e : Q' ≃+* c.R) (δ₂ : W.GaussianFiltrationData v M Q), Has2 c δ₂ (e.toRingHom.comp ι₁) ∧ δ₂.FieldInequalityAt x y ∧ ∃ θ θ' k k', Over c a θ k 1 ∧
@@ -87,7 +87,7 @@ theorem exists_common_chart_over (torsion_bound_of_projection_inputs : Universal
       RingHom.comp ζ' θ = ξ ∧ RingHom.comp ζ' θ' = baseHom2 := by
   obtain ⟨⟨Q', _, ι₁, cp⟩, k⟩ := torsion_bound_of_projection_inputs p _ Q _ Fact.out δ₁.inducedMap
   obtain ⟨ζ, rfl, -⟩ := (k Q' ι₁ cp).2.2.2.2.1 B ζ hPrime24
-  obtain ⟨c, e, δ₂, h₂, -, θ, θ', k, k', o, o', q⟩ := normalize_with_positions A P torsion_bound_of_projection_inputs hFlatRep fb mk hAuxInput15 h h' m c (one_mem _) t ((arithmeticAction_one_apply y).symm ▸ t') cp hPrime24 z z'
+  obtain ⟨c, e, δ₂, h₂, -, θ, θ', k, k', o, o', q⟩ := exists_common_chart_over_level2 A P torsion_bound_of_projection_inputs hFlatRep fb mk hAuxInput15 h h' m c (one_mem _) t ((arithmeticAction_one_apply y).symm ▸ t') cp hPrime24 z z'
   exact ⟨c, ⟨Q, _, δ₂, _, h₂⟩, θ, θ', k, k', _, o, cast_one2 ▸ o', q⟩
 theorem exists_amalgamated_chart (fb : RelativeScaledBasisBound) (sat : ChartAdmissibilityStatement) (h : Has2 a δ ι) (h' : Has2 b δ' ι') {f f'} (c : ThetaRatioCoordinates a i f) (c' : ThetaRatioCoordinates b i' f') (hPrime24 : fiberTranslationCentralizer p B)
     (hQuotDomain : IsDomain (B ⧸ span {(p : B)})) {ξ : a.R →+* B} {baseHom2 : b.R →+* B} (e : ∀ l l', ξ (f l) * baseHom2 (f' l') = ξ (f l') * baseHom2 (f' l)) :
@@ -138,7 +138,7 @@ theorem exists_avoiding_lift_maximal (shiftDerivation : existsWeightZeroQuotient
     (congrArg (flattenMatrix v (x.comp ι₁)) (e.trans (congrArg δ₁.lam (Subtype.ext (A.action_one_apply2 u.1) : _ = u)))) ▸ t ⟨u, k⟩
   have c : IsCompatibleRestriction δ₁ δ' η' := ⟨le_sup_right.trans hInjective32.ge, c⟩
   obtain ⟨γ, g, rfl⟩ := (((pt _ _ _ _ W _ H N A δ'.j).2.1 _).2 y y' (down2 c t)).1 (t'.upper_companion δ'.hModLoc.le)
-  obtain ⟨d, e, δ₂, h₂, t₂, θ, θ', k, k', o, o', q, q'⟩ := normalize_with_positions A P torsion_bound_of_projection_inputs hFlatRep fb mk hAuxInput15 h h' m c g t t' h₁.cp hPrime24 z z'
+  obtain ⟨d, e, δ₂, h₂, t₂, θ, θ', k, k', o, o', q, q'⟩ := exists_common_chart_over_level2 A P torsion_bound_of_projection_inputs hFlatRep fb mk hAuxInput15 h h' m c g t t' h₁.cp hPrime24 z z'
   exact ⟨γ, g, d, ⟨Q, _, δ₂, _, h₂⟩, θ, θ', k, k', _, o, o', q, q', x.comp e.symm.toRingHom, y, _, (h₂.on _ _ _).2 ⟨by rwa [hIdem4], rfl⟩,
     fun r c0 => hx _ fun i => derivation_vanishes_of_ground_relation shiftDerivation torsion_bound_of_projection_inputs hp δ₂.inducedMap h₂.cp (pairsIntegrally_of_has h₂) e.symm.toRingHom c₁.torsion_bound_of_projection_inputs c0 _⟩
 omit A P

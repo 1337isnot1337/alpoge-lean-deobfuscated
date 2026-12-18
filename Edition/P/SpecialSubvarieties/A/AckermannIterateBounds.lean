@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.LevelChoiceProof
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
-open PureShimuraBounds2 (GroundRelation flagWeightsSatisfy isBoundedDatum ContainsSpecialLinear2 A)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum ScaleAtLeast65536 A)
 open GrowthBounds (E)
 section
 variable {F : ℕ → ℕ} {x i j a b : ℕ}
@@ -21,14 +21,14 @@ theorem ack_add_le (m n k : ℕ) : ack m (n + k) ≤ ack (m + k) n := by
   induction k generalizing m with
   | zero => exact le_rfl
   | succ k ih => exact (ack_succ_right_le_ack_succ_left m (n + k)).trans ((ih (m + 1)).trans_eq (by rw [Nat.add_right_comm]; rfl))
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem L.normExponent (h : L F x i a) (l : i ≤ j := by norm_num) : L F x j a := le_trans h (iterate_mono_count g l x)
 theorem L.up (h : L F x i a) : L F x (i + 1) (F a) := apply_le_iterate_succ5 g h
 theorem L.level_succ (h : L F x i a) : L F x (i + 1) (A 1 a) := ((ackIterate_mono (by norm_num) a).trans (g.le a)).trans (h.up g)
 theorem L.intStep (h : L F x i a) (h' : L F x j b) {c : ℕ} (l : ∀ y, a ≤ y → b ≤ y → c ≤ (y + 3) ^ (y + 3)) : L F x (max i j + 1) c :=
   (l _ (h.normExponent g (le_max_left i j)) (h'.normExponent g (le_max_right i j))).trans
-    (((PureShimuraBounds2.N.exists_power_series_correction _).trans (PureShimuraBounds2.N.hundred_le_lam _)).trans (L.level_succ g (le_refl (F^[max i j] x))))
+    (((PureShimuraBounds2.N.add_three_pow_self_le_two_pow_two_pow _).trans (PureShimuraBounds2.N.hundred_le_lam _)).trans (L.level_succ g (le_refl (F^[max i j] x))))
 theorem L.level_pow (h : L F x i a) (h' : L F x j b) : L F x (max i j + 1) (a ^ b) := h.intStep g h' fun y u v =>
   (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
 theorem L.segmentProfile (h : L F x i a) (h' : L F x j b) : L F x (max i j + 1) (a * b) := h.intStep g h' fun y u v =>
@@ -36,15 +36,15 @@ theorem L.segmentProfile (h : L F x i a) (h' : L F x j b) : L F x (max i j + 1) 
 theorem L.ad (h : L F x i a) (h' : L F x j b) : L F x (max i j + 1) (a + b) := h.intStep g h' fun y u v =>
   le_trans (by nlinarith) (Nat.pow_le_pow_right (n := y + 3) (i := 2) (by omega) (by omega))
 theorem L.analytic_inputs (h : L F x i a) : L F x (max i i + 1) a.factorial := le_trans (Nat.factorial_le_pow a) (h.level_pow g h)
-theorem fin (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) (hxLarge : ContainsSpecialLinear2 x) (i : ℕ) : F^[i] x ≤ ack 24 (x + i) := by
+theorem fin (hF : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) (hxLarge : ScaleAtLeast65536 x) (i : ℕ) : F^[i] x ≤ ack 24 (x + i) := by
   induction i with
   | zero => exact (lt_ack_right 24 x).le
   | succ i ih =>
     have e : ack 24 (x + (i + 1)) = ack 23 (ack 24 (x + i)) := ack_succ_succ 23 _
     rw [Function.iterate_succ_apply', e]
     exact (g.mono ih).trans (hF _ (le_trans hxLarge ((Nat.le_add_right x i).trans (lt_ack_right 24 _).le)))
-theorem discriminant_estimates_le_bound (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) {s g₀ r R M R₂ δ : ℕ} (hR : R = F (s + 65536)) (l : g₀ + r ≤ R)
-    (hM : M = (E 9 (g₀ + 65536) + F R).factorial) (bM : ContainsSpecialLinear2 M) (h₂ : R₂ = E 95 M + R) (hb : b ≤ (r * r + 1) * M ^ (g₀ + g₀) * F R₂) :
+theorem nested_A_one_le_ack_26 (hF : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) {s g₀ r R M R₂ δ : ℕ} (hR : R = F (s + 65536)) (l : g₀ + r ≤ R)
+    (hM : M = (E 9 (g₀ + 65536) + F R).factorial) (bM : ScaleAtLeast65536 M) (h₂ : R₂ = E 95 M + R) (hb : b ≤ (r * r + 1) * M ^ (g₀ + g₀) * F R₂) :
     A 1 (F (A 1 (F (F (A 1 (δ + F (R + M)) + R₂) + R₂) + (b + 65536)) + R₂) + F (R + M)) ≤ ack 26 (δ + s + 1) := by
   have t : δ + s + 65536 + 19 ≤ ack 26 (δ + s) := by
     refine le_trans ?_ (ack_add_le 3 (δ + s) 23)
@@ -95,7 +95,7 @@ theorem card_coords_le (g r M : ℕ) : Fintype.card (MixedShimura2.PreservesUppe
   exact Nat.mul_le_mul (Nat.succ_le_succ ((Fintype.card_subtype_le _).trans (by simp))) (by simp)
 
 theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fun lm hReductionAux map_infinitesimal_action sat hSatAux F S g1 hF nm emb grp hHeights all n D μ₀ Γ s h₀ h₁ h₂ => by
-  have hFGrowth : GroundRelation F := g1.toGroundRelation
+  have hFGrowth : MonotoneWithAckermannLowerBound F := g1.toMonotoneWithAckermannLowerBound
   have lt := lt_growth_self hFGrowth
   obtain ⟨g, r, B, 𝔲, e, s1⟩ := emb n D μ₀ h₀ (s + 65536) (Nat.le_add_left _ _) (small_mono28 h₁ (Nat.le_add_right _ _))
   have hShiftLeF := (lt (s + 65536)).le
@@ -106,7 +106,7 @@ theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fu
   have lR := (lt R).le
   have m0 := (lv 9 le_rfl).1
   have hThreeDvdM : 3 ∣ M := (Nat.dvd_factorial (by norm_num) (by omega)).trans hM.symm.dvd
-  have bM : ContainsSpecialLinear2 M := le_trans (show 65536 ≤ E 9 (g + 65536) + F R by omega) ((Nat.self_le_factorial _).trans_eq hM.symm)
+  have bM : ScaleAtLeast65536 M := le_trans (show 65536 ≤ E 9 (g + 65536) + F R by omega) ((Nat.self_le_factorial _).trans_eq hM.symm)
   obtain ⟨Λ, gp, hLambdaSpec⟩ := grp n D μ₀ h₀ g r B 𝔲 e R s1 M m0
     ((Nat.factorial_dvd_factorial (Nat.le_add_left _ _)).trans hM.symm.dvd)
   obtain ⟨R₂, h2⟩ : ∃ R₂, R₂ = E 95 M + R := ⟨_, rfl⟩
@@ -124,7 +124,7 @@ theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fu
     (all g r M R₂ B (lv 9 le_rfl) ⟨by omega, s2.2.1⟩ s2.2.2.1)
   refine pow_bound_le_counting_bound (hSatAux n D μ₀ h₀ Λ Γ _ _ ((Nat.le_add_left _ _).trans (hShiftLeF.trans r1)) (small_mono28 s1.1 r1) hLambdaSpec (index_mono h₂ (by omega))
     (fun _ _ l => normExponent (ack_mono_right 6 (Nat.add_le_add_right (normExponent (normExponent l)) _)))
-    (sat n D μ₀ h₀ Λ _ gp.1 k)) fun δ => discriminant_estimates_le_bound hFGrowth hF hR.symm s1.2.1 hM bM h2 ?_
+    (sat n D μ₀ h₀ Λ _ gp.1 k)) fun δ => nested_A_one_le_ack_26 hFGrowth hF hR.symm s1.2.1 hM bM h2 ?_
   rw [Fintype.card_prod, Fintype.card_fin]
   exact Nat.mul_le_mul (card_coords_le _ _ _) (nm.nm _ M R₂ s2.2.2.1.1 ⟨m0, hThreeDvdM, hMLeRNext⟩).r
 end ShimuraComponentBounds.LevelChoiceProof

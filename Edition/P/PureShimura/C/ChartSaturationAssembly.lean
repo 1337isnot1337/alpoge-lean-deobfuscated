@@ -8,9 +8,9 @@ import P.PureShimura.A.AdelicUnitGroupMembership
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 
 theorem chart_saturation_assembled (output : boundedFiberWitnesses) (auxInput5 : ThetaTruncationEstimates) (hPt : ChartSectionDensityFacts) (el : liftingProperty) (eps : EtaleDiagonalIdempotent) (frobeniusLift_package_of_inputs : frobeniusLiftsExist) (chart_frobenius_lift_theorem : FrobeniusStructureExistence) (nb : RepSubgroupConjAndIndex) (span : ModPSpanWitness) (inc : GroupMembershipDescent)
     (estimates_of_frobenius_lift : SubmonoidGenerationCriterion) (conclusion_of_hypotheses : AdmissibleSetClosure) (graded_forms_assembly : AdmissibleEigenvectorWitness) (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : UnipotentGeneratedTorusAction) (hkLe3 : Wiring2) : MatchingSectionsDense :=
@@ -53,4 +53,4 @@ theorem chart_saturation_assembled (output : boundedFiberWitnesses) (auxInput5 :
   rw [mul_nonsing_inv_cancel_left _ _ (bounded_det2 (isLatticeAutomorphism_weightZero κ.hRelation3 m))]
   exact congrMod_trans (congrMod_symm hxSecond) (congrMod_trans c (congrMod_mul_left g' y2))
 
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

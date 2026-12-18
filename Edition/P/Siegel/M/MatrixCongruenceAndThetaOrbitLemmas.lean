@@ -12,7 +12,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 def gatherAt (N : ℕ) : MatrixFamily g ℤ →+* MatrixFamily g (ZMod N) := (Int.castRingHom (ZMod N)).mapMatrix
 
@@ -84,10 +84,10 @@ theorem image_subset_invariant (γ : SubFamily g) {X : Set (CoordinateFamily g)}
 theorem image_eq_of_inv_image {γ : SubFamily g} {X Y : Set (CoordinateFamily g)} (h : X ⊆ siegelProof g) (e : act2 γ.1 '' X = Y) :
     act2 (γ⁻¹).1 '' Y = X := by
   rw [← e, ← image_action_mul h2 _ _ h, inv_mul_cancel, image_action_one h2]
-theorem subset_arithmetic_saturation (Γ : Subgroup (SubFamily g)) (X : Set (CoordinateFamily g)) : X ⊆ relfinrank_bounds_of_orbit_card Γ X :=
+theorem subset_arithmetic_saturation (Γ : Subgroup (SubFamily g)) (X : Set (CoordinateFamily g)) : X ⊆ orbitSet Γ X :=
   fun τ h => ⟨1, Γ.one_mem, τ, h, (arithmeticAction_one_apply h2 τ).symm⟩
 theorem orbit_image_eq {Γ : Subgroup (SubFamily g)} {γ : SubFamily g} (hγ : γ ∈ Γ) {X : Set (CoordinateFamily g)} (h : X ⊆ siegelProof g) :
-    relfinrank_bounds_of_orbit_card Γ (act2 γ.1 '' X) = relfinrank_bounds_of_orbit_card Γ X := by
+    orbitSet Γ (act2 γ.1 '' X) = orbitSet Γ X := by
   ext τ; constructor
   · rintro ⟨δ, hδ, _, ⟨y, hy, rfl⟩, rfl⟩
     exact ⟨δ * γ, Γ.mul_mem hδ hγ, y, hy, (arithmeticAction_mul_apply h2 _ _ (h hy)).symm⟩
@@ -95,8 +95,8 @@ theorem orbit_image_eq {Γ : Subgroup (SubFamily g)} {γ : SubFamily g} (hγ : �
     refine ⟨δ * γ⁻¹, Γ.mul_mem hδ (Γ.inv_mem hγ), _, ⟨y, hy, rfl⟩, ?_⟩
     rw [← arithmeticAction_mul_apply h2 _ _ (h hy), inv_mul_cancel_right]
 theorem finite_translate_orbits (Γ : Subgroup (SubFamily g)) (hΓ : Γ.FiniteIndex) {X : Set (CoordinateFamily g)} (h : X ⊆ siegelProof g) :
-    {Z | ∃ γ : SubFamily g, Z = relfinrank_bounds_of_orbit_card Γ (act2 γ.1 '' X)}.Finite := by
-  refine (Set.finite_range fun q : SubFamily g ⧸ Γ => relfinrank_bounds_of_orbit_card Γ (act2 (q.out⁻¹).1 '' X)).subset ?_
+    {Z | ∃ γ : SubFamily g, Z = orbitSet Γ (act2 γ.1 '' X)}.Finite := by
+  refine (Set.finite_range fun q : SubFamily g ⧸ Γ => orbitSet Γ (act2 (q.out⁻¹).1 '' X)).subset ?_
   rintro _ ⟨γ, rfl⟩
   obtain ⟨δ, hδ⟩ := QuotientGroup.mk_out_eq_mul Γ γ⁻¹
   refine ⟨QuotientGroup.mk γ⁻¹, ?_⟩
@@ -104,7 +104,7 @@ theorem finite_translate_orbits (Γ : Subgroup (SubFamily g)) (hΓ : Γ.FiniteIn
   rw [image_action_mul h2 _ _ h, orbit_image_eq h2 (Γ.inv_mem δ.2) (image_subset_invariant h2 γ h)]
 theorem move (h12 : LieDomainTransportByIsomorphism) (γ : SubFamily g) (𝔩 : Lie g) : ∃ liePrime : Lie g, HasBoundedDuplicationModel (intToRat γ.1) 𝔩 liePrime ∧
     Module.finrank ℚ liePrime = Module.finrank ℚ 𝔩 ∧ ∀ τ ∈ siegelProof g, (TorsionMatrixCompatibility 𝔩 τ → TorsionMatrixCompatibility liePrime (act2 γ.1 τ)) ∧
-      (IsMinimalLie 𝔩 τ → IsMinimalLie liePrime (act2 γ.1 τ)) ∧ act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ = scheme_bound_of_auxiliary_inputs liePrime (act2 γ.1 τ) ∧
+      (IsMinimalLie 𝔩 τ → IsMinimalLie liePrime (act2 γ.1 τ)) ∧ act2 γ.1 '' lieLocus 𝔩 τ = lieLocus liePrime (act2 γ.1 τ) ∧
       hFinMod liePrime (act2 γ.1 τ) = hFinMod 𝔩 τ := by
   obtain ⟨a, -, c⟩ := h12 g _ ((h2 g).2.1 γ).1
   obtain ⟨liePrime, h⟩ := a 𝔩
@@ -114,9 +114,9 @@ theorem move (h12 : LieDomainTransportByIsomorphism) (γ : SubFamily g) (𝔩 : 
   exact ⟨(hC2 τ hτ).1, (hC2 τ hτ).2.1, (hC2 τ hτ).2.2.2⟩
 end
 
-theorem orbit_hull_mono (Γ : Subgroup (SubFamily g)) {X Y : Set (CoordinateFamily g)} (h : X ⊆ Y) : relfinrank_bounds_of_orbit_card Γ X ⊆ relfinrank_bounds_of_orbit_card Γ Y := by
+theorem orbit_hull_mono (Γ : Subgroup (SubFamily g)) {X Y : Set (CoordinateFamily g)} (h : X ⊆ Y) : orbitSet Γ X ⊆ orbitSet Γ Y := by
   rintro _ ⟨γ, hγ, y, hy, rfl⟩; exact ⟨γ, hγ, y, h hy, rfl⟩
-theorem lie_domain_subset_siegel (𝔩 : Lie g) (τ : CoordinateFamily g) : scheme_bound_of_auxiliary_inputs 𝔩 τ ⊆ siegelProof g := fun _ h => h.1
+theorem lie_domain_subset_siegel (𝔩 : Lie g) (τ : CoordinateFamily g) : lieLocus 𝔩 τ ⊆ siegelProof g := fun _ h => h.1
 
 theorem galois_transport_postcompose (h4 : GaloisCompositionAndLevelFourAction) {ρ : ℂ ≃+* ℂ} {a b : CoordinateFamily g} {u : ℕ → MatrixFamily g ℤ} (m : GaloisCompatibleData ρ a b u) (δ : SubFamily g)
     (h : CongruentMod 4 δ.1 1 ∨ CongruentMod 4 δ.1 (-1)) : GaloisCompatibleData ρ a (act2 δ.1 b) fun N => δ.1 * u N :=
@@ -190,5 +190,5 @@ theorem subset_member_of_finite_closed_cover {M : ℕ} {B : Set (CoordinateFamil
   obtain ⟨f, -, hAtZero3, f1⟩ := key
   exact f1 fun τ hτ => let ⟨Y, hY, h⟩ := cast_val_of_dvd hτ; hAtZero3 Y hY τ h
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

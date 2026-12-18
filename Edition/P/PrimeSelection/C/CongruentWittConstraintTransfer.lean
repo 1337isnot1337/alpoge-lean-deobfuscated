@@ -15,7 +15,7 @@ theorem transferCongruentPoints : congruentPullback := by
   intro p _ ι V _ _ dep N e y y' K hy
   suffices h : ConstantTuple2.expressionSubmodule p dep ((1 - e) * N) y K ≤
       (exprSubmodule p dep N ((1 - e) * N)
-        (((K.map (contractAtom e)).map (G.mapConstraint y')).map (of_radius_le e))).comap
+        (((K.map (contractAtom e)).map (G.mapConstraint y')).map (tightenConstraint e))).comap
         (truncatedSpace p dep (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ((1 - e) * N)).subtype from fun F hF => h hF
   induction K with
   | atom a =>

@@ -68,15 +68,15 @@ theorem projectiveLevelWithIff (G : ℕ → ℕ) : BombieriLangHeights.Arithmeti
   ⟨fun h g M r m B e X => h g M r m B e (ofImportedHeightTransferSite X),
     fun h g M r m B e X => h g M r m B e (toImportedHeightTransferSite2 X)⟩
 
-theorem generalCase_iff_imported (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.ProjectiveHeights.GeneralWith G ↔ _root_.ArithmeticCore.ProjectiveHeights2.importedLogarithmicGeneralWith G :=
+theorem generalCase_iff_imported (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.ProjectiveHeights.GeneralWith G ↔ _root_.ArithmeticCore.ProjectiveHeights2.projectiveGeneralWith G :=
   ⟨fun h g M X => h g M (ofImportedHeightTransferSite X),
     fun h g M X => h g M (toImportedHeightTransferSite2 X)⟩
 
-theorem projectiveSpecialWithIff (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.ProjectiveHeights.SpecialWith G ↔ _root_.ArithmeticCore.ProjectiveHeights2.importedLogarithmicSpecialWith G :=
+theorem projectiveSpecialWithIff (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.ProjectiveHeights.SpecialWith G ↔ _root_.ArithmeticCore.ProjectiveHeights2.projectiveSpecialWith G :=
   ⟨fun h g M hM F _ _ y hy => (h g M hM F y hy).elim Or.inl fun hX => hX.elim fun X hX => Or.inr ⟨toImportedHeightTransferSite2 X, hX⟩,
     fun h g M hM F _ _ y hy => (h g M hM F y hy).elim Or.inl fun hX => hX.elim fun X hX => Or.inr ⟨ofImportedHeightTransferSite X, hX⟩⟩
 
-theorem projectiveHyperbolicWithIff (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.ProjectiveHeights.HyperbolicWith G ↔ _root_.ArithmeticCore.ProjectiveHeights2.importedLogarithmicHyperbolicWith G :=
+theorem projectiveHyperbolicWithIff (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.ProjectiveHeights.HyperbolicWith G ↔ _root_.ArithmeticCore.ProjectiveHeights2.projectiveHyperbolicWith G :=
   ⟨fun h g M E hM hE F _ _ σ θ hθ y hy hAlternative => h g M E hM hE F σ θ hθ y hy (hAlternative.elim (fun x => Or.inl x)
       fun ⟨s, a, f, h1, h2, h3⟩ => Or.inr ⟨s, a, f, h1, h2, (hyperbolicModuloIff _ _).2 h3⟩),
     fun h g M E hM hE F _ _ σ θ hθ y hy hAlternative => h g M E hM hE F σ θ hθ y hy (hAlternative.elim (fun x => Or.inl x)
@@ -99,10 +99,10 @@ theorem logarithmicHyperbolicWithIff (G : ℕ → ℕ) : BombieriLangHeights.Ari
       h g M r s e a' t E a B f h1 h2 h3 h4 F σ θ hθ ((hyperbolicModuloIff _ _).1 hm)⟩
 
 theorem iff : BombieriLangHeights.FromEquations ↔
-    ((type_of% @ArithmeticCore.ProjectiveHeights2.importedProjectiveLevelBound) ∧
-      (type_of% @ArithmeticCore.ProjectiveHeights2.importedLogarithmicGeneralBound) ∧
-      (type_of% @ArithmeticCore.ProjectiveHeights2.importedLogarithmicSpecialBound) ∧
-      (type_of% @ArithmeticCore.ProjectiveHeights2.importedLogarithmicHyperbolicBound) ∧
+    ((type_of% @ArithmeticCore.ProjectiveHeights2.recursive_step_holds) ∧
+      (type_of% @ArithmeticCore.ProjectiveHeights2.projectiveGeneralBound) ∧
+      (type_of% @ArithmeticCore.ProjectiveHeights2.projectiveSpecialBound) ∧
+      (type_of% @ArithmeticCore.ProjectiveHeights2.projectiveHyperbolicBound) ∧
       (type_of% @ArithmeticCore.DoubleExpInput.importedLogarithmicGeneralBound) ∧
       (type_of% @ArithmeticCore.DoubleExpInput.importedLogarithmicSpecialBound) ∧
       (type_of% @ArithmeticCore.DoubleExpInput.importedLogarithmicHyperbolicBound)) :=
@@ -110,6 +110,6 @@ theorem iff : BombieriLangHeights.FromEquations ↔
     (and_congr (logarithmicGeneralWithIff _) (and_congr (logarithmicSpecialWithIff _) (logarithmicHyperbolicWithIff _))))))
 
 theorem published_result : BombieriLangHeights.FromEquations :=
-  iff.2 ⟨ArithmeticCore.ProjectiveHeights2.importedProjectiveLevelBound, ArithmeticCore.ProjectiveHeights2.importedLogarithmicGeneralBound, ArithmeticCore.ProjectiveHeights2.importedLogarithmicSpecialBound, ArithmeticCore.ProjectiveHeights2.importedLogarithmicHyperbolicBound, ArithmeticCore.DoubleExpInput.importedLogarithmicGeneralBound, ArithmeticCore.DoubleExpInput.importedLogarithmicSpecialBound, ArithmeticCore.DoubleExpInput.importedLogarithmicHyperbolicBound⟩
+  iff.2 ⟨ArithmeticCore.ProjectiveHeights2.recursive_step_holds, ArithmeticCore.ProjectiveHeights2.projectiveGeneralBound, ArithmeticCore.ProjectiveHeights2.projectiveSpecialBound, ArithmeticCore.ProjectiveHeights2.projectiveHyperbolicBound, ArithmeticCore.DoubleExpInput.importedLogarithmicGeneralBound, ArithmeticCore.DoubleExpInput.importedLogarithmicSpecialBound, ArithmeticCore.DoubleExpInput.importedLogarithmicHyperbolicBound⟩
 
 end BombieriLangHeightFromEquationsProof

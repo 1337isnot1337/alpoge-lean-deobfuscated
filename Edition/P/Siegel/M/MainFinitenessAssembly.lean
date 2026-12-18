@@ -79,19 +79,19 @@ theorem Siegel2.F.main_finiteness_assembly : Siegel2.F.domainAutomorphismPropert
   have hKCountable : (K : Set ℂ).Countable := Set.countable_coe_iff.mp hKc
   have hPowLeK := fun p hp => (hPowLe A κ X θ 𝒯 specialSet sp kernelTestBounds ζ hM hSp).2.1 K hAlgClosed p hp
   have hP2K := (hP2 A κ X θ 𝒯 hM).2 hSub7 K hAlgClosed
-  have hMemSelf : ∀ p ∈ X, p ∈ compare_of_coordinate_dependence X θ K p := fun p hp => ⟨hp, fun _ _ h => h⟩
-  have hOrbitSub : ∀ p ∈ V, compare_of_coordinate_dependence X θ K p ⊆ V := by
+  have hMemSelf : ∀ p ∈ X, p ∈ pointClosureOver X θ K p := fun p hp => ⟨hp, fun _ _ h => h⟩
+  have hOrbitSub : ∀ p ∈ V, pointClosureOver X θ K p ⊆ V := by
     intro p hp τ hτ
     obtain ⟨T, hT, hVEq⟩ := hVK
     rw [hVEq] at hp ⊢
     exact ⟨hτ.1, fun f hf => hτ.2 f (hT hf) (hp.2 f hf)⟩
-  have hloc : ∀ W, Optimal2 X (coordForm θ) specialSet V W → ∃ p ∈ W, compare_of_coordinate_dependence X θ K p = W := by
+  have hloc : ∀ W, Optimal2 X (coordForm θ) specialSet V W → ∃ p ∈ W, pointClosureOver X θ K p = W := by
     intro W hW
     obtain ⟨p, hpW, hpSpec⟩ := (hP2 A κ X θ 𝒯 hM).1 W K hW.1 hKCountable
     have hpX : p ∈ X := subset_of_closed4 hW.1.1 hpW
     refine ⟨p, hpW, ?_⟩
     by_contra hNonzero
-    have hlt : W ⊂ compare_of_coordinate_dependence X θ K p := lt_of_le_of_ne hpSpec (Ne.symm hNonzero)
+    have hlt : W ⊂ pointClosureOver X θ K p := lt_of_le_of_ne hpSpec (Ne.symm hNonzero)
     have h1 := hW.2.2 _ (hP2K p hpX).1 hlt (hOrbitSub p (hW.2.1 hpW))
     have h2 := (hPowLeK p hpX).2 W hpW hpSpec
     have h3 := (hPowLeK p hpX).2 _ (hMemSelf p hpX) subset_rfl
@@ -140,10 +140,10 @@ theorem Siegel2.F.main_finiteness_assembly : Siegel2.F.domainAutomorphismPropert
     exact mul_div_mul_left _ _ ha
   have hti : ∀ i, embed2 θ c₀ p' (j i) = tt (dim X (coordForm θ) W) i := fun i => by
     rw [hProjConj]; exact hSigmaSpec i
-  have hCompareEq : compare_of_coordinate_dependence X θ K p' = W := by
+  have hCompareEq : pointClosureOver X θ K p' = W := by
     rw [((hPowLe A κ X θ 𝒯 specialSet sp kernelTestBounds ζ hM hSp).2.2 σ (hFixZeta σ hSigmaFix)).2 p p' hconj |>.2 K hSigmaFix |>.1, hpLoc]
   have hpW3 : p' ∈ W := hCompareEq ▸ hMemSelf p' hpX2
-  have hAllW : ∀ W' : Set A, compare_of_coordinate_dependence X θ K p' = W' → Optimal2 X (coordForm θ) specialSet V W' →
+  have hAllW : ∀ W' : Set A, pointClosureOver X θ K p' = W' → Optimal2 X (coordForm θ) specialSet V W' →
       ∀ j' : Fin (dim X (coordForm θ) W') → κ, AlgebraicIndependent K (embed2 θ c₀ p' ∘ j') →
       ¬ IsOptimalAt X θ sp {τ ∈ V | ∀ i, θ τ (j' i) = embed2 θ c₀ p' (j' i) * θ τ c₀} p' := by
     rintro W' rfl hWSpec j' hj'

@@ -1,6 +1,6 @@
 /- Reading edition
-Uses ultrametric estimates and two alternative slope formulas to bound the x-coordinate of
-a sum of points with small p-adic x-coordinates.
+Compare two formulas for the slope to show that the x-coordinate of the sum has norm at least one. The
+small-coordinate hypothesis for singular reduction then forces the sum to have nonsingular reduction.
 -/
 
 module
@@ -81,8 +81,8 @@ private theorem one_le_norm_slope_of_bounds {W : WeierstrassCurve ℤ_[p]} {x₁
   have hD0 : y₁ + y₂ + W.a₁ * x₁ + W.a₃ ≠ 0 := by
     intro hD0
     rw [hD0, mul_zero, eq_comm, mul_eq_zero] at hSlopeId
-    have hYEq := hSlopeId.resolve_left (sub_ne_zero.2 hx)
-    rw [hYEq, norm_zero] at hN
+    have hNumZero := hSlopeId.resolve_left (sub_ne_zero.2 hx)
+    rw [hNumZero, norm_zero] at hN
     linarith
   have hSlopeEq : (y₁ - y₂) / (x₁ - x₂) = (x₁ ^ 2 + x₁ * x₂ + x₂ ^ 2 + W.a₂ * (x₁ + x₂) + W.a₄ -
       W.a₁ * y₂) / (y₁ + y₂ + W.a₁ * x₁ + W.a₃) := by
@@ -98,8 +98,8 @@ theorem addition_bound_of_slope_norm : SmallCoordinatesImpliesSumCriterion := by
   · rw [Affine.Point.add_of_Y_eq hxy.1 hxy.2]
     exact zero_mem_nonsingular_points W
   rw [Affine.Point.add_some hxy, some_mem_iff_not_singular_reduction]
-  intro hNe
-  have hsum := (hnorm p W _ _ hW (Affine.nonsingular_add h₁ h₂ hxy).1 hNe).1
+  intro hSumSingularReduction
+  have hsum := (hnorm p W _ _ hW (Affine.nonsingular_add h₁ h₂ hxy).1 hSumSingularReduction).1
   exact (one_le_norm_addX_of_slope hW hx₁ hx₂ (one_le_norm_slope_of_bounds h₁.1 h₂.1 hxy hr h)).not_gt hsum
 
 end ArithmeticResults

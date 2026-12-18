@@ -10,8 +10,8 @@ import P.PureShimura.B.BoundedDomainChartGrowth
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Std
-open Matrix Complex Filter Topology PureShimura2.hPowDiv2
+namespace PureShimura2.ModularFunctionBounds.Std
+open Matrix Complex Filter Topology PureShimura2.SubdataAndModularForms
 open W (norm2 realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure FrameworkConditions isLieEmbeddingWithBasepoint UniformApproximationBound2 isIrreducibleDatum AdmissibleExtension ExponentVector SubFamily)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 open L (hgZero2)
@@ -191,4 +191,4 @@ theorem patchGluing_of_base (cn : ProjectiveThetaImageInvariance) (tr : HasPaire
     exact (hTransform _ _ x m.1 (by rw [Pi.sub_apply, Pi.sub_apply, p2, sub_mul, ← hFactorEq a x m.1])).trans_le
       (hMonodromyZero a x m fun z n => o _ ((cl _ _ _).2 n))
 
-end PureShimura2.hDivMulLe.Std
+end PureShimura2.ModularFunctionBounds.Std

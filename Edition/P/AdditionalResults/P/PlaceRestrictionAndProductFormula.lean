@@ -6,7 +6,7 @@ coordinate ratios and polynomial roots.
 
 import P.AdditionalResults.P.PlacesFromDedekindPrimesAndIntegrality
 
-namespace E291425
+namespace ArithmeticBackground
 open IntermediateField WithZero
 noncomputable section
 variable {k Φ E L M : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
@@ -29,9 +29,9 @@ theorem exists_place_and_positive_order_factor (φ : E →ₐ[k] L) (w : IndexSe
         (R := φ.fieldRange) w.val.valuationSubring (fun ⟨_, r, hr⟩ => hr ▸ h0.ge (trivial : r ∈ ⊤))
           (IsIntegral.of_finite _ _)))
   have h1 : ∀ u, w.OrderGE (φ u) 0 ↔ v.OrderGE u 0 := fun u => w.ordGe_zero_iff.trans (hWitness u)
-  have h2 := (h1 v.exists_uniform_multiplier_of_lifts⁻¹).not.2 (by simp [v.ordGe_iff, v.uniformizer_ne_zero3])
+  have h2 := (h1 v.uniformizer⁻¹).not.2 (by simp [v.ordGe_iff, v.uniformizer_ne_zero3])
   rw [w.ordGe_iff, not_or, map_inv₀, w.order_inv2] at h2
-  refine ⟨(v, (w.ord2 (φ v.exists_uniform_multiplier_of_lifts)).toNat), by omega, fun u => ?_⟩
+  refine ⟨(v, (w.ord2 (φ v.uniformizer)).toNat), by omega, fun u => ?_⟩
   rw [Int.toNat_of_nonneg (by omega)]
   exact v.ord_map_eq_mul_of_dominates (φ : E →+* L) w (fun u => (h1 u).2) u
 
@@ -114,7 +114,7 @@ theorem exists_places_over_prime (φ : E →ₐ[k] L) {R : Type} [CommRing R] [I
       obtain ⟨r, hr⟩ := hc c
       rw [← hr] at hs
       exact ⟨Ideal.Quotient.mk _ r, (Ideal.Quotient.eq.2 ((hm _ (s - algebraMap R _ r)).1 hs)).symm⟩
-    have h4 := (order_map φ _ _).symm.trans (h1 (ofPrime2 h p).exists_uniform_multiplier_of_lifts)
+    have h4 := (order_map φ _ _).symm.trans (h1 (ofPrime2 h p).uniformizer)
     rw [h2] at h4
     exact ⟨h2, by rw [h3]; simpa using h4⟩
   refine ⟨Finset.univ.image fun P => ofPrime2 h' (f P), fun w => ⟨fun hw => ?_, fun hw => ?_⟩, ?_⟩
@@ -140,10 +140,10 @@ theorem IndexSet.transcendental_of_ord_ne_zero (v : IndexSet k Φ) {u : Φ} (h :
 
 theorem exists_fiber_sum_step_index_eq_growth_rate (φ : E →ₐ[k] L) (v : IndexSet k E) : ∃ T : Finset (IndexSet k L),
     (∀ w, w ∈ T ↔ upper_companion φ w = v) ∧ ∑ w ∈ T, ramificationBound φ w = growthRate φ := by
-  obtain ⟨_, _, -⟩ := integralClosure_dedekind (v.transcendental_of_ord_ne_zero (u := v.exists_uniform_multiplier_of_lifts) (by simp))
-  obtain ⟨p, hp⟩ := v.exists_prime_eq (algebra_map_mem_integral_closure_range v.exists_uniform_multiplier_of_lifts) fun b =>
+  obtain ⟨_, _, -⟩ := integralClosure_dedekind (v.transcendental_of_ord_ne_zero (u := v.uniformizer) (by simp))
+  obtain ⟨p, hp⟩ := v.exists_prime_eq (algebra_map_mem_integral_closure_range v.uniformizer) fun b =>
     v.ordGe_zero_of_integral (v.ordGe_iff.2 (by simp)) b.2
-  simpa only [← hp] using exists_places_over_prime φ (algebra_map_mem_integral_closure_range v.exists_uniform_multiplier_of_lifts) p
+  simpa only [← hp] using exists_places_over_prime φ (algebra_map_mem_integral_closure_range v.uniformizer) p
 
 theorem finite_upper_companion_fiber (φ : E →ₐ[k] L) (v : IndexSet k E) : {w | upper_companion φ w = v}.Finite := let ⟨T, h, _⟩ := exists_fiber_sum_step_index_eq_growth_rate φ v; T.finite_toSet.subset fun w hw => (h w).2 hw
 
@@ -381,4 +381,4 @@ theorem exists_linear_combination_realizing_ht (y : ι → Φ) {b : ι} (hb : y 
 
 
 end
-end E291425
+end ArithmeticBackground

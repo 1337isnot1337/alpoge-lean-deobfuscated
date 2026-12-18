@@ -1,7 +1,9 @@
 /- Reading edition
 Shows localizations of a subalgebra at primes form subrings, and that when differentials
 of a local basis span, every regular pluricanonical form is a local multiple of the basis
-tensor power.
+tensor power. The section name `importedCharts` imports no charts. In the
+alternating map proof, `hNonzero` is an index disequality, not a nonvanishing
+statement.
 -/
 
 module

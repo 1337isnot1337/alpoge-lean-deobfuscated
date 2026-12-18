@@ -21,9 +21,9 @@ theorem exists_admissible_of_powerBasis {L : AlgebraicIntermediateField2} [Numbe
     (hK : K ≤ L) {H B : ℕ} (short : ∀ z, IsHeightBounded2 H z → z ∈ L) (dim : pb.dim ≤ B)
     (coeff : ∀ i, ((minpoly ℤ pb.gen).coeff i).natAbs ≤ B)
     (coord : ∀ x : L, (∃ σ : L ≃ₐ[ℚ] L, x = σ pb.gen) ∨ (∃ i, (x : AlgebraicClosureRat) = β i) ∨ IsHeightBounded2 H x →
-      ∀ i, pb.basis.repr x i ∈ hDenominator2.boundedRationals3 B) :
+      ∀ i, pb.basis.repr x i ∈ PeriodAndCoordinateBounds.boundedRationals3 B) :
     ∃ s ∈ range B, ∃ f ∈ Fintype.piFinset fun _ : Fin (s + 1) => Icc (-B : ℤ) B,
-      ∃ κ ∈ Fintype.piFinset fun _ => powerBasisCombinations f (hDenominator2.boundedRationals3 B), IsAdmissible16 T H B κ := by
+      ∃ κ ∈ Fintype.piFinset fun _ => powerBasisCombinations f (PeriodAndCoordinateBounds.boundedRationals3 B), IsAdmissible16 T H B κ := by
   classical
   have deg := pb.natDegree_minpoly
   have top := pb.adjoin_gen_eq_top
@@ -50,7 +50,7 @@ theorem exists_admissible_of_powerBasis {L : AlgebraicIntermediateField2} [Numbe
     obtain ⟨b, -⟩ := exists_adapted_basis5 (f := f)
     exact ⟨.ofBijective ψ (bijective_of_surjective_of_finrank_eq b ((AlgHom.range_eq_top ψ).1 (top_unique (top.ge.trans
       (Algebra.adjoin_le (Set.singleton_subset_iff.2 ⟨_, hψ⟩))))) rank.symm), hψ⟩
-  have small (x : L) (h) : φ.symm x ∈ powerBasisCombinations f (hDenominator2.boundedRationals3 B) :=
+  have small (x : L) (h) : φ.symm x ∈ powerBasisCombinations f (PeriodAndCoordinateBounds.boundedRationals3 B) :=
     mem_image.2 ⟨c.repr x, Fintype.mem_piFinset.2 (coord x h),
     φ.injective (by
       simpa only [map_sum, map_smul, map_pow, hφ, ← hc, φ.apply_symm_apply] using c.sum_repr x)⟩

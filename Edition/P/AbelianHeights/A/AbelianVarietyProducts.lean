@@ -61,7 +61,7 @@ private theorem card_torsion_prod {G H₁ H₂ : Type} [AddCommGroup G] [AddComm
 private def toBundledAbelian (A : AbelianVariety2 K) : AbelianVarietyArithmetic.AbelianVariety3 K := ⟨A.toOver, A.grp, A.proper, A.integral⟩
 
 theorem dim_abelianProd {K : AbelianVarietyGalois.ComplexSubfield} (A B : AbelianVariety2 K) : (abelianProd A B).dim = A.dim + B.dim := by
-  have T := Hypotheses.torsion_card_of_geometric_torsion Torsion5.convolveMatrix
+  have T := Hypotheses.torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion
   let i := algebraMap K (AlgebraicClosure ℚ)
   have hA : Nat.card (nsmulAddMonoidHom (α := A.points2 i) 2).ker = 2 ^ (2 * A.dim) :=
     T K (toBundledAbelian A) (AlgebraicClosure ℚ) i 2 two_ne_zero
@@ -82,8 +82,8 @@ theorem good_reduction_abelianProd [NumberField K] {A B : AbelianVariety2 K} (hA
   have := modelB.smooth
   have := modelA.separated
   have := modelB.separated
-  have := modelA.algInst2
-  have := modelB.algInst2
+  have := modelA.homQuasiCompact
+  have := modelB.homQuasiCompact
   have hSquareA : A.toOver.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)) = modelA.generic2 ≫ modelA.hom :=
     modelA.isPullback.w.symm
   have hSquareB : B.toOver.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)) = modelB.generic2 ≫ modelB.hom :=
@@ -102,7 +102,7 @@ theorem good_reduction_abelianProd [NumberField K] {A B : AbelianVariety2 K} (hA
            hom := pullback.fst modelA.hom modelB.hom ≫ modelA.hom
            smooth := inferInstance
            separated := inferInstance
-           algInst2 := inferInstance
+           homQuasiCompact := inferInstance
            generic2 := pullback.map _ _ _ _ modelA.generic2 modelB.generic2 _ hSquareA hSquareB
            isPullback := top.paste_vert modelA.isPullback }, inferInstanceAs (IsProper (pullback.fst modelA.hom modelB.hom ≫ modelA.hom))⟩
 

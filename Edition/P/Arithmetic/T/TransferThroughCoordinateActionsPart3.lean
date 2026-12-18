@@ -6,7 +6,7 @@ to an additional action parameter with the same exceptional prime bound.
 import P.Arithmetic.D.DegreeTransferReductionStatementsPart3
 
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.ActionTransfer
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem action_estimate_of_coordinate_laws : UniformRenamingApproxReduction := by
   intro hV _ A d n S σ _ _ Z w y e p m h hw hL

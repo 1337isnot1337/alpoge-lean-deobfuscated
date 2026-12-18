@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem exists_point_with_bounds (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (hR : layeredChainIndexLaws) (hG : layeredWeightEstimates) (hTransfer51 : UniversalLocalFactorNetworkLaws) (product_le_saturatedFamily : gradedFamilyOfGeodesicProfile)

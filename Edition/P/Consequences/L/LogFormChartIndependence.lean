@@ -22,7 +22,7 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
 
 theorem log_form_eq_across_charts (hρ : Homogeneous2 ρ) (hContained : T.DescribesInfinitesimalDifference o e c)
     {x y : Fin (r + 1) → L} (hxy : ArithmeticCore.Specialization16.IsTangentData ρ x y) {b b' : Fin (r + 1)} (hb : x b ≠ 0)
-    (hb' : x b' ≠ 0) (hc : T.degreeBound30 b) (hc' : T.degreeBound30 b') (a : Fin (r + 1)) :
+    (hb' : x b' ≠ 0) (hc : T.IsChartIndex b) (hc' : T.IsChartIndex b') (a : Fin (r + 1)) :
     ∑ l, aeval ((x b)⁻¹ • x) (c a b l) * ((y l * x b - x l * y b) / x b ^ 2) =
       ∑ l, aeval ((x b')⁻¹ • x) (c a b' l) * ((y l * x b' - x l * y b') / x b' ^ 2) := by
   obtain ⟨-, hxySpec⟩ := hxy

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines paired Boolean flags and a bounded transfer condition, then combines layout
-existence and size estimates to obtain the condition uniformly for smaller widths.
+Fix x ∈ ℕ and q > 0. Layered layouts and hitting permutations give one constant C
+turning any pair gadget with x′ ≤ x into a paired flag transfer, uniformly in w and s.
 -/
 
 module
@@ -30,7 +30,7 @@ def pairedFlagCount {J R T W : Type} [Fintype J] (y : (J × ((Bool × Bool) ⊕ 
 def HasPairedFlagTransfer (D i : ℕ) (p : GadgetParams) (x x' w s q C : ℕ) : Prop := ∀ (J CodeBit : Type) [Fintype J] [Fintype CodeBit] (N k τ : ℕ),
   card J ≤ N → N ≤ 2 ^ k → card CodeBit ≤ τ → 2 * k ≤ τ → C * (τ + 1) ≤ w →
   ∃ paddedTensor : ((J × (Bool ⊕ CodeBit) ⊕ J × BlockCoordinate x' w) ⊕ (J × TransferRowIndex x) × ((Bool ⊕ Fin (τ + C)) ⊕ Fin w) → F) → LaurentPoly,
-  hasSizeBound (C * N * (s + w)) paddedTensor ∧ (∀ z, VarsInRange i (i + 1) (paddedTensor z) ∧ norm2 D (paddedTensor z) ≤ 2 ^ (C * N * (s + w))) ∧
+  hasSizeBound (C * N * (s + w)) paddedTensor ∧ (∀ z, VarsInRange i (i + 1) (paddedTensor z) ∧ weightedCoeffNorm D (paddedTensor z) ≤ 2 ^ (C * N * (s + w))) ∧
   ∀ c : J × (Bool ⊕ CodeBit) → F, hasOppositePairs (fun j k => c (j, k)) →
     batchedBoxRep D i p (2 * N) (N * (x * w)) (fun z : J × BlockCoordinate x' w → F => indicator2 (∀ a b, sameActiveKey (fun j k => c (j, k)) a b →
       ∀ k, z (a, k) = z (b, k))) (fun z y => paddedTensor (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y) (fun _ y => pairedFlagCount y) ∧
@@ -38,7 +38,7 @@ def HasPairedFlagTransfer (D i : ℕ) (p : GadgetParams) (x x' w s q C : ℕ) : 
       ∀ b, wt (fun r : J × Bool => y ((r.1, .inl (r.2, b)), .inl (.inl true))) ≤ 2 * pairedFlagCount y b) ∧
     (∃ ρ : J × Bool × Bool → F, ∀ z y, paddedTensor (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y ≠ 0 →
       ∀ r : J × Bool × Bool, y ((r.1, .inl r.2), .inl (.inl false)) = ρ r) ∧
-    ∀ α : J × TransferRowIndex x → F, CutOutInWeight2 (fun r : J × BlockCoordinate x' w => decide (c (r.1, .inl false) = 1))
+    ∀ α : J × TransferRowIndex x → F, CutRankBound (fun r : J × BlockCoordinate x' w => decide (c (r.1, .inl false) = 1))
       (wt (fun j => c (j, .inl true)) * (x' * w / 2 + 2 * w) + N * w / q - wt α * w / 4 +
         (x + 1) * w * wt fun r : J × Bool × Bool => α (r.1, .inl r.2))
       fun z => ∑ y, indicator2 (∀ j, y (j, .inl (.inl true)) = α j) * (paddedTensor (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y)
@@ -126,8 +126,8 @@ theorem transfer (x q : ℕ) (hq : 0 < q) : ∃ C, ∀ (V : Val) (D i : ℕ) (p 
     (Nat.mul_le_mul h1 hm).trans_eq (by ring)
   obtain ⟨s1, s2⟩ := transfer_layout_cost_bounds (s := s) hL h4 a1 hC hWLowerBound
   refine ⟨E.paddedTensor g M A, of_size_le (HeightTransfer2.paddedTensor_size_bound E g M A1 hk hn) (size _ (ha ▸ s1)), fun z =>
-    (HeightTransfer2.paddedTensor_bounds E g M A2 z).imp_right fun h => h.trans (pow_le_pow_right₀ one_le_two (size _ s2)), fun c hCoeff => ?_⟩
-  obtain ⟨μ, hμ⟩ := HeightTransfer2.exists_opposite_key_pairing hCoeff
+    (HeightTransfer2.paddedTensor_bounds E g M A2 z).imp_right fun h => h.trans (pow_le_pow_right₀ one_le_two (size _ s2)), fun c hOppositePairs => ?_⟩
+  obtain ⟨μ, hμ⟩ := HeightTransfer2.exists_opposite_key_pairing hOppositePairs
   refine ⟨(HeightTransfer2.active_key_equality_expansion E g M hk hn host hμ).mono (by omega) (Nat.mul_le_mul h1 hL), HeightTransfer2.padded_flag_weight_le_twice_count E g M hk hn host hμ,
     HeightTransfer2.exists_fixed_padded_orientation E g M hk hn host hμ, fun α => (HeightTransfer2.restricted_paddedTensor_cut_bound E g M hk hn host hμ (by positivity) α).mono ?_⟩
   have := weighted_width_le hq hx (hμ.twice_tag_weight_le (g := g) (D := M) E.e₄ E.e₅ (HeightTransfer2.unmatchedRankBits g M c (k + 1))) (w := w)

@@ -29,8 +29,8 @@ theorem dist_split_le_intersection_sum_error {I : Type} [Fintype I] {e c : Local
     (hc : GluedAlongPieces e c fun m => primePowerCell p h (f + i) (τ m) ϱ) {X : SaturatedFamily M} (hX : X.HasFiniteDegree)
     (hXe : ∀ u : M.toSubmoduleModel.endomorphismAlgebra, (∀ S, Filtration2.IsCellSplit e.z e.z' S → S.mapEnd u ≤ S) →
       ∀ q, (X.b q).mapEnd u ≤ X.b q)
-    (g₀ : exists_bounded_coeffs_det_ne_zero (p ^ (f + i₀)) 0 ⊆ Γ₀) (g₁ : ∀ k, exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) (τ (C.m k)) ⊆ Γ₁)
-    (g' : exists_bounded_coeffs_det_ne_zero (p ^ (f + i')) 0 ⊆ Γ) (s₀ : Γ₀ ⊆ Γ) (s₁ : Γ₁ ⊆ Γ) {δ₀ δ₁ β : ℝ}
+    (g₀ : shiftedGrid (p ^ (f + i₀)) 0 ⊆ Γ₀) (g₁ : ∀ k, shiftedGrid (p ^ (f + i)) (τ (C.m k)) ⊆ Γ₁)
+    (g' : shiftedGrid (p ^ (f + i')) 0 ⊆ Γ) (s₀ : Γ₀ ⊆ Γ) (s₁ : Γ₁ ⊆ Γ) {δ₀ δ₁ β : ℝ}
     (hδ₀ : 2 / ((p ^ i : ℕ) : ℝ) ≤ δ₀) (hδ₁ : 2 / ((p ^ i' : ℕ) : ℝ) ≤ δ₁)
     (b₀ : val (C.E (C.le_ack_five_factorial_add Γ₀ δ₀)) ≤ β) (b₁ : val (C.E (C.le_ack_five_factorial_add Γ₁ δ₁)) ≤ β) :
     ValuedLattice.dist2 (ApproximableFamily.gradedJetMap (f + i') (0 : K) (primePowerCell p h (f + i') 0 ϱ) (ApproximableFamily.gen (FrobeniusData.iterateFrobenius2 K p) f X hX))
@@ -109,8 +109,8 @@ theorem eventually_dist_generated_split_le (ϱ f : ℕ) {X : SaturatedFamily M} 
   filter_upwards [eventually_ge_atTop (f + i₁)] with j hj e c τ hτ hXe h₁ h₂ hc
   obtain ⟨i, rfl⟩ : ∃ i, j = f + i := ⟨j - f, by omega⟩
   obtain ⟨Γ₁, hGammaOneInterFinite, g₁⟩ : ∃ Γ₁ : Set ℝ, (Γ₁ ∩ Set.Icc (-(ϱ : ℝ)) (ϱ + 1)).Finite ∧
-      ∀ m : ℤ, |m| ≤ e.R → exists_bounded_coeffs_det_ne_zero ((p : ℝ) ^ (f + i)) (τ m) ⊆ Γ₁ :=
-    ⟨⋃ m ∈ Finset.Icc (-(e.R : ℤ)) e.R, exists_bounded_coeffs_det_ne_zero ((p : ℝ) ^ (f + i)) (τ m), by
+      ∀ m : ℤ, |m| ≤ e.R → shiftedGrid ((p : ℝ) ^ (f + i)) (τ m) ⊆ Γ₁ :=
+    ⟨⋃ m ∈ Finset.Icc (-(e.R : ℤ)) e.R, shiftedGrid ((p : ℝ) ^ (f + i)) (τ m), by
       rw [Set.iUnion₂_inter]
       exact (Finset.finite_toSet _).biUnion fun m _ => shifted_grid_inter_Icc_finite (prime_pow_real_pos p _) _ _ _,
       fun m hm => Set.subset_iUnion₂_of_subset m (Finset.mem_Icc.2 (abs_le.1 hm)) subset_rfl⟩
@@ -120,8 +120,8 @@ theorem eventually_dist_generated_split_le (ϱ f : ℕ) {X : SaturatedFamily M} 
     with j' hj' hu'
   obtain ⟨i', rfl⟩ : ∃ i', j' = f + i' := ⟨j' - f, by omega⟩
   simp only [Nat.add_sub_cancel_left] at hu'
-  obtain ⟨I, _, ⟨C⟩⟩ := local_model_log_estimate p h ϱ e h₁ h₂ (Γ := exists_bounded_coeffs_det_ne_zero ((p : ℝ) ^ (f + i')) 0 ∪
-    exists_bounded_coeffs_det_ne_zero ((p : ℝ) ^ (f + i₀)) 0 ∪ Γ₁) (.subset (by
+  obtain ⟨I, _, ⟨C⟩⟩ := local_model_log_estimate p h ϱ e h₁ h₂ (Γ := shiftedGrid ((p : ℝ) ^ (f + i')) 0 ∪
+    shiftedGrid ((p : ℝ) ^ (f + i₀)) 0 ∪ Γ₁) (.subset (by
       simp only [Set.union_inter_distrib_right]
       exact ((shifted_grid_inter_Icc_finite (prime_pow_real_pos p _) 0 _ _).union hIntervalEstimate).union hGammaOneInterFinite)
         (Set.inter_subset_inter_right _ (Set.Icc_subset_Icc le_rfl (by linarith))))

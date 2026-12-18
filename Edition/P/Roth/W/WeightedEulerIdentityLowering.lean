@@ -1,6 +1,8 @@
 /- Reading edition
-States the weighted Euler identity a·x0∂0f + b·x1∂1f = δ·f and applies the lowest Witt
-coordinate map to its Frobenius twisted form to derive a further identity.
+States the weighted Euler identity a·x0∂0f + b·x1∂1f = δ·f and its Frobenius twisted
+form. Given the first and second Witt coordinate formulas, applying the lowest Witt
+coordinate map then gives the two auxiliary linear identities. The namespace name
+`MonicPolynomialData` states no monicity in this module.
 -/
 
 module
@@ -54,11 +56,11 @@ theorem weighted_euler_identity_pow_prime (p : ℕ) [Fact p.Prime] (a b δ : ℕ
 theorem lo_X (p : ℕ) [Fact p.Prime] (i : Fin 2) : lo p (X i) = X (depthTwoCoordIdx i 0) := by
   simp [lo]
 
-theorem lowered_euler_identity (hFirstWitt2 : FirstWittCoordinateFormula) (hSecondWitt : SecondWittCoordinateFormula) : AuxiliaryLinearWittIdentities := by
+theorem lowered_euler_identity (hFirstWitt : FirstWittCoordinateFormula) (hSecondWitt : SecondWittCoordinateFormula) : AuxiliaryLinearWittIdentities := by
   intro p _ a b δ Ψ hΨ
   have hE := congrArg (lo p) (weighted_euler_identity_pow_prime p a b δ Ψ hΨ)
   simp only [map_add, map_mul, map_pow, map_natCast, lo_X] at hE
-  rw [hSecondWitt p Ψ, hFirstWitt2 p Ψ]
+  rw [hSecondWitt p Ψ, hFirstWitt p Ψ]
   simp only [copyIndex, firstAuxiliaryLinear, secondAuxiliaryLinear, weightedWittMinor, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_add, Polynomial.eval₂_mul,
     Polynomial.eval₂_neg, Polynomial.eval₂_pow, Polynomial.eval₂_natCast, Polynomial.eval₂_C, Polynomial.eval₂_X, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
     map_mul, map_pow, map_natCast, lo_X]

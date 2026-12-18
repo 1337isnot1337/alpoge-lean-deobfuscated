@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 variable {ι σ F : Type} [Fintype ι]
 
 theorem support_card_le_of_total_degree_le3 {f : MvPolynomial ι ℤ} {D : ℕ} (h : f.totalDegree ≤ D) : f.support.card ≤ (D + 1) ^ Fintype.card ι := by
@@ -34,7 +34,7 @@ theorem aeval_hom_scaled [Field F] (l : F) (x : ι → F) {f : MvPolynomial ι �
   ring
 theorem hom_bounded {f : MvPolynomial ι ℤ} {D : ℕ} {B : ℝ} (h : HasPermutationExpansion f D B) :
     HasPermutationExpansion (hom D f) D (((D + 1) ^ Fintype.card ι : ℕ) * B) := by
-  obtain ⟨h1, h2⟩ := hTwoLeShift.weight_polynomial_matrix_bound _ f D B h
+  obtain ⟨h1, h2⟩ := PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ f D B h
   refine (HasPermutationExpansion.sum2 _ (B := B) fun μ hμ t ρ r1 r2 => ?_).mono le_rfl
     (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (support_card_le_of_total_degree_le3 h1)) h.bound_nonneg6)
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (degree_sum_le_of_mem_support2 h1 hμ)
@@ -65,7 +65,7 @@ theorem finrank_adjoin_image_le_pow_card {K L : Type} [Field K] [Field L] [Algeb
 
 variable [Fintype σ] [Field F] [CharZero F] {Y Z : ℕ} {z : ι → F} {I : σ → ι} {P : ι → MvPolynomial (Option σ) ℤ}
 
-theorem exists_generic_point_of_local_chart [IsAlgClosed F] (h : LocalAlgebraicChart Y Z z I P) (hY : ContainsSpecialLinear2 Y) (m : Fintype.card ι ≤ Y) (hDataZ : slotDegree 20 Y ≤ Z) :
+theorem exists_generic_point_of_local_chart [IsAlgClosed F] (h : LocalAlgebraicChart Y Z z I P) (hY : ScaleAtLeast65536 Y) (m : Fintype.card ι ≤ Y) (hDataZ : slotDegree 20 Y ≤ Z) :
     ∃ (L : Type) (_ : Field L) (_ : CharZero L) (_ : IsAlgClosed L) (ζ : ι → L), IsTranscendenceBasis ℚ (ζ ∘ I) ∧
       (∀ f : MvPolynomial ι ℤ, aeval ζ f = 0 → aeval z f = 0) ∧ ∀ f, Condition Y f → aeval z f = 0 → aeval ζ f = 0 := by
   classical
@@ -129,7 +129,7 @@ theorem exists_generic_point_of_local_chart [IsAlgClosed F] (h : LocalAlgebraicC
   · have := key f _ le_rfl
     rw [aeval_hom_scaled _ _ le_rfl, e, mul_zero, val_zero2, map_prod] at this
     exact (mul_eq_zero.1 this.symm).resolve_left (pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun i _ => hEvalNe i))
-  have d := (hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ s).1
+  have d := (PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ _ _ _ s).1
   have := hT.isAlgebraic_field
   have : FiniteDimensional (baseKernel T) (IntermediateField.adjoin (baseKernel T) (a '' (Finset.univ : Finset ι))) :=
     IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x

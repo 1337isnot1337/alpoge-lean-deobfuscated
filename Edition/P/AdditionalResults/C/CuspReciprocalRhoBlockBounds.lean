@@ -15,11 +15,11 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hJCube
+namespace CuspCharts
 
-open hLambdaBounds
+open ModularStripCharts
 
-theorem q_norm_bounds (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) :
+theorem q_norm_bounds (h0 : ModularDifferentialIdentities) {z : ℂ} (h1 : 12 ≤ z.im) :
     0 < ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ∧ ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ≤ 1 / 10 ^ 5 ∧ z.im * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ≤ 1 / 72 ∧
     16 / 25 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 4 ≤ ‖seq2 z‖ ^ 2 ∧ ‖seq2 z‖ ^ 2 ≤ 169 / 100 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 4 ∧
     ‖seq2 z‖ ^ 2 ≤ 1 ∧ ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 ≤ 1 / 10 ^ 9 * ‖seq2 z‖ ^ 2 ∧
@@ -65,7 +65,7 @@ theorem hEvalEq8 (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) 
   rw [abs_of_pos (show 0 < z.im by linarith)]
   linarith
 
-theorem strip_block_bounds (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) :
+theorem strip_block_bounds (h0 : ModularDifferentialIdentities) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) :
     ‖(taggedConsistencyRows z - hComp10 z * seq2 z) * (complex_rho_grade_two_blocks z * complex_rho_grade_two_blocks z)‖ < 1 ∧ ‖(z - a) * widthBound z * (seq2 z * seq2 z)‖ ≤ 1 / 4 := by
   obtain ⟨s0, q0, hStepAux5, hc, hsg, s1, s2, hOneLeZ2, dvd_of_hat_eq_zero, a1, dl, pb⟩ := budget h0 h1
   obtain ⟨hEPos11, hIneq4, im_mul_q_norm_le, norm_mul_le_of_norm_le_one, beta2, n1, hEPowLe, hSixthBound2, E2, hEAux7⟩ := q_norm_bounds h0 h1
@@ -97,7 +97,7 @@ theorem strip_block_bounds (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2
       (by norm_num)
     linarith
 
-theorem deriv_term_norm_le (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) :
+theorem deriv_term_norm_le (h0 : ModularDifferentialIdentities) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) :
     ‖widthBound z * seq2 z ^ 2 * (1 + (z - a) * twoPiI * (hParam3 z / 6 + 2 / 3 * (eisensteinSix z / eisensteinFour z)))‖ ≤ ‖seq2 z‖ ^ 2 / 10 := by
   obtain ⟨s0, q0, hStepAux5, hc, hsg, s1, s2, hOneLeZ2, dvd_of_hat_eq_zero, a1, dl, pb⟩ := budget h0 h1
   obtain ⟨hEPos11, hIneq4, im_mul_q_norm_le, norm_mul_le_of_norm_le_one, beta2, n1, hEPowLe, hSixthBound2, E2, hEAux7⟩ := q_norm_bounds h0 h1
@@ -128,7 +128,7 @@ theorem deriv_term_norm_le (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2
   have hSqLe22 := mul_le_mul_of_nonneg_left (k1_2.trans k2) n0
   linarith
 
-end hJCube
+end CuspCharts
 
 end
 

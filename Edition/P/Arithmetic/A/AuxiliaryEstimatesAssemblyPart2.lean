@@ -64,17 +64,17 @@ theorem ideal_height_prerequisites : IdealHeightPrerequisites :=
     ideal_atlas_to_height_transfer, remove_auxiliary_ideal⟩
 
 open ProofSteps in
-theorem auxiliary_parameter_estimates2 : ProofSteps.AuxiliaryParameterEstimates :=
+theorem auxiliary_parameter_estimates2 : ProofSteps.ExplicitInequalitySteps :=
   ⟨transcendence_basis_alg_size, derivative_unit_drop, valuation_integrality_criterion, valuation_power_relation, valuation_domination,
-    coordinate_valuation_props, log_derivative_extension, integral_closure_adjoin, derivation_integrality, iterated_derivative_bounds,
+    coordinate_valuation_props, log_derivative_extension, derivative_clears_integral_elements, derivation_integrality, iterated_derivative_bounds,
     derivation_det_facts, change_of_transcendence_basis, effective_monic_relation, integrality_transfer, small_derivative_criterion,
     valuation_jacobian_bound, placewise_reduction, unit_height_step, placewise_regularity_bound, local_height_estimate,
-    divisorial_place_estimate, pair_growth_bound, basis_size_bound, global_height_sum, assembled_main_proof,
+    divisorial_place_estimate, specialisation_step, basis_size_bound, global_height_sum, assembled_main_proof,
     lifted_lang_vojta_bounds, lang_vojta_to_bombieri_lang⟩
 
 theorem explicit_inequalities_proved : ProofSteps.ExplicitInequalities2 :=
-  ProofSteps.explicit_atlas_bounds_holds Complete2.readCoordinate ExplicitBoundAssembly.readCoordinate
-      EffectiveDerivationBounds.slope_one_ingredients Complete2.basicSubs ideal_height_prerequisites
+  ProofSteps.explicit_atlas_bounds_holds Complete2.counting_prerequisites ExplicitBoundAssembly.counting_prerequisites
+      EffectiveDerivationBounds.derivation_height_steps Complete2.basicSubs ideal_height_prerequisites
     ⟨TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound
         TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point,
         TensorValuationExtension.derivation_lift_to_algebraic_closure,

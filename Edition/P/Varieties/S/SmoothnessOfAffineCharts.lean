@@ -61,7 +61,7 @@ theorem lift {N c : ℕ} {G : J → Poly2 N E} (hLci2 : IsLocalCompleteIntersect
       exact zero_ne_one this, fun f m => (ev f).trans (Ideal.Quotient.eq_zero_iff_mem.2 (hILeM _ (hGenMem f m)))⟩
     refine n0 ((ev _).trans (Ideal.Quotient.eq_zero_iff_mem.2 (le ?_)))
     let T : Matrix (Fin c) (Fin c) R := Matrix.of fun i j => aeval x (pderiv (κ j) (G (ι i)))
-    have hAevalDet : aeval x (exists_eval_det_ne_zero_of_indep G ι κ) = T.det := AlgHom.map_det _ _
+    have hAevalDet : aeval x (jacobianMinor G ι κ) = T.det := AlgHom.map_det _ _
     obtain ⟨w, hwMem, hw⟩ : ∃ w : Fin c → R, (∀ j, w j ∈ I) ∧ ∀ i, T.det * aeval x (G (ι i)) + ∑ j, T i j * w j = 0 := by
       refine ⟨-T.adjugate.mulVec fun i => aeval x (G (ι i)), fun j => I.neg_mem (show ∑ i, T.adjugate j i * aeval x (G (ι i)) ∈ I from I.sum_mem fun i _ => I.mul_mem_left _ (xG2 _)), fun i => ?_⟩
       have := congrFun (Matrix.mulVec_neg (T.adjugate.mulVec fun i => aeval x (G (ι i))) T) i

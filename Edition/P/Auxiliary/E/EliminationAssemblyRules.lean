@@ -31,7 +31,7 @@ theorem Elimination2.self2 (S : A.M.Sub ι) (α : ℝ) :
 theorem Elimination2.binomialRowFactor {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) {S : A.M.Sub ι}
     {S' : A.M.Sub μ} {a : ι → ℝ} {b : κ → ℝ} {a' : μ → ℝ}
     (hab : ∀ k i, g k i ≠ 0 → Real.log |(g k i : ℝ)| ≤ a i - b k) {X y}
-    (h : A.Elimination2 (κ ⊕ μ) (blockSum2 (commutant_bound_of_pow_sub g S) S') (Sum.elim b a') 0 X y) :
+    (h : A.Elimination2 (κ ⊕ μ) (blockSum2 (mapIntMatrix g S) S') (Sum.elim b a') 0 X y) :
     ∃ X' y', X + A.globalMapDefect g S ≤ X' ∧ y - logRowSupport g ≤ y' ∧
       A.Elimination2 ((ι ⊕ κ) ⊕ μ) (blockSum2 (blockSum2 S ⊥) S') (Sum.elim (Sum.elim a b) a') 0 X' y' :=
   Foundations.binomialRowFactor hg hab h

@@ -13,7 +13,7 @@ namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.V.Vojta
   ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.Lifts3
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 private theorem one_mem_weight_at_most_zero11 {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type}
@@ -256,7 +256,7 @@ private theorem split_homogeneous_factor_eq_of_units {W : Type} [CommRing W] (b 
     (f : ψ × Φ) :
     splitHomogeneousFactor 𝒞 b D (Sum.elim v (Sum.elim (fun j => (u j : W)) fun j => ((u j)⁻¹ : Wˣ))) f =
       𝒞.frameScale b D v u f := by
-  simp only [splitHomogeneousFactor, evalSplitLaurentMonomial, eval_split_laurent_powers_eq_prod_zpow, Sum.elim_inl, MonomialChartData.frameScale, MonomialChartData.auxiliary_structure_of_components,
+  simp only [splitHomogeneousFactor, evalSplitLaurentMonomial, eval_split_laurent_powers_eq_prod_zpow, Sum.elim_inl, MonomialChartData.frameScale, MonomialChartData.evalBeta,
     evalLaurentMonomial]
 
 private theorem split_extended_coordinates_eq_of_units {W : Type} [CommRing W] (inv : Φ → Φ) (v : Φ → W) (u : η → Wˣ)
@@ -268,7 +268,7 @@ private theorem split_extended_coordinates_eq_of_units {W : Type} [CommRing W] (
     funext fun μ => by simp only [evalSplitLaurentMonomial, eval_split_laurent_powers_eq_prod_zpow, Sum.elim_inl, evalLaurentMonomial]
   funext i
   rcases i with i | o
-  · simp only [splitExtendedCoordinates, MonomialChartData.normalizedFrameCoords, MonomialChartData.int_matrix_ext_of_mod_mul_vec, Sum.elim_inl, hm]
+  · simp only [splitExtendedCoordinates, MonomialChartData.normalizedFrameCoords, MonomialChartData.evalLaurentEntry, Sum.elim_inl, hm]
   · simp only [splitExtendedCoordinates, MonomialChartData.normalizedFrameCoords, Sum.elim_inr, Sum.elim_inl]
 
 end Components
@@ -309,7 +309,7 @@ theorem generic_section_from_components : GenericSectionFromComponents := by
   unfold HasGenericHomogeneousRepresentation at hcCond
   choose Q hQ using fun i => hcCond (residueExtension i) (hShiftInv i) (hTheta i) (vr i) (hrep i).1 (hrep i).2.1
   choose R hR using fun i f => (hQ i).2.2 f
-  let P : JetCoeffIndex (PrimeFieldClosure p) n Φ := ∑ j, zeroCoordLift hn (Γ j) ^ p ^ (n - 1) * Q j ^ b
+  let P : WittCoordinatePolynomial (PrimeFieldClosure p) n Φ := ∑ j, zeroCoordLift hn (Γ j) ^ p ^ (n - 1) * Q j ^ b
   let wittVec : ψ × Φ → CoordPolynomial (PrimeFieldClosure p) fun _ : ζ ⊕ Option Φ => n := fun f =>
     ∑ j, homogenizedZeroCoordLift (ζ := ζ) hn (2 * g) (Γ j) ^ p ^ (n - 1) *
       inlWittPoly (Φ := Φ) (PrimeFieldClosure p) (R j f.1) ^ b
@@ -356,7 +356,7 @@ theorem generic_section_from_components : GenericSectionFromComponents := by
     rw [← hz, ← ev_map_eq]
     exact (map_ne_zero_iff χ (RingHom.injective (χ : residueExtension i →+* Ω'))).2 (hEvalNe i)
   let U := wittVariables p (fun _ : Φ ⊕ η ⊕ η => n) (PrimeFieldClosure p)
-  let Diff : ψ × Φ → JetCoeffIndex (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η) := fun f =>
+  let Diff : ψ × Φ → WittCoordinatePolynomial (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η) := fun f =>
     ev (PrimeFieldClosure p) (fun _ : Φ => n) (fun l => U (.inl l)) P -
       (splitHomogeneousFactor 𝒞 b (2 * g) U f).coeff 0 ^ p ^ (n - 1) * ev (PrimeFieldClosure p) _ (splitExtendedCoordinates 𝒞 𝓜.inv U f) (wittVec f)
   have hEvalMap : ∀ f {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Φ ⊕ η ⊕ η) S),
@@ -366,14 +366,14 @@ theorem generic_section_from_components : GenericSectionFromComponents := by
     intro f S _ _ x
     set φ := ev (PrimeFieldClosure p) (fun _ : Φ ⊕ η ⊕ η => n) x with hφ
     have hU : ∀ l, WittVector.truncate n
-        (WittVector.map (φ : JetCoeffIndex (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η) →+* S) (U l)) = WittVector.truncate n (x l) :=
+        (WittVector.map (φ : WittCoordinatePolynomial (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η) →+* S) (U l)) = WittVector.truncate n (x l) :=
       fun l => truncate_map_ev_genericWitt (dep := fun _ : Φ ⊕ η ⊕ η => n) (K := PrimeFieldClosure p) x l
     have h1 : φ (ev (PrimeFieldClosure p) (fun _ : Φ => n) (fun l => U (.inl l)) P) =
         ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) P := by
       rw [ev_map_eq]
       exact DFunLike.congr_fun (ev_eq_of_truncate_eq fun l => hU (.inl l)) P
     have h2 : φ ((splitHomogeneousFactor 𝒞 b (2 * g) U f).coeff 0) = (splitHomogeneousFactor 𝒞 b (2 * g) x f).coeff 0 := by
-      have e1 := WittVector.map_coeff (φ : JetCoeffIndex (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η) →+* S)
+      have e1 := WittVector.map_coeff (φ : WittCoordinatePolynomial (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η) →+* S)
         (splitHomogeneousFactor 𝒞 b (2 * g) U f) 0
       rw [RingHom.coe_coe] at e1
       rw [← e1, map_split_homogeneous_factor]

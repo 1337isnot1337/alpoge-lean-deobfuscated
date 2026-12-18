@@ -7,7 +7,7 @@ import P.NumberFields.S.SwapBasedOrbitLineRenamingPart3
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (ResidueClosureModel)
 
 theorem renaming_preserves_steps : RenamingPreservesSteps := by

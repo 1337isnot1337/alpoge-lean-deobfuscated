@@ -169,7 +169,7 @@ theorem modular_data_of_accumulation_inputs : boundedSectionSpan → RationalIma
     have := Z (fun u => aeval (fun i => u (ξ i)) G) ⟨rename ξ (map (IntermediateField.inclusion hKLeField).toRingHom G),
       fun u => by rw [aeval_rename, aeval_def, eval₂_map]; rfl⟩
     simpa only [hξ] using this
-  obtain ⟨k', J, T1, I, hk, pos, hcard⟩ := normalize_with_positions rat k left_independent_input_proof hAlgClosureLe D (fun i => w (.inl (i, 0))) (fun i => w (.inl (i, 1)))
+  obtain ⟨k', J, T1, I, hk, pos, hcard⟩ := exists_slotIndex_card_le_of_ramanujanSystem rat k left_independent_input_proof hAlgClosureLe D (fun i => w (.inl (i, 0))) (fun i => w (.inl (i, 1)))
     (fun i => w (.inl (i, 2))) (fun i => w (.inl (i, 3))) (fun i r s => w (γ i r s)) (w τ) c T hT a H a1 a2 hwSpec
     (fun i => ⟨sub_ne_zero.1 (hΔ i), hD i 1, hD i 2, hD i 3⟩) hcMem c0 hFieldSpec
     (fun i r s => ⟨fun h0 => by

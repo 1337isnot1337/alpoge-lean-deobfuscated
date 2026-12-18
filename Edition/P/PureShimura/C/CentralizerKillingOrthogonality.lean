@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.DomainOrbitGeometry
 open Matrix PureShimura2.L
-variable {D : Datum2} {x y z : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {a : Vec2 D.n ℚ}
+variable {D : Datum2} {x y z : Vec2 D.n ℝ} {U : RationalSubspace D.n} {a : Vec2 D.n ℚ}
 theorem killing_orth_centralizer (d : D.shiftDerivation U = U) : ∀ a ∈ project2 U, ∀ z ∈ project2 (D.lieCenter U), bounded_generated_field_properties D a z = 0 := fun a m z c => by
   refine (toBilin'_apply' _ _ _).symm.trans ((realSpan_le_iff (W := LinearMap.ker (toBilin' (killingMatrix2 D.L ℝ) a))).2 (fun w k =>
     (toBilin'_apply' _ _ _).trans ((killing_symm _ _).trans (killing_orthogonal_extends_to_real_span (fun x hx => ?_) a m))) c)
@@ -44,7 +44,7 @@ theorem exists_iterated_contraction : BoundedSymplecticDiagonalization := fun D 
     mem_centralizer_of_le_ker (sInf_le ⟨ker_ad_isSub a, mem_real_kernel_of_operator k⟩)⟩, fun _ => eq_zero_of_ad_kernel_nonneg h, fun _ => killing_orth_centralizer⟩⟩
   have hBaseMemX : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
   obtain ⟨U, -, t0, hUSpec⟩ := (hStepBound D ⊤ D.y₀).1 (top_compatible hBaseMemX)
-  have w : ∀ y ∈ D.X, y ∈ D.scheme_bound_of_auxiliary_inputs U D.y₀ := fun y m => hUSpec ▸ ⟨m, mem_realSpan_top⟩
+  have w : ∀ y ∈ D.X, y ∈ D.subspaceSlice U D.y₀ := fun y m => hUSpec ▸ ⟨m, mem_realSpan_top⟩
   obtain ⟨tt, hPointCondition, -⟩ := (hStepBound D U _).2 t0
   have hPpLe : ∀ y V, D.TorsionMatrixCompatibility V y → (∀ x ∈ D.X, x - y ∈ project2 V) → D.pp y ≤ project2 V := fun y V v k b p => by
     obtain ⟨x, -, a, e⟩ := exists_nearby_point_in_direction cayley_param_bijection lie_domain_chart_structure bounded_frobenius_prime_holds v.1 Filter.univ_mem p

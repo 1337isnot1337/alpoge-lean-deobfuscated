@@ -44,8 +44,8 @@ structure UniformBoundInstance (g n n₀ n₁ N L₁ J m s r n' : ℕ) (A₀ : �
   upper : ∀ A M M' M₁ σ σ' σ₁ f f₁ Q Q' Q₁,
     ∀ D : AuxiliaryFrameData Qbar K ⟨g, n₀, n₁, A, m, s, r, M, M', M₁, N, N * m * N + N, L₁, σ, σ', σ₁⟩,
       D = ⟨X, b, u, q, fun ν w i => ∑ j, c ν w i j • e w j, f, f₁, Q, Q', Q₁⟩ → D.IsWellFormed →
-        D.discriminant_estimates_le_bound.HasEntriesIn (algebraMap E Qbar).fieldRange ∧ (HasFinitePlaceSupport T (fun v => D.discriminant_estimates_le_bound.volumeDeficit2 J v) →
-          T.total_layout_size_le (fun v => D.discriminant_estimates_le_bound.volumeDeficit2 J v) + l ≤ m * (m - 1) / 2 * y + finrank ℚ E * V)
+        D.toAuxiliaryCoordinates.HasEntriesIn (algebraMap E Qbar).fieldRange ∧ (HasFinitePlaceSupport T (fun v => D.toAuxiliaryCoordinates.volumeDeficit2 J v) →
+          T.total_layout_size_le (fun v => D.toAuxiliaryCoordinates.volumeDeficit2 J v) + l ≤ m * (m - 1) / 2 * y + finrank ℚ E * V)
 
 attribute [instance] UniformBoundInstance.i₁ UniformBoundInstance.i₂ UniformBoundInstance.i₃ UniformBoundInstance.i₄ UniformBoundInstance.i₅ UniformBoundInstance.i₆ UniformBoundInstance.i₇ UniformBoundInstance.algQBar
 
@@ -108,8 +108,8 @@ theorem eventually_le_of_height_error (sp : HasBoundedFibers.BoxEstimates) (ta :
   have hG : ∀ᶠ i in U, ∀ ν, ∀ w ∈ auxiliaryWeights n₀ n₁, ∀ x,
       Φ i (∑ j, c₀ ν w x j • e₀ w j) = ∑ j, φ i (c₀ ν w x j) • Φ i (e₀ w j) :=
     eventually_all.mpr fun ν => (eventually_all_finset _).mpr fun w _ => eventually_all.mpr fun x => EventuallyGeneratingHom.linearCombinations hl _ _
-  have key : ∀ᶠ i in U, (D₀.discriminant_estimates_le_bound.map (φ i)).HasEntriesIn (algebraMap (c i).E Qbar).fieldRange ∧
-      (HasFinitePlaceSupport (c i).T (fun v => (D₀.discriminant_estimates_le_bound.map (φ i)).volumeDeficit2 J v) → (c i).T.total_layout_size_le (fun v => (D₀.discriminant_estimates_le_bound.map (φ i)).volumeDeficit2 J v) + (c i).l ≤
+  have key : ∀ᶠ i in U, (D₀.toAuxiliaryCoordinates.map (φ i)).HasEntriesIn (algebraMap (c i).E Qbar).fieldRange ∧
+      (HasFinitePlaceSupport (c i).T (fun v => (D₀.toAuxiliaryCoordinates.map (φ i)).volumeDeficit2 J v) → (c i).T.total_layout_size_le (fun v => (D₀.toAuxiliaryCoordinates.map (φ i)).volumeDeficit2 J v) + (c i).l ≤
         m * (m - 1) / 2 * (c i).y + finrank ℚ (c i).E * (c i).V) := by
     filter_upwards [admissibleSpec ℕ U k₀ F₀ Qbar _ φ Φ hl X₀ (fun i => (c i).X) sigma (hx.mono fun _ h => h.1) hσ _ D₀ rfl hD, he, hx,
       hG] with i h1 h2 h3 h4

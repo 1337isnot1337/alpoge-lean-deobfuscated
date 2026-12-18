@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes lower tail integrability and column span deficit bounds, then derives a
-logarithmic limit for exponential transforms of bounded nonnegative functions.
+For measurable 0 ≤ f ≤ m with integrable negative deficit and all positive exponential
+tilts integrable, V(a) = ∫ a exp(aβ) f(β) gives mL(log V(1/L) − log m) → ∫ (f − m 1_{β<0}).
 -/
 
 module
@@ -21,7 +21,7 @@ theorem integrableOn_filtration_deficit {L : Type*} [CompleteValuedLattice L] (x
   have mono : Monotone fun a => mass2 L - val (x.step a) :=
     fun a b h => sub_le_sub_left (Filtration2.val_mono (x.anti h)) _
   have hLeftTailIntegrable : IntegrableOn (fun a => mass2 L - val (x.step a)) (Iio (-1)) := by
-    refine Integrable.mono (x.upperIntegrable.mono_set (Iio_subset_Iio (by norm_num : (-1 : ℝ) ≤ 0)))
+    refine Integrable.mono (x.negTailIntegrable.mono_set (Iio_subset_Iio (by norm_num : (-1 : ℝ) ≤ 0)))
       mono.measurable.aestronglyMeasurable (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [norm_mul]
     refine le_mul_of_one_le_left (norm_nonneg _) ?_
@@ -32,13 +32,13 @@ theorem integrableOn_filtration_deficit {L : Type*} [CompleteValuedLattice L] (x
 
 theorem columnSpan_deficit_le_sum {M : FiniteRankModel.{0} ℚ} {σ κ : Type} [Fintype σ] [DecidableEq σ] (v : Matrix σ κ ℤ)
     (U : κ → M.Sub Unit) (e : σ → κ) (he : ∀ j j', v j' (e j) = if j' = j then 1 else 0) :
-    FiniteRankModel.size2 (⊤ : M.Sub σ) - FiniteRankModel.size2 (columnSpan v U) ≤ ∑ j, (M.mass2 - FiniteRankModel.size2 (U (e j))) := by
+    FiniteRankModel.relativeDimension (⊤ : M.Sub σ) - FiniteRankModel.relativeDimension (columnSpan v U) ≤ ∑ j, (M.mass2 - FiniteRankModel.relativeDimension (U (e j))) := by
   have top : (⊤ : M.Sub σ) = span2 1 fun _ : σ => ⊤ := by
     rw [span_one]
-    exact ext2 fun x => iff_of_true (mem_top2 _) (Sub.mem_step_iff_fixed.2 fun _ => mem_top2 _)
+    exact ext2 fun x => iff_of_true (mem_top2 _) (Sub.mem_pow.2 fun _ => mem_top2 _)
   have le : M.rel (⊤ : M.Sub σ) (columnSpan v U) ≤ ∑ j, M.rel ⊤ (U (e j)) := by
     rw [top]
-    refine rel_sigmaMatrices_le_sum M.toMeasuredSystem 1 _ _ fun j => le_trans (le_of_eq ?_)
+    refine rel_span2_le_sum M.toMeasuredSystem 1 _ _ fun j => le_trans (le_of_eq ?_)
       (le_iSup (fun i => mapVector (fun j => (v j i : ℚ)) (U i)) (e j))
     congr 1
     funext j'
@@ -88,12 +88,12 @@ theorem tendsto_integral_exp_mul_centered (hf : Measurable f) (h₀ : ∀ β, 0 
   · simpa using (((tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)).mul_const β).rexp.mul_const
       (f β - if β < 0 then m else 0))
 
-theorem tendsto_scaled_log_increment {J : ℕ → ℝ} {J₀ : ℝ} (hm : 0 < m) (hIndexJ : Tendsto J atTop (𝓝 J₀)) :
+theorem tendsto_scaled_log_increment {J : ℕ → ℝ} {J₀ : ℝ} (hm : 0 < m) (hJTendsto : Tendsto J atTop (𝓝 J₀)) :
     Tendsto (fun L : ℕ => m * (L * (Real.log (m + 1 / L * J L) - Real.log m))) atTop (𝓝 J₀) := by
   have small : Tendsto (fun L : ℕ => 1 / (L : ℝ) * J L / m) atTop (𝓝 0) := by
-    simpa using ((tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)).mul hIndexJ).div_const m
+    simpa using ((tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)).mul hJTendsto).div_const m
   have hScaledTendsto : Tendsto (fun L : ℕ => L * (1 / (L : ℝ) * J L / m)) atTop (𝓝 (J₀ / m)) := by
-    refine (hIndexJ.div_const m).congr' ((eventually_gt_atTop 0).mono fun L hL => ?_)
+    refine (hJTendsto.div_const m).congr' ((eventually_gt_atTop 0).mono fun L hL => ?_)
     have : (0 : ℝ) < L := Nat.cast_pos.2 hL
     field_simp
   have lim := (Real.tendsto_nat_mul_log_one_add_of_tendsto hScaledTendsto).const_mul m

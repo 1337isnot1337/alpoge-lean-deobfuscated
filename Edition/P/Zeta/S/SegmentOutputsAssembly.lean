@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a band approximation hypothesis with frame and filter hypotheses to deliver the
-segment output statement, acting as an assembly lemma.
+Derive the plateau profile conversion from existence of band approximants, the main approximation
+statement and the filter statement. Combine the two segment constructions at common thresholds.
 -/
 
 module
@@ -28,26 +28,26 @@ theorem segment_outputs_assembly (hH : BandApproximantExists) (hT : ZetaTheory.B
   obtain ⟨cB, C₃', hCThreePrime, hB⟩ := uniform_band_approximation_construction hH
   refine ⟨max cA cB, max C₁ (C₃' + 1), ?_⟩
   intro ce hce β₀ cp hβ₀ hBetaBound hcp
-  obtain ⟨hCOffsetLeBe, hBeta, hBeEstimate⟩ := shrinkBeta_bounds hβ₀ hBetaBound
+  obtain ⟨hReducedBetaLower, hBeta, hBeEstimate⟩ := shrinkBeta_bounds hβ₀ hBetaBound
   have hBetaPos : 0 < reducedBeta β₀ := by linarith
   obtain ⟨C, hCPos, hA1⟩ := hA ce (le_of_max_le_left hce) (reducedBeta β₀) cp hBetaPos hBeEstimate hcp
-  have hUpper : 0 < cp ^ 2 / 4 := by positivity
-  obtain ⟨cKey, hCKey, hB1⟩ := hB ce (le_of_max_le_right hce) β₀ (cp ^ 2 / 4) C hβ₀ hBetaBound hUpper (by linarith)
+  have hCpSqDivFourPos : 0 < cp ^ 2 / 4 := by positivity
+  obtain ⟨cKey, hCKey, hB1⟩ := hB ce (le_of_max_le_right hce) β₀ (cp ^ 2 / 4) C hβ₀ hBetaBound hCpSqDivFourPos (by linarith)
   obtain ⟨cm, hCmPos, hCm⟩ := exists_density_lower_bound
-  refine ⟨cm * β₀ ^ 4 * (cp ^ 2 / 4), cp ^ 2 / 4, cKey, by positivity, hUpper, ?_⟩
+  refine ⟨cm * β₀ ^ 4 * (cp ^ 2 / 4), cp ^ 2 / 4, cKey, by positivity, hCpSqDivFourPos, ?_⟩
   intro ϑ C' A'' cg hTheta
-  obtain ⟨A₁, h₁, hA₁, hh₁, hTwoLe⟩ := hB1 ϑ C' A'' cg hTheta
-  obtain ⟨A', h₀', hAPrime, hA2⟩ := hA1 ϑ A₁ hTheta hA₁
-  refine ⟨max A' A₁, max h₀' h₁, lt_max_of_lt_left hAPrime, ?_⟩
+  obtain ⟨A₁, h₁, hA₁, hh₁, hBandParameters⟩ := hB1 ϑ C' A'' cg hTheta
+  obtain ⟨A', h₀', hThresholdPos, hA2⟩ := hA1 ϑ A₁ hTheta hA₁
+  refine ⟨max A' A₁, max h₀' h₁, lt_max_of_lt_left hThresholdPos, ?_⟩
   intro a
   obtain ⟨offsetA, combinedOffset, hAuxBound⟩ := hA2 a
-  obtain ⟨hScaledIndicator, relationDegreeBound, hProbBound⟩ := hTwoLe (a + 2 + |offsetA|)
-  refine ⟨hScaledIndicator, max combinedOffset relationDegreeBound, ?_⟩
+  obtain ⟨offsetB, scaleExponentB, hBandThreshold⟩ := hBandParameters (a + 2 + |offsetA|)
+  refine ⟨offsetB, max combinedOffset scaleExponentB, ?_⟩
   intro B
   obtain ⟨xA, hxA2⟩ := hAuxBound B
-  obtain ⟨xB, -, hxB2⟩ := hProbBound B
+  obtain ⟨xB, -, hxB2⟩ := hBandThreshold B
   obtain ⟨x₀, hx₀⟩ := Filter.eventually_atTop.1 (SegmentParameterBounds.eventually_segment_size_bounds (xA := xA) (xB := xB) (C := C)
-    (cp := cp) (cr := cp ^ 2 / 4) hTheta (lt_max_of_lt_left hAPrime : 0 < max h₀' h₁) (by linarith : (0 : ℝ) < A₁)
+    (cp := cp) (cr := cp ^ 2 / 4) hTheta (lt_max_of_lt_left hThresholdPos : 0 < max h₀' h₁) (by linarith : (0 : ℝ) < A₁)
     (by linarith : (0 : ℝ) ≤ C) hβ₀)
   refine ⟨x₀, ?_⟩
   intro x hx η hη₁ hη₂ n hn₁ hn₂ m Λ _ _ _ f e₀ G G' hGRel hmn hcard hCount hMapHyp hfm he₀ hG'
@@ -97,7 +97,7 @@ theorem segment_outputs_assembly (hH : BandApproximantExists) (hT : ZetaTheory.B
     hxB2 x hxB η hPowLeEta hEtaLeH1 n hn₁ hn₂ ⌊cp * m / 2⌋₊ (Setup3 m ⌊cp * m / 2⌋₊ Λ × Fin N₁)
       (replicatedBlockWeight (m := m) (r := ⌊cp * m / 2⌋₊) (N₁ := N₁) f) eq eq₁ G' hr1 hFloorLe hΦ hG' hEqLower hEqUpper hEqs hSeqBound2
   have hFloorLower : 10 ^ 6 / β₀ ≤ (⌊cp * m / 2⌋₊ : ℝ) := by
-    have := (div_le_iff₀ hUpper).1 (hxMid.trans hn₁)
+    have := (div_le_iff₀ hCpSqDivFourPos).1 (hxMid.trans hn₁)
     linarith
   refine ⟨⌊cp * m / 2⌋₊, segmentCount (reducedBeta β₀) ⌊cp * m / 2⌋₊ baseIndex, M', segmentOutput η (reducedBeta β₀) ⌊cp * m / 2⌋₊ baseIndex,
     lowerShellIndex η (reducedBeta β₀), hM2, hr1, hFloorLe, ?_, hM', hNM, fun t k => gridCount_le _ _ _ _ t k,
@@ -110,7 +110,7 @@ theorem segment_outputs_assembly (hH : BandApproximantExists) (hT : ZetaTheory.B
       _ ≤ _ := hCm hβ₀ hBetaBound hEtaPos hEtaBeta hFloorLower h2h
   intro w sc h E ρ o ε lo U δ hS hSB2
   have hSA : ProfileFamilyConstruction.ProfileScaleHypotheses ce combinedOffset B x sc h := scaleParameters_mono hx1 (le_max_left _ _) hS
-  have hSB : ProfileFamilyConstruction.ProfileScaleHypotheses ce relationDegreeBound B x sc h := scaleParameters_mono hx1 (le_max_right _ _) hS
+  have hSB : ProfileFamilyConstruction.ProfileScaleHypotheses ce scaleExponentB B x sc h := scaleParameters_mono hx1 (le_max_right _ _) hS
   obtain ⟨witness, hWitness⟩ := hW w sc h hSB hSB2
   refine ⟨witness, ?_⟩
   intro wArg hArg hρ hlo hU hε ho hδ hL

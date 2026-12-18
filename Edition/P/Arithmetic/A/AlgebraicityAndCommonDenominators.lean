@@ -21,7 +21,7 @@ theorem map_aeval_int {σ B B' : Type} [CommRing B] [CommRing B'] [Algebra ℤ B
 
 variable {N : ℕ} {η : ℕ → ℂ} {T : List ℕ}
 
-theorem coe_val_prefix_field (p : SearchProcedure2) (x : ℕ → prefixField N η) : ((p.val x : prefixField N η) : ℂ) = p.val fun k => (x k : ℂ) :=
+theorem coe_val_prefix_field (p : SignedPolynomialCode) (x : ℕ → prefixField N η) : ((p.val x : prefixField N η) : ℂ) = p.val fun k => (x k : ℂ) :=
   (val_comp_ring_hom4 (prefixField N η).val.toRingHom x p).symm
 
 theorem coe_prepend_selected_generators (hT : ∀ i ∈ T, i < N) {i : ℕ} (hi : i < N) :
@@ -31,7 +31,7 @@ theorem coe_prepend_selected_generators (hT : ∀ i ∈ T, i < N) {i : ℕ} (hi 
   | zero => exact coe_field_generator_of_lt N η hi
   | succ k => exact coe_selected_generator N η T hT k
 
-theorem is_algebraic_field_generator (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) {Q : List SearchProcedure2} (hQ : HasCoordinateRelations N T Q η) {i : ℕ}
+theorem is_algebraic_field_generator (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) {Q : List SignedPolynomialCode} (hQ : HasCoordinateRelations N T Q η) {i : ℕ}
     (hi : i < N) : IsAlgebraic (selectedSubalgebra N η T) (fieldGenerator N η i) := by
   rcases hQ i hi with hMem | ⟨h0, h1⟩
   · obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hMem
@@ -79,7 +79,7 @@ theorem is_algebraic_field_generator (h : SignedPolynomialCorrectness) (hT : ∀
     exact_mod_cast this
   exact ⟨aeval vA E, hp0, hRootEval⟩
 
-theorem algebraic_and_degree_compatible (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) {Q : List SearchProcedure2} (hQ : HasCoordinateRelations N T Q η)
+theorem algebraic_and_degree_compatible (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) {Q : List SignedPolynomialCode} (hQ : HasCoordinateRelations N T Q η)
     (y : prefixField N η) : IsAlgebraic (selectedSubalgebra N η T) y ∧ Representable N η T y := by
   have hy : y ∈ IntermediateField.adjoin ℚ (Set.range fun i : Fin N => fieldGenerator N η i) := by
     rw [adjoin_field_generators_eq_top]
@@ -95,7 +95,7 @@ theorem algebraic_and_degree_compatible (h : SignedPolynomialCorrectness) (hT : 
   | inv y _ hy => exact ⟨IsAlgebraic.inv_iff.mpr hy.1, hy.2.inv_of_is_algebraic hy.1⟩
   | mul y z _ _ hy hz => exact ⟨hy.1.mul hz.1, hy.2.mul hz.2⟩
 
-theorem is_transcendence_basis_of_generic (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) (hgen : SelectedAlgebraicIndependent T η) {Q : List SearchProcedure2}
+theorem is_transcendence_basis_of_generic (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) (hgen : SelectedAlgebraicIndependent T η) {Q : List SignedPolynomialCode}
     (hQ : HasCoordinateRelations N T Q η) : IsTranscendenceBasis ℚ (selectedGenerator N η T) := by
   refine isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic.mpr
     ⟨?_, ⟨fun y => (algebraic_and_degree_compatible h hT hQ y).1⟩⟩
@@ -106,7 +106,7 @@ theorem is_transcendence_basis_of_generic (h : SignedPolynomialCorrectness) (hT 
   rw [this]
   exact hgen
 
-theorem exists_common_denominator18 (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) {Q : List SearchProcedure2} (hQ : HasCoordinateRelations N T Q η) {k : ℕ}
+theorem exists_common_denominator18 (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) {Q : List SignedPolynomialCode} (hQ : HasCoordinateRelations N T Q η) {k : ℕ}
     (y : Fin k → prefixField N η) : ∃ D : MvPolynomial ℕ ℤ, aeval (selectedGeneratorSequence N η T) D ≠ 0 ∧ ∀ j, RepresentableWithDenominator N η T D (y j) := by
   choose D hD hP using fun j => (algebraic_and_degree_compatible h hT hQ (y j)).2
   refine ⟨∏ j, D j, by rw [map_prod]; exact Finset.prod_ne_zero_iff.mpr fun j _ => hD j, fun j => ?_⟩

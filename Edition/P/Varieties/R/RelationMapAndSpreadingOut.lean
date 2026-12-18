@@ -43,7 +43,7 @@ theorem smooth_spreads_out_of_laws : SaturationLaws → GeneratorLaws → Jacobi
       exact ⟨fun k _ φ x o => absurd o (z k φ x), 0, fun _ _ => 0, fun _ _ => isHomogeneous_zero _ _ _, fun k _ φ x x0 o => absurd ⟨x0, o⟩ (z k φ x)⟩
   have c := (ci N n a b e E J G₀ γ₀ hHomSpec le can.1).1 can
   obtain ⟨m, t, ht⟩ := SpreadingOutProperties.fin (F := G₀) (H := fun s : {s : (Fin (N - (n + 1)) → J) × (Fin (N - (n + 1)) → Fin N) × Poly2 N E //
-      ∀ j, s.2.2 * G₀ j ∈ gen (G₀ ∘ s.1)} => s.1.2.2 * exists_eval_det_ne_zero_of_indep G₀ s.1.1 s.1.2.1) fun k _ φ x o => by
+      ∀ j, s.2.2 * G₀ j ∈ gen (G₀ ∘ s.1)} => s.1.2.2 * jacobianMinor G₀ s.1.1 s.1.2.1) fun k _ φ x o => by
     obtain ⟨ι, κ, h, p, q⟩ := hHomSpec k φ x ((on E J G₀ k φ x).2 o)
     exact ⟨⟨(ι, κ, h), p⟩, q⟩
   have a1 := SpreadingOutProperties.lift fun i => (t i).1.2.2
@@ -59,7 +59,7 @@ theorem smooth_spreads_out_of_laws : SaturationLaws → GeneratorLaws → Jacobi
   rintro A _ ι inj ⟨⟨h, hScaledLe⟩, ⟨γ, hCapacityLe⟩, hIndexCardLe, hCostLe, hSizeLe, hFirstBound⟩ G rfl
   obtain rfl : (fun l S => map ι (γ (l, S))) = γ₀ := funext fun l => funext fun S => hCapacityLe (l, S)
   have s : IsLocalCompleteIntersection (N - (n + 1)) G := fun k _ φ x o => by
-    obtain ⟨i, q⟩ := hIndexCardLe G (fun i => h i * exists_eval_det_ne_zero_of_indep G (t i).1.1 (t i).1.2.1) (fun _ => rfl)
+    obtain ⟨i, q⟩ := hIndexCardLe G (fun i => h i * jacobianMinor G (t i).1.1 (t i).1.2.1) (fun _ => rfl)
       (fun i => (map_mul _ _ _).trans (congrArg₂ (· * ·) (hScaledLe i) (((gb N A J G).2.2.2 E ι).2.1 _ _ _).symm)) k φ x ((on A J G k φ x).1 o)
     exact ⟨_, _, h i, fun j => hCostLe i j (G ∘ (t i).1.1) _ (fun _ => rfl) ((map_mul _ _ _).trans (congrArg (· * map ι (G j)) (hScaledLe i))), q⟩
   refine ⟨s, e, fun l S => γ (l, S), (ci N n a b e A J G _ s le fun l S => IsHomogeneous.of_map inj (can.1 l S)).2 fun k _ φ x o => ⟨?_,

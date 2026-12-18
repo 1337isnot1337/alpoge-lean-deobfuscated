@@ -68,10 +68,10 @@ theorem dual_basis_tripleForm_symm {deg : Rel2 → ℕ} (hHomog26 : ∀ i, (ρ i
   exact sub_eq_zero.mp h
 
 theorem kills_ratios_iff_kills_entries {I₀ : Fin Z.n → Fin ω.g} (δ : Fin Z.n → Derivation ℚ Z.K Z.K)
-    (hDetEq27 : ∀ I, Z.ratio_const_of_sq_eq ω I₀ I = (Matrix.of fun i p => Z.tripleForm ω (I i) (δ p)).det)
-    (hValEq14 : ∀ a p, Z.tripleForm ω a (δ p) = Z.ratio_const_of_sq_eq ω I₀ (Function.update I₀ p a))
+    (hDetEq27 : ∀ I, Z.cotangentMinorRatio ω I₀ I = (Matrix.of fun i p => Z.tripleForm ω (I i) (δ p)).det)
+    (hValEq14 : ∀ a p, Z.tripleForm ω a (δ p) = Z.cotangentMinorRatio ω I₀ (Function.update I₀ p a))
     (X : Derivation ℚ Z.K Z.K) :
-    (∀ I, X (Z.ratio_const_of_sq_eq ω I₀ I) = 0) ↔ ∀ a p, X (Z.tripleForm ω a (δ p)) = 0 := by
+    (∀ I, X (Z.cotangentMinorRatio ω I₀ I) = 0) ↔ ∀ a p, X (Z.tripleForm ω a (δ p)) = 0 := by
   constructor
   · intro h a p
     rw [hValEq14]
@@ -81,8 +81,8 @@ theorem kills_ratios_iff_kills_entries {I₀ : Fin Z.n → Fin ω.g} (δ : Fin Z
     exact derivation_det_eq_zero X _ fun i j => by simpa using h (I i) j
 
 theorem kills_adjoin_iff_kills_ratios (I₀ : Fin Z.n → Fin ω.g) (X : Derivation ℚ Z.K Z.K) :
-    (∀ y ∈ IntermediateField.adjoin ℚ (Set.range (Z.ratio_const_of_sq_eq ω I₀)), X y = 0) ↔
-      ∀ I, X (Z.ratio_const_of_sq_eq ω I₀ I) = 0 := by
+    (∀ y ∈ IntermediateField.adjoin ℚ (Set.range (Z.cotangentMinorRatio ω I₀)), X y = 0) ↔
+      ∀ I, X (Z.cotangentMinorRatio ω I₀ I) = 0 := by
   constructor
   · intro h I
     exact h _ (IntermediateField.subset_adjoin _ _ ⟨I, rfl⟩)

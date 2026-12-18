@@ -11,7 +11,7 @@ import P.Consequences.F.FractionFieldDerivationExtension
 import P.Consequences.P.PrimeIdealFunctionFieldConstruction
 import P.Consequences.P.PlaneCoordinateDerivationConstruction
 
-namespace E291425.hSpecialize6
+namespace ArithmeticBackground.AffineLogJacobian
 open MvPolynomial NumberField Height ArithmeticCore.V ArithmeticResults.PairHeightReductions
 noncomputable section
 
@@ -98,9 +98,9 @@ theorem affine_log_jacobian_sum_le_height (hV : LogJacobianHeightBound3 Set.univ
   let P : StatementData.Pair :=
     { K := K, M := 2, x := y, x_zero := hY0Eq
       x_ne := Fin.cases (hY0Eq ▸ one_ne_zero) fun j h => X_ne_zero j (hinj _ ((hYSucc j).symm.trans h))
-      auxProof := eq_top_iff.2 ((coordinates_generate_function_field 2 ⊥ K ψ hψ).symm.le.trans
+      coordinatesGenerateField := eq_top_iff.2 ((coordinates_generate_function_field 2 ⊥ K ψ hψ).symm.le.trans
         (IntermediateField.adjoin.mono _ _ _ (by rintro _ ⟨j, rfl⟩; exact ⟨j.succ, hYSucc j⟩)))
-      n := 2, shiftDerivation := derivBasis, r := 1, g := fun _ => 1, deg := fun _ => 0
+      n := 2, basisOfQDerivations := derivBasis, r := 1, g := fun _ => 1, deg := fun _ => 0
       homogeneous := fun _ => isHomogeneous_one _ _
       proper := ⟨0, by rw [map_one]; exact one_ne_zero⟩ }
   have hJacobianEq : ∀ q : Fin 2 → ArithmeticCompatibleForms ℚ 2, P.logJacobian2 (fun i => aeval y (q i)) = logJacobianDet2 y q := fun q => by
@@ -148,4 +148,4 @@ theorem affine_log_jacobian_sum_le_height (hV : LogJacobianHeightBound3 Set.univ
   congr!
 
 end
-end E291425.hSpecialize6
+end ArithmeticBackground.AffineLogJacobian

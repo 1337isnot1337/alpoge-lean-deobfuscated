@@ -14,7 +14,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -41,7 +41,7 @@ def degree_blockSum_ge (x y z : S.A.M.F) : S.A.M.F := genericFiberOrZero S.A.mas
 def tripleNormLimit (x y z : S.X) : ℝ :=
   exists_ultrafilter_limit R.U fun i => MetricCone.norm2 (S.degree_blockSum_ge (S.rep x i) (S.rep y i) (S.rep z i)) / S.lam i
 def normalizedPairLimit (v : ℕ → ℕ) (y z : S.X) : ℝ :=
-  exists_ultrafilter_limit R.U fun i => S.A.auxiliary_structure_of_components (v i) (S.rep y i) (S.rep z i) / ((S.lam i : ℝ) ^ 2 * R.J i)
+  exists_ultrafilter_limit R.U fun i => S.A.valuationPairingSum (v i) (S.rep y i) (S.rep z i) / ((S.lam i : ℝ) ^ 2 * R.J i)
 
 structure CATZeroModel : Type 1 where
   B : Type
@@ -102,4 +102,4 @@ structure LaurentAndBoxEstimates (u : ℕ → ℕ) (v : S.CATZeroModel) : Prop w
     ∀ n, v.busemannSlope x n + v.busemannSlope z n - e ≤ v.busemannSlope (x ⊞ z) n
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

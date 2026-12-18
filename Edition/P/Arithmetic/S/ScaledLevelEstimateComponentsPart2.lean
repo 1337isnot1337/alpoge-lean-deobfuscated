@@ -10,7 +10,7 @@ import P.Arithmetic.F.ForwardGrowthAndExceptionalBoundsPart2
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.ScaledPointBound
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2 HasBoundedMatchedGenerators MatchedGenerated)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt height2 HasBoundedMatchedGenerators MatchedGenerated)
 open StatementData (ht)
 open Fintype (card)
 
@@ -22,16 +22,16 @@ def ScaledDerivativeQuotientSize : Prop := ∀ (K γ σ τ : Type) [Field K] [Ch
 
 def DirectionSelection : Prop := ∀ (F γ σ : Type) [Field F] [NumberField F] [Fintype γ] [Fintype σ] [DecidableEq σ]
   (r : ℕ) (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin r) F)
-  (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F), FieldInequalityAt 𝓛 c₀ x V A → ∀ ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ,
+  (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F), IsTangentFrameAt 𝓛 c₀ x V A → ∀ ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ,
   (∀ i, 𝓛.ρ i = rename .inr (ρ i)) → ∀ (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r)) (c : γ → F) (t : Fin 𝓛.s → F) (ϑ : F),
   t = (fun i => x (.inl (𝓛.e i))) → 𝒮.coord2 c t ϑ = x →
   (∀ j l, 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) l = A j l / x l) →
   ∀ (z' : Fin (card σ) → γ → F) (Λ : ℝ), 0 ≤ Λ → 𝒮.TangentDirectionsSpan c t ϑ z' →
-  (∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (z' b) ∧ ∀ I v, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 →
+  (∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (z' b) ∧ ∀ I v, 𝒮.logDerivMinor c t ϑ I ≠ 0 →
     (∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) (I j) = 0) → ∀ l,
-      (∀ w : FinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+      (∀ w : FinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
         w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ 1) ∧
-      ∀ w : InfinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+      ∀ w : InfinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
         w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ Real.exp Λ) →
   MatchedGenerated 𝓛 c₀ x A (fun b l => x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) 0) l) Λ
 
@@ -77,17 +77,17 @@ def LevelSizeEstimate : Prop := ∀ (a : ℕ) (G G' : ℕ → ℕ), ForwardStep 
 def BoundedTangentGeneratorsOfEstimates : Prop := ∀ (a : ℕ) (G G' : ℕ → ℕ), ForwardStep a G G' → ∀ (F γ σ : Type) [Field F] [NumberField F]
   [Fintype γ] [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F)
   (V : Matrix σ (σ ⊕ Fin r) F) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F), (card σ + r + 1) ^ (card σ + 1) ≤ a →
-  FieldInequalityAt 𝓛 c₀ x V A → ∀ ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ, (∀ i, 𝓛.ρ i = rename .inr (ρ i)) →
+  IsTangentFrameAt 𝓛 c₀ x V A → ∀ ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ, (∀ i, 𝓛.ρ i = rename .inr (ρ i)) →
   ∀ (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r)) (c : γ → F) (t : Fin 𝓛.s → F) (ϑ : F) (Λ₀ Λ : ℝ),
   t = (fun i => x (.inl (𝓛.e i))) → 𝒮.Size2 ρ (G g) → 0 ≤ Λ₀ → Λ₀ ≤ Λ → (∀ k, ht (c k) ≤ Λ) → 𝒮.Regular2 c t ϑ →
   𝒮.coord2 c t ϑ = x → QuotOfSize2 (G g) (Sum.elim c x) ϑ →
   (∀ j l, 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) l = A j l / x l) →
   ∀ z' : Fin (card σ) → γ → F, (∀ b k, ht (z' b k) ≤ Λ₀) → 𝒮.TangentDirectionsSpan c t ϑ z' →
-  (∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (z' b) ∧ ∀ I v, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 →
+  (∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (z' b) ∧ ∀ I v, 𝒮.logDerivMinor c t ϑ I ≠ 0 →
     (∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) (I j) = 0) → ∀ l,
-      (∀ w : FinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+      (∀ w : FinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
         w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ 1) ∧
-      ∀ w : InfinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+      ∀ w : InfinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
         w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ Real.exp Λ₀) →
   HasBoundedMatchedGenerators 𝓛 c₀ x A (G' g) Λ
 

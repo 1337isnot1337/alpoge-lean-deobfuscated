@@ -1,7 +1,10 @@
 /- Reading edition
-Parametrizes theta values holomorphically up to nonzero scalars and shows that generic
-lattice points land in every nonempty open set. Combines these with stated hypotheses to
-prove a final statement.
+Parametrizes level four theta values holomorphically up to nonzero scalars. Also builds
+a surjective linear map and a residual set of parameters whose points map into every
+nonempty open set in the stated sense. These combine with the stated hypotheses to prove
+the period representation statement. The theorem names dense_torsion and cast_val_of_dvd
+are archive names. The first is the generic parameter construction, not a density claim
+about torsion. The second is the final assembly.
 -/
 
 import P.Heights.P.PeriodRepresentationsAndHeightTransfer
@@ -19,22 +22,22 @@ theorem exists_differentiable_level_four_theta_lift {G : ℕ} {W : Matrix (Fin G
     (∀ b, levelFourTheta W b ≠ 0 ∧ ∃ s : ℂ, s ≠ 0 ∧ levelFourTheta W b = s • Y (π b)) ∧ ∀ a, ∃ b, trivialAbelianVariety 4 W a = levelFourTheta W b := by
   obtain ⟨Λ, -, hTSpec⟩ := ThetaArithmetic.T.exists_level_four_parametrization sg
   obtain ⟨π, hπ⟩ := sg.exists_differential_equiv_rat
-  have hFormEq : ∀ v, levelFourTheta W v = mul_vec_eq_of_cm_fixed_torsion 4 W v := fun v => _root_.funext (theta_const_eq_translate sg _)
+  have hFormEq : ∀ v, levelFourTheta W v = scaledTranslatedThetaChar 4 W v := fun v => _root_.funext (theta_const_eq_translate sg _)
   have hFormNe : ∀ v, levelFourTheta W v ≠ 0 := fun v => trivialAbelianVariety_ne_zero sg ⟨2, rfl⟩ four_ne_zero (((4 : ℕ) : ℝ) • v)
   exact ⟨π, thetaLevel 4 W, hTSpec.diff, fun v => ⟨hFormNe v, _, left_ne_zero_of_smul (((hFormEq v).trans (sg.shifted_eq_exp_smul 4 v)).symm.trans_ne (hFormNe v)), ((hFormEq v).trans (sg.shifted_eq_exp_smul 4 v)).trans (by rw [hπ])⟩,
     fun a => ⟨((4 : ℕ) : ℝ)⁻¹ • a, congrArg (trivialAbelianVariety 4 W) (smul_inv_smul₀ (Nat.cast_ne_zero.2 four_ne_zero) a).symm⟩⟩
 
 theorem dense_torsion {K : Ground2} {A : ArithmeticCore.AbelianHeights2.AbelianVariety2 K} {e : Q →+* ℂ} {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {j : V (Fin g) →+ diagonalEqualizer.stepFiber.KernelTestBounds (mollify A) e} (t : diagonalEqualizer.stepFiber.ExplicitRepresentation (mollify A) Ω j) :
     ∃ (L : V (Fin g) →ₗ[ℝ] Fin g → ℂ) (q : (Fin g → ℂ) → Prop), Function.Surjective L ∧ (∀ᶠ w in residual _, q w) ∧
-      ∀ a, q (L a) → ∀ O : A.toOver.left.Opens, Nonempty O → ⊤ ≤ (j a).exists_morphism_of_point_map ⁻¹ᵁ O := by
+      ∀ a, q (L a) → ∀ O : A.toOver.left.Opens, Nonempty O → ⊤ ≤ (j a).schemeHom ⁻¹ᵁ O := by
   obtain ⟨U, t₀, u, N, x, dt, hj⟩ := t.exp
   obtain ⟨π, hπ⟩ := t.sg.exists_differential_equiv_rat
   have := countable_algebraicClosure_rat
   have := A.proper
   refine ⟨(N.mulVecLin.restrictScalars ℝ).comp π.toLinearEquiv.toLinearMap, _, Function.Surjective.comp (g := N.mulVec) (CanonicalHeights2.P.SchemeChartsAndPeriods.exists_mulVec_eq_of_det_ne_zero dt) π.surjective,
-    gen A.toOver.hom (e.comp (algebraMap K Q)) (fun w => (u w).exists_morphism_of_point_map) (fun P h => (x.surj (Additive.ofMul (Over.homMk P h))).imp fun w r => congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map r)
-      (fun w U s => Hypotheses.ev (u w).exists_morphism_of_point_map U s) (fun w U s h => ?_) (fun U s => x.holomorphic U s), fun a h => ?_⟩
-  · exact (show Hypotheses.ev (u w).exists_morphism_of_point_map U s = CanonicalHeights2.P.RepresentsEmbeddingCoordinates.ev _ h s from dif_pos h).symm ▸ CanonicalHeights2.P.RepresentsEmbeddingCoordinates.preimage_basic_open_iff_ev_ne_zero _ h s
+    gen A.toOver.hom (e.comp (algebraMap K Q)) (fun w => (u w).schemeHom) (fun P h => (x.surj (Additive.ofMul (Over.homMk P h))).imp fun w r => congrArg Hypotheses.CoordinateFamily.schemeHom r)
+      (fun w U s => Hypotheses.ev (u w).schemeHom U s) (fun w U s h => ?_) (fun U s => x.holomorphic U s), fun a h => ?_⟩
+  · exact (show Hypotheses.ev (u w).schemeHom U s = CanonicalHeights2.P.RepresentsEmbeddingCoordinates.ev _ h s from dif_pos h).symm ▸ CanonicalHeights2.P.RepresentsEmbeddingCoordinates.preimage_basic_open_iff_ev_ne_zero _ h s
   · rw [hj, ← hπ]
     exact h
 end CanonicalHeights2.P.GenericComplexPoints

@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs a Boolean local-application map supported at two distinct vertices that moves
-the control coordinate of a controlled tensor from one vertex to the other using a
-diagonal indicator.
+For distinct vertices u ≠ q and basepoint a₀, constructs a Boolean kernel B with B v
+a b = decide (b = ((a.1, a₀), a₀)) off {u, q} whose 0-1 localApply sends tensor2
+(controlledTensor u G) (diagonalIndicator {u, q}) to controlledTensor q G for all G.
 -/
 
 module
@@ -39,10 +39,10 @@ theorem controlledTensor_move_control [∀ v, DecidableEq (X v)] {A : Type} [Fin
         · subst hq
           simp [hu]
         · simp [hu, hq]
-  · intro w hw hWCond
+  · intro w hw hTensorNeZero
     have hSndEq : (w u).2 = (w q).2 := by
       by_contra hc
-      exact hWCond (by simp [tensor2, diagonalIndicator, hc])
+      exact hTensorNeZero (by simp [tensor2, diagonalIndicator, hc])
     have hq : (w q).2 = (z q).2 := by
       have := hw q
       simp [h.symm] at this

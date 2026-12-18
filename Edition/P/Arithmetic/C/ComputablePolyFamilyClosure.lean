@@ -16,16 +16,16 @@ theorem computable_mvpoly_family_closure : PolyClosureStep := by
   intro hC hE
   exact {
     comp := fun {_ _ _ _ _ f} ⟨c, hc, hWitness⟩ hf => ⟨fun a => c (f a), hc.comp hf, fun a => hWitness (f a)⟩
-    var := fun {_ _ f} hf => ⟨fun a => [(false, [f a])], by fun_prop, fun a => by simp [SearchProcedure2.val]⟩
+    var := fun {_ _ f} hf => ⟨fun a => [(false, [f a])], by fun_prop, fun a => by simp [SignedPolynomialCode.val]⟩
     int := fun {_ _ f} hf => ⟨fun a => List.replicate (f a).toNat (false, []) ++ List.replicate (-f a).toNat (true, []),
       by fun_prop, fun a => by
         rw [val_append]
-        obtain ⟨n, h | h⟩ := Int.eq_nat_or_neg (f a) <;> simp [SearchProcedure2.val, List.sum_replicate, h]⟩
+        obtain ⟨n, h | h⟩ := Int.eq_nat_or_neg (f a) <;> simp [SignedPolynomialCode.val, List.sum_replicate, h]⟩
     add := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => c a ++ d a, by fun_prop, fun a => by
       rw [ev_append hC, hcSpec, hdSpec3]⟩
-    sub := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => SearchProcedure2.sub2 (c a) (d a), by fun_prop, fun a => by
+    sub := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => SignedPolynomialCode.sub2 (c a) (d a), by fun_prop, fun a => by
       rw [val_X_sub hC, hcSpec, hdSpec3]⟩
-    mul := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => SearchProcedure2.mul (c a) (d a), by fun_prop, fun a => by
+    mul := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => SignedPolynomialCode.mul (c a) (d a), by fun_prop, fun a => by
       rw [val_X_mul hC, hcSpec, hdSpec3]⟩
     ite := fun {_ _ _ _ b _} hb ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => if b a then c a else d a,
       Computable2.tailComplementSum.ite_guard hb hc hd, fun a => by dsimp only; split_ifs <;> simp [hcSpec, hdSpec3]⟩
@@ -43,11 +43,11 @@ theorem computable_mvpoly_family_closure : PolyClosureStep := by
         congr 1
         ext i j
         simp [Nat.unpair_pair]⟩
-    isZero := fun ⟨c, hc, hcSpec⟩ => ComputablePred.computable_iff.2 ⟨fun a => SearchProcedure2.isZero2 (c a),
+    isZero := fun ⟨c, hc, hcSpec⟩ => ComputablePred.computable_iff.2 ⟨fun a => SignedPolynomialCode.isZero2 (c a),
       computable_polynomial_is_zero.comp hc, funext fun a => propext (by rw [isZero_iff_val_X_eq_zero hC, hcSpec])⟩
     deriv := computable_polynomial_pderiv
     size := by
-      show Computable fun c : SearchProcedure2 => (c.map fun m => m.2.length + 1).sum
+      show Computable fun c : SignedPolynomialCode => (c.map fun m => m.2.length + 1).sum
       fun_prop
     bounded := fun c v hWitness => bounded_code_val_of_zero_or_X c v hWitness
     enumerate := exists_computable_enum_bounded_polys hC hE }

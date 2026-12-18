@@ -26,14 +26,14 @@ theorem valuation_nat_cast_le_one10 {K : Type} [Field K] (w : Valuation K ℝ≥
     exact (w.map_add _ _).trans (max_le ih (by rw [map_one]))
 
 theorem hasSimpleRoots_of_monic_unit_derivative {E F : Type} [Field E] [Field F] [Algebra E F] {v : Valuation F ℝ≥0} {y : F}
-    {P : E[X]} (hP : P.Monic) (hIndexWeightEq : P.natDegree = finrank E F) (hpos : 0 < finrank E F) (hy : E⟮y⟯ = ⊤)
+    {P : E[X]} (hP : P.Monic) (hDegEq : P.natDegree = finrank E F) (hpos : 0 < finrank E F) (hy : E⟮y⟯ = ⊤)
     (hRootEval7 : aeval y P = 0) (hCoeffValLe2 : ∀ i, v (algebraMap E F (P.coeff i)) ≤ 1)
     (hDerivVal4 : v (aeval y (derivative P)) = 1) : IsUnramifiedPrimitiveElement E v y := by
   haveI : FiniteDimensional E F := Module.finite_of_finrank_pos hpos
   have hint : IsIntegral E y := .of_finite E y
   have hPMin : P = minpoly E y := by
     refine eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hP (minpoly.dvd E y hRootEval7) ?_
-    rw [hIndexWeightEq, ← IntermediateField.adjoin.finrank hint, hy, IntermediateField.finrank_top']
+    rw [hDegEq, ← IntermediateField.adjoin.finrank hint, hy, IntermediateField.finrank_top']
   subst hPMin
   exact ⟨hint, hy, hCoeffValLe2, hDerivVal4⟩
 
@@ -50,7 +50,7 @@ theorem tripleForm_neg {L F : Type} [Field L] [Field F] [Algebra L F] {g : ℕ} 
     tripleForm L (-φ) x = -tripleForm L φ x := by
   simp [tripleForm, neg_smul]
 
-theorem triple_form_eq_of_scalar_extension (hM : TopFormBaseChange) {E F : Type} [Field E] [Field F] [Algebra AlgebraicNumbers3 E] [Algebra AlgebraicNumbers3 F] [Algebra E F]
+theorem top_form_eq_of_scalar_extension (hM : TopFormBaseChange) {E F : Type} [Field E] [Field F] [Algebra AlgebraicNumbers3 E] [Algebra AlgebraicNumbers3 F] [Algebra E F]
     [IsScalarTower AlgebraicNumbers3 E F] {g : ℕ} {φ ψ : E} {x T : Fin g → E} (h : tripleForm AlgebraicNumbers3 φ x = tripleForm AlgebraicNumbers3 ψ T) :
     tripleForm AlgebraicNumbers3 (algebraMap E F φ) (algebraMap E F ∘ x) = tripleForm AlgebraicNumbers3 (algebraMap E F ψ) (algebraMap E F ∘ T) := by
   have hc : (algebraMap E F).comp (algebraMap AlgebraicNumbers3 E) = (algebraMap AlgebraicNumbers3 F).comp (RingHom.id AlgebraicNumbers3) :=
@@ -74,7 +74,7 @@ theorem exists_valuation_formNorm_lift (hM : TopFormBaseChange) (hV : RealValuat
   have he := hy v hc
   have hPSpec := (hP E F s v y (hc ▸ hv') he).1
   have hfr := hF.1 E F s v y g T (hc ▸ hv') he (hc ▸ hT)
-  exact ⟨v, hPSpec, algebraMap E F ∘ T, algebraMap E F ψ, hfr, triple_form_eq_of_scalar_extension hM hω, hWitness ψ⟩
+  exact ⟨v, hPSpec, algebraMap E F ∘ T, algebraMap E F ψ, hfr, top_form_eq_of_scalar_extension hM hω, hWitness ψ⟩
 
 theorem exists_const_normalizing_valuation {E : Type} [Field E] [Algebra AlgebraicNumbers3 E] {s : FinitePlace5} {v : Valuation E ℝ≥0}
     (hWitness : IsLocallyDiscreteExtension s v) {f : E} (hf : f ≠ 0) {n : ℕ} (hn : 0 < n) :
@@ -171,12 +171,12 @@ theorem lift_spec_of_aux (hK : KummerGeneratorExists) (hW : KummerValuationLift)
       (by rw [hpp]; exact mul_lt_of_lt_one_right hPowPos he1)
     have hR1 : R < 1 := lt_of_le_of_lt (min_le_right _ _) (hep ▸ hVLt)
     have hRMul : R * s.v c ≤ e ^ s.p := (le_div_iff₀ hcpos).1 (min_le_left _ _)
-    obtain ⟨h, hLower, hCases⟩ := hD E s v g T f ζ R hWitness hT.unitLift hf1 hζ hR
-    have hHNe : h ≠ 0 := by rintro rfl; simp at hLower
+    obtain ⟨h, hValOne, hCases⟩ := hD E s v g T f ζ R hWitness hT.unitLift hf1 hζ hR
+    have hHNe : h ≠ 0 := by rintro rfl; simp at hValOne
     obtain ⟨hInvSpec, hGen⟩ := scaled_eigenvector_generator (σ := σ) (inv_ne_zero hHNe) hEigen hgen
     have hz₂ : (z * algebraMap E F h⁻¹) ^ s.p = algebraMap E F (f / h ^ s.p) := by
       rw [mul_pow, hzf, ← map_pow, ← map_mul, inv_pow, div_eq_mul_inv]
-    have hVOne2 : v (f / h ^ s.p) = 1 := by rw [map_div₀, map_pow, hf1, hLower, one_pow, div_one]
+    have hVOne2 : v (f / h ^ s.p) = 1 := by rw [map_div₀, map_pow, hf1, hValOne, one_pow, div_one]
     rcases hCases with hZero | ⟨c', u, h1, h2, hu, hfu, hnp⟩
     ·
       have hPsiNe : ψ ≠ 0 := by

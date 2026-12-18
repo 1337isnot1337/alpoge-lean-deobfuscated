@@ -171,7 +171,7 @@ private theorem extension_unique_of_pow_denominators {R R' : Subalgebra L K} (hl
 theorem generic_model_evaluation_extension : archSqNormOfLeOfNull := by
   intro hLift g L K _ _ _ m m' hle hCoord hcoeff s
   classical
-  obtain ⟨h, hHNe2, hrep⟩ := exists_common_power_denominator_of_fg (R := m.ring) m'.toAlgebra2 m.isFractionRing
+  obtain ⟨h, hHNe2, hrep⟩ := exists_common_power_denominator_of_fg (R := m.ring) m'.ringFinitelyGenerated m.isFractionRing
   obtain ⟨b, c, hBCSpec, hbc⟩ := exists_basis_polynomial_multiple m.coord m.isTranscendenceBasis h hHNe2
   have hΔ : map s b ≠ 0 := fun h0 =>
     hBCSpec (MvPolynomial.map_injective s s.injective (by rw [h0, map_zero]))

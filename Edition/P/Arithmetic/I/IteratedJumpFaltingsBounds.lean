@@ -1,7 +1,7 @@
 /- Reading edition
-Combines the Faltings step chain and base packages to bound the fourth jump iterate,
-records uniform and off-coset statements for later iterates, and assembles existence of
-addition laws.
+Uses the fourth Vojta jump iterate for the coset-or-height
+alternative and uniform coset bounds. The fifth iterate bounds
+heights off the cosets. A separate argument supplies addition laws.
 -/
 
 import P.Arithmetic.J.JumpIterateStepBounds
@@ -47,7 +47,7 @@ theorem importedExplicitOffCosetsBound : importedOffCosetsWith (ArithmeticCore.V
         (base_step_bounded 1))) faltings_bound_fourth_iterate
 
 theorem importedAdditionLawsExistProof : importedAdditionLawsExist :=
-  height_estimate_of_cut_and_presentation projective_group_model_exists closed_sets_have_homogeneous_cuts
+  addition_laws_of_cut_and_presentation projective_group_model_exists closed_sets_have_homogeneous_cuts
       (projModel_group_law_holds chart_cotangent_relations_holds bracket_relation_holds global_subtraction_law_holds)
 
 end AbelianSetting2

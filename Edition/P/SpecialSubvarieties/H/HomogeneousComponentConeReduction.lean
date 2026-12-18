@@ -12,7 +12,7 @@ set_option autoImplicit false
 open Matrix Complex MvPolynomial
 
 namespace Siegel4.commonModelFieldGenerator
-open Siegel2 (AlgebraicLocusFromLocalCharts Base LayeredIndex cone2 bound_of_combined_polynomial_families scheme_bound_of_auxiliary_inputs thetaForms)
+open Siegel2 (AlgebraicLocusFromLocalCharts Base LayeredIndex cone2 thetaConstantAtLevel lieLocus thetaForms)
 
 private theorem eval_smul_of_isHomogeneous {σ : Type} [Fintype σ] {P : MvPolynomial σ ℂ} {k : ℕ}
     (hP : P.IsHomogeneous k) (s : ℂ) (x : σ → ℂ) : eval (s • x) P = s ^ k * eval x P := by
@@ -52,7 +52,7 @@ theorem hControl5 (hF : AlgebraicLocusFromLocalCharts) : Siegel4.commonModelFiel
     obtain ⟨-, -, -, c', -, -, -, -, -, -, hB⟩ := hSetup
     exact ⟨c', hB⟩
   obtain ⟨c', hB⟩ := hExistsBase
-  refine ⟨{f | f ∈ thetaForms M ∧ ∀ τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, u τ = 0 → f τ = 0}, fun f hf => hf.1, ?_⟩
+  refine ⟨{f | f ∈ thetaForms M ∧ ∀ τ ∈ lieLocus 𝔩 τ₀, u τ = 0 → f τ = 0}, fun f hf => hf.1, ?_⟩
   ext τ
   constructor
   · rintro ⟨hτ, hu0⟩
@@ -62,7 +62,7 @@ theorem hControl5 (hF : AlgebraicLocusFromLocalCharts) : Siegel4.commonModelFiel
   have key := mem_cone_of_prod_ne_zero hF hSetup hN (admissible_inf_stabilizer hSetup _) (fun _ : Unit => b) (fun _ => u) fun _ =>
     ⟨hu.holomorphic, fun σ hσ σ' hσ' s h => hu.inv σ hσ σ' hσ' s h.2, hu.bdd⟩
   set A := cone2 (Sum.elim (fun _ => 1) fun _ : Unit => b)
-    (Sum.elim (fun i τ => bound_of_combined_polynomial_families M τ i) fun _ : Unit => u) (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)
+    (Sum.elim (fun i τ => thetaConstantAtLevel M τ i) fun _ : Unit => u) (lieLocus 𝔩 τ₀)
   let cut : MvPolynomial (LayeredIndex g M ⊕ Unit) ℂ → MvPolynomial (LayeredIndex g M) ℂ :=
     fun R => aeval (Sum.elim X fun _ => 0) R
   have hEvalCutEqAeval : ∀ R (y : LayeredIndex g M → ℂ), eval y (cut R) = aeval (Sum.elim y fun _ => 0) R := by
@@ -71,12 +71,12 @@ theorem hControl5 (hF : AlgebraicLocusFromLocalCharts) : Siegel4.commonModelFiel
     | C a => simp [cut]
     | add p q hp hq => simp_all [cut]
     | mul_X p i hp => cases i <;> simp_all [cut]
-  have hMemZeroLocus : Sum.elim (bound_of_combined_polynomial_families M τ) (fun _ => (0 : ℂ)) ∈ zeroLocus ℂ (vanishingIdeal ℂ A) := by
+  have hMemZeroLocus : Sum.elim (thetaConstantAtLevel M τ) (fun _ => (0 : ℂ)) ∈ zeroLocus ℂ (vanishingIdeal ℂ A) := by
     rw [mem_zeroLocus_iff]
     intro R hR
     rw [← hEvalCutEqAeval, ← sum_homogeneousComponent (cut R), map_sum]
     refine Finset.sum_eq_zero fun k _ => ?_
-    refine hf (fun τ' => eval (bound_of_combined_polynomial_families M τ') (homogeneousComponent k (cut R)))
+    refine hf (fun τ' => eval (thetaConstantAtLevel M τ') (homogeneousComponent k (cut R)))
       ⟨⟨k, _, homogeneousComponent_isHomogeneous k _, fun _ => trivial, rfl⟩, ?_⟩
     intro τ' hτ' hu'
     refine eval_homogeneousComponent_eq_zero2 (fun s hs => ?_) k
@@ -85,7 +85,7 @@ theorem hControl5 (hF : AlgebraicLocusFromLocalCharts) : Siegel4.commonModelFiel
     cases i <;> simp [hu']
   obtain ⟨T, hT, hTSpec⟩ := hB.ratIndicator τ hτ.1
   obtain ⟨s, hs, τ', hτ', hx⟩ := key _ hMemZeroLocus ⟨T, hT, by simpa using hTSpec⟩
-  have hθ : bound_of_combined_polynomial_families M τ = s • bound_of_combined_polynomial_families M τ' := by
+  have hθ : thetaConstantAtLevel M τ = s • thetaConstantAtLevel M τ' := by
     funext i
     simpa using hx (.inl i)
   have hu' : u τ' = 0 := by

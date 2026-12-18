@@ -97,7 +97,7 @@ theorem generic_fiber_norm_sq_increment_le (D : Data2 M k) (D' : Data2 M (k + 1)
       rw [hoff s hs, sub_self]
   have hcon : ProjectiveFiltration.localPairing (nd (Fin.last k)) (D'.z (Fin.last k)) (D.supportFiltration.generatedFiltration (FrobeniusData.one2 K) 0) =
       D.supportFiltration.truncatedLocalPairing (D'.g (Fin.last k)) (D'.z (Fin.last k)) (D'.R (Fin.last k)) := by
-    have hOneFixesLast : (FrobeniusData.one2 K).exists_root_of_pow_eq 0 (nd (Fin.last k)) = nd (Fin.last k) := frobenius_zero_apply _ _
+    have hOneFixesLast : (FrobeniusData.one2 K).onePointInverseIterate 0 (nd (Fin.last k)) = nd (Fin.last k) := frobenius_zero_apply _ _
     rw [SaturatedFiltration.localPairing_generatedFiltration, hOneFixesLast]
     simp only [FrobeniusData.one_qpow, one_smul, NNReal.coe_one, div_one]
     show D.supportFiltration.localPairing (chartMatrix (rowPoint (D'.g (Fin.last k)))) (D'.z (Fin.last k)) = _

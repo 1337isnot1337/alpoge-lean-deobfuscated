@@ -1,6 +1,11 @@
 /- Reading edition
 Transports homogeneous polynomial conditions through linear coordinate changes and
 characterizes canonical height bounds by the growth of iterated quartic duplication maps.
+
+Warning: `withTensor` is height invariance under reindexing, with no tensor product.
+`ratio_scalar_descends` bounds the height after a linear map, with no ratio and no
+descent. `certificateBoxes` contains no boxes. `right_base_of_compatible_forms`
+transports the prime vanishing property along a linear equivalence.
 -/
 
 import P.Heights.P.ProjectiveClosureAndHeightDescent
@@ -19,13 +24,13 @@ theorem sub2 (A : (ι → Q) →ₗ[Q] σ → Q) : ∃ S : MvPolynomial σ Q →
     simp [Finset.sum_apply, mul_comm]
   · have := h.aeval (fun j => ∑ i, (C (A (fun k => if i = k then 1 else 0) j) * X i : MvPolynomial ι Q)) fun j => IsHomogeneous.sum _ _ 1 fun i _ => (isHomogeneous_X _ _).C_mul _
     rwa [one_mul] at this
-theorem exists_homogeneous_polynomial_reindex (ε : ι ≃ σ) {e : ℕ} (p : hFLe3 e ι) : ∃ P : MvPolynomial σ Q, P.IsHomogeneous e ∧ ∀ y, aeval (y ∘ ε.symm) P = p ⬝ᵥ degree_le_of_bounded_shear e y := by
+theorem exists_homogeneous_polynomial_reindex (ε : ι ≃ σ) {e : ℕ} (p : HomogeneousFormCoeffs e ι) : ∃ P : MvPolynomial σ Q, P.IsHomogeneous e ∧ ∀ y, aeval (y ∘ ε.symm) P = p ⬝ᵥ tensorPower e y := by
   obtain ⟨P, a, b⟩ := ThetaLevelComparison.exists_homogeneous_linear_combination (ThetaLevelComparison.wordMonomial Q ε) (ThetaLevelComparison.monomialProd_isHomogeneous ε) p fun a => ⟨p a, rfl⟩
   exact ⟨P, a, fun y => (b _).trans (congrArg (p ⬝ᵥ ·) (_root_.funext fun w => ThetaLevelComparison.aeval_monomialProd ε w y))⟩
 omit [Fintype ι] in
-theorem monomials_smul (e : ℕ) (c : Q) (y : ι → Q) : degree_le_of_bounded_shear e (c • y) = c ^ e • degree_le_of_bounded_shear e y := by
+theorem monomials_smul (e : ℕ) (c : Q) (y : ι → Q) : tensorPower e (c • y) = c ^ e • tensorPower e y := by
   ext w
-  simp [degree_le_of_bounded_shear, Finset.prod_mul_distrib]
+  simp [tensorPower, Finset.prod_mul_distrib]
 theorem withTensor (hk : ProjectiveHeightLaws) [Fintype σ] (ε : σ ≃ ι) (v : ι → Q) : ht (v ∘ ε) = ht v :=
   le_antisymm ((hk ι σ v _).2.2.2.2.2.1 fun j => .inr ⟨ε j, 1, .one, (one_mul _).symm⟩) ((hk σ ι _ v).2.2.2.2.2.1 fun j => .inr ⟨ε.symm j, 1, .one, by simp⟩)
 theorem ratio_scalar_descends (hk : ProjectiveHeightLaws) [Fintype σ] (A : (ι → Q) →ₗ[Q] σ → Q) : ∃ C, ∀ v, ht (A v) ≤ ht v + C := by
@@ -40,15 +45,15 @@ theorem right_base_of_compatible_forms (h : PrimeVanishingIdeal x) : PrimeVanish
   obtain ⟨S, s1, s2⟩ := sub2 A.toLinearMap
   obtain ⟨S', t1, t2⟩ := sub2 A.symm.toLinearMap
   have v : ∀ P, VanishesToOrder (A ∘ x) P ↔ VanishesToOrder x (S P) := fun P => forall₂_congr fun a c => by rw [s1, map_smul]; rfl
-  refine ⟨fun P P' o => ?_, fun P o o' => MvPolynomial.funext fun z => ?_, fun P P' n c hOneLeIOne hThreeLePow hOneLeCo => ?_⟩
+  refine ⟨fun P P' o => ?_, fun P o o' => MvPolynomial.funext fun z => ?_, fun P P' n c hNotVanishes hHomogDegrees hComboVanishes => ?_⟩
   · simp only [v, map_mul] at o ⊢
     exact h.exists_torsion_mul_eval_ne_zero _ _ o
   · have := s1 P (A.symm z)
     rw [h.lin _ ((v P).1 o) (s2 _ _ o'), map_zero] at this
     rw [map_zero, this]
     exact congrArg (eval · P) (A.apply_symm_apply z).symm
-  · simp only [v, map_add, map_pow, map_sum, map_mul] at hOneLeIOne hOneLeCo
-    obtain ⟨L, a, b⟩ := h.homogDescent _ _ n (fun i => S (c i)) hOneLeIOne (fun i => s2 _ _ (hThreeLePow i)) hOneLeCo
+  · simp only [v, map_add, map_pow, map_sum, map_mul] at hNotVanishes hComboVanishes
+    obtain ⟨L, a, b⟩ := h.homogDescent _ _ n (fun i => S (c i)) hNotVanishes (fun i => s2 _ _ (hHomogDegrees i)) hComboVanishes
     refine ⟨S' L, t2 _ _ a, (v _).2 fun z c => ?_⟩
     have e : eval (c • x z) (S (S' L)) = eval (c • x z) L := (s1 _ _).trans ((t1 _ _).trans (congrArg (eval · L) (A.symm_apply_apply _)))
     have := b z c
@@ -62,7 +67,7 @@ theorem cut2 {β : ℕ} (h : CutOutByHomogeneousRelations β x) (o : T) (z : σ 
     obtain ⟨P, a, b⟩ := exists_homogeneous_polynomial_reindex (.refl ι) p
     refine (b _).symm.trans ((s1 P z).symm.trans (hz _ (fun t c => (s1 _ _).trans ((b _).trans ?_)) (s2 _ _ a)))
     rw [map_smul, monomials_smul, dotProduct_smul]
-    exact smul_eq_zero_of_right _ ((congrArg (p ⬝ᵥ degree_le_of_bounded_shear β ·) (A.symm_apply_apply _)).trans (hp t))
+    exact smul_eq_zero_of_right _ ((congrArg (p ⬝ᵥ tensorPower β ·) (A.symm_apply_apply _)).trans (hp t))
   exact ⟨a, c, by rw [← map_smul, ← e, A.apply_symm_apply]⟩
 omit [Fintype σ] in
 theorem den (ne : ∀ a, x a ≠ 0) {G e : ℕ} {S : Set T} (h : ∀ b, b ∈ degreeClosure G x S) {H : MvPolynomial σ Q} (he : e ≤ G) (hH : H.IsHomogeneous e) (v : ∀ a ∈ S, eval (A (x a)) H = 0) (b : T) :
@@ -73,7 +78,7 @@ theorem den (ne : ∀ a, x a ≠ 0) {G e : ℕ} {S : Set T} (h : ∀ b, b ∈ de
   have ho := (s2 _ _ hH).mul (isHomogeneous_X_pow i (G - e))
   rw [Nat.add_sub_cancel' he] at ho
   obtain ⟨p, -, hp⟩ := ThetaLevelComparison.exists_coeffVector_of_homogeneous Q (.refl ι) ho
-  have k : ∀ a, p ⬝ᵥ degree_le_of_bounded_shear G (x a) = eval (A (x a)) H * x a i ^ (G - e) := fun a => (hp (x a)).symm.trans (by
+  have k : ∀ a, p ⬝ᵥ tensorPower G (x a) = eval (A (x a)) H * x a i ^ (G - e) := fun a => (hp (x a)).symm.trans (by
     show eval (x a) _ = _
     rw [map_mul, s1, map_pow, eval_X]
     rfl)
@@ -81,7 +86,7 @@ theorem den (ne : ∀ a, x a ≠ 0) {G e : ℕ} {S : Set T} (h : ∀ b, b ∈ de
 
 variable [AddCommGroup T]
 omit [Fintype σ] in
-theorem chartData2 (ε : ι ≃ σ) {y : T → ι → Q} {k : GroundField} {F : Matrix ι (Fin 4 → ι) Q} (hSupported15 : ∀ i, Support2 k (F i)) (hF : ∀ a, Orthogonal2 (F *ᵥ degree_le_of_bounded_shear 4 (y a)) (y (2 • a))) :
+theorem chartData2 (ε : ι ≃ σ) {y : T → ι → Q} {k : GroundField} {F : Matrix ι (Fin 4 → ι) Q} (hSupported15 : ∀ i, Support2 k (F i)) (hF : ∀ a, NonzeroScalarProportional (F *ᵥ tensorPower 4 (y a)) (y (2 • a))) :
     ∃ F' : σ → MvPolynomial σ Q, (∀ j, (F' j).IsHomogeneous 4) ∧ (∀ a, ∃ c' ≠ (0 : Q), ∀ c : Q, (fun j => aeval (c • y a ∘ ε.symm) (F' j)) = (c ^ 4 * c') • y (2 • a) ∘ ε.symm) ∧
       ∀ z, Support2 k z → Support2 k fun j => aeval z (F' j) := by
   choose F' h1 h2 using fun j => exists_homogeneous_polynomial_reindex ε (F (ε.symm j))
@@ -97,7 +102,7 @@ theorem chartData2 (ε : ι ≃ σ) {y : T → ι → Q} {k : GroundField} {F : 
 theorem certificateBoxes (hk : ProjectiveHeightLaws) (ql : QuadraticHeightLaws) (hHeightGrowth : HasCanonicalHeight (ht ∘ x)) {U : ℝ} (up : ∀ a, ht (x a) ≤ canonicalHeight3 (ht ∘ x) a + U) {f : (σ → Q) → σ → Q}
     (hf : ∀ a, ∃ c' ≠ (0 : Q), ∀ c : Q, f (c • A (x a)) = (c ^ 4 * c') • A (x (2 • a))) (a : T) {c : Q} (c0 : c ≠ 0) (l : ℕ) (ω : ℝ) :
     (∃ C : ℝ, ∀ n, l * ht (f^[n] (c • A (x a))) ≤ ω * (4 : ℕ) ^ n + C) ↔ l * canonicalHeight3 (ht ∘ x) a ≤ ω := by
-  have it : ∀ n, Orthogonal2 (f^[n] (c • A (x a))) (A (x (2 ^ n • a))) := fun n => by
+  have it : ∀ n, NonzeroScalarProportional (f^[n] (c • A (x a))) (A (x (2 ^ n • a))) := fun n => by
     induction n with
     | zero => exact ⟨c, c0, by simp⟩
     | succ n ih =>

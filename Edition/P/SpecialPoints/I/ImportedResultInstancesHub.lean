@@ -64,19 +64,19 @@ theorem valuation_compactness_input : PureShimura2.ModPFrobenius.isotropic_rank_
 theorem valuation_bound_input : PureShimura2.ModPFrobenius.isotropic_lines_card_le_succ := PureShimura2.ModPFrobenius.isotropic_vectors_dim_three
 theorem valuation_compactness_bounds : PureShimura2.ModPFrobenius.LimitStructureStatement := PureShimura2.ModPFrobenius.valuation_compactness_and_bounds2
 theorem holomorphic_height_comparison : PureShimura2.ModPFrobenius.HolomorphicCoordinateHeightComparison := PureShimura2.ModPFrobenius.P.composeLeft finite_fiber_dependence
-theorem height_comparison_consequence : PureShimura2.Lattice3.frobenius_lift_of_scaled_point := PureShimura2.Lattice3.hInitialBound3.main_of_good_point_and_comparison finite_fiber_dependence holomorphic_height_comparison
+theorem height_comparison_consequence : PureShimura2.Lattice3.frobenius_lift_of_scaled_point := PureShimura2.Lattice3.PowerSeriesExpansions.main_of_good_point_and_comparison finite_fiber_dependence holomorphic_height_comparison
 theorem reduction_bound_consequence : PureShimura2.MatrixGroup.FrameChartExistence := PureShimura2.MatrixGroup.IntegralSpecialization2.frame_chart_exists good_reduction_bound2
 theorem reduction_finiteness_consequence : PureShimura2.Lattice3.factorial_power_intertwined_mod_subgroup := PureShimura2.Lattice3.P.twisted_minor_bound_holds reduction_bound_consequence finite_fiber_dependence
 theorem orbit_closure_step : PureShimura2.Lattice3.BasepointSplitReductionAssembly := PureShimura2.Lattice3.polynomialGrowthLiftSubring.fixed_point_statement_of_inputs
 theorem top_column_parameter : PureShimura2.ModPFrobenius.UniformConstantsImplication := PureShimura2.ModPFrobenius.P.parameterCoord
-theorem eight_block_decomposition : PureShimura2.Lattice3.SimultaneousDiagonalization := PureShimura2.Lattice3.hInitialBound3.norm_charpoly_root_le top_column_parameter good_reduction_bound2
+theorem eight_block_decomposition : PureShimura2.Lattice3.SimultaneousDiagonalization := PureShimura2.Lattice3.PowerSeriesExpansions.norm_charpoly_root_le top_column_parameter good_reduction_bound2
 theorem norm_side_bound : PureShimura2.Lattice3.div_prime_integral_of_galois_fixed := PureShimura2.Lattice3.N.exists_homogeneous_criterion
 theorem right_intermediate_consequence2 : PureShimura2.ModPFrobenius.DensePeriodSubspaceIsTop := PureShimura2.ModPFrobenius.P.sub2
 theorem p_side_estimate : PureShimura2.Lattice3.LinearLeafMapIntoTarget := PureShimura2.Lattice3.P.reduction_holds
 theorem p_side_complement : PureShimura2.Lattice3.integral_closure_graded_description := PureShimura2.Lattice3.P.integral_subring_characterization_holds
 theorem n_side_estimate : PureShimura2.Lattice3.exists_canonical_frobenius_evaluation := PureShimura2.Lattice3.N.main_assembly4
-theorem proportional_chain : PureShimura2.Lattice3.exists_lifted_point_with_pi_expansion := PureShimura2.Lattice3.hInitialBound3.goodReduction_of_hypotheses top_column_parameter good_reduction_bound2 total_gram_statement right_intermediate_consequence2 p_side_estimate p_side_bound_input p_side_complement n_side_estimate
-theorem bounded_coordinate_enlargement : PureShimura2.Lattice3.SymplecticValuationCriterion := PureShimura2.Lattice3.hInitialBound3.statement_of_lifted_pi_expansion good_reduction_bound2 p_side_bound_input proportional_chain
+theorem proportional_chain : PureShimura2.Lattice3.exists_lifted_point_with_pi_expansion := PureShimura2.Lattice3.PowerSeriesExpansions.goodReduction_of_hypotheses top_column_parameter good_reduction_bound2 total_gram_statement right_intermediate_consequence2 p_side_estimate p_side_bound_input p_side_complement n_side_estimate
+theorem bounded_coordinate_enlargement : PureShimura2.Lattice3.SymplecticValuationCriterion := PureShimura2.Lattice3.PowerSeriesExpansions.statement_of_lifted_pi_expansion good_reduction_bound2 p_side_bound_input proportional_chain
 theorem smul_cancellation_consequence : PureShimura2.Lattice3.TorusSimilitudePadicApprox := PureShimura2.hwLe.natSmulCancels.torus_similitude_padic_approx_holds bounded_representation_exists
 theorem final_bound_combiner : PureShimura2.Lattice3.PrimePowerOrbitAssembly := PureShimura2.Lattice3.prime_power_orbit_assembly
 theorem exception_rate_bound : PureShimura2.ModPFrobenius.boundedCoordinateWitness := PureShimura2.ModPFrobenius.P.exceptionRateNNReal
@@ -114,7 +114,7 @@ theorem move_statement : PureShimura2.isBoundedMeasurable2.boundedWeightRealizat
 theorem root_of_power_statement : PureShimura2.isBoundedMeasurable2.TranscendenceStatement := PureShimura2.isBoundedMeasurable2.exists_root_of_pow_eq (FinitenessBranchBridge.bounded_symplectic_diagonalization3 o)
 theorem ramified_chain_conclusion : PureShimura2.isBoundedMeasurable2.SpecialPointsUniformResidues := ramified_implication_chain (FinitenessBranchBridge.height_bridge_frame_statement o) (FinitenessBranchBridge.special_point_countability_and_density o) (FinitenessBranchBridge.inertia_finiteness2 o) (factorization_statement o) (FinitenessBranchBridge.aux_final_consequence o) (root_of_power_statement o)
 theorem reduction_chain_conclusion : PureShimura2.isBoundedMeasurable2.GoodReductionLevelWitness := reduction_implication_chain (FinitenessBranchBridge.height_bridge_frame_statement o) (FinitenessBranchBridge.inertia_finiteness2 o) (FinitenessBranchBridge.special_point_countability_and_density o) (core_first_consequence o) good_primes_cofinite combination_not_torsion tame_inertia_element_exists transcendence_vanishing_criterion bounded_conjugation_control level_structure_cover galois_conjugate_frame_exists (ramified_chain_conclusion o)
-theorem bounded_integrality_polynomial : PureShimura2.isBoundedMeasurable2.BoundedPolynomialForIntegrality := PureShimura2.isBoundedMeasurable2.pow_bound_le_counting_bound (FinitenessBranchBridge.exponential_decay_from_grid_zeros o) (FinitenessBranchBridge.branch_finiteness_of_base_frame o) (FinitenessBranchBridge.bridge_fiber_derived o)
+theorem bounded_integrality_polynomial : PureShimura2.isBoundedMeasurable2.BoundedPolynomialForIntegrality := PureShimura2.isBoundedMeasurable2.pow_bound_le_counting_bound (FinitenessBranchBridge.exponential_decay_from_grid_zeros o) (FinitenessBranchBridge.generic_point_over_countable o) (FinitenessBranchBridge.bridge_fiber_derived o)
 theorem explicit_step_conclusion : PureShimura2.isBoundedMeasurable2.SimilitudeValuationSquaring := explicit_to_final_step (FinitenessBranchBridge.bridge_fiber_setup o) (FinitenessBranchBridge.bridge_fiber_bound o) (core_first_consequence o) bounded_conjugation_control (bounded_integrality_polynomial o) level_structure_cover
 theorem final_step_conclusion : PureShimura2.isBoundedMeasurable2.LevelWitnessToGoodReduction := final_implication_step (FinitenessBranchBridge.height_bridge_frame_statement o) (move_statement o) (explicit_step_conclusion o)
 theorem theta_model_realization : PureShimura2.FrobeniusNorm.ExistsThetaCoordModel := ((core_of_point_counts o) bigraded_power_containment analytic_quotient_extension (lie_number_field_statement o)).2
@@ -133,7 +133,7 @@ theorem local_expansion_bundle : PureShimura2.normProduct.allAuxiliaryInputs := 
 theorem base_change_witness : PureShimura2.Lattice3.ExistsBoundedSubdomainData := PureShimura2.Lattice3.ForwardStep2.bounded_subspace_datum (FinitenessBranchBridge.polynomial_perturbation_bounds o) (FinitenessBranchBridge.finiteness_input_fact2 o) (FinitenessBranchBridge.bounded_symplectic_diagonalization3 o)
 theorem quotient_rank_statement : PureShimura2.Lattice3.BasepointFrobInertiaAssembly := PureShimura2.Lattice3.Q.main_reduction_assembly3 (FinitenessBranchBridge.bridge_level_input o) (FinitenessBranchBridge.bridge_level_aux_input o)
 theorem prime_filtration_statement : PureShimura2.ModPFrobenius.AdjointBasisCongruenceSpan := PureShimura2.ModPFrobenius.BoundedIntegralPresentations.main_statement_of_theta_inputs (FinitenessBranchBridge.finitely_generated_base o) (FinitenessBranchBridge.prime_filtration_family_exists o) (FinitenessBranchBridge.theta_algebraicity_from_torsion o) (FinitenessBranchBridge.local_finiteness_and_translate_lifting o) (FinitenessBranchBridge.finiteness_input_fact2 o)
-theorem cover_assembly : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex := PureShimura2.hwLe.natSmulCancels.o097893 (FinitenessBranchBridge.integral_scaling_height_bound2 o) (prime_filtration_statement o) valuation_compactness_input valuation_bound_input
+theorem cover_assembly : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex := PureShimura2.hwLe.natSmulCancels.repSubgroupConjAndIndex_of_eigenbasis (FinitenessBranchBridge.integral_scaling_height_bound2 o) (prime_filtration_statement o) valuation_compactness_input valuation_bound_input
 theorem lie_frame_statement : PureShimura2.ModPFrobenius.CentralizerOrbitVanishing := PureShimura2.ModPFrobenius.CayleyParametrization.combine_coordinate_and_torsion_bounds (FinitenessBranchBridge.height_bridge_frame_statement o) (FinitenessBranchBridge.lie_comparison o) (FinitenessBranchBridge.special_point_countability_and_density o) (FinitenessBranchBridge.inertia_finiteness2 o) (FinitenessBranchBridge.local_expansion_product o)
 theorem local_expansion_subring_statement : PureShimura2.ModPFrobenius.torus_fixed_point_tangent_eigenvalues := PureShimura2.ModPFrobenius.CayleyParametrization.eval_exp_smul_eq_zero (FinitenessBranchBridge.n_side_input o) (FinitenessBranchBridge.local_expansion_chart_bound o) (FinitenessBranchBridge.local_expansion_product o)
 theorem diagonal_absolute_value_estimates : PureShimura2.ModPFrobenius.DiagonalAbsoluteValueEstimates := diagonal_estimates_reduction integral_lift_data total_gram_statement gate_variable_condition auxiliary_index_bound tower_final_component supported_translate_relation (cover_assembly o) valuation_compactness_bounds (lie_frame_statement o) (local_expansion_subring_statement o)
@@ -169,7 +169,7 @@ open PureShimura2 PureShimura2.extendLie in
 theorem degreeBlock : PointMorphisms ∧ hTwoLeC ∧ FieldEmbeddingTransfer ∧ DiagonalAbsoluteValueEstimates ∧ ValuativeCertificate ∧ growthStatement ∧ ConjugateSubvarietyExistence ∧ ConjugateSubvarietyRigidity ∧ InertiaFiniteness ∧ heckeOperatorAxioms ∧ MixedArithmeticStatement ∧ GramDeterminantAndGenerationBounds ∧ galoisConjugationCompatibility ∧ discLiftingCriterion := by
   have ex := (uniform_period_probe o)
   have fn := (FinitenessBranchBridge.bridge_domain_step_input o)
-  have := R.shiftDerivation; have := R.etale_coordinate_ring_properties; have := R.pushout_with_derivations_exists; have := R.torsion_bound_of_projection_inputs; have := R.composeLeft; have := R.push; have := R.exists_pow_eval_lower_bound; have := R.hElim2
+  have := R.exists_etale_coord_derivations; have := R.etale_coordinate_ring_properties; have := R.pushout_with_derivations_exists; have := R.torsion_bound_of_projection_inputs; have := R.composeLeft; have := R.push; have := R.exists_pow_eval_lower_bound; have := R.hElim2
   have := R.cast_val_of_dvd; have := R.approxClosure_isSystem; have := R.root_of_unity_rigidity_holds; have := R.finiteness_consequence_of_existence ex; have := isAdmissible.exists_scaled_trace_projection; have := IntegralClosureEtale.etale_localization_integral_closure_holds; have := EtaleIntegralityCriteria.etale_finite_of_bounded_derivations; have := EtaleAnalyticContinuation.imp_of_const
   have := matrixSubring2.P.frame_chart_exists; have := matrixSubring2.P.transport_compatibility_assembly; have := matrixSubring2.P.int; have := hKindsBound; have hFnSpec := sigma_equivariant fn; have := point2
   have : uniformGeneralTypeBound := level2 (evalRight ‹_› ‹_›) ‹_› ‹_›
@@ -180,11 +180,11 @@ theorem degreeBlock : PointMorphisms ∧ hTwoLeC ∧ FieldEmbeddingTransfer ∧ 
   have : chartDataProperties := by apply pointAtSix.valuation_point_comparison_holds <;> assumption
   have : RelativeScaledBasisBound := by apply pointAtSix.eval2 <;> assumption
   have : exists_canonical_frobenius_evaluation := by apply pointAtSix.main_assembly4 <;> assumption
-  have : chartAlgebraExistence := by apply hMonoParams.residue_agreement_statement_of_inputs <;> assumption
-  have : chartMorphismUniqueness := by apply hMonoParams.exists_congruence_elt_of_activity <;> assumption
-  have : ChartAdmissibilityStatement := by apply hMonoParams.hom_isSaturated <;> assumption
+  have : chartAlgebraExistence := by apply PadicChartDescent.residue_agreement_statement_of_inputs <;> assumption
+  have : chartMorphismUniqueness := by apply PadicChartDescent.exists_congruence_elt_of_activity <;> assumption
+  have : ChartAdmissibilityStatement := by apply PadicChartDescent.hom_isSaturated <;> assumption
   exact ⟨by apply ArithmeticComputability.pre_finiteness_statement_holds <;> assumption, by apply ArithmeticComputability.finiteness_statement_holds <;> assumption, by apply ArithmeticComputability.finiteness_branch_of_auxiliary_results <;> assumption,
-    by apply ChartAmalgamation.slotLabels <;> assumption, by apply hMonoParams.widthFactor <;> assumption, by apply ExtendStep.hPowerLower2 <;> assumption, by apply ArithmeticComputability.hLowerBound6 <;> assumption,
+    by apply ChartAmalgamation.slotLabels <;> assumption, by apply PadicChartDescent.widthFactor <;> assumption, by apply ExtendStep.hPowerLower2 <;> assumption, by apply ArithmeticComputability.hLowerBound6 <;> assumption,
     by apply ExtendCore.hC8Le <;> assumption, by apply ChartAmalgamation.inertia_of_inputs <;> assumption, ‹_›, ‹_›, ‹_›, ‹_›, by apply HeightBoundStatement3.hGlb <;> assumption⟩
 theorem point_morphisms_holds : PureShimura2.extendLie.PointMorphisms := (degreeBlock o).1
 theorem algebraic_integer_galois : PureShimura2.extendLie.hTwoLeC := (degreeBlock o).2.1
@@ -223,9 +223,9 @@ theorem secondary_bound_statement : PureShimura2.HeightCountStatement.congruence
 theorem secondary_reduction_statement : PureShimura2.HeightCountStatement.frameRelationCongruenceInvariance := PureShimura2.HeightCountStatement.frame_relation_congruence_invariance
 theorem valuation_model_statement : PureShimura2.IsPrimrecBoundedIndex.EtaleChartLiftingStatement := PureShimura2.IsPrimrecBoundedIndex.etaleChartLifting_holds
 theorem valuation_model_bound : PureShimura2.IsPrimrecBoundedIndex.AnalyticCurveStatement := PureShimura2.IsPrimrecBoundedIndex.filteredWindow
-theorem modular_form_section_exists : PureShimura2.extendLie.FormCharacterization := PureShimura2.extendLie.hTwoLeX2.heights_statement_holds
-theorem first_aux_index_holds : PureShimura2.extendLie.FirstAuxIndex := PureShimura2.extendLie.hTwoLeX2.leading_block_matrix_bound
-theorem gradient_stability_holds : PureShimura2.extendLie.hHost := PureShimura2.extendLie.hTwoLeX2.ack_three_le_iterated_bound
+theorem modular_form_section_exists : PureShimura2.extendLie.FormCharacterization := PureShimura2.extendLie.DegreeProjectionAndEtale.heights_statement_holds
+theorem first_aux_index_holds : PureShimura2.extendLie.FirstAuxIndex := PureShimura2.extendLie.DegreeProjectionAndEtale.leading_block_matrix_bound
+theorem gradient_stability_holds : PureShimura2.extendLie.EtaleReductionAndChartTransfer := PureShimura2.extendLie.DegreeProjectionAndEtale.etale_reduction_and_chart_transfer
 theorem mahler_core_statement : PureShimura2.matrixSubring2.DiscreteValueAndLogHeightBounds := PureShimura2.matrixSubring2.discrete_value_height_bounds_holds
 theorem mahler_auxiliary_bound : PureShimura2.matrixSubring2.jetCombinationExtension := PureShimura2.matrixSubring2.exists_chart_algebra_containing
 theorem mahler_auxiliary_estimate : PureShimura2.matrixSubring2.DomainPointsHaveHermitianLifts := PureShimura2.matrixSubring2.chart_points_realized_holds

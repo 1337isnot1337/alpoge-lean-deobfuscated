@@ -88,7 +88,7 @@ theorem three_injective : Function.Injective (![0, 1, 2] : Fin 3 → ℤ) := by
   decide
 
 def combineNodes (ϖ : ℝ≥0) (R : ℕ) (z : IntegralProjectivePoint → StructuralData w Γ) : StructuralData w Γ :=
-  StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z (nodeChoices i)))
+  StructuralData.smul 3 (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z (nodeChoices i)))
 
 end ScaleEstimates3
 

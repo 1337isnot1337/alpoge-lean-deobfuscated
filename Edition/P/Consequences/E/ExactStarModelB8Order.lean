@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that b8 has exact p-adic order n + 4 for positive n under the star coefficient
-conditions and an additional hypothesis.
+For n ≥ 1 with the prescribed star orders, b₈ has p-adic order n + 4. For
+odd n assume p^(n+4) ∤ b₆, and for even n assume p^(n+5) ∤ a₄² − 4a₂a₆.
 -/
 
 module
@@ -50,11 +50,11 @@ private lemma exact_pow_dvd_mul (hq : Prime q) (hx : q ^ m ∣ x ∧ ¬ q ^ (m +
 end AuxEstimates4
 
 theorem exact_b8_order_of_star_conditions : StarB8ExactOrder := by
-  intro p _ W n _ ⟨⟨h1, h2, h3, h4, hValuation⟩, h2'⟩ hPoint
+  intro p _ W n _ ⟨⟨h1, h2, h3, h4, hValuation⟩, h2'⟩ hStarCond
   suffices h : (p : ℤ_[p]) ^ (n + 4) ∣ W.b₈ ∧ ¬ (p : ℤ_[p]) ^ (n + 4 + 1) ∣ W.b₈ from h
   rcases Nat.even_or_odd n with he | ho
   · have ht : ¬ (p : ℤ_[p]) ^ (n + 4 + 1) ∣ W.a₄ ^ 2 - 4 * W.a₂ * W.a₆ := by
-      simpa [SatisfiesStarCondition2, Nat.not_odd_iff_even.2 he] using hPoint
+      simpa [SatisfiesStarCondition2, Nat.not_odd_iff_even.2 he] using hStarCond
     obtain ⟨k, rfl⟩ := he
     have hd : (p : ℤ_[p]) ^ (k + k + 4) ∣ W.a₄ ^ 2 - 4 * W.a₂ * W.a₆ :=
       dvd_sub (sq W.a₄ ▸ pow_dvd_mul_of_le_add (by omega) h4 h4)
@@ -66,7 +66,7 @@ theorem exact_b8_order_of_star_conditions : StarB8ExactOrder := by
     · exact pow_dvd_mul_of_le_add (by omega) (pow_add_dvd_mul h1 h3) h4
     · exact pow_dvd_mul_of_le_add (by omega) h2 (pow_add_dvd_mul h3 h3)
   · have ht : ¬ (p : ℤ_[p]) ^ (n + 3 + 1) ∣ W.b₆ := by
-      simpa [SatisfiesStarCondition2, ho] using hPoint
+      simpa [SatisfiesStarCondition2, ho] using hStarCond
     obtain ⟨k, rfl⟩ := ho
     have hB6Dvd : (p : ℤ_[p]) ^ (2 * k + 1 + 3) ∣ W.b₆ := by
       rw [b₆, sq]

@@ -1,7 +1,7 @@
 /- Reading edition
-Combines exact weight, sector substitutions and derivative divisibility to obtain an
-auxiliary polynomial satisfying both slot degree bounds and vanishing conditions at three
-places.
+Proves auxiliaryPolynomialReduction from exact-weight polynomial existence, local
+divisibility, and derivative divisibility. Sectors 0 and 1 yield weightAtMost slot
+bounds, and localJetTuple divisibility gives three-place vanishing for ¬ p ∣ e.
 -/
 
 import P.AuxiliaryPolynomials.W.WittEvaluationWeightFiltration
@@ -47,7 +47,7 @@ private theorem second_weight_ge_of_swap {P : CoordPolynomial K (constantDepth 2
     simp only [SevenSlotEmbedding.mapCoordIndex, Prod.mk.injEq] at h1
     exact Subtype.ext (Prod.ext (Fin.rev_injective h1.1) h1.2)
   rw [frame_subst_sector_one_eq_rename] at hP
-  have hmem := mem_weightedDegGeOne.1 hP _
+  have hmem := mem_weightAtLeast_iff.1 hP _
     (by rw [support_rename_of_injective hinj]; exact Finset.mem_image_of_mem _ ha)
   rw [SevenSlotEmbedding.indexWeight_mapDomain_reindex] at hmem
   have hω : (fun k => indicatorWeight2 {(0 : Fin 2)} (Fin.rev k)) = indicatorWeight2 {1} := by
@@ -83,20 +83,20 @@ private theorem le_add_exponent_of_pow_dvd_mul {σ : Type} {R : MvPolynomial σ 
   · exact absurd hc.symm (mem_support_iff.1 hb)
 
 theorem supportToVanishing : auxiliaryPolynomialReduction := by
-  intro hex hloc hWittAux p _ K _ _ m D i N T hT hm hi hApply
-  obtain ⟨P, hP0, hPN, hPApply⟩ :=
-    hex p K m 3 D i N T (sectorMatrix (WittVector p K)) (by norm_num) hT hm hi hApply
+  intro hex hloc hDerivDiv p _ K _ _ m D i N T hT hm hi hHarmonicBound
+  obtain ⟨P, hP0, hPN, hPSector⟩ :=
+    hex p K m 3 D i N T (sectorMatrix (WittVector p K)) (by norm_num) hT hm hi hHarmonicBound
   refine ⟨P, hP0, hPN, Fin.forall_fin_two.2 ⟨mem_weightAtMost_iff.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩,
     fun v e hpe => ?_⟩
-  · linarith [exact_weight_eq_sum_slot_weights hPN ha, second_weight_ge_of_swap (hPApply 1).1 ha]
+  · linarith [exact_weight_eq_sum_slot_weights hPN ha, second_weight_ge_of_swap (hPSector 1).1 ha]
   · linarith [exact_weight_eq_sum_slot_weights hPN ha,
-      mem_weightedDegGeOne.1 (hPApply 0).1 a (by rwa [frame_subst_sector_zero])]
+      mem_weightAtLeast_iff.1 (hPSector 0).1 a (by rwa [frame_subst_sector_zero])]
   ·
     have he : 1 ≤ e := Nat.one_le_iff_ne_zero.2 fun h => hpe (h ▸ dvd_zero p)
-    have hLocal := hloc p K m e _ _ hpe ((hPApply v).2 e he)
+    have hLocal := hloc p K m e _ _ hpe ((hPSector v).2 e he)
     rw [eval_power_product_frame_subst] at hLocal
-    refine mem_vanishingConditions_iff.2 fun I b hb => ?_
-    have hd := hWittAux p K m (eventual_base_mem (WittVector p K) v) (sectorMatrix (WittVector p K) v) e _ P I
+    refine mem_local_jet_space_iff.2 fun I b hb => ?_
+    have hd := hDerivDiv p K m (sectorMatrixInv (WittVector p K) v) (sectorMatrix (WittVector p K) v) e _ P I
       (sectorMatrix_mul_inverse _ v) hLocal
     rw [local_jet_eq_sector_action] at hb
     have hle := (Nat.cast_le (α := ℝ)).2 (le_add_exponent_of_pow_dvd_mul hd hb)

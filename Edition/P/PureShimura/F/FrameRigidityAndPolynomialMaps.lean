@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix Complex PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.L Filter Topology
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 variable {D : Datum2} {s : TaggedSlotIndex} {E E' : Frame2 s D} {S : Matrix (Fin D.n) (Fin s.s.N) ℂ} {q : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ}
   {Z : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l}
 
@@ -26,7 +26,7 @@ theorem activeKeys_smul (h : ActiveKeysBounded s.H s.μ Λ Z) (z : ℂ) : Active
 theorem activeKeys_top (h : ActiveKeysBounded s.H s.μ Λ Z) : ActiveKeysBounded s.H s.μ ⊤ Z := fun i e => ⟨(h i e).1, trivial⟩
 theorem exp_zero2 : ex s.H (0 : Vec2 s.s.N ℂ) = 1 := by simp [ex, ad_zero]
 theorem productCoeff_exp_neg_mul_iff : productCoeff s (ex s.H (-Z) * E) 0 x ↔ productCoeff s E Z x := by rw [productCoeff, neg_zero, exp_zero2, Matrix.one_mul, productCoeff]
-theorem productCoeff_zero_iff2 : productCoeff s E 0 y ↔ y ∈ D.X ∧ (∃ S, coefficientSpace E S) ∧ Upper s.H.L (coe_coeff_ne_zero s) (coe_coeff_ne_zero s - E *ᵥ permutationTags y) := by
+theorem productCoeff_zero_iff2 : productCoeff s E 0 y ↔ y ∈ D.X ∧ (∃ S, coefficientSpace E S) ∧ Upper s.H.L (scaledGradingVec s) (scaledGradingVec s - E *ᵥ permutationTags y) := by
   rw [productCoeff, neg_zero, exp_zero2, Matrix.one_mul]; exact and_congr_right frame_iff_exists_section
 theorem frame_point_unique2 (a : productCoeff s E Z x) (b : productCoeff s E Z y) : x = y := by
   obtain ⟨m, ⟨S, h⟩, u⟩ := productCoeff_zero_iff2.1 (productCoeff_exp_neg_mul_iff.2 a)
@@ -55,22 +55,22 @@ theorem exists_automorphism_of_frames (p : productCoeff s E 0 y) (p' : productCo
     simpa only [sub_sub_sub_cancel_right] using u'.sub2 ((u'.target_matches projector_scaling_spec.1 (h'.finalCost m) _).2
       ((w.target_matches (a.finalCost e projector_scaling_spec.1) (h'.finalCost m) _).1 w))), ext_iff_mulVec.2 fun v =>
         (k v).symm.trans ((mulVec_mulVec _ _ _).trans (mulVec_mulVec _ _ _))⟩
-theorem homogeneous_criterion_and_translate {d α} (h : IsBoundedIsogeny D D d α) : harm D.L (criterion_of_coordinate_denominators α) ∧ ∀ y, permutationTags (translateWitt α y) = criterion_of_coordinate_denominators α *ᵥ permutationTags y := by
-  rw [← show (realMatrix α).map ofReal = criterion_of_coordinate_denominators α from Matrix.ext fun i j => ofReal_ratCast _]
+theorem homogeneous_criterion_and_translate {d α} (h : IsBoundedIsogeny D D d α) : harm D.L (ratMatrixToComplex α) ∧ ∀ y, permutationTags (translateWitt α y) = ratMatrixToComplex α *ᵥ permutationTags y := by
+  rw [← show (realMatrix α).map ofReal = ratMatrixToComplex α from Matrix.ext fun i j => ofReal_ratCast _]
   exact ⟨(LinearGroup.Ab.automorphism_map_of_real ⟨isUnit_det_of_right_inverse (B := realMatrix α⁻¹) (by rw [← ratMatrixToReal_mul, admissible_mul_inv h, realMatrix_one]), realMatrix_mul_ad_eq_ad_mul h.2.1⟩).2,
     complexify_mulVec2 _⟩
-theorem frame_isogeny_translate {d α} (p : productCoeff s E 0 y) (k : IsBoundedIsogeny D D d α) (e : E' * criterion_of_coordinate_denominators α = E) : productCoeff s E' 0 (translateWitt α y) := by
+theorem frame_isogeny_translate {d α} (p : productCoeff s E 0 y) (k : IsBoundedIsogeny D D d α) (e : E' * ratMatrixToComplex α = E) : productCoeff s E' 0 (translateWitt α y) := by
   obtain ⟨m, ⟨S, h⟩, u⟩ := productCoeff_zero_iff2.1 p
   obtain ⟨a, b⟩ := homogeneous_criterion_and_translate k
-  have i : criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators α⁻¹ = 1 := by rw [← K.rat_cast_int_matrix_mulVec, admissible_mul_inv k, K.rat_cast_single_one]
-  have o : Function.Surjective (criterion_of_coordinate_denominators α).mulVec := fun v => ⟨criterion_of_coordinate_denominators α⁻¹ *ᵥ v, by rw [mulVec_mulVec, i, one_mulVec]⟩
-  have g : ∀ v, E' *ᵥ criterion_of_coordinate_denominators α *ᵥ v = E *ᵥ v := fun v => by rw [mulVec_mulVec, e]
-  refine productCoeff_zero_iff2.2 ⟨k.2.1.2 y m, ⟨criterion_of_coordinate_denominators α * S, fun z => by rw [← mulVec_mulVec, g, h.e_mul_s_mul], o.forall₂.2 fun c v => by
+  have i : ratMatrixToComplex α * ratMatrixToComplex α⁻¹ = 1 := by rw [← K.rat_cast_int_matrix_mulVec, admissible_mul_inv k, K.rat_cast_single_one]
+  have o : Function.Surjective (ratMatrixToComplex α).mulVec := fun v => ⟨ratMatrixToComplex α⁻¹ *ᵥ v, by rw [mulVec_mulVec, i, one_mulVec]⟩
+  have g : ∀ v, E' *ᵥ ratMatrixToComplex α *ᵥ v = E *ᵥ v := fun v => by rw [mulVec_mulVec, e]
+  refine productCoeff_zero_iff2.2 ⟨k.2.1.2 y m, ⟨ratMatrixToComplex α * S, fun z => by rw [← mulVec_mulVec, g, h.e_mul_s_mul], o.forall₂.2 fun c v => by
     rw [← a.monoElt, g, g, g, h.ad_intertwine3], o.forall.2 fun c z => by rw [← mulVec_mulVec, ← mulVec_mulVec, ← a.monoElt, g, h.as],
     o.forall.2 fun v => ?_⟩, by rwa [b, g]⟩
-  have t : ∀ x, D.complexAdjoint (translateWitt α x) *ᵥ criterion_of_coordinate_denominators α *ᵥ v = 0 ↔ D.complexAdjoint x *ᵥ v = 0 := fun x => by
+  have t : ∀ x, D.complexAdjoint (translateWitt α x) *ᵥ ratMatrixToComplex α *ᵥ v = 0 ↔ D.complexAdjoint x *ᵥ v = 0 := fun x => by
     rw [Datum2.complexAdjoint, b, ← a.monoElt]
-    exact map_eq_zero_iff (criterion_of_coordinate_denominators α).mulVecLin (mulVec_injective_iff_isUnit.2 (IsUnit.of_mul_eq_one _ i))
+    exact map_eq_zero_iff (ratMatrixToComplex α).mulVecLin (mulVec_injective_iff_isUnit.2 (IsUnit.of_mul_eq_one _ i))
   rw [g, h.ker]
   exact ⟨fun c x n => by
     rw [← rational_action_one x, ← admissible_mul_inv k, rational_action_mul, t]; exact c _ ((admissible_inv k).2.1.2 x n), fun c x n => (t x).1 (c _ (k.2.1.2 x n))⟩
@@ -125,7 +125,7 @@ theorem Poly2.lift {F : Vec2 N ℂ → Vec2 s.s.N ℂ} {G : Vec2 N ℂ → Vec2 
     Poly2 fun Z => lift E S (LatticeModel.ex s.H (F Z)) *ᵥ G Z := by
   simpa only [lift_mulVec] using ((h.ex (k.ratio_scalar_descends E)).ratio_scalar_descends S).add (k.sub2 ((k.ratio_scalar_descends E).ratio_scalar_descends S))
 end
-theorem proj {V : ShiftedBaseIndex D.n} (o : D.TorsionMatrixCompatibility V y) : ∃ π : SquareMatrix D.n ℝ, (∀ w, π *ᵥ w = 0 ↔ w ∈ project2 V) ∧
+theorem proj {V : RationalSubspace D.n} (o : D.TorsionMatrixCompatibility V y) : ∃ π : SquareMatrix D.n ℝ, (∀ w, π *ᵥ w = 0 ↔ w ∈ project2 V) ∧
     ∀ t, (∀ z ∈ project2 V, ad D.L ℝ t *ᵥ z ∈ project2 V) → Commute (π.map ofReal) (ad D.L ℂ (permutationTags t)) := by
   obtain ⟨N, v, p⟩ := exists_cell_projection2 o
   have P : H.GradingEigenBounds.HasIntegralGrading D (project2 V) N _ := ⟨LinearGroup.EffectiveHeightBounds4.weight_polynomial_matrix_bound p, fun a _ m => LinearGroup.EffectiveHeightBounds4.two_pow_mono p a m, killing_nondegenerate_on_real_span o⟩
@@ -160,16 +160,16 @@ theorem translation_projection_theorem : SpecialLocusAlgebraicity := fun D s E y
   simp only [neg_smul, one_smul] at hPolyOne hPolyNegOne
   have cs : ∀ x, permutationTags (π *ᵥ (x - y₁)) = π.map ofReal *ᵥ (permutationTags x - permutationTags y₁) := fun x =>
     (complexify_mulVec2 _ _).trans (congrArg _ (funext fun _ => ofReal_sub _ _))
-  have hPreserves : ∀ x ∈ D.scheme_bound_of_auxiliary_inputs V y₁, ∀ v, Upper D.L (permutationTags x) v → Upper D.L (permutationTags x) (π.map ofReal *ᵥ v) := fun x n v c => by
+  have hPreserves : ∀ x ∈ D.subspaceSlice V y₁, ∀ v, Upper D.L (permutationTags x) v → Upper D.L (permutationTags x) (π.map ofReal *ᵥ v) := fun x n v c => by
     have := (p2 x (ad_mulVec_mem_of_generators (compatible_of_mem_slice o n).2.2)).smul_right I
-    rw [Upper, mulVec_mulVec, negProj, scaling_zero_iff_components, ← (((this.mul_right this).sub_right this).smul_right _).eq, ← mulVec_mulVec]
+    rw [Upper, mulVec_mulVec, negProj, iSmulAd, ← (((this.mul_right this).sub_right this).smul_right _).eq, ← mulVec_mulVec]
     exact congrArg _ c
   generalize π.map ofReal = ϖ at cs hPreserves
-  refine ⟨{P | ∀ Z x, ActiveKeysBounded s.H s.μ ⊤ Z → productCoeff s E Z x → x ∈ D.scheme_bound_of_auxiliary_inputs V y₁ → MvPolynomial.eval Z P = 0}, fun Z x l k =>
+  refine ⟨{P | ∀ Z x, ActiveKeysBounded s.H s.μ ⊤ Z → productCoeff s E Z x → x ∈ D.subspaceSlice V y₁ → MvPolynomial.eval Z P = 0}, fun Z x l k =>
     ⟨fun n P a => a Z x l k n, fun a => ⟨k.1, (p1 _).1 (eq_zero_of_real_neg_eigen (Upper.wt (tripotent_of_mem_period (connectedComponentIn_subset _ _ k.1)) ?_))⟩⟩⟩
-  have us : ∀ F, Poly2 F → (∀ Z x, ActiveKeysBounded s.H s.μ ⊤ Z → productCoeff s E Z x → x ∈ D.scheme_bound_of_auxiliary_inputs V y₁ → Upper D.L (permutationTags x) (F Z)) → Upper D.L (permutationTags x) (F Z) :=
+  have us : ∀ F, Poly2 F → (∀ Z x, ActiveKeysBounded s.H s.μ ⊤ Z → productCoeff s E Z x → x ∈ D.subspaceSlice V y₁ → Upper D.L (permutationTags x) (F Z)) → Upper D.L (permutationTags x) (F Z) :=
     fun F f b => ((t Z x l k).1 _).2.2.2 (sub_eq_zero.1 (funext fun i => by
-      obtain ⟨P, e⟩ := (((hPolyNegOne F f).ratio_scalar_descends (negProj (scaling_zero_iff_components D.L (permutationTags y)))).sub2 (hPolyNegOne F f)).ev i
+      obtain ⟨P, e⟩ := (((hPolyNegOne F f).ratio_scalar_descends (negProj (iSmulAd D.L (permutationTags y)))).sub2 (hPolyNegOne F f)).ev i
       exact (e Z).symm.trans (a P fun Z x l k n => (e Z).trans (congrFun (sub_eq_zero.2
         (((t Z x l k).1 _).2.2.1 (b Z x l k n))) i))))
   have u1 := us _ (((hPolyOne _ (.const (permutationTags y))).sub2 (.const (permutationTags y₁))).ratio_scalar_descends ϖ) fun Z x l k n => by

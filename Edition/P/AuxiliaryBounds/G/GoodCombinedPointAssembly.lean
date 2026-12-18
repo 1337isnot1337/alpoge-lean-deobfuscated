@@ -143,9 +143,9 @@ theorem isGoodCombinedPoint_of_two_families (sc : InfiniteDepthScaling) (σ : L 
   convert_to dist (w.reduce2 P (J₁.Y Y ⊞₂ J₂.Y Y))
       (w.toBase5.cone2 P sc.n a₁ (E ((), 1)) ⊞₂ w.toBase5.cone2 P sc.n a₂ (E ((), σ))) ≤ sc.e using 2
   · exact hcone P E hNondegAll
-  have hh₁ : w.nearResidues P sc.n sc.τ (E ((), 1)) (fun o => lift2 (w.right_independent_of_basis_change 1) (Y o)) :=
+  have hh₁ : w.nearResidues P sc.n sc.τ (E ((), 1)) (fun o => lift2 (w.galoisConjugateBasis 1) (Y o)) :=
     ⟨hNondegAll _, by simpa only [one_smul] using hE.2 () 1⟩
-  have hh₂ : w.nearResidues P sc.n sc.τ (E ((), σ)) (fun o => lift2 (w.right_independent_of_basis_change σ) (Y o)) := by
+  have hh₂ : w.nearResidues P sc.n sc.τ (E ((), σ)) (fun o => lift2 (w.galoisConjugateBasis σ) (Y o)) := by
     refine ⟨hNondegAll _, ?_⟩
     have h := hE.2 () σ
     convert h using 4 with o

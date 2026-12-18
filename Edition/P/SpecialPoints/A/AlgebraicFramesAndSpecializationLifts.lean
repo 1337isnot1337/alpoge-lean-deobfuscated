@@ -15,7 +15,7 @@ namespace PureShimuraBounds2.Z
 open PureShimura2 PureShimura2.Z MvPolynomial
 open Siegel2.F (AlgNumbers definingIdealOver)
 variable {j t R s : ℕ} {F : ℕ → ℕ} {κ ι : Type} {η y : κ → ℂ} {I : Fin s → κ}
-theorem ack_iterate_le_growth_iterate (g : GroundRelation F) (t : ℕ) {k : ℕ} (j R : ℕ) (h : k ≤ 9 * t := by omega) : A k (F^[j] R) ≤ F^[t + j] R :=
+theorem ack_iterate_le_growth_iterate (g : MonotoneWithAckermannLowerBound F) (t : ℕ) {k : ℕ} (j R : ℕ) (h : k ≤ 9 * t := by omega) : A k (F^[j] R) ≤ F^[t + j] R :=
   (K.aLeM g h _).trans_eq (Function.iterate_add_apply F t j R).symm
 theorem aeval_int_eq_zero_of_specialization (h : y ∈ combinedVector η) (Q : MvPolynomial κ ℤ) (e : aeval η Q = 0) : aeval y Q = 0 := by
   rw [← aeval_map_algebraMap ℚ] at e ⊢; exact aeval_rat_eq_zero_of_mem h _ e
@@ -42,11 +42,11 @@ theorem indep_iff_indep_complex_coe {k : IntermediateField ℚ ℂ} {x : κ → 
     (by rw [comp_aeval_apply]; rfl))
 theorem mem_algebraic_numbers_of_bound {z : ℂ} (h : flagWeightsSatisfy R z) : z ∈ AlgNumbers := h.elim fun P p =>
   mem_algebraicClosure_iff.2 (IsAlgebraic.extendScalars (algebraMap ℤ ℚ).injective_int ⟨P, p.1, p.2.2.2⟩)
-theorem bounded_polynomial_one (b : ContainsSpecialLinear2 R) : productCoeff R (1 : MvPolynomial κ ℂ) :=
+theorem bounded_polynomial_one (b : ScaleAtLeast65536 R) : productCoeff R (1 : MvPolynomial κ ℂ) :=
   AlgebraicHeight.boundedPoly_C (Int.cast_one (R := ℂ) ▸ AlgebraicHeight.of_int_cast_abs_le (by exact_mod_cast K.P.eq_zero_of_zsmul_eq_zero b) (K.P.eq_zero_of_zsmul_eq_zero b))
 theorem FirstAuxIndex : A 1 R = ack 6 R := rfl
 attribute [local irreducible] A
-variable [Fintype κ] (q : PolynomialBezoutPreparation) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (h : FrameReduction R η I) {P : ι → MvPolynomial κ ℂ}
+variable [Fintype κ] (q : PolynomialBezoutPreparation) (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (h : FrameReduction R η I) {P : ι → MvPolynomial κ ℂ}
   (p : ∀ i, productCoeff R (P i) ∧ eval η (P i) ≠ 0)
 include q b n h p
 theorem FrameReduction.inv2 : FrameReduction (A 6 R) (Sum.elim η fun i => (eval η (P i))⁻¹) (Sum.inl ∘ I) := by

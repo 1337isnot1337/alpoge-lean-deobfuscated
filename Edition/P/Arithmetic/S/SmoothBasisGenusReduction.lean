@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularDifferentialSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial ArithmeticResults.Curves2
 
 namespace GenusReductionFromBasisInputs
@@ -40,4 +40,4 @@ theorem genus_reduction_of_basis_inputs : GenusReductionFromBasisInputs := by
     smooth_of_reindexed_regular basis10 e (fun a => w.val (𝓑.s a)) hs (fun a => hExtensionSpec11 ▸ hreg a)
   rw [((hSpan F K' basis10).2.2.2.1 hBaseDataProperty), ((hSpan k K 𝓑).2.2.2.1 hClosed), Fintype.card_congr e]
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

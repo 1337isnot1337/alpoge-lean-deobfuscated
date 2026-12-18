@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
@@ -21,9 +21,9 @@ private theorem rel_mem_unit_interval2 (A : ArithmeticModel) (q : Nat.Primes) (S
   exact (sub_le_self _ (Filtration2.val_nonneg _)).trans ((Filtration2.val_le_total _).trans_eq hm)
 
 private theorem normFromZero_indicator_le_one (A : ArithmeticModel) (q : Nat.Primes) (T : A.M.Sub Unit) :
-    norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
+    norm2 (Filtration2.indicator2 T).centerByFirstMoment ≤ 1 := by
   have hm := (A.pl q).mass_eq_one
-  have h₁ := Filtration2.norm_truncation_le hm (Filtration2.indicator2 T)
+  have h₁ := Filtration2.norm_centerByFirstMoment_le hm (Filtration2.indicator2 T)
   have h₂ : norm2 (Filtration2.indicator2 T) ^ 2 ≤ 1 := (Filtration2.norm_indicator_sq T).trans_le ((Filtration2.val_le_total T).trans_eq hm)
   exact h₁.trans ((sq_le_one_iff₀ (normOf_nonneg _)).1 h₂)
 
@@ -58,7 +58,7 @@ theorem liouville_of_reductions : LiouvilleReduction := by
   have hMono := hFirstInst.mono a.F _ _ _ (K.invLogPow 50) _ 10 _ (K.Q ^ 10) hrep (hK.errorBound_antitone (by norm_num : 50 ≤ 60))
     (by norm_num) (hK.one_le_q_pow 10)
   have hApply := hRayBound _ hMono
-  have hValueBound : ∀ T, constrainedValue d a.q a.Λ T + K.J * pairing2 (Filtration2.indicator2 T).center2 (V.x 0 fun β => ω (G.SignedDigitExpansion.slot β)).center2 -
+  have hValueBound : ∀ T, constrainedValue d a.q a.Λ T + K.J * pairing2 (Filtration2.indicator2 T).centerByFirstMoment (V.x 0 fun β => ω (G.SignedDigitExpansion.slot β)).centerByFirstMoment -
       K.invLogPow 10 * K.J ≤ constrainedValue d a.q p T := by
     intro T
     have hΛ := (hScalingLaws.exact.hEstimate13 A d a.q a.Λ a.volume3).1 T 1
@@ -69,7 +69,7 @@ theorem liouville_of_reductions : LiouvilleReduction := by
       (mul_nonneg (hK.errorBound_pos 10).le hJNonneg)
     linarith
   have heU : ∀ T, T = x.eval V.val ⊔ x'.eval V.val ∨ T = x.eval V.val ⊓ x'.eval V.val →
-      constrainedValue d a.q p T ≤ K.J * pairing2 (Filtration2.indicator2 T).center2 (V.x 0 fun β => ω (G.SignedDigitExpansion.slot β)).center2 + K.invLogPow 3 * K.J := by
+      constrainedValue d a.q p T ≤ K.J * pairing2 (Filtration2.indicator2 T).centerByFirstMoment (V.x 0 fun β => ω (G.SignedDigitExpansion.slot β)).centerByFirstMoment + K.invLogPow 3 * K.J := by
     rintro T (rfl | rfl)
     · exact hUpperBound a hK hS V ω p (x ⊔ x') hω hPValid hRayBound ⟨hx, hx'⟩ hAtomCount
     · exact hUpperBound a hK hS V ω p (x ⊓ x') hω hPValid hRayBound ⟨hx, hx'⟩ hAtomCount

@@ -88,9 +88,9 @@ noncomputable def unitEquationPair : Pair where
   x := hyperplaneCoords k
   x_zero := by simp [hyperplaneCoords]
   x_ne := hyperplane_coords_ne_zero k
-  auxProof := adjoin_coords_eq_top2 k
+  coordinatesGenerateField := adjoin_coords_eq_top2 k
   n := k
-  shiftDerivation := partialDerivBasis k
+  basisOfQDerivations := partialDerivBasis k
   r := 1
   g := fun _ => coordProduct2 k
   deg := fun _ => k + 2

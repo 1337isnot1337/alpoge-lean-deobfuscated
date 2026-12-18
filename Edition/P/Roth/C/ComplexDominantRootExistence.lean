@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds polynomial values by coefficient sums and shows a nonstable, nonoscillating
-conjugation-closed class has a nonreal dominant root of maximal degree, positive.
+Bounds polynomial values by coefficient sums. For distinct nonzero roots with nonzero
+polynomials, closed under conjugation, a class that is neither stable nor oscillating
+has maximal dominant degree at least one. Some maximal-modulus root differs from the
+positive dominant modulus and attains that degree.
 -/
 
 import P.Roth.C.ClassificationProofPlanStatements
@@ -21,7 +23,7 @@ theorem norm_eval_le_coeff_sum_pow {R : ℂ[X]} {n : ℕ} (hR : R.natDegree < n)
     (pow_le_pow_right₀ hx (Nat.le_sub_one_of_lt (Finset.mem_range.mp hk))) (norm_nonneg _)
 
 theorem complex_dominant_root_of_unstable {s : ℕ} {β : Fin s → ℂ} {Q : Fin s → ℂ[X]}
-    (hinj : Function.Injective β) (hBetaNe15 : ∀ i, β i ≠ 0) (hQNe20 : ∀ i, Q i ≠ 0) (hs : 0 < s)
+    (hinj : Function.Injective β) (hBetaNe : ∀ i, β i ≠ 0) (hQNe : ∀ i, Q i ≠ 0) (hs : 0 < s)
     (hconj : ∀ i, ∃ j, β j = starRingEnd ℂ (β i) ∧ Q j = (Q i).map (starRingEnd ℂ))
     (hS : ¬IsStableClass2 β Q) (hL : ¬IsOscillatingClass2 β Q) :
     1 ≤ maximalDominantDegree β Q ∧ ∃ j ∈ maximalModulusIndices β,
@@ -38,7 +40,7 @@ theorem complex_dominant_root_of_unstable {s : ℕ} {β : Fin s → ℂ} {Q : Fi
     exact (coe_nnnorm _).symm
   have hρ : 0 < dominantModulus2 β := by
     rw [← hnorm i0 hi0Mem]
-    exact norm_pos_iff.mpr (hBetaNe15 i0)
+    exact norm_pos_iff.mpr (hBetaNe i0)
   obtain ⟨maxIndex, hMaxMem, hj0⟩ := Finset.exists_mem_eq_sup (maximalModulusIndices β) ⟨i0, hi0Mem⟩
     fun i => (Q i).natDegree
   change maximalDominantDegree β Q = (Q maxIndex).natDegree at hj0
@@ -82,7 +84,7 @@ theorem complex_dominant_root_of_unstable {s : ℕ} {β : Fin s → ℂ} {Q : Fi
     exact this.symm
   have hc0 : c ≠ 0 := by
     rw [← hc, hj0]
-    exact leadingCoeff_ne_zero.mpr (hQNe20 maxIndex)
+    exact leadingCoeff_ne_zero.mpr (hQNe maxIndex)
   have hlead : ∀ m, dominantLead2 β Q m = c.re * dominantModulus2 β ^ m := by
     intro m
     unfold dominantLead2

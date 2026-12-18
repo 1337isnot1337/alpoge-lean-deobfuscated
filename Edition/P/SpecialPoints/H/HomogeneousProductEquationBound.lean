@@ -19,7 +19,7 @@ open Siegel2.F (coordForm)
 open ZilberPink3 (CoordinateRelationDegreeBound)
 open PureShimura2.HasLocalProductExpansion (eval_smul_of_isHomogeneous11)
 
-def HomogeneousProductEquationBound : Prop := ∀ (κ : Type) [Fintype κ] v d j R, ContainsSpecialLinear2 R → Fintype.card κ ≤ R → d ≤ R → j ≤ R →
+def HomogeneousProductEquationBound : Prop := ∀ (κ : Type) [Fintype κ] v d j R, ScaleAtLeast65536 R → Fintype.card κ ≤ R → d ≤ R → j ≤ R →
   ∀ c : Fin (segmentProfile (Fintype.card κ) d + j * v + 2) → Fin j → κ, ∃ (P : MvPolynomial _ ℂ) (k : ℕ), P ≠ 0 ∧ k ≤ A 45 R ∧ P.IsHomogeneous k ∧
     (∀ σ : ℂ ≃+* ℂ, (∀ z, flagWeightsSatisfy (A 45 R) z → σ z = z) → ∀ m, σ (P.coeff m) = P.coeff m) ∧
     ∀ (B : Type) (X : Set B) (θ : B → κ → ℂ) 𝒯 V, Siegel2.F.ImportedModel X θ 𝒯 → Siegel2.F.Subvariety2 X (coordForm θ) V → Siegel2.F.dim X (coordForm θ) V = v →
@@ -29,7 +29,7 @@ theorem homogeneous_of_productEquationBound (h : ProductEquationBound) : Homogen
 
 theorem preimage_basic_open_iff_ev_ne_zero {σ : Type} {P : MvPolynomial σ ℂ} (h : P ≠ 0) : ∃ x, eval x P ≠ 0 :=
   not_forall.1 fun z => h (MvPolynomial.funext fun x => (z x).trans (map_zero _).symm)
-theorem invariant_of_algebraic_independence (fl : boundedPrimitiveElementStatement) {α : Type} [FiniteCoords ℂ α] {R : ℕ} (b : ContainsSpecialLinear2 R) {S : α → Prop} (h : coeffBound2 R S) {a : α}
+theorem invariant_of_algebraic_independence (fl : boundedPrimitiveElementStatement) {α : Type} [FiniteCoords ℂ α] {R : ℕ} (b : ScaleAtLeast65536 R) {S : α → Prop} (h : coeffBound2 R S) {a : α}
     (g : AlgebraicIndependent (algebraicClosure ℚ ℂ) (FiniteCoords.e (K := ℂ) a)) (n : ¬ S a) : ∃ f ≠ 0, ∀ x, S x → ev (K := ℂ) x f = 0 := by
   classical
   have f : {P : MvPolynomial (FiniteCoords.ι ℂ α) ℂ | productCoeff R P}.Finite := Finite.of_injOn (t := pi univ fun _ => {z | flagWeightsSatisfy R z})
@@ -111,7 +111,7 @@ theorem homogeneous_product_equation_bound (f : GrowthBounds.negStep.K.IsTrivial
   have : levelPowerOperator (hcLe3 b) d 0 := ⟨h2⟩
   have : levelPowerOperator (hcLe3 b) j 0 := ⟨h3⟩
   have : levelPowerOperator (hcLe3 b) v 0 := ⟨le_trans (by omega) h1⟩
-  have : levelPowerOperator (hcLe3 b) (segmentProfile (Fintype.card κ) d) 4 := ⟨by rw [segmentProfile]; exact o097893 _ _ _⟩
+  have : levelPowerOperator (hcLe3 b) (segmentProfile (Fintype.card κ) d) 4 := ⟨by rw [segmentProfile]; exact le_affineLineGrading_of_le _ _ _⟩
   have hValDef : coeffBound2 (A 36 R) fun p : Unit × _ => Val v d c p.2 := by unfold Val; exact predicate_bound_at_level (hcLe3 b) 36
   obtain ⟨z, g⟩ := (f.fieldTag Siegel2.F.AlgNumbers ((Algebraic.countable ℚ ℂ).mono fun _ h => mem_algebraicClosure_iff.1 h).to_subtype).2
     (segmentProfile (Fintype.card κ) d + j * v + 2)
@@ -127,7 +127,7 @@ theorem homogeneous_product_equation_bound (f : GrowthBounds.negStep.K.IsTrivial
     omega
   obtain ⟨P, ⟨p1, p2⟩, p0⟩ : ∃ P ∈ {f ∈ vanishingIdeal ℂ {x | Val v d c x} | productCoeff (A 9 (A 36 R)) f}, P ≠ 0 := by
     by_contra! n
-    exact t0 (rename_injective _ i ((Ideal.span_eq_bot.2 n).le ((((defectIdeal Unit _ _ _ () ((hcLe3 b).exists_model_with_given_periods 36) (o097893 _ _ _) (o097893 _ _ _) hValDef).2 _
+    exact t0 (rename_injective _ i ((Ideal.span_eq_bot.2 n).le ((((defectIdeal Unit _ _ _ () ((hcLe3 b).exists_model_with_given_periods 36) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) hValDef).2 _
       (mem_insert _ _)).2 nofun).le fun x w => (eval_rename _ x T).trans ((congrArg (eval · T) (q x).symm).trans (t1 _ w)))
         |>.trans (map_zero _).symm))
   rw [show A 9 (A 36 R) = A 45 R from (Function.iterate_add_apply _ 9 36 R).symm] at p2

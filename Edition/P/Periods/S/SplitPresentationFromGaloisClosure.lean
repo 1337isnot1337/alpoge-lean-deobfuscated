@@ -39,7 +39,7 @@ theorem isSplitAlong_of_galois_powerBasis {L : ComplexSubfield} [NumberField L] 
     Fintype.mem_piFinset.2 fun i => mem_Icc.2 (by have := coeff i; omega)
   obtain ⟨f, hf⟩ : ∃ f : Fin (s + 1) → ℤ, ∀ i, -(minpoly ℤ θ).coeff i.1 = f i := ⟨_, fun _ => rfl⟩
   simp only [hf] at zero size
-  obtain ⟨φ, hφ⟩ : ∃ φ : CompanionAlgebra f ≃ₐ[ℚ] L, φ (exists_root_of_pow_eq f) = θ := by
+  obtain ⟨φ, hφ⟩ : ∃ φ : CompanionAlgebra f ≃ₐ[ℚ] L, φ (companionGenerator f) = θ := by
     obtain ⟨ψ, hψ, -⟩ := exists_aeval_lift ((zero θ).2 (minpoly.aeval ℚ θ))
     obtain ⟨b, -⟩ := exists_powerBasis_leftMulMatrix (f := f)
     exact ⟨.ofBijective ψ (bijective_of_surjective_of_finrank_eq b ((AlgHom.range_eq_top ψ).1 (top_unique (top.ge.trans

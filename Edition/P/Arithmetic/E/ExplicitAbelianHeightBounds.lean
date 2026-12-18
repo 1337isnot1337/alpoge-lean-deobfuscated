@@ -16,7 +16,7 @@ open PeriodLatticeRealization PeriodLatticeRealization.UniformExplicitBoundsForm
 open scoped Nat
 
 open SemistableCounting in
-theorem readCoordinate : UniformExplicitBoundsForm.CountingPrerequisites := ⟨normalized_model_identities, linear_independent_of_base_change, exists_universal_field_compositum, exists_independent_valuation_extension, model_metric_properties, metric_consequence_of_model,
+theorem counting_prerequisites : UniformExplicitBoundsForm.CountingPrerequisites := ⟨normalized_model_identities, linear_independent_of_base_change, exists_universal_field_compositum, exists_independent_valuation_extension, model_metric_properties, metric_consequence_of_model,
   model_property_of_period_coordinates, translation_invariance, model_comparison_consequence, normalized_model_counting_input, chart_of_gauss_valuation, equivariant_lift_exists, _, _, DualAssembly.projective_level_ack_bound⟩
 
 private theorem log_abs_discr_nonneg41 (K : Type) [Field K] [NumberField K] : 0 ≤ Real.log |(discr K : ℝ)| := by
@@ -73,7 +73,7 @@ theorem height_below_mono {K : Type} [Field K] [NumberField K] {A : AbelianHeigh
 
 theorem height_bound_of_covering (controlled_approx_of_same_point : CountingFromDescent) (cover : MainTheorem) : descentFromEventualBound fun g d => ack 26 (g + d + 5) := by
   intro K _ A S good m hm H hHSpec
-  refine height_below_mono (controlled_approx_of_same_point _ (cover readCoordinate.model_metric_properties _ (fun t => ack 23 (t + 5))
+  refine height_below_mono (controlled_approx_of_same_point _ (cover counting_prerequisites.model_metric_properties _ (fun t => ack 23 (t + 5))
     (fun _ _ k => ack_mono_right 23 (Nat.add_le_add_right k 5)) (fun _ => Nat.factorial_ne_zero _) counting_bound_of_factorial_dvd)
       K A S good m hm H hHSpec) (add_le_add le_rfl (mul_le_mul_of_nonneg_right (Nat.cast_le.2 ?_) ?_))
   · exact ((iterate_le_ack_succ_fivefold (m := 24) (by omega) (finalHeightConstant_bound (M₀ := fun G => ack 9 (G + 5)) (isGrowthFunction_ack_iterate (by omega))

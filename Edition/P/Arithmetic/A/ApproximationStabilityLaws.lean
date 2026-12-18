@@ -20,7 +20,7 @@ theorem approximation_map_both : ApproximationCentering := by
   obtain ⟨B, hB, h⟩ := h
   refine ⟨B, hB, fun P hP hNotMem31 E hE => ?_⟩
   rw [AuxiliaryTheory.PrimeCoordinates.Lift.reduce_centered]
-  exact (Filtration2.dist_truncation_le (show AuxiliaryTheory.mass2 ((A.res P).M.Sub Unit) = 1 from (A.res P).mass) _ _).trans (h P hP hNotMem31 E hE)
+  exact (Filtration2.dist_centerByFirstMoment_le (show AuxiliaryTheory.mass2 ((A.res P).M.Sub Unit) = 1 from (A.res P).mass) _ _).trans (h P hP hNotMem31 E hE)
 
 theorem approximation_of_coordinate_laws (hV : wittCoordinateLaws) : ApproximationAdaptedTransfer := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hVSpec, _, _, _, _, _, hVTail, _⟩ := hV
@@ -34,15 +34,15 @@ theorem approximation_change_target : ApproximationChangeTarget := by
   intro A d n S σ _ _ Z w y e p m y' e' h hy
   obtain ⟨B, hB, h⟩ := h
   refine ⟨B, hB, fun P hP hNotMem31 E hE => ?_⟩
-  have h1 : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
+  have h1 : dist (A.reduceFiltration P y') (A.reduceFiltration P y) ≤ dist y' y := by
     simpa using (ArithmeticModel.lipschitz_reduce (A := A) P).dist_le_mul y' y
-  linarith [dist_triangle (A.restrictValue P y') (A.restrictValue P y) (w P E), h P hP hNotMem31 E hE]
+  linarith [dist_triangle (A.reduceFiltration P y') (A.reduceFiltration P y) (w P E), h P hP hNotMem31 E hE]
 
 theorem approximation_change_family : ApproximationChangeFamily := by
   intro A d n S σ _ _ Z w y e p m w' e' h hw
   obtain ⟨B, hB, h⟩ := h
   refine ⟨B, hB, fun P hP hNotMem31 E hE => ?_⟩
-  linarith [dist_triangle (A.restrictValue P y) (w P E) (w' P E), h P hP hNotMem31 E hE, hw P hP E hE.1]
+  linarith [dist_triangle (A.reduceFiltration P y) (w P E) (w' P E), h P hP hNotMem31 E hE, hw P hP E hE.1]
 
 theorem approximation_mono_of_combined_laws : ApproximationMonoReduction := fun _ _ => approximation_mono2
 theorem map_both_of_combined_laws : ApproximationCenteringReduction := fun _ _ => approximation_map_both

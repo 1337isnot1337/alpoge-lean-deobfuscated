@@ -50,9 +50,9 @@ theorem exists_model_decomposition (G : GeometricAndArithmeticHypotheses) (l : a
   obtain ⟨m₁, -, mul⟩ := (l.hMFourth g r T h).2.2.2 _ (lift_isLowFixing l v₀ hyPolar)
   have pβ := lift_isLowFixing l (-v₀) hyPolar.neg
   have e := mul _ pβ
-  rw [(((l.hOptimalInput g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, show group_compatibility_of_lifts (1 * 1) _ _ = group_compatibility_of_lifts 1 (0 : IsPowerProductForm g r ℚ) 0 by simp [MixedShimura2.scaledBoxBudget],
+  rw [(((l.hOptimalInput g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, show jacobiBlockMatrix (1 * 1) _ _ = jacobiBlockMatrix 1 (0 : IsPowerProductForm g r ℚ) 0 by simp [MixedShimura2.scaledBoxBudget],
     ((l.hOptimalInput g r).1 ℚ).2.1, ((G.f.hLTwo _).2.2.1 T).1] at e
-  generalize rationalSymplecticAction (group_compatibility_of_lifts 1 v₀ s₀) T = T₁ at m₁ hw e
+  generalize rationalSymplecticAction (jacobiBlockMatrix 1 v₀ s₀) T = T₁ at m₁ hw e
   have am := ((l.hMatrixInput g r).2.2 T₁ m₁).1
   obtain ⟨hMem, -, eq, -⟩ := (l.subvarSpec g r T₁ m₁).2.2.1 _ am.2.1 (LieSubalgebra.le_normalizer _ hw)
   obtain ⟨-, a1, a2⟩ := ((l.subvarSpec g r T₁ m₁).2.1 _ _ _ hMem).1.1 (eq hw ▸ am)

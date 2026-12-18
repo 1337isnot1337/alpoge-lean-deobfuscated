@@ -36,7 +36,7 @@ theorem count_le_log_prod {P : HeightOneSpectrum (𝓞 ℚ) → Prop} {T : Finse
     (Finset.image_subset_iff.2 fun v hvMem => key v (fin.mem_toFinset.1 hvMem)) fun l _ _ => Real.log_natCast_nonneg l
 
 theorem le_log_of_gcd_eq_one {s : Fin 4 → ℤ} (hs : ∀ i, s i ≠ 0) (hg : Finset.univ.gcd s = 1) :
-    Field.smallOrderCount (fun i => (s i : ℚ)) ≤ Real.log (deriv_le_of_monomial_bound s) := by
+    Field.smallOrderCount (fun i => (s i : ℚ)) ≤ Real.log (radicalOfValuationsBelowSeven s) := by
   refine count_le_log_prod (fun l hl => (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter l hl)).ne_zero) ?_
   rintro v ⟨i, j, h1, h2, h3⟩
   have lt : ∀ z : ℤ, v.valuation ℚ z < 1 → (natGenerator v : ℤ) ∣ z := fun z h => by
@@ -82,8 +82,8 @@ variable {A B : ℕ} (h : ∀ s : Fin 4 → ℚ, NondegenerateZeroSum s → logH
 include h
 
 theorem natAbs_le_of_smooth_orbit (s : Fin 4 → ℤ) (hp : NondegenerateZeroSum s) (hg : Finset.univ.gcd s = 1) (i : Fin 4) :
-    (s i).natAbs ≤ 3 ^ B * deriv_le_of_monomial_bound s ^ A := by
-  have w : (0 : ℝ) < deriv_le_of_monomial_bound s := Nat.cast_pos.2 (Finset.prod_pos fun l hl =>
+    (s i).natAbs ≤ 3 ^ B * radicalOfValuationsBelowSeven s ^ A := by
+  have w : (0 : ℝ) < radicalOfValuationsBelowSeven s := Nat.cast_pos.2 (Finset.prod_pos fun l hl =>
     (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter l hl)).pos)
   have a := h (fun i => (s i : ℚ)) ⟨(Int.cast_sum _ _).symm.trans (Int.cast_eq_zero.2 hp.1),
     fun i => Int.cast_ne_zero.2 (hp.2.1 i), fun i j e => (Int.cast_add _ _).symm.trans_ne
@@ -148,17 +148,17 @@ theorem term_natAbs_le_of_coprime_solution (c x : Fin 4 → ℤ) (k : Fin 4 → 
     by_contra hlc
     exact hj2 (prime_dvd_imp_pow_seven_dvd c x k hk g s' hs l
       (Nat.prime_iff_prime_int.1 hlPrime2) hlc (fun h => hlc (h.trans hGDvdProd)) j hj1)
-  have hDvdProd : deriv_le_of_monomial_bound s' ∣ (∏ i, c i).natAbs := by
+  have hDvdProd : radicalOfValuationsBelowSeven s' ∣ (∏ i, c i).natAbs := by
     refine (Finset.prod_dvd_prod_of_subset _ (∏ i, c i).natAbs.primeFactors id ?_).trans
       (Nat.prod_primeFactors_dvd _)
     intro l hl
     have hlPrime2 : l.Prime := (Nat.mem_primeFactors.1 (Finset.mem_filter.1 hl).1).1
     exact Nat.mem_primeFactors.2 ⟨hlPrime2, Int.natCast_dvd.1 (hPrimeFactors l hl), Int.natAbs_ne_zero.2 hProdNe⟩
   have hProdPos : 0 < (∏ i, c i).natAbs := Int.natAbs_pos.2 hProdNe
-  have hw : deriv_le_of_monomial_bound s' ≤ (∏ i, c i).natAbs := Nat.le_of_dvd hProdPos hDvdProd
+  have hw : radicalOfValuationsBelowSeven s' ≤ (∏ i, c i).natAbs := Nat.le_of_dvd hProdPos hDvdProd
   have hGLe : g.natAbs ≤ (∏ i, c i).natAbs := Nat.le_of_dvd hProdPos (Int.natAbs_dvd_natAbs.2 hGDvdProd)
   calc (c i * x i ^ k i).natAbs = g.natAbs * (s' i).natAbs := by rw [← Int.natAbs_mul, hs]
-    _ ≤ (∏ i, c i).natAbs * (3 ^ B * deriv_le_of_monomial_bound s' ^ A) := Nat.mul_le_mul hGLe (natAbs_le_of_smooth_orbit h s' hClosed hg1 i)
+    _ ≤ (∏ i, c i).natAbs * (3 ^ B * radicalOfValuationsBelowSeven s' ^ A) := Nat.mul_le_mul hGLe (natAbs_le_of_smooth_orbit h s' hClosed hg1 i)
     _ ≤ (∏ i, c i).natAbs * (3 ^ B * (∏ i, c i).natAbs ^ A) := by gcongr
     _ = _ := by ring
 

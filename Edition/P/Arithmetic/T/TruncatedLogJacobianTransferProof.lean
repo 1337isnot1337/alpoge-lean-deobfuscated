@@ -77,11 +77,11 @@ private theorem factorial_pow_dvd_factorial_mul3 (g k : ℕ) : g.factorial ^ k �
     exact (mul_dvd_mul_right ih _).trans (Nat.factorial_mul_factorial_dvd_factorial_add _ _)
 
 private theorem log_jacobian_mul_prod_eq (P : Pair) (u : Fin P.n → P.K) (hu : ∀ i, u i ≠ 0) :
-    P.logJacobian2 u * ∏ i, u i = jacobianDet4 P.shiftDerivation u := by
-  have h : (Matrix.of fun i j => P.shiftDerivation j (u i)) = Matrix.of fun i j => u i * (P.shiftDerivation j (u i) / u i) := by
+    P.logJacobian2 u * ∏ i, u i = jacobianDet4 P.basisOfQDerivations u := by
+  have h : (Matrix.of fun i j => P.basisOfQDerivations j (u i)) = Matrix.of fun i j => u i * (P.basisOfQDerivations j (u i) / u i) := by
     ext i j
     simp [mul_div_cancel₀ _ (hu i)]
-  have h' := Matrix.det_mul_column u (Matrix.of fun i j => P.shiftDerivation j (u i) / u i)
+  have h' := Matrix.det_mul_column u (Matrix.of fun i j => P.basisOfQDerivations j (u i) / u i)
   simp only [Matrix.of_apply] at h'
   rw [jacobianDet4, h, h', Pair.logJacobian2, mul_comm]
 
@@ -97,7 +97,7 @@ theorem truncated_log_jacobian_transfer_holds : TruncatedLogJacobianTransfer := 
   have hTNormBound : ∀ j, w.norm (z.val (t j)) ≤ w.bound (factorialPNat g₁) := fun j =>
     (hzProp j).trans (bound_le_bound_of_dvd hL w (by simpa [factorialPNat] using Nat.factorial_dvd_factorial hGLeG1))
   obtain ⟨I, hI⟩ := hT (independentParameterFieldOfPair P T hP.2.1) g₁ (Fin s) (Fin P.n → Fin s) t _ hFBound hFProp hO F z w hgen hTNormBound
-  set J := jacobianDet4 P.shiftDerivation (t ∘ I) with hIndexJ
+  set J := jacobianDet4 P.basisOfQDerivations (t ∘ I) with hIndexJ
   set y : Fin P.n → F := fun i => z.val (t (I i))
   have hLFirst := (hL F).1 w
   have hLSecond := (hL F).2.1 w
@@ -144,7 +144,7 @@ theorem truncated_log_jacobian_transfer_holds : TruncatedLogJacobianTransfer := 
     split_ifs at h with hi
     · exact hS1 i hi h.symm
     · exact hy0 i h.symm
-  have hBinaryEq : jacobianDet4 P.shiftDerivation u = J := by
+  have hBinaryEq : jacobianDet4 P.basisOfQDerivations u = J := by
     rw [hIndexJ, jacobianDet4, jacobianDet4]
     congr 1
     ext i j

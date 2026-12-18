@@ -1,7 +1,6 @@
 /- Reading edition
 Defines bounded polynomial vanishing transfer, universal coordinates for column exchanges,
-and explicit bounds for agreement counts, implicit derivatives, and transfer polynomial
-sizes.
+and explicit bounds for agreement counts and transfer polynomial sizes.
 -/
 
 import P.ExplicitBounds.P.PivotedMinorLocalModels

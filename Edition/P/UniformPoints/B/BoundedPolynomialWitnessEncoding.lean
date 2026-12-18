@@ -221,7 +221,7 @@ namespace UniformPoints2.PolynomialFactorConditions
 open MvPolynomial IsPrimrecPredicate
 open Fintype (card)
 
-theorem paired_common_condition_proof (lin : UniformPoints2.PrimitiveLineCriterion) (computability : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.primitiveSpecializationsDefinable := by
+theorem primitive_specializations_definable_of_arithmetic_computability (lin : UniformPoints2.PrimitiveLineCriterion) (computability : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.primitiveSpecializationsDefinable := by
   have c1 : Computable fun n : ℕ => (n + 1) ^ (n + 1) := ((computability (· + 1) (· + 1)).2 Computable.succ Computable.succ).2.2.1
   refine ⟨fun n => 9 * ((n + 1) ^ (n + 1) * (n + 1) ^ (n + 1)), ((computability (fun _ => 9) _).2 (Computable.const 9) ((computability _ _).2 c1 c1).2.1).2.1,
     fun n k _ _ _ τ ι ν _ _ _ N hc hN δ => ?_⟩

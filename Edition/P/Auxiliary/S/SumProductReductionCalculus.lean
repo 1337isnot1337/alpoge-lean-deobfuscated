@@ -1,7 +1,7 @@
 /- Reading edition
-Defines reductions expressing one function as a signed-weight sum of another over
-auxiliary variables, with monotonicity, composition, products, summation, powers and
-associativity rules.
+Defines Reduces s a f g via sign-valued size-s weights, single-coordinate maps
+and card A ≤ a, plus GraphReduces, pair2 and productCopies. Proves closure under
+composition, products, summation, GraphReduces.use and lifting to ExactReduction.
 -/
 
 module
@@ -50,7 +50,7 @@ lemma mono (H : Reduces s a f g) (h1 : s ≤ s') (h2 : a ≤ a') : Reduces s' a'
 
 lemma congr (H : Reduces s a f g) (e : ∀ x, f' x = f x) : Reduces s a f' g := by rwa [funext e]
 
-lemma of_dist_le2 [IsEmpty κ] (H : hasPlainSizeBound s f) (hf : ∀ x, IsSign (f x)) (hg : ∀ y, g y = 1) : Reduces s 0 f g := by
+lemma of_plain_sign [IsEmpty κ] (H : hasPlainSizeBound s f) (hf : ∀ x, IsSign (f x)) (hg : ∀ y, g y = 1) : Reduces s 0 f g := by
   refine ⟨Empty, inferInstance, _, fun _ => isEmptyElim, by simp, reindex_vars H .inl, fun _ => hf _, isEmptyElim,
     fun x => ?_⟩
   simp [hg]
@@ -71,10 +71,10 @@ lemma target (H : Reduces s a f g) (ρ : (κ → F) → κ' → F) (hρ : ∀ k,
 lemma mul (H : Reduces s a f g) (H' : Reduces s' a' f' g') :
     Reduces (s + s') (a + a') (fun x => f x * f' x) (pair2 g g') := by
   obtain ⟨A, _, L, r, c, p, sg, l, e⟩ := H
-  obtain ⟨A', _, L', r', c', p', hPrimeSpec, l', e'⟩ := H'
+  obtain ⟨A', _, L', r', c', p', hSign2, l', e'⟩ := H'
   refine ⟨A ⊕ A', inferInstance, _, fun x => Sum.elim (r fun i => x (i.map id .inl)) (r' fun i => x (i.map id .inr)),
     by rw [Fintype.card_sum]; omega, (reindex_vars p (Sum.map id .inl)).mul (reindex_vars p' (Sum.map id .inr)),
-    fun _ => (sg _).mul (hPrimeSpec _), ?_, fun x => ?_⟩
+    fun _ => (sg _).mul (hSign2 _), ?_, fun x => ?_⟩
   · rintro (k | k)
     exacts [(l k).reindex2 _, (l' k).reindex2 _]
   have e1 : ∀ u v, (fun i => Sum.elim x (Sum.elim u v) (Sum.map id .inl i : ι ⊕ A ⊕ A')) = Sum.elim x u :=
@@ -95,20 +95,20 @@ lemma sum2 [Fintype μ] {f : (ι ⊕ μ → F) → LaurentPoly} (H : Reduces s a
   rw [sum_sum_type_fun]
   simp only [e1, e]
 
-lemma abelianProd (Q : Type) [Fintype Q] (H : Reduces s a f g) : Reduces (card Q * s) (card Q * a) (productCopies Q f)
+lemma product_copies (Q : Type) [Fintype Q] (H : Reduces s a f g) : Reduces (card Q * s) (card Q * a) (productCopies Q f)
     (productCopies Q g) := by
   obtain ⟨A, _, L, r, c, p, sg, l, e⟩ := H
   refine ⟨Q × A, inferInstance, _, fun x k => r (fun i => x (i.map (k.1, ·) (k.1, ·))) k.2,
     by rw [Fintype.card_prod]; gcongr, prod_uniform fun q : Q => reindex_vars p (Sum.map (q, ·) (q, ·)),
-    fun _ => IsSign.abelianProd fun _ => sg _, fun k => (l k.2).reindex2 _, fun x => ?_⟩
+    fun _ => IsSign.prod fun _ => sg _, fun k => (l k.2).reindex2 _, fun x => ?_⟩
   have e1 : ∀ (u : Q × A → F) q, (fun i => Sum.elim x u (Sum.map (q, ·) (q, ·) i)) =
       Sum.elim (fun i => x (q, i)) fun i => u (q, i) := fun u q => by ext (_ | _) <;> rfl
   simp only [productCopies, e, e1, ← prod_mul_distrib, ← sum_prod_pi, ← sum_uncurry]
 
-lemma lift_translation (T : ℕ) (H : Reduces s a f g) :
+lemma lift_exactReduction (T : ℕ) (H : Reduces s a f g) :
     ExactReduction s 0 a (fun x : BinaryVector T → ι → F => ∏ c, f (x c)) fun y => ∏ c, g (y c) := by
   obtain ⟨A, _, L, r, c, p, sg, l, e⟩ := H
-  refine ⟨A, _, _, r, c, hasFamilySizeWithAdvice.compare_of_coordinate_dependence p, fun _ => IsSign.abelianProd fun _ =>
+  refine ⟨A, _, _, r, c, hasFamilySizeWithAdvice.prod_of_hasSizeBound p, fun _ => IsSign.prod fun _ =>
       sg _, l, fun x => ?_⟩
   simp only [e, ← prod_mul_distrib, ← sum_prod_pi]
 
@@ -116,7 +116,7 @@ lemma comp_extra_coord (H : Reduces s a f g) (ρ : (ι' ⊕ Unit → F) → ι �
     Reduces (1 + s) (1 + a) (fun x => f (ρ (Sum.elim x 0))) g := by
   have v : DependsOnOneCoord fun x : ι' ⊕ Unit → F => x (.inr ()) := .coord3 _
   have Z : Reduces 1 0 (fun x : ι' ⊕ Unit → F => indicator2 (x (.inr ()) = 0)) fun _ : Empty → F => 1 :=
-    of_dist_le2 (atom_relation v v v fun a _ _ => a = 0) (fun _ => IsSign.indicator2 _) fun _ => rfl
+    of_plain_sign (atom_relation v v v fun a _ _ => a = 0) (fun _ => IsSign.indicator2 _) fun _ => rfl
   refine (((Z.mul (H.comp ρ hρ)).sum2.target (fun y k => y (.inr k)) (fun _ => .coord3 _) fun y => one_mul _).mono
     le_rfl (by simp)).congr fun x => ?_
   have e : ∀ b : Unit → F, b () = 0 ↔ b = 0 := fun b => ⟨fun h => funext fun _ => h, fun h => h ▸ rfl⟩

@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
@@ -54,4 +54,4 @@ variable (k : ModelDimensionFormula) {𝒥 : Vec2 D.n ℝ → ℂ} {C : ℝ} {p 
   (e : ∀ y ∈ IsTrivialOn D (realSquareMatrix l), ‖𝒥 y‖ ^ 2 * blockMinGram D y ^ p = C * ((τ y).map im).det ^ b)
 include C0 e
 include k a
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

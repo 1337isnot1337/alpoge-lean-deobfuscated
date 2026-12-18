@@ -25,7 +25,7 @@ variable {M : WittCurveModel p k K A} {E : α → A}
 omit [CharP K p] [IsAlgClosed k] [hasGraphSizeBound k K] in
 structure WittRemainderData.TableCompatibility (D : WittRemainderData p k) (c c' : SeparatingPlaneChart M E) : Prop where
   hGEq22 : D.G = c.G
-  importedPlaneHeightTheorem : IsPlaneModel (M.red c.x) (M.red c.y) (reduceCoeffs2 c.G)
+  isPlaneModel : IsPlaneModel (M.red c.x) (M.red c.y) (reduceCoeffs2 c.G)
   mul_den : c'.x * aevalAeval c.x c.y D.den = aevalAeval c.x c.y D.num
   monic : D.m.Monic
   ne_zero : D.n ≠ 0
@@ -42,7 +42,7 @@ theorem RegularLiftFamily.functional_eq_witt_remainder_value (F : RegularLiftFam
   classical
   set x := M.red c.x
   set y := M.red c.y
-  have hxt : Transcendental k x := hD.importedPlaneHeightTheorem.transcendental
+  have hxt : Transcendental k x := hD.isPlaneModel.transcendental
   have hEvalNeZero : ∀ q : k[X], q ≠ 0 → aeval x q ≠ 0 := fun q hq h0 => hq (transcendental_iff.mp hxt q h0)
   have hnx : aeval x D.n ≠ 0 := hEvalNeZero _ hD.ne_zero
   have hMNeZero : aeval x D.m ≠ 0 := hEvalNeZero _ hD.monic.ne_zero
@@ -98,7 +98,7 @@ theorem RegularLiftFamily.functional_eq_witt_remainder_value (F : RegularLiftFam
     simp only [WittRemainderData.scaledWittRemainderNumerator, map_mul, map_pow, aevalAeval_C] at hGEq ⊢
     linear_combination (aeval x D.a ^ (3 * p) * aeval x D.n ^ (2 * p - r)) * hGEq +
       (aeval x D.a ^ (3 * p) * g * aeval x D.m ^ p) * hPowSplit
-  have hDProp : IsPlaneModel x y (reduceCoeffs2 D.G) := hD.hGEq22 ▸ hD.importedPlaneHeightTheorem
+  have hDProp : IsPlaneModel x y (reduceCoeffs2 D.G) := hD.hGEq22 ▸ hD.isPlaneModel
   set ξ := IntermediateField.AdjoinSimple.gen k x
   have hξ : ∀ q : k[X], algebraMap k⟮x⟯ K (aeval ξ q) = aeval x q := fun q => by
     rw [← aeval_algebraMap_apply, IntermediateField.AdjoinSimple.algebraMap_gen]

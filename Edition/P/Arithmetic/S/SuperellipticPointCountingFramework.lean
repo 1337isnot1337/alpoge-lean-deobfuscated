@@ -30,28 +30,28 @@ section Roots
 
 variable {L : Type} [Field L] {k : ℕ}
 
-def exists_fourth_root_of_vanishing (ρ : Fin (k + 1) → L) : Fin (k + 2) → L := Fin.cons 0 ρ
+def prependZero (ρ : Fin (k + 1) → L) : Fin (k + 2) → L := Fin.cons 0 ρ
 
-def IsNormalizedRootConfiguration (ρ : Fin (k + 1) → L) : Prop := ρ 0 = 1 ∧ Function.Injective (exists_fourth_root_of_vanishing ρ)
+def IsNormalizedRootConfiguration (ρ : Fin (k + 1) → L) : Prop := ρ 0 = 1 ∧ Function.Injective (prependZero ρ)
 
-def rootDifferenceProduct4 (ρ : Fin (k + 1) → L) (x : L) : L := ∏ a, (x - exists_fourth_root_of_vanishing ρ a)
+def rootDifferenceProduct4 (ρ : Fin (k + 1) → L) (x : L) : L := ∏ a, (x - prependZero ρ a)
 
 def reciprocalVandermondeProduct (ρ : Fin (k + 1) → L) (x : L) : L :=
-  (∏ a, (x - exists_fourth_root_of_vanishing ρ a)⁻¹) *
+  (∏ a, (x - prependZero ρ a)⁻¹) *
     ∏ p ∈ Finset.univ.filter (fun p : Fin (k + 2) × Fin (k + 2) => p.1 < p.2),
-      ((x - exists_fourth_root_of_vanishing ρ p.1)⁻¹ - (x - exists_fourth_root_of_vanishing ρ p.2)⁻¹)
+      ((x - prependZero ρ p.1)⁻¹ - (x - prependZero ρ p.2)⁻¹)
 
 variable [NumberField L]
 
-def reciprocalDifferenceHeight (ρ : Fin (k + 1) → L) (x : L) : ℝ := logHeight fun a => (x - exists_fourth_root_of_vanishing ρ a)⁻¹
+def reciprocalDifferenceHeight (ρ : Fin (k + 1) → L) (x : L) : ℝ := logHeight fun a => (x - prependZero ρ a)⁻¹
 
 def rootHeightSum2 (ρ : Fin (k + 1) → L) : ℝ := ∑ j, logHeight₁ (ρ j)
 
 def badRootPlaces (ρ : Fin (k + 1) → L) : Set (HeightOneSpectrum (𝓞 L)) :=
-  {v | ∃ a b, a ≠ b ∧ projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) ≠ 0}
+  {v | ∃ a b, a ≠ b ∧ projectiveVanishingOrder v (prependZero ρ a - prependZero ρ b) ≠ 0}
 
 def pointDifferencePlaces (ρ : Fin (k + 1) → L) (x : L) : Set (HeightOneSpectrum (𝓞 L)) :=
-  {v | ∃ a, projectiveVanishingOrder v (x - exists_fourth_root_of_vanishing ρ a) ≠ 0}
+  {v | ∃ a, projectiveVanishingOrder v (x - prependZero ρ a) ≠ 0}
 
 def placeLogNormSum (S : Set (HeightOneSpectrum (𝓞 L))) : ℝ := ∑ᶠ v ∈ S, logNorm2 v
 

@@ -796,7 +796,7 @@ integrability, and the final displayed inequalities are proved in `P.M90937` lin
 
 **The negative quadratic bound (`P.M70045`).** The first called lemma is [`exists_target_negative_quadratic_bound`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40) (`w983485.w393973`, `P.M70045 30–35`).
 Write $Q_\theta(\varphi)=\sum_\sigma\theta(\sigma)\sum_\tau\varphi(\sigma\tau)\overline{\varphi(\tau)}$ for the form in the positivity condition.
-The reading edition calls it [`hEvalEq6`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L20-L21) (`w365541`, `P.M63710 14–15`).
+The reading edition calls it [`correlationForm`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L20-L21) (`w365541`, `P.M63710 14–15`).
 Write $F_\tau(u)=u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ for the target on $[0,T]$ and $\widehat F_\tau(t)=\int_0^TF_\tau(u)e^{itu}\,du$ for its truncated transform `truncFourier` (`w857576`, [`P.M04716 16–17`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L22-L23)).
 Here $R=u_0\log(1+T/u_0)$ and $\theta_t(\sigma)$ is the weighted zero multiplicity at frequency $t$. The lemma assumes $\sum_\sigma\theta_0(\sigma)=0$ and that $\theta_\gamma$ fails the positivity condition.
 It produces $\psi$ with $\|\psi(\tau)\|\le1$ for all $\tau$, a constant $\kappa_0>0$ and a constant $C_0$ such that, for all $u_0>0$ and $T\ge0$,

@@ -75,11 +75,11 @@ theorem ad_mul_ad_mul_ad_eq_ad_of_mem_periods (h : μ ∈ periodPoints2 D) : ad 
   rw [← periodPoint, c, a.ad_mulVec_eq_conj b]
   generalize e2 D s * e2 D (permutationTags v) = g, e2 D (-permutationTags v) * e2 D (-s) = g', ad D.L ℂ (m₀ D y) = M at *
   linear_combination (norm := noncomm_ring) g * this * g' + g * M * b' * M * g' * g * M * g' + g * M * M * b' * M * g'
-def shift_invariant_of_le (D : ActionCompatibilityData n) (μ₀ ξ μ : Vec2 n ℂ) : Prop := ad D.L ℂ μ *ᵥ (μ - (μ₀ + ξ)) = μ - (μ₀ + ξ)
-theorem shift_invariant_of_le.map {μ₀ : Vec2 n ℂ} {g : SquareMatrix n ℂ} (t : shift_invariant_of_le D μ₀ ξ μ) (a : harm D.L g) : shift_invariant_of_le D (g *ᵥ μ₀) (g *ᵥ ξ) (g *ᵥ μ) := by
-  rw [shift_invariant_of_le, ← mulVec_add, ← mulVec_sub, ← a.monoElt, t]
+def AdFixesOffset (D : ActionCompatibilityData n) (μ₀ ξ μ : Vec2 n ℂ) : Prop := ad D.L ℂ μ *ᵥ (μ - (μ₀ + ξ)) = μ - (μ₀ + ξ)
+theorem AdFixesOffset.map {μ₀ : Vec2 n ℂ} {g : SquareMatrix n ℂ} (t : AdFixesOffset D μ₀ ξ μ) (a : harm D.L g) : AdFixesOffset D (g *ᵥ μ₀) (g *ᵥ ξ) (g *ᵥ μ) := by
+  rw [AdFixesOffset, ← mulVec_add, ← mulVec_sub, ← a.monoElt, t]
 section
-variable (h₀ : IsHodgeGenerator D y₀) (h : IsHodgeGenerator D y) (x0 : ξ ∈ G D ℂ 0) (e : ad D.L ℂ (m₀ D y₀) *ᵥ ξ = -ξ) (t : shift_invariant_of_le D (m₀ D y₀) ξ (m₀ D y))
+variable (h₀ : IsHodgeGenerator D y₀) (h : IsHodgeGenerator D y) (x0 : ξ ∈ G D ℂ 0) (e : ad D.L ℂ (m₀ D y₀) *ᵥ ξ = -ξ) (t : AdFixesOffset D (m₀ D y₀) ξ (m₀ D y))
 include h₀ h x0 e t
 theorem HeightSizeComparisons (q : u ∈ G D ℂ 1) : ad D.L ℂ u *ᵥ (m₀ D y₀ + ξ) ∈ G D ℂ 1 ∧
     ad D.L ℂ (m₀ D y₀) *ᵥ ad D.L ℂ u *ᵥ (m₀ D y₀ + ξ) = -(ad D.L ℂ u *ᵥ (m₀ D y₀ + ξ)) ∧
@@ -119,13 +119,13 @@ theorem SliceAndProjectionIdentities {χ : Vec2 n ℝ} (p₀ : ArithmeticCompati
   rw [← dotProduct_add, ← mulVec_add, ← add_mulVec, ← comp_complexify_mulVec φ (_ + _), hAdSumKillsDiff, show φ ∘ (0 : Vec2 n ℂ) = 0 from funext fun _ => φ.map_zero]
   simp
 theorem hMulLe17 (hWitness : v ∈ G D ℝ 1) (hs : s ∈ G D ℂ 2) (f : ad D.L ℂ (permutationTags v) *ᵥ (m₀ D y₀ + ξ) = u) :
-    shift_invariant_of_le D (m₀ D y₀) (ξ + u + (s + (2 : ℂ)⁻¹ • ad D.L ℂ (permutationTags v) *ᵥ u)) (periodPoint D y v s) := by
+    AdFixesOffset D (m₀ D y₀) (ξ + u + (s + (2 : ℂ)⁻¹ • ad D.L ℂ (permutationTags v) *ᵥ u)) (periodPoint D y v s) := by
   obtain ⟨a, -, c⟩ := liftPair_eq_e2_product_mulVec (y := y) hWitness hs
   have q := f ▸ (HeightSizeComparisons h₀ h x0 e t (of_real_mem_grade hWitness)).1
   have z : slotDegree D ℂ ξ = 0 := by rw [← neg_neg ξ, ← e, ← mulVec_neg, slotDegree_ad_eq_zero]
   have := t.map a
-  rw [shift_invariant_of_le, ← c, ← mulVec_add] at this
-  rw [shift_invariant_of_le, show m₀ D y₀ + (ξ + u + _) = (e2 D s * e2 D (permutationTags v)) *ᵥ (m₀ D y₀ + ξ) from ?_, this]
+  rw [AdFixesOffset, ← c, ← mulVec_add] at this
+  rw [AdFixesOffset, show m₀ D y₀ + (ξ + u + _) = (e2 D s * e2 D (permutationTags v)) *ᵥ (m₀ D y₀ + ξ) from ?_, this]
   simp only [e2_grade_two_eq_one_add_ad hs, ← mulVec_mulVec]
   simp only [e2, add_mulVec, one_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec, f, mulVec_add (ad D.L ℂ s), mulVec_smul, ad_grade_two_one_eq_zero hs q,
     ad_grade_two_two_eq_zero hs (ad_mem_grade_two2 (of_real_mem_grade hWitness) q), ad_mul_vec_antisymm s ξ, ad_mul_vec_antisymm s (m₀ D y₀), finiteness_statement_holds h₀ hs, ad_mulVec_of_grade_two (normalizedDeviationSum h) ξ hs, z]

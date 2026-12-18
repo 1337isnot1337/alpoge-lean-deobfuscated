@@ -1,6 +1,6 @@
 /- Reading edition
-Develops matrix image and preimage identities, constructs submodules from coordinate
-blocks, and proves that their dimensions add across the blocks.
+Dimensions split along exact sequences and add over coordinate blocks. A model map preserving
+dimension on one coordinate preserves it on finite powers and preserves arbitrary joins.
 -/
 
 module
@@ -27,12 +27,12 @@ theorem map_iSup2 {J : Type} (t : Matrix κ ι K) (A : J → M.Sub ι) :
     SubmoduleModel.Sub.map t (⨆ j, A j : M.Sub ι) = (⨆ j, (A j).map t : M.Sub κ) :=
   GaloisConnection.l_iSup (α := M.Sub ι) (β := M.Sub κ) (gc_map_comap2 t)
 
-theorem eq_of_le_of_dim_le2 {A B : M.Sub ι} (h : A ≤ B) (h' : size2 B ≤ size2 A) : A = B :=
+theorem eq_of_le_of_dim_le2 {A B : M.Sub ι} (h : A ≤ B) (h' : relativeDimension B ≤ relativeDimension A) : A = B :=
   ValuedLattice.eq_of_le_of_val_le (L := M.Sub ι) h h'
 
 theorem map_add_le_sup (s t : Matrix κ ι K) (A : M.Sub ι) : A.map (s + t) ≤ A.map s ⊔ A.map t := by
   rintro _ ⟨x, hx, rfl⟩
-  exact mem_sup2.2 ⟨_, ⟨x, hx, rfl⟩, _, ⟨x, hx, rfl⟩, (arithmeticAction_add_apply s t x).symm⟩
+  exact mem_sup2.2 ⟨_, ⟨x, hx, rfl⟩, _, ⟨x, hx, rfl⟩, (matrixAction_add_apply s t x).symm⟩
 
 theorem map_sum_le2 {J : Type} (s : Finset J) (t : J → Matrix κ ι K) {A : M.Sub ι} {B : M.Sub κ}
     (h : ∀ j ∈ s, A.map (t j) ≤ B) : A.map (∑ j ∈ s, t j) ≤ B := by
@@ -45,7 +45,7 @@ theorem map_sum_le2 {J : Type} (s : Finset J) (t : J → Matrix κ ι K) {A : M.
       (ih fun k hk => h k (Finset.mem_insert_of_mem hk)))
 
 theorem dim_map_of_comap_bot {t : Matrix κ ι K} (ht : comap2 t (⊥ : M.Sub κ) = ⊥) (A : M.Sub ι) :
-    size2 (M := M) (A.map t) = size2 A := by
+    relativeDimension (M := M) (A.map t) = relativeDimension A := by
   rw [dim_eq_map_add_ker t A, ht, inf_bot_eq, dim_bot, add_zero]
 
 theorem comap_bot_of_det_ne_zero [DecidableEq ι] {t : Matrix ι ι K} (ht : t.det ≠ 0) : comap2 t (⊥ : M.Sub ι) = ⊥ :=
@@ -64,9 +64,9 @@ theorem map_comap_of_det_ne_zero [DecidableEq ι] {t : Matrix ι ι K} (ht : t.d
   rw [comap_eq_map_inv_of_det_ne_zero ht, map_map2, Matrix.mul_nonsing_inv t ht.isUnit, SubmoduleModel.Sub.map_one2]
 
 theorem dim_eq_map_add_comap_of_exact {μ : Type} [Fintype μ] {J : Matrix μ κ K} {t : Matrix κ ι K}
-    (ht : comap2 t (⊥ : M.Sub κ) = ⊥) (hIndexJ : comap2 J (⊥ : M.Sub μ) = (⊤ : M.Sub ι).map t) (B : M.Sub κ) :
-    size2 B = size2 (M := M) (B.map J) + size2 (M := M) (B.comap2 t) := by
-  rw [dim_eq_map_add_ker J B, hIndexJ, inf_comm, ← map_comap_eq2, dim_map_of_comap_bot ht]
+    (ht : comap2 t (⊥ : M.Sub κ) = ⊥) (hExact : comap2 J (⊥ : M.Sub μ) = (⊤ : M.Sub ι).map t) (B : M.Sub κ) :
+    relativeDimension B = relativeDimension (M := M) (B.map J) + relativeDimension (M := M) (B.comap2 t) := by
+  rw [dim_eq_map_add_ker J B, hExact, inf_comm, ← map_comap_eq2, dim_map_of_comap_bot ht]
 
 section Blocks
 variable {J : Type} [Fintype J] {τ : J → Type} [∀ j, Fintype (τ j)] (f : ∀ j, τ j → ι)
@@ -89,22 +89,22 @@ variable {f} (hf : Function.Bijective fun p : Σ j, τ j => f p.1 p.2)
 include hf
 
 omit [Fintype κ] in
-theorem arithmeticAction_eq_sum_blocks (t : Matrix κ ι K) (x : ι → M.W) :
-    act2 M.W t x = ∑ j, act2 M.W (t.submatrix id (f j)) (x ∘ f j) := by
+theorem matrixAction_eq_sum_blocks (t : Matrix κ ι K) (x : ι → M.W) :
+    matrixAction M.W t x = ∑ j, matrixAction M.W (t.submatrix id (f j)) (x ∘ f j) := by
   funext k
-  rw [Finset.sum_apply, arithmeticAction_apply, ← hf.sum_comp, Fintype.sum_sigma]
+  rw [Finset.sum_apply, matrixAction_apply, ← hf.sum_comp, Fintype.sum_sigma]
   rfl
 
 theorem map_blockProduct_le {t : Matrix κ ι K} {A : ∀ j, M.Sub (τ j)} {B : M.Sub κ}
     (h : ∀ j, (A j).map (t.submatrix id (f j)) ≤ B) : (blockProduct f A).map t ≤ B := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [arithmeticAction_eq_sum_blocks hf]
+  rw [matrixAction_eq_sum_blocks hf]
   exact B.1.sum_mem fun j _ => h j ⟨_, (mem_blockProduct f).1 hx j, rfl⟩
 
 open Classical in
 private theorem dim_blockProduct_insert (A : ∀ j, M.Sub (τ j)) (s : Finset J) {j : J} (hj : j ∉ s) :
-    size2 (blockProduct f fun i => if i ∈ insert j s then A i else ⊥) =
-      size2 (A j) + size2 (blockProduct f fun i => if i ∈ s then A i else ⊥) := by
+    relativeDimension (blockProduct f fun i => if i ∈ insert j s then A i else ⊥) =
+      relativeDimension (A j) + relativeDimension (blockProduct f fun i => if i ∈ s then A i else ⊥) := by
   rw [dim_eq_map_add_ker (selectionMatrix K (f j))]
   congr 2
   · refine le_antisymm (map_le_iff_le_comap2.2 fun x hx => mem_comap_reindex.2 ?_) fun y hy => ?_
@@ -138,9 +138,9 @@ private theorem dim_blockProduct_insert (A : ∀ j, M.Sub (τ j)) (s : Finset J)
         exact Submodule.zero_mem _
       · simpa [hi] using h i
 
-theorem dim_blockProduct_eq_sum (A : ∀ j, M.Sub (τ j)) : size2 (blockProduct f A) = ∑ j, size2 (A j) := by
+theorem dim_blockProduct_eq_sum (A : ∀ j, M.Sub (τ j)) : relativeDimension (blockProduct f A) = ∑ j, relativeDimension (A j) := by
   classical
-  have h : ∀ s : Finset J, size2 (blockProduct f fun i => if i ∈ s then A i else ⊥) = ∑ j ∈ s, size2 (A j) := fun s => by
+  have h : ∀ s : Finset J, relativeDimension (blockProduct f fun i => if i ∈ s then A i else ⊥) = ∑ j ∈ s, relativeDimension (A j) := fun s => by
     induction s using Finset.induction_on with
     | empty =>
       have : (blockProduct f fun i => (⊥ : M.Sub (τ i))) = ⊥ := le_bot_iff.1 fun x hx => mem_bot2.2 <| funext fun i => by
@@ -155,12 +155,12 @@ end Blocks
 
 section Hom
 variable {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-  (hφ : ∀ A : M.Sub Unit, size2 (M := N) (φ.app Unit A) = size2 A)
+  (hφ : ∀ A : M.Sub Unit, relativeDimension (M := N) (φ.app Unit A) = relativeDimension A)
 include hφ
 
-theorem dim_app_eq (A : M.Sub ι) : size2 (M := N) (φ.app ι A) = size2 A := by
+theorem dim_app_eq (A : M.Sub ι) : relativeDimension (M := N) (φ.app ι A) = relativeDimension A := by
   classical
-  have h : ∀ (s : Finset ι) (A : M.Sub ι), (∀ x ∈ A.1, ∀ i ∉ s, x i = 0) → size2 (M := N) (φ.app ι A) = size2 A := by
+  have h : ∀ (s : Finset ι) (A : M.Sub ι), (∀ x ∈ A.1, ∀ i ∉ s, x i = 0) → relativeDimension (M := N) (φ.app ι A) = relativeDimension A := by
     intro s
     induction s using Finset.induction_on with
     | empty =>

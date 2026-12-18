@@ -16,8 +16,8 @@ private lemma norm_expTwoPiI2 (x : ℝ) : ‖hIdem4 x‖ = 1 := by
   rw [hIdem4, h, Complex.norm_exp_ofReal_mul_I]
 
 private lemma norm_shift_le {ι : Type} [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) (y : ι → ℝ)
-    {f : (ι → ℝ) → ℂ} {β : ℝ} (hb : ∀ x, ‖f x‖ ≤ β) (p : ι → ℝ) : ‖shift_invariant_of_le E y f p‖ ≤ β := by
-  rw [shift_invariant_of_le, norm_mul, norm_expTwoPiI2, one_mul]
+    {f : (ι → ℝ) → ℂ} {β : ℝ} (hb : ∀ x, ‖f x‖ ≤ β) (p : ι → ℝ) : ‖twistedTranslate E y f p‖ ≤ β := by
+  rw [twistedTranslate, norm_mul, norm_expTwoPiI2, one_mul]
   exact hb _
 
 private lemma apply_ofReal_eq_smul {ι : Type} [Fintype ι] [DecidableEq ι] (J : Matrix ι ι ℝ) (t : ℝ)
@@ -26,7 +26,7 @@ private lemma apply_ofReal_eq_smul {ι : Type} [Fintype ι] [DecidableEq ι] (J 
 
 theorem line_bound_of_complex_bound : SecondAuxIndex → hHost := by
   intro hA2 ι _ _ E J f β q w hf hb hs hz t
-  obtain ⟨F, hF⟩ : ∃ F : ℂ → ℂ, F = fun z => shift_invariant_of_le E (q + (⌊t⌋ : ℝ) • w) f (degreeBlock J z w) *
+  obtain ⟨F, hF⟩ : ∃ F : ℂ → ℂ, F = fun z => twistedTranslate E (q + (⌊t⌋ : ℝ) • w) f (degreeBlock J z w) *
       Complex.exp ((Real.pi * ‖z‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) := ⟨_, rfl⟩
   have hFDiff : Differentiable ℂ F := hF ▸ hf.partitionEntropy (q + (⌊t⌋ : ℝ) • w) w
   have hNormFBound : ∀ z, ‖F z‖ ≤ β * Real.exp (Real.pi * ‖z‖ ^ 2 * normSq2 E J w / 2) := by
@@ -40,7 +40,7 @@ theorem line_bound_of_complex_bound : SecondAuxIndex → hHost := by
     have hp : (j : ℝ) • w + (q + (⌊t⌋ : ℝ) • w) = q + (((j + ⌊t⌋ : ℤ) : ℝ)) • w := by
       push_cast; rw [add_smul]; abel
     rw [hF]
-    simp only [hc, shift_invariant_of_le, hp, hz, mul_zero, zero_mul]
+    simp only [hc, twistedTranslate, hp, hz, mul_zero, zero_mul]
   have key := hA2 F β (normSq2 E J w) hs hFDiff hNormFBound hF0 (Int.fract t) (Int.fract_nonneg t)
     (Int.fract_lt_one t).le
   have hNormF : ‖F ((Int.fract t : ℝ) : ℂ)‖ =
@@ -48,7 +48,7 @@ theorem line_bound_of_complex_bound : SecondAuxIndex → hHost := by
     have hp : Int.fract t • w + (q + (⌊t⌋ : ℝ) • w) = q + t • w := by
       rw [add_left_comm, ← add_smul, Int.fract_add_floor]
     rw [hF]
-    simp only [apply_ofReal_eq_smul, shift_invariant_of_le, hp, norm_mul, norm_expTwoPiI2, one_mul, Complex.norm_exp_ofReal,
+    simp only [apply_ofReal_eq_smul, twistedTranslate, hp, norm_mul, norm_expTwoPiI2, one_mul, Complex.norm_exp_ofReal,
       Complex.norm_real, Real.norm_eq_abs, sq_abs]
   rw [hNormF] at key
   exact le_of_mul_le_mul_right key (Real.exp_pos _)

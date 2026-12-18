@@ -187,7 +187,7 @@ theorem dropUnit (h : HasOptimalBound C' S' K' F) : HasOptimalBound C S K fun δ
     ⟨o.1, subset_gamma_orbit.trans m.1.2⟩, fun Y c d => q.inj c.1 o.1.1 d (m.2 ⟨q.sbo c.1, (gammaOrbit_mono c.2).trans (q.inv (q.c'.hcAux7 z))⟩ (gammaOrbit_mono d))⟩⟩
 end DescentData
 
-theorem normalize_with_positions {H Γ Λ : Subgroup G} {T T' : Finset G} (h : ∀ γ ∈ H, ∃ t ∈ T, t⁻¹ * γ ∈ Γ) (h' : ∀ γ ∈ H, ∃ t ∈ T', t⁻¹ * γ ∈ Λ) :
+theorem exists_subgroup_normalized_le_inf_coset_reps {H Γ Λ : Subgroup G} {T T' : Finset G} (h : ∀ γ ∈ H, ∃ t ∈ T, t⁻¹ * γ ∈ Γ) (h' : ∀ γ ∈ H, ∃ t ∈ T', t⁻¹ * γ ∈ Λ) :
     ∃ (N : Subgroup G) (U : Finset G), N ≤ Γ ∧ N ≤ Λ ∧ (∀ γ ∈ H, ∀ β ∈ N, γ * β * γ⁻¹ ∈ N) ∧ U.card ≤ (T.card * T'.card).factorial ∧
       ∀ γ ∈ H, ∃ t ∈ U, t⁻¹ * γ ∈ N := by
   classical

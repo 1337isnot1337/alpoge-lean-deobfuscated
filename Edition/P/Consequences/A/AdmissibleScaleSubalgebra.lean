@@ -91,7 +91,7 @@ theorem admissibleScale_productCoeffs {a b : Fin (𝓑.m + 1) → P.L[X]} {N N' 
 
 def boundedDenominatorSubalgebra : Subalgebra P.L Y.E where
   carrier := {f | ∃ Q : P.L[X], Q ≠ 0 ∧ ∃ c : Fin (𝓑.m + 1) → P.L[X],
-    (∀ l, AdmissibleScale (c l) (𝓑.d l) Q.natDegree) ∧ aeval (Y.y 𝓑.t) Q * f = trivial_of_quartic_vanish 𝓑 Y.y c}
+    (∀ l, AdmissibleScale (c l) (𝓑.d l) Q.natDegree) ∧ aeval (Y.y 𝓑.t) Q * f = weightedGeneratorSum 𝓑 Y.y c}
   mul_mem' := by
     rintro f g ⟨Q, hQ, c, hc, hf⟩ ⟨Q', hQ', c', hc', hg⟩
     refine ⟨Q * Q', mul_ne_zero hQ hQ', productCoordinates 𝓑 c c', fun l => ?_, ?_⟩
@@ -112,7 +112,7 @@ def boundedDenominatorSubalgebra : Subalgebra P.L Y.E where
     by rw [weightedGeneratorSum_const, map_one, one_mul]⟩
 
 theorem mem_boundedDenominatorSubalgebra {f : Y.E} : f ∈ boundedDenominatorSubalgebra Y ↔ ∃ Q : P.L[X], Q ≠ 0 ∧ ∃ c : Fin (𝓑.m + 1) → P.L[X],
-    (∀ l, AdmissibleScale (c l) (𝓑.d l) Q.natDegree) ∧ aeval (Y.y 𝓑.t) Q * f = trivial_of_quartic_vanish 𝓑 Y.y c := Iff.rfl
+    (∀ l, AdmissibleScale (c l) (𝓑.d l) Q.natDegree) ∧ aeval (Y.y 𝓑.t) Q * f = weightedGeneratorSum 𝓑 Y.y c := Iff.rfl
 
 theorem pd_mem_boundedDenominatorSubalgebra (j : 𝓑.Index2 ⊕ ι) {f : Y.E} (hf : f ∈ boundedDenominatorSubalgebra Y) : Y.pd j f ∈ boundedDenominatorSubalgebra Y := by
   obtain ⟨Q, hQ, c, hc, hf⟩ := hf

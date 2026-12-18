@@ -19,24 +19,24 @@ def up (f : V → W) (T : (V → X) → K) (z : W → X) : K := T fun v => z (f 
 
 lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ v, σ (f v) = v) (B : FiniteTensor K W → ℝ)
     (hBOne : B 1 = 1) (hMul14 : ∀ S T, B (S * T) = B S * B T)
-    (hBound37 : ∀ (T : FiniteTensor K V) S, RatRestricts (up f T.f) S.f → φ T ≤ B S) :
+    (hBound37 : ∀ (T : FiniteTensor K V) S, TensorRestricts (up f T.f) S.f → φ T ≤ B S) :
     ∃ φ' : FiniteTensor K W → ℝ, SubFamily φ' ∧ (∀ S, 0 < B S → φ' S ≤ B S) ∧
       ∀ T : FiniteTensor K V, φ T ≤ φ' (ofFunction (up f T.f)) := by
   obtain ⟨ψ, hψ⟩ : ∃ ψ : FiniteTensor K W → ℝ, ∀ U, ψ U = sSup {r | ∃ (T : FiniteTensor K V) (S : FiniteTensor K W),
-      0 < B S ∧ RatRestricts (up f T.f) (U * S).f ∧ r = φ T / B S} := ⟨_, fun _ => rfl⟩
+      0 < B S ∧ TensorRestricts (up f T.f) (U * S).f ∧ r = φ T / B S} := ⟨_, fun _ => rfl⟩
   have hMulTensor : ∀ U S : FiniteTensor K W, (U * S).f = tensor2 U.f S.f := fun _ _ => rfl
   have of : ∀ z, (1 : FiniteTensor K W).f z = 1 := fun _ => rfl
   have hBOnePos : 0 < B 1 := hBOne ▸ one_pos
-  have e0 : ∀ U : FiniteTensor K W, RatRestricts (up f (ofFunction (0 : (V → Empty) → K)).f) (U * 1).f :=
+  have e0 : ∀ U : FiniteTensor K W, TensorRestricts (up f (ofFunction (0 : (V → Empty) → K)).f) (U * 1).f :=
     fun _ => ⟨0, fun x => (x default).elim⟩
-  have hi : ∀ U (T : FiniteTensor K V) S, 0 < B S → RatRestricts (up f T.f) (U * S).f → φ T / B S ≤ ψ U := by
+  have hi : ∀ U (T : FiniteTensor K V) S, 0 < B S → TensorRestricts (up f T.f) (U * S).f → φ T / B S ≤ ψ U := by
     intro U T S hS hT
     rw [hψ]
     refine le_csSup ⟨B U, ?_⟩ ⟨T, S, hS, hT, rfl⟩
     rintro _ ⟨T, S, hS, hT, rfl⟩
     rw [div_le_iff₀ hS, ← hMul14]
     exact hBound37 T _ hT
-  have lo : ∀ U c, (∀ (T : FiniteTensor K V) S, 0 < B S → RatRestricts (up f T.f) (U * S).f → φ T / B S ≤ c) →
+  have lo : ∀ U c, (∀ (T : FiniteTensor K V) S, 0 < B S → TensorRestricts (up f T.f) (U * S).f → φ T / B S ≤ c) →
       ψ U ≤ c := by
     intro U c H
     rw [hψ]
@@ -48,7 +48,7 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
     exact h.zero X
   have hG : AsympRestriction ψ := by
     refine ⟨fun U U' hU => lo _ _ fun T S hS hT =>
-        hi _ T S hS (hT.trans (RatRestricts.mul hU (RatRestricts.refl2 S.f))),
+        hi _ T S hS (hT.trans (TensorRestricts.mul hU (TensorRestricts.refl2 S.f))),
       fun X _ F G => lo _ _ fun T S hS hT => ?_,
       fun X _ => le_antisymm (lo _ _ fun T S hS hT => ?_) (nn _)⟩
     · obtain ⟨A, hA⟩ := hT
@@ -57,7 +57,7 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
         exact add_nonneg (nn _) (nn _)
       let c := fun F' (x : V → T.X) =>
         ∑ y, (∏ w, A w (if f (σ w) = w then x (σ w) else x0) (y w)) * tensor2 F' S.f y
-      have cr : ∀ F', RatRestricts (up f (ofFunction (c F')).f) (ofFunction F' * S).f := fun F' =>
+      have cr : ∀ F', TensorRestricts (up f (ofFunction (c F')).f) (ofFunction F' * S).f := fun F' =>
         ⟨fun w t => A w (if f (σ w) = w then t else x0), fun z => by
           simp only [up, c]
           exact sum_congr rfl fun y _ => congrArg (· * _) (prod_congr rfl fun w _ => by
@@ -75,12 +75,12 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
       (lo 1 1 fun T S hS hT => by
         rw [div_le_iff₀ hS, one_mul]; simpa [hMul14, hBOne] using hBound37 T _ hT)
       (by simpa [h.one, hBOne] using
-        hi 1 1 1 hBOnePos (RatRestricts.sub' (fun _ _ => ((), ())) fun _ => (mul_one _).symm)))
+        hi 1 1 1 hBOnePos (TensorRestricts.sub' (fun _ _ => ((), ())) fun _ => (mul_one _).symm)))
     {r | (∃ S, 0 < B S ∧ r = (1, S, B S, 1)) ∨ ∃ T : FiniteTensor K V, r = (φ T, 1, 1, ofFunction (up f T.f))} (by
       rintro _ (⟨S, hS, rfl⟩ | ⟨T, rfl⟩) U <;> dsimp only <;> rw [one_mul (ψ _)]
       · refine lo _ _ fun T S' hS' hT => ?_
         have := hi (1 * U) T (S' * S) (hMul14 S' S ▸ mul_pos hS' hS)
-          (hT.trans (RatRestricts.sub' (fun _ p => (((), p.1.2), p.2, p.1.1)) fun x => by
+          (hT.trans (TensorRestricts.sub' (fun _ p => (((), p.1.2), p.2, p.1.1)) fun x => by
             simp only [hMulTensor, of, tensor2]; ring))
         rwa [hMul14, ← div_div, div_le_iff₀' hS] at this
       · rcases (h.nonneg2 T).eq_or_lt with h0 | h0
@@ -88,16 +88,16 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
         rw [← le_div_iff₀' h0]
         refine lo _ _ fun T' S hS hT => ?_
         rw [le_div_iff₀' h0, mul_div_assoc', ← h.mul]
-        exact hi _ (T * T') S hS ((RatRestricts.mul (RatRestricts.refl2 (up f T.f)) hT).trans
-          (RatRestricts.sub' (fun _ p => ((p.1, p.2.1.2), p.2.2)) fun x => by
+        exact hi _ (T * T') S hS ((TensorRestricts.mul (TensorRestricts.refl2 (up f T.f)) hT).trans
+          (TensorRestricts.sub' (fun _ p => ((p.1, p.2.1.2), p.2.2)) fun x => by
             simp only [hMulTensor, of, ofFunction, tensor2]; ring)))
   exact ⟨φ', hφ', fun S hS => by simpa [hφ'.one] using hR _ (.inl ⟨S, hS, rfl⟩),
     fun T => by simpa [hφ'.one] using hR _ (.inr ⟨T, rfl⟩)⟩
 
 def push (σ : W → V) (T : (W → X) → K) (z : V → W → X) : K := T fun w => z (σ w) w
 
-lemma RatRestricts.push (σ : W → V) {S : (W → X) → K} {T : (W → Y) → K} (h : RatRestricts S T) :
-    RatRestricts (push σ S) (push σ T) := by
+lemma TensorRestricts.push (σ : W → V) {S : (W → X) → K} {T : (W → Y) → K} (h : TensorRestricts S T) :
+    TensorRestricts (push σ S) (push σ T) := by
   classical
   obtain ⟨A, hA⟩ := h
   rcases isEmpty_or_nonempty Y with hY | ⟨⟨hyPos⟩⟩
@@ -142,7 +142,7 @@ theorem SubFamily.exists_extension_of_left_inverses (h : SubFamily φ) (f : V �
         (Nat.cast_pos.2 hn), Real.rpow_natCast]
       simpa using prod_le_prod₀ (s := range n) (fun _ _ => h.nonneg2 T) fun ω _ =>
           (h.sub2 (fun _ t _ => t) fun x => by
-            simp [push, up, hσ]).trans (h.upper_companion (RatRestricts.push (σ ω) hT))
+            simp [push, up, hσ]).trans (h.upper_companion (TensorRestricts.push (σ ω) hT))
   refine ⟨φ', hφ', hT, (and_iff_right_of_imp fun hComparison u v => le_antisymm ?_ ?_).2 fun a b => ?_⟩
   · simpa [hσ, hn] using hComparison (f u) (f v)
   · exact le_of_two_rpow_le_two_rpow ((h.triple_eq_bool_eq_two_rpow u v v).symm.trans_le

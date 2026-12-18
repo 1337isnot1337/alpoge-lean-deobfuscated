@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the graded jet space is invariant under integer shifts of the data, depends only on
-the two filtrations, and is unchanged by lower-triangular changes or rescaling of the
-first matrix row.
+Shows the graded jet space is monotone in 𝔟. For det g ≠ 0, gives cell splitting on
+constants and kernel-vector evaluation at z = 0, opposite integer-shift invariance, and
+equality for invertible g' with proportional row 0 via lower-triangular symmetric powers.
 -/
 
 module
@@ -27,12 +27,12 @@ theorem gradedJetSpace_mono {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟 �
     (sup_le_sup_right (map_mono2 _ (inf_le_inf_right _ (SaturatedFamily.jets_mono h g _))) _)
 
 theorem gradedJetSpace_const (hg : g.det ≠ 0) (c : CellDecomposition M) (S : M.Sub Unit) :
-    (SaturatedFamily.const S).gradedJetSpace g c = c.cellClosure Unit S := by
-  refine FiniteRankModel.eq_of_le_of_dim_le ?_ (by rw [dim_gradedJetSpace hg, SaturatedFamily.growthRate_const, c.dim_cellClosure])
+    (SaturatedFamily.const S).gradedJetSpace g c = c.cellSplit Unit S := by
+  refine FiniteRankModel.eq_of_le_of_dim_le ?_ (by rw [dim_gradedJetSpace hg, SaturatedFamily.growthRate_const, c.dim_cellSplit])
   rw [gradedJetSpace_eq_iSup_intStep, gradedSubobject_eq_iSup]
   refine iSup_le fun j => le_iSup_of_le (c.R - j) (inf_le_inf_right _ (le_of_toSubmodule_le fun w hw => ?_))
   obtain ⟨x, hx, hx', h⟩ := mem_leadingCoefficientSpace.1 hw
-  rw [SaturatedFamily.jet_const S hg, mem_sigmaTensor_iff] at hx
+  rw [SaturatedFamily.jet_const S hg, mem_productSub_iff] at hx
   exact mem_sup_toSubmodule_iff_sub.2 ⟨x j, mem_inf_toSubmodule.2 ⟨hx j, by simpa using hx' j⟩, h⟩
 
 section Cells
@@ -48,7 +48,7 @@ private theorem intStep_shift_right (k : ℤ) : intStep c'.z' k = intStep c.z' (
   rw [hz', intStep, Filtration2.step_translate, step_eq_intStep _ (m := k + m) (by simp)]
 
 theorem jetSum_shift_invariant (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) : stableLead 𝔟 g c' = stableLead 𝔟 g c := by
-  have e : ∀ n N, joinShiftedUnit (intStep c'.z) n (N + m) = joinShiftedUnit (intStep c.z) n N := fun n N =>
+  have e : ∀ n N, coefficientWindow (intStep c'.z) n (N + m) = coefficientWindow (intStep c.z) n N := fun n N =>
     congrArg productSub (funext fun i => by rw [intStep_shift_left hz]; congr 1; ring)
   have e' : ∀ n N, diagonal2 c' n (N + m) = diagonal2 c n N := fun n N =>
     congrArg productSub (funext fun i => by simp only [intStep_shift_left hz, intStep_shift_right hz']; congr 2 <;> ring)
@@ -57,7 +57,7 @@ theorem jetSum_shift_invariant (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) : s
   rw [← lead_eq_stable_lead 𝔟 hg h.1.1 h.1.2, ← lead_eq_stable_lead 𝔟 hg h.2.1 h.2.2, lead, lead, filteredWindow,
       filteredWindow, add_right_comm, e, e, e']
 
-theorem swap_subobject_shift_invariant (S : M.Sub Unit) : (swap c').cellClosure Unit S = (swap c).cellClosure Unit S := by
+theorem swap_subobject_shift_invariant (S : M.Sub Unit) : (swap c').cellSplit Unit S = (swap c).cellSplit Unit S := by
   rw [gradedSubobject_eq_iSup, gradedSubobject_eq_iSup, ← (Equiv.addRight m).iSup_comp
     (g := fun k => ((S ⊓ intStep (swap c).z k) ⊔ intStep (swap c).z (k + 1)) ⊓ intStep (swap c).z' (-k))]
   refine iSup_congr fun k => ?_
@@ -74,13 +74,13 @@ theorem gradedJetSpace_congr (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c c'
   gradedJetSpace_shift_invariant (m := 0) (by simp [hz]) (by simp [hz']) hg 𝔟
 
 theorem gradedJetSpace_of_zero (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c : CellDecomposition M} (hz : c.z =
-    0) : 𝔟.gradedJetSpace g c = 𝔟.eval2 (kernelVector g) := by
-  have hp : kernelVector g ≠ 0 := fun h => hg (by
+    0) : 𝔟.gradedJetSpace g c = 𝔟.eval2 (firstRowKernelVector g) := by
+  have hp : firstRowKernelVector g ≠ 0 := fun h => hg (by
     have h₀ : g 0 0 = 0 := congrArg Prod.snd h
     have h₁ : g 0 1 = 0 := neg_eq_zero.1 (congrArg Prod.fst h)
     simp [Matrix.det_fin_two, h₀, h₁])
   refine FiniteRankModel.eq_of_le_of_dim_le ?_ (by rw [dim_gradedJetSpace hg, 𝔟.dim_eval_eq_growthRate hp])
-  let c₀ : CellDecomposition M := ⟨c.z, c.z', 0, c.of_equiv2, hz ▸ IsIntegerStep.topPath⟩
+  let c₀ : CellDecomposition M := ⟨c.z, c.z', 0, c.isOpposite, hz ▸ IsIntegerStep.zero_filtration⟩
   rw [← gradedJetSpace_congr hg 𝔟 (c := c) (c' := c₀) rfl rfl, gradedJetSpace_eq_iSup_intStep, ← 𝔟.map_first_coord_jet_eq_eval hg]
   refine iSup_le fun j => inf_le_left.trans (le_of_toSubmodule_le fun w hw => ?_)
   obtain ⟨x, hx, -, h⟩ := mem_leadingCoefficientSpace.1 hw
@@ -93,13 +93,13 @@ variable {e : ℕ} {T : Matrix (Fin e) (Fin e) K} (hT : ∀ i k, i < k → T i k
   {U : Submodule K M.W} {i : Fin e}
 include hT
 
-private theorem action_sub_diag_mem (h : ∀ k < i, y k ∈ U) : act2 M.W T y i - T i i • y i ∈ U := by
-  rw [arithmeticAction_apply, ← Finset.sum_erase_add _ _ (Finset.mem_univ i), add_sub_cancel_right]
+private theorem action_sub_diag_mem (h : ∀ k < i, y k ∈ U) : matrixAction M.W T y i - T i i • y i ∈ U := by
+  rw [matrixAction_apply, ← Finset.sum_erase_add _ _ (Finset.mem_univ i), add_sub_cancel_right]
   refine U.sum_mem fun k hk => (lt_or_gt_of_ne (Finset.ne_of_mem_erase hk)).elim (fun hi => U.smul_mem _ (h k hi)) ?_
   exact fun hi => by rw [hT i k hi, zero_smul]; exact U.zero_mem
 
-private theorem action_mem_of_lower (h : ∀ k ≤ i, y k ∈ U) : act2 M.W T y i ∈ U := by
-  rw [← sub_add_cancel (act2 M.W T y i) (T i i • y i)]
+private theorem action_mem_of_lower (h : ∀ k ≤ i, y k ∈ U) : matrixAction M.W T y i ∈ U := by
+  rw [← sub_add_cancel (matrixAction M.W T y i) (T i i • y i)]
   exact U.add_mem (action_sub_diag_mem hT fun k hk => h k hk.le) (U.smul_mem _ (h i le_rfl))
 end Basic2
 
@@ -124,13 +124,13 @@ private theorem leadingSpace_mul_lower_le {τ : Matrix (Fin 2) (Fin 2) K} (h : �
     simp [symPowMatrix_lowerTriangular h, linearForm, coeff_zero_eq_eval_zero, hτ]
   have hy' : ∀ k : Fin e, ∀ i : Fin (2 * R + 1), (k : ℕ) = i →
       y k ∈ (intStep z (R - i + if i < j then 1 else 0)).toSubmodule2 := fun k i hk => by
-    have := (mem_sigmaTensor_iff _ _).1 hx'.1 i
+    have := (mem_productSub_iff _ _).1 hx'.1 i
     rw [trunc_action_eq_restrict he, step_eq_intStep z (m := R - i + if i < j then 1 else 0)
       (by simp [apply_ite (Int.cast (R := ℝ))])] at this
     exact (Fin.ext hk : k = i.castLE he) ▸ this
-  have jets : act2 M.W (trunc K (2 * R + 1) e) (act2 M.W (symPowMatrix τ e) y) ∈ (𝔟.jets g (2 * R + 1)).1 :=
+  have jets : matrixAction M.W (trunc K (2 * R + 1) e) (matrixAction M.W (symPowMatrix τ e) y) ∈ (𝔟.jets g (2 * R + 1)).1 :=
     le_iSup (fun e => ((𝔟.b e).comap2 (symPowMatrix g e)).map (trunc K (2 * R + 1) e)) e
-      ⟨_, by rwa [SetLike.mem_coe, mem_comap2, arithmeticAction_comp_apply, ← symPowMatrix_mul], rfl⟩
+      ⟨_, by rwa [SetLike.mem_coe, mem_comap2, matrixAction_comp_apply, ← symPowMatrix_mul], rfl⟩
   rw [mem_comap2, mem_iff_mem_toSubmodule, coordinate_action_eq_apply, trunc_action_eq_restrict he]
   rw [trunc_action_eq_restrict he] at jets
   refine mem_leadingCoefficientSpace.2 ⟨_, Submodule.smul_mem _ (symPowMatrix τ e (j.castLE he) (j.castLE he))⁻¹ jets, fun i => ?_, ?_⟩

@@ -16,7 +16,7 @@ open SubmoduleModel
 variable {R : Type} [CommRing R] {I : Type} {M : I → SubmoduleModel.{u} R} {ι : Type} [Fintype ι]
 
 theorem piSub_pow (S : ∀ i, (M i).Sub Unit) : piSub (fun i => (S i).pow ι) = (piSub S).pow ι :=
-  Sub.ext fun _ => mem_piSub.trans <| (forall_congr' fun _ => Sub.mem_step_iff_fixed).trans <| forall_comm.trans <|
-    (Sub.mem_step_iff_fixed.trans (forall_congr' fun _ => mem_piSub)).symm
+  Sub.ext fun _ => mem_piSub.trans <| (forall_congr' fun _ => Sub.mem_pow).trans <| forall_comm.trans <|
+    (Sub.mem_pow.trans (forall_congr' fun _ => mem_piSub)).symm
 
 end AuxiliaryTheory.SystemUltralimits

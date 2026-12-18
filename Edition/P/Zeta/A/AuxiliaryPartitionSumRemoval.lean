@@ -160,7 +160,7 @@ theorem busemann_remove_aux_sum (F : E.DescentStepData) :
       have hNondeg := nondegenerate_aux_and_complement F.X k
       obtain ⟨u', hu', hOpposite, hGradingAux, hKLe⟩ := ZetaTheory.ImportedHeightTransferSite.exists_grading_with_upperTails (h := E.w.toLocalExpansionData) hNondeg (F.σ k).toNNReal
       have hu : Quantitative2.InAdaptedPathRange E.w.toLocalExpansionData ((F.σ k).toNNReal • partitionValue E.w.W fun ω => F.X.U ω k) :=
-        ⟨(PartitionPath.F (Setoid.ker fun ω => F.X.U ω k)).scale_transfer_props (F.σ k).toNNReal,
+        ⟨(PartitionPath.F (Setoid.ker fun ω => F.X.U ω k)).rescaleTime (F.σ k).toNNReal,
           chainClosure_reachable.scale (partitionPath_isAdapted (hUCoordNondeg k).1)
             (lt_of_le_of_ne (F.σ k).toNNReal.2 (Ne.symm (by exact_mod_cast hσ))),
           E.w.W.scale _ _ hσ (partitionPath_isAdapted (hUCoordNondeg k).1)⟩

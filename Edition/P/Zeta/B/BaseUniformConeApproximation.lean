@@ -1,7 +1,16 @@
 /- Reading edition
-States that for a primitive integral generator with distinct conjugates, a positive
-constant gives uniform approximation of tilted profile cone points across compatible base
-data and parameters.
+Proves one conditional approximation theorem. Fix base data and an integral
+primitive element with distinct conjugates. Some positive constant then works
+for every compatible base and all parameters meeting the stated growth, size,
+profile, prime and modulus bounds. A controlled approximation of the tilted
+profile cone point at modulus q2 = q1 * m gives a uniform approximation at
+modulus q1, with error growing from e to e + 1 / S and bound growing from B to
+B + S ^ 40. Away from the chosen conjugate the profile index is reversed.
+Name warnings: the nondegeneracy names hNondegF3 and hPairNondegenerate5 state
+Uniform2 uniformity. hQNonneg2 states strict positivity of q1. hANonneg3 states
+upper bounds, not nonnegativity. standardEnv is a specific binomial residue
+family. In exists_uniform_primitive_element_bound the constant is a threshold
+for primes and moduli, not a bound on the primitive element.
 -/
 
 module
@@ -61,8 +70,8 @@ theorem exists_uniform_primitive_element_bound (w₀ : Setup2 L) {ϖ : 𝓞 L} (
   obtain ⟨C₁, hC₁, hfr⟩ := DigitLifting.exists_uniform_realization w₀ ϖ
   obtain ⟨C₂, hC₂, hCTwoSpec⟩ := DigitLifting.conj_diff_isUnit_of_large_prime ϖ hconj
   refine ⟨max (max C₁ C₂) 8, by positivity, ?_⟩
-  intro w hw ω S G hreg hTrans n N k M r f h η c₀ hc₀ hCZeroLeOne hcard hRAux β₀ hJoin q₁ q₂ m _ _ hq hm hPowLe hSystem hSizeBounds2
-    hst R B e δ hR hGLarge2 he0 he1 hδ τ hControlledApprox
+  intro w hw ω S G hreg hTrans n N k M r f h η c₀ hc₀ hCZeroLeOne hcard hRLtPrime β₀ hJoin q₁ q₂ m _ _ hq hm hPowLe hSystem hSizeBounds2
+    hst R B e δ hR hGLarge he0 he1 hδ τ hControlledApprox
   subst hq
   have hS : (100 : ℝ) ≤ S := hreg.1.1
   have hS0 : (0 : ℝ) < S := by linarith
@@ -98,7 +107,7 @@ theorem exists_uniform_primitive_element_bound (w₀ : Setup2 L) {ϖ : 𝓞 L} (
     intro idx
     have hf := (hSizeBounds2 (idx, 0)).1
     have hD1 : (1 : ℝ) ≤ Fintype.card w.D := by
-      have : Nonempty w.D := (w.right_independent_of_basis_change 1).index_nonempty
+      have : Nonempty w.D := (w.galoisConjugateBasis 1).index_nonempty
       exact_mod_cast Fintype.card_pos
     have hOneLeQ4 : (1 : ℝ) ≤ q₁ := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne q₁)
     have hMLeQOneMulM : (m : ℝ) ≤ ((q₁ * m : ℕ) : ℝ) := by
@@ -227,7 +236,7 @@ theorem exists_uniform_primitive_element_bound (w₀ : Setup2 L) {ϖ : 𝓞 L} (
       _ ≤ 4 * S⁻¹ ^ 28 * m := by gcongr
   have hPrimeTauSpec : ∀ P ∈ ω.S, w.conjugatesNearResidues P n (ZeroEstimates.tau2 S)
       (fun y o => ProjectiveLineShells.binomialMatrix (-w.evalOrZero P n (y.2 • ϖ)) (fun i => F P ((i, y.1.1), y.2) o +
-        w.evalOrZero P n (y.2 • ((q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (T o (i, y.1.1)) -
+        w.evalOrZero P n (y.2 • ((q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (T o (i, y.1.1)) -
           ((q₁ * m : ℕ) : 𝓞 L) * c (T o) (i, y.1.1)))) y.1.2)
       (fun ν => w.galoisIntegerLift 1 (Z ν)) := by
     intro P hP
@@ -253,7 +262,7 @@ theorem exists_uniform_primitive_element_bound (w₀ : Setup2 L) {ϖ : 𝓞 L} (
     linarith
   obtain ⟨standardEnv, hStandardEnvSpec⟩ : ∃ standardEnv : ∀ P : Nat.Primes, ((Fin N × Fin k × Fin M) × Fin (r + 1)) × (L ≃ₐ[ℚ] L) → SampleDomain →
       ZMod ((P : ℕ) ^ n), ∀ P, standardEnv P = fun y o => ProjectiveLineShells.binomialMatrix (-w.evalOrZero P n (y.2 • ϖ)) (fun i => F P ((i, y.1.1), y.2) o +
-        w.evalOrZero P n (y.2 • ((q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (T o (i, y.1.1)) -
+        w.evalOrZero P n (y.2 • ((q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (T o (i, y.1.1)) -
           ((q₁ * m : ℕ) : 𝓞 L) * c (T o) (i, y.1.1)))) y.1.2 := ⟨_, fun _ => rfl⟩
   have hc0 := hYApprox standardEnv (fun P hP => by rw [hStandardEnvSpec P]; exact hPrimeTauSpec P hP)
   have hExistsUnits : ∀ P ∈ ω.S, ∃ (u : (Fin (r + 1) × (Fin N × Fin k × Fin M)) × (L ≃ₐ[ℚ] L) → (ZMod ((P : ℕ) ^ n))ˣ)
@@ -273,7 +282,7 @@ theorem exists_uniform_primitive_element_bound (w₀ : Setup2 L) {ϖ : 𝓞 L} (
       (fun κ i => (hst.1 P hP).1 ((κ, i), τ)) (fun κ => DigitLifting.tiltedWeights_moduliDominated hJoin c₀ r κ P)
       (fun τ' => w.evalOrZero P n (τ' • ϖ)) τ
       (fun τ' hTauPrimeNeTau => hCTwoSpec w P (hω hP) (hCTwoLeC.trans (hTrans P hP)) n τ τ' (Ne.symm hTauPrimeNeTau)) (F P) T
-      (fun y t => w.evalOrZero P n (y.2 • ((q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (t y.1) - ((q₁ * m : ℕ) : 𝓞 L) * c t y.1))) hPairNondegenerate5
+      (fun y t => w.evalOrZero P n (y.2 • ((q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (t y.1) - ((q₁ * m : ℕ) : 𝓞 L) * c t y.1))) hPairNondegenerate5
   have hInvSPowTenBound : S⁻¹ ^ 10 ≤ S⁻¹ ^ 9 * (1 / 100) := by
     rw [pow_succ]; exact mul_le_mul_of_nonneg_left hinv (by positivity)
   have hInvSPowElevenLeTen := hInvSPowAntitone 10 11 (by norm_num)

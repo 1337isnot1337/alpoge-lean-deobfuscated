@@ -88,7 +88,7 @@ theorem localPairing_chart_eq (c : SaturatedFiltration M) {g : Matrix (Fin 2) (F
     SaturatedFamily.localPairing_eq_of_first_row_smul hg (c.step t) hg' ha z
   simp only [SaturatedFiltration.localPairing, hLocalPairingEq]
 
-theorem frobenius_zero_apply (Λ : FrobeniusData K) (s : OnePoint K) : Λ.exists_root_of_pow_eq 0 s = s := by
+theorem frobenius_zero_apply (Λ : FrobeniusData K) (s : OnePoint K) : Λ.onePointInverseIterate 0 s = s := by
   induction s using OnePoint.rec <;> rfl
 
 theorem eq_of_step_eq {c c' : SaturatedFiltration M} (h : c.step = c'.step) : c = c' := by

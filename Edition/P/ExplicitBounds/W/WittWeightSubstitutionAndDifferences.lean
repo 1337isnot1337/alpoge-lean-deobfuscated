@@ -42,7 +42,7 @@ theorem monomial_mem_exactWeight (ω : ι → ℝ) (a : WittMultiIndex dep) (x :
 theorem weight_at_least_of_exact_weight {ω : ι → ℝ} {γ γ' : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ exactWeight p dep K ω γ)
     (h : γ' ≤ γ) :
     Q ∈ weightAtLeast p dep K ω γ' :=
-  mem_weightedDegGeOne.2 fun b hb => by rw [mem_exactWeight_iff.1 hQ b hb]; exact h
+  mem_weightAtLeast_iff.2 fun b hb => by rw [mem_exactWeight_iff.1 hQ b hb]; exact h
 
 theorem mem_weight_at_most_of_exact_weight_of_le {ω : ι → ℝ} {γ γ' : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ exactWeight p dep K ω γ)
     (h : γ ≤ γ') :
@@ -111,7 +111,7 @@ theorem aeval_mem_weight_at_least (φ : CoordIndex dep → CoordPolynomial K dep
     aeval φ Q ∈ weightAtLeast p depPrime K ω γ := by
   rw [Q.as_sum, map_sum]
   exact Submodule.sum_mem _ fun a ha =>
-    weight_at_least_of_exact_weight (aeval_monomial_mem_exact_weight φ c hφ a _) (mem_weightedDegGeOne.1 hQ a ha)
+    weight_at_least_of_exact_weight (aeval_monomial_mem_exact_weight φ c hφ a _) (mem_weightAtLeast_iff.1 hQ a ha)
 
 omit [Fact p.Prime] in
 theorem rename_mem_exact_weight {κ : Type} {deg2 : κ → ℕ} {φ : κ → ι}

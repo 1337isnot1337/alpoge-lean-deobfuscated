@@ -52,17 +52,17 @@ structure WittDualityData [Fintype ι] (π : ∀ N : ℝ, CoordPolynomial K dep 
     ℤ) → CoordPolynomial K dep) : Prop where
   surj : ∀ N : ℝ, N ≤ p → Function.Surjective (π N)
   ker : ∀ N : ℝ, N ≤ p → LinearMap.ker (π N) = dualWeightGE p dep K 1 N
-  aeval_sum_eq_zero_iff_coeffs_eq_zero : ∀ z, constantCoeff (e z) = 1
-  projMap2 : ∀ N : ℝ, N ≤ p → ∀ z (T : Finset ι) (θ : ℝ),
+  constantCoeff_e_eq_one : ∀ z, constantCoeff (e z) = 1
+  map_mul_dualWeightLE_eq_annihilator : ∀ N : ℝ, N ≤ p → ∀ z (T : Finset ι) (θ : ℝ),
     ((dualWeightLE p dep K (indicatorWeight2 T) θ).map (LinearMap.mulLeft K (e z))).map (π N) =
       truncatedAnnihilator p dep K N (translatedWeightAbove dep K (integerWittPoint p K z) (indicatorWeight2 T) θ)
-  eventually_low_gap_top : ∀ N : ℝ, N ≤ p → ∀ τ : ι → ℝ, (∀ l, 0 ≤ τ l) → ∀ γ : ℝ,
+  map_dualWeightGE_eq_annihilator : ∀ N : ℝ, N ≤ p → ∀ τ : ι → ℝ, (∀ l, 0 ≤ τ l) → ∀ γ : ℝ,
     (dualWeightGE p dep K τ γ).map (π N) = truncatedAnnihilator p dep K N (weightBelow p dep K τ γ)
 
 variable (p K) in
 structure Lift [Fintype ι] (D : ℕ) (t : WittMultiIndex (slotLengths dep) →₀ E) (e : (ι → ℤ) → CoordPolynomial K dep)
     (ϱ : CoordPolynomial K dep →ₐ[K] E) (ν : CoordIndex dep → E) : Prop where
-  center_mem : ∀ β, ν β ∈ scaledGradedPiece p K D t (Finsupp.single β 1)
+  nu_mem : ∀ β, ν β ∈ scaledGradedPiece p K D t (Finsupp.single β 1)
   lead : ∀ a : WittMultiIndex dep, ∀ L : List (CoordIndex dep), L.Nodup → (∀ β, β ∈ L) →
     ϱ (monomial a 1) - (L.map fun β => ν β ^ a β).prod ∈
       ⨆ s ∈ {s : WittMultiIndex dep | (∀ l, dualIndexWeight p (indicatorWeight2 {l}) s =

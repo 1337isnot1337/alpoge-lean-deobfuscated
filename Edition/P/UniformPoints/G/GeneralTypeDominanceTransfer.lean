@@ -125,7 +125,7 @@ theorem first (hStepS : UniformPoints2.S.boundedRationalTranscendenceBasis) (hSt
   have e1 : bracket2 (co none) = b := hDigitExpansion none
   have e2 : ∀ o, bracket2 (co (some o)) = a o := fun o => hDigitExpansion (some o)
   have hDigitsEqR : bracket2 (digits ()) = R := eval_eq2 ()
-  refine ⟨L₀, W, inferInstance, inferInstance, inferInstance, inferInstance, ξ, d, w, M, M', co, digits (), hd, o097893 hWSpec hwSpec, hξ,
+  refine ⟨L₀, W, inferInstance, inferInstance, inferInstance, inferInstance, ξ, d, w, M, M', co, digits (), hd, nonempty_of_isTranscendenceBasis_of_ne_bot hWSpec hwSpec, hξ,
     fun m hm => (hMBound17 m hm).1, fun m hm => (hMatrixSpec8 m hm).1, ?_⟩
   simp only [e1, e2, hDigitsEqR]
   exact ⟨base_specialization, ind, hRMem15, hWitness41, hwSpec.1, otherBound, hRNe13, hDegLeW, gt⟩

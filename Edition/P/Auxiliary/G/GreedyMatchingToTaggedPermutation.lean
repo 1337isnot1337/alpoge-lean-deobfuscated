@@ -1,6 +1,6 @@
 /- Reading edition
-Uses successive permutations to match opposite roles, bounds the unmatched sets under a
-mixing hypothesis, and encodes agreement on active keys as equality along a permutation.
+For paired opposite keys, mixing bounds the unmatched sets. If |J| < 2^n, tags encode
+a permutation matching routed values exactly when v agrees on equal active keys.
 -/
 
 module
@@ -40,8 +40,8 @@ lemma survives_of_le {r r' j} (h : r ≤ r') : survives g ty r' j → survives g
 lemma role_survival_dependency_bound {ty : (ι → F) → J → Bool → Prop} (h : ∀ j, DependsOnAtMost 2 (ty · j)) (r j) :
     DependsOnAtMost (2 * 6 ^ r) fun x => (ty x j, survives g (ty x) r j) := by
   induction r generalizing j with
-  | zero => exact (h j).eq_zero_of_zsmul_eq_zero (DependsOnAtMost.const (A := 0) ()) fun a _ => (a, True)
-  | succ r i => exact ((i j).eq_zero_of_zsmul_eq_zero ((i (g r j)).eq_zero_of_zsmul_eq_zero (i ((g r)⁻¹ j)) Prod.mk) fun a b => (a.1, a.2 ∧
+  | zero => exact (h j).comp_binary (DependsOnAtMost.const (A := 0) ()) fun a _ => (a, True)
+  | succ r i => exact ((i j).comp_binary ((i (g r j)).comp_binary (i ((g r)⁻¹ j)) Prod.mk) fun a b => (a.1, a.2 ∧
       ¬ (a.1 false ∧ b.1.1 true ∧ b.1.2) ∧ ¬ (a.1 true ∧ b.2.1 false ∧ b.2.2))).mono (by omega)
 variable (D : ℕ)
 def permutationWithLastIdentity (r : Fin (D + 1)) : Equiv.Perm J := if r.1 = D then 1 else g r
@@ -67,7 +67,7 @@ lemma exists_selection_of_not_surviving {j r} (l : r ≤ D) (h : ¬ survives g t
     · exact ⟨⟨r, by omega⟩, by simp [selectedAt, permutationWithLastIdentity, (Nat.lt_of_succ_le l).ne, q, survives] at h ⊢; grind⟩
     · exact i (by omega) q
 end
-def selectionMatrix {K V : Type} [Zero V] (p : K → Prop) (v : K → V) : V := if h : ∃ k, p k then v h.choose else 0
+def selectedValue {K V : Type} [Zero V] (p : K → Prop) (v : K → V) : V := if h : ∃ k, p k then v h.choose else 0
 
 variable [Fintype J] {CodeBit : Type} [Fintype CodeBit] {t n : ℕ} (g : ℕ → Equiv.Perm J) (D : ℕ) (e₄ : CodeBit ↪ Fin t)
   (e₅ : Fin n ↪ Fin t) (c : J × (Bool ⊕ CodeBit) → F)
@@ -75,14 +75,14 @@ variable [Fintype J] {CodeBit : Type} [Fintype CodeBit] {t n : ℕ} (g : ℕ →
 def hasActiveRole (j : J) (b : Bool) : Prop := c (j, .inl true) = 1 ∧ (c (j, .inl false) = 1 ↔ b = true)
 def HasMatchingWitness (y : J) : Prop := ∃ s, selectedAt g (hasActiveRole c) D y s
 def selectedSource (y : J) : J := if h : HasMatchingWitness g D c y then (permutationWithLastIdentity g D h.choose)⁻¹ y else y
-def toFinsupp2 (b : Bool) (y : J) : Prop := cond b (selectedAt g (hasActiveRole c) D y (.last D)) (hasActiveRole c y true ∧ ¬ ∃ s, selectedAt g (hasActiveRole c) D y s)
+def isUnmatched (b : Bool) (y : J) : Prop := cond b (selectedAt g (hasActiveRole c) D y (.last D)) (hasActiveRole c y true ∧ ¬ ∃ s, selectedAt g (hasActiveRole c) D y s)
 def extendedKey (y : J) : Fin t → F := Function.extend e₄ (fun i => c (y, .inr i)) 0
 def routedValue (v : J → F) (b : Bool) (y : J) : F :=
-  cond b (indicator2 (hasActiveRole c y true) * v y) (selectionMatrix (selectedAt g (hasActiveRole c) D y) fun s => v ((permutationWithLastIdentity g D s)⁻¹ y))
+  cond b (indicator2 (hasActiveRole c y true) * v y) (selectedValue (selectedAt g (hasActiveRole c) D y) fun s => v ((permutationWithLastIdentity g D s)⁻¹ y))
 def permutationTags (ν : Bool → J → Fin n → F) (y : J) (i : Option (Bool × Fin (t + 1))) : F :=
-  i.elim (indicator2 (hasActiveRole c y true ∨ toFinsupp2 g D c true y)) fun i => Fin.cases (motive := fun _ => F) (indicator2 (toFinsupp2 g D c i.1 y))
-    (fun j => if toFinsupp2 g D c i.1 y then Function.extend e₅ (ν i.1 y) 0 j else routedValue g D c (extendedKey e₄ c · j) i.1 y) i.2
-def unmatchedRankBits (n : ℕ) (b : Bool) (y : J) : Fin n → F := binaryDecode n (growthRate (toFinsupp2 g D c b) y)
+  i.elim (indicator2 (hasActiveRole c y true ∨ isUnmatched g D c true y)) fun i => Fin.cases (motive := fun _ => F) (indicator2 (isUnmatched g D c i.1 y))
+    (fun j => if isUnmatched g D c i.1 y then Function.extend e₅ (ν i.1 y) 0 j else routedValue g D c (extendedKey e₄ c · j) i.1 y) i.2
+def unmatchedRankBits (n : ℕ) (b : Bool) (y : J) : Fin n → F := binaryDecode n (selectedRank (isUnmatched g D c b) y)
 
 variable {g D c}
 lemma false_role_excludes_true {y} (a : hasActiveRole c y false) : ¬ hasActiveRole c y true := fun b => by simpa using a.2.symm.trans b.2
@@ -105,11 +105,11 @@ lemma routedValue_false (v : J → F) (y) : routedValue g D c v false y = if Has
   · rw [if_neg h]; exact dif_neg h
 lemma routedValue_true (v : J → F) (y) : routedValue g D c v true y = if hasActiveRole c y true then v y else 0 := by
   by_cases t : hasActiveRole c y true <;> simp [routedValue, t]
-lemma unmatched_true_iff (y) : toFinsupp2 g D c true y ↔ HasMatchingWitness g D c y ∧ ¬ hasActiveRole c y true := by
+lemma unmatched_true_iff (y) : isUnmatched g D c true y ↔ HasMatchingWitness g D c y ∧ ¬ hasActiveRole c y true := by
   refine ⟨fun h => ⟨⟨_, h⟩, false_role_excludes_true (by simpa [permutationWithLastIdentity] using h.1)⟩, fun ⟨⟨s, h⟩, n⟩ => ?_⟩
   obtain rfl : s = .last D := Fin.ext (not_not.1 fun e => n (h.2.2.2 e))
   exact h
-lemma unmatched_false_iff (y) : toFinsupp2 g D c false y ↔ hasActiveRole c y true ∧ ¬ HasMatchingWitness g D c y := .rfl
+lemma unmatched_false_iff (y) : isUnmatched g D c false y ↔ hasActiveRole c y true ∧ ¬ HasMatchingWitness g D c y := .rfl
 lemma permutationTags_active_iff (ν : Bool → J → Fin n → F) (y) : permutationTags g D e₄ e₅ c ν y none = 1 ↔ hasActiveRole c y true ∨ HasMatchingWitness g D c y :=
   indicator_eq_one_iff.trans (by rw [unmatched_true_iff]; tauto)
 
@@ -119,8 +119,8 @@ structure OppositeKeyPairing (c : J × (Bool ⊕ CodeBit) → F) (μ : J → J) 
   uniq : ∀ y, c (y, .inl true) = 1 → ∀ z, sameActiveKey (fun j k => c (j, k)) y z → z = y ∨ z = μ y
 
 lemma exists_opposite_key_pairing (h : hasOppositePairs fun j k => c (j, k)) : ∃ μ, OppositeKeyPairing c μ := by
-  choose! μ m1 rho_inv_mul_rho hBound2_2 using h
-  exact ⟨μ, m1, rho_inv_mul_rho, hBound2_2⟩
+  choose! μ m1 hRole hUniq using h
+  exact ⟨μ, m1, hRole, hUniq⟩
 
 namespace OppositeKeyPairing
 variable {μ : J → J} (h : OppositeKeyPairing c μ)
@@ -133,20 +133,20 @@ lemma keys_eq_iff_partner {y b} (z) (a : hasActiveRole c y b) (a' : hasActiveRol
     by rintro rfl; exact (h.partner2 y a.1).2.2⟩
 lemma inv2 {y b} (a : hasActiveRole c y b) : μ (μ y) = y :=
   ((h.keys_eq_iff_partner _ (h.partner_has_opposite_role a) (by simpa)).1 fun j => ((h.keys_eq_iff_partner _ a (h.partner_has_opposite_role a)).2 rfl j).symm).symm
-lemma card_le_pow_two_of_fixed_squares (b) : #{y | hasActiveRole c y b} ≤ #{y | hasActiveRole c y !b} :=
+lemma card_role_le_opposite (b) : #{y | hasActiveRole c y b} ≤ #{y | hasActiveRole c y !b} :=
   card_le_card_of_injOn μ (fun y a => by simpa using h.partner_has_opposite_role (b := b) (by simpa using a)) fun y a z a' e => by
     rw [← h.inv2 (y := y) (b := b) (by simpa using a), e, h.inv2 (b := b) (by simpa using a')]
-lemma unmatched_card_eq : #{y | toFinsupp2 g D c true y} = #{y | toFinsupp2 g D c false y} := by
+lemma unmatched_card_eq : #{y | isUnmatched g D c true y} = #{y | isUnmatched g D c false y} := by
   have a : #{y | HasMatchingWitness g D c y} = #{y | hasActiveRole c y false} := card_bij (fun y _ => selectedSource g D c y)
     (by simpa using fun y => selectedSource_has_false_role) (by simpa using fun y h z => selectedSource_injective_on_selected h) (by simpa using fun y => exists_selected_of_false_role)
   have b := card_filter_add_card_filter_not (s := {y | HasMatchingWitness g D c y}) (hasActiveRole c · true)
   have b' := card_filter_add_card_filter_not (s := {y | hasActiveRole c y true}) (HasMatchingWitness g D c)
-  have := h.card_le_pow_two_of_fixed_squares true; have := h.card_le_pow_two_of_fixed_squares false
+  have := h.card_role_le_opposite true; have := h.card_role_le_opposite false
   simp only [filter_filter, unmatched_true_iff, unmatched_false_iff, and_comm (a := HasMatchingWitness g D c _) (b := hasActiveRole c _ true), Bool.not_true,
     Bool.not_false] at *
   omega
 lemma unmatched_card_bound_of_mixing {Q : ℕ} (hg : ∀ A B : Finset J, card J < Q * #A → card J < Q * #B → ∃ r < D, ∃ a ∈ A, g r a ∈ B) :
-    Q * #{y | toFinsupp2 g D c true y} ≤ card J := by
+    Q * #{y | isUnmatched g D c true y} ≤ card J := by
   refine le_of_not_gt fun H => ?_
   obtain ⟨i, hi, x, a, b⟩ := hg _ _ H (h.unmatched_card_eq ▸ H)
   have a : selectedAt .. := (mem_filter.1 a).2
@@ -156,24 +156,24 @@ lemma unmatched_card_bound_of_mixing {Q : ℕ} (hg : ∀ A B : Finset J, card J 
   obtain ⟨s, f⟩ := exists_selection_of_not_surviving le_rfl f
   exact f.elim (fun f => false_role_excludes_true f.1 b.1) fun f => b.2 ⟨s, f.2⟩
 lemma twice_tag_weight_le (ν : Bool → J → Fin n → F) :
-    2 * wt (permutationTags g D e₄ e₅ c ν · none) ≤ wt (fun j => c (j, .inl true)) + 2 * #{y | toFinsupp2 g D c true y} := by
+    2 * wt (permutationTags g D e₄ e₅ c ν · none) ≤ wt (fun j => c (j, .inl true)) + 2 * #{y | isUnmatched g D c true y} := by
   have a : wt (permutationTags g D e₄ e₅ c ν · none) ≤ _ := (card_le_card fun y h => mem_union.2
     ((indicator_eq_one_iff.1 (mem_filter.1 h).2).imp (fun t => mem_filter.2 ⟨mem_univ y, t⟩)
-      fun t => mem_filter.2 ⟨mem_univ y, t⟩)).trans (card_union_le {y | hasActiveRole c y true} {y | toFinsupp2 g D c true y})
+      fun t => mem_filter.2 ⟨mem_univ y, t⟩)).trans (card_union_le {y | hasActiveRole c y true} {y | isUnmatched g D c true y})
   have b : #{y | hasActiveRole c y true} + #{y | hasActiveRole c y false} ≤ wt fun j => c (j, .inl true) := by
     rw [← card_union_of_disjoint (disjoint_filter.2 fun y _ a b => false_role_excludes_true b a)]
     exact card_le_card fun y h => by
       simp only [mem_union, mem_filter, mem_univ, true_and] at h ⊢; exact h.elim (·.1) (·.1)
-  have := h.card_le_pow_two_of_fixed_squares true
+  have := h.card_role_le_opposite true
   simp only [Bool.not_true] at this
   omega
 
 def permutationEdge (g : ℕ → Equiv.Perm J) (D : ℕ) (c : J × (Bool ⊕ CodeBit) → F) (μ : J → J) (y z : J) : Prop :=
-  HasMatchingWitness g D c y ∧ z = μ (selectedSource g D c y) ∨ ¬ HasMatchingWitness g D c y ∧ ¬ hasActiveRole c z true ∧ growthRate (toFinsupp2 g D c false) y = growthRate (toFinsupp2 g D c true) z
+  HasMatchingWitness g D c y ∧ z = μ (selectedSource g D c y) ∨ ¬ HasMatchingWitness g D c y ∧ ¬ hasActiveRole c z true ∧ selectedRank (isUnmatched g D c false) y = selectedRank (isUnmatched g D c true) z
 lemma tags_eq_iff_permutationEdge (hk : card J < 2 ^ n) {y z} (a : hasActiveRole c y true ∨ HasMatchingWitness g D c y) (b : hasActiveRole c z true ∨ HasMatchingWitness g D c z) :
     (∀ i, permutationTags g D e₄ e₅ c (unmatchedRankBits g D c n) y (some (false, i)) = permutationTags g D e₄ e₅ c (unmatchedRankBits g D c n) z (some (true, i))) ↔
       permutationEdge g D c μ y z := by
-  have v : ∀ S j, binaryEncode (binaryDecode n (growthRate S j)) = growthRate (J := J) S j := fun S j => binaryEncode_binaryDecode ((card_le_univ _).trans_lt hk)
+  have v : ∀ S j, binaryEncode (binaryDecode n (selectedRank S j)) = selectedRank (J := J) S j := fun S j => binaryEncode_binaryDecode ((card_le_univ _).trans_lt hk)
   simp only [permutationEdge, permutationTags, Option.elim, Fin.forall_fin_succ (n := t), Fin.cases_zero, Fin.cases_succ, routedValue_false, routedValue_true,
     unmatched_true_iff, unmatched_false_iff]
   have := fun k : HasMatchingWitness g D c y => h.partner_has_opposite_role (selectedSource_has_false_role k)
@@ -187,23 +187,23 @@ theorem exists_encoded_permutation_iff_consistent (hk : card J < 2 ^ n) : ∃ π
     show ∃ z, (hasActiveRole c z true ∨ HasMatchingWitness g D c z) ∧ permutationEdge g D c μ y z from by
       by_cases p : HasMatchingWitness g D c y
       · exact ⟨_, .inl (h.partner_has_opposite_role (selectedSource_has_false_role p)), .inl ⟨p, rfl⟩⟩
-      · obtain ⟨z, b, e⟩ := exists_rank_eq (S := toFinsupp2 g D c true)
+      · obtain ⟨z, b, e⟩ := exists_rank_eq (S := isUnmatched g D c true)
           ((rank_lt_card ((unmatched_false_iff y).2 ⟨by tauto, p⟩)).trans_eq h.unmatched_card_eq.symm)
         exact ⟨z, .inr ((unmatched_true_iff z).1 b).1, .inr ⟨p, ((unmatched_true_iff z).1 b).2, e.symm⟩⟩
   have t1 := fun y (k : HasMatchingWitness g D c y) => h.partner_has_opposite_role (selectedSource_has_false_role k)
-  have hSpecOfMem := fun y (k : HasMatchingWitness g D c y) => h.inv2 (selectedSource_has_false_role k)
+  have hPartnerInv := fun y (k : HasMatchingWitness g D c y) => h.inv2 (selectedSource_has_false_role k)
   obtain ⟨π', hπ⟩ : ∃ π' : Equiv.Perm J, ∀ y, π' y = if hasActiveRole c y true ∨ HasMatchingWitness g D c y then π y else y :=
     ⟨.ofBijective (fun y => if hasActiveRole c y true ∨ HasMatchingWitness g D c y then π y else y)
       (Finite.injective_iff_bijective.1 fun y z h => by
         have := p1 y; have := p1 z; have := p2 y; have := p2 z
         have := selectedSource_injective_on_selected (g := g) (D := D) (c := c) (y := y) (z := z)
         have := unmatched_false_iff (g := g) (D := D) (c := c) y; have := unmatched_false_iff (g := g) (D := D) (c := c) z
-        have := hSpecOfMem y; have := hSpecOfMem z; have := rank_injective (S := toFinsupp2 g D c false) (i := y) (j := z)
+        have := hPartnerInv y; have := hPartnerInv z; have := rank_injective (S := isUnmatched g D c false) (i := y) (j := z)
         have := t1 y; have := t1 z
         unfold permutationEdge at *; grind), fun _ => rfl⟩
   refine ⟨π', ⟨fun y k => by rw [hπ, if_neg (mt (permutationTags_active_iff e₄ e₅ _ y).2 k)], fun y z a b => ?_⟩, fun v => ?_⟩
   · rw [permutationTags_active_iff] at a b
-    have := p1 y a; have := p2 y a; have := rank_injective (S := toFinsupp2 g D c true) (i := z) (j := π y)
+    have := p1 y a; have := p2 y a; have := rank_injective (S := isUnmatched g D c true) (i := z) (j := π y)
     have := unmatched_true_iff (g := g) (D := D) (c := c) z; have := unmatched_true_iff (g := g) (D := D) (c := c) (π y)
     rw [h.tags_eq_iff_permutationEdge e₄ e₅ hk a b, hπ, if_pos a]; unfold permutationEdge at *; grind
   simp only [routedValue_false, routedValue_true, hπ]

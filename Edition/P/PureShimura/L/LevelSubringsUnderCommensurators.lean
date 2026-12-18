@@ -44,7 +44,7 @@ theorem exists_point_valuation {O A : Type} (K : Type) [CommRing O] [IsDomain O]
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {W : CompatibleTransport D C s K} {y : Vec2 D.n ℝ} {S S' T : Subring W.F} {O O' : Subring ℂ}
   {L M M' d l N : ℕ} {α : SquareMatrix D.n ℚ} {i i' : Fin (C.r 3)} {H : Transfer4.WeightedLieData s.N l}
-theorem exists_nonzero_invertible_level_element (o : W.PolynomialAction O M i S) : ∃ h, ∃ m : h ∈ W.normalization4 (W.Z ⊤ i), h ∈ W.logT M ∧ h ≠ 0 ∧ h⁻¹ ∈ W.normalization4 (S ⊔ constantLift W.F ⊤) ∧ S ≤ mulVec_w_eq_zero _ h m := by
+theorem exists_nonzero_invertible_level_element (o : W.PolynomialAction O M i S) : ∃ h, ∃ m : h ∈ W.normalization4 (W.Z ⊤ i), h ∈ W.logT M ∧ h ≠ 0 ∧ h⁻¹ ∈ W.normalization4 (S ⊔ constantLift W.F ⊤) ∧ S ≤ awaySubring _ h m := by
   obtain ⟨-, -, h, a, b, c, e⟩ := o
   obtain ⟨n, u⟩ := e 1 (one_mem _)
   exact ⟨h, intClosure_mono (chartSubring_mono le_top) (IsIntegral.of_pow n.succ_pos (mul_one (h ^ (n + 1)) ▸ u)), a, b,
@@ -54,7 +54,7 @@ theorem constants_le_comap_action (h : constantLift W.F O ≤ T) : constantLift 
 variable (A : W.FieldOfDefinition H N)
 include A
 theorem polynomial_action_of_commensurator (k : IsBoundedIsogeny D D d α) (o : W.PolynomialAction O M i S) (o' : W.PolynomialAction O' M' i' S') (n : W.ζ 1 i ≠ 0) (n' : W.ζ 1 i' ≠ 0) (f' : ∀ l, W.f i' l ∈ S')
-    (hL : FrobeniusData L) (e : M ∣ L) (e' : M' * d ^ 2 ∣ L) (r : S ≤ T) (r' : W.pS α S' ≤ T) (v : T ≤ W.logT L)
+    (hL : IsPositiveMultipleOfThree L) (e : M ∣ L) (e' : M' * d ^ 2 ∣ L) (r : S ≤ T) (r' : W.pS α S' ≤ T) (v : T ≤ W.logT L)
     (w : T ≤ W.normalization4 (S ⊔ W.pS α S' ⊔ constantLift W.F ⊤)) : W.PolynomialAction ⊤ L i T := by
   obtain ⟨h, m, hl, h0, hi, ha⟩ := exists_nonzero_invertible_level_element o
   obtain ⟨g, m', hgMem, hgNeZero, gi, ga⟩ := exists_nonzero_invertible_level_element o'
@@ -66,7 +66,7 @@ theorem polynomial_action_of_commensurator (k : IsBoundedIsogeny D D d α) (o : 
     (sup_le (map_le_iff_le_comap.1 (r'.trans le_sup_left)) (constants_le_comap_action le_sup_right) t)
   have hPermExpansion := hPiMapsInto _ (intClosure_mono (chartSubring_le le_sup_right fun l => le_sup_left (a := S') (f' l)) (A.val d _ (rationalAut_inv k) i' i).1)
   rw [(A.spliceComm d α d _ k (rationalAut_inv k)).1, rationalAut_inv_mul k, ← inv_div] at hPermExpansion
-  have hPiMapsZ : ∀ a ∈ W.normalization4 (W.Z ⊤ i'), W.π α a ∈ mulVec_w_eq_zero _ _ stepFamily := fun a u => intClosure_le_awaySubring stepFamily le_rfl (map_mem_intClosure (W.π α : W.F →+* W.F) (fun _ t => le_intClosure
+  have hPiMapsZ : ∀ a ∈ W.normalization4 (W.Z ⊤ i'), W.π α a ∈ awaySubring _ _ stepFamily := fun a u => intClosure_le_awaySubring stepFamily le_rfl (map_mem_intClosure (W.π α : W.F →+* W.F) (fun _ t => le_intClosure
     (chartSubring_le (constants_le_comap_action ((le_sup_left.trans le_intClosure).trans (le_awaySubring stepFamily))) (fun l => ⟨1, by
       convert (A.val d α k i l).1 using 1
       rw [RingHom.coe_coe, A.action_ratio_eq k]; field_simp⟩) t)) u)
@@ -74,7 +74,7 @@ theorem polynomial_action_of_commensurator (k : IsBoundedIsogeny D D d α) (o : 
   obtain ⟨t, htSpec⟩ := hPiMapsZ g m'
   have hNonzero35 : W.π α g ≠ 0 := (map_ne_zero _).2 hgNeZero
   have hMulMem := mul_mem m (mul_mem stepFamily htSpec)
-  have hInvMemSpan : ∀ x, x ≠ 0 → ∀ b ∈ W.normalization4 (W.Z ⊤ i), h * (ω * (ω ^ t * W.π α g)) = b * x → x⁻¹ ∈ mulVec_w_eq_zero _ _ hMulMem := fun x x0 b u q =>
+  have hInvMemSpan : ∀ x, x ≠ 0 → ∀ b ∈ W.normalization4 (W.Z ⊤ i), h * (ω * (ω ^ t * W.π α g)) = b * x → x⁻¹ ∈ awaySubring _ _ hMulMem := fun x x0 b u q =>
     ⟨1, by rwa [pow_one, q, mul_inv_cancel_right₀ x0]⟩
   refine ⟨hL, v, _, mul_mem (invariantSubring_mono_of_dvd e hl) (mul_mem omega_inl2 (mul_mem (pow_mem omega_inl2 t) (invariantSubring_mono_of_dvd e' (A.action_mem_invariantSubring k hgMem)))), by simp [*], ?_, fun a u => ?_⟩
   · rw [mul_inv, mul_inv, mul_inv, ← inv_pow, ← map_inv₀]

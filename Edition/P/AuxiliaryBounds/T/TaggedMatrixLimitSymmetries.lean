@@ -23,7 +23,7 @@ open MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPart
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportData W}
   {G : DigitFamily W j}
 
-variable [W.IsDense] {O : GrowthLiftData D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] {O : GrowthLiftData D η l G} (h : PrimeCoordinates.WindowBounds p η l) (hG : Good D η l j G)
   {u Φ : W.M.F}
 omit h hG in
 theorem HasTaggedMatrixLimit.outputNode (hΦ : HasTaggedMatrixLimit O η' l' u Φ) : InFixedPolar Φ := by

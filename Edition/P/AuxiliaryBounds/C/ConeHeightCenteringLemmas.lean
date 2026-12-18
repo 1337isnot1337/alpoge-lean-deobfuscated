@@ -65,7 +65,7 @@ theorem weightedSupportSum_lipschitz (ν : ArithmeticModel.LocalPointData A) (y 
 
 theorem dist_centered_self (y : A.M.F) : dist y.center2 y = |y.mean2| := by
   rw [dist_comm]
-  exact EffectiveMixedShimuraModelForm.FiltrationApproximation.dist_centered_eq_abs_first_moment (mass_sub_eq_one A) y
+  exact GrowthScaleModels.FiltrationApproximation.dist_centered_eq_abs_first_moment (mass_sub_eq_one A) y
 
 theorem firstMoment_centered_eq_zero (y : A.M.F) : y.center2.mean2 = 0 := Filtration2.degree_truncation (mass_sub_eq_one A) y
 

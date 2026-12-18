@@ -8,7 +8,7 @@ import P.NumberFields.P.PrimeFramesAndWeightedFiltrationsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -49,24 +49,24 @@ structure LocalFactorNetworkLaws {A : LocalExpansionData} {n : ℕ} (K : ValueCo
 def UniversalLocalFactorNetworkLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial), LocalFactorNetworkLaws K Z w
 structure FrameRowFormCompatibility {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) (σ : Type) [Fintype σ] [DecidableEq σ] [IndexIntegrality σ] : Prop where
-  frame : ∀ P, IsFrameAtPrime P (K.importedIteratedJumpAckermannBound σ)
+  frame : ∀ P, IsFrameAtPrime P (K.indexedBlockRow σ)
   comp : ∀ {τ : Type} [Fintype τ] [DecidableEq τ] [IndexIntegrality τ] (f : τ → σ), Function.Injective f →
-    (∀ β, IndexIntegrality.int (f β) = IndexIntegrality.int β) → IsRowFormPullback (fun v => v ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ) (K.importedIteratedJumpAckermannBound σ ∘ f)
+    (∀ β, IndexIntegrality.int (f β) = IndexIntegrality.int β) → IsRowFormPullback (fun v => v ∘ Prod.map f id) (K.indexedBlockRow τ) (K.indexedBlockRow σ ∘ f)
   add : ∀ (α γ : σ) (u : ℤ), α ≠ γ → IndexIntegrality.int α = IndexIntegrality.int γ →
-    IsRowFormPullback (mapFirstCoordinate (singleCoordinateShear α γ u)) (K.importedIteratedJumpAckermannBound σ) (addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => (u : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound σ))
+    IsRowFormPullback (mapFirstCoordinate (singleCoordinateShear α γ u)) (K.indexedBlockRow σ) (addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => (u : A.CoordPolynomial)) (K.indexedBlockRow σ))
   shearMatrix : ∀ {B : Type} [Fintype B] (top bot : B → σ) (c : B → K.C → ℤ), SeparatedByPoints top bot →
     (∀ v, emptyComponentShear top bot (-c) (emptyComponentShear top bot c v) = v) ∧ IsRightInvertible (emptyComponentShear top bot c) ∧
     ((∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true) → ∀ e : B → A.CoordPolynomial,
-      IsRowFormPullback (emptyComponentShear top bot c) (addRowsWithCoefficients top bot e (K.importedIteratedJumpAckermannBound σ)) (addRowsWithCoefficients top bot (fun β => e β + K.val (c β)) (K.importedIteratedJumpAckermannBound σ)))
+      IsRowFormPullback (emptyComponentShear top bot c) (addRowsWithCoefficients top bot e (K.indexedBlockRow σ)) (addRowsWithCoefficients top bot (fun β => e β + K.val (c β)) (K.indexedBlockRow σ)))
 def ShearFrameLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), (∀ (σ : Type) [Fintype σ] [DecidableEq σ] [IndexIntegrality σ], FrameRowFormCompatibility K σ) ∧
-  ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (z z' : ι → K.C → ℤ), shearedCoordinateRows K dep 0 = K.importedIteratedJumpAckermannBound (IsPlaneNorm dep) ∧
+  ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (z z' : ι → K.C → ℤ), shearedCoordinateRows K dep 0 = K.indexedBlockRow (IsPlaneNorm dep) ∧
     pairedCoordinateShear K dep 0 = id ∧ (∀ v, pairedCoordinateShear K dep (-z) (pairedCoordinateShear K dep z v) = v) ∧ IsRowFormPullback (pairedCoordinateShear K dep z) (shearedCoordinateRows K dep z') (shearedCoordinateRows K dep (z' + z)) ∧
     (∀ P, IsFrameAtPrime P (shearedCoordinateRows K dep z)) ∧ shearedCoordinateRows K dep z =
-      addRowsWithCoefficients (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep)) (fun β => (β, true)) (fun β => K.val (z (G.SignedDigitExpansion.slot β))) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+      addRowsWithCoefficients (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep)) (fun β => (β, true)) (fun β => K.val (z (G.SignedDigitExpansion.slot β))) (K.indexedBlockRow (IsPlaneNorm dep))
 def LocalFactorNetworkZeroExtension : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ] {τ : Type} [Fintype τ] [DecidableEq τ] [IndexIntegrality τ] (f : τ → σ)
   (Z : σ × K.C → IntegerObservable) (a : σ × Fin n → ℝ≥0) (b : τ × Fin n → ℝ≥0) (y : A.M.F) (e : ℝ) (i c : ℕ), (∀ α, Loc (Z α)) →
   Function.Injective f → (∀ β, IndexIntegrality.int (f β) = IndexIntegrality.int β) → (∀ β j, a (f β, j) = b (β, j)) →
-  (∀ x, x.1 ∉ Set.range f → a x = 0) → K.WittRepresentable (Z ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ) b y e i c → K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) a y e i c
+  (∀ x, x.1 ∉ Set.range f → a x = 0) → K.WittRepresentable (Z ∘ Prod.map f id) (K.indexedBlockRow τ) b y e i c → K.WittRepresentable Z (K.indexedBlockRow σ) a y e i c
 def pairedWeightShearInvariance : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (F : IsPlaneNorm dep × K.C → IntegerObservable)
   (z z' : ι → K.C → ℤ) (s t : SignedDigitExpansion dep → ℝ≥0) (ξ : ℝ≥0) (y : A.M.F) (e : ℝ) (i m : ℕ),
   (∀ β, s β ≤ t β ∨ z (G.SignedDigitExpansion.slot β) = z' (G.SignedDigitExpansion.slot β)) →
@@ -83,7 +83,7 @@ def ProfileRenaming : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueC
 def representationMetricEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] (Z : 𝒜 → IntegerObservable)
   (w : σ → 𝒜 → A.CoordPolynomial) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' : ℝ) (i i' c c' : ℕ), K.S.StructuralData Z ((10 : ℕ) * K.π) →
   K.WittRepresentable Z w a y e i c → K.WittRepresentable Z w b y' e' i' c' → 10 ≤ i → 10 ≤ i' → c + c' ≤ K.Q ^ 59 → |dist y y' - hRelation3 K.S a b| ≤ e + e' + 1 ∧
-  |pairing2 y.center2 y'.center2 - product_le_sections K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
+  |pairing2 y.center2 y'.center2 - blockMinGramForm K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
   |norm2 y.center2 - hRelation3 K.S a 0| ≤ e ∧ |y.mean2| ≤ e ∧ hRelation3 K.S a a = 0
 def singleStepContractionLaws : Prop := ∀ {X : Type} [MetricSpace X] [MulAction finiteRenamingGroup X] [IsIsometricSMul finiteRenamingGroup X] {σ : Type} [Fintype σ] (Z : σ → IntegerObservable)
   (pt : X), (∀ α, Loc (Z α)) → HasAdaptedRenamingWithSmallDisplacement Z pt id 0 0 ∧ (∀ φ p δ p' δ', HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → p ≤ p' → δ ≤ δ' → HasAdaptedRenamingWithSmallDisplacement Z pt φ p' δ') ∧
@@ -91,7 +91,7 @@ def singleStepContractionLaws : Prop := ∀ {X : Type} [MetricSpace X] [MulActio
   ∀ φ p δ (newPoint : X), HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → HasAdaptedRenamingWithSmallDisplacement Z newPoint φ p (δ + 2 * dist pt newPoint)
 def hasBoundedWittRepresentatives : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Std → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ] (Z : σ × K.C → IntegerObservable) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0),
   JointLawApproximation Z (K.flipFirstBlock z) 0 → (∀ α, K.Size2 (IndexIntegrality.int α) (z α)) → Fintype.card σ ≤ K.Q ^ 15 → ∑ x, (a x : ℝ) ≤ (K.Q : ℝ) ^ 28 →
-  ∃ y, K.UniformlyBounded y ∧ K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) a y (K.invLogPow 60) 100 1 ∧ A.D y ≤ K.affineHeight2 z a + K.invLogPow 60 * K.lam * K.J
+  ∃ y, K.UniformlyBounded y ∧ K.WittRepresentable Z (K.indexedBlockRow σ) a y (K.invLogPow 60) 100 1 ∧ A.D y ≤ K.affineHeight2 z a + K.invLogPow 60 * K.lam * K.J
 def GenericFiberShearLocalFactorNetwork : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] (Z : 𝒜 → IntegerObservable)
   (w w' : σ → 𝒜 → A.CoordPolynomial) (α γ : σ) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (N : Fin K.k → ℤ) (g : Fin K.k → finiteRenamingGroup)
   (φ : Fin K.k → (𝒜 → ℤ) → 𝒜 → ℤ), (∀ l, Loc (Z l)) → α ≠ γ → InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) →
@@ -103,7 +103,7 @@ def GenericFiberShearLocalFactorNetwork : Prop := ∀ {A : LocalExpansionData} {
       (K.k * (2 * K.invLogPow 60)) 99 2
 def IntegralRepresentation : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ] (Z : σ × K.C → IntegerObservable) (z : σ → ℝ) (α γ : σ)
   (a : σ × Fin n → ℝ≥0) (y : A.M.F), JointLawApproximation Z (K.flipFirstBlock z) 0 → (∀ δ, K.hXAux ≤ z δ) → Fintype.card σ ≤ K.Q ^ 15 → α ≠ γ →
-  IndexIntegrality.int α = IndexIntegrality.int γ → z γ + 2 * K.hXAux ≤ z α → K.UniformlyBounded y → K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) a y (K.invLogPow 60) 100 1 →
+  IndexIntegrality.int α = IndexIntegrality.int γ → z γ + 2 * K.hXAux ≤ z α → K.UniformlyBounded y → K.WittRepresentable Z (K.indexedBlockRow σ) a y (K.invLogPow 60) 100 1 →
   InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → K.S.ForMostGoodPrimes K.μ fun P => ∀ m : ℕ,
     m * Real.log (P.1 : ℕ) + z γ + K.hXAux ≤ z α → m * Real.log (P.1 : ℕ) ≤ K.J →
     HasAdaptedRenamingWithSmallDisplacement (X := A.X P.1) Z ((A.bracket2 P.1).nu2 ((m : ℝ≥0) • y)) (mapFirstCoordinate (singleCoordinateShear α γ (((P.1 : ℕ) : ℤ) ^ m))) (K.π / (K.Q : ℝ) ^ 20)

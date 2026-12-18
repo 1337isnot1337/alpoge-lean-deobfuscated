@@ -66,10 +66,10 @@ theorem alg_of_size_log_jacobian5 (h : ShiftChainCondition a G) {P : Pair} {T : 
     AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 u) := by
   have law := h.field P.K P.n (P.x ∘ T) hT.1 hT.2.1
   have am := h.independence3 ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
-  have entry : ∀ i j, AlgOfSize2 (G (G (G g))) (P.x ∘ T) (P.shiftDerivation j (u i) / u i) := fun i j => by
+  have entry : ∀ i j, AlgOfSize2 (G (G (G g))) (P.x ∘ T) (P.basisOfQDerivations j (u i) / u i) := fun i j => by
     obtain ⟨-, -, -, inv, -, int⟩ := am g (u i) (u i) (hu i) (hu i)
-    have shiftDerivation := law.deriv (G g) (P.shiftDerivation j) (u i) (fun l => by
-      change AlgOfSize2 _ _ (P.shiftDerivation j (P.x (T l)))
+    have shiftDerivation := law.deriv (G g) (P.basisOfQDerivations j) (u i) (fun l => by
+      change AlgOfSize2 _ _ (P.basisOfQDerivations j (P.x (T l)))
       rw [hD l j]
       split_ifs
       · simpa using int 1 Nat.one_le_two_pow

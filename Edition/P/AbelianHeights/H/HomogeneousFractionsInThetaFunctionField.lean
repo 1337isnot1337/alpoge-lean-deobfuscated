@@ -101,7 +101,7 @@ theorem exists_model_over_theta_field : homogeneousModelExtension := by
     simp only [β, IntermediateField.coe_inv, coe_aeval_ratios_eq_aeval_div, ← hInvEq3]
     rw [hRhoAux]
     field_simp
-  obtain ⟨S, hS⟩ := m.toAlgebra2
+  obtain ⟨S, hS⟩ := m.ringFinitelyGenerated
   let R : Subalgebra L (thetaFunctionField hM ρ) :=
     Algebra.adjoin L (Set.range (thetaRatio2 hM ρ) ∪ β '' (S : Set _) ∪ (S : Set _))
   have hle : m.ring ≤ R := hS ▸ Algebra.adjoin_mono Set.subset_union_right

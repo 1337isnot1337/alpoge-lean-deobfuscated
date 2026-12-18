@@ -28,7 +28,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 theorem exists_common_support (hH : BandApproximantExists) (c₁ : ℕ) : ∃ C₀ c₀ : ℕ, ∀ C c : ℕ, C₀ ≤ C → c₀ ≤ c →
     ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), Function.Injective (gridLiftInt 𝓔 N) →
     ∀ radius9 : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) → Real.log radius9 ≤ Θ ^ 2 →
     ∀ moduli5 : Fin (m + 1) → ℕ, (∀ i, Real.log (moduli5 i) ≤ sc.T ^ (1 / 1000 : ℝ) / 2) →
@@ -147,7 +147,7 @@ theorem exists_common_support (hH : BandApproximantExists) (c₁ : ℕ) : ∃ C�
     exact sc.tauBound2.trans (h2.trans (h1.trans hR.1.1))
   have hf := EntropyErrorArithmetic2.combined_error_le_inv_pow hT (b := c₁ + 2) (c := c) (by omega) (inv_nonneg.2 hTPowPos.le) le_rfl
     sc.tauPos.le hTauLeT
-  have hSqrtNonneg : 0 ≤ conditionalEntropy_le_error_bound (2 * t + 2 * sc.τ) (4 * sc.T) := Real.sqrt_nonneg _
+  have hSqrtNonneg : 0 ≤ entropyScale (2 * t + 2 * sc.τ) (4 * sc.T) := Real.sqrt_nonneg _
   exact EntropyErrorArithmetic2.sqrt_add_linear_error_le_inv_pow hT (Nat.cast_nonneg _) hM c₁ hSqrtNonneg hf
 
 end ZetaTheory.Filter.CommonSupportRefinement

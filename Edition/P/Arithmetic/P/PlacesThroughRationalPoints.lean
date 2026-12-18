@@ -108,15 +108,15 @@ section loc
 
 variable {V : ImportedModel L K} {b : Fin (V.M + 1)} (q : PrimeSpectrum (V.chart2 b))
 
-theorem chart_le_local_ring : V.chart2 b ≤ compare_of_coordinate_dependence q := fun _ h => mem_local_ring_of_mem_chart q h
+theorem chart_le_local_ring : V.chart2 b ≤ localRingSubalgebra q := fun _ h => mem_local_ring_of_mem_chart q h
 
-def chartLocalAlgebra : Algebra (V.chart2 b) (compare_of_coordinate_dependence q) := (Subalgebra.inclusion (chart_le_local_ring q)).toRingHom.toAlgebra
+def chartLocalAlgebra : Algebra (V.chart2 b) (localRingSubalgebra q) := (Subalgebra.inclusion (chart_le_local_ring q)).toRingHom.toAlgebra
 
 attribute [local instance] chartLocalAlgebra
 
-theorem is_scalar_tower_chart_local_ring : IsScalarTower L (V.chart2 b) (compare_of_coordinate_dependence q) := IsScalarTower.of_algebraMap_eq fun _ => rfl
+theorem is_scalar_tower_chart_local_ring : IsScalarTower L (V.chart2 b) (localRingSubalgebra q) := IsScalarTower.of_algebraMap_eq fun _ => rfl
 
-theorem localRing_isLocalization : IsLocalization q.asIdeal.primeCompl (compare_of_coordinate_dependence q) := by
+theorem localRing_isLocalization : IsLocalization q.asIdeal.primeCompl (localRingSubalgebra q) := by
   refine (isLocalization_iff _ _).2 ⟨fun s => ?_, fun r => ?_, fun {a c} h => ?_⟩
   · exact isUnit_iff_exists_inv.2 ⟨⟨((s : V.chart2 b) : K)⁻¹, inv_mem_local_ring_of_not_mem_prime s.2⟩,
       Subtype.ext (mul_inv_cancel₀ (ne_zero_of_notMem s.2))⟩
@@ -124,7 +124,7 @@ theorem localRing_isLocalization : IsLocalization q.asIdeal.primeCompl (compare_
     exact ⟨(⟨_, h⟩, ⟨s, hs⟩), Subtype.ext (by
       change (r : K) * (s : K) = (s : K) * r
       ring)⟩
-  · have h0 := congrArg (fun r : compare_of_coordinate_dependence q => (r : K)) h
+  · have h0 := congrArg (fun r : localRingSubalgebra q => (r : K)) h
     have h' : a = c := Subtype.ext h0
     exact ⟨1, by rw [h']⟩
 
@@ -145,19 +145,19 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
   have := is_scalar_tower_chart_local_ring q
   have hU : ∀ s : q.asIdeal.primeCompl, IsUnit (chartEvalAlgHom2 hcp (s : V.chart2 b)) := fun s =>
     isUnit_iff_ne_zero.2 fun h => s.2 ((mem_pointPrime_iff hcp _).2 h)
-  let evalHom : compare_of_coordinate_dependence q →ₐ[L] L := IsLocalization.liftAlgHom (M := q.asIdeal.primeCompl) hU
-  have hEvalAlgebraMap : ∀ c, evalHom (algebraMap (V.chart2 b) (compare_of_coordinate_dependence q) c) = chartEvalAlgHom2 hcp c := fun c =>
+  let evalHom : localRingSubalgebra q →ₐ[L] L := IsLocalization.liftAlgHom (M := q.asIdeal.primeCompl) hU
+  have hEvalAlgebraMap : ∀ c, evalHom (algebraMap (V.chart2 b) (localRingSubalgebra q) c) = chartEvalAlgHom2 hcp c := fun c =>
     IsLocalization.lift_eq hU c
-  have hmul : ∀ (r : compare_of_coordinate_dependence q) (s c : V.chart2 b), (s : K) * r = c → evalHom r * chartEvalAlgHom2 hcp s = chartEvalAlgHom2 hcp c := by
+  have hmul : ∀ (r : localRingSubalgebra q) (s c : V.chart2 b), (s : K) * r = c → evalHom r * chartEvalAlgHom2 hcp s = chartEvalAlgHom2 hcp c := by
     intro r s c h
-    have h' : r * algebraMap _ (compare_of_coordinate_dependence q) s = algebraMap _ _ c :=
+    have h' : r * algebraMap _ (localRingSubalgebra q) s = algebraMap _ _ c :=
       Subtype.ext (by change (r : K) * s = c; rw [mul_comm, h])
     rw [← hEvalAlgebraMap, ← hEvalAlgebraMap, ← map_mul, h']
-  let evalMap6 : MvPolynomial (Fin (V.M + 1)) L →ₐ[L] compare_of_coordinate_dependence q :=
-    (IsScalarTower.toAlgHom L (V.chart2 b) (compare_of_coordinate_dependence q)).comp (chartCoordEval V b)
+  let evalMap6 : MvPolynomial (Fin (V.M + 1)) L →ₐ[L] localRingSubalgebra q :=
+    (IsScalarTower.toAlgHom L (V.chart2 b) (localRingSubalgebra q)).comp (chartCoordEval V b)
   have hEvalMapCoe : ∀ P, (evalMap6 P : K) = aeval f P := fun P => coordMap_apply V b P
   have hEvalMapComp : ∀ P, evalHom (evalMap6 P) = aeval g P := fun P => (hEvalAlgebraMap _).trans (pointEval_coordMap hcp P)
-  have hunit : ∀ r : compare_of_coordinate_dependence q, evalHom r ≠ 0 → IsUnit r := by
+  have hunit : ∀ r : localRingSubalgebra q, evalHom r ≠ 0 → IsUnit r := by
     intro r h
     obtain ⟨s, hs, hsr⟩ := mem_localization_iff_mem_local_ring.1 r.2
     have hs' : chartEvalAlgHom2 hcp s ≠ 0 := fun h' => hs ((mem_pointPrime_iff hcp _).2 h')
@@ -169,9 +169,9 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
     change (s : K) * r * (r : K)⁻¹ ∈ V.chart2 b
     rw [mul_inv_cancel_right₀ hr0]
     exact s.2
-  let t : Fin n → compare_of_coordinate_dependence q := fun j => evalMap6 (X (σ j) - C (g (σ j)))
+  let t : Fin n → localRingSubalgebra q := fun j => evalMap6 (X (σ j) - C (g (σ j)))
   let z : Fin n → K := fun j => (t j : K)
-  have hKerSpan : ∀ r : compare_of_coordinate_dependence q, evalHom r = 0 ↔ r ∈ Ideal.span (Set.range t) := by
+  have hKerSpan : ∀ r : localRingSubalgebra q, evalHom r = 0 ↔ r ∈ Ideal.span (Set.range t) := by
     intro r
     constructor
     · intro h0
@@ -199,11 +199,11 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
         rw [SetLike.mem_coe, h3]
         exact Ideal.mul_mem_left _ _
           (Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩))
-      have h2 : r * algebraMap _ (compare_of_coordinate_dependence q) s = evalMap6 P := Subtype.ext (by
+      have h2 : r * algebraMap _ (localRingSubalgebra q) s = evalMap6 P := Subtype.ext (by
         rw [hEvalMapCoe, ← coordMap_apply, hP]
         change (r : K) * s = s * r
         ring)
-      obtain ⟨w, hw⟩ := (IsLocalization.map_units (compare_of_coordinate_dependence q)
+      obtain ⟨w, hw⟩ := (IsLocalization.map_units (localRingSubalgebra q)
         (⟨s, hs⟩ : q.asIdeal.primeCompl)).exists_right_inv
       have h3 : r = evalMap6 P * w := by rw [← h2, mul_assoc, hw, mul_one]
       rw [h3]
@@ -215,7 +215,7 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
         rw [SetLike.mem_coe, RingHom.mem_ker]
         simp [t, hEvalMapComp]
       exact hle h
-  have hMemIff : ∀ r : compare_of_coordinate_dependence q, (r : K) ∈ localMaximalIdeal V b q ↔ evalHom r = 0 := by
+  have hMemIff : ∀ r : localRingSubalgebra q, (r : K) ∈ localMaximalIdeal V b q ↔ evalHom r = 0 := by
     intro r
     constructor
     · rintro ⟨s, a, hs, ha, h⟩
@@ -226,17 +226,17 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
       obtain ⟨s, hs, hsr⟩ := mem_localization_iff_mem_local_ring.1 r.2
       refine ⟨s, ⟨_, hsr⟩, hs, (mem_pointPrime_iff hcp _).2 ?_, rfl⟩
       rw [← hmul r s ⟨_, hsr⟩ rfl, h0, zero_mul]
-  have hEqIdeal : span_bounded_elements_eq_top (V.localRing2 b q) z = localMaximalIdeal V b q := by
+  have hEqIdeal : spanOver (V.localRing2 b q) z = localMaximalIdeal V b q := by
     ext w
     constructor
     · rintro ⟨c, hc, rfl⟩
-      let cr : Fin n → compare_of_coordinate_dependence q := fun i => ⟨c i, mem_localization_iff_mem_local_ring.2 (hc i)⟩
-      have h1 : (∑ i, c i * z i) = ((∑ i, cr i * t i : compare_of_coordinate_dependence q) : K) := by
+      let cr : Fin n → localRingSubalgebra q := fun i => ⟨c i, mem_localization_iff_mem_local_ring.2 (hc i)⟩
+      have h1 : (∑ i, c i * z i) = ((∑ i, cr i * t i : localRingSubalgebra q) : K) := by
         simp [cr, z]
       rw [h1, hMemIff]
       exact (hKerSpan _).2 (Ideal.mem_span_range_iff_exists_fun.2 ⟨cr, rfl⟩)
     · intro hw
-      have hwMem : w ∈ compare_of_coordinate_dependence q := localIdeal_subset_localRing q hw
+      have hwMem : w ∈ localRingSubalgebra q := localIdeal_subset_localRing q hw
       obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.1
         ((hKerSpan ⟨w, hwMem⟩).1 ((hMemIff ⟨w, hwMem⟩).1 hw))
       refine ⟨fun i => c i, fun i => (c i).2, ?_⟩
@@ -246,7 +246,7 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
   have hmax : q.asIdeal.IsMaximal :=
     RingHom.ker_isMaximal_of_surjective (chartEvalAlgHom2 hcp) fun a => ⟨algebraMap L _ a, by simp⟩
   obtain ⟨D, hDSpec, hpres⟩ := hCoordinates2 L K V n b q z hn hmax hEqIdeal
-  let derivFamily : Fin n → Derivation L (compare_of_coordinate_dependence q) (compare_of_coordinate_dependence q) := fun i => Derivation.mk'
+  let derivFamily : Fin n → Derivation L (localRingSubalgebra q) (localRingSubalgebra q) := fun i => Derivation.mk'
     { toFun := fun r => ⟨D i r, mem_localization_iff_mem_local_ring.2 (hpres q le_rfl i r (mem_localization_iff_mem_local_ring.1 r.2))⟩
       map_add' := fun r s => Subtype.ext (by simp)
       map_smul' := fun c r => Subtype.ext (by simp) }
@@ -254,17 +254,17 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
   have hDerivBasis : ∀ a i, derivFamily a (t i) = if a = i then 1 else 0 := by
     intro a i
     apply Subtype.ext
-    change D a (z i) = ((if a = i then (1 : compare_of_coordinate_dependence q) else 0 : compare_of_coordinate_dependence q) : K)
+    change D a (z i) = ((if a = i then (1 : localRingSubalgebra q) else 0 : localRingSubalgebra q) : K)
     rw [hDSpec.1 a i]
     split_ifs <;> rfl
   have hNoetherian : IsNoetherianRing (V.chart2 b) := by
     classical
     exact isNoetherianRing_of_fg (R := L) ⟨Finset.univ.image f, by
       rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]; rfl⟩
-  have : IsNoetherianRing (compare_of_coordinate_dependence q) :=
-    IsLocalization.isNoetherianRing q.asIdeal.primeCompl (compare_of_coordinate_dependence q) hNoetherian
-  obtain ⟨-, hK⟩ := hRegularPlace n L (compare_of_coordinate_dependence q) evalHom t derivFamily hunit hKerSpan hDerivBasis
-  have : IsFractionRing (compare_of_coordinate_dependence q) K := IsFractionRing.of_field (R := compare_of_coordinate_dependence q) (K := K) fun w => by
+  have : IsNoetherianRing (localRingSubalgebra q) :=
+    IsLocalization.isNoetherianRing q.asIdeal.primeCompl (localRingSubalgebra q) hNoetherian
+  obtain ⟨-, hK⟩ := hRegularPlace n L (localRingSubalgebra q) evalHom t derivFamily hunit hKerSpan hDerivBasis
+  have : IsFractionRing (localRingSubalgebra q) K := IsFractionRing.of_field (R := localRingSubalgebra q) (K := K) fun w => by
     obtain ⟨a, s, ha, hs, -, rfl⟩ := exists_eq_div_of_mem_chart V b w
     exact ⟨⟨a, chart_le_local_ring q ha⟩, ⟨s, chart_le_local_ring q hs⟩, rfl⟩
   obtain ⟨A, φ, hPhiSpec, hHeightSpec⟩ := hK K
@@ -293,7 +293,7 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
     exact congrArg Subtype.val hInvMul
   have hfH : aeval f H ≠ 0 := left_ne_zero_of_mul_eq_one hv'
   have hvEq : (v : K) = (aeval f H)⁻¹ := eq_inv_of_mul_eq_one_right hv'
-  have hr : ((evalMap6 G * v : compare_of_coordinate_dependence q) : K) = aeval V.x G / aeval V.x H := by
+  have hr : ((evalMap6 G * v : localRingSubalgebra q) : K) = aeval V.x G / aeval V.x H := by
     rw [Subalgebra.coe_mul, hEvalMapCoe, hvEq, hXG, hXH]
     field_simp [pow_ne_zero e hxb]
   have hMulInv : evalHom (evalMap6 H) * evalHom v = 1 := by rw [← map_mul, hInvMul, map_one]

@@ -38,7 +38,7 @@ lemma height_eq_one_or_valuation (b : ι → K) (O : ValuationSubring K) : ht b 
     exact Or.inr ⟨j, (max_eq_right h.le).trans hj⟩
 
 lemma regular_iff_valuation_jacobian {n : ℕ} (D : Fin n → Derivation k K K) (m : ℕ) (g : K) :
-    Regular2 D m g ↔ ∀ O, RelativeDerivation k O → ∃ u : Fin n → K, (∀ i, u i ∈ O) ∧ O.valuation g ≤ O.valuation (map_log_jacobian_det D u) ^ m := by
+    Regular2 D m g ↔ ∀ O, IsDiscreteValuationRingOver k O → ∃ u : Fin n → K, (∀ i, u i ∈ O) ∧ O.valuation g ≤ O.valuation (map_log_jacobian_det D u) ^ m := by
   refine forall_congr' fun O => ⟨fun h hO => ?_, fun h h1 h2 => ?_⟩
   · obtain ⟨a, u, hg⟩ := h hO.1 hO.2
     refine ⟨fun i => u i, fun i => (u i).2, ?_⟩
@@ -68,7 +68,7 @@ lemma regular_and_mul_iff_tagged {n : ℕ} (D : Fin n → Derivation k K K) (z :
     exact mul_le_mul' (valuation_le_inv_height z O i) le_rfl
 
 lemma exists_scalar_taggedIndex_transfer [CharZero k] (hS : jacobianBoundUnderEmbedding) {z : σ → K} {D : σ → Derivation k K K} {y : τ → K} {D' : τ → Derivation k K K}
-    (hD : hFLe3 z D) (hD' : hFLe3 y D') : ∃ φ ≠ (0 : K), ∀ m w g, TaggedIndex D m w g → TaggedIndex D' m w (φ ^ m * g) := by
+    (hD : TranscendenceBasisWithDualDerivations z D) (hD' : TranscendenceBasisWithDualDerivations y D') : ∃ φ ≠ (0 : K), ∀ m w g, TaggedIndex D m w g → TaggedIndex D' m w (φ ^ m * g) := by
   obtain ⟨φ, h0, h⟩ := hS k k K K (AlgHom.id k K) σ τ z D y D' hD hD' ⟨fun x =>
     isAlgebraic_algebraMap (⟨x, subset_adjoin k _ ⟨x, rfl⟩⟩ : adjoin k (range (AlgHom.id k K)))⟩
   refine ⟨φ, h0, fun m w g hg O hO => ?_⟩
@@ -95,13 +95,13 @@ theorem hundred_le_lam (hS : UniformBounds2.jacobianBoundUnderEmbedding) (hL : U
   intro k K _ _ _ _ hfg σ _ _ z D hD ι _ x
   constructor
   · rintro ⟨-, n, y, D', m, g, tb, du, hm, hg, hr⟩
-    have hD' : hFLe3 y D' := ⟨hfg, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
+    have hD' : TranscendenceBasisWithDualDerivations y D' := ⟨hfg, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
     obtain ⟨φ, h0, h⟩ := exists_scalar_taggedIndex_transfer hS hD' hD
     exact level2 hL y x (fun i => tb.isAlgebraic_field.isAlgebraic _) hm (mul_ne_zero (pow_ne_zero m h0) hg)
       (h m _ g ((regular_and_mul_iff_tagged D' y m g).1 hr))
   · intro ha m hm g hg hG
     obtain ⟨n, ⟨e⟩⟩ : ∃ n, Nonempty (Fin n ≃ σ) := ⟨_, ⟨(Fintype.equivFin σ).symm⟩⟩
-    have hD' : hFLe3 (z ∘ e) (D ∘ e) := ⟨hfg, (isTranscendenceBasis_equiv e).2 hD.tb, fun a b => by
+    have hD' : TranscendenceBasisWithDualDerivations (z ∘ e) (D ∘ e) := ⟨hfg, (isTranscendenceBasis_equiv e).2 hD.tb, fun a b => by
       simp only [Function.comp_apply, hD.dual, e.injective.eq_iff]⟩
     obtain ⟨φ, h0, h⟩ := exists_scalar_taggedIndex_transfer hS hD hD'
     obtain ⟨m', hm', g', hg', hG'⟩ := level2 hL x (z ∘ e) (fun i => ha.isAlgebraic _) hm

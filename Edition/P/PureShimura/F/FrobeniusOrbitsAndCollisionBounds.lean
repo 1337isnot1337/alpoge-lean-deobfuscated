@@ -11,23 +11,23 @@ noncomputable section
 namespace PureShimura2.LatticeModel.B
 open Matrix Datum2 K
 open Transfer4 (logT queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open Siegel2 (Orthogonal2)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
+open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {p N : ℕ} {a b t t' κ γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)} [Fact p.Prime] {C : D.ThetaFamilyData}
 
 structure HeckeAxioms (e : Environment D C p) : Prop where
   h3 : 3 < p
   refl : ∀ {P : CoordinateFamily e}, P.withinBounds → IntegralChangeOfBasis P P
   pt : ∀ {P : CoordinateFamily e}, P.withinBounds → ∃ E c x, FieldInequalityAt (⟨P.y, P.a, E⟩ : CoordinateFamily e) c x 1
-  free : ∀ {P : CoordinateFamily e}, P.withinBounds → ∀ k ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis P (P.height_properties_of_number_field_eq k) → k = 1
+  free : ∀ {P : CoordinateFamily e}, P.withinBounds → ∀ k ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis P (P.rightMulA k) → k = 1
   symm : ∀ {P Q : CoordinateFamily e}, IntegralChangeOfBasis P Q → IntegralChangeOfBasis Q P
   trans : ∀ {P Q T : CoordinateFamily e}, IntegralChangeOfBasis P Q → IntegralChangeOfBasis Q T → IntegralChangeOfBasis P T
-  hk : ∀ {P Q : CoordinateFamily e} {η}, η ∈ LinearGroup D p → IntegralChangeOfBasis P Q → IntegralChangeOfBasis (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η)
+  hk : ∀ {P Q : CoordinateFamily e} {η}, η ∈ LinearGroup D p → IntegralChangeOfBasis P Q → IntegralChangeOfBasis (P.rightMulA η) (Q.rightMulA η)
   controlled_approx_of_same_point : ∀ {P : CoordinateFamily e} {c x h}, FieldInequalityAt P c x h → ∀ x', (∀ f, e.v.ν (x' f - x f).1 < 1) → ∀ h', ∃ Q, IntegralChangeOfBasis P Q ∧ FieldInequalityAt Q c x' h'
   powAct : ∀ {P : CoordinateFamily e} {c x h}, FieldInequalityAt P c x h → ∃ P', HasBoundedDuplicationModel e.v.σ P P'
   changeBasisDup : ∀ {P P' Q Q' : CoordinateFamily e}, HasBoundedDuplicationModel e.v.σ P P' → HasBoundedDuplicationModel e.v.σ Q Q' → IntegralChangeOfBasis P Q → IntegralChangeOfBasis P' Q'
 variable {e : Environment D C p} {P Q P' Q' : CoordinateFamily e}
-def partitionValue (P : CoordinateFamily e) (γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : Prop := ∀ P', Frame2 P P' → IntegralChangeOfBasis P' (P.height_properties_of_number_field_eq γ)
+def partitionValue (P : CoordinateFamily e) (γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : Prop := ∀ P', Frame2 P P' → IntegralChangeOfBasis P' (P.rightMulA γ)
 theorem rel_refl2 : IsogenyRelated P P := isogenyRelated_of_eq rfl rfl
 namespace HeckeAxioms
 variable (k : HeckeAxioms e)
@@ -43,7 +43,7 @@ theorem rel_of_frame_images (r : IntegralChangeOfBasis P Q) (h : Frame2 P P') (h
   obtain ⟨_, _, hScaledNLe, hTagCapacity, hIndexCardLe⟩ := l _ _ (withinBounds_of_rel (k.symm r)) h'
   exact of_eqv a3 hIndexCardLe (k.changeBasisDup a2 hTagCapacity (of_eqv a1 hScaledNLe r))
 
-theorem exists_level3_rel_of_chartClose (u : P.a ∈ levelCongruenceSet D p 3) (v : Q.a ∈ levelCongruenceSet D p 3) (s : normProduct.SubFamily e.w C 3 0 P.y Q.y) : ∃ κ ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis P (Q.height_properties_of_number_field_eq κ) := by
+theorem exists_level3_rel_of_chartClose (u : P.a ∈ levelCongruenceSet D p 3) (v : Q.a ∈ levelCongruenceSet D p 3) (s : normProduct.SubFamily e.w C 3 0 P.y Q.y) : ∃ κ ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis P (Q.rightMulA κ) := by
   have o : normProduct.inSomeLocalChart e.w C P.y := s.imp fun _ h => h.1
   obtain ⟨c, m, x, E, on⟩ : ∃ c ∈ e.𝒜 3, ∃ x E, c.On2 x P.y E := e.approxData.cover 1 _ (Nat.coprime_one_left p) o
   obtain ⟨x', ⟨E', hEMem⟩, d⟩ := ((c.additional_joint_input_proof x _ E on _).1 s).exists
@@ -52,12 +52,12 @@ theorem exists_level3_rel_of_chartClose (u : P.a ∈ levelCongruenceSet D p 3) (
     (Matrix.one_mul E).symm⟩ x' (fun f => (valuation_lt_one_iff7 e.toLoc _).2 ((Valuation.map_sub_swap _ _ _).trans_lt (d f))) 1
   obtain ⟨δ, g, e1, -⟩ := ((c.fr x' _ E' hEMem).2.2 _ _).1 theta_structure_properties
   have w := levelSet_mul_mem (levelSet_three_of_mem_closure k.h3 (mem_closure_of_mem_level3 g)) v
-  refine ⟨_, levelSet_mul_mem (levelSet_inv_mem k.h3 w) complement_mul_add, of_eqv (P' := ⟨P.y, P.a, E⟩) (isogenyRelated_of_eq rfl rfl) ((isogenyRelated_of_congruence (P := Q.height_properties_of_number_field_eq _) g e1 ?_).trans (eq' cartanForm_map_one).symm) r⟩
+  refine ⟨_, levelSet_mul_mem (levelSet_inv_mem k.h3 w) complement_mul_add, of_eqv (P' := ⟨P.y, P.a, E⟩) (isogenyRelated_of_eq rfl rfl) ((isogenyRelated_of_congruence (P := Q.rightMulA _) g e1 ?_).trans (eq' cartanForm_map_one).symm) r⟩
   show _ = _ * (_ * _)
   rw [← mul_assoc, ← mul_assoc, gen_mul_inv k.h3 w.1, one_mul]
 
 theorem exists_twisted_point (o : P.withinBounds) (u : P.a ∈ levelCongruenceSet D p 3) (g : γ ∈ LinearGroup D p) (z : partitionValue P γ) (j : ℕ) : ∃ Q : CoordinateFamily e, Q.a ∈ levelCongruenceSet D p 3 ∧
-    IntegralChangeOfBasis Q (P.height_properties_of_number_field_eq (γ ^ j)) ∧ Orthogonal2 (fun i => (e.v.σ ^ j) (C.θ 3 P.y i)) (C.θ 3 Q.y) := by
+    IntegralChangeOfBasis Q (P.rightMulA (γ ^ j)) ∧ NonzeroScalarProportional (fun i => (e.v.σ ^ j) (C.θ 3 P.y i)) (C.θ 3 Q.y) := by
   induction j with
   | zero => exact ⟨P, u, by rw [pow_zero, act_one8]; exact k.refl o, 1, one_ne_zero, (one_smul _ _).symm⟩
   | succ j ih =>
@@ -78,12 +78,12 @@ theorem exists_chart_residue_fixed (o : P.withinBounds) (u : P.a ∈ levelCongru
   refine ⟨i, fun j => ⟨_, ch.2.2.1 j⟩, ch, fun j => ⟨rfl, ?_⟩⟩
   obtain ⟨m, r⟩ := residue_frobenius_pow e.toLoc ⟨_, ch.2.2.1 j⟩ f
   have := h j
-  rw [ratio_const_of_sq_eq c, ← map_div₀] at this
+  rw [coord_ratio_eq c, ← map_div₀] at this
   exact r.symm.trans ((residue_eq_iff2 _ _).2 this)
 
 theorem mul_eq_smul_one_of_reverse (u : t ∈ LinearGroup D p) (u' : t' ∈ LinearGroup D p) (h : hasDenominatorBound N t) (h' : hasDenominatorBound N t')
-    (c : congruentModAwayFromP (3 * N ^ 2) ((N : HasBoundedProjectiveCoords p) • t') ((N : HasBoundedProjectiveCoords p) • t)) (v : κ ∈ levelCongruenceSet D p (3 * N ^ 2)) (r : IntegralChangeOfBasis (P.height_properties_of_number_field_eq κ) Q)
-    (a : IntegralChangeOfBasis P' (P.height_properties_of_number_field_eq t)) (b : IntegralChangeOfBasis Q' (Q.height_properties_of_number_field_eq t')) (r' : IntegralChangeOfBasis (P'.height_properties_of_number_field_eq κ) Q') : t * κ = κ * t' := by
+    (c : congruentModAwayFromP (3 * N ^ 2) ((N : HasBoundedProjectiveCoords p) • t') ((N : HasBoundedProjectiveCoords p) • t)) (v : κ ∈ levelCongruenceSet D p (3 * N ^ 2)) (r : IntegralChangeOfBasis (P.rightMulA κ) Q)
+    (a : IntegralChangeOfBasis P' (P.rightMulA t)) (b : IntegralChangeOfBasis Q' (Q.rightMulA t')) (r' : IntegralChangeOfBasis (P'.rightMulA κ) Q') : t * κ = κ * t' := by
   have g := gen_mul_mem u v.1
   have := k.hk (gen_mul_inv_and_inv_mem k.h3 g).2 (k.trans (k.trans (k.trans (k.symm (k.hk v.1 a)) r') b) (k.symm (k.hk u' r)))
   rw [act_act, act_act, act_act, act_act, ← mul_assoc, gen_mul_inv k.h3 g, act_one8] at this
@@ -95,12 +95,12 @@ theorem mul_eq_smul_one_of_reverse (u : t ∈ LinearGroup D p) (u' : t' ∈ Line
 theorem commute_conj (u : a ∈ LinearGroup D p) (v : b ∈ LinearGroup D p) (h : a⁻¹ * t * a * κ = κ * (b⁻¹ * t * b)) : a * κ * b⁻¹ * t = t * (a * κ * b⁻¹) := by
   linear_combination (norm := noncomm_ring) gen_mul_inv k.h3 u * t * a * κ * b⁻¹ - a * h * b⁻¹ - a * κ * b⁻¹ * t * gen_mul_inv k.h3 v
 
-theorem norm (g : a ∈ LinearGroup D p) (g' : t ∈ LinearGroup D p) (z : slashAction2 P γ) (r : IntegralChangeOfBasis P (P.height_properties_of_number_field_eq t)) : ∃ Q : CoordinateFamily e, IsogenyRelated (P.height_properties_of_number_field_eq a) Q ∧ Q.withinBounds ∧
-    Q.a ∈ levelCongruenceSet D p 3 ∧ partitionValue Q (a⁻¹ * γ * a) ∧ IntegralChangeOfBasis Q (Q.height_properties_of_number_field_eq (a⁻¹ * t * a)) := by
-  have o : (P.height_properties_of_number_field_eq a).withinBounds := ⟨(withinBounds_of_rel r).1, gen_mul_mem (withinBounds_of_rel r).2 g⟩
+theorem norm (g : a ∈ LinearGroup D p) (g' : t ∈ LinearGroup D p) (z : slashAction2 P γ) (r : IntegralChangeOfBasis P (P.rightMulA t)) : ∃ Q : CoordinateFamily e, IsogenyRelated (P.rightMulA a) Q ∧ Q.withinBounds ∧
+    Q.a ∈ levelCongruenceSet D p 3 ∧ partitionValue Q (a⁻¹ * γ * a) ∧ IntegralChangeOfBasis Q (Q.rightMulA (a⁻¹ * t * a)) := by
+  have o : (P.rightMulA a).withinBounds := ⟨(withinBounds_of_rel r).1, gen_mul_mem (withinBounds_of_rel r).2 g⟩
   obtain ⟨E, _, _, -, -, Q, q, u, -⟩ := k.pt o
-  replace q : IsogenyRelated (P.height_properties_of_number_field_eq a) Q := (eq' q :)
-  have s : ∀ x, (P.height_properties_of_number_field_eq x).height_properties_of_number_field_eq a = (P.height_properties_of_number_field_eq a).height_properties_of_number_field_eq (a⁻¹ * x * a) := fun x => by
+  replace q : IsogenyRelated (P.rightMulA a) Q := (eq' q :)
+  have s : ∀ x, (P.rightMulA x).rightMulA a = (P.rightMulA a).rightMulA (a⁻¹ * x * a) := fun x => by
     rw [act_act, act_act, ← mul_assoc, ← mul_assoc, gen_mul_inv k.h3 g, one_mul]
   obtain ⟨-, y, v, v', E', m, l, z⟩ := z
   replace z := k.hk g z
@@ -112,10 +112,10 @@ end HeckeAxioms
 
 variable (e) in
 def polyBounded (n₀ M N B : ℕ) : Prop := ∀ γ θ (ι : Type) (s : Finset ι) (P : ι → CoordinateFamily e) (a : ι → SquareMatrix D.n (HasBoundedProjectiveCoords p)),
-  logT p M → B < s.card → θ ∈ LinearGroup D p → (∀ i ∈ s, slashAction2 (P i) γ ∧ IntegralChangeOfBasis (P i) ((P i).height_properties_of_number_field_eq θ) ∧ a i ∈ LinearGroup D p ∧
+  logT p M → B < s.card → θ ∈ LinearGroup D p → (∀ i ∈ s, slashAction2 (P i) γ ∧ IntegralChangeOfBasis (P i) ((P i).rightMulA θ) ∧ a i ∈ LinearGroup D p ∧
     (∀ k, hasDenominatorBound n₀ ((a i)⁻¹ * γ ^ k * a i)) ∧ hasDenominatorBound N ((a i)⁻¹ * θ * a i)) → ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ∃ κ ∈ levelCongruenceSet D p M,
     let η := a i * κ * (a j)⁻¹
-    η ∈ e.hImageMem4 ∧ η * γ = γ * η ∧ η * θ = θ * η ∧ IntegralChangeOfBasis ((P i).height_properties_of_number_field_eq η) (P j)
+    η ∈ e.hImageMem4 ∧ η * γ = γ * η ∧ η * θ = θ * η ∧ IntegralChangeOfBasis ((P i).rightMulA η) (P j)
 variable (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : UnipotentGeneratedTorusAction) (hkLe3 : Wiring2) (model_bound_of_growth_and_coordinates : PeriodCoordinatesSatisfyDomain) (red : AdaptedPolynomialBasis) (galoisConjugation_of_inputs : galoisConjugationProperties)
 include hAlgebra2 coordStepRel_spec hkLe3 model_bound_of_growth_and_coordinates red galoisConjugation_of_inputs
 theorem exists_collisionBound_poly (D : Datum2) (C : D.ThetaFamilyData) (g : DominatesLogIterates D C) (s : Top.IsVariableOrZero D) : ∃ (c : ℕ) (F : ℕ → ℕ), ∀ (p : ℕ) [Fact p.Prime] (e : Environment D C p),
@@ -153,7 +153,7 @@ theorem exists_collisionBound_poly (D : Datum2) (C : D.ThetaFamilyData) (g : Dom
     exact ⟨_, (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans_eq
       (FiniteField.X_pow_card_pow_sub_X_natDegree_eq _ hFNeZero (by omega))), fun z e => Multiset.mem_toFinset.2
       ((Polynomial.mem_roots (FiniteField.X_pow_card_pow_sub_X_ne_zero _ hFNeZero (by omega))).2 (by simp [e]))⟩
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : S → Fin (C.r 3) × (Fin (C.r 3) → R), ∀ i j, Φ i = Φ j → ∃ κ ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis (Q i) ((Q j).height_properties_of_number_field_eq κ) :=
+  obtain ⟨Φ, hΦ⟩ : ∃ Φ : S → Fin (C.r 3) × (Fin (C.r 3) → R), ∀ i j, Φ i = Φ j → ∃ κ ∈ levelCongruenceSet D p 3, IntegralChangeOfBasis (Q i) ((Q j).rightMulA κ) :=
     ⟨fun i => (x0 i, fun j => ⟨_, hFixedMemR _ (cubic_constant_bound_le_n i j)⟩), fun i j c => k.exists_level3_rel_of_chartClose (theta_structure_properties i) (theta_structure_properties j) ((e.exists_iterated_contraction.red _ _).2 (by
       obtain ⟨c, c'⟩ := Prod.ext_iff.1 c
       have y := fun l => (residue_eq_iff2 _ _).1 (congrArg Subtype.val (congrFun c' l))

@@ -8,7 +8,7 @@ import P.Arithmetic.D.DegreeTransferReductionStatementsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.PrimePowerCombinationBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem nondegenerate_component {q : ℕ} [NeZero q] {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod q}
     (h : PrimeCoordinates.Uniform2 (fun ω α => E α ω)) (β : σ) : PrimeCoordinates.Uniform2 (E β) :=
@@ -68,7 +68,7 @@ theorem dist_zeta_le_sum (hz : PrimePowerCombinationLaws ζ κ κ₁ l) {σ : Ty
         · simp [h, hβ]
         · simp [h]
       rw [hInsertIndicatorEq, hz.add E _ _ hE, hz.add E' _ _ hRenamed, Finset.sum_insert hβ]
-      exact (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add (dist_zeta_single_coordinate_le hz E E' a β hE hRenamed) ih)
+      exact (dist_box_le_add_dist _ _ _ _).trans (add_le_add (dist_zeta_single_coordinate_le hz E E' a β hE hRenamed) ih)
   simpa using hsplit Finset.univ
 
 end
@@ -95,8 +95,8 @@ theorem combination_bound_of_extension : CombinationBoundsReduction := by
       ≤ ∑ α, 4 * (S.lam * ∑ j, a (α, j)) * √(Real.binEntropy (p + p') + (p + p') * (n * S.logP2)) := by
         gcongr with α
         exact hH α
-    _ = (∑ x, (a x : ℝ)) * S.conditionalEntropy_le_error_bound (p + p') := by
-        rw [FrobeniusData.conditionalEntropy_le_error_bound, Fintype.sum_prod_type, Finset.sum_mul]
+    _ = (∑ x, (a x : ℝ)) * S.entropyErrorBound (p + p') := by
+        rw [PrimePowerApproximationData.entropyErrorBound, Fintype.sum_prod_type, Finset.sum_mul]
         refine Finset.sum_congr rfl fun α _ => ?_
         push_cast
         ring

@@ -117,7 +117,7 @@ def thetaVar : SpanSystemVars γ σ s r n := .inr (.inl (.inr (.inr (.inr ()))))
 def directionPoly : Fin (card σ) ⊕ Fin s → γ ⊕ Fin s → MvPolynomial (SpanSystemVars γ σ s r n ⊕ Fin s) ℤ :=
   Sum.elim (fun b => Sum.elim (fun k => X (.inl (.inr (.inl (.inl (b, k)))))) 0) fun j => Sum.elim 0 (Pi.single j 1)
 
-def int_matrix_ext_of_mod_mul_vec [Fintype γ] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (i : σ) (p : Fin (card σ) ⊕ Fin s) :
+def logDerivNumeratorPoly [Fintype γ] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (i : σ) (p : Fin (card σ) ⊕ Fin s) :
     MvPolynomial (SpanSystemVars γ σ s r n) ℤ :=
   subst paramVar thetaVar (liftedLogDerivNumerator 𝒮 Sum.inl (directionPoly p) (.inl i))
 
@@ -129,7 +129,7 @@ def eqns [Fintype γ] [DecidableEq σ] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin 
     Unit ⊕ Unit ⊕ (σ × σ) → MvPolynomial (SpanSystemVars γ σ s r n) ℤ
   | .inl _ => subst paramVar thetaVar (SumLift.lift Sum.inl 𝒮.W)
   | .inr (.inl _) => X (.inr (.inr (.inl ()))) * regularityGuard 𝒮 - 1
-  | .inr (.inr (i, i')) => (∑ p, int_matrix_ext_of_mod_mul_vec 𝒮 i p * X (.inr (.inr (.inr (p, i'))))) - if i = i' then 1 else 0
+  | .inr (.inr (i, i')) => (∑ p, logDerivNumeratorPoly 𝒮 i p * X (.inr (.inr (.inr (p, i'))))) - if i = i' then 1 else 0
 
 variable {S : Type} [Field S] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → S) (u : IntegralVars γ σ s r n → S)
   (w : SpanWitnessVars σ s → S)
@@ -154,12 +154,12 @@ theorem aeval_guardPoly : aeval (Sum.elim c (Sum.elim u w)) (regularityGuard �
 theorem aeval_matrixEntry [Fintype γ] (i : σ) (p : Fin (card σ) ⊕ Fin s)
     (hW : evalCoeffPoly c (basePointCoords u) (rootValue u) (Polynomial.derivative 𝒮.W) ≠ 0)
     (hA : evalCoeffPoly c (basePointCoords u) (rootValue u) (𝒮.A (.inl i)) ≠ 0) (hB : evalCoeffPoly c (basePointCoords u) (rootValue u) 𝒮.B ≠ 0) :
-    aeval (Sum.elim c (Sum.elim u w)) (int_matrix_ext_of_mod_mul_vec 𝒮 i p) =
+    aeval (Sum.elim c (Sum.elim u w)) (logDerivNumeratorPoly 𝒮 i p) =
       evalCoeffPoly c (basePointCoords u) (rootValue u) (Polynomial.derivative 𝒮.W) *
         evalCoeffPoly c (basePointCoords u) (rootValue u) (𝒮.A (.inl i)) * evalCoeffPoly c (basePointCoords u) (rootValue u) 𝒮.B *
           directionMatrixEntry 𝒮 c (basePointCoords u) (rootValue u) (directionVectors u) p (.inl i) := by
   have h := eval_log_deriv_numerator 𝒮 Sum.inl (Sum.elim c (Sum.elim u w)) (basePointCoords u) (rootValue u) (directionPoly p) (.inl i) hW hA hB
-  rw [int_matrix_ext_of_mod_mul_vec, aeval_subst_eq_eval_coeff_poly, elim_comp_paramVar, elim_rootVariable, h, mul_comm]
+  rw [logDerivNumeratorPoly, aeval_subst_eq_eval_coeff_poly, elim_comp_paramVar, elim_rootVariable, h, mul_comm]
   congr 1
   rcases p with b | j
   · simp only [directionMatrixEntry, Sum.elim_inl]
@@ -276,7 +276,7 @@ theorem bounded_guardPoly (hW : Sized2 g g 𝒮.W) (hB : Sized2 g g 𝒮.B) (hA 
   exact bounded_mul44 (bounded_subst_lift_of_sized hW) this
 
 theorem bounded_matrixEntry (hγ : card γ ≤ g) (hW : Sized2 g g 𝒮.W) (hB : Sized2 g g 𝒮.B) (hA : ∀ l, Sized2 g g (𝒮.A l))
-    (i : σ) (p : Fin (card σ) ⊕ Fin s) : Bounded2 (16 * g + s + 21) (int_matrix_ext_of_mod_mul_vec (n := n) 𝒮 i p) := by
+    (i : σ) (p : Fin (card σ) ⊕ Fin s) : Bounded2 (16 * g + s + 21) (logDerivNumeratorPoly (n := n) 𝒮 i p) := by
   have mono : ∀ {f : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)}, Sized2 g g f → Sized2 (g + 1) (g + 1) f :=
     fun hf => ⟨hf.1.trans (by omega), fun k => polynomial_bound_mono (by omega) (hf.2 k)⟩
   have h := bounded_subst_of_sized (paramVar (σ := σ) (r := r) (n := n)) thetaVar

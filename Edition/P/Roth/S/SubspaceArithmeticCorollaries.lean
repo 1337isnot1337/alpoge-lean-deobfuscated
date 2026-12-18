@@ -1,5 +1,7 @@
 /- Reading edition
-Specializes the subspace estimates and supplies a bound for the log absolute discriminant
+Specializes the subspace estimates to counting, simultaneous approximation and root
+approximation bounds, and derives unit equation, zero-sum radical, recurrence and
+exponential zero corollaries. It also supplies a bound for the log absolute discriminant
 in terms of the height of a generating tuple. Its coefficient 2d³ depends only on field
 degree d.
 -/
@@ -41,25 +43,25 @@ theorem derived_subspace_bound_computable : ComputableRootApproximationBounds :=
     computable_polynomial_bound exists_computable_galois_bound
 
 theorem first_corollary_explicit : UnitEquationHeightBounds (unitEquationBoundConstant (kappa40_2 specializedKappa39)) :=
-  unit_equation_bound_of_subspace explicit_zero_sum_bound unit_equation_height_bounds form_height_le_of_mul_eq_one
+  unit_equation_bound_of_subspace explicit_zero_sum_bound unit_equation_height_radical_reduction form_height_le_of_mul_eq_one
 theorem first_corollary_exists : UnitEquationBoundExistence :=
-  exists_unit_equation_bound explicit_zero_sum_bound unit_equation_height_bounds form_height_le_of_mul_eq_one
+  exists_unit_equation_bound explicit_zero_sum_bound unit_equation_height_radical_reduction form_height_le_of_mul_eq_one
 theorem first_corollary_computable : ComputableUnitEquationHeightBounds :=
-  computable_unit_equation_bound exists_computable_zero_sum_bound unit_equation_height_bounds form_height_le_of_mul_eq_one
+  computable_unit_equation_bound exists_computable_zero_sum_bound unit_equation_height_radical_reduction form_height_le_of_mul_eq_one
 
 theorem dependent_int_bound_explicit : ZeroSumRadicalBounds (integerRadicalBoundConstant (kappa40_2 specializedKappa39)) :=
-  abc_bound_of_subspace explicit_zero_sum_bound dependent_int_input
+  abc_bound_of_subspace explicit_zero_sum_bound primitive_integer_height_radical_bounds
     primitive_pair_input
 theorem dependent_int_bound_exists : ZeroSumRadicalBoundExistence :=
-  exists_abc_bound explicit_zero_sum_bound dependent_int_input
+  exists_abc_bound explicit_zero_sum_bound primitive_integer_height_radical_bounds
     primitive_pair_input
 theorem dependent_int_bound_computable : ComputableZeroSumRadicalBounds :=
-  computable_abc_bound2 exists_computable_zero_sum_bound dependent_int_input
+  computable_abc_bound2 exists_computable_zero_sum_bound primitive_integer_height_radical_bounds
     primitive_pair_input
 
 theorem radical_estimate_explicit (n t : ℕ) (hn : 2 ≤ n) :
     ArithmeticResults.NTermAbcBound (n + 1) ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) (Real.exp (kappa40_2 specializedKappa39 n 1 t)) :=
-  nterm_abc_of_subspace explicit_zero_sum_bound dependent_int_input
+  nterm_abc_of_subspace explicit_zero_sum_bound primitive_integer_height_radical_bounds
     primitive_pair_input n t hn
 
 theorem specialized_rec_bound_valid : ExponentialPolynomialZeroBounds (exponentialZeroBoundConstant
@@ -69,9 +71,9 @@ theorem rec_bound_exists : ExponentialZeroBoundExistence := exists_recurrence_bo
 theorem rec_bound_computable : ComputableExponentialZeroBounds := computable_recurrence_bound exists_computable_zero_sum_bound
 
 theorem aux_rec_bound_explicit : WeightedZeroSumHeightBounds (dimensionShiftedConstant (kappa40_2 specializedKappa39)) :=
-  binary_form_bound_of_subspace explicit_zero_sum_bound
-theorem aux_rec_bound_exists : WeightedZeroSumBoundExistence := exists_binary_form_bound explicit_zero_sum_bound
-theorem aux_rec_bound_computable : ComputableWeightedZeroSumBounds := computable_binary_form_bound exists_computable_zero_sum_bound
+  weighted_zero_sum_height_bound_of_subspace explicit_zero_sum_bound
+theorem aux_rec_bound_exists : WeightedZeroSumBoundExistence := exists_weighted_zero_sum_bound explicit_zero_sum_bound
+theorem aux_rec_bound_computable : ComputableWeightedZeroSumBounds := computable_weighted_zero_sum_bound exists_computable_zero_sum_bound
 
 theorem cube_bound_valid : GeneratorDiscriminantBounds cubicDegreeBound := generator_discr_bound_cube
 theorem cube_bound_exists : GeneratorDiscriminantBoundExistence := fun n d => ⟨_, generator_discr_bound_cube n d⟩

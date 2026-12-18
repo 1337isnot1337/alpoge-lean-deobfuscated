@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs ultraproducts carrying compatible group actions and lifts families of
-equivariant dimension maps and embeddings defined on ultrafilter-large sets.
+Constructs EquivariantUltraproduct, lifts 𝒰-large equivariant maps and embeddings
+to U.lim, and forms a ρ-twisted embedding when c n conjugates g to ρ g along 𝒰.
 -/
 
 module
@@ -36,7 +36,7 @@ theorem exists_equivariant_ultraproduct (𝒰 : Ultrafilter I) (O : I → Admiss
     fun i => (O i).a.comp (Subgroup.subtype ⊤)
   exact ⟨⟨Ω, a, U.mass2 one⟩, ⟨⟨U, fun g ι _ A => (ha g ι A _ (.of_forall fun _ => ⟨trivial, rfl⟩)).symm⟩⟩⟩
 
-theorem reduction_baseChange {α : I → Type*} [∀ i, Nonempty (α i)] (s : Set I) (f : ∀ i ∈ s, α i) :
+theorem exists_total_extension {α : I → Type*} [∀ i, Nonempty (α i)] (s : Set I) (f : ∀ i ∈ s, α i) :
     ∃ F : ∀ i, α i, ∀ i (hi : i ∈ s), F i = f i hi := by
   classical exact ⟨fun i => if hi : i ∈ s then f i hi else Classical.arbitrary _, fun i hi => dite_eq_left hi⟩
 
@@ -51,14 +51,14 @@ theorem equivariant_of_class_representatives {Q : AdmissibleData K G} {s : Set I
     (hΦ : ∀ A (T : ∀ i, (O i).M.Sub ι), (∀ i (hi : i ∈ s), T i = f i hi A) → Φ A = U.cls ι T) (g : G)
     (hf : ∀ i hi A, f i hi ((Q.a.hom g).app ι A) = ((O i).a.hom g).app ι (f i hi A)) (A : Q.M.Sub ι) :
     Φ ((Q.a.hom g).app ι A) = (P.a.hom g).app ι (Φ A) := by
-  obtain ⟨T, hT⟩ := reduction_baseChange (α := fun i => (O i).M.Sub ι) s fun i hi => f i hi A
+  obtain ⟨T, hT⟩ := exists_total_extension (α := fun i => (O i).M.Sub ι) s fun i hi => f i hi A
   rw [hΦ A T hT, U.act]
   exact hΦ _ _ fun i hi => by rw [hT i hi, hf]
 
 theorem exists_equivariant_dimension_map {Q : AdmissibleData K G} {s : Set I} (hs : s ∈ 𝒰) (d : ∀ i ∈ s,
     EquivariantDimensionMap Q.a (O i).a) :
     ∃ D : EquivariantDimensionMap Q.a P.a, ∀ (x : Q.M.F) (y : ∀ i, (O i).M.F), (∀ i (hi : i ∈ s), y i = (d i hi).toFiltration3 x) →
-      IsFlatAt 𝒰 y ∧ D.toFiltration3 x = U.lim y := by
+      UniformlyTruncatableAlong 𝒰 y ∧ D.toFiltration3 x = U.lim y := by
   obtain ⟨D, inducedMap, toFiltration3⟩ := U.toDimensionUltraproduct.exists_pushforward (fun i =>
       (O i).one) s hs fun i hi => (d i hi).toDimensionPreservingMap
   exact ⟨⟨D, fun g ι _ => U.equivariant_of_class_representatives (fun i hi => (d i hi).inducedMap ι) (D.inducedMap ι) (inducedMap ι) g
@@ -68,18 +68,18 @@ end EquivariantUltraproduct
 theorem lift_dimension_preserving_homs {M Ω : FiniteRankModel.{0} K} {N : I → FiniteRankModel.{0} K} (U :
     DimensionUltraproduct 𝒰 N Ω) (h : ∀ i, (N i).mass2 = 1) {s : Set I}
     (hs : s ∈ 𝒰) (φ : ∀ i ∈ s, M.toSubmoduleModel.Hom (N i).toSubmoduleModel)
-    (hφ : ∀ i hi ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := N i) ((φ i hi).app ι S) = FiniteRankModel.size2 S) :
-    ∃ (Φ : M.toSubmoduleModel.Hom Ω.toSubmoduleModel) (hΦ : ∀ ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M :=
-        Ω) (Φ.app ι S) = FiniteRankModel.size2 S),
+    (hφ : ∀ i hi ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.relativeDimension (M := N i) ((φ i hi).app ι S) = FiniteRankModel.relativeDimension S) :
+    ∃ (Φ : M.toSubmoduleModel.Hom Ω.toSubmoduleModel) (hΦ : ∀ ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.relativeDimension (M :=
+        Ω) (Φ.app ι S) = FiniteRankModel.relativeDimension S),
       (∀ ι [Fintype ι] (S : M.Sub ι) (T : ∀ i, (N i).Sub ι), (∀ i (hi : i ∈ s), T i = (φ i hi).app ι S) →
         Φ.app ι S = U.cls ι T) ∧
       ∀ (x : M.F) (y : ∀ i, (N i).F), (∀ i (hi : i ∈ s), y i = FiniteRankModel.mapFiltration (φ i hi) (hφ i hi Unit) x) →
-        IsFlatAt 𝒰 y ∧ FiniteRankModel.mapFiltration Φ (hΦ Unit) x = U.lim y := by
-  obtain ⟨Φ, hΦ⟩ := U.exists_complex_curve_evaluation h s hs φ hφ
+        UniformlyTruncatableAlong 𝒰 y ∧ FiniteRankModel.mapFiltration Φ (hΦ Unit) x = U.lim y := by
+  obtain ⟨Φ, hΦ⟩ := U.exists_pushforward_hom h s hs φ hφ
   refine ⟨Φ, fun ι _ S => (hΦ ι S).1, fun ι _ S => (hΦ ι S).2, fun x y e => ?_⟩
-  have hyFilter : IsFlatAt 𝒰 y := Filtration2.uniformlyApproximableAlong.of_eventually_const_measure (μ :=
-      x.extendedGroupLaw) (mem_of_superset hs fun i hi => by
-    rw [Set.mem_ofPred_eq, e i hi, FiniteRankModel.isoTransfer_preserves_total])
+  have hyFilter : UniformlyTruncatableAlong 𝒰 y := Filtration2.uniformlyApproximableAlong.of_eventually_const_measure (μ :=
+      x.marginalMeasure) (mem_of_superset hs fun i hi => by
+    rw [Set.mem_ofPred_eq, e i hi, FiniteRankModel.marginalMeasure_mapFiltration])
   refine ⟨hyFilter, Filtration2.ext (funext fun t => ?_)⟩
   rw [U.ultraproduct_step y hyFilter, Filtration2.left]
   exact biInf_congr fun r _ => (hΦ Unit (x.step r)).2 _ fun i hi => by rw [e i hi]; rfl
@@ -90,17 +90,17 @@ theorem EquivariantUltraproduct.exists_equivariant_embedding {O : I → Admissib
       (∀ ι [Fintype ι] (S : Q.M.Sub ι) (T : ∀ i, (O i).M.Sub ι), (∀ i (hi : i ∈ s), T i = (j i hi).hom.app ι S) →
         J.hom.app ι S = U.cls ι T) ∧
       ∀ (x : Q.M.F) (y : ∀ i, (O i).M.F), (∀ i (hi : i ∈ s), y i = (j i hi).toFiltration3 x) →
-        IsFlatAt 𝒰 y ∧ J.toFiltration3 x = U.lim y := by
+        UniformlyTruncatableAlong 𝒰 y ∧ J.toFiltration3 x = U.lim y := by
   obtain ⟨Φ, size2, app, toFiltration3⟩ := lift_dimension_preserving_homs U.toDimensionUltraproduct (fun i =>
       (O i).one) hs (fun i hi => (j i hi).hom)
     fun i hi => (j i hi).size2
   exact ⟨⟨Φ, size2, fun g ι _ => U.equivariant_of_class_representatives (fun i hi => (j i hi).hom.app ι) (Φ.app ι) (app ι) g
     fun i hi => (j i hi).hEquivariant g ι⟩, app, toFiltration3⟩
 
-theorem exists_flat_map_of_eventually_conjugate {O P : AdmissibleData K G} (U : EquivariantUltraproduct 𝒰 (fun _ =>
+theorem exists_equivariant_embedding_of_eventually_conjugate {O P : AdmissibleData K G} (U : EquivariantUltraproduct 𝒰 (fun _ =>
     O) P) (c : I → G) (ρ : G →* G)
     (hc : ∀ g, ∀ᶠ n in (𝒰 : Filter I), c n * g * (c n)⁻¹ = ρ g) :
-    ∃ j : EquivariantEmbedding O.a (P.a.comp ρ), ∀ x, IsFlatAt 𝒰 (N := fun _ => O.M) (fun n => O.a.toFiltration3 (c n) x) ∧
+    ∃ j : EquivariantEmbedding O.a (P.a.comp ρ), ∀ x, UniformlyTruncatableAlong 𝒰 (N := fun _ => O.M) (fun n => O.a.toFiltration3 (c n) x) ∧
       j.toFiltration3 x = U.lim fun n => O.a.toFiltration3 (c n) x := by
   obtain ⟨Φ, size2, app, toFiltration3⟩ := lift_dimension_preserving_homs U.toDimensionUltraproduct (fun _ =>
       O.one) univ_mem (fun n _ => O.a.hom (c n))

@@ -36,17 +36,17 @@ theorem exists_nonzero_minor_spanning_rows {K μ ι : Type*} [Field K] [Fintype 
       ∀ m, A m ∈ Submodule.span K (Set.range (A ∘ f)) := by
   obtain ⟨r, f, hli, hSpan⟩ := exists_linear_independent_subfamily_span_eq (K := K) A
   let B : Matrix (Fin r) ι K := Matrix.of (A ∘ f)
-  obtain ⟨r', e, hColEmbedding, hColProperty⟩ := exists_linear_independent_subfamily_span_eq (K := K) B.col
+  obtain ⟨r', e, hColIndependent, hColSpan⟩ := exists_linear_independent_subfamily_span_eq (K := K) B.col
   have hr : r' = r := by
-    have h1 := finrank_span_eq_card hColEmbedding
-    rw [hColProperty, ← Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_row] at h1
+    have h1 := finrank_span_eq_card hColIndependent
+    rw [hColSpan, ← Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_row] at h1
     have h2 := finrank_span_eq_card hli
     simp only [Fintype.card_fin] at h1 h2
     rw [← h1]
     exact h2
   subst hr
   refine ⟨r', f, e, ?_, fun m => ?_⟩
-  · have hcols : LinearIndependent K (Matrix.of fun k k' => A (f k) (e k')).col := hColEmbedding
+  · have hcols : LinearIndependent K (Matrix.of fun k k' => A (f k) (e k')).col := hColIndependent
     exact ((Matrix.isUnit_iff_isUnit_det _).mp
         (Matrix.linearIndependent_cols_iff_isUnit.mp hcols)).ne_zero
   · rw [hSpan]

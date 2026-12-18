@@ -16,19 +16,19 @@ variable {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L] [Algebra 
   {m : ℕ} {Q : Fin m → Place2 K L} (ν : MarkedReductionData W f Q)
 
 theorem IsLocalLogGenerator.valuation_div_derivation_eq_one {d : Derivation K L L} {C : Divisor3 K L} {O : Subring L} {l : L} (g : IsLocalLogGenerator ν d C O l) (hd : d ≠ 0)
-    (hb : b.1 ∈ residualTranscendenceLocus W f) (e : b.compare_of_coordinate_dependence f = O) : b.1.V.valuation (l / d f) = 1 := by
+    (hb : b.1 ∈ residualTranscendenceLocus W f) (e : b.localizedCoordinateSubring f = O) : b.1.V.valuation (l / d f) = 1 := by
   obtain ⟨δ, -, D⟩ := exists_residue_derivation hd hb
   exact b.1.reduce_ne_zero_iff.1 (g.closed b hb e f δ D).1
 
-theorem IsLocalLogGenerator.is_subring_unit_div_pow {d : Derivation K L L} {C : Divisor3 K L} {l η : L} {k : ℕ} (g : IsLocalLogGenerator ν d C (b.compare_of_coordinate_dependence f) l) (hd : d ≠ 0)
+theorem IsLocalLogGenerator.is_subring_unit_div_pow {d : Derivation K L L} {C : Divisor3 K L} {l η : L} {k : ℕ} (g : IsLocalLogGenerator ν d C (b.localizedCoordinateSubring f) l) (hd : d ≠ 0)
     (hb : b.1 ∈ residualTranscendenceLocus W f) (hr : f ∈ b.ring) (hη : IsNormalizedDifferentialPower W d k (C + ∑ j, point2 (Q j)) f η) :
-    IsSubringUnit (b.compare_of_coordinate_dependence f) (η / l ^ k) := by
+    IsSubringUnit (b.localizedCoordinateSubring f) (η / l ^ k) := by
   have hEtaNe : η ≠ 0 := fun i => by simpa [i] using hη.1 _ hb
   have n := div_ne_zero hEtaNe (pow_ne_zero k g.ne)
-  have hSubGtOne (b' : GoodReductionData L W) (h1 : b'.1 ∈ residualTranscendenceLocus W f) (h2 : b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f) : b'.1.V.valuation (η / l ^ k) = 1 := by
+  have hSubGtOne (b' : GoodReductionData L W) (h1 : b'.1 ∈ residualTranscendenceLocus W f) (h2 : b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f) : b'.1.V.valuation (η / l ^ k) = 1 := by
     rw [← div_div_div_cancel_right₀ (pow_ne_zero k (derivation_ne_zero_of_transcendental3 hd ν.tr)), ← div_pow, map_div₀, map_pow, hη.1 _ h1,
       g.valuation_div_derivation_eq_one ν hd h1 h2, one_pow, div_one]
-  have hSubEqOne (P : Place2 K L) (e : compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f) : P.1 (η / l ^ k) = 1 := by
+  have hSubEqOne (P : Place2 K L) (e : localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f) : P.1 (η / l ^ k) = 1 := by
     rw [P.v_eq_sum_V n, order_div3 _ hEtaNe (pow_ne_zero k g.ne), ← zpow_natCast, P.order_zpow2, g.generic2 P e,
       hη.2 P (place_val_le_one_and_ev_mem ν.tr e (closure_le_localRing ν.tr (branch_ring_above b) hr generator_mem_integral_closure)).1, Finsupp.smul_apply, nsmul_eq_mul,
       mul_neg, sub_self, neg_zero, WithZero.exp_zero]
@@ -41,14 +41,14 @@ variable {a : W} {G h p : K[X][Y]} (c : LocalPlaneChartData f z b a G h) {d : De
 include c ν
 
 theorem exists_chart_containing_finite_set {S : Set L} (hS : S.Finite) : ∃ h', LocalPlaneChartData f z b a G h' ∧
-    ∀ x ∈ S, x ∈ b.compare_of_coordinate_dependence f → x ∈ gen W.toSubring {f, z, (aevalAeval f z h')⁻¹} := by
+    ∀ x ∈ S, x ∈ b.localizedCoordinateSubring f → x ∈ gen W.toSubring {f, z, (aevalAeval f z h')⁻¹} := by
   have : ∃ s ∈ gen W.toSubring {f, z}, b.ring.valuation s = 1 ∧
-      ∀ x ∈ S, x ∈ b.compare_of_coordinate_dependence f → s * x ∈ gen W.toSubring {f, z} := by
+      ∀ x ∈ S, x ∈ b.localizedCoordinateSubring f → s * x ∈ gen W.toSubring {f, z} := by
     induction S, hS using Set.Finite.induction_on with
     | empty => exact ⟨1, one_mem _, map_one _, by simp⟩
     | @insert y S _ _ ih =>
       obtain ⟨s, h1, h2, h3⟩ := ih
-      by_cases i : y ∈ b.compare_of_coordinate_dependence f
+      by_cases i : y ∈ b.localizedCoordinateSubring f
       · obtain ⟨t, hSubGtOne, hSubEqOne, hTSpec⟩ := clear ν c i
         refine ⟨s * t, mul_mem h1 hSubGtOne, by rw [map_mul, h2, hSubEqOne, one_mul], ?_⟩
         rintro x (rfl | hx) j
@@ -67,9 +67,9 @@ theorem exists_chart_containing_finite_set {S : Set L} (hS : S.Finite) : ∃ h',
     (gen_mono le_rfl (by simp [Set.insert_subset_iff]) (mul_mem (h3 x i j) (aeval_aeval_mem_gen c.hmem)))
   rwa [mul_right_comm _ x, ← map_mul, inv_mul_cancel_left₀ c'.aeval_aeval_denominator_ne_zero] at this
 
-theorem exists_chart_preserving_unit (T : ν.HasSimpleMarkedFibersAndDivisor) (hd : d ≠ 0) {w : L} (hw : IsSubringUnit (b.compare_of_coordinate_dependence f) w) : ∃ h', LocalPlaneChartData f z b a G h' ∧
+theorem exists_chart_preserving_unit (T : ν.HasSimpleMarkedFibersAndDivisor) (hd : d ≠ 0) {w : L} (hw : IsSubringUnit (b.localizedCoordinateSubring f) w) : ∃ h', LocalPlaneChartData f z b a G h' ∧
     (chart2 ν z b G h').Good W.toSubring Q ∧ IsSubringUnit ((chart2 ν z b G h').ring W.toSubring) w := by
-  have (j : Fin m) : ∃ x, ν.points9 j ≠ b → x ∈ b.compare_of_coordinate_dependence f ∧ 1 < (Q j).1 x := by
+  have (j : Fin m) : ∃ x, ν.points9 j ≠ b → x ∈ b.localizedCoordinateSubring f ∧ 1 < (Q j).1 x := by
     by_contra! i
     exact (i 0).1 (marked_eq_of_same_ring ν c.on (((H.h.basisBounds K L W H.rat f ν.tr b.ring (branch_ring_above b) (branch_ring_not_symmetric b f)).2.2.2 (Q j)
       fun x hx => (i x).2 hx).symm.trans (ν.centre j).symm))
@@ -106,7 +106,7 @@ theorem exists_chart_preserving_unit (T : ν.HasSimpleMarkedFibersAndDivisor) (h
 omit c
 
 theorem exists_chart_data_at_local_ring (T : ν.HasSimpleMarkedFibersAndDivisor) (hU : LiesOver3 W U) (s : ¬ HasTranscendentalResidue K U f) (hr : f ∈ U) :
-    ∃ (b : GoodReductionData L W) (z : L) (a : W) (G h : K[X][Y]), LocalPlaneChartData f z b a G h ∧ b.compare_of_coordinate_dependence f = compare_of_coordinate_dependence W f U := by
+    ∃ (b : GoodReductionData L W) (z : L) (a : W) (G h : K[X][Y]), LocalPlaneChartData f z b a G h ∧ b.localizedCoordinateSubring f = localizedCoordinateSubring W f U := by
   obtain ⟨b, hb, e⟩ := (H.h.basisBounds K L W H.rat f ν.tr U hU s).1
   obtain ⟨z, a, G, h, c⟩ := exists_local_plane_chart_data ν hb (mem_of_same_localRing ν.tr hU (branch_ring_above b) e.symm hr) fun b' n _ =>
     (T.1 b' (.inl n)).imp fun a i => ⟨(W.valuation_le_one_iff _).1 i.1.le, i.2⟩

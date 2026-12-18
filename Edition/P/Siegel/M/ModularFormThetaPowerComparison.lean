@@ -46,17 +46,17 @@ private theorem den_neg (γ : MatrixFamily g ℤ) (τ : CoordinateFamily g) : de
   ext i j; simp [den, toBlocks₂₁, toBlocks₂₂, Matrix.mul_apply, Matrix.add_apply]; ring
 
 private theorem scalar_pow_eq_det_pow {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))}
-    (hB : Base g M c 𝒯) (γ : SubFamily g) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (hNonzero : bound_of_combined_polynomial_families M τ ≠ 0) {s : ℂ}
-    (hs : bound_of_combined_polynomial_families M (act2 γ.1 τ) = s • bound_of_combined_polynomial_families M τ) :
+    (hB : Base g M c 𝒯) (γ : SubFamily g) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (hNonzero : thetaConstantAtLevel M τ ≠ 0) {s : ℂ}
+    (hs : thetaConstantAtLevel M (act2 γ.1 τ) = s • thetaConstantAtLevel M τ) :
     s ^ (2 * powerExponent3 g M) = (den γ.1 τ).det ^ powerExponent3 g M := by
   obtain ⟨π, ζ, hζ, -, h⟩ := hB.mono γ
   obtain ⟨t, ht, hπ⟩ := h τ hτ
-  have hrel : ∀ i, s * bound_of_combined_polynomial_families M τ (π i) = t * ζ i * bound_of_combined_polynomial_families M τ i := fun i => by
+  have hrel : ∀ i, s * thetaConstantAtLevel M τ (π i) = t * ζ i * thetaConstantAtLevel M τ i := fun i => by
     rw [← hπ i, hs, Pi.smul_apply, smul_eq_mul]
-  obtain ⟨i, hi⟩ : ∃ i, bound_of_combined_polynomial_families M τ i ≠ 0 := by
+  obtain ⟨i, hi⟩ : ∃ i, thetaConstantAtLevel M τ i ≠ 0 := by
     by_contra! h0; exact hNonzero (funext h0)
-  have hIteratedPermEq : ∀ m : ℕ, s ^ m * bound_of_combined_polynomial_families M τ ((π ^ m) i) =
-      t ^ m * (∏ j ∈ Finset.range m, ζ ((π ^ j) i)) * bound_of_combined_polynomial_families M τ i := by
+  have hIteratedPermEq : ∀ m : ℕ, s ^ m * thetaConstantAtLevel M τ ((π ^ m) i) =
+      t ^ m * (∏ j ∈ Finset.range m, ζ ((π ^ j) i)) * thetaConstantAtLevel M τ i := by
     intro m
     induction m with
     | zero => simp
@@ -110,7 +110,7 @@ private theorem imag_sub_sq_pos_semidef {c : ℝ} (hc : 0 < c) {τ : CoordinateF
 
 private theorem norm_le_mul_norm_pow (hL2 : GramDeterminantBounds) (hTangentLift2 : ReductionTheoryFacts) (hA2 : SecondAuxIndex) {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
     (hl : GradingRep g M 𝒯) {Γ : Subgroup (SubFamily g)} {k : ℕ} {f : CoordinateFamily g → ℂ} (hΓ : Over Γ M) (hf : IsForm2 Γ k f) :
-    ∃ C : ℝ, ∀ τ ∈ siegelProof g, ‖f τ‖ ≤ C * ‖bound_of_combined_polynomial_families M τ‖ ^ (2 * k) := by
+    ∃ C : ℝ, ∀ τ ∈ siegelProof g, ‖f τ‖ ≤ C * ‖thetaConstantAtLevel M τ‖ ^ (2 * k) := by
   obtain ⟨-, -, hfin, -, -, -, hnorm, -⟩ := hA2 g M 𝒯 hl
   obtain ⟨-, -, c, c', η, hc', hcc, -, hEtaAux, -, hB⟩ := hl
   obtain ⟨_C, δ, hδ, hDecayBound⟩ := hB.decay
@@ -131,7 +131,7 @@ private theorem norm_le_mul_norm_pow (hL2 : GramDeterminantBounds) (hTangentLift
   have h4 := hnorm ((QuotientGroup.mk γ : SubFamily g ⧸ diagonal_equalizer_stable g M).out)⁻¹ _ hρ
   rw [hX] at h1 h3
   obtain ⟨i, hi⟩ := (hDecayBound _ ((hTangentLift2 g).2.1 c c' _ hc' hcc hγ)).1
-  have h5 : δ ≤ ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ := hi.trans (norm_le_pi_norm _ i)
+  have h5 : δ ≤ ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ := hi.trans (norm_le_pi_norm _ i)
   have hD : 0 < ‖(den (((QuotientGroup.mk γ : SubFamily g ⧸ diagonal_equalizer_stable g M).out)⁻¹ * γ).1 τ).det‖ :=
     norm_pos_iff.2 ((((hL2 g).2.1 _).2 τ hτ).1)
   have hCLeSumAbs : C (QuotientGroup.mk γ) ≤ ∑ q, |C q| :=
@@ -139,23 +139,23 @@ private theorem norm_le_mul_norm_pow (hL2 : GramDeterminantBounds) (hTangentLift
   generalize ‖(den (((QuotientGroup.mk γ : SubFamily g ⧸ diagonal_equalizer_stable g M).out)⁻¹ * γ).1 τ).det‖ = D at h1 h3 hD
   have hDenDetNormNonneg := norm_nonneg (den ((QuotientGroup.mk γ : SubFamily g ⧸ diagonal_equalizer_stable g M).out)⁻¹.1 (act2 γ.1 τ)).det
   generalize ‖(den ((QuotientGroup.mk γ : SubFamily g ⧸ diagonal_equalizer_stable g M).out)⁻¹.1 (act2 γ.1 τ)).det‖ = E at h2 h4 hDenDetNormNonneg
-  have hE : E * δ ^ 2 ≤ D * ‖bound_of_combined_polynomial_families M τ‖ ^ 2 := by
+  have hE : E * δ ^ 2 ≤ D * ‖thetaConstantAtLevel M τ‖ ^ 2 := by
     rw [← h3, h4]; gcongr
-  have key : D ^ k * (‖f τ‖ * δ ^ (2 * k)) ≤ D ^ k * ((∑ q, |C q|) * ‖bound_of_combined_polynomial_families M τ‖ ^ (2 * k)) := by
+  have key : D ^ k * (‖f τ‖ * δ ^ (2 * k)) ≤ D ^ k * ((∑ q, |C q|) * ‖thetaConstantAtLevel M τ‖ ^ (2 * k)) := by
     calc D ^ k * (‖f τ‖ * δ ^ (2 * k)) = ‖f (act2 ((QuotientGroup.mk γ : SubFamily g ⧸ diagonal_equalizer_stable g M).out)⁻¹.1
           (act2 γ.1 τ))‖ * δ ^ (2 * k) := by rw [h1]; ring
       _ ≤ (∑ q, |C q|) * E ^ k * δ ^ (2 * k) := by
           gcongr; exact h2.trans (by gcongr)
       _ = (∑ q, |C q|) * (E * δ ^ 2) ^ k := by ring
-      _ ≤ (∑ q, |C q|) * (D * ‖bound_of_combined_polynomial_families M τ‖ ^ 2) ^ k := by
+      _ ≤ (∑ q, |C q|) * (D * ‖thetaConstantAtLevel M τ‖ ^ 2) ^ k := by
           gcongr
-      _ = D ^ k * ((∑ q, |C q|) * ‖bound_of_combined_polynomial_families M τ‖ ^ (2 * k)) := by ring
+      _ = D ^ k * ((∑ q, |C q|) * ‖thetaConstantAtLevel M τ‖ ^ (2 * k)) := by ring
   have hCancelledBound := le_of_mul_le_mul_left key (pow_pos hD k)
   rw [div_mul_eq_mul_div, le_div_iff₀ (pow_pos hδ _)]
   exact hCancelledBound
 
 private theorem theta_bounded_above_floor (hThetaFloor : ThetaBoundAboveImaginaryFloor) (M : ℕ) {c : ℝ} (hc : 0 < c) : ∃ B : ℝ, 0 ≤ B ∧
-    ∀ τ ∈ siegelProof g, (τ.map im - c • (1 : Matrix (Fin g) (Fin g) ℝ)).PosSemidef → ‖bound_of_combined_polynomial_families M τ‖ ≤ B := by
+    ∀ τ ∈ siegelProof g, (τ.map im - c • (1 : Matrix (Fin g) (Fin g) ℝ)).PosSemidef → ‖thetaConstantAtLevel M τ‖ ≤ B := by
   choose C hC using fun i : LayeredIndex g M => hThetaFloor g (fun j => ((i j : ℕ) : ℚ) / M) c hc
   refine ⟨∑ i, |C i|, Finset.sum_nonneg fun i _ => abs_nonneg _, fun τ hτ hpos =>
     (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)).2 fun i => ?_⟩
@@ -179,14 +179,14 @@ private theorem power_is_bounded_theta_form (hL2 : GramDeterminantBounds) (hTang
     · ring
     · rw [(power_exponent_even g M).neg_pow]; ring
   · calc ‖f τ ^ powerExponent3 g M‖ = ‖f τ‖ ^ powerExponent3 g M := norm_pow _ _
-      _ ≤ (|C| * ‖bound_of_combined_polynomial_families M τ‖ ^ (2 * k)) ^ powerExponent3 g M :=
+      _ ≤ (|C| * ‖thetaConstantAtLevel M τ‖ ^ (2 * k)) ^ powerExponent3 g M :=
           pow_le_pow_left₀ (norm_nonneg _) ((hC τ hτ).trans
             (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity))) _
-      _ = |C| ^ powerExponent3 g M * ‖bound_of_combined_polynomial_families M τ‖ ^ (2 * powerExponent3 g M * k) := by ring
+      _ = |C| ^ powerExponent3 g M * ‖thetaConstantAtLevel M τ‖ ^ (2 * powerExponent3 g M * k) := by ring
 
 private theorem isForm_eval_pow (hL2 : GramDeterminantBounds) (hA2 : SecondAuxIndex) (hThetaFloor : ThetaBoundAboveImaginaryFloor) {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
     (hl : GradingRep g M 𝒯) (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ) (hP : P.IsHomogeneous k) :
-    IsForm2 (diagonal_equalizer_stable g M) (powerExponent3 g M * k) fun τ => eval (bound_of_combined_polynomial_families M τ) P ^ (2 * powerExponent3 g M) := by
+    IsForm2 (diagonal_equalizer_stable g M) (powerExponent3 g M * k) fun τ => eval (thetaConstantAtLevel M τ) P ^ (2 * powerExponent3 g M) := by
   obtain ⟨hstab, -, -, hInDomain2, -, -, hnorm, hNormAux⟩ := hA2 g M 𝒯 hl
   have hu := hNormAux k P hP
   obtain ⟨-, -, c, c', η, -, -, -, -, -, hB⟩ := hl
@@ -194,20 +194,20 @@ private theorem isForm_eval_pow (hL2 : GramDeterminantBounds) (hA2 : SecondAuxIn
   · obtain ⟨s, -, hs⟩ := (hstab γ).1 hγ τ hτ
     have hTransform13 := scalar_pow_eq_det_pow hB γ hτ (hInDomain2 τ hτ) hs
     have hinv := hu.inv τ hτ (act2 γ.1 τ) (action_mem hL2 γ hτ) s hs
-    show eval (bound_of_combined_polynomial_families M (act2 γ.1 τ)) P ^ (2 * powerExponent3 g M) =
-      (den γ.1 τ).det ^ (powerExponent3 g M * k) * eval (bound_of_combined_polynomial_families M τ) P ^ (2 * powerExponent3 g M)
+    show eval (thetaConstantAtLevel M (act2 γ.1 τ)) P ^ (2 * powerExponent3 g M) =
+      (den γ.1 τ).det ^ (powerExponent3 g M * k) * eval (thetaConstantAtLevel M τ) P ^ (2 * powerExponent3 g M)
     rw [hinv, mul_pow, ← pow_mul, mul_comm k, pow_mul, hTransform13]; ring
   · obtain ⟨C₀, hC₀⟩ := hu.bdd
     obtain ⟨B, hB0, hBBound⟩ := theta_bounded_above_floor hThetaFloor M hc
     refine ⟨|C₀| ^ (2 * powerExponent3 g M) * B ^ (2 * powerExponent3 g M * k), fun τ hτ hpos => ?_⟩
     have hX := action_mem hL2 γ hτ
-    calc ‖eval (bound_of_combined_polynomial_families M (act2 γ.1 τ)) P ^ (2 * powerExponent3 g M)‖
-        = ‖eval (bound_of_combined_polynomial_families M (act2 γ.1 τ)) P‖ ^ (2 * powerExponent3 g M) := norm_pow _ _
-      _ ≤ (|C₀| * ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ ^ k) ^ (2 * powerExponent3 g M) :=
+    calc ‖eval (thetaConstantAtLevel M (act2 γ.1 τ)) P ^ (2 * powerExponent3 g M)‖
+        = ‖eval (thetaConstantAtLevel M (act2 γ.1 τ)) P‖ ^ (2 * powerExponent3 g M) := norm_pow _ _
+      _ ≤ (|C₀| * ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ ^ k) ^ (2 * powerExponent3 g M) :=
           pow_le_pow_left₀ (norm_nonneg _) ((hC₀ _ hX).trans
             (mul_le_mul_of_nonneg_right (le_abs_self C₀) (by positivity))) _
-      _ = |C₀| ^ (2 * powerExponent3 g M) * (‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ ^ 2) ^ (powerExponent3 g M * k) := by ring
-      _ = |C₀| ^ (2 * powerExponent3 g M) * (‖(den γ.1 τ).det‖ * ‖bound_of_combined_polynomial_families M τ‖ ^ 2) ^ (powerExponent3 g M * k) := by
+      _ = |C₀| ^ (2 * powerExponent3 g M) * (‖thetaConstantAtLevel M (act2 γ.1 τ)‖ ^ 2) ^ (powerExponent3 g M * k) := by ring
+      _ = |C₀| ^ (2 * powerExponent3 g M) * (‖(den γ.1 τ).det‖ * ‖thetaConstantAtLevel M τ‖ ^ 2) ^ (powerExponent3 g M * k) := by
           rw [hnorm γ τ hτ]
       _ ≤ |C₀| ^ (2 * powerExponent3 g M) * (‖(den γ.1 τ).det‖ * B ^ 2) ^ (powerExponent3 g M * k) := by
           gcongr; exact hBBound τ hτ hpos

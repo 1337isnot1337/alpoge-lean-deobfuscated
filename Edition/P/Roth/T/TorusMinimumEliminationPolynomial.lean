@@ -1,6 +1,10 @@
 /- Reading edition
-Constructs a nonzero elimination polynomial from a determinant and uses the torus minimum
-relation to extend eventual nonnegativity across a root-free interval.
+Constructs an elimination polynomial from a determinant. It is nonzero when the
+coefficient ring is nontrivial. The leading coefficient vanishes at a torus minimizer
+under the stated bounds, and an evaluation formula relates the elimination polynomial
+to characteristic polynomial coefficients. Eventual nonnegativity extends to a point
+on a half-line where the evaluated eliminant is nonzero, given vanishing imaginary
+part on the torus.
 -/
 
 import P.Roth.L.LaurentMonomialReductionMatrix

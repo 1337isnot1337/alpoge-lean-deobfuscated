@@ -17,35 +17,35 @@ theorem thetaNormalization_holds : SplittingStatement := fun ℓ _ j h => exists
 section
 variable {n d : ℕ} {R : Type} [CommRing R] (L : LieLattice2 n) {μ : Fin d → SquareMatrix d ℤ} (s1 : ∀ k l s, μ k s l = μ l s k)
   (s2 : ∀ k l, μ k * μ l = ∑ s, μ k s l • μ s)
-def lowerTail : LieLattice2 (n * d) where
+def tensorLie : LieLattice2 (n * d) where
   c p := tensor2 (L.c (eq n d p).1) (μ (eq n d p).2)
   alt p q r := (congrArg₂ (· * ·) (L.alt (eq n d p).1 (eq n d q).1 (eq n d r).1) (s1 (eq n d p).2 (eq n d q).2 (eq n d r).2)).trans
     (neg_mul _ _)
   jac _ _ := tensor_struct_commutator L.jac s1 s2 _ _ _ _
 theorem ad_tensorLie_embed {u : Vec2 d ℤ} (mulVec_eq_zero_of_det_ne_zero : ∑ k, u k • μ k = 1) (x : Vec2 n R) :
-    ad (lowerTail L s1 s2) R (tensorColumn 1 (fun k => (u k : R)) *ᵥ x) = tensor2 (ad L R x) 1 := sum_valClosure_smul_tensor mulVec_eq_zero_of_det_ne_zero x
-theorem killing_tensorLie : killingMatrix2 (lowerTail L s1 s2) R = tensor2 (killingMatrix2 L R) (of fun k l => (((μ k * μ l).trace : ℤ) : R)) := Matrix.ext fun p q => by
+    ad (tensorLie L s1 s2) R (tensorColumn 1 (fun k => (u k : R)) *ᵥ x) = tensor2 (ad L R x) 1 := sum_valClosure_smul_tensor mulVec_eq_zero_of_det_ne_zero x
+theorem killing_tensorLie : killingMatrix2 (tensorLie L s1 s2) R = tensor2 (killingMatrix2 L R) (of fun k l => (((μ k * μ l).trace : ℤ) : R)) := Matrix.ext fun p q => by
   show (((tensor2 (L.c (eq n d p).1) (μ (eq n d p).2) * tensor2 (L.c (eq n d q).1) (μ (eq n d q).2)).trace : ℤ) : R) = _
   rw [tensor_mul_tensor, trace_tensor, Int.cast_mul]
   rfl
 end
 theorem totallyRealReduction_holds : TotallyRealReductionStatement := fun D f m _ r => by
   obtain ⟨μ, u, w, s1, s2, mulVec_eq_zero_of_det_ne_zero, hFrame, scale, hScaleSpec, hSpec⟩ := exists_orderStructureConstants m r
-  have pt : ∀ y ∈ periodPoints2 D.L, tensorColumn 1 (fun k => (u k : ℝ)) *ᵥ y ∈ periodPoints2 (lowerTail D.L s1 s2) := fun y h => by
+  have pt : ∀ y ∈ periodPoints2 D.L, tensorColumn 1 (fun k => (u k : ℝ)) *ᵥ y ∈ periodPoints2 (tensorLie D.L s1 s2) := fun y h => by
     refine ⟨?_, ?_⟩ <;> rw [ad_tensorLie_embed D.L s1 s2 mulVec_eq_zero_of_det_ne_zero]
     · rw [pow_three, tensor_mul_tensor, tensor_mul_tensor, ← pow_three, h.1, mul_one, mul_one]
       exact map_neg (tensorRight2 _) _
     · rw [one_add_two_tensor_sq, killing_tensorLie, tensor_mul_tensor, mul_one]
       exact neg_tensor_posDef h.2 hSpec
-  refine ⟨⟨_, lowerTail D.L s1 s2, _, pt _ D.mem⟩, tensorColumn 1 u, tensor2 1 w, ⟨fun x => ?_, fun y h => ?_⟩, tensor_one_commutes_sum hFrame,
+  refine ⟨⟨_, tensorLie D.L s1 s2, _, pt _ D.mem⟩, tensorColumn 1 u, tensor2 1 w, ⟨fun x => ?_, fun y h => ?_⟩, tensor_one_commutes_sum hFrame,
     ⟨m, (Polynomial.aeval_algHom_apply (identityTensorAlgHom D.n _) w f).trans (by rw [scale, map_zero])⟩, tensor_power_basis_bijective hScaleSpec⟩
-  · show (tensorColumn 1 u).map Int.cast * _ = ad (lowerTail D.L s1 s2) ℚ ((tensorColumn 1 u).map Int.cast *ᵥ x) * (tensorColumn 1 u).map Int.cast
+  · show (tensorColumn 1 u).map Int.cast * _ = ad (tensorLie D.L s1 s2) ℚ ((tensorColumn 1 u).map Int.cast *ᵥ x) * (tensorColumn 1 u).map Int.cast
     rw [valClosure_map, ad_tensorLie_embed D.L s1 s2 mulVec_eq_zero_of_det_ne_zero, valClosure_mul, tensor_mul_valClosure, one_mulVec, one_mul, mul_one]
   · have e : ((tensorColumn (1 : SquareMatrix D.n ℤ) u).map (Int.cast : ℤ → ℚ)).map (Rat.cast : ℚ → ℝ) = tensorColumn 1 fun k => (u k : ℝ) :=
       (Matrix.ext fun _ _ => Rat.cast_intCast _).trans (valClosure_map u)
-    refine (congrArg (fun M => M *ᵥ y ∈ hermitianDomain2 (lowerTail D.L s1 s2) _) e).mpr ?_
+    refine (congrArg (fun M => M *ᵥ y ∈ hermitianDomain2 (tensorLie D.L s1 s2) _) e).mpr ?_
     have k : Continuous fun x : Vec2 D.n ℝ => tensorColumn 1 (fun k => (u k : ℝ)) *ᵥ x := continuous_const.matrix_mulVec continuous_id
-    exact (isPreconnected_connectedComponentIn.image _ k.continuousOn).subset_connectedComponentIn (F := periodPoints2 (lowerTail D.L s1 s2))
+    exact (isPreconnected_connectedComponentIn.image _ k.continuousOn).subset_connectedComponentIn (F := periodPoints2 (tensorLie D.L s1 s2))
       ⟨_, mem_connectedComponentIn D.mem, rfl⟩ (Set.image_subset_iff.2 fun x q => pt x (connectedComponentIn_subset _ _ q)) ⟨y, h, rfl⟩
 
 section
@@ -69,7 +69,7 @@ end
 theorem uniformDimensionWitnessBound_holds : uniformDimensionWitnessBound := fun ℓ _ j D D₁ f ι Ω θ T P B z ir G hq => by
   obtain ⟨S, u1, hBasis⟩ := exists_dual_basis_matrices B.bas (Int.castRingHom ℚ_[ℓ])
   let _ := j.toAlgebra
-  obtain ⟨Q, hPredsDef, hScalarsFormula, hEvalAd, hFourCoord, hJacobian⟩ := normalize_with_positions (θ := θ) (B.rel.1.map (Int.castRingHom ℚ_[ℓ])) ir ((eval_map_intCast2 f θ).trans z)
+  obtain ⟨Q, hPredsDef, hScalarsFormula, hEvalAd, hFourCoord, hJacobian⟩ := exists_intertwining_matrix_of_irreducible_root (θ := θ) (B.rel.1.map (Int.castRingHom ℚ_[ℓ])) ir ((eval_map_intCast2 f θ).trans z)
     (B.rel.1.natDegree_map _) (aeval_map_eq_zero2 B.rel.2) u1 hBasis
   have hm := map_lieHom_intertwines (Rat.castHom ℚ_[ℓ]) B.hom.1
   have e0 : (ι.map (Int.cast : ℤ → ℚ)).map (Rat.castHom ℚ_[ℓ]) = ι.map (Int.castRingHom ℚ_[ℓ]) := Matrix.ext fun _ _ => Rat.cast_intCast _

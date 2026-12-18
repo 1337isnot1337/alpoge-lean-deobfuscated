@@ -6,7 +6,7 @@ counts and extension degrees through auxiliary forms.
 
 import P.AdditionalResults.F.FactorizationJacobianAndLineIntersections
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial Matrix
 variable {k : Type} [Field k] [IsAlgClosed k] [CharZero k] {N : ℕ}
 
@@ -184,13 +184,13 @@ theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P'
   obtain ⟨V, hV, hloc⟩ := IsLocalRing.exists_factor_valuationRing (ι.toRingHom.comp s.val.valuationSubring.subtype)
   have hSubsetV : ∀ u, s.OrderGE u 0 → ι u ∈ V := fun u hu => hV ⟨u, s.ordGe_zero_iff.1 hu⟩
   have hk : ∀ c : k, algebraMap k Ω c ∈ V := fun c => ι.commutes c ▸ hSubsetV _ (s.ordGe_zero_algebraMap c)
-  have hout : ι s.exists_uniform_multiplier_of_lifts⁻¹ ∉ V := fun hu => by
-    have h1 : s.exists_uniform_multiplier_of_lifts ∈ s.val.valuationSubring := s.ordGe_zero_iff.1 ((s.ordGe_iff_le_ord s.uniformizer_ne_zero3).2 (by simp))
+  have hout : ι s.uniformizer⁻¹ ∉ V := fun hu => by
+    have h1 : s.uniformizer ∈ s.val.valuationSubring := s.ordGe_zero_iff.1 ((s.ordGe_iff_le_ord s.uniformizer_ne_zero3).2 (by simp))
     obtain ⟨t, ht⟩ := (hloc.map_nonunit ⟨_, h1⟩ (IsUnit.of_mul_eq_one ⟨_, hu⟩ (Subtype.ext (by
-      change ι s.exists_uniform_multiplier_of_lifts * ι s.exists_uniform_multiplier_of_lifts⁻¹ = 1
+      change ι s.uniformizer * ι s.uniformizer⁻¹ = 1
       rw [← map_mul, mul_inv_cancel₀ s.uniformizer_ne_zero3, map_one])))).exists_right_inv
-    have h2 := (s.ordGe_ord_self s.exists_uniform_multiplier_of_lifts).mul (s.ordGe_zero_iff.2 t.2)
-    rw [show s.exists_uniform_multiplier_of_lifts * t = 1 from congrArg Subtype.val ht, s.ordGe_iff_le_ord one_ne_zero] at h2
+    have h2 := (s.ordGe_ord_self s.uniformizer).mul (s.ordGe_zero_iff.2 t.2)
+    rw [show s.uniformizer * t = 1 from congrArg Subtype.val ht, s.ordGe_iff_le_ord one_ne_zero] at h2
     simp at h2
   have hfix : ∀ (σ : P'.Φ →ₐ[o.φ.fieldRange] Ω) u, σ (o.φ u) = ι u := fun σ u => σ.commutes ⟨_, u, rfl⟩
   have hSigmaAlgebraMap : ∀ (σ : P'.Φ →ₐ[o.φ.fieldRange] Ω) (c : k), σ (algebraMap k _ c) = algebraMap k Ω c := fun σ c =>
@@ -281,4 +281,4 @@ theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P'
   | inv x _ hx => rw [map_inv₀, map_inv₀, hx]
   | mul x y _ _ hx hy => rw [map_mul, map_mul, hx, hy]
 
-end E291425
+end ArithmeticBackground

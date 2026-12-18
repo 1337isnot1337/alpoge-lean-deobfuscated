@@ -17,18 +17,18 @@ open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram)
 open H (thetaMonomialSum modularAction HasBoundedDenominator)
 open FunctionalTranscendence (ThetaCoordinateChange)
 open Siegel2 (intMatrixToReal2 LaurentPoly)
-def HasAckermannReduction : Prop := ∀ n R, ContainsSpecialLinear2 R → n ≤ R → ∀ Q : SquareMatrix n ℝ, Q.PosDef → ∃ (P : IntGL n) (χ : Fin n → ℝ), LaurentPoly (1 / A 1 R) ((intMatrixToReal2 P.1)ᵀ * Q * intMatrixToReal2 P.1) χ
-def ua_mem_univ : Prop := ∀ (κ : Type) [Fintype κ] [DecidableEq κ] R, ContainsSpecialLinear2 R → Fintype.card κ ≤ R → ∀ (Q B P P' : Matrix κ κ ℝ) (Z : Matrix κ κ ℤ) χ (ν : ℝ),
+def HasAckermannReduction : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∀ Q : SquareMatrix n ℝ, Q.PosDef → ∃ (P : IntGL n) (χ : Fin n → ℝ), LaurentPoly (1 / A 1 R) ((intMatrixToReal2 P.1)ᵀ * Q * intMatrixToReal2 P.1) χ
+def ConjugatedMatrixEntryBound : Prop := ∀ (κ : Type) [Fintype κ] [DecidableEq κ] R, ScaleAtLeast65536 R → Fintype.card κ ≤ R → ∀ (Q B P P' : Matrix κ κ ℝ) (Z : Matrix κ κ ℤ) χ (ν : ℝ),
   P * P' = 1 → intMatrixToReal2 Z = P' * B * P → LaurentPoly (1 / R) (Pᵀ * Q * P) χ → Q.det ≠ 0 → Bᵀ * Q = Q * B → 0 < ν → (B * B).trace ≤ ν →
     ∀ i j, |(Z i j : ℝ)| ≤ A 1 R * ν
-def HolomorphicDerivativeLowerBound : Prop := ∀ R (f : ℂ → ℂ) (s : ℝ), ContainsSpecialLinear2 R → DifferentiableOn ℂ f (ball 0 (1 + 1 / R)) → (∀ q ∈ ball (0 : ℂ) (1 + 1 / R), ‖f q‖ ≤ R * s) →
+def HolomorphicDerivativeLowerBound : Prop := ∀ R (f : ℂ → ℂ) (s : ℝ), ScaleAtLeast65536 R → DifferentiableOn ℂ f (ball 0 (1 + 1 / R)) → (∀ q ∈ ball (0 : ℂ) (1 + 1 / R), ‖f q‖ ≤ R * s) →
   s ≤ R * ‖f 1‖ → ∃ ν ≤ R ^ 3, s * ν.factorial ≤ R ^ 5 * ‖iteratedDeriv ν f 0‖
 section
 variable (D : Datum2) (R b : ℕ)
 def boundedLocus : Set (Vec2 D.n ℝ) := {y ∈ D.X | ‖y‖ ≤ b}
 def bracket2 {E : Type} [Norm E] (y : E) : ℝ := (b * (1 + ‖y‖)) ^ b
 def HasBoundedDenominator2 (α : SquareMatrix D.n ℚ) : Prop := D.EquivariantBasisChanges D α ∧ ReducedFourVertexData b α
-def DefinableBasicSets : Prop := PointedDifferentialAlgebra b (· ∈ periodPoints2 D.L) ∧ PointedDifferentialAlgebra b (· ∈ D.X) ∧ PointedDifferentialAlgebra b (hasFamilySizeWithAdvice D) ∧ (PointedDifferentialAlgebra b fun p : Vec2 D.n ℂ × Vec2 D.n ℝ × Vec2 D.n ℝ => D.shift_invariant_of_le p.1 p.2.1 p.2.2) ∧
+def DefinableBasicSets : Prop := PointedDifferentialAlgebra b (· ∈ periodPoints2 D.L) ∧ PointedDifferentialAlgebra b (· ∈ D.X) ∧ PointedDifferentialAlgebra b (hasFamilySizeWithAdvice D) ∧ (PointedDifferentialAlgebra b fun p : Vec2 D.n ℂ × Vec2 D.n ℝ × Vec2 D.n ℝ => D.IsAdjointDomainShift p.1 p.2.1 p.2.2) ∧
   (PointedDifferentialAlgebra b fun p : Vec2 D.n ℝ × Vec2 D.n ℝ × Vec2 D.n ℂ => p.1 ∈ D.X ∧ p.2.1 ∈ D.X ∧ p.2.2 = D.co p.1 p.2.1) ∧
   (PointedDifferentialAlgebra b fun p : SquareMatrix D.n ℂ × Vec2 D.n ℝ × ℂ => p.2.1 ∈ D.X ∧ p.2.2 = D.idx5 p.1 p.2.1) ∧ PointedDifferentialAlgebra b fun p : Vec2 D.n ℝ × ℝ => p.1 ∈ D.X ∧ p.2 = blockMinGram D p.1
 def FiniteSameValueFiber : Prop := {z ∈ periodPoints2 D.L | N.exceptionRateNNReal D z = N.exceptionRateNNReal D D.y₀}.ncard ≤ b
@@ -59,22 +59,22 @@ structure smallCols (a : D.NilpotentConeData) : Prop where
   inducedMap : ∃ π : Fin 5 → SquareMatrix D.n ℚ, (∀ i, ReducedFourVertexData b (π i)) ∧ (∀ j, π 4 *ᵥ matrixCentralizer (a.N j) = matrixCentralizer (a.N j)) ∧ ∑ i, π i = 1 ∧
     (∀ i j, π i * π j = if i = j then π i else 0) ∧ ∀ s : ℚ, 0 < s → D.EquivariantBasisChanges D (∑ i : Fin 5, s ^ (2 - (i.val : ℤ)) • π i)
 structure natSmulCancels (a : D.NilpotentConeData) : Prop where
-  tr : ∀ x ∈ a.K, ∀ z : Fin a.m → ℂ, (∀ j, -(1 / b : ℝ) ≤ (z j).im) → ∃ y, D.shift_invariant_of_le (a.coordVal z) x y ∧ ‖y‖ ≤ bracket2 b z ∧
+  tr : ∀ x ∈ a.K, ∀ z : Fin a.m → ℂ, (∀ j, -(1 / b : ℝ) ≤ (z j).im) → ∃ y, D.IsAdjointDomainShift (a.coordVal z) x y ∧ ‖y‖ ≤ bracket2 b z ∧
     ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ≤ bracket2 b z ∧ 1 ≤ bracket2 b z * ‖D.idx5 (D.e2 (a.coordVal z)) x‖
-  ht : ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y → ‖y‖ ≤ b * (1 + ‖t‖) ∧ ‖t‖ ≤ b * (1 + ‖y‖)
+  ht : ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y → ‖y‖ ≤ b * (1 + ‖t‖) ∧ ‖t‖ ≤ b * (1 + ‖y‖)
   sys : ∀ y ∈ D.X, ∀ γ, IsAut2 D.L D.y₀ γ → act2 γ y ∈ a.set → ‖act2 γ y‖ ≤ b * (1 + ‖y‖)
   center2 : ∃ α, HasBoundedDenominator2 D b α ∧ ∀ y ∈ a.set, ‖modularAction D α y‖ ≤ b + ‖y‖ / R
-  sh : ∀ ν : Fin a.m → ℚ, (∀ j, flagWeightsSatisfy R (ν j)) → ∃ α, HasBoundedDenominator2 D b α ∧ ∀ z x y, D.shift_invariant_of_le (a.coordVal z) x y → D.shift_invariant_of_le (a.coordVal fun j => z j + ν j) x (modularAction D α y)
+  sh : ∀ ν : Fin a.m → ℚ, (∀ j, flagWeightsSatisfy R (ν j)) → ∃ α, HasBoundedDenominator2 D b α ∧ ∀ z x y, D.IsAdjointDomainShift (a.coordVal z) x y → D.IsAdjointDomainShift (a.coordVal fun j => z j + ν j) x (modularAction D α y)
 variable (D)
 def LevelPointsInCusps : Prop := ∀ y, LevelFunction D R y → ∃ a : D.NilpotentConeData, smallCols b a ∧ y ∈ a.set
 def LevelPointsNormBound : Prop := ∀ y, LevelFunction D R y → ∀ γ, IsAut2 D.L D.y₀ γ → ‖y‖ ≤ b * (1 + ‖act2 γ y‖)
 def CuspCovering : Prop := ∀ y ∈ D.X, ∃ γ ∈ D.level2 3, ∃ a : D.NilpotentConeData, smallCols b a ∧ act2 γ y ∈ a.set
 def CuspDataEstimates : Prop := ∀ a : D.NilpotentConeData, smallCols R a → natSmulCancels R b a
-def HomogeneousGrowthBound : Prop := ∀ k f (s : ℝ), D.hFLe3 3 k f → (∀ y ∈ boundedLocus D b, ‖f y‖ ≤ s) → ∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 b y ^ (k + 1)
-def AutomorphicTranslateBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ), D.hFLe3 3 k f → ∀ x ∈ boundedLocus D R,
+def HomogeneousGrowthBound : Prop := ∀ k f (s : ℝ), D.IsAutomorphicForm 3 k f → (∀ y ∈ boundedLocus D b, ‖f y‖ ≤ s) → ∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 b y ^ (k + 1)
+def AutomorphicTranslateBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ), D.IsAutomorphicForm 3 k f → ∀ x ∈ boundedLocus D R,
   (∀ α, HasBoundedDenominator2 D b α → ‖modularAction D α x - x‖ ≤ 1 / R → ‖f (modularAction D α x)‖ ≤ s) → ∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 b y
-def CuspLowerBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ) (a : D.NilpotentConeData), smallCols R a → D.hFLe3 3 k f → (∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 R y) → ∀ x ∈ a.K, s ≤ R * ‖f x‖ →
-  ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y →
+def CuspLowerBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ) (a : D.NilpotentConeData), smallCols R a → D.IsAutomorphicForm 3 k f → (∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 R y) → ∀ x ∈ a.K, s ≤ R * ‖f x‖ →
+  ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y →
     ∃ α, HasBoundedDenominator2 D b α ∧ s * Real.exp (-(b * (1 + ‖y‖))) ≤ ‖f (modularAction D α y)‖
 variable {D} (C : D.ThetaFamilyData)
 abbrev productNorm : Vec2 D.n ℝ → ℝ := thetaMonomialSum D (C.θ 3) (C.𝒯 3)
@@ -89,7 +89,7 @@ def ThetaNormLowerBound : Prop := ∀ y ∈ D.X, Real.exp (-(b * (1 + ‖y‖)))
 def ThetaJacobianLowerBound : Prop := ∀ c : ThetaCoordinateChange D, hasBoundedCoords ℂ R c.B → ∀ x ∈ boundedLocus D R, ∀ t i₀, hasFamilySizeWithAdvice D t → (∀ i, ‖Siegel2.F.embed2 (C.θ 3) i₀ (t *ᵥ x) i‖ ≤ 1) → C.θ 3 (t *ᵥ x) i₀ ≠ 0 →
   ∃ I : Fin c.N → _, (productNorm C (t *ᵥ x) / b) ^ b ≤ ‖(fderiv ℂ (fun v => Siegel2.F.embed2 (C.θ 3) i₀ (t *ᵥ c.pt v) ∘ I) (c.cd x)).det‖
 def ReductionFromThetaNorm : Prop := ∀ y ∈ D.X, ∀ Y : ℝ, 0 ≤ Y → Real.exp (-Y) ≤ productNorm C y → ∃ γ ∈ D.level2 3, ‖act2 γ y‖ ≤ b * (1 + Y)
-def ThetaWeightedProductBound : Prop := ∀ k, (∀ i, D.hFLe3 3 k (C.θ 3 · i)) → ∀ y ∈ D.X, ∃ γ ∈ D.level2 3,
+def ThetaWeightedProductBound : Prop := ∀ k, (∀ i, D.IsAutomorphicForm 3 k (C.θ 3 · i)) → ∀ y ∈ D.X, ∃ γ ∈ D.level2 3,
   productNorm C y * ((1 + ‖act2 γ y‖) * (1 + ‖C.θ 3 y‖ ^ 2 * blockMinGram D y ^ k)) ^ R ≤ b
 def ThetaNormPowerComparison : Prop := ∃ q ≤ b, 0 < q ∧ ∀ m ≤ R, ∀ y ∈ D.X, ∃ α, HasBoundedDenominator D q α ∧ productNorm C y ≤ b * productNorm C (modularAction D α y) ^ m
 def ThetaChartAnalyticBound : Prop := ∀ c : ThetaCoordinateChange D, hasBoundedCoords ℂ R c.B → ∀ x ∈ boundedLocus D R, ∀ t r, hasFamilySizeWithAdvice D t → r = (productNorm C (t *ᵥ x) / b) ^ b →
@@ -101,11 +101,11 @@ end
 variable (F : ℕ → ℕ) (S : Scheme2)
 def forAllPeriodPoints (P : Datum2 → ℕ → ℕ → Prop) : Prop := ∀ D R b, isBoundedDatum D R → F R ≤ b → P D R b
 def forAllGenerators (P : ∀ {D : Datum2}, ℕ → ℕ → D.ThetaFamilyData → Prop) : Prop := forAllPeriodPoints F fun D R b => P R b (S.C D)
-def BoundedGenericLift2 := forAllPeriodPoints F fun D _ => DefinableBasicSets D
+def DefinableBasicSetsAtPeriodPoints := forAllPeriodPoints F fun D _ => DefinableBasicSets D
 def UniformDedekindZetaZeroFreeRegion := forAllPeriodPoints F fun D _ => FiniteSameValueFiber D
 def ArithmeticActionClosedSetCriterion := forAllPeriodPoints F SiegelSetCoverBounds
-def valuationBounds3 := forAllPeriodPoints F fun D _ => QuadraticFormGrowthBounds D
-def boundedSublattice := forAllPeriodPoints F fun D R b => projectionEntryBound D R b
+def QuadraticFormGrowthAtPeriodPoints := forAllPeriodPoints F fun D _ => QuadraticFormGrowthBounds D
+def ProjectionEntryBoundsAtPeriodPoints := forAllPeriodPoints F fun D R b => projectionEntryBound D R b
 def uniformLevelPointsInCusps := forAllPeriodPoints F LevelPointsInCusps
 def uniformLevelPointsNormBound := forAllPeriodPoints F LevelPointsNormBound
 def ProjectiveThetaImageInvariance := forAllPeriodPoints F fun D _ => CoordinateGrowthBounds D
@@ -130,7 +130,7 @@ def existsUnitJacobianMinor := forAllGenerators F S ThetaJacobianLowerBound
 def growthProp := forAllGenerators F S fun _ => ReductionFromThetaNorm
 def ThetaDecayBeatsPolynomial := forAllGenerators F S ThetaWeightedProductBound
 def PowerGrowthBound := forAllGenerators F S ThetaNormPowerComparison
-def ThetaChartLocalInvertibility := forAllGenerators F S ThetaChartAnalyticBound
+def UniformThetaChartAnalyticBounds := forAllGenerators F S ThetaChartAnalyticBound
 theorem forAllPeriodPoints.up {F F' P} (h : forAllPeriodPoints F P) (l : ∀ R, F R ≤ F' R) : forAllPeriodPoints F' P := fun D R b s k => h D R b s ((l R).trans k)
 
 end PureShimuraBounds2.ValuationMatrixBounds

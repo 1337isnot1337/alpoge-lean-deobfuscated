@@ -29,22 +29,22 @@ theorem ceilDiv_anti_of_le (m : ℕ) {μ μ' : ℕ} (h : μ' = 0 ∨ 0 < μ ∧ 
 
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {O : ValuationSubring K}
 
-theorem exists_uniformizer_of_dvr (h : IsDiscreteValuationRing O) : ∃ π, Uniform2 O π := by
+theorem exists_uniformizer_of_dvr (h : IsDiscreteValuationRing O) : ∃ π, IsValuationUniformizer O π := by
   obtain ⟨π, p⟩ := IsDiscreteValuationRing.exists_irreducible O
   refine ⟨π, fun z => p.ne_zero (Subtype.ext z), (O.valuation_lt_one_iff π).1 p.not_isUnit, fun a l => ?_⟩
   obtain ⟨c, e⟩ := Ideal.mem_span_singleton.1 (p.maximalIdeal_eq.le ((O.valuation_lt_one_iff ⟨a, (O.valuation_le_one_iff a).1 l.le⟩).2 l))
   rw [show a = π * c from congrArg Subtype.val e, map_mul]
   exact mul_le_of_le_one_right' (O.valuation_le_one c)
 
-theorem heightConductorBound_mono_pow {D : σ → Derivation k K K} {m a b : ℕ} {g π : K} {γ : O.ValueGroup} (u : Uniform2 O π) (h : FieldInequalityAt D O m (g * π ^ a) γ) (l : a ≤ b) :
-    FieldInequalityAt D O m (g * π ^ b) γ := by
+theorem heightConductorBound_mono_pow {D : σ → Derivation k K K} {m a b : ℕ} {g π : K} {γ : O.ValueGroup} (u : IsValuationUniformizer O π) (h : HasLogJacobianValuationBound D O m (g * π ^ a) γ) (l : a ≤ b) :
+    HasLogJacobianValuationBound D O m (g * π ^ b) γ := by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le l
   rw [pow_add, ← mul_assoc, mul_comm]
   exact h.smul (mul_le_of_le_one_left' ((map_pow _ _ _).trans_le (pow_le_one' u.2.1.le c)))
 
 theorem control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties := by
   intro k K _ _ _ _ _ σ _ _ z D _ μ m w
-  refine ⟨⟨⨅ (O) (o : RelativeDerivation k O) (π) (_ : Uniform2 O π), (boundedSubmodule2 D m (w O) k o.2).comap (LinearMap.mulRight k (π ^ (m - m ⌈/⌉ μ O))), fun g => ?_⟩,
+  refine ⟨⟨⨅ (O) (o : IsDiscreteValuationRingOver k O) (π) (_ : IsValuationUniformizer O π), (boundedSubmodule2 D m (w O) k o.2).comap (LinearMap.mulRight k (π ^ (m - m ⌈/⌉ μ O))), fun g => ?_⟩,
     fun g h O o π u => heightConductorBound_mono_pow u (a := 0) (by simpa using h O o) (Nat.zero_le _), fun g h => ⟨fun m' w' g' h' O o π u => ?_,
       fun w' μ' q O o π u => (heightConductorBound_mono_pow u (h O o π u) (Nat.sub_le_sub_left (ceilDiv_anti_of_le m (q O).2) m)).mono (q O).1, fun n x q O o => ?_⟩⟩
   · simp only [Submodule.mem_iInf]

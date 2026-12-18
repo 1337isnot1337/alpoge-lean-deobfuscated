@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.T
 open Matrix PureShimura2 PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace PureShimura2.LinearGroup.ResidueSubspaceFamily MixedDatum ShimuraComponentBounds ShimuraComponentBounds.Morphism3
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation flagWeightsSatisfy isBoundedDatum ReducedFourVertexData SymplecticGrowth)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum ReducedFourVertexData SymplecticGrowth)
 open PureShimuraBounds2.AlgebraicHeight (alg_bound_mono of_int_cast_abs_le bounded_zero3)
 open PureShimuraBounds2.K (hFrame7 hcLe3 le_ack_six_of_scale_bound)
 open Siegel2 (MatrixFamily)
@@ -31,7 +31,7 @@ theorem coeff_height_of_block_size {B : MixedDatum g} {b} (e : B.ρ = taggedCons
   have := PureShimuraBounds2.K.P.height_bound_map (Rat.castHom ℂ) (h.2.2.2 i p q)
   rw [e, basisCombination_single] at this
   exact Rat.cast_intCast (α := ℂ) (b i p q) ▸ this
-theorem consequence_of_common_and_shared {D E : Datum2} (ε : Fin D.n → Fin E.n) (z : ContainsSpecialLinear2 Z) (h : ∀ y ∈ E.X, (fun a => y (ε a)) ∈ D.X)
+theorem consequence_of_common_and_shared {D E : Datum2} (ε : Fin D.n → Fin E.n) (z : ScaleAtLeast65536 Z) (h : ∀ y ∈ E.X, (fun a => y (ε a)) ∈ D.X)
     (monoElt : ∀ x y : Vec2 E.n ℚ, (fun a => (ad E.L ℚ x *ᵥ y) (ε a)) = ad D.L ℚ (fun a => x (ε a)) *ᵥ fun a => y (ε a)) :
     ∃ α, ReducedFourVertexData Z α ∧ SymplecticGrowth E D α 0 ∧ ∀ y, realMatrix α *ᵥ y + 0 = fun a => y (ε a) := by
   obtain ⟨α, e⟩ : ∃ α : Matrix (Fin D.n) (Fin E.n) ℚ, ∀ a k, α a k = if ε a = k then 1 else 0 := ⟨of fun a k => _, fun _ _ => rfl⟩
@@ -74,7 +74,7 @@ theorem RationalPeriodMap.small (h : RationalPeriodMap e e₂ b b' b₂ Λ) (ρ 
     (forall_sumCombine_iff2 _).2 ⟨fun j => alg_bound_mono (q.1.2 j) (l 5), fun j => alg_bound_mono (q.2.2 j) (l 5)⟩⟩
   rw [← u, ← w] at this
   simpa using ((PureShimuraBounds2.K.everyAtom.algebraic_height_properties _ _ (this i)).2.2.2.2.2.2 (Λ i k) (by simp)).2
-theorem RationalPeriodMap.iterated_denominator_bound (h : RationalPeriodMap e e₂ b b' b₂ Λ) (a₀ : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (inducedMap : GroundRelation F) (gatherAt : PureShimuraBounds2.AdaptedPolynomialBasis F) (s₂ : isBoundedDatum E₂ Z)
+theorem RationalPeriodMap.iterated_denominator_bound (h : RationalPeriodMap e e₂ b b' b₂ Λ) (a₀ : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) (inducedMap : MonotoneWithAckermannLowerBound F) (gatherAt : PureShimuraBounds2.AdaptedPolynomialBasis F) (s₂ : isBoundedDatum E₂ Z)
     (s : isBoundedDatum B₂.E Z) (hA : ∀ i j, |Λ i j| ≤ A 5 Z) {U N y} (o : E₂.TorsionMatrixCompatibility U y) (d : E₂.PrimePowerOrbitLocalSpec U N) (n : N ≤ Z) :
     ∃ N' ≤ F^[5] Z, B₂.E.PrimePowerOrbitLocalSpec (U.map (Λ.map Int.cast).mulVecLin) N' := by
   obtain ⟨a, la, ha⟩ := scaleChain B₂.E Z s.1 ⟨s.2.1.1, fun i j k => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (s.2.1.2 i j k))⟩
@@ -91,7 +91,7 @@ theorem RationalPeriodMap.iterated_denominator_bound (h : RationalPeriodMap e e�
   obtain ⟨η, i, j⟩ := h.isAut_unipotent_real a₀.G.f.hCoefficientNorm a₀.G.f.hLTwo x.lv (inv_mem hγ)
   refine ⟨N', nb.trans ?_, ?_⟩
   · have l : Z ≤ F^[4] Z := iterate_mono_count inducedMap (Nat.zero_le 4) Z
-    have z : ContainsSpecialLinear2 (F^[4] Z) := le_trans s.1 l
+    have z : ScaleAtLeast65536 (F^[4] Z) := le_trans s.1 l
     have c := fun j (u : j ≤ 9 * 4) => (ShimuraComponentBounds.ackIterate_mono u Z).trans (ackIterate_le_iterate inducedMap 4 Z)
     have : PureShimuraBounds2.K.levelPowerOperator (hFrame7 z) E₂.n 0 := ⟨s₂.2.1.1.trans l⟩
     have : PureShimuraBounds2.K.levelPowerOperator (hFrame7 z) N 0 := ⟨n.trans l⟩
@@ -104,8 +104,8 @@ theorem RationalPeriodMap.iterated_denominator_bound (h : RationalPeriodMap e e�
   refine congrArg (Submodule.map · _) (LinearMap.ext fun w => ?_)
   simp only [LinearMap.comp_apply, mulVecLin_apply, j]
   rw [mulVec_mulVec w (castMap2 γ⁻¹), show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, one_mulVec]
-theorem exists_target_index_with_bounds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (inducedMap : GroundRelation F) (gatherAt : PureShimuraBounds2.AdaptedPolynomialBasis F) (p : IsProductDatum e) (p₂ : IsProductDatum e₂) (s : IsBoundedContext B Z) (s' : IsBoundedContext B' Z)
-    (s₂ : IsBoundedContext B₂ Z) (t : isBoundedDatum E₂ Z) (G : ShiftedBaseIndex E₂.n) : ∃ U : ShiftedBaseIndex B₂.E.n, (∀ N ≤ Z, ∀ y, E₂.TorsionMatrixCompatibility G y → E₂.PrimePowerOrbitLocalSpec G N → ∃ N' ≤ F^[5] Z, B₂.E.PrimePowerOrbitLocalSpec U N') ∧
+theorem exists_target_index_with_bounds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) (inducedMap : MonotoneWithAckermannLowerBound F) (gatherAt : PureShimuraBounds2.AdaptedPolynomialBasis F) (p : IsProductDatum e) (p₂ : IsProductDatum e₂) (s : IsBoundedContext B Z) (s' : IsBoundedContext B' Z)
+    (s₂ : IsBoundedContext B₂ Z) (t : isBoundedDatum E₂ Z) (G : RationalSubspace E₂.n) : ∃ U : RationalSubspace B₂.E.n, (∀ N ≤ Z, ∀ y, E₂.TorsionMatrixCompatibility G y → E₂.PrimePowerOrbitLocalSpec G N → ∃ N' ≤ F^[5] Z, B₂.E.PrimePowerOrbitLocalSpec U N') ∧
       ∀ 𝔥 (x : B.P r) (x' : B'.P r), IsAdmissibleExtension (B := B₂) (𝔥, U) (reindexedBlockDiagonal x.1 x'.1, prob e x.2 x'.2) ↔ ExplicitAbc B B' e₂ 𝔥 G x x' := by
   obtain ⟨b, ρ, m⟩ := exists_basis_of_siegelModel B.sum_single_mul_eq
   obtain ⟨b', ρ', m'⟩ := exists_basis_of_siegelModel B'.sum_single_mul_eq

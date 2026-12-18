@@ -46,20 +46,20 @@ variable {L Ω F : Type} [Field L] [Field Ω] [Field F] [Algebra L Ω] [Algebra 
 
 structure ResidueFunctionalData (l : ℕ → S.ComponentPlace → F →ₗ[Ω] Ω) (c : S.ComponentPlace → Ω) (g : ℕ → S.ComponentPlace → F) : Prop where
   size : ∀ β ∈ E, c β ≠ 0 ∧ b (c β) = M.v (S.other4 β).1 (M.par β)
-  le : ∀ β ∈ E, ∀ n, ∀ φ ∈ forall_mem_countable X b n, b (l n β φ) ≤ 1
-  iff : ∀ β ∈ E, ∀ n, ∀ φ ∈ forall_mem_countable X b n, ∀ e, b e ≤ 1 →
+  le : ∀ β ∈ E, ∀ n, ∀ φ ∈ gaussSupNormUnitBall X b n, b (l n β φ) ≤ 1
+  iff : ∀ β ∈ E, ∀ n, ∀ φ ∈ gaussSupNormUnitBall X b n, ∀ e, b e ≤ 1 →
     (inBranchIdeal M β (φ * M.gen X β ^ n - algebraMap Ω F e) ↔ b (l n β φ - e) ≤ b (c β))
-  mul : ∀ β ∈ E, ∀ n n', ∀ φ ∈ forall_mem_countable X b n, ∀ ψ ∈ forall_mem_countable X b n', b (l (n + n') β (φ * ψ) - l n β φ * l n' β ψ) ≤ b (c β)
-  dual : ∀ β ∈ E, ∀ n ≥ 2, g n β ∈ forall_mem_countable X b n ∧ ∀ β' ∈ E, b (l n β' (g n β) - if β' = β then 1 else 0) ≤ b (c β')
+  mul : ∀ β ∈ E, ∀ n n', ∀ φ ∈ gaussSupNormUnitBall X b n, ∀ ψ ∈ gaussSupNormUnitBall X b n', b (l (n + n') β (φ * ψ) - l n β φ * l n' β ψ) ≤ b (c β)
+  dual : ∀ β ∈ E, ∀ n ≥ 2, g n β ∈ gaussSupNormUnitBall X b n ∧ ∀ β' ∈ E, b (l n β' (g n β) - if β' = β then 1 else 0) ≤ b (c β')
 
 variable {X b M E} {l : ℕ → S.ComponentPlace → F →ₗ[Ω] Ω} {c : S.ComponentPlace → Ω} {g : ℕ → S.ComponentPlace → F}
 
 omit [Algebra L Ω] in
-theorem ResidueFunctionalData.split (h : ResidueFunctionalData X b M E l c g) {n : ℕ} (hn : 2 ≤ n) (hb : linearCombinations (valuationReal b) (forall_mem_countable X b n) ⊆ forall_mem_countable X b n)
-    {P : Finset S.ComponentPlace} (hP : P ⊆ E) (e : S.ComponentPlace → Ω) (he : ∀ β ∈ P, b (e β) ≤ 1) {φ : F} (hφ : φ ∈ forall_mem_countable X b n) :
-    φ - ∑ β ∈ P, e β • g n β ∈ forall_mem_countable X b n ∧ ∀ β' ∈ E, b (l n β' φ - if β' ∈ P then e β' else 0) ≤ b (c β') →
+theorem ResidueFunctionalData.split (h : ResidueFunctionalData X b M E l c g) {n : ℕ} (hn : 2 ≤ n) (hb : linearCombinations (valuationReal b) (gaussSupNormUnitBall X b n) ⊆ gaussSupNormUnitBall X b n)
+    {P : Finset S.ComponentPlace} (hP : P ⊆ E) (e : S.ComponentPlace → Ω) (he : ∀ β ∈ P, b (e β) ≤ 1) {φ : F} (hφ : φ ∈ gaussSupNormUnitBall X b n) :
+    φ - ∑ β ∈ P, e β • g n β ∈ gaussSupNormUnitBall X b n ∧ ∀ β' ∈ E, b (l n β' φ - if β' ∈ P then e β' else 0) ≤ b (c β') →
       inBranchIdeal M β' ((φ - ∑ β ∈ P, e β • g n β) * M.gen X β' ^ n) := by
-  have m : φ - ∑ β ∈ P, e β • g n β ∈ forall_mem_countable X b n := hb (by
+  have m : φ - ∑ β ∈ P, e β • g n β ∈ gaussSupNormUnitBall X b n := hb (by
     rw [sub_eq_add_neg, ← neg_one_smul Ω]
     exact add_mem_integral_span (subset_integralSpan hφ) (smul_mem_integral_span (by simp) (sum_mem_integral_span _ _ fun β hβ =>
       smul_mem_integral_span (he β hβ) (subset_integralSpan (h.dual β (hP hβ) n hn).1))))

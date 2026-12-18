@@ -144,7 +144,7 @@ theorem exists_integral_unitary_adjustment (f : IsAdmissibleData2 ψ a e (Algebr
     (∀ c ∈ C, e * c * e = c → Commute J (θ c) ∧ Commute J (degree4 ψ' g * θ c * g)) → ∃ G, ∃ v ∈ Λ m, G = 1 + N • v ∧ degree4 ψ' G * G = 1 ∧
       Commute (up ℝ a') G ∧ G * θ e = g * θ e ∧ (∀ c ∈ C, Commute (θ c) G) ∧ ∀ j (W : Submodule ℝ (M m ℝ)),
         (∀ y ∈ W, up ℝ a' * up ℝ a' * y ∈ W) → (∀ y ∈ U j, θ y ∈ W) → ∀ x ∈ U j, G * θ x * degree4 ψ' G ∈ W := by
-  obtain ⟨T, T', c₀, t1, t2, hTSpec, hTPrimeSpec, c0, h⟩ := normalize_with_positions f
+  obtain ⟨T, T', c₀, t1, t2, hTSpec, hTPrimeSpec, c0, h⟩ := exists_commuting_unitary_lift f
   choose tb hTbSpec using fun x : M n ℚ => exists_trace_bound x.charpoly_monic.ne_zero
   obtain ⟨c, ⟨c1, c2⟩, d1, d2, d3⟩ := (((Filter.eventually_ge_atTop c₀).and (Filter.eventually_ge_atTop 2)).and
     (((Filter.eventually_all_finite t1).2 fun x p => (eventually_pow_smul_mem_of_generators hS.ge (hS.le (hTSpec p))).and (Filter.eventually_ge_atTop (tb x))).and

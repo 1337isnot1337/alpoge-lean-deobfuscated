@@ -32,7 +32,7 @@ theorem common_chart_for_family : ImportedFoundations → reembeddingExists := b
   have ex : ∀ (c : H × Fin (N' + 1)) i, ∃ l, x c.1 i l ≠ 0 ∧ ∀ j, x c.1 i j / x c.1 i l ∈ affineChartAlgebra E z c.2 := fun c i => by
     simpa only [Equiv.symm_apply_apply] using (hz c.2).2.2.2 (ε (c.1, i))
   choose l hLNeZero4 hl using ex
-  choose e₀ hFLe3 hF hχ using fun c => AffineChartCoordinates.exists_chart_specialization_hom (gen G') z (fun f k h => (hSpec.2 f k h).2) c (hz c).1 (affineChartAlgebra E z c) rfl
+  choose e₀ TranscendenceBasisWithDualDerivations hF hχ using fun c => AffineChartCoordinates.exists_chart_specialization_hom (gen G') z (fun f k h => (hSpec.2 f k h).2) c (hz c).1 (affineChartAlgebra E z c) rfl
   obtain ⟨x', hx'⟩ : ∃ x' : H × Fin (N' + 1) → Fin r → Fin N → L, ∀ c i, x' c i = (x c.1 i (l c i))⁻¹ • x c.1 i := ⟨_, fun _ _ => rfl⟩
   have hNormalized : ∀ c i j, x' c i j = x c.1 i j / x c.1 i (l c i) := fun c i j => by
     rw [hx', Pi.smul_apply, smul_eq_mul, div_eq_inv_mul]
@@ -43,7 +43,7 @@ theorem common_chart_for_family : ImportedFoundations → reembeddingExists := b
   have hAevalCoe : ∀ c i (f : Poly2 N E), ((aeval (ξ c i) f : affineChartAlgebra E z c.2) : L) = aeval (x' c i) f := fun c i f => by
     rw [AffineChartCoordinates.coe_aeval_subalgebra2, hξ]
   obtain ⟨M, hM⟩ : ∃ M : ∀ c : H × Fin (N' + 1), (Fin r → Fin (N - (n + 1)) → J) × (Fin r → Fin (N - (n + 1)) → Fin N) → affineChartAlgebra E z c.2,
-    ∀ c s, M c s = ∏ i, aeval (ξ c i) (exists_eval_det_ne_zero_of_indep (G c.1) (s.1 i) (s.2 i)) := ⟨_, fun _ _ => rfl⟩
+    ∀ c s, M c s = ∏ i, aeval (ξ c i) (jacobianMinor (G c.1) (s.1 i) (s.2 i)) := ⟨_, fun _ _ => rfl⟩
   obtain ⟨Δ, hΔ⟩ : ∃ Δ : H × Fin (N' + 1) → (Fin r → Fin n → Fin N) → L, ∀ c S,
     Δ c S = (Matrix.of fun u v : Fin r × Fin n => D (.inr u) (x' c v.1 (S v.1 v.2))).det := ⟨_, fun _ _ => rfl⟩
   obtain ⟨q, c, S, ne, all⟩ := AffineChartCoordinates.exists_finite_enumeration fun (c : H × Fin (N' + 1))
@@ -75,8 +75,8 @@ theorem common_chart_for_family : ImportedFoundations → reembeddingExists := b
       ∀ i j, e₀ (c β).2 (x' (c β) i j * Γ β) ≤ e' :=
     ((eventually_gt_atTop 0).and (eventually_all.2 fun β => (eventually_ge_atTop _).and ((eventually_ge_atTop _).and
       (eventually_all.2 fun i => eventually_all.2 fun j => eventually_ge_atTop _)))).exists
-  obtain ⟨F, hFDiag, hFOff⟩ : ∃ F : H → Fin q → L → Poly2 (N' + 1) E, (∀ β t, F (c β).1 β t = hFLe3 (c β).2 t e') ∧ ∀ h β t, (c β).1 ≠ h → F h β t = 0 :=
-    ⟨fun h β t => if (c β).1 = h then hFLe3 (c β).2 t e' else 0, fun _ _ => ite_eq_left rfl, fun _ _ _ h => ite_eq_right h⟩
+  obtain ⟨F, hFDiag, hFOff⟩ : ∃ F : H → Fin q → L → Poly2 (N' + 1) E, (∀ β t, F (c β).1 β t = TranscendenceBasisWithDualDerivations (c β).2 t e') ∧ ∀ h β t, (c β).1 ≠ h → F h β t = 0 :=
+    ⟨fun h β t => if (c β).1 = h then TranscendenceBasisWithDualDerivations (c β).2 t e' else 0, fun _ _ => ite_eq_left rfl, fun _ _ _ h => ite_eq_right h⟩
   have hFHomog : ∀ h β, ∀ t ∈ affineChartAlgebra E z (c β).2, e₀ (c β).2 t ≤ e' → (F h β t).IsHomogeneous e' := fun h β t a b => by
     by_cases u : (c β).1 = h
     · rw [← u, hFDiag]

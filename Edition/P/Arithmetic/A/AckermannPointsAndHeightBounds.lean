@@ -32,7 +32,7 @@ theorem importedStableNeronHeightBound : NeronIdealHeightBound fun g n d => ack 
 theorem height_bound_ack : FaltingsHeightBound2 fun g n d => ack 28 (g + n + d + 5) :=
   (neron_faltings_bounds_of_ideal equivariant_lift_exists dual_spec_holds _ ack_bound_explicit).2
 
-theorem importedAllVarietiesOccurInFamilies : AllVarietiesOccurInFamilies2 := pointed_curve_existence_holds dual_points_input dual_reduction_extension dual_final_assembly small _ _ projective_level_ack_bound
+theorem importedAllVarietiesOccurInFamilies : AllVarietiesOccurInFamilies2 := families_step_of_theta_height_bound dual_points_input dual_reduction_extension dual_final_assembly small _ _ projective_level_ack_bound
 
 theorem dual_bound_holds : ArchimedeanTopFormBound :=
   archimedean_top_form_bound dual_points_input dual_points_consequence dual_foundation_triple dual_final_assembly small (top_form_height_finiteness dual_foundation dual_foundation_step dual_points_input dual_auxiliary_reduction dual_reduction_witness)

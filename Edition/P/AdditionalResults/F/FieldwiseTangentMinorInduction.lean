@@ -124,21 +124,21 @@ private theorem gap_bound_by_elimination_induction (h : BlockTangentHeightBound 
     {T : ℕ} (hd : AvoidsBoundedBlockHomogeneousZeros r T f P) (hτ : ∀ m < T, t m ≤ τ) (k : ℕ) :
     ∀ (n : ℕ) (A : Finset Z) (G : Z → MvPolynomial Z ℤ), A.card < k → Fintype.card Z + r * Fintype.card ι ≤ n →
       r ≤ n → (∀ b ∉ range f, Small2 Sum.isLeft n (R b)) → (∀ i ∉ A, Small2 (fun _ => ()) n (G i)) →
-      IsRegularCoordinateSystem2 (Subtype.val : A → Z) G z → (exists_power_series_correction e)^[k] n ≤ T →
+      IsRegularCoordinateSystem2 (Subtype.val : A → Z) G z → (boundStep e)^[k] n ≤ T →
       r * η ≤ (Fintype.card Z + 1) * logHeight z + μ + τ := by
   classical
   induction k with
   | zero => exact fun _ _ _ h0 => absurd h0 (Nat.not_lt_zero _)
   | succ k ih =>
   intro n A G hA hn hr hR hG hz hT
-  have hT' : exists_power_series_correction e n ≤ T := (le_iterate_correction e k _).trans hT
-  have hs : n ≤ exists_power_series_correction e n := le_iterate_correction e 1 n
+  have hT' : boundStep e n ≤ T := (le_iterate_correction e k _).trans hT
+  have hs : n ≤ boundStep e n := le_iterate_correction e 1 n
   by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧ specialize8 (z ∘ Subtype.val) H = 0
   · obtain ⟨H, h0, hH, hSum21⟩ := hc
     obtain ⟨G₀, h1, h2, h3⟩ := exists_small_relation_of_specialize_zero h0
       (by simpa using small_rename_of_injective (β' := fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
     obtain ⟨G', h4, h5, s, hSize⟩ := exists_small_relation_nonsingular h1 h2 h3
-    refine ih (exists_power_series_correction e n) _ _ (by have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
+    refine ih (boundStep e n) _ _ (by have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
       (fun b hb => small_mono34 (hR b hb) hs) (fun i hi => ?_) (regular_system_erase_of_pderiv_ne_zero2 hz h5 hSize) hT
     by_cases his : i = s
     · rw [his, update_self]
@@ -171,7 +171,7 @@ private theorem gap_bound_by_elimination_induction (h : BlockTangentHeightBound 
   have h4 : (1 / (n + 1) : ℝ) * (logHeight z + ∑ j, logHeight (x j)) ≤ logHeight z + μ := by
     rw [one_div_mul_eq_div, div_le_iff₀ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hr) hμ, mul_nonneg h3 (Nat.cast_nonneg (α := ℝ) n)]
-  nlinarith [hτ n (lt_of_lt_of_le (by unfold exists_power_series_correction; omega) hT'),
+  nlinarith [hτ n (lt_of_lt_of_le (by unfold boundStep; omega) hT'),
     mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCardLe) h3]
 
 theorem gap_mul_le_of_dense_points (h : BlockTangentHeightBound F e t) (hf : Injective f) (hn : Fintype.card Z + r * Fintype.card ι ≤ n) (hr : r ≤ n)

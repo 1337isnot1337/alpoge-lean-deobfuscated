@@ -7,7 +7,7 @@ import P.PureShimura.P.PadicNilpotentExponentialsAndWeights
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.NilpotentWeightDecomposition
+namespace PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition
 open Matrix Finset PureShimura2.L CellAssignment ModularImageIndex
 section
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {h y z : Vec2 n K} {g : GL (Fin n) K} {i j : ℤ}
@@ -158,4 +158,4 @@ theorem degree_closure_realization (hCompat69 : NilpotentExpEstimates) (interval
   rw [mul_inv_le_iff₀ (p _), ← mul_div_assoc, div_le_iff₀ (p _), ← pow_add, ← pow_add] at this
   exact this.trans (pow_le_pow_of_le4 (by linarith))
 
-end PureShimura2.hEAux7.NilpotentWeightDecomposition
+end PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition

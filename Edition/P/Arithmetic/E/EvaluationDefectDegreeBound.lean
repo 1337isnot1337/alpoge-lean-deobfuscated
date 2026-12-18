@@ -36,16 +36,16 @@ theorem sum_range_deg_step_eq_sum_Ioc (y : A.M.F) (R : ℕ) :
     rfl
 
 theorem sum_local_defect_mul_log_le_deg_diff (h₀ : E.IsAdapted (0, 1)) (s : Finset Nat.Primes) (e : ℕ) :
-    ∑ ℓ ∈ s, A.localDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1)) * Real.log ℓ ≤
-      d.deg (E.product_le_sections e) - d.deg (E.product_le_sections (e + 1)) + d.deg ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) +
+    ∑ ℓ ∈ s, A.localDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1)) * Real.log ℓ ≤
+      d.deg (E.sectionSpace e) - d.deg (E.sectionSpace (e + 1)) + d.deg ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - e)) +
         4 * sizeLogCost (2 * e + 2) := by
   have word := generated_sections_of_finite_basic E.toData2 E.fin
-  have part : ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1)) ≤
-      A.tau2 (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1)) :=
+  have part : ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1)) ≤
+      A.tau2 (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1)) :=
     (summable_log_mul_localDefect (d.summable (EvaluationDefects.ev 0 (e + 1)) _ (word (e + 1)))).sum_le_tsum s fun ℓ _ =>
       mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
   have hq : intPairToRat (0, 1) = ((0 : ℚ), (1 : ℚ)) := by simp [intPairToRat]
-  have im : commutant_bound_of_pow_sub (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1)) = (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e) := by
+  have im : integerMatrixImage (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1)) = (E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - e) := by
     have h := IntegralEvaluation.eval_image_eq_step (p := (0, 1)) E (by rw [hq]; exact h₀) e
     rw [hq] at h
     exact h
@@ -61,38 +61,38 @@ theorem weighted_total_local_defect_le : TotalLocalDefectLogSumBound := by
   intro A d k E h₀ s
   have word := generated_sections_of_finite_basic E.toData2 E.fin
   have hq : intPairToRat (0, 1) = ((0 : ℚ), (1 : ℚ)) := by simp [intPairToRat]
-  have hFiberBound : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.degree2 := by
+  have hFiberBound : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.totalRadius := by
     have h := IntegralEvaluation.supportFiltration_eval_boundedBy (p := (0, 1)) E (by rw [hq]; exact h₀)
     rw [hq] at h
     exact h
   have hD := d.adjustedD_eq_neg_sum (LocalPointData.triv A) (finite_basic_data_fiber E.toData2 E.fin (0, 1)) hFiberBound
   simp only [d.adjustedD_triv, d.adjustedDegree_triv] at hD
   have lhs : ∑ ℓ ∈ s, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ =
-      ∑ e ∈ Finset.range (2 * E.degree2), ∑ ℓ ∈ s,
-          A.localDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1)) * Real.log ℓ := by
+      ∑ e ∈ Finset.range (2 * E.totalRadius), ∑ ℓ ∈ s,
+          A.localDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1)) * Real.log ℓ := by
     simp only [EvaluationDefects.totalLocalDefect, Finset.sum_mul]
     exact Finset.sum_comm
   have hz : 0 ≤ ∑ v, d.D (E.z v) := Finset.sum_nonneg fun v _ => d.D_nonneg (E.fin v)
   unfold totalLocalDefectBound
   rw [lhs]
-  rcases Nat.eq_zero_or_pos E.degree2 with hR | hR
+  rcases Nat.eq_zero_or_pos E.totalRadius with hR | hR
   · have hDZero : d.D (E.eval2 (0, 1)) = 0 := by
       rw [hD, hR]
       simp
     rw [hDZero, hR]
     simp only [mul_zero, Finset.range_zero, Finset.sum_empty, Nat.cast_zero]
     nlinarith
-  · have one : ∀ e ∈ Finset.range (2 * E.degree2),
-        ∑ ℓ ∈ s, A.localDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1)) * Real.log ℓ ≤
-          (d.deg (E.product_le_sections e) - d.deg (E.product_le_sections (e + 1))) + d.deg ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) +
-            4 * sizeLogCost (4 * E.degree2) := fun e he => by
+  · have one : ∀ e ∈ Finset.range (2 * E.totalRadius),
+        ∑ ℓ ∈ s, A.localDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1)) * Real.log ℓ ≤
+          (d.deg (E.sectionSpace e) - d.deg (E.sectionSpace (e + 1))) + d.deg ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - e)) +
+            4 * sizeLogCost (4 * E.totalRadius) := fun e he => by
       have step := sum_local_defect_mul_log_le_deg_diff d E h₀ s e
-      have exponent_le_vanishing_bound : sizeLogCost (2 * e + 2) ≤ sizeLogCost (4 * E.degree2) :=
+      have exponent_le_vanishing_bound : sizeLogCost (2 * e + 2) ≤ sizeLogCost (4 * E.totalRadius) :=
           sizeLogCost_mono (by have := Finset.mem_range.1 he; omega)
       linarith
-    have hTelescope : ∑ e ∈ Finset.range (2 * E.degree2), (d.deg (E.product_le_sections e) - d.deg (E.product_le_sections (e + 1))) =
-        d.deg (E.product_le_sections 0) - d.deg (E.product_le_sections (2 * E.degree2)) := Finset.sum_range_sub' _ _
-    have steps : ∑ e ∈ Finset.range (2 * E.degree2), d.deg ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) =
+    have hTelescope : ∑ e ∈ Finset.range (2 * E.totalRadius), (d.deg (E.sectionSpace e) - d.deg (E.sectionSpace (e + 1))) =
+        d.deg (E.sectionSpace 0) - d.deg (E.sectionSpace (2 * E.totalRadius)) := Finset.sum_range_sub' _ _
+    have steps : ∑ e ∈ Finset.range (2 * E.totalRadius), d.deg ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - e)) =
         -d.D (E.eval2 (0, 1)) := by
       rw [sum_range_deg_step_eq_sum_Ioc, hD, neg_neg]
     have sum := Finset.sum_le_sum one
@@ -100,7 +100,7 @@ theorem weighted_total_local_defect_le : TotalLocalDefectLogSumBound := by
         Finset.card_range,
       nsmul_eq_mul] at sum
     push_cast at sum
-    have hEmptyBound := SupportReduction.degree_sections_lower_with_defects E d hR (e := 2 * E.degree2) (by omega) ∅
+    have hEmptyBound := SupportReduction.degree_sections_lower_with_defects E d hR (e := 2 * E.totalRadius) (by omega) ∅
     simp only [Finset.sum_empty, add_zero, Finset.sum_neg_distrib] at hEmptyBound
     have top := d.nonpos _ (word 0)
     have exponent_le_vanishing_bound := EvaluationDefects.tower_error_le hR (EvaluationDefects.one_le_height_of_totalRadius_pos E hR)

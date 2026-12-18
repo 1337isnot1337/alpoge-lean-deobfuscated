@@ -133,7 +133,7 @@ theorem normSq_gain_lower_bound (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * Real.
   obtain ⟨y, hfy, hyLower, hyUpper, hdy, hyAux, hny⟩ :=
     exists_scaled_grid_approx w hT hScaleLarge (hlo.trans hlh) hhi hT₁ (by linarith)
   have hTermNonneg : 0 ≤ shearErrorBound scale12 T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
-    unfold shearErrorBound conditionalEntropy_le_error_bound; positivity
+    unfold shearErrorBound entropyScale; positivity
   refine ⟨y, hfy, hyLower, hdy, ?_, ?_⟩
   · unfold shearErrorBudget
     have : 0 ≤ 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scale12 * T := by positivity

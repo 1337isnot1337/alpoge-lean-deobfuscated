@@ -218,16 +218,16 @@ def EquivariantReduction : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X
 def LeadCoefficientValuationBound : Prop := forAllImportedModels fun _ Ω _ _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, ∀ (a a' : ℤ) (i N : ℕ),
   2 ≤ a → 2 ≤ a' → ∀ s ∈ integralJetTensors X b a a' i, ∀ (c : Ω), ∀ y ∈ unitBall (gaussSupNorm X (a + a' + i) b) (X.R (a + a' + i) 0),
   c ≠ 0 → jetMap X.D i s = c • y → M.reduceQuotientByDerivPow X (a + a' + i) y β.1 ≠ 0 →
-  β.2.order3 (M.reduceQuotientByDerivPow X (a + a' + i) y β.1 * S.gen β ^ (a + a' + i)) ≤ N → (i - N : ℝ) * M.chain_of_normal β / 2 ≤ size2 (b c)
+  β.2.order3 (M.reduceQuotientByDerivPow X (a + a' + i) y β.1 * S.gen β ^ (a + a' + i)) ≤ N → (i - N : ℝ) * M.branchLengthPairSum β / 2 ≤ size2 (b c)
 
 def GenusZeroReductionDivisor : Prop := forAllImportedModels fun L _ _ _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, genus2 L (S.K β.1) = 1 →
   S.d β.1 = 1 → ∀ (n : ℤ) (μ : ℝ≥0), 1 ≤ n → μ ≠ 0 → ∃ E : Divisor2 L (S.K β.1),
-    (E.indexWeight - n : ℝ) * M.chain_of_normal β ≤ size2 μ ∧
+    (E.indexWeight - n : ℝ) * M.branchLengthPairSum β ≤ size2 μ ∧
       ∀ q ∈ X.R n 0, M.differentialNorm X n β.1 q = 1 → μ * gaussSupNorm X n b q ≤ 1 → M.reduceQuotientByDerivPow X n q β.1 ∈ riemannRochSpace2 L E
 
 def GenusZeroLeadBound : Prop := forAllImportedModels fun L Ω _ _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, genus2 L (S.K β.1) = 1 →
   S.d β.1 = 1 → ∀ (a a' : ℤ) (i : ℕ), 2 ≤ a → 2 ≤ a' → ∀ s ∈ integralJetTensors X b a a' i, ∀ (c : Ω) y, c ≠ 0 →
-  jetMap X.D i s = c • y → M.differentialNorm X (a + a' + i) β.1 y = 1 → (4 * i - a - a' : ℝ) * M.chain_of_normal β / 2 ≤ size2 (b c)
+  jetMap X.D i s = c • y → M.differentialNorm X (a + a' + i) β.1 y = 1 → (4 * i - a - a' : ℝ) * M.branchLengthPairSum β / 2 ≤ size2 (b c)
 
 def InterpolationOnFibers : Prop := ∀ (L : Type) [Field L] (S : NodalConfiguration L) (n : ℤ) (m : S.ComponentPlace → ℕ) (t : S.ComponentPlace → ℕ → L),
   (∀ v, 0 < S.d v → ∑ β ∈ S.positiveDegreeBranches with β.1 = v, (m β : ℤ) < (n - 1) * S.d v) →
@@ -245,11 +245,11 @@ def JetNormDropFormula : Prop := forAllImportedModels fun _ Ω F _ _ _ _ _ _ X b
 def AveragedLeadCostBound : Prop := forAllImportedModels fun _ Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ (a a' : ℤ) (i r : ℕ) (e : Fin r → F)
   (c : Fin r → Ω) (τ : S.ComponentPlace → ℝ), 3 ≤ a → 3 ≤ a' → OrthonormalJetLifts X b a a' i e c → (∀ β, 0 ≤ τ β ∧ τ β ≤ 1) →
   (∀ v, ∑ β ∈ S.positiveDegreeBranches with β.1 = v, τ β ≤ S.d v) →
-    (∑ β ∈ S.positiveDegreeBranches, (2 * τ β - τ β ^ 2) * M.chain_of_normal β / 2) * (i * (i - 1) / 2) ≤ ∑ l, size2 (b (c l))
+    (∑ β ∈ S.positiveDegreeBranches, (2 * τ β - τ β ^ 2) * M.branchLengthPairSum β / 2) * (i * (i - 1) / 2) ≤ ∑ l, size2 (b (c l))
 
 def GenusZeroLeadCostBound : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, genus2 L (S.K β.1) = 1 →
   S.d β.1 = 1 → ∀ (a a' : ℤ) (i r : ℕ) (e : Fin r → F) (c : Fin r → Ω), 2 ≤ a → 2 ≤ a' → OrthonormalJetLifts X b a a' i e c →
-    i * ((4 * i - a - a') * M.chain_of_normal β / 2) ≤ ∑ l, size2 (b (c l))
+    i * ((4 * i - a - a') * M.branchLengthPairSum β / 2) ≤ ∑ l, size2 (b (c l))
 
 def TransferCostQuadraticBound : Prop := holdsForAllPlaces fun L Ω F _ _ _ _ _ _ X b => 2 ≤ genus2 Ω F → ∀ p, admitsChainWeightBound L X b p →
   ∀ a a' i : ℕ, 3 ≤ a' → a' ≤ a → JetMapSurjective X a a' i → p * (((i * (i - a) : ℕ) : ℝ) / 2) ≤ jetNormDrop X b a a' i

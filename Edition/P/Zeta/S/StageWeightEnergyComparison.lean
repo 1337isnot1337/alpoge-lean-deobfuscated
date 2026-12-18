@@ -31,7 +31,7 @@ theorem stage_energy_comparison_and_drop {σ Pl Rest : Type} [Fintype σ] [Decid
         Real.sqrt (IsAdmissibleZeta.totalSelfEnergy sc.n (boundedStepFamily h η (scaledIndicatorWeights A f))) ∧
       IsAdmissibleZeta.totalSelfEnergy sc.n (boundedStepFamily h η (scaledIndicatorWeights A f)) ≤ m * Fintype.card σ ∧
       lam * (IsAdmissibleZeta.totalSelfEnergy sc.n (boundedStepFamily h η (scaledIndicatorWeights A f)) - IsAdmissibleZeta.totalSelfEnergy sc.n (boundedStepFamily h η (transferredIndicatorWeights e h η lam A f))) / 2 ≤
-        A * h * (∑ π, ((WeightSystem.exists_weights_halve_of_truncate (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.exists_weights_halve_of_truncate (f (e.lo π))).wt η m k₀ k₁)) +
+        A * h * (∑ π, ((WeightSystem.indicatorBelow (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.indicatorBelow (f (e.lo π))).wt η m k₀ k₁)) +
           2 * h * η * Fintype.card σ := by
   classical
   clear hη
@@ -73,7 +73,7 @@ theorem stage_energy_comparison_and_drop {σ Pl Rest : Type} [Fintype σ] [Decid
     intro k; rw [hSquareInterpCoe]; field_simp
   have hIndicatorCoe : ∀ α j k, (scaledIndicatorWeights A f α j k : ℝ) = A * (if j < f α k then 1 else 0) := by
     intro α j k
-    simp only [scaledIndicatorWeights, scaleWeights2, WeightSystem.exists_weights_halve_of_truncate]
+    simp only [scaledIndicatorWeights, scaleWeights2, WeightSystem.indicatorBelow]
     split_ifs <;> simp
   have hIndicatorZeroOffS : ∀ α j k, k ∉ S → scaledIndicatorWeights A f α j k = 0 := by
     intro α j k hk
@@ -248,12 +248,12 @@ theorem stage_energy_comparison_and_drop {σ Pl Rest : Type} [Fintype σ] [Decid
   have hQLeCardProduct : Q ≤ Fintype.card σ * (S.card * m) := by
     calc Q ≤ ∑ _α : σ, ((S.card : ℝ) * m) := Finset.sum_le_sum fun α _ => hSqSumLeCardMulM α
       _ = Fintype.card σ * (S.card * m) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  have hW : ∀ π, (WeightSystem.exists_weights_halve_of_truncate (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.exists_weights_halve_of_truncate (f (e.lo π))).wt η m k₀ k₁ =
+  have hW : ∀ π, (WeightSystem.indicatorBelow (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.indicatorBelow (f (e.lo π))).wt η m k₀ k₁ =
       ∑ k ∈ S, (if f (e.lo π) k < f (e.up π) k then Real.exp ((k + 1) * η) - Real.exp (k * η) else 0) := by
     intro π
     rw [indicator_weight_eq_sum_exp_differences _ (hH.stage_identity (e.up π)), indicator_weight_eq_sum_exp_differences _ (hH.stage_identity (e.lo π)), ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
-    have hp := hH.importedPlaneHeightTheorem π k
+    have hp := hH.pairStepBounds π k
     split_ifs with hg
     · have h1 : f (e.up π) k = f (e.lo π) k + 1 := by omega
       rw [h1]; push_cast; ring
@@ -281,7 +281,7 @@ theorem stage_energy_comparison_and_drop {σ Pl Rest : Type} [Fintype σ] [Decid
     exact Finset.sum_le_sum fun k hk => hiv π k hk
   have hWeightedIncreaseSum : ∑ π, ∑ k ∈ S, (A * h * (if f (e.lo π) k < f (e.up π) k then
         Real.exp ((k + 1) * η) - Real.exp (k * η) else 0) + h * η * (19 / 10 * η)) =
-      A * h * ∑ π, ((WeightSystem.exists_weights_halve_of_truncate (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.exists_weights_halve_of_truncate (f (e.lo π))).wt η m k₀ k₁) +
+      A * h * ∑ π, ((WeightSystem.indicatorBelow (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.indicatorBelow (f (e.lo π))).wt η m k₀ k₁) +
         Fintype.card Pl * (S.card * (h * η * (19 / 10 * η))) := by
     simp only [hW, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.mul_sum]
   have hCardPlLeCardSigma : (Fintype.card Pl : ℝ) ≤ Fintype.card σ := by

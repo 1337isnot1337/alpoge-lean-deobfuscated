@@ -17,23 +17,23 @@ variable {a : gramBoundConstant} {A B : Subgroup a.G} {w w' k j : ℕ} {f g f' g
 scoped instance : IsAlgClosed AlgNumbers := (algebraicClosure.isAlgClosure ℚ ℂ).isAlgClosed
 theorem eq_zero_of_ev_eq_zero (h : ∀ y, a.ev y f = 0) : f = 0 := a.den f fun y _ => h y
 theorem exists_point5 (a : gramBoundConstant) : Nonempty a.Y := by_contra fun n => one_ne_zero (eq_zero_of_ev_eq_zero (f := 1) fun y => (n ⟨y⟩).elim)
-theorem homogeneousCoefficients_mul (u : a.hFLe3 A w f) (v : a.hFLe3 A w' g) : a.hFLe3 A (w + w') (f * g) := fun γ m => by
+theorem homogeneousCoefficients_mul (u : a.HasAutomorphyWeight A w f) (v : a.HasAutomorphyWeight A w' g) : a.HasAutomorphyWeight A (w + w') (f * g) := fun γ m => by
   rw [pow_add, map_mul, mul_mul_mul_comm, u γ m, v γ m]
-theorem homogeneousCoefficients_pow (u : a.hFLe3 A w f) (n : ℕ) : a.hFLe3 A (w * n) (f ^ n) := fun γ m => by rw [pow_mul, map_pow, ← mul_pow, u γ m]
-theorem homogeneousCoefficients_of_le (u : a.hFLe3 A w f) (l : B ≤ A) : a.hFLe3 B w f := fun γ m => u γ (l m)
-theorem automorphic_aeval_homogeneous [Finite κ] (u : ∀ i, a.hFLe3 A w (θ i)) {P : MvPolynomial κ ℂ} (p : P.IsHomogeneous j) :
-    a.hFLe3 A (w * j) (aeval θ P) := fun γ m => by
+theorem homogeneousCoefficients_pow (u : a.HasAutomorphyWeight A w f) (n : ℕ) : a.HasAutomorphyWeight A (w * n) (f ^ n) := fun γ m => by rw [pow_mul, map_pow, ← mul_pow, u γ m]
+theorem homogeneousCoefficients_of_le (u : a.HasAutomorphyWeight A w f) (l : B ≤ A) : a.HasAutomorphyWeight B w f := fun γ m => u γ (l m)
+theorem automorphic_aeval_homogeneous [Finite κ] (u : ∀ i, a.HasAutomorphyWeight A w (θ i)) {P : MvPolynomial κ ℂ} (p : P.IsHomogeneous j) :
+    a.HasAutomorphyWeight A (w * j) (aeval θ P) := fun γ m => by
   rw [pow_mul, mul_comm, show a.π γ (aeval θ P) = _ from comp_aeval_apply θ (a.π γ).toAlgHom P, ← aeval_mul_const_of_homogeneous p]
   exact congrArg (aeval · P) (_root_.funext fun i => (mul_comm _ _).trans (u i γ m))
-theorem automorphic_of_expansion (b : a.ExpansionTermIndex A w θ) (i : κ) : a.hFLe3 A w (θ i) :=
+theorem automorphic_of_expansion (b : a.ExpansionTermIndex A w θ) (i : κ) : a.HasAutomorphyWeight A w (θ i) :=
   mul_one w ▸ (b.full 1 _).2 ⟨X i, isHomogeneous_X ℂ i, (aeval_X θ i).symm⟩
 def IsWeightedRatio (A : Subgroup a.G) (w : ℕ) (f g : a.H) : Prop :=
-  (A ∈ a.Op ∧ a.hFLe3 A w g ∧ g ≠ 0) ∧ a.hFLe3 A w f ∧ ∀ y ∈ a.cm, a.ev y f / a.ev y g ∈ AlgNumbers
+  (A ∈ a.Op ∧ a.HasAutomorphyWeight A w g ∧ g ≠ 0) ∧ a.HasAutomorphyWeight A w f ∧ ∀ y ∈ a.cm, a.ev y f / a.ev y g ∈ AlgNumbers
 theorem IsWeightedRatio.mul (u : IsWeightedRatio A w f g) (v : IsWeightedRatio B w' f' g') : IsWeightedRatio (A ⊓ B) (w + w') (f * f') (g * g') :=
   ⟨⟨(a.up A u.1.1).2.1 B v.1.1, homogeneousCoefficients_mul (homogeneousCoefficients_of_le u.1.2.1 inf_le_left) (homogeneousCoefficients_of_le v.1.2.1 inf_le_right), mul_ne_zero u.1.2.2 v.1.2.2⟩,
     homogeneousCoefficients_mul (homogeneousCoefficients_of_le u.2.1 inf_le_left) (homogeneousCoefficients_of_le v.2.1 inf_le_right), fun y m => by
       rw [map_mul, map_mul, mul_div_mul_comm]; exact mul_mem (u.2.2 y m) (v.2.2 y m)⟩
-theorem descent_self (u : A ∈ a.Op ∧ a.hFLe3 A w g ∧ g ≠ 0) : IsWeightedRatio A w g g := ⟨u, u.2.1, fun y _ => by
+theorem descent_self (u : A ∈ a.Op ∧ a.HasAutomorphyWeight A w g ∧ g ≠ 0) : IsWeightedRatio A w g g := ⟨u, u.2.1, fun y _ => by
   by_cases z : a.ev y g = 0 <;> simp [z]⟩
 theorem IsWeightedRatio.add (u : IsWeightedRatio A w f g) (v : IsWeightedRatio A w f' g) : IsWeightedRatio A w (f + f') g := ⟨u.1, fun γ m => by
   rw [map_add, mul_add, u.2.1 γ m, v.2.1 γ m], fun y m => by rw [map_add, add_div]; exact add_mem (u.2.2 y m) (v.2.2 y m)⟩
@@ -89,7 +89,7 @@ abbrev ψ : S.F →+* S.M := algebraMap _ _
 theorem inj : Injective S.ι := IsFractionRing.injective _ _
 theorem discriminant_ne_zero_of_adjoint (h : f ≠ 0) : S.ι f ≠ 0 := (map_ne_zero_iff _ S.inj).2 h
 instance : CharZero S.F := charZero_of_injective_algebraMap (algebraMap AlgNumbers S.F).injective
-theorem den (x : κ → S.F) (s : Finset κ) : ∃ A w g, (A ∈ a.Op ∧ a.hFLe3 A w g ∧ g ≠ 0) ∧
+theorem den (x : κ → S.F) (s : Finset κ) : ∃ A w g, (A ∈ a.Op ∧ a.HasAutomorphyWeight A w g ∧ g ≠ 0) ∧
     ∀ i ∈ s, ∃ f, IsWeightedRatio A w f g ∧ S.ψ (x i) * S.ι g = S.ι f := by
   classical
   induction s using Finset.induction_on with
@@ -162,8 +162,8 @@ theorem wronskian_action (γ : a.G) (t : Fin a.n → S.M) : S.logDeriv2 (fun b =
       ring⟩ (S.ρ γ).injective (fun f => by simp [S.hRhoComm, (S.shiftDerivation _).2, h])
     ((IsLocalization.isAlgebraic S.M (nonZeroDivisors a.H)).1 _)))
 theorem wronskian_eq_pow_mul {f : Fin (a.n + 1) → a.H} (n : f 0 ≠ 0) {u : Fin (a.n + 1) → S.F} (h : ∀ i, S.ψ (u i) * S.ι (f 0) = S.ι (f i)) :
-    S.ι (a.local_constancy_of_analytic_ring f) = S.ι (f 0) ^ (a.n + 1) * S.logDeriv2 fun b => S.ψ (u b.succ) := by
-  rw [logDeriv2, ← det_cons_mul_eq_pow_mul_det S.δ (fun p => (S.shiftDerivation p).1) (fun i => S.ψ (u i)) ((mul_eq_right₀ (S.discriminant_ne_zero_of_adjoint n)).1 (h 0)), gramBoundConstant.local_constancy_of_analytic_ring, RingHom.map_det]
+    S.ι (a.firstJetDet f) = S.ι (f 0) ^ (a.n + 1) * S.logDeriv2 fun b => S.ψ (u b.succ) := by
+  rw [logDeriv2, ← det_cons_mul_eq_pow_mul_det S.δ (fun p => (S.shiftDerivation p).1) (fun i => S.ψ (u i)) ((mul_eq_right₀ (S.discriminant_ne_zero_of_adjoint n)).1 (h 0)), gramBoundConstant.firstJetDet, RingHom.map_det]
   exact congrArg _ (Matrix.ext fun i l => by cases l using Fin.cases <;> simp [h, (S.shiftDerivation _).2])
 theorem embed2 (b : a.ExpansionTermIndex A w θ) {l : κ} (n : θ l ≠ 0) (i : κ) : ∃ u, S.ψ u * S.ι (θ l) = S.ι (θ i) :=
   ((S.mem (S.ι (θ i) / S.ι (θ l))).2 ⟨A, w, _, _, ⟨⟨b.op.1, automorphic_of_expansion b l, n⟩, automorphic_of_expansion b i, fun y m => b.alg y m i l⟩,
@@ -180,7 +180,7 @@ structure WeightedMaximum (a : gramBoundConstant) (k : ℕ) extends HasLocalProd
   spliceComm : a.j 1 = 1 ∧ ∀ γ γ', a.j (γ * γ') = a.j γ * a.π γ (a.j γ')
   π : a.G → F →+* F
   psi_equivariant : ∀ γ x, toHasLocalProductExpansion.ψ (π γ x) = ρ γ (toHasLocalProductExpansion.ψ x)
-theorem exists_nonvanishing_index (b : a.ExpansionTermIndex A w θ) : ∃ I, θ (I 0) ≠ 0 ∧ a.local_constancy_of_analytic_ring (θ ∘ I) ≠ 0 := (exists_point5 a).elim fun y => (b.wz y).imp fun _ n =>
+theorem exists_nonvanishing_index (b : a.ExpansionTermIndex A w θ) : ∃ I, θ (I 0) ≠ 0 ∧ a.firstJetDet (θ ∘ I) ≠ 0 := (exists_point5 a).elim fun y => (b.wz y).imp fun _ n =>
   mul_ne_zero_iff.1 fun z => n (by rw [z, map_zero])
 theorem ev_cocycle_ne_zero (c : a.j 1 = 1 ∧ ∀ γ γ', a.j (γ * γ') = a.j γ * a.π γ (a.j γ')) (γ : a.G) (y : a.Y) : a.ev y (a.j γ) ≠ 0 :=
   left_ne_zero_of_mul_eq_one (by rw [← map_mul, ← c.2 γ γ⁻¹, mul_inv_cancel, c.1, map_one])
@@ -196,7 +196,7 @@ theorem nonempty_weighted_data (c : a.IsAdmissibleWeight3 k) : Nonempty (Weighte
     simpa using (S.wronskian_action 1 _).symm)), fun γ γ' => S.inj (mul_right_cancel₀ ((map_ne_zero (S.ρ (γ * γ'))).2 o) (by
       rw [← S.wronskian_action, map_mul S.ρ, map_mul, ← S.hRhoComm, AlgEquiv.mul_apply, mul_assoc, ← map_mul (S.ρ γ), ← S.wronskian_action, ← S.wronskian_action]
       rfl))⟩
-  have s : ∀ γ A w f, a.hFLe3 A w f → a.hFLe3 (A.map (MulAut.conj γ).toMonoidHom) w (a.j γ ^ w * a.π γ f) := by
+  have s : ∀ γ A w f, a.HasAutomorphyWeight A w f → a.HasAutomorphyWeight (A.map (MulAut.conj γ).toMonoidHom) w (a.j γ ^ w * a.π γ f) := by
     rintro γ A w f h _ ⟨β, m, rfl⟩
     rw [map_mul, map_pow, ← mul_assoc, ← mul_pow, ← q.2, ← AlgEquiv.mul_apply, ← map_mul a.π,
       show (MulAut.conj γ).toMonoidHom β * γ = γ * β from inv_mul_cancel_right _ _, q.2, map_mul a.π, AlgEquiv.mul_apply,
@@ -214,13 +214,13 @@ theorem nonempty_weighted_data (c : a.IsAdmissibleWeight3 k) : Nonempty (Weighte
 
 namespace WeightedMaximum
 variable (S : WeightedMaximum a k)
-def det_eq_sum_vandermonde_div (y : Fin a.n → S.F) : S.F := (of fun p b => S.D p (y b)).det
-def base_scale_input (π : S.F →+* S.F) : S.F := S.det_eq_sum_vandermonde_div fun b => π (S.t b)
-theorem jacobian_map_eq (π : S.F →+* S.F) (y : Fin a.n → S.F) : S.det_eq_sum_vandermonde_div (fun b => π (y b)) = S.base_scale_input π * π (S.det_eq_sum_vandermonde_div y) :=
+def jacobianDet (y : Fin a.n → S.F) : S.F := (of fun p b => S.D p (y b)).det
+def base_scale_input (π : S.F →+* S.F) : S.F := S.jacobianDet fun b => π (S.t b)
+theorem jacobian_map_eq (π : S.F →+* S.F) (y : Fin a.n → S.F) : S.jacobianDet (fun b => π (y b)) = S.base_scale_input π * π (S.jacobianDet y) :=
   S.co.det (δ := fun p y => S.D p (π y)) (fun p => ⟨by simp [(S.co.shiftDerivation p).1], by simp [(S.co.shiftDerivation p).2]⟩) π.injective y
 theorem cocycle_eq_one_of_fix {π : S.F →+* S.F} (h : ∀ b, π (S.t b) = S.t b) : S.base_scale_input π = 1 :=
   (congrArg det (Matrix.ext fun p b => by simp [h, S.co.dt, one_apply, eq_comm])).trans det_one
-theorem wronskian_eq_omega_mul (y : Fin a.n → S.F) : S.logDeriv2 (fun b => S.ψ (y b)) = S.ω * S.ψ (S.det_eq_sum_vandermonde_div y) := S.omega_spec.2 ▸
+theorem wronskian_eq_omega_mul (y : Fin a.n → S.F) : S.logDeriv2 (fun b => S.ψ (y b)) = S.ω * S.ψ (S.jacobianDet y) := S.omega_spec.2 ▸
   S.co.det (δ := fun p y => S.δ p (S.ψ y)) (fun p => ⟨by simp [(S.shiftDerivation p).1.1], by simp [(S.shiftDerivation p).1.2]⟩) S.ψ.injective y
 def isWeightedLift (w : ℕ) (x : S.F) (h : a.H) : Prop := S.ι h = S.ψ x * S.ω ^ w
 variable {S} {x x' : S.F} {v : κ → S.F}
@@ -266,18 +266,18 @@ theorem standardProductBasis [Finite κ] (b : a.ExpansionTermIndex A w θ) : ∃
   rw [S.map_aeval10, ← _root_.funext hu, aeval_mul_const_of_homogeneous (q.map _), aeval_map_algebraic, map_pow] at e2
   have q0 := left_ne_zero_of_mul (e2.symm.trans_ne (pow_ne_zero _ (S.discriminant_ne_zero_of_adjoint n')))
   rw [e1, S.wronskian_eq_omega_mul, mul_pow, ← pow_mul, pow_succ, mul_left_comm, mul_right_inj' (pow_ne_zero _ (S.discriminant_ne_zero_of_adjoint n))] at e2
-  refine ⟨fun i => u i / aeval u Q * S.det_eq_sum_vandermonde_div (fun b => u (I b.succ)) ^ w, fun i => ?_, Q.coeffs, fun π c r i => ?_⟩
+  refine ⟨fun i => u i / aeval u Q * S.jacobianDet (fun b => u (I b.succ)) ^ w, fun i => ?_, Q.coeffs, fun π c r i => ?_⟩
   · rw [isWeightedLift, map_mul, map_pow, mul_assoc, ← mul_pow, mul_comm _ S.ω, e2, map_div₀, ← mul_assoc, div_mul_cancel₀ _ q0, hu]
   have p := fun i => r i _ _ n (hu i)
   rw [map_mul, map_pow, mul_assoc, ← mul_pow, mul_comm (π _) (S.base_scale_input π), ← S.jacobian_map_eq, map_div₀, aeval_def, eval₂_eq, map_sum,
     Finset.sum_congr rfl fun d m => by rw [map_mul, c _ (coeff_mem_coeffs d (mem_support_iff.1 m))]]
   simp only [p, map_prod, map_pow]
-theorem nu2 : 0 < k ∧ ∃ Γ ∈ a.Op, ∃ x h, x ≠ 0 ∧ S.isWeightedLift k x h ∧ a.hFLe3 Γ k h := by
+theorem nu2 : 0 < k ∧ ∃ Γ ∈ a.Op, ∃ x h, x ≠ 0 ∧ S.isWeightedLift k x h ∧ a.HasAutomorphyWeight Γ k h := by
   obtain ⟨Γ, w, r, e, θ, b, rfl⟩ := S.cof.1
   obtain ⟨v, u, -⟩ := S.standardProductBasis b
   obtain ⟨I, n, -⟩ := exists_nonvanishing_index b
   exact ⟨mul_pos b.op.2 e.succ_pos, Γ, b.op.1, _, _, pow_ne_zero _ (mt (u _).z.2 n), (u _).pow _, homogeneousCoefficients_pow (automorphic_of_expansion b _) _⟩
-theorem composeLeft (o : A ∈ a.Op) (m : a.hFLe3 A (k * j) f) : ∃ (l : ℕ) (c : Fin l → ℂ) (x : Fin l → S.F) (h : Fin l → a.H),
+theorem composeLeft (o : A ∈ a.Op) (m : a.HasAutomorphyWeight A (k * j) f) : ∃ (l : ℕ) (c : Fin l → ℂ) (x : Fin l → S.F) (h : Fin l → a.H),
     (∀ i, S.isWeightedLift (k * j) (x i) (h i)) ∧ f = ∑ i, c i • h i := by
   obtain ⟨-, Γ, o', x, h, x0, r, m'⟩ := S.nu2
   obtain ⟨B, l, w, n, θ, b⟩ := (S.cof.2 _ ((a.up A o).2.1 Γ o')).1
@@ -310,7 +310,7 @@ theorem composeLeft (o : A ∈ a.Op) (m : a.hFLe3 A (k * j) f) : ∃ (l : ℕ) (
   refine ⟨l, c, x, h, q, S.inj ?_⟩
   rw [map_linear_comb q, ← div_eq_iff (pow_ne_zero _ omega_spec), ← z]
   simp only [q', Algebra.smul_def]
-theorem exists_invariant_basis_decomposition (o : A ∈ a.Op) (m : a.hFLe3 A (k * j) f) : ∃ (l : ℕ) (c : Fin l → ℂ) (x : Fin l → S.F) (h : Fin l → a.H),
+theorem exists_invariant_basis_decomposition (o : A ∈ a.Op) (m : a.HasAutomorphyWeight A (k * j) f) : ∃ (l : ℕ) (c : Fin l → ℂ) (x : Fin l → S.F) (h : Fin l → a.H),
     (∀ i, S.isWeightedLift (k * j) (x i) (h i) ∧ ∀ γ ∈ A, S.π γ (x i) * S.base_scale_input (S.π γ) ^ (k * j) = x i) ∧ f = ∑ i, c i • h i := by
   obtain ⟨l, c, x, h, q, rfl⟩ := S.composeLeft o m
   obtain ⟨l', c', y, z⟩ := Submodule.mem_span_set'.1 (smul_sum_mem_span_functionals (k := AlgNumbers) Finset.univ c h)

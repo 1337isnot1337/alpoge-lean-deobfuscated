@@ -44,10 +44,10 @@ end
 end
 
 section
-variable {D D' : Datum2} {f : Fin D'.n → Fin D.n} {U U' : ShiftedBaseIndex D.n} {V : ShiftedBaseIndex D'.n} {y y' y'' w : Vec2 D.n ℝ}
+variable {D D' : Datum2} {f : Fin D'.n → Fin D.n} {U U' : RationalSubspace D.n} {V : RationalSubspace D'.n} {y y' y'' w : Vec2 D.n ℝ}
 def LayeredIndex (D D' : Datum2) (f : Fin D'.n → Fin D.n) : Prop :=
   ∀ (R : Type) [CommRing R] (a b : Vec2 D.n R), (ad D.L R a *ᵥ b) ∘ f = ad D'.L R (a ∘ f) *ᵥ (b ∘ f)
-def scaledBoxBudget {n n' : ℕ} (f : Fin n' → Fin n) (V : ShiftedBaseIndex n') : ShiftedBaseIndex n := V.comap (LinearMap.funLeft ℚ ℚ f)
+def scaledBoxBudget {n n' : ℕ} (f : Fin n' → Fin n) (V : RationalSubspace n') : RationalSubspace n := V.comap (LinearMap.funLeft ℚ ℚ f)
 theorem mem_real_coordinate_comap_iff : w ∈ project2 (scaledBoxBudget f V) ↔ w ∘ f ∈ project2 V := by
   simp only [mem_real_span_iff_rho_add_central]; rfl
 theorem LayeredIndex.sub2 (h : LayeredIndex D D' f) (s : D'.Sub V) : D.Sub (scaledBoxBudget f V) := fun a u b v => by
@@ -63,7 +63,7 @@ theorem LayeredIndex.partner (h : LayeredIndex D D' f) (hy : y ∘ f ∈ D'.X) :
 theorem dim_le_of_real_pp_inclusion (h : ∀ w ∈ project2 U, w ∈ D.pp y → w ∈ project2 U') : D.hFinMod U y ≤ D.hFinMod U' y :=
   Nat.div_le_div_right (Submodule.finrank_mono fun w u => ⟨h w u.1 u.2, u.2⟩)
 theorem locus_dim_mono (h : U ≤ U') : D.hFinMod U y ≤ D.hFinMod U' y := dim_le_of_real_pp_inclusion fun _ u _ => realSpan_le_realSpan_iff.2 h u
-theorem real_span_bot {n : ℕ} : project2 (⊥ : ShiftedBaseIndex n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x u => by
+theorem real_span_bot {n : ℕ} : project2 (⊥ : RationalSubspace n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x u => by
   rw [(Submodule.mem_bot _).1 u]; exact funext fun _ => Rat.cast_zero)
 theorem locus_dim_bot : D.hFinMod ⊥ y = 0 := by rw [Datum2.hFinMod, real_span_bot, bot_inf_eq, finrank_bot]
 theorem bot_compatible (h : y ∈ D.X) : D.TorsionMatrixCompatibility ⊥ y := ⟨h, fun x _ z u => by rw [(Submodule.mem_bot _).1 u, mulVec_zero]; exact zero_mem _,
@@ -72,10 +72,10 @@ theorem dim_zero_of_trivial_pp_inter (h : ∀ w ∈ project2 U, w ∈ D.pp y →
   Nat.le_zero.1 ((dim_le_of_real_pp_inclusion fun w u v => by rw [h w u v]; exact zero_mem _).trans locus_dim_bot.le)
 theorem mem_smaller_of_dim_le (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility U' y) (s : U ≤ U') (m : D.hFinMod U' y ≤ D.hFinMod U y) (u : w ∈ project2 U') (v : w ∈ D.pp y) : w ∈ project2 U :=
   ((Submodule.eq_of_le_of_finrank_le (inf_le_inf_right (D.pp y) (realSpan_le_realSpan_iff.2 s)) (by rw [finrank_inf_pp_eq_two_mul h, finrank_inf_pp_eq_two_mul h']; omega)).ge ⟨u, v⟩).1
-theorem locus_mono (h : U ≤ U') : D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs U' y := fun _ u => ⟨u.1, realSpan_le_realSpan_iff.2 h u.2⟩
-theorem locus_mem_symm (h : y ∈ D.X) (u : y' ∈ D.scheme_bound_of_auxiliary_inputs U y) : y ∈ D.scheme_bound_of_auxiliary_inputs U y' := ⟨h, by simpa using neg_mem u.2⟩
+theorem locus_mono (h : U ≤ U') : D.subspaceSlice U y ⊆ D.subspaceSlice U' y := fun _ u => ⟨u.1, realSpan_le_realSpan_iff.2 h u.2⟩
+theorem locus_mem_symm (h : y ∈ D.X) (u : y' ∈ D.subspaceSlice U y) : y ∈ D.subspaceSlice U y' := ⟨h, by simpa using neg_mem u.2⟩
 
-theorem sd_inf_dim_balance (x : LieAndAnalyticInputs) (h : D.TorsionMatrixCompatibility U y) (u : y' ∈ D.scheme_bound_of_auxiliary_inputs U y) :
+theorem sd_inf_dim_balance (x : LieAndAnalyticInputs) (h : D.TorsionMatrixCompatibility U y) (u : y' ∈ D.subspaceSlice U y) :
     D.sd y' + D.hFinMod (U ⊓ D.partner y) y = D.sd y + D.hFinMod (U ⊓ D.partner y') y' := by
   obtain ⟨h', m⟩ := (x.energyBounds D U y h).1 y' u
   have k : ∀ z, D.TorsionMatrixCompatibility U z → D.IsAdmissibleExtension (U ⊔ D.partner z) z ∧ D.hFinMod (U ⊔ D.partner z) z + D.hFinMod (U ⊓ D.partner z) z = D.sd z + D.hFinMod U z := fun z hz => by
@@ -83,7 +83,7 @@ theorem sd_inf_dim_balance (x : LieAndAnalyticInputs) (h : D.TorsionMatrixCompat
     refine ⟨a, ?_⟩
     rw [← b, ← (x.overflow_le_bucket_capacity D _ z (compatible_inf hz (compatible_of_admissible (admissible_minimal_subspace hz.1)))).2.2.2.2.2.2.1, Datum2.slice, complexSpan_inf, inf_inf_distrib_right]
     rfl
-  have s : ∀ z z', D.TorsionMatrixCompatibility U z → z' ∈ D.scheme_bound_of_auxiliary_inputs U z → U ⊔ D.partner z' ≤ U ⊔ D.partner z := fun z z' a b => sup_le le_sup_left
+  have s : ∀ z z', D.TorsionMatrixCompatibility U z → z' ∈ D.subspaceSlice U z → U ⊔ D.partner z' ≤ U ⊔ D.partner z := fun z z' a b => sup_le le_sup_left
     (sInf_le ⟨(k z a).1.2.1, by simpa using add_mem (realSpan_le_realSpan_iff.2 le_sup_left b.2) (k z a).1.2.2⟩)
   have e := le_antisymm (s _ _ h u) (s _ _ h' (locus_mem_symm h.1 u))
   have e' := ((x.energyBounds D _ y (compatible_of_admissible (k y h).1)).1 y' (locus_mono le_sup_left u)).2
@@ -106,7 +106,7 @@ theorem centralizer_admissible_and_dim_zero {t} (h : y ∈ D.X) (p : LinearGroup
     rw [← neg_eq_zero, ← ad_sq_on_pp_eq_neg h v, this, mulVec_zero]
 theorem partner_inf_dim_zero {t} (h : y ∈ D.X) (p : LinearGroup.RationalSlTwoFrame D U t y) : D.hFinMod (U ⊓ D.partner y) y = 0 :=
   Nat.le_zero.1 ((locus_dim_mono (inf_le_inf_left _ (sInf_le (centralizer_admissible_and_dim_zero h p).1.2))).trans (centralizer_admissible_and_dim_zero h p).2.le)
-theorem eq_of_common_centralizer_witness (x : LieAndAnalyticInputs) {t} (h : D.TorsionMatrixCompatibility U y) (u : y' ∈ D.scheme_bound_of_auxiliary_inputs U y) (p : LinearGroup.RationalSlTwoFrame D U t y) (p' : LinearGroup.RationalSlTwoFrame D U t y') : y' = y := by
+theorem eq_of_common_centralizer_witness (x : LieAndAnalyticInputs) {t} (h : D.TorsionMatrixCompatibility U y) (u : y' ∈ D.subspaceSlice U y) (p : LinearGroup.RationalSlTwoFrame D U t y) (p' : LinearGroup.RationalSlTwoFrame D U t y') : y' = y := by
   obtain ⟨a, m⟩ := centralizer_admissible_and_dim_zero h.1 p
   have := ((x.energyBounds D ⊥ y (bot_compatible h.1)).2.1 _ (compatible_inf h (compatible_of_admissible a)) (locus_mono bot_le)).2 (m.trans locus_dim_bot.symm).le
   exact sub_eq_zero.1 (real_span_bot.le (this.ge ⟨u.1, realSpan_inf.ge ⟨u.2, sub_mem (centralizer_admissible_and_dim_zero u.1 p').1.2.2 a.2.2⟩⟩).2)
@@ -160,13 +160,13 @@ theorem finrank_le_add_of_kernel_injection {n a b : ℕ} {W : Submodule ℝ (Vec
 
 section
 open Siegel2 (CoordinateFamily MatrixFamily IsInfinitesimallySymplectic IsSymplecticLieSubalgebra HasBoundedDuplicationModel siegelProof rationalSymplecticAction)
-open MixedShimura2 (IsParabolicInfinitesimal castBlock toSubmodule2 projection_zero_of_neg_eigenvector weight_polynomial_matrix_bound two_pow_mono lowerRightBlock2 tau2 siegelBlockMatrices modular_uniform_below_budget lowerUnit hSignSq baseChangeSubmodule)
+open MixedShimura2 (IsParabolicInfinitesimal castBlock toSubmodule2 baseBlockLieSubalgebra weight_polynomial_matrix_bound two_pow_mono lowerRightBlock2 tau2 siegelBlockMatrices modular_uniform_below_budget lowerUnit hSignSq baseChangeSubmodule)
 variable {g r : ℕ} {A A' : MatrixFamily (g + r) ℚ} {𝔩 𝔨 : Siegel2.Lie (g + r)} {𝔥 : Siegel2.Lie g} {T T' : CoordinateFamily (g + r)} {𝔲 otherSub : MixedShimura2.Sub r}
-def o153732 (g r : ℕ) : Siegel2.Lie (g + r) := LieSubalgebra.lieSpan ℚ _ {A | IsParabolicInfinitesimal A ∧ castBlock A = 0}
-def hundred_le_lam (r : ℕ) (𝔥 : Siegel2.Lie g) : Siegel2.Lie (g + r) := LieSubalgebra.lieSpan ℚ _ {A | IsParabolicInfinitesimal A ∧ castBlock A ∈ 𝔥}
+def blockKernel (g r : ℕ) : Siegel2.Lie (g + r) := LieSubalgebra.lieSpan ℚ _ {A | IsParabolicInfinitesimal A ∧ castBlock A = 0}
+def parabolicBlockPreimage (r : ℕ) (𝔥 : Siegel2.Lie g) : Siegel2.Lie (g + r) := LieSubalgebra.lieSpan ℚ _ {A | IsParabolicInfinitesimal A ∧ castBlock A ∈ 𝔥}
 def bracket2 (𝔩 : Siegel2.Lie (g + r)) : Siegel2.Lie g := LieSubalgebra.lieSpan ℚ _ (castBlock '' (𝔩 : Set (MatrixFamily (g + r) ℚ)))
 theorem block_projection_mono (h : 𝔩 ≤ 𝔨) : bracket2 𝔩 ≤ bracket2 𝔨 := LieSubalgebra.lieSpan_mono (Set.image_mono h)
-theorem block_kernel_eq_lift_bot : o153732 g r = hundred_le_lam r ⊥ := by simp only [o153732, hundred_le_lam, LieSubalgebra.mem_bot]
+theorem block_kernel_eq_lift_bot : blockKernel g r = parabolicBlockPreimage r ⊥ := by simp only [blockKernel, parabolicBlockPreimage, LieSubalgebra.mem_bot]
 theorem siegel_locus_dim_bot (τ : CoordinateFamily g) : Siegel2.hFinMod ⊥ τ = 0 := by
   have : Siegel2.project2 (⊥ : Siegel2.Lie g) = ⊥ := Submodule.span_eq_bot.2 (by
     rintro _ ⟨A, u, rfl⟩
@@ -185,14 +185,14 @@ theorem block_projection_lie_bracket (h : IsParabolicInfinitesimal A) (h' : IsPa
   obtain ⟨c, b, v, S, u, -, rfl⟩ := (block_condition_iff_decomposition a).1 h
   obtain ⟨c', b', v', S', u', -, rfl⟩ := (block_condition_iff_decomposition a).1 h'
   rw [Ring.lie_def, ((a.l.hML2 g r).1 ℚ c c' c b b' v v' S S').2.2.2.2 u u', project_block_matrix a, project_block_matrix a, project_block_matrix a, Ring.lie_def]
-theorem mem_block_lift_iff : A ∈ hundred_le_lam r 𝔥 ↔ IsParabolicInfinitesimal A ∧ castBlock A ∈ 𝔥 := by
+theorem mem_block_lift_iff : A ∈ parabolicBlockPreimage r 𝔥 ↔ IsParabolicInfinitesimal A ∧ castBlock A ∈ 𝔥 := by
   obtain ⟨𝔭, p, -⟩ := (a.l.hMatrixInput g r).2.1
   refine ⟨fun h => ?_, fun h => LieSubalgebra.subset_lieSpan h⟩
-  simp only [hundred_le_lam, ← p] at h ⊢
+  simp only [parabolicBlockPreimage, ← p] at h ⊢
   exact (LieSubalgebra.lieSpan_le (K := ⟨⟨⟨⟨{A | A ∈ 𝔭 ∧ castBlock A ∈ 𝔥}, fun u v => ⟨add_mem u.1 v.1, add_mem u.2 v.2⟩⟩,
     zero_mem _, zero_mem 𝔥⟩, fun c _ u => ⟨𝔭.smul_mem c u.1, 𝔥.smul_mem c u.2⟩⟩, fun u v => ⟨𝔭.lie_mem u.1 v.1, by
       rw [block_projection_lie_bracket a ((p _).1 u.1) ((p _).1 v.1)]; exact 𝔥.lie_mem u.2 v.2⟩⟩)).2 subset_rfl h
-theorem mem_block_kernel_iff : A ∈ o153732 g r ↔ IsParabolicInfinitesimal A ∧ castBlock A = 0 := by rw [block_kernel_eq_lift_bot, mem_block_lift_iff a, LieSubalgebra.mem_bot]
+theorem mem_block_kernel_iff : A ∈ blockKernel g r ↔ IsParabolicInfinitesimal A ∧ castBlock A = 0 := by rw [block_kernel_eq_lift_bot, mem_block_lift_iff a, LieSubalgebra.mem_bot]
 theorem mem_block_projection_iff (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) {b} : b ∈ bracket2 𝔩 ↔ ∃ A ∈ 𝔩, castBlock A = b := by
   refine ⟨fun h => ?_, fun h => LieSubalgebra.subset_lieSpan h⟩
   exact (LieSubalgebra.lieSpan_le (K := ⟨⟨⟨⟨castBlock '' (𝔩 : Set (MatrixFamily (g + r) ℚ)), by
@@ -202,46 +202,46 @@ theorem mem_block_projection_iff (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A
 theorem block_projection_is_symplectic (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) : IsSymplecticLieSubalgebra (bracket2 𝔩) := fun b h => by
   obtain ⟨A, u, rfl⟩ := (mem_block_projection_iff a p).1 h
   exact projected_block_condition a (p A u)
-theorem block_kernel_le_lift : o153732 g r ≤ hundred_le_lam r 𝔥 := fun _ h => (mem_block_lift_iff a).2 ⟨((mem_block_kernel_iff a).1 h).1, ((mem_block_kernel_iff a).1 h).2 ▸ zero_mem _⟩
-theorem le_lift_block_projection (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) : 𝔩 ≤ hundred_le_lam r (bracket2 𝔩) := fun A h => (mem_block_lift_iff a).2 ⟨p A h, (mem_block_projection_iff a p).2 ⟨A, h, rfl⟩⟩
-theorem kernel_sup_eq_lift_projection (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) : o153732 g r ⊔ 𝔩 = hundred_le_lam r (bracket2 𝔩) := le_antisymm (sup_le (block_kernel_le_lift a) (le_lift_block_projection a p)) fun A h => by
+theorem block_kernel_le_lift : blockKernel g r ≤ parabolicBlockPreimage r 𝔥 := fun _ h => (mem_block_lift_iff a).2 ⟨((mem_block_kernel_iff a).1 h).1, ((mem_block_kernel_iff a).1 h).2 ▸ zero_mem _⟩
+theorem le_lift_block_projection (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) : 𝔩 ≤ parabolicBlockPreimage r (bracket2 𝔩) := fun A h => (mem_block_lift_iff a).2 ⟨p A h, (mem_block_projection_iff a p).2 ⟨A, h, rfl⟩⟩
+theorem kernel_sup_eq_lift_projection (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) : blockKernel g r ⊔ 𝔩 = parabolicBlockPreimage r (bracket2 𝔩) := le_antisymm (sup_le (block_kernel_le_lift a) (le_lift_block_projection a p)) fun A h => by
   obtain ⟨B, u, e⟩ := (mem_block_projection_iff a p).1 ((mem_block_lift_iff a).1 h).2
   rw [← sub_add_cancel A B]
   exact add_mem (le_sup_left (α := Siegel2.Lie (g + r)) ((mem_block_kernel_iff a).2 ⟨((mem_block_lift_iff a).1 (sub_mem h (le_lift_block_projection a p u))).1, sub_eq_zero.2 e.symm⟩))
     (le_sup_right (α := Siegel2.Lie (g + r)) u)
-theorem mem_block_kernel_normalizer (h : IsParabolicInfinitesimal A) : A ∈ (o153732 g r).normalizer := (LieSubalgebra.mem_normalizer_iff _ _).2 fun B u => by
+theorem mem_block_kernel_normalizer (h : IsParabolicInfinitesimal A) : A ∈ (blockKernel g r).normalizer := (LieSubalgebra.mem_normalizer_iff _ _).2 fun B u => by
   obtain ⟨u, v⟩ := (mem_block_kernel_iff a).1 u
   refine (mem_block_kernel_iff a).2 ⟨((mem_block_lift_iff a (𝔥 := ⊤)).1 (LieSubalgebra.lie_mem _ ((mem_block_lift_iff a).2 ⟨h, trivial⟩) ((mem_block_lift_iff a).2 ⟨u, trivial⟩))).1, ?_⟩
   rw [block_projection_lie_bracket a h u, v, lie_zero]
-theorem block_kernel_compatible (h : T ∈ siegelBlockMatrices g r) : MixedShimura2.TorsionMatrixCompatibility (o153732 g r) T :=
+theorem block_kernel_compatible (h : T ∈ siegelBlockMatrices g r) : MixedShimura2.TorsionMatrixCompatibility (blockKernel g r) T :=
   let k := (a.l.hMatrixInput g r).2.2 T h
   (k.2.2.2.1 _ fun _ u => ((mem_block_kernel_iff a).1 u).1).2 fun A u => mem_block_kernel_normalizer a (k.1.2.1 A u)
-theorem grading_element_mem_block_kernel : lowerRightBlock2 g r ∈ o153732 g r :=
+theorem grading_element_mem_block_kernel : lowerRightBlock2 g r ∈ blockKernel g r :=
   (mem_block_kernel_iff a).2 ⟨(block_condition_iff_decomposition a).2 ⟨1, 0, 0, 0, by simp [IsInfinitesimallySymplectic], isSymm_zero, rfl⟩, project_block_matrix a _ _ _ _⟩
-theorem kernel_inf_preserves_components (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) : weight_polynomial_matrix_bound (𝔩 ⊓ o153732 g r) = weight_polynomial_matrix_bound 𝔩 ∧ two_pow_mono (𝔩 ⊓ o153732 g r) = two_pow_mono 𝔩 := by
-  have : ∀ v S, toSubmodule2 0 0 v S ∈ 𝔩 ⊓ o153732 g r ↔ toSubmodule2 0 0 v S ∈ 𝔩 := fun v S => ⟨fun u => u.1, fun u => ⟨u, (mem_block_kernel_iff a).2 ⟨p _ u, project_block_matrix a _ _ _ _⟩⟩⟩
+theorem kernel_inf_preserves_components (p : ∀ A ∈ 𝔩, IsParabolicInfinitesimal A) : weight_polynomial_matrix_bound (𝔩 ⊓ blockKernel g r) = weight_polynomial_matrix_bound 𝔩 ∧ two_pow_mono (𝔩 ⊓ blockKernel g r) = two_pow_mono 𝔩 := by
+  have : ∀ v S, toSubmodule2 0 0 v S ∈ 𝔩 ⊓ blockKernel g r ↔ toSubmodule2 0 0 v S ∈ 𝔩 := fun v S => ⟨fun u => u.1, fun u => ⟨u, (mem_block_kernel_iff a).2 ⟨p _ u, project_block_matrix a _ _ _ _⟩⟩⟩
   simp only [weight_polynomial_matrix_bound, two_pow_mono, this, and_self]
-theorem pure_block_le_projection : projection_zero_of_neg_eigenvector 𝔩 ≤ bracket2 𝔩 := LieSubalgebra.lieSpan_mono fun _ u => ⟨_, u, project_block_matrix a _ _ _ _⟩
-theorem project_lift_le : bracket2 (hundred_le_lam r 𝔥) ≤ 𝔥 := LieSubalgebra.lieSpan_le.2 (by rintro _ ⟨A, u, rfl⟩; exact ((mem_block_lift_iff a).1 u).2)
-theorem pure_block_lift_eq (h : IsSymplecticLieSubalgebra 𝔥) : projection_zero_of_neg_eigenvector (hundred_le_lam r 𝔥) = 𝔥 := le_antisymm ((pure_block_le_projection a).trans (project_lift_le a)) fun b u => LieSubalgebra.subset_lieSpan
+theorem pure_block_le_projection : baseBlockLieSubalgebra 𝔩 ≤ bracket2 𝔩 := LieSubalgebra.lieSpan_mono fun _ u => ⟨_, u, project_block_matrix a _ _ _ _⟩
+theorem project_lift_le : bracket2 (parabolicBlockPreimage r 𝔥) ≤ 𝔥 := LieSubalgebra.lieSpan_le.2 (by rintro _ ⟨A, u, rfl⟩; exact ((mem_block_lift_iff a).1 u).2)
+theorem pure_block_lift_eq (h : IsSymplecticLieSubalgebra 𝔥) : baseBlockLieSubalgebra (parabolicBlockPreimage r 𝔥) = 𝔥 := le_antisymm ((pure_block_le_projection a).trans (project_lift_le a)) fun b u => LieSubalgebra.subset_lieSpan
   ((mem_block_lift_iff a).2 ⟨(block_condition_iff_decomposition a).2 ⟨0, b, 0, 0, h b u, isSymm_zero, rfl⟩, by rwa [project_block_matrix a]⟩)
 theorem lie_inf_compatible (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (h' : MixedShimura2.TorsionMatrixCompatibility 𝔨 T) : MixedShimura2.TorsionMatrixCompatibility (𝔩 ⊓ 𝔨) T := ((a.l.hPartitionInput g r 𝔩 T h).2.2.2.1 𝔨 h').1
 theorem dim_split_of_grading_normalizer (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (w : lowerRightBlock2 g r ∈ 𝔩.normalizer) :
-    Siegel2.TorsionMatrixCompatibility (projection_zero_of_neg_eigenvector 𝔩) (tau2 T) ∧ MixedShimura2.hFinMod 𝔩 T = MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) T + Siegel2.hFinMod (projection_zero_of_neg_eigenvector 𝔩) (tau2 T) := by
+    Siegel2.TorsionMatrixCompatibility (baseBlockLieSubalgebra 𝔩) (tau2 T) ∧ MixedShimura2.hFinMod 𝔩 T = MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) T + Siegel2.hFinMod (baseBlockLieSubalgebra 𝔩) (tau2 T) := by
   obtain ⟨-, k1_2, k2, -⟩ := a.l.subvarSpec g r T h.1
   obtain ⟨t, -, -, k⟩ := k2 𝔩 h.2.1 w
   have n := lie_inf_compatible a h (block_kernel_compatible a h.1)
   have e := ((k2 _ n.2.1 ((LieSubalgebra.mem_normalizer_iff _ _).2 fun B u =>
     ⟨(LieSubalgebra.mem_normalizer_iff _ _).1 w B u.1, LieSubalgebra.lie_mem _ (grading_element_mem_block_kernel a) u.2⟩)).2.2.2 n).2.2
-  have z : projection_zero_of_neg_eigenvector (𝔩 ⊓ o153732 g r) = ⊥ := le_bot_iff.1 ((pure_block_le_projection a).trans ((block_projection_mono (inf_le_right.trans (block_kernel_le_lift a))).trans (project_lift_le a)))
+  have z : baseBlockLieSubalgebra (𝔩 ⊓ blockKernel g r) = ⊥ := le_bot_iff.1 ((pure_block_le_projection a).trans ((block_projection_mono (inf_le_right.trans (block_kernel_le_lift a))).trans (project_lift_le a)))
   rw [z, siegel_locus_dim_bot, (kernel_inf_preserves_components a h.2.1).1, (kernel_inf_preserves_components a h.2.1).2] at e
   have := (k h).2.2
   exact ⟨((k1_2 _ _ _ t).2.1 (k h).1).1, by omega⟩
-theorem block_lift_admissibility_and_locus (s : IsSymplecticLieSubalgebra 𝔥) (h : T ∈ siegelBlockMatrices g r) : (MixedShimura2.IsAdmissibleExtension (hundred_le_lam r 𝔥) T ↔ Siegel2.IsAdmissibleExtension 𝔥 (tau2 T)) ∧
-    (MixedShimura2.TorsionMatrixCompatibility (hundred_le_lam r 𝔥) T → ∀ T' ∈ siegelBlockMatrices g r, T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (hundred_le_lam r 𝔥) T ↔ tau2 T' ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔥 (tau2 T)) := by
-  have q : ∀ 𝔩 : Siegel2.Lie (g + r), (∀ A ∈ 𝔩, IsParabolicInfinitesimal A) → o153732 g r ≤ 𝔩 → ∀ T ∈ siegelBlockMatrices g r,
-      (MixedShimura2.IsAdmissibleExtension 𝔩 T ↔ Siegel2.IsAdmissibleExtension (projection_zero_of_neg_eigenvector 𝔩) (tau2 T) ∧ lowerUnit T ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound (o153732 g r)) ∧ hSignSq T ∈ baseChangeSubmodule ℂ (two_pow_mono (o153732 g r))) ∧ (MixedShimura2.TorsionMatrixCompatibility 𝔩 T → MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T =
-        {T' ∈ siegelBlockMatrices g r | tau2 T' ∈ Siegel2.scheme_bound_of_auxiliary_inputs (projection_zero_of_neg_eigenvector 𝔩) (tau2 T) ∧ lowerUnit T' - lowerUnit T ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound (o153732 g r)) ∧ hSignSq T' - hSignSq T ∈ baseChangeSubmodule ℂ (two_pow_mono (o153732 g r))}) := by
+theorem block_lift_admissibility_and_locus (s : IsSymplecticLieSubalgebra 𝔥) (h : T ∈ siegelBlockMatrices g r) : (MixedShimura2.IsAdmissibleExtension (parabolicBlockPreimage r 𝔥) T ↔ Siegel2.IsAdmissibleExtension 𝔥 (tau2 T)) ∧
+    (MixedShimura2.TorsionMatrixCompatibility (parabolicBlockPreimage r 𝔥) T → ∀ T' ∈ siegelBlockMatrices g r, T' ∈ MixedShimura2.lieLocus (parabolicBlockPreimage r 𝔥) T ↔ tau2 T' ∈ Siegel2.lieLocus 𝔥 (tau2 T)) := by
+  have q : ∀ 𝔩 : Siegel2.Lie (g + r), (∀ A ∈ 𝔩, IsParabolicInfinitesimal A) → blockKernel g r ≤ 𝔩 → ∀ T ∈ siegelBlockMatrices g r,
+      (MixedShimura2.IsAdmissibleExtension 𝔩 T ↔ Siegel2.IsAdmissibleExtension (baseBlockLieSubalgebra 𝔩) (tau2 T) ∧ lowerUnit T ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound (blockKernel g r)) ∧ hSignSq T ∈ baseChangeSubmodule ℂ (two_pow_mono (blockKernel g r))) ∧ (MixedShimura2.TorsionMatrixCompatibility 𝔩 T → MixedShimura2.lieLocus 𝔩 T =
+        {T' ∈ siegelBlockMatrices g r | tau2 T' ∈ Siegel2.lieLocus (baseBlockLieSubalgebra 𝔩) (tau2 T) ∧ lowerUnit T' - lowerUnit T ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound (blockKernel g r)) ∧ hSignSq T' - hSignSq T ∈ baseChangeSubmodule ℂ (two_pow_mono (blockKernel g r))}) := by
     intro 𝔩 p s T h
     obtain ⟨-, k1_2, k2, -⟩ := a.l.subvarSpec g r T h
     obtain ⟨t, -, e, k⟩ := k2 𝔩 p (𝔩.le_normalizer (s (grading_element_mem_block_kernel a)))
@@ -249,17 +249,17 @@ theorem block_lift_admissibility_and_locus (s : IsSymplecticLieSubalgebra 𝔥) 
     exact ⟨Iff.rfl, fun n => (k n).2.1⟩
   obtain ⟨𝔭, p, v⟩ := (a.l.hMatrixInput g r).2.1
   have v' := fun T h => ((q 𝔭 (fun A => (p A).1) (fun A u => (p A).2 ((mem_block_kernel_iff a).1 u).1) T h).1.1 (v T h).1).2
-  obtain ⟨hLeft, hRight⟩ := q (hundred_le_lam r 𝔥) (fun A u => ((mem_block_lift_iff a).1 u).1) (block_kernel_le_lift a) T h
+  obtain ⟨hLeft, hRight⟩ := q (parabolicBlockPreimage r 𝔥) (fun A u => ((mem_block_lift_iff a).1 u).1) (block_kernel_le_lift a) T h
   rw [pure_block_lift_eq a s] at hLeft hRight
   refine ⟨hLeft.trans (and_iff_left (v' T h)), fun n T' h' => ?_⟩
   rw [hRight n]
   exact ⟨fun u => u.2.1, fun u => ⟨h', u, sub_mem (v' T' h').1 (v' T h).1, sub_mem (v' T' h').2 (v' T h).2⟩⟩
-theorem mem_kernel_locus_of_tau_eq (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) (e : tau2 T' = tau2 T) : T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (o153732 g r) T := by
+theorem mem_kernel_locus_of_tau_eq (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) (e : tau2 T' = tau2 T) : T' ∈ MixedShimura2.lieLocus (blockKernel g r) T := by
   have n := block_kernel_compatible a h
   rw [block_kernel_eq_lift_bot] at n ⊢
   exact ((block_lift_admissibility_and_locus a (fun b u => by simp [(LieSubalgebra.mem_bot _).1 u, IsInfinitesimallySymplectic]) h).2 n T' h').2 ⟨h'.2, by simp [e]⟩
-theorem block_projection_dim_and_locus (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) : Siegel2.TorsionMatrixCompatibility (bracket2 𝔩) (tau2 T) ∧ MixedShimura2.hFinMod 𝔩 T = MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) T + Siegel2.hFinMod (bracket2 𝔩) (tau2 T) ∧
-    ∀ T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T, tau2 T' ∈ Siegel2.scheme_bound_of_auxiliary_inputs (bracket2 𝔩) (tau2 T) := by
+theorem block_projection_dim_and_locus (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) : Siegel2.TorsionMatrixCompatibility (bracket2 𝔩) (tau2 T) ∧ MixedShimura2.hFinMod 𝔩 T = MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) T + Siegel2.hFinMod (bracket2 𝔩) (tau2 T) ∧
+    ∀ T' ∈ MixedShimura2.lieLocus 𝔩 T, tau2 T' ∈ Siegel2.lieLocus (bracket2 𝔩) (tau2 T) := by
   have s := block_projection_is_symplectic a h.2.1
   obtain ⟨n, e⟩ := ((a.l.hPartitionInput g r _ T (block_kernel_compatible a h.1)).2.2.2.1 𝔩 h).2.2.2.2 fun A u => mem_block_kernel_normalizer a (h.2.1 A u)
   rw [kernel_sup_eq_lift_projection a h.2.1] at n e
@@ -268,7 +268,7 @@ theorem block_projection_dim_and_locus (h : MixedShimura2.TorsionMatrixCompatibi
   rw [inf_eq_right.2 (block_kernel_le_lift a)] at e'
   rw [inf_comm] at e
   exact ⟨n', by omega, fun T' u => ((block_lift_admissibility_and_locus a s h.1).2 n T' u.1).1 (MixedShimura2.locus_mono (le_lift_block_projection a h.2.1) T u)⟩
-theorem vertical_le_kernel_and_valid (p : ∀ A ∈ modular_uniform_below_budget g 𝔲, IsParabolicInfinitesimal A) : modular_uniform_below_budget g 𝔲 ≤ o153732 g r ∧ MixedShimura2.Special2.depth4 𝔲 := by
+theorem vertical_le_kernel_and_valid (p : ∀ A ∈ modular_uniform_below_budget g 𝔲, IsParabolicInfinitesimal A) : modular_uniform_below_budget g 𝔲 ≤ blockKernel g r ∧ MixedShimura2.Special2.depth4 𝔲 := by
   have k := (a.l.hML2 g r).2.2.1 𝔲
   refine ⟨fun A u => (mem_block_kernel_iff a).2 ⟨p A u, ?_⟩, fun S u => ?_⟩
   · obtain ⟨S, -, rfl⟩ := (k A).1 u
@@ -282,23 +282,23 @@ theorem project_hull_eq_partner (s : MixedShimura2.Special2.depth4 𝔲) (h : T 
   exact le_antisymm ((block_projection_mono (sup_le (k _ ((block_lift_admissibility_and_locus a l.2.1 h).1.2 l).2.2) ((vertical_le_kernel_and_valid a n.2.1).1.trans (block_kernel_le_lift a)))).trans (project_lift_le a))
     (l' _ ((block_lift_admissibility_and_locus a (block_projection_is_symplectic a m.2.1) h).1.1 (m.up (le_lift_block_projection a m.2.1) fun A u => ((mem_block_lift_iff a).1 u).1)).2.2)
 theorem lift (h : T ∈ siegelBlockMatrices g r) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) :
-    ∃ T', tau2 T' = τ ∧ ∀ 𝔩, MixedShimura2.TorsionMatrixCompatibility 𝔩 T → τ ∈ Siegel2.scheme_bound_of_auxiliary_inputs (bracket2 𝔩) (tau2 T) → T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T := by
+    ∃ T', tau2 T' = τ ∧ ∀ 𝔩, MixedShimura2.TorsionMatrixCompatibility 𝔩 T → τ ∈ Siegel2.lieLocus (bracket2 𝔩) (tau2 T) → T' ∈ MixedShimura2.lieLocus 𝔩 T := by
   obtain ⟨v, s, hAux, w⟩ := (a.l.subvarSpec g r T h).1
   obtain ⟨g1, -, g2⟩ := (a.l.hOptimalInput g r).1 ℚ
   obtain ⟨c1, c2, -⟩ := a.l.hSymmetricInput g r
-  have q : MixedShimura2.IsLowFixingSymplectic (MixedShimura2.group_compatibility_of_lifts 1 v s) := (g1 _).2 ⟨1, one_mem _, v, s, hAux, rfl⟩
-  have pc : ∀ A, IsParabolicInfinitesimal A → castBlock (MixedShimura2.group_compatibility_of_lifts 1 v s * A * (MixedShimura2.group_compatibility_of_lifts 1 v s)⁻¹) = castBlock A := fun A u => by
+  have q : MixedShimura2.IsLowFixingSymplectic (MixedShimura2.jacobiBlockMatrix 1 v s) := (g1 _).2 ⟨1, one_mem _, v, s, hAux, rfl⟩
+  have pc : ∀ A, IsParabolicInfinitesimal A → castBlock (MixedShimura2.jacobiBlockMatrix 1 v s * A * (MixedShimura2.jacobiBlockMatrix 1 v s)⁻¹) = castBlock A := fun A u => by
     obtain ⟨c, b, v', S, u', -, rfl⟩ := (block_condition_iff_decomposition a).1 u
     rw [(g2 1 (one_mem _) v s).2.2 c b v' S u', mul_nonsing_inv_cancel_right _ _ (SymplecticGroup.symplectic_det q.1), project_block_matrix a,
       project_block_matrix a, inv_one, mul_one, one_mul]
-  have ta : ∀ X ∈ siegelBlockMatrices g r, tau2 (rationalSymplecticAction (MixedShimura2.group_compatibility_of_lifts 1 v s) X) = tau2 X := fun X u => by
+  have ta : ∀ X ∈ siegelBlockMatrices g r, tau2 (rationalSymplecticAction (MixedShimura2.jacobiBlockMatrix 1 v s) X) = tau2 X := fun X u => by
     have m := ((a.l.hMFourth g r X u).2.2.2 _ q).1
     have e := (c2 (tau2 X) u.2 (lowerUnit X) _ (c1 X u).2.1).2.2.2.2 1 (one_mem _) v s hAux
     rw [show MixedShimura2.point2 _ _ _ = X from (c1 X u).1, ((a.G.f.hLTwo g).2.2.1 _).1] at e
     rw [e]
     ext i j
     simp [tau2, MixedShimura2.point2]
-  generalize MixedShimura2.group_compatibility_of_lifts 1 v s = α at q pc ta w
+  generalize MixedShimura2.jacobiBlockMatrix 1 v s = α at q pc ta w
   obtain ⟨q', -, -, t⟩ := a.l.subvar g r α q
   have d := SymplecticGroup.symplectic_det q.1
   have m := ((a.l.hMFourth g r T h).2.2.2 _ q).1
@@ -311,16 +311,16 @@ theorem lift (h : T ∈ siegelBlockMatrices g r) {τ : CoordinateFamily g} (hτ 
   have w' := (((a.l.hMatrixInput g r).2.2 _ m).2.2.2.1 lieWitness n'.2.1).1 n' w
   obtain ⟨n0, d0⟩ := dim_split_of_grading_normalizer a n' w'
   obtain ⟨n1, d1, -⟩ := block_projection_dim_and_locus a n'
-  have hLocusMono : ∀ {𝔞 𝔟 : Siegel2.Lie g} τ, 𝔞 ≤ 𝔟 → Siegel2.scheme_bound_of_auxiliary_inputs 𝔞 τ ⊆ Siegel2.scheme_bound_of_auxiliary_inputs 𝔟 τ := fun τ s _ u => ⟨u.1, Submodule.span_mono (Set.image_mono s) u.2⟩
+  have hLocusMono : ∀ {𝔞 𝔟 : Siegel2.Lie g} τ, 𝔞 ≤ 𝔟 → Siegel2.lieLocus 𝔞 τ ⊆ Siegel2.lieLocus 𝔟 τ := fun τ s _ u => ⟨u.1, Submodule.span_mono (Set.image_mono s) u.2⟩
   have e := (((a.G.f.levelProperty g _ _ n0).2.2.2.1 _ n1).2 (hLocusMono _ (pure_block_le_projection a))).2 (by omega)
-  have : MixedShimura2.point2 τ (lowerUnit (rationalSymplecticAction α T)) (hSignSq (rationalSymplecticAction α T)) ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs lieWitness (rationalSymplecticAction α T) := by
+  have : MixedShimura2.point2 τ (lowerUnit (rationalSymplecticAction α T)) (hSignSq (rationalSymplecticAction α T)) ∈ MixedShimura2.lieLocus lieWitness (rationalSymplecticAction α T) := by
     rw [(((a.l.subvarSpec g r _ m).2.2.1 lieWitness n'.2.1 w').2.2.2 n').2.1, e, ta T h]
     refine ⟨m', e1.symm ▸ hLocusMono _ (LieSubalgebra.lieSpan_mono ?_) u, by simp [e2], by simp [e3]⟩
     rintro _ ⟨A, s, rfl⟩
     exact ⟨_, (c A).1 s, pc A (n.2.1 A s)⟩
   obtain ⟨X, u, e⟩ := t2.ge this
   rwa [← e, ← ((a.l.hMFourth g r X u.1).2.2.2 _ q).2.2 _ q', nonsing_inv_mul _ d, ((a.G.f.hLTwo _).2.2.1 _).1]
-theorem hull_inf_dim_balance (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (w : T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T) (u : modular_uniform_below_budget g 𝔲 ≤ 𝔩) (u' : modular_uniform_below_budget g otherSub ≤ 𝔩) :
+theorem hull_inf_dim_balance (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (w : T' ∈ MixedShimura2.lieLocus 𝔩 T) (u : modular_uniform_below_budget g 𝔲 ≤ 𝔩) (u' : modular_uniform_below_budget g otherSub ≤ 𝔩) :
     MixedShimura2.hFinMod (MixedShimura2.specialHull otherSub T') T' + MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull 𝔲 T) T = MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 T) T + MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull otherSub T') T' := by
   obtain ⟨h', e, m⟩ := (a.l.hPartitionInput g r 𝔩 T h).2.1 T' w
   have k : ∀ 𝔲 T, MixedShimura2.TorsionMatrixCompatibility 𝔩 T → modular_uniform_below_budget g 𝔲 ≤ 𝔩 → MixedShimura2.IsAdmissibleExtension (𝔩 ⊔ MixedShimura2.specialHull 𝔲 T) T ∧
@@ -343,8 +343,8 @@ open Siegel2 (CoordinateFamily)
 open MixedShimura2 (IsParabolicInfinitesimal tau2 siegelBlockMatrices modular_uniform_below_budget)
 open MixedDatum
 variable {g r : ℕ} {B : MixedDatum g} {𝔩 𝔨 : Siegel2.Lie (g + r)} {T T' : CoordinateFamily (g + r)} {𝔲 otherSub : MixedShimura2.Sub r} {l k : B.L r} {x z : B.P r}
-def toGeometricPoint3 (B : MixedDatum g) (𝔩 : Siegel2.Lie (g + r)) : ShiftedBaseIndex B.IsDirectSumDecomposition.n := (bracket2 𝔩).toSubmodule.comap B.ρ
-def ignoreExtra (l : B.L r) : ShiftedBaseIndex B.E.n := l.2 ⊓ scaledBoxBudget (B.e ∘ .inl) (toGeometricPoint3 B l.1)
+def toGeometricPoint3 (B : MixedDatum g) (𝔩 : Siegel2.Lie (g + r)) : RationalSubspace B.IsDirectSumDecomposition.n := (bracket2 𝔩).toSubmodule.comap B.ρ
+def ignoreExtra (l : B.L r) : RationalSubspace B.E.n := l.2 ⊓ scaledBoxBudget (B.e ∘ .inl) (toGeometricPoint3 B l.1)
 theorem projected_comap_mono (h : 𝔩 ≤ 𝔨) : toGeometricPoint3 B 𝔩 ≤ toGeometricPoint3 B 𝔨 := fun _ u => block_projection_mono h u
 theorem mixed_projection_mono (h : l ≤ k) : ignoreExtra l ≤ ignoreExtra k := inf_le_inf h.2 fun _ u => projected_comap_mono h.1 u
 theorem flip_inl : B.flipFirstBlock x ∘ (B.e ∘ .inl) = B.π (tau2 x.1) := paired_vector_comp_left _ _
@@ -353,39 +353,39 @@ theorem paired_point_mem_domain (h : x ∈ B.X r) : B.flipFirstBlock x ∈ B.E.X
 theorem mem_domain_of_paired_point (h : x.1 ∈ siegelBlockMatrices g r) (h' : B.flipFirstBlock x ∈ B.E.X) : x ∈ B.X r := ⟨h, ((B.levelPowerOperator_prod.2.1 _ _).1 h').2⟩
 variable (a : OptimalSubvarietyInputs)
 include a
-theorem mixed_dim_eq_kernel_add_projected (p : ∀ A ∈ l.1, IsParabolicInfinitesimal A) : hFinMod l x = MixedShimura2.hFinMod (l.1 ⊓ o153732 g r) x.1 + B.E.hFinMod (ignoreExtra l) (B.flipFirstBlock x) := by
+theorem mixed_dim_eq_kernel_add_projected (p : ∀ A ∈ l.1, IsParabolicInfinitesimal A) : hFinMod l x = MixedShimura2.hFinMod (l.1 ⊓ blockKernel g r) x.1 + B.E.hFinMod (ignoreExtra l) (B.flipFirstBlock x) := by
   rw [hFinMod, ignoreExtra, ← Submodule.span_eq (scaledBoxBudget _ _)]
   exact congrArg (fun S => _ + B.E.hFinMod (l.2 ⊓ Submodule.span ℚ S) (B.flipFirstBlock x)) (Set.ext fun _ => (mem_block_projection_iff a p).symm)
-theorem kernel_inf_dim_constant_on_locus (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (w : T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T) : MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) T' = MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) T := by
+theorem kernel_inf_dim_constant_on_locus (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (w : T' ∈ MixedShimura2.lieLocus 𝔩 T) : MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) T' = MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) T := by
   obtain ⟨h', -, m⟩ := (a.l.hPartitionInput g r 𝔩 T h).2.1 T' w
   obtain ⟨n, e, s⟩ := block_projection_dim_and_locus a h
   have e' := (block_projection_dim_and_locus a h').2.1
   have := ((a.G.f.levelProperty g _ _ n).2.1 _ (s T' w)).2.2
   omega
 theorem hull_admissible (s : MixedShimura2.Special2.depth4 𝔲) (h : T ∈ siegelBlockMatrices g r) : MixedShimura2.IsAdmissibleExtension (MixedShimura2.specialHull 𝔲 T) T := (((a.l.hMatrixInput g r).2.2 T h).2.2.2.2.2 𝔲 s).1
-theorem inf_compatible_and_locus_inter (h : TorsionMatrixCompatibility l x) (h' : TorsionMatrixCompatibility k x) : TorsionMatrixCompatibility (l ⊓ k) x ∧ scheme_bound_of_auxiliary_inputs (l ⊓ k) x = scheme_bound_of_auxiliary_inputs l x ∩ scheme_bound_of_auxiliary_inputs k x := by
+theorem inf_compatible_and_locus_inter (h : TorsionMatrixCompatibility l x) (h' : TorsionMatrixCompatibility k x) : TorsionMatrixCompatibility (l ⊓ k) x ∧ pairedLocus (l ⊓ k) x = pairedLocus l x ∩ pairedLocus k x := by
   obtain ⟨n, e, -⟩ := (a.l.hPartitionInput g r _ _ h.1).2.2.2.1 _ h'.1
   exact ⟨⟨n, compatible_inf h.2 h'.2⟩, Set.ext fun z => ⟨fun u => ⟨⟨(e.le u.1).1, locus_mono inf_le_left u.2⟩, (e.le u.1).2,
     locus_mono inf_le_right u.2⟩, fun u => ⟨e.ge ⟨u.1.1, u.2.1⟩, u.1.2.1, realSpan_inf.ge ⟨u.1.2.2, u.2.2.2⟩⟩⟩⟩
 variable (d : FormCharacterization)
 include d
 theorem projected_comap_dim_and_locus (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) : B.IsDirectSumDecomposition.TorsionMatrixCompatibility (toGeometricPoint3 B 𝔩) (B.π (tau2 T)) ∧
-    MixedShimura2.hFinMod 𝔩 T = MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) T + B.IsDirectSumDecomposition.hFinMod (toGeometricPoint3 B 𝔩) (B.π (tau2 T)) ∧
-    ∀ T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T, B.π (tau2 T') ∈ B.IsDirectSumDecomposition.scheme_bound_of_auxiliary_inputs (toGeometricPoint3 B 𝔩) (B.π (tau2 T)) := by
+    MixedShimura2.hFinMod 𝔩 T = MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) T + B.IsDirectSumDecomposition.hFinMod (toGeometricPoint3 B 𝔩) (B.π (tau2 T)) ∧
+    ∀ T' ∈ MixedShimura2.lieLocus 𝔩 T, B.π (tau2 T') ∈ B.IsDirectSumDecomposition.subspaceSlice (toGeometricPoint3 B 𝔩) (B.π (tau2 T)) := by
   obtain ⟨n, e, s⟩ := block_projection_dim_and_locus a h
   obtain ⟨d1, d2, d3⟩ := ((d g _ _ _ B.sum_single_mul_eq).2 _ n.1).2 _ n.2.1
   exact ⟨d1.1 n, e.trans (congrArg _ d3), fun T' u => d2.le ⟨_, s T' u, rfl⟩⟩
 theorem hull_comap_eq_partner (s : MixedShimura2.Special2.depth4 𝔲) (h : T ∈ siegelBlockMatrices g r) : toGeometricPoint3 B (MixedShimura2.specialHull 𝔲 T) = B.IsDirectSumDecomposition.partner (B.π (tau2 T)) := by
   rw [toGeometricPoint3, project_hull_eq_partner a s h, ((d g _ _ _ B.sum_single_mul_eq).2 (tau2 T) h.2).1]
 theorem exists_simultaneous_projected_lift (h : T ∈ siegelBlockMatrices g r) {y} (hy : y ∈ B.IsDirectSumDecomposition.X) :
-    ∃ T', B.π (tau2 T') = y ∧ ∀ 𝔩, MixedShimura2.TorsionMatrixCompatibility 𝔩 T → y ∈ B.IsDirectSumDecomposition.scheme_bound_of_auxiliary_inputs (toGeometricPoint3 B 𝔩) (B.π (tau2 T)) → T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T := by
+    ∃ T', B.π (tau2 T') = y ∧ ∀ 𝔩, MixedShimura2.TorsionMatrixCompatibility 𝔩 T → y ∈ B.IsDirectSumDecomposition.subspaceSlice (toGeometricPoint3 B 𝔩) (B.π (tau2 T)) → T' ∈ MixedShimura2.lieLocus 𝔩 T := by
   obtain ⟨τ, s, rfl⟩ := B.sum_single_mul_eq.2.2.2.2.1.surjOn hy
   obtain ⟨T', rfl, k⟩ := lift a h s
   refine ⟨T', rfl, fun 𝔩 n u => k 𝔩 n ?_⟩
   obtain ⟨τ, v, e⟩ := (((d g _ _ _ B.sum_single_mul_eq).2 (tau2 T) h.2).2 _ (block_projection_is_symplectic a n.2.1)).2.1.ge u
   rwa [← B.sum_single_mul_eq.2.2.2.2.1.injOn v.1 s e]
-theorem mixed_projection_maps_locus_onto (h : TorsionMatrixCompatibility l x) : B.E.TorsionMatrixCompatibility (ignoreExtra l) (B.flipFirstBlock x) ∧ (∀ z ∈ scheme_bound_of_auxiliary_inputs l x, B.flipFirstBlock z ∈ B.E.scheme_bound_of_auxiliary_inputs (ignoreExtra l) (B.flipFirstBlock x)) ∧
-    ∀ y ∈ B.E.scheme_bound_of_auxiliary_inputs (ignoreExtra l) (B.flipFirstBlock x), ∃ z ∈ scheme_bound_of_auxiliary_inputs l x, B.flipFirstBlock z = y := by
+theorem mixed_projection_maps_locus_onto (h : TorsionMatrixCompatibility l x) : B.E.TorsionMatrixCompatibility (ignoreExtra l) (B.flipFirstBlock x) ∧ (∀ z ∈ pairedLocus l x, B.flipFirstBlock z ∈ B.E.subspaceSlice (ignoreExtra l) (B.flipFirstBlock x)) ∧
+    ∀ y ∈ B.E.subspaceSlice (ignoreExtra l) (B.flipFirstBlock x), ∃ z ∈ pairedLocus l x, B.flipFirstBlock z = y := by
   obtain ⟨n, -, s⟩ := projected_comap_dim_and_locus (B := B) a d h.1
   refine ⟨compatible_inf h.2 ((left_projection_preserves_bracket B.levelPowerOperator_prod).left_combined_of_linear_input h.2.1 (by rwa [flip_inl])), fun z u => ⟨u.2.1, realSpan_inf.ge ⟨u.2.2, mem_real_coordinate_comap_iff.2 ?_⟩⟩, fun y u => ?_⟩
   · rw [Pi.sub_comp, flip_inl, flip_inl]; exact (s _ u.1).2
@@ -395,7 +395,7 @@ theorem mixed_projection_maps_locus_onto (h : TorsionMatrixCompatibility l x) : 
     have w := mem_real_coordinate_comap_iff.1 (realSpan_inf.le u.2).2
     rw [Pi.sub_comp, flip_inl, paired_vector_comp_left] at w
     exact ⟨(T', y'), ⟨k _ h.1 ⟨v, w⟩, locus_mono inf_le_left u⟩, rfl⟩
-theorem hull_dim_eq_kernel_add_sd (s : MixedShimura2.Special2.depth4 𝔲) (h : x ∈ B.X r) : hFinMod (specialHull 𝔲 x) x = MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 x.1 ⊓ o153732 g r) x.1 + B.E.sd (B.flipFirstBlock x) := by
+theorem hull_dim_eq_kernel_add_sd (s : MixedShimura2.Special2.depth4 𝔲) (h : x ∈ B.X r) : hFinMod (specialHull 𝔲 x) x = MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 x.1 ⊓ blockKernel g r) x.1 + B.E.sd (B.flipFirstBlock x) := by
   have := (left_projection_preserves_bracket B.levelPowerOperator_prod).partner (y := B.flipFirstBlock x) (flip_inl (x := x) ▸ mem_X h.1)
   rw [flip_inl, ← hull_comap_eq_partner a d s h.1] at this
   rw [mixed_dim_eq_kernel_add_projected a (hull_admissible a s h.1).2.1, show ignoreExtra (specialHull 𝔲 x) = B.E.partner (B.flipFirstBlock x) from inf_eq_left.2 this]
@@ -410,14 +410,14 @@ theorem projected_inf_dim_eq_inf_dim (h : MixedShimura2.TorsionMatrixCompatibili
     ((y.energyBounds _ _ _ (compatible_inf (projected_comap_dim_and_locus a d h).1 (projected_comap_dim_and_locus a d h').1)).2.1 _ n' fun v u => ?_).1
   obtain ⟨T', rfl, k⟩ := exists_simultaneous_projected_lift a d h.1 u.1
   exact s T' (e.ge ⟨k _ h (locus_mono inf_le_left u), k _ h' (locus_mono inf_le_right u)⟩)
-theorem hull_and_inf_dim_decomposition (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (s : MixedShimura2.Special2.depth4 𝔲) : MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 T) T = MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 T ⊓ o153732 g r) T + B.IsDirectSumDecomposition.sd (B.π (tau2 T)) ∧
-    MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull 𝔲 T) T = MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull 𝔲 T ⊓ o153732 g r) T + B.IsDirectSumDecomposition.hFinMod (toGeometricPoint3 B 𝔩 ⊓ B.IsDirectSumDecomposition.partner (B.π (tau2 T))) (B.π (tau2 T)) := by
+theorem hull_and_inf_dim_decomposition (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (s : MixedShimura2.Special2.depth4 𝔲) : MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 T) T = MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 T ⊓ blockKernel g r) T + B.IsDirectSumDecomposition.sd (B.π (tau2 T)) ∧
+    MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull 𝔲 T) T = MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull 𝔲 T ⊓ blockKernel g r) T + B.IsDirectSumDecomposition.hFinMod (toGeometricPoint3 B 𝔩 ⊓ B.IsDirectSumDecomposition.partner (B.π (tau2 T))) (B.π (tau2 T)) := by
   have m := (hull_admissible a s h.1).left_combined_of_linear_input a.l
   rw [Datum2.sd, ← hull_comap_eq_partner a d s h.1, ← projected_inf_dim_eq_inf_dim a d y h m]
   exact ⟨(projected_comap_dim_and_locus a d m).2.1, (projected_comap_dim_and_locus a d (lie_inf_compatible a h m)).2.1⟩
-theorem kernel_hull_inf_dim_balance (B : MixedDatum g) (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (w : T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T) (u : modular_uniform_below_budget g 𝔲 ≤ 𝔩) (u' : modular_uniform_below_budget g otherSub ≤ 𝔩) :
-    MixedShimura2.hFinMod (MixedShimura2.specialHull otherSub T' ⊓ o153732 g r) T' + MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull 𝔲 T ⊓ o153732 g r) T =
-      MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 T ⊓ o153732 g r) T + MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull otherSub T' ⊓ o153732 g r) T' := by
+theorem kernel_hull_inf_dim_balance (B : MixedDatum g) (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (w : T' ∈ MixedShimura2.lieLocus 𝔩 T) (u : modular_uniform_below_budget g 𝔲 ≤ 𝔩) (u' : modular_uniform_below_budget g otherSub ≤ 𝔩) :
+    MixedShimura2.hFinMod (MixedShimura2.specialHull otherSub T' ⊓ blockKernel g r) T' + MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull 𝔲 T ⊓ blockKernel g r) T =
+      MixedShimura2.hFinMod (MixedShimura2.specialHull 𝔲 T ⊓ blockKernel g r) T + MixedShimura2.hFinMod (𝔩 ⊓ MixedShimura2.specialHull otherSub T' ⊓ blockKernel g r) T' := by
   obtain ⟨n, -, s⟩ := projected_comap_dim_and_locus (B := B) a d h
   have e1 := hull_inf_dim_balance a h w u u'
   have e2 := sd_inf_dim_balance y n (s T' w)
@@ -445,9 +445,9 @@ theorem assemble_mixed_locus_properties (a : OptimalSubvarietyInputs) (y : LieAn
     have s := (vertical_le_kernel_and_valid a fun A t => h.1.2.1 A (v t)).2
     rw [hull_dim_eq_kernel_add_sd a d s (mem_domain_of_paired_point u.1.1 u.2.1), hull_dim_eq_kernel_add_sd a d s (mem_domain_of_paired_point h.1.1 h.2.1), mixed_dim_eq_kernel_add_projected a h.1.2.1,
       mixed_dim_eq_kernel_add_projected a (l := l ⊓ specialHull 𝔲 x) fun A t => h.1.2.1 A t.1]
-    have e1 : _ + MixedShimura2.hFinMod ((l ⊓ specialHull 𝔲 x).1 ⊓ o153732 g r) x.1 = _ := kernel_hull_inf_dim_balance a d y B h.1 u.1 v v
+    have e1 : _ + MixedShimura2.hFinMod ((l ⊓ specialHull 𝔲 x).1 ⊓ blockKernel g r) x.1 = _ := kernel_hull_inf_dim_balance a d y B h.1 u.1 v v
     have e2 := sd_inf_dim_balance y f1 (f2 z u)
-    have e3 := MixedShimura2.locus_dim_mono (inf_le_inf_right (o153732 g r) (inf_le_left (a := l.1) (b := MixedShimura2.specialHull 𝔲 z.1))) z.1
+    have e3 := MixedShimura2.locus_dim_mono (inf_le_inf_right (blockKernel g r) (inf_le_left (a := l.1) (b := MixedShimura2.specialHull 𝔲 z.1))) z.1
     have eventually_chart_bound := locus_dim_mono (y := B.flipFirstBlock z) (inf_le_left (a := ignoreExtra l) (b := B.E.partner (B.flipFirstBlock z)))
     have hPeriodLe : B.E.hFinMod (ignoreExtra (l ⊓ specialHull 𝔲 x)) (B.flipFirstBlock x) ≤ B.E.hFinMod (ignoreExtra l ⊓ B.E.partner (B.flipFirstBlock x)) (B.flipFirstBlock x) :=
       locus_dim_mono (le_inf (mixed_projection_mono inf_le_left) fun _ t => t.1.2)
@@ -455,17 +455,17 @@ theorem assemble_mixed_locus_properties (a : OptimalSubvarietyInputs) (y : LieAn
   · obtain ⟨n, e⟩ := inf_compatible_and_locus_inter a h h'
     obtain ⟨f1, f2, hFirstProjectionComp⟩ := mixed_projection_maps_locus_onto a d h
     obtain ⟨g1, g2, hSecondProjectionComp⟩ := mixed_projection_maps_locus_onto a d n
-    have e1 : MixedShimura2.hFinMod ((l ⊓ k).1 ⊓ o153732 g r) x.1 ≤ _ := MixedShimura2.locus_dim_mono (inf_le_inf_right (o153732 g r) (inf_le_left (a := l.1) (b := k.1))) x.1
+    have e1 : MixedShimura2.hFinMod ((l ⊓ k).1 ⊓ blockKernel g r) x.1 ≤ _ := MixedShimura2.locus_dim_mono (inf_le_inf_right (blockKernel g r) (inf_le_left (a := l.1) (b := k.1))) x.1
     have e2 := locus_dim_mono (y := B.flipFirstBlock x) (mixed_projection_mono (inf_le_left (a := l) (b := k)))
-    have q : ∀ T, MixedShimura2.TorsionMatrixCompatibility l.1 T → MixedShimura2.TorsionMatrixCompatibility k.1 T → (MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 T ∩ MixedShimura2.scheme_bound_of_auxiliary_inputs (o153732 g r) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs k.1 T ↔
-        MixedShimura2.hFinMod (l.1 ⊓ o153732 g r) T ≤ MixedShimura2.hFinMod ((l ⊓ k).1 ⊓ o153732 g r) T) := fun T s t => by
+    have q : ∀ T, MixedShimura2.TorsionMatrixCompatibility l.1 T → MixedShimura2.TorsionMatrixCompatibility k.1 T → (MixedShimura2.lieLocus l.1 T ∩ MixedShimura2.lieLocus (blockKernel g r) T ⊆ MixedShimura2.lieLocus k.1 T ↔
+        MixedShimura2.hFinMod (l.1 ⊓ blockKernel g r) T ≤ MixedShimura2.hFinMod ((l ⊓ k).1 ⊓ blockKernel g r) T) := fun T s t => by
       obtain ⟨s', e, -⟩ := (a.l.hPartitionInput g r _ _ s).2.2.2.1 _ (block_kernel_compatible a s.1)
       rw [← e, ((a.l.hPartitionInput g r _ _ s').2.2.2.1 _ t).2.2.2.1, inf_right_comm]; rfl
     rw [mixed_dim_eq_kernel_add_projected a h.1.2.1, mixed_dim_eq_kernel_add_projected a n.1.2.1]
     refine ⟨n, e, by omega, fun s => add_le_add ((q _ h.1 h'.1).1 fun T u => (@s (T, x.2) ⟨u.1, ?_⟩).1)
       ((y.energyBounds _ _ _ f1).2.1 _ g1 fun v u => ?_).1, fun s z u => ?_⟩
     · have := ((projected_comap_dim_and_locus (B := B) a d (block_kernel_compatible a h.1.1)).2.2 T u.2).2
-      rw [show toGeometricPoint3 B (o153732 g r) = ⊥ from le_bot_iff.1 fun b t => B.sum_single_mul_eq.1 (((LieSubalgebra.mem_bot _).1
+      rw [show toGeometricPoint3 B (blockKernel g r) = ⊥ from le_bot_iff.1 fun b t => B.sum_single_mul_eq.1 (((LieSubalgebra.mem_bot _).1
         (project_lift_le a (block_projection_mono (block_kernel_le_lift a) t))).trans B.ρ.map_zero.symm), real_span_bot] at this
       rw [show B.flipFirstBlock (T, x.2) = B.flipFirstBlock x from congrArg (LinearGroup.prob B.e · x.2) (sub_eq_zero.1 this)]
       exact ⟨h.2.1, by simp⟩
@@ -529,9 +529,9 @@ theorem assemble_doubled_locus_consequence (a : OptimalSubvarietyInputs) (y : Li
   obtain ⟨p1, -, p2⟩ := projected_comap_dim_and_locus (B := B) a d n.1
   have e1 := (a.l.indepBound g r _ _ _ _ _ _ _ s u q w q').1
   have e2 := hull_inf_dim_balance a n.1 w u u₁
-  have e3 : _ + MixedShimura2.hFinMod ((l ⊓ specialHull 𝔲 x).1 ⊓ o153732 g r) x.1 = _ := kernel_hull_inf_dim_balance a d y B n.1 w u u₁
+  have e3 : _ + MixedShimura2.hFinMod ((l ⊓ specialHull 𝔲 x).1 ⊓ blockKernel g r) x.1 = _ := kernel_hull_inf_dim_balance a d y B n.1 w u u₁
   have eventually_chart_bound := (hull_and_inf_dim_decomposition (B := B) a d y n1 s₁).2
-  have hPeriodLe : _ ≤ MixedShimura2.hFinMod (l.1 ⊓ MixedShimura2.specialHull uPrime T' ⊓ o153732 g r) T' := (((a.l.hMatrixInput g r).2.2 _ w.1).2.2.2.2.2 _ s₁).2.2.1.ge.trans
+  have hPeriodLe : _ ≤ MixedShimura2.hFinMod (l.1 ⊓ MixedShimura2.specialHull uPrime T' ⊓ blockKernel g r) T' := (((a.l.hMatrixInput g r).2.2 _ w.1).2.2.2.2.2 _ s₁).2.2.1.ge.trans
     (MixedShimura2.locus_dim_mono (le_inf (le_inf u₁ le_sup_right) c₁) T')
   have G : B.flipFirstBlock x ∘ LinearGroup.prob e' (B.e ∘ .inl) id = LinearGroup.prob e' (B.π (MixedShimura2.tau2 x.1)) (B.flipFirstBlock x) := by rw [comp_paired_vector, flip_inl]; rfl
   have hFirstPair := (h.2.1 _ _).2 ⟨p1.1, n.2.1⟩
@@ -565,7 +565,7 @@ theorem assemble_doubled_locus_consequence (a : OptimalSubvarietyInputs) (y : Li
     rw [← hull_comap_eq_partner a d s₀ n.1.1] at b1
     exact realSpan_inf.ge ⟨realSpan_inf.ge ⟨(realSpan_inf.le b).1, b'⟩, mem_real_coordinate_comap_iff.2 (mem_smaller_of_dim_le (projected_comap_dim_and_locus a d (lie_inf_compatible a n.1 m)).1 (compatible_inf p1 (projected_comap_dim_and_locus a d m).1)
       (le_inf (projected_comap_mono inf_le_left) (projected_comap_mono inf_le_right)) (projected_inf_dim_eq_inf_dim a d y n.1 m).ge (realSpan_inf.ge ⟨mem_real_coordinate_comap_iff.1 (realSpan_inf.le b).2, b1⟩) c1)⟩
-  have hUpperDimensionEq : hFinMod (B := B.up h) (specialHull uPrime (T', y')) (T', y') = MixedShimura2.hFinMod (MixedShimura2.specialHull uPrime T' ⊓ o153732 g r) T' + E'.sd (LinearGroup.prob e' (B.π (MixedShimura2.tau2 T')) y') :=
+  have hUpperDimensionEq : hFinMod (B := B.up h) (specialHull uPrime (T', y')) (T', y') = MixedShimura2.hFinMod (MixedShimura2.specialHull uPrime T' ⊓ blockKernel g r) T' + E'.sd (LinearGroup.prob e' (B.π (MixedShimura2.tau2 T')) y') :=
     hull_dim_eq_kernel_add_sd (B := B.up h) a d s₁ ⟨w.1, w'.1⟩
   rw [hUpperDimensionEq, hull_dim_eq_kernel_add_sd a d s₀ (mem_domain_of_paired_point n.1.1 n.2.1), mixed_dim_eq_kernel_add_projected a (l := l ⊓ specialHull 𝔲 x) fun A t => n.1.2.1 A t.1]
   omega

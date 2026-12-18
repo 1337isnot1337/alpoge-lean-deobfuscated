@@ -1,7 +1,7 @@
 /- Reading edition
-Develops locality of random variables on finite digit sequences, showing closure under
-composition, pairing and renaming, and computing probabilities of local events including
-invariance, total mass and disjoint independence.
+Proves locality on the infinite product SampleDomain is closed under determination,
+pairing, stacking and renaming. Reduces local probabilities to finite configurations,
+giving renaming invariance, total mass 1 and disjoint-support factorization.
 -/
 
 module
@@ -51,7 +51,7 @@ theorem exists_pred_of_determined {Z : SampleDomain → Γ} {A : SampleDomain �
 end Locality
 
 theorem dependsOn_iff_kerOn {Z : SampleDomain → Γ} {I : Finset CoordSlot} :
-    DependsOn Z (I : Set CoordSlot) ↔ CoordIndex.On2 (Setoid.ker Z) I :=
+    DependsOn Z (I : Set CoordSlot) ↔ ConfigPartition.DependsOnlyOn (Setoid.ker Z) I :=
   ⟨fun h _ _ e => h (PartitionPathRenaming.agree_on_iff.1 e), fun h _ _ e => h (PartitionPathRenaming.agree_on_iff.2 e)⟩
 
 theorem Loc.of_determined {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : determinedBy Z' Z) : Loc Z' :=
@@ -73,10 +73,10 @@ theorem Loc.finite_range2 {Z : SampleDomain → Γ} (h : Loc Z) : (Set.range Z).
   rintro _ ⟨ω, rfl⟩
   exact ⟨restrictTo I ω, Locality.apply_extend_restrict hI ω⟩
 
-theorem ker_rename (g : RenamingGroup) (Z : SampleDomain → Γ) : Setoid.ker (rename2 g Z) = CoordIndex.move g.1 (Setoid.ker Z) := rfl
+theorem ker_rename (g : RenamingGroup) (Z : SampleDomain → Γ) : Setoid.ker (rename2 g Z) = ConfigPartition.move g.1 (Setoid.ker Z) := rfl
 theorem ker_restrict (I : Finset CoordSlot) : Setoid.ker (restrictTo I) = agreeOn I := rfl
 theorem rename_eq_self_iff {g : RenamingGroup} {Z : SampleDomain → Γ} : rename2 g Z = Z ↔
-    g ∈ diagonal_equalizer_stable (Setoid.ker Z) := by
+    g ∈ classPreservingRenamings (Setoid.ker Z) := by
   refine ⟨fun h ω => ?_, fun h => funext fun ω => ?_⟩
   · simpa using (congrFun h (g.1 ω)).symm
   · simpa using (h (g.1.symm ω)).symm
@@ -105,8 +105,8 @@ theorem measurable_restrict (I : Finset CoordSlot) : Measurable (restrictTo I) :
   Measurable.of_eval fun n => measurable_pi_apply n.1
 
 theorem map_restrict_singleton (I : Finset CoordSlot) (x : localConfig I) :
-    (pairConsistencyIndicator.map (restrictTo I)).real {x} = 1 / Fintype.card (localConfig I) := by
-  have h : pairConsistencyIndicator.map (restrictTo I) = _ := Measure.infinitePi_map_restrict _
+    (uniformProductMeasure.map (restrictTo I)).real {x} = 1 / Fintype.card (localConfig I) := by
+  have h : uniformProductMeasure.map (restrictTo I) = _ := Measure.infinitePi_map_restrict _
   rw [h, measureReal_def, Measure.pi_singleton]
   simp [ENNReal.toReal_prod]
 
@@ -189,7 +189,7 @@ theorem prob_pred_eq_sum {Z : SampleDomain → Γ} (hDataZ : Loc Z) (P : Γ → 
 theorem exists_finset_range {Z : SampleDomain → Γ} (h : Loc Z) : ∃ s : Finset Γ, ∀ ω, Z ω ∈ s :=
   ⟨h.finite_range2.toFinset, fun ω => by simp⟩
 
-theorem sum_projections_eq_self {Z : SampleDomain → Γ} (hDataZ : Loc Z) {s : Finset Γ} (hs : ∀ ω, Z ω ∈ s) :
+theorem sum_prob_eq_one {Z : SampleDomain → Γ} (hDataZ : Loc Z) {s : Finset Γ} (hs : ∀ ω, Z ω ∈ s) :
     ∑ c ∈ s, prob (fun ω => Z ω = c) = 1 := by
   have h := sum_prob_eq_and_eq_prob (A := fun _ => True) hDataZ (hDataZ.comp fun _ => True) (s := s) fun ω _ => hs ω
   rw [prob_eq_one fun _ => trivial] at h
@@ -202,7 +202,7 @@ theorem prob_uniform_pred [Fintype Γ] {E : SampleDomain → Γ} (h : Uniform2 E
 
 theorem prob_and_of_disjoint {A A' : SampleDomain → Prop} {I I' : Finset CoordSlot} (h : DependsOn A (I : Set CoordSlot))
     (h' : DependsOn A' (I' : Set CoordSlot)) (hd : Disjoint I I') : prob (fun ω => A ω ∧ A' ω) = prob A * prob A' := by
-  have coords : ProbabilityTheory.iIndepFun (fun n (ω : SampleDomain) => ω n) pairConsistencyIndicator :=
+  have coords : ProbabilityTheory.iIndepFun (fun n (ω : SampleDomain) => ω n) uniformProductMeasure :=
     ProbabilityTheory.iIndepFun_infinitePi (X := fun _ x => x) fun _ => measurable_id
   have ind := (coords.indepFun_finset I I' hd measurable_pi_apply).measure_inter_preimage_eq_mul
     {x | A (extend2 I x)} {x | A' (extend2 I' x)} MeasurableSet.of_discrete MeasurableSet.of_discrete

@@ -11,23 +11,23 @@ import P.AdditionalResults.S.SubfieldDeterminantLemmas
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas
 open MvPolynomial Module BoundContext SupplementaryConditions
 noncomputable section
 variable {L : Type} [Field L] (O : ValuationSubring L) {ι ι' : Type} [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
 
 theorem valuation_det_le_prod_column_bounds3 (A : Matrix ι ι L) (n : ι → O.ValueGroup) (h : ∀ i j, O.valuation (A i j) ≤ n j) :
-    O.valuation A.det ≤ ∏ j, n j := SupplementaryConditions.ContainsSpecialLinear2.valuation_det_le_prod_column_bounds3 O A n h
+    O.valuation A.det ≤ ∏ j, n j := SupplementaryConditions.ValuationDeterminants.valuation_det_le_prod_column_bounds3 O A n h
 theorem valuation_det_le_pow_finrank (A : Matrix ι ι L) (hA : ∀ i j, A i j ∈ O) (S : Submodule L (ι → L)) (t : O.ValueGroup)
     (h : ∀ c ∈ S, (∀ i, c i ∈ O) → ∀ j, O.valuation (Matrix.vecMul c A j) ≤ t) : O.valuation A.det ≤ t ^ finrank L S :=
-  SupplementaryConditions.ContainsSpecialLinear2.valuation_det_le_pow_finrank O A hA S t h
+  SupplementaryConditions.ValuationDeterminants.valuation_det_le_pow_finrank O A hA S t h
 theorem valuation_det_mul_det_le_pow_mul_prod (A : Matrix ι ι L) (hA : ∀ i j, A i j ∈ O) (C : Matrix ι' ι L) (B : Matrix ι ι' L) (t : O.ValueGroup)
     (n : ι' → O.ValueGroup) (h : ∀ i j, O.valuation ((C * A) i j) ≤ t) (hB : ∀ j i, O.valuation (B j i) ≤ n i) :
-    O.valuation (C * B).det * O.valuation A.det ≤ t ^ Fintype.card ι' * ∏ i, n i := SupplementaryConditions.ContainsSpecialLinear2.valuation_det_mul_det_le_pow_mul_prod O A hA C B t n h hB
+    O.valuation (C * B).det * O.valuation A.det ≤ t ^ Fintype.card ι' * ∏ i, n i := SupplementaryConditions.ValuationDeterminants.valuation_det_mul_det_le_pow_mul_prod O A hA C B t n h hB
 theorem char_pow_card_eq_det [CharZero L] (χ : Matrix ι ι L →* L) (M : Matrix ι ι L) (h : M.det ≠ 0) :
-    χ M ^ Fintype.card ι = χ (M.det • (1 : Matrix ι ι L)) := SupplementaryConditions.ContainsSpecialLinear2.char_pow_card_eq_det χ M h
+    χ M ^ Fintype.card ι = χ (M.det • (1 : Matrix ι ι L)) := SupplementaryConditions.ValuationDeterminants.char_pow_card_eq_det χ M h
 theorem exists_nat_linear_combination_max_valuation [CharZero L] (hO : ∀ q : ℚ, (q : L) ∈ O) (y : ι' → ι → L) :
-    ∃ c : ι → ℕ, ∀ i, O.valuation (∑ a, c a * y i a) = maxValuation2 O (y i) := SupplementaryConditions.ContainsSpecialLinear2.exists_nat_linear_combination_max_valuation O hO y
+    ∃ c : ι → ℕ, ∀ i, O.valuation (∑ a, c a * y i a) = maxValuation2 O (y i) := SupplementaryConditions.ValuationDeterminants.exists_nat_linear_combination_max_valuation O hO y
 
 variable {N : ℕ}
 theorem eval_matrix_det_ne_zero {n m : ℕ} (g : Fin n → ProjPolynomial L N) (hg : LinearIndependent L g) (hm : ∀ a, (g a).IsHomogeneous m)
@@ -53,4 +53,4 @@ theorem exists_product_basis {s b₀ : ℕ} (Φ : Fin (N + 1) → ProjPolynomial
   GenericEvaluationAux.exists_product_basis Φ hΦ A h a k hk
 
 end
-end SupportingContext.ContainsSpecialLinear2
+end SupportingContext.HeightAndValuationLemmas

@@ -11,7 +11,7 @@ import P.AdditionalResults.T.TorusRelationRankReductionChain
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace TorusUnlikelyIntersections.hNonneg33
+namespace TorusUnlikelyIntersections.IntegralExtensionLifts
 
 open Filter NumberField IsDedekindDomain ModularFiniteness.Z ModularUnlikelyIntersections CyclicIsogenyBounds
 
@@ -141,4 +141,4 @@ theorem torsion_specialization : TorusUnlikelyIntersections.TorsionSpecializatio
 
 end
 
-end TorusUnlikelyIntersections.hNonneg33
+end TorusUnlikelyIntersections.IntegralExtensionLifts

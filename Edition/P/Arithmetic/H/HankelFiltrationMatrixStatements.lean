@@ -14,7 +14,7 @@ public import Mathlib.Algebra.MvPolynomial.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 def HankelDeterminantRationality : Prop := ∀ (k : Type) [Field k] (a : ℕ → k),
@@ -41,4 +41,4 @@ def RationalMatrixFactorization : Prop := ∀ (k : Type) [Field k] (m : ℕ) (A 
     IsUnit P.det ∧ (∀ i j, (Q i j).intDegree ≤ 0) ∧ Q.det ≠ 0 ∧ Q.det.intDegree = 0 ∧
       A = P.map (algebraMap k[X] (RatFunc k)) * Matrix.diagonal (fun l => (RatFunc.X : RatFunc k) ^ d l) * Q
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

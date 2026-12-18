@@ -16,9 +16,9 @@ namespace PureShimuraBounds2.M
 open PureShimura2 PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds MvPolynomial Set PureShimuraBounds2.K
 open scoped Classical
 def OrbitVanishingBound (F : ℕ → ℕ) : Prop := ForAllBoundedModels fun T m R => ∀ (E : Set T.G) x, m.CoordinatesIn AlgNumbers x → 1 ∈ E → (∀ g ∈ E, g⁻¹ ∈ E ∧ generators6 m R m g) →
-  m.Γ ≤ .closure (E ∩ m.Γ) → ∀ j ≤ R, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j f →
+  m.Γ ≤ .closure (E ∩ m.Γ) → ∀ j ≤ R, ∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree j f →
     (∀ w : List T.G, w.length ≤ F R → (∀ g ∈ w, g ∈ E) → T.ev (w.prod • x) f = 0) → ∀ g ∈ Subgroup.closure E, T.ev (g • x) f = 0
-theorem OrbitVanishingBound.mono : J.IsMonotoneSubadditive OrbitVanishingBound := fun _ _ l h T m R a E x b c d e j u f v t z =>
+theorem OrbitVanishingBound.mono : J.MonotoneInScale OrbitVanishingBound := fun _ _ l h T m R a E x b c d e j u f v t z =>
   h T m R a E x b c d e j u f v t fun w s => z w (s.trans (l R))
 namespace OrbitVanishing
 theorem exists_short_word {G α : Type} [Group G] {E : Set G} (hyPolar : ∀ g ∈ E, g⁻¹ ∈ E) (φ : G → α) (h : ∀ a b s, φ a = φ b → φ (a * s) = φ (b * s))
@@ -38,8 +38,8 @@ theorem exists_short_word {G α : Type} [Group G] {E : Set G} (hyPolar : ∀ g �
   | mul_inv_cancel a m s n p => exact k a m _ (hyPolar s n) p
 variable {T : AuxiliaryBounds} (m : T.termModel) {E : Set T.G} {g : T.G} {R : ℕ}
 theorem aeval_evalCoords_eq_ev (x : T.X) (P : MvPolynomial m.κ AlgNumbers) : aeval (hCrossIntegral m x) P = T.ev x (aeval m.z P) := (comp_aeval_apply _ _ P).symm
-theorem aeval_coords_mem_inv (P : MvPolynomial m.κ AlgNumbers) : aeval m.z P ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := (m.full _).2 ((Algebra.adjoin_range_eq_range_aeval AlgNumbers m.z).ge ⟨P, rfl⟩)
-theorem exists_poly_of_mem_inv {f} (h : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : ∃ P : MvPolynomial m.κ AlgNumbers, aeval m.z P = f :=
+theorem aeval_coords_mem_inv (P : MvPolynomial m.κ AlgNumbers) : aeval m.z P ∈ T.fixedPoints m.Γ := (m.full _).2 ((Algebra.adjoin_range_eq_range_aeval AlgNumbers m.z).ge ⟨P, rfl⟩)
+theorem exists_poly_of_mem_inv {f} (h : f ∈ T.fixedPoints m.Γ) : ∃ P : MvPolynomial m.κ AlgNumbers, aeval m.z P = f :=
   (Algebra.adjoin_range_eq_range_aeval AlgNumbers m.z).le ((m.full f).1 h)
 theorem evalCoords_smul_of_mem_gamma (h : g ∈ m.Γ) (x : T.X) : hCrossIntegral m (g • x) = hCrossIntegral m x := funext fun i =>
   (congrArg (T.ev (g • x)) (m.z_mem_invariants i g h)).symm.trans (T.ev_smul_action g _ x)
@@ -86,7 +86,7 @@ theorem coordStepRel_spec (o : 1 ∈ E) : LocalPowers AlgNumbers (CoordStepRel m
   rw [Polynomial.map_prod, Polynomial.eval_prod, Finset.prod_eq_zero (Finset.mem_univ i) (by rw [q]; simp), Polynomial.eval_pow,
     Polynomial.eval_X, ev_rho_inv_eq_ev_smul, ← aeval_evalCoords_eq_ev] at k
   exact by_contra fun n => pow_ne_zero _ n k.symm
-theorem exists_power_series_correction (b : 0 < R) (c : Fintype.card m.κ ≤ R) (hyPolar : ∀ g ∈ E, g⁻¹ ∈ E) (l : m.Γ ≤ .closure (E ∩ m.Γ)) (s : generators6 m R m g) {a a' : T.X}
+theorem exists_short_word_hCrossIntegral_eq (b : 0 < R) (c : Fintype.card m.κ ≤ R) (hyPolar : ∀ g ∈ E, g⁻¹ ∈ E) (l : m.Γ ≤ .closure (E ∩ m.Γ)) (s : generators6 m R m g) {a a' : T.X}
     (e : hCrossIntegral m a = hCrossIntegral m a') : ∃ t : List T.G, t.length ≤ R ^ R ∧ (∀ s ∈ t, s ∈ E) ∧ hCrossIntegral m (g • a') = hCrossIntegral m (g • t.prod • a) := by
   obtain ⟨γ, u, rfl⟩ := m.sep _ m.op.1 le_rfl a a' fun f h => by
     obtain ⟨P, rfl⟩ := exists_poly_of_mem_inv m h
@@ -106,7 +106,7 @@ theorem exists_power_series_correction (b : 0 < R) (c : Fintype.card m.κ ≤ R)
     ((Polynomial.card_roots' _).trans (complement_mul_add j))).trans (Nat.pow_le_pow_right b c))), fun s h => (t2 s h).1, funext fun j => ?_⟩
   have := congrArg (T.ev a) (congrFun hTProp j)
   rwa [ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul] at this
-theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) {F : ℕ → ℕ} (G : GroundRelation F) (inducedMap : BoundedDenominator F) : OrbitVanishingBound (hxPolar (integerLogHeight (hxPolar F))) := by
+theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) {F : ℕ → ℕ} (G : MonotoneWithAckermannLowerBound F) (inducedMap : IntegralEvaluationRangeCoefficientBound F) : OrbitVanishingBound (hxPolar (integerLogHeight (hxPolar F))) := by
   intro T m R a E x r o s l j hj f fx dg z g u
   have : Countable AlgNumbers := ((Algebraic.countable ℚ ℂ).mono fun x (a : x ∈ AlgNumbers) => mem_algebraicClosure_iff.1 a).to_subtype
   have b := a.1
@@ -116,7 +116,7 @@ theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing 
   rw [ModPFrobenius.aeval_eq_aeval_homogeneousComponent m j P dg] at z ⊢
   have n1 : levelPowerOperator (scaleOfGrowthBound G' b) (F R) 1 := ⟨(J.ground_le_iterate99 G R).trans (J.ground_le_self_iterate (J.ground_iterate99 G) R)⟩
   have hAckBound : levelPowerOperator (scaleOfGrowthBound G' b) ((A 70)^[F R + 1] (F R + 1)) 3 := ⟨(((J.ground_iterate99 G).mono.le_iterate_of_le (fun R => aLeM G (by decide) R) _ _).trans
-    (J.ground_iterate_mono_count (J.ground_iterate99 G) (J.le_ground_apply (J.ground_iterate99 G) _) _)).trans ((G'.mono (o097893 (scaleOfGrowthBound G' b) _ 2)).trans ((scaleOfGrowthBound G' b).succ_of_scale_by_q 2).ge)⟩
+    (J.ground_iterate_mono_count (J.ground_iterate99 G) (J.le_ground_apply (J.ground_iterate99 G) _) _)).trans ((G'.mono (le_affineLineGrading_of_le (scaleOfGrowthBound G' b) _ 2)).trans ((scaleOfGrowthBound G' b).succ_of_scale_by_q 2).ge)⟩
   refine (aeval_evalCoords_eq_ev m _ _).symm.trans ((growthBound_scale defectIdeal adjugateTracePairing (coordStepRel_spec m o) (B := fun ρ => {w | ∃ t : List T.G, t.length ≤ ρ * (R ^ R + 1) ∧ (∀ s ∈ t, s ∈ E) ∧
     w = hCrossIntegral m (t.prod • x)}) (O := {hCrossIntegral m (g • x)}) ?_ ?_ ⟨_, [], Nat.zero_le _, by simp, rfl⟩ (R := F R + 1) (b.trans (by omega))
     (a.2.1.trans_lt (by omega)) (K.P.predicate_bound_mono (R := F R) ?_ (Nat.le_succ _)) le_rfl rfl).2 _
@@ -124,7 +124,7 @@ theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing 
   · rintro ρ _ ⟨t, t1, t2, rfl⟩
     refine ⟨coordStepRel_refl m o _, ⟨fun i => ⟨_, mem_algebraicClosure_iff.2 ((ev_rho_inv_eq_ev_smul _ x _).subst (termModel.isAlgebraic_ev r _))⟩, rfl⟩, ?_⟩
     rintro _ ⟨g, h, a', e, rfl⟩
-    obtain ⟨t', p1, p2, hTail⟩ := exists_power_series_correction m (K.P.eq_zero_of_zsmul_eq_zero b) a.2.1 (fun g h => (s g h).1) l (s g h).2 e
+    obtain ⟨t', p1, p2, hTail⟩ := exists_short_word_hCrossIntegral_eq m (K.P.eq_zero_of_zsmul_eq_zero b) a.2.1 (fun g h => (s g h).1) l (s g h).2 e
     refine ⟨g :: (t' ++ t), by rw [List.length_cons, List.length_append, add_one_mul]; omega,
       List.forall_mem_cons.2 ⟨h, List.forall_mem_append.2 ⟨p2, t2⟩⟩, by rw [hTail, List.prod_cons, List.prod_append, mul_smul, mul_smul]⟩
   · rintro Y st ρ _ ⟨t, -, t2, rfl⟩ y _ rfl
@@ -138,7 +138,7 @@ theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing 
     obtain ⟨y', rfl⟩ := inducedMap T m R a m.κ _ a.2.1 (s g h).2 _ _ _ p e ⟨y, Prod.ext rfl (funext fun i => ev_rho_inv_eq_ev_smul g y _)⟩
     exact ⟨g, h, y', rfl, funext fun i => ev_rho_inv_eq_ev_smul g y' _⟩
   rintro _ ⟨t, t1, t2, rfl⟩
-  exact (aeval_evalCoords_eq_ev m _ _).trans (z t (t1.trans (o097893 (scaleOfGrowthBound G' b) _ 99)) t2)
+  exact (aeval_evalCoords_eq_ev m _ _).trans (z t (t1.trans (le_affineLineGrading_of_le (scaleOfGrowthBound G' b) _ 99)) t2)
 
 end OrbitVanishing
 end PureShimuraBounds2.M

@@ -34,7 +34,7 @@ theorem continuous_coord {n} (hn : v.volume3 n = 0) : Continuous fun y => v.b y 
     simpa only [Real.dist_eq, mul_comm] using v.abs_coord_sub_le_dist_mul y y' hn).continuous
 end IndexSet
 
-namespace EffectiveMixedShimuraModelForm.FinitePlace2
+namespace GrowthScaleModels.FinitePlace2
 variable {R : GrowthScale} {S : FinitePlace2 R} {u : ℕ → ℕ} (P : S.d.ConeLimitData R.U u S.lam)
 
 abbrev ZeroHeightPoints : Type := {n ∈ P.v.B | P.v.volume3 n = 0}
@@ -126,6 +126,6 @@ theorem zeroHeightModel_superadditive : LaurentAndBoxEstimates u (zeroHeightMode
     have key := P.kappaBound c w w' e swapLabel hLogW2
       ((ev.and (targetCoeffs.and hWEq11)).mono fun i hi => by rw [hi.2.1, hi.2.2]; exact hi.1.2.2) n.1 n.2.1 n.2.2
     rwa [← val x c w hw swapLabel, ← val z c w' hw' hLogW2, ← h.box] at key
-end EffectiveMixedShimuraModelForm.FinitePlace2
+end GrowthScaleModels.FinitePlace2
 
 end AuxiliaryTheory

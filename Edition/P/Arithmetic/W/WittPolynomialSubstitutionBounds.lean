@@ -8,7 +8,7 @@ import P.Arithmetic.F.FilteredWittCoordinateInverseStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -164,7 +164,7 @@ private theorem level_weight_le_mul_weight {ι : Type} (I : WittMultiIndex fun _
   exact Nat.mul_le_mul_right _ (by omega)
 
 private theorem substitution_eq_eval_shift {K S σ ν : Type} [Field K] [CommRing S] [Algebra K S] (x : CoordinateFamily p (σ ⊕ ν) S)
-    (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) :
+    (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) :
     shiftedWittJetSubstitution p m x g Q = ev S (fun _ : σ ⊕ ν => m + 1) (fun l => eval₂Hom (WittVector.map C)
       (wittVariables p (fun _ : σ ⊕ ν => m + 1) S) (g l)) (shift p m x Q) := by
   have key := ev_map_eq (K := K) ((ev S (fun _ : σ ⊕ ν => m + 1) (fun l => eval₂Hom (WittVector.map C)

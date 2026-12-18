@@ -43,7 +43,7 @@ theorem exists_indicator_finsupp (s : Finset ℕ) :
     ∃ β : ℕ →₀ ℝ, β.support ⊆ s ∧ ∀ i, β i = if i ∈ s then 1 else 0 := by
   exact ⟨Finsupp.indicator s fun _ _ => 1, Finsupp.support_indicator_subset _ _, fun i => by
     simp [Finsupp.indicator_apply]⟩
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {g : LinearGroup p j}
 omit h hG in
 theorem isShearCompatible_of_invariant {β : ℕ →₀ ℝ} {u : W.M.F} (hu : SupportedOn (initialCoordSet (p ^ (j + 1)) evenEmbedding d) u)
@@ -109,7 +109,7 @@ theorem shearCompatible_base_of_le {baseSubmodule : Submodule (ZMod p) (CoordSpa
 end MixedLift
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {baseSubmodule otherSubmodule : Submodule (ZMod p) (CoordSpace p)}
 include h hG
 theorem shearCompatible_base (hB : baseSubmodule ≤ firstCoordsSubmodule p d) {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) (β : ℕ →₀ ℝ)

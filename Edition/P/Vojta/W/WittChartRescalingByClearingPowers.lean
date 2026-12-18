@@ -13,10 +13,10 @@ open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
 open Fintype (card)
 
 private theorem weighted_degeneration_mono {σ R : Type} [CommSemiring R] {w : σ → ℕ} {a b : ℕ} {P : MvPolynomial σ R}
-    (h : WeightedDegeneration w a P) (hab : a ≤ b) : WeightedDegeneration w b P := fun d hd => (h d hd).trans hab
+    (h : WeightedDegreeAtMost w a P) (hab : a ≤ b) : WeightedDegreeAtMost w b P := fun d hd => (h d hd).trans hab
 
 private theorem weighted_degeneration_mul {σ R : Type} [CommSemiring R] {w : σ → ℕ} {a b : ℕ} {P Q : MvPolynomial σ R}
-    (hP : WeightedDegeneration w a P) (hQ : WeightedDegeneration w b Q) : WeightedDegeneration w (a + b) (P * Q) := by
+    (hP : WeightedDegreeAtMost w a P) (hQ : WeightedDegreeAtMost w b Q) : WeightedDegreeAtMost w (a + b) (P * Q) := by
   classical
   intro d hd
   obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.mp (support_mul P Q hd)
@@ -24,28 +24,28 @@ private theorem weighted_degeneration_mul {σ R : Type} [CommSemiring R] {w : σ
   exact Nat.add_le_add (hP x hx) (hQ y hy)
 
 private theorem weighted_degeneration_X {σ R : Type} [CommSemiring R] (w : σ → ℕ) (v : σ) :
-    WeightedDegeneration w (w v) (X v : MvPolynomial σ R) := by
+    WeightedDegreeAtMost w (w v) (X v : MvPolynomial σ R) := by
   intro d hd
   have hd' : d ∈ (monomial (Finsupp.single v 1) (1 : R)).support := hd
   rw [Finset.mem_singleton.mp (support_monomial_subset hd')]
   simp [Finsupp.weight_apply]
 
 private theorem weighted_degeneration_C {σ R : Type} [CommSemiring R] (w : σ → ℕ) (r : R) :
-    WeightedDegeneration w 0 (C r : MvPolynomial σ R) := by
+    WeightedDegreeAtMost w 0 (C r : MvPolynomial σ R) := by
   intro d hd
   rw [C_apply] at hd
   rw [Finset.mem_singleton.mp (support_monomial_subset hd)]
   simp
 
 private theorem weighted_degeneration_pow2 {σ R : Type} [CommSemiring R] {w : σ → ℕ} {a : ℕ} {P : MvPolynomial σ R}
-    (h : WeightedDegeneration w a P) (k : ℕ) : WeightedDegeneration w (k * a) (P ^ k) := by
+    (h : WeightedDegreeAtMost w a P) (k : ℕ) : WeightedDegreeAtMost w (k * a) (P ^ k) := by
   induction k with
   | zero => simpa using weighted_degeneration_C (R := R) w 1
   | succ k ih => exact weighted_degeneration_mono (by rw [pow_succ]; exact weighted_degeneration_mul ih h) (by rw [Nat.succ_mul])
 
 private theorem weighted_degeneration_prod {σ R α : Type} [CommSemiring R] {w : σ → ℕ} {s : Finset α} {f : α → ℕ}
-    {g : α → MvPolynomial σ R} (h : ∀ i ∈ s, WeightedDegeneration w (f i) (g i)) :
-    WeightedDegeneration w (∑ i ∈ s, f i) (∏ i ∈ s, g i) := by
+    {g : α → MvPolynomial σ R} (h : ∀ i ∈ s, WeightedDegreeAtMost w (f i) (g i)) :
+    WeightedDegreeAtMost w (∑ i ∈ s, f i) (∏ i ∈ s, g i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using weighted_degeneration_C (R := R) w 1
@@ -162,7 +162,7 @@ private theorem eval_twistedCoeffPoly {p : ℕ} [Fact p.Prime] {K : Type} [Field
 private theorem weighted_degeneration_twistedCoeffPoly {p : ℕ} {K : Type} [Field K] {ι : Type} {n : ℕ} (m : ℕ)
     (e : ι ≃ Fin n) (c : Fin n → ℤ) (r : MvPolynomial (Fin n) K)
     (hr : r ∈ wittCoeffSpace p K n m) :
-    WeightedDegeneration (frobeniusWeight p) (2 * (p ^ m * ∑ i, (c i).natAbs) + n * p ^ m)
+    WeightedDegreeAtMost (frobeniusWeight p) (2 * (p ^ m * ∑ i, (c i).natAbs) + n * p ^ m)
       (twistedCoeffPoly K m (p ^ m) e c r) := by
   have hsupp : ∀ a ∈ r.support, ∀ i, a i ≤ p ^ m := fun a ha => hr (Finset.mem_coe.mpr ha)
   have hsum : ∑ i : Fin n, (2 * p ^ m * (c i).natAbs + p ^ m) =
@@ -170,7 +170,7 @@ private theorem weighted_degeneration_twistedCoeffPoly {p : ℕ} {K : Type} [Fie
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, smul_eq_mul]
     ring
-  refine WeightedDegeneration.sum2 fun a ha => ?_
+  refine WeightedDegreeAtMost.sum2 fun a ha => ?_
   refine weighted_degeneration_mono (weighted_degeneration_mul (weighted_degeneration_C _ _) (weighted_degeneration_prod (f := fun i => 2 * p ^ m * (c i).natAbs + p ^ m)
     fun i _ => ?_)) (by rw [zero_add, hsum])
   refine weighted_degeneration_mono (weighted_degeneration_mul (weighted_degeneration_pow2 (weighted_degeneration_X _ _) _) (weighted_degeneration_pow2 (weighted_degeneration_X _ _) _)) ?_
@@ -203,11 +203,11 @@ private theorem eval_twisted_lift {p : ℕ} [Fact p.Prime] {K : Type} [Field K] 
 
 private theorem weighted_degeneration_twistedLift {p : ℕ} {K : Type} [Field K] {ι : Type} {n m : ℕ} (N₀ κ : ℕ)
     (e : ι ≃ Fin n) (c : Fin n → ℤ) (coeffPoly6 : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
-    (hCoeffMem37 : ∀ b, coeffPoly6.coeff b ∈ wittCoeffSpace p K n m) (hW : WeightedDegeneration (wittReductionWeight p) κ coeffPoly6) :
-    WeightedDegeneration (frobeniusWeight p) (N₀ + (2 * (p ^ m * ∑ i, (c i).natAbs) + n * p ^ m + κ))
+    (hCoeffMem37 : ∀ b, coeffPoly6.coeff b ∈ wittCoeffSpace p K n m) (hW : WeightedDegreeAtMost (wittReductionWeight p) κ coeffPoly6) :
+    WeightedDegreeAtMost (frobeniusWeight p) (N₀ + (2 * (p ^ m * ∑ i, (c i).natAbs) + n * p ^ m + κ))
       (twistedLift K m (p ^ m) N₀ e c coeffPoly6) := by
   refine weighted_degeneration_mul (weighted_degeneration_mono (weighted_degeneration_pow2 (weighted_degeneration_X _ _) N₀) (by simp [frobeniusWeight, baseCoord3])) ?_
-  refine WeightedDegeneration.sum2 fun b hb => weighted_degeneration_mul (weighted_degeneration_twistedCoeffPoly m e c _ (hCoeffMem37 b)) ?_
+  refine WeightedDegreeAtMost.sum2 fun b hb => weighted_degeneration_mul (weighted_degeneration_twistedCoeffPoly m e c _ (hCoeffMem37 b)) ?_
   refine weighted_degeneration_mono (weighted_degeneration_prod fun v _ => weighted_degeneration_pow2 (weighted_degeneration_X _ _) (b v)) ?_
   refine le_of_eq_of_le ?_ (hW b hb)
   simp only [weight_liftedCoord, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]

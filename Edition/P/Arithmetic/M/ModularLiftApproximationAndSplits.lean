@@ -38,7 +38,7 @@ private theorem exists_indep_prime_power_approx {Δ : Type} {Z : SampleDomain �
   have hpQ : p ^ n ≤ Q := by
     have : (p : ℝ) ^ n ≤ Q := le_trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hIndexJ)) hpn
     exact_mod_cast this
-  obtain ⟨E, hE, hIndepPair17, hpr⟩ := FiniteProbability.exists_subquotient_orderHom (m := p ^ n) hpQ hX hi
+  obtain ⟨E, hE, hIndepPair17, hpr⟩ := FiniteProbability.exists_indep_mod_approx (m := p ^ n) hpQ hX hi
   refine ⟨E, hE, hIndepPair17, le_trans (le_of_eq (TowerApproximation.prob_congr fun ω => ?_)) (hpr.trans ?_)⟩
   · simp [project2, lift2]
   · push_cast
@@ -118,7 +118,7 @@ private theorem upper_of_level_approximation (ρ : ℝ≥0) (hX : Uniform2 X) (h
   have hind : Indep (reduce2 p j ∘ E) (project2 (p ^ j) (S ∘ T)) :=
     TowerApproximation.indep_of_determined_left (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by simp [project2, h])
       fun ω ω' h => by simp [h]
-  have hle := hq _ _ (TowerApproximation.nondegenerate_pair_linear_forms (hE.comp (balanced_reduce hjn)) hB hind)
+  have hle := hq _ _ (TowerApproximation.uniform_pair_of_indep (hE.comp (balanced_reduce hjn)) hB hind)
   rw [smul_nnreal_comm W g ρ a, ← smul_box, ← smul_box, dist_smul_smul2]
   gcongr
   set B := project2 (p ^ j) (S ∘ T)
@@ -161,7 +161,7 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
   have hTowerShift := TowerApproximation.shift (f := D) hE hIndepPair17 fun ω ω' h => by
     simp only [Prod.mk.injEq] at h; simp [D, h.1]
   have hPairValid : Uniform2 (pair2 E D) :=
-    TowerApproximation.nondegenerate_pair_linear_forms hE hD (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by
+    TowerApproximation.uniform_pair_of_indep hE hD (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by
       simp only [Prod.mk.injEq] at h; simp [D, h.1])
   have hτ : (2 : ℝ) * J⁻¹ ^ 3 ≤ 1 / 2 := by
     have h1 : J⁻¹ ≤ 1 / 16 := by rw [one_div]; exact inv_anti₀ (by norm_num) hIndexJ
@@ -245,31 +245,31 @@ namespace InitialChainTransfer
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {η : ℝ}
   {l : ℝ≥0} {n : ℕ}
 
-theorem scaled_level_polar_and_le_partition (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) (i : Fin n) :
+theorem scaled_level_polar_and_le_partition (h : PrimeCoordinates.WindowParams p η l) (L : OrderedLevels D η l) (i : Fin n) :
     EquivariantPolarFamily (fun A : SampleDomain → ZMod (p ^ n) => lowerScaleNN η l • (L.G (n - i)).up n A) ∧
       Le (fun A : SampleDomain → ZMod (p ^ n) => lowerScaleNN η l • (L.G (n - i)).up n A) fun A =>
           lowerScaleNN η l • partitionValue W A := by
   obtain ⟨symmetric2, -, le, -⟩ := Good.up_properties h (L.good (n - i)) (Nat.sub_le n i)
-  exact ⟨⟨fun g E hE => by rw [smul_comm, symmetric2.eqv g E hE], fun E hE => (symmetric2.outputNode E hE).smul _⟩,
+  exact ⟨⟨fun g E hE => by rw [smul_comm, symmetric2.eqv g E hE], fun E hE => (symmetric2.inFixedPolar E hE).smul _⟩,
       le.smul _⟩
 
-theorem transfer_eqv (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) : Eqv (scaledLevelSum L n) :=
+theorem transfer_eqv (h : PrimeCoordinates.WindowParams p η l) (L : OrderedLevels D η l) : Eqv (scaledLevelSum L n) :=
   fun g E hE => by
   rw [scaledLevelSum, scaledLevelSum, smul_finset_box_sum]
   exact finsetBoxSum_congr fun i _ => (scaled_level_polar_and_le_partition h L i).1.eqv g _
-      (((nondegenerate_family_iff (E := fun i ω => E ω i)).1 hE).1 i)
+      (((uniform_family_iff (E := fun i ω => E ω i)).1 hE).1 i)
 
-theorem scaled_level_sum_le_partition (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) : Le (scaledLevelSum L n) fun E =>
+theorem scaled_level_sum_le_partition (h : PrimeCoordinates.WindowParams p η l) (L : OrderedLevels D η l) : Le (scaledLevelSum L n) fun E =>
     lowerScaleNN η l • partitionValue W E :=
     fun E E' hE => by
   have hIndep : Uniform2 fun ω (i : Fin n) => (E ω i, E' ω i) :=
-    Locality.nondegenerate_comp_equiv hE (Equiv.arrowProdEquivProdArrow _ _ _).symm
-  obtain ⟨exists_uniform_multiplier_of_lifts, ind⟩ := (nondegenerate_family_iff (E := fun i ω => (E ω i, E' ω i))).1 hIndep
-  have one := fun i => nondegenerate_pair_iff.1 (exists_uniform_multiplier_of_lifts i)
+    Locality.uniform_comp_equiv hE (Equiv.arrowProdEquivProdArrow _ _ _).symm
+  obtain ⟨exists_uniform_multiplier_of_lifts, ind⟩ := (uniform_family_iff (E := fun i ω => (E ω i, E' ω i))).1 hIndep
+  have one := fun i => uniform_pair_iff.1 (exists_uniform_multiplier_of_lifts i)
   have hShift38 := fun i => TowerApproximation.shift (one i).1 (one i).2.2
       (TowerApproximation.factors_through_self (fun ω => E' ω i))
   beta_reduce
-  rw [partitionElement_eq_boxSum (W := W) (e := fun i ω => E' ω i) (nondegenerate_pair_iff.1 hE).2.1 Finset.univ (Z := E')
+  rw [partitionElement_eq_boxSum (W := W) (e := fun i ω => E' ω i) (uniform_pair_iff.1 hE).2.1 Finset.univ (Z := E')
     fun ω ω' => by simp [funext_iff]]
   have split : ∀ A : SampleDomain → Fin n → ZMod (p ^ n),
       (∀ i, Uniform2 (fun ω => A ω i) ∧ Indep (fun ω => A ω i) (fun ω => E' ω i) ∧
@@ -278,11 +278,11 @@ theorem scaled_level_sum_le_partition (h : PrimeCoordinates.Orthogonal2 p η l) 
         coneSum Finset.univ fun i : Fin n =>
             lowerScaleNN η l • (L.G (n - i)).up n (fun ω => A ω i) ⊞₂ lowerScaleNN η l • partitionValue W fun ω => E' ω i :=
     fun A hA => by
-    have hx := fun i => (scaled_level_polar_and_le_partition h L i).1.eqv.perm_apply_eq_of_fixes_torsion (hA i).1
+    have hx := fun i => (scaled_level_polar_and_le_partition h L i).1.eqv.invariant_of_uniform (hA i).1
     have hV := fun i => partitionElement_fixedByStabilizer (W := W) (one i).2.1.1
-    refine box_sum_add_smul_box_sum ind (fun i => ⟨(scaled_level_polar_and_le_partition h L i).1.outputNode _ (hA i).1, (hx i).mono (hA i).2.2⟩)
+    refine box_sum_add_smul_box_sum ind (fun i => ⟨(scaled_level_polar_and_le_partition h L i).1.inFixedPolar _ (hA i).1, (hx i).mono (hA i).2.2⟩)
       (fun i => ⟨polar_partitionElement (one i).2.1.1, (hV i).mono (TowerApproximation.snd_factors_through_pair _ _)⟩) (fun i => ?_) _
-    exact (invariantPart_and_polar_box_of_indep (hA i).2.1 ((scaled_level_polar_and_le_partition h L i).1.outputNode _ (hA i).1) (hx i) (hV i)).2
+    exact (invariantPart_and_polar_box_of_indep (hA i).2.1 ((scaled_level_polar_and_le_partition h L i).1.inFixedPolar _ (hA i).1) (hx i) (hV i)).2
         (polar_partitionElement (one i).2.1.1)
   rw [split (fun ω => E ω + E' ω) fun i => ⟨(hShift38 i).1, (hShift38 i).2, fun _ _ e => by
       simp only [Prod.mk.injEq] at e; simp only [Pi.add_apply, e.1, e.2]⟩,
@@ -344,11 +344,11 @@ theorem extract_constant_term : InterpolationConstantSplit := by
   have hG := L.good j
   have symmetric2 : EquivariantPolarFamily (complementDigitSum D η l j) := weighted_digit_sum_symmetric fun _ =>
       (isAdmissibleWeight.const 1).sub2 (window_indicator_admissible (p := p) η l).1
-  obtain ⟨node, outputNode, on, -⟩ := composeLeft ⟨hG.symmetric2.outputNode _ hNondegComp, (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
-    ⟨symmetric2.outputNode _ hNondegComp, (symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩ ((hG.box_complement_and_gram_zero h hNondegComp).1.trans hB.top.symm)
+  obtain ⟨node, outputNode, on, -⟩ := opposite_of_box_eq_top ⟨hG.symmetric2.inFixedPolar _ hNondegComp, (hG.symmetric2.eqv.invariant_of_uniform hNondegComp).on hB.ge⟩
+    ⟨symmetric2.inFixedPolar _ hNondegComp, (symmetric2.eqv.invariant_of_uniform hNondegComp).on hB.ge⟩ ((hG.box_complement_and_gram_zero h hNondegComp).1.trans hB.top.symm)
   have keep := eval_int_add_common_opposite p hc' node (fun v =>
-      (cancellation_and_gram_of_adapted node ⟨hG.symmetric2.outputNode _ hNondegComp, (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
-    ⟨outputNode, on⟩ ((hy v).agreeOff hZ')).1) α s
+      (cancellation_and_gram_of_adapted node ⟨hG.symmetric2.inFixedPolar _ hNondegComp, (hG.symmetric2.eqv.invariant_of_uniform hNondegComp).on hB.ge⟩
+    ⟨outputNode, on⟩ ((hy v).isAdapted_of_localOffBlock hZ')).1) α s
   simp only [LevelFunction.up, box_comm (α • _), box_comm (((k : ℝ≥0) * α) • _)]
   exact keep
 
@@ -376,13 +376,13 @@ theorem line_average_distance : InterpolationLineSplit := by
     refine PrimeShiftInvariant.smul (fun L₁ L₂ hL => ?_) _
     rw [← hUpUpEq]
     exact up_prime_shift_invariant hj' (fun _ _ hL' => by simpa only [one_smul] using hG'.shift h hG le_rfl hL') hL
-  have label : ∀ t : ℤ, component2 (LevelFunction.mul (lowerScaleNN η l) ((L.G (j + 1)).up n))
+  have label : ∀ t : ℤ, projectivePairSum (LevelFunction.mul (lowerScaleNN η l) ((L.G (j + 1)).up n))
       (LevelFunction.mul (lowerScaleNN η l) ((L.G j).up n)) E₁ E₂
-      (branchSpace p t) = x t := fun t => (shift.shiftedStep_at_integer_node hE t).trans (hx t).symm
-  have hShiftedStepMulEq : component2 (LevelFunction.mul (lowerScaleNN η l) ((L.G (j + 1)).up n)) (LevelFunction.mul (lowerScaleNN η l) ((L.G j).up n)) E₁ E₂ =
-      component2 (LevelFunction.mul (lowerScaleNN η l) (L.G (j + 1))) (LevelFunction.mul (lowerScaleNN η l) ((L.G j).up (j + 1)))
+      (primeFieldNode p t) = x t := fun t => (shift.shiftedStep_at_integer_node hE t).trans (hx t).symm
+  have hShiftedStepMulEq : projectivePairSum (LevelFunction.mul (lowerScaleNN η l) ((L.G (j + 1)).up n)) (LevelFunction.mul (lowerScaleNN η l) ((L.G j).up n)) E₁ E₂ =
+      projectivePairSum (LevelFunction.mul (lowerScaleNN η l) (L.G (j + 1))) (LevelFunction.mul (lowerScaleNN η l) ((L.G j).up (j + 1)))
         (reduce2 p (j + 1) ∘ E₁) (reduce2 p (j + 1) ∘ E₂) := by
-    rw [← shiftedStep_up hj', ← hUpUpEq]
+    rw [← projectivePairSum_up hj', ← hUpUpEq]
   have u := nondegenerate_pair_reduce hj' hj' hE
   have low : determinedBy (pair2 (reduce2 p (j + 1) ∘ E₁) (reduce2 p (j + 1) ∘ E₂)) (pair2 E₁ E₂) := fun _ _ e =>
     congrArg (fun a : ZMod (p ^ n) × ZMod (p ^ n) => (reduce2 p (j + 1) a.1, reduce2 p (j + 1) a.2)) e
@@ -393,23 +393,23 @@ theorem line_average_distance : InterpolationLineSplit := by
   · rw [integer_interp_eq_fibre_interp (w := fun v => _ ⊞₂ _) fun v => congrArg₂ (· ⊞₂ ·) (label (c v)) (ext v),
       integer_interp_eq_fibre_interp fun v => label (c v), integer_interp_eq_fibre_interp ext, hShiftedStepMulEq]
     refine hq.fibreInterp_add_fixed h hG u _ (hi.mono low fun _ _ e => e) _ (fun v hv => ?_) _
-    obtain ⟨i, rfl⟩ : ∃ i, branchSpace p (c i) = v := by simpa [threeBranchMatrices] using hv
+    obtain ⟨i, rfl⟩ : ∃ i, primeFieldNode p (c i) = v := by simpa [intNodeFinset] using hv
     exact (ext i).symm ▸ hy i
-  · have hk' : 2 * Real.exp (dyadicScale η) ≤ ((threeBranchMatrices p c).card : ℝ) * ((1 : ℝ≥0) : ℝ) := by
-      have e := h.variance_le_two.2.2
+  · have hk' : 2 * Real.exp (windowLogWidth η) ≤ ((intNodeFinset p c).card : ℝ) * ((1 : ℝ≥0) : ℝ) := by
+      have e := h.windowLogWidth_bounds.2.2
       have hAuxBound := h.eta_lt_quarter
       have hThreeLeK : (3 : ℝ) ≤ k := by exact_mod_cast hk
-      rw [card_prime_projective_line hc, NNReal.coe_one, mul_one]
+      rw [card_intNodeFinset hc, NNReal.coe_one, mul_one]
       linarith
-    have hGPrimeBound := (hG'.lift_levelStep_bound h hG u (threeBranchMatrices p c) le_rfl hk' (branchSpace p s)).2.1
-    have hScaledShiftedStepEq : (fun v => (lo η l).toNNReal • component2 (fun E => (1 - 1 : ℝ≥0) • (L.G j).up (j + 1) E ⊞₂
+    have hGPrimeBound := (hG'.lift_levelStep_bound h hG u (intNodeFinset p c) le_rfl hk' (primeFieldNode p s)).2.1
+    have hScaledShiftedStepEq : (fun v => (lo η l).toNNReal • projectivePairSum (fun E => (1 - 1 : ℝ≥0) • (L.G j).up (j + 1) E ⊞₂
         (1 : ℝ≥0) • L.G (j + 1) E) ((L.G j).up (j + 1)) (reduce2 p (j + 1) ∘ E₁)
             (reduce2 p (j + 1) ∘ E₂) v) =
-        component2 (LevelFunction.mul (lowerScaleNN η l) (L.G (j + 1))) (LevelFunction.mul (lowerScaleNN η l) ((L.G j).up (j + 1)))
+        projectivePairSum (LevelFunction.mul (lowerScaleNN η l) (L.G (j + 1))) (LevelFunction.mul (lowerScaleNN η l) ((L.G j).up (j + 1)))
           (reduce2 p (j + 1) ∘ E₁) (reduce2 p (j + 1) ∘ E₂) := funext fun v => by
-      simp only [component2, tsub_self, MetricCone.zero_smul2, zero_box, one_smul, smul_box, lowerScaleNN]
+      simp only [projectivePairSum, tsub_self, MetricCone.zero_smul2, zero_box, one_smul, smul_box, lowerScaleNN]
     rw [integer_interp_eq_fibre_interp fun v => label (c v), ← label s, hShiftedStepMulEq, ← hScaledShiftedStepEq]
-    rw [card_prime_projective_line hc] at hGPrimeBound
+    rw [card_intNodeFinset hc] at hGPrimeBound
     exact hGPrimeBound
 
 end ArithmeticCore.E.Admissible9

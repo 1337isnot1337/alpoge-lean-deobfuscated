@@ -1,7 +1,7 @@
 /- Reading edition
-Relates integer-stepped bounded filtrations to support bounds, rewrites integrals of
-functions vanishing at ⊥ and ⊤ as finite sums, and shows boundedness is stable under box
-sums, rescaling and enlargement.
+Links IsIntegerStep to SupportedIn and sums ∫ χ (z.step a) on Ioc (-r) r when χ ⊥ = χ ⊤
+= 0. Proves UniformlyBounded closure under enlargement, ⊞₂, coordinate renamings, and
+const, shows ((lam J)⁻¹ • y J).SupportedIn c, and computes (n⁻¹ • y).step for n ≠ 0.
 -/
 
 module
@@ -48,12 +48,12 @@ theorem of_le2 (h : A.UniformlyBounded lam c y) (le : c ≤ c') : A.UniformlyBou
 theorem box (hy : A.UniformlyBounded lam c y) (hz : A.UniformlyBounded lam c' z) : A.UniformlyBounded lam (c + c') fun J => y J ⊞₂ z J :=
   fun J => ⟨(hy J).1.box (hz J).1, add_mul c c' (lam J) ▸ (hy J).2.box3 (hz J).2⟩
 
-theorem modularAction (hy : A.UniformlyBounded lam c y) (g : ℕ → finiteRenamingGroup CoordSlot) : A.UniformlyBounded lam c fun J => A.toEquivariantModel.modularAction (g J) (y J) :=
-  fun J => ⟨(hy J).1.modularAction _, fun a => congrArg ((A.act.hom (g J)).app Unit) ((hy J).2.1 a),
+theorem actOn (hy : A.UniformlyBounded lam c y) (g : ℕ → finiteRenamingGroup CoordSlot) : A.UniformlyBounded lam c fun J => A.toEquivariantModel.actOn (g J) (y J) :=
+  fun J => ⟨(hy J).1.actOn _, fun a => congrArg ((A.act.hom (g J)).app Unit) ((hy J).2.1 a),
     (congrArg _ (hy J).2.2.1).trans (SubmoduleModel.Hom.app_top _), (congrArg _ (hy J).2.2.2).trans (SubmoduleModel.Hom.app_bot _)⟩
 
 theorem const (A : ArithmeticModel) (lam : ℕ → ℕ) : A.UniformlyBounded lam 1 fun J => Filtration2.const (lam J) := fun J => by
-  refine ⟨by simpa only [Filtration2.zero_translate] using isFiniteBasic.topPath.translate2 (lam J), .of_bounded (fun a => ?_) ⟨?_, ?_⟩⟩
+  refine ⟨by simpa only [Filtration2.zero_translate] using isFiniteBasic.zero_filtration.translate2 (lam J), .of_bounded (fun a => ?_) ⟨?_, ?_⟩⟩
   · have : a ≤ lam J ↔ ((⌈a⌉ : ℤ) : ℝ) ≤ lam J := by
       rw [← Int.cast_natCast, Int.cast_le, Int.ceil_le]
     simp only [Filtration2.step_const, this]

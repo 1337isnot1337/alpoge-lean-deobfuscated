@@ -41,12 +41,12 @@ theorem transvection_mismatch_density_le {ι : Type} [Fintype ι] [DecidableEq �
         _ ≤ E.sc.T := hWidthPowTenLeT
   set r : ℝ := E.w.supportedSet ^ 2 * Fintype.card E.w.D * E.sc.T ^ 62 * q y with hr
   have hr0 : 0 ≤ r := by positivity
-  have hB : ∀ o, maxCoordAbs (E.w.right_independent_of_basis_change 1) (u * E.w.galoisIntegerLift 1 (X y) o) ≤ ⌈r⌉₊ := by
+  have hB : ∀ o, maxCoordAbs (E.w.galoisConjugateBasis 1) (u * E.w.galoisIntegerLift 1 (X y) o) ≤ ⌈r⌉₊ := by
     intro o
     unfold maxCoordAbs
     refine Finset.sup_le fun i _ => ?_
     have h := ShiftedModelComparison.CoordinateBounds3.abs_repr_mul_integerLift_le2 E.w u hu (X y o) i
-    have h' : (((E.w.right_independent_of_basis_change 1).repr (u * E.w.galoisIntegerLift 1 (X y) o) i).natAbs : ℝ) ≤ r := by
+    have h' : (((E.w.galoisConjugateBasis 1).repr (u * E.w.galoisIntegerLift 1 (X y) o) i).natAbs : ℝ) ≤ r := by
       rw [Nat.cast_natAbs, Int.cast_abs]; exact h
     exact_mod_cast h'.trans (Nat.le_ceil r)
   have h : Uniform2 (pair2 (X x) fun o => ((fun γ : OtherIndices2 x y => X γ.1 o), X y o)) := nondegenerate_split_family hX hxy
@@ -54,7 +54,7 @@ theorem transvection_mismatch_density_le {ι : Type} [Fintype ι] [DecidableEq �
     refine FiniteProbability.indep_of_determined_right h.linear_independent_of_cover fun o o' hPairEq => ?_
     have h1 : X y o = X y o' := congrArg Prod.snd hPairEq
     simp only [Setup2.galoisIntegerLift, h1]
-  have hBasisBound := prob_integerLift_shift_ne_le (E.w.right_independent_of_basis_change 1) h.toPaired hi hB
+  have hBasisBound := prob_integerLift_shift_ne_le (E.w.galoisConjugateBasis 1) h.toPaired hi hB
   refine le_trans (le_of_eq ?_) (hBasisBound.trans ?_)
   · rfl
   have hOneLeQY : (1 : ℝ) ≤ q y := by

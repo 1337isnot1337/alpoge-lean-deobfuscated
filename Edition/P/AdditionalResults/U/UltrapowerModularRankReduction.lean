@@ -88,7 +88,7 @@ def EntrywiseAnalyticAt : Subalgebra ℂ (OpenUnitInterval → ℂ) where
 
 def extendByZero14 (f : OpenUnitInterval → ℂ) : ℝ → ℂ := fun t => if h : t ∈ Set.Ioo (0 : ℝ) 1 then f ⟨t, h⟩ else 0
 
-def det_eq_sum_vandermonde_div (f : OpenUnitInterval → ℂ) : OpenUnitInterval → ℂ := fun t => deriv (extendByZero14 f) t
+def intervalDeriv (f : OpenUnitInterval → ℂ) : OpenUnitInterval → ℂ := fun t => deriv (extendByZero14 f) t
 
 def AnalyticAlgebraIsDomain : Prop := IsDomain EntrywiseAnalyticAt
 
@@ -96,7 +96,7 @@ def countableZeros : Prop := ∀ f ∈ EntrywiseAnalyticAt, f ≠ 0 → {t : Ope
 
 def AnalyticFractionDerivation : Prop :=
   ∀ [IsDomain EntrywiseAnalyticAt], ∃ D : Derivation ℂ (FractionRing EntrywiseAnalyticAt) (FractionRing EntrywiseAnalyticAt),
-    (∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = det_eq_sum_vandermonde_div f ∧
+    (∀ f : EntrywiseAnalyticAt, ∃ g : EntrywiseAnalyticAt, (g : OpenUnitInterval → ℂ) = intervalDeriv f ∧
       D (algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) f) = algebraMap EntrywiseAnalyticAt (FractionRing EntrywiseAnalyticAt) g) ∧
     ∀ u : FractionRing EntrywiseAnalyticAt, D u = 0 → ∃ c : ℂ, algebraMap ℂ (FractionRing EntrywiseAnalyticAt) c = u
 
@@ -122,8 +122,8 @@ def eisensteinAnalyticity : Prop :=
         let P : OpenUnitInterval → ℂ := fun s => EisensteinSeries.E2 ⟨z s, hz s⟩
         let Q : OpenUnitInterval → ℂ := fun s => ModularForm.E₄ ⟨z s, hz s⟩
         let R : OpenUnitInterval → ℂ := fun s => ModularForm.E₆ ⟨z s, hz s⟩
-        det_eq_sum_vandermonde_div P s = det_eq_sum_vandermonde_div t s * (P s ^ 2 - Q s) ∧ det_eq_sum_vandermonde_div Q s = det_eq_sum_vandermonde_div t s * (4 * (P s * Q s - R s)) ∧
-          det_eq_sum_vandermonde_div R s = det_eq_sum_vandermonde_div t s * (6 * (P s * R s - Q s ^ 2)) ∧ Q s ^ 3 ≠ R s ^ 2 ∧
+        intervalDeriv P s = intervalDeriv t s * (P s ^ 2 - Q s) ∧ intervalDeriv Q s = intervalDeriv t s * (4 * (P s * Q s - R s)) ∧
+          intervalDeriv R s = intervalDeriv t s * (6 * (P s * R s - Q s ^ 2)) ∧ Q s ^ 3 ≠ R s ^ 2 ∧
             ModularFiniteness.jInvariantFromQR Q R s = ModularFiniteness.jComplex (z s)) ∧
       ((∃ s s' : OpenUnitInterval, z s ≠ z s') → ∃ s s' : OpenUnitInterval, ModularFiniteness.jComplex (z s) ≠ ModularFiniteness.jComplex (z s'))
 

@@ -29,7 +29,7 @@ theorem countable_irregular_rounding_levels (m : Measure ℝ) [IsFiniteMeasure m
 theorem profile_estimate_at_regular_level (m : Measure ℝ) [IsFiniteMeasure m] (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0)
     {l : ℝ≥0} (hl : IsRegularRoundingLevel p m l) (γ : GaloisWeightFamily (p := p)) :
     Tendsto (fun ε : ℝ≥0 => (((GaloisWeightFamily.const l).add (γ.smul ε)).roundingErrorIntegral m +
-      ((GaloisWeightFamily.const l).fourth_supplement_of_torsion_coords (γ.smul ε)).roundingErrorIntegral m -
+      ((GaloisWeightFamily.const l).weightTruncatedSub (γ.smul ε)).roundingErrorIntegral m -
       2 * (GaloisWeightFamily.const (p := p) l).roundingErrorIntegral m) / ε) (𝓝[>] 0) (𝓝 0) :=
   Closure2.profile_estimate_at_regular_level m h hl γ
 theorem profile_relation_of_additive_tests (m : Measure ℝ) [IsFiniteMeasure m] (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0)
@@ -37,7 +37,7 @@ theorem profile_relation_of_additive_tests (m : Measure ℝ) [IsFiniteMeasure m]
     (congr : ∀ γ γ' δ δ', (∀ μ, γ.1 μ + δ'.1 μ = δ.1 μ + γ'.1 μ) → R γ γ' → R δ δ')
     (add : ∀ γ γ' δ δ', R γ γ' → R δ δ' → R (γ.add δ) (γ'.add δ'))
     (smul : ∀ c γ γ', R γ γ' → R (γ.smul c) (γ'.smul c)) (neg : ∀ γ γ', R γ γ' → R γ' γ)
-    (pos : ∀ γ γ', R γ γ' → R (γ.fourth_supplement_of_torsion_coords γ') (.const 0))
+    (pos : ∀ γ γ', R γ γ' → R (γ.weightTruncatedSub γ') (.const 0))
     (lim : ∀ γ γ', (∀ ε > 0, ∃ δ δ', R δ δ' ∧
       ∫ μ, ((γ.1 μ - γ'.1 μ : ℝ) - (δ.1 μ - δ'.1 μ : ℝ)) ^ 2 ∂m < ε) → R γ γ')
     (one : R (.const 1) (.const 0))

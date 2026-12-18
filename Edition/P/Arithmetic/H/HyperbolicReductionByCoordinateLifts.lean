@@ -66,10 +66,10 @@ def swapAndReplaceZeros (b : Fin (M + 1)) (w : Fin (M + 1) → K) : Fin (M + 1) 
 
 variable {b : Fin (M + 1)} {w : Fin (M + 1) → K}
 
-theorem fillSegmentVertices_zero (hb : w b = 1) : swapAndReplaceZeros b w 0 = 1 := by
+theorem swapAndReplaceZeros_zero (hb : w b = 1) : swapAndReplaceZeros b w 0 = 1 := by
   simp [swapAndReplaceZeros, hb]
 
-theorem fillSegmentVertices_ne_zero (j : Fin (M + 1)) : swapAndReplaceZeros b w j ≠ 0 := by
+theorem swapAndReplaceZeros_ne_zero (j : Fin (M + 1)) : swapAndReplaceZeros b w j ≠ 0 := by
   unfold swapAndReplaceZeros
   split_ifs with h
   exacts [one_ne_zero, h]
@@ -78,7 +78,7 @@ theorem representativeOrZero_fill : representativeOrZero b w (swapAndReplaceZero
   funext i
   by_cases hi : w i = 0 <;> simp [representativeOrZero, swapAndReplaceZeros, hi]
 
-theorem fillSegmentVertices_mem_range (hb : w b = 1) (j : Fin (M + 1)) : ∃ i, swapAndReplaceZeros b w j = w i := by
+theorem swapAndReplaceZeros_mem_range (hb : w b = 1) (j : Fin (M + 1)) : ∃ i, swapAndReplaceZeros b w j = w i := by
   by_cases h : w (Equiv.swap 0 b j) = 0
   · exact ⟨b, by simp [swapAndReplaceZeros, h, hb]⟩
   · exact ⟨Equiv.swap 0 b j, by simp [swapAndReplaceZeros, h]⟩
@@ -195,7 +195,7 @@ theorem volume_control_of_hyperbolic_lift {F : Type} [Field F] [NumberField F] (
     {B : Fin r → MvPolynomial (Option (Fin (M + 1))) ℤ} {h : MvPolynomial (Option (Fin (M + 1))) ℤ}
     (hE : ∀ i, IsForm2 g (a i) (E i)) (hB : ∀ j, IsForm2 g e (B j)) (hh : IsForm2 t a' h)
     (σ : F →+* ℂ) (θ : F) (hθ : Exceptional2 g ![θ])
-    (hZeroLocus3 : importedHyperbolicModulo (cone2 (σ θ) E B) {x | value2 (σ θ) x h = 0}) {y : Fin (M + 1) → F}
+    (hHyperbolicCone : importedHyperbolicModulo (cone2 (σ θ) E B) {x | value2 (σ θ) x h = 0}) {y : Fin (M + 1) → F}
     (hEquationsVanish : ∀ i, value2 θ y (E i) = 0) (hSomeNonzero : ∃ j, value2 θ y (B j) ≠ 0) (hyh : value2 θ y h ≠ 0)
     {b : Fin (M + 1)} (hb : y b ≠ 0) {g' : ℕ} (hg' : g + 2 ≤ g') (X : ImportedHeightTransferSite (HyperbolicReduction.dim M g))
     (hDegreePos2 : 0 < X.n) (hSpecialises12 : Specialises2 X.x (HyperbolicReduction.lift M g b θ y))
@@ -219,10 +219,10 @@ theorem volume_control_of_hyperbolic_lift {F : Type} [Field F] [NumberField F] (
     simp only [pow_one, one_pow, mul_one] at h
     rw [sub_eq_zero] at h
     rw [h]
-  obtain ⟨H, hHNonneg, hErrorBound, hHRelation⟩ := hθ
+  obtain ⟨H, hHNeZero, hHBounded, hHRelation⟩ := hθ
   have hint : IsIntegral ℚ t' := by
     have h := hrel (rename (fun _ => HyperbolicReduction.stepIndex M g b (b, 1)) H)
-      (hBounded3 (by omega) ⟨(totalDegree_rename_le _ _).trans hErrorBound.1, (HyperbolicReduction.coeffAbsSum_rename_le2 _ _).trans hErrorBound.2⟩) (by
+      (hBounded3 (by omega) ⟨(totalDegree_rename_le _ _).trans hHBounded.1, (HyperbolicReduction.coeffAbsSum_rename_le2 _ _).trans hHBounded.2⟩) (by
         have hc : (HyperbolicReduction.lift M g b θ y ∘ fun _ => HyperbolicReduction.stepIndex M g b (b, 1)) = ![θ] := by
           funext o
           fin_cases o
@@ -230,7 +230,7 @@ theorem volume_control_of_hyperbolic_lift {F : Type} [Field F] [NumberField F] (
         rw [aeval_rename, hc]
         exact hHRelation)
     rw [aeval_rename] at h
-    exact HyperbolicReduction.isIntegral_of_aeval_eq_zero t' H hHNonneg h
+    exact HyperbolicReduction.isIntegral_of_aeval_eq_zero t' H hHNeZero h
   have hRoot5 : σ θ ∈ (minpoly ℚ t').aroots ℂ := by
     refine HyperbolicReduction.mem_aroots_minpoly t' θ σ hint fun P hP => ?_
     have e1 := Polynomial.aeval_algHom_apply (MvPolynomial.aeval X.x)
@@ -250,19 +250,19 @@ theorem volume_control_of_hyperbolic_lift {F : Type} [Field F] [NumberField F] (
   let _ : Algebra (IntermediateField.adjoin ℚ {t'}) ℂ := σ'.toRingHom.toAlgebra
   have hCastC : algebraMap (IntermediateField.adjoin ℚ {t'}) X.K (IntermediateField.AdjoinSimple.gen ℚ t') = t' :=
     IntermediateField.AdjoinSimple.algebraMap_gen ℚ t'
-  have hConstBound2 : algebraMap (IntermediateField.adjoin ℚ {t'}) ℂ (IntermediateField.AdjoinSimple.gen ℚ t') = σ θ := hσ'
-  have hStepError : HasTrdeg2 (IntermediateField.adjoin ℚ {t'}) X.K X.n := by
+  have hGenMapC : algebraMap (IntermediateField.adjoin ℚ {t'}) ℂ (IntermediateField.AdjoinSimple.gen ℚ t') = σ θ := hσ'
+  have hTrdeg : HasTrdeg2 (IntermediateField.adjoin ℚ {t'}) X.K X.n := by
     have : Algebra.IsAlgebraic ℚ (IntermediateField.adjoin ℚ {t'}) := Algebra.IsAlgebraic.of_finite _ _
     exact ⟨X.x ∘ X.T, (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ (IntermediateField.adjoin ℚ {t'})).mp X.basis⟩
-  obtain ⟨v0, hNz2⟩ : ∃ v0 : Fin (M + 1) → X.K, ∀ i, X.x (HyperbolicReduction.stepIndex M g b (i, 0)) = v0 i :=
+  obtain ⟨v0, hBaseCoord⟩ : ∃ v0 : Fin (M + 1) → X.K, ∀ i, X.x (HyperbolicReduction.stepIndex M g b (i, 0)) = v0 i :=
     ⟨_, fun _ => rfl⟩
-  have hz : ∀ i l, X.x (HyperbolicReduction.stepIndex M g b (i, l)) = t' ^ (l : ℕ) * v0 i := fun i l => by rw [hx, hNz2]
-  have hvb : v0 b = 1 := by rw [← hNz2, hx0]
+  have hz : ∀ i l, X.x (HyperbolicReduction.stepIndex M g b (i, l)) = t' ^ (l : ℕ) * v0 i := fun i l => by rw [hx, hBaseCoord]
+  have hvb : v0 b = 1 := by rw [← hBaseCoord, hx0]
   have hVal2 : ∀ P, aeval X.x (rename (gen M g b) P) = value2 t' v0 P := fun P => by
     rw [aeval_rename_gen]
     congr 1
     funext i
-    exact hNz2 i
+    exact hBaseCoord i
   have hlift : ∀ {c : ℕ} {P : MvPolynomial (Option (Fin (M + 1))) ℤ},
       P.IsWeightedHomogeneous (fun o : Option (Fin (M + 1)) => o.elim 0 fun _ => 1) c →
       aeval (HyperbolicReduction.lift M g b θ y) (rename (gen M g b) P) = (y b)⁻¹ ^ c * value2 θ y P :=
@@ -292,13 +292,13 @@ theorem volume_control_of_hyperbolic_lift {F : Type} [Field F] [NumberField F] (
         exact zero_mem _
       · refine IntermediateField.subset_adjoin _ _ ⟨Equiv.swap 0 b i, ?_⟩
         simp [swapAndReplaceZeros, hi]
-  let Y : ImportedModel (IntermediateField.adjoin ℚ {t'}) X.K := ⟨M, swapAndReplaceZeros b v0, fillSegmentVertices_zero hvb, fillSegmentVertices_ne_zero, hadj⟩
+  let Y : ImportedModel (IntermediateField.adjoin ℚ {t'}) X.K := ⟨M, swapAndReplaceZeros b v0, swapAndReplaceZeros_zero hvb, swapAndReplaceZeros_ne_zero, hadj⟩
   have hEvalEq6 : ∀ P, aeval (swapAndReplaceZeros b v0) (tripleForm b v0 (IntermediateField.AdjoinSimple.gen ℚ t') P) = value2 t' v0 P :=
     fun P => by
     rw [aeval_triple_form, hCastC, representativeOrZero_fill]
   have hTripleEval : ∀ P (u : ComplexVec (M + 1)),
       aeval u (tripleForm b v0 (IntermediateField.AdjoinSimple.gen ℚ t') P) = value2 (σ θ) (extractResidue b v0 u) P :=
-    fun P u => by rw [aeval_triple_form, hConstBound2, extractResidue_apply]
+    fun P u => by rw [aeval_triple_form, hGenMapC, extractResidue_apply]
   have hLin2 : ∀ u : ComplexVec (M + 1), ImportedLogarithmicSpecialAck.IsPointOf2 Y u → ∀ j, v0 (Equiv.swap 0 b j) = 0 → u j = u 0 := by
     intro u hu j hj
     have h1 := hu.2
@@ -311,7 +311,7 @@ theorem volume_control_of_hyperbolic_lift {F : Type} [Field F] [NumberField F] (
   have hHyperbolic : importedHyperbolicModulo {u : ComplexVec (Y.M + 1) | ImportedLogarithmicSpecialAck.IsPointOf2 Y u ∧
       ∃ l, aeval u (tripleForm b v0 (IntermediateField.AdjoinSimple.gen ℚ t') (B l)) ≠ 0}
       {u | aeval u (tripleForm b v0 (IntermediateField.AdjoinSimple.gen ℚ t') h) = 0} := by
-    refine hyperbolic_modulo_of_linear_pullback (extractResidue b v0) hZeroLocus3 ?_ ?_ ?_
+    refine hyperbolic_modulo_of_linear_pullback (extractResidue b v0) hHyperbolicCone ?_ ?_ ?_
     · rintro u ⟨hu, l, hl⟩
       refine ⟨fun h0 => hu.1 (eq_zero_of_representativeOrZero_eq_zero hb1 (hLin2 u hu) h0), fun i => ?_, l, ?_⟩
       · rw [← hTripleEval]
@@ -328,7 +328,7 @@ theorem volume_control_of_hyperbolic_lift {F : Type} [Field F] [NumberField F] (
       exact sub_eq_zero.mp h0
   have hlog := log_lt_of_data (IntermediateField.adjoin ℚ {t'}) X.K Y X.n r e a'
     (fun l => tripleForm b v0 (IntermediateField.AdjoinSimple.gen ℚ t') (B l))
-    (tripleForm b v0 (IntermediateField.AdjoinSimple.gen ℚ t') h) hDegreePos2 hStepError
+    (tripleForm b v0 (IntermediateField.AdjoinSimple.gen ℚ t') h) hDegreePos2 hTrdeg
     (fun l => tripleForm_isHomogeneous b v0 _ (hB l).1)
     (by
       obtain ⟨j, hj⟩ := hSomeNonzero
@@ -336,7 +336,7 @@ theorem volume_control_of_hyperbolic_lift {F : Type} [Field F] [NumberField F] (
     (tripleForm_isHomogeneous b v0 _ hh.1) (fun h0 => hNonzero hh.1 hyh ((hEvalEq6 h).symm.trans h0)) hHyperbolic
   exact hFramework (HyperbolicReduction.dim M g) (r * (M + 1)) (M + 1) r e X _ (IntermediateField.adjoin ℚ {t'})
     (fun l => tripleForm b v0 (IntermediateField.AdjoinSimple.gen ℚ t') (B l))
-    (swapAndReplaceZeros b v0) hDegreePos2 hlog fun O pivotIndex8 hComponentAux incidentLineFiber => off_boundary_of_translated_unit b hB hz (fun j => hEvalEq6 (B j)) (fillSegmentVertices_mem_range hvb)
+    (swapAndReplaceZeros b v0) hDegreePos2 hlog fun O pivotIndex8 hComponentAux incidentLineFiber => off_boundary_of_translated_unit b hB hz (fun j => hEvalEq6 (B j)) (swapAndReplaceZeros_mem_range hvb)
       hComponentAux.2.2 incidentLineFiber
 
 end HyperbolicHeightReduction3
@@ -345,8 +345,8 @@ open HyperbolicHeightReduction3 in
 theorem HyperbolicHeightReduction3 : HyperbolicHeightReduction2 := by
   intro _ log_lt_of_data hFramework G G' hLift2 hPBound2 g M r s e a' t E a B h hMr hE hB hh F _ _ σ θ hθ hZeroLocus3 y hy hyh
   obtain ⟨hy0, hEquationsVanish, hSomeNonzero⟩ := hy
-  obtain ⟨b, hNonneg6⟩ := Function.ne_iff.mp hy0
-  have hb : y b ≠ 0 := hNonneg6
+  obtain ⟨b, hybNeZero⟩ := Function.ne_iff.mp hy0
+  have hb : y b ≠ 0 := hybNeZero
   have hg2 : g + 2 ≤ (g + 2) ^ (g + 3) := Nat.le_self_pow (by omega) _
   have hData6 : Data2 ((g + 2) ^ (g + 3))
       (fun j : Fin (r * (M + 1)) => HyperbolicReduction.translateWitt M g b (finProdFinEquiv.symm j).2
@@ -372,8 +372,8 @@ theorem HyperbolicHeightReduction3 : HyperbolicHeightReduction2 := by
   · exact absurd (volume_control_of_hyperbolic_lift log_lt_of_data hFramework hE hB hh σ (θ : F) hθ hZeroLocus3 hEquationsVanish hSomeNonzero hyh hb hg2 X hDegreePos2 hSpecialises12 hrel) hnot
   have hd : 1 ≤ finrank ℚ F := Module.finrank_pos
   have hG := HyperbolicReduction.growth_pow_add_le_of_lift G G' hLift2 g (finrank ℚ F) hd
-  have hGNonneg : G ((g + 2) ^ (g + 3)) ≤ G' g := by
-    obtain ⟨⟨hmono, hGood⟩, CanMatch⟩ := hLift2
+  have hGBound : G ((g + 2) ^ (g + 3)) ≤ G' g := by
+    obtain ⟨⟨hmono, hGood⟩, hIterBound⟩ := hLift2
     have auxiliaryBlockCompatibility : ∀ x, x ≤ G x := fun x =>
       le_trans (le_trans (by omega) (Nat.le_self_pow (by omega) (x + 2))) (hGood x)
     have h1 : (g + 2) ^ (g + 3) ≤ G (G g) := by
@@ -386,7 +386,7 @@ theorem HyperbolicHeightReduction3 : HyperbolicHeightReduction2 := by
     calc G ((g + 2) ^ (g + 3)) ≤ G (G (G g)) := hmono h1
       _ = G^[3] g := rfl
       _ ≤ G^[99] g := hMon (by norm_num)
-      _ ≤ G' g := CanMatch g
+      _ ≤ G' g := hIterBound g
   have hc := HyperbolicReduction.lifted_boundary_le_boundary g θ B (fun _ => e) hB y b hb hSomeNonzero
   have hLiftNonneg : 0 ≤ count2 (fun j : Fin (r * (M + 1)) => HyperbolicReduction.translateWitt M g b
       (finProdFinEquiv.symm j).2 (B (finProdFinEquiv.symm j).1))
@@ -399,7 +399,7 @@ theorem HyperbolicHeightReduction3 : HyperbolicHeightReduction2 := by
   calc logHeight y ≤ logHeight (HyperbolicReduction.lift M g b (θ : F) y) :=
         HyperbolicReduction.logHeight_le_lift M g b (θ : F) y hb
     _ ≤ _ := key
-    _ ≤ _ := add_le_add (mul_le_mul (by exact_mod_cast hGNonneg) hc hLiftNonneg (by positivity))
+    _ ≤ _ := add_le_add (mul_le_mul (by exact_mod_cast hGBound) hc hLiftNonneg (by positivity))
         (mul_le_mul_of_nonneg_right (by exact_mod_cast hG) (by linarith))
 
 end ArithmeticCore.DoubleExpInput

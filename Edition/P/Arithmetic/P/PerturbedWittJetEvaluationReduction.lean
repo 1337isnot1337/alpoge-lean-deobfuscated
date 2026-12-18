@@ -1,6 +1,6 @@
 /- Reading edition
-Combines perturbed equation and evaluation reductions with shifted coefficient and inverse
-Jacobian bounds, using compatibility of universal Witt jet substitution with evaluation.
+Control coefficients and translations in the Witt filtration. Combine bounds on shifted coefficients
+and the inverse Jacobian with the perturbed equation and evaluation lemmas to estimate the jet.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions
@@ -10,7 +10,7 @@ import P.Vojta.P.ProductBoundForGrowthIterates
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -316,7 +316,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -396,7 +396,7 @@ private theorem ev_eval_witt_polynomial_coeff {K ι S : Type} [Field K] [CommRin
   · omega
 
 private theorem eval_universal_witt_jet_substitution {K ι ν S : Type} [Field K] [CommRing S] [Algebra K S]
-    (x : CoordinateFamily p ι S) (ρ : ν → MvPolynomial ι (WittVector p K)) (M : JetCoeffIndex K (m + 1) ν) :
+    (x : CoordinateFamily p ι S) (ρ : ν → MvPolynomial ι (WittVector p K)) (M : WittCoordinatePolynomial K (m + 1) ν) :
     ev K (fun _ : ι => m + 1) x
         (ev K (fun _ : ν => m + 1) (fun i => evalWittPolynomial p K (wittVariables p (fun _ : ι => m + 1) K) (ρ i)) M) =
       ev K (fun _ : ν => m + 1) (fun i => evalWittPolynomial p K x (ρ i)) M := by

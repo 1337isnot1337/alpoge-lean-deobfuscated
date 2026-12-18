@@ -8,7 +8,7 @@ import P.PureShimura.D.DehomogenizationOfModularFunctionRings
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hTwoLeX2
+namespace PureShimura2.extendLie.DegreeProjectionAndEtale
 open PureShimura2.normProduct CompatibleTransport Subring
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is)
 open MatrixGroup.AuxiliaryBounds (iota_injective ext_iota ev_rho rho_mul_apply rho_rho_inv degree_mul4 extended_degree_pow homogeneous_rho homogeneous_algebraMap coeff_torusCoaction_homogeneous torusCoaction_homogeneous torusCoaction_eval_one eq_zero_of_ev eq_of_agree_on_eigenvectors IsTrivialOn)
@@ -211,4 +211,4 @@ theorem leading_block_matrix_bound : FirstAuxIndex := fun D C s K T o m ε W ψ 
     rw [m.free g r x c q, map_one, ← cast_one2] at w
     exact Units.ext (cast_injective2 w).symm
 
-end PureShimura2.extendLie.hTwoLeX2
+end PureShimura2.extendLie.DegreeProjectionAndEtale

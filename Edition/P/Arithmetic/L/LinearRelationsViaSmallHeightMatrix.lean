@@ -21,7 +21,7 @@ open Matrix
 
 variable {F : Type} [Field F] [NumberField F] {K : Type} [Field K] [Algebra F K] {J : ℝ} {x y : K}
   {G : ℕ → ℕ} (hG : Good G) {i b : ℕ} {E : F[X][Y]}
-  (hE : IsPlaneModel x y E) (hSizeLe29 : (scaledHeightSize F J).importedPlaneHeightTheorem.size E ≤ G^[i] b)
+  (hE : IsPlaneModel x y E) (hSizeLe29 : (scaledHeightSize F J).bivariatePolySize.size E ≤ G^[i] b)
 include hG hE hSizeLe29
 
 theorem IsPlaneModel.exists_small_matrix_for_relations {ι : Type*} [Fintype ι] {u : ι → K} (hι : Nat.card ι ≤ G^[i] b)
@@ -31,7 +31,7 @@ theorem IsPlaneModel.exists_small_matrix_for_relations {ι : Type*} [Fintype ι]
   classical
   obtain ⟨P, Q, hP, -, hPQSpec, hPQ⟩ := HasBoundedRationalExpression2.exists_common_denominator15 hG hι hu
   let R : ι → F[X][Y] := fun a => P a %ₘ E
-  have hRs : ∀ a, (scaledHeightSize F J).importedPlaneHeightTheorem.size (R a) ≤ G^[i + 10] b := fun a =>
+  have hRs : ∀ a, (scaledHeightSize F J).bivariatePolySize.size (R a) ≤ G^[i + 10] b := fun a =>
     (scaledHeightSize F J).doubleCoverPoly.mod_by_monic_size_le hG (hP a) (hG.up hSizeLe29 (by omega))
   obtain ⟨B, hB⟩ := exists_uniform_coeff_index_bound R
   refine ⟨B, Matrix.of fun p a => ((R a).coeff p.1).coeff p.2, fun p a => ?_, fun c => ?_⟩

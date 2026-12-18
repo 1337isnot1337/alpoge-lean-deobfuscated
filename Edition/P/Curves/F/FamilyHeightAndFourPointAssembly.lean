@@ -25,20 +25,20 @@ namespace ArithmeticCore.SmoothCurveData
 open MilnorWood2 ShiftChainCondition
 
 theorem importedWeilOfDiscs : WeilOfDiscs2 :=
-  have b := MainAssembly.copy_family_assembly WeightedCopyFamily.slope_one_ingredients weighted_copy_family_properties
+  have b := MainAssembly.copy_family_assembly WeightedCopyFamily.weighted_copy_steps weighted_copy_family_properties
   have hBound := large_prime_series_step_proof b (uniform_coordinate_approximation b) monic_pole_degree_bound transfer_along_field_embedding derivation_chain_rule_holds
     (valuation_data_of_slope_bound (slope_bound_of_monomial_dominance monomial_dominance_exists))
-  have hSpec := MainAssembly.slope_one_ingredients.minorData b
+  have hSpec := MainAssembly.ultraproduct_height_inputs.minorData b
   section_height_bound_of_cells
     (marked_height_inequality b (base_change_expansion_proof second_effective_companion (closure_base_change_of_finite_orbits second_effective_companion))
       (curve_geometry_inputs.theta5 second_effective_companion b.powers b.chain)
       (curve_geometry_inputs.lambdaData second_effective_companion b.powers b.chain b.local_parameter_exists
         (curve_geometry_inputs.kappa44 second_effective_companion b.powers b.chain b.local_parameter_exists))
-      (twisted_form_step_proof b (Approximation3.plane_model_from_cells Genus2.LaurentFiltrations.gradedFamily) Approximation3.convergent_laurent_algebra StepBounds.LocalGermData.slope_one_ingredients.clear hBound))
+      (twisted_form_step_proof b (Approximation3.plane_model_from_cells Genus2.LaurentFiltrations.gradedFamily) Approximation3.convergent_laurent_algebra StepBounds.LocalGermData.pointed_differential_steps.clear hBound))
     (line_estimate_implies_point_bound b (rational_coefficient_step_proof b Approximation3.convergent_laurent_algebra hBound)) (uniform_height_bound_of_gauge b)
-    (shift_chain_of_prerequisites b hSpec (MainAssembly.slope_one_ingredients.rankCondition b hSpec
-      (MainAssembly.slope_one_ingredients.minorRank b (MainAssembly.slope_one_ingredients.infinitesimalActionMinor b) hSpec)) (MainAssembly.slope_one_ingredients.stabilizerData b))
+    (shift_chain_of_prerequisites b hSpec (MainAssembly.ultraproduct_height_inputs.rankCondition b hSpec
+      (MainAssembly.ultraproduct_height_inputs.minorRank b (MainAssembly.ultraproduct_height_inputs.infinitesimalActionMinor b) hSpec)) (MainAssembly.ultraproduct_height_inputs.stabilizerData b))
 
-theorem importedPsiFibre : GenusZeroFourPointHeightExists := three_point_family_of_auxiliary_data weighted_copy_family_properties WeightedCopyFamily.slope_one_ingredients importedSplittingProperties
+theorem importedPsiFibre : GenusZeroFourPointHeightExists := three_point_family_of_auxiliary_data weighted_copy_family_properties WeightedCopyFamily.weighted_copy_steps importedSplittingProperties
 
 end ArithmeticCore.SmoothCurveData

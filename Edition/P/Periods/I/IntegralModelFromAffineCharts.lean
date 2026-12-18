@@ -225,8 +225,8 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
   obtain ⟨M⟩ := ProjectiveChartModel.nonempty_chartModel_of_homogeneous _ (c.homogeneous_component_mem_ideal O)
   choose α hα using fun k => M.lift k _ (c.chartEvalHom2 O k) ((eval₂Hom_X' _ _ _).trans (c.ratio_self2 k)) (c.value_eq_zero_of_mem_ideal O k)
   obtain ⟨j, hj⟩ := exists_map_to_model M hα
-  have hDomainTop : ∀ {F : Type} [Field F] {i : K →+* F} (P : CoordinateFamily A i) {k}, ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ c.domain k →
-      ∃ a : Γ(A.X.left, c.domain k) →+* F, (∀ s, ev P.exists_morphism_of_point_map _ s = a s) ∧ specMap2 (a.comp (α k)) ≫ M.chart2 k = P.exists_morphism_of_point_map ≫ j ∧
+  have hDomainTop : ∀ {F : Type} [Field F] {i : K →+* F} (P : CoordinateFamily A i) {k}, ⊤ ≤ P.schemeHom ⁻¹ᵁ c.domain k →
+      ∃ a : Γ(A.X.left, c.domain k) →+* F, (∀ s, ev P.schemeHom _ s = a s) ∧ specMap2 (a.comp (α k)) ≫ M.chart2 k = P.schemeHom ≫ j ∧
         ∀ p, a (α k (M.chartEval8 k p)) = eval₂ (i.comp O.subtype) (fun l => a (c.ratio k l)) p := by
     intro F _ i P k hk
     have r := Torsion5.SchemePointEval.rep (c.affine k) hk
@@ -245,7 +245,7 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
     obtain ⟨k, z, hz⟩ := M.cover (Q (IsLocalRing.closedPoint R))
     have hU : ⊤ ≤ Q ⁻¹ᵁ (M.chart2 k ''ᵁ ⊤) := (Scheme.preimage_eq_top_of_closedPoint_mem Q (U := M.chart2 k ''ᵁ ⊤) ⟨z, trivial, hz⟩).ge
     obtain ⟨φ, rfl⟩ := Torsion5.factor_through_open_immersion _ hU
-    have hk : ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ c.domain k := by
+    have hk : ⊤ ≤ P.schemeHom ⁻¹ᵁ c.domain k := by
       rw [← preimage_chart_range_eq M hα hj, ← Scheme.Hom.comp_preimage, ← hQ, ← Scheme.Hom.image_top_eq_opensRange]
       exact fun x _ => hU (Set.mem_univ (specMap2 R.subtype x))
     obtain ⟨a, ha, h1, -⟩ := hDomainTop P hk
@@ -262,7 +262,7 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
       obtain ⟨n, p, -, rfl⟩ := M.jet_block_map_eq_top k s
       rw [RingHom.comp_apply, h4]
       refine eval₂_mem (p := p) (f := i.comp O.subtype) (fun m _ => hR _ (p.coeff m).2) fun l => ?_
-      rw [← ha, show ev P.exists_morphism_of_point_map _ (c.ratio k l) = x l / 1 * (1 / x k) by rw [hx' l]; field_simp]
+      rw [← ha, show ev P.schemeHom _ (c.ratio k l) = x l / 1 * (1 / x k) by rw [hx' l]; field_simp]
       exact R.mul_mem (h1 l) h2
     exact ⟨specMap2 ((a.comp (α k)).codRestrict R mem) ≫ M.chart2 k, by
       rw [← Category.assoc, ← specMap_comp]; exact h3⟩

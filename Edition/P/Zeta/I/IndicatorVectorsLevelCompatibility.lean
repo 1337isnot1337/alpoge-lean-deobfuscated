@@ -1,6 +1,8 @@
 /- Reading edition
-Defines indicator vectors of finite index sets and a coordinatewise flattening map, using
-them to show every cyclic span is level compatible with each integer weight.
+Defines indicator vectors of finite index sets and a diagonal scaling map, using them to
+show every cyclic span is level compatible with each integer weight. It also shows lattice
+expressions survive negating the weight. The archive name toFamily2 v is the cyclic span of
+v. The flatten names concern diagonal scaling by v, not flattening a nested structure.
 -/
 
 module
@@ -74,18 +76,18 @@ theorem latticeExpr_span_indicator (s : Finset ℕ) (k : ℕ →₀ ℤ) : X.Lat
       have hla : l ≠ a := fun e => ha (e ▸ Finset.mem_coe.1 hl)
       simp [Finsupp.single_apply, Ne.symm hla]
 
-def diagonalLinearMap2 (v : LevelVector p m) : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m :=
+def diagonalScaleMap (v : LevelVector p m) : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m :=
   Finsupp.linearCombination (ZMod (p ^ (m + 1))) fun l => Finsupp.single l (v l)
 
-theorem flatten_indicator_support (v : LevelVector p m) : diagonalLinearMap2 v (indicatorVector v.support) = v := by
-  unfold diagonalLinearMap2 indicatorVector
+theorem flatten_indicator_support (v : LevelVector p m) : diagonalScaleMap v (indicatorVector v.support) = v := by
+  unfold diagonalScaleMap indicatorVector
   rw [map_sum]
   simp only [Finsupp.linearCombination_single, one_smul]
   exact Finsupp.sum_single v
 
-theorem respectsWeights_flatten (v : LevelVector p m) (w : ℕ → ℤ) : respectsWeights (diagonalLinearMap2 v) w w := by
+theorem respectsWeights_flatten (v : LevelVector p m) (w : ℕ → ℤ) : respectsWeights (diagonalScaleMap v) w w := by
   intro l
-  unfold diagonalLinearMap2
+  unfold diagonalScaleMap
   rw [Finsupp.linearCombination_single, one_smul]
   exact Finsupp.single_mem_supported _ _ (show l ∈ {l' | w l' = w l} from rfl)
 

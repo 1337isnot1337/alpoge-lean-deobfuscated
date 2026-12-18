@@ -1,7 +1,9 @@
 /- Reading edition
-Proves a Fano-type entropy inequality and uses it to bound distances between cone vectors,
-and their finite box sums, by four times the square root of the entropy of the residue
-difference.
+Proves a Fano-type bound on `H D` using `H β`, the binary entropy of the approximation error
+probability, and that probability times `Real.log (Fintype.card Γ)`. The distance between two cone
+vectors, and between their finite box sums, is at most four times the square root of the entropy of
+the residue difference. The square root of the entropy of the mismatch variable is at most `2 *
+hKBound6 τ S` when the mismatch probability is at most `τ` and `∑ α, Real.log (Q α) ≤ S`.
 -/
 
 module
@@ -35,17 +37,17 @@ theorem entropy_le_of_approx_function {Γ Δ : Type} [Fintype Γ] {D : SampleDom
   linarith
 
 theorem cone_dist_le_sqrt_entropy_sub (P : Nat.Primes) {n : ℕ} {a : ℕ → ℝ → ℝ≥0} (ha : IsDecreasingProfile n a)
-    (hOneLeA3 : ∀ m μ, a m μ ≤ 1) {E E' : SampleDomain → ZMod ((P : ℕ) ^ n)} (hE : Uniform2 E) (hRenamed : Uniform2 E') :
+    (hALeOne : ∀ m μ, a m μ ≤ 1) {E E' : SampleDomain → ZMod ((P : ℕ) ^ n)} (hE : Uniform2 E) (hRenamed : Uniform2 E') :
     dist (w.cone2 P n a E) (w.cone2 P n a E') ≤ 4 * √(H fun o => E o - E' o) := by
   unfold Setup2.cone2
   split_ifs with h7
   · rw [(w.core P).isometry_pushforward.dist_eq]
-    have hm := ZeroEstimates.Cone.dist_layeredDigitSum_le_entropy (w.sys P h7) ha (ϱ := 1) (fun μ _ => hOneLeA3 0 μ) hE hRenamed
+    have hm := ZeroEstimates.Cone.dist_layeredDigitSum_le_entropy (w.sys P h7) ha (ϱ := 1) (fun μ _ => hALeOne 0 μ) hE hRenamed
     simpa using hm
   · rw [dist_self]; positivity
 
 theorem boxSum_cone_dist_le_sqrt_entropy {σ : Type} [Fintype σ] [DecidableEq σ] (P : Nat.Primes) (hP : 7 ≤ (P : ℕ))
-    {n : ℕ} {a : σ → ℕ → ℝ → ℝ≥0} (ha : ∀ α, IsDecreasingProfile n (a α)) (hOneLeA3 : ∀ α m μ, a α m μ ≤ 1)
+    {n : ℕ} {a : σ → ℕ → ℝ → ℝ≥0} (ha : ∀ α, IsDecreasingProfile n (a α)) (hALeOne : ∀ α m μ, a α m μ ≤ 1)
     {E E' : σ → SampleDomain → ZMod ((P : ℕ) ^ n)} (hE : Uniform2 fun o α => E α o) (hRenamed : Uniform2 fun o α => E' α o) :
     dist (coneSum Finset.univ fun α => w.cone2 P n (a α) (E α))
         (coneSum Finset.univ fun α => w.cone2 P n (a α) (E' α)) ≤
@@ -56,7 +58,7 @@ theorem boxSum_cone_dist_le_sqrt_entropy {σ : Type} [Fintype σ] [DecidableEq �
     simp only [Setup2.cone2, dif_pos hP]
     exact (AuxiliaryTheory.PrimeCoordinates.LogCircle.map_filtration_box_sum _ _ _ _).symm
   rw [hBoxSumEq E, hBoxSumEq E', (w.core P).isometry_pushforward.dist_eq]
-  have hm := ZeroEstimates.Cone.dist_cone_sum_le_entropy (w.sys P hP) ha (ϱ := 1) (fun α μ _ => hOneLeA3 α 0 μ) hE hRenamed
+  have hm := ZeroEstimates.Cone.dist_cone_sum_le_entropy (w.sys P hP) ha (ϱ := 1) (fun α μ _ => hALeOne α 0 μ) hE hRenamed
   simpa using hm
 
 theorem sqrt_entropy_mismatch_le_error {σ : Type} [Fintype σ] [DecidableEq σ] {Q : σ → ℕ} [∀ α, NeZero (Q α)]

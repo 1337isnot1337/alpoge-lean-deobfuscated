@@ -24,7 +24,7 @@ structure Core {K : Type} [Field K] (W : EquivariantModel K) where
   φ : W'.M.toSubmoduleModel.Hom W.M.toSubmoduleModel
   size2 : ∀ (ι : Type) [Fintype ι] (S : W'.M.Sub ι), FiniteRankModel.size2 (M := W.M) (φ.app ι S) = FiniteRankModel.size2 S
   range : ∀ (ι : Type) [Fintype ι] (S : W.M.Sub ι), S ∈ Set.range (φ.app ι) ↔ S ∈ W.M.approxClosure W.basicSubs ι
-  F : ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → FiniteRankModel.mapFiltration φ (size2 Unit) (W'.F x) = W.F x
+  F : ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → FiniteRankModel.mapFiltration φ (size2 Unit) (W'.F x) = W.F x
   g : ∀ (g : RenamingGroup) (y : W'.M.F), FiniteRankModel.mapFiltration φ (size2 Unit) (g • y) = g • FiniteRankModel.mapFiltration φ (size2 Unit) y
 attribute [instance] Core.dense
 

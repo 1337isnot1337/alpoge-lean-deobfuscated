@@ -20,7 +20,7 @@ theorem det_mul_mem_of_minors_mem {n κ : Type} [Fintype n] [DecidableEq n] [Fin
   rw [MultilinearMap.map_smul_univ]
   exact I.mul_mem_left _ (h ι)
 def specializeForm2 (F : MultiForm s N A) (z : CoordIndex s N → A) : Poly2 N A := aeval (fun q => if q.1 = 0 then X q.2 else C (z q)) F
-def withJacobianMinors2 (c : ℕ) (G : J → Poly2 N A) : J ⊕ (Fin c → J) × (Fin c → Fin N) → Poly2 N A := Sum.elim G fun u => exists_eval_det_ne_zero_of_indep G u.1 u.2
+def withJacobianMinors2 (c : ℕ) (G : J → Poly2 N A) : J ⊕ (Fin c → J) × (Fin c → Fin N) → Poly2 N A := Sum.elim G fun u => jacobianMinor G u.1 u.2
 def infinitesimalAction3 (F : MultiForm s N A) (r : Fin N × Fin N) : MultiForm s N A := ∑ l, X (l, r.2) * pderiv (l, r.1) F
 theorem specialize_mem_span {F : MultiForm s N A} (h : IsMultihomogeneous d F) (z : CoordIndex s N → A) : specializeForm2 F z ∈ Submodule.span A (range (components3 d F)) := by
   have e : ∀ F : MultiForm s N A, specializeForm2 F z = eval (fun q => C (z (q.1.succ, q.2))) (Coordinates6.sliceExpand F) := fun F => by

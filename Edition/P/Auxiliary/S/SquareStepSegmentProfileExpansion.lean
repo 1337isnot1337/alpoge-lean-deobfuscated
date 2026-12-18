@@ -34,9 +34,9 @@ variable {z : ℕ} [Fact (2 ≤ z)] (n) (bit : (TaggedIndex D depth4 × X) × Fi
 def assembleBits (j : Fin z) : TriBits := fun b => ω (bit ((g, o), j) b)
 def segmentProfile : rowProfile :=
   (pairCounts (n · · ω) o g, fun row =>
-    o097893 (activeSlot row (quarterMin (pairCounts (n · · ω) o g)) fun j => centeredMatrixOfCode (assembleBits bit o ω g j)))
+    countSatisfying (activeSlot row (quarterMin (pairCounts (n · · ω) o g)) fun j => centeredMatrixOfCode (assembleBits bit o ω g j)))
 def activeBoolBitCount : ℕ :=
-  o097893 fun j : Fin z => j < quarterMin (pairCounts (n · · ω) o g) ∧ (centeredMatrixOfCode (assembleBits bit o ω g j)).isRight
+  countSatisfying fun j : Fin z => j < quarterMin (pairCounts (n · · ω) o g) ∧ (centeredMatrixOfCode (assembleBits bit o ω g j)).isRight
 
 variable {n} {Γ : ValueContext (Fin z) z}
 lemma segment_profile_cheap_decodable (hn : ∀ k o, IsCheapDecodable Γ c (n k o)) :
@@ -77,7 +77,7 @@ lemma split_gadget_step {component2 : R → Option (ℕ × Bool)} {ψ : Bool ⊕
       HasLocalProductExpansion (𝒜.next 1) c N (Good 𝒜.σ₁ (extendedStep component2 (𝒜.P.i₀ + 𝒜.k))) V'
         (splitGadgetPolynomial (𝒜 := 𝒜.next 1) π cl (fun k o ω => n k o fun r => ω (.inl r))
           (fun u b => .inr (u, b)) ψ) := by
-  obtain ⟨V', hR', hS⟩ := HasLocalProductExpansion.exists_power_series_correction (U := (TaggedIndex D depth4 × X) × Fin 𝒜.z) ok hk hR
+  obtain ⟨V', hR', hS⟩ := HasLocalProductExpansion.exists_next_of_splitGadget (U := (TaggedIndex D depth4 × X) × Fin 𝒜.z) ok hk hR
     (fun κ => combined_hypotheses π cl (n · · κ)) _
     (fun κ a u => guardedPhi (fun s => ψ s (cmFieldPropertiesProof π cl (n · · κ) a u.1.1 u.1.2 u.2))
       (u.2 < quarterMin (pairCounts (n · · κ) u.1.2 u.1.1)))
@@ -187,16 +187,16 @@ variable {U : Type} [Fintype U] {component2 : R → Option (ℕ × Bool)} {i σ 
   {ω : R ⊕ U × (Bool ⊕ Unit) → F}
 lemma growth_restrict_inl (h : Good σ (extendedStep component2 i) ω) : Good σ component2 fun r => ω (.inl r) := Good.restrict_inl h
 lemma growth_inr_count_le (h : Good σ (extendedStep component2 i) ω) (b : Bool) :
-    o097893 (fun u => ω (.inr (u, .inl b)) = 1) ≤ σ :=
+    countSatisfying (fun u => ω (.inr (u, .inl b)) = 1) ≤ σ :=
   le_trans (card_le_card_of_injOn (fun u => .inr (u, .inl b)) (fun u hu => by simpa using hu)
     fun u _ v _ e => by simpa using e) (h (i, b))
 end good
 
-lemma active_bool_bit_count_le {σ : ℕ} {ω : R → F} (h : ∀ b, o097893 (fun u => ω (bit u (.inl b)) = 1) ≤ σ) :
+lemma active_bool_bit_count_le {σ : ℕ} {ω : R → F} (h : ∀ b, countSatisfying (fun u => ω (bit u (.inl b)) = 1) ≤ σ) :
     ∑ o, ∑ g, activeBoolBitCount n bit o ω g ^ 2 ≤ 2 * (𝒜.z * σ) := by
-  have hf : ∀ b, ∑ o, ∑ g, o097893 (fun j => ω (bit ((g, o), j) (.inl b)) = 1) ≤ σ := fun b => by
+  have hf : ∀ b, ∑ o, ∑ g, countSatisfying (fun j => ω (bit ((g, o), j) (.inl b)) = 1) ≤ σ := fun b => by
     have := h b; rwa [count_prod2, Fintype.sum_prod_type (α₁ := TaggedIndex D depth4), sum_comm] at this
-  calc _ ≤ ∑ o, ∑ g, 𝒜.z * ∑ b, o097893 fun j => ω (bit ((g, o), j) (.inl b)) = 1 :=
+  calc _ ≤ ∑ o, ∑ g, 𝒜.z * ∑ b, countSatisfying fun j => ω (bit ((g, o), j) (.inl b)) = 1 :=
         sum_le_sum fun o _ => sum_le_sum fun g _ => by
           rw [sq]
           refine Nat.mul_le_mul ((count_mono2 (q := fun _ => True) fun _ _ => trivial).trans_eq
@@ -209,7 +209,7 @@ lemma active_bool_bit_count_le {σ : ℕ} {ω : R → F} (h : ∀ b, o097893 (fu
         nlinarith [hf true, hf false]
 
 lemma link_length_square_sum_le {δ Ψ : ℝ} (hδ : 0 < δ) {σ : ℕ} {ω : R → F} (hn : ∀ k o, n k o ω ≤ 𝒜.z)
-    (h : ∀ b, o097893 (fun u => ω (bit u (.inl b)) = 1) ≤ σ) (hΨ : ∑ k, ∑ o, (n k o ω : ℝ) ^ 2 ≤ Ψ) :
+    (h : ∀ b, countSatisfying (fun u => ω (bit u (.inl b)) = 1) ≤ σ) (hΨ : ∑ k, ∑ o, (n k o ω : ℝ) ^ 2 ≤ Ψ) :
     ∑ q, ∑ o, (∑ p, ((rowSchedule π cl (n · · ω) (segmentProfile n bit · ω) (fun o => opt (segmentProfile n bit o ω)) q p o).effectiveLength : ℝ))
       ^ 2 / convolveMatrix q ≤
       (1 + δ) * (Ψ / 640 + card (TaggedIndex D depth4) * card X) + (1 + δ⁻¹) * (2 * (𝒜.z * σ)) := by

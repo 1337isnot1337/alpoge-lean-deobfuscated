@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.H
 open Siegel2 MixedShimura2.Special2.ResidueBox MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 slotDegree)
+open GrowthBounds (ScaleAtLeast65536 slotDegree)
 namespace BoundedDyadicPoly
 variable {σ κ : Type} {a b : ℕ} {f f' : MvPolynomial σ ℚ}
 theorem mk' {P : MvPolynomial σ ℤ} {D c : ℕ} {B : ℝ} (e : map (Int.castRingHom ℚ) P = 2 ^ a * f) (h : FrobeniusProjectiveFiltration.HasPermutationExpansion P D B)
@@ -60,7 +60,7 @@ theorem one2 : BoundedDyadicPoly 0 (1 : MvPolynomial σ ℚ) := by simpa using c
 theorem posDef_succ_smul_sub_of_form_le (h : BoundedDyadicPoly a f) (i : σ) : BoundedDyadicPoly (2 * a) (pderiv i f) := by
   obtain ⟨P, e, h⟩ := h
   rw [two_mul]
-  refine mk' (P := pderiv i P) ?_ ((FrobeniusProjectiveFiltration.hTwoLeShift.hStep16 σ P a _ i).1 h) (Nat.le_add_right a a) (le_of_eq (by
+  refine mk' (P := pderiv i P) ?_ ((FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.hStep16 σ P a _ i).1 h) (Nat.le_add_right a a) (le_of_eq (by
     rw [← mul_assoc, ← mul_pow, pow_add]; norm_num))
   rw [← pderiv_map, e, ← map_ofNat C 2, ← map_pow, pderiv_C_mul]
 theorem rename3 {τ : Type} (h : BoundedDyadicPoly a f) (e : σ → τ) : BoundedDyadicPoly a (rename e f) :=
@@ -99,7 +99,7 @@ theorem dyadicPolyClosure_proof : DyadicPolyClosure := fun _ _ _ _ _ => ⟨Bound
 theorem aeval_le_pow_bound : DyadicPolyValueBound := by
   classical
   rintro σ k _ _ _ v E N x f hN hc ⟨P, e, h⟩ u h2 hx
-  obtain ⟨d, c⟩ := FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound σ P N _ h
+  obtain ⟨d, c⟩ := FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound σ P N _ h
   have hENonneg : 0 ≤ E := zero_le_one.trans u.1
   have dg : ∀ μ ∈ P.support, ∑ i, μ i ≤ N := fun μ m => (Finsupp.degree_eq_sum μ).symm.trans_le ((le_totalDegree m).trans d)
   have cs : P.support.card ≤ (N + 1) ^ N := by

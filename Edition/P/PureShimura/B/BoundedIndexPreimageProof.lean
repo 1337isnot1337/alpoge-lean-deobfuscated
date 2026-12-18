@@ -11,25 +11,25 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.EquivariantBasisChanges
+namespace PureShimura2.PadicLevelBounds.EquivariantBasisChanges
 open Matrix HasTaggedMatrixLimit
 open L (harm adLinear ad_mul_vec_antisymm mem_rationalSpan_iff_forall_functional killing_det_ne_zero killing_eq_trace_ad_mul matrix_ext_of_dot_mul_vec)
 open GeometricPointStabilizers (toFamily2 hScaledBound IsEquivariantEmbedding IsTrivialModOnSubspace)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
-variable {n m : ℕ} {U : ShiftedBaseIndex n}
+variable {n m : ℕ} {U : RationalSubspace n}
 end
 section
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {e : SquareMatrix D.n ℂ}
+variable {D : Datum2} {U : RationalSubspace D.n} {e : SquareMatrix D.n ℂ}
 end
-theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] : PureShimura2.hEAux7.T.BoundedIndexPreimageSubgroup := fun D D' => ⟨0, fun c _ => ⟨(2 * c + 1) ^ D.n * ((Module.finrank ℂ (SquareMatrix D.n ℂ)).factorial *
+theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] : PureShimura2.PadicLevelBounds.T.BoundedIndexPreimageSubgroup := fun D D' => ⟨0, fun c _ => ⟨(2 * c + 1) ^ D.n * ((Module.finrank ℂ (SquareMatrix D.n ℂ)).factorial *
     (Module.finrank ℂ (SquareMatrix D'.n ℂ)).factorial), fun i q s τ l hl Γ _ ρ ρ' ϱ hRho h => by
   obtain ⟨-, -, -, hRelZero, -, -, N, -, mkLabeled⟩ := τ.pl l hl
   intro Γ₁
   have hFix : ∀ g, (∀ a ∈ degreeBlock (hScaledBound D i.U i.t), (padicGLToComplex (τ.v l) (ϱ g)).1 *ᵥ a = a) →
-      padicGLToComplex (τ.v l) (ϱ g) ∈ ⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), smul_up_eq_self a := fun g f =>
+      padicGLToComplex (τ.v l) (ϱ g) ∈ ⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), vecStabilizer a := fun g f =>
     Subgroup.mem_iInf.2 fun a => Subgroup.mem_iInf.2 fun m => mem_stabilizer_iff3.2 (f a m)
-  have tor : ∀ (𝔱 : ShiftedBaseIndex D.n) (R : RootDecomposition D.L (degreeBlock 𝔱)) w, R.BoxRow i.e → hScaledBound D i.U i.t ≤ 𝔱 → w ∈ degreeBlock 𝔱 → (∀ j,
+  have tor : ∀ (𝔱 : RationalSubspace D.n) (R : RootDecomposition D.L (degreeBlock 𝔱)) w, R.BoxRow i.e → hScaledBound D i.U i.t ≤ 𝔱 → w ∈ degreeBlock 𝔱 → (∀ j,
       IsBoundedApproximation (τ.v l).toVal (τ.r l) (lo D.L w j) (lo D.L τ.h j) ∧ IsBoundedApproximation (τ.v l).toVal (τ.r l) (lo D.L τ.h j) (lo D.L w j)) →
       (∀ g, IsTrivialModOnSubspace 𝔱 (ρ g)) → Γ₁.index = 1 := fun 𝔱 R w sl le m N f => Subgroup.index_eq_one.2 (eq_top_iff.2 fun g _ => by
     have a := tensor2 h (τ.v l) g
@@ -45,7 +45,7 @@ theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBound
     exact ⟨one_ne_zero, Nat.succ_le_of_lt (by positivity)⟩
   obtain ⟨proj2, le', hDetProp, sl, sl', -⟩ := s.proj2
   obtain f | f | ⟨rep, f⟩ := hRho.2
-  · exact one (tor _ s.R τ.h sl proj2.mu.2.2.2.2.2 τ.htPos2.mem.1 (fun _ => ⟨controlled_approx_of_same_point hRelZero.le _, controlled_approx_of_same_point hRelZero.le _⟩) f)
+  · exact one (tor _ s.R τ.h sl proj2.mu.2.2.2.2.2 τ.htPos2.mem.1 (fun _ => ⟨isBoundedApproximation_refl hRelZero.le _, isBoundedApproximation_refl hRelZero.le _⟩) f)
   · exact one (tor _ s.R' τ.hw sl' le' τ.htPos2.w.1 N f)
   obtain ⟨hRep, h'⟩ := ex l rep
   have slotDegree := s.hy.2.2.1
@@ -94,4 +94,4 @@ theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBound
   have ne := mul_ne_zero hLabel (Subgroup.index_inf_ne_zero hAStable hBStable)
   exact ⟨ne_zero_of_dvd_ne_zero ne hIndexDvd, (Nat.le_of_dvd (Nat.pos_of_ne_zero ne) hIndexDvd).trans
     (Nat.mul_le_mul hLabelProp (Subgroup.index_inf_le.trans (Nat.mul_le_mul A1 hBInd)))⟩⟩⟩
-end PureShimura2.hEAux7.EquivariantBasisChanges
+end PureShimura2.PadicLevelBounds.EquivariantBasisChanges

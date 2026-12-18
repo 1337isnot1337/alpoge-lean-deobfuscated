@@ -9,7 +9,7 @@ import P.PureShimura.E.EtaleLiftingToValuationRings
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E IsLocalRing Polynomial
+open FrobeniusChartsAndTransfer.E IsLocalRing Polynomial
 open Ideal (span)
 open Ideal.Quotient (mk mk_surjective eq_zero_iff_mem)
 
@@ -145,7 +145,7 @@ theorem survives (ex : existsFrobeniusLift) (m : ℕ) : ∃ σ, Frame2 V (p ^ m)
     exact residue_eq_zero_iff10.2 this
 omit hp in
 theorem selectByKeyOrder : (p : ResidueField V) = 0 := map_natCast (residue V) p ▸ residue_eq_zero_iff10.2 hWitness
-variable {t : Fin n → R} (g : GroundRelation p t)
+variable {t : Fin n → R} (g : EtaleCoordsWithDomainQuotient p t)
 include g
 theorem exists_point5 {r : R} (d : ¬ (p : R) ∣ r) : ∃ x : R →+* V, IsUnit (x r) ∧ (∀ a, IsAlgebraic ℚ (x a : ℂ)) ∧
     ∃ N, 1 < N ∧ ∀ a, residue V (x a) ^ N = residue V (x a) := by
@@ -164,7 +164,7 @@ theorem exists_point5 {r : R} (d : ¬ (p : R) ∣ r) : ∃ x : R →+* V, IsUnit
   choose a a1 a2 using fun i => exists_algebraic_lift_of_root Fintype.one_lt_card (e (y (t i)))
   obtain ⟨x, ⟨x1, hx2⟩, -⟩ := etale_unique_lift_to_valuationSubring h V (ev a) (l.comp y) (mvPolynomial_ringHom_ext (by simp [a2]))
   replace hx2 : ∀ a, residue V (x a) = l (y a) := DFunLike.congr_fun hx2
-  obtain ⟨w, -, hwSpec⟩ := periodPoints2 h (ev fun i => (⟨a i, mem_algebraicClosure_iff.2 (a1 i)⟩ : AlgNumbers)) (RingHom.ker_isPrime (V.subtype.comp x)) (by
+  obtain ⟨w, -, hwSpec⟩ := exists_lift_with_ker_of_etale h (ev fun i => (⟨a i, mem_algebraicClosure_iff.2 (a1 i)⟩ : AlgNumbers)) (RingHom.ker_isPrime (V.subtype.comp x)) (by
     rw [RingHom.comap_ker, RingHom.comp_assoc, x1, ← RingHom.ker_comp_of_injective _ (algebraMap AlgNumbers ℂ).injective, comp_eval_eq_eval_comp, comp_eval_eq_eval_comp]; rfl)
   refine ⟨x, (residue_ne_zero_iff_isUnit _).1 (hx2 r ▸ (map_ne_zero l).2 hLiftEq23), fun s => ?_, _, Fintype.one_lt_card, fun s => hx2 s ▸ e _⟩
   obtain ⟨f, f1, f2⟩ := (IsFractionRing.isAlgebraic_iff ℤ ℚ AlgNumbers).2 (Algebra.IsAlgebraic.isAlgebraic (w s))
@@ -193,7 +193,7 @@ theorem exists_integral_conjugate (ex : existsFrobeniusLift) (v : fiberTranslati
 omit hp hWitness g
 theorem valuation_points_conjugate_of_frobenius (ex : existsFrobeniusLift) : SpecializationStatement2 := fun p V n R _ t hp hWitness v g x => ⟨fun Q _ η r g' d => by
   obtain ⟨y, hLiftEq23, y2, -⟩ := exists_point5 hp hWitness g' d
-  obtain ⟨S, _, ι, c, i⟩ := hCoordBounds.E.torsion_bound_of_projection_inputs (natCast_isRegular g.1 hp.pos)
+  obtain ⟨S, _, ι, c, i⟩ := FrobeniusChartsAndTransfer.E.torsion_bound_of_projection_inputs (natCast_isRegular g.1 hp.pos)
   obtain ⟨x, rfl, -⟩ := existsUnique_lift3 c.1 i v pm x
   obtain ⟨z, b, -⟩ := existsUnique_lift3 c.1 i v pm (y.comp η)
   obtain ⟨σ, s, e⟩ := exists_integral_conjugate hp hWitness g ex v c i z x

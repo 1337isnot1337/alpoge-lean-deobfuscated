@@ -69,7 +69,7 @@ private theorem exists_extension_of_valid {n : ℕ} (S : HasLocalProductExpansio
   ⟨⟨S.O, extendFamily S.G n W, fun i _ j _ => compatible_extendFamily S.compat hW i j⟩, (EquivariantEmbedding.refl2 _).pushforward2,
     fun i hi => by dsimp only; rw [extendFamily_of_le hi]; exact ⟨rfl, rfl⟩, h⟩
 variable [IsAlgClosed K]
-theorem HasLocalProductExpansion.exists_power_series_correction {n : ℕ} (S : HasLocalProductExpansion K p n) (t : CoordinateGenerator) : ∃ (T : HasLocalProductExpansion K p (n + 1)) (d : EquivariantDimensionMap S.O.a T.O.a),
+theorem HasLocalProductExpansion.exists_extension {n : ℕ} (S : HasLocalProductExpansion K p n) (t : CoordinateGenerator) : ∃ (T : HasLocalProductExpansion K p (n + 1)) (d : EquivariantDimensionMap S.O.a T.O.a),
     (∀ i ≤ n, d.AffineCompatible (S.G i) (T.G i)) ∧ ExtensionRequirement T.G n t := by
   cases t with
   | comb i j s t =>

@@ -15,15 +15,15 @@ open PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.L MixedShimura3.Mix
 open PureShimura2.LinearGroup.isChartPlace (hJT concatLinear exists_concat_eq cast_append)
 open PureShimura2.LinearGroup.HeightBoundedSubspaces (mono indicator2)
 open PureShimura2.LinearGroup.ResidueSubspaceFamily (taggedConsistencyRows exists_basis_of_siegelModel castRat_basisCombination intToRat_injective)
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar isBoundedDatum)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound hxPolar isBoundedDatum)
 open Siegel2 (MatrixFamily SymplecticIndex intToRat HasBoundedDuplicationModel)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r R : ℕ} {B : MixedDatum g} {F : ℕ → ℕ}
 
-theorem m768693 {n : ℕ} (γ : IntGL n) (U : ShiftedBaseIndex n) : (U.map (castMap2 γ).mulVecLin).map (castMap2 γ⁻¹).mulVecLin = U := by
+theorem map_inv_map_castMap2 {n : ℕ} (γ : IntGL n) (U : RationalSubspace n) : (U.map (castMap2 γ).mulVecLin).map (castMap2 γ⁻¹).mulVecLin = U := by
   rw [← Submodule.map_comp, ← mulVecLin_mul, show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products (R := ℚ) γ).2, mulVecLin_one, Submodule.map_id]
 theorem inj {n : ℕ} (γ : IntGL n) : Function.Injective (castMap2 γ).mulVecLin := LinearMap.ker_eq_bot.1
-  ((m768693 γ _).symm.trans (by rw [LinearMap.le_ker_iff_map.1 le_rfl, Submodule.map_bot]))
+  ((map_inv_map_castMap2 γ _).symm.trans (by rw [LinearMap.le_ker_iff_map.1 le_rfl, Submodule.map_bot]))
 
 theorem span_bounded_of_conjugate {G : ℕ} (γ : Siegel2.SubFamily G) {𝔩 liePrime : Siegel2.Lie G} (c : HasBoundedDuplicationModel (intToRat γ.1) 𝔩 liePrime) (h : 𝔩.toSubmodule ≤ Submodule.span ℚ
     {A ∈ 𝔩 | ∃ C : MatrixFamily G ℤ, (∀ i j, |C i j| ≤ R) ∧ intToRat C = intToRat γ.1 * A * intToRat γ⁻¹.1}) :
@@ -45,7 +45,7 @@ theorem span_bounded_of_conjugate {G : ℕ} (γ : Siegel2.SubFamily G) {𝔩 lie
   | add X Y _ _ hx hy => rw [Matrix.mul_add, Matrix.add_mul]; exact add_mem hx hy
   | smul t X _ hx => rw [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ t hx
 
-theorem discriminant_estimates_le_bound {n : ℕ} (hContainsSL2 : ContainsSpecialLinear2 R) (hg : g ≤ R) (hn : n ≤ R) : n.factorial * ((g + g) * (g + g) * (R * R)) ^ n ≤ A 9 R :=
+theorem factorial_mul_pow_le_A_9 {n : ℕ} (hContainsSL2 : ScaleAtLeast65536 R) (hg : g ≤ R) (hn : n ≤ R) : n.factorial * ((g + g) * (g + g) * (R * R)) ^ n ≤ A 9 R :=
   have a := PureShimuraBounds2.Setup6.ad (j := 0) hContainsSL2 hg hg
   PureShimuraBounds2.Setup6.up (PureShimuraBounds2.Setup6.segmentProfile (j := 4) hContainsSL2 (PureShimuraBounds2.Setup6.toPoint2 hContainsSL2 (PureShimuraBounds2.Setup6.standardProductBasis hn)) (PureShimuraBounds2.Setup6.scale2 hContainsSL2 (PureShimuraBounds2.Setup6.segmentProfile hContainsSL2 (PureShimuraBounds2.Setup6.segmentProfile hContainsSL2 a a)
     (PureShimuraBounds2.Setup6.segmentProfile hContainsSL2 (PureShimuraBounds2.Setup6.standardProductBasis le_rfl) (PureShimuraBounds2.Setup6.standardProductBasis le_rfl))) (PureShimuraBounds2.Setup6.standardProductBasis hn)))
@@ -72,14 +72,14 @@ theorem bounded_span_of_parabolic_lie (a : OptimalSubvarietyInputs) (s : IsBound
         (q t (p, p')).symm.trans (congrFun z _)).trans (map_zero _).symm)) (fun p j => T.abs_coeff_le_of_size_bound s ρ j p.1 p.2)
         (fun p => by rw [q, e]; exact hOneLeZ2 _ _) j).trans (Int.ofNat_le.2 ?_)
       simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
-      exact discriminant_estimates_le_bound s.1.1 l s.2.1.2.1.1
+      exact factorial_mul_pow_le_A_9 s.1.1 l s.2.1.2.1.1
     | zero => exact zero_mem _
     | add X Y _ _ hx hy => exact add_mem hx hy
     | smul t X _ hx => exact Submodule.smul_mem _ t hx
   obtain ⟨w', h1, h2⟩ := k
   exact B.sum_single_mul_eq.1 (h2.trans c2) ▸ h1
 
-theorem bounded_span_inl_embedding {D D' E : Datum2} (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n) {V : ShiftedBaseIndex D.n} {X : ℕ} (o : 1 ≤ X) (h : LinearGroup.SpannedByBounded V X) :
+theorem bounded_span_inl_embedding {D D' E : Datum2} (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n) {V : RationalSubspace D.n} {X : ℕ} (o : 1 ≤ X) (h : LinearGroup.SpannedByBounded V X) :
     LinearGroup.SpannedByBounded (scaledBoxBudget (e ∘ .inl) V) X := fun z u => by
   obtain ⟨a, b, rfl⟩ := exists_concat_eq e z
   have m : ∀ a b, hJT e a b ∈ scaledBoxBudget (e ∘ .inl) V ↔ a ∈ V := fun a b => by
@@ -102,12 +102,12 @@ theorem bounded_span_inl_embedding {D D' E : Datum2} (e : Fin D.n ⊕ Fin D'.n �
   simp only [Prod.mk_add_mk, add_zero, zero_add] at this
   exact this
 
-theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : GroundRelation F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) {E : Datum2} (s : isBoundedDatum E R) {U V : ShiftedBaseIndex E.n} {y} (n : E.TorsionMatrixCompatibility U y)
+theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) (g : MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) {E : Datum2} (s : isBoundedDatum E R) {U V : RationalSubspace E.n} {y} (n : E.TorsionMatrixCompatibility U y)
     (n' : E.TorsionMatrixCompatibility V y) {N N' : ℕ} (d : E.PrimePowerOrbitLocalSpec U N) (d' : E.PrimePowerOrbitLocalSpec V N') (l : N ≤ F^[5] R) (l' : N' ≤ F^[5] R) :
     ∃ m ≤ F^[7 + 1] R, E.PrimePowerOrbitLocalSpec (U ⊓ V) m := by
   obtain ⟨γ, hγ, r⟩ := (re E R s).1 y n.1
   have idealUnit := (((x.lv E 3).1 γ).1 hγ).1
-  have b : ContainsSpecialLinear2 (F^[5] R) := le_trans s.1 (iterate_mono_count g (Nat.zero_le 5) R)
+  have b : ScaleAtLeast65536 (F^[5] R) := le_trans s.1 (iterate_mono_count g (Nat.zero_le 5) R)
   have k : ∀ U N, E.TorsionMatrixCompatibility U y → E.PrimePowerOrbitLocalSpec U N → N ≤ F^[5] R → LinearGroup.SpannedByBounded (U.map (castMap2 γ).mulVecLin) (F^[6] R) := fun U N n d l => by
     have n' := (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 idealUnit n).1
     obtain ⟨v, hVSpec⟩ := ((x.overflow_le_bucket_capacity E _ _ n').2.1 N).1 (PrimeFiltrationFamily.projection_level_map_aut idealUnit d)
@@ -120,10 +120,10 @@ theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBoun
   obtain ⟨m, m1, hMSpec⟩ := (GraphAvoidanceCharts.rowspan_bounds_step scaleChain g s (j := 7) (by decide) s1).1 _ (compatible_inf (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 idealUnit n).1 (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 idealUnit n').1)
   refine ⟨m, m1, ?_⟩
   have := PrimeFiltrationFamily.projection_level_map_aut (((x.lv E 3).1 _).1 (inv_mem hγ)).1 hMSpec
-  rwa [← Submodule.map_inf _ (inj γ), m768693] at this
+  rwa [← Submodule.map_inf _ (inj γ), map_inv_map_castMap2] at this
 
 theorem dim_inf_conj_eq (a : OptimalSubvarietyInputs) (tr : frameTransportUnderBasisChange) {γ} (i : MixedShimura2.FixesLowVectors γ) {x : B.P r} (m : x ∈ B.X r) {𝔩 liePrime} (n : MixedShimura2.TorsionMatrixCompatibility 𝔩 x.1) (c : HasBoundedDuplicationModel (intToRat γ.1) 𝔩 liePrime) :
-    MixedShimura2.hFinMod (liePrime ⊓ o153732 g r) (Siegel2.act2 γ.1 x.1) = MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) x.1 := by
+    MixedShimura2.hFinMod (liePrime ⊓ blockKernel g r) (Siegel2.act2 γ.1 x.1) = MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) x.1 := by
   obtain ⟨η, -, -, -, h⟩ := (tr g r B).1 γ i 1 (one_mem _)
   obtain ⟨l', c', e, -, h⟩ := h (𝔩, ⊥)
   obtain ⟨n', -, -, h, -⟩ := h x ⟨n, bot_compatible (paired_point_mem_domain m)⟩
@@ -143,7 +143,7 @@ theorem flip_mem_of_admissible (a : OptimalSubvarietyInputs) (d : FormCharacteri
   rw [flip_inl]
   exact realSpan_le_realSpan_iff.2 ((hull_comap_eq_partner a d s h.1.1).ge.trans (projected_comap_mono k)) (admissible_minimal_subspace (mem_X h.1.1)).2.2
 
-theorem secondary_main (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d : FormCharacterization) (tr : frameTransportUnderBasisChange) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) : LevelChoiceFromAdaptedBasis := fun F graphSubgroup re g r B R l x s hSAux ad sz => by
+theorem secondary_main (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d : FormCharacterization) (tr : frameTransportUnderBasisChange) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) : LevelChoiceFromAdaptedBasis := fun F graphSubgroup re g r B R l x s hSAux ad sz => by
   obtain ⟨⟨γ₀, i₀, sp⟩, N, hNSpec, N2⟩ := sz
   have n : TorsionMatrixCompatibility l x := ⟨ad.1.left_combined_of_linear_input a.l, compatible_of_admissible ad.2⟩
   have m : x ∈ B.X r := mem_domain_of_paired_point ad.1.1 ad.2.1
@@ -157,7 +157,7 @@ theorem secondary_main (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) 
   obtain ⟨u1, hTranslateSpec2, hTranslateAux2⟩ := PrimeFiltrationFamily.translateWitt y.lv y.map_arithmeticAction2 hInvMembership f1
   have u4 := PrimeFiltrationFamily.arithmetic_action_mem_mapped_span (γ := gamma⁻¹) (flip_mem_of_admissible a d (hNPrimeAux ad))
   rw [fx x m] at u1 hTranslateSpec2 hTranslateAux2 u4
-  have ul : (ignoreExtra l').map (castMap2 gamma⁻¹).mulVecLin ≤ l.2 := (Submodule.map_mono (inf_le_left.trans e.le)).trans (m768693 gamma _).le
+  have ul : (ignoreExtra l').map (castMap2 gamma⁻¹).mulVecLin ≤ l.2 := (Submodule.map_mono (inf_le_left.trans e.le)).trans (map_inv_map_castMap2 gamma _).le
   have hSComponent := s.2.2.1
   have hCombinedLeft := (left_projection_preserves_bracket B.levelPowerOperator_prod).left_combined_of_linear_input n'.2.1 (V := toGeometricPoint3 B l'.1) (by rw [flip_inl]; exact (projected_comap_dim_and_locus a d n'.1).1)
   obtain ⟨N', hNPrimeSpec, M2⟩ := (GraphAvoidanceCharts.rowspan_bounds_step scaleChain graphSubgroup hSComponent le_rfl (bounded_span_inl_embedding B.e (le_trans (by decide) (le_trans hSComponent.1 (iterate_mono_count graphSubgroup (Nat.zero_le 4) R)))

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a cubic growth bound along an ultrafilter, proves normalized logarithmic errors
-vanish, and identifies a limiting rational volume with the volume of a join.
+If m³ = O(u) along the ultrafilter, sizeLogCost(m)/u tends to zero. For l bounded below
+by a shift, the normalized volume of a block sum converges to the volume of a join.
 -/
 
 module
@@ -23,10 +23,10 @@ variable {σ : UltrafilterScale} {m m' : ℕ → ℕ}
 def CubicGrowthBound (σ : UltrafilterScale) (m : ℕ → ℕ) : Prop := ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ), (m J : ℝ) ^ 3 ≤ c * σ.u J
 
 theorem eventually_one_le_scale (σ : UltrafilterScale) : ∀ᶠ J in (σ.𝒰 : Filter ℕ), 1 ≤ σ.u J :=
-    σ.first_supplement_of_conjugation.eventually_ge_atTop 1
+    σ.tendsto_atTop.eventually_ge_atTop 1
 
 theorem CubicGrowthBound.mono (h : σ.CubicGrowthBound m) (le : ∀ J, m' J ≤ m J) : σ.CubicGrowthBound m' :=
-  h.imp fun _ hc => hc.mono fun J hIndexJ => (pow_le_pow_left₀ (by positivity) (Nat.cast_le.2 (le J)) 3).trans hIndexJ
+  h.imp fun _ hc => hc.mono fun J hCubic => (pow_le_pow_left₀ (by positivity) (Nat.cast_le.2 (le J)) 3).trans hCubic
 
 theorem CubicGrowthBound.add (h : σ.CubicGrowthBound m) (h' : σ.CubicGrowthBound m') : σ.CubicGrowthBound fun J => m J + m' J := by
   obtain ⟨c, hc⟩ := h
@@ -40,13 +40,13 @@ theorem CubicGrowthBound.add (h : σ.CubicGrowthBound m) (h' : σ.CubicGrowthBou
 
 theorem CubicGrowthBound.const_mul2 (h : σ.CubicGrowthBound m) (k : ℕ) : σ.CubicGrowthBound fun J => k * m J := by
   obtain ⟨c, hc⟩ := h
-  refine ⟨k ^ 3 * c, hc.mono fun J hIndexJ => ?_⟩
+  refine ⟨k ^ 3 * c, hc.mono fun J hCubic => ?_⟩
   push_cast
   rw [mul_pow, mul_assoc]
-  exact mul_le_mul_of_nonneg_left hIndexJ (by positivity)
+  exact mul_le_mul_of_nonneg_left hCubic (by positivity)
 
 theorem cubicGrowthBound_one (σ : UltrafilterScale) : σ.CubicGrowthBound fun _ => 1 :=
-    ⟨1, σ.eventually_one_le_scale.mono fun J hIndexJ => by simpa using hIndexJ⟩
+    ⟨1, σ.eventually_one_le_scale.mono fun J hScaleGeOne => by simpa using hScaleGeOne⟩
 
 theorem CubicGrowthBound.tendsto_div_scale_of_sizeLogCost_bound (h : σ.CubicGrowthBound m) {f : ℕ → ℝ} {C : ℝ}
     (hf : ∀ᶠ J in (σ.𝒰 : Filter ℕ), |f J| ≤ C * (m J * sizeLogCost (m J))) :
@@ -54,7 +54,7 @@ theorem CubicGrowthBound.tendsto_div_scale_of_sizeLogCost_bound (h : σ.CubicGro
   have lim := (StageRepresentative.tendsto_rank_error_div_zero h).const_mul C
   rw [mul_zero] at lim
   refine squeeze_zero_norm' ?_ lim
-  filter_upwards [hf, σ.eventually_one_le_scale] with J hIndexJ hu
+  filter_upwards [hf, σ.eventually_one_le_scale] with J hAbsBound hu
   rw [Real.norm_eq_abs, abs_div, abs_of_pos (a := σ.u J) (by linarith), ← mul_div_assoc]
   gcongr
 
@@ -72,15 +72,15 @@ namespace StageRepresentative
 open ArithmeticModel
 variable {A : ArithmeticModel} {σ : UltrafilterScale} {l : StageRepresentative A σ} {S : ℕ → A.M.Sub Unit}
 
-theorem shift_sub_le_iff_importedBelow {hS : ∀ J, A.Generated (S J)} {ϑ : ℝ} :
-    shift2 ϑ (sub2 S hS) ≤ l ↔ ImportedBelow σ S (fun J => rationalExp (σ.u J) ϑ • 1) l.S l.t :=
+theorem shift_sub_le_iff_eventuallyBelow {hS : ∀ J, A.Generated (S J)} {ϑ : ℝ} :
+    shift2 ϑ (sub2 S hS) ≤ l ↔ EventuallyBelow σ S (fun J => rationalExp (σ.u J) ϑ • 1) l.S l.t :=
   le_iff_eventuallyBelow.trans (eventuallyBelow_reindex_left (S' := S) (t' := fun J => rationalExp (σ.u J) ϑ • 1) fun _ =>
       Fintype.equivFin Unit)
 
 variable {d : DegreeTheory A} (R : (rankStructure d σ).Real)
 theorem tendsto_rationalVolume_join_shift (h : l.BoundedBelowByShift) (hS : ∀ J, A.Generated (S J)) (φ : ℝ) :
     Tendsto (fun J => d.rationalVolume (blockSum2 (l.S J) (S J)) (Matrix.fromCols (l.t J) (rationalExp (σ.u J) φ • 1)) / σ.u J) σ.𝒰
-      (𝓝 (R.C.toMeasuredLattice.volume3 (R.U l ⊔ R.C.scale2 (-φ) (R.U (sub2 S hS))))) := by
+      (𝓝 (R.C.toMeasuredLattice.relativeVolume (R.U l ⊔ R.C.scale2 (-φ) (R.U (sub2 S hS))))) := by
   have lim := ((h.mono (le_join_left l (shift2 φ (sub2 S hS)))).U R).2.2
   rw [realize_join, show R.U (shift2 φ (sub2 S hS)) = _ from R.shift4 φ _] at lim
   refine lim.congr fun J => ?_

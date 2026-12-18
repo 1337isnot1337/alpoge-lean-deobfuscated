@@ -8,7 +8,7 @@ import P.NumberFields.O.OrbitFrameTransformationLaws
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
     AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -167,9 +167,9 @@ theorem frame_combination_matrix_pullback : OrbitFramePullbackLaw := by
   have image : ∀ k, rename2 (chooseBasisRenaming m Z) (coordForm (Function.Embedding.refl ℕ) (g.1 (basisVector (positiveIndex A k)))) =
       fun ω => ∑ β, (L k β : ZMod (p ^ (m + 1))) * Z β ω := by
     intro k
-    rw [hg k, coordForm, PrimeCoordinates.MixedLift.direct_sum_transpose_mul_form]
+    rw [hg k, coordForm, PrimeCoordinates.MixedLift.coordLinearForm_sum_smul]
     funext ω
-    simp only [rename2, Function.comp_apply, PrimeCoordinates.ratio_scalar_descends]
+    simp only [rename2, Function.comp_apply, PrimeCoordinates.coordLinearCombination]
     refine Finset.sum_congr rfl fun β _ => ?_
     rw [← spec p m Z hZ β]
     rfl

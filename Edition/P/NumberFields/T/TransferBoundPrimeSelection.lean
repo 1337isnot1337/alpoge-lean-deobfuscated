@@ -16,7 +16,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 open NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 
@@ -177,7 +177,7 @@ theorem transfer_bound_step : transferBoundStep := by
       logWeightedSumBound f ((L.U : ℝ) ^ 13 * L.top + boxErrorTerm L.S.c₀ (L.U ^ 13) L.ρ (L.U ^ 13)) ∧
       ∀ (q : Nat.Primes) (m : ℕ), 0 < m → f q ≤ 1 → |(t i : ℝ)| * ((q : ℕ) : ℝ) ^ m ≤
           Real.exp Y → dist
-        ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • g (t i * (q : ℕ) ^ m) • y)) ≤
+        ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • g (t i * (q : ℕ) ^ m) • y)) ≤
             m * (5 * (L.U * L.ε)) := fun i => by
     have t0 : t i ≠ 0 := ne_zero_of_dvd_ne_zero (by exact_mod_cast Nat.factorial_ne_zero _) (ht i).1
     have t1 : (1 : ℝ) ≤ |(t i : ℝ)| := by exact_mod_cast Int.one_le_abs t0
@@ -216,8 +216,8 @@ theorem transfer_bound_step : transferBoundStep := by
         L.S.IsWittRepresentation Z (addRowsWithCoefficients top bot (fun _ => (N : A.CoordPolynomial)) (scaleRows u w))
         (orderIndicator o) (a • y) (c * L.ε) (95 * L.π) (c * L.μ₁ + 2 * (2 * L.J)) →
             ∀ (q : Nat.Primes) (m : ℕ),
-        dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • ((L.U ^ 13 : ℕ) : ℝ≥0)⁻¹ • C.eval2 N))
-            ((A.bracket2 q).nu2 ((m : ℝ≥0) • a • y)) ≤
+        dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • ((L.U ^ 13 : ℕ) : ℝ≥0)⁻¹ • C.eval2 N))
+            ((A.bracket2 q).centeredLift ((m : ℝ≥0) • a • y)) ≤
           m * (2 * (L.U * L.ε) + 2 * L.ε) := fun N a hN' r q m => by
       obtain ⟨hNCondition, hNBound⟩ := hC N (by simpa using int N _ (by linarith) (by
         simpa using hN'.trans (Real.exp_le_exp.2 hY))) fun v _ h => by
@@ -225,14 +225,14 @@ theorem transfer_bound_step : transferBoundStep := by
           omega
       have hMetricBound := (abs_le.1 (metric L.S Z _ _ _ _ (((L.U ^ 13 : ℕ) : ℝ≥0) • a • y) _ _ _ _ _ hBoxEstimate
         ⟨hNCondition.1, hNCondition.2.1.mono hFlatRep, hNCondition.2.2.trans Db⟩
-        ⟨(obj.1.modularAction a).smul _, ((FiltrationApproximation.isIntegerStep_modularAction obj.2.1 a).smul _).mono hFlatRep, by
+        ⟨(obj.1.modularAction a).smul _, ((FiltrationApproximation.isIntegerStep_actOn obj.2.1 a).smul _).mono hFlatRep, by
           rw [scale, hDSmul]
           refine ((mul_le_mul_of_nonneg_left
               (obj.2.2.trans (show _ ≤ (L.U : ℝ) ^ 32 * L.top by linarith))
             (Nat.cast_nonneg _)).trans_eq (by push_cast; ring)).trans Db⟩ hNBound
         (M.mono r le_rfl fun P hP h => (move L.S P Z _ _ _ _ _ hP h).smul _) (by linarith)).1).2
       rw [(gram L.S _ 0).2.2, sub_zero, NNReal.coe_natCast, ← Nat.cast_pow] at hMetricBound
-      refine ((A.bracket2 q).center_properties _ _).1.trans ((Filtration2.dist_truncation_le hm _ _).trans ?_)
+      refine ((A.bracket2 q).centeredLift_bounds _ _).1.trans ((Filtration2.dist_centerByFirstMoment_le hm _ _).trans ?_)
       rw [MetricCone.dist_smul_smul, NNReal.coe_natCast]
       refine mul_le_mul_of_nonneg_left (le_of_mul_le_mul_left ?_ (one_pos.trans_le K1))
           (Nat.cast_nonneg _)
@@ -313,13 +313,13 @@ theorem transfer_bound_step : transferBoundStep := by
     controlled_approx_of_same_point i q m m0 (by linarith [Finset.single_le_sum (fun i _ => (hBounds19 i).1 q)
                                                    (Finset.mem_univ i)])⟩⟩
   have m1 : (1 : ℝ) ≤ m := by exact_mod_cast m0
-  have cross : (A.bracket2 q).b ((m : ℝ≥0) • y') ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) - pairing2 ((m : ℝ≥0) • y).center2
-      ((m : ℝ≥0) • y').center2 ≤ _ :=
+  have cross : (A.bracket2 q).b ((m : ℝ≥0) • y') ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) - pairing2 ((m : ℝ≥0) • y).centerByFirstMoment
+      ((m : ℝ≥0) • y').centerByFirstMoment ≤ _ :=
     L.S.additionLawsExistIff.twist.cross q y y' L.ρ (L.U ^ 6) m obj.1 obj'.1 obj.2.1 obj'.2.1 hUSixPos
-  rw [← Filtration2.translate_zero ((m : ℝ≥0) • y'), (A.bracket2 q).busemann_smul_shift, Filtration2.translate_zero, Filtration2.truncation_smul,
-      Filtration2.truncation_smul, inner_smul_smul, mul_assoc,
+  rw [← Filtration2.translate_zero ((m : ℝ≥0) • y'), (A.bracket2 q).busemann_smul_shift, Filtration2.translate_zero, Filtration2.centerByFirstMoment_smul,
+      Filtration2.centerByFirstMoment_smul, inner_smul_smul, mul_assoc,
     ← mul_sub, NNReal.coe_natCast, mul_div_assoc] at cross
-  have bound : norm2 y'.center2 ^ 2 / (2 * (L.U ^ 6 : ℕ)) ≤ (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 / 2 := by
+  have bound : norm2 y'.centerByFirstMoment ^ 2 / (2 * (L.U ^ 6 : ℕ)) ≤ (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 / 2 := by
     rw [div_div, Nat.cast_pow, div_le_div_iff₀ (by positivity) (by positivity)]
     have a := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (normOf_nonneg _) norm 2)
         (show 0 ≤ (L.U : ℝ) ^ 3 * 2 by positivity)
@@ -341,17 +341,17 @@ section
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
 namespace IntegralRepresentation
 
 theorem dist_nu_nat_smul_le {A : LocalExpansionData} (q : Nat.Primes) (m : ℕ) (x y : A.M.F) :
-    dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • x)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ≤ m * dist x y := by
-  refine ((A.bracket2 q).center_properties _ _).1.trans ?_
-  rw [Filtration2.truncation_smul, Filtration2.truncation_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
-  exact mul_le_mul_of_nonneg_left (Filtration2.dist_truncation_le (A.bracket2 q).mass_eq_one x y) (Nat.cast_nonneg m)
+    dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • x)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ≤ m * dist x y := by
+  refine ((A.bracket2 q).centeredLift_bounds _ _).1.trans ?_
+  rw [Filtration2.centerByFirstMoment_smul, Filtration2.centerByFirstMoment_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
+  exact mul_le_mul_of_nonneg_left (Filtration2.dist_centerByFirstMoment_le (A.bracket2 q).mass_eq_one x y) (Nat.cast_nonneg m)
 
 theorem dist_inv_smul_eq {A : LocalExpansionData} {k : ℕ} (hk : k ≠ 0) (x z : A.M.F) :
     dist x ((k : ℝ≥0)⁻¹ • z) = (k : ℝ)⁻¹ * dist ((k : ℝ≥0) • x) z := by
@@ -402,7 +402,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
   have hM := hSlopeInput K.S
   have hStageSigma := (hStageInput K).1 σ
   have hReduced := (hStageReduction K hK).2 Z z hc hcard
-  have hL := hFirstConseq K hK Z (K.importedIteratedJumpAckermannBound σ)
+  have hL := hFirstConseq K hK Z (K.indexedBlockRow σ)
   have hloc : ∀ l, Loc (Z l) := hc.1
   obtain ⟨-, -, -, -, -, -, hLogBound, -, -⟩ := hLogHouseBounds (F := A.F) 0 0
   have hKOne2 : 1 ≤ K.k := le_trans (hK.one_le_Q_pow 122) hK.nodes.1
@@ -438,7 +438,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
       _ = Real.exp (z γ + 2 * K.hXAux) := by rw [← Real.exp_add]; ring_nf
       _ ≤ Real.exp (z α) := Real.exp_le_exp.2 hGapLe
   choose g hg using fun v => hReduced.2.1 α γ (N v) hNonzero (hNExpBound v)
-  obtain ⟨C, hCSpec, hCBound⟩ := hIntermediateStep K hK Z (K.importedIteratedJumpAckermannBound σ) (K.importedIteratedJumpAckermannBound σ) α γ a y N g
+  obtain ⟨C, hCSpec, hCBound⟩ := hIntermediateStep K hK Z (K.indexedBlockRow σ) (K.indexedBlockRow σ) α γ a y N g
     (fun v => hSumEstimate4 (addCoordinateMultiple α γ (N v))) hloc hNonzero hIL hNInj hNAbsLe hNodes2 hrp hStageSigma.frame
     fun v => ⟨le_trans (hg v) hπ, hStageSigma.add α γ (N v) hNonzero hAddBound8⟩
   obtain ⟨G, hGSpec, hGBound⟩ := K.S.additionLawsExistIff.saturated_of_lift_base.step C hTwoLeK hNNeg
@@ -482,7 +482,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
     exact Real.exp_le_exp.2 (by linarith)
   obtain ⟨g', hg'⟩ := hReduced.2.1 α γ (((P.1 : ℕ) : ℤ) ^ m) hNonzero hPowExpBound
   refine ⟨g', hg', ?_⟩
-  have hy : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * K.invLogPow 60) 100 1 :=
+  have hy : K.WittRepresentable Z (K.indexedBlockRow σ) ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * K.invLogPow 60) 100 1 :=
     hL.hCardBound4 a y (K.invLogPow 60) 100 hNodes2 hrp
   have hsN : ∀ u : ℤ, 0 ≤ u → ∀ v, (u : A.CoordPolynomial) ≠ (N v : A.CoordPolynomial) := fun u hu v h => by
     have := Int.cast_injective h
@@ -493,7 +493,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
     linarith [hK.j_pos]
   have h0 := hCBound 0 hZeroHeight (by simpa using hsN 0 le_rfl)
   have hTrivialEq :
-      addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => (0 : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound σ) = K.importedIteratedJumpAckermannBound σ := by
+      addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => (0 : A.CoordPolynomial)) (K.indexedBlockRow σ) = K.indexedBlockRow σ := by
     funext β l
     simp [addRowsWithCoefficients]
   rw [hTrivialEq] at h0
@@ -517,8 +517,8 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
     have := d1.1
     rw [d1.2.2.2.2, sub_zero, hcomm] at this
     exact (le_abs_self _).trans this
-  have hActionComm : g' • (A.bracket2 P.1).nu2 ((m : ℝ≥0) • y) = (A.bracket2 P.1).nu2 ((m : ℝ≥0) • (g' • y)) := by
-    rw [← (A.placeData_actOn P.1 g' ((m : ℝ≥0) • y) 0 ImportedChain.o).1]
+  have hActionComm : g' • (A.bracket2 P.1).centeredLift ((m : ℝ≥0) • y) = (A.bracket2 P.1).centeredLift ((m : ℝ≥0) • (g' • y)) := by
+    rw [← (A.placeData_actOn P.1 g' ((m : ℝ≥0) • y) 0 IntegrableChain.o).1]
     exact congrArg _ (A.toEquivariantModel.actOn_smul g' _ y)
   have hGPBound := (hGBound P.1 m).trans (combined_span_mono hK m hP)
   have hcast : (((((P.1 : ℕ) : ℤ) ^ m : ℤ)) : A.CoordPolynomial) = ((P.1 : ℕ) : A.CoordPolynomial) ^ m := by push_cast; rfl
@@ -532,8 +532,8 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
   have hMInvLogNonneg : 0 ≤ (m : ℝ) * K.invLogPow 60 := mul_nonneg (Nat.cast_nonneg m) (hK.errorBound_pos 60).le
   rw [hActionComm]
   calc _ ≤ _ := dist_triangle4 _
-        ((A.bracket2 P.1).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • C.eval2 (((P.1 : ℕ) : A.CoordPolynomial) ^ m)))
-        ((A.bracket2 P.1).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • C.eval2 0)) _
+        ((A.bracket2 P.1).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • C.eval2 (((P.1 : ℕ) : A.CoordPolynomial) ^ m)))
+        ((A.bracket2 P.1).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • C.eval2 0)) _
     _ ≤ m * (4 * K.invLogPow 60) + m * K.invLogPow 60 + m * (4 * K.invLogPow 60) := add_le_add (add_le_add e1 hGPBound) hMulBound
     _ ≤ m * K.invLogPow 59 := by linarith
 

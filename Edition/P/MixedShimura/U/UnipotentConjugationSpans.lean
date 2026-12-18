@@ -11,7 +11,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -74,7 +74,7 @@ theorem exists_idempotent_cut_subalgebra (l1 : coefficientNorm2) (locUnif : Loca
     (haStep : ∀ x ∈ S, x ∈ (Siegel2.partner a).normalizer) (hSignSq : ∀ x ∈ S, x ∈ (Siegel2.partner s).normalizer) (hWitnessMem3 : hcLe2 s ∈ project2 (Siegel2.partner a))
     (ha : Siegel2.IsAdmissibleExtension 𝔥 a) (hn : 𝔥 ≤ (Siegel2.partner a).normalizer) : ∃ (ε : MatrixFamily g ℚ) (𝔨 : Lie g), IsSupportProjection 𝒰 ε ∧ 𝒰 ≤ 𝔥 ∧ 𝒰 ≤ 𝔨 ∧
       (∀ A ∈ 𝔥, A * ε = ε * A) ∧ (∀ φ : MatrixFamily g ℚ, (∀ A ∈ 𝔥, A * φ = φ * A) → φ * ε = ε * φ) ∧
-      𝔨.toSubmodule = 𝔥.toSubmodule.map (leftMulLinearMap ε) ∧ IsSymplecticLieSubalgebra 𝔨 ∧ cast2 ℝ ε * hcLe2 s ∈ project2 𝔨 ∧ Siegel2.scheme_bound_of_auxiliary_inputs 𝔨 s ⊆ Siegel2.scheme_bound_of_auxiliary_inputs (Siegel2.partner s) s := by
+      𝔨.toSubmodule = 𝔥.toSubmodule.map (leftMulLinearMap ε) ∧ IsSymplecticLieSubalgebra 𝔨 ∧ cast2 ℝ ε * hcLe2 s ∈ project2 𝔨 ∧ Siegel2.lieLocus 𝔨 s ⊆ Siegel2.lieLocus (Siegel2.partner s) s := by
   obtain ⟨ε, E⟩ := exists_support_projection l1 hCompatA3
   have hSMemU : ∀ x ∈ S, x ∈ 𝒰 := fun x hx => hS.ge (Submodule.subset_span hx)
   have hUMinimal : ∀ 𝔩 : Lie g, (∀ x ∈ S, x ∈ 𝔩) → 𝒰 ≤ 𝔩 := fun 𝔩 h x hx =>

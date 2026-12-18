@@ -49,7 +49,7 @@ private theorem neg_point_reducing_to_origin {W : WeierstrassCurve ℤ_[p]}
 
 open Classical in
 theorem index_bound_of_point_cover : CoverIndexBoundImplication := by
-  intro hErrorCard hGSize hHeightBound p _ W m hW ⟨S, T, hS, hT, hcov, hlen⟩
+  intro hErrorCard hSingCoordSmall hHeightBound p _ W m hW ⟨S, T, hS, hT, hcov, hlen⟩
   have hsub : importedNonsingularPoints W ⊆ AddSubgroup.closure (importedNonsingularPoints W) :=
     AddSubgroup.subset_closure
   have hr (k : ℕ) : (0 : ℝ) < (p : ℝ) ^ (-(k : ℤ)) :=
@@ -89,7 +89,7 @@ theorem index_bound_of_point_cover : CoverIndexBoundImplication := by
     obtain _ | ⟨x, y, h⟩ := g
     · exact absurd (zero_mem_nonsingular_points W) hg
     rw [some_mem_iff_not_singular_reduction, not_not] at hg
-    obtain ⟨hx, hy⟩ := hGSize p W x y hW h.1 hg
+    obtain ⟨hx, hy⟩ := hSingCoordSmall p W x y hW h.1 hg
     obtain ⟨x, rfl⟩ : ∃ x' : ℤ_[p], (x' : ℚ_[p]) = x := ⟨⟨x, hx.le⟩, rfl⟩
     obtain ⟨y, rfl⟩ : ∃ y' : ℤ_[p], (y' : ℚ_[p]) = y := ⟨⟨y, hy.le⟩, rfl⟩
     have hc : IsPointReducingToOrigin W x y :=

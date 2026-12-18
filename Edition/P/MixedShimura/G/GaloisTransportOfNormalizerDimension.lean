@@ -10,7 +10,7 @@ import P.MixedShimura.F.FrameEstimatesAndTorsionCompatibility
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (beta2 depth4)
 open ThetaMatrixArithmetic (IntLatticeEnd queryKey)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -76,7 +76,7 @@ theorem finrank_le_of_maps_steps {G : ℕ} {u u' : ℕ → MatrixFamily G ℤ} {
   have h1 := congr_iff_reduce_eq.1 (h 2 two_pos)
   rw [map_mul, map_one] at h1
   have h2 := mul_eq_one_comm.1 h1
-  rw [← Nat.pow_le_pow_iff_right one_lt_two, ← hErrorNonneg2.T.card_reduction_eq_pow two_pos, ← hErrorNonneg2.T.card_reduction_eq_pow two_pos]
+  rw [← Nat.pow_le_pow_iff_right one_lt_two, ← ThetaAndLieBounds.T.card_reduction_eq_pow two_pos, ← ThetaAndLieBounds.T.card_reduction_eq_pow two_pos]
   exact Nat.card_le_card_of_injective (fun x => ⟨gatherAt 2 (u 2) * x * gatherAt 2 (u' 2), by
       obtain ⟨_, ⟨A, hA⟩, rfl⟩ := x
       obtain ⟨B, hB, e⟩ := hc 2 two_pos A hA
@@ -105,8 +105,8 @@ theorem smul_conj_eq_add {R : Type} [Ring R] {U V A B B' ψ : R} {m : ℤ} (hUV3
 theorem transport_symplectic_mod {σ} {T T' : CoordinateFamily (g + r)} {u} (mk : GaloisThetaTransport2 σ T T' u) {L : ℕ} (h : 0 < L) {V A : MatrixFamily (g + r) ℤ}
     (hVU3 : gatherAt L V * gatherAt L (u L) = 1) (sp : IsInfinitesimallySymplectic (intToRat A)) : ∃ k : ℤ, (k • gatherAt L V)ᵀ * J _ _ = J _ _ * gatherAt L (u L) ∧
       gatherAt L ((u L * A * V)ᵀ * J _ ℤ + J _ ℤ * (u L * A * V)) = gatherAt L 0 := by
-  have le_span_of_integral_closure : Aᵀ * J _ ℤ + J _ ℤ * A = 0 := hErrorNonneg2.T.intToRat_injective (by
-    rw [hErrorNonneg2.T.intToRat_add, hErrorNonneg2.T.rat_matrix_mul, hErrorNonneg2.T.rat_matrix_mul, hErrorNonneg2.T.intToRat_J]
+  have le_span_of_integral_closure : Aᵀ * J _ ℤ + J _ ℤ * A = 0 := ThetaAndLieBounds.T.intToRat_injective (by
+    rw [ThetaAndLieBounds.T.intToRat_add, ThetaAndLieBounds.T.rat_matrix_mul, ThetaAndLieBounds.T.rat_matrix_mul, ThetaAndLieBounds.T.intToRat_J]
     exact sp.trans (map_zero ThetaMatrixArithmetic.intMatrixToRatHom).symm)
   obtain ⟨k, -, hk⟩ := mk.mul L h
   have j : gatherAt L (J (Fin (g + r)) ℤ) = J _ _ := Matrix.map_J _ _
@@ -124,8 +124,8 @@ theorem transport_upperBlock_mod {σ} {T T' : CoordinateFamily (g + r)} {u} (mk 
   have lo := (low_eigen_iff_kernelApprox s1 k).2 fun j i => (congrArg (k • ·) (r' j i)).trans (by split_ifs <;> simp)
   refine ⟨(base_block_mul lo r').symm.trans ((congrArg castBlock (mul_eq_one_comm.1 hVU3)).trans
     (submatrix_one _ ((Fin.castAdd_injective _ _).sumMap (Fin.castAdd_injective _ _)))), ?_⟩
-  rw [← map_mul, mul_assoc, show castBlock A * castBlock V = castBlock (A * V) from hErrorNonneg2.T.intToRat_injective ((hErrorNonneg2.T.rat_matrix_mul _ _).trans
-    ((congrArg castBlock (hErrorNonneg2.T.rat_matrix_mul _ _)).trans (base_block_mul hc (hV.map (Int.castRingHom ℚ)))).symm)]
+  rw [← map_mul, mul_assoc, show castBlock A * castBlock V = castBlock (A * V) from ThetaAndLieBounds.T.intToRat_injective ((ThetaAndLieBounds.T.rat_matrix_mul _ _).trans
+    ((congrArg castBlock (ThetaAndLieBounds.T.rat_matrix_mul _ _)).trans (base_block_mul hc (hV.map (Int.castRingHom ℚ)))).symm)]
   exact (congrArg castBlock (map_mul (gatherAt L) _ _)).trans (base_block_mul lo ((hA.mul hV).map (Int.castRingHom (ZMod L))))
 
 theorem exists_scaled_conj_mem (f : Frame) {σ} {τ τ' : CoordinateFamily g} {u} (mk : GaloisCompatibleData σ τ τ' u) {𝔩 liePrime} (hl : IsOptimalLieSubalgebra 𝔩 τ) (hl' : IsOptimalLieSubalgebra liePrime τ')
@@ -134,10 +134,10 @@ theorem exists_scaled_conj_mem (f : Frame) {σ} {τ τ' : CoordinateFamily g} {u
   obtain ⟨b, hb, en⟩ := h
   obtain ⟨m, B, m0, hB⟩ := ThetaMatrixArithmetic.exists_integral_matrix_multiple b
   obtain ⟨𝔨, t, htProp, -, -, le, -⟩ := (f.hScaleBound20 g σ _ _ _ mk).2 𝔩 hl.1
-  have kl := ((f.lift_spec4 g 𝔨 _).2 t).2.2 liePrime _ hl'.1.1 (hl'.2.2 ▸ fun x hx => ⟨hx.1, hErrorNonneg2.T.lie_image_span_mono (le hl.2.1) hx.2⟩)
+  have kl := ((f.lift_spec4 g 𝔨 _).2 t).2.2 liePrime _ hl'.1.1 (hl'.2.2 ▸ fun x hx => ⟨hx.1, ThetaAndLieBounds.T.lie_image_span_mono (le hl.2.1) hx.2⟩)
   obtain ⟨⟨w, -, hwProp⟩, a3⟩ := f.orbit_spec g σ _ _ _ mk
   obtain ⟨φ, hPhiFst, hPhiSnd⟩ := a3 (intToRat ((m : ℤ) • a - B)) (by
-    rw [hErrorNonneg2.T.intToRat_sub, hErrorNonneg2.T.intToRat_smul, show intToRat B = _ from hB.symm, Int.cast_natCast, ← smul_sub, hErrorNonneg2.T.toR_smul,
+    rw [ThetaAndLieBounds.T.intToRat_sub, ThetaAndLieBounds.T.intToRat_smul, show intToRat B = _ from hB.symm, Int.cast_natCast, ← smul_sub, ThetaAndLieBounds.T.toR_smul,
       mul_smul_comm, smul_mul_assoc]
     exact congrArg _ (neg_injective ((neg_mul _ _).symm.trans (en.trans (mul_neg _ _)))))
   obtain ⟨ψ, rfl, hψ⟩ := exists_integral_conjugate_of_congruences mk.action_entry_compatible hwProp hPhiFst
@@ -166,7 +166,7 @@ theorem maps_steps_normalizer (x : Ext) {σ} {T T' : CoordinateFamily (g + r)} {
       LinearMap.mulLeft ℚ (J _ ℚ)) ⊥ 1 one_pos fun L hLie2 => exists_decomp_of_reduce_eq (map_zero ThetaMatrixArithmetic.intMatrixToRatHom)
         (transport_symplectic_mod mk hLie2 (hInverse5 L hLie2) p.1).choose_spec.2 (by
           clear * -
-          rw [ThetaMatrixArithmetic.intMatrixToRat_add, ThetaMatrixArithmetic.intMatrixToRat_mul _ (J _ ℤ), ThetaMatrixArithmetic.intMatrixToRat_mul (J _ ℤ), show queryKey (J _ ℤ) = _ from hErrorNonneg2.T.intToRat_J, Nat.cast_one, one_smul]
+          rw [ThetaMatrixArithmetic.intMatrixToRat_add, ThetaMatrixArithmetic.intMatrixToRat_mul _ (J _ ℤ), ThetaMatrixArithmetic.intMatrixToRat_mul (J _ ℤ), show queryKey (J _ ℤ) = _ from ThetaAndLieBounds.T.intToRat_J, Nat.cast_one, one_smul]
           rfl)
     refine (mem_normalizer_iff_conditions x mk.tgt hyPolar hl' y).2 ⟨hyProp, ?_⟩ (fun Y hY => ?_) ?_
     · obtain ⟨c, hc⟩ := H _ LinearMap.id (kernelApproxSubmodule g r) 1 one_pos fun L hLie2 => exists_decomp_of_reduce_eq (L := L) (W := kernelApproxSubmodule g r)
@@ -180,13 +180,13 @@ theorem maps_steps_normalizer (x : Ext) {σ} {T T' : CoordinateFamily (g + r)} {
       obtain ⟨Y₀, h0, c0⟩ := (x.is_galois_of_algebraic_alg_closed.2.2 g r _ _ _ _ 𝔲 mk' hyPolar).2 L hLie2 Z (Set.mem_of_eq_of_mem hZProp.symm
         ⟨(specialHull 𝔲 T').smul_mem _ hY.1, Submodule.smul_mem _ (m : ℚ) hY.2⟩)
       obtain ⟨W, h1, c1⟩ := (x.is_galois_of_algebraic_alg_closed.2.2 g r _ _ _ _ 𝔲 mk hyPolar).2 L hLie2 (A * Y₀ - Y₀ * A) (by
-        rw [hErrorNonneg2.T.intToRat_sub, hErrorNonneg2.T.rat_matrix_mul, hErrorNonneg2.T.rat_matrix_mul]; exact co _ h0)
+        rw [ThetaAndLieBounds.T.intToRat_sub, ThetaAndLieBounds.T.rat_matrix_mul, ThetaAndLieBounds.T.rat_matrix_mul]; exact co _ h0)
       refine exists_decomp_of_reduce_eq (x := u L * A * u' L * Z - Z * (u L * A * u' L)) h1.1 ?_ ?_
       · simp only [congr_iff_reduce_eq, map_mul, map_sub] at c0 c1 ⊢
         exact conj_commutator_eq (hInverse5 L hLie2) (mul_eq_one_comm.1 (hInverse5 L hLie2)) c0 c1
       · clear * - hZProp
         change _ = intToRat _
-        rw [hErrorNonneg2.T.intToRat_sub, hErrorNonneg2.T.rat_matrix_mul _ Z, hErrorNonneg2.T.rat_matrix_mul Z, show intToRat Z = _ from hZProp.symm, mul_smul_comm, smul_mul_assoc,
+        rw [ThetaAndLieBounds.T.intToRat_sub, ThetaAndLieBounds.T.rat_matrix_mul _ Z, ThetaAndLieBounds.T.rat_matrix_mul Z, show intToRat Z = _ from hZProp.symm, mul_smul_comm, smul_mul_assoc,
           ← smul_sub]
         rfl
     · obtain ⟨m, m0, h⟩ := exists_scaled_conj_mem x.fr mk.pure hl hl' (a := castBlock A) en
@@ -194,7 +194,7 @@ theorem maps_steps_normalizer (x : Ext) {σ} {T T' : CoordinateFamily (g + r)} {
         (liePrime.toSubmodule ⊔ centralizerSubmodule2 (tau2 T')) m m0 fun L hLie2 => (h L hLie2).elim fun y h =>
           have q := transport_upperBlock_mod mk hLie2 (hInverse5 L hLie2) (transport_kernelApprox_one mk' L) p row
           exists_decomp_of_reduce_eq (x := (m : ℤ) • castBlock (u L * A * u' L)) h.1 ((map_zsmul _ _ _).trans ((congrArg _ q.2).trans (h.2 _ q.1)))
-            (hErrorNonneg2.T.intToRat_smul m _).symm)
+            (ThetaAndLieBounds.T.intToRat_smul m _).symm)
       exact ⟨b', hb', Set.mem_of_eq_of_mem (sub_eq_iff_eq_add'.2 e.symm) ((mem_commutant_iff_commute x.fr mk.pure.tgt a).2 ha)⟩
   obtain ⟨y, hy, c1⟩ := H N hN
   refine ⟨y, hy, congr_iff_reduce_eq.2 ?_⟩

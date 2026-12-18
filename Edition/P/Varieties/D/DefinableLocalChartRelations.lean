@@ -19,7 +19,7 @@ structure LocalChartData (Γ : EncodedContext) (J : Γ.α → Type) [∀ a, NatC
   hDataZ : IsSizeBounded2 Γ Z
   he : bigN Γ e
 def BoundedPowerCertificate {N c : ℕ} {J : Type} [Fintype J] (Z : Set ℂ) (e : ℕ) (G : J → Poly2 N ℂ) (l : Fin N) (h : (Fin c → J) × (Fin c → Fin N) → Poly2 N ℂ) : Prop :=
-  (∀ u, HasBoundedDegreeCoeffsIn Z e (h u) ∧ ∀ j, HasBoundedIdealRepresentation Z e (G ∘ u.1) (h u * G j)) ∧ ∃ k ≤ e, HasBoundedIdealRepresentation Z e G (X l ^ k - ∑ u, h u * exists_eval_det_ne_zero_of_indep G u.1 u.2)
+  (∀ u, HasBoundedDegreeCoeffsIn Z e (h u) ∧ ∀ j, HasBoundedIdealRepresentation Z e (G ∘ u.1) (h u * G j)) ∧ ∃ k ≤ e, HasBoundedIdealRepresentation Z e G (X l ^ k - ∑ u, h u * jacobianMinor G u.1 u.2)
 
 variable {Γ Δ : EncodedContext} {σ : Δ.α → Γ.α} {J : Γ.α → Type} [∀ a, NatCoded (J a)] [∀ a, Fintype (J a)] {N e c n u b e' : Γ.α → ℕ} {G : ∀ a, J a → Poly2 (N a) ℂ} {Z : Γ.α → Set ℂ}
   {f : ∀ a, Poly2 (N a) ℂ} {l : ∀ a, Fin (N a)} (K : GaloisBasis) (P : PolynomialClosureLaws) (M : CoefficientLaws) (D : LocalChartData Γ J N G Z e)
@@ -68,8 +68,8 @@ theorem localChart_definable_of_family (hc : bigN Γ c) (hl : Datum2 Γ l) {h : 
       have a := isFormula_and2 K hAnalytic50 hFormula10
       exact a
   have sg : HasScaledHomogeneousFamily Γ fun a => withJacobianMinors (c a) (G a) := (P.2 Γ J D.t N G D.hN D.hG).2 c hc
-  have A : HasScaledHomogeneousFamily Γ fun a (v : (Fin (c a) → J a) × (Fin (c a) → Fin (N a))) => h a v * exists_eval_det_ne_zero_of_indep (G a) v.1 v.2 :=
-    hasScaledFamily_of_pointwise K (G := fun a (v : (Fin (c a) → J a) × (Fin (c a) → Fin (N a))) => h a v * exists_eval_det_ne_zero_of_indep (G a) v.1 v.2) fun Δ σ μ v hWitness => by
+  have A : HasScaledHomogeneousFamily Γ fun a (v : (Fin (c a) → J a) × (Fin (c a) → Fin (N a))) => h a v * jacobianMinor (G a) v.1 v.2 :=
+    hasScaledFamily_of_pointwise K (G := fun a (v : (Fin (c a) → J a) × (Fin (c a) → Fin (N a))) => h a v * jacobianMinor (G a) v.1 v.2) fun Δ σ μ v hWitness => by
       have t₂ := is_index_comp K μ t
       have h₁ := hasExpansion_apply_of_family K μ hh hWitness
       have i := index_inr_definable K (J' := fun z => J (σ z)) hWitness
@@ -77,7 +77,7 @@ theorem localChart_definable_of_family (hc : bigN Γ c) (hl : Datum2 Γ l) {h : 
       have a := poly_mul P t₂ h₁ s
       exact a
   have s := poly_sum P t y A
-  have a2 := power_membership_definable K P M D hl (Φ := fun a q => q - ∑ v, h a v * exists_eval_det_ne_zero_of_indep (G a) v.1 v.2) fun Δ σ μ q hq => by
+  have a2 := power_membership_definable K P M D hl (Φ := fun a q => q - ∑ v, h a v * jacobianMinor (G a) v.1 v.2) fun Δ σ μ q hq => by
     have t₂ := is_index_comp K μ t
     have s₂ := is_polynomial_comp K μ s
     have a := poly_sub P t₂ hq s₂

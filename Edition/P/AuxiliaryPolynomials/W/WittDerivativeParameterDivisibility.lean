@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a parameter-preserving substitution using truncated Witt vectors to transfer
-divisibility from polynomial evaluations to suitably scaled derivative evaluations.
+Proves derivativeDivisibility in characteristic p by factoring Teichmüller
+powers via Verschiebung modulo truncate (m + 1) and applying ev_add_taylor.
 -/
 
 import P.AuxiliaryPolynomials.W.WittEvaluationWeightFiltration
@@ -56,7 +56,7 @@ private theorem truncate_map_eq_of_truncate_eq {S' : Type} [CommRing S'] (f : S 
 
 end Witt
 
-section InfiniteDepthScaling
+section TeichmullerScaling
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {S : Type} [CommRing S] [Algebra K S]
 
 private theorem eval_teichmuller_scaled_monomial {ι : Type} {dep : ι → ℕ} (a : S) (J : WittMultiIndex dep) :
@@ -77,7 +77,7 @@ private theorem arithmetic_action_mul_scalar {n : ℕ} (B : Matrix (Fin n) (Fin 
     WittAuxiliary.act2 B (fun i => t * z i) = fun i => t * WittAuxiliary.act2 B z i :=
   Matrix.mulVec_smul _ t z
 
-end InfiniteDepthScaling
+end TeichmullerScaling
 
 section Subst
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {m : ℕ}

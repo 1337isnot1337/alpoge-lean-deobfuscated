@@ -31,7 +31,7 @@ theorem isOpen_thetaChar_shift_ne_zero (h : CellAssignment Ω) (a : V n) : IsOpe
 theorem dense_thetaChar_shift_ne_zero (h : CellAssignment Ω) (a : V n) : Dense {x | thetaChar Ω (a + x) ≠ 0} :=
   (dense_ne_zero_of_thetaType h h.holomorphic h.thetaChar_ne_zero).preimage (Homeomorph.addLeft a).isOpenMap
 
-theorem CellAssignment.thetaTorsion_ne_zero (h : CellAssignment Ω) (hm : Even m) (h0 : m ≠ 0) (a : V n) : mul_vec_eq_of_cm_fixed_torsion m Ω a ≠ 0 := by
+theorem CellAssignment.thetaTorsion_ne_zero (h : CellAssignment Ω) (hm : Even m) (h0 : m ≠ 0) (a : V n) : scaledTranslatedThetaChar m Ω a ≠ 0 := by
   intro hArg
   set y := (m / 2 : ℝ) • a with hy
   obtain ⟨u, u1, huMem14⟩ := ((dense_thetaChar_shift_ne_zero h y).inter_of_isOpen_left (dense_thetaChar_shift_ne_zero h (-y))
@@ -112,7 +112,7 @@ theorem translateTheta_quartic_product (a : V n) {x y z w : V n} (hs : x + y + z
   simp only [translateWitt, add_comm _ a]
   linear_combination (thetaChar Ω (a + x) * thetaChar Ω (a + y) * thetaChar Ω (a + z) * thetaChar Ω (a + w)) * e
 
-theorem CellAssignment.exists_lattice_of_levelTwo_proportional (h : CellAssignment Ω) {a a' : V n} {c : ℂ} (k : mul_vec_eq_of_cm_fixed_torsion 2 Ω a = c • mul_vec_eq_of_cm_fixed_torsion 2 Ω a') :
+theorem CellAssignment.exists_lattice_of_levelTwo_proportional (h : CellAssignment Ω) {a a' : V n} {c : ℂ} (k : scaledTranslatedThetaChar 2 Ω a = c • scaledTranslatedThetaChar 2 Ω a') :
     ∃ l, a = a' + localShiftPoint l := by
   classical
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat

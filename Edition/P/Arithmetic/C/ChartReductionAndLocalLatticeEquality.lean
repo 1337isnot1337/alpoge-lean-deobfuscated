@@ -70,7 +70,7 @@ theorem chart_reduction_of_separating_plane_chart (c : s.σ.Γ) {e' : Fin (gridD
   have hWMemReduction : ∀ i, algebraMap X.K X.L (w i) ∈ (X.place l hl).reduction.W := fun i => by
     rw [hWImageEq]; exact (FrobeniusPointReduction.reduce_eval_linear_form hQuotMem _).1
   have hsL : ∀ i, algebraMap X.K X.L (w i) ∈
-      combinedStageValue (((4 : ℕ) : ℤ) • differentialDivisor X.closure2 (algebraMap X.K X.L (X.place l hl).coord)) := fun i => by
+      riemannRochSpace (((4 : ℕ) : ℤ) • differentialDivisor X.closure2 (algebraMap X.K X.L (X.place l hl).coord)) := fun i => by
     have h := (FrobeniusPointReduction.div_deriv_pow_mem_sections_iff (k := X.closure2) (L := X.L) hx
       (FrobeniusPointReduction.IsSeparatingReduction.transcendental_of_map X.F hz) (n := 4)).2 (hCombMem i)
     exact h
@@ -95,9 +95,9 @@ theorem chart_reduction_of_separating_plane_chart (c : s.σ.Γ) {e' : Fin (gridD
     rw [← hx1, map_div₀]; rfl
   have hyL : chartY (fun i => algebraMap X.K X.L (w i)) = algebraMap X.K X.L (C.chartY3 c) := by
     rw [← hy1, map_div₀]; rfl
-  have hPlaneHeight := hG₀.importedPlaneHeightTheorem
+  have hPlaneHeight := hG₀.isPlaneModel
   rw [hxL, hyL] at hPlaneHeight
-  have hCurveHeight := (show IsSeparatingPlaneChart _ _ _ from C.localCharts c).importedPlaneHeightTheorem
+  have hCurveHeight := (show IsSeparatingPlaneChart _ _ _ from C.localCharts c).isPlaneModel
   rw [show chartX (fun i => algebraMap X.K X.L (evalLinearTriple e (la c) i)) = algebraMap X.K X.L (C.chartX3 c) from
       (map_div₀ _ _ _).symm,
     show chartY (fun i => algebraMap X.K X.L (evalLinearTriple e (la c) i)) = algebraMap X.K X.L (C.chartY3 c) from

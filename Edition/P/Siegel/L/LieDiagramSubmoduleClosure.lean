@@ -14,7 +14,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem toR_mul4 (A B : MatrixFamily g ℚ) : toR (A * B) = toR A * toR B := Matrix.map_mul (f := Rat.castHom ℝ)
 theorem trace_form_nondegenerate (h5 : SpecialLieStructure) {𝔩 : Lie g} {x : CoordinateFamily g} (n : TorsionMatrixCompatibility 𝔩 x) {C : MatrixFamily g ℚ} (hC : C ∈ 𝔩)
@@ -36,15 +36,15 @@ theorem trace_form_nondegenerate (h5 : SpecialLieStructure) {𝔩 : Lie g} {x : 
 def constraintSet (𝔩 : Lie g) : Set ((MatrixFamily g ℚ →ₗ[ℚ] MatrixFamily g ℚ) × Submodule ℚ (MatrixFamily g ℚ)) :=
   {p | p = (symplecticMap g, ⊥) ∨ ∃ Y : MatrixFamily g ℤ, IsInfinitesimallySymplectic Y ∧ (intToRat Y ∈ 𝔩 ∧ p = (monoElt (intToRat Y), 𝔩.toSubmodule) ∨
     (∀ A ∈ 𝔩, intToRat Y * A = A * intToRat Y) ∧ p = (monoElt (intToRat Y), ⊥))}
-def o153732 (𝔩 : Lie g) : Submodule ℚ (MatrixFamily g ℚ) := ⨅ p ∈ constraintSet 𝔩, p.2.comap p.1
-theorem mem_iff_forall_constraint {𝔩 : Lie g} {A : MatrixFamily g ℚ} : A ∈ o153732 𝔩 ↔ ∀ p ∈ constraintSet 𝔩, p.1 A ∈ p.2 := by
-  simp [o153732, Submodule.mem_iInf]
+def lieConstraintSubmodule (𝔩 : Lie g) : Submodule ℚ (MatrixFamily g ℚ) := ⨅ p ∈ constraintSet 𝔩, p.2.comap p.1
+theorem mem_iff_forall_constraint {𝔩 : Lie g} {A : MatrixFamily g ℚ} : A ∈ lieConstraintSubmodule 𝔩 ↔ ∀ p ∈ constraintSet 𝔩, p.1 A ∈ p.2 := by
+  simp [lieConstraintSubmodule, Submodule.mem_iInf]
 theorem hScale12 {U : Submodule ℚ (MatrixFamily g ℚ)} {D : ℕ} (hD : 0 < D) {A : MatrixFamily g ℚ} (h : (D : ℚ) • A ∈ U) : A ∈ U :=
   (U.smul_mem_iff (Nat.cast_ne_zero.2 hD.ne')).1 h
 
-theorem commutator_mem_of_mem_diagram (h5 : SpecialLieStructure) {𝔩 : Lie g} {x : CoordinateFamily g} (n : TorsionMatrixCompatibility 𝔩 x) {A B : MatrixFamily g ℚ} (hA : A ∈ o153732 𝔩) (hB : B ∈ o153732 𝔩) :
+theorem commutator_mem_of_mem_diagram (h5 : SpecialLieStructure) {𝔩 : Lie g} {x : CoordinateFamily g} (n : TorsionMatrixCompatibility 𝔩 x) {A B : MatrixFamily g ℚ} (hA : A ∈ lieConstraintSubmodule 𝔩) (hB : B ∈ lieConstraintSubmodule 𝔩) :
     A * B - B * A ∈ 𝔩 := by
-  have norm : ∀ C ∈ o153732 𝔩, ∀ Y ∈ 𝔩, C * Y - Y * C ∈ 𝔩 := fun C hC Y hY => by
+  have norm : ∀ C ∈ lieConstraintSubmodule 𝔩, ∀ Y ∈ 𝔩, C * Y - Y * C ∈ 𝔩 := fun C hC Y hY => by
     obtain ⟨D, hD, Y', e⟩ := exists_clear_denominators11 Y
     have m : intToRat Y' ∈ 𝔩 := e ▸ 𝔩.smul_mem _ hY
     have := mem_iff_forall_constraint.1 hC _ (Or.inr ⟨Y', isInfSymplectic_cast_iff.1 (n.2.1 _ m), Or.inl ⟨m, rfl⟩⟩)
@@ -53,7 +53,7 @@ theorem commutator_mem_of_mem_diagram (h5 : SpecialLieStructure) {𝔩 : Lie g} 
   obtain ⟨N, hN, den⟩ := (h5 g 𝔩 x n).2.2.1
   obtain ⟨D, hD, B', e⟩ := exists_clear_denominators11 B
   obtain ⟨C, hC, hDenominatorSpec⟩ := den B'
-  have hScaledBMem : (N : ℚ) • intToRat B' ∈ o153732 𝔩 := (o153732 𝔩).smul_mem _ (e ▸ (o153732 𝔩).smul_mem _ hB)
+  have hScaledBMem : (N : ℚ) • intToRat B' ∈ lieConstraintSubmodule 𝔩 := (lieConstraintSubmodule 𝔩).smul_mem _ (e ▸ (lieConstraintSubmodule 𝔩).smul_mem _ hB)
   have hMapScaledSub : intToRat ((N : ℤ) • B' - C) = (N : ℚ) • intToRat B' - intToRat C := by rw [intToRat_sub, intToRat_smul, Int.cast_natCast]
   have hScaledSubCondition : IsInfinitesimallySymplectic ((N : ℤ) • B' - C) := by
     rw [← isInfSymplectic_cast_iff, hMapScaledSub]
@@ -119,7 +119,7 @@ theorem widthFactor (h5 : SpecialLieStructure) (hMinimalLie2 : MinimalLieDomainP
     rw [map_mul, map_one] at e2
     have hGatherBetaEq : gatherAt 4 β.1 = gatherAt 4 (u 4) * gatherAt 4 δ.1 * gatherAt 4 (u' 4) := by rw [e1, mul_assoc, e2, mul_one]
     refine (theta_group_congr_sign_four l hδ).imp (fun h => ?_) fun h => ?_ <;> rw [matrix_congr_iff_exists_smul] at h ⊢ <;> rw [hGatherBetaEq, h] <;> simp [e2]
-  have hSubmoduleRelation : IsModularlyIntertwined u liePrime.toSubmodule (o153732 𝔩) := by
+  have hSubmoduleRelation : IsModularlyIntertwined u liePrime.toSubmodule (lieConstraintSubmodule 𝔩) := by
     intro N hN A hA
     have hACondition : IsInfinitesimallySymplectic A := isInfSymplectic_cast_iff.1 (ht'.1.2.1 _ hA)
     obtain ⟨n, c, δ, hδ, ad⟩ := mono _ hA
@@ -185,5 +185,5 @@ theorem widthFactor (h5 : SpecialLieStructure) (hMinimalLie2 : MinimalLieDomainP
   rintro _ ⟨a, ha, b, hb, rfl⟩
   exact commutator_mem_of_mem_diagram h5 ht.1 ha hb
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

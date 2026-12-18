@@ -46,9 +46,9 @@ theorem definable_comp_coord_inj (p : 1 ≤ R) (h : coeffBound2 R S) (f : β →
     obtain ⟨n, rfl, -⟩ := coeff_rename_ne_zero j P m z
     exact (coeff_rename_mapDomain j i P n).symm ▸ u.2 n⟩
   simpa only [ev, eval_rename, c] using e _ _ (r P u) (r Q v)
-theorem definable_exists (adjugateTracePairing : complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (p : lexKey ℂ α ≤ R) (q : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
+theorem definable_exists (adjugateTracePairing : complexEquivalenceExtension) (b : ScaleAtLeast65536 R) (p : lexKey ℂ α ≤ R) (q : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
     coeffBound2 (A 1 R) fun a => ∃ b, S (a, b) := fun w a w' a' e ⟨x, u⟩ => (adjugateTracePairing α β R b p q w a w' a' e x).imp fun _ v => h _ _ _ _ v u
-theorem definable_forall (adjugateTracePairing : complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (p : lexKey ℂ α ≤ R) (q : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
+theorem definable_forall (adjugateTracePairing : complexEquivalenceExtension) (b : ScaleAtLeast65536 R) (p : lexKey ℂ α ≤ R) (q : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
     coeffBound2 (A 1 R) fun a => ∀ b, S (a, b) := fun w a w' a' e u x => (adjugateTracePairing α β R b p q w' a' w a (fun P Q p q => (e P Q p q).symm) x).elim
   fun y v => h _ _ _ _ (fun P Q p q => (v P Q p q).symm) (u y)
 theorem coord_dim_prod : lexKey ℂ (α × β) = lexKey ℂ α + lexKey ℂ β := Fintype.card_sum
@@ -64,7 +64,7 @@ theorem definable_snd_apply_eq_fst_snd (p : 1 ≤ R) (j : σ) : coeffBound2 R fu
   definable_snd_apply_eq_eval (α := α × (σ → ℂ)) p j (Q := (X (Sum.inl (Sum.inr (j, ()))) : MvPolynomial ((FiniteCoords.ι ℂ α ⊕ σ × Unit) ⊕ σ × Unit) ℂ)) (poly_bound_X p _)
     fun _ => by exact eval_X _
 theorem definable_aeval_poly_eq_zero (c : Fintype.card (σ → Fin (d + 1)) ≤ R) (t : 1 + Fintype.card σ * d ≤ R) :
-    coeffBound2 R fun u : ((σ → Fin (d + 1)) → ℂ) × (σ → ℂ) => aeval u.2 (right_base_of_compatible_forms d u.1) = 0 :=
+    coeffBound2 R fun u : ((σ → Fin (d + 1)) → ℂ) × (σ → ℂ) => aeval u.2 (polyOfCoeffs d u.1) = 0 :=
   definable_eq_eval (poly_bound_sum_monomials (ι := ((σ → Fin (d + 1)) × Unit) ⊕ σ × Unit) (fun μ => .single (.inl (μ, ())) 1 + (ex μ).mapDomain fun i => .inr (i, ())) c
     (le_of_add_le_left t) fun μ => by
       rw [Finsupp.sum_add_index' (fun _ => rfl) fun _ _ _ => rfl, Finsupp.sum_single_index rfl,
@@ -75,10 +75,10 @@ theorem definable_aeval_poly_eq_zero (c : Fintype.card (σ → Fin (d + 1)) ≤ 
             map_one, one_mul, one_mul]
           exact congrArg₂ (· * ·) ((Finsupp.prod_single_index (by exact pow_zero _)).trans (pow_one _))
             (Finsupp.prod_mapDomain_index (fun _ => pow_zero _) fun _ _ _ => pow_add _ _ _)).trans (map_sum (aeval x.2) _ _).symm)) fun _ => map_zero _
-theorem small (adjugateTracePairing : complexEquivalenceExtension) (wt : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) (b : ContainsSpecialLinear2 R) {S : α × (σ → ℂ) → Prop} (h : coeffBound2 R S) (s : Fintype.card σ ≤ R)
+theorem small (adjugateTracePairing : complexEquivalenceExtension) (wt : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) (b : ScaleAtLeast65536 R) {S : α × (σ → ℂ) → Prop} (h : coeffBound2 R S) (s : Fintype.card σ ≤ R)
     (c : lexKey ℂ α + Fintype.card (σ → Fin (d + 1)) + Fintype.card (σ → Fin (d + 1)) ≤ R) (t : 1 + Fintype.card σ * d ≤ R) {a : α}
     (al : hasBoundedCoords ℂ R a) (g : (σ → Fin (d + 1)) → ℂ) {i Z v} {U : Set ((σ → Fin (d + 1)) → ℂ)}
-    (e : ∀ v, right_base_of_compatible_forms d g * right_base_of_compatible_forms d v ∈ vanishingIdeal ℂ {x | S (a, x)} ↔ v ∈ U) (u : IsNormalizedAt U i Z v ∧ ∀ c', IsNormalizedAt U i Z c' → c' = v) (μ) :
+    (e : ∀ v, polyOfCoeffs d g * polyOfCoeffs d v ∈ vanishingIdeal ℂ {x | S (a, x)} ↔ v ∈ U) (u : IsNormalizedAt U i Z v ∧ ∀ c', IsNormalizedAt U i Z c' → c' = v) (μ) :
     flagWeightsSatisfy (A 6 R) (v μ) := by
   have p := le_of_add_le_left t
   have z := definable_aeval_poly_eq_zero (le_of_add_le_right c) t
@@ -86,7 +86,7 @@ theorem small (adjugateTracePairing : complexEquivalenceExtension) (wt : complex
   have c2 : lexKey ℂ (α × ((σ → Fin (d + 1)) → ℂ)) ≤ R := by rw [coord_dim_prod, coord_dim_pi]; exact le_of_add_le_left c
   have hDimLe : lexKey ℂ ((α × ((σ → Fin (d + 1)) → ℂ)) × ((σ → Fin (d + 1)) → ℂ)) ≤ R := by rwa [coord_dim_prod, coord_dim_prod, coord_dim_pi]
   have l := fun j {x} (h : x ≤ R) => h.trans (le_ack_iterate2 j R)
-  have h1 : coeffBound2 (A 1 R) fun t : (α × _) × _ => IsNormalizedAt {v | right_base_of_compatible_forms d t.1.2 * right_base_of_compatible_forms d v ∈ vanishingIdeal ℂ {x | S (t.1.1, x)}} i Z t.2 := by
+  have h1 : coeffBound2 (A 1 R) fun t : (α × _) × _ => IsNormalizedAt {v | polyOfCoeffs d t.1.2 * polyOfCoeffs d v ∈ vanishingIdeal ℂ {x | S (t.1.1, x)}} i Z t.2 := by
     simp only [IsNormalizedAt, mem_setOf, mem_vanishingIdeal_iff, map_mul, mul_eq_zero]
     exact definable_and (definable_forall adjugateTracePairing b hDimLe (coord_dim_pi.trans_le s) (definable_imp (definable_comp_coord_inj p h (fun t => (t.1.1.1, t.2)) ((Sum.inl_injective.comp
       Sum.inl_injective).sumMap injective_id) fun _ => funext (by rintro (_ | _) <;> rfl)) (definable_or (definable_comp_coord_inj p z (fun t => (t.1.1.2, t.2))
@@ -101,11 +101,11 @@ theorem small (adjugateTracePairing : complexEquivalenceExtension) (wt : complex
     funext (by rintro ((_ | _) | _) <;> rfl))
   rw [iter_bound_add] at h3
   have c0 : lexKey ℂ α ≤ R := le_of_add_le_left (le_of_add_le_left c)
-  obtain rfl : {v | right_base_of_compatible_forms d g * right_base_of_compatible_forms d v ∈ vanishingIdeal ℂ {x | S (a, x)}} = U := Set.ext e
+  obtain rfl : {v | polyOfCoeffs d g * polyOfCoeffs d v ∈ vanishingIdeal ℂ {x | S (a, x)}} = U := Set.ext e
   have r := ((wt _ _ _ (l 3 b) (l 3 c0) (l 3 c1) _ h3 () a v ⟨g, u.1, fun c' w => congrFun (u.2 c' w)⟩).2
     (((Ideal.finite_minimalPrimes_of_isNoetherianRing _ (vanishingIdeal ℂ {x | S (a, x)})).finite_subsets.countable.biUnion
-      (t := fun 𝒮 _ => {v | IsNormalizedAt {v | right_base_of_compatible_forms d v ∈ sInf 𝒮} i Z v ∧ ∀ c', IsNormalizedAt {v | right_base_of_compatible_forms d v ∈ sInf 𝒮} i Z c' → ∀ j, c' j = v j}) fun _ _ =>
-        Set.Subsingleton.countable fun x p y q => funext (q.2 x p.1)).mono fun v ⟨g, w⟩ => mem_biUnion (sep_subset _ (right_base_of_compatible_forms d g ∉ ·)) (by
+      (t := fun 𝒮 _ => {v | IsNormalizedAt {v | polyOfCoeffs d v ∈ sInf 𝒮} i Z v ∧ ∀ c', IsNormalizedAt {v | polyOfCoeffs d v ∈ sInf 𝒮} i Z c' → ∀ j, c' j = v j}) fun _ _ =>
+        Set.Subsingleton.countable fun x p y q => funext (q.2 x p.1)).mono fun v ⟨g, w⟩ => mem_biUnion (sep_subset _ (polyOfCoeffs d g ∉ ·)) (by
           simp only [mul_mem_vanishingIdeal_iff] at w; exact w))).1
   rw [iter_bound_add] at r
   exact iter_bound_add 1 5 R ▸ mem_roots_map_of_eval_eq_zero.1 _ _ _ (l 5 b) (l 5 c0) (l 5 c1) a v (fun j => alg_bound_mono (le_ack_iterate2 5 R) (al j)) r (μ, ())
@@ -114,7 +114,7 @@ theorem defectIdeal (he : polynomialMatrixDegreeBounds) (fl : boundedPrimitiveEl
   obtain ⟨f1, f2, -⟩ := fl R {z | flagWeightsSatisfy R z} b fun _ => id
   obtain ⟨𝒯, p1, p2, hTSpec⟩ : ∃ 𝒯 : Finset (MvPolynomial (FiniteCoords.ι ℂ (α × (σ → ℂ))) ℂ), (∀ P, productCoeff R P → P ∈ 𝒯) ∧ (∀ P ∈ 𝒯, P.totalDegree ≤ R) ∧
       𝒯.card ≤ ack 6 R ^ (R + 1) ^ (lexKey ℂ α + Fintype.card σ) := ⟨((Fintype.piFinset fun _ => f1.toFinset).image
-      (right_base_of_compatible_forms (σ := FiniteCoords.ι ℂ (α × (σ → ℂ))) R)).filter (·.totalDegree ≤ R),
+      (polyOfCoeffs (σ := FiniteCoords.ι ℂ (α × (σ → ℂ))) R)).filter (·.totalDegree ≤ R),
     fun P u => Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨_, Fintype.mem_piFinset.2 fun _ => f1.mem_toFinset.2 (u.2 _), boxPoly_coeffs_eq_self u.1⟩, u.1⟩,
       fun P u => (Finset.mem_filter.1 u).2, (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans (by
         rw [Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, ← ncard_eq_toFinset_card _ f1,
@@ -127,7 +127,7 @@ theorem defectIdeal (he : polynomialMatrixDegreeBounds) (fl : boundedPrimitiveEl
       (congrArg (eval · P) (funext (by
         rintro (_ | _)
         exacts [aeval_C _ _, aeval_X _ _])))⟩
-  unfold ContainsSpecialLinear2 at b
+  unfold ScaleAtLeast65536 at b
   obtain ⟨Y, hY⟩ : ∃ Y, Y = ack 6 (E 5 R) := ⟨_, rfl⟩
   obtain ⟨B, hB⟩ : ∃ B, B = ack 6 (E 8 Y) := ⟨_, rfl⟩
   have hELeY : E 5 R ≤ Y := hY ▸ (lt_ack_right 6 _).le

@@ -1,6 +1,6 @@
 /- Reading edition
-Characterizes products of rational kernels that depend on individual label fibers and uses
-this factorization to construct weight-preserving forward steps between tensors.
+Characterizes localKernelMonoid by label factorizations. A weight bound yields
+forward steps, and mutual reachability gives equal exponential valuations.
 -/
 
 module
@@ -44,7 +44,7 @@ def DependsOnLabel (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) (z : 
 def localKernelMonoid (X : V → Type) (X' : V' → Type) (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) :
     Submonoid ((∀ v, X v) → (∀ v, X' v) → ℚ) := Submonoid.closure {K | ∃ z, DependsOnLabel y y' z K}
 
-theorem DependsOnLabel.mem_hom_iff_intertwines {z : EuclideanPlane} {K : (∀ v, X v) → (∀ v, X' v) →
+theorem DependsOnLabel.mem_localKernelMonoid {z : EuclideanPlane} {K : (∀ v, X v) → (∀ v, X' v) →
     ℚ} (h : DependsOnLabel y y' z K) : K ∈ localKernelMonoid X X' y y' :=
   Submonoid.subset_closure ⟨z, h⟩
 
@@ -60,14 +60,14 @@ theorem prod_mem_local_kernel_monoid {J : Type} (s : Finset J) {K : J → (∀ v
   exact e ▸ prod_mem h
 
 theorem const_mem_local_kernel_monoid (c : ℚ) : (fun _ _ => c) ∈ localKernelMonoid X X' y y' :=
-  DependsOnLabel.mem_hom_iff_intertwines (z := 0) fun _ _ _ _ _ _ => rfl
+  DependsOnLabel.mem_localKernelMonoid (z := 0) fun _ _ _ _ _ _ => rfl
 
 theorem indicator_mem_of_local_forall {J : Type} [Finite J] (z : J → EuclideanPlane) (R : J → (∀ v, X v) → (∀ v, X' v) → Prop)
     (h : ∀ j, DependsOnLabel y y' (z j) (R j)) {P : (∀ v, X v) → (∀ v, X' v) → Prop}
     (hP : ∀ x x', P x x' ↔ ∀ j, R j x x') : (fun x x' => ratIndicator (P x x')) ∈ localKernelMonoid X X' y y' := by
   have := Fintype.ofFinite J
   simp only [hP, rat_indicator_forall]
-  exact prod_mem_local_kernel_monoid _ fun j _ => DependsOnLabel.mem_hom_iff_intertwines (z :=
+  exact prod_mem_local_kernel_monoid _ fun j _ => DependsOnLabel.mem_localKernelMonoid (z :=
       z j) fun _ _ _ _ h₁ h₂ => by simp only [h j _ _ _ _ h₁ h₂]
 
 theorem local_kernel_pullback {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K ∈ localKernelMonoid X X' y y') {w : W →
@@ -79,8 +79,8 @@ theorem local_kernel_pullback {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : 
   induction h using Submonoid.closure_induction with
   | mem K hK =>
     obtain ⟨z, hz⟩ := hK
-    exact DependsOnLabel.mem_hom_iff_intertwines (z := σ z) fun _ _ _ _ h₁ h₂ =>
-      hz _ _ _ _ (fun v hWitness => hφ v _ _ (hWitness ▸ h₁)) fun v hWitness => hφ' v _ _ (hWitness ▸ h₂)
+    exact DependsOnLabel.mem_localKernelMonoid (z := σ z) fun _ _ _ _ h₁ h₂ =>
+      hz _ _ _ _ (fun v hLabelEq => hφ v _ _ (hLabelEq ▸ h₁)) fun v hLabelEq => hφ' v _ _ (hLabelEq ▸ h₂)
   | one => exact one_mem _
   | mul K K' _ _ h h' => exact mul_mem_local_kernel_monoid h h'
 
@@ -89,7 +89,7 @@ theorem local_kernel_swap {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K �
   induction h using Submonoid.closure_induction with
   | mem K hK =>
     obtain ⟨z, hz⟩ := hK
-    exact DependsOnLabel.mem_hom_iff_intertwines (z := z) fun _ _ _ _ h₁ h₂ => hz _ _ _ _ h₂ h₁
+    exact DependsOnLabel.mem_localKernelMonoid (z := z) fun _ _ _ _ h₁ h₂ => hz _ _ _ _ h₂ h₁
   | one => exact one_mem _
   | mul K K' _ _ h h' => exact mul_mem_local_kernel_monoid h h'
 
@@ -109,10 +109,10 @@ theorem exists_label_factorization {K : (∀ v, X v) → (∀ v, X' v) → ℚ} 
   induction h using Submonoid.closure_induction with
   | mem K hK =>
     obtain ⟨z, hz⟩ := hK
-    by_cases hDataZ : z ∈ Z
-    · exact single K z hDataZ hz
+    by_cases hzMemZ : z ∈ Z
+    · exact single K z hzMemZ hz
     · exact single K z₀ h₀ fun _ _ _ _ _ _ =>
-        hz _ _ _ _ (fun v hWitness => absurd (hWitness ▸ hy v) hDataZ) fun v hWitness => absurd (hWitness ▸ hy' v) hDataZ
+        hz _ _ _ _ (fun v hLabelEq => absurd (hLabelEq ▸ hy v) hzMemZ) fun v hLabelEq => absurd (hLabelEq ▸ hy' v) hzMemZ
   | one => exact ⟨1, fun _ _ _ _ _ _ _ => rfl, fun _ _ => by simp⟩
   | mul K K' _ _ h h' =>
     obtain ⟨A, hA, e⟩ := h
@@ -131,13 +131,13 @@ theorem mem_iff_exists_local_factors [Fintype V] [Fintype V'] {K : (∀ v, X v) 
     refine ⟨{ Z := (insert 0 (univ.image y ∪ univ.image y') : Finset EuclideanPlane), place := Subtype.val
               p := fun v => ⟨y v, by simp⟩, p' := fun v => ⟨y' v, by simp⟩, hp := fun _ => rfl, hp' := fun _ => rfl
               A := fun z => A z
-              loc := fun z _ _ _ _ h₁ h₂ => hA z _ _ _ _ (fun v hWitness => h₁ v (Subtype.ext hWitness))
-                fun v hWitness => h₂ v (Subtype.ext hWitness) }, fun x x' => ?_⟩
+              loc := fun z _ _ _ _ h₁ h₂ => hA z _ _ _ _ (fun v hLabelEq => h₁ v (Subtype.ext hLabelEq))
+                fun v hLabelEq => h₂ v (Subtype.ext hLabelEq) }, fun x x' => ?_⟩
     exact (e x x').trans (prod_coe_sort _ fun z => A z x x').symm
   · rintro ⟨S, hS⟩
     rw [show K = fun x x' => ∏ z, S.A z x x' from funext₂ hS]
-    exact prod_mem_local_kernel_monoid _ fun z _ => DependsOnLabel.mem_hom_iff_intertwines (z := S.place z) fun _ _ _ _ h₁ h₂ =>
-      S.loc z _ _ _ _ (fun v hWitness => h₁ v (hWitness ▸ S.hp v)) fun v hWitness => h₂ v (hWitness ▸ S.hp' v)
+    exact prod_mem_local_kernel_monoid _ fun z _ => DependsOnLabel.mem_localKernelMonoid (z := S.place z) fun _ _ _ _ h₁ h₂ =>
+      S.loc z _ _ _ _ (fun v hLabelEq => h₁ v (hLabelEq ▸ S.hp v)) fun v hLabelEq => h₂ v (hLabelEq ▸ S.hp' v)
 
 theorem exists_factors_iff_exists_kernel [Fintype V] [Fintype V'] [Fintype (∀ v, X' v)] {A : Type} (T : A → (∀ v, X v) → ℚ)
     (T' : A → (∀ v, X' v) → ℚ) (P : (∀ v, X v) → (∀ v, X' v) → Prop) :
@@ -158,10 +158,10 @@ end kernels
 
 theorem WeightedTensor.forward_step_of_local_kernel {a b : WeightedTensor} {K : (∀ v, a.X v) → (∀ v, b.X v) →
     ℚ} (hK : K ∈ localKernelMonoid a.X b.X a.y b.y)
-    (hT : ∀ x, a.T x = ∑ x', K x x' * b.T x') (hw : ∀ x x', b.T x' ≠ 0 → K x x' ≠ 0 → a.UpperStack x ≤ b.UpperStack x') :
+    (hT : ∀ x, a.T x = ∑ x', K x x' * b.T x') (hw : ∀ x x', b.T x' ≠ 0 → K x x' ≠ 0 → a.totalWeight x ≤ b.totalWeight x') :
     a.ForwardStep b := by
   obtain ⟨S, h, h'⟩ := (exists_factors_iff_exists_kernel (fun _ : Unit => a.T) (fun _ => b.T) fun x x' =>
-      a.UpperStack x ≤ b.UpperStack x').2
+      a.totalWeight x ≤ b.totalWeight x').2
     ⟨K, hK, fun _ => hT, fun _ => hw⟩
   exact ⟨S, h (), h' ()⟩
 

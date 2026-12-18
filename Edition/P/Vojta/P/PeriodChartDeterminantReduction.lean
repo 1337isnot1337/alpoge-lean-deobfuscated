@@ -181,15 +181,15 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
   have hC1 := hC.1
   have hu : ∀ t a l i, AlgOfSize2 (G^[1] g) (P.x ∘ T) (C.u t a l i) := fun t a l i => by
     rw [Function.iterate_one]; exact (hResult E g _).1 P.x _ hx (hC.2.2.2 t a l i)
-  have hdy : ∀ j i, AlgOfSize2 (G^[1] g) (P.x ∘ T) (P.shiftDerivation j (P.x (T i))) := fun j i => by
+  have hdy : ∀ j i, AlgOfSize2 (G^[1] g) (P.x ∘ T) (P.basisOfQDerivations j (P.x (T i))) := fun j i => by
     rw [hD i j]
     split_ifs
     · simpa using hConstAlg 0 1 (by norm_num)
     · simpa using hConstAlg 0 0 (by norm_num)
-  have hStepAlg : ∀ j {a : P.K}, AlgOfSize2 (G^[1] g) (P.x ∘ T) a → AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.shiftDerivation j a) := fun j a ha => by
+  have hStepAlg : ∀ j {a : P.K}, AlgOfSize2 (G^[1] g) (P.x ∘ T) a → AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.basisOfQDerivations j a) := fun j a ha => by
     rw [← hs]
     have h1 := hg2 (i := 1) le_rfl
-    exact hDerivationAux E _ (P.shiftDerivation j) a ⟨(Fintype.card_fin P.n).le.trans (by omega : P.n ≤ G^[1] g),
+    exact hDerivationAux E _ (P.basisOfQDerivations j) a ⟨(Fintype.card_fin P.n).le.trans (by omega : P.n ≤ G^[1] g),
       (Fintype.card_fin P.n).le.trans (by omega : P.n ≤ G^[1] g), hdy j⟩ ha
   have hIndexJ : ∀ t a l, AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 (C.u t a l)) := fun t a l => by
     unfold Pair.logJacobian2

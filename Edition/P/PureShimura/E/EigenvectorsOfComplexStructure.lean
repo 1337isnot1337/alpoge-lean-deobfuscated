@@ -141,11 +141,11 @@ theorem holomorphic {T : AuxiliaryBounds} (o : TorsionExponents T D) (t : ℂˣ)
   choose φ b c using fun j => holomorphic_eval_of_homogeneous o (a j)
   exact ⟨fun v => ∑ j ∈ Finset.range N, t.1 ^ j * φ j v, DifferentiableOn.fun_sum fun j _ => (b j).const_mul _, fun y m =>
     (map_sum _ _ _).trans (Finset.sum_congr rfl fun j _ => (a j t _).trans (congrArg _ (c j y m)))⟩
-theorem tor {T : AuxiliaryBounds} (o : TorsionExponents T D) {𝔱} (ρ : firstRadius D 𝔱) {δ} (h : ∀ a ∈ 𝔱, o.mat δ *ᵥ a = a) : L.harm D.L (normProduct.criterion_of_coordinate_denominators (o.mat δ)) ∧
-    normProduct.criterion_of_coordinate_denominators (o.mat δ) *ᵥ permutationTags D.y₀ = permutationTags D.y₀ ∧ ∃ l : _ → ℂ, ∀ i, normProduct.criterion_of_coordinate_denominators (o.mat δ) *ᵥ ρ.e i = l i • ρ.e i := by
-  have g : L.harm D.L (normProduct.criterion_of_coordinate_denominators (o.mat δ)) := Top.U.IsAdjointIntertwiner.splitting_map ℂ ((o.inj.2 _).1 ⟨δ, rfl⟩).choose_spec.2.1.1
-  have f : ∀ σ, normProduct.criterion_of_coordinate_denominators (o.mat δ) *ᵥ ρ.e (σ, 1) = ρ.e (σ, 1) := fun σ => Submodule.span_le
-    (p := LinearMap.eqLocus (normProduct.criterion_of_coordinate_denominators (o.mat δ)).mulVecLin .id).2 (image_subset_iff.2 fun a m =>
+theorem tor {T : AuxiliaryBounds} (o : TorsionExponents T D) {𝔱} (ρ : firstRadius D 𝔱) {δ} (h : ∀ a ∈ 𝔱, o.mat δ *ᵥ a = a) : L.harm D.L (normProduct.ratMatrixToComplex (o.mat δ)) ∧
+    normProduct.ratMatrixToComplex (o.mat δ) *ᵥ permutationTags D.y₀ = permutationTags D.y₀ ∧ ∃ l : _ → ℂ, ∀ i, normProduct.ratMatrixToComplex (o.mat δ) *ᵥ ρ.e i = l i • ρ.e i := by
+  have g : L.harm D.L (normProduct.ratMatrixToComplex (o.mat δ)) := Top.U.IsAdjointIntertwiner.splitting_map ℂ ((o.inj.2 _).1 ⟨δ, rfl⟩).choose_spec.2.1.1
+  have f : ∀ σ, normProduct.ratMatrixToComplex (o.mat δ) *ᵥ ρ.e (σ, 1) = ρ.e (σ, 1) := fun σ => Submodule.span_le
+    (p := LinearMap.eqLocus (normProduct.ratMatrixToComplex (o.mat δ)).mulVecLin .id).2 (image_subset_iff.2 fun a m =>
       (Top.U.ratCastMatrix_mulVec (R := ℂ) _ a).trans (congrArg _ (h a m))) (ρ.tor σ)
   refine ⟨g, smul_right_injective _ I_ne_zero ?_, Classical.skolem.1 (IsIntegralAutomorph.automorph_fixing_middle_diagonal ρ.wt g f)⟩
   simp only [← mulVec_smul, ρ.reduction_main2, mulVec_sum, f]
@@ -188,9 +188,9 @@ theorem eval_exp_smul_eq_zero (ch : N.BoundedFrobeniusPrime) (height_bound_of_of
     rw [map_smul, smul_eq_mul, mul_assoc, div_mul_eq_mul_div]
     exact congrArg _ (eq_div_of_mul_eq hThetaNe (mul_left_cancel₀ (mul_ne_zero s0 (pow_ne_zero a hThetaNe)) (by linear_combination -this)))
   obtain ⟨g, e₀, l, hl⟩ := tor o ρ h
-  have i : normProduct.criterion_of_coordinate_denominators (o.mat δ) * normProduct.criterion_of_coordinate_denominators (o.mat δ⁻¹) = 1 := (Top.U.castMatrix_mul6 _ _).symm.trans (by
+  have i : normProduct.ratMatrixToComplex (o.mat δ) * normProduct.ratMatrixToComplex (o.mat δ⁻¹) = 1 := (Top.U.castMatrix_mul6 _ _).symm.trans (by
     rw [← map_mul, mul_inv_cancel, map_one]; exact Top.U.castMatrix_one4)
-  have cg : ∀ y, normProduct.criterion_of_coordinate_denominators (o.mat δ) *ᵥ permutationTags y = permutationTags (normProduct.translateWitt (o.mat δ) y) := fun y => ((complexify_mulVec2 _ y).trans (congrArg (· *ᵥ permutationTags y)
+  have cg : ∀ y, normProduct.ratMatrixToComplex (o.mat δ) *ᵥ permutationTags y = permutationTags (normProduct.translateWitt (o.mat δ) y) := fun y => ((complexify_mulVec2 _ y).trans (congrArg (· *ᵥ permutationTags y)
     (Matrix.ext fun i j => ofReal_ratCast _))).symm
   obtain ⟨s, -, s2⟩ := (o.sc _ hyPos).2 δ
   have s1 : ∀ y ∈ D.X, s • δ • t • o.sec y = t • o.sec (normProduct.translateWitt (o.mat δ) y) := fun y q => by
@@ -207,6 +207,6 @@ theorem eval_exp_smul_eq_zero (ch : N.BoundedFrobeniusPrime) (height_bound_of_of
   · obtain ⟨-, -, l', hl'⟩ := tor o ρ h'
     refine o.inj.1 (map_injective (Rat.cast_injective (α := ℂ)) ?_)
     simp only [map_mul]
-    exact (Top.U.castMatrix_mul6 _ _).trans ((IsIntegralAutomorph.matrix_ext_of_basis_mulVec ρ.e fun k => show (normProduct.criterion_of_coordinate_denominators _ * normProduct.criterion_of_coordinate_denominators _) *ᵥ _ = (normProduct.criterion_of_coordinate_denominators _ * normProduct.criterion_of_coordinate_denominators _) *ᵥ _ by
+    exact (Top.U.castMatrix_mul6 _ _).trans ((IsIntegralAutomorph.matrix_ext_of_basis_mulVec ρ.e fun k => show (normProduct.ratMatrixToComplex _ * normProduct.ratMatrixToComplex _) *ᵥ _ = (normProduct.ratMatrixToComplex _ * normProduct.ratMatrixToComplex _) *ᵥ _ by
       simp only [← mulVec_mulVec, hl, hl', mulVec_smul, smul_smul, mul_comm]).trans (Top.U.castMatrix_mul6 _ _).symm)
 end PureShimura2.ModPFrobenius.CayleyParametrization

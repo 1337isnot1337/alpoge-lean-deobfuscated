@@ -128,13 +128,13 @@ def AbelianVarietyProperties [NumberField K] (A : AbelianVariety2 K) : Prop := t
     ∀ B : AbelianVariety2 K, (∀ m o (Z : Set (Fin m → _)), A.TangentRealization o Z → (B.TangentRealization o Z ↔ Nonempty (A.toGrp ≅ B.toGrp))) ∧
       ∀ b δ, (A.toGrp ≅ B.toGrp) → A.GoodReductionAwayFrom b δ → B.GoodReductionAwayFrom b δ
 
-def AdmissibleIndexWords (g : ℕ) (P : ∀ {K : Ground2} [NumberField K], AbelianVariety2 K → Prop) : Prop :=
+def ExistsAbelianVarietyOfDim (g : ℕ) (P : ∀ {K : Ground2} [NumberField K], AbelianVariety2 K → Prop) : Prop :=
   ∃ (K : Ground2) (_ : NumberField K) (A : AbelianVariety2 K), A.dim2 = g ∧ P A
 
 def CMFieldProperties2 : Prop := (∀ (K : Ground2) [NumberField K], GroundFieldProperties K ∧ ∀ A : AbelianVariety2 K, AbelianVarietyProperties A) ∧
   (∀ (F : Type) [Field F] (A : AbelianVariety2 F), ∃ g : ℕ, topologicalKrullDim A.X.left = g) ∧
-  ∀ g, (∀ Ω : sourceSiegel g, thetaConstantsLevelEight Ω ≠ 0) ∧ (AdmissibleIndexWords g fun A => ∃ σ Λ Ω, A.PeriodLatticeRealization2 σ Λ ∧ IsPeriodLatticeUpTo2 Λ Ω 1) ∧
-    (AdmissibleIndexWords (g + 1) fun A => ∃ w, ¬ A.GoodReduction3 w) ∧
-      ∀ n : ℕ, n ≠ 0 → AdmissibleIndexWords g fun A => {P : A.RationalPoint2 (RingHom.id _) | P ^ n = 1}.encard = (n ^ (2 * g) : ℕ)
+  ∀ g, (∀ Ω : sourceSiegel g, thetaConstantsLevelEight Ω ≠ 0) ∧ (ExistsAbelianVarietyOfDim g fun A => ∃ σ Λ Ω, A.PeriodLatticeRealization2 σ Λ ∧ IsPeriodLatticeUpTo2 Λ Ω 1) ∧
+    (ExistsAbelianVarietyOfDim (g + 1) fun A => ∃ w, ¬ A.GoodReduction3 w) ∧
+      ∀ n : ℕ, n ≠ 0 → ExistsAbelianVarietyOfDim g fun A => {P : A.RationalPoint2 (RingHom.id _) | P ^ n = 1}.encard = (n ^ (2 * g) : ℕ)
 
 end NumberFieldHeights4

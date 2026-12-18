@@ -9,13 +9,13 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem dist_nu_smul_le {A : ArithmeticModel} (q : Nat.Primes) (m : ℕ) (x y : A.M.F) :
-    dist ((A.pl q).nu2 ((m : ℝ≥0) • x)) ((A.pl q).nu2 ((m : ℝ≥0) • y)) ≤ m * dist x y := by
-  refine ((A.pl q).center_properties _ _).1.trans ?_
-  rw [Filtration2.truncation_smul, Filtration2.truncation_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
-  exact mul_le_mul_of_nonneg_left (Filtration2.dist_truncation_le (A.pl q).mass_eq_one x y) (Nat.cast_nonneg m)
+    dist ((A.pl q).centeredLift ((m : ℝ≥0) • x)) ((A.pl q).centeredLift ((m : ℝ≥0) • y)) ≤ m * dist x y := by
+  refine ((A.pl q).centeredLift_bounds _ _).1.trans ?_
+  rw [Filtration2.centerByFirstMoment_smul, Filtration2.centerByFirstMoment_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
+  exact mul_le_mul_of_nonneg_left (Filtration2.dist_centerByFirstMoment_le (A.pl q).mass_eq_one x y) (Nat.cast_nonneg m)
 
 theorem dist_inv_smul_eq {A : ArithmeticModel} {k : ℕ} (hk : k ≠ 0) (x z : A.M.F) :
     dist x ((k : ℝ≥0)⁻¹ • z) = (k : ℝ)⁻¹ * dist ((k : ℝ≥0) • x) z := by
@@ -105,8 +105,8 @@ theorem consequencePair_holds : ConsequencePairReduction := by
     have := d1.1
     rw [d1.2.2.2.2, sub_zero, hcomm] at this
     exact (le_abs_self _).trans this
-  have hSmulNu : g • (A.pl q).nu2 ((m : ℝ≥0) • y) = (A.pl q).nu2 ((m : ℝ≥0) • (g • y)) := by
-    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • y) 0 ((A.pl q).nu2 0)).1]
+  have hSmulNu : g • (A.pl q).centeredLift ((m : ℝ≥0) • y) = (A.pl q).centeredLift ((m : ℝ≥0) • (g • y)) := by
+    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • y) 0 ((A.pl q).centeredLift 0)).1]
     exact congrArg _ (A.actOn_smul g _ y)
   have e1 := (dist_nu_smul_le q m (g • y) ((K.k : ℝ≥0)⁻¹ • h u)).trans
     (mul_le_mul_of_nonneg_left A1 (Nat.cast_nonneg m))
@@ -116,8 +116,8 @@ theorem consequencePair_holds : ConsequencePairReduction := by
   have hMulMonoLe := mul_le_mul_of_nonneg_left (hN.hundred_mul_inv_log_pow_le_of_lt (show 59 < 60 by norm_num)) (Nat.cast_nonneg (α := ℝ) m)
   have hMulNonneg : 0 ≤ (m : ℝ) * K.invLogPow 60 := mul_nonneg (Nat.cast_nonneg m) (hN.errorBound_pos 60).le
   rw [hSmulNu]
-  calc _ ≤ _ := dist_triangle4 _ ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h u))
-        ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h 0)) _
+  calc _ ≤ _ := dist_triangle4 _ ((A.pl q).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h u))
+        ((A.pl q).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h 0)) _
     _ ≤ m * (4 * K.invLogPow 60) + m * K.invLogPow 60 + m * (4 * K.invLogPow 60) := add_le_add (add_le_add e1 hStep) hDistTrans
     _ ≤ m * K.invLogPow 59 := by linarith
 

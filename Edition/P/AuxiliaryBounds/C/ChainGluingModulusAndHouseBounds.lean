@@ -18,7 +18,7 @@ open scoped BigOperators NumberField
 namespace ZeroEstimates.Field.ChainGluingData.EmbeddingCoords
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates.Field ZeroEstimates.Field.Quantitative2
 
-variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet}
+variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet}
   {c : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {p₀ : Place2 L} {τ₀ τ₁ : L ≃ₐ[ℚ] L} {G₀ e₀ ε₀ : ℝ}
 
 namespace ChainScaleBounds
@@ -34,7 +34,7 @@ theorem log_modulus_product_nonneg : 0 ≤ Real.log ((G.S * G.u * G.B₀ * G.top
 
 variable (w) in
 theorem one_le_card_index : (1 : ℝ) ≤ Fintype.card w.D :=
-  Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr (w.right_independent_of_basis_change 1).index_nonempty)
+  Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr (w.galoisConjugateBasis 1).index_nonempty)
 
 theorem mul_log_card_le_scale (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) {t : ℝ}
     (ht : t ≤ ((G.n : ℝ) + 2) * Fintype.card w.D) :
@@ -72,7 +72,7 @@ theorem modulusBound_le_base : G.topModulus ≤ G.B₀ := by
   exact_mod_cast h3.trans G.hScaleProductLeBZero
 
 variable (G) in
-theorem bound_le_topModulus (a : ℕ) : G.B₀ ≤ G.modulus_eq_step_mul_succ2 a :=
+theorem bound_le_topModulus (a : ℕ) : G.B₀ ≤ G.stepModulus a :=
   le_mul_of_one_le_left (Nat.zero_le _) (Nat.one_le_pow _ _ G.q₀.2.pos)
 
 variable (G) in
@@ -80,10 +80,10 @@ theorem base_le_M (m : ℕ) : G.B₀ ≤ G.M m :=
   le_mul_of_one_le_left (Nat.zero_le _) (Nat.one_le_pow _ _ G.q₀.2.pos)
 
 variable (G) in
-theorem iteratedBound_le_modulus_product (a : ℕ) : G.modulus_eq_step_mul_succ2 a ≤ G.S * G.u * G.B₀ * G.topModulus := by
+theorem iteratedBound_le_modulus_product (a : ℕ) : G.stepModulus a ≤ G.S * G.u * G.B₀ * G.topModulus := by
   have hq := G.q₀.2.pos
   have h2 : 2 * G.e * (G.n - a - 1) ≤ 2 * G.e * G.n := Nat.mul_le_mul_left _ (by omega)
-  calc G.modulus_eq_step_mul_succ2 a ≤ (G.q₀ : ℕ) ^ (2 * G.e * G.n + G.e) * G.B₀ :=
+  calc G.stepModulus a ≤ (G.q₀ : ℕ) ^ (2 * G.e * G.n + G.e) * G.B₀ :=
         Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hq (by linarith))
     _ = G.S * G.u * G.B₀ := by rw [pow_add]
     _ ≤ _ := le_mul_of_one_le_right (Nat.zero_le _) (Nat.pos_of_ne_zero (NeZero.ne _))
@@ -147,7 +147,7 @@ theorem small_coordinate_modulus_lower (hF : G.AdmissibleScale w c sc g p₀ τ�
   rcases γ with a | j
   · exact (modulusBound_le_base G).trans (bound_le_topModulus G a)
   · by_cases h : k + 1 + (j : ℕ) < G.n
-    · rw [show familyModulusWithTop G k (.inr j) = G.modulus_eq_step_mul_succ2 (k + 1 + j) from if_pos h]
+    · rw [show familyModulusWithTop G k (.inr j) = G.stepModulus (k + 1 + j) from if_pos h]
       exact (modulusBound_le_base G).trans (bound_le_topModulus G _)
     · rw [show familyModulusWithTop G k (.inr j) = G.topModulus from if_neg h]
 
@@ -164,14 +164,14 @@ theorem card_mul_log_small_modulus_le_T (hF : G.AdmissibleScale w c sc g p₀ τ
   rcases γ with a | j
   · exact card_mul_log_le_T_of_le_product hF (NeZero.pos _) (iteratedBound_le_modulus_product G a)
   · by_cases h : k + 1 + (j : ℕ) < G.n
-    · rw [show familyModulusWithTop G k (.inr j) = G.modulus_eq_step_mul_succ2 (k + 1 + j) from if_pos h]
+    · rw [show familyModulusWithTop G k (.inr j) = G.stepModulus (k + 1 + j) from if_pos h]
       exact card_mul_log_le_T_of_le_product hF (NeZero.pos _) (iteratedBound_le_modulus_product G _)
     · rw [show familyModulusWithTop G k (.inr j) = G.topModulus from if_neg h]
       exact card_mul_log_le_T_of_le_product hF (NeZero.pos _) (modulusBound_le_modulus_product G)
 
 open ChainScaleBounds in
 theorem card_mul_log_iteratedBound_le_T (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) (k : ℕ) :
-    (Fintype.card w.D : ℝ) * Real.log (G.modulus_eq_step_mul_succ2 k) ≤ sc.T :=
+    (Fintype.card w.D : ℝ) * Real.log (G.stepModulus k) ≤ sc.T :=
   card_mul_log_le_T_of_le_product hF (NeZero.pos _) (iteratedBound_le_modulus_product G k)
 
 open ChainScaleBounds in
@@ -190,23 +190,23 @@ theorem small_family_card_le_exp_T (hF : G.AdmissibleScale w c sc g p₀ τ₀ �
 
 open ChainScaleBounds in
 theorem first_large_modulus_mul_pow_le_bound (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) {k : ℕ} (hk : k < G.n) (j : Fin (G.n - k))
-    (hj : (j : ℕ) = 0) : (familyModulus G k (.inr j) : ℝ) * sc.T ^ c ≤ G.modulus_eq_step_mul_succ2 k := by
-  have hN : G.modulus_eq_step_mul_succ2 k = G.M (k + 1 + j) * G.u := by
+    (hj : (j : ℕ) = 0) : (familyModulus G k (.inr j) : ℝ) * sc.T ^ c ≤ G.stepModulus k := by
+  have hN : G.stepModulus k = G.M (k + 1 + j) * G.u := by
     show (G.q₀ : ℕ) ^ (G.e + 2 * G.e * (G.n - k - 1)) * G.B₀ =
       (G.q₀ : ℕ) ^ (2 * G.e * (G.n - (k + 1 + j))) * G.B₀ * (G.q₀ : ℕ) ^ G.e
     rw [hj, add_zero, Nat.sub_sub, pow_add]
     ring
   calc (familyModulus G k (.inr j) : ℝ) * sc.T ^ c ≤ (G.M (k + 1 + j) : ℝ) * G.u :=
         mul_le_mul_of_nonneg_left hF.hPowerLower5 (Nat.cast_nonneg _)
-    _ = G.modulus_eq_step_mul_succ2 k := by rw [hN]; exact (Nat.cast_mul _ _).symm
+    _ = G.stepModulus k := by rw [hN]; exact (Nat.cast_mul _ _).symm
 
 open ChainScaleBounds in
 theorem first_small_modulus_mul_pow_le_bound (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) {k : ℕ} (hk : k < G.n) (j : Fin (G.n - k))
-    (hj : (j : ℕ) = 0) : (familyModulusWithTop G k (.inr j) : ℝ) * sc.T ^ c ≤ G.modulus_eq_step_mul_succ2 k := by
+    (hj : (j : ℕ) = 0) : (familyModulusWithTop G k (.inr j) : ℝ) * sc.T ^ c ≤ G.stepModulus k := by
   have hq := G.q₀.2.pos
-  have key : familyModulusWithTop G k (.inr j) * G.u ≤ G.modulus_eq_step_mul_succ2 k := by
+  have key : familyModulusWithTop G k (.inr j) * G.u ≤ G.stepModulus k := by
     by_cases h : k + 1 + (j : ℕ) < G.n
-    · rw [show familyModulusWithTop G k (.inr j) = G.modulus_eq_step_mul_succ2 (k + 1 + j) from if_pos h]
+    · rw [show familyModulusWithTop G k (.inr j) = G.stepModulus (k + 1 + j) from if_pos h]
       rw [hj, add_zero] at h ⊢
       have hm : G.n - k - 1 = (G.n - (k + 1) - 1) + 1 := by omega
       show (G.q₀ : ℕ) ^ (G.e + 2 * G.e * (G.n - (k + 1) - 1)) * G.B₀ * (G.q₀ : ℕ) ^ G.e ≤
@@ -216,12 +216,12 @@ theorem first_small_modulus_mul_pow_le_bound (hF : G.AdmissibleScale w c sc g p�
     · rw [show familyModulusWithTop G k (.inr j) = G.topModulus from if_neg h]
       have h0 : G.n - k - 1 = 0 := by omega
       calc G.topModulus * G.u ≤ G.B₀ * G.u := Nat.mul_le_mul (modulusBound_le_base G) le_rfl
-        _ = G.modulus_eq_step_mul_succ2 k := by
+        _ = G.stepModulus k := by
           show G.B₀ * (G.q₀ : ℕ) ^ G.e = (G.q₀ : ℕ) ^ (G.e + 2 * G.e * (G.n - k - 1)) * G.B₀
           rw [h0, mul_zero, add_zero, mul_comm]
   calc (familyModulusWithTop G k (.inr j) : ℝ) * sc.T ^ c ≤ (familyModulusWithTop G k (.inr j) : ℝ) * G.u :=
         mul_le_mul_of_nonneg_left hF.hPowerLower5 (Nat.cast_nonneg _)
-    _ ≤ G.modulus_eq_step_mul_succ2 k := by exact_mod_cast key
+    _ ≤ G.stepModulus k := by exact_mod_cast key
 
 theorem card_div_u_le_tau_quarter (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) :
     (Fintype.card w.D : ℝ) / G.u ≤ sc.τ / 4 := by

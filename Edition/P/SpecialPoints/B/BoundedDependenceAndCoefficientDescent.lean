@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimuraBounds2.K.R
 open MvPolynomial Matrix Function AlgebraicHeight P
 variable {R n : ℕ} {β σ τ : Type} [FiniteCoords ℂ β] [Fintype σ] [Fintype τ]
-instance {b : ContainsSpecialLinear2 R} : CompatibleData valuationOrder (hcLe3 b) := ValuationBound2.valuation_equivalence_extension.hcLe3 b
+instance {b : ScaleAtLeast65536 R} : CompatibleData valuationOrder (hcLe3 b) := ValuationBound2.valuation_equivalence_extension.hcLe3 b
 theorem coordinate_polynomial_dependence {a : σ → ℂ} {c : β} (h : firstRadius ℂ n a c) (x) : HasLocalFactorNetwork n a (FiniteCoords.e (K := ℂ) c x) := by
   obtain ⟨P, s, z, t, o⟩ := h x
   obtain ⟨Q, -, rfl⟩ := lift s
@@ -32,9 +32,9 @@ theorem polynomial_dependence_mono (h : HasLocalFactorNetwork n a c) (l : n ≤ 
 theorem polynomial_dependence_map_iff {ψ : B →ₐ[AlgNumbers] C} (i : Injective ψ) : HasLocalFactorNetwork n (ψ ∘ a) (ψ c) ↔ HasLocalFactorNetwork n a c := exists_congr fun p => by
   rw [(eval_and_map_comp_alg_hom ψ a p).1, (eval_and_map_comp_alg_hom ψ a p).2, map_eq_zero_iff ψ i, Polynomial.map_ne_zero_iff i]
 end
-variable (b : ContainsSpecialLinear2 R) (s : Fintype.card σ ≤ R)
+variable (b : ScaleAtLeast65536 R) (s : Fintype.card σ ≤ R)
 include b s
-theorem compare_of_coordinate_dependence (defectIdeal : LatticeIndexBound) (t : Fintype.card τ ≤ R) {S : (σ → ℂ) → Prop} (h : coeffBound2 R S) {a} (m : S a)
+theorem mem_ideal_span_of_aeval_eq_zero (defectIdeal : LatticeIndexBound) (t : Fintype.card τ ≤ R) {S : (σ → ℂ) → Prop} (h : coeffBound2 R S) {a} (m : S a)
     (l : ∀ w, S w → ∀ P : MvPolynomial σ AlgNumbers, aeval a P = 0 → aeval w P = 0) {c : τ → ℂ} (u : ∀ x, HasLocalFactorNetwork R a (c x)) (P : MvPolynomial (σ ⊕ τ) AlgNumbers)
     (z : aeval (Sum.elim a c) P = 0) : P ∈ Ideal.span {Q | productCoeff (A 21 R) Q ∧ aeval (Sum.elim a c) Q = 0} := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨s⟩
@@ -46,7 +46,7 @@ theorem compare_of_coordinate_dependence (defectIdeal : LatticeIndexBound) (t : 
     predicate_bound_at_level (hcLe3 b) 12
   obtain ⟨J, g, le, k⟩ := exists_minimal_prime_over_point (Z := {w | S (w ∘ .inl) ∧ ∀ x, (p x).eval₂ (aeval (w ∘ .inl) : _ →ₐ[AlgNumbers] ℂ) (w (.inr x)) = 0}) (c := c)
     ⟨m, e⟩ (fun w y => l _ y.1) (fun w y => y.2) o
-  have := (((defectIdeal Unit (σ ⊕ τ) _ _ () (containsSpecialLinear_A b 12) (o097893 (hcLe3 b) _ 12) (o097893 (hcLe3 b) _ 12) D).2 J (.inr g)).2 nofun).le (k P z)
+  have := (((defectIdeal Unit (σ ⊕ τ) _ _ () (containsSpecialLinear_A b 12) (le_affineLineGrading_of_le (hcLe3 b) _ 12) (le_affineLineGrading_of_le (hcLe3 b) _ 12) D).2 J (.inr g)).2 nofun).le (k P z)
   refine mem_span_of_map_mem_span (L := ℂ) (Ideal.span_mono ?_ this)
   rintro f ⟨v, y⟩
   obtain ⟨Q, y', rfl⟩ := lift y
@@ -55,7 +55,7 @@ theorem rep {S : (σ → ℂ) × ℂ → Prop} (h : coeffBound2 R S) {P : MvPoly
     ∃ Q : MvPolynomial σ AlgNumbers, productCoeff (A 19 R) Q ∧ Q.support ⊆ P.support ∧ ∀ w, S w → w.2 = aeval w.1 Q := by
   classical
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨s⟩
-  have c : levelPowerOperator (hcLe3 b) (Fintype.card P.support) 2 := ⟨(support_card_and_exponent_bounds d).1.trans (o097893 (hcLe3 b) _ 2)⟩
+  have c : levelPowerOperator (hcLe3 b) (Fintype.card P.support) 2 := ⟨(support_card_and_exponent_bounds d).1.trans (le_affineLineGrading_of_le (hcLe3 b) _ 2)⟩
   have := fun m x => (⟨(support_card_and_exponent_bounds d).2 m x⟩ : levelPowerOperator (hcLe3 b) _ 0)
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) h).comp
   obtain ⟨κ, u, v⟩ := (exists_boundedCoords_of_complexInvariant (containsSpecialLinear_A b 2) (funCoordCount c.le) (j := 12) (c := fun m => P.coeff m.1)

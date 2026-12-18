@@ -61,7 +61,7 @@ structure FieldArithmeticInputs : Prop where
   dual : Normalization2.Dual
   lowerBound : Normalization2.LowerBoundCondition
   limit : Normalization2.NonvanishingLimitCriterion
-  importedHeightGapProof : ChartCover2.PolynomialLocalVariationBound
+  localVariation : ChartCover2.PolynomialLocalVariationBound
   levelGeometry : Count2.CuspL2Characterization
   riemann_roch_dimension_formula : Count2.CurveSectionDimension
   exists_derivation_adapted_chart : ArithmeticModel.GoodModelExistence
@@ -156,14 +156,14 @@ def InvolutionGroup : Prop := ∀ (n c μ t i : ℕ) (X : Type) [TopologicalSpac
   (V : BranchedDomain (A.recursiveStep i) (n + 1)) (L : A.recursiveStep i → ℝ), A.UniformCoordinateBounds U ψ → V.IsConnectedFiniteCover → MapsTo (A.proj i) V.Ω U.Ω →
   V.p = U.p ∘ A.proj i → V.IsAdmissibleFunction (ψ ∘ A.proj i) → V.IsDifferenceOfLogWeights L → 0 < μ → 0 < t →
   volume (V.p '' {w ∈ V.Ω | V.CombinationSystem c w (t * μ)}) ≠ 0 → ∀ η > (0 : ℝ), ∀ᶠ j in atTop, ∀ h : i ≤ j,
-    (dim ((V.pull (A.exists_power_series_correction h)).boundedStepPoints (L ∘ A.exists_power_series_correction h)) : ℝ) ≤ (A.N j).relIndex (A.N i) * ((μ + n).choose (n + 1) /
+    (dim ((V.pull (A.transitionMap h)).boundedStepPoints (L ∘ A.transitionMap h)) : ℝ) ≤ (A.N j).relIndex (A.N i) * ((μ + n).choose (n + 1) /
       μ ^ (n + 1) * V.volume3 (L - (1 / 2 : ℝ) • (ψ ∘ A.proj i) + ((c + 1) / t : ℝ) • V.α) + η)
 
 def TowerComponentVolumeAndDimensionBounds : Prop := ∀ (n i : ℕ) (X : Type) [TopologicalSpace X] (A : TowerConstants2 X) (U : BranchedDomain X (n + 1))
   (z : A.recursiveStep i), U.IsConnectedFiniteCover → A.proj i z ∈ U.Ω → ∃ r : ℕ, r ≤ (A.N i).index ∧ ∀ φ, U.IsAdmissibleFunction φ →
     r * ((U.pull (A.proj i)).comp z).volume3 (φ ∘ A.proj i) ≤ (U.pull (A.proj i)).volume3 (φ ∘ A.proj i) ∧ ∀ j (h : i ≤ j),
       dim ((U.pull (A.proj j)).boundedStepPoints (φ ∘ A.proj j)) ≤
-        r * dim ((((U.pull (A.proj i)).comp z).pull (A.exists_power_series_correction h)).boundedStepPoints (φ ∘ A.proj j))
+        r * dim ((((U.pull (A.proj i)).comp z).pull (A.transitionMap h)).boundedStepPoints (φ ∘ A.proj j))
 
 def AsymptoticDimensionBound : Prop := ∀ (n : ℕ) (X : Type) [TopologicalSpace X] (A : TowerConstants2 X) (U : BranchedDomain X (n + 1)) (ψ L : X → ℝ),
   U.IsConnectedFiniteCover → A.UniformCoordinateBounds U ψ → A.LiftedCurvesHaveConstantPeriod U → U.IsAdmissibleFunction ψ → U.IsDifferenceOfLogWeights L → ∀ η > (0 : ℝ), ∀ᶠ j in atTop,
@@ -236,7 +236,7 @@ def ScaledImportStep : Prop := BoxEstimates → FieldArithmeticInputs → Scaled
 
 def FinalAssemblyStep : Prop := BoxEstimates → FieldArithmeticInputs → TowerVolumeBounds → ScaledImportIndexBound → TowerWeightPositivity
 
-structure AuxiliaryParameterEstimates : Prop where
+structure FiberAndVolumeSteps : Prop where
   secondComponent2 : InfiniteLocusGivesCurve
   firstComponent3 : FiberProductCovering
   secondComponent : BoundedDegreeReduction
@@ -263,7 +263,7 @@ structure AuxiliaryParameterEstimates : Prop where
   betweenEstimate : ScaledImportStep
   main_volume_theorem : FinalAssemblyStep
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (c : GeometricInputs2) (p : PointwiseL2Interpolation) (e : FieldArithmeticInputs) (v : TowerCoverProperties) (a : DiscAndPullbackCompatibility) :
+theorem FiberAndVolumeSteps.top (s : FiberAndVolumeSteps) (l : BoxEstimates) (c : GeometricInputs2) (p : PointwiseL2Interpolation) (e : FieldArithmeticInputs) (v : TowerCoverProperties) (a : DiscAndPullbackCompatibility) :
     TowerWeightPositivity := by
   have localEstimate2 := s.localEstimate2 l e p
   have taylor := s.taylor l

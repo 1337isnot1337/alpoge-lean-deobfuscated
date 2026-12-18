@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that whenever one map is independent of another and a third is local, some group
-element fixing the first map makes the pair of the moved third map and the first
-independent.
+Proves IndependentExtension, showing that for independent maps T and Z and a
+local map E, moving Z to a disjoint support and conjugating back yields g fixing
+T with pair2 (rename2 g E) T independent of Z.
 -/
 
 import P.Arithmetic.P.PreliminaryComparisonPrinciples
@@ -21,7 +21,7 @@ theorem extend_independence : IndependentExtension := by
   have hRenamedZDepends : DependsOn (rename2 σ Z) (I' : Set CoordSlot) := by
     simpa using hσ.depends_on_rename (Finset.disjoint_empty_left _) (Z := Z) (by simpa using hZDepends)
   have hIndicesDisjoint : Disjoint I I' := (hFreshDisjoint.mono_right Finset.subset_union_left).symm
-  have law : ApproxEqualJointLaws (pair2 T (rename2 σ Z)) (pair2 T Z) :=
+  have law : SameLaw (pair2 T (rename2 σ Z)) (pair2 T Z) :=
     Locality.same_law_pair_of_indep (indep_of_disjoint_supports hTDepends hRenamedZDepends hIndicesDisjoint) h (fun _ => rfl)
       (Locality.same_law_of_action h.2.1 σ)
   obtain ⟨g, hg⟩ := conj' (h.1.pair2 (h.2.1.rename2 σ)) (h.1.pair2 h.2.1) law

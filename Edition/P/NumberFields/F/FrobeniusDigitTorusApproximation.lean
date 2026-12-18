@@ -13,7 +13,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 namespace WittTranslationApproximation
@@ -118,7 +118,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 variable {p o : ℕ}
@@ -129,7 +129,7 @@ private theorem coord_pair_zero_nondegenerate [Fact p.Prime] (ι : ℕ ↪ ℕ) 
     (PrimeCoordinates.uniform_fibers_equiv (Equiv.arrowCongr finTwoEquiv (Equiv.refl (ZMod (p ^ (o + 1))))))
   convert h using 1
   funext ω b
-  cases b <;> simp [shearedPair, PrimeCoordinates.survives, Equiv.arrowCongr, finTwoEquiv]
+  cases b <;> simp [shearedPair, PrimeCoordinates.basisImage, Equiv.arrowCongr, finTwoEquiv]
 
 private theorem update_coord_pair_eq_shear (ι : ℕ ↪ ℕ) (z : ZMod (p ^ (o + 1))) :
     Function.update (fun k : Bool => coordForm ι (basisVector k.toNat : LevelVector p o)) false
@@ -140,9 +140,9 @@ private theorem update_coord_pair_eq_shear (ι : ℕ ↪ ℕ) (z : ZMod (p ^ (o 
   cases b <;> simp [shearedPair, add_comm]
 
 private theorem linear_combo_pair_eq_to_family_sum (z : ZMod (p ^ (o + 1))) :
-    linearCombo (basisVector 0 + z • basisVector 1 : LevelVector p o) (o + 1) =
-             toFamily2 (∑ k : Bool, (if k then z else 1) • basisVector k.toNat : LevelVector p o) := by
-  simp [linearCombo, toFamily2, add_comm]
+    cyclicSubmodule (basisVector 0 + z • basisVector 1 : LevelVector p o) (o + 1) =
+             spanSingleton (∑ k : Bool, (if k then z else 1) • basisVector k.toNat : LevelVector p o) := by
+  simp [cyclicSubmodule, spanSingleton, add_comm]
 
 theorem embedded_coord_pair_compatibility : EmbeddedCoordPairCompatibility := by
   intro p _ _ W _ D S U lam o hU hI ok ξ ι Ω X φ hφ hξ val
@@ -153,11 +153,11 @@ theorem embedded_coord_pair_compatibility : EmbeddedCoordPairCompatibility := by
     refine GradingRep.ext ?_ ?_
     · rw [up]
       change _ = mapFilt hφ (X.slopeGrading z).up
-      rw [TorusOrbits.slope_grading_up, mapFilt, val _ (.inl (linePoint_fg _ _)), linear_combo_pair_eq_to_family_sum]
+      rw [EquivariantGaussianEmbedding.slope_grading_up, mapFilt, val _ (.inl (linePoint_fg _ _)), linear_combo_pair_eq_to_family_sum]
       rfl
     · rw [down2]
       change _ = mapFilt hφ (X.slopeGrading z).down2
-      rw [TorusOrbits.slope_grading_down, mapFilt, val _ (.inr (cofinite_hyp _ _))]
+      rw [EquivariantGaussianEmbedding.slope_grading_down, mapFilt, val _ (.inr (cofinite_hyp _ _))]
       rfl
   rw [← hNX, ← update_coord_pair_eq_shear ι z]
   exact hN
@@ -174,7 +174,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 private theorem embedded_pair_zero_nondegenerate {p o : ℕ} [Fact p.Prime] (ι : ℕ ↪ ℕ) :
@@ -183,18 +183,18 @@ private theorem embedded_pair_zero_nondegenerate {p o : ℕ} [Fact p.Prime] (ι 
     (PrimeCoordinates.uniform_fibers_equiv (Equiv.arrowCongr finTwoEquiv (Equiv.refl (ZMod (p ^ (o + 1))))))
   convert h using 1
   funext ω b
-  cases b <;> simp [shearedPair, Equiv.arrowCongr, PrimeCoordinates.survives] <;> rfl
+  cases b <;> simp [shearedPair, Equiv.arrowCongr, PrimeCoordinates.basisImage] <;> rfl
 
 theorem embedded_pair_last_digit_agreement : EmbeddedPairLastDigitAgreement := by
   intro p _ _ W _ D S U lam o hU hI ok ξ ι Ω X φ hφ hξ hX
-  have hUpEq : ((X.slopeGrading 0).map hφ).up = S.G (indicatorWeight U) (o + 1) (o + 1) (coordForm ι (basisVector 0 : LevelVector p o)) := by
+  have hUpEq : ((X.slopeGrading 0).map hφ).up = S.G (identityIndicatorWeight U) (o + 1) (o + 1) (coordForm ι (basisVector 0 : LevelVector p o)) := by
     show mapFilt hφ (X.slopeGrading 0).up = _
     rw [X.slope_grading_up, zero_smul, add_zero]
     refine (hX _ (.inl (linePoint_fg _ _))).trans ?_
-    rw [S.extendedRep_of_fg (linePoint_fg _ _), S.finiteBlockFiltration_linePoint ok.pf basisVector_is_basis_image le_rfl]
+    rw [S.extendedRep_of_fg (linePoint_fg _ _), S.finiteBlockFiltration_linePoint ok.pf basisVector_isPrimitive le_rfl]
   rw [hUpEq]
   have hE : Uniform2 fun ω (_ : Unit) => coordForm ι (basisVector 0 : LevelVector p o) ω :=
-    PrimeCoordinates.Uniform2.comp (nondegenerate_of_primitive basisVector_is_basis_image) (PrimeCoordinates.uniform_fibers_equiv (Equiv.funUnique Unit _).symm)
+    PrimeCoordinates.Uniform2.comp (nondegenerate_of_primitive basisVector_isPrimitive) (PrimeCoordinates.uniform_fibers_equiv (Equiv.funUnique Unit _).symm)
   have hUnitMatrixSum : (fun (α : Unit) ω => ∑ β, (((Matrix.of fun (_ : Unit) (b : Bool) =>
       if b then (0 : ℤ) else 1) α β :
       ℤ) : ZMod (p ^ (o + 1))) * shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0 β ω) =
@@ -216,7 +216,7 @@ theorem embedded_pair_last_digit_agreement : EmbeddedPairLastDigitAgreement := b
     cases b <;> simp [pairRow]
   have hbase : ξ (fun _ : Unit => coordForm ι (basisVector 0 : LevelVector p o)) (1 : Matrix Unit Unit (ResidueClosureWittVectors p))
       (Pi.single ((), Fin.last o) 1) =
-      S.G (indicatorWeight U) (o + 1) (o + 1) (coordForm ι (basisVector 0 : LevelVector p o)) := by
+      S.G (identityIndicatorWeight U) (o + 1) (o + 1) (coordForm ι (basisVector 0 : LevelVector p o)) := by
     refine (hξ.2.base _ _ hE).trans ?_
     rw [S.weightedGeneratorSum_single ok.pf hE, Fin.val_last]
   refine hbase.symm.trans ((congrArg (fun Z : Unit → SampleDomain → ZMod (p ^ (o + 1)) =>
@@ -238,25 +238,25 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 section Blocks
 open AuxiliaryTheory.PrimeCoordinates
-variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {Dg : WeightedSupportSystem W} [W.IsDense] (S : Scheme2 Dg) {U : Set ℝ}
+variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {Dg : WeightedSupportSystem W} [W.IsDense] (S : WindowWeightScheme Dg) {U : Set ℝ}
   {lam : ℝ≥0}
-  (ok : withinBounds p (indicatorWeight U) lam)
+  (ok : withinBounds p (identityIndicatorWeight U) lam)
 include ok
 
 private theorem smul_extended_rep_linear_combo {m : ℕ} (ι : ℕ ↪ ℕ) (g : PrimeCoordinates.RenamingGroup) {a : LevelVector p m}
     (ha : IsPrimitive2 a) {i : ℕ}
-    (hi : i ≤ m + 1) : g • S.extendedRep (indicatorWeight U) lam ι (linearCombo a i) =
-        S.G (indicatorWeight U) (m + 1) i (rename2 g (coordForm ι a)) := by
+    (hi : i ≤ m + 1) : g • S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule a i) =
+        S.G (identityIndicatorWeight U) (m + 1) i (rename2 g (coordForm ι a)) := by
   rw [S.extendedRep_of_fg (linePoint_fg a i), S.finiteBlockFiltration_linePoint ok.pf ha hi, (S.up_symmetric ok.pf hi).eqv g _ (nondegenerate_of_primitive ha)]
 
 private theorem gram_extended_rep_eq_zero_of_disjoint {m m' : ℕ} {ι ι' : ℕ ↪ ℕ} (h : ∀ l l', ι l ≠ ι' l') {N : Condition p m}
     {N' : Condition p m'}
-    (hN : isTame N) (hN' : isTame N') : pairing2 (S.extendedRep (indicatorWeight U) lam ι N) (S.extendedRep (indicatorWeight U) lam ι' N') = 0 :=
+    (hN : isTame N) (hN' : isTame N') : pairing2 (S.extendedRep (identityIndicatorWeight U) lam ι N) (S.extendedRep (identityIndicatorWeight U) lam ι' N') = 0 :=
   let ⟨_, _, on⟩ := S.extendedRep_polar_supported ok hN
   let ⟨_, _, hOnOther⟩ := S.extendedRep_polar_supported ok hN'
   PrimeCoordinates.gram_eq_zero_of_disjoint_support (disjoint_initialCoordSet_of_avoids h _ _ _ _) (S.extendedRep_polar_supported ok hN).1 on hOnOther
@@ -265,8 +265,8 @@ variable [NeZero p]
 
 private theorem generator_eq_single_step_of_le {m n : ℕ} (hm : m < n) {L : SampleDomain → ZMod (p ^ n)}
     (hL : Uniform2 fun ω (_ : Unit) => L ω)
-    {i : Fin n} (hi : (i : ℕ) ≤ m) : S.G (indicatorWeight U) (m + 1) (i + 1) (PrimeCoordinates.reduce2 p (m + 1) ∘ L) =
-      S.trivial_of_quartic_vanish (indicatorWeight U) n (fun _ : Unit => L) (Pi.single ((), i) 1) := by
+    {i : Fin n} (hi : (i : ℕ) ≤ m) : S.G (identityIndicatorWeight U) (m + 1) (i + 1) (PrimeCoordinates.reduce2 p (m + 1) ∘ L) =
+      S.windowGeneratorSum (identityIndicatorWeight U) n (fun _ : Unit => L) (Pi.single ((), i) 1) := by
   rw [S.weightedGeneratorSum_single ok.pf hL, ← S.generator_up (Nat.succ_le_succ hi) hm]
 
 private def blockDataOfDisjointEmbeddings {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ] {j : σ → ℕ}
@@ -275,22 +275,22 @@ private def blockDataOfDisjointEmbeddings {n : ℕ} {σ : Type} [Fintype σ] [De
     (sep : ∀ β β' l l', ι β l = ι β' l' → β = β')
     (hg : ∀ β b, rename2 g (PrimeCoordinates.coord2 (p ^ (j β + 1)) (ι β (Bool.toNat b))) =
         PrimeCoordinates.reduce2 p (j β + 1) ∘ E (β, b))
-    (Ω : σ → FiniteRankModel.{0} (PrimeFieldClosure p)) (X : ∀ β, TorusOrbits (j β) (Ω β) (logInner p (indicatorWeight U) (indicatorWeight U)))
+    (Ω : σ → FiniteRankModel.{0} (PrimeFieldClosure p)) (X : ∀ β, EquivariantGaussianEmbedding (j β) (Ω β) (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)))
     (φ : ∀ β, (Ω β).toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : ∀ β, FiniteRankModel.PreservesDim (φ β))
-    (e : ∀ β N, isTame N → FiniteRankModel.mapFiltration (φ β) (hφ β Unit) ((X β).ζ N) = S.extendedRep (indicatorWeight U) lam (ι β) N) :
-    BlockData (S.trivial_of_quartic_vanish (indicatorWeight U) n) (logInner p (indicatorWeight U) (indicatorWeight U)) j E :=
+    (e : ∀ β N, isTame N → FiniteRankModel.mapFiltration (φ β) (hφ β Unit) ((X β).ζ N) = S.extendedRep (identityIndicatorWeight U) lam (ι β) N) :
+    BlockData (S.windowGeneratorSum (identityIndicatorWeight U) n) (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)) j E :=
   have val : ∀ β N, isTame N → FiniteRankModel.mapFiltration ((W.act.hom g).comp (φ β)) (((hφ β).comp (W.hActDim g)) Unit)
       ((X β).ζ N) =
-      g • S.extendedRep (indicatorWeight U) lam (ι β) N := fun β N hN => by
+      g • S.extendedRep (identityIndicatorWeight U) lam (ι β) N := fun β N hN => by
     rw [← e β N hN]
     rfl
-  { Ω := Ω, X := X, φ := fun β => (W.act.hom g).comp (φ β), size2 := fun β => (hφ β).comp (W.hActDim g)
-    trace_zero_on_real_span := fun β β' N N' ne hN hN' => by
+  { Ω := Ω, X := X, φ := fun β => (W.act.hom g).comp (φ β), preservesDim := fun β => (hφ β).comp (W.hActDim g)
+    pairing_eq_zero_of_distinct_tame_blocks := fun β β' N N' ne hN hN' => by
       rw [val β N hN, val β' N' hN', inner_smul_smul2]
       exact gram_extended_rep_eq_zero_of_disjoint S ok (fun l l' e => ne (sep _ _ _ _ e)) hN hN'
     shiftValue := fun β y i hi => by
-      rw [val β _ (.inl (linePoint_fg _ _)), smul_extended_rep_linear_combo S ok _ g (basis_image_zero_add_smul_one _) (Nat.succ_le_succ hi),
-        ← generator_eq_single_step_of_le S ok (hj β) (nondegenerate_sheared_pair_first hE β y) hi]
+      rw [val β _ (.inl (linePoint_fg _ _)), smul_extended_rep_linear_combo S ok _ g (isPrimitive2_zero_add_smul_one _) (Nat.succ_le_succ hi),
+        ← generator_eq_single_step_of_le S ok (hj β) (uniform_sheared_pair_first hE β y) hi]
       congr 1
       funext ω
       have Z := congrFun (hg β false) ω
@@ -300,8 +300,8 @@ private def blockDataOfDisjointEmbeddings {n : ℕ} {σ : Type} [Fintype σ] [De
           Pi.smul_apply, smul_eq_mul,
         PrimeCoordinates.reduce_add (hj β), PrimeCoordinates.reduce_mul (hj β), Z, X]
     unitValue := fun β i hi => by
-      rw [val β _ (.inl (linePoint_fg _ _)), smul_extended_rep_linear_combo S ok _ g basis_image_one_vector (Nat.succ_le_succ hi),
-        ← generator_eq_single_step_of_le S ok (hj β) (nondegenerate_pair_second hE β) hi, coordForm, linear_form_single_one, ← hg β true, Bool.toNat_true] }
+      rw [val β _ (.inl (linePoint_fg _ _)), smul_extended_rep_linear_combo S ok _ g isPrimitive2_basisVector_one (Nat.succ_le_succ hi),
+        ← generator_eq_single_step_of_le S ok (hj β) (uniform_pair_second hE β) hi, coordForm, linear_form_single_one, ← hg β true, Bool.toNat_true] }
 
 end Blocks
 
@@ -341,7 +341,7 @@ theorem block_torus_of_uniform_models : BlockTorusOfUniformModels := by
   refine ⟨blockDataOfDisjointEmbeddings S ok hj hE ι g sep hg Ω X φ hφ e, fun β z => ?_⟩
   obtain ⟨hFullLevel, hFullSpec⟩ := full (j β)
   obtain ⟨c, hc⟩ := hAgreeAux (j β) hFullLevel (ι β) (Ω β) (X β) (φ β) (hφ β) hFullSpec (e β) z
-  have hLevelProp : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (j β + 1) (E α ω) := nondegenerate_coord_reduction hE fun _ => hj β
+  have hLevelProp : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (j β + 1) (E α ω) := uniform_coord_reduction hE fun _ => hj β
   have hLevelPropPair : Uniform2 fun ω b => PrimeCoordinates.reduce2 p (j β + 1) (E (β, b) ω) :=
     hLevelProp.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom (AddMonoidHom.pi fun b : Bool =>
       Pi.evalAddMonoidHom (fun _ : σ × Bool => ZMod (p ^ (j β + 1))) (β, b)) fun c =>

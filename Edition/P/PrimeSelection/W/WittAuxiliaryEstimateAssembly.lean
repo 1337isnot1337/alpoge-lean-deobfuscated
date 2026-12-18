@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 Orthogonal2 GaussianFiltrationData coordLevel coordinatesOverSlots ratIndicator atomCount atomCount_map)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 StripData GaussianFiltrationData coordLevel coordinatesOverSlots finsetIndicator atomCount atomCount_map)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex CoordPolynomial truncatedSpace integerWittPoint weightAtMost weightBelow translatedWeightAbove indicatorWeight2 ev mem_weightAtMost_iff mem_weight_lt_iff mem_weight_gt_iff)
 
 section Spaces
@@ -45,7 +45,7 @@ private theorem lattice_expression_le_uniform_bound [DecidableEq ι] (N N' : ℝ
   | .inf x y => sup_le (lattice_expression_le_uniform_bound N N' x) (lattice_expression_le_uniform_bound N N' y)
 end Spaces
 
-section CMFieldProperties2
+section ConstraintExpressionMaps
 variable {ι : Type}
 
 private theorem map_shift_join_atoms {V V' : Type} (e : ℝ) (g : V → V') (w : V) (ws : List V)
@@ -59,46 +59,46 @@ private theorem map_shift_join_atoms {V V' : Type} (e : ℝ) (g : V → V') (w :
     exact congrArg (LatticeExpression.sup _) ih
 
 private theorem prelim_valid_of_shift_map {V : Type} (e : ℝ) (g : V → ι → ℤ) {k : ℕ} {K : LatticeExpression (Constraint ι V)}
-    (hK : K.everyAtom (Constraint.withinBounds k)) : ((K.map (contractAtom e)).map (G.mapConstraint g)).everyAtom Admissible3 := by
-  have h : (K.map (contractAtom e)).everyAtom fun a => Admissible3 (G.mapConstraint g a) :=
-    LatticeExpression.everyAtom.compose_sum (fun a ha => by
+    (hK : K.everyAtom (Constraint.withinBounds k)) : ((K.map (contractAtom e)).map (G.mapConstraint g)).everyAtom AdmissibleLiftConstraint := by
+  have h : (K.map (contractAtom e)).everyAtom fun a => AdmissibleLiftConstraint (G.mapConstraint g a) :=
+    LatticeExpression.everyAtom.substituteAtoms (fun a ha => by
       cases a with
       | t z T θ => exact ha.1
       | c ω γ => exact ha.1) hK
-  exact LatticeExpression.everyAtom.compose_sum (fun _ ha => ha) h
-end CMFieldProperties2
+  exact LatticeExpression.everyAtom.substituteAtoms (fun _ ha => ha) h
+end ConstraintExpressionMaps
 
 section Prime
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
-  {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
-  {X : G.IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
+  {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ}
+  {X : G.PairedCoordinateIndex dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
 
 private theorem eval_expr_eq_initial_node_eval (d : GaussianFiltrationData ζ κ (coordLevel dep) X) (Y : TailControlledPoint p W.M (coordLevel dep) κ)
-    (hY : Y.toGeometricPoint2 = d.interp) {s : InfiniteDepthScaling} {P : Orthogonal2} {σ : ℝ} (hNonzero : Nonempty (G.SignedDigitExpansion dep))
+    (hY : Y.toGeometricPoint2 = d.toGeometricPoint) {s : InfiniteDepthScaling} {P : StripData} {σ : ℝ} (hWittCoordIndexNonempty : Nonempty (G.WittCoordinateIndex dep))
     (hA : P.A = s.A * σ) (hN : P.N = s.N * σ) (hΔ : P.Δ = s.ε * P.N) {V : Type} (y : V → ι → ℤ)
     (x : LatticeExpression (Constraint ι V)) :
     G.evalConstraintExpr s ζ X σ y x =
-      (x.map (G.mapConstraint fun v l => (((y v l : ZMod (p ^ n))).val : ℤ))).eval (initialNodeLabel Y.toGeometricPoint2 P) := by
+      (x.map (G.mapConstraint fun v l => (((y v l : ZMod (p ^ n))).val : ℤ))).eval (constraintSubmodule Y.toGeometricPoint2 P) := by
   unfold G.evalConstraintExpr
   rw [LatticeExpression.eval_compose, LatticeExpression.eval_map2, hY]
   congr 1
   funext a
   cases a with
-  | t z T θ => exact G.scale_eval_compat_holds.eval_shift_constraint d hNonzero hA hN hΔ _ T θ
-  | c ω γ => exact G.scale_eval_compat_holds.eval_weight_constraint d hNonzero hA hN hΔ ω γ
+  | t z T θ => exact G.scale_eval_compat_holds.eval_shift_constraint d hWittCoordIndexNonempty hA hN hΔ _ T θ
+  | c ω γ => exact G.scale_eval_compat_holds.eval_weight_constraint d hWittCoordIndexNonempty hA hN hΔ ω γ
 end Prime
 
 theorem combineLocalBounds : finalGlueReduction := by
-  intro scale interp blockOfSubmodules cells upper lower unit transferCongruentPoints bound ι _ _ dep n c E hNonzero hCoordinateDependence hc hE
+  intro scale interp hCoarseLift cells upper lower unit transferCongruentPoints bound ι _ _ dep n c E hIndexNonempty hCoordinateDependence hc hE
   obtain ⟨hALower, hExp, hMass, hF4⟩ := bound ι dep n c E (logRadius (c * n))
-    (Fintype.card (CoordIndex dep)) (auxiliaryHeight c n E) hNonzero hCoordinateDependence hc hE rfl rfl rfl
+    (Fintype.card (CoordIndex dep)) (auxiliaryHeight c n E) hIndexNonempty hCoordinateDependence hc hE rfl rfl rfl
   set b : ℝ := (Fintype.card (CoordIndex dep) : ℝ) with hb
   set a : ℝ := (logRadius (c * n) : ℝ) with ha
   set F : ℝ := (auxiliaryHeight c n E : ℝ) with hF
-  have hNonempty3 : Nonempty (G.SignedDigitExpansion dep) := ⟨⟨(hNonzero.some, 0), (hCoordinateDependence hNonzero.some).1⟩⟩
+  have hNonempty3 : Nonempty (G.WittCoordinateIndex dep) := ⟨⟨(hIndexNonempty.some, 0), (hCoordinateDependence hIndexNonempty.some).1⟩⟩
   have hb1 : 1 ≤ Fintype.card (CoordIndex dep) := Fintype.card_pos_iff.2 hNonempty3
   have hOneLeB : (1 : ℝ) ≤ b := by rw [hb]; exact_mod_cast hb1
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (hCoordinateDependence hNonzero.some).1.trans_le (hCoordinateDependence hNonzero.some).2
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (hCoordinateDependence hIndexNonempty.some).1.trans_le (hCoordinateDependence hIndexNonempty.some).2
   have hFourLeE : (4 : ℝ) ≤ E := by exact_mod_cast hE
   set e : ℝ := 1 / (E : ℝ) with he
   have he0 : 0 < e := by positivity
@@ -150,9 +150,9 @@ theorem combineLocalBounds : finalGlueReduction := by
     have hESqEqInvSq : e ^ 2 = 1 / (E : ℝ) ^ 2 := by rw [he, div_pow, one_pow]
     rw [hESqEqInvSq, div_div_eq_mul_div, div_one]
     linarith only [hF4, hFLeKFF, hKFFLeSigma]
-  have sizes : TranscendenceBasisAlgSize (Fintype.card (CoordIndex dep)) n a e σ :=
-    ⟨hb1, (hCoordinateDependence hNonzero.some).1.trans_le (hCoordinateDependence hNonzero.some).2, ⟨he0, hELeQuarter⟩, ⟨hALower, hExp⟩, hCubeRatioLeSigma⟩
-  set P := gridCorner (Fintype.card (CoordIndex dep)) n a e σ with hP
+  have sizes : StripScaleBounds (Fintype.card (CoordIndex dep)) n a e σ :=
+    ⟨hb1, (hCoordinateDependence hIndexNonempty.some).1.trans_le (hCoordinateDependence hIndexNonempty.some).2, ⟨he0, hELeQuarter⟩, ⟨hALower, hExp⟩, hCubeRatioLeSigma⟩
+  set P := scaledStripData (Fintype.card (CoordIndex dep)) n a e σ with hP
   obtain ⟨h80, -, -, -, -, -, -, hScaleSpec⟩ := scale _ n a e σ P sizes rfl
   have hPGe125 : (125 : ℝ) ≤ p := by
     have h5 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 5) hSigmaGe5 3
@@ -168,16 +168,16 @@ theorem combineLocalBounds : finalGlueReduction := by
   obtain ⟨Y, hY⟩ := interp p W n ζ (σ ^ 2) (CoordIndex dep) (coordLevel dep) X d
   obtain ⟨translationData, hTranslationSpec⟩ := d.exists_eventual_translation_data hp2
   obtain ⟨D, ⟨wd⟩, hD⟩ :=
-    (hTranslationSpec.and (blockOfSubmodules p (CoordIndex dep) (coordLevel dep) W.M (σ ^ 2) Y.toGeometricPoint2 P translationData (1 / (4 * σ))
+    (hTranslationSpec.and (hCoarseLift p (CoordIndex dep) (coordLevel dep) W.M (σ ^ 2) Y.toGeometricPoint2 P translationData (1 / (4 * σ))
       (by positivity))).exists
   obtain ⟨M⟩ := hD (by rw [hY]; exact wd)
-  obtain ⟨π, hPiSpec, hdist, hcell⟩ := cells p ι dep
+  obtain ⟨π, dualE, hdist, hcell⟩ := cells p ι dep
   have hRDeltaNonneg : 0 ≤ P.R + P.Δ := by
     have hR : P.R = σ ^ 2 := rfl
     rw [hR]
     linarith only [sq_nonneg σ, h80, hOneLeB]
   obtain ⟨Z⟩ := hcell W.M (σ ^ 2) Y.toGeometricPoint2 P D (1 / (4 * σ)) hRDeltaNonneg (hScaleSpec.trans_le hp) M
-  let S : ScaledSetup p dep n a e σ := ⟨hCoordinateDependence, sizes, hp, W.M, Y, hPiSpec, ⟨π, hdist⟩, Z⟩
+  let S : ScaledSetup p dep n a e σ := ⟨hCoordinateDependence, sizes, hp, W.M, Y, dualE, ⟨π, hdist⟩, Z⟩
   have hPA : P.A = s.A * σ := rfl
   have hPN : P.N = s.N * σ := rfl
   have hPDelta : P.Δ = s.ε * P.N := rfl

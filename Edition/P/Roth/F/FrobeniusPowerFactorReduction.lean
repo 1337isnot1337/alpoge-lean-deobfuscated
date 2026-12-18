@@ -1,6 +1,9 @@
 /- Reading edition
-Uses the relation expressing y as a product to reduce powers of its Frobenius lift to
-powers of one factor modulo bounded relations.
+Proves frobenius_y_factor_reduction. Write y, a, and b for the Frobenius lifts of
+X (Sum.inl 1), X (Sum.inl 3), and X (Sum.inl 4). If 1 ≤ n, K ≤ k, and B has weight
+at most k - K, then y ^ K * B lies in the product of the join of the span of a ^ K with
+the relation space and the weight space with bound k. The proof uses ρ = y - a * b,
+where ρ is the evaluated factor relation. So y is not the product a * b alone.
 -/
 
 module
@@ -16,7 +19,7 @@ private theorem mem_weightAtMost_of_le3 {p : ℕ} [Fact p.Prime] {ι : Type} {de
     {γ γ' : ℝ} (h : Q ∈ weightAtMost p dep (PrimeCoordinates.PrimeFieldClosure p) 1 γ) (hγ : γ ≤ γ') : Q ∈ weightAtMost p dep (PrimeCoordinates.PrimeFieldClosure p) 1 γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hγ
 
-private theorem frobenius_lift_X_mem_weight_at_most_one3 {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (hn : 1 ≤ n)
+private theorem frobenius_lift_X_mem_weight_at_most_one {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (hn : 1 ≤ n)
     (l : ι) : wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := by
   have h := homogeneous_lift_exactWeight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := fun _ : ι => n) (fun _ => hn)
     (isHomogeneous_X (PrimeCoordinates.PrimeFieldClosure p) l)
@@ -29,7 +32,7 @@ private theorem eval_frobenius_pow_mem_relationSpace {p : ℕ} [Fact p.Prime] {�
   have h := homogeneous_lift_exactWeight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := fun _ : κ => n) (fun _ => hn)
     ((isHomogeneous_X (PrimeCoordinates.PrimeFieldClosure p) j).pow l)
   refine Submodule.mem_map.2 ⟨wittFrobeniusSubstitution p (fun _ : κ => n) (PrimeCoordinates.PrimeFieldClosure p) (X j ^ l), Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine mem_weightedDegGeOne.2 fun a ha => ?_
+  · refine mem_weightAtLeast_iff.2 fun a ha => ?_
     rw [mem_exactWeight_iff.1 h a ha, one_mul]
     exact_mod_cast hl
   · refine mem_weightAtMost_iff.2 fun a ha => ?_
@@ -64,7 +67,7 @@ private theorem eval_frobenius_y_factor_relation {p : ℕ} [Fact p.Prime] {n R :
   rfl
 
 private theorem frobenius_y_pow_mul_mem_span_sup {p : ℕ} [Fact p.Prime] {n k R K : ℕ} (F : MvPolynomial (Fin 2) ℤ)
-    {B : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R => n} (hn : 1 ≤ n) (hKLe25 : K ≤ k)
+    {B : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R => n} (hn : 1 ≤ n) (hK_le_k : K ≤ k)
     (hB : B ∈ weightAtMost p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) 1 ((k - K : ℕ) : ℝ)) :
     wittFrobeniusSubstitution p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Sum.inl 1)) ^ K * B ∈
       (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Sum.inl 3)) ^ K} ⊔
@@ -91,19 +94,19 @@ private theorem frobenius_y_pow_mul_mem_span_sup {p : ℕ} [Fact p.Prime] {n k R
     simp
   rw [hPowExpand]
   refine Submodule.sub_mem _ (Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))
-    (mem_weightAtMost_of_le3 (mul_mem_weightAtMost (pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one3 hn _) K) hB) ?_)) (Submodule.sum_mem _ fun m hm => ?_)
+    (mem_weightAtMost_of_le3 (mul_mem_weightAtMost (pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one hn _) K) hB) ?_)) (Submodule.sum_mem _ fun m hm => ?_)
   · rw [mul_one, ← Nat.cast_add]
     exact_mod_cast (by omega : K + (k - K) ≤ k)
   · have hmLt := Finset.mem_range.1 hm
     refine zsmul_mem (Submodule.mul_mem_mul (Submodule.mem_sup_right
       (eval_frobenius_pow_mem_relationSpace hn (wittFactorRelations p n R F) (Sum.inl 1) (by omega) (by omega)))
-      (mem_weightAtMost_of_le3 (mul_mem_weightAtMost (pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one3 hn _) _) hB) ?_)) _
+      (mem_weightAtMost_of_le3 (mul_mem_weightAtMost (pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one hn _) _) hB) ?_)) _
     rw [mul_one, ← Nat.cast_add]
     exact_mod_cast (by omega : K - (m + 1) + (k - K) ≤ k)
 
 theorem frobenius_y_factor_reduction : frobeniusYFactorReduction := by
-  intro p _ n k R K F B hn hKLe25 hB
+  intro p _ n k R K F B hn hK_le_k hB
   simp only [MvPolynomial.map_X]
-  exact frobenius_y_pow_mul_mem_span_sup F hn hKLe25 hB
+  exact frobenius_y_pow_mul_mem_span_sup F hn hK_le_k hB
 
 end ArithmeticCore.Roth2

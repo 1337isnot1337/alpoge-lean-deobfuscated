@@ -82,7 +82,7 @@ def assembleDatum (f : Fin (dim S.g S.m) ⊕ Fin S.g → K) (Q : Fin S.M ⊕ Fin
     fun i => f (.inl i), fun i => f (.inr i), fun j => Q (.inl j), fun j => Q (.inr (.inl j)),
     fun j => Q (.inr (.inr j))⟩
 
-def Core (t : Sigma2 S → k) : Prop := ∃ f Q, (assembleDatum c X e f Q).IsWellFormed ∧ t = coordinates4 (assembleDatum c X e f Q).discriminant_estimates_le_bound
+def Core (t : Sigma2 S → k) : Prop := ∃ f Q, (assembleDatum c X e f Q).IsWellFormed ∧ t = coordinates4 (assembleDatum c X e f Q).toAuxiliaryCoordinates
 
 def IsCompatible5 (t : Sigma2 S → k) (z : Fin 2 → K) : Prop := ImportedModel (fun i => c (.inl i)) z ∧
   ∃ X e, IsNormalizedFrameData S.g S.n₀ S.n₁ S.L S.L z X (parameterCoords c) e ∧ Core c X e t

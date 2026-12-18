@@ -14,7 +14,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -53,7 +53,7 @@ theorem busemannSlope_lower_bound (hn : 0 < R.n) :
     simpa using ((hDistTendstoZero.const_mul ((k : ℝ) + 3)).mul_const (norm2 (S.K Z w))).const_mul (𝔭.depth R)
   obtain ⟨a, ha₁, ha₂⟩ := ((hDistTendstoZero.eventually (gt_mem_nhds e2)).and (tl'.eventually (gt_mem_nhds
       e2))).exists
-  obtain ⟨x, hx, hb⟩ := BoundedRoots.exists_power_series_correction (S := S) hn hPrimeData hZMem hz' hGamma hw hL k a
+  obtain ⟨x, hx, hb⟩ := BoundedRoots.exists_near_tripleForm_busemannSlope_bound (S := S) hn hPrimeData hZMem hz' hGamma hw hL k a
   refine ⟨x, by linarith, ?_⟩
   show _ ≤ 𝔭.depth R * (S.stageFactor 𝔭).busemannSlope x ((S.stageFactor 𝔭).ν (S.K Z w))
   nlinarith [hb, hk₂, ha₂]
@@ -102,14 +102,14 @@ theorem tendsto_tripleNormLimit {x y z : S.X} {x' y' z'} (hx : S.DegreeCompatibl
     have := (S.norm_triple_glue_lipschitz_bounds (hModLoc x i) (hModLoc y i) (hModLoc z i) (hModLoc x i) (hModLoc y i) (hModLoc z i) (hLamNonneg2 i)).2
     linarith
   have lim : Tendsto f (R.U : Filter ℕ) (𝓝 (S.tripleNormLimit x y z)) := tendsto_ultrafilterLimit_of_bounded R.U hEventuallyAbsBound
-  have importedHeightGapProof : Tendsto (fun i => dist (x' i) (S.rep x i) / S.lam i + dist (y' i) (S.rep y i) /
+  have hDistanceSumLimit : Tendsto (fun i => dist (x' i) (S.rep x i) / S.lam i + dist (y' i) (S.rep y i) /
       S.lam i +
       dist (z' i) (S.rep z i) / S.lam i) (R.U : Filter ℕ) (𝓝 0) := by
     simpa using ((DegreeCompatible.tendsto_dist_ultraproduct hx (S.rep_spec2 x)).add (DegreeCompatible.tendsto_dist_ultraproduct hy (S.rep_spec2 y))).add
       (DegreeCompatible.tendsto_dist_ultraproduct hz (S.rep_spec2 z))
   have hScaledNormDiffTendsto : Tendsto (fun i => MetricCone.norm2 (S.degree_blockSum_ge (x' i) (y' i) (z' i)) / S.lam i -
       f i) (R.U : Filter ℕ) (𝓝 0) := by
-    refine squeeze_zero_norm (fun i => ?_) importedHeightGapProof
+    refine squeeze_zero_norm (fun i => ?_) hDistanceSumLimit
     have up := (S.norm_triple_glue_lipschitz_bounds (S.exists_range_of_rep hx i) (S.exists_range_of_rep hy i) (S.exists_range_of_rep hz i) (hModLoc x i) (hModLoc y
         i) (hModLoc z i)
       (hLamNonneg2 i)).1
@@ -124,11 +124,11 @@ theorem tripleNormLimit_sub_le (x y z x' y' z' : S.X) : S.tripleNormLimit x y z 
     dist z z' := by
   have hLamNonneg2 : ∀ i, (0 : ℝ) ≤ S.lam i := fun i => Nat.cast_nonneg _
   have hModLoc := fun (u : S.X) i => S.exists_range_of_rep (S.rep_spec2 u) i
-  have importedHeightGapProof := ((DegreeCompatible.tendsto_dist_ultraproduct (S.rep_spec2 x) (S.rep_spec2 x')).add (DegreeCompatible.tendsto_dist_ultraproduct (S.rep_spec2 y)
+  have hDistanceSumLimit := ((DegreeCompatible.tendsto_dist_ultraproduct (S.rep_spec2 x) (S.rep_spec2 x')).add (DegreeCompatible.tendsto_dist_ultraproduct (S.rep_spec2 y)
     (S.rep_spec2 y'))).add (DegreeCompatible.tendsto_dist_ultraproduct (S.rep_spec2 z) (S.rep_spec2 z'))
   exact le_of_tendsto_of_tendsto' ((S.tendsto_tripleNormLimit (S.rep_spec2 x) (S.rep_spec2 y) (S.rep_spec2 z)).sub
-    (S.tendsto_tripleNormLimit (S.rep_spec2 x') (S.rep_spec2 y') (S.rep_spec2 z'))) importedHeightGapProof fun i =>
+    (S.tendsto_tripleNormLimit (S.rep_spec2 x') (S.rep_spec2 y') (S.rep_spec2 z'))) hDistanceSumLimit fun i =>
     (S.norm_triple_glue_lipschitz_bounds (hModLoc x i) (hModLoc y i) (hModLoc z i) (hModLoc x' i) (hModLoc y' i) (hModLoc z' i) (hLamNonneg2 i)).1
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

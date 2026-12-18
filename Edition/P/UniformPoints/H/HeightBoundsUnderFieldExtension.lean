@@ -22,8 +22,8 @@ theorem valuation_le_of_comap_le (φ : K →+* L) (O : ValuationSubring L) {a b 
   rw [map_mul, map_mul]
   exact mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 c.2)
 theorem height_conductor_bound_map [Fintype σ] [DecidableEq σ] [Fintype ι] {z : σ → K} {D : σ → Derivation k K K} {D' : σ → Derivation F L L} (φ : K →+* L)
-    (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c') (f : hFLe3 z D) (cm : ∀ a x, D' a (φ x) = φ (D a x)) (x : ι → K) (c : ℤ) {m : ℕ} {g : K}
-    (h : ∀ O, RelativeDerivation k O → FieldInequalityAt D O m g (ht x O ^ c)) (O : ValuationSubring L) (hRightO2 : RelativeDerivation F O) : FieldInequalityAt D' O m (φ g) (ht (φ ∘ x) O ^ c) := by
+    (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c') (f : TranscendenceBasisWithDualDerivations z D) (cm : ∀ a x, D' a (φ x) = φ (D a x)) (x : ι → K) (c : ℤ) {m : ℕ} {g : K}
+    (h : ∀ O, IsDiscreteValuationRingOver k O → HasLogJacobianValuationBound D O m g (ht x O ^ c)) (O : ValuationSubring L) (hRightO2 : IsDiscreteValuationRingOver F O) : HasLogJacobianValuationBound D' O m (φ g) (ht (φ ∘ x) O ^ c) := by
   have := hRightO2.1
   rcases LowerComparisonBaseChange.map_mem_or_isDVR_comap φ O with t | t
   · refine ⟨φ ∘ z, fun _ => t _, ?_⟩
@@ -58,7 +58,7 @@ theorem adjoin_comp_eq_top_of_range_generates (h : adjoin F (range j) = ⊤) {z 
   top_le_iff.1 (h.ge.trans (adjoin_le_iff.2 (range_subset_iff.2 fun _ =>
     (e.ge.trans ((adjoin_le_iff (T := ((adjoin F (range (j ∘ z))).restrictScalars k).comap j)).2 (range_subset_iff.2 fun i => subset_adjoin F _ ⟨i, rfl⟩))) trivial)))
 end
-theorem base_change_of_height_inputs (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (toTensor2 : UniformBounds2.BaseChangeProperties2) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.transferLevelBound := by
+theorem level_bound_transfer_of_base_change (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hBaseChange : UniformBounds2.BaseChangeProperties2) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.transferLevelBound := by
   rintro assemble_growth_consequence ⟨c, cc, h⟩
   refine ⟨c, cc, fun s k _ _ ratMatrixQuot K _ _ ge n hn z D l u n0 f top ⟨P, P0, isChartPlace, isIntPolyFamily⟩ ⟨relativeMass, u0, hEq, volume⟩ _ => ?_⟩
   have := charZero_of_algebra Qbar k
@@ -70,16 +70,16 @@ theorem base_change_of_height_inputs (left_supplement_of_base : UniformBounds2.A
     exact (topEquiv (F := Qbar) (E := k)).surjective.countable
   obtain ⟨e⟩ := FieldDescent.copyIndex k
   let _ := e.toAlgebra
-  obtain ⟨L, _, _, _, _, j, fr⟩ := toTensor2.2 k K f.fg ℂ
+  obtain ⟨L, _, _, _, _, j, fr⟩ := hBaseChange.2 k K f.fg ℂ
   have top' := adjoin_comp_eq_top_of_range_generates j fr.1 top
-  obtain ⟨D', f', -⟩ := (left_supplement_of_base ℂ L ((congrArg IntermediateField.FG top').mp (fg_adjoin_of_finite (finite_range _))) (Fin n) _ (ValuationDescent2.vertexProduct fr.1 fr.2 f.tb)).1
+  obtain ⟨D', f', -⟩ := (hDualDerivations ℂ L ((congrArg IntermediateField.FG top').mp (fg_adjoin_of_finite (finite_range _))) (Fin n) _ (ValuationDescent2.vertexProduct fr.1 fr.2 f.tb)).1
   have up := fun (a : ℤ) m g => height_conductor_bound_map (m := m) (g := g) (j : K →+* L) (fun c => ⟨_, (j.commutes c).trans (IsScalarTower.algebraMap_apply k ℂ L c)⟩) f (ValuationDescent2.composeLeft j f.tb f.dual f'.dual) z a
-  refine h s L (toTensor2.1 k ℂ L K j f.fg ge fr).1 n hn (j ∘ z) D' l (j u) n0 f' top' ⟨map (algebraMap k ℂ) P, (map_ne_zero_iff _ (map_injective _ (algebraMap k ℂ).injective)).2 P0,
+  refine h s L (hBaseChange.1 k ℂ L K j f.fg ge fr).1 n hn (j ∘ z) D' l (j u) n0 f' top' ⟨map (algebraMap k ℂ) P, (map_ne_zero_iff _ (map_injective _ (algebraMap k ℂ).injective)).2 P0,
     (Finset.sup_mono (support_map_subset _ _)).trans isChartPlace, ?_⟩ ⟨relativeMass, (map_ne_zero j).2 u0, fun O d => ?_, fun b hMem => ?_⟩ fun _ m m0 => ?_
   · rw [aeval_map_algebraMap]
     exact (comp_aeval_apply z j P).symm.trans (by rw [isIntPolyFamily, map_zero])
   · exact (up (-1) l u (fun O d => (hEq O d).mono (zpow_neg_one _).ge) O d).mono (zpow_neg_one _).le
-  · rw [lower_comparison_of_hypotheses k ℂ L K j ge fr (Fin n) _ D D' _ f f']
+  · rw [hDerivationBaseChange k ℂ L K j ge fr (Fin n) _ D D' _ f f']
     exact (finrank_span_image_le j _ (derivation_space_properties_proof k K f.fg (Fin n) _ D f _).1).trans (volume b hMem)
   · obtain ⟨g, hgMem, hg⟩ := assemble_growth_consequence k K f.fg (Fin n) _ D f ratMatrixQuot l relativeMass ((Submodule.ne_bot_iff _).2 ⟨u, mem_weightedDerivationSpace_iff.2 fun O d => (hEq O d).mono (inv_le_one_of_one_le₀ (one_le_height7 _ _)), u0⟩) m m0
     rw [Fintype.card_fin] at hg

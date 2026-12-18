@@ -33,6 +33,6 @@ theorem P.embedding_dist_pseudometric : Resultant3.embeddingDist_pseudometric_fa
 
 theorem P.swapped_interval_data_exists : Resultant3.exists_swapped_interval_data := fun _ _ _ _ _ _ _ _ Λ => exists_swapped_interval_data Λ
 
-theorem P.unit_base_degree_zero : Resultant3.unitB_degree_eq_zero := fun _ _ _ _ _ _ S τ x => unitB_degree_eq_zero S τ x
+theorem P.pair_distance_zero_on_paired_image : Resultant3.PairDistanceEqZeroOnPairedImage := fun _ _ _ _ _ _ S τ x => pairDistance_pairedImage_eq_zero S τ x
 
 end TwoEmbeddingInterpolation

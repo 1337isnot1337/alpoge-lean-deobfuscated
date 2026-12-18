@@ -1,6 +1,10 @@
 /- Reading edition
-Separates powers of an adjoined Teichmüller inverse from evaluated monomials and bounds
-the filtration weight after clearing those powers.
+Evaluates monomials with a Teichmüller element in the extra coordinate. The value is
+either zero, from a positive Witt coefficient, or a power of the element times a
+monomial in the remaining coordinates. The matching index-weight identity is proved
+with it. Then, when the two elements multiply to one, a power of the inverse clears
+the element powers. The proof places the result in the image of the weight-at-most
+submodule with bound `(c + 1) * k`.
 -/
 
 module

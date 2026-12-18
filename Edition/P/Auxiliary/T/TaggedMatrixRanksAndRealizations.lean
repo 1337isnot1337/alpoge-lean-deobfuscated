@@ -1,7 +1,7 @@
 /- Reading edition
-Defines matrix ranks with ordered row and column labels, constructs dual ranks by
-transposition and height negation, and introduces realizations in measured submodule
-systems.
+Defines ranks of matrices with ordered row and column tags, their duals and
+realizations. IsTagHomogeneous means that shifting column tags by c multiplies
+rank by exp c and shifting row tags by c multiplies it by exp (−c).
 -/
 
 module
@@ -101,7 +101,7 @@ theorem dual_rank_apply (r : TaggedMatrixRank C R) {ι κ : Type} [Fintype ι] [
     (m : Matrix κ ι ℚ) : r.reflect2.N b a m = r.N (Tag.neg2 ∘ a) (Tag.neg2 ∘ b) m.transpose :=
   r.exists_dual_rank.choose_spec b a m
 
-structure IsEigen (r : TaggedMatrixRank C R) : Prop where
+structure IsTagHomogeneous (r : TaggedMatrixRank C R) : Prop where
   col : ∀ {ι κ} [Fintype ι] [Fintype κ] (b : κ → Tag R) (a : ι → Tag C) (m : Matrix κ ι ℚ) (c : ℝ),
     (r.N b (Tag.up c ∘ a) m : ℝ) = Real.exp c * r.N b a m
   row : ∀ {ι κ} [Fintype ι] [Fintype κ] (b : κ → Tag R) (a : ι → Tag C) (m : Matrix κ ι ℚ) (c : ℝ),
@@ -120,7 +120,7 @@ end OrderedMatrixRank
 section FiniteMatrixIndices
 variable {M : SubmoduleModel.{0} ℚ} {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 def span2 (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) : M.Sub μ := univ.sup fun i => SubmoduleModel.Sub.mapVector (fun m => q m i) (U i)
-def importedIteratedJumpAckermannBound (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : M.Sub μ := univ.inf fun k =>
+def matrixPreimage (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : M.Sub μ := univ.inf fun k =>
     (K k).comap2 fun _ m => p k m
 end FiniteMatrixIndices
 
@@ -131,7 +131,7 @@ structure RankRealization {C R : Type} [Preorder C] [Preorder R] (r : OrderedMat
   monoLeft : Monotone U
   monoRight : Monotone K
   rel_eq : ∀ {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ] (a : ι → C) (b : κ → R)
-    (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ), M.rel (span2 q (U ∘ a)) (importedIteratedJumpAckermannBound p (K ∘ b)) = r.N b a (p * q)
+    (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ), M.rel (span2 q (U ∘ a)) (matrixPreimage p (K ∘ b)) = r.N b a (p * q)
 
 namespace RankRealization
 variable {C R C' R' : Type} [Preorder C] [Preorder R] [Preorder C'] [Preorder R'] {r r' : OrderedMatrixRank C R}
@@ -149,13 +149,13 @@ def pull (ρ : RankRealization r) (f : C' →o C) (g : R' →o R) : RankRealizat
 def low (ρ : RankRealization r) {κ : Type} [Fintype κ] (b : κ → R) : ρ.Sub Unit := univ.inf (ρ.K ∘ b)
 def high (ρ : RankRealization r) {ι : Type} [Fintype ι] (a : ι → C) : ρ.Sub Unit := univ.sup (ρ.U ∘ a)
 
-inductive CorrespondingSubmodules (ρ : RankRealization r) (ρ' : RankRealization r') {integerShift : Type}
-    [Fintype integerShift] (b₀ : integerShift → R) :
+inductive CorrespondingSubmodules (ρ : RankRealization r) (ρ' : RankRealization r') {BaseIdx : Type}
+    [Fintype BaseIdx] (b₀ : BaseIdx → R) :
     ∀ (ι : Type) [Fintype ι], ρ.Sub ι → ρ'.Sub ι → Prop
   | basic {ι κ ν μ : Type} [Fintype ι] [Fintype κ] [Fintype ν] [Fintype μ] (a : ι → C) (b : κ → R)
       (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) (m : Matrix μ ν ℚ) :
-      CorrespondingSubmodules ρ ρ' b₀ μ ((span2 q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)).map m ⊔ (ρ.low b₀).pow μ)
-        ((span2 q (ρ'.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ'.K ∘ b)).map m ⊔ (ρ'.low b₀).pow μ)
+      CorrespondingSubmodules ρ ρ' b₀ μ ((span2 q (ρ.U ∘ a) ⊓ matrixPreimage p (ρ.K ∘ b)).map m ⊔ (ρ.low b₀).pow μ)
+        ((span2 q (ρ'.U ∘ a) ⊓ matrixPreimage p (ρ'.K ∘ b)).map m ⊔ (ρ'.low b₀).pow μ)
   | sup {ι : Type} [Fintype ι] {A B A' B'} : CorrespondingSubmodules ρ ρ' b₀ ι A A' → CorrespondingSubmodules ρ ρ' b₀ ι B B' →
       CorrespondingSubmodules ρ ρ' b₀ ι (A ⊔ B) (A' ⊔ B')
   | inf {ι : Type} [Fintype ι] {A B A' B'} : CorrespondingSubmodules ρ ρ' b₀ ι A A' → CorrespondingSubmodules ρ ρ' b₀ ι B B' →

@@ -192,7 +192,7 @@ private theorem exists_three_point_fiber_defect_bound : ∃ C₀ : ℝ, ∀ (w :
 private theorem scaled_three_point_transfer_norm_le {w : ZeroEstimates.Setup2} {Γ : Type} [Fintype Γ] (ϖ : ℝ≥0) (hϖ : 1 ≤ ϖ) (modulus5 : ℕ)
     (y : Fin 3 → StructuralData w Γ) (X₀ : SampleDomain → Γ) (hXZero2 : Uniform2 X₀) {R o b : ℝ} (D : Fin 3 → ℝ)
     (hy : ∀ v, HasUniformPathApproximation (y v) R (D v) o) (hR : R ≤ modulus5 / ϖ) (hb : ∀ v, norm2 ((ϖ : ℝ≥0) • (y v).Y X₀) ≤ b) :
-    norm2 ((StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ modulus5 y)).Y X₀) ≤ 3 * (2 * (ϖ * o) + 1 + b) / ϖ := by
+    norm2 ((StructuralData.smul 3 (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ modulus5 y)).Y X₀) ≤ 3 * (2 * (ϖ * o) + 1 + b) / ϖ := by
   have hOneLeVarpi : (1 : ℝ) ≤ ϖ := by exact_mod_cast hϖ
   have hVarpiPos : (0 : ℝ) < ϖ := by linarith
   have hVarpiPosNN : (0 : ℝ≥0) < ϖ := by exact_mod_cast hVarpiPos

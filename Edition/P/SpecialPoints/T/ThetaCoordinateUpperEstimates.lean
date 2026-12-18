@@ -11,7 +11,7 @@ namespace PureShimuraBounds2.ValuationMatrixBounds.ExponentialChartBounds
 open PureShimura2 PureShimura2.Datum2 Matrix Complex Metric K Function
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open H (modularAction)
-variable {F : ℕ → ℕ} {S : Scheme2} (idealUnit : N.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hResidueLift2 : EntrywiseAnalyticAt.SideFactorFamily) (g : GroundRelation F)
+variable {F : ℕ → ℕ} {S : Scheme2} (idealUnit : N.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hResidueLift2 : EntrywiseAnalyticAt.SideFactorFamily) (g : MonotoneWithAckermannLowerBound F)
 
 theorem theta_coord_le_factor_mul_norm {D : Datum2} {C : D.ThetaFamilyData} {i} (h : {i} ∈ C.𝒯 3) (y) : ‖C.θ 3 y i‖ ≤ productNorm C y * ‖C.θ 3 y‖ := by
   have := Finset.single_le_sum (f := fun T => ∏ i ∈ T, ‖C.θ 3 y i‖ / ‖C.θ 3 y‖) (fun T _ => by positivity) h
@@ -24,7 +24,7 @@ include idealUnit cn hResidueLift2 g
 theorem up (quarterMin : EntrywiseAnalyticAt.boundedFormsVanishAtCusps) (p1 : Z.ThetaDecayBeatsPolynomial) (nm : ExplicitInequalities2 F S) (hClosed23 : ThetaModularProducts F) (cN : scaleFactor5 F) (nu : FrameDeterminantBounds F S) : DimensionUltraproduct (hxPolar F) S := fun D R b s l y hy => by
   obtain ⟨γ, i, a, hGammaSpec, q⟩ := hClosed23.at g s 0 1 (by omega) y hy
   have n := cN.at g s 1 2 (by omega) a hGammaSpec
-  obtain ⟨r1, ⟨k, hK1, -, hK2, hK3, -⟩, one, -⟩ := nm.nm D 3 R s ⟨three_pos, dvd_rfl, o153732 g s 0⟩
+  obtain ⟨r1, ⟨k, hK1, -, hK2, hK3, -⟩, one, -⟩ := nm.nm D 3 R s ⟨three_pos, dvd_rfl, le_iterate_of_scale_bound g s 0⟩
   have u : ThetaNormTwoSided (F^[2] R) (S.C D) := nu.at g s 0 2
   generalize S.C D = C at *
   have hb := (C.base 3 three_pos dvd_rfl).1
@@ -39,9 +39,9 @@ theorem up (quarterMin : EntrywiseAnalyticAt.boundedFormsVanishAtCusps) (p1 : Z.
   have p := @growth_pos (F^[2] R) _ _ y
   have key : ∀ T ∈ C.𝒯 3, ∏ i ∈ T, ‖C.θ 3 y i‖ / ‖C.θ 3 y‖ ≤ (F^[12] R : ℕ) * Real.exp (-‖t‖) * bracket2 (F^[7] R) t := fun T hT => by
     obtain ⟨i, rfl⟩ := Finset.card_eq_one.1 (one T hT)
-    obtain ⟨Θ, d, hThetaD, e⟩ := exists_cusp_expansion idealUnit cn hResidueLift2 n (o153732 g s 2) (o153732 g s 6) hx (hK3 i) fun y v =>
-      (norm_le_pi_norm _ i).trans ((u y v.1).1.trans (growth_le_of_norm_le v.2 (o153732 g s 9)))
-    have w : ((F^[9] R : ℕ) : ℝ) * (F^[6] R : ℕ) ^ k ≤ (F^[12] R : ℕ) := by exact_mod_cast o153732 g s 12
+    obtain ⟨Θ, d, hThetaD, e⟩ := exists_cusp_expansion idealUnit cn hResidueLift2 n (le_iterate_of_scale_bound g s 2) (le_iterate_of_scale_bound g s 6) hx (hK3 i) fun y v =>
+      (norm_le_pi_norm _ i).trans ((u y v.1).1.trans (growth_le_of_norm_le v.2 (le_iterate_of_scale_bound g s 9)))
+    have w : ((F^[9] R : ℕ) : ℝ) * (F^[6] R : ℕ) ^ k ≤ (F^[12] R : ℕ) := by exact_mod_cast le_iterate_of_scale_bound g s 12
     have z := quarterMin D k _ hK2 (show EntrywiseAnalyticAt.Control D k (C.θ 3 · i) from ⟨E ^ 2, fun y v => by
       obtain ⟨γ, -, a⟩ := hE y v
       have a1 := pow_le_pow_left₀ (norm_nonneg _) (theta_coord_le_factor_mul_norm hT y) 2
@@ -55,7 +55,7 @@ theorem up (quarterMin : EntrywiseAnalyticAt.boundedFormsVanishAtCusps) (p1 : Z.
       exact mul_le_mul_of_nonneg_left (((le_add_of_nonneg_left zero_le_one).trans hLe).trans
         (le_self_pow₀ ((le_add_of_nonneg_right hNonneg).trans hLe) two_ne_zero)) (sq_nonneg _)⟩)
     have m := chartExponential_mem_closedBall (b := F^[2] R) im
-    have r : (1 : ℝ) < 1 + 1 / (F^[2] R : ℕ) := lt_add_of_pos_right _ (one_div_pos.2 (Nat.cast_pos.2 (o153732 g s 2 : 1 ≤ _)))
+    have r : (1 : ℝ) < 1 + 1 / (F^[2] R : ℕ) := lt_add_of_pos_right _ (one_div_pos.2 (Nat.cast_pos.2 (le_iterate_of_scale_bound g s 2 : 1 ≤ _)))
     have A := le_exp_neg_norm_of_coordinate_bounds t0 ((hThetaD _ m).1.trans w) fun j => by
       have v : ‖chartExponential (fun j => I * t j) j‖ ≤ Real.exp (-t j) := (norm_chartExponential_apply _ j).trans_le (Real.exp_le_exp.2 (by
         rw [I_mul_im, ofReal_re]; nlinarith [t0 j, Real.pi_gt_three]))
@@ -66,13 +66,13 @@ theorem up (quarterMin : EntrywiseAnalyticAt.boundedFormsVanishAtCusps) (p1 : Z.
       beta_reduce at this
       rw [z0, update_eq_self, dist_zero_right, dist_zero_right] at this
       exact this.trans (mul_le_mul (div_le_self (Nat.cast_nonneg _) r.le) v (norm_nonneg _) (Nat.cast_nonneg _))
-    have B := (pow_le_pow_left₀ (norm_nonneg _) ((matrix_point_norm_two_sided n hx im).1.trans (growth_mono_norm (norm_imaginary_vector_le t))) k).trans (growth_pow_le (o153732 g s 4))
+    have B := (pow_le_pow_left₀ (norm_nonneg _) ((matrix_point_norm_two_sided n hx im).1.trans (growth_mono_norm (norm_imaginary_vector_le t))) k).trans (growth_pow_le (le_iterate_of_scale_bound g s 4))
     rw [Finset.prod_singleton, div_eq_mul_inv, e _ _ im tr, mul_assoc]
     exact mul_le_mul A ((mul_le_mul B (((one_div _).ge.trans (div_le_of_le_mul₀ (norm_nonneg _) p.le (u y tr.1).2)).trans
-      (growth_comp_le (hNt.trans (linear_le_growth (o153732 g s 2))) (o153732 g s 6))) (by positivity) growth_pos.le).trans (growth_mul_le (o153732 g s 7))) (by positivity) (by positivity)
+      (growth_comp_le (hNt.trans (linear_le_growth (le_iterate_of_scale_bound g s 2))) (le_iterate_of_scale_bound g s 6))) (by positivity) growth_pos.le).trans (growth_mul_le (le_iterate_of_scale_bound g s 7))) (by positivity) (by positivity)
   have c : (C.𝒯 3).card ≤ 2 ^ C.r 3 := (Finset.card_le_univ _).trans_eq (by simp)
-  have hLeB : ((2 * F^[2] R : ℕ) : ℝ) ≤ b := Nat.cast_le.2 ((o153732 g s 3).trans (iterate_le_of_scale_le g l))
-  have hBPos : (0 : ℝ) < b := Nat.cast_pos.2 ((o153732 g s 0 : 1 ≤ _).trans (iterate_le_of_scale_le g l))
+  have hLeB : ((2 * F^[2] R : ℕ) : ℝ) ≤ b := Nat.cast_le.2 ((le_iterate_of_scale_bound g s 3).trans (iterate_le_of_scale_le g l))
+  have hBPos : (0 : ℝ) < b := Nat.cast_pos.2 ((le_iterate_of_scale_bound g s 0 : 1 ≤ _).trans (iterate_le_of_scale_le g l))
   have v : ‖y‖ / b ≤ (1 + ‖t‖) / 2 := by
     rw [div_le_iff₀ hBPos]
     push_cast at hLeB
@@ -81,12 +81,12 @@ theorem up (quarterMin : EntrywiseAnalyticAt.boundedFormsVanishAtCusps) (p1 : Z.
     _ ≤ (2 ^ C.r 3 : ℕ) * ((F^[12] R : ℕ) * Real.exp (-‖t‖) * (((2 * F^[7] R * F^[7] R) ^ F^[7] R : ℕ) * Real.exp ((1 + ‖t‖) / 2))) := by
       have := @growth_pos (F^[7] R) _ _ t
       rw [nsmul_eq_mul]
-      exact mul_le_mul (Nat.cast_le.2 c) (mul_le_mul_of_nonneg_left (digitLinearCombo_le_scaled_half_exp (o153732 g s 7)) (by positivity)) (by positivity) (by positivity)
+      exact mul_le_mul (Nat.cast_le.2 c) (mul_le_mul_of_nonneg_left (digitLinearCombo_le_scaled_half_exp (le_iterate_of_scale_bound g s 7)) (by positivity)) (by positivity) (by positivity)
     _ = (2 ^ C.r 3 * F^[12] R * (2 * F^[7] R * F^[7] R) ^ F^[7] R : ℕ) * Real.exp 1 * Real.exp (-((1 + ‖t‖) / 2)) := by
       rw [mul_assoc _ (Real.exp 1), ← Real.exp_add, show 1 + -((1 + ‖t‖) / 2) = -‖t‖ + (1 + ‖t‖) / 2 by ring, Real.exp_add,
         Nat.cast_mul, Nat.cast_mul]
       ring
     _ ≤ _ := mul_le_mul ((mul_le_mul_of_nonneg_left Real.exp_one_lt_three.le (Nat.cast_nonneg _)).trans
-      (by norm_cast; exact (o153732 g s 15).trans (iterate_le_of_scale_le g l))) (Real.exp_le_exp.2 (neg_le_neg v)) (by positivity) hBPos.le
+      (by norm_cast; exact (le_iterate_of_scale_bound g s 15).trans (iterate_le_of_scale_le g l))) (Real.exp_le_exp.2 (neg_le_neg v)) (by positivity) hBPos.le
 
 end PureShimuraBounds2.ValuationMatrixBounds.ExponentialChartBounds

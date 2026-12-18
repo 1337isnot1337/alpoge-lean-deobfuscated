@@ -54,7 +54,7 @@ theorem dist_reduced_mixRows_le {w : Setup2 L} {c cF : ℕ} {sc : InfiniteDepthS
     {W : κ → SampleDomain → ResidueVector w.D ω} (hG : GoodConfiguration K AlgNumbers a Λ X pos ω W) (t : κ → ℝ≥0) :
     dist (mixRows (w.A.res p.1.P) (fun α => residueLiftMap p (transvectSelectedRows w X pos W (pos α))) t)
       (mixRows (w.A.res p.1.P) (fun α o => residueLiftMap p (X (pos α)) o + residueLiftMap p (W α) o) t) ≤
-        ∑ α, (t α : ℝ) * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) := by
+        ∑ α, (t α : ℝ) * (2 * entropyScale (sc.τ / 4) sc.T) := by
   obtain ⟨hfin, hRangeBound⟩ := reductionRange_finite_card_le K
   letI : Fintype p.1.ι.range := Fintype.ofFinite _
   have hLogRangeCardLeT : Real.log (Fintype.card p.1.ι.range) ≤ sc.T := by

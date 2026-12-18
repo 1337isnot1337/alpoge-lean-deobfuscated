@@ -96,9 +96,9 @@ structure AuxiliaryImplications : Prop where
   eventual_form_representation5 : Siegel2.GramDeterminantBounds → Siegel2.SubvarietyBasicProperties → Siegel2.MinimalLieDomainProperties → Siegel2.LieDomainTransportByIsomorphism → Siegel2.LocalFinitenessAndTranslateLifting → Siegel2.ArithmeticComputability → Siegel2.hTwoLeC → Siegel2.FieldEmbeddingTransfer → Siegel2.growthStatement → Siegel2.ConjugateSubvarietyRigidity
   inertia_finiteness4 : Siegel2.hCoordBounds → Siegel2.LocalUniformization → Siegel2.GaloisInverseAndCommutantTransport → Siegel2.ArithmeticComputability → Siegel2.IntegralKernelLifting → Siegel2.InertiaFiniteness
   final_assembly5 : Siegel2.FrobeniusGradingExists → Siegel2.PrimeFiltrationFamily → Siegel2.LocalUniformization → Siegel2.SubvarietyBasicProperties → Siegel2.MinimalLieDomainProperties → Siegel2.BlockLieProducts → Siegel2.SpecialPointCountabilityAndDensity → Siegel2.SpecialPointsCountableRigid → Siegel2.ArithmeticComputability → Siegel2.FieldEmbeddingTransfer → Siegel2.ConjugateSubvarietyExistence → Siegel2.ConjugateSubvarietyRigidity → Siegel2.InertiaFiniteness → Siegel2.GaloisTransportOfLieDomains
-  comparisonConsequences : Siegel2.SpecialPointsCountableRigid → Siegel2.ThetaTranslationAndLevelMonotonicity → Siegel2.InertiaFiniteness → Siegel2.F.GaloisTransitivity → Siegel2.ten_pow_eight_le_T
+  comparisonConsequences : Siegel2.SpecialPointsCountableRigid → Siegel2.ThetaTranslationAndLevelMonotonicity → Siegel2.InertiaFiniteness → Siegel2.F.GaloisTransitivity → Siegel2.ThetaGaloisTransportAndAlgebraicity
   blockEnergyComparison : Siegel2.GramDeterminantBounds → Siegel2.LocalUniformization → Siegel2.SubvarietyBasicProperties → Siegel2.BlockLieProducts → Siegel2.LieDomainTransportByIsomorphism → Siegel2.SecondAuxIndex → Siegel2.LieDomainAlgebraicityAndIrreducibility → Siegel2.LevelThreeSpecialSetDescription
-  blockHeightEstimates : Siegel2.coefficientNorm2 → Siegel2.GramDeterminantBounds → Siegel2.SubvarietyBasicProperties → Siegel2.BlockLieProducts → Siegel2.LieDomainTransportByIsomorphism → Siegel2.SpecialPointCountabilityAndDensity → Siegel2.FiniteCompatibleSubspacesAtLevel → Siegel2.SecondAuxIndex → Siegel2.LieDomainAlgebraicityAndIrreducibility → Siegel2.F.ProductExpansionNormBounds → Siegel2.GaloisTransportOfLieDomains → Siegel2.ten_pow_eight_le_T → Siegel2.LevelThreeSpecialSetDescription → Siegel2.ThetaSpecialSetSpecification
+  blockHeightEstimates : Siegel2.coefficientNorm2 → Siegel2.GramDeterminantBounds → Siegel2.SubvarietyBasicProperties → Siegel2.BlockLieProducts → Siegel2.LieDomainTransportByIsomorphism → Siegel2.SpecialPointCountabilityAndDensity → Siegel2.FiniteCompatibleSubspacesAtLevel → Siegel2.SecondAuxIndex → Siegel2.LieDomainAlgebraicityAndIrreducibility → Siegel2.F.ProductExpansionNormBounds → Siegel2.GaloisTransportOfLieDomains → Siegel2.ThetaGaloisTransportAndAlgebraicity → Siegel2.LevelThreeSpecialSetDescription → Siegel2.ThetaSpecialSetSpecification
   existsUnitJacobianMinor2 : Siegel2.existsUnitJacobianMinor
   jacobianInput2 : Siegel2.HolomorphicTranscendenceDegreeRules
   jacobianMinorEstimates : Siegel2.existsUnitJacobianMinor → Siegel2.HolomorphicTranscendenceDegreeRules → Siegel2.TranscendenceBoundFromTangentKernel
@@ -196,7 +196,7 @@ structure AuxiliaryResults15 : Prop where
   hSupporting : Siegel2.ConjugateSubvarietyExistence
   hEventualForm : Siegel2.ConjugateSubvarietyRigidity
   hInertiaFinite : Siegel2.InertiaFiniteness
-  hTNonneg6 : Siegel2.ten_pow_eight_le_T
+  hTNonneg6 : Siegel2.ThetaGaloisTransportAndAlgebraicity
   hContinuity : Siegel2.LevelThreeSpecialSetDescription
   hUnitJacobian : Siegel2.existsUnitJacobianMinor
   hScaleSum : Siegel2.HolomorphicTranscendenceDegreeRules
@@ -296,7 +296,7 @@ theorem auxiliary_results_of_implications (o : AuxiliaryImplications) (hSetup : 
   have hCTrace : Siegel2.ConjugateSubvarietyExistence := o.supporting_conditions3 hL2 hLargeAux hDerivedStep hLTwoFourth hSecondStep2 hA2 hMatHeight hLTwoSum hDegreeC hGaloisCube hCPowBound hCPowFinal hTR
   have hCTwoTrace : Siegel2.ConjugateSubvarietyRigidity := o.eventual_form_representation5 hL2 hLargeAux hDerivedStep hLTwoFourth hSecondStep2 hLTwoSum hCTwoLe hGaloisCube hCPowFinal
   have hGaloisFourth : Siegel2.InertiaFiniteness := o.inertia_finiteness4 hCubeLower hFourthLe hInverseTransport hLTwoSum hGalois3
-  have hDegreeTower : Siegel2.ten_pow_eight_le_T := o.comparisonConsequences hSevenDerived hLTwoHeight hGaloisFourth hTower
+  have hDegreeTower : Siegel2.ThetaGaloisTransportAndAlgebraicity := o.comparisonConsequences hSevenDerived hLTwoHeight hGaloisFourth hTower
   have hHeightL : Siegel2.LevelThreeSpecialSetDescription := o.blockEnergyComparison hL2 hFourthLe hLargeAux hDerivedSeven hLTwoFourth hA2 hMatHeight
   have hStrictBase : Siegel2.existsUnitJacobianMinor := o.existsUnitJacobianMinor2
   have hFirstStrictBound : Siegel2.HolomorphicTranscendenceDegreeRules := o.jacobianInput2
@@ -326,7 +326,7 @@ theorem AuxiliaryResults15.curve_valuation_ratio_cases (f : AuxiliaryResults15) 
 theorem AuxiliaryResults15.conj (f : AuxiliaryResults15) (o : AuxiliaryImplications) (hFiltration8 : PrimeFiltrationFamily) : GaloisTransportOfLieDomains :=
   o.final_assembly5 f.thetaInput hFiltration8 f.hLocalUniformization f.levelProperty f.hUniformEnergy f.hStabilizer f.hUniformBlock f.hBlockComparison f.hComputability f.hEmbeddingTransfer f.hSupporting f.hEventualForm f.hInertiaFinite
 
-theorem eventual_base_mem (o : AuxiliaryImplications) (hSetup : ThetaBaseExistence) (hAdaptedBasis2 : AdaptedPolynomialBasis) (h1 : NormalizedThetaGaloisExistence) (h2 : GaloisSymplecticActionTransport) (h3 : GaloisInverseAndCommutantTransport) (h4 : GaloisCompositionAndLevelFourAction)
+theorem zilberPink2_of_auxiliary_implications (o : AuxiliaryImplications) (hSetup : ThetaBaseExistence) (hAdaptedBasis2 : AdaptedPolynomialBasis) (h1 : NormalizedThetaGaloisExistence) (h2 : GaloisSymplecticActionTransport) (h3 : GaloisInverseAndCommutantTransport) (h4 : GaloisCompositionAndLevelFourAction)
     (h5 : ConjugateExistenceAtEveryLevel) (hFiltration8 : AuxiliaryResults15 → PrimeFiltrationFamily) (hUniformization9 : AuxiliaryResults15 → AnalyticUniformization) (hC : AuxiliaryResults15 → CountingForFixedReductionConstant) (hX : AuxiliaryResults15 → GaloisTransportOfLieDomains → torsionLevelFromThreeBounds) :
     ZilberPink2 :=
   have f := auxiliary_results_of_implications o hSetup hAdaptedBasis2 h2 h3 h4 h5

@@ -34,11 +34,11 @@ theorem exists_computable_bound_rationals (hComputableComp : SmoothHypersurfaces
     simp only [mul_one]
     refine ⟨N, n1, hNPos, Q, fun j => ?_, h2⟩
     obtain ⟨_, ⟨a, a1, rfl⟩, e⟩ := h1 j
-    refine ((grw ℚ (Fin c) (fun j => hundred_le_lam (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1 (k j)) (Q j)).1 _ _
+    refine ((grw ℚ (Fin c) (fun j => scaledAndReciprocalFamily (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1 (k j)) (Q j)).1 _ _
       (Function.Embedding.inl.trans Function.Embedding.inr) b b le_rfl rfl).1 ⟨_, ⟨fun w => a (Option.map
         (Function.Embedding.inl.trans Function.Embedding.inr : Fin c ↪ Unit ⊕ Fin c ⊕ Fin c) ∘ w), fun _ => a1 _, rfl⟩, Eq.trans ?_ e⟩
     refine aeval_word_sum_restrict_support (Function.Embedding.inl.trans Function.Embedding.inr : Fin c ↪ Unit ⊕ Fin c ⊕ Fin c)
-      (Sum.elim (fun _ => 0) (Sum.elim (fun j => hundred_le_lam (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1 (k j)) fun _ => 0)) ?_ a
+      (Sum.elim (fun _ => 0) (Sum.elim (fun j => scaledAndReciprocalFamily (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1 (k j)) fun _ => 0)) ?_ a
     rintro (_ | i | _) n
     exacts [rfl, absurd ⟨i, rfl⟩ n, rfl]
   obtain ⟨P, d1, d2, z, n⟩ := rel τ ⟨0, p1⟩ (H b b p 1 _ ℚ _ τ le_rfl pb one_pos hJacData (fun O _ i => intCast_mem O _) ⟨0, p1⟩)

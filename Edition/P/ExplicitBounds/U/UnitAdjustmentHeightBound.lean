@@ -1,6 +1,9 @@
 /- Reading edition
-Combines a quartic discriminant estimate for reduced residue representatives with an
-explicit power comparison to obtain the unit adjustment bound at the next growth level.
+Proves a reduced residue representative bound with a quartic factor in the degree, not in
+the discriminant. It shows the chosen constant fits under the next growth level by an
+explicit power comparison. It then feeds the residue bound, an imported ideal element
+approximation, and imported common denominator bounds into the imported unit adjustment
+argument to prove the bound at the next growth level.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
@@ -22,7 +25,7 @@ private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field 
           F := by
   obtain ⟨θ, f, Δ, co, hT⟩ := PeriodBounds.QuotientAndDeterminantSizeBounds.exists_integral_coordinate_data2 F d hd
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := PeriodBounds.QuotientAndDeterminantSizeBounds.one_le_log_discr_bound
-  have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.hLogHouseLe3
+  have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.generatorLogHouseBound
   have hΔ : ArithmeticCore.integerLogHeight Δ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d :
       ℝ) * onePlusLogAbsDiscriminant F := hT.deltaHeight
   have hMulNe : Δ * m ≠ 0 := mul_ne_zero hT.ne_zero hm

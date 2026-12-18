@@ -1,6 +1,6 @@
 /- Reading edition
-Converts errors in step relations into squared distance bounds, controls distance loss
-under interval projection and bounds the addition error of homogeneous nonexpansive maps.
+Turns additive rel bounds on [-R,R] into dist^2 bounds, controls [O,⊤] restriction
+loss for small val O, and bounds ⊞₂ defects of homogeneous 1-Lipschitz CAT(0) maps.
 -/
 
 module
@@ -52,15 +52,15 @@ private theorem integral_shiftOverlap_le_add {x y : Filtration2 L} {x' y' : Filt
     rw [setIntegral_indicator measurableSet_Ioc, inter_eq_right.2 Ioc_subset_Ioi_self, setIntegral_const,
       Real.volume_real_Ioc_of_le (by linarith), smul_eq_mul]
     ring
-  rw [← val, ← integral_add (integrableOn_pair x' y') int]
-  exact setIntegral_mono_on (integrableOn_pair x y) ((integrableOn_pair x' y').add int) measurableSet_Ioi
+  rw [← val, ← integral_add (integrableOn_shiftOverlap_Ioi x' y') int]
+  exact setIntegral_mono_on (integrableOn_shiftOverlap_Ioi x y) ((integrableOn_shiftOverlap_Ioi x' y').add int) measurableSet_Ioi
     fun r hr => shiftOverlap_le hx hy h hr
 
 private theorem dist_sq_eq_overlap_integrals (x y : Filtration2 L) :
     dist x y ^ 2 = 2 * ((∫ r in Ioi 0, shiftOverlap x y r) + ∫ r in Ioi 0, shiftOverlap y x r) := by
   have nonneg : ∀ x y : Filtration2 L, 0 ≤ ∫ r in Ioi 0, shiftOverlap x y r := fun x y =>
     integral_nonneg fun r => integral_nonneg fun a => rel_nonneg _ _
-  rw [dist_eq_sqrt_shiftOverlap, integral_add (integrableOn_pair x y) (integrableOn_pair y x),
+  rw [dist_eq_sqrt_shiftOverlap, integral_add (integrableOn_shiftOverlap_Ioi x y) (integrableOn_shiftOverlap_Ioi y x),
     Real.sq_sqrt (by linarith [nonneg x y, nonneg y x])]
 
 theorem dist_sq_le_of_rel_le_add {x y : Filtration2 L} {x' y' : Filtration2 L'} {R δ : ℝ} (hR : 0 ≤ R) (hx : x.SupportedIn R)
@@ -84,7 +84,7 @@ theorem rel_le_projection_rel_add_val (O S T : L) : rel S T ≤ rel (intervalPro
   linarith [show rel O T = val O - val (O ⊓ T) from rfl]
 
 theorem dist_le_projected_dist_add (x y : Filtration2 L) {ε : ℝ} (hε : 0 < ε) : ∃ δ > 0, ∀ O : L, val O ≤ δ →
-    dist x y ≤ dist (upper_companion O ⊤ x) (upper_companion O ⊤ y) + ε := by
+    dist x y ≤ dist (restrictInterval O ⊤ x) (restrictInterval O ⊤ y) + ε := by
   have hTruncClose : ∀ z : Filtration2 L, ∀ᶠ R : ℝ≥0 in atTop, dist (truncate2 R z) z < ε / 5 := fun z =>
     Metric.tendsto_nhds.1 (tendsto_truncate z) _ (by positivity)
   obtain ⟨R, hx, hy⟩ := ((hTruncClose x).and (hTruncClose y)).exists
@@ -92,16 +92,16 @@ theorem dist_le_projected_dist_add (x y : Filtration2 L) {ε : ℝ} (hε : 0 < �
   have small : 16 * (R : ℝ) ^ 2 * val O ≤ (ε / 5) ^ 2 := by
     rw [le_div_iff₀ (by positivity)] at hO
     nlinarith [CompleteValuedLattice.val_nonneg O]
-  have sq := dist_sq_le_of_rel_le_add (x' := upper_companion O ⊤ (truncate2 R x)) (y' := upper_companion O ⊤ (truncate2 R y)) R.coe_nonneg
+  have sq := dist_sq_le_of_rel_le_add (x' := restrictInterval O ⊤ (truncate2 R x)) (y' := restrictInterval O ⊤ (truncate2 R y)) R.coe_nonneg
     (truncate_supportedIn x R) (truncate_supportedIn y R) (fun _ _ => rel_le_projection_rel_add_val O _ _) fun _ _ => rel_le_projection_rel_add_val O _ _
-  have bounded : dist (truncate2 R x) (truncate2 R y) ≤ dist (upper_companion O ⊤ (truncate2 R x)) (upper_companion O ⊤ (truncate2 R y)) + ε / 5 := by
+  have bounded : dist (truncate2 R x) (truncate2 R y) ≤ dist (restrictInterval O ⊤ (truncate2 R x)) (restrictInterval O ⊤ (truncate2 R y)) + ε / 5 := by
     refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-    have := mul_nonneg (dist_nonneg (x := upper_companion O ⊤ (truncate2 R x)) (y := upper_companion O ⊤ (truncate2 R y))) hε.le
-    linarith [add_sq (dist (upper_companion O ⊤ (truncate2 R x)) (upper_companion O ⊤ (truncate2 R y))) (ε / 5)]
-  have hLipschitz : ∀ z z' : Filtration2 L, dist (upper_companion O ⊤ z) (upper_companion O ⊤ z') ≤ dist z z' := fun z z' => by
+    have := mul_nonneg (dist_nonneg (x := restrictInterval O ⊤ (truncate2 R x)) (y := restrictInterval O ⊤ (truncate2 R y))) hε.le
+    linarith [add_sq (dist (restrictInterval O ⊤ (truncate2 R x)) (restrictInterval O ⊤ (truncate2 R y))) (ε / 5)]
+  have hLipschitz : ∀ z z' : Filtration2 L, dist (restrictInterval O ⊤ z) (restrictInterval O ⊤ z') ≤ dist z z' := fun z z' => by
     simpa using (lipschitz_restrict O ⊤).dist_le_mul z z'
   have h₁ := dist_triangle4 x (truncate2 R x) (truncate2 R y) y
-  have h₂ := dist_triangle4 (upper_companion O ⊤ (truncate2 R x)) (upper_companion O ⊤ x) (upper_companion O ⊤ y) (upper_companion O ⊤ (truncate2 R y))
+  have h₂ := dist_triangle4 (restrictInterval O ⊤ (truncate2 R x)) (restrictInterval O ⊤ x) (restrictInterval O ⊤ y) (restrictInterval O ⊤ (truncate2 R y))
   have h₃ := hLipschitz y (truncate2 R y)
   rw [dist_comm x (truncate2 R x)] at h₁
   rw [dist_comm y (truncate2 R y)] at h₃

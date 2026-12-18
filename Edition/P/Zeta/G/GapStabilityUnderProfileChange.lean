@@ -142,9 +142,9 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansi
 
 theorem gap_stable_under_profile_change (k H : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (E : h.ExpansionData k), E.H ≤ H → E.IsAdapted (0, 1) → ∀ b : ℕ, 1 ≤ b →
     ∀ z u : Fin k → h.W.M.F, h.W.Generated (stepTensor2 h z b) → h.W.Generated (stepTensor2 h u b) →
-      generatorPencil h E u b - C * b * ((FiniteRankModel.size2 (stepTensor2 h z b) - FiniteRankModel.size2 (stepTensor2 h z b ⊓ stepTensor2 h u b)) +
+      normalizedDegreeScoreDiff h E u b - C * b * ((FiniteRankModel.size2 (stepTensor2 h z b) - FiniteRankModel.size2 (stepTensor2 h z b ⊓ stepTensor2 h u b)) +
           (FiniteRankModel.size2 (stepTensor2 h u b) - FiniteRankModel.size2 (stepTensor2 h z b ⊓ stepTensor2 h u b))) - C * b * Real.log (2 * b) ≤
-        generatorPencil h E z b := by
+        normalizedDegreeScoreDiff h E z b := by
   classical
   obtain ⟨powerBase, hPowerBase, hpp⟩ := exists_presentation_quotient_bound (h := h) k H
   obtain ⟨Cb, hCb, hBSq⟩ := PresentationEntryBounds.exists_presentation_entry_bound h k H
@@ -287,7 +287,7 @@ theorem gap_stable_under_profile_change (k H : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ �
   have hIndexConstAuxNonneg := mul_nonneg (mul_nonneg hIndexBoundConstNonneg hBCastNonneg) hDimUSubInfNonneg
   have hFirstConstLogNonneg := mul_nonneg (mul_nonneg hc1 hBCastNonneg) hL
   have hSecondConstLogNonneg := mul_nonneg (mul_nonneg hSecondConstNonneg hBCastNonneg) hL
-  unfold generatorPencil
+  unfold normalizedDegreeScoreDiff
   rw [← hDimAux, ← hMapEqRoundedGamma]
   linarith
 

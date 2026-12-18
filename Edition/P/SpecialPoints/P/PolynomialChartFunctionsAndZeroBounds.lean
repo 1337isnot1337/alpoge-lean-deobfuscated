@@ -124,7 +124,7 @@ theorem rowSchedule {N n s i c : ℕ} (h : N ≤ n) (l : c ≤ 4 ^ i * (N + i + 
     _ ≤ _ := by
       rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_add, ← pow_add]
       exact Nat.pow_le_pow_right two_pos (by nlinarith)
-theorem move {D : Datum2} {U y₁ y₂} (h : D.TorsionMatrixCompatibility U y₁) (m : y₂ ∈ D.scheme_bound_of_auxiliary_inputs U y₁) : D.TorsionMatrixCompatibility U y₂ ∧ D.scheme_bound_of_auxiliary_inputs U y₁ = D.scheme_bound_of_auxiliary_inputs U y₂ :=
+theorem move {D : Datum2} {U y₁ y₂} (h : D.TorsionMatrixCompatibility U y₁) (m : y₂ ∈ D.subspaceSlice U y₁) : D.TorsionMatrixCompatibility U y₂ ∧ D.subspaceSlice U y₁ = D.subspaceSlice U y₂ :=
   ⟨⟨m.1, h.2.1, fun x e => by
     rw [← sub_add_cancel y₂ y₁, L.ad_add, add_mulVec]
     exact add_mem (L.realSpan_isSub h.2.1 _ m.2 _ (L.cast_mem_realSpan e)) (h.2.2 x e)⟩, Set.ext fun y => and_congr_right fun _ => by
@@ -133,7 +133,7 @@ theorem move {D : Datum2} {U y₁ y₂} (h : D.TorsionMatrixCompatibility U y₁
 set_option maxHeartbeats 400000 in
 theorem zero_estimate_assembly (cn : ProjectiveThetaImageInvariance) : LocalWronskianOrbitBounds := fun D c U y₀ hU₀ => by
   obtain ⟨d, Q, hQ⟩ := exists_poly_chart_representation c
-  obtain ⟨ρ, g, g1, g2⟩ := exists_independent_spanning_family4 c (W := D.scheme_bound_of_auxiliary_inputs U y₀) fun _ => And.left
+  obtain ⟨ρ, g, g1, g2⟩ := exists_independent_spanning_family4 c (W := D.subspaceSlice U y₀) fun _ => And.left
   refine ⟨ρ, independent_matrix_functions_card_le c (fun _ => And.left) g1, g, g1, fun y₁ m₁ s i ρ' σ P => ?_⟩
   obtain ⟨hU, hMoveEq⟩ := move hU₀ m₁
   rw [hMoveEq] at g1 g2 ⊢
@@ -189,17 +189,17 @@ theorem zero_estimate_assembly (cn : ProjectiveThetaImageInvariance) : LocalWron
     exact linear_combination_not_torsion (hQ _).1 (fun u m => by
       rw [← (c.bij.1 u (hr m)).2, ← q0 _ (c.bij.1 u (hr m)).1]; exact (co _ (c.bij.1 u (hr m)).1).1) m
   rw [← v0] at hGAnalyticAndBounded hj
-  have := wronskian_norm_le_of_relation (h := fun w' => eval (c.cd (t *ᵥ c.pt (z w'))) (Q (t.map ofReal)) / κ) (f := importedIteratedJumpAckermannBound c g P σ z)
+  have := wronskian_norm_le_of_relation (h := fun w' => eval (c.cd (t *ᵥ c.pt (z w'))) (Q (t.map ofReal)) / κ) (f := combinedEvalFamily c g P σ z)
     (g := fun μ w' => G (σ μ) (c.cd (t *ᵥ c.pt (z w')))) (M := (fromBlocks (κ⁻¹ • (of M)ᵀ) 0 0 1).submatrix σ σ) hA
     ((pa _ _).fun_comp hCompAnalytic).div_const (by rw [v0, ← q0 _ hU.1, hκ, div_self hCoordLeft]) (fun μ => by
-      rw [importedIteratedJumpAckermannBound]
+      rw [combinedEvalFamily]
       rcases σ μ with a | b
       · exact ((pa (Q (g a)) _).fun_comp hz).congr (hEventuallyMemDom.mono fun u m => by
           rw [Sum.elim_inl, (hQ _).2 _ (c.bij.1 _ m).1, (c.bij.1 _ m).2])
       · exact (pa _ _).fun_comp hz) (fun μ => ((hGAnalyticAndBounded (σ μ) _ (mem_ball_self hrPos4)).1.comp_of_eq hCompAnalytic rfl :)) ((ev.and hEventuallyMemDom).mono fun u m μ => by
       have a1 := hMidSpec _ m.1
       refine .trans ?_ (σ.sum_comp fun l => fromBlocks (κ⁻¹ • (of M)ᵀ) 0 0 1 l (σ μ) * G l (c.cd (t *ᵥ c.pt (z u)))).symm
-      rw [importedIteratedJumpAckermannBound, Fintype.sum_sum_type]
+      rw [combinedEvalFamily, Fintype.sum_sum_type]
       simp only [hGInl, G2, (c.bij.2 _ a1.1).2.1, t2, (c.bij.1 _ m.2).2, ← (hQ _).2 _ a1.1]
       rcases σ μ with a | b
       · have := ((co _ a1.1).2.1 (g a)).symm.trans (hM a _ a1)

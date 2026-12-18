@@ -13,7 +13,7 @@ open AuxiliaryTheory
 
 theorem bounded_plane_model_exists2 : HasGaussianFiltrationModel :=
   let ⟨c⟩ := SignedSumProduct.hard_fine_approx.minimalFlatData_nonempty
-  PlanarValuation.transportModel c
+  PlanarValuation.exists_gaussianFiltrationModel c
 
 theorem thresholds_of_frame_spread_inputs (hD : StageDimensionComparison CoordinateModels.frameSpreadPredicate)
     (hW : ModelExistenceOfAdapted CoordinateModels.frameSpreadPredicate)

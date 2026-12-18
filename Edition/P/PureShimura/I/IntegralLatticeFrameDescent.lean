@@ -14,7 +14,7 @@ variable {n m r : ℕ} {L : LieLattice2 n} {L' : LieLattice2 m} {E E' : Intermed
 theorem exists_full_frame_of_generation {e f : Fin r → Vec2 n ℂ} {c : Fin r → ℂ} (t : IsSplitGadget L E A e f c) (cm : IsSpecialPoint E) (isActiveSlot : eligible A ∧ 0 < r) (F : GaloisCompatibility L E e f) {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ}
     (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i))
     (g : ∀ W, Lie.Sub L W → (∀ σ, ∀ x ∈ generatedLieSubmodule L e f, S σ x ∈ W) → ⊤ ≤ W) : ∃ P : RationalSlTwoFrame L J E A ⊤, P.IsGaloisCompatible2 ∧ P.μ = μ ∧ P.e = e ∧ P.f = f := by
-  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : ShiftedBaseIndex n) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
+  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : RationalSubspace n) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
   refine ⟨⟨e, f, c, μ, isActiveSlot, fun i => ⟨t.e0 i, fun k => ⟨t.hMemSmul i k, t.hMem54 i k⟩, t.isFormula_set_eq i⟩, fun i j =>
     ⟨(t.he i j).trans (Int.cast_smul_eq_zsmul ℂ _ _), t.hEq6 i j⟩, h, fun σ i j => ?_, ⟨⟨fun _ _ _ _ => hMemTop _, fun _ _ => hMemTop _⟩,
     fun W w => le_top.trans (g W w.1 fun σ x a => galoisMap_mem_of_generators w.1 (fun i => ⟨w.2 σ i, by
@@ -169,14 +169,14 @@ theorem descend_frame_to_integral_lattice (a2 : Siegel2.F.GaloisTransitivity) (h
       simp only [← mulVec_mulVec, rat_cast_ad_mulVec, rat_cast_int_matrix_mulVec, galois_comm_int_matrix_mulVec, hEigen17, hBracketMap, map_smul])
     rw [← (Pi.basisFun ℚ _).span_eq, Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    obtain ⟨y, hyMem, y2⟩ := ind (AddSubgroup.map (AddMonoidHom.mk' (fun y => Θ *ᵥ criterion_of_coordinate_denominators y) fun x y =>
+    obtain ⟨y, hyMem, y2⟩ := ind (AddSubgroup.map (AddMonoidHom.mk' (fun y => Θ *ᵥ ratVecToComplex y) fun x y =>
       (congrArg _ (funext fun _ => Rat.cast_add _ _)).trans (mulVec_add _ _ _)) (Submodule.span ℚ _).toAddSubgroup) (fun k x =>
       ⟨_, Submodule.subset_span (s := {v | ∃ (ω : SquareMatrix n ℚ) (x : Vec2 m ℚ), (∀ z, ω * ad L ℚ z = ad L ℚ z * ω) ∧
-        v = ω *ᵥ φ.map (Int.cast : ℤ → ℚ) *ᵥ x}) ⟨_, matrixCentralizer x, fun z => (c z).pow_left k, rfl⟩, show Θ *ᵥ criterion_of_coordinate_denominators _ = _ by
+        v = ω *ᵥ φ.map (Int.cast : ℤ → ℚ) *ᵥ x}) ⟨_, matrixCentralizer x, fun z => (c z).pow_left k, rfl⟩, show Θ *ᵥ ratVecToComplex _ = _ by
         induction k with
         | zero => rw [pow_zero, pow_zero, one_mulVec, one_smul, rat_cast_int_matrix_mulVec, hφ]; exact congrArg π (funext fun _ => Rat.cast_intCast _)
         | succ k ih => rw [pow_succ', ← mulVec_mulVec, rat_cast_int_matrix_mulVec, hEigen17, ih, pow_succ', mul_smul]⟩) j
-    rwa [Pi.basisFun_apply, ← ratCast_matrix_injective (ex _ _ fun σ => by rw [galois_fixes_rat_cast, galois_fixes_rat_cast, rat_cast_single_one]; exact y2 : criterion_of_coordinate_denominators y = criterion_of_coordinate_denominators (Pi.single j 1))]
+    rwa [Pi.basisFun_apply, ← ratCast_matrix_injective (ex _ _ fun σ => by rw [galois_fixes_rat_cast, galois_fixes_rat_cast, rat_cast_single_one]; exact y2 : ratVecToComplex y = ratVecToComplex (Pi.single j 1))]
   · rw [real_cast_int_matrix_mulVec, hBracketPhi, galoisMap_smul, mulVec_smul, galoisMap_galoisMap, Function.comp, ι2]
     split_ifs
     exacts [by rw [← hStep16, ← hPiBilinear, ← galoisMap_galoisMap, ← galoisMap_bracket, third_joint_of_generation_and_bounds, galoisMap_smul, map_smul], by simp]

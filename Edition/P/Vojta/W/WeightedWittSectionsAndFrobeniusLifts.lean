@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section Degrees
@@ -196,7 +196,7 @@ variable {p : ℕ} [Fact p.Prime] {γ Φ η ψ ζ : Type} [Fintype η] {s : ℕ}
 private def zeroWittCoordIdx2 {ι : Type} (hn : 0 < n) (l : ι) : CoordIndex fun _ : ι => n := ⟨(l, 0), hn⟩
 
 private theorem X_zero_mem_weight_at_most_inv_pow {ι : Type} (hn : 0 < n) (l : ι) :
-    (X (zeroWittCoordIdx2 hn l) : JetCoeffIndex (PrimeFieldClosure p) n ι) ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 (1 / (p : ℝ) ^ (n - 1))
+    (X (zeroWittCoordIdx2 hn l) : UniformCoordPolynomial (PrimeFieldClosure p) n ι) ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 (1 / (p : ℝ) ^ (n - 1))
         := by
   have h := X_mem_weight_at_most2 (p := p) (K := PrimeFieldClosure p) (1 : ι → ℝ) (zeroWittCoordIdx2 (n := n) hn l)
   convert h using 1
@@ -210,7 +210,7 @@ private theorem X_zero_mem_weight_at_most_inv_pow {ι : Type} (hn : 0 < n) (l : 
 private theorem pow_coeff_zero {S : Type} [CommRing S] (x : WittVector p S) (k : ℕ) :
     (x ^ k).coeff 0 = x.coeff 0 ^ k := map_pow WittVector.constantCoeff x k
 
-private theorem is_section_mono {b D k k' : ℕ} {P : JetCoeffIndex (PrimeFieldClosure p) n Φ} (hP : PoleOrderAtMost 𝓜 𝒞 p n c b D
+private theorem is_section_mono {b D k k' : ℕ} {P : UniformCoordPolynomial (PrimeFieldClosure p) n Φ} (hP : PoleOrderAtMost 𝓜 𝒞 p n c b D
     k P)
     (hk : k ≤ k') : PoleOrderAtMost 𝓜 𝒞 p n c b D k' P := fun f =>
   let ⟨R, hR, hWitness⟩ := hP f
@@ -230,14 +230,14 @@ private theorem rescale_sub_pow_of_mul_eq_one {S : Type} [CommRing S] (A E Y W x
 
 private theorem is_section_mul_sub_pow (hn : 0 < n) (hH : ModelRelationsHold 𝓜 I) (hc : VanishesOnIdeal I c) {b D
     k : ℕ}
-    {P : JetCoeffIndex (PrimeFieldClosure p) n Φ} (hP : PoleOrderAtMost 𝓜 𝒞 p n c b D k P) (a₁ a₂ : Φ) {i r : ℕ} (hir : i ≤ r) :
+    {P : UniformCoordPolynomial (PrimeFieldClosure p) n Φ} (hP : PoleOrderAtMost 𝓜 𝒞 p n c b D k P) (a₁ a₂ : Φ) {i r : ℕ} (hir : i ≤ r) :
     PoleOrderAtMost 𝓜 𝒞 p n c b (D + r) (k + r) (P * (X (zeroWittCoordIdx2 hn a₁) - X (zeroWittCoordIdx2 hn a₂)) ^ i)
         := by
   intro f
   obtain ⟨R, hR, hRSpec⟩ := hP f
   have hOneLePow : 1 ≤ p ^ (n - 1) := Nat.one_le_pow _ _ (Fact.out : p.Prime).pos
   have hILeMulPow : i ≤ r * p ^ (n - 1) := hir.trans (Nat.le_mul_of_pos_right r hOneLePow)
-  let Z : Option Φ → JetCoeffIndex (PrimeFieldClosure p) n (ζ ⊕ Option Φ) := fun o => X (zeroWittCoordIdx2 hn (Sum.inr o))
+  let Z : Option Φ → UniformCoordPolynomial (PrimeFieldClosure p) n (ζ ⊕ Option Φ) := fun o => X (zeroWittCoordIdx2 hn (Sum.inr o))
   refine ⟨R * ((Z (some a₁) - Z (some a₂)) ^ i * Z none ^ (r * p ^ (n - 1) - i)), ?_, ?_⟩
   · have hw := fun o => X_zero_mem_weight_at_most_inv_pow (p := p) hn (Sum.inr o : ζ ⊕ Option Φ)
     have h := mul_mem_weight_at_most3 hR (mul_mem_weight_at_most3 (pow_mem_weight_at_most4 (Submodule.sub_mem _ (hw (some
@@ -332,9 +332,9 @@ private theorem index_weight_le_of_mem_antidiagonal {J : WittMultiIndex fun _ : 
   rw [← hq, index_weight_add3]
   exact ⟨le_add_of_nonneg_right (index_weight_one_nonneg2 _), le_add_of_nonneg_left (index_weight_one_nonneg2 _)⟩
 
-private theorem has_section_expansion_of_fintype {Y : Type} [Fintype Y] {b D e : ℕ} (A : Y → JetCoeffIndex (PrimeFieldClosure p) n (Fin
+private theorem has_section_expansion_of_fintype {Y : Type} [Fintype Y] {b D e : ℕ} (A : Y → UniformCoordPolynomial (PrimeFieldClosure p) n (Fin
     s))
-    (P : Y → JetCoeffIndex (PrimeFieldClosure p) n Φ) (h : MvPolynomial (Fin s) (PrimeFieldClosure p)) (h0 : h ≠ 0) (hIndexWeightEq : h.totalDegree ≤
+    (P : Y → UniformCoordPolynomial (PrimeFieldClosure p) n Φ) (h : MvPolynomial (Fin s) (PrimeFieldClosure p)) (h0 : h ≠ 0) (hIndexWeightEq : h.totalDegree ≤
         e)
     (hA : ∀ y, A y ∈ weightAtMost p _ _ 1 e) (hP : ∀ y, PoleOrderAtMost 𝓜 𝒞 p n c b D e (P y))
     (hValEq14 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), IsWittPoint 𝓜 p c T Θ v
@@ -410,7 +410,7 @@ theorem section_expansion_step : SectionExpansionStep := by
   choose! B hBDegree hMatVecAux using hEProperty p c hc
   have hELeIterFour : E ≤ G^[4] (g + b) := hE.trans (apply_le_iterate_succ4 hG hg₂)
   have hDegLe : 𝓜.W.natDegree ≤ g := hB.2.2.1.1
-  let diffPoly : JetCoeffIndex (PrimeFieldClosure p) n Φ := X (zeroWittCoordIdx2 hn a₁) - X (zeroWittCoordIdx2 hn a₂)
+  let diffPoly : UniformCoordPolynomial (PrimeFieldClosure p) n Φ := X (zeroWittCoordIdx2 hn a₁) - X (zeroWittCoordIdx2 hn a₂)
   by_cases hδ : specializedDl 𝓜 c (p ^ (n - 1)) = 0
   ·
     refine ⟨0, Fin.elim0, Fin.elim0, 1, one_ne_zero, by simp, fun i => i.elim0, ?_⟩

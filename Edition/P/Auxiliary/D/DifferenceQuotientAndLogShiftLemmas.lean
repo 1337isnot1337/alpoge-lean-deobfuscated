@@ -13,7 +13,7 @@ public import P.Auxiliary.H.HeightModelWeightsAndGramDistances
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Density2
+namespace AuxiliaryTheory.GrowthScaleModels.Density2
 open GrowthScale
 
 variable {R : GrowthScale} {τ : Type} [Fintype τ]
@@ -192,4 +192,4 @@ theorem difference_quotient_imported_below (Q : ℕ → ℕ) {X X₂ : IntegerPr
   simp only [not_or, not_lt] at hc
   linarith [hc.1, hc.2]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Density2
+end AuxiliaryTheory.GrowthScaleModels.Density2

@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicLimitsOfIntegerSequences
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.EquivariantBasisChanges
+namespace PureShimura2.PadicLevelBounds.EquivariantBasisChanges
 open Matrix HasTaggedMatrixLimit
 open L (harm adLinear ad_mul_vec_antisymm)
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {T S : Submodule K (Vec2 n K)} {A B e f f' g g' : SquareMatrix n K}
@@ -65,8 +65,8 @@ theorem lower_filtration_stable_of_fix {h : Vec2 n K} (a : harm L A) (t : A *ᵥ
     (Module.End.mem_eigenspace_iff.2 (show ad L K h *ᵥ A *ᵥ x = (j : K) • A *ᵥ x by
       conv_lhs => rw [← t, ← a.monoElt, show ad L K h *ᵥ x = (j : K) • x from Module.End.mem_eigenspace_iff.1 m, mulVec_smul]))
 theorem mem_filtrationSubgroup_of_congruence {v : Val K} {h w : Vec2 n K} {r : ℝ} (p : 0 ≤ r) (N : ∀ i, IsBoundedApproximation v r (lo L w i) (lo L h i) ∧ IsBoundedApproximation v r (lo L h i) (lo L w i))
-    {k : GL (Fin n) K} (a : k ∈ congruenceSubgroup3 L v 1) (t : k ∈ smul_up_eq_self w) : k ∈ filtrationApproxSubgroup L v h r := by
-  have H : ∀ k : GL (Fin n) K, k ∈ congruenceSubgroup3 L v 1 → k ∈ smul_up_eq_self w → RationalPeriodMap v 1 k.1 ∧ ∀ i, ∀ x ∈ lo L h i, ∀ s, 0 ≤ s → logT v s x →
+    {k : GL (Fin n) K} (a : k ∈ congruenceSubgroup3 L v 1) (t : k ∈ vecStabilizer w) : k ∈ filtrationApproxSubgroup L v h r := by
+  have H : ∀ k : GL (Fin n) K, k ∈ congruenceSubgroup3 L v 1 → k ∈ vecStabilizer w → RationalPeriodMap v 1 k.1 ∧ ∀ i, ∀ x ∈ lo L h i, ∀ s, 0 ≤ s → logT v s x →
       ∃ y ∈ lo L h i, logT v s y ∧ logT v (|r| * s) (k.1 *ᵥ x - y) := fun k a t => ⟨a.2.1.1, fun i x m s q b => by
     have c : RationalPeriodMap v 1 k.1 := a.2.1.1
     obtain ⟨y, hy, y2, hYSpec⟩ := (N i).2 x m s q b
@@ -76,7 +76,7 @@ theorem mem_filtrationSubgroup_of_congruence {v : Val K} {h w : Vec2 n K} {r : �
     rw [abs_of_nonneg p, show k.1 *ᵥ x - z = k.1 *ᵥ (x - y) + (k.1 *ᵥ y - z) by rw [mulVec_sub]; abel]
     exact logT.add (one_mul (r * s) ▸ c.mul_vec_eq_of_cm_fixed_torsion hYSpec one_pos.le (mul_nonneg p q)) hZSpec⟩
   exact ⟨H k a t, H k⁻¹ (inv_mem a) (inv_mem t)⟩
-theorem controlled_approx_of_same_point {v : Val K} {r : ℝ} (p : 0 ≤ r) (P : Submodule K (Vec2 n K)) : IsBoundedApproximation v r P P := fun x m s q b =>
+theorem isBoundedApproximation_refl {v : Val K} {r : ℝ} (p : 0 ≤ r) (P : Submodule K (Vec2 n K)) : IsBoundedApproximation v r P P := fun x m s q b =>
   ⟨x, m, b, fun i => by simpa using mul_nonneg p q⟩
 
 variable (L S) in
@@ -185,4 +185,4 @@ theorem diagonal_equalizer_stable {Γ : Type} [Group Γ] (r : Γ →* SquareMatr
     exact (linearIndependent_primitiveIdempotents d).fintype_card_le_finrank
   · have e : r g * f * r g⁻¹ = f := congrArg (fun p : Equiv.Perm {f // IsPrimitiveIdempotent L S f} => (p ⟨f, u⟩).1) (MonoidHom.mem_ker.1 m)
     conv_lhs => rw [← e, mul_assoc, i', mul_one]
-end PureShimura2.hEAux7.EquivariantBasisChanges
+end PureShimura2.PadicLevelBounds.EquivariantBasisChanges

@@ -9,7 +9,7 @@ import P.PureShimura.R.ReductionSectionIntertwining
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Finset PureShimura2.L PureShimura2.Top.U
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum AdmissibleExtension)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 ad_mulVec_of_mem ratCastMatrix_mem_adCentralizer adCentralizer_mul_comm ratVecCast_sub)
@@ -19,7 +19,7 @@ theorem eq_of_trace_map_smul {A B : Matrix (Fin n) (Fin m) F} (h : ∀ f : F, (f
   sub_eq_zero.1 ((traceForm_nondegenerate ℚ F).1 _ fun f => by
     rw [Algebra.traceForm_apply, mul_comm, mul_sub, map_sub, sub_eq_zero]; exact congrFun₂ (h f) i j)
 variable (P) in
-def UniformPowerComparison : Subalgebra ℚ (SquareMatrix n F × SquareMatrix m ℚ) := ((slotDegree P).restrictScalars ℚ).comap ((AlgHom.id ℚ _).prodMap (paired_bounds_of_height_and_growth F))
+def UniformPowerComparison : Subalgebra ℚ (SquareMatrix n F × SquareMatrix m ℚ) := ((slotDegree P).restrictScalars ℚ).comap ((AlgHom.id ℚ _).prodMap (ratMatrixAlgHom F))
 theorem progression2 {A B} : (A, B) ∈ UniformPowerComparison P ↔ P * hqMem3 F B = A * P := .rfl
 theorem embedding_intertwines (τ : F →+* ℝ) {A B} (h : (A, B) ∈ UniformPowerComparison P) : P.map τ * realSquareMatrix B = A.map τ * P.map τ := by
   rw [← Matrix.map_mul, ← progression2.1 h, Matrix.map_mul, ratMatrix_map_ringHom]; rfl
@@ -81,7 +81,7 @@ theorem det {ψ : SquareMatrix n ℚ} (s : εᵀ * hqMem3 F ψ = hqMem3 F ψ * �
     obtain ⟨C, c⟩ := h.exists_uniform_period_probe (f • 1 : SquareMatrix n F)
     rw [← Matrix.smul_mul, map_real_mul_rat, h.dualValuation s (c.trans (by rw [mul_smul_comm, mul_one])), Matrix.mul_assoc, ← replicateCol_mulVec, e]
     simp
-  refine x0 (h.inj x (mulVec_injective_of_isUnit (((isUnit_iff_isUnit_det ψ).2 d.isUnit).map (paired_bounds_of_height_and_growth F)) ?_))
+  refine x0 (h.inj x (mulVec_injective_of_isUnit (((isUnit_iff_isUnit_det ψ).2 d.isUnit).map (ratMatrixAlgHom F)) ?_))
   rw [mulVec_mulVec, mulVec_zero]
   exact funext fun i => congrFun₂ this i 0
 theorem exists_compatible_lift3 {c : SquareMatrix m ℚ} (o : ∀ f : F, ∃ Ω, (f • 1, Ω) ∈ UniformPowerComparison P ∧ c * Ω = Ω * c) : ∃ C, (C, c) ∈ UniformPowerComparison P ∧ C * ε = C := by
@@ -204,7 +204,7 @@ include b
 theorem DescentData3.slotDegree {t₀ t} (e : t * ι = ι * t₀) (c : ∀ w ∈ boundedIntegralGeneratorData D, w * t = t * w) (c₀ : ∀ w ∈ boundedIntegralGeneratorData D₀, w * t₀ = t₀ * w) :
     (hqMem3 F t₀, t) ∈ UniformPowerComparison G ∧ Commute (hqMem3 F t₀) ε := by
   have k : Commute (hqMem3 F t₀) ε := matrix_mem_of_rat_functionals (LinearMap.eqLocus (.mulLeft F (hqMem3 F t₀)) (.mulRight F (hqMem3 F t₀))) fun φ =>
-    Commute.map (c₀ _ (map_functional_mem_centralizer φ g.c)).symm (paired_bounds_of_height_and_growth F)
+    Commute.map (c₀ _ (map_functional_mem_centralizer φ g.c)).symm (ratMatrixAlgHom F)
   obtain ⟨t', h⟩ := g.g.ex k
   refine ⟨GaloisTransferData.unique_of_compatible b (fun w m => ?_) c (g.g.eq_of_proj_mul_ratCastMatrix_eq ?_) ▸ h, k⟩
   · obtain ⟨f, rfl⟩ := (g.lieCenter w).1 m
@@ -225,4 +225,4 @@ theorem DescentData3.lie_mem_range (s : isIrreducibleDatum D) : (D₀.n : ℚ) �
   rw [sub_mul, trace_sub, smul_mul_assoc, smul_mul_assoc, one_mul, trace_smul, trace_smul, sub_eq_zero]
   exact_mod_cast t)
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

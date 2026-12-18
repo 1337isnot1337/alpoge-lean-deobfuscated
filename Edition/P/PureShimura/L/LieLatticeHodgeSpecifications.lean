@@ -19,25 +19,25 @@ def isAutomorphismMatrix {R : Type} [CommRing R] (g : Matrix (Fin n) (Fin n) R) 
 
 def extendModuli (J : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ := -(killingMatrix2 L ℝ * (1 + (2 : ℝ) • ad L ℝ J ^ 2))
 def pp (J : Fin n → ℝ) : Submodule ℝ (Fin n → ℝ) := LinearMap.ker (mulVecLin (1 + ad L ℝ J ^ 2))
-def forall_mem_countable (J : Fin n → ℝ) : Set (Fin n → ℝ) := {b ∈ pp L J | (extendModuli L J * (1 - ad L ℝ b ^ 2)).PosDef}
+def boundedDomain (J : Fin n → ℝ) : Set (Fin n → ℝ) := {b ∈ pp L J | (extendModuli L J * (1 - ad L ℝ b ^ 2)).PosDef}
 def constrainedValue (J b : Fin n → ℝ) : Fin n → ℝ := ((1 - ad L ℝ b)⁻¹ * (1 + ad L ℝ b)) *ᵥ J
 def residue_partition_sum_mem (J b : Fin n → ℝ) : Fin n → ℂ := permutationTags b + I • permutationTags (monoElt L ℝ J b)
 def truncatedExp (x : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ := 1 + ad L ℂ x + (2 : ℂ)⁻¹ • ad L ℂ x ^ 2
-structure hFLe3 (J b : Fin n → ℝ) {s : ℕ} (t : Fin s → ℝ) (c : Fin s → Fin n → ℝ) : Prop where
+structure OrthogonalTripotentDecomposition (J b : Fin n → ℝ) {s : ℕ} (t : Fin s → ℝ) (c : Fin s → Fin n → ℝ) : Prop where
   sum : b = ∑ a, t a • c a
   pos : ∀ a, 0 < t a ∧ c a ≠ 0 ∧ c a ∈ pp L J ∧ ad L ℝ (c a) ^ 3 *ᵥ J = ad L ℝ (c a) *ᵥ J
   kernel_iff_of_simple_factors : ∀ a a', a ≠ a' → monoElt L ℝ (c a) (c a') = 0 ∧ monoElt L ℝ (c a) (monoElt L ℝ (c a') J) = 0
   binaryValuation : ∀ ε : Fin s → ℤˣ, let A := ad L ℝ (∑ a, ε a • c a); A * (A ^ 2 - 1) * ((4 : ℝ) • A ^ 2 - 1) = 0
 def AnalyticFrameCoordinates : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, ∀ b ∈ pp L J, ∃ (s : ℕ) (t : Fin s → ℝ) (c : Fin s → Fin n → ℝ),
-  hFLe3 L J b t c ∧ (b ∈ forall_mem_countable L J ↔ ∀ a, t a < 1) ∧ ∀ U, Sub L U → (∀ x ∈ U, monoElt L ℝ J x ∈ U) → b ∈ U → ∀ a, c a ∈ U
-def Comparison2 : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, Set.BijOn (constrainedValue L J) (forall_mem_countable L J) (hermitianDomain2 L J) ∧ Convex ℝ (forall_mem_countable L J) ∧
-  Bornology.IsBounded (forall_mem_countable L J) ∧ IsClosed (hermitianDomain2 L J) ∧ Module.finrank ℝ (pp L J) = 2 * complexDimension2 L J ∧
+  OrthogonalTripotentDecomposition L J b t c ∧ (b ∈ boundedDomain L J ↔ ∀ a, t a < 1) ∧ ∀ U, Sub L U → (∀ x ∈ U, monoElt L ℝ J x ∈ U) → b ∈ U → ∀ a, c a ∈ U
+def Comparison2 : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, Set.BijOn (constrainedValue L J) (boundedDomain L J) (hermitianDomain2 L J) ∧ Convex ℝ (boundedDomain L J) ∧
+  Bornology.IsBounded (boundedDomain L J) ∧ IsClosed (hermitianDomain2 L J) ∧ Module.finrank ℝ (pp L J) = 2 * complexDimension2 L J ∧
   (∀ J' ∈ hermitianDomain2 L J, ∃ Y ∈ pp L J, isAutomorphismMatrix L (NormedSpace.exp (ad L ℝ Y)) ∧ J' = NormedSpace.exp (ad L ℝ Y) *ᵥ J) ∧
-  ∀ b ∈ forall_mem_countable L J, isAutomorphismMatrix L (truncatedExp L (residue_partition_sum_mem L J b)) ∧ (∀ B, IsAdaptedFrame2 L J J B → IsAdaptedFrame2 L J (constrainedValue L J b) (truncatedExp L (residue_partition_sum_mem L J b) * of B)) ∧
+  ∀ b ∈ boundedDomain L J, isAutomorphismMatrix L (truncatedExp L (residue_partition_sum_mem L J b)) ∧ (∀ B, IsAdaptedFrame2 L J J B → IsAdaptedFrame2 L J (constrainedValue L J b) (truncatedExp L (residue_partition_sum_mem L J b) * of B)) ∧
     ∀ U, Sub L U → (∀ x ∈ U, monoElt L ℝ J x ∈ U) → (constrainedValue L J b - J ∈ U ↔ b ∈ U)
-def PeriodDomainCompatibility : Prop := ∀ D : Datum2, ∀ y ∈ D.X, hermitianDomain2 D.L y = D.X ∧ pp D.L y = D.pp y ∧ ∀ b ∈ forall_mem_countable D.L y,
-  D.co y (constrainedValue D.L y b) = residue_partition_sum_mem D.L y b ∧ D.shift_invariant_of_le (residue_partition_sum_mem D.L y b) y (constrainedValue D.L y b)
-def GaloisEquivThetaRatios : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, ∀ b ∈ forall_mem_countable L J, ∀ s (t : Fin s → ℝ) c, hFLe3 L J b t c → ∀ B, IsAdaptedFrame2 L J J B →
+def PeriodDomainCompatibility : Prop := ∀ D : Datum2, ∀ y ∈ D.X, hermitianDomain2 D.L y = D.X ∧ pp D.L y = D.pp y ∧ ∀ b ∈ boundedDomain D.L y,
+  D.co y (constrainedValue D.L y b) = residue_partition_sum_mem D.L y b ∧ D.IsAdjointDomainShift (residue_partition_sum_mem D.L y b) y (constrainedValue D.L y b)
+def GaloisEquivThetaRatios : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, ∀ b ∈ boundedDomain L J, ∀ s (t : Fin s → ℝ) c, OrthogonalTripotentDecomposition L J b t c → ∀ B, IsAdaptedFrame2 L J J B →
   ((truncatedExp L (residue_partition_sum_mem L J b) * of B)ᴴ * killingMatrix2 L ℂ * (truncatedExp L (residue_partition_sum_mem L J b) * of B)).det =
     (∏ a, (1 - t a ^ 2) ^ (c a ⬝ᵥ killingMatrix2 L ℝ *ᵥ c a) : ℝ) * ((of B)ᴴ * killingMatrix2 L ℂ * of B).det
 def ProductEquationBound : Prop := ∀ n (L : LieLattice2 n) (K : Type) [Field K] [CharZero K], (periodPoints2 L).Nonempty → ∀ U : Submodule K (Fin n → K),
@@ -122,16 +122,16 @@ def SubDatumReduction : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoint
 
 section
 variable {𝔤 : Type} [LieRing 𝔤] [LieAlgebra ℂ 𝔤] {H : LieSubalgebra ℂ 𝔤} {r : ℕ} (b : LieAlgebra.Basis (Fin r) H)
-def perm_apply_eq_of_fixes_torsion (x : 𝔤) : Submodule ℂ 𝔤 := ⨆ k : ℤ, Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 x) k
+def adIntEigenspaceSum (x : 𝔤) : Submodule ℂ 𝔤 := ⨆ k : ℤ, Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 x) k
 def realizedDominantWeights (𝔥 : LieSubalgebra ℂ 𝔤) : Set (Fin r → ℤ) := {μ | isMinuscule b.A μ ∧ ∃ x ∈ 𝔥 ⊓ H, ∀ i, ⁅x, b.e i⁆ = μ i • b.e i}
 def IntegralChangeOfBasis (H 𝔥 : LieSubalgebra ℂ 𝔤) : Prop := (∀ x ∈ 𝔥, (∀ y ∈ 𝔥, killingForm ℂ 𝔤 x y = 0) → x = 0) ∧
-  (∀ x ∈ 𝔥, (∀ y ∈ 𝔥 ⊓ H, ⁅x, y⁆ = 0) → x ∈ H) ∧ (𝔥 ⊓ H).toSubmodule ≤ Submodule.span ℂ {x ∈ 𝔥 ⊓ H | perm_apply_eq_of_fixes_torsion x = ⊤}
+  (∀ x ∈ 𝔥, (∀ y ∈ 𝔥 ⊓ H, ⁅x, y⁆ = 0) → x ∈ H) ∧ (𝔥 ⊓ H).toSubmodule ≤ Submodule.span ℂ {x ∈ 𝔥 ⊓ H | adIntEigenspaceSum x = ⊤}
 end
 def ForAllSystems (P : ∀ {𝔤 : Type} [LieRing 𝔤] [LieAlgebra ℂ 𝔤] {H : LieSubalgebra ℂ 𝔤} {r : ℕ}, LieAlgebra.Basis (Fin r) H → Prop) :
     Prop := ∀ (𝔤 : Type) [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [FiniteDimensional ℂ 𝔤] [LieAlgebra.IsSimple ℂ 𝔤] (H : LieSubalgebra ℂ 𝔤) r
   (b : LieAlgebra.Basis (Fin r) H), P b
-def quotient_mul_inclusion : Prop := ForAllSystems fun {𝔤 _ _ H _} b => ∀ 𝔥, IntegralChangeOfBasis H 𝔥 → 𝔥 ≠ ⊤ → (∃ μ ∈ realizedDominantWeights b 𝔥, μ ≠ 0) → ¬ Ab b.A (realizedDominantWeights b 𝔥) →
-  ∃ x ∈ 𝔥 ⊓ H, perm_apply_eq_of_fixes_torsion x ≠ ⊤ ∧ ∃ 𝔰 : LieSubalgebra ℂ 𝔤, 𝔰 ≠ ⊥ ∧ LieAlgebra.IsKilling ℂ 𝔰 ∧ 𝔥 ≤ 𝔰.normalizer ∧ 𝔰.toSubmodule ≤ perm_apply_eq_of_fixes_torsion x
+def NormalizedKillingSubalgebraExists : Prop := ForAllSystems fun {𝔤 _ _ H _} b => ∀ 𝔥, IntegralChangeOfBasis H 𝔥 → 𝔥 ≠ ⊤ → (∃ μ ∈ realizedDominantWeights b 𝔥, μ ≠ 0) → ¬ Ab b.A (realizedDominantWeights b 𝔥) →
+  ∃ x ∈ 𝔥 ⊓ H, adIntEigenspaceSum x ≠ ⊤ ∧ ∃ 𝔰 : LieSubalgebra ℂ 𝔤, 𝔰 ≠ ⊥ ∧ LieAlgebra.IsKilling ℂ 𝔰 ∧ 𝔥 ≤ 𝔰.normalizer ∧ 𝔰.toSubmodule ≤ adIntEigenspaceSum x
 def DefiningMatrixHeightBound : Prop := ForAllSystems fun {𝔤 _ _ _ r} b => ∀ ϖ, isNonzeroMinuscule b.A ϖ → ∃ (s : Finset (Fin r → ℤ)) (ρ : 𝔤 →ₗ[ℂ] Matrix s s ℂ),
   (∀ m, m ∈ s ↔ IsInvariantFamily b.A ϖ m) ∧ (∀ x y, ρ ⁅x, y⁆ = ρ x * ρ y - ρ y * ρ x) ∧ ∀ i,
     ρ (b.e i) = (of fun m m' : s => if m'.1 = m.1 + Pi.single i 1 then 1 else 0) ∧ ρ (b.f i) = (ρ (b.e i))ᵀ

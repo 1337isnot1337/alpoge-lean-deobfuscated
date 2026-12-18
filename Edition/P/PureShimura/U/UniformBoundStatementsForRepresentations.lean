@@ -19,7 +19,7 @@ open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli s
 open E (ComplexSubfield)
 
 section
-variable {D : Datum2} {g : ℕ} (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ) (τ : CoordinateFamily g) (i : MatrixFamily g ℚ)
+variable {D : Datum2} {g : ℕ} (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ) (τ : CoordinateFamily g) (i : MatrixFamily g ℚ)
 abbrev adjoinGenerators : Subalgebra ℚ (MatrixFamily g ℚ) := Algebra.adjoin ℚ (insert i (ρ '' U))
 abbrev centralizerAlgebra : Subalgebra ℚ (MatrixFamily g ℚ) := Subalgebra.centralizer ℚ (insert i (ρ '' U))
 abbrev scalarExtensionSpan (K : Type) [Field K] [CharZero K] : Submodule K (Vec2 D.n K) :=
@@ -56,7 +56,7 @@ def IsIntertwiner2 {K : Type} [Field K] [CharZero K] (φ : MatrixFamily g K) : P
 def IsTraceRepresentative (T φ : MatrixFamily g ℚ) : Prop := IsIntertwiner2 c₁ c₂ φ ∧ ∀ ψ, IsIntertwiner2 c₂ c₁ ψ → (ψ * φ).trace = (ψ * T).trace
 def hasLocalIntegralIntertwiner (l : ℕ) [Fact l.Prime] : Prop := ∃ χ : (MatrixFamily g ℚ_[l])ˣ, IsIntertwiner2 c₁ c₂ χ.1 ∧ χ.1 ∈ padicIntMatrices l ∧ χ⁻¹.1 ∈ padicIntMatrices l
 end
-def UniformlyBounded4 (P : ∀ {D : Datum2} {g : ℕ}, Vec2 D.n ℝ → ShiftedBaseIndex D.n → (Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ) → CoordinateFamily g → MatrixFamily g ℚ → ℕ → Prop) : Prop :=
+def UniformlyBounded4 (P : ∀ {D : Datum2} {g : ℕ}, Vec2 D.n ℝ → RationalSubspace D.n → (Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ) → CoordinateFamily g → MatrixFamily g ℚ → ℕ → Prop) : Prop :=
   ∀ (D : Datum2) g, ∃ c : ℕ, ∀ y U ρ τ i, @P D g y U ρ τ i c
 
 def hodgeCompatibilityStatement : Prop := ∀ (D : Datum2) g U ρ y (τ : CoordinateFamily g), Real D U ρ y τ → ∀ x ∈ project2 U,

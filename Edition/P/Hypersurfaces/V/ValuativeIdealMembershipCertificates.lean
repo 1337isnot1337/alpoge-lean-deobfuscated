@@ -1,7 +1,7 @@
 /- Reading edition
-Clears rational denominators and shows that if every valuation ring containing given
-elements makes some generator non-unit-small, then a positive integer lies in their
-integral ideal, yielding an eventual certificate.
+Suppose every valuation ring containing the rational numbers and all the coordinates makes some
+selected generator a unit. Show that the generators span the unit ideal in the rational coordinate
+ring. Clearing denominators expresses a positive integer as an integral polynomial combination.
 -/
 
 import P.Hypersurfaces.E.EffectiveFormBoundsAndCertificates

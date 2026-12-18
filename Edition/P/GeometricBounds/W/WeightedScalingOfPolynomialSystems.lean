@@ -109,13 +109,13 @@ private lemma weighted_scale_homeomorph_apply {κ : ℂ} (hκ : κ ≠ 0) (z : �
     weightedScaleHomeomorph k hκ z = (κ ^ k * z.1, κ ^ (k + 1) * z.2) := rfl
 
 private lemma weighted_scale_mem_curve_iff {κ : ℂ} (hκ : κ ≠ 0) (u : WeightedPlaneAndMonicCoefficients k d) (O : Set ℂ) (z : ℂ × ℂ) :
-    weightedScaleHomeomorph k hκ z ∈ (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).saturated_of_lift_base O ↔ z ∈ u.saturated_of_lift_base ((κ ^ k * ·) ⁻¹' O) := by
+    weightedScaleHomeomorph k hκ z ∈ (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).separableRootLocus O ↔ z ∈ u.separableRootLocus ((κ ^ k * ·) ⁻¹' O) := by
   obtain ⟨T, Y⟩ := z
-  simp only [weighted_scale_homeomorph_apply, WeightedPlaneAndMonicCoefficients.saturated_of_lift_base, Set.mem_ofPred_eq, mem_preimage]
+  simp only [weighted_scale_homeomorph_apply, WeightedPlaneAndMonicCoefficients.separableRootLocus, Set.mem_ofPred_eq, mem_preimage]
   rw [scaled_f_eq_scale_roots hκ, separable_scale_roots_iff (pow_ne_zero _ hκ), is_root_scale_roots_mul_iff (pow_ne_zero _ hκ)]
 
 private lemma scaled_curve_eq_image {κ : ℂ} (hκ : κ ≠ 0) (u : WeightedPlaneAndMonicCoefficients k d) (O : Set ℂ) :
-    (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).saturated_of_lift_base O = weightedScaleHomeomorph k hκ '' u.saturated_of_lift_base ((κ ^ k * ·) ⁻¹' O) := by
+    (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).separableRootLocus O = weightedScaleHomeomorph k hκ '' u.separableRootLocus ((κ ^ k * ·) ⁻¹' O) := by
   ext w
   constructor
   · intro hw
@@ -163,14 +163,14 @@ private lemma eventually_div_nhds_gt_zero_iff {c : ℝ} (hc : 0 < c) (P : ℝ �
 private lemma local_component_count_scale_iff {κ : ℂ} (hκ : κ ≠ 0) (u : WeightedPlaneAndMonicCoefficients k d) (β : ℂ) (n : ℕ) :
     (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).HasLocalBranchCount (κ ^ k * β) n ↔ u.HasLocalBranchCount β n := by
   have ha : κ ^ k ≠ 0 := pow_ne_zero _ hκ
-  have hcard : ∀ r : ℝ, Nat.card (ConnectedComponents ((WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).saturated_of_lift_base (ball (κ ^ k * β) r \ {κ ^ k * β}))) =
-      Nat.card (ConnectedComponents (u.saturated_of_lift_base (ball β (r / ‖κ ^ k‖) \ {β}))) := by
+  have hcard : ∀ r : ℝ, Nat.card (ConnectedComponents ((WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).separableRootLocus (ball (κ ^ k * β) r \ {κ ^ k * β}))) =
+      Nat.card (ConnectedComponents (u.separableRootLocus (ball β (r / ‖κ ^ k‖) \ {β}))) := by
     intro r
     rw [scaled_curve_eq_image hκ, preimage_mul_punctured_ball ha, card_connected_components_image_homeomorph]
   unfold WeightedPlaneAndMonicCoefficients.HasLocalBranchCount
   simp only [hcard]
   exact eventually_div_nhds_gt_zero_iff (norm_pos_iff.mpr ha) fun r =>
-    Nat.card (ConnectedComponents (u.saturated_of_lift_base (ball β r \ {β}))) = n
+    Nat.card (ConnectedComponents (u.separableRootLocus (ball β r \ {β}))) = n
 
 private lemma root_multiplicity_scaled_monic_polynomial {κ : ℂ} (hκ : κ ≠ 0) (u : WeightedPlaneAndMonicCoefficients k d) (β : ℂ) :
     (monicPolyOfCoeffs (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).2).rootMultiplicity (κ ^ k * β) = (monicPolyOfCoeffs u.2).rootMultiplicity β := by
@@ -225,7 +225,7 @@ private lemma frame_scale_of_norm_one {κ : ℂ} (hκ : ‖κ‖ = 1) {v : ℂ �
   · filter_upwards [hChiEq] with s ⟨han, ⟨M, hM⟩, hEval81⟩
     refine ⟨?_, ⟨M, ?_⟩, ?_⟩
     · intro z hz
-      have hz' : (weightedScaleHomeomorph k hKappaNe9).symm z ∈ (v s).saturated_of_lift_base univ := by
+      have hz' : (weightedScaleHomeomorph k hKappaNe9).symm z ∈ (v s).separableRootLocus univ := by
         have := (weighted_scale_mem_curve_iff hKappaNe9 (v s) univ ((weightedScaleHomeomorph k hKappaNe9).symm z)).mp
           (by rwa [Homeomorph.apply_symm_apply])
         rwa [preimage_univ] at this
@@ -236,7 +236,7 @@ private lemma frame_scale_of_norm_one {κ : ℂ} (hκ : ‖κ‖ = 1) {v : ℂ �
       exact AnalyticAt.comp (g := b) (f := fun w : ℂ × ℂ × ℂ => (w.1, (weightedScaleHomeomorph k hKappaNe9).symm w.2))
         (han _ hz') hCont23
     · intro z hz
-      have hz' : (weightedScaleHomeomorph k hKappaNe9).symm z ∈ (v s).saturated_of_lift_base (ball β 1) := by
+      have hz' : (weightedScaleHomeomorph k hKappaNe9).symm z ∈ (v s).separableRootLocus (ball β 1) := by
         have := (weighted_scale_mem_curve_iff hKappaNe9 (v s) (ball (κ ^ k * β) 1) ((weightedScaleHomeomorph k hKappaNe9).symm z)).mp
           (by rwa [Homeomorph.apply_symm_apply])
         rwa [preimage_mul_ball_of_norm_one hna] at this
@@ -287,13 +287,13 @@ private lemma separated_fiber_of_unit_scale {κ : ℂ} (hκ : ‖κ‖ = 1) {v :
     refine ⟨c, hc, ?_⟩
     filter_upwards [hr] with r hr z hz z' hz' hEq100 hnot
     set e := weightedScaleHomeomorph k hKappaNe9 with he
-    have hS : (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ (v 0)).saturated_of_lift_base (ball (κ ^ k * β₀) r \ {κ ^ k * β₀}) =
-        e '' (v 0).saturated_of_lift_base (ball β₀ r \ {β₀}) := by
+    have hS : (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ (v 0)).separableRootLocus (ball (κ ^ k * β₀) r \ {κ ^ k * β₀}) =
+        e '' (v 0).separableRootLocus (ball β₀ r \ {β₀}) := by
       rw [scaled_curve_eq_image hKappaNe9, preimage_mul_punctured_ball ha, hna, div_one]
-    have hmem : ∀ w ∈ (v 0).saturated_of_lift_base (ball β₀ r \ {β₀}),
-        e w ∈ (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ (v 0)).saturated_of_lift_base (ball (κ ^ k * β₀) r \ {κ ^ k * β₀}) :=
+    have hmem : ∀ w ∈ (v 0).separableRootLocus (ball β₀ r \ {β₀}),
+        e w ∈ (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ (v 0)).separableRootLocus (ball (κ ^ k * β₀) r \ {κ ^ k * β₀}) :=
       fun w hw => hS ▸ mem_image_of_mem e hw
-    have hout : e z' ∉ connectedComponentIn ((WeightedPlaneAndMonicCoefficients.scale_transfer_props κ (v 0)).saturated_of_lift_base
+    have hout : e z' ∉ connectedComponentIn ((WeightedPlaneAndMonicCoefficients.scale_transfer_props κ (v 0)).separableRootLocus
         (ball (κ ^ k * β₀) r \ {κ ^ k * β₀})) (e z) := by
       rw [hS, ← Homeomorph.image_connectedComponentIn e hz]
       rintro ⟨w, hw, hwe⟩

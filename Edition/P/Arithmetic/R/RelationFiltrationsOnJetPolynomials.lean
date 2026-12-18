@@ -44,7 +44,7 @@ theorem constant_mem_weight_at_most {ω : ι → ℝ} {γ : ℝ} (r : K) (hγ : 
   mem_weightAtMost_iff.2 fun a ha => by rw [eq_zero_of_mem_constant_support ha, indexWeight_zero2]; exact hγ
 
 theorem C_mem_weightAtLeast {ω : ι → ℝ} {γ : ℝ} (r : K) (hγ : γ ≤ 0) : (C r : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω γ :=
-  mem_weightedDegGeOne.2 fun a ha => by rw [eq_zero_of_mem_constant_support ha, indexWeight_zero2]; exact hγ
+  mem_weightAtLeast_iff.2 fun a ha => by rw [eq_zero_of_mem_constant_support ha, indexWeight_zero2]; exact hγ
 
 theorem one_mem_weight_at_most7 {ω : ι → ℝ} {γ : ℝ} (hγ : 0 ≤ γ) : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω γ := by
   rw [← C_1]; exact constant_mem_weight_at_most 1 hγ
@@ -58,7 +58,7 @@ theorem variable_mem_weight_at_most2 [Nontrivial K] {γ : ℝ} (v : CoordIndex d
     rw [ha, index_weight_single_one4]; exact h
 
 theorem coord_variable_weight_ge [Nontrivial K] {γ : ℝ} (v : CoordIndex dep) (h : γ ≤ coordWeight p v) : (X v : CoordPolynomial K dep) ∈ weightAtLeast p dep K 1 γ :=
-  mem_weightedDegGeOne.2 fun a ha => by
+  mem_weightAtLeast_iff.2 fun a ha => by
     rw [support_X, Finset.mem_singleton] at ha
     rw [ha, index_weight_single_one4]; exact h
 
@@ -66,7 +66,7 @@ theorem weight_at_most_mono31 {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') 
   fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
 theorem weight_at_least_antitone {ω : ι → ℝ} {γ γ' : ℝ} (h : γ' ≤ γ) : weightAtLeast p dep K ω γ ≤ weightAtLeast p dep K ω γ' :=
-  fun _ hQ => mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  fun _ hQ => mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 end degrees
 
@@ -155,18 +155,18 @@ theorem coord_weight_eq_pow_mul (v : CoordIndex fun _ : ι => n) : coordWeight p
   simp only [coordWeight, weightScale]; ring
 
 variable (p K n ι) in
-def coeffWeightSpace (γ : ℤ) (s : ℝ) : Submodule K (JetCoeffIndex K n ι) := if (γ : ℝ) * weightScale p n ≤ s then ⊤ else ⊥
+def coeffWeightSpace (γ : ℤ) (s : ℝ) : Submodule K (UniformCoordPolynomial K n ι) := if (γ : ℝ) * weightScale p n ≤ s then ⊤ else ⊥
 
-theorem mem_scaled_filtration {γ : ℤ} {s : ℝ} {x : JetCoeffIndex K n ι} (h : (γ : ℝ) * weightScale p n ≤ s) :
+theorem mem_scaled_filtration {γ : ℤ} {s : ℝ} {x : UniformCoordPolynomial K n ι} (h : (γ : ℝ) * weightScale p n ≤ s) :
     x ∈ coeffWeightSpace p K n ι γ s := by
   simp [coeffWeightSpace, h]
 
-theorem coeff_eq_zero_of_weight_lt {γ : ℤ} {s : ℝ} {x : JetCoeffIndex K n ι} (hx : x ∈ coeffWeightSpace p K n ι γ s)
+theorem coeff_eq_zero_of_weight_lt {γ : ℤ} {s : ℝ} {x : UniformCoordPolynomial K n ι} (hx : x ∈ coeffWeightSpace p K n ι γ s)
     (h : ¬ (γ : ℝ) * weightScale p n ≤ s) : x = 0 := by
   simpa [coeffWeightSpace, h] using hx
 
 variable (p K n ι) in
-def wittCoeffFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) :=
+def wittCoeffFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) :=
   coeffwiseFiltration p _ (coeffWeightSpace p K n ι) (mem_scaled_filtration (by simp)) fun γ δ s t => by
     by_cases h1 : (γ : ℝ) * weightScale p n ≤ s
     · by_cases h2 : (δ : ℝ) * weightScale p n ≤ t
@@ -175,13 +175,13 @@ def wittCoeffFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (JetCoeffIn
       · simp [coeffWeightSpace, h2]
     · simp [coeffWeightSpace, h1]
 
-theorem mem_witt_coeff_filtration_iff {γ : ℤ} {P : CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n} :
+theorem mem_witt_coeff_filtration_iff {γ : ℤ} {P : CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n} :
     P ∈ (wittCoeffFiltration p K n ι).F γ ↔ ∀ J, P.coeff J ∈ coeffWeightSpace p K n ι γ (indexWeight p 1 J) := Iff.rfl
 
 variable [Fact p.Prime]
 
 variable (p K n ι) in
-def weightFiltration3 : WittAuxiliary.Filtration2 (CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) :=
+def weightFiltration3 : WittAuxiliary.Filtration2 (CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) :=
   coeffwiseFiltration p _ (fun γ s => weightAtMost p (fun _ : ι => n) K 1 (γ * weightScale p n - s)) (one_mem_weight_at_most7 (by simp)) fun γ δ s t =>
     Submodule.mul_le.2 fun x hx y hy => by
       have e : ((γ + δ : ℤ) : ℝ) * weightScale p n - (s + t) = (γ * weightScale p n - s) + (δ * weightScale p n - t) := by
@@ -189,7 +189,7 @@ def weightFiltration3 : WittAuxiliary.Filtration2 (CoordPolynomial (JetCoeffInde
       show x * y ∈ weightAtMost p (fun _ : ι => n) K 1 (((γ + δ : ℤ) : ℝ) * weightScale p n - (s + t))
       rw [e]; exact mul_mem_weightAtMost hx hy
 
-theorem mem_weightFiltration_iff2 {γ : ℤ} {P : CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n} :
+theorem mem_weightFiltration_iff2 {γ : ℤ} {P : CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n} :
     P ∈ (weightFiltration3 p K n ι).F γ ↔ ∀ J, P.coeff J ∈ weightAtMost p (fun _ : ι => n) K 1 (γ * weightScale p n - indexWeight p 1 J) := Iff.rfl
 
 theorem witt_filtration_mono : Monotone (weightFiltration3 p K n ι).F := fun γ δ h _ hP => mem_weightFiltration_iff2.2 fun J => by
@@ -198,11 +198,11 @@ theorem witt_filtration_mono : Monotone (weightFiltration3 p K n ι).F := fun γ
   nlinarith [filtration_scale_nonneg (p := p) (n := n)]
 
 variable (K) in
-def weightBandSpace (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (lo hi e : ℝ) : Submodule K (JetCoeffIndex K n ι) :=
+def weightBandSpace (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) (lo hi e : ℝ) : Submodule K (UniformCoordPolynomial K n ι) :=
   (weightAtLeast p (fun _ : κ => n) K 1 lo ⊓ weightAtMost p (fun _ : κ => n) K 1 hi).map (ev K (fun _ : κ => n) r).toLinearMap *
     weightAtMost p (fun _ : ι => n) K 1 e
 
-variable {r : CoordinateFamily p κ (JetCoeffIndex K n ι)}
+variable {r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)}
 
 theorem interval_bounds_add {lo₁ hi₁ e₁ lo₂ hi₂ e₂ lo hi e : ℝ} (hl : lo₁ + lo₂ = lo) (hh : hi₁ + hi₂ = hi)
     (he : e₁ + e₂ = e) : weightBandSpace K r lo₁ hi₁ e₁ * weightBandSpace K r lo₂ hi₂ e₂ ≤ weightBandSpace K r lo hi e := by
@@ -228,7 +228,7 @@ theorem interval_bound_mono {lo hi e lo' hi' e' : ℝ} (hl : lo' ≤ lo) (hh : h
   Submodule.mul_le.2 fun _ hx _ hy => Submodule.mul_mem_mul
     (Submodule.map_mono (inf_le_inf (weight_at_least_antitone hl) (weight_at_most_mono31 hh)) hx) (weight_at_most_mono31 he hy)
 
-theorem weight_bound_mem {lo hi e e' : ℝ} {x y : JetCoeffIndex K n ι} (hx : x ∈ weightBandSpace K r lo hi e)
+theorem weight_bound_mem {lo hi e e' : ℝ} {x y : UniformCoordPolynomial K n ι} (hx : x ∈ weightBandSpace K r lo hi e)
     (hy : y ∈ weightAtMost p (fun _ : ι => n) K 1 e') : x * y ∈ weightBandSpace K r lo hi (e + e') := by
   have h := Submodule.mul_mem_mul hx hy
   unfold weightBandSpace at h ⊢
@@ -237,9 +237,9 @@ theorem weight_bound_mem {lo hi e e' : ℝ} {x y : JetCoeffIndex K n ι} (hx : x
     ((Submodule.mul_le.2 fun a ha b hb => mul_mem_weightAtMost ha hb :
       weightAtMost p (fun _ : ι => n) K 1 e * weightAtMost p (fun _ : ι => n) K 1 e' ≤ weightAtMost p (fun _ : ι => n) K 1 (e + e')) hw)) h
 
-theorem mem_weightBand_of_bounds {lo hi e : ℝ} {x : JetCoeffIndex K n ι} (hl : lo ≤ 0) (hh : 0 ≤ hi)
+theorem mem_weightBand_of_bounds {lo hi e : ℝ} {x : UniformCoordPolynomial K n ι} (hl : lo ≤ 0) (hh : 0 ≤ hi)
     (hx : x ∈ weightAtMost p (fun _ : ι => n) K 1 e) : x ∈ weightBandSpace K r lo hi e := by
-  have h1 : (1 : JetCoeffIndex K n ι) ∈ (weightAtLeast p (fun _ : κ => n) K 1 lo ⊓ weightAtMost p (fun _ : κ => n) K 1 hi).map
+  have h1 : (1 : UniformCoordPolynomial K n ι) ∈ (weightAtLeast p (fun _ : κ => n) K 1 lo ⊓ weightAtMost p (fun _ : κ => n) K 1 hi).map
       (ev K (fun _ : κ => n) r).toLinearMap :=
     Submodule.mem_map.2 ⟨1, Submodule.mem_inf.2 ⟨one_mem_weight_at_least2 hl, one_mem_weight_at_most7 hh⟩, by simp⟩
   have h := Submodule.mul_mem_mul h1 hx
@@ -247,16 +247,16 @@ theorem mem_weightBand_of_bounds {lo hi e : ℝ} {x : JetCoeffIndex K n ι} (hl 
   exact h
 
 variable (K r) in
-def wittDegreeFiltration (c : ℝ) : WittAuxiliary.Filtration2 (CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) :=
+def wittDegreeFiltration (c : ℝ) : WittAuxiliary.Filtration2 (CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) :=
   coeffwiseFiltration p _ (fun γ s => weightBandSpace K r (γ * weightScale p n - s) (γ * weightScale p n) (c * (γ * weightScale p n) - s))
     (mem_weightBand_of_bounds (by simp) (by simp) (one_mem_weight_at_most7 (by simp))) fun γ δ s t =>
       interval_bounds_add (by push_cast; ring) (by push_cast; ring) (by push_cast; ring)
 
-theorem mem_witt_filtration_iff {c : ℝ} {γ : ℤ} {P : CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n} :
+theorem mem_witt_filtration_iff {c : ℝ} {γ : ℤ} {P : CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n} :
     P ∈ (wittDegreeFiltration K r c).F γ ↔ ∀ J, P.coeff J ∈
       weightBandSpace K r (γ * weightScale p n - indexWeight p 1 J) (γ * weightScale p n) (c * (γ * weightScale p n) - indexWeight p 1 J) := Iff.rfl
 
-theorem coeff_height_le {c : ℝ} {γ δ : ℤ} {P : CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n} (hI : P ∈ (wittCoeffFiltration p K n ι).F γ)
+theorem coeff_height_le {c : ℝ} {γ δ : ℤ} {P : CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n} (hI : P ∈ (wittCoeffFiltration p K n ι).F γ)
     (hT : P ∈ (weightFiltration3 p K n ι).F δ) (hδ : (δ : ℝ) = c * γ) (hγ : 0 ≤ γ) : P ∈ (wittDegreeFiltration K r c).F γ :=
   mem_witt_filtration_iff.2 fun J => by
     by_cases h : (γ : ℝ) * weightScale p n ≤ indexWeight p 1 J
@@ -289,17 +289,17 @@ theorem coeff_eval_congr {α S : Type} [CommRing S] [Algebra K S] {x x' : α →
   exact AdditionPullback.truncate_eq_iff_coeff.1 (RingHom.congr_fun e P) j hj
 
 variable (p K n ι) in
-def constantWittVariables2 : CoordinateFamily p ι (CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) :=
-  CoordinateFamily.map (C : JetCoeffIndex K n ι →+* CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) (wittVariables p (fun _ : ι => n) K)
+def constantWittVariables2 : CoordinateFamily p ι (CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) :=
+  CoordinateFamily.map (C : UniformCoordPolynomial K n ι →+* CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) (wittVariables p (fun _ : ι => n) K)
 
 variable (p K n ι) in
-def translatedWittVariables2 : CoordinateFamily p ι (CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) := constantWittVariables2 p K n ι + wittVariables p (fun _ : ι => n) (JetCoeffIndex K n ι)
+def translatedWittVariables2 : CoordinateFamily p ι (CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) := constantWittVariables2 p K n ι + wittVariables p (fun _ : ι => n) (UniformCoordPolynomial K n ι)
 
 theorem coeff_eval_lt (P : MvPolynomial ι (WittVector p K)) {j : ℕ} (hj : j < n) :
     wittAdditionPullback p (fun _ : ι => n) K ((evalWittPolynomial p K (wittVariables p (fun _ : ι => n) K) P).coeff j) =
       (evalWittPolynomial p K (translatedWittVariables2 p K n ι) P).coeff j := by
   have h1 : wittAdditionPullback p (fun _ : ι => n) K ((evalWittPolynomial p K (wittVariables p (fun _ : ι => n) K) P).coeff j) =
-      (WittVector.map (ev K (fun _ : ι => n) (translatedWittVariables2 p K n ι) : JetCoeffIndex K n ι →+* CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n)
+      (WittVector.map (ev K (fun _ : ι => n) (translatedWittVariables2 p K n ι) : UniformCoordPolynomial K n ι →+* CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n)
         (evalWittPolynomial p K (wittVariables p (fun _ : ι => n) K) P)).coeff j := by
     rw [WittVector.map_coeff]; rfl
   rw [h1, map_eval_witt_polynomial4 _ (fun a => by simp)]
@@ -307,17 +307,17 @@ theorem coeff_eval_lt (P : MvPolynomial ι (WittVector p K)) {j : ℕ} (hj : j <
 
 theorem eval_constantWittVariables (P : MvPolynomial ι (WittVector p K)) :
     evalWittPolynomial p K (constantWittVariables2 p K n ι) P =
-      WittVector.map (C : JetCoeffIndex K n ι →+* CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) (evalWittPolynomial p K (wittVariables p (fun _ : ι => n) K) P) :=
+      WittVector.map (C : UniformCoordPolynomial K n ι →+* CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) (evalWittPolynomial p K (wittVariables p (fun _ : ι => n) K) P) :=
   (map_eval_witt_polynomial4 _ (fun a => (MvPolynomial.algebraMap_apply a).symm) _ P).symm
 
-theorem witt_mem_weight_one {m : ℕ} (a : WittVector p (CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n)) :
+theorem witt_mem_weight_one {m : ℕ} (a : WittVector p (CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n)) :
     WittAuxiliary.HasWittDegreeBound (wittCoeffFiltration p K n ι) 0 m a := fun j _ => mem_witt_coeff_filtration_iff.2 fun J => mem_scaled_filtration (by
   have := indexWeight_nonneg (p := p) (ω := 1) (fun _ => zero_le_one) J
   simpa using this)
 
 omit [Fact p.Prime] in
 theorem witt_variable_degree_bound2 {m : ℕ} (hm : m < n) (l : ι) :
-    WittAuxiliary.HasWittDegreeBound (wittCoeffFiltration p K n ι) 1 m (wittVariables p (fun _ : ι => n) (JetCoeffIndex K n ι) l) := fun j hj => by
+    WittAuxiliary.HasWittDegreeBound (wittCoeffFiltration p K n ι) 1 m (wittVariables p (fun _ : ι => n) (UniformCoordPolynomial K n ι) l) := fun j hj => by
   have hjn : j < n := lt_of_le_of_lt hj hm
   refine mem_witt_coeff_filtration_iff.2 fun J => ?_
   classical
@@ -329,7 +329,7 @@ theorem witt_variable_degree_bound2 {m : ℕ} (hm : m < n) (l : ι) :
   · exact zero_mem _
 
 theorem algebraMap_mem_filtration_zero (a : K) :
-    algebraMap K (CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) a ∈ (weightFiltration3 p K n ι).F 0 := mem_weightFiltration_iff2.2 fun J => by
+    algebraMap K (CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) a ∈ (weightFiltration3 p K n ι).F 0 := mem_weightFiltration_iff2.2 fun J => by
   classical
   rw [MvPolynomial.algebraMap_apply, coeff_C]
   split_ifs with h
@@ -350,7 +350,7 @@ theorem constantVariable_degreeBound_taylor {m : ℕ} (hm : m < n) (l : ι) : Wi
     · exact zero_mem _
 
 theorem wittVar_mem_filtration {m : ℕ} (hm : m < n) (l : ι) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration3 p K n ι) 1 m (wittVariables p (fun _ : ι => n) (JetCoeffIndex K n ι) l) := fun j hj => by
+    WittAuxiliary.HasWittDegreeBound (weightFiltration3 p K n ι) 1 m (wittVariables p (fun _ : ι => n) (UniformCoordPolynomial K n ι) l) := fun j hj => by
   have hjn : j < n := lt_of_le_of_lt hj hm
   refine mem_weightFiltration_iff2.2 fun J => ?_
   classical
@@ -363,7 +363,7 @@ theorem wittVar_mem_filtration {m : ℕ} (hm : m < n) (l : ι) :
 theorem translatedVariable_degreeBound_taylor {m : ℕ} (hm : m < n) (l : ι) : WittAuxiliary.HasWittDegreeBound (weightFiltration3 p K n ι) 1 m (translatedWittVariables2 p K n ι l) :=
   (constantVariable_degreeBound_taylor hm l).add (wittVar_mem_filtration hm l)
 
-theorem witt_degree_bound_eval {m : ℕ} {z : ι → WittVector p (CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n)}
+theorem witt_degree_bound_eval {m : ℕ} {z : ι → WittVector p (CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n)}
     (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration3 p K n ι) 1 m (z l)) (c : ℕ) (P : MvPolynomial ι (WittVector p K))
     (hP : P.totalDegree ≤ c) : WittAuxiliary.HasWittDegreeBound (weightFiltration3 p K n ι) c m (evalWittPolynomial p K z P) := by
   classical
@@ -382,11 +382,11 @@ theorem witt_eval_coeff_weight_bound {m : ℕ} (hm : m < n) (P : MvPolynomial ι
     WittAuxiliary.HasWittDegreeBound (wittCoeffFiltration p K n ι) 1 m (evalWittPolynomial p K (translatedWittVariables2 p K n ι) P - evalWittPolynomial p K (constantWittVariables2 p K n ι) P) := by
   induction P using MvPolynomial.induction_on with
   | C a =>
-    simp only [evalWittPolynomial, eval₂Hom_C, sub_self]; exact WittAuxiliary.HasWittDegreeBound.topPath
+    simp only [evalWittPolynomial, eval₂Hom_C, sub_self]; exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | add P Q hP hQ => rw [map_add, map_add, add_sub_add_comm]; exact hP.add hQ
   | mul_X P l hP =>
     have e : evalWittPolynomial p K (translatedWittVariables2 p K n ι) (P * X l) - evalWittPolynomial p K (constantWittVariables2 p K n ι) (P * X l) =
-        evalWittPolynomial p K (translatedWittVariables2 p K n ι) P * wittVariables p (fun _ : ι => n) (JetCoeffIndex K n ι) l +
+        evalWittPolynomial p K (translatedWittVariables2 p K n ι) P * wittVariables p (fun _ : ι => n) (UniformCoordPolynomial K n ι) l +
           (evalWittPolynomial p K (translatedWittVariables2 p K n ι) P - evalWittPolynomial p K (constantWittVariables2 p K n ι) P) * constantWittVariables2 p K n ι l := by
       simp only [map_mul, evalWittPolynomial, eval₂Hom_X', translatedWittVariables2, Pi.add_apply]
       ring
@@ -394,7 +394,7 @@ theorem witt_eval_coeff_weight_bound {m : ℕ} (hm : m < n) (P : MvPolynomial ι
     exact (((witt_mem_weight_one _).mul (witt_variable_degree_bound2 hm l)).of_eq2 (zero_add 1)).add
       ((hP.mul (witt_mem_weight_one _)).of_eq2 (add_zero 1))
 
-theorem coord_mem_relationEvalSubmodule {r : CoordinateFamily p κ (JetCoeffIndex K n ι)} (i : κ) {j : ℕ} (hj : j < n) {lo hi e : ℝ}
+theorem coord_mem_relationEvalSubmodule {r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)} (i : κ) {j : ℕ} (hj : j < n) {lo hi e : ℝ}
     (hl : lo ≤ (p : ℝ) ^ j * weightScale p n) (hh : (p : ℝ) ^ j * weightScale p n ≤ hi) (he : 0 ≤ e) :
     (r i).coeff j ∈ weightBandSpace K r lo hi e := by
   have h1 : (r i).coeff j ∈ (weightAtLeast p (fun _ : κ => n) K 1 lo ⊓ weightAtMost p (fun _ : κ => n) K 1 hi).map
@@ -406,8 +406,8 @@ theorem coord_mem_relationEvalSubmodule {r : CoordinateFamily p κ (JetCoeffInde
   rw [mul_one] at h
   exact h
 
-theorem witt_coeff_mem_of_nonneg {r : CoordinateFamily p κ (JetCoeffIndex K n ι)} {c : ℝ} (hc : 0 ≤ c) (i : κ) {j : ℕ} (hj : j < n) :
-    (C ((r i).coeff j) : CoordPolynomial (JetCoeffIndex K n ι) fun _ : ι => n) ∈ (wittDegreeFiltration K r c).F (1 * (p : ℤ) ^ j) :=
+theorem witt_coeff_mem_of_nonneg {r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)} {c : ℝ} (hc : 0 ≤ c) (i : κ) {j : ℕ} (hj : j < n) :
+    (C ((r i).coeff j) : CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : ι => n) ∈ (wittDegreeFiltration K r c).F (1 * (p : ℤ) ^ j) :=
   mem_witt_filtration_iff.2 fun J => by
     classical
     rw [coeff_C]
@@ -467,7 +467,7 @@ theorem index_weight_one_eq_sum_mul_unit_weight (a : WittMultiIndex fun _ : κ =
 
 theorem D_monomial_mul_mem_relationEvalSubmodule [Fintype ι] (F : κ → MvPolynomial ι (WittVector p K)) (c k : ℕ) (t b : ℝ)
     (hF : ∀ i, (F i).totalDegree ≤ c) (I : WittMultiIndex fun _ : ι => n) (a : WittMultiIndex fun _ : κ => n) (hPowAux4 : t ≤ indexWeight p 1 a)
-    (hak : indexWeight p 1 a ≤ k) {B : JetCoeffIndex K n ι} (hB : B ∈ weightAtMost p (fun _ : ι => n) K 1 b) :
+    (hak : indexWeight p 1 a ≤ k) {B : UniformCoordPolynomial K n ι} (hB : B ∈ weightAtMost p (fun _ : ι => n) K 1 b) :
     D p K I (ev K (fun _ : κ => n) (fun i => evalWittPolynomial p K (wittVariables p (fun _ : ι => n) K) (F i)) (monomial a 1) * B) ∈
       weightBandSpace K (fun i => evalWittPolynomial p K (wittVariables p (fun _ : ι => n) K) (F i)) (t - indexWeight p 1 I) k (b + c * k) := by
   classical
@@ -500,7 +500,7 @@ theorem witt_coordinate_degree_bound : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [
     have e : monomial a (Q.coeff a) = Q.coeff a • monomial a 1 := by rw [smul_monomial, smul_eq_mul, mul_one]
     rw [e, map_smul, smul_mul_assoc, map_smul]
     exact Submodule.smul_mem _ _ (D_monomial_mul_mem_relationEvalSubmodule F c k t b hF I a
-      (mem_weightedDegGeOne.1 (Submodule.mem_inf.1 hQ).1 a ha) (mem_weightAtMost_iff.1 (Submodule.mem_inf.1 hQ).2 a ha) hy)
+      (mem_weightAtLeast_iff.1 (Submodule.mem_inf.1 hQ).1 a ha) (mem_weightAtMost_iff.1 (Submodule.mem_inf.1 hQ).2 a ha) hy)
   · rw [map_add]; exact add_mem hx hy
 
 end ArithmeticCore.UniformSelection.IsSplitGadget

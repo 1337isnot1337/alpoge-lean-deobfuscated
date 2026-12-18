@@ -9,7 +9,7 @@ import P.NumberFields.B.BoxEstimateLawsForHeightFiltrationsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def LocalValueInvariance : Prop :=
   ∀ (A : LocalExpansionData) (q : Nat.Primes) (g : finiteRenamingGroup) (n : A.X q), (∀ T, A.Generated T → A.constrainedValue q (g • n) (A.actOnSub g T) = A.constrainedValue q n T) ∧
@@ -36,11 +36,11 @@ def ConstrainedValueJoinDefectBound : Prop :=
 
 def IntervalFiltrationValueBound : Prop :=
   ∀ (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ), (A.bracket2 q).volume3 n = 0 → A.isFiniteBasic y →
-    LocalModels.IsIntegerStep y R → 0 < L → A.AdmissibleData (R + L) (A.D y) (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧
-    norm2 (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧
-    (∀ P, A.restrictValue P (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) = EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (A.restrictValue P y)) ∧
+    LocalModels.IsIntegerStep y R → 0 < L → A.AdmissibleData (R + L) (A.D y) (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧
+    norm2 (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧
+    (∀ P, A.restrictValue P (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) = GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (A.restrictValue P y)) ∧
     ∃ l : ℤ, a < l ∧ l ≤ a + L ∧
-      A.localFiltrationValue q n (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) - A.localFiltrationValue q n y ≤ L * A.constrainedValue q n (y.step l)
+      A.localFiltrationValue q n (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) - A.localFiltrationValue q n y ≤ L * A.constrainedValue q n (y.step l)
 
 def BusemannBoxSumLowerBound2 : Prop :=
   ∀ (A : LocalExpansionData) (q : Nat.Primes) (x Θ T : A.M.F), (A.bracket2 q).b T ((A.bracket2 q).nu2 x) + pairing2 T.center2 Θ.center2 -

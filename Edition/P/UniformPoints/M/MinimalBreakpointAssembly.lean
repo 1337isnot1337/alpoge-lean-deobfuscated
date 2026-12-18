@@ -12,7 +12,7 @@ noncomputable section
 namespace UniformPoints2.ValuationDerivation.V
 open Coordinates4 (Qbar)
 open UniformBounds2
-theorem bounded_field_representations (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformPoints2.V.largeWeightRatiosGenerate := by
+theorem bounded_field_representations (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformPoints2.V.GrowthBasisOverFinitelyGeneratedExtensions := by
   intro wp F _ _ Q hFFg hQ Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hBaseInput tb coordForm interp gt
   obtain ⟨σ, _, s, hs⟩ := UniformBounds2.FieldTensorLift.exists_finite_transcendenceBasis_of_fg hFFg
   letI := Fintype.ofFinite σ
@@ -37,7 +37,7 @@ theorem bounded_field_representations (left_supplement_of_base : UniformBounds2.
     · exact (IsScalarTower.algebraMap_apply F Ω L _).symm
     · rfl
     · rfl
-  obtain ⟨⟨D₁, f₁, -⟩, -⟩ := left_supplement_of_base Qbar L (FinitelyGeneratedExtension.trans hFFg f'.fg) _ _ hTransBasis
+  obtain ⟨⟨D₁, f₁, -⟩, -⟩ := hDualDerivations Qbar L (FinitelyGeneratedExtension.trans hFFg f'.fg) _ _ hTransBasis
   let e : τ ⊕ (Λ × Fin r) × κ ↪ (σ ⊕ τ) ⊕ (Λ × Fin r) × κ := Function.Embedding.inr.sumMap (Function.Embedding.refl _)
   have hZComp : Z (Sum.elim (algebraMap F Ω ∘ s) t) y ι ∘ e = Z t y ι := by ext (i | i) <;> rfl
   refine ((rel Qbar F L _ _ _ D₁ D' e f₁ (by rw [hZComp]; exact f') ?_).2 O o _ _ _).1 ((g D₁ f₁ O o.dropUnit).mono ((pow_le_pow_left' (ht_le_of_forall_valuation_le (one_le_height7 _ _) fun i => ?_) _).trans

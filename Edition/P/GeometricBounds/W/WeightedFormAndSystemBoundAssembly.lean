@@ -51,7 +51,7 @@ theorem second_effective_companion : ConeInputs :=
     weighted_pointwise_bound_reduction additionLawsExistIff (polydisc_mean_reduction additionLawsExistIff.hyperbolic_inputs_hold.holomorphicDiscAlgebra additionLawsExistIff.stepBound4 polynomial_complement_facts),
     finite_mass_of_chart_integrals additionLawsExistIff common, lintegral_monomial_weight_lt_top, section_closure_reduction additionLawsExistIff, levels.level, levels.bound,
     levels.thetaEstimate, levels.spanning2, levels.admissible6,
-    Core.slope_one_ingredients.top additionLawsExistIff closing_condition l2_extension_estimate Core.field_arithmetic_inputs levels.level levels.discPullback⟩
+    Core.fiber_and_volume_steps.top additionLawsExistIff closing_condition l2_extension_estimate Core.field_arithmetic_inputs levels.level levels.discPullback⟩
 
 theorem weighted_form_valuation_bound : WeightedFormValuationBound :=
   form_bound_of_jacobian_hypotheses local_model_of_jacobian_hypotheses atlas_from_local_monomial_model two_point_charts_of_jacobian_facts monomial_volume_frame_holds principal_weight_comparison_facts

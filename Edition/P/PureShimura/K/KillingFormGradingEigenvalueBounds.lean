@@ -53,7 +53,7 @@ theorem trace_ad_mul_proj_nonpos (h : y ∈ periodPoints2 D.L) {r : SquareMatrix
       s * ad D.L ℝ (twistMatrix D.L y *ᵥ x))
   rwa [neg_mul, trace_neg, neg_nonneg, neg_eq_zero, mul_assoc, trace_mul_comm, mul_assoc, mul_assoc, i, ← mul_assoc] at k
 
-theorem normalize_with_positions {U V : ShiftedBaseIndex D.n} (hCompatU : D.TorsionMatrixCompatibility U y) (hCompatV : D.TorsionMatrixCompatibility V y) (le : V ≤ U)
+theorem proj_mul_and_eigenvalue_bound_of_integral_grading {U V : RationalSubspace D.n} (hCompatU : D.TorsionMatrixCompatibility U y) (hCompatV : D.TorsionMatrixCompatibility V y) (le : V ≤ U)
     (id : ∀ x ∈ project2 U, ∀ z ∈ project2 V, ad D.L ℝ x *ᵥ z ∈ project2 V) (pf : D.shiftDerivation V = V) {p T : SquareMatrix D.n ℝ} {d : ℝ} (hPos13 : N ≠ 0)
     (d0 : d ≠ 0) (E : HasIntegralGrading D (project2 U) N e) (P : HasIntegralGrading D (project2 V) 1 p) (hT : ∀ a b, a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ T *ᵥ b =
       d * (ad D.L ℝ (e *ᵥ a) * ad D.L ℝ (e *ᵥ b) * p).trace) : p * T = T ∧ (∀ c, T *ᵥ c = 0 → p *ᵥ c = 0) ∧
@@ -159,7 +159,7 @@ theorem defectIdeal : LatticeIndexBound := by
     exact (Siegel2.LatticeIndexProof.trace_isInteger_of_idempotent _ p _ c (hTraceCastEq _)).imp fun _ e => e.trans k.symm
   choose g hg using gi
   have hKillingCast : frameZeroSet (killingMatrix2 D.L ℤ) = killingMatrix2 D.L ℝ := rfl
-  obtain ⟨t1, t2, hTraceRelation, hTraceBound⟩ := normalize_with_positions hCompatU hCompatV le id pf (T := frameZeroSet ((killingMatrix2 D.L ℤ).adjugate * of g)) (d := (killingMatrix2 D.L ℤ).det)
+  obtain ⟨t1, t2, hTraceRelation, hTraceBound⟩ := proj_mul_and_eigenvalue_bound_of_integral_grading hCompatU hCompatV le id pf (T := frameZeroSet ((killingMatrix2 D.L ℤ).adjugate * of g)) (d := (killingMatrix2 D.L ℤ).det)
     (LinearGroup.EffectiveHeightBounds4.projection_zero_of_neg_eigenvector hVectorSpec).ne' (((Int.castRingHom ℝ).map_det _).trans_ne (killing_det_ne_zero D.mem)) E P fun a b => by
       rw [mulVec_mulVec, ← hKillingCast, ← map_mul, ← mul_assoc, mul_adjugate, smul_mul_assoc, one_mul, map_zsmul,
         show frameZeroSet (of g) = G from Matrix.ext hg, smul_mulVec, dotProduct_smul, hG, zsmul_eq_mul]

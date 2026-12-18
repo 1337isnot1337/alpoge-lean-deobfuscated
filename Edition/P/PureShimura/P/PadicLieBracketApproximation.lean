@@ -13,9 +13,9 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix NumberField Module
 open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
+open PadicLevelBounds (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 
 lemma exists_kernel_approx_bound {l : ℕ} [Fact l.Prime] {n : ℕ} (Φ : (Fin n → ℚ_[l]) →ₗ[ℚ_[l]] (Fin n → ℚ_[l]))
     (W : Submodule ℚ_[l] (Fin n → ℚ_[l])) :
@@ -81,8 +81,8 @@ lemma int_ad_cast_padic {l : ℕ} [Fact l.Prime] {n : ℕ} (L : LieLattice2 n) (
 
 
 lemma padic_cast_int_matrix_apply {l : ℕ} [Fact l.Prime] {n : ℕ} (A : SquareMatrix n ℤ) (i j : Fin n) :
-    (E.proj_mul_centralizer_eq_mul_proj (Transfer4.queryKey A) : SquareMatrix n ℚ_[l]) i j = (A i j : ℚ_[l]) := by
-  simp [E.proj_mul_centralizer_eq_mul_proj, Transfer4.queryKey]
+    (E.toPadicSquareMatrix (Transfer4.queryKey A) : SquareMatrix n ℚ_[l]) i j = (A i j : ℚ_[l]) := by
+  simp [E.toPadicSquareMatrix, Transfer4.queryKey]
 
 
 theorem weighted_simplex_of_bounds (D : Datum2) (l : ℕ) [Fact l.Prime] (g : SquareMatrix D.n ℚ_[l]) (γ : ℕ → SquareMatrix D.n ℤ) (t : Vec2 D.n ℤ)
@@ -213,8 +213,8 @@ lemma index_map_cast {l : ℕ} [Fact l.Prime] {n : ℕ} (a : Fin n → ℤ) :
   funext i; simp [indexMap2, matrixCentralizer]
 
 lemma padic_cast_int_matrix {l : ℕ} [Fact l.Prime] {n : ℕ} (A : SquareMatrix n ℤ) :
-    (proj_mul_centralizer_eq_mul_proj (queryKey A) : SquareMatrix n ℚ_[l]) = A.map (Int.cast : ℤ → ℚ_[l]) := by
-  ext i j; simp [proj_mul_centralizer_eq_mul_proj, queryKey]
+    (toPadicSquareMatrix (queryKey A) : SquareMatrix n ℚ_[l]) = A.map (Int.cast : ℤ → ℚ_[l]) := by
+  ext i j; simp [toPadicSquareMatrix, queryKey]
 
 theorem weighted_simplex_statement : FixedVectorCommutation := by
   intro D l _ g γ t hg hV

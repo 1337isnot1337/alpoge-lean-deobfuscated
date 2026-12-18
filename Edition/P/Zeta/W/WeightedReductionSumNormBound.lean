@@ -213,7 +213,7 @@ theorem reduction_sum_norm_sq_le : ∀ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensity
       le_trans (by linarith) (le_self_pow₀ (by linarith) (by omega))
     rw [inv_le_comm₀ (by positivity) (by norm_num)]
     linarith
-  set δ := 2 * conditionalEntropy_le_error_bound (τ + τ') E.sc.T with hDeltaEq8
+  set δ := 2 * entropyScale (τ + τ') E.sc.T with hDeltaEq8
   have hBound := ScaleLemmas2.four_mul_error_le_inv (c₁ := k + 3) hHundredLeT hTauNonneg hTauLeTau hTauDef
   have hDeltaNonneg : 0 ≤ δ := mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
   have hδ : δ ≤ (E.sc.T ^ (k + 3))⁻¹ / 8 := by rw [hDeltaEq8]; linarith

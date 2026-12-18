@@ -1,7 +1,7 @@
 /- Reading edition
-Proves integrability of a·g(a) from a tail bound by summable weights, and subadditivity of
-valuation over countable suprema. Also gives a decomposition for split sets and
-square-weighted summability of step valuation drops.
+For antitone g ≥ 0, tails with summable r²c bounds give integrability of a g(a) on (0,∞).
+Bounds valuations of joins by summable totals, decomposes split cells for opposite
+filtrations and proves summability of i²-weighted step drops at spacing δ > 0 over i ∈ ℤ.
 -/
 
 module
@@ -66,8 +66,8 @@ variable {L : Type*} [CompleteValuedLattice L]
 theorem IsOpposite.cellSplit_decomp {x x' : Filtration2 L} (h : IsOpposite x x') {S : L} (hS : IsCellSplit x x' S) (a : ℝ) :
     S = S ⊓ x.step a ⊔ S ⊓ ⨆ b ∈ Ioi (-a), x'.step b := by
   set C := ⨆ b ∈ Ioi (-a), x'.step b
-  have atoms : {b | 0 < x.extendedGroupLaw {t | id t = b}}.Countable := Measure.countable_meas_level_set_pos measurable_id
-  have hFrequentlyZeroLeft : ∃ᶠ b in 𝓝[<] a, x.extendedGroupLaw {b} = 0 := (nhdsLT_basis a).frequently_iff.2 fun l hl => by
+  have atoms : {b | 0 < x.marginalMeasure {t | id t = b}}.Countable := Measure.countable_meas_level_set_pos measurable_id
+  have hFrequentlyZeroLeft : ∃ᶠ b in 𝓝[<] a, x.marginalMeasure {b} = 0 := (nhdsLT_basis a).frequently_iff.2 fun l hl => by
     obtain ⟨b, hb, hb'⟩ := (atoms.dense_compl ℝ).exists_between hl
     exact ⟨b, hb', by simpa using hb⟩
   have bound : ∃ᶠ b in 𝓝[<] a, val S - val (S ⊓ x.step a) - val (S ⊓ C) + val (x.step a) ≤ val (x.step b) := by
@@ -87,8 +87,8 @@ theorem IsOpposite.cellSplit_decomp {x x' : Filtration2 L} (h : IsOpposite x x')
 theorem summable_sq_val_diff (x : Filtration2 L) {δ : ℝ} (hδ : 0 < δ) :
     Summable fun i : ℤ => (i : ℝ) ^ 2 * (val (x.step (i * δ)) - val (x.step ((i + 1 : ℤ) * δ))) := by
   have hFloorDivMeasurable : Measurable fun a : ℝ => (⌊a / δ⌋ : ℝ) := by fun_prop
-  have mem : MemLp (fun a : ℝ => (⌊a / δ⌋ : ℝ)) 2 x.extendedGroupLaw := by
-    have := (((memLp_two_id2 x).mul_const δ⁻¹).norm.add (memLp_const (μ := x.extendedGroupLaw) (1 : ℝ)))
+  have mem : MemLp (fun a : ℝ => (⌊a / δ⌋ : ℝ)) 2 x.marginalMeasure := by
+    have := (((memLp_two_id2 x).mul_const δ⁻¹).norm.add (memLp_const (μ := x.marginalMeasure) (1 : ℝ)))
     refine this.mono' hFloorDivMeasurable.aestronglyMeasurable (ae_of_all _ fun a => ?_)
     simp only [Pi.add_apply, Real.norm_eq_abs, ← div_eq_mul_inv]
     rw [abs_le]
@@ -97,7 +97,7 @@ theorem summable_sq_val_diff (x : Filtration2 L) {δ : ℝ} (hδ : 0 < δ) :
   have cell : ∀ i : ℤ, (fun a : ℝ => ⌊a / δ⌋) ⁻¹' {i} = Ici (i * δ) \ Ici ((i + 1 : ℤ) * δ) := fun i => by
     ext a
     simp [Int.floor_eq_iff, le_div_iff₀ hδ, div_lt_iff₀ hδ]
-  have sum := hasSum_integral_iUnion (μ := x.extendedGroupLaw) (f := fun a => (⌊a / δ⌋ : ℝ) ^ 2)
+  have sum := hasSum_integral_iUnion (μ := x.marginalMeasure) (f := fun a => (⌊a / δ⌋ : ℝ) ^ 2)
     (s := fun i : ℤ => (fun a : ℝ => ⌊a / δ⌋) ⁻¹' {i}) (fun i => cell i ▸ measurableSet_Ici.diff measurableSet_Ici)
     (fun i j hij => (Set.disjoint_singleton.2 hij).preimage _) mem.integrable_sq.integrableOn
   refine sum.summable.congr fun i => ?_

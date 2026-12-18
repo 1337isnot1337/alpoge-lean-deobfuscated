@@ -1,7 +1,10 @@
 /- Reading edition
-Defines the three-place weight kernel, its bivariate polynomial power matrix and inverse
-quadratic form, binomial shift and reversal matrices for each place, and integer grid
-lifts.
+Defines the three-place weights and kernel, its bivariate polynomial power matrix and
+inverse quadratic form value, binomial shift and reversal matrices for each place, and
+integer grid lifts. Two archive names mislead. The constant hPowLe34 is the number
+4/25, not a hypothesis. IsQuadraticBound returns the quadratic form value, not a bound
+or a predicate. The short names ev, la and sd are a grid step count, a place scale and
+a matrix entry scale.
 -/
 
 module

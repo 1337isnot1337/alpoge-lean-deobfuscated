@@ -18,15 +18,15 @@ theorem exponent_offset_succ_succ (N q d t u j : ℕ) :
 
 theorem cast_exponent_constant_eq (N q d t u : ℕ) (hd : 1 ≤ d) :
     (stageOverhead N q d t u : ℝ) = 2 * N * ((u : ℝ) + 1) * ((d : ℝ) * (initialExponent N q d t * ((2 * importedKappa11 N q d t +
-      1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t + 2 * importedKappa11 N q d t) + stageIncrement N q d t * N)) := by
-  have he : 0 < hDEq2 N q d t := Nat.mul_pos (by omega) (Nat.succ_pos _)
-  have hNeZero : (hDEq2 N q d t : ℝ) ≠ 0 := by positivity
+      1 / (2 * weightDenominator N q d t)) * weightDenominator N q d t + 2 * importedKappa11 N q d t) + stageIncrement N q d t * N)) := by
+  have he : 0 < weightDenominator N q d t := Nat.mul_pos (by omega) (Nat.succ_pos _)
+  have hNeZero : (weightDenominator N q d t : ℝ) ≠ 0 := by positivity
   simp only [stageOverhead]; push_cast; field_simp; ring
 
 theorem exponent_threshold_succ (N q d t u j : ℕ) (h' : ℝ) :
     nullWeightThreshold N q d t u h' (j + 1) = (d : ℝ) * (initialExponent N q d t * ((2 * importedKappa11 N q d t +
-        1 / (2 * hDEq2 N q d t)) *
-      hDEq2 N q d t + 2 * importedKappa11 N q d t) + stageIncrement N q d t * N) + (1 + 1 / (4 * d)) * h' * stageCost2 N q d t u
+        1 / (2 * weightDenominator N q d t)) *
+      weightDenominator N q d t + 2 * importedKappa11 N q d t) + stageIncrement N q d t * N) + (1 + 1 / (4 * d)) * h' * stageCost2 N q d t u
           (j + 2) :=
   rfl
 

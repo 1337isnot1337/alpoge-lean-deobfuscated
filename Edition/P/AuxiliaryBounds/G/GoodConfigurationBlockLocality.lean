@@ -32,7 +32,7 @@ theorem exists_local_off_block_decomposition {w : Setup2 L} {c cF : ℕ} {sc : I
   obtain ⟨hNondegX, hNondegW, hIndepXW⟩ := nondegenerate_pair_iff.mp hG.nondegeneratePair
   let e : (κ → ResidueVector w.D ω) → (∀ γ, ResidueVector w.D (AlgNumbers γ)) ≃ (∀ γ, ResidueVector w.D (AlgNumbers γ)) := fun z =>
     Equiv.piCongrRight fun γ =>
-      if h : ∃ α, pos α = γ then Equiv.addRight (coordReduce (w.right_independent_of_basis_change 1) (AlgNumbers γ) (lift2 (w.right_independent_of_basis_change 1) (z h.choose)))
+      if h : ∃ α, pos α = γ then Equiv.addRight (coordReduce (w.galoisConjugateBasis 1) (AlgNumbers γ) (lift2 (w.galoisConjugateBasis 1) (z h.choose)))
       else Equiv.refl _
   obtain ⟨k, hRenameX, hRenameW⟩ := exists_renaming_conditional_perm hG.hNondegenerate hIndepXW e
   have hRenameXAt : ∀ γ, rename2 k (X γ) = transvectSelectedRows w X pos W γ := by

@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion.FactorNormBound
 open Matrix PureShimura2.L BinaryPolynomial2
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {l : ℕ} [Fact l.Prime] {m M : ℕ}
 
 section
@@ -86,7 +86,7 @@ theorem fourPermutations (a2 : Siegel2.F.GaloisTransitivity) (l1 : Siegel2.coeff
     (mem_matrix_of_inv_den_mem _ fun a e => u a (le_add_left e)) fun a e => u a (le_add_right (le_add_right (le_add_right e)))
   obtain ⟨π₀, p⟩ := hf (hNonneg34 l1 hrZeroCond h nm) (hNonneg34 l1 hrZeroCond h nm)
   obtain ⟨π, q⟩ := hf (local_rules l1 hrZeroCond h nm c₁) (local_rules l1 hrZeroCond h nm c₂)
-  obtain ⟨b, b', d, bi⟩ := eventual_base_mem (Γ := localIntegers l) h.un.im.1 h.un.im.2.2 (h.int l _ (.inl rfl))
+  obtain ⟨b, b', d, bi⟩ := exists_traceDualBasisPair_mem (Γ := localIntegers l) h.un.im.1 h.un.im.2.2 (h.int l _ (.inl rfl))
     (u 2 (le_add_right (le_add_left le_rfl))) rfl (r1 y U ρ τ i h.un).hNondeg36 p
   obtain ⟨w, hWidthBound, hGeodesic, cube_apply_eq_zero, hScaleLe⟩ := exists_central_inverse_in_subring d bi fun a e => u a (le_add_right (le_add_right (le_add_left e)))
   obtain ⟨hQT, hQTAux, hTProp⟩ := q T

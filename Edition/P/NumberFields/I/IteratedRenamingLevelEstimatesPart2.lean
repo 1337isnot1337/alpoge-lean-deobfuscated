@@ -9,7 +9,7 @@ import P.NumberFields.V.ValueContextScaleAndParameterBoundsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace IteratedLevelLifting
 
@@ -80,7 +80,7 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoLeWidth, by linarith⟩
     obtain ⟨⟨g, hoff, hgSpec⟩, -⟩ := hAux S I y δ e m low hsym
     have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.modularAction g
-    have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction ly g
+    have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction ly g
     have Dg : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
     have hActiveGy : S.ActiveKeysBounded (g • y) := ⟨fg, hStepGy.mono hRhoLeWidth, by rw [Dg]; exact low.2.2⟩
     obtain ⟨hDz, -⟩ := hT S y (g • y) low hActiveGy

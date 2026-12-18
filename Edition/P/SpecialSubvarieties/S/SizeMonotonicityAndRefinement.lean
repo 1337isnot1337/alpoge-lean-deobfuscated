@@ -14,14 +14,14 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open MixedShimura3 PureShimura2 PureShimura2.L MixedShimura3.MixedDatum Siegel2.F MixedShimura3.SpecialPointSystem MvPolynomial Module Matrix
-open Siegel2 (Orthogonal2)
-open PureShimuraBounds2 (ContainsSpecialLinear2 flagWeightsSatisfy isBoundedDatum hxPolar)
+open Siegel2 (NonzeroScalarProportional)
+open PureShimuraBounds2 (ScaleAtLeast65536 flagWeightsSatisfy isBoundedDatum hxPolar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem exists_larger_bounded_span (x : LieAndAnalyticInputs) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) {D : Datum2} {c N' : ℕ} (hN : ∀ (U V : ShiftedBaseIndex D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
-    (∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) → (∃ n ≤ c, D.PrimePowerOrbitLocalSpec V n) → ∃ n ≤ N', D.PrimePowerOrbitLocalSpec (U ⊔ V) n) {U : ShiftedBaseIndex D.n} {y y' t} (h : D.TorsionMatrixCompatibility U y)
-    (s : D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y) (w : y' ∈ D.scheme_bound_of_auxiliary_inputs U y) (p : LinearGroup.RationalSlTwoFrame D U t y') (down2 : ∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) (scaleChain : H.Small2 D y' c) :
-    ∃ V, D.TorsionMatrixCompatibility V y ∧ D.scheme_bound_of_auxiliary_inputs V y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y ∧ D.hFinMod U y < D.hFinMod V y ∧ ∃ n ≤ N', D.PrimePowerOrbitLocalSpec V n := by
+theorem exists_larger_bounded_span (x : LieAndAnalyticInputs) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) {D : Datum2} {c N' : ℕ} (hN : ∀ (U V : RationalSubspace D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
+    (∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) → (∃ n ≤ c, D.PrimePowerOrbitLocalSpec V n) → ∃ n ≤ N', D.PrimePowerOrbitLocalSpec (U ⊔ V) n) {U : RationalSubspace D.n} {y y' t} (h : D.TorsionMatrixCompatibility U y)
+    (s : D.subspaceSlice U y ⊆ D.subspaceSlice (D.partner y) y) (w : y' ∈ D.subspaceSlice U y) (p : LinearGroup.RationalSlTwoFrame D U t y') (down2 : ∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) (scaleChain : H.Small2 D y' c) :
+    ∃ V, D.TorsionMatrixCompatibility V y ∧ D.subspaceSlice V y ⊆ D.subspaceSlice (D.partner y) y ∧ D.hFinMod U y < D.hFinMod V y ∧ ∃ n ≤ N', D.PrimePowerOrbitLocalSpec V n := by
   obtain ⟨V, m, v0, v1, v2, v3, hVAux⟩ := scaleChain
   have h' := compatible_of_mem_slice h w
   have nm := compatible_of_admissible (admissible_minimal_subspace h.1)
@@ -90,7 +90,7 @@ set_option maxHeartbeats 800000 in
 theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (y₀ : AuxiliaryConstructionInputs) (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (minorDet3 : LiftDimensionFormula) (sg : ProductModelCriterion) (isAlgebraic_of_galois_equivariant : SpecialThetaRatiosAlgebraic)
     (normExponent : MixedCoordinateModels.ProductModelAndOrbitCriterion 9) (rel : MixedCoordinateModels.ProductCorrespondenceClosedOverField 9) (w0 : MixedCoordinateModels.FamilyCriterionAndCountableCover 9) (al : MixedCoordinateModels.SliceSubvarietyAndDimension 9) (am : MixedShimura2.dimensionFormula 9) (three_dvd_admissible_level : ∀ g M, ZilberPink3.logT 9 g M → 3 ∣ M) : DescentTreeAssembly := by
   rintro intLift Φ S projectiveNumerator ⟨pd, mk, growth_statement_of_inputs, coefficient_reduction_iter, iterated_bound_holds2, assemble_theta_field_bounds, fac, hAdmissibleOfIndex⟩ g M lv b fb R₀ hFamily10
-  have inducedMap := projectiveNumerator.inducedMap.toGroundRelation
+  have inducedMap := projectiveNumerator.inducedMap.toMonotoneWithAckermannLowerBound
   have hConj := y₀.conj
   have h3 := three_dvd_admissible_level g M lv
   have M0 := lv.1
@@ -115,7 +115,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
   have ad := fun (b : LayeredIndex g M) x hx => ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm x hx).1
   have hSdAddFinrank : ∀ (b : LayeredIndex g M) (φ : QuasiperiodicLift S b), ∀ x ∈ b.B.X b.r, φ.toFamily2.sd x + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := fun b _ x hx =>
     (al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _).1 _ x (((l1 g b.r b.B).2 _ x).1 (ad b x hx)).1 le_sup_right).2
-  have inv : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, x ∈ b.B.X b.r ∧ hFinMod (specialHull b.𝔲 x) x = hFinMod (specialHull b.𝔲 p) p ∧
+  have inv : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, x ∈ b.B.X b.r ∧ hFinMod (specialHull b.𝔲 x) x = hFinMod (specialHull b.𝔲 p) p ∧
       MixedShimura2.hFinMod (MixedShimura2.specialHull b.𝔲 x.1) x.1 = MixedShimura2.hFinMod (MixedShimura2.specialHull b.𝔲 p.1) p.1 ∧ b.B.E.sd (b.B.flipFirstBlock x) = b.B.E.sd (b.B.flipFirstBlock p) ∧
       b.B.D.sd x.2 = b.B.D.sd p.2 ∧ ∀ c, b.IsSpecial c p → b.IsSpecial c x := by
     rintro b p hp _ ⟨γ, u, δ, v, p₀, e, rfl⟩
@@ -141,8 +141,8 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
       rw [y2, hDimSplit, mul_smul, inv_smul_smul₀ s0]⟩
     exact ⟨e3.symm.trans ((congrArg (· + _) e1).trans e2), by rw [e, sd_arithmetic_action x₀ (((x₀.lv _ M).1 δ).1 d).1 theta_mem_projective_cone, (hConj S _ σ _ _ _ m1).1]⟩
   let G := fun (j : RefinementWitness b h e₂ R) (p : b.B.P b.r) (p' : (b.B.up h).P b.r) => p ∈ b.B.X b.r ∧ p' ∈ (b.B.up h).X b.r ∧
-    ∃ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension j.𝔮 x.1 ∧ BoxRow j.l j.ambientLie j.t x x' ∧ TaggedIndex b.𝔲 j.n j.l x
-  have lift_rel_of_analytic_coordinate_fn : ∀ c n l, R ≤ c → SizeAtMost2 l c → ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, TaggedIndex b.𝔲 n l x → ∃ j p', j.n = n ∧ j.c = Φ c ∧ G j p p' := by
+    ∃ x ∈ levelOrbit M {p}, ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension j.𝔮 x.1 ∧ BoxRow j.l j.ambientLie j.t x x' ∧ TaggedIndex b.𝔲 j.n j.l x
+  have lift_rel_of_analytic_coordinate_fn : ∀ c n l, R ≤ c → SizeAtMost2 l c → ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, TaggedIndex b.𝔲 n l x → ∃ j p', j.n = n ∧ j.c = Φ c ∧ G j p p' := by
     rintro c n l lc sz p hp x u ⟨g1, g2, hComp10, hComp11, hDecomp25⟩
     obtain ⟨𝔟, 𝔮, ambientLie, uPrime2, hAsymp, t, hBoundedPreds, hScalars, hDeltaLe, fourCoordinateTensor, hJacobianCertificate⟩ := iterated_bound_holds2 g M (lv.mono (by norm_num) le_rfl) b fb c (level_bound_mono hLevelBound lc) E' E₂ e' h e₂ h₂
       (isBoundedDatum_mono5 hPeriodData lc) (isBoundedDatum_mono5 heTwo lc) l x g1 g2 sz
@@ -156,22 +156,22 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
   have hTaggedIndex2 : ∀ p ∈ b.B.X b.r, TaggedIndex b.𝔲 (finrank ℚ b.𝔲) (MixedShimura2.modular_uniform_below_budget g b.𝔲, ⊥) p := fun p hp => by
     have n := ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm p hp).2.1
     have e := finrank_inf_pp_eq_two_mul n.2
-    have z : finrank ℝ ↥(project2 (⊥ : ShiftedBaseIndex b.B.E.n) ⊓ b.B.E.pp (b.B.flipFirstBlock p)) ≤ 0 :=
+    have z : finrank ℝ ↥(project2 (⊥ : RationalSubspace b.B.E.n) ⊓ b.B.E.pp (b.B.flipFirstBlock p)) ≤ 0 :=
       (Submodule.finrank_mono inf_le_left).trans (finrank_realSpan.trans (finrank_bot _ _)).le
     have m := (((a.l.hMatrixInput g b.r).2.2 _ hp.1).2.2.2.2.2 _ b.𝒟.symm).2.2.1
     exact ⟨n, le_rfl, MixedShimura2.locus_mono le_sup_right _, locus_mono2 bot_le, by dsimp only at e ⊢; omega⟩
-  have cl : ∀ j p p' q q', (UniformPowerComparison j).R p p' → q ∈ b.B.X b.r → q' ∈ (b.B.up h).X b.r → Orthogonal2 (b.θ S p) (b.θ S q) →
-      Orthogonal2 ((j.finiteIndex h).θ S p') ((j.finiteIndex h).θ S q') → (UniformPowerComparison j).R q q' := by
+  have cl : ∀ j p p' q q', (UniformPowerComparison j).R p p' → q ∈ b.B.X b.r → q' ∈ (b.B.up h).X b.r → NonzeroScalarProportional (b.θ S p) (b.θ S q) →
+      NonzeroScalarProportional ((j.finiteIndex h).θ S p') ((j.finiteIndex h).θ S q') → (UniformPowerComparison j).R q q' := by
     rintro j p p' q q' r m m' ⟨s, s0, e⟩ ⟨s', hsNeZero2, e'⟩
     obtain ⟨𝓡, -, r2⟩ := (UniformPowerComparison j).cl
     refine (r2 q m q' m' 1 1 one_ne_zero one_ne_zero).1 fun P u => ?_
     rw [one_smul, one_smul]
     exact (congrArg₂ (fun v v' => eval (Sum.elim v v') P) e e').trans
       ((r2 p ((UniformPowerComparison j).mem _ _ r).1 p' ((UniformPowerComparison j).mem _ _ r).2.1 s s' s0 hsNeZero2).2 r P u)
-  have hThetaProportional : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, Orthogonal2 (b.θ S p) (b.θ S x) := fun b p hp x u =>
+  have hThetaProportional : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, NonzeroScalarProportional (b.θ S p) (b.θ S x) := fun b p hp x u =>
     ((normExponent b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _).1).2 p hp x (inv b p hp x u).1).2 (orbit_hull_mono (Set.singleton_subset_iff.2
       (((l1 g b.r b.B).2 _ p).2 ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm p hp).2.1).1) u)
-  have ptr : ∀ {κ : Type} {x y z : κ → ℂ}, Orthogonal2 x y → Orthogonal2 x z → Orthogonal2 y z := by
+  have ptr : ∀ {κ : Type} {x y z : κ → ℂ}, NonzeroScalarProportional x y → NonzeroScalarProportional x z → NonzeroScalarProportional y z := by
     rintro κ x _ _ ⟨s, s0, rfl⟩ ⟨s', hsNeZero2, rfl⟩
     exact ⟨s' * s⁻¹, mul_ne_zero hsNeZero2 (inv_ne_zero s0), by rw [mul_smul, inv_smul_smul₀ s0]⟩
   have hComparison : ∀ j, polyMap (UniformPowerComparison j) (Φ j.c) := fun j => by
@@ -194,7 +194,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
       (it (le_trans (b := GrowthBounds.E 1 R) ?_ ((iterate_bound_step (m := 0) inducedMap hLevelLe le_rfl).trans ((congrArg Φ hR).le.trans ((lF _).trans (lF _)))))))
     rw [finrank_matrix, finrank_self, mul_one, finrank_fintype_fun_eq_card]
     simp only [Fintype.card_fin]
-    exact GrowthBounds.cross_layer_cons_zero hLevelLe (GrowthBounds.Le.mono (j := 2) (GrowthBounds.Le.add (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub hLevelBound.1.1.2) (GrowthBounds.Le.pairSub hLevelBound.1.1.2)) (GrowthBounds.Le.pairSub hLevelBound.2.2.2.1.2.1.1)))
+    exact GrowthBounds.le_E_one_of_Le hLevelLe (GrowthBounds.Le.mono (j := 2) (GrowthBounds.Le.add (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub hLevelBound.1.1.2) (GrowthBounds.Le.pairSub hLevelBound.1.1.2)) (GrowthBounds.Le.pairSub hLevelBound.2.2.2.1.2.1.1)))
   · have l' := it (y := R') ((((lF (Φ R')).trans (lF _)).trans (lF _)).trans (lF _))
     exact Or.imp (fun ⟨𝔫, a1, a2, a3, hMulLeftLe⟩ => ⟨𝔫, a1, a2, a3, MixedShimura2.budget_mono2 hMulLeftLe l'⟩)
       fun ⟨U, Y, a1, a2, a3, hMulLeftLe, hSizeLe⟩ => ⟨U, Y, a1, a2, a3, hMulLeftLe, hSizeLe.trans (Nat.cast_le.2 l')⟩
@@ -208,7 +208,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
   · rintro σ hσ p p' p₁ p₁' ⟨hp, hp', x, u, x', v, q, w, g1, g2, hComp10, hComp11, hDecomp25⟩ c1 c2
     have hPhiLeSelf := le_refl (Φ j.c)
     have hSigmaFixesExp2 : σ (Siegel2.ex (1 / (2 * M ^ 2))) = Siegel2.ex (1 / (2 * M ^ 2)) := by
-      have := hσ _ (flagWeightsSatisfy_mono (root_of_unity_bounded (n := 2 * M ^ 2) (by positivity)) (((GrowthBounds.cross_layer_cons_zero hLevelLe (GrowthBounds.Le.mono (j := 3) (GrowthBounds.Le.mul GrowthBounds.Le.discriminant_estimates_le_bound
+      have := hσ _ (flagWeightsSatisfy_mono (root_of_unity_bounded (n := 2 * M ^ 2) (by positivity)) (((GrowthBounds.le_E_one_of_Le hLevelLe (GrowthBounds.Le.mono (j := 3) (GrowthBounds.Le.mul GrowthBounds.Le.discriminant_estimates_le_bound
         (GrowthBounds.Le.pow (GrowthBounds.Le.pairSub hConjugateAtLevel) GrowthBounds.Le.discriminant_estimates_le_bound)))).trans (iterate_bound_step (m := 0) inducedMap hLevelLe le_rfl)).trans (inducedMap.mono j.le)))
       exact_mod_cast this
     have hSigmaFixesFirstZeta := hσ _ (flagWeightsSatisfy_mono (projectiveNumerator.nm.nm _ M R hLevelBound.2.1 ⟨M0, h3, hConjugateAtLevel⟩).ζ (inducedMap.mono j.le))
@@ -223,7 +223,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
             exact congrArg _ (Finset.prod_congr rfl fun i _ => by rw [map_pow]; rcases i with i | i <;> rfl)
         exact σ.apply_eq_iff_eq.symm.trans (Eq.congr (ev P u1) (ev Q hQ)).symm) ⟨p, p', (hIterAux5 j p p').2 ⟨hp, hp', x, u, x', v, q, w⟩,
           ⟨1, one_ne_zero, (one_smul _ _).symm⟩, 1, one_ne_zero, (one_smul _ _).symm⟩
-      have hProportionalRefl : ∀ {κ : Type} (x : κ → ℂ), Orthogonal2 x x := fun x => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+      have hProportionalRefl : ∀ {κ : Type} (x : κ → ℂ), NonzeroScalarProportional x x := fun x => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
       exact cl j T T' _ _ r c1.2.1 c2.2.1 (ptr (ptr d1 (hProportionalRefl _)) c1.2.2) (ptr (ptr d2 (hProportionalRefl _)) c2.2.2))
     refine ⟨c1.2.1, c2.2.1, y, u', y', v', q', w', w'.1, g2, ?_⟩
     obtain ⟨a0, -, a1, a2, -⟩ := inv b p hp x u

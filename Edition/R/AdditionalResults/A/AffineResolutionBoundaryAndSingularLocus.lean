@@ -69,7 +69,7 @@ private theorem image_mem_kernel_support {W Z : Scheme.{u}} (g : W ⟶ Z) (q : �
 
 theorem mem_closure_center_of_kept (i : ℕ) (p : ↥(S.strictSubscheme i))
     (hp : p ∈ ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)))
-    (hmem : (S.strictInclusion i).base p ∈ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) :
+    (hmem : (S.strictInclusion i).base p ∈ ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) :
     p ∈ (((S.closureCenterIdeal i).support : TopologicalSpace.Closeds ↥(S.strictSubscheme i)) :
       Set ↥(S.strictSubscheme i)) := by
   have hU : p ∈ S.keptOpen i := hp
@@ -90,14 +90,14 @@ theorem mem_closure_center_of_kept (i : ℕ) (p : ↥(S.strictSubscheme i))
   exact hMemProp
 
 private theorem strict_image_nonsmooth_aux
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j))
     (hopen : ∀ j < S.length3, IsOpen (S.componentsInCenterUnion j))
     (hCentersSingular : S.centersInSingularLocus) :
     ∀ (i : ℕ), i ≤ S.length3 → ∀ p : ↥(S.strictSubscheme i),
       ¬ S.toEmbeddedData.AvoidsCenters i ((S.strictInclusion i).base p) →
       (S.strictCompose i ≫ S.strictZeroToY).base p ∈
         ((nonSmoothLocus hDimY : TopologicalSpace.Closeds ↥Y) : Set ↥Y) := by
-  have hNoetherianAll : ∀ m, m ≤ S.length3 → TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound m) := by
+  have hNoetherianAll : ∀ m, m ≤ S.length3 → TopologicalSpace.NoetherianSpace ↥(S.stageScheme m) := by
     intro m hm
     have := hN m hm
     infer_instance
@@ -110,10 +110,10 @@ private theorem strict_image_nonsmooth_aux
       intro hj p hp
       have hjLt : j < S.length3 := Nat.lt_of_succ_le hj
       have hjLe : j ≤ S.length3 := Nat.le_of_lt hjLt
-      have hnj : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound j) := hNoetherianAll j hjLe
+      have hnj : TopologicalSpace.NoetherianSpace ↥(S.stageScheme j) := hNoetherianAll j hjLe
       have hStrictNoetherian : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme j) :=
         S.noetherianSpace_strictSubscheme2 j
-      have hNoethSuccJ : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (j + 1)) := hNoetherianAll (j + 1) hj
+      have hNoethSuccJ : TopologicalSpace.NoetherianSpace ↥(S.stageScheme (j + 1)) := hNoetherianAll (j + 1) hj
       have key : (S.strictInclusion j).base ((S.strictStep j).base p)
           = (S.stepMap3 j).base ((S.strictInclusion (j + 1)).base p) := by
         have h : (S.strictStep j ≫ S.strictInclusion j).base p
@@ -125,12 +125,12 @@ private theorem strict_image_nonsmooth_aux
         simp
       rw [hBaseEq]
       by_cases hc : (S.stepMap3 j).base ((S.strictInclusion (j + 1)).base p) ∈
-          ((S.centerAt2 j).support : Set ↥(S.importedProjectiveLevelBound j))
+          ((S.centerAt2 j).support : Set ↥(S.stageScheme j))
       · have hfc : (S.strictStep j).base p ∈
             ((S.keptOpen j : (S.strictSubscheme j).Opens) : Set ↥(S.strictSubscheme j)) :=
           S.strict_step_range_subset_kept_open j hjLt hStrictNoetherian hNoethSuccJ (hopen j hjLt) ⟨p, rfl⟩
         have hmem : (S.strictInclusion j).base ((S.strictStep j).base p) ∈
-            ((S.centerAt2 j).support : Set ↥(S.importedProjectiveLevelBound j)) := by
+            ((S.centerAt2 j).support : Set ↥(S.stageScheme j)) := by
           rw [key]
           exact hc
         exact hCentersSingular j hjLt ((S.strictStep j).base p)
@@ -144,7 +144,7 @@ private theorem strict_image_nonsmooth_aux
         exact hp ((S.toEmbeddedData.avoids_centers_succ_iff j ((S.strictInclusion (j + 1)).base p)).mpr ⟨hc, hEmbedded⟩)
 
 theorem strict_image_nonsmooth_of_not_clear [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j))
     (hopen : ∀ j < S.length3, IsOpen (S.componentsInCenterUnion j))
     (hCentersSingular : S.centersInSingularLocus)
     (i : ℕ) (hi : i ≤ S.length3) (p : ↥(S.strictSubscheme i))
@@ -163,7 +163,7 @@ private theorem mem_strict_transform_support_off_center {X X₁ : Scheme.{u}} (�
   exact subset_closure (Set.mem_preimage.mpr (Set.mem_sdiff_of_mem hD hDataZ))
 
 private theorem clear_of_avoids_boundary_aux
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) :
     ∀ (i : ℕ), i ≤ S.principalization2.length → ∀ x : ↥(S.principalization2.obj2 i),
       (∀ E ∈ S.principalization2.boundary i,
         x ∉ ((E.support : TopologicalSpace.Closeds ↥(S.principalization2.obj2 i)) :
@@ -201,10 +201,10 @@ private theorem clear_of_avoids_boundary_aux
           (S.principalization2.stepMap2 i) hLocNoetherian (S.principalization2.center i) E x hmem hnc
 
 theorem clear_of_avoids_boundary
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
-    (i : ℕ) (hi : i ≤ S.length3) (x : ↥(S.importedProjectiveLevelBound i))
-    (hx : ∀ E ∈ S.boundary2 i, x ∉ ((E.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) :
-      Set ↥(S.importedProjectiveLevelBound i))) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j))
+    (i : ℕ) (hi : i ≤ S.length3) (x : ↥(S.stageScheme i))
+    (hx : ∀ E ∈ S.boundary2 i, x ∉ ((E.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) :
+      Set ↥(S.stageScheme i))) :
     S.toEmbeddedData.AvoidsCenters i x :=
   clear_of_avoids_boundary_aux S hN i hi x hx
 
@@ -330,7 +330,7 @@ private theorem dropped_map_comp_structure_map (i : ℕ) :
     ← strict_proj_comp_level_structure_map S i]
 
 private theorem strict_to_zero_stalk_iso_of_clear
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (j : ℕ) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (j : ℕ) :
     j ≤ S.length3 → ∀ a : ↥(S.strictSubscheme j),
       S.toEmbeddedData.AvoidsCenters j ((S.strictInclusion j).base a) →
       CategoryTheory.IsIso (AlgebraicGeometry.Scheme.Hom.stalkMap (S.strictCompose j) a) := by
@@ -343,8 +343,8 @@ private theorem strict_to_zero_stalk_iso_of_clear
   | succ j ih =>
       intro hj a ha
       have hjLt : j < S.length3 := Nat.lt_of_succ_le hj
-      have hNoetherianSucc : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound (j + 1)) := hN (j + 1) hj
-      have hSpaceNoetherian : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (j + 1)) := inferInstance
+      have hNoetherianSucc : AlgebraicGeometry.IsNoetherian (S.stageScheme (j + 1)) := hN (j + 1) hj
+      have hSpaceNoetherian : TopologicalSpace.NoetherianSpace ↥(S.stageScheme (j + 1)) := inferInstance
       obtain ⟨hnc, hClosed4⟩ := (S.toEmbeddedData.avoids_centers_succ_iff j ((S.strictInclusion (j + 1)).base a)).mp ha
       have haMem : a ∈ (S.strictInclusion (j + 1) ⁻¹ᵁ
           (S.stepMap3 j ⁻¹ᵁ (S.centerAt2 j).support.compl)) := hnc
@@ -372,7 +372,7 @@ private theorem strict_to_zero_stalk_iso_of_clear
           ⟨a, haMem⟩ (stalk_map_iso_of_open_immersion _ _) (stalk_map_iso_of_open_immersion _ _)
       have hb : (S.strictInclusion j).base ((S.strictStep j).base a)
           = (S.stepMap3 j).base ((S.strictInclusion (j + 1)).base a) := by
-        have h := congrArg (fun f : S.strictSubscheme (j + 1) ⟶ S.importedProjectiveLevelBound j => f.base a)
+        have h := congrArg (fun f : S.strictSubscheme (j + 1) ⟶ S.stageScheme j => f.base a)
           (S.strictStep_comm j)
         simpa using h
       have hPropImage : S.toEmbeddedData.AvoidsCenters j ((S.strictInclusion j).base ((S.strictStep j).base a)) := by
@@ -399,7 +399,7 @@ private theorem formally_smooth_of_comp_iso {R A B : CommRingCat.{u}} (φ : R �
   exact RingHom.FormallySmooth.comp h (formally_smooth_of_ring_iso (CategoryTheory.inv ψ))
 
 theorem dropped_image_smooth_of_clear [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j))
     (hopen : ∀ j < S.length3, IsOpen (S.componentsInCenterUnion j))
     (hsmooth : S.DroppedSmooth)
     (i : ℕ) (hi : i < S.length3) (q : ↥(S.droppedSubscheme i))
@@ -409,7 +409,7 @@ theorem dropped_image_smooth_of_clear [AlgebraicGeometry.IsReduced Y]
   intro hmem
   have hStrictReduced : AlgebraicGeometry.IsReduced (S.strictSubscheme i) :=
     S.isReduced_strictSubscheme hN i (le_of_lt hi)
-  have hnl : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound i) := by
+  have hnl : TopologicalSpace.NoetherianSpace ↥(S.stageScheme i) := by
     have := hN i (le_of_lt hi)
     infer_instance
   have hna : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) :=
@@ -449,13 +449,13 @@ theorem dropped_image_smooth_of_clear [AlgebraicGeometry.IsReduced Y]
   exact hmem hBaseSmooth
 
 theorem dropped_image_smooth_off_boundary [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j))
     (hopen : ∀ j < S.length3, IsOpen (S.componentsInCenterUnion j))
     (hsmooth : S.DroppedSmooth)
     (i : ℕ) (hi : i < S.length3) (q : ↥(S.droppedSubscheme i))
     (hq : ∀ E ∈ S.boundary2 i,
       (S.strictInclusion i).base ((S.droppedInclusion i).base q) ∉
-        ((E.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i))) :
+        ((E.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) : Set ↥(S.stageScheme i))) :
     (S.droppedToY i).base q ∉
       ((nonSmoothLocus hDimY : TopologicalSpace.Closeds ↥Y) : Set ↥Y) := by
   have hTypeProp : S.toEmbeddedData.AvoidsCenters i ((S.strictInclusion i).base ((S.droppedInclusion i).base q)) :=
@@ -509,12 +509,12 @@ theorem not_clear_of_mem_boundary (A : PrincipalizationAlgorithm.{u})
     [AlgebraicGeometry.IsAffine Y] (hDimY : Y ⟶ Spec (CommRingCat.of k))
     [AlgebraicGeometry.LocallyOfFiniteType hDimY]
     (i : ℕ) (hi : i ≤ (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).length3)
-    (E : ((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i).IdealSheafData)
+    (E : ((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i).IdealSheafData)
     (hE : E ∈ (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).boundary2 i)
-    (x : ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i))
+    (x : ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i))
     (hx : x ∈ ((E.support : TopologicalSpace.Closeds
-        ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i)) :
-      Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i))) :
+        ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i)) :
+      Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i))) :
     ¬ (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).toEmbeddedData.AvoidsCenters i x :=
   not_clear_of_mem_boundary_aux (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY) i hi E hE
     x hx
@@ -533,8 +533,8 @@ theorem boundary_subset_preimage_nonsmooth (A : PrincipalizationAlgorithm.{u})
           (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).strictInclusion i).base ⁻¹'
         (⋃ E ∈ (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).boundary2 i,
           ((E.support : TopologicalSpace.Closeds
-              ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i)) :
-            Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i))) ⊆
+              ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i)) :
+            Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i))) ⊆
       ⇑((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).droppedToY i).base ⁻¹'
         ((nonSmoothLocus hDimY : TopologicalSpace.Closeds ↥Y) : Set ↥Y) := by
   intro q hq
@@ -542,8 +542,8 @@ theorem boundary_subset_preimage_nonsmooth (A : PrincipalizationAlgorithm.{u})
         (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).strictInclusion i).base q ∈
       ⋃ E ∈ (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).boundary2 i,
         ((E.support : TopologicalSpace.Closeds
-            ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i)) :
-          Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i)) := hq
+            ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i)) :
+          Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i)) := hq
   obtain ⟨E, hE, hmem⟩ := Set.mem_iUnion₂.mp hq'
   have hbase : ((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).droppedInclusion i ≫
         (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).strictInclusion i).base q
@@ -582,8 +582,8 @@ theorem dropped_boundary_eq_nonsmooth_preimage (A : PrincipalizationAlgorithm.{u
       ((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).strictInclusion i).base
           (((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).droppedInclusion i).base q) ∉
         ((E.support : TopologicalSpace.Closeds
-            ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i)) :
-          Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i)) := by
+            ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i)) :
+          Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i)) := by
     intro E hE hmem
     refine hcon ?_
     have hb := comp_base_apply2

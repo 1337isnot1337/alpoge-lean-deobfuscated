@@ -49,7 +49,7 @@ theorem sum_log_padicVal_eq_log {u : ℕ} (hu : u ≠ 0) :
 variable {A : ArithmeticModel}
 
 theorem sum_local_defect_eq {u : ℕ} (hu : u ≠ 0) (y z : A.M.F) :
-    A.auxiliary_structure_of_components u y z = ∑ ℓ ∈ primeDivisors u, A.localValuationPairing ℓ u y z :=
+    A.valuationPairingSum u y z = ∑ ℓ ∈ primeDivisors u, A.localValuationPairing ℓ u y z :=
   valuationPairing_eq_finite_sum (by exact_mod_cast hu) y z _ fun _ h =>
     (mem_primeDivisors hu).2 (Int.natCast_dvd_natCast.1 h)
 

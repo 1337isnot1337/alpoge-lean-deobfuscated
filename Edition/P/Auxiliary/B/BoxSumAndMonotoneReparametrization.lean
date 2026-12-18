@@ -97,12 +97,12 @@ theorem box_const (x : Filtration2 L) (c : ℝ) : x ⊞₂ const c = x.translate
     Filtration2.ext (funext fun a => by simp only [step_translate, step_const, sub_nonpos])
   rw [hc, box_comm, box_translate_left, ← zero_eq_mk2, zero_box]
 
-theorem comp_id2 (h : FrobeniusData id) (x : Filtration2 L) : comp id h x = x := by
+theorem comp_id2 (h : MonotoneWithLinearGrowth id) (x : Filtration2 L) : comp id h x = x := by
   refine Filtration2.ext (funext fun a => ?_)
   rw [step_comp]
   exact le_antisymm (iSup₂_le fun b hb => x.anti hb) (le_iSup₂_of_le a (le_refl a) le_rfl)
 
-theorem smul_eq_comp (t : ℝ≥0) (h : FrobeniusData fun a => t * a) (x : Filtration2 L) : t • x = comp _ h x := by
+theorem smul_eq_comp (t : ℝ≥0) (h : MonotoneWithLinearGrowth fun a => t * a) (x : Filtration2 L) : t • x = comp _ h x := by
   refine Filtration2.ext (funext fun a => ?_)
   rw [smul_eq_actOn, transformed_filtration_eq, step_comp]
   split_ifs with ht
@@ -117,7 +117,7 @@ theorem smul_eq_comp (t : ℝ≥0) (h : FrobeniusData fun a => t * a) (x : Filtr
       have hb : a ≤ t * b := hb
       exact (div_le_iff₀ htp).2 (by linarith)
 
-theorem truncate_eq_comp (A : ℝ≥0) (h : FrobeniusData fun a => max (-A) (min A a)) (x : Filtration2 L) :
+theorem truncate_eq_comp (A : ℝ≥0) (h : MonotoneWithLinearGrowth fun a => max (-A) (min A a)) (x : Filtration2 L) :
     truncate2 A x = comp _ h x := by
   refine Filtration2.ext (funext fun a => ?_)
   rw [step_truncate, step_comp]
@@ -131,11 +131,11 @@ theorem truncate_eq_comp (A : ℝ≥0) (h : FrobeniusData fun a => max (-A) (min
   · refine (eq_bot_iff.2 (iSup₂_le fun b (hb : a ≤ max (-(A : ℝ)) (min A b)) => ?_)).symm
     exact absurd hb (not_le.2 (max_lt (not_le.1 h1) ((min_le_left _ _).trans_lt (not_le.1 h2))))
 
-theorem dist_comp_sq (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (x : Filtration2 L) :
+theorem dist_comp_sq (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (x : Filtration2 L) :
     dist (comp φ hφ x) (comp ψ hψ x) ^ 2 = ∫ a, (φ a - ψ a) ^ 2 ∂x.extendedGroupLaw :=
   FiltrationCalculus.dist_comp_sq φ ψ hφ hψ x
 
-theorem lipschitz_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) {K : ℝ≥0} (hK : LipschitzWith K φ) :
+theorem lipschitz_comp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) {K : ℝ≥0} (hK : LipschitzWith K φ) :
     LipschitzWith K (comp φ h : Filtration2 L → Filtration2 L) := FiltrationCalculus.lipschitz_comp h hK
 
 theorem tendsto_truncate (x : Filtration2 L) : Tendsto (fun A : ℝ≥0 => truncate2 A x) atTop (𝓝 x) :=
@@ -151,28 +151,28 @@ theorem isClosed_steps_mem {S : Set L} (hS : ValuedLattice.valClosure S ⊆ S) :
     IsClosed {x : Filtration2 L | ∀ a, x.step a ∈ S} :=
   FiltrationCalculus.isClosed_steps_mem hS
 
-private theorem frobenius_data_add {φ ψ : ℝ → ℝ} (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) : FrobeniusData (φ + ψ) := by
-  obtain ⟨C, hC⟩ := hφ.card_weightLevel_sqrt_growth
-  obtain ⟨D, hD⟩ := hψ.card_weightLevel_sqrt_growth
+private theorem frobenius_data_add {φ ψ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) : MonotoneWithLinearGrowth (φ + ψ) := by
+  obtain ⟨C, hC⟩ := hφ.linear_growth
+  obtain ⟨D, hD⟩ := hψ.linear_growth
   exact ⟨hφ.mono.add hψ.mono, C + D, fun a => by
     simp only [Pi.add_apply]; nlinarith [abs_add_le (φ a) (ψ a), hC a, hD a]⟩
 
 private theorem growth_const_nonneg {φ : ℝ → ℝ} {C : ℝ} (hC : ∀ a, |φ a| ≤ C * (1 + |a|)) :
     0 ≤ C := (abs_nonneg _).trans (by simpa using hC 0)
 
-private theorem admissible_comp2 {φ k : ℝ → ℝ} (hφ : FrobeniusData φ) (hk : FrobeniusData k) : FrobeniusData (φ ∘ k) := by
-  obtain ⟨C, hC⟩ := hφ.card_weightLevel_sqrt_growth
-  obtain ⟨D, hD⟩ := hk.card_weightLevel_sqrt_growth
+private theorem admissible_comp2 {φ k : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (hk : MonotoneWithLinearGrowth k) : MonotoneWithLinearGrowth (φ ∘ k) := by
+  obtain ⟨C, hC⟩ := hφ.linear_growth
+  obtain ⟨D, hD⟩ := hk.linear_growth
   have hCConseq := growth_const_nonneg hC
   refine ⟨hφ.mono.comp hk.mono, C * (1 + D), fun a => (hC (k a)).trans ?_⟩
   nlinarith [mul_le_mul_of_nonneg_left (hD a) hCConseq, mul_nonneg hCConseq (abs_nonneg a)]
 
-private theorem frobenius_data_mul_left2 {e : ℝ} (he : 0 ≤ e) : FrobeniusData fun t : ℝ => e * t :=
+private theorem frobenius_data_mul_left2 {e : ℝ} (he : 0 ≤ e) : MonotoneWithLinearGrowth fun t : ℝ => e * t :=
   ⟨fun _ _ h => mul_le_mul_of_nonneg_left h he, e, fun a => by
     rw [abs_mul, abs_of_nonneg he]; nlinarith [abs_nonneg a]⟩
 
-private theorem exists_left_inverse_add_mul {F : ℝ → ℝ} (hF : FrobeniusData F) {e : ℝ} (he : 0 < e) :
-    ∃ k : ℝ → ℝ, FrobeniusData k ∧ ∀ t, k (F t + e * t) = t := by
+private theorem exists_left_inverse_add_mul {F : ℝ → ℝ} (hF : MonotoneWithLinearGrowth F) {e : ℝ} (he : 0 < e) :
+    ∃ k : ℝ → ℝ, MonotoneWithLinearGrowth k ∧ ∀ t, k (F t + e * t) = t := by
   have hs : StrictMono fun t => F t + e * t :=
     hF.mono.add_strictMono (strictMono_mul_left_of_pos he)
   let S : ℝ → Set ℝ := fun s => {t | F t + e * t ≤ s}
@@ -201,11 +201,11 @@ private theorem exists_left_inverse_add_mul {F : ℝ → ℝ} (hF : FrobeniusDat
   · show sSup (S (F t + e * t)) = t
     rw [show S (F t + e * t) = Set.Iic t from Set.ext fun _ => hs.le_iff_le, csSup_Iic]
 
-private theorem comp_congr_fun {φ φ' : ℝ → ℝ} {h : FrobeniusData φ} {h' : FrobeniusData φ'} (e : φ = φ') (V : Filtration2 L) :
+private theorem comp_congr_fun {φ φ' : ℝ → ℝ} {h : MonotoneWithLinearGrowth φ} {h' : MonotoneWithLinearGrowth φ'} (e : φ = φ') (V : Filtration2 L) :
     comp φ h V = comp φ' h' V := by
   subst e; rfl
 
-private theorem comp_comp {f g : ℝ → ℝ} (hf : FrobeniusData f) (hg : FrobeniusData g) (hgf : FrobeniusData (g ∘ f)) (V : Filtration2 L) :
+private theorem comp_comp {f g : ℝ → ℝ} (hf : MonotoneWithLinearGrowth f) (hg : MonotoneWithLinearGrowth g) (hgf : MonotoneWithLinearGrowth (g ∘ f)) (V : Filtration2 L) :
     comp g hg (comp f hf V) = comp (g ∘ f) hgf V := by
   refine Filtration2.ext (funext fun a => ?_)
   simp only [step_comp]
@@ -215,7 +215,7 @@ private theorem comp_comp {f g : ℝ → ℝ} (hf : FrobeniusData f) (hg : Frobe
   · exact iSup₂_le fun c hc => le_iSup₂_of_le (f c) (show a ≤ g (f c) from hc)
       (le_iSup₂_of_le c (show f c ≤ f c from le_rfl) le_rfl)
 
-private theorem integrable_and_gram_comp_eq_integral (V z : Filtration2 L) {f : ℝ → ℝ} (hf : FrobeniusData f) :
+private theorem integrable_and_gram_comp_eq_integral (V z : Filtration2 L) {f : ℝ → ℝ} (hf : MonotoneWithLinearGrowth f) :
     Integrable (fun p : ℝ × ℝ => f p.1 * p.2) (jointMeasure V z) ∧
       pairing2 (comp f hf V) z = ∫ p, f p.1 * p.2 ∂jointMeasure V z := by
   have hl : jointMeasure (comp f hf V) z = (jointMeasure V z).map fun p => (f p.1, p.2) := by
@@ -230,15 +230,15 @@ private theorem integrable_and_gram_comp_eq_integral (V z : Filtration2 L) {f : 
   refine ⟨(integrable_map_measure hg hm).1 hi, ?_⟩
   rw [inner_eq_integral_mul, hl, integral_map hm hg]
 
-private theorem gram_comp_add (V z : Filtration2 L) {φ ψ : ℝ → ℝ} (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ)
-    (h : FrobeniusData (φ + ψ)) :
+private theorem gram_comp_add (V z : Filtration2 L) {φ ψ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ)
+    (h : MonotoneWithLinearGrowth (φ + ψ)) :
     pairing2 (comp φ hφ V) z + pairing2 (comp ψ hψ V) z = pairing2 (comp (φ + ψ) h V) z := by
   obtain ⟨one_le_I_two, e1⟩ := integrable_and_gram_comp_eq_integral V z hφ
   obtain ⟨alpha_add_three_le_two_pow_I_two, e2⟩ := integrable_and_gram_comp_eq_integral V z hψ
   rw [e1, e2, (integrable_and_gram_comp_eq_integral V z h).2, ← integral_add one_le_I_two alpha_add_three_le_two_pow_I_two]
   congr 1; ext p; simp only [Pi.add_apply]; ring
 
-theorem box_comp_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (h : FrobeniusData (φ + ψ)) (x : Filtration2 L) :
+theorem box_comp_comp (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (h : MonotoneWithLinearGrowth (φ + ψ)) (x : Filtration2 L) :
     comp φ hφ x ⊞₂ comp ψ hψ x = comp (φ + ψ) h x := by
   set a := comp φ hφ x
   set b := comp ψ hψ x
@@ -255,7 +255,7 @@ theorem box_comp_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : Frob
 
 private theorem integral_fst_jointMeasure_eq_self (V x : Filtration2 L) {G : ℝ → ℝ} (hG : Measurable G) :
     ∫ p, G p.1 ∂jointMeasure V x = ∫ p, G p.1 ∂jointMeasure V V := by
-  have h0 : FrobeniusData fun _ : ℝ => (0 : ℝ) := ⟨monotone_const, 0, fun a => by simp⟩
+  have h0 : MonotoneWithLinearGrowth fun _ : ℝ => (0 : ℝ) := ⟨monotone_const, 0, fun a => by simp⟩
   have key : ∀ y : Filtration2 L, ∫ p, G p.1 ∂jointMeasure V y = ∫ p, G p.1 ∂jointMeasure V (comp _ h0 V) := by
     intro y
     have hz : comp _ h0 y = comp _ h0 V := Filtration2.ext (funext fun a => by
@@ -267,7 +267,7 @@ private theorem integral_fst_jointMeasure_eq_self (V x : Filtration2 L) {G : ℝ
       integral_map (by fun_prop) (by exact (hG.comp measurable_fst).aestronglyMeasurable)]
   exact (key x).trans (key V).symm
 
-private theorem gram_comp_boxSum_right (W x : Filtration2 L) {g : ℝ → ℝ} (hg : FrobeniusData g) :
+private theorem gram_comp_boxSum_right (W x : Filtration2 L) {g : ℝ → ℝ} (hg : MonotoneWithLinearGrowth g) :
     pairing2 (comp g hg W) (W ⊞₂ x) = pairing2 (comp g hg W) W + pairing2 (comp g hg W) x := by
   have hgm : Measurable g := hg.mono.measurable
   obtain ⟨one_le_I_two, e1⟩ := integrable_and_gram_comp_eq_integral W (W ⊞₂ x) hg
@@ -295,9 +295,9 @@ private theorem gram_add_self_left (y z : Filtration2 L) : pairing2 y (y ⊞₂ 
   rw [dist_self_box, normOf_box_sq] at this
   linarith
 
-private theorem comp_boxSum_assoc (W x : Filtration2 L) {g : ℝ → ℝ} (hg : FrobeniusData g) :
+private theorem comp_boxSum_assoc (W x : Filtration2 L) {g : ℝ → ℝ} (hg : MonotoneWithLinearGrowth g) :
     comp g hg W ⊞₂ (W ⊞₂ x) = comp g hg W ⊞₂ W ⊞₂ x := by
-  have hAdmissibleAddId : FrobeniusData (g + id) := frobenius_data_add hg FiltrationCalculus.admissible_id
+  have hAdmissibleAddId : MonotoneWithLinearGrowth (g + id) := frobenius_data_add hg FiltrationCalculus.admissible_id
   have hCompAddId := box_comp_comp g id hg FiltrationCalculus.admissible_id hAdmissibleAddId W
   rw [comp_id2] at hCompAddId
   have hGramAddLeft : ∀ z, pairing2 (comp g hg W ⊞₂ W) z = pairing2 (comp g hg W) z + pairing2 W z := fun z => by
@@ -324,12 +324,12 @@ private theorem comp_boxSum_assoc (W x : Filtration2 L) {g : ℝ → ℝ} (hg : 
     rw [e2]
     linarith
 
-private theorem comp_boxSum_smul_assoc {φ ψ : ℝ → ℝ} (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (V x : Filtration2 L) (e : ℝ≥0)
+private theorem comp_boxSum_smul_assoc {φ ψ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (V x : Filtration2 L) (e : ℝ≥0)
     (he : e ∈ Set.Ioi 0) : comp φ hφ V ⊞₂ (comp ψ hψ V ⊞₂ e • V ⊞₂ x) =
       comp φ hφ V ⊞₂ (comp ψ hψ V ⊞₂ e • V) ⊞₂ x := by
   have hePos : (0 : ℝ) < e := NNReal.coe_pos.2 he
   have hl := frobenius_data_mul_left2 hePos.le
-  have hF : FrobeniusData (ψ + fun t => (e : ℝ) * t) := frobenius_data_add hψ hl
+  have hF : MonotoneWithLinearGrowth (ψ + fun t => (e : ℝ) * t) := frobenius_data_add hψ hl
   have hbe : comp ψ hψ V ⊞₂ e • V = comp _ hF V := by
     rw [smul_eq_comp e hl V]; exact box_comp_comp ψ _ hψ hl hF V
   obtain ⟨k, hk, hk'⟩ := exists_left_inverse_add_mul hψ hePos
@@ -341,7 +341,7 @@ private theorem comp_boxSum_smul_assoc {φ ψ : ℝ → ℝ} (hφ : FrobeniusDat
   rw [hbe, ha]
   exact comp_boxSum_assoc _ x hPhiK
 
-theorem box_comp_box_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (h : FrobeniusData (φ + ψ)) (V x : Filtration2 L) :
+theorem box_comp_box_comp (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (h : MonotoneWithLinearGrowth (φ + ψ)) (V x : Filtration2 L) :
     comp φ hφ V ⊞₂ (comp ψ hψ V ⊞₂ x) = comp (φ + ψ) h V ⊞₂ x := by
   rw [← box_comp_comp φ ψ hφ hψ h V]
   have key := comp_boxSum_smul_assoc hφ hψ V x

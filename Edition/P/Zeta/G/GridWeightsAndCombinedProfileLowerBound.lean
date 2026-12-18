@@ -25,7 +25,7 @@ theorem wt_nonneg (P : WeightSystem) {η : ℝ} (hη : 0 ≤ η) (m : ℕ) (k₀
   exact sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith))
 
 theorem indicator_grid_weight_le_cutoff (g : ℤ → ℕ) {β₀ η : ℝ} (hβ₀ : 0 < β₀) (hFrickeTransform : β₀ ≤ 1 / 100) (hη : 0 < η)
-    (eta_le_one_div_fifty : η ≤ 1 / 100) (m : ℕ) : WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate g) η m 0 (levelCount2 β₀ η) ≤ m := by
+    (eta_le_one_div_fifty : η ≤ 1 / 100) (m : ℕ) : WeightSystem.wt (WeightSystem.indicatorBelow g) η m 0 (levelCount2 β₀ η) ≤ m := by
   set T := levelCount2 β₀ η with hTEq4
   have hTNonneg : 0 ≤ T := by
     rw [hTEq4, levelCount2]; exact Int.ceil_nonneg (div_nonneg hβ₀.le hη.le)
@@ -41,14 +41,14 @@ theorem indicator_grid_weight_le_cutoff (g : ℤ → ℕ) {β₀ η : ℝ} (hβ�
     linarith
   unfold WeightSystem.wt
   calc ∑ j ∈ Finset.range m, ∑ k ∈ Finset.Ico 0 T,
-        (WeightSystem.exists_weights_halve_of_truncate g j k : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η))
+        (WeightSystem.indicatorBelow g j k : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η))
       ≤ ∑ j ∈ Finset.range m, ∑ k ∈ Finset.Ico 0 T, (Real.exp ((k + 1) * η) - Real.exp (k * η)) := by
         refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun k _ => ?_
         have hl : 0 ≤ Real.exp ((k + 1) * η) - Real.exp (k * η) :=
           sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith))
-        have hP : (WeightSystem.exists_weights_halve_of_truncate g j k : ℝ) ≤ 1 := by
-          unfold WeightSystem.exists_weights_halve_of_truncate; split_ifs <;> simp
-        nlinarith [NNReal.coe_nonneg (WeightSystem.exists_weights_halve_of_truncate g j k)]
+        have hP : (WeightSystem.indicatorBelow g j k : ℝ) ≤ 1 := by
+          unfold WeightSystem.indicatorBelow; split_ifs <;> simp
+        nlinarith [NNReal.coe_nonneg (WeightSystem.indicatorBelow g j k)]
     _ = m * (Real.exp (T * η) - 1) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, sum_exp_increments_telescope η T hTNonneg]
     _ ≤ m := by
@@ -56,13 +56,13 @@ theorem indicator_grid_weight_le_cutoff (g : ℤ → ℕ) {β₀ η : ℝ} (hβ�
         nlinarith
 
 theorem scaled_sum_le_indicator_grid_weight {g : ℤ → ℕ} {β₀ η : ℝ} {m : ℕ} (hη : 0 < η) (hg : ∀ k, g k ≤ m) :
-    η * ∑ k ∈ Finset.Ico 0 (levelCount2 β₀ η), (g k : ℝ) ≤ WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate g) η m 0 (levelCount2 β₀ η) := by
+    η * ∑ k ∈ Finset.Ico 0 (levelCount2 β₀ η), (g k : ℝ) ≤ WeightSystem.wt (WeightSystem.indicatorBelow g) η m 0 (levelCount2 β₀ η) := by
   unfold WeightSystem.wt
   rw [Finset.sum_comm, Finset.mul_sum]
   refine Finset.sum_le_sum fun k hk => ?_
   have hKNonneg : 0 ≤ k := (Finset.mem_Ico.mp hk).1
-  have hDigitSum : ∑ j ∈ Finset.range m, (WeightSystem.exists_weights_halve_of_truncate g j k : ℝ) = g k := by
-    unfold WeightSystem.exists_weights_halve_of_truncate
+  have hDigitSum : ∑ j ∈ Finset.range m, (WeightSystem.indicatorBelow g j k : ℝ) = g k := by
+    unfold WeightSystem.indicatorBelow
     simp only [apply_ite (fun x : ℝ≥0 => (x : ℝ)), NNReal.coe_one, NNReal.coe_zero]
     rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul, mul_one]
     have : (Finset.range m).filter (fun j => j < g k) = Finset.range (g k) := by
@@ -78,10 +78,10 @@ theorem combined_profile_weight_sum_lower {N n M : ℕ} (f : Fin N → ℤ → �
     (hβ₀ : 0 < β₀) (hFrickeTransform : β₀ ≤ 1 / 100) (hη : 0 < η) (hEtaLeInvD : η ≤ 1 / (2 : ℝ) ^ g) (hn : 1 ≤ n)
     (hnx : (n : ℝ) ≤ x) (τ : L ≃ₐ[ℚ] L) :
     (2 : ℝ) ^ g / (64 * n) * stageCount2 (Fintype.card (L ≃ₐ[ℚ] L)) n *
-        (∑ β : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - β.2.1) η n 0 (levelCount2 β₀ η)) -
+        (∑ β : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.indicatorBelow fun k => f β.1 k - β.2.1) η n 0 (levelCount2 β₀ η)) -
       Fintype.card (L ≃ₐ[ℚ] L) * ((N * n * M : ℕ) : ℝ) * (fiftyTimes n + 1) * (4 * n) ≤
       ∑ ν : Fin (goodSliceCard N n M g) ⊕ Fin (badSliceCard N n M g), ∑ τ' : L ≃ₐ[ℚ] L,
-        WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (ZetaTheory.combineProfiles L (goodShiftedProfiles (n := n) (M := M) f g) (badSliceProfiles (n := n) (M := M) f g η x) τ ν τ')) η n 0 (levelCount2 β₀ η) := by
+        WeightSystem.wt (WeightSystem.indicatorBelow (ZetaTheory.combineProfiles L (goodShiftedProfiles (n := n) (M := M) f g) (badSliceProfiles (n := n) (M := M) f g η x) τ ν τ')) η n 0 (levelCount2 β₀ η) := by
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hm : n ≤ ⌈x⌉₊ := by exact_mod_cast hnx.trans (Nat.le_ceil x)
   have hD : 0 < 2 ^ g := by positivity
@@ -91,13 +91,13 @@ theorem combined_profile_weight_sum_lower {N n M : ℕ} (f : Fin N → ℤ → �
   have hfb : ∀ β : Fin N × Fin n × Fin M, ∀ k, f β.1 k - β.2.1 ≤ n := fun β k =>
     (Nat.sub_le _ _).trans ((hAdmissible22 β.1).1 k)
   obtain ⟨W, hW⟩ : ∃ W : Fin N × Fin n × Fin M → ℝ, ∀ β, W β =
-      WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - β.2.1) η n 0 (levelCount2 β₀ η) := ⟨_, fun _ => rfl⟩
+      WeightSystem.wt (WeightSystem.indicatorBelow fun k => f β.1 k - β.2.1) η n 0 (levelCount2 β₀ η) := ⟨_, fun _ => rfl⟩
   obtain ⟨Q, hQ⟩ : ∃ Q : Fin N × Fin n × Fin M → Fin (fiftyTimes n + 1) → ℕ → ℝ, ∀ β i α, Q β i α =
-      WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice (2 ^ g) (64 * n) (tiltedProfileWeights (n := n) f 1 η (fiftyTimes n) 1 β i) α) 1 η ⌈x⌉₊))
+      WeightSystem.wt (WeightSystem.indicatorBelow (fullSliceCount (slice (2 ^ g) (64 * n) (tiltedProfileWeights (n := n) f 1 η (fiftyTimes n) 1 β i) α) 1 η ⌈x⌉₊))
         η n 0 (levelCount2 β₀ η) := ⟨_, fun _ _ _ => rfl⟩
   obtain ⟨G, hG⟩ : ∃ G : Fin N × Fin n × Fin M → Fin (fiftyTimes n + 1) × Fin (2 ^ g) → ℝ, ∀ β p, G β p =
       Q β p.1 p.2 + ((Fintype.card (L ≃ₐ[ℚ] L) - 1 : ℕ) : ℝ) * Q β (Fin.rev p.1) p.2 := ⟨_, fun _ _ => rfl⟩
-  have hWtSumEq : ∀ t : Fin (goodSliceCard N n M g), ∑ τ' : L ≃ₐ[ℚ] L, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate
+  have hWtSumEq : ∀ t : Fin (goodSliceCard N n M g), ∑ τ' : L ≃ₐ[ℚ] L, WeightSystem.wt (WeightSystem.indicatorBelow
       (ZetaTheory.combineProfiles L (goodShiftedProfiles (n := n) (M := M) f g) (badSliceProfiles (n := n) (M := M) f g η x) τ (Sum.inl t) τ'))
         η n 0 (levelCount2 β₀ η) = W ((Fintype.equivFin ((Fin N × Fin n × Fin M) × GoodSliceIndex n g)).symm t).1 := by
     intro t
@@ -106,7 +106,7 @@ theorem combined_profile_weight_sum_lower {N n M : ℕ} (f : Fin N → ℤ → �
     rw [Fintype.sum_eq_single τ (fun τ' hτ' => by rw [if_neg hτ', wt_indicator_zero]), if_pos rfl, hW]
     rfl
   have hQb : ∀ (t : Fin (badSliceCard N n M g)) (b : Bool),
-      WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (badSliceProfiles (n := n) (M := M) f g η x t b)) η n 0 (levelCount2 β₀ η) =
+      WeightSystem.wt (WeightSystem.indicatorBelow (badSliceProfiles (n := n) (M := M) f g η x t b)) η n 0 (levelCount2 β₀ η) =
         Q ((Fintype.equivFin ((Fin N × Fin n × Fin M) × BadSliceIndex n g)).symm t).1
           (if b then ((Fintype.equivFin ((Fin N × Fin n × Fin M) × BadSliceIndex n g)).symm t).2.1.1
             else Fin.rev ((Fintype.equivFin ((Fin N × Fin n × Fin M) × BadSliceIndex n g)).symm t).2.1.1)
@@ -114,7 +114,7 @@ theorem combined_profile_weight_sum_lower {N n M : ℕ} (f : Fin N → ℤ → �
     intro t b
     rw [hQ]
     rfl
-  have hball : ∀ t : Fin (badSliceCard N n M g), ∑ τ' : L ≃ₐ[ℚ] L, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate
+  have hball : ∀ t : Fin (badSliceCard N n M g), ∑ τ' : L ≃ₐ[ℚ] L, WeightSystem.wt (WeightSystem.indicatorBelow
       (ZetaTheory.combineProfiles L (goodShiftedProfiles (n := n) (M := M) f g) (badSliceProfiles (n := n) (M := M) f g η x) τ (Sum.inr t) τ'))
         η n 0 (levelCount2 β₀ η) = G ((Fintype.equivFin ((Fin N × Fin n × Fin M) × BadSliceIndex n g)).symm t).1
           ((Fintype.equivFin ((Fin N × Fin n × Fin M) × BadSliceIndex n g)).symm t).2.1 := by
@@ -156,7 +156,7 @@ theorem combined_profile_weight_sum_lower {N n M : ℕ} (f : Fin N → ℤ → �
     exact hQLeW
   have hA : ∑ β : Fin N × Fin n × Fin M, ∑ p : Fin (fiftyTimes n + 1) × Fin (2 ^ g), G β p ≤
       ∑ ν : Fin (goodSliceCard N n M g) ⊕ Fin (badSliceCard N n M g), ∑ τ' : L ≃ₐ[ℚ] L,
-        WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (ZetaTheory.combineProfiles L (goodShiftedProfiles (n := n) (M := M) f g) (badSliceProfiles (n := n) (M := M) f g η x) τ ν τ'))
+        WeightSystem.wt (WeightSystem.indicatorBelow (ZetaTheory.combineProfiles L (goodShiftedProfiles (n := n) (M := M) f g) (badSliceProfiles (n := n) (M := M) f g η x) τ ν τ'))
           η n 0 (levelCount2 β₀ η) := by
     rw [Fintype.sum_sum_type, Finset.sum_congr rfl fun t _ => hWtSumEq t, Finset.sum_congr rfl fun t _ => hball t]
     have eK : ∑ t : Fin (goodSliceCard N n M g), W ((Fintype.equivFin ((Fin N × Fin n × Fin M) × GoodSliceIndex n g)).symm t).1 =
@@ -201,17 +201,17 @@ theorem combined_profile_weight_sum_lower {N n M : ℕ} (f : Fin N → ℤ → �
     intro β i
     haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hSliceAux := sum_sliceMass_bound f hAdmissible22 hFrickeTransform one_pos hη hr hn β i hD hEtaLe ⌈x⌉₊ hm
-    have hWtSlice : ∀ α ∈ Finset.range (2 ^ g), WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice (2 ^ g) (64 * n)
+    have hWtSlice : ∀ α ∈ Finset.range (2 ^ g), WeightSystem.wt (WeightSystem.indicatorBelow (fullSliceCount (slice (2 ^ g) (64 * n)
         (tiltedProfileWeights (n := n) f 1 η (fiftyTimes n) 1 β i) α) 1 η ⌈x⌉₊)) η ⌈x⌉₊ 0 (levelCount2 β₀ η) = Q β i α := by
       intro α _
       have hw := (sum_slice_subspaceDist_bound f hAdmissible22 hFrickeTransform one_pos hη hr hn β i hD hEtaLe 2 ⌈x⌉₊ hm).2 α
       rw [hQ, wt_indicator_eq_sum _ _ (fun k => (hw.1 k).trans hm), wt_indicator_eq_sum _ _ hw.1]
     rw [Finset.sum_congr rfl hWtSlice] at hSliceAux
     linarith
-  have hCoeffSupport : ∀ β : Fin N × Fin n × Fin M, ∀ j k', WeightSystem.exists_weights_halve_of_truncate (fun k => f β.1 k - β.2.1) j k' ≠ 0 →
+  have hCoeffSupport : ∀ β : Fin N × Fin n × Fin M, ∀ j k', WeightSystem.indicatorBelow (fun k => f β.1 k - β.2.1) j k' ≠ 0 →
       0 ≤ k' ∧ (k' + 1) * η ≤ β₀ := by
     intro β j k' h0
-    unfold WeightSystem.exists_weights_halve_of_truncate at h0
+    unfold WeightSystem.indicatorBelow at h0
     by_cases hj : j < f β.1 k' - β.2.1
     · exact (hAdmissible22 β.1).2 k' (by omega)
     · rw [if_neg hj] at h0
@@ -262,7 +262,7 @@ theorem combined_profile_weight_sum_lower {N n M : ℕ} (f : Fin N → ℤ → �
     have h3 := mul_le_mul_of_nonneg_left h2 hCardNonneg
     push_cast at h3 ⊢
     linarith
-  have hWtTotal : (∑ β : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - β.2.1) η n 0 (levelCount2 β₀ η)) =
+  have hWtTotal : (∑ β : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.indicatorBelow fun k => f β.1 k - β.2.1) η n 0 (levelCount2 β₀ η)) =
       ∑ β, W β := Finset.sum_congr rfl fun β _ => (hW β).symm
   rw [hWtTotal]
   refine le_trans (le_of_eq ?_) (le_trans (Finset.sum_le_sum fun β _ => h1 β) hA)

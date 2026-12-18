@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes reductions for representation metrics, single-step contraction, arithmetic
-shears and disjoint scale transfer, then derives paired shear identities for layered chain
-power sums.
+Derives metric estimates and rules for composing approximations under
+renaming. Bounds arithmetic shear errors, transfers disjoint scales
+and proves paired shear identities for layered chain power sums.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy
@@ -15,7 +15,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 theorem representation_metric_reduction : metricEstimatesReduction := by
   intro hMost hInitial hDistBound hLowerBoundAux hYStep A n K hK 𝒜 σ _ _ _ _ Z w a b y y' e e' i i' c c' hF hy hy'
@@ -63,7 +63,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight map_mem2)
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 private theorem is_adapted_refl_zero2 {σ : Type} [Fintype σ] (Z : σ → IntegerObservable) : IsAdapted Z Z 0 := by
   simp [IsAdapted, PrimeCoordinates.prob]
@@ -111,7 +111,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -210,7 +210,7 @@ theorem arithmetic_shear_estimate_reduction : muBoundReduction := by
   have hOneLeK17 : 1 ≤ K.k := le_trans (hK.one_le_Q_pow 122) hKGe2
   have hDInvariant : ∀ v, A.D (g v • y) = A.D y := fun v => A.D_modularAction (g v) hfin
   obtain ⟨C⟩ := K.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card K.k K.ρ₀ K.k N (fun v => g v • y) hinj hNLeMul hOneLeK17
-    fun v => ⟨hfin.modularAction (g v), FiltrationApproximation.isIntegerStep_modularAction hSubseqCondition (g v)⟩
+    fun v => ⟨hfin.modularAction (g v), FiltrationApproximation.isIntegerStep_actOn hSubseqCondition (g v)⟩
   have hsum : ∑ v, A.D (g v • y) = K.k * A.D y := by simp [hDInvariant]
   refine ⟨C, hsum, fun s hs hsN => ?_⟩
   have hIndexJ := hK.eventually_one_le_J
@@ -259,7 +259,7 @@ theorem arithmetic_shear_estimate_reduction : muBoundReduction := by
       · exact absurd h hPowNeZero
       · exact absurd h.symm hPowNeZero
       · rfl
-    have hDiffSumLe : ∑ _β : Unit, (mass2 n K.S.κ (fun j => a (α, j)) - mass2 n K.S.κ fun j => a (γ, j)) ≤
+    have hDiffSumLe : ∑ _β : Unit, (weightedLevelMass n K.S.κ (fun j => a (α, j)) - weightedLevelMass n K.S.κ fun j => a (γ, j)) ≤
         n * K.S.κ := by
       simpa using (ArithmeticCore.E.WindowWeightTheory.window_weight_estimates.2.2.2.2.2.2.2.2 n K.S.κ _ _ K.S.kappa_nonneg3 hDegreeCutoff).2
     have hX : ∑ v, A.D (g v • y) + boxErrorTerm K.S.c₀ K.k K.ρ₀ K.k ≤ 2 * K.D₀ := by
@@ -288,7 +288,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.PrimeCoordinates
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 
 namespace DisjointScaleTransfer
@@ -296,7 +296,7 @@ namespace DisjointScaleTransfer
 private theorem weight_bound_sum_self_zero {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {σ : Type} [Fintype σ]
     [DecidableEq σ] (a : σ × Fin n → ℝ≥0) :
     weightDist S (sumWeightVector a a) 0 = √2 * weightDist S a 0 := by
-  unfold weightDist product_le_sections
+  unfold weightDist blockMinGramForm
   rw [← Real.sqrt_mul (by norm_num)]
   congr 1
   simp [Fintype.sum_prod_type, Fintype.sum_sum_type, sumWeightVector, blockMinGram]
@@ -349,7 +349,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι]

@@ -233,7 +233,7 @@ theorem weightedProductSum {x : (SquareMatrix5 n W[X])ˣ} {κ : (SquareMatrix5 n
     exacts [Matrix.ext fun _ _ => eval_C.symm, rfl]
   · rw [Matrix.map_mul, Matrix.map_mul, hμ, diagonal_smul, ← hD, mul_smul_comm, smul_mul_assoc, smul_mul_assoc, ← map_map_eq_of_comp_eq hσ]
     exact congrArg (fun z : (SquareMatrix5 n K)ˣ => (p : K) • z.1) e
-theorem normalize_with_positions {φ : MvPowerSeries (Fin 1) W →+* MvPowerSeries (Fin 1) W} (hφ : φ.comp (polynomialToPowerSeries W) = (polynomialToPowerSeries W).comp (hOrderAux p σ₀))
+theorem exists_powerSeries_conjugacy_with_degree_bounds {φ : MvPowerSeries (Fin 1) W →+* MvPowerSeries (Fin 1) W} (hφ : φ.comp (polynomialToPowerSeries W) = (polynomialToPowerSeries W).comp (hOrderAux p σ₀))
     (𝒜 : SquareMatrix5 n (MvPowerSeries (Fin 1) W) → Prop) (𝒦 T : Subgroup (SquareMatrix5 n K)ˣ) (L : Subgroup (SquareMatrix5 n K[X])ˣ)
     (hKLift : ∀ x ∈ 𝒦, ∃ y, unitsMatrixMap ι y = x) (lL : ∀ x ∈ L, ∃ y, 𝒜 (y.1.map (polynomialToPowerSeries W)) ∧ unitsMatrixMap (mapRingHom ι) y = x) (hTDiagonal : ∀ x ∈ T, ∃ d, x.1 = diagonal d)
     (hConstMem4 : ∀ x ∈ 𝒦, unitsMatrixMap C x ∈ L) (eL : ∀ x ∈ L, unitsMatrixMap (evalRingHom 1) x ∈ 𝒦) (hSigmaK : ∀ x, unitsMatrixMap σ x ∈ 𝒦 ↔ x ∈ 𝒦) (hSigmaT : ∀ x ∈ T, unitsMatrixMap σ x ∈ T)

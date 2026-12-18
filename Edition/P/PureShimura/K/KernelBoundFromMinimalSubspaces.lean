@@ -31,14 +31,14 @@ theorem hMapEq12 (fib : RelativeScaledBasisBound) (frameworkInput : F.SpecialPoi
     fun σ => ((hSBound i).2.2 σ).trans (Real.exp_le_exp.2 ((mul_le_mul e (by linarith) (by linarith) (by positivity)).trans_eq
       (pow_succ _ c).symm))⟩⟩
 
-variable {D D₁ : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ}
+variable {D D₁ : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 theorem eq_bot_of_ad_kills (t : D.IsMinimalLie U y) (k : ∀ w ∈ project2 U, ad D.L ℝ y *ᵥ w = 0) : U = ⊥ :=
   le_bot_iff.1 (t.2 ⊥ (PrimeFiltrationFamily.bot_compatible t.1.1).2.1 fun w hw => by
     have := ad_sq_on_pp_eq_neg t.1.1 hw.2
     rw [k w hw.1, mulVec_zero, eq_comm, neg_eq_zero] at this
     exact this ▸ zero_mem _)
 
-theorem eq_bot_or_eq_of_minimal (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (sp : BoundedSymplecticDiagonalization) (h : Minimal (fun V => D.IsMinimalLie V y ∧ V ≠ ⊥) U) {V : ShiftedBaseIndex D.n}
+theorem eq_bot_or_eq_of_minimal (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (sp : BoundedSymplecticDiagonalization) (h : Minimal (fun V => D.IsMinimalLie V y ∧ V ≠ ⊥) U) {V : RationalSubspace D.n}
     (le : V ≤ U) (id : ∀ x ∈ U, ∀ v ∈ V, ad D.L ℚ x *ᵥ v ∈ V) : V = ⊥ ∨ V = U := by
   have t := h.1.1
   have ir := bracket_mem_of_generators (L := D.L) (W := project2 V) fun x a v b => cast_mem_realSpan (id x a v b)
@@ -55,7 +55,7 @@ theorem eq_bot_or_eq_of_minimal (overflow_le_bucket_capacity : F.SpecialLieStruc
   have m := ((energyBounds D V y n).2.1 ⊥ a2.1 a3.ge).1
   have z : project2 V ⊓ D.pp y = ⊥ := Submodule.finrank_eq_zero.1 (by
     have := finrank_inf_pp_eq_two_mul a2.1
-    rw [show project2 (⊥ : ShiftedBaseIndex D.n) ⊓ D.pp y = ⊥ from le_bot_iff.1 fun w a => negStep.eq_zero_of_mem_reduce_bot a.1, finrank_bot] at this
+    rw [show project2 (⊥ : RationalSubspace D.n) ⊓ D.pp y = ⊥ from le_bot_iff.1 fun w a => negStep.eq_zero_of_mem_reduce_bot a.1, finrank_bot] at this
     rw [finrank_inf_pp_eq_two_mul n]
     omega)
   have k : ∀ v ∈ project2 V, ad D.L ℝ y *ᵥ v = 0 := fun v a => z.le ⟨ad_mulVec_mem_of_generators n.2.2 v a, v, rfl⟩
@@ -69,7 +69,7 @@ theorem eq_bot_or_eq_of_minimal (overflow_le_bucket_capacity : F.SpecialLieStruc
     rw [ad_mul_vec_antisymm, mem_centralizer_iff2.1 (c b) v a, neg_zero]))
   exact funext fun i => Rat.cast_eq_zero.1 (congrFun this i)
 
-theorem left_independent_input_proof : {x | ∃ β : weights5 D.n D₁.n ℚ, β.rank = D₁.n ∧ UniformPowerComparison D₁ D ⊤ β x y}.Countable := by
+theorem countable_exists_fullRank_uniformPowerComparison : {x | ∃ β : weights5 D.n D₁.n ℚ, β.rank = D₁.n ∧ UniformPowerComparison D₁ D ⊤ β x y}.Countable := by
   have : Countable (weights5 D.n D₁.n ℚ) := inferInstanceAs (Countable (Fin D.n → Fin D₁.n → ℚ))
   rw [Set.setOf_exists]
   refine Set.countable_iUnion fun β => Set.Subsingleton.countable fun x a x' b => ?_
@@ -141,7 +141,7 @@ theorem kernel_bound_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hComb
   have hζ := (C₁.base 3 three_pos dvd_rfl).2
   have hkMid := hk.2.1
   have al : ∀ i j, IsAlgebraic ℚ (C₁.θ 3 D₁.y₀ i / C₁.θ 3 D₁.y₀ j) := fun i j => mem_algebraicNumbers_iff.1 (mem_of_isAlgebraic2 ((idealUnit _ countable_algebraic_numbers2).2.1 _
-      (((left_independent_input_proof (y := y)).image fun x => C₁.θ 3 x i / C₁.θ 3 x j).mono (by
+      (((countable_exists_fullRank_uniformPowerComparison (y := y)).image fun x => C₁.θ 3 x i / C₁.θ 3 x j).mono (by
     rintro _ ⟨σ, s, rfl⟩
     obtain ⟨u, m⟩ := (zilber_pink_of_orthogonal_to_both D C k₀ y hk).2.1 σ fun a b => s a (mem_algebraicNumbers_iff.2
       (IntermediateField.isAlgebraic_iff.1 (Algebra.IsAlgebraic.isAlgebraic (⟨a, b⟩ : k₀))))

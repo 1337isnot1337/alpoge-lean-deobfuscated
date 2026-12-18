@@ -19,12 +19,12 @@ theorem map_algebra_map_eq_single (J : L →ₐ[K] K⸨X⸩) (a : K) : J (algebr
 theorem coeff_map_smul (J : L →ₐ[K] K⸨X⸩) (a : K) (z : L) (n : ℤ) : (J (a • z)).coeff n = a * (J z).coeff n := by
   rw [Algebra.smul_def, map_mul, map_algebra_map_eq_single, HahnSeries.coeff_single_zero_mul]
 
-def quotientCoeffDual (J : L →ₐ[K] K⸨X⸩) (w : L) (D : Divisor3 K L) (n : ℤ) : Dual K (combinedStageValue D) where
+def quotientCoeffDual (J : L →ₐ[K] K⸨X⸩) (w : L) (D : Divisor3 K L) (n : ℤ) : Dual K (riemannRochSpace D) where
   toFun z := (J (z / w)).coeff n
   map_add' y z := by simp [add_div]
   map_smul' a z := by simp only [Submodule.coe_smul, smul_div_assoc, coeff_map_smul, RingHom.id_apply, smul_eq_mul]
 
-theorem quotient_coeff_dual_apply (J : L →ₐ[K] K⸨X⸩) (w : L) (D : Divisor3 K L) (n : ℤ) (z : combinedStageValue D) :
+theorem quotient_coeff_dual_apply (J : L →ₐ[K] K⸨X⸩) (w : L) (D : Divisor3 K L) (n : ℤ) (z : riemannRochSpace D) :
     quotientCoeffDual J w D n z = (J (z / w)).coeff n := rfl
 
 theorem coeff_neg_one_mul_eq_sum (k : ℕ) (p q : K⸨X⸩) (hp : ∀ l < -(k : ℤ), p.coeff l = 0) (hq : ∀ l < 0, q.coeff l = 0) :
@@ -68,7 +68,7 @@ theorem mem_range_of_vanishing {A B V : Type} [AddCommGroup A] [Module K A] [Add
 
 variable [IsAlgClosed K] [hasGraphSizeBound K L]
 
-theorem finrank_le_of_exceptional_generator {D E : Divisor3 K L} (N : Submodule K (combinedStageValue D)) (h : ∀ z ∈ N, z.1 ∈ combinedStageValue E) : finrank K N ≤ divisorSpaceDimension E := by
+theorem finrank_le_of_exceptional_generator {D E : Divisor3 K L} (N : Submodule K (riemannRochSpace D)) (h : ∀ z ∈ N, z.1 ∈ riemannRochSpace E) : finrank K N ≤ divisorSpaceDimension E := by
   rw [← Submodule.finrank_map_subtype_eq]
   exact Submodule.finrank_mono (by rintro _ ⟨z, hz, rfl⟩; exact h z hz)
 

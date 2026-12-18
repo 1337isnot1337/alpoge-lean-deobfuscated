@@ -188,8 +188,8 @@ theorem drop (x y : ApproximableFamily (FrobeniusData.one2 K) M) (T : Finset (On
     intro s _
     have e1 := (ApproximableFamily.dist_le_iff_forall _ _ _).1 hInPolar s
     have e2 := (ApproximableFamily.dist_le_iff_forall _ _ _).1 nb s
-    change dist2 (x.1 s) (𝔞.eval2 (point2 ((FrobeniusData.one2 K).exists_root_of_pow_eq f s))) ≤ δ at e1
-    change dist2 (y.1 s) (𝔟.eval2 (point2 ((FrobeniusData.one2 K).exists_root_of_pow_eq f s))) ≤ δ at e2
+    change dist2 (x.1 s) (𝔞.eval2 (point2 ((FrobeniusData.one2 K).onePointInverseIterate f s))) ≤ δ at e1
+    change dist2 (y.1 s) (𝔟.eval2 (point2 ((FrobeniusData.one2 K).onePointInverseIterate f s))) ≤ δ at e2
     rw [FrobeniusData.one_down] at e1 e2
     have hFibreInfDist := dist_sup_inf_le_add (x.1 s) (𝔞.eval2 (point2 s)) (y.1 s) (𝔟.eval2 (point2 s))
     have hFibreInfValBounds := abs_le.1 (abs_val_sub_le_valDist (x.1 s ⊓ y.1 s) (𝔞.eval2 (point2 s) ⊓ 𝔟.eval2 (point2 s)))

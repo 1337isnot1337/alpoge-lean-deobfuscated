@@ -1,6 +1,6 @@
 /- Reading edition
-Defines four-cycle sign contractions, bounds their magnitude, and shows how padding index
-sets and enlarging the input alphabet affect approximation costs.
+Defines four-cycle sign contractions bounded by (|A||B|)^2, zero-extends index
+sets, converts to SignTable form for N ≤ n, and scales J by |R|^2 on Y ≃ X × R.
 -/
 
 module
@@ -19,8 +19,8 @@ variable {X Y R A B A' B' : Type}
 def fourCycleIndicator [DecidableEq X] (x : Fin 4 → X) : ℤ := if x 0 = x 2 ∧ x 1 = x 3 then 1 else 0
 
 def cycleContraction [Fintype A] [Fintype B] (T : Fin 4 → X → A → B → SignType) (x : Fin 4 → X) : ℤ :=
-  ∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (T 0 (x 0) hV01 cellThree : ℤ) * (T 1 (x 1) hV01 cellTwo : ℤ) *
-    (T 2 (x 2) i₂₃ cellTwo : ℤ) * (T 3 (x 3) i₂₃ cellThree : ℤ)
+  ∑ i01, ∑ i₂₃, ∑ j03, ∑ j12, (T 0 (x 0) i01 j03 : ℤ) * (T 1 (x 1) i01 j12 : ℤ) *
+    (T 2 (x 2) i₂₃ j12 : ℤ) * (T 3 (x 3) i₂₃ j03 : ℤ)
 
 theorem eval_eq_table_div_pow {N : ℕ} (t : SignTable N) (x : Fin 4 → Fin (2 ^ N)) :
     t.value2 x = cycleContraction t.table x / 2 ^ t.h := by
@@ -78,7 +78,7 @@ theorem IsCycleContraction.mono {N N' : ℕ} {f : (Fin 4 → X) → ℤ} (h : Is
   obtain ⟨p, hp, T, rfl⟩ := h
   exact is_cycle_contraction_of_card_le T (p := p) (q := N - p) (by omega) (by simp) (by simp)
 
-theorem IsCycleContraction.sub2 {N : ℕ} {f : (Fin 4 → X) → ℤ} (h : IsCycleContraction N f) (a : Fin 4 → Y → SignType) (g : Y → X) :
+theorem IsCycleContraction.pullback_mul_signs {N : ℕ} {f : (Fin 4 → X) → ℤ} (h : IsCycleContraction N f) (a : Fin 4 → Y → SignType) (g : Y → X) :
     IsCycleContraction N fun y => (∏ v, (a v (y v) : ℤ)) * f fun v => g (y v) := by
   obtain ⟨p, hp, T, rfl⟩ := h
   refine ⟨p, hp, fun v y i k => a v y * T v (g y) i k, funext fun y => ?_⟩
@@ -115,7 +115,7 @@ theorem HasCycleApproximation.of_equiv_prod [DecidableEq X] [DecidableEq Y] [Fin
   obtain ⟨ι, _, f, d, Z, hIndexJ, hf, h⟩ := h
   refine ⟨ι × R × R, inferInstance, _, fun i => d i.1,
     fun y => fourCycleIndicator (fun v => (e (y v)).2) * Z fun v => (e (y v)).1, ?_,
-    fun i => (hf i.1).sub2 (fun v y => if (e y).2 = ![i.2.1, i.2.2, i.2.1, i.2.2] v then 1 else 0) fun y => (e y).1,
+    fun i => (hf i.1).pullback_mul_signs (fun v y => if (e y).2 = ![i.2.1, i.2.2, i.2.1, i.2.2] v then 1 else 0) fun y => (e y).1,
     fun y => ?_⟩
   · rw [Fintype.card_prod, Fintype.card_prod, ← sq]
     push_cast

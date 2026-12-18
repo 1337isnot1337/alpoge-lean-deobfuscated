@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2.P.ComplexSubfield
 open Module
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 
 abbrev complexConjugation : ℂ →ₐ[ℚ] ℂ := (starRingEnd ℂ).toRatAlgHom
 
@@ -47,9 +47,9 @@ def conjugationEndomorphism (k : ComplexSubfield) (hk : ∀ x ∈ k, complexConj
 end TorsionPoints2.P.ComplexSubfield
 
 open TorsionPoints2.P.ComplexSubfield in
-theorem TorsionPoints2.P.kerFixedField : TorsionPoints2.boundedPrimitiveElementStatement := by
+theorem TorsionPoints2.P.bounded_common_field_with_conjugation : TorsionPoints2.BoundedCommonFieldWithConjugation := by
   intro k₁ k₂ h₁ h₂
-  let K : Siegel2.hErrorNonneg2.ComplexSubfield := k₁ ⊔ k₂
+  let K : Siegel2.ThetaAndLieBounds.ComplexSubfield := k₁ ⊔ k₂
   have : FiniteDimensional ℚ K := IntermediateField.finiteDimensional_sup k₁ k₂
   have : FiniteDimensional ℚ (K.map complexConjugation) :=
     LinearEquiv.finiteDimensional (IntermediateField.equivMap K complexConjugation).toLinearEquiv

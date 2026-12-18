@@ -1,7 +1,7 @@
 /- Reading edition
-Defines section evaluation ring homomorphisms at affine points, characterizes basic open
-membership via units, develops homogeneous coordinate properties for affine covers, and
-proves that algebraically closed points meet every nonempty locally closed subset.
+Evaluate sections in the residue field at a point, characterize basic opens by
+invertibility and compare projective coordinates. For a scheme locally of finite type
+over a field, points over an algebraically closed extension meet every nonempty open.
 -/
 
 import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs
@@ -86,10 +86,10 @@ theorem ProjectiveCoordCover.FieldInequalityAt.smul {R : Type} [CommRing R] {P :
     (h : c.FieldInequalityAt P x) : c.FieldInequalityAt P y ↔ ∃ a : Rˣ, y = a • x := by
   constructor
   · rintro ⟨j, h1, ⟨b, hb⟩, h3⟩
-    obtain ⟨hCoordEq26, hRemaining2⟩ := h.chart2 c j
-    obtain ⟨a, ha⟩ := hCoordEq26.1 h1
+    obtain ⟨hChartIffUnit, hCoordFormula⟩ := h.chart2 c j
+    obtain ⟨a, ha⟩ := hChartIffUnit.1 h1
     refine ⟨b * a⁻¹, funext fun i => ?_⟩
-    rw [h3 i, Pi.smul_apply, hRemaining2 ⟨a, ha⟩ i, ← ha, ← hb, Units.smul_def, smul_eq_mul, Units.val_mul,
+    rw [h3 i, Pi.smul_apply, hCoordFormula ⟨a, ha⟩ i, ← ha, ← hb, Units.smul_def, smul_eq_mul, Units.val_mul,
       mul_assoc, Units.inv_mul_cancel_left]
   · rintro ⟨a, rfl⟩
     obtain ⟨j, h1, h2, h3⟩ := h

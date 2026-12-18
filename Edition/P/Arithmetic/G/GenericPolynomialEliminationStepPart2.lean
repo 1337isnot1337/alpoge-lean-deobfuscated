@@ -13,7 +13,7 @@ open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.Number
 open MvPolynomial NumberField StatementData Height ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialDifferentiation2
 open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]
 
 private def exponentFinsupp2 {s g : ℕ} (E : Fin s → Fin (g + 1)) : Fin s →₀ ℕ :=
@@ -136,7 +136,7 @@ private theorem weighted_sum_sub_smul {ι κ : Type} [Fintype ι] (w : ι → F)
 private theorem frame_bound_of_dropped_row {σ : Type} [Fintype σ] [DecidableEq σ] {r : ℕ} {𝓛 extendedLattice : RationalPolynomialData σ r}
     {c₀ : 𝓛.γ → F} {c' : extendedLattice.γ → F}
     {x : σ ⊕ Fin r → F} {V : Matrix σ (σ ⊕ Fin r) F} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F}
-    (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (j₀ : Fin 𝓛.s) (index : Fin extendedLattice.s → Fin 𝓛.s) (hIndex6 : Function.Injective index)
+    (hBound27 : IsTangentFrameAt 𝓛 c₀ x V A) (j₀ : Fin 𝓛.s) (index : Fin extendedLattice.s → Fin 𝓛.s) (hIndex6 : Function.Injective index)
     (hNonzero : ∀ k, index k ≠ j₀) (he : ∀ k, extendedLattice.e k = 𝓛.e (index k)) (hcover : ∀ k, k ≠ j₀ → ∃ k', index k' = k)
     (hZeroTerm : ∀ i, evaluationHom2 c' x (extendedLattice.ρ i) = evaluationHom2 c₀ x (𝓛.ρ i))
     (hSubstEq : (fun i => subst c' (extendedLattice.ρ i)) = fun i => subst c₀ (𝓛.ρ i))
@@ -144,7 +144,7 @@ private theorem frame_bound_of_dropped_row {σ : Type} [Fintype σ] [DecidableEq
     (hRegular5 : IsRegularSystemAt (Finset.univ.map extendedLattice.e) (fun i => subst c' (extendedLattice.R i)) (x ∘ Sum.inl))
     (hRowEq2 : ∀ i, i ≠ 𝓛.e j₀ → ∀ l, evaluationHom2 c' (x ∘ Sum.inl) (pderiv (Sum.inr l) (extendedLattice.R i)) =
       evaluationHom2 c₀ (x ∘ Sum.inl) (pderiv (Sum.inr l) (𝓛.R i))) :
-    ∃ A', FieldInequalityAt extendedLattice c' x V A' := by
+    ∃ A', IsTangentFrameAt extendedLattice c' x V A' := by
   classical
   set L : (σ ⊕ Fin r → F) → F := fun v =>
     ∑ l, evaluationHom2 c' (x ∘ Sum.inl) (pderiv (Sum.inr l) (extendedLattice.R (𝓛.e j₀))) * v (Sum.inl l)

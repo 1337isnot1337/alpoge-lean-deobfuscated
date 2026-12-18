@@ -35,7 +35,7 @@ theorem dist_ratio_le_of_bounded {F B : ℂ → ℂ} {R C : ℝ} (f : AnalyticOn
       (congrArg norm (if_neg k.1)).trans_le (h u k.2))
   simpa [φ, n0, n1] using Complex.dist_le_div_mul_dist_of_mapsTo_ball (fun t m => (d t m).differentiableWithinAt) (fun t m =>
     mem_closedBall_iff_norm.2 (norm_sub_le_of_le (l t m) (l 0 m0))) (z := 1) (by simpa using hSizeBound8)
-theorem compare_of_coordinate_dependence {n : ℕ} {f b : (Fin n → ℂ) → ℂ} {v : Fin n → ℂ} {r C : ℝ} (hRPos18 : 0 < r) (hf : AnalyticOnNhd ℂ f (ball v (4 * r)))
+theorem exists_analyticAt_extension_of_bounded_quotient {n : ℕ} {f b : (Fin n → ℂ) → ℂ} {v : Fin n → ℂ} {r C : ℝ} (hRPos18 : 0 < r) (hf : AnalyticOnNhd ℂ f (ball v (4 * r)))
     (hb : AnalyticOnNhd ℂ b (ball v (4 * r))) (h : ∀ u ∈ ball v (4 * r), ‖f u / b u‖ ≤ C) (d : ∀ u ∈ ball v r, ∃ᶠ w in 𝓝 u, b w ≠ 0) :
     ∃ g, AnalyticAt ℂ g v ∧ ∀ u ∈ ball v r, b u ≠ 0 → f u / b u = g u := by
   have s : ball v r ⊆ ball v (4 * r) := ball_subset_ball (by linarith)
@@ -84,7 +84,7 @@ theorem exists_complex_compatible_form : analyticDivisionProperty := fun n Ω f 
     obtain ⟨r, hRPos18, k⟩ := Metric.eventually_nhds_iff_ball.1 (h.and (o.eventually_mem m))
     rw [← mul_div_cancel₀ r four_ne_zero] at k
     have s : ball v (r / 4) ⊆ ball v (4 * (r / 4)) := ball_subset_ball (by linarith)
-    obtain ⟨g, g1, g2⟩ := compare_of_coordinate_dependence (C := |C|) (div_pos hRPos18 four_pos) (fun u l => hf u (k u l).2) (fun u l => hb u (k u l).2) (fun u l =>
+    obtain ⟨g, g1, g2⟩ := exists_analyticAt_extension_of_bounded_quotient (C := |C|) (div_pos hRPos18 four_pos) (fun u l => hf u (k u l).2) (fun u l => hb u (k u l).2) (fun u l =>
       (norm_div _ _).trans_le (div_le_of_le_mul₀ (norm_nonneg _) (abs_nonneg C) ((k u l).1.trans (mul_le_mul_of_nonneg_right
         (le_abs_self C) (norm_nonneg _))))) fun u l => d u (k u (s l)).2
     refine ⟨g, g1, mem_of_superset (ball_mem_nhds v (div_pos hRPos18 four_pos)) fun u l => (em (b u = 0)).elim (fun z => ?_) fun z =>

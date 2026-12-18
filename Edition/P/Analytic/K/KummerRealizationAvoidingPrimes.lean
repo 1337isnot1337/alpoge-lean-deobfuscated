@@ -97,7 +97,7 @@ theorem exists_kummer_realization_avoiding {n : ℕ} (hn : 3 ≤ n) {ζ : K} (h�
   have hrank : Module.finrank ℚ K = 2 * nrComplexPlaces K := by
     have := card_add_two_mul_card_eq_rank K
     omega
-  obtain ⟨S, hSProp, hS2, hSn, hSAux, hClosed⟩ := exists_avoiding_set_with_ideal_reps c.modulus c.mapBot n (by omega) ideals
+  obtain ⟨S, hSProp, hS2, hSn, hSAux, hClosed⟩ := exists_avoiding_set_with_ideal_reps c.modulus c.modulus_ne_bot n (by omega) ideals
     (fun q hq => ⟨(hIdealConditions q hq).2.1, (hIdealConditions q hq).2.2⟩)
   obtain ⟨k₁, hkOneDef⟩ : ∃ k₁, k₁ = 1 + 2 * ∑ p ∈ S, RayNormReciprocity.NormIndex.primeMultiplicity K (Ideal.span {(n : 𝓞 K)}) p :=
     ⟨_, rfl⟩

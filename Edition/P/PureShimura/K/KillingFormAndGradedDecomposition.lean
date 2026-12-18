@@ -164,7 +164,7 @@ theorem inverse_triangular (h : ∀ a b, d a < d b → g a b = 0) (e : g * g' = 
   haveI := invertibleOfRightInverse _ _ e
   rw [← inv_eq_right_inv e]
   exact blockTriangular_inv_of_blockTriangular (b := -d) (fun a b c => h a b (neg_lt_neg_iff.1 c)) (neg_lt_neg f)
-theorem exists_triangular_correction (r : right2 A d) (h : harm A g) (p : ∀ c, posDef_succ_smul_sub_of_form_le (indicator2 K fun a => c ≤ d a) g ≠ 0) :
+theorem exists_triangular_correction (r : right2 A d) (h : harm A g) (p : ∀ c, compressionDet (indicator2 K fun a => c ≤ d a) g ≠ 0) :
     ∃ Y u', harm A (g * Y) ∧ g * Y - 1 ∈ Condition K d (Iio 0) ∧ g * Y * u' = 1 ∧ ∀ a b, d a < d b → Y a b = 0 := by
   have hProjApply : ∀ c (y : Vec2 n K) a, ((indicator2 K fun a => c ≤ d a) *ᵥ y) a = if c ≤ d a then y a else 0 := fun c y a => by
     simp [indicator2, mulVec_diagonal]
@@ -202,7 +202,7 @@ structure TriangularFactorization2 (g u u' m v v' : SquareMatrix n K) : Prop whe
   hWitness : harm A v ∧ v - 1 ∈ Condition K (-d) (Iio 0) ∧ v * v' = 1
   hm : ∀ a b, d a ≠ d b → m a b = 0
   eq : g = u * m * v'
-theorem leadingCoefficientSpace (r : right2 A d) (h : harm A g) (e : g * g' = 1) (p : ∀ c, posDef_succ_smul_sub_of_form_le (indicator2 K fun a => c ≤ d a) g ≠ 0) : ∃ u u' m v v', TriangularFactorization2 A d g u u' m v v' := by
+theorem leadingCoefficientSpace (r : right2 A d) (h : harm A g) (e : g * g' = 1) (p : ∀ c, compressionDet (indicator2 K fun a => c ≤ d a) g ≠ 0) : ∃ u u' m v v', TriangularFactorization2 A d g u u' m v v' := by
   obtain ⟨Y, u', a1, a2, a3, hSpec2⟩ := exists_triangular_correction r h p
   have e1 : u' * g * Y = 1 := by rw [mul_assoc, mul_eq_one_comm.1 a3]
   have e2 := mul_eq_one_comm.1 e1

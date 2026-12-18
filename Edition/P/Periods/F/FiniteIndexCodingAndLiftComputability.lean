@@ -20,11 +20,11 @@ def lift (g r c : ℕ) : (Fin g → ℤ) × (Fin g → ℤ) := (fun i => digit3 
 theorem digit_fin_function_equiv {d m : ℕ} (μ : Fin d → Fin m) (j : Fin d) : digit3 m (finFunctionFinEquiv μ) j = μ j := by
   rw [digit3, ← finFunctionFinEquiv_symm_apply_val, Equiv.symm_apply_apply]
 
-theorem up_eq_lift2 {g r : ℕ} (b : LayeredIndex (Fin g) r) : hBetaLe5.up b = lift g r (torsionIndexEquiv g r b) := by
+theorem up_eq_lift2 {g r : ℕ} (b : LayeredIndex (Fin g) r) : PiIExponential.up b = lift g r (torsionIndexEquiv g r b) := by
   have := finProdFinEquiv.symm_apply_apply (finFunctionFinEquiv b.1, finFunctionFinEquiv b.2)
   have u : (torsionIndexEquiv g r b : ℕ) / r ^ g = finFunctionFinEquiv b.1 := congrArg (·.1.1) this
   have v : (torsionIndexEquiv g r b : ℕ) % r ^ g = finFunctionFinEquiv b.2 := congrArg (·.2.1) this
-  simp only [lift, u, v, digit_fin_function_equiv, hBetaLe5.up]
+  simp only [lift, u, v, digit_fin_function_equiv, PiIExponential.up]
 
 variable {ι A : Type} {t : ℕ} (e : ι ≃ Fin t)
 

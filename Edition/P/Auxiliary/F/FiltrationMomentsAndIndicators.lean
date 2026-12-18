@@ -1,6 +1,6 @@
 /- Reading edition
-Derives degree and inner product formulas from joint measures, computes indicator
-pairings, and expresses bounded filtration pairings as integrals of step pairings.
+Derives first-moment, pairing, indicator, and map-invariance formulas from joint
+measures, plus L2 bounds and an offset step-integral pairing formula for bounded x.
 -/
 
 module
@@ -51,11 +51,11 @@ theorem jointMeasure_indicator_step_left (x y : Filtration2 L) (a : ℝ) :
       ext p
       by_cases h : a ≤ p.1 <;> simp [h, h₀.not_ge, h₁.not_ge]
 
-theorem degree_eq_integral_fst (x y : Filtration2 L) : x.mean2 = ∫ p, p.1 ∂jointMeasure x y := by
-  rw [mean2, ← map_fst_jointMeasure x y, integral_map measurable_fst.aemeasurable (by fun_prop)]
+theorem firstMoment_eq_integral_fst (x y : Filtration2 L) : x.firstMoment = ∫ p, p.1 ∂jointMeasure x y := by
+  rw [firstMoment, ← map_fst_jointMeasure x y, integral_map measurable_fst.aemeasurable (by fun_prop)]
 
-theorem degree_eq_integral_snd (x y : Filtration2 L) : y.mean2 = ∫ p, p.2 ∂jointMeasure x y := by
-  rw [mean2, ← map_snd_jointMeasure x y, integral_map measurable_snd.aemeasurable (by fun_prop)]
+theorem firstMoment_eq_integral_snd (x y : Filtration2 L) : y.firstMoment = ∫ p, p.2 ∂jointMeasure x y := by
+  rw [firstMoment, ← map_snd_jointMeasure x y, integral_map measurable_snd.aemeasurable (by fun_prop)]
 
 theorem integrable_fst (x y : Filtration2 L) : Integrable (fun p : ℝ × ℝ => p.1) (jointMeasure x y) :=
   (memLp_fst_jointMeasure x y).integrable one_le_two
@@ -64,32 +64,32 @@ theorem integrable_snd (x y : Filtration2 L) : Integrable (fun p : ℝ × ℝ =>
 theorem integrable_fst_mul_snd (x y : Filtration2 L) : Integrable (fun p : ℝ × ℝ => p.1 * p.2) (jointMeasure x y) :=
   (memLp_fst_jointMeasure x y).integrable_mul (memLp_snd_jointMeasure x y)
 
-theorem inner_translate_left (x y : Filtration2 L) (c : ℝ) : pairing2 (x.translate2 c) y = pairing2 x y + c * y.mean2 := by
+theorem inner_translate_left (x y : Filtration2 L) (c : ℝ) : pairing2 (x.translate2 c) y = pairing2 x y + c * y.firstMoment := by
   rw [inner_eq_integral_mul, inner_eq_integral_mul, jointMeasure_translate_left, integral_map (by fun_prop)
-      (by fun_prop), degree_eq_integral_snd x y, ← integral_const_mul,
+      (by fun_prop), firstMoment_eq_integral_snd x y, ← integral_const_mul,
     ← integral_add (integrable_fst_mul_snd x y) ((integrable_snd x y).const_mul c)]
   simp only [add_mul]
 
-theorem inner_translate_right (x y : Filtration2 L) (c : ℝ) : pairing2 x (y.translate2 c) = pairing2 x y + c * x.mean2 := by
+theorem inner_translate_right (x y : Filtration2 L) (c : ℝ) : pairing2 x (y.translate2 c) = pairing2 x y + c * x.firstMoment := by
   rw [inner_comm, inner_translate_left, inner_comm]
 
 theorem zero_translate (c : ℝ) : (0 : Filtration2 L).translate2 c = const c := by
   ext a; simp [zero_step, step_const]
 
-theorem inner_const_left (c : ℝ) (y : Filtration2 L) : pairing2 (const c) y = c * y.mean2 := by
+theorem inner_const_left (c : ℝ) (y : Filtration2 L) : pairing2 (const c) y = c * y.firstMoment := by
   rw [← zero_translate, inner_translate_left, inner_zero_left2, zero_add]
 
-theorem degree_translate (x : Filtration2 L) (c : ℝ) : (x.translate2 c).mean2 = x.mean2 + c * mass2 L := by
-  rw [degree_eq_integral_fst _ x, jointMeasure_translate_left, integral_map (by fun_prop) (by fun_prop), degree_eq_integral_fst x x,
+theorem firstMoment_translate (x : Filtration2 L) (c : ℝ) : (x.translate2 c).firstMoment = x.firstMoment + c * mass2 L := by
+  rw [firstMoment_eq_integral_fst _ x, jointMeasure_translate_left, integral_map (by fun_prop) (by fun_prop), firstMoment_eq_integral_fst x x,
     integral_add (integrable_fst x x) (integrable_const c), integral_const, jointMeasure_univ, smul_eq_mul, mul_comm]
 
-theorem first_moment_eq_zero2 : (0 : Filtration2 L).mean2 = 0 := by
+theorem first_moment_eq_zero2 : (0 : Filtration2 L).firstMoment = 0 := by
   simpa [inner_zero_right2] using (inner_const_left (L := L) 1 0).symm
 
-theorem firstMoment_const (c : ℝ) : (const c : Filtration2 L).mean2 = c * mass2 L := by
-  rw [← zero_translate, degree_translate, first_moment_eq_zero2, zero_add]
+theorem firstMoment_const (c : ℝ) : (const c : Filtration2 L).firstMoment = c * mass2 L := by
+  rw [← zero_translate, firstMoment_translate, first_moment_eq_zero2, zero_add]
 
-theorem degree_smul (t : ℝ≥0) (x : Filtration2 L) : (t • x).mean2 = t * x.mean2 := by
+theorem firstMoment_smul (t : ℝ≥0) (x : Filtration2 L) : (t • x).firstMoment = t * x.firstMoment := by
   simpa [inner_const_left] using inner_smul_right2 t (const 1) x
 
 theorem inner_indicator_step_eq_integral (x y : Filtration2 L) (a : ℝ) : pairing2 (indicator2 (x.step a)) y =
@@ -124,13 +124,13 @@ theorem indicator_top : indicator2 (⊤ : L) = const 1 := by
 theorem indicator_bot : indicator2 (⊥ : L) = 0 := by
   ext a; simp only [step_indicator, zero_step, ite_self]
 
-theorem degree_indicator (S : L) : (indicator2 S).mean2 = val S := by
+theorem firstMoment_indicator (S : L) : (indicator2 S).firstMoment = val S := by
   simpa [indicator_top, inner_const_left] using inner_indicator_indicator ⊤ S
 
 theorem norm_indicator_sq (S : L) : norm2 (indicator2 S) ^ 2 = val S := by rw [← inner_self, inner_indicator_indicator, inf_idem]
 
-theorem norm_sq_eq_integral_sq (x : Filtration2 L) : norm2 x ^ 2 = ∫ a, a ^ 2 ∂x.extendedGroupLaw := by
-  have diag : jointMeasure x x = x.extendedGroupLaw.map fun a => (a, a) := jointMeasure_unique _ _ fun a b => by
+theorem norm_sq_eq_integral_sq (x : Filtration2 L) : norm2 x ^ 2 = ∫ a, a ^ 2 ∂x.marginalMeasure := by
+  have diag : jointMeasure x x = x.marginalMeasure.map fun a => (a, a) := jointMeasure_unique _ _ fun a b => by
     rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), ← x.anti.map_sup, ← distribution_Ici]
     congr 1
     ext p
@@ -138,17 +138,17 @@ theorem norm_sq_eq_integral_sq (x : Filtration2 L) : norm2 x ^ 2 = ∫ a, a ^ 2 
   rw [← inner_self, inner_eq_integral_mul, diag, integral_map (by fun_prop) (by fun_prop)]
   simp only [sq]
 
-theorem distribution_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (x : Filtration2 L) :
-    (map2 f hWitness ht x).extendedGroupLaw = x.extendedGroupLaw :=
-  extendedGroupLaw_eq_of_tail _ fun a => by rw [distribution_Ici, step_map, hWitness]
+theorem distribution_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hValEq) (ht) (x : Filtration2 L) :
+    (map2 f hValEq ht x).marginalMeasure = x.marginalMeasure :=
+  filtrationLaw_eq_of_tail _ fun a => by rw [distribution_Ici, step_map, hValEq]
 
-theorem degree_map2 {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (x : Filtration2 L) :
-    (map2 f hWitness ht x).mean2 = x.mean2 := by rw [mean2, distribution_map, mean2]
+theorem firstMoment_map2 {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hValEq) (ht) (x : Filtration2 L) :
+    (map2 f hValEq ht x).firstMoment = x.firstMoment := by rw [firstMoment, distribution_map, firstMoment]
 
-theorem dist_map_of_preserves_inf {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (hi : ∀ a b,
+theorem dist_map_of_preserves_inf {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hValEq) (ht) (hi : ∀ a b,
     f (a ⊓ b) = f a ⊓ f b)
-    (x y : Filtration2 L) : dist (map2 f hWitness ht x) (map2 f hWitness ht y) = dist x y := by
-  simp only [dist_eq_sqrt_shiftOverlap, shiftOverlap, ValuedLattice.rel, step_map, ← hi, hWitness]
+    (x y : Filtration2 L) : dist (map2 f hValEq ht x) (map2 f hValEq ht y) = dist x y := by
+  simp only [dist_eq_sqrt_shiftOverlap, shiftOverlap, ValuedLattice.rel, step_map, ← hi, hValEq]
 
 theorem dist_translate_translate (x y : Filtration2 L) (c : ℝ) : dist (x.translate2 c) (y.translate2 c) = dist x y := by
   have shift : ∀ (x y : Filtration2 L) r, shiftOverlap (x.translate2 c) (y.translate2 c) r = shiftOverlap x y r := fun x y r => by
@@ -157,14 +157,14 @@ theorem dist_translate_translate (x y : Filtration2 L) (c : ℝ) : dist (x.trans
   simp only [dist_eq_sqrt_shiftOverlap, shift]
 
 theorem ae_mem_Icc_of_step_bounds {x : Filtration2 L} {R : ℝ} (h₁ : x.step (-R) = ⊤) (h₂ : ∀ a > R, x.step a = ⊥) :
-    ∀ᵐ a ∂x.extendedGroupLaw, a ∈ Icc (-R) R := by
-  have low : ∀ᵐ a ∂x.extendedGroupLaw, a ∉ Iio (-R) := by
+    ∀ᵐ a ∂x.marginalMeasure, a ∈ Icc (-R) R := by
+  have low : ∀ᵐ a ∂x.marginalMeasure, a ∉ Iio (-R) := by
     refine measure_eq_zero_iff_ae_notMem.1 ((measureReal_eq_zero_iff).1 ?_)
     rw [distribution_Iio, h₁, mass2, sub_self]
-  have high : ∀ᵐ a ∂x.extendedGroupLaw, ∀ q : ℚ, R < q → a ∉ Ici (q : ℝ) := by
+  have high : ∀ᵐ a ∂x.marginalMeasure, ∀ q : ℚ, R < q → a ∉ Ici (q : ℝ) := by
     refine ae_all_iff.2 fun q => ?_
     by_cases hq : R < q
-    · have : x.extendedGroupLaw (Ici (q : ℝ)) = 0 := (measureReal_eq_zero_iff).1 (by rw [distribution_Ici,
+    · have : x.marginalMeasure (Ici (q : ℝ)) = 0 := (measureReal_eq_zero_iff).1 (by rw [distribution_Ici,
         h₂ _ hq, CompleteValuedLattice.val_bot])
       filter_upwards [measure_eq_zero_iff_ae_notMem.1 this] with a ha _ using ha
     · exact ae_of_all _ fun a h => absurd h hq
@@ -195,7 +195,7 @@ theorem intervalIntegrable_inner_indicator (x y : Filtration2 L) (a b : ℝ) :
       (integrable_indicator_le_jointMeasure x y b a).integral_prod_left⟩
 
 theorem inner_eq_integral_of_step_bounds {x : Filtration2 L} {R : ℝ} (hR : 0 ≤ R) (h₁ : x.step (-R) = ⊤) (h₂ : ∀ a > R, x.step a = ⊥)
-    (y : Filtration2 L) : pairing2 x y = -R * y.mean2 + ∫ a in -R..R, pairing2 (indicator2 (x.step a)) y := by
+    (y : Filtration2 L) : pairing2 x y = -R * y.firstMoment + ∫ a in -R..R, pairing2 (indicator2 (x.step a)) y := by
   have range : ∀ᵐ p ∂jointMeasure x y, p.1 ∈ Icc (-R) R :=
     ae_of_ae_map measurable_fst.aemeasurable (by rw [map_fst_jointMeasure]; exact ae_mem_Icc_of_step_bounds h₁ h₂)
   have inner : ∀ᵐ p ∂jointMeasure x y, ∫ a in Ioc (-R) R, (if a ≤ p.1 then p.2 else 0) = p.1 * p.2 + R * p.2 := by
@@ -208,7 +208,7 @@ theorem inner_eq_integral_of_step_bounds {x : Filtration2 L} {R : ℝ} (hR : 0 �
   simp only [inner_indicator_step_eq_integral]
   rw [intervalIntegral.integral_of_le (by linarith), integral_integral_swap (integrable_indicator_le_jointMeasure x y (-R) R),
     integral_congr_ae inner, integral_add (integrable_fst_mul_snd x y) ((integrable_snd x y).const_mul R),
-    integral_const_mul, ← degree_eq_integral_snd, ← inner_eq_integral_mul]
+    integral_const_mul, ← firstMoment_eq_integral_snd, ← inner_eq_integral_mul]
   ring
 
 end Filtration2

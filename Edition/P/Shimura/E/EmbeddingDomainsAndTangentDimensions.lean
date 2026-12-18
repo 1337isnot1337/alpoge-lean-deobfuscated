@@ -43,9 +43,9 @@ theorem map_lie_block (φ : ℂ →ₗ[ℚ] ℚ) (c : ℂ) (a : MatrixFamily g �
   ext i j
   obtain ⟨i | i | i, rfl⟩ := (MixedShimura2.e3 g r).surjective i <;> obtain ⟨j | j | j, rfl⟩ := (MixedShimura2.e3 g r).surjective j <;>
     simp [MixedShimura2.matrixBlock, one_apply, apply_ite φ]
-theorem complex_span_le {U : ShiftedBaseIndex n} {V : Submodule ℂ (Vec2 n ℂ)} (h : ∀ u ∈ U, splitting_map ℂ u ∈ V) : degreeBlock U ≤ V :=
+theorem complex_span_le {U : RationalSubspace n} {V : Submodule ℂ (Vec2 n ℂ)} (h : ∀ u ∈ U, splitting_map ℂ u ∈ V) : degreeBlock U ≤ V :=
   Submodule.span_le.2 (Set.image_subset_iff.2 h)
-theorem cast_mem_complex_span {U : ShiftedBaseIndex n} {u} (h : u ∈ U) : splitting_map ℂ u ∈ degreeBlock U := Submodule.subset_span ⟨u, h, rfl⟩
+theorem cast_mem_complex_span {U : RationalSubspace n} {u} (h : u ∈ U) : splitting_map ℂ u ∈ degreeBlock U := Submodule.subset_span ⟨u, h, rfl⟩
 theorem cancel_I_smul {x y : Vec2 n ℂ} (h : I • x = I • y) : x = y := smul_right_injective _ I_ne_zero h
 def E (M : SquareMatrix n ℂ) : Submodule ℂ (Vec2 n ℂ) := LinearMap.ker (M + 1).mulVecLin
 theorem mem_neg_eigenspace_iff {M : SquareMatrix n ℂ} {x} : x ∈ E M ↔ M *ᵥ x = -x := by simp [E, add_eq_zero_iff_eq_neg]
@@ -56,12 +56,12 @@ def ev (f : Vec2 n ℚ →ₗ[ℚ] MatrixFamily G ℚ) (T : CoordinateFamily G) 
   map_smul' c x := by rw [map_smul, Matrix.mul_smul, Matrix.smul_mul]; rfl
 theorem ev_rat_cast (f : Vec2 n ℚ →ₗ[ℚ] MatrixFamily G ℚ) (T : CoordinateFamily G) (x : Vec2 n ℚ) : ev f T (splitting_map ℂ x) = periodGraphQuotient T * toC (f x) * periodGraphInclusion T :=
   congrArg (fun A : MatrixFamily G ℂ => periodGraphQuotient T * A * periodGraphInclusion T) (complexification_apply_rat_cast f x)
-theorem complex_structure_mul_self {T : CoordinateFamily (g + r)} (d : (MixedShimura2.left_supplement_of_base T).det ≠ 0) : MixedShimura2.inducedMap T * MixedShimura2.inducedMap T = -1 := by
+theorem complex_structure_mul_self {T : CoordinateFamily (g + r)} (d : (MixedShimura2.periodBasisMatrix T).det ≠ 0) : MixedShimura2.inducedMap T * MixedShimura2.inducedMap T = -1 := by
   have : (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) * fromBlocks (I • 1) 0 0 (-I • 1) = -1 := by
     simp [fromBlocks_multiply, smul_smul, ← fromBlocks_one, fromBlocks_neg]
   rw [MixedShimura2.inducedMap, mul_assoc, mul_assoc, mul_assoc, nonsing_inv_mul_cancel_left _ _ d.isUnit, ← mul_assoc (fromBlocks _ _ _ _), this, neg_mul,
     one_mul, mul_neg, mul_nonsing_inv _ d.isUnit]
-theorem eq_zero_of_commutator_and_evaluation {T : CoordinateFamily (g + r)} (d : (MixedShimura2.left_supplement_of_base T).det ≠ 0) {A : MatrixFamily (g + r) ℂ} (h : MixedShimura2.inducedMap T * A = A * MixedShimura2.inducedMap T - (2 * I) • A)
+theorem eq_zero_of_commutator_and_evaluation {T : CoordinateFamily (g + r)} (d : (MixedShimura2.periodBasisMatrix T).det ≠ 0) {A : MatrixFamily (g + r) ℂ} (h : MixedShimura2.inducedMap T * A = A * MixedShimura2.inducedMap T - (2 * I) • A)
     (e : periodGraphQuotient T * A * periodGraphInclusion T = 0) : A = 0 := by
   obtain ⟨h1, h2⟩ := (MixedShimura2.LocalUniformization.adapted_iff_eigen T _).1 ((MixedShimura2.LocalUniformization.graph_condition_iff_eq d _).2 rfl)
   have a : A * periodGraphInclusion T = periodGraphInclusion T * (A * periodGraphInclusion T).toRows₂ := by
@@ -78,7 +78,7 @@ theorem eq_zero_of_commutator_and_evaluation {T : CoordinateFamily (g + r)} (d :
     rw [show -3 * I * (-3 * I) - -1 = -8 by linear_combination 9 * I_mul_I]; simp)] at c'
   rw [← mul_nonsing_inv_cancel_right _ A d.isUnit, MixedShimura2.LocalUniformization.frame_eq_from_cols, mul_fromCols, b, c', fromCols_zero, zero_mul]
 
-variable {D : ActionCompatibilityData n} {μ₀ μ ν : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲) {P : Matrix (Fin B.IsDirectSumDecomposition.n) (Fin n) ℚ} {U : ShiftedBaseIndex n}
+variable {D : ActionCompatibilityData n} {μ₀ μ ν : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲) {P : Matrix (Fin B.IsDirectSumDecomposition.n) (Fin n) ℚ} {U : RationalSubspace n}
 theorem alpha_map_bracket (x y : Vec2 n ℚ) : e.α *ᵥ ad D.L ℚ x *ᵥ y = ad B.D.L ℚ (e.α *ᵥ x) *ᵥ e.α *ᵥ y := by
   rw [mulVec_mulVec, (e.monoElt x).2.1, mulVec_mulVec]
 theorem alpha_eq_zero_of_positive_grade2 {k : ℕ} {x : Vec2 n ℚ} (h : x ∈ S.G D ℚ (k + 1)) : e.α *ᵥ x = 0 := by
@@ -223,7 +223,7 @@ theorem smul_rho_ad_eq_commutator (x) : (2 * I) • hcLe2 e.ρ (ad D.L ℂ μ *�
 theorem bracket_h_e_self (x) : ad B.E.L ℂ (permutationTags (B.flipFirstBlock (e.σ μ))) *ᵥ hqMem3 ℂ (H e P) *ᵥ x = I • hqMem3 ℂ (H e P) *ᵥ ad D.L ℂ μ *ᵥ x := by
   rw [complex_combined_map_bracket e a p, (sigma_mem_and_period_identities e a p m).2.2, ad_smul, smul_mulVec]
 theorem top : IsAdmissibleExtension (e.hLabelCoord ⊤) (e.σ μ) := induced_pair_admissible e a p (fun _ _ _ _ => trivial) ⟨m, mem_rationalSpan_iff_forall_functional.2 fun _ => trivial⟩
-theorem det_ne_zero_of_embedding : (MixedShimura2.left_supplement_of_base (e.σ μ).1).det ≠ 0 := (a.l.hMFourth g r _ (sigma_mem_and_period_identities e a p m).1.1).1
+theorem det_ne_zero_of_embedding : (MixedShimura2.periodBasisMatrix (e.σ μ).1).det ≠ 0 := (a.l.hMFourth g r _ (sigma_mem_and_period_identities e a p m).1.1).1
 theorem projection_mem_neg_eigenspace (x) : Q (ad D.L ℂ μ) x ∈ E (ad D.L ℂ μ) := mem_neg_eigenspace_iff.2 (by
   suffices ad D.L ℂ μ *ᵥ ad D.L ℂ μ *ᵥ ad D.L ℂ μ *ᵥ x = ad D.L ℂ μ *ᵥ x by rw [Q, mulVec_smul, mulVec_sub, ← smul_neg, neg_sub, this]
   refine sub_eq_zero.1 (complex_joint_kernel_eq_zero e ?_ ((combined_map_mulVec_eq_zero_iff e (P := P)).1 ?_).2)
@@ -257,9 +257,9 @@ theorem slice_eq_map_neg_eigenspace : B.E.slice (e.hLabelCoord ⊤).2 (B.flipFir
   · rintro _ ⟨x, h, rfl⟩
     refine ⟨mem_rationalSpan_iff_forall_functional.2 fun φ => ⟨_, trivial, (dual_comp_ratCast_mulVec φ _ x).symm⟩, _, (projection_intertwines e a p m x).trans (congrArg (hqMem3 ℂ (H e P) *ᵥ ·) ?_)⟩
     simp only [Q, mem_neg_eigenspace_iff.1 h, mulVec_neg]; module
-theorem e2 : MixedShimura2.hFinMod ((e.hLabelCoord ⊤).1 ⊓ o153732 g r) (e.σ μ).1 =
+theorem e2 : MixedShimura2.hFinMod ((e.hLabelCoord ⊤).1 ⊓ blockKernel g r) (e.σ μ).1 =
     finrank ℂ ((E (ad D.L ℂ μ) ⊓ LinearMap.ker (hqMem3 ℂ (H e P)).mulVecLin).map (ev e.ρ (e.σ μ).1)) := by
-  have s : ∀ x ∈ (⊤ : ShiftedBaseIndex n), ∀ y ∈ (⊤ : ShiftedBaseIndex n), ad D.L ℚ x *ᵥ y ∈ (⊤ : ShiftedBaseIndex n) := fun _ _ _ _ => trivial
+  have s : ∀ x ∈ (⊤ : RationalSubspace n), ∀ y ∈ (⊤ : RationalSubspace n), ad D.L ℚ x *ᵥ y ∈ (⊤ : RationalSubspace n) := fun _ _ _ _ => trivial
   refine congrArg (fun W : Submodule ℂ _ => finrank ℂ W) (le_antisymm (Submodule.span_le.2 ?_) (Submodule.map_le_iff_le_comap.2 fun x h =>
     complex_span_le (U := LinearMap.ker (H e P).mulVecLin) (fun u t => ?_) (mem_rationalSpan_iff_forall_functional.2 fun φ => (dual_comp_ratCast_mulVec φ _ x).symm.trans ?_)))
   · rintro _ ⟨A, ⟨u, v⟩, rfl⟩
@@ -286,7 +286,7 @@ theorem dim (overflow_le_bucket_capacity : F.SpecialLieStructure) : hFinMod (e.h
     rw [mem_neg_eigenspace_iff.1 h.1, map_neg, smul_neg] at this
     rw [sub_eq_add_neg, this, add_sub_cancel]) z) ((combined_map_mulVec_eq_zero_iff e).1 h.2).2
   have w := (ad D.L ℂ μ + 1).mulVecLin.finrank_range_add_finrank_ker.trans (finrank_fin_fun ℂ)
-  rw [hFinMod, inf_eq_left.2 u, ← (overflow_le_bucket_capacity _ _ _ (compatible_of_admissible (top e a p m).2)).2.2.2.2.2.2.1, slice_eq_map_neg_eigenspace e a p m, ← o153732, e2 e a p m, v, add_comm, survives]
+  rw [hFinMod, inf_eq_left.2 u, ← (overflow_le_bucket_capacity _ _ _ (compatible_of_admissible (top e a p m).2)).2.2.2.2.2.2.1, slice_eq_map_neg_eigenspace e a p m, ← blockKernel, e2 e a p m, v, add_comm, survives]
   exact eq_tsub_of_add_eq ((add_comm _ _).trans w)
 omit p e m
 theorem embedding_domain_correspondence2 (x : LieAndAnalyticInputs) (l1 : SpecialSubvarietyAxioms) : embeddingDomainCorrespondence := by

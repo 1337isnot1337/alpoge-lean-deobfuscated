@@ -2,6 +2,10 @@
 Establishes numerical bounds, represents homogeneous expressions by polynomials,
 transports scaled coordinates across equivalences, and bounds torsion counts using an
 injective additive map.
+Warning: `cellsFromWires` compares exponents in powers of four and two. The same name
+states a different result in the lattice graph module. `tripleForm` represents a
+homogeneous expression of arbitrary degree, not only degree three. `val` and `all`
+transport a scaled coordinate family across an equivalence of index types.
 -/
 
 import Mathlib

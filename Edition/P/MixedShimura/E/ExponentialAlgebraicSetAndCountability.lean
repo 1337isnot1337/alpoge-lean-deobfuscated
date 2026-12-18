@@ -142,18 +142,18 @@ theorem countable_ratioField {κ : Type} [Fintype κ] (K : Subfield ℂ) [Counta
 theorem ratio_mem_ratioField {κ : Type} (K : Subfield ℂ) (x : κ → ℂ) (c₀ c : κ) : x c / x c₀ ∈ kerFixedField K x :=
   (le_sup_right : _ ≤ kerFixedField K x) (Subfield.subset_closure ⟨c₀, c, rfl⟩)
 theorem is_algebraic_of_mem2 {K : Subfield ℂ} {t : ℂ} (h : t ∈ K) : IsAlgebraic K t := isAlgebraic_algebraMap (⟨t, h⟩ : K)
-theorem ratio_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) (c₀ c : κ) : y c / y c₀ = x c / x c₀ := by
+theorem ratio_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) (c₀ c : κ) : y c / y c₀ = x c / x c₀ := by
   obtain ⟨s, s0, rfl⟩ := h
   exact mul_div_mul_left _ _ s0
-theorem projectively_equivalent_symm {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x :=
+theorem projectively_equivalent_symm {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x :=
   let ⟨s, s0, e⟩ := h
   ⟨s⁻¹, inv_ne_zero s0, by rw [e, inv_smul_smul₀ s0]⟩
-theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, s0, e⟩ := h
   let ⟨t, t0, e'⟩ := h'
   ⟨t * s, mul_ne_zero t0 s0, by rw [e', e, smul_smul]⟩
 theorem proportional_of_fixing_ratio_field {κ : Type} {K : Subfield ℂ} {x : κ → ℂ} (hx : x ≠ 0) {σ : ℂ ≃+* ℂ} (h : ∀ y ∈ kerFixedField K x, σ y = y) :
-    Orthogonal2 x fun i => σ (x i) := by
+    NonzeroScalarProportional x fun i => σ (x i) := by
   obtain ⟨c, hc⟩ := Function.ne_iff.1 hx
   replace hc : x c ≠ 0 := hc
   have := (map_ne_zero σ).2 hc

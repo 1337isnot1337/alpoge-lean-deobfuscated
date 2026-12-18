@@ -15,14 +15,14 @@ noncomputable section
 namespace ArithmeticCore.ProofSteps
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
 open ArithmeticCore.V.Vojta.PolynomialBoundProperties
-open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 quot_of_size_mono val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5 add_two_le_growth
+open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 quot_of_size_mono val_eq_phi_of_mem23 val_mul_of_mem aeval_mem_and_val_eq5 add_two_le_growth
   iterate_mono_in_count arithmetic_bounds_le_next_iterate)
 
 namespace BasisSizeBound
 
 theorem det_coordinates_eq {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) :
     P.logJacobian2 (P.x ∘ T) = (∏ l, P.x (T l))⁻¹ := by
-  have h : (Matrix.of fun i j => P.shiftDerivation j ((P.x ∘ T) i) / (P.x ∘ T) i) =
+  have h : (Matrix.of fun i j => P.basisOfQDerivations j ((P.x ∘ T) i) / (P.x ∘ T) i) =
       Matrix.diagonal fun i => (P.x (T i))⁻¹ := by
     ext i j
     simp only [Matrix.of_apply, Function.comp_apply, hD i j, Matrix.diagonal_apply]
@@ -43,11 +43,11 @@ theorem quotient_size_of_basis {G : ℕ → ℕ} (hG : Good G) {g m k N : ℕ} {
     {f : Fin N → P.K} (hf : FormsBounded2 g P T m k f) (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) (i : Fin N) :
     QuotOfSize2 (G g) P.x (f i) := by
   obtain ⟨a, b, ha, hb, hPair11, hab⟩ := hf.2.2 i
-  have hProductSqBound : Bounded2 (P.n * 1) (∏ l, (X (T l) : MvPolynomial (Fin (P.M + 1)) ℤ)) := by
+  have hProdXBound : Bounded2 (P.n * 1) (∏ l, (X (T l) : MvPolynomial (Fin (P.M + 1)) ℤ)) := by
     have := bounded_prod17 Finset.univ (fun l => (X (T l) : MvPolynomial (Fin (P.M + 1)) ℤ))
       fun l _ => bounded_X (T l)
     rwa [Finset.card_univ, Fintype.card_fin] at this
-  have hden := bounded_mul44 hb (bounded_pow hProductSqBound m)
+  have hden := bounded_mul44 hb (bounded_pow hProdXBound m)
   have hs : g + m * (P.n * 1) ≤ G g := add_mul_le_growth hG (by have := hf.2.1; omega)
     (by have := n_le_M_succ hf.1; have := hf.1.1; omega)
   have hx0 : ∏ l, P.x (T l) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun l _ => P.x_ne (T l)
@@ -61,7 +61,7 @@ theorem quotient_size_of_basis {G : ℕ → ℕ} (hG : Good G) {g m k N : ℕ} {
 theorem pos_log_sum_eq_height (hPL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (a : F) :
     (Function.support fun w : IndexSet F => log⁺ (w.norm a)).Finite ∧
       ∑ᶠ w : IndexSet F, log⁺ (w.norm a) = logHeight₁ a := by
-  obtain ⟨hn, -, hProductSqBound, -, hProduct⟩ := hPL F
+  obtain ⟨hn, -, hProductSqBound, -, hLogHeightSum⟩ := hPL F
   have h1 : ∀ w : IndexSet F, w.norm 1 = 1 := by
     intro w; cases w <;> simp [IndexSet.norm]
   refine ⟨?_, ?_⟩
@@ -74,7 +74,7 @@ theorem pos_log_sum_eq_height (hPL : ProductFormulaProperties) {F : Type} [Field
       intro h
       exact hw (by simp [show w.norm a = 1 from h])
   · have hNonzero : (![a, 1] : Fin 2 → F) ≠ 0 := fun h => one_ne_zero (congrFun h 1)
-    rw [logHeight₁_eq_logHeight, hProduct (Fin 2) ![a, 1] hNonzero]
+    rw [logHeight₁_eq_logHeight, hLogHeightSum (Fin 2) ![a, 1] hNonzero]
     refine finsum_congr fun w => ?_
     have hsup : (⨆ i : Fin 2, w.norm (![a, 1] i)) = max 1 (w.norm a) := by
       apply le_antisymm
@@ -128,11 +128,11 @@ theorem basis_size_bound : BasisSizeBound := by
     have hfA : f i ∈ z.A := hz _ (halg i)
     have hNonzero : z.val (aeval P.x b) ≠ 0 := by
       intro h0
-      have := mem_and_val_mul z hbMem hInvMem
+      have := val_mul_of_mem z hbMem hInvMem
       rw [mul_inv_cancel₀ hPair11, hValOne, h0, zero_mul] at this
       exact one_ne_zero this
     refine ⟨a, b, ha, hb, by rwa [← hbv], ?_⟩
-    rw [← hbv, ← hav, ← mem_and_val_mul z hbMem hfA, hab]
+    rw [← hbv, ← hav, ← val_mul_of_mem z hbMem hfA, hab]
   set H := logHeight (z.val ∘ P.x)
   have hH : 0 ≤ H := logHeight_nonneg _
   have hx1 : ∀ l, logHeight₁ (z.val (P.x l)) ≤ H := fun l => log_height_one_le_log_height (z.val ∘ P.x) hy0 l

@@ -23,7 +23,7 @@ theorem iterated_jump_step_bounded_by_ack (i j : ℕ) (h : i + 13 ≤ j := by no
   ⟨(jump_iterate_step_bounded i (i + 1) i.lt_succ_self).1, fun b => ((jump_iterate_step_bounded i (i + 1) i.lt_succ_self).2 b).trans
     ((importedIteratedJumpAckermannBound (i + 1) b).trans (ack_mono_left _ (by omega)))⟩
 
-structure AuxiliaryParameterEstimates : Prop where
+structure TowerReductionSteps : Prop where
   frobenius : TorsionPolynomialReductionStep
   torsion : TorsionCoordinateStep
   good : ValuationTestSetStep
@@ -33,12 +33,12 @@ structure AuxiliaryParameterEstimates : Prop where
   towerInit : GaloisDifferenceMultipleStep
   towerStep2 : TowerFinalBoundStep
 
-variable (s : AuxiliaryParameterEstimates)
+variable (s : TowerReductionSteps)
 include s
 
 theorem torsion_bound_of_iterated_jump (j : ℕ) (h : 5 < j := by norm_num) : TorsionCoordinateBound (ArithmeticCore.V.Vojta.jump2^[j] importedVojtaConst) :=
   s.torsion _ _ _ (jump_iterate_step_bounded 4 5) (jump_iterate_step_bounded 5 j h) (jump_iterate_property 4) (bounded_generic_lift_reduction _ _ (jump_iterate_step_bounded 4 5) (jump_iterate_property 4))
-    (lift_integer_combination_size_bound _ _ (jump_iterate_step_bounded 1 4) (jump_iterate_property 1)) (derive_specialisation_size_bound _ _ (jump_iterate_step_bounded 3 4) (jump_iterate_property 3) log_cotangent_bound_three_jumps)
+    (lift_integer_combination_size_bound _ _ (jump_iterate_step_bounded 1 4) (jump_iterate_property 1)) (derive_specialisation_size_bound _ _ (jump_iterate_step_bounded 3 4) (jump_iterate_property 3) bounded_specialization_equations_three_jumps)
 
 theorem good_bound_of_iterated_jump (j : ℕ) (h : 6 < j := by norm_num) : ValuationTestSetBound (ArithmeticCore.V.Vojta.jump2^[j] importedVojtaConst) :=
   s.good _ _ (jump_iterate_step_bounded 6 j h) (jump_iterate_property 6) (torsion_bound_of_iterated_jump s 6)
@@ -48,15 +48,15 @@ theorem conjugate_bound_eighth_jump : GaloisDifferencePolynomialBound (Arithmeti
     (s.frobenius rational_subfield_degree_bound finite_torsion2 closed_subgroup_structure integral_and_reduction_subgroups _ _ (jump_iterate_step_bounded 1 7)
       (bounded_annihilator_of_degree_bound rational_subfield_degree_bound _ _ (base_step_bounded 1)))
     (torsion_bound_of_iterated_jump s 7) (good_bound_of_iterated_jump s 7) (s.place _ _ (jump_iterate_step_bounded 2 7) (exceptional_integral_scaling_holds _ _ (jump_iterate_step_bounded 1 2)))
-    (derive_specialisation_size_bound _ _ (jump_iterate_step_bounded 3 7) (jump_iterate_property 3) log_cotangent_bound_three_jumps)
+    (derive_specialisation_size_bound _ _ (jump_iterate_step_bounded 3 7) (jump_iterate_property 3) bounded_specialization_equations_three_jumps)
     (s.retraction _ _ (jump_iterate_step_bounded 3 7) (jump_iterate_property 3) (bounded_specialisation_holds _ _ (jump_iterate_step_bounded 1 3))
-      (lift_bound_for_two_point_data _ _ (jump_iterate_step_bounded 2 3) (jump_iterate_property 2) (bounded_specialisation_holds _ _ (jump_iterate_step_bounded 1 2))) log_cotangent_bound_three_jumps)
+      (lift_bound_for_two_point_data _ _ (jump_iterate_step_bounded 2 3) (jump_iterate_property 2) (bounded_specialisation_holds _ _ (jump_iterate_step_bounded 1 2))) bounded_specialization_equations_three_jumps)
 
 omit s in
 theorem unconditional_bound_eighth_jump : FactorialPeriodModuloFrame (ArithmeticCore.V.Vojta.jump2^[8] importedVojtaConst) :=
   combine_iterated_endomorphism_bounds uses_steps_of_subgroup_condition transcendence_of_logDeriv_holds _ _ _ (jump_iterate_step_bounded 4 5) (jump_iterate_step_bounded 5 8) (jump_iterate_property 4)
     (bounded_generic_lift_reduction _ _ (jump_iterate_step_bounded 4 5) (jump_iterate_property 4)) (lift_bound_using_integer_linear_forms _ _ (jump_iterate_step_bounded 1 4) (jump_iterate_property 1) (reduceSubspacePreservingImage 1 (by norm_num)))
-    (derive_specialisation_size_bound _ _ (jump_iterate_step_bounded 3 4) (jump_iterate_property 3) log_cotangent_bound_three_jumps) (lift_integer_combination_size_bound _ _ (jump_iterate_step_bounded 1 4) (jump_iterate_property 1))
+    (derive_specialisation_size_bound _ _ (jump_iterate_step_bounded 3 4) (jump_iterate_property 3) bounded_specialization_equations_three_jumps) (lift_integer_combination_size_bound _ _ (jump_iterate_step_bounded 1 4) (jump_iterate_property 1))
     (effective_semilinear_invariance _ _ (jump_iterate_step_bounded 1 4))
 
 theorem tower_final_bound_of_jump_bound {A : ℕ → ℕ} (h : IteratedLift 1 (ArithmeticCore.V.Vojta.jump2^[10] importedVojtaConst) A) : CosetHeightBoundAwayFromPrimes A :=
@@ -65,10 +65,10 @@ theorem tower_final_bound_of_jump_bound {A : ℕ → ℕ} (h : IteratedLift 1 (A
     (lift_integer_combination_size_bound _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1))
     (lift_bound_for_point_with_basis closed_subgroup_structure _ _ (jump_iterate_step_bounded 3 9) (jump_iterate_property 3)
       (bounded_data_of_derivation_field (derivation_field_of_no_exact_forms exact_log_form_combination_vanishes) _ _ (jump_iterate_step_bounded 1 3) (jump_iterate_property 1))
-      (lift_growth_stabilizer_bound specialisation_diff_stabilizer uses_steps_of_subgroup_condition _ _ (jump_iterate_step_bounded 2 3) (jump_iterate_property 2) (bounded_specialisation_holds _ _ (jump_iterate_step_bounded 1 2))) log_cotangent_bound_three_jumps)
+      (lift_growth_stabilizer_bound specialisation_diff_stabilizer uses_steps_of_subgroup_condition _ _ (jump_iterate_step_bounded 2 3) (jump_iterate_property 2) (bounded_specialisation_holds _ _ (jump_iterate_step_bounded 1 2))) bounded_specialization_equations_three_jumps)
     (s.towerInit _ _ (jump_iterate_step_bounded 8 9) (conjugate_bound_eighth_jump s) unconditional_bound_eighth_jump)
-    (bounded_data_of_derivation_field (derivation_field_of_no_exact_forms exact_log_form_combination_vanishes) _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1)) (jump_iterate_retraction 9 (by norm_num))
-    (valuative_chart_bound_holds _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1)) (good_bound_of_iterated_jump s 9) (exceptional_size_transfer_holds _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1))
+    (bounded_data_of_derivation_field (derivation_field_of_no_exact_forms exact_log_form_combination_vanishes) _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1)) (bounded_integral_approximation_of_jump_iterate 9 (by norm_num))
+    (valuative_chart_bound_holds _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1)) (good_bound_of_iterated_jump s 9) (specialised_coordinate_height_bound_of_quantitative_inputs _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1))
     (lift_discriminant_bound _ _ (jump_iterate_step_bounded 1 9))
 
 end ArithmeticCore.VojtaJumpTower

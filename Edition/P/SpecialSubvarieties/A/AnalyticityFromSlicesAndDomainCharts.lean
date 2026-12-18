@@ -198,10 +198,10 @@ theorem analyticity_and_normal_sums (l1 : coefficientNorm2) (hStabFinite : Siege
       congrArg (fun x => f (Matrix.of x)) (q τ hτ).2.2.symm
   refine ⟨fun f hf => hAnalyticPullback f fun w hw => hAnalytic2 (up f hf) (o.mem_nhds hw), fun ι f hf hu =>
     (hAnalyticPullback (fun τ => ∑' i, f i τ) fun w hw => ?_).differentiableOn⟩
-  obtain ⟨u, huSpec, b⟩ := hu (encoding_of_combined_input (Matrix.of (Φ w)) + 1)
+  obtain ⟨u, huSpec, b⟩ := hu (growthWeight (Matrix.of (Φ w)) + 1)
   have c1 : ContinuousOn (fun w => hcLe2 (Matrix.of (Φ w))) D :=
     (l1 g).2.2.1.comp (fun w hw => (p w hw).1.continuousAt.continuousWithinAt) fun w hw => (p w hw).2.1
-  have c2 : ContinuousAt (fun w => encoding_of_combined_input (Matrix.of (Φ w))) w :=
+  have c2 : ContinuousAt (fun w => growthWeight (Matrix.of (Φ w))) w :=
     (continuous_const.add (continuous_id.matrix_transpose.matrix_mul continuous_id).matrix_trace).continuousAt.comp
       (c1.continuousAt (o.mem_nhds hw))
   exact analytic_at_tsum_of_summable_bound (fun i => (up _ (hf i)).mono inter_subset_left)

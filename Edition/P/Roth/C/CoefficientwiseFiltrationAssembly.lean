@@ -1,7 +1,12 @@
 /- Reading edition
-Lifts filtrations to polynomial coefficients and proves weight and Frobenius lemmas. Then
-combines a Frobenius derivative-ideal statement with four further hypotheses to derive a
-lifted relation membership statement.
+Defines a private coefficientwise filtration on multivariate polynomials, proves its
+monotonicity and preservation of Witt degree bounds under WittVector.map C, and proves
+private weight, homogeneity, Frobenius evaluation, and Witt coefficient lemmas. It defines,
+but does not prove, BoundedHomogeneousDerivativeIdealLift. Assuming that statement with
+PolynomialCombinationWeightSpec, WittMinorCofactorSpec, MinimalWeightDerivativeCoeffSpec,
+and TwoSlotCoefficientWeightSpec, it proves SignedMinorEliminationSpec.
+Warning: hIndexWeightEq names two different facts, a support sum equality and later an
+inequality against minorRelationWeightBound, neither an index weight equality.
 -/
 
 module
@@ -56,10 +61,10 @@ private theorem index_weight_map_binary_witt_index {N m : ℕ} (j₁ j₂ : Fin 
   rw [Finsupp.weight_apply, Finsupp.weight_apply, Finsupp.sum_mapDomain_index (by simp) (by simp [add_smul])]
   rfl
 
-private theorem weight_at_most_mono19 {ι : Type} {dep : ι → ℕ} {γ γ' : ℝ} (h : γ ≤ γ') : weightAtMost p dep K 1 γ ≤ weightAtMost p dep K 1 γ' :=
+private theorem weight_at_most_mono {ι : Type} {dep : ι → ℕ} {γ γ' : ℝ} (h : γ ≤ γ') : weightAtMost p dep K 1 γ ≤ weightAtMost p dep K 1 γ' :=
   fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-private theorem weight_at_most_mul_le6 {ι : Type} {dep : ι → ℕ} (γ γ' : ℝ) :
+private theorem weight_at_most_mul_le {ι : Type} {dep : ι → ℕ} (γ γ' : ℝ) :
     weightAtMost p dep K 1 γ * weightAtMost p dep K 1 γ' ≤ weightAtMost p dep K 1 (γ + γ') :=
   Submodule.mul_le.2 fun _ ha _ hb => mul_mem_weightAtMost ha hb
 
@@ -109,8 +114,8 @@ def BoundedHomogeneousDerivativeIdealLift : Prop :=
       (Q : CoordPolynomial K dep) (γ : ℝ), (∀ l, 1 ≤ dep l) → ∑ l, (dep l - 1) ≤ S → Q ≠ 0 → Q ∈ exactWeight p dep K 1 γ → γ ≤ N₁ →
       ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧ wittFrobeniusSubstitution p dep K h ∈ derivativeIdeal p (2 * S) Q
 
-theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDerivativeIdealLift) (hC : PolynomialCombinationWeightSpec) (hR : WittMinorCofactorSpec) (hE : MinimalWeightDerivativeCoeffSpec) (hI : TwoSlotCoefficientWeightSpec) : SignedMinorEliminationSpec := by
-  intro p _ K _ _ _ ι _ _ N m degreeBound y hN hy hp P₀ γ hP0 hGammaAux hγ hGammaBound hNN j₁ j₂ hj
+theorem lifted_relations_of_frobenius_deriv (hBoundedDerivativeLift : BoundedHomogeneousDerivativeIdealLift) (hC : PolynomialCombinationWeightSpec) (hR : WittMinorCofactorSpec) (hE : MinimalWeightDerivativeCoeffSpec) (hI : TwoSlotCoefficientWeightSpec) : SignedMinorEliminationSpec := by
+  intro p _ K _ _ _ ι _ _ N m degreeBound y hN hy hp P₀ γ hP0 hGammaAux hγ gammaFactorSubmodule hNN j₁ j₂ hj
   have hMono : Monotone (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ).F := SevenSlotEmbedding.filtration_mono
   obtain ⟨huni, hReductionBound, hFrob, hReductionSpec⟩ := hR p K ι N m y hN hy
   choose! c hWittDeg entry_eq_ite hc0 using fun j (h : j ≠ j₁) => hReductionSpec j₁ j h
@@ -219,17 +224,17 @@ theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDeriva
   obtain ⟨hInputAux, hex⟩ := hI p K N m j₁ j₂ hj P₀
   obtain ⟨b₀, hbSpec, hbDegree, hPb⟩ := hex hP0
   set w := offPairWeight m j₁ j₂ p b₀ with hw
-  set basePoint := pairSplitCoeff m j₁ j₂ K b₀ P₀ with hxDef2
+  set basePolynomial := pairSplitCoeff m j₁ j₂ K b₀ P₀ with hxDef2
   let u : Fin 2 → WittVector p (CoordPolynomial K fun _ : ι => m + 1) := ![∑ b, c j₂ b * wittVariables p (fun _ : ι => m + 1) K (y b j₁), ξ]
   have hK1 : ∀ I₂ : WittMultiIndex fun _ : Fin 2 => m + 1, indexWeight p 1 I₂ ≤ 4 * m →
-      t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (D p K I₂ basePoint) ∈
-        hGammaBound * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ) := by
+      t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (D p K I₂ basePolynomial) ∈
+        gammaFactorSubmodule * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ) := by
     intro I₂ hI₂
     have key := hE p K (CoordPolynomial K fun _ : ι => m + 1) N m j₁ j₂ hj P₀ b₀ hbSpec hbDegree u t z (by simpa [u] using hConstCoeff)
       (by simpa [u, constantLift] using hZSecondEq) hOtherCoordSpec I₂
     rw [← hw, ← hxDef2] at key
     rw [← key]
-    refine hC p K ι N m y _ γ hGammaBound ?_ ?_ (CoordIndex fun _ : Fin N => m + 1) ((m + 1) * (N - 1)) a
+    refine hC p K ι N m y _ γ gammaFactorSubmodule ?_ ?_ (CoordIndex fun _ : Fin N => m + 1) ((m + 1) * (N - 1)) a
       (fun b j hj β => haI b j hj β) b₀
     · have h1 := diff_mem_weight_eq (ω := 1) (Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I₂) hGammaAux
       refine mem_weightAtMost_iff.2 fun a' ha' => ?_
@@ -247,14 +252,14 @@ theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDeriva
     rw [← mem_exactWeight_iff.1 hγ' a' ha']
     exact indexWeight_nonneg (fun _ => zero_le_one) a'
   have hw0 : (0 : ℝ) ≤ (w : ℝ) * p / (p : ℝ) ^ (m + 1) := by positivity
-  obtain ⟨κ, hKappa, hκ⟩ := hKappa19 (2 * m) degreeBound
+  obtain ⟨κ, hKappa, hκ⟩ := hBoundedDerivativeLift (2 * m) degreeBound
   have hPowLe : (degreeBound + 1) ^ 2 ^ (2 * m) ≤ (2 * degreeBound + 2) ^ 4 ^ m := by
     rw [pow_mul, show (2 : ℕ) ^ 2 = 4 by norm_num]
     exact Nat.pow_le_pow_left (by omega) _
   have hkp : κ < p := by unfold importedKappa2 at hp; omega
-  obtain ⟨h₀, δ₀, hh₀, hHeight, hδ₀, hFrob2⟩ := hκ p hkp K (Fin 2) (fun _ => m + 1) basePoint _
+  obtain ⟨h₀, δ₀, hh₀, hH0Homogeneous, hδ₀, hFrobMemDerivativeIdeal⟩ := hκ p hkp K (Fin 2) (fun _ => m + 1) basePolynomial _
     (fun _ => Nat.le_add_left 1 m) (by simp) hPb hγ' (by linarith)
-  have hgr := mem_span_derivative_products hγ' (homogeneous_lift_exactWeight (fun _ => Nat.le_add_left 1 m) hHeight) hFrob2
+  have hgr := mem_span_derivative_products hγ' (homogeneous_lift_exactWeight (fun _ => Nat.le_add_left 1 m) hH0Homogeneous) hFrobMemDerivativeIdeal
   have hu : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N : ℕ) : ℤ) m (u l) := by
     intro l
     fin_cases l
@@ -264,22 +269,22 @@ theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDeriva
     · show WittAuxiliary.HasWittDegreeBound _ ((N : ℕ) : ℤ) m ξ
       exact hFirstReductionBound.mono hMono (show ((N - 1 : ℕ) : ℤ) ≤ ((N : ℕ) : ℤ) by omega)
   have hMulMem : t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1) K h₀) ∈
-      hGammaBound * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ + (N : ℝ) * δ₀) := by
+      gammaFactorSubmodule * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ + (N : ℝ) * δ₀) := by
     have hsub : Submodule.span K {x | ∃ I : WittMultiIndex fun _ : Fin 2 => m + 1, indexWeight p 1 I ≤ 2 * ((2 * m : ℕ) : ℝ) ∧
-        ∃ A ∈ weightAtMost p (fun _ : Fin 2 => m + 1) K 1 δ₀, x = D p K I basePoint * A} ≤
+        ∃ A ∈ weightAtMost p (fun _ : Fin 2 => m + 1) K 1 δ₀, x = D p K I basePolynomial * A} ≤
         Submodule.comap ((LinearMap.mulLeft K (t ^ ((m + 1) * w))).comp (ev K (fun _ : Fin 2 => m + 1) u).toLinearMap)
-          (hGammaBound * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ + (N : ℝ) * δ₀)) := by
+          (gammaFactorSubmodule * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ + (N : ℝ) * δ₀)) := by
       refine Submodule.span_le.2 ?_
       rintro _ ⟨I₂, hI₂, A, hA, rfl⟩
-      show t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (D p K I₂ basePoint * A) ∈
-        hGammaBound * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ + (N : ℝ) * δ₀)
+      show t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (D p K I₂ basePolynomial * A) ∈
+        gammaFactorSubmodule * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ + (N : ℝ) * δ₀)
       rw [map_mul, ← mul_assoc]
       have h1 := hK1 I₂ (by push_cast at hI₂ ⊢; linarith)
       have h2 : ev K (fun _ : Fin 2 => m + 1) u A ∈ weightAtMost p (fun _ : ι => m + 1) K 1 ((N : ℕ) * (δ₀ : ℝ)) :=
-        SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hu hA
+        SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hu hA
       have h3 := Submodule.mul_mem_mul h1 h2
       rw [mul_assoc] at h3
-      exact (Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (weight_at_most_mul_le6 _ _ hb)) h3
+      exact (Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (weight_at_most_mul_le _ _ hb)) h3
     exact hsub hgr
   have hFrobEvalEq : ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1) K h₀) =
       aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁)] h₀ := by
@@ -296,12 +301,12 @@ theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDeriva
   have hRemainderLt := Nat.mod_lt ((m + 1) * w + p ^ m - 1) hP
   set E := ((m + 1) * w + p ^ m - 1) / p ^ m with hDiff2
   have hwUpper : w ≤ degreeBound * p ^ m := by
-    have hPowPos8 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos hpRealPos m
+    have hPowPos : (0 : ℝ) < (p : ℝ) ^ m := pow_pos hpRealPos m
     have e : (w : ℝ) * p / (p : ℝ) ^ (m + 1) = w / (p : ℝ) ^ m := by
       rw [pow_succ]
       field_simp
     have h1 : (w : ℝ) / (p : ℝ) ^ m ≤ degreeBound := by linarith
-    rw [div_le_iff₀ hPowPos8] at h1
+    rw [div_le_iff₀ hPowPos] at h1
     exact_mod_cast h1
   have hScaledWUpper : (m + 1) * w ≤ (m + 1) * (degreeBound * p ^ m) := Nat.mul_le_mul_left _ hwUpper
   have hExpBounds : (m + 1) * w ≤ p ^ m * E ∧ p ^ m * E - (m + 1) * w < p ^ m ∧ E ≤ (m + 1) * degreeBound := by
@@ -336,7 +341,7 @@ theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDeriva
       rw [e, aeval_X_left_apply]
     refine mul_ne_zero (pow_ne_zero _ (X_ne_zero _)) fun h0 => hh₀ ?_
     rw [← hinv, h0, map_zero]
-  · refine (isHomogeneous_X_pow (0 : Fin 2) E).mul (is_homogeneous_aeval_of_degree_one hHeight _ fun i => ?_)
+  · refine (isHomogeneous_X_pow (0 : Fin 2) E).mul (is_homogeneous_aeval_of_degree_one hH0Homogeneous _ fun i => ?_)
     fin_cases i
     · simpa using (isHomogeneous_X K (1 : Fin 2)).neg
     · simpa using isHomogeneous_X K (0 : Fin 2)
@@ -367,13 +372,13 @@ theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDeriva
       exact pow_mem_weight_le h1 _
     have hIndexWeightEq : (((m + 1) * (N - 1) : ℕ) : ℝ) * γ + (N : ℝ) * δ₀ +
         (r : ℝ) * (((N - 1 : ℕ) : ℝ) * p / (p : ℝ) ^ (m + 1)) ≤ (minorRelationWeightBound N m degreeBound : ℝ) := by
-      have hPowPos8 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos hpRealPos m
+      have hPowPos : (0 : ℝ) < (p : ℝ) ^ m := pow_pos hpRealPos m
       have hScaledWeightLe : (r : ℝ) * (((N - 1 : ℕ) : ℝ) * p / (p : ℝ) ^ (m + 1)) ≤ ((N - 1 : ℕ) : ℝ) := by
         have e : (r : ℝ) * (((N - 1 : ℕ) : ℝ) * p / (p : ℝ) ^ (m + 1)) = ((N - 1 : ℕ) : ℝ) * (r / (p : ℝ) ^ m) := by
           rw [pow_succ]
           field_simp
         have h5 : (r : ℝ) / (p : ℝ) ^ m ≤ 1 := by
-          rw [div_le_one hPowPos8]
+          rw [div_le_one hPowPos]
           exact_mod_cast hEBoundAux.le
         rw [e]
         exact mul_le_of_le_one_right (by positivity) h5
@@ -397,13 +402,13 @@ theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDeriva
         exact_mod_cast this
       have hScaledGammaBound : (((m + 1) * (N - 1) : ℕ) : ℝ) * γ ≤ (((m + 1) * (N - 1) : ℕ) : ℝ) * degreeBound :=
         mul_le_mul_of_nonneg_left hγ (by positivity)
-      have hInvNonneg : (N : ℝ) * δ₀ ≤ N * importedKappa2 m degreeBound := mul_le_mul_of_nonneg_left hDeltaLe (by positivity)
+      have hNDeltaLeNKappa : (N : ℝ) * δ₀ ≤ N * importedKappa2 m degreeBound := mul_le_mul_of_nonneg_left hDeltaLe (by positivity)
       push_cast at hCastSumLe hScaledGammaBound ⊢
       linarith
-    have hle : hGammaBound * (weightAtMost p (fun _ : ι => m + 1) K 1 ((((m + 1) * (N - 1) : ℕ) : ℝ) * γ + (N : ℝ) * δ₀) *
+    have hle : gammaFactorSubmodule * (weightAtMost p (fun _ : ι => m + 1) K 1 ((((m + 1) * (N - 1) : ℕ) : ℝ) * γ + (N : ℝ) * δ₀) *
         weightAtMost p (fun _ : ι => m + 1) K 1 ((r : ℝ) * (((N - 1 : ℕ) : ℝ) * p / (p : ℝ) ^ (m + 1)))) ≤
-        hGammaBound * weightAtMost p (fun _ : ι => m + 1) K 1 (minorRelationWeightBound N m degreeBound : ℝ) :=
-      Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (((weight_at_most_mul_le6 _ _).trans (weight_at_most_mono19 hIndexWeightEq)) hb)
+        gammaFactorSubmodule * weightAtMost p (fun _ : ι => m + 1) K 1 (minorRelationWeightBound N m degreeBound : ℝ) :=
+      Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (((weight_at_most_mul_le _ _).trans (weight_at_most_mono hIndexWeightEq)) hb)
     have h4 := Submodule.mul_mem_mul hMulMem hTPow
     rw [mul_assoc] at h4
     rw [show t ^ r * (t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1) K h₀)) =

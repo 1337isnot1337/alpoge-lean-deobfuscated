@@ -37,8 +37,8 @@ import P.GeometricBounds.N.NonvanishingFromCountingPrerequisites
 
 namespace ArithmeticCore.MilnorWood2.ChartCover2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
-  importedHeightGapProof := mv_polynomial_stability_ball
+theorem analytic_chart_steps : AnalyticChartSteps where
+  localVariation := mv_polynomial_stability_ball
   initialBound4 := exterior_circle_growth_bound
   initialAux2 := punctured_disc_cover_by_power_maps
   stepInput4 := nonvanishing_from_counting

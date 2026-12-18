@@ -1,6 +1,6 @@
 /- Reading edition
-Proves monotonicity and composition properties of pole-bounded spaces, shows powers of a
-parameter rescale the pole bound, and establishes finite dimensionality.
+The pole space of order m for ψ is finite dimensional. Each transcendental φ in it
+satisfies [K : k(φ)] ≤ m [K : k(ψ)], with equality for φ = ψᵐ when m is positive.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

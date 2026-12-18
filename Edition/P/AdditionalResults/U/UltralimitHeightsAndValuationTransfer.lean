@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 ENNReal
+open MvPolynomial IntermediateField Filter ArithmeticBackground ENNReal
 noncomputable section
 
 structure InfiniteDepthScaling : Type 1 where
@@ -266,7 +266,7 @@ theorem transfer {ι' B : Type} [Fintype ι'] [Fintype B] (a : ι → σ.Q) (b :
   have hDivMono : ∀ (O : NontrivialValuationSubring) {N N' : ℕ} {s t}, N ∣ N' → O.v N * s ≤ t → O.v N' * s ≤ t := fun O N _ s t ⟨k, e⟩ l => by
     rw [e, Nat.cast_mul, map_mul, mul_right_comm]
     exact (mul_le_of_le_one_right' ((O.1.valuation_le_one_iff _).2 (natCast_mem _ k))).trans l
-  have m768693 : ∀ {N N' : ℕ} {s t : ℝ}, N ≤ N' → 0 ≤ t → s ≤ N * t → s ≤ N' * t := fun d p l =>
+  have hMulMono : ∀ {N N' : ℕ} {s t : ℝ}, N ≤ N' → 0 ≤ t → s ≤ N * t → s ≤ N' * t := fun d p l =>
     l.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 d) p)
   have nn : ∀ (v : NumberField.InfinitePlace Qbar) c (y : ι' → Qbar), 0 ≤ v c * ⨆ j, v (y j) := fun v c y =>
     mul_nonneg (apply_nonneg _ _) (Real.iSup_nonneg fun _ => apply_nonneg _ _)
@@ -274,12 +274,12 @@ theorem transfer {ι' B : Type} [Fintype ι'] [Fintype B] (a : ι → σ.Q) (b :
     fun O hO => (h O hO).imp fun β l => (exists_option_eq_sup_valuation O b).imp fun o e j => (valuation_le_sup_valuation O a j).trans (by rwa [map_mul, ← e])
   obtain ⟨N, hN, h1⟩ := σ.exists_uniform_bound_of_sections (fun N i (v : NumberField.InfinitePlace Qbar) => ∃ β,
       ⨆ j, v (σ.rep (a j) i) ≤ N * (v (σ.rep (x β) i) * ⨆ j, v (σ.rep (b j) i)))
-    (fun N N' i v d p => Exists.imp fun β => m768693 (Nat.le_of_dvd p d) (nn _ _ _)) fun v => by
+    (fun N N' i v d p => Exists.imp fun β => hMulMono (Nat.le_of_dvd p d) (nn _ _ _)) fun v => by
       obtain ⟨O, hO, e⟩ := σ.exists_val_subring_of_infinite_places v
       obtain ⟨β, o, l⟩ := h' O hO
       refine (σ.exists_uniform_bound_fintype (fun N i j => v i (σ.rep (a j) i) ≤ N * v i (σ.rep (x β * o.elim 0 b) i))
-        (fun N N' i v d p => m768693 (Nat.le_of_dvd p d) (apply_nonneg _ _)) fun j => ((e _ _).1 (l j)).elim fun N q =>
-          ⟨N + 1, N.succ_pos, q.mono fun i => m768693 N.le_succ (apply_nonneg _ _)⟩).imp fun N => And.imp_right fun q => ?_
+        (fun N N' i v d p => hMulMono (Nat.le_of_dvd p d) (apply_nonneg _ _)) fun j => ((e _ _).1 (l j)).elim fun N q =>
+          ⟨N + 1, N.succ_pos, q.mono fun i => hMulMono N.le_succ (apply_nonneg _ _)⟩).imp fun N => And.imp_right fun q => ?_
       filter_upwards [q, σ.represents_real_smul (x β) (o.elim 0 b), σ.zero_represents_zero] with i q e1 e0
       refine ⟨β, Real.iSup_le (fun j => (q j).trans (mul_le_mul_of_nonneg_left ?_ N.cast_nonneg))
         (mul_nonneg N.cast_nonneg (nn _ _ _))⟩
@@ -302,7 +302,7 @@ theorem transfer {ι' B : Type} [Fintype ι'] [Fintype B] (a : ι → σ.Q) (b :
       · simp [e0]
       · exact mul_le_mul_right (valuation_le_sup_valuation _ (fun j => σ.rep (b j) i) j) _
   exact ⟨N * N', mul_pos hN hN', (h1.and h2).mono fun i q => ⟨fun v => (q.1 v).imp fun β =>
-    m768693 (Nat.le_mul_of_pos_right N hN') (nn _ _ _), fun O => (q.2 O).imp fun β => hDivMono O (dvd_mul_left N' N)⟩⟩
+    hMulMono (Nat.le_mul_of_pos_right N hN') (nn _ _ _), fun O => (q.2 O).imp fun β => hDivMono O (dvd_mul_left N' N)⟩⟩
 theorem eventually_height_le_of_valuations {ι' : Type} [Fintype ι'] (a : ι → σ.Q) (b : ι' → σ.Q) (ha : a ≠ 0) (p q : ℕ) {g : σ.Q} (hg : g ≠ 0)
     (h : ∀ O : ValuationSubring σ.Q, Over Qbar O → O.valuation g * maxValuation2 O a ^ p ≤ maxValuation2 O b ^ q) :
     ∃ C : ℝ, ∀ᶠ i in σ.U, p * algebraicTupleLogHeight (fun j => σ.rep (a j) i) ≤ q * algebraicTupleLogHeight (fun j => σ.rep (b j) i) + C := by

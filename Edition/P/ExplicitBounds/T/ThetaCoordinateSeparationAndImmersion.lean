@@ -1,7 +1,8 @@
 /- Reading edition
 Proves nonvanishing of even-level theta coordinates and uses translated theta products to
 show that level-two coordinates separate lattice classes and detect nonzero tangent
-directions.
+directions. Warning: `hApplied9`, `hEval66`, `hDerivInner2`, `hDerivProd4` and
+`hSumEq59` each name two different facts in different proofs.
 -/
 
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
@@ -37,18 +38,18 @@ theorem dense_theta_translate_ne_zero (h : IsPeriodMatrix Ω) (a : RealCoordinat
 
 theorem IsPeriodMatrix.theta_coordinates_ne_zero (h : IsPeriodMatrix Ω) (hm : Even m) (h0 : m ≠ 0)
     (a : RealCoordinatePair n) : thetaCoordinates m Ω a ≠ 0 := by
-  intro hArg
+  intro hCoordsZero
   set y := (m / 2 : ℝ) • a with hy
-  obtain ⟨u, u1, hDecomp53⟩ :=
+  obtain ⟨u, u1, hSecondNe⟩ :=
     ((dense_theta_translate_ne_zero h y).inter_of_isOpen_left (dense_theta_translate_ne_zero h (-y))
     (isOpen_theta_translate_ne_zero h y)).nonempty
   obtain ⟨e, he⟩ := balanced_theta_product_expansion h hm h0 (a := u) (b := u) (c := -u) (d := -u) (by
     abel)
   have := he a
-  rw [hArg, ← hy] at this
+  rw [hCoordsZero, ← hy] at this
   have hPhaseNe : theta7 Ω (y + -u) ≠ 0 := by
     rw [← theta_neg2, show -(y + -u) = -y + u by abel]
-    exact hDecomp53
+    exact hSecondNe
   simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero] at this
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero u1 u1) hPhaseNe) hPhaseNe this.symm
 
@@ -180,7 +181,7 @@ theorem IsPeriodMatrix.lattice_congruent_of_theta_two_smul (h : IsPeriodMatrix �
   let X : RealCoordinatePair n → ℂ := fun x => χ x
   have hXNe : ∀ x, X x ≠ 0 := fun x => (χ x).ne_zero
   have hXAdd : ∀ x y, X (x + y) = X x * X y := fun x y => by simp only [X, hχ, Units.val_mul]
-  have hXEq2 : ∀ x ∈ S, X x = F x / G x / C := fun x hx => by
+  have hXEqOnS : ∀ x ∈ S, X x = F x / G x / C := fun x hx => by
     rw [← hr x hx, hC x hx]
     simp [X]
   have hXZero : X 0 = 1 := by
@@ -201,7 +202,7 @@ theorem IsPeriodMatrix.lattice_congruent_of_theta_two_smul (h : IsPeriodMatrix �
     have : ∀ᶠ z in 𝓝 (P w), P.symm z ∈ S :=
       P.symm.continuous.continuousAt.eventually (ho.mem_nhds (by simpa using hw))
     filter_upwards [this] with z hz
-    rw [hXEq2 _ hz, hF, hG, hfEq, eg, mul_div_mul_left _ _ (exp_pi_i_ne_zero2 _), ← hP,
+    rw [hXEqOnS _ hz, hF, hG, hfEq, eg, mul_div_mul_left _ _ (exp_pi_i_ne_zero2 _), ← hP,
       P.apply_symm_apply,
       div_eq_mul_inv, div_eq_mul_inv]
   have D2 : Differentiable ℂ fun z => X (P.symm z) := by
@@ -223,11 +224,11 @@ theorem IsPeriodMatrix.lattice_congruent_of_theta_two_smul (h : IsPeriodMatrix �
   have hXEq : ∀ l,
     X (integerToRealPair l) = expPiI ((2 * symplecticPairing3 (a - a') (integerToRealPair l) : ℝ) : ℂ) := by
     intro l
-    obtain ⟨u, u1, hDecomp53⟩ := (hd.inter_of_isOpen_left
+    obtain ⟨u, u1, hSecondNe⟩ := (hd.inter_of_isOpen_left
       (hd.preimage (Homeomorph.addRight (integerToRealPair l)).isOpenMap) ho).nonempty
-    have e1 := hXEq2 _ hDecomp53
+    have e1 := hXEqOnS _ hSecondNe
     simp only [Homeomorph.coe_addRight] at e1
-    rw [hXAdd, hXEq2 _ u1, hF, hG, translated_theta_add_lattice h, translated_theta_add_lattice h,
+    rw [hXAdd, hXEqOnS _ u1, hF, hG, translated_theta_add_lattice h, translated_theta_add_lattice h,
       ← hF, ← hG] at e1
     have e2 : expPiI ((2 * symplecticPairing3 a (integerToRealPair l) : ℝ) : ℂ) =
         expPiI ((2 * symplecticPairing3 (a - a') (integerToRealPair l) : ℝ) : ℂ) * expPiI
@@ -380,7 +381,7 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
   have hAnalytic := analyticOnNhd_theta_series h
   have hDiff : Differentiable ℂ (thetaSeries3 Ω) := differentiableOn_univ.1 hAnalytic.differentiableOn
-  have hDiffTwo : Differentiable ℂ (holomorphicThetaCoordinates 2 Ω) := differentiableOn_univ.1
+  have hDiffCoords : Differentiable ℂ (holomorphicThetaCoordinates 2 Ω) := differentiableOn_univ.1
     (analytic_theta_coordinates (E := n → ℂ) isOpen_univ (Ω := fun _ => Ω) (z := fun z =>
       z)
       (fun _ _ => differentiableOn_const _) differentiableOn_id (fun _ _ => h) 2).differentiableOn
@@ -401,7 +402,7 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
     have l1 := (((hasDerivAt_affine_line_zero hDiff z (x - z) t).fun_mul (hasDerivAt_affine_line_zero hDiff z
       (y - z) t)).fun_mul
       (hasDerivAt_affine_line_zero hDiff z (u - z) t)).fun_mul (hasDerivAt_affine_line_zero hDiff z (w - z) t)
-    have hEval66 := hasDerivAt_affine_line_zero hDiffTwo z 0 t
+    have hEval66 := hasDerivAt_affine_line_zero hDiffCoords z 0 t
     simp only [add_zero, k] at hEval66
     have hDerivInner2 := HasDerivAt.fun_sum (u := Finset.univ)
       fun i _ => (hasDerivAt_pi.1 hEval66 i).const_mul (e i)
@@ -454,7 +455,7 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
   have hNPeriod : ∀ l, N (periodMap Ω (integerToRealPair l)) = Real.pi * I *
     (-2 * (complexifyVector (integerToRealPair l).1 ⬝ᵥ t)) := by
     intro l
-    obtain ⟨κ, hKappaMem, hκ⟩ := theta_series_period_shift h l
+    obtain ⟨κ, hKappaNe, hκ⟩ := theta_series_period_shift h l
     have l1 := hasDerivAt_affine_line_zero hDiff w (periodMap Ω (integerToRealPair l)) t
     have hEval66 := hasDerivAt_affine_line_zero hDiff w 0 t
     simp only [add_zero] at hEval66
@@ -472,7 +473,7 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
     have hw' : thetaSeries3 Ω w ≠ 0 := hw
     have hThetaShiftNe : thetaSeries3 Ω (w + periodMap Ω (integerToRealPair l)) ≠ 0 := by
       rw [hκ]
-      exact mul_ne_zero (mul_ne_zero hKappaMem (exp_pi_i_ne_zero2 _)) hw'
+      exact mul_ne_zero (mul_ne_zero hKappaNe (exp_pi_i_ne_zero2 _)) hw'
     have e1 := hNEq _ hThetaShiftNe
     rw [map_add, hNEq _ hw', hκ] at e1
     simp only [D, hSumEq59, expPiI] at e1

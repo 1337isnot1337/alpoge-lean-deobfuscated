@@ -11,7 +11,7 @@ import P.PureShimura.A.ArithmeticAutomorphismsOfDomain
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix Complex NumberField Module Polynomial PureShimura2.L PureShimura2.E.Estimates31 PureShimura2.Z.Lattice5
 open W (isIrreducibleDatum boundedIntegralGeneratorData)
 variable {D : Datum2}
@@ -31,7 +31,7 @@ theorem eigenvalue_real_of_self_adjoint_posDef {Q T : SquareMatrix D.n ℝ} (h :
     det_one, one_mul, det_diagonal, Finset.prod_eq_zero_iff] at z
   obtain ⟨i, -, a⟩ := z
   exact ⟨_, sub_eq_zero.1 a⟩
-theorem exists_totally_real_commutant_field (s : isIrreducibleDatum D) (b : ContainsSpecialLinear2 D) : ∃ (K : Type) (_ : Field K) (_ : NumberField K) (_ : IsTotallyReal K) (ρ : K →+* SquareMatrix D.n ℚ),
+theorem exists_totally_real_commutant_field (s : isIrreducibleDatum D) (b : HasNonscalarAdjointCommutant D) : ∃ (K : Type) (_ : Field K) (_ : NumberField K) (_ : IsTotallyReal K) (ρ : K →+* SquareMatrix D.n ℚ),
     1 < finrank ℚ K ∧ ∀ ω, ω ∈ boundedIntegralGeneratorData D ↔ ∃ x, ρ x = ω := by
   have : Nonempty (Fin D.n) := (Function.ne_iff.1 s.1).nonempty
   have f : IsField (adCentralizer D.L ℚ) := ⟨exists_pair_ne _, fun x y => Subtype.ext (adCentralizer_mul_comm D.mem x.2 y.2), fun {a} h =>
@@ -66,4 +66,4 @@ theorem exists_mem_congruenceSubgroup_of_inverse {B A' : SquareMatrix D.n ℤ} (
   · simp only [add_sub_cancel_left]
     exact Dvd.intro _ rfl
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

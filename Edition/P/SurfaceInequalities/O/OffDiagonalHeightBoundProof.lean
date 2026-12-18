@@ -25,7 +25,7 @@ theorem offdiag_height_bound_of_box_estimates : ThresholdDefinabilityStep := by
   have sub (f g) (hf : IsLogRatioDefinable A f) (hg : IsLogRatioDefinable A g) : IsLogRatioDefinable A fun τ => f τ - g τ := by
     simpa [sub_eq_add_neg] using tr.add _ _ hf (tr.neg _ hg)
   have mul (f) (c : ℝ) (n : ℤ) (h : c = n) (hf : IsLogRatioDefinable A f) : IsLogRatioDefinable A fun τ => c * f τ := h ▸ tr.int f n hf
-  have h2 (n) : IsLogRatioDefinable A fun τ => exists_prime_valuation_of_not_integral τ.v (z.map τ.φ).b (z.map τ.φ).u n :=
+  have h2 (n) : IsLogRatioDefinable A fun τ => logSupDividedDifferenceDet τ.v (z.map τ.φ).b (z.map τ.φ).u n :=
     tr.log _ (hMon.sup _ _ fun q => hMon.sup _ _ fun σ => hMon.atom _ (al.det _ _ fun i j => al.div _ _
       (al.sub _ _ (al.atom _ (hRhoInv _ _)) (al.atom _ (hRhoInv _ _))) (al.sub _ _ (al.atom _ (m1 _)) (al.atom _ (m1 _)))))
   have h3 (ν) : IsLogRatioDefinable A fun τ => (z.map τ.φ).localBranchBound τ.v ν := by

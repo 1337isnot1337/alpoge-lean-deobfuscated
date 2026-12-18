@@ -527,12 +527,12 @@ end GrowthFunctions
 theorem basis_table_det_ne_zero {k K : Type} [Field k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K) :
     (Matrix.of fun l l' => 𝓑.table l l' 0).det ≠ 0 := by
   intro h
-  apply ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.traceDet_ne_zero 𝓑
-  have he : ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.traceMatrix2 𝓑 =
+  apply ArithmeticCore.HankelDeterminantsAndCurves.BivariateAnnihilatorDegreeBound.traceDet_ne_zero 𝓑
+  have he : ArithmeticCore.HankelDeterminantsAndCurves.BivariateAnnihilatorDegreeBound.traceMatrix2 𝓑 =
       ((𝓑.m + 1 : ℕ) : k[X]) • Matrix.of fun l l' => 𝓑.table l l' 0 := by
     ext l l'
-    simp [ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.traceMatrix2]
-  rw [ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.traceDet, he, Matrix.det_smul, h, mul_zero]
+    simp [ArithmeticCore.HankelDeterminantsAndCurves.BivariateAnnihilatorDegreeBound.traceMatrix2]
+  rw [ArithmeticCore.HankelDeterminantsAndCurves.BivariateAnnihilatorDegreeBound.traceDet, he, Matrix.det_smul, h, mul_zero]
 
 end LargeHeightPlaceCountAssembly
 

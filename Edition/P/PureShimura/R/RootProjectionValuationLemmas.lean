@@ -9,11 +9,11 @@ import P.PureShimura.R.RationalSubspaceRealSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.Instances3
+namespace PureShimura2.PadicLevelBounds.Instances3
 open Matrix NumberField
 open L (harm ad_mul_vec_antisymm killing_eq_trace_ad_mul ad_transpose_killing killing_matrix_transpose ad_neg)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 section
 variable {n m : ℕ} {L : LieLattice2 n} {L₁ : LieLattice2 m} {K K' : Type} [Field K] [Field K'] {v : Val K} {r s : ℝ} {ι κ μ : Type}
@@ -187,14 +187,14 @@ theorem bounded_map_of_scaled_integral (main_statement_of_inputs4 : BoundedSplit
   rw [inv_eq_one_div, le_div_iff₀ (w.ν.pos (Nat.cast_ne_zero.2 p.ne')), ← map_mul]
   convert this using 2
   simp; ring
-theorem comp_mem_degreeBlock_of_ringEquiv {n : ℕ} {U : ShiftedBaseIndex n} {a : Vec2 n ℂ} (h : a ∈ degreeBlock U) : σ ∘ a ∈ degreeBlock U :=
+theorem comp_mem_degreeBlock_of_ringEquiv {n : ℕ} {U : RationalSubspace n} {a : Vec2 n ℂ} (h : a ∈ degreeBlock U) : σ ∘ a ∈ degreeBlock U :=
   L.mem_rationalSpan_iff_forall_functional.2 fun φ => L.mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ σ.toAddMonoidHom.toRatLinearMap)
 theorem embeddingPair_of_reduction {D D₁ : Datum2} {F : ComplexSubfield} {ε : SquareMatrix D.n ℂ} {q : ℕ} (b : GaloisTransferData D D₁ F ε q) (z : ε ∈ lieCenter D.L ℂ) : IsLieEmbedding D.L D₁.L b.J b.J' ε :=
   ⟨b.conj_mul_eq2.1, b.conj_mul_eq2.2.1, b.conj_mul_eq2.2.2.1, b.conj_mul_eq2.2.2.2.2.1, z, b.conj_mul_eq2.2.2.2.2.2.2⟩
-theorem compl_proj_map_eq_self {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {δ : SquareMatrix D.n ℚ} {R : RootDecomposition D.L (degreeBlock 𝔱)} {F : ComplexSubfield} {q : ℕ} (r : firstRadius x δ R F q) :
+theorem compl_proj_map_eq_self {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ} {R : RootDecomposition D.L (degreeBlock 𝔱)} {F : ComplexSubfield} {q : ℕ} (r : firstRadius x δ R F q) :
     (1 - ∑ k, R.π k).map σ = 1 - ∑ k, R.π k := by
   have : (1 - ∑ k, R.π k) * (1 - ∑ k, R.π k).map σ = (1 - ∑ k, R.π k).map σ := ext_of_mulVec2 fun y => by
     rw [show y = σ ∘ σ.symm ∘ y from funext fun k => by simp, ← mulVec_mulVec, ← comp_mulVec_eq_map_mulVec, compl_proj_fixes_torus R (comp_mem_degreeBlock_of_ringEquiv σ (compl_proj_mulVec_mem_torus R _))]
   rw [← this, map_sub4, map_one10, left_auxiliary_condition_proof, mul_sub, mul_one, Finset.mul_sum, sub_eq_self]
   exact Finset.sum_eq_zero fun k _ => let ⟨j, e⟩ := (r.pr k).2.2.2.2.2 σ; by rw [e, compl_proj_mul_proj_eq_zero]
-end PureShimura2.hEAux7.Instances3
+end PureShimura2.PadicLevelBounds.Instances3

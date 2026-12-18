@@ -17,7 +17,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.W
 theorem remez_constant_witness (e : ℕ) : PureShimuraBounds2.Schedule.rowSchedule (fun h : remezPolynomialBound => h e) (e * remezConstant) := fun p S C => mv_remez_bound e p S C p.totalDegree le_rfl
-theorem remez_constant_le_A1 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e : ℕ} (_ : e ≤ level10) : ∃ c : ℝ, |c| ≤ PureShimuraBounds2.A 1 level10 ∧ PureShimuraBounds2.Schedule.rowSchedule (fun h : remezPolynomialBound => h e) c := ⟨_, by
+theorem remez_constant_le_A1 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e : ℕ} (_ : e ≤ level10) : ∃ c : ℝ, |c| ≤ PureShimuraBounds2.A 1 level10 ∧ PureShimuraBounds2.Schedule.rowSchedule (fun h : remezPolynomialBound => h e) c := ⟨_, by
   have : 0 ≤ remezConstant ∧ remezConstant ≤ (12 : ℕ) := by
     rw [remezConstant]; exact ⟨by positivity, by push_cast; linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < 12 by norm_num)]⟩
   rw [abs_of_nonneg (mul_nonneg e.cast_nonneg this.1)]
@@ -97,14 +97,14 @@ theorem relation_constant_witness (e : ℕ) : PureShimuraBounds2.Schedule.rowSch
   have hCastLePow : ∀ x : ℕ, x ≤ (δ + 1) * (k + 2) → (x : ℝ) ≤ (Δ + k + Fintype.card κ + B + 2) ^ (E + 3) := fun x hx =>
     le_trans (by exact_mod_cast hx.trans d2) (pow_le_pow_left₀ (a := (Δ + k + 2 : ℝ)) (by positivity) (by linarith) _)
   generalize (Δ + k + Fintype.card κ + B + 2 : ℝ) ^ (E + 3) = W at hBaseLePow hCastLePow ⊢
-  obtain ⟨r1, r2⟩ := discriminant_estimates_le_bound W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
+  obtain ⟨r1, r2⟩ := poly_bounds_le_pow W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
     (by positivity) hB (by positivity) (by positivity) (by exact_mod_cast n0) hKNonneg
     (by rw [Nat.cast_pow]; exact pow_le_pow_left₀ (by positivity) (hCastLePow _ d3) _) (hCastLePow _ (by omega)) (hCastLePow _ (by omega))
     (by linarith) (by linarith) (by
       rw [sq]
       exact mul_le_mul (by linarith) (by exact_mod_cast hCastLePow (2 * (δ + 1)) (by nlinarith)) (by positivity) (by linarith))
   exact ⟨d, hWidthBound2, CramerKernelSpan.mono hCostLeHeight r1, boundedIntegral_mono hDerivSixZero r2⟩
-theorem lattice_kernel_generators_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e : ℕ} (_ : e ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 5 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : BoundedSeminormKernelGenerators => h e) c := ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, relation_constant_witness e⟩
+theorem lattice_kernel_generators_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e : ℕ} (_ : e ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 5 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : BoundedSeminormKernelGenerators => h e) c := ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, relation_constant_witness e⟩
 end PureShimura2.W.Closure4
 namespace PureShimura2.W.AlgebraicTransitivity
 open MvPolynomial Matrix Pointwise
@@ -113,7 +113,7 @@ theorem alg_transitivity_constant (e : ℕ) : PureShimuraBounds2.Schedule.rowSch
   classical
   intro κ t x Q f hx hf
   obtain ⟨l, s, a0, a1, a2, a3, hSpec⟩ := exists_common_denominator22 x (fun i => (theta_eq_iff t Q _).1 (hx i)) Finset.univ
-  obtain ⟨l', s', hProd, hScaledLe, hCapacityLe, hIndexCardLe, hCostLe⟩ := exists_power_series_correction ((theta_eq_iff x Q f).1 hf)
+  obtain ⟨l', s', hProd, hScaledLe, hCapacityLe, hIndexCardLe, hCostLe⟩ := exists_multiplier_finset_of_algebraicOverModule ((theta_eq_iff x Q f).1 hf)
   rw [Finset.card_univ, Fintype.card_fin] at a1 a2 hSpec
   have h1 : toFamily2 l * V x * Submodule.span AlgNumbers (s : Set ℂ) ≤ (V t ^ Q) ^ e * Submodule.span AlgNumbers (s : Set ℂ) := by
     rw [← Submodule.le_div_iff_mul_le, toFamily2, V, Submodule.span_mul_span, Submodule.span_le]
@@ -140,12 +140,12 @@ theorem alg_transitivity_constant (e : ℕ) : PureShimuraBounds2.Schedule.rowSch
   refine scale2 (one_mem5 t) ?_ hGm
   calc _ ≤ (Q + 2) * ((Q + 2) ^ e * ((Q + 2) * ((Q + 2) ^ (e + 1) * (Q + 2) ^ (e + 1)))) := by gcongr <;> omega
     _ = _ := by ring
-theorem alg_transitivity_constant_le_A3 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e : ℕ} (_ : e ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 3 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : algebraicTransitivity => h e) c := ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, alg_transitivity_constant e⟩
+theorem alg_transitivity_constant_le_A3 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e : ℕ} (_ : e ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 3 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : algebraicTransitivity => h e) c := ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, alg_transitivity_constant e⟩
 end PureShimura2.W.AlgebraicTransitivity
 namespace PureShimura2.W.Dehomogenization
 open MvPolynomial MeasureTheory liftData7
 open Siegel2.F (AlgNumbers)
-theorem monic_height_constant_of_remez (aut : Siegel2.F.domainAutomorphismProperties) (tb : zeroTubeVolumeBound) (e : ℕ) {c : ℝ} (hc : PureShimuraBounds2.Schedule.rowSchedule (fun h : remezPolynomialBound => h e) c) : PureShimuraBounds2.Schedule.rowSchedule (fun h : hPowDiv2.boundedIntegralFromGaloisBound => h e) |c| := by
+theorem monic_height_constant_of_remez (aut : Siegel2.F.domainAutomorphismProperties) (tb : zeroTubeVolumeBound) (e : ℕ) {c : ℝ} (hc : PureShimuraBounds2.Schedule.rowSchedule (fun h : remezPolynomialBound => h e) c) : PureShimuraBounds2.Schedule.rowSchedule (fun h : SubdataAndModularForms.boundedIntegralFromGaloisBound => h e) |c| := by
   intro t k B a ht hi hO hM
   have ht' : AlgebraicIndependent AlgNumbers t := ht.algebraicClosure
   obtain ⟨n, P, hP⟩ := exists_monic_power_family aut t ht' k a hi
@@ -219,7 +219,7 @@ theorem monic_height_constant_of_remez (aut : Siegel2.F.domainAutomorphismProper
   rw [mul_comm |c| (_ : ℕ), Real.exp_nat_mul] at hExpLe
   calc _ ≤ Real.exp |c| ^ (d * (k * N)) * ((Real.exp B ^ N) ^ d * n ^ d) * ‖x‖ ^ (d * (k * N)) := by gcongr
     _ = _ := by rw [Real.exp_add, mul_comm |c|, Real.exp_nat_mul]; ring
-theorem monic_height_constant_le_A1 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) (aut : Siegel2.F.domainAutomorphismProperties) (tb : zeroTubeVolumeBound) {e : ℕ} (l : e ≤ level10) : ∃ c : ℝ, |c| ≤ PureShimuraBounds2.A 1 level10 ∧ PureShimuraBounds2.Schedule.rowSchedule (fun h : hPowDiv2.boundedIntegralFromGaloisBound => h e) c :=
+theorem monic_height_constant_le_A1 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (aut : Siegel2.F.domainAutomorphismProperties) (tb : zeroTubeVolumeBound) {e : ℕ} (l : e ≤ level10) : ∃ c : ℝ, |c| ≤ PureShimuraBounds2.A 1 level10 ∧ PureShimuraBounds2.Schedule.rowSchedule (fun h : SubdataAndModularForms.boundedIntegralFromGaloisBound => h e) c :=
   let ⟨c, a, b⟩ := remez_constant_le_A1 hContainsSL l; ⟨_, (abs_abs c).trans_le a, monic_height_constant_of_remez aut tb e b⟩
 end PureShimura2.W.Dehomogenization
 namespace PureShimura2.W.LogDerivativeHeights
@@ -270,6 +270,6 @@ theorem log_deriv_height_constant (tb : zeroTubeVolumeBound) {c : ℝ} (hc : Pur
     _ q.natDegree hG hc' (fun s hs => h4 _ (h3 s hs)) h0 h1.symm
   rw [map_div₀]
   exact le_pow_ceil _ _ _ _ _ _ hZGeTwo (Nat.cast_nonneg _) hQLeZ (by exact_mod_cast hDegLe) h2
-theorem log_deriv_height_constant_le_A3 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) (tb : zeroTubeVolumeBound) {e : ℕ} (_ : e ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 3 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : DerivationBound => h e) c :=
+theorem log_deriv_height_constant_le_A3 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (tb : zeroTubeVolumeBound) {e : ℕ} (_ : e ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 3 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : DerivationBound => h e) c :=
   ⟨_, by rw [show ⌈|(1280 : ℝ)|⌉₊ = 1280 by norm_num]; exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, log_deriv_height_constant tb log_deriv_constant_1280 e⟩
 end PureShimura2.W.LogDerivativeHeights

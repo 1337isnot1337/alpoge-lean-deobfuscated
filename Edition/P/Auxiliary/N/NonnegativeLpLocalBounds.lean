@@ -1,7 +1,7 @@
 /- Reading edition
-Develops nonnegative square-integrable functions and extends local integral bounds for
-subadditive functionals to global bounds when the measure is concentrated on a compact
-interval.
+For a finite measure n on R, proves a.e. nonnegativity and closed-cone membership
+in L2(n) from (s, t] indicators. When n is supported a.e. on [lo, hi], patches
+local (t - δ, t] integral bounds for subadditive F to global bounds and F ≤ 0.
 -/
 
 module
@@ -41,13 +41,13 @@ def indicator2 (n : Measure ℝ) [IsFiniteMeasure n] {S : Set ℝ} (hS : Measura
 theorem inner_indicator_eq_setIntegral {S : Set ℝ} (hS : MeasurableSet S) (g : Lp ℝ 2 n) : ⟪indicator2 n hS, g⟫_ℝ = ∫ x in S, g x ∂n := by
   rw [indicator2, L2.inner_indicatorConstLp_one]
 
-theorem closed_cone_of_Ioc_indicators {C : Set (Lp ℝ 2 n)} (hc : IsClosed C) (hAddRelation : ∀ f ∈ C, ∀ g ∈ C, f + g ∈ C)
+theorem closed_cone_of_Ioc_indicators {C : Set (Lp ℝ 2 n)} (hc : IsClosed C) (hAddMem : ∀ f ∈ C, ∀ g ∈ C, f + g ∈ C)
     (hSmulCompat : ∀ (c : ℝ≥0), ∀ f ∈ C, (c : ℝ) • f ∈ C)
     (hI : ∀ s t, s ≤ t → indicator2 n (measurableSet_Ioc (a := s) (b := t)) ∈ C) {f : Lp ℝ 2 n} (hf : 0 ≤ᵐ[n] f) :
     f ∈ C := by
   let C' : ProperCone ℝ (Lp ℝ 2 n) :=
     { carrier := C
-      add_mem' := fun {f g} hf hg => hAddRelation f hf g hg
+      add_mem' := fun {f g} hf hg => hAddMem f hf g hg
       zero_mem' := by simpa using hSmulCompat 0 _ (hI 0 0 le_rfl)
       smul_mem' := fun c f hf => hSmulCompat ⟨c.1, c.2⟩ f hf
       isClosed' := hc }
@@ -61,34 +61,34 @@ theorem closed_cone_of_Ioc_indicators {C : Set (Lp ℝ 2 n)} (hc : IsClosed C) (
   filter_upwards [hf, hg0] with x h₁ h₂
   simpa using mul_nonneg h₂ h₁
 
-def IsAdmissibleExtension (n : Measure ℝ) (φ : ℝ → ℝ) : Prop := MemLp φ 2 n ∧ 0 ≤ᵐ[n] φ
+def IsNonnegL2 (n : Measure ℝ) (φ : ℝ → ℝ) : Prop := MemLp φ 2 n ∧ 0 ≤ᵐ[n] φ
 
-namespace IsAdmissibleExtension
+namespace IsNonnegL2
 variable {φ ψ : ℝ → ℝ}
 omit [IsFiniteMeasure n] in
-theorem smul (h : IsAdmissibleExtension n φ) (c : ℝ≥0) : IsAdmissibleExtension n fun x => c * φ x :=
+theorem smul (h : IsNonnegL2 n φ) (c : ℝ≥0) : IsNonnegL2 n fun x => c * φ x :=
   ⟨h.1.const_mul c, by filter_upwards [h.2] with x h₁ using mul_nonneg c.2 h₁⟩
 omit [IsFiniteMeasure n] in
-theorem sub2 (h : IsAdmissibleExtension n φ) (h' : IsAdmissibleExtension n ψ) (hle : ψ ≤ᵐ[n] φ) : IsAdmissibleExtension n fun x => φ x - ψ x :=
+theorem sub2 (h : IsNonnegL2 n φ) (h' : IsNonnegL2 n ψ) (hle : ψ ≤ᵐ[n] φ) : IsNonnegL2 n fun x => φ x - ψ x :=
   ⟨h.1.sub h'.1, by filter_upwards [hle] with x h₁ using sub_nonneg.2 h₁⟩
 omit [IsFiniteMeasure n] in
-theorem indicator3 (h : IsAdmissibleExtension n φ) {S : Set ℝ} (hS : MeasurableSet S) : IsAdmissibleExtension n (S.indicator φ) :=
+theorem indicator3 (h : IsNonnegL2 n φ) {S : Set ℝ} (hS : MeasurableSet S) : IsNonnegL2 n (S.indicator φ) :=
   ⟨h.1.indicator hS, by filter_upwards [h.2] with x h₁ using Set.indicator_apply_nonneg fun _ => h₁⟩
 omit [IsFiniteMeasure n] in
-theorem integrable_mul_comp (h : IsAdmissibleExtension n φ) (h' : IsAdmissibleExtension n ψ) : Integrable (fun x => φ x * ψ x) n := h.1.integrable_mul h'.1
-theorem integrable2 (h : IsAdmissibleExtension n φ) : Integrable φ n := h.1.integrable one_le_two
-theorem of_ae_bounds (hm : Measurable φ) (C : ℝ) (h : ∀ᵐ x ∂n, 0 ≤ φ x ∧ φ x ≤ C) : IsAdmissibleExtension n φ :=
+theorem integrable_prod (h : IsNonnegL2 n φ) (h' : IsNonnegL2 n ψ) : Integrable (fun x => φ x * ψ x) n := h.1.integrable_mul h'.1
+theorem integrable2 (h : IsNonnegL2 n φ) : Integrable φ n := h.1.integrable one_le_two
+theorem of_ae_bounds (hm : Measurable φ) (C : ℝ) (h : ∀ᵐ x ∂n, 0 ≤ φ x ∧ φ x ≤ C) : IsNonnegL2 n φ :=
   ⟨MemLp.of_bound hm.aestronglyMeasurable C (by
     filter_upwards [h] with x hx using by rw [Real.norm_of_nonneg hx.1]; exact hx.2), h.mono fun _ hx => hx.1⟩
-theorem const {c : ℝ} (hc : 0 ≤ c) : IsAdmissibleExtension n fun _ => c :=
+theorem const {c : ℝ} (hc : 0 ≤ c) : IsNonnegL2 n fun _ => c :=
   of_ae_bounds measurable_const c (.of_forall fun _ => ⟨hc, le_rfl⟩)
-end IsAdmissibleExtension
+end IsNonnegL2
 
 theorem global_bound_of_local_Ioc_bound {lo hi δ ε : ℝ} (hlo : lo ≤ hi) (hδ : 0 < δ) (hs : ∀ᵐ x ∂n, x ∈ Icc lo hi) (F : (ℝ → ℝ) → ℝ)
-    (hAddRelation : ∀ φ ψ χ, IsAdmissibleExtension n φ → IsAdmissibleExtension n ψ → IsAdmissibleExtension n χ → (∀ x, χ x = φ x + ψ x) → F χ ≤ F φ + F ψ)
-    (hloc : ∀ t ∈ Icc lo hi, ∀ ψ, IsAdmissibleExtension n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ∈ Ioc (t - δ) t) → F ψ ≤ ε * ∫ x, ψ x ∂n)
-    {ψ : ℝ → ℝ} (hψ : IsAdmissibleExtension n ψ) : F ψ ≤ ε * ∫ x, ψ x ∂n := by
-  have key : ∀ k : ℕ, ∀ ψ, IsAdmissibleExtension n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ≤ lo + k * δ) → F ψ ≤ ε * ∫ x, ψ x ∂n := by
+    (hSubadd : ∀ φ ψ χ, IsNonnegL2 n φ → IsNonnegL2 n ψ → IsNonnegL2 n χ → (∀ x, χ x = φ x + ψ x) → F χ ≤ F φ + F ψ)
+    (hloc : ∀ t ∈ Icc lo hi, ∀ ψ, IsNonnegL2 n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ∈ Ioc (t - δ) t) → F ψ ≤ ε * ∫ x, ψ x ∂n)
+    {ψ : ℝ → ℝ} (hψ : IsNonnegL2 n ψ) : F ψ ≤ ε * ∫ x, ψ x ∂n := by
+  have key : ∀ k : ℕ, ∀ ψ, IsNonnegL2 n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ≤ lo + k * δ) → F ψ ≤ ε * ∫ x, ψ x ∂n := by
     intro k
     induction k with
     | zero =>
@@ -110,7 +110,7 @@ theorem global_bound_of_local_Ioc_bound {lo hi δ ε : ℝ} (hlo : lo ≤ hi) (h
           have := min_le_left (lo + (k + 1 : ℕ) * δ) hi
           push_cast at this ⊢
           linarith)
-      have h₃ := hAddRelation _ _ ψ (hψ.indicator3 hS) (hψ.indicator3 hS.compl) hψ
+      have h₃ := hSubadd _ _ ψ (hψ.indicator3 hS) (hψ.indicator3 hS.compl) hψ
         fun x => (Set.indicator_self_add_compl_apply _ _ _).symm
       rw [integral_indicator hS] at h₁
       rw [integral_indicator hS.compl] at h₂
@@ -124,13 +124,13 @@ theorem global_bound_of_local_Ioc_bound {lo hi δ ε : ℝ} (hlo : lo ≤ hi) (h
 
 theorem nonpos_of_local_linear_bound {lo hi δ₀ C : ℝ} (hlo : lo ≤ hi) (hδ : 0 < δ₀) (hs : ∀ᵐ x ∂n, x ∈ Icc lo hi)
     (F : (ℝ → ℝ) → ℝ)
-    (hAddRelation : ∀ φ ψ χ, IsAdmissibleExtension n φ → IsAdmissibleExtension n ψ → IsAdmissibleExtension n χ → (∀ x, χ x = φ x + ψ x) → F χ ≤ F φ + F ψ)
-    (hloc : ∀ δ ∈ Ioo 0 δ₀, ∀ t ∈ Icc lo hi, ∀ ψ, IsAdmissibleExtension n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ∈ Ioc (t - δ) t) →
-      F ψ ≤ C * δ * ∫ x, ψ x ∂n) {ψ : ℝ → ℝ} (hψ : IsAdmissibleExtension n ψ) : F ψ ≤ 0 := by
+    (hSubadd : ∀ φ ψ χ, IsNonnegL2 n φ → IsNonnegL2 n ψ → IsNonnegL2 n χ → (∀ x, χ x = φ x + ψ x) → F χ ≤ F φ + F ψ)
+    (hloc : ∀ δ ∈ Ioo 0 δ₀, ∀ t ∈ Icc lo hi, ∀ ψ, IsNonnegL2 n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ∈ Ioc (t - δ) t) →
+      F ψ ≤ C * δ * ∫ x, ψ x ∂n) {ψ : ℝ → ℝ} (hψ : IsNonnegL2 n ψ) : F ψ ≤ 0 := by
   have hc : Continuous fun δ : ℝ => C * δ * ∫ x, ψ x ∂n := by fun_prop
   have ht := (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
   rw [mul_zero, zero_mul] at ht
   refine ge_of_tendsto ht ?_
-  filter_upwards [Ioo_mem_nhdsGT hδ] with δ hδ using global_bound_of_local_Ioc_bound hlo hδ.1 hs F hAddRelation (hloc δ hδ) hψ
+  filter_upwards [Ioo_mem_nhdsGT hδ] with δ hδ using global_bound_of_local_Ioc_bound hlo hδ.1 hs F hSubadd (hloc δ hδ) hψ
 
 end AuxiliaryTheory.NonnegativeLp

@@ -125,7 +125,7 @@ theorem wide_scale_reduction_of_inputs : WideScaleReductionOfInputs := by
         exact smul_mem_scaled_span a ⟨_, inv_pow_smul_le_one h.degreeSub b ((hY b).1 q hq).2, rfl⟩
       · rintro _ ⟨e, he, rfl⟩
         obtain ⟨c, hc, e1⟩ := (hY b).2 _ trivial (pow_smul_le_max_pow h.degreeSub b k he)
-        rw [show a • up K e = (a / algebraMap Ω K (GeneratorTransferWithFiberShift.exists_prime_valuation_of_not_integral b) ^ k) • up K (GeneratorTransferWithFiberShift.exists_prime_valuation_of_not_integral b ^ k • e) by
+        rw [show a • up K e = (a / algebraMap Ω K (GeneratorTransferWithFiberShift.poleChoice b) ^ k) • up K (GeneratorTransferWithFiberShift.poleChoice b ^ k • e) by
           rw [up_smul, smul_smul, map_pow, div_mul_cancel₀ _ (pow_ne_zero k hPoleProp)], e1, up_sum_smul2, Finset.smul_sum]
         exact sum_mem fun q hq => by
           rw [smul_comm]

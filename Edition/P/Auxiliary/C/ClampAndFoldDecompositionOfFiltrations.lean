@@ -13,7 +13,7 @@ import P.PrimeCoordinates.S.SymmetricBernoulliAndCenteredIndicators
 open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+namespace AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel
 open MetricCone Filtration2
 variable {L : Type*} [CompleteValuedLattice L] {a : ℝ} {k : ℝ≥0} {y u v : Filtration2 L}
 
@@ -29,15 +29,15 @@ theorem fold_add_clamp : foldBelow a k + clampWindow a k = id := by
   simp only [Pi.add_apply, id, foldBelow, clampWindow, max_def, min_def]
   split_ifs <;> linarith [k.coe_nonneg]
 
-theorem admissible_id : FrobeniusData id := ⟨monotone_id, 1, fun t => by simp⟩
+theorem admissible_id : MonotoneWithLinearGrowth id := ⟨monotone_id, 1, fun t => by simp⟩
 
-theorem admissible_clamp2 (a : ℝ) (k : ℝ≥0) : FrobeniusData (clampWindow a k) := by
+theorem admissible_clamp2 (a : ℝ) (k : ℝ≥0) : MonotoneWithLinearGrowth (clampWindow a k) := by
   refine ⟨fun s t h => by unfold clampWindow; gcongr, k, fun t => ?_⟩
   have m := clamp_window_bounds (a := a) (k := k) t
   rw [abs_of_nonneg m.1]
   nlinarith [mul_nonneg k.coe_nonneg (abs_nonneg t)]
 
-theorem admissible_fold (a : ℝ) (k : ℝ≥0) : FrobeniusData (foldBelow a k) := by
+theorem admissible_fold (a : ℝ) (k : ℝ≥0) : MonotoneWithLinearGrowth (foldBelow a k) := by
   refine ⟨fun s t h => by unfold foldBelow; gcongr, 1 + k, fun t => ?_⟩
   have e := congrFun (fold_add_clamp (a := a) (k := k)) t
   have m := clamp_window_bounds (a := a) (k := k) t
@@ -108,7 +108,7 @@ theorem dist_mid_indicator_sq_le {j : ℝ} (h₀ : a < j) (h₁ : j ≤ a + k) :
   have hk := k.coe_nonneg
   let ψ : ℝ → ℝ := fun t => if j ≤ t then k else 0
   have hψ : ∀ t, 0 ≤ ψ t ∧ ψ t ≤ k := fun t => by simp only [ψ]; split_ifs <;> simp [hk]
-  have hPsiData : FrobeniusData ψ := by
+  have hPsiData : MonotoneWithLinearGrowth ψ := by
     refine ⟨fun s t h => by simp only [ψ]; split_ifs <;> linarith, k, fun t => ?_⟩
     rw [abs_of_nonneg (hψ t).1]
     nlinarith [hψ t, mul_nonneg hk (abs_nonneg t)]
@@ -159,4 +159,4 @@ theorem StepsFrom.comparable_of_steps_from (h : StepsFrom y u) (h' : StepsFrom y
 theorem dist_truncate_le_two_mul2 {r : ℝ≥0} (h : v.SupportedIn r) (u : Filtration2 L) : dist u (u.truncate2 r) ≤ 2 * dist u v :=
   dist_truncate_le_two_mul h
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+end AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel

@@ -220,7 +220,7 @@ Positivity of the radical (from $\ge1$) and of $\|a\|_\infty$ (from $1\le|a_i|\l
 $|a_i|\le\|a\|_\infty=\exp(\log\|a\|_\infty)\le\exp(A(j,1,t))\,\operatorname{rad}\!\left(\bigl|\prod_k a_k\bigr|\right)^{\binom j2+1/(t+1)}$ ([lines 40–50](../Edition/P/Roth/R/RadicalExponentCorollary.lean#L40-L50), `P.M22364 35–45`).
 
 Next, [`radical_bound_of_constant_le`](../Edition/P/Arithmetic/S/SixfoldTowerRationalInjection.lean#L18-L34) (`w634733`, `P.M12871 13–29`) assumes `UniformZeroSumRadicalBound A` and a natural number $B$ satisfying $A(j,1,0)\le B$ for every $j\le3$ (it evaluates this only at $j\in\{2,3\}$).
-The bound function $A$ from the preceding estimate is now specialized to $U$. For $r\in\{3,4\}$, the proof puts $j=r-1\in\{2,3\}$ and invokes `w658676` at $t=0$ with the proved lemmas [`dependent_int_input`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L75-L115) (`w397538`, `P.M32891 70–110`) and [`primitive_pair_input`](../Edition/P/Roth/P/PrimitiveTwoTermRelation.lean#L16-L24) (`w358349`, `P.M23531 11–19`).
+The bound function $A$ from the preceding estimate is now specialized to $U$. For $r\in\{3,4\}$, the proof puts $j=r-1\in\{2,3\}$ and invokes `w658676` at $t=0$ with the proved lemmas [`primitive_integer_height_radical_bounds`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L75-L115) (`w397538`, `P.M32891 70–110`) and [`primitive_pair_input`](../Edition/P/Roth/P/PrimitiveTwoTermRelation.lean#L16-L24) (`w358349`, `P.M23531 11–19`).
 It rewrites the real exponent $\binom j2+\tfrac1{0+1}$ to the natural number $\binom j2+1$, checks $\operatorname{rad}\ge1$ since every prime is positive ([lines 29–31](../Edition/P/Arithmetic/S/SixfoldTowerRationalInjection.lean#L29-L31), `P.M12871 24–26`), deduces $\binom j2+1\le\binom32+1=4$ from $j\le3$ via `Nat.choose_le_choose` ([line 32](../Edition/P/Arithmetic/S/SixfoldTowerRationalInjection.lean#L32), `P.M12871 27`), and applies monotonicity of $\exp$ and $k\mapsto R^k$ for fixed $R\ge1$ to obtain `PrimitiveSumRadicalBound B`.
 
 **Tower arithmetic and the shift to $400$ (`P.M26213` and `P.M15024`).**
@@ -418,7 +418,7 @@ $$
 
 with $\|a\|_\infty=\sup_i|(a_i:\mathbb R)|$ (`intSupNorm`).
 
-It is proved by [`dependent_int_input`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L75-L115) (`w397538`, `P.M32891 70–110`), `intro`-ing $n,a$ with $hg\colon\gcd a=1$ and $ha_0\colon\forall i,a_i\ne0$; then $m:=\prod_j(a_j).\mathrm{natAbs}\ne0$.
+It is proved by [`primitive_integer_height_radical_bounds`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L75-L115) (`w397538`, `P.M32891 70–110`), `intro`-ing $n,a$ with $hg\colon\gcd a=1$ and $ha_0\colon\forall i,a_i\ne0$; then $m:=\prod_j(a_j).\mathrm{natAbs}\ne0$.
 Everything is based on identifying finite places of $\mathbb Q$ with primes.
 
 [`exists_prime_for_finite_place`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L17-L24) (`w753691`, `P.M32891 12–19`) extracts, from the rational place equivalence, a prime $p$ with $v(k:\mathbb Q)=1\iff\neg(p:\mathbb Z)\mid k$ (via `padicNorm.int_eq_one_iff`).

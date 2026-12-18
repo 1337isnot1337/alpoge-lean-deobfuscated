@@ -7,21 +7,21 @@ large-weight multiplier forms.
 import P.PureShimura.S.SeparatingFormsAndNonvanishingNeighborhoods
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.V
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
+namespace PureShimura2.ModularFunctionBounds.V
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
 open W (realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions approxClosure LipschitzNormBound)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 
-def ThreeCirclesBound : Prop := forAllBoundedDimensions fun c D => ∀ t z y k f (r ε : ℝ) (m : ℕ), hPowDiv2.IsAdmissible14 D t z → y ∈ IsTrivialOn D t → D.IsHolomorphicAtIdentity f → (∀ x ∈ IsTrivialOn D t, norm2 D k f x ≤ 1) →
-  c * derivation_div_self_sub D z y ≤ 1 → 0 < r → r ≤ 1 → (∀ x ∈ IsTrivialOn D t, approxClosure D r x z → norm2 D k f x ≤ ε) →
+def ThreeCirclesBound : Prop := forAllBoundedDimensions fun c D => ∀ t z y k f (r ε : ℝ) (m : ℕ), SubdataAndModularForms.IsAdmissible14 D t z → y ∈ IsTrivialOn D t → D.IsHolomorphicAtIdentity f → (∀ x ∈ IsTrivialOn D t, norm2 D k f x ≤ 1) →
+  c * domainSeparation D z y ≤ 1 → 0 < r → r ≤ 1 → (∀ x ∈ IsTrivialOn D t, approxClosure D r x z → norm2 D k f x ≤ ε) →
     norm2 D k f y ≤ 2 * (2 ^ (c * k) * ε) / r ^ m + 2 ^ (c * k) / 2 ^ m
 theorem hScaledBound (tensor2 : ModelDimensionFormula) (nm : NumericalBounds) (localCharts_of_scaled_bounds : RankStatement) (degree_blockSum_ge : TwoConstantDiskEstimate) : ThreeCirclesBound := fun n => by
   obtain ⟨⟨c₀, -, h0⟩, c₁, c1, h1⟩ := nm n, localCharts_of_scaled_bounds n
   refine ⟨16 * c₁ + c₀, by omega, fun D hn t z y k f r ε m hmBound hy hf b hc hcAux r1 hε => ?_⟩
   obtain ⟨d, -, -, β, χ, ch⟩ := h1 D hn t z hmBound
   have hOneLeZ2 := hmBound.2.2.2
-  have d0 : 0 ≤ derivation_div_self_sub D z y := domainPairMatrix_nonneg hOneLeZ2 _
-  have d1 : c₁ * derivation_div_self_sub D z y ≤ (1 / 4) ^ 2 := by push_cast at hc; nlinarith [mul_nonneg c₀.cast_nonneg d0]
+  have d0 : 0 ≤ domainSeparation D z y := domainPairMatrix_nonneg hOneLeZ2 _
+  have d1 : c₁ * domainSeparation D z y ≤ (1 / 4) ^ 2 := by push_cast at hc; nlinarith [mul_nonneg c₀.cast_nonneg d0]
   obtain ⟨a, a1, rfl⟩ := ch.jet_block_map_eq_top.2 y hy (by linarith)
   have p0 := (ch.pt 0 (Metric.mem_ball_self one_pos)).2.2
   simp only [ch.jet_block_map_eq_top.1, zero_sub, norm_neg] at p0
@@ -30,7 +30,7 @@ theorem hScaledBound (tensor2 : ModelDimensionFormula) (nm : NumericalBounds) (l
     rw [norm_smul, norm_mul, Complex.norm_ofNat]; nlinarith [norm_nonneg s]
   have s2 : ∀ s ∈ Metric.ball (0 : ℂ) 1, (4 * s) • a ∈ Metric.ball (0 : Fin d → ℂ) 1 := fun s h =>
     mem_ball_zero_iff.2 ((s1 s).trans_lt (mem_ball_zero_iff.1 h))
-  have mulVec_eq_zero_of_det_ne_zero : ∀ ρ ≤ 1, ∀ s ∈ Metric.ball (0 : ℂ) ρ, derivation_div_self_sub D z (χ ((4 * s) • a)) ≤ ρ ^ 2 := fun ρ h s o =>
+  have mulVec_eq_zero_of_det_ne_zero : ∀ ρ ≤ 1, ∀ s ∈ Metric.ball (0 : ℂ) ρ, domainSeparation D z (χ ((4 * s) • a)) ≤ ρ ^ 2 := fun ρ h s o =>
     (p0 _ (s2 s (Metric.ball_subset_ball h o))).2.trans (pow_le_pow_left₀ (norm_nonneg _) ((s1 s).trans (mem_ball_zero_iff.1 o).le) 2)
   have hDiffOn : ∀ g, D.IsHolomorphicAtIdentity g → DifferentiableOn ℂ (fun s : ℂ => g (χ ((4 * s) • a))) (Metric.ball 0 1) := fun g h => by
     obtain ⟨φ, hPhiProp, hPhiEq⟩ := ((tensor2 D z hOneLeZ2).1 g).1 h
@@ -41,7 +41,7 @@ theorem hScaledBound (tensor2 : ModelDimensionFormula) (nm : NumericalBounds) (l
     have x1 := (ch.pt _ (s2 s o)).1.1
     have scaled_C_zero_add_beta_le_C_zero_aux := mulVec_eq_zero_of_det_ne_zero 1 le_rfl s o
     generalize χ ((4 * s) • a) = x at *
-    have hValNonneg : 0 ≤ derivation_div_self_sub D z x := domainPairMatrix_nonneg hOneLeZ2 _
+    have hValNonneg : 0 ≤ domainSeparation D z x := domainPairMatrix_nonneg hOneLeZ2 _
     obtain ⟨n1, hUpperLeOne, hOneLeLower, -⟩ := h0 D hn x x1 z hOneLeZ2
     have hRhoPowLeOne : rho2 D x z ^ k ≤ 1 := pow_le_one₀ n1.le ((le_mul_of_one_le_right n1.le (le_add_of_nonneg_right (by positivity))).trans hUpperLeOne)
     have hOneLeScaledRho : 1 ≤ 2 ^ (16 * c₁ + c₀) * rho2 D x z := hOneLeLower.trans ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_right
@@ -107,7 +107,7 @@ theorem hEquivEstimate (cn : ProjectiveThetaImageInvariance) (tensor2 : ModelDim
   obtain ⟨γ, hGammaAux, p, hBoundedPreds, hScalarsFormula, hEvalAdNeg, hTensor⟩ := s2 l y hOneLeITwo (denomBound_mono hOneLeSecond (by omega)) hOneLeY.2 (spreadGain_mono y2 (by omega))
   have hGammaInvMem := (D.level2 3).inv_mem hGammaAux
   have hOneLeZ2 := congruence_maps_fixedSet hGammaInvMem (inv_conj_comm hScalarsFormula) ⟨hTensor.1, hEvalAdNeg⟩
-  have hScaledLeOne : rangeConst * derivation_div_self_sub D (act2 γ⁻¹ p.2) y ≤ 1 := by
+  have hScaledLeOne : rangeConst * domainSeparation D (act2 γ⁻¹ p.2) y ≤ 1 := by
     rw [((tensor2 D _ hOneLeZ2.1).2.2.1 y hOneLeY.1).2.2.1, ← distance_congruence_invariant hGammaAux, ← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, mul_inv_cancel, EntrywiseAnalyticAt.P.arithmeticAction_one_apply]
     refine (mul_le_mul_of_nonneg_left hTensor.2 rangeConst.cast_nonneg).trans ?_
     rw [_root_.one_div_pow, mul_one_div]
@@ -165,4 +165,4 @@ theorem hEquivEstimate (cn : ProjectiveThetaImageInvariance) (tensor2 : ModelDim
   · rw [e, _root_.one_div_pow]
     field_simp
     norm_num
-end PureShimura2.hDivMulLe.V
+end PureShimura2.ModularFunctionBounds.V

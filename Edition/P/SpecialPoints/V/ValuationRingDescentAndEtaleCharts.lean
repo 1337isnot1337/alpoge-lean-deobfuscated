@@ -45,7 +45,7 @@ variable {ν : Type} [Fintype ν] {g : ν → MvPolynomial κ O} (o : withinBoun
   (e : RingHom.ker (aeval z : _ →ₐ[k] E) = Ideal.span (range fun l => map O.subtype (g l)))
 include e
 omit [Fintype κ] [Fintype ν] in
-theorem hStepAux5 (l : ν) : aeval z (g l) = 0 := (aeval_map_subtype2 O z _).symm.trans (e.ge (Ideal.subset_span ⟨l, rfl⟩))
+theorem aeval_generator_eq_zero (l : ν) : aeval z (g l) = 0 := (aeval_map_subtype2 O z _).symm.trans (e.ge (Ideal.subset_span ⟨l, rfl⟩))
 include o n p
 theorem withinBounds.nsmul_eq_zero_of_mem_kernel (c : card ν ≤ b) {q : MvPolynomial κ O} (h : aeval z q = 0) : q ∈ Ideal.span (range g) := by
   obtain ⟨x, u⟩ := Ideal.mem_span_range_iff_exists_fun.1 (e.le ((aeval_map_subtype2 O z q).trans h))
@@ -70,7 +70,7 @@ theorem withinBounds.ratio_scalar_descends {μ ρ : Type} [Fintype μ] [Fintype 
   refine ⟨fun l => aeval z (y (.inl l)), fun l => mem_adjoin_range_iff2.2 ⟨_, rfl⟩, fun i => ?_⟩
   rw [← v, ← s, Fintype.sum_sum_type, map_add, map_sum, map_sum, Finset.sum_eq_zero (s := Finset.univ (α := μ × ν)) fun j _ => by
     rw [Sum.elim_inr, map_mul]
-    split_ifs <;> simp only [hStepAux5 e, map_zero, zero_mul], add_zero]
+    split_ifs <;> simp only [aeval_generator_eq_zero e, map_zero, zero_mul], add_zero]
   simp only [map_mul, Sum.elim_inl]
 end
 section
@@ -117,17 +117,17 @@ theorem etaOfScale {k E κ ν P : Type} [Field k] [CommRing E] [IsDomain E] [Alg
   have nz := powers_le_nonZeroDivisors_of_noZeroDivisors h
   have := IsLocalization.isDomain_of_le_nonZeroDivisors L nz
   have := norm2 O d
-  have u := j₁.exists_poly_derivation_extends (B := L) (I := I) (generator_eval_surjective cl) (Sum.rec (fun l => .inl ((tensor2 cl).2 (hStepAux5 e l))) fun b => .inr ⟨b, rfl⟩)
+  have u := j₁.exists_poly_derivation_extends (B := L) (I := I) (generator_eval_surjective cl) (Sum.rec (fun l => .inl ((tensor2 cl).2 (aeval_generator_eq_zero e l))) fun b => .inr ⟨b, rfl⟩)
   have u' := finitePresentation_of_fg_kernel (B := L) (I := I) (generator_eval_surjective cl) a ⟨Finset.univ.image g, by
     rw [Finset.coe_image, Finset.coe_univ, image_univ]
-    exact le_antisymm (Ideal.span_le.2 (range_subset_iff.2 fun l => (tensor2 cl).2 (hStepAux5 e l))) fun q t => o.nsmul_eq_zero_of_mem_kernel n p' e (by omega) ((tensor2 cl).1 t)⟩
+    exact le_antisymm (Ideal.span_le.2 (range_subset_iff.2 fun l => (tensor2 cl).2 (aeval_generator_eq_zero e l))) fun q t => o.nsmul_eq_zero_of_mem_kernel n p' e (by omega) ((tensor2 cl).1 t)⟩
   let := ((algebraMap A L).comp (eval₂Hom (codRestrictHom cl) (traceOrthogonalCenter cl ∘ I))).toAlgebra
   have : FaithfulSMul (MvPolynomial (Fin d) O) L := (faithfulSMul_iff_algebraMap_injective _ _).2
     ((IsLocalization.injective L nz).comp fun q q' t => map_injective _ O.subtype_injective (i (((aeval_map_subtype2 _ _ q).trans
       ((coe_eval_hom_eq_aeval cl _ q).symm.trans ((congrArg Subtype.val t).trans (coe_eval_hom_eq_aeval cl _ q')))).trans (aeval_map_subtype2 _ _ q').symm)))
   exact @etale_of_formallyUnramified _ _ _ _ _ _ _ _ _ u' u
 variable {F : ℕ → ℕ} {b R : ℕ} {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {K : IntermediateField ℚ ℂ}
-theorem bounded_descent_of_flatness (flt : IntegralLinearSolvability F) (o : ContainsSpecialLinear2 b) (l : b ≤ F b) : Ab (F b) fun _ V => ∀ L, boundedAlgField b ≤ L → withinBounds (coefficientRing2 V L) b := fun p hp t V v L u =>
+theorem bounded_descent_of_flatness (flt : IntegralLinearSolvability F) (o : ScaleAtLeast65536 b) (l : b ≤ F b) : Ab (F b) fun _ V => ∀ L, boundedAlgField b ≤ L → withinBounds (coefficientRing2 V L) b := fun p hp t V v L u =>
   ⟨fun c h => have := P.height_bound_map (algebraMap AlgNumbers ℂ) h
     ⟨(everyAtom.algebraic_height_properties b _ this).2.2.2.2.2.1 p hp (l.trans_lt t) V v, u (IntermediateField.subset_adjoin _ _ this)⟩,
   fun σ μ ν _ _ M n n' q x c e => by
@@ -179,25 +179,25 @@ theorem intervalProjection2 {ν : Type} [Fintype ν] {g : ν → MvPolynomial m.
   rw [hFactor7 cl l (constantLiftEquiv T V K).toRingHom algebra_map_constant_equiv, ← RingHom.comp_assoc]
   exact RingHom.Etale.stableUnderComposition _ _ (.of_bijective (mapEquiv _ (constantLiftEquiv T V K)).bijective) (etaOfScale o n r2 hIterLe18 rb' p e c cl top i h rfl u
     (fun q => ⟨_, DFunLike.congr_fun (hFactor7 top l₀ ((coefficientRing2 ⊤ ⊤).subtype.comp (constantLiftEquiv T ⊤ ⊤).toRingHom) algebra_map_constant_equiv _) q⟩) L)
-theorem curve_point_gives_solution (G : GroundRelation F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (flt : IntegralLinearSolvability F) (h : HasBoundedModelData m R) : Ab (F^[3] R) fun _ V => ∀ K, boundedAlgField (F^[2] R) ≤ K →
-    (∀ K', K ≤ K' → ∀ c ∈ m.χ, ∀ (a : m.A V K') (l : T.constantLift V K' ≤ m.A V K'), a.1 = m.degree_le_of_bounded_shear c →
+theorem curve_point_gives_solution (G : MonotoneWithAckermannLowerBound F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (flt : IntegralLinearSolvability F) (h : HasBoundedModelData m R) : Ab (F^[3] R) fun _ V => ∀ K, boundedAlgField (F^[2] R) ≤ K →
+    (∀ K', K ≤ K' → ∀ c ∈ m.χ, ∀ (a : m.A V K') (l : T.constantLift V K' ≤ m.A V K'), a.1 = m.generatorMonomial c →
       ((algebraMap (m.A V K') (Localization.Away a)).comp (Subring.inclusion l)).Smooth) ∧
     ((∀ I, m.J I ∈ m.A V K) ∧ ∀ c ∈ m.χ, ∃ (N : ℕ) (a : (Fin (T.n + 1) → m.κ) → m.A V K),
-      m.degree_le_of_bounded_shear c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I)) ∧
+      m.generatorMonomial c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I)) ∧
     ∀ K', K ≤ K' → ∀ c ∈ m.χ, ∀ I (a : m.A V K') (l : T.constantLift V K' ≤ m.A V K') (y : Fin (T.n + 1) → m.A V K'),
-      a.1 = m.degree_le_of_bounded_shear c * (m.z (I 0) * m.J I) → (∀ b, (y b).1 = m.z (I b)) →
+      a.1 = m.generatorMonomial c * (m.z (I 0) * m.J I) → (∀ b, (y b).1 = m.z (I b)) →
       ((algebraMap (m.A V K') (Localization.Away a)).comp (eval₂Hom (Subring.inclusion l) y)).Etale := fun p hp t V v => by
   have l1 : ∀ x, A 1 x ≤ F x := fun x => (Function.id_le_iterate_of_id_le (fun n => (lt_ack_right 6 n).le) 8 _).trans (G.le x)
   have hLeF : ∀ x, x ≤ F x := fun x => (lt_ack_right 6 x).le.trans (l1 x)
   obtain ⟨⟨o, n, -, n', -⟩, hRest⟩ := id h
-  have o₁ : ContainsSpecialLinear2 (F R) := o.trans (hLeF R)
+  have o₁ : ScaleAtLeast65536 (F R) := o.trans (hLeF R)
   have r2 : 2 ≤ F R := le_trans (by norm_num) o₁
   replace n := n.trans (hLeF R)
   obtain ⟨ν, _, g, c, q, e⟩ := exists_finite_bounded_generators (b := F R) fun P : MvPolynomial m.κ AlgNumbers => aeval m.z P = 0
   rw [← (noether_normalization2 T m R h.1).1] at e
   have : levelPowerOperator (hFrame7 o₁) (card m.κ) 0 := ⟨n⟩
   have : levelPowerOperator (hFrame7 o₁) T.n 0 := ⟨n'.trans (hLeF R)⟩
-  have : levelPowerOperator (hFrame7 o₁) (card ν) 2 := ⟨c.trans (o097893 (hFrame7 o₁) _ _)⟩
+  have : levelPowerOperator (hFrame7 o₁) (card ν) 2 := ⟨c.trans (le_affineLineGrading_of_le (hFrame7 o₁) _ _)⟩
   have c1 := (le_ack_six_of_scale_bound o₁ (card ν + (T.n + 1) + card m.κ * card ν)).trans (l1 _)
   have c2 := (le_ack_six_of_scale_bound o₁ (card (Fin (T.n + 1) → m.κ) + card Unit * card ν)).trans (l1 _)
   choose J hFirstCond hSum8 using hRest
@@ -209,15 +209,15 @@ theorem curve_point_gives_solution (G : GroundRelation F) (noether_normalization
   have hAevalJ : ∀ K u I, aeval m.z (J' K u I) = m.J I := fun K u I => by rw [← aeval_map_subtype2, e'', hSum8]
   have g1 : ∀ K, boundedAlgField (F (F R)) ≤ K → ∀ I, m.J I ∈ m.A V K := fun K u I => (extended_group_law_consequences _ _).2 (mem_adjoin_range_iff2.2 ⟨_, hAevalJ K u I⟩)
   have g2 : ∀ K, boundedAlgField (F (F R)) ≤ K → ∀ c ∈ m.χ, ∃ (N : ℕ) (a : (Fin (T.n + 1) → m.κ) → m.A V K),
-      m.degree_le_of_bounded_shear c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I) := fun K u c w => by
+      m.generatorMonomial c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I) := fun K u c w => by
     obtain ⟨N, a, a1, a2⟩ := exists_pow_mul_eq_sum m (mul_mem_adjoin m) (one_mem _) (fun x z => (m.theta_tangent_eq_zero_of_proportional x).elim fun I v => (v.1 (z I)).elim) w
-    have s : ∑ I : Fin (T.n + 1) → m.κ, aeval m.z (X (I 0) * J' K u I) * a I = m.degree_le_of_bounded_shear c ^ N := by simp only [map_mul, aeval_X, hAevalJ, mul_comm _ (a _), ← a2, mul_one]
+    have s : ∑ I : Fin (T.n + 1) → m.κ, aeval m.z (X (I 0) * J' K u I) * a I = m.generatorMonomial c ^ N := by simp only [map_mul, aeval_X, hAevalJ, mul_comm _ (a _), ← a2, mul_one]
     obtain ⟨y, hyFirst, y2⟩ := (H K u).ratio_scalar_descends (n.trans (hLeF _)) (fun l => (e' K u l).symm ▸ permutation_expansion_mono (q l).1 (hLeF _)) ((funext (e' K u)).symm ▸ e)
       (fun (_ : Unit) (I : Fin (T.n + 1) → m.κ) => X (I 0) * J' K u I) c2 (one_le_two.trans (r2.trans (hLeF _))) (fun _ I => by
         rw [map_mul, map_X, e'']
         exact permutation_expansion_mono (boundedPoly_mul n (poly_bound_X (by omega) _) (permutation_expansion_mono (hFirstCond I) (hLeF R)) r2) ((iterate_le_A_one_of_large o₁).trans (l1 _))) a1 fun _ => by
       rw [s]
-      exact pow_mem (mem_adjoin_range_iff2.2 ⟨monomial c 1, by simp [aeval_monomial, termModel.degree_le_of_bounded_shear]⟩) N
+      exact pow_mem (mem_adjoin_range_iff2.2 ⟨monomial c 1, by simp [aeval_monomial, termModel.generatorMonomial]⟩) N
     exact ⟨N, fun I => ⟨_, (extended_group_law_consequences _ _).2 (hyFirst I)⟩, by simpa only [map_mul, aeval_X, hAevalJ, mul_comm _ (y _)] using ((y2 ()).trans s).symm⟩
   exact fun K u => ⟨fun K' l c w => smooth_localization m (fun I => mul_mem (Subring.subset_closure (.inr ⟨_, rfl⟩)) (g1 K' (u.trans l) I))
     (g2 K' (u.trans l) c w) (E K' (u.trans l) c), ⟨g1 K u, g2 K u⟩, fun K' l c _ I a l' y s s' => E K' (u.trans l) c I a l' y s s' _⟩

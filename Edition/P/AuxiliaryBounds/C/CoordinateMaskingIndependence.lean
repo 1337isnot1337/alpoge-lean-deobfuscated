@@ -112,15 +112,15 @@ theorem cone_norm_sq_lower_bound (hW : StandardWindowConventions) (hT : 1 ≤ T)
         determinedBy (pair2 (E' (some (.inr j))) Z) (pair2 (E' (some (.inr b'))) Z')) ∧
       norm2 (Cone.hEval6 N (extendByZeroAtInfinity2 (shearedFieldElement S n b E none (some (.inr j))))) ^ 2 ≤
         norm2 (Cone.hEval6 N (extendByZeroAtInfinity2 (shearedFieldElement S n b E' none (some (.inr j))))) ^ 2 +
-          10 ^ 3 * scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2)) ∧
+          10 ^ 3 * scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2)) ∧
       norm2 (Cone.hEval6 (insert OnePoint.infty N) (Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E' none (some (.inr j))))
               OnePoint.infty (hi.toNNReal • partitionValue W (pair2 (E' (some (.inr j))) Z)))) ^ 2 -
-              10 ^ 3 * scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2)) ≤
+              10 ^ 3 * scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2)) ≤
         norm2 (Cone.hEval6 (insert OnePoint.infty N) (Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E none (some (.inr j))))
           OnePoint.infty (hi.toNNReal • partitionValue W T₁))) ^ 2 := by
   classical
   have hErrorNonneg : 0 ≤ scale12 := by linarith
-  set φ := conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) with hPhiEq4
+  set φ := entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) with hPhiEq4
   have hφ : 0 ≤ φ := Real.sqrt_nonneg _
   clear_value φ
   have hZeroShiftMismatch : prob (fun ω => lift2 (shift2 X (fun ω => (0 : ℤ) * V (some (.inr j)) ω)) ω ≠

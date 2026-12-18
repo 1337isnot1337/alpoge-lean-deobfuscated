@@ -25,12 +25,12 @@ theorem kerFixedField : boundedPrimitiveElementStatement := AuxiliaryGaloisField
 theorem affineHeight2 : boundedFieldExtensionStatement := AuxiliaryGaloisFields.boundedFieldExtension_of_heightProperties algebraic_height_properties
 theorem bounded_integral_kernel : boundedIntegralKernelStatement := AuxiliaryGaloisFields.bounded_integral_kernel_holds algebraic_height_properties
 theorem complex_equivalence_extension : complexEquivalenceExtension := FieldClosureComparison.complex_equivalence_extension
-theorem real_equivalence_extension : realEquivalenceExtension := FieldClosureComparison.equivalence_extension_of_closure (T := realOrder) (fun _ => real_order_comparison) fun _ _ => SameCoset.normalize_with_positions
+theorem real_equivalence_extension : realEquivalenceExtension := FieldClosureComparison.equivalence_extension_of_closure (T := realOrder) (fun _ => real_order_comparison) fun _ _ => SameCoset.fieldClosureComparison_core_real_le
 theorem valuation_equivalence_extension : valuationEquivalenceExtension := ValuationBound2.valuation_equivalence_extension
 theorem right_base_of_compatible_forms (K : Type) [Field K] : polynomialClosureProperties K := P.right_base_of_compatible_forms K
 theorem exists_int_lift_of_reduction : BoundedResidueBasisDegree := P.exists_int_lift_of_reduction
 theorem complex_fiber_witnesses : complexFiberWitnesses := FieldClosureComparison.complex_fiber_witnesses
-theorem real_fiber_witnesses : realFiberWitnesses := FieldClosureComparison.bounded_fiber_witnesses_of_one (T := realOrder) (fun _ => real_order_comparison) (fun _ _ => SameCoset.normalize_with_positions) fun _ => FieldClosureComparison.real_le_satisfies_one
+theorem real_fiber_witnesses : realFiberWitnesses := FieldClosureComparison.bounded_fiber_witnesses_of_one (T := realOrder) (fun _ => real_order_comparison) (fun _ _ => SameCoset.fieldClosureComparison_core_real_le) fun _ => FieldClosureComparison.real_le_satisfies_one
 theorem upperRay : effectiveRealTailBounds := SameCoset.upperRay
 theorem exists_finite_valuation_conditions : boundedRationalInteriorBall := RealAlgebraicTransfer.exists_finite_valuation_conditions real_equivalence_extension real_fiber_witnesses coordinate_height_transfer algebraic_height_properties
 theorem equivariant_exponent_bounds : UniformBoundStatement := CongruenceOrbitProjectors.equivariant_exponent_bounds algebraic_height_properties

@@ -98,7 +98,7 @@ theorem boundedEncodings_sound_complete {k ν : ℕ} (k₀ : k ≠ 0) (nine : 9 
   obtain rfl : φ ∘ y = y' := funext e₁
   choose v mv e₂ using fun i l => short _ (small.2 _ (.inr (.inl ⟨i, l, rfl⟩)))
   have coord {z} (m : z ∈ K) (h : IsHeightBounded2 H z) :
-    ∃ u ∈ hDenominator2.boundedRationalCoordinates T ((H + 1) ^ (3 * n)), encodingCode β u = z := by
+    ∃ u ∈ PeriodAndCoordinateBounds.boundedRationalCoordinates T ((H + 1) ^ (3 * n)), encodingCode β u = z := by
     have e := congrArg Subtype.val (β.sum_repr ⟨z, m⟩)
     exact ⟨_, coords_mem_bounded_of_height table (by rwa [e]), e⟩
   obtain ⟨z₁, z₂⟩ := valid.zero 0 rfl

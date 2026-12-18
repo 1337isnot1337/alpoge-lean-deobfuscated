@@ -9,7 +9,7 @@ import P.PureShimura.T.ThetaPeriodMapFrameworkStatements
 
 set_option autoImplicit false
 
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 
 section ProjectionReduction
@@ -427,4 +427,4 @@ theorem fiber_factorization_holds : AuxiliaryPolynomialExistence4 := by
     · exact clears_denom_of_dvd ⟨psiDenom, rfl⟩ (hyi l i)
     · exact clears_denom_of_dvd (one_dvd _) (hxi l i)
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

@@ -25,22 +25,22 @@ private lemma sq_norm_nonneg2 {ι : Type} [Fintype ι] (v : ι → ℂ) : 0 ≤ 
   Finset.sum_nonneg fun _ _ => by positivity
 
 private lemma hPosOfBounded (Z : PeriodRepresentation n) (a : ℕ) {ξ : ComplexVec n} (h : MvPolynomial.eval ξ Z.additional_joint_input_proof ≠ 0) :
-    0 < Z.importedHeightGapProof a ξ := by
+    0 < Z.scaledEvalPower a ξ := by
   have h2 : 0 < 2 + normSq2 ξ := by have := sq_norm_nonneg2 ξ; linarith
   exact pow_pos (div_pos (norm_pos_iff.mpr h) (pow_pos h2 a)) a
 
 private lemma uniform_period_weight_lower_bound (Z : PeriodRepresentation n) (a : ℕ) {K : Set (ComplexVec n)} (hK : IsCompact K)
-    (hd : ∀ ξ ∈ K, MvPolynomial.eval ξ Z.additional_joint_input_proof ≠ 0) : ∃ γ > 0, ∀ ξ ∈ K, γ ≤ Z.importedHeightGapProof a ξ := by
+    (hd : ∀ ξ ∈ K, MvPolynomial.eval ξ Z.additional_joint_input_proof ≠ 0) : ∃ γ > 0, ∀ ξ ∈ K, γ ≤ Z.scaledEvalPower a ξ := by
   rcases K.eq_empty_or_nonempty with rfl | hNonzero
   · exact ⟨1, one_pos, by simp⟩
   have h2 : Continuous fun ξ : ComplexVec n => 2 + normSq2 ξ := by unfold normSq2; fun_prop
-  have hc : ContinuousOn (Z.importedHeightGapProof a) K := by
+  have hc : ContinuousOn (Z.scaledEvalPower a) K := by
     refine Continuous.continuousOn ?_
-    unfold PeriodRepresentation.importedHeightGapProof
+    unfold PeriodRepresentation.scaledEvalPower
     refine Continuous.pow (Continuous.div (MvPolynomial.continuous_eval _).norm (h2.pow a) fun ξ => ?_) a
     exact pow_ne_zero _ (by have := sq_norm_nonneg2 ξ; linarith)
   obtain ⟨x, hx, hMin⟩ := hK.exists_isMinOn hNonzero hc
-  exact ⟨Z.importedHeightGapProof a x, hPosOfBounded Z a (hd x hx), fun ξ hξ => hMin hξ⟩
+  exact ⟨Z.scaledEvalPower a x, hPosOfBounded Z a (hd x hx), fun ξ hξ => hMin hξ⟩
 
 private lemma lower_bound_on_compact_of_local {f : ComplexVec n → ℝ} {K U : Set (ComplexVec n)} (hK : IsCompact K) (hKU : K ⊆ U)
     (hf : ∀ y ∈ U, ∃ b, ∀ᶠ z in 𝓝 y, b ≤ f z) : ∃ b, ∀ y ∈ K, b ≤ f y := by
@@ -86,10 +86,10 @@ theorem intermediate_comparison_of_inputs : IntermediateComparisonStep := by
   obtain ⟨Ω, root, a, hOmegaOpen3, hRoot, hNorm5, hdisc⟩ := hT n Z
   have hOmegaOpen5 : IsOpen Ω := hOmegaOpen3.1
   have hPeriodMem : ∀ q ∈ Ω, (Fin.tail q, root q) ∈ Z.periodPoints2 := fun q hq => (hNorm5 q hq).1
-  have hScalePos : ∀ p ∈ Z.periodPoints2, 0 < Z.importedHeightGapProof a p.1 := fun p hp => hPosOfBounded Z a hp.2
-  have hsq : ∀ p ∈ Z.periodPoints2, Real.sqrt (Z.importedHeightGapProof a p.1) ^ 2 = Z.importedHeightGapProof a p.1 := fun p hp =>
+  have hScalePos : ∀ p ∈ Z.periodPoints2, 0 < Z.scaledEvalPower a p.1 := fun p hp => hPosOfBounded Z a hp.2
+  have hsq : ∀ p ∈ Z.periodPoints2, Real.sqrt (Z.scaledEvalPower a p.1) ^ 2 = Z.scaledEvalPower a p.1 := fun p hp =>
     Real.sq_sqrt (hScalePos p hp).le
-  have hBallProp : ∀ p ∈ Z.periodPoints2, ∀ s ∈ ball p.2 (Real.sqrt (Z.importedHeightGapProof a p.1)),
+  have hBallProp : ∀ p ∈ Z.periodPoints2, ∀ s ∈ ball p.2 (Real.sqrt (Z.scaledEvalPower a p.1)),
       (Fin.cons s p.1 : ComplexVec (n + 1)) ∈ Ω ∧ root (Fin.cons s p.1) = p.2 := by
     intro p hp s hs
     refine hdisc p hp s ?_
@@ -250,7 +250,7 @@ theorem intermediate_comparison_of_inputs : IntermediateComparisonStep := by
     refine lt_of_le_of_lt (hest.trans (mul_le_mul_of_nonneg_left hMassBound (by simp))) ?_
     exact ENNReal.mul_lt_top (by simp) (ENNReal.mul_lt_top (by simp)
       (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hMassBall))
-  have hon : ∀ p ∈ Z.periodPoints2, ∀ s ∈ ball p.2 (Real.sqrt (Z.importedHeightGapProof a p.1)),
+  have hon : ∀ p ∈ Z.periodPoints2, ∀ s ∈ ball p.2 (Real.sqrt (Z.scaledEvalPower a p.1)),
       W (Fin.cons s p.1) + φ (Fin.cons s p.1) = w (p.1, p.2) + l * Real.log (1 + normSq2 p.1) := by
     intro p hp s hs
     simp only [hWDef2, hPhiDef3, Fin.tail_cons, (hBallProp p hp s hs).2]
@@ -268,7 +268,7 @@ theorem intermediate_comparison_of_inputs : IntermediateComparisonStep := by
     exact (hBallProp _ hp (t' ξ) (mem_ball_self (Real.sqrt_pos.mpr (hScalePos _ hp)))).1
   · refine ⟨(mass2 Ω (fun q => ‖H q‖ ^ 2) (W + φ)).toNNReal, fun U' t' ht' => ?_⟩
     rw [ENNReal.coe_toNNReal hHMass.ne]
-    show mass2 U' (fun ξ => Z.importedHeightGapProof a ξ * ‖H (Fin.cons (t' ξ) ξ)‖ ^ 2)
+    show mass2 U' (fun ξ => Z.scaledEvalPower a ξ * ‖H (Fin.cons (t' ξ) ξ)‖ ^ 2)
       (fun ξ => w (ξ, t' ξ) + l * Real.log (1 + normSq2 ξ)) ≤ _
     rw [hMassEq, lintegral_fin_cons_split (hContTest (fun q => ‖H q‖ ^ 2) (hHCont.norm.pow 2))]
     refine (setLIntegral_mono' ht'.1.measurableSet fun ξ hξ => ?_).trans (setLIntegral_le_lintegral _ _)

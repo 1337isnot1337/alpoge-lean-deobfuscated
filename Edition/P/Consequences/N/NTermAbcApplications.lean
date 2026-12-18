@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the n-term abc conjecture for zero sums without vanishing proper subsums and
-states reductions from it to finiteness of power sum equations, injective rational
-polynomials, and powerful number results.
+Separate the abc hypotheses in three reductions. The n-term form governs power
+sums and injective polynomials. The small-exponent four-term form gives finiteness
+for four powers, and the generalized form gives finiteness for powerful values.
 -/
 
 module

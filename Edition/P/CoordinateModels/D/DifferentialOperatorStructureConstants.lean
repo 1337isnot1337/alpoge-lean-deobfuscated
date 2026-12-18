@@ -1,7 +1,7 @@
 /- Reading edition
-Introduces integer structure constants of the divided operators, proves symmetry and
-slot-degree compatibility, and characterizes exponential polynomials by each operator
-acting as multiplication by a coefficient.
+Witt differential structure constants are symmetric in the operator indices and respect slot
+degree. Addition pullback and Taylor expansion show that a polynomial sends sums to products
+universally exactly when each derivative scales it by its corresponding coefficient.
 -/
 
 module
@@ -16,27 +16,27 @@ open MvPolynomial
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {A : Type} [CommRing A]
 
 variable (p) in
-def degree_scaleCols_le (I J L : WittMultiIndex dep) : ℤ := (D p ℤ J (monomial L 1)).coeff I
+def diffStructConst (I J L : WittMultiIndex dep) : ℤ := (D p ℤ J (monomial L 1)).coeff I
 
-theorem coeff_D_monomial_cast (I J L : WittMultiIndex dep) : (D p A J (monomial L 1)).coeff I = (degree_scaleCols_le p I J L : A) := by
+theorem coeff_D_monomial_cast (I J L : WittMultiIndex dep) : (D p A J (monomial L 1)).coeff I = (diffStructConst p I J L : A) := by
   have h := diff_map (p := p) (Int.castRingHom A) J (monomial L (1 : ℤ))
   rw [map_monomial, map_one] at h
   rw [h, coeff_map]
   rfl
 
-theorem slotDegree_eq_of_structConst_ne [DecidableEq ι] {I J L : WittMultiIndex dep} (h : degree_scaleCols_le p I J L ≠
+theorem slotDegree_eq_of_structConst_ne [DecidableEq ι] {I J L : WittMultiIndex dep} (h : diffStructConst p I J L ≠
     0) : slotDegree p L = slotDegree p I + slotDegree p J := by
   obtain ⟨b, hb, hw⟩ := slot_degree_of_mem_diff_support (p := p) (mem_support_iff.mpr h)
   have : b = L := by simpa [support_monomial] using hb
   rwa [this] at hw
 
-theorem structConst_comm (I J L : WittMultiIndex dep) : degree_scaleCols_le p I J L = degree_scaleCols_le p J I L := by
-  unfold degree_scaleCols_le
+theorem structConst_comm (I J L : WittMultiIndex dep) : diffStructConst p I J L = diffStructConst p J I L := by
+  unfold diffStructConst
   rw [← constant_coeff_diff (p := p) I, ← constant_coeff_diff (p := p) J, ← Module.End.mul_apply, ← Module.End.mul_apply,
     (diff_commute I J).eq]
 
 theorem coeff_D_eq_sum (I J : WittMultiIndex dep) (Q : CoordPolynomial A dep) {s : Finset (WittMultiIndex dep)} (hs : Q.support ⊆ s) :
-    (D p A J Q).coeff I = ∑ L ∈ s, degree_scaleCols_le p I J L • Q.coeff L := by
+    (D p A J Q).coeff I = ∑ L ∈ s, diffStructConst p I J L • Q.coeff L := by
   have hQ : Q = ∑ L ∈ s, Q.coeff L • monomial L (1 : A) := by
     conv_lhs => rw [Q.as_sum]
     rw [Finset.sum_subset hs fun L _ hL => by rw [notMem_support_iff.mp hL, map_zero]]
@@ -111,9 +111,9 @@ theorem mul_mem_of_span_mul {K E : Type} [CommRing K] [Ring E] [Algebra K E] {s 
 theorem structConst_sum_mem [DecidableEq ι] {K E : Type} [CommRing K] [AddCommGroup E] [Module K E] {M : Submodule K E}
     (I J : WittMultiIndex dep) (s : Finset (WittMultiIndex dep)) {t : WittMultiIndex dep → E} (h : ∀ L,
         slotDegree p L = slotDegree p I + slotDegree p J → t L ∈ M) :
-    ∑ L ∈ s, degree_scaleCols_le p I J L • t L ∈ M := by
+    ∑ L ∈ s, diffStructConst p I J L • t L ∈ M := by
   refine M.sum_mem fun L _ => ?_
-  by_cases h0 : degree_scaleCols_le p I J L = 0
+  by_cases h0 : diffStructConst p I J L = 0
   · rw [h0, zero_smul]
     exact M.zero_mem
   · exact zsmul_mem (h L (slotDegree_eq_of_structConst_ne h0)) _

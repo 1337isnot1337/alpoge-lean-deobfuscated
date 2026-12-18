@@ -12,7 +12,7 @@ public import P.Auxiliary.P.PrimePowerFiltrationCombinationLawsPart3
 
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.TaggedLimits
+namespace AuxiliaryTheory.GrowthScaleModels.TaggedLimits
 open MetricCone
 
 def only {σ : Type} (α : σ) : Unit ↪ σ := ⟨fun _ => α, fun _ _ _ => rfl⟩
@@ -71,4 +71,4 @@ theorem dist_truncate_zeta_le (a : σ × Fin n → ℝ≥0) {c : ℝ} {A t : ℝ
   rw [div_mul_eq_mul_div, le_div_iff₀ hA']
   nlinarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.TaggedLimits
+end AuxiliaryTheory.GrowthScaleModels.TaggedLimits

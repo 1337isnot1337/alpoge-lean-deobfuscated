@@ -27,7 +27,7 @@ theorem arithmeticAction_blockDiagRepeat (n : ℕ) (t : Matrix κ ι ℤ) (x : �
   simp [AuxiliaryTheory.arithmeticAction_apply, blockDiagRepeat, Matrix.blockDiagonal_apply, Fintype.sum_prod_type]
 
 theorem map_blockDiagRepeat_replicate (n : ℕ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    commutant_bound_of_pow_sub (blockDiagRepeat n t) (replicate2 n S) = replicate2 n (commutant_bound_of_pow_sub t S) := by
+    mapIntMatrix (blockDiagRepeat n t) (replicate2 n S) = replicate2 n (mapIntMatrix t S) := by
   refine SubmoduleModel.Sub.ext fun y => ?_
   simp only [SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_pi2]
   constructor
@@ -100,7 +100,7 @@ theorem EquivariantBasisChanges.has_bound {S : A.M.Sub ι} {S' : A.M.Sub κ} (h 
 
 theorem hasBound_replicate_of_map {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) {S : A.M.Sub ι}
     (hS : A.Generated S) {r : ℝ} (hr : ∀ k i, g k i ≠ 0 → Real.log |(g k i : ℝ)| ≤ r) (n : ℕ) {α s : ℝ}
-    (h : A.HasConeLowerBound (replicate2 n (commutant_bound_of_pow_sub g S)) (α - r) s) :
+    (h : A.HasConeLowerBound (replicate2 n (mapIntMatrix g S)) (α - r) s) :
     A.HasConeLowerBound (replicate2 n S) α (s + n * A.tau2 g S - n * logRowSupport g) := by
   rw [← map_blockDiagRepeat_replicate] at h
   have := HasConeLowerBound.binomialRowFactor (α := α) (injective_blockDiagRepeat_mulVec n hg) (by simpa using log_abs_blockDiagRepeat_le n hr) h

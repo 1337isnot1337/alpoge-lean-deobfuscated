@@ -163,7 +163,7 @@ theorem exists_generic_point_extension : GenericCharacterExtension := by
     exists_basis_polynomial_multiple2 A z hBasisMem10 hz b (by exact_mod_cast hNonzero56) b.2
   set H := MvPolynomial.map (algebraMap k ℂ) c
   let hom : ComplexPoint A → (A →ₐ[k] ℂ) := fun φ => φ
-  have hHomNe : ∀ φ : ComplexPoint A, MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion z) H ≠ 0 → hom φ b ≠ 0 := by
+  have hHomNe : ∀ φ : ComplexPoint A, MvPolynomial.eval (φ.evalFamily z) H ≠ 0 → hom φ b ≠ 0 := by
     intro φ hφ hb
     apply hφ
     let z' : Fin n → A := fun i => ⟨z i, hBasisMem10 i⟩
@@ -173,7 +173,7 @@ theorem exists_generic_point_extension : GenericCharacterExtension := by
     have e' := congrArg (hom φ) e
     rw [map_mul, hb, zero_mul, ← AlgHom.comp_apply, MvPolynomial.comp_aeval, MvPolynomial.aeval_def,
       ← MvPolynomial.eval_map] at e'
-    have hEvalEq : φ.mul_vec_eq_of_cm_fixed_torsion z = fun i => hom φ (z' i) := funext fun i => val_coe_eq_apply φ (z' i)
+    have hEvalEq : φ.evalFamily z = fun i => hom φ (z' i) := funext fun i => val_coe_eq_apply φ (z' i)
     rw [hEvalEq]
     exact e'
   let e : ComplexPoint A → ComplexPoint R := fun φ =>

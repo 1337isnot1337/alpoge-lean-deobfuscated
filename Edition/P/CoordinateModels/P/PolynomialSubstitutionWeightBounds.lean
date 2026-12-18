@@ -1,7 +1,7 @@
 /- Reading edition
-Tracks coefficient degree bounds of Witt vectors under integer polynomial substitution and
-Frobenius, then shows substituting integer polynomials into a representation preserves
-weight-at-most and translated weight-above memberships.
+Bounds HasWittDegreeBound under aeval and Frobenius for integer Ξ, then substitutes
+into CoordPolynomial K dep. In prime char p with dep l ≤ n, weightAtMost N maps to e₀
+* N if totalDegree ≤ e₀ and translatedWeightAbove pulls back from eval ω ∘ Ξ to ω.
 -/
 
 module
@@ -45,7 +45,7 @@ theorem degreeBound_aeval_sub (hm : Monotone Φ.F) {u c : σ → WittVector p S}
   have hu0 : ∀ i, HasWittDegreeBound Φ 0 m (u i) := fun i => by
     simpa using ((hu i).mono hm hγ).add (hc i)
   induction P using MvPolynomial.induction_on with
-  | C a => simpa using HasWittDegreeBound.topPath
+  | C a => simpa using HasWittDegreeBound.zero_wittVector
   | add P Q hP hQ =>
     have e : aeval u (P + Q) - aeval c (P + Q) = (aeval u P - aeval c P) + (aeval u Q - aeval c Q) := by
       rw [map_add, map_add]; ring
@@ -95,13 +95,13 @@ end Filtration9
 variable {K : Type} [CommRing K] {ι : Type} {dep : ι → ℕ}
 
 variable (p n K dep) in
-def residue_partition_sum_mem (Ξ : ι → MvPolynomial (Fin d) ℤ) : CoordinateFamily p ι (CoordPolynomial K fun _ : Fin d => n) :=
+def substitutionFamily (Ξ : ι → MvPolynomial (Fin d) ℤ) : CoordinateFamily p ι (CoordPolynomial K fun _ : Fin d => n) :=
   CoordinateFamily.iterateFrobenius2 (fun l => n - dep l) fun l => aeval (wittVariables p (fun _ : Fin d => n) K) (Ξ l)
 
 variable [CharP K p] {Ξ : ι → MvPolynomial (Fin d) ℤ}
 
 theorem ev_substitution_integer (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ) (R : CoordPolynomial K dep) :
-    ev K _ (integerWittPoint p K z) (ev K dep (residue_partition_sum_mem p n K dep Ξ) R) = ev K dep (integerWittPoint p K fun l => eval z (Ξ l)) R := by
+    ev K _ (integerWittPoint p K z) (ev K dep (substitutionFamily p n K dep Ξ) R) = ev K dep (integerWittPoint p K fun l => eval z (Ξ l)) R := by
   rw [ev_map_eq, ← iterateFrobenius_integerPoint fun l => n - dep l]
   refine DFunLike.congr_fun (ev_eq_of_truncate_eq fun l => TruncatedWittVector.ext fun j => ?_) R
   have key : WittVector.truncate n (WittVector.map (ev K (fun _ : Fin d => n) (integerWittPoint p K z) : _ →+* K)
@@ -112,7 +112,7 @@ theorem ev_substitution_integer (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ) (R
     exact truncate_map_ev_genericWitt (K := K) (dep := fun _ : Fin d => n) (integerWittPoint p K z) i
   have hj := congrArg (TruncatedWittVector.coeff ⟨j, j.2.trans_le (hn l)⟩) key
   simp only [WittVector.coeff_truncate, WittVector.map_coeff] at hj
-  rw [WittVector.coeff_truncate, WittVector.coeff_truncate, coeff_iterateFrobenius, CoordinateFamily.map, WittVector.map_coeff, residue_partition_sum_mem,
+  rw [WittVector.coeff_truncate, WittVector.coeff_truncate, coeff_iterateFrobenius, CoordinateFamily.map, WittVector.map_coeff, substitutionFamily,
     coeff_iterateFrobenius, map_pow, hj]
 
 variable [Fintype ι] [DecidableEq ι]
@@ -133,16 +133,16 @@ theorem truncDegWeight_eq_indexWeight (a : WittMultiIndex fun _ : Fin d => n) :
   rw [← indicatorWeight_univ]
   exact scaled_weight_eq_index_weight_mul (fun _ => le_rfl) _ a
 
-theorem substitution_weightAtMost (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hFiltrationRelation : ∀ l, (Ξ l).totalDegree ≤ e₀) {N : ℝ} {R : CoordPolynomial K dep}
-    (hR : R ∈ weightAtMost p dep K 1 N) : ev K dep (residue_partition_sum_mem p n K dep Ξ) R ∈ weightAtMost p _ K 1 (e₀ * N) := by
+theorem substitution_weightAtMost (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hTotalDeg : ∀ l, (Ξ l).totalDegree ≤ e₀) {N : ℝ} {R : CoordPolynomial K dep}
+    (hR : R ∈ weightAtMost p dep K 1 N) : ev K dep (substitutionFamily p n K dep Ξ) R ∈ weightAtMost p _ K 1 (e₀ * N) := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hm : Monotone (weightFiltration p (fun _ : Fin d => n) K n Finset.univ).F := weightFiltration_monotone _
-  have h : ev K dep (residue_partition_sum_mem p n K dep Ξ) R ∈
+  have h : ev K dep (substitutionFamily p n K dep Ξ) R ∈
       (weightFiltration p (fun _ : Fin d => n) K n Finset.univ).F ⌊e₀ * N * (p : ℝ) ^ n / p⌋ := by
     refine ev_mem_filtration_of_slot_bound _ hm (fun c => C_mem_weightFiltration _ c) (g := fun l => e₀ * 1 * (p : ℤ) ^ (n - dep l))
       (fun l j _ => ?_) fun a ha => ?_
     · refine iterateFrobenius_coeff_mem (fun l => n - dep l) (fun l => aeval (wittVariables p (fun _ : Fin d => n) K) (Ξ l)) l
-        (hasWittDegreeBound_aeval hm zero_le_one (fun i => ?_) (hFiltrationRelation l)) (le_refl j)
+        (hasWittDegreeBound_aeval hm zero_le_one (fun i => ?_) (hTotalDeg l)) (le_refl j)
       simpa using genericWitt_degreeBound (p := p) (K := K) (dep := fun _ : Fin d => n) (n := n) Finset.univ i j
     · rw [Int.le_floor, le_div_iff₀ hp]
       simp only [mul_one, mul_assoc]
@@ -156,7 +156,7 @@ theorem substitution_weightAtMost (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hFiltr
 
 theorem substitution_translatedWeightAbove (hn : ∀ l, dep l ≤ n) (ω : Fin d → ℤ) {θ : ℝ} {R : CoordPolynomial K dep}
     (hR : R ∈ translatedWeightAbove dep K (integerWittPoint p K fun l => eval ω (Ξ l)) 1 θ) :
-    ev K dep (residue_partition_sum_mem p n K dep Ξ) R ∈ translatedWeightAbove _ K (integerWittPoint p K ω) 1 θ := by
+    ev K dep (substitutionFamily p n K dep Ξ) R ∈ translatedWeightAbove _ K (integerWittPoint p K ω) 1 θ := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   set Φ := vanishingFiltration (fun _ : Fin d => n) K n Finset.univ (integerWittPoint p K ω) with hΦ
   have hm : Monotone Φ.F := fun x y hxy Q hQ => weightFiltration_monotone _ hxy hQ
@@ -166,8 +166,8 @@ theorem substitution_translatedWeightAbove (hn : ∀ l, dep l ≤ n) (ω : Fin d
     exact C_mem_weightFiltration _ c
   set η : CoordinateFamily p ι (CoordPolynomial K fun _ : Fin d => n) := CoordinateFamily.iterateFrobenius2 (fun l => n - dep l)
     ((fun l => aeval (wittVariables p (fun _ : Fin d => n) K) (Ξ l)) - integerWittPoint p _ fun l => eval ω (Ξ l)) with hη
-  have e : residue_partition_sum_mem p n K dep Ξ = CoordinateFamily.map (algebraMap K _) (integerWittPoint p K fun l => eval ω (Ξ l)) + η := by
-    rw [hη, iterateFrobenius_sub, iterateFrobenius_integerPoint, CoordinateFamily.map_integer_family, residue_partition_sum_mem, add_sub_cancel]
+  have e : substitutionFamily p n K dep Ξ = CoordinateFamily.map (algebraMap K _) (integerWittPoint p K fun l => eval ω (Ξ l)) + η := by
+    rw [hη, iterateFrobenius_sub, iterateFrobenius_integerPoint, CoordinateFamily.map_integer_family, substitutionFamily, add_sub_cancel]
   have h : ev K dep η (translateWitt dep K (integerWittPoint p K fun l => eval ω (Ξ l)) R) ∈ Φ.F (-(⌊θ * (p : ℝ) ^ n / p⌋ + 1)) := by
     refine ev_mem_filtration_of_slot_bound Φ hm hK (g := fun l => -1 * (p : ℤ) ^ (n - dep l))
       (fun l j hj => ?_) fun a ha => ?_

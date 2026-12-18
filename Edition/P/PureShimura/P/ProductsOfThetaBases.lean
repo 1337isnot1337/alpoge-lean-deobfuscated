@@ -11,7 +11,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace PureShimura2.LinearGroup.ThetaProductConstruction
 open Matrix Complex Set Filter Topology MvPolynomial Metric PureShimura2.HasLocalProductExpansion
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {D D' E : Datum2} {κ κ' : Type} {M k j : ℕ} {Λ : Subgroup (IntGL D.n)} {Λ' : Subgroup (IntGL D'.n)}
 
 theorem binaryEquiv [Fintype κ] {P : MvPolynomial κ ℂ} (h : P.IsHomogeneous j) : ∃ (ι : Type) (_ : Fintype ι) (c : ι → ℂ)
@@ -50,8 +50,8 @@ theorem coordWeight {ε A B p q C : ℝ} (c0 : 0 < C) (exists_injective_family_o
     ε / C * A ≤ p := by
   rw [div_mul_eq_mul_div, div_le_iff₀ c0]
   exact le_of_mul_le_mul_right (by nlinarith [mul_le_mul_of_nonneg_left hq p0]) exists_injective_family_of_distinct_fibers
-theorem admissible_of_choice {x y : κ → ℂ} {g g' s : ℂ} (x0 : x ≠ 0) (hStepAux5 : g ≠ 0) (s0 : s ≠ 0) (h : ∀ i, y i * g' = s * (x i * g)) :
-    Orthogonal2 x y := by
+theorem proportional_of_mul_eq_mul {x y : κ → ℂ} {g g' s : ℂ} (x0 : x ≠ 0) (hStepAux5 : g ≠ 0) (s0 : s ≠ 0) (h : ∀ i, y i * g' = s * (x i * g)) :
+    NonzeroScalarProportional x y := by
   have : g' ≠ 0 := fun z => x0 (_root_.funext fun i => by simpa [z, s0, hStepAux5] using (h i).symm)
   refine ⟨s * g / g', div_ne_zero (mul_ne_zero s0 hStepAux5) this, _root_.funext fun i => ?_⟩
   show y i = s * g / g' * x i
@@ -80,7 +80,7 @@ theorem pow_product (B : ThetaBaseData D M Λ k θ) {e : ℕ} (e0 : 0 < e) : The
   · have l : ∀ i, θ (act2 γ y) i = _ * θ y i := fun i => (coordForm i).2 γ g y v
     simp only [l, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin, pow_mul]
   · obtain ⟨c, c0, -⟩ := hMax2 (hNE B u)
-    exact B.sep y u y' v (admissible_of_choice (hNE B u) (pow_ne_zero e c0) s0 fun i => (intCast_mulVec_eq _ i c).symm.trans
+    exact B.sep y u y' v (proportional_of_mul_eq_mul (hNE B u) (pow_ne_zero e c0) s0 fun i => (intCast_mulVec_eq _ i c).symm.trans
       ((congrFun h (Fin.cons i fun _ => c)).trans (congrArg (s * ·) (intCast_mulVec_eq _ i c))))
   · obtain ⟨c, c0, -⟩ := hMax2 (hNE B (a.2.1 0 (mem_ball_self one_pos)))
     exact B.theta_tangent_eq_zero_of_proportional y a _ (denominator_mul_inv_height_pow_le (fun t => θ (y t) c ^ e) (fun i => differentiable_comp_curve a (coordForm i).1.1) ((differentiable_comp_curve a (coordForm c).1.1).pow e)
@@ -100,7 +100,7 @@ theorem pow_product (B : ThetaBaseData D M Λ k θ) {e : ℕ} (e0 : 0 < e) : The
     (norm_le_pi_norm (fun I : Fin (e + 1) → κ => ∏ l, θ y (I l)) fun _ => c))
 theorem scale2 (B : ThetaBaseData D M Λ k θ) {x} (u : x ∈ D.X) : ∃ j, 0 < j ∧ ∀ n J, 0 < n → J = j * n → ∃ h : MvPolynomial κ ℂ,
     h.IsHomogeneous J ∧ eval (θ x) h ≠ 0 ∧ ∀ ε : ℝ, 0 < ε → ∃ K ⊆ D.X, IsCompact K ∧
-      ∀ y ∈ D.X, ε * ‖θ y‖ ^ J ≤ ‖eval (θ y) h‖ → y ∈ relfinrank_bounds_of_orbit_card Λ K := by
+      ∀ y ∈ D.X, ε * ‖θ y‖ ^ J ≤ ‖eval (θ y) h‖ → y ∈ orbitSet Λ K := by
   obtain ⟨j, h, hJCastNonneg, h1, h2, h3⟩ := B.boundedCoannihilator x u
   refine ⟨j, hJCastNonneg, ?_⟩
   rintro n _ n0 rfl
@@ -170,7 +170,7 @@ theorem group_compatibility_of_lifts (lp : productCompat) (p : IsProductDatum e)
   · rintro ⟨a, a1, b, b1, h⟩
     exact ⟨_, ⟨(⟨a, f.1 a1⟩, ⟨b, f'.1 b1⟩), ⟨a1, b1⟩, rfl⟩, Units.ext ((hg a b).trans h.symm)⟩
 theorem paired_mem_orbit_product (lp : productCompat) (p : IsProductDatum e) {G} (l : ∀ γ, γ ∈ G ↔ ∃ a ∈ Λ, ∃ b ∈ Λ', γ.1 = shiftedVertexProduct e a.1 b.1) {S S' T x x'}
-    (a : x ∈ relfinrank_bounds_of_orbit_card Λ S) (b : x' ∈ relfinrank_bounds_of_orbit_card Λ' S') (h : ∀ y ∈ S, ∀ y' ∈ S', prob e y y' ∈ T) : prob e x x' ∈ relfinrank_bounds_of_orbit_card G T := by
+    (a : x ∈ orbitSet Λ S) (b : x' ∈ orbitSet Λ' S') (h : ∀ y ∈ S, ∀ y' ∈ S', prob e y y' ∈ T) : prob e x x' ∈ orbitSet G T := by
   obtain ⟨α, a1, y, a2, rfl⟩ := a
   obtain ⟨β, b1, y', hYPrime, rfl⟩ := b
   obtain ⟨γ, g⟩ := (lp D D' E e p).2.1 α β
@@ -194,9 +194,9 @@ theorem signMatrix (lp : productCompat) (p : IsProductDatum e) (B : ThetaBaseDat
   · rw [stateAt_baseChangePointMap, stateAt_baseChangePointMap] at h
     obtain ⟨c, c0, -⟩ := hMax2 (hNE B u)
     obtain ⟨c', hMem82, -⟩ := hMax2 (hNE B' u')
-    exact paired_mem_orbit_product lp p (fun γ => (lp D D' E e p).1 M γ base_ad_cube_mul_vec) (B.sep x u y v (admissible_of_choice (g' := θ' y' c') (hNE B u) hMem82 s0 fun i =>
+    exact paired_mem_orbit_product lp p (fun γ => (lp D D' E e p).1 M γ base_ad_cube_mul_vec) (B.sep x u y v (proportional_of_mul_eq_mul (g' := θ' y' c') (hNE B u) hMem82 s0 fun i =>
       congrFun h (i, c'))) (B'.sep x' u' y' v'
-      (admissible_of_choice (hNE B' u') c0 s0 fun i => (mul_comm _ (θ y c)).trans ((congrFun h (c, i)).trans (congrArg (s * ·) (mul_comm _ _)))))
+      (proportional_of_mul_eq_mul (hNE B' u') c0 s0 fun i => (mul_comm _ (θ y c)).trans ((congrFun h (c, i)).trans (congrArg (s * ·) (mul_comm _ _)))))
       fun _ a _ b => congrArg₂ (prob e) a b
   · have o := a.2.1 0 (mem_ball_self one_pos)
     obtain ⟨c, c0, -⟩ := hMax2 (hNE B (p1 _ o).1)

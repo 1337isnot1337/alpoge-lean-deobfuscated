@@ -14,7 +14,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 variable {p : ℕ} [Fact p.Prime]
@@ -35,19 +35,19 @@ def teichmullerWordSum {m : ℕ} (u : List (LevelVector p m × PrimeFieldClosure
 def inverseFrobeniusWord {m : ℕ} (D : ℕ) (u : List (LevelVector p m × PrimeFieldClosure p)) : List (LevelVector p m × PrimeFieldClosure p) := u.map fun l => (l.1, inverseIterateFrobenius D l.2)
 
 section Abstract
-variable {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
+variable {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ)
 
 def WordCongruenceApproximation : Prop := ∀ u u' : List (LevelVector p m × PrimeFieldClosure p), (∀ l ∈ u, l.1 0 = 0) → (∀ l ∈ u', l.1 0 = 0) →
   (teichmullerWordSum u).CompatibleOrder (m + 1) (teichmullerWordSum u') →
-  ∃ c : ℝ, ∀ᶠ D in atTop, ControlledApprox (X.scale2 D (inverseFrobeniusWord D u)) (X.scale2 D (inverseFrobeniusWord D u')) (c / (p : ℝ) ^ D)
+  ∃ c : ℝ, ∀ᶠ D in atTop, ControlledApprox (X.levelOrbitPoint D (inverseFrobeniusWord D u)) (X.levelOrbitPoint D (inverseFrobeniusWord D u')) (c / (p : ℝ) ^ D)
 
 def WordCauchyEstimate : Prop := ∀ u : List (LevelVector p m × PrimeFieldClosure p), ∃ c : ℝ, ∀ᶠ D in atTop, ∀ D' ≥ D,
-  ControlledApprox (X.scale2 D (inverseFrobeniusWord D u)) (X.scale2 D' (inverseFrobeniusWord D' u)) (c / (p : ℝ) ^ D)
+  ControlledApprox (X.levelOrbitPoint D (inverseFrobeniusWord D u)) (X.levelOrbitPoint D' (inverseFrobeniusWord D' u)) (c / (p : ℝ) ^ D)
 
 structure WittOrbitPoints where
   pt : WittCoordinates3 p → Ω.F
   word : ∀ (u : List (LevelVector p m × PrimeFieldClosure p)) w, (∀ l ∈ u, l.1 0 = 0) → (teichmullerWordSum u).CompatibleOrder (m + 1) w →
-    HasGeometricApproximation p (fun D => X.scale2 D (inverseFrobeniusWord D u)) (pt w)
+    HasGeometricApproximation p (fun D => X.levelOrbitPoint D (inverseFrobeniusWord D u)) (pt w)
   move : ∀ (g : LinearGroup p m) (w : WittCoordinates3 p), w 0 = 0 → g.1 (basisVector 0) = basisVector 0 → modularAction g (hyp 1 0) = hyp 1 0 →
     X.a g • pt w = pt (liftedGeneratorAction g w)
   lim_mem : ∀ a (t : (PrimeFieldClosure p)ˣ) (w : WittCoordinates3 p), a ≠ 0 → w 0 = 0 →
@@ -58,7 +58,7 @@ structure WittOrbitLines extends WittOrbitPoints X where
   line : WittCoordinates3 p → ℕ → Ω.F
   congr : ∀ (v v' : WittCoordinates3 p) j, v 0 = 0 → v' 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 → v.CompatibleOrder (m + 1) v' →
     line v j = line v' j
-  int : ∀ (a : LevelVector p m) j, a 0 = 0 → IsPrimitive2 a → j ≤ m + 1 → line (liftLevelVector a) j = X.ζ (linearCombo a j)
+  int : ∀ (a : LevelVector p m) j, a 0 = 0 → IsPrimitive2 a → j ≤ m + 1 → line (liftLevelVector a) j = X.ζ (cyclicSubmodule a j)
   fixedLine : ∀ (g : LinearGroup p m) (v : WittCoordinates3 p) j, v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 → g.1 (basisVector 0) = basisVector 0 →
     modularAction g (hyp 1 0) = hyp 1 0 → X.a g • line v j = line (liftedGeneratorAction g v) j
   unitScale2 : ∀ a (t : (PrimeFieldClosure p)ˣ) (v : WittCoordinates3 p) j, a ≠ 0 → v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 →
@@ -68,11 +68,11 @@ structure WittOrbitLines extends WittOrbitPoints X where
     (∀ l, g.1 (basisVector l) = basisVector (Equiv.swap 0 i l)) → X.a g • line v j = line v j
   hSmulSupported : ∀ (v : WittCoordinates3 p) j, v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 → X.Over {N | compatibleAt 1 0 N} (line v j)
   val_sup_add_val_inf2 : ∀ (v : WittCoordinates3 p) j, v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 →
-    (line v j ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (toFamily2 (basisVector 0)) = pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ (toFamily2 (basisVector 0))
+    (line v j ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (spanSingleton (basisVector 0)) = pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ (spanSingleton (basisVector 0))
 end Abstract
 
-def ForAllOddPrimeTorusOrbits (Q : ∀ {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ}, TorusOrbits m Ω κ → Prop) : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : TorusOrbits m Ω κ), p ≠ 2 → Q X
+def ForAllOddPrimeTorusOrbits (Q : ∀ {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ}, EquivariantGaussianEmbedding m Ω κ → Prop) : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : EquivariantGaussianEmbedding m Ω κ), p ≠ 2 → Q X
 
 def FiltrationApproximationLaws : Prop := ∀ (p : ℕ) [Fact p.Prime] (M : FiniteRankModel.{0} (PrimeFieldClosure p)) (x : ℕ → M.F),
   ((∃ c : ℝ, ∀ᶠ D in atTop, ∀ D' ≥ D, ControlledApprox (x D) (x D') (c / (p : ℝ) ^ D)) → ∃ y, HasGeometricApproximation p x y) ∧
@@ -122,22 +122,22 @@ structure WittFrameBaseLaws (ζ : PrimePowerCombination W n) (ξ : WittFrameComb
       Uniform2 (fun ω α => Sum.elim Z V α ω) ∧ Uniform2 (fun ω α => Sum.elim Z' V α ω) ∧
       ∀ b, ∃ N, ColumnTorusCompatibility ζ ξ (Sum.elim Z V) (.inr b) N ∧ ColumnTorusCompatibility ζ ξ (Sum.elim Z' V) (.inr b) N
   shearMatrix : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (α γ : σ) (i : ℕ) (χ : ZMod (p ^ n)),
-    α ≠ γ → Uniform2 (fun ω α => E α ω) → (∀ k, level2 (fun j => a (α, j)) (k + i) ≤ level2 (fun j => a (γ, j)) k) →
+    α ≠ γ → Uniform2 (fun ω α => E α ω) → (∀ k, tailWeight (fun j => a (α, j)) (k + i) ≤ tailWeight (fun j => a (γ, j)) k) →
     ζ (Function.update E α fun ω => E α ω + (p : ZMod (p ^ n)) ^ i * χ * E γ ω) a = ζ E a
 end Rule
 
 section System
-variable [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0) (m : ℕ)
+variable [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0) (m : ℕ)
 
 def HasCompatibleColumnGradings (ξ : WittFrameCombination W (m + 1)) : Prop :=
-  WittFrameBaseLaws (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ ∧ ∀ (ι : ℕ ↪ ℕ) {A : Type} [Fintype A] [DecidableEq A] (i : A ↪ ℕ) (l : A)
+  WittFrameBaseLaws (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) ξ ∧ ∀ (ι : ℕ ↪ ℕ) {A : Type} [Fintype A] [DecidableEq A] (i : A ↪ ℕ) (l : A)
     (c : A → ZMod (p ^ (m + 1))), c l = 1 →
-    ∃ N, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ
+    ∃ N, ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) ξ
         (Function.update (fun k => coordForm ι (basisVector (i k) : LevelVector p m)) l (coordForm ι (∑ k, c k • basisVector (i k) : LevelVector p m))) l N ∧
-      N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (∑ k, c k • basisVector (i k) : LevelVector p m)) ∧ N.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) (i l))
+      N.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (∑ k, c k • basisVector (i k) : LevelVector p m)) ∧ N.down2 = S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) (i l))
 
 def IsAdmissibleFrameCombination (ξ : WittFrameCombination W (m + 1)) : Prop :=
-  HasCompatibleColumnGradings S U lam m ξ ∧ WittFrameCombinationLaws (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U))
+  HasCompatibleColumnGradings S U lam m ξ ∧ WittFrameCombinationLaws (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U))
 
 def RowLevelCompatibility (ok : ∀ {A : Type}, (A → ResidueClosureWittVectors p) → Prop) : Prop :=
   ∀ (o : ℕ) (ho : o < m + 1) (ξ : WittFrameCombination W (m + 1)) (compositeMap : WittFrameCombination W (o + 1)), IsAdmissibleFrameCombination S U lam m ξ →
@@ -149,15 +149,15 @@ def IsTwoCoordinateTeichmullerRow {A : Type} (w : A → ResidueClosureWittVector
   w b = (p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t ∧ ∀ k, k ≠ a → k ≠ b → w k = 0
 end System
 
-def ForAllAdmissibleSchemes (Q : ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W}, Scheme2 D → Set ℝ → ℝ≥0 → ℕ → Prop) :
+def ForAllAdmissibleSchemes (Q : ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W}, WindowWeightScheme D → Set ℝ → ℝ≥0 → ℕ → Prop) :
     Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) [W.IsDense] (D : WeightedSupportSystem W) (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0) (m : ℕ),
-    IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam → Q S U lam m
+  ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) [W.IsDense] (D : WeightedSupportSystem W) (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0) (m : ℕ),
+    IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam → Q S U lam m
 
 def OrbitLineRenamingCompatibility : Prop := FiltrationApproximationLaws → ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
-  ∀ (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : TorusOrbits m Ω κ) (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ)
+  ∀ (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : EquivariantGaussianEmbedding m Ω κ) (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ)
     (Λ : WittOrbitLines X) (h : finiteRenamingGroup) (g : LinearGroup p m) (v : WittCoordinates3 p) (j : ℕ),
-    (∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) → v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 → g.1 (basisVector 0) = basisVector 0 →
+    (∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) → v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 → g.1 (basisVector 0) = basisVector 0 →
     modularAction g (hyp 1 0) = hyp 1 0 → (∀ l, v l ≠ 0 → rename2 h (coordForm ι (basisVector l : LevelVector p m)) = coordForm ι (g.1 (basisVector l))) →
     h • mapFilt hφ (Λ.line v j) = mapFilt hφ (Λ.line (liftedGeneratorAction g v) j)
 
@@ -175,16 +175,16 @@ def TwoCoordinateLevelCompatibility : Prop := FiltrationApproximationLaws → Fo
 def RowCompatibilityOfTwoCoordinate : Prop := ForAllAdmissibleSchemes fun S U lam m => RowLevelCompatibility S U lam m IsTwoCoordinateTeichmullerRow → RowLevelCompatibility S U lam m fun _ => True
 def BlockTorusOfLevelCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ _ _ S U lam m => (∀ o, ∃ compositeMap, IsAdmissibleFrameCombination S U lam o compositeMap) →
   (RowLevelCompatibility S U lam m fun _ => True) → ∀ ξ, IsAdmissibleFrameCombination S U lam m ξ →
-    blockTorusApproximation (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U))
+    blockTorusApproximation (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U))
 def RowGramBoundOfBlockTorus : Prop := FiltrationApproximationLaws → ForAllAdmissibleFrameData fun ζ ξ κ => frameTransport ξ → WittFrameCombinationLaws ζ ξ κ → blockTorusApproximation ζ ξ κ →
   rowInterpolationGramBound ξ κ
 def TwoRowBoundOfRowGramBound : Prop := ForAllAdmissibleFrameData fun ζ ξ κ => WittFrameCombinationLaws ζ ξ κ → rowInterpolationGramBound ξ κ → twoRowInterpolationBound ξ κ
 def CorePushforwardPreservation : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) (c : Core W) (n : ℕ) (ζ : PrimePowerCombination c.W' n)
-  (ξ : WittFrameCombination c.W' n) (κ : ℝ), (WittFrameBaseLaws ζ ξ → WittFrameBaseLaws (pushforwardFrame c ζ) fun Z w a => c.shiftIncrement (ξ Z w a)) ∧
-    (blockTorusApproximation ζ ξ κ → blockTorusApproximation (pushforwardFrame c ζ) (fun Z w a => c.shiftIncrement (ξ Z w a)) κ)
-def CoreAuxiliaryEstimatesExist : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) (c : Core W) (D : WeightedSupportSystem c.W') (S : Scheme2 D)
-  (U : Set ℝ) (lam : ℝ≥0) (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam →
-    ∃ ξ, AuxiliaryEstimates (pushforwardFrame c (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1))) ξ (logInner p (indicatorWeight U) (indicatorWeight U)) lam
+  (ξ : WittFrameCombination c.W' n) (κ : ℝ), (WittFrameBaseLaws ζ ξ → WittFrameBaseLaws (pushforwardFrame c ζ) fun Z w a => c.pushforward (ξ Z w a)) ∧
+    (blockTorusApproximation ζ ξ κ → blockTorusApproximation (pushforwardFrame c ζ) (fun Z w a => c.pushforward (ξ Z w a)) κ)
+def CoreAuxiliaryEstimatesExist : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) (c : Core W) (D : WeightedSupportSystem c.W') (S : WindowWeightScheme D)
+  (U : Set ℝ) (lam : ℝ≥0) (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam →
+    ∃ ξ, AuxiliaryEstimates (pushforwardFrame c (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1))) ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)) lam
 def ReductionToCoreAuxiliaryEstimates : Prop := CoreAuxiliaryEstimatesExist → combinationSystemExistence
 
 theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaws) (cmFieldPropertiesProof : WittMatrixGenerationModPow) (frame : WittFrameCompletion)
@@ -193,7 +193,7 @@ theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaw
     (modulus : FrameContinuityOfCombinationLaws) (leaf : TwoCoordinateLevelCompatibility) (hLeafStep : RowCompatibilityOfTwoCoordinate) (action : BlockTorusOfLevelCompatibility) (saturated_of_lift_base : RowGramBoundOfBlockTorus)
     (fibre : TwoRowBoundOfRowGramBound) (inc : CorePushforwardPreservation) : CoreAuxiliaryEstimatesExist := by
   intro p _ _ W c D S U lam m hU hI ok
-  have odd : p ≠ 2 := by have := S.hScaledBound8; omega
+  have odd : p ≠ 2 := by have := S.seven_le_prime; omega
   have lines : ForAllOddPrimeTorusOrbits fun X => Nonempty (WittOrbitLines X) := fun p _ m Ω κ X h =>
     line lim cmFieldPropertiesProof frame p m Ω κ X h (orbit lim p m Ω κ X h (congr p m Ω κ X h) (hCongrB p m Ω κ X h))
   have full : ∀ o, ∃ ξ, IsAdmissibleFrameCombination S U lam o ξ := fun o => by
@@ -201,16 +201,16 @@ theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaw
     have ex := S.exact hU hI ok (o + 1)
     exact ⟨ξ, hξ, additionLawsExistIff lim p _ _ _ ξ _ o.succ_pos odd ex hξ.1 (transport cmFieldPropertiesProof frame p _ _ _ ξ _ o.succ_pos odd ex hξ.1)⟩
   obtain ⟨ξ, hξ⟩ := full m
-  have act : blockTorusApproximation (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U)) :=
+  have act : blockTorusApproximation (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)) :=
     action p c.W' D S U lam m hU hI ok full
       (hLeafStep p c.W' D S U lam m hU hI ok (leaf lim p c.W' D S U lam m hU hI ok)) ξ hξ
-  have ex := (S.exact hU hI ok (m + 1)).shiftIncrement c
-  have rule' := (inc p W c _ _ ξ (logInner p (indicatorWeight U) (indicatorWeight U))).1 hξ.1.1
-  have act' : blockTorusApproximation _ (fun Z w a => c.shiftIncrement (ξ Z w a)) _ := (inc p W c _ _ ξ _).2 act
-  have tr : frameTransport fun Z w a => c.shiftIncrement (ξ Z w a) := transport cmFieldPropertiesProof frame p _ _ _ _ _ m.succ_pos odd ex rule'
+  have ex := (S.exact hU hI ok (m + 1)).pushforward c
+  have rule' := (inc p W c _ _ ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U))).1 hξ.1.1
+  have act' : blockTorusApproximation _ (fun Z w a => c.pushforward (ξ Z w a)) _ := (inc p W c _ _ ξ _).2 act
+  have tr : frameTransport fun Z w a => c.pushforward (ξ Z w a) := transport cmFieldPropertiesProof frame p _ _ _ _ _ m.succ_pos odd ex rule'
   have fr := additionLawsExistIff lim p _ _ _ _ _ m.succ_pos odd ex rule' tr
-  have hLimRule : rowInterpolationGramBound (fun Z w a => c.shiftIncrement (ξ Z w a)) _ := saturated_of_lift_base lim p _ _ _ _ _ m.succ_pos odd ex rule' tr fr act'
-  exact ⟨_, ex, fr, modulus lim p _ _ _ _ _ m.succ_pos odd ex rule' fr _ _ (frame_laws_pushforward c (S.scheme_tensor_admissible ok.pf ok.le)), hLimRule,
+  have hLimRule : rowInterpolationGramBound (fun Z w a => c.pushforward (ξ Z w a)) _ := saturated_of_lift_base lim p _ _ _ _ _ m.succ_pos odd ex rule' tr fr act'
+  exact ⟨_, ex, fr, modulus lim p _ _ _ _ _ m.succ_pos odd ex rule' fr _ _ (frame_laws_pushforward c (S.weightedGeneratorSum_laws ok.pf ok.le)), hLimRule,
     fibre p _ _ _ _ _ m.succ_pos odd ex rule' fr hLimRule, tr, act'⟩
 
 end ArithmeticCore.NumberFields

@@ -13,7 +13,7 @@ namespace PureShimuraBounds2.LatticeExpressionJoinBound.RootSpaces
 open PureShimura2 Matrix AlgebraicHeight K K.P PureShimura2.L PureShimura2.LT PureShimura2.LT.A PureShimura2.Lattice3.TorusWeightDecomposition PureShimura2.normProduct.RealRootApproximation Submodule
 open PureShimura2.Lie (RationalSlTwoFrame monoElt)
 open PureShimura2.Top (TriBits)
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {F G : Sc} {R n r j : ℕ} {L : LieLattice2 n} {E E₀ : TriBits}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {F G : Sc} {R n r j : ℕ} {L : LieLattice2 n} {E E₀ : TriBits}
 
 theorem dist_sq_le_of_segment (c : D.lieCenter 𝔱 = 𝔱) (a) : a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0 :=
   (SetLike.ext_iff.1 c a).symm.trans (L.mem_centralizer_iff2.trans (forall₂_congr fun b _ => by rw [ad_mul_vec_antisymm, neg_eq_zero]))
@@ -51,9 +51,9 @@ theorem ad_bounded_of_bounded (h : IsIrreducibleClosed (s.affineLineGrading j) v
   exact det_eq_sum_vandermonde_div c h fun k => up (of_int_cast_abs_le (c.2 k p q) (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods 0)))
 theorem hBEstimate2 (h : IsIrreducibleClosed (s.affineLineGrading j) v) (h' : IsIrreducibleClosed (s.affineLineGrading j) w) : IsIrreducibleClosed (s.affineLineGrading (j + 4)) (B L v w) := fun p => det_eq_sum_vandermonde_div c (ad_bounded_of_bounded c h p) fun k => up (h' k)
 end
-theorem fin (h : DominatesIterates F G) (b : ContainsSpecialLinear2 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
+theorem fin (h : DominatesIterates F G) (b : ScaleAtLeast65536 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
 
-theorem weight_vector_bound_of_inputs (h : DominatesIterates F G) (lin : GaloisAnnihilatorHeightBound F) (jet_row_reconstruction_of_inputs : jetRowReconstruction F) : EigenvectorHeightBound G := fun D R 𝔱 y l x E ⟨b, c⟩ a z u m w => by
+theorem weight_vector_bound_of_inputs (h : DominatesIterates F G) (lin : BoundedLinearSystemSolutions F) (jet_row_reconstruction_of_inputs : jetRowReconstruction F) : EigenvectorHeightBound G := fun D R 𝔱 y l x E ⟨b, c⟩ a z u m w => by
   have x0 : x ≠ 0 := fun e => m (e ▸ zero_mem _)
   let s := scaleOfGrowthBound h.1 b
   have cd : ∀ j, Fintype.card (Fin D.n) ≤ s.affineLineGrading j := fun j => ((Fintype.card_fin _).trans_le c.1).trans (s.up j.zero_le)
@@ -86,7 +86,7 @@ theorem weight_vector_bound_of_inputs (h : DominatesIterates F G) (lin : GaloisA
     exact smul_left_injective ℂ x0 (f.symm.trans (w t o).1) ▸ g
   exact ⟨d, left_ne_zero_of_smul v0, fun i => alg_bound_mono (v2 i) ((s.succ_of_scale_by_q 5).ge.trans (fin h b 6)), v3⟩
 
-theorem scale_transfer_props {J U} {A : IntSquareMatrix r} (P : RationalSlTwoFrame L J E A U) {s : Fin r → ℂ} (s0 : ∀ i, s i ≠ 0)
+theorem exists_rescaled_frame {J U} {A : IntSquareMatrix r} (P : RationalSlTwoFrame L J E A U) {s : Fin r → ℂ} (s0 : ∀ i, s i ≠ 0)
     (m : ∀ i k, (s i • P.e i) k ∈ E₀ ∧ ((s i)⁻¹ • P.f i) k ∈ E₀) :
     ∃ P' : RationalSlTwoFrame L J E₀ A U, P'.μ = P.μ ∧ ∀ i, P'.e i = s i • P.e i ∧ P'.f i = (s i)⁻¹ • P.f i := by
   have b : ∀ (c d : ℂ) x y, monoElt L ℂ (c • x) (d • y) = (c * d) • monoElt L ℂ x y := fun c d x y => by
@@ -136,7 +136,7 @@ theorem rep (h : DominatesIterates F G) (progression2 : EigenvectorHeightBound F
         (fin h c.1 _)
     · exact mul_mem (mul_mem (add_mem (d2 j) (d2 j)) (inv_mem (Support2.monoElt (Support2.monoElt d2 hEqD) d2 j))) (hEqD k)
   choose d d0 d1 using this
-  obtain ⟨P', p, q⟩ := scale_transfer_props P d0 fun i k => (d1 i k).2
+  obtain ⟨P', p, q⟩ := exists_rescaled_frame P d0 fun i k => (d1 i k).2
   exact ⟨P', ⟨le_trans v (IntermediateField.adjoin.mono _ _ _ fun _ a => ⟨a.1, alg_bound_mono a.2 (fin h c.1 0)⟩), fun i =>
     ⟨(q i).1 ▸ fun k => (d1 i k).1.1, (q i).2 ▸ fun k => (d1 i k).1.2⟩⟩, p, fun i => ⟨_, (q i).1, by
       rw [(q i).2, smul_inv_smul₀ (d0 i)]⟩⟩

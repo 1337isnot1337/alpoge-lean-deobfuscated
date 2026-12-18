@@ -56,7 +56,7 @@ theorem inv_sub_inv_mem_nonunits (hx : x ∉ V.nonunits) (h : x - y ∈ V.nonuni
   ring
 
 variable (Q V V') in
-def controlled_approx_of_same_point : Subring K where
+def commonResidueSubring : Subring K where
   carrier := {a | a ∈ V ∧ a ∈ V' ∧ ∃ c ∈ Q, a - algebraMap E K c ∈ V.nonunits ∧ a - algebraMap E K c ∈ V'.nonunits}
   mul_mem' := fun ⟨a, a', c, hc, h, h'⟩ ⟨b, b', d, hd, k, k'⟩ => ⟨mul_mem a b, mul_mem a' b', c * d, mul_mem hc hd,
     map_mul (algebraMap E K) c d ▸ ⟨mul_sub_mul_mem_nonunits a b h k, mul_sub_mul_mem_nonunits a' b' h' k'⟩⟩
@@ -69,7 +69,7 @@ def controlled_approx_of_same_point : Subring K where
 
 def IsClosedUnderInversionAwayFromNonunits (V : ValuationSubring K) (S : Subring K) : Prop := ∀ s ∈ S, s ∉ V.nonunits → s⁻¹ ∈ S
 
-theorem controlledApprox_isSaturated (h : Scheme.IsCompatible6 Q V) (h' : Scheme.IsCompatible6 Q V') : IsClosedUnderInversionAwayFromNonunits V (controlled_approx_of_same_point Q V V') := fun _ ⟨_, _, c, _, k, k'⟩ hs =>
+theorem controlledApprox_isSaturated (h : Scheme.IsCompatible6 Q V) (h' : Scheme.IsCompatible6 Q V') : IsClosedUnderInversionAwayFromNonunits V (commonResidueSubring Q V V') := fun _ ⟨_, _, c, _, k, k'⟩ hs =>
   have hc := mt ((nonunits_iff_of_sub k).trans (algebraMap_mem_nonunits_iff h)).2 hs
   have hs' := mt ((nonunits_iff_of_sub k').trans (algebraMap_mem_nonunits_iff h')).1 hc
   ⟨(ne_zero_and_inv_mem_of_not_nonunit hs).2, (ne_zero_and_inv_mem_of_not_nonunit hs').2, c⁻¹, (ne_zero_and_inv_mem_of_not_nonunit hc).2, map_inv₀ (algebraMap E K) c ▸ ⟨inv_sub_inv_mem_nonunits hs k, inv_sub_inv_mem_nonunits hs' k'⟩⟩
@@ -81,14 +81,14 @@ theorem move (h : Scheme.IsCompatible6 Q V) (h' : Scheme.IsCompatible6 Q V') {c 
   rw [sub_sub_sub_cancel_left, ← map_sub, algebraMap_mem_nonunits_iff h, ← algebraMap_mem_nonunits_iff h', map_sub] at this
   exact sub_add_sub_cancel y _ _ ▸ add_mem l' this
 
-theorem mem_common_localization_of_common_base (h : Scheme.IsCompatible6 Q W) (h' : Scheme.IsCompatible6 Q V') (a : x ∈ controlled_approx_of_same_point Q W V) (b : x ∈ controlled_approx_of_same_point Q W V') : x ∈ controlled_approx_of_same_point Q V V' :=
+theorem mem_common_localization_of_common_base (h : Scheme.IsCompatible6 Q W) (h' : Scheme.IsCompatible6 Q V') (a : x ∈ commonResidueSubring Q W V) (b : x ∈ commonResidueSubring Q W V') : x ∈ commonResidueSubring Q V V' :=
   have ⟨_, a, c, hc, k, k'⟩ := a
   have ⟨_, b, _, _, l, l'⟩ := b
   ⟨a, b, c, hc, k', move h h' k l l'⟩
 
-theorem const [IsAlgClosed E] (h : Scheme.IsCompatible6 Q W) (hx : ∀ V ≤ W, Scheme.IsCompatible6 Q V → x ∈ V) : x ∈ controlled_approx_of_same_point Q W W := by
+theorem const [IsAlgClosed E] (h : Scheme.IsCompatible6 Q W) (hx : ∀ V ≤ W, Scheme.IsCompatible6 Q V → x ∈ V) : x ∈ commonResidueSubring Q W W := by
   have hW := hx W le_rfl h
-  have hi : x ∈ (integralClosure (Subring.closure (controlled_approx_of_same_point Q W W : Set K)) K).toSubring := by
+  have hi : x ∈ (integralClosure (Subring.closure (commonResidueSubring Q W W : Set K)) K).toSubring := by
     rw [← iInf_valuationSubring_superset, Subring.mem_iInf]
     rintro ⟨V, hV⟩
     by_cases c : V ≤ W
@@ -98,7 +98,7 @@ theorem const [IsAlgClosed E] (h : Scheme.IsCompatible6 Q W) (hx : ∀ V ≤ W, 
     exact inv_mul_cancel_right₀ (a := x) (fun e : z = 0 => hzNotMem6 (e ▸ zero_mem W)) ▸
       mul_mem (hV ⟨nonunits_subset k, nonunits_subset k, 0, zero_mem _, by simpa using k⟩) hProdMem13
   obtain ⟨p, p1, p2⟩ := hi
-  choose c _ hc _ using fun i => ((Subring.closure_eq (controlled_approx_of_same_point Q W W)).le (p.coeff i).2).2.2
+  choose c _ hc _ using fun i => ((Subring.closure_eq (commonResidueSubring Q W W)).le (p.coeff i).2).2.2
   have m := monic_X_pow_add (degree_sum_fin_lt fun i : Fin p.natDegree => c i)
   have e := congrArg (aeval x) ((IsAlgClosed.splits _).eq_prod_roots_of_monic m)
   by_contra n
@@ -124,9 +124,9 @@ theorem eq_zero_of_algebra_map_mem_nonunits (h : ∀ c, algebraMap E K c ∈ R) 
 variable (Q) in
 theorem exists_valuation_of_residue_surjective (h : ∀ c, algebraMap E K c ∈ R) (h' : ∀ a ∈ R, ∃ c, a - algebraMap E K c ∈ R.nonunits) :
     ∃ V, StalkRetraction Q R V := by
-  have m : ∀ a, a ∈ controlled_approx_of_same_point Q R R ↔ ∃ c ∈ Q, a - algebraMap E K c ∈ R.nonunits := fun a =>
+  have m : ∀ a, a ∈ commonResidueSubring Q R R ↔ ∃ c ∈ Q, a - algebraMap E K c ∈ R.nonunits := fun a =>
     ⟨fun ⟨_, _, c, k, l, _⟩ => ⟨c, k, l⟩, fun ⟨c, k, l⟩ => ⟨(mem_iff_of_sub_mem_nonunits l).2 (h c), (mem_iff_of_sub_mem_nonunits l).2 (h c), c, k, l, l⟩⟩
-  refine ⟨⟨controlled_approx_of_same_point Q R R, fun a => or_iff_not_imp_left.2 fun n => (m _).2 ?_⟩, h, h', m⟩
+  refine ⟨⟨commonResidueSubring Q R R, fun a => or_iff_not_imp_left.2 fun n => (m _).2 ?_⟩, h, h', m⟩
   by_cases ha : a ∈ R
   · obtain ⟨c, k⟩ := h' a ha
     exact ⟨c⁻¹, (Q.mem_or_inv_mem c).resolve_left fun l => n ((m a).2 ⟨c, l, k⟩), map_inv₀ (algebraMap E K) c ▸
@@ -138,7 +138,7 @@ theorem StalkRetraction.le (h : StalkRetraction Q R V) : V ≤ R := fun a ha => 
 theorem StalkRetraction.four_point_height_bound (h : StalkRetraction Q R V) : Scheme.IsCompatible6 Q V := fun a => (h.mem _).trans
   ⟨fun ⟨c, k, l⟩ => sub_eq_zero.1 (eq_zero_of_algebra_map_mem_nonunits h.base (map_sub (algebraMap E K) a c ▸ l)) ▸ k, fun k => ⟨a, k, by simp⟩⟩
 
-theorem StalkRetraction.controlled_approx_of_same_point (h : StalkRetraction Q R V) (hx : x ∈ V) : x ∈ controlled_approx_of_same_point Q V V :=
+theorem StalkRetraction.controlled_approx_of_same_point (h : StalkRetraction Q R V) (hx : x ∈ V) : x ∈ commonResidueSubring Q V V :=
   have ⟨c, k, l⟩ := (h.mem x).1 hx
   ⟨hx, hx, c, k, mem_nonunits_of_le h.le l, mem_nonunits_of_le h.le l⟩
 
@@ -216,16 +216,16 @@ theorem coneGenerators (hA : ∃ X : Set K, X.Finite ∧ A = .closure (X ∪ alg
 theorem false_of_uniform_scalar_bound [IsAlgClosed E] (hQ : Q ≠ ⊤) {n : ℕ} (A : Fin n → Subring K) (t : Fin n → K) (f : K) {ι : Type}
     [Fintype ι] (R V : ι → ValuationSubring K) (q₀ : ι) (i₀ : Fin n) (ht : ∀ j, t j ≠ 0)
     (hA : ∀ j, ∃ X : Set K, X.Finite ∧ A j = .closure (X ∪ algebraMap E K '' Q)) (hs : ∀ q, StalkRetraction Q (R q) (V q))
-    (h₀ : (A i₀ : Set K) ⊆ V q₀) (hInjective41 : ∀ j q q', A j ≤ controlled_approx_of_same_point Q (V q) (V q') → q = q')
+    (h₀ : (A i₀ : Set K) ⊆ V q₀) (hInjective41 : ∀ j q q', A j ≤ commonResidueSubring Q (V q) (V q') → q = q')
     (cover : ∀ W : ValuationSubring K, Scheme.IsCompatible6 Q W → ∃ j, (A j : Set K) ⊆ W)
     (regular_functions_locally_clear_denoms : ∀ i j (W : ValuationSubring K) S, (A i : Set K) ⊆ W → (A j : Set K) ⊆ W → IsClosedUnderInversionAwayFromNonunits W S → A j ≤ S → A i ≤ S)
     (is_ample_iff_is_stable_of_nodal_cover : ∀ i (W : ValuationSubring K), Scheme.IsCompatible6 Q W → (A i : Set K) ⊆ W → ∃ (w : ℕ) (s : K) (Z : Set K),
-      (∀ j, s / t j ^ w ∈ A j) ∧ s / t i ^ w ∉ W.nonunits ∧ (Z ⊆ controlled_approx_of_same_point Q W W → A i ≤ controlled_approx_of_same_point Q W W) ∧
+      (∀ j, s / t j ^ w ∈ A j) ∧ s / t i ^ w ∉ W.nonunits ∧ (Z ⊆ commonResidueSubring Q W W → A i ≤ commonResidueSubring Q W W) ∧
         ∀ j (U : ValuationSubring K), (A j : Set K) ⊆ U → s / t j ^ w ∉ U.nonunits → Z ⊆ U)
     (scale : ∀ j, (∃ W : ValuationSubring K, Scheme.IsCompatible6 Q W ∧ (A j : Set K) ⊆ W) → ∀ z ∈ A j,
       (∀ q, (A j : Set K) ⊆ R q → z ∈ (R q).nonunits) → f * t j * z ≠ 0 → ∃ κ, algebraMap E K κ * (f * t j) * z ∈ A j ∧
         ∃ W : ValuationSubring K, Scheme.IsCompatible6 Q W ∧ (A j : Set K) ⊆ W ∧
-          algebraMap E K κ * (f * t j) * z ∉ W.nonunits ∧ ¬A j ≤ controlled_approx_of_same_point Q W W)
+          algebraMap E K κ * (f * t j) * z ∉ W.nonunits ∧ ¬A j ≤ commonResidueSubring Q W W)
     (small : ∀ j q, (A j : Set K) ⊆ V q → ∀ z ∈ A j, z ∈ (R q).nonunits → f * t j * z ∈ (V q).nonunits)
     (bound : ∀ κ, ∀ s ∈ A i₀, s ∉ (V q₀).nonunits →
       (∀ z ∈ A i₀, z ∈ (R q₀).nonunits → algebraMap E K κ * (f * t i₀) * (z * s) ∈ A i₀) → κ ∈ Q) : False := by
@@ -234,7 +234,7 @@ theorem false_of_uniform_scalar_bound [IsAlgClosed E] (hQ : Q ≠ ⊤) {n : ℕ}
     have ⟨_, _, e⟩ := hA j; e ▸ Subring.subset_closure (.inr ⟨c, k, rfl⟩)
   have hNonunitsAux : ∀ (W : ValuationSubring K) (s : Finset ι) (y : ι → K), (∀ q ∈ s, y q ∉ W.nonunits) →
       ∏ q ∈ s, y q ∉ W.nonunits := fun W s y => s.prod_induction y (· ∉ W.nonunits) (fun _ _ => mul_not_mem_nonunits) one_not_mem_nonunits2
-  have hNotLeAux : ∀ j q (W : ValuationSubring K), Scheme.IsCompatible6 Q W → (A j : Set K) ⊆ W → ¬A j ≤ controlled_approx_of_same_point Q W (V q) →
+  have hNotLeAux : ∀ j q (W : ValuationSubring K), Scheme.IsCompatible6 Q W → (A j : Set K) ⊆ W → ¬A j ≤ commonResidueSubring Q W (V q) →
       ∃ y ∈ span (A j) (Y j q), y ∉ W.nonunits := fun j q W a b c => by
     by_cases k : (A j : Set K) ⊆ V q
     · by_contra! l
@@ -244,7 +244,7 @@ theorem false_of_uniform_scalar_bound [IsAlgClosed E] (hQ : Q ≠ ⊤) {n : ℕ}
     · exact (hAuxiliary j q k).imp fun y l => ⟨subset_span l.1, l.2 W a b⟩
   let goodKappa (κ : E) : Prop := ∀ j, (∃ W : ValuationSubring K, Scheme.IsCompatible6 Q W ∧ (A j : Set K) ⊆ W) → ∀ y : ι → K,
     (∀ q, y q ∈ span (A j) (Y j q)) → algebraMap E K κ * (f * t j) * ∏ q, y q ∈ A j
-  have one : ∀ κ j q (W : ValuationSubring K), goodKappa κ → Scheme.IsCompatible6 Q W → A j ≤ controlled_approx_of_same_point Q W (V q) → ∃ s ∈ A j,
+  have one : ∀ κ j q (W : ValuationSubring K), goodKappa κ → Scheme.IsCompatible6 Q W → A j ≤ commonResidueSubring Q W (V q) → ∃ s ∈ A j,
       s ∉ W.nonunits ∧ ∀ z ∈ A j, z ∈ (R q).nonunits → algebraMap E K κ * (f * t j) * (z * s) ∈ A j := by
     intro κ j q W g a b
     have b' : (A j : Set K) ⊆ W := fun x k => (b k).1
@@ -284,7 +284,7 @@ theorem false_of_uniform_scalar_bound [IsAlgClosed E] (hQ : Q ≠ ⊤) {n : ℕ}
   generalize κ p = k, p.1.1 = i at *
   have reg : ∀ U ≤ W, Scheme.IsCompatible6 Q U → ∀ j, (A j : Set K) ⊆ U → algebraMap E K k * (f * t j) ∈ U := by
     intro U u1 huUnit2 j hCover62
-    by_cases c : ∃ q, A j ≤ controlled_approx_of_same_point Q U (V q)
+    by_cases c : ∃ q, A j ≤ commonResidueSubring Q U (V q)
     swap
     · choose y a b using fun q => hNotLeAux j q U huUnit2 hCover62 fun k => c ⟨q, k⟩
       exact mem_of_mul_mem_of_not_mem_nonunits (hNonunitsAux U _ y fun q _ => b q) (hCover62 (g j ⟨U, huUnit2, hCover62⟩ y a))

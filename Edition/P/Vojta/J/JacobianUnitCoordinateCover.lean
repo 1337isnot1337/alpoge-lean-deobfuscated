@@ -1,7 +1,10 @@
 /- Reading edition
 Studies Jacobians of derivation bases, shows they are nonzero on transcendence bases and
 on unit triples z, 1+z, 1+z⁻¹, and builds valuation-unit coordinates making scaled form
-coefficients integral, yielding a Gaussian witness.
+coefficients integral, yielding a Gaussian witness. Warning: `hProdNeZero`
+carries two meanings, a product equal to zero and a product of coordinates
+proved nonzero. `chartAndUnitTripleCoords` returns a coordinate, not a membership
+proof, and `hUnit` is the negation of a unit statement.
 -/
 
 module
@@ -156,8 +159,8 @@ theorem jacobian_ne_zero_of_form_ne_zero {k K : Type} [Field k] [NumberField k] 
   simp [Finset.prod_const, h0, hm.ne']
 
 theorem log_jacobian_eq_det_div_prod2 (P : Pair) (z : Fin P.n → P.K) :
-    P.logJacobian2 z = jacobianDet3 P.shiftDerivation z / ∏ i, z i := by
-  have h := Matrix.det_mul_column (fun i => (z i)⁻¹) (Matrix.of fun i j => P.shiftDerivation j (z i))
+    P.logJacobian2 z = jacobianDet3 P.basisOfQDerivations z / ∏ i, z i := by
+  have h := Matrix.det_mul_column (fun i => (z i)⁻¹) (Matrix.of fun i j => P.basisOfQDerivations j (z i))
   simp only [Matrix.of_apply] at h
   rw [Pair.logJacobian2, jacobianDet3, div_eq_inv_mul, ← Finset.prod_inv_distrib, ← h]
   congr 1
@@ -289,21 +292,21 @@ theorem jacobian_unitTriple_ne_zero {K : Type} [Field K] [CharZero K] {n : ℕ}
   generalize c l = d
   fin_cases d <;> simp [hl]
 
-def eventual_base_mem {K : Type} [Field K] [CharZero K] {a n J : ℕ} {y : Fin a → K}
+def chartAndUnitTripleCoords {K : Type} [Field K] [CharZero K] {a n J : ℕ} {y : Fin a → K}
     (A : Fin J → JacobianChart y n) (t : Fin n → K) : (Fin J × Fin n × Bool) ⊕ (Fin n × Fin 3) → K
   | .inl p => if p.2.2 then 1 + (A p.1).x (.inl p.2.1) else (A p.1).x (.inl p.2.1)
   | .inr p => unitTriple2 (t p.1) p.2
 
-theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
+theorem exists_indexed_unit_coords_integral_ratio {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
     [Algebra k K] (hE : PluriFormEvaluation) (hS : ChartDifferentialExpansion) (hR : DivisorialRegularity)
     (hF : LocalFormGenerator) {n m J : ℕ} (hn : HasTrdeg2 k K n)
     (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (t : Fin n → K) (hTrBasis4 : IsTranscendenceBasis ℚ t)
     (f : Fin (n + 1) → K) (hf : BigDivisorial2 k m t f) (y : Fin 0 → K)
     (A : Fin J → JacobianChart y n) (hA : CoversValuations A) (O : ValuationSubring K)
     (hO : ∀ q : ℚ, (q : K) ∈ O) :
-    ∃ I : Fin n → (Fin J × Fin n × Bool) ⊕ (Fin n × Fin 3), jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ I) ≠ 0 ∧
-      (∀ l, O.valuation (eventual_base_mem A t (I l)) = 1) ∧
-      ∀ i, f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ I) / ∏ l, eventual_base_mem A t (I l)) ^ m ∈ O := by
+    ∃ I : Fin n → (Fin J × Fin n × Bool) ⊕ (Fin n × Fin 3), jacobianDet3 shiftDerivation (chartAndUnitTripleCoords A t ∘ I) ≠ 0 ∧
+      (∀ l, O.valuation (chartAndUnitTripleCoords A t (I l)) = 1) ∧
+      ∀ i, f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (chartAndUnitTripleCoords A t ∘ I) / ∏ l, chartAndUnitTripleCoords A t (I l)) ^ m ∈ O := by
   classical
   have hk := algebra_map_mem_valuation_subring (k := k) O hO
   have hgy : ∀ c ∈ gen y, c ∈ O := by
@@ -344,8 +347,8 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
       by_cases h1 : O.valuation (u l) = 1
       · simp [hc, h1]
       · simpa [hc, h1] using (valuation_eq_one_or_one_add O (hj (.inl l))).resolve_left h1
-    have hframe : eventual_base_mem A t ∘ (fun l => .inl (j, l, c l)) = fun l => if c l then 1 + u l else u l := by
-      funext l; simp [eventual_base_mem, hu]
+    have hframe : chartAndUnitTripleCoords A t ∘ (fun l => .inl (j, l, c l)) = fun l => if c l then 1 + u l else u l := by
+      funext l; simp [chartAndUnitTripleCoords, hu]
     obtain ⟨h0, -, he0⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj 0
     have hDerivUNeZero : jacobianDet3 shiftDerivation u ≠ 0 := jacobian_ne_zero_of_form_ne_zero hE hm shiftDerivation (by rw [← he0]; exact hfNe17)
     refine ⟨fun l => .inl (j, l, c l), ?_, fun l => ?_, fun i => ?_⟩
@@ -355,12 +358,12 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
       rw [this]; exact hcu l
     · obtain ⟨h, hhSpec2, he⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj i
       have key : f i * jacobianDet3 shiftDerivation t ^ m = h * jacobianDet3 shiftDerivation u ^ m := jacobian_pow_eq_of_form_eq hE shiftDerivation he
-      have hz : ∀ l, eventual_base_mem A t (.inl (j, l, c l)) = if c l then 1 + u l else u l := fun l =>
+      have hz : ∀ l, chartAndUnitTripleCoords A t (.inl (j, l, c l)) = if c l then 1 + u l else u l := fun l =>
         congrFun hframe l
-      have hDerivZero13 : ∏ l, eventual_base_mem A t (.inl (j, l, c l)) ≠ 0 :=
+      have hProdNeZero : ∏ l, chartAndUnitTripleCoords A t (.inl (j, l, c l)) ≠ 0 :=
         Finset.prod_ne_zero_iff.2 fun l _ => by rw [hz]; exact hNonzero _ (hcu l)
-      have heq : f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ fun l => .inl (j, l, c l)) /
-          ∏ l, eventual_base_mem A t (.inl (j, l, c l))) ^ m = h * (∏ l, eventual_base_mem A t (.inl (j, l, c l))) ^ m := by
+      have heq : f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (chartAndUnitTripleCoords A t ∘ fun l => .inl (j, l, c l)) /
+          ∏ l, chartAndUnitTripleCoords A t (.inl (j, l, c l))) ^ m = h * (∏ l, chartAndUnitTripleCoords A t (.inl (j, l, c l))) ^ m := by
         rw [hframe, jacobian_shift_one_invariant, key, div_pow, div_div_eq_mul_div, mul_right_comm,
           mul_div_cancel_right₀ _ (pow_ne_zero _ hDerivUNeZero)]
       rw [heq]
@@ -400,7 +403,7 @@ theorem ne_zero_of_valuation_eq_one2 {K : Type} [Field K] (O : ValuationSubring 
 def candidateCoords {K : Type} [Field K] [CharZero K] {a n J : ℕ} {y : Fin a → K}
     (A : Fin J → JacobianChart y n) (t : Fin n → K) :
     Fin (Fintype.card ((Fin J × Fin n × Bool) ⊕ (Fin n × Fin 3))) → K :=
-  fun j => eventual_base_mem A t ((Fintype.equivFin _).symm j)
+  fun j => chartAndUnitTripleCoords A t ((Fintype.equivFin _).symm j)
 
 theorem exists_unit_coords_integral_ratio {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
     [Algebra k K] (hE : PluriFormEvaluation) (hS : ChartDifferentialExpansion) (hR : DivisorialRegularity)
@@ -414,10 +417,10 @@ theorem exists_unit_coords_integral_ratio {k K : Type} [Field k] [NumberField k]
       (∀ l, O.valuation (candidateCoords A t (I l)) = 1) ∧
       ∀ i, f i * jacobianDet3 shiftDerivation t ^ m /
         (jacobianDet3 shiftDerivation (fun l => candidateCoords A t (I l)) / ∏ l, candidateCoords A t (I l)) ^ m ∈ O := by
-  obtain ⟨I, hIProp, hIAux, hIm⟩ := exists_partition_chain_coordinates hE hS hR hF hn shiftDerivation t hTrBasis4 f hf y A hA O hO
-  have hc : (fun l => candidateCoords A t (Fintype.equivFin _ (I l))) = fun l => eventual_base_mem A t (I l) := by
+  obtain ⟨I, hIProp, hIAux, hIm⟩ := exists_indexed_unit_coords_integral_ratio hE hS hR hF hn shiftDerivation t hTrBasis4 f hf y A hA O hO
+  have hc : (fun l => candidateCoords A t (Fintype.equivFin _ (I l))) = fun l => chartAndUnitTripleCoords A t (I l) := by
     funext l; simp [candidateCoords]
-  have hNonzero : ∀ l, eventual_base_mem A t (I l) ≠ 0 := fun l => ne_zero_of_valuation_eq_one2 O (hIAux l)
+  have hNonzero : ∀ l, chartAndUnitTripleCoords A t (I l) ≠ 0 := fun l => ne_zero_of_valuation_eq_one2 O (hIAux l)
   refine ⟨fun l => Fintype.equivFin _ (I l), ?_, fun l => ?_, fun i => ?_⟩
   · rw [hc]
     exact div_ne_zero hIProp (Finset.prod_ne_zero_iff.2 fun l _ => hNonzero l)

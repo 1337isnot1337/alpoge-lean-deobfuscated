@@ -21,7 +21,7 @@ open MeasureTheory
 variable {G : Type*} [Group G] [Fintype G]
 
 theorem stepApprox_sub_target_bounds {γ : ℝ} {ψ : G → ℂ} (hψ : ∀ τ, ‖ψ τ‖ ≤ 1) {u0 T Δ : ℝ} {R : ℕ}
-    (hu0 : 1 ≤ u0) (hDeltaPos7 : 0 < Δ) (hDeltaLe13 : Δ ≤ 1) (hRT : (R : ℝ) * Δ ≤ T)
+    (hu0 : 1 ≤ u0) (hDeltaPos : 0 < Δ) (hDeltaLe : Δ ≤ 1) (hRT : (R : ℝ) * Δ ≤ T)
     (hTR : T ≤ ((R : ℝ) + 2) * Δ) (τ : G) :
     Measurable (fun u => targetBinAvg γ ψ u0 T Δ R τ u - target γ ψ u0 T τ u) ∧
       (∀ u, |targetBinAvg γ ψ u0 T Δ R τ u - target γ ψ u0 T τ u| ≤ 4) ∧
@@ -35,13 +35,13 @@ theorem stepApprox_sub_target_bounds {γ : ℝ} {ψ : G → ℂ} (hψ : ∀ τ, 
   have hUZeroPos : 0 < u0 := by linarith
   have hM : 0 ≤ logScaleBound u0 T :=
     mul_nonneg hUZeroPos.le (Real.log_nonneg (by have := div_nonneg hT hUZeroPos.le; linarith))
-  have hV := StepApproxVariation.eVariationOn_stepApprox_sub_target_le (γ := γ) hψ hu0 hDeltaPos7 hDeltaLe13 hRT hTR τ
+  have hV := StepApproxVariation.eVariationOn_stepApprox_sub_target_le (γ := γ) hψ hu0 hDeltaPos hDeltaLe hRT hTR τ
   refine ⟨(TargetBounds.measurable_stepApprox γ ψ u0 T Δ R τ).sub
       (TargetBounds.measurable_target γ ψ u0 T τ), fun u => ?_,
-    StepApproxL1Error.integral_abs_stepApprox_sub_target_le (γ := γ) hψ hu0 hDeltaPos7 hDeltaLe13 hRT hTR τ,
+    StepApproxL1Error.integral_abs_stepApprox_sub_target_le (γ := γ) hψ hu0 hDeltaPos hDeltaLe hRT hTR τ,
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top hV,
     ENNReal.toReal_le_of_le_ofReal (by positivity) hV⟩
-  obtain ⟨h1, h2⟩ := TargetBounds.stepApprox_bounds (γ := γ) hψ hUZeroPos T hDeltaPos7 R τ u
+  obtain ⟨h1, h2⟩ := TargetBounds.stepApprox_bounds (γ := γ) hψ hUZeroPos T hDeltaPos R τ u
   obtain ⟨h3, -, h4⟩ := TargetBounds.target_nonneg_and_upper_bounds (γ := γ) hψ hUZeroPos T τ u
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 

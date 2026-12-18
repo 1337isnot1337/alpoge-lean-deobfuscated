@@ -1,7 +1,7 @@
 /- Reading edition
-Expresses the Hodge metric and the complex structure as explicit block matrices, bounds
-their entries and quadratic forms on reduced points, and derives explicit metric bounds
-from an assumed explicit inverse estimate.
+Writes the Hodge metric and the shifted complex structure in blocks.
+An inverse estimate controls their entries at reduced points and
+gives a lower bound for the quadratic form of the Hodge metric.
 -/
 
 import Mathlib
@@ -183,7 +183,7 @@ private lemma metric_block_quadratic_lower_bound {c c₁ : ℝ} (hc : 0 < c) (hc
   generalize hInvSum2 : ∑ i, (d i)⁻¹ * e i ^ 2 = invSum at hya
   generalize hSum22 : ∑ i, d i * b i ^ 2 = ShiftedBaseIndex at hyb ⊢
   have hWeightedNonneg : 0 ≤ invSum := hInvSum2 ▸ Finset.sum_nonneg fun i _ => mul_nonneg (inv_pos.2 (hdPos3 i)).le (sq_nonneg _)
-  have hShiftNonneg : 0 ≤ ShiftedBaseIndex := hSum22 ▸ Finset.sum_nonneg fun i _ => mul_nonneg (hdPos3 i).le (sq_nonneg _)
+  have hWeightedSumNonneg : 0 ≤ ShiftedBaseIndex := hSum22 ▸ Finset.sum_nonneg fun i _ => mul_nonneg (hdPos3 i).le (sq_nonneg _)
   have hSumSqLe : ∑ k, b k ^ 2 ≤ c⁻¹ * ShiftedBaseIndex := by
     rw [← hSum22, Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ => ?_
@@ -236,7 +236,7 @@ private lemma metric_block_quadratic_lower_bound {c c₁ : ℝ} (hc : 0 < c) (hc
         mul_le_mul_of_nonneg_left (add_le_add hWeightedSumLe le_rfl) hr
     _ = r * 2 * invSum + r * (g ^ 2 * c⁻¹ ^ 2 / 2 + 1) * ShiftedBaseIndex := by ring
     _ ≤ c₁ * invSum + c * ShiftedBaseIndex :=
-        add_le_add (mul_le_mul_of_nonneg_right hR1 hWeightedNonneg) (mul_le_mul_of_nonneg_right hScaleLe26 hShiftNonneg)
+        add_le_add (mul_le_mul_of_nonneg_right hR1 hWeightedNonneg) (mul_le_mul_of_nonneg_right hScaleLe26 hWeightedSumNonneg)
     _ ≤ e ⬝ᵥ W *ᵥ e + b ⬝ᵥ y *ᵥ b := add_le_add hya hyb
 
 private lemma reduced_fromBlocks_bounds {c c₁ : ℝ} (hc : 0 < c) (hc₁ : 0 < c₁) {x y W : Matrix (Fin g) (Fin g) ℝ}

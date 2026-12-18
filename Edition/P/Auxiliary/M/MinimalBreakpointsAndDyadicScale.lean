@@ -65,7 +65,7 @@ theorem minimal_breakpoints_valid (h : IsBreakpointSet x E) : IsBreakpointSet x 
   rw [minimalBreakpoints, dite_eq_left_of_eq_true (eq_true hex)]
   exact breakpoint_set_filter_minimal _ hex.choose_spec
 
-theorem breakpoints_valid_of_adapted (hx : x.IsAdapted2) : IsBreakpointSet x (minimalBreakpoints x) :=
+theorem breakpoints_valid_of_adapted (hx : x.IsFinitelyAdapted) : IsBreakpointSet x (minimalBreakpoints x) :=
   minimal_breakpoints_valid (exists_breakpoint_set hx).choose_spec
 
 open Classical in
@@ -81,32 +81,32 @@ theorem pos_of_mem_minimal_breakpoints {e : ℝ} (he : e ∈ minimalBreakpoints 
   · exact h.choose_spec.1 e (mem_filter.1 he).1
   · simp at he
 
-theorem top_path_apply_pos {t : ℝ} (ht : 0 < t) : (PartitionPath.topPath : PartitionPath BinaryIndex) t = ⊤ := by
-  simp [PartitionPath.topPath, PartitionPath.F, not_le.2 ht]
+theorem top_path_apply_pos {t : ℝ} (ht : 0 < t) : (PartitionPath.zeroPath : PartitionPath BinaryIndex) t = ⊤ := by
+  simp [PartitionPath.zeroPath, PartitionPath.F, not_le.2 ht]
 
-theorem minimal_breakpoints_top_path_empty : minimalBreakpoints PartitionPath.topPath = ∅ :=
+theorem minimal_breakpoints_top_path_empty : minimalBreakpoints PartitionPath.zeroPath = ∅ :=
   subset_empty.1 <| breakpoints_subset ⟨by simp, fun s t hs hst _ => by
     rw [top_path_apply_pos hs, top_path_apply_pos (hs.trans_le hst)]⟩
 
-theorem scaled_log_count_top_path : scaledPathLogCount PartitionPath.topPath I j = 0 := by
+theorem scaled_log_count_top_path : scaledPathLogCount PartitionPath.zeroPath I j = 0 := by
   rw [scaledPathLogCount, setIntegral_congr_fun measurableSet_Ioi fun t (ht : 0 < t) => by
     rw [top_path_apply_pos ht, log_class_word_count_top]]
   simp
 
 private theorem breakpoint_set_scale_image (h : IsBreakpointSet x E) {y : ℝ} (hy : 0 < y) :
-    IsBreakpointSet (x.scale_transfer_props y) (E.image (y * ·)) := by
+    IsBreakpointSet (x.rescaleTime y) (E.image (y * ·)) := by
   refine ⟨by simpa using fun e he => mul_pos hy (h.1 e he), fun s t hs hst hE => ?_⟩
   refine h.2 (s / y) (t / y) (div_pos hs hy) (div_le_div_of_nonneg_right hst hy.le) fun e he => ?_
   rcases hE (y * e) (mem_image_of_mem _ he) with h' | h'
   · exact Or.inl ((lt_div_iff₀' hy).2 h')
   · exact Or.inr ((div_le_iff₀' hy).2 h')
 
-theorem mul_mem_minimal_breakpoints_scale_iff (hx : x.IsAdapted2) {y : ℝ} (hy : 0 < y) {e : ℝ} :
-    y * e ∈ minimalBreakpoints (x.scale_transfer_props y) ↔ e ∈ minimalBreakpoints x := by
+theorem mul_mem_minimal_breakpoints_scale_iff (hx : x.IsFinitelyAdapted) {y : ℝ} (hy : 0 < y) {e : ℝ} :
+    y * e ∈ minimalBreakpoints (x.rescaleTime y) ↔ e ∈ minimalBreakpoints x := by
   have hb := breakpoint_set_scale_image (breakpoints_valid_of_adapted hx) hy
-  have hScaleInv : (x.scale_transfer_props y).scale_transfer_props y⁻¹ = x := by
+  have hScaleInv : (x.rescaleTime y).rescaleTime y⁻¹ = x := by
     funext t
-    simp only [PartitionPath.scale_transfer_props, div_inv_eq_mul, mul_div_assoc, div_self hy.ne', mul_one]
+    simp only [PartitionPath.rescaleTime, div_inv_eq_mul, mul_div_assoc, div_self hy.ne', mul_one]
   constructor
   · intro he
     obtain ⟨f, hf, hfe⟩ := mem_image.1 (breakpoints_subset hb he)
@@ -117,10 +117,10 @@ theorem mul_mem_minimal_breakpoints_scale_iff (hx : x.IsAdapted2) {y : ℝ} (hy 
     obtain ⟨f, hf, hfe⟩ := mem_image.1 (breakpoints_subset hb' he)
     rwa [← hfe, mul_inv_cancel_left₀ hy.ne']
 
-theorem scaled_log_count_scale {y : ℝ} (hy : 0 < y) : scaledPathLogCount (x.scale_transfer_props y) I j = y * scaledPathLogCount x I j := by
+theorem scaled_log_count_scale {y : ℝ} (hy : 0 < y) : scaledPathLogCount (x.rescaleTime y) I j = y * scaledPathLogCount x I j := by
   have := integral_comp_mul_right_Ioi (fun t => logClassWordCount (x t) I j) 0 (inv_pos.2 hy)
   simp only [zero_mul, inv_inv, smul_eq_mul] at this
-  simp only [scaledPathLogCount, PartitionPath.scale_transfer_props, div_eq_mul_inv, this]
+  simp only [scaledPathLogCount, PartitionPath.rescaleTime, div_eq_mul_inv, this]
   ring
 
 theorem exists_lp_isometry_of_opposite_pairs (hE : ∀ e ∈ E, 0 < e) : ∃ (n : ℕ) (e : Fin (n + 1) → ℝ),
@@ -158,16 +158,16 @@ theorem scaled_path_log_count_add_error_le (hd : Disjoint I I') (hx : IsAdmissib
     #(I ∪ I') ≤ j → |scaledPathLogCount (x.add x') (I ∪ I') j - (scaledPathLogCount x I j + scaledPathLogCount x' I' j)| ≤
       C * (dyadicScale j * (j + 1)) := by
   obtain ⟨C, hC⟩ := log_image_inf_bounds I I' hd
-  have hp : (x.add x').IsAdapted2 := ⟨_, (hx.add hx').2⟩
+  have hp : (x.add x').IsFinitelyAdapted := ⟨_, (hx.add hx').2⟩
   have hpos : ∀ e ∈ minimalBreakpoints x ∪ minimalBreakpoints x' ∪ minimalBreakpoints (x.add x'), 0 < e := by
     simp only [mem_union]
     rintro e ((h | h) | h) <;> exact pos_of_mem_minimal_breakpoints h
   obtain ⟨n, e, hmono, h0, hLast⟩ := exists_lp_isometry_of_opposite_pairs hpos
-  have hb : ∀ z : PartitionPath BinaryIndex, z.IsAdapted2 → minimalBreakpoints z ⊆ minimalBreakpoints x ∪ minimalBreakpoints x' ∪ minimalBreakpoints (x.add x') →
+  have hb : ∀ z : PartitionPath BinaryIndex, z.IsFinitelyAdapted → minimalBreakpoints z ⊆ minimalBreakpoints x ∪ minimalBreakpoints x' ∪ minimalBreakpoints (x.add x') →
       IsBreakpointSet z (univ.image fun α : Fin n => e α.succ) := fun z hz hs =>
     hLast ▸ (breakpoints_valid_of_adapted hz).mono hs hpos
-  have hxp : x.IsAdapted2 := ⟨I, hx.2⟩
-  have hAdapted : x'.IsAdapted2 := ⟨I', hx'.2⟩
+  have hxp : x.IsFinitelyAdapted := ⟨I, hx.2⟩
+  have hAdapted : x'.IsFinitelyAdapted := ⟨I', hx'.2⟩
   refine ⟨(∑ α : Fin n, (e α.succ - e α.castSucc)) * C / 2, fun j hj => ?_⟩
   rw [scaled_path_log_count_eq_sum hp e hmono h0 (hb _ hp (by intro; simp +contextual)),
     scaled_path_log_count_eq_sum hxp e hmono h0 (hb _ hxp (by intro; simp +contextual)),
@@ -224,7 +224,7 @@ private theorem trivial_of_deterministic_injective {e : Compatibility (CMFieldPr
     refines_of_deterministic (IsDeterministic.basis2 _) he (fun _ => Or.inl rfl)
       (fun _ β β' h => h₀ β β' (h l₀ (hd l₀))) hw.ge⟩
 
-theorem top_path_approximation_trivial : (canonicalConfig I j PartitionPath.topPath).IsBasis2 := by
+theorem top_path_approximation_trivial : (canonicalConfig I j PartitionPath.zeroPath).IsBasis2 := by
   refine trivial_of_deterministic_injective (breakpointConfig_isDeterministic I j _ _) (fun l => ?_) (by simp [canonicalConfig, breakpointConfig, scaled_log_count_top_path]) none
     fun _ _ h => h
   rcases l with _ | ⟨e, he⟩
@@ -240,20 +240,20 @@ theorem approx_dual_eqv : (canonicalConfig I j x).reflect2.Eqv (canonicalConfig 
   exact ⟨refines_of_deterministic hf he (fun l => Or.inr ⟨l, (hd l).symm⟩) (fun l _ _ h => h l (hd l).symm) le_rfl,
     refines_of_deterministic he hf (fun l => Or.inr ⟨l, hd l⟩) (fun l _ _ h => h l (hd l)) le_rfl⟩
 
-theorem approx_scaled_path_eqv (hx : x.IsAdapted2) {y : ℝ} (hy : 0 ≤ y) :
+theorem approx_scaled_path_eqv (hx : x.IsFinitelyAdapted) {y : ℝ} (hy : 0 ≤ y) :
     (canonicalConfig I j (shift3 x y)).Eqv ((canonicalConfig I j x).scale_transfer_props y) := by
   have hs := is_deterministic_scale (breakpointConfig_isDeterministic I j x (minimalBreakpoints x)) y
   rcases hy.eq_or_lt with rfl | hy
   · have h0 : ((canonicalConfig I j x).scale_transfer_props 0).IsBasis2 :=
       trivial_of_deterministic_injective hs (fun _ => zero_smul _ _) (zero_mul _) none fun _ _ h => h
-    rw [show shift3 x 0 = PartitionPath.topPath by simp [shift3]]
+    rw [show shift3 x 0 = PartitionPath.zeroPath by simp [shift3]]
     exact ⟨Relation.ReflTransGen.trans top_path_approximation_trivial.1 h0.2,
       Relation.ReflTransGen.trans h0.1 top_path_approximation_trivial.2⟩
-  rw [show shift3 x y = x.scale_transfer_props y by simp [shift3, not_le.2 hy]]
-  have hA := breakpointConfig_isDeterministic I j (x.scale_transfer_props y) (minimalBreakpoints (x.scale_transfer_props y))
-  have hm : ∀ f ∈ minimalBreakpoints (x.scale_transfer_props y), f / y ∈ minimalBreakpoints x := fun f hf =>
+  rw [show shift3 x y = x.rescaleTime y by simp [shift3, not_le.2 hy]]
+  have hA := breakpointConfig_isDeterministic I j (x.rescaleTime y) (minimalBreakpoints (x.rescaleTime y))
+  have hm : ∀ f ∈ minimalBreakpoints (x.rescaleTime y), f / y ∈ minimalBreakpoints x := fun f hf =>
     (mul_mem_minimal_breakpoints_scale_iff hx hy).1 (by rwa [mul_div_cancel₀ _ hy.ne'])
-  have hw : (canonicalConfig I j (x.scale_transfer_props y)).w0 = ((canonicalConfig I j x).scale_transfer_props y).w0 := by
+  have hw : (canonicalConfig I j (x.rescaleTime y)).w0 = ((canonicalConfig I j x).scale_transfer_props y).w0 := by
     simp [canonicalConfig, breakpointConfig, Compatibility.scale_transfer_props, scaled_log_count_scale hy]
   refine ⟨refines_of_deterministic hA hs ?_ ?_ hw.le, refines_of_deterministic hs hA ?_ ?_ hw.ge⟩
   · rintro (_ | ⟨f, hf⟩)
@@ -273,7 +273,7 @@ theorem approx_scaled_path_eqv (hx : x.IsAdapted2) {y : ℝ} (hy : 0 ≤ y) :
     · exact h none (by simp [canonicalConfig, breakpointConfig, Compatibility.scale_transfer_props])
     · have := h (some ⟨y * e, (mul_mem_minimal_breakpoints_scale_iff hx hy).2 he⟩) (by
         ext i; fin_cases i <;> simp [canonicalConfig, breakpointConfig, Compatibility.scale_transfer_props]; ring)
-      simp only [PartitionPath.scale_transfer_props, mul_div_cancel_left₀ _ hy.ne'] at this
+      simp only [PartitionPath.rescaleTime, mul_div_cancel_left₀ _ hy.ne'] at this
       exact this
 
 end AuxiliaryTheory.PlanarValuation.Transfer2

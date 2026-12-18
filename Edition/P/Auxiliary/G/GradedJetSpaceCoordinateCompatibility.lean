@@ -1,6 +1,6 @@
 /- Reading edition
-Proves scaling identities for paired filtrations and translations, then shows how graded
-jet spaces depend on filtration data and transform under coordinate changes.
+Relates translation to scaling by a positive integer and proves congruence of graded jet spaces.
+Changing coordinates by γ at chart s gives the original space at γ • s via first-row scaling.
 -/
 
 module

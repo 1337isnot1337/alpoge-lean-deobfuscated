@@ -9,7 +9,7 @@ import P.AdditionalResults.D.DerivationBoundsAndWronskianTransforms
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas
 open SupplementaryConditions MvPolynomial Module BoundContext
 noncomputable section
 variable {ν : ℕ} {L : Type} [Field L] (O : ValuationSubring L)
@@ -38,4 +38,4 @@ def scaledEvaluationCoeffDet (a : ℕ) (ξ : Fin (ν + 1) → PowerSeries2 ν L)
 end
 
 end
-end SupportingContext.ContainsSpecialLinear2
+end SupportingContext.HeightAndValuationLemmas

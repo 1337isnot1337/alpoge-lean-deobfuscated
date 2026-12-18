@@ -95,12 +95,12 @@ theorem abs_symmetricScoreQuotient_le (l : ℝ≥0) {g C ε : ℝ≥0} (hg : g �
 theorem profile_estimate_at_regular_level (m : Measure ℝ) [IsFiniteMeasure m] (h : m (Ico 1 (p : ℝ))ᶜ = 0)
     {l : ℝ≥0} (hl : IsRegularRoundingLevel p m l) (γ : GaloisWeightFamily (p := p)) :
     Tendsto (fun ε : ℝ≥0 => (((const l).add (γ.smul ε)).roundingErrorIntegral m +
-      ((const l).fourth_supplement_of_torsion_coords (γ.smul ε)).roundingErrorIntegral m - 2 * (const (p := p) l).roundingErrorIntegral m) / ε)
+      ((const l).weightTruncatedSub (γ.smul ε)).roundingErrorIntegral m - 2 * (const (p := p) l).roundingErrorIntegral m) / ε)
       (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C, hC⟩ := γ.2.2
   have hint (ε : ℝ≥0) : Integrable (fun μ => symmetricScoreQuotient p l (γ.1 μ) ε μ) m :=
     (((integrable_twice_pair_score_sq h ((const l).add (γ.smul ε))).add
-      (integrable_twice_pair_score_sq h ((const l).fourth_supplement_of_torsion_coords (γ.smul ε)))).sub
+      (integrable_twice_pair_score_sq h ((const l).weightTruncatedSub (γ.smul ε)))).sub
         ((integrable_twice_pair_score_sq h (const l)).const_mul 2)).div_const _
   have hlim := tendsto_integral_filter_of_dominated_convergence (μ := m)
     (l := 𝓝[>] (0 : ℝ≥0))
@@ -118,7 +118,7 @@ theorem profile_estimate_at_regular_level (m : Measure ℝ) [IsFiniteMeasure m] 
   rw [integral_zero] at hlim
   refine hlim.congr fun ε => ?_
   have hScoreIntegrable := integrable_twice_pair_score_sq h ((const l).add (γ.smul ε))
-  have hPerturbedIntegrable := integrable_twice_pair_score_sq h ((const l).fourth_supplement_of_torsion_coords (γ.smul ε))
+  have hPerturbedIntegrable := integrable_twice_pair_score_sq h ((const l).weightTruncatedSub (γ.smul ε))
   have i₀ := integrable_twice_pair_score_sq h (const (p := p) l)
   simp only [symmetricScoreQuotient]
   rw [integral_div, integral_sub, integral_add]

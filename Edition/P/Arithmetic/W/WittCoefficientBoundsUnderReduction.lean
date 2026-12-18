@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes weighted bounds for Witt variables and constants, relates indices to weights,
-and proves evaluation congruences after quotienting and truncating Witt vectors.
+Use the Witt filtration criterion to derive the coefficient formula for rescaling corrections.
+Compare indices and weights, then check evaluation congruences under quotient and truncation.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions
@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittInverseWeightClearingCondition
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 
 section Graded
 variable {p : ℕ} [Fact p.Prime] {m : ℕ} {K S κ : Type} [Field K] [CommRing S] [Algebra K S]
@@ -165,7 +165,7 @@ section Evaluation
 variable {p : ℕ} [Fact p.Prime] {m : ℕ} {K S ι κ : Type} [Field K] [CommRing S] [Algebra K S]
 
 private lemma ev_sub_mem_of_reduction_eq (I₀ : Ideal (CoordPolynomial S fun _ : κ => m + 1))
-    (z z' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (Q : JetCoeffIndex K (m + 1) ι)
+    (z z' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (Q : WittCoordinatePolynomial K (m + 1) ι)
     (h : ∀ l, truncateQuotientHom m I₀ (z l) = truncateQuotientHom m I₀ (z' l)) : ev K _ z Q - ev K _ z' Q ∈ I₀ := by
   rw [← Ideal.Quotient.eq]
   have key : ∀ y : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1), Ideal.Quotient.mk I₀ (ev K _ y Q) =
@@ -181,7 +181,7 @@ private lemma ev_sub_mem_of_reduction_eq (I₀ : Ideal (CoordPolynomial S fun _ 
   exact Ideal.Quotient.eq.2 ((truncateQuotientHom_eq_iff m I₀).1 (h v.1.1) v.1.2 v.2)
 
 private lemma map_ev2 (φ : (CoordPolynomial S fun _ : κ => m + 1) →ₐ[S] CoordPolynomial S fun _ : κ => m + 1)
-    (z : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (Q : JetCoeffIndex K (m + 1) ι) :
+    (z : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (Q : WittCoordinatePolynomial K (m + 1) ι) :
     φ (ev K _ z Q) = ev K _ (fun l => WittVector.map φ.toRingHom (z l)) Q := by
   change (φ.restrictScalars K) (aeval (fun v : CoordIndex (fun _ : ι => m + 1) =>
       (z v.1.1).coeff v.1.2) Q) = aeval (fun v : CoordIndex (fun _ : ι => m + 1) =>

@@ -238,8 +238,8 @@ theorem change_support_weight_bound (l1 : coefficientNorm2) {τ : CoordinateFami
   simp only [this, thetaPowerProducts, mul_add, add_mul, mul_neg, neg_mul, neg_neg, mul_assoc, trace_add, add_re] at p1 p2 hTraceIdentity ⊢
   linarith
 
-theorem one_le_and_entry_le (τ : CoordinateFamily g) : 1 ≤ encoding_of_combined_input τ ∧ ∀ p q, |hcLe2 τ p q| ≤ encoding_of_combined_input τ := by
-  have e : encoding_of_combined_input τ = 1 + ∑ q, ∑ p, hcLe2 τ p q * hcLe2 τ p q := rfl
+theorem one_le_and_entry_le (τ : CoordinateFamily g) : 1 ≤ growthWeight τ ∧ ∀ p q, |hcLe2 τ p q| ≤ growthWeight τ := by
+  have e : growthWeight τ = 1 + ∑ q, ∑ p, hcLe2 τ p q * hcLe2 τ p q := rfl
   have z : ∀ q ∈ Finset.univ, 0 ≤ ∑ p, hcLe2 τ p q * hcLe2 τ p q := fun q _ => Finset.sum_nonneg fun p _ => mul_self_nonneg _
   refine ⟨e ▸ le_add_of_nonneg_right (Finset.sum_nonneg z), fun p q => ?_⟩
   have := (Finset.single_le_sum (f := fun p => hcLe2 τ p q * hcLe2 τ p q) (fun p _ => mul_self_nonneg _)
@@ -291,7 +291,7 @@ theorem frames (l1 : coefficientNorm2) (hAtZero3 : IsAdaptedFrame2 L J₀ J₀ B
     nonsing_inv_mul _ (blockMinGram hAtZero3).isUnit, Matrix.mul_one] at k
 
 theorem exists_weighted_bound (h : J₀ ∈ periodPoints2 L) {z : LayeredIndex c → ℂ} (matrixCentralizer : tailComplementSum z) (cP2 : tailComplementSum fun i => z i • prob (hMem8 (ad L ℝ i.1.2))) (k : ℕ) :
-    ∃ C, ∀ i, ‖z i‖ ^ (k + 2) * encoding_of_combined_input i.1.1 ≤ C := by
+    ∃ C, ∀ i, ‖z i‖ ^ (k + 2) * growthWeight i.1.1 ≤ C := by
   have c1 := tailComplementSum.of_injective_linear (adLinear L ℝ) ((injective_iff_map_eq_zero _).2 fun _ => eq_zero_of_ad_eq_zero h) (f := fun i => ‖z i‖ • i.1.2)
     (tailComplementSum.stack fun p => tailComplementSum.stack fun q => by
       obtain ⟨C, e⟩ := (cP2.map (φ := fun M => 2 * ‖M p q‖)
@@ -309,21 +309,21 @@ theorem exists_weighted_bound (h : J₀ ∈ periodPoints2 L) {z : LayeredIndex c
   exact ((hNormMap.abelianProd hFixedCone).map (φ := fun p => p.1 ^ k * (p.1 ^ 2 + (p.2ᵀ * p.2).trace)) ((continuous_fst.pow _).mul
     ((continuous_fst.pow _).add (continuous_snd.matrix_transpose.matrix_mul continuous_snd).matrix_trace)) fun i => by
       dsimp only
-      rw [transpose_smul, smul_mul_smul_comm, trace_smul, encoding_of_combined_input, smul_eq_mul]
+      rw [transpose_smul, smul_mul_smul_comm, trace_smul, growthWeight, smul_eq_mul]
       ring).le
 
-theorem htPos2 (τ : CoordinateFamily g) : 0 < encoding_of_combined_input τ := one_pos.trans_le (one_le_and_entry_le τ).1
+theorem htPos2 (τ : CoordinateFamily g) : 0 < growthWeight τ := one_pos.trans_le (one_le_and_entry_le τ).1
 
 theorem weight_relations {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ) (E : Matrix (Fin d) (Fin n) ℂ) (F : Matrix (Fin n) (Fin d) ℂ) :
-    ∃ C, ∀ i : LayeredIndex c, (encoding_of_combined_input i.1.1)⁻¹ ^ (2 * d + 2) * ‖(H * (E * prob (hMem8 (ad L ℝ i.1.2))) * F).det‖ ≤ C := by
-  have cs : tailComplementSum fun i : LayeredIndex c => (encoding_of_combined_input i.1.1)⁻¹ := tailComplementSum.of_bounded2 fun i =>
+    ∃ C, ∀ i : LayeredIndex c, (growthWeight i.1.1)⁻¹ ^ (2 * d + 2) * ‖(H * (E * prob (hMem8 (ad L ℝ i.1.2))) * F).det‖ ≤ C := by
+  have cs : tailComplementSum fun i : LayeredIndex c => (growthWeight i.1.1)⁻¹ := tailComplementSum.of_bounded2 fun i =>
     (Real.norm_of_nonneg (inv_pos.2 (htPos2 _)).le).trans_le (inv_le_one_of_one_le₀ (one_le_and_entry_le _).1)
-  have hFixedCone : tailComplementSum fun i : LayeredIndex c => (encoding_of_combined_input i.1.1)⁻¹ • hcLe2 i.1.1 :=
+  have hFixedCone : tailComplementSum fun i : LayeredIndex c => (growthWeight i.1.1)⁻¹ • hcLe2 i.1.1 :=
     tailComplementSum.stack fun p => tailComplementSum.stack fun q => tailComplementSum.of_bounded2 (C := 1) fun i => by
       rw [Matrix.smul_apply, norm_smul, Real.norm_of_nonneg (inv_pos.2 (htPos2 _)).le]
       exact (inv_mul_le_one₀ (htPos2 _)).2 ((one_le_and_entry_le _).2 p q)
-  generalize hs : (fun i : LayeredIndex c => (encoding_of_combined_input i.1.1)⁻¹) = s at cs
-  simp only [show ∀ i : LayeredIndex c, (encoding_of_combined_input i.1.1)⁻¹ = s i from congrFun hs] at hFixedCone ⊢
+  generalize hs : (fun i : LayeredIndex c => (growthWeight i.1.1)⁻¹) = s at cs
+  simp only [show ∀ i : LayeredIndex c, (growthWeight i.1.1)⁻¹ = s i from congrFun hs] at hFixedCone ⊢
   have c2 := tailComplementSum.of_injective_linear (rhoLinear ℝ c) (rho_linear_injective c) (f := fun i => s i • i.1.2) ((cs.abelianProd hFixedCone).map
     (φ := fun p => (2 : ℝ)⁻¹ • (p.2 - p.1 • zCombination ℝ c c.t))
     ((continuous_snd.sub (continuous_fst.smul continuous_const)).const_smul (2 : ℝ)⁻¹) fun i => by

@@ -10,11 +10,11 @@ import P.PureShimura.C.CuspNeighbourhoodLowerBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open Complex hiding exp
 open P (base_point_mem_domain integral_automorph_props)
 open B (DegreeBoundCondition LayeredIndex intCast_map_mul unitBound3)
@@ -30,7 +30,7 @@ theorem partitionEntropy (A : SquareMatrix D.n ℝ) (i j : Fin D.n) : (hgZero2 �
   rw [basis_repr_eq_inv_mulVec, mulVec_mulVec, mulVec_single_one]
   rfl
 theorem extendModuli (e : D.twistedKillingForm x = F'ᵀ * F') (v : Vec2 D.n ℝ) : 𝐐[D, x] v v = (F' *ᵥ v) ⬝ᵥ F' *ᵥ v := by
-  rw [N.hBound6.mk_eq_of_eventuallyEq, e, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
+  rw [N.NilpotentOrbitDegeneration.mk_eq_of_eventuallyEq, e, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
 theorem form_basis_eq_one (u : F * F' = 1) (e : D.twistedKillingForm x = F'ᵀ * F') (j : Fin D.n) : 𝐐[D, x] (F *ᵥ Pi.single j 1) (F *ᵥ Pi.single j 1) = 1 := by
   rw [extendModuli e, mulVec_mulVec, mul_eq_one_comm.1 u, one_mulVec, single_dotProduct, one_mul, Pi.single_eq_same]
 theorem entriesBounded_frame_mul (s : BoundedSubdatumReduction D x P T) (e : D.twistedKillingForm x = F'ᵀ * F') : EntriesBounded2 (F' * hgZero2 ℝ P) (T ^ 1) := fun i j => exists_fourth_roots s.2.1 (le_trans (by
@@ -43,7 +43,7 @@ theorem vecMul_injective_mul_rho {d N : ℕ} {W : Matrix (Fin d) (Fin N → Fin 
     (γ : IntGL D.n) : Function.Injective ((W * rho2 (Fin N) γ.1).map (Int.castRingHom ℂ)).vecMul := fun u v e => h (by
   simpa only [Matrix.map_mul, map_rho2, vecMul_vecMul, Matrix.mul_assoc, rho_mul_rho_inv3, Matrix.mul_one] using
     congrArg (· ᵥ* rho2 (Fin N) (γ⁻¹.1.map (Int.castRingHom ℂ))) e)
-theorem exists_quadratic_bound (D : Datum2) : ∃ C : ℝ, 1 ≤ C ∧ ∀ u ∈ D.X, BoundedSubdatumReduction D u 1 (C * (1 + ‖u‖) ^ 2) ∧ 1 + derivation_div_self_sub D D.y₀ u ≤ C * (1 + ‖u‖) ^ 2 := by
+theorem exists_quadratic_bound (D : Datum2) : ∃ C : ℝ, 1 ≤ C ∧ ∀ u ∈ D.X, BoundedSubdatumReduction D u 1 (C * (1 + ‖u‖) ^ 2) ∧ 1 + domainSeparation D D.y₀ u ≤ C * (1 + ‖u‖) ^ 2 := by
   have C := height_bound_of_offdiag (base_point_mem_domain (D := D))
   obtain ⟨A, hANonneg, hA⟩ : ∃ A, 0 ≤ A ∧ ∀ i, 𝐐[D, D.y₀] (coordinateVector2 1 i) (coordinateVector2 1 i) ≤ A := ⟨_, Finset.sum_nonneg fun _ _ => C.nonneg8 _, fun i =>
     Finset.single_le_sum (f := fun i => 𝐐[D, D.y₀] (coordinateVector2 1 i) (coordinateVector2 1 i)) (fun _ _ => C.nonneg8 _) (Finset.mem_univ i)⟩
@@ -59,7 +59,7 @@ theorem exists_quadratic_bound (D : Datum2) : ∃ C : ℝ, 1 ≤ C ∧ ∀ u ∈
   replace k := k.trans ((mul_left_comm _ _ _).trans_le (mul_le_mul_of_nonneg_left hAlphaGe (by linarith)))
   have k1_2 : α ≤ s * α := le_mul_of_one_le_left (by linarith) s1
   have k2 : s * α ≤ s * α * α := le_mul_of_one_le_right (by linarith) a1
-  rw [← hs, derivation_div_self_sub, domainPairMatrix_eq_quadForm]
+  rw [← hs, domainSeparation, domainPairMatrix_eq_quadForm]
   exact ⟨⟨m, by linarith, fun i => (composeLeft C u _).trans ((mul_le_mul (show _ ≤ 1 + 2 * (s * α) by linarith) ((hA i).trans a2)
     (C.nonneg8 _) (by linarith)).trans (by linarith))⟩, by linarith [C.norm_sub_le3 u D.y₀, hodge_self_le_dim D.mem]⟩
 
@@ -105,14 +105,14 @@ theorem exists_bounded_kernel_basis (z : boundedIntegralKernelStatement) (n ν j
     rw [Matrix.map_mul, Matrix.map_mul, map_rho2, vecMul_vecMul, ← mul_assoc, rho_mul_rho_inv3, one_mul, ← vecMul_vecMul, k (e.1, _), zero_vecMul]
   exact ⟨v, by rw [Matrix.map_mul, map_rho2, ← vecMul_vecMul, ← hvSpec, vecMul_vecMul, rho_mul_rho_inv3, vecMul_one]⟩
 
-theorem normalize_with_positions (nu : NumericalBounds) (n ν c : ℕ) : ∃ a e : ℕ, ∀ (D : Datum2) (T : ℝ) x P (N d : ℕ) (W : Matrix (Fin d) (Fin N → Fin D.n) ℝ),
+theorem exists_exponents_int_matrix_entriesBounded (nu : NumericalBounds) (n ν c : ℕ) : ∃ a e : ℕ, ∀ (D : Datum2) (T : ℝ) x P (N d : ℕ) (W : Matrix (Fin d) (Fin N → Fin D.n) ℝ),
     D.n ≤ n → N ≤ n → Fintype.card (Fin N → Fin D.n) ≤ ν → d ≤ ν → d ≠ 0 → BoundedSubdatumReduction D x P T → EntriesBounded2 (W * rho2 (Fin N) (hgZero2 ℝ P)) (T ^ c) →
     ∀ (Z : Matrix (Fin d) (Fin N → Fin D.n) ℤ) (F p k : SquareMatrix D.n ℝ) (L : Matrix (Fin N → Fin D.n) (Fin N → Fin D.n) ℝ) (R : SquareMatrix d ℂ) (ℓ σ j G : ℝ), ∀ y ∈ D.X,
       (∀ j, 𝐐[D, y] (F *ᵥ Pi.single j 1) (F *ᵥ Pi.single j 1) = 1) → EntriesBounded2 L ℓ → 0 ≤ ℓ → 0 < G → 0 < σ → hasFamilySizeWithAdvice D p → hasFamilySizeWithAdvice D k → k *ᵥ y = x →
       R.det ^ 2 = 1 → Function.Injective (Z.map (Int.castRingHom ℂ)).vecMul →
       Z.map (Int.castRingHom ℝ) = σ • (W * rho2 (Fin N) p * rho2 (Fin N) F * L) →
       Z.map (Int.castRingHom ℂ) = (σ : ℂ) • (R * Matrix.map (W * rho2 (Fin N) k * rho2 (Fin N) F * L) ofRealHom) →
-      j ^ 2 * hPowDiv2.rho2 D (p *ᵥ y) x = σ ^ 2 * G →
+      j ^ 2 * SubdataAndModularForms.rho2 D (p *ᵥ y) x = σ ^ 2 * G →
         T ≤ T ^ a * ℓ ^ 2 / G * j ^ 2 ∧ EntriesBounded2 (Z.map (Int.castRingHom ℝ)) ((T ^ a * ℓ ^ 2 / G * j ^ 2) ^ (e + 1)) := by
   obtain ⟨c₀, c0, nu⟩ := nu n
   obtain ⟨b, hb⟩ : ∃ b : ℕ → ℕ, b = fun i => ν + (ν + c + i * n) := ⟨_, rfl⟩
@@ -133,10 +133,10 @@ theorem normalize_with_positions (nu : NumericalBounds) (n ν c : ℕ) : ∃ a e
     (le_refl (T ^ b (hIdem4 n))) (by positivity)) (natCast_le_pow2 (Nat.factorial_le hRoutingCountLe) t) (by positivity)) (sq_nonneg (σ * ℓ))
   replace k2 := (k1_2.trans_eq (by ring)).trans k2
   obtain ⟨hNu, r1, -, r2, -⟩ := nu D l _ (hShiftedRoot.2 y m) x s.1
-  have q0 : 0 ≤ derivation_div_self_sub D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
+  have q0 : 0 ≤ domainSeparation D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
   have a1 : 1 ≤ T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) := one_le_pow₀ (by linarith)
   rw [pow_succ T]
-  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, hPowDiv2.rho2 D (p *ᵥ y) x = ρ, derivation_div_self_sub D x (p *ᵥ y) = δ at *
+  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, SubdataAndModularForms.rho2 D (p *ᵥ y) x = ρ, domainSeparation D x (p *ᵥ y) = δ at *
   obtain ⟨u, hu⟩ : ∃ u, u = A * T * ℓ ^ 2 / G * j ^ 2 := ⟨_, rfl⟩
   have hURhoEq : u * ρ = T * ((σ * ℓ) ^ 2 * A) := by rw [hu, mul_assoc, hDualPairing]; field_simp
   have hURhoLe : u * ρ ≤ u := mul_le_of_le_one_right (by rw [hu]; positivity) ((le_mul_of_one_le_right hNu.le
@@ -159,7 +159,7 @@ theorem normalize_with_positions (nu : NumericalBounds) (n ν c : ℕ) : ∃ a e
 
 theorem tensorEval (cn : ProjectiveThetaImageInvariance) (scaleChain : poincareSeriesConvergence) (M : ℕ) {g : SquareMatrix D.n ℂ} {C : ℝ} {c k : ℕ} (h : DegreeBoundCondition g C c) (hk : 2 * c + 2 ≤ k) :
     ∃ (ι : Type) (γ : ι → IntGL D.n) (i₁ : ι), (∀ i, γ i ∈ D.level2 M) ∧ (∀ i j, D.idx5 (g * domainActionMatrix D (γ i)) = D.idx5 (g * domainActionMatrix D (γ j)) → i = j) ∧
-      D.hFLe3 M k (fun y => ∑' i, 1 / D.idx5 (g * domainActionMatrix D (γ i)) y ^ k) ∧ ∀ y ∈ D.X, D.idx5 (g * domainActionMatrix D (γ i₁)) y = D.idx5 g y ∧
+      D.IsAutomorphicForm M k (fun y => ∑' i, 1 / D.idx5 (g * domainActionMatrix D (γ i)) y ^ k) ∧ ∀ y ∈ D.X, D.idx5 (g * domainActionMatrix D (γ i₁)) y = D.idx5 g y ∧
         Summable fun i => ‖1 / D.idx5 (g * domainActionMatrix D (γ i)) y ^ k‖ := by
   choose γ hγ eγ using fun φ : LayeredIndex M g => φ.2
   have ia := fun δ (h : δ ∈ D.level2 M) => (((canonical_heights_holds3 D M).1 δ).1 h).1

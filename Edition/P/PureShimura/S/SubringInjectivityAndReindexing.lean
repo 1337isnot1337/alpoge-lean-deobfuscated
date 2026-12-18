@@ -9,11 +9,11 @@ import P.SpecialPoints.J.JacobsonLocalizationAndFieldGenerators
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.matrixSubring2.hFamilyBound2.N
+namespace PureShimura2.matrixSubring2.EtaleSubringBounds.N
 open Set Function PureShimura2.matrixSubring2.P PureShimura2.DerivationTools NumberField Filter Topology Matrix
 open MvPolynomial (aeval X eval₂ eval₂Hom)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
-open extendLie (CompatibleTransport IsEtaleCoordinates IsPrimrecBoundedIndex)
+open extendLie (CompatibleTransport IsEtaleCoordinates ProjectionConclusion)
 open PureShimuraBounds2 PureShimuraBounds2.C
 
 section
@@ -47,21 +47,21 @@ theorem exists_equivariant_basis_change (pt : DomainPointsHaveHermitianLifts) (a
   rw [show σ.symm.toRingHom.comp (σ.toRingHom.comp e) = e from RingHom.ext fun _ => σ.symm_apply_apply _] at this
   exact ⟨_, this⟩
 
-theorem normalize_with_positions (pt : DomainPointsHaveHermitianLifts) {C₀ C : D.ThetaFamilyData} (hIsBase : Is o 1 C₀ 3 m) {ε : m.κ ≃ Fin (C.r 3)} (is : Is o 1 C 3 m)
+theorem exists_compatibleTransport_and_boundedArithmeticModel (pt : DomainPointsHaveHermitianLifts) {C₀ C : D.ThetaFamilyData} (hIsBase : Is o 1 C₀ 3 m) {ε : m.κ ≃ Fin (C.r 3)} (is : Is o 1 C 3 m)
     (li : normalizationMatrix.IsScaledLinearChange C o m ε) {r : ℕ} (a : Fin r → FrameReduction o m H 𝒬 E₀) (u0 : ∀ i, (a i).u ≠ 0) (hk : ∀ i j, IsBoundedIsogeny (a i) (a j)) {K : extendLie.TriBits}
     (hFinDim6 : FiniteDimensional ℚ K) (j : K →+* AlgNumbers) (hj : ∀ a, (j a).1 = a) (hScaleBound15 : C.ζ 3 ∈ K) {ξ : 𝓞 K} {d₀ N₀ N' R₀ : ℕ}
     {ϑ : Fin 2 → AlgNumbers} (d0 : 0 < d₀) (n0 : 0 < N₀) (v1 : d₀ ∣ N₀) (v2 : 2 ∣ N₀) (v3 : (killingMatrix2 s.L ℤ).det.natAbs ∣ N₀) (hScaleEq22 : N' ∣ N₀)
     (t0 : ϑ 0 = j ξ) (t1 : ϑ 1 = (d₀ : AlgNumbers)⁻¹) (cs : ∀ i, ↑(a i).cs = range ϑ) {O : Subring AlgNumbers} (hO : O = .closure (range ϑ))
     (hNormSmul : ∀ b : 𝓞 K, j b ∈ O) (cast_val_of_dvd : ∀ c ∈ m.χ, ∃ (k : ℕ) (b : Fin r → T.R), (∀ i, b i ∈ Algebra.adjoin O (range m.z)) ∧
-      m.degree_le_of_bounded_shear c ^ k = ∑ i, b i * (a i).u) (ρ : ∀ i, Fin 2 ⊕ Option m.κ → (a i).A)
+      m.generatorMonomial c ^ k = ∑ i, b i * (a i).u) (ρ : ∀ i, Fin 2 ⊕ Option m.κ → (a i).A)
     (r1 : ∀ i, T.φ (ρ i (.inl 0)) = T.ι (algebraMap AlgNumbers T.R (ϑ 0)))
     (r2 : ∀ i l, T.φ (ρ i (.inr (some l))) = T.ι (m.z l) / T.ι (m.z ((a i).I 0))) (hKey10 : T.k ≤ R₀) (hXiMem4 : BoundedRepresentation R₀ ξ)
     (map_log_jacobian_det : ∀ i, IsJacobsonRing (a i).A)
     (st : ∀ i (N : ℕ), 0 < N → IsEtaleCoordinates (algebraMap (a i).A (Localization.Away (N : (a i).A)) ∘ (a i).P.t) →
       (∀ e : (a i).A →+* ℂ, ∃ g, EquivariantBasisChanges (a i).P 𝒬 e g) → IsEtaleCoordinates (algebraMap (a i).A (Localization.Away (N' : (a i).A)) ∘ (a i).P.t) ∧
         frobeniusFixedEtaleLifts N₀ (a i).P 𝒬 ∧ boundedEtaleLifts N₀ R₀ (ρ i) (a i).P 𝒬) :
-    ∃ (W : CompatibleTransport D C s K) (ψ : W.F ≃+* T.F), boundedArithmeticModel R₀ W ∧ extendLie.Compat o m ε W ψ ∧ ∀ G : W.FieldOfDefinition H N₀ → W.FieldOfDefinition H N₀, IsPrimrecBoundedIndex (G · |>.fin) ∧
-      IsPrimrecBoundedIndex (G · |>.gen) ∧ IsPrimrecBoundedIndex (G · |>.cast_val_of_dvd) ∧ IsPrimrecBoundedIndex (G · |>.intervalProjection2) ∧ IsPrimrecBoundedIndex (G · |>.bounded_of_bounded_mul) ∧ IsPrimrecBoundedIndex (G · |>.fr) ∧ IsPrimrecBoundedIndex (G · |>.arithmetic_action_preserves_curve) ∧ IsPrimrecBoundedIndex (G · |>.hk) := by
+    ∃ (W : CompatibleTransport D C s K) (ψ : W.F ≃+* T.F), boundedArithmeticModel R₀ W ∧ extendLie.Compat o m ε W ψ ∧ ∀ G : W.FieldOfDefinition H N₀ → W.FieldOfDefinition H N₀, ProjectionConclusion (G · |>.fin) ∧
+      ProjectionConclusion (G · |>.gen) ∧ ProjectionConclusion (G · |>.cast_val_of_dvd) ∧ ProjectionConclusion (G · |>.intervalProjection2) ∧ ProjectionConclusion (G · |>.bounded_of_bounded_mul) ∧ ProjectionConclusion (G · |>.fr) ∧ ProjectionConclusion (G · |>.arithmetic_action_preserves_curve) ∧ ProjectionConclusion (G · |>.hk) := by
   classical
   have va := discrete_value_height_bounds_holds
   choose δ hδ using fun i => dehomogenize11 (m.hOneLeZ2 i)
@@ -213,7 +213,7 @@ theorem normalize_with_positions (pt : DomainPointsHaveHermitianLifts) {C₀ C :
     exact ((R i).2.2.2.2 _ (u0 i)).trans (subring_closure_inv_pow_eq n0 _ _ a₀)
   · rw [hWEq]
     exact mul_ne_zero (Nat.cast_ne_zero.2 (hN.trans_ne (pow_ne_zero _ n0.ne'))) (pow_ne_zero _ ((map_ne_zero T.φ).1 (hδ _ _ _ (a i).hu.1 ▸ div_ne_zero
-      (embedding_ne_zero (u0 i)) (pow_ne_zero _ (embedding_ne_zero ((hFamilyBound2.mem_closure_and_place_divides (a i).toSubringExtensionData).2.choose_spec.2.2.2 (u0 i)))))))
+      (embedding_ne_zero (u0 i)) (pow_ne_zero _ (embedding_ne_zero ((EtaleSubringBounds.mem_closure_and_place_divides (a i).toSubringExtensionData).2.choose_spec.2.2.2 (u0 i)))))))
   · have := congrArg (δ (ε.symm i)) (hb (B, i) p)
     rw [map_pow, map_prod, Finset.prod_insert_of_eq_one_if_notMem (f := fun l => δ (ε.symm i) (m.z (ε.symm l)))
       fun _ => (congrFun (wf i) i).symm.trans (div_self z)] at this
@@ -277,10 +277,10 @@ theorem normalize_with_positions (pt : DomainPointsHaveHermitianLifts) {C₀ C :
       exact (hCoeffLe13 i i' g x ((sl i x).1 q) ((sl i' _).1 q')).imp fun _ h => ⟨fun u v => (hProjectionValIff _ _ _).2 (h.1 u v), h.2⟩
 
 open LatticeExpressionJoinBound (up self_le_ground exists_model_with_given_periods large_growth_iterate tensor_pow_iterate_le_growth height_bound_map abs_int_le_height height_bound_det matrix_height_bound_killing b2) in
-theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.GroundRelation F) (pt : DomainPointsHaveHermitianLifts) (vb : boundedFrameReductionCover F) (binaryEquiv : boundedNumberFieldGenerators F) (hRecBound : uniformFactorialLocalization F) (sl : effectiveEtaleChartLifting F) : effectiveArithmeticModelExistence (hxPolar F) :=
+theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (pt : DomainPointsHaveHermitianLifts) (vb : boundedFrameReductionCover F) (binaryEquiv : boundedNumberFieldGenerators F) (hRecBound : uniformFactorialLocalization F) (sl : effectiveEtaleChartLifting F) : effectiveArithmeticModelExistence (hxPolar F) :=
     fun T D o C₀ m hIsBase C ε R s l H ν 𝒬 E₀ is li scaleChain sh auxHyp al => by
   classical
-  have b : ContainsSpecialLinear2 R := scaleChain.2.1.1.1
+  have b : ScaleAtLeast65536 R := scaleChain.2.1.1.1
   obtain ⟨ξ, d₀, d0, d1, hNormSmul, el, cl, hXiSpec⟩ := binaryEquiv (F R) (exists_model_with_given_periods g b)
   have hScaleBound15 : C.ζ 3 ∈ M.boundedAlgField (F R) := IntermediateField.subset_adjoin _ _ (AlgebraicHeight.alg_bound_mono al (self_le_ground g R))
   obtain ⟨R₂, e2⟩ : ∃ x, F (F R) = x := ⟨_, rfl⟩
@@ -317,7 +317,7 @@ theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.Grou
   choose cs ρ pd r1 r2 using pd
   rw [hR3] at pd
   let e := (Fintype.equivFin {j // (a j).u ≠ 0}).symm
-  obtain ⟨W, ψ, h1, h2, h3⟩ := normalize_with_positions pt hIsBase is li (fun j => a (e j)) (fun j => (e j).2) (fun _ _ => hk _ _) hFinDim6 j hj hScaleBound15
+  obtain ⟨W, ψ, h1, h2, h3⟩ := exists_compatibleTransport_and_boundedArithmeticModel pt hIsBase is li (fun j => a (e j)) (fun j => (e j).2) (fun _ _ => hk _ _) hFinDim6 j hj hScaleBound15
     (N' := R₄.factorial) (R₀ := hxPolar F R) (ϑ := ![j ξ, (d₀ : AlgNumbers)⁻¹]) d0 R₅.factorial_pos (Nat.dvd_factorial d0 (by omega))
     (Nat.dvd_factorial two_pos (by omega)) (Nat.dvd_factorial hDetPos ((Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le hDet18)).trans hValCentral))
     (Nat.factorial_dvd_factorial hValCentral) rfl rfl (fun i => cs _) rfl (fun c => closed_iff_common_zero_locus (algebraMap AlgNumbers ℂ) (RingHom.injective _) (by
@@ -337,4 +337,4 @@ theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.Grou
       exact ⟨e1, this.1, bounded_etale_lifts_mono ((g.mono hFactLe).trans hFFLe) this.2⟩
   exact ⟨W, ψ, h1, h2, fun p v hp n => hXiSpec p hp (not_le.1 fun h => n (hp.dvd_factorial.2 (by omega))) v.V v.lt, h3⟩
 
-end PureShimura2.matrixSubring2.hFamilyBound2.N
+end PureShimura2.matrixSubring2.EtaleSubringBounds.N

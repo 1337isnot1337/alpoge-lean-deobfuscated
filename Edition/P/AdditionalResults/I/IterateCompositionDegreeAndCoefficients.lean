@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D
 variable {N : ℕ} {ι κ Ω : Type} [Field Ω] [Algebra Qbar Ω] {E : IntermediateField ℚ Qbar}
@@ -57,17 +57,17 @@ theorem exists_homogenized_substitution (u : ι → MvPolynomial κ Qbar) (w : M
     simp only [map_mul, map_prod, map_pow, aeval_C, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum,
       Nat.add_sub_cancel_left, pow_add]
     field_simp
-def affineComponent (Φ : E291425.HomogeneousSelfMap Qbar N) (i : Fin (N + 1)) : hMulBound6 N := bind₁ (consOne X) (Φ.F i)
-theorem aeval_affineComponent (Φ : E291425.HomogeneousSelfMap Qbar N) (i) (a : Fin N → Ω) : aeval a (affineComponent Φ i) = Φ.map_mem2 (consOne a) i := by
+def affineComponent (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (i : Fin (N + 1)) : hMulBound6 N := bind₁ (consOne X) (Φ.F i)
+theorem aeval_affineComponent (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (i) (a : Fin N → Ω) : aeval a (affineComponent Φ i) = Φ.map_mem2 (consOne a) i := by
   rw [affineComponent, aeval_bind₁, show (fun i => aeval a (consOne (X : Fin N → hMulBound6 N) i)) = consOne a from
     funext fun i => by cases i using Fin.cases <;> simp [consOne]]
   rfl
-theorem totalDegree_affineChart_le (Φ : E291425.HomogeneousSelfMap Qbar N) (i) : (affineComponent Φ i).totalDegree ≤ Φ.d :=
+theorem totalDegree_affineChart_le (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (i) : (affineComponent Φ i).totalDegree ≤ Φ.d :=
   (totalDegree_bind_le3 (δ := 1) (fun i => by cases i using Fin.cases <;> simp [consOne]) _).trans (by simpa using (Φ.hom i).totalDegree_le)
-theorem affineChart_coeffs_mem {Φ : E291425.HomogeneousSelfMap Qbar N} (h : ∀ i, Corresponds E (Φ.F i)) (i) : Corresponds E (affineComponent Φ i) := corresponds_bind (h i) fun i => by
+theorem affineChart_coeffs_mem {Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N} (h : ∀ i, Corresponds E (Φ.F i)) (i) : Corresponds E (affineComponent Φ i) := corresponds_bind (h i) fun i => by
   cases i using Fin.cases
   exacts [one_mem (coeffSubring4 E _), X_mem_coeffSubring3 _]
-theorem exists_pullback_clearing_denominator (Φ : E291425.HomogeneousSelfMap Qbar N) (q : hMulBound6 N) {t : ℕ} (hq : q.totalDegree ≤ t) : ∃ p : hMulBound6 N, p.totalDegree ≤ t * Φ.d ∧
+theorem exists_pullback_clearing_denominator (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (q : hMulBound6 N) {t : ℕ} (hq : q.totalDegree ≤ t) : ∃ p : hMulBound6 N, p.totalDegree ≤ t * Φ.d ∧
     (∀ E, Corresponds E q → (∀ i, Corresponds E (Φ.F i)) → Corresponds E p) ∧ ∀ (Ω : Type) [Field Ω] [Algebra Qbar Ω] (y : Fin N → Ω), den Φ y ≠ 0 →
       aeval y p = den Φ y ^ t * aeval (act2 Φ y) q := by
   obtain ⟨p, a, b, c⟩ := exists_homogenized_substitution (fun l => affineComponent Φ l.succ) (affineComponent Φ 0) q hq (fun _ => totalDegree_affineChart_le _ _) (totalDegree_affineChart_le _ _)
@@ -76,7 +76,7 @@ theorem exists_pullback_clearing_denominator (Φ : E291425.HomogeneousSelfMap Qb
 theorem totalDegree_rename_mul_le {d : ℕ} {A B : hMulBound6 N} (a : A.totalDegree ≤ d) (b : B.totalDegree ≤ d) (e e' : Fin N → ι) :
     (rename e A * rename e' B).totalDegree ≤ 2 * d :=
   (totalDegree_mul _ _).trans (by have := totalDegree_rename_le e A; have := totalDegree_rename_le e' B; omega)
-theorem exists_pair_pullback_poly {Φ Φ' : E291425.HomogeneousSelfMap Qbar N} (h : Φ'.d = Φ.d) (q : BinaryPolynomial2 N) : ∃ p : BinaryPolynomial2 N, p.totalDegree ≤ q.totalDegree * (2 * Φ.d) ∧
+theorem exists_pair_pullback_poly {Φ Φ' : ArithmeticBackground.HomogeneousSelfMap Qbar N} (h : Φ'.d = Φ.d) (q : BinaryPolynomial2 N) : ∃ p : BinaryPolynomial2 N, p.totalDegree ≤ q.totalDegree * (2 * Φ.d) ∧
     ∀ (Ω : Type) [Field Ω] [Algebra Qbar Ω] (x y : Fin N → Ω), den Φ x ≠ 0 → den Φ' y ≠ 0 →
       (aeval (Sum.elim x y) p = 0 ↔ aeval (Sum.elim (act2 Φ x) (act2 Φ' y)) q = 0) := by
   have d := fun i j => totalDegree_rename_mul_le (totalDegree_affineChart_le Φ i) ((totalDegree_affineChart_le Φ' j).trans h.le) Sum.inl Sum.inr
@@ -91,7 +91,7 @@ theorem exists_pair_pullback_poly {Φ Φ' : E291425.HomogeneousSelfMap Qbar N} (
   rintro (l | l)
   · rw [Sum.elim_inl, e, e]; exact mul_div_mul_right _ _ hy
   · rw [Sum.elim_inr, e, e]; exact mul_div_mul_left _ _ hx
-theorem den_comp_and_map_comp {Φ : E291425.HomogeneousSelfMap Qbar N} (g : E291425.HomogeneousSelfMap Qbar N) {a : Fin N → Ω} (h : den Φ a ≠ 0) :
+theorem den_comp_and_map_comp {Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N} (g : ArithmeticBackground.HomogeneousSelfMap Qbar N) {a : Fin N → Ω} (h : den Φ a ≠ 0) :
     den (Φ.comp2 g) a = den Φ a ^ g.d * den g (act2 Φ a) ∧ act2 (Φ.comp2 g) a = act2 g (act2 Φ a) := by
   have e : Φ.map_mem2 (consOne a) = den Φ a • consOne (act2 Φ a) := funext fun i => by
     cases i using Fin.cases
@@ -100,24 +100,24 @@ theorem den_comp_and_map_comp {Φ : E291425.HomogeneousSelfMap Qbar N} (g : E291
   have k : ∀ i, (Φ.comp2 g).map_mem2 (consOne a) i = den Φ a ^ g.d * g.map_mem2 (consOne (act2 Φ a)) i := fun i =>
     (Φ.aeval_pull _ _).trans (by rw [e]; exact congrFun (g.eval_smul2 _ _) i)
   exact ⟨k 0, funext fun l => by rw [act2, den, k, k]; exact mul_div_mul_left _ _ (pow_ne_zero _ h)⟩
-variable {f : ℕ → E291425.HomogeneousSelfMap Qbar N} {j n : ℕ}
-def iterComp (f : ℕ → E291425.HomogeneousSelfMap Qbar N) (j n : ℕ) : E291425.HomogeneousSelfMap Qbar N := Nat.rec (.one2 _ _) (fun n Φ => Φ.comp2 (f (j + n))) n
-theorem iterate_add3 (a : Fin N → Ω) (i n : ℕ) : relfinrank_bounds_of_orbit_card f j a (i + n) = relfinrank_bounds_of_orbit_card f (j + i) (relfinrank_bounds_of_orbit_card f j a i) n := by
+variable {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} {j n : ℕ}
+def iterComp (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (j n : ℕ) : ArithmeticBackground.HomogeneousSelfMap Qbar N := Nat.rec (.one2 _ _) (fun n Φ => Φ.comp2 (f (j + n))) n
+theorem iterate_add3 (a : Fin N → Ω) (i n : ℕ) : shiftedOrbit f j a (i + n) = shiftedOrbit f (j + i) (shiftedOrbit f j a i) n := by
   induction n with
   | zero => rfl
   | succ n ih => exact congrArg₂ act2 (congrArg f (add_assoc j i n).symm) ih
 theorem withinBounds.le {a : Fin N → Ω} (h : withinBounds f j n a) {i : ℕ} (k : i ≤ n) : withinBounds f j i a := fun t ht => h t (ht.trans_le k)
-theorem withinBounds.shift {a : Fin N → Ω} (h : withinBounds f j n a) {i t : ℕ} (k : i + t ≤ n) : withinBounds f (j + i) t (relfinrank_bounds_of_orbit_card f j a i) := fun s hs => by
+theorem withinBounds.shift {a : Fin N → Ω} (h : withinBounds f j n a) {i t : ℕ} (k : i + t ≤ n) : withinBounds f (j + i) t (shiftedOrbit f j a i) := fun s hs => by
   rw [← iterate_add3, add_assoc]; exact h _ (by omega)
-theorem withinBounds.iterComp {a : Fin N → Ω} (h : withinBounds f j n a) : den (iterComp f j n) a ≠ 0 ∧ act2 (iterComp f j n) a = relfinrank_bounds_of_orbit_card f j a n := by
+theorem withinBounds.iterComp {a : Fin N → Ω} (h : withinBounds f j n a) : den (iterComp f j n) a ≠ 0 ∧ act2 (iterComp f j n) a = shiftedOrbit f j a n := by
   induction n with
-  | zero => simp [K.iterComp, den, act2, relfinrank_bounds_of_orbit_card, E291425.HomogeneousSelfMap.one2, E291425.HomogeneousSelfMap.map_mem2, consOne, funext_iff]
+  | zero => simp [K.iterComp, den, act2, shiftedOrbit, ArithmeticBackground.HomogeneousSelfMap.one2, ArithmeticBackground.HomogeneousSelfMap.map_mem2, consOne, funext_iff]
   | succ n ih =>
     obtain ⟨h1, h2⟩ := ih (h.le n.le_succ)
     obtain ⟨hDenComp, hMapComp⟩ := den_comp_and_map_comp (f (j + n)) h1
     rw [h2] at hDenComp hMapComp
     exact ⟨hDenComp.trans_ne (mul_ne_zero (pow_ne_zero _ h1) (h n n.lt_succ_self)), hMapComp⟩
-def denominatorProduct5 (f : ℕ → E291425.HomogeneousSelfMap Qbar N) (j n : ℕ) : hMulBound6 N := ∏ i ∈ Finset.range n, affineComponent (iterComp f j (i + 1)) 0
+def denominatorProduct5 (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (j n : ℕ) : hMulBound6 N := ∏ i ∈ Finset.range n, affineComponent (iterComp f j (i + 1)) 0
 theorem defined_iff_chainDen_ne_zero {a : Fin N → Ω} : withinBounds f j n a ↔ aeval a (denominatorProduct5 f j n) ≠ 0 := by
   simp only [denominatorProduct5, map_prod, Finset.prod_ne_zero_iff, Finset.mem_range, aeval_affineComponent]
   refine ⟨fun h i hi => (h.le hi).iterComp.1, fun h i => ?_⟩
@@ -134,11 +134,11 @@ theorem composite_coeffs_mem (h : ∀ i < n, ∀ l, Corresponds E ((f (j + i)).F
   | succ n ih => exact fun l => corresponds_bind (h n n.lt_succ_self l) (ih fun i hi => h i (by omega))
 theorem chainDen_coeffs_mem (h : ∀ i < n, ∀ l, Corresponds E ((f (j + i)).F l)) : Corresponds E (denominatorProduct5 f j n) := prod_mem (S := coeffSubring4 E _) fun i hi =>
   affineChart_coeffs_mem (composite_coeffs_mem fun t ht => h t (by have := Finset.mem_range.1 hi; omega)) 0
-theorem iterComp_degree_congr {f' : ℕ → E291425.HomogeneousSelfMap Qbar N} (h : ∀ i < n, (f' (j + i)).d = (f (j + i)).d) : (iterComp f' j n).d = (iterComp f j n).d := by
+theorem iterComp_degree_congr {f' : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} (h : ∀ i < n, (f' (j + i)).d = (f (j + i)).d) : (iterComp f' j n).d = (iterComp f j n).d := by
   induction n with
   | zero => rfl
   | succ n ih => exact congrArg₂ (· * ·) (ih fun i hi => h i (by omega)) (h n n.lt_succ_self)
-structure HeightGrowthHyp (f : ℕ → E291425.HomogeneousSelfMap Qbar N) (L W : ℕ) (U : ℝ) : Prop where
+structure HeightGrowthHyp (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (L W : ℕ) (U : ℝ) : Prop where
   two : 2 ≤ W
   one : 1 ≤ U
   nn : ∀ a : Fin N → Qbar, 0 ≤ projLogHeight a
@@ -160,8 +160,8 @@ theorem chainDen_totalDegree_le (h : j + n ≤ L) : (denominatorProduct5 f j n).
     exact (totalDegree_affineChart_le _ _).trans ((s.composite_degree_bounds (by omega)).2.trans (Nat.pow_le_pow_right (by have := s.two; omega) (by omega)))
   · rw [Finset.card_range, smul_eq_mul, show 3 * n = n + 2 * n by ring, pow_add]
     exact Nat.mul_le_mul_right _ (Nat.lt_pow_self s.two).le
-theorem iterate_height_descends_steps (t : ℕ) {V : ℝ} (h : j + (n + t) ≤ L) (k : withinBounds f j (n + t) a) (e : projLogHeight (relfinrank_bounds_of_orbit_card f j a (n + t)) ≤ W ^ t * V + U) :
-    projLogHeight (relfinrank_bounds_of_orbit_card f j a n) ≤ V + U := by
+theorem iterate_height_descends_steps (t : ℕ) {V : ℝ} (h : j + (n + t) ≤ L) (k : withinBounds f j (n + t) a) (e : projLogHeight (shiftedOrbit f j a (n + t)) ≤ W ^ t * V + U) :
+    projLogHeight (shiftedOrbit f j a n) ≤ V + U := by
   induction t with
   | zero => simpa using e
   | succ t ih =>
@@ -169,12 +169,12 @@ theorem iterate_height_descends_steps (t : ℕ) {V : ℝ} (h : j + (n + t) ≤ L
     refine ih (by omega) (k.le (by omega)) (le_of_mul_le_mul_left ((s.cr _ (by omega) _ (k (n + t) (by omega))).trans
       ((add_le_add e le_rfl).trans ?_)) (by linarith))
     rw [pow_succ]; nlinarith [s.one]
-theorem iterate_height_le_of_final_le {V : ℝ} (v : 0 ≤ V) (h : j + n ≤ L) (k : withinBounds f j n a) (e : projLogHeight (relfinrank_bounds_of_orbit_card f j a n) ≤ V + U) {i : ℕ} (hi : i ≤ n) :
-    projLogHeight (relfinrank_bounds_of_orbit_card f j a i) ≤ V + U := by
+theorem iterate_height_le_of_final_le {V : ℝ} (v : 0 ≤ V) (h : j + n ≤ L) (k : withinBounds f j n a) (e : projLogHeight (shiftedOrbit f j a n) ≤ V + U) {i : ℕ} (hi : i ≤ n) :
+    projLogHeight (shiftedOrbit f j a i) ≤ V + U := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hi
   exact s.iterate_height_descends_steps t h k (e.trans (add_le_add (le_mul_of_one_le_left v
     (one_le_pow₀ (by exact_mod_cast one_le_two.trans s.two))) le_rfl))
-theorem scaleChain (h : j + n ≤ L) (k : withinBounds f j n a) (e : projLogHeight (relfinrank_bounds_of_orbit_card f j a n) ≤ U + U) : Condition (iterComp f j n) (U + U) a :=
+theorem scaleChain (h : j + n ≤ L) (k : withinBounds f j n a) (e : projLogHeight (shiftedOrbit f j a n) ≤ U + U) : Condition (iterComp f j n) (U + U) a :=
   ⟨k.iterComp.1, s.iterate_height_le_of_final_le (zero_le_one.trans s.one) h k e n.zero_le, k.iterComp.2 ▸ e⟩
 theorem admissibleSubspaceSequence_of_withinBounds (h : j + n ≤ L) (k : withinBounds f j n a) : HeightNondecreasing (iterComp f j n) U a :=
   ⟨k.iterComp.1, k.iterComp.2 ▸ s.iterate_height_le_of_final_le (s.nn _) h k (by linarith [s.one]) n.zero_le⟩

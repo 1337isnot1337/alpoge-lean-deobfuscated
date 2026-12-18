@@ -9,6 +9,6 @@ import P.Varieties.S.SpreadingOutProjectiveRelations
 namespace ProjectiveVarieties2.B
 
 theorem relation_spreads_of_image_bounds : ImportedFoundations → RelationSpreadsToSpecialization :=
-  fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hom h ht hχ => hData20.exists_model_of_bounded_representation hom h ht hχ
+  fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hom h ht hχ => AffineChartSpecialization.exists_model_of_bounded_representation hom h ht hχ
 
 end ProjectiveVarieties2.B

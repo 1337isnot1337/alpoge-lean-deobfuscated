@@ -9,7 +9,7 @@ import P.Auxiliary.M.MetricConeInnerProductsAndAddition
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.PairedHeightTransfer
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem paired_estimate_of_height_transfer (hT : HeightTransfer2) : PairedHeightTransfer := by
   intro A d n S σ _ _ Z w y e p m w' y' e' m' h h' hy hy'
@@ -27,8 +27,8 @@ theorem paired_estimate_of_height_transfer (hT : HeightTransfer2) : PairedHeight
     have t := (hc P hP hPrime25).2.1
     have d1 := hw P hP hP1 E hE
     have d2 := hw' P hP hP2 E hE
-    have hDistAdd := AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') (w P E) (w' P E)
-    have hTriangle := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (w P E ⊞₂ w' P E)
+    have hDistAdd := AuxiliaryTheory.MetricCone.dist_box_le_add_dist (A.reduceFiltration P y) (A.reduceFiltration P y') (w P E) (w' P E)
+    have hTriangle := dist_triangle (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') (w P E ⊞₂ w' P E)
     linarith
 
 theorem paired_estimate_with_prime_condition (hT : HeightTransfer2) : ApproximationDistanceWitness := by
@@ -57,13 +57,13 @@ theorem paired_estimate_with_prime_condition (hT : HeightTransfer2) : Approximat
   have d1 := hw P hP hP1 E hE
   have d2 := hw' P hP hP2 E hE
   have t := (hc P hP hRest).2.2.1
-  have hReductionDistLe : dist (A.restrictValue P y) (A.restrictValue P y') ≤ dist y y' := by
+  have hReductionDistLe : dist (A.reduceFiltration P y) (A.reduceFiltration P y') ≤ dist y y' := by
     simpa using (AuxiliaryTheory.ArithmeticModel.lipschitz_reduce (A := A) P).dist_le_mul y y'
   have hSqrtNonneg : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
-  have hTriangleFour := dist_triangle4 (w P E) (A.restrictValue P y) (A.restrictValue P y') (w' P E)
-  have hTriangleFourAlt := dist_triangle4 (A.restrictValue P y) (w P E) (w' P E) (A.restrictValue P y')
-  rw [dist_comm (w P E) (A.restrictValue P y)] at hTriangleFour
-  rw [dist_comm (w' P E) (A.restrictValue P y')] at hTriangleFourAlt
+  have hTriangleFour := dist_triangle4 (w P E) (A.reduceFiltration P y) (A.reduceFiltration P y') (w' P E)
+  have hTriangleFourAlt := dist_triangle4 (A.reduceFiltration P y) (w P E) (w' P E) (A.reduceFiltration P y')
+  rw [dist_comm (w P E) (A.reduceFiltration P y)] at hTriangleFour
+  rw [dist_comm (w' P E) (A.reduceFiltration P y')] at hTriangleFourAlt
   rw [abs_le]
   constructor <;> linarith
 

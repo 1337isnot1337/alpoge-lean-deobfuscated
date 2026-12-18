@@ -18,14 +18,14 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace LevelData2
 variable {A : LocalExpansionData} {k : ℕ}
 
 theorem local_map_defect_ev_ne_top (E : A.B.IntegralSupportData k) (ℓ : Nat.Primes) (e : ℕ) :
-    A.B.localMapDefect ℓ (EvaluationDefects.ev 0 e) (E.product_le_sections e) ≠ ⊤ := by
-  have sum := A.dg.summable (EvaluationDefects.ev 0 e) (E.product_le_sections e) (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
+    A.B.localMapDefect ℓ (EvaluationDefects.ev 0 e) (E.sectionSpace e) ≠ ⊤ := by
+  have sum := A.dg.summable (EvaluationDefects.ev 0 e) (E.sectionSpace e) (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
   have hℓ : ENNReal.ofReal (Real.log ℓ) ≠ 0 :=
     (ENNReal.ofReal_pos.2 (Real.log_pos (by exact_mod_cast ℓ.2.one_lt))).ne'
   intro htop
@@ -40,39 +40,39 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : TowerAuxiliary.Shi
       TowerAuxiliary.totalZeroEvalDefect A E ℓ := by
   set f : ℤ → ℝ := fun a => A.B.frobeniusRelativeValue ℓ (u ^ G) ((E.eval2 (0, 1)).step a)
     ((E.eval2 ((s : A.F), 1)).step ((a : ℝ) - G * k)) with hf
-  have hI0 : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.degree2 := E.supportFiltration_eval_of_adapted h0 ▸ E.supportFiltration_eval_boundedBy h0.1
-  have hI1 : LocalModels.IsIntegerStep (E.eval2 ((s : A.F), 1)) E.degree2 := E.supportFiltration_eval_of_adapted h1 ▸ E.supportFiltration_eval_boundedBy h1.1
+  have hI0 : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.totalRadius := E.supportFiltration_eval_of_adapted h0 ▸ E.supportFiltration_eval_boundedBy h0.1
+  have hI1 : LocalModels.IsIntegerStep (E.eval2 ((s : A.F), 1)) E.totalRadius := E.supportFiltration_eval_of_adapted h1 ▸ E.supportFiltration_eval_boundedBy h1.1
   have hGkNonneg : (0 : ℝ) ≤ G * k := by positivity
-  set I : Finset ℤ := (Finset.range (2 * E.degree2)).image (fun j : ℕ => (E.degree2 : ℤ) - j) with hI
+  set I : Finset ℤ := (Finset.range (2 * E.totalRadius)).image (fun j : ℕ => (E.totalRadius : ℤ) - j) with hI
   have hout : ∀ a, a ∉ I → f a = 0 := by
     intro a ha
-    rcases le_or_gt a (-(E.degree2 : ℤ)) with h | h
-    · have hc : (a : ℝ) ≤ -(E.degree2 : ℝ) := by exact_mod_cast h
+    rcases le_or_gt a (-(E.totalRadius : ℤ)) with h | h
+    · have hc : (a : ℝ) ≤ -(E.totalRadius : ℝ) := by exact_mod_cast h
       have e0 : (E.eval2 (0, 1)).step (a : ℝ) = ⊤ := by
         have h' := (E.eval2 (0, 1)).anti hc
         rw [hI0.2.1] at h'
         exact top_unique h'
       have e1 : (E.eval2 ((s : A.F), 1)).step ((a : ℝ) - G * k) = ⊤ := by
-        have h' := (E.eval2 ((s : A.F), 1)).anti (show (a : ℝ) - G * k ≤ -(E.degree2 : ℝ) by linarith)
+        have h' := (E.eval2 ((s : A.F), 1)).anti (show (a : ℝ) - G * k ≤ -(E.totalRadius : ℝ) by linarith)
         rw [hI1.2.1] at h'
         exact top_unique h'
       simp only [hf, ArithmeticModel2.frobeniusRelativeValue, e0, e1]
       rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le le_sup_left, ENNReal.toReal_zero]
-    · have hR : (E.degree2 : ℤ) < a := by
+    · have hR : (E.totalRadius : ℤ) < a := by
         by_contra h'
         rw [not_lt] at h'
         apply ha
         rw [hI, Finset.mem_image]
-        exact ⟨(E.degree2 - a).toNat, Finset.mem_range.2 (by omega), by omega⟩
-      have hc : (E.degree2 : ℝ) + 1 ≤ a := by exact_mod_cast hR
+        exact ⟨(E.totalRadius - a).toNat, Finset.mem_range.2 (by omega), by omega⟩
+      have hc : (E.totalRadius : ℝ) + 1 ≤ a := by exact_mod_cast hR
       have e0 : (E.eval2 (0, 1)).step (a : ℝ) = ⊥ := by
         have h' := (E.eval2 (0, 1)).anti hc
         rw [hI0.2.2] at h'
         exact le_bot_iff.1 h'
       simp only [hf, ArithmeticModel2.frobeniusRelativeValue, e0]
       rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le (((A.B.placeImage ℓ).mono bot_le).trans le_sup_left), ENNReal.toReal_zero]
-  have hFBound : ∀ j ∈ Finset.range (2 * E.degree2),
-      f ((E.degree2 : ℤ) - j) ≤ (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))).toReal := by
+  have hFBound : ∀ j ∈ Finset.range (2 * E.totalRadius),
+      f ((E.totalRadius : ℤ) - j) ≤ (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSpace (j + 1))).toReal := by
     intro j _
     have hStepBound := rescaledSupportFiber A E ℓ s u j G hk hs hu h0 h1
     simp only [hf, ArithmeticModel2.frobeniusRelativeValue]
@@ -84,10 +84,10 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : TowerAuxiliary.Shi
     _ ≤ ∑ a ∈ I, f a :=
         Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun a _ _ =>
             ENNReal.toReal_nonneg
-    _ = ∑ j ∈ Finset.range (2 * E.degree2), f ((E.degree2 : ℤ) - j) :=
+    _ = ∑ j ∈ Finset.range (2 * E.totalRadius), f ((E.totalRadius : ℤ) - j) :=
         Finset.sum_image fun x _ y _ hxy => by simpa using hxy
-    _ ≤ ∑ j ∈ Finset.range (2 * E.degree2), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1))
-        (E.product_le_sections (j + 1))).toReal :=
+    _ ≤ ∑ j ∈ Finset.range (2 * E.totalRadius), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1))
+        (E.sectionSpace (j + 1))).toReal :=
         Finset.sum_le_sum hFBound
     _ = TowerAuxiliary.totalZeroEvalDefect A E ℓ := rfl
 
@@ -113,13 +113,13 @@ theorem tower_comparison_holds (hZeroDefect : TowerAuxiliary.TotalZeroEvalDefect
     simpa using h
   have h1 : C.E.IsAdapted ((s : A.F), 1) := GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C hsN
   have hFiberZero : C.eval2 0 = C.E.eval2 (0, 1) := by simp [LocalExpansionData.SaturatedFiltration.eval2]
-  have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+  have hRadiusEq : C.E.totalRadius = k * R := by simp [LocalModels.Data2.totalRadius, C.range]
   set heightSum : ℝ := ∑ v, A.D (z v) - A.D (C.eval2 0) + boxErrorTerm 2000 k R H with hSumBound8
   set f : ℤ → ℝ := fun a => A.B.relativeHeightAwayFrom q (u ^ G) ((C.eval2 0).step a)
       ((C.eval2 s).step ((a : ℝ) - G * k)) with hf
   have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ heightSum := by
     classical
-    set S := (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ (u ^ G)).natAbs).erase q with hS
+    set S := (GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ (u ^ G)).natAbs).erase q with hS
     have hT := hZeroDefect A C.E h0 S
     rw [hRadiusEq, C.H_eq_map_weight] at hT
     simp only [C.component2] at hT
@@ -158,7 +158,7 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
 
@@ -171,7 +171,7 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace EvalDegree
 
@@ -201,11 +201,11 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace FiberStep
 
-theorem tower_section_generated (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.product_le_sections e) :=
+theorem tower_section_generated (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.sectionSpace e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
 
 theorem one_le_max_abs_of_coprime {p : ℤ × ℤ} (h : IsCoprime p.1 p.2) : 1 ≤ max p.1.natAbs p.2.natAbs := by
@@ -226,15 +226,15 @@ theorem eval_row_natAbs_le_pow (p : ℤ × ℤ) (j : ℕ) (u : Unit) (i : Fin (j
 
 theorem map_eval_row_eq_fiber_step (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : ℤ × ℤ}
     (hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F)))
-    (j : ℕ) : (E.product_le_sections (j + 1)).map (intMatrixCast A.F (evalRow p (j + 1))) =
-      (E.eval2 ((p.1 : A.F), (p.2 : A.F))).step ((E.degree2 : ℝ) - j) := by
-  have hidx : E.stepIndex ((E.degree2 : ℝ) - j) = j + 1 := by
-    show ((E.degree2 : ℤ) - ⌈(E.degree2 : ℝ) - j⌉ + 1).toNat = j + 1
-    have : ⌈(E.degree2 : ℝ) - j⌉ = (E.degree2 : ℤ) - j := by
-      rw [show (E.degree2 : ℝ) - j = (((E.degree2 : ℤ) - j : ℤ) : ℝ) by push_cast; ring, Int.ceil_intCast]
+    (j : ℕ) : (E.sectionSpace (j + 1)).map (intMatrixCast A.F (evalRow p (j + 1))) =
+      (E.eval2 ((p.1 : A.F), (p.2 : A.F))).step ((E.totalRadius : ℝ) - j) := by
+  have hidx : E.stepIndex ((E.totalRadius : ℝ) - j) = j + 1 := by
+    show ((E.totalRadius : ℤ) - ⌈(E.totalRadius : ℝ) - j⌉ + 1).toNat = j + 1
+    have : ⌈(E.totalRadius : ℝ) - j⌉ = (E.totalRadius : ℤ) - j := by
+      rw [show (E.totalRadius : ℝ) - j = (((E.totalRadius : ℤ) - j : ℤ) : ℝ) by push_cast; ring, Int.ceil_intCast]
     omega
   rw [E.eval_step_eq_map hp, hidx]
-  exact congrArg (fun t => (E.product_le_sections (j + 1)).map t) (map_evalRow (Int.castRingHom A.F) p (j + 1))
+  exact congrArg (fun t => (E.sectionSpace (j + 1)).map t) (map_evalRow (Int.castRingHom A.F) p (j + 1))
 
 end FiberStep
 
@@ -242,13 +242,13 @@ open FiberStep in
 theorem fiber_step_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound), EvalVolumeUpperBound := by
   intro hLatticeBound4 A k E p j hcop hp hj
   have pos := one_le_max_abs_of_coprime hcop
-  have K := hLatticeBound4 A (evalRow p (j + 1)) (E.product_le_sections (j + 1)) (max p.1.natAbs p.2.natAbs ^ j)
+  have K := hLatticeBound4 A (evalRow p (j + 1)) (E.sectionSpace (j + 1)) (max p.1.natAbs p.2.natAbs ^ j)
     (tower_section_generated A E (j + 1)) (pow_ne_zero j (by omega)) (eval_row_natAbs_le_pow p j)
   rw [map_eval_row_eq_fiber_step A E hp j, Fintype.card_fin, Fintype.card_unit, Nat.cast_pow, Real.log_pow] at K
-  have hm : sizeLogCost (j + 1 + 1) ≤ sizeLogCost (4 * E.degree2 + 1) := sizeLogCost_mono (by omega)
-  have h₀ := sizeLogCost_nonneg (4 * E.degree2 + 1)
-  have hK : mapDegreeDefect3 A (E.product_le_sections (j + 1)) (evalRow p (j + 1)) ≤
-      FiniteRankModel.size2 ((E.eval2 ((p.1 : A.F), (p.2 : A.F))).step ((E.degree2 : ℝ) - j)) * (j * ht p) + 2 * sizeLogCost
+  have hm : sizeLogCost (j + 1 + 1) ≤ sizeLogCost (4 * E.totalRadius + 1) := sizeLogCost_mono (by omega)
+  have h₀ := sizeLogCost_nonneg (4 * E.totalRadius + 1)
+  have hK : mapDegreeDefect3 A (E.sectionSpace (j + 1)) (evalRow p (j + 1)) ≤
+      FiniteRankModel.relativeDimension ((E.eval2 ((p.1 : A.F), (p.2 : A.F))).step ((E.totalRadius : ℝ) - j)) * (j * ht p) + 2 * sizeLogCost
           (j + 1 + 1) := by
     unfold mapDegreeDefect3
     rw [ht, map_eval_row_eq_fiber_step A E hp j]
@@ -266,7 +266,7 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace CoprimeRow
 open ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
@@ -337,7 +337,7 @@ theorem padicVal_mul_dim_le_defect [DecidableEq ι] (ℓ : Nat.Primes) {l : Matr
     {t s : Matrix ι κ ℤ} {q : ℤ}
     (hq : q ≠ 0) (h : t * l = q • 1) (hs : s * l = 1) {S : A.M.Sub ι}
     (hX : A.B.toEquivariantModel.Generated (S.map (intMatrixCast A.F l))) :
-    padicValInt ℓ q * FiniteRankModel.size2 S ≤ (A.B.localMapDefect ℓ t (S.map (intMatrixCast A.F l))).toReal := by
+    padicValInt ℓ q * FiniteRankModel.relativeDimension S ≤ (A.B.localMapDefect ℓ t (S.map (intMatrixCast A.F l))).toReal := by
   have hNonzero : A.B.localMapDefect ℓ t (S.map (intMatrixCast A.F l)) ≠ ∞ := by
     have hℓ : ENNReal.ofReal (Real.log ℓ) ≠ 0 :=
       (ENNReal.ofReal_pos.2 (Real.log_pos (by exact_mod_cast ℓ.2.one_lt))).ne'
@@ -355,12 +355,12 @@ theorem padicVal_mul_dim_le_defect [DecidableEq ι] (ℓ : Nat.Primes) {l : Matr
 theorem dim_mul_log_le_torsion [DecidableEq ι] {l : Matrix κ ι ℤ} {t s : Matrix ι κ ℤ} {q : ℤ} (hq : q ≠ 0)
     (h : t * l = q • 1)
     (hs : s * l = 1) {S : A.M.Sub ι} (hX : A.B.toEquivariantModel.Generated (S.map (intMatrixCast A.F l))) :
-    FiniteRankModel.size2 S * Real.log |(q : ℝ)| ≤ A.B.tau2 t (S.map (intMatrixCast A.F l)) := by
+    FiniteRankModel.relativeDimension S * Real.log |(q : ℝ)| ≤ A.B.tau2 t (S.map (intMatrixCast A.F l)) := by
   have hsum : Summable fun ℓ : Nat.Primes =>
       Real.log ℓ * (A.B.localMapDefect ℓ t (S.map (intMatrixCast A.F l))).toReal := by
     refine (ENNReal.summable_toReal (A.dg.summable t _ hX)).congr fun ℓ => ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.log_natCast_nonneg _)]
-  refine hasSum_le (fun ℓ => ?_) ((hasSum_log_mul_padicValInt q).mul_left (FiniteRankModel.size2 S)) hsum.hasSum
+  refine hasSum_le (fun ℓ => ?_) ((hasSum_log_mul_padicValInt q).mul_left (FiniteRankModel.relativeDimension S)) hsum.hasSum
   have := mul_le_mul_of_nonneg_left (padicVal_mul_dim_le_defect A ℓ hq h hs hX) (Real.log_natCast_nonneg ℓ)
   linarith
 
@@ -378,7 +378,7 @@ theorem deg_map_le_of_scaled_inverse (hLatticeBound4 : ArithmeticCore.NumberFiel
     (h : t * l = c ^ e • 1)
     (hb : ∀ k i, (t k i).natAbs ≤ c.natAbs ^ (e - 1)) {S : A.M.Sub (Fin e)}
     (hS : A.B.toEquivariantModel.Generated S) :
-    A.dg.deg (S.map (intMatrixCast A.F l)) ≤ A.dg.deg S - FiniteRankModel.size2 S * Real.log (c.natAbs : ℝ) + 2 * sizeLogCost
+    A.dg.deg (S.map (intMatrixCast A.F l)) ≤ A.dg.deg S - FiniteRankModel.relativeDimension S * Real.log (c.natAbs : ℝ) + 2 * sizeLogCost
         (2 * e + 1) := by
   have hX : A.B.toEquivariantModel.Generated (S.map (intMatrixCast A.F l)) := SubmoduleModel.Generated.map _ hS
   have hq : c ^ e ≠ 0 := pow_ne_zero e hc
@@ -389,7 +389,7 @@ theorem deg_map_le_of_scaled_inverse (hLatticeBound4 : ArithmeticCore.NumberFiel
   have T := dim_mul_log_le_torsion A hq h hs hX
   rw [Int.cast_pow, abs_pow, Real.log_pow, ← Int.cast_abs, ← Int.natCast_natAbs,
       Int.cast_natCast] at T
-  have hm := mul_le_mul_sub_pred_mul e (L := FiniteRankModel.size2 S) (m := Real.log (c.natAbs : ℝ)) fun he => by
+  have hm := mul_le_mul_sub_pred_mul e (L := FiniteRankModel.relativeDimension S) (m := Real.log (c.natAbs : ℝ)) fun he => by
     subst he
     rw [SubmoduleModel.Sub.eq_of_isEmpty S ⊥, FiniteRankModel.dim_bot]
   have card : e + 1 + e = 2 * e + 1 := by omega

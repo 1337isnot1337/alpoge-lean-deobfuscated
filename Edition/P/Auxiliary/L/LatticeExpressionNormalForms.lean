@@ -55,26 +55,26 @@ private theorem IsRightInvertible.of_fromRows {R : Type} [CommRing R] {ρ ρ' κ
 namespace SubmoduleModel
 variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R}
 
-def Sub.span_bounded_elements_eq_top {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ R) (U : κ → M.Sub Unit) : M.Sub ρ :=
+def Sub.columnImageSpan {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ R) (U : κ → M.Sub Unit) : M.Sub ρ :=
   Finset.univ.sup fun i => Sub.mapVector (fun j => v j i) (U i)
 
 theorem Sub.combine_eq_stack_map {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ R) (U : κ → M.Sub Unit) :
-    Sub.span_bounded_elements_eq_top v U = (Sub.stack U).map fun j (p : Unit × κ) => v j p.2 := Subtype.ext <| by
-  rw [Sub.span_bounded_elements_eq_top, Sub.val_finset_sup, Finset.sup_univ_eq_iSup]
+    Sub.columnImageSpan v U = (Sub.stack U).map fun j (p : Unit × κ) => v j p.2 := Subtype.ext <| by
+  rw [Sub.columnImageSpan, Sub.val_finset_sup, Finset.sup_univ_eq_iSup]
   exact MeasuredSystem2.iSup_scaled_eq_map v U
 theorem Sub.map_combine {ρ ρ' κ : Type} [Fintype ρ] [Fintype ρ'] [Fintype κ] (p : Matrix ρ' ρ R)
-    (v : Matrix ρ κ R) (U : κ → M.Sub Unit) : (Sub.span_bounded_elements_eq_top v U).map p = Sub.span_bounded_elements_eq_top (p * v) U := by
+    (v : Matrix ρ κ R) (U : κ → M.Sub Unit) : (Sub.columnImageSpan v U).map p = Sub.columnImageSpan (p * v) U := by
   rw [combine_eq_stack_map, combine_eq_stack_map]
   exact map_map2 p _ _
 
 private theorem Sub.stack_map_eq_combine {ρ κ : Type} [Fintype ρ] [Fintype κ] (t : Matrix ρ (Unit × κ) R)
-    (U : κ → M.Sub Unit) : (Sub.stack U).map t = Sub.span_bounded_elements_eq_top (Matrix.of fun r j => t r ((), j)) U := by
+    (U : κ → M.Sub Unit) : (Sub.stack U).map t = Sub.columnImageSpan (Matrix.of fun r j => t r ((), j)) U := by
   rw [combine_eq_stack_map]; rfl
 end SubmoduleModel
 
 theorem FiniteRankModel.combine_eq_iSup {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ρ κ : Type} [Fintype ρ] [Fintype κ]
     (v : Matrix ρ κ R) (U : κ → M.Sub Unit) :
-    (SubmoduleModel.Sub.span_bounded_elements_eq_top v U : M.Sub ρ) = ⨆ i, SubmoduleModel.Sub.mapVector (fun j => v j i) (U i) := by
+    (SubmoduleModel.Sub.columnImageSpan v U : M.Sub ρ) = ⨆ i, SubmoduleModel.Sub.mapVector (fun j => v j i) (U i) := by
   rw [SubmoduleModel.Sub.combine_eq_stack_map]
   exact (FiniteRankModel.iSup_scaled_eq_map v U).symm
 
@@ -184,8 +184,8 @@ theorem BlockExpr.exists_gaussian_dim {ι : Type} [Fintype ι] (e : BlockExpr R 
 theorem LatticeExpr.exists_dim_formula {ι : Type} [Fintype ι] (w : LatticeExpr R A ι) :
     ∃ (n m : ℕ) (a : Fin n → Option A) (v : Matrix (Fin m ⊕ ι) (Fin n) R) (v' : Matrix (Fin m) (Fin n) R),
       ∀ (M : FiniteRankModel.{u} R) (U : A → M.Sub Unit), FiniteRankModel.size2 (M := M) (w.eval U) =
-        FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun j => (a j).elim ⊤ U) -
-          FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v' fun j => (a j).elim ⊤ U) := by
+        FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.columnImageSpan v fun j => (a j).elim ⊤ U) -
+          FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.columnImageSpan v' fun j => (a j).elim ⊤ U) := by
   obtain ⟨n, m, a, k, p, h⟩ := LatticeExpr.exists_gaussian_dim.{u} w
   refine ⟨n, m, a, Matrix.of fun r j => Matrix.fromRows k p r ((), j),
     Matrix.of fun r j => k r ((), j), fun M U => ?_⟩
@@ -193,8 +193,8 @@ theorem LatticeExpr.exists_dim_formula {ι : Type} [Fintype ι] (w : LatticeExpr
 theorem LatticeExpr.tendsto_eval_dim {I : Type*} (l : Filter I) (M : I → FiniteRankModel.{u} R) (U : ∀ i, A → (M i).Sub Unit)
     (N : FiniteRankModel.{u} R) (V : A → N.Sub Unit)
     (h : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ R) (a : κ → Option A),
-      Tendsto (fun i => FiniteRankModel.size2 (M := M i) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun j => (a j).elim ⊤ (U i))) l
-        (𝓝 (FiniteRankModel.size2 (M := N) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun j => (a j).elim ⊤ V))))
+      Tendsto (fun i => FiniteRankModel.size2 (M := M i) (SubmoduleModel.Sub.columnImageSpan v fun j => (a j).elim ⊤ (U i))) l
+        (𝓝 (FiniteRankModel.size2 (M := N) (SubmoduleModel.Sub.columnImageSpan v fun j => (a j).elim ⊤ V))))
     {ι : Type} [Fintype ι] (w : LatticeExpr R A ι) :
     Tendsto (fun i => FiniteRankModel.size2 (M := M i) (w.eval (U i))) l (𝓝 (FiniteRankModel.size2 (M := N) (w.eval V))) := by
   obtain ⟨n, m, a, v, v', e⟩ := LatticeExpr.exists_dim_formula.{u} w
@@ -235,7 +235,7 @@ theorem LatticeExpr.exists_list_dist_bound {ι : Type} [Fintype ι] (w : Lattice
     obtain ⟨l, hl⟩ := h
     exact ⟨l, fun M U V => (FiniteRankModel.dist_comap_le t _ _).trans (hl M U V)⟩
 theorem exists_int_matrix_combine {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) :
-    ∃ v' : Matrix ρ κ ℤ, ∀ (M : SubmoduleModel.{u} ℚ) (U : κ → M.Sub Unit), SubmoduleModel.Sub.span_bounded_elements_eq_top v U = SubmoduleModel.Sub.span_bounded_elements_eq_top (intMatrixCast ℚ v') U := by
+    ∃ v' : Matrix ρ κ ℤ, ∀ (M : SubmoduleModel.{u} ℚ) (U : κ → M.Sub Unit), SubmoduleModel.Sub.columnImageSpan v U = SubmoduleModel.Sub.columnImageSpan (intMatrixCast ℚ v') U := by
   have hz : ∀ j i, ∃ z : ℤ, (z : ℚ) = (∏ j', ((v j' i).den : ℚ)) * v j i := fun j i => by
     obtain ⟨c, hc⟩ := Finset.dvd_prod_of_mem (fun j' => (v j' i).den) (Finset.mem_univ j)
     refine ⟨c * (v j i).num, ?_⟩
@@ -264,7 +264,7 @@ theorem eval_mem2 {U : A → N.toSubmoduleModel.Sub Unit} (hU : ∀ a, U a ∈ N
   | map t ht _ h => exact map_mem_of_rightInvertible N ht h
   | infComap t _ _ h h' => exact N.inf_comap_int_mem t _ h _ h'
 theorem combine_mem {ρ κ : Type} [Fintype ρ] [Fintype κ] {v : Matrix ρ κ R} (hWitness : IsRightInvertible v)
-    {U : κ → N.toSubmoduleModel.Sub Unit} (hU : ∀ i, U i ∈ N.L Unit) : SubmoduleModel.Sub.span_bounded_elements_eq_top v U ∈ N.L ρ := by
+    {U : κ → N.toSubmoduleModel.Sub Unit} (hU : ∀ i, U i ∈ N.L Unit) : SubmoduleModel.Sub.columnImageSpan v U ∈ N.L ρ := by
   rw [SubmoduleModel.Sub.combine_eq_stack_map]
   refine map_mem_of_rightInvertible N ?_ (iInf_comap_mem hU)
   obtain ⟨s, hs⟩ := hWitness
@@ -279,7 +279,7 @@ end MeasuredLattice
 theorem BlockExpr.volume_eval_eq_sub {ι : Type} [Fintype ι] (e : BlockExpr R A ι) :
     ∃ (n m : ℕ) (a : Fin n → A) (v : Matrix (Fin m ⊕ ι) (Fin n) R) (v' : Matrix (Fin m) (Fin n) R),
       IsRightInvertible v ∧ IsRightInvertible v' ∧ ∀ (N : MeasuredLattice.{u} R) (U : A → N.toSubmoduleModel.Sub Unit), (∀ a, U a ∈ N.L Unit) →
-        N.volume3 (e.eval U) = N.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun j => U (a j)) - N.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v' fun j => U (a j)) := by
+        N.volume3 (e.eval U) = N.volume3 (SubmoduleModel.Sub.columnImageSpan v fun j => U (a j)) - N.volume3 (SubmoduleModel.Sub.columnImageSpan v' fun j => U (a j)) := by
   obtain ⟨n, m, a, k, p, ho, h⟩ := BlockExpr.exists_gaussian_dim.{u} e
   refine ⟨n, m, a, Matrix.of fun r j => Matrix.fromRows k p r ((), j),
     Matrix.of fun r j => k r ((), j), ho.remove_unit_factor, ho.of_fromRows.remove_unit_factor, fun N U hU => ?_⟩
@@ -290,7 +290,7 @@ theorem BlockExpr.volume_eval_eq_sub {ι : Type} [Fintype ι] (e : BlockExpr R A
 theorem BlockExpr.volume_eval_scale (N N' : MeasuredLattice.{u} R) (U : A → N.toSubmoduleModel.Sub Unit) (U' : A → N'.toSubmoduleModel.Sub Unit)
     (hU : ∀ a, U a ∈ N.L Unit) (hU' : ∀ a, U' a ∈ N'.L Unit) (c : ℝ≥0)
     (h : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ R) (a : κ → A), IsRightInvertible v →
-      N'.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun j => U' (a j)) = c * N.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun j => U (a j)))
+      N'.volume3 (SubmoduleModel.Sub.columnImageSpan v fun j => U' (a j)) = c * N.volume3 (SubmoduleModel.Sub.columnImageSpan v fun j => U (a j)))
     {ι : Type} [Fintype ι] (e e' : BlockExpr R A ι) : N'.volume3 (e.eval U') = c * N.volume3 (e.eval U) ∧
       N'.rel (e.eval U') (e'.eval U') = c * N.rel (e.eval U) (e'.eval U) := by
   classical

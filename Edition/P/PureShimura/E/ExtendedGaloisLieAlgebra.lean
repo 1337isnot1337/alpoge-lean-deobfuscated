@@ -12,20 +12,20 @@ noncomputable section
 namespace PureShimura2.E7
 open Matrix PureShimura2.L PureShimura2.GeometricPointStabilizers PureShimura2.E PureShimura2.E.Estimates31 PureShimura2.Top.U Module PureShimura2.LinearGroup PureShimura2.GeometricPointStabilizers.R
 open W (AdmissibleExtension reindexRat isIrreducibleDatum)
-variable {l : ℕ} [Fact l.Prime] {S : Scheme2} {D D₁ : Datum2} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {C : D.ThetaFamilyData}
+variable {l : ℕ} [Fact l.Prime] {S : Scheme2} {D D₁ : Datum2} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {C : D.ThetaFamilyData}
 variable (l C k y) in
-def hIgnore : centralizerSet D.n (isPrimrecApproximation l) := Submodule.span (isPrimrecApproximation l) ((algebraMap ℚ_[l] (isPrimrecApproximation l) ∘ ·) '' (uniform_points_of_bounds l C k y : Set _))
-theorem mem_extendedLieAlgebra {a} (h : a ∈ uniform_points_of_bounds l C k y) : padicAlgebraMap l ∘ a ∈ hIgnore l k y C := Submodule.subset_span ⟨a, h, rfl⟩
-theorem extendedLieAlgebra_image_stable {g : SquareMatrix D.n ℚ_[l]} (h : ∀ a ∈ uniform_points_of_bounds l C k y, g *ᵥ a ∈ uniform_points_of_bounds l C k y) : ∀ v ∈ hIgnore l k y C, g.map (padicAlgebraMap l) *ᵥ v ∈ hIgnore l k y C :=
+def hIgnore : centralizerSet D.n (isPrimrecApproximation l) := Submodule.span (isPrimrecApproximation l) ((algebraMap ℚ_[l] (isPrimrecApproximation l) ∘ ·) '' (lAdicLieSpan l C k y : Set _))
+theorem mem_extendedLieAlgebra {a} (h : a ∈ lAdicLieSpan l C k y) : padicAlgebraMap l ∘ a ∈ hIgnore l k y C := Submodule.subset_span ⟨a, h, rfl⟩
+theorem extendedLieAlgebra_image_stable {g : SquareMatrix D.n ℚ_[l]} (h : ∀ a ∈ lAdicLieSpan l C k y, g *ᵥ a ∈ lAdicLieSpan l C k y) : ∀ v ∈ hIgnore l k y C, g.map (padicAlgebraMap l) *ᵥ v ∈ hIgnore l k y C :=
   (Submodule.span_le (p := (hIgnore l k y C).comap (g.map (padicAlgebraMap l)).mulVecLin)).2 fun _ ⟨a, u, e⟩ =>
     Submodule.subset_span ⟨_, h a u, e ▸ mapMatrix_mulVec (padicAlgebraMap l) g a⟩
 theorem extendedLieAlgebra_endo_stable {X} (c : X ∈ adCentralizer D.L (isPrimrecApproximation l)) : ∀ v ∈ hIgnore l k y C, X *ᵥ v ∈ hIgnore l k y C :=
   endo_preserves_of_rat_generators (fun ω w => map_ratCastMatrix (padicAlgebraMap l) ω ▸ extendedLieAlgebra_image_stable (galoisLieAlgebra_endo_stable (mem_centralizer_iff3.1 w))) c
-theorem extendedLieAlgebra_le_idealizer (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) : hIgnore l k y C ≤ left_combined_of_linear_input D.L (hIgnore l k y C) := Submodule.span_le.2 fun _ ⟨a, u, e⟩ => E7.compat_iff.2 fun v w => by
+theorem extendedLieAlgebra_le_idealizer (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) : hIgnore l k y C ≤ lieNormalizer D.L (hIgnore l k y C) := Submodule.span_le.2 fun _ ⟨a, u, e⟩ => E7.compat_iff.2 fun v w => by
   have := extendedLieAlgebra_image_stable (E7.compat_iff.1 (galoisLieAlgebra_le_idealizer eq_zero_of_posDef_conj u)) v w
   rwa [ad_map_ringHom, show padicAlgebraMap l ∘ a = _ from e] at this
-theorem reduction_step2 (hModLoc : PrimitiveProjectionPairStatement) (shifted_power_root_bound : LieSpanFullOrReducible S) (selectionMatrix : Top.boundedSubspaceWithPrime D U) (cr : hPowDiv2.hasBoundedRepresentationData D) (mt : D.partner y = U) (minorDet3 : IsMinimalFlat2 D y U) (hSupported13 : (S.C D).Support2 k y)
-    (hNormHeight2 : ¬ ∃ g m, Nonempty (HermitianTransfer.PeriodRepresentation D.L D.y₀ g m)) (a) : a ∈ uniform_points_of_bounds l (S.C D) k y :=
+theorem reduction_step2 (hModLoc : PrimitiveProjectionPairStatement) (shifted_power_root_bound : LieSpanFullOrReducible S) (selectionMatrix : Top.boundedSubspaceWithPrime D U) (cr : SubdataAndModularForms.hasBoundedRepresentationData D) (mt : D.partner y = U) (minorDet3 : IsMinimalFlat2 D y U) (hSupported13 : (S.C D).Support2 k y)
+    (hNormHeight2 : ¬ ∃ g m, Nonempty (HermitianTransfer.PeriodRepresentation D.L D.y₀ g m)) (a) : a ∈ lAdicLieSpan l (S.C D) k y :=
   mem_of_algebraMap_mem_span (B := isPrimrecApproximation l) ((eq_top_of_idempotent_ranges D.mem (V := hIgnore l k y (S.C D)) fun ε c i d x => scalarSpan_le_of_mem (fun _ u => extendedLieAlgebra_endo_stable c _ (mem_extendedLieAlgebra u))
     (((shifted_power_root_bound D U y k l ε selectionMatrix cr mt minorDet3 hSupported13 ⟨i, mem_centralizer_iff3.1 c, d⟩).resolve_right fun ⟨subspace, a, h, hSubspaceCondition, _, _, a0, ht, hl, hContradiction⟩ => hContradiction (hModLoc D l ε subspace a
       (scalarSpan_le_of_mem (fun _ _ => LinearMap.mem_range_self ε.mulVecLin _) a0) h hSubspaceCondition y hSupported13.1 (isIrreducibleDatum_of_adicLift cr) hNormHeight2 ⟨i, mem_centralizer_iff3.1 c, d⟩ hl ht)).ge
@@ -37,7 +37,7 @@ theorem exists_left_inverse_of_injective2 {α : SymplecticGrowth D₁ D} (h : �
   rw [← mulVec_mulVec, LinearMap.toMatrix'_mulVec, one_mulVec]
   exact LinearMap.congr_fun e a
 theorem prod_mul_pow_eq_prod_updates (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (hGaloisTransport2 : GaloisTransportOfHomomorphisms) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (hModLoc : PrimitiveProjectionPairStatement) (shifted_power_root_bound : LieSpanFullOrReducible S) (main_reduction_of_inputs : GeometricPointStabilizers.boundedAffineSubspaceLift) (hm : FieldOfDefinitionTransfer S) (size2 : LogarithmExistence) (scaleChain : isIrreducibleDatum D)
-    (t : D.IsMinimalLie ⊤ y) (mt : D.partner y = ⊤) (hSupported13 : (S.C D).Support2 k y) (exists_bezout_on_zero_locus : ¬ HasSymplecticRepresentation D ⊤ y) (a) : a ∈ uniform_points_of_bounds l (S.C D) k y := by
+    (t : D.IsMinimalLie ⊤ y) (mt : D.partner y = ⊤) (hSupported13 : (S.C D).Support2 k y) (exists_bezout_on_zero_locus : ¬ HasSymplecticRepresentation D ⊤ y) (a) : a ∈ lAdicLieSpan l (S.C D) k y := by
   obtain ⟨D₂, ι, X, selectionMatrix, cr, hEmbeddingCondition⟩ := main_reduction_of_inputs D scaleChain fun ⟨_, _, ⟨c⟩⟩ => exists_bezout_on_zero_locus (boundedWeightRep_top_of_hermitian on c hSupported13.1)
   have hι : D.Hom D₂ ι := ⟨hEmbeddingCondition.2.2.1, hEmbeddingCondition.2.2.2.1⟩
   have ad_intertwine : Top.U.IsAdjointIntertwiner D.L D₂.L ι := hι.1

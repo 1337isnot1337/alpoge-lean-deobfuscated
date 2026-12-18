@@ -84,7 +84,7 @@ theorem prime_component_bound {w : Setup2 L} {c c₂ cF : ℕ} {sc : InfiniteDep
     simp only [hMapDef2, U.lv.pointMap_inl] at h1
     simp only [hEEq, Setup2.galoisIntegerLift, h1]
   have hXVMutuallyIndep := ((nondegenerate_family_iff (E := fun α o => (X α o, V α o))).mp hyp.exists_uniform_multiplier_of_lifts).2
-  have hEMutuallyIndep : mutuallyIndep E := mutuallyIndep_comp hXVMutuallyIndep (fun α outsidePoint => p.1.ι (lift2 (w.right_independent_of_basis_change 1) outsidePoint.1))
+  have hEMutuallyIndep : mutuallyIndep E := mutuallyIndep_comp hXVMutuallyIndep (fun α outsidePoint => p.1.ι (lift2 (w.galoisConjugateBasis 1) outsidePoint.1))
   have key := w.busemann_add_indep_le_add_log_card p hPointFamilyNondeg.1 hVFamilyNondeg hVW.symm hΛ hPointFixedByStabilizer hE hEMutuallyIndep (fun α => (s α p).toNNReal)
   have hPointFamilyEq : mixedLiftPoint w p (fun α => U.lv.copyPoints (copyIndex3 ⟨p, hp⟩ 0 α)) (fun α => (s α p).toNNReal) =
       ZeroEstimates.mixRows w.W E (fun α => (s α p).toNNReal) := by

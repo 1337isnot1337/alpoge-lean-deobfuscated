@@ -218,18 +218,18 @@ theorem mul_transvection_eq_transvection_mul {g : LinearGroup p m} (hg : g.1 (ba
   rw [transvectionElem_apply, transvectionElem_apply, map_add, map_smul, zero, erase]
 
 section Action
-variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ) {g : LinearGroup p m}
+variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ) {g : LinearGroup p m}
 
 theorem action_mul_torusConjugate (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) (u : LevelVector p m) (D : ℕ) (t : PrimeFieldClosure p) :
-    X.a g * X.indicatorWeight 0 u D t = X.indicatorWeight 0 (g.1 u) D t * X.a g := by
+    X.a g * X.torusConjugate 0 u D t = X.torusConjugate 0 (g.1 u) D t * X.a g := by
   have fix : X.actGrading g (X.coordGrading 0) = X.coordGrading 0 := by
-    rw [← X.base_grading_zero, X.limitSmul_baseGrading hH (u := 0) (by simpa using hg) 0]
+    rw [← X.base_grading_zero, X.actGrading_affineLineGrading hH (u := 0) (by simpa using hg) 0]
     simp
   have comm : ∀ s : (PrimeFieldClosure p)ˣ, X.a g * unitAction2 ((X.coordGrading 0).tor p D s) = unitAction2 ((X.coordGrading 0).tor p D s) * X.a g :=
     fun s => by rw [X.action_mul_torus, fix]
   rcases GroupWithZero.eq_zero_or_unit t with rfl | ⟨s, rfl⟩
   · rw [X.torusConjugate_zero, X.torusConjugate_zero, mul_one, one_mul]
-  · simp only [TorusOrbits.indicatorWeight, s.ne_zero, dite_false, Units.mk0_val]
+  · simp only [EquivariantGaussianEmbedding.torusConjugate, s.ne_zero, dite_false, Units.mk0_val]
     rw [← map_inv]
     simp only [mul_assoc]
     rw [← mul_assoc (X.a g), comm, mul_assoc, ← mul_assoc (X.a g) (X.a (transvectionElem 0 u)), ← map_mul, mul_transvection_eq_transvection_mul hg hH,
@@ -238,14 +238,14 @@ theorem action_mul_torusConjugate (hg : g.1 (basisVector 0) = basisVector 0) (hH
 theorem action_mul_levelProduct (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) (u : List (LevelVector p m × PrimeFieldClosure p)) (D : ℕ) :
     X.a g * X.levelProduct D u = X.levelProduct D (u.map fun x => (g.1 x.1, x.2)) * X.a g := by
   induction u with
-  | nil => simp [TorusOrbits.levelProduct]
+  | nil => simp [EquivariantGaussianEmbedding.levelProduct]
   | cons x u ih =>
-    simp only [TorusOrbits.levelProduct, List.map_cons, List.prod_cons] at ih ⊢
+    simp only [EquivariantGaussianEmbedding.levelProduct, List.map_cons, List.prod_cons] at ih ⊢
     rw [← mul_assoc, action_mul_torusConjugate X hg hH, mul_assoc, ih, mul_assoc]
 
 theorem action_smul_tensorPow (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) (u : List (LevelVector p m × PrimeFieldClosure p)) (D : ℕ) :
-    X.a g • X.scale2 D u = X.scale2 D (u.map fun x => (g.1 x.1, x.2)) := by
-  rw [TorusOrbits.scale2, TorusOrbits.scale2, ← mul_smul, action_mul_levelProduct X hg hH, mul_smul, X.action_smul_zeta g (.inl (Submodule.fg_span_singleton _))]
+    X.a g • X.levelOrbitPoint D u = X.levelOrbitPoint D (u.map fun x => (g.1 x.1, x.2)) := by
+  rw [EquivariantGaussianEmbedding.levelOrbitPoint, EquivariantGaussianEmbedding.levelOrbitPoint, ← mul_smul, action_mul_levelProduct X hg hH, mul_smul, X.action_smul_zeta g (.inl (Submodule.fg_span_singleton _))]
   congr 2
   rw [modularAction, Submodule.map_span, Set.image_singleton]
   simp [hg]
@@ -342,9 +342,9 @@ theorem scaled_word_coordinate_decomp (a : ℕ) (t : (PrimeFieldClosure p)ˣ) (u
     abel
 
 section Points
-variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
+variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ)
 
-def wordOrbitSequence (u : List (LevelVector p m × PrimeFieldClosure p)) (D : ℕ) : Ω.F := X.scale2 D (inverseFrobeniusWord D u)
+def wordOrbitSequence (u : List (LevelVector p m × PrimeFieldClosure p)) (D : ℕ) : Ω.F := X.levelOrbitPoint D (inverseFrobeniusWord D u)
 
 def IsWordOrbitLimit (w : WittCoordinates3 p) (y : Ω.F) : Prop := ∃ u : List (LevelVector p m × PrimeFieldClosure p), (∀ x ∈ u, x.1 0 = 0) ∧
   (teichmullerWordSum u).CompatibleOrder (m + 1) w ∧ HasGeometricApproximation p (wordOrbitSequence X u) y
@@ -387,14 +387,14 @@ theorem action_smul_orbitPoint (lim : FiltrationApproximationLaws) (hcg : WordCo
 theorem torus_word_scale_approx {a : ℕ} (ha : a ≠ 0) (t : (PrimeFieldClosure p)ˣ) (u : List (LevelVector p m × PrimeFieldClosure p)) :
     ∃ c : ℝ, ∀ᶠ D in atTop, ControlledApprox (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • wordOrbitSequence X u D)
       (wordOrbitSequence X (scaleWordCoordinate a (t : PrimeFieldClosure p) u) D) (c / (p : ℝ) ^ D) := by
-  have s₁ := (X.stable_projectiveNumerator (inverseFrobeniusIndexedWord u)).smul fun D i => unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit i t))
+  have s₁ := (X.stable_chainOrbitPoint (inverseFrobeniusIndexedWord u)).smul fun D i => unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit i t))
   rw [indexed_word_coordinate_decomp a u] at s₁
   have s₂ := X.stable_torus_scale ha (coordinateGroupRingSum a u) (remainder_chain_coord_eq_zero a u) fun i => inverseFrobeniusUnit i t
-  have s₃ := X.stable_projectiveNumerator (inverseFrobeniusIndexedWord (scaleWordCoordinate a (t : PrimeFieldClosure p) u))
+  have s₃ := X.stable_chainOrbitPoint (inverseFrobeniusIndexedWord (scaleWordCoordinate a (t : PrimeFieldClosure p) u))
   rw [scaled_word_coordinate_decomp a t u] at s₃
   obtain ⟨c, hc⟩ := s₁.trans (s₂.trans s₃.symm)
   have e : ∀ v : List (LevelVector p m × PrimeFieldClosure p), ∀ D, X.orbitPoint (inverseFrobeniusIndexedWord v) D D = wordOrbitSequence X v D := fun v D => by
-    simp [TorusOrbits.orbitPoint, IndexedLevelList.at, inverseFrobeniusIndexedWord, wordOrbitSequence, inverseFrobeniusWord, List.map_map, Function.comp_def]
+    simp [EquivariantGaussianEmbedding.orbitPoint, IndexedLevelList.at, inverseFrobeniusIndexedWord, wordOrbitSequence, inverseFrobeniusWord, List.map_map, Function.comp_def]
   refine ⟨c, hc.mono fun D hD => ?_⟩
   have h := hD D
   simp only at h

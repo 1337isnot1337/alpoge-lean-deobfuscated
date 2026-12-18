@@ -24,11 +24,11 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m : ℕ}
 def sectorMatrix (A : Type) [CommRing A] : Fin 3 → Matrix (Fin 2) (Fin 2) A :=
   ![1, !![0, 1; 1, 0], !![1, -1; 0, 1]]
 
-def eventual_base_mem (A : Type) [CommRing A] : Fin 3 → Matrix (Fin 2) (Fin 2) A :=
+def sectorMatrixInv (A : Type) [CommRing A] : Fin 3 → Matrix (Fin 2) (Fin 2) A :=
   ![1, !![0, 1; 1, 0], !![1, 1; 0, 1]]
 
-theorem sectorMatrix_mul_inverse (A : Type) [CommRing A] (v : Fin 3) : sectorMatrix A v * eventual_base_mem A v = 1 := by
-  fin_cases v <;> simp [sectorMatrix, eventual_base_mem, Matrix.mul_fin_two, Matrix.one_fin_two]
+theorem sectorMatrix_mul_inverse (A : Type) [CommRing A] (v : Fin 3) : sectorMatrix A v * sectorMatrixInv A v = 1 := by
+  fin_cases v <;> simp [sectorMatrix, sectorMatrixInv, Matrix.mul_fin_two, Matrix.one_fin_two]
 
 theorem action_sectorMatrix {S : Type} [CommRing S] [Algebra K S] (v : Fin 3) (a b : WittVector p S) :
     WittAuxiliary.act2 (sectorMatrix (WittVector p K) v) ![a, b] = ![![a, b, a - b] v, ![b, a, b] v] := by
@@ -65,14 +65,14 @@ theorem le_exponent_of_X_pow_dvd {Q : CoordPolynomial K (constantDepth 3 (m + 1)
   · exact absurd rfl ha
 
 variable (K m) in
-abbrev Orthogonal2 : Type := FractionRing (CoordPolynomial K (constantDepth 3 (m + 1)))
+abbrev CoordinateFractionField : Type := FractionRing (CoordPolynomial K (constantDepth 3 (m + 1)))
 
 variable (K m) in
-def parameterSplitFrac : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] (Orthogonal2 K m)[X] :=
-  (Polynomial.mapAlgHom (IsScalarTower.toAlgHom K (CoordPolynomial K (constantDepth 3 (m + 1))) (Orthogonal2 K m))).comp (sector_and_auxiliary_inputs K m)
+def parameterSplitFrac : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] (CoordinateFractionField K m)[X] :=
+  (Polynomial.mapAlgHom (IsScalarTower.toAlgHom K (CoordPolynomial K (constantDepth 3 (m + 1))) (CoordinateFractionField K m))).comp (sector_and_auxiliary_inputs K m)
 
 theorem parameterSplitFrac_eq_map (Q : CoordPolynomial K (constantDepth 3 (m + 1))) :
-    parameterSplitFrac K m Q = (sector_and_auxiliary_inputs K m Q).map (algebraMap _ (Orthogonal2 K m)) := rfl
+    parameterSplitFrac K m Q = (sector_and_auxiliary_inputs K m Q).map (algebraMap _ (CoordinateFractionField K m)) := rfl
 
 theorem le_exponent_of_X_pow_dvd_frac {Q : CoordPolynomial K (constantDepth 3 (m + 1))} {M : ℕ} (h : Polynomial.X ^ M ∣ parameterSplitFrac K m Q)
     {a : WittMultiIndex (constantDepth 3 (m + 1))} (ha : a ∈ Q.support) : M ≤ a (parameterCoord m) := by
@@ -81,7 +81,7 @@ theorem le_exponent_of_X_pow_dvd_frac {Q : CoordPolynomial K (constantDepth 3 (m
   intro d hd
   have hd' := h d hd
   rw [parameterSplitFrac_eq_map, Polynomial.coeff_map] at hd'
-  exact IsFractionRing.injective _ (Orthogonal2 K m) (by rw [hd', map_zero])
+  exact IsFractionRing.injective _ (CoordinateFractionField K m) (by rw [hd', map_zero])
 
 theorem wittVariables_coeff_zero_map {S : Type} [CommRing S] (φ : CoordPolynomial K (constantDepth 3 (m + 1)) →+* S) (l : Fin 3) :
     (CoordinateFamily.map φ (wittVariables p (constantDepth 3 (m + 1)) K) l).coeff 0 = φ (X ⟨(l, 0), Nat.succ_pos m⟩) := by
@@ -92,7 +92,7 @@ theorem parameterSplitFrac_X : parameterSplitFrac K m (X (parameterCoord m)) = P
 
 theorem parameterSplitFrac_eval_zero_ne {v : CoordIndex (constantDepth 3 (m + 1))} (hWitness : v ≠ parameterCoord m) : (parameterSplitFrac K m (X v)).eval 0 ≠ 0 := by
   simpa [parameterSplitFrac_eq_map, sector_and_auxiliary_inputs, hWitness] using
-    (map_ne_zero_iff _ (IsFractionRing.injective (O K (constantDepth 3 (m + 1))) (Orthogonal2 K m))).2 (X_ne_zero v)
+    (map_ne_zero_iff _ (IsFractionRing.injective (O K (constantDepth 3 (m + 1))) (CoordinateFractionField K m))).2 (X_ne_zero v)
 
 theorem vanishing_order_le_exponent [CharP K p] [Infinite K] {μ₁ μ₂ T : ℕ} {Q : CoordPolynomial K (constantDepth 2 (m + 1))}
     (hP : WittAuxiliary.AuxVar (sectorMatrix (WittVector p K)) m μ₁ μ₂ T
@@ -100,13 +100,13 @@ theorem vanishing_order_le_exponent [CharP K p] [Infinite K] {μ₁ μ₂ T : �
     (v : Fin 3) {e : ℕ} (he : ¬ p ∣ e) (I : WittMultiIndex (constantDepth 2 (m + 1))) {a : WittMultiIndex (constantDepth 3 (m + 1))}
     (ha : a ∈ (ev K _ (localJetTuple p K m v e) (D p K I Q)).support) :
     μ₁ * e - (μ₂ + 2 * T * e) - (e + m + 1) * wt p I ≤ a (parameterCoord m) := by
-  haveI : Infinite (Orthogonal2 K m) := Infinite.of_injective _ (algebraMap K (Orthogonal2 K m)).injective
-  obtain ⟨φ, hφ⟩ : ∃ φ : CoordPolynomial K (constantDepth 3 (m + 1)) →+* (Orthogonal2 K m)[X], φ = parameterSplitFrac K m := ⟨_, rfl⟩
+  haveI : Infinite (CoordinateFractionField K m) := Infinite.of_injective _ (algebraMap K (CoordinateFractionField K m)).injective
+  obtain ⟨φ, hφ⟩ : ∃ φ : CoordPolynomial K (constantDepth 3 (m + 1)) →+* (CoordinateFractionField K m)[X], φ = parameterSplitFrac K m := ⟨_, rfl⟩
   have hConstEvalNeZero : ∀ l : Fin 3, l ≠ 1 → ((CoordinateFamily.map φ (wittVariables p _ K) l).coeff 0).eval 0 ≠ 0 := by
     intro l hl
     rw [wittVariables_coeff_zero_map, hφ]
     exact parameterSplitFrac_eval_zero_ne fun h => hl (congrArg (fun w : CoordIndex (constantDepth 3 (m + 1)) => w.1.1) h)
-  have hd := X_pow_dvd_ev_deriv (k := Orthogonal2 K m) (u := CoordinateFamily.map φ (wittVariables p _ K) 1) (u' := CoordinateFamily.map φ (wittVariables p _ K) 2)
+  have hd := X_pow_dvd_ev_deriv (k := CoordinateFractionField K m) (u := CoordinateFamily.map φ (wittVariables p _ K) 1) (u' := CoordinateFamily.map φ (wittVariables p _ K) 2)
     (l := CoordinateFamily.map φ (wittVariables p _ K) 0) hP v (sectorMatrix_mul_inverse _ v) he
     (by rw [wittVariables_coeff_zero_map, hφ]; exact parameterSplitFrac_X) (hConstEvalNeZero 2 (by decide)) (hConstEvalNeZero 0 (by decide)) I
   rw [← map_localJet_eq_action φ v e, hφ, ← ev_map_eq] at hd

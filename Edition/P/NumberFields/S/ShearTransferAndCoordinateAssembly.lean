@@ -1,7 +1,7 @@
 /- Reading edition
-Collects slot separation, tagged scale bounds and adaptedness transfer, then proves shear
-transfer laws, an expansion weighted stage reduction, and a coordinate bound assembly for
-prime frames.
+Uses slot separation, tagged scale bounds and adaptedness to control
+shear displacement. Proves stabilizer invariance for the sheared
+points and derives lower bounds on weighted degrees and step values.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy
@@ -13,7 +13,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints scaledCoordWeight)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -43,7 +43,7 @@ private theorem weight_rows_eq_of_slot_eq (hR : LayeredChainIndexLaws K dep τ) 
 theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
   intro hInitialBound8 firstConsequence hStageInput slopeControlStep preAux A n ι _ _ K dep τ hK hS R q m hg ω z g hz hoff
   have hR := hInitialBound8 K dep τ hK hS
-  have L := firstConsequence K hK R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep))
+  have L := firstConsequence K hK R.Z (K.indexedBlockRow (LayeredIndex K dep))
   have hSeparate2 := (hStageInput K).1 (LayeredIndex K dep)
   have hloc := R.hCoordFamily.1
   have h2 : 1 + 1 ≤ K.Q ^ 60 :=
@@ -55,23 +55,23 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
   have hsep : SeparatedByPoints top bot := base_slots_separated_by_points hR
   have hTopBotBits : ∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true :=
     fun β => ⟨hR.kind.2 (β, false), rfl⟩
-  have hBaseNetwork : K.WittRepresentable R.Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ + extendedEndpointWeight K dep τ ω) (R.y₀ ⊞₂ R.Θ ω)
+  have hBaseNetwork : K.WittRepresentable R.Z (K.indexedBlockRow _) (initialWeight2 K dep τ + extendedEndpointWeight K dep τ ω) (R.y₀ ⊞₂ R.Θ ω)
       (K.invLogPow 60 + K.invLogPow 60 + 1) 100 (1 + 1 + 1) :=
     L.box _ _ _ _ _ _ _ _ _ R.hBaseWitness (R.hNetworkFamily ω) h2
-  have hModifiedNetwork : K.WittRepresentable R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound _)) (initialWeight2 K dep τ + extendedEndpointWeight K dep τ ω)
+  have hModifiedNetwork : K.WittRepresentable R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.indexedBlockRow _)) (initialWeight2 K dep τ + extendedEndpointWeight K dep τ ω)
       (R.y₀ ⊞₂ R.Θ ω) (K.invLogPow 60 + K.invLogPow 60 + 1) (99 + 1) (1 + 1 + 1) :=
     (L.shearMatrix top bot _ _ _ _ _ _ hsep fun _ => Or.inl rfl).2 hBaseNetwork
   have hSeparatedCoords := (hSeparate2.shearMatrix top bot (fun β => z (G.SignedDigitExpansion.slot β)) hsep).2.2 hTopBotBits fun _ => 0
   have hPiComparison : IsAdapted (renameFamily2 g R.Z) (map_mem2 (zShear K dep τ z) R.Z) (((1 : ℕ) : ℝ) * K.π) := by
     rwa [Nat.cast_one, one_mul]
-  have L₀ := firstConsequence K hK R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)))
+  have L₀ := firstConsequence K hK R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.indexedBlockRow (LayeredIndex K dep)))
   have hCarry := L₀.carry R.Z (zShear K dep τ z) _ g _ _ _ 99 1 _ hloc hPiComparison hSeparatedCoords hModifiedNetwork
-  have hTranslatedNetwork : K.WittRepresentable R.Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ + extendedEndpointWeight K dep τ ω) (g • (R.y₀ ⊞₂ R.Θ ω))
+  have hTranslatedNetwork : K.WittRepresentable R.Z (K.indexedBlockRow _) (initialWeight2 K dep τ + extendedEndpointWeight K dep τ ω) (g • (R.y₀ ⊞₂ R.Θ ω))
       (K.invLogPow 60 + K.invLogPow 60 + 1) 99 (1 + 1 + 1) := by
     refine (L.shearMatrix top bot _ _ _ _ _ _ hsep fun β => ?_).1 hCarry
     by_cases h : ω (G.SignedDigitExpansion.slot β) = τ (G.SignedDigitExpansion.slot β)
     · refine Or.inr fun l => le_of_eq ?_
-      exact congrArg (fun f => level2 f l) (weight_rows_eq_of_slot_eq hR ω β h)
+      exact congrArg (fun f => tailWeight f l) (weight_rows_eq_of_slot_eq hR ω β h)
     · refine Or.inl ?_
       simp [hz _ h, ValueContext.val]
   have hTenPiBound : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
@@ -84,7 +84,7 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
     linarith
   have hν : dist (g • R.towerSpan q m ω) (R.towerSpan q m ω) ≤ m * (7 * K.invLogPow 60) := by
     unfold ReductionData4.towerSpan
-    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω)) 0 ImportedChain.o).1]
+    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω)) 0 IntegrableChain.o).1]
     refine ((A.bracket2 q).center_dist_le _ _).trans ?_
     rw [EquivariantModel.actOn_smul, ← EquivariantModel.smul_eq_actOn, MetricCone.dist_smul_smul, NNReal.coe_natCast]
     exact mul_le_mul_of_nonneg_left hActionDistLe (Nat.cast_nonneg m)
@@ -115,7 +115,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -269,7 +269,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 
@@ -302,7 +302,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem expansion_weighted_stage_reduction : weightedDegreeLowerBoundReduction := by
@@ -331,7 +331,7 @@ theorem expansion_weighted_stage_reduction : weightedDegreeLowerBoundReduction :
       _ ≤ K.Q ^ 59 := hK.hundred_mul_pow_le_pow_nat (show 10 <        59 by norm_num)
   have hGramBound6 := (preAux K hK a.F _ _ _ y y _ _ 10 10 (K.Q ^ 10) (K.Q ^ 10) hStageBound hrp hrp le_rfl le_rfl
     hc).2.2.1
-  have hX : norm2 y.center2 ≤ N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50 := by
+  have hX : norm2 y.centerByFirstMoment ≤ N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50 := by
     have hw := ((hInitialConsequence K dep τ hK hS).weightBound11 N s t hst).1
     have := (abs_le.1 hGramBound6).2
     linarith
@@ -350,7 +350,7 @@ theorem expansion_weighted_stage_reduction : weightedDegreeLowerBoundReduction :
     calc K.J = K.J * 1 := (mul_one _).symm
       _ ≤ K.J * ((N : ℝ) * K.lam) := mul_le_mul_of_nonneg_left h1 hIndexJ.le
       _ = (N : ℝ) * K.J * K.lam := by ring
-  have a1 : K.invLogPow 10 * K.J * norm2 y.center2 ≤
+  have a1 : K.invLogPow 10 * K.J * norm2 y.centerByFirstMoment ≤
       K.invLogPow 10 * K.J * (N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50) :=
     mul_le_mul_of_nonneg_left hX (mul_nonneg hErr10Pos.le hIndexJ.le)
   have a2 : K.invLogPow 10 * K.J * (N * K.invLogPow 50) ≤ K.invLogPow 10 * ((N : ℝ) * K.J * K.lam) :=
@@ -383,13 +383,13 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
   intro shift_compat hCoordBounds hShiftedRoot A n ι _ _ K dep τ a hK _ w x b hx hGramBound6 hD
   have hCoordK := hCoordBounds K hK
-  have hRootK := hShiftedRoot K hK a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  have hRootK := hShiftedRoot K hK a.F (K.indexedBlockRow (IsPlaneNorm dep))
   have SL := shift_compat K.S a.F
   obtain ⟨hLCondition, hL2, hLPos2, hLBound2⟩ := hK.ceil_invLogPow_bounds
   set L : ℕ := ⌈K.invLogPow 4⌉₊
@@ -397,7 +397,7 @@ theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
   obtain ⟨hfin, hxProp, hxRest⟩ := hx1
   obtain ⟨⟨hrf, hrAux, hrSpec⟩, hrn, -, c, hc1, hcBound, hEstimate⟩ :=
     K.S.additionLawsExistIff.twist.parameter_bounds a.q a.Λ x (1 * K.ρ) L ⌊b⌋ a.volume3 hfin hxProp hLPos2
-  set r := EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
+  set r := GrowthScaleModels.UnitIntervalModel.outerFold ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
   have hRAtTwo : K.HasScaledBounds 2 r := by
     unfold ValueContext.HasScaledBounds
     refine ⟨hrf, hrAux.mono (by omega), ?_⟩
@@ -428,8 +428,8 @@ theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
   have hInvLogFourPos := hK.errorBound_pos 4
   have hInvLogTenPos := hK.errorBound_pos 10
   have hInvLogFortyPos := hK.errorBound_pos 40
-  have t1 : K.invLogPow 10 * K.J * norm2 r.center2 ≤ K.invLogPow 9 * (K.lam * K.J) := by
-    calc K.invLogPow 10 * K.J * norm2 r.center2 ≤ K.invLogPow 10 * K.J * (K.Q * K.lam) :=
+  have t1 : K.invLogPow 10 * K.J * norm2 r.centerByFirstMoment ≤ K.invLogPow 9 * (K.lam * K.J) := by
+    calc K.invLogPow 10 * K.J * norm2 r.centerByFirstMoment ≤ K.invLogPow 10 * K.J * (K.Q * K.lam) :=
           mul_le_mul_of_nonneg_left (hrn.trans hGramBound6) (by positivity)
       _ = (K.Q * K.invLogPow 10) * (K.lam * K.J) := by ring
       _ = K.invLogPow 9 * (K.lam * K.J) := by rw [hQMulInvLogTen]

@@ -8,7 +8,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -147,10 +147,10 @@ lemma exists_ker_eq_aut [Fact p.Prime] [CharP k p] {χ : fixingGroupOverT s →*
     (hunr : IsUnramifiedCharacter χ) (σ : algClosureRatFunc k ≃ₐ[kerFixedField χ] algClosureRatFunc k) :
     ∃ n : fixingGroupOverT s, χ n = 1 ∧ ∀ x, n.1 x = σ x := by
   have := isGalois_kerFixedField χ
-  obtain ⟨s', hsPrimeMem4, hs'⟩ := hunr.1
+  obtain ⟨s', hsFinite, hs'⟩ := hunr.1
   let N' : Subgroup (algClosureRatFunc k ≃ₐ[kerFixedField χ] algClosureRatFunc k) := (χ.comp toG).ker
   have hfin : FiniteDimensional (kerFixedField χ) (IntermediateField.adjoin (kerFixedField χ) s') := by
-    have : Finite s' := hsPrimeMem4.to_subtype
+    have : Finite s' := hsFinite.to_subtype
     exact IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
   have hle : (IntermediateField.adjoin (kerFixedField χ) s').fixingSubgroup ≤ N' := by
     intro τ hτ
@@ -414,4 +414,4 @@ theorem integral_artin_schreier : ArtinSchreierLiftReduction := by
   intro hconj hloc k _ p _ _ s χ u hu hunr
   exact integral_artin_schreier.exists_artin_schreier_integral_solution hconj hloc hu hunr
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

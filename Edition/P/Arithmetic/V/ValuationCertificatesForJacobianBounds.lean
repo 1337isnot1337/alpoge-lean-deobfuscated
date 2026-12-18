@@ -33,7 +33,7 @@ def normalizedEquationValue (j : Fin Δ.count) (b : Fin (Y.M + 1)) (l : Fin Δ.s
 
 def differenceQuotient (u : Fin p → K) (y : K) (i : Fin (p + 1)) : K := (f i / logJacobian4 D u ^ m) ^ Δ.level / y ^ m
 
-def eventual_base_mem : ModelValuationCase Δ (p := p) → Option (Fin p → K)
+def tupleOption : ModelValuationCase Δ (p := p) → Option (Fin p → K)
   | .unit u => some u
   | .small u _ => some u
   | .eqn u _ _ _ => some u
@@ -66,13 +66,13 @@ def checkedIntegralTests (c : ModelValuationCase Δ (p := p)) : Finset K := if I
 open Classical in
 def checkedStrictTests (c : ModelValuationCase Δ (p := p)) : Finset K := if IsStandard Δ D E c then strictTests Δ c else {1}
 
-theorem jacobian_ne_zero_and_frame_mem {c : ModelValuationCase Δ (p := p)} {u : Fin p → K} (hc : IsStandard Δ D E c) (hu : eventual_base_mem Δ c = some u) :
+theorem jacobian_ne_zero_and_frame_mem {c : ModelValuationCase Δ (p := p)} {u : Fin p → K} (hc : IsStandard Δ D E c) (hu : tupleOption Δ c = some u) :
     logJacobian4 D u ≠ 0 ∧ ∀ i, u i ∈ E := by
-  cases c <;> simp only [eventual_base_mem, Option.some.injEq, reduceCtorEq] at hu <;> subst hu <;>
+  cases c <;> simp only [tupleOption, Option.some.injEq, reduceCtorEq] at hu <;> subst hu <;>
     simp only [IsStandard] at hc <;> first | exact hc | exact ⟨hc.1, hc.2.1⟩
 
-theorem exists_const_of_frame_none {c : ModelValuationCase Δ (p := p)} (hc : eventual_base_mem Δ c = none) : ∃ a, c = .const a := by
-  cases c <;> simp only [eventual_base_mem, reduceCtorEq] at hc
+theorem exists_const_of_frame_none {c : ModelValuationCase Δ (p := p)} (hc : tupleOption Δ c = none) : ∃ a, c = .const a := by
+  cases c <;> simp only [tupleOption, reduceCtorEq] at hc
   exact ⟨_, rfl⟩
 
 private theorem mem_valuation_subring_of_pow_mem2 {O : ValuationSubring K} {a : K} {e : ℕ} (he : 0 < e) (h : a ^ e ∈ O) : a ∈ O := by
@@ -87,34 +87,34 @@ private theorem mem_of_pow_div_pow_mem {O : ValuationSubring K} {a y : K} {e n :
   exact mul_mem h (pow_mem hy n)
 
 theorem frame_integrality_of_certificate {O : ValuationSubring K} {c : ModelValuationCase Δ (p := p)} {u : Fin p → K} (hc : IsStandard Δ D E c)
-    (hu : eventual_base_mem Δ c = some u) (hA : ∀ a ∈ checkedIntegralTests Δ D E m f c, a ∈ O) (hB : ∀ b ∈ checkedStrictTests Δ D E c, O.valuation b < 1)
+    (hu : tupleOption Δ c = some u) (hA : ∀ a ∈ checkedIntegralTests Δ D E m f c, a ∈ O) (hB : ∀ b ∈ checkedStrictTests Δ D E c, O.valuation b < 1)
     (i : Fin (p + 1)) : f i / logJacobian4 D u ^ m ∈ O := by
   have hA' : ∀ a ∈ integralTests Δ D m f c, a ∈ O := by simpa only [checkedIntegralTests, hc, ↓reduceIte] using hA
   have hB' : ∀ b ∈ strictTests Δ c, O.valuation b < 1 := by simpa only [checkedStrictTests, hc, ↓reduceIte] using hB
   cases c with
   | unit u' =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     have hq := hA' (differenceQuotient Δ D m f u' 1 i) (by simp [integralTests])
     exact mem_of_pow_div_pow_mem Δ.levelPos (one_mem O) one_ne_zero hq
   | small u' x =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     have hx0 : x ≠ 0 := hc.2.2
     have hx : x ∈ O := (O.valuation_le_one_iff x).mp (hB' x (by simp [strictTests])).le
     have hq := hA' (differenceQuotient Δ D m f u' (x ^ Δ.level) i) (by simp [integralTests])
     exact mem_of_pow_div_pow_mem Δ.levelPos (pow_mem hx _) (pow_ne_zero _ hx0) hq
   | eqn u' j b l =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     have he0 : normalizedEquationValue Δ j b l ≠ 0 := div_ne_zero hc.2.2 (pow_ne_zero _ (Y.x_ne b))
     have he : normalizedEquationValue Δ j b l ∈ O := (O.valuation_le_one_iff _).mp (hB' _ (by simp [strictTests])).le
     have hq := hA' (differenceQuotient Δ D m f u' (normalizedEquationValue Δ j b l ^ Δ.weight j) i) (by simp [integralTests])
     exact mem_of_pow_div_pow_mem Δ.levelPos (pow_mem he _) (pow_ne_zero _ he0) hq
-  | const a => simp [eventual_base_mem] at hu
+  | const a => simp [tupleOption] at hu
 
 theorem frame_isSome_of_strict_tests {O : ValuationSubring K} (hk : ∀ a : k, algebraMap k K a ∈ O) {c : ModelValuationCase Δ (p := p)}
-    (hc : IsStandard Δ D E c) (hB : ∀ b ∈ checkedStrictTests Δ D E c, O.valuation b < 1) : (eventual_base_mem Δ c).isSome := by
+    (hc : IsStandard Δ D E c) (hB : ∀ b ∈ checkedStrictTests Δ D E c, O.valuation b < 1) : (tupleOption Δ c).isSome := by
   cases c with
   | const a =>
     exfalso
@@ -217,7 +217,7 @@ private theorem coeff_pow_le_of_quotient_bound {F : Type} [Field F] [NumberField
 
 open Classical in
 theorem finite_place_bound_of_valuation_case {F : Type} [Field F] [NumberField F] (z : RationalPoint2 K F) (w : FinitePlace F)
-    (c : ModelValuationCase Δ (p := p)) (u : Fin p → K) (hc : IsStandard Δ D E c) (hu : eventual_base_mem Δ c = some u)
+    (c : ModelValuationCase Δ (p := p)) (u : Fin p → K) (hc : IsStandard Δ D E c) (hu : tupleOption Δ c = some u)
     (hA : ∀ a ∈ checkedIntegralTests Δ D E m f c, a ∈ z.A ∧ w (z.val a) ≤ 1)
     (hB : ∀ b ∈ checkedStrictTests Δ D E c, b ∈ z.A ∧ w (z.val b) < 1) (hf : ∀ i, f i ∈ z.A) (hBoundNonneg10 : z.val (f 0) ≠ 0)
     (hIndexJ : logJacobian4 D u ∈ z.A) (hJ' : (logJacobian4 D u)⁻¹ ∈ z.A) (hu' : ∀ i, u i ∈ z.A ∧ (u i)⁻¹ ∈ z.A)
@@ -245,9 +245,9 @@ theorem finite_place_bound_of_valuation_case {F : Type} [Field F] [NumberField F
   have hB' : ∀ b ∈ strictTests Δ c, b ∈ z.A ∧ w (z.val b) < 1 := fun b hb =>
     hB b (by simpa only [checkedStrictTests, hc, ↓reduceIte] using hb)
   cases c with
-  | const a => simp [eventual_base_mem] at hu
+  | const a => simp [tupleOption] at hu
   | unit u' =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     have hu0 : ∀ i, u' i ≠ 0 := by
       intro i h0
@@ -270,7 +270,7 @@ theorem finite_place_bound_of_valuation_case {F : Type} [Field F] [NumberField F
     simp only [hno, ↓reduceIte, sub_zero]
     exact hS
   | small u' x =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     obtain ⟨hxA, hx1⟩ := hB' x (by simp [strictTests])
     have hWBound := place_le_inv_norm_of_lt_one w hx1
@@ -284,7 +284,7 @@ theorem finite_place_bound_of_valuation_case {F : Type} [Field F] [NumberField F
     rw [val_pow_of_mem4 z hxA, map_pow, pow_mul, mul_pow]
     exact mul_le_mul_of_nonneg_left hxp (pow_nonneg (pow_nonneg hValPos.le _) _)
   | eqn u' j b l =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     obtain ⟨-, -, hNumNeZero⟩ := hc
     have he0 : normalizedEquationValue Δ j b l ≠ 0 := div_ne_zero hNumNeZero (pow_ne_zero _ (Y.x_ne b))

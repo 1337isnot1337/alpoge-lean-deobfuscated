@@ -82,7 +82,7 @@ theorem slotDegree_mono (k : ℕ) (l : a ≤ b) : slotDegree k a ≤ slotDegree 
 theorem counting_bound_mono {D : Datum2} {κ : Type} {θ : _ → κ → ℂ} {𝔉} {c c' : ℕ → ℕ → ℕ} (u : PureShimuraBounds2.F.countingYieldsCurve D θ 𝔉 c) (l : ∀ δ e, c δ e ≤ c' δ e) :
     PureShimuraBounds2.F.countingYieldsCurve D θ 𝔉 c' := fun δ e W e0 w T S v T1 k q => u δ e W e0 w T S v T1 k
   ((mul_le_mul_of_nonneg_right (Nat.cast_le.2 (l δ e)) (by positivity)).trans_lt q)
-theorem counting_scale_mono (l : a ≤ b) (δ e : ℕ) : local_constancy_of_analytic_ring n a δ e ≤ local_constancy_of_analytic_ring n b δ e := slotDegree_mono _ (Nat.add_le_add_left l _)
+theorem counting_scale_mono (l : a ≤ b) (δ e : ℕ) : countingSlotDegree n a δ e ≤ countingSlotDegree n b δ e := slotDegree_mono _ (Nat.add_le_add_left l _)
 theorem ack_iterate_mono_right (k : ℕ) (l : a ≤ b) : A k a ≤ A k b := (ack_mono_right 6).iterate k l
 end
 end PureShimuraBounds2.ThetaChartSetup

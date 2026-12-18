@@ -25,7 +25,7 @@ theorem exists_congruence_level_comparison {M s : ℕ} (M0 : 0 < M) (h' : Index2
   obtain ⟨i, h⟩ : ∃ i, Index2 D.L D.y₀ (Γ ⊓ D.level2 M) i := by
     obtain ⟨T, -, t⟩ := h'.2
     obtain ⟨-, T', -, t'⟩ := PureShimuraBounds2.F.index (D := D) lv M0
-    obtain ⟨_, U, n1, hUCondition, -, -, hUConclusion⟩ := normalize_with_positions (H := D.level2 1) (fun γ g => t γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => t' γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
+    obtain ⟨_, U, n1, hUCondition, -, -, hUConclusion⟩ := exists_subgroup_normalized_le_inf_coset_reps (H := D.level2 1) (fun γ g => t γ (HasLocalProductExpansion.isAut_unipotent_real lv g)) fun γ g => t' γ (HasLocalProductExpansion.isAut_unipotent_real lv g)
     exact ⟨_, fun γ g => h'.1 γ g.1, U, le_rfl, fun γ g => (hUConclusion γ (HasLocalProductExpansion.mem_level_one_of_isAut lv g)).imp fun _ a => ⟨a.1, n1 a.2, hUCondition a.2⟩⟩
   have l : Γ ⊓ D.level2 M ≤ Γ := inf_le_left
   generalize Γ ⊓ D.level2 M = N at *
@@ -50,7 +50,7 @@ theorem exists_congruence_level_comparison {M s : ℕ} (M0 : 0 < M) (h' : Index2
       exact ⟨_, n γ g s u, _, ⟨x, v, rfl⟩, by rw [HasLocalProductExpansion.arithmeticAction_mul_apply, HasLocalProductExpansion.arithmeticAction_mul_apply, HasLocalProductExpansion.arithmetic_action_inv_apply2]; rfl⟩) (by
       rintro _ ⟨s, u, _, ⟨x, v, rfl⟩, rfl⟩
       exact ⟨_, ⟨_, n _ (inv_mem g) s u, x, v, rfl⟩, by rw [HasLocalProductExpansion.arithmeticAction_mul_apply, HasLocalProductExpansion.arithmeticAction_mul_apply, inv_inv]; exact HasLocalProductExpansion.arithmetic_action_inv_apply2 γ⁻¹ _⟩))
-      (congrArg (relfinrank_bounds_of_orbit_card N) v2)⟩
+      (congrArg (orbitSet N) v2)⟩
 include ho n1
 theorem subgroup_bounds_of_equation_height (hRefine3 : ThetaEval.EquationHeightBound) {M s : ℕ} {ζ : ℂ} (scaleChain : D.n ≤ s) (M0 : 0 < M) (finiteIndex : Index2 D.L D.y₀ Γ s)
     (normExponent : ProjectiveModel2 D.L D.y₀ θ (Γ ⊓ D.level2 M) (ackermannBound2 s) ζ) (rowSchedule : ModelBound2 D.L D.y₀ θ Γ ζ (SampleDomain D.n (ackermannBound2 (ackermannBound2 s))) (ackermannBound2 (ackermannBound2 s)))
@@ -85,14 +85,14 @@ theorem subgroup_bounds_of_equation_height (hRefine3 : ThetaEval.EquationHeightB
       exact mul_eq_zero_of_right _ (h _ ⟨P, p, n, l, rfl⟩ F w)
   have hWRepresentation : ∀ W, Closed2 D.L D.y₀ (Γ ⊓ D.level2 M) W → ∃ 𝒢, W = scaledOrbitSet D.X φ 𝒢 := fun W w =>
     let ⟨_, _, _, _, _, 𝒢, _, e⟩ := hRefine3 _ _ _ _ _ _ _ _ _ W normExponent le_rfl w; ⟨𝒢, e.trans (c1 𝒢)⟩
-  have zc : ∀ N a W, ContainsSpecialLinear2 N → r ≤ N → a ≤ N → CutOutOverIntegers2 D.L D.y₀ θ a W → ∃ 𝒢, (∀ P ∈ 𝒢, productCoeff (A 3 N) P) ∧ W = scaledOrbitSet D.X φ 𝒢 := by
+  have zc : ∀ N a W, ScaleAtLeast65536 N → r ≤ N → a ≤ N → CutOutOverIntegers2 D.L D.y₀ θ a W → ∃ 𝒢, (∀ P ∈ 𝒢, productCoeff (A 3 N) P) ∧ W = scaledOrbitSet D.X φ 𝒢 := by
     rintro N a _ B c l ⟨η, ⟨P, p⟩, 𝓔, x, rfl⟩
     choose Q cartanForm_map_one complement_mul_add using fun G : 𝓔 => exists_bounded_polynomial_specialization B c (Closure3.Coordinates3.bounded_root_of_integer_equation B p.1 (polynomial_size_mono3 p.2.1 l) p.2.2) (polynomial_size_mono3 (x _ G.2) l)
     exact ⟨range Q, forall_mem_range.2 cartanForm_map_one, Eq.trans (by simp only [forall_mem_range, complement_mul_add, Subtype.forall]) (c1 _)⟩
   have le := le_ackermann_bound
   have hAckSLeAckSum : ackermannBound2 s ≤ ackermannBound2 (b + s) := hDegLe4.mono le_add_self
   have hAckMonoBound := hDegLe4.mono hAckSLeAckSum
-  have B : ContainsSpecialLinear2 (ackermannBound2 (ackermannBound2 (b + s))) := scaledBoxBudget
+  have B : ScaleAtLeast65536 (ackermannBound2 (ackermannBound2 (b + s))) := scaledBoxBudget
   have hSumLeDoubleAck : b + s ≤ ackermannBound2 (ackermannBound2 (b + s)) := (le _).trans (le _)
   have hIterateLower := (le _).trans hAckMonoBound
   have hAIterateBound : ∀ j, j ≤ 63 → A j (ackermannBound2^[3] (ackermannBound2 (ackermannBound2 (b + s)))) ≤ ackermannBound2^[12] (b + s) := fun j l =>
@@ -102,7 +102,7 @@ theorem subgroup_bounds_of_equation_height (hRefine3 : ThetaEval.EquationHeightB
   have hAckALeTripleIterate : ∀ j, j ≤ 18 → ackermannBound2 (A j R) ≤ ackermannBound2^[3] R := fun j l => (hDegLe4.mono (aLeM hDegLe4 (n := 2) l R)).trans (Function.iterate_succ_apply' ackermannBound2 2 R).ge
   have hRLeTripleIterate : R ≤ ackermannBound2^[3] R := (standardProductBasis le_rfl).trans ((le _).trans (hAckALeTripleIterate 0 (by decide)))
   generalize ackermannBound2^[3] R = N at hAIterateBound hAckALeTripleIterate hRLeTripleIterate
-  have BN : ContainsSpecialLinear2 N := B.trans hRLeTripleIterate
+  have BN : ScaleAtLeast65536 N := B.trans hRLeTripleIterate
   have rR := normExponent.card.trans hIterateLower
   obtain ⟨P₀, z0, hPolynomialBound, hPolynomialRelation⟩ := normExponent.alg
   obtain ⟨𝒱, v1, rfl⟩ := zc R b V B rR (by omega) z
@@ -116,7 +116,7 @@ theorem subgroup_bounds_of_equation_height (hRefine3 : ThetaEval.EquationHeightB
   refine ⟨a1, (Nat.cast_le.1 a2).trans (o.trans ((le _).trans ((hAckALeTripleIterate 9 (by decide)).trans ((standardProductBasis le_rfl).trans (hAIterateBound 0 (by decide)))))), fun W w => ?_⟩
   obtain ⟨-, S, s1, s2⟩ := a3 W w
   rw [← Nat.cast_mul, ← Nat.cast_pow] at s2
-  obtain ⟨𝒮, hFamilyBound, eZ⟩ := zc N _ (relfinrank_bounds_of_orbit_card (D.level2 M) S) BN (rR.trans hRLeTripleIterate) ((hDegLe4.mono (Setup6.ad B (Setup6.scale2 B o (standardProductBasis hAckMonoBound)) (standardProductBasis hIterateLower))).trans (hAckALeTripleIterate 11 (by decide)))
+  obtain ⟨𝒮, hFamilyBound, eZ⟩ := zc N _ (orbitSet (D.level2 M) S) BN (rR.trans hRLeTripleIterate) ((hDegLe4.mono (Setup6.ad B (Setup6.scale2 B o (standardProductBasis hAckMonoBound)) (standardProductBasis hIterateLower))).trans (hAckALeTripleIterate 11 (by decide)))
     ((eq Γ ar S).1 _ s2)
   let := arithmeticMulAction D.n
   have i : scaledOrbitSet D.X φ 𝒱 ∩ scaledOrbitSet D.X φ 𝒮 = scaledOrbitSet D.X φ (𝒱 ∪ 𝒮) := Set.ext fun y =>
@@ -129,8 +129,8 @@ theorem subgroup_bounds_of_equation_height (hRefine3 : ThetaEval.EquationHeightB
       let ⟨_, a, b⟩ := exists_bounded_polynomial_specialization B rR az (polynomial_size_mono3 (hEquationBounds P p) hIterateLower); b _ ▸ b _ ▸ eval_eq_zero_iff_of_equiv (constantLift BN (by decide)) e (polynomial_bound_mono2 a hAThreeMono)
     rw [← cn _ le_rfl, show cone2 D.L D.y₀ θ D.X = _ from hEquationDescription]
     exact fun _ _ _ _ e h => ⟨fun P p => (this e P (.inl p)).1 (h.1 P p), h.2.imp fun P a => ⟨a.1, mt (this e P (.inr a.1)).2 a.2⟩⟩
-  have hIntersectionCondition : Comp2 D.L D.y₀ Γ W (_ ∩ relfinrank_bounds_of_orbit_card (D.level2 M) S) := (eq Γ ar S).2 _ W w s1
-  have hSubsetInter := subset_inter ((gammaOrbit_mono inter_subset_left).trans (q.inv c)) ((gammaOrbit_mono inter_subset_right).trans (show hbMem Γ (relfinrank_bounds_of_orbit_card (D.level2 M) S) ⊆ relfinrank_bounds_of_orbit_card (D.level2 M) S by
+  have hIntersectionCondition : Comp2 D.L D.y₀ Γ W (_ ∩ orbitSet (D.level2 M) S) := (eq Γ ar S).2 _ W w s1
+  have hSubsetInter := subset_inter ((gammaOrbit_mono inter_subset_left).trans (q.inv c)) ((gammaOrbit_mono inter_subset_right).trans (show hbMem Γ (orbitSet (D.level2 M) S) ⊆ orbitSet (D.level2 M) S by
     rintro _ ⟨γ, g, x, h, rfl⟩
     exact gammaOrbit_mono (W := act2 γ '' S) (fun _ ⟨y, a, e⟩ => q.inv ((exists_bezout_on_zero_locus D Γ ar).2.2.1 _ s1.1.1).1 ⟨γ, g, y, a, e.symm⟩)
       ((HasLocalProductExpansion.action_image_saturation_of_normal (PureShimuraBounds2.F.norm2 lv) (v g) S).le ⟨x, h, rfl⟩)))

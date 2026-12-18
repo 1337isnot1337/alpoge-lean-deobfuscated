@@ -14,7 +14,7 @@ open scoped LaurentSeries
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.AuxiliaryEstimates6
 open Genus2 (SaturatedFiltration IsMonicPole)
-open LaurentBasics (residualTerm HasGapCount IsPlaneModel2 periodPoints2 shift monicPolynomial_monic natDegree_monicPolynomial)
+open LaurentBasics (residualTerm HasGapCount IsPlaneModel2 algHomFiber shift monicPolynomial_monic natDegree_monicPolynomial)
 
 private lemma coe_smul_subalgebra3 {R : Type} [CommRing R] (S : Subalgebra R R⸨X⸩) (r : R) (y : S) :
     ((r • y : S) : R⸨X⸩) = r • (y : R⸨X⸩) := by

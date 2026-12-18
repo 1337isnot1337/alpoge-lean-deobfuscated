@@ -273,19 +273,19 @@ theorem prime_sum_pairing_excess_lower_bound (hH : BandApproximantExists) : ∃ 
     linarith
   have hDNonneg : 0 ≤ w.d.D y := w.d.D_nonneg hyR.fin
   have hDefEq : w.d.adjustedD ν y = w.d.D y - ∑ P ∈ Ps, Real.log P * (w.A.pl P).b y (ν.n P) := rfl
-  have hγ : ∀ P ∈ Ps, ∑ α, ((TaggedSlotIndex α).auxiliary_structure_of_components (g.β * Real.exp (g.K * g.η)) (if α ∈ A then heightScale5 sc g else 0) P -
+  have hγ : ∀ P ∈ Ps, ∑ α, ((TaggedSlotIndex α).cappedRectangleSumAboveCutoff (g.β * Real.exp (g.K * g.η)) (if α ∈ A then heightScale5 sc g else 0) P -
       g.β / (2 * sc.T)) = (∑ α ∈ A, (TaggedSlotIndex α).weightedRectangleSum) - (Fintype.card σ : ℝ) * (g.β / (2 * sc.T)) := by
     intro P hP
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     congr 1
-    have h1 : ∀ α, (TaggedSlotIndex α).auxiliary_structure_of_components (g.β * Real.exp (g.K * g.η)) (if α ∈ A then heightScale5 sc g else 0) P =
+    have h1 : ∀ α, (TaggedSlotIndex α).cappedRectangleSumAboveCutoff (g.β * Real.exp (g.K * g.η)) (if α ∈ A then heightScale5 sc g else 0) P =
         if α ∈ A then (TaggedSlotIndex α).weightedRectangleSum else 0 := by
       intro α
       split_ifs
       · exact MultiModulusAssembly.IndicatorSumBounds.auxiliary_at_height_eq_rectangleSum sc (TaggedSlotIndex α) (hf α) (hPs P hP).1
       · exact MultiModulusAssembly.IndicatorSumBounds.rectangle_sum_zero (TaggedSlotIndex α) _ _
     rw [Finset.sum_congr rfl fun α _ => h1 α, Finset.sum_ite_mem, Finset.univ_inter]
-  have hSumBound : ∑ P ∈ Ps, Real.log P * ((N : ℝ) * (∑ α, ((TaggedSlotIndex α).auxiliary_structure_of_components (g.β * Real.exp (g.K * g.η))
+  have hSumBound : ∑ P ∈ Ps, Real.log P * ((N : ℝ) * (∑ α, ((TaggedSlotIndex α).cappedRectangleSumAboveCutoff (g.β * Real.exp (g.K * g.η))
         (if α ∈ A then heightScale5 sc g else 0) P - g.β / (2 * sc.T)) - (S ^ 7)⁻¹ * (10 * heightScale5 sc g * √((Fintype.card σ : ℝ) * z))) -
         (√(N : ℝ) * (√((Fintype.card σ : ℝ) * (z + 1)) + (S ^ 7)⁻¹) + 16 * (N : ℝ) ^ 2 * ((N : ℝ) ^ 2 * S ^ 10)⁻¹) * (10 * heightScale5 sc g * √((Fintype.card σ : ℝ) * z))) =
       (∑ P ∈ Ps, Real.log P) * ((N : ℝ) * (((∑ α ∈ A, (TaggedSlotIndex α).weightedRectangleSum) - (Fintype.card σ : ℝ) * (g.β / (2 * sc.T))) - (S ^ 7)⁻¹ * (10 * heightScale5 sc g * √((Fintype.card σ : ℝ) * z))) - (√(N : ℝ) * (√((Fintype.card σ : ℝ) * (z + 1)) + (S ^ 7)⁻¹) + 16 * (N : ℝ) ^ 2 * ((N : ℝ) ^ 2 * S ^ 10)⁻¹) * (10 * heightScale5 sc g * √((Fintype.card σ : ℝ) * z))) := by

@@ -140,14 +140,14 @@ theorem eval_stageVariables_eq_embedStage (i : Fin s) :
     ↓reduceDIte]
   rfl
 
-private theorem defectVariable_degree_bound [Finite (PrimeDefects ι κ φ s)] (T : Finset (PrimeDefects ι κ φ s))
-    (t : PrimeDefects ι κ φ s) (ht : defectDepth ι κ φ (m + 1) s t = m + 1) :
+private theorem defectVariable_degree_bound [Finite (DefectCoordSlot ι κ φ s)] (T : Finset (DefectCoordSlot ι κ φ s))
+    (t : DefectCoordSlot ι κ φ s) (ht : defectDepth ι κ φ (m + 1) s t = m + 1) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (defectDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) T)
       (if t ∈ T then 1 else 0) m (defectVariables (κ := κ) (φ := φ) (n := m + 1) p t) :=
-  have := Fintype.ofFinite (PrimeDefects ι κ φ s)
+  have := Fintype.ofFinite (DefectCoordSlot ι κ φ s)
   (genericWitt_degreeBound T t m).of_eq2 (by rw [ht, Nat.sub_self, pow_zero])
 
-theorem stageDifference_degree_bound [Finite (PrimeDefects ι κ φ s)] (T : Finset (PrimeDefects ι κ φ s))
+theorem stageDifference_degree_bound [Finite (DefectCoordSlot ι κ φ s)] (T : Finset (DefectCoordSlot ι κ φ s))
     (i : Fin s) (l : ι) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (defectDepth ι κ φ (m + 1) s)
         (PrimeCoordinates.PrimeFieldClosure p) (m + 1) T) 1 m
@@ -168,11 +168,11 @@ theorem later_stage_degree_bound_zero {i i' : Fin s} (hi : i' < i) (l : ι) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (defectDepth ι κ φ (m + 1) s)
         (PrimeCoordinates.PrimeFieldClosure p) (m + 1) (stageSlots κ i'))
       0 m (stageVariables (κ := κ) (φ := φ) (m := m) p i l) := by
-  have h : (.inr (.inr (.inr (.inl (i, l)))) : PrimeDefects ι κ φ s) ∉ stageSlots κ i' := by
+  have h : (.inr (.inr (.inr (.inl (i, l)))) : DefectCoordSlot ι κ φ s) ∉ stageSlots κ i' := by
     simp [stageSlots, not_le.2 hi]
   exact (defectVariable_degree_bound (stageSlots κ i') _ rfl).of_eq2 (by simp [h])
 
-theorem stageDifference_translated_bound (i : Fin s) (y : PrimeDefects ι κ φ s → ℤ)
+theorem stageDifference_translated_bound (i : Fin s) (y : DefectCoordSlot ι κ φ s → ℤ)
     (hy : ∀ l, y (.inr (.inr (.inr (.inl (i, l))))) ≡ y (.inl l) [ZMOD (p : ℤ) ^ (m + 1)])
     (l : ι) :
     WittAuxiliary.HasWittDegreeBound (vanishingFiltration (defectDepth ι κ φ (m + 1) s)
@@ -181,7 +181,7 @@ theorem stageDifference_translated_bound (i : Fin s) (y : PrimeDefects ι κ φ 
   set R := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ (m + 1) s)
   set Φ := vanishingFiltration (defectDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) (stageSlots κ i)
     (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) y)
-  have hmem (t : PrimeDefects ι κ φ s) (ht : t ∈ stageSlots κ i)
+  have hmem (t : DefectCoordSlot ι κ φ s) (ht : t ∈ stageSlots κ i)
       (hd : defectDepth ι κ φ (m + 1) s t = m + 1) :
       WittAuxiliary.HasWittDegreeBound Φ (-1) m (wittVariables p (defectDepth ι κ φ (m + 1) s)
           (PrimeCoordinates.PrimeFieldClosure p) t - integerWittPoint p R y t) := by
@@ -219,13 +219,13 @@ theorem taylor_remainder_constraint : TaylorRemainderConstraint := by
   intro _ ι κ φ _ _ _ n s k _ _ _ hn _ _ z ρ u p _ N y' hcong i C A indexBound auxParam _ hC hA hN
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   classical
-  have hIndexAux := defectDepth_le (ι := ι) (κ := κ) (φ := φ) (s := s) hn
-  set hTheta3 := 2 * baseMargin k s * N
+  have hDepthLe := defectDepth_le (ι := ι) (κ := κ) (φ := φ) (s := s) hn
+  set weightCutoff := 2 * baseMargin k s * N
   set term : WittMultiIndex (fun _ : ι => m + 1) → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
       (defectDepth ι κ φ (m + 1) s) := fun J =>
     embedStage (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (stageDifference (κ := κ) (φ := φ) (n := m + 1) p i)
-        (monomial J 1) with hValLe7
+        (monomial J 1) with hTermDef
   set S := (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support
   have hEqSumTerms : embedBase (κ := κ) (φ := φ) (s := s) p (m + 1) C = ∑ J ∈ S, term J := by
     rw [← eval_baseVariables_eq_embedBase (κ := κ) (φ := φ) (m := m) (s := s) (p := p),
@@ -233,43 +233,43 @@ theorem taylor_remainder_constraint : TaylorRemainderConstraint := by
       ev_add_taylor _ _ _ (Finset.Subset.refl _)]
     exact Finset.sum_congr rfl fun J _ => by rw [eval_stageVariables_eq_embedStage]
   have hTermMem (J : WittMultiIndex (fun _ : ι => m + 1)) : term J ∈ weightAtMost p _ _ 1 indexBound := by
-    have hB := eval_mem_weightAtMost hIndexAux zero_le_one (stageVariables_degree_bound (p := p) i) (deriv_mem_weightedDegLe J hC)
-    have hH := eval_monomial_mem hIndexAux (stageDifference_degree_bound (p := p) Finset.univ i) J 1
+    have hB := eval_mem_weightAtMost hDepthLe zero_le_one (stageVariables_degree_bound (p := p) i) (deriv_mem_weightedDegLe J hC)
+    have hH := eval_monomial_mem hDepthLe (stageDifference_degree_bound (p := p) Finset.univ i) J 1
     rw [eval_stageVariables_eq_embedStage, indicatorWeight_univ] at hB
     rw [indicatorWeight_univ] at hH
     exact relax_weight_bound (fun _ => le_rfl) (by simp) (mul_mem_weightAtMost hB hH)
-  have hoff (J : WittMultiIndex (fun _ : ι => m + 1)) (hIndexJ : indexWeight p 1 J ≤ hTheta3) (i' : Fin s) (hi' : i' < i) :
-      term J ∈ weightAtMost p _ _ (indicatorWeight2 (stageSlots κ i')) hTheta3 := by
-    have hB := eval_mem_weightAtMost hIndexAux le_rfl (later_stage_degree_bound_zero (p := p) hi') (deriv_mem_weightedDegLe J hC)
-    have hH := eval_monomial_mem hIndexAux (stageDifference_degree_bound (p := p) (stageSlots κ i') i) J 1
+  have hoff (J : WittMultiIndex (fun _ : ι => m + 1)) (hIndexJ : indexWeight p 1 J ≤ weightCutoff) (i' : Fin s) (hi' : i' < i) :
+      term J ∈ weightAtMost p _ _ (indicatorWeight2 (stageSlots κ i')) weightCutoff := by
+    have hB := eval_mem_weightAtMost hDepthLe le_rfl (later_stage_degree_bound_zero (p := p) hi') (deriv_mem_weightedDegLe J hC)
+    have hH := eval_monomial_mem hDepthLe (stageDifference_degree_bound (p := p) (stageSlots κ i') i) J 1
     rw [eval_stageVariables_eq_embedStage] at hB
     exact relax_weight_bound (fun _ => le_rfl) (by simpa using hIndexJ) (mul_mem_weightAtMost hB hH)
-  refine ⟨S.filter (fun J => indexWeight p 1 J ≤ hTheta3), fun J hIndexJ => ?_, ?_⟩
+  refine ⟨S.filter (fun J => indexWeight p 1 J ≤ weightCutoff), fun J hIndexJ => ?_, ?_⟩
   · have hJ' := (Finset.mem_filter.1 hIndexJ).2
     exact ⟨hJ', hTermMem J, hoff J hJ'⟩
   have hsplit : embedBase (κ := κ) (φ := φ) (s := s) p (m + 1) C * A -
-      ∑ J ∈ S.filter (fun J => indexWeight p 1 J ≤ hTheta3), term J * A =
-        ∑ J ∈ S.filter (fun J => ¬ indexWeight p 1 J ≤ hTheta3), term J * A := by
-    rw [hEqSumTerms, Finset.sum_mul, ← Finset.sum_filter_add_sum_filter_not S (fun J => indexWeight p 1 J ≤ hTheta3)]
+      ∑ J ∈ S.filter (fun J => indexWeight p 1 J ≤ weightCutoff), term J * A =
+        ∑ J ∈ S.filter (fun J => ¬ indexWeight p 1 J ≤ weightCutoff), term J * A := by
+    rw [hEqSumTerms, Finset.sum_mul, ← Finset.sum_filter_add_sum_filter_not S (fun J => indexWeight p 1 J ≤ weightCutoff)]
     exact add_sub_cancel_left _ _
   rw [hsplit]
   have hFilteredSumMulMem (g : ι → Fin (tupleGridBound ι (m + 1) s k + 1)) :
-      ∑ J ∈ S.filter (fun J => ¬ indexWeight p 1 J ≤ hTheta3), term J * A ∈
+      ∑ J ∈ S.filter (fun J => ¬ indexWeight p 1 J ≤ weightCutoff), term J * A ∈
         translatedWeightAbove (defectDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p)
             (integerWittPoint p _ (y' (.inr (.inr (i, g)))))
-          (indicatorWeight2 (stageSlots κ i)) hTheta3 := by
+          (indicatorWeight2 (stageSlots κ i)) weightCutoff := by
     have hy (l : ι) : y' (.inr (.inr (i, g))) (.inr (.inr (.inr (.inl (i, l))))) ≡
         y' (.inr (.inr (i, g))) (.inl l) [ZMOD (p : ℤ) ^ (m + 1)] := by
       have h2 := hcong (.inr (.inr (i, g))) (.inr (.inr (.inr (.inl (i, l)))))
       simp only [evaluationTuple, le_refl, ↓reduceIte] at h2
       exact h2.trans (hcong (.inr (.inr (i, g))) (.inl l)).symm
     refine Submodule.sum_mem _ fun J hIndexJ => ?_
-    have hI := eval_monomial_translated_weight_gt hIndexAux (stageDifference_translated_bound (p := p) i _ hy)
+    have hI := eval_monomial_translated_weight_gt hDepthLe (stageDifference_translated_bound (p := p) i _ hy)
       (not_le.1 (Finset.mem_filter.1 hIndexJ).2)
     have e : term J * A = ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1)
         (stageDifference (κ := κ) (φ := φ) (n := m + 1) p i) (monomial J 1) *
           (embedStage (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) * A) := by
-      simp only [hValLe7]
+      simp only [hTermDef]
       ring
     rw [e]
     exact mul_mem_vanishing_space (indicatorWeight_nonneg _) hI _

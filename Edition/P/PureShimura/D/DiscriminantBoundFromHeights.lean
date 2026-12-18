@@ -20,13 +20,13 @@ theorem exists_int_mul_bounded {x : ℂ} (h : IsAlgebraic ℚ x) : ∃ (m : ℤ)
   · exact (aeval_algHom_apply σ.toRingHom.toIntAlgHom _ _).trans (by rw [minpoly.aeval, map_zero])
   · linarith [Nat.le_ceil C, Real.add_one_le_exp (⌈C⌉₊ : ℝ)]
 
-theorem span_bounded_algebraic_eq_top {G : Set ℂ} {B : ℝ} (importedConstantZero : 0 ≤ B) (h : ∀ x ∈ G, IsBoundedAlgebraic B x) [FiniteDimensional ℚ (IntermediateField.adjoin ℚ G)] :
+theorem span_bounded_algebraic_eq_top {G : Set ℂ} {B : ℝ} (hBNonneg : 0 ≤ B) (h : ∀ x ∈ G, IsBoundedAlgebraic B x) [FiniteDimensional ℚ (IntermediateField.adjoin ℚ G)] :
     Submodule.span ℚ {x : IntermediateField.adjoin ℚ G | IsBoundedAlgebraic (finrank ℚ (IntermediateField.adjoin ℚ G) * B) x} = ⊤ := by
   obtain ⟨V, hV⟩ : ∃ V : ℕ → Submodule ℚ (IntermediateField.adjoin ℚ G), ∀ j, V j = Submodule.span ℚ {x | IsBoundedAlgebraic (j * B) x.1} :=
     ⟨_, fun _ => rfl⟩
   have hVMonotone : Monotone V := fun i j l => by
     rw [hV, hV]
-    exact Submodule.span_mono fun x a => W.CramerKernelSpan.mono a (mul_le_mul_of_nonneg_right (Nat.cast_le.2 l) importedConstantZero)
+    exact Submodule.span_mono fun x a => W.CramerKernelSpan.mono a (mul_le_mul_of_nonneg_right (Nat.cast_le.2 l) hBNonneg)
   obtain ⟨j, hj, e⟩ : ∃ j ≤ finrank ℚ (IntermediateField.adjoin ℚ G), V (j + 1) ≤ V j := by
     by_contra n
     push Not at n

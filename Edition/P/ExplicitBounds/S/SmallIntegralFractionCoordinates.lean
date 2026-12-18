@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs integral coordinates a and c for X with controlled houses, a lower bound on the
-denominator norm and an upper bound on their common ideal norm.
+If 0 ≤ B and w X ≤ exp B at infinite w, exists_ideal_element_place_bounds gives
+integral a = X c (c ≠ 0) with upper logHouse and span-norm bounds and lower logNorm2 c.
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters
@@ -80,11 +80,11 @@ theorem exists_bounded_fraction_coordinates {F : Type} [Field F] [NumberField F]
     rw [← hXFrac, div_mul_eq_mul_div,
       eq_div_iff (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hc')]
     exact_mod_cast ha
-  have hCHeightLe : ArithmeticCore.HeightElimination.logHouse c ≤
+  have hCLogHouseLe : ArithmeticCore.HeightElimination.logHouse c ≤
       ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / finrank ℚ F :=
     logHouse_le_of_infinitePlace_le c hs fun w ↦ by
       rw [Real.exp_add]; exact hCPlaceBound w
-  have hAHeightLe : ArithmeticCore.HeightElimination.logHouse a ≤ B +
+  have hALogHouseLe : ArithmeticCore.HeightElimination.logHouse a ≤ B +
       (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / finrank ℚ F) :=
     logHouse_le_of_infinitePlace_le a (add_nonneg hB hs) fun w ↦ by
       rw [ha, map_mul, Real.exp_add, Real.exp_add]
@@ -95,7 +95,7 @@ theorem exists_bounded_fraction_coordinates {F : Type} [Field F] [NumberField F]
   have hSpanLogNonneg := log_ideal_absNorm_nonneg (I := Ideal.span {a, c}) fun h ↦
     hc (Ideal.span_eq_bot.1 h c (by simp))
   have hCBound := (logAbsNorm_bounds c hc).2
-  have hdc := mul_le_mul_of_nonneg_left hCHeightLe hd.le
+  have hdc := mul_le_mul_of_nonneg_left hCLogHouseLe hd.le
   rw [mul_add, hFinrankDivCancel] at hdc
   have hsub := logHouse_add_le c (-a)
   rw [logHouse_neg, ← sub_eq_add_neg] at hsub

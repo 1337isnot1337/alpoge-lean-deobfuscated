@@ -38,7 +38,7 @@ theorem agree_on_sdiff_inf_off_le_off : agreeOn (I' \ I) ⊓ agreeOff I' ≤ agr
   agree_off_iff.2 fun n hn => if hn' : n ∈ I' then agree_on_iff.1 hw.1 n (Finset.mem_sdiff.2 ⟨hn', hn⟩)
     else agree_off_iff.1 hw.2 n hn'
 
-theorem mono8 {x : PartitionPath N} (hx : x.Adapted2 I) (h : I ⊆ I') : x.Adapted2 I' :=
+theorem mono8 {x : PartitionPath N} (hx : x.AdaptedTo I) (h : I ⊆ I') : x.AdaptedTo I' :=
   { hx with
     pos t ht := (agree_on_antitone h).trans (hx.pos t ht)
     neg t ht := by
@@ -58,20 +58,20 @@ theorem renaming_mono {g : Equiv.Perm (Config N)} (hg : Renaming g I) (h : I ⊆
     (agree_off_iff.1 (hg.1 ω) n hI).trans ((agree_on_iff.1 hw n hn).trans (agree_off_iff.1 (hg.1 ω') n hI).symm)⟩
 
 omit [DecidableEq N] in
-theorem move_iff {g : Equiv.Perm (Config N)} {Y : CoordIndex N} {a b : Config N} :
-    CoordIndex.move g Y a b ↔ Y (g.symm a) (g.symm b) := Iff.rfl
+theorem move_iff {g : Equiv.Perm (Config N)} {Y : ConfigPartition N} {a b : Config N} :
+    ConfigPartition.move g Y a b ↔ Y (g.symm a) (g.symm b) := Iff.rfl
 
 omit [DecidableEq N] in
-theorem move_symm_move (g : Equiv.Perm (Config N)) (Y : CoordIndex N) :
-    CoordIndex.move g.symm (CoordIndex.move g Y) = Y :=
+theorem move_symm_move (g : Equiv.Perm (Config N)) (Y : ConfigPartition N) :
+    ConfigPartition.move g.symm (ConfigPartition.move g Y) = Y :=
   Setoid.ext fun _ _ => by simp [move_iff]
 
 omit [DecidableEq N] in
-theorem monotone_move (g : Equiv.Perm (Config N)) : Monotone (CoordIndex.move g) :=
+theorem monotone_move (g : Equiv.Perm (Config N)) : Monotone (ConfigPartition.move g) :=
   fun _ _ h _ _ hab => h hab
 
-def moveOrderIso (g : Equiv.Perm (Config N)) : CoordIndex N ≃o CoordIndex N :=
-  Equiv.toOrderIso ⟨CoordIndex.move g, CoordIndex.move g.symm, move_symm_move g, move_symm_move g.symm⟩
+def moveOrderIso (g : Equiv.Perm (Config N)) : ConfigPartition N ≃o ConfigPartition N :=
+  Equiv.toOrderIso ⟨ConfigPartition.move g, ConfigPartition.move g.symm, move_symm_move g, move_symm_move g.symm⟩
     (monotone_move g) (monotone_move g.symm)
 
 omit [DecidableEq N] in
@@ -86,11 +86,11 @@ theorem move_order_iso_agree_off {g : Equiv.Perm (Config N)} (hg' : Renaming g.s
     fun h => Eq.trans (hg'.1 a) (Eq.trans h (hg'.1 b).symm)⟩
 
 omit [DecidableEq N] in
-theorem adapted_move {x : PartitionPath N} (hx : x.Adapted2 I) {g : Equiv.Perm (Config N)} (hg : Renaming g I)
-    (hg' : Renaming g.symm I) : (x.move g).Adapted2 I where
+theorem adapted_move {x : PartitionPath N} (hx : x.AdaptedTo I) {g : Equiv.Perm (Config N)} (hg : Renaming g I)
+    (hg' : Renaming g.symm I) : (x.move g).AdaptedTo I where
   mono := (monotone_move g).comp hx.mono
-  finite := (hx.finite.image _).subset (Set.range_comp (CoordIndex.move g) x).le
-  left t := (hx.left t).imp fun _ ⟨hε, h⟩ => ⟨hε, fun s hs => congrArg (CoordIndex.move g) (h s hs)⟩
+  finite := (hx.finite.image _).subset (Set.range_comp (ConfigPartition.move g) x).le
+  left t := (hx.left t).imp fun _ ⟨hε, h⟩ => ⟨hε, fun s hs => congrArg (ConfigPartition.move g) (h s hs)⟩
   low := hx.low.imp fun _ ht => (congrArg (moveOrderIso g) ht).trans (moveOrderIso g).map_bot
   high := hx.high.imp fun _ ht => (congrArg (moveOrderIso g) ht).trans (moveOrderIso g).map_top
   pos t ht := (move_order_iso_agree_on hg hg').symm.le.trans ((moveOrderIso g).monotone (hx.pos t ht))
@@ -100,8 +100,8 @@ theorem adapted_move {x : PartitionPath N} (hx : x.Adapted2 I) {g : Equiv.Perm (
       move_order_iso_agree_off hg'] at e
     exact e
 
-theorem is_adapted_move {x : PartitionPath N} (hx : x.IsAdapted2) {g : Equiv.Perm (Config N)} (hg : IsLocalRenaming g)
-    (hg' : IsLocalRenaming g.symm) : (x.move g).IsAdapted2 := by
+theorem is_adapted_move {x : PartitionPath N} (hx : x.IsFinitelyAdapted) {g : Equiv.Perm (Config N)} (hg : IsLocalRenaming g)
+    (hg' : IsLocalRenaming g.symm) : (x.move g).IsFinitelyAdapted := by
   obtain ⟨I, hI⟩ := hx
   obtain ⟨J, hJ⟩ := hg
   obtain ⟨K, hK⟩ := hg'
@@ -117,15 +117,15 @@ theorem agree_off_empty : agreeOff (∅ : Finset N) = ⊥ :=
   eq_bot_iff.2 fun _ _ h => funext fun n => agree_off_iff.1 h n (by simp)
 
 omit [DecidableEq N] in
-theorem top_path_apply (t : ℝ) : (PartitionPath.topPath : PartitionPath N) t = if t ≤ 0 then ⊥ else ⊤ := by
-  simp [PartitionPath.topPath, PartitionPath.F]
+theorem top_path_apply (t : ℝ) : (PartitionPath.zeroPath : PartitionPath N) t = if t ≤ 0 then ⊥ else ⊤ := by
+  simp [PartitionPath.zeroPath, PartitionPath.F]
 
 omit [DecidableEq N] in
-theorem topPath_adapted : (PartitionPath.topPath : PartitionPath N).Adapted2 ∅ where
+theorem topPath_adapted : (PartitionPath.zeroPath : PartitionPath N).AdaptedTo ∅ where
   mono s t hst := by
     rw [top_path_apply, top_path_apply]
     split_ifs <;> first | exact le_rfl | exact bot_le | exact le_top | (exfalso; linarith)
-  finite := (Set.toFinite ({⊥, ⊤} : Set (CoordIndex N))).subset
+  finite := (Set.toFinite ({⊥, ⊤} : Set (ConfigPartition N))).subset
     (Set.range_subset_iff.2 fun t => by rw [top_path_apply]; split_ifs <;> simp)
   left t := by
     by_cases ht : t ≤ 0
@@ -133,7 +133,7 @@ theorem topPath_adapted : (PartitionPath.topPath : PartitionPath N).Adapted2 ∅
     · exact ⟨t, not_le.1 ht, fun s hs => by simp [top_path_apply, ht, show ¬s ≤ 0 by linarith [hs.1]]⟩
   low := ⟨0, by simp [top_path_apply]⟩
   high := ⟨1, by simp [top_path_apply]⟩
-  pos t ht := by simp [CoordIndex.On2, top_path_apply, not_le.2 ht]
+  pos t ht := by simp [ConfigPartition.DependsOnlyOn, top_path_apply, not_le.2 ht]
   neg t ht := by simp [PartitionPath.joinAt, top_path_apply, ht, agree_off_empty]
 
 end PartitionPathRenaming

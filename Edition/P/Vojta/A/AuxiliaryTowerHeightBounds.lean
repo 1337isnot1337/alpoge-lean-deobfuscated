@@ -1,6 +1,12 @@
 /- Reading edition
-Defines auxiliary tower coordinates and their Witt polynomial identities, then proves
-height bounds for selected place values, natural numbers and their inverses.
+Defines frame exponent data, tower coordinate values, a scaling factor, and a Witt evaluation
+identity. It also states finite place norm, integer selection, selected place height, and natural
+number height bounds. The selected place bound and the natural number and inverse bounds are proved
+here. The finite place norm and integer selection statements are not proved here.
+The name `evalFrameMonomial` is a product of three factors, not a structure. The
+name `CoordDual` is an evaluation identity, not a duality statement. The namespace name `Finite2`
+and the name `log_height_nat_cast_le_finrank_mul_log2` keep their suffixes. The second name bounds a
+multiple of `Real.log m`, not a base two logarithm.
 -/
 
 import P.Vojta.P.PeriodRepresentationModelData
@@ -33,7 +39,7 @@ def expTower {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : TowerCo
         v (𝓜.fr κ.frame i) * (u κ.side ^ (-κ.e i) : Sˣ))
       fun i => v (𝓜.inv (𝓜.fr κ.frame i)) * (u κ.side ^ (κ.e i + κ.ε) : Sˣ))
 
-def auxiliary_structure_of_components (l D : ℕ) {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : S :=
+def evalFrameMonomial (l D : ℕ) {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : S :=
   v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ D * ((u κ.side)⁻¹ ^ κ.N : Sˣ)
 
 def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
@@ -46,7 +52,7 @@ def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVec
     IsUnit (evalParamsVars c' T 𝓜.dl) → evalCoeffPoly c' T Θ 𝓜.W = 0 →
     (∀ f, evalParamsVars c' T 𝓜.dl * v f = evalCoeffPoly c' T Θ (𝓜.el f)) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q =
-      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (κ.expTower 𝓜 v u) R
+      (κ.evalFrameMonomial 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (κ.expTower 𝓜 v u) R
 end FrameExponentData
 
 def selectedPlaceHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (Φ : Type) [Fintype Φ] (v : Φ → F)

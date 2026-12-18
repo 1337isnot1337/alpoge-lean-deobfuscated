@@ -18,7 +18,7 @@ theorem real_natSmulCancels : natSmulCancels ℝ := fun δ x y hδ h => by
   rw [nsmul_eq_mul, nsmul_eq_mul] at h
   exact mul_left_cancel₀ (Nat.cast_ne_zero.2 hδ.ne') h
 
-theorem base_natSmulCancels (hDataZ : ApproximationStatement) : natSmulCancels ProfiniteIntegers := fun δ x y hδ h => by
+theorem base_natSmulCancels (hDataZ : ProfiniteIntegerLaws) : natSmulCancels ProfiniteIntegers := fun δ x y hδ h => by
   refine sub_eq_zero.mp (hDataZ.2.1 δ _ (by exact_mod_cast hδ.ne') ?_)
   rw [smul_sub, natCast_zsmul, natCast_zsmul, h, sub_self]
 
@@ -121,26 +121,26 @@ end blocks
 section sys
 variable {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-theorem mem_hom_iff3 {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} :
+theorem mem_hom_iff3 {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} :
     a ∈ Hom L L' Δ ↔ intMatrixCast4 ℝ a * L.j = L'.j * intMatrixCast4 ℝ a ∧ ∀ s ∈ Δ, intMatrixCast4 ProfiniteIntegers a * L.ρ s = L'.ρ s * intMatrixCast4 ProfiniteIntegers a :=
   Iff.rfl
 
-theorem sum_complex_eq_fromBlocks (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) : (L.sum2 L').j = fromBlocks L.j 0 0 L'.j := rfl
-theorem sum_rho_eq_fromBlocks (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (s : Γ) : (L.sum2 L').ρ s = fromBlocks (L.ρ s) 0 0 (L'.ρ s) := rfl
+theorem sum_complex_eq_fromBlocks (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) : (L.sum2 L').j = fromBlocks L.j 0 0 L'.j := rfl
+theorem sum_rho_eq_fromBlocks (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (s : Γ) : (L.sum2 L').ρ s = fromBlocks (L.ρ s) 0 0 (L'.ρ s) := rfl
 
-theorem hom_isSaturated (hDataZ : ApproximationStatement) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (Δ : Subgroup Γ) : IsSaturated2 (Hom L L' Δ) := by
+theorem hom_isSaturated (hDataZ : ProfiniteIntegerLaws) (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (Δ : Subgroup Γ) : IsSaturated2 (Hom L L' Δ) := by
   unfold IsSaturated2
   intro m a hm ha
   rw [mem_hom_iff3] at ha ⊢
   simp only [intMap_nsmul, Matrix.smul_mul, Matrix.mul_smul] at ha
   exact ⟨matrix_eq_of_nsmul_eq real_natSmulCancels hm ha.1, fun s hs => matrix_eq_of_nsmul_eq (base_natSmulCancels hDataZ) hm (ha.2 s hs)⟩
 
-theorem related_refl (L : Scheme2 Γ ι) : IsometricMatch L L := by
+theorem related_refl (L : LatticeRepresentationData Γ ι) : IsometricMatch L L := by
   unfold IsometricMatch HasScaledLeftInverse
   exact ⟨rfl, 1, mem_hom_iff3.2 ⟨by rw [intMatrixCast_one6, Matrix.one_mul, Matrix.mul_one],
     fun s _ => by rw [intMatrixCast_one6, Matrix.one_mul, Matrix.mul_one]⟩, 1, one_pos, 1, by simp⟩
 
-theorem related_symm (hDataZ : ApproximationStatement) {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (h : IsometricMatch L L') : IsometricMatch L' L := by
+theorem related_symm (hDataZ : ProfiniteIntegerLaws) {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} (h : IsometricMatch L L') : IsometricMatch L' L := by
   obtain ⟨hc, T, hT, δ, hδ, a, ha⟩ := h
   have hb := comm_of_mul_eq_nsmul_one_rect hc hδ ha
   rw [mem_hom_iff3] at hT
@@ -149,7 +149,7 @@ theorem related_symm (hDataZ : ApproximationStatement) {L : Scheme2 Γ ι} {L' :
     fun s _ => inverse_intertwines_of_intertwines (base_natSmulCancels hDataZ) hδ (intMap_mul_eq_nsmul_one ha) (intMap_mul_eq_nsmul_one hb) (hT.2 s (Subgroup.mem_top s))⟩,
     δ, hδ, T, hb⟩
 
-theorem related_trans {L₁ L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (h₁ : IsometricMatch L₁ L) (h : IsometricMatch L L') : IsometricMatch L₁ L' := by
+theorem related_trans {L₁ L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} (h₁ : IsometricMatch L₁ L) (h : IsometricMatch L L') : IsometricMatch L₁ L' := by
   obtain ⟨_, T₁, hT₁, δ₁, hδ₁, a₁, ha₁⟩ := h₁
   obtain ⟨hc, T, hT, δ, hδ, a, ha⟩ := h
   rw [mem_hom_iff3] at hT₁ hT
@@ -161,14 +161,14 @@ theorem related_trans {L₁ L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (h₁ : Isom
       _ = (δ * δ₁) • 1 := by
         rw [ha, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, ha₁, mul_smul]
 
-theorem property_of_related {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (h : IsometricMatch L L') (χ : Γ → ProfiniteIntegers) (hp : ArithmeticCompatibleForms χ L') :
+theorem property_of_related {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} (h : IsometricMatch L L') (χ : Γ → ProfiniteIntegers) (hp : ArithmeticCompatibleForms χ L') :
     ArithmeticCompatibleForms χ L := by
   obtain ⟨hc, T, hT, δ, hδ, a, ha⟩ := h
-  obtain ⟨E', hj, ⟨hLower36, hUpper41⟩, hTail23⟩ := hp
+  obtain ⟨E', hj, ⟨hSkew, hPosDef⟩, hSymplectic⟩ := hp
   rw [mem_hom_iff3] at hT
   unfold ArithmeticCompatibleForms IsPolarizationForm2 IsPositiveAlternatingForm
   refine ⟨Tᵀ * E' * T, sq_neg_one_of_intertwines real_natSmulCancels hδ (intMap_mul_eq_nsmul_one ha) hT.1 hj, ⟨?_, ?_⟩, fun s => ?_⟩
-  · simp [transpose_mul, hLower36, Matrix.mul_assoc]
+  · simp [transpose_mul, hSkew, Matrix.mul_assoc]
   · have hj2 : L.jᵀ * (intMatrixCast4 ℝ T)ᵀ = (intMatrixCast4 ℝ T)ᵀ * L'.jᵀ := by
       rw [← transpose_mul, ← transpose_mul, hT.1]
     have e : L.jᵀ * intMatrixCast4 ℝ (Tᵀ * E' * T) = (intMatrixCast4 ℝ T)ᴴ * (L'.jᵀ * intMatrixCast4 ℝ E') * intMatrixCast4 ℝ T := by
@@ -180,7 +180,7 @@ theorem property_of_related {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (h : Isomet
       have := congrArg (intMatrixCast4 ℝ a *ᵥ ·) hvw
       simp only [mulVec_mulVec, intMap_mul_eq_nsmul_one ha, smul_mulVec, one_mulVec] at this
       exact funext fun i => real_natSmulCancels δ _ _ hδ (by simpa using congrFun this i)
-    rw [e]; exact hUpper41.conjTranspose_mul_mul_same inj
+    rw [e]; exact hPosDef.conjTranspose_mul_mul_same inj
   · have h1 := hT.2 s (Subgroup.mem_top s)
     have h2 : (L.ρ s)ᵀ * (intMatrixCast4 ProfiniteIntegers T)ᵀ = (intMatrixCast4 ProfiniteIntegers T)ᵀ * (L'.ρ s)ᵀ := by
       rw [← transpose_mul, ← transpose_mul, h1]
@@ -190,9 +190,9 @@ theorem property_of_related {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (h : Isomet
       _ = (intMatrixCast4 ProfiniteIntegers T)ᵀ * ((L'.ρ s)ᵀ * intMatrixCast4 ProfiniteIntegers E' * L'.ρ s) * intMatrixCast4 ProfiniteIntegers T := by
           rw [h2, h1]; simp only [Matrix.mul_assoc]
       _ = χ s • intMatrixCast4 ProfiniteIntegers (Tᵀ * E' * T) := by
-          rw [hTail23 s, Matrix.mul_smul, Matrix.smul_mul, int_matrix_cast_mul, int_matrix_cast_mul, intMap_transpose]
+          rw [hSymplectic s, Matrix.mul_smul, Matrix.smul_mul, int_matrix_cast_mul, int_matrix_cast_mul, intMap_transpose]
 
-theorem sum_related_of_related {L L₁ : Scheme2 Γ ι} {L' L₁' : Scheme2 Γ κ} (h : IsometricMatch L₁ L) (h' : IsometricMatch L₁' L') :
+theorem sum_related_of_related {L L₁ : LatticeRepresentationData Γ ι} {L' L₁' : LatticeRepresentationData Γ κ} (h : IsometricMatch L₁ L) (h' : IsometricMatch L₁' L') :
     IsometricMatch (L₁.sum2 L₁') (L.sum2 L') := by
   obtain ⟨_, T, hT, δ, hδ, a, ha⟩ := h
   obtain ⟨_, T', hT', δ', hDelta, a', ha'⟩ := h'
@@ -209,10 +209,10 @@ theorem sum_related_of_related {L L₁ : Scheme2 Γ ι} {L' L₁' : Scheme2 Γ �
     simp only [Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add, e1, e2]
     rw [← fromBlocks_one, fromBlocks_smul]; simp only [smul_zero]
 
-theorem sum_condition_fromBlocks {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (χ : Γ → ProfiniteIntegers) (E : Matrix ι ι ℤ) (E' : Matrix κ κ ℤ)
+theorem sum_condition_fromBlocks {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} (χ : Γ → ProfiniteIntegers) (E : Matrix ι ι ℤ) (E' : Matrix κ κ ℤ)
     (h : IsPolarizationForm2 χ L E) (h' : IsPolarizationForm2 χ L' E') : IsPolarizationForm2 χ (L.sum2 L') (fromBlocks E 0 0 E') := by
   obtain ⟨hj, ⟨hLower36, hUpper41⟩, hTail23⟩ := h
-  obtain ⟨hj', ⟨hPairing, hDichotomy⟩, hRest8⟩ := h'
+  obtain ⟨hj', ⟨hPairing, hPosDefPrime⟩, hRest8⟩ := h'
   unfold IsPolarizationForm2 IsPositiveAlternatingForm
   refine ⟨?_, ⟨?_, ?_⟩, fun s => ?_⟩
   · rw [sum_complex_eq_fromBlocks, fromBlocks_multiply, ← fromBlocks_one, fromBlocks_neg]; simp [hj, hj']
@@ -220,7 +220,7 @@ theorem sum_condition_fromBlocks {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} (χ : 
   · have e : (fromBlocks L.j 0 0 L'.j)ᵀ * (fromBlocks E 0 0 E').map (Int.cast : ℤ → ℝ) =
         fromBlocks (L.jᵀ * E.map (Int.cast : ℤ → ℝ)) 0 0 (L'.jᵀ * E'.map (Int.cast : ℤ → ℝ)) := by
       rw [fromBlocks_map, fromBlocks_transpose, fromBlocks_multiply]; simp
-    rw [sum_complex_eq_fromBlocks, e]; exact posDef_fromBlocks_diag hUpper41 hDichotomy
+    rw [sum_complex_eq_fromBlocks, e]; exact posDef_fromBlocks_diag hUpper41 hPosDefPrime
   · rw [sum_rho_eq_fromBlocks, intCast_fromBlocks2, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_multiply, fromBlocks_smul]
     simp [hTail23 s, hRest8 s]
 
@@ -228,8 +228,8 @@ end sys
 end TorsionPoints2.P.MatrixLatticeBasics
 
 open TorsionPoints2.P.MatrixLatticeBasics in
-theorem TorsionPoints2.P.base_consequence_proof (hTorsion19 : TorsionPoints2.ApproximationStatement) : TorsionPoints2.CyclicIsogenyBounds := by
-  unfold TorsionPoints2.CyclicIsogenyBounds TorsionPoints2.ForallSchemePairs
+theorem TorsionPoints2.P.base_consequence_proof (hTorsion19 : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.HomSaturationAndIsometricMatchLaws := by
+  unfold TorsionPoints2.HomSaturationAndIsometricMatchLaws TorsionPoints2.ForallSchemePairs
   intro Γ ι κ _ _ _ _ _ L L'
   exact ⟨fun Δ => hom_isSaturated hTorsion19 L L' Δ, related_refl L,
     fun h => ⟨related_symm hTorsion19 h, fun L₁ h₁ => related_trans h₁ h, fun χ hp => property_of_related h χ hp⟩,

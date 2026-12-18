@@ -81,10 +81,10 @@ def wittEvaluationVanishing : Prop := ∀ (d : ℕ) (ι κ : Type) [Fintype ι] 
 
 def WeightedSpanRecursionBound : Prop := ∀ (d a c : ℕ) (Γ : Fin d → ℕ), ∃ k ≤ G (d + a + c + ∑ i, Γ i),
   ∀ (p : ℕ) [Fact p.Prime] (K ι : Type) [Field K] (n : ℕ)
-  (I : Submodule K (JetCoeffIndex K n ι)) (g : JetCoeffIndex K n ι) (h ℓ t w v : Fin d → JetCoeffIndex K n ι), g ∈ weightAtMost p _ K 1 c →
+  (I : Submodule K (UniformCoordPolynomial K n ι)) (g : UniformCoordPolynomial K n ι) (h ℓ t w v : Fin d → UniformCoordPolynomial K n ι), g ∈ weightAtMost p _ K 1 c →
   (∀ i, h i ∈ weightAtMost p _ K 1 c ∧ ℓ i ∈ weightAtMost p _ K 1 c ∧ t i ∈ weightAtMost p _ K 1 c ∧ w i ∈ weightAtMost p _ K 1 c ∧ v i ∈ weightAtMost p _ K 1 c ∧
     ℓ i - (t i * h i + w i * v i) ∈ I) →
-  let F : ℕ → JetCoeffIndex K n ι := fun j => g * ∏ i : Fin d,
+  let F : ℕ → UniformCoordPolynomial K n ι := fun j => g * ∏ i : Fin d,
     if (i : ℕ) < j then ℓ i ^ (a + Γ i) * ∏ i' ∈ Finset.univ.erase i, w i' ^ Γ i else h i ^ a
   ∀ j : Fin d, F (j + 1) ∈ weightAtMost p _ K 1 k ∧
     F (j + 1) ∈ (Submodule.span K {(∏ i, w i) ^ Γ j} ⊔ I ⊔ Submodule.span K {F j}) * weightAtMost p _ K 1 k
@@ -147,7 +147,7 @@ def LinearPeriodWeightedCopyBound : Prop := ∀ (γ σ ν ζ φ : Type) [Fintype
   n + k + e + card σ + card ν + card ζ + card φ ≤ g → periodRepresentationBound g 𝒜 → Bounded2 g den → Bounded2 g cof →
   (∀ l, Bounded2 g (num l)) → ∀ (p : ℕ) [Fact p.Prime] (c' : Option γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)), (∀ g, c' (some g) = c' none * c g) →
-    ∀ (m : ℕ) (Q A : Fin m → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Fin m → φ → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ)
+    ∀ (m : ℕ) (Q A : Fin m → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Fin m → φ → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n ζ)
       (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)), h ≠ 0 → h.totalDegree ≤ e → wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i →
     (∀ i, A i ∈ weightAtMost p _ _ 1 k ∧ ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.CoordDual p n c f (Q i) (R i f)) →
     ∀ (τ : GridBoundary (σ ⊕ ν) φ ⊕ HasTranscendenceBound ζ φ → ℝ) (s s' : ℝ), 0 ≤ s → (∀ f, τ (.inl (GridBoundary.exists_shift_large_norm_denominator f true)) ≤ s ∧

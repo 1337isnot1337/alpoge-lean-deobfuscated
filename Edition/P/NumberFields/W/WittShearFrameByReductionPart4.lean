@@ -18,7 +18,7 @@ theorem single_one_coeff_zero [DecidableEq ι] (a l : G.IsPlaneNorm dep) :
   rw [Pi.single_apply, Pi.single_apply]
   split_ifs <;> simp [WittVector.one_coeff_zero, WittVector.zero_coeff]
 
-def shearMatrix (c : ι → PrimeCoordinates.PrimeFieldClosure p) : (G.IsPlaneNorm dep → PrimeCoordinates.PrimeFieldClosure p) →ₗ[PrimeCoordinates.PrimeFieldClosure p] (G.IsPlaneNorm dep → PrimeCoordinates.PrimeFieldClosure p) where
+def shearLinearMap (c : ι → PrimeCoordinates.PrimeFieldClosure p) : (G.IsPlaneNorm dep → PrimeCoordinates.PrimeFieldClosure p) →ₗ[PrimeCoordinates.PrimeFieldClosure p] (G.IsPlaneNorm dep → PrimeCoordinates.PrimeFieldClosure p) where
   toFun x α := x α + if α.2 then c α.1.slot * x (α.1, false) else 0
   map_add' x x' := by
     funext α
@@ -27,13 +27,13 @@ def shearMatrix (c : ι → PrimeCoordinates.PrimeFieldClosure p) : (G.IsPlaneNo
     funext α
     rcases α with ⟨β, _ | _⟩ <;> simp; ring
 
-theorem shear_matrix_ker_eq_bot (c : ι → PrimeCoordinates.PrimeFieldClosure p) : LinearMap.ker (shearMatrix (dep := dep) c) = ⊥ := by
+theorem shear_matrix_ker_eq_bot (c : ι → PrimeCoordinates.PrimeFieldClosure p) : LinearMap.ker (shearLinearMap (dep := dep) c) = ⊥ := by
   refine LinearMap.ker_eq_bot'.mpr fun x h => ?_
-  have hf : ∀ β, x (β, false) = 0 := fun β => by simpa [shearMatrix] using congrFun h (β, false)
+  have hf : ∀ β, x (β, false) = 0 := fun β => by simpa [shearLinearMap] using congrFun h (β, false)
   funext ⟨β, b⟩
   cases b
   · exact hf β
-  · simpa [shearMatrix, hf] using congrFun h (β, true)
+  · simpa [shearLinearMap, hf] using congrFun h (β, true)
 
 end ShearedIdentityFrame
 
@@ -41,14 +41,14 @@ open ShearedIdentityFrame in
 theorem sheared_identity_is_frame : ShearedIdentityFrame := by
   intro p _ ι _ _ dep y
   have key : (fun α l => (Matrix.of (G.survives dep y fun α : G.IsPlaneNorm dep => Pi.single α (1 : ResidueClosureWittVectors p)) α l).coeff 0) =
-      shearMatrix (dep := dep) (fun i => (y i).coeff 0) ∘ Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) (G.IsPlaneNorm dep) := by
+      shearLinearMap (dep := dep) (fun i => (y i).coeff 0) ∘ Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) (G.IsPlaneNorm dep) := by
     funext α l
     rcases α with ⟨β, _ | _⟩ <;>
       simp only [Matrix.of_apply, G.survives, Pi.add_apply, Pi.smul_apply, smul_eq_mul, WittVector.add_coeff_zero,
         WittVector.mul_coeff_zero, single_one_coeff_zero] <;>
-      rcases l with ⟨γ, _ | _⟩ <;> simp [shearMatrix, Pi.single_apply] <;> split_ifs <;> simp_all
+      rcases l with ⟨γ, _ | _⟩ <;> simp [shearLinearMap, Pi.single_apply] <;> split_ifs <;> simp_all
   have h := (Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) (G.IsPlaneNorm dep)).linearIndependent.map'
-    (shearMatrix (dep := dep) fun i => (y i).coeff 0) (shear_matrix_ker_eq_bot _)
+    (shearLinearMap (dep := dep) fun i => (y i).coeff 0) (shear_matrix_ker_eq_bot _)
   rw [← key] at h
   exact h
 

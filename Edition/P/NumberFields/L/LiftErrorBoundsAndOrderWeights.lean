@@ -12,7 +12,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -107,8 +107,8 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     rw [e1, NNReal.coe_inv]
     calc (k : ℝ)⁻¹ * A.D y ≤ (k : ℝ)⁻¹ * (k * D) := by gcongr
       _ = D := by field_simp
-  refine ⟨g • y₃, ⟨f₃.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hYThreeRho g, ?_⟩, ?_⟩
-  · change A.D (A.toEquivariantModel.modularAction g y₃) ≤ D
+  refine ⟨g • y₃, ⟨f₃.modularAction g, FiltrationApproximation.isIntegerStep_actOn hYThreeRho g, ?_⟩, ?_⟩
+  · change A.D (A.toEquivariantModel.actOn g y₃) ≤ D
     rw [A.D_modularAction g f₃]
     calc A.D y₃ ≤ (1 : ℝ≥0) * A.D ((k⁻¹ • y).truncate2 c) := D₃
       _ ≤ A.D (k⁻¹ • y) := by rw [NNReal.coe_one, one_mul]; exact A.D_truncate_le f1 c
@@ -136,28 +136,28 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
       refine (pl.clip a c cpos).trans ?_
       have := twice_G_div_rho_sub_one_le h hWeightSqLe
       rwa [hCDef8, NNReal.coe_natCast]
-    have d1 : dist (A.restrictValue P y₃) (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ≤ 2 := by
+    have d1 : dist (A.reduceFiltration P y₃) (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ≤ 2 := by
       refine ((A.lipschitz_reduce P).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul]
       simpa only [one_smul] using d₃
-    have d2 : dist (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) ≤ e := by
+    have d2 : dist (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) ≤ e := by
       rw [A.reduce_truncate]
       refine ((Filtration2.lipschitz_truncate c).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul]
       exact m1.2 E hE
-    linarith [dist_triangle (A.restrictValue P y₃) (A.restrictValue P ((k⁻¹ • y).truncate2 c)) (L.S.point2 w a P E),
-      dist_triangle (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) (L.S.point2 w a P E)]
+    linarith [dist_triangle (A.reduceFiltration P y₃) (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) (L.S.point2 w a P E),
+      dist_triangle (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) (L.S.point2 w a P E)]
   have hDistAtYThree := (hDistBound L.S P Z w a y₃ _ _ hP hYThreeEstimate).controlled_approx_of_same_point y₃ _ L.π (by rw [dist_self, zero_add])
     (by linarith)
   obtain ⟨E, hE⟩ := weightedColumnBlocks P hP
   have hResetDist := (hDistBound L.S P Z w a y₃ _ _ hP hDistAtYThree).reset Z' φ w' g L.π (100 * L.π) loc ⟨E, hE⟩ off
     hRestrict22 (by linarith)
-  have hRadiusValueNonneg : 0 ≤ L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by
-    unfold IntervalDimensionModel.conditionalEntropy_le_error_bound; positivity
+  have hRadiusValueNonneg : 0 ≤ L.S.entropyErrorBound (L.π + L.π + 100 * L.π) := by
+    unfold IntervalDimensionModel.entropyErrorBound; positivity
   have hRadiusEstimate := h.piBound2.2.2.2.2.2 (L.π + L.π + 100 * L.π) (by linarith) (by linarith)
   have hCardAPrimeLeN : (Fintype.card 𝒜' : ℝ) ≤ L.N := by exact_mod_cast card
-  have step : (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) ≤
-      L.U * L.N * L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by
+  have step : (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * L.S.entropyErrorBound (L.π + L.π + 100 * L.π) ≤
+      L.U * L.N * L.S.entropyErrorBound (L.π + L.π + 100 * L.π) := by
     have s0 : 0 ≤ ∑ x, (a x : ℝ) := Finset.sum_nonneg fun _ _ => (a _).coe_nonneg
     gcongr
   have e2 := two_le_epsilon_div_ten h
@@ -175,7 +175,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -229,13 +229,13 @@ theorem topPath (hp : ModelPointGeometry) (L : LiftParameters A n) {𝒜 σ : Ty
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime
   refine ⟨∅, by simp, fun P hP _ => ⟨hw P, fun E hE => ?_⟩⟩
   have hMetricAux := ((hp L.S P w E hP (hw P) hE.1).metric 0 0).2.1
-  have h0 : weightDist L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [weightDist, product_le_sections]
+  have h0 : weightDist L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [weightDist, blockMinGramForm]
   rw [h0, normOf_eq_zero] at hMetricAux
-  have hEvalZero : A.restrictValue P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
+  have hEvalZero : A.reduceFiltration P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
   rw [hMetricAux, hEvalZero, dist_self]
   simp
 
-theorem importedIteratedJumpAckermannBound (hp : ModelPointGeometry) {L : LiftParameters A n} {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
+theorem lift_of_injective_reindex (hp : ModelPointGeometry) {L : LiftParameters A n} {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
     [Fintype σ] {z : 𝒜 → ℝ} {w : σ → 𝒜 → A.CoordPolynomial} {a : σ × Fin n → ℝ≥0} {D : ℝ}
     {c : ℕ} (h : L.Lift z w a D c) {τ : Type} [Fintype τ] (f : τ → σ) (hf : Function.Injective f)
     (ha : ∀ q, q.1 ∉ Set.range f → a q = 0) :
@@ -320,7 +320,7 @@ theorem basic_lift_properties_of_inputs : representationConsequence := by
   intro _ hp hm hb hf A n L hL
   exact ⟨fun z hz hB j => BasicLiftProperties.single_coordinate_lift_of_base hf hb hL z hz hB j, fun z w =>
     ⟨BasicLiftProperties.topPath hp L z w, fun _ _ _ h =>
-      ⟨fun _ _ hD hc => BasicLiftProperties.mono hL h hD hc, fun f hf ha => BasicLiftProperties.importedIteratedJumpAckermannBound hp h f hf ha,
+      ⟨fun _ _ hD hc => BasicLiftProperties.mono hL h hD hc, fun f hf ha => BasicLiftProperties.lift_of_injective_reindex hp h f hf ha,
         fun f z' w' hf hz hw => BasicLiftProperties.coordinateVectors hm h f z' w' hf hz hw⟩⟩⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
@@ -334,7 +334,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 variable {n : ℕ} {σ : Type}
 
@@ -354,16 +354,16 @@ private theorem sum_order_weight_mul (o : σ → ℕ) {α : σ} (ho : o α ≤ n
   split_ifs <;> simp
 
 private theorem order_weight_tail_eq_indicator (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (l : ℕ) :
-    level2 (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0 := by
-  rw [level2, Finset.sum_congr rfl (g := fun i : Fin n =>
+    tailWeight (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0 := by
+  rw [tailWeight, Finset.sum_congr rfl (g := fun i : Fin n =>
       if (i : ℕ) + 1 = o α then (if l ≤ (i : ℕ) then (1 : ℝ≥0) else 0) else 0)
     fun i _ => by simp only [orderIndicator]; split_ifs <;> rfl,
     sum_succ_eq_indicator ho fun i => if l ≤ i then (1 : ℝ≥0) else 0]
   split_ifs <;> first | rfl | omega
 
 private theorem order_weight_mass (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun j : Fin n => orderIndicator o (α, j)) = o α * κ := by
-  rw [EffectiveMixedShimuraModelForm.mass2, Finset.sum_congr rfl fun i _ => mul_assoc _ _ _,
+    GrowthScaleModels.weightedLevelMass n κ (fun j : Fin n => orderIndicator o (α, j)) = o α * κ := by
+  rw [GrowthScaleModels.weightedLevelMass, Finset.sum_congr rfl fun i _ => mul_assoc _ _ _,
     sum_order_weight_mul o ho fun i => ((i : ℝ) + 1) * κ]
   split_ifs with h
   · rw [Nat.cast_sub h]
@@ -372,9 +372,9 @@ private theorem order_weight_mass (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (
 
 private theorem order_weight_pairing_eq_sum_min [Fintype σ] [DecidableEq σ] {A : LocalExpansionData} (S : IntervalDimensionModel A n) {o o' : σ → ℕ}
     (ho : ∀ α, o α ≤ n) (ho' : ∀ α, o' α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o' q : ℝ)) =
+    blockMinGramForm S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o' q : ℝ)) =
       (∑ α, min (o α) (o' α) : ℕ) * S.κ := by
-  simp only [product_le_sections, Fintype.sum_prod_type]
+  simp only [blockMinGramForm, Fintype.sum_prod_type]
   rw [Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun α _ => ?_
   have inner : ∀ i : Fin n, ∑ β, ∑ j : Fin n,

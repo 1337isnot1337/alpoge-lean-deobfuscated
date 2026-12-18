@@ -21,14 +21,14 @@ local notation "Λ" => FrobeniusData.iterateFrobenius2 K p
 variable (nd : Fin k ↪ OnePoint K) (y y' : Fin k → TriBits M) (s : OnePoint K)
 
 private theorem approxFibre_eq_scaled_chartInterp (f : ℕ) : approxFibre Λ nd y s f =
-    ((Λ).Q f)⁻¹ • chartInterp (nd.trans (frobIterEmbedding Λ f)) (fun v => (Λ).Q f • y v) (f * (Λ).q ^ f) ((Λ).exists_root_of_pow_eq f s) := rfl
+    ((Λ).Q f)⁻¹ • chartInterp (nd.trans (frobIterEmbedding Λ f)) (fun v => (Λ).Q f • y v) (f * (Λ).q ^ f) ((Λ).onePointInverseIterate f s) := rfl
 
 private theorem fibreLimit_eq_of_tendsto {x : TriBits M} (h : Tendsto (approxFibre Λ nd y s) atTop (𝓝 x)) : fibreLimit p nd y s = x :=
   tendsto_nhds_unique (tendsto_fibreLimit p nd y s) h
 
 theorem fibreLimit_eq_chartInterp_of_grid {R : ℕ} (h : ∀ v, IsIntegerStep (y v) R) : fibreLimit p nd y s = chartInterp nd y R s := by
   have hQ : (Λ).Q 0 = 1 := by simp [FrobeniusData.Q]
-  have hr : ∀ t, (Λ).exists_root_of_pow_eq 0 t = t := fun t => by simp [FrobeniusData.exists_root_of_pow_eq]
+  have hr : ∀ t, (Λ).onePointInverseIterate 0 t = t := fun t => by simp [FrobeniusData.onePointInverseIterate]
   rw [fibreLimit_eq_scaledInterp nd s (f := 0) fun v => by rw [hQ, one_smul]; exact h v]
   simp only [binaryEquiv, hQ, hr, inv_one, one_smul, show nd.trans (frobIterEmbedding Λ 0) = nd from Function.Embedding.ext fun v => hr _]
 
@@ -99,7 +99,7 @@ theorem fibreLimit_translate_rational {f R : ℕ} {w : Fin k → TriBits M} (h :
     exact integerStep_translate (h v) _
       (by simpa using Finset.single_le_sum (fun v _ => (q v).natAbs.zero_le) (Finset.mem_univ v))
   have key := chartInterp_translate (nd.trans (frobIterEmbedding Λ f)) (fun v => (Λ).Q f • w v)
-    (fun v => (Λ).Q f • (w v).translate2 (q v / (Λ).Q f)) R _ ((Λ).exists_root_of_pow_eq f s) q fun v => by
+    (fun v => (Λ).Q f • (w v).translate2 (q v / (Λ).Q f)) R _ ((Λ).onePointInverseIterate f s) q fun v => by
       rw [normalizeTrunc_eq_of_integerStep (h v) le_rfl, normalizeTrunc_eq_of_integerStep (hl v) le_rfl, sh]
   rw [fibreLimit_eq_scaledInterp nd s h, fibreLimit_eq_scaledInterp nd s (w := fun v => (w v).translate2 _) hl, binaryEquiv, binaryEquiv, key,
     Filtration2.smul_translate (inv_ne_zero hQ)]
@@ -136,7 +136,7 @@ theorem fibreLimit_zero (nd : Fin 0 ↪ OnePoint K) (y : Fin 0 → TriBits M) : 
   fibreLimit_eq_of_tendsto p nd y s <| tendsto_const_nhds.congr fun f => by rw [approxFibre_eq_scaled_chartInterp, chartInterp_zero, MetricCone.smul_zero2]
 
 theorem fibreLimit_frob_scale_of_grid {f R : ℕ} {w : Fin k → TriBits M} (h : ExtendedGridPoint Λ f w R) (e : ℕ) :
-    fibreLimit p (nd.trans (frobIterEmbedding Λ e)) (fun v => (Λ).Q e • w v) ((Λ).exists_root_of_pow_eq e s) = (Λ).Q e • fibreLimit p nd w s := by
+    fibreLimit p (nd.trans (frobIterEmbedding Λ e)) (fun v => (Λ).Q e • w v) ((Λ).onePointInverseIterate e s) = (Λ).Q e • fibreLimit p nd w s := by
   have hQ : ∀ v, (Λ).Q f • (Λ).Q e • w v = (Λ).Q (f + e) • w v := fun v => by rw [smul_smul, frobeniusScale_add, mul_comm]
   have hnd : (nd.trans (frobIterEmbedding Λ e)).trans (frobIterEmbedding Λ f) = nd.trans (frobIterEmbedding Λ (f + e)) :=
     Function.Embedding.ext fun v => (frobIter_add _ f e _).symm
@@ -145,7 +145,7 @@ theorem fibreLimit_frob_scale_of_grid {f R : ℕ} {w : Fin k → TriBits M} (h :
   simp only [binaryEquiv, hQ, hnd, ← frobIter_add, smul_smul, frobeniusScale_add, mul_inv, ← mul_assoc, mul_inv_cancel₀ (frobeniusScale_ne_zero _ e), one_mul]
 
 theorem fibreLimit_frob_scale (e : ℕ) :
-    fibreLimit p (nd.trans (frobIterEmbedding Λ e)) (fun v => (Λ).Q e • y v) ((Λ).exists_root_of_pow_eq e s) = (Λ).Q e • fibreLimit p nd y s := by
+    fibreLimit p (nd.trans (frobIterEmbedding Λ e)) (fun v => (Λ).Q e • y v) ((Λ).onePointInverseIterate e s) = (Λ).Q e • fibreLimit p nd y s := by
   have hs : ∀ {x : ℕ → TriBits M} {x₀}, Tendsto x atTop (𝓝 x₀) →
       Tendsto (fun f => (Λ).Q e • x f) atTop (𝓝 ((Λ).Q e • x₀)) :=
     fun hx => (MetricCone.continuous_smul2.tendsto _).comp (tendsto_const_nhds.prodMk_nhds hx)
@@ -154,15 +154,15 @@ theorem fibreLimit_frob_scale (e : ℕ) :
     (fibreLimit_frob_scale_of_grid p nd s (gridPoint_shiftedStep _ f y) e).symm
 
 omit [Infinite K] in
-theorem frobIter_eq_map_pow (f : ℕ) : (Λ).exists_root_of_pow_eq f = OnePoint.map (((Λ).φ.symm : K →+* K) ^ f) := rfl
+theorem frobIter_eq_map_pow (f : ℕ) : (Λ).onePointInverseIterate f = OnePoint.map (((Λ).φ.symm : K →+* K) ^ f) := rfl
 
 theorem fibreLimit_gl_smul [DecidableEq K] (γ : GL (Fin 2) K) {nodeEmbedding : Fin k ↪ OnePoint K} (h : ∀ v, nodeEmbedding v = γ • nd v) :
     fibreLimit p nodeEmbedding y (γ • s) = fibreLimit p nd y s := by
-  have hr : ∀ f t, (Λ).exists_root_of_pow_eq f (γ • t) = γ.map (((Λ).φ.symm : K →+* K) ^ f) • (Λ).exists_root_of_pow_eq f t := fun f t => by
+  have hr : ∀ f t, (Λ).onePointInverseIterate f (γ • t) = γ.map (((Λ).φ.symm : K →+* K) ^ f) • (Λ).onePointInverseIterate f t := fun f t => by
     rw [frobIter_eq_map_pow, OnePoint.map_smul]
   refine fibreLimit_eq_of_tendsto p nodeEmbedding y (γ • s) ((tendsto_fibreLimit p nd y s).congr fun f => ?_)
   rw [approxFibre_eq_scaled_chartInterp, approxFibre_eq_scaled_chartInterp, hr, chartInterp_gl_smul (nd.trans (frobIterEmbedding Λ f)) _ _ _ _ (nodeEmbedding := nodeEmbedding.trans (frobIterEmbedding Λ f)) fun v => by
-    change (Λ).exists_root_of_pow_eq f (nodeEmbedding v) = _ • (Λ).exists_root_of_pow_eq f (nd v); rw [h, hr]]
+    change (Λ).onePointInverseIterate f (nodeEmbedding v) = _ • (Λ).onePointInverseIterate f (nd v); rw [h, hr]]
 
 theorem fibreLimit_hom_map {M' : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom M'.toSubmoduleModel)
     (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := M') (φ.app Unit A) = FiniteRankModel.size2 A) :

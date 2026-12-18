@@ -219,17 +219,17 @@ theorem eval2 {U : Type} {c₁ c j} {p : U → _ → ℂ} {a : m₁.κ ⊕ Optio
   exact ⟨η ∘ some, ⟨x, u, _root_.funext fun i => by simp only [e, ev_smul_z, eq_inv_of_mul_eq_one_left this, div_eq_inv_mul]⟩,
     _root_.funext (Option.forall.2 ⟨(eq_inv_of_mul_eq_one_right alpha_add_three_le_two_pow_I_two).symm, fun _ => rfl⟩)⟩
 theorem chart2 (c₁ : m₁.χ) (c : m.χ) (k j) : ∀ᶠ b in atTop, ∃ s : Set (m.κ → Y → ℂ), s.Finite ∧ (∀ W ∈ s, S.withinBounds b W) ∧
-    ∀ y, T₁.ev (S.σ y) (m₁.degree_le_of_bounded_shear c₁) * S.ζ k y * (T.ev (S.l y) (m.degree_le_of_bounded_shear c) * S.η j y) ≠ 0 → ∃ W ∈ s, ∃ i, W i y ≠ 0 := by
+    ∀ y, T₁.ev (S.σ y) (m₁.generatorMonomial c₁) * S.ζ k y * (T.ev (S.l y) (m.generatorMonomial c) * S.η j y) ≠ 0 → ∃ W ∈ s, ∃ i, W i y ≠ 0 := by
   classical
-  obtain ⟨G, hGEq⟩ : ∃ G : Y → ℂ, ∀ y, T₁.ev (S.σ y) (m₁.degree_le_of_bounded_shear c₁) * S.ζ k y * (T.ev (S.l y) (m.degree_le_of_bounded_shear c) * S.η j y) = G y := ⟨_, fun _ => rfl⟩
+  obtain ⟨G, hGEq⟩ : ∃ G : Y → ℂ, ∀ y, T₁.ev (S.σ y) (m₁.generatorMonomial c₁) * S.ζ k y * (T.ev (S.l y) (m.generatorMonomial c) * S.η j y) = G y := ⟨_, fun _ => rfl⟩
   have g : G ∈ H := Set.mem_of_eq_of_mem (_root_.funext hGEq).symm
-    (mul_mem (mul_mem (S.h₀ (m₁.degree_le_of_bounded_shear c₁)) (S.h₀ (m₁.z k))) (mul_mem (S.h (m.degree_le_of_bounded_shear c)) (S.h (m.z j))))
+    (mul_mem (mul_mem (S.h₀ (m₁.generatorMonomial c₁)) (S.h₀ (m₁.z k))) (mul_mem (S.h (m.generatorMonomial c)) (S.h (m.z j))))
   simp only [hGEq]
   by_cases n : G = 0
   · exact .of_forall fun _ => ⟨∅, Set.finite_empty, by simp [n]⟩
   have nz := fun y : {y // G y ≠ 0} => (mul_ne_zero_iff.1 ((hGEq y).trans_ne y.2)).imp mul_ne_zero_iff.1 mul_ne_zero_iff.1
-  have hAevalProd : ∀ x₁ x, aeval (traceOrthogonalCenter m m₁ x₁ x) (pairMonomial c₁ c) = T₁.ev x₁ (m₁.degree_le_of_bounded_shear c₁) * T.ev x (m.degree_le_of_bounded_shear c) := fun x₁ x => by
-    simp [pairMonomial, aeval_rename, aeval_monomial, traceOrthogonalCenter, termModel.degree_le_of_bounded_shear, Finsupp.prod, -rename_monomial]
+  have hAevalProd : ∀ x₁ x, aeval (traceOrthogonalCenter m m₁ x₁ x) (pairMonomial c₁ c) = T₁.ev x₁ (m₁.generatorMonomial c₁) * T.ev x (m.generatorMonomial c) := fun x₁ x => by
+    simp [pairMonomial, aeval_rename, aeval_monomial, traceOrthogonalCenter, termModel.generatorMonomial, Finsupp.prod, -rename_monomial]
   let p (y : {y // G y ≠ 0}) := traceOrthogonalCenter m m₁ ((Units.mk0 _ (nz y).1.2)⁻¹ • S.σ y) ((Units.mk0 _ (nz y).2.2)⁻¹ • S.l y)
   let a : m₁.κ ⊕ Option m.κ → {y // G y ≠ 0} → ℂ := Sum.elim (fun i y => S.ζ i y / S.ζ k y)
     fun o y => o.elim (aeval (p y) (pairMonomial c₁ c))⁻¹ fun i => S.η i y / S.η j y
@@ -244,11 +244,11 @@ theorem chart2 (c₁ : m₁.χ) (c : m.χ) (k j) : ∀ᶠ b in atTop, ∃ s : Se
   obtain ⟨N, r, r1, r2⟩ := exists_nonvanishing_denominators a (S.eval2 (fun y => ⟨_, _, _, rfl⟩) hAevalRename2 (fun y => mul_inv_cancel₀ (p0 y)) fun y => div_self (nz y).2.2)
   have hPowMem20 := aeval_mul_pow_mem_of_denominators g (a := a) fun i => by
     rcases i with i | _ | i
-    · exact ⟨_, mul_mem (mul_mem (S.h₀ (m₁.degree_le_of_bounded_shear c₁)) (S.h₀ (m₁.z i))) (mul_mem (S.h (m.degree_le_of_bounded_shear c)) (S.h (m.z j))), fun y => by
+    · exact ⟨_, mul_mem (mul_mem (S.h₀ (m₁.generatorMonomial c₁)) (S.h₀ (m₁.z i))) (mul_mem (S.h (m.generatorMonomial c)) (S.h (m.z j))), fun y => by
         rw [← hGEq, mul_right_comm, mul_assoc _ (S.ζ _ _)]; exact congrArg (_ * · * _) (mul_div_cancel₀ _ (nz y).1.2)⟩
     · exact ⟨_, mul_mem (pow_mem (S.h₀ (m₁.z k)) (c₁.1.degree + 1)) (pow_mem (S.h (m.z j)) (c.1.degree + 1)), fun y =>
         (mul_inv_eq_iff_eq_mul₀ (p0 y)).2 ((hFactorEq y).symm.trans (mul_comm _ _))⟩
-    · exact ⟨_, mul_mem (mul_mem (S.h₀ (m₁.degree_le_of_bounded_shear c₁)) (S.h₀ (m₁.z k))) (mul_mem (S.h (m.degree_le_of_bounded_shear c)) (S.h (m.z i))), fun y => by
+    · exact ⟨_, mul_mem (mul_mem (S.h₀ (m₁.generatorMonomial c₁)) (S.h₀ (m₁.z k))) (mul_mem (S.h (m.generatorMonomial c)) (S.h (m.z i))), fun y => by
         rw [← hGEq, mul_assoc, mul_assoc _ (S.η _ _)]; exact congrArg (fun t => _ * (_ * t)) (mul_div_cancel₀ _ (nz y).2.2)⟩
   filter_upwards [eventually_all.2 fun l => eventually_all.2 fun i => S.one2 g n (fun y z => (nz ⟨y, z⟩).1.2) (hPowMem20 _) (r2 l (some i))] with b q
   choose W hWidthBound two_mul_dist_le_of_geodesics using q

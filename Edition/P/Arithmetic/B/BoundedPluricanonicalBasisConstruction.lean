@@ -67,7 +67,7 @@ theorem IsFourCanonicalChart.bounded_chart_pair_expression {la' : Fin 3 → Fin 
     have hy : HasBoundedRationalExpression2 X.F J (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (G^[i + 5] b)
         (chartY (evalLinearTriple e la)) := HasBoundedRationalExpression2.right hG (i := i + 4)
     have hm := bounded_rational_monomial hG hx hy hkSqBound hEightLe8 t
-    have hP : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (derivative E) ≤ G^[i + 34] b :=
+    have hP : (scaledHeightSize X.F J).bivariatePolySize.size (derivative E) ≤ G^[i + 34] b :=
       (scaledHeightSize X.F J).doubleCoverPoly.size_derivative_le_iterate hG (IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he hE)
     have hq : HasBoundedRationalExpression2 X.F J (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (G^[i + 34] b)
         (aevalAeval (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (derivative E)) := HasBoundedRationalExpression2.eval hP
@@ -83,7 +83,7 @@ theorem IsFourCanonicalChart.bounded_chart_pair_expression {la' : Fin 3 → Fin 
     have hm := bounded_rational_monomial hG hx hy (hG.up hkSqBound (by omega)) (hG.up hEightLe8 (by omega)) t
     have hr := IsFourCanonicalChart.has_bounded_derivative_ratio hG hg hgb hd hc he hE hc la'
     have hr' := HasBoundedRationalExpression2.pow hG hr (hG.up hk (by omega))
-    have hP : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (derivative E') ≤ G^[i + 74] b :=
+    have hP : (scaledHeightSize X.F J).bivariatePolySize.size (derivative E') ≤ G^[i + 74] b :=
       hG.up ((scaledHeightSize X.F J).doubleCoverPoly.size_derivative_le_iterate hG (IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he hRenamed)) (by omega)
     have hq := HasBoundedRationalExpression2.aevalAeval2 hG hx hy hP
     have hq' := HasBoundedRationalExpression2.pow hG hq (hG.up hkBound12 (by omega))
@@ -104,7 +104,7 @@ theorem IsFourCanonicalChart.exists_bounded_pluricanonical_basis {la' : Fin 3 �
       LinearIndependent X.F f ∧ Submodule.span X.F (Set.range f) = X.indexedComponent k := by
   obtain ⟨-, -, -, hcard⟩ := chart_degree_product_bounds hG hgb hk
   have hf := fun t => IsFourCanonicalChart.bounded_chart_pair_expression hG hg hgb hd hc he hE hRenamed hk t
-  have hSizeLe : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E ≤ G^[i + 106] b :=
+  have hSizeLe : (scaledHeightSize X.F J).bivariatePolySize.size E ≤ G^[i + 106] b :=
     hG.up (IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he hE) (by omega)
   have hCardLe : Nat.card (ChartRelationIndex g k) ≤ G^[i + 106] b := by
     rw [Nat.card_eq_fintype_card]

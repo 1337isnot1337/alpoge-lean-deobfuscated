@@ -19,7 +19,7 @@ theorem product_bound_le_triple_iterate {t L R a : ℕ} (b : 1000 ≤ t) (r : R 
   refine le_trans ?_ (twice_pow_le (a := scale2 (scale2 t) + 2) (b := 5) le_rfl (by omega))
   rw [pow_succ', pow_succ', pow_succ', sq]
   exact Nat.mul_le_mul (by omega) (Nat.mul_le_mul (by omega) (Nat.mul_le_mul (by omega) (Nat.mul_le_mul (by omega) (by omega))))
-theorem norm_zpow_mul_prod_le_iterate {s a R : ℕ} {ζ : V s} {F} (o : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 R) (n : a ≤ R) {f : V a → ℂ} (h : IsRelated2 ζ R (isChartPlace 1000 a) f) {σ : ℤ} (u : σ * σ = 1)
+theorem norm_zpow_mul_prod_le_iterate {s a R : ℕ} {ζ : V s} {F} (o : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 R) (n : a ≤ R) {f : V a → ℂ} (h : IsRelated2 ζ R (isChartPlace 1000 a) f) {σ : ℤ} (u : σ * σ = 1)
     (d : DifferentiableOn ℂ (fun y => f y ^ σ) (isChartPlace 1000 a)) : ∀ y ∈ isChartPlace 900 a, ‖f y ^ σ‖ * ∏ j, ‖y j‖ ^ R ≤ (F^[2] R : ℕ) := fun y m => by
   obtain ⟨Q, z, q, e⟩ := h
   have r : R ≤ F R := o.le_apply2 R

@@ -21,15 +21,15 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g : ℕ} {Δ : Subgroup (SubFamily g)}
 
 private theorem coordinate_isModularForm {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hL : GradingRep g M 𝒯) (j : LayeredIndex g M) :
-    IsBoundedThetaForm M 1 (fun τ => bound_of_combined_polynomial_families M τ j) := by
+    IsBoundedThetaForm M 1 (fun τ => thetaConstantAtLevel M τ j) := by
   simpa [eval_X] using (theta_level_group_properties g M 𝒯 hL).2.2.2.2.2.2.2 1 (X j) (isHomogeneous_X ℂ j)
 
 private theorem mem_of_mem_closure_of_prod_ne_zero {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hL : GradingRep g M 𝒯)
     {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ₀) {κ : Type} [Fintype κ] (B : LayeredIndex g M ⊕ κ → ℕ)
-    (U : LayeredIndex g M ⊕ κ → CoordinateFamily g → ℂ) (hU : ∀ i, IsRestrictedBoundedForm (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ M (B i) (U i)) (hB : ∀ j, B (.inl j) = 1)
-    (hULeft : ∀ j τ, U (.inl j) τ = bound_of_combined_polynomial_families M τ j) (hΔ : AdmissibleSubgroup M (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ) (T : Finset (LayeredIndex g M)) (hT : T ∈ 𝒯)
-    (x : LayeredIndex g M ⊕ κ → ℂ) (hx : x ∈ closure (cone2 B U (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)))
-    (hProdNeZero7 : ∏ i ∈ T, x (.inl i) ≠ 0) : x ∈ cone2 B U (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) := by
+    (U : LayeredIndex g M ⊕ κ → CoordinateFamily g → ℂ) (hU : ∀ i, IsRestrictedBoundedForm (lieLocus 𝔩 τ₀) Δ M (B i) (U i)) (hB : ∀ j, B (.inl j) = 1)
+    (hULeft : ∀ j τ, U (.inl j) τ = thetaConstantAtLevel M τ j) (hΔ : AdmissibleSubgroup M (lieLocus 𝔩 τ₀) Δ) (T : Finset (LayeredIndex g M)) (hT : T ∈ 𝒯)
+    (x : LayeredIndex g M ⊕ κ → ℂ) (hx : x ∈ closure (cone2 B U (lieLocus 𝔩 τ₀)))
+    (hProdNeZero7 : ∏ i ∈ T, x (.inl i) ≠ 0) : x ∈ cone2 B U (lieLocus 𝔩 τ₀) := by
   obtain ⟨hstab, -, -, hnz, -, -, -, -⟩ := theta_level_group_properties g M 𝒯 hL
   have hcard : T.card = 4 ^ g := by
     obtain ⟨-, -, c, c', η, -, -, -, -, -, hb⟩ := hL
@@ -59,7 +59,7 @@ private theorem mem_of_mem_closure_of_prod_ne_zero {M : ℕ} {𝒯 : Finset (Fin
   have hEventuallyFPos : ∀ᶠ n in atTop, 0 < F (xs n) := (hFc.tendsto x |>.comp hxs).eventually_const_lt hFxPos
   have hloc : ∀ n, 0 < F (xs n) → ∃ γ ∈ Δ, ∃ τ' ∈ K, τ n = act2 γ.1 τ' := by
     intro n hn
-    have hLeftCoords : (fun j => xs n (.inl j)) = s n • bound_of_combined_polynomial_families M (τ n) := by
+    have hLeftCoords : (fun j => xs n (.inl j)) = s n • thetaConstantAtLevel M (τ n) := by
       funext j
       simp [hTransformEq3 n (.inl j), hB, hULeft]
     have hLeftProduct : ∏ i ∈ T, xs n (.inl i) = s n ^ N * ratIndicator M T (τ n) := by
@@ -68,7 +68,7 @@ private theorem mem_of_mem_closure_of_prod_ne_zero {M : ℕ} {𝒯 : Finset (Fin
     have hsn : 0 < ‖s n‖ ^ N := by
       have := hs n
       positivity
-    have hF : F (xs n) = ‖s n‖ ^ N * (‖ratIndicator M T (τ n)‖ - ε * ‖bound_of_combined_polynomial_families M (τ n)‖ ^ N) := by
+    have hF : F (xs n) = ‖s n‖ ^ N * (‖ratIndicator M T (τ n)‖ - ε * ‖thetaConstantAtLevel M (τ n)‖ ^ N) := by
       show ‖∏ i ∈ T, xs n (.inl i)‖ - ε * ‖fun j => xs n (.inl j)‖ ^ N = _
       rw [hLeftProduct, hLeftCoords, norm_smul, norm_mul, norm_pow, mul_pow]
       ring
@@ -80,7 +80,7 @@ private theorem mem_of_mem_closure_of_prod_ne_zero {M : ℕ} {𝒯 : Finset (Fin
   have : FirstCountableTopology (CoordinateFamily g) := UniformSpace.firstCountableTopology (Fin g → Fin g → ℂ)
   obtain ⟨τ'', hLimitMemK, φ, hφ, hlim⟩ := hK.tendsto_subseq hMem69
   have hLimitMem2 := hKs hLimitMemK
-  have hProportional : ∀ n, ∃ c : ℂ, c ≠ 0 ∧ bound_of_combined_polynomial_families M (τ (n + N₀)) = c • bound_of_combined_polynomial_families M (τ' n) := by
+  have hProportional : ∀ n, ∃ c : ℂ, c ≠ 0 ∧ thetaConstantAtLevel M (τ (n + N₀)) = c • thetaConstantAtLevel M (τ' n) := by
     intro n
     rw [hττ' n]
     exact (hstab (γ n)).1 (hΔ.le (hγ n)) (τ' n) (hKs (hMem69 n))
@@ -96,14 +96,14 @@ private theorem mem_of_mem_closure_of_prod_ne_zero {M : ℕ} {𝒯 : Finset (Fin
   have hxs' : Tendsto (fun n => xs (φ n + N₀)) atTop (𝓝 x) :=
     hxs.comp ((tendsto_add_atTop_nat N₀).comp hφ.tendsto_atTop)
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (hnz τ'' hLimitMem2)
-  have hden : Tendsto (fun n => bound_of_combined_polynomial_families M (τ' (φ n)) j) atTop (𝓝 (bound_of_combined_polynomial_families M τ'' j)) := by
+  have hden : Tendsto (fun n => thetaConstantAtLevel M (τ' (φ n)) j) atTop (𝓝 (thetaConstantAtLevel M τ'' j)) := by
     simpa [hULeft] using hUTendsto (.inl j)
-  have ht : Tendsto (fun n => t (φ n)) atTop (𝓝 (x (.inl j) / bound_of_combined_polynomial_families M τ'' j)) := by
+  have ht : Tendsto (fun n => t (φ n)) atTop (𝓝 (x (.inl j) / thetaConstantAtLevel M τ'' j)) := by
     refine ((tendsto_pi_nhds.1 hxs' (.inl j)).div hden hj).congr' ?_
     filter_upwards [hden.eventually_ne hj] with n hn
-    show xs (φ n + N₀) (.inl j) / bound_of_combined_polynomial_families M (τ' (φ n)) j = t (φ n)
+    show xs (φ n + N₀) (.inl j) / thetaConstantAtLevel M (τ' (φ n)) j = t (φ n)
     rw [hrep, hB, hULeft, pow_one, mul_div_assoc, div_self hn, mul_one]
-  set σ := x (.inl j) / bound_of_combined_polynomial_families M τ'' j
+  set σ := x (.inl j) / thetaConstantAtLevel M τ'' j
   have hCoordEq : ∀ i, x i = σ ^ B i * U i τ'' := fun i =>
     tendsto_nhds_unique (tendsto_pi_nhds.1 hxs' i)
       (((ht.pow (B i)).mul (hUTendsto i)).congr fun n => (hrep (φ n) i).symm)
@@ -115,19 +115,19 @@ private theorem mem_of_mem_closure_of_prod_ne_zero {M : ℕ} {𝒯 : Finset (Fin
 
 private theorem exists_holomorphic_injective_parametrization {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hL : GradingRep g M 𝒯)
     {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ₀) {κ : Type} [Fintype κ] (B : LayeredIndex g M ⊕ κ → ℕ)
-    (U : LayeredIndex g M ⊕ κ → CoordinateFamily g → ℂ) (hU : ∀ i, IsRestrictedBoundedForm (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ M (B i) (U i)) (hB : ∀ j, B (.inl j) = 1)
-    (hULeft : ∀ j τ, U (.inl j) τ = bound_of_combined_polynomial_families M τ j) (x : LayeredIndex g M ⊕ κ → ℂ)
-    (hx : x ∈ cone2 B U (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) :
+    (U : LayeredIndex g M ⊕ κ → CoordinateFamily g → ℂ) (hU : ∀ i, IsRestrictedBoundedForm (lieLocus 𝔩 τ₀) Δ M (B i) (U i)) (hB : ∀ j, B (.inl j) = 1)
+    (hULeft : ∀ j τ, U (.inl j) τ = thetaConstantAtLevel M τ j) (x : LayeredIndex g M ⊕ κ → ℂ)
+    (hx : x ∈ cone2 B U (lieLocus 𝔩 τ₀)) :
     ∃ (Φ : (Fin (hFinMod 𝔩 τ₀ + 1) → ℂ) → LayeredIndex g M ⊕ κ → ℂ) (r : ℝ), 0 < r ∧ Φ 0 = x ∧
       DifferentiableOn ℂ Φ (Metric.ball 0 r) ∧ Function.Injective (fderiv ℂ Φ 0) ∧
-      ∀ w ∈ Metric.ball (0 : Fin (hFinMod 𝔩 τ₀ + 1) → ℂ) r, Φ w ∈ cone2 B U (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) := by
+      ∀ w ∈ Metric.ball (0 : Fin (hFinMod 𝔩 τ₀ + 1) → ℂ) r, Φ w ∈ cone2 B U (lieLocus 𝔩 τ₀) := by
   obtain ⟨s, hs, τ, hτ, hRepresentation⟩ := hx
   obtain ⟨-, hWitnessExists, -⟩ := locus_structure_properties g 𝔩 τ₀ hN
   obtain ⟨witness, hws, hWitnessEq⟩ := hWitnessExists τ hτ
   have hWitnessSpec := exists_holomorphic_locus_chart g 𝔩 τ witness
   rw [hws, hWitnessEq] at hWitnessSpec
   obtain ⟨D, Φ, hC⟩ := hWitnessSpec
-  obtain ⟨-, hinj⟩ := chart_pullback_and_cone_immersion g M 𝒯 hL (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) τ (hFinMod 𝔩 τ₀) D Φ (fun _ h => h.1) hC
+  obtain ⟨-, hinj⟩ := chart_pullback_and_cone_immersion g M 𝒯 hL (lieLocus 𝔩 τ₀) τ (hFinMod 𝔩 τ₀) D Φ (fun _ h => h.1) hC
   obtain ⟨r₁, hr₁, hball⟩ := Metric.isOpen_iff.1 hC.op 0 hC.zero
   have hs0 : 0 < ‖s‖ := norm_pos_iff.2 hs
   set r := min r₁ ‖s‖ with hr
@@ -160,7 +160,7 @@ private theorem exists_holomorphic_injective_parametrization {M : ℕ} {𝒯 : F
     simp only [hΨ, h0, hC.val, hRepresentation, Pi.zero_apply, add_zero]
   · let π : (LayeredIndex g M ⊕ κ → ℂ) →L[ℂ] (LayeredIndex g M → ℂ) :=
       ContinuousLinearMap.pi fun j => ContinuousLinearMap.proj (.inl j)
-    have hcomp : (fun w : Fin (hFinMod 𝔩 τ₀ + 1) → ℂ => (s + w 0) • bound_of_combined_polynomial_families M (Φ (Fin.tail w))) = π ∘ Ψ := by
+    have hcomp : (fun w : Fin (hFinMod 𝔩 τ₀ + 1) → ℂ => (s + w 0) • thetaConstantAtLevel M (Φ (Fin.tail w))) = π ∘ Ψ := by
       funext w j
       simp [π, hΨ, hB, hULeft, smul_eq_mul]
     have hPsiDeriv : HasFDerivAt Ψ (fderiv ℂ Ψ 0) 0 :=
@@ -174,24 +174,24 @@ private theorem exists_holomorphic_injective_parametrization {M : ℕ} {𝒯 : F
     exact ⟨_, htail w hw, rfl⟩
 
 theorem mem_cone_of_prod_ne_zero (hF : AlgebraicLocusFromLocalCharts) {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hL : GradingRep g M 𝒯) {𝔩 : Lie g} {τ₀ : CoordinateFamily g}
-    (hN : TorsionMatrixCompatibility 𝔩 τ₀) (hΔ : AdmissibleSubgroup M (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ) {κ : Type} [Fintype κ] (b : κ → ℕ) (u : κ → CoordinateFamily g → ℂ)
-    (hu : ∀ i, IsRestrictedBoundedForm (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ M (b i) (u i)) : ∀ x ∈ zeroLocus ℂ (vanishingIdeal ℂ
-      (cone2 (Sum.elim (fun _ => 1) b) (Sum.elim (fun i τ => bound_of_combined_polynomial_families M τ i) u) (scheme_bound_of_auxiliary_inputs 𝔩 τ₀))),
+    (hN : TorsionMatrixCompatibility 𝔩 τ₀) (hΔ : AdmissibleSubgroup M (lieLocus 𝔩 τ₀) Δ) {κ : Type} [Fintype κ] (b : κ → ℕ) (u : κ → CoordinateFamily g → ℂ)
+    (hu : ∀ i, IsRestrictedBoundedForm (lieLocus 𝔩 τ₀) Δ M (b i) (u i)) : ∀ x ∈ zeroLocus ℂ (vanishingIdeal ℂ
+      (cone2 (Sum.elim (fun _ => 1) b) (Sum.elim (fun i τ => thetaConstantAtLevel M τ i) u) (lieLocus 𝔩 τ₀))),
       (∃ T ∈ 𝒯, ∏ i ∈ T, x (.inl i) ≠ 0) →
-        x ∈ cone2 (Sum.elim (fun _ => 1) b) (Sum.elim (fun i τ => bound_of_combined_polynomial_families M τ i) u) (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) := by
+        x ∈ cone2 (Sum.elim (fun _ => 1) b) (Sum.elim (fun i τ => thetaConstantAtLevel M τ i) u) (lieLocus 𝔩 τ₀) := by
   intro x hx ⟨T, hT, hProdNeZero7⟩
   set B : LayeredIndex g M ⊕ κ → ℕ := Sum.elim (fun _ => 1) b
-  set U : LayeredIndex g M ⊕ κ → CoordinateFamily g → ℂ := Sum.elim (fun i τ => bound_of_combined_polynomial_families M τ i) u
-  have hU : ∀ i, IsRestrictedBoundedForm (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ M (B i) (U i) := by
+  set U : LayeredIndex g M ⊕ κ → CoordinateFamily g → ℂ := Sum.elim (fun i τ => thetaConstantAtLevel M τ i) u
+  have hU : ∀ i, IsRestrictedBoundedForm (lieLocus 𝔩 τ₀) Δ M (B i) (U i) := by
     rintro (j | i)
     exacts [restricted_of_isBoundedThetaForm (fun _ h => h.1) (coordinate_isModularForm hL j), hu i]
   have hB : ∀ j, B (.inl j) = 1 := fun _ => rfl
-  have hULeft : ∀ j τ, U (.inl j) τ = bound_of_combined_polynomial_families M τ j := fun _ _ => rfl
+  have hULeft : ∀ j τ, U (.inl j) τ = thetaConstantAtLevel M τ j := fun _ _ => rfl
   have hAux := exists_algebraic_relation hL hN hΔ B U hU
   have hh : ∀ y : LayeredIndex g M ⊕ κ → ℂ, eval y (∏ i ∈ T, X (.inl i)) = ∏ i ∈ T, y (.inl i) := by
     intro y
     simp [map_prod]
-  refine hF (LayeredIndex g M ⊕ κ) _ (∏ i ∈ T, X (.inl i)) (hFinMod 𝔩 τ₀ + 1) (cone2 B U (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) hAux.1 rfl
+  refine hF (LayeredIndex g M ⊕ κ) _ (∏ i ∈ T, X (.inl i)) (hFinMod 𝔩 τ₀ + 1) (cone2 B U (lieLocus 𝔩 τ₀)) hAux.1 rfl
     hAux.2 ?_ ?_ x hx (by rwa [hh])
   · intro y hy hyT
     rw [hh] at hyT

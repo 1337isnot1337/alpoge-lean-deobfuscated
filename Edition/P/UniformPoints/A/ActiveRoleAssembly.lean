@@ -9,8 +9,8 @@ import P.AdditionalResults.G.GeneralTypeDescentAndProducts
 set_option autoImplicit false
 namespace UniformPoints2.ValuationDerivation.Y
 open UniformPoints2.W
-theorem field_setup_consequence (cast_val_of_dvd : UniformPoints2.Y.PeriodRepresentationOfChartBounds) (decomposition_projection_bounds : UniformPoints2.Y.ComponentAndLinearImageBounds) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) : UniformPoints2.Y.PointBoundsFromFieldInputs := fun va wp => by
-  obtain ⟨C, c, hC⟩ := cast_val_of_dvd va wp
+theorem field_setup_consequence (bounded_nondominating_cover_of_ratio_generation : UniformPoints2.Y.BoundedNondominatingIrreducibleCover) (decomposition_projection_bounds : UniformPoints2.Y.ComponentAndLinearImageBounds) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) : UniformPoints2.Y.PointBoundsFromFieldInputs := fun va wp => by
+  obtain ⟨C, c, hC⟩ := bounded_nondominating_cover_of_ratio_generation va wp
   obtain ⟨D, d, hD⟩ := decomposition_projection_bounds
   have key : UniformPoints2.PointBounds2.Uniformly2 fun B K X => ∃ a b, a * b + a + b ≤ B ∧ ApproximableFamily a b (UniformBounds2.GeneralPosition2.points2 K X) X := fun k _ _ _ σ N l t i K r X x => by
     have m := Nat.mul_le_mul_right σ l

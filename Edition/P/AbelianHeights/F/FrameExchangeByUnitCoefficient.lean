@@ -86,7 +86,7 @@ theorem frame_update_of_unit_coefficient (hLevel29 : TopFormCoordinates) {v : Va
         Finset.sum_sub_distrib]
       abel
 
-theorem differential_frame_exchange_criterion (hA : derivationKernelIsPthPowers) (hB : residueFrameGenerates) (hC : residueDerivationsExist) : polynomialSieveStep := by
+theorem differential_frame_exchange_criterion (hA : derivationKernelIsPthPowers) (hB : residueFrameGenerates) (hC : residueDerivationsExist) : DifferentialFrameExchangeReduction := by
   intro hLevel29 hSecond F _ _ s v g T u hT hu hBound
   classical
   obtain ⟨a, ha, hdu⟩ := hT.frame.span u hu

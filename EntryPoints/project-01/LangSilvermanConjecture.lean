@@ -36,7 +36,7 @@ open CanonicalHeights2 renaming
 open CanonicalHeights2.Poly (ImportedLangSilverman ImportedOverGround)
 open CanonicalHeights2.Poly renaming
   Over → ImportedOver,
-  DegreeBalance → ImportedHeightGap
+  HeightGapAndSubgroupCount → ImportedHeightGap
 open PolynomialHeightResults (importedLangSilvermanProof importedOverGroundProof importedHeightGapProof)
 
 noncomputable section
@@ -88,7 +88,7 @@ variable {K : ImportedGround} {A : LangSilvermanConjecture.Arithmetic.AbelianHei
 def toM (ω : LangSilvermanConjecture.Arithmetic.AbelianHeights.TopFormModel K A.functionField A.dim) :
     ImportedTopFormModel K (toA A).functionField2 (toA A).dim where
   ring := ω.ring
-  toAlgebra2 := ω.ring_fg
+  ringFinitelyGenerated := ω.ring_fg
   isFractionRing := ω.isFractionRing
   coord := ω.coord
   isTranscendenceBasis := ω.isTranscendenceBasis
@@ -98,7 +98,7 @@ def toM (ω : LangSilvermanConjecture.Arithmetic.AbelianHeights.TopFormModel K A
 def ofM (ω : ImportedTopFormModel K (toA A).functionField2 (toA A).dim) :
     LangSilvermanConjecture.Arithmetic.AbelianHeights.TopFormModel K A.functionField A.dim where
   ring := ω.ring
-  ring_fg := ω.toAlgebra2
+  ring_fg := ω.ringFinitelyGenerated
   isFractionRing := ω.isFractionRing
   coord := ω.coord
   isTranscendenceBasis := ω.isTranscendenceBasis
@@ -112,7 +112,7 @@ def toN (𝒩 : LangSilvermanConjecture.Arithmetic.AbelianHeights.Neron.SmoothMo
   hom := 𝒩.hom
   smooth := 𝒩.smooth
   separated := 𝒩.separated
-  algInst2 := 𝒩.quasiCompact
+  homQuasiCompact := 𝒩.quasiCompact
   generic2 := 𝒩.generic
   isPullback := 𝒩.isPullback
 
@@ -121,7 +121,7 @@ def ofN (𝒩 : ImportedSmoothModel (toA A) (𝓞 K)) : LangSilvermanConjecture.
   hom := 𝒩.hom
   smooth := 𝒩.smooth
   separated := 𝒩.separated
-  quasiCompact := 𝒩.algInst2
+  quasiCompact := 𝒩.homQuasiCompact
   generic := 𝒩.generic2
   isPullback := 𝒩.isPullback
 

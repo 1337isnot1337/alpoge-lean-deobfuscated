@@ -63,7 +63,7 @@ theorem dimension_transfer_of_fixed_finrank (h : WithKernelLocalData) : CurveHei
   have := hM.fn
   have P : ∀ k, Place2 (E k) (L k) := fun k => Classical.arbitrary _
   obtain ⟨n, n1, hNLe⟩ : ∃ n, 2 * g ≤ n ∧ 2 * genus2 K M ≤ n := ⟨_, le_max_left _ _, le_max_right _ _⟩
-  have a : divisorSpaceDimension (n • point2 (π P)) = n + 1 - g := UltraproductSubspaces.finrank_ultraproduct_submodule he hl hc (fun k => combinedStageValue (n • point2 (P k)))
+  have a : divisorSpaceDimension (n • point2 (π P)) = n + 1 - g := UltraproductSubspaces.finrank_ultraproduct_submodule he hl hc (fun k => riemannRochSpace (n • point2 (P k)))
     (fun k => by
       have d : (n • point2 (P k)).degree = n := by simp
       have := (h.hCombination4 (E k) (L k)).1 (n • point2 (P k)) (by rw [hg]; omega)

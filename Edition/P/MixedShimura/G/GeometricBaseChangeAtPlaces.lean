@@ -7,7 +7,7 @@ index satisfying it.
 import P.MixedShimura.H.HeightWeightsAndSpecialTranslates
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -30,8 +30,8 @@ def hSizeBound8 {k : ComplexSubfield} (y y' : PreservesUpper g r M × PreservesU
   (∀ c, O.valuation ((y (c, none, i.1) : ℂ) - y' (c, none, i.1)) ≤
     O.valuation ((y (i.2.2, none, i.1) : ℂ) - y' (i.2.2, none, i.1))) ∧ ∃ σ, IsInertiaOnAlgebraic O σ ∧ ∀ j, σ (y j) = y' j
 theorem exists_geometric_base_change_index (M0 : 0 < M) {T T' : CoordinateFamily (g + r)} {k : ComplexSubfield} {y y' : PreservesUpper g r M × PreservesUpper g r M → k} (hy : specializationData4 M T k y)
-    (hy' : specializationData4 M T' k y') (off : ∃ c, MixedShimura2.co M T' (none, c) ≠ 0) (ne : mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') ≠ mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T))
-    {O : ValuationSubring ℂ} (hValM2 : O.valuation (M : ℂ) = 1) (mv : isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O)
+    (hy' : specializationData4 M T' k y') (off : ∃ c, MixedShimura2.co M T' (none, c) ≠ 0) (ne : coordinateRatio (MixedShimura2.co M T') ≠ coordinateRatio (MixedShimura2.co M T))
+    {O : ValuationSubring ℂ} (hValM2 : O.valuation (M : ℂ) = 1) (mv : isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O)
     (hRegular37 : maximalThetaAtPlace M T' O) (hNotDegenerate : ¬ DiagonalTorsion M ⊥ T' O) : ∃ i, hSizeBound8 y y' i O := by
   classical
   haveI : Nonempty (LayeredIndex g M) := ⟨fun _ => ⟨0, M0⟩⟩
@@ -43,11 +43,11 @@ theorem exists_geometric_base_change_index (M0 : 0 < M) {T T' : CoordinateFamily
     rintro (_ | p)
     · rfl
     by_contra n
-    refine hNotDegenerate ⟨Pi.single p 1, c, fun S hS => by rw [(Submodule.mem_bot ℚ).1 hS]; simp [mul_le_shifted_ack_pow], hc, ?_⟩
+    refine hNotDegenerate ⟨Pi.single p 1, c, fun S hS => by rw [(Submodule.mem_bot ℚ).1 hS]; simp [pairIndicatorQuadraticValue], hc, ?_⟩
     rwa [Finset.prod_eq_single p (fun q _ hq => by rw [Pi.single_eq_of_ne hq, zpow_zero]) (by simp), Pi.single_eq_same,
       zpow_one, map_div₀, Ne, div_eq_one_iff_eq d0]
   have v : ∀ x, O.valuation (y' (x, none, c none) : ℂ) =
-      O.valuation (MixedShimura2.co M T' x) / O.valuation (MixedShimura2.co M T' (none, c none)) := fun x => by rw [hy'.2.2, mem_roots_map_of_eval_eq_zero, map_div₀]
+      O.valuation (MixedShimura2.co M T' x) / O.valuation (MixedShimura2.co M T' (none, c none)) := fun x => by rw [hy'.2.2, coordinateRatio, map_div₀]
   obtain ⟨σ, s1, s2⟩ := mv
   have hSigmaYEq : ∀ j, σ (y j) = y' j := fun j => by rw [hy.2.2, hy'.2.2, s2]
   obtain ⟨c₁, hMax2⟩ := Finite.exists_max fun x => O.valuation ((y (x, none, c none) : ℂ) - y' (x, none, c none))
@@ -68,13 +68,13 @@ theorem exists_geometric_base_change_index (M0 : 0 < M) {T T' : CoordinateFamily
       rw [z, div_zero, div_self d'] at this
       exact zero_ne_one this
     funext j
-    rw [mem_roots_map_of_eval_eq_zero, mem_roots_map_of_eval_eq_zero, ← div_div_div_cancel_right₀ d', ← eq, ← eq, div_div_div_cancel_right₀ d]
+    rw [coordinateRatio, coordinateRatio, ← div_div_div_cancel_right₀ d', ← eq, ← eq, div_div_div_cancel_right₀ d]
   · rw [v]; exact div_le_one_of_le₀ ((hc x.1 x.2).trans_eq (top _)) zero_le
 
 set_option maxHeartbeats 600000 in
 theorem statement_of_curve_inputs (hBase49 : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (h0 : GlobalSections2) : NonsplitPlaceCountAssembly := by
   intro lw hC h1 hFrobeniusCondition hFrobeniusAux hSigmaTransport wt hM _ g
-  refine FrobeniusData.mono (lw g) fun M M0 lw r => ?_
+  refine EventuallyOnPositiveMultiples.mono (lw g) fun M M0 lw r => ?_
   classical
   obtain ⟨m, I, hI⟩ := exists_refinement_witness_index g r M
   obtain ⟨C, c, hC⟩ := hC g r M m lw
@@ -99,11 +99,11 @@ theorem statement_of_curve_inputs (hBase49 : GeometricAndArithmeticHypotheses) (
   refine ⟨B, fun 𝔲 T T' k _ y y' hu hy hy' => ?_⟩
   have hHeightNonneg := ht_nonneg y
   have t0 : 0 ≤ ht y / A := by positivity
-  have emp : T' ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) → LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧
-      (maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) ∧ (T' ∉ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ (2 * e)) :=
+  have emp : T' ∈ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) → LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧
+      (maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) ∧ (T' ∉ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ (2 * e)) :=
     fun h => local_weight_of_never (by positivity) fun O ⟨_, p, q⟩ => q.elim (· h) fun ⟨χ, x, _, t⟩ =>
-      p.2 ⟨χ, x, fun S hS => by rw [(Submodule.mem_bot ℚ).1 hS]; simp [mul_le_shifted_ack_pow], t⟩
-  by_cases eq : mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)
+      p.2 ⟨χ, x, fun S hS => by rw [(Submodule.mem_bot ℚ).1 hS]; simp [pairIndicatorQuadraticValue], t⟩
+  by_cases eq : coordinateRatio (MixedShimura2.co M T') = coordinateRatio (MixedShimura2.co M T)
   · obtain ⟨x, hx⟩ := (hFamilyBound.off T hy.1).2 none
     obtain ⟨γ, g1, g2⟩ := hFamilyBound.sep T hy.1 T' hy'.1 (proportional_of_coordinate_ratios_eq (fun z => hx (congrFun z _)) eq)
     exact ⟨.inr (g2 ▸ diag 𝔲 γ _ (fixes_low_of_mem_level_group l g1) (by linarith) T hy.1), .inl (emp ⟨γ, g1, T, mem_own_lie_domain _ hy.1, g2⟩)⟩
@@ -190,7 +190,7 @@ theorem statement_of_curve_inputs (hBase49 : GeometricAndArithmeticHypotheses) (
       rwa [← e] at this
     · simp only [hYEq, hYzEq]
       exact (hσ' _ (u x).2 (s x ▸ (u' x).2)).trans (s x)
-  have main : LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O)
+  have main : LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧ maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O)
       (ht y / A + A ^ (2 * e)) := by
     refine valuation_bound_mono2 ((wt k).1 _ Finset.univ (fun o : Option _ => o.elim (fun O => O.valuation (M : ℂ) < 1) (hSizeBound8 y y'))
       (fun o => o.elim (Real.log M) fun _ => (m * (q + 6) : ℕ) * (ht y + 1) / P + P ^ c) _ ?_ fun O _ h => ?_)
@@ -206,4 +206,4 @@ theorem statement_of_curve_inputs (hBase49 : GeometricAndArithmeticHypotheses) (
       have := Real.log_le_self hMNonneg
       linarith
   exact ⟨.inl main, .inl (valuation_bound_mono2 main (fun _ h => ⟨h.1, h.2.1⟩) le_rfl)⟩
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

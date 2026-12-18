@@ -90,18 +90,18 @@ theorem exists_separated_family_in_ball (haStep : ArithmeticElementsLiftToSiegel
     have e : ad D.L ℚ_[l] (-s • Z) = -s • ad D.L ℚ_[l] Z := map_smul (adLinear D.L ℚ_[l]) _ _
     obtain ⟨α, m, q⟩ := haStep D l M (-s • Z) c M0 o.hCoprime22 (e ▸ h.smul _) (2 * R * R)⁻¹ (by positivity)
     rw [e] at q
-    have k : ∀ t, ‖t‖ ≤ (l : ℝ) ^ B → ‖ex (ad D.L ℚ_[l] Z) (-t) * criterion_of_coordinate_denominators ℚ_[l] α * ex (ad D.L ℚ_[l] Z) (s + t) - 1‖ < 1 := fun t x => by
+    have k : ∀ t, ‖t‖ ≤ (l : ℝ) ^ B → ‖ex (ad D.L ℚ_[l] Z) (-t) * ratMatrixCastHom ℚ_[l] α * ex (ad D.L ℚ_[l] Z) (s + t) - 1‖ < 1 := fun t x => by
       rw [← exp_mul_exp_of_add_eq_zero h (show -t + -s + (s + t) = 0 by ring), ex_add h (-t), ← sub_mul, ← mul_sub]
       refine (norm_mul₃_le.trans (mul_le_mul (mul_le_mul (hR _ (by rwa [norm_neg])) ((norm_lt_iff_entries (by positivity)).2 q).le (norm_nonneg _) hRPos.le)
         (hR _ ((norm_add_le_max _ _).trans (max_le p x))) (norm_nonneg _) (by positivity))).trans_lt ?_
       field_simp; norm_num
-    have i : criterion_of_coordinate_denominators ℚ_[l] α * criterion_of_coordinate_denominators ℚ_[l] α⁻¹ = 1 := by rw [← map_mul, mul_nonsing_inv _ (isUnit_det_of_basisChange (equivariant_of_mem_congruenceSet m)), map_one]
+    have i : ratMatrixCastHom ℚ_[l] α * ratMatrixCastHom ℚ_[l] α⁻¹ = 1 := by rw [← map_mul, mul_nonsing_inv _ (isUnit_det_of_basisChange (equivariant_of_mem_congruenceSet m)), map_one]
     have y := k 0 (by simp)
     have y' := k (-s) (by rwa [norm_neg])
     rw [neg_zero, ex_zero, one_mul, add_zero] at y
     rw [neg_neg, add_neg_cancel, ex_zero, mul_one] at y'
-    replace y' := norm_inv_sub_one_lt_one y' (v := criterion_of_coordinate_denominators ℚ_[l] α⁻¹ * ex (ad D.L ℚ_[l] Z) (-s)) (by
-      rw [← mul_assoc, mul_assoc _ _ (criterion_of_coordinate_denominators _ α⁻¹), i, mul_one, exp_mul_exp_of_add_eq_zero h (by ring)])
+    replace y' := norm_inv_sub_one_lt_one y' (v := ratMatrixCastHom ℚ_[l] α⁻¹ * ex (ad D.L ℚ_[l] Z) (-s)) (by
+      rw [← mul_assoc, mul_assoc _ _ (ratMatrixCastHom _ α⁻¹), i, mul_one, exp_mul_exp_of_add_eq_zero h (by ring)])
     obtain ⟨g, rfl⟩ := mk o ((mem_boundedSet_iff o.pl).2 ⟨m, by
       rw [o.stabilizer_proj_eq_of_cond_indep m, ← k1_2 s, ← mul_assoc]; exact (norm_mul_le _ _).trans (mul_le_one₀ (norm_le_one_of_near_one y) (norm_nonneg _) (norm_one_sub_le_one o.pl)), by
       rw [o.stabilizer_proj_eq_of_cond_indep (inv_mem_uniform m), ← k1_2 (-s), ← mul_assoc]; exact (norm_mul_le _ _).trans (mul_le_one₀ (norm_le_one_of_near_one y') (norm_nonneg _) (norm_one_sub_le_one o.pl))⟩)
@@ -130,12 +130,12 @@ theorem exists_separated_family_in_ball (haStep : ArithmeticElementsLiftToSiegel
   omega
 theorem expTower (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : FunctionalTranscendence.PeriodCoordinateTopology) (hDistLe6 : ThetaBaseExistence) (al : ThetaAlgebraicityFromTorsion) (n1 : hNPos4) (tensor2 : ModelDimensionFormula) (M0 : 0 < M) (hCubeMul : 3 ∣ M * l) :
     ∃ T : AuxiliaryBounds (boundedSubgroup o) (Vec2 D.n ℝ), T.Ω = D.X ∧ T.normFiltration = normFiltration o ∧ ∀ a, T.Γ a = DominatesLogIterates o (a + 1) ∧ T.F a = modularFormSet D (D.level2 (M * l ^ (a + 1))) ∧
-      T.IsIrreducibleClosed a T.Ω ∧ T.complexDimension2 a T.Ω = W.expTwoPiIDeriv D := by
+      T.IsIrreducibleClosed a T.Ω ∧ T.complexDimension2 a T.Ω = W.domainComplexDimension D := by
   obtain ⟨c, -⟩ := ch D
   have m0 : ∀ a, 0 < M * l ^ (a + 1) := fun a => Nat.mul_pos M0 (pow_pos integerLogHeight _)
   have base_ad_cube_mul_vec : ∀ a, 3 ∣ M * l ^ (a + 1) := fun a => hCubeMul.trans (mul_dvd_mul_left _ (dvd_pow_self _ a.succ_ne_zero))
   choose r θ 𝒯 b using fun a => hDistLe6 D _ (m0 a) (base_ad_cube_mul_vec a)
-  choose k G using fun a => hFamilyBound2.exists_graded_framework (b a)
+  choose k G using fun a => OrbitClosuresAndStabilizers.exists_graded_framework (b a)
   have e : ∀ (g : boundedSubgroup o) γ, castMap2 γ = g.1.1 → (∀ x, g • x = act2 γ x) ∧ (realMatrix g.1.1).map Complex.ofReal = γ.1.map Int.cast := fun g γ p =>
     ⟨fun x => (congrArg (reindexRat · x) p).symm.trans (actOn_intCast_eq_arithmeticAction γ x), p ▸ Matrix.ext fun _ _ => by simp [realMatrix, castMap2]⟩
   have F : ∀ a, automorphicFunctions D.X (fun g : boundedSubgroup o => D.idx5 ((realMatrix g.1.1).map Complex.ofReal)) (EntrywiseAnalyticAt.P.relMatrix D) (DominatesLogIterates o a) = modularFormSet D (D.level2 (M * l ^ a)) := fun a =>
@@ -152,15 +152,15 @@ theorem expTower (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch :
   · exact congrArg (D.idx5 · x) ((congrArg (Matrix.map · Complex.ofReal) (ratMatrixToReal_mul _ _)).trans (Matrix.map_mul (f := Complex.ofRealHom)))
   · simpa using conj_mem_levelSubgroup_of_normBall (a := a + 1) (by omega) (levelSubgroup_subset_unitBall (one_mem (DominatesLogIterates o 0))) m
   · obtain ⟨γ, u, v⟩ := mem_levelSubgroup_iff.1 m
-    rw [hFamilyBound2.eq_of_action_eq (roundedWeight_le_scaled (base_ad_cube_mul_vec 0) u) (one_mem _) p (by rw [← (e g γ v).1, q, EntrywiseAnalyticAt.P.arithmeticAction_one_apply])] at v
+    rw [OrbitClosuresAndStabilizers.eq_of_action_eq (roundedWeight_le_scaled (base_ad_cube_mul_vec 0) u) (one_mem _) p (by rw [← (e g γ v).1, q, EntrywiseAnalyticAt.P.arithmeticAction_one_apply])] at v
     exact Subtype.ext (Units.ext (v.symm.trans cast_integral_matrix_one))
   · obtain ⟨γ, v, w⟩ := ((b a).sep x p y q).1 u
     obtain ⟨g, s, t⟩ := exists_mem_levelSubgroup_of_principal (o := o) v
     exact ⟨g, s, w.trans ((e g γ t.symm).1 x).symm⟩
   · have t := al D _ _ _ _ (m0 a) (base_ad_cube_mul_vec a) (b a) ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
-    rwa [show relfinrank_bounds_of_orbit_card (D.level2 _) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
-      fun y n => hFamilyBound2.mem_orbit_self2 ⟨n, mem_realSpan_top⟩, Datum2.hFinMod, inf_eq_right.2 fun _ _ => mem_realSpan_top] at t
-theorem gammaOrbit_eq (W : Set (Vec2 D.n ℝ)) : hbMem (DominatesLogIterates o a) W = relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ a)) W := Set.ext fun _ =>
+    rwa [show orbitSet (D.level2 _) (D.subspaceSlice ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
+      fun y n => OrbitClosuresAndStabilizers.mem_orbit_self2 ⟨n, mem_realSpan_top⟩, Datum2.hFinMod, inf_eq_right.2 fun _ _ => mem_realSpan_top] at t
+theorem gammaOrbit_eq (W : Set (Vec2 D.n ℝ)) : hbMem (DominatesLogIterates o a) W = orbitSet (D.level2 (M * l ^ a)) W := Set.ext fun _ =>
   ⟨fun ⟨g, m, x, p, e⟩ => let ⟨γ, u, v⟩ := mem_levelSubgroup_iff.1 m; ⟨γ, u, x, p, e.trans ((congrArg (reindexRat · x) v).symm.trans (actOn_intCast_eq_arithmeticAction γ x))⟩,
     fun ⟨γ, m, x, p, e⟩ => let ⟨g, u, v⟩ := exists_mem_levelSubgroup_of_principal (o := o) m; ⟨g, u, x, p, e.trans ((congrArg (reindexRat · x) v).trans (actOn_intCast_eq_arithmeticAction γ x)).symm⟩⟩
 
@@ -175,7 +175,7 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
   obtain ⟨c₀, e₀⟩ := norm_exp_nilpotent_le_pow h
   obtain ⟨c₁, e₁⟩ := exists_separated_family_in_ball o haStep (hNormHeight2 sp hEps) (by omega) hTrace h z0
   have m0 : ∀ a, 0 < M * l ^ (a + 1) := fun a => by positivity
-  have hMemF : ∀ k f, D.hFLe3 3 k f → f ∈ T.F 0 k := fun k f p => (hTSpec 0).2.1 ▸ hFamilyBound2.weighted_sections_antitone (roundedWeight_le_scaled (by simpa using hZeroAddShift)) p
+  have hMemF : ∀ k f, D.IsAutomorphicForm 3 k f → f ∈ T.F 0 k := fun k f p => (hTSpec 0).2.1 ▸ OrbitClosuresAndStabilizers.weighted_sections_antitone (roundedWeight_le_scaled (by simpa using hZeroAddShift)) p
   have hEPos := E.pos.2.2.2.1
   have hApprox : hApprox14 T z w := ⟨hEPos, fun i => hMemF _ _ (E.coordForm i), fun y n => Function.ne_iff.1 fun e : z y = 0 => (E.exists_uniform_bound8 y (t1 ▸ n)).elim
     fun a h => h.1 (by rw [e, dotProduct_zero]), fun a k f p => by
@@ -183,13 +183,13 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
       exact t1 ▸ (E.int _ k f (m0 a) p).imp fun P u => ⟨u.1, fun m => (u.2.1 m).1, u.2.2⟩,
     fun _ _ _ _ _ _ _ _ _ _ G i v w a _ b c => HodgeDecomposition.exists_indep_subcoords_of_integral G i v w a b c, k1_2, k2⟩
   have hTransfer : ∀ a W, T.IsIrreducibleClosed a W → IsIrreducibleClosed D (M * l ^ (a + 1)) W := fun a W s => by
-    have : ∀ Y, Siegel2.F.Closed2 D.X {f | ∃ k, D.hFLe3 (M * l ^ (a + 1)) k f} Y ↔ T.approxClosure a Y := fun Y => by
-      rw [AuxiliaryBounds.approxClosure_iff, hFamilyBound2.closed_iff, (hTSpec a).2.1, t1]
+    have : ∀ Y, Siegel2.F.Closed2 D.X {f | ∃ k, D.IsAutomorphicForm (M * l ^ (a + 1)) k f} Y ↔ T.approxClosure a Y := fun Y => by
+      rw [AuxiliaryBounds.approxClosure_iff, OrbitClosuresAndStabilizers.closed_iff, (hTSpec a).2.1, t1]
       exact and_congr_right fun _ => forall₃_congr fun _ _ _ => ⟨fun ⟨f, ⟨k, p⟩, q⟩ => ⟨k, f, p, q⟩, fun ⟨k, f, p, q⟩ => ⟨f, ⟨k, p⟩, q⟩⟩
     exact ⟨(this _).2 s.1, s.2.1, fun Y Y' p q => s.2.2 Y Y' ((this _).1 p) ((this _).1 q)⟩
-  obtain ⟨K, hK⟩ : ∃ K, K = 2 * S.card * ((W.expTwoPiIDeriv D).factorial * (2 * w + 1) ^ W.expTwoPiIDeriv D) * Δ * M ^ D.n ^ 2 := ⟨_, rfl⟩
-  obtain ⟨C, hC⟩ : ∃ C, C = K + (4 * c₀ + 1) * D.n ^ 2 + W.expTwoPiIDeriv D ^ 2 + c₁ + 1 := ⟨_, rfl⟩
-  refine ⟨(l + (1 + 2 * w)) * C ^ (W.expTwoPiIDeriv D + 1), fun y v f B gy hf ⟨x, x1, hxEq⟩ hfBound => ?_⟩
+  obtain ⟨K, hK⟩ : ∃ K, K = 2 * S.card * ((W.domainComplexDimension D).factorial * (2 * w + 1) ^ W.domainComplexDimension D) * Δ * M ^ D.n ^ 2 := ⟨_, rfl⟩
+  obtain ⟨C, hC⟩ : ∃ C, C = K + (4 * c₀ + 1) * D.n ^ 2 + W.domainComplexDimension D ^ 2 + c₁ + 1 := ⟨_, rfl⟩
+  refine ⟨(l + (1 + 2 * w)) * C ^ (W.domainComplexDimension D + 1), fun y v f B gy hf ⟨x, x1, hxEq⟩ hfBound => ?_⟩
   obtain ⟨m, m1, hLtPow, base_ad_cube_mul_vec⟩ : ∃ m, 0 < m ∧ (v + w) * w + 1 < l ^ m ∧ l ^ m ≤ (v + 2) ^ (l + (1 + 2 * w)) := by
     refine ⟨_, Nat.succ_pos _, Nat.lt_pow_succ_log_self hTwoLeL _, ?_⟩
     have p : ∀ k, k + 1 ≤ (v + 2) ^ k := fun k => Nat.lt_pow_self (by omega)
@@ -202,8 +202,8 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
   refine Nat.pow_le_pow_right integerLogHeight (not_lt.1 fun lt => ?_)
   have hMono : Monotone fun i => m * C ^ i := fun _ _ e => Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) e)
   obtain ⟨j, hjNe⟩ := hApprox.ne x (t1 ▸ x1)
-  obtain ⟨i, id, H⟩ := exists_level_card_bound hApprox (t2 ▸ fx) hS hOrbit6 (d := W.expTwoPiIDeriv D) (Δ := fun a => Δ * (M * l ^ (a + 1)) ^ D.n ^ 2) (ℓ := fun i => c₀ * (m * C ^ i + 1))
-    (U := fun i => UniformBounds2 o h (m * C ^ i) B) (y := y) (fun a R d C Y e δ => hFamilyBound2.group_compatibility_of_lifts hModelInput9 (T.hFinMod a) R)
+  obtain ⟨i, id, H⟩ := exists_level_card_bound hApprox (t2 ▸ fx) hS hOrbit6 (d := W.domainComplexDimension D) (Δ := fun a => Δ * (M * l ^ (a + 1)) ^ D.n ^ 2) (ℓ := fun i => c₀ * (m * C ^ i + 1))
+    (U := fun i => UniformBounds2 o h (m * C ^ i) B) (y := y) (fun a R d C Y e δ => OrbitClosuresAndStabilizers.group_compatibility_of_lifts hModelInput9 (T.hFinMod a) R)
     (fun a => ⟨(hTSpec a).2.2.1, (hTSpec a).2.2.2, fun k f p => by_contra fun n => by
       rw [(hTSpec a).2.1] at p
       rw [t1] at n
@@ -225,18 +225,18 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
         exact Set.Subset.antisymm ((orbit_subset_orbit le_rfl (u.trans subset_gammaOrbit2)).trans (AuxiliaryBounds.gammaOrbit_subset_of_closed s.1)) u'
   obtain ⟨b, hb⟩ : ∃ b, b = m * C ^ i := ⟨_, rfl⟩
   have hmLeB : m ≤ b := hb ▸ Nat.le_mul_of_pos_right _ (pow_pos (by omega) _)
-  obtain ⟨b', e⟩ : ∃ b', b * C = (K + (2 * (c₀ * (b + 1)) + 1) * D.n ^ 2 + m * W.expTwoPiIDeriv D ^ 2 + b') + c₁ := by
-    obtain ⟨b', e⟩ := Nat.exists_eq_add_of_le (show K + (2 * (c₀ * (b + 1)) + 1) * D.n ^ 2 + m * W.expTwoPiIDeriv D ^ 2 + c₁ ≤ b * C by
+  obtain ⟨b', e⟩ : ∃ b', b * C = (K + (2 * (c₀ * (b + 1)) + 1) * D.n ^ 2 + m * W.domainComplexDimension D ^ 2 + b') + c₁ := by
+    obtain ⟨b', e⟩ := Nat.exists_eq_add_of_le (show K + (2 * (c₀ * (b + 1)) + 1) * D.n ^ 2 + m * W.domainComplexDimension D ^ 2 + c₁ ≤ b * C by
       have := Nat.mul_le_mul_right (D.n ^ 2) (show 2 * (c₀ * (b + 1)) + 1 ≤ b * (4 * c₀ + 1) by nlinarith)
-      have := Nat.mul_le_mul_right (W.expTwoPiIDeriv D ^ 2) hmLeB
+      have := Nat.mul_le_mul_right (W.domainComplexDimension D ^ 2) hmLeB
       have := Nat.le_mul_of_pos_left (K + c₁) (show 0 < b by omega)
       rw [hC]; nlinarith)
     exact ⟨b', by omega⟩
   have e' : m * C ^ (i + 1) = b * C := by rw [hb, pow_succ, mul_assoc]
   obtain ⟨α, a1, a2⟩ := e₁ _ B ((e'.trans e).ge.trans ((hMono (Nat.succ_le_succ id)).trans lt.le))
   refine (H _ α (by rwa [e', e]) (by rwa [(hTSpec 0).1])).not_gt ?_
-  calc _ = K * l ^ ((2 * (c₀ * (b + 1)) + 1) * D.n ^ 2) * ((v + w) * w + 1) ^ W.expTwoPiIDeriv D ^ 2 := by rw [hK, ← hb, mul_pow, pow_mul]; ring
-    _ < l ^ K * l ^ ((2 * (c₀ * (b + 1)) + 1) * D.n ^ 2) * (l ^ m) ^ W.expTwoPiIDeriv D ^ 2 := Nat.mul_lt_mul_of_lt_of_le
+  calc _ = K * l ^ ((2 * (c₀ * (b + 1)) + 1) * D.n ^ 2) * ((v + w) * w + 1) ^ W.domainComplexDimension D ^ 2 := by rw [hK, ← hb, mul_pow, pow_mul]; ring
+    _ < l ^ K * l ^ ((2 * (c₀ * (b + 1)) + 1) * D.n ^ 2) * (l ^ m) ^ W.domainComplexDimension D ^ 2 := Nat.mul_lt_mul_of_lt_of_le
       (Nat.mul_lt_mul_of_pos_right (Nat.lt_pow_self hTwoLeL) (by positivity)) (Nat.pow_le_pow_left hLtPow.le _) (by positivity)
     _ ≤ _ := by rw [← pow_mul, ← pow_add, ← pow_add]; exact Nat.pow_le_pow_right integerLogHeight (Nat.le_add_right _ _)
 

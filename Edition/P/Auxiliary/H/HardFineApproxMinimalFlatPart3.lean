@@ -16,6 +16,6 @@ open Finset Filter Topology
 namespace AuxiliaryTheory
 
 theorem hardFineApprox.minimalFlatData_nonempty (h : hardFineApprox) : Nonempty MinimalFlatLiouvilleData :=
-  RealizableByFlat.minimalFlatData_nonempty h.violation_of_hardFineApprox.importedPlaneHeightTheorem
+  RealizableByFlat.minimalFlatData_nonempty h.violation_of_hardFineApprox.realizableByFlat
 
 end AuxiliaryTheory

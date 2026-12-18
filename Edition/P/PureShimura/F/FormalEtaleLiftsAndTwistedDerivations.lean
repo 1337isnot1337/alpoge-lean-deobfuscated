@@ -7,7 +7,7 @@ combinations, and proving étaleness cancels on the right.
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.EuclideanPlane
+namespace PureShimura2.FrobeniusChartsAndTransfer.EuclideanPlane
 open Ideal.Quotient
 open Ideal (span)
 
@@ -52,7 +52,7 @@ def IsDerivationAlong.hom {u : S →+* T} {D : S →+ T} (h : IsDerivationAlong 
   map_add' a b := by rw [map_add, map_add]; ring
   map_mul' a b := by rw [h, map_mul]; linear_combination -z a b
 
-theorem HasCompatibleGaloisLift.shiftDerivation {η : R →+* S} (h : HasCompatibleGaloisLift p η) (c : IsHausdorff (span {(p : T)}) T) {u : S →+* T} {D : S →+ T} (l : IsDerivationAlong u D)
+theorem HasCompatibleGaloisLift.derivation_eq_zero {η : R →+* S} (h : HasCompatibleGaloisLift p η) (c : IsHausdorff (span {(p : T)}) T) {u : S →+* T} {D : S →+ T} (l : IsDerivationAlong u D)
     (e : ∀ r, D (η r) = 0) (s : S) : D s = 0 := eq_zero_of_dvd_all_pow c fun n => by
   let Q := T ⧸ span {(p : T) ^ n}
   let q : T →+* DualNumber Q := (algebraMap Q (DualNumber Q)).comp (mk _)
@@ -117,7 +117,7 @@ theorem chain_of_normal (h : HasCompatibleGaloisLift p (eval₂Hom j t)) (hd : �
     D f = ∑ i, u (d i f) * D (t i) := by
   have l' : IsDerivationAlong u (D - weightedDerivationSum d u fun i => D (t i)) := fun a b => by
     simp only [AddMonoidHom.sub_apply, l a b, twistedDerivation_of_derivation_sum d u _ a b]; ring
-  refine sub_eq_zero.1 (h.shiftDerivation c l' (l'.map_eval_eq_zero (fun w => ?_) fun i => ?_) f)
+  refine sub_eq_zero.1 (h.derivation_eq_zero c l' (l'.map_eval_eq_zero (fun w => ?_) fun i => ?_) f)
   · show D (j w) - ∑ i, u (d i (j w)) * D (t i) = 0
     simp [hj, (hd _).1]
   · show D (t i) - ∑ l, u (d l (t i)) * D (t l) = 0
@@ -246,7 +246,7 @@ theorem exists_derivations_of_taylor (θ : S →+* MvPowerSeries (Fin m) S) (h1 
     rw [h3, map_add, e0, zero_add, ← coeff_zero_eq_constantCoeff_apply, coeff_pderiv, coeff_X]
     simp [Finsupp.single_left_inj]
 
-theorem compare_of_coordinate_dependence [IsNoetherianRing S] (h : HasCompatibleGaloisLift p (MvPolynomial.eval₂Hom j t)) {z : S →+* W} (hz : z.comp j = RingHom.id W)
+theorem exists_mul_mem_of_mem_ideal_map [IsNoetherianRing S] (h : HasCompatibleGaloisLift p (MvPolynomial.eval₂Hom j t)) {z : S →+* W} (hz : z.comp j = RingHom.id W)
     {θ : S →+* MvPowerSeries (Fin m) W} (h1 : θ.comp j = C) (h2 : constantCoeff.comp θ = z) (h3 : ∀ i, θ (t i) = C (z (t i)) + X i)
     (dec : ∀ f : MvPowerSeries (Fin m) W, ∃ g : Fin m → MvPowerSeries (Fin m) W, f = C (constantCoeff f) + ∑ i, X i * g i)
     (ev : ∀ (B : Type) [CommRing B] (I : Ideal B), IsAdicComplete I B → ∀ (j : W →+* B) (τ : Fin m → B), (∀ i, τ i ∈ I) →
@@ -279,4 +279,4 @@ theorem compare_of_coordinate_dependence [IsNoetherianRing S] (h : HasCompatible
   rw [sub_mul, one_mul]
   exact Ideal.Quotient.eq.1 e.symm
 end
-end PureShimura2.hCoordBounds.EuclideanPlane
+end PureShimura2.FrobeniusChartsAndTransfer.EuclideanPlane

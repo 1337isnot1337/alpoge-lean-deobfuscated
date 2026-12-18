@@ -10,17 +10,17 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 
 theorem analyticAt_block_projection (j : Bool) (v : Point3 (g + g)) : AnalyticAt ℂ (blockComponent3 j) v := by
   refine analyticAt_pi_iff.2 fun p => ?_
-  simp only [blockComponent3, projective_chart_result_of_embedding, sym, submatrix_apply, of_apply]
+  simp only [blockComponent3, upperTriangularCoords, sym, submatrix_apply, of_apply]
   split_ifs <;> exact (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ => ℂ) _).analyticAt v
 theorem isIntegralAnalytic_thetaRatio (H : AdaptedProfileScheme) (canonical_height_bound_proof : jacobianIdentity) (hM : 0 < M) (h4 : 4 ∣ M) {r : ℝ} {y : Fin n → ℂ} {β : ℂ → Point3 g} {c₀ : LayeredIndex g M}
-    (hβ : AnalyticOnNhd ℂ β upperHalf) (h : ∀ u ∈ upperHalf, sym (β u) ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (sym (β u)) c₀ ≠ 0 ∧
-      ∀ c, ratio_const_of_sq_eq M c₀ (sym (β u)) c ∈ integralClosureSubring (upperRay r y u)) {l : ℕ} (hl : 0 < l) (a : AuxVar2 g) :
+    (hβ : AnalyticOnNhd ℂ β upperHalf) (h : ∀ u ∈ upperHalf, sym (β u) ∈ siegelProof g ∧ thetaConstantAtLevel M (sym (β u)) c₀ ≠ 0 ∧
+      ∀ c, valueRatio M c₀ (sym (β u)) c ∈ integralClosureSubring (upperRay r y u)) {l : ℕ} (hl : 0 < l) (a : AuxVar2 g) :
     isAlgebraicAlongCurve r y fun u => modular_uniform_below_budget l c₀ (sym (β u)) a := by
   refine iff_analytic_mem_closure.2 ⟨fun u hu => ((canonical_height_bound_proof g _ _ (h u hu).1).comp (hβ u hu)).div ((canonical_height_bound_proof g _ _ (h u hu).1).comp (hβ u hu))
     (h u hu).2.1, fun u hu => ?_⟩
@@ -49,7 +49,7 @@ section
 variable {σ L : Type} [Field L] [CharZero L] {T : σ → L} {l : ℕ} {ζ : ℤ → L} {U : AuxVar2 g → L}
 theorem scheme_and_char_of_embedding (H : AdaptedProfileScheme) (hM : 0 < M) (hl : 0 < l) (j : L →+* ℂ) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g)
     (h1 : ∀ k, j (ζ k) = intToComplex (2 * l) k) (h2 : ∀ a, j (U a) = modular_uniform_below_budget l c₀ τ a) {x : LayeredIndex g M → L}
-    (h3 : ∀ c, j (x c) = ratio_const_of_sq_eq M c₀ τ c) : Scheme2 (2 * (l : ℤ)) ζ U ∧
+    (h3 : ∀ c, j (x c) = valueRatio M c₀ τ c) : Scheme2 (2 * (l : ℤ)) ζ U ∧
       ∀ (b : AuxVar2 g) (c : LayeredIndex g M), (∀ i, 4 * ((c i : ℕ) : ℤ) = M * b i) → U ((l : ℤ) • b) = x c :=
   ⟨ValuationGaloisDescent.scheme_of_injective_map j j.injective (by simp only [h1, h2]; exact thetaRatio_scheme H hl c₀ hτ),
     fun b c hc => j.injective (by rw [h2, h3, thetaRatio_scaled_eq hM hl hc])⟩

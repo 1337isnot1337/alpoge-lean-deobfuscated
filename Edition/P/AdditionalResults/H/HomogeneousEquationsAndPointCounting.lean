@@ -43,7 +43,7 @@ def IsCutOutByHomogeneousEquations (K : Set ℂ) (δ : ℕ) (V : Set A) : Prop :
   ∃ 𝒢 : Set (MvPolynomial κ ℂ), (∀ P ∈ 𝒢, CoordDual K δ P) ∧ V = {τ ∈ X | ∀ P ∈ 𝒢, eval (θ τ) P = 0}
 def HasExceptionalPointCountBound (sp : A → Set A) (KernelTestBounds : Set A → ℕ → Prop) (δ n C : ℕ) : Prop := ∀ V, IsCutOutByHomogeneousEquations X θ Set.univ δ V →
   ∀ (r T : ℕ) (S : Finset A), 1 ≤ T → (∀ p ∈ S, p ∈ V ∧ F.dim X (F.coordForm θ) (sp p) = r ∧ ∃ N ≤ T, KernelTestBounds (sp p) N) →
-  (∀ p ∈ S, ∀ q ∈ S, Orthogonal2 (θ p) (θ q) → p = q) → (∀ p ∈ S, ¬ F.IsOptimalAt X θ sp V p) → S.card ^ n ≤ C ^ n * T
+  (∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (θ p) (θ q) → p = q) → (∀ p ∈ S, ¬ F.IsOptimalAt X θ sp V p) → S.card ^ n ≤ C ^ n * T
 
 variable {X θ}
 theorem IsCutOutByHomogeneousEquations.closure_subset2 {K K' : Set ℂ} {δ : ℕ} {V : Set A} (h : IsCutOutByHomogeneousEquations X θ K δ V) (hK : K ⊆ K') :

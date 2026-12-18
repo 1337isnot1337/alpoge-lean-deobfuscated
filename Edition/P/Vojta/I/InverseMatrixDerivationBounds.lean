@@ -1,6 +1,10 @@
 /- Reading edition
-Uses a determinant formula for inverse matrix combinations of derivations to control their
-algebraic size under a change of basis.
+Proves monotonicity of boundedness, algebraic size, frame size, and admissibility in
+their size parameters. Via a determinant (Cramer) formula for inverse-matrix
+combinations of derivations, bounds the algebraic size of the transformed derivations.
+The main theorem constructs such a transformed family preserving the span, vanishing on
+the base field, linear independence, and commutativity, with bounded entries on the
+frame coordinates and a corresponding row-transformation matrix of nonzero determinant.
 -/
 
 module
@@ -16,16 +20,16 @@ namespace ArithmeticCore.V.Main7.Main9
 open StatementData Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7
 open ArithmeticCore.V.AbcCriteria.Main9.ProjectionCompatibleFamily
 
-private theorem bounded_mono55 {σ : Type} {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
+private theorem bounded_mono {σ : Type} {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
     Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
   obtain ⟨H, hH, hb, hz⟩ := hx
-  exact ⟨H, hH, bounded_mono55 h hb, hz⟩
+  exact ⟨H, hH, bounded_mono h hb, hz⟩
 
-private theorem size_mono19 (X : GaussianRayAgreement) {g g' : ℕ} (h : g ≤ g') (hX : X.Size2 g) : X.Size2 g' := by
+private theorem size_mono (X : GaussianRayAgreement) {g g' : ℕ} (h : g ≤ g') (hX : X.Size2 g) : X.Size2 g' := by
   have hX' : Sized2 g X.toDerivationFrame X.y X.c X.w := hX
   exact ⟨hX'.indep, hX'.base, hX'.top, hX'.card_le.trans h,
     ⟨fun j => alg_of_size_mono2 h (hX'.size.1 j), fun l => alg_of_size_mono2 h (hX'.size.2.1 l),
@@ -36,7 +40,7 @@ private theorem locally_realizable_mono (X : GaussianRayAgreement) {g g' e e' : 
   obtain ⟨hS, ⟨hT₁, hT₂⟩, ⟨hL₁, hL₂⟩, hG⟩ := hX
   have hJNonneg : (0 : ℝ) ≤ J := le_trans (Nat.cast_nonneg _) hL₁
   have hgg : (g : ℝ) * J ≤ g' * J := mul_le_mul_of_nonneg_right (by exact_mod_cast hg) hJNonneg
-  refine ⟨size_mono19 X hg hS, ⟨fun l => (hT₁ l).trans hgg, fun i => (hT₂ i).trans hgg⟩,
+  refine ⟨size_mono X hg hS, ⟨fun l => (hT₁ l).trans hgg, fun i => (hT₂ i).trans hgg⟩,
     ⟨le_trans (by exact_mod_cast he) hL₁, fun k => ?_⟩, fun f hf => hG f (alg_of_size_mono2 he hf)⟩
   rcases le_or_gt 0 (ht (X.z.val (X.c k))) with h0 | h0
   · exact le_trans (mul_le_mul_of_nonneg_right (by exact_mod_cast he) h0) (hL₂ k)
@@ -155,11 +159,11 @@ theorem bounded_basis_change_of_expansion : CommutingFrameStep := by
       hSizeMem _ (alg_of_size_mono2 (hControl.trans (hGrowth.le_growth_iterate 6 e)) (hASize c d))
     have hDetSize : AlgOfSize2 (G g) X.y A.det :=
       (hS.2.1 E g (Fin r)).2 A (by simpa using hr) hASize
-    have hXRange : X.Admissible4 (G g) (G (G g)) J :=
+    have hXAdmissible : X.Admissible4 (G g) (G (G g)) J :=
       locally_realizable_mono X (hGrowth.lowerTail g).le (hL.le (x := G (G g)) (i := 2) (b := e)
         (hGrowth.iterate_growth_le_tower (i := 2) (j := 2) le_rfl hControl) (by norm_num)) hR
-    have hDetValNe : X.z.val A.det ≠ 0 := ((hV X (G g) J).2 hXRange A.det hDetSize).1 hA.ne_zero
-    have hXe : X.Size2 e := size_mono19 X hControl hXs
+    have hDetValNe : X.z.val A.det ≠ 0 := ((hV X (G g) J).2 hXAdmissible A.det hDetSize).1 hA.ne_zero
+    have hXe : X.Size2 e := size_mono X hControl hXs
     have hvGood : X.IndependentVerticalDerivations e v := ⟨hκ, hli, fun a i => alg_of_size_mono2 hControl (hEntrySize a i)⟩
     have hq : ∀ x ∈ Φ, ∀ b, v' b x / x ∈ X.z.A := by
       intro x hx b

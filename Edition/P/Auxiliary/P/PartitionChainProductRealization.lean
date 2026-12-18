@@ -22,7 +22,7 @@ structure ChainRealization (c : PartitionChain I) (j : ℕ) (n : Fin c.q → ℕ
   log : ∀ i, Real.log (n i) = logClassWordCount (c.Y i.castSucc) I j - logClassWordCount (c.Y i.succ) I j
   component2 : ∀ m ω ω', ω.component2 (c.Y m) = ω'.component2 (c.Y m) ↔ ∀ i : Fin c.q, m ≤ i.castSucc → e ω i = e ω' i
 
-theorem normalized_log_image_tendsto_entropy (I : Finset BinaryIndex) (Y : CoordIndex BinaryIndex) :
+theorem normalized_log_image_tendsto_entropy (I : Finset BinaryIndex) (Y : ConfigPartition BinaryIndex) :
     Tendsto (fun j => logClassWordCount Y I j / 2 ^ j) atTop (𝓝 (partitionEntropy I Y)) := by
   obtain ⟨C, hC⟩ := log_count_entropy_error_bound I
   have h1 := tendsto_pow_const_div_const_pow_of_one_lt 1 (r := (2 : ℝ)) one_lt_two
@@ -88,7 +88,7 @@ theorem log_image_eq_tail_sum (m : Fin (c.q + 1)) :
     · simp
     · simp [not_le.2 h, not_lt.2 h.le, h.ne]
 
-theorem path_cost_eq_weighted_log_sum (h : c.FrobeniusData x ξ) : scaledPathLogCount x I j = dyadicScale j / 2 * ∑ i, ξ i * Real.log (n i) := by
+theorem path_cost_eq_weighted_log_sum (h : c.HasLevelThresholds x ξ) : scaledPathLogCount x I j = dyadicScale j / 2 * ∑ i, ξ i * Real.log (n i) := by
   have key : ∀ t ∈ Set.Ioi (0 : ℝ),
       logClassWordCount (x t) I j = ∑ i, (Set.Iic (ξ i)).indicator (fun _ => Real.log (n i)) t := by
     intro t ht
@@ -105,7 +105,7 @@ theorem path_cost_eq_weighted_log_sum (h : c.FrobeniusData x ξ) : scaledPathLog
       Measure.restrict_restrict measurableSet_Iic, Set.Iic_inter_Ioi]
     exact integrableOn_const measure_Ioc_lt_top.ne
 
-theorem coordinate_model_maps_to_path (h : c.FrobeniusData x ξ) (hx : x.IsAdapted2) : ((productConfig n j ξ).comap2 R.e).Reaches (canonicalConfig I j x) := by
+theorem coordinate_model_maps_to_path (h : c.HasLevelThresholds x ξ) (hx : x.IsFinitelyAdapted) : ((productConfig n j ξ).comap2 R.e).Reaches (canonicalConfig I j x) := by
   have key : ∀ i, ξ i = 0 ∨ ξ i ∈ minimalBreakpoints x := fun i =>
     (h.nonneg i).eq_or_lt.imp Eq.symm (h.positive_threshold_mem_breakpoints (breakpoints_valid_of_adapted hx))
   refine ((coordinate_model_deterministic n j ξ).comap2 R.e).commutant_bound_of_pow_sub (breakpointConfig_isDeterministic I j x (minimalBreakpoints x)) ?_ ?_ ?_
@@ -126,7 +126,7 @@ theorem coordinate_model_maps_to_path (h : c.FrobeniusData x ξ) (hx : x.IsAdapt
         rw [← hm']
         exact e
 
-theorem path_le_coordinate_model (h : c.FrobeniusData x ξ) : (canonicalConfig I j x).IsAttachRefinement ((productConfig n j ξ).comap2 R.e) := by
+theorem path_le_coordinate_model (h : c.HasLevelThresholds x ξ) : (canonicalConfig I j x).IsAttachRefinement ((productConfig n j ξ).comap2 R.e) := by
   classical
   have hb := breakpoints_subset h.positive_thresholds_are_breakpoints
   let M : minimalBreakpoints x × Fin c.q → Type := fun p => Option (Fin (n p.2))
@@ -164,7 +164,7 @@ theorem path_le_coordinate_model (h : c.FrobeniusData x ξ) : (canonicalConfig I
       · show (if hi : i = i then some (hi ▸ R.e ω i) else none) = some (R.e ω i)
         simp
 
-theorem eq_of_pairing_components_eq (h : c.FrobeniusData x ξ) (hx : x.IsAdapted2) : MutuallyComparable (canonicalConfig I j x) ((productConfig n j ξ).comap2 R.e) := by
+theorem eq_of_pairing_components_eq (h : c.HasLevelThresholds x ξ) (hx : x.IsFinitelyAdapted) : MutuallyComparable (canonicalConfig I j x) ((productConfig n j ξ).comap2 R.e) := by
   exact ⟨R.path_le_coordinate_model h, (R.coordinate_model_maps_to_path h hx).toAttachRefinement⟩
 
 end ChainRealization
@@ -241,7 +241,7 @@ end glue
 theorem ChainRealization.exists_product_comparison_bridge {I' : Finset BinaryIndex} {c : PartitionChain I} {c' : PartitionChain I'} {n : Fin c.q → ℕ}
     {n' : Fin c'.q → ℕ}
     (R : ChainRealization c j n) (R' : ChainRealization c' j n') {x x' : PartitionPath BinaryIndex} {ξ : Fin c.q → ℝ} {compositeMap : Fin c'.q → ℝ}
-    (h : c.FrobeniusData x ξ) (h' : c'.FrobeniusData x' compositeMap) (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) :
+    (h : c.HasLevelThresholds x ξ) (h' : c'.HasLevelThresholds x' compositeMap) (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) :
     ∃ e, MutuallyComparable ((canonicalConfig I j x).mul (canonicalConfig I' j x')) e ∧
       MutuallyComparable e ((productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ compositeMap)).comap2
         ((R.e.prodCongr R'.e).trans (appendCoordinatesEquiv n n'))) := by

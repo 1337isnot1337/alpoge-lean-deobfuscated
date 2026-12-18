@@ -98,8 +98,8 @@ structure DominatesLogIterates (D : Datum2) (C : D.ThetaFamilyData) extends Tagg
   N₀ : ℕ
   K₁ : IntermediateField ℚ ℂ
   𝒢 : Set (normProduct.GlobalChartModel C s K₁ N₀)
-  𝔱 : ShiftedBaseIndex D.n
-  hundred_le_lam : normProduct.ContainsSpecialLinear2 D D.y₀ 𝔱
+  𝔱 : RationalSubspace D.n
+  hundred_le_lam : normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱
   local_spec_transfer : r.Prime ∧ 0 < N₀ ∧ 3 * r ∣ N₀ ∧ normProduct.FiniteIntegralCover C s 𝒢
   l₀ : ℕ
   H₀ : WeightedLieData D.n l₀
@@ -117,7 +117,7 @@ structure Environment (D : Datum2) (C : D.ThetaFamilyData) (p : ℕ) [Fact p.Pri
   cm : ∀ y ∈ D.X, D.sd y = 0 → normProduct.inSomeLocalChart w C y
   hPowLe45 : ¬ r ∣ 3
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] (e : Environment D C p)
-abbrev hFLe3 := Matrix (Fin e.s.N) (Fin D.n) ℂ
+abbrev EnvironmentMatrix := Matrix (Fin e.s.N) (Fin D.n) ℂ
 def Environment.selectCoordinateBlock {M : ℕ} (a : normProduct.GaussianRayAgreement e.w C e.s M) (φ : a.R →+* a.R) : LocalAlgebraicChart e.s.N e.s.m a.R := ⟨a.t, a.d, a.A, φ, e.Φ a φ⟩
 def auxWidth {n : ℕ} (p : ℕ) (α : SquareMatrix n ℚ) : SquareMatrix n (HasBoundedProjectiveCoords p) := α.map fun x _ => (x : ℚ_[_])
 def congruentModAwayFromP {n : ℕ} (M : ℕ) (a b : SquareMatrix n (HasBoundedProjectiveCoords p)) : Prop := ∀ i j q, ‖(a - b) i j q‖ ≤ ‖(M : ℚ_[q.1.1])‖
@@ -128,16 +128,16 @@ def LinearGroup : Set (SquareMatrix D.n (HasBoundedProjectiveCoords p)) := {a | 
 variable (D p) in
 def levelCongruenceSet (M : ℕ) : Set (SquareMatrix D.n (HasBoundedProjectiveCoords p)) := {k | k ∈ LinearGroup D p ∧ congruentModAwayFromP M k 1 ∧ congruentModAwayFromP 1 k⁻¹ 0}
 def Environment.hImageMem4 : Set (SquareMatrix D.n (HasBoundedProjectiveCoords p)) := {a | ∃ d α, ∃ k ∈ levelCongruenceSet D p 3, normProduct.IsBoundedIsogeny D D d α ∧ a = auxWidth p α * k ∧
-  ∀ c ∈ e.𝒜 3, ∀ x y E, c.On2 x y E → ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * normProduct.criterion_of_coordinate_denominators α = g * E}
+  ∀ c ∈ e.𝒜 3, ∀ x y E, c.On2 x y E → ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * normProduct.ratMatrixToComplex α = g * E}
 structure CoordinateFamily where
   y : Vec2 D.n ℝ
   a : SquareMatrix D.n (HasBoundedProjectiveCoords p)
-  E : hFLe3 e
+  E : EnvironmentMatrix e
 variable {e}
 def CoordinateFamily.withinBounds (P : CoordinateFamily e) : Prop := normProduct.inSomeLocalChart e.w C P.y ∧ P.a ∈ LinearGroup D p
-def CoordinateFamily.height_properties_of_number_field_eq (P : CoordinateFamily e) (η : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : CoordinateFamily e := ⟨P.y, P.a * η, P.E⟩
+def CoordinateFamily.rightMulA (P : CoordinateFamily e) (η : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : CoordinateFamily e := ⟨P.y, P.a * η, P.E⟩
 def CoordinateFamily.survives (g : SquareMatrix e.s.N e.K) (P : CoordinateFamily e) : CoordinateFamily e := ⟨P.y, P.a, g.map e.K.subtype * P.E⟩
-def SingleStepContraction (d : ℕ) (P Q : CoordinateFamily e) : Prop := ∃ α, normProduct.IsBoundedIsogeny D D d α ∧ Q.y = normProduct.translateWitt α P.y ∧ Q.a = auxWidth p α * P.a ∧ Q.E * normProduct.criterion_of_coordinate_denominators α = P.E
+def SingleStepContraction (d : ℕ) (P Q : CoordinateFamily e) : Prop := ∃ α, normProduct.IsBoundedIsogeny D D d α ∧ Q.y = normProduct.translateWitt α P.y ∧ Q.a = auxWidth p α * P.a ∧ Q.E * normProduct.ratMatrixToComplex α = P.E
 def Eq (P Q : CoordinateFamily e) : Prop := ∃ d, d.Coprime p ∧ SingleStepContraction d P Q
 def FieldInequalityAt (P : CoordinateFamily e) (c : normProduct.GaussianRayAgreement e.w C e.s 3) (x : c.R →+* e.w.V) (h : SquareMatrix e.s.N ℂ) : Prop := c ∈ e.𝒜 3 ∧ P.withinBounds ∧
   ∃ Q, Eq P Q ∧ Q.a ∈ levelCongruenceSet D p 3 ∧ ∃ E₀, c.On2 x Q.y E₀ ∧ Q.E = h * E₀
@@ -169,7 +169,7 @@ structure TransitionSystem (c : ℕ) (Y : ℕ → CoordinateFamily e → SquareM
   ex : ∀ N P h b h', CombinedMaskIndex P h b → e.modularRelationBound ⊤ e.μ b h' → e.SizeAtMost2 N (h⁻¹ * h') → ∃ Q, Y N P h' Q
   mk' : ∀ N P h b h' Q, CombinedMaskIndex P h b → Y N P h' Q → ∃ h'', CombinedMaskIndex Q h'' b ∧ e.sameIntegralCoset (e.iteratedTwist b N h') h''
   uniq : ∀ N P P' h' h'' Q Q', Y N P h' Q → Y N P' h'' Q' → FormAlgebra P P' → e.sameIntegralCoset h' h'' → FormAlgebra Q Q'
-  hk : ∀ N P h' Q, ∀ η ∈ e.hImageMem4, Y N P h' Q → Y N (P.height_properties_of_number_field_eq η) h' (Q.height_properties_of_number_field_eq η)
+  hk : ∀ N P h' Q, ∀ η ∈ e.hImageMem4, Y N P h' Q → Y N (P.rightMulA η) h' (Q.rightMulA η)
   fr : ∀ N P h' Q, ∀ g ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤, Y N P h' Q → Y N (P.survives g) (g * h') (Q.survives g)
   powAct : ∀ N P h' Q P' Q', Y N P h' Q → HasBoundedDuplicationModel e.v.σ P P' → HasBoundedDuplicationModel e.v.σ Q Q' → Y N P' (h'.map e.σ) Q'
   main_of_components5 : ∀ N P h b h' Q Λ (Δ : IsUniformizerLike Λ P) (Δ' : IsUniformizerLike Λ Q), CombinedMaskIndex P h b → Y N P h' Q → e.modularRelationBound Λ e.μ b Δ.h → e.modularRelationBound Λ e.μ b h' →

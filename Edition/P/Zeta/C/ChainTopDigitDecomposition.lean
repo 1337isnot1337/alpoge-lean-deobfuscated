@@ -115,7 +115,7 @@ theorem nondegenerate_replace_high_digits (hπ : ∀ k, G.π k = ((G.q₀ : ℕ)
       obtain ⟨hIdentityFstEq, hIdentitySndEq⟩ := Prod.mk.inj hSndEq3
       simp only at hFactorFstEq hFactorSndEq hIdentityFstEq hIdentitySndEq
       simp only [pair2, hFactorFstEq, hFactorSndEq, hIdentityFstEq, hIdentitySndEq])
-  let cF : (∀ k : Fin G.n, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) → ResidueVector D M' :=
+  let cF : (∀ k : Fin G.n, ResidueVector D (G.stepModulus k)) → ResidueVector D M' :=
     fun x d => ((TopDigits.weightedDigitSum G x d / (G.q₀ : ℕ) ^ G.n : ℕ) : ZMod M')
   have hShiftedPairIndep := Indep.shearMatrix hPairNondegenerate hXIndepQueryPair.symm fun x => Equiv.addRight (cF x, cF x)
   have hXMapNondegenerate : Uniform2 (fun ω => TopDigits.digitSumAndTailHom G (fun k : Fin G.n => G.X k ω)) :=
@@ -123,9 +123,9 @@ theorem nondegenerate_replace_high_digits (hπ : ∀ k, G.π k = ((G.q₀ : ℕ)
   have hind := hShiftedPairIndep.2.symm.mono (Y := fun ω => TopDigits.digitSumAndTailHom G (fun k : Fin G.n => G.X k ω))
     (fun ω ω' e => congrArg (TopDigits.digitSumAndTailHom G) e) (Locality.factors_through_self _)
   have hP := nondegenerate_pair_iff.mpr ⟨hXMapNondegenerate, hShiftedPairIndep.1, hind⟩
-  let copyData : (ResidueVector D ((G.q₀ : ℕ) ^ G.n) × (∀ k : {k : Fin G.n // 1 ≤ k.1}, ResidueVector D (G.modulus_eq_step_mul_succ2 k.1))) ×
+  let copyData : (ResidueVector D ((G.q₀ : ℕ) ^ G.n) × (∀ k : {k : Fin G.n // 1 ≤ k.1}, ResidueVector D (G.stepModulus k.1))) ×
       (ResidueVector D M' × ResidueVector D M') ≃ ResidueVector D ((G.q₀ : ℕ) ^ G.n) × ResidueVector D M' × ResidueVector D M' ×
-        (∀ k : {k : Fin G.n // 1 ≤ k.1}, ResidueVector D (G.modulus_eq_step_mul_succ2 k.1)) :=
+        (∀ k : {k : Fin G.n // 1 ≤ k.1}, ResidueVector D (G.stepModulus k.1)) :=
     { toFun := fun q => (q.1.1, q.2.1, q.2.2, q.1.2)
       invFun := fun q => ((q.1, q.2.2.2), (q.2.1, q.2.2.1))
       left_inv := fun _ => rfl

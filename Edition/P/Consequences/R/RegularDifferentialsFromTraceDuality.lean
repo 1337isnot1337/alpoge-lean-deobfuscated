@@ -1,6 +1,6 @@
 /- Reading edition
-Uses trace duality on both parameter charts to bound polynomial trace coordinates and
-establish a basis of regular differentials.
+Use trace duality on the two charts to prove independence of the candidate differentials and show that their span
+contains all regular differentials. Their number bounds the genus, with equality when the candidates are regular.
 -/
 
 module
@@ -98,8 +98,8 @@ theorem scaled_basis_isIntegral_inv (𝓑 : IntegralBasisData k K) (l : Fin (�
 
 theorem natDegree_add_two_le_of_inv_chart {t : K} (ht : Transcendental k t) {p q : k[X]} {d : ℕ}
     (h : aeval t⁻¹ q = t ^ 2 / t ^ d * aeval t p) (hp : p ≠ 0) : p.natDegree + 2 ≤ d := by
-  have hScalarCondition : t ≠ 0 := ht.ne_zero
-  let _ : Invertible t := invertibleOfNonzero hScalarCondition
+  have htNeZero : t ≠ 0 := ht.ne_zero
+  let _ : Invertible t := invertibleOfNonzero htNeZero
   set N := q.natDegree
   have hle : (reflect N q).natDegree ≤ N := le_of_le_of_eq natDegree_reflect_le (max_self _)
   have h1 : aeval t (reflect N q) = aeval t⁻¹ q * t ^ N := by
@@ -182,9 +182,9 @@ theorem regular_coeff_mem_span [CharZero k] (hD : TraceDualCriterion) (𝓑 : In
     s ∈ Submodule.span k (Set.range 𝓑.s) := by
   rw [← sum_trace_smul_dual_eq 𝓑 s]
   refine Submodule.sum_mem _ fun l _ => ?_
-  obtain ⟨p, hp, hReprEq⟩ := exists_trace_polynomial_degree_bound hD 𝓑 hs l
+  obtain ⟨p, hp, hpDegreeBound⟩ := exists_trace_polynomial_degree_bound hD 𝓑 hs l
   rw [Algebra.smul_def, IntermediateField.algebraMap_apply, hp]
-  rcases hReprEq with rfl | hReprEq
+  rcases hpDegreeBound with rfl | hpDegreeBound
   · simp
   rw [aeval_eq_sum_range, Finset.sum_mul]
   refine Submodule.sum_mem _ fun i hi => ?_
@@ -232,8 +232,8 @@ theorem bijective_smul_d_parameter [CharZero k] (𝓑 : IntegralBasisData k K) :
   refine ⟨fun s s' h => ?_, fun w => ?_⟩
   · have := congrArg 𝓑.D.liftKaehlerDifferential h
     simpa [Derivation.liftKaehlerDifferential_comp_D, 𝓑.hTrans4] using this
-  · obtain ⟨b, hb⟩ := ArithmeticCore.hData34.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct
-      (ArithmeticCore.hData34.RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 𝓑.t 𝓑.transcendental hfin) 𝓑.t 𝓑.transcendental
+  · obtain ⟨b, hb⟩ := ArithmeticCore.HankelDeterminantsAndCurves.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct
+      (ArithmeticCore.HankelDeterminantsAndCurves.RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 𝓑.t 𝓑.transcendental hfin) 𝓑.t 𝓑.transcendental
     refine ⟨b.repr w (), ?_⟩
     simp only
     rw [← hb]
@@ -253,7 +253,7 @@ theorem differential_basis_of_trace_duality : TraceToDifferentialBasis := by
     exact ⟨s, regular_coeff_mem_span hD 𝓑 hw, rfl⟩
   have : FiniteDimensional k (Submodule.span k (Set.range 𝓑.s)) :=
     FiniteDimensional.span_of_finite k (Set.finite_range _)
-  refine ⟨differential_coeffs_linearIndependent 𝓑, fun s hs => regular_coeff_mem_span hD 𝓑 hs, ?_, fun element => ?_, hbij⟩
+  refine ⟨differential_coeffs_linearIndependent 𝓑, fun s hs => regular_coeff_mem_span hD 𝓑 hs, ?_, fun hRegMem => ?_, hbij⟩
   · calc genus2 k K = finrank k (regularDifferentials k K) := rfl
       _ ≤ finrank k ((Submodule.span k (Set.range 𝓑.s)).map φ) := Submodule.finrank_mono hle
       _ ≤ finrank k (Submodule.span k (Set.range 𝓑.s)) := Submodule.finrank_map_le φ _
@@ -262,7 +262,7 @@ theorem differential_basis_of_trace_duality : TraceToDifferentialBasis := by
       refine le_antisymm hle ?_
       rw [Submodule.map_span, Submodule.span_le]
       rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
-      exact element a
+      exact hRegMem a
     rw [genus2, heq, ← (Submodule.equivMapOfInjective φ hbij.1 _).finrank_eq,
       finrank_span_eq_card (differential_coeffs_linearIndependent 𝓑)]
 end ArithmeticResults.Curves2

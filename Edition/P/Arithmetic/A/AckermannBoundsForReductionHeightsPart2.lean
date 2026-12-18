@@ -65,7 +65,7 @@ theorem jump_iterate_le_ack {G : ℕ → ℕ} {m : ℕ} (hm : 4 ≤ m) (hG : ∀
   | zero => exact hG b
   | succ i ih => rw [Function.iterate_succ_apply']; exact amplify_growth_le_ack_succ_iterate (m := m + i) (by omega) ih b
 
-theorem height_bound_ack_twenty_three (S : VectorFiltrationSystem.AuxiliaryParameterEstimates) {M₃ : ℕ → ℕ → ℕ}
+theorem height_bound_ack_twenty_three (S : VectorFiltrationSystem.ThetaHeightReductionSteps) {M₃ : ℕ → ℕ → ℕ}
     (hA : SeparationWithHeights M₃) : thetaHeightDiscriminantBound2 (reductionDepthIndex M₃) fun g n M d => ack 23 (g + n + M + d + 5) := fun g n => by
   have h := height_bound_of_nine_jumps rational_pair_above_ack_thirteen S hA g n
   refine ⟨h.1, fun M hM hd τ hτ L _ _ i y hy => (h.2 M hM hd τ hτ L i y hy).trans (add_le_add le_rfl (Nat.cast_le.2 ?_))⟩
@@ -81,7 +81,7 @@ theorem reduction_depth_le_iterate {H : ℕ → ℕ} (h : Good H) {M₃ : ℕ �
   have hg : max g 2 ≤ H^[2] (g + n) := max_le (h.up (i := 0) (Nat.le_add_right g n) (by omega))
     (le_iterate_of_le_thousand h (by omega) le_rfl)
   have hn : n ≤ H^[0] (g + n) := Nat.le_add_left n g
-  unfold reductionDepthIndex VectorFiltrationSystem.depthIndex auxDegree2 exponent_le_vanishing_bound
+  unfold reductionDepthIndex VectorFiltrationSystem.depthIndex auxDegree2 goodConditionParameter
   generalize max g 2 = k at hg
   repeat' with_reducible first
     | (intro; beta_reduce) | exact h.up ‹_› (by omega) | exact le_iterate_of_le_thousand h (by decide) (by omega) | apply m

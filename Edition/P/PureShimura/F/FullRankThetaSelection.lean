@@ -24,7 +24,7 @@ theorem representativeOrZero {κ : Type} [Fintype κ] {m : ℕ} (A : κ → Fin 
   exact ⟨a ∘ e, ((isUnit_iff_isUnit_det _).1 ((linearIndependent_rows_iff_isUnit (A := of fun i => A (a (e i)))).1
     (li.comp e e.injective))).ne_zero⟩
 
-theorem degree_block_top {N : ℕ} : degreeBlock (⊤ : ShiftedBaseIndex N) = ⊤ := eq_top_iff.2 fun v _ => pi_eq_sum_univ' v ▸ sum_mem fun i _ =>
+theorem degree_block_top {N : ℕ} : degreeBlock (⊤ : RationalSubspace N) = ⊤ := eq_top_iff.2 fun v _ => pi_eq_sum_univ' v ▸ sum_mem fun i _ =>
   Submodule.smul_mem _ _ (Submodule.subset_span ⟨Pi.single i 1, trivial, funext fun j => by
     simp [permutationTags, countable_algebraicClosure_rat, Pi.single_apply, apply_ite (Rat.cast : ℚ → ℂ)]⟩)
 

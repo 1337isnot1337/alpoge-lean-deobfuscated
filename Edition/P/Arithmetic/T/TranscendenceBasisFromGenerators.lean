@@ -25,8 +25,8 @@ theorem exists_transcendence_basis_subfamily (P : Pair) {ι : Type} [Finite ι] 
   have hT : IsTranscendenceBasis ℚ (((↑) : t → P.K) ∘ e) := ht.comp_equiv e
   obtain ⟨b⟩ := ArithmeticCore.AmpleCotangent2.ForGenericSequence.nonempty_derivation_basis_of_trans_basis hT
   have hc : Nat.card t = P.n := by
-    have := Module.Finite.of_basis P.shiftDerivation
-    have h := (Module.finrank_eq_card_basis b).symm.trans (Module.finrank_eq_card_basis P.shiftDerivation)
+    have := Module.Finite.of_basis P.basisOfQDerivations
+    have h := (Module.finrank_eq_card_basis b).symm.trans (Module.finrank_eq_card_basis P.basisOfQDerivations)
     rwa [Fintype.card_fin, Fintype.card_fin] at h
   choose S hS using fun j : Fin (Nat.card t) => htSub (e j).2
   refine ⟨S ∘ finCongr hc.symm, ?_⟩

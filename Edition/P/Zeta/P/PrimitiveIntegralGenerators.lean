@@ -1,7 +1,12 @@
 /- Reading edition
-Proves the existence of a primitive integral generator whose Galois conjugates are
-pairwise distinct and avoid 1, 2 and 3, using that automorphisms are determined by a
-primitive element.
+Proves three facts for a Galois extension `L` of `ℚ`. Some integral element
+generates `L` over `ℚ`. Two automorphisms agreeing on a primitive element are
+equal. An integral generator avoiding the integers `1`, `2`, and `3` has
+pairwise distinct conjugates, and no conjugate equals one of those integers.
+The final theorem combines these facts to give such a generator.
+Names left unchanged: `exists_restricted_action` defines no restricted action,
+and `hWitness` binds the avoidance hypothesis in one proof and the bound
+`v ≤ 3` in another.
 -/
 
 module
@@ -23,7 +28,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 namespace PrimitiveIntegers
 
-theorem exists_integral_primitive_element3 : ∃ θ : 𝓞 L, IntermediateField.adjoin ℚ {((θ : 𝓞 L) : L)} = ⊤ := by
+theorem exists_integral_primitive_element : ∃ θ : 𝓞 L, IntermediateField.adjoin ℚ {((θ : 𝓞 L) : L)} = ⊤ := by
   obtain ⟨α, hα⟩ := Field.exists_primitive_element ℚ L
   obtain ⟨m, hm⟩ := IsIntegral.exists_multiple_integral_of_isLocalization (nonZeroDivisors ℤ) α
     (Algebra.IsIntegral.isIntegral (R := ℚ) α)
@@ -68,7 +73,7 @@ end PrimitiveIntegers
 theorem exists_restricted_action : ∃ ϖ : 𝓞 L, IntermediateField.adjoin ℚ {((ϖ : 𝓞 L) : L)} = ⊤ ∧
     (∀ τ τ' : L ≃ₐ[ℚ] L, τ ≠ τ' → τ • ϖ ≠ τ' • ϖ) ∧
     ∀ (τ : L ≃ₐ[ℚ] L) (v : ℤ), 1 ≤ v → v ≤ 3 → τ • ϖ ≠ (v : 𝓞 L) := by
-  obtain ⟨θ, hθ⟩ := PrimitiveIntegers.exists_integral_primitive_element3 (L := L)
+  obtain ⟨θ, hθ⟩ := PrimitiveIntegers.exists_integral_primitive_element (L := L)
   by_cases h : ∃ v : ℤ, 1 ≤ v ∧ v ≤ 3 ∧ θ = (v : 𝓞 L)
   · obtain ⟨v₀, h1, h3, rfl⟩ := h
     have hc : (((v₀ + 3 : ℤ) : 𝓞 L) : L) = (((v₀ : ℤ) : 𝓞 L) : L) + algebraMap ℚ L 3 := by

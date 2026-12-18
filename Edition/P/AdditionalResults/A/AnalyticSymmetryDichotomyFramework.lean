@@ -59,7 +59,7 @@ variable {N s κ : ℕ}
 def Box.μ (X : Box N s κ) : Measure (E N) := (X.X.T X.V id X.V)⁻¹ • X.X.T X.V id
 def VanishesToOrderAbove {k : ℕ} (b : ℕ) (h : E k → ℂ) (t : E k) : Prop := h =O[𝓝 t] fun u => ‖u - t‖ ^ (b + 1)
 abbrev BoundedMultiIndex2 (N b : ℕ) := Fin N → Fin (b + 1)
-def right_base_of_compatible_forms {b : ℕ} (c : BoundedMultiIndex2 N b → ℂ) (z : E N) : ℂ := ∑ m, c m * ∏ i, z i ^ (m i : ℕ)
+def evalBoundedPolynomial {b : ℕ} (c : BoundedMultiIndex2 N b → ℂ) (z : E N) : ℂ := ∑ m, c m * ∏ i, z i ^ (m i : ℕ)
 def HasRankAndSlicingProperties (X : Box N s κ) (r' j : ℕ) (O : Set (E (r' + j))) (ψ : E (r' + j) → E N) : Prop :=
   (∀ᵐ t ∂X.X.T O ψ, j ≤ Module.finrank ℂ (LinearMap.range (fderiv ℂ (X.q ∘ ψ) t).toLinearMap)) ∧
   (∃ L : Submodule ℂ (E κ), Module.finrank ℂ L + s ≤ κ + j ∧ ∀ t ∈ O, ∀ t' ∈ O, X.l (X.q (ψ t)) - X.l (X.q (ψ t')) ∈ L) ∧
@@ -82,13 +82,13 @@ structure MeasuredDynamicalSystem (X : Box N s κ) (r : ℕ) (admissible5 : (E r
   J : ∀ b, Y → Submodule ℂ (BoundedMultiIndex2 N b → ℂ)
   measurable3 : (∀ i, MeasurableSet {y | a y = i}) ∧ Measurable x ∧ ∀ b c, Measurable fun y => infDist c (J b y : Set (BoundedMultiIndex2 N b → ℂ))
   law : P.map x = X.μ
-  step : ∀ᵐ y ∂P, x y = X.β (a y) (x (T y)) ∧ ∀ b c c', VanishesToOrderAbove b (right_base_of_compatible_forms c ∘ X.β (a y) - right_base_of_compatible_forms c') (x (T y)) → (c ∈ J b y ↔ c' ∈ J b (T y))
+  step : ∀ᵐ y ∂P, x y = X.β (a y) (x (T y)) ∧ ∀ b c c', VanishesToOrderAbove b (evalBoundedPolynomial c ∘ X.β (a y) - evalBoundedPolynomial c') (x (T y)) → (c ∈ J b y ↔ c' ∈ J b (T y))
   approx8 : ∀ η > (0 : ENNReal), ∃ (ν : Measure ℝ) (ψ : ℝ → E r → E N) (π : ℝ × E r → Y) (K : ProbabilityTheory.Kernel ℝ (E r)),
     IsFiniteMeasure ν ∧ ProbabilityTheory.IsFiniteKernel K ∧ Measurable (Function.uncurry ψ) ∧ Measurable π ∧
     (ν.compProd K).map π ≤ P ∧ 1 ≤ ν.compProd K univ + η ∧
     ∀ g, admissible5 (ψ g) ∧ IsInjectiveAnalyticImmersion (B r) (ψ g) ∧ MapsTo (ψ g) (B r) (B N) ∧
       (∃ O ⊆ B r, IsOpen O ∧ MapsTo (ψ g) O X.V ∧ K g = X.X.T O (ψ g)) ∧ ∀ᵐ t ∂K g,
-      x (π (g, t)) = ψ g t ∧ (∀ b c, c ∈ J b (π (g, t)) ↔ VanishesToOrderAbove b (right_base_of_compatible_forms c ∘ ψ g) t) ∧
+      x (π (g, t)) = ψ g t ∧ (∀ b c, c ∈ J b (π (g, t)) ↔ VanishesToOrderAbove b (evalBoundedPolynomial c ∘ ψ g) t) ∧
       ∀ᵐ t' ∂K g, ∀ k, a (T.symm^[k + 1] (π (g, t))) = a (T.symm^[k + 1] (π (g, t')))
 
 end Bound2
@@ -142,8 +142,8 @@ def GridBoundary {X : Box N s κ} {r : ℕ} {admissible5} (S : MeasuredDynamical
     S.P {y | S.a (S.T.symm y) = i ∧ (S.x y, fun k => infDist (c k).2 (S.J (c k).1 y : Set _)) ∈ D} =
       X.p {i} * S.P {y | (S.x y, fun k => infDist (c k).2 (S.J (c k).1 y : Set _)) ∈ D}) ∧
   ∃ (z : E N → E N) (D k : ℕ), r + k = N ∧ IsInjectiveAnalyticImmersion (B N) z ∧ ∀ᵐ y ∂S.P, ∃ (c : Fin k → BoundedMultiIndex2 N D → ℂ) (ψ : E r → E N),
-    Function.Surjective (fderiv ℂ (fun u i => right_base_of_compatible_forms (c i) (z u)) (S.x y)) ∧ AnalyticAt ℂ ψ 0 ∧ ψ 0 = S.x y ∧ Function.Injective (fderiv ℂ ψ 0) ∧
-    (∀ᶠ t in 𝓝 0, ∀ i, right_base_of_compatible_forms (c i) (z (ψ t)) = 0) ∧ ∀ b c', c' ∈ S.J b y ↔ VanishesToOrderAbove b (right_base_of_compatible_forms c' ∘ ψ) 0
+    Function.Surjective (fderiv ℂ (fun u i => evalBoundedPolynomial (c i) (z u)) (S.x y)) ∧ AnalyticAt ℂ ψ 0 ∧ ψ 0 = S.x y ∧ Function.Injective (fderiv ℂ ψ 0) ∧
+    (∀ᶠ t in 𝓝 0, ∀ i, evalBoundedPolynomial (c i) (z (ψ t)) = 0) ∧ ∀ b c', c' ∈ S.J b y ↔ VanishesToOrderAbove b (evalBoundedPolynomial c' ∘ ψ) 0
 def hasNontrivialSymmetryAlgebra {X : Box (R + s) s κ} (Z : GradedCoordinateSystem X) : Prop := ∀ᵐ y ∂X.τ.prod X.μ, let Λ := Z.Λ.eval2
   ∃ (k g : Submodule ℝ (RealSquareMatrix Λ.ι)) (G₁ : Submonoid (RealSquareMatrix Λ.ι)), IsAlgebraicallyClosedUnderAction Λ.coordinateWeight8 k ∧ (∀ u ∈ expImage k, Λ.IsGradedAutomorphism u) ∧ (∃ v ∈ k, Λ.act2 v 0 ≠ 0) ∧
     (∀ a ∈ G₁, Λ.IsGradedAutomorphism a ∧ IsWeightPreservingUnit Λ.coordinateWeight8 a ∧ a⁻¹ ∈ G₁ ∧ conjugateSubspace2 a k = k ∧ conjugateSubspace2 a g = g) ∧ Matrix.diagonal Λ.coordinateWeight8 ∉ g ∧
@@ -179,7 +179,7 @@ structure GradedLinearModel {X : Box (R + s) s κ} {r : ℕ} {admissible5} (S : 
   inj : ∃ G, (∀ᵐ ξ ∂L.τ, ξ ∈ G) ∧ InjOn (fun ξ => (al ξ, range (chart5 ξ))) G
   hEquivariant13 : ∀ᵐ y ∂S.P, pr (S.T y) = L.T (pr y) ∧ cod (pr y).2 = S.x y ∧ (∀ k, al (pr y).1 k = S.a (S.T.symm^[k + 1] y)) ∧
     ∃ ψ : E r → E (R + s), AnalyticAt ℂ ψ 0 ∧ ψ 0 = S.x y ∧ c (al (pr y).1) ∘ ψ =ᶠ[𝓝 0] Z.Λ.act2 (L.s (pr y)) ∘ chart5 (pr y).1 ∧
-      ∀ k c', c' ∈ S.J k y ↔ VanishesToOrderAbove k (right_base_of_compatible_forms c' ∘ ψ) 0
+      ∀ k c', c' ∈ S.J k y ↔ VanishesToOrderAbove k (evalBoundedPolynomial c' ∘ ψ) 0
   fn : ∀ v, L.IsEquivariantLieSubspaceFamily v → ∃ v' : L.Ξ → Submodule ℝ (RealSquareMatrix Z.Λ.ι), IsMeasurableSubspaceFamily v' ∧ ∀ᵐ y ∂L.P, v y = v' y.1
   all : ∀ v, L.IsEquivariantLieSubspaceFamily v → ∀ᵐ z ∂(X.τ.prod X.τ).prod ρ, conjugateSubspace2 (b (Θ (z.1.1, z.2)))⁻¹ (v (Θ (z.1.1, z.2))) = conjugateSubspace2 (b (Θ (z.1.2, z.2)))⁻¹ (v (Θ (z.1.2, z.2))) ∧
     Z.Λ.act2 (b (Θ (z.1.1, z.2)))⁻¹ '' range (chart5 (Θ (z.1.1, z.2)).1) = Z.Λ.act2 (b (Θ (z.1.2, z.2)))⁻¹ '' range (chart5 (Θ (z.1.2, z.2)).1)

@@ -14,7 +14,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+namespace AuxiliaryTheory.GrowthScaleModels.ElementaryShear
 open MetricCone PrimeCoordinates
 
 section Windows
@@ -24,17 +24,17 @@ theorem lo_pos (hη : η < 1 / 4) (hx : 0 < x) : 0 < lo η x := by unfold lo; nl
 
 theorem lo_le_upper (hη : 0 < η) (hx : 0 < x) : lo η x ≤ upperWindow η x := by unfold lo upperWindow; nlinarith
 
-theorem log_nonneg2 (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : 0 ≤ dyadicScale η := by unfold dyadicScale; exact Real.log_nonneg ((le_div_iff₀ (by linarith)).2 (by linarith))
+theorem log_nonneg2 (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) : 0 ≤ dyadicScale η := by unfold dyadicScale; exact Real.log_nonneg ((le_div_iff₀ (by linarith)).2 (by linarith))
 
-theorem exp_variance_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : Real.exp (dyadicScale η) ≤ 1 + η := by
+theorem exp_variance_le (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) : Real.exp (dyadicScale η) ≤ 1 + η := by
   unfold dyadicScale; rw [Real.exp_log (div_pos (by linarith) (by linarith)), div_le_iff₀ (by linarith)]; nlinarith
 
-theorem variance_le_one (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : dyadicScale η ≤ 1 := by linarith [Real.add_one_le_exp (dyadicScale η), exp_variance_le hη eta_le_one_div_fifty]
+theorem variance_le_one (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) : dyadicScale η ≤ 1 := by linarith [Real.add_one_le_exp (dyadicScale η), exp_variance_le hη hEtaLtQuarter]
 
-theorem upper_sub_lo_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hx : 0 < x) :
+theorem upper_sub_lo_le (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (hx : 0 < x) :
     upperWindow η x - lo η x ≤ (1 + η) * lo η x * dyadicScale η := by
-  have hlo := lo_pos eta_le_one_div_fifty hx
-  have hw := log_nonneg2 hη eta_le_one_div_fifty
+  have hlo := lo_pos hEtaLtQuarter hx
+  have hw := log_nonneg2 hη hEtaLtQuarter
   have hr : upperWindow η x = lo η x * Real.exp (dyadicScale η) := by
     unfold lo upperWindow dyadicScale
     rw [Real.exp_log (div_pos (by linarith) (by linarith))]; field_simp
@@ -44,7 +44,7 @@ theorem upper_sub_lo_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hx :
   rw [Real.exp_neg, mul_inv_cancel₀ he.ne'] at h
   have key : Real.exp (dyadicScale η) - 1 ≤ Real.exp (dyadicScale η) * dyadicScale η := by nlinarith
   rw [hr]; nlinarith [mul_le_mul_of_nonneg_left key hlo.le,
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (exp_variance_le hη eta_le_one_div_fifty) hw) hlo.le]
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (exp_variance_le hη hEtaLtQuarter) hw) hlo.le]
 end Windows
 
 theorem dist_truncate_sq_le_moment {L : Type*} [CompleteValuedLattice L] (x : Filtration2 L) (A : ℝ≥0)
@@ -145,4 +145,4 @@ theorem scheme_tensor_admissible (𝒥 : PrimeCoordinates.CombinationSystem W n 
     refine (dist_truncate_sq_le_moment _ A hint).trans (hle.trans (le_of_eq ?_))
     norm_num [tensor_eq_comb_patch, Nat.doubleFactorial]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+end AuxiliaryTheory.GrowthScaleModels.ElementaryShear

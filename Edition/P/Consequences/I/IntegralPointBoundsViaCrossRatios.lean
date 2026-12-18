@@ -221,14 +221,14 @@ section Line
 variable {F : Type} [Field F] [NumberField F]
 
 omit [NumberField F] in
-theorem zero_one_points_zero : ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ : Fin 1 => (1 : F)) 0 = 0 := rfl
+theorem zero_one_points_zero : ArithmeticCore.ReciprocalDifferenceHeights.prependZero (fun _ : Fin 1 => (1 : F)) 0 = 0 := rfl
 
 omit [NumberField F] in
-theorem zero_one_points_one : ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ : Fin 1 => (1 : F)) 1 = 1 := rfl
+theorem zero_one_points_one : ArithmeticCore.ReciprocalDifferenceHeights.prependZero (fun _ : Fin 1 => (1 : F)) 1 = 1 := rfl
 
 theorem zero_one_points_admissible : IsNormalizedRootConfiguration (fun _ : Fin 1 => (1 : F)) := by
   refine ⟨rfl, fun a b h => ?_⟩
-  fin_cases a <;> fin_cases b <;> simp_all [ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing]
+  fin_cases a <;> fin_cases b <;> simp_all [ArithmeticCore.ReciprocalDifferenceHeights.prependZero]
 
 omit [NumberField F] in
 theorem zero_one_product_eq (x : F) : rootDifferenceProduct4 (fun _ : Fin 1 => (1 : F)) x = x * (x - 1) := by
@@ -243,7 +243,7 @@ theorem zero_one_height_eq {x : F} (h0 : x ≠ 0) (h1 : x ≠ 1) :
     reciprocalDifferenceHeight (fun _ : Fin 1 => (1 : F)) x = logHeight₁ ((x - 1) / x) := by
   rw [logHeight₁_div_eq_logHeight, reciprocalDifferenceHeight]
   have hx1 : x - 1 ≠ 0 := sub_ne_zero.2 h1
-  have : ![x - 1, x] = (x * (x - 1)) • (fun a : Fin 2 => (x - ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ : Fin 1 => (1 : F)) a)⁻¹) := by
+  have : ![x - 1, x] = (x * (x - 1)) • (fun a : Fin 2 => (x - ArithmeticCore.ReciprocalDifferenceHeights.prependZero (fun _ : Fin 1 => (1 : F)) a)⁻¹) := by
     ext a
     fin_cases a <;> simp [zero_one_points_zero, zero_one_points_one] <;> field_simp
   rw [this, logHeight_smul_eq_logHeight _ (mul_ne_zero h0 hx1)]

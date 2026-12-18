@@ -1,6 +1,10 @@
 /- Reading edition
 Combines endomorphism lifts with an eightfold period decomposition to construct bounded
 coordinate inclusions and compatible endomorphisms preserving the period lattice.
+Names to read with care: `ratio_scalar_descends` involves no ratio or scalar. It descends
+an endomorphism push to a period-linear map. `shearMatrix` is not a matrix. It extracts
+lattice membership of one block. `exists_eight_block_splitting` constructs the eight section
+maps and their bounds. It normalizes nothing.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements
@@ -33,7 +37,7 @@ theorem RationalPeriodMaps.shearMatrix {g : ℕ} {L : AddSubgroup (RatCharSpace 
   have z : ∀ j : Fin 4, φ (j.castAdd 4) b = 0 := fun j => (k _).trans (Pi.single_eq_of_ne (M := fun _ : Fin 8 => RatCharSpace (Fin g)) (i := 4) (i' := j.castAdd 4) (Fin.ne_of_val_ne j.2.ne) a)
   have w : φ (Fin.natAdd 4 (0 : Fin 4)) b = a := (k 4).trans (by rw [Pi.single_eq_same])
   simpa only [z, w, smul_zero, Finset.sum_const_zero, sub_zero] using this
-theorem RationalPeriodMaps.normalize_with_positions {g h : ℕ} {G : Type} [AddCommGroup G] {Ω : Matrix (Fin g) (Fin g) ℂ} {W : Matrix (Fin h) (Fin h) ℂ} (o : CellAssignment Ω) (o' : CellAssignment W) {φ : Fin 8 → RationalPeriodMap h g} {l : ℕ}
+theorem RationalPeriodMaps.exists_eight_block_splitting {g h : ℕ} {G : Type} [AddCommGroup G] {Ω : Matrix (Fin g) (Fin g) ℂ} {W : Matrix (Fin h) (Fin h) ℂ} (o : CellAssignment Ω) (o' : CellAssignment W) {φ : Fin 8 → RationalPeriodMap h g} {l : ℕ}
     (iso : EquivariantBasisChanges W Ω φ l) (on : ∀ x : Fin 8 → RatCharSpace (Fin g), ∃ a, ∀ i, φ i a = x i) {π : RatCharSpace (Fin g) →+ G} (low : ∀ a, (∀ i, π (φ i a) = 0) → a ∈ intLattice (Fin h))
     (up : ∀ a ∈ intLattice (Fin h), ∀ i, π (l • φ i a) = 0) : ∃ ψ : Fin 8 → RationalPeriodMap g h, (∀ i k a, φ k (ψ i a) = (Pi.single i a : Fin 8 → RatCharSpace (Fin g)) k) ∧
       (∀ i, (IsPeriodLinear Ω W (ψ i) ∧ ∀ a, π a = 0 → ψ i a ∈ intLattice (Fin h)) ∧ IsIsogenyBounded Ω W 1 (ψ i)) ∧ (∀ b, b = ∑ i, ψ i (φ i b)) ∧ (∀ C y, IsIsogenyBounded W W C y → IsIsogenyBounded Ω W C (y ∘ₗ ψ 4)) ∧
@@ -53,7 +57,7 @@ theorem RationalPeriodMaps.normalize_with_positions {g h : ℕ} {G : Type} [AddC
 theorem eight_block_decomp_of_endomorphism_push (endomorphism_push_properties : CanonicalHeights2.EndomorphismPushProperties) : CanonicalHeights2.EightBlockHomDecomposition := by
   intro K _ A m c s
   have := s.binaryEquiv
-  obtain ⟨ψ, k, h1, h2, h3, h4⟩ := RationalPeriodMaps.normalize_with_positions s.emb.tr.sg s.un.sg s.un.iso s.un.jet_block_map_eq_top s.un.low s.un.up
+  obtain ⟨ψ, k, h1, h2, h3, h4⟩ := RationalPeriodMaps.exists_eight_block_splitting s.emb.tr.sg s.un.sg s.un.iso s.un.jet_block_map_eq_top s.un.low s.un.up
   refine ⟨ψ, h1, h2, fun a q => AddMonoidHom.mem_ker.1 (RationalPeriodMaps.shearMatrix s.shearMatrix (fun r => k 4 r a) q), h3, fun f i hf => ?_⟩
   obtain ⟨z, a, l, e⟩ := RationalPeriodMaps.ratio_scalar_descends endomorphism_push_properties s f hf
   obtain ⟨y, hy⟩ := h4 i a l fun b q => (e b).symm.trans ((congrArg (push f) q).trans z)

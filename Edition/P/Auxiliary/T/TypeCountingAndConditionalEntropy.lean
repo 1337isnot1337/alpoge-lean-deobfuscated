@@ -21,29 +21,29 @@ theorem log_natCast_mono {a b : ℕ} (h : a ≤ b) : Real.log a ≤ Real.log b :
   · exact Real.log_le_log (by exact_mod_cast ha) (by exact_mod_cast h)
 
 omit [Fintype A] in
-theorem exists_perm_of_counts_eq {a b : Fin n → A} (h : left_independent_input_proof (fun x => x) a = left_independent_input_proof (fun x => x) b) :
+theorem exists_perm_of_counts_eq {a b : Fin n → A} (h : labelCount (fun x => x) a = labelCount (fun x => x) b) :
     ∃ σ : Equiv.Perm (Fin n), ∀ k, a (σ k) = b k := by
   classical
   exact ⟨_, Equiv.ofFiberEquiv_map fun l => Fintype.equivOfCardEq
-    (by simpa [Fintype.card_subtype, left_independent_input_proof] using (congrFun h l).symm)⟩
+    (by simpa [Fintype.card_subtype, labelCount] using (congrFun h l).symm)⟩
 
 omit [Fintype A] [Fintype B] in
 theorem count_eq_of_iff {L L' : Type} {c : A → L} {c' : B → L'} {a : Fin n → A} {b : Fin n → B}
     {l : L} {l' : L'}
-    (h : ∀ k, c (a k) = l ↔ c' (b k) = l') : left_independent_input_proof c a l = left_independent_input_proof c' b l' := by
-  unfold left_independent_input_proof; congr 1; ext k; simp [h]
+    (h : ∀ k, c (a k) = l ↔ c' (b k) = l') : labelCount c a l = labelCount c' b l' := by
+  unfold labelCount; congr 1; ext k; simp [h]
 
 omit [Fintype A] in
 theorem counts_comp_perm {L : Type} (c : A → L) (a : Fin n → A) (σ : Equiv.Perm (Fin n)) :
-    left_independent_input_proof c (fun k => a (σ k)) = left_independent_input_proof c a := by
-  funext l; unfold left_independent_input_proof; exact card_equiv σ (by simp)
+    labelCount c (fun k => a (σ k)) = labelCount c a := by
+  funext l; unfold labelCount; exact card_equiv σ (by simp)
 
-theorem sum_counts_eq_length (a : Fin n → A) : ∑ l, left_independent_input_proof (fun x => x) a l = n := by
+theorem sum_counts_eq_length (a : Fin n → A) : ∑ l, labelCount (fun x => x) a l = n := by
   have := sum_eq_sum_mul_count (fun x => x) a fun _ => (1 : ℝ)
   simp at this; exact_mod_cast this.symm
 
 def jointMultiplicity (r : Fin n → A) (i : Fin n → B) (a : A) (b : B) : ℕ :=
-  left_independent_input_proof (fun x => x) (fun k => (r k, i k)) (a, b)
+  labelCount (fun x => x) (fun k => (r k, i k)) (a, b)
 
 theorem sum_eq_sum_mul_joint_count (r : Fin n → A) (i : Fin n → B) (f : A → B → ℝ) :
     ∑ k, f (r k) (i k) = ∑ a, ∑ b, f a b * jointMultiplicity r i a b := by
@@ -53,20 +53,20 @@ theorem sum_eq_sum_mul_joint_count (r : Fin n → A) (i : Fin n → B) (f : A �
 omit [Fintype A] [Fintype B] in
 theorem joint_count_eq_zero_iff {r : Fin n → A} {i : Fin n → B} {a : A} {b : B} :
     jointMultiplicity r i a b = 0 ↔ ∀ k, r k = a → i k ≠ b := by
-  simp [jointMultiplicity, left_independent_input_proof, filter_eq_empty_iff]
+  simp [jointMultiplicity, labelCount, filter_eq_empty_iff]
 
 omit [Fintype A] in
 theorem sum_joint_count_row (r : Fin n → A) (i : Fin n → B) (a : A) :
-    ∑ b, jointMultiplicity r i a b = left_independent_input_proof (fun x => x) r a := by
+    ∑ b, jointMultiplicity r i a b = labelCount (fun x => x) r a := by
   classical
-  simp only [jointMultiplicity, left_independent_input_proof]
+  simp only [jointMultiplicity, labelCount]
   rw [card_eq_sum_card_fiberwise (f := i) (t := univ) fun _ _ => mem_univ _]
   refine sum_congr rfl fun b _ => ?_
   congr 1; ext k; simp
 
 omit [Fintype B] in
 theorem sum_joint_count_col (r : Fin n → A) (i : Fin n → B) (b : B) :
-    ∑ a, jointMultiplicity r i a b = left_independent_input_proof (fun x => x) i b := by
+    ∑ a, jointMultiplicity r i a b = labelCount (fun x => x) i b := by
   rw [← sum_joint_count_row i r b]
   exact sum_congr rfl fun a _ => count_eq_of_iff fun k => by simp [and_comm]
 
@@ -127,7 +127,7 @@ theorem sum_prod_le_exp_weighted_entropy (w : A → B → ℝ) (hn : 0 < n) (r :
   rw [← sum_div, ← Nat.cast_sum]; exact div_self_le_one _
 
 theorem card_type_class_le_exp_entropy (hn : 0 < n) (ν : B → ℕ) (W : Finset (Fin n → B))
-    (hν : ∀ u ∈ W, left_independent_input_proof (fun x => x) u = ν) :
+    (hν : ∀ u ∈ W, labelCount (fun x => x) u = ν) :
     (#W : ℝ) ≤ Real.exp (n * ∑ b, Real.negMulLog (ν b / n)) := by
   rcases W.eq_empty_or_nonempty with rfl | ⟨u, hu⟩
   · simp [(Real.exp_pos _).le]

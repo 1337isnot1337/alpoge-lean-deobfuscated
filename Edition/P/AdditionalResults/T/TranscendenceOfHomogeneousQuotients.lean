@@ -12,7 +12,7 @@ set_option pp.maxSteps 9
 
 namespace SupplementaryConditions.TraceForms
 open MvPolynomial hiding funext
-open IntermediateField E291425
+open IntermediateField ArithmeticBackground
 open BoundContext (embed2 translateWitt card_le_trdeg_of_indep_algebraic trdeg_set_le_card)
 open SupplementaryConditions.ThetaHeights (Lift SpecializationProperty CancelsOnSteps opt exists_eq_of_isIntegralElem)
 noncomputable section
@@ -114,7 +114,7 @@ theorem exists_trdeg_two_field_of_quotients (x0 : x 0 ≠ 0) : ∃ W : Intermedi
     exact adjoin.mono _ _ _ (by rintro _ ⟨i, rfl⟩; exact ⟨_, _, rfl⟩)
   · rw [hW]
     exact (trdeg_set_le_card _).trans (Cardinal.mk_range_le.trans_eq (by simp))
-  · rw [← mul_div_mul_left _ _ (pow_ne_zero n (inv_ne_zero x0)), ← E291425.aeval_smul_of_is_homogeneous p, ← E291425.aeval_smul_of_is_homogeneous q]
+  · rw [← mul_div_mul_left _ _ (pow_ne_zero n (inv_ne_zero x0)), ← ArithmeticBackground.aeval_smul_of_is_homogeneous p, ← ArithmeticBackground.aeval_smul_of_is_homogeneous q]
     exact div_mem (hAevalMem a) (hAevalMem b)
 
 end

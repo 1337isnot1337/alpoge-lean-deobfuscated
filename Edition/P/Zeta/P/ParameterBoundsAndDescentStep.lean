@@ -203,7 +203,7 @@ section ScaleEstimates5
 
 variable {K : Type} [Field K] {W : EquivariantModel K} (c : Core W)
 
-theorem dist_shiftIncrement_le {Γ : Type} {X : SampleDomain → Γ} {model6 : SignedDigitExpansion} (hB : model6.Is X) (θ : ℝ≥0) {q : PartitionPath CoordSlot} (hq : q.IsAdapted2)
+theorem dist_shiftIncrement_le {Γ : Type} {X : SampleDomain → Γ} {model6 : SignedDigitExpansion} (hB : model6.Is X) (θ : ℝ≥0) {q : PartitionPath CoordSlot} (hq : q.IsFinitelyAdapted)
     (hneg : model6.neg2 c.W' = c.W'.F q) {a μ μ' ρ σ : W.M.F} (ha : Invariant2 X a) {δ₁ e δ δ₂ : ℝ}
     (h1 : dist μ (ρ ⊞₂ θ • σ) ≤ δ₁) (h2 : dist ρ a ≤ e) (h3 : dist σ (W.F q) ≤ δ)
     (h4 : ∀ z : c.W'.M.F, dist μ' (c.shiftIncrement (stabilizerProj X z)) ≤ dist μ (c.shiftIncrement z) + δ₂)
@@ -266,7 +266,7 @@ theorem reduction_dist_le_most_primes (w : ZeroEstimates.Setup2) (ω : PrimeWeig
       mul_one]
     exact Locality.prob_congr (fun ω => ⟨fun h => h.1, fun h => ⟨h, Subsingleton.elim _ _⟩⟩)
   obtain ⟨model6, hMappedB, -⟩ := Uniform2.exists_representative_of_blocks hX hind
-  have hMovedPath : ((PartitionPath.negStep ⊤ model6.I).move model6.g.1).IsAdapted2 := (negStep_top_adapted model6.I).move model6.g.2
+  have hMovedPath : ((PartitionPath.negStep ⊤ model6.I).move model6.g.1).IsFinitelyAdapted := (negStep_top_adapted model6.I).move model6.g.2
   have hModelAux5 : ∀ {K' : Type} [Field K'] (W : EquivariantModel K'),
       model6.neg2 W = W.F ((PartitionPath.negStep ⊤ model6.I).move model6.g.1) := by
     intro K' _ W
@@ -339,7 +339,7 @@ end Setup2
 
 theorem exists_constants_band_descent (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     ∀ R' : ℕ, (ϖ : ℝ) * sc.G ^ 2 ≤ R' → (R' : ℝ) ≤ sc.G ^ 4 →
     ∀ sc' : InfiniteDepthScaling, ScaleBounds7 c sc' g → sc'.ω = sc.ω → sc'.T = sc.T → sc'.G = sc.G → sc'.n = m →
     ∀ (Q' : Fin (m + 1) → ℕ) [∀ i, NeZero (Q' i)], isModuliDominated ((g.β * sc.T) ^ c) Q' →

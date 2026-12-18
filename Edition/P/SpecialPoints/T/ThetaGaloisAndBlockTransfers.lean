@@ -20,9 +20,9 @@ theorem galois_theta_ratio_of_variant (h : X.GaloisEquivThetaRatios F S) : Galoi
   rintro D _ R rfl s k f σ x x' x'' u u'' α β fx
   obtain ⟨ζ, z, -, h⟩ := h D R k s f
   exact h σ x x' x'' u u'' α β (fx ζ (mem_boundedField z))
-theorem variant_selection_of_base (g : GroundRelation F) (h : EffectiveConductorInertiaBound F S) : X.EffectiveConductorInertiaBound F S := fun D R s hSpec =>
-  let ⟨c, l, h⟩ := h D R s hSpec; ⟨c, l, D.n, s.2.1.1.trans (g.m768693 R), h⟩
-theorem block_statements_of_torsion_inputs (hProd5 : hBetaLe5.BoundedContractingStabilizers (A 20)) (g : GroundRelation F) (isFormula_set_eq : ChartStatements F) (hk : DomainModelTransitionAndLift F S) : BlockStatementFamily (hxPolar F) S := fun D C M T o m R z => by
+theorem variant_selection_of_base (g : MonotoneWithAckermannLowerBound F) (h : EffectiveConductorInertiaBound F S) : X.EffectiveConductorInertiaBound F S := fun D R s hSpec =>
+  let ⟨c, l, h⟩ := h D R s hSpec; ⟨c, l, D.n, s.2.1.1.trans (g.le_apply_self R), h⟩
+theorem block_statements_of_torsion_inputs (hProd5 : ThetaCoordinateBounds.BoundedContractingStabilizers (A 20)) (g : MonotoneWithAckermannLowerBound F) (isFormula_set_eq : BoundedSpecialPointAndAdmissibleData F) (hk : DomainModelTransitionAndLift F S) : BoundedDomainModelCondition (hxPolar F) S := fun D C M T o m R z => by
   have := g.selectCoordinateBlock z.sd.1
   obtain ⟨c, cm⟩ := (isFormula_set_eq D R z.sd).1
   obtain ⟨α, q, -, a, -, f, n⟩ := hProd5 D _ c (isBoundedDatum_mono2 z.sd) cm

@@ -15,7 +15,7 @@ def scaleThresholdLeUniformBound : Prop := ∀ n m : ℕ, n ≤ m → LatticeExp
 def plainLimitDataAboveUniformBound : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A), d.DegreeEstimates 2000 →
   ∀ (n m : ℕ) (J : ℝ), n ≤ m → (importedAuxiliaryConstant m : ℝ) ≤ J →
     ∃ W : Setup2 d n, W.J = J ∧ W.c₀ = 2000 ∧ W.b = exponentialParameterOffset 2000 n ∧ W.C =
-        parameterProductMaximum 2000 n ∧ W ∈ {W : Setup2 d n | ten_pow_eight_le_T ≤ W.t}
+        parameterProductMaximum 2000 n ∧ W ∈ {W : Setup2 d n | tThreshold ≤ W.t}
 
 theorem uniform_limit_data_of_threshold_le (hW : plainLimitDataAboveThreshold) (hF : scaleThresholdLeUniformBound) :
     plainLimitDataAboveUniformBound := by

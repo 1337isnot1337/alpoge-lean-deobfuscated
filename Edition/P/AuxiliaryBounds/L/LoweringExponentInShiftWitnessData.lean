@@ -32,7 +32,7 @@ variable {w : Setup2 L} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {σ�
   [Fintype σ₁] [DecidableEq σ₁] {Nodes Grid : Type} [Fintype Nodes] [DecidableEq Nodes] [Fintype Grid] [DecidableEq Grid]
   {N : ℕ} [NeZero N] {AlgNumbers : σ₀ ⊕ σ₁ → ℕ} [∀ γ, NeZero (AlgNumbers γ)]
 
-def model_integral_pos {c c₁ : ℕ} (frame4 : ProfilePerturbationData w sc g c σ₀ σ₁ Nodes Grid N AlgNumbers) (hcc : c₁ ≤ c) (hY : 0 ≤ sc.Y)
+def lowerExponent {c c₁ : ℕ} (frame4 : ProfilePerturbationData w sc g c σ₀ σ₁ Nodes Grid N AlgNumbers) (hcc : c₁ ≤ c) (hY : 0 ≤ sc.Y)
     (hOneLeBetaT7 : 1 ≤ g.β * sc.T) (hT : 1 ≤ sc.T) : ProfilePerturbationData w sc g c₁ σ₀ σ₁ Nodes Grid N AlgNumbers :=
   { frame4 with
     pow_bounds2 := fun γ => ⟨le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeBetaT7 hcc) (pow_nonneg hY _))
@@ -40,14 +40,14 @@ def model_integral_pos {c c₁ : ℕ} (frame4 : ProfilePerturbationData w sc g c
     scale_bounds2 := ⟨le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hT hcc) (Nat.cast_nonneg _)) frame4.scale_bounds2.1,
       frame4.scale_bounds2.2⟩ }
 
-def raise_order_of_vanishing {c c₁ : ℕ} {frame4 : ProfilePerturbationData w sc g c σ₀ σ₁ Nodes Grid N AlgNumbers} {hcc : c₁ ≤ c} {hY : 0 ≤ sc.Y}
-    {hOneLeBetaT7 : 1 ≤ g.β * sc.T} {hT : 1 ≤ sc.T} {F : Finset (𝓞 L)} (FrobeniusProjectiveFiltration : IntegerShiftWitness (model_integral_pos frame4 hcc hY hOneLeBetaT7 hT) F) :
+def transportShiftWitness {c c₁ : ℕ} {frame4 : ProfilePerturbationData w sc g c σ₀ σ₁ Nodes Grid N AlgNumbers} {hcc : c₁ ≤ c} {hY : 0 ≤ sc.Y}
+    {hOneLeBetaT7 : 1 ≤ g.β * sc.T} {hT : 1 ≤ sc.T} {F : Finset (𝓞 L)} (FrobeniusProjectiveFiltration : IntegerShiftWitness (lowerExponent frame4 hcc hY hOneLeBetaT7 hT) F) :
     IntegerShiftWitness frame4 F :=
   { FrobeniusProjectiveFiltration with }
 
 end PerturbationTransfer
 
-theorem shearMatrix (hH : BandApproximantExists L) : ProfilePerturbationBound L := by
+theorem profile_perturbation_bound_of_band_approximant (hH : BandApproximantExists L) : ProfilePerturbationBound L := by
   classical
   obtain ⟨c₁, hc₁⟩ := exists_integerShiftWitness hH
   refine ⟨max c₁ 1000, ?_⟩
@@ -71,8 +71,8 @@ theorem shearMatrix (hH : BandApproximantExists L) : ProfilePerturbationBound L 
     have : (0 : ℝ) ≤ (P : ℕ) := Nat.cast_nonneg _
     linarith
   obtain ⟨frobFilt⟩ := hc₁ w sc g (Setup2.HasBalancedWitness.mono w (le_max_left _ _) hGProp) σ₀ σ₁ Nodes Grid N AlgNumbers
-    (PerturbationTransfer.model_integral_pos frame4 (le_max_left _ _) hYNonneg hOneLeBetaT hOneLeT) {frame4.τ • u, frame4.τ • u'} Finset.card_le_two
-  let FrobeniusProjectiveFiltration : IntegerShiftWitness frame4 {frame4.τ • u, frame4.τ • u'} := PerturbationTransfer.raise_order_of_vanishing frobFilt
+    (PerturbationTransfer.lowerExponent frame4 (le_max_left _ _) hYNonneg hOneLeBetaT hOneLeT) {frame4.τ • u, frame4.τ • u'} Finset.card_le_two
+  let FrobeniusProjectiveFiltration : IntegerShiftWitness frame4 {frame4.τ • u, frame4.τ • u'} := PerturbationTransfer.transportShiftWitness frobFilt
   clear hc₁ hH
   have hTPowLeK : sc.T ^ 60 ≤ (FrobeniusProjectiveFiltration.k : ℝ) := by rw [FrobeniusProjectiveFiltration.hk]; exact Nat.le_ceil _
   have hTwoLeK : 2 ≤ FrobeniusProjectiveFiltration.k := by

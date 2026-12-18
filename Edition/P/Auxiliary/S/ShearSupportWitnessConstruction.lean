@@ -18,7 +18,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone ClassWordReduction
 namespace FinitePlace2
@@ -172,4 +172,4 @@ theorem coprime_combination_bound (hn : 0 < R.n) (F : S.ShearSupportWitness Z α
     (mul_le_mul_of_nonneg_left (S.norm_truncate_le a _) (Nat.cast_nonneg k))
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

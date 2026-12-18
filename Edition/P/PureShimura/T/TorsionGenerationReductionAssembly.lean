@@ -14,7 +14,7 @@ open AdicBranch.M hiding ad_map_ringHom comp_mulVec_map
 open AdicBranch (IsIntegralAutomorph CombinedMaskIndex cartan_form_lie_y)
 open E (ComplexSubfield)
 
-theorem gen (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure)
+theorem gen (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.ThetaAndLieBounds.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure)
     (minLie : F.MinimalLieDomainProperties) (hAuxInput13 : LinearGroup.SelfCorrespondencePreservesLeafSpace) (hk : LinearGroup.ProjectiveHeightLaws) (hOrderAux : LinearGroup.HasPermutationExpansion) (sk : LinearGroup.GaloisConjugationStatement) (fin : hasTranslationInvariantSize.ThetaTorsionAndClosedSubgroupBounds) (S : Scheme2) : TorsionGenerationReduction S := by
   intro _ _ fx dim pl plAux re sp _ s0 ht rk aeval_mul_of_eigen hMollify D y k l hl P i U 𝔢 d
   have hFixedRational : ∀ c : ℂ, (∀ σ : IsIntegralAutomorph, σ c = c) → ∃ q : ℚ, (q : ℂ) = c := fun c h => by
@@ -56,7 +56,7 @@ theorem gen (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramD
     have p₁ := hChartAnti (le_sup_left.trans hK3Le) p₃
     obtain ⟨v, v1, v2, v3⟩ := op σ (hChartAnti (le_sup_right.trans le_sup_left) p)
     obtain ⟨b, hb⟩ := exists_padic_matrix_of_reductions (l := l) v1
-    obtain ⟨e, he⟩ := exists_factor_of_reduction_eq ((hb 2).trans ((Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 v3).trans ((map_one _).trans (map_one _).symm)))
+    obtain ⟨e, he⟩ := exists_factor_of_reduction_eq ((hb 2).trans ((Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 v3).trans ((map_one _).trans (map_one _).symm)))
     obtain ⟨Λ, lb⟩ := (dim l _ P.j).1 (b.map Coe.ringHom) fun a a' => by
       rw [← map_one (Coe.ringHom (p := l)).mapMatrix, ← RingHom.mapMatrix_apply, ← map_sub, he]
       change ‖(l : ℤ_[l]) ^ 2 * e a a'‖ ≤ _

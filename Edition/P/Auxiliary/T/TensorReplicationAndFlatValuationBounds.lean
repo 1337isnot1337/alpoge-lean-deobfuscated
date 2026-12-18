@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that diagonal replication respects tensor products and powers, transfers valuation
-growth bounds, and derives an upper estimate under symmetry and support hypotheses.
+Uses replication to prove spread gains for products, powers and nonempty diagonals. For chained
+symmetric data, gives a trapezoid valuation bound and a uniform spread gain under error bounds.
 -/
 
 module
@@ -39,9 +39,9 @@ private theorem replicate_tensor [Nonempty A] (S : (∀ v, X v) → ℚ) (T : (�
   exact SupportQuotientGeometry.ite_eq_of_iff ⟨fun h => ⟨fun v a => congrArg Prod.fst (h v a), fun v a => congrArg Prod.snd (h v a)⟩,
     fun h v a => Prod.ext (h.1 v a) (h.2 v a)⟩
 
-private theorem replicate_tensor_pow [Nonempty A] (n : ℕ) (T : (∀ v, X v) → ℚ) : replicate3 (scale2 n T) A = scale2 n (replicate3 T A) := by
+private theorem replicate_tensor_pow [Nonempty A] (n : ℕ) (T : (∀ v, X v) → ℚ) : replicate3 (tensorPow n T) A = tensorPow n (replicate3 T A) := by
   funext z
-  simp only [scale2, replicate_eq_of_basepoint _ (Classical.arbitrary A), prod_ite_zero]
+  simp only [tensorPow, replicate_eq_of_basepoint _ (Classical.arbitrary A), prod_ite_zero]
   exact SupportQuotientGeometry.ite_eq_of_iff ⟨fun h i _ v a => congrFun (h v a) i, fun h v a => funext fun i => h i (mem_univ i) v a⟩
 
 end replicate3
@@ -56,8 +56,8 @@ theorem HasSpreadGain.tensor2 {G : Flat} {S : (∀ v, X v) → ℚ} {T : (∀ v,
   rw [replicate_tensor, G.mul _ _ _ hS hT, G.mul _ _ _ (replicate_ne_zero hS) (replicate_ne_zero hT)]
   linarith [h A k, h' A k]
 
-theorem HasSpreadGain.scale2 {G : Flat} {T : (∀ v, X v) → ℚ} {y : V → EuclideanPlane} {c : ℝ} (hT : T ≠ 0) (h : HasSpreadGain G T y c)
-    (n : ℕ) : HasSpreadGain G (scale2 n T) y (n * c) := by
+theorem HasSpreadGain.tensorPow {G : Flat} {T : (∀ v, X v) → ℚ} {y : V → EuclideanPlane} {c : ℝ} (hT : T ≠ 0) (h : HasSpreadGain G T y c)
+    (n : ℕ) : HasSpreadGain G (tensorPow n T) y (n * c) := by
   have _ := hT
   intro A _ _ _ k
   rw [replicate_tensor_pow, G.pow, G.pow]
@@ -75,8 +75,8 @@ theorem diagonal_indicator_growth_bound (G : Flat) {M : Type} [Fintype M] [Decid
     exact fun h => mem_compl.1 u.2 (h ▸ hWitness)
   have block : ∀ i, G.val (mkLabeled (diagonalIndicator (A := M) (D i ×ˢ univ)) fun p : V × A => y p.1 + k p.2) =
       (SupportQuotientGeometry.imageHalfSupportIntegral y (D i) + halfSupportIntegral k) * Real.log (Fintype.card M) := fun i => by
-    rw [G.val_uniform, SupportQuotientGeometry.g_eq_volume G (fun p : V × A => y p.1 + k p.2) ((hD i).product univ_nonempty),
-      SupportQuotientGeometry.volume_product_add y k (hD i) univ_nonempty, halfSupport_eq_halfPerimeter, ← Set.image_univ, ← coe_univ]
+    rw [G.val_uniform, SupportQuotientGeometry.g_eq_image_half_support G (fun p : V × A => y p.1 + k p.2) ((hD i).product univ_nonempty),
+      SupportQuotientGeometry.imageHalfSupportIntegral_product_add y k (hD i) univ_nonempty, halfSupport_eq_halfPerimeter, ← Set.image_univ, ← coe_univ]
     rfl
   have res : RatRestricts (bigTensor (X := fun _ _ => M) fun i => diagonalIndicator (A := M) (D i ×ˢ (univ : Finset A)))
       (replicate3 (diagonalIndicator (A := M) S) A) := RatRestricts.sub' (fun p z => z (idx p.1)) fun z => by
@@ -96,9 +96,9 @@ theorem diagonal_indicator_growth_bound (G : Flat) {M : Type} [Fintype M] [Decid
       rcases i with _ | u
       · simpa only [hi, hi'] using h.2 _ (mem_product.1 hp).1 _ (mem_product.1 hp').1
       · rw [mem_singleton.1 (mem_product.1 hp).1, mem_singleton.1 (mem_product.1 hp').1]
-  refine le_trans (le_of_eq ?_) (G.upper_companion res _)
+  refine le_trans (le_of_eq ?_) (G.val_le_of_ratRestricts res _)
   have hSingletonVolumeZero : ∀ v, SupportQuotientGeometry.imageHalfSupportIntegral y {v} = 0 := fun v => by rw [SupportQuotientGeometry.imageHalfSupportIntegral, coe_singleton, Set.image_singleton, halfPerimeter_singleton]
-  rw [G.bigTensor _ fun i => diagonal_ne_zero _, G.val_uniform, SupportQuotientGeometry.g_eq_volume G y hS, sum_congr rfl fun i _ => block i]
+  rw [G.bigTensor _ fun i => diagonal_ne_zero _, G.val_uniform, SupportQuotientGeometry.g_eq_image_half_support G y hS, sum_congr rfl fun i _ => block i]
   simp only [Fintype.sum_option, D, Option.elim, hSingletonVolumeZero, sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul]
   ring
 
@@ -115,22 +115,22 @@ theorem HasSpreadGain.extend2 {G : Flat} {S : (∀ v, X v) → ℚ} {T : (∀ v,
   have hCoordMemRange : ∀ z, replicate3 S A z ≠ 0 → ∀ p, z p ∈ Set.range (e p.1) := fun z hz p => by
     rw [replicate_eq_of_basepoint _ a₀, ne_eq, ite_eq_right_iff, Classical.not_imp] at hz
     exact (hz.1 p.1 p.2).symm ▸ h0 _ hz.2 p.1
-  have squareThickening : Equivalent (replicate3 S A) (replicate3 T A) := ⟨IntRestricts.extend2 (fun p : V × A => e p.1) (fun p => he p.1) h' hCoordMemRange,
+  have hEquiv : Equivalent (replicate3 S A) (replicate3 T A) := ⟨IntRestricts.extend2 (fun p : V × A => e p.1) (fun p => he p.1) h' hCoordMemRange,
     IntRestricts.sub' (fun p : V × A => e p.1) fun z => (h' z).symm⟩
-  rw [base, G.congr squareThickening]
+  rw [base, G.congr hEquiv]
 
 section chain
 variable {E : Type} [Fintype E] [DecidableEq E] {X : Bool ⊕ E → Type} [∀ v, Fintype (X v)]
 variable {T : (∀ v, X v) → ℚ} {ξ : E → ℝ} {Y : ℝ} {Γ : Type} [Group Γ] {ρ : ∀ v, Γ →* Equiv.Perm (X v)}
 
 theorem ChainedSymmetricConfig.flat_val_le_support_bound (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L : ℝ} (hL : 1 ≤ L) :
-    G.val (mkLabeled T (trapezoidPositions ξ L)) ≤ (L - 1) * logFiberCard T (.inl true) + logFiberCard T (.inl false) + layerIntegral T ξ +
-      logFiberCard T (.inl false) * Y ^ 2 / 4 := SupportQuotientGeometry.triangle_value_le_of_one_le h G hL
+    G.val (mkLabeled T (trapezoidPositions ξ L)) ≤ (L - 1) * logCoordSupportCard T (.inl true) + logCoordSupportCard T (.inl false) + layerIntegral T ξ +
+      logCoordSupportCard T (.inl false) * Y ^ 2 / 4 := SupportQuotientGeometry.triangle_value_le_of_one_le h G hL
 
-theorem ChainedSymmetricConfig.squareThickening (h : ChainedSymmetricConfig T ξ Y Γ ρ) {L D δ Q : ℝ} (hL : 2 ≤ L) (hD : 0 ≤ D) (hδ : 0 ≤ δ)
-    (hLogFiberLe : logFiberCard T (.inl false) ≤ logFiberCard T (.inl true) + δ) (hQ : ∀ s, logFiberCard T (.inl s) * Y ^ 2 ≤ Q) :
-    HasUniformSpreadGain T (trapezoidPositions ξ L) (L * logFiberCard T (.inl true) + layerIntegral T ξ - D)
-      (logFiberCard T (.inl true) - 4 * (D + δ + Q) / L) := fun G hf => SupportQuotientGeometry.triangle_growth_of_error_bounds h G hL hLogFiberLe hQ hf hD hδ
+theorem ChainedSymmetricConfig.uniform_spread_gain (h : ChainedSymmetricConfig T ξ Y Γ ρ) {L D δ Q : ℝ} (hL : 2 ≤ L) (hD : 0 ≤ D) (hδ : 0 ≤ δ)
+    (hLogFiberLe : logCoordSupportCard T (.inl false) ≤ logCoordSupportCard T (.inl true) + δ) (hQ : ∀ s, logCoordSupportCard T (.inl s) * Y ^ 2 ≤ Q) :
+    HasUniformSpreadGain T (trapezoidPositions ξ L) (L * logCoordSupportCard T (.inl true) + layerIntegral T ξ - D)
+      (logCoordSupportCard T (.inl true) - 4 * (D + δ + Q) / L) := fun G hf => SupportQuotientGeometry.triangle_growth_of_error_bounds h G hL hLogFiberLe hQ hf hD hδ
 end chain
 
 end AuxiliaryTheory.PlanarValuation

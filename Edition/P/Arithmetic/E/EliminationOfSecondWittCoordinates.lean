@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittCarryAndWeightedPolynomialLifts
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 section Witt
 variable {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
@@ -144,7 +144,7 @@ private theorem relation_coeff_one_sub_deriv_supported [CharP K p] (𝒟 : Algeb
   rw [hrel, wittEvalZeroPow, wittEvalPoly, aeval_eval_nested_X_eq_eval_map, ← Polynomial.derivative_map,
     ← witt_variables_coeff_of_lt_two p K l 1 one_lt_two, eval_coeff_one_eq_teich_add_deriv, add_sub_cancel_right]
   set t := WittVector.teichmuller p ((wittVariables p (fun _ : ι ↦ 2) K l).coeff 0)
-  let y : ι → WittVector p (JetCoeffIndex K 2 ι) := fun i ↦
+  let y : ι → WittVector p (UniformCoordPolynomial K 2 ι) := fun i ↦
     if i = l then t else if i ∈ 𝒟.T then wittVariables p (fun _ : ι ↦ 2) K i else 0
   have hT : (fun i : 𝒟.T ↦ y i.1) = fun i ↦ wittVariables p (fun _ : ι ↦ 2) K i.1 :=
     funext fun i ↦ by simp [y, ne_of_mem_of_not_mem i.2 hWitness, i.2]
@@ -209,15 +209,15 @@ private theorem witt_eval_coeff_bounds_of_total_degree_le [CharP K p] (hC : witt
   rw [show (p : ℝ) * (c * 1 / p) = c by field_simp] at h
   exact ⟨h, by simpa using h1⟩
 
-private theorem mem_weight_at_most_of_le26 {Q : JetCoeffIndex K 2 ι} {a b : ℝ} (h : Q ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 a)
+private theorem mem_weight_at_most_of_le26 {Q : UniformCoordPolynomial K 2 ι} {a b : ℝ} (h : Q ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 a)
     (hab : a ≤ b) : Q ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 b :=
   mem_weightAtMost_iff.2 fun m hm ↦ (mem_weightAtMost_iff.1 h m hm).trans hab
 
 private theorem monomial_mem_weight_at_most_index_weight (m : WittMultiIndex fun _ : ι ↦ 2) :
-    (monomial m 1 : JetCoeffIndex K 2 ι) ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (indexWeight p 1 m) :=
+    (monomial m 1 : UniformCoordPolynomial K 2 ι) ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (indexWeight p 1 m) :=
   mem_weightAtMost_iff.2 fun a ha ↦ by rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
 
-private theorem prod_mem_weight_at_most10 {β : Type} (s : Finset β) (f : β → JetCoeffIndex K 2 ι) {c : ℝ}
+private theorem prod_mem_weight_at_most10 {β : Type} (s : Finset β) (f : β → UniformCoordPolynomial K 2 ι) {c : ℝ}
     (h : ∀ b ∈ s, f b ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 c) :
     ∏ b ∈ s, f b ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (s.card * c) := by
   induction s using Finset.cons_induction with
@@ -229,11 +229,11 @@ private theorem prod_mem_weight_at_most10 {β : Type} (s : Finset β) (f : β �
     push_cast
     ring
 
-private theorem mul_weight_at_most_mono2 (H : Submodule K (JetCoeffIndex K 2 ι)) {r r' : ℝ} (h : r ≤ r') :
+private theorem mul_weight_at_most_mono2 (H : Submodule K (UniformCoordPolynomial K 2 ι)) {r r' : ℝ} (h : r ≤ r') :
     H * weightAtMost p (fun _ : ι ↦ 2) K 1 r ≤ H * weightAtMost p (fun _ : ι ↦ 2) K 1 r' :=
   mul_le_mul' le_rfl fun _ hx ↦ mem_weight_at_most_of_le26 hx h
 
-private theorem mul_mem_mul_weight_at_most4 {H : Submodule K (JetCoeffIndex K 2 ι)} {x y : JetCoeffIndex K 2 ι} {r k : ℝ}
+private theorem mul_mem_mul_weight_at_most4 {H : Submodule K (UniformCoordPolynomial K 2 ι)} {x y : UniformCoordPolynomial K 2 ι} {r k : ℝ}
     (hx : x ∈ H * weightAtMost p (fun _ : ι ↦ 2) K 1 r) (hy : y ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 k) :
     x * y ∈ H * weightAtMost p (fun _ : ι ↦ 2) K 1 (r + k) := by
   have h : H * weightAtMost p (fun _ : ι ↦ 2) K 1 r * weightAtMost p (fun _ : ι ↦ 2) K 1 k ≤
@@ -253,8 +253,8 @@ private def selectedDegree (D : CoordIndex (fun _ : ι ↦ 2) → Prop) [Decidab
   Finsupp.weight (fun v ↦ if D v then 1 else 0) m
 
 variable (p) in
-private def MonomialSubstitutionBounds (H : Submodule K (JetCoeffIndex K 2 ι)) (D : CoordIndex (fun _ : ι ↦ 2) → Prop)
-    [DecidablePred D] (b : JetCoeffIndex K 2 ι) (s : CoordIndex (fun _ : ι ↦ 2) → JetCoeffIndex K 2 ι) (β : ℝ)
+private def MonomialSubstitutionBounds (H : Submodule K (UniformCoordPolynomial K 2 ι)) (D : CoordIndex (fun _ : ι ↦ 2) → Prop)
+    [DecidablePred D] (b : UniformCoordPolynomial K 2 ι) (s : CoordIndex (fun _ : ι ↦ 2) → UniformCoordPolynomial K 2 ι) (β : ℝ)
     (m : WittMultiIndex fun _ : ι ↦ 2) : Prop :=
   (selectedDegree D m : ℝ) ≤ indexWeight p 1 m ∧
     aeval (fun v ↦ if D v then b * X v else X v) (monomial m (1 : K)) =
@@ -265,8 +265,8 @@ private def MonomialSubstitutionBounds (H : Submodule K (JetCoeffIndex K 2 ι)) 
         aeval (fun v ↦ if D v then s v else X v) (monomial m (1 : K)) ∈
       H * weightAtMost p (fun _ : ι ↦ 2) K 1 (indexWeight p 1 m + β * selectedDegree D m)
 
-variable {H : Submodule K (JetCoeffIndex K 2 ι)} {D : CoordIndex (fun _ : ι ↦ 2) → Prop} [DecidablePred D]
-  {b : JetCoeffIndex K 2 ι} {s : CoordIndex (fun _ : ι ↦ 2) → JetCoeffIndex K 2 ι} {β : ℝ}
+variable {H : Submodule K (UniformCoordPolynomial K 2 ι)} {D : CoordIndex (fun _ : ι ↦ 2) → Prop} [DecidablePred D]
+  {b : UniformCoordPolynomial K 2 ι} {s : CoordIndex (fun _ : ι ↦ 2) → UniformCoordPolynomial K 2 ι} {β : ℝ}
 
 private theorem monomial_substitution_bounds_zero : MonomialSubstitutionBounds p H D b s β 0 := by
   refine ⟨by simp [selectedDegree, indexWeight], by simp [selectedDegree], ?_, by simp⟩
@@ -284,7 +284,7 @@ private theorem monomial_substitution_bounds_add (hb : b ∈ weightAtMost p (fun
     rw [hg, hn]
     push_cast
     ring
-  have hm : (monomial (m₁ + m₂) (1 : K) : JetCoeffIndex K 2 ι) = monomial m₁ 1 * monomial m₂ 1 := by
+  have hm : (monomial (m₁ + m₂) (1 : K) : UniformCoordPolynomial K 2 ι) = monomial m₁ 1 * monomial m₂ 1 := by
     rw [monomial_mul_monomial, one_mul]
   have hΦ : aeval (fun v ↦ if D v then b * X v else X v) (monomial m₂ (1 : K)) ∈
       weightAtMost p (fun _ : ι ↦ 2) K 1 (indexWeight p 1 m₂ + β * selectedDegree D m₂) := by
@@ -294,7 +294,7 @@ private theorem monomial_substitution_bounds_add (hb : b ∈ weightAtMost p (fun
   · rw [hm, map_mul, hr]
     exact mul_mem_weightAtMost d₁ d₂
   · rw [hm, map_mul, map_mul, hr]
-    have key : ∀ x y z w : JetCoeffIndex K 2 ι, x * y - z * w = (x - z) * y + (y - w) * z := fun _ _ _ _ ↦ by
+    have key : ∀ x y z w : UniformCoordPolynomial K 2 ι, x * y - z * w = (x - z) * y + (y - w) * z := fun _ _ _ _ ↦ by
       ring
     rw [key]
     refine add_mem (mul_mem_mul_weight_at_most4 r₁ hΦ) ?_
@@ -304,7 +304,7 @@ private theorem monomial_substitution_bounds_single (hD : ∀ v, D v → v.1.2 =
     (hs : ∀ v, D v → s v ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β))
     (hd : ∀ v, D v → b * X v - s v ∈ H * weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β))
     (v : CoordIndex fun _ : ι ↦ 2) : MonomialSubstitutionBounds p H D b s β (Finsupp.single v 1) := by
-  have hX : (monomial (Finsupp.single v 1) (1 : K) : JetCoeffIndex K 2 ι) = X v := rfl
+  have hX : (monomial (Finsupp.single v 1) (1 : K) : UniformCoordPolynomial K 2 ι) = X v := rfl
   have hWeightSingle : indexWeight p 1 (Finsupp.single v 1) = coordWeight p v := by simp [indexWeight, Finsupp.weight_single]
   have hn : selectedDegree D (Finsupp.single v 1) = if D v then 1 else 0 := by
     simp [selectedDegree, Finsupp.weight_single]
@@ -392,10 +392,10 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
   intro hC G G' hL _ ι _ _ 𝒟 g hs p _ K _ _ A hA
   classical
   have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  let D (l : {l // l ∉ 𝒟.T}) : JetCoeffIndex K 2 ι := wittEvalZeroPow p K (evalNested (fun i : 𝒟.T ↦
+  let D (l : {l // l ∉ 𝒟.T}) : UniformCoordPolynomial K 2 ι := wittEvalZeroPow p K (evalNested (fun i : 𝒟.T ↦
     (X i.1 : MvPolynomial ι ℤ)) (X l.1) (Polynomial.derivative (𝒟.ν l)))
-  let R (l : {l // l ∉ 𝒟.T}) : JetCoeffIndex K 2 ι := (wittEvalPoly p K (𝒟.rel l)).coeff 1
-  let E (l : {l // l ∉ 𝒟.T}) : JetCoeffIndex K 2 ι := ∏ m ∈ Finset.univ.erase l, D m
+  let R (l : {l // l ∉ 𝒟.T}) : UniformCoordPolynomial K 2 ι := (wittEvalPoly p K (𝒟.rel l)).coeff 1
+  let E (l : {l // l ∉ 𝒟.T}) : UniformCoordPolynomial K 2 ι := ∏ m ∈ Finset.univ.erase l, D m
   have hFrobProd : wittEvalZeroPow p K 𝒟.derivativeProduct = ∏ l, D l := by
     simp only [D, AlgebraicPresentation.derivativeProduct, wittEvalZeroPow, wittEvalPoly, map_prod, ← WittVector.constantCoeff_apply,
       Finset.prod_pow]
@@ -425,9 +425,9 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     subst ha
     simp [indexWeight, Finsupp.weight_single, coordWeight, h, hp]
   let IsUniformizingCoord (v : CoordIndex fun _ : ι ↦ 2) : Prop := v.1.1 ∉ 𝒟.T ∧ v.1.2 = 1
-  let s (v : CoordIndex fun _ : ι ↦ 2) : JetCoeffIndex K 2 ι := if h : v.1.1 ∈ 𝒟.T then 0 else
+  let s (v : CoordIndex fun _ : ι ↦ 2) : UniformCoordPolynomial K 2 ι := if h : v.1.1 ∈ 𝒟.T then 0 else
     wittEvalZeroPow p K 𝒟.derivativeProduct * X v - E ⟨v.1.1, h⟩ * R ⟨v.1.1, h⟩
-  let H : Submodule K (JetCoeffIndex K 2 ι) :=
+  let H : Submodule K (UniformCoordPolynomial K 2 ι) :=
     Submodule.span K {a | ∃ i, ∃ j < 2, a = (wittEvalPoly p K (𝒟.rel i)).coeff j}
   have hs' (v) (h : IsUniformizingCoord v) : s v ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β) := by
     simp only [s, h.1, ↓reduceDIte]
@@ -444,8 +444,8 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     rw [show E ⟨v.1.1, h.1⟩ * R ⟨v.1.1, h.1⟩ = R ⟨v.1.1, h.1⟩ * E ⟨v.1.1, h.1⟩ from mul_comm _ _]
     exact Submodule.mul_mem_mul hmem hE
   have key := monomial_substitution_bounds hFrobMem (fun v h ↦ h.2) hs' hd
-  let ψ : JetCoeffIndex K 2 ι →ₐ[K] JetCoeffIndex K 2 ι := aeval (fun v ↦ if IsUniformizingCoord v then s v else X v)
-  have hψ (Q : JetCoeffIndex K 2 ι) : ψ Q ∈ supported K (retainedCoords 𝒟.T) := by
+  let ψ : UniformCoordPolynomial K 2 ι →ₐ[K] UniformCoordPolynomial K 2 ι := aeval (fun v ↦ if IsUniformizingCoord v then s v else X v)
+  have hψ (Q : UniformCoordPolynomial K 2 ι) : ψ Q ∈ supported K (retainedCoords 𝒟.T) := by
     induction Q using MvPolynomial.induction_on with
     | C a => simpa [ψ] using Subalgebra.algebraMap_mem (supported K _) a
     | add f₁ f₂ hf₁ hf₂ => simpa [ψ] using add_mem hf₁ hf₂
@@ -499,7 +499,7 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
         A.coeff m • (wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree IsUniformizingCoord m) * ψ (monomial m 1)) =
         A.coeff m • ((aeval fun v ↦ if IsUniformizingCoord v then wittEvalZeroPow p K 𝒟.derivativeProduct * X v else X v)
           (monomial m (1 : K)) - ψ (monomial m 1)) * wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree IsUniformizingCoord m) := by
-      have hMonomialSmul : (monomial m (A.coeff m) : JetCoeffIndex K 2 ι) = A.coeff m • monomial m (1 : K) := by
+      have hMonomialSmul : (monomial m (A.coeff m) : UniformCoordPolynomial K 2 ι) = A.coeff m • monomial m (1 : K) := by
         rw [smul_monomial, smul_eq_mul, mul_one]
       rw [hMonomialSmul, he, ← pow_sub_mul_pow _ hmBound8]
       simp only [smul_eq_C_mul]

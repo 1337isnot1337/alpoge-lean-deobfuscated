@@ -118,19 +118,19 @@ theorem derivation_compatibility (o : Hypotheses) : PureShimura2.LatticeModel.De
 theorem frobenius_pair_iteration_properties (o : Hypotheses) : PureShimura2.LatticeModel.FrobeniusPairIterationProperties :=
   PureShimura2.LatticeModel.TriBits.leveled_pair_projection_bound (bridge_assembly_bound o)
 theorem lift_data_exists (o : Hypotheses) : PureShimura2.LatticeModel.LiftDataExists :=
-  PureShimura2.LatticeModel.hVolumeBound.lift_data_exists_of_bounds (bridge_assembly_bound o) (lattice_model_aux o) (bridge_orbit_derived o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.lift_data_exists_of_bounds (bridge_assembly_bound o) (lattice_model_aux o) (bridge_orbit_derived o)
 theorem lift_filtration_properties (o : Hypotheses) : PureShimura2.LatticeModel.LiftFiltrationProperties :=
-  PureShimura2.LatticeModel.hVolumeBound.lift_filtration_properties_of_bounds (bridge_assembly_bound o) (bridge_orbit_derived o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.lift_filtration_properties_of_bounds (bridge_assembly_bound o) (bridge_orbit_derived o)
 theorem algebraic_elements_in_filtration (o : Hypotheses) : PureShimura2.LatticeModel.AlgebraicElementsInFiltration :=
-  PureShimura2.LatticeModel.hVolumeBound.algebraic_elements_in_filtration2 (bridge_orbit_derived o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.algebraic_elements_in_filtration2 (bridge_orbit_derived o)
 theorem frobenius_equation_descent (o : Hypotheses) : PureShimura2.LatticeModel.FrobeniusEquationDescent :=
-  PureShimura2.LatticeModel.hVolumeBound.frobenius_equation_descent_of_bounds (bridge_assembly_bound o) (bridge_orbit_derived o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.frobenius_equation_descent_of_bounds (bridge_assembly_bound o) (bridge_orbit_derived o)
 theorem graded_family_lift_exists (o : Hypotheses) : PureShimura2.LatticeModel.GradedFamilyLiftExists :=
   PureShimura2.LatticeModel.TriBits.main_assembly_of_inputs2 (parallel_transport_unique o) (frobenius_structure_unique o) (gauge_normal_form_unique o) (bridge_assembly_bound o) (lift_filtration_properties o) (algebraic_elements_in_filtration o) (frobenius_equation_descent o)
 theorem effective_torus_from_unipotents (_o : Hypotheses) : PureShimura2.LatticeModel.EffectiveTorusFromUnipotents :=
   PureShimura2.LatticeModel.UnipotentWeightBounds.jordan_torus_scaling
 theorem effective_automorphism_finite_index (o : Hypotheses) : PureShimura2.LatticeModel.EffectiveAutomorphismFiniteIndex :=
-  PureShimuraBounds2.QuantitativeReduction.hBound6.hkLe3 (lattice_model_comparison ‹_›)
+  PureShimuraBounds2.QuantitativeReduction.QuantitativeInputReductions.hkLe3 (lattice_model_comparison ‹_›)
 theorem iwasawa_decomp_statement (_o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.iwasawaDecompStatement :=
   PureShimuraBounds2.QuantitativeReduction.estimates_of_bounded_fibers (finite_growth_reduction ‹_›) (PureShimuraBounds2.FiniteGrowthAlgebra.of_groundRelation PureShimuraBounds2.QuantitativeReduction.ack_nine_ground).exists_decomp4
 theorem coprime_power_factorization_bound (o : Hypotheses) : PureShimura2.LatticeModel.B.CoprimePowerFactorizationBound :=
@@ -145,16 +145,16 @@ theorem bounded_denominator_statement (_o : Hypotheses) : PureShimura2.FiniteGro
   PureShimuraBounds2.QuantitativeReduction.estimates_of_bounded_fibers (finite_growth_lower_bound ‹_›) (PureShimuraBounds2.FiniteGrowthAlgebra.of_groundRelation PureShimuraBounds2.QuantitativeReduction.ack_nine_ground).lb
 theorem hensel_lifting_statement (_o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.henselLiftingStatement :=
   PureShimuraBounds2.QuantitativeReduction.estimates_of_bounded_fibers (finite_growth_regularity ‹_›) (PureShimuraBounds2.FiniteGrowthAlgebra.of_groundRelation PureShimuraBounds2.QuantitativeReduction.ack_nine_ground).reg
-theorem etale_frame_exists (o : Hypotheses) : PureShimura2.hCoordBounds.EtaleFrameExists :=
+theorem etale_frame_exists (o : Hypotheses) : PureShimura2.FrobeniusChartsAndTransfer.EtaleFrameExists :=
   PureShimuraBounds2.QuantitativeReduction.bound_of_pow_two_constraints (estimate_of_abelian_variety o) (PureShimuraBounds2.FiniteGrowthAlgebra.intervalProjection2 (bridge_orbit_derived o))
-theorem weight_projector_witnesses (o : Hypotheses) : PureShimura2.hCoordBounds.WeightProjectorWitnesses :=
+theorem weight_projector_witnesses (o : Hypotheses) : PureShimura2.FrobeniusChartsAndTransfer.WeightProjectorWitnesses :=
   PureShimuraBounds2.QuantitativeReduction.bound_of_pow_two_constraints (heights_of_abelian_variety o) (PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_33 (bridge_orbit_derived o))
 theorem good_hash_uniform2 (o : Hypotheses) : PureShimura2.LatticeModel.GoodHashUniform :=
-  (PureShimura2.hCoordBounds.good_hash_and_adjusted_transfer (bridge_orbit_derived o) (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (frobenius_deformation_unique o) (derivation_compatibility o) (bridge_assembly_bound o) (frobenius_pair_iteration_properties o) (lift_data_exists o) (graded_family_lift_exists o) (lift_admissible_and_unique o) (group_structure_and_hecke_tori o) (base_change_invariance o) (bridge_filtration_derived o) (effective_torus_from_unipotents o) (effective_automorphism_finite_index o) (orbit_bound_transfer_hypothesis o) (chevalley_relations_statement o) (automorphism_decomp_statement o) (lang_lemma_statement o) (bounded_denominator_statement o) (hensel_lifting_statement o) (finite_growth_aux o) (height_bridge_frame_statement o) (etale_frame_exists o) (weight_projector_witnesses o)).1
+  (PureShimura2.FrobeniusChartsAndTransfer.good_hash_and_adjusted_transfer (bridge_orbit_derived o) (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (frobenius_deformation_unique o) (derivation_compatibility o) (bridge_assembly_bound o) (frobenius_pair_iteration_properties o) (lift_data_exists o) (graded_family_lift_exists o) (lift_admissible_and_unique o) (group_structure_and_hecke_tori o) (base_change_invariance o) (bridge_filtration_derived o) (effective_torus_from_unipotents o) (effective_automorphism_finite_index o) (orbit_bound_transfer_hypothesis o) (chevalley_relations_statement o) (automorphism_decomp_statement o) (lang_lemma_statement o) (bounded_denominator_statement o) (hensel_lifting_statement o) (finite_growth_aux o) (height_bridge_frame_statement o) (etale_frame_exists o) (weight_projector_witnesses o)).1
 theorem cartan_decomp_statement (o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.cartanDecompStatement :=
   PureShimuraBounds2.QuantitativeReduction.estimates_of_bounded_fibers (finite_growth_of_abelian_variety ‹_›) (PureShimuraBounds2.FiniteGrowthAlgebra.of_groundRelation PureShimuraBounds2.QuantitativeReduction.ack_nine_ground).isActiveSlot
 theorem cartan_refinement_bounded (_o : Hypotheses) : PureShimura2.PadicFrobeniusLift.CartanRefinementBounded :=
-  PureShimuraBounds2.QuantitativeReduction.estimates_of_bounded_fibers (factorial_estimate ‹_›) (PureShimuraBounds2.FiniteGrowthAlgebra.of_groundRelation PureShimuraBounds2.QuantitativeReduction.ack_nine_ground).fact
+  PureShimuraBounds2.QuantitativeReduction.estimates_of_bounded_fibers (cartan_double_coset_refinement ‹_›) (PureShimuraBounds2.FiniteGrowthAlgebra.of_groundRelation PureShimuraBounds2.QuantitativeReduction.ack_nine_ground).fact
 theorem polynomial_deformation_bounded (_o : Hypotheses) : PureShimura2.PadicFrobeniusLift.PolynomialDeformationBounded :=
   PureShimuraBounds2.QuantitativeReduction.estimates_of_bounded_fibers (quantitative_aux ‹_›) (PureShimuraBounds2.FiniteGrowthAlgebra.of_groundRelation PureShimuraBounds2.QuantitativeReduction.ack_nine_ground).exists_equivariant_bound
 theorem routing_equalities_yield_pairs (o : Hypotheses) : PureShimura2.LatticeModel.RoutingEqualitiesYieldPairs :=
@@ -172,7 +172,7 @@ theorem residue_trivial_in_group (_o : Hypotheses) : PureShimura2.LatticeModel.R
 theorem frame_stability (o : Hypotheses) : PureShimura2.LatticeModel.FrameStability2 :=
   PureShimura2.LatticeModel.X.frame_stability_chain (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (bridge_orbit_derived o) (residue_trivial_in_group o) (isogeny_relation_axioms o) (formal_neighbor_relation_axioms o)
 theorem adjusted_degree_over_transfer (o : Hypotheses) : PureShimura2.LatticeModel.AdjustedDegreeOverTransfer :=
-  (PureShimura2.hCoordBounds.good_hash_and_adjusted_transfer (bridge_orbit_derived o) (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (frobenius_deformation_unique o) (derivation_compatibility o) (bridge_assembly_bound o) (frobenius_pair_iteration_properties o) (lift_data_exists o) (graded_family_lift_exists o) (lift_admissible_and_unique o) (group_structure_and_hecke_tori o) (base_change_invariance o) (bridge_filtration_derived o) (effective_torus_from_unipotents o) (effective_automorphism_finite_index o) (orbit_bound_transfer_hypothesis o) (chevalley_relations_statement o) (automorphism_decomp_statement o) (lang_lemma_statement o) (bounded_denominator_statement o) (hensel_lifting_statement o) (finite_growth_aux o) (height_bridge_frame_statement o) (etale_frame_exists o) (weight_projector_witnesses o)).2
+  (PureShimura2.FrobeniusChartsAndTransfer.good_hash_and_adjusted_transfer (bridge_orbit_derived o) (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (frobenius_deformation_unique o) (derivation_compatibility o) (bridge_assembly_bound o) (frobenius_pair_iteration_properties o) (lift_data_exists o) (graded_family_lift_exists o) (lift_admissible_and_unique o) (group_structure_and_hecke_tori o) (base_change_invariance o) (bridge_filtration_derived o) (effective_torus_from_unipotents o) (effective_automorphism_finite_index o) (orbit_bound_transfer_hypothesis o) (chevalley_relations_statement o) (automorphism_decomp_statement o) (lang_lemma_statement o) (bounded_denominator_statement o) (hensel_lifting_statement o) (finite_growth_aux o) (height_bridge_frame_statement o) (etale_frame_exists o) (weight_projector_witnesses o)).2
 theorem approximate_solution_exists (o : Hypotheses) : PureShimura2.LatticeModel.ApproximateSolutionExists :=
   PureShimura2.LatticeModel.FinalAssembly4.approx_solution_exists (parallel_transport_unique o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (lift_filtration_properties o)
 theorem pair_admits_triangular_correction (_o : Hypotheses) : PureShimura2.LatticeModel.PairAdmitsTriangularCorrection :=
@@ -184,7 +184,7 @@ theorem pair_witness_exists (o : Hypotheses) : PureShimura2.LatticeModel.PairWit
 theorem pair_relation_unique_target2 (o : Hypotheses) : PureShimura2.LatticeModel.PairRelationUniqueTarget :=
   PureShimura2.LatticeModel.X.pair_relation_unique_target (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (bridge_orbit_derived o) (bridge_assembly_bound o) (frobenius_deformation_unique o) (adjusted_degree_over_transfer o) (approximate_solution_exists o) (lift_filtration_properties o) (pair_chart_exponent_bound o) (pair_witness_exists o) (formal_neighbor_relation_axioms o) (residue_trivial_in_group o) (automorphism_decomp_statement o) (finite_growth_aux o) (effective_torus_from_unipotents o) (effective_automorphism_finite_index o)
 theorem two_variable_frobenius_lift_exists2 (o : Hypotheses) : PureShimura2.LatticeModel.TwoVariableFrobeniusLiftExists :=
-  PureShimura2.LatticeModel.hVolumeBound.two_variable_frobenius_lift_exists (bridge_assembly_bound o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.two_variable_frobenius_lift_exists (bridge_assembly_bound o)
 theorem pair_relation_depends_on_data (o : Hypotheses) : PureShimura2.LatticeModel.PairRelationDependsOnData :=
   PureShimura2.LatticeModel.FinalAssembly4.pair_relation_depends_on_data2 (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (bridge_orbit_derived o) (bridge_assembly_bound o) (frobenius_deformation_unique o) (lattice_model_aux o) (two_variable_frobenius_lift_exists2 o)
 theorem isogeny_pair_transport_property (o : Hypotheses) : PureShimura2.LatticeModel.FormTransportPreservesThetaData :=
@@ -254,7 +254,7 @@ theorem chevalley_group_transport_package (o : Hypotheses) : PureShimura2.Lattic
 theorem gamma_orbit_torus_property (o : Hypotheses) : PureShimura2.LatticeModel.RationalTorusFromCommuting :=
   PureShimura2.LatticeModel.rational_torus_of_commuting (torus_filtration_group_property o) (gamma_orbit_input o) (orbit_model_input o) (orbit_model_reduction o)
 theorem lie_domain_orbit_property (o : Hypotheses) : PureShimura2.LatticeModel.ThetaBoundForTorusVectors :=
-  PureShimuraBounds2.QuantitativeReduction.hBound6.doubleLowerThreshold (bridge_orbit_aux_input o)
+  PureShimuraBounds2.QuantitativeReduction.QuantitativeInputReductions.doubleLowerThreshold (bridge_orbit_aux_input o)
 theorem lattice_orbit_aux_property (o : Hypotheses) : PureShimura2.LatticeModel.TorusSemisimpleOrderBound :=
   PureShimura2.LatticeModel.H.theta_height_bound_from_torsion_rigidity (bridge_orbit_input o) (bridge_orbit_aux_input o)
 theorem gradient_main_step_implication (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.mainStepImplication :=
@@ -306,17 +306,17 @@ theorem geometric_point_stabilizer_for_scheme (o : Hypotheses) (S : PureShimura2
 theorem geometric_point_stabilizer_bound (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.RestrictedStabilizerBoundQuantified :=
   PureShimuraBounds2.QuantitativeReduction.PointCountHypotheses.uniform_bound_of_inputs
 theorem lie_domain_gradient_hypothesis (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.algebraicSeriesHeightStmt :=
-  PureShimuraBounds2.QuantitativeReduction.hBound6.series_coeff_height_bound (gradient_models_core ‹_›)
+  PureShimuraBounds2.QuantitativeReduction.QuantitativeInputReductions.series_coeff_height_bound (algebraic_series_coeff_height_bound ‹_›)
 theorem point_count_gradient_hypothesis (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.frameSeriesHeightStmt :=
   PureShimuraBounds2.QuantitativeReduction.PointCountHypotheses.embedding6
 theorem lie_domain_subalgebra_hypothesis (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.definingEquationHeightStmt :=
-  PureShimuraBounds2.QuantitativeReduction.hBound6.conjugator_height_bound (gradient_models_reduction ‹_›)
+  PureShimuraBounds2.QuantitativeReduction.QuantitativeInputReductions.conjugator_height_bound (support_equations_height_bound ‹_›)
 theorem stabilizer_gradient_for_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.TangentSymplecticCorrespondence.linearEquationsHeightStmt S :=
-  stabilizer_gradient_implication o S (geometric_point_stabilizer_for_scheme o S) (geometric_point_stabilizer_bound o) (lie_domain_orbit_property o) (gradient_model_input o) (gradient_factorization_input o) (rank_embedding_input o) (gradient_auxiliary_input o) (lie_domain_gradient_hypothesis o) (gradient_models_main o) (point_count_gradient_hypothesis o) (lie_domain_subalgebra_hypothesis o)
+  stabilizer_gradient_implication o S (geometric_point_stabilizer_for_scheme o S) (geometric_point_stabilizer_bound o) (lie_domain_orbit_property o) (gradient_model_input o) (gradient_factorization_input o) (rank_embedding_input o) (gradient_auxiliary_input o) (lie_domain_gradient_hypothesis o) (conjugate_pair_series_relation o) (point_count_gradient_hypothesis o) (lie_domain_subalgebra_hypothesis o)
 theorem lie_domain_height_hypothesis (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.rationalGeneratorsStmt :=
-  PureShimuraBounds2.QuantitativeReduction.hBound6.exists_integral_conjugate (domain_theta_embedding_exists ‹_›)
+  PureShimuraBounds2.QuantitativeReduction.QuantitativeInputReductions.exists_integral_conjugate (cartan_conjugacy ‹_›)
 theorem lie_domain_chart_hypothesis (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.numberFieldReductionStmt :=
-  PureShimuraBounds2.QuantitativeReduction.hBound6.bad_prime_product_bound (gradient_models_finite ‹_›)
+  PureShimuraBounds2.QuantitativeReduction.QuantitativeInputReductions.bad_prime_product_bound (bounded_bad_prime_product ‹_›)
 theorem height_dominated_lattice_for_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.LatticeModel.ExtensionNormalisesBasepoint S :=
   height_dominated_scheme_implication o S PureShimuraBounds2.QuantitativeReduction.PointCountHypotheses.gen (chevalley_relations_statement o) (bridge_orbit_derived o) (lift_admissible_and_unique o) (frobenius_structure_unique o) (isogeny_relation_axioms o) (formal_neighbor_relation_axioms o) (frobenius_transport_compatible o) (rank_embeddings_from_sampling o) (rank_embedding_input o) (gradient_scheme_input o S) (stabilizer_gradient_for_scheme o S) (lie_domain_height_hypothesis o) (lie_domain_chart_hypothesis o)
 theorem height_bound_for_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.LatticeModel.PolynomialHeightBound3 S :=
@@ -324,13 +324,13 @@ theorem height_bound_for_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : Pu
 theorem gradient_height_hensel_implication (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.stabilizerImplication :=
   PureShimura2.TangentSymplecticCorrespondence.Q.stabilizer_implication_proof
 theorem height_dominated_isogeny_property (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.adKernelInvariantStmt :=
-  PureShimura2.TangentSymplecticCorrespondence.Db.assembly_from_positivity_inputs (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (automorphism_decomp_statement o) (bridge_orbit_derived o) (isogeny_relation_axioms o) (gradient_models_assembly o) (torus_filtration_group_property o) (isogeny_neighbor_group_property o) (gradient_transport_model_property o)
+  PureShimura2.TangentSymplecticCorrespondence.Db.assembly_from_positivity_inputs (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (automorphism_decomp_statement o) (bridge_orbit_derived o) (isogeny_relation_axioms o) (coprime_torsion_kernel_criterion o) (torus_filtration_group_property o) (isogeny_neighbor_group_property o) (gradient_transport_model_property o)
 theorem height_dominated_gradient_implication (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.compatibleWeightImplication :=
   PureShimura2.TangentSymplecticCorrespondence.Db.main_reduction_assembly4 (parallel_transport_unique o) (transport_compatible_with_pullback o) (frobenius_structure_unique o) (automorphism_decomp_statement o) (bridge_orbit_derived o) (isogeny_relation_axioms o) (adapted_polynomial_basis2 o) (primeFiltration_find o) (polynomial_perturbation_bounds o) (local_expansion_valuation o)
 theorem gradient_transport_height_property (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.thetaQuotientExpansionStmt :=
   PureShimura2.TangentSymplecticCorrespondence.T.consequence_of_frame_rigidity (parallel_transport_unique o) (transport_compatible_with_pullback o) (gauge_normal_form_unique o) (frobenius_structure_unique o) (automorphism_decomp_statement o) (bridge_orbit_derived o) (isogeny_relation_axioms o) (gradient_model_input o)
 theorem height_dominated_gradient_consequence (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.compatibleWeightPowerStmt :=
-  height_dominated_gradient_implication o (group_structure_and_hecke_tori o) (isogeny_neighbor_group_property o) (formal_neighbor_relation_axioms o) (gauge_normal_form_unique o) (gradient_model_input o) (gradient_factorization_input o) (norm_form_degree_bound o) (gradient_model_bounds o) (gradient_transport_model_property o) (gradient_norm_degree_consequence o) (gradient_transport_height_property o) (gradient_models_descent o) (gradient_auxiliary_reduction o)
+  height_dominated_gradient_implication o (group_structure_and_hecke_tori o) (isogeny_neighbor_group_property o) (formal_neighbor_relation_axioms o) (gauge_normal_form_unique o) (gradient_model_input o) (gradient_factorization_input o) (norm_form_degree_bound o) (gradient_model_bounds o) (gradient_transport_model_property o) (gradient_norm_degree_consequence o) (gradient_transport_height_property o) (algebraic_lipschitz_family_coincidence o) (gradient_auxiliary_reduction o)
 theorem gradient_hensel_orbit_property (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.torsionStabilizerStmt :=
   PureShimura2.FiniteGrowthAlgebra.torsion_stabilizer_of_hensel (bridge_orbit_derived o) (hensel_lifting_statement o)
 theorem gradient_height_hensel_package (o : Hypotheses) : PureShimura2.LatticeModel.BaseRationalAndFrameRefined :=

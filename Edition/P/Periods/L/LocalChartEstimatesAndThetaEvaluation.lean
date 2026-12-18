@@ -18,7 +18,7 @@ theorem importedCharts.IsChartCoordinates.conjProportional_smul_iff {P : Algebra
   ProjectiveCoordCover.FieldInequalityAt.smul ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩ h
 
 theorem importedCharts.IsChartCoordinates.exists_factor_of_surjective {e : AlgNumbers →+* ℂ} {P : CoordinateFamily B (e.comp (algebraMap K AlgNumbers))} {x : ι → ℂ} {y : ι → AlgNumbers}
-    (h : c.IsChartCoordinates P.exists_morphism_of_point_map x) (hy : ∀ i, e (y i) = x i) : ∃ Q : GeometricPoint2 B, c.IsChartCoordinates Q.exists_morphism_of_point_map y := by
+    (h : c.IsChartCoordinates P.schemeHom x) (hy : ∀ i, e (y i) = x i) : ∃ Q : GeometricPoint2 B, c.IsChartCoordinates Q.schemeHom y := by
   obtain rfl := funext hy
   exact (ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩ (algebraMap K AlgNumbers) e (P := P.hom) h).imp
     fun _ => And.left

@@ -246,17 +246,17 @@ def ResidueDiskRootCount : Prop :=
 
 def ResidueDiskRootStep : Prop := GaussNormProperties2 → ResidueDiskRootCount
 
-def RelativeHeightBounds : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
+def ResidueDiskOrderSum : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ f a (l : L), EnumeratesGaussValuations b V.v f → (∀ i, V.v i a = 1) →
   ∑ᶠ (x : Place5 Ω F) (_ : x.OrderAtLeast3 0 f ∧ b (x.val f - algebraMap L Ω l) < 1), x.order3 a =
     ∑ᶠ (β : S.ComponentPlace) (_ : V.IsRegular3 f β ∧ V.ev β f = l), β.2.order3 (V.red β.1 a)
 
-def ModelPointsStatement : Prop := FunctionFieldInputs → GaussNormProperties2 → GaussPointCriterion → ClosureToolkitHolds → NormReductionCompatible → NormDivisorMultiplicity → ResidueDiskRootCount → RelativeHeightBounds
+def ModelPointsStatement : Prop := FunctionFieldInputs → GaussNormProperties2 → GaussPointCriterion → ClosureToolkitHolds → NormReductionCompatible → NormDivisorMultiplicity → ResidueDiskRootCount → ResidueDiskOrderSum
 
 def PoleDegreeAdditive : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ f, EnumeratesGaussValuations b V.v f →
-  (isBetweenAt_of_affine Ω f).poleDegree = ∑ i, (isBetweenAt_of_affine L (V.red i f)).poleDegree
+  (principalDivisor Ω f).poleDegree = ∑ i, (principalDivisor L (V.red i f)).poleDegree
 
-def PoleDegreeAdditiveStep : Prop := FunctionFieldInputs → GaussPointCriterion → ClosureToolkitHolds → RelativeHeightBounds → PoleDegreeAdditive
+def PoleDegreeAdditiveStep : Prop := FunctionFieldInputs → GaussPointCriterion → ClosureToolkitHolds → ResidueDiskOrderSum → PoleDegreeAdditive
 
 end ArithmeticCore.ValuedFunctionFields.GluingAndGenusBound

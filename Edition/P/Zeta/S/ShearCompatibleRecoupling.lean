@@ -1,7 +1,11 @@
 /- Reading edition
-Constructs a new nondegenerate box variable compatible with the sheared input so shears of
-sums factor, and bounds its partition element distance from the original by an entropy
-based error.
+`exists_shear_compatible_box` assumes `Uniform2` for the pair of `B'` and `Z`, a
+`scaleGap` hypothesis, `2 ≤ denominator`, `100 ≤ T`, and a bound on each `N α`. It
+constructs `B` with `Uniform2` for the pair of `B` and the sheared `Z`, and the shear
+of a `liftAdd` sum equals the `liftAdd` of `B` with the sheared term at every index.
+It also bounds the distance between the two `partitionValue` values by an entropy
+based error in `denominator` and `T`. Note `hIndexJ` is the hypothesis
+`2 ≤ denominator`, not an index.
 -/
 
 module
@@ -31,20 +35,20 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 
 theorem exists_shear_compatible_box (w : ZeroEstimates.Setup2) {Pl Rest σ : Type} [Fintype Pl] [Fintype Rest] [Fintype σ]
     [DecidableEq σ] (e : PairDecomposition Pl Rest σ) {N Q : σ → ℕ} [∀ α, NeZero (N α)] [∀ α, NeZero (Q α)] (u : ℤ)
-    {denominator3 T : ℝ} (hIndexJ : 2 ≤ denominator3) (hT : 100 ≤ T) (hEval13 : scaleGap e N (|u| * denominator3) 1)
+    {denominator T : ℝ} (hIndexJ : 2 ≤ denominator) (hT : 100 ≤ T) (hScaleGap : scaleGap e N (|u| * denominator) 1)
     (hQ : ∀ α, (N α : ℝ) * T ^ 8 ≤ Q α) (B' : SampleDomain → Box Q) (Z : SampleDomain → Box N) (h : Uniform2 (pair2 B' Z)) :
     ∃ B : SampleDomain → Box Q, Uniform2 (pair2 B fun o => e.shearMatrix u (Z o)) ∧
       (∀ o, e.shearMatrix u (liftAdd (B' o) (Z o)) = liftAdd (B o) (e.shearMatrix u (Z o))) ∧
       dist (partitionValue w.A.toEquivariantModel B') (partitionValue w.A.toEquivariantModel B) ≤
-        √(Fintype.card σ) * (4 * √(10 * Real.log denominator3 / denominator3) + 4 / T) := by
+        √(Fintype.card σ) * (4 * √(10 * Real.log denominator / denominator) + 4 / T) := by
   classical
   have hu : ∀ π, |u| * (N (e.lo π) : ℤ) ≤ N (e.up π) := by
     intro π
-    have h1 := hEval13 π
-    have hNPos7 : (0 : ℝ) ≤ N (e.lo π) := Nat.cast_nonneg _
+    have h1 := hScaleGap π
+    have hNNonneg : (0 : ℝ) ≤ N (e.lo π) := Nat.cast_nonneg _
     have ha : (0 : ℝ) ≤ |(u : ℝ)| := abs_nonneg _
-    have hk : |(u : ℝ)| * N (e.lo π) * 1 ≤ |(u : ℝ)| * N (e.lo π) * denominator3 :=
-      mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg ha hNPos7)
+    have hk : |(u : ℝ)| * N (e.lo π) * 1 ≤ |(u : ℝ)| * N (e.lo π) * denominator :=
+      mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg ha hNNonneg)
     have h2 : |(u : ℝ)| * (N (e.lo π) : ℝ) ≤ N (e.up π) := by
       push_cast at h1
       nlinarith
@@ -55,7 +59,7 @@ theorem exists_shear_compatible_box (w : ZeroEstimates.Setup2) {Pl Rest σ : Typ
     intro α
     have h1 := hQ α
     have hOneLeT8 : (1 : ℝ) ≤ T ^ 8 := one_le_pow₀ (by linarith)
-    have hNPos7 : (0 : ℝ) ≤ N α := Nat.cast_nonneg _
+    have hNNonneg : (0 : ℝ) ≤ N α := Nat.cast_nonneg _
     have : (N α : ℝ) ≤ Q α := by nlinarith
     exact_mod_cast this
   have hloc : ∀ {Γ : Type} (f : Box Q × Box N → Γ), Loc (fun o => f (B' o, Z o)) := by
@@ -103,7 +107,7 @@ theorem exists_shear_compatible_box (w : ZeroEstimates.Setup2) {Pl Rest σ : Typ
     funext α
     simp only [liftAdd, shearOffset, sub_add_cancel]
   have hBPrimeLoc : Loc B' := hloc Prod.fst
-  have hLocPair : Loc (fun o => shearOffset e u (B' o) (Z o)) := hloc fun p => shearOffset e u p.1 p.2
+  have hLocShearOffset : Loc (fun o => shearOffset e u (B' o) (Z o)) := hloc fun p => shearOffset e u p.1 p.2
   have hLocPlanes : Loc (fun o (π : Pl) => (shearWraps e u (Z o) π, lowerCarries e (B' o) (Z o) π)) :=
     hloc fun p π => (shearWraps e u p.2 π, lowerCarries e p.1 p.2 π)
   have h1 : H (pair2 B' fun o => shearOffset e u (B' o) (Z o)) - H (fun o => shearOffset e u (B' o) (Z o)) ≤
@@ -115,7 +119,7 @@ theorem exists_shear_compatible_box (w : ZeroEstimates.Setup2) {Pl Rest σ : Typ
         obtain ⟨hb, hl⟩ := hxy
         refine ⟨hinv _ _ _ _ hb (fun π => congrArg Prod.fst (congrFun hl π))
           (fun π => congrArg Prod.snd (congrFun hl π)), hb⟩)
-    have hp := joint_entropy_le_add hLocPair hLocPlanes
+    have hp := joint_entropy_le_add hLocShearOffset hLocPlanes
     simp only [pair2] at hm hp ⊢
     linarith
   have h2 : H (pair2 B' fun o => shearOffset e u (B' o) (Z o)) - H B' ≤
@@ -137,18 +141,18 @@ theorem exists_shear_compatible_box (w : ZeroEstimates.Setup2) {Pl Rest σ : Typ
     have hp := joint_entropy_le_add hBPrimeLoc hLocPlanes
     simp only [pair2] at hm hp ⊢
     linarith
-  have hAuxPos : (0 : ℝ) < denominator3 := by linarith
+  have hDenominatorPos : (0 : ℝ) < denominator := by linarith
   have hTPos : (0 : ℝ) < T := by linarith
-  have hInvLeHalf : 1 / denominator3 ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hIndexJ
+  have hInvLeHalf : 1 / denominator ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hIndexJ
   have hpT : (T ^ 8)⁻¹ ≤ 1 / 2 := by
     have hTPow8 : (2 : ℝ) ≤ T ^ 8 := le_trans (by linarith) (le_self_pow₀ (by linarith : (1 : ℝ) ≤ T) (by norm_num))
     rw [one_div]
     exact inv_anti₀ (by norm_num) hTPow8
   have hPlaneBound : ∀ π : Pl, H (fun o => (shearWraps e u (Z o) π, lowerCarries e (B' o) (Z o) π)) ≤
-      (1 / denominator3) * Real.log (1 / (1 / denominator3)) + 2 * (1 / denominator3) +
+      (1 / denominator) * Real.log (1 / (1 / denominator)) + 2 * (1 / denominator) +
         ((T ^ 8)⁻¹ * Real.log (1 / (T ^ 8)⁻¹) + 2 * (T ^ 8)⁻¹) := by
     intro π
-    have hw := entropy_bool_le_of_prob_le (hloc fun p => shearWraps e u p.2 π) (prob_shear_wraps_le_inv e u h.snd hAuxPos hEval13 π) hInvLeHalf
+    have hw := entropy_bool_le_of_prob_le (hloc fun p => shearWraps e u p.2 π) (prob_shear_wraps_le_inv e u h.snd hDenominatorPos hScaleGap π) hInvLeHalf
     have hc := entropy_bool_le_of_prob_le (hloc fun p => lowerCarries e p.1 p.2 π) (prob_lower_carries_le e h hTPos hQ π) hpT
     have hp := joint_entropy_le_add (hloc fun p => shearWraps e u p.2 π) (hloc fun p => lowerCarries e p.1 p.2 π)
     simp only [pair2] at hp
@@ -161,7 +165,7 @@ theorem exists_shear_compatible_box (w : ZeroEstimates.Setup2) {Pl Rest σ : Typ
     exact_mod_cast Fintype.card_le_of_injective (fun π => e.up π) fun a b hab => by
       simpa [PairDecomposition.up] using hab
   have hnum := two_sqrt_entropy_bound_le hIndexJ hT (Nat.cast_nonneg _) hCardPlLeCardSigma (hΛ.trans hsum)
-  have hd := dist_partition_element_le (W := w.A.toEquivariantModel) hBPrimeLoc hLocPair
+  have hd := dist_partition_element_le (W := w.A.toEquivariantModel) hBPrimeLoc hLocShearOffset
   have hs1 := Real.sqrt_le_sqrt h1
   have hSqrtLe := Real.sqrt_le_sqrt h2
   linarith

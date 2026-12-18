@@ -45,13 +45,13 @@ theorem canonical_weight_reduction : CanonicalWeightReduction := by
   have hAddition3 := hAdmissible.hAddition3 n X U hU.1
   have dense : U.Ω ⊆ closure {x ∈ U.Ω | ∀ γ, x ∈ (T γ).V.Ω} :=
     (common n N X U (fun γ => (T γ).V) (fun γ => (T γ).J) hU fun γ => (hA.covers.1 γ).1).2.2 X id 1 (is_affine_pair_cover_id_one6 U)
-  have hWeight : U.IsAdmissibleFunction fun x => U.trivial_of_quartic_vanish y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x := by
+  have hWeight : U.IsAdmissibleFunction fun x => U.integerWeightCombination y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x := by
     have h₁ := (comb n d N c X U y κ T σ a hU hy hA v).1
     have h₂ := (comb n d N c X U y κ T σ a hU hy hA (1, 0, 0)).1
-    have e : (fun x => U.trivial_of_quartic_vanish y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) =
-        U.trivial_of_quartic_vanish y κ v + ((c * (n + 2) : ℕ) : ℝ) • U.trivial_of_quartic_vanish y κ (1, 0, 0) := by
+    have e : (fun x => U.integerWeightCombination y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) =
+        U.integerWeightCombination y κ v + ((c * (n + 2) : ℕ) : ℝ) • U.integerWeightCombination y κ (1, 0, 0) := by
       funext x
-      simp [BranchedDomain.trivial_of_quartic_vanish]
+      simp [BranchedDomain.integerWeightCombination]
     rw [e]
     exact Submodule.add_mem _ h₁ (Submodule.smul_mem _ _ h₂)
   have cont : ContinuousOn (fun x => exists_lattice_matrix_factorization s x ^ (k : ℝ)⁻¹ * Real.exp (((c * (n + 2) : ℕ) : ℝ) * U.α x)) U.Ω :=

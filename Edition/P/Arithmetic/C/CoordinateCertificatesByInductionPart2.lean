@@ -51,7 +51,7 @@ def CoordinateCertificate {γ ι F : Type} [Field F] (E : ℕ) (c : γ → F) (y
     (P l).map (aeval (Sum.elim c fun i => (n i : F))).toRingHom ≠ 0 ∧
     Polynomial.aeval (y l) ((P l).map (aeval (Sum.elim c fun i => (n i : F))).toRingHom) = 0)
 
-theorem normalize_with_positions (hStepDistLe : BoundedCoordinateElimination) (m : ℕ) : ∀ (γ ι κ F : Type) [Fintype γ] [Fintype ι] [Fintype κ] [Field F]
+theorem exists_coordinateCertificates_on_finset (hStepDistLe : BoundedCoordinateElimination) (m : ℕ) : ∀ (γ ι κ F : Type) [Fintype γ] [Fintype ι] [Fintype κ] [Field F]
     [CharZero F] (M g : ℕ) (Y : κ → MvPolynomial (γ ⊕ ι) ℤ) (c : γ → F) (S : Finset ι), S.card = m →
     card ι ≤ M → (∀ i, Bounded2 g (Y i)) → ArithmeticCore.HeightGrowth.HasCommonZeroAt Y (algebraMap F (AlgebraicClosure F) ∘ c) →
     ∃ (y : ι → AlgebraicClosure F) (n : ι → ℕ) (P : ι → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)),
@@ -144,7 +144,7 @@ end CoordinateCertificateInduction
 
 theorem coordinate_certificates_of_step : CoordinateCertificateInduction := by
   intro hStepDistLe γ ι κ F _ _ _ _ _ M g Y c hM hY hSolution
-  obtain ⟨y, n, P, hy, h⟩ := CoordinateCertificateInduction.normalize_with_positions hStepDistLe _ γ ι κ F M g Y c Finset.univ rfl hM hY hSolution
+  obtain ⟨y, n, P, hy, h⟩ := CoordinateCertificateInduction.exists_coordinateCertificates_on_finset hStepDistLe _ γ ι κ F M g Y c Finset.univ rfl hM hY hSolution
   exact ⟨y, n, P, hy, fun l => ⟨(h l).1, (h l).2 (Finset.mem_univ l)⟩⟩
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth

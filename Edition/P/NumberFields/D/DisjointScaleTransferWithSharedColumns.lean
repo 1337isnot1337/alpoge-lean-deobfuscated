@@ -11,7 +11,7 @@ import P.PrimeCoordinates.R.RenamingSupportsAndConjugation
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.PrimeCoordinates
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -20,7 +20,7 @@ namespace DisjointScaleTransfer
 private theorem weight_bound_sum_self_zero {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {σ : Type} [Fintype σ]
     [DecidableEq σ] (a : σ × Fin n → ℝ≥0) :
     hRelation3 S (sumWeightVector a a) 0 = √2 * hRelation3 S a 0 := by
-  unfold hRelation3 product_le_sections
+  unfold hRelation3 blockMinGramForm
   rw [← Real.sqrt_mul (by norm_num)]
   congr 1
   simp [Fintype.sum_prod_type, Fintype.sum_sum_type, sumWeightVector, blockMinGram]

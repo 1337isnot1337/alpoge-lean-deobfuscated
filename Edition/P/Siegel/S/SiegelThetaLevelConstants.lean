@@ -31,9 +31,9 @@ def levelConstant2 (g : ℕ) : ℕ := 2 * thetaGenerationLevel g * (generatedSco
 def admissibleThetaLevel (g n : ℕ) : ℕ := galoisThetaLevel g * levelConstant2 g * gaussianSumCost g n
 def exists_scaled_trace_projection (g n : ℕ) : ℕ := (6 * n ^ 2) ^ (g * 4 ^ g) + 32 * n
 
-def ThetaConstantNormBounds (g M n : ℕ) : Prop := ∀ τ : CoordinateFamily g, IsReduced3 (1 / n) τ → (∃ i, 1 / (exists_scaled_trace_projection g n : ℝ) ≤ ‖bound_of_combined_polynomial_families M τ i‖) ∧
-  (∀ i, ‖bound_of_combined_polynomial_families M τ i‖ ≤ exists_scaled_trace_projection g n) ∧
-  ∀ T ∈ admissibleFamilies g M, ‖∏ i ∈ T, bound_of_combined_polynomial_families M τ i‖ ≤ exists_scaled_trace_projection g n * Real.exp (-(1 / (exists_scaled_trace_projection g n : ℝ) * ∑ i, (τ i i).im))
+def ThetaConstantNormBounds (g M n : ℕ) : Prop := ∀ τ : CoordinateFamily g, IsReduced3 (1 / n) τ → (∃ i, 1 / (exists_scaled_trace_projection g n : ℝ) ≤ ‖thetaConstantAtLevel M τ i‖) ∧
+  (∀ i, ‖thetaConstantAtLevel M τ i‖ ≤ exists_scaled_trace_projection g n) ∧
+  ∀ T ∈ admissibleFamilies g M, ‖∏ i ∈ T, thetaConstantAtLevel M τ i‖ ≤ exists_scaled_trace_projection g n * Real.exp (-(1 / (exists_scaled_trace_projection g n : ℝ) * ∑ i, (τ i i).im))
 
 def ThetaBaseLevelProperty : Prop := ∀ g n M, 0 < n → 0 < M → admissibleThetaLevel g n ∣ M → 4 ∣ M ∧ Base g M (1 / n) (admissibleFamilies g M) ∧ ThetaConstantNormBounds g M n
 
@@ -43,17 +43,17 @@ def GaloisThetaTwistProperty : Prop := ∀ g L, 0 < L → galoisThetaLevel g ∣
       κ * exceptionRateNNReal τ' fun i => ((((fromBlocks (k • 1) 0 0 1 : MatrixFamily g ℤ) *ᵥ y) i : ℤ) : ℚ) / L
 
 def ThetaRatioHeightBound2 (level2 : ℕ → ℕ) (A : ℕ → ℕ → ℕ) (B : ℕ → ℕ) : Prop := ∀ g, 0 < level2 g ∧ ∀ M, 0 < M → level2 g ∣ M →
-  ∀ (τ : CoordinateFamily g) (k : hErrorNonneg2.ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
-    hErrorNonneg2.Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
+  ∀ (τ : CoordinateFamily g) (k : ThetaAndLieBounds.ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
+    ThetaAndLieBounds.Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
     Height.logHeight y ≤ A g M * (Module.finrank ℚ k : ℝ) ^ B g * (1 + Real.log |(NumberField.discr k : ℝ)|)
 
 def ThetaAlgebraicRelationProperty (level2 : ℕ → ℕ) (rel : ℕ → ℕ → ℕ) : Prop := ∀ g, 0 < level2 g ∧ ∀ M, 0 < M → level2 g ∣ M →
   (∀ f : Option (Option (AnalyticUniformization.archimedeanSum g)) → LayeredIndex g M, ∃ R : MvPolynomial (Option (Option (AnalyticUniformization.archimedeanSum g))) ℤ, R ≠ 0 ∧
-    FrobeniusProjectiveFiltration.HasPermutationExpansion R (rel g M) (2 ^ rel g M) ∧ ∀ s : ℂ, ∀ τ ∈ siegelProof g, MvPolynomial.aeval (fun o => s * bound_of_combined_polynomial_families M τ (f o)) R = 0) ∧
+    FrobeniusProjectiveFiltration.HasPermutationExpansion R (rel g M) (2 ^ rel g M) ∧ ∀ s : ℂ, ∀ τ ∈ siegelProof g, MvPolynomial.aeval (fun o => s * thetaConstantAtLevel M τ (f o)) R = 0) ∧
   ∀ (E : Fin g → LayeredIndex g M) (f : Option (AnalyticUniformization.archimedeanSum g) → LayeredIndex g M), ∃ R : MvPolynomial (Option (Option (AnalyticUniformization.archimedeanSum g))) ℤ, R ≠ 0 ∧
     FrobeniusProjectiveFiltration.HasPermutationExpansion R (rel g M) (2 ^ rel g M) ∧ ∀ s : ℂ, ∀ τ ∈ siegelProof g, MvPolynomial.aeval (fun o : Option (Option (AnalyticUniformization.archimedeanSum g)) =>
       o.elim (s ^ (g + 2) * (Matrix.of fun i j => AnalyticUniformization.thetaGradient τ (fun a => ((E i a : ℕ) : ℂ) / M) j).det)
-        fun i => s * bound_of_combined_polynomial_families M τ (f i)) R = 0
+        fun i => s * thetaConstantAtLevel M τ (f i)) R = 0
 
 theorem siegelConstant_pos (g : ℕ) : 0 < reduce2 g := by unfold reduce2; positivity
 

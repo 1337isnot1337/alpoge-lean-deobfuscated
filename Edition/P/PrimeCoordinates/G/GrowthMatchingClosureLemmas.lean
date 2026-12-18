@@ -41,7 +41,7 @@ theorem nondegenerate_of_nonzero_reduction {a : LevelVector p j} (h : reduceCoef
   rw [← (hg 0 : survives g 0 = a)]
   exact nondegenerate_coord_form evenEmbedding g 0
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
 
 include h hG
 
@@ -126,7 +126,7 @@ theorem eventualEquality_single_weight (g : LinearGroup p j) (i : ℕ) {x : Leve
   have hs : (Finsupp.single i (ϱ : ℝ)).support ⊆ Finset.range d :=
     Finsupp.support_single_subset.trans (Finset.singleton_subset_iff.2 (Finset.mem_range.2 hi))
   have hEmbeddingIndex := nondegenerate_coord_form evenEmbedding g i
-  rw [pairing_growthSum_signedCoordSum h hG hd hs, Finsupp.sum_single_index rfl, ← hip _ hEmbeddingIndex, inner_comm (x (left_supplement_of_base evenEmbedding g i))]
+  rw [pairing_growthSum_signedCoordSum h hG hd hs, Finsupp.sum_single_index rfl, ← hip _ hEmbeddingIndex, inner_comm (x (coordForm evenEmbedding g i))]
   show pairing2 (V evenEmbedding (LevelFunction.up (j + 1) G) 1 (Finset.range d)) _ = _
   rw [columnBox_one_eq hN hd]
   exact gram_columnBox_of_fixed hN.symmetric2 (Finset.mem_range.2 hi) fun σ hσ => by rw [hx σ _ hEmbeddingIndex, hσ]
@@ -194,7 +194,7 @@ theorem weightedSum_eq_of_span_eq (g g' : LinearGroup p j) (s s' : Finset ℕ)
     rw [hγ, Finsupp.smul_apply, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply]
   have hSpanEq : ∀ {g g' : LinearGroup p j} {s s' : Finset ℕ}, Submodule.span (ZMod (p ^ (j + 1))) (survives g '' s) =
-      Submodule.span (ZMod (p ^ (j + 1))) (survives g' '' s') → determinedBy (fun ω (l : s) => left_supplement_of_base evenEmbedding g l ω) fun ω (l : s') => left_supplement_of_base evenEmbedding g' l ω :=
+      Submodule.span (ZMod (p ^ (j + 1))) (survives g' '' s') → determinedBy (fun ω (l : s) => coordForm evenEmbedding g l ω) fun ω (l : s') => coordForm evenEmbedding g' l ω :=
     fun e ω ω' hz => funext fun l => determinedBy_coord_forms_of_mem_span (by rw [← e]; exact Submodule.subset_span ⟨l, l.2, rfl⟩) ω ω' hz
   rw [hind s β hβ, hind s' β' hβ', signedCoordinateSum_smul, signedCoordinateSum_smul, signedCoordinateSum_indicator_eq_partition, signedCoordinateSum_indicator_eq_partition, partitionElement_eq_of_refines (hSpanEq e) (hSpanEq e.symm)]
 

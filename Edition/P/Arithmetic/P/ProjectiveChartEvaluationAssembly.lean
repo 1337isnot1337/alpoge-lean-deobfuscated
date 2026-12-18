@@ -30,7 +30,7 @@ theorem false_of_zero_value_and_inverse (placeResidue : PointEvaluationViaLocalR
   obtain ⟨q, ev, -, hValueIff⟩ := placeResidue ℂ K X P b hP hb
   obtain ⟨m, hm⟩ := (hValueIff r 0).1 h0
   obtain ⟨m', hm'⟩ := (hValueIff _ v).1 h1
-  have e : (⟨r, m⟩ : compare_of_coordinate_dependence q) * ⟨r⁻¹, m'⟩ = 1 := Subtype.ext (mul_inv_cancel₀ hr)
+  have e : (⟨r, m⟩ : localRingSubalgebra q) * ⟨r⁻¹, m'⟩ = 1 := Subtype.ext (mul_inv_cancel₀ hr)
   have := congrArg ev e
   rw [map_mul, map_one, hm, hm', zero_mul] at this
   exact zero_ne_one this

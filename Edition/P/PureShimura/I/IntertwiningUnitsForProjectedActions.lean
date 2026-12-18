@@ -63,7 +63,7 @@ theorem AdPolynomialCompatible.self (ce : IsAdCompatible p) (c : p * ratMatrixMa
     rwa [one_mul, mul_one, aeval_algHom_apply, ← q, ratMap_ad_eq_ad_map] at this⟩
 
 theorem exists_unit_intertwining_projection (el : SpecialPointStructure2) (slotDegree : LiftingStatement3) (fx : CommutationCriterion) {F : Type} [Field F] [Algebra ℚ F] [Algebra F K] {π : SquareMatrix D.n F} {V c U}
-    (t : D.IsMinimalLie V D.y₀) (s : D.scheme_bound_of_auxiliary_inputs V D.y₀ = D.X) (ce : IsAdCompatible π)
+    (t : D.IsMinimalLie V D.y₀) (s : D.subspaceSlice V D.y₀ = D.X) (ce : IsAdCompatible π)
     (hFlatRep : ∀ x, π *ᵥ x ∈ Submodule.span F ((algebraMap ℚ F ∘ ·) '' (V : Set (Vec2 D.n ℚ)))) (cm : D.IsSpecialPoint c) (hU : U ∈ 𝓝[D.X] c)
     (hp : p = π.map (algebraMap F K)) (gp : ∀ g, padicGL D g → ratMatrixMap K g * p = p * ratMatrixMap K g) (ℰ : Set (SquareMatrix D.n F))
     (nd : ∀ b ∈ Algebra.adjoin F (Set.range fun x => ad D.L F (π *ᵥ x)), (∀ ε ∈ ℰ, ∀ b' ∈ Algebra.adjoin F

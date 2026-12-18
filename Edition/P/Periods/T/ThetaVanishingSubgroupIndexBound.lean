@@ -13,7 +13,7 @@ import P.Periods.S.SymplecticEmbeddingOfProjectionRanges
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix MvPolynomial
+open Transcendence.K Transcendence.K.PiIExponential Matrix MvPolynomial
 
 variable {g c N δ : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {Ω' : Matrix (Fin c) (Fin c) ℂ}
   {e : V (Fin g) →ₗ[ℝ] V (Fin g)} {T : V (Fin c) →ₗ[ℝ] V (Fin g)}

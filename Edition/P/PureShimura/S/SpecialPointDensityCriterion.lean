@@ -14,7 +14,7 @@ namespace PureShimura2.L
 open Matrix Module
 open Filter Topology
 open NormedSpace (exp)
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 
 theorem compatible_lieCenter (h : D.TorsionMatrixCompatibility U y) : D.TorsionMatrixCompatibility (D.lieCenter U) y :=
   ⟨h.1, fun z a w b => mem_centralizer_iff2.2 fun x c => by rw [base_scale_input, mem_centralizer_iff2.1 a x c, mem_centralizer_iff2.1 b x c, ad_zero, zero_mulVec,
@@ -78,7 +78,7 @@ theorem special_points_countable_dense (hc : Lie.Comparison2) (co : Lie.PeriodDo
   refine fun D => ⟨?_, fun y h => (isSpecialPoint_iff_partner_inf_bot h).trans (by
     rw [← Submodule.finrank_eq_zero, finrank_inf_pp_eq_two_mul (compatible_of_admissible (admissible_minimal_subspace h)), Datum2.sd]; omega), fun U y h =>
       mem_closure_iff_nhds.2 fun O o => ?_⟩
-  · have : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable
+  · have : Countable (RationalSubspace D.n) := Function.Surjective.countable
       (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ))) fun U => IsNoetherian.noetherian U
     refine Set.MapsTo.countable_of_injOn (Set.mapsTo_univ D.partner _) (fun x a y b e => ?_) Set.countable_univ
     obtain ⟨c, c1, c2⟩ := exists_rep_mem_iff_invariant hc co b.1 a.1

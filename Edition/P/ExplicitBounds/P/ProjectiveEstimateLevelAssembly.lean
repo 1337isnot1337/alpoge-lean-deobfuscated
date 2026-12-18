@@ -12,7 +12,7 @@ import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
 open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta
 
-def PrimeSelectionReduction : Prop := ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionBound
+def PrimeSelectionReduction : Prop := ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionVanishing
     (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth) →
   numberFieldVanishingReduction IntegralCoordinateTransfer.transferBound → holdsAfterForwardStep uniformPrimeSelectionBound
 
@@ -40,7 +40,7 @@ structure ProjectiveEstimateInputs : Prop where
   hIngredients : ForwardStepInputs
   hPrimeBound7 : PrimeSelectionReduction
   wide : primeSelectionToWittVanishing
-  slope_one_ingredients : vanishingToExplicitIndependence
+  vanishingToIndependence : vanishingToExplicitIndependence
   hProductBound23 : LevelPropagation
   hDenomBound2 : independenceToDegreeOneHeight
   root : simpleRootWeightStep
@@ -59,7 +59,7 @@ structure ProjectiveEstimateInputs : Prop where
   formula : heightRelationFromDecomposition
 
 theorem holds_above_level_seven (s : ProjectiveEstimateInputs)
-    (hPrimeBound7 : ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionBound (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth))
+    (hPrimeBound7 : ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionVanishing (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth))
     (pass : numberFieldVanishingReduction IntegralCoordinateTransfer.transferBound)
     (clear : WittPerturbations.WittHomogenization) (elim : PolynomialElimination.Elimination)
     (lifts : EffectiveChain.auxiliaryHeightTransfer)
@@ -72,7 +72,7 @@ theorem holds_above_level_seven (s : ProjectiveEstimateInputs)
     have := s.card_weightLevel_sqrt_growth a (9 ^ 2 - 1) b Q
     rwa [Nat.sub_add_cancel (by norm_num)] at this
   have wi := s.wide a _ _ (up 1 2 (by norm_num)) (leaf (s.hPrimeBound7 hPrimeBound7 pass) 0)
-  have st := s.slope_one_ingredients a _ _ (up 2 3 (by norm_num)) hLevelAddBound wi (leaf s.hIngredients.algebra 1)
+  have st := s.vanishingToIndependence a _ _ (up 2 3 (by norm_num)) hLevelAddBound wi (leaf s.hIngredients.algebra 1)
       (leaf s.hIngredients.short 1)
     (leaf s.hIngredients.firstLeaf 1)
   have hLeafStep := s.hProductBound23 a _ _ (up 3 4 (by norm_num)) (leaf s.hIngredients.secondLeaf 2)

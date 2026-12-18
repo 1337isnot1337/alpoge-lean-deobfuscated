@@ -22,13 +22,13 @@ structure DerivativeCertificate (y : κ → R) (D : κ → R → R) (x : ι → 
   cert : span Ω {θ} * toFamily2 Ω x ^ (N + e * (Fintype.card κ + 1) + 1) ≤ HasUniformBound Ω D x ^ e * U * toFamily2 Ω x ^ N
 def HasDerivationBasis (D : κ → Derivation Ω R R) (T : Finset R) (e : ℕ) : Prop := 0 < e ∧ HasNonzero T ∧ ∃ θ ≠ 0, ∃ S : Finset R, 1 ∈ S ∧ adjoin Ω (S : Set R) = ⊤ ∧ ∀ a ∈ S, TaggedIndex D e (maxValuation · T) (θ * a)
 def ValuationDerivativeBound [Algebra k L] (D : τ → Derivation k L L) (s : ℕ) (w : ∀ O : ValuationSubring L, O.ValueGroup) (q : ValuationSubring L → Prop) (g : L) : Prop :=
-  ∀ O, RelativeDerivation k O → (∀ β, w O < O.valuation β ^ s → FieldInequalityAt D O 1 g (O.valuation β)) ∧ (q O → FieldInequalityAt D O 1 g 1)
+  ∀ O, IsDiscreteValuationRingOver k O → (∀ β, w O < O.valuation β ^ s → HasLogJacobianValuationBound D O 1 g (O.valuation β)) ∧ (q O → HasLogJacobianValuationBound D O 1 g 1)
 variable [Algebra Ω L] [Fintype I] [DecidableEq I] [Algebra k L] (t : τ → Ω) (y : κ → R) (j : I → R →ₐ[Ω] L)
 variable (k) in
 def SatisfiesDerivativeBound (m : ℕ) (b : Finset Ω) (T : Finset R) (g : L) : Prop :=
-  ∀ D, hFLe3 (k := k) (Z t y j) D → TaggedIndex D m (fun O => maxValuation O (b.image (algebraMap Ω L)) * ∏ i, maxValuation O (T.image (j i))) g
+  ∀ D, TranscendenceBasisWithDualDerivations (k := k) (Z t y j) D → TaggedIndex D m (fun O => maxValuation O (b.image (algebraMap Ω L)) * ∏ i, maxValuation O (T.image (j i))) g
 variable (k) in
-def IsDerivationBounded (s : ℕ) (b₀ : Finset Ω) (w a b : Finset R) (g : L) : Prop := ∀ D, hFLe3 (k := k) (Z t y j) D →
+def IsDerivationBounded (s : ℕ) (b₀ : Finset Ω) (w a b : Finset R) (g : L) : Prop := ∀ D, TranscendenceBasisWithDualDerivations (k := k) (Z t y j) D →
   ValuationDerivativeBound D s (fun O => ht (algebraMap Ω L ∘ t) O ^ (Fintype.card τ * s) * ∏ i, maxValuation O (w.image (j i)))
     (fun O => (∀ c ∈ b₀, algebraMap Ω L c ∈ O) ∧ ∀ i, maxValuation O (b.image (j i)) ≤ maxValuation O (a.image (j i))) g
 variable (Ω) in
@@ -44,15 +44,15 @@ end cmFieldPropertiesProof
 def ForAllTranscendenceSetups (k : Type) [Field k] (p : ∀ (Ω R τ κ : Type) [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R] [Fintype τ] [DecidableEq τ]
     [Fintype κ] [DecidableEq κ], (τ → Ω) → (κ → R) → (κ → Derivation Ω R R) → Prop) : Prop :=
   ∀ (Ω R τ κ : Type) [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ]
-    t y D, FinitelyGeneratedExtension k Ω → IsTranscendenceBasis k t → hFLe3 y D → FinitenessOverClosure Ω R → p Ω R τ κ t y D
+    t y D, FinitelyGeneratedExtension k Ω → IsTranscendenceBasis k t → TranscendenceBasisWithDualDerivations y D → FinitenessOverClosure Ω R → p Ω R τ κ t y D
 
-def LocalBoundsFromGlobalBound : Prop := ForAllDerivationBases fun k _ _ _ _ _ _ _ _ D => ∀ m w g, HasNonzero w → TaggedIndex D m (maxValuation · w) g → ∀ O, Over k O → FieldInequalityAt D O m g (maxValuation O w)
-def ReductionPreservesFrame : Prop := PrimeDefects fun k Ω R _ _ _ _ _ _ => ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (y : κ → R) D, hFLe3 (k := Ω) y D → ∀ m w (G : Finset R), HasNonzero w → (∀ g ∈ G, TaggedIndex D m (maxValuation · w) g) →
-  ∃ b : Finset Ω, 1 ∈ b ∧ ∀ O, Over k O → ∀ g ∈ G, FieldInequalityAt D O m g (maxValuation O (b.image (algebraMap Ω R)) * maxValuation O w)
+def LocalBoundsFromGlobalBound : Prop := ForAllDerivationBases fun k _ _ _ _ _ _ _ _ D => ∀ m w g, HasNonzero w → TaggedIndex D m (maxValuation · w) g → ∀ O, Over k O → HasLogJacobianValuationBound D O m g (maxValuation O w)
+def ReductionPreservesFrame : Prop := PrimeDefects fun k Ω R _ _ _ _ _ _ => ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (y : κ → R) D, TranscendenceBasisWithDualDerivations (k := Ω) y D → ∀ m w (G : Finset R), HasNonzero w → (∀ g ∈ G, TaggedIndex D m (maxValuation · w) g) →
+  ∃ b : Finset Ω, 1 ∈ b ∧ ∀ O, Over k O → ∀ g ∈ G, HasLogJacobianValuationBound D O m g (maxValuation O (b.image (algebraMap Ω R)) * maxValuation O w)
 def ProductValuationBound : Prop := ForAllCharZeroFields fun k _ => ForAllTranscendenceSetups k fun Ω R τ _ _ _ _ _ _ _ _ _ _ _ t y D => ∀ (I : Type) [Fintype I] [DecidableEq I], ForAllIndependentEmbeddings k Ω R I fun L _ _ _ _ j =>
-  ∀ D', hFLe3 (k := k) (Z t y j) D' → ∀ (O : ValuationSubring L) m (g a : I → R), (∀ i, FieldInequalityAt D (O.comap (j i : R →+* L)) m (g i) ((O.comap (j i : R →+* L)).valuation (a i))) →
-    FieldInequalityAt D' O m (∏ i, j i (g i)) (ht (algebraMap Ω L ∘ t) O ^ (2 * Fintype.card τ * m) * O.valuation (∏ i, j i (a i)))
-def BaseChangeCompatibility : Prop := ForAllBaseChangeEmbeddings fun k F _ K _ _ _ _ _ _ _ _ j => FinitenessOverClosure k K → GridBoundary F j → ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D D', hFLe3 (k := k) z D → hFLe3 (k := F) (j ∘ z) D' →
+  ∀ D', TranscendenceBasisWithDualDerivations (k := k) (Z t y j) D' → ∀ (O : ValuationSubring L) m (g a : I → R), (∀ i, HasLogJacobianValuationBound D (O.comap (j i : R →+* L)) m (g i) ((O.comap (j i : R →+* L)).valuation (a i))) →
+    HasLogJacobianValuationBound D' O m (∏ i, j i (g i)) (ht (algebraMap Ω L ∘ t) O ^ (2 * Fintype.card τ * m) * O.valuation (∏ i, j i (a i)))
+def BaseChangeCompatibility : Prop := ForAllBaseChangeEmbeddings fun k F _ K _ _ _ _ _ _ _ _ j => FinitenessOverClosure k K → GridBoundary F j → ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D D', TranscendenceBasisWithDualDerivations (k := k) z D → TranscendenceBasisWithDualDerivations (k := F) (j ∘ z) D' →
   ∀ m T, (∀ g, TaggedIndex D' m (maxValuation · (T.image j)) (j g) ↔ TaggedIndex D m (maxValuation · T) g) ∧ ∀ g, TaggedIndex D' m (maxValuation · (T.image j)) g → g ∈ span F (j '' {g | TaggedIndex D m (maxValuation · T) g})
 def SpanMembershipProperty : Prop := ForAllCharZeroFields fun k _ => ForAllTranscendenceSetups k fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y D => ∀ (I : Type) [Fintype I] [DecidableEq I], ForAllIndependentEmbeddings k Ω R I fun _ _ _ _ _ j =>
   ∀ m b T g, SatisfiesDerivativeBound k t y j m b T g → g ∈ ∏ i, (span Ω {g | TaggedIndex D m (maxValuation · T) g}).map (j i).toLinearMap

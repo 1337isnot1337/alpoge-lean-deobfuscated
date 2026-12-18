@@ -232,7 +232,7 @@ theorem place_specialization_step : FieldReductionOfFrameEstimates := by
   have hG := hL.1
   obtain ⟨hSizeOps, hSizeAux, dependent, -, -, -, -, -, norm, -⟩ := hSizeLaws
   obtain ⟨X, c', x', T, hT, hFibreData, hspec, hEquations⟩ := fib g σ ν F ρ S x v c hcard hρ hS hWitness hat
-  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hFibreData.indep }
+  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.restrictedCoordinates c' (x' ∘ .inl), indep := hFibreData.indep }
   have hσ : card σ ≤ g := by
     have := Fintype.card_sum (α := σ) (β := ν)
     omega
@@ -340,7 +340,7 @@ theorem place_specialization_step : FieldReductionOfFrameEstimates := by
       · exact algOfSize_mono19 (h1.trans (h2.trans (h3.trans h4))) (hCoordSize l)
     obtain ⟨H, hHNe7, hHDegree2, hH⟩ := norm E _ _ (Sum.elim c' x') indexMap h hTm hw hPointData hPointBound
     refine ⟨H, hHNe7, bounded_mono63 (iterate_le_lift hL (k := 6) (by norm_num) g) hHDegree2, ?_⟩
-    have hIndexMapEq : Sum.elim c x ∘ indexMap = S.linear_combination_not_torsion c (x ∘ .inl) := by
+    have hIndexMapEq : Sum.elim c x ∘ indexMap = S.restrictedCoordinates c (x ∘ .inl) := by
       funext j
       rcases j with j | j <;> rfl
     rw [← hIndexMapEq]

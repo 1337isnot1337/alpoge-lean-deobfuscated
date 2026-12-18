@@ -55,7 +55,7 @@ structure CenteredReduction (X : MixedPeriodModel h S Γ g r) (B : Submodule ℚ
   subfamily_of_twisted_relation : IsCocycleDetecting X.π X.b B
   inv : ∀ γ, repMatrix ℝ (X.π γ) * y = y
   pt : ∀ p ∈ S, X.v p.2.1 - y ∈ baseChangeSubmodule ℝ B ∧ ∀ x ∈ baseChangeSubmodule ℝ B, imagPartMatrix (X.pr p.2.1) * x ∈ baseChangeSubmodule ℝ B
-def shift_invariant_of_le (X Y : MixedPeriodModel h S Γ g r) (v₀ : IsPowerProductForm g r ℚ) : Prop := Y.toPeriodicAnalyticData = X.toPeriodicAnalyticData ∧ (∀ x, Y.v x = X.v x - realMatrix v₀ ∧
+def PeriodModelShift (X Y : MixedPeriodModel h S Γ g r) (v₀ : IsPowerProductForm g r ℚ) : Prop := Y.toPeriodicAnalyticData = X.toPeriodicAnalyticData ∧ (∀ x, Y.v x = X.v x - realMatrix v₀ ∧
     Y.s₁ x = X.s₁ x - (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix v₀) (X.v x) ∧ Y.s₂ x = X.s₂ x) ∧
   ∀ γ, Y.b γ = X.b γ + repMatrix ℚ (X.π γ) * v₀ - v₀ ∧ Y.c γ = X.c γ + (2 : ℚ)⁻¹ • scaledBoxBudget (X.b γ) (repMatrix ℚ (X.π γ) * v₀) -
     (2 : ℚ)⁻¹ • scaledBoxBudget v₀ (X.b γ + repMatrix ℚ (X.π γ) * v₀)
@@ -77,7 +77,7 @@ def BoundedDescendedSections : Prop := ∀ (m n : Type) [Fintype m] [Fintype n],
   (∀ (K : Submodule ℚ (Matrix m n ℚ)) (x : Matrix m n ℝ), x ∈ baseChangeSubmodule ℝ K ↔ ∀ l : ℝ →ₗ[ℚ] ℚ, x.map l ∈ K) ∧
   ∀ N : Submodule ℝ (Matrix m n ℝ), (∀ μ : Matrix m n ℝ, (∀ x ∈ N, (μᵀ * x).trace = 0) → ∀ l : ℝ →ₗ[ℚ] ℚ,
     ∀ x ∈ N, ((realMatrix (μ.map l))ᵀ * x).trace = 0) → ∃ K : Submodule ℚ (Matrix m n ℚ), baseChangeSubmodule ℝ K = N
-def ShiftExistsStatement : Prop := ForAllEmbeddedDomainCoordinates fun X => ∀ v₀, ∃ Y, shift_invariant_of_le X Y v₀
+def ShiftExistsStatement : Prop := ForAllEmbeddedDomainCoordinates fun X => ∀ v₀, ∃ Y, PeriodModelShift X Y v₀
 def ShiftExistsFromInputs : Prop := hOneLeJ → LiftGrowthBound → ShiftExistsStatement
 def InvariantSelfAdjointProjection : Prop := ForAllEmbeddedDomainCoordinates fun {_ g r _ _ _ _ _ S _} X => ∀ K, Stab X.π K → ∃ P : IsPowerProductForm g r ℝ →ₗ[ℝ] IsPowerProductForm g r ℝ,
   (∀ x, P x ∈ baseChangeSubmodule ℝ K) ∧ (∀ x ∈ baseChangeSubmodule ℝ K, P x = x) ∧ (∀ γ x, P (repMatrix ℝ (X.π γ) * x) = repMatrix ℝ (X.π γ) * P x) ∧
@@ -90,19 +90,19 @@ def CoboundaryModuloSubmodule : Prop := ∀ (g r : ℕ) (Γ : Type) [Group Γ] (
   Preliminaries2 π → (∀ γ δ, b (γ * δ) = b γ + repMatrix ℚ (π γ) * b δ) →
     (∀ μ : IsPowerProductForm g r ℚ →ₗ[ℚ] ℚ, (∀ x ∈ K, μ x = 0) → (fun γ => μ (b γ)) ∈ coordinateAlgebra π) →
     ∃ v₀ : IsPowerProductForm g r ℚ, ∀ γ, b γ + repMatrix ℚ (π γ) * v₀ - v₀ ∈ K
-def D_one_pos : Prop := ForAllEmbeddedDomainCoordinates fun {_ g r _ _ _ _ _ S _} X =>
+def CoordinateAlgebraTraceOrthogonality : Prop := ForAllEmbeddedDomainCoordinates fun {_ g r _ _ _ _ _ S _} X =>
   (∀ μ : IsPowerProductForm g r ℚ, (fun γ => (μᵀ * X.b γ).trace) ∈ coordinateAlgebra X.π →
     ∀ p ∈ S, ∀ q ∈ S, ((realMatrix μ)ᵀ * (X.v p.2.1 - X.v q.2.1)).trace = 0) ∧
   ∀ μ : IsPowerProductForm g r ℝ, (∀ p ∈ S, ∀ q ∈ S, (μᵀ * (X.v p.2.1 - X.v q.2.1)).trace = 0) → ∀ l : ℝ →ₗ[ℚ] ℚ,
     (fun γ => ((μ.map l)ᵀ * X.b γ).trace) ∈ coordinateAlgebra X.π
-def RationalDualityFromInputs : Prop := TorsionPoints2 → MonodromyHasMeans → CoboundaryModuloSubmodule → ShiftExistsStatement → InvariantCenterExists → D_one_pos
+def RationalDualityFromInputs : Prop := TorsionPoints2 → MonodromyHasMeans → CoboundaryModuloSubmodule → ShiftExistsStatement → InvariantCenterExists → CoordinateAlgebraTraceOrthogonality
 def DifferenceSpanStable : Prop := ForAllEmbeddedDomainCoordinates fun {_ _ _ _ _ _ _ _ S _} X =>
   ∀ x ∈ Submodule.span ℝ {x | ∃ p ∈ S, ∃ q ∈ S, x = X.v p.2.1 - X.v q.2.1},
     (∀ γ, repMatrix ℝ (X.π γ) * x ∈ Submodule.span ℝ {x | ∃ p ∈ S, ∃ q ∈ S, x = X.v p.2.1 - X.v q.2.1}) ∧
     ∀ p ∈ S, imagPartMatrix (X.pr p.2.1) * x ∈ Submodule.span ℝ {x | ∃ p ∈ S, ∃ q ∈ S, x = X.v p.2.1 - X.v q.2.1}
 def DifferenceSpanStableFromInputs : Prop := mainStatement → ApproximationRationality → DifferenceSpanStable
-def hWLe3 : Prop := ForAllEmbeddedDomainCoordinates fun X => ∃ v₀ Y B y, shift_invariant_of_le X Y v₀ ∧ CenteredReduction Y B y
-def evalDegreeFromPairBounds : Prop := MonodromyHasMeans → BoundedDescendedSections → CoboundaryModuloSubmodule → ShiftExistsStatement → InvariantCenterExists → D_one_pos → DifferenceSpanStable → hWLe3
+def hWLe3 : Prop := ForAllEmbeddedDomainCoordinates fun X => ∃ v₀ Y B y, PeriodModelShift X Y v₀ ∧ CenteredReduction Y B y
+def evalDegreeFromPairBounds : Prop := MonodromyHasMeans → BoundedDescendedSections → CoboundaryModuloSubmodule → ShiftExistsStatement → InvariantCenterExists → CoordinateAlgebraTraceOrthogonality → DifferenceSpanStable → hWLe3
 def InvariantFunctionalBound : Prop := ForAllEmbeddedDomainCoordinates fun {_ g r _ _ _ _ _ S _} X => ∀ B, Stab X.π B → ∀ χ : IsPowerProductForm g r ℝ →ₗ[ℝ] ℝ,
   (∀ γ, ∀ x ∈ baseChangeSubmodule ℝ B, χ (repMatrix ℝ (X.π γ) * x) = χ x) →
     ∃ C : ℝ, ∀ p ∈ S, ∀ x ∈ baseChangeSubmodule ℝ B, χ x ^ 2 ≤ C * hodgeTracePairing (hodgeMatrix (X.pr p.2.1)) x x
@@ -114,7 +114,7 @@ def HolomorphicImpliesContDiffOne : Prop := ForAllEmbeddedDomainCoordinates fun 
 def HeisenbergVanishingFromInputs : Prop := hNeg → hOneLeJ → hJCube → LiftGrowthBound → SubharmonicConstancy2 → HarmonicRealPartSublinear → mainStatement → ApproximationRationality → InvariantFunctionalBound → HolomorphicImpliesContDiffOne
 def hPowDiv2 : Prop := ForAllEmbeddedDomainCoordinates fun {_ _ _ _ _ _ _ _ S _} X => ∀ B y, CenteredReduction X B y →
   ∀ 𝔫, MinimalLieAlgebraData ((fun p => X.pr p.2.1) '' S) X.π.range 𝔫 →
-    ∃ v₁ Y L, shift_invariant_of_le X Y v₁ ∧ respectsWeights Y 𝔫 B L ∧ ∀ γ, repMatrix ℚ (X.π γ) * v₁ = v₁
+    ∃ v₁ Y L, PeriodModelShift X Y v₁ ∧ respectsWeights Y 𝔫 B L ∧ ∀ γ, repMatrix ℚ (X.π γ) * v₁ = v₁
 def NormalizedLiftFromInputs : Prop := MonodromyHasMeans → ApproximationRationality → BoundedDescendedSections → ShiftExistsStatement → HolomorphicImpliesContDiffOne → hPowDiv2
 def BoundedDegreeAlgebraicRelations : Prop := ∀ (g r : ℕ) (Γ : Type) [Group Γ] (π : Γ →* SubFamily g) (b : Γ → IsPowerProductForm g r ℚ) c B L, MinimalCocycleData π b c B L →
   ∀ (l : Γ → ReducedFourVertexData r ℚ →ₗ[ℚ] ℚ) (q : Γ → IsPowerProductForm g r ℚ →ₗ[ℚ] IsPowerProductForm g r ℚ →ₗ[ℚ] ℚ) (μ : Γ → IsPowerProductForm g r ℚ →ₗ[ℚ] ℚ) (m : Γ → ℚ),
@@ -125,7 +125,7 @@ def CountingToRelationsStep : Prop := TorsionPoints2 → FreezeCoefficientsInMod
 def ModPSpanWitness : Prop := ∀ (g r : ℕ) (Γ : Type) [Group Γ] (π : Γ →* SubFamily g) (b : Γ → IsPowerProductForm g r ℚ) c B L, MinimalCocycleData π b c B L →
   ∀ a, IsInfinitesimallySymplectic a → InMonodromySpan π ℚ a → ∀ x ∈ B, ∀ A ∈ L, ∃ (s : Finset Γ) (t : Γ → ℚ), ∀ Y : MatrixFamily (g + r) ℚ, IsParabolicInfinitesimal Y →
     toSubmodule2 0 a x A * Y - Y * toSubmodule2 0 a x A =
-      ∑ γ ∈ s, t γ • (group_compatibility_of_lifts (repMatrix ℚ (π γ)) (b γ) (c γ) * Y * (group_compatibility_of_lifts (repMatrix ℚ (π γ)) (b γ) (c γ))⁻¹ - Y)
+      ∑ γ ∈ s, t γ • (jacobiBlockMatrix (repMatrix ℚ (π γ)) (b γ) (c γ) * Y * (jacobiBlockMatrix (repMatrix ℚ (π γ)) (b γ) (c γ))⁻¹ - Y)
 def MainImplication4 : Prop := LieBlockAlgebraStatement → JacobiGroupLiftStatement → TorsionPoints2 → BoundedDegreeAlgebraicRelations → ModPSpanWitness
 
 end MixedShimura2.AnalyticUniformization

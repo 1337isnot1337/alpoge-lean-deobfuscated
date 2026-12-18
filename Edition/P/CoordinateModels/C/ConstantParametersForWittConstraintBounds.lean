@@ -40,7 +40,7 @@ theorem le_of_component_bounds {K : Type} [Field K] [CharP K p] {d B : ℕ} {Ξ 
     (h : ∀ Q ∈ weightAtMost p (sevenSlotDepth (m + 1)) K 1 N, (∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ B) →
       Q ∈ translatedWeightAbove _ K (integerWittPoint p K (Ξ ω)) (indicatorWeight2 T) (θ * N)) → Q ∈ translatedWeightAbove _ K (integerWittPoint p K (Ξ z)) (indicatorWeight2 T) (θ' * N)) :
     (LatticeExpression.atom (Constraint.t y T θ')).eval (constraintSpace p K (m + 1) N) ≤
-      (up _ (LatticeExpression.joinExpressions (.atom (.t (Ξ 0) T θ)) ((exists_bounded_coeffs_det_ne_zero d B).map fun ω => .atom (.t (Ξ ω) T θ)))).eval
+      (up _ (LatticeExpression.joinExpressions (.atom (.t (Ξ 0) T θ)) ((boundedNonnegIntVectors d B).map fun ω => .atom (.t (Ξ ω) T θ)))).eval
         (constraintSpace p K (m + 1) N) := by
   rw [eval_up_constraint_space, le_iff_bounded_coannihilator_le]
   intro Q hQ

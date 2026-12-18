@@ -32,7 +32,7 @@ theorem slotDegree_le_iterate_ack (h : 3 ≤ i) (k x : ℕ) : slotDegree k x ≤
     rw [ack_three, pow_add]
     omega
 theorem isLinearApproach_tower (h : 3 ≤ i) (k : ℕ) : Control i (k + 6) (T k) := fun x => by
-  have b : ContainsSpecialLinear2 (slotDegree 5 x) := le_trans (by simp [slotDegree]) (tower_mono_base 5 x.zero_le)
+  have b : ScaleAtLeast65536 (slotDegree 5 x) := le_trans (by simp [slotDegree]) (tower_mono_base 5 x.zero_le)
   rw [T]
   exact ((tower_mono_base k ((Le.add (j := 0) (Le.pairSub (exponent_le_slotDegree 5 x)) (Le.of_nat2 le_rfl) b).trans_eq (slotDegree_comp _ _ _))).trans_eq (slotDegree_comp _ _ _)).trans
     (slotDegree_le_iterate_ack h _ _)
@@ -65,7 +65,7 @@ theorem discriminant_estimates_le_bound {N δ d M : ℕ} (two : 2 ≤ δ) (d1 : 
 
 open IntegralBasis.IntegralChangeOfBasis DerivationHeights.S in
 theorem top : UniformBoundStatement6 := fun red no N δ two K _ _ f => not_lt.1 fun h => by
-  obtain ⟨M, hM, st⟩ := exists_bounded_dim_orbit_configuration (k := E291425.Qbar) N (Module.finrank ℚ K)
+  obtain ⟨M, hM, st⟩ := exists_bounded_dim_orbit_configuration (k := ArithmeticBackground.Qbar) N (Module.finrank ℚ K)
   have b := discriminant_estimates_le_bound two Module.finrank_pos hM
   generalize ack 7 _ = B at b h
   obtain ⟨b', rfl⟩ : ∃ b', B = b' + 1 := ⟨B - 1, by omega⟩
@@ -88,7 +88,7 @@ theorem top : UniformBoundStatement6 := fun red no N δ two K _ _ f => not_lt.1 
   exact no _ _ _ D k o
 
 open DerivationHeights.S in
-theorem importedStrengthenedLargeImageExplicitBound (h : Small2) : Uniform3 := fun N δ two K _ _ f => le_trans (Set.encard_le_encard fun x ⟨m, n, c, l, e⟩ => by
+theorem uniform_preperiodic_bound (h : Small2) : Uniform3 := fun N δ two K _ _ f => le_trans (Set.encard_le_encard fun x ⟨m, n, c, l, e⟩ => by
   have a := congrArg f.canonicalHeight8 e
   rw [canon_smul f _ (left_ne_zero_of_smul (e.symm.trans_ne (iterate_ne_zero f x.rep_nonzero n))), canon_iterate f two, canon_iterate f two] at a
   rw [Set.mem_setOf_eq, (mul_eq_mul_right_iff.1 a).resolve_left (pow_lt_pow_right₀ (by exact_mod_cast two) l).ne', mul_zero]

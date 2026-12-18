@@ -1,7 +1,7 @@
 /- Reading edition
-Combines generation, normalization and value hypotheses about theta data into a single
-theta statement, obtaining generators for a given level and period matrix and then
-verifying the remaining properties.
+Use generic theta evaluations and their Galois action to
+construct the pullback by multiplication by M². Every theta
+translation fixes the image of this algebra endomorphism.
 -/
 
 module
@@ -23,10 +23,10 @@ theorem theta_generation_assembly : divisibilityTorsionStep := by
   have hc0 : c ≠ 0 := hc ▸ pow_ne_zero _ hMNe
   have hs : Tendsto (fun z : Unit → Fin g → ℂ => c • z) (residual _) (residual _) :=
     tendsto_residual_of_isOpenMap (continuous_const_smul c) (isOpenMap_smul₀ hc0)
-  obtain ⟨z, ⟨ev, hEvalProp, -⟩, hGenZ, hResidual, -⟩ :=
+  obtain ⟨z, ⟨ev, hEvalProp, -⟩, hGenZ, hScaledEval, -⟩ :=
     (dense_of_mem_residual ((gen Unit).and (hs.eventually (gen Unit)))).nonempty
   replace hEvalProp : IsScaledThetaEvaluation τ x (z ()) (ev ()) := hEvalProp ()
-  replace hResidual : IsScaledThetaEvaluation τ x (c • z ()) (hGenZ ()) := hResidual ()
+  replace hScaledEval : IsScaledThetaEvaluation τ x (c • z ()) (hGenZ ()) := hScaledEval ()
   have hSmulClosed : ∀ {w : Fin g → ℂ}, IsComplexStructure τ M w → IsComplexStructure τ M (c • w) := by
     rintro w ⟨n, rfl⟩
     refine ⟨fun j => (M : ℤ) ^ 2 * n j, ?_⟩
@@ -50,8 +50,8 @@ theorem theta_generation_assembly : divisibilityTorsionStep := by
     rwa [hT, hT] at key
   have hrange : ∀ y, hGenZ () y ∈ Set.range (ev ()) := fun y =>
     ((V _ _ hEvalProp).2.2.2 _).2 fun σ hm => by
-      have h1 := ((V _ _ hResidual).2.1 σ _).1 (scale hm)
-      have h2 := (V _ _ hResidual).1 _ h1
+      have h1 := ((V _ _ hScaledEval).2.1 σ _).1 (scale hm)
+      have h2 := (V _ _ hScaledEval).1 _ h1
       exact congrArg (fun f : E →ₐ[AlgebraicNumbers3] ℂ => f y) h2
   obtain ⟨ν, hν⟩ := exists_factor_of_range_le (ev ()) (hGenZ ()) hrange
   refine ⟨ν, fun a y => ?_⟩
@@ -66,9 +66,9 @@ theorem theta_generation_assembly : divisibilityTorsionStep := by
     refine ((V _ _ hEvalProp).2.1 σ _).2 ?_
     rw [hSigmaComp]
     exact hva
-  have h1 := ((V _ _ hResidual).2.1 σ _).1 (scale hm)
+  have h1 := ((V _ _ hScaledEval).2.1 σ _).1 (scale hm)
   have h2 : IsScaledThetaEvaluation τ x (c • (z () + remaining_condition τ fun j => n j / M)) (hGenZ ()) := by
-    refine ((V _ _ hResidual).2.2.1 _).2 ⟨fun j => -n j, ?_⟩
+    refine ((V _ _ hScaledEval).2.2.1 _).2 ⟨fun j => -n j, ?_⟩
     have hsub : c • z () - c • (z () + remaining_condition τ fun j => n j / M) = -(c • remaining_condition τ fun j => n j / M) := by
       rw [smul_add]
       abel

@@ -30,10 +30,10 @@ private theorem eval_le_one_of_mem_integral_span {F L : Type} [Field F] [Field L
     simpa using mul_le_mul ((hMemIff33 a).1 a.2) hx (by positivity) zero_le_one
 
 theorem assemble_divisor_height_reduction : DivisorHeightReductionAssembly := by
-  intro sums not_dvd_different_of_not_mem extension saturatedOfLift model valuationQuotientDimension splitting pairwiseIndep exists_bad_primes additionalInput g n r ε B hg hε0 hLeOne hB hM F _ _ hF A I S hA hI hMemRadical hn hReductionBound
+  intro sums ramificationBound extension saturatedOfLift model finiteQuotient splitting separationOfUnramified unramifiedOfGaloisSep additionalInput g n r ε B hg hε0 hLeOne hB hM F _ _ hF A I S hA hI hMemRadical hn hReductionBound
   subst hn
-  have := valuationQuotientDimension F g A I hA hI
-  obtain ⟨L, _, _, _, χ, hChi, homogenizeMonic, hinj, hSplit, hσ⟩ := splitting F A I hMemRadical inferInstance
+  have := finiteQuotient F g A I hA hI
+  obtain ⟨L, _, _, _, χ, hChi, hDegLeFact, hinj, hSplit, hσ⟩ := splitting F A I hMemRadical inferInstance
   have := hChi
   obtain ⟨⟨A', j, hj⟩, hExtension⟩ := extension F L A
   have hlift := (hExtension A' j hj).2 L
@@ -43,12 +43,12 @@ theorem assemble_divisor_height_reduction : DivisorHeightReductionAssembly := by
   have hA' : IsPointedCurve2 g A' := saturatedOfLift F L g A A' j hj hA
   have hChiInj : Function.Injective χ' := fun a b hab =>
     hinj (AlgHom.ext fun f => by rw [← hχ' a f, ← hχ' b f, hab])
-  obtain ⟨placeMap, hfin, hFinite⟩ := sums.2.2.1 F L
+  obtain ⟨hPlacesOverUniv, hfin, hFinite⟩ := sums.2.2.1 F L
   set S' := (hfin (S : Set (FinitePlace F)) S.finite_toSet).toFinset with hS'
   have hPlacesEq : (S' : Set (FinitePlace L)) = four_point_height_bound L (S : Set (FinitePlace F)) := by simp [S']
   have hbelow : ∀ v : FinitePlace L, ∃ w : FinitePlace F, v ∈ four_point_height_bound L {w} := by
     intro v
-    have hWitness : v ∈ four_point_height_bound L (Set.univ : Set (FinitePlace F)) := placeMap ▸ Set.mem_univ v
+    have hWitness : v ∈ four_point_height_bound L (Set.univ : Set (FinitePlace F)) := hPlacesOverUniv ▸ Set.mem_univ v
     obtain ⟨w, -, hw⟩ := hWitness
     exact ⟨w, w, rfl, hw⟩
   have hLocal : ∀ (w : FinitePlace F) (v : FinitePlace L), v ∈ four_point_height_bound L {w} → ∀ (ι : A →ₐ[F] F⸨X⸩) (μ : F)
@@ -56,7 +56,7 @@ theorem assemble_divisor_height_reduction : DivisorHeightReductionAssembly := by
       Module.Finite O (B₀ ⧸ I.comap B₀.val) → Algebra.FormallyUnramified O (B₀ ⧸ I.comap B₀.val) →
         IsBoundedAndSeparated χ B₀ v := by
     intro w v hWitness ι μ O B₀ hO hBaseIntegral hfinite hunr
-    refine pairwiseIndep F L A _ I χ v O B₀ (fun a ha => ?_) hBaseIntegral hfinite hunr hinj hSplit
+    refine separationOfUnramified F L A _ I χ v O B₀ (fun a ha => ?_) hBaseIntegral hfinite hunr hinj hSplit
     exact ((hFinite w v hWitness a).1).2 ((hO a).1 ha)
   have hGood : ∀ v ∉ S', MarkedReduction2 g χ' v.1 := by
     intro v hWitness
@@ -87,13 +87,13 @@ theorem assemble_divisor_height_reduction : DivisorHeightReductionAssembly := by
     · have := (finrank_pos : 0 < finrank ℚ L); rw [← hFinrankMul, h, mul_zero] at this; omega
     · exact h
   have hLr : finrank ℚ L ≤ r * (finrank F (A ⧸ I)).factorial := by
-    rw [← hFinrankMul]; exact Nat.mul_le_mul hF homogenizeMonic
+    rw [← hFinrankMul]; exact Nat.mul_le_mul hF hDegLeFact
   obtain ⟨E, _, _, _, μ, ν, hμ, hν, hValBound, hsum⟩ := hM L hLr A' χ' S' hA' hChiInj hGood
   have hUnramified : ∀ w ∉ (S : Set (FinitePlace F)), Algebra.IsUnramifiedIn (𝓞 L) w.maximalIdeal.asIdeal := by
     intro w hw
     obtain ⟨ι, μ₀, O, B₀, -, hO, -, hBaseIntegral, -, hfinite, hunr⟩ := hReductionBound w hw
-    exact exists_bad_primes F L A _ χ B₀ w hσ fun v hWitness => hLocal w v hWitness ι μ₀ O B₀ hO hBaseIntegral hfinite hunr
-  have hNotDvd := not_dvd_different_of_not_mem F L S S.finite_toSet hUnramified
+    exact unramifiedOfGaloisSep F L A _ χ B₀ w hσ fun v hWitness => hLocal w v hWitness ι μ₀ O B₀ hO hBaseIntegral hfinite hunr
+  have hRamBound := ramificationBound F L S S.finite_toSet hUnramified
   let _ : Algebra F E := ((algebraMap L E).comp (algebraMap F L)).toAlgebra
   have : IsScalarTower F L E := IsScalarTower.of_algebraMap_eq fun _ => rfl
   let liftedChar : Fin (finrank F (A ⧸ I)) → A →ₐ[F] E := fun i => (IsScalarTower.toAlgHom F L E).comp (χ i)
@@ -118,14 +118,14 @@ theorem assemble_divisor_height_reduction : DivisorHeightReductionAssembly := by
     set d := finrank F L with hd
     set m := (finrank F (A ⧸ I)).factorial
     have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hFinrankPos
-    have hdm : (d : ℝ) ≤ m := by exact_mod_cast homogenizeMonic
+    have hdm : (d : ℝ) ≤ m := by exact_mod_cast hDegLeFact
     have hLogLe : Real.log d ≤ m := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
     have hLogNonneg : 0 ≤ Real.log d := Real.log_nonneg hdR
     have hFinrankLe : (finrank ℚ L : ℝ) ≤ r * d := by
       rw [← hFinrankMul]; push_cast; exact mul_le_mul_of_nonneg_right (by exact_mod_cast hF) (Nat.cast_nonneg _)
     have h1 : (finrank ℚ L : ℝ) * Real.log d ≤ r * d * m :=
       (mul_le_mul hFinrankLe hLogLe hLogNonneg (by positivity)).trans (by rw [mul_assoc])
-    have h2 := mul_le_mul_of_nonneg_left hNotDvd (by linarith : (0 : ℝ) ≤ 1 + ε)
+    have h2 := mul_le_mul_of_nonneg_left hRamBound (by linarith : (0 : ℝ) ≤ 1 + ε)
     have h3 : (1 + ε) * ((finrank ℚ L : ℝ) * Real.log d) ≤ 2 * (r * d * m) :=
       mul_le_mul (by linarith) h1 (by positivity) (by norm_num)
     have h4 : B ≤ d * B := le_mul_of_one_le_left hB hdR

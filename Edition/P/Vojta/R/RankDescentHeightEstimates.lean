@@ -56,7 +56,7 @@ omit [Fintype ι] in
 theorem derivation_matrix_eq_val_mul_basis_matrix (hGermBasic3 : GermBasicProperties) {𝒢 : Germ ℚ} {a X L : ℕ} (hX : 2 ≤ X) (hR : 𝒢.Admissible4 a X L 2) {κ : Type}
     [Fintype κ] {f : ι → 𝒢.K} (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) {w : κ → Derivation ℚ 𝒢.K 𝒢.K}
     (hw : ∀ c i, 𝒢.weightedSimplex X L (w c (𝒢.T i))) :
-    𝒢.importedIteratedJumpAckermannBound w f = (Matrix.of fun c i => w c (𝒢.T i)).map 𝒢.z.val * 𝒢.importedIteratedJumpAckermannBound 𝒢.D f := by
+    𝒢.derivationEvalMatrix w f = (Matrix.of fun c i => w c (𝒢.T i)).map 𝒢.z.val * 𝒢.derivationEvalMatrix 𝒢.D f := by
   ext c l
   have hDf : ∀ i, 𝒢.D i (f l) ∈ 𝒢.z.A := fun i =>
     ((hGermBasic3 ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (𝒢.D i) hR (hf l) fun j => (CutWeightBasics.basis_derivations_bounded hGermBasic3 𝒢 hX).2 i j).1
@@ -64,7 +64,7 @@ theorem derivation_matrix_eq_val_mul_basis_matrix (hGermBasic3 : GermBasicProper
     conv_lhs => rw [(hGermBasic3 ℚ 𝒢 a X L).2.2.1 (w c)]
     rw [sum_derivation_apply9]
     simp [Derivation.smul_apply]
-  simp only [Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply, h1]
+  simp only [Germ.derivationEvalMatrix, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply, h1]
   exact val_sum_mul_of_mem _ _ _ (fun i => (hw c i).1) hDf
 
 theorem tangent_matrix_det_isUnit (hGermBasic3 : GermBasicProperties) (hChainRule3 : PerturbationStabilityStatement) {𝒢 : Germ ℚ} {a X L : ℕ} (hR : 𝒢.Admissible4 a X L 2)
@@ -115,7 +115,7 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hAdditivity
     {𝒢 : Germ ℚ} {a X L : ℕ} {J G : ℝ} {β : Type} [Fintype β] [DecidableEq β] {r : ℕ} {f : ι → 𝒢.K}
     {v : Fin r → Derivation ℚ 𝒢.K 𝒢.K} {u : β → Derivation ℚ 𝒢.K 𝒢.K} (ha : 0 < a)
     (hD : 𝒢.StronglyAdmissible a X L (endpointCutWeight a 9 * L) J) (hF : 𝒢.RankDescentHypotheses a X L J f v u) (hG : 0 ≤ G)
-    (hQ : 𝒢.HasVolumeExcess f v u G) : ¬ DeterminantDecayBound (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f) (2 * J) := by
+    (hQ : 𝒢.HasVolumeExcess f v u G) : ¬ DeterminantDecayBound (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.derivationEvalMatrix v f) (2 * J) := by
   classical
   intro hDef
   obtain ⟨rescaledFiber, hFiberSpec, hTorsionProd, -⟩ := hF
@@ -146,7 +146,7 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hAdditivity
   have hrows := derivation_matrix_eq_val_mul_basis_matrix hGermBasic3 (by omega) hLevelTwo (fun l => (rescaledFiber.1.2 l).1) hw.2
   have hunit := tangent_matrix_det_isUnit hGermBasic3 hChainRule3 hLevelTwo hw
   set evalMatrix := (Matrix.of fun c i => Sum.elim v u (e c) (𝒢.T i)).map 𝒢.z.val with hAbsNLe
-  have hRowsIndep2 : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound (fun c => Sum.elim v u (e c)) f).row := by
+  have hRowsIndep2 : LinearIndependent ℚ (𝒢.derivationEvalMatrix (fun c => Sum.elim v u (e c)) f).row := by
     rw [hrows, ← Matrix.vecMul_injective_iff]
     rw [← Matrix.vecMul_injective_iff] at hFiberSpec
     have hVecMulInj : Function.Injective evalMatrix.vecMul :=
@@ -154,21 +154,21 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hAdditivity
     intro y y' h
     simp only [← Matrix.vecMul_vecMul] at h
     exact hVecMulInj (hFiberSpec h)
-  have hsub : (Matrix.fromRows (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)).submatrix e id =
-      𝒢.importedIteratedJumpAckermannBound (fun c => Sum.elim v u (e c)) f := by
+  have hsub : (Matrix.fromRows (𝒢.derivationEvalMatrix v f) (𝒢.derivationEvalMatrix u f)).submatrix e id =
+      𝒢.derivationEvalMatrix (fun c => Sum.elim v u (e c)) f := by
     ext c l
-    rcases h : e c with b | b <;> simp [Germ.importedIteratedJumpAckermannBound, h]
+    rcases h : e c with b | b <;> simp [Germ.derivationEvalMatrix, h]
   have hx : ∀ l, (𝒢.z.val ∘ f) l ≠ 0 := fun l => (rescaledFiber.1.2 l).2
   let σ : (Empty ⊕ Fin r) ⊕ β ≃ Fin 𝒢.s :=
     (Equiv.sumCongr (Equiv.emptySum Empty (Fin r)) (Equiv.refl β)).trans e.symm
-  have hRowsIndep : LinearIndependent ℚ (Matrix.fromRows (Matrix.fromRows (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f)) (𝒢.importedIteratedJumpAckermannBound u f)).row := by
+  have hRowsIndep : LinearIndependent ℚ (Matrix.fromRows (Matrix.fromRows (emptyRowMatrix ι) (𝒢.derivationEvalMatrix v f)) (𝒢.derivationEvalMatrix u f)).row := by
     convert hRowsIndep2.comp σ σ.injective using 1
     funext k l
     rcases k with (k | k) | k
     · exact k.elim
-    · simp [σ, Germ.importedIteratedJumpAckermannBound]
-    · simp [σ, Germ.importedIteratedJumpAckermannBound]
-  have hAuxBound := hAdditivity ι Empty (Fin r) β (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f) G (2 * J) hx hRowsIndep
+    · simp [σ, Germ.derivationEvalMatrix]
+    · simp [σ, Germ.derivationEvalMatrix]
+  have hAuxBound := hAdditivity ι Empty (Fin r) β (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.derivationEvalMatrix v f) (𝒢.derivationEvalMatrix u f) G (2 * J) hx hRowsIndep
     (gap_prepend_empty_rows hTangentTransfer hQ) hDef
   have hDerivCond : 𝒢.CompleteDerivationFrame X L (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) 𝒢.D := by
     refine ⟨?_, by simp⟩
@@ -181,7 +181,7 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hAdditivity
     exact CutWeightBasics.grid_boundary_comp_injective (CutWeightBasics.basis_derivations_bounded hGermBasic3 𝒢 (by omega)) _ (Equiv.injective _)
   refine hTransfer13 𝒢 a X L J ι Empty (Fin 𝒢.s) f Empty.elim 𝒢.D ha hD rescaledFiber hDerivCond (fun i => i.elim) hFiberSpec ?_
   refine hTangentTransfer.1 ι ι Empty Empty (Fin r ⊕ β) (Fin 𝒢.s) (𝒢.z.val ∘ f) id (emptyRowMatrix ι)
-    (Matrix.fromRows (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound 𝒢.D f) 0 0 evalMatrix⁻¹ e _ _ ?_
+    (Matrix.fromRows (𝒢.derivationEvalMatrix v f) (𝒢.derivationEvalMatrix u f)) (emptyRowMatrix ι) (𝒢.derivationEvalMatrix 𝒢.D f) 0 0 evalMatrix⁻¹ e _ _ ?_
     (Subsingleton.elim _ _) ?_ (Matrix.isUnit_nonsing_inv_det evalMatrix hunit).ne_zero hAuxBound
   · have hc : (card Empty + card (Fin r) + card β + 1 : ℕ) = 𝒢.s + 1 := by simp; omega
     have hJDivLe : J / a ≤ J := div_le_self hIndexJ (by exact_mod_cast ha)

@@ -150,7 +150,7 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
       have hgA : IsRegularChartAt (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
           (chartY fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
           ((C.G A).map (mapRingHom (algebraMap X.F X.closure2))) P := by
-        refine hA.importedPlaneHeightTheorem.good_reduction_of_resultant_unit hx ?_
+        refine hA.isPlaneModel.good_reduction_of_resultant_unit hx ?_
         rw [hnA, derivative_resultant_map, aeval_map_algebraMap, ← hMapEval]
         exact hr1
       have hχ : aevalAeval (C.chartX3 A) (C.scaledPolarValue A B) (C.charPolyOfScaledPolar A B) = 0 :=
@@ -198,7 +198,7 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
       rw [← hIndexJ] at hImageEq27
       have hle := eval_order_le_degree_mul_finrank hA.transcendental hA.chart_y_mem_pole_space
         (hW.map (algebraMap X.F X.closure2)) (hImageEq27 ▸ hJMapNe) P
-      rw [← hImageEq27, ← hA.importedPlaneHeightTheorem.natDegree_eq, hnA] at hle
+      rw [← hImageEq27, ← hA.isPlaneModel.natDegree_eq, hnA] at hle
       have hpp : ((s.coverExponent - 1 : ℕ) : ℤ) = 4 * (s.σ.chartDegree2 : ℤ) ^ 2 - 1 := by
         simp only [WeightedBasisSetup.coverExponent]
         have := Nat.one_le_pow 2 _ hn1

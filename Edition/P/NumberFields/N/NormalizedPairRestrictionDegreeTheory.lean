@@ -18,28 +18,28 @@ section Cut
 variable {A : ArithmeticModel} {ι κ n : Type} [Fintype ι] [Fintype κ] [Fintype n] [DecidableEq n]
 
 private theorem comap_tensor_incl_right_eq_flat (X : A.M.Sub ((ι ⊕ κ) × n)) :
-    SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (matrixTensorIdentity n (inclRight ι κ))) X = ArithmeticModel.flat (ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n) X) := by
+    SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (matrixTensorIdentity n (inclRight ι κ))) X = ArithmeticModel.flat (ArithmeticModel.reindexSub (Equiv.sumProdDistrib ι κ n) X) := by
   refine SubmoduleModel.Sub.ext2 fun y => ?_
-  simp only [SubmoduleModel.Sub.mem_comap2, FieldBounds2.arithmeticAction_tensor_identity, MatrixAndDegreeTheory.arithmeticAction_sndInclusion, MatrixAndDegreeTheory.mem_reindex]
+  simp only [SubmoduleModel.Sub.mem_comap2, FieldBounds2.arithmeticAction_tensor_identity, MatrixAndDegreeTheory.matrixAction_sndInclusion, MatrixAndDegreeTheory.mem_reindex]
   refine Iff.of_eq (congrArg (fun z => z ∈ X.1) ?_)
   funext p
   rcases p with ⟨i | k, c⟩ <;> rfl
 
 private theorem map_tensor_proj_left_eq_reindexed (X : A.M.Sub ((ι ⊕ κ) × n)) :
-    ArithmeticModel.commutant_bound_of_pow_sub (matrixTensorIdentity n (projLeft ι κ)) X = ArithmeticModel.sharp_inequalities_and_all_degrees (ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n) X) := by
+    ArithmeticModel.integerMatrixImage (matrixTensorIdentity n (projLeft ι κ)) X = ArithmeticModel.leftProjectionImage (ArithmeticModel.reindexSub (Equiv.sumProdDistrib ι κ n) X) := by
   refine SubmoduleModel.Sub.ext2 fun y => ?_
-  dsimp only [ArithmeticModel.commutant_bound_of_pow_sub]
+  dsimp only [ArithmeticModel.integerMatrixImage]
   rw [SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_map2]
   constructor
   · rintro ⟨x, hx, rfl⟩
     refine ⟨fun q => x ((Equiv.sumProdDistrib ι κ n).symm q), MatrixAndDegreeTheory.mem_reindex.2 (by simpa using hx), ?_⟩
     funext ⟨i, c⟩
-    simp [FieldBounds2.arithmeticAction_tensor_identity, MatrixAndDegreeTheory.arithmeticAction_fstProjection]
+    simp [FieldBounds2.arithmeticAction_tensor_identity, MatrixAndDegreeTheory.matrixAction_fstProjection]
   · rintro ⟨x, hx, rfl⟩
     rw [MatrixAndDegreeTheory.mem_reindex] at hx
     refine ⟨_, hx, ?_⟩
     funext ⟨i, c⟩
-    simp [FieldBounds2.arithmeticAction_tensor_identity, MatrixAndDegreeTheory.arithmeticAction_fstProjection]
+    simp [FieldBounds2.arithmeticAction_tensor_identity, MatrixAndDegreeTheory.matrixAction_fstProjection]
 end Cut
 
 variable {A : ArithmeticModel} {F : Type} [Field F] [NumberField F] {ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)}
@@ -69,7 +69,7 @@ def pairRestrictionDegreeTheory (d : DegreeTheory A) (he : isHouseBoundedBasis e
     have hD := FieldBounds2.finrank_rat_cast_pos9 (𝔽 := F)
     have h2D : (0 : ℝ) < 2 * finrank ℚ F := by positivity
     have : Nonempty (DoubleIntegralBasisIndex F) := ⟨Sum.inl ⟨0, Module.finrank_pos⟩⟩
-    have h := d.commutant_bound_of_pow_sub (matrixTensorIdentity (DoubleIntegralBasisIndex F) g) (doubledEmbed hBAdmissible2 e S) (doubledEmbed_generated hBAdmissible2 e hS)
+    have h := d.degree_image_lower_bound (matrixTensorIdentity (DoubleIntegralBasisIndex F) g) (doubledEmbed hBAdmissible2 e S) (doubledEmbed_generated hBAdmissible2 e hS)
       (FieldBounds2.tensor_identity_mulVec_injective hg)
     rw [← doubledEmbed_map_intMatrix, FieldBounds2.matrixHeight_tensor_identity, FieldBounds2.logRowSupport_tensor_identity,
       tau_pair_restriction_tensor, dim_doubledEmbed, Fintype.card_sum, Fintype.card_fin] at h

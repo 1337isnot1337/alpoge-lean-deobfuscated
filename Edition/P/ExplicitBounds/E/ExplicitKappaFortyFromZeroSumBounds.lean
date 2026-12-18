@@ -1,6 +1,8 @@
 /- Reading edition
-Combines a zero-sum bound, local form selection, the discriminant formula and auxiliary
-hypotheses to establish the explicit constant property for κ40.
+From a uniform zero-sum proximity bound, frame-proximity and tail-height bounds, the sum and
+coordinate forms discriminant identity, and list height and log bounds, it proves
+`UniformZeroSumRadicalBound (importedKappa40 A)`. The proof splits on whether the tail
+height exceeds the scaled discriminant term.
 -/
 
 import P.Roth.Z.ZeroSumFrameAndHeightSpecifications
@@ -12,12 +14,12 @@ open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open _root_.NumberField
 
 theorem explicit_kappa40_of_zero_sum_bound {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) (hSP : zeroSumFrameProximityBound)
-    (hT : zeroSumTailHeightBounds) (h0 : sumCoordinateFormsDiscriminantIdentity) (hDegreeBounds2 :
+    (hT : zeroSumTailHeightBounds) (h0 : sumCoordinateFormsDiscriminantIdentity) (hListHeightAndLogBounds :
         listHeightAndLogBounds) : UniformZeroSumRadicalBound (importedKappa40 A) := by
   intro n d t hn K _ _ hd x hsum hNormV
   obtain ⟨T, fI, fF, hfr, hN1, hMain⟩ := hSP K n hn x hsum hNormV
-  obtain ⟨tPrime, hTPrime⟩ := hT K n (by omega) x hsum hNormV
-  obtain ⟨_, hD0, hDiscBound, _⟩ := hDegreeBounds2 K n 0 (fun _ => 0) T
+  obtain ⟨hTailHeightLe, hTPrime⟩ := hT K n (by omega) x hsum hNormV
+  obtain ⟨_, hD0, hDiscBound, _⟩ := hListHeightAndLogBounds K n 0 (fun _ => 0) T
   have hFinrankPos : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hHeightNonneg : 0 ≤ logRadical2 x := by rw [← hN1]; positivity
   have hDeltaEq : hhNonneg2 (sumAndCoordinateForms (K := K) n) = 1 + Real.log |(discr K : ℝ)| := h0 K n
@@ -46,18 +48,18 @@ theorem explicit_kappa40_of_zero_sum_bound {A : ℕ → ℕ → ℕ → ℕ} (hS
   · have key := hS n d t' hn K hd x hsum hNormV hHeightLarge T fI fF hfr
     have he'0 : (0 : ℝ) ≤ 1 / ((t' : ℝ) + 1) := by positivity
     have hmono : ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) ≤
-        ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x := mul_le_mul_of_nonneg_left tPrime (by positivity)
+        ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x := mul_le_mul_of_nonneg_left hTailHeightLe (by positivity)
     have hAffineLe : ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ ((n : ℝ) + 1 / ((t' :
         ℝ) + 1)) * absoluteLogProjectiveHeight x +
         (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ)) := by linarith
-    have hTPrimeGeOne : (1 : ℝ) ≤ t' := by
+    have hScaledTGeOne : (1 : ℝ) ≤ t' := by
       have : 1 ≤ t' := by rw [ht']; exact Nat.one_le_iff_ne_zero.mpr (by positivity)
       exact_mod_cast this
     have hinv : ((t' : ℝ) + 1) * (1 / ((t' : ℝ) + 1)) = 1 := by field_simp
     have hCancel : ((t' : ℝ) + 1) * (1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x =
         absoluteLogProjectiveHeight x := by rw [hinv, one_mul]
     have hmul := mul_le_mul_of_nonneg_left hAffineLe (by positivity : (0 : ℝ) ≤ (t' : ℝ) + 1)
-    have hTHeightLe : (t' : ℝ) * absoluteLogProjectiveHeight x ≤ ((t' : ℝ) + 1) * ((n.choose 2 : ℝ) *
+    have hScaledTHeightLe : (t' : ℝ) * absoluteLogProjectiveHeight x ≤ ((t' : ℝ) + 1) * ((n.choose 2 : ℝ) *
         (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))) + ((t' : ℝ) + 1) * (n * Real.log n) := by
       linarith
     have hte : (t' : ℝ) * (1 / ((t : ℝ) + 1)) = (n.choose 2 : ℝ) + 1 := by
@@ -66,7 +68,7 @@ theorem explicit_kappa40_of_zero_sum_bound {A : ℕ → ℕ → ℕ → ℕ} (hS
         1)) := by
       linarith
     have h1 := mul_le_mul_of_nonneg_right hb1 hLogDivNonneg
-    have h3 := mul_le_mul_of_nonneg_right hTPrimeGeOne hNLogNNonneg
+    have h3 := mul_le_mul_of_nonneg_right hScaledTGeOne hNLogNNonneg
     have hfin : (t' : ℝ) * absoluteLogProjectiveHeight x ≤ (t' : ℝ) * (((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) *
         (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ)) + 2 * (n * Real.log n)) := by
       linarith

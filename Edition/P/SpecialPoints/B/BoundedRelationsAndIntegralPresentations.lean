@@ -18,14 +18,14 @@ open PureShimura2 PureShimura2.MatrixGroup.AuxiliaryBounds PureShimuraBounds2.K 
 open MatrixGroup (AuxiliaryBounds)
 variable {T : AuxiliaryBounds} {m : T.termModel} {R n j : ℕ} {f : T.R} {F : ℕ → ℕ}
 theorem defectIdeal : LatticeIndexBound := SupportingConsequences.defectIdeal everyAtom.polynomial_matrix_degree_bounds everyAtom.kerFixedField everyAtom.coordinate_height_transfer everyAtom.complex_equivalence_extension everyAtom.complex_fiber_witnesses
-theorem A_le_iterated_bound (g : GroundRelation F) (R j : ℕ) (h : j ≤ 891 := by omega) : A j R ≤ hxPolar F R := aLeM g (n := 99) h R
+theorem A_le_iterated_bound (g : MonotoneWithAckermannLowerBound F) (R j : ℕ) (h : j ≤ 891 := by omega) : A j R ≤ hxPolar F R := aLeM g (n := 99) h R
 theorem aeval_coordinates_eq_eval_aeval2 (x : T.X) (P : MvPolynomial m.κ AlgNumbers) : aeval (hCrossIntegral m x) P = T.ev x (aeval m.z P) := (comp_aeval_apply ..).symm
 theorem bounded_representation_mono (h : SubFamily m n f) (l : n ≤ R) : SubFamily m R f := h.imp fun _ q => ⟨permutation_expansion_mono q.1 l, q.2⟩
 theorem bounded_integrality_mono (h : IsBoundedIntegral m n f) (l : n ≤ R) : IsBoundedIntegral m R f := h.imp fun _ q => ⟨q.1, q.2.1.trans l, fun i => bounded_representation_mono (q.2.2.1 i) l, q.2.2.2⟩
 theorem model_bound_mono3 (h : FrobeniusNorm m n) (l : n ≤ R) : FrobeniusNorm m R :=
   ⟨h.1.trans l, h.2.1.trans l, h.2.2.1.trans l, h.2.2.2.1.trans l, h.2.2.2.2.1.trans l, predicate_bound_mono h.2.2.2.2.2 l⟩
 theorem model_bound_at_A (h : FrobeniusNorm m R) (j : ℕ) : FrobeniusNorm m (A j R) := model_bound_mono3 h (le_A_of_le j le_rfl)
-theorem mem_iff_exists_aeval : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ↔ ∃ P : MvPolynomial m.κ AlgNumbers, aeval m.z P = f := by rw [m.full, Algebra.adjoin_range_eq_range_aeval]; rfl
+theorem mem_iff_exists_aeval : f ∈ T.fixedPoints m.Γ ↔ ∃ P : MvPolynomial m.κ AlgNumbers, aeval m.z P = f := by rw [m.full, Algebra.adjoin_range_eq_range_aeval]; rfl
 theorem ignoreExtra {Q : Polynomial T.R} {p : MvPolynomial m.κ AlgNumbers → Prop} (h : ∀ i, ∃ P, p P ∧ Q.coeff i = aeval m.z P) (z : p 0) :
     ∃ q : Polynomial (MvPolynomial m.κ AlgNumbers), q.natDegree ≤ Q.natDegree ∧ (∀ i, p (q.coeff i)) ∧ q.map (aeval m.z : _ →ₐ[AlgNumbers] T.R).toRingHom = Q := by
   choose P a e using h
@@ -90,7 +90,7 @@ theorem exists_finite_fiber_values (h : HasLocalFactorNetwork n m.z f) : ∃ s :
   rw [show (T.ρ g).toAlgHom ∘ m.z = m.z from funext fun i => m.z_mem_invariants i g y] at this
   rw [u, u]
   exact (Eq.congr_left this).trans (map_eq_zero_iff _ (T.ρ g).injective)
-theorem grading_rep (h : HasLocalFactorNetwork n m.z f) : ∃ A, Lattice3.logT m A ∧ f ∈ T.perm_apply_eq_of_fixes_torsion A ∧ A.relIndex m.Γ ∣ n.factorial := by
+theorem grading_rep (h : HasLocalFactorNetwork n m.z f) : ∃ A, Lattice3.logT m A ∧ f ∈ T.fixedPoints A ∧ A.relIndex m.Γ ∣ n.factorial := by
   classical
   obtain ⟨s, a, d, -, e⟩ := exists_finite_fiber_values h
   let φ : m.Γ →* Equiv.Perm s := MonoidHom.toHomPerm ⟨⟨fun g r => ⟨T.ρ g r, (e g g.2 r).2 r.2⟩, funext fun r => Subtype.ext (by simp; rfl)⟩,
@@ -103,12 +103,12 @@ theorem grading_rep (h : HasLocalFactorNetwork n m.z f) : ∃ A, Lattice3.logT m
     exact congrArg Subtype.val (Equiv.congr_fun y ⟨f, a⟩)
   · rw [Subgroup.relIndex, k, Subgroup.index_ker]
     exact (Subgroup.card_subgroup_dvd_card _).trans (by rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_coe]; exact Nat.factorial_dvd_factorial d)
-theorem bounded_relation_signed_symm_sum {σ τ : Type} [Fintype σ] [Fintype τ] (b : ContainsSpecialLinear2 R) (s : Fintype.card σ ≤ R) (t : Fintype.card τ ≤ R) {a : σ → ℂ} {c : τ → ℂ}
+theorem bounded_relation_signed_symm_sum {σ τ : Type} [Fintype σ] [Fintype τ] (b : ScaleAtLeast65536 R) (s : Fintype.card σ ≤ R) (t : Fintype.card τ ≤ R) {a : σ → ℂ} {c : τ → ℂ}
     (h : ∀ x, firstRadius ℂ R a (c x)) (k : ℕ) : HasLocalFactorNetwork (A 18 R) a (∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, -c x) := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨s⟩
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨t⟩
-  have : levelPowerOperator (hcLe3 b) (Fintype.card (Finset τ)) 1 := ⟨Fintype.card_finset.trans_le (o097893 (hcLe3 b) _ 1)⟩
-  exact coordinate_polynomial_dependence (isAlgebraicOverCoords_apply b (funCoordCount s) (funCoordCount t) (o097893 (hcLe3 b) _ 0) (f := fun w => ∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, -w.2 x) (bracket2 (hcLe3 b) 8)
+  have : levelPowerOperator (hcLe3 b) (Fintype.card (Finset τ)) 1 := ⟨Fintype.card_finset.trans_le (le_affineLineGrading_of_le (hcLe3 b) _ 1)⟩
+  exact coordinate_polynomial_dependence (isAlgebraicOverCoords_apply b (funCoordCount s) (funCoordCount t) (le_affineLineGrading_of_le (hcLe3 b) _ 0) (f := fun w => ∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, -w.2 x) (bracket2 (hcLe3 b) 8)
     fun x => h x.1 ()) ()
 variable (h : FrobeniusNorm m R)
 include h
@@ -120,7 +120,7 @@ theorem rel (P : MvPolynomial (m.κ ⊕ ι) AlgNumbers) (z : aeval (Sum.elim m.z
   obtain ⟨ξ, g⟩ := exists_general_position_point m
   have e : ∀ P : MvPolynomial _ AlgNumbers, aeval (Sum.elim (hCrossIntegral m ξ) (T.ev ξ ∘ u)) P = 0 ↔ aeval (Sum.elim m.z u) P = 0 := fun P => by
     rw [← map_eq_zero_iff _ g, comp_aeval_apply]; exact Eq.congr_left (congrArg (aeval · P) (Sum.comp_elim ..).symm)
-  have := compare_of_coordinate_dependence h.1 h.2.1 defectIdeal c h.2.2.2.2.2 (a := hCrossIntegral m ξ) (c := T.ev ξ ∘ u) ⟨ξ, rfl⟩ (by
+  have := mem_ideal_span_of_aeval_eq_zero h.1 h.2.1 defectIdeal c h.2.2.2.2.2 (a := hCrossIntegral m ξ) (c := T.ev ξ ∘ u) ⟨ξ, rfl⟩ (by
     rintro _ ⟨x, rfl⟩ P y; rw [aeval_coordinates_eq_eval_aeval2, map_eq_zero_iff _ g] at y; rw [aeval_coordinates_eq_eval_aeval2, y, map_zero]) (fun i => (polynomial_dependence_map_iff g).2 (r i)) P ((e P).2 z)
   exact Ideal.span_mono (fun Q q => And.intro q.1 ((e Q).1 q.2)) this
 theorem bounded_joint_coordinate_range : coeffBound2 (A 25 R) (· ∈ Set.range fun x => (hCrossIntegral m x, fun i => T.ev x (u i))) := by
@@ -142,7 +142,7 @@ theorem bounded_joint_coordinate_range : coeffBound2 (A 25 R) (· ∈ Set.range 
       (fun k => aeval_X _ _) (by simpa using ((m.periodPoints2 _).1 ⟨x, y.symm⟩).1)
   exact ⟨x', Prod.ext (funext fun i => by simpa [hCrossIntegral] using (e (X (.inl i))).symm) (funext fun i => by simpa using (e (X (.inr i))).symm)⟩
 end
-theorem exists_bounded_invariant_polynomial (r : HasLocalFactorNetwork R m.z f) (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) :
+theorem exists_bounded_invariant_polynomial (r : HasLocalFactorNetwork R m.z f) (a : f ∈ T.fixedPoints m.Γ) :
     ∃ P : MvPolynomial m.κ AlgNumbers, productCoeff (A 46 R) P ∧ f = aeval m.z P ∧ ∀ j, T.extendedDegree j f → P.IsHomogeneous j := by
   have b := h.1
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨h.2.1⟩
@@ -150,7 +150,7 @@ theorem exists_bounded_invariant_polynomial (r : HasLocalFactorNetwork R m.z f) 
   have e1 : f = aeval m.z (∑ j ∈ (T.indicatorWeight f).support, homogeneousComponent j P) := by
     refine (torusCoaction_eval_one f).symm.trans ?_
     rw [map_sum, Polynomial.eval_eq_sum]; simp only [one_pow, mul_one, ← grading_coeff_eq_aeval_component, e]; rfl
-  have D := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) (bounded_joint_coordinate_range h (u := fun _ : Unit => f) (o097893 (hcLe3 b) _ 0) fun _ => r)).comp _
+  have D := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) (bounded_joint_coordinate_range h (u := fun _ : Unit => f) (le_affineLineGrading_of_le (hcLe3 b) _ 0) fun _ => r)).comp _
     (fun w : (m.κ → ℂ) × ℂ => (w.1, fun _ => w.2)) _ (h' := .mk' (h' := .stack))
   obtain ⟨Q, s, t, v⟩ := rep (containsSpecialLinear_A b 27) (le_A_of_le _ h.2.1) (predicate_bound_at_level (hcLe3 b) 27 (h := D)) (P := map (algebraMap AlgNumbers ℂ) _) (le_A_of_le _ ((Finset.sup_mono (support_map_subset ..)).trans
     ((totalDegree_finset_sum ..).trans (Finset.sup_le fun j y => (homogeneousComponent_isHomogeneous j P).totalDegree_le.trans
@@ -184,12 +184,12 @@ theorem bounded_integral_of_bounded_relation (r : HasLocalFactorNetwork R m.z f)
   rw [LevelVector] at u
   exact ⟨P, u, v⟩
 omit h
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
-theorem bounded_dependence_transitive : AlgRelTransitivity (hxPolar F) := fun _ _ _ _ R b p q _ _ _ u v => algebraic_over_mono (K.R.bounded_dependence_transitive b p q (o097893 (hcLe3 b) _ 0) u v) (A_le_iterated_bound g R 18)
+theorem bounded_dependence_transitive : AlgRelTransitivity (hxPolar F) := fun _ _ _ _ R b p q _ _ _ u v => algebraic_over_mono (K.R.bounded_dependence_transitive b p q (le_affineLineGrading_of_le (hcLe3 b) _ 0) u v) (A_le_iterated_bound g R 18)
 theorem exists_integral_lift2 : IntegralLinearSolvability F := fun _ _ _ _ _ R _ b s t h p a l V v L k => K.R.exists_integral_lift2 b s everyAtom.flat t h p a (((ackIter_mono (j := 9)).trans (g.le R)).trans_lt l) V v L
   fun _ z => k (IntermediateField.subset_adjoin _ _ z)
-theorem boundedDenominator_holds2 : BoundedDenominator (hxPolar F) := fun _ _ R h _ _ _ c r => predicate_bound_mono (bounded_joint_coordinate_range h c fun i => bounded_relation_of_integral_map (r i) (.id _ _)) (A_le_iterated_bound g R 25)
+theorem boundedDenominator_holds2 : IntegralEvaluationRangeCoefficientBound (hxPolar F) := fun _ _ R h _ _ _ c r => predicate_bound_mono (bounded_joint_coordinate_range h c fun i => bounded_relation_of_integral_map (r i) (.id _ _)) (A_le_iterated_bound g R 25)
 theorem partitionEntropy : BoundedIntegralProps (hxPolar F) := fun _ _ R h _ => ⟨fun _ a r => bounded_integrality_mono (bounded_integral_of_bounded_relation h ((polynomial_dependence_map_iff a).1 (coordinate_polynomial_dependence r ()))) (A_le_iterated_bound g R 75), fun s =>
   ⟨fun _ => algebraic_over_mono (algebraic_of_local_factor_network h.1 h.2.1 (bounded_relation_of_integral_map s _)) (A_le_iterated_bound g R 11), mem_integral_ring_of_bounded_integral s, fun _ _ _ a => (exists_bounded_invariant_polynomial h (bounded_relation_of_integral_map s (.id _ _)) a).imp fun _ u =>
     ⟨permutation_expansion_mono u.1 (A_le_iterated_bound g R 46), u.2.1⟩, grading_rep (bounded_relation_of_integral_map s (.id _ _))⟩⟩

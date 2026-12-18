@@ -9,8 +9,8 @@ import P.AdditionalResults.V.ValuedPowerSeriesJetDeterminants
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2
-open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext E291425 ENNReal
+namespace SupportingContext.HeightAndValuationLemmas
+open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 variable {ν : ℕ}
 
@@ -240,4 +240,4 @@ theorem det_eval_basis_ne_zero2 {L ι : Type} [Field L] [Fintype ι] [DecidableE
   simpa [Matrix.submatrix] using this
 
 end
-end SupportingContext.ContainsSpecialLinear2
+end SupportingContext.HeightAndValuationLemmas

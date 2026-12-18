@@ -270,7 +270,7 @@ theorem sum_wide_coefficients_le (hN : ParameterSet h η β r k₀) : ∑ l, (le
 theorem binary_wide_unit_profile_formula {h₀ : ℕ} (hN : ParameterSet h η β r k₀) (φ : Φ) (i : Fin (r + 1)) (l : Fin (segmentDegree β r + 1))
     (lv : Fin (2 ^ h₀)) :
     binaryDyadicLayers h₀ (shiftedUnitFamily (Φ := Φ) (β := β) (r := r) h η) (((φ, i), l), lv) =
-      WeightSystem.exists_weights_halve_of_truncate (fun k => thresholdCount η β r h₀ (l, lv) k - i) := by
+      WeightSystem.indicatorBelow (fun k => thresholdCount η β r h₀ (l, lv) k - i) := by
   exact ThresholdCounting.threshold_unit_family_eq hN φ i l lv
 
 end ZetaTheory.SieveParams.Sieve

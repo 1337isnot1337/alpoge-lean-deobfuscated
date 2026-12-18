@@ -17,27 +17,27 @@ namespace chart_divergence_identity
 open ArithmeticCore.V.SchemeSetting2
 
 variable {K : Type} [Field K] [Algebra ℂ K] {X : ImportedModel ℂ K} {P : Fin (X.M + 1) → ℂ}
-  {b : Fin (X.M + 1)} {q : PrimeSpectrum (X.chart2 b)} {ev : compare_of_coordinate_dependence q →ₐ[ℂ] ℂ}
+  {b : Fin (X.M + 1)} {q : PrimeSpectrum (X.chart2 b)} {ev : localRingSubalgebra q →ₐ[ℂ] ℂ}
 
-theorem has_value_unique2 (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ compare_of_coordinate_dependence q, ev ⟨r, h⟩ = v) {r : K}
+theorem has_value_unique2 (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ localRingSubalgebra q, ev ⟨r, h⟩ = v) {r : K}
     {u v : ℂ} (hu : HasValueAt2 X r P u) (hWitness : HasValueAt2 X r P v) : u = v := by
   obtain ⟨h1, rfl⟩ := (hValueIff2 _ _).1 hu
   obtain ⟨h2, rfl⟩ := (hValueIff2 _ _).1 hWitness
   rfl
 
-theorem has_value_at_mul2 (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ compare_of_coordinate_dependence q, ev ⟨r, h⟩ = v) {r s : K}
+theorem has_value_at_mul2 (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ localRingSubalgebra q, ev ⟨r, h⟩ = v) {r s : K}
     {u v : ℂ} (hr : HasValueAt2 X r P u) (hs : HasValueAt2 X s P v) : HasValueAt2 X (r * s) P (u * v) := by
   obtain ⟨hr', rfl⟩ := (hValueIff2 _ _).1 hr
   obtain ⟨hs', rfl⟩ := (hValueIff2 _ _).1 hs
   exact (hValueIff2 _ _).2 ⟨mul_mem hr' hs', by rw [← map_mul]; rfl⟩
 
-theorem has_value_at_add (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ compare_of_coordinate_dependence q, ev ⟨r, h⟩ = v) {r s : K}
+theorem has_value_at_add (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ localRingSubalgebra q, ev ⟨r, h⟩ = v) {r s : K}
     {u v : ℂ} (hr : HasValueAt2 X r P u) (hs : HasValueAt2 X s P v) : HasValueAt2 X (r + s) P (u + v) := by
   obtain ⟨hr', rfl⟩ := (hValueIff2 _ _).1 hr
   obtain ⟨hs', rfl⟩ := (hValueIff2 _ _).1 hs
   exact (hValueIff2 _ _).2 ⟨add_mem hr' hs', by rw [← map_add]; rfl⟩
 
-theorem has_value_at_prod (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ compare_of_coordinate_dependence q, ev ⟨r, h⟩ = v) {ι : Type}
+theorem has_value_at_prod (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ localRingSubalgebra q, ev ⟨r, h⟩ = v) {ι : Type}
     (s : Finset ι) (r : ι → K) (v : ι → ℂ) (h : ∀ i ∈ s, HasValueAt2 X (r i) P (v i)) :
     HasValueAt2 X (∏ i ∈ s, r i) P (∏ i ∈ s, v i) := by
   classical
@@ -50,7 +50,7 @@ theorem has_value_at_prod (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h :
     exact has_value_at_mul2 hValueIff2 (h a (Finset.mem_insert_self a s))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-theorem has_value_at_sum (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ compare_of_coordinate_dependence q, ev ⟨r, h⟩ = v) {ι : Type}
+theorem has_value_at_sum (hValueIff2 : ∀ r v, HasValueAt2 X r P v ↔ ∃ h : r ∈ localRingSubalgebra q, ev ⟨r, h⟩ = v) {ι : Type}
     (s : Finset ι) (r : ι → K) (v : ι → ℂ) (h : ∀ i ∈ s, HasValueAt2 X (r i) P (v i)) :
     HasValueAt2 X (∑ i ∈ s, r i) P (∑ i ∈ s, v i) := by
   classical

@@ -192,11 +192,11 @@ private lemma to_mv_polynomial_subst_last_linear_form (n : ℕ) (lam : List ℤ)
     rw [mul_assoc]
 
 private lemma to_mv_polynomial_sum_products (n : ℕ) (l : List (SparsePoly × SparsePoly)) :
-    (add_sub_identity l).toMvPolynomial2 n = (l.map fun x => x.1.toMvPolynomial2 n * x.2.toMvPolynomial2 n).sum := by
+    (sumProducts l).toMvPolynomial2 n = (l.map fun x => x.1.toMvPolynomial2 n * x.2.toMvPolynomial2 n).sum := by
   induction l with
-  | nil => simp [add_sub_identity, as_univariate_nil]
+  | nil => simp [sumProducts, as_univariate_nil]
   | cons x l ih =>
-    have : add_sub_identity (x :: l) = add (mul x.1 x.2) (add_sub_identity l) := rfl
+    have : sumProducts (x :: l) = add (mul x.1 x.2) (sumProducts l) := rfl
     rw [this, to_mv_polynomial_add, to_mv_polynomial_mul, ih, List.map_cons, List.sum_cons]
 
 

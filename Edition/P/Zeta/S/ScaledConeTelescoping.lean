@@ -34,9 +34,9 @@ private theorem cutOut_scaled_increment {c : Fin (r + 1) → ℕ → ℝ≥0} {U
 
 theorem cone_scaled_eq_lifting {c : Fin (r + 1) → ℕ → ℝ≥0} (hc : IsTruncatedAntitone n c) {U : Set ℝ} (hU : IsOpen U)
     (hUI : U ⊆ admissibleWindow p) {E : SampleDomain → Fin (r + 1) → ZMod (p ^ n)} (hE : Uniform2 E) :
-    ZeroEstimates.Cone.coneSum2 S n (windowProfileFamily2 c U) E = S.trivial_of_quartic_vanish (AuxiliaryTheory.CoordinateModels.indicatorWeight U) n (fun α ω => E ω α) (ZetaTheory.ProjectiveLineShells.shiftIncrement n c) := by
+    ZeroEstimates.Cone.coneSum2 S n (windowProfileFamily2 c U) E = S.primePowerCombination (AuxiliaryTheory.CoordinateModels.indicatorWeight U) n (fun α ω => E ω α) (ZetaTheory.ProjectiveLineShells.shiftIncrement n c) := by
   have hpf : isWindowWeight p (AuxiliaryTheory.CoordinateModels.indicatorWeight U) := isWindowWeight_identityIndicator hU.measurableSet hUI
-  simp only [ZeroEstimates.Cone.coneSum2, ZeroEstimates.layeredDigitSum, AuxiliaryTheory.CoordinateModels.Scheme2.trivial_of_quartic_vanish]
+  simp only [ZeroEstimates.Cone.coneSum2, ZeroEstimates.layeredDigitSum, AuxiliaryTheory.CoordinateModels.Scheme2.primePowerCombination]
   refine AuxiliaryTheory.PrimeCoordinates.finsetBoxSum_congr fun α _ => ?_
   have hEAtAlphaNondeg : Uniform2 fun ω => E ω α := ((nondegenerate_family_iff (E := fun α ω => E ω α)).1 hE).1 α
   calc coneSum (Finset.range n) (fun m => S.G (ZeroEstimates.cut2 p (windowProfileFamily2 c U α m - windowProfileFamily2 c U α (m + 1))) n (m + 1)

@@ -9,23 +9,23 @@ import P.PureShimura.P.PadicProjectionsAndRootFields
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
 
 theorem inv_mem_diagonalEqualizer {A : centralizerSet D.n ℚ_[l]} {W : SquareMatrix D.n ℚ_[l]} (u : IsUnit W) (h : W ∈ diagonal_equalizer_stable A) : W⁻¹ ∈ diagonal_equalizer_stable A := fun a m => by
   have e : A.map W.mulVecLin = A := Submodule.eq_of_le_of_finrank_eq (by rintro _ ⟨b, i, rfl⟩; exact h b i)
     (EffectiveLieBound.A.finrank_map_eq_of_injective_on fun b _ => eq_zero_of_mulVec_eq_zero ((isUnit_iff_isUnit_det _).1 u).ne_zero)
   obtain ⟨b, i, rfl⟩ := e.ge m
   rwa [mulVecLin_apply, mulVec_mulVec, (mul_inv_and_inv_mul_of_isUnit u).2, one_mulVec]
-theorem exists_power_series_correction (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant) (subspace_conjugation_statement : CentralizerConjugationToTorus) {C : D.ThetaFamilyData} {k K : ComplexSubfield} {y} (R : CompatibleLAdicSystem C k y) {U t B e ω}
+theorem exists_isTwistedConj_transfer (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant) (subspace_conjugation_statement : CentralizerConjugationToTorus) {C : D.ThetaFamilyData} {k K : ComplexSubfield} {y} (R : CompatibleLAdicSystem C k y) {U t B e ω}
     (G : FrameworkConditions D y U t B) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D U)) (F : IsEquivariantEmbedding D U e) {p p'} {v : RulePiece p} {v' : RulePiece p'} {σ σ' : hgLe2 k} {E E' x x' w w' tPrime δ₀ δ' B₁ B₂ z' f' d'}
     (s : v.σ = σ) (s' : v'.σ = σ') (h : HasPrimeLocalData C y U t v E x w 𝔱 δ₀) (h' : HasPrimeLocalData C y U t v' E' x' w' tPrime δ') (T : SemisimpleElementData D 𝔱 B₁ z f d)
     (T' : SemisimpleElementData D tPrime B₂ z' f' d') (hFrobenius3 : eligible D.L e (intervalProjection2 e 𝔱)) (ca' : eligible D.L e (intervalProjection2 e tPrime)) (hIdem4 : intervalProjection2 e tPrime = intervalProjection2 e (tPrime ⊓ toFamily2 D U)) {modulus4 c₂ : ℕ}
@@ -37,8 +37,8 @@ theorem exists_power_series_correction (unipotentCriterion_holds : UnipotentCrit
   obtain ⟨s1, -, hStFun⟩ := st D U y G.map9.1.1
   obtain ⟨-, -, cm, -⟩ := hStFun e F
   have hLSqDvd : l ^ 2 ∣ 3 * N := ((pow_dvd_pow _ (by omega)).trans coordWeight).mul_left _
-  obtain ⟨W, hWidthBound, hTwoMulDist, hTernaryWeights, -, hAddBound⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F s h ne ν.κ
-  obtain ⟨W', -, v2, v3, hValSpec, hValBound⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F s' h' ne' ν.κ
+  obtain ⟨W, hWidthBound, hTwoMulDist, hTernaryWeights, -, hAddBound⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F s h ne ν.κ
+  obtain ⟨W', -, v2, v3, hValSpec, hValBound⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F s' h' ne' ν.κ
   obtain ⟨π, hπ⟩ := blockProjectionMatrix s1.1.2.1 down2 hMapEq43
   have hMulInv := mul_inv_and_inv_mul_of_isUnit hTwoMulDist.1.1.1
   have hMulVecInv : ∀ a, W *ᵥ W⁻¹ *ᵥ a = a ∧ W⁻¹ *ᵥ W *ᵥ a = a := fun a => by simp only [mulVec_mulVec, hMulInv, one_mulVec, and_self]
@@ -94,4 +94,4 @@ theorem exists_power_series_correction (unipotentCriterion_holds : UnipotentCrit
     refine ⟨e *ᵥ (ν.κ ∘ a), ⟨_, comp_mem_complexify ((mulBound T).le i.2), rfl⟩, ?_⟩
     rw [mulVecLin_apply, mulVec_mulVec, (hDistMul.inv2.mul gg).boundedNormalizedHeight.2.1, ← mulVec_mulVec, ← comp_mulVec, ← mulVec_mulVec, show g *ᵥ a = _ from j,
       mulVecLin_apply, mulVec_mulVec, (mul_inv_and_inv_mul_of_isUnit hDistMul.1.1.1).2, one_mulVec, comp_ratCast_eq]
-end PureShimura2.EffectiveLieBound.hTwoLeShift
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent

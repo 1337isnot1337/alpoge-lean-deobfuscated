@@ -17,7 +17,7 @@ namespace LocalValueDegreeSum
 theorem localHeight_bot (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) : A.B.localHeight q (⊥ : A.M.Sub Unit) n = 0 := by
   rw [ArithmeticModel2.localHeight, A.B.embeddingEq, (A.bracket2 q).lift_bot, Closed2.heightAt_bot n.pt.2]
 
-theorem localHeight_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} (hn : (A.bracket2 q).volume3 n = 0) :
+theorem localHeight_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} (hn : (A.bracket2 q).relativeVolume n = 0) :
     A.B.localHeight q (⊤ : A.M.Sub Unit) n = 0 := by
   have top := Closed2.heightAt_origin_pow (ι := Unit) n.pt.2
   rw [Closed2.pow_unit] at top
@@ -29,13 +29,13 @@ theorem adjusted_degree_bot (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q
   rw [degreeWithLocalHeight, localHeight_bot A q n, mul_zero, add_zero]
   exact A.deg_bot
 
-theorem adjusted_degree_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} (hn : (A.bracket2 q).volume3 n = 0) :
+theorem adjusted_degree_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} (hn : (A.bracket2 q).relativeVolume n = 0) :
     degreeWithLocalHeight A q n (⊤ : A.M.Sub Unit) = 0 := by
   rw [degreeWithLocalHeight, localHeight_top_of_volume_zero A q hn, mul_zero, add_zero]
   exact A.deg_top
 
 theorem local_value_eq_neg_integral_degree (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} {y : A.M.F}
-    (hn : (A.bracket2 q).volume3 n = 0)
+    (hn : (A.bracket2 q).relativeVolume n = 0)
     (hy : A.isFiniteBasic y) : A.localFiltrationValue q n y = -∫ a, degreeWithLocalHeight A q n (y.step a) := by
   have hb : Integrable fun a => Real.log q * A.B.localHeight q (y.step a) n :=
     (Filtration2.integrable_step_of_finite_range hy.1 (fun S => A.B.localHeight q S n) (localHeight_bot A q n)

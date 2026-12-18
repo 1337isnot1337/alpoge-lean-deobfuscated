@@ -389,15 +389,15 @@ theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
     Filter.eventually_all.2 fun p => eventually_val_nested_sum_prod hFinal16
       (fun κ j => Matrix.mulVec e (X.logDerivVector v (p.1 (κ j) : X.K)) (I j)) (X.ι (selectedPowerProduct t k p.2)) y
       fun κ b => X.ι (generated_app (fun j => ∑ a, c (fun q => (p.1 q : X.K)) (κ j) a • v a) (shiftedLaurentMonomial t k p.2 b))
-  let a : ℕ → Option Nat.Primes → ℝ := fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m
-  let a' : ℕ → Option Nat.Primes → ℝ := fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m *
+  let a : ℕ → Option Nat.Primes → ℝ := fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m
+  let a' : ℕ → Option Nat.Primes → ℝ := fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w) ^ 2 ^ m *
     ∏ j, max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j)))) ^ k
   let N : ℝ := (Fintype.card (Fin m → Fin r) : ℝ) * Fintype.card (Fin n → Fin k)
   have hM : ∀ i w, 0 < ∏ j, max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j)))) ^ k :=
     fun i w => Finset.prod_pos fun j _ => pow_pos (lt_of_lt_of_le one_pos (le_max_left _ _)) _
-  have hPosImplies : ∀ i, (∀ w, 0 < determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w)) →
+  have hPosImplies : ∀ i, (∀ w, 0 < determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w)) →
       (fun w => Real.log (a' i w)) = fun w => ((2 ^ m : ℕ) : ℝ) *
-        Real.log (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w)) +
+        Real.log (determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w)) +
           (k : ℝ) * ∑ j, Real.log (max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j))))) := by
     intro i hpos
     funext w
@@ -442,8 +442,8 @@ theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
       · rw [pow_zero, map_one, max_eq_left (not_lt.1 fun h1 => hj ((hMemTIff j).2 h1)), one_pow]
     have hTermBound : ∀ (κ : Fin m → Fin r) (b : Fin n → Fin k),
         stageFactor w (𝒮.𝔸.val i (X.ι (generated_app (fun j => ∑ a, c f (κ j) a • v a) (shiftedLaurentMonomial t k T b)))) ≤
-          determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m /
-            determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m := by
+          determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w) ^ 2 ^ m /
+            determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m := by
       intro κ b
       rw [le_div_iff₀ (pow_pos hV₁ _), hPlaceNorm]
       exact hW _ (Finset.mem_image.2 ⟨(T, b), Finset.mem_univ _, rfl⟩) (hMonomialNormLe b) κ
@@ -467,21 +467,21 @@ theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
             𝒮.𝔸.val i (X.ι (generated_app (fun j => ∑ a, c f (κ j) a • v a) (shiftedLaurentMonomial t k T b)))) :=
       (congrArg (𝒮.𝔸.val i) (tensor_action_log_deriv_expansion leading X t ht v y affine_height_le_projection_add_const e f (c f) hcf T I)).trans
         (hz (fun q => ⟨f q, (hf q).1⟩, T))
-    have hq : determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m /
-        determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m *
-          determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m =
-        determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m := div_mul_cancel₀ _ (pow_pos hV₁ _).ne'
-    show placeNorm w _ * determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m ≤
+    have hq : determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w) ^ 2 ^ m /
+        determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m *
+          determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m =
+        determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w) ^ 2 ^ m := div_mul_cancel₀ _ (pow_pos hV₁ _).ne'
+    show placeNorm w _ * determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m ≤
       archimedeanFactor2 (stageFactor w) N * bound 𝒮 ((m : ℝ) * lam - k) i w ^ 1 *
-        (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m *
+        (determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w) ^ 2 ^ m *
           ∏ j, max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j)))) ^ k)
     rw [← hPlaceNorm, hValSumEq, ← bound_pow_mul_neg_eq]
     calc _ ≤ _ := mul_le_mul_of_nonneg_right hb (pow_nonneg hV₁.le _)
       _ = archimedeanFactor2 (stageFactor w) N * (bound 𝒮 lam i w ^ m * bound 𝒮 (-(k : ℝ)) i w) *
           (∏ j, max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j)))) ^ k) *
-            (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m /
-              determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m *
-                determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m) := by ring
+            (determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w) ^ 2 ^ m /
+              determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m *
+                determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m) := by ring
       _ = _ := by rw [hq]; ring
   have ha : Tendsto (fun i => (∑ᶠ w, Real.log (a i w)) / 𝒮.J i) 𝒮.U
       (nhds (((2 ^ m : ℕ) : ℝ) * X.volume3 Φ₁ (X.logDerivVector v))) := by

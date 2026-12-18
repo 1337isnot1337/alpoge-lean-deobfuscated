@@ -215,8 +215,8 @@ theorem bounded_data_of_derivation_field : DifferentialBasisReduction := by
     split_ifs
     · exact ⟨one_mem _, alg_of_size_of_idempotent _ hg3 (mul_one 1)⟩
     · exact ⟨zero_mem _, alg_of_size_of_idempotent _ hg3 (mul_zero 0)⟩
-  let lowerUnit := ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o ξ
-  have hLogDerivEq : ∀ D, S.logDerivative D P = lowerUnit D := point_value_eq_chart_linear_map S hHas hch
+  let logFormMap := ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o ξ
+  have hLogDerivEq : ∀ D, S.logDerivative D P = logFormMap D := point_value_eq_chart_linear_map S hHas hch
   have hV₁ : ∀ (t : T) a, S.logDerivative (b t) P a ∈ K0 ∧
       AlgOfSize2 (G^[2] (G (G g))) (fun t : T => ξ t) (S.logDerivative (b t) P a) := by
     intro t a
@@ -225,7 +225,7 @@ theorem bounded_data_of_derivation_field : DifferentialBasisReduction := by
     rw [hLogDerivEq]
     exact h
   have hDerivExpand : ∀ D : Derivation S.E Ω Ω, D = ∑ t : T, D (ξ t) • b t := fun D => derivation_eq_sum_of_dual_basis hT (fun t => b t) hb D
-  have hrange : LinearMap.range lowerUnit = Submodule.span Ω (Set.range fun (t : T) a => S.logDerivative (b t) P a) := by
+  have hrange : LinearMap.range logFormMap = Submodule.span Ω (Set.range fun (t : T) a => S.logDerivative (b t) P a) := by
     apply le_antisymm
     · rintro _ ⟨D, rfl⟩
       rw [hDerivExpand D, map_sum]
@@ -235,7 +235,7 @@ theorem bounded_data_of_derivation_field : DifferentialBasisReduction := by
     · rw [Submodule.span_le]
       rintro _ ⟨t, rfl⟩
       exact ⟨b t, by funext a; simp only [hLogDerivEq]⟩
-  obtain ⟨q, e, σ, he, hδ, hCoordBasis⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range lowerUnit)
+  obtain ⟨q, e, σ, he, hδ, hCoordBasis⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range logFormMap)
   obtain ⟨hc, hY⟩ := pivot_basis_mem_and_alg_of_size hL hG hy₁ (m := G^[2] (G (G g))) K0
     (fun (t : T) a => S.logDerivative (b t) P a) (hLeIter 4 (by norm_num) (by omega)) hV₁ e σ
     (fun s => by rw [← hrange]; exact he s) hδ (fun v hWitness => hCoordBasis v (by rw [hrange]; exact hWitness))
@@ -408,7 +408,7 @@ theorem bounded_data_of_derivation_field : DifferentialBasisReduction := by
   have hgAddLe : g + 14 ≤ m₃ := hG.add_le_iterate 14 g
   let coeffPoly2 : Fin S.ω.g → Fin S.ω.g → MvPolynomial (Fin q' × Fin S.ω.g) ℤ := fun i c =>
     MvPolynomial.C (if c = i then 1 else 0) - ∑ s, if c = σ' s then X (s, i) else 0
-  have hEntryAlg : ∀ i c, Bounded2 m₃ (coeffPoly2 i c) := by
+  have hCoeffPolyBounded : ∀ i c, Bounded2 m₃ (coeffPoly2 i c) := by
     intro i c
     have h1 := Bounded2.sum2 Finset.univ
       (fun s => if c = σ' s then (X (s, i) : MvPolynomial (Fin q' × Fin S.ω.g) ℤ) else 0) (g := 1)
@@ -431,7 +431,7 @@ theorem bounded_data_of_derivation_field : DifferentialBasisReduction := by
     refine ((hL.2.1 : Size2.QuotientClosure G) { K := Ω, τ := Fin a ⊕ T', y := y₂, indep := hy₂ } m₃
       (Fin q' × Fin S.ω.g)).1 (fun p => algebraMap S.E Ω (e' p.1 p.2)) (algebraMap S.E Ω (spanEquationCoeff e' σ' i c))
       (fun p => (hKZeroAlg p.1 p.2).2)
-      ⟨coeffPoly2 i c, 1, hEntryAlg i c, bounded_one _, by simp, by rw [map_one, one_mul, hCoeffMap2]⟩
+      ⟨coeffPoly2 i c, 1, hCoeffPolyBounded i c, bounded_one _, by simp, by rw [map_one, one_mul, hCoeffMap2]⟩
   have hW : ∀ {τ : Type} [Fintype τ] (y : τ → Ω) (m : ℕ), g ≤ m → (∀ l, AlgOfSize2 m y (ξ l)) → ∀ j, AlgOfSize2 m y (W j) := by
     intro τ _ y m hm hξ j
     rcases j with _ | l
@@ -448,15 +448,15 @@ theorem bounded_data_of_derivation_field : DifferentialBasisReduction := by
     exact this.trans (hgk 15)
   have hCoeffAlg : ∀ i c, Exceptional2 (G (G m₃)) (fun _ : Unit => spanEquationCoeff e' σ' i c) := by
     intro i c
-    obtain ⟨H, hH, hHMono, hHBound⟩ := (hL.2.2.1 : Size2.HasTranscendenceBound G)
+    obtain ⟨H, hH, hHBounded, hHVanish⟩ := (hL.2.2.1 : Size2.HasTranscendenceBound G)
       { K := Ω, τ := Fin a ⊕ T', y := y₂, indep := hy₂ } (G m₃) Unit
       (fun _ => algebraMap S.E Ω (spanEquationCoeff e' σ' i c))
       ⟨hCardSumLe, by simp; exact (hgk 15).trans' (by omega), fun _ => hCoeffAlgSize i c⟩
       (fun h => (algebraicIndependent_unique_type_iff.1 h)
         (IsAlgebraic.algHom (IsScalarTower.toAlgHom ℚ S.E Ω)
           (Algebra.IsAlgebraic.isAlgebraic (spanEquationCoeff e' σ' i c))))
-    refine ⟨H, hH, hHMono, (algebraMap S.E Ω).injective ?_⟩
-    rw [map_zero, ← hHBound, ← MvPolynomial.aeval_algebraMap_apply]
+    refine ⟨H, hH, hHBounded, (algebraMap S.E Ω).injective ?_⟩
+    rw [map_zero, ← hHVanish, ← MvPolynomial.aeval_algebraMap_apply]
     rfl
   have hCoeffQuotSize : ∀ i c, QuotOfSize2 (G (G m₃)) W (algebraMap S.E Ω (spanEquationCoeff e' σ' i c)) := fun i c =>
     (hL.2.2.2.2.1 : Size2.Quot G) { K := Ω, τ := Fin a ⊕ T', y := y₂, indep := hy₂ } (G m₃)
@@ -498,8 +498,8 @@ theorem bounded_data_of_derivation_field : DifferentialBasisReduction := by
       obtain ⟨c, hc'⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).1
         ((span_equations_iff_mem e' σ' hSigma Ω (S.logDerivative D P)).1 h)
       choose basisDerivation hDs using fun s => (hEDef s : ∃ D : Derivation S.E Ω Ω, _)
-      have h0 : lowerUnit (D - ∑ s, c s • basisDerivation s) = 0 := by
-        have h1 : lowerUnit D = ∑ s, c s • lowerUnit (basisDerivation s) := by
+      have h0 : logFormMap (D - ∑ s, c s • basisDerivation s) = 0 := by
+        have h1 : logFormMap D = ∑ s, c s • logFormMap (basisDerivation s) := by
           rw [← hLogDerivEq D, ← hc']
           refine Finset.sum_congr rfl fun s _ => ?_
           rw [← hLogDerivEq (basisDerivation s), hDs s]

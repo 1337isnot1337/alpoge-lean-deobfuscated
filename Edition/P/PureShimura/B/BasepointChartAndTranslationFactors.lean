@@ -7,10 +7,10 @@ import P.PureShimura.T.TrivialTwistedTorsionFiberBasics
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open FiniteGrowthAlgebra (G T)
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime]
@@ -67,4 +67,4 @@ theorem mem_roots_map_of_eval_eq_zero (k : consistentBlockSum KeyAssumptions) (a
   obtain ⟨Q, hQ⟩ := κ.exists_lifted_frame m κ.hasFrobenius κ.lift13 z
   exact trans9 (symm13 (map_mul_inv_eq_one2 z) (κ.lifted_frames_pullback_intertwined m κ.hasFrobenius κ.lift13 ha cd hβ r₂ hQ hP')) (trans9 (κ.lifted_frames_pullback_intertwined m κ.hasFrobenius κ.lift13 m₀ c1 absoluteHeight_self r₁ hQ hP) c₀)
 
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

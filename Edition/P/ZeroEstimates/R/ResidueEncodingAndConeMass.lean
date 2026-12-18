@@ -42,7 +42,7 @@ theorem exists_mod_digit_split (w : Setup2 L) {β : L ≃ₐ[ℚ] L} {P : Nat.Pr
     hpr ()⟩
   intro o hNotMem heq
   apply hNotMem
-  show E () o = w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (X o))
+  show E () o = w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (X o))
   rw [heq, hEQNondeg]
 
 theorem partitionElement_injective_decode {K : Type} [Field K] (W : EquivariantModel K) {Γ Γ' Θ : Type} [Fintype Γ] [DecidableEq Γ]
@@ -134,7 +134,7 @@ theorem Setup2.VanishingWeights.exists_digit_gram_close (w : Setup2 L) {sc : Inf
     (partitionValue (w.A.res P) fun o => dec (E o, auxMap o))
   rw [inner_comm (c), inner_comm (c), hProjProp] at habs
   have hdist : dist (partitionValue (w.A.res P) X) (partitionValue (w.A.res P) fun o => dec (E o, auxMap o)) ≤ 4 * sc.e / sc.T := by
-    have : 2 * conditionalEntropy_le_error_bound ((((P : ℕ) ^ sc.n : ℕ) : ℝ) / q) sc.T ≤ 2 * (2 * sc.e / sc.T) := by linarith
+    have : 2 * entropyScale ((((P : ℕ) ^ sc.n : ℕ) : ℝ) / q) sc.T ≤ 2 * (2 * sc.e / sc.T) := by linarith
     calc _ ≤ _ := hResBound
       _ ≤ 2 * (2 * sc.e / sc.T) := this
       _ = 4 * sc.e / sc.T := by ring

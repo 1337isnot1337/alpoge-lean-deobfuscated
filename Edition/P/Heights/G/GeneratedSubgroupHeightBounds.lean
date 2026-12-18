@@ -2,6 +2,8 @@
 Defines the statement that, for positive-dimensional abelian varieties over number fields,
 regular top forms satisfy height bounds governed by canonical heights of generating points
 and by the regulator of independent generators.
+Shared coded names such as canonicalHeight8 keep their archive spelling. They
+are defined outside this module.
 -/
 
 import P.Heights.P.PolynomialHeightBoundStatements

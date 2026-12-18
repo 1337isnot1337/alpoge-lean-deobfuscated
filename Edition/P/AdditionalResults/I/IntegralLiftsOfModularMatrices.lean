@@ -24,7 +24,7 @@ theorem rat_to_real_int_matrix (A : Matrix a b ℤ) : local_rules (height_mul2 A
 end TorsionPoints2.P.IntegralMatrixLifts
 
 open Matrix PureShimura2.HasPermutationExpansion TorsionPoints2.P.IntegralMatrixLifts in
-theorem TorsionPoints2.P.base_witness_of_siegel_input (_ : TorsionPoints2.ApproximationStatement) (a1 : Siegel2.NormalizedThetaGaloisExistence) : TorsionPoints2.PeriodSetupExists := by
+theorem TorsionPoints2.P.base_witness_of_siegel_input (_ : TorsionPoints2.ProfiniteIntegerLaws) (a1 : Siegel2.NormalizedThetaGaloisExistence) : TorsionPoints2.PeriodSetupExists := by
   rintro k ι _ _ L ⟨h, τ, E, φ, rfl, hτ, hE, hPhiSpec, hj, hm⟩
   obtain ⟨α, sp, ⟨a, b, hab, f⟩, N₀, o, g⟩ := exists_symplectic_conjugate_integral rfl hE hPhiSpec
   obtain ⟨s1, s2⟩ := Siegel2.GaloisActionOnDomainPoints.periodComplexStructure_action Siegel2.gram_bounds sp hτ

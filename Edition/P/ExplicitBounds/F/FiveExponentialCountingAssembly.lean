@@ -1,6 +1,11 @@
 /- Reading edition
-Combines discriminant and generator estimates with a parameterized counting bound, then
-derives the five-exponential counting result from the full auxiliary assumptions.
+From `CountingPrerequisites` and a `BoundedGeneratorCount` at
+`generatorCountThreshold`, proves `FiveLevelFieldAndTorsionBounds`: the five-level
+field count, its multiplicity and nearly-linear consequences, the Malle upper bound,
+and the class-group torsion bound. Then derives the same conclusion from
+`CountingPrerequisites`, `AuxiliaryEstimates3`, and `LevelBoundsAllLevels` by first
+obtaining the parameterized generator count. Despite the `five_exp_counts` names, the
+conclusion is not only a field count; it includes the torsion bound.
 -/
 
 import P.ExplicitBounds.P.ParameterizedMinimalElementCounting

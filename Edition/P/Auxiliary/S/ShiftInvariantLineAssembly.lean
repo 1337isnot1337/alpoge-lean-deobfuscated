@@ -1,7 +1,7 @@
 /- Reading edition
-Assembles two cell assignments and a delta into a line input, shows shift invariance holds
-exactly when the assignments agree, and derives translation-invariant size bounds for
-scaled indicator corrections.
+Assembles two cell assignments and LineDelta into a line input, shift invariant iff they
+agree. Embedding advice into LineDelta gives uniform size-y U computing 2^(h₀*2^T)*1(agree)
++ Ψ i when α ≤ 2^(l+1)*externalWireCount and 10*(h₀+card Place2+s)+T+1 ≤ y.
 -/
 
 module
@@ -20,17 +20,17 @@ open Fintype (card)
 noncomputable section
 variable {𝓛 : LayeredLayout}
 
-abbrev LineDelta (𝓛 : LayeredLayout) := BinaryVector 𝓛.T → BinaryVector (𝓛.l + 1) × Fin 𝓛.layoutScale → F
+abbrev LineDelta (𝓛 : LayeredLayout) := BinaryVector 𝓛.T → BinaryVector (𝓛.l + 1) × Fin 𝓛.externalWireCount → F
 
 def assembleLine (δ : LineDelta 𝓛) (xl rightPoint : 𝓛.CellAssignment) : BinaryVector 𝓛.T → 𝓛.Place2 → F := fun g p =>
   p.2.elim (fun q => (if (𝓛.ε.symm g).2 0 = 0 then xl else rightPoint) (𝓛.ε ((𝓛.ε.symm g).1, p.1))
     (q, Fin.tail (𝓛.ε.symm g).2)) fun a => δ g (p.1, a)
 
-def cmFieldPropertiesProof (δ : LineDelta 𝓛) (a : BinaryVector 𝓛.T × Fin 𝓛.layoutScale) : LatticeExpression (𝓛.l + 1) :=
+def deltaWireValue (δ : LineDelta 𝓛) (a : BinaryVector 𝓛.T × Fin 𝓛.externalWireCount) : BinaryVectorFn (𝓛.l + 1) :=
   fun j => δ (𝓛.ε ((𝓛.ε.symm a.1).1, j)) ((𝓛.ε.symm a.1).2, a.2)
 
 lemma wireValue_assembleLine (δ : LineDelta 𝓛) (xl rightPoint : 𝓛.CellAssignment) : (fun a =>
-    𝓛.wireValue (assembleLine δ xl rightPoint) (a.1, .inr a.2)) = cmFieldPropertiesProof δ := rfl
+    𝓛.wireValue (assembleLine δ xl rightPoint) (a.1, .inr a.2)) = deltaWireValue δ := rfl
 
 lemma half_assembleLine (δ : LineDelta 𝓛) (xl rightPoint : 𝓛.CellAssignment) (s : F) : 𝓛.cellsFromWires s
     (assembleLine δ xl rightPoint) = if s = 0 then xl else rightPoint := by
@@ -71,14 +71,14 @@ lemma scaled_translationSize {T s h₀ : ℕ} {ι : Type} {Θ : (BinaryVector T 
   simp [pow_mul]
 
 lemma exists_uniform_diagonal_perturbation {I : Type} {s α h₀ y : ℕ} {Ψ : I → (BinaryVector 𝓛.T → 𝓛.Place2 → F) → ℤ}
-    (H : @hasFamilySizeWithAdvice Val.empty2 _ _ _ s α fun i x => (Ψ i x : LaurentPoly)) (hα : α ≤ 2 ^ (𝓛.l + 1) * 𝓛.layoutScale)
+    (H : @hasFamilySizeWithAdvice Val.empty2 _ _ _ s α fun i x => (Ψ i x : LaurentPoly)) (hα : α ≤ 2 ^ (𝓛.l + 1) * 𝓛.externalWireCount)
     (hy : 10 * (h₀ + card 𝓛.Place2 + s) + 𝓛.T + 1 ≤ y) :
     ∃ U : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly, @hasTranslationInvariantSize Val.empty2 _ _ y U ∧
         ∀ i, ∃ δ : LineDelta 𝓛, ∀ xl rightPoint, U (assembleLine δ xl rightPoint) =
       ((2 ^ (h₀ * 2 ^ 𝓛.T) * indicator2 (xl = rightPoint) + Ψ i (assembleLine δ xl rightPoint) : ℤ) : LaurentPoly) := by
   let _ := Val.empty2
   obtain ⟨D, _, Θ, d, hD, hΘ, hd⟩ := H
-  obtain ⟨em⟩ := Function.Embedding.nonempty_of_card_le (α := D) (β := BinaryVector (𝓛.l + 1) × Fin 𝓛.layoutScale)
+  obtain ⟨em⟩ := Function.Embedding.nonempty_of_card_le (α := D) (β := BinaryVector (𝓛.l + 1) × Fin 𝓛.externalWireCount)
     (by simpa using hD.trans hα)
   have hThetaComp := translated_comp_coordwise (f := fun x : 𝓛.Place2 → F => Sum.elim (fun a => x ((em a).1, .inr (em a).2)) x) hΘ
     (by rintro (_ | _) <;> exact DependsOnOneCoord.coord3 _)

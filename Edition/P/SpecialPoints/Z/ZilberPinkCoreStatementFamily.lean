@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.heightSubmodule
 open Matrix MvPolynomial PureShimura2 PureShimura2.Datum2 PureShimura2.H Setup6
 open PureShimura2.heightSubmodule hiding flagWeightsSatisfy
 open PureShimuraBounds2.H (Le)
-open PureShimuraBounds2.hBetaLe5 (fiberTranslationCentralizer HasBoundedProjectiveCoords HasScaledHomogeneousExpansion)
+open PureShimuraBounds2.ThetaCoordinateBounds (fiberTranslationCentralizer HasBoundedProjectiveCoords HasScaledHomogeneousExpansion)
 open Siegel2.FrobeniusProjectiveFiltration (IsBoundedMonic intPolyEval)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (matrixBlock)
@@ -27,12 +27,12 @@ def ValuedField (R : ℕ) : ComplexSubfield := .adjoin ℚ {z | flagWeightsSatis
 def HasBoundedDegreeAndSpanningSet (K : ComplexSubfield) (R : ℕ) : Prop := FiniteDimensional ℚ K ∧ Module.finrank ℚ K ≤ R ∧
   ∃ d ≤ R, 0 < d ∧ ∀ z ∈ K, z ∈ Submodule.span ℚ {ω | centralizerSet K d ω}
 
-def boundedFieldGaloisStatement : Prop := ∀ R, ContainsSpecialLinear2 R → HasBoundedDegreeAndSpanningSet (ValuedField R) (A 9 R) ∧ IsGalois ℚ (ValuedField R) ∧ (∀ z, flagWeightsSatisfy R z → centralizerSet (ValuedField R) (R + 1).factorial z) ∧
+def boundedFieldGaloisStatement : Prop := ∀ R, ScaleAtLeast65536 R → HasBoundedDegreeAndSpanningSet (ValuedField R) (A 9 R) ∧ IsGalois ℚ (ValuedField R) ∧ (∀ z, flagWeightsSatisfy R z → centralizerSet (ValuedField R) (R + 1).factorial z) ∧
   ∃ θ, flagWeightsSatisfy (A 1 R) θ ∧ IsIntegral ℤ θ ∧ ℚ⟮θ⟯ = ValuedField R
-def BoundedExistenceStatement : Prop := ∀ R (f : Polynomial ℤ), ContainsSpecialLinear2 R → f.natDegree ≤ R → (∀ i, |f.coeff i| ≤ R) → f.Monic → 0 < f.natDegree →
+def BoundedExistenceStatement : Prop := ∀ R (f : Polynomial ℤ), ScaleAtLeast65536 R → f.natDegree ≤ R → (∀ i, |f.coeff i| ≤ R) → f.Monic → 0 < f.natDegree →
   Le R 30 (rowSchedule fun h : LargePrimeDividesPolyValue ∧ f.Monic ∧ 0 < f.natDegree ∧ (f.map (Int.castRingHom ℚ)).Separable => h.1 f h.2.1 h.2.2.1 h.2.2.2)
 def DifferentialJetSizeBound : Prop := ForAllDifferentialAlgebras fun Ω _ _ N heightIndexData => ∀ (ι : Type) [Fintype ι] (n : ℕ) (G : ι → Ω) (b b' : Fin n → ι) (P : MvPolynomial ι ℂ)
-  (Q : ι → Fin n → MvPolynomial ι ℂ) (l : ℂ) (Λ : Fin N → ℂ) (K : ComplexSubfield) (R d : ℕ), ContainsSpecialLinear2 R → HasBoundedDegreeAndSpanningSet K R → Fintype.card ι + n + N ≤ R →
+  (Q : ι → Fin n → MvPolynomial ι ℂ) (l : ℂ) (Λ : Fin N → ℂ) (K : ComplexSubfield) (R d : ℕ), ScaleAtLeast65536 R → HasBoundedDegreeAndSpanningSet K R → Fintype.card ι + n + N ≤ R →
   0 < d → d ≤ R → (P.totalDegree ≤ R ∧ ∀ t r, (Q t r).totalDegree ≤ R) → (∀ ν, centralizerSet K d (P.coeff ν) ∧ ∀ t r, centralizerSet K d ((Q t r).coeff ν)) →
   centralizerSet K d l → (∀ a, centralizerSet K d (Λ a) ∧ ∀ r, centralizerSet K d (heightIndexData.jets [a] (G (b r)))) → (∀ t, centralizerSet K d (heightIndexData.ev (G t))) → heightIndexData.ev (aeval G P) = 1 →
   (∀ a t, aeval G P * heightIndexData.d a (G t) = ∑ r, aeval G (Q t r) * heightIndexData.d a (G (b r))) →
@@ -40,20 +40,20 @@ def DifferentialJetSizeBound : Prop := ForAllDifferentialAlgebras fun Ω _ _ N h
   (∀ w : List (Fin N), 2 ≤ w.length →
     ((l * (w.map Λ).prod) • (1 : SquareMatrix n ℂ) - of fun r s => heightIndexData.ev (aeval G (Q (b' r) s))).det ≠ 0) →
   Le R 40 fun c => ∀ M, PureShimura2.N.SizeAtMost2 K (heightIndexData.towerCombinationSystem G M) (2 ^ (M + 2) ^ c)
-def HomogeneousZeroEstimate : Prop := ForAllDifferentialAlgebras fun Ω _ _ N heightIndexData => IsDomain Ω → heightIndexData.Loc → ∀ (κ : Type) [Fintype κ] (φ : κ → Ω) (I : Fin (N + 1) → κ) R, ContainsSpecialLinear2 R →
+def HomogeneousZeroEstimate : Prop := ForAllDifferentialAlgebras fun Ω _ _ N heightIndexData => IsDomain Ω → heightIndexData.Loc → ∀ (κ : Type) [Fintype κ] (φ : κ → Ω) (I : Fin (N + 1) → κ) R, ScaleAtLeast65536 R →
   Fintype.card κ + N ≤ R → heightIndexData.ev (heightIndexData.cVar (φ ∘ I)).det ≠ 0 → (∀ a, ∃ e ≤ R, ∃ P : MvPolynomial (Option (Fin (N + 1))) ℂ, P ≠ 0 ∧
     P.IsHomogeneous e ∧ aeval (fun o : Option _ => φ (o.elim a I)) P = 0) →
   Le R 30 fun c => ∀ e (P : MvPolynomial κ ℂ), P.IsHomogeneous e → heightIndexData.Flat (c * e) (aeval φ P) → aeval φ P = 0
-def HeightBoundedSubspaces : Prop := ∀ R K r, ContainsSpecialLinear2 R → HasBoundedDegreeAndSpanningSet K R → r ≤ R → Le R 30 (rowSchedule fun h : PureShimura2.heightSubmodule.HeightBoundedSubspaces ∧ FiniteDimensional ℚ K => h.1 K r h.2)
-def WronskianJetSizeBound : Prop := ∀ R K N k, ContainsSpecialLinear2 R → N + k ≤ R → Le R 30 (rowSchedule fun h : PureShimura2.heightSubmodule.WronskianJetSizeBound => h K N k)
+def HeightBoundedSubspaces : Prop := ∀ R K r, ScaleAtLeast65536 R → HasBoundedDegreeAndSpanningSet K R → r ≤ R → Le R 30 (rowSchedule fun h : PureShimura2.heightSubmodule.HeightBoundedSubspaces ∧ FiniteDimensional ℚ K => h.1 K r h.2)
+def WronskianJetSizeBound : Prop := ∀ R K N k, ScaleAtLeast65536 R → N + k ≤ R → Le R 30 (rowSchedule fun h : PureShimura2.heightSubmodule.WronskianJetSizeBound => h K N k)
 
-def SimultaneousDiagonalization : Prop := ∀ (R N : ℕ) (J W : SquareMatrix (N + 1) ℂ) (T : SquareMatrix N ℂ), ContainsSpecialLinear2 R → N < R → (∀ i j, flagWeightsSatisfy R (J i j)) → (∀ i, flagWeightsSatisfy R (W i 0)) → W.det ≠ 0 →
+def SimultaneousDiagonalization : Prop := ∀ (R N : ℕ) (J W : SquareMatrix (N + 1) ℂ) (T : SquareMatrix N ℂ), ScaleAtLeast65536 R → N < R → (∀ i j, flagWeightsSatisfy R (J i j)) → (∀ i, flagWeightsSatisfy R (W i 0)) → W.det ≠ 0 →
   J * W = W * matrixBlock 1 0 T → ⨆ μ, Module.End.eigenspace T.mulVecLin μ = ⊤ → (T - 1).det ≠ 0 →
   ∃ (P : SquareMatrix N ℂ) (Λ : Fin N → ℂ), P.det ≠ 0 ∧ T * P = P * diagonal Λ ∧ (∀ a, flagWeightsSatisfy (A 30 R) (Λ a)) ∧ ∀ i j, flagWeightsSatisfy (A 30 R) ((W * matrixBlock 1 0 P) i j)
 def natSmulCancels {κ : Type} (Z : (κ → ℂ) → Prop) : Prop := ∀ p, Z p → ∀ s : ℂ, s ≠ 0 → Z (s • p)
-def BoundedSeminormKernelGenerators : Prop := ∀ (κ τ : Type) [Fintype κ] [Fintype τ] (Z : (κ → ℂ) → Prop) (u : τ → κ) R, ContainsSpecialLinear2 R → Fintype.card κ + Fintype.card τ ≤ R →
+def BoundedSeminormKernelGenerators : Prop := ∀ (κ τ : Type) [Fintype κ] [Fintype τ] (Z : (κ → ℂ) → Prop) (u : τ → κ) R, ScaleAtLeast65536 R → Fintype.card κ + Fintype.card τ ≤ R →
   coeffBound2 R Z → natSmulCancels Z → (∃ P ≠ 0, ∀ p, Z p → eval (p ∘ u) P = 0) → Le R 20 fun e => ∃ P ≠ 0, P.IsHomogeneous e ∧ ∀ p, Z p → eval (p ∘ u) P = 0
-def vanishingSurvivesValuationStatement : Prop := ∀ (σ : Type) [Fintype σ] (𝓕 : Set ((σ → ℂ) → ℂ)) (g : (σ → ℂ) → ℂ) R, ContainsSpecialLinear2 R → Fintype.card σ ≤ R →
+def vanishingSurvivesValuationStatement : Prop := ∀ (σ : Type) [Fintype σ] (𝓕 : Set ((σ → ℂ) → ℂ)) (g : (σ → ℂ) → ℂ) R, ScaleAtLeast65536 R → Fintype.card σ ≤ R →
   (∀ f ∈ insert g 𝓕, ArithmeticCompatibleForms ℂ R f) → (∀ x, (∀ i, IsAlgebraic ℚ (x i)) → (∀ f ∈ 𝓕, f x = 0) → g x = 0) →
   ∀ O : ValuationSubring ℂ, O.valuation ((A 9 R).factorial : ℂ) = 1 → ∀ x, (∀ i, x i ∈ O) → (∀ f ∈ 𝓕, O.valuation (f x) < 1) →
     O.valuation (g x) < 1
@@ -61,18 +61,18 @@ def IsDerivSystem {Ω ι : Type} [CommRing Ω] [Algebra ℂ Ω] {N : ℕ} (heigh
     (Q : ι → Fin (N + 1) → MvPolynomial ι ℂ) : Prop := heightIndexData.ev (aeval G P) = 1 ∧ ∀ t, aeval G P * G t = ∑ r, aeval G (Q t r) * G (b r) ∧
   ∀ a, aeval G P * heightIndexData.d a (G t) = ∑ r, aeval G (Q t r) * heightIndexData.d a (G (b r))
 def boundedDerivationRelationStatement : Prop := ForAllDifferentialAlgebras fun Ω _ _ N heightIndexData => IsDomain Ω → ∀ (ι : Type) [Fintype ι] (G : ι → Ω) (b : Fin (N + 1) → ι) (Z : (ι → ℂ) → Prop) R j P Q,
-  ContainsSpecialLinear2 R → Fintype.card ι + N + j < R → coeffBound2 R Z → natSmulCancels Z →
+  ScaleAtLeast65536 R → Fintype.card ι + N + j < R → coeffBound2 R Z → natSmulCancels Z →
   (∀ e (f : MvPolynomial ι ℂ), f.IsHomogeneous e → (aeval G f = 0 ↔ ∀ p, Z p → eval p f = 0)) → (heightIndexData.cVar (G ∘ b)).det ≠ 0 →
   (∀ t, ∃ e, ∃ f : MvPolynomial (Option (Fin (N + 1))) ℂ, f ≠ 0 ∧ f.IsHomogeneous e ∧ aeval (fun o : Option _ => G (o.elim t b)) f = 0) →
   (∀ t, flagWeightsSatisfy R (heightIndexData.ev (G t))) → (P.IsHomogeneous j ∧ ∀ t r, (Q t r).IsHomogeneous j) → IsDerivSystem heightIndexData G b P Q →
   ∃ P' Q', (productCoeff (A 40 R) P' ∧ ∀ t r, productCoeff (A 40 R) (Q' t r)) ∧ IsDerivSystem heightIndexData G b P' Q'
 
-def extendedDegree {n : ℕ} (K : ComplexSubfield) (q : ℕ) (α g : SquareMatrix n ℚ) : Prop := ∀ v (μ : ℂ), criterion_of_coordinate_denominators α *ᵥ v = μ • v → ∃ l, centralizerSet K q l ∧ criterion_of_coordinate_denominators g *ᵥ v = l • v
+def extendedDegree {n : ℕ} (K : ComplexSubfield) (q : ℕ) (α g : SquareMatrix n ℚ) : Prop := ∀ v (μ : ℂ), ratMatrixToComplex α *ᵥ v = μ • v → ∃ l, centralizerSet K q l ∧ ratMatrixToComplex g *ᵥ v = l • v
 def specialPointWitness (D : Datum2) (y : Vec2 D.n ℝ) := rowSchedule fun h : SpecialPointExpandingStabilizer ∧ D.IsSpecialPoint y => h.1 D y h.2
 def primeReductionCondition (D : Datum2) (y : Vec2 D.n ℝ) (K : ComplexSubfield) (α : SquareMatrix D.n ℚ) (N₀ c : ℕ) : Prop := ∀ Z N : ℕ, 2 ≤ Z → 0 < N → N ≤ 2 ^ Z →
   ∃ (l q : ℕ) (O : ValuationSubring ℂ), l.Prime ∧ Z < l ∧ ¬ l ∣ N ∧ l ∣ q ∧ 0 < q ∧ q ≤ Z ^ c ∧ O.valuation (l : ℂ) < 1 ∧
     O.valuation (N₀ : ℂ) = 1 ∧ ∀ σ : ℂ ≃+* ℂ, ∃ g, DomainSizeBound D q g ∧ (modularAction D g y = y ∧ extendedDegree K q α g) ∧ ∀ i j,
-      O.valuation ((criterion_of_coordinate_denominators g * (D.bracket2 y).map σ : SquareMatrix D.n ℂ) i j) < 1 ∧ ((1 - (D.bracket2 y).map σ) * criterion_of_coordinate_denominators g⁻¹ : SquareMatrix D.n ℂ) i j ∈ O
+      O.valuation ((ratMatrixToComplex g * (D.bracket2 y).map σ : SquareMatrix D.n ℂ) i j) < 1 ∧ ((1 - (D.bracket2 y).map σ) * ratMatrixToComplex g⁻¹ : SquareMatrix D.n ℂ) i j ∈ O
 def scaledIntegralityTransitivity : Prop := ∀ D R y N₀, isBoundedDatum D R → fiberTranslationCentralizer D R y → 0 < N₀ → N₀ ≤ R → ∃ α, (Le R 80 fun q => 0 < q ∧ DomainSizeBound D q α) ∧ ReducedFourVertexData (A 80 R) α ∧
   specialPointWitness D y α ∧ Le R 80 (primeReductionCondition D y (ValuedField R) α N₀)
 def uniformLevelBound : Prop := ∀ D R, ∀ y ∈ D.X, isBoundedDatum D R → congruenceGeneration D 3 R → hasBoundedCoords ℝ R y → Le R 60 fun N₀ => ∃ Δ,
@@ -82,9 +82,9 @@ def offsetBound {κ : Type} (D : Datum2) (θ : Vec2 D.n ℝ → κ → ℂ) (p :
 section
 variable {D : Datum2} (C : D.ThetaFamilyData) (c : ThetaCoordinateChange D) (k R : ℕ)
 def BoundedScaledWronskianPowers (z : ℂ) : Prop := z ≠ 0 ∧ ∀ I : Fin (c.N + 1) → _, ∃ Q : MvPolynomial _ ℂ, Q.IsHomogeneous ((c.N + 1) * k + 1) ∧
-  (∀ ν, flagWeightsSatisfy R (Q.coeff ν)) ∧ ∀ x ∈ D.X, z * LinearGroup.local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ I) x ^ k = eval (C.θ 3 x) Q
+  (∀ ν, flagWeightsSatisfy R (Q.coeff ν)) ∧ ∀ x ∈ D.X, z * LinearGroup.chartJetDet c (exceptionRateNNReal C ∘ I) x ^ k = eval (C.θ 3 x) Q
 def BoundedThetaProductExpansions (y : Vec2 D.n ℝ) (α : SquareMatrix D.n ℚ) : Prop := ∃ M k', 0 < M ∧ 3 ∣ M ∧ HasLocalProductExpansion.LaurentPoly D M (C.θ M) k' ∧ k' + C.r M ≤ R ∧
-  (∀ i, D.hFLe3 M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ coeffBound2 R (offsetBound D (C.θ M)) ∧ HasBoundedProjectiveCoords R (C.θ M y) ∧ HasBoundedProjectiveCoords R (C.θ 3 y) ∧ ∀ i,
+  (∀ i, D.IsAutomorphicForm M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ coeffBound2 R (offsetBound D (C.θ M)) ∧ HasBoundedProjectiveCoords R (C.θ M y) ∧ HasBoundedProjectiveCoords R (C.θ 3 y) ∧ ∀ i,
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) k (C.θ M) (fun x j => exceptionRateNNReal C i x ^ (k' - 1) * exceptionRateNNReal C j x) ∧
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) k (C.θ M) fun x j => exceptionRateNNReal C i x ^ (k' - 1) * exists_lattice_matrix_factorization α k (exceptionRateNNReal C j) x
 structure BoundedThetaWronskianData (ζ z : ℂ) (y : Vec2 D.n ℝ) (α : SquareMatrix D.n ℚ) : Prop where
@@ -106,9 +106,9 @@ variable (F : ℕ → ℕ)
 def isAdmissibleRange {D : Datum2} (C : D.ThetaFamilyData) (R : ℕ) : Prop := isBoundedDatum D R ∧ congruenceGeneration D 3 R ∧ flagWeightsSatisfy R (C.ζ 3) ∧ coeffBound2 R (offsetBound D (C.θ 3)) ∧ ∃ c k z y,
   HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k ∧ c.N + k + C.r 3 ≤ R ∧ BoundedScaledWronskianPowers C c k R z ∧ fiberTranslationCentralizer D R y ∧
     ∀ B ≥ R, ∀ q ≤ B, ∀ α, 0 < q → DomainSizeBound D q α → ReducedFourVertexData B α → BoundedThetaProductExpansions C k (F B) y α
-def BlockStatementFamily : Prop := ∀ F, GroundRelation F → ∀ (D : Datum2) (C : D.ThetaFamilyData) R, isAdmissibleRange F C R → PureShimuraBounds2.H.HasSmallPrimeLevelStructure (hxPolar F R) C
-def correspondence_integrality_and_places : Prop := ∀ F, GroundRelation F → ∀ S, ExplicitInequalities2 F S → ValuationMatrixBounds.IsSpecialPoint F → ThetaChartSetup.TorsionEmbeddingInputs F → ThetaChartSetup.DiscreteValueAndLogHeightBounds F S → ThetaChartSetup.WronskianPowerRepresentation F S → hBetaLe5.BoundedFormExpansion (hxPolar F) →
+def BlockStatementFamily : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ∀ (D : Datum2) (C : D.ThetaFamilyData) R, isAdmissibleRange F C R → PureShimuraBounds2.H.HasSmallPrimeLevelStructure (hxPolar F R) C
+def correspondence_integrality_and_places : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ∀ S, ExplicitInequalities2 F S → ValuationMatrixBounds.IsSpecialPoint F → ThetaChartSetup.TorsionEmbeddingInputs F → ThetaChartSetup.CanonicalThetaValueBounds F S → ThetaChartSetup.WronskianPowerRepresentation F S → ThetaCoordinateBounds.BoundedFormExpansion (hxPolar F) →
   ∀ D R, isBoundedDatum D R → isAdmissibleRange (hxPolar^[3] F) (S.C D) (hxPolar^[3] F R)
-def GaloisEquivThetaRatios : Prop := ∀ F (D : Datum2) (C : D.ThetaFamilyData) R k, isAdmissibleRange F C R → (∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) →
-  ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ rowSchedule (fun h : PureShimura2.H.GaloisEquivThetaRatios ∧ ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i => h.1 D C k h.2) ζ
+def GaloisEquivThetaRatios : Prop := ∀ F (D : Datum2) (C : D.ThetaFamilyData) R k, isAdmissibleRange F C R → (∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) →
+  ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ rowSchedule (fun h : PureShimura2.H.GaloisEquivThetaRatios ∧ ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i => h.1 D C k h.2) ζ
 end PureShimuraBounds2.heightSubmodule

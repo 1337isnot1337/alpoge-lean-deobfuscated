@@ -19,12 +19,12 @@ def candidateList (g k m j T d : ℕ) (S : List AlgNumbers) : List EquationEncod
   listsOfLength (listsOfLength S ((16 * k) ^ g * (16 * k) ^ g)) T ×ˢ listsOfLength S (8 ^ g * 8 ^ g)) ×ˢ
     listsOfLength (listsOfLength S T) m ×ˢ listsOfLength S m ×ˢ listsOfLength (listsOfLength S (m ^ d)) j
 
-noncomputable def valuation_mul_pow_lt_iff (d m : ℕ) (Q : List AlgNumbers) : List (AlgNumbers × List ℕ) :=
+noncomputable def decodePolynomialTerms (d m : ℕ) (Q : List AlgNumbers) : List (AlgNumbers × List ℕ) :=
   (List.range (m ^ d)).map fun c => (Q.getD c 0, (List.range d).map (digit3 m c))
 
 theorem certificate_valid {g n : ℕ} {x : EquationEncoding} {K : ComplexSubfield} (l : x.2.2.2.1.length = x.1.2) (v : (decodeCertificate g x).IsValidCertificate2 K n)
     (A : AbelianVariety3 K) (h : (decodeCertificate g x).PresentsVariety A) :
-    QuotientRepresentation (x.2.2.2.1, x.2.2.2.2.map (valuation_mul_pow_lt_iff (relationDegree2 g (16 * x.1.1)) x.1.2)) A := by
+    QuotientRepresentation (x.2.2.2.1, x.2.2.2.2.map (decodePolynomialTerms (relationDegree2 g (16 * x.1.1)) x.1.2)) A := by
   obtain ⟨⟨k, m⟩, c, V, O, F⟩ := x
   obtain rfl : O.length = m := l
   have o : O.get = fun i => O.getD i.1 0 := funext fun i => by simp
@@ -35,7 +35,7 @@ theorem certificate_valid {g n : ℕ} {x : EquationEncoding} {K : ComplexSubfiel
         (forall₂_congr fun Q _ => Eq.congr_left (.symm ?_))))))⟩
   have s : ∀ t (f : ℕ → AlgNumbers), ((List.range t).map f).sum = ∑ i : Fin t, f i := fun _ => Finset.sum_range
   have s' : ∀ t (f : ℕ → AlgNumbers), ((List.range t).map f).prod = ∏ i : Fin t, f i := fun _ => Finset.prod_range
-  simp only [valuation_mul_pow_lt_iff, List.map_map, s, s', Function.comp_apply]
+  simp only [decodePolynomialTerms, List.map_map, s, s', Function.comp_apply]
   exact Fintype.sum_equiv finFunctionFinEquiv _ _ fun μ => by
     simp only [digit_fin_function_equiv]
     simp [realize2]
@@ -52,7 +52,7 @@ theorem mem_search_list {g k m n : ℕ} {K : ComplexSubfield} {c : ThetaCertific
   have b {i : Fin 8} : 2 * k * i < 16 * k := by nlinarith [i.2, Nat.pos_of_ne_zero v.ne_zero]
   obtain ⟨W, w₁, w₂⟩ := exists_list_realizing (torsionIndexEquiv _ _) [] fun l => r (torsionIndexEquiv _ _) fun b => h _ (.inl ⟨l, b, rfl⟩)
   obtain ⟨ν, n₁, n₂⟩ := r (torsionIndexEquiv g 8) fun a => h _ (.inl ⟨_, _, z₂ a (fun i => ⟨_, b (i := a.1 i)⟩,
-    fun i => ⟨_, b (i := a.2 i)⟩) (by simp [hBetaLe5.up, funext_iff])⟩)
+    fun i => ⟨_, b (i := a.2 i)⟩) (by simp [PiIExponential.up, funext_iff])⟩)
   obtain ⟨V, v₁, v₂⟩ := exists_list_realizing (.refl _) [] fun i => r (torsionIndexEquiv _ _) fun l => h _ (.inr (.inl ⟨i, l, rfl⟩))
   obtain ⟨O, o₁, o₂⟩ := r (.refl _) fun i => h _ (.inr (.inl ⟨i, _, z₁ i⟩))
   choose! f f₁ f₂ using fun Q (o : Q ∈ c.equations3) => r finFunctionFinEquiv fun μ => h _ (.inr (.inr ⟨Q, o, μ, rfl⟩))
@@ -85,9 +85,9 @@ theorem computable_certificate_candidates {S : α → List AlgNumbers} (hg : Com
           (computable_listsOfLength (computable_listsOfLength hS (pow hm hd)) hj))))).of_eq fun _ => (candidateList.eq_1 ..).symm
 
 theorem computable_encode_forms {F : α → List (List AlgNumbers)} (hd : Computable d) (hm : Computable m) (hF : Computable F) :
-    Computable fun a => (F a).map (valuation_mul_pow_lt_iff (d a) (m a)) := by
+    Computable fun a => (F a).map (decodePolynomialTerms (d a) (m a)) := by
   have := pow hm hd
-  unfold valuation_mul_pow_lt_iff
+  unfold decodePolynomialTerms
   refine map hF (map (computable_list_range4 (this.comp .fst)) ?_)
   fun_prop
 

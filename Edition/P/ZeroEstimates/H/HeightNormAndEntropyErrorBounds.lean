@@ -31,7 +31,7 @@ theorem main_height_parameter_bounds :
     ∀ (filtrationData : SignedDigitExpansion), filtrationData.Is (fun o α => W α o) → ∀ t : κ → ℝ≥0, (∀ α, t α ≤ 1) →
       norm2 (filtrationData.top (w.A.res p.1.P)) ≤ cardBound ^ 2 ∧ norm2 (reducedResidueMixture w p X pos t) ≤ cardBound ∧
         100 * sc.e * (3 * cardBound ^ 3 + cardBound ^ 2) ≤ sc.T ^ (-10 : ℤ) ∧
-        Fintype.card κ * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) * (2 * cardBound ^ 3 + cardBound ^ 2) ≤ sc.T ^ (-10 : ℤ) := by
+        Fintype.card κ * (2 * entropyScale (sc.τ / 4) sc.T) * (2 * cardBound ^ 3 + cardBound ^ 2) ≤ sc.T ^ (-10 : ℤ) := by
   refine ⟨1000, ?_⟩
   intro c hc cF hcF w sc g cardBound σ p κ _ _ K ν _ _ AlgNumbers _ a tolerance2 Λ X pos ω _ W hG filtrationData hScale t ht
   have hHundredLeCard : (100 : ℝ) ≤ cardBound := K.cardBound_ge_hundred
@@ -114,19 +114,19 @@ theorem main_height_parameter_bounds :
       _ = cardBound ^ 2 := by ring
   have hm0 := normOf_nonneg (reducedResidueMixture w p X pos t)
   have hA : norm2 (reducedResidueMixture w p X pos t) ≤ cardBound := by nlinarith
-  have hf : conditionalEntropy_le_error_bound (sc.τ / 4) sc.T ≤ 2 * sc.e / sc.T :=
+  have hf : entropyScale (sc.τ / 4) sc.T ≤ 2 * sc.e / sc.T :=
     errorBound_le_two_e_div_T hHundredLeT he0 sc.power_bound (by linarith [sc.tauPos]) (by linarith [sc.tauBound2, sc.tauPos])
-  have hf' : conditionalEntropy_le_error_bound (sc.τ / 4) sc.T ≤ 2 * sc.e := hf.trans (div_le_self (by linarith) hOneLeT)
-  have hSqrtNonneg : 0 ≤ conditionalEntropy_le_error_bound (sc.τ / 4) sc.T := Real.sqrt_nonneg _
+  have hf' : entropyScale (sc.τ / 4) sc.T ≤ 2 * sc.e := hf.trans (div_le_self (by linarith) hOneLeT)
+  have hSqrtNonneg : 0 ≤ entropyScale (sc.τ / 4) sc.T := Real.sqrt_nonneg _
   refine ⟨hTop.trans (by nlinarith), hA, ?_, ?_⟩
   · rw [hZpowNegEq]
     calc 100 * sc.e * (3 * cardBound ^ 3 + cardBound ^ 2) ≤ sc.e * (400 * cardBound ^ 4) := by nlinarith
       _ ≤ (sc.T ^ 1000)⁻¹ * sc.T := mul_le_mul he hx (by positivity) (by positivity)
       _ ≤ _ := hInvMulLe
   · rw [hZpowNegEq]
-    have a1 : (Fintype.card κ : ℝ) * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) ≤ cardBound * (4 * sc.e) :=
+    have a1 : (Fintype.card κ : ℝ) * (2 * entropyScale (sc.τ / 4) sc.T) ≤ cardBound * (4 * sc.e) :=
       mul_le_mul hκ (by linarith) (by linarith) hCardPos.le
-    calc (Fintype.card κ : ℝ) * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) * (2 * cardBound ^ 3 + cardBound ^ 2)
+    calc (Fintype.card κ : ℝ) * (2 * entropyScale (sc.τ / 4) sc.T) * (2 * cardBound ^ 3 + cardBound ^ 2)
         ≤ cardBound * (4 * sc.e) * (3 * cardBound ^ 3) :=
           mul_le_mul a1 (by linarith) (by positivity) (mul_nonneg hCardPos.le (by linarith))
       _ ≤ sc.e * (400 * cardBound ^ 4) := by nlinarith

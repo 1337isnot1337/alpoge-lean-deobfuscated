@@ -8,8 +8,8 @@ open TensorPowers AuxiliaryTheory AuxiliaryTheory.TensorDegeneration
 -- Compare both definition bodies as well as all nine declaration types.
 example : (type_of% @transformedEntry) = (type_of% @polynomialLocalApply2) := rfl
 example : @transformedEntry = @polynomialLocalApply2 := rfl
-example : (type_of% @degreeBudget) = (type_of% @indexWeight) := rfl
-example : @degreeBudget = @indexWeight := rfl
+example : (type_of% @degreeBudget) = (type_of% @degreeBound) := rfl
+example : @degreeBudget = @degreeBound := rfl
 
 example : (type_of% @entryDegree) = (type_of% @natDegree_polynomial_local_apply_le) := rfl
 example : (type_of% @evaluateEntry) = (type_of% @eval_polynomial_local_apply) := rfl

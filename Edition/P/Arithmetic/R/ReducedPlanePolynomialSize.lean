@@ -23,9 +23,9 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {J : ℝ
 include hG
 
 theorem IsPlaneModel.size_le_of_bounded_eval_of_degree_lt {x y : K} {E N : F[X][Y]} (h : IsPlaneModel x y E)
-    (hE : (scaledHeightSize F J).importedPlaneHeightTheorem.size E ≤ G^[i] b) (hN : N.degree < E.natDegree)
+    (hE : (scaledHeightSize F J).bivariatePolySize.size E ≤ G^[i] b) (hN : N.degree < E.natDegree)
     (hu : HasBoundedRationalExpression2 F J x y (G^[i] b) (aevalAeval x y N)) :
-    (scaledHeightSize F J).importedPlaneHeightTheorem.size N ≤ G^[i + 60] b := by
+    (scaledHeightSize F J).bivariatePolySize.size N ≤ G^[i + 60] b := by
   obtain ⟨P, Q, hP, hQ, hPQRel, hPQ⟩ := hu
   have := h.finite_dimensional
   have hEDeg : E.natDegree ≤ G^[i] b := (scaledHeightSize F J).doubleCoverPoly.natDegree_le2 hG hE
@@ -48,9 +48,9 @@ theorem IsPlaneModel.size_le_of_bounded_eval_of_degree_lt {x y : K} {E N : F[X][
       have hStep73 := congrArg (aevalAeval x y) (modByMonic_add_div (P * v) E)
       simp only [map_add, map_mul, map_sub, hAevalZero, zero_mul, add_zero, zero_add] at hB hStep73 ⊢
       linear_combination (-(aevalAeval x y N)) * hB + (aevalAeval x y v) * hPQ - hStep73
-  have hSizePV : (scaledHeightSize F J).importedPlaneHeightTheorem.size (P * v) ≤ G^[i + 10] b :=
-    (scaledHeightSize F J).importedPlaneHeightTheorem.val_prod_le_add hG (hG.up hP (by omega)) hUV
-  have hStep73 : (scaledHeightSize F J).importedPlaneHeightTheorem.size ((P * v) %ₘ E) ≤ G^[i + 18] b :=
+  have hSizePV : (scaledHeightSize F J).bivariatePolySize.size (P * v) ≤ G^[i + 10] b :=
+    (scaledHeightSize F J).bivariatePolySize.val_prod_le_add hG (hG.up hP (by omega)) hUV
+  have hStep73 : (scaledHeightSize F J).bivariatePolySize.size ((P * v) %ₘ E) ≤ G^[i + 18] b :=
     (scaledHeightSize F J).doubleCoverPoly.mod_by_monic_size_le hG hSizePV (hG.up hE (by omega))
   have hres : (scaledHeightSize F J).doubleCoverPoly.size (resultant E Q E.natDegree Q.natDegree) ≤ G^[i + 5] b :=
     (scaledHeightSize F J).doubleCoverPoly.resultant_size_le2 hG hE hQ hEDeg hQDeg

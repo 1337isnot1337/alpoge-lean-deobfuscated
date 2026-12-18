@@ -16,15 +16,15 @@ open PureShimura2.Top (TriBits)
 open PureShimuraBounds2.K.everyAtom (algebraic_height_properties coordinate_height_transfer complex_fiber_witnesses complex_equivalence_extension bounded_integral_kernel)
 variable {F G : Sc} {R R' k n : ℕ} {σ τ υ ι K K' : Type} {L : LieLattice2 n} {D : Datum2} {E : TriBits}
 
-theorem ack_le_ground (g : GroundRelation F) (R : ℕ) (h : k ≤ 9 := by omega) : A k R ≤ F R := (monotone_A h R).trans (g.le R)
-theorem self_le_ground (g : GroundRelation F) (R : ℕ) : R ≤ F R := ack_le_ground g R (k := 0)
-theorem exists_model_with_given_periods (g : GroundRelation F) (b : ContainsSpecialLinear2 R) : ContainsSpecialLinear2 (F R) := b.trans (self_le_ground g R)
-theorem tensor_pow_iterate_le_growth (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (h : k ≤ 16384 := by omega) : scale2^[k] R ≤ F R := (iterate_le_A_one_of_large b h).trans (ack_le_ground g R)
-theorem up (g : GroundRelation F) (R j k : ℕ) (h : j ≤ k := by omega) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (self_le_ground g) h R
-theorem large_growth_iterate (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (k : ℕ) : ContainsSpecialLinear2 (F^[k] R) := b.trans (up g R 0 k)
+theorem ack_le_ground (g : MonotoneWithAckermannLowerBound F) (R : ℕ) (h : k ≤ 9 := by omega) : A k R ≤ F R := (monotone_A h R).trans (g.le R)
+theorem self_le_ground (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : R ≤ F R := ack_le_ground g R (k := 0)
+theorem exists_model_with_given_periods (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) : ScaleAtLeast65536 (F R) := b.trans (self_le_ground g R)
+theorem tensor_pow_iterate_le_growth (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (h : k ≤ 16384 := by omega) : scale2^[k] R ≤ F R := (iterate_le_A_one_of_large b h).trans (ack_le_ground g R)
+theorem up (g : MonotoneWithAckermannLowerBound F) (R j k : ℕ) (h : j ≤ k := by omega) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (self_le_ground g) h R
+theorem large_growth_iterate (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (k : ℕ) : ScaleAtLeast65536 (F^[k] R) := b.trans (up g R 0 k)
 theorem DominatesIterates.iterate_le_dominating_scale (h : DominatesIterates F G) (R k : ℕ) (l : k ≤ 99 := by omega) : F^[k] R ≤ G R := (up h.1 R k 99).trans (h.2 R)
 theorem DominatesIterates.ack_le_iterate (h : DominatesIterates F G) (R : ℕ) : A 9 R ≤ G R := (h.1.le R).trans (h.iterate_le_dominating_scale R 1)
-theorem b2 (b : ContainsSpecialLinear2 R) (h : k ≤ 65536 := by omega) : k ≤ R := h.trans b
+theorem b2 (b : ScaleAtLeast65536 R) (h : k ≤ 65536 := by omega) : k ≤ R := h.trans b
 
 section
 variable (l : R ≤ R')
@@ -33,7 +33,7 @@ theorem IsIrreducibleClosed.mono [CommRing K] {x : σ → K} (h : IsIrreducibleC
 theorem Condition.mono [CommRing K] {M : Matrix σ τ K} (h : Condition R M) : Condition R' M := fun i j => alg_bound_mono (h i j) l
 theorem BoxRow.mono (h : BoxRow R L) : BoxRow R' L := ⟨h.1.trans l, h.2.1.trans l, fun i j k => (h.2.2 i j k).trans (Int.ofNat_le.2 l)⟩
 theorem bounded_datum_mono (h : isBoundedDatum D R) : isBoundedDatum D R' := ⟨h.1.trans l, (BoxRow.mono l ⟨h.1, h.2.1⟩).2, fun j => alg_bound_mono (h.2.2 j) l⟩
-theorem hasBoundedSpanningSet.mono {U : ShiftedBaseIndex n} (h : hasBoundedSpanningSet R U) : hasBoundedSpanningSet R' U := le_trans h (Submodule.span_mono fun _ a => ⟨a.1, a.2.mono l⟩)
+theorem hasBoundedSpanningSet.mono {U : RationalSubspace n} (h : hasBoundedSpanningSet R U) : hasBoundedSpanningSet R' U := le_trans h (Submodule.span_mono fun _ a => ⟨a.1, a.2.mono l⟩)
 theorem IsBoundedIntegral.mono (h : IsBoundedIntegral R E) : IsBoundedIntegral R' E := le_trans h (IntermediateField.adjoin.mono _ _ _ fun _ a => ⟨a.1, alg_bound_mono a.2 l⟩)
 theorem SubFamily.mono {J r U} {A : IntSquareMatrix r} {P : Lie.RationalSlTwoFrame L J E A U} (h : SubFamily R P) : SubFamily R' P := ⟨h.1.mono l, fun i => (h.2 i).imp (.mono l) (.mono l)⟩
 theorem hasBoundedFrameReduction.mono {P} (h : hasBoundedFrameReduction R D E P) : hasBoundedFrameReduction R' D E P := ⟨bounded_datum_mono l h.1, h.2.1.mono l, h.2.2.imp fun _ a => ⟨a.1, fun j => (a.2 j).mono l⟩⟩
@@ -59,9 +59,9 @@ theorem upperThreshold.mono [Fintype ι] {J} {ρ : Vec2 D.n ℂ →ₗ[ℂ] LieF
 end
 theorem bounded_datum_iff_lattice_and_point : isBoundedDatum D R ↔ BoxRow R D.L ∧ IsIrreducibleClosed R D.y₀ := ⟨fun h => ⟨⟨h.1, h.2.1⟩, has_bounded_coords_iff.1 h.2.2⟩, fun h => ⟨h.1.1, h.1.2, has_bounded_coords_iff.2 h.2⟩⟩
 theorem boundedSubspaceWithPrime.to_combined_input {U} (h : boundedSubspaceWithPrime R D U) : Top.boundedSubspaceWithPrime D U := let ⟨_, f, E, ⟨_, _, p, a, _⟩, r, _, c⟩ := h; ⟨f, E, p, a, r, c⟩
-theorem hasBoundedFullSymmetricFrame.to_combined_input (h : hasBoundedFullSymmetricFrame R D) : hPowDiv2.hasBoundedFullSymmetricFrame D := let ⟨_, J, j, E, r, A, P, a, b, c, d, _⟩ := h; ⟨J, j, E, r, A, P, a, b, c, d⟩
-theorem CoordStepRel.to_combined_input {y t} (h : CoordStepRel R D y t) : hPowDiv2.CoordStepRel D y t := let ⟨m, ρ, ψ, a, z, e, d⟩ := h; ⟨m, ρ, ψ, a, z, e, d.chartData2.1⟩
-theorem hasBoundedRepresentationData.to_combined_input (h : hasBoundedRepresentationData R D) : hPowDiv2.hasBoundedRepresentationData D := let ⟨y, t, c⟩ := h; ⟨y, t, c.to_combined_input⟩
+theorem hasBoundedFullSymmetricFrame.to_combined_input (h : hasBoundedFullSymmetricFrame R D) : SubdataAndModularForms.hasBoundedFullSymmetricFrame D := let ⟨_, J, j, E, r, A, P, a, b, c, d, _⟩ := h; ⟨J, j, E, r, A, P, a, b, c, d⟩
+theorem CoordStepRel.to_combined_input {y t} (h : CoordStepRel R D y t) : SubdataAndModularForms.CoordStepRel D y t := let ⟨m, ρ, ψ, a, z, e, d⟩ := h; ⟨m, ρ, ψ, a, z, e, d.chartData2.1⟩
+theorem hasBoundedRepresentationData.to_combined_input (h : hasBoundedRepresentationData R D) : SubdataAndModularForms.hasBoundedRepresentationData D := let ⟨y, t, c⟩ := h; ⟨y, t, c.to_combined_input⟩
 
 section
 variable [CommRing K] [CommRing K'] {x y : K}
@@ -69,13 +69,13 @@ theorem height_bound_map (f : K →+* K') (h : flagWeightsSatisfy R x) : flagWei
   (Polynomial.aeval_algHom_apply f.toIntAlgHom x P).trans ((congrArg _ p.2.2.2).trans (map_zero _))⟩
 theorem bound_of_injective_map (f : K →+* K') (i : Function.Injective f) (h : flagWeightsSatisfy R (f x)) : flagWeightsSatisfy R x := h.imp fun P p => ⟨p.1, p.2.1, p.2.2.1,
   i (((Polynomial.aeval_algHom_apply f.toIntAlgHom x P).symm.trans p.2.2.2).trans (map_zero f).symm)⟩
-theorem height_bound_one (b : ContainsSpecialLinear2 R) : flagWeightsSatisfy R (1 : K) := Int.cast_one (R := K) ▸ of_int_cast_abs_le (Int.ofNat_le.2 (b2 b (k := 1))) (b2 b)
+theorem height_bound_one (b : ScaleAtLeast65536 R) : flagWeightsSatisfy R (1 : K) := Int.cast_one (R := K) ▸ of_int_cast_abs_le (Int.ofNat_le.2 (b2 b (k := 1))) (b2 b)
 theorem abs_int_le_height {c : ℤ} (h : flagWeightsSatisfy R c) : |c| ≤ R := by
   simpa using ((algebraic_height_properties R c (height_bound_map (Int.castRingHom ℂ) h)).2.2.2.2.2.2 c (by simp)).2
-theorem height_bound_single_one [DecidableEq σ] (b : ContainsSpecialLinear2 R) (i : σ) : IsIrreducibleClosed R (Pi.single i 1 : σ → K) := fun j => by
+theorem height_bound_single_one [DecidableEq σ] (b : ScaleAtLeast65536 R) (i : σ) : IsIrreducibleClosed R (Pi.single i 1 : σ → K) := fun j => by
   rw [Pi.single_apply]; split_ifs; exacts [height_bound_one b, bounded_zero3 (b2 b)]
 theorem Condition.map (f : K →+* K') {M : Matrix σ τ K} (h : Condition R M) : Condition R (M.map f) := fun i j => height_bound_map f (h i j)
-variable (g : GroundRelation F) (b : ContainsSpecialLinear2 R)
+variable (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R)
 include g b
 theorem height_bound_add (h : flagWeightsSatisfy R x) (h' : flagWeightsSatisfy R y) : flagWeightsSatisfy (F R) (x + y) := alg_bound_mono (bounded_add4 h h' (b2 b)) (tensor_pow_iterate_le_growth g b)
 theorem height_bound_mul (h : flagWeightsSatisfy R x) (h' : flagWeightsSatisfy R y) : flagWeightsSatisfy (F R) (x * y) := alg_bound_mono (bounded_mul6 h h' (b2 b)) (tensor_pow_iterate_le_growth g b)

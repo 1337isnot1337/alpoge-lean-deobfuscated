@@ -68,7 +68,7 @@ variable {w : Setup2 L} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {c :
   {AlgNumbers : σ₀ ⊕ Unit → ℕ} [∀ γ, NeZero (AlgNumbers γ)] {C : Type} [Fintype C] [DecidableEq C]
   {p : Place2 L} (D : CapData w sc g c σ₀ Nodes Grid N AlgNumbers C p)
 
-theorem weighted_sum_empty_eq_base_moment (t : ℝ) (hScalarCondition : 0 ≤ t) (ht : t ≤ D.lo) : D.frame4.product_le_sections t ∅ = t * D.frame4.betaScale2 * D.baseMoment := by
+theorem weighted_sum_empty_eq_base_moment (t : ℝ) (hScalarCondition : 0 ≤ t) (ht : t ≤ D.lo) : D.frame4.profileTransferCost t ∅ = t * D.frame4.betaScale2 * D.baseMoment := by
   have hScaleNonneg : 0 ≤ D.frame4.betaScale2 := le_trans g.beta_pos.le D.frame4.base_le
   have hint : ∀ i m, IntegrableOn (fun μ : ℝ => (D.frame4.a i m μ : ℝ) / μ) (Set.Ioi 0) := fun i m =>
     integrableOn_div_of_bandConstant (D.frame4.nonneg9 i) (D.frame4.le_one i) (D.frame4.toBoundedStep i).1 m
@@ -98,7 +98,7 @@ theorem weighted_sum_empty_eq_base_moment (t : ℝ) (hScalarCondition : 0 ≤ t)
   rw [Finset.sum_sub_distrib] at hdiff
   have hBScaledEq : ∀ i, totalWeight5 sc.n (D.frame4.b i) = D.frame4.betaScale2 * totalWeight5 sc.n (D.frame4.a i) := fun i =>
     totalWeight_const_mul sc.n hScaleNonneg (D.frame4.a i)
-  unfold ProfilePerturbationData.product_le_sections CapData.baseMoment
+  unfold ProfilePerturbationData.profileTransferCost CapData.baseMoment
   rw [hsum, Finset.sum_empty, mul_zero, add_zero]
   simp only [hBScaledEq]
   rw [← Finset.mul_sum]

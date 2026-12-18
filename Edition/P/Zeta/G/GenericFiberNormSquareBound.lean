@@ -114,12 +114,12 @@ theorem genericFiber_normFromZero_sq_le (hS : BandApproximantExists) :
   have hNuZeroOne : TransferCertificate.admissiblePoint ν (0, 1) := ⟨by simp, fun v => by simpa using hVecBound v⟩
   have hUApplied := hU c (by omega) w sc g hR hG e st m l L q₀ N Q H hC lo hi hsupp hHiLe6 hlh J ν hν hThreeLeK2 hKBound15 hNuAbsLe2
     σ' hσ1 hSigmaLeLo hInterp3 hΛ R hR1 hRUpper 0 hNuZeroOne (by norm_num; linarith [hC.one_le_height_of_totalRadius_pos]) Θ hQ Z hDataZ
-  set a := norm2 ((TransferCertificate.saturated_of_lift_base hν (0, 1) σ' R z).Y Z) with hAEq6
+  set a := norm2 ((TransferCertificate.averagedStructuralData hν (0, 1) σ' R z).Y Z) with hAEq6
   have ha0 : 0 ≤ a := normOf_nonneg _
   have hKCastNeZero : (k : ℝ) ≠ 0 := hCastKPos.ne'
   have hSigmaCastNeZero : (σ' : ℝ) ≠ 0 := hCastSigmaPos.ne'
   have hCenteredNormEq : norm2 (D'.supportFiltration.eval2 q0).center2 = (k : ℝ) * σ' * a := by
-    have hY : (TransferCertificate.saturated_of_lift_base hν (0, 1) σ' R z).Y Z = ((k : ℝ≥0) * σ')⁻¹ • (D'.supportFiltration.eval2 q0).center2 := rfl
+    have hY : (TransferCertificate.averagedStructuralData hν (0, 1) σ' R z).Y Z = ((k : ℝ≥0) * σ')⁻¹ • (D'.supportFiltration.eval2 q0).center2 := rfl
     rw [hAEq6, hY, MetricCone.normOf_smul]
     push_cast
     field_simp

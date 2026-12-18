@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.UniformStatement
 open Matrix PureShimura2.Datum2
 
-theorem norm2 (overflow_le_bucket_capacity : F.SpecialLieStructure) {D : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} (hn : D.TorsionMatrixCompatibility U y) {w : Vec2 D.n ℚ}
+theorem norm2 (overflow_le_bucket_capacity : F.SpecialLieStructure) {D : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} (hn : D.TorsionMatrixCompatibility U y) {w : Vec2 D.n ℚ}
     (h : ∀ s ∈ U, ad D.L ℚ s *ᵥ w ∈ U) : w ∈ U ⊔ D.lieCenter U := by
   obtain ⟨N, p, k⟩ := (overflow_le_bucket_capacity D U y hn).1
   obtain ⟨d, A, _, q, e, -⟩ := exists_common_denominator_vec w w
@@ -29,7 +29,7 @@ theorem widthFactor (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLi
     obtain ⟨_, c, δ, h, e⟩ := mono a k
     rw [w.h.ad_mulVec_eq_conj w.i, adjoint_ratEmbed, e, map_sum, Matrix.mul_sum, Matrix.sum_mul, sum_mulVec]
     refine sum_mem fun i _ => ?_
-    have : ∀ N, ∃ β ∈ D.level2 3, act2 β x ∈ D.scheme_bound_of_auxiliary_inputs U x ∧ (0 < N → sameValueAt N (u N * (δ i).1) (β.1 * u N)) := fun N => by
+    have : ∀ N, ∃ β ∈ D.level2 3, act2 β x ∈ D.subspaceSlice U x ∧ (0 < N → sameValueAt N (u N * (δ i).1) (β.1 * u N)) := fun N => by
       rcases N.eq_zero_or_pos with rfl | p
       · exact ⟨1, one_mem _, (PrimeFiltrationFamily.arithmeticAction_one_apply x).symm ▸ hg.1, fun p => absurd p (lt_irrefl 0)⟩
       obtain ⟨_, a, v, m₁, r⟩ := hUSpec N p _ ((h i).2 x' hx')

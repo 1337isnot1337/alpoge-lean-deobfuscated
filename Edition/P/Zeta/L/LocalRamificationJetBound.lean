@@ -292,7 +292,7 @@ private theorem coeff_zero_ne_zero_and_exists_pow_factor {F G : K[X]} {e : ℕ}
     F.coeff 0 ≠ 0 ∧ ∃ G' : K[X], G = X ^ e * G' ∧ G'.coeff 0 ≠ 0 := by
   have hF : F.eval 0 ≠ 0 := by
     intro h
-    simp [projectivePairEval, ratio_const_of_sq_eq, h] at hψ
+    simp [projectivePairEval, projectiveRatio, h] at hψ
   rw [hψ] at he
   simp [projectiveVanishingOrder, targetPolynomial] at he
   refine ⟨by rwa [Polynomial.coeff_zero_eq_eval_zero], ?_⟩

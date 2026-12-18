@@ -81,12 +81,12 @@ def TransitionExistenceStatement : Prop := forAllDataAndStrips fun {D _ p _} e r
 def forwardStepStability : Prop := forAllDataAndStrips fun {D _ p _} e r _ => ∀ N (𝔞 : firstCoordsSubmodule r N) L, ∀ a a' x x' P Q, 𝔞.ForwardStep (L := 3 * L) a a' x x' P Q → L.Coprime p →
   (∀ L' d, ∀ b ∈ e.𝒜 (3 * L'), ∀ b' ∈ e.𝒜 (3 * L'), ∀ η g α η' g' α' θ (P' Q' : CoordinateFamily e), Nat.Coprime d p → L' * d ^ 2 ∣ L →
     normProduct.IsBoundedIsogeny D D d α → normProduct.IsBoundedIsogeny D D d α' → normProduct.Over a b η g α → normProduct.Over a' b' η' g' α' → P'.a ∈ levelCongruenceSet D p 3 → Q'.a ∈ levelCongruenceSet D p 3 →
-    P'.y = normProduct.translateWitt α P.y ∧ P'.a = auxWidth p α * P.a * θ ∧ P'.E * normProduct.criterion_of_coordinate_denominators α = P.E → Q'.y = normProduct.translateWitt α' Q.y ∧ Q'.a = auxWidth p α' * Q.a * θ ∧
-    Q'.E * normProduct.criterion_of_coordinate_denominators α' = Q.E → 𝔞.ForwardStep b b' (x.comp η) (x'.comp η') P' Q') ∧
+    P'.y = normProduct.translateWitt α P.y ∧ P'.a = auxWidth p α * P.a * θ ∧ P'.E * normProduct.ratMatrixToComplex α = P.E → Q'.y = normProduct.translateWitt α' Q.y ∧ Q'.a = auxWidth p α' * Q.a * θ ∧
+    Q'.E * normProduct.ratMatrixToComplex α' = Q.E → 𝔞.ForwardStep b b' (x.comp η) (x'.comp η') P' Q') ∧
   (∀ c ∈ e.𝒜 (3 * L), ∀ η g x'' E, normProduct.Over c a' η g 1 → RingHom.comp x'' η = x' → c.On2 (e.ι.comp x'') Q.y E → 𝔞.ForwardStep a c x x'' P Q) ∧
-  ∀ k ∈ levelCongruenceSet D p (3 * L), 𝔞.ForwardStep a a' x x' P (Q.height_properties_of_number_field_eq k)
+  ∀ k ∈ levelCongruenceSet D p (3 * L), 𝔞.ForwardStep a a' x x' P (Q.rightMulA k)
 def forwardStepUniqueness : Prop := forAllDataAndStrips fun {D _ p _} e r _ => LocalHypotheses e → ∀ N (𝔞 : firstCoordsSubmodule r N) L a a₁ a₂ x x₁ x₂ P Q₁ Q₂, L.Coprime p →
-  𝔞.ForwardStep (L := 3 * L) a a₁ x x₁ P Q₁ → 𝔞.ForwardStep a a₂ x x₂ P Q₂ → ∃ k ∈ levelCongruenceSet D p (3 * L), Eq Q₁ (Q₂.height_properties_of_number_field_eq k)
+  𝔞.ForwardStep (L := 3 * L) a a₁ x x₁ P Q₁ → 𝔞.ForwardStep a a₂ x x₂ P Q₂ → ∃ k ∈ levelCongruenceSet D p (3 * L), Eq Q₁ (Q₂.rightMulA k)
 def forwardStepIntegrality : Prop := forAllDataAndStrips fun {D _ p _} e r _ => LocalHypotheses e → ∀ N (𝔞 : firstCoordsSubmodule r N) (M : ℕ) (P Q : CoordinateFamily e), M.Coprime p → Frame2 P 𝔞.h 𝔞.b → 𝔞.FieldInequalityAt M P Q →
   P.a ∈ levelCongruenceSet D p 3 → Q.a ∈ levelCongruenceSet D p 3 → ∀ a ∈ e.𝒜 (3 * M ^ 2), ∀ a' ∈ e.𝒜 (3 * M ^ 2), ∀ x E x' E', a.On2 x P.y E → a'.On2 x' Q.y E' →
     ∃ x₀ x₀', x = e.ι.comp x₀ ∧ x' = e.ι.comp x₀' ∧ 𝔞.ForwardStep a a' x₀ x₀' P Q
@@ -102,9 +102,9 @@ def stepDependsOnlyOnData : Prop := forAllDataAndStrips fun e r _ => LocalHypoth
 def transferAcrossDomain : Prop := forAllDataAndStrips fun e r _ => LocalHypotheses e → ∀ N (𝔞 : firstCoordsSubmodule r N) P Q P' Q' h h' G₀', 𝔞.HasLocalProductExpansion P Q → FormAlgebra P P' → FormAlgebra Q Q' → Frame2 P' h 𝔞.b →
   e.LocalCompatibility2 ⊤ 𝔞.b h' G₀' → e.sameIntegralCoset 𝔞.h' h' → Frame2 Q' (e.iteratedTwist 𝔞.b N h') 𝔞.b → ∃ 𝔟 : firstCoordsSubmodule r N, 𝔟.b = 𝔞.b ∧ 𝔟.h = h ∧ 𝔟.h' = h' ∧ 𝔟.HasLocalProductExpansion P' Q'
 def Level3FrobFrameTransfer : Prop := forAllLargePrimeData fun e _ => ∀ (P : CoordinateFamily e) h b, (Frame2 P h b → (∃ G, e.LocalCompatibility2 ⊤ b h G) ∧ (∀ Q, Eq P Q → Frame2 Q h b) ∧
-    (∀ η ∈ e.hImageMem4, Frame2 (P.height_properties_of_number_field_eq η) h b) ∧ ∀ N h' G, e.LocalCompatibility2 ⊤ b h' G → e.LocalCompatibility2 ⊤ b (e.iteratedTwist b N h') (G.map (e.frobeniusOnValuationRing ^ N : _ →+* _))) ∧
+    (∀ η ∈ e.hImageMem4, Frame2 (P.rightMulA η) h b) ∧ ∀ N h' G, e.LocalCompatibility2 ⊤ b h' G → e.LocalCompatibility2 ⊤ b (e.iteratedTwist b N h') (G.map (e.frobeniusOnValuationRing ^ N : _ →+* _))) ∧
   ∀ h' G, CombinedMaskIndex P h b → e.sameIntegralCoset h h' → e.LocalCompatibility2 ⊤ b h' G → ∃ Q, FormAlgebra P Q ∧ Frame2 Q h' b
-def stepEquivariance : Prop := forAllDataAndStrips fun e r _ => LocalHypotheses e → ∀ N (𝔞 : firstCoordsSubmodule r N) P Q, 𝔞.HasLocalProductExpansion P Q → (∀ η ∈ e.hImageMem4, 𝔞.HasLocalProductExpansion (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η)) ∧
+def stepEquivariance : Prop := forAllDataAndStrips fun e r _ => LocalHypotheses e → ∀ N (𝔞 : firstCoordsSubmodule r N) P Q, 𝔞.HasLocalProductExpansion P Q → (∀ η ∈ e.hImageMem4, 𝔞.HasLocalProductExpansion (P.rightMulA η) (Q.rightMulA η)) ∧
   ∀ g ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤, ∃ 𝔟 : firstCoordsSubmodule r N, 𝔟.b = g * 𝔞.b * (g.map e.σ)⁻¹ ∧ 𝔟.h' = g * 𝔞.h' ∧ 𝔟.HasLocalProductExpansion (P.survives g) (Q.survives g)
 def stepGaloisCompatibility : Prop := forAllDataAndStrips fun e r _ => ∀ N (𝔞 : firstCoordsSubmodule r N) P Q P' Q', 𝔞.HasLocalProductExpansion P Q → HasBoundedDuplicationModel e.v.σ P P' → HasBoundedDuplicationModel e.v.σ Q Q' →
   ∃ 𝔟 : firstCoordsSubmodule r N, 𝔟.b = 𝔞.b.map e.σ ∧ 𝔟.h' = 𝔞.h'.map e.σ ∧ 𝔟.HasLocalProductExpansion P' Q'

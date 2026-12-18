@@ -31,15 +31,15 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : �
 
 def HasFrameApproximation (𝒥 : CombinationSystem W n η Λ) : Prop :=
   Λ.Nonempty → (∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) → ∀ lam : ℝ≥0, (∀ l ∈ Λ, upperWindow η l ≤ lam) →
-    ∃ ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n,
-    EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws ζ (intervalFirstMomentSum η Λ) (intervalLengthSum η Λ) lam ∧ IsAdmissibleZeta ζ (intervalFirstMomentSum η Λ) ∧
+    ∃ ζ : GrowthScaleModels.PrimePowerCombination W n,
+    GrowthScaleModels.PrimePowerCombinationLaws ζ (intervalFirstMomentSum η Λ) (intervalLengthSum η Λ) lam ∧ IsAdmissibleZeta ζ (intervalFirstMomentSum η Λ) ∧
     ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n))
       (a : σ × Fin n → ℝ≥0),
       Uniform2 (fun ω α => E α ω) →
-      dist (ζ E a) (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) ^ 2 ≤
+      dist (ζ E a) (GrowthScaleModels.schemeTensor 𝒥 E a) ^ 2 ≤
         n * (∑ q, (a q : ℝ)) ^ 2 * ((η * lam) ^ 2 * (Λ.card * dyadicScale η))
 
-theorem exists_lifted_interval_model [W.IsDense] {D : WeightedSupportSystem W} {l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l)
+theorem exists_lifted_interval_model [W.IsDense] {D : WeightedSupportSystem W} {l : ℝ} (h : PrimeCoordinates.WindowParameterBounds p η l)
     (L : OrderedLevels D η l) (n : ℕ) :
     ∃ T : IntervalDimensionModel D n η l, ∀ j, T.G j = (L.G j).up n :=
   WeightedStepFiberCompatibility.nonempty_interval_dimension_model h L n
@@ -50,7 +50,7 @@ private theorem interval_union_is_open : IsOpen (shiftedUnitUnion η Λ) :=
   isOpen_biUnion fun _ _ => isOpen_Ioo
 
 omit [Fact p.Prime] [NeZero p] in
-private theorem interval_sq_gap_pos {l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) :
+private theorem interval_sq_gap_pos {l : ℝ} (h : PrimeCoordinates.WindowParameterBounds p η l) :
     0 < (upperWindow η l ^ 2 - lo η l ^ 2) / 2 := by
   have hLPos : (0 : ℝ) < l := by linarith [h.routing_lower_bound]
   rw [upperWindow, lo]; nlinarith [mul_pos (mul_pos hLPos hLPos) h.hEtaNonneg3, sq_nonneg (l * η)]
@@ -79,7 +79,7 @@ private theorem frame_approximation_of_scheme [W.IsDense] {D : WeightedSupportSy
   intro hNonzero hI lam hl
   have ok := within_bounds_of_window_union h hNonzero hI hl
   obtain ⟨k, k₁, hScaleSpec⟩ := routing_union_moments h hl
-  refine ⟨S.trivial_of_quartic_vanish (indicatorWeight (shiftedUnitUnion η Λ)) n, by rw [intervalFirstMomentSum, intervalLengthSum, ← k, ← k₁]; exact S.scheme_tensor_admissible ok.pf ok.le,
+  refine ⟨S.primePowerCombination (indicatorWeight (shiftedUnitUnion η Λ)) n, by rw [intervalFirstMomentSum, intervalLengthSum, ← k, ← k₁]; exact S.scheme_tensor_admissible ok.pf ok.le,
     by rw [intervalFirstMomentSum, ← k]; exact S.exact interval_union_is_open (Set.iUnion₂_subset hI) ok n, fun E a hE => ?_⟩
   rw [S.schemeTensor_eq_window_comb hI 𝒥 (fun l j E hE => (e l j E hE).trans (S.link η l (h.par l l.2) (hI l l.2)
     (L l) (j + 1) _ (RowInterpolation.nondegenerate_reduce (Nat.succ_le_of_lt j.2) hE)).symm) hE a]
@@ -94,7 +94,7 @@ private theorem HasFrameApproximation.transfer_along_core_comb (c : Core W) {�
   intro hNonzero hI lam hl
   obtain ⟨ζ, hz, hx, hd⟩ := h hNonzero hI lam hl
   refine ⟨pushforwardFrame c ζ, frame_laws_pushforward c hz, IsAdmissibleZeta.shiftIncrement c hx, fun E a hE => ?_⟩
-  rw [EffectiveMixedShimuraModelForm.schemeTensor, e]
+  rw [GrowthScaleModels.schemeTensor, e]
   exact (c.isometry_pushforward.dist_eq _ _).symm ▸ hd E a hE
 
 open Classical in
@@ -108,7 +108,7 @@ theorem exists_combination_with_frame_approx (W : ResidueClosureModel p) (n : �
   obtain ⟨c⟩ := exists_dense_core (exists_ne_zero_and_ne_one p) W
   obtain ⟨D⟩ := exists_pow_two_decay_bound (W := c.W')
   obtain ⟨S⟩ := scheme_nonempty D hp
-  have par : ∀ l ∈ Λ, PrimeCoordinates.Orthogonal2 p η l := fun l hl' => ⟨hp, h0, h4, (hl l hl').1, (hl l hl').2⟩
+  have par : ∀ l ∈ Λ, PrimeCoordinates.WindowParameterBounds p η l := fun l hl' => ⟨hp, h0, h4, (hl l hl').1, (hl l hl').2⟩
   let L : ∀ l : Λ, OrderedLevels D η l := fun l => (exists_lp_isometry_of_opposite_pairs (par l l.2)).some
   choose T hT using fun l : Λ => exists_lifted_interval_model (par l l.2) (L l) n
   obtain ⟨𝒥, hFamilySpec, unit⟩ := exists_system_recovering_tower par hd T hp ⟨h0, h4⟩

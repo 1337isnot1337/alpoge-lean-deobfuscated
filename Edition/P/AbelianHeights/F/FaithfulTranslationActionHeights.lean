@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that a faithful translation action on a field separates group elements. It then
-combines distance equality and pointwise hypotheses with product height bounds to derive
-the translation comparison statement.
+Use faithfulness to distinguish translations. Extend the automorphisms of
+the compositum and use their linear independence to construct a nonzero
+element satisfying the required transformation law for dual subgroups.
 -/
 
 module
@@ -24,13 +24,13 @@ theorem eq_of_translation_eq {E H : Type} [Field E] [Algebra AlgebraicNumbers3 E
 end TranslationHeightComparison
 
 open TranslationHeightComparison in
-public theorem translation_height_comparison_holds : compositumGaloisStep := by
-  intro hField E H _ _ _ _ Θ Φ _ _ i₁ i₂ μ G G' hDistEq hGroupSpec
+public theorem compositum_galois_step_holds : compositumGaloisStep := by
+  intro hField E H _ _ _ _ Θ Φ _ _ i₁ i₂ μ G G' hDisjointAndEquivariant hGroupSpec
   classical
-  obtain ⟨hDistLeft, hDistRight⟩ := hDistEq
+  obtain ⟨hCompositum, hMuEquiv⟩ := hDisjointAndEquivariant
   have hex : ∀ a b : H, ∃ τ : Φ ≃ₐ[AlgebraicNumbers3] Φ, ((∀ x, τ (i₁ x) = i₁ (Θ.t a x)) ∧ ∀ x, τ (i₂ x) = i₂ (Θ.t b x)) ∧
       ∀ τ' : Φ ≃ₐ[AlgebraicNumbers3] Φ, ((∀ x, τ' (i₁ x) = i₁ (Θ.t a x)) ∧ ∀ x, τ' (i₂ x) = i₂ (Θ.t b x)) → τ' = τ :=
-    fun a b => hField E E Φ i₁ i₂ hDistLeft (Θ.t a) (Θ.t b)
+    fun a b => hField E E Φ i₁ i₂ hCompositum (Θ.t a) (Θ.t b)
   choose τ hτ huniq using hex
   have hcomp : ∀ a b a' b' y, τ a' b' (τ a b y) = τ (a' + a) (b' + b) y := by
     intro a b a' b' y
@@ -45,7 +45,7 @@ public theorem translation_height_comparison_holds : compositumGaloisStep := by
   have hTauShift : ∀ a ∈ G, ∀ b' ∈ G', ∀ b, τ a b (e b') * e b = e (b' + b) := by
     intro a ha b' hb' b
     have h1 : τ a b (μ (Θ.r b')) = μ (Θ.t b (Θ.r b')) := by
-      rw [hDistRight (τ a b) a b (hτ a b).1 (hτ a b).2, show a + b = b + a from add_comm a b, Θ.t_add2,
+      rw [hMuEquiv (τ a b) a b (hτ a b).1 (hτ a b).2, show a + b = b + a from add_comm a b, Θ.t_add2,
         (hGroupSpec.2 b').1 hb' a ha]
     have h2 : τ a b (i₂ (Θ.r b')) = i₂ (Θ.t b (Θ.r b')) := (hτ a b).2 _
     obtain ⟨c, hc⟩ := Θ.mulRel b' b

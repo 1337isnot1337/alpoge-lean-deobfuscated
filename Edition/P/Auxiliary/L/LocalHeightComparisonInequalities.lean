@@ -13,7 +13,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+namespace AuxiliaryTheory.GrowthScaleModels.BoundedRoots
 variable {R : GrowthScale} {S : FinitePlace2 R}
 
 theorem quadratic_comparison_of_linear_bound {n X m hTLeL k : ℝ} (hk : 0 ≤ k) (h : (k + 1) * n ^ 2 - m - (k + 1) * hTLeL * n ≤ X *
@@ -35,7 +35,7 @@ theorem busemannSlope_sub_le_norm_mul_dist {v : S.CATZeroModel} (h : v.BoxEstima
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess} {z : σ → ℕ →
     ℝ} {α γ : σ} {w : σ × Fin R.n → ℝ≥0}
 
-theorem exists_power_series_correction (hn : 0 < R.n) {𝔭 : Place2} (hNonzero : α ≠ γ) (hDataZ : R.JointBoxLaw Z z)
+theorem exists_near_tripleForm_busemannSlope_bound (hn : 0 < R.n) {𝔭 : Place2} (hNonzero : α ≠ γ) (hDataZ : R.JointBoxLaw Z z)
     (hz : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i) (hWithinBounds3 : 𝔭.withinBounds R)
     (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (hL : ∃ levelProfile,
         R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) levelProfile)
@@ -79,4 +79,4 @@ theorem exists_power_series_correction (hn : 0 < R.n) {𝔭 : Place2} (hNonzero 
   linarith [mul_le_mul_of_nonneg_left node c0, mul_le_mul_of_nonneg_left distBound2 (mul_nonneg hd c0),
     mul_le_mul_of_nonneg_left short hd]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+end AuxiliaryTheory.GrowthScaleModels.BoundedRoots

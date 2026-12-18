@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a strict measured system realizing tower limits through a supremum of infima of
-relative measures and characterizes order between limits.
+For antitone P, builds a StrictMeasuredSystem of P-tower limits via ⨆ q, ⨅ q',
+M.rel (A q') (B q ⊔ (P q).pow ι), characterizing lim A ≤ lim B for antitone A, B.
 -/
 
 module
@@ -24,19 +24,19 @@ theorem iInf_eq_of_antitone_eventually_eq {f g : ℕ → ℝ≥0∞} (hf : Antit
     (le_iInf fun n => iInf_le_of_le (max q n) ((h _ (le_max_left q n)).ge.trans (hf (le_max_right q n))))
 
 variable (M) in
-def residueCount (A B : ℕ → M.toSubmoduleModel.Sub ι) : ℝ≥0∞ := ⨆ q, ⨅ q', M.rel (A q') (B q)
+def limLocalRel (A B : ℕ → M.toSubmoduleModel.Sub ι) : ℝ≥0∞ := ⨆ q, ⨅ q', M.rel (A q') (B q)
 
 variable {A B C : ℕ → M.toSubmoduleModel.Sub ι}
 
-theorem limLocalRel_eq_zero_of_cofinal (h : ∀ q, ∃ q', A q' ≤ B q) : residueCount M A B = 0 :=
+theorem limLocalRel_eq_zero_of_cofinal (h : ∀ q, ∃ q', A q' ≤ B q) : limLocalRel M A B = 0 :=
   le_zero_iff.1 (iSup_le fun q => (h q).elim fun q' hq => iInf_le_of_le q' (M.rel_eq_zero_of_le hq).le)
 
 theorem limLocalRel_congr {A' B' : ℕ → M.toSubmoduleModel.Sub κ} (hA : Antitone A) (hA' : Antitone A')
-    (h : ∀ q q', q ≤ q' → M.rel (A q') (B q) = M.rel (A' q') (B' q)) : residueCount M A B = residueCount M A' B' :=
+    (h : ∀ q q', q ≤ q' → M.rel (A q') (B q) = M.rel (A' q') (B' q)) : limLocalRel M A B = limLocalRel M A' B' :=
   iSup_congr fun q => iInf_eq_of_antitone_eventually_eq (fun _ _ h => M.rel_mono_left (hA h) _)
     (fun _ _ h => M.rel_mono_left (hA' h) _) q (h q)
 
-theorem limLocalRel_triangle2 (A B C : ℕ → M.toSubmoduleModel.Sub ι) : residueCount M A C ≤ residueCount M A B + residueCount M B C := by
+theorem limLocalRel_triangle2 (A B C : ℕ → M.toSubmoduleModel.Sub ι) : limLocalRel M A C ≤ limLocalRel M A B + limLocalRel M B C := by
   refine iSup_le fun q => ?_
   refine le_trans ?_ (add_le_add le_rfl (le_iSup (fun q => ⨅ q', M.rel (B q') (C q)) q))
   rw [ENNReal.add_iInf]
@@ -45,8 +45,8 @@ theorem limLocalRel_triangle2 (A B C : ℕ → M.toSubmoduleModel.Sub ι) : resi
   rw [ENNReal.iInf_add]
   exact le_iInf fun q'' => iInf_le_of_le q'' (M.rel_triangle _ _ _)
 
-theorem residue_count_add (hA : Antitone A) (hB : Antitone B) (hC : Antitone C) (hCB : ∀ q, C q ≤ B q)
-    (hBA : ∀ q, B q ≤ A q) : residueCount M A C = residueCount M A B + residueCount M B C := by
+theorem limLocalRel_add (hA : Antitone A) (hB : Antitone B) (hC : Antitone C) (hCB : ∀ q, C q ≤ B q)
+    (hBA : ∀ q, B q ≤ A q) : limLocalRel M A C = limLocalRel M A B + limLocalRel M B C := by
   refine le_antisymm (limLocalRel_triangle2 A B C) ?_
   refine (ENNReal.iSup_add_iSup_of_monotone (f := fun q => ⨅ q', M.rel (A q') (B q))
     (g := fun q => ⨅ q', M.rel (B q') (C q)) (fun _ _ h => iInf_mono fun _ => M.rel_anti_right _ (hB h))
@@ -56,28 +56,28 @@ theorem residue_count_add (hA : Antitone A) (hB : Antitone B) (hC : Antitone C) 
   refine (add_le_add (iInf_le _ (max q n)) (iInf_le _ (max q n))).trans
     (le_trans ?_ (M.rel_mono_left (hA (le_max_right q n)) _))
   rw [← M.rel_sup_left (A _) (C q),
-    M.rel_add (le_inf le_sup_right (hCB q) : C q ≤ (A (max q n) ⊔ C q) ⊓ B q) inf_le_left, M.rel_refl]
+    M.rel_add (le_inf le_sup_right (hCB q) : C q ≤ (A (max q n) ⊔ C q) ⊓ B q) inf_le_left, M.rel_inf_right]
   exact add_le_add (M.rel_mono_left le_sup_left _)
     (M.rel_mono_left (le_inf ((hBA _).trans le_sup_left) (hB hq)) _)
 
 variable {P : ℕ → M.toSubmoduleModel.Sub Unit} (hP : Antitone P)
 
-theorem isMeasuredSystem_limLocalRel : IsMeasuredSystem (rankStructure hP) fun S T => residueCount M (tow hP S) (tow hP T) where
+theorem isMeasuredSystem_limLocalRel : IsMeasuredSystem (towerModel hP) fun S T => limLocalRel M (tow hP S) (tow hP T) where
   rel_eq_zero_of_le h := limLocalRel_eq_zero_of_cofinal fun q => ⟨q, tow_mono hP h q⟩
-  rel_refl S T := limLocalRel_congr (tow_isTower hP S).anti (tow_isTower hP S).anti fun q q' h => by
+  rel_inf_right S T := limLocalRel_congr (tow_isTower hP S).anti (tow_isTower hP S).anti fun q q' h => by
     rw [tow_inf]
     exact M.rel_eq_of_inf_eq (by rw [← inf_assoc, inf_eq_left.2 ((tow_isTower hP S).anti h)])
-  rel_add {_ _ S T U} h h' := residue_count_add (tow_isTower hP S).anti (tow_isTower hP T).anti (tow_isTower hP U).anti
+  rel_add {_ _ S T U} h h' := limLocalRel_add (tow_isTower hP S).anti (tow_isTower hP T).anti (tow_isTower hP U).anti
     (tow_mono hP h) (tow_mono hP h')
   rel_map t S T := limLocalRel_congr (tow_isTower hP _).anti (tow_isTower hP S).anti fun q q' h => by
     rw [tow_map_sup, tow_comap, sup_comm, M.rel_sup_eq_right_of_le ((tow_isTower hP T).anti h), M.rel_map_eq_rel_comap]
 
 variable (M P) in
-structure DegreeCompatible where
+structure TowerLimit where
   N : StrictMeasuredSystem.{u} R
   lim : ∀ {ι : Type} [Fintype ι], (ℕ → M.toSubmoduleModel.Sub ι) → N.toSubmoduleModel.Sub ι
   rel : ∀ {ι} [Fintype ι] {A B : ℕ → M.toSubmoduleModel.Sub ι}, Antitone A → Antitone B →
-    N.rel (lim A) (lim B) = residueCount M A fun q => B q ⊔ (P q).pow ι
+    N.rel (lim A) (lim B) = limLocalRel M A fun q => B q ⊔ (P q).pow ι
   bot : ∀ ι [Fintype ι], lim (fun _ => (⊥ : M.toSubmoduleModel.Sub ι)) = ⊥
   sup : ∀ {ι} [Fintype ι] {A B : ℕ → M.toSubmoduleModel.Sub ι}, Antitone A → Antitone B →
     lim (fun q => A q ⊔ B q) = lim A ⊔ lim B
@@ -89,13 +89,13 @@ structure DegreeCompatible where
     lim (fun q => (B q).comap2 t) = (lim B).comap2 t
 
 open Classical in
-def mk' (A : ℕ → M.toSubmoduleModel.Sub ι) : (rankStructure hP).Sub ι := if h : Antitone A then mk hP A h else ⊥
+def mk' (A : ℕ → M.toSubmoduleModel.Sub ι) : (towerModel hP).Sub ι := if h : Antitone A then mk hP A h else ⊥
 
 theorem coe_mk_of_antitone (hA : Antitone A) : (mk' hP A).1 = towerImage P A := by rw [mk', dite_eq_left hA]; rfl
 
 include hP in
-theorem exists_measurable_rep : Nonempty (DegreeCompatible M P) := by
-  obtain ⟨N, φ, hφ⟩ := (MeasuredSystem.of_dist_le2 _ _ (isMeasuredSystem_limLocalRel hP)).exists_strict_preserving_rel
+theorem exists_towerLimit : Nonempty (TowerLimit M P) := by
+  obtain ⟨N, φ, hφ⟩ := (MeasuredSystem.ofIsMeasuredSystem _ _ (isMeasuredSystem_limLocalRel hP)).exists_strict_preserving_rel
   refine ⟨{ N := N, lim := fun A => φ.app _ (mk' hP A), rel := ?_, bot := ?_, sup := ?_, map := ?_, inf := ?_,
             comap := ?_ }⟩
   · intro ι _ A B hA hB
@@ -123,10 +123,10 @@ theorem exists_measurable_rep : Nonempty (DegreeCompatible M P) := by
     refine congrArg _ (Subtype.ext ?_)
     rw [val_comap, coe_mk_of_antitone hP hB.anti, coe_mk_of_antitone hP (hB.comap2 t).anti, towerImage_comap t hB]
 
-namespace DegreeCompatible
-variable (r : DegreeCompatible M P)
+namespace TowerLimit
+variable (r : TowerLimit M P)
 
-theorem normalized_volume_limit_le (hA : Antitone A) (hB : Antitone B)
+theorem lim_le_of_tendsto_rel_zero (hA : Antitone A) (hB : Antitone B)
     (h : ∀ q, Tendsto (fun q' => M.rel (A q') (B q ⊔ (P q).pow ι)) atTop (𝓝 0)) : r.lim A ≤ r.lim B := by
   refine r.N.strict ?_
   rw [r.rel hA hB]
@@ -157,6 +157,6 @@ include hP in
 theorem sup_pow_eq_self (hA : Antitone A) : r.lim (fun q => A q ⊔ (P q).pow ι) = r.lim A :=
   le_antisymm (r.lim_le_of_cofinal_mod_pow (isTower_sup_pow hP hA).anti hA fun q => ⟨q, le_rfl⟩)
     (r.mono hA (isTower_sup_pow hP hA).anti fun _ => le_sup_left)
-end DegreeCompatible
+end TowerLimit
 
 end AuxiliaryTheory.TowerCompletion

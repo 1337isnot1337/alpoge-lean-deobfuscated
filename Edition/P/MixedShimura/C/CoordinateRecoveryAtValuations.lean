@@ -7,7 +7,7 @@ exponents at suitable primes.
 import P.MixedShimura.H.HeightWeightsAndSpecialTranslates
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -43,9 +43,9 @@ theorem exists_coordinate_recovery (M0 : 0 < M) {T : CoordinateFamily (g + r)} {
   obtain ⟨c₁, hc1Mem, hIsFormula⟩ := hU.2 b₀
   have d0 : 0 < O.valuation (MixedShimura2.co M T (none, c₀)) := (zero_lt_iff.2 ((map_ne_zero _).2 (off c₁ hc1Mem))).trans_le (hMax2 c₁)
   have v : ∀ x, O.valuation (y (x, none, c₀) : ℂ) = O.valuation (MixedShimura2.co M T x) / O.valuation (MixedShimura2.co M T (none, c₀)) :=
-    fun x => by rw [hy.2.2, mem_roots_map_of_eval_eq_zero, map_div₀]
+    fun x => by rw [hy.2.2, coordinateRatio, map_div₀]
   have hInvEntry : ∀ x, y ((none, c₀), x) = (y (x, none, c₀))⁻¹ := fun x => Subtype.ext (by
-    rw [IntermediateField.coe_inv, hy.2.2, hy.2.2, mem_roots_map_of_eval_eq_zero, mem_roots_map_of_eval_eq_zero, inv_div])
+    rw [IntermediateField.coe_inv, hy.2.2, hy.2.2, coordinateRatio, coordinateRatio, inv_div])
   have z0 : y ((none, c₁), none, c₀) ≠ 0 := fun e => by
     have := v (none, c₁)
     rw [e, ZeroMemClass.coe_zero, map_zero] at this
@@ -154,7 +154,7 @@ theorem refinement_statement_of_inputs (hBase49 : GeometricAndArithmeticHypothes
     obtain ⟨z, hz⟩ : ∃ z, y ((none, c₁), none, c₀) = z := ⟨_, rfl⟩
     simp only [hz] at z0
     have intToComplex : (z : ℂ) ≠ 0 := fun e => z0 (Subtype.ext e)
-    have d : MixedShimura2.co M T (none, c₀) ≠ 0 := fun e => intToComplex (by rw [← hz, hy.2.2, mem_roots_map_of_eval_eq_zero, e, div_zero])
+    have d : MixedShimura2.co M T (none, c₀) ≠ 0 := fun e => intToComplex (by rw [← hz, hy.2.2, coordinateRatio, e, div_zero])
     have hS : (log z * N₀ / (Real.pi * Complex.I)) • (1 : CoordinateFamily r) ∈ baseChangeSubmodule ℂ (symmetricSpan r) := Submodule.smul_mem _ _
       (Submodule.subset_span ⟨1, Submodule.subset_span isSymm_one, Matrix.map_one _ Rat.cast_zero Rat.cast_one⟩)
     have sh := co_add_grid_corner l b1 M span_closed_under_operations hy.1 hS
@@ -172,8 +172,8 @@ theorem refinement_statement_of_inputs (hBase49 : GeometricAndArithmeticHypothes
       congr 2; push_cast; field_simp
     have d₁ : MixedShimura2.co M T₁ (none, c₀) = MixedShimura2.co M T (none, c₀) := by rw [sh, n0]; simp
     have p₁ : specializationData4 M T₁ k fun i => y i * z ^ (N₀ * normSq8 i.1.1) / z ^ (N₀ * normSq8 i.2.1) := ⟨w₁.1, hy.2.1, fun i => by
-      rw [mem_roots_map_of_eval_eq_zero, sh, sh, ← div_mul_div_comm, ← mul_div_assoc]
-      simp [hy.2.2, mem_roots_map_of_eval_eq_zero]⟩
+      rw [coordinateRatio, sh, sh, ← div_mul_div_comm, ← mul_div_assoc]
+      simp [hy.2.2, coordinateRatio]⟩
     obtain ⟨u, hu⟩ : ∃ u : PreservesUpper g r M → k, ∀ x, y (x, none, c₀) * z ^ (N₀ * normSq8 x.1) = u x := ⟨_, fun _ => rfl⟩
     have hUEqZ : u (none, c₁) = z := by rw [← hu, hz, n0]; simp
     have u0 : ∀ x, u x = 0 ↔ y (x, none, c₀) = 0 := fun x => by rw [← hu, mul_eq_zero, or_iff_left (pow_ne_zero _ z0)]
@@ -181,7 +181,7 @@ theorem refinement_statement_of_inputs (hBase49 : GeometricAndArithmeticHypothes
       ((hy.2.2 (x, none, c₀)).symm.trans (by rw [(u0 x).1 e]; rfl))
     have hUEq : ∀ x, (u x : ℂ) = F.embed2 (MixedShimura2.co M) (none, c₀) T₁ x := fun x => by
       rw [F.embed2, d₁, sh, mul_div_right_comm, ← hu]
-      simp [hy.2.2, mem_roots_map_of_eval_eq_zero]
+      simp [hy.2.2, coordinateRatio]
     have bu : ∀ x, DegreeAndLogHeightBound H (u x) (1 + N₀ * r) := fun x => hu x ▸ ((hb _).mul ((hz ▸ hb _ : DegreeAndLogHeightBound H z 1).pow _)).mono
       (by rw [mul_one]; exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (n1 _).2.1) 1)
     have hHeightBound : ∀ x, DegreeAndLogHeightBound H (u x) W := fun x => (bu x).mono (hW ▸ Nat.le_mul_of_pos_left _ (by omega))
@@ -259,4 +259,4 @@ theorem refinement_statement_of_inputs (hBase49 : GeometricAndArithmeticHypothes
     have : ht y / (2 * a : ℕ) ≤ ht y / A / 2 := by
       rw [div_div]; exact div_le_div_of_nonneg_left hYSpec (by positivity) (by push_cast; linarith)
     linarith
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

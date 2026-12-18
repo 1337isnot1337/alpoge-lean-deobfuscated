@@ -22,7 +22,7 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisDat
 abbrev pointLocalRing : Subalgebra P.L Y.E := localRing2 Y (evalIdeal Y p) (evalIdeal_isMaximal Y p).isPrime
 
 theorem constant_coeff_ne_zero_of_not_mem {s : coordinateSubalgebra Y} (hs : s ∉ evalIdeal Y p) :
-    PowerSeries.constantCoeff (ev_add_taylor Y p s) ≠ 0 := by
+    PowerSeries.constantCoeff (taylorEvaluationHom Y p s) ≠ 0 := by
   rw [constantCoeff_taylor_eq_value]
   exact fun h => hs ((mem_evalIdeal_iff Y).2 h)
 
@@ -33,25 +33,25 @@ theorem denominator_not_mem_point_ideal (f : pointLocalRing Y p) : localDenomina
 theorem denominator_mul_mem_coordinate_ring (f : pointLocalRing Y p) : (localDenominator Y p f : Y.E) * f ∈ coordinateSubalgebra Y := (Classical.choose_spec f.2).2
 
 def localTaylor (f : pointLocalRing Y p) : PowerSeries P.L :=
-  ev_add_taylor Y p ⟨_, denominator_mul_mem_coordinate_ring Y p f⟩ * (ev_add_taylor Y p (localDenominator Y p f))⁻¹
+  taylorEvaluationHom Y p ⟨_, denominator_mul_mem_coordinate_ring Y p f⟩ * (taylorEvaluationHom Y p (localDenominator Y p f))⁻¹
 
 theorem local_taylor_mul_denominator (f : pointLocalRing Y p) {s : coordinateSubalgebra Y}
-    (hOneMul2 : (s : Y.E) * f ∈ coordinateSubalgebra Y) : localTaylor Y p f * ev_add_taylor Y p s = ev_add_taylor Y p ⟨_, hOneMul2⟩ := by
+    (hOneMul2 : (s : Y.E) * f ∈ coordinateSubalgebra Y) : localTaylor Y p f * taylorEvaluationHom Y p s = taylorEvaluationHom Y p ⟨_, hOneMul2⟩ := by
   set d := localDenominator Y p f
   have hd := constant_coeff_ne_zero_of_not_mem Y p (denominator_not_mem_point_ideal Y p f)
   have e : (⟨_, denominator_mul_mem_coordinate_ring Y p f⟩ : coordinateSubalgebra Y) * s = ⟨_, hOneMul2⟩ * d := Subtype.ext (by push_cast; ring)
-  have e' := congrArg (ev_add_taylor Y p) e
+  have e' := congrArg (taylorEvaluationHom Y p) e
   rw [map_mul, map_mul] at e'
-  calc localTaylor Y p f * ev_add_taylor Y p s
-      = ev_add_taylor Y p ⟨_, denominator_mul_mem_coordinate_ring Y p f⟩ * ev_add_taylor Y p s * (ev_add_taylor Y p d)⁻¹ := by rw [localTaylor]; ring
-    _ = ev_add_taylor Y p ⟨_, hOneMul2⟩ * (ev_add_taylor Y p d * (ev_add_taylor Y p d)⁻¹) := by rw [e']; ring
-    _ = ev_add_taylor Y p ⟨_, hOneMul2⟩ := by rw [PowerSeries.mul_inv_cancel _ hd, mul_one]
+  calc localTaylor Y p f * taylorEvaluationHom Y p s
+      = taylorEvaluationHom Y p ⟨_, denominator_mul_mem_coordinate_ring Y p f⟩ * taylorEvaluationHom Y p s * (taylorEvaluationHom Y p d)⁻¹ := by rw [localTaylor]; ring
+    _ = taylorEvaluationHom Y p ⟨_, hOneMul2⟩ * (taylorEvaluationHom Y p d * (taylorEvaluationHom Y p d)⁻¹) := by rw [e']; ring
+    _ = taylorEvaluationHom Y p ⟨_, hOneMul2⟩ := by rw [PowerSeries.mul_inv_cancel _ hd, mul_one]
 
 theorem local_taylor_eq_of_mul_eq (f : pointLocalRing Y p) {s : coordinateSubalgebra Y} (hs : s ∉ evalIdeal Y p)
-    (hOneMul2 : (s : Y.E) * f ∈ coordinateSubalgebra Y) (z : PowerSeries P.L) (hz : z * ev_add_taylor Y p s = ev_add_taylor Y p ⟨_, hOneMul2⟩) :
+    (hOneMul2 : (s : Y.E) * f ∈ coordinateSubalgebra Y) (z : PowerSeries P.L) (hz : z * taylorEvaluationHom Y p s = taylorEvaluationHom Y p ⟨_, hOneMul2⟩) :
     localTaylor Y p f = z := by
   have hs' := constant_coeff_ne_zero_of_not_mem Y p hs
-  calc localTaylor Y p f = localTaylor Y p f * ev_add_taylor Y p s * (ev_add_taylor Y p s)⁻¹ := by
+  calc localTaylor Y p f = localTaylor Y p f * taylorEvaluationHom Y p s * (taylorEvaluationHom Y p s)⁻¹ := by
         rw [mul_assoc, PowerSeries.mul_inv_cancel _ hs', mul_one]
     _ = z := by rw [local_taylor_mul_denominator Y p f hOneMul2, ← hz, mul_assoc, PowerSeries.mul_inv_cancel _ hs', mul_one]
 
@@ -62,7 +62,7 @@ theorem local_taylor_algebra_map (c : P.L) : localTaylor Y p (algebraMap P.L (po
   have hOneMul2 : ((1 : coordinateSubalgebra Y) : Y.E) * (algebraMap P.L (pointLocalRing Y p) c : Y.E) ∈ coordinateSubalgebra Y := by
     rw [OneMemClass.coe_one, one_mul]; exact (coordinateSubalgebra Y).algebraMap_mem c
   refine local_taylor_eq_of_mul_eq Y p _ (one_not_mem_point_ideal Y p) hOneMul2 _ ?_
-  rw [map_one, mul_one, ← AlgHom.commutes (ev_add_taylor Y p) c]
+  rw [map_one, mul_one, ← AlgHom.commutes (taylorEvaluationHom Y p) c]
   congr 1
   refine Subtype.ext ?_
   change _ = ((1 : coordinateSubalgebra Y) : Y.E) * ((algebraMap P.L (pointLocalRing Y p) c : pointLocalRing Y p) : Y.E)
@@ -80,8 +80,8 @@ def localTaylorAlgHom : pointLocalRing Y p →ₐ[P.L] PowerSeries P.L where
         ((localDenominator Y p f : Y.E) * f) * ((localDenominator Y p g : Y.E) * g) := by push_cast; ring
     refine local_taylor_eq_of_mul_eq Y p (f * g) (denominator_mul_not_mem_point_ideal Y p f g) (hm ▸ mul_mem (denominator_mul_mem_coordinate_ring Y p f)
       (denominator_mul_mem_coordinate_ring Y p g)) _ ?_
-    rw [map_mul, show localTaylor Y p f * localTaylor Y p g * (ev_add_taylor Y p (localDenominator Y p f) * ev_add_taylor Y p (localDenominator Y p g)) =
-      (localTaylor Y p f * ev_add_taylor Y p (localDenominator Y p f)) * (localTaylor Y p g * ev_add_taylor Y p (localDenominator Y p g)) by ring,
+    rw [map_mul, show localTaylor Y p f * localTaylor Y p g * (taylorEvaluationHom Y p (localDenominator Y p f) * taylorEvaluationHom Y p (localDenominator Y p g)) =
+      (localTaylor Y p f * taylorEvaluationHom Y p (localDenominator Y p f)) * (localTaylor Y p g * taylorEvaluationHom Y p (localDenominator Y p g)) by ring,
       local_taylor_mul_denominator Y p f (denominator_mul_mem_coordinate_ring Y p f),
       local_taylor_mul_denominator Y p g (denominator_mul_mem_coordinate_ring Y p g), ← map_mul]
     congr 1
@@ -95,10 +95,10 @@ def localTaylorAlgHom : pointLocalRing Y p →ₐ[P.L] PowerSeries P.L where
         ∈ coordinateSubalgebra Y :=
       add_mem (mul_mem (localDenominator Y p g).2 (denominator_mul_mem_coordinate_ring Y p f)) (mul_mem (localDenominator Y p f).2 (denominator_mul_mem_coordinate_ring Y p g))
     refine local_taylor_eq_of_mul_eq Y p (f + g) (denominator_mul_not_mem_point_ideal Y p f g) (hm ▸ hmem) _ ?_
-    rw [map_mul, add_mul, show localTaylor Y p f * (ev_add_taylor Y p (localDenominator Y p f) * ev_add_taylor Y p (localDenominator Y p g)) =
-      (localTaylor Y p f * ev_add_taylor Y p (localDenominator Y p f)) * ev_add_taylor Y p (localDenominator Y p g) by ring,
-      show localTaylor Y p g * (ev_add_taylor Y p (localDenominator Y p f) * ev_add_taylor Y p (localDenominator Y p g)) =
-      (localTaylor Y p g * ev_add_taylor Y p (localDenominator Y p g)) * ev_add_taylor Y p (localDenominator Y p f) by ring,
+    rw [map_mul, add_mul, show localTaylor Y p f * (taylorEvaluationHom Y p (localDenominator Y p f) * taylorEvaluationHom Y p (localDenominator Y p g)) =
+      (localTaylor Y p f * taylorEvaluationHom Y p (localDenominator Y p f)) * taylorEvaluationHom Y p (localDenominator Y p g) by ring,
+      show localTaylor Y p g * (taylorEvaluationHom Y p (localDenominator Y p f) * taylorEvaluationHom Y p (localDenominator Y p g)) =
+      (localTaylor Y p g * taylorEvaluationHom Y p (localDenominator Y p g)) * taylorEvaluationHom Y p (localDenominator Y p f) by ring,
       local_taylor_mul_denominator Y p f (denominator_mul_mem_coordinate_ring Y p f),
       local_taylor_mul_denominator Y p g (denominator_mul_mem_coordinate_ring Y p g), ← map_mul, ← map_mul, ← map_add]
     congr 1
@@ -106,7 +106,7 @@ def localTaylorAlgHom : pointLocalRing Y p →ₐ[P.L] PowerSeries P.L where
   commutes' c := local_taylor_algebra_map Y p c
 
 theorem local_taylor_of_mem_coordinate_ring {f : Y.E} (hf : f ∈ coordinateSubalgebra Y) :
-    localTaylor Y p ⟨f, mem_local_ring_of_mem Y _ hf⟩ = ev_add_taylor Y p ⟨f, hf⟩ := by
+    localTaylor Y p ⟨f, mem_local_ring_of_mem Y _ hf⟩ = taylorEvaluationHom Y p ⟨f, hf⟩ := by
   have hOneMul2 : ((1 : coordinateSubalgebra Y) : Y.E) * f ∈ coordinateSubalgebra Y := by rw [OneMemClass.coe_one, one_mul]; exact hf
   refine local_taylor_eq_of_mul_eq Y p _ (one_not_mem_point_ideal Y p) hOneMul2 _ ?_
   rw [map_one, mul_one]
@@ -117,13 +117,13 @@ theorem local_taylor_parameter_eq_X : localTaylor Y p ⟨_, mem_local_ring_of_me
   rw [local_taylor_of_mem_coordinate_ring Y p (paramValue_mem_coord_subalgebra Y p)]
   have e : (⟨Y.chartDisplacement p, paramValue_mem_coord_subalgebra Y p⟩ : coordinateSubalgebra Y) = ⟨_, aeval_mem Y (X - C (P.x p 𝓑.t))⟩ :=
     Subtype.ext (param_value_eq_aeval Y p)
-  rw [e, IntegralBasisEvaluation.ev_add_taylor, evalPolynomialOverMv_poly, TaylorSeriesHom.taylorRingHom_of_deriv_eq_one 𝓑.D (P.x p) 𝓑.hTrans4]
+  rw [e, IntegralBasisEvaluation.taylorEvaluationHom, evalPolynomialOverMv_poly, TaylorSeriesHom.taylorRingHom_of_deriv_eq_one 𝓑.D (P.x p) 𝓑.hTrans4]
   simp
 
 theorem coeff_local_taylor_basis (l : Fin (𝓑.m + 1)) (n : ℕ) :
     PowerSeries.coeff n (localTaylor Y p ⟨_, mem_local_ring_of_mem Y _ (basis_mem_coordinateSubalgebra Y l)⟩) =
       ((n.factorial : ℚ)⁻¹) • P.x p (𝓑.D^[n] (𝓑.ω l)) := by
-  rw [local_taylor_of_mem_coordinate_ring Y p (basis_mem_coordinateSubalgebra Y l), IntegralBasisEvaluation.ev_add_taylor, evalPolynomialOverMv_basis, TaylorSeriesHom.taylorRingHom_apply2, TaylorSeriesHom.coeff_taylor_series]
+  rw [local_taylor_of_mem_coordinate_ring Y p (basis_mem_coordinateSubalgebra Y l), IntegralBasisEvaluation.taylorEvaluationHom, evalPolynomialOverMv_basis, TaylorSeriesHom.taylorRingHom_apply2, TaylorSeriesHom.coeff_taylor_series]
 
 theorem kernel_numerator_not_mem_point_ideal : (⟨_, localUnit_mem_coord_subalgebra Y p⟩ : coordinateSubalgebra Y) ∉ evalIdeal Y p := by
   rw [mem_evalIdeal_iff, eval_localUnit_eq_one]; exact one_ne_zero

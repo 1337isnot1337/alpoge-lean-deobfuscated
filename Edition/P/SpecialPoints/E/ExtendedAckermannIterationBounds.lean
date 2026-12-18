@@ -32,27 +32,27 @@ theorem self_iterated_base_le_five_ack_9000 (h : 6 ≤ m) (b : i ≤ 9000) : Le 
   generalize hxPolar^[i] (B m) R = y at t
   rw [iterated_scale_eq_pow_iterate, B, ← Function.iterate_mul, ← Function.iterate_mul, ← mul_assoc]
   exact (ack_iterate_le_next_level ..).trans (ack_monotone_arg _ (exists_lattice_matrix_factorization (by omega) w (k (by decide : 0 ≤ 3) R) u t))
-theorem Frame2.of_self_iterate_9000 (M : IsMonotoneSubadditive X) (k : ℕ) (h : GroundRelation (B m) → X (hxPolar^[k] (PureShimuraBounds2.integerLogHeight (hxPolar^[i] (B m))))) (a : 6 ≤ m := by decide) (b : i ≤ 9000 := by decide) :
-    Frame2 (m + 1) k X := fun _ _ l => M _ _ (iterated_scale_mono (ground_self_iterate (ground_iterated_scale (ground_base_scale a) i)) ((self_iterated_base_le_five_ack_9000 a b).B.trans l) k) (h (ground_base_scale a))
-theorem hFin (a : 6 ≤ m) (b : i ≤ 9000) (R : ℕ) (h : ContainsSpecialLinear2 R) : hxPolar^[i] (B m) R ≤ ack (m + 2) R := by
+theorem AtIteratedScale.of_self_iterate_9000 (M : MonotoneInScale X) (k : ℕ) (h : MonotoneWithAckermannLowerBound (B m) → X (hxPolar^[k] (PureShimuraBounds2.integerLogHeight (hxPolar^[i] (B m))))) (a : 6 ≤ m := by decide) (b : i ≤ 9000 := by decide) :
+    AtIteratedScale (m + 1) k X := fun _ _ l => M _ _ (iterated_scale_mono (ground_self_iterate (ground_iterated_scale (ground_base_scale a) i)) ((self_iterated_base_le_five_ack_9000 a b).B.trans l) k) (h (ground_base_scale a))
+theorem hFin (a : 6 ≤ m) (b : i ≤ 9000) (R : ℕ) (h : ScaleAtLeast65536 R) : hxPolar^[i] (B m) R ≤ ack (m + 2) R := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' (le_trans (by decide : 3 ≤ 65536) h)
   refine (iterated_base_le_three_ack_9000 a b _).trans ?_
   rw [ack_succ_succ (m + 1) (r + 2), ack_succ_succ (m + 1) (r + 1), ack_succ_succ (m + 1) r]
   exact ack_monotone_arg _ (ack_monotone_arg _ (ack_monotone_arg _ (le_trans (by omega) (add_lt_ack (m + 1 + 1) r).le)))
-theorem Frame2.of_composed_self_iterate (M : IsMonotoneSubadditive X) (k j : ℕ) (T : Sc → Sc) (e : ∀ G, T G = hxPolar^[k] (PureShimuraBounds2.integerLogHeight (hxPolar^[j] G)))
-    (h : ∀ F, GroundRelation F → B m ≤ F → X (T (hxPolar^[i] F))) (a : 6 ≤ m := by decide) (b : j + i ≤ 9000 := by decide) : Frame2 (m + 1) k X :=
+theorem AtIteratedScale.of_composed_self_iterate (M : MonotoneInScale X) (k j : ℕ) (T : Sc → Sc) (e : ∀ G, T G = hxPolar^[k] (PureShimuraBounds2.integerLogHeight (hxPolar^[j] G)))
+    (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (T (hxPolar^[i] F))) (a : 6 ≤ m := by decide) (b : j + i ≤ 9000 := by decide) : AtIteratedScale (m + 1) k X :=
   .of_self_iterate_9000 M k (fun g => by rw [Function.iterate_add_apply, ← e]; exact h _ g le_rfl) a b
-theorem Frame2.of_dominating_self_iterate (h : ∀ F G, GroundRelation F → B m ≤ F → (∀ R, PureShimuraBounds2.integerLogHeight (hxPolar (hxPolar^[i] F)) R ≤ G R) → X G) (a : 6 ≤ m := by decide)
-    (b : i + 1 ≤ 9000 := by decide) : Frame2 (m + 1) 0 X := fun G _ l =>
+theorem AtIteratedScale.of_dominating_self_iterate (h : ∀ F G, MonotoneWithAckermannLowerBound F → B m ≤ F → (∀ R, PureShimuraBounds2.integerLogHeight (hxPolar (hxPolar^[i] F)) R ≤ G R) → X G) (a : 6 ≤ m := by decide)
+    (b : i + 1 ≤ 9000 := by decide) : AtIteratedScale (m + 1) 0 X := fun G _ l =>
   h _ G (ground_base_scale a) le_rfl (by have := (self_iterated_base_le_five_ack_9000 a b).B.trans l; rwa [Function.iterate_succ_apply'] at this)
-theorem scheme_bound_of_iterated_base (h : Frame2 m i existsAdmissibleThetaChoice) (a : 6 ≤ m ∧ m ≤ 11 := by decide) (b : i ≤ 9000 := by decide) : existsAdmissibleThetaChoice hFirstFamily :=
+theorem scheme_bound_of_iterated_base (h : AtIteratedScale m i existsAdmissibleThetaChoice) (a : 6 ≤ m ∧ m ≤ 11 := by decide) (b : i ≤ 9000 := by decide) : existsAdmissibleThetaChoice hFirstFamily :=
   (h _ (ground_base_scale a.1) le_rfl).imp fun _ n => explicit_inequalities_mono n fun R r => (hFin a.1 b R r).trans (ack_mono_left R (by omega))
-theorem iterated_base_le_ack_eighteen (e : F = B m) (i : ℕ) (a : 6 ≤ m ∧ m ≤ 16 := by decide) (b : i ≤ 9000 := by decide) (R : ℕ) (r : ContainsSpecialLinear2 R) :
+theorem iterated_base_le_ack_eighteen (e : F = B m) (i : ℕ) (a : 6 ≤ m ∧ m ≤ 16 := by decide) (b : i ≤ 9000 := by decide) (R : ℕ) (r : ScaleAtLeast65536 R) :
     hxPolar^[i] F R ≤ ack 18 R := e ▸ (hFin a.1 b R r).trans (ack_mono_left R (by omega))
 theorem second_cubic_bound_le_block_size (G : Sc) : hxPolar^[5] G = hxPolar (hxPolar (hxPolar (hxPolar (hxPolar G)))) := by rw [Function.iterate_succ_apply', scaled_second_constant_le_aux]
 theorem second_block_size_dvd_two_pow_l_two (G : Sc) : hxPolar^[6] G = hxPolar (hxPolar (hxPolar (hxPolar (hxPolar (hxPolar G))))) := by rw [Function.iterate_succ_apply', second_cubic_bound_le_block_size]
 def DominatesAckIterates (k : ℕ) (F : Sc) : Prop := ∀ R, A k R ≤ F R
-theorem ground_dominates_ack_iterates {k : ℕ} (g : GroundRelation F) (h : k ≤ 9 := by decide) : DominatesAckIterates k F := fun R => (Setup6.ack_iterate_mono_index h).trans (g.le R)
-theorem iterate99_dominates_ack_iterates {k : ℕ} (g : GroundRelation F) (h : k ≤ 882 := by decide) : DominatesAckIterates k (hxPolar F) := fun R =>
+theorem ground_dominates_ack_iterates {k : ℕ} (g : MonotoneWithAckermannLowerBound F) (h : k ≤ 9 := by decide) : DominatesAckIterates k F := fun R => (Setup6.ack_iterate_mono_index h).trans (g.le R)
+theorem iterate99_dominates_ack_iterates {k : ℕ} (g : MonotoneWithAckermannLowerBound F) (h : k ≤ 882 := by decide) : DominatesAckIterates k (hxPolar F) := fun R =>
   (((ack_monotone_arg 6).iterate k) (le_ground_apply g R)).trans (ack_iterates_apply_le_iterate99 g h)
 end PureShimuraBounds2.J

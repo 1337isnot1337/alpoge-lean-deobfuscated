@@ -101,7 +101,7 @@ private theorem exists_moment_cutoff {σ δ : ℝ} (hσ : 1 ≤ σ) (hδ : 0 < �
     linarith
 
 
-theorem exists_rat_near_adapted (w : Setup2 L) {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) {σ δ : ℝ} (hσ : 1 ≤ σ)
+theorem exists_rat_near_adapted (w : Setup2 L) {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) {σ δ : ℝ} (hσ : 1 ≤ σ)
     (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hn : norm2 (w.W.F x) ≤ σ) :
     ∃ y, w.IsRat y (20 * σ * (1 + Real.log (σ / δ))) (w.supportedSet * (σ + 1)) ∧ dist y (w.W.F x) ≤ δ ∧
       ∀ P ∈ w.SubFamily, dist (w.reduce2 P y) ((w.A.res P).F x) ≤ δ := by

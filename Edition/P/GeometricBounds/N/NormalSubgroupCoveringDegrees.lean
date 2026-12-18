@@ -164,7 +164,7 @@ theorem ordered_level_covering_properties : TowerCoverProperties := by
   · obtain ⟨g, hg⟩ := (hCovering j).apply_eq_iff_mem_orbit.mp hMkEq
     exact ⟨g, hg, fun g' hg' => IsCancelSMul.right_cancel g' g z (hg'.trans hg.symm)⟩
   · have hs := intermediate_covering_and_degree hcont (A.anti h) (hCovering i)
-      (hCovering j).isOpenQuotientMap.isOpenMap (A.exists_power_series_correction h) fun _ => rfl
+      (hCovering j).isOpenQuotientMap.isOpenMap (A.transitionMap h) fun _ => rfl
     exact ⟨funext fun x => Quotient.inductionOn x fun _ => rfl, hs.1,
       fun n V => ⟨hs.1.isCoveringMapOn.mono (subset_univ _), fun x _ => hs.2 x⟩⟩
 

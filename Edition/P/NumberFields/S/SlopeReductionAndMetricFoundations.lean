@@ -189,7 +189,7 @@ section
 
 open scoped NNReal BigOperators
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 private theorem prime_log_sum_bound_smul {g : Nat.Primes → ℝ} {X : ℝ} (h : logWeightedSumBound g X) {k : ℝ}
     (hk : 0 ≤ k) : logWeightedSumBound (fun ℓ => k * g ℓ) (k * X) := by
@@ -240,13 +240,13 @@ theorem global_height_reduction : SlopeEstimateImplication := by
     exact div_le_div_of_nonneg_right (by linarith) hη.le
   · have hSqrtTermSq : S.translateWitt ^ 2 = 8 * (S.depth5 : ℝ) * S.η := Real.sq_sqrt hRadicandPos.le
     have hSqrtTermNonneg : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
-    have d₀ := dist_nonneg (x := A.restrictValue P y) (y := A.restrictValue P y')
+    have d₀ := dist_nonneg (x := A.reduceFiltration P y) (y := A.reduceFiltration P y')
     have d₁ := dist_nonneg (x := y) (y := y')
     have c₃' := c₃
     simp only [MetricCone.pairing2, LocalExpansionData.norm_reduce] at c₃'
     refine ⟨c₁, ?_, ?_, by linarith⟩
     · exact (le_abs_self _).trans (Real.abs_le_sqrt c₂)
-    · have hsq : dist y y' ^ 2 ≤ dist (A.restrictValue P y) (A.restrictValue P y') ^ 2 + S.translateWitt ^ 2 := by linarith
+    · have hsq : dist y y' ^ 2 ≤ dist (A.reduceFiltration P y) (A.reduceFiltration P y') ^ 2 + S.translateWitt ^ 2 := by linarith
       nlinarith [mul_nonneg d₀ hSqrtTermNonneg]
 
 end ArithmeticCore.NumberFields.SlopeEstimates
@@ -258,7 +258,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 variable {A : LocalExpansionData} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
 
@@ -274,11 +274,11 @@ private lemma sum_same_block_abs_mul (S : IntervalDimensionModel A n) (c : σ ×
     simp [Ne.symm hβ]
 
 private lemma gram_self_le_sum_sq_sum_abs (S : IntervalDimensionModel A n) (c : σ × Fin n → ℝ) :
-    product_le_sections S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
+    blockMinGramForm S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
   have hκ := S.kappa_nonneg3
-  have step : product_le_sections S c c ≤
+  have step : blockMinGramForm S c c ≤
       ∑ x, ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) := by
-    unfold product_le_sections
+    unfold blockMinGramForm
     refine Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ => ?_
     unfold blockMinGram
     split_ifs with h
@@ -305,7 +305,7 @@ private lemma block_distance_sq_le (S : IntervalDimensionModel A n) (a b : σ ×
   have hR : 0 ≤ (n : ℝ) * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 := by
     have := S.kappa_nonneg3; positivity
   unfold weightDist
-  by_cases h0 : 0 ≤ product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
+  by_cases h0 : 0 ≤ blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
   · rw [Real.sq_sqrt h0]; exact key
   · rw [Real.sqrt_eq_zero'.mpr (not_le.mp h0).le]; simpa using hR
 
@@ -323,7 +323,7 @@ private lemma block_distance_zero_le (S : IntervalDimensionModel A n) (a : σ ×
   exact (pow_le_pow_iff_left₀ (Real.sqrt_nonneg _) (by positivity) two_ne_zero).1 hsq
 
 private lemma block_distance_self (S : IntervalDimensionModel A n) (a : σ × Fin n → ℝ≥0) : weightDist S a a = 0 := by
-  simp [weightDist, product_le_sections]
+  simp [weightDist, blockMinGramForm]
 
 theorem block_gram_distance_bounds : BlockGramDistanceBounds := fun S _ _ _ a b =>
   ⟨block_distance_sq_le S a b, block_distance_zero_le S a, block_distance_self S a⟩
@@ -347,8 +347,8 @@ theorem common_prime_transfer : CommonPrimeTransferReduction := by
   obtain ⟨P, hP, ⟨h1, h2⟩, -, -, hd, hip⟩ :=
     L.exists_of_lt_card (L.and (L.and hR hR') (hMetric S y y' hy hy').2.2) hlt
   obtain ⟨E, hE⟩ := hF P hP
-  have d1 : dist (A.restrictValue P y) (S.point2 w a P E) ≤ e := h1.2 E hE
-  have d2 : dist (A.restrictValue P y') (S.point2 w b P E) ≤ e' := h2.2 E hE
+  have d1 : dist (A.reduceFiltration P y) (S.point2 w a P E) ≤ e := h1.2 E hE
+  have d2 : dist (A.reduceFiltration P y') (S.point2 w b P E) ≤ e' := h2.2 E hE
   have hENonneg : 0 ≤ e' := dist_nonneg.trans d2
   have hL := hPAux S P w E hP h1.1 hE.1
   obtain ⟨hdist, hna, hma, hRadius⟩ := hL.metric a b
@@ -358,36 +358,36 @@ theorem common_prime_transfer : CommonPrimeTransferReduction := by
   have hNormSub : |norm2 y - weightDist S a 0| ≤ e := by
     rw [← A.norm_reduce P y, ← hna]
     exact (key _ _).trans d1
-  have hIntegralZero : ∀ (x : A.M.F) (c : ℝ) (u : σ × Fin n → ℝ≥0), (S.point2 w u P E).mean2 = 0 →
-      dist (A.restrictValue P x) (S.point2 w u P E) ≤ c → |x.mean2| ≤ c := fun x c u hu hx => by
-    have t := Filtration2.abs_degree_sub_le_dist hMassOne (A.restrictValue P x) (S.point2 w u P E)
+  have hIntegralZero : ∀ (x : A.M.F) (c : ℝ) (u : σ × Fin n → ℝ≥0), (S.point2 w u P E).firstMoment = 0 →
+      dist (A.reduceFiltration P x) (S.point2 w u P E) ≤ c → |x.firstMoment| ≤ c := fun x c u hu hx => by
+    have t := Filtration2.abs_firstMoment_sub_le_dist hMassOne (A.reduceFiltration P x) (S.point2 w u P E)
     rw [A.degree_reduce, hu, sub_zero] at t
     exact t.trans hx
   have hIntegralA := hIntegralZero y e a hma d1
   have hIntegralB := hIntegralZero y' e' b hmb d2
-  have hReductionDistLe : dist (A.restrictValue P y) (A.restrictValue P y') ≤ dist y y' := by
+  have hReductionDistLe : dist (A.reduceFiltration P y) (A.reduceFiltration P y') ≤ dist y y' := by
     simpa using (A.lipschitz_reduce P).dist_le_mul y y'
   refine ⟨?_, ?_, ?_, hNormSub, hIntegralA⟩
   · rw [← hdist]
-    have q := dist_dist_dist_le (A.restrictValue P y) (A.restrictValue P y') (S.point2 w a P E) (S.point2 w b P E)
+    have q := dist_dist_dist_le (A.reduceFiltration P y) (A.reduceFiltration P y') (S.point2 w a P E) (S.point2 w b P E)
     rw [Real.dist_eq] at q
     have q' := abs_le.1 q
     rw [abs_le]
     constructor <;> linarith [q'.1, q'.2]
   · have hReduce := A.inner_le_inner_reduce P y y'
-    rw [Filtration2.inner_truncation (show AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 from A.mass2), ← hRadius]
-    have hInnerYY := abs_inner_sub_le_norm_mul_dist (A.restrictValue P y) (A.restrictValue P y') (S.point2 w b P E)
-    have hInnerBA := abs_inner_sub_le_norm_mul_dist (S.point2 w b P E) (A.restrictValue P y) (S.point2 w a P E)
-    rw [inner_comm (S.point2 w b P E) (A.restrictValue P y), inner_comm (S.point2 w b P E) (S.point2 w a P E), hnb] at hInnerBA
+    rw [Filtration2.inner_centerByFirstMoment (show AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 from A.mass2), ← hRadius]
+    have hInnerYY := abs_inner_sub_le_norm_mul_dist (A.reduceFiltration P y) (A.reduceFiltration P y') (S.point2 w b P E)
+    have hInnerBA := abs_inner_sub_le_norm_mul_dist (S.point2 w b P E) (A.reduceFiltration P y) (S.point2 w a P E)
+    rw [inner_comm (S.point2 w b P E) (A.reduceFiltration P y), inner_comm (S.point2 w b P E) (S.point2 w a P E), hnb] at hInnerBA
     rw [A.norm_reduce] at hInnerYY
     have hg : 0 ≤ weightDist S b 0 := Real.sqrt_nonneg _
-    have m1 : norm2 y * dist (A.restrictValue P y') (S.point2 w b P E) ≤ e' * norm2 y := by
+    have m1 : norm2 y * dist (A.reduceFiltration P y') (S.point2 w b P E) ≤ e' * norm2 y := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_right d2 (normOf_nonneg _)
-    have hScaledDist : weightDist S b 0 * dist (A.restrictValue P y) (S.point2 w a P E) ≤ e * weightDist S b 0 := by
+    have hScaledDist : weightDist S b 0 * dist (A.reduceFiltration P y) (S.point2 w a P E) ≤ e * weightDist S b 0 := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_right d1 hg
     have hMulLe : e' * norm2 y ≤ e' * (weightDist S a 0 + e) :=
       mul_le_mul_of_nonneg_left (by linarith [(abs_le.1 hNormSub).2]) hENonneg
-    have hFirstMomentProdLe : |y.mean2 * y'.mean2| ≤ e * e' := by
+    have hFirstMomentProdLe : |y.firstMoment * y'.firstMoment| ≤ e * e' := by
       rw [abs_mul]
       exact mul_le_mul hIntegralA hIntegralB (abs_nonneg _) ((abs_nonneg _).trans hIntegralA)
     have hFirstAbsBounds := abs_le.1 hInnerYY
@@ -395,15 +395,15 @@ theorem common_prime_transfer : CommonPrimeTransferReduction := by
     have hAbsBoundY := abs_le.1 hFirstMomentProdLe
     rw [abs_le]
     constructor <;> nlinarith [hFirstAbsBounds.1, hFirstAbsBounds.2, hAbsBound.1, hAbsBound.2, hAbsBoundY.1, hAbsBoundY.2]
-  · have hc : A.restrictValue P y.center2 = (A.restrictValue P y).center2 := by
-      rw [show y.center2 = y.translate2 (-y.mean2) from rfl, A.reduce_translate, ← A.degree_reduce P y]
+  · have hc : A.reduceFiltration P y.centerByFirstMoment = (A.reduceFiltration P y).centerByFirstMoment := by
+      rw [show y.centerByFirstMoment = y.translate2 (-y.firstMoment) from rfl, A.reduce_translate, ← A.degree_reduce P y]
       rfl
-    have hz : (S.point2 w a P E).center2 = S.point2 w a P E := by
-      rw [show (S.point2 w a P E).center2 = (S.point2 w a P E).translate2 (-(S.point2 w a P E).mean2) from rfl, hma,
+    have hz : (S.point2 w a P E).centerByFirstMoment = S.point2 w a P E := by
+      rw [show (S.point2 w a P E).centerByFirstMoment = (S.point2 w a P E).translate2 (-(S.point2 w a P E).firstMoment) from rfl, hma,
         neg_zero]
       simp
-    rw [← A.norm_reduce P y.center2, hc, ← hna, ← hz]
-    exact (key _ _).trans ((Filtration2.dist_truncation_le hMassOne _ _).trans d1)
+    rw [← A.norm_reduce P y.centerByFirstMoment, hc, ← hna, ← hz]
+    exact (key _ _).trans ((Filtration2.dist_centerByFirstMoment_le hMassOne _ _).trans d1)
 
 end ArithmeticCore.NumberFields.SlopeEstimates
 
@@ -416,7 +416,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 theorem cone_halving_distance_bound : ConeHalvingDistanceBound := by
   intro X _ _ _ y z r e hr hd hRadiusCondition he

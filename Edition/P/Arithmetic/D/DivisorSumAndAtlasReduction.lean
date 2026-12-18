@@ -77,13 +77,13 @@ theorem large_parameter_atlas_reduction_holds : MultiplicityImplication := by
   have hqW := (Submodule.mem_inf.1 hq).1
   have hEigen : pull X φ q = ζ ^ j • q := Module.End.mem_eigenspace_iff.1 (Submodule.mem_inf.1 hq).2
   have hζ : ζ ^ j ≠ 0 := pow_ne_zero _ (hP.prim.ne_zero (Nat.pos_iff_ne_zero.1 hP.pos))
-  have hD : ∀ Q, (isBetweenAt_of_affine L q + ((2 : ℤ) • X.K + E)) Q = Q.order3 q + 2 * X.K Q + E Q := by
+  have hD : ∀ Q, (principalDivisor L q + ((2 : ℤ) • X.K + E)) Q = Q.order3 q + 2 * X.K Q + E Q := by
     intro Q
     rw [Finsupp.add_apply, principal_divisor_apply2 hC.finiteSupport2 hqNeZero9]
     simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
     ring
-  have hinv : ∀ Q : Place5 L K, (isBetweenAt_of_affine L q + ((2 : ℤ) • X.K + E)) (act2 φ Q) =
-      (isBetweenAt_of_affine L q + ((2 : ℤ) • X.K + E)) Q := by
+  have hinv : ∀ Q : Place5 L K, (principalDivisor L q + ((2 : ℤ) • X.K + E)) (act2 φ Q) =
+      (principalDivisor L q + ((2 : ℤ) • X.K + E)) Q := by
     intro Q
     have h1 := ((hCSpec L K K X X φ).2.2 Q (act2 φ Q) rfl).1 q hqNeZero9
     have h2 : φ q * X.D (φ X.x) ^ 2 = algebraMap L K (ζ ^ j) * q := by
@@ -92,8 +92,8 @@ theorem large_parameter_atlas_reduction_holds : MultiplicityImplication := by
     rw [h2, (act2 φ Q).order_const_mul hM hC.valZero hζ] at h1
     rw [hD, hD, hP.inv Q]
     linarith
-  have hOrbitEq : ∀ i : ℕ, (isBetweenAt_of_affine L q + ((2 : ℤ) • X.K + E)) ((act2 φ)^[i] P) =
-      (isBetweenAt_of_affine L q + ((2 : ℤ) • X.K + E)) P := by
+  have hOrbitEq : ∀ i : ℕ, (principalDivisor L q + ((2 : ℤ) • X.K + E)) ((act2 φ)^[i] P) =
+      (principalDivisor L q + ((2 : ℤ) • X.K + E)) P := by
     intro i
     induction i with
     | zero => rfl
@@ -103,7 +103,7 @@ theorem large_parameter_atlas_reduction_holds : MultiplicityImplication := by
     have ha' : a < Function.minimalPeriod (act2 φ) P := by rw [hper]; exact Finset.mem_range.1 ha
     have hb' : b < Function.minimalPeriod (act2 φ) P := by rw [hper]; exact Finset.mem_range.1 hb
     exact (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod ha' hb').1 hab
-  have hD0 : ∀ Q, 0 ≤ (isBetweenAt_of_affine L q + ((2 : ℤ) • X.K + E)) Q := fun Q => by
+  have hD0 : ∀ Q, 0 ≤ (principalDivisor L q + ((2 : ℤ) • X.K + E)) Q := fun Q => by
     have := (Q.upperTail_iff_of_ne_zero hqNeZero9).1 ((hmem q).1 hqW Q)
     rw [hD]
     simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] at this
@@ -112,7 +112,7 @@ theorem large_parameter_atlas_reduction_holds : MultiplicityImplication := by
   rw [Divisor2.degree_add3, hC.gluingBound L K q hqNeZero9, zero_add] at hSumBound
   have hOrbitBound : ∀ Q ∈ (Finset.range (orderOf φ)).image (fun i => (act2 φ)^[i] P),
       ((finrank L ↥(X.R 2 E ⊓ (pull X φ).eigenspace (ζ ^ j)) : ℤ) - 1) ≤
-        (isBetweenAt_of_affine L q + ((2 : ℤ) • X.K + E)) Q := by
+        (principalDivisor L q + ((2 : ℤ) • X.K + E)) Q := by
     intro Q hQ
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hQ
     rw [hOrbitEq i, hD, hqProp]

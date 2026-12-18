@@ -36,7 +36,7 @@ namespace SpecialPointSystem
 variable (S S' : SpecialPointSystem)
 abbrev complexDimension2 (W : Set S.A) : ℕ := dim S.X (coordForm S.θ) W
 def sd (p : S.A) : ℕ := S.complexDimension2 (S.sp p)
-def total_degree_aeval_le_sq (p : S.A) : ℕ := growthRate AlgNumbers (S.θ p)
+def thetaRatioTrDeg (p : S.A) : ℕ := growthRate AlgNumbers (S.θ p)
 def HasTaggedMatrixLimit (K : Subfield ℂ) (𝒰 : Ultrafilter ℕ) (p : ℕ → S.A) (q : S.A) : Prop :=
   q ∈ S.X ∧ ∀ f ∈ formsOver S.θ K, f q = 0 ↔ ∀ᶠ m in (𝒰 : Filter ℕ), f (p m) = 0
 structure IsTranslationBound where
@@ -47,13 +47,13 @@ structure IsTranslationBound where
   cl : ∃ 𝓡 : Set (MvPolynomial (S.κ ⊕ S'.κ) ℂ), (∀ f ∈ 𝓡, MixedShimura2.Over AlgNumbers f) ∧ ∀ p ∈ S.X, ∀ p' ∈ S'.X, ∀ a b : ℂ, a ≠ 0 → b ≠ 0 →
     ((∀ f ∈ 𝓡, eval (Sum.elim (a • S.θ p) (b • S'.θ p')) f = 0) ↔ R p p')
 def Core : Prop := ∀ (𝒰 : Ultrafilter ℕ) (p : ℕ → S.A) q, (∀ m, p m ∈ S.X) → S.HasTaggedMatrixLimit AlgNumbers 𝒰 p q →
-  ∀ᶠ m in (𝒰 : Filter ℕ), S.sd q + S.total_degree_aeval_le_sq (p m) ≤ S.sd (p m) + S.total_degree_aeval_le_sq q
+  ∀ᶠ m in (𝒰 : Filter ℕ), S.sd q + S.thetaRatioTrDeg (p m) ≤ S.sd (p m) + S.thetaRatioTrDeg q
 end SpecialPointSystem
 variable {ι : Type} (S : ι → SpecialPointSystem) (a : ι)
 def boundedThetaComparisonData : Prop := ∀ V, Closed2 (S a).X (formsOver (S a).θ AlgNumbers) V → Subvariety2 (S a).X (coordForm (S a).θ) V →
-  ∃ (n : ℕ) (b : Fin n → ι) (R : ∀ i, (S a).IsTranslationBound (S (b i))), ∀ p ∈ V, 0 < (S a).total_degree_aeval_le_sq p → ∃ i p' W,
-    Subvariety2 (S a).X (coordForm (S a).θ) W ∧ p ∈ W ∧ W ⊆ V ∧ (∀ w ∈ W, (R i).R w p') ∧ (S (b i)).total_degree_aeval_le_sq p' = 0 ∧ 0 < (S a).complexDimension2 W ∧
-      (S (b i)).sd p' + (R i).lam + (S a).total_degree_aeval_le_sq p ≤ (S a).sd p + (S a).complexDimension2 W
+  ∃ (n : ℕ) (b : Fin n → ι) (R : ∀ i, (S a).IsTranslationBound (S (b i))), ∀ p ∈ V, 0 < (S a).thetaRatioTrDeg p → ∃ i p' W,
+    Subvariety2 (S a).X (coordForm (S a).θ) W ∧ p ∈ W ∧ W ⊆ V ∧ (∀ w ∈ W, (R i).R w p') ∧ (S (b i)).thetaRatioTrDeg p' = 0 ∧ 0 < (S a).complexDimension2 W ∧
+      (S (b i)).sd p' + (R i).lam + (S a).thetaRatioTrDeg p ≤ (S a).sd p + (S a).complexDimension2 W
 def Special2 : Prop := ∃ (J : Type) (b : J → ι) (R : ∀ j, (S a).IsTranslationBound (S (b j))) (G : ∀ j, (S a).A → (S (b j)).A → Prop)
   (n : J → ℕ) (N : ℕ), (∃ j, ∀ p ∈ (S a).X, ∃ p', G j p p') ∧ ∀ j, n j ≤ N ∧
     (∀ p p', G j p p' → (R j).R p p' ∧ (S (b j)).sd p' + (R j).lam ≤ (S a).sd p) ∧
@@ -62,7 +62,7 @@ def Special2 : Prop := ∃ (J : Type) (b : J → ι) (R : ∀ j, (S a).IsTransla
     ∀ c, ∃ F : Finset J, ∀ p p', G j p p' → (S (b j)).Id c p' → ∃ j' ∈ F, n j < n j' ∧ ∃ p'', G j' p p''
 def limitExtension : Prop := ∀ (n : ℕ) (κ : Fin n → ℂ) (K : Subfield ℂ), AlgebraicIndependent ℚ κ → IsAlgClosed K → (∀ j, κ j ∈ K) →
   (∀ t ∈ K, IsAlgebraic (Subfield.closure (Set.range κ)) t) → ∃ (b : ι) (e : ℕ → (S a).A → (S b).A),
-    (∀ p ∈ (S a).X, (∀ k, e k p ∈ (S b).X ∧ (S b).total_degree_aeval_le_sq (e k p) = growthRate K ((S a).θ p) + n ∧ (S b).sd (e k p) ≤ (S a).sd p + n) ∧
+    (∀ p ∈ (S a).X, (∀ k, e k p ∈ (S b).X ∧ (S b).thetaRatioTrDeg (e k p) = growthRate K ((S a).θ p) + n ∧ (S b).sd (e k p) ≤ (S a).sd p + n) ∧
       ∃ k, (S b).sd (e k p) = (S a).sd p + n) ∧
     ∀ (𝒰 : Ultrafilter ℕ) (p : ℕ → (S a).A), (∀ m, p m ∈ (S a).X) →
       ∃ q, (S a).HasTaggedMatrixLimit K 𝒰 p q ∧ ∀ k, (S b).HasTaggedMatrixLimit AlgNumbers 𝒰 (fun m => e k (p m)) (e k q)

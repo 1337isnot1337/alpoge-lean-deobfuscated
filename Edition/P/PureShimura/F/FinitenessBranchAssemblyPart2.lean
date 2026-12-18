@@ -70,7 +70,7 @@ import P.PureShimura.T.TranslationAutomorphismsOfFunctionRing
 import P.PureShimura.G.GradedAuxiliaryDataFromAllInputs
 
 set_option autoImplicit false
-namespace PureShimura2.hTPowLeM
+namespace PureShimura2.FinitenessBranch
 
 private theorem normalized_theta_bounds_reduction : PureShimura2.isBoundedMeasurable2.MainStatement5 := PureShimura2.isBoundedMeasurable2.main_theorem_holds
 private theorem frobenius_norm_weight_fact : PureShimura2.FrobeniusNorm.ExistsFieldConstruction := PureShimura2.FrobeniusNorm.W.bigraded_power_criterion
@@ -128,19 +128,19 @@ private theorem projection_core_input : PureShimura2.ModPFrobenius.isotropic_ran
 private theorem projection_secondary_statement : PureShimura2.ModPFrobenius.isotropic_lines_card_le_succ := PureShimura2.ModPFrobenius.isotropic_vectors_dim_three
 private theorem valuation_compactness_and_bounds : PureShimura2.ModPFrobenius.LimitStructureStatement := PureShimura2.ModPFrobenius.valuation_compactness_and_bounds2
 private theorem projection_level_statement : PureShimura2.ModPFrobenius.HolomorphicCoordinateHeightComparison := PureShimura2.ModPFrobenius.P.composeLeft projection_injective
-private theorem witt_pair_statement : PureShimura2.Lattice3.frobenius_lift_of_scaled_point := PureShimura2.Lattice3.hInitialBound3.main_of_good_point_and_comparison projection_injective projection_level_statement
+private theorem witt_pair_statement : PureShimura2.Lattice3.frobenius_lift_of_scaled_point := PureShimura2.Lattice3.PowerSeriesExpansions.main_of_good_point_and_comparison projection_injective projection_level_statement
 private theorem algebraic_lift_input : PureShimura2.MatrixGroup.FrameChartExistence := PureShimura2.MatrixGroup.IntegralSpecialization2.frame_chart_exists core_base_statement
 private theorem lattice_core_bound : PureShimura2.Lattice3.factorial_power_intertwined_mod_subgroup := PureShimura2.Lattice3.P.twisted_minor_bound_holds algebraic_lift_input projection_injective
 private theorem lattice_extra_fact : PureShimura2.Lattice3.BasepointSplitReductionAssembly := PureShimura2.Lattice3.polynomialGrowthLiftSubring.fixed_point_statement_of_inputs
 private theorem top_column_statement : PureShimura2.ModPFrobenius.UniformConstantsImplication := PureShimura2.ModPFrobenius.P.parameterCoord
-private theorem charpoly_root_bound : PureShimura2.Lattice3.SimultaneousDiagonalization := PureShimura2.Lattice3.hInitialBound3.norm_charpoly_root_le top_column_statement core_base_statement
+private theorem charpoly_root_bound : PureShimura2.Lattice3.SimultaneousDiagonalization := PureShimura2.Lattice3.PowerSeriesExpansions.norm_charpoly_root_le top_column_statement core_base_statement
 private theorem lattice_normal_aux : PureShimura2.Lattice3.div_prime_integral_of_galois_fixed := PureShimura2.Lattice3.N.exists_homogeneous_criterion
 private theorem projection_parameter_statement : PureShimura2.ModPFrobenius.DensePeriodSubspaceIsTop := PureShimura2.ModPFrobenius.P.sub2
 private theorem reduction_holds2 : PureShimura2.Lattice3.LinearLeafMapIntoTarget := PureShimura2.Lattice3.P.reduction_holds
 private theorem lattice_projection_fact : PureShimura2.Lattice3.integral_closure_graded_description := PureShimura2.Lattice3.P.integral_subring_characterization_holds
 private theorem gadget_inputs : PureShimura2.Lattice3.exists_canonical_frobenius_evaluation := PureShimura2.Lattice3.N.main_assembly4
-private theorem witt_coordinate_statement : PureShimura2.Lattice3.exists_lifted_point_with_pi_expansion := PureShimura2.Lattice3.hInitialBound3.goodReduction_of_hypotheses top_column_statement core_base_statement core_model_statement projection_parameter_statement reduction_holds2 lattice_aux_bound lattice_projection_fact gadget_inputs
-private theorem bounded_coordinate_enlargement : PureShimura2.Lattice3.SymplecticValuationCriterion := PureShimura2.Lattice3.hInitialBound3.statement_of_lifted_pi_expansion core_base_statement lattice_aux_bound witt_coordinate_statement
+private theorem witt_coordinate_statement : PureShimura2.Lattice3.exists_lifted_point_with_pi_expansion := PureShimura2.Lattice3.PowerSeriesExpansions.goodReduction_of_hypotheses top_column_statement core_base_statement core_model_statement projection_parameter_statement reduction_holds2 lattice_aux_bound lattice_projection_fact gadget_inputs
+private theorem bounded_coordinate_enlargement : PureShimura2.Lattice3.SymplecticValuationCriterion := PureShimura2.Lattice3.PowerSeriesExpansions.statement_of_lifted_pi_expansion core_base_statement lattice_aux_bound witt_coordinate_statement
 private theorem lattice_cancel_statement : PureShimura2.Lattice3.TorusSimilitudePadicApprox := PureShimura2.hwLe.natSmulCancels.torus_similitude_padic_approx_holds exists_bounded_base_rep2
 private theorem lattice_core_fact : PureShimura2.Lattice3.PrimePowerOrbitAssembly := PureShimura2.Lattice3.prime_power_orbit_assembly
 private theorem bounded_coordinate_witness2 : PureShimura2.ModPFrobenius.boundedCoordinateWitness := PureShimura2.ModPFrobenius.P.exceptionRateNNReal
@@ -214,7 +214,7 @@ theorem scheme_finiteness_of_analytic_bounds
     (hMahlerLower : PureShimura2.scaleFactor5.valuationModelCriterion) (hMahlerUpper : PureShimura2.scaleFactor5.torsionLevelFromThreeBounds) (hMahlerInput : PureShimura2.EntrywiseAnalyticAt.HasPermutationExpansion) (hInterpolationInput : PureShimura2.hasTranslationInvariantSize.TorsionReductionRigidity)
     (hInterpolationAux : PureShimura2.hasTranslationInvariantSize.FixingEndomorphismProperties)
     (S : PureShimura2.Scheme2) : PureShimura2.normProduct.existsUniformFamilyModel S :=
-  have hNonempty6 : PureShimura2.hTPowLeM.AdaptedProfileScheme := ⟨S⟩
+  have hNonempty6 : PureShimura2.FinitenessBranch.AdaptedProfileScheme := ⟨S⟩
   have factorization_statement : PureShimura2.isBoundedMeasurable2.LevelThreeActsFreely := PureShimura2.isBoundedMeasurable2.of_algebraic_integer_galois hPointCountInput
   have point_count_hypotheses : PureShimura2.FrobeniusNorm.G.PointCountHypotheses := PureShimura2.Lattice3.IsRelated2.hyperUltrafilter hFrobeniusBase hComponentLower hMahlerDigit hComponentUpper hDefiningMatrixHeightBound hPolynomialPerturbationBounds hPerturbationAux hBaseFrameInput hFrameCompat factorization_statement height_bridge_frame_statement hBoundedWronskianPowerExpansion hGeneratorInput hGeneratorConsequence hAnalyticInput6 hFrameInput hComponentBoundsTransfer hAutomorphicClosedSetCriterion hGeneratorAux hGeneratorData
   have core_of_point_counts : PureShimura2.FrobeniusNorm.modelInputsFromAnalyticInputs := PureShimura2.FrobeniusNorm.G.mainTheorem_of_pointCount point_count_hypotheses
@@ -249,7 +249,7 @@ theorem scheme_finiteness_of_analytic_bounds
   have base_change_witness : PureShimura2.Lattice3.ExistsBoundedSubdomainData := PureShimura2.Lattice3.ForwardStep2.bounded_subspace_datum hPolynomialPerturbationBounds hPrimeInput hPointCountFrame
   have quotient_rank_statement : PureShimura2.Lattice3.BasepointFrobInertiaAssembly := PureShimura2.Lattice3.Q.main_reduction_assembly3 hValuationQuotient hQuotientHeight
   have prime_filtration_statement : PureShimura2.ModPFrobenius.AdjointBasisCongruenceSpan := PureShimura2.ModPFrobenius.BoundedIntegralPresentations.main_statement_of_theta_inputs hFiltrationPresent hFiltrationBase hFiltrationStep hFiltrationAux hPrimeInput
-  have cover_assembly : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex := PureShimura2.hwLe.natSmulCancels.o097893 hPrimeFiltrationLift prime_filtration_statement projection_core_input projection_secondary_statement
+  have cover_assembly : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex := PureShimura2.hwLe.natSmulCancels.repSubgroupConjAndIndex_of_eigenbasis hPrimeFiltrationLift prime_filtration_statement projection_core_input projection_secondary_statement
   have lie_frame_statement : PureShimura2.ModPFrobenius.CentralizerOrbitVanishing := PureShimura2.ModPFrobenius.CayleyParametrization.combine_coordinate_and_torsion_bounds height_bridge_frame_statement hFrobeniusBase hBaseFrameInput hFrameCompat hBaseFrameAux
   have local_expansion_subring_statement : PureShimura2.ModPFrobenius.torus_fixed_point_tangent_eigenvalues := PureShimura2.ModPFrobenius.CayleyParametrization.eval_exp_smul_eq_zero hOrbitBase hPeriodInput hBaseFrameAux
   have diagonal_absolute_value_estimates : PureShimura2.ModPFrobenius.DiagonalAbsoluteValueEstimates := projection_secondary_fact reduction_denominator_bound core_model_statement projection_tertiary_fact projection_final_fact retraction_for_local_charts2 projection_agreement_statement cover_assembly valuation_compactness_and_bounds lie_frame_statement local_expansion_subring_statement
@@ -311,7 +311,7 @@ theorem exists_poly_derivation_extends
     (base_frame_input : Siegel2.F.domainAutomorphismProperties) (hExplicitStep : PureShimura2.isBoundedMeasurable2.stabilizes) (exponential_decay_from_grid_zeros : Siegel2.F.hMulBound6) (branch_finiteness_of_base_frame : Siegel2.F.GenericPointOverCountable)
     (hOrbitFrame : PureShimura2.N.domainAutomorphismProperties) (hTameInput : PureShimura2.N.AdaptedValuationEstimates)
     (S : PureShimura2.Scheme2) : PureShimura2.normProduct.FrobeniusLiftStatement2 S :=
-  have hNonempty6 : PureShimura2.hTPowLeM.AdaptedProfileScheme := ⟨S⟩
+  have hNonempty6 : PureShimura2.FinitenessBranch.AdaptedProfileScheme := ⟨S⟩
   have entrywise_analytic_statement : PureShimura2.EntrywiseAnalyticAt.integralityFromGrowthBound := PureShimura2.isBoundedMeasurable2.entrywise_analytic_of_bounded_quotient hDescentAux
   have local_expansion_bundle : PureShimura2.normProduct.allAuxiliaryInputs := ⟨hFinitenessInput2, ⟨hFiltrationBase, ⟨hFiltrationStep, ⟨hFamilyAux12, ⟨hFamilyInput, ⟨hProjectorInput, ⟨hInitialInput, ⟨hExplicitBase, ⟨hGradedFamilyInput, ⟨hAnalyticExt, ⟨hGeneratorAux, ⟨hTraceInput2, ⟨hTorsionPoints, ⟨hPointCountFrame, ⟨hRepresentationAux, ⟨hRepresentationInput, entrywise_analytic_statement⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
   have factorization_statement : PureShimura2.isBoundedMeasurable2.LevelThreeActsFreely := PureShimura2.isBoundedMeasurable2.of_algebraic_integer_galois hPointCountInput
@@ -332,7 +332,7 @@ theorem exists_poly_derivation_extends
   have base_change_witness : PureShimura2.Lattice3.ExistsBoundedSubdomainData := PureShimura2.Lattice3.ForwardStep2.bounded_subspace_datum hPolynomialPerturbationBounds hPrimeInput hPointCountFrame
   have quotient_rank_statement : PureShimura2.Lattice3.BasepointFrobInertiaAssembly := PureShimura2.Lattice3.Q.main_reduction_assembly3 hValuationQuotient hQuotientHeight
   have prime_filtration_statement : PureShimura2.ModPFrobenius.AdjointBasisCongruenceSpan := PureShimura2.ModPFrobenius.BoundedIntegralPresentations.main_statement_of_theta_inputs hFiltrationPresent hFiltrationBase hFiltrationStep hFiltrationAux hPrimeInput
-  have cover_assembly : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex := PureShimura2.hwLe.natSmulCancels.o097893 hPrimeFiltrationLift prime_filtration_statement projection_core_input projection_secondary_statement
+  have cover_assembly : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex := PureShimura2.hwLe.natSmulCancels.repSubgroupConjAndIndex_of_eigenbasis hPrimeFiltrationLift prime_filtration_statement projection_core_input projection_secondary_statement
   have lie_frame_statement : PureShimura2.ModPFrobenius.CentralizerOrbitVanishing := PureShimura2.ModPFrobenius.CayleyParametrization.combine_coordinate_and_torsion_bounds height_bridge_frame_statement hFrobeniusBase hBaseFrameInput hFrameCompat hBaseFrameAux
   have local_expansion_subring_statement : PureShimura2.ModPFrobenius.torus_fixed_point_tangent_eigenvalues := PureShimura2.ModPFrobenius.CayleyParametrization.eval_exp_smul_eq_zero hOrbitBase hPeriodInput hBaseFrameAux
   have diagonal_absolute_value_estimates : PureShimura2.ModPFrobenius.DiagonalAbsoluteValueEstimates := projection_secondary_fact reduction_denominator_bound core_model_statement projection_tertiary_fact projection_final_fact retraction_for_local_charts2 projection_agreement_statement cover_assembly valuation_compactness_and_bounds lie_frame_statement local_expansion_subring_statement
@@ -391,7 +391,7 @@ theorem x_of_ground_relation_and_m
     (exponential_decay_from_grid_zeros : Siegel2.F.hMulBound6) (branch_finiteness_of_base_frame : Siegel2.F.GenericPointOverCountable) (hOrbitFrame : PureShimura2.N.domainAutomorphismProperties) (hTameInput : PureShimura2.N.AdaptedValuationEstimates)
     (hUniformization3 : PureShimura2.LinearGroup.productCompat) (hPeriodBound2 : PureShimura2.LinearGroup.ProductCompatibility3)
     (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.EffectiveConductorInertiaBound S :=
-  have hNonempty6 : PureShimura2.hTPowLeM.AdaptedProfileScheme := ⟨S⟩
+  have hNonempty6 : PureShimura2.FinitenessBranch.AdaptedProfileScheme := ⟨S⟩
   have hBoundedCommonFieldExtension : PureShimura2.normProduct.boundedCommonFieldExtension := PureShimura2.normProduct.RealRootApproximation.hundred_le_lam height_bridge_frame_statement
   have quotient_degree_statement : PureShimura2.Lattice3.SplitPrimeHeckeAssembly := PureShimura2.Lattice3.Q.local_galois_assembly hValuationQuotient hQuotientHeight
   have factorization_statement : PureShimura2.isBoundedMeasurable2.LevelThreeActsFreely := PureShimura2.isBoundedMeasurable2.of_algebraic_integer_galois hPointCountInput
@@ -411,7 +411,7 @@ theorem x_of_ground_relation_and_m
   have base_change_witness : PureShimura2.Lattice3.ExistsBoundedSubdomainData := PureShimura2.Lattice3.ForwardStep2.bounded_subspace_datum hPolynomialPerturbationBounds hPrimeInput hPointCountFrame
   have quotient_rank_statement : PureShimura2.Lattice3.BasepointFrobInertiaAssembly := PureShimura2.Lattice3.Q.main_reduction_assembly3 hValuationQuotient hQuotientHeight
   have prime_filtration_statement : PureShimura2.ModPFrobenius.AdjointBasisCongruenceSpan := PureShimura2.ModPFrobenius.BoundedIntegralPresentations.main_statement_of_theta_inputs hFiltrationPresent hFiltrationBase hFiltrationStep hFiltrationAux hPrimeInput
-  have cover_assembly : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex := PureShimura2.hwLe.natSmulCancels.o097893 hPrimeFiltrationLift prime_filtration_statement projection_core_input projection_secondary_statement
+  have cover_assembly : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex := PureShimura2.hwLe.natSmulCancels.repSubgroupConjAndIndex_of_eigenbasis hPrimeFiltrationLift prime_filtration_statement projection_core_input projection_secondary_statement
   have lie_frame_statement : PureShimura2.ModPFrobenius.CentralizerOrbitVanishing := PureShimura2.ModPFrobenius.CayleyParametrization.combine_coordinate_and_torsion_bounds height_bridge_frame_statement hFrobeniusBase hBaseFrameInput hFrameCompat hBaseFrameAux
   have local_expansion_subring_statement : PureShimura2.ModPFrobenius.torus_fixed_point_tangent_eigenvalues := PureShimura2.ModPFrobenius.CayleyParametrization.eval_exp_smul_eq_zero hOrbitBase hPeriodInput hBaseFrameAux
   have diagonal_absolute_value_estimates : PureShimura2.ModPFrobenius.DiagonalAbsoluteValueEstimates := projection_secondary_fact reduction_denominator_bound core_model_statement projection_tertiary_fact projection_final_fact retraction_for_local_charts2 projection_agreement_statement cover_assembly valuation_compactness_and_bounds lie_frame_statement local_expansion_subring_statement
@@ -455,4 +455,4 @@ theorem x_of_ground_relation_and_m
   have hFieldExtensionData : ∀ S, PureShimura2.GeometricPointStabilizers.EffectiveConductorInertiaBound S := fun S => lattice_auxiliary_fact hBoundedCommonFieldExtension hQuotientCompl S (hSchemeDescent S)
   hFieldExtensionData S
 
-end PureShimura2.hTPowLeM
+end PureShimura2.FinitenessBranch

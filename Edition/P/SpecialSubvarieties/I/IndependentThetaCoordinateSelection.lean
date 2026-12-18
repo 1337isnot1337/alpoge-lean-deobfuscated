@@ -14,7 +14,7 @@ open Siegel2 MvPolynomial
 
 theorem exists_independent_coordinate_choice (k1_2 : F.AdjointPairs) (k2 : F.OperatorAnticommutators) (tensor2 : F.ModelDimensionFormula) (hFinMod : DefiningMatrixHeightBound) {g M : ℕ} {V : Set (CoordinateFamily g)} (lv : logT g M) (hV : Sub M V) :
     ∃ J : Fin (complexDimension2 M V + 1) → LayeredIndex g M, ∀ (k : ℕ) (Q : MvPolynomial (Fin (complexDimension2 M V + 1)) ℂ), Q.IsHomogeneous k →
-      (∀ τ ∈ V, eval (bound_of_combined_polynomial_families M τ ∘ J) Q = 0) → Q = 0 := by
+      (∀ τ ∈ V, eval (thetaConstantAtLevel M τ ∘ J) Q = 0) → Q = 0 := by
   classical
   have hLevelAux := hFinMod g M _ lv.1
   obtain ⟨τ₀, h₀⟩ := hV.2.1
@@ -24,7 +24,7 @@ theorem exists_independent_coordinate_choice (k1_2 : F.AdjointPairs) (k2 : F.Ope
   have hVEq : complexDimension2 M V = _ := (tensor2 _ _ _ _ _ hLevelAux).2 V c₀ hV ⟨τ₀, h₀, hc⟩
   obtain ⟨a1, -⟩ := k1_2 _ _ pr
   obtain ⟨j, hj⟩ := (a1 _).1 hVEq.le
-  have mem : ∀ P, (∀ τ ∈ V, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → aeval (F.embed2 (bound_of_combined_polynomial_families M) c₀ τ) P = 0) → P ∈ F.hSegment (bound_of_combined_polynomial_families M) c₀ V :=
+  have mem : ∀ P, (∀ τ ∈ V, thetaConstantAtLevel M τ c₀ ≠ 0 → aeval (F.embed2 (thetaConstantAtLevel M) c₀ τ) P = 0) → P ∈ F.hSegment (thetaConstantAtLevel M) c₀ V :=
     fun P h => mem_vanishingIdeal_iff.2 (by rintro _ ⟨τ, a, rfl⟩; exact h τ a.1 a.2)
   clear hVEq a1
   generalize complexDimension2 M V = w at j hj
@@ -36,8 +36,8 @@ theorem exists_independent_coordinate_choice (k1_2 : F.AdjointPairs) (k2 : F.Ope
     ext i
     refine Fin.cases ?_ (fun i => ?_) i <;> simp
   have hEvalQ := hj (aeval (Fin.cons 1 X : Fin (w + 1) → MvPolynomial (Fin w) ℂ) Q) (mem _ fun τ a b => by
-    have e := X.aeval_smul_homogeneous4 hQ (bound_of_combined_polynomial_families M τ c₀)⁻¹ (bound_of_combined_polynomial_families M τ ∘ (Fin.cons c₀ j : Fin (w + 1) → LayeredIndex g M))
-    rw [show aeval (bound_of_combined_polynomial_families M τ ∘ _) Q = 0 from h τ a, mul_zero] at e
+    have e := X.aeval_smul_homogeneous4 hQ (thetaConstantAtLevel M τ c₀)⁻¹ (thetaConstantAtLevel M τ ∘ (Fin.cons c₀ j : Fin (w + 1) → LayeredIndex g M))
+    rw [show aeval (thetaConstantAtLevel M τ ∘ _) Q = 0 from h τ a, mul_zero] at e
     rw [aeval_rename, key, ← e]
     congr 2
     ext i
@@ -51,7 +51,7 @@ theorem exists_independent_coordinate_choice (k1_2 : F.AdjointPairs) (k2 : F.Ope
 
 theorem exists_algebraically_independent_coordinates (fx : IsTrivialOn) {g M : ℕ} {V : Set (CoordinateFamily g)} (lv : logT g M) (hV : Sub M V) :
     ∃ J : Fin (complexDimension2 M V + 1) → LayeredIndex g M, ∀ (k : ℕ) (Q : MvPolynomial (Fin (complexDimension2 M V + 1)) ℂ), Q.IsHomogeneous k →
-      (∀ τ ∈ V, eval (bound_of_combined_polynomial_families M τ ∘ J) Q = 0) → Q = 0 :=
+      (∀ τ ∈ V, eval (thetaConstantAtLevel M τ ∘ J) Q = 0) → Q = 0 :=
   exists_independent_coordinate_choice fx.hAdjointPairs fx.hAnticommutators fx.hFieldInput fx.bounded8 lv hV
 
 end GrowthBounds.U

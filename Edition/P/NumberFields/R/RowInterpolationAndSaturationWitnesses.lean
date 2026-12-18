@@ -9,12 +9,12 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
 
 def pairedMassDifference (κ : ℝ) {σ B : Type} [Fintype B] (top bot : B → σ) (a : σ × Fin n → ℝ≥0) : ℝ :=
-  ∑ β, (mass2 n κ (fun j => a (top β, j)) - mass2 n κ fun j => a (bot β, j))
+  ∑ β, (weightedLevelMass n κ (fun j => a (top β, j)) - weightedLevelMass n κ fun j => a (bot β, j))
 
 def ExactRowInterpolationGramBound (ξ : WittFrameCombination W n) (κ : ℝ) : Prop :=
   ∀ {A σ B : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] [Fintype B]
@@ -31,7 +31,7 @@ def ExactRowInterpolationGramBound (ξ : WittFrameCombination W n) (κ : ℝ) : 
 structure SaturatedRowWitness (ξ : WittFrameCombination W n) (κ : ℝ) {A σ B : Type} [Fintype A] [Fintype σ] [DecidableEq σ] [Fintype B]
     (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) (top bot : B →
         σ) {k : ℕ} (N : Fin k → ℤ) (s : ResidueClosureWittVectors p)
-    (a b : σ × Fin n → ℝ≥0) (c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2
+    (a b : σ × Fin n → ℝ≥0) (c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP
         (PrimeCoordinates.PrimeFieldClosure p) p) W.M) : Prop where
   fin : c.HasFiniteDegree2
   fib : c.eval2 (wittResiduePoint s) = ξ Z (inverseBasisMatrix top bot s w) b
@@ -57,10 +57,10 @@ def rowShear {A σ : Type} [DecidableEq σ] (α γ : σ) (t : ResidueClosureWitt
 structure GenericFiberPairingData (ξ : WittFrameCombination W n) (κ : ℝ) {A σ : Type} [Fintype A] [Fintype σ] [DecidableEq σ]
     (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) (α γ : σ) (e : σ × Fin n →
         ℝ≥0) (F : Finset (PrimeCoordinates.PrimeFieldClosure p))
-    (c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2
+    (c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP
         (PrimeCoordinates.PrimeFieldClosure p) p) W.M) : Prop where
   fin : c.HasFiniteDegree2
-  dg : c.degree4 ≤ mass2 n κ (fun j => e (α, j)) - mass2 n κ fun j => e (γ, j)
+  dg : c.degree4 ≤ weightedLevelMass n κ (fun j => e (α, j)) - weightedLevelMass n κ fun j => e (γ, j)
   fib : ∃ B : Finset (PrimeCoordinates.PrimeFieldClosure p), Disjoint B F ∧ ∀ t : PrimeCoordinates.PrimeFieldClosure p,
       t ∉ B → ∀ t' : ResidueClosureWittVectors p, t'.coeff 0 = t →
     c.eval2 (t : PrimeCoordinates.PrimeFieldClosure p) = ξ Z (rowShear α γ t' w) e ∧

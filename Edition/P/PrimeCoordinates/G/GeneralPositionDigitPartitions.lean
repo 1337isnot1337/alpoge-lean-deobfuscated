@@ -64,7 +64,7 @@ end GeneralPosition2
 
 private theorem is_mk_of_rename_fixed {S : Finset CoordSlot} {z : SampleDomain → Γ} (hz : (SignedDigitExpansion.copySupport S).Is z) {g : RenamingGroup}
     (hg : rename2 g z = z) : (SignedDigitExpansion.mk g S).Is z := by
-  show Setoid.ker z = CoordIndex.move g.1 (agreeOn S)
+  show Setoid.ker z = ConfigPartition.move g.1 (agreeOn S)
   rw [← Locality.copySupport_is_iff_ker_eq_agreeOn.1 hz, ← ker_rename, hg]
 
 private theorem neg_mk_eq_partition_box [Fintype Δ] {S₁ S₂ S : Finset CoordSlot} (hd : Disjoint S₁ S₂)

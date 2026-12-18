@@ -18,7 +18,7 @@ theorem finiteSetBound_of_sectionBound (two : TwoIndependentDifferentials) {G G�
   obtain ⟨s, X, a, b, hX, sp, free⟩ := sectionFamily_exists (g + d + 2) M F y (by omega) hy.1
   have top : G^[9] s ≤ G' (g + d) := b.trans (hL.le (hL.1.growth_le_step (i := 1) (hL.1.add_two_le_growth _)) (by norm_num))
   have up : ∀ i, s ≤ G^[i] s := fun i => hG.le_growth_iterate i s
-  have hz : X.x ∈ degree_le_finrank_of_vanishing E ρ X.K := ⟨X.one, fun P hP => by
+  have hz : X.x ∈ affineSolutionSet E ρ X.K := ⟨X.one, fun P hP => by
     by_contra h
     obtain ⟨H, H₀, H₁, H₂⟩ := additionLawsExistIff.2.2.2.2.2.2.2.2.1 X.independentParameterField4 s _ X.x X.T P rfl hX
       (bounded_mono141 (by omega) (hE P hP)) h

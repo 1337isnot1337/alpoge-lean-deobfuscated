@@ -8,7 +8,7 @@ import P.NumberFields.B.BoundedSlopeProofDependencies
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 private theorem house_le_exp_log_house {F : Type} [Field F] [NumberField F] (x : 𝓞 F) :
     house (x : F) ≤ Real.exp (logHouse x) := by

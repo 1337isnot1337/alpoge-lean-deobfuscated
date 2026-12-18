@@ -1,7 +1,10 @@
 /- Reading edition
 Expresses a determinant of concatenated rows as a wedge pairing, identifies its
 coefficients with signed complementary minors, and proves independence of wedges selected
-from a basis.
+from a basis. It also proves signed-reindex invariance of absolute log projective height
+and assembles a wedge orthogonal complement basis. The archive name
+`affine_height_signed_reindex` concerns projective height, not affine height, and
+`hNonzero` twice binds an inequality of indices or subsets, not a nonvanishing fact.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements

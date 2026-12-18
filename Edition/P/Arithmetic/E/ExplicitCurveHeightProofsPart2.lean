@@ -67,7 +67,7 @@ theorem base_supplement_of_selection {a N d J₀ Q : ℕ} (hO : NumberFieldPrime
       hx hm hEval
   exact hPairingNe (hpBound hEmbed hEmbedBound)
 
-theorem imported_below_indices {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) (hk : ImportedBelow X 288 (2 * k + 2)) :
+theorem growth_and_scale_bounds_of_index_bound {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) (hk : ImportedBelow X 288 (2 * k + 2)) :
     ImportedBelow X (3100000000000000 * d) (PrimeBounds.explicitGrowth 2 (amplifiedRuleSystemSize (10 * d) 1 2 k)) ∧
       ImportedBelow X (154000000 * d) (combinedScale (10 * d) 1 2 k) := by
   have hXGe30 : 30 ≤ X := by omega
@@ -95,7 +95,7 @@ theorem weighted_parameter_height_bound : WeightedHeightLinearDegreeExponents :=
   have hc := height_threshold_bound a N d ha hN hOneLeD16
   have hX : 30 * d ≤ 15 * a * N * d := Nat.mul_le_mul_right d (by nlinarith)
   have cast : (15 * a * N * d : ℝ) = ((15 * a * N * d : ℕ) : ℝ) := by push_cast; ring
-  obtain ⟨hIndexJ, hQ⟩ : ImportedBelow _ _ (growthIndex a N d) ∧ ImportedBelow _ _ (selectionIndex a N d) := imported_below_indices hOneLeD16 hX ⟨hk⟩
+  obtain ⟨hIndexJ, hQ⟩ : ImportedBelow _ _ (growthIndex a N d) ∧ ImportedBelow _ _ (selectionIndex a N d) := growth_and_scale_bounds_of_index_bound hOneLeD16 hX ⟨hk⟩
   have h := base_supplement_of_selection (prime_selection_bound_holds a N d hOneLeD16) F hd G α β lam hD s t hst
   rw [cast, ← Nat.cast_pow, ← Nat.cast_pow]
   generalize 15 * a * N * d = X at hK hc hX hIndexJ hQ ⊢

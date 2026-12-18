@@ -28,7 +28,7 @@ theorem finitely_many_curves_with_gain : FinitelyManyCurvesWithGain := BoundedTe
 theorem spread_gain_examples_exist : SpreadGainExamplesExist :=
   BoundedTensorSublattice.curve_existence_of_inputs (second_effective_companion scheme_inputs_hold change) point_bound_inputs.compat11 final_consequence.1 final_consequence.2.1 final_consequence.2.2.1 final_consequence.2.2.2.1 final_consequence.2.2.2.2
 
-theorem rational_curve_with_property : ExistsGenusThreeAmpleMassTwo := BoundedTensorSublattice.final_consequence spread_gain_examples_exist
+theorem exists_genus_three_ample_mass_two : ExistsGenusThreeAmpleMassTwo := BoundedTensorSublattice.final_consequence spread_gain_examples_exist
 
 theorem log_pluriform_criterion : LogPluriformCriterion := BoundedTensorSublattice.log_pluriform_criterion scheme_inputs_hold
 

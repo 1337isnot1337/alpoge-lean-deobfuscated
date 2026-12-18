@@ -132,8 +132,8 @@ theorem minor_mem {b : Fin 4 → F} (hb : ∀ i, b i ∈ R) (i j : Fin 4) : deri
 
 include hδ
 
-theorem cubic_minor_mem {b : Fin 4 → F} (hb : ∀ i, b i ∈ R) (k : Fin 4) : m768693 D δ b k ∈ R := by
-  unfold m768693 deletedRowDerivativeMinor
+theorem cubic_minor_mem {b : Fin 4 → F} (hb : ∀ i, b i ∈ R) (k : Fin 4) : scaledDeletedRowMinor D δ b k ∈ R := by
+  unfold scaledDeletedRowMinor deletedRowDerivativeMinor
   refine mul_mem four_mem (det_fin_three_mem _ fun i j => ?_)
   simp only [Matrix.of_apply]
   fin_cases j
@@ -150,14 +150,14 @@ theorem weighted_symbol_mem {b : Fin 4 → F} (hb : ∀ i, U R (b i)) (hbe : U R
 theorem first_chart_expression_mem {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : firstChartExpression D δ b ∈ R := by
   unfold firstChartExpression
   have hm : ∀ i, b i ∈ R := fun i => (hb i).1
-  have hmi : ∀ k, m768693 D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
+  have hmi : ∀ k, scaledDeletedRowMinor D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
   have hDigitMem2 : ∀ i j, derivativeBracket D b i j ∈ R := minor_mem D hD hm
   apply_rules (maxDepth := 400) [hmi, hDigitMem2, mul_mem, add_mem, pow_mem, div_mem_of_U2, U_pow]
 
 theorem second_chart_expression_mem {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondChartExpression D δ b ∈ R := by
   unfold secondChartExpression octicDifference
   have hm : ∀ i, b i ∈ R := fun i => (hb i).1
-  have hmi : ∀ k, m768693 D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
+  have hmi : ∀ k, scaledDeletedRowMinor D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
   have hDigitMem2 : ∀ i j, derivativeBracket D b i j ∈ R := minor_mem D hD hm
   apply_rules (maxDepth := 400) [hmi, hDigitMem2, mul_mem, add_mem, sub_mem, pow_mem, div_mem_of_U2, U_pow]
 
@@ -180,21 +180,21 @@ theorem valuation_order_zero_of_U {g : F} (hg : U R g) : secondaryOrder (w g) = 
   rw [map_inv₀, valuation_order_inv2] at h2
   omega
 
-theorem coordinate_sup_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (n746359 w b) = 0 :=
+theorem coordinate_sup_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (supCoordValuation w b) = 0 :=
   valuation_order_sup_eq_zero3 _ _ fun i => valuation_order_zero_of_U w hw (hb i)
 
-theorem first_pair_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (e721402 w b) = 0 :=
+theorem first_pair_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (firstPairMaxRatio w b) = 0 :=
   valuation_order_div_eq_zero5 (valuation_order_max_eq_zero4 (valuation_order_zero_of_U w hw (hb 0)) (valuation_order_zero_of_U w hw (hb 1))) (coordinate_sup_order_zero w hw hb)
 
-theorem octic_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) (hbe : U R (octicDifference b)) : secondaryOrder (o097893 w b) = 0 :=
+theorem octic_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) (hbe : U R (octicDifference b)) : secondaryOrder (normalizedOcticDifference w b) = 0 :=
   valuation_order_div_eq_zero5 (valuation_order_zero_of_U w hw hbe) (valuation_order_pow_eq_zero5 (coordinate_sup_order_zero w hw hb) 8)
 
 include hD
 
-theorem wronskian_sup_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (f670928 D w b) :=
+theorem wronskian_sup_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (normalizedBracketSup D w b) :=
   order_nonneg_div_of_order_zero (order_nonneg_finset_sup _ _ fun _ => hw _ (minor_mem D hD (fun i => (hb i).1) _ _)) (valuation_order_pow_eq_zero5 (coordinate_sup_order_zero w hw hb) 2)
 
-theorem paired_wronskian_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (o153732 D w b) :=
+theorem paired_wronskian_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (twoPairBracketMax D w b) :=
   order_nonneg_div_of_order_zero (order_nonneg_max (hw _ (minor_mem D hD (fun i => (hb i).1) _ _))
     (hw _ (minor_mem D hD (fun i => (hb i).1) _ _))) (valuation_order_pow_eq_zero5 (coordinate_sup_order_zero w hw hb) 2)
 
@@ -211,7 +211,7 @@ theorem generator_sup_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0
 
 theorem primary_bound_sq_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) (hbe : U R (octicDifference b)) :
     0 ≤ secondaryOrder (primaryBoundSquared D w δ b) := by
-  unfold primaryBoundSquared p531163
+  unfold primaryBoundSquared octicPairingBoundTerm
   have hn := paired_wronskian_order_nonneg D w hD hw hb
   have he := wronskian_sup_order_nonneg D w hD hw hb
   have hm := first_pair_ratio_order_zero w hw hb
@@ -253,13 +253,13 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {R : Subalgebra K F}
 theorem U_select_coordinate_block {a : Fin 4 → F} {ζ : F} (ha : ∀ i, U R (a i)) (hζ : U R ζ) (q : Fin 3 × Bool)
     (i : Fin 4) : U R (selectedColumn a ζ q i) := by
   rcases q with ⟨j, s⟩
-  fin_cases j <;> cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3] <;>
+  fin_cases j <;> cases s <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3] <;>
     first | exact ha _ | exact U_mul hζ (ha _)
 
-theorem U_selected_octic_difference (D : Derivation K F F) {a : Fin 4 → F} {ζ : F} (hA : ∀ g ∈ base_proof D a, U R g)
+theorem U_selected_octic_difference (D : Derivation K F F) {a : Fin 4 → F} {ζ : F} (hA : ∀ g ∈ octicBaseSet D a, U R g)
     (hζ : ζ ^ 8 = -1) (q : Fin 3 × Bool) : U R (octicDifference (selectedColumn a ζ q)) := by
   rcases q with ⟨j, s⟩
-  fin_cases j <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, octicDifference, mul_pow, hζ] <;>
+  fin_cases j <;> cases s <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, octicDifference, mul_pow, hζ] <;>
     first | exact hA _ ⟨_, _, Or.inr (Or.inr (Or.inl rfl))⟩ | exact hA _ ⟨_, _, Or.inr (Or.inl rfl)⟩
 
 end toChartAtlas
@@ -272,7 +272,7 @@ theorem boundary_valuation_nonneg : BoundaryValuationNonneg := by
   have hD : ∀ g ∈ R, D g ∈ R := fun g hg => (hR g hg).1
   have hδ : ∀ g ∈ R, S.δ d g ∈ R := fun g hg => (hR g hg).2.1
   have hw : ∀ g ∈ R, 0 ≤ secondaryOrder (S.w d g) := fun g hg => (hR g hg).2.2
-  have hA : ∀ g ∈ base_proof D a, boundary_valuation_nonneg.U R g := fun g hg => hRSubring g (hB hg)
+  have hA : ∀ g ∈ octicBaseSet D a, boundary_valuation_nonneg.U R g := fun g hg => hRSubring g (hB hg)
   have ha : ∀ i, boundary_valuation_nonneg.U R (a i) := fun i => hA _ ⟨i, i, Or.inl rfl⟩
   have hζ : boundary_valuation_nonneg.U R (algebraMap K F z) := boundary_valuation_nonneg.U_algebraMap z
   have hZPow8 : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]

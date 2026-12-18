@@ -1,7 +1,12 @@
 /- Reading edition
-Defines band-windowed weight systems, an admissible local parameter bundle, a bounded
-injective lifting predicate, modular coordinate shifts, and triple index types for base
-analytic estimates.
+Defines two-fifths of a height, band-windowed and fifth-band weight systems, the
+`WideScaleApproximationBounds` hypothesis bundle, a bounded injective lifting predicate, a
+modular coordinate shift, and block slot and indexed band weight types. Nothing is proved
+here. Warning: `WideScaleApproximationBounds.baseGridPoint` returns the
+base grid point only; it proves no coefficient bound and no determinant is nonzero. The
+structure fields `hInput3`, `hNLeTwoTheta`, and `prime_power_scale_of_bounds` state
+`(β * sc.T) ^ c ≤ sc.G`, `Real.log N ≤ Θ`, and admissibility of `sc`. Warning:
+`weightedSimplex` states no simplex condition.
 -/
 
 module
@@ -58,7 +63,7 @@ structure WideScaleApproximationBounds (ce C c : ℕ) (B x : ℝ) (sc : Infinite
   hNLeTwoTheta : Real.log N ≤ Θ
   radiusLower : (twoFifths h : ℝ) * Θ ^ C ≤ R
 
-def WideScaleApproximationBounds.exists_bounded_coeffs_det_ne_zero {ce C c : ℕ} {B x : ℝ} {sc : InfiniteDepthScaling} {h η ε Θ : ℝ} {m κ kl logTwoSteps N R : ℕ}
+def WideScaleApproximationBounds.baseGridPoint {ce C c : ℕ} {B x : ℝ} {sc : InfiniteDepthScaling} {h η ε Θ : ℝ} {m κ kl logTwoSteps N R : ℕ}
     (hS : WideScaleApproximationBounds ce C c B x sc h η ε Θ m κ kl logTwoSteps N R) : ExtendedGridPoint :=
   baseGrid2 h η hS.hh hS.hη hS.eta_le_one_div_fifty kl logTwoSteps
 

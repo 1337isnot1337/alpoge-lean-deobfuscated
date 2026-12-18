@@ -1,7 +1,7 @@
 /- Reading edition
-Derives uniform constants and a positive parameter ensuring existence of the required
-witnesses once the input exceeds a cubic threshold and the scale parameters are
-sufficiently separated.
+Assuming DiagonalApproximationHypothesis, for each x finds n₀, β, and K > 0 yielding
+a UniformFourVertexRepresentation when 1 ≤ C, 32 * (x + 1) * (C + β) ≤ C', and n₀ *
+(C + C') ^ 3 ≤ n, via signed-digit expansion and FourVertex.main_box_bound.
 -/
 
 module

@@ -10,11 +10,11 @@ import P.Auxiliary.S.SectionDegreeAndReductionEstimates
 open scoped NNReal BigOperators
 
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.MassAndFiberBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem sum_tails_eq_weighted_sum (n : ℕ) (a : Fin n → ℝ≥0) :
     ∑ l ∈ Finset.range n, level2 a l = ∑ j, a j * ((j : ℕ) + 1) := by
-  unfold EffectiveMixedShimuraModelForm.level2
+  unfold GrowthScaleModels.level2
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]
@@ -32,7 +32,7 @@ theorem lattice_unitDim_eq (n : ℕ) (κ : ℝ) (a : Fin n → ℝ≥0) :
     mass2 n κ a = κ * ∑ l ∈ Finset.range n, (level2 a l : ℝ) := by
   have h := congrArg (fun x : ℝ≥0 => (x : ℝ)) (sum_tails_eq_weighted_sum n a)
   simp only [NNReal.coe_sum, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one] at h
-  rw [h, EffectiveMixedShimuraModelForm.mass2, Finset.mul_sum]
+  rw [h, GrowthScaleModels.mass2, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by ring
 
 theorem interlacing_mass_difference_bounds : InterlacingMassDifferenceBounds := by

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines weighted exponential tensor evaluations and bounds integral decompositions,
-proving stability under addition, integer restriction, and tensor products together with
-an asymptotic restriction lower bound.
+Defines ComparisonData, maps φ and u, and HasIntegralDecomposition T r. Proves
+closure under sum, IntRestricts, integral tensor2, and asymptotic sums (T, W != 0),
+plus φ B <= r if push Sum.inl B asymptotically restricts to T (Nonempty P, B != 0).
 -/
 
 module
@@ -68,7 +68,7 @@ theorem u_mono_of_ratRestricts {S : (∀ v, Y v) → ℚ} {T : (∀ v, Y' v) →
   · exact D.u_zero.trans_le (D.u_nonneg T)
   rw [D.u_of_ne_zero hS, D.u_of_ne_zero (h.ne_zero_of_ne_zero hS), Real.exp_le_exp]
   exact div_le_div_of_nonneg_right
-    (sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (TensorValuation.upper_companion _ h id) (D.nonneg ω)) D.G_pos.le
+    (sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (TensorValuation.val_le_of_ratRestricts _ h id) (D.nonneg ω)) D.G_pos.le
 
 theorem u_tensor (S : (∀ v, Y v) → ℚ) (T : (∀ v, Y' v) → ℚ) : D.u (tensor2 S T) = D.u S * D.u T := by
   rcases eq_or_ne S 0 with rfl | hS
@@ -102,7 +102,7 @@ theorem HasIntegralDecomposition.nonneg2 (h : D.HasIntegralDecomposition T r) : 
   let ⟨_, _, _, _, _, hu⟩ := h
   (sum_nonneg fun _ _ => D.u_nonneg _).trans hu
 
-theorem HasIntegralDecomposition.curve_coordinates_integral_over_x (h : D.HasIntegralDecomposition T r) : Integral T := by
+theorem HasIntegralDecomposition.integral (h : D.HasIntegralDecomposition T r) : Integral T := by
   obtain ⟨ι, _, S, rfl, hS, -⟩ := h
   intro x
   choose n hn using fun j => hS j x
@@ -120,8 +120,8 @@ theorem HasIntegralDecomposition.of_intRestricts (h : D.HasIntegralDecomposition
   obtain ⟨ι, _, S, rfl, hS, hu⟩ := h
   obtain ⟨C, hC⟩ := hW
   have hres : ∀ j, IntRestricts (localApply (fun v a b => (C v a b : ℚ)) (S j)) (S j) := fun j => ⟨C, fun _ => rfl⟩
-  exact ⟨ι, _, _, (funext hC).trans (localApply_sum ..), fun j => (hres j).curve_coordinates_integral_over_x (hS j),
-    (sum_le_sum fun j _ => D.u_mono_of_ratRestricts (hres j).upper_companion).trans hu⟩
+  exact ⟨ι, _, _, (funext hC).trans (localApply_sum ..), fun j => (hres j).preserves_integral (hS j),
+    (sum_le_sum fun j _ => D.u_mono_of_ratRestricts (hres j).toRatRestricts).trans hu⟩
 
 protected theorem HasIntegralDecomposition.tensor2 (h : D.HasIntegralDecomposition T r) (hW : Integral W) :
     D.HasIntegralDecomposition (tensor2 T W) (r * D.u W) := by
@@ -157,10 +157,10 @@ theorem HasIntegralDecomposition.asymp_restricts_add {S S' : (∀ v, Y'' v) → 
   have r₁ : RatRestricts T (R true) := RatRestricts.sub' (fun v a => (a, y' v)) fun _ => rfl
   have r₂ : RatRestricts W (R false) := RatRestricts.sub' (fun v a => (y v, a)) fun _ => rfl
   have hsum := AsympRestricts.sum_le_sigma (O := D.O) (S := fun b => cond b S S') (T := R)
-    (Bool.forall_bool.2 ⟨⟨h₂.curve_coordinates_integral_over_x, r₂.ne_zero_of_ne_zero hW⟩,
-        h₁.curve_coordinates_integral_over_x, r₁.ne_zero_of_ne_zero hT⟩)
-    (Bool.forall_bool.2 ⟨hS'.trans_ratRestricts h₂.curve_coordinates_integral_over_x r₂,
-        hS.trans_ratRestricts h₁.curve_coordinates_integral_over_x r₁⟩)
+    (Bool.forall_bool.2 ⟨⟨h₂.integral, r₂.ne_zero_of_ne_zero hW⟩,
+        h₁.integral, r₁.ne_zero_of_ne_zero hT⟩)
+    (Bool.forall_bool.2 ⟨hS'.trans_ratRestricts h₂.integral r₂,
+        hS.trans_ratRestricts h₁.integral r₁⟩)
   obtain ⟨R', hR', hres⟩ := sigma_eq_sum (W := fun _ : Bool => fun v => Y v × Y' v) R
   rw [Fintype.sum_bool] at hsum hR'
   exact ⟨_, hsum, hR' ▸ (h₁.of_intRestricts (hres true)).add (h₂.of_intRestricts (hres false))⟩

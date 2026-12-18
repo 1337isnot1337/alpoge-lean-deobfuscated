@@ -108,7 +108,7 @@ theorem shear_compatible_support_fiber_limit {d : ℕ} {N : Finset (OnePoint (Pr
     rw [← out, smul_support_fiber_limit]
     exact supportFiberLimit_congr p _ _ _ _ fun v hWitness => (hz' v hWitness).2.2 σ hσ
 
-variable {D : WeightedSupportData W} {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+variable {D : WeightedSupportData W} {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
 include h hG
 
 theorem eventually_matches_growth_support_fiber_limit {N : Finset (OnePoint (PrimeFieldClosure p))} (hz : ∀ v ∈ N, IsEventualGramLift G g (β v) (z v)) (s) :

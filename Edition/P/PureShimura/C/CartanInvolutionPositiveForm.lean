@@ -56,7 +56,7 @@ theorem cartanForm_coroot_nonneg {e u : G} (h : ⁅e, u⁆ = 0) : 0 ≤ cartanIn
   rw [smul_lie, lie_lie, h, lie_zero, sub_zero, map_smul, LinearMap.smul_apply, C.adjoint_lie, smul_eq_mul]
   linarith [C.nonneg8 ⁅θ e, u⁆]
 
-@[reducible] def normalize_with_positions : InnerProductSpace.Core ℝ G where
+@[reducible] def cartanInnerProductCore : InnerProductSpace.Core ℝ G where
   inner x y := cartanInnerProduct κ θ x y
   conj_inner_symm x y := C.cartanForm_symm y x
   re_inner_nonneg := C.nonneg8
@@ -66,20 +66,20 @@ theorem cartanForm_coroot_nonneg {e u : G} (h : ⁅e, u⁆ = 0) : 0 ≤ cartanIn
 
 variable [FiniteDimensional ℝ G]
 theorem isDiagonalizable {h : G} (p : θ h = -h) : IsDiagonalizable h := by
-  letI := C.normalize_with_positions.toNormedAddCommGroup
-  letI : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.normalize_with_positions.toCore
+  letI := C.cartanInnerProductCore.toNormedAddCommGroup
+  letI : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.cartanInnerProductCore.toCore
   exact orthogonal_eq_bot_iff.1 (LinearMap.IsSymmetric.orthogonalComplement_iSup_eigenspaces_eq_bot (T := ad h)
     fun x y => (C.adjoint_lie h x y).trans (by rw [p, neg_lie, map_neg, neg_neg]; rfl))
 
 theorem proj (S : Submodule ℝ G) (x : G) : ∃ r ∈ S, ∀ u ∈ S, cartanInnerProduct κ θ u (x - r) = 0 := by
-  letI := C.normalize_with_positions.toNormedAddCommGroup
-  letI : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.normalize_with_positions.toCore
+  letI := C.cartanInnerProductCore.toNormedAddCommGroup
+  letI : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.cartanInnerProductCore.toCore
   obtain ⟨r, a, z, b, rfl⟩ := S.exists_add_mem_mem_orthogonal x
   exact ⟨r, a, fun u h => by rw [add_sub_cancel_left]; exact b u h⟩
 
 theorem weightedProductSum (x y : G) : cartanInnerProduct κ θ ⁅x, y⁆ ⁅x, y⁆ ≤ cartanInnerProduct κ θ x x * cartanInnerProduct κ θ y y := by
-  letI := C.normalize_with_positions.toNormedAddCommGroup
-  letI : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.normalize_with_positions.toCore
+  letI := C.cartanInnerProductCore.toNormedAddCommGroup
+  letI : InnerProductSpace ℝ G := InnerProductSpace.ofCore C.cartanInnerProductCore.toCore
   let b := stdOrthonormalBasis ℝ G
   have e : cartanInnerProduct κ θ x x = ∑ i, inner ℝ ⁅θ x, b i⁆ ⁅θ x, b i⁆ := by
     rw [mk_eq_of_eventuallyEq, C.tr, LinearMap.trace_eq_sum_inner _ b, ← Finset.sum_neg_distrib]

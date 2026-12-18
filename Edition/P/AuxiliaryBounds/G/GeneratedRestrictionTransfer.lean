@@ -21,8 +21,8 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates.F
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : Ext L)
 
 theorem generated_restriction_of_generated (I : Finset CoordSlot) {κ : Type} [Fintype κ] (S : h.W.M.Sub κ)
-    (hS : SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F I) κ S) :
-    SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.A.F I) (κ × h.D) (h.e κ S) := by
+    (hS : SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) κ S) :
+    SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.A.F I) (κ × h.D) (h.e κ S) := by
   induction hS with
   | gen hU =>
     obtain ⟨x, a, hx, hxI, rfl⟩ := hU

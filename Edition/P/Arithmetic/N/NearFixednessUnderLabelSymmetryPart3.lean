@@ -13,10 +13,10 @@ import P.Auxiliary.E.EquivariantModelPermutationAction
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.HasLabelSymmetry
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
 
 theorem filtration_map_comp {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht : f ⊤ = ⊤)
-    {φ : ℝ → ℝ} (h : Filtration2.FrobeniusData φ) (hc : Continuous φ) (x : Filtration2 L) :
+    {φ : ℝ → ℝ} (h : Filtration2.MonotoneWithLinearGrowth φ) (hc : Continuous φ) (x : Filtration2 L) :
     Filtration2.map2 f hWitness ht (Filtration2.comp φ h x) = Filtration2.comp φ h (Filtration2.map2 f hWitness ht x) := by
   ext a
   rw [Filtration2.step_map]

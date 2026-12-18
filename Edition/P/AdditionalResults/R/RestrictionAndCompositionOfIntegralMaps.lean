@@ -14,13 +14,13 @@ open Matrix
 variable {Γ ι κ μ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
   [Fintype μ] [DecidableEq μ]
 
-theorem mono {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} (h : a ∈ Hom L L' ⊤) :
+theorem mono {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {Δ : Subgroup Γ} {a : Matrix κ ι ℤ} (h : a ∈ Hom L L' ⊤) :
     a ∈ Hom L L' Δ := by
   obtain ⟨h1, h2⟩ := h
   show intMatrixCast4 ℝ a * L.j = L'.j * intMatrixCast4 ℝ a ∧ ∀ s ∈ Δ, intMatrixCast4 ProfiniteIntegers a * L.ρ s = L'.ρ s * intMatrixCast4 ProfiniteIntegers a
   exact ⟨h1, fun s _ => h2 s (Subgroup.mem_top s)⟩
 
-theorem comp {L₁ : Scheme2 Γ ι} {L₂ : Scheme2 Γ κ} {L₃ : Scheme2 Γ μ} {Δ : Subgroup Γ} {a : Matrix μ κ ℤ}
+theorem comp {L₁ : LatticeRepresentationData Γ ι} {L₂ : LatticeRepresentationData Γ κ} {L₃ : LatticeRepresentationData Γ μ} {Δ : Subgroup Γ} {a : Matrix μ κ ℤ}
     {b : Matrix κ ι ℤ} (ha : a ∈ Hom L₂ L₃ Δ) (hb : b ∈ Hom L₁ L₂ Δ) : a * b ∈ Hom L₁ L₃ Δ := by
   obtain ⟨a1, a2⟩ := ha
   obtain ⟨hCommJ, hCommRest⟩ := hb
@@ -33,7 +33,7 @@ theorem comp {L₁ : Scheme2 Γ ι} {L₂ : Scheme2 Γ κ} {L₃ : Scheme2 Γ μ
 end TorsionPoints2.P.RestrictedHomComposition
 
 open TorsionPoints2 TorsionPoints2.P.RestrictedHomComposition Matrix in
-theorem TorsionPoints2.P.change_support_weight_bound (hS : StableSublatticeRealization) : KeyVanishingStatement := by
+theorem TorsionPoints2.P.change_support_weight_bound (hS : StableSublatticeRealization) : RigidityFromProjectionBound := by
   intro Γ ι _ _ _ L Δ X hF n H hH
   obtain ⟨L₁, T, hT, T', hT', h1, h2, hΛ⟩ := hS Γ ι L n H hH
   obtain ⟨N, hNX, hNSpec, hP⟩ := hF L₁ ⟨rfl, T, hT, n, n.pos, T', h1⟩

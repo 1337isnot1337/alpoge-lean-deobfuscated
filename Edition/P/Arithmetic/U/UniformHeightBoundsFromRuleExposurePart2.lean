@@ -24,11 +24,11 @@ def IntegerVanishingReduction (importedConstantSizeC : ℕ → ℕ) : Prop :=
     ∃ 𝒯 : List RuleSystem, (∀ T ∈ 𝒯, T.WellFormed ∧ T.k ≤ importedConstantSizeC k) ∧
       ∀ J₀ Q : ℕ, (∀ T ∈ 𝒯, T.IsGradeExposed J₀ Q) → PrimeSelectionBound ι κ φ n s k ((J₀ + Q + 1) * importedConstantSizeC k) ((Q + 1) * importedConstantSizeC k)
 
-def numberFieldVanishingReduction (importedBlockSize : ℕ → ℕ) : Prop :=
-  (∀ k, k ^ 2 ≤ importedBlockSize k) ∧
+def numberFieldVanishingReduction (blockSizeBound : ℕ → ℕ) : Prop :=
+  (∀ k, k ^ 2 ≤ blockSizeBound k) ∧
   ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k J₀ Q : ℕ), Fintype.card ι ≤ k → Fintype.card κ ≤ k →
-    d ≤ k → 0 < n → n ≤ k → s ≤ k → PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (importedBlockSize k) J₀ Q →
-    NumberFieldPrimeSelectionBound d ι κ n s k J₀ ((Q + 1) * importedBlockSize k)
+    d ≤ k → 0 < n → n ≤ k → s ≤ k → PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (blockSizeBound k) J₀ Q →
+    NumberFieldPrimeSelectionBound d ι κ n s k J₀ ((Q + 1) * blockSizeBound k)
 
 def ComputableAuxiliaryCertificates : Prop := ∃ (s : ℕ) (estimates_of_tangent_lift kf : ℕ → ℕ), Computable estimates_of_tangent_lift ∧ Computable kf ∧ ∀ l, LocalCertificate s l (estimates_of_tangent_lift l) (kf l)
 
@@ -60,18 +60,18 @@ theorem two_le_deg_param (d t : ℕ) : 2 ≤ exponentR d t := by
   unfold exponentR
   nlinarith
 
-theorem height_bound_of_rule_list_exposure {importedConstantSizeC importedBlockSize : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (hC : IntegerVanishingReduction importedConstantSizeC) (hO : numberFieldVanishingReduction importedBlockSize) (hF : IntegralTupleConstruction cF)
+theorem height_bound_of_rule_list_exposure {importedConstantSizeC blockSizeBound : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (hC : IntegerVanishingReduction importedConstantSizeC) (hO : numberFieldVanishingReduction blockSizeBound) (hF : IntegralTupleConstruction cF)
     (hA : nullMembershipStatement) (hG : HeightBoundReduction) {s m κ d t : ℕ} (hd : 1 ≤ d) (hc : LocalCertificate s (certificateScaleIndex s d t) m κ) :
-    ∃ 𝒯 : List RuleSystem, (∀ T ∈ 𝒯, T.WellFormed ∧ T.k ≤ importedConstantSizeC (importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ))) ∧
+    ∃ 𝒯 : List RuleSystem, (∀ T ∈ 𝒯, T.WellFormed ∧ T.k ≤ importedConstantSizeC (blockSizeBound (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ))) ∧
       ∀ J₀ Q : ℕ, (∀ T ∈ 𝒯, T.IsGradeExposed J₀ Q) → StatementData.FieldInequalityAt d (1 / (t + 1)) (auxiliaryBound4 cF d t
-        ((J₀ + Q + 1) * importedConstantSizeC (importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ)))
-        (((Q + 1) * importedConstantSizeC (importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ)) + 1) * importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ))) := by
+        ((J₀ + Q + 1) * importedConstantSizeC (blockSizeBound (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ)))
+        (((Q + 1) * importedConstantSizeC (blockSizeBound (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ)) + 1) * blockSizeBound (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ))) := by
   obtain ⟨k, hk⟩ : ∃ k, k = requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ := ⟨_, rfl⟩
   obtain ⟨h1, h2, h3, h4⟩ := encode_lower_bounds2 s (certificateScaleIndex s d t) m κ hd (two_le_deg_param d t)
   rw [← hk] at h1 h2 h3 h4 ⊢
   have hs := hO.1 k
-  have hKLeImp : k ≤ importedBlockSize k := le_trans (by nlinarith) hs
-  obtain ⟨𝒯, hT, h⟩ := hC (AuxVar2 (exponentR d t) × Fin d) (Fin 7 × Fin d) Unit (m + 1) (d + 1) (importedBlockSize k)
+  have hKLeImp : k ≤ blockSizeBound k := le_trans (by nlinarith) hs
+  obtain ⟨𝒯, hT, h⟩ := hC (AuxVar2 (exponentR d t) × Fin d) (Fin 7 × Fin d) Unit (m + 1) (d + 1) (blockSizeBound k)
     (by rw [Fintype.card_prod, Fintype.card_fin]; nlinarith [Nat.mul_le_mul h1 (show d ≤ k by omega)])
     (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; nlinarith [Nat.mul_le_mul h2 (show d ≤ k by omega)])
     (by rw [Fintype.card_unit]; omega) (Nat.succ_pos m) (h4.trans hKLeImp) (h3.trans hKLeImp)
@@ -99,7 +99,7 @@ theorem exists_common_grade_exposure (hM : gradeExposedConj) (𝒯 : List RuleSy
     refine ⟨max J J', max Q Q', List.forall_mem_cons.2 ⟨hT.mono (le_max_right _ _) (le_max_right _ _), fun T' hT' => ?_⟩⟩
     exact (hl T' hT').mono (le_max_left _ _) (le_max_left _ _)
 
-theorem uniform_of_explicit_tower_bounds {importedConstantSizeC importedBlockSize : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (hO : numberFieldVanishingReduction importedBlockSize)
+theorem uniform_of_explicit_tower_bounds {importedConstantSizeC blockSizeBound : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (hO : numberFieldVanishingReduction blockSizeBound)
     (hF : IntegralTupleConstruction cF) (hA : nullMembershipStatement) (hG : HeightBoundReduction) : StatementData.Uniform3 := by
   intro ε hε d
   rcases Nat.eq_zero_or_pos d with rfl | hd

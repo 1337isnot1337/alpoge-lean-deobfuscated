@@ -1,7 +1,8 @@
 /- Reading edition
-Uses a geometric-sum identity and Verschiebung iterates in characteristic p to show that
-multiplying a Witt vector by its truncated inverse factor matches a Teichmüller power on
-initial coordinates.
+Uses a geometric-sum identity and Verschiebung iterates in characteristic `p`. It shows
+that multiplying a Witt vector by its truncated inverse factor matches a Teichmüller power
+on initial coordinates. It also records initial coefficient facts for subtraction and
+negation. The name `hWitness` states that an initial coefficient is zero in each use.
 -/
 
 module

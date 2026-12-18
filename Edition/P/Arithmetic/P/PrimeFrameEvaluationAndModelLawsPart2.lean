@@ -9,12 +9,12 @@ import P.Arithmetic.L.LiftedConstraintLatticeModelsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
-def nearFixedUnderInverseRenaming : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (S : FrobeniusData d n) {dep : ι → ℕ}
+def nearFixedUnderInverseRenaming : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (S : PrimePowerApproximationData d n) {dep : ι → ℕ}
   (F : IsPlaneNorm dep → IntegerObservable) (z : ι → ℤ) (g : finiteRenamingGroup) (y : A.M.F) (e p p' m : ℝ), (∀ α, Loc (F α)) → IsAdapted (renameFamily2 g F) (G.survives dep z F) p' →
   HasBoundedFibers.HasModApproxInvariantApprox S F y e (p + p') m → HasBoundedFibers.HasModApproxInvariantApprox S F (g⁻¹ • y) e p m
 def ScaledShearNondegeneracyAndTranslation : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (N q : ℕ) [NeZero N] (SubmodulesInCoordinateSpan : ι → ℕ) (z : ι → ℤ)

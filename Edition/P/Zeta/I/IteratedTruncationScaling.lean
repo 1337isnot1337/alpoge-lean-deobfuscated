@@ -41,7 +41,7 @@ theorem profileWeight_mono (hη : 0 ≤ η) {s s' : ℕ} (hs : s ≤ s') : shift
   unfold shiftedWeightSum WeightSystem.wt
   refine Finset.sum_le_sum fun ℓ _ => Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun k _ => ?_
   refine mul_le_mul_of_nonneg_right ?_ (sub_nonneg.2 (Real.exp_le_exp.2 (by nlinarith)))
-  unfold WeightSystem.exists_weights_halve_of_truncate
+  unfold WeightSystem.indicatorBelow
   dsimp only
   split_ifs with h1 h2 h2
   · exact le_rfl

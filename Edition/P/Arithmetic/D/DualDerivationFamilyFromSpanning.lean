@@ -88,7 +88,7 @@ theorem dual_of_log_tangent_forms : DualOfLogTangentForms := by
         rw [← this]
         exact mul_mem h1 (inv_mem h0)
       have htop : dual_of_log_tangent_forms.field N = ⊤ := by
-        rw [eq_top_iff, ← X.auxProof, IntermediateField.adjoin_le_iff]
+        rw [eq_top_iff, ← X.coordinatesGenerateField, IntermediateField.adjoin_le_iff]
         rintro _ ⟨i, rfl⟩
         exact hx i
       rw [eq_top_iff, ← KaehlerDifferential.span_range_derivation, Submodule.span_le]
@@ -107,7 +107,7 @@ theorem dual_of_log_tangent_forms : DualOfLogTangentForms := by
       field_simp [ne_zero_of_notMem ht]
       ring
     rw [key]
-    exact (compare_of_coordinate_dependence p).mul_mem (inv_mem_local_ring_of_not_mem_prime ht)
-      ((compare_of_coordinate_dependence p).sub_mem (chart2 _ htw) ((compare_of_coordinate_dependence p).mul_mem hw (chart2 _ t.2)))
+    exact (localRingSubalgebra p).mul_mem (inv_mem_local_ring_of_not_mem_prime ht)
+      ((localRingSubalgebra p).sub_mem (chart2 _ htw) ((localRingSubalgebra p).mul_mem hw (chart2 _ t.2)))
 
 end ArithmeticCore.imports

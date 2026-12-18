@@ -17,7 +17,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.TaggedLimits
+namespace AuxiliaryTheory.GrowthScaleModels.TaggedLimits
 open MetricCone
 variable {R : GrowthScale} {S : FinitePlace2 R} {σ : Type} [Fintype σ] [DecidableEq σ]
 
@@ -108,4 +108,4 @@ theorem exists_point_of_approx {y : ℕ → S.A.M.F} (adm : S.IsAdmissibleExtens
   have := mul_le_mul_of_nonneg_right hTailBound pos.le
   linarith [dist_truncate_le (S.A.restrictValue P (y i)) (S.ζ (i, P) (E (i, P)) a) (A * S.lam i)]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.TaggedLimits
+end AuxiliaryTheory.GrowthScaleModels.TaggedLimits

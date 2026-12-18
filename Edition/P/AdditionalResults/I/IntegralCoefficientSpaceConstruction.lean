@@ -7,13 +7,13 @@ import P.AdditionalResults.H.HeightDescentStepStatements
 set_option autoImplicit false
 
 namespace ValuationHeights3.Assembly5
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 noncomputable section
 
 theorem bounded_integral_coefficient_space : EffectiveNullstellensatz5 := fun M κ δ D k G ok => by
   classical
-  obtain ⟨s, s1, s2⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (R := hFLe3 M Qbar) {P ∈ D.I | P.totalDegree ≤ k}).1
+  obtain ⟨s, s1, s2⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (R := FinSuccPolynomial M Qbar) {P ∈ D.I | P.totalDegree ≤ k}).1
     (IsNoetherian.noetherian _)
   have l := ok.le
   have t2 := D.two
@@ -50,12 +50,12 @@ theorem bounded_integral_coefficient_space : EffectiveNullstellensatz5 := fun M 
   have w : ((x i)⁻¹ • x) i = 1 := inv_mul_cancel₀ z
   have u := congrArg (aeval ((x i)⁻¹ • x)) (e i)
   have v : ∀ P : s, aeval ((x i)⁻¹ • x) P.1 = 0 := fun P => Homogeneous3.ideal_le_smul_of_homogeneous D.hom hx.ge _ (s1 P.2).1
-  have c : ∀ P : hFLe3 M Qbar, P.totalDegree ≤ t → ∑ m ∈ Finset.range (t + 1), aeval ((x i)⁻¹ • x) (homogeneousComponent m P) =
+  have c : ∀ P : FinSuccPolynomial M Qbar, P.totalDegree ≤ t → ∑ m ∈ Finset.range (t + 1), aeval ((x i)⁻¹ • x) (homogeneousComponent m P) =
       aeval ((x i)⁻¹ • x) P := fun P b => by
     rw [← map_sum, ← Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ b)) fun m _ q => homogeneousComponent_eq_zero _ _
       (not_le.1 (mt Finset.mem_range_succ_iff.2 q)), sum_homogeneousComponent]
   show aeval x _ = 0
-  rw [← smul_inv_smul₀ z x, E291425.aeval_smul_of_is_homogeneous ((isHomogeneous_X_pow i _).sub (IsHomogeneous.sum _ _ _ fun j _ => (hm j).mul (D.mapFilt j)))]
+  rw [← smul_inv_smul₀ z x, ArithmeticBackground.aeval_smul_of_is_homogeneous ((isHomogeneous_X_pow i _).sub (IsHomogeneous.sum _ _ _ fun j _ => (hm j).mul (D.mapFilt j)))]
   refine mul_eq_zero_of_right _ ?_
   simp only [Fintype.sum_sum_type, Fintype.sum_option, map_add, map_sum, map_mul, map_sub, map_one, Sum.elim_inl, Sum.elim_inr,
     Option.elim, aeval_X, w, v, sub_self, mul_zero, zero_mul, Finset.sum_const_zero, zero_add, add_zero] at u

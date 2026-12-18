@@ -1,6 +1,9 @@
 /- Reading edition
-Constructs a quotient killing monomials of weight at least t + 1 and proves that equality
-there preserves coefficients of weight at most t.
+Proves that frame solutions and vanishing transport along ring maps. Constructs a
+quotient by the ideal spanned by monomials of weight at least t + 1. Equality there
+preserves coefficients of weight at most t. No claim is made about weights strictly
+between t and t + 1. Also defines the truncated Witt variables and map, and a perturbed
+family from its own three inputs, with no frame or tower index input.
 -/
 
 import P.ExplicitBounds.N.NestedWittPerturbationFiltration

@@ -10,7 +10,7 @@ import P.Arithmetic.E.ExplicitTowerBoundsForAbcConstants
 namespace ArithmeticCore.TowerConstants2
 
 theorem rule_system_threshold_bound : lengthBoundHolds E.InfiniteDepthScaling.ruleSystemThreshold :=
-  fun _ _ hT hτ hι hn => E.InfiniteDepthScaling.rule_system_estimate_of_threshold E.InfiniteDepthScaling.slope_one_ingredients hT hτ hι hn
+  fun _ _ hT hτ hι hn => E.InfiniteDepthScaling.rule_system_estimate_of_threshold E.InfiniteDepthScaling.scaling_reduction_steps hT hτ hι hn
 
 section
 variable (hL : lengthToSelectionReduction) (hH : PrimeSelectionOfCoordinateVanishing) (hF : PrimeSelectionToHeightReduction) (hT : CutoffBound)

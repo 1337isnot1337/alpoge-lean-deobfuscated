@@ -9,12 +9,12 @@ import P.PureShimura.C.ChevalleyGroupBruhatDecomposition
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 IsLocalRing
 open Ideal (mem_span_singleton)
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 
 theorem finiteGrowth_of_padicRing : ForAllLargePrimes fun p _ _ H _ _ _ => ∀ (A : Type) [CommRing A], TorsionApproximation p A → FiniteGrowthAlgebra.TaggedIndex H A := fun _ _ H s =>
   ⟨(killingMatrix2 H.L ℤ).det.natAbs + 3, by omega, fun _ p _ hp c _ A _ P => s.hRelation3 le_rfl (by
@@ -67,7 +67,7 @@ structure LocalLiftData (k : ℕ) where
   I : inductionData a U φ k
   ignoreExtra : normProduct.Lift a φ
   nb : levelPowerOperator a U I.x
-variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : hFLe3 e}
+variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : EnvironmentMatrix e}
   {g g' c h s : MatrixGroup e} {𝔥 : PointCountHypotheses}
 abbrev LocalLiftData.On2 (J : LocalLiftData e k) (z : J.U.S →+* e.W) := J.a.On2 ((e.ι.comp z).comp J.I.x)
 theorem LocalLiftData.modular_uniform_below_budget (J : LocalLiftData e k) (z : J.U.S →+* e.W) : IsUnit (J.I.e.map z).det := isUnit_det2 (map15 J.I.fr.1 z).1.1
@@ -108,7 +108,7 @@ theorem hFlatRep (q : (pIdeal p A).IsPrime) : ∃ x : SquareMatrix _ (ZMod (p ^ 
 omit P l b u f t o
 
 theorem trans (s : z ∈ J.U.coefficientSpace) (s' : z' ∈ J'.U.coefficientSpace) (hβ : SubmoduleModel D p β) (on : J.On2 z y E) (hOnTarget : J'.On2 z' (translateWitt β y) E')
-    (hc : E' * criterion_of_coordinate_denominators β = netParams e c * E) (hh : tailComplementSum p k (J'.I.e.map z' * c) (h * J.I.e.map z)) (hg : tailComplementSum p k (h * g) g')
+    (hc : E' * ratMatrixToComplex β = netParams e c * E) (hh : tailComplementSum p k (J'.I.e.map z' * c) (h * J.I.e.map z)) (hg : tailComplementSum p k (h * g) g')
     (L : SameWeightHeightLe J.U (matchingSectionSet J.I E₀ g) z) : SameWeightHeightLe J'.U (matchingSectionSet J'.I E₀ g') z' := by
   obtain ⟨_, sp⟩ := κ.span
   obtain ⟨_, n⟩ := κ.nb
@@ -141,7 +141,7 @@ theorem trans (s : z ∈ J.U.coefficientSpace) (s' : z' ∈ J'.U.coefficientSpac
     have := map22 v hm
     rwa [Matrix.map_mul, Matrix.map_mul, castMatrix_map] at this
   have pt : ∀ (v : T.S →+* e.W) y E, b.On2 ((e.ι.comp v).comp x) y E → ∃ F F', J.On2 (v.comp π) y F ∧ J'.On2 (v.comp ρ) (translateWitt β y) F' ∧
-      netParams e (q.map v) * (F' * criterion_of_coordinate_denominators β) = F := fun v y E a => by
+      netParams e (q.map v) * (F' * ratMatrixToComplex β) = F := fun v y E a => by
     obtain ⟨F, a1, a2⟩ := exists_frame_over_translation κ.h3 (Dvd.intro M rfl) o a
     obtain ⟨F', a3, hFactorSpec⟩ := exists_frame_over_translation κ.h3 (Dvd.intro M rfl) o' a
     rw [RingHom.comp_assoc, hFirstTranslation, rational_action_one] at a1
@@ -169,4 +169,4 @@ theorem trans (s : z ∈ J.U.coefficientSpace) (s' : z' ∈ J'.U.coefficientSpac
   exact congrMod_mul_right _ hg
 end BoundedHypotheses
 
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

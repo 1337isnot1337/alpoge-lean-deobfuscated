@@ -8,7 +8,7 @@ import P.NumberFields.P.ProofStepStatementRegistry
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable ModApprox)
 
 private theorem is_frame_scale_rows_iff {p : ℕ} [Fact p.Prime] [NeZero p] {B σ : Type}
@@ -100,7 +100,7 @@ private theorem local_rep_swap_rows (hPK : ModelPointGeometry) (hP : P ∈ S.W) 
 
 private theorem local_rep_row_add_of_tail_le (hPK : ModelPointGeometry) (hP : P ∈ S.W) (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial)
     (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ) (c : A.CoordPolynomial) {α γ : σ} (hαγ : α ≠ γ)
-    (hIndexLe8 : ∀ l, level2 (fun j => a (α, j)) l ≤ level2 (fun j => a (γ, j)) l)
+    (hIndexLe8 : ∀ l, tailWeight (fun j => a (α, j)) l ≤ tailWeight (fun j => a (γ, j)) l)
     (h : S.IsFrameApproximationAtPrime P Z w a y e p) :
     S.IsFrameApproximationAtPrime P Z (addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => c) w) a y e p := by
   obtain ⟨hw, h⟩ := h
@@ -122,8 +122,8 @@ theorem local_row_operations_of_inputs : swapAtStep := by
   have hPvUnit : IsUnit (P.2 (v : A.CoordPolynomial)) := by
     rw [map_intCast]
     exact isUnit_of_mul_isUnit_right hNvUnit
-  have hIndexLe8 : ∀ l, level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (α, j)) l ≤
-      level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (γ, j)) l := by
+  have hIndexLe8 : ∀ l, tailWeight (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (α, j)) l ≤
+      tailWeight (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (γ, j)) l := by
     intro l
     have h3 := (hPrime S (o ∘ Equiv.swap α γ) fun β => ho _).2.2.1
     rw [h3, h3]

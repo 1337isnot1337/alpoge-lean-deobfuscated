@@ -91,16 +91,16 @@ private theorem lifted_logDeriv_matrix_eq_map (hlift : ∀ y i, v' (.inl i) (ε.
   simp [hlift, map_div₀]
 
 private theorem logDeriv_matrix_det_ne_zero (hGermBasic : GermBasicProperties) (hR : 𝒢.Admissible4 a X L 2) (hWitness : 𝒢.GridBoundary X L v)
-    (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0) :
+    (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I).det ≠ 0) :
     (Matrix.of fun k b => v k (f (I b)) / f (I b)).det ≠ 0 := by
   have hm := fun k b => log_deriv_mem_and_val_eq_div f v hGermBasic hR hWitness hf k (I b)
   let N : Matrix (Fin r) (Fin r) 𝒢.z.A := Matrix.of fun k b => ⟨_, (hm k b).1⟩
   have h₁ : (Matrix.of fun k b => v k (f (I b)) / f (I b)) = 𝒢.z.A.subtype.mapMatrix N := by
     ext k b
     rfl
-  have h₂ : ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I = 𝒢.z.φ.mapMatrix N := by
+  have h₂ : ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I = 𝒢.z.φ.mapMatrix N := by
     ext k b
-    simp only [ratioMinorMatrix, Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Function.comp_apply, RingHom.mapMatrix_apply,
+    simp only [ratioMinorMatrix, Germ.derivationEvalMatrix, Matrix.of_apply, Function.comp_apply, RingHom.mapMatrix_apply,
       Matrix.map_apply, N]
     rw [← val_eq_phi_of_mem5 _ (hm k b).1]
     exact (hm k b).2.symm
@@ -111,7 +111,7 @@ private theorem logDeriv_matrix_det_ne_zero (hGermBasic : GermBasicProperties) (
   rw [h₂, ← RingHom.map_det, hN, map_zero]
 
 theorem lifted_logDeriv_matrix_det_ne_zero (hGermBasic : GermBasicProperties) (hR : 𝒢.Admissible4 a X L 2) (hWitness : 𝒢.GridBoundary X L v) (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f)
-    (hlift : ∀ y i, v' (.inl i) (ε.j y) = ε.j (v i y)) (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0) :
+    (hlift : ∀ y i, v' (.inl i) (ε.j y) = ε.j (v i y)) (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I).det ≠ 0) :
     (Matrix.of fun a b => v' (.inl a) (ε.j (f (I b))) / ε.j (f (I b))).det ≠ 0 := by
   rw [lifted_logDeriv_matrix_eq_map ε f I v v' hlift, ← RingHom.map_det]
   exact (map_ne_zero ε.j).2 (logDeriv_matrix_det_ne_zero f I v hGermBasic hR hWitness hf hDetNe47)
@@ -127,7 +127,7 @@ theorem lifted_pairing_mem_and_val (hGermBasic : GermBasicProperties) (hR : 𝒢
     (hlift : ∀ y i, v' (.inl i) (ε.j y) = ε.j (v i y)) (g : Fin r → 𝒢'.K) (hg : ∀ b, g b ∈ 𝒢'.z.A) (a : Fin r) :
     logDerivPairing (ε.j ∘ f ∘ I) g (v' (.inl a)) ∈ 𝒢'.z.A ∧
       𝒢'.z.val (logDerivPairing (ε.j ∘ f ∘ I) g (v' (.inl a))) =
-        (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I *ᵥ (𝒢'.z.val ∘ g)) a := by
+        (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I *ᵥ (𝒢'.z.val ∘ g)) a := by
   have hm := fun b => log_deriv_mem_and_val_eq_div f v hGermBasic hR hWitness hf a (I b)
   have heq : logDerivPairing (ε.j ∘ f ∘ I) g (v' (.inl a)) = ∑ b, g b * ε.j (v a (f (I b)) / f (I b)) := by
     simp only [logDerivPairing, Function.comp_apply, hlift, map_div₀]
@@ -136,13 +136,13 @@ theorem lifted_pairing_mem_and_val (hGermBasic : GermBasicProperties) (hR : 𝒢
   rw [heq]
   refine ⟨𝒢'.z.A.sum_mem hmem, ?_⟩
   rw [val_sum_of_mem2 _ _ _ hmem]
-  simp only [Matrix.mulVec, dotProduct, ratioMinorMatrix, Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Function.comp_apply]
+  simp only [Matrix.mulVec, dotProduct, ratioMinorMatrix, Germ.derivationEvalMatrix, Matrix.of_apply, Function.comp_apply]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [mem_and_val_mul _ (hg b) (embedding_mem_and_val ε (hm b).1).1, (embedding_mem_and_val ε (hm b).1).2, (hm b).2, mul_comm]
 
 theorem exists_derivation_with_logDerivs (hGermBasic : GermBasicProperties) (hR : 𝒢.Admissible4 a X L 2) (hWitness : 𝒢.GridBoundary X L v)
     (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hlift : ∀ y i, v' (.inl i) (ε.j y) = ε.j (v i y))
-    (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0) (y : Fin r → 𝒢'.K) :
+    (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I).det ≠ 0) (y : Fin r → 𝒢'.K) :
     ∃ d ∈ Submodule.span 𝒢'.K (Set.range v'), ∀ i, d (ε.j (f (I i))) / ε.j (f (I i)) = y i := by
   set M := Matrix.of fun a b => v' (.inl a) (ε.j (f (I b))) / ε.j (f (I b)) with hM
   have hDetNeZero4 : IsUnit M.det := isUnit_iff_ne_zero.2 (lifted_logDeriv_matrix_det_ne_zero ε f I v v' hGermBasic hR hWitness hf hlift hDetNe47)
@@ -156,7 +156,7 @@ theorem exists_derivation_with_logDerivs (hGermBasic : GermBasicProperties) (hR 
 
 theorem pairing_injective_on_lifted (hGermBasic : GermBasicProperties) (hR : 𝒢.Admissible4 a X L 2) (hWitness : 𝒢.GridBoundary X L v)
     (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hlift : ∀ y i, v' (.inl i) (ε.j y) = ε.j (v i y))
-    (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0) (γ g : Fin r → 𝒢'.K)
+    (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I).det ≠ 0) (γ g : Fin r → 𝒢'.K)
     (h : ∀ a, logDerivPairing (ε.j ∘ f ∘ I) γ (v' (.inl a)) = logDerivPairing (ε.j ∘ f ∘ I) g (v' (.inl a))) : γ = g := by
   set M := Matrix.of fun a b => v' (.inl a) (ε.j (f (I b))) / ε.j (f (I b)) with hM
   have hDetNeZero4 : IsUnit M.det := isUnit_iff_ne_zero.2 (lifted_logDeriv_matrix_det_ne_zero ε f I v v' hGermBasic hR hWitness hf hlift hDetNe47)
@@ -167,7 +167,7 @@ theorem pairing_injective_on_lifted (hGermBasic : GermBasicProperties) (hR : �
 
 theorem derivation_eq_zero_of_kills_generators (hGermBasic : GermBasicProperties) (hR : 𝒢.Admissible4 a X L 2) (hWitness : 𝒢.GridBoundary X L v)
     (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hlift : ∀ y i, v' (.inl i) (ε.j y) = ε.j (v i y)) (hnew : ∀ y i, v' (.inr i) (ε.j y) = 0)
-    (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0) {τ : Type} (c : τ → 𝒢'.K)
+    (hDetNe47 : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I).det ≠ 0) {τ : Type} (c : τ → 𝒢'.K)
     (hc : ∀ k ∉ Set.range ε.e, 𝒢'.T k ∈ Set.range c) (d : Derivation ℚ 𝒢'.K 𝒢'.K)
     (hd : d ∈ Submodule.span 𝒢'.K (Set.range v')) (hVanish53 : ∀ i, d (ε.j (f (I i))) = 0) (hdc : ∀ i, d (c i) = 0) :
     d = 0 := by

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Complex Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT PureShimura2.E.Estimates31
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem exists_generic_element {ι M : Type} [Fintype ι] [AddCommGroup M] [Module ℚ M] [FiniteDimensional ℚ M] (φ : (ι → ℚ) →ₗ[ℚ] End ℚ M)
     (h : ∀ c b, φ c (φ c b) = 0 → φ c b = 0) : ∃ c : ι → ℕ, (∀ i, c i ≤ finrank ℚ M) ∧
@@ -48,7 +48,7 @@ theorem exists_generic_element {ι M : Type} [Fintype ι] [AddCommGroup M] [Modu
   rw [k, k, (φ.isNilRegular_iff_natTrailingDegree_charpoly_eq_nilRank t).1 c2]
   exact φ.nilRank_le_natTrailingDegree_charpoly _
 
-variable {D : Datum2} {U V W 𝔱 : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {e : SquareMatrix D.n ℂ}
+variable {D : Datum2} {U V W 𝔱 : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {e : SquareMatrix D.n ℂ}
 theorem complexify_mem_iff {a : Vec2 D.n ℚ} : hLowBound3 D.n a ∈ degreeBlock W ↔ a ∈ W := ⟨fun h => cast_mem_realSpan_iff.1 (mem_real_span_iff_rho_add_central.2 fun φ => by
   rw [ratToComplex_eq_ofReal] at h; exact mem_rationalSpan_iff_forall_functional.1 h (φ.comp (reCLM.toLinearMap.restrictScalars ℚ))), mem_degreeBlock2⟩
 theorem lie_eq_zero_of_lie_lie_eq_zero (h : x ∈ D.X) {a : Vec2 D.n ℚ} (u : IsKilledByAd D x a) {z} (k : monoElt D.L (hLowBound3 D.n a) (monoElt D.L (hLowBound3 D.n a) z) = 0) :
@@ -83,7 +83,7 @@ theorem height_bound_of_offdiag (h : x ∈ D.X) (m : x ∈ project2 𝔱) (h1 : 
   ⟨fun t u => ⟨bracket_mem_complexSpan h1 t u, fun _ v => forall_mem_degreeBlock (S := ⊥) (mem_complexify_centralizer_iff.1 (degreeBlock_mono2 h2 v)) t u⟩, fun _ u k => degreeBlock_mono2 h3 (complexSpan_inf.ge
     ⟨u, mem_complexify_centralizer_iff.2 fun t v => lie_eq_zero_of_lie_lie_eq_zero h (mem_realSpan_centralizer_iff.1 (cast_mem_realSpan (h2 v)) x m) (k _ (mem_degreeBlock2 v))⟩)⟩
 theorem lo_top_of_self_centralizing (h : x ∈ D.X) (m : x ∈ project2 𝔱) (h2 : 𝔱 ≤ D.lieCenter 𝔱) (h3 : ⊤ ⊓ D.lieCenter 𝔱 ≤ 𝔱) : IsCartanLike D.L ⊤ (degreeBlock 𝔱) :=
-  (eq_top_iff.2 fun x _ => Top.U.mem_degreeBlock_top x : degreeBlock (⊤ : ShiftedBaseIndex D.n) = ⊤) ▸ height_bound_of_offdiag h m (fun _ _ _ _ => trivial) h2 h3
+  (eq_top_iff.2 fun x _ => Top.U.mem_degreeBlock_top x : degreeBlock (⊤ : RationalSubspace D.n) = ⊤) ▸ height_bound_of_offdiag h m (fun _ _ _ _ => trivial) h2 h3
 theorem mem_span_endomorphism_algebra {X : SquareMatrix D.n ℂ} (h : X ∈ adCentralizer D.L ℂ) : X ∈ Submodule.span ℂ (hMem8 '' PureShimura2.W.boundedIntegralGeneratorData D) := by
   let r := fun (K : Type) [Field K] => (⟨⟨fun v => of fun i j => v (finProdFinEquiv (i, j)), fun _ _ => rfl⟩, fun _ _ => rfl⟩ :
     Vec2 (D.n * D.n) K →ₗ[K] SquareMatrix D.n K)
@@ -118,7 +118,7 @@ theorem third_joint_of_generation_and_bounds (h : x ∈ D.X) (m : x ∈ project2
 theorem main_of_lie_inputs (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (S : Scheme2) : ExtImpliesTorusDecomposition S := fun X D U y ex => by
   have s := semisimple_commutantSpan minLie ex.1
   have key := fun e ε V x 𝔱 hIdeal3 (h : RestIndex D.L (degreeBlock (toFamily2 D U)) e) (h₀ : RestIndex D.L ⊤ ε) (hIdem4 : ε * e = e) (a : D.IsAdmissibleExtension V y)
-    (o : ∀ a ∈ V, ∀ b ∈ toFamily2 D U, ad D.L ℚ a *ᵥ b ∈ toFamily2 D U) (w : x ∈ D.scheme_bound_of_auxiliary_inputs V y) (m : x ∈ project2 hIdeal3) (l : hIdeal3 ≤ 𝔱) (l' : hIdeal3 ≤ V)
+    (o : ∀ a ∈ V, ∀ b ∈ toFamily2 D U, ad D.L ℚ a *ᵥ b ∈ toFamily2 D U) (w : x ∈ D.subspaceSlice V y) (m : x ∈ project2 hIdeal3) (l : hIdeal3 ≤ 𝔱) (l' : hIdeal3 ≤ V)
     (c1 : 𝔱 ≤ D.lieCenter 𝔱) (c2 : ⊤ ⊓ D.lieCenter 𝔱 ≤ 𝔱) (finiteness_branch_of_auxiliary_results : toFamily2 D U ⊓ D.lieCenter hIdeal3 ≤ hIdeal3) =>
     even_weight_space_dichotomy X.lie.2.2.2.2.2.1 X.lie.2.2.1 s h h₀ hIdem4 (lo_top_of_self_centralizing w.1 (realSpan_le_realSpan_iff.2 l m) c1 c2) (height_bound_of_offdiag w.1 m (fun t u => o t (l' u))
       (l.trans (le_centralizer_comm (l.trans c1))) finiteness_branch_of_auxiliary_results) (degreeBlock_mono2 l) (third_joint_of_generation_and_bounds w.1 m) fun ι _ _ R r1 r2 hR3 => LinearMap.ext fun b =>

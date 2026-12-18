@@ -8,7 +8,7 @@ import P.AdditionalResults.H.HeightDescentStepStatements
 set_option autoImplicit false
 
 namespace ValuationHeights3.G
-open MvPolynomial BoundContext E291425
+open MvPolynomial BoundContext ArithmeticBackground
 variable {ι τ : Type} [Fintype ι] [Fintype τ]
 
 theorem affine_height_linear_forms_le_add_const (a : τ → MvPolynomial ι Qbar) (h : ∀ j, (a j).IsHomogeneous 1) : ∃ C : ℝ, ∀ z, algebraicTupleLogHeight (fun j => aeval z (a j)) ≤ algebraicTupleLogHeight z + C := by

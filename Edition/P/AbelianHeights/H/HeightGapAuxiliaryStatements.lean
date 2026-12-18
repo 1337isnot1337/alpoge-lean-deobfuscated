@@ -34,11 +34,11 @@ def heightBound11 : Prop := ∀ G : ℕ → ℕ, Good G → QuantitativeInputs G
 
 def heightInequalityChain : Prop := ∀ (s steps2 g n k k₁ : ℕ) (m c e d' X offset22 crossTerm hπ hG hD hW : ℝ),
   k ≤ g → g ≤ s → n ≤ s → 8 * (s + 1) ^ 3 ≤ steps2 → 0 ≤ c → 1 ≤ e → d' ≤ s → 0 ≤ X → 0 ≤ offset22 →
-  2 * hπ + (k * (m - 1) - 1 / (exponent_le_vanishing_bound g n + 1 : ℝ)) * (e * X) ≤ k * hG + c * d' →
+  2 * hπ + (k * (m - 1) - 1 / (goodConditionParameter g n + 1 : ℝ)) * (e * X) ≤ k * hG + c * d' →
   hD + (g - k) * hW ≤ hπ + (g - k) * (k₁ + 1) * (e * X) + (hπ + e * X + crossTerm) / (steps2 + 1) + c →
   hG / e ≤ (m + 1 + 1 / (steps2 + 1 : ℝ)) * X + offset22 + c →
-  (g + 2 - 1 / (exponent_le_vanishing_bound g n + 1 : ℝ)) * (e * X) ≤ hD + s * d' →
-  (k₁ - 1 / (exponent_le_vanishing_bound g n + 1 : ℝ)) * (e * X) ≤ hW + s * d' →
+  (g + 2 - 1 / (goodConditionParameter g n + 1 : ℝ)) * (e * X) ≤ hD + s * d' →
+  (k₁ - 1 / (goodConditionParameter g n + 1 : ℝ)) * (e * X) ≤ hW + s * d' →
   crossTerm ≤ s * (offset22 + X + 1) →
     2 * X ≤ ((g : ℝ) / 2 + 1 / (n + 1 : ℝ)) * offset22 + 10 * (s + 1) ^ 3 * (c + 1)
 

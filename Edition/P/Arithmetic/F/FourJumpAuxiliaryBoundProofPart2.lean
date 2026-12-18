@@ -17,7 +17,7 @@ theorem four_jump_auxiliary_bound_holds : FourJumpAuxiliaryBound := by
     refine ((h.jump_iterate_step_bounded 3).iterate_le_of_le_ninety_nine (by norm_num) b).trans ?_
     have := hG b
     rwa [Function.iterate_succ_apply'] at this
-  exact rational_place_prerequisites.pole rational_extension_prerequisites.mono readCoordinate.ext readCoordinate.slot_optional_label_card_le rational_extension_prerequisites.level _ _ _ _ (two_stage_lift_of_iterate_bound h 0 top)
+  exact rational_place_prerequisites.pole rational_extension_prerequisites.mono counting_prerequisites.ext counting_prerequisites.slot_optional_label_card_le rational_extension_prerequisites.level _ _ _ _ (two_stage_lift_of_iterate_bound h 0 top)
     l.1.1 l.2.1 (free _ fun _ => le_rfl) (bounded_extension_of_local rational_place_prerequisites h loc)
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

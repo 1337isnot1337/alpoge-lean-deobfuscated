@@ -381,7 +381,7 @@ theorem genericPair_hasWittDegreeBound {w : AuxVar3 m → ℕ} (a b : ℤ) (hab 
     rw [← hWeightEq19 j]
     exact X_mem_filtration_weight w _
   fin_cases l
-  · exact WittAuxiliary.HasWittDegreeBound.topPath
+  · exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   · exact ((hc.mul hr).mul hw).of_eq2 (by rw [zero_add, hab])
 
 end Truncation4

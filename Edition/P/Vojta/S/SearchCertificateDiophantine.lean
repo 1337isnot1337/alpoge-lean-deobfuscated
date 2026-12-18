@@ -10,10 +10,10 @@ namespace ArithmeticCore.Vojta.SlotIndexDiophantine
 open MvPolynomial V.SchemeSetting2 SearchHeights2 Encodable
 open scoped Classical
 
-abbrev SearchKey : Type := (List SearchProcedure2 × ℕ × ℕ × ℕ) × SearchProcedure2
+abbrev SearchKey : Type := (List SignedPolynomialCode × ℕ × ℕ × ℕ) × SignedPolynomialCode
 
 theorem search_certificate_diophantine (T : AuxiliaryInputs) (C : Vojta.DefinableClosedUnderNot) :
-    IsDiophantineRel fun (a : List SearchProcedure2 × ℕ × ℕ × ℕ) (_ : ℕ → ℂ) => Vojta.searchCertificateExists a.1 a.2.1 a.2.2.1 a.2.2.2 := by
+    IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ × ℕ × ℕ) (_ : ℕ → ℂ) => Vojta.searchCertificateExists a.1 a.2.1 a.2.2.1 a.2.2.2 := by
   have hc : HasDefinableGraph fun (q : SearchKey × ℕ) w => prepend (w 1) (fun i => w (2 * i)) q.2 :=
     T.term.cons (φ := fun (_ : SearchKey) w => w 1) (ψ := fun (q : SearchKey × ℕ) w => w (2 * q.2))
       (T.term.var (Computable.const 1)) (T.term.var (Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd).to_comp)
@@ -38,10 +38,10 @@ theorem search_certificate_diophantine (T : AuxiliaryInputs) (C : Vojta.Definabl
     C SearchKey _ (diophantine_congr2 (diophantine_exists_interleave T (T.exElim.and S1.1 hCInst)) fun b γ => by
       simp only [mix_rows_one3, mix_rows_even4]
       exact exists_scalar_iff_exists_seq)
-  have hAnyDioph := T.exElim.any (l := fun a : List SearchProcedure2 × ℕ × ℕ × ℕ => searchProceduresUpTo a.2.2.2) (T.exElim.and hExistsDioph E2)
+  have hAnyDioph := T.exElim.any (l := fun a : List SignedPolynomialCode × ℕ × ℕ × ℕ => searchProceduresUpTo a.2.2.2) (T.exElim.and hExistsDioph E2)
     (computable_permIndex.comp (Computable.snd.comp (Computable.snd.comp Computable.snd)))
-  have hodd := diophantine_comp_reindex T hAnyDioph (f := fun a : List SearchProcedure2 × ℕ × ℕ × ℕ => a)
-    (v := fun s : (List SearchProcedure2 × ℕ × ℕ × ℕ) × ℕ => 2 * s.2 + 1) Computable.id
+  have hodd := diophantine_comp_reindex T hAnyDioph (f := fun a : List SignedPolynomialCode × ℕ × ℕ × ℕ => a)
+    (v := fun s : (List SignedPolynomialCode × ℕ × ℕ × ℕ) × ℕ => 2 * s.2 + 1) Computable.id
     (Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd)).to_comp
     (S := fun a w => ∃ p ∈ searchProceduresUpTo a.2.2.2, (∃ τ, p.val (prepend τ fun i => w (2 * i + 1)) ≠ 0) ∧
       ¬∃ τ, p.val (prepend τ fun i => w (2 * i + 1)) ≠ 0 ∧ ¬∃ x, Vojta.Proj a.1 a.2.1 x ∧ Vojta.HasNonzeroEvenAndOddCoordinates a.2.1 x ∧

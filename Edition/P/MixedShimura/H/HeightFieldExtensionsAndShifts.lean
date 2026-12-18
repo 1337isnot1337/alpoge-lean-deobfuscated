@@ -13,9 +13,9 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Assembly7
 open Matrix Complex Siegel2 MixedShimura2.PointedDifferentialAlgebra
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio GlobalSections2)
 open MixedShimura2.MixedArithmeticBounds (firstRadius HeightAxioms Le hqFixed shiftedCentralBlock)
-open MixedShimura2.B (quadratic_limit_of_bounded_defect normExponent pairSupportIndicator realPeriodCoords intVecToReal)
+open MixedShimura2.B (quadraticFormValue normExponent pairSupportIndicator realPeriodCoords intVecToReal)
 
 variable {g r M : ℕ}
 
@@ -92,14 +92,14 @@ end
 
 theorem shift (base_ad_cube_mul_vec : MixedCoordinateStatement) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) {S : CoordinateFamily r} (hS : S.IsSymm) :
     T + idempotent_combination_mul g S ∈ siegelBlockMatrices g r ∧ tau2 (T + idempotent_combination_mul g S) = tau2 T ∧ lowerUnit (T + idempotent_combination_mul g S) = lowerUnit T ∧
-      hSignSq (T + idempotent_combination_mul g S) = hSignSq T + S ∧ ∀ k : PreservesUpper g r M, co M (T + idempotent_combination_mul g S) k = co M T k * ex (quadratic_limit_of_bounded_defect S k.1 / 2) := by
+      hSignSq (T + idempotent_combination_mul g S) = hSignSq T + S ∧ ∀ k : PreservesUpper g r M, co M (T + idempotent_combination_mul g S) k = co M T k * ex (quadraticFormValue S k.1 / 2) := by
   obtain ⟨-, a2, -, hTBound⟩ := (base_ad_cube_mul_vec g r).1 T hT
   obtain ⟨hScaledNOneLe, hMulNOneLeTagCapacity, hFirstIndexCardLe, hFirstCostLeSize, -⟩ := (base_ad_cube_mul_vec g r).2.1 (tau2 T) hT.2 (lowerUnit T) _ (a2.add hS)
   rw [hTBound]
   refine ⟨hScaledNOneLe, hMulNOneLeTagCapacity, hFirstIndexCardLe, hFirstCostLeSize, fun ⟨o, c⟩ => ?_⟩
   rw [B.coord_eq_levelTheta_mul_exp hScaledNOneLe, B.coord_eq_levelTheta_mul_exp hT, hMulNOneLeTagCapacity, hFirstIndexCardLe, hFirstCostLeSize, B.quadValue_add, add_div, B.ex_add, mul_assoc]
 
-theorem exists_symm_of_vanishing_none (t : UpperIndex r → ℂ) (h : t none = 0) : ∃ S : CoordinateFamily r, S.IsSymm ∧ ∀ o, quadratic_limit_of_bounded_defect S o = t o := by
+theorem exists_symm_of_vanishing_none (t : UpperIndex r → ℂ) (h : t none = 0) : ∃ S : CoordinateFamily r, S.IsSymm ∧ ∀ o, quadraticFormValue S o = t o := by
   obtain ⟨S, s1, s2, hUpperEntries⟩ : ∃ S : CoordinateFamily r, S.IsSymm ∧ (∀ i, S i i = t (B.degree4 i)) ∧ ∀ i j (h : i < j),
       S i j = (t (some ⟨(i, j), h.le⟩) - (t (B.degree4 i) + t (B.degree4 j))) / 2 := by
     refine ⟨Matrix.of fun i j => if i = j then t (B.degree4 i) else
@@ -111,10 +111,10 @@ theorem exists_symm_of_vanishing_none (t : UpperIndex r → ℂ) (h : t none = 0
     · simp only [Matrix.of_apply, if_neg h.ne, min_eq_left h.le, max_eq_right h.le]
   refine ⟨S, s1, ?_⟩
   rintro (_ | ⟨⟨i, j⟩, h'⟩)
-  · simp [quadratic_limit_of_bounded_defect, h, dotProduct, realPeriodCoords, normExponent, intVecToReal, pairSupportIndicator]
+  · simp [quadraticFormValue, h, dotProduct, realPeriodCoords, normExponent, intVecToReal, pairSupportIndicator]
   rcases h'.eq_or_lt with e | e
   · obtain rfl : i = j := e
-    exact Eq.trans (by simp [quadratic_limit_of_bounded_defect, show realPeriodCoords (normExponent (some ⟨(i, i), h'⟩)) = _ from B.complexPairVector_diag_eq_single i]) (s2 i)
+    exact Eq.trans (by simp [quadraticFormValue, show realPeriodCoords (normExponent (some ⟨(i, i), h'⟩)) = _ from B.complexPairVector_diag_eq_single i]) (s2 i)
   · have e' : i < j := e
     have : realPeriodCoords (normExponent (some ⟨(i, j), h'⟩)) = Pi.single i 1 + Pi.single j 1 := by
       funext k
@@ -123,7 +123,7 @@ theorem exists_symm_of_vanishing_none (t : UpperIndex r → ℂ) (h : t none = 0
       · by_cases b : k = j
         · simp [realPeriodCoords, normExponent, intVecToReal, pairSupportIndicator, b, e'.ne']
         · simp [realPeriodCoords, normExponent, intVecToReal, pairSupportIndicator, a, b]
-    have h2 : quadratic_limit_of_bounded_defect S (some ⟨(i, j), h'⟩) = S i i + S j i + (S i j + S j j) := by simp [quadratic_limit_of_bounded_defect, this, mulVec_add, add_dotProduct]
+    have h2 : quadraticFormValue S (some ⟨(i, j), h'⟩) = S i i + S j i + (S i j + S j j) := by simp [quadraticFormValue, this, mulVec_add, add_dotProduct]
     rw [h2, s1.apply i j, s2, s2, hUpperEntries i j e']
     ring
 
@@ -169,11 +169,11 @@ theorem main_bound_holds : ProductDescentHeightReduction := by
     congr 3 <;> funext i <;> rcases i with i | i <;> simp
   have hx : ∀ i, ∃ j, η * co M (T₀ + idempotent_combination_mul g₀ (-S₁)) i = co M (diagonalPullProduct T₀ T₁) j := fun i => by
     rw [mul_comm, ← hη i.1]; exact hj _ _ _
-  have hy : ∀ i, ∃ j, η⁻¹ * co M T i = mem_roots_map_of_eval_eq_zero (co M (diagonalPullProduct T₀ T₁)) j := fun i => by
+  have hy : ∀ i, ∃ j, η⁻¹ * co M T i = coordinateRatio (co M (diagonalPullProduct T₀ T₁)) j := fun i => by
     obtain ⟨x, x0⟩ := hCoeffExistsNeZero _ u₀ i.1
     obtain ⟨j, e⟩ := hj i.1 x i.2
     obtain ⟨j', e'⟩ := hj i.1 x (c i.1)
-    exact ⟨(j, j'), by rw [mem_roots_map_of_eval_eq_zero, ← e, ← e', mul_div_mul_left _ _ x0, hη, div_eq_inv_mul]⟩
+    exact ⟨(j, j'), by rw [coordinateRatio, ← e, ← e', mul_div_mul_left _ _ x0, hη, div_eq_inv_mul]⟩
   have az := slice_dimension_reduction h0 hFirstTerm (hCoeffNeZero _ hAdjointPairs)
   have z0 := projectiveHeight_nonneg h0 az
   obtain ⟨hXShift, hXBound⟩ := projective_height_le_of_scaled_coords h1 az (hCoeffNeZero _ u₀) hCoeffNone hx
@@ -203,7 +203,7 @@ theorem main_bound_holds : ProductDescentHeightReduction := by
   have hZeroQuotientMap : realMatrix (hqFixed 1 (0 : MixedShimura2.IsPowerProductForm g₁ r ℤ)) = 0 := by ext i j; simp [realMatrix, hqFixed]
   have step : ∀ (p : Fin r × Fin r) (K : ComplexSubfield), FiniteDimensional ℚ K → k ≤ K → ∃ K' : ComplexSubfield, (FiniteDimensional ℚ K' ∧
       K ≤ K' ∧ Module.finrank ℚ K' ≤ Module.finrank ℚ K * (Y + 2) ^ (a + (1 + c₁ + a)) ∧ ex (S₂ p.1 p.2 / 2) ∈ K') ∧
-      HasBoundedAnnihilatingPolynomial ![1, ex (S₂ p.1 p.2 / 2)] ∧ projectiveHeight ![1, ex (S₂ p.1 p.2 / 2)] ≤ (Y + 2) ^ a * (projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) + 1) := by
+      HasBoundedAnnihilatingPolynomial ![1, ex (S₂ p.1 p.2 / 2)] ∧ projectiveHeight ![1, ex (S₂ p.1 p.2 / 2)] ≤ (Y + 2) ^ a * (projectiveHeight (coordinateRatio (co M T)) + 1) := by
     intro p K degreeBound23 hMemK2
     obtain ⟨n, n0, n1, hβ⟩ := hb T K _ (Y + (Y + 2) ^ c₁) 1 0 U
       ⟨u₁, degreeBound23, hMemK2 hLower, fun i j => hMemK2 (ry i j), le_max_left _ _, le_max_right _ _⟩ one_pos
@@ -261,7 +261,7 @@ theorem main_bound_holds : ProductDescentHeightReduction := by
   have hCoeffShiftProd : co M (T₀ + idempotent_combination_mul g₀ (-S₁ + S₂)) = fun i => co M (T₀ + idempotent_combination_mul g₀ (-S₁)) i * ∏ p, e p i := funext fun i => by
     rw [hShiftComparison, (shift base_ad_cube_mul_vec t₀ hSOneSpec.neg).2.2.2.2, B.quadValue_add, add_div, B.ex_add, mul_assoc]
     congr 2
-    simp only [e, ex, ← exp_sum, Fintype.sum_prod_type, quadratic_limit_of_bounded_defect, dotProduct, mulVec, Finset.mul_sum, Finset.sum_div]
+    simp only [e, ex, ← exp_sum, Fintype.sum_prod_type, quadraticFormValue, dotProduct, mulVec, Finset.mul_sum, Finset.sum_div]
   have hPairCard : (Finset.univ : Finset (Fin r × Fin r)).card = r * r := by simp
   refine ⟨-S₁ + S₂, K, hSOneSpec.neg.add hSTwoSymm, ?_, hMemK2, hKBound.trans ?_, ⟨v₀, degreeBound23, hMemK2 hLower, fun i j => ?_⟩, ?_⟩
   · have := (baseChangeSubmodule ℂ L).smul_mem (D : ℂ)⁻¹ (hL ℂ (hSignSq T) ((base_ad_cube_mul_vec g₁ r).1 T u₁).2.1)
@@ -293,7 +293,7 @@ theorem main_bound_holds : ProductDescentHeightReduction := by
     generalize r * r = ρ
     push_cast
     generalize ((Y : ℝ) + 2) ^ a = w at hOneLePow17 ⊢
-    have hCoeffAddOneLe : projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) + 1 ≤ ((q : ℝ) + 1) * (projectiveHeight (co M (diagonalPullProduct T₀ T₁)) + 1) := by
+    have hCoeffAddOneLe : projectiveHeight (coordinateRatio (co M T)) + 1 ≤ ((q : ℝ) + 1) * (projectiveHeight (co M (diagonalPullProduct T₀ T₁)) + 1) := by
       nlinarith [q.cast_nonneg (α := ℝ)]
     nlinarith [mul_le_mul_of_nonneg_left hCoeffAddOneLe (mul_nonneg (ρ.cast_nonneg (α := ℝ)) (zero_le_one.trans hOneLePow17)),
       mul_le_mul_of_nonneg_right hOneLePow17 z0]

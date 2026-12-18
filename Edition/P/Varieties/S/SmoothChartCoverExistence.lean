@@ -17,7 +17,7 @@ theorem smooth_chart_cover_exists : ExplicitEstimateStatements → SmoothChartCo
   obtain ⟨M, w, hwSpec, wn, hwBound, h⟩ := AffineChartFractionRings.exists_projective_generators_adjoin_ratios x fg hx
   obtain ⟨n, τ, tb⟩ := AffineChartFractionRings.exists_isTranscendenceBasis2 fg
   obtain ⟨Y, H⟩ := z.smoothModelMonomial E L ⟨M, w, hwSpec, wn, hwBound⟩ n 1 1 (fun _ => X 0) ⟨τ, tb⟩ (fun _ => isHomogeneous_X _ _) ⟨0, (aeval_X w 0).trans_ne (wn 0)⟩
-  refine ⟨Y.M, Y.x, fun b => ⟨Y.x_ne b, AffineChartFractionRings.chart2 Y.auxProof Y.x_zero (Y.x_ne b), (H b).1, fun i => ?_⟩⟩
+  refine ⟨Y.M, Y.x, fun b => ⟨Y.x_ne b, AffineChartFractionRings.chart2 Y.coordinatesGenerateField Y.x_zero (Y.x_ne b), (H b).1, fun i => ?_⟩⟩
   obtain ⟨b₀, le, -⟩ := (H b).2
   obtain ⟨l, n, m⟩ := h b₀ i
   exact ⟨l, n, fun j => le (m j)⟩

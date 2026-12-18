@@ -38,11 +38,11 @@ theorem card_galois_eq_card_basis (w : ZeroEstimates.Field.Quantitative2.Setup2 
   rw [← Nat.card_eq_fintype_card]
   exact IsGalois.card_aut_eq_finrank ℚ L
 
-theorem adapted_sum_fibre_bounds (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+theorem adapted_sum_fibre_bounds (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (C : ImportedChain g sc.n G.n τ₀ τ₁ ϑ) {c : ℕ} {p₀ : Place2 L} {G₀ e₀ ε₀ : ℝ}
     (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) (hnpos : 0 < G.n)
-    (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.modulus_eq_step_mul_succ2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
-    (Z : ∀ k, SampleDomain → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)) (hDataZ : ∀ k < G.n, Uniform2 (Z k)) (V : Fin G.n → SampleDomain → 𝓞 L)
+    (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.stepModulus k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    (Z : ∀ k, SampleDomain → ResidueVector w.D (G.stepModulus k)) (hDataZ : ∀ k < G.n, Uniform2 (Z k)) (V : Fin G.n → SampleDomain → 𝓞 L)
     (hV : ∀ k : Fin G.n, V k = w.galoisIntegerLift 1 (Z k)) :
     w.IsGoodCombinedPoint sc (fun i : Fin G.n × (L ≃ₐ[ℚ] L) => (C.S (G.n - i.1) i.2).toBoundedStep) V
       (coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 => (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y (Z indexAut2.1)) := by
@@ -59,7 +59,7 @@ theorem adapted_sum_fibre_bounds (w : ZeroEstimates.Field.Quantitative2.Setup2 L
     intro k hk τ'
     simp only [e, dif_pos hk]
   have hmem : ∀ i ∈ s, i.1 < G.n := fun i hi => Finset.mem_range.1 (Finset.mem_product.1 hi).1
-  let J : ∀ i : ℕ × (L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω (e i).2 (G.modulus_eq_step_mul_succ2 i.1) sc.n (a (e i)) G₀ G₀ e₀ sc.τ ε₀ :=
+  let J : ∀ i : ℕ × (L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω (e i).2 (G.stepModulus i.1) sc.n (a (e i)) G₀ G₀ e₀ sc.τ ε₀ :=
     fun i => shiftedFamily4 (G.n - ((e i).1 : ℕ)) i.1 i.2
   have hFamilyEq : (coneSum s fun i => (J i).Y (Z i.1)) =
       coneSum s fun indexAut2 => (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y (Z indexAut2.1) := by
@@ -96,22 +96,22 @@ theorem adapted_sum_fibre_bounds (w : ZeroEstimates.Field.Quantitative2.Setup2 L
     push_cast; linarith [hCardBound2, hTAddOneLeExpT, hCardDNonneg]
   have h4 : 50 * w.supportedSet * (((G.n + 1) * Fintype.card w.D : ℕ) : ℝ) ^ 2 * sc.T * G₀ ≤ sc.G := by
     push_cast; linarith [hF.hGrowthLeG]
-  have key := w.good_combined_point_of_boxSum (sc := sc) (q := fun i => G.modulus_eq_step_mul_succ2 i.1) s hcard hN1 e hinj a ha0 ha J
+  have key := w.good_combined_point_of_boxSum (sc := sc) (q := fun i => G.stepModulus i.1) s hcard hN1 e hinj a ha0 ha J
     hF.width_params_exist.2.2.1.2.1 hε₀ (fun i => Z i.1) hZ' V hV' hF.hEZeroPos h1 h2 hF.hOneLeGZero hF.hLogRatioLeT2 h3 h4
   rw [hFamilyEq] at key
   exact key
 
-theorem sum_defect_coordReduce_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+theorem sum_defect_coordReduce_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (C : ImportedChain g sc.n G.n τ₀ τ₁ ϑ) {c : ℕ} {p₀ : Place2 L} {G₀ e₀ ε₀ : ℝ}
     (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) (hnpos : 0 < G.n)
-    (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.modulus_eq_step_mul_succ2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
+    (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.stepModulus k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (γ γ₀ : RenamingGroup)
     (hγ : ∀ k < G.n, rename2 γ (G.X k) = w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * w.galoisIntegerLift 1 G.R o)
     (hNonzero22 : ∀ k < G.n, prob (fun o => w.galoisIntegerLift 1 (rename2 γ₀ (w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * w.galoisIntegerLift 1 G.R o)) o ≠
       G.small (w.galoisIntegerLift 1 G.R) k o) ≤ 2 * (G.n : ℝ) * (Fintype.card w.D : ℝ) / (G.u : ℝ)) :
     dist (coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 => (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y (rename2 γ₀ (rename2 γ (G.X indexAut2.1))))
       (coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 =>
-        (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 indexAut2.1) (G.small (G.scaledTop 1) indexAut2.1 o)) ≤
+        (shiftedFamily4 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus indexAut2.1) (G.small (G.scaledTop 1) indexAut2.1 o)) ≤
       20 * sc.e := by
   classical
   have hω : w.Support2 sc.ω := hF.width_params_exist.2.2.1.2.1
@@ -127,7 +127,7 @@ theorem sum_defect_coordReduce_le (w : ZeroEstimates.Field.Quantitative2.Setup2 
     rw [Int.cast_one, one_mul]
   have hTransformedX := adapted_sum_fibre_bounds w G C hF hnpos shiftedFamily4 (fun k => rename2 γ₀ (rename2 γ (G.X k)))
     (fun k hk => ((G.coordinate_nondegenerate hk).rename2 γ).rename2 γ₀) (fun α => w.galoisIntegerLift 1 (rename2 γ₀ (rename2 γ (G.X α)))) (fun α => rfl)
-  have hSmallFamily := adapted_sum_fibre_bounds w G C hF hnpos shiftedFamily4 (fun k o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (G.scaledTop 1) k o))
+  have hSmallFamily := adapted_sum_fibre_bounds w G C hF hnpos shiftedFamily4 (fun k o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus k) (G.small (G.scaledTop 1) k o))
     (fun k hk => G.nondegenerate_coordReduce_small (Or.inr rfl) hk) (fun α => G.small (G.scaledTop 1) α)
     (fun α => (G.integerLift_coordReduce_small (Or.inr rfl) α.2).symm)
   have hu : (0 : ℝ) < G.u := by exact_mod_cast pow_pos G.q₀.2.pos G.e
@@ -168,11 +168,11 @@ theorem sum_defect_coordReduce_le (w : ZeroEstimates.Field.Quantitative2.Setup2 
         have h' : (Fintype.card w.D : ℝ) * ((P : ℕ) : ℝ) ^ sc.n ≤ sc.τ / 32 * G.topModulus := (div_le_iff₀ hQR).1 hX
         nlinarith
       exact_mod_cast this.trans hQLeBZero
-    have hBN : ∀ α : Fin G.n, G.B₀ ≤ G.modulus_eq_step_mul_succ2 α := fun α => Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
+    have hBN : ∀ α : Fin G.n, G.B₀ ≤ G.stepModulus α := fun α => Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
     have hXNondegenerate : Uniform2 fun o (α : Fin G.n) => G.X α o := by
       have h0 := G.exists_uniform_multiplier_of_lifts.comp (uniform_fibers_surjective_add_hom (AddMonoidHom.fst _ _) Prod.fst_surjective)
       exact h0
-    obtain ⟨E, hE⟩ := w.exists_conjugates_near_residues hPMem sc.n (q := fun α : Fin G.n => G.modulus_eq_step_mul_succ2 α) G.B₀ hPPowLeBZero hBN
+    obtain ⟨E, hE⟩ := w.exists_conjugates_near_residues hPMem sc.n (q := fun α : Fin G.n => G.stepModulus α) G.B₀ hPPowLeBZero hBN
       (fun α => rename2 γ₀ (rename2 γ (G.X α))) ((hXNondegenerate.rename2 γ).rename2 γ₀)
     have hCardPPowDivLe : (Fintype.card w.D : ℝ) * (((P : ℕ) ^ sc.n : ℕ) : ℝ) / (G.B₀ : ℝ) ≤ sc.τ / 4 := by
       push_cast

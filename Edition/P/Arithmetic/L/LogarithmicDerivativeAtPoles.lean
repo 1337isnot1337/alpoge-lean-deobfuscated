@@ -12,7 +12,7 @@ public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 namespace LogDerivativeIntegrality2
@@ -194,4 +194,4 @@ theorem log_derivative_integrality : LogDerivativeIntegrality2 := by
         mul_le_mul' (mul_le_mul' le_rfl hf') ((A.valuation_le_one_iff _).mpr (hA _ hf))
     _ < 1 := by rw [mul_one, mul_one]; exact hValInvLt
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

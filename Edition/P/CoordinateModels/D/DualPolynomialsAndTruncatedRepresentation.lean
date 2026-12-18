@@ -31,22 +31,22 @@ theorem eq_of_ev_eq_infinite [Infinite K] {P Q : CoordPolynomial K dep} (h : ∀
 section rep
 variable {E : Type} [Ring E] [Algebra K E] {t : WittMultiIndex dep →₀ E}
 
-def right_base_of_compatible_forms (t : WittMultiIndex dep →₀ E) (φ : Module.Dual K E) : CoordPolynomial K dep := ∑ I ∈ t.support, monomial I (φ (t I))
+def dualPoly (t : WittMultiIndex dep →₀ E) (φ : Module.Dual K E) : CoordPolynomial K dep := ∑ I ∈ t.support, monomial I (φ (t I))
 
-theorem dualPoly_coeff (φ : Module.Dual K E) (I : WittMultiIndex dep) : (right_base_of_compatible_forms t φ).coeff I = φ (t I) := by
+theorem dualPoly_coeff (φ : Module.Dual K E) (I : WittMultiIndex dep) : (dualPoly t φ).coeff I = φ (t I) := by
   classical
-  rw [right_base_of_compatible_forms, coeff_sum, Finset.sum_eq_single I (fun J _ hIndexJ => by rw [coeff_monomial, if_neg hIndexJ])
+  rw [dualPoly, coeff_sum, Finset.sum_eq_single I (fun J _ hIndexJ => by rw [coeff_monomial, if_neg hIndexJ])
     fun hI => by rw [coeff_monomial, if_pos rfl, Finsupp.notMem_support_iff.mp hI, map_zero],
     coeff_monomial, if_pos rfl]
 
-theorem dualPoly_support_subset (φ : Module.Dual K E) : (right_base_of_compatible_forms t φ).support ⊆ t.support := fun I hI => by
+theorem dualPoly_support_subset (φ : Module.Dual K E) : (dualPoly t φ).support ⊆ t.support := fun I hI => by
   by_contra h
   rw [mem_support_iff, dualPoly_coeff, Finsupp.notMem_support_iff.mp h, map_zero] at hI
   exact hI rfl
 
 omit [Fact p.Prime] in
-theorem ev_dualPoly (φ : Module.Dual K E) (y : CoordinateFamily p ι K) : ev K dep y (right_base_of_compatible_forms t φ) = φ (val t y) := by
-  rw [right_base_of_compatible_forms, map_sum, val, Finsupp.sum, map_sum]
+theorem ev_dualPoly (φ : Module.Dual K E) (y : CoordinateFamily p ι K) : ev K dep y (dualPoly t φ) = φ (val t y) := by
+  rw [dualPoly, map_sum, val, Finsupp.sum, map_sum]
   refine Finset.sum_congr rfl fun I _ => ?_
   have hm : monomial I (φ (t I)) = φ (t I) • monomial I (1 : K) := by
     rw [smul_monomial, smul_eq_mul, mul_one]
@@ -70,13 +70,13 @@ theorem nonempty_lift_int {A : Type} [CommRing A] (t : WittMultiIndex dep →₀
 variable [Infinite K]
 
 theorem translate_dualPoly (h : IsWittRepresentation p K t) (φ : Module.Dual K E) (y : CoordinateFamily p ι K) :
-    translateWitt dep K y (right_base_of_compatible_forms t φ) = right_base_of_compatible_forms t (φ ∘ₗ LinearMap.mulLeft K (val t y)) :=
+    translateWitt dep K y (dualPoly t φ) = dualPoly t (φ ∘ₗ LinearMap.mulLeft K (val t y)) :=
   eq_of_ev_eq_infinite (p := p) fun x => by
     simp only [ev_translate_witt, map_algebraMap_self, ev_dualPoly, h.add, LinearMap.comp_apply,
       LinearMap.mulLeft_apply]
 
 theorem D_dualPoly (h : IsWittRepresentation p K t) (φ : Module.Dual K E) (J : WittMultiIndex dep) :
-    D p K J (right_base_of_compatible_forms t φ) = right_base_of_compatible_forms t (φ ∘ₗ LinearMap.mulRight K (t J)) :=
+    D p K J (dualPoly t φ) = dualPoly t (φ ∘ₗ LinearMap.mulRight K (t J)) :=
   eq_of_ev_eq_infinite (p := p) fun y => by
     simp only [← coeff_translate_witt, translate_dualPoly h, dualPoly_coeff, ev_dualPoly, LinearMap.comp_apply,
       LinearMap.mulLeft_apply, LinearMap.mulRight_apply]
@@ -84,7 +84,7 @@ theorem D_dualPoly (h : IsWittRepresentation p K t) (φ : Module.Dual K E) (J : 
 theorem mul_eq_sum_proj_mul (h : IsWittRepresentation p K t) (I J : WittMultiIndex dep) :
     t I * t J = ∑ L ∈ t.support, degree_scaleCols_le p I J L • t L := by
   refine sub_eq_zero.mp ((Module.forall_dual_apply_eq_zero_iff K _).mp fun φ => ?_)
-  have hc := coeff_D_eq_sum (p := p) I J (right_base_of_compatible_forms t φ) (dualPoly_support_subset φ)
+  have hc := coeff_D_eq_sum (p := p) I J (dualPoly t φ) (dualPoly_support_subset φ)
   simp only [D_dualPoly h, dualPoly_coeff, LinearMap.comp_apply, LinearMap.mulRight_apply] at hc
   rw [map_sub, hc, map_sum, sub_eq_zero]
   exact Finset.sum_congr rfl fun L _ => (map_zsmul φ _ _).symm

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the collection of required proof components and uses it to derive a side bound and
-the relative fixed-degree abc inequality.
+The hypotheses in FixedDegreeAbcSteps give a small tangent relation. Together
+with the local estimates, they yield the relative abc inequality in fixed degree.
 -/
 
 import P.Arithmetic.W.WittSubstitutionFiltrationLemmas
@@ -23,7 +23,7 @@ open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojt
   ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.UniformExplicitBoundsForm
 
-structure AuxiliaryParameterEstimates : Prop where
+structure FixedDegreeAbcSteps : Prop where
   generic2 : LocalizedUniversalFamily
   algebra : ForwardChainVanishingReduction
   wide : NumberFieldWittVanishingReduction
@@ -50,7 +50,7 @@ structure AuxiliaryParameterEstimates : Prop where
   step : HeightIterationStep
   chainBound : TowerHeightBound
 
-theorem side_bound_of_proofs (s : AuxiliaryParameterEstimates) : SmallTangentRelationExists := by
+theorem side_bound_of_proofs (s : FixedDegreeAbcSteps) : SmallTangentRelationExists := by
   have leaf : ∀ {P}, holdsAfterForwardStep P → P (importedProjectiveLevelBound 0 1) := fun h => h 0 _ _ (forward_step_projective_level_of_lt (i := 0) growth_properties_hold3)
   have clear := Lifts3.clearing_of_quantitative_inputs witt_polynomial_inputs_hold
   have span := PeriodRepresentation.weighted_span_laws
@@ -72,7 +72,7 @@ theorem side_bound_of_proofs (s : AuxiliaryParameterEstimates) : SmallTangentRel
         (s.wide heightScale_properties_hold growth_properties_hold3 (leaf (factor_exponent_growth_estimate explicit_prime_selection_bound_holds)))
         (s.algebra witt_polynomial_inputs_hold span (s.generic2 span))))
 
-theorem relative_fixed_degree_abc_of_proofs (s : AuxiliaryParameterEstimates) : sourceAbcRelativeFixedDegree :=
+theorem relative_fixed_degree_abc_of_proofs (s : FixedDegreeAbcSteps) : sourceAbcRelativeFixedDegree :=
   have fibre := Fibre2.point_model_ingredients_of_growth_properties growth_properties_hold3
   s.chainBound heightScale_properties_hold growth_properties_hold3 (cut_step_of_universal_polynomial Growth5.cut2)
     (fun d => zero_dimensional_height_bound d _ _ (forward_step_projective_level_of_lt (i := 2) growth_properties_hold3) (of_forward_step_at_succ_level fibre d fibre.root 1)

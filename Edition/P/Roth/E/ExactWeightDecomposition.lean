@@ -1,7 +1,10 @@
 /- Reading edition
-Shows that a decomposition F = ∑ Gⱼ·Aⱼ with weighted homogeneous parts can be replaced by
-one whose cofactors have exact complementary weights, by taking weighted homogeneous
-components.
+Proves a coefficient formula for a weighted homogeneous factor times a weighted
+homogeneous component. A decomposition into exact weight factors keeps its sum
+when each cofactor is replaced by its complementary weighted component. The new
+cofactors are shown to have weight at most the complementary weight. The exact
+weight decomposition name overstates that last conclusion. The monic polynomial
+namespace holds no monic polynomial data.
 -/
 
 module
@@ -26,23 +29,23 @@ theorem coeff_mul_weighted_component {σ R : Type} [CommSemiring R] {w : σ → 
     rw [MvPolynomial.coeff_weightedHomogeneousComponent]
     split_ifs with h2
     · rfl
-    · by_cases hCoeffZero53 : G.coeff x.1 = 0
-      · rw [hCoeffZero53, zero_mul, zero_mul]
+    · by_cases hGCoeffZero : G.coeff x.1 = 0
+      · rw [hGCoeffZero, zero_mul, zero_mul]
       · exfalso
         apply h2
         have hx' : x.1 + x.2 = d := by simpa using hx
-        rw [← hx', map_add, hG hCoeffZero53] at h
+        rw [← hx', map_add, hG hGCoeffZero] at h
         linarith
   · rw [MvPolynomial.coeff_mul]
     refine Finset.sum_eq_zero fun x hx => ?_
     rw [MvPolynomial.coeff_weightedHomogeneousComponent]
     split_ifs with h2
-    · by_cases hCoeffZero53 : G.coeff x.1 = 0
-      · rw [hCoeffZero53, zero_mul]
+    · by_cases hGCoeffZero : G.coeff x.1 = 0
+      · rw [hGCoeffZero, zero_mul]
       · exfalso
         apply h
         have hx' : x.1 + x.2 = d := by simpa using hx
-        rw [← hx', map_add, hG hCoeffZero53, h2]
+        rw [← hx', map_add, hG hGCoeffZero, h2]
     · rw [mul_zero]
 
 theorem exact_weight_decomposition : BoundedWeightCoefficientSelection := by

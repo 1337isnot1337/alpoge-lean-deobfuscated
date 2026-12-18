@@ -1,7 +1,7 @@
 /- Reading edition
-Defines an abstract rank function on matrices with graded row and column labels,
-satisfying zero, product and block-triangular axioms, and derives a matrix norm structure
-and a realizing dimension theory.
+Defines GradedRankFunction on preordered-label matrices via zero, order-compatible
+product, and block-triangular axioms. When T has a top element, sets row labels to
+⊤ and realizes r.rk via a monotone family U with U ⊤ = ⊤ in a FiniteRankModel.
 -/
 
 module
@@ -29,7 +29,7 @@ structure GradedRankFunction (R : Type) [CommRing R] (T : Type) [Preorder T] whe
     (∀ k i, t k i ≠ 0 → a i ≤ b k) → (∀ k i, t' k i ≠ 0 → a' i ≤ b' k) → (∀ k i, w k i ≠ 0 → a' i ≤ b k) →
     rk (Sum.elim b b') (Sum.elim a a') (Matrix.fromBlocks t 0 0 t') = rk b a t + rk b' a' t' ∧
     rk b a t + rk b' a' t' ≤ rk (Sum.elim b b') (Sum.elim a a') (Matrix.fromBlocks t w 0 t')
-private def GradedRankFunction.toMatrixNorm {R T : Type} [CommRing R] [Preorder T] [OrderTop T] (r : GradedRankFunction R T) :
+private def GradedRankFunction.toLevelMatrixRank {R T : Type} [CommRing R] [Preorder T] [OrderTop T] (r : GradedRankFunction R T) :
     RankRealization2.LevelMatrixRank R T where
   N a t := r.rk (fun _ => ⊤) a t
   zero a := by rw [r.rank_zero3, NNReal.coe_zero]
@@ -40,16 +40,16 @@ private def GradedRankFunction.toMatrixNorm {R T : Type} [CommRing R] [Preorder 
       fun _ _ _ => le_top).1
     rw [Sum.elim_lam_const_lam_const] at h
     exact_mod_cast h.le
-  degree_blockSum_ge a a' t t' w := by
+  sum_le_blockTriangular a a' t t' w := by
     have h := (r.rank_add (fun _ => ⊤) (fun _ => ⊤) a a' t t' w (fun _ _ _ => le_top) (fun _ _ _ => le_top)
       fun _ _ _ => le_top).2
     rw [Sum.elim_lam_const_lam_const] at h
     exact_mod_cast h
-theorem GradedRankFunction.exists_surjective_strict_of_complete {R T : Type} [CommRing R] [Preorder T]
+theorem GradedRankFunction.exists_finiteRank_realization {R T : Type} [CommRing R] [Preorder T]
     [OrderTop T] (r : GradedRankFunction R T) :
     ∃ (M : FiniteRankModel.{0} R) (U : T → M.Sub Unit), Monotone U ∧ U ⊤ = ⊤ ∧
       ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (a : ι → T) (t : Matrix κ ι R),
-        FiniteRankModel.size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) (U (a i))) = r.rk (fun _ => ⊤) a t :=
-  r.toMatrixNorm.exists_surjective_strict_of_complete
+        FiniteRankModel.relativeDimension (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) (U (a i))) = r.rk (fun _ => ⊤) a t :=
+  r.toLevelMatrixRank.exists_finiteRank_realization
 
 end AuxiliaryTheory

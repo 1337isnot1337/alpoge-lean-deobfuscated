@@ -13,7 +13,7 @@ namespace ArithmeticCore.SearchHeights2.ChartHeightReduction2
 
 open MvPolynomial V.SchemeSetting2
 
-abbrev QueryData : Type := (ℕ × SearchProcedure2 × List SearchProcedure2 × List SearchProcedure2) × ℕ
+abbrev QueryData : Type := (ℕ × SignedPolynomialCode × List SignedPolynomialCode × List SignedPolynomialCode) × ℕ
 
 def trunc (N : ℕ) (x : ℕ → ℂ) (i : ℕ) : ℂ := if i < N + 1 then x i else 0
 
@@ -22,13 +22,13 @@ def AdmissibleCondition2 (a : QueryData) (x : ℕ → ℂ) : Prop :=
     (∃ c ∈ a.1.2.2.2, c.val (trunc a.1.1 x) ≠ 0) ∧ x (a.2 + 1) = 1
 
 theorem definable_cone_chart_rel (hDL : DiophantineRelationClosure) (hDefinable11 : DefinableFunctionClosure) : IsDiophantineRel AdmissibleCondition2 := by
-  have hb : ComputablePred fun p : (QueryData × SearchProcedure2) × ℕ => p.2 < p.1.1.1.1 + 1 :=
+  have hb : ComputablePred fun p : (QueryData × SignedPolynomialCode) × ℕ => p.2 < p.1.1.1.1 + 1 :=
     computablePred_lt Computable.snd
       (Computable.succ.comp (Computable.fst.comp (Computable.fst.comp (Computable.fst.comp Computable.fst))))
-  have hTrunc3 : HasDefinableGraph fun (p : (QueryData × SearchProcedure2) × ℕ) x => trunc p.1.1.1.1 x p.2 :=
+  have hTrunc3 : HasDefinableGraph fun (p : (QueryData × SignedPolynomialCode) × ℕ) x => trunc p.1.1.1.1 x p.2 :=
     definable_fun_congr (hDefinable11.ite hb (hDefinable11.var Computable.snd) (hDefinable11.int (f := fun _ => (0 : ℤ)) (Computable.const 0)))
       fun p x => by simp [trunc]
-  have hInterpVal : HasDefinableGraph fun (q : QueryData × SearchProcedure2) x => q.2.val (trunc q.1.1.1 x) :=
+  have hInterpVal : HasDefinableGraph fun (q : QueryData × SignedPolynomialCode) x => q.2.val (trunc q.1.1.1 x) :=
     definable_fun_congr (hDefinable11.val (c := Prod.snd) Computable.snd hTrunc3) fun q x => rfl
   have h0 := hDefinable11.eq hInterpVal (hDefinable11.int (f := fun _ => (0 : ℤ)) (Computable.const 0))
   have hG : IsDiophantineRel fun (a : QueryData) x => ∀ c ∈ a.1.2.2.1, c.val (trunc a.1.1 x) = 0 :=
@@ -47,7 +47,7 @@ theorem definable_cone_chart_rel (hDL : DiophantineRelationClosure) (hDefinable1
       (hDefinable11.int (f := fun _ : QueryData => (1 : ℤ)) (Computable.const 1))).1 fun a x => by simp
   exact definable_congr2 (hDL.and hw (hDL.and hG (hDL.and hH h1))) fun a x => Iff.rfl
 
-variable {N : ℕ} {w : SearchProcedure2} {G H : List SearchProcedure2} {θ : ℂ}
+variable {N : ℕ} {w : SignedPolynomialCode} {G H : List SignedPolynomialCode} {θ : ℂ}
 
 theorem trunc_eq_prepend_fin {x : ℕ → ℂ} : trunc N x = point2 (x 0) (fun j : Fin N => x (j + 1)) := by
   funext i
@@ -59,10 +59,10 @@ theorem trunc_eq_prepend_fin {x : ℕ → ℂ} : trunc N x = point2 (x 0) (fun j
     · simp [h]
     · simp [h]
 
-def polyOverAdjoin (θ : ℂ) (N : ℕ) (c : SearchProcedure2) : MvPolynomial (Fin N) (IntermediateField.adjoin ℚ ({θ} : Set ℂ)) :=
+def polyOverAdjoin (θ : ℂ) (N : ℕ) (c : SignedPolynomialCode) : MvPolynomial (Fin N) (IntermediateField.adjoin ℚ ({θ} : Set ℂ)) :=
   c.val (point2 (C (IntermediateField.AdjoinSimple.gen ℚ θ)) X)
 
-theorem aeval_polyOverAdjoin (c : SearchProcedure2) (z : Fin N → ℂ) : aeval z (polyOverAdjoin θ N c) = c.val (point2 θ z) := by
+theorem aeval_polyOverAdjoin (c : SignedPolynomialCode) (z : Fin N → ℂ) : aeval z (polyOverAdjoin θ N c) = c.val (point2 θ z) := by
   have h := ringHom_map_val3 (aeval z).toRingHom (point2 (C (IntermediateField.AdjoinSimple.gen ℚ θ)) X) c
   have e : (aeval z).toRingHom ∘ point2 (C (IntermediateField.AdjoinSimple.gen ℚ θ)) X = point2 θ z := by
     funext i
@@ -73,11 +73,11 @@ theorem aeval_polyOverAdjoin (c : SearchProcedure2) (z : Fin N → ℂ) : aeval 
   rw [polyOverAdjoin, ← e, ← h]
   rfl
 
-theorem val_eq_sum_homogeneousComponents (c : SearchProcedure2) (z : Fin N → ℂ) : c.val (point2 θ z) =
+theorem val_eq_sum_homogeneousComponents (c : SignedPolynomialCode) (z : Fin N → ℂ) : c.val (point2 θ z) =
     ∑ a ∈ Finset.range ((polyOverAdjoin θ N c).totalDegree + 1), aeval z (homogeneousComponent a (polyOverAdjoin θ N c)) := by
   rw [← aeval_polyOverAdjoin, ← map_sum, sum_homogeneousComponent]
 
-theorem homogeneous_part_vanishes_on_cone (hG : ∀ c : ℂ, ∀ y ∈ commonZerosAtParameter θ N G, c • y ∈ commonZerosAtParameter θ N G) {c : SearchProcedure2} (hc : c ∈ G)
+theorem homogeneous_part_vanishes_on_cone (hG : ∀ c : ℂ, ∀ y ∈ commonZerosAtParameter θ N G, c • y ∈ commonZerosAtParameter θ N G) {c : SignedPolynomialCode} (hc : c ∈ G)
     {z : Fin N → ℂ} (hz : z ∈ commonZerosAtParameter θ N G) (a : ℕ) : aeval z (homogeneousComponent a (polyOverAdjoin θ N c)) = 0 :=
   aeval_homogeneousComponent_eq_zero (fun s => by rw [aeval_polyOverAdjoin]; exact hG s z hz c hc) a
 

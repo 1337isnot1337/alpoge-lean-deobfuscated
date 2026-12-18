@@ -125,19 +125,19 @@ structure ReductionData2.Spec {M : ImportedModel} (Frame2 : ReductionData2 M) (T
     Frame2.h m x = Frame2.h m x₀ → Frame2.basePoint11 m x = Frame2.basePoint11 m x₀ → Frame2.zeta m x = Frame2.zeta m x₀ → x = x₀
 
 def frameExistence2 (M : ImportedModel) (T : ℕ → ℝ) : Prop :=
-  ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M), ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → ContainsSpecialLinear2 T S → ModularFiniteness.GL.isLocStable T S →
+  ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M), ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → EventuallyPowerLowerBound T S → ModularFiniteness.GL.isLocStable T S →
     ∀ (Pm : M.ι → ℕ → MvPolynomial M.ι ℂ) (δ : ℕ), (∀ e m, (Pm e m).totalDegree ≤ δ) →
     (∀ e, On2 S (fun m x => MvPolynomial.eval (hBoxCompat (g m x)) (Pm e m) = 0)) →
-    ∃ (S' : SetSequence M.K 0) (Frame2 : ReductionData2 M), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ Frame2.Spec T S' g (ModularFiniteness.GL.Loc T S) Pm
+    ∃ (S' : SetSequence M.K 0) (Frame2 : ReductionData2 M), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ Frame2.Spec T S' g (ModularFiniteness.GL.Loc T S) Pm
 
 def coordinatesTransferProperties : Prop :=
   ∀ (M : ImportedModel) (T : ℕ → ℝ) (S : SetSequence M.K 0) (g : IntegerMatrixFamily M) (Λ : Submodule ℚ (Fin M.K → ℚ))
     (Pm : M.ι → ℕ → MvPolynomial M.ι ℂ) (Frame2 : ReductionData2 M),
     ModularFiniteness.GL.baseMultiplicity T → Frame2.Spec T S g Λ Pm →
-    (ContainsSpecialLinear2 T S → ContainsSpecialLinear2 T (Frame2.xLeft S)) ∧
+    (EventuallyPowerLowerBound T S → EventuallyPowerLowerBound T (Frame2.xLeft S)) ∧
     (∀ (k : ℕ) (indices : Fin k → M.ι), On2 (Frame2.xLeft S) (isScaledIntegral T (Frame2.eg ∘ indices))) ∧
-    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → ContainsSpecialLinear2 T S' →
-      boundedSubdatumEmbedding (Frame2.pull S S') S ∧ ContainsSpecialLinear2 T (Frame2.pull S S')
+    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → EventuallyPowerLowerBound T S' →
+      boundedSubdatumEmbedding (Frame2.pull S S') S ∧ EventuallyPowerLowerBound T (Frame2.pull S S')
 
 def characterGivesNewLocDirection : Prop :=
   ∀ (M : ImportedModel) (T : ℕ → ℝ) (S : SetSequence M.K 0) (g : IntegerMatrixFamily M) (Λ : Submodule ℚ (Fin M.K → ℚ))
@@ -176,7 +176,7 @@ def NoBadSubdatum : Prop :=
   hTwoLeShift → ∀ (M : ImportedModel) (T : ℕ → ℝ) (S : SetSequence M.K 0) (g : IntegerMatrixFamily M) (Λ : Submodule ℚ (Fin M.K → ℚ))
     (Pm : M.ι → ℕ → MvPolynomial M.ι ℂ) (Frame2 : ReductionData2 M) (k : ℕ) (indices : Fin k → M.ι),
     ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → Frame2.Spec T S g Λ Pm → leadingPartsNonvanishing S g Pm (Finset.univ.image indices) →
-    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → ContainsSpecialLinear2 T S' →
+    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → EventuallyPowerLowerBound T S' →
       On2 S' (ModularFiniteness.GL.hasFibreCurve Frame2.f Frame2.h (Frame2.eg ∘ indices)) → False
 
 def SubdatumPullback : Prop :=
@@ -185,24 +185,24 @@ def SubdatumPullback : Prop :=
     (indices : Fin k → M.ι) (δ : ℕ), M.withinBounds → 1 ≤ k → Function.Injective indices → ModularFiniteness.GL.baseMultiplicity T →
     IsRegularResolution M S g → Frame2.Spec T S g Λ Pm → leadingPartsNonvanishing S g Pm (Finset.univ.image indices) → 1 ≤ δ →
     (∀ e m, (Pm e m).totalDegree ≤ δ) →
-    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → ContainsSpecialLinear2 T S' →
+    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → EventuallyPowerLowerBound T S' →
       On2 S' (ModularFiniteness.GL.hasSliceParametrization Frame2.f Frame2.h (Frame2.eg ∘ indices)) →
-      ∃ (S'' : SetSequence M.K 0) (g' : IntegerMatrixFamily M), boundedSubdatumEmbedding S'' (Frame2.pull S S') ∧ ContainsSpecialLinear2 T S'' ∧
+      ∃ (S'' : SetSequence M.K 0) (g' : IntegerMatrixFamily M), boundedSubdatumEmbedding S'' (Frame2.pull S S') ∧ EventuallyPowerLowerBound T S'' ∧
         IsRegularResolution M S'' g' ∧ eventuallyConstantMatrices S'' g'
 
 def relationOrLeadingPartsDichotomy : Prop :=
   pigeonholeLargeSubfamily → ∀ (M : ImportedModel) (T : ℕ → ℝ) (S : SetSequence M.K 0) (g : IntegerMatrixFamily M) (k : ℕ) (hJ8 : Finset M.ι),
-    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → ContainsSpecialLinear2 T S → relationsOnAllSubsets S g k → hJ8.card = k →
-    ∃ S' : SetSequence M.K 0, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ (HasDegreeBound S' g hJ8 ∨
+    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → EventuallyPowerLowerBound T S → relationsOnAllSubsets S g k → hJ8.card = k →
+    ∃ S' : SetSequence M.K 0, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ (HasDegreeBound S' g hJ8 ∨
       ∃ (Pm : M.ι → ℕ → MvPolynomial M.ι ℂ) (δ : ℕ), 1 ≤ δ ∧
         (∀ e m, (Pm e m).totalDegree ≤ δ) ∧
         (∀ e, On2 S' (fun m x => MvPolynomial.eval (hBoxCompat (g m x)) (Pm e m) = 0)) ∧
         leadingPartsNonvanishing S' g Pm hJ8)
 
 def relationRankStep (M : ImportedModel) (T : ℕ → ℝ) : Prop :=
-  ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M) (k : ℕ) (hJ8 : Finset M.ι), ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → ContainsSpecialLinear2 T S →
+  ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M) (k : ℕ) (hJ8 : Finset M.ι), ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → EventuallyPowerLowerBound T S →
     relationsOnAllSubsets S g k → hJ8.card = k →
-    ∃ S' : SetSequence M.K 0, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ 1 ≤ k ∧
+    ∃ S' : SetSequence M.K 0, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ 1 ≤ k ∧
       (HasDegreeBound S' g hJ8 ∨ ∃ g' : IntegerMatrixFamily M, IsRegularResolution M S' g' ∧ eventuallyConstantMatrices S' g')
 
 def relationRankStepFromTools : Prop :=
@@ -239,11 +239,11 @@ theorem relationsOnAllSubsets_zero_of_constant {M : ImportedModel} (S : SetSeque
 
 def LocalUniformization : Prop :=
   ∀ (M : ImportedModel) (T : ℕ → ℝ), relationRankStep M T → ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M),
-    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → ContainsSpecialLinear2 T S → False
+    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → EventuallyPowerLowerBound T S → False
 
 def PolynomialBoundOfLogDescent : Prop :=
   ∀ (M : ImportedModel) (T : ℕ → ℝ), M.withinBounds → ModularFiniteness.F.analyticFiber → ModularFiniteness.B.primeCountBound → pigeonholeLargeSubfamily → coveringLargeSubfamily → frameExistence2 M T →
-    ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M), ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → ContainsSpecialLinear2 T S → False
+    ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M), ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution M S g → EventuallyPowerLowerBound T S → False
 
 theorem reductionImpliesMain (n1 : ModularFiniteness.GL.existsLocStableSubfamily) (exists_estimate : coordinatesTransferProperties) (exists_vector : characterGivesNewLocDirection) (hComp11 : hTwoLeShift) (hAOneLe : NoBadSubdatum) (exists_refinement2 : SubdatumPullback)
     (hOneLeG3 : relationOrLeadingPartsDichotomy) (hLogTwoLt3 : coordRelationPullsBack) (exists_local_vector : concentrationGivesNewLocDirection) (li : relationRankStepFromTools) (locUnif : LocalUniformization) : PolynomialBoundOfLogDescent := by
@@ -332,13 +332,13 @@ theorem modularModel_withinBounds (h1 : modelRelationsLinear) (h2 : modelRelatio
 def noSequenceImpliesCount : Prop :=
   (∀ (n k c c' : ℕ) (pr : Fin c → Fin n × Fin n) (generators6 : Finset (MvPolynomial (FinSumIndex n k) ℂ))
     (T : ℕ → ℝ) (a : ℕ → Fin c' → Fin k → ℤ) (S : SetSequence (n + k) 0) (g : IntegerMatrixFamily (modularModel pr generators6 T a)),
-    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution (modularModel pr generators6 T a) S g → ContainsSpecialLinear2 T S → False) → atypicalPointCount
+    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution (modularModel pr generators6 T a) S g → EventuallyPowerLowerBound T S → False) → atypicalPointCount
 
 def signNormalization : Prop :=
   pigeonholeLargeSubfamily → ∀ (n k c c' : ℕ) (pr : Fin c → Fin n × Fin n) (generators6 : Finset (MvPolynomial (FinSumIndex n k) ℂ))
     (T : ℕ → ℝ) (a : ℕ → Fin c' → Fin k → ℤ) (S : SetSequence (n + k) 0) (g : IntegerMatrixFamily (modularModel pr generators6 T a)),
-    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution (modularModel pr generators6 T a) S g → ContainsSpecialLinear2 T S → ModularFiniteness.GL.isLocStable T S →
-    ∃ (S' : SetSequence (n + k) 0) (σ : Fin (n + k) → ℝ), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧
+    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution (modularModel pr generators6 T a) S g → EventuallyPowerLowerBound T S → ModularFiniteness.GL.isLocStable T S →
+    ∃ (S' : SetSequence (n + k) 0) (σ : Fin (n + k) → ℝ), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧
       (∀ j, σ j = 1 ∨ σ j = -1) ∧ (∀ i : Fin n, σ (Fin.castAdd k i) = 1) ∧
       ∀ j : Fin (n + k), (Pi.single j (1 : ℚ) : Fin (n + k) → ℚ) ∉ ModularFiniteness.GL.Loc T S →
         On2 S' (fun m x => BoxInputIndex T m < σ j * (x.1 j).im)
@@ -351,14 +351,14 @@ def modularFrameExistence : Prop :=
   pigeonholeLargeSubfamily → coveringLargeSubfamily → ∀ (n k c c' : ℕ) (pr : Fin c → Fin n × Fin n)
     (generators6 : Finset (MvPolynomial (FinSumIndex n k) ℂ)) (T : ℕ → ℝ) (a : ℕ → Fin c' → Fin k → ℤ)
     (S : SetSequence (n + k) 0) (g : IntegerMatrixFamily (modularModel pr generators6 T a)) (σ : Fin (n + k) → ℝ),
-    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution (modularModel pr generators6 T a) S g → ContainsSpecialLinear2 T S →
+    ModularFiniteness.GL.baseMultiplicity T → IsRegularResolution (modularModel pr generators6 T a) S g → EventuallyPowerLowerBound T S →
     (∀ j, σ j = 1 ∨ σ j = -1) → (∀ i : Fin n, σ (Fin.castAdd k i) = 1) →
     (∀ j : Fin (n + k), (Pi.single j (1 : ℚ) : Fin (n + k) → ℚ) ∉ ModularFiniteness.GL.Loc T S →
       On2 S (fun m x => BoxInputIndex T m < σ j * (x.1 j).im)) →
     ∀ (Pm : MatrixCoeffIndex c c' → ℕ → MvPolynomial (MatrixCoeffIndex c c') ℂ) (δ : ℕ),
       (∀ e m, (Pm e m).totalDegree ≤ δ) →
       (∀ e, On2 S (fun m x => MvPolynomial.eval (hBoxCompat (g m x)) (Pm e m) = 0)) →
-      ∃ (S' : SetSequence (n + k) 0) (Frame2 : ReductionData2 (modularModel pr generators6 T a)), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧
+      ∃ (S' : SetSequence (n + k) 0) (Frame2 : ReductionData2 (modularModel pr generators6 T a)), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧
         Frame2.Spec T S' g (ModularFiniteness.GL.Loc T S) Pm ∧ Frame2.hasSplitHeight T
 
 def frameFromToolkit : Prop :=

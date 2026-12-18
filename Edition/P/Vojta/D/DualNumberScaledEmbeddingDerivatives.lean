@@ -1,7 +1,8 @@
 /- Reading edition
-Computes polynomial evaluations over rational dual numbers using partial derivatives and
-identifies scaled embedding derivatives with the prescribed matrix entries divided by
-coordinates.
+Computes first and second components of polynomial evaluations over rational dual numbers from
+partial derivatives. The main theorem identifies the scaled embedding ratio logDeriv4 with a
+prescribed matrix entry divided by a coordinate; logDeriv4 is not a logarithmic derivative. The
+namespace name FourPointHypotheses involves no four points.
 -/
 
 module
@@ -110,7 +111,7 @@ theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
   classical
   set t : Fin 𝓛.s → ℚ := fun i => x (.inl (𝓛.e i))
   set z : γ ⊕ Fin 𝓛.s → ℚ := Sum.elim 0 (Pi.single i 1)
-  obtain ⟨hW2, hW', hANonzero⟩ := hreg
+  obtain ⟨hWEvalZero, hW', hANonzero⟩ := hreg
   set δ := -(∑ k, z k * evalCoeffPoly c t ϑ (𝒮.W.sum fun n b => Polynomial.monomial n (pderiv k b))) /
     evalCoeffPoly c t ϑ (Polynomial.derivative 𝒮.W)
   set theta : Fin 𝓛.s → TrivSqZeroExt ℚ ℚ := fun k => inl (t k) + inr (Pi.single i 1 k)
@@ -133,7 +134,7 @@ theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
   have hEvalANe : evalCoeffPoly c t ϑ (𝒮.A l) ≠ 0 := fun h => hANonzero l (by simp [ScaledEmbedding.coord2, h])
   have hW : evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ 𝒮.W = 0 := by
     refine TrivSqZeroExt.ext ?_ ?_
-    · rw [hfst]; exact hW2
+    · rw [hfst]; exact hWEvalZero
     · rw [hsnd]; simp only [ScaledEmbedding.residueRatio, snd_zero]; field_simp; ring
   have hBUnit : IsUnit (evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ 𝒮.B) :=
     isUnit_iff_isUnit_fst.2 (by rw [hfst]; exact hB0.isUnit)
@@ -154,7 +155,7 @@ theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
     exact h
   have hYEq : Y = fun m => inl (x m) + inr (u m) :=
     funext fun m => TrivSqZeroExt.ext (by simp [hYFst]) (by simp [u])
-  have hUOrth : ∀ i' ∉ Finset.univ.map (linear_combination_not_torsion 𝓛), ∑ m, u m * aeval x (pderiv m (subst 𝓛.c (jacobianMatrix 𝓛 i'))) = 0 := by
+  have hUOrth : ∀ i' ∉ Finset.univ.map (leftIndexEmbedding 𝓛), ∑ m, u m * aeval x (pderiv m (subst 𝓛.c (jacobianMatrix 𝓛 i'))) = 0 := by
     intro i' hi'
     have h := (hHypFst i').resolve_right fun ⟨a, ha⟩ => hi' (ha ▸ Finset.mem_map_of_mem _ (Finset.mem_univ a))
     change evaluationHom2 _ Y _ = 0 at h
@@ -164,9 +165,9 @@ theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
       simp only [evaluationHom2, coe_eval₂Hom, eval₂_rename, Sum.elim_comp_map, ← hcj]
       rfl
     rw [← snd_eval_params_vars_eq_sum_pderiv, h2, snd_zero]
-  have hAOrth : ∀ i' ∉ Finset.univ.map (linear_combination_not_torsion 𝓛), ∑ m, A i m * aeval x (pderiv m (subst 𝓛.c (jacobianMatrix 𝓛 i'))) = 0 := by
+  have hAOrth : ∀ i' ∉ Finset.univ.map (leftIndexEmbedding 𝓛), ∑ m, A i m * aeval x (pderiv m (subst 𝓛.c (jacobianMatrix 𝓛 i'))) = 0 := by
     rintro (a | k) hi'
-    · have ha : a ∉ Finset.univ.map 𝓛.e := fun h => hi' (by simpa [linear_combination_not_torsion] using h)
+    · have ha : a ∉ Finset.univ.map 𝓛.e := fun h => hi' (by simpa [leftIndexEmbedding] using h)
       rw [show jacobianMatrix 𝓛 (.inl a) = rename (Sum.map id Sum.inl) (𝓛.R a) from rfl,
         LiftedRegularity.subst_rename_sum_map, Fintype.sum_sum_type]
       have h0 : ∀ k, pderiv (Sum.inr k) (rename Sum.inl (subst 𝓛.c (𝓛.R a)) : MvPolynomial (σ ⊕ Fin r) ℚ) = 0 :=
@@ -185,7 +186,7 @@ theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
       have h := hHypSnd i'
       change Y _ = theta i' at h
       simp only [Pi.sub_apply, u, h, theta, snd_add, snd_inl, snd_inr, zero_add]
-      simp [linear_combination_not_torsion, hJAux.A_inl, Pi.single_apply, eq_comm])
+      simp [leftIndexEmbedding, hJAux.A_inl, Pi.single_apply, eq_comm])
     (fun i' hi' => by simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, hUOrth i' hi', hAOrth i' hi', sub_zero])
   have hul : u l = A i l := sub_eq_zero.1 (congrFun hE l)
   have hxl : x l = evalCoeffPoly c t ϑ (𝒮.A l) / evalCoeffPoly c t ϑ 𝒮.B := by rw [← hWAux]; rfl

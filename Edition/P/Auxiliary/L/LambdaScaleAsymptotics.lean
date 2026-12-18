@@ -12,7 +12,7 @@ public import P.Auxiliary.A.AdmissibleFiltrationsAndLevelWitnessesPart2
 open Filter Topology Asymptotics
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation
+namespace AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation
 variable {R : GrowthScale} (S : FinitePlace2 R) {f : ℕ → ℝ}
 
 theorem tendsto_lambda_atTop : Tendsto (fun i => (S.lam i : ℝ)) (R.U : Filter ℕ) atTop :=
@@ -89,4 +89,4 @@ theorem eventually_bounded_div_lambda_sq_J (h : f =O[(R.U : Filter ℕ)] fun i =
 theorem abs_inv_lambda_mul (i : ℕ) (a : ℝ) : |1 / (S.lam i : ℝ)| * a = a / S.lam i := by
   rw [abs_of_nonneg (by positivity)]; ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation
+end AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation

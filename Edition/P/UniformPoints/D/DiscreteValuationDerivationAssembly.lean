@@ -10,13 +10,13 @@ set_option autoImplicit false
 namespace UniformPoints2.DiscreteValuationDerivation
 open Set
 
-theorem dvr_derivation_statement_of_inputs (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) : UniformPoints2.jacobianMinorGivesChart := by
+theorem dvr_derivation_statement_of_inputs (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) : UniformPoints2.jacobianMinorGivesChart := by
   intro k K _ _ _ _ fg σ _ _ _ _ _ ι _ ξ top J Δ O u i hUnit tb mem v1 hAdaptedBasis hu
-  obtain ⟨D, hDCompat, -⟩ := (left_supplement_of_base k K fg σ _ tb).1
-  obtain ⟨⟨coordWeight, hValAlgIff⟩, -, -, hUpdateMem, -⟩ := dvr_of_transcendence_center k K fg σ O u i hAdaptedBasis
+  obtain ⟨D, hDCompat, -⟩ := (hDualDerivations k K fg σ _ tb).1
+  obtain ⟨⟨coordWeight, hValAlgIff⟩, -, -, hUpdateMem, -⟩ := hAdaptedBasisProps k K fg σ O u i hAdaptedBasis
   obtain ⟨π, un, fac⟩ := exists_uniformizer_factorization O
   have d' := hUpdateMem π un
-  obtain ⟨E, hECompat, -⟩ := (left_supplement_of_base k K fg σ _ d'.1).1
+  obtain ⟨E, hECompat, -⟩ := (hDualDerivations k K fg σ _ d'.1).1
   have hDerivPreserves : ∀ δ : Derivation k K K, δ π ∈ O → (∀ j ≠ i, δ (u j) ∈ O) → ∀ a ∈ O, δ a ∈ O := fun δ h h' a m => by
     refine shiftDerivation k K fg σ O _ i (δ.restrictScalars ℤ) d' (by rwa [Function.update_self]) ?_ a trivial m
     rintro _ (⟨c, rfl⟩ | ⟨j, rfl⟩) -
@@ -46,7 +46,7 @@ theorem dvr_derivation_statement_of_inputs (left_supplement_of_base : UniformBou
     · rw [show D a (ξ (J b)) = 0 by simpa [n, n.symm] using this]
       exact zero_mem _) hUnit.2
   have hDeltaDMem : ∀ j ≠ i, (Δ • D a) (u j) ∈ O := fun j n => hAdjoinMem _ (st _ (Algebra.subset_adjoin (hu j n)))
-  have q := hDerivPreserves _ (normalize_with_positions un.1 un.2.1 fac hAdjoinMem (IntermediateField.mem_adjoin_iff_div.1 (top.ge (show π ∈ (⊤ : IntermediateField k K) from trivial))) (Δ • D a) st
+  have q := hDerivPreserves _ (derivation_uniformizer_mem un.1 un.2.1 fac hAdjoinMem (IntermediateField.mem_adjoin_iff_div.1 (top.ge (show π ∈ (⊤ : IntermediateField k K) from trivial))) (Δ • D a) st
     fun y my => ⟨E i y, hDerivPreserves _ (hEPi ▸ one_mem O) (fun j n => hEOther j n ▸ zero_mem O) y my, hDerivPreserves (Δ • D a - (Δ • D a) π • E i) (by
       show (Δ • D a) π - (Δ • D a) π * E i π ∈ O
       rw [hEPi, mul_one, sub_self]

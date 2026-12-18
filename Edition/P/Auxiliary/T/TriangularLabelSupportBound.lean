@@ -1,7 +1,7 @@
 /- Reading edition
-Combines the semiperimeter formula for right triangles with successive coordinate
-insertions to bound flat value by logarithmic support sizes and an integrated upper
-envelope.
+For chained symmetric data and L > 0, a right-triangle semiperimeter estimate
+and ordered coordinate insertions bound the trapezoid valuation by (L + Y²/(4L))
+times the log support size at the false vertex plus the layer integral.
 -/
 
 module
@@ -19,9 +19,9 @@ open Flat (halfSupportIntegral)
 variable {E : Type} [Fintype E] [DecidableEq E] {X : Bool ⊕ E → Type} [∀ v, Fintype (X v)] {T : (∀ v, X v) → ℚ}
   {ξ : E → ℝ} {Y : ℝ} {Γ : Type} [Group Γ] {ρ : ∀ v, Γ →* Equiv.Perm (X v)}
 
-private def supportEnvelope (T : (∀ v, X v) → ℚ) (ξ : E → ℝ) (s : ℝ) : ℝ := ⨆ e, if s ≤ ξ e then logFiberCard T (.inr e) else 0
+private def supportEnvelope (T : (∀ v, X v) → ℚ) (ξ : E → ℝ) (s : ℝ) : ℝ := ⨆ e, if s ≤ ξ e then logCoordSupportCard T (.inr e) else 0
 
-theorem log_support_card_nonneg (T : (∀ v, X v) → ℚ) (v : Bool ⊕ E) : 0 ≤ logFiberCard T v := Real.log_natCast_nonneg _
+theorem log_support_card_nonneg (T : (∀ v, X v) → ℚ) (v : Bool ⊕ E) : 0 ≤ logCoordSupportCard T v := Real.log_natCast_nonneg _
 
 private theorem support_envelope_nonneg (s : ℝ) : 0 ≤ supportEnvelope T ξ s :=
   Real.iSup_nonneg fun e => by split_ifs; exacts [log_support_card_nonneg T _, le_rfl]
@@ -31,12 +31,12 @@ private theorem support_envelope_antitone : Antitone (supportEnvelope T ξ) := f
     split_ifs with h1 h2
     exacts [le_rfl, absurd (h.trans h1) h2, log_support_card_nonneg T _, le_rfl]
 
-private theorem log_support_card_le_envelope {s : ℝ} {e : E} (h : s ≤ ξ e) : logFiberCard T (.inr e) ≤ supportEnvelope T ξ s :=
-  le_trans (ite_eq_left h).ge (le_ciSup (f := fun e => if s ≤ ξ e then logFiberCard T (.inr e) else 0)
+private theorem log_support_card_le_envelope {s : ℝ} {e : E} (h : s ≤ ξ e) : logCoordSupportCard T (.inr e) ≤ supportEnvelope T ξ s :=
+  le_trans (ite_eq_left h).ge (le_ciSup (f := fun e => if s ≤ ξ e then logCoordSupportCard T (.inr e) else 0)
     (Finite.bddAbove_range _) e)
 
 private theorem integral_envelope_increment_le {m : ℝ} {e : E} (h : m ≤ ξ e) :
-    (∫ s in (0 : ℝ)..m, supportEnvelope T ξ s) + (ξ e - m) * logFiberCard T (.inr e) ≤ ∫ s in (0 : ℝ)..ξ e, supportEnvelope T ξ s := by
+    (∫ s in (0 : ℝ)..m, supportEnvelope T ξ s) + (ξ e - m) * logCoordSupportCard T (.inr e) ≤ ∫ s in (0 : ℝ)..ξ e, supportEnvelope T ξ s := by
   have h1 := intervalIntegral.integral_mono_on h (intervalIntegrable_const (μ := MeasureTheory.volume))
     (support_envelope_antitone (T := T) (ξ := ξ)).intervalIntegrable fun s hs => log_support_card_le_envelope hs.2
   rw [intervalIntegral.integral_const, smul_eq_mul] at h1
@@ -75,48 +75,48 @@ private theorem horizontal_point_mem_triangle {L m m' : ℝ} (h0 : 0 ≤ m) (h :
     (subset_convexHull ℝ _ (Set.mem_range_self (2 : Fin 3)))
     ⟨div_nonneg h0 (h0.trans h), div_le_one_of_le₀ h (h0.trans h)⟩
 
-private def partialCoordinateSetoids (T : (∀ v, X v) → ℚ) (D : Finset E) : Bool ⊕ E → Setoid (PartitionPathRenaming T)
+private def partialCoordinateSetoids (T : (∀ v, X v) → ℚ) (D : Finset E) : Bool ⊕ E → Setoid (TensorSupport T)
   | .inl false => coordinateSetoid T (.inl false)
   | .inl true => ⊥
   | .inr e => if e ∈ D then coordinateSetoid T (.inr e) else ⊤
 
 private theorem empty_coordinate_value_le (G : Flat) {L : ℝ} (hL : 0 ≤ L) :
-    quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T ∅) ≤
-        logFiberCard T (.inl false) * L := by
-  let κ : Bool ⊕ E → Setoid (PartitionPathRenaming T) := fun v => if v = .inl true then ⊥ else ⊤
-  have h0 := quotient_value_nonpos_of_single G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ :=
+    quotientValue G (supportWeight T) (trapezoidPositions ξ L) (partialCoordinateSetoids T ∅) ≤
+        logCoordSupportCard T (.inl false) * L := by
+  let κ : Bool ⊕ E → Setoid (TensorSupport T) := fun v => if v = .inl true then ⊥ else ⊤
+  have h0 := quotient_value_nonpos_of_single G (supportWeight T) (trapezoidPositions ξ L) (κ :=
       κ) (.inl true) fun p hp => ite_eq_right hp
-  have tell := refine_value_le G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ := κ) (σ :=
+  have tell := refine_value_le G (supportWeight T) (trapezoidPositions ξ L) (κ := κ) (σ :=
       coordinateSetoid T (.inl false))
     (singleton_nonempty (.inl true)) (by simp [κ]) {.inl false}
-  have readCoordinate := quotient_value_antitone G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ :=
+  have hQuotAntitone := quotient_value_antitone G (supportWeight T) (trapezoidPositions ξ L) (κ :=
       refineOn κ {.inl false} (coordinateSetoid T (.inl false)))
     (κ' := partialCoordinateSetoids T ∅) (by rintro ((_ | _) | e) <;> simp [refineOn, κ, partialCoordinateSetoids])
   have h1 : imageHalfSupportIntegral (trapezoidPositions ξ L) ({.inl false} ∪ {.inl true}) ≤ halfSupportIntegral ![0,
       !₂[0, L], !₂[0, 0]] :=
-    volume_le_half_support_of_mem_hull fun p hp => subset_convexHull ℝ _ <| by
+    image_half_support_le_of_mem_hull fun p hp => subset_convexHull ℝ _ <| by
       rcases mem_union.1 hp with hp | hp <;> rw [mem_singleton.1 hp]
       exacts [⟨0, rfl⟩, ⟨1, rfl⟩]
   have h2 : 0 ≤ imageHalfSupportIntegral (trapezoidPositions ξ L) {.inl true} :=
-      half_support_restrict_eq_volume _ _ ▸ halfSupport_nonneg _
+      half_support_restrict_eq_image _ _ ▸ halfSupport_nonneg _
   rw [half_support_integral_right_triangle hL, abs_zero, zero_pow two_ne_zero, add_zero, add_zero, Real.sqrt_sq hL] at h1
-  rw [← log_support_size_eq_log_quotient] at tell
+  rw [← log_coordSupport_eq_logQuotient] at tell
   nlinarith [log_support_card_nonneg T (.inl false)]
 
 private theorem insert_coordinate_value_le (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L : ℝ} (hL : 0 ≤ L) (D : Finset E) (e : E)
     {u : Bool ⊕ E} {m : ℝ} (hu : trapezoidPositions ξ L u = !₂[m, 0]) (h0 : 0 ≤ m) (hm : m ≤ ξ e)
     (hSetoidLe : partialCoordinateSetoids T D u ≤ coordinateSetoid T (.inr e)) :
-    quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T
-        (insert e D)) ≤ quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L)
+    quotientValue G (supportWeight T) (trapezoidPositions ξ L) (partialCoordinateSetoids T
+        (insert e D)) ≤ quotientValue G (supportWeight T) (trapezoidPositions ξ L)
         (partialCoordinateSetoids T D) +
-      ((ξ e - m) + (√(L ^ 2 + ξ e ^ 2) - √(L ^ 2 + m ^ 2))) / 2 * logFiberCard T (.inr e) := by
-  have tell := refine_value_le G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ :=
+      ((ξ e - m) + (√(L ^ 2 + ξ e ^ 2) - √(L ^ 2 + m ^ 2))) / 2 * logCoordSupportCard T (.inr e) := by
+  have tell := refine_value_le G (supportWeight T) (trapezoidPositions ξ L) (κ :=
       partialCoordinateSetoids T D) (σ := coordinateSetoid T (.inr e))
     (S := {.inl false, .inl true, u}) (insert_nonempty ..) (fun p hp => by
       simp only [mem_insert, mem_singleton] at hp
       rcases hp with rfl | rfl | rfl
       exacts [left_setoid_le_edge_setoid h e, bot_le, hSetoidLe]) {.inr e}
-  have readCoordinate := quotient_value_antitone G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ :=
+  have hQuotAntitone := quotient_value_antitone G (supportWeight T) (trapezoidPositions ξ L) (κ :=
       refineOn (partialCoordinateSetoids T D) {.inr e} (coordinateSetoid T (.inr e)))
     (κ' := partialCoordinateSetoids T (insert e D)) <| by
       rintro ((_ | _) | e')
@@ -125,30 +125,30 @@ private theorem insert_coordinate_value_le (h : ChainedSymmetricConfig T ξ Y Γ
       · by_cases he : e' = e <;> simp [refineOn, partialCoordinateSetoids, he]
   have h1 : imageHalfSupportIntegral (trapezoidPositions ξ L) ({.inr e} ∪ {.inl false, .inl true,
       u}) ≤ halfSupportIntegral ![0, !₂[0, L], !₂[ξ e, 0]] :=
-    volume_le_half_support_of_mem_hull fun p hp => by
+    image_half_support_le_of_mem_hull fun p hp => by
       simp only [mem_union, mem_insert, mem_singleton] at hp
       rcases hp with rfl | rfl | rfl | rfl
       exacts [subset_convexHull ℝ _ ⟨2, rfl⟩, subset_convexHull ℝ _ ⟨0, rfl⟩, subset_convexHull ℝ _ ⟨1, rfl⟩,
         hu ▸ horizontal_point_mem_triangle h0 hm]
   have h2 : halfSupportIntegral ![0, !₂[0, L], !₂[m, 0]] ≤ imageHalfSupportIntegral (trapezoidPositions ξ L) {.inl false, .inl true, u} :=
-    half_support_le_volume_of_covered fun i => by
+    half_support_le_image_of_covered fun i => by
       fin_cases i
       exacts [⟨.inl false, by simp, rfl⟩, ⟨.inl true, by simp, rfl⟩, ⟨u, by simp, hu⟩]
   rw [half_support_integral_right_triangle hL, abs_of_nonneg (h0.trans hm)] at h1
   rw [half_support_integral_right_triangle hL, abs_of_nonneg h0] at h2
-  rw [← log_support_size_eq_log_quotient] at tell
+  rw [← log_coordSupport_eq_logQuotient] at tell
   nlinarith [log_support_card_nonneg T (.inr e)]
 
-theorem log_support_card_le_origin (h : ChainedSymmetricConfig T ξ Y Γ ρ) (e : E) : logFiberCard T (.inr e) ≤
-    logFiberCard T (.inl false) := by
-  rw [log_support_size_eq_log_quotient, log_support_size_eq_log_quotient]
+theorem log_support_card_le_origin (h : ChainedSymmetricConfig T ξ Y Γ ρ) (e : E) : logCoordSupportCard T (.inr e) ≤
+    logCoordSupportCard T (.inl false) := by
+  rw [log_coordSupport_eq_logQuotient, log_coordSupport_eq_logQuotient]
   exact log_quotient_card_antitone (left_setoid_le_edge_setoid h e)
 
 private theorem exists_partial_value_bound (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L : ℝ} (hL : 0 ≤ L) (D : Finset E) :
     ∃ (u : Bool ⊕ E) (m : ℝ), trapezoidPositions ξ L u = !₂[m, 0] ∧ 0 ≤ m ∧ m ≤ Y ∧
       (∀ e, (∀ e' ∈ D, ξ e' ≤ ξ e) → m ≤ ξ e ∧ partialCoordinateSetoids T D u ≤ coordinateSetoid T (.inr e)) ∧
-      quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T D) ≤
-        logFiberCard T (.inl false) * (L + √(L ^ 2 + m ^ 2)) / 2 + (∫ s in (0 : ℝ)..m, supportEnvelope T ξ s) / 2 := by
+      quotientValue G (supportWeight T) (trapezoidPositions ξ L) (partialCoordinateSetoids T D) ≤
+        logCoordSupportCard T (.inl false) * (L + √(L ^ 2 + m ^ 2)) / 2 + (∫ s in (0 : ℝ)..m, supportEnvelope T ξ s) / 2 := by
   induction D using Finset.induction_on_max_value ξ with
   | empty =>
     refine ⟨.inl false, 0, by ext i; fin_cases i <;> rfl, le_rfl, h.hYNonneg3,
@@ -158,8 +158,8 @@ private theorem exists_partial_value_bound (h : ChainedSymmetricConfig T ξ Y Γ
   | insert e D _ hmax ih =>
     obtain ⟨u, m, hu, h0, -, hnext, ih⟩ := ih
     obtain ⟨hm, hSetoidLe⟩ := hnext e hmax
-    refine ⟨.inr e, ξ e, rfl, (h.range e).1, (h.range e).2, fun e' hEdgeSpec => ?_, ?_⟩
-    · have hee' := hEdgeSpec e (mem_insert_self ..)
+    refine ⟨.inr e, ξ e, rfl, (h.range e).1, (h.range e).2, fun e' hMaxInsert => ?_, ?_⟩
+    · have hee' := hMaxInsert e (mem_insert_self ..)
       exact ⟨hee', by simpa [partialCoordinateSetoids] using edge_setoid_mono h hee'⟩
     · have hs : √(L ^ 2 + m ^ 2) ≤ √(L ^ 2 + ξ e ^ 2) := by gcongr
       nlinarith [insert_coordinate_value_le h G hL D e hu h0 hm hSetoidLe, integral_envelope_increment_le (T := T) hm,
@@ -167,14 +167,14 @@ private theorem exists_partial_value_bound (h : ChainedSymmetricConfig T ξ Y Γ
 
 theorem triangle_value_le_envelope_cost (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L : ℝ} (hL : 0 < L) :
     G.val (mkLabeled T (trapezoidPositions ξ L)) ≤
-      L * logFiberCard T (.inl false) + layerIntegral T ξ + logFiberCard T (.inl false) * Y ^ 2 / (4 * L) := by
+      L * logCoordSupportCard T (.inl false) + layerIntegral T ξ + logCoordSupportCard T (.inl false) * Y ^ 2 / (4 * L) := by
   obtain ⟨u, m, -, h0, hY, -, hle⟩ := exists_partial_value_bound h G hL.le univ
-  have readCoordinate := quotient_value_antitone G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ :=
+  have hQuotAntitone := quotient_value_antitone G (supportWeight T) (trapezoidPositions ξ L) (κ :=
       partialCoordinateSetoids T univ) (κ' := coordinateSetoid T)
     (by rintro ((_ | _) | e) <;> simp [partialCoordinateSetoids])
   have hs : √(L ^ 2 + m ^ 2) ≤ L + Y ^ 2 / (2 * L) := (sqrt_sq_add_bounds hL).2.trans (by gcongr)
   have hmul := mul_le_mul_of_nonneg_left hs (log_support_card_nonneg T (.inl false))
-  have e : logFiberCard T (.inl false) * Y ^ 2 / (4 * L) = logFiberCard T (.inl false) * (Y ^ 2 / (2 * L)) / 2 := by ring
+  have e : logCoordSupportCard T (.inl false) * Y ^ 2 / (4 * L) = logCoordSupportCard T (.inl false) * (Y ^ 2 / (2 * L)) / 2 := by ring
   rw [val_eq_support_quotient_value, e]
   linarith [half_integral_le_envelope_cost (T := T) (fun e => (h.range e).2) h0 hY]
 

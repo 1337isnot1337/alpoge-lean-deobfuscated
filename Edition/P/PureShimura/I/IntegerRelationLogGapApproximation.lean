@@ -9,7 +9,7 @@ import P.PureShimura.R.ReductionCellsPeakFormsAndFourierVanishing
 set_option autoImplicit false
 
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 
 lemma sum_eq_zero_of_mem_span {ι κ : Type} [Fintype ι] (s : κ → ι → ℤ) (m : ι → ℤ)
@@ -424,4 +424,4 @@ theorem log_gap_approximation : logGapApproximation := by
           linarith
         · exfalso; have := hneg (by linarith); omega
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

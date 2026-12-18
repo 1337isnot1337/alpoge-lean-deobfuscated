@@ -27,7 +27,7 @@ theorem exists_ab_presentation [NumberField K] (A : AbelianVariety3 K) (hε : �
   let io := Hypotheses.CoordinateFamily.map A (i := algebraMap K AlgNumbers) e rfl
   have inj : Function.Injective io := Hypotheses.map_injective_of_field A e rfl
   have alg {n : ℕ} (z : n ≠ 0) {y : KernelTestBounds A e} (q : n • y = 0) : ∃ P, io P = y :=
-    Hypotheses.exists_geometric_torsion_lift (Hypotheses.torsion_card_of_geometric_torsion convolveMatrix) rfl z q
+    Hypotheses.exists_geometric_torsion_lift (Hypotheses.torsion_card_of_geometric_torsion geometric_divisibility_and_torsion) rfl z q
   have tor : ∀ {n} {a : RatCharSpace (Fin g)}, n • a ∈ intLattice _ → (m * n) • j (withTensor a) = 0 := fun ha => by
     rw [← map_nsmul, mul_smul]
     exact k₂ _ (nsmul_cast_mem_lattice_iff.2 ha)
@@ -40,11 +40,11 @@ theorem exists_ab_presentation [NumberField K] (A : AbelianVariety3 K) (hε : �
   let φ : AbelianVarietyArithmetic.Invariant2 (e '' K) →* Module.End ℤ (KernelTestBounds A e) :=
     { toFun σ := (conjugateMap A (fx σ)).toIntLinearMap
       map_one' := LinearMap.ext fun P => Hypotheses.CoordinateFamily.ext (by
-        change Hypotheses.specMap2 (RingHom.id ℂ) ≫ P.exists_morphism_of_point_map = _
+        change Hypotheses.specMap2 (RingHom.id ℂ) ≫ P.schemeHom = _
         simp [Hypotheses.specMap2])
       map_mul' σ τ := LinearMap.ext fun P => Hypotheses.CoordinateFamily.ext (by
-        change Hypotheses.specMap2 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.exists_morphism_of_point_map =
-          Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (τ.1 : ℂ →+* ℂ) ≫ P.exists_morphism_of_point_map
+        change Hypotheses.specMap2 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.schemeHom =
+          Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (τ.1 : ℂ →+* ℂ) ≫ P.schemeHom
         simp [Hypotheses.specMap2]) }
   have hGaloisAct2 (σ : AbelianVarietyArithmetic.Invariant2 (e '' K)) (ν : absoluteGaloisGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
       φ σ (io P) = io (ν • P) := Hypotheses.CoordinateFamily.ext (by

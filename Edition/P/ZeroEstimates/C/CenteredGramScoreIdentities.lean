@@ -129,7 +129,7 @@ theorem box_estimate_of_components : ∃ c : ℝ, ∀ supportedSet ≥ c, h.BoxD
   have hsup : ∀ S ∈ {S | h.W.Generated S}, ∀ S' ∈ {S | h.W.Generated S},
       ratIndicator h ν s (LocalCorrection.scaledCenteredSum h y z R) S + ratIndicator h ν s (LocalCorrection.scaledCenteredSum h y z R) S' - 4 ≤
         ratIndicator h ν s (LocalCorrection.scaledCenteredSum h y z R) (S ⊔ S') + ratIndicator h ν s (LocalCorrection.scaledCenteredSum h y z R) (S ⊓ S') :=
-    fun S hS S' hS' => ratIndicator_submodular_up_to_four h ν s (LocalCorrection.scaledCenteredSum h y z R) hs
+    fun S hS S' hS' => ratIndicator_add_sub_four_le_sup_add_inf h ν s (LocalCorrection.scaledCenteredSum h y z R) hs
       (fun p => (-(2 * R) - (h.restrictValue p y ⊞₂ h.restrictValue p z).mean2) / (4 * R)) (fun p => (hBoxEstimate p).1)
       (fun p a ha => (hBoxEstimate p).2 a ha) hFirstMomentZero9 hS hS'
   have hFieldEstimate := ZeroEstimates.Field.integral_conv_ge_add_sub_log_error (ratIndicator h ν s (LocalCorrection.scaledCenteredSum h y z R)) {S | h.W.Generated S}

@@ -1,7 +1,11 @@
 /- Reading edition
-Builds a local subring from a nonarchimedean place and constructs a character on elements
-whose powers have q-adic valuation, giving the expected value ρ times the exponent
-difference.
+Builds a bounded subring from a rational point and a nonarchimedean absolute value,
+then extends it to a valuation subring of the algebraic closure. On the witness set
+it constructs character data with value rho times the exponent difference divided
+by the witness exponent. The final value at a suitable element is rho times e.
+Warning: witnessCharacter is zero outside the witness set and is not an exact
+character of the whole field. RationalPoint2.val is a coordinate value, not a
+valuation. The name hQNonneg4 carries two meanings and stays unchanged.
 -/
 
 module
@@ -17,29 +21,29 @@ section Point
 
 variable {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F)
 
-private theorem val_eq_of_mem3 {y : K} (h : y ∈ z.A) : z.val y = z.φ ⟨y, h⟩ := by
+private theorem val_eq_of_mem {y : K} (h : y ∈ z.A) : z.val y = z.φ ⟨y, h⟩ := by
   simp [RationalPoint2.val, h]
 
-private theorem val_mul21 {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
+private theorem val_mul {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
     z.val (a * b) = z.val a * z.val b := by
-  rw [val_eq_of_mem3 z (z.A.mul_mem ha hb), val_eq_of_mem3 z ha, val_eq_of_mem3 z hb, ← map_mul]; rfl
+  rw [val_eq_of_mem z (z.A.mul_mem ha hb), val_eq_of_mem z ha, val_eq_of_mem z hb, ← map_mul]; rfl
 
-private theorem val_sub11 {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
+private theorem val_sub {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
     z.val (a - b) = z.val a - z.val b := by
-  rw [val_eq_of_mem3 z (z.A.sub_mem ha hb), val_eq_of_mem3 z ha, val_eq_of_mem3 z hb, ← map_sub]; rfl
+  rw [val_eq_of_mem z (z.A.sub_mem ha hb), val_eq_of_mem z ha, val_eq_of_mem z hb, ← map_sub]; rfl
 
-private theorem val_add9 {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
+private theorem val_add {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
     z.val (a + b) = z.val a + z.val b := by
-  rw [val_eq_of_mem3 z (z.A.add_mem ha hb), val_eq_of_mem3 z ha, val_eq_of_mem3 z hb, ← map_add]; rfl
+  rw [val_eq_of_mem z (z.A.add_mem ha hb), val_eq_of_mem z ha, val_eq_of_mem z hb, ← map_add]; rfl
 
 private theorem val_one2 : z.val 1 = 1 := by
-  rw [val_eq_of_mem3 z z.A.one_mem, ← map_one z.φ]; rfl
+  rw [val_eq_of_mem z z.A.one_mem, ← map_one z.φ]; rfl
 
 private theorem val_zero2 : z.val 0 = 0 := by
-  rw [val_eq_of_mem3 z z.A.zero_mem, ← map_zero z.φ]; rfl
+  rw [val_eq_of_mem z z.A.zero_mem, ← map_zero z.φ]; rfl
 
 private theorem val_intCast2 (m : ℤ) : z.val (m : K) = m := by
-  rw [val_eq_of_mem3 z (intCast_mem z.A m), ← map_intCast z.φ m]; rfl
+  rw [val_eq_of_mem z (intCast_mem z.A m), ← map_intCast z.φ m]; rfl
 
 private theorem val_natCast2 (m : ℕ) : z.val (m : K) = m := by
   simpa using val_intCast2 z m
@@ -49,7 +53,7 @@ private theorem inv_mem_and_val_inv3 (hz : Main7.InvMemOfValNeZero z) {y : K} (h
   have hi := hz y hy h0
   refine ⟨hi, ?_⟩
   have hy0 : y ≠ 0 := by rintro rfl; exact h0 (val_zero2 z)
-  have h := val_mul21 z hy hi
+  have h := val_mul z hy hi
   rw [mul_inv_cancel₀ hy0, val_one2] at h
   exact (inv_eq_of_mul_eq_one_right h.symm).symm
 
@@ -61,7 +65,7 @@ private theorem ratCast_mem_and_val3 [CharZero F] (hz : Main7.InvMemOfValNeZero 
   have hr : (r : K) = (r.num : K) * (r.den : K)⁻¹ := by rw [Rat.cast_def, div_eq_mul_inv]
   rw [hr]
   refine ⟨z.A.mul_mem (intCast_mem z.A r.num) hi, ?_⟩
-  rw [val_mul21 z (intCast_mem z.A r.num) hi, hWitness, val_intCast2, val_natCast2, ← div_eq_mul_inv,
+  rw [val_mul z (intCast_mem z.A r.num) hi, hWitness, val_intCast2, val_natCast2, ← div_eq_mul_inv,
     Rat.cast_def]
 
 variable (w : AbsoluteValue F ℝ) (hw : IsNonarchimedean w)
@@ -89,15 +93,15 @@ private theorem abs_natCast_eq_one_of_not_dvd {q j : ℕ} (hq : q.Prime) (hwq : 
 private def boundedSubring : Subring K where
   carrier := {y | y ∈ z.A ∧ w (z.val y) ≤ 1}
   mul_mem' := fun {a b} ha hb => ⟨z.A.mul_mem ha.1 hb.1, by
-    rw [val_mul21 z ha.1 hb.1, map_mul]
+    rw [val_mul z ha.1 hb.1, map_mul]
     nlinarith [w.nonneg (z.val a), w.nonneg (z.val b), ha.2, hb.2]⟩
   one_mem' := ⟨z.A.one_mem, by rw [val_one2, w.map_one]⟩
   add_mem' := fun {a b} ha hb => ⟨z.A.add_mem ha.1 hb.1, by
-    rw [val_add9 z ha.1 hb.1]
+    rw [val_add z ha.1 hb.1]
     exact (hw _ _).trans (max_le ha.2 hb.2)⟩
   zero_mem' := ⟨z.A.zero_mem, by rw [val_zero2, w.map_zero]; exact zero_le_one⟩
   neg_mem' := fun {a} ha => ⟨z.A.neg_mem ha.1, by
-    rw [← zero_sub, val_sub11 z z.A.zero_mem ha.1, val_zero2, zero_sub, w.map_neg]; exact ha.2⟩
+    rw [← zero_sub, val_sub z z.A.zero_mem ha.1, val_zero2, zero_sub, w.map_neg]; exact ha.2⟩
 
 private theorem isUnit_of_abs_eq_one (hz : Main7.InvMemOfValNeZero z) {y : K} (hy : y ∈ z.A)
     (h1 : w (z.val y) = 1) : ∃ h, IsUnit (⟨y, h⟩ : boundedSubring z w hw) := by
@@ -115,7 +119,7 @@ private theorem boundedSubring_isLocalRing (hz : Main7.InvMemOfValNeZero z) :
   · right
     have hm : 1 - y ∈ z.A := z.A.sub_mem z.A.one_mem hy
     have hWitness : w (z.val (1 - y)) = 1 := by
-      rw [val_sub11 z z.A.one_mem hy, val_one2]
+      rw [val_sub z z.A.one_mem hy, val_one2]
       refine le_antisymm ?_ ?_
       · have h := hw 1 (-z.val y)
         rw [← sub_eq_add_neg, w.map_one, w.map_neg] at h
@@ -131,7 +135,7 @@ private theorem boundedSubring_isLocalRing (hz : Main7.InvMemOfValNeZero z) :
     obtain ⟨h, hu⟩ := isUnit_of_abs_eq_one z w hw hz hy heq
     exact hu
 
-private theorem exists_valuationSubring_extension (hz : Main7.InvMemOfValNeZero z) (L : Type) [Field L] [Algebra K L] :
+private theorem exists_valuationSubring_compatible (hz : Main7.InvMemOfValNeZero z) (L : Type) [Field L] [Algebra K L] :
     ∃ O : ValuationSubring L, ∀ f ∈ z.A, (w (z.val f) ≤ 1 → algebraMap K L f ∈ O) ∧
       (w (z.val f) < 1 → O.valuation (algebraMap K L f) < 1) ∧
       (w (z.val f) = 1 → O.valuation (algebraMap K L f) = 1) := by
@@ -143,10 +147,10 @@ private theorem exists_valuationSubring_extension (hz : Main7.InvMemOfValNeZero 
     refine lt_of_le_of_ne ((O.valuation_le_one_iff _).2 hmem) fun h1 => ?_
     have hu : IsUnit (((algebraMap K L).comp (boundedSubring z w hw).subtype).codRestrict
         O.toSubring hO ⟨f, hf, h.le⟩) := (O.valuation_eq_one_iff ⟨_, hmem⟩).2 h1
-    obtain ⟨⟨g, hgA, hgInv⟩, hfg⟩ := (hloc.map_nonunit _ hu).exists_right_inv
+    obtain ⟨⟨g, hgA, hgWValLeOne⟩, hfg⟩ := (hloc.map_nonunit _ hu).exists_right_inv
     have hfg' : f * g = 1 := congrArg Subtype.val hfg
     have h2 : w (z.val (f * g)) = w (z.val 1) := by rw [hfg']
-    rw [val_mul21 z hf hgA, val_one2, map_mul, w.map_one] at h2
+    rw [val_mul z hf hgA, val_one2, map_mul, w.map_one] at h2
     nlinarith [w.nonneg (z.val f), w.nonneg (z.val g)]
   · obtain ⟨hb, hu⟩ := isUnit_of_abs_eq_one z w hw hz hf h
     exact (O.valuation_eq_one_iff _).1
@@ -282,7 +286,7 @@ theorem nonarchValuationChar : NonarchValuationCharStatement := by
   intro K F _ _ _ _ z n q ρ w hz hq hnq hw hwq hValSpec
   have : CharZero (AlgebraicClosure K) :=
     charZero_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective
-  obtain ⟨O, hO⟩ := exists_valuationSubring_extension z w hw hz (AlgebraicClosure K)
+  obtain ⟨O, hO⟩ := exists_valuationSubring_compatible z w hw hz (AlgebraicClosure K)
   have hgt : ∀ f ∈ z.A, 1 < w (z.val f) → algebraMap K (AlgebraicClosure K) f ∉ O := by
     intro f hf hlt hmem
     have h0 : z.val f ≠ 0 := by
@@ -330,7 +334,7 @@ theorem nonarchValuationChar : NonarchValuationCharStatement := by
     have hQPowValNe : z.val ((q ^ e.toNat : ℕ) : K) ≠ 0 := by
       rw [val_natCast2]; exact Nat.cast_ne_zero.2 (pow_ne_zero _ hq.ne_zero)
     have hWValEq : w (z.val (f * ((q ^ (-e).toNat : ℕ) : K))) = w (z.val ((q ^ e.toNat : ℕ) : K)) := by
-      rw [val_mul21 z hf (natCast_mem z.A _), val_natCast2, val_natCast2, map_mul, he]
+      rw [val_mul z hf (natCast_mem z.A _), val_natCast2, val_natCast2, map_mul, he]
       push_cast
       rw [map_pow, map_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_add₀ hWqNe]
       congr 1
@@ -338,9 +342,9 @@ theorem nonarchValuationChar : NonarchValuationCharStatement := by
     obtain ⟨hi, hWitness⟩ := inv_mem_and_val_inv3 z hz hQPowMem hQPowValNe
     have hProdMem := z.A.mul_mem hgA hi
     have hk : w (z.val (f * ((q ^ (-e).toNat : ℕ) : K) * ((q ^ e.toNat : ℕ) : K)⁻¹)) = 1 := by
-      rw [val_mul21 z hgA hi, hWitness, map_mul, map_inv₀, hWValEq]
+      rw [val_mul z hgA hi, hWitness, map_mul, map_inv₀, hWValEq]
       exact mul_inv_cancel₀ ((w.ne_zero_iff).2 hQPowValNe)
-    have hOMem := (hO _ hProdMem).2.2 hk
+    have hOValEqOne := (hO _ hProdMem).2.2 hk
     have hAlgMapNe : algebraMap K (AlgebraicClosure K) ((q ^ e.toNat : ℕ) : K) ≠ 0 :=
       (map_ne_zero _).2 (Nat.cast_ne_zero.2 (pow_ne_zero _ hq.ne_zero))
     have hc : qAdicWitness O q (algebraMap K (AlgebraicClosure K) f) 1 e.toNat (-e).toNat := by
@@ -351,7 +355,7 @@ theorem nonarchValuationChar : NonarchValuationCharStatement := by
             algebraMap K (AlgebraicClosure K) ((q ^ e.toNat : ℕ) : K) := by
         rw [map_mul, map_mul, map_inv₀, mul_assoc, inv_mul_cancel₀ hAlgMapNe, mul_one, pow_one]
         simp
-      rw [hsplit, map_mul, hOMem, one_mul]
+      rw [hsplit, map_mul, hOValEqOne, one_mul]
       simp
     obtain ⟨hH, hch⟩ := mem_H_and_ch_of_witness O q n ρ hq hnq hValLtOne hQNonneg4 hunit hρ hc
     refine ⟨hH, hch.trans ?_⟩

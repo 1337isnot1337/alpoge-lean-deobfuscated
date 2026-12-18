@@ -10,7 +10,7 @@ import P.Arithmetic.P.PrimeSelectionInPowerIntervals
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem centeredCoordinateCertificates_holds : CenteredCoordApproxCertificateExistence := by
   intro A d n W j z hz hz'
@@ -41,7 +41,7 @@ theorem sixteen_mul_pow_le_of_exponent_gap {t J : ℝ} {b : ℕ} (ht : 20 ≤ t)
 
 theorem ackermann_bound_nonneg_and_le {J t : ℝ} {b : ℕ} {Λ : Finset ℝ} (ht : 0 ≤ t) (hη : 0 < etaOfScale J ∧ etaOfScale J < 1 / 4)
     (hmem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.upperWindow (etaOfScale J) l ≤ t ^ b) (hcard : (Λ.card : ℝ) ≤ 2 * t ^ 2) :
-    0 ≤ ackermannBound2 J Λ ∧ ackermannBound2 J Λ ≤ 2 * t ^ 2 * t ^ (2 * b) := by
+    0 ≤ quadraticScaleSum J Λ ∧ quadraticScaleSum J Λ ≤ 2 * t ^ 2 * t ^ (2 * b) := by
   obtain ⟨hEtaLower, hEtaUpper⟩ := hη
   have hlo : ∀ l ∈ Λ, 0 ≤ PrimeCoordinates.lo (etaOfScale J) l ∧ PrimeCoordinates.lo (etaOfScale J) l ≤ t ^ b := by
     intro l hl
@@ -50,8 +50,8 @@ theorem ackermann_bound_nonneg_and_le {J t : ℝ} {b : ℕ} {Λ : Finset ℝ} (h
     unfold PrimeCoordinates.lo
     refine ⟨mul_nonneg h0.le (by linarith), le_trans ?_ h1⟩
     exact mul_le_mul_of_nonneg_left (by linarith) h0.le
-  have hEtaParamBounds : 0 ≤ PrimeCoordinates.dyadicScale (etaOfScale J) ∧ PrimeCoordinates.dyadicScale (etaOfScale J) ≤ 1 := by
-    unfold PrimeCoordinates.dyadicScale
+  have hEtaParamBounds : 0 ≤ PrimeCoordinates.windowLogWidth (etaOfScale J) ∧ PrimeCoordinates.windowLogWidth (etaOfScale J) ≤ 1 := by
+    unfold PrimeCoordinates.windowLogWidth
     have hpos : 0 < 1 - etaOfScale J / 4 := by linarith
     have hr1 : 1 ≤ (1 + etaOfScale J / 2) / (1 - etaOfScale J / 4) := by
       rw [one_le_div hpos]; linarith
@@ -61,7 +61,7 @@ theorem ackermann_bound_nonneg_and_le {J t : ℝ} {b : ℕ} {Λ : Finset ℝ} (h
     have := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < (1 + etaOfScale J / 2) / (1 - etaOfScale J / 4))
     linarith
   refine ⟨Finset.sum_nonneg fun l _ => mul_nonneg (sq_nonneg _) hEtaParamBounds.1, ?_⟩
-  calc ackermannBound2 J Λ ≤ Λ.card • (t ^ b) ^ 2 := Finset.sum_le_card_nsmul _ _ _ fun l hl =>
+  calc quadraticScaleSum J Λ ≤ Λ.card • (t ^ b) ^ 2 := Finset.sum_le_card_nsmul _ _ _ fun l hl =>
         (mul_le_of_le_one_right (sq_nonneg _) hEtaParamBounds.2).trans (pow_le_pow_left₀ (hlo l hl).1 (hlo l hl).2 2)
     _ = (Λ.card : ℝ) * (t ^ b) ^ 2 := nsmul_eq_mul _ _
     _ ≤ 2 * t ^ 2 * (t ^ b) ^ 2 := mul_le_mul_of_nonneg_right hcard (by positivity)
@@ -167,7 +167,7 @@ theorem coordinateApprox_of_certificate : CoordApproximationOfCertificate := by
   have hLogJTwenty : (20 : ℝ) ≤ Real.log W.J := by linarith [hB.t_lower_bound.2.1]
   have hJNonneg : 0 < W.J := by linarith [hB.powerBound3]
   have hZNonneg3 : 0 ≤ z := by nlinarith
-  have hκ : 0 ≤ ackermannBound2 W.J W.Λ ∧ ackermannBound2 W.J W.Λ ≤ 2 * Real.log W.J ^ 2 * Real.log W.J ^ (2 * W.b) :=
+  have hκ : 0 ≤ quadraticScaleSum W.J W.Λ ∧ quadraticScaleSum W.J W.Λ ≤ 2 * Real.log W.J ^ 2 * Real.log W.J ^ (2 * W.b) :=
     ackermann_bound_nonneg_and_le (by linarith) (eta_of_scale_bounds W.hScheme2.hLogLarge) W.hScheme2.mem W.hScheme2.card
   have hj : ((j : ℕ) : ℝ) + 1 ≤ Real.log W.J := by
     have : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast Nat.succ_le_of_lt j.isLt
@@ -177,7 +177,7 @@ theorem coordinateApprox_of_certificate : CoordApproximationOfCertificate := by
   have hD := d.D_nonneg fin
   have hsum : ∑ P ∈ primeInterval W.J, err P * Real.log ((P : ℕ) : ℝ) ≤ W.J ^ 2 := by
     linarith [sl.height (primeInterval W.J)]
-  have hM2 := le_twice_fourth_pow_of_scaled_bound hJNonneg (card_filter_mul_half_threshold_le (primeInterval W.J) err sl.low_digit_sum_nonneg (ε := W.J⁻¹ ^ 2) hsum)
+  have hM2 := le_twice_fourth_pow_of_scaled_bound hJNonneg (card_filter_mul_half_threshold_le (primeInterval W.J) err sl.err_nonneg (ε := W.J⁻¹ ^ 2) hsum)
   have hB1 : (((primeInterval W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus).card : ℝ) ≤ badLocus.card := by
     have hsub : ((primeInterval W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus).map ⟨Subtype.val, Subtype.val_injective⟩ ⊆
         badLocus := by
@@ -214,6 +214,6 @@ theorem coordinateApprox_of_certificate : CoordApproximationOfCertificate := by
     have hErrorLe := (hPair hZNonneg3).trans (two_mul_pow_div_exp_le_inv_pow hB.powerBound3 hB.t_lower_bound.2.1 hz h2)
     refine ⟨E, by unfold ModApprox; exact ⟨hEBound, hErrorLe⟩, ?_⟩
     exact (sl.red P h1 h2 hnot.1 E hEBound hErrorLe).trans
-      (scaled_sqrt_error_le_pow_bound hLogJTwenty hB.twenty_le_b hB.t_pow_le_j (sl.low_digit_sum_nonneg P) hnot.2)
+      (scaled_sqrt_error_le_pow_bound hLogJTwenty hB.twenty_le_b hB.t_pow_le_j (sl.err_nonneg P) hnot.2)
 
 end ArithmeticCore.E.Setup2

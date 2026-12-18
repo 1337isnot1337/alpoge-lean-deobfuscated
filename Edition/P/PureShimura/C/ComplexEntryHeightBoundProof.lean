@@ -12,7 +12,7 @@ set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 theorem complex_entry_height_bound_holds : complexStructureEntryHeightBound := by
   intro m
@@ -68,4 +68,4 @@ theorem complex_entry_height_bound_holds : complexStructureEntryHeightBound := b
         rw [hn, hExpBound]
         exact le_trans (hσ σ).1 (by exact_mod_cast hb2)
     exact ⟨hz, fun σ => (hσ σ).2⟩
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

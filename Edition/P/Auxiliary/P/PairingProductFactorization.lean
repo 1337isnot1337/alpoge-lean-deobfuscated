@@ -16,8 +16,8 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.ControlledTensorSubstitution
 variable {A B A' B' P : Type} [Fintype A] [Fintype B] [Fintype A'] [Fintype B'] [Fintype P] (F : Flat) (s G : ℝ)
 
-private theorem pairing_mul_tensor_factor (t : Compatibility B) (u : Compatibility A) (t' : Compatibility B')
-    (u' : Compatibility A') (k : B → A → ℚ) (k' : B' → A' → ℚ)
+private theorem pairing_mul_tensor_factor (t : WeightedTensorFamily B) (u : WeightedTensorFamily A) (t' : WeightedTensorFamily B')
+    (u' : WeightedTensorFamily A') (k : B → A → ℚ) (k' : B' → A' → ℚ)
     (z) : (contract2 s (t.mul t') (u.mul u') fun β α => k β.1 α.1 * k' β.2 α.2).T z =
       (∑ β, ∑ α, k β α * t.T β (fun l => z (.inl (.inl l))) * u.T α fun l => z (.inr (.inl l))) *
         ∑ β, ∑ α, k' β α * t'.T β (fun l => z (.inl (.inr l))) * u'.T α fun l => z (.inr (.inr l)) := by
@@ -25,22 +25,22 @@ private theorem pairing_mul_tensor_factor (t : Compatibility B) (u : Compatibili
   refine (sum_mul_sum ..).trans ((Fintype.sum_prod_type' _).symm.trans (sum_congr rfl fun α _ => ?_))
   exact (mul_mul_mul_comm ..).trans (congrArg (· * _) (mul_mul_mul_comm ..))
 
-private theorem upperStack_pairing_mul (t : Compatibility B) (u : Compatibility A) (t' : Compatibility B') (u' :
-    Compatibility A') (K) (z) :
-    (contract2 s (t.mul t') (u.mul u') K).UpperStack z =
-      (t.UpperStack (fun l => z (.inl (.inl l))) + u.UpperStack fun l => z (.inr (.inl l))) +
-        (t'.UpperStack (fun l => z (.inl (.inr l))) + u'.UpperStack fun l => z (.inr (.inr l))) :=
-  (kernel_pair_upper_stack ..).trans ((congrArg₂ (· + ·) (Compatibility.upper_stack_mul ..)
-      (Compatibility.upper_stack_mul ..)).trans (add_add_add_comm ..))
+private theorem upperStack_pairing_mul (t : WeightedTensorFamily B) (u : WeightedTensorFamily A) (t' : WeightedTensorFamily B') (u' :
+    WeightedTensorFamily A') (K) (z) :
+    (contract2 s (t.mul t') (u.mul u') K).totalWeight z =
+      (t.totalWeight (fun l => z (.inl (.inl l))) + u.totalWeight fun l => z (.inr (.inl l))) +
+        (t'.totalWeight (fun l => z (.inl (.inr l))) + u'.totalWeight fun l => z (.inr (.inr l))) :=
+  (kernel_pair_totalWeight ..).trans ((congrArg₂ (· + ·) (WeightedTensorFamily.totalWeight_mul ..)
+      (WeightedTensorFamily.totalWeight_mul ..)).trans (add_add_add_comm ..))
 
-private theorem upperStack_mul_pairings (t : Compatibility B) (u : Compatibility A) (t' : Compatibility B') (u' :
-    Compatibility A') (k k') (z) :
-    ((contract2 s t u k).mul (contract2 s t' u' k')).UpperStack z =
-      (t.UpperStack (fun l => z (.inl (.inl l))) + u.UpperStack fun l => z (.inl (.inr l))) +
-        (t'.UpperStack (fun l => z (.inr (.inl l))) + u'.UpperStack fun l => z (.inr (.inr l))) :=
-  (StackedPowers.upper_stack_mul ..).trans (congrArg₂ (· + ·) (kernel_pair_upper_stack ..) (kernel_pair_upper_stack ..))
+private theorem upperStack_mul_pairings (t : WeightedTensorFamily B) (u : WeightedTensorFamily A) (t' : WeightedTensorFamily B') (u' :
+    WeightedTensorFamily A') (k k') (z) :
+    ((contract2 s t u k).mul (contract2 s t' u' k')).totalWeight z =
+      (t.totalWeight (fun l => z (.inl (.inl l))) + u.totalWeight fun l => z (.inl (.inr l))) +
+        (t'.totalWeight (fun l => z (.inr (.inl l))) + u'.totalWeight fun l => z (.inr (.inr l))) :=
+  (StackedPowers.totalWeight_mul ..).trans (congrArg₂ (· + ·) (kernel_pair_totalWeight ..) (kernel_pair_totalWeight ..))
 
-theorem pairing_mul_ex (t : Compatibility B) (u : Compatibility A) (t' : Compatibility B') (u' : Compatibility A')
+theorem pairing_mul_ex (t : WeightedTensorFamily B) (u : WeightedTensorFamily A) (t' : WeightedTensorFamily B') (u' : WeightedTensorFamily A')
     (k : B → A → ℚ) (k' : B' → A' → ℚ) :
     (contract2 s (t.mul t') (u.mul u') fun β α => k β.1 α.1 * k' β.2 α.2).ex F G =
       (contract2 s t u k).ex F G * (contract2 s t' u' k').ex F G := by
@@ -68,21 +68,21 @@ theorem exp_neg_log_card_prod [Nonempty A] [Nonempty B] : Real.exp (-(s * Real.l
   rw [Fintype.card_prod, Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
     (Nat.cast_ne_zero.2 Fintype.card_ne_zero), mul_add, neg_add, add_div, Real.exp_add]
 
-theorem pair_ex_eq_zero_of_isEmpty [IsEmpty A] (t u : Compatibility A) : (pair2 s t u).ex F G = 0 :=
+theorem pair_ex_eq_zero_of_isEmpty [IsEmpty A] (t u : WeightedTensorFamily A) : (pair2 s t u).ex F G = 0 :=
   WeightedTensor.ex_eq_zero_of_tensor_eq_zero F G (funext fun _ => Fintype.sum_empty _)
 
-theorem pair_eq_shifted_diagonal (t u : Compatibility A) :
+theorem pair_eq_shifted_diagonal (t u : WeightedTensorFamily A) :
     pair2 s t u = (contract2 s t u fun β α => ratIndicator (β = α)).up (-(s * Real.log (Fintype.card A))) := rfl
 
-theorem matrixPair_eq_pairing_up {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Compatibility A) (a : ι →
-    Compatibility A) (m : Matrix κ ι ℚ) :
-    matrixPair s b a m = (contract2 s (Compatibility.matrixBlock b) (Compatibility.matrixBlock a) fun β α =>
+theorem matrixPair_eq_pairing_up {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → WeightedTensorFamily A) (a : ι →
+    WeightedTensorFamily A) (m : Matrix κ ι ℚ) :
+    matrixPair s b a m = (contract2 s (WeightedTensorFamily.matrixBlock b) (WeightedTensorFamily.matrixBlock a) fun β α =>
         ratIndicator (β.2 = α.2) * m β.1 α.1).up
       (-(s * Real.log (Fintype.card A))) :=
-  congrArg (fun k => (contract2 s (Compatibility.matrixBlock b) (Compatibility.matrixBlock a) k).up _) (funext₂ fun _ _ =>
+  congrArg (fun k => (contract2 s (WeightedTensorFamily.matrixBlock b) (WeightedTensorFamily.matrixBlock a) k).up _) (funext₂ fun _ _ =>
       ite_eq_rat_indicator_mul _)
 
-theorem pair_ex_mul (t u : Compatibility A) (t' u' : Compatibility B) :
+theorem pair_ex_mul (t u : WeightedTensorFamily A) (t' u' : WeightedTensorFamily B) :
     (pair2 s (t.mul t') (u.mul u')).ex F G = (pair2 s t u).ex F G * (pair2 s t' u').ex F G := by
   rcases isEmpty_or_nonempty A with hA | hA
   · rw [pair_ex_eq_zero_of_isEmpty, pair_ex_eq_zero_of_isEmpty, zero_mul]
@@ -101,26 +101,26 @@ theorem stack_ex_eq_prod (Y : P → WeightedTensor) : (StackedPowers.stack Y).ex
     exact WeightedTensor.ex_eq_zero_of_tensor_eq_zero F G (funext fun z => prod_eq_zero (mem_univ p) (congrFun (not_not.1 hp) _))
 
 variable [DecidableEq P] {𝒜 ℬ : P → Type} [∀ p, Fintype (𝒜 p)] [∀ p, Fintype (ℬ p)]
-  (t : ∀ p, Compatibility (ℬ p)) (u : ∀ p, Compatibility (𝒜 p)) (k : ∀ p, ℬ p → 𝒜 p → ℚ)
+  (t : ∀ p, WeightedTensorFamily (ℬ p)) (u : ∀ p, WeightedTensorFamily (𝒜 p)) (k : ∀ p, ℬ p → 𝒜 p → ℚ)
 
-private theorem pairing_stack_tensor_factor (z) : (contract2 s (Compatibility.stack t) (Compatibility.stack u) fun β α =>
+private theorem pairing_stack_tensor_factor (z) : (contract2 s (WeightedTensorFamily.stack t) (WeightedTensorFamily.stack u) fun β α =>
     ∏ p, k p (β p) (α p)).T z =
     ∏ p, ∑ β, ∑ α, k p β α * (t p).T β (fun l => z (.inl ⟨p, l⟩)) * (u p).T α fun l => z (.inr ⟨p, l⟩) := by
   refine Eq.symm ((Fintype.prod_sum _).trans (sum_congr rfl fun β _ => (Fintype.prod_sum _).trans
     (sum_congr rfl fun α _ => ?_)))
   exact prod_mul_distrib.trans (congrArg (· * _) prod_mul_distrib)
 
-private theorem upperStack_pairing_stack (K) (z) : (contract2 s (Compatibility.stack t) (Compatibility.stack u) K).UpperStack z =
-    ∑ p, ((t p).UpperStack (fun l => z (.inl ⟨p, l⟩)) + (u p).UpperStack fun l => z (.inr ⟨p, l⟩)) :=
-  (kernel_pair_upper_stack ..).trans ((congrArg₂ (· + ·) (Compatibility.upper_stack_stack ..)
-      (Compatibility.upper_stack_stack ..)).trans sum_add_distrib.symm)
+private theorem upperStack_pairing_stack (K) (z) : (contract2 s (WeightedTensorFamily.stack t) (WeightedTensorFamily.stack u) K).totalWeight z =
+    ∑ p, ((t p).totalWeight (fun l => z (.inl ⟨p, l⟩)) + (u p).totalWeight fun l => z (.inr ⟨p, l⟩)) :=
+  (kernel_pair_totalWeight ..).trans ((congrArg₂ (· + ·) (WeightedTensorFamily.totalWeight_stack ..)
+      (WeightedTensorFamily.totalWeight_stack ..)).trans sum_add_distrib.symm)
 
 omit [DecidableEq P] in
-private theorem upperStack_stack_pairings (z) : (StackedPowers.stack fun p => contract2 s (t p) (u p) (k p)).UpperStack z =
-    ∑ p, ((t p).UpperStack (fun l => z ⟨p, .inl l⟩) + (u p).UpperStack fun l => z ⟨p, .inr l⟩) :=
-  (StackedPowers.upper_stack_stack ..).trans (sum_congr rfl fun _ _ => kernel_pair_upper_stack ..)
+private theorem upperStack_stack_pairings (z) : (StackedPowers.stack fun p => contract2 s (t p) (u p) (k p)).totalWeight z =
+    ∑ p, ((t p).totalWeight (fun l => z ⟨p, .inl l⟩) + (u p).totalWeight fun l => z ⟨p, .inr l⟩) :=
+  (StackedPowers.totalWeight_stack ..).trans (sum_congr rfl fun _ _ => kernel_pair_totalWeight ..)
 
-theorem pairing_stack_ex : (contract2 s (Compatibility.stack t) (Compatibility.stack u) fun β α => ∏ p, k p (β p) (α p)).ex F G =
+theorem pairing_stack_ex : (contract2 s (WeightedTensorFamily.stack t) (WeightedTensorFamily.stack u) fun β α => ∏ p, k p (β p) (α p)).ex F G =
     ∏ p, (contract2 s (t p) (u p) (k p)).ex F G := by
   rw [← stack_ex_eq_prod]
   refine WeightedTensor.ex_eq_of_mutual_reachability F G ?_ ?_
@@ -144,8 +144,8 @@ theorem exp_neg_log_card_pi (h : ∀ p, Nonempty (𝒜 p)) : Real.exp (-(s * Rea
   rw [Fintype.card_pi, Nat.cast_prod, Real.log_prod fun _ _ => Nat.cast_ne_zero.2 Fintype.card_ne_zero, mul_sum,
     ← sum_neg_distrib, sum_div, Real.exp_sum]
 
-theorem pair_ex_stack (t u : ∀ p, Compatibility (𝒜 p)) :
-    (pair2 s (Compatibility.stack t) (Compatibility.stack u)).ex F G = ∏ p, (pair2 s (t p) (u p)).ex F G := by
+theorem pair_ex_stack (t u : ∀ p, WeightedTensorFamily (𝒜 p)) :
+    (pair2 s (WeightedTensorFamily.stack t) (WeightedTensorFamily.stack u)).ex F G = ∏ p, (pair2 s (t p) (u p)).ex F G := by
   by_cases h : ∀ p, Nonempty (𝒜 p)
   · simp only [pair_eq_shifted_diagonal, WeightedTensor.ex_up, exp_neg_log_card_pi s G h, funext_iff,
       rat_indicator_forall, prod_mul_distrib]

@@ -16,11 +16,11 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hJCube
+namespace CuspCharts
 
-open hLambdaBounds
+open ModularStripCharts
 
-theorem cusp_combination_norm_le (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) :
+theorem cusp_combination_norm_le (h0 : ModularDifferentialIdentities) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) :
     ‖widthBound z * (taggedConsistencyRows z - hComp10 z * seq2 z) + (z - a) * twoPiI * widthBound z ^ 2 *
       ((taggedConsistencyRows z - hComp10 z * seq2 z) ^ 2 / 12 + 720 * seq2 z ^ 2)‖ ≤ ‖seq2 z‖ ^ 2 / 1000 := by
   obtain ⟨s0, q0, hStepAux5, hc, hsg, s1, s2, hSRelation, hSBound, a1, dl, pb⟩ := budget h0 h1
@@ -79,7 +79,7 @@ theorem cusp_combination_norm_le (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.i
     rw [norm_mul ((z - (a : ℂ)) * twoPiI), norm_mul (z - (a : ℂ)) twoPiI]
   linarith
 
-theorem im_E2_term_bound (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
+theorem im_E2_term_bound (h0 : ModularDifferentialIdentities) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
     |(twoPiI * hParam3 z / 6 * e).im| ≤ 105 / 100 * |e.re| + 140 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 * ‖e‖ := by
   obtain ⟨-, -, -, -, -, -, -, -, -, a1, -, -⟩ := budget h0 h1
   have e1 : twoPiI * hParam3 z / 6 * e = twoPiI / 6 * e + twoPiI * (hParam3 z - 1) / 6 * e := by ring
@@ -97,7 +97,7 @@ theorem im_E2_term_bound (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
   have hProdLe21 := mul_le_mul_of_nonneg_right p (abs_nonneg e.re)
   linarith
 
-theorem rotated_component_bounds (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
+theorem rotated_component_bounds (h0 : ModularDifferentialIdentities) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
     2 * |e.re| ≤ |(twoPiI * widthBound z * (-hComp10 z / 3) * e * seq2 z).im| +
         7 / 3 * (3800 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6) * ‖e‖ ∧
       2 * |e.im| ≤ |(twoPiI * widthBound z * (-hComp10 z / 3) * e * seq2 z).re| +
@@ -137,7 +137,7 @@ theorem rotated_component_bounds (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) (e : �
     have := (Complex.abs_re_le_norm u).trans err
     linarith
 
-theorem cusp_derivative_estimates (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) :
+theorem cusp_derivative_estimates (h0 : ModularDifferentialIdentities) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2 : |z.re - a| ≤ 1) :
     ‖(taggedConsistencyRows z - hComp10 z * seq2 z) * (complex_rho_grade_two_blocks z * complex_rho_grade_two_blocks z)‖ < 1 ∧ ‖(z - a) * widthBound z * (seq2 z * seq2 z)‖ ≤ 1 / 4 ∧
     ∀ e : ℂ, |(twoPiI * hParam3 z / 6 * e).im| +
       4 * (‖deriv (fun w => (w - a) * widthBound w * (seq2 w * seq2 w)) z‖ +
@@ -173,7 +173,7 @@ theorem cusp_derivative_estimates (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.
   have hAbsReNonneg := abs_nonneg e.re
   linarith
 
-end hJCube
+end CuspCharts
 
 end
 

@@ -84,7 +84,7 @@ theorem lineFamily_triple_eq_translate (s : OnePoint K) :
     have := ValuedLattice.val_sup_add_val_inf2 (joinedRays M (0 : K)) (joinedRays M .infty)
     rw [lineFamily_inf_eq_bot h0, CompleteValuedLattice.val_bot, add_zero] at this
     rw [this]
-    change (importedPlaneHeightTheorem M).mass2 = size2 (joinedRays M _) + size2 (joinedRays M _)
+    change (doubledModel M).mass2 = size2 (joinedRays M _) + size2 (joinedRays M _)
     rw [mass_doubled hM, dim_lineFamily hM, dim_lineFamily hM]
     norm_num))
   refine (Filtration2.eq_of_step_le_of_firstMoment_ge (fun a => ?_) (le_of_eq ?_)).symm
@@ -97,16 +97,16 @@ theorem lineFamily_triple_eq_translate (s : OnePoint K) :
       exact le_trans this ((supportFiberLimit p _ _ s).anti (by norm_num; linarith))
     · exact bot_le
   · rw [firstMoment_supportFiberLimit, Filtration2.degree_translate, Filtration2.degree_indicator, Finset.sum_congr rfl fun v _ => Filtration2.degree_indicator _]
-    change ∑ v ∈ threeBranchMatrices K, size2 (joinedRays M v) = size2 (joinedRays M s) + 1 * (importedPlaneHeightTheorem M).mass2
+    change ∑ v ∈ threeBranchMatrices K, size2 (joinedRays M v) = size2 (joinedRays M s) + 1 * (doubledModel M).mass2
     simp [dim_lineFamily hM, mass_doubled hM]
     norm_num
 
 omit hM in
-def shiftOverlap (M : FiniteRankModel.{0} K) (s : OnePoint K) : TriBits (importedPlaneHeightTheorem M) := cellsFromWires (joinedRays M s)
+def shiftOverlap (M : FiniteRankModel.{0} K) (s : OnePoint K) : TriBits (doubledModel M) := cellsFromWires (joinedRays M s)
 
 omit [IsAlgClosed K] in
 theorem opposite_centered_lines {s s' : OnePoint K} (h : s ≠ s') : Filtration2.IsOpposite (shiftOverlap M s) (shiftOverlap M s') :=
-  opposite_centeredIndicators (L := UnitSubobject (importedPlaneHeightTheorem M)) (mass_doubled hM) (dim_lineFamily hM s) (dim_lineFamily hM s') (lineFamily_inf_eq_bot h)
+  opposite_centeredIndicators (L := UnitSubobject (doubledModel M)) (mass_doubled hM) (dim_lineFamily hM s) (dim_lineFamily hM s') (lineFamily_inf_eq_bot h)
 
 theorem is_projective_triple_extension_base : IsProjectiveTripleExtension p (shiftOverlap M) := by
   refine ⟨fun s s' h => opposite_centered_lines hM ((embed2 p).injective.ne h), fun s => ?_⟩

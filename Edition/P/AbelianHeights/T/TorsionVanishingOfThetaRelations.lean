@@ -62,7 +62,7 @@ theorem homogeneous_vanishing_on_torsion_extends (g N k : ℕ) (hN : 0 < N) (hN2
       exact mul_ne_zero (pow_ne_zero _ (ex_ne_zero2 _)) hz)
   have hEvalH := hl H (Finset.mem_singleton_self _)
   rw [hHDef, eval_rename] at hEvalH
-  change eval (trivialAbelianVariety N τ (torsion_of_smooth_case (N * k.factorial) (l 0))) G' ≠ 0 at hEvalH
+  change eval (trivialAbelianVariety N τ (scaledShiftPoint (N * k.factorial) (l 0))) G' ≠ 0 at hEvalH
   rw [ev, remainingCondition_torsion, hEvalZero, mul_zero] at hEvalH
   exact hEvalH rfl
 

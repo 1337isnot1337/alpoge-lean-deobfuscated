@@ -75,7 +75,7 @@ lemma mass_eq_lintegral_fiber_sum (F : BranchedDomain Y 1) (G : Y → ℝ≥0∞
 
 
 lemma differential_mass_eq_mass_norm_sq (F : BranchedDomain Y 1) (hF : F.IsFiniteCover) {A : Subalgebra ℂ ℂ⸨X⸩} (φ b : A)
-    (x : Y → A →ₐ[ℂ] ℂ) (hx : ∀ T, MvPolynomial.eval T F.Δ ≠ 0 → BijOn x (F.stableLead T) (periodPoints2 φ (T 0)))
+    (x : Y → A →ₐ[ℂ] ℂ) (hx : ∀ T, MvPolynomial.eval T F.Δ ≠ 0 → BijOn x (F.stableLead T) (algHomFiber φ (T 0)))
     (P : ℂ[X]) (hP : P ≠ 0) (G : Y → ℂ)
     (hG : ∀ y ∈ F.Ω, P.eval (F.p y 0) ≠ 0 → G y = x y b / P.eval (F.p y 0)) :
     differentialNormSq φ b P = F.mass2 fun y => ‖G y‖ₑ ^ 2 := by
@@ -87,7 +87,7 @@ lemma differential_mass_eq_mass_norm_sq (F : BranchedDomain Y 1) (hF : F.IsFinit
   refine lintegral_congr_ae ?_
   filter_upwards [hΔ, ae_eval_ne_zero hP] with T hT hPLe
   have hb := hx _ hT
-  refine ((hb.equiv x).tsum_eq (fun w : periodPoints2 φ T => ‖w.1 b / P.eval T‖ₑ ^ 2)).symm.trans
+  refine ((hb.equiv x).tsum_eq (fun w : algHomFiber φ T => ‖w.1 b / P.eval T‖ₑ ^ 2)).symm.trans
     (tsum_congr fun y => ?_)
   have hy := y.2
   have hpy : F.p y 0 = T := congrFun (hy.2 : F.p y.1 = fun _ => T) 0
@@ -456,7 +456,7 @@ lemma importedComplete (hl : BoxEstimates) (he : FieldArithmeticInputs) (hfl : F
     (x : Y → C.ring →ₐ[ℂ] ℂ) (h : Fin g → Y → ℂ) (hV : C.IsStandard) (hIntClosed2 : IsIntegrallyClosed C.ring)
     (hk : 0 < k) (hφ : IsMonicPole k φ.1) (hf : IsMonicPole (k + 1) f.1)
     (ha : ∀ i, RepresentsDifferential φ (a i) D (gapDifferential C i)) (hF : F.IsFiniteCover)
-    (hx : ∀ T, MvPolynomial.eval T F.Δ ≠ 0 → BijOn x (F.stableLead T) (periodPoints2 φ (T 0)))
+    (hx : ∀ T, MvPolynomial.eval T F.Δ ≠ 0 → BijOn x (F.stableLead T) (algHomFiber φ (T 0)))
     (hRegular57 : F.IsRegularFunction fun y => x y f)
     (hh : ∀ i, F.IsRegularAlong (h i) ∧ ∀ y ∈ F.Ω, h i y = x y (a i) / D.eval (F.p y 0))
     (u : Y → ℂ) (hu : u ∈ F.bergmanSpaceWithPotential 0) : ∃ c : Fin g → ℂ, ∀ y ∈ F.Ω, u y = ∑ i, c i * h i y := by
@@ -509,7 +509,7 @@ lemma importedComplete (hl : BoxEstimates) (he : FieldArithmeticInputs) (hfl : F
     simpa using h2
   have hω : ω ∈ forms2 C.ring := (hfe C.ring g k φ f b (up P) ω hSeparable hk hφ hf hIntClosed2 hrep).1 hOrderLtTop
   have hCoeffSpec7 := ((hfl g C hV).2.1 ω).1 hω
-  let c : Fin g → ℂ := fun i => ω.coeff (scaled_adjoint_product_nonneg C i - 1 : ℤ)
+  let c : Fin g → ℂ := fun i => ω.coeff (nthGap C i - 1 : ℤ)
   have hDerivEq6 : b.1 * laurentDerivative φ.1 = (aeval φ (up P)).1 * ∑ i, c i • gapDifferential C i := by
     rw [hrep.2, ← hCoeffSpec7]
   have hd := deriv_ne_zero_of_isMonicPole hk φ.1 hφ

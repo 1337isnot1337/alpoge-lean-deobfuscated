@@ -11,7 +11,7 @@ namespace SupplementaryConditions.T
 open Finset Matrix
 variable {L P F : Type} [Field L] [NumberField L] [Field F] [Fintype F] {m : ℕ}
 
-theorem normalize_with_positions {c : Fin (2 * m + 3) → L} {α β : Fin (2 * m + 3) → Fin m → L} {ξ η : P → L} {κ r : ℕ} {U : ℝ} (hUGe2 : 1 ≤ U)
+theorem logHouse_le_of_rowColumnSelection_D_ne_zero {c : Fin (2 * m + 3) → L} {α β : Fin (2 * m + 3) → Fin m → L} {ξ η : P → L} {κ r : ℕ} {U : ℝ} (hUGe2 : 1 ≤ U)
     (hκ : κ * m = r + m ^ 2) (hr : 2 * (m * (m ^ 2 + 2)) ^ 2 ≤ r) (r2 : 2 ≤ r) (e : F → P) (hn : 2 * (κ * m + 1) ≤ Fintype.card F)
     {pa pb pc pd : P} (ha : ξ pa = 0) (hb : ξ pb = η pb) (hd : η pd = 0) (h0 : ∀ p, η p = 0 → ξ p ≠ 0)
     (x0 : ∀ p, linearFormProduct c α β ξ η p ≠ 0 ∧ logHouse (linearFormProduct c α β ξ η p) ≤ U)
@@ -41,7 +41,7 @@ theorem normalize_with_positions {c : Fin (2 * m + 3) → L} {α β : Fin (2 * m
   have key : ∀ v w, IsAdmissibleExtension v w → ∀ θ, w < θ → θ ^ A = v (ξ pc / η pc) →
       ∃ γ, θ * v ((μ γ).D x) ≤ w ^ ex m (μ γ).κ (μ γ).r * (μ γ).B x v := fun v w h θ t ht => by
     have t1 : 1 < θ := h.1.trans_lt t
-    obtain ⟨i, hGapLeft, hGapRight⟩ := importedHeightGapProof (fun j : _ × _ => v (α j.1 j.2)) (fun j => v (β j.1 j.2)) (fun _ => v.nonneg _) t1.le
+    obtain ⟨i, hGapLeft, hGapRight⟩ := exists_geometric_gap (fun j : _ × _ => v (α j.1 j.2)) (fun j => v (β j.1 j.2)) (fun _ => v.nonneg _) t1.le
     simp only [Fintype.card_prod, Fintype.card_fin] at hGapLeft
     let I := fun s => univ.filter fun j => v (β s j) ≤ θ ^ (2 * i) * v (α s j)
     obtain ⟨k, hk⟩ := Fintype.exists_lt_card_fiber_of_mul_lt_card

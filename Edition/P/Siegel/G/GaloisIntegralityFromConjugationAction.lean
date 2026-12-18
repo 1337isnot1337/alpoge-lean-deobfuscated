@@ -245,7 +245,7 @@ private theorem conj_commutes_of_duplication {𝔩 : Lie g} {β : SubFamily g} (
         simp only [← Matrix.mul_assoc, hR1, Matrix.one_mul]
 
 private theorem trace_conj_transpose_eq (hOneLeL4 : coefficientNorm2) (hL2 : GramDeterminantBounds) (hSchemeBound : CentralizerTransposeConstancy) {𝔩 : Lie g} {τ : CoordinateFamily g} {β : SubFamily g}
-    (hN : TorsionMatrixCompatibility 𝔩 τ) (hActMem3 : act2 β.1 τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ) {W : MatrixFamily g ℝ}
+    (hN : TorsionMatrixCompatibility 𝔩 τ) (hActMem3 : act2 β.1 τ ∈ lieLocus 𝔩 τ) {W : MatrixFamily g ℝ}
     (hW : ∀ A ∈ 𝔩, toR (intToRat β.1) * W * toR (intToRat (β⁻¹).1) * toR A =
       toR A * (toR (intToRat β.1) * W * toR (intToRat (β⁻¹).1))) :
     (toR (intToRat β.1) * W * toR (intToRat (β⁻¹).1) * ((extendModuli τ)⁻¹ *
@@ -285,13 +285,13 @@ theorem AnalyticInputs2.algebraic_integer_galois_of_inputs : coefficientNorm2 �
   obtain ⟨-, -, hRest⟩ := (hTwelveLe g _ hα).2.2 𝔩 liePrime hCAux
   obtain ⟨-, hT', -, hTSpec, -⟩ := hRest τ hτ
   have hT'' := hT' hT
-  have hSetEq : scheme_bound_of_auxiliary_inputs liePrime (rationalSymplecticAction (intToRat β.1) τ) = scheme_bound_of_auxiliary_inputs 𝔩 τ := by rw [← hTSpec, ← hact, hws]
+  have hSetEq : lieLocus liePrime (rationalSymplecticAction (intToRat β.1) τ) = lieLocus 𝔩 τ := by rw [← hTSpec, ← hact, hws]
   have h1 : 𝔩 ≤ liePrime := ((hCongr g 𝔩 τ).2 hT).2.2 liePrime _ hT''.1 hSetEq.ge
   have h2 : liePrime ≤ 𝔩 := ((hCongr g liePrime _).2 hT'').2.2 𝔩 τ hT.1 hSetEq.le
   have hBetaSelf : HasBoundedDuplicationModel (intToRat β.1) 𝔩 𝔩 := by rwa [le_antisymm h2 h1] at hCAux
   refine ⟨hBetaSelf, fun hβ z hz => ?_⟩
-  have hTauMem : τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ := ⟨hτ, by simp⟩
-  have hActMem3 : act2 β.1 τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ := hws ▸ ⟨τ, hTauMem, rfl⟩
+  have hTauMem : τ ∈ lieLocus 𝔩 τ := ⟨hτ, by simp⟩
+  have hActMem3 : act2 β.1 τ ∈ lieLocus 𝔩 τ := hws ▸ ⟨τ, hTauMem, rfl⟩
   obtain ⟨D, w, hD, hw⟩ := exists_int_multiple z
   have hwc : ∀ A ∈ 𝔩, toR (intToRat w) * toR A = toR A * toR (intToRat w) := by
     intro A hA

@@ -13,12 +13,12 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix Complex PureShimura2.LatticeModel PureShimura2.L Filter Topology
 open NormedSpace (exp)
-variable {D : Datum2} {x y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ} {a b : Vec2 D.n ℂ}
+variable {D : Datum2} {x y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {a b : Vec2 D.n ℂ}
 
-def adKernelInvariantSubmodule (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Submodule ℂ (Vec2 D.n ℂ) :=
+def adKernelInvariantSubmodule (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Submodule ℂ (Vec2 D.n ℂ) :=
   LinearMap.ker (ad D.L ℂ (permutationTags (countable_algebraicClosure_rat (matrixCentralizer t)))).mulVecLin ⊓
-  ⨅ x ∈ D.scheme_bound_of_auxiliary_inputs U y, (degreeBlock U).comap (D.pm x).mulVecLin
-theorem mem_partialHom_iff : a ∈ adKernelInvariantSubmodule U t y ↔ ad D.L ℂ (permutationTags (countable_algebraicClosure_rat (matrixCentralizer t))) *ᵥ a = 0 ∧ ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, D.pm x *ᵥ a ∈ degreeBlock U := by simp [adKernelInvariantSubmodule]
+  ⨅ x ∈ D.subspaceSlice U y, (degreeBlock U).comap (D.pm x).mulVecLin
+theorem mem_partialHom_iff : a ∈ adKernelInvariantSubmodule U t y ↔ ad D.L ℂ (permutationTags (countable_algebraicClosure_rat (matrixCentralizer t))) *ᵥ a = 0 ∧ ∀ x ∈ D.subspaceSlice U y, D.pm x *ᵥ a ∈ degreeBlock U := by simp [adKernelInvariantSubmodule]
 theorem mem_partialHom_iff_genericFiber : a ∈ adKernelInvariantSubmodule U t y ↔ a ∈ compatibleVectors D U t y := by
   rw [mem_partialHom_iff, show permutationTags (countable_algebraicClosure_rat (matrixCentralizer t)) = fun i => (t i : ℂ) from funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, matrixCentralizer], compatibleVectors, span_reduceInteger_eq_degreeBlock, Set.mem_setOf]
 theorem cast_mem_span_of_mem (h : x ∈ project2 U) : permutationTags x ∈ degreeBlock U := span_reduceInteger_eq_degreeBlock.le (Submodule.subset_span ⟨x, h, rfl⟩)
@@ -77,12 +77,12 @@ theorem ad_mem_of_mem2 (G : GeneralPosition2 D U t y) (h : a ∈ adKernelInvaria
   refine mem_partialHom_iff.2 ⟨(base_scale_input _ _ b).trans (by rw [(mem_partialHom_iff.1 h).1, (mem_partialHom_iff.1 k).1, ad_zero]; simp), fun x n => ?_⟩
   have h1 := (mem_partialHom_iff.1 h).2 x n
   have k1_2 := (mem_partialHom_iff.1 k).2 x n
-  have z : ∀ a, scaling_zero_iff_components D.L (permutationTags x) *ᵥ scaling_zero_iff_components D.L (permutationTags x) *ᵥ (a - D.pm x *ᵥ a) = -(scaling_zero_iff_components D.L (permutationTags x) *ᵥ (a - D.pm x *ᵥ a)) := fun a => by
-    have c : ∀ v, scaling_zero_iff_components D.L (permutationTags x) *ᵥ scaling_zero_iff_components D.L (permutationTags x) *ᵥ scaling_zero_iff_components D.L (permutationTags x) *ᵥ v = scaling_zero_iff_components D.L (permutationTags x) *ᵥ v := fun v => by
+  have z : ∀ a, iSmulAd D.L (permutationTags x) *ᵥ iSmulAd D.L (permutationTags x) *ᵥ (a - D.pm x *ᵥ a) = -(iSmulAd D.L (permutationTags x) *ᵥ (a - D.pm x *ᵥ a)) := fun a => by
+    have c : ∀ v, iSmulAd D.L (permutationTags x) *ᵥ iSmulAd D.L (permutationTags x) *ᵥ iSmulAd D.L (permutationTags x) *ᵥ v = iSmulAd D.L (permutationTags x) *ᵥ v := fun v => by
       rw [mulVec_mulVec, mulVec_mulVec, (tripotent_of_mem_period (connectedComponentIn_subset _ _ n.1) : IsNilpotentCube D.L (permutationTags x))]
     simp only [pm_eq_lowerProj, posProj, ← mulVec_mulVec, mulVec_sub, mulVec_smul, mulVec_add, c, smul_mulVec, add_mulVec]
     module
-  have d : ∀ a b, scaling_zero_iff_components D.L (permutationTags x) *ᵥ ad D.L ℂ a *ᵥ b = ad D.L ℂ (scaling_zero_iff_components D.L (permutationTags x) *ᵥ a) *ᵥ b + ad D.L ℂ a *ᵥ scaling_zero_iff_components D.L (permutationTags x) *ᵥ b :=
+  have d : ∀ a b, iSmulAd D.L (permutationTags x) *ᵥ ad D.L ℂ a *ᵥ b = ad D.L ℂ (iSmulAd D.L (permutationTags x) *ᵥ a) *ᵥ b + ad D.L ℂ a *ᵥ iSmulAd D.L (permutationTags x) *ᵥ b :=
     fun a b => by rw [ad_iad_mulVec_commutator, sub_mulVec, mulVec_mulVec, mulVec_mulVec, sub_add_cancel]
   have w := add_mem ((mem_partialHom_iff.1 (ad_mem_of_span_mem G h1 k)).2 x n) (neg_mem ((mem_partialHom_iff.1 (ad_mem_of_span_mem G k1_2 (sub_mem h (mem_partialHom_iff_genericFiber.2 (mem_genericFiber_of_mem_block G h1))))).2 x n))
   have hZa := z a
@@ -145,7 +145,7 @@ theorem curve_point_gives_solution (G : GeneralPosition2 D U t y) : ∃ b ∈ pr
   have s := realSpan_isSub hPointCondition
   have hAdCube : ad D.L ℝ y ^ 3 = -ad D.L ℝ y := (connectedComponentIn_subset _ _ m).1
   obtain ⟨u, n, v, v1, k, k1_2, hVectorSpec, e⟩ := (((eventually_and_frequently_ad_kernel_proj _ i c (a := ⟨_, cast_mem_realSpan a1⟩) fun z e => (p z).2 (realSpan_le_realSpan_iff.2
-    (show (⊥ : ShiftedBaseIndex D.n).comap (ad D.L ℚ a).mulVecLin ≤ U from a2) (mem_realSpan_comap_iff.2 (by
+    (show (⊥ : RationalSubspace D.n).comap (ad D.L ℚ a).mulVecLin ≤ U from a2) (mem_realSpan_comap_iff.2 (by
       rw [← ad_rat_cast_real, e]; exact zero_mem _)))).2 _).and_eventually (eventually_exp_orbit m s my)).exists
   obtain ⟨⟨b, hBMem, hBKer⟩, n1, hBSpec⟩ := (((eventually_and_frequently_ad_kernel_proj (project2 U ⊓ LinearMap.ker (ad D.L ℝ y).mulVecLin) (π := -ad D.L ℝ y ^ 2) (by
     linear_combination (norm := noncomm_ring) hAdCube * ad D.L ℝ y) (fun k e => (Commute.pow_left (sub_eq_zero.1

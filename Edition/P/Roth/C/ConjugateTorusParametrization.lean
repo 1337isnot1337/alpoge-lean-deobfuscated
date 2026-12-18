@@ -1,7 +1,5 @@
 /- Reading edition
-Proves height, torus-monomial and Liouville-type lemmas, then rewrites a real exponential
-polynomial with conjugate data as twice a real part of torus monomials in a parameter
-approximable along powers.
+Proves torus monomial, normalized scalar height and Liouville-type lemmas. The main result rewrites realDominantPart at exponents in an arithmetic progression as a dominant-modulus power times one half of the real part of a Laurent evaluation on the torus. It also bounds the period, exponent entries and coefficient heights, and transfers positivity and stability to the torus form. Warning: the local logHeight lemmas concern normalized scalarHeight, not Height.logHeight₁ directly. The binders hRNonneg16 and hScaledEq2 each carry two meanings, so their names stay.
 -/
 
 import P.Roth.L.LinearRecurrencePositivityDefs
@@ -167,7 +165,7 @@ private theorem torsion_of_zpow_torsion {K : Type} [Field K] (u : K) (q : ℤ) (
 
 private theorem exists_torus_param_conj_ratios {K : Type} [Field K] [NumberField K] (σ : K →+* ℂ)
     (τ : K →+* K) (hτ : ∀ x, σ (τ x) = starRingEnd ℂ (σ x)) (n h : ℕ) (β : Fin n → K)
-    (hBetaNe13 : ∀ s, β s ≠ 0) (hBetaScaleLeH : ∀ s, scalarHeight (β s) ≤ h) :
+    (hBetaNe : ∀ s, β s ≠ 0) (hBetaScaleLeH : ∀ s, scalarHeight (β s) ≤ h) :
     ∃ (L : ℕ) (E : Fin n → Fin n → ℤ) (y : Fin n → ℂ), 0 < L ∧
       L ≤ torsionBound2 (Module.finrank ℚ K) ∧ IsOnUnitTorus y ∧
       (∀ s j, |E s j| ≤ (factorialPowBound n (boxSizeBound n (Module.finrank ℚ K)
@@ -180,26 +178,26 @@ private theorem exists_torus_param_conj_ratios {K : Type} [Field K] [NumberField
     small_torsion_relations_generate small_height_root_of_unity twice_degree_height_eq_abs_log_sum scalar_height_basic_facts
   have hAuxSpec : BoundedTorusParametrization := exists_torus_multiplicative_param
   have hTorusApprox : QuantitativeTorusApproximation := quantitative_torus_approximation
-  have hBasic7 : BasicScalarHeightBounds := scalar_height_basic_facts
+  have hBasicScalarHeightBounds : BasicScalarHeightBounds := scalar_height_basic_facts
   classical
-  obtain ⟨L, hLPos22, hLLe12, hLSpec⟩ := hAuxFact K
+  obtain ⟨L, hLPos, hLLeTorsionBound, hLSpec⟩ := hAuxFact K
   set Lt := torsionBound2 (Module.finrank ℚ K) with hLtDef
   set scaledBound := 2 * h * Lt with hRelDef
-  have hTauNe : ∀ s, τ (β s) ≠ 0 := fun s => (map_ne_zero τ).2 (hBetaNe13 s)
-  have hSigmaNe8 : ∀ s, σ (β s) ≠ 0 := fun s => (map_ne_zero σ).2 (hBetaNe13 s)
-  have hHeightInv : ∀ x : K, scalarHeight (τ x) = scalarHeight x := (hBasic7 K).2.2.2.2.1 τ
-  have hLLe : (L : ℝ) ≤ Lt := by exact_mod_cast hLLe12
+  have hTauNe : ∀ s, τ (β s) ≠ 0 := fun s => (map_ne_zero τ).2 (hBetaNe s)
+  have hSigmaBetaNe : ∀ s, σ (β s) ≠ 0 := fun s => (map_ne_zero σ).2 (hBetaNe s)
+  have hHeightInv : ∀ x : K, scalarHeight (τ x) = scalarHeight x := (hBasicScalarHeightBounds K).2.2.2.2.1 τ
+  have hLLe : (L : ℝ) ≤ Lt := by exact_mod_cast hLLeTorsionBound
   obtain ⟨μ, hμ⟩ : ∃ μ : Fin n → K, μ = fun s => β s * (τ (β s))⁻¹ := ⟨_, rfl⟩
   obtain ⟨ν, hν⟩ : ∃ ν : Fin n → K, ν = fun s => μ s ^ L := ⟨_, rfl⟩
   have hμs : ∀ s, μ s = β s * (τ (β s))⁻¹ := fun s => by rw [hμ]
   have hνs : ∀ s, ν s = μ s ^ L := fun s => by rw [hν]
   have hμ0 : ∀ s, μ s ≠ 0 := fun s => by
-    rw [hμs]; exact mul_ne_zero (hBetaNe13 s) (inv_ne_zero (hTauNe s))
+    rw [hμs]; exact mul_ne_zero (hBetaNe s) (inv_ne_zero (hTauNe s))
   have hNuNe : ∀ s, ν s ≠ 0 := fun s => by rw [hνs]; exact pow_ne_zero _ (hμ0 s)
   have hSigmaMu : ∀ s, σ (μ s) = σ (β s) / starRingEnd ℂ (σ (β s)) := fun s => by
     rw [hμs, map_mul, map_inv₀, hτ, div_eq_mul_inv]
   have hMuNorm : ∀ s, ‖σ (μ s)‖ = 1 := fun s => by
-    rw [hSigmaMu, norm_div, Complex.norm_conj, div_self (norm_ne_zero_iff.2 (hSigmaNe8 s))]
+    rw [hSigmaMu, norm_div, Complex.norm_conj, div_self (norm_ne_zero_iff.2 (hSigmaBetaNe s))]
   have hMuHeightLe : ∀ s, scalarHeight (μ s) ≤ 2 * h := fun s => by
     have h1 := logHeight_mul_le3 (β s) (τ (β s))⁻¹
     rw [logHeight_inv, hHeightInv] at h1
@@ -231,7 +229,7 @@ private theorem exists_torus_param_conj_ratios {K : Type} [Field K] [NumberField
       obtain ⟨M, hM, hMSpec⟩ := torsion_of_zpow_torsion (∏ j, ν j ^ c j) q hq
         (by rw [← prod_zpow_smul_eq_zpow]; exact torsion_of_mem_span_torsion ν hNuNe b hbRoot _ hmem)
       have hTorsion := hLSpec (∏ j, μ j ^ c j)
-        ⟨L * M, Nat.mul_pos hLPos22 hM, by rw [pow_mul, ← hProdPow, hMSpec]⟩
+        ⟨L * M, Nat.mul_pos hLPos hM, by rw [pow_mul, ← hProdPow, hMSpec]⟩
       rw [hmono, hProdPow, hTorsion, map_one]
   obtain ⟨reducedDim, B, y, hsn, hy, hBasisData, hRelations, hExpand⟩ :=
     hAuxSpec n (fun j => σ (ν j)) hTorus r (boxSizeBound n (Module.finrank ℚ K) scaledBound) b hbBound hiff
@@ -249,7 +247,7 @@ private theorem exists_torus_param_conj_ratios {K : Type} [Field K] [NumberField
     by_cases hi : (i : ℕ) < reducedDim
     · simp only [hi, dite_true]; exact hy _
     · simp [hi]
-  have hNuEval2 : ∀ j, σ (ν j) = monomialEval y' (E j) := fun j => by
+  have hRatioPowEval : ∀ j, σ (ν j) = monomialEval y' (E j) := fun j => by
     rw [hEvalCast, hRestrict]; exact hRelations j
   have hEBound17 : ∀ j i, |E j i| ≤
       (factorialPowBound n (boxSizeBound n (Module.finrank ℚ K) scaledBound) : ℤ) := fun j i => by
@@ -257,7 +255,7 @@ private theorem exists_torus_param_conj_ratios {K : Type} [Field K] [NumberField
     split_ifs
     · exact hBasisData _ _
     · simp
-  refine ⟨L, E, y', hLPos22, hLLe12, hYTorus, hEBound17, fun s => by rw [← hμs, ← hνs]; exact hNuEval2 s, ?_⟩
+  refine ⟨L, E, y', hLPos, hLLeTorsionBound, hYTorus, hEBound17, fun s => by rw [← hμs, ← hνs]; exact hRatioPowEval s, ?_⟩
   intro z hz k hkBound
   have hRelImp : ∀ c' : Fin n → ℤ, monomialEval (fun j => σ (ν j)) c' = 1 →
       monomialEval (fun j => monomialEval z (E j)) c' = 1 := by
@@ -265,8 +263,8 @@ private theorem exists_torus_param_conj_ratios {K : Type} [Field K] [NumberField
     have hres : IsOnUnitTorus (fun i : Fin reducedDim => z (Fin.castLE hsn i)) := fun i => hz _
     have h1 := hExpand _ hres c' hc'
     simpa only [hEvalCast] using h1
-  have hFieldBound5 := hBasic7 K
-  set κ := 3 ^ (Module.finrank ℚ K * (n * gridScale2 n k * scaledBound + 1)) with hKappaDef2
+  have hFieldBound5 := hBasicScalarHeightBounds K
+  set κ := 3 ^ (Module.finrank ℚ K * (n * gridScale2 n k * scaledBound + 1)) with hKappaDef
   have hBoundedImp : ∀ c' : Fin n → ℤ, (∀ j, |c' j| ≤ gridScale2 n k) →
       monomialEval (fun j => σ (ν j)) c' ≠ 1 →
       1 / (κ : ℝ) ≤ ‖monomialEval (fun j => σ (ν j)) c' - 1‖ := by
@@ -286,10 +284,10 @@ private theorem exists_torus_param_conj_ratios {K : Type} [Field K] [NumberField
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
             push_cast; ring
     have h2 := liouville_norm_sub_one_lower σ _ hw1 _ hProdHeight
-    rw [hKappaDef2]
+    rw [hKappaDef]
     push_cast
     exact h2
-  have hKappaPos : 0 < κ := by rw [hKappaDef2]; positivity
+  have hKappaPos : 0 < κ := by rw [hKappaDef]; positivity
   have hzt : IsOnUnitTorus (fun j => monomialEval z (E j)) := fun j => norm_torusMonomial_eq_one hz _
   obtain ⟨q, -, -, hqz⟩ := hTorusApprox n (fun j => σ (ν j)) (fun j => monomialEval z (E j))
     hTorus hzt hRelImp k κ hkBound hKappaPos hBoundedImp 0
@@ -303,8 +301,8 @@ private theorem pow_split_by_period (p b μ R : ℂ) (hb : b ^ 2 = R ^ 2 * μ) (
 open Polynomial in
 theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : K →+* ℂ) (τ : K →+* K)
     (hτ : ∀ x, σ (τ x) = starRingEnd ℂ (σ x)) (n h : ℕ) (β : Fin n → K) (P : Fin n → K[X])
-    (hBetaNe13 : ∀ i, β i ≠ 0) (hBetaScaleLeH : ∀ i, scalarHeight (β i) ≤ h)
-    (hCoeffHeight11 : ∀ i j, scalarHeight ((P i).coeff j) ≤ h) :
+    (hBetaNe : ∀ i, β i ≠ 0) (hBetaScaleLeH : ∀ i, scalarHeight (β i) ≤ h)
+    (hPCoeffHeightLe : ∀ i j, scalarHeight ((P i).coeff j) ≤ h) :
     ∃ (L : ℕ) (c : ℕ → ℕ → Fin (2 * n) → K[X]) (E : Fin (2 * n) → Fin n → ℤ) (y : Fin n → ℂ),
       0 < L ∧ L ≤ torsionBound2 (Module.finrank ℚ K) ∧ IsOnUnitTorus y ∧
       (∀ i j, |E i j| ≤ (factorialPowBound n (boxSizeBound n (Module.finrank ℚ K)
@@ -324,20 +322,20 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
         ∀ᶠ x : ℝ in Filter.atTop, ∀ z, IsOnUnitTorus z →
           0 ≤ (laurentPolyEval (fun i => (c r ε i).eval₂ σ (x : ℂ)) E z).re) := by
   classical
-  have hBasic7 : BasicScalarHeightBounds := scalar_height_basic_facts
-  obtain ⟨L, E, y, hLPos22, hLLe12, hy, hEBound17, hNuEval2, hApprox⟩ :=
-    exists_torus_param_conj_ratios σ τ hτ n h β hBetaNe13 hBetaScaleLeH
+  have hBasicScalarHeightBounds : BasicScalarHeightBounds := scalar_height_basic_facts
+  obtain ⟨L, E, y, hLPos, hLLeTorsionBound, hy, hEBound17, hRatioPowEval, hApprox⟩ :=
+    exists_torus_param_conj_ratios σ τ hτ n h β hBetaNe hBetaScaleLeH
   obtain ⟨μ, hμ⟩ : ∃ μ : Fin n → K, μ = fun s => β s * (τ (β s))⁻¹ := ⟨_, rfl⟩
   have hμs : ∀ s, μ s = β s * (τ (β s))⁻¹ := fun s => by rw [hμ]
-  simp only [← hμs] at hNuEval2 hApprox
-  have hSigmaNe8 : ∀ s, σ (β s) ≠ 0 := fun s => (_root_.map_ne_zero σ).2 (hBetaNe13 s)
-  have hHeightInv : ∀ x : K, scalarHeight (τ x) = scalarHeight x := (hBasic7 K).2.2.2.2.1 τ
-  have hhNonneg2 : ∀ x : K, 0 ≤ scalarHeight x := (hBasic7 K).2.2.1
+  simp only [← hμs] at hRatioPowEval hApprox
+  have hSigmaBetaNe : ∀ s, σ (β s) ≠ 0 := fun s => (_root_.map_ne_zero σ).2 (hBetaNe s)
+  have hHeightInv : ∀ x : K, scalarHeight (τ x) = scalarHeight x := (hBasicScalarHeightBounds K).2.2.2.2.1 τ
+  have hhNonneg2 : ∀ x : K, 0 ≤ scalarHeight x := (hBasicScalarHeightBounds K).2.2.1
   have hSigmaMu : ∀ s, σ (μ s) = σ (β s) / starRingEnd ℂ (σ (β s)) := fun s => by
     rw [hμs, _root_.map_mul, map_inv₀, hτ, div_eq_mul_inv]
   have hsq : ∀ s, ‖σ (β s)‖ = dominantModulus2 (fun i => σ (β i)) →
       σ (β s) ^ 2 = (dominantModulus2 (fun i => σ (β i)) : ℂ) ^ 2 * σ (μ s) := fun s hs => by
-    have hc : starRingEnd ℂ (σ (β s)) ≠ 0 := (_root_.map_ne_zero _).2 (hSigmaNe8 s)
+    have hc : starRingEnd ℂ (σ (β s)) ≠ 0 := (_root_.map_ne_zero _).2 (hSigmaBetaNe s)
     have hm : σ (β s) * starRingEnd ℂ (σ (β s)) =
         (dominantModulus2 (fun i => σ (β i)) : ℂ) ^ 2 := by
       rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hs]; push_cast; ring
@@ -362,7 +360,7 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
       (p.map τ).eval₂ σ (x : ℂ) = starRingEnd ℂ (p.eval₂ σ (x : ℂ)) := by
     intro p x
     rw [eval₂_map, hcomp, Polynomial.hom_eval₂, Complex.conj_ofReal]
-  have hTorusBound : ∀ r ε (x : ℝ) (z : Fin n → ℂ), IsOnUnitTorus z →
+  have hLaurentTorusEq : ∀ r ε (x : ℝ) (z : Fin n → ℂ), IsOnUnitTorus z →
       laurentPolyEval (fun i => (cc r ε i).eval₂ σ (x : ℂ)) expVecs z =
         ((2 * ∑ s, ((c r ε s).eval₂ σ (x : ℂ) * monomialEval z (E s)).re : ℝ) : ℂ) := by
     intro r ε x z hz
@@ -370,7 +368,7 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
     refine Finset.sum_congr rfl fun s _ => ?_
     have h1 : ¬ (n + (s : ℕ) < n) := by omega
     simp [hcc, hee, h1, s.2, hconj]
-  have hSumBound : ∀ r ε q (x : ℝ), ∑ i ∈ maximalModulusIndices (fun i => σ (β i)),
+  have hMaximalSumEq : ∀ r ε q (x : ℝ), ∑ i ∈ maximalModulusIndices (fun i => σ (β i)),
       ((P i).map σ).eval (x : ℂ) * σ (β i) ^ (2 * (L * q + r) + ε) =
       ((dominantModulus2 (fun i => σ (β i)) : ℂ) ^ 2) ^ (L * q + r) *
         ∑ s, (c r ε s).eval₂ σ (x : ℂ) * σ (μ s ^ L) ^ q := by
@@ -389,7 +387,7 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
         (∑ s, (c r ε s).eval₂ σ (x : ℂ) * σ (μ s ^ L) ^ q).re := by
     intro r ε q x
     simp only [realDominantPart]
-    rw [hSumBound r ε q x]
+    rw [hMaximalSumEq r ε q x]
     have h1 : ((dominantModulus2 (fun i => σ (β i)) : ℂ) ^ 2) ^ (L * q + r) =
         (((dominantModulus2 (fun i => σ (β i)) ^ 2) ^ (L * q + r) : ℝ) : ℂ) := by
       push_cast; ring
@@ -398,15 +396,15 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
       (2 * (L * q + r) + ε) = (dominantModulus2 (fun i => σ (β i)) ^ 2) ^ (L * q + r) / 2 *
         (laurentPolyEval (fun i => (cc r ε i).eval₂ σ (x : ℂ)) expVecs (fun j => y j ^ q)).re := by
     intro r ε q x
-    rw [hMappedEval, hTorusBound r ε x _ (onTorus_pow hy q), Complex.ofReal_re, Complex.re_sum]
+    rw [hMappedEval, hLaurentTorusEq r ε x _ (onTorus_pow hy q), Complex.ofReal_re, Complex.re_sum]
     have h2 : ∀ s, monomialEval (fun j => y j ^ q) (E s) = σ (μ s ^ L) ^ q := fun s => by
-      rw [torusMonomial_pow_coords, hNuEval2]
+      rw [torusMonomial_pow_coords, hRatioPowEval]
     simp only [h2]
     ring
   have hCoeffHeight : ∀ r ε, r < L → ε < 2 → ∀ s j, scalarHeight ((c r ε s).coeff j) ≤
       ((2 * h + 2 * h * torsionBound2 (Module.finrank ℚ K) + 2 : ℕ) : ℝ) := by
     intro r ε hr hε s j
-    have hRLe : (r : ℝ) ≤ torsionBound2 (Module.finrank ℚ K) := by exact_mod_cast hr.le.trans hLLe12
+    have hRLe : (r : ℝ) ≤ torsionBound2 (Module.finrank ℚ K) := by exact_mod_cast hr.le.trans hLLeTorsionBound
     have hEpsLe : (ε : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.1 hε
     have hHNonneg : (0 : ℝ) ≤ h := Nat.cast_nonneg _
     rw [hc]; dsimp only
@@ -416,12 +414,12 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
       have h2 := logHeight_mul_le3 (β s ^ ε) (μ s ^ r)
       rw [logHeight_pow3, logHeight_pow3] at h2
       have h3 := hMuHeightLe s
-      have h4 := hCoeffHeight11 s j
+      have h4 := hPCoeffHeightLe s j
       have h5 := hBetaScaleLeH s
-      have hBetaSpec := hhNonneg2 (β s)
+      have hBetaHeightNonneg := hhNonneg2 (β s)
       push_cast
       nlinarith [mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg r : (0 : ℝ) ≤ r),
-        mul_le_mul_of_nonneg_right hEpsLe hBetaSpec,
+        mul_le_mul_of_nonneg_right hEpsLe hBetaHeightNonneg,
         mul_le_mul_of_nonneg_right hRLe (by positivity : (0 : ℝ) ≤ 2 * h)]
     · rw [coeff_zero, logHeight_zero2]; positivity
   have hDegLe : ∀ r ε s, (c r ε s).natDegree ≤ Finset.univ.sup fun i => (P i).natDegree := by
@@ -431,7 +429,7 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
     · exact (natDegree_mul_C_le _ _).trans (Finset.le_sup (f := fun i => (P i).natDegree)
         (Finset.mem_univ s))
     · rw [natDegree_zero]; exact Nat.zero_le _
-  refine ⟨L, cc, expVecs, y, hLPos22, hLLe12, hy, ?_, ?_, ?_, ?_, hScaledEq2, ?_, ?_⟩
+  refine ⟨L, cc, expVecs, y, hLPos, hLLeTorsionBound, hy, ?_, ?_, ?_, ?_, hScaledEq2, ?_, ?_⟩
   · intro i j
     rw [hee]; dsimp only
     split_ifs
@@ -448,14 +446,14 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
     · exact hDegLe r ε _
     · exact natDegree_map_le.trans (hDegLe r ε _)
   · intro r ε x z hz
-    rw [hTorusBound r ε x z hz, Complex.ofReal_im]
+    rw [hLaurentTorusEq r ε x z hz, Complex.ofReal_im]
   · intro r ε q x hg
     rw [hScaledEq2]
     exact mul_nonneg (div_nonneg (pow_nonneg (sq_nonneg _) _) two_pos.le)
       (hg _ (onTorus_pow hy q))
   · rintro ⟨X, hX⟩ r ε
     filter_upwards [Filter.eventually_ge_atTop X] with x hx z hz
-    rw [hTorusBound r ε x z hz, Complex.ofReal_re]
+    rw [hLaurentTorusEq r ε x z hz, Complex.ofReal_re]
     by_contra hneg
     obtain ⟨G, hGDef⟩ : ∃ G : ℝ,
         G = ∑ s, ((c r ε s).eval₂ σ (x : ℂ) * monomialEval z (E s)).re := ⟨_, rfl⟩
@@ -487,7 +485,7 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
         rw [hGDef]
         refine Finset.sum_eq_zero fun s _ => ?_
         have hs : ¬ ‖σ (β s)‖ = dominantModulus2 (fun i => σ (β i)) := by
-          rw [hRNonneg16]; exact norm_ne_zero_iff.2 (hSigmaNe8 s)
+          rw [hRNonneg16]; exact norm_ne_zero_iff.2 (hSigmaBetaNe s)
         simp [hc, hs]
       linarith
     · have hSqPos : 0 < dominantModulus2 (fun i => σ (β i)) ^ 2 :=

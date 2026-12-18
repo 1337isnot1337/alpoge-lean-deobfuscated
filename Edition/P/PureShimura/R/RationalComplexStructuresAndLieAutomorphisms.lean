@@ -194,7 +194,7 @@ theorem tripleUltrafilter (l1 : coefficientNorm2) (routing_lower_bound : GramDet
   have hScaledBetaSqIntegral : ∀ a : SymplecticIndex g × SymplecticIndex g, ∃ m : ℤ, c * β a.1 a.2 * β a.1 a.2 = m := fun ⟨k, j⟩ => by
     have hJMap2 : intToRat (J (Fin g) ℤ) = J (Fin g) ℚ := by ext (i | i) (j | j) <;> simp [intToRat, J, one_apply]
     have s : exists_lattice_matrix_factorization (Pi.single j 1) (Pi.single j 1) = (2 : ℚ) • intToRat (single j j 1 * J (Fin g) ℤ) := by
-      rw [Siegel2.hMulBound6.rat_matrix_mul, hJMap2, exists_lattice_matrix_factorization, ← two_smul ℚ, smul_mul_assoc]
+      rw [Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul, hJMap2, exists_lattice_matrix_factorization, ← two_smul ℚ, smul_mul_assoc]
       congr 2
       ext p q
       by_cases a : j = p <;> by_cases b : j = q <;> simp [intToRat, vecMulVec_apply, single_apply, Pi.single_apply, a, b, eq_comm]
@@ -202,7 +202,7 @@ theorem tripleUltrafilter (l1 : coefficientNorm2) (routing_lower_bound : GramDet
       rw [← inv_smul_smul₀ (two_ne_zero (α := ℚ)) (intToRat _), ← s]; exact (symplecticLieAlgebra g ℚ).smul_mem _ (symProd_isInfinitesimallySymplectic _ _)))
     have := congrArg (fun M => (M * J (Fin g) ℚ) k k) (hAMulNOneLeTagCapacity (Pi.single j 1))
     simp only [s, map_smul, hB] at this
-    rw [exists_lattice_matrix_factorization, smul_mul_assoc, smul_mul_assoc, mul_assoc, J_squared, ← hJMap2, ← Siegel2.hMulBound6.rat_matrix_mul] at this
+    rw [exists_lattice_matrix_factorization, smul_mul_assoc, smul_mul_assoc, mul_assoc, J_squared, ← hJMap2, ← Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul] at this
     refine ⟨-(B * J (Fin g) ℤ) k k, ?_⟩
     simp only [intToRat, mulVec_single_one, mul_neg, mul_one, Matrix.smul_apply, Matrix.neg_apply, Matrix.add_apply, vecMulVec_apply,
       map_apply, col_apply, smul_eq_mul] at this
@@ -226,7 +226,7 @@ theorem tripleUltrafilter (l1 : coefficientNorm2) (routing_lower_bound : GramDet
     have hJMap2 : intToRat (J (Fin g) ℤ) = J (Fin g) ℚ := by ext (i | i) (j | j) <;> simp [intToRat, J, one_apply]
     refine (map_zsmul (Int.castRingHom ℚ).mapMatrix _ _).trans ?_
     change k • intToRat _ = _
-    rw [Siegel2.hMulBound6.rat_matrix_mul, Siegel2.hMulBound6.rat_matrix_mul, hJMap2, ← Int.cast_smul_eq_zsmul ℚ, ← hk]
+    rw [Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul, Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul, hJMap2, ← Int.cast_smul_eq_zsmul ℚ, ← hk]
     refine matrix_ext_of_dot_mul_vec fun u v => ?_
     rw [← form_apply, ← hFirstIndexCardLeTwoPowT, smul_mulVec, smul_mulVec, smul_mulVec, map_smul, map_smul, LinearMap.smul_apply, dotProduct_smul,
       ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec u, show intToRat Bᵀ = (intToRat B)ᵀ from rfl, vecMul_transpose, form_apply]

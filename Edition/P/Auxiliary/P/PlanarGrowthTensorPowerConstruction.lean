@@ -1,7 +1,7 @@
 /- Reading edition
-Combines interpolation estimates, integer dimension choices, and valuation bounds to
-construct a nonzero tensor power contraction satisfying cluster inequalities and an
-approximate valuation lower bound.
+For T ≠ 0, good D in labelHull y with γ₀ > 0, half-perimeter > 0, κ ≥ 0, ε' > 0, and
+admissible bounds, duality yields an n > 0 decoration with nonzero weightedLabelSum,
+componentEntropy ≥ κn * clusterWeight, and F.val ≥ ∑ nodeEntropy + n(e₀ - ε').
 -/
 
 module
@@ -54,19 +54,19 @@ theorem total_integral_drop_le_weighted_sum (t : D.J → Set.Icc (0 : ℝ) 1) : 
 variable {ExtendedLabel Db : Type} {Dc : D.J → Type} [Fintype ExtendedLabel] [Nonempty ExtendedLabel] [Fintype Db] [Nonempty Db]
   [∀ j, Fintype (Dc j)] [∀ j, Nonempty (Dc j)]
 
-theorem exists_growth_model_val_bound (hG : 0 < G) {T : StructuralData B Z W V X} (h0 : T ≠ 0) (y : V → R) {κ lam M ρ : ℝ}
-    (hLamLowerBound : Real.log (Fintype.card ExtendedLabel) = lam) (hM : Real.log (Fintype.card Db) = M) (hκ : κ ≤ lam) (hρ : 0 < ρ)
+theorem exists_growth_model_val_bound (hG : 0 < G) {T : GradedTensor B Z W V X} (h0 : T ≠ 0) (y : V → R) {κ lam M ρ : ℝ}
+    (hLam : Real.log (Fintype.card ExtendedLabel) = lam) (hM : Real.log (Fintype.card Db) = M) (hκ : κ ≤ lam) (hρ : 0 < ρ)
     (ha : ∀ j, M + (lam - κ) * D.γ j / D.segmentLength j - ρ ≤ Real.log (Fintype.card (Dc j)))
-    (hUniformBound11 : ∀ j, ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2) ≤ M)
+    (hMLowerBound : ∀ j, ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2) ≤ M)
     (ψ : GradedValuation (R ⊕ D.J) B G) (hψ : ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val Sum.inl) :
         ∃ t : D.J → Set.Icc (0 : ℝ) 1,
       lam * ∑ b, halfSupportIntegral2 (D.nodePoints b) + M * ∑ j, D.segmentLength j +
-        ((ψ.comap2 .inl).val T y + lam * ∑ b, symmetricTowerExcess hD hc hR (ψ.comap2 .inl) t b) - κ *
+        ((ψ.comap2 .inl).val T y + lam * ∑ b, valuationExcess hD hc hR (ψ.comap2 .inl) t b) - κ *
             totalIntegralDrop D (fun j => t j) -
         ρ * ∑ j, (D.segmentLength j + lam) ≤ ψ.val (extendGradedFamily D ExtendedLabel Db Dc T)
             (Sum.map (regionGrowthPlacement hD hc hR y) id) := by
-  obtain ⟨F', hF'⟩ := ψ.exists_tensorValuation_of_point hG
-  have hLamNonneg : 0 ≤ lam := hLamLowerBound ▸ Real.log_natCast_nonneg _
+  obtain ⟨F', hF'⟩ := ψ.exists_extended_tensorValuation hG
+  have hLamNonneg : 0 ≤ lam := hLam ▸ Real.log_natCast_nonneg _
   have hd : ∀ p q : R, F'.d (.inl p) (.inl q) = dist (p : EuclideanPlane) q := fun p q => by
     have hRestrictEq : F'.comap2 Sum.inl = F.toTensorValuation.comap2 Subtype.val :=
       TensorValuation.ext (funext fun x => (hF' x.T (Sum.inl ∘ x.y)).symm.trans (hψ x.T x.y))
@@ -76,9 +76,9 @@ theorem exists_growth_model_val_bound (hG : 0 < G) {T : StructuralData B Z W V X
         lam * F'.d (.inr j) (.inl (regionLabelPosition hD hc hR (fun _ => t) (.inr j))) ≤
       F'.d (.inl (regionGrowthPlacement hD hc hR y (.inr (.inr (.inl j))))) (.inr j) * Real.log (Fintype.card (Dc j)) +
         F'.d (.inr j) (.inl (regionGrowthPlacement hD hc hR y (.inr (.inr (.inr j))))) * M := fun j => by
-    refine exists_jointly_surjective_system F' _ _ _ (fun t => .inl (regionLabelPosition hD hc hR (fun _ =>
-        t) (.inr j))) (hD.residueCount_pos j) (hd _ _)
-      (fun t => ?_) hρ (ha j) (mul_nonneg (sub_nonneg.2 hκ) (hD.gamma_nonneg j)) hρ.le hLamNonneg (hUniformBound11 j)
+    refine exists_segment_distance_bound F' _ _ _ (fun t => .inl (regionLabelPosition hD hc hR (fun _ =>
+        t) (.inr j))) (hD.segmentLength_pos j) (hd _ _)
+      (fun t => ?_) hρ (ha j) (mul_nonneg (sub_nonneg.2 hκ) (hD.gamma_nonneg j)) hρ.le hLamNonneg (hMLowerBound j)
     rw [hd, hd]
     refine ⟨(dist_left_lineMap _ _ _).trans ?_, (dist_lineMap_right _ _ _).trans ?_⟩
     · rw [Real.norm_of_nonneg t.2.1]
@@ -100,8 +100,8 @@ theorem exists_growth_model_val_bound (hG : 0 < G) {T : StructuralData B Z W V X
     ring
   have e2 : (ψ.comap2 .inl).val T y = ψ.val T fun v => Sum.map (regionGrowthPlacement hD hc hR y) id (.inl (.inl v)) := rfl
   rw [e1] at h1
-  simp only [symmetricTowerExcess, totalIntegralDrop, sum_sub_distrib] at h3 ⊢
-  rw [hLamLowerBound, hM, e2]
+  simp only [valuationExcess, totalIntegralDrop, sum_sub_distrib] at h3 ⊢
+  rw [hLam, hM, e2]
   simp only [Sum.map_inl, Sum.map_inr, id] at h1 h2 ⊢
   linarith
 
@@ -109,11 +109,11 @@ theorem exists_growth_dimensions (hD : D.Good ε γ₀) {κ lam ρ : ℝ} (hκ :
     ∃ m : ℕ, 0 < m ∧ (∀ j, ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2) ≤ Real.log m) ∧ ∃ d : D.J → ℕ, ∀ j, 0 < d j ∧
       Real.log m + (lam - κ) * D.γ j / D.segmentLength j - ρ ≤ Real.log (d j) ∧
       Real.log (d j) ≤ Real.log m + (lam - κ) * D.γ j / D.segmentLength j := by
-  have hLogBound28 := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
-  have h1 := eventually_all.2 fun j => hLogBound28.eventually_ge_atTop (ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2))
+  have hTendstoLog := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have h1 := eventually_all.2 fun j => hTendstoLog.eventually_ge_atTop (ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2))
   obtain ⟨m, hm0, hm1, hmRho⟩ := ((eventually_gt_atTop 0).and (h1.and (eventually_log_nat_approx_shift hρ))).exists
   choose d hd using fun j => hmRho ((lam - κ) * D.γ j / D.segmentLength j)
-    (div_nonneg (mul_nonneg (sub_nonneg.2 hκ) (hD.gamma_nonneg j)) (hD.residueCount_pos j).le)
+    (div_nonneg (mul_nonneg (sub_nonneg.2 hκ) (hD.gamma_nonneg j)) (hD.segmentLength_pos j).le)
   exact ⟨m, hm0, hm1, d, hd⟩
 
 section coordinate_product
@@ -143,8 +143,8 @@ theorem contraction_cluster_lower_bound (hD : D.Good ε γ₀) {κ : ℝ} (ha : 
     fun j => log_card_fin_fun2 ..
   simp only [Decoration.componentEntropy, h1, h2, h3, PlanarGrowthData.clusterWeight, mul_sum, ← sum_add_distrib]
   refine sum_le_sum fun j _ => ?_
-  have h4 := mul_le_mul_of_nonneg_left (ha j) (hD.residueCount_pos j).le
-  rw [mul_add, mul_div_cancel₀ _ (hD.residueCount_pos j).ne'] at h4
+  have h4 := mul_le_mul_of_nonneg_left (ha j) (hD.segmentLength_pos j).le
+  rw [mul_add, mul_div_cancel₀ _ (hD.segmentLength_pos j).ne'] at h4
   have h5 := mul_le_mul_of_nonneg_left h4 (Nat.cast_nonneg (α := ℝ) n)
   linarith
 
@@ -153,32 +153,32 @@ end coordinate_product
 theorem growth_le_half_support_integral (y : V → EuclideanPlane) (V' : Type) [Fintype V'] [DecidableEq V'] (y' : V' → labelHull y) :
     F.g (Subtype.val ∘ y') ≤ Flat.halfSupportIntegral y := by
   rcases isEmpty_or_nonempty V' with h | h
-  · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => h.elim u, zero_div]
+  · rw [TensorValuation.g, F.constLabel_zero _ _ fun u => h.elim u, zero_div]
     exact halfSupport_nonneg y
   · exact (F.g_le_half_support_integral _).trans (halfSupport_mono_hull _ _ fun v => (y' v).2)
 
-theorem exists_tensor_pow_growth_contraction {T : StructuralData B Z W V X} {y : V → EuclideanPlane} (h0 :
+theorem exists_tensor_pow_growth_contraction {T : GradedTensor B Z W V X} {y : V → EuclideanPlane} (h0 :
     T ≠ 0) (hy : 0 < Flat.halfSupportIntegral y) (hD : D.Good ε γ₀)
     (hγ : 0 < γ₀) (hR : ∀ b, D.nodePoints b ⊆ labelHull y) {κ e₀ : ℝ} (hκ : 0 ≤ κ)
     (h : ∀ (t : D.J → Set.Icc (0 : ℝ) 1) (ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y)),
       IsAdmissibleExtension F (fun b => convexHull ℝ (D.interpolatedPoints (fun j => t j) b)) ψ →
         e₀ + κ * totalIntegralDrop D (fun j => t j) ≤ ψ.val T (labelInHull y)) {ε' : ℝ} (hε' : 0 < ε') :
-    ∃ n > 0, ∃ t : Decoration D (Fin n → Z) (Fin n → W), t.weightedLabelSum (T.scale2 n) ≠ 0 ∧ (∀ i,
+    ∃ n > 0, ∃ t : Decoration D (Fin n → Z) (Fin n → W), t.weightedLabelSum (T.tensorPow n) ≠ 0 ∧ (∀ i,
         κ * n * D.clusterWeight i ≤ t.componentEntropy i) ∧
-      ∑ b, t.nodeEntropy b + n * (e₀ - ε') ≤ F.val (mkLabeled (t.weightedLabelSum (T.scale2 n)) (D.extendedPositions y)) := by
+      ∑ b, t.nodeEntropy b + n * (e₀ - ε') ≤ F.val (mkLabeled (t.weightedLabelSum (T.tensorPow n)) (D.extendedPositions y)) := by
   have hc : Convex ℝ (labelHull y) := convex_convexHull _ _
   obtain ⟨v₀⟩ : Nonempty V := by
     by_contra hV
     have := not_nonempty_iff.1 hV
     exact hy.ne' ((halfSupport_congr_range y (fun _ : V => 0) (by simp only [Set.range_eq_empty])).trans (halfSupport_const 0))
   obtain ⟨l₀, hl₀⟩ := exists_uniform_excess_penalty F hD hc hR hγ hy T (labelInHull y) hκ (by positivity : 0 < ε' / 3) h
-  have hLogBound28 := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hTendstoLog := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
   obtain ⟨l, hlPos, hKappaLe, hlBaseLe⟩ :=
-    ((eventually_gt_atTop 0).and ((hLogBound28.eventually_ge_atTop κ).and (hLogBound28.eventually_ge_atTop l₀))).exists
+    ((eventually_gt_atTop 0).and ((hTendstoLog.eventually_ge_atTop κ).and (hTendstoLog.eventually_ge_atTop l₀))).exists
   replace hKappaLe : κ ≤ Real.log l := hKappaLe
   replace hlBaseLe : l₀ ≤ Real.log l := hlBaseLe
   have hsum : 0 ≤ ∑ j, (D.segmentLength j + Real.log l) :=
-    sum_nonneg fun j _ => add_nonneg (hD.residueCount_pos j).le (Real.log_natCast_nonneg l)
+    sum_nonneg fun j _ => add_nonneg (hD.segmentLength_pos j).le (Real.log_natCast_nonneg l)
   obtain ⟨ρ, hρ, hRho4⟩ : ∃ ρ > 0, ρ * ∑ j, (D.segmentLength j + Real.log l) ≤ ε' / 3 := by
     refine ⟨ε' / 3 / (∑ j, (D.segmentLength j + Real.log l) + 1), by positivity, ?_⟩
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
@@ -193,10 +193,10 @@ theorem exists_tensor_pow_growth_contraction {T : StructuralData B Z W V X} {y :
       (growth_le_half_support_integral F y) (labelInHull y v₀)
     (growth_model_ne_zero D (Fin l) (Fin m) (fun j => Fin (d j)) h0) (Sum.map (regionGrowthPlacement hD hc hR (labelInHull y)) id)
     (Real.log l * ∑ b, halfSupportIntegral2 (D.nodePoints b) + Real.log m * ∑ j, D.segmentLength j + (e₀ -
-        ε')) fun n u θ φ hn hφ hBound => by
-      obtain ⟨x₀, hx₀⟩ := Function.ne_iff.1 hBound
+        ε')) fun n u θ φ hn hφ hContractNeZero => by
+      obtain ⟨x₀, hx₀⟩ := Function.ne_iff.1 hContractNeZero
       have heq := contract_growth_model_tensor_pow T (regionGrowthPlacement hD hc hR (labelInHull y)) u θ hφ x₀
-      have hact : (contractionDataOfTensorPower u θ φ x₀).weightedLabelSum (T.scale2 n) ≠ 0 := fun h => hx₀ (by rw [heq, h]; rfl)
+      have hact : (contractionDataOfTensorPower u θ φ x₀).weightedLabelSum (T.tensorPow n) ≠ 0 := fun h => hx₀ (by rw [heq, h]; rfl)
       have h1 := hcon n hn _ hact (contraction_cluster_lower_bound u θ φ x₀ hD fun j => by simpa using (hd j).2.2)
       refine (F.toTensorValuation.val_le_of_factorization Sum.inl _ _ (fun _ _ => 1) (contractionFiberMap u θ φ x₀)
         (fun z => by rw [prod_const_one, one_mul, heq]) _).trans ?_
@@ -211,16 +211,16 @@ theorem exists_tensor_pow_growth_contraction {T : StructuralData B Z W V X} {y :
   have h2 := mul_le_mul_of_nonneg_right hlBaseLe (sum_nonneg fun b (_ : b ∈ univ) => valuation_excess_nonneg F hD hc hR hγ hψ' t b)
   linarith
 
-theorem tensor_pow_tensor_pow_apply (T : StructuralData B Z W V X) (n q : ℕ) (z : B → Fin n → Fin q → Z) (w : B → Fin n → Fin q → W)
-    (x : ∀ v, Fin n → Fin q → X v) : (T.scale2 q).scale2 n z w x = T.scale2 (n * q)
+theorem tensor_pow_tensor_pow_apply (T : GradedTensor B Z W V X) (n q : ℕ) (z : B → Fin n → Fin q → Z) (w : B → Fin n → Fin q → W)
+    (x : ∀ v, Fin n → Fin q → X v) : (T.tensorPow q).tensorPow n z w x = T.tensorPow (n * q)
       (fun b => ((Equiv.curry _ _ Z).symm.trans (finProdFinEquiv.arrowCongr (.refl Z))) (z b))
       (fun b k => w b (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2)
       fun v k => x v (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := by
-  simp only [StructuralData.scale2]
+  simp only [GradedTensor.tensorPow]
   rw [← Fintype.prod_prod_type', ← finProdFinEquiv.symm.prod_comp]
   rfl
 
-theorem graded_tensor_pow_ne_zero {T : StructuralData B Z W V X} (h0 : T ≠ 0) (n : ℕ) : T.scale2 n ≠ 0 := by
+theorem graded_tensor_pow_ne_zero {T : GradedTensor B Z W V X} (h0 : T ≠ 0) (n : ℕ) : T.tensorPow n ≠ 0 := by
   obtain ⟨z, hz⟩ := Function.ne_iff.1 h0
   obtain ⟨w, hw⟩ := Function.ne_iff.1 hz
   exact fun h => tensorPow_ne_zero hw n (congrFun (congrFun h fun b _ => z b) fun b _ => w b)

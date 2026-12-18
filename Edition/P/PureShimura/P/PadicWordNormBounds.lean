@@ -9,7 +9,7 @@ import P.SpecialPoints.M.MatrixWordSpanningWithDenominators
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation IsUltrametricDist PureShimuraBounds2.W
 variable {D₀ : Datum2} {r H : ℕ} [hr : Fact r.Prime]
 theorem _root_.PureShimuraBounds2.W.norm_list_prod_le_pow {σ : Type} {n : ℕ} {y : σ → SquareMatrix n ℚ_[r]} {B : ℝ} (h : ∀ a, ‖y a‖ ≤ B) (w : List σ) : ‖(w.map y).prod‖ ≤ B ^ w.length := by
@@ -122,4 +122,4 @@ theorem _root_.PureShimuraBounds2.W.exists_uniform_const {Z₀} (h₀ : hBetaLe5
   rw [show single k l (π₀ p k l) = π₀ p k l • single k l (1 : ℚ_[r]) by simp, map_smul, map_smul, norm_smul]
   exact mul_le_mul ((matrix_norm_le_iff a0).1 b k l) (h1 (k, l) _ _ _ (by simp) hAdNorm _ (Nat.le_add_right _ _))
     (norm_nonneg _) a0
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

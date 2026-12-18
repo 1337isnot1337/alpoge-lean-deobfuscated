@@ -88,7 +88,7 @@ theorem siegelReduction_of_domain (routing_lower_bound : GramDeterminantBounds) 
     rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left (hImageEq m) hInvTPos.le
 theorem finite_order_congruent_four_eq_id (gatherAt : Siegel2.N.SiegelReductionBound2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (n : ℕ) : CombinedMaskIndex (1 / reduce2 n) n := siegelReduction_of_domain routing_lower_bound
   (one_div_pos.2 (Nat.cast_pos.2 (by unfold reduce2; positivity))) fun τ m => ((gatherAt n).1 τ m).imp fun _ => (gatherAt n).2 _
-open PureShimura2 PureShimura2.hPowDiv2 in
+open PureShimura2 PureShimura2.SubdataAndModularForms in
 theorem hSizeNonneg4 {n : ℕ} {c₀ : ℝ} (h : CombinedMaskIndex c₀ n) : TorusRealizesGoodSet.ReducedBasisWithStableMinima (((n + 1) * (c₀⁻¹ + 1)) ^ (2 * n + 1)) n := by
   obtain ⟨hc₀, hW⟩ := h
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
@@ -171,7 +171,7 @@ theorem _root_.PureShimuraBounds2.W.exists_level_separating_family (n : ℕ) (D 
   have hNatAbsLe := Int.natAbs_le_of_dvd_ne_zero (discr_dvd_of_dual_integrality _ fun ξ a => (k ξ a).elim fun A q =>
     (isIntegral_algHom_iff ρ.toIntAlgHom ρ.injective).1 (q ▸ hIntegral A :)) (pow_ne_zero _ d0)
   rw [Int.natAbs_pow] at hNatAbsLe
-  obtain ⟨b, hb⟩ := hEAux7.HasBoundedProjectiveCoords.small K
+  obtain ⟨b, hb⟩ := PadicLevelBounds.HasBoundedProjectiveCoords.small K
   choose A hA using fun i => k (b i) fun t a => (IsIntegrallyClosed.isIntegral_iff.1
     (Algebra.isIntegral_trace ((hb i).1.mul a))).imp fun _ => Eq.symm
   refine ⟨Set.range A, e ▸ Set.Subset.antisymm ((Submodule.span_le (p := (adCentralizer D.L ℚ).toSubmodule)).2 ?_) fun ω q => ?_, ?_⟩
@@ -193,7 +193,7 @@ theorem _root_.PureShimuraBounds2.W.exists_level_separating_family (n : ℕ) (D 
       rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose, killingForm_centralizer_symm c]
     have c' := (Commute.one_right T).add_right ((Commute.pow_right (mem_centralizer_iff3.1 c y) 2).smul_right (2 : ℝ))
     rw [Datum2.twistedKillingForm, mul_neg, neg_mul, ← mul_assoc, k, mul_assoc, mul_assoc, c'.eq])
-  rw [hPowDiv2.hPolar, hPowDiv2.hPolar, q, w, pow_mul]
+  rw [SubdataAndModularForms.hPolar, SubdataAndModularForms.hPolar, q, w, pow_mul]
   refine quadratic_bound u (fun j => ?_) v
   obtain ⟨φ, hφ⟩ := eigenvalue_eq_complex_embedding ρ _ u (by rw [← r, w, mul_assoc, mul_eq_one_comm.1 u, mul_one]) j
   rw [← Real.norm_eq_abs, ← Complex.norm_real, ← hφ, map_zsmul, zsmul_eq_mul, norm_mul, Complex.norm_intCast, ← Int.cast_abs,

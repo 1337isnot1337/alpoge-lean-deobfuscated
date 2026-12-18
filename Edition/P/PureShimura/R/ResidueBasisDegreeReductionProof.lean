@@ -16,14 +16,14 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SubmoduleModel
+namespace PureShimura2.ModularFunctionBounds.SubmoduleModel
 open Matrix Finset NormedSpace Filter Topology
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator IsReduced2 AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar queryKey neatCompatibleMonoid GaussianFiltrationData nearTwistedFixedPoint)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar queryKey neatCompatibleMonoid GaussianFiltrationData nearTwistedFixedPoint)
+open SubdataAndModularForms.A
 variable {D : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z A B : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {g h : SquareMatrix D.n ℝ} {x y : Vec2 D.n ℝ}
-open hDivMulLe.GaloisTransferData
+open ModularFunctionBounds.GaloisTransferData
 theorem bounded_residue_basis_reduction_holds : boundedResidueBasisDegreeReduction := by
   intro _ _ hFirstHyp _ hSecondHyp hThirdHyp n m
   obtain ⟨c, hc⟩ := network_bound_core hFirstHyp hSecondHyp n m
@@ -163,4 +163,4 @@ theorem bounded_residue_basis_reduction_holds : boundedResidueBasisDegreeReducti
   rw [show ∀ b : SquareMatrix m ℚ, (b.trace : ℝ) = (ratMatrixToRealHom b).trace from fun b => by simp [ratMatrixToRealHom, trace], map_mul, map_mul, map_mul, ratMatrixToRealHom_transpose, ← realSquareMatrix_eq_cast (Transfer4.queryKey A),
     cast_intMatrix, hA]
   simpa only [transpose_mul, mul_assoc, realSquareMatrix_eq_cast, Rat.cast_pow, Rat.cast_add, Rat.cast_natCast, Rat.cast_ofNat] using this
-end PureShimura2.hDivMulLe.SubmoduleModel
+end PureShimura2.ModularFunctionBounds.SubmoduleModel

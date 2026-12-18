@@ -1,7 +1,9 @@
 /- Reading edition
-States effective, per-form, and computable lower bounds |Phi(x,y)| > H(x,y)^(delta - sqrt(delta(a+b)) - beta)
-for weighted-homogeneous binary forms and specializations to ordinary forms, Dyson approximation,
-and Mordell differences, plus proves the binary cubic covariant syzygy 4H^3 - G^2 = 27*Disc*F^2.
+States effective, per form and computable lower bounds for weighted homogeneous
+binary form values, with specializations to ordinary forms, Dyson approximation and
+Mordell differences. It also states cubic syzygy and cubic root approximation bounds.
+The only proof is the binary cubic covariant syzygy. Warning: the `iso` field of
+`WeightedFormHypotheses` states weighted homogeneity, not an isomorphism.
 -/
 
 import Mathlib

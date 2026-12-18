@@ -1,6 +1,6 @@
 /- Reading edition
-Defines coordinate selection matrices and uses their identities to describe submodule
-images, preimages, block sums, and stacks as intersections of coordinate preimages.
+Defines coordinate-selection matrices and their projections. Proves matrix image and preimage
+laws for powers and block sums of submodules. Expresses a product as an infimum of preimages.
 -/
 
 module
@@ -41,9 +41,9 @@ section GroupAction2
 variable {R : Type} [CommRing R] {W : Type u} [AddCommGroup W] [Module R W]
   {ι κ μ : Type} [Fintype ι] [Fintype κ]
 omit [Fintype κ] in
-theorem coordinateMatrix_action (f : κ → ι) (x : ι → W) : act2 W (coordinateMatrix R f) x = fun k => x (f k) := by
+theorem coordinateMatrix_action (f : κ → ι) (x : ι → W) : matrixAction W (coordinateMatrix R f) x = fun k => x (f k) := by
   classical
-  funext k; simp [arithmeticAction_apply, coordinateMatrix]
+  funext k; simp [matrixAction_apply, coordinateMatrix]
 end GroupAction2
 
 namespace SubmoduleModel.Sub
@@ -62,22 +62,22 @@ theorem map_inf_le2 (t : Matrix κ ι R) (A B : M.Sub ι) : (A ⊓ B).map t ≤ 
   le_inf (map_mono2 t inf_le_left) (map_mono2 t inf_le_right)
 theorem map_smul_matrix_le (c : R) (t : Matrix κ ι R) (A : M.Sub ι) : A.map (c • t) ≤ A.map t := by
   rintro _ ⟨x, hx, rfl⟩
-  exact ⟨c • x, A.1.smul_mem c hx, by rw [arithmeticAction_smul_apply, map_smul]⟩
+  exact ⟨c • x, A.1.smul_mem c hx, by rw [matrixAction_smul_apply, map_smul]⟩
 theorem comap_bot_of_leftInverse [DecidableEq ι] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : s * t = 1) :
     comap2 t (⊥ : M.Sub κ) = ⊥ :=
   le_bot_iff.1 fun x hx => mem_bot2.2 <| by
-    rw [← arithmeticAction_one_apply (R := R) x, ← h, arithmeticAction_mul_apply, mem_bot2.1 (mem_comap2.1 hx), LinearMap.map_zero]
+    rw [← matrixAction_one_apply (R := R) x, ← h, matrixAction_mul_apply, mem_bot2.1 (mem_comap2.1 hx), LinearMap.map_zero]
 theorem map_top_of_rightInverse [DecidableEq κ] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : t * s = 1) :
     (⊤ : M.Sub ι).map t = ⊤ :=
-  top_le_iff.1 fun y _ => ⟨act2 M.W s y, mem_top2 _, by rw [← arithmeticAction_mul_apply, h, arithmeticAction_one_apply]⟩
+  top_le_iff.1 fun y _ => ⟨matrixAction M.W s y, mem_top2 _, by rw [← matrixAction_mul_apply, h, matrixAction_one_apply]⟩
 theorem map_eq_inf_comap_of_leftInverse [DecidableEq ι] [DecidableEq κ] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : s * t = 1)
     (A : M.Sub ι) : A.map t = comap2 (1 - t * s) ⊥ ⊓ A.comap2 s := by
   refine ext2 fun y => ?_
-  simp only [mem_map2, mem_inf2, mem_comap2, mem_bot2, arithmeticAction_sub_apply, arithmeticAction_one_apply,
-      arithmeticAction_mul_apply, sub_eq_zero]
+  simp only [mem_map2, mem_inf2, mem_comap2, mem_bot2, matrixAction_sub_apply, matrixAction_one_apply,
+      matrixAction_mul_apply, sub_eq_zero]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← arithmeticAction_mul_apply s, h, arithmeticAction_one_apply]
+    rw [← matrixAction_mul_apply s, h, matrixAction_one_apply]
     exact ⟨rfl, hx⟩
   · exact fun ⟨h₁, h₂⟩ => ⟨_, h₂, h₁.symm⟩
 
@@ -86,23 +86,23 @@ theorem mem_comap_coordinateMatrix {f : κ → ι} {B : M.Sub κ} {x} :
 
 theorem map_pow_le (t : Matrix κ ι R) (U : M.Sub Unit) : (pow ι U).map t ≤ pow κ U := by
   rintro _ ⟨x, hx, rfl⟩
-  refine mem_step_iff_fixed.2 fun k => ?_
-  have : (fun _ : Unit => act2 M.W t x k) = ∑ i, t k i • fun _ : Unit => x i := by
-    funext; simp [arithmeticAction_apply]
+  refine mem_pow.2 fun k => ?_
+  have : (fun _ : Unit => matrixAction M.W t x k) = ∑ i, t k i • fun _ : Unit => x i := by
+    funext; simp [matrixAction_apply]
   rw [this]
-  exact U.1.sum_mem fun i _ => U.1.smul_mem _ (mem_step_iff_fixed.1 hx i)
+  exact U.1.sum_mem fun i _ => U.1.smul_mem _ (mem_pow.1 hx i)
 theorem map_pow2 [DecidableEq κ] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : t * s = 1) (U : M.Sub Unit) :
     (pow ι U).map t = pow κ U :=
   le_antisymm (map_pow_le t U) <| by
     rw [← map_one2 (pow κ U), ← h, ← map_map2]
     exact map_mono2 t (map_pow_le s U)
 theorem pow_unit (U : M.Sub Unit) : pow Unit U = U :=
-  ext2 fun x => by rw [mem_step_iff_fixed]; exact ⟨fun h => h (), fun h _ => h⟩
+  ext2 fun x => by rw [mem_pow]; exact ⟨fun h => h (), fun h _ => h⟩
 theorem map_blockSum_fromBlocks {ι' κ' : Type} [Fintype ι'] [Fintype κ'] (t : Matrix κ ι R) (t' : Matrix κ' ι' R)
     (A : M.Sub ι) (A' : M.Sub ι') :
     (A.blockSum A').map (Matrix.fromBlocks t 0 0 t') = (A.map t).blockSum (A'.map t') := by
   refine ext2 fun y => ?_
-  simp only [mem_map2, mem_prod2, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, add_zero, zero_add]
+  simp only [mem_map2, mem_prod2, matrixAction_fromBlocks, matrixAction_zero_apply, add_zero, zero_add]
   constructor
   · rintro ⟨x, ⟨h, h'⟩, rfl⟩
     exact ⟨⟨_, h, rfl⟩, _, h', rfl⟩
@@ -114,7 +114,7 @@ theorem map_blockSum_fromBlocks {ι' κ' : Type} [Fintype ι'] [Fintype κ'] (t 
 theorem map_blockSum_fromCols {ι' : Type} [Fintype ι'] (t : Matrix κ ι R) (t' : Matrix κ ι' R)
     (A : M.Sub ι) (A' : M.Sub ι') : (A.blockSum A').map (Matrix.fromCols t t') = A.map t ⊔ A'.map t' := by
   refine ext2 fun y => ?_
-  simp only [mem_map2, mem_prod2, mem_sup2, arithmeticAction_fromCols]
+  simp only [mem_map2, mem_prod2, mem_sup2, matrixAction_fromCols]
   constructor
   · rintro ⟨x, ⟨h, h'⟩, rfl⟩
     exact ⟨_, ⟨_, h, rfl⟩, _, ⟨_, h', rfl⟩, rfl⟩
@@ -127,13 +127,13 @@ theorem inf_comap_le_of_sum_eq_one [DecidableEq κ] {J : Type} [Fintype J] (P : 
     (h : ∑ j, I j * P j = 1) {A : J → M.Sub ι} {B : M.Sub κ} (hA : ∀ j, (A j).map (I j) ≤ B) :
     (Finset.univ.inf fun j => (A j).comap2 (P j)) ≤ B := by
   intro x hx
-  have hsum : ∀ s : Finset J, act2 M.W (∑ j ∈ s, I j * P j) x = ∑ j ∈ s, act2 M.W (I j) (act2 M.W (P j) x) := by
+  have hsum : ∀ s : Finset J, matrixAction M.W (∑ j ∈ s, I j * P j) x = ∑ j ∈ s, matrixAction M.W (I j) (matrixAction M.W (P j) x) := by
     classical
     intro s
     induction s using Finset.induction_on with
-    | empty => simp [arithmeticAction_zero_apply]
-    | insert j s hj ih => rw [Finset.sum_insert hj, Finset.sum_insert hj, arithmeticAction_add_apply, arithmeticAction_mul_apply, ih]
-  rw [← arithmeticAction_one_apply (R := R) x, ← h, hsum]
+    | empty => simp [matrixAction_zero_apply]
+    | insert j s hj ih => rw [Finset.sum_insert hj, Finset.sum_insert hj, matrixAction_add_apply, matrixAction_mul_apply, ih]
+  rw [← matrixAction_one_apply (R := R) x, ← h, hsum]
   exact B.1.sum_mem fun j hj => hA j ⟨_, mem_finset_inf.1 hx j hj, rfl⟩
 theorem map_coordinate_le_stack {J : Type} [Fintype J] (A : J → M.Sub ι) (j : J) :
     (A j).map (coordinateMatrix R fun i => (i, j)).transpose ≤ stack A := by
@@ -141,8 +141,8 @@ theorem map_coordinate_le_stack {J : Type} [Fintype J] (A : J → M.Sub ι) (j :
   rintro _ ⟨x, hx, rfl⟩
   refine mem_pi2.2 fun j' => ?_
   by_cases h : j' = j
-  · simpa [arithmeticAction_apply, coordinateMatrix, h] using hx
-  · simp only [arithmeticAction_apply, coordinateMatrix, Matrix.transpose_apply, Prod.mk.injEq, h, and_false, ite_false, zero_smul,
+  · simpa [matrixAction_apply, coordinateMatrix, h] using hx
+  · simp only [matrixAction_apply, coordinateMatrix, Matrix.transpose_apply, Prod.mk.injEq, h, and_false, ite_false, zero_smul,
       Finset.sum_const_zero]
     exact (A j').1.zero_mem
 theorem map_coordinate_le_inf_comap (U : ι → M.Sub Unit) (j : ι) : (U j).map (coordinateMatrix R fun _ => j).transpose ≤
@@ -151,8 +151,8 @@ theorem map_coordinate_le_inf_comap (U : ι → M.Sub Unit) (j : ι) : (U j).map
   rintro _ ⟨x, hx, rfl⟩
   refine mem_finset_inf.2 fun j' _ => mem_comap_coordinateMatrix.2 ?_
   by_cases h : j' = j
-  · simpa [arithmeticAction_apply, coordinateMatrix, h] using hx
-  · simp only [arithmeticAction_apply, coordinateMatrix, Matrix.transpose_apply, h, ite_false, zero_smul, Finset.sum_const_zero]
+  · simpa [matrixAction_apply, coordinateMatrix, h] using hx
+  · simp only [matrixAction_apply, coordinateMatrix, Matrix.transpose_apply, h, ite_false, zero_smul, Finset.sum_const_zero]
     exact (U j').1.zero_mem
 end SubmoduleModel.Sub
 

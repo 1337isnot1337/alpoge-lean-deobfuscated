@@ -75,10 +75,10 @@ theorem top_translation_invariance {t : Fin G.N → 𝓞 L} (ht : ∀ j, t j ∈
   choose ρ ζ hRhoBound14 using fun j => Ideal.mem_span_pair.1 (ht j)
   let Y := fun ω => ((fun k : Fin G.n => G.X k ω), G.Z ω, G.R ω,
     fun j : Fin G.N => (G.modulus5 j ω, G.baseCondition3 j ω))
-  let Φ := (Equiv.refl ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k))).prodCongr
+  let Φ := (Equiv.refl ((k : Fin G.n) → ResidueVector D (G.stepModulus k))).prodCongr
     ((Equiv.refl (ResidueVector D G.B₀)).prodCongr ((Equiv.refl (ResidueVector D G.topModulus)).prodCongr
       (Equiv.piCongrRight fun j : Fin G.N => residuePairTranslation G (ρ j) (ζ j))))
-  let F : ((k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus ×
+  let F : ((k : Fin G.n) → ResidueVector D (G.stepModulus k)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus ×
       (Fin G.N → ResidueVector D G.topModulus × ResidueVector D G.B₀) → Fin G.N → ResidueVector D (G.M 0) := fun y j =>
     coordReduce b (G.M 0) ((∑ k : Fin G.n, (G.s : 𝓞 L) ^ (k : ℕ) * lift2 b (y.1 k)) +
       G.totalLift * lift2 b (y.2.2.2 j).1 + (G.S : 𝓞 L) * lift2 b (y.2.2.2 j).2)

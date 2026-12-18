@@ -31,25 +31,25 @@ namespace ArithmeticCore.ProjectiveHeights2
 
 open V.SchemeSetting2 SearchHeights2
 
-theorem importedProjectiveLevelBound : recursiveStep := logarithmic_sections_ack_bound monomial_section_criterion_holds (le_refl 16)
+theorem recursive_step_holds : recursiveStep := logarithmic_sections_ack_bound monomial_section_criterion_holds (le_refl 16)
 
-theorem form_evaluation_of_basis_data : GeneralCaseTransfer :=
+theorem general_case_transfer_holds : GeneralCaseTransfer :=
   general_case_transfer_proof trdeg_over_rational rational_derivation_basis pluriform_evaluation_of_basis
 
-theorem height_transfer_of_form_evaluation : generalTypeImpliesSearchCondition := general_type_search_reduction_holds valuation_cover_by_algebras
+theorem general_type_implies_search_condition : generalTypeImpliesSearchCondition := general_type_search_reduction_holds valuation_cover_by_algebras
   (divisorial_regularity_of_height_one regular_implies_normal height_one_reduction height_one_divisorial
-    local_form_generator forms_regular_univ divisorial_regularity_reduction) form_evaluation_of_basis_data
+    local_form_generator forms_regular_univ divisorial_regularity_reduction) general_case_transfer_holds
 
 theorem cases_of_input_bound (h : Birational2 fun n => ack 9 (n + 1)) :
-    (ImportedGeneralCase ∧ ImportedLogarithmicSpecialAck ∧ Hyperbolic2 ∧ IsUniformSignNetwork) ∧ finiteFamilyBounds fun g => ack 21 (g + 5) := by
+    (ImportedGeneralCase ∧ ImportedProjectiveSpecialAck ∧ Hyperbolic2 ∧ ProjectedTupleHeightBoundAck) ∧ finiteFamilyBounds fun g => ack 21 (g + 5) := by
   obtain ⟨field, point, image⟩ := projective_height_ack_bounds monomial_section_criterion_holds (by norm_num : 9 ≤ 16) le_rfl
     (ordered_levels_from_controlled_ratios _ (fun _ => ack_pos _ _) h)
-  exact ⟨⟨fun g M X hM hX gen => field g M X hM hX fun _ => height_transfer_of_form_evaluation M X gen,
+  exact ⟨⟨fun g M X hM hX gen => field g M X hM hX fun _ => general_type_implies_search_condition M X gen,
     fun g M hM F _ _ y hy => (point g M hM F y hy).imp_right fun ⟨X, a, b, c, d, e⟩ =>
-      ⟨X, a, b, c, d, fun gen => e (height_transfer_of_form_evaluation M X gen)⟩,
-    logarithmic_hyperbolic_reduction form_evaluation_of_basis_data (hyperbolic_general_case_proof Hyperbolic2.left_conclusion form_evaluation_of_basis_data)
-      (height_gap_of_inputs Hyperbolic2.valuative_forms_of_constant_curves form_evaluation_of_basis_data) _ point,
-    image (dual_derivation_basis_reduction signed_polynomial_correctness rational_derivation_basis) height_transfer_of_form_evaluation⟩, point⟩
+      ⟨X, a, b, c, d, fun gen => e (general_type_implies_search_condition M X gen)⟩,
+    logarithmic_hyperbolic_reduction general_case_transfer_holds (hyperbolic_general_case_proof Hyperbolic2.left_conclusion general_case_transfer_holds)
+      (height_gap_of_inputs Hyperbolic2.valuative_forms_of_constant_curves general_case_transfer_holds) _ point,
+    image (dual_derivation_basis_reduction signed_polynomial_correctness rational_derivation_basis) general_type_implies_search_condition⟩, point⟩
 
 theorem final_consequence : ∃ (M g : ℕ) (X : HeightTransfer2.ImportedHeightTransferSite M), 0 < X.n ∧ M ≤ g ∧ X.Size2 g ∧ IsGeneralType2 ℚ X.K X.n :=
   exists_bounded_general_type_site (dual_derivation_basis_reduction signed_polynomial_correctness rational_derivation_basis) exists_general_type_model_dim_one

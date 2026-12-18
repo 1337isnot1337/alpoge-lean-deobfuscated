@@ -36,7 +36,7 @@ private theorem truncate_map_ev_wittVariables {ι S : Type} [CommRing S] [Algebr
   rw [show (wittVariables p (fun _ : ι => n) K l).coeff j = X (⟨(l, j), hj⟩ : CoordIndex fun _ : ι => n) from dif_pos hj]
   exact ev_X z _
 
-private theorem map_ev_map_C4 {ι S : Type} [CommRing S] [Algebra K S] (dep : ι → ℕ) (z : CoordinateFamily p ι S)
+private theorem map_ev_map_C {ι S : Type} [CommRing S] [Algebra K S] (dep : ι → ℕ) (z : CoordinateFamily p ι S)
     (c : WittVector p K) :
     WittVector.map (ev K dep z : CoordPolynomial K dep →+* S) (WittVector.map (C : K →+* CoordPolynomial K dep) c) =
       WittVector.map (algebraMap K S) c := by
@@ -44,7 +44,7 @@ private theorem map_ev_map_C4 {ι S : Type} [CommRing S] [Algebra K S] (dep : ι
   rw [WittVector.map_coeff, WittVector.map_coeff, WittVector.map_coeff]
   exact aeval_C _ _
 
-private theorem hasWittDegreeBound_map_C3 {ι : Type} {dep : ι → ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K dep)) (hΦ : ∀ c : K, C c ∈ Φ.F 0) (m : ℕ)
+private theorem hasWittDegreeBound_map_C {ι : Type} {dep : ι → ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K dep)) (hΦ : ∀ c : K, C c ∈ Φ.F 0) (m : ℕ)
     (c : WittVector p K) : WittAuxiliary.HasWittDegreeBound Φ 0 m (WittVector.map (C : K →+* CoordPolynomial K dep) c) := fun j _ => by
   rw [WittVector.map_coeff, zero_mul]
   exact hΦ _
@@ -52,7 +52,7 @@ private theorem hasWittDegreeBound_map_C3 {ι : Type} {dep : ι → ℕ} (Φ : W
 private theorem hasWittDegreeBound_sum_C_mul {ι κ : Type} [Fintype κ] {dep : ι → ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K dep))
     (hΦ : ∀ c : K, C c ∈ Φ.F 0) {γ : ℤ} {m : ℕ} (c : κ → WittVector p K) (w : κ → WittVector p (CoordPolynomial K dep))
     (hw : ∀ b, WittAuxiliary.HasWittDegreeBound Φ γ m (w b)) : WittAuxiliary.HasWittDegreeBound Φ γ m (∑ b, WittVector.map (C : K →+* CoordPolynomial K dep) (c b) * w b) :=
-  WittAuxiliary.HasWittDegreeBound.sum2 fun b _ => ((hasWittDegreeBound_map_C3 Φ hΦ m (c b)).mul (hw b)).of_eq2 (zero_add γ)
+  WittAuxiliary.HasWittDegreeBound.sum2 fun b _ => ((hasWittDegreeBound_map_C Φ hΦ m (c b)).mul (hw b)).of_eq2 (zero_add γ)
 
 private theorem hasWittDegreeBound_map_ev_wittVariables {ι ι' : Type} {depPrime : ι' → ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K depPrime)) {γ : ℤ} {m : ℕ}
     (z : CoordinateFamily p ι (CoordPolynomial K depPrime)) (l : ι) (h : WittAuxiliary.HasWittDegreeBound Φ γ m (z l)) :
@@ -63,7 +63,7 @@ private theorem hasWittDegreeBound_map_ev_wittVariables {ι ι' : Type} {depPrim
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-private theorem hasWittDegreeBound_wittVariables2 (m : ℕ) (l : ι) :
+private theorem hasWittDegreeBound_wittVariables (m : ℕ) (l : ι) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m (wittVariables p (fun _ : ι => m + 1) K l) :=
   (genericWitt_degreeBound (p := p) (dep := fun _ : ι => m + 1) (K := K) Finset.univ l m).of_eq2 (by simp)
 
@@ -178,7 +178,7 @@ private theorem truncate_map_ev_matrixActionFamily {S : Type} [CommRing S] [Alge
           (WittVector.map (ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) :
               CoordPolynomial K (fun _ : Fin N => m + 1) →+* CoordPolynomial K (fun _ : Fin (N + 1) => m + 1))
             (wittVariables p (fun _ : Fin N => m + 1) K k)) := by
-    simp only [matrixWittFamily, map_sum, map_mul, map_ev_map_C4, MvPolynomial.algebraMap_eq]
+    simp only [matrixWittFamily, map_sum, map_mul, map_ev_map_C, MvPolynomial.algebraMap_eq]
   rw [hsum, map_sum, map_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_mul, map_mul, hu k]
@@ -193,10 +193,10 @@ private theorem hasWittDegreeBound_twisted_matrixAction {m N : ℕ} (r : ℕ) (e
   show WittAuxiliary.HasWittDegreeBound _ _ m (WittVector.map _ (∑ k, _))
   rw [map_sum]
   refine WittAuxiliary.HasWittDegreeBound.sum2 fun k _ => ?_
-  rw [map_mul, map_ev_map_C4, MvPolynomial.algebraMap_eq]
-  refine (WittAuxiliary.HasWittDegreeBound.mul (hasWittDegreeBound_map_C3 _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) m (wittMatrix3 l k)) ?_).of_eq2 (zero_add _)
+  rw [map_mul, map_ev_map_C, MvPolynomial.algebraMap_eq]
+  refine (WittAuxiliary.HasWittDegreeBound.mul (hasWittDegreeBound_map_C _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) m (wittMatrix3 l k)) ?_).of_eq2 (zero_add _)
   refine hasWittDegreeBound_map_ev_wittVariables _ (weightedHomogenizedWittFamily p K m N e) k ?_
-  have h := ((hasWittDegreeBound_wittVariables2 (p := p) (K := K) m (0 : Fin (N + 1))).pow (e k)).mul (hasWittDegreeBound_wittVariables2 (p := p) (K := K) m k.succ)
+  have h := ((hasWittDegreeBound_wittVariables (p := p) (K := K) m (0 : Fin (N + 1))).pow (e k)).mul (hasWittDegreeBound_wittVariables (p := p) (K := K) m k.succ)
   refine (h.mono SevenSlotEmbedding.filtration_mono ?_)
   have := he k
   push_cast
@@ -240,9 +240,9 @@ private theorem hasWittDegreeBound_scaledWittInput (M : ℤ) (i : Fin d) (g : Co
       Finset.univ) 1 (wittLength N q t) (scaledMultiIndexFamily p N q d t M i g a k) := by
   refine Fin.cases ?_ (fun k => ?_) k
   · simp only [scaledMultiIndexFamily, Fin.cases_zero]
-    exact hasWittDegreeBound_wittVariables2 _ _
+    exact hasWittDegreeBound_wittVariables _ _
   · simp only [scaledMultiIndexFamily, Fin.cases_succ]
-    exact hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun b => hasWittDegreeBound_wittVariables2 _ _
+    exact hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun b => hasWittDegreeBound_wittVariables _ _
 
 theorem scaledWittInputFamily_coeff_mem (M : ℤ) (i : Fin d) (g : ControlIndex N q (rankBound2 N t))
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (k : Fin (N + 1)) {l : ℕ} (hl : l < wittLength N q t + 1) :
@@ -257,7 +257,7 @@ theorem wittRowCombination_coeff_mem (i : Fin d) (a : Fin (N - 1) → WittVector
       weightAtMost p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
         ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ (wittLength N q t + 1)) := by
   have h := coeff_mem_weightAtMost_of_degreeBound (c := 1)
-    (hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b => hasWittDegreeBound_wittVariables2 (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) _ (VariableIndex2.y b j, i)) hl
+    (hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b => hasWittDegreeBound_wittVariables (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) _ (VariableIndex2.y b j, i)) hl
   rwa [Nat.cast_one, one_mul] at h
 
 theorem scaledInverseMatrixFamily_coeff_mem (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
@@ -268,7 +268,7 @@ theorem scaledInverseMatrixFamily_coeff_mem (σ : Fin d → (R →+* WittVector 
         ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ (wittLength N q t + 1)) :=
   coeff_mem_exactWeight_of_bounds
     (hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun k =>
-      hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b => hasWittDegreeBound_wittVariables2 (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := RelationIndex2 N q d (rankBound2 N t) × Fin d) _ _)
+      hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b => hasWittDegreeBound_wittVariables (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := RelationIndex2 N q d (rankBound2 N t) × Fin d) _ _)
     (hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun k =>
       hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b => hasWittDegreeBound_neg_scaledCoordWeight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := RelationIndex2 N q d (rankBound2 N t) × Fin d) _ _) hl
 
@@ -389,7 +389,7 @@ private theorem truncate_substitutedInverse_eq (σ : Fin d → (R →+* WittVect
       WittVector.truncate (wittLength N q t + 1)
         (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k * inverseIntegerPower2 p N t M) *
           ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (a b) * specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1) (multiIndexLinearRelationIdx N q d t g k b, i)) := by
-    simp only [evaluatedMultiIndexCorrection, multiIndexRelationCombination, CoordinateFamily.map, AlgHom.toRingHom_eq_coe, map_sum, map_mul, map_ev_map_C4,
+    simp only [evaluatedMultiIndexCorrection, multiIndexRelationCombination, CoordinateFamily.map, AlgHom.toRingHom_eq_coe, map_sum, map_mul, map_ev_map_C,
       MvPolynomial.algebraMap_eq, truncate_map_ev_wittVariables]
   have hSumMap : (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k * inverseIntegerPower2 p N t M) *
       ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (a b) * specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1) (multiIndexLinearRelationIdx N q d t g k b, i)) = ∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k) * WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseIntegerPower2 p N t M) *
@@ -440,7 +440,7 @@ private theorem map_ev_sum_C_mul {K : Type} [Field K] {ι ι' κ : Type} [Fintyp
     (z : CoordinateFamily p ι (CoordPolynomial K depPrime)) (c : κ → WittVector p K) (w : κ → WittVector p (CoordPolynomial K dep)) :
     WittVector.map (ev K dep z : CoordPolynomial K dep →+* CoordPolynomial K depPrime) (∑ b, WittVector.map (C : K →+* CoordPolynomial K dep) (c b) * w b) =
       ∑ b, WittVector.map (C : K →+* CoordPolynomial K depPrime) (c b) * WittVector.map (ev K dep z : CoordPolynomial K dep →+* CoordPolynomial K depPrime) (w b) := by
-  simp only [map_sum, map_mul, map_ev_map_C4, MvPolynomial.algebraMap_eq]
+  simp only [map_sum, map_mul, map_ev_map_C, MvPolynomial.algebraMap_eq]
 
 private theorem hasWittDegreeBound_wittRelationFamily (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i : Fin d)
@@ -454,11 +454,11 @@ private theorem hasWittDegreeBound_wittRelationFamily (σ : Fin d → (R →+* W
       (M : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)) := by
     rw [← map_intCast (WittVector.map (p := p) (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
       fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)) M]
-    exact hasWittDegreeBound_map_C3 _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _
+    exact hasWittDegreeBound_map_C _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _
   have h1 := (hM'.pow (rankBound2 N t)).mul (hasWittDegreeBound_sum_C_mul _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c)
-    (fun l => σ i (B g.1 k l)) _ fun l => hasWittDegreeBound_wittVariables2 (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) (VariableIndex2.y b l, i))
-  have h2 := ((hasWittDegreeBound_wittVariables2 (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) (VariableIndex2.u g, i)).pow (g.2 k : ℕ)).mul
-    (hasWittDegreeBound_wittVariables2 (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) (VariableIndex2.y' g k b, i))
+    (fun l => σ i (B g.1 k l)) _ fun l => hasWittDegreeBound_wittVariables (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) (VariableIndex2.y b l, i))
+  have h2 := ((hasWittDegreeBound_wittVariables (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) (VariableIndex2.u g, i)).pow (g.2 k : ℕ)).mul
+    (hasWittDegreeBound_wittVariables (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t) (VariableIndex2.y' g k b, i))
   have hg : (g.2 k : ℕ) ≤ rankBound2 N t := Nat.lt_succ_iff.mp (g.2 k).2
   refine (h1.mono SevenSlotEmbedding.filtration_mono ?_).add (h2.mono SevenSlotEmbedding.filtration_mono ?_).neg2
   · push_cast

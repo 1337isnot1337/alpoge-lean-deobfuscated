@@ -1,6 +1,6 @@
 /- Reading edition
-Uses the supplementary polynomial criterion to realize a factorization condition as a
-coordinate projection with an explicit bound on complexity.
+Uses the primitive line criterion and bounded Bézout identities to describe primitive
+specializations by projection. The construction takes 9 · ((n + 1) ^ (n + 1))² as its bound.
 -/
 
 import P.UniformPoints.U.UniformFieldBoundStatements
@@ -11,7 +11,7 @@ namespace UniformPoints2.PolynomialFactorConditions.W
 open MvPolynomial UniformPoints2.PolynomialFactorConditions.IsPrimrecPredicate
 open Fintype (card)
 
-theorem paired_common_condition_proof (lin : UniformPoints2.PrimitiveLineCriterion) : UniformPoints2.W.primitiveSpecializationsDefinable := by
+theorem primitive_specializations_definable_of_line_criterion (lin : UniformPoints2.PrimitiveLineCriterion) : UniformPoints2.W.primitiveSpecializationsDefinable := by
   refine ⟨fun n => 9 * ((n + 1) ^ (n + 1) * (n + 1) ^ (n + 1)), fun n => UniformPoints2.W.Control.mono (j := 4)
     (.mul .discriminant_estimates_le_bound (.mul (.pow (.succ_of_scale_by_q .pairSub) (.succ_of_scale_by_q .pairSub)) (.pow (.succ_of_scale_by_q .pairSub) (.succ_of_scale_by_q .pairSub)))), fun n k _ _ _ τ ι ν _ _ _ N hc hN δ => ?_⟩
   obtain ⟨Y, hY⟩ : ∃ Y, Y = (n + 1) ^ (n + 1) := ⟨_, rfl⟩

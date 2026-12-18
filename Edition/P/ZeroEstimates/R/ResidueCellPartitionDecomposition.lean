@@ -80,7 +80,7 @@ theorem residue_partition_sum_eq_local_term (hX : Uniform2 fun o i => X i o) {p 
     have hn : D.hCouplingError p = RingHom.ker p.1.ι * Ideal.span {((w.m0 : ℕ) : 𝓞 L)} := by
       simp only [CompositeModulusData.hCouplingError, if_pos hPs]
     exact partition_eq_of_ker_eq w.W (X i)
-      (ker_splitQuotientCode_eq_ringHom (modulus_eq_m0_mul_M_mul_v1 D i.1) (D.hQFactorization i.1) (w.right_independent_of_basis_change 1) p.1.ι hι hn)
+      (ker_splitQuotientCode_eq_ringHom (modulus_eq_m0_mul_M_mul_v1 D i.1) (D.hQFactorization i.1) (w.galoisConjugateBasis 1) p.1.ι hι hn)
   · have hP2 : p ∈ D.P₂ := by
       rcases Finset.mem_union.1 hp with h | h
       · exact absurd h hPs
@@ -100,7 +100,7 @@ theorem residue_partition_sum_eq_local_term (hX : Uniform2 fun o i => X i o) {p 
           have hn : D.hCouplingError p = Ideal.span {((w.m0 * D.N₀ : ℕ) : 𝓞 L)} := by
             simp only [CompositeModulusData.hCouplingError, if_neg hPs]
           exact partition_eq_of_ker_eq w.W (X i)
-            (ker_splitQuotientCode_eq_coordReduce (modulus_eq_m0_mul_M_mul_v1 D i.1) (D.hQFactorization i.1) (w.right_independent_of_basis_change 1) ⟨D.u i.1, rfl⟩ hn)
+            (ker_splitQuotientCode_eq_coordReduce (modulus_eq_m0_mul_M_mul_v1 D i.1) (D.hQFactorization i.1) (w.galoisConjugateBasis 1) ⟨D.u i.1, rfl⟩ hn)
       _ = D.a₂.toNNReal • mixRows w.W (D.modularPair X) 1 := mix_rows_smul w.W _ _
       _ = D.a₂.toNNReal • D.jointPartitionElement X := by
           rw [mix_rows_one_eq_partition_element w.W hI hL]

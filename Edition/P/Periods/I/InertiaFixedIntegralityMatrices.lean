@@ -18,7 +18,7 @@ theorem mem_span_fixed_of_galois_stable {p : ℕ} [Fact p.Prime] {ι : AlgNumber
     (h : ∀ γ : absoluteGaloisGroup K, ActsByResiduePower ι 1 γ.1 → ∀ i, γ.1 (v i) = v i) {M : Submodule (padicValuationSubring ι) (Fin n → AlgNumbers)}
     (hM : ∀ γ : absoluteGaloisGroup K, γ.1 ∘ v ∈ M) : v ∈ Submodule.span (padicValuationSubring ι) {u ∈ M | ∀ i, u i ∈ K} := by
   classical
-  have := Hypotheses.hTwoLeC.twoVarietyResultProof K
+  have := Hypotheses.GaloisActionOnAlgIntegers.twoVarietyResultProof K
   let L := adjoin K (Set.range v)
   have : FiniteDimensional K L := finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
   have : NumberField L := .of_module_finite K L
@@ -72,7 +72,7 @@ theorem exists_integral_basis_change {w : FinitePlace6 K} (E : CoordinateRankEmb
     ∃ (m : ℕ) (A : Matrix (Fin m) (Fin n) AlgNumbers) (B : Matrix (Fin n) (Fin m) AlgNumbers), (∀ l i, A l i ∈ K) ∧
       (∀ t, B *ᵥ A *ᵥ v t = v t ∧ ∀ l, (A *ᵥ v t) l ∈ padicValuationSubring E.e) ∧ ∀ c : Fin m → ℂ,
         (∀ t, c ⬝ᵥ e ∘ (A *ᵥ v t) ∈ (padicValuationSubring E.e).toSubring.map e) → ∀ l, c l ∈ (padicValuationSubring E.e).toSubring.map e := by
-  have val {a : K} : a ∈ valuationSubringOfPlace w ↔ (a : AlgNumbers) ∈ padicValuationSubring E.e := Hypotheses.hFamilyEq.valuation_le_one_iff_norm_le_one3 ⟨E.p, E.e, E.above⟩
+  have val {a : K} : a ∈ valuationSubringOfPlace w ↔ (a : AlgNumbers) ∈ padicValuationSubring E.e := Hypotheses.PlaceValuationNormComparison.valuation_le_one_iff_norm_le_one3 ⟨E.p, E.e, E.above⟩
   let N := Submodule.span (padicValuationSubring E.e) (Set.range v)
   let M : Submodule (valuationSubringOfPlace w) (Fin n → valuationSubringOfPlace w) :=
     { carrier := {u | (fun i => ((u i : K) : AlgNumbers)) ∈ N}

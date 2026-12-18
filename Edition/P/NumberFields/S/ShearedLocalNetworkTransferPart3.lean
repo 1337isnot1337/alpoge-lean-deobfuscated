@@ -10,7 +10,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart4
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 hasNormalizedWeights)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -27,7 +27,7 @@ private theorem local_network_of_adapted_renaming (hR : UniversalLocalFactorNetw
   rw [h₀, zero_add] at hAtZero
   have hPiBound : IsAdapted (renameFamily2 g a.F) (map_mem2 (pairedCoordinateShear K dep z) a.F) (((1 : ℕ) : ℝ) * K.π) := by
     rwa [Nat.cast_one, one_mul]
-  have h₁ := (hR K hK a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))).carry a.F (pairedCoordinateShear K dep z) (shearedCoordinateRows K dep z) g
+  have h₁ := (hR K hK a.F (K.indexedBlockRow (IsPlaneNorm dep))).carry a.F (pairedCoordinateShear K dep z) (shearedCoordinateRows K dep z) g
     (G.wt dep s t) (V.x s t) (K.invLogPow 60) 99 1 1 a.hCoordFamily.1 hPiBound hAtZero (V.rep s t hst).2.1
   have h₂ := (hR K hK a.F (shearedCoordinateRows K dep z)).mono _ _ _ _ _ 90 _ 1 h₁
     (hK.errorBound_antitone (i := 52) (j := 60) (by norm_num)) (by norm_num) le_rfl

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines weighted joint-count estimates with the scheme slice entry formula to bound
-absolute sums over every fixed row coordinate using one admissible pair of words.
+For 0 < n and a nonzero scheme slice, bounds absolute sums on fixed-row fibers by
+exp(weightedConditionalEntropy + |ρ||κ| log(n+1)) for one maximizing admissible pair.
 -/
 
 module
@@ -13,25 +13,25 @@ open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
-abbrev entryAbs (s : Scheme2 BinaryIndex ρ κ) (r : ρ) (i : κ) : ℝ := |(s.v r i : ℝ)|
+abbrev entryAbs (s : PathScheme BinaryIndex ρ κ) (r : ρ) (i : κ) : ℝ := |(s.v r i : ℝ)|
 
 theorem row_fiber_sum_le_of_prod_bound {M : ℝ} (hMNonneg5 : 0 ≤ M)
     (hM : ∀ (r : Fin n → ρ) (U : Finset (Fin n → κ)), (∀ i ∈ U, AdmissibleIndexWords s τ r i) → ∑ i ∈ U, ∏ k, entryAbs s (r k) (i k) ≤ M)
     (a : Fin n → SchemeAlphabet ρ κ I j) (W : Finset (SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j)) (hW :
         ∀ x ∈ W, x (.inl true) = a) :
-    ∑ x ∈ W, |(typeModel s I E j n τ x : ℝ)| ≤ M := by
+    ∑ x ∈ W, |(schemeSlice s I E j n τ x : ℝ)| ≤ M := by
   classical
-  by_cases h : ∀ x ∈ W, typeModel s I E j n τ x = 0
+  by_cases h : ∀ x ∈ W, schemeSlice s I E j n τ x = 0
   · rwa [sum_eq_zero fun x hx => by rw [h x hx, Rat.cast_zero, abs_zero]]
   push Not at h
   obtain ⟨x₀, hx₀, hx0Prop⟩ := h
   obtain ⟨r, i₀, ω, -, rfl⟩ := exists_admissible_of_apply_ne_zero hx0Prop
   let U : Finset (Fin n → κ) := {i | AdmissibleIndexWords s τ r i}
   have hU (i) (hi : i ∈ U) : AdmissibleIndexWords s τ r i := (mem_filter.1 hi).2
-  calc ∑ x ∈ W, |(typeModel s I E j n τ x : ℝ)|
-      ≤ ∑ x ∈ U.image fun i => int_matrix_ext_of_mod_mul_vec s E r i ω, |(typeModel s I E j n τ x : ℝ)| := by
+  calc ∑ x ∈ W, |(schemeSlice s I E j n τ x : ℝ)|
+      ≤ ∑ x ∈ U.image fun i => sliceAssignment s E r i ω, |(schemeSlice s I E j n τ x : ℝ)| := by
         rw [← sum_filter_ne_zero W]
         refine sum_le_sum_of_subset_of_nonneg (fun x hx' => ?_) fun _ _ _ => abs_nonneg _
         obtain ⟨hx, hx0⟩ := mem_filter.1 hx'
@@ -45,10 +45,10 @@ theorem row_fiber_sum_le_of_prod_bound {M : ℝ} (hMNonneg5 : 0 ≤ M)
         simp only [Rat.cast_intCast]
     _ ≤ M := hM r U hU
 
-theorem exists_joint_type_row_fiber_bound (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0) :
+theorem exists_joint_type_row_fiber_bound (hn : 0 < n) (h : schemeSlice s I E j n τ ≠ 0) :
     ∃ (r₀ : Fin n → ρ) (i₀ : Fin n → κ), AdmissibleIndexWords s τ r₀ i₀ ∧ ∀ (a : Fin n → SchemeAlphabet ρ κ I j)
       (W : Finset (SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j)), (∀ x ∈ W, x (.inl true) = a) →
-      ∑ x ∈ W, |(typeModel s I E j n τ x : ℝ)| ≤
+      ∑ x ∈ W, |(schemeSlice s I E j n τ x : ℝ)| ≤
         Real.exp (weightedConditionalEntropy (entryAbs s) n (jointMultiplicity r₀ i₀) + Fintype.card ρ *
             Fintype.card κ * Real.log (n + 1)) := by
   classical

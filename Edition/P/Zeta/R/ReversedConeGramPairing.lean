@@ -1,6 +1,12 @@
 /- Reading edition
-Uses transvections and increasing profile reductions to show the Gram pairing of a
-reversed cone sum with a translated frame combination equals the reversed profile pairing.
+Proves gram_reversed_eq_of_dominated. For an open window U inside admissibleWindow p
+with withinBounds p (indicatorWeight U) lam, a lawful combination ξ
+(IsLawfulSchemeCombination), truncated antitone profiles c and y whose window
+profiles are moduli dominated (isModuliDominated), and Uniform2 data Z, the pairing2
+of infinityShellPoint for y with ξ at pascalShiftMatrix r x and shiftIncrement
+(m + 1) c equals tableGramRev of the two window profiles. The proof rewrites the
+shell point using the reversed profile y ∘ Fin.rev and uses transvections to remove
+the pascal shift.
 -/
 
 module
@@ -33,7 +39,7 @@ private theorem transvection_mul_eq_update_row2 {R : Type*} [CommRing R] {ι : T
     exact Matrix.transvection_mul_apply_of_ne (i := a) (j := b) k l hk s w
 
 private theorem tail_sum_shift_increment {n : ℕ} {d : Fin (r + 1) → ℕ → ℝ≥0} (hd : IsTruncatedAntitone n d) (i : Fin (r + 1)) (j : ℕ) :
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.level2 (fun k : Fin n => shiftIncrement n d (i, k)) j = d i j := by
+    AuxiliaryTheory.GrowthScaleModels.level2 (fun k : Fin n => shiftIncrement n d (i, k)) j = d i j := by
   rw [← sum_shiftIncrement_tail hd i j, Finset.sum_filter]
   rfl
 

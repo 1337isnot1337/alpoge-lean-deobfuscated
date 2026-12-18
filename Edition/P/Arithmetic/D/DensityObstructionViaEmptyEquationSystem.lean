@@ -98,7 +98,7 @@ theorem exists_model_of_nonzero_coords : ∃ (Y : ImportedModel k V.functionFiel
   have hmem : ∀ j, V.coord2 (ι j) / V.coord2 (ι 0) ∈ V.functionField2 := fun j =>
     IntermediateField.subset_adjoin _ _ ⟨ι j, ι 0, hι 0, rfl⟩
   let x : Fin (Fintype.card S - 1 + 1) → V.functionField2 := fun j => ⟨_, hmem j⟩
-  refine ⟨{ M := Fintype.card S - 1, x := x, x_zero := ?_, x_ne := ?_, auxProof := ?_ }, ι,
+  refine ⟨{ M := Fintype.card S - 1, x := x, x_zero := ?_, x_ne := ?_, coordinatesGenerateField := ?_ }, ι,
     fun j => rfl, hι, hsurj⟩
   · exact Subtype.ext (div_self (hc 0))
   · intro j h

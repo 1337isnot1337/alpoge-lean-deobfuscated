@@ -86,13 +86,13 @@ structure OrbitClosureModel (D : Datum2) (Γ : Subgroup (IntGL D.n)) (𝓕 : Set
   ar : IsArithmeticSubgroup D.L D.y₀ Γ
   g1 : Γ ≤ D.level2 1
   e : Closed2 D.L D.y₀ Γ = Siegel2.F.Closed2 D.X 𝓕
-  cl : ∀ W, Siegel2.F.Closed2 D.X 𝓕 W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ relfinrank_bounds_of_orbit_card Γ W = W
+  cl : ∀ W, Siegel2.F.Closed2 D.X 𝓕 W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ orbitSet Γ W = W
   n : NoetherianClosedSystem D.X 𝓕
   gen : GeneralPosition2 D.X 𝓕
-  hFiberDim : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.Subvariety2 D.X 𝓕 (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y)) ∧ Siegel2.F.dim D.X 𝓕 (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y)) = D.hFinMod U y
+  hFiberDim : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.Subvariety2 D.X 𝓕 (orbitSet Γ (D.subspaceSlice U y)) ∧ Siegel2.F.dim D.X 𝓕 (orbitSet Γ (D.subspaceSlice U y)) = D.hFinMod U y
 
-variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {𝓕 𝓕' : Set (Vec2 D.n ℝ → ℂ)} {V W S : Set (Vec2 D.n ℝ)} {p : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
-theorem OrbitClosureModel.congr (h : OrbitClosureModel D Γ 𝓕) (c : ∀ W, Siegel2.F.Closed2 D.X 𝓕' W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ relfinrank_bounds_of_orbit_card Γ W = W) : OrbitClosureModel D Γ 𝓕' := by
+variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {𝓕 𝓕' : Set (Vec2 D.n ℝ → ℂ)} {V W S : Set (Vec2 D.n ℝ)} {p : Vec2 D.n ℝ} {U : RationalSubspace D.n}
+theorem OrbitClosureModel.congr (h : OrbitClosureModel D Γ 𝓕) (c : ∀ W, Siegel2.F.Closed2 D.X 𝓕' W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ orbitSet Γ W = W) : OrbitClosureModel D Γ 𝓕' := by
   have e : Siegel2.F.Closed2 D.X 𝓕 = Siegel2.F.Closed2 D.X 𝓕' := funext fun W => propext ((h.cl W).trans (c W).symm)
   obtain ⟨a, b, d, -, ⟨n1, hN1Spec, sampleDegrees, hSampleSpec⟩, g, l⟩ := h
   unfold Siegel2.F.chains2 Siegel2.F.Subvariety2 at hSampleSpec
@@ -126,33 +126,33 @@ theorem admissible_of_index (lv : F.CanonicalHeights2) (f : IntegralOverCoordina
 theorem orbitClosureModel_principal (v : Environment) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (B : D.Base 3 θ 𝒯) : OrbitClosureModel D (D.level2 3) (coordForm θ) :=
   (grading_rep v (admissible_of_index v.lv ((v.finiteIndex D).1 3 three_pos))).congr (v.algRoot D 3 _ θ 𝒯 three_pos dvd_rfl B)
 
-instance : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable
+instance : Countable (RationalSubspace D.n) := Function.Surjective.countable
   (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ))) fun U => IsNoetherian.noetherian U
-theorem orbitClosure_mono (l : W ⊆ V) : relfinrank_bounds_of_orbit_card Γ W ⊆ relfinrank_bounds_of_orbit_card Γ V := fun _ ⟨γ, g, x, u, e⟩ => ⟨γ, g, x, l u, e⟩
-theorem orbitClosure_image_eq {γ} (g : γ ∈ Γ) (W : Set (Vec2 D.n ℝ)) : relfinrank_bounds_of_orbit_card Γ (act2 γ '' W) = relfinrank_bounds_of_orbit_card Γ W := Subset.antisymm
+theorem orbitClosure_mono (l : W ⊆ V) : orbitSet Γ W ⊆ orbitSet Γ V := fun _ ⟨γ, g, x, u, e⟩ => ⟨γ, g, x, l u, e⟩
+theorem orbitClosure_image_eq {γ} (g : γ ∈ Γ) (W : Set (Vec2 D.n ℝ)) : orbitSet Γ (act2 γ '' W) = orbitSet Γ W := Subset.antisymm
   (by rintro _ ⟨δ, d, _, ⟨x, u, rfl⟩, rfl⟩; exact ⟨_, mul_mem d g, x, u, (arithmeticAction_mul_apply _ _ x).symm⟩)
   (by rintro _ ⟨δ, d, x, u, rfl⟩; exact ⟨_, mul_mem d (inv_mem g), _, ⟨x, u, rfl⟩, by rw [arithmeticAction_mul_apply, arithmetic_action_inv_apply2]⟩)
-theorem reduce_bot_eq_bot {n : ℕ} : project2 (⊥ : ShiftedBaseIndex n) = ⊥ := eq_bot_iff.2 (L.realSpan_le_iff.2 fun x u => by
+theorem reduce_bot_eq_bot {n : ℕ} : project2 (⊥ : RationalSubspace n) = ⊥ := eq_bot_iff.2 (L.realSpan_le_iff.2 fun x u => by
   rw [(Submodule.mem_bot ℚ).1 u]; exact funext fun _ => Rat.cast_zero)
-theorem bot_point_properties (u : p ∈ D.X) : D.TorsionMatrixCompatibility ⊥ p ∧ D.scheme_bound_of_auxiliary_inputs ⊥ p = {p} ∧ D.hFinMod ⊥ p = 0 :=
+theorem bot_point_properties (u : p ∈ D.X) : D.TorsionMatrixCompatibility ⊥ p ∧ D.subspaceSlice ⊥ p = {p} ∧ D.hFinMod ⊥ p = 0 :=
   ⟨⟨u, fun _ _ _ v => by rw [(Submodule.mem_bot ℚ).1 v, mulVec_zero]; rfl, fun x v => by
     rw [(Submodule.mem_bot ℝ).1 (reduce_bot_eq_bot.le (L.cast_mem_realSpan v)), mulVec_zero]; exact zero_mem _⟩,
   Set.ext fun x => ⟨fun a => sub_eq_zero.1 (reduce_bot_eq_bot.le a.2), fun a => by rw [show x = p from a]; exact ⟨u, by simp⟩⟩,
   by rw [Datum2.hFinMod, reduce_bot_eq_bot, bot_inf_eq, finrank_bot]⟩
-theorem periodDim_mono {U' : ShiftedBaseIndex D.n} (l : U ≤ U') : D.hFinMod U p ≤ D.hFinMod U' p :=
+theorem periodDim_mono {U' : RationalSubspace D.n} (l : U ≤ U') : D.hFinMod U p ≤ D.hFinMod U' p :=
   Nat.div_le_div_right (Submodule.finrank_mono (inf_le_inf_right _ (L.realSpan_le_realSpan_iff.2 l)))
 theorem minimal_le_of_admissible (h : D.IsAdmissibleExtension U p) : D.partner p ≤ U := sInf_le h.2
-theorem heightLeftTail_of (h : D.IsAdmissibleExtension U p) : IsSpecialSet D.L D.y₀ Γ (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U p)) :=
-  ⟨U, h.2.1, ⟨p, h.1, h.2.2⟩, congrArg (relfinrank_bounds_of_orbit_card Γ) (admissible_compatible_and_domain_eq h).2.symm⟩
-theorem special_eq_orbit_hull : leftLeaf D.L D.y₀ Γ = fun U y => relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y) := funext fun _ => funext fun _ => Set.ext fun _ =>
+theorem heightLeftTail_of (h : D.IsAdmissibleExtension U p) : IsSpecialSet D.L D.y₀ Γ (orbitSet Γ (D.subspaceSlice U p)) :=
+  ⟨U, h.2.1, ⟨p, h.1, h.2.2⟩, congrArg (orbitSet Γ) (admissible_compatible_and_domain_eq h).2.symm⟩
+theorem special_eq_orbit_hull : leftLeaf D.L D.y₀ Γ = fun U y => orbitSet Γ (D.subspaceSlice U y) := funext fun _ => funext fun _ => Set.ext fun _ =>
   ⟨fun ⟨γ, g, x, a, b, e⟩ => ⟨γ, g, x, ⟨a, b⟩, e⟩, fun ⟨γ, g, x, a, e⟩ => ⟨γ, g, x, a.1, a.2, e⟩⟩
 
 namespace OrbitClosureModel
 variable (h : OrbitClosureModel D Γ 𝓕)
 include h
 theorem inv2 (w : Siegel2.F.Closed2 D.X 𝓕 W) {γ} (g : γ ∈ Γ) (u : p ∈ W) : act2 γ p ∈ W := orbit_eq_saturation.1 ((h.cl W).1 w).2 γ g p u
-theorem orbit_hull_subset_closed (w : Siegel2.F.Closed2 D.X 𝓕 W) (l : V ⊆ W) : relfinrank_bounds_of_orbit_card Γ V ⊆ W := (orbitClosure_mono l).trans ((h.cl W).1 w).2.le
-theorem point2 (u : p ∈ D.X) : Siegel2.F.Subvariety2 D.X 𝓕 (relfinrank_bounds_of_orbit_card Γ {p}) ∧ Siegel2.F.dim D.X 𝓕 (relfinrank_bounds_of_orbit_card Γ {p}) = 0 := by
+theorem orbit_hull_subset_closed (w : Siegel2.F.Closed2 D.X 𝓕 W) (l : V ⊆ W) : orbitSet Γ V ⊆ W := (orbitClosure_mono l).trans ((h.cl W).1 w).2.le
+theorem point2 (u : p ∈ D.X) : Siegel2.F.Subvariety2 D.X 𝓕 (orbitSet Γ {p}) ∧ Siegel2.F.dim D.X 𝓕 (orbitSet Γ {p}) = 0 := by
   have := h.hFiberDim ⊥ p (bot_point_properties u).1
   rwa [(bot_point_properties u).2.1, (bot_point_properties u).2.2] at this
 theorem opt (zp : ZilberPink2) : Siegel2.F.OptFinite2 D.X 𝓕 (IsSpecialSet D.L D.y₀ Γ) := by
@@ -162,17 +162,17 @@ theorem opt (zp : ZilberPink2) : Siegel2.F.OptFinite2 D.X 𝓕 (IsSpecialSet D.L
   exact this
 variable (v : Environment)
 include v
-theorem exists_chart_of_mem (s : IsSpecialSet D.L D.y₀ Γ S) (u : p ∈ S) : ∃ U, D.IsAdmissibleExtension U p ∧ S = relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U p) := by
+theorem exists_chart_of_mem (s : IsSpecialSet D.L D.y₀ Γ S) (u : p ∈ S) : ∃ U, D.IsAdmissibleExtension U p ∧ S = orbitSet Γ (D.subspaceSlice U p) := by
   obtain ⟨U, a, -, rfl⟩ := s
   obtain ⟨γ, g, x, t, rfl⟩ := u
   obtain ⟨U', a', e⟩ := exists_sub_image_domain v.lv (h.g1 g) a
   have b : D.IsAdmissibleExtension U' (act2 γ x) := let k := e.le ⟨x, t, rfl⟩; ⟨k.1, a', k.2⟩
   exact ⟨U', b, by rw [← (admissible_compatible_and_domain_eq b).2, ← e, orbitClosure_image_eq g]; rfl⟩
-theorem exists_local_minimal_denominator (u : p ∈ D.X) : IsLeast {S | IsSpecialSet D.L D.y₀ Γ S ∧ p ∈ S} (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs (D.partner p) p)) :=
+theorem exists_local_minimal_denominator (u : p ∈ D.X) : IsLeast {S | IsSpecialSet D.L D.y₀ Γ S ∧ p ∈ S} (orbitSet Γ (D.subspaceSlice (D.partner p) p)) :=
   ⟨⟨heightLeftTail_of (L.admissible_minimal_subspace u), subset_arithmetic_saturation _ _ (mem_own_lie_domain (L.compatible_of_admissible (L.admissible_minimal_subspace u)))⟩, fun _ s =>
     let ⟨_, a, e⟩ := h.exists_chart_of_mem v s.1 s.2; e ▸ orbitClosure_mono fun _ t => ⟨t.1, L.realSpan_le_realSpan_iff.2 (minimal_le_of_admissible a) t.2⟩⟩
 theorem snd : hasSpecialClosure D.X 𝓕 (IsSpecialSet D.L D.y₀ Γ) := Siegel4.FiniteIndexZilberPink.exists_local_minimal_denominator h.gen
-  ((countable_range fun U => relfinrank_bounds_of_orbit_card Γ (domain2 D.L D.y₀ U)).mono fun _ h => h.imp fun _ e => e.2.2.symm)
+  ((countable_range fun U => orbitSet Γ (domain2 D.L D.y₀ U)).mono fun _ h => h.imp fun _ e => e.2.2.symm)
   (fun _ s => let ⟨_, _, ⟨_, b⟩, e⟩ := id s; let ⟨U, a, e⟩ := h.exists_chart_of_mem v s (e.ge (subset_arithmetic_saturation _ _ b)); e ▸ (h.hFiberDim U _ (L.compatible_of_admissible a)).1)
   fun _ u => ⟨_, h.exists_local_minimal_denominator v u⟩
 theorem sd_le_dim (s : IsSpecialSet D.L D.y₀ Γ S) (u : p ∈ S) : D.sd p ≤ Siegel2.F.dim D.X 𝓕 S := by

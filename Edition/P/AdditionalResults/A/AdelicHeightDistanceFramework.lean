@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 
 variable {N : ℕ}
@@ -32,7 +32,7 @@ structure AdelicMeasure (E : IntermediateField ℚ Qbar) (p₀ D : ℕ) (θ : �
   nonarchimedean2 : ∀ x, IsNonarchimedean (v x)
   int : ∀ x (n : ℕ), 1 ≤ n → n ≤ p₀ → v x n = 1
   law : ∀ x a, τ x a ∈ E → v x a ≤ 1 → v x (τ x a - a) < 1
-  importedHeightGapProof : ∀ x a, (minpoly ℚ a).natDegree ≤ D → v x a < 1 → v x a ≤ Real.exp (-1)
+  valuationGap : ∀ x a, (minpoly ℚ a).natDegree ≤ D → v x a < 1 → v x a ≤ Real.exp (-1)
   exists_uniform_multiplier_of_lifts : ∀ x, ∃ ϖ, v x ϖ = Real.exp (-1)
   one : M 1 = 1
   pos : ∀ f : X → ℝ, (∀ x, 0 ≤ f x) → (∃ C, ∀ x, f x ≤ C) → 0 ≤ M f
@@ -49,13 +49,13 @@ def IsRationalOver (E : IntermediateField ℚ Qbar) (T : ℕ) (ψ : (Fin N → Q
 def denseSpecializations {Ω : Type} [Field Ω] [Algebra Qbar Ω] (ξ η : Fin N → Ω) (k : ℕ) (P : (Fin N → Qbar) → (Fin N → Qbar) → Prop) : Prop :=
   ∀ q : BinaryPolynomial2 N, q.totalDegree ≤ k → aeval (Sum.elim ξ η) q ≠ 0 → ∃ a b, P a b ∧
     defectIdeal Qbar (Sum.elim ξ η) ≤ defectIdeal Qbar (Sum.elim a b) ∧ eval (Sum.elim a b) q ≠ 0
-def Condition (Φ : E291425.HomogeneousSelfMap Qbar N) (H : ℝ) (a : Fin N → Qbar) : Prop := den Φ a ≠ 0 ∧ projLogHeight a ≤ H ∧ projLogHeight (act2 Φ a) ≤ H
-def HeightNondecreasing (Φ : E291425.HomogeneousSelfMap Qbar N) (U : ℝ) (a : Fin N → Qbar) : Prop := den Φ a ≠ 0 ∧ projLogHeight a ≤ projLogHeight (act2 Φ a) + U
-def totalVariationDistance (f : E291425.HomogeneousSelfMap Qbar N) (A : hMulBound6 N) (m : ℕ) (y : Fin N → Qbar) : Qbar := eval y A / den f y ^ m
-def SeparatedByPoints (f : E291425.HomogeneousSelfMap Qbar N) (n₀ : ℕ) {n : ℕ} (A : Fin n → hMulBound6 N) (m : ℕ) : Prop := ∀ v : AbsoluteValue Qbar ℝ,
+def Condition (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (H : ℝ) (a : Fin N → Qbar) : Prop := den Φ a ≠ 0 ∧ projLogHeight a ≤ H ∧ projLogHeight (act2 Φ a) ≤ H
+def HeightNondecreasing (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (U : ℝ) (a : Fin N → Qbar) : Prop := den Φ a ≠ 0 ∧ projLogHeight a ≤ projLogHeight (act2 Φ a) + U
+def totalVariationDistance (f : ArithmeticBackground.HomogeneousSelfMap Qbar N) (A : hMulBound6 N) (m : ℕ) (y : Fin N → Qbar) : Qbar := eval y A / den f y ^ m
+def SeparatedByPoints (f : ArithmeticBackground.HomogeneousSelfMap Qbar N) (n₀ : ℕ) {n : ℕ} (A : Fin n → hMulBound6 N) (m : ℕ) : Prop := ∀ v : AbsoluteValue Qbar ℝ,
   IsNonarchimedean v → (∀ j : ℕ, 1 ≤ j → j ≤ n₀ → v j = 1) → ∀ y y', den f y ≠ 0 → den f y' ≠ 0 → act2 f y = act2 f y' →
     (∀ i, ∃ u, v (totalVariationDistance f (A i) m y - u) < v u ∧ v (totalVariationDistance f (A i) m y' - u) < v u) → y = y'
-def Lift {K : Type} [Field K] {e : ℕ} (σ : K →+* Qbar) (f : HomogeneousSelfMap K N e) (g : E291425.HomogeneousSelfMap Qbar N) : Prop :=
+def Lift {K : Type} [Field K] {e : ℕ} (σ : K →+* Qbar) (f : HomogeneousSelfMap K N e) (g : ArithmeticBackground.HomogeneousSelfMap Qbar N) : Prop :=
   g.d = e ∧ ∀ i, g.F i = map σ (f.F i)
 
 structure CongruencePlaces2 (L : Type) [Field L] [NumberField L] (p₀ : ℕ) where
@@ -88,12 +88,12 @@ def PigeonholeApproximation : Prop := ∀ E p₀ D θ (μ : AdelicMeasure E p₀
     (H ε : ℝ), (∀ j ∈ s, u j ∈ E ∧ u j ≠ 0 ∧ logHeightOne (u j) ≤ H ∧ ∀ i, μ.averageDistance (fun x => c i x * u j) (fun x => c i x * t j) ≤ ε) →
     s.card * ((2 * M + 1) * ε + (2 * H + 4) / (θ * M)) < 1 → ∃ x, ∀ j ∈ s, μ.v x (t j - u j) < μ.v x (u j)
 def ProximityReduction : Prop := ∀ N, ∃ c : ℕ, ∀ E p₀ D θ (μ : AdelicMeasure E p₀ D θ) [FiniteDimensional ℚ E]
-  (Φ Φ' : E291425.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω] (ξ η : Fin N → Ω) (R : ℕ) (H β₀ : ℝ) (cc : μ.X → Qbar) ψ B,
+  (Φ Φ' : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω] (ξ η : Fin N → Ω) (R : ℕ) (H β₀ : ℝ) (cc : μ.X → Qbar) ψ B,
   2 ≤ R → R ^ c ≤ Φ.d → Φ'.d = Φ.d → finrank ℚ E ≤ R → 1 ≤ H → H ≤ θ * R → AlgIndependent ξ → IsRationalOver E R ψ B → aeval η B ≠ 0 →
   denseSpecializations ξ η (Φ.d ^ c) (fun a b => Condition Φ H a ∧ Condition Φ' H b ∧ μ.pairDistance cc ψ a b ≤ β₀) → ∃ q : BinaryPolynomial2 N, q.totalDegree ≤ Φ.d ^ c ∧
     aeval (Sum.elim ξ η) q ≠ 0 ∧ ∀ a b, defectIdeal Qbar (Sum.elim ξ η) ≤ defectIdeal Qbar (Sum.elim a b) → eval (Sum.elim a b) q ≠ 0 →
       Condition Φ H a → Condition Φ' H b → μ.pairDistance cc ψ a b ≤ β₀ + 1 / R
-def HeightTransfer5 : Prop := ∀ N, ∃ c : ℕ, ∀ (S : Set (BinaryPolynomial2 N)) (Φ Φ' : E291425.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
+def HeightTransfer5 : Prop := ∀ N, ∃ c : ℕ, ∀ (S : Set (BinaryPolynomial2 N)) (Φ Φ' : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
   (ξ η : Fin N → Ω) (R : ℕ) (U h₀ : ℝ), 2 ≤ R → R ^ c ≤ Φ.d → Φ'.d = Φ.d → 1 ≤ U → 0 ≤ h₀ → filtrationScore S R → Top S (Sum.elim ξ η) →
   AlgIndependent ξ → (∀ l, IsAlgebraicOverAdjoin3 Qbar ξ (η l)) →
   denseSpecializations ξ η (Φ.d ^ c) (fun a b => HeightNondecreasing Φ U a ∧ HeightNondecreasing Φ' U b ∧ projLogHeight (act2 Φ a) ≤ U ∧ ∀ l, logHeightOne (act2 Φ' b l) ≤ h₀) →
@@ -109,16 +109,16 @@ def AuxiliaryPolynomialBound : Prop := ∀ N, ∃ c : ℕ, ∀ (K : Type) [Field
       SeparatedByPoints g (e ^ c) (fun i => map σ (A i)) m ∧ ∀ (a : Fin N → K) (t : K), t • consOne a ∈ X → ∀ i,
         logHeightOne (totalVariationDistance g (map σ (A i)) m (σ ∘ a)) ≤ e ^ c * U
 
-def relfinrank_bounds_of_orbit_card {Ω : Type} [Field Ω] [Algebra Qbar Ω] (f : ℕ → E291425.HomogeneousSelfMap Qbar N) (j : ℕ) (a : Fin N → Ω) (n : ℕ) : Fin N → Ω :=
+def shiftedOrbit {Ω : Type} [Field Ω] [Algebra Qbar Ω] (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (j : ℕ) (a : Fin N → Ω) (n : ℕ) : Fin N → Ω :=
   Nat.rec a (fun n b => act2 (f (j + n)) b) n
-def withinBounds {Ω : Type} [Field Ω] [Algebra Qbar Ω] (f : ℕ → E291425.HomogeneousSelfMap Qbar N) (j n : ℕ) (a : Fin N → Ω) : Prop :=
-  ∀ i < n, den (f (j + i)) (relfinrank_bounds_of_orbit_card f j a i) ≠ 0
+def withinBounds {Ω : Type} [Field Ω] [Algebra Qbar Ω] (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (j n : ℕ) (a : Fin N → Ω) : Prop :=
+  ∀ i < n, den (f (j + i)) (shiftedOrbit f j a i) ≠ 0
 structure OrbitPairSetup (N L W c₀ p₀ : ℕ) where
   (D : ℕ) (θ U : ℝ)
   E : IntermediateField ℚ Qbar
   μ : AdelicMeasure E p₀ D θ
   fin : FiniteDimensional ℚ E
-  (f f' : ℕ → E291425.HomogeneousSelfMap Qbar N)
+  (f f' : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N)
   Dg : (Fin N → Qbar) → (Fin N → Qbar) → Prop
   (n m : ℕ → ℕ)
   A : ∀ j, Fin (n j) → hMulBound6 N
@@ -129,9 +129,9 @@ structure OrbitPairSetup (N L W c₀ p₀ : ℕ) where
     (den (f' j) a ≠ 0 → W * projLogHeight a ≤ projLogHeight (act2 (f' j) a) + U)
   stageBounds : ∀ j < L, n j ≤ W ^ c₀ ∧ m j ≤ W ^ c₀ ∧ SeparatedByPoints (f' j) (W ^ c₀) (A j) (m j) ∧
     ∀ i, Corresponds E (A j i) ∧ (A j i).totalDegree ≤ W ^ c₀
-  dg : ∀ a b, Dg a b → withinBounds f 0 L a ∧ withinBounds f' 0 L b ∧ ∀ j ≤ L, projLogHeight (relfinrank_bounds_of_orbit_card f 0 a j) ≤ U ∧ projLogHeight (relfinrank_bounds_of_orbit_card f' 0 b j) ≤ U ∧
-    (∀ l, relfinrank_bounds_of_orbit_card f 0 a j l ∈ E ∧ relfinrank_bounds_of_orbit_card f' 0 b j l ∈ E) ∧ (∀ x, μ.τ x ∘ relfinrank_bounds_of_orbit_card f 0 a j = relfinrank_bounds_of_orbit_card f' 0 b j) ∧
-    (j < L → ∀ i, eval (relfinrank_bounds_of_orbit_card f' 0 b j) (A j i) ≠ 0 ∧ logHeightOne (totalVariationDistance (f' j) (A j i) (m j) (relfinrank_bounds_of_orbit_card f' 0 b j)) ≤ U)
+  dg : ∀ a b, Dg a b → withinBounds f 0 L a ∧ withinBounds f' 0 L b ∧ ∀ j ≤ L, projLogHeight (shiftedOrbit f 0 a j) ≤ U ∧ projLogHeight (shiftedOrbit f' 0 b j) ≤ U ∧
+    (∀ l, shiftedOrbit f 0 a j l ∈ E ∧ shiftedOrbit f' 0 b j l ∈ E) ∧ (∀ x, μ.τ x ∘ shiftedOrbit f 0 a j = shiftedOrbit f' 0 b j) ∧
+    (j < L → ∀ i, eval (shiftedOrbit f' 0 b j) (A j i) ≠ 0 ∧ logHeightOne (totalVariationDistance (f' j) (A j i) (m j) (shiftedOrbit f' 0 b j)) ≤ U)
 def LinearRelationExists : Prop := ∀ N c₀, ∃ L k : ℕ, ∀ W, k ≤ W → ∀ w : OrbitPairSetup N L W c₀ (W ^ k), ∃ (q q' : hMulBound6 N) (G : Fin N → hMulBound6 N), q ≠ 0 ∧
   q' ≠ 0 ∧ q.totalDegree ≤ W ^ k ∧ q'.totalDegree ≤ W ^ k ∧ (∀ l, (G l).totalDegree ≤ W ^ k) ∧
     ∀ a b, w.Dg a b → eval a q ≠ 0 → eval b q' ≠ 0 → ∀ l, eval a q * b l = eval a (G l)

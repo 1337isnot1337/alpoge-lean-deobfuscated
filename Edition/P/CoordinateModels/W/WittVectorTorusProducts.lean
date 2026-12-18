@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs products of conjugated torus operators from truncated Witt coordinates and
-establishes graded coefficient expansions for the products and their inverses under a
-common lower filtration.
+Defines wittTorusProduct from n Witt coordinates via conjugatedTorusPair, natural under
+PreservesDim maps. For prime p and constant (L z).down2, produces WittPolyExpansion
+data for the product and its inverse in gradingInvariantSubalgebra L.
 -/
 
 module
@@ -18,11 +18,11 @@ namespace AuxiliaryTheory.CoordinateModels
 open MetricCone AuxiliaryTheory.PrimeCoordinates
 variable {K : Type} [Field K] {M M' : FiniteRankModel.{0} K} {p n : ℕ} (L : ZMod (p ^ n) → GradingRep M) (D : ℕ)
 
-def torusReflectionPair (w : ZMod (p ^ n)) : (Compatibility M)ˣ := (L (w * 2⁻¹)).tor p D (-1) * (L 0).tor p D (-1)
+def torusReflectionPair (w : ZMod (p ^ n)) : (EndomorphismAlgebra M)ˣ := (L (w * 2⁻¹)).tor p D (-1) * (L 0).tor p D (-1)
 open Classical in
-def conjugatedTorusPair (w : ZMod (p ^ n)) (τ : K) : (Compatibility M)ˣ :=
+def conjugatedTorusPair (w : ZMod (p ^ n)) (τ : K) : (EndomorphismAlgebra M)ˣ :=
   if h : τ = 0 then 1 else ((L 0).tor p D (Units.mk0 τ h))⁻¹ * torusReflectionPair L D w * (L 0).tor p D (Units.mk0 τ h)
-def wittTorusProduct (ξ : WittVector p K) : (Compatibility M)ˣ :=
+def wittTorusProduct (ξ : WittVector p K) : (EndomorphismAlgebra M)ˣ :=
   (List.ofFn fun j : Fin n => conjugatedTorusPair L D ((p : ZMod (p ^ n)) ^ (j : ℕ)) (ξ.coeff j ^ p ^ (n - 1 - j))).prod
 
 theorem conjugatedTorusPair_zero (w : ZMod (p ^ n)) : conjugatedTorusPair L D w 0 = 1 := dite_eq_left rfl
@@ -35,7 +35,7 @@ theorem map_conjugatedTorusPair {Φ : M.toSubmoduleModel.Hom M'.toSubmoduleModel
   · exact map_one _
   · simp only [map_mul, map_inv, GradingRep.map_tor _ h]
 
-private def gradingInvariantSubalgebra : Subalgebra K (Compatibility M) where
+private def gradingInvariantSubalgebra : Subalgebra K (EndomorphismAlgebra M) where
   carrier := {x | (∀ φ, (∀ z, (L z).commutesWithCalc φ) → Commute φ x) ∧ ∀ T, (∀ z, (L z).IsCellSplit T) → Stab x T}
   mul_mem' hx hy := ⟨fun φ h => (hx.1 φ h).mul_right (hy.1 φ h), fun T h => (hx.2 T h).mul (hy.2 T h)⟩
   add_mem' hx hy := ⟨fun φ h => (hx.1 φ h).add_right (hy.1 φ h), fun T h => (hx.2 T h).add (hy.2 T h)⟩
@@ -43,11 +43,11 @@ private def gradingInvariantSubalgebra : Subalgebra K (Compatibility M) where
     rw [Algebra.algebraMap_eq_smul_one]
     exact (Stab.one2 T).smul a⟩
 
-private theorem diagonal_mem_invariantSubalgebra (z : ZMod (p ^ n)) (f : ℝ → K) : (L z).subst_computed_inputs f ∈
+private theorem diagonal_mem_invariantSubalgebra (z : ZMod (p ^ n)) (f : ℝ → K) : (L z).evalCalc f ∈
     gradingInvariantSubalgebra L :=
-  ⟨fun _ h => (h z f).symm, fun _ h => GradingRep.stab_diagonal (h z) f⟩
+  ⟨fun _ h => (h z f).symm, fun _ h => GradingRep.stab_calc (h z) f⟩
 
-private theorem mem_of_graded_blocks_mem {G : IntegerGrading M} (hπ : ∀ a, G.π a ∈ gradingInvariantSubalgebra L) (x : Compatibility M)
+private theorem mem_of_graded_blocks_mem {G : IntegerGrading M} (hπ : ∀ a, G.π a ∈ gradingInvariantSubalgebra L) (x : EndomorphismAlgebra M)
     (h : ∀ a b, G.π a * x * G.π b ∈ gradingInvariantSubalgebra L) : x ∈ gradingInvariantSubalgebra L := by
   refine ⟨fun φ hφ => GradedUnipotent.ext_blocks G fun a b => ?_, fun T hT => G.stab_of_stab_blocks fun a b => (h a b).2 T hT⟩
   calc G.π a * (φ * x) * G.π b = φ * (G.π a * x * G.π b) := by
@@ -58,7 +58,7 @@ private theorem mem_of_graded_blocks_mem {G : IntegerGrading M} (hπ : ∀ a, G.
 variable [Fact p.Prime]
 
 private theorem exists_graded_torus_pair_expansions (hL : ∀ z, (L z).down2 = (L 0).down2) : ∃ G : IntegerGrading M,
-    (∀ i, G.π i = (L 0).prob p D i) ∧
+    (∀ i, G.π i = (L 0).floorProjection p D i) ∧
     ∀ (w : ZMod (p ^ n)) (j : Fin n), (∃ c, GradedPowerSeries.HasGradedExpansion G (gradingInvariantSubalgebra L)
         (fun τ => (conjugatedTorusPair L D w (τ j)).1) c) ∧
       ∃ c, GradedPowerSeries.HasGradedExpansion G (gradingInvariantSubalgebra L) (fun τ => (conjugatedTorusPair L D w (τ j))⁻¹.1) c := by
@@ -68,8 +68,8 @@ private theorem exists_graded_torus_pair_expansions (hL : ∀ z, (L z).down2 = (
   obtain ⟨G', -, hGradingSpec, -, hGradingTail⟩ := (L (w * 2⁻¹)).exists_grading_of_opposite hp D
   have hLowerTailEq : ∀ i, G'.lowerTail i = G.lowerTail i := fun i => by rw [lt, hGradingTail, hL]
   have hπ : ∀ a, G.π a ∈ gradingInvariantSubalgebra L := fun a => π a ▸ diagonal_mem_invariantSubalgebra L 0 _
-  have tor : ∀ t : Kˣ, ((L 0).tor p D t).1 = G.subst_computed_inputs fun i => (t : K) ^ i := fun t => (fn _).symm
-  have tensorEval : ∀ (u : (Compatibility M)ˣ) (f : K → (Compatibility M)ˣ), u.1 ∈ gradingInvariantSubalgebra L →
+  have tor : ∀ t : Kˣ, ((L 0).tor p D t).1 = G.diagonal fun i => (t : K) ^ i := fun t => (fn _).symm
+  have exists_conj_expansion : ∀ (u : (EndomorphismAlgebra M)ˣ) (f : K → (EndomorphismAlgebra M)ˣ), u.1 ∈ gradingInvariantSubalgebra L →
       (∀ a b, b < a → G.π a * u.1 * G.π b = 0) →
       (∀ a, G.π a * u.1 * G.π a = G.π a) → f 0 = 1 →
       (∀ t (h : t ≠ 0), f t = ((L 0).tor p D (Units.mk0 t h))⁻¹ * u * (L 0).tor p D (Units.mk0 t h)) →
@@ -84,39 +84,39 @@ private theorem exists_graded_torus_pair_expansions (hL : ∀ z, (L z).down2 = (
       exact GradedPowerSeries.conjugated_block_eq_pow_smul up ht a b
   let s : ℤ → K := fun i => ((-1 : Kˣ) : K) ^ i
   have hSMulSelf : ∀ i, s i * s i = 1 := fun i => by simp [s, ← mul_zpow]
-  have hTorZero : ((L 0).tor p D (-1)).1 = G.subst_computed_inputs s := by simp only [tor, s]
-  have hTorHalf : ((L (w * 2⁻¹)).tor p D (-1)).1 = G'.subst_computed_inputs s := by
+  have hTorZero : ((L 0).tor p D (-1)).1 = G.diagonal s := by simp only [tor, s]
+  have hTorHalf : ((L (w * 2⁻¹)).tor p D (-1)).1 = G'.diagonal s := by
     simp only [GradingRep.tor_val, hGradingSpec, s]
-  have val : (torusReflectionPair L D w).1 = G'.subst_computed_inputs s *
-      G.subst_computed_inputs s := by rw [torusReflectionPair, Units.val_mul, hTorZero, hTorHalf]
-  have val' : (torusReflectionPair L D w)⁻¹.1 = G.subst_computed_inputs s * G'.subst_computed_inputs s := by
+  have val : (torusReflectionPair L D w).1 = G'.diagonal s *
+      G.diagonal s := by rw [torusReflectionPair, Units.val_mul, hTorZero, hTorHalf]
+  have val' : (torusReflectionPair L D w)⁻¹.1 = G.diagonal s * G'.diagonal s := by
     rw [torusReflectionPair, mul_inv_rev, ← map_inv, ← map_inv, inv_neg_one, Units.val_mul, hTorZero, hTorHalf]
-  have mem₀ : G.subst_computed_inputs s ∈ gradingInvariantSubalgebra L := fn s ▸ diagonal_mem_invariantSubalgebra L 0 _
-  have mem₁ : G'.subst_computed_inputs s ∈ gradingInvariantSubalgebra L := hGradingSpec s ▸ diagonal_mem_invariantSubalgebra L _ _
-  have block : ∀ a b, G.π a * (torusReflectionPair L D w).1 * G.π b = s b • (G.π a * G'.subst_computed_inputs s * G.π b) := fun a b => by
-    rw [val, ← mul_assoc, mul_assoc _ (G.subst_computed_inputs s), G.diagonal_mul_proj, mul_smul_comm]
-  have hConj2 : ∀ a b, G.π a * (torusReflectionPair L D w)⁻¹.1 * G.π b = s a • (G.π a * G'.subst_computed_inputs s *
+  have mem₀ : G.diagonal s ∈ gradingInvariantSubalgebra L := fn s ▸ diagonal_mem_invariantSubalgebra L 0 _
+  have mem₁ : G'.diagonal s ∈ gradingInvariantSubalgebra L := hGradingSpec s ▸ diagonal_mem_invariantSubalgebra L _ _
+  have block : ∀ a b, G.π a * (torusReflectionPair L D w).1 * G.π b = s b • (G.π a * G'.diagonal s * G.π b) := fun a b => by
+    rw [val, ← mul_assoc, mul_assoc _ (G.diagonal s), G.diagonal_mul_proj, mul_smul_comm]
+  have hInvBlock : ∀ a b, G.π a * (torusReflectionPair L D w)⁻¹.1 * G.π b = s a • (G.π a * G'.diagonal s *
       G.π b) := fun a b => by
     rw [val', ← mul_assoc, G.proj_mul_diagonal, smul_mul_assoc, smul_mul_assoc]
   constructor
-  · refine tensorEval (torusReflectionPair L D w) (conjugatedTorusPair L D w) (val ▸ mul_mem mem₁ mem₀) (fun a b h =>
+  · refine exists_conj_expansion (torusReflectionPair L D w) (conjugatedTorusPair L D w) (val ▸ mul_mem mem₁ mem₀) (fun a b h =>
       ?_) (fun a => ?_) (conjugatedTorusPair_zero L D w)
       fun t ht => dite_eq_right ht
     · rw [block, GradedPowerSeries.diagonal_block_eq_zero_of_lt hLowerTailEq s h, _root_.smul_zero]
     · rw [block, GradedPowerSeries.diagonal_block_eq_smul_proj hLowerTailEq, smul_smul, hSMulSelf, one_smul]
-  · refine tensorEval (torusReflectionPair L D w)⁻¹ (fun t => (conjugatedTorusPair L D w t)⁻¹) (val' ▸ mul_mem mem₀ mem₁)
+  · refine exists_conj_expansion (torusReflectionPair L D w)⁻¹ (fun t => (conjugatedTorusPair L D w t)⁻¹) (val' ▸ mul_mem mem₀ mem₁)
       (fun a b h => ?_) (fun a => ?_)
       (by rw [conjugatedTorusPair_zero, inv_one]) fun t ht => ?_
-    · rw [hConj2, GradedPowerSeries.diagonal_block_eq_zero_of_lt hLowerTailEq s h, _root_.smul_zero]
-    · rw [hConj2, GradedPowerSeries.diagonal_block_eq_smul_proj hLowerTailEq, smul_smul, hSMulSelf, one_smul]
+    · rw [hInvBlock, GradedPowerSeries.diagonal_block_eq_zero_of_lt hLowerTailEq s h, _root_.smul_zero]
+    · rw [hInvBlock, GradedPowerSeries.diagonal_block_eq_smul_proj hLowerTailEq, smul_smul, hSMulSelf, one_smul]
     · rw [conjugatedTorusPair, dite_eq_right ht, mul_inv_rev, mul_inv_rev, inv_inv, mul_assoc]
 
 omit [Fact p.Prime] in
-private theorem weightedCoeffBound_of_expansion {N : GradingRep M} {G : IntegerGrading M} (π : ∀ i, G.π i =
-    N.prob p D i) {A : Subalgebra K (Compatibility M)}
-    {F : (Fin n → K) → Compatibility M} {c : MvPowerSeries (Fin n) (Compatibility M)} (h : GradedPowerSeries.HasGradedExpansion G A F c)
-    {f : WittVector p K → Compatibility M} (hf : ∀ ξ, f ξ = F fun j => ξ.coeff j ^ p ^ (n - 1 - j)) :
-    weightedCoeffBound N D f fun I => MvPowerSeries.coeff I c where
+private theorem wittPolyExpansion_of_expansion {N : GradingRep M} {G : IntegerGrading M} (π : ∀ i, G.π i =
+    N.floorProjection p D i) {A : Subalgebra K (EndomorphismAlgebra M)}
+    {F : (Fin n → K) → EndomorphismAlgebra M} {c : MvPowerSeries (Fin n) (EndomorphismAlgebra M)} (h : GradedPowerSeries.HasGradedExpansion G A F c)
+    {f : WittVector p K → EndomorphismAlgebra M} (hf : ∀ ξ, f ξ = F fun j => ξ.coeff j ^ p ^ (n - 1 - j)) :
+    WittPolyExpansion N D f fun I => MvPowerSeries.coeff I c where
   zero := h.zero
   deg I a := by simpa only [π] using h.deg I a
   up ξ a b hab := by simpa only [π, hf] using h.up _ a b hab
@@ -128,30 +128,30 @@ theorem wittTorusProduct_zero : wittTorusProduct L D 0 = 1 := by
   obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hu
   rw [WittVector.zero_coeff, zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero), conjugatedTorusPair_zero]
 set_option linter.unusedSectionVars false in
-theorem wittTorusProduct_eq_of_coeff_eq {ξ compositeMap : WittVector p K} (h : ∀ j < n, ξ.coeff j =
-    compositeMap.coeff j) : wittTorusProduct L D ξ = wittTorusProduct L D compositeMap :=
+theorem wittTorusProduct_eq_of_coeff_eq {ξ eta : WittVector p K} (h : ∀ j < n, ξ.coeff j =
+    eta.coeff j) : wittTorusProduct L D ξ = wittTorusProduct L D eta :=
   congrArg (fun f => (List.ofFn f).prod) (funext fun j => by rw [h j j.2])
 set_option linter.unusedSectionVars false in
 theorem map_wittTorusProduct {Φ : M.toSubmoduleModel.Hom M'.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ) (ξ : WittVector p K) :
     Units.map (liftEndo Φ).toMonoidHom (wittTorusProduct L D ξ) = wittTorusProduct (fun z => (L z).map h) D ξ := by
   rw [wittTorusProduct, wittTorusProduct, map_list_prod, List.map_ofFn]
   exact congrArg (fun f => (List.ofFn f).prod) (funext fun j => map_conjugatedTorusPair L D h _ _)
-theorem exists_wittTorusProduct_expansions (hL : ∀ z, (L z).down2 = (L 0).down2) : ∃ co compat10 : (Fin n →₀ ℕ) → Compatibility M,
-    weightedCoeffBound (L 0) D (fun ξ => (wittTorusProduct L D ξ).1) co ∧ weightedCoeffBound (L 0) D (fun ξ =>
-        (wittTorusProduct L D ξ)⁻¹.1) compat10 ∧
+theorem exists_wittTorusProduct_expansions (hL : ∀ z, (L z).down2 = (L 0).down2) : ∃ co invCo : (Fin n →₀ ℕ) → EndomorphismAlgebra M,
+    WittPolyExpansion (L 0) D (fun ξ => (wittTorusProduct L D ξ).1) co ∧ WittPolyExpansion (L 0) D (fun ξ =>
+        (wittTorusProduct L D ξ)⁻¹.1) invCo ∧
     (∀ φ, (∀ z, (L z).commutesWithCalc φ) → (∀ ξ, Commute φ (wittTorusProduct L D ξ).1) ∧ ∀ I, Commute φ (co I) ∧
-        Commute φ (compat10 I)) ∧
+        Commute φ (invCo I)) ∧
     ∀ T, (∀ z, (L z).IsCellSplit T) →
-      (∀ ξ, Stab (wittTorusProduct L D ξ).1 T ∧ Stab (wittTorusProduct L D ξ)⁻¹.1 T) ∧ ∀ I, Stab (co I) T ∧ Stab (compat10 I) T := by
-  obtain ⟨G, π, tensorEval⟩ := exists_graded_torus_pair_expansions L D hL
+      (∀ ξ, Stab (wittTorusProduct L D ξ).1 T ∧ Stab (wittTorusProduct L D ξ)⁻¹.1 T) ∧ ∀ I, Stab (co I) T ∧ Stab (invCo I) T := by
+  obtain ⟨G, π, hPairExp⟩ := exists_graded_torus_pair_expansions L D hL
   let l := List.ofFn fun (j : Fin n) (τ : Fin n → K) => (conjugatedTorusPair L D ((p : ZMod (p ^ n)) ^ (j : ℕ)) (τ j)).1
   let l' := List.ofFn fun (j : Fin n) (τ : Fin n → K) => (conjugatedTorusPair L D ((p : ZMod (p ^ n)) ^ (j : ℕ)) (τ j))⁻¹.1
   obtain ⟨c, hc⟩ := GradedPowerSeries.exists_expansion_list_prod (G := G) (A := gradingInvariantSubalgebra L) l fun f hf => by
     obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hf
-    exact (tensorEval _ j).1
+    exact (hPairExp _ j).1
   obtain ⟨c', hc'⟩ := GradedPowerSeries.exists_expansion_list_prod (G := G) (A := gradingInvariantSubalgebra L) l'.reverse fun f hf => by
     obtain ⟨j, rfl⟩ := List.mem_ofFn.1 (List.mem_reverse.1 hf)
-    exact (tensorEval _ j).2
+    exact (hPairExp _ j).2
   have val : ∀ ξ, (wittTorusProduct L D ξ).1 = l.prod fun j => ξ.coeff j ^ p ^ (n - 1 - j) := fun ξ => by
     rw [wittTorusProduct, ← Units.coeHom_apply, map_list_prod, Pi.list_prod_apply, List.map_ofFn, List.map_ofFn]
     rfl
@@ -159,7 +159,7 @@ theorem exists_wittTorusProduct_expansions (hL : ∀ z, (L z).down2 = (L 0).down
     rw [wittTorusProduct, List.prod_inv_reverse, ← Units.coeHom_apply, map_list_prod, Pi.list_prod_apply, List.map_reverse,
       List.map_reverse, List.map_ofFn, List.map_ofFn, List.map_ofFn]
     rfl
-  refine ⟨_, _, weightedCoeffBound_of_expansion D π hc val, weightedCoeffBound_of_expansion D π hc' val',
+  refine ⟨_, _, wittPolyExpansion_of_expansion D π hc val, wittPolyExpansion_of_expansion D π hc' val',
       fun φ hφ => ⟨fun ξ => ?_, fun I => ?_⟩,
     fun T hT => ⟨fun ξ => ?_, fun I => ?_⟩⟩
   · exact val ξ ▸ (hc.mem _).1 φ hφ

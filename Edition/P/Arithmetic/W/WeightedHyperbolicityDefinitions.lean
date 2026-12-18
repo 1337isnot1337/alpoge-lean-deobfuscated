@@ -47,7 +47,7 @@ def HasBigBoundedForms (E : IntermediateField L K) : Prop := Nonempty (ImportedM
 variable (L K) in
 def NoBigFormSubfields : Prop := ∀ E : IntermediateField L K, IsRelAlgClosed E → ¬ HasBigBoundedForms E
 
-def span_bounded_elements_eq_top (R : Set K) {ι : Type} [Fintype ι] (z : ι → K) : Set K :=
+def spanOver (R : Set K) {ι : Type} [Fintype ι] (z : ι → K) : Set K :=
   {w | ∃ c : ι → K, (∀ i, c i ∈ R) ∧ w = ∑ i, c i * z i}
 
 def localMaximalIdeal (X : ImportedModel L K) (b : Fin (X.M + 1)) (q : PrimeSpectrum (X.chart2 b)) : Set K :=
@@ -77,9 +77,9 @@ def chartEquation2 (b : Fin (X.M + 1)) (j : Fin Δ.count) (l : Fin Δ.size) : K 
 
 structure IsNormalCrossingsChart (b : Fin (X.M + 1)) (q : PrimeSpectrum (X.chart2 b)) {n : ℕ} (z : Fin n → K)
     (ι : Fin Δ.count → Option (Fin n)) : Prop where
-  parameters : span_bounded_elements_eq_top (X.localRing2 b q) z = localMaximalIdeal X b q
+  parameters : spanOver (X.localRing2 b q) z = localMaximalIdeal X b q
   distinct : ∀ j j' i, ι j = some i → ι j' = some i → j = j'
-  ideal : ∀ j, span_bounded_elements_eq_top (X.localRing2 b q) (chartEquation2 Δ b j) = span_bounded_elements_eq_top (X.localRing2 b q) ![(ι j).elim 1 z]
+  ideal : ∀ j, spanOver (X.localRing2 b q) (chartEquation2 Δ b j) = spanOver (X.localRing2 b q) ![(ι j).elim 1 z]
 
 def IsAdmissibleSystem (n : ℕ) : Prop := HasTrdeg2 L K n ∧ IsSmoothModel X ∧ (∀ j, Δ.weight j ≤ Δ.level) ∧
   ∀ b (q : PrimeSpectrum (X.chart2 b)), q.asIdeal.IsMaximal → ∃ (z : Fin n → K) (ι : _), IsNormalCrossingsChart Δ b q z ι

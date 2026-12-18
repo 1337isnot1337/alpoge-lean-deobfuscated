@@ -14,16 +14,16 @@ import P.Siegel.C.CommutantAndKernelBounds
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 Siegel2.hErrorNonneg2.T IntermediateField
+namespace PureShimura2.SubdataAndModularForms.T
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds Siegel2.ThetaAndLieBounds.T IntermediateField
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 variable {g m N : ℕ} {τ τ' : CoordinateFamily g} {V : Fin m → MatrixFamily g ℤ}
-theorem entry_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound12) {c : ℝ} (hc : 0 < c) (scaleMatReal : g ≤ sizeBound12) (hCInvLe : c⁻¹ ≤ sizeBound12) : ∃ C ≤ PureShimuraBounds2.A 3 sizeBound12, ∀ (τ : CoordinateFamily g) (A : MatrixFamily g ℤ) (N : ℕ), IsReduced3 c τ → intToRat A ∈ rationalCentralizer τ → symplecticTrace A ≤ N →
+theorem entry_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound12) {c : ℝ} (hc : 0 < c) (scaleMatReal : g ≤ sizeBound12) (hCInvLe : c⁻¹ ≤ sizeBound12) : ∃ C ≤ PureShimuraBounds2.A 3 sizeBound12, ∀ (τ : CoordinateFamily g) (A : MatrixFamily g ℤ) (N : ℕ), IsReduced3 c τ → intToRat A ∈ rationalCentralizer τ → symplecticTrace A ≤ N →
     ∀ i j, |(A i j : ℝ)| ≤ (C * (N + 1) : ℕ) := by
   obtain ⟨c', β, hc', hBetaSpec⟩ := explicit_reduced_metric_bounds g c hc sizeBound12 exists_model_with_given_periods scaleMatReal hCInvLe
-  obtain ⟨C, β', hCSpec⟩ := explicit_integer_entry_trace_bound (SymplecticIndex g) c' hc' _ (GrowthBounds.ContainsSpecialLinear2.E exists_model_with_given_periods 2) (GrowthBounds.up (GrowthBounds.hMeetEstimate exists_model_with_given_periods scaleMatReal)) β
+  obtain ⟨C, β', hCSpec⟩ := explicit_integer_entry_trace_bound (SymplecticIndex g) c' hc' _ (GrowthBounds.ScaleAtLeast65536.E exists_model_with_given_periods 2) (GrowthBounds.up (GrowthBounds.hMeetEstimate exists_model_with_given_periods scaleMatReal)) β
   refine ⟨⌈C⌉₊, PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods ((Nat.ceil_le.2 β').trans_eq (GrowthBounds.E_comp 5 2 sizeBound12)), fun τ A N r a1 a2 i j => ?_⟩
   obtain ⟨-, hFirstEq, hSecondEq, -⟩ := (complex_structure_properties g).1 τ r.1
   replace hFirstEq : _ = _ := hFirstEq
@@ -57,11 +57,11 @@ theorem entry_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_period
       ← mul_assoc (J (Fin g) ℤ) (J _ _), one_mul, mul_one]
   · push_cast
     exact mul_le_mul_of_nonneg_right (Nat.le_ceil C) (by positivity)
-theorem kernel_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound12) (base : Siegel2.ThetaBaseExistence) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c) (scaleMatReal : g ≤ sizeBound12) (hCInvLe : c⁻¹ ≤ sizeBound12) : ∃ κ ≤ PureShimuraBounds2.A 12 sizeBound12, ∀ (τ : CoordinateFamily g) m (V : Fin m → MatrixFamily g ℤ) (N : ℕ), IsReduced3 c τ →
+theorem kernel_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound12) (base : Siegel2.ThetaBaseExistence) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c) (scaleMatReal : g ≤ sizeBound12) (hCInvLe : c⁻¹ ≤ sizeBound12) : ∃ κ ≤ PureShimuraBounds2.A 12 sizeBound12, ∀ (τ : CoordinateFamily g) m (V : Fin m → MatrixFamily g ℤ) (N : ℕ), IsReduced3 c τ →
     (∀ k, intToRat (V k) ∈ rationalCentralizer τ ∧ symplecticTrace (V k) ≤ N) → (∀ k l, V k * V l = V l * V k) →
     hcLe2 τ ∈ Submodule.span ℝ (Set.range fun k => intMatrixToReal2 (V k)) → ∃ N', KernelTestBounds τ N' ∧ (N' : ℝ) ≤ (N + 2) ^ κ := by
   obtain ⟨C, hKappaLe16, en⟩ := entry_bound_explicit exists_model_with_given_periods hc scaleMatReal hCInvLe
-  obtain ⟨b, hBoundLe7, Z⟩ := ThetaMatrixArithmetic.Z.effective_matrix_subspace_bounds ThetaMatrixArithmetic.trace_duality_and_real_span (SymplecticIndex g) _ (GrowthBounds.ContainsSpecialLinear2.E exists_model_with_given_periods 1) (GrowthBounds.hMeetEstimate exists_model_with_given_periods scaleMatReal)
+  obtain ⟨b, hBoundLe7, Z⟩ := ThetaMatrixArithmetic.Z.effective_matrix_subspace_bounds ThetaMatrixArithmetic.trace_duality_and_real_span (SymplecticIndex g) _ (GrowthBounds.ScaleAtLeast65536.E exists_model_with_given_periods 1) (GrowthBounds.hMeetEstimate exists_model_with_given_periods scaleMatReal)
   replace hBoundLe7 := PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods (hBoundLe7.trans_eq (GrowthBounds.E_comp 2 1 sizeBound12))
   obtain ⟨κ, hCardBound19, H⟩ := hGLe4 g c hc sizeBound12 exists_model_with_given_periods scaleMatReal hCInvLe
   replace hCardBound19 := PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods hCardBound19
@@ -90,7 +90,7 @@ theorem kernel_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_perio
   exact ⟨N', ⟨_, ⟨ad, fun A hA B hB => (a3 A hA.1 B hB.1).symm ▸ zero_mem _⟩, hScaled⟩,
     hTag.trans (T.up scaled_C_zero_add_beta_le_C_zero_aux (by positivity) (T.up scaled_C_zero_add_beta_le_C_zero_aux (by positivity) le_rfl b) κ)⟩
 theorem explicit_descent_assembly (base : Siegel2.ThetaBaseExistence) (g1 : NormalizedThetaGaloisExistence) (hGLe4 : LieSizeExponentBound) : PureShimuraBounds2.Ackermann2.thetaFieldBoundFromCommutingSpan := fun g M c₁ hRelation3 ht => by
-  have exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 c₁ := hRelation3.hundred_le_lam
+  have exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 c₁ := hRelation3.hundred_le_lam
   have hM := hRelation3.scaled_adjoint_product_nonneg
   have scaleMatReal := hRelation3.le_bound
   have hc : (0 : ℝ) < 1 / Siegel2.N.reduce2 g := one_div_pos.2 (by exact_mod_cast Siegel2.N.siegelConstant_pos g)
@@ -184,10 +184,10 @@ theorem hTagSpec (hq : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M �
   have h := ht g M _ lv ⟨hRelation3.mono (GrowthBounds.le_E 30 _), e1, (eqn g M _ hRelation3 lv).mono (GrowthBounds.up le_rfl)⟩
   rw [GrowthBounds.E_comp, GrowthBounds.E_comp] at h
   exact ⟨hRelation3.mono (GrowthBounds.up le_rfl), h⟩
-end PureShimura2.hPowDiv2.T
-namespace PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.T
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix Complex
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli bound_of_combined_polynomial_families)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel)
 open W (realSquareMatrix reindexRat IsTrivialOn norm2 isIrreducibleDatum)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open EntrywiseAnalyticAt.Y (grw transportCuspData chosenPoint_eq rational_action_mul indicatorWeight)
@@ -195,8 +195,8 @@ open EntrywiseAnalyticAt.P (integral_automorph_props)
 open R (rhoLinear rho_linear_apply)
 open H (idealUnit combinedVector G slashAction2 nilpotentExp blockMinGram_pos hTrivial)
 open N (movesTo)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
-open scoped N.hBound6
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open scoped N.NilpotentOrbitDegeneration
 theorem explicit_reduction_assembly (red : AdaptedPolynomialBasis) (sg : UniformGenusBound) (up : CongruenceLiftOfLevel) : PureShimuraBounds2.Ackermann2.coefficientNormByThetaPower := fun g M 𝒯 L₀ D r τ B q p b 𝒥 s h hH Γ Y k f L hf => by
   have M0 := L₀.1
   obtain ⟨Γ₁, Y₁, L₁, u⟩ := exists_congruence_subgroup_lift up s h one_pos
@@ -214,23 +214,23 @@ theorem explicit_reduction_assembly (red : AdaptedPolynomialBasis) (sg : Uniform
   obtain ⟨δ, d1, d2, d3⟩ := hR γ g1
   obtain ⟨ε', -, hEpsPrime⟩ := u _ d3.2
   have k1_2 := (s2 (transportCuspData idealUnit (isAut_unipotent_real d2) a) (act2 δ (act2 γ y)) ⟨t, t0, act2 δ x, Set.mem_image_of_mem _ a2, (EntrywiseAnalyticAt.Y.transport_shift_eq idealUnit (isAut_unipotent_real d2) a _).symm.subst
-    (motive := fun Z => D.shift_invariant_of_le Z _ _) (EntrywiseAnalyticAt.Y.shift_transport_automorph idealUnit (isAut_unipotent_real d2) a _ (a.hCompact2.2 a2) a3).2⟩).trans
+    (motive := fun Z => D.IsAdjointDomainShift Z _ _) (EntrywiseAnalyticAt.Y.shift_transport_automorph idealUnit (isAut_unipotent_real d2) a _ (a.hCompact2.2 a2) a3).2⟩).trans
     ((hC ⟨(⟨δ, d2⟩, a), ⟨d1, Set.mem_biUnion g2 a1⟩, rfl⟩).trans (le_abs_self _))
   have k2 := (hEpsSpec _ (siegel_mem_action ε' (periodPoint_mem_siegel h m))).1 _ (s1 (transportCuspData idealUnit (isAut_unipotent_real d2) a))
-  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, hDivMulLe.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at k1_2
+  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, ModularFunctionBounds.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at k1_2
   rw [invariant_under_symplectic L₀ _ (periodPoint_mem_siegel h m)] at k2
   generalize periodDeterminant (Siegel2.act2 ε'.1 (τ y)) (S (transportCuspData idealUnit (isAut_unipotent_real d2) a)) = w at k1_2 k2
   haveI : Nonempty (Siegel2.LayeredIndex g M) := ⟨fun _ => ⟨0, M0⟩⟩
   have hAtM := blockMinGram_pos m
   have n0 := (periodPoint_mem_siegel h m).2.det_pos
   refine (abs_le_of_sq_le_sq' ?_ (by positivity)).2.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-    (norm_mul_pow_le (bound_of_combined_polynomial_families M (τ y)) (𝒥 y) (2 * b)) k) (Real.sqrt_nonneg _))
+    (norm_mul_pow_le (thetaConstantAtLevel M (τ y)) (𝒥 y) (2 * b)) k) (Real.sqrt_nonneg _))
   rw [mul_pow, Real.sq_sqrt (by positivity), div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
   refine le_of_mul_le_mul_right ?_ (pow_pos hAtM (p * k))
   calc _ = ‖f y‖ ^ 2 * blockMinGram D y ^ (p * k) * ε ^ (b * k) * C₀ ^ k := by ring
     _ ≤ ‖f y‖ ^ 2 * blockMinGram D y ^ (p * k) * (nu2 M (τ y) * w) ^ (b * k) * C₀ ^ k := by gcongr
     _ = ‖f y‖ ^ 2 * blockMinGram D y ^ (p * k) * w ^ (b * k) * (nu2 M (τ y) ^ (b * k) * C₀ ^ k) := by ring
     _ ≤ |C'| * (nu2 M (τ y) ^ (b * k) * C₀ ^ k) := mul_le_mul_of_nonneg_right k1_2 (by rw [nu2]; positivity)
-    _ = |C'| * ‖bound_of_combined_polynomial_families M (τ y)‖ ^ (4 * b * k) * (C₀ * ((τ y).map im).det ^ b) ^ k := by rw [nu2]; ring
+    _ = |C'| * ‖thetaConstantAtLevel M (τ y)‖ ^ (4 * b * k) * (C₀ * ((τ y).map im).det ^ b) ^ k := by rw [nu2]; ring
     _ = _ := by rw [← e y (mem_trivialOn_one m)]; ring
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

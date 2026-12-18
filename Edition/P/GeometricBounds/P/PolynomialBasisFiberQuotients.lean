@@ -82,11 +82,11 @@ theorem IsPolyBasis.fiber_quotient_rank_eq (hb : IsPolyBasis φ b) (β : ℂ) :
     (quotient_span_of_poly_span (fun y => (hb y).exists) (Ideal.mem_span_singleton_self _))), Fintype.card_fin]
 
 theorem IsPolyBasis.exists_periodPoint_ker_eq (hb : IsPolyBasis φ b) (β : ℂ) (P : Ideal A) (hP : P.IsPrime)
-    (h : φ - algebraMap ℂ A β ∈ P) : ∃ x ∈ periodPoints2 φ β, RingHom.ker x = P := by
+    (h : φ - algebraMap ℂ A β ∈ P) : ∃ x ∈ algHomFiber φ β, RingHom.ker x = P := by
   have : Module.Finite ℂ (A ⧸ P) := ⟨Submodule.fg_def.2 ⟨_, finite_range _,
     top_le_iff.1 (quotient_span_of_poly_span (fun y => (hb y).exists) h)⟩⟩
   obtain ⟨x, rfl⟩ := exists_complex_point_ker_eq_prime2 P
   refine ⟨x, ?_, rfl⟩
-  simpa [periodPoints2, sub_eq_zero] using h
+  simpa [algHomFiber, sub_eq_zero] using h
 
 end ArithmeticCore.MilnorWood2.LaurentBasics

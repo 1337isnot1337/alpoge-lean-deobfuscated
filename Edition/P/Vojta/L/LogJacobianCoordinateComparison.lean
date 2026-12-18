@@ -1,6 +1,8 @@
 /- Reading edition
 Combines the polynomial chain rule, nonvanishing of coordinates and a lifted growth bound
 in a conditional comparison involving logarithmic Jacobians.
+Warning: `hIdLe7` carries two meanings here, the bound `id ≤ G` and the exchange
+relation for the logarithmic derivatives.
 -/
 
 module
@@ -74,7 +76,7 @@ theorem log_jacobian_comparison_of_chain_rule : LogJacobianComparisonStatement :
   have hcard := hS.card_le
   have hc : E.StructuralData (g + 1) c :=
     ⟨by change card τ ≤ g + 1; omega, by omega, fun j => alg_of_size_mono2 (Nat.le_succ g) (hS.size.1 j)⟩
-  have hGradedZ : E.StructuralData (g + 1) z := by
+  have hZStructural : E.StructuralData (g + 1) z := by
     refine ⟨by change card τ ≤ g + 1; omega, by simp; omega, fun o => ?_⟩
     cases o with
     | none => exact alg_of_size_mono2 (Nat.le_succ g) (hIndexEq i₀).2
@@ -88,7 +90,7 @@ theorem log_jacobian_comparison_of_chain_rule : LogJacobianComparisonStatement :
     norm_cast at h1
     omega
   rw [hS.base] at hNotIndep
-  obtain ⟨P, hPb, hP0, j, hj⟩ := hL.2.2.2.1 E (g + 1) γ (Option (Fin X.s)) c z hc hGradedZ hNotIndep
+  obtain ⟨P, hPb, hP0, j, hj⟩ := hL.2.2.2.1 E (g + 1) γ (Option (Fin X.s)) c z hc hZStructural hNotIndep
   have hEvalEq : ∀ Q, evaluationHom2 c z Q = aeval (Sum.elim c z) Q := fun Q => by
     simp [evaluationHom2, aeval_eq_eval₂Hom, algebraMap_int_eq]
   have hc0 : ∀ a k, X.D a (c k) = 0 := fun a k =>

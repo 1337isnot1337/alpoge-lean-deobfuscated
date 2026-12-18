@@ -44,12 +44,12 @@ theorem val_sub_one_lt_of_pow_eight {y : F} (h2 : v 2 < 1) (hy : v y ≤ 1) (hMu
   exact this
 
 theorem ratios_close_of_eighth_powers {a : Fin 4 → F} (h2 : v 2 < 1) (hNonzero : ∀ i, a i ≠ 0)
-    (e : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hAllValEq2 : ∀ i, v (a i) = n746359 v a)
-    (hbe : v (a 0 ^ 8 - a 1 ^ 8) < n746359 v a ^ 8) :
+    (e : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hAllValEq2 : ∀ i, v (a i) = supCoordValuation v a)
+    (hbe : v (a 0 ^ 8 - a 1 ^ 8) < supCoordValuation v a ^ 8) :
     v (a 2 / a 3 - 1) < 1 ∧ v (a 0 / a 3 - a 1 / a 3) < 1 := by
   have h3 : v (a 3) ≠ 0 := (Valuation.ne_zero_iff v).2 (hNonzero 3)
   have h1 : v (a 1) ≠ 0 := (Valuation.ne_zero_iff v).2 (hNonzero 1)
-  have hn : n746359 v a ≠ 0 := hAllValEq2 3 ▸ h3
+  have hn : supCoordValuation v a ≠ 0 := hAllValEq2 3 ▸ h3
   have e2 : a 2 ^ 8 - a 3 ^ 8 = a 0 ^ 8 - a 1 ^ 8 := by linear_combination -e
   constructor
   · apply val_sub_one_lt_of_pow_eight v h2

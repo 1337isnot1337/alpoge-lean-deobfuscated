@@ -12,23 +12,23 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
-theorem MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le (l : MixedShimura2.auxiliaryForms) {g r R : ℕ} (hB : GrowthBounds.ContainsSpecialLinear2 R) (hg : g ≤ R) (hr : r ≤ R) {𝔭 : Siegel2.Lie (g + r)} (h : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A)
+theorem MixedShimura2.ParabolicLieAlgebraBounds.lie_algebra_size_at_most_of_tower_le (l : MixedShimura2.auxiliaryForms) {g r R : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 R) (hg : g ≤ R) (hr : r ≤ R) {𝔭 : Siegel2.Lie (g + r)} (h : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A)
     {N : ℕ} (n : GrowthBounds.E 9 R ≤ N) : MixedShimura2.SizeAtMost2 𝔭 N := by
   obtain ⟨f, pf, hf⟩ := inter_parabolic_bounded l.hML2 _ (dimension_bounds_of_tower hB hg hr le_rfl) (𝔭 := 𝔭.toSubmodule) h
   have := hf ⊤ 0 ⟨∅, fun _ h => h.elim, fun x => ⟨fun _ _ h => h.elim, fun _ => trivial⟩⟩
   rw [top_inf_eq] at this
-  exact size_at_most_of_integral_span (generator_bound_mono this (le_trans (GrowthBounds.up (GrowthBounds.exists_power_series_correction hB (pf.val GrowthBounds.Le.discriminant_estimates_le_bound).mono)) n))
+  exact size_at_most_of_integral_span (generator_bound_mono this (le_trans (GrowthBounds.up (GrowthBounds.le_E_succ_of_Le hB (pf.val GrowthBounds.Le.discriminant_estimates_le_bound).mono)) n))
 namespace ShimuraComponentBounds.BoundedDatumAssembly
 open PureShimura2 MixedShimura3 MixedShimura3.ThetaConjugacy MixedShimura3.MixedDatum Matrix
-open Siegel2 (Orthogonal2)
-open PureShimuraBounds2 (ContainsSpecialLinear2 GroundRelation coeffBound2 isBoundedDatum hxPolar)
+open Siegel2 (NonzeroScalarProportional)
+open PureShimuraBounds2 (ScaleAtLeast65536 MonotoneWithAckermannLowerBound coeffBound2 isBoundedDatum hxPolar)
 variable {F : ℕ → ℕ} {S : Scheme2}
 theorem isBoundedDatum_mono4 {D : Datum2} {R R' : ℕ} (h : isBoundedDatum D R) (l : R ≤ R') : isBoundedDatum D R' :=
   ⟨h.1.trans l, ⟨h.2.1.1.trans l, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 l)⟩, fun j => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (h.2.2 j) l⟩
 theorem orthogonal_arithmeticAction (x : LieAndAnalyticInputs) {D : Datum2} (C : D.ThetaFamilyData) {M : ℕ} (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) {y} (u : y ∈ D.X) {γ} (h : γ ∈ D.level2 M) :
-    Orthogonal2 (C.θ M y) (C.θ M (act2 γ y)) :=
+    NonzeroScalarProportional (C.θ M y) (C.θ M (act2 γ y)) :=
   ((C.base M m0 base_ad_cube_mul_vec).1.sep y u _ ((((x.lv D M).1 γ).1 h).1.2.le ⟨y, u, rfl⟩)).2 ⟨γ, h, rfl⟩
-theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (hRelation3 : MixedShimura2.growthFunctionExists 8) (fa : ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) (inducedMap : GroundRelation F)
+theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (hRelation3 : MixedShimura2.growthFunctionExists 8) (fa : ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) (inducedMap : MonotoneWithAckermannLowerBound F)
     (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (pd : boundedProductDatum F) (ht : WeaklySpecialComplexity F S) : BoundedLocalDataPrimes F^[42] S := by
   rintro g M lv ⟨r, 𝔲, 𝒟, B⟩ f R ⟨hAffineType, hDBound, hWidthBound, hComm, hRhoSpec⟩
   obtain ⟨b, hg, hr, hM⟩ := ZilberPink3.layeredSizeAtMost.hundred_le_lam lv hAffineType.1
@@ -47,7 +47,7 @@ theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndA
   obtain ⟨o, m⟩ : ∃ o, o ∈ B.X r := ⟨(_, B.D.y₀), ((a.l.hSymmetricInput g r).2.1 τ hτ 0 0 isSymm_zero).1, mem_connectedComponentIn B.D.mem⟩
   have i0 : ∀ p : B.P r, (B.up h').flipFirstBlock (p.1, B.flipFirstBlock p) ∈ project2 U := fun p => (hDiffZero _ _ _).2 rfl
   have hFlipMem : ∀ p ∈ B.X r, (B.up h').flipFirstBlock (p.1, B.flipFirstBlock p) ∈ E'.X := fun p u => paired_point_mem_domain (B := B.up h') (p := (p.1, B.flipFirstBlock p)) ⟨u.1, paired_point_mem_domain u⟩
-  have W : ∀ z, z ∈ scheme_bound_of_auxiliary_inputs (B := B.up h') (𝔭, U) (o.1, B.flipFirstBlock o) ↔ ∃ p ∈ B.X r, z = (p.1, B.flipFirstBlock p) := by
+  have W : ∀ z, z ∈ pairedLocus (B := B.up h') (𝔭, U) (o.1, B.flipFirstBlock o) ↔ ∃ p ∈ B.X r, z = (p.1, B.flipFirstBlock p) := by
     refine fun ⟨T, z⟩ => ⟨fun ⟨hAdjointPair, hKAddTwo, hLower⟩ => ?_, ?_⟩
     · obtain ⟨c, d, rfl⟩ := LinearGroup.SubmoduleModel.exists_paired_vector (e := B.e) z
       obtain rfl : B.π (MixedShimura2.tau2 T) = c := (hDiffZero _ _ d).1 ((Submodule.sub_mem_iff_left _ (i0 o)).1 hLower)
@@ -56,8 +56,8 @@ theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndA
       rw [k]
       exact ⟨(hp' _ m.1).2.1.ge u.1, hFlipMem p u, sub_mem (i0 p) (i0 o)⟩
   have H := ht g M lv ⟨r, 𝔲, 𝒟, B.up h'⟩ f' (F R) ⟨⟨⟨hAffineType.1.1.trans l1, hAffineType.1.2.trans l1⟩, hAffineType.2.1.trans l1, fun i => (hAffineType.2.2.1 i).trans l1,
-    MixedShimura2.hCoordBounds.generator_bound_mono hAffineType.2.2.2 l1⟩, isBoundedDatum_mono4 hComm l1, isBoundedDatum_mono4 hWidthBound l1, hChartData, fun i j k => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (hRhoSpec i j k) l1⟩ (𝔭, U) (o.1, B.flipFirstBlock o)
-    ⟨(hp' _ m.1).1, hFlipMem o m, u1, i0 o⟩ ⟨MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le a.l b hg hr hp (iterate_bound_step inducedMap (m := 0) b le_rfl), 2, le_trans (by decide) (b.trans l1), hLeMul⟩
+    MixedShimura2.ParabolicLieAlgebraBounds.generator_bound_mono hAffineType.2.2.2 l1⟩, isBoundedDatum_mono4 hComm l1, isBoundedDatum_mono4 hWidthBound l1, hChartData, fun i j k => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (hRhoSpec i j k) l1⟩ (𝔭, U) (o.1, B.flipFirstBlock o)
+    ⟨(hp' _ m.1).1, hFlipMem o m, u1, i0 o⟩ ⟨MixedShimura2.ParabolicLieAlgebraBounds.lie_algebra_size_at_most_of_tower_le a.l b hg hr hp (iterate_bound_step inducedMap (m := 0) b le_rfl), 2, le_trans (by decide) (b.trans l1), hLeMul⟩
   have hLogT : PureShimuraBounds2.logT M R := ⟨m0, base_ad_cube_mul_vec, hM⟩
   have v3 : PureShimuraBounds2.logT 3 R := ⟨three_pos, dvd_rfl, le_trans (by decide) b⟩
   have z0 : ∀ n, PureShimuraBounds2.hasBoundedCoords ℝ R (0 : Vec2 n ℝ) := fun _ _ => PureShimuraBounds2.AlgebraicHeight.bounded_zero3 (le_trans (by decide) b)
@@ -85,7 +85,7 @@ theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndA
     rw [LinearGroup.SubmoduleModel.arithmeticAction_baseChangePointMap hFactorEq, a3] at e1
     rw [realMatrix_one_mulVec] at e2
     refine ⟨p, n, ?_, projectively_equivalent_trans (orthogonal_arithmeticAction x _ three_pos dvd_rfl (paired_point_mem_domain n) (LinearGroup.roundedWeight_le_scaled base_ad_cube_mul_vec d2)) ⟨t', t1, e2⟩⟩
-    rw [show z.1 = commutatorPreimage_eq (MixedShimura2.degree_le_of_bounded_shear 𝒟.α u) w from funext e]
+    rw [show z.1 = commutatorPreimage_eq (MixedShimura2.monomialMap 𝒟.α u) w from funext e]
     exact proportional_product (proportional_homogeneous_monomials hN (projectively_equivalent_symm p1)) (projectively_equivalent_trans (orthogonal_arithmeticAction x _ m0 base_ad_cube_mul_vec n.2 d3) ⟨s', s1, e1⟩)
   · rintro ⟨p, n, ⟨s, s0, e1⟩, t, t0, e2⟩
     refine ⟨MixedShimura2.co M p.1, (S.C B.E).θ M (B.flipFirstBlock p), s • (S.C B.D).θ M p.2, ⟨_, ThetaConjugacy.mem_orbit_hull ((W _).2 ⟨p, n, rfl⟩), 1, one_ne_zero, (one_smul _ _).symm⟩,
@@ -95,7 +95,7 @@ theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndA
 theorem branch_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (l1 : SpecialSubvarietyAxioms) (hRelation3 : MixedShimura2.growthFunctionExists 8) (al : MixedCoordinateModels.SliceSubvarietyAndDimension 8)
     (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) :
     ZilberPinkAssembly (fun F S => boundedProductDatum F ∧ WeaklySpecialComplexity F S) fun F S => BoundedLocalDataPrimes F S ∧ embeddingFactorizationBound F S := fun F S p h => by
-  have inducedMap := p.inducedMap.toGroundRelation
+  have inducedMap := p.inducedMap.toMonotoneWithAckermannLowerBound
   have L := iterated_conclusion_of_inputs a x y hRelation3 (fa S p.exists_scheme_bound_of_orthogonality) inducedMap p.nm h.1 h.2
   refine ⟨fun g M lv i f R k => PureShimuraBounds2.K.P.predicate_bound_mono (L g M lv i f R k) (iterate_mono_count inducedMap (n := 99) (by norm_num) R), fun g M lv i => ?_⟩
   replace lv : ZilberPink3.logT 8 g M := lv.mono (Nat.le_succ 8) le_rfl
@@ -114,6 +114,6 @@ theorem branch_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs
     (complex_bound_exists_right inducedMap (b.trans (iterate_mono_count inducedMap (m := 0) (by norm_num) R)) (c.trans (iterate_mono_count inducedMap (by norm_num) R)) ((Fintype.card_fin _).trans_le
       ((p.nm.nm _ 3 R k.2.2.2.1 ⟨three_pos, dvd_rfl, le_trans (by decide) b⟩).r.trans (iterate_mono_count inducedMap (m := 1) (by norm_num) R))) (L g M lv i f R k))
 theorem main_of_inputs_and_product_bound (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (l1 : SpecialSubvarietyAxioms) (hRelation3 : MixedShimura2.growthFunctionExists 8) (al : MixedCoordinateModels.SliceSubvarietyAndDimension 8)
-    (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) (pd : ∀ F, GroundRelation F → boundedProductDatum F) : BranchAssembly :=
-  fun F S p h => branch_of_inputs a x y l1 hRelation3 al fa F S p ⟨pd F p.inducedMap.toGroundRelation, h⟩
+    (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) (pd : ∀ F, MonotoneWithAckermannLowerBound F → boundedProductDatum F) : BranchAssembly :=
+  fun F S p h => branch_of_inputs a x y l1 hRelation3 al fa F S p ⟨pd F p.inducedMap.toMonotoneWithAckermannLowerBound, h⟩
 end ShimuraComponentBounds.BoundedDatumAssembly

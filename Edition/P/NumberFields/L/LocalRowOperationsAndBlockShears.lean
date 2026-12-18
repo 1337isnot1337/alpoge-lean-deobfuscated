@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes local representation invariance under unit row scaling, swaps, and
-weight-compatible row additions, and constructs bounded integral shears between coordinate
-blocks.
+Tracks local representations under row scaling by units, swaps and
+weighted row additions. Constructs bounded integral shears between
+blocks, estimates the lift parameters and proves a local proximity bound.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy
@@ -15,7 +15,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable ModApprox)
 
 private theorem is_frame_scale_rows_iff {p : ℕ} [Fact p.Prime] [NeZero p] {B σ : Type}
@@ -107,7 +107,7 @@ private theorem local_rep_swap_rows (hPK : ModelPointGeometry) (hP : P ∈ S.W) 
 
 private theorem local_rep_row_add_of_tail_le (hPK : ModelPointGeometry) (hP : P ∈ S.W) (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial)
     (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ) (c : A.CoordPolynomial) {α γ : σ} (hαγ : α ≠ γ)
-    (hCongrLe2 : ∀ l, level2 (fun j => a (α, j)) l ≤ level2 (fun j => a (γ, j)) l)
+    (hCongrLe2 : ∀ l, tailWeight (fun j => a (α, j)) l ≤ tailWeight (fun j => a (γ, j)) l)
     (h : S.IsFrameApproximationAtPrime P Z w a y e p) :
     S.IsFrameApproximationAtPrime P Z (addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => c) w) a y e p := by
   obtain ⟨hw, h⟩ := h
@@ -129,8 +129,8 @@ theorem local_row_operations_of_inputs : swapAtStep := by
   have hWitness : IsUnit (P.2 (v : A.CoordPolynomial)) := by
     rw [map_intCast]
     exact isUnit_of_mul_isUnit_right hNvUnit
-  have hCongrLe2 : ∀ l, level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (α, j)) l ≤
-      level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (γ, j)) l := by
+  have hCongrLe2 : ∀ l, tailWeight (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (α, j)) l ≤
+      tailWeight (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (γ, j)) l := by
     intro l
     have h3 := (hPrime S (o ∘ Equiv.swap α γ) fun β => ho _).2.2.1
     rw [h3, h3]
@@ -177,7 +177,7 @@ section
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -331,7 +331,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace LiftParameterBounds
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
@@ -437,7 +437,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 theorem local_proximity_estimate : baseInputStatement := by
   intro A q ι _ y y' h u g c m G r δ a b law hr hu hLawAux close hCloseAux
@@ -447,27 +447,27 @@ theorem local_proximity_estimate : baseInputStatement := by
       fun t x n => by
     rw [← (A.bracket2 q).busemann_smul_shift t 0, Filtration2.translate_zero]
   have hDistBound : ∀ (x x' : A.M.F) (e : ℝ), dist x x' ≤ e →
-      |(A.bracket2 q).b x ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) - (A.bracket2 q).b x' ((A.bracket2 q).nu2 ((m : ℝ≥0) • y))| ≤
+      |(A.bracket2 q).b x ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) - (A.bracket2 q).b x' ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y))| ≤
           e * (m * r) := fun x x' e he => by
-    have := ((A.bracket2 q).center_properties x x').2.2.2.2 _ ImportedChain.o
-        ((A.bracket2 q).center_properties ((m : ℝ≥0) • y) x).2.1 (A.bracket2 q).height_origin
-    rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, sub_zero, sub_zero, (A.bracket2 q).dist_center_origin, Filtration2.truncation_smul, normOf_smul,
+    have := ((A.bracket2 q).centeredLift_bounds x x').2.2.2.2 _ IntegrableChain.o
+        ((A.bracket2 q).centeredLift_bounds ((m : ℝ≥0) • y) x).2.1 (A.bracket2 q).height_origin
+    rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, sub_zero, sub_zero, (A.bracket2 q).dist_centeredLift_origin, Filtration2.centerByFirstMoment_smul, normOf_smul,
         hr] at this
-    exact this.trans (mul_le_mul_of_nonneg_right ((Filtration2.dist_truncation_le hm _ _).trans he)
+    exact this.trans (mul_le_mul_of_nonneg_right ((Filtration2.dist_centerByFirstMoment_le hm _ _).trans he)
         (by positivity))
   have label : ∀ i, c i * (m * (r ^ 2 - δ * r)) - a * (m * r) ≤
-      (A.bracket2 q).b (u i) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) := fun i => by
-    have norm : norm2 (g i • y).center2 = r := by
-      rw [← hr, ← (A.bracket2 q).dist_center_origin, ← (A.bracket2 q).dist_center_origin, show (A.bracket2 q).nu2 (g i • y) =
-          g i • (A.bracket2 q).nu2 y from
-        (A.placeData_actOn q (g i) y y ImportedChain.o).1, ← _root_.dist_smul (g i) ((A.bracket2 q).nu2 y),
-            (A.height_smul_origin_fixed q (g i) ImportedChain.o).2]
+      (A.bracket2 q).b (u i) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) := fun i => by
+    have norm : norm2 (g i • y).centerByFirstMoment = r := by
+      rw [← hr, ← (A.bracket2 q).dist_centeredLift_origin, ← (A.bracket2 q).dist_centeredLift_origin, show (A.bracket2 q).centeredLift (g i • y) =
+          g i • (A.bracket2 q).centeredLift y from
+        (A.placeData_actOn q (g i) y y IntegrableChain.o).1, ← _root_.dist_smul (g i) ((A.bracket2 q).centeredLift y),
+            (A.height_smul_origin_fixed q (g i) IntegrableChain.o).2]
     have own := ((A.bracket2 q).inner_le_busemann (g i • y) ((m : ℝ≥0) • g i • y)).1
-    have hAbsBounds := (abs_le.1 (E.IsAdmissibleZeta.abs_coord_sub_le_dist_mul (A.bracket2 q) (g i • y) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y))
-      ((A.bracket2 q).nu2 ((m : ℝ≥0) • g i • y)))).1
-    rw [Filtration2.truncation_smul, inner_smul_right2, inner_self, norm, NNReal.coe_natCast] at own
+    have hAbsBounds := (abs_le.1 (E.IsAdmissibleZeta.abs_coord_sub_le_dist_mul (A.bracket2 q) (g i • y) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y))
+      ((A.bracket2 q).centeredLift ((m : ℝ≥0) • g i • y)))).1
+    rw [Filtration2.centerByFirstMoment_smul, inner_smul_right2, inner_self, norm, NNReal.coe_natCast] at own
     rw [norm] at hAbsBounds
-    have low : m * (r ^ 2 - δ * r) ≤ (A.bracket2 q).b (g i • y) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) := by
+    have low : m * (r ^ 2 - δ * r) ≤ (A.bracket2 q).b (g i • y) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) := by
       linarith [mul_le_mul_of_nonneg_left (hLawAux i) hRNonneg]
     have := (abs_le.1 (hDistBound _ _ _ (hu i))).1
     rw [smul] at this
@@ -477,8 +477,8 @@ theorem local_proximity_estimate : baseInputStatement := by
       Finset.card_univ, nsmul_eq_mul] at hLabelSumLe
   have fibre := (abs_le.1 (hDistBound _ _ _ close)).2
   rw [smul] at fibre
-  have diff : (A.bracket2 q).b h ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) - ∑ i,
-      (A.bracket2 q).b (u i) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ≤
+  have diff : (A.bracket2 q).b h ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) - ∑ i,
+      (A.bracket2 q).b (u i) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ≤
       m * ((∑ i, c i : ℝ≥0) * (b - r ^ 2 + 2 * δ * r) + Fintype.card ι * a * r) := by
     linarith [mul_le_mul_of_nonneg_left hCloseAux (∑ i, c i).coe_nonneg]
   simp only [LocalExpansionData.localFiltrationValue, Finset.sum_sub_distrib, ← Finset.mul_sum] at law

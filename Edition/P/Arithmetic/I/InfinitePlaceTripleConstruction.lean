@@ -1,6 +1,6 @@
 /- Reading edition
-Uses fractional ideal approximation to construct divisible triples satisfying a linear
-form relation and simultaneous logarithmic bounds at every infinite place.
+Use fractional ideal approximation to construct a divisible triple (Y, E, Z) satisfying
+Z Lⱼ(a,b) = Yʳ E. The logarithmic bounds hold simultaneously at all infinite places.
 -/
 
 import P.Arithmetic.S.SlopeOnePeriodConstructionStatements

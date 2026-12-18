@@ -75,10 +75,10 @@ variable {X : Type} [MetricSpace X] [CompleteCATZeroSpace X] [MulAction (finiteR
   (fix : (MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X).Nonempty)
 include fix
 
-theorem proj_fixedPoints_mem (Z : CoordIndex CoordSlot) (p : X) : proj (renamingFixedPoints X Z) p ∈ renamingFixedPoints X Z :=
+theorem proj_fixedPoints_mem (Z : ConfigPartition CoordSlot) (p : X) : proj (renamingFixedPoints X Z) p ∈ renamingFixedPoints X Z :=
   proj_mem (renamingFixedPoints_closed_convex fix Z) p
 
-theorem dist_proj_fixedPoints_le_add (Z : CoordIndex CoordSlot) (p q : X) :
+theorem dist_proj_fixedPoints_le_add (Z : ConfigPartition CoordSlot) (p q : X) :
     dist p (proj (renamingFixedPoints X Z) p) ≤ dist p q + dist q (proj (renamingFixedPoints X Z) q) :=
   (dist_proj_le (renamingFixedPoints_closed_convex fix Z) p (proj_fixedPoints_mem fix Z q)).trans (dist_triangle _ _ _)
 

@@ -58,7 +58,7 @@ theorem closed_iff_common_zero_locus (l1 : coefficientNorm2) (hBlock5 : BlockLie
     ⟨(toFinite (univ : Set (G ⧸ Λ))).toFinset.image (Function.invFun fun γ : Γ => (QuotientGroup.mk γ.1⁻¹ : G ⧸ Λ)),
       fun γ => ⟨_, Finset.mem_image_of_mem _ ((Finite.mem_toFinset _).2 (mem_univ _)), Function.invFun_eq
         (f := fun γ : Γ => (QuotientGroup.mk γ.1⁻¹ : G ⧸ Λ)) ⟨γ, rfl⟩⟩⟩
-  obtain ⟨h, u1, hBoundLe11, hApprox53⟩ := ((hFProp4 _ _ (domain2 𝔥) (bound_of_combined_polynomial_families M)).1 W h).2.2 (s.image fun γ => a γ.1 τ) fun σ v => by
+  obtain ⟨h, u1, hBoundLe11, hApprox53⟩ := ((hFProp4 _ _ (domain2 𝔥) (thetaConstantAtLevel M)).1 W h).2.2 (s.image fun γ => a γ.1 τ) fun σ v => by
     obtain ⟨γ, -, rfl⟩ := Finset.mem_image.1 v
     exact ⟨a_mem_Icc d _ hτ, fun u => n (act_inv_act2 d γ.1 hτ ▸ (saturate_eq_self_iff d h1).1 hs _ (Γ.inv_mem γ.2) _ u)⟩
   obtain ⟨f, ⟨k, f1⟩, f2⟩ := hΛ h u1

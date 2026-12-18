@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers a normalization relation through a weighted shear and uses filtration reduction
-to construct an eliminant with nonzero leading coefficient supported outside the selected
-variables.
+Proves NormalizationToElimination by localizing outside the selected variables,
+shearing a pure-power normalization into a weighted filtration reduction for a
+monic ideal relation, and descending to an eliminant with leading coefficient M.
 -/
 
 import P.Elimination.C.ComplementVariableLocalizationAndDescent
@@ -65,7 +65,7 @@ private theorem weight_bound_sum {ι : Type} (s : Finset ι) (p : ι → MvPolyn
     rw [Finset.sum_insert hi]
     exact weight_bound_add u (hp i (Finset.mem_insert_self _ _)) (ih fun j hj => hp j (Finset.mem_insert_of_mem hj))
 
-private theorem weight_bound_pow_sub_X_pow (v : φ) (hWitness : 0 < u v) {q : MvPolynomial φ S}
+private theorem weight_bound_pow_sub_X_pow (v : φ) (huPos : 0 < u v) {q : MvPolynomial φ S}
     (hq : HasWeightBound u (q - X v) (u v - 1)) (a : ℕ) : HasWeightBound u (q ^ a - X v ^ a) (a * u v - 1) := by
   obtain ⟨w', hw'⟩ : ∃ w', u v = w' + 1 := ⟨u v - 1, by omega⟩
   have hq' : q = (q - X v) + X v := by ring

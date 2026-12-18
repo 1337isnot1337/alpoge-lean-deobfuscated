@@ -1,6 +1,6 @@
 /- Reading edition
-Combines bounds on integral matrix products and spanning sets with pullbacks of symplectic
-forms and generation hypotheses to establish the third joint condition.
+Derives bounds on a symplectic form and generators of the Hodge Lie algebra
+from Siegel reduction, using integral matrix products and spanning sets.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -62,17 +62,17 @@ theorem bounded_constants_of_bounded_span (W : Submodule ℚ (Matrix ι ι ℚ))
   exact_mod_cast this
 
 theorem pull {j : Matrix ι ι ℝ} {j' : Matrix κ κ ℝ} {a : Matrix κ ι ℤ} {a' : Matrix ι κ ℤ} {δ : ℕ} {E : Matrix κ κ ℤ} (δ0 : 0 < δ) (e : a' * a = δ • 1)
-    (c : intMatrixCast4 ℝ a * j = j' * intMatrixCast4 ℝ a) (h : IsPolarizationForm2 1 (Scheme2.ofComplexStructure j') E) : IsPolarizationForm2 1 (Scheme2.ofComplexStructure j) (aᵀ * E * a) := by
-  obtain ⟨hDeltaPos, ⟨sk, pd⟩, -⟩ := h
+    (c : intMatrixCast4 ℝ a * j = j' * intMatrixCast4 ℝ a) (h : IsPolarizationForm2 1 (LatticeRepresentationData.ofComplexStructure j') E) : IsPolarizationForm2 1 (LatticeRepresentationData.ofComplexStructure j) (aᵀ * E * a) := by
+  obtain ⟨hjSq, ⟨sk, pd⟩, -⟩ := h
   have d : (δ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 δ0.ne'
   have e' : intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a = (δ : ℝ) • 1 := by
     rw [← int_matrix_cast_mul, e]
     ext i k
     rw [int_matrix_cast_apply, Matrix.smul_apply, Matrix.smul_apply, one_apply, one_apply]
     split_ifs <;> simp
-  refine ⟨smul_right_injective _ d ?_, ⟨?_, ?_⟩, fun s => by simp [Scheme2.ofComplexStructure]⟩
+  refine ⟨smul_right_injective _ d ?_, ⟨?_, ?_⟩, fun s => by simp [LatticeRepresentationData.ofComplexStructure]⟩
   · have : intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a * (j * j) = intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a * -1 := by
-      rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ j, c, Matrix.mul_assoc j', c, ← Matrix.mul_assoc j', show j' * j' = -1 from hDeltaPos]
+      rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ j, c, Matrix.mul_assoc j', c, ← Matrix.mul_assoc j', show j' * j' = -1 from hjSq]
       simp
     rw [e', Matrix.smul_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.one_mul] at this
     exact this
@@ -89,9 +89,9 @@ theorem neg_structure_mul_neg_form (m : τ ∈ siegelProof h) : (-hcLe2 τ)ᵀ *
   have : intMatrixCast4 ℝ (J (Fin h) ℤ) = J (Fin h) ℝ := by ext (i | i) (k | k) <;> simp [J, one_apply, apply_ite]
   rw [domainActionMatrix_neg, this, transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
   exact eq_neg_of_add_eq_zero_left ((Siegel2.complex_structure_properties h).1 τ m).2.1
-theorem neg_symplectic_form_compatible (m : τ ∈ siegelProof h) : IsPolarizationForm2 1 (Scheme2.ofComplexStructure (-hcLe2 τ)) (-J (Fin h) ℤ) :=
+theorem neg_symplectic_form_compatible (m : τ ∈ siegelProof h) : IsPolarizationForm2 1 (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (-J (Fin h) ℤ) :=
   ⟨(neg_mul_neg (hcLe2 τ) (hcLe2 τ)).trans ((Siegel2.complex_structure_properties h).1 τ m).1, ⟨by rw [transpose_neg, J_transpose],
-    (congrArg PosDef (neg_structure_mul_neg_form m)).mpr ((Siegel2.complex_structure_properties h).1 τ m).2.2.1⟩, fun s => by simp [Scheme2.ofComplexStructure]⟩
+    (congrArg PosDef (neg_structure_mul_neg_form m)).mpr ((Siegel2.complex_structure_properties h).1 τ m).2.2.1⟩, fun s => by simp [LatticeRepresentationData.ofComplexStructure]⟩
 theorem lie_of_neg_complex_structure : lieHullOfMatrix (-hcLe2 τ) = Siegel2.partner τ := congrArg sInf (Set.ext fun 𝔥 => Submodule.neg_mem_iff (Siegel2.project2 𝔥) (x := hcLe2 τ))
 theorem abs_neg_symplectic_entry_le_one (i k : SymplecticIndex h) : |(-J (Fin h) ℤ) i k| ≤ 1 := by
   rcases i with i | i <;> rcases k with k | k <;> simp [J, one_apply] <;> split_ifs <;> simp
@@ -100,8 +100,8 @@ theorem scale_le_level_bound (k R X : ℕ) : R ≤ scale2 k R X :=
 end TorsionPoints2.P.BoundedGeneratorsAndForms
 
 open Matrix TorsionPoints2.P.BoundedGeneratorsAndForms Fintype in
-theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoints2.AdaptedPolynomialBasis) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (joint_consequence_of_inputs : TorsionPoints2.SmallHomSetStatement) (gen : TorsionPoints2.PrimeToPTorsionGeneration) (hpr : TorsionPoints2.HodgeAlgebraTransport) (num : TorsionPoints2.NumericalBounds) : TorsionPoints2.FormBoundFromCore := by
-  intro ι _ _ h R X τ j ⟨hHundredLeLam, sc⟩ ⟨a, b, hDistLe, hj, hBij⟩ core
+theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoints2.ReducedPolarizationBasis) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (joint_consequence_of_inputs : TorsionPoints2.SmallHomSetStatement) (gen : TorsionPoints2.BoundedScaledLeftInverse) (hpr : TorsionPoints2.HodgeAlgebraTransport) (num : TorsionPoints2.NumericalBounds) : TorsionPoints2.FormBoundFromCore := by
+  intro ι _ _ h R X τ j ⟨hHundredLeLam, sc⟩ ⟨a, b, hDistLe, hj, hIntertwineB⟩ core
   obtain ⟨-, rR, hR⟩ := sc h le_rfl
   have m := core.1.1
   have c2 : card (Siegel2.SymplecticIndex h) = h + h := by simp
@@ -115,7 +115,7 @@ theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoin
   have hConjOne : γ⁻¹.1 * b * (a * γ.1) = 1 := by rw [Matrix.mul_assoc, ← Matrix.mul_assoc b, hDistLe, Matrix.one_mul, Units.inv_mul]
   have hIntertwine2 : intMatrixCast4 ℝ (a * γ.1) * j₁ = -Siegel2.hcLe2 τ * intMatrixCast4 ℝ (a * γ.1) := by rw [int_matrix_cast_mul, Matrix.mul_assoc, g1, ← Matrix.mul_assoc, hj, Matrix.mul_assoc]
   obtain ⟨N, hN, -, pr⟩ := (consequence_of_common_and_shared ι h R X τ j₁ hHundredLeLam hR ⟨_, _, hConjOne, hIntertwine2, by
-    rw [int_matrix_cast_mul, Matrix.mul_assoc, hBij, ← Matrix.mul_assoc, g2, Matrix.mul_assoc]⟩ m).2 core
+    rw [int_matrix_cast_mul, Matrix.mul_assoc, hIntertwineB, ← Matrix.mul_assoc, g2, Matrix.mul_assoc]⟩ m).2 core
   have hNPos : (0 : ℝ) < Siegel2.N.reduce2 h := Nat.cast_pos.2 (Siegel2.N.siegelConstant_pos h)
   obtain ⟨c', hcBound, c0, hMetric⟩ := Siegel2.explicit_reduced_metric_bounds h (1 / Siegel2.N.reduce2 h) (one_div_pos.2 hNPos) R hHundredLeLam (by omega) (by rw [one_div, inv_inv]; exact Nat.cast_le.2 rR)
   have hInvFactPos : (0 : ℝ) < 1 / (card ι + 1).factorial := one_div_pos.2 (Nat.cast_pos.2 (Nat.factorial_pos _))
@@ -123,14 +123,14 @@ theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoin
   have hTauCore := (hMetric τ core.1).1
   rw [← neg_structure_mul_neg_form m] at hTauCore
   have hFactLe : (card ι + 1).factorial ≤ GrowthBounds.E 2 R :=
-    GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hHundredLeLam (GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (GrowthBounds.Le.pairSub (by omega)) GrowthBounds.Le.discriminant_estimates_le_bound)))
+    GrowthBounds.up (GrowthBounds.le_E_one_of_Le hHundredLeLam (GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (GrowthBounds.Le.pairSub (by omega)) GrowthBounds.Le.discriminant_estimates_le_bound)))
   have hMain := joint_consequence_of_inputs Unit ι (Siegel2.SymplecticIndex h) (.ofComplexStructure j₁) (.ofComplexStructure (-Siegel2.hcLe2 τ)) (GrowthBounds.E 2 R) N _ 1 E₁ _ w _ ⊥ (hHundredLeLam.E 2) (GrowthBounds.le_E_of_le 2 (by omega)) m0 (by
       rcases min_choice (1 / ((card ι + 1).factorial : ℝ)) c' with e | e <;> rw [e]
       · rw [one_div, inv_inv]; exact Nat.cast_le.2 hFactLe
       · exact hcBound) hRed (neg_symplectic_form_compatible m) ((Siegel2.dominance_closure_properties ι ι _ _ _ hInvFactPos wt).1 _ m0 (min_le_left _ _))
     ((Siegel2.dominance_closure_properties _ ι _ _ _ c0 hTauCore).1 _ m0 (min_le_right _ _)) pr
   obtain ⟨a₁, u₁, δ, -, a₁', δ0, e₁, hGen⟩ := gen ι (Siegel2.SymplecticIndex h) R _ _ hHundredLeLam (by omega) hMain
-    ⟨a * γ.1, ⟨hIntertwine2, fun s _ => by simp [Scheme2.ofComplexStructure]⟩, 1, one_pos, _, hConjOne.trans (one_smul _ _).symm⟩
+    ⟨a * γ.1, ⟨hIntertwine2, fun s _ => by simp [LatticeRepresentationData.ofComplexStructure]⟩, 1, one_pos, _, hConjOne.trans (one_smul _ _).symm⟩
   have hTowerLe : scale2 1 R (scale2 12 (GrowthBounds.E 2 R) N) ≤ scale2 16 R X := num.1 1 15 16 R _ X hHundredLeLam (by omega) (by omega) (by
     rw [scale2, GrowthBounds.E_comp]
     exact num.1 14 4 15 R N X hHundredLeLam (by omega) (by omega) hN)

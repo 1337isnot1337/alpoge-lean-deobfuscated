@@ -202,7 +202,7 @@ private lemma reduction_of_gadgets {H G : Type} [Fintype H] [Fintype G] [AddComm
   refine ⟨V, dyadicBlockProduct emb cd (a * I + 1) M γ, hBaseBound3, hExtendedCoordHeightBounds, hExtensionAux, dyadic_product_zero_eq_one emb cd hc0, fun x => ?_, fun q h1 h2 h3 h4 => ?_,
     fun T' T y n₁ σ₁ ε Pl _ P sideBound hy hPl hn₁ hT' hσ hEps hi₀ hIndexAux hc' hParamAux hParamBound8 hParamSpec2 f hf => ?_⟩
   · exact dyadic_product_norm_and_support emb cd hCdSpec (fun k x => ⟨(hbase k).norm_from_zero_le hBaseBound3 (fun r => x r.1 r.2),
-      (hbase k).f670928 hBaseBound3 (fun r => x r.1 r.2)⟩) hM' x
+      (hbase k).varsInRange hBaseBound3 (fun r => x r.1 r.2)⟩) hM' x
   · have h5 : a * I + 1 ≤ l := by
       have : 2 ^ (a * I + 1) ≤ 2 ^ l := le_trans (Nat.le_mul_of_pos_right _ hγ) h1
       exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this
@@ -213,9 +213,9 @@ private lemma reduction_of_gadgets {H G : Type} [Fintype H] [Fintype G] [AddComm
       omega) hc') hParamAux f hf
     exact exists_bounded_tagged_contractions emb hCdSpec hc0 hP rfl hγ hGammaAux hM' sideBound (by simpa [Fintype.card_prod] using hParamBound8) hParamSpec2
 
-theorem importedProjectiveLevelBound (h₁ : DiagonalApproximationHypothesis) (h₂ : PermutationApproximationHypothesis) : ∃ a e K n₀, 1 ≤ a ∧ 1 ≤ e ∧ 1 ≤ K ∧ recursiveStep a e K n₀ := by
+theorem exists_recursiveStep (h₁ : DiagonalApproximationHypothesis) (h₂ : PermutationApproximationHypothesis) : ∃ a e K n₀, 1 ≤ a ∧ 1 ≤ e ∧ 1 ≤ K ∧ recursiveStep a e K n₀ := by
   obtain ⟨K₀, hK₀⟩ := exists_shift_encoding h₂
-  obtain ⟨ν, k₀, hNuSpec⟩ := normalize_with_positions (iterate2 routing_exists) K₀
+  obtain ⟨ν, k₀, hNuSpec⟩ := exists_core_of_permutationContraction (iterate2 routing_exists) K₀
   obtain ⟨k, hk, d, g, β, ld, hd, hG, hβ, hLogD, hProd5, b, blockSize3, hKr, hr⟩ := hK₀ ν k₀
   obtain ⟨a, e, ha, he, hC⟩ := hNuSpec k hk (Fin d) (fun i => Equiv.addRight (g i)) β ld (by simpa) (by simpa) hβ
     (by simpa using hLogD)

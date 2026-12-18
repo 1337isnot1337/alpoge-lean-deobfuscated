@@ -30,7 +30,7 @@ structure IterationHypotheses (c₂ : ℝ) (c : ℕ) (Θ : ℝ) (w : Setup2) (sc
   power_bound : ∀ s ≤ m, e s ≤ e' s
   one_le_initial : e' 0 = e 0
   scaleCondition : Θ ^ c₂ ≤ 2 ^ G
-  importedHeightGapProof : ∀ s < m, e s + G + 1 ≤ e (s + 1)
+  stepGap : ∀ s < m, e s + G + 1 ≤ e (s + 1)
   floor : (m + 1) * Real.log 5 + c * Real.log sc.T ≤ ((e 0 : ℝ) - 1) * Real.log 2
   hErrorScaleBound : ∀ s ≤ m, (m : ℝ) ^ 2 * e' s ≤ Θ
   hRhoLeTheta2 : ρ ≤ Θ
@@ -137,7 +137,7 @@ theorem exists_constants_derived_data (supportedSet degree10 cS : ℕ) (c₁ : �
   have H' : IterationAssembly.IterationHypotheses (IterationAssembly.scaledParameterBound supportedSet degree10 cS c₁ : ℝ) (IterationAssembly.scaledParameterBound supportedSet degree10 cS c₁) Θ w sc h η m f e e' G
       E ρ o ε lo U δ zc :=
     ⟨IterationHypotheses.hThetaLarge4 H, IterationHypotheses.mLeN H, IterationHypotheses.joinShiftedUnit H, IterationHypotheses.stage_identity H, IterationHypotheses.power_bound H,
-      IterationHypotheses.one_le_initial H, IterationHypotheses.scaleCondition H, IterationHypotheses.importedHeightGapProof H, IterationHypotheses.floor H, IterationHypotheses.hErrorScaleBound H,
+      IterationHypotheses.one_le_initial H, IterationHypotheses.scaleCondition H, IterationHypotheses.stepGap H, IterationHypotheses.floor H, IterationHypotheses.hErrorScaleBound H,
       IterationHypotheses.hRhoLeTheta2 H, IterationHypotheses.hENonneg4 H, IterationHypotheses.E_le_of_singletons H, IterationHypotheses.hEpsilonBound2 H, IterationHypotheses.hONonneg2 H,
       IterationHypotheses.hOLeInvSqrt H, IterationHypotheses.hLogPowLe3 H, IterationHypotheses.hLogPowLower H, IterationHypotheses.lamLower H, IterationHypotheses.lo_le H,
       IterationHypotheses.u_bound H, IterationHypotheses.hDeltaNonneg4 H, IterationHypotheses.hULower7 H, IterationHypotheses.hZcNonneg H, IterationHypotheses.hScaleCondition5 H,

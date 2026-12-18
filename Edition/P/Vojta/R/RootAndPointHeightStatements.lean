@@ -1,6 +1,6 @@
 /- Reading edition
 Defines propositions asserting that a root has height at most its polynomial coefficient
-height plus degree times log 2, and that a normalized point has height at most the sum of
+height plus the field degree times log 2, and that a normalized point has height at most the sum of
 coordinate heights.
 -/
 

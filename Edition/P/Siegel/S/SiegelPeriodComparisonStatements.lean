@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -17,7 +17,7 @@ def quadraticForm3 (τ : CoordinateFamily g) (x : SymplecticIndex g → ℝ) : �
 
 def HarnackUpperHalfPlane : Prop := ∀ (f : ℂ → ℂ) (c : ℂ) (R : ℝ), DifferentiableOn ℂ f (ball c R) → Set.MapsTo f (ball c R) upperHalf →
   ∀ t ∈ ball c R, (f c).im * (R - ‖t - c‖) ≤ (f t).im * (R + ‖t - c‖) ∧ (f t).im * (R - ‖t - c‖) ≤ (f c).im * (R + ‖t - c‖)
-def AnalyticDiscDistortion : Prop := ∀ (g : ℕ) (a : SubmoduleReindexing g), a.bounded_descent_of_flatness → ∀ t ∈ ball a.c a.R,
+def AnalyticDiscDistortion : Prop := ∀ (g : ℕ) (a : SubmoduleReindexing g), a.IsAnalyticDisc → ∀ t ∈ ball a.c a.R,
   Eqv ((a.R + ‖t - a.c‖) / (a.R - ‖t - a.c‖)) (sym (a.β a.c)) (sym (a.β t))
 def DiscDistortionReduction : Prop := AnalyticUniformization.hOneLeJ → AnalyticUniformization.hLambdaBounds → AnalyticUniformization.hJCube → HarnackUpperHalfPlane → AnalyticDiscDistortion
 def heightComparison3 : Prop := ∀ g, ∃ C : ℝ, 1 ≤ C ∧ ∀ τ ∈ siegelProof g, (∀ (γ : SubFamily g) x, quadraticForm3 (act2 γ.1 τ) (repMatrix ℝ γ *ᵥ x) = quadraticForm3 τ x) ∧
@@ -31,9 +31,9 @@ def SiegelEstimatesReduction : Prop := coefficientNorm2 → GramDeterminantBound
 def UpperHalfPlaneMapComparison : Prop := ∀ (g : ℕ) (β : ℂ → Point3 g), AnalyticOnNhd ℂ β upperHalf → Set.MapsTo β upperHalf (heightSubmodule g) → ∀ u₀ ∈ upperHalf, ∀ u ∈ upperHalf,
   Eqv (‖u - (starRingEnd ℂ) u₀‖ ^ 2 / (u.im * u₀.im)) (sym (β u₀)) (sym (β u))
 def UpperHalfPlaneComparisonReduction : Prop := AnalyticDiscDistortion → heightComparison3 → UpperHalfPlaneMapComparison
-def BoundedFrobeniusPrime : Prop := ∀ (g k : ℕ) (a : SubmoduleReindexing g), a.bounded_descent_of_flatness → (∀ b, RelChain IntegralAdjoints k a b → b.bounded_descent_of_flatness ∧ Eqv (2 ^ k) (sym (a.β a.c)) (sym (b.β b.c)) ∧
+def BoundedFrobeniusPrime : Prop := ∀ (g k : ℕ) (a : SubmoduleReindexing g), a.IsAnalyticDisc → (∀ b, RelChain IntegralAdjoints k a b → b.IsAnalyticDisc ∧ Eqv (2 ^ k) (sym (a.β a.c)) (sym (b.β b.c)) ∧
     ∀ (g' : ℕ) (f : Point3 g → Point3 g'), AnalyticOnNhd ℂ f (heightSubmodule g) → Set.MapsTo f (heightSubmodule g) (heightSubmodule g') →
-      (a.map f).bounded_descent_of_flatness ∧ RelChain IntegralAdjoints k (a.map f) (b.map f)) ∧
+      (a.map f).IsAnalyticDisc ∧ RelChain IntegralAdjoints k (a.map f) (b.map f)) ∧
   (∀ b : SubmoduleReindexing g, b.c = a.c → b.R = a.R → Set.EqOn a.β b.β (ball a.c a.R) → IntegralAdjoints a b) ∧
   ∀ (G : Type) [Group G] (ρ : G →* SubFamily g) (A : Set G) (m : ℕ) (γ : G),
     (∀ δ ∈ A, RelChain IntegralAdjoints k a (a.map (act5 (ρ δ)))) → IsShortProduct A m γ → RelChain IntegralAdjoints (m * (k + 1) + 1) a (a.map (act5 (ρ γ)))
@@ -126,7 +126,7 @@ structure TaggedIndex {G : Type} [Group G] (c₀ : ℕ) (ρ : Bool → G →* Su
   two : 2 ≤ Y
   weightedColumnBlocks : StructuralData ρ 𝒯
   gen : Submonoid.closure A = ⊤
-  base : a.bounded_descent_of_flatness ∧ a.c = 0 ∧ Real.exp (-Y) ≤ a.R ∧ τ₀ ∈ 𝒯 ∧ τ₀ false = sym (a.β 0)
+  base : a.IsAnalyticDisc ∧ a.c = 0 ∧ Real.exp (-Y) ≤ a.R ∧ τ₀ ∈ 𝒯 ∧ τ₀ false = sym (a.β 0)
   ch : ∃ k : ℕ, (k : ℝ) ≤ Y ∧ ∀ γ ∈ A, RelChain IntegralAdjoints k a (a.map (act5 (ρ false γ)))
   eq : ∀ γ ∈ A, ∀ j, Eqv (Real.exp Y) (τ₀ j) (act2 (ρ j γ).1 (τ₀ j))
   exists_scheme_bound_of_orthogonality : ∀ m Q : ℕ, 0 < Q → m ≤ Q → (m : ℝ) / Q < a.R → ∃ τ ∈ 𝒯, τ false = sym (a.β (m / Q)) ∧

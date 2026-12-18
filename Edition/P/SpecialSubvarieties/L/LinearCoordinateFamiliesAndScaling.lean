@@ -44,8 +44,8 @@ theorem exists_linear_coordinate_family (hPullCompat : MumfordTateAlgebraStateme
     ∃ (D : AsympMonotone g r M ⊥) (e : Fin D.n ≃ PreservesUpper g r M), (∀ i, (D.α i).degree = 1) ∧ ∀ T i, D.θ T i = co M T (e i) := by
   let e := (Fintype.equivFin (PreservesUpper g r M)).symm
   have s0 : ∀ S ∈ (⊥ : MixedShimura2.Sub r), S.IsSymm := fun S h => (Submodule.mem_bot ℚ).1 h ▸ isSymm_zero
-  have em : ∀ x : PreservesUpper g r M → ℂ, degree_le_of_bounded_shear (fun i => Finsupp.single (e i) 1) x = fun i => x (e i) := fun x => by
-    ext i; simp [degree_le_of_bounded_shear]
+  have em : ∀ x : PreservesUpper g r M → ℂ, monomialMap (fun i => Finsupp.single (e i) 1) x = fun i => x (e i) := fun x => by
+    ext i; simp [monomialMap]
   obtain ⟨hSingleSpec, m₁⟩ := imported_model_reindex hFinMod e
   refine ⟨⟨_, fun i => Finsupp.single (e i) 1, hSingleSpec, s0, by simpa only [em] using m₁, fun T t T' t' => ?_,
     fun π i => ⟨e.symm (Prod.map id π (e i)), by simp⟩, fun i i' => ⟨by simp, fun S h => by
@@ -71,7 +71,7 @@ theorem scaled_entry_eq_pow_weight {g r : ℕ} (t c : ℚ) (a : MatrixFamily g �
     toSubmodule2 c a (v * (t • 1 : ReducedFourVertexData r ℚ)) ((t • 1 : ReducedFourVertexData r ℚ)ᵀ * S * (t • 1 : ReducedFourVertexData r ℚ)) i j = t ^ (symplecticWeight j - symplecticWeight i) * toSubmodule2 c a v S i j := by
   obtain ⟨i, rfl⟩ := (e3 g r).surjective i
   obtain ⟨j, rfl⟩ := (e3 g r).surjective j
-  simp only [toSubmodule2, hCoordBounds.blocks_reindex_apply, symplecticWeight, Equiv.symm_apply_apply]
+  simp only [toSubmodule2, ParabolicLieAlgebraBounds.blocks_reindex_apply, symplecticWeight, Equiv.symm_apply_apply]
   rcases i with i | i | i <;> rcases j with j | j | j <;> simp [sq, mul_assoc]
 open MixedShimura2 in
 theorem scaled_lie_integral_span_bound (m1 : LieBlockAlgebraStatement) (pu : FaithfulEmbeddingsFromColumns) {g r : ℕ} {N ω : ℕ} (hPos13 : 0 < N) {𝔥 : Lie (g + r)} (hp : ∀ A ∈ 𝔥, IsParabolicInfinitesimal A)
@@ -89,7 +89,7 @@ theorem scaled_lie_integral_span_bound (m1 : LieBlockAlgebraStatement) (pu : Fai
   rw [e]
   refine Submodule.mem_comap.1 (Submodule.span_le.2 ?_ (h _ x))
   rintro B ⟨b, Z, hZ, hBZSpec⟩
-  obtain ⟨c, a, v, S, -, -, y⟩ := (hCoordBounds.block_condition_iff_decomposition m1).1 (hp B b)
+  obtain ⟨c, a, v, S, -, -, y⟩ := (ParabolicLieAlgebraBounds.block_condition_iff_decomposition m1).1 (hp B b)
   refine Submodule.mem_comap.2 <| Submodule.subset_span ⟨((pu g r r _).2 𝔥 hp _).2 ⟨c, a, v, S, y ▸ b, by rw [e, ← y]⟩,
     Matrix.of fun i j => (N : ℤ) ^ (symplecticWeight j - symplecticWeight i) * Z i j, by ext; simp [Φ, hZ, intToRat], fun i j => ?_⟩
   have : symplecticWeight j ≤ 2 := by unfold symplecticWeight; rcases (e3 g r).symm j with _ | _ | _ <;> simp

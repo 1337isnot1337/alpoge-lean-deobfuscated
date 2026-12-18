@@ -21,7 +21,7 @@ theorem jacobianConductorProperty_of_tools : DirectionsIncluded → ArithmeticTo
   by_cases inj : Function.Injective κ
   swap
   · obtain ⟨i, j, e, ne⟩ := Function.not_injective_iff.1 inj
-    rw [exists_eval_det_ne_zero_of_indep, Matrix.det_zero_of_column_eq ne fun s => by rw [Matrix.of_apply, Matrix.of_apply, e], map_zero, zero_mul]
+    rw [jacobianMinor, Matrix.det_zero_of_column_eq ne fun s => by rw [Matrix.of_apply, Matrix.of_apply, e], map_zero, zero_mul]
     exact zero_mem _
   have h' : ∀ f, aeval ξ f = 0 ↔ f ∈ hom_isSaturated (gen G) := h
   have x0 : ξ ≠ 0 := fun z => one_ne_zero ((map_one (aeval ξ : Poly2 N k →ₐ[k] L)).symm.trans ((h 1).2 fun l => by
@@ -29,20 +29,20 @@ theorem jacobianConductorProperty_of_tools : DirectionsIncluded → ArithmeticTo
     exact ⟨e + 1, by rwa [mul_one, pow_succ]⟩))
   obtain ⟨e, γ, -, can⟩ := M.canonical
   obtain ⟨w, -, w₁, w₂, -⟩ := can L (algebraMap k L) ξ x0 fun f m => (h' f).2 m
-  have rk := hRankBounds.finrank_derivation_eq o.latticeInput o.derive top h' ⟨w₁, w₂⟩
+  have rk := DerivationEvaluation.finrank_derivation_eq o.latticeInput o.derive top h' ⟨w₁, w₂⟩
   have le : n + 1 ≤ N := by simpa using w₁.fintype_card_le_finrank
   obtain ⟨l, l₁, l₂⟩ := hAssume N (n + 1) k (hom_isSaturated (gen G)) ((o.gen N k J G).2.1 (fun _ => d) hG).2.1 fun l _ => by
     by_contra q
-    refine hRankBounds.not_algebraicIndependent_of_finrank_derivation o.latticeInput rk (fun i => aeval ξ (l i)) (algebraicIndependent_iff.2 fun R z => by_contra fun hRNe => q ⟨R, hRNe, (h' _).1 ?_⟩)
+    refine DerivationEvaluation.not_algebraicIndependent_of_finrank_derivation o.latticeInput rk (fun i => aeval ξ (l i)) (algebraicIndependent_iff.2 fun R z => by_contra fun hRNe => q ⟨R, hRNe, (h' _).1 ?_⟩)
     exact (comp_aeval_apply l (aeval ξ : Poly2 N k →ₐ[k] L) R).trans z
-  obtain ⟨p, u, u0, p0, hp⟩ := hRankBounds.exists_generic_noether_normalization o hG (fun j => (h' _).2 ((o.sat N k _).1 (Ideal.subset_span ⟨j, rfl⟩))) l l₁
+  obtain ⟨p, u, u0, p0, hp⟩ := DerivationEvaluation.exists_generic_noether_normalization o hG (fun j => (h' _).2 ((o.sat N k _).1 (Ideal.subset_span ⟨j, rfl⟩))) l l₁
     (fun K _ φ x q => l₂ K φ x (((o.sat N k _).2.2.2.1 K φ x).1.2 q)) μ κ
-  have := hRankBounds.eval_zero_mem_of_generic (Algebra.adjoin k (range ξ)).toSubmodule (p * Polynomial.C σ) u0 fun t q => by
+  have := DerivationEvaluation.eval_zero_mem_of_generic (Algebra.adjoin k (range ξ)).toSubmodule (p * Polynomial.C σ) u0 fun t q => by
     obtain ⟨η, H, e₁, e₂, e₃, e₄⟩ := hp t q
     have top' : IntermediateField.adjoin k (range η) = ⊤ := top_le_iff.1 (top.ge.trans (IntermediateField.adjoin_le_iff.2 fun y m =>
       IntermediateField.algebra_adjoin_le_adjoin k _ (e₁.ge (Algebra.subset_adjoin m))))
     rw [Polynomial.eval_mul, Polynomial.eval_C, ← e₄, ← e₁]
-    refine tm N _ k L η κ H σ top' e₂ (hRankBounds.algebraicIndependent_of_finrank_derivation o.latticeInput (fun y => ?_) ?_) e₃ (e₁.symm ▸ hσ)
+    refine tm N _ k L η κ H σ top' e₂ (DerivationEvaluation.algebraicIndependent_of_finrank_derivation o.latticeInput (fun y => ?_) ?_) e₃ (e₁.symm ▸ hσ)
     · have s : range (fun i : {i // i ∉ range κ} => η i) = η '' (range κ)ᶜ := (image_eq_range η _).symm
       rw [s]
       have m : IntermediateField.adjoin k (range η) ≤ (algebraicClosure (IntermediateField.adjoin k (η '' (range κ)ᶜ)) L).restrictScalars k :=

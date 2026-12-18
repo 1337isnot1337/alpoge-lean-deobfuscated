@@ -60,34 +60,34 @@ def NormalizedDerivationReduction : Prop := ForallRationalValuation fun {K} L _ 
     ∀ y ∈ V.V, d y / d x ∈ V.V ∧ V.reduce2 (d y / d x) = δ (V.reduce2 y)
 
 def LocalRingStructure : Prop := ForallTranscendental fun {K L} _ _ _ W f => ∀ U : ValuationSubring L, LiesOver3 W U →
-  (∀ φ ∈ ({f, f⁻¹} : Set L), φ ∈ U → ∀ x, x ∈ compare_of_coordinate_dependence W f U ↔ ∃ s ∈ hScaleBound10 W.toSubring φ, U.valuation s = 1 ∧
-    s * x ∈ hScaleBound10 W.toSubring φ) ∧ compare_of_coordinate_dependence W f⁻¹ U = compare_of_coordinate_dependence W f U ∧ compare_of_coordinate_dependence W f U ≤ U.toSubring ∧
-  (∀ x ∈ compare_of_coordinate_dependence W f U, U.valuation x = 1 → x⁻¹ ∈ compare_of_coordinate_dependence W f U) ∧ (∀ x, IsIntegral (compare_of_coordinate_dependence W f U) x → x ∈ compare_of_coordinate_dependence W f U) ∧
-  (HasTranscendentalResidue K U f → compare_of_coordinate_dependence W f U = U.toSubring) ∧
-  (¬ HasTranscendentalResidue K U f → ∀ x ∈ compare_of_coordinate_dependence W f U, ∃ a ∈ W, U.valuation (x - algebraMap K L a) < 1) ∧
-  (∀ U', LiesOver3 W U' → (compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U' ↔ ∀ x ∈ compare_of_coordinate_dependence W f U, x ∈ U' ∧ (U.valuation x < 1 → U'.valuation x < 1))) ∧
-  ∀ f', Transcendental K f' → f' ∈ compare_of_coordinate_dependence W f U ∨ f'⁻¹ ∈ compare_of_coordinate_dependence W f U → compare_of_coordinate_dependence W f' U ≤ compare_of_coordinate_dependence W f U ∧
-    ∀ U', LiesOver3 W U' → compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U' → compare_of_coordinate_dependence W f' U = compare_of_coordinate_dependence W f' U'
+  (∀ φ ∈ ({f, f⁻¹} : Set L), φ ∈ U → ∀ x, x ∈ localizedCoordinateSubring W f U ↔ ∃ s ∈ hScaleBound10 W.toSubring φ, U.valuation s = 1 ∧
+    s * x ∈ hScaleBound10 W.toSubring φ) ∧ localizedCoordinateSubring W f⁻¹ U = localizedCoordinateSubring W f U ∧ localizedCoordinateSubring W f U ≤ U.toSubring ∧
+  (∀ x ∈ localizedCoordinateSubring W f U, U.valuation x = 1 → x⁻¹ ∈ localizedCoordinateSubring W f U) ∧ (∀ x, IsIntegral (localizedCoordinateSubring W f U) x → x ∈ localizedCoordinateSubring W f U) ∧
+  (HasTranscendentalResidue K U f → localizedCoordinateSubring W f U = U.toSubring) ∧
+  (¬ HasTranscendentalResidue K U f → ∀ x ∈ localizedCoordinateSubring W f U, ∃ a ∈ W, U.valuation (x - algebraMap K L a) < 1) ∧
+  (∀ U', LiesOver3 W U' → (localizedCoordinateSubring W f U = localizedCoordinateSubring W f U' ↔ ∀ x ∈ localizedCoordinateSubring W f U, x ∈ U' ∧ (U.valuation x < 1 → U'.valuation x < 1))) ∧
+  ∀ f', Transcendental K f' → f' ∈ localizedCoordinateSubring W f U ∨ f'⁻¹ ∈ localizedCoordinateSubring W f U → localizedCoordinateSubring W f' U ≤ localizedCoordinateSubring W f U ∧
+    ∀ U', LiesOver3 W U' → localizedCoordinateSubring W f U = localizedCoordinateSubring W f U' → localizedCoordinateSubring W f' U = localizedCoordinateSubring W f' U'
 
 def LocalRingRealization : Prop := ForallTranscendental fun {K L} _ _ _ W f => ∀ U : ValuationSubring L, LiesOver3 W U → ¬ HasTranscendentalResidue K U f →
-  (∃ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f ∧ b.compare_of_coordinate_dependence f = compare_of_coordinate_dependence W f U) ∧ (∃ Q, compare_of_coordinate_dependence W f (compositeValuationSubring W Q) = compare_of_coordinate_dependence W f U) ∧
-  (∀ V ∈ residualTranscendenceLocus W f, compare_of_coordinate_dependence W f U ≤ V.V.toSubring → ∃ P, GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f = compare_of_coordinate_dependence W f U) ∧
-    ∀ Q : Place2 K L, (∀ x ∈ compare_of_coordinate_dependence W f U, Q.1 x ≤ 1) → compare_of_coordinate_dependence W f (compositeValuationSubring W Q) = compare_of_coordinate_dependence W f U
+  (∃ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f ∧ b.localizedCoordinateSubring f = localizedCoordinateSubring W f U) ∧ (∃ Q, localizedCoordinateSubring W f (compositeValuationSubring W Q) = localizedCoordinateSubring W f U) ∧
+  (∀ V ∈ residualTranscendenceLocus W f, localizedCoordinateSubring W f U ≤ V.V.toSubring → ∃ P, GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f = localizedCoordinateSubring W f U) ∧
+    ∀ Q : Place2 K L, (∀ x ∈ localizedCoordinateSubring W f U, Q.1 x ≤ 1) → localizedCoordinateSubring W f (compositeValuationSubring W Q) = localizedCoordinateSubring W f U
 
 def LocalRingIntersection : Prop := ForallTranscendental fun {K L} _ _ _ W f => ∀ U : ValuationSubring L, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → ∀ x,
-  (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = compare_of_coordinate_dependence W f U → x ∈ b.1.V) →
-  (∀ Q : Place2 K L, compare_of_coordinate_dependence W f (compositeValuationSubring W Q) = compare_of_coordinate_dependence W f U → Q.1 x ≤ 1) → x ∈ compare_of_coordinate_dependence W f U
+  (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = localizedCoordinateSubring W f U → x ∈ b.1.V) →
+  (∀ Q : Place2 K L, localizedCoordinateSubring W f (compositeValuationSubring W Q) = localizedCoordinateSubring W f U → Q.1 x ≤ 1) → x ∈ localizedCoordinateSubring W f U
 
 def ReductionLocusConnected : Prop := ForallTranscendental fun {_ L} _ _ _ W f => ∀ S ⊆ residualTranscendenceLocus W f, S.Nonempty →
-  (∀ b b' : GoodReductionData L W, b.1 ∈ S → b'.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b'.1 ∈ S) → S = residualTranscendenceLocus W f
+  (∀ b b' : GoodReductionData L W, b.1 ∈ S → b'.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b'.1 ∈ S) → S = residualTranscendenceLocus W f
 
 def LargeDegreeDimensionAndApproximation : Prop := ForallCurveFields fun K L _ _ _ => (∀ D : Divisor3 K L, 2 * (genus2 K L : ℤ) - 1 ≤ D.degree →
   (divisorSpaceDimension D : ℤ) + genus2 K L = D.degree + 1) ∧ ∀ D E : Divisor3 K L, E ≤ D → 2 * (genus2 K L : ℤ) - 1 ≤ E.degree →
-    ∀ α ∈ boundedAdeleSpace D, ∃ x ∈ combinedStageValue D, (α - fun _ => x) ∈ boundedAdeleSpace E
+    ∀ α ∈ boundedAdeleSpace D, ∃ x ∈ riemannRochSpace D, (α - fun _ => x) ∈ boundedAdeleSpace E
 
 def DivisorSpecializationProperties : Prop := ForallTranscendental fun {K _} _ _ _ W f => (∀ (c : Preliminaries5 W f), (∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f →
-    c.t (compare_of_coordinate_dependence W f U) ≠ 0) ∧ ∀ x ∈ combinedStageValue c.D, (∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) →
-  (∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → x / c.t (compare_of_coordinate_dependence W f U) ∈ compare_of_coordinate_dependence W f U) ∧ c.IsCompatibleSection fun V => V.reduce2 x) ∧
+    c.t (localizedCoordinateSubring W f U) ≠ 0) ∧ ∀ x ∈ riemannRochSpace c.D, (∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) →
+  (∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → x / c.t (localizedCoordinateSubring W f U) ∈ localizedCoordinateSubring W f U) ∧ c.IsCompatibleSection fun V => V.reduce2 x) ∧
   (∃ c : Preliminaries5 W f, (∀ O, c.t O = if f ∈ O then 1 else f) ∧ c.D = (principalDivisorOfFunction K f)⁻ ∧
     ∀ V ∈ residualTranscendenceLocus W f, c.E V = (principalDivisorOfFunction (ResidueField W) (V.reduce2 f))⁻) ∧
   ∀ (c c' : Preliminaries5 W f) (n : ℤ), ∃ c'' : Preliminaries5 W f, (∀ O, c''.t O = c.t O * c'.t O ^ n) ∧ c''.D = c.D + n • c'.D ∧
@@ -95,33 +95,33 @@ def DivisorSpecializationProperties : Prop := ForallTranscendental fun {K _} _ _
 
 def SpecializationDegreeInequality : Prop := ForallTranscendental fun {K L} _ _ _ W f => ∀ (c : Preliminaries5 W f) (N : Finset (GoodReductionData L W)),
   (∀ b ∈ N, b.1 ∈ residualTranscendenceLocus W f) → c.D.degree + ∑ᶠ V ∈ residualTranscendenceLocus W f, (V.g - 1) + N.card ≤
-    ∑ᶠ V ∈ residualTranscendenceLocus W f, (c.E V).degree + ((genus2 K L : ℤ) - 1) + (N.image fun b => b.compare_of_coordinate_dependence f).card
+    ∑ᶠ V ∈ residualTranscendenceLocus W f, (c.E V).degree + ((genus2 K L : ℤ) - 1) + (N.image fun b => b.localizedCoordinateSubring f).card
 
 def ReductionGenusAndBranchIdentities : Prop := ForallNodalReduction fun {K L} _ _ _ {W f _ Q} ν => 2 * (genus2 K L : ℤ) - 2 = ∑ᶠ V ∈ residualTranscendenceLocus W f, (2 * V.g - 2) +
-  ν.N.card ∧ (∀ b b' : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b'.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b ≠ b' → b ∈ ν.N ∧
-    ∀ b'' : GoodReductionData L W, b''.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = b''.compare_of_coordinate_dependence f → b'' = b ∨ b'' = b') ∧
+  ν.N.card ∧ (∀ b b' : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b'.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b ≠ b' → b ∈ ν.N ∧
+    ∀ b'' : GoodReductionData L W, b''.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = b''.localizedCoordinateSubring f → b'' = b ∨ b'' = b') ∧
   (∀ c : Preliminaries5 W f, c.D.degree = ∑ᶠ V ∈ residualTranscendenceLocus W f, (c.E V).degree) ∧
   ∃ ν' : MarkedReductionData W f⁻¹ Q, ν'.N = ν.N ∧ ν'.points9 = ν.points9
 
 def Lift : Prop := ForallNodalReduction fun {_ L} _ _ _ {W f _ _} ν => ∀ (c : Preliminaries5 W f) (S : Set (ResidualTranscendentalValuation L W)),
-  (∀ V ∈ S, V.g = 0 ∧ c.E V = 0) → (∀ b ∈ ν.N, ∀ b' ∈ ν.N, b.1 ∈ S → b'.1 ∈ S → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b = b') →
+  (∀ V ∈ S, V.g = 0 ∧ c.E V = 0) → (∀ b ∈ ν.N, ∀ b' ∈ ν.N, b.1 ∈ S → b'.1 ∈ S → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b = b') →
   (∀ V ∈ residualTranscendenceLocus W f, V ∉ S → 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) →
-    ∀ y, c.IsCompatibleSection y → ∃ x ∈ combinedStageValue c.D, ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V ∧ V.reduce2 x = y V
+    ∀ y, c.IsCompatibleSection y → ∃ x ∈ riemannRochSpace c.D, ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V ∧ V.reduce2 x = y V
 
 def IsAdmissibleEmbedding : Prop := ForallTranscendental fun {_ L} _ _ _ W f => ∃ s : Finset L, ↑s ⊆ (hScaleBound10 W.toSubring f : Set L) ∧
   ∀ x ∈ hScaleBound10 W.toSubring f, x ∈ Submodule.span (gen W.toSubring {f}) (s : Set L)
 
 def ResidueGluingAndSimpleZeroLifting : Prop := ForallNodalReduction fun {K L} _ _ _ {W f _ _} ν => (∀ y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4,
   (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → f ∈ b.ring → b.2.1 (y b.1) ≤ 1) → (∀ b ∈ ν.N, ∀ b' ∈ ν.N, f ∈ b.ring →
-    b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b.2.ev (y b.1) = b'.2.ev (y b'.1)) →
+    b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b.2.ev (y b.1) = b'.2.ev (y b'.1)) →
       ∃ x ∈ hScaleBound10 W.toSubring f, ∀ V ∈ residualTranscendenceLocus W f, V.reduce2 x = y V) ∧
-  ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b ∉ ν.N → ∀ Q : Place2 K L, compare_of_coordinate_dependence W f (compositeValuationSubring W Q) = b.compare_of_coordinate_dependence f →
+  ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b ∉ ν.N → ∀ Q : Place2 K L, localizedCoordinateSubring W f (compositeValuationSubring W Q) = b.localizedCoordinateSubring f →
     (∃ c : Preliminaries5 W f, c.D = point2 Q ∧ c.E b.1 = point2 b.2 ∧ ∀ V ≠ b.1, c.E V = 0) ∧
-    ∀ u ∈ b.compare_of_coordinate_dependence f, b.2.ord2 (b.1.reduce2 u) = 1 → Q.1 u < 1 → Q.ord2 u = 1 ∧
-      ∀ Q' : Place2 K L, compare_of_coordinate_dependence W f (compositeValuationSubring W Q') = b.compare_of_coordinate_dependence f → Q'.1 u < 1 → Q' = Q
+    ∀ u ∈ b.localizedCoordinateSubring f, b.2.ord2 (b.1.reduce2 u) = 1 → Q.1 u < 1 → Q.ord2 u = 1 ∧
+      ∀ Q' : Place2 K L, localizedCoordinateSubring W f (compositeValuationSubring W Q') = b.localizedCoordinateSubring f → Q'.1 u < 1 → Q' = Q
 
 def FiniteUnionOfResidualLoci : Prop := ForallRationalValuation fun {K} L _ _ _ W => ∀ s : Finset L, s.Nonempty → (∀ x ∈ s, Transcendental K x) →
-  ∃ f, Transcendental K f ∧ residualTranscendenceLocus W f = ⋃ x ∈ s, residualTranscendenceLocus W x ∧ ∀ U, LiesOver3 W U → ∀ x ∈ s, x ∈ compare_of_coordinate_dependence W f U ∨ x⁻¹ ∈ compare_of_coordinate_dependence W f U
+  ∃ f, Transcendental K f ∧ residualTranscendenceLocus W f = ⋃ x ∈ s, residualTranscendenceLocus W x ∧ ∀ U, LiesOver3 W U → ∀ x ∈ s, x ∈ localizedCoordinateSubring W f U ∨ x⁻¹ ∈ localizedCoordinateSubring W f U
 
 def FiberCardinalityBoundWithEventualEquality : Prop := ForallCurveFields fun K L _ _ _ => ∀ x : L, Transcendental K x → ∃ T₀ : Finset K, ∀ (T : Finset K)
   (A : Finset (Place2 K L)), (∀ P, P ∈ A ↔ 1 < P.1 x ∨ P.ev x ∈ T) →
@@ -144,7 +144,7 @@ def GaussianRayAgreement.IsChartAtValuation {K L : Type} [Field K] [Field L] [Al
   c.ring W.toSubring ≤ U.toSubring
 
 def MonicGeneratingModelAtPlace : Prop := ForallNodalReduction fun {K L} _ _ _ {W f m _} ν => ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → f ∈ b.ring →
-  (∀ b' ∈ ν.N, b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f → ∃ a ∈ W, b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1) →
+  (∀ b' ∈ ν.N, b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f → ∃ a ∈ W, b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1) →
   ∃ c : GaussianRayAgreement K L m, c.φ = f ∧ c.IsChartAtValuation W b.ring ∧ c.G.Monic ∧ c.G.natDegree = finrank K⟮f⟯ L ∧ c.val c.G = 0 ∧
     K⟮f, c.z⟯ = ⊤ ∧ (∀ i j, (c.G.coeff i).coeff j ∈ W ∧ (c.h.coeff i).coeff j ∈ W) ∧ c.val c.h ≠ 0
 
@@ -164,7 +164,7 @@ def NormalizedDifferentialChartExistence : Prop := ForallNodalReduction fun {K L
 
 def IntegralClosureGeneratedByBoundedPoles : Prop := ForallNodalReduction fun {K _} _ _ _ {W f _ _} ν =>
   (∀ V ∈ residualTranscendenceLocus W f, 2 * V.g - 1 + ν.componentBranchCount V ≤ (principalDivisorOfFunction (ResidueField W) (V.reduce2 f))⁻.degree) →
-    hScaleBound10 W.toSubring f ≤ gen W.toSubring {x | x ∈ combinedStageValue (2 • (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V}
+    hScaleBound10 W.toSubring f ≤ gen W.toSubring {x | x ∈ riemannRochSpace (2 • (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V}
 
 def MarkedChartFamilyExistence : Prop := ForallRationalValuation fun {K} L _ _ _ W => ∀ (m : ℕ) (Q : Fin m → Place2 K L) (d : Derivation K L L),
   Function.Injective Q → 2 < 2 * genus2 K L + m → d ≠ 0 → ∃ Δ : ChartFamily K L m, Δ.Good W.toSubring Q d 16

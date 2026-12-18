@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the ternary plane octic from the quartic symmetric form and proves it irreducible
-over algebraically closed characteristic-zero fields, using a curve parametrisation,
-separable slices and degree bounds on factors.
+Substituting three quadratic expressions into a quartic gives an octic in four
+coordinates. From the parametrization and the function field lift, proves
+irreducibility of the plane octic and distinguishes its three permuted zero loci.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -184,11 +184,11 @@ lemma coeffs_zero_of_quadratic_relation {L : Type} [Field L] [Algebra K L] {t y 
     rw [IntermediateField.finrank_eq_one_iff_eq_top.2 htop] at hfin
     norm_num at hfin
 
-lemma octic_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) {L : Type} [Field L] [CharZero L] (P : L × L)
-    (hP : P ∈ hScale11 L) : planeOcticForm (ellipticToOctic P) = 0 := by
+lemma octic_vanishes_on_curve_image (hRightInvertible : PlaneOcticParametrization) {L : Type} [Field L] [CharZero L] (P : L × L)
+    (hP : P ∈ affineEllipticPoints L) : planeOcticForm (ellipticToOctic P) = 0 := by
   let φ := algebraMap L (AlgebraicClosure L)
   have : CharZero (AlgebraicClosure L) := charZero_of_injective_algebraMap φ.injective
-  have hm : (φ P.1, φ P.2) ∈ hScale11 (AlgebraicClosure L) := by
+  have hm : (φ P.1, φ P.2) ∈ affineEllipticPoints (AlgebraicClosure L) := by
     have h : P.2 ^ 2 = P.1 ^ 3 + P.1 + 2 := hP
     show φ P.2 ^ 2 = φ P.1 ^ 3 + φ P.1 + 2
     rw [← map_pow, h]
@@ -201,14 +201,14 @@ lemma octic_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) {L : 
   rw [e, ← map_plane_octic_form3] at h
   exact (map_eq_zero_iff φ φ.injective).1 h
 
-lemma factor_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) (hPeriodRepresentation : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K]
+lemma factor_vanishes_on_curve_image (hRightInvertible : PlaneOcticParametrization) (hCurveFunctionFieldLift : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K]
     {f g : MvPolynomial (Fin 3) K} (hfg : planeOcticPoly K = f * g) :
-    (∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) f = 0) ∨
-      (∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) g = 0) := by
+    (∀ P ∈ affineEllipticPoints K, MvPolynomial.eval (curveParamPoint P.1 P.2) f = 0) ∨
+      (∀ P ∈ affineEllipticPoints K, MvPolynomial.eval (curveParamPoint P.1 P.2) g = 0) := by
   have hDegreeBound34 : 0 < (X ^ 3 + X + 2 : K[X]).natDegree := by
     have : (X ^ 3 + X + 2 : K[X]).natDegree = 3 := by compute_degree!
     omega
-  obtain ⟨L, _, _, t, y, -, hd⟩ := hPeriodRepresentation K (X ^ 3 + X + 2) squarefree_cubic_curve_rhs hDegreeBound34
+  obtain ⟨L, _, _, t, y, -, hd⟩ := hCurveFunctionFieldLift K (X ^ 3 + X + 2) squarefree_cubic_curve_rhs hDegreeBound34
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
   have hy : y ^ 2 = t ^ 3 + t + 2 := by
     rw [hd.2.2.1]
@@ -227,7 +227,7 @@ lemma factor_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) (hPe
       linear_combination (-8) * hy
   rw [hfg, map_mul, mul_eq_zero] at hCurveVanish
   have key : ∀ h : MvPolynomial (Fin 3) K, MvPolynomial.aeval (curveParamPoint t y) h = 0 →
-      ∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) h = 0 := by
+      ∀ P ∈ affineEllipticPoints K, MvPolynomial.eval (curveParamPoint P.1 P.2) h = 0 := by
     intro h hh P hP
     have e1 : ∀ {R : Type} [CommRing R] [Algebra K R] (x z : R),
         ev x z (MvPolynomial.aeval (curveParamPoint (C X : K[X][X]) X) h) = MvPolynomial.aeval (curveParamPoint x z) h := by
@@ -276,8 +276,8 @@ lemma octicSlicePoly_separable [CharZero K] : (octicSlicePoly K).Separable := by
       47660270564229120)
     (by simp only [octicSlicePoly, map_ofNat]; ring)
 
-lemma eight_le_totalDegree_of_vanishing (hRightInvertible : IsRightInvertible) [CharZero K] [IsAlgClosed K] {f g : MvPolynomial (Fin 3) K}
-    (hfg : planeOcticPoly K = f * g) (hf : ∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) f = 0) :
+lemma eight_le_totalDegree_of_vanishing (hRightInvertible : PlaneOcticParametrization) [CharZero K] [IsAlgClosed K] {f g : MvPolynomial (Fin 3) K}
+    (hfg : planeOcticPoly K = f * g) (hf : ∀ P ∈ affineEllipticPoints K, MvPolynomial.eval (curveParamPoint P.1 P.2) f = 0) :
     8 ≤ f.totalDegree := by
   let w : Fin 3 → K[X] := ![X, 40 - X, -8]
   have hw : ∀ i, (w i).natDegree ≤ 1 := by
@@ -349,7 +349,7 @@ lemma eight_le_totalDegree_of_vanishing (hRightInvertible : IsRightInvertible) [
     have := (Multiset.card_le_card hsub).trans (card_roots' _)
     omega
 
-lemma planeOcticPoly_irreducible (hRightInvertible : IsRightInvertible) (hPeriodRepresentation : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K] :
+lemma planeOcticPoly_irreducible (hRightInvertible : PlaneOcticParametrization) (hPeriodRepresentation : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K] :
     Irreducible (planeOcticPoly K) := by
   have hNonzero : planeOcticPoly K ≠ 0 := by
     intro h
@@ -383,7 +383,7 @@ lemma planeOcticPoly_irreducible (hRightInvertible : IsRightInvertible) (hPeriod
     · have := eight_le_totalDegree_of_vanishing hRightInvertible (hfg.trans (mul_comm f g)) h
       exact Or.inl (hUnitDeg0 f hfNeZero2 (by omega))
 
-lemma coordinate_slices_injective [CharZero K] : Function.Injective fun j : Fin 3 =>
+lemma permuted_octic_loci_injective [CharZero K] : Function.Injective fun j : Fin 3 =>
     {u : Fin 4 → K | ∑ i, u i = 0 ∧ planeOcticForm (u ∘ swapOneSucc j) = 0} := by
   intro j j' h
   have hmem : (![1, 1, -2, 0] ∘ swapOneSucc j : Fin 4 → K) ∈
@@ -402,6 +402,6 @@ end plane_octic_irreducible
 
 theorem plane_octic_irreducible : OcticGeometryFromParametrization := by
   intro hRightInvertible hPeriodRepresentation K _ _ _
-  exact ⟨plane_octic_irreducible.planeOcticPoly_irreducible hRightInvertible hPeriodRepresentation, plane_octic_irreducible.coordinate_slices_injective⟩
+  exact ⟨plane_octic_irreducible.planeOcticPoly_irreducible hRightInvertible hPeriodRepresentation, plane_octic_irreducible.permuted_octic_loci_injective⟩
 
 end ArithmeticCore.PlaneOctic2

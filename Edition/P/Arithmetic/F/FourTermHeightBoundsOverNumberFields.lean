@@ -54,24 +54,24 @@ theorem logHeight_quartic_family_le (x y : M) (j : Fin 4) :
   simp only [logHeight₁_pow, logHeight₁_one, Nat.cast_ofNat] at a1 a2 a3 hMulLeftLe hHeightMul
   fin_cases j <;> simp [exceptionalTuple, logHeight₁_pow, logHeight₁_neg] <;> linarith
 
-theorem logHeight_pair_bounds (hx : x ≠ 0) (hy : y ≠ 0) (g : product_le_sections x y) : logHeight₁ y ≤ 3 * logHeight₁ x + 8 * finrank ℚ M ∧
+theorem logHeight_pair_bounds (hx : x ≠ 0) (hy : y ≠ 0) (g : ExceptionalCurveEquation x y) : logHeight₁ y ≤ 3 * logHeight₁ x + 8 * finrank ℚ M ∧
     logHeight₁ x + logHeight₁ y ≤ 2 * logHeight₁ (2 * x / (x + 1) ^ 2) + 10 * finrank ℚ M := by
-  unfold product_le_sections at g
+  unfold ExceptionalCurveEquation at g
   have x1 : x + 1 ≠ 0 := fun z => by simp [z, hx, hy] at g
   have a0 := logHeight_ofNat_le (M := M) 2
   have a1 := logHeight_le_of_quadratic (x := y) (a := 2 * x / (x + 1) ^ 2 + -2) (b := 1) (by field_simp; linear_combination g)
   have a2 := logHeight_le_of_quadratic (x := x) (a := 2 * (2 * x / (x + 1) ^ 2)⁻¹ + -2) (b := 1) (by field_simp; ring)
   have a3 := logHeight_add_le_finrank (2 * x / (x + 1) ^ 2) (-2)
-  have hMulLeftLe := logHeight_add_le_finrank (2 * (2 * x / (x + 1) ^ 2)⁻¹) (-2)
+  have hAddInvBound := logHeight_add_le_finrank (2 * (2 * x / (x + 1) ^ 2)⁻¹) (-2)
   have hHeightMul := logHeight₁_mul_le 2 (2 * x / (x + 1) ^ 2)⁻¹
   have hLogMul := logHeight₁_mul_le (2 * x) ((x + 1) ^ 2)⁻¹
   have a7 := logHeight_add_le_finrank x 1
-  simp only [logHeight₁_pow, logHeight₁_one, logHeight₁_neg, logHeight₁_inv, Nat.cast_ofNat] at a1 a2 a3 hMulLeftLe hLogMul a7
+  simp only [logHeight₁_pow, logHeight₁_one, logHeight₁_neg, logHeight₁_inv, Nat.cast_ofNat] at a1 a2 a3 hAddInvBound hLogMul a7
   rw [logHeight₁_inv] at hHeightMul
   rw [← div_eq_mul_inv] at hLogMul
   constructor <;> linarith [logHeight₁_mul_le 2 x]
 
-theorem logHeight_sum_bounded_of_degenerate (hx : x ≠ 0) (hy : y ≠ 0) (g : product_le_sections x y) (h : Lw (2 * x / (x + 1) ^ 2) = 0 ∨ x ^ 8 = 1 ∨ y ^ 8 = 1) :
+theorem logHeight_sum_bounded_of_degenerate (hx : x ≠ 0) (hy : y ≠ 0) (g : ExceptionalCurveEquation x y) (h : Lw (2 * x / (x + 1) ^ 2) = 0 ∨ x ^ 8 = 1 ∨ y ^ 8 = 1) :
     logHeight₁ x + logHeight₁ y ≤ 36 * finrank ℚ M := by
   have u : ∀ z : M, z ^ 8 = 1 → logHeight₁ z = 0 := fun z e => by simpa [logHeight₁_pow] using congrArg logHeight₁ e
   have a0 := logHeight_ofNat_le (M := M) 2
@@ -93,8 +93,8 @@ end
 variable {F : Type} [Field F] [NumberField F] {S : Set (HeightOneSpectrum (𝓞 F))} (hS : S.Finite)
 include hS
 
-theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG : product_le_sections x y) (hg : 2 * x ^ 2 + 3 * x + 2 ≠ 0)
-    (hMulLe33 : AvoidsOrderEight S (exceptionalTuple x y)) : (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
+theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG : ExceptionalCurveEquation x y) (hg : 2 * x ^ 2 + 3 * x + 2 ≠ 0)
+    (hAvoidsOrderEight : AvoidsOrderEight S (exceptionalTuple x y)) : (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
       v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) ≤ 7 / 4 * logHeight₁ x + primeLogNormSum (· ∈ S) + 18 * finrank ℚ F := by
   have hI : logHeight₁ (2 * x ^ 2 + 3 * x + 2) ≤ 2 * logHeight₁ x + 32 * finrank ℚ F := by
     have a1 := logHeight₁_mul_le ((4 * x + 3) ^ 2 + 7) 8⁻¹
@@ -131,7 +131,7 @@ theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG 
     have hm1 : m ≠ 1 := by
       rintro rfl
       simp only [Nat.cast_one, mul_one] at hValLe
-      exact hMulLe33 v hOff6 hValLe
+      exact hAvoidsOrderEight v hOff6 hValLe
     rw [hxm, WithZero.exp_le_exp]
     omega
   have hPb : ∀ v, Pl v → v.valuation F x⁻¹ ≤ WithZero.exp (-((2 : ℕ) : ℤ)) := by
@@ -304,7 +304,7 @@ theorem exponent_mul_logHeight_le_ack (N : ℕ) (h7 : 7 ≤ N) (hMulLe33 : N ≠
   rw [← logHeight_pow, show x ^ N = c⁻¹ * fun i => c i * x i ^ N from funext fun i =>
     (inv_mul_cancel_left₀ (c0 i) _).symm]
   refine (logHeight_mul_le _ _).trans (add_le_add le_rfl (logHeight_le_ack_of_local_conditions (finite_setOf_valuation_ne_one c0) p 0 fun v hWitness k hk => ?_))
-  have g := fun j => ratio_const_of_sq_eq h7 (t := 1) (i := j) (j := k) (fun i => div_ne_zero (p.2.1 i) one_ne_zero) hWitness
+  have g := fun j => valuation_gap_and_exponent_eq_eight h7 (t := 1) (i := j) (j := k) (fun i => div_ne_zero (p.2.1 i) one_ne_zero) hWitness
     (by rw [div_one, div_one]) (by
       rw [map_div₀]; exact (div_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 (p.2.1 k)))).2 (hk j) :
       v.valuation F (c j * x j ^ N / (c k * x k ^ N)) ≤ 1)

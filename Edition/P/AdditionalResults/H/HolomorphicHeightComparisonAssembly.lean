@@ -23,7 +23,7 @@ theorem composeLeft (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (add
         one_ne_zero, fun O _ _ => ⟨1, Fin.elim0, by simp⟩, fun i => i.elim0⟩
     | insert i s _ ih =>
       rw [Finset.sup_insert]
-      obtain ⟨_, _, j, f, a⟩ := exists_power_series_correction (W i) (s.sup W) ((fg_top_iff_fg _).1 (h i).1) ((fg_top_iff_fg _).1 ih.1)
+      obtain ⟨_, _, j, f, a⟩ := exists_algebra_sup_fg_and_isAlgebraic (W i) (s.sup W) ((fg_top_iff_fg _).1 (h i).1) ((fg_top_iff_fg _).1 ih.1)
       exact add k (W i) _ (h i) (sub k (W i) _ _ j ih f a)
   rw [← Finset.sup_univ_eq_iSup]
   exact key _

@@ -15,7 +15,7 @@ variable {L Ω F : Type} [Field L] [Field Ω] [Field F] [Algebra L Ω] [Algebra 
 
 def insertedSpecialization {S : NodalConfiguration L} (M : GaussianRayAgreement Ω F S) (E : Finset S.ComponentPlace) (C : E → ReductionChart L Ω F) (x : Place5 Ω F) :
     Σ i, Place5 L (S.extendedField C i) :=
-  if h : ∃ e : E, M.Over x e.1 then S.gadget_inputs_of_ingredients C h.choose ((C h.choose).τ x) else S.includeDirections C (M.sp x)
+  if h : ∃ e : E, M.Over x e.1 then S.insertedLinePlace C h.choose ((C h.choose).τ x) else S.includeDirections C (M.sp x)
 
 def insertedParameter {S : NodalConfiguration L} (M : GaussianRayAgreement Ω F S) (E : Finset S.ComponentPlace) (C : E → ReductionChart L Ω F) :
     (Σ i, Place5 L (S.extendedField C i)) → F
@@ -43,7 +43,7 @@ theorem inserted_model_exists : InsertedModelStep := by
     rcases hOverCases x e e'.1 h h' with h2 | h2
     · exact (Subtype.ext h2).symm
     · exact absurd (h2 ▸ e.2) (hEquivNotMem e')
-  have hOverEq : ∀ x (e : E), M.Over x e.1 → insertedSpecialization M E C x = S.gadget_inputs_of_ingredients C e ((C e).τ x) := by
+  have hOverEq : ∀ x (e : E), M.Over x e.1 → insertedSpecialization M E C x = S.insertedLinePlace C e ((C e).τ x) := by
     intro x e h
     have hh : ∃ e : E, M.Over x e.1 := ⟨e, h⟩
     have he : hh.choose = e := uniq x _ _ hh.choose_spec h
@@ -54,15 +54,15 @@ theorem inserted_model_exists : InsertedModelStep := by
     intro x h
     unfold insertedSpecialization
     rw [dif_neg h]
-  have hNoneEq2 : ∀ e : E, I.other4 (S.gadget_inputs_of_ingredients C e none) = S.includeDirections C e.1 := by
+  have hNoneEq2 : ∀ e : E, I.other4 (S.insertedLinePlace C e none) = S.includeDirections C e.1 := by
     intro e; rw [← I.head e, I.mapEq]
-  have hSomeZeroEq : ∀ e : E, I.other4 (S.gadget_inputs_of_ingredients C e (some 0)) = S.includeDirections C (S.other4 e.1) := by
+  have hSomeZeroEq : ∀ e : E, I.other4 (S.insertedLinePlace C e (some 0)) = S.includeDirections C (S.other4 e.1) := by
     intro e; rw [← I.tail e, I.mapEq]
-  have cases : ∀ β' : Σ i, Place5 L (S.extendedField C i), (∃ β, β' = S.includeDirections C β) ∨ ∃ e l, β' = S.gadget_inputs_of_ingredients C e l := by
+  have cases : ∀ β' : Σ i, Place5 L (S.extendedField C i), (∃ β, β' = S.includeDirections C β) ∨ ∃ e l, β' = S.insertedLinePlace C e l := by
     rintro ⟨i | e, P⟩
     · exact Or.inl ⟨⟨i, P⟩, rfl⟩
     · obtain ⟨l, hl⟩ := (C e).line.bij.2 P
-      exact Or.inr ⟨e, l, by rw [NodalConfiguration.gadget_inputs_of_ingredients, hl]⟩
+      exact Or.inr ⟨e, l, by rw [NodalConfiguration.insertedLinePlace, hl]⟩
   have hOptionCases : ∀ (l : Option L), l = none ∨ l = some 0 ∨ ∃ l', l = some l' ∧ l' ≠ 0 := by
     intro l
     rcases l with _ | l'
@@ -96,13 +96,13 @@ theorem inserted_model_exists : InsertedModelStep := by
         · exact Or.inr (by rw [h2])
   ·
     intro e l x
-    show insertedSpecialization M E C x = S.gadget_inputs_of_ingredients C e l ∨ insertedSpecialization M E C x = I.other4 (S.gadget_inputs_of_ingredients C e l) ↔ _
+    show insertedSpecialization M E C x = S.insertedLinePlace C e l ∨ insertedSpecialization M E C x = I.other4 (S.insertedLinePlace C e l) ↔ _
     by_cases hx : ∃ e : E, M.Over x e.1
     · obtain ⟨e', heOver⟩ := hx
       rw [hOverEq x e' heOver]
       constructor
       · intro h2
-        have main : S.gadget_inputs_of_ingredients C e' ((C e').τ x) = S.gadget_inputs_of_ingredients C e l → M.Over x e.1 ∧ (C e).τ x = l := by
+        have main : S.insertedLinePlace C e' ((C e').τ x) = S.insertedLinePlace C e l → M.Over x e.1 ∧ (C e).τ x = l := by
           intro h3
           obtain ⟨rfl, h4⟩ := gadget_injective S E C h3
           exact ⟨heOver, h4⟩
@@ -164,7 +164,7 @@ theorem inserted_model_exists : InsertedModelStep := by
   ·
     intro e l
     refine (mem_branches_iff_partner_ne_self I.toSkeleton _).trans ?_
-    show I.other4 (S.gadget_inputs_of_ingredients C e l) ≠ S.gadget_inputs_of_ingredients C e l ↔ _
+    show I.other4 (S.insertedLinePlace C e l) ≠ S.insertedLinePlace C e l ↔ _
     rcases hOptionCases l with rfl | rfl | ⟨l', rfl, hl⟩
     · rw [hNoneEq2]
       simp only [true_or, iff_true]

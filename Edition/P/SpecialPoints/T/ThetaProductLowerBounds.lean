@@ -16,7 +16,7 @@ open PureShimura2 PureShimura2.Z PureShimura2.H PureShimura2.Z.logT MvPolynomial
 open Siegel2.F (AlgNumbers definingIdealOver embed2)
 open MixedShimura2.Special2 (projectiveHeight logRootDiscriminant2)
 open Module (finrank)
-theorem prod_X_coeff_bound {κ ι : Type} [Fintype κ] {R : ℕ} (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (e : ι → κ) {T : Finset ι} (c : T.card ≤ R) :
+theorem prod_X_coeff_bound {κ ι : Type} [Fintype κ] {R : ℕ} (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (e : ι → κ) {T : Finset ι} (c : T.card ≤ R) :
     productCoeff (A 1 R) (∏ j ∈ T, X (e j) : MvPolynomial κ ℂ) := polynomial_bound_mono2 (AlgebraicHeight.boundedPoly_prod n c fun _ _ => AlgebraicHeight.poly_bound_X (K.P.eq_zero_of_zsmul_eq_zero b) _) (AlgebraicHeight.iterate_le_A_one_of_large b)
 theorem prod_projective_coords_ne_zero {κ α : Type} {θ : α → κ → ℂ} {p c} {T : Finset κ} (t : ∏ j ∈ T, θ p j ≠ 0) (n : θ p c ≠ 0) : ∏ j ∈ T, embed2 θ c p j ≠ 0 :=
   Finset.prod_ne_zero_iff.2 fun j m => div_ne_zero (Finset.prod_ne_zero_iff.1 t j m) n
@@ -45,7 +45,7 @@ theorem mul_le_pow_mul_of_exponent_bound {h l r : ℝ} {a b c d : ℕ} (hrZeroCo
 theorem cartan_eq_neg_one {x y z G : ℕ} (a : x ≤ G) (b : y ≤ G) (c : z ≤ G) : x + y + 1 ≤ A 1 G ∧ x * y ≤ A 1 G ∧ x + (y + 1) * (z * z) ≤ A 1 G :=
   ⟨ad_cube_zero_real_cast (by nlinarith [Nat.zero_le (G ^ 3), Nat.zero_le (G ^ 2)]), ad_cube_zero_real_cast (by nlinarith [Nat.mul_le_mul a b, Nat.zero_le (G ^ 3)]),
     ad_cube_zero_real_cast (by nlinarith [Nat.mul_le_mul c c, Nat.mul_le_mul b (Nat.mul_le_mul c c)])⟩
-theorem nested_iterate_le_integer_log_height {F : ℕ → ℕ} (g : GroundRelation F) {R i : ℕ} (h : i ≤ 2 ^ R) : F^[25] ((F^[60])^[i] (F^[9] R)) ≤ integerLogHeight (hxPolar F) R := by
+theorem nested_iterate_le_integer_log_height {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R i : ℕ} (h : i ≤ 2 ^ R) : F^[25] ((F^[60])^[i] (F^[9] R)) ≤ integerLogHeight (hxPolar F) R := by
   have : 2 ^ R ≤ hxPolar F R := (scale2 (by omega) (by omega)).trans ((A_le_of_ground_relation g (by omega) R).trans (iterate_mono_left (j := 1) g (by omega) R))
   have := @Nat.one_le_two_pow R
   rw [integerLogHeight, ← Function.iterate_mul, ← Function.iterate_add_apply, ← Function.iterate_add_apply]

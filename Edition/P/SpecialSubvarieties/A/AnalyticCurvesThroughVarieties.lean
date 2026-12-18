@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2 Siegel2.FrobeniusProjectiveFiltration Filter Topology MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 open ZilberPink3.H (permutationTags)
 variable {ι σ : Type}
 
@@ -48,7 +48,7 @@ theorem analytic_at_aeval [Fintype ι] {y : ℂ → ι → ℂ} (h : AnalyticAt 
   ((Complex.analyticAt_iff_eventually_differentiableAt.1 h).mono fun _ a => (has_deriv_at_aeval_curve a.hasDerivAt f).differentiableAt)
 theorem local_chart_mono {F : Type} [Field F] {X X' Z : ℕ} {z : ι → F} {I : σ → ι} {P} (h : LocalAlgebraicChart X Z z I P) (l : X ≤ X') : LocalAlgebraicChart X' Z z I P :=
   ⟨h.ind, fun j => (h.sz j).mono l, h.root, h.sep, h.free⟩
-theorem add_mul_self_le_slot {X : ℕ} (h : ContainsSpecialLinear2 X) : X + X * X ≤ slotDegree 4 X := ((Le.pairSub le_rfl).add ((Le.pairSub (j := 2) le_rfl).mul (Le.pairSub le_rfl))) h
+theorem add_mul_self_le_slot {X : ℕ} (h : ScaleAtLeast65536 X) : X + X * X ≤ slotDegree 4 X := ((Le.pairSub le_rfl).add ((Le.pairSub (j := 2) le_rfl).mul (Le.pairSub le_rfl))) h
 theorem aeval_cast_eq [Fintype ι] {k : MixedShimura2.Special2.ComplexSubfield} (z : ι → k) (f : MvPolynomial ι ℤ) : aeval (permutationTags z) f = ((aeval z f : k) : ℂ) :=
   (ring_hom_aeval_derivative (v := z) (algebraMap k ℂ) f).1.symm
 

@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.L
 open Matrix Module
 open Complex Filter Topology
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y b : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x y b : Vec2 D.n ℝ}
 
 variable (D y) in
 def realToComplexEmbedding : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℂ where
@@ -58,11 +58,11 @@ theorem periodCoordinate_le_of_compatible (h : D.TorsionMatrixCompatibility U y)
   rw [show ad D.L ℝ y *ᵥ z.1 = 0 from congrArg Subtype.val e, mulVec_zero, smul_zero, add_zero] at h1
   rw [ad_sq_on_pp_eq_neg a z.2.2, two_smul, add_neg_cancel_left, mulVec_neg, dotProduct_neg] at h2
   linarith
-theorem compatible_of_mem_slice (h : D.TorsionMatrixCompatibility U y) (a : x ∈ D.scheme_bound_of_auxiliary_inputs U y) : D.TorsionMatrixCompatibility U x := ⟨a.1, h.2.1, fun z c => by
+theorem compatible_of_mem_slice (h : D.TorsionMatrixCompatibility U y) (a : x ∈ D.subspaceSlice U y) : D.TorsionMatrixCompatibility U x := ⟨a.1, h.2.1, fun z c => by
   rw [← sub_add_cancel x y, ad_add, add_mulVec]
   exact add_mem (realSpan_isSub h.2.1 _ a.2 _ (cast_mem_realSpan c)) (h.2.2 z c)⟩
-theorem slice_subset_of_le (hc : Lie.Comparison2) (co : Lie.PeriodDomainCompatibility) {V : ShiftedBaseIndex D.n} (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (l : project2 U ⊓ D.pp y ≤ project2 V) :
-    D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs V y := by
+theorem slice_subset_of_le (hc : Lie.Comparison2) (co : Lie.PeriodDomainCompatibility) {V : RationalSubspace D.n} (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (l : project2 U ⊓ D.pp y ≤ project2 V) :
+    D.subspaceSlice U y ⊆ D.subspaceSlice V y := by
   intro x a
   obtain ⟨b, hBMem, hMemIff⟩ := exists_rep_mem_iff_invariant hc co h.1 a.1
   exact ⟨a.1, (hMemIff _ (realSpan_isSub h'.2.1) (ad_mulVec_mem_of_generators h'.2.2)).2 (l ⟨(hMemIff _ (realSpan_isSub h.2.1) (ad_mulVec_mem_of_generators h.2.2)).1 a.2, hBMem⟩)⟩
@@ -77,7 +77,7 @@ theorem energy_valuation_bounds_hold (hc : Lie.Comparison2) (co : Lie.PeriodDoma
       ((Submodule.eq_of_le_of_finrank_le l (by rw [finrank_inf_pp_eq_two_mul h, finrank_inf_pp_eq_two_mul h']; omega)).ge.trans inf_le_left))⟩
   classical
   choose! V z k1_2 k2 using k
-  have n : ∀ S ∈ 𝒳, y ∈ S → D.TorsionMatrixCompatibility (V S) y ∧ S = D.scheme_bound_of_auxiliary_inputs (V S) y := fun S a c =>
+  have n : ∀ S ∈ 𝒳, y ∈ S → D.TorsionMatrixCompatibility (V S) y ∧ S = D.subspaceSlice (V S) y := fun S a c =>
     have m := (k2 S a).le c
     ⟨compatible_of_mem_slice (k1_2 S a) m, (k2 S a).trans (Set.ext fun x => and_congr_right' (by
       rw [← sub_add_sub_cancel x y, Submodule.add_mem_iff_left _ m.2]))⟩

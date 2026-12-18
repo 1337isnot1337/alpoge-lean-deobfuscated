@@ -47,13 +47,13 @@ theorem open_intersection_finiteness : EventualSpanStep := by
     | smul f x _ hx => exact ⟨smul_mem_box_of_mul_mem (fun g _ => Submodule.mem_top) hx.1, smul_mem_vanishing_set f hx.2⟩
   let bN := Module.finBasis F N
   choose r u q hui hq5 hFormula2 hQPos3 hsum using fun j => hClassAux k F F ⊤ (X.R b 0) (bN j : F ⊗[k] F) (hNSubW _ (bN j).2).1
-  let absSum : Divisor2 k F := ∑ x : (Σ j, Fin (r j)), Finsupp.mapRange (fun z : ℤ => |z|) abs_zero (isBetweenAt_of_affine k (u x.1 x.2))
-  have hAbsLe : ∀ (x : Σ j, Fin (r j)) Q, |isBetweenAt_of_affine k (u x.1 x.2) Q| ≤ absSum Q := by
+  let absSum : Divisor2 k F := ∑ x : (Σ j, Fin (r j)), Finsupp.mapRange (fun z : ℤ => |z|) abs_zero (principalDivisor k (u x.1 x.2))
+  have hAbsLe : ∀ (x : Σ j, Fin (r j)) Q, |principalDivisor k (u x.1 x.2) Q| ≤ absSum Q := by
     intro x Q
-    have hQ : absSum Q = ∑ y : (Σ j, Fin (r j)), |isBetweenAt_of_affine k (u y.1 y.2) Q| := by
+    have hQ : absSum Q = ∑ y : (Σ j, Fin (r j)), |principalDivisor k (u y.1 y.2) Q| := by
       simp only [absSum, Finsupp.finset_sum_apply, Finsupp.mapRange_apply]
     rw [hQ]
-    exact Finset.single_le_sum (f := fun y : (Σ j, Fin (r j)) => |isBetweenAt_of_affine k (u y.1 y.2) Q|)
+    exact Finset.single_le_sum (f := fun y : (Σ j, Fin (r j)) => |principalDivisor k (u y.1 y.2) Q|)
       (fun y _ => abs_nonneg _) (Finset.mem_univ x)
   have huMem11 : ∀ x : (Σ j, Fin (r j)), u x.1 x.2 ∈ riemannRochSpace2 k absSum := by
     intro x

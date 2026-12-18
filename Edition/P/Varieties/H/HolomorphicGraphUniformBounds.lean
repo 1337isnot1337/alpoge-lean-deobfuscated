@@ -23,7 +23,7 @@ theorem differentiable_tail (n : ℕ) : Differentiable ℂ fun q : Fin (n + 1) �
 theorem differentiableOn_cons {n : ℕ} {U : Set (Fin n → ℂ)} {t : (Fin n → ℂ) → ℂ} (h : DifferentiableOn ℂ t U) : DifferentiableOn ℂ (fun ξ => (Fin.cons (t ξ) ξ : Fin (n + 1) → ℂ)) U :=
   differentiableOn_pi.2 fun i => Fin.cases h (fun i => (differentiable_apply i).differentiableOn) i
 
-theorem compare_of_coordinate_dependence {n : ℕ} {P : Set ((Fin n → ℂ) × ℂ)} {Ω : Set (Fin (n + 1) → ℂ)} {root : (Fin (n + 1) → ℂ) → ℂ} {q : Fin (n + 1) → ℂ} (o : Ω ∈ 𝓝 q)
+theorem exists_ball_eventually_differentiableOn_and_norm_le {n : ℕ} {P : Set ((Fin n → ℂ) × ℂ)} {Ω : Set (Fin (n + 1) → ℂ)} {root : (Fin (n + 1) → ℂ) → ℂ} {q : Fin (n + 1) → ℂ} (o : Ω ∈ 𝓝 q)
     (c : ContinuousOn root Ω) (m : ∀ q ∈ Ω, (Fin.tail q, root q) ∈ P) {t : (Fin n → ℂ) → ℂ} (e : ∀ᶠ p in 𝓝[P] (Fin.tail q, root q), t p.1 = p.2)
     {h : ℕ → (Fin n → ℂ) × ℂ → ℂ} {ρ r : ℝ} (hRhoPos22 : 0 < ρ) (hrPos15 : 0 < r) (d : ∀ i, DifferentiableOn ℂ (fun ξ => h i (ξ, t ξ)) (ball (Fin.tail q) ρ))
     (mv : ∀ i y s, 0 < s → ball y s ⊆ ball (Fin.tail q) ρ →

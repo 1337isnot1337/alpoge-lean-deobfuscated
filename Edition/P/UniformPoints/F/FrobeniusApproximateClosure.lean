@@ -16,7 +16,7 @@ open Fintype (card)
 open DerivationHeights.Frame2 (IsCartierOperator2 primesAtTop upperThreshold residueImage2 Corresponds residueImageSpan exists_cartier_operator)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis reductionAxioms_holds residue_degree_trace_compat)
 open DerivationHeights.ModPReduction.Preliminaries12 (mem_reduceSpan_iff reduce_mul4 reduce_prod2)
-open DerivationHeights.ModPReduction.hPos13 (algebraMap_reduce eventually_reduceSpan_prod eventually_reduceSpan_span_pow eventually_prime2 fg_finset_prod reduce_one3)
+open DerivationHeights.ModPReduction.GradedModuleValuations (algebraMap_reduce eventually_reduceSpan_prod eventually_reduceSpan_span_pow eventually_prime2 fg_finset_prod reduce_one3)
 open Coordinates4 (Qbar)
 open DifferentialHeightBounds.CoordinateBoundAssembly (nz eventually_frobenius_mul_pow bound_mem_span_mul)
 variable {Ω R L τ κ I : Type} [Field Ω] [Field R] [Field L] [Algebra Qbar Ω] [Algebra Ω R] [Algebra Qbar R] [Algebra Ω L] [Algebra Qbar L] [Fintype τ] [Fintype κ] [Fintype I]
@@ -26,8 +26,8 @@ def ExponentVector (W : ValuationFamily Qbar) (t : τ → Ω) (y : κ → R) (s 
 def approxClosure (W : ValuationFamily Qbar) (t : τ → Ω) (y : κ → R) (s r a : ℕ) (U H V : Submodule Ω R) : Prop :=
   ExponentVector W t y s r fun p _ C j => ∀ g ∈ residueImageSpan (W Ω p) (W R p) U ^ (a * j) * residueImageSpan _ _ H, C g ∈ residueImageSpan (W Ω p) (W R p) V
 variable {W : ValuationFamily Qbar} {ι : I → R →ₐ[Ω] L} [IsScalarTower Qbar Ω R] [IsScalarTower Qbar Ω L] [boundedStrip Qbar Ω] [boundedStrip Qbar R] [boundedStrip Qbar L] {t : τ → Ω} {y : κ → R}
-theorem power_bound_of_integral_basis_change (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁} {D : κ → Derivation Ω R R} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (rel : ∀ O, RelativeDerivation Ω O → ∀ m g γ, FieldInequalityAt D₁ O m g γ ↔ FieldInequalityAt D O m g γ) {s r a : ℕ} (s0 : 0 < s) {U H : Submodule Ω R} (fU : U.FG) (hHFG : H.FG) (hSpanLe23 : U ≤ inWidth D s)
+theorem power_bound_of_integral_basis_change (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁} {D : κ → Derivation Ω R R} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
+    (rel : ∀ O, IsDiscreteValuationRingOver Ω O → ∀ m g γ, HasLogJacobianValuationBound D₁ O m g γ ↔ HasLogJacobianValuationBound D O m g γ) {s r a : ℕ} (s0 : 0 < s) {U H : Submodule Ω R} (fU : U.FG) (hHFG : H.FG) (hSpanLe23 : U ≤ inWidth D s)
     (hHLe17 : H ≤ inWidth D ((r + 1) * a + 1)) : approxClosure W t y s r a U H (inWidth D (a + 1)) := by
   obtain ⟨v, hvSub, rfl⟩ := fg_def.1 fU
   obtain ⟨h, hhSub, rfl⟩ := fg_def.1 hHFG
@@ -36,7 +36,7 @@ theorem power_bound_of_integral_basis_change (lim : ExistsGrowthSubmodule) (hW :
   have f2 := (fg_span (R := Qbar) hvSub).pow a
   obtain ⟨M, -, hLimSpec, -, hM⟩ := lim W hW R (τ ⊕ κ) _ s (r + 1) _ _ s0 ((f1 (card τ * s)).mul f2) ((f1 (card τ * (r + 1))).mul (fg_span hhSub)) D₁ f₁
   have hMemLevel : ∀ g ∈ M, g ∈ inWidth D (a + 1) := fun g hg => mem_in_width_iff_height_conductor_bound.2 fun O o => (rel O o _ _ _).1 (by
-    have o' : RelativeDerivation Qbar O := o.dropUnit
+    have o' : IsDiscreteValuationRingOver Qbar O := o.dropUnit
     have := hM O o' a 1 one_ne_zero (.inr (by
       rw [map_one, one_pow, one_pow]
       exact ⟨bound_mul_of_mem_span_pow t o'.2 o.2 _ _ fun x hx => (rel O o _ _ _).2 (mem_in_width_iff_height_conductor_bound.1 (hSpanLe23 (subset_span hx)) O o),
@@ -73,8 +73,8 @@ theorem eventually_frobenius_lift_bound (hW : IntegralChangeOfBasis W) (t : τ �
     exact congrArg (fun u => span _ (insert 1 (range u))) (funext fun a => (algebraMap_reduce _ _).symm)
   rw [e1, a1.1, a2.1, b1, b2, first_index_card_le_two_pow_T, hSpanEq]
   exact mul_pow_mul_eq_collect_right_powers _ _ _ _ _ _ _ _
-theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁ D₂} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (f₂ : hFLe3 (k := Qbar) (Z t y ι) D₂) (un : ∀ D, hFLe3 (k := Qbar) (Z t y ι) D → D = D₂) {U K V : Submodule Ω R} {M 𝒦 : Submodule Qbar L} (fU : U.FG) (hKFG3 : K.FG) (hVFG2 : V.FG)
+theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁ D₂} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
+    (f₂ : TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D₂) (un : ∀ D, TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D → D = D₂) {U K V : Submodule Ω R} {M 𝒦 : Submodule Qbar L} (fU : U.FG) (hKFG3 : K.FG) (hVFG2 : V.FG)
     (hMFG3 : M.FG) (hKFG2 : 𝒦.FG) {s r a c l : ℕ} (s0 : 0 < s) {b : Fin l → Ω} (hb : range t ⊆ range b) (cl : approxClosure W t y s r a U K V) (hSpanK2 : span Ω (𝒦 : Set L) = pm ι K)
     (hKGrowth : ∀ g ∈ 𝒦, Good Qbar t y ι ((r + 1) * a + 1) c b g) (hM : ∀ g ∈ M, Good Qbar t y ι s ((card τ + 1) * s) b g ∧ g ∈ pm ι U) : ∃ M' : Submodule Qbar L, M'.FG ∧
       (∀ g ∈ M', Good Qbar t y ι (a + 1) ((card τ + 1) * (a + 1)) b g ∧ g ∈ pm ι V) ∧ ExponentVector W t y s r fun p _ C j => ∀ G : Set R, (∀ g ∈ G, g ∈ W R p) →
@@ -94,7 +94,7 @@ theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim
     obtain ⟨ι', h, -⟩ := hm
     obtain ⟨⟨C, hC⟩, -, sec⟩ := cr
     have := slotDegree (W Qbar p) (W Ω p) (W L p)
-    have u := (sec ι' h C C' hC hC' _ _ (cl C j hC hp)).1 g (normalize_with_positions ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
+    have u := (sec ι' h C C' hC hC' _ _ (cl C j hC hp)).1 g (mem_pm_pow_mul_of_mem_span_pow_mul ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
       ((span_le.2 fun a x => by
         obtain ⟨g, a1, a2, a3⟩ := mem_reduceSpan_iff.1 x
         exact mem_reduceSpan_iff.2 ⟨g, (hM g a1).2, a2, a3⟩).trans (hReduceU ι' h).le) (Eq.trans hSpanReduceK (by rw [hSpanK2]; exact gens6 ι' h)) ((ke j hp).le hg))
@@ -124,8 +124,8 @@ theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim
     rintro _ ⟨g, hg, rfl⟩
     exact ⟨e1.le (subset_span ⟨g, hg, rfl⟩), hgMem8 C' hC' j _ (Finset.mem_singleton_self _) hp g
       ((ke j hp).ge (mul_le_mul' le_rfl (mul_le_mul' (pow_le_pow_left' l₀ _) le_rfl) hg))⟩
-theorem submodule_comparison_of_integral_basis_change (hW : IntegralChangeOfBasis W) {z : Option κ → R} {D₀ D₁ D₃} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (f₃ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) (z ∘ some)) D₃) {U V : Submodule Ω R} {K : ℕ → Submodule Ω R} (fU : U.FG) (hVFG2 : V.FG) {n s a N J : ℕ}
+theorem submodule_comparison_of_integral_basis_change (hW : IntegralChangeOfBasis W) {z : Option κ → R} {D₀ D₁ D₃} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
+    (f₃ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) (z ∘ some)) D₃) {U V : Submodule Ω R} {K : ℕ → Submodule Ω R} (fU : U.FG) (hVFG2 : V.FG) {n s a N J : ℕ}
     (lt : Module.finrank Ω V < n) (hKFG3 : ∀ i ≤ n, K i ≠ ⊥) (ch : ImportedChain (D₁ <| .inl ·) (U ^ a) K n) {ρ : R} (r : ρ ≠ 0) (s0 : 0 < s) (hIndexJ : (card κ + 2) * s ≤ J * a)
     (cl : ∀ i : Fin (n + 1), approxClosure W t y s (s * (N + i)) a U (K i) V) : ExponentVector W t y s 0 fun p _ C _ => ∀ G ≤ residueImageSpan (W Ω p) (W R p) U,
       residueImageSpan (W Ω p) (W R p) (span Ω (insert 1 (range z)) ^ J * span Ω {ρ}) ≤ G → ∃ (i : Fin (n + 1)) (j : ℕ), p = s * j + (s * (N + i) + 1) ∧ ∃ F ≤ residueImageSpan (W Ω p) (W R p) V,

@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 variable {N L W c₀ p₀ : ℕ}
@@ -42,7 +42,7 @@ theorem exists_specialization_package (int : GenericIntegralityTransfer) (hq : H
     (Ω : Type) [Field Ω] [Algebra Qbar Ω] [IsAlgClosed Ω], N ≤ W → HeightGrowthHyp w.f L W w.U → HeightGrowthHyp w.f' L W w.U → c₀ ≤ σ → T ≤ W ^ ρ →
     TranscendenceDegreeBound (vanishingPolys P₀ T) N → Fintype.card J ≤ W ^ σ → (∀ j, ∃ B, IsRationalOver w.E (W ^ σ) (ψ j) B ∧ B ≠ 0) →
     (∀ a b, w.Dg a b → ∀ j, w.μ.pairDistance (coordFun3 j) (ψ j) a b ≤ 0) → (∀ a b, (∃ b₀, w.Dg a b₀) → withinBounds w.f' 0 n₀ b →
-      projLogHeight (relfinrank_bounds_of_orbit_card w.f' 0 b n₀) ≤ w.U + w.U → (∀ j, w.μ.pairDistance (coordFun3 j) (ψ j) a b ≤ 1 / (W ^ σ : ℕ)) → P₀ a b) →
+      projLogHeight (shiftedOrbit w.f' 0 b n₀) ≤ w.U + w.U → (∀ j, w.μ.pairDistance (coordFun3 j) (ψ j) a b ≤ 1 / (W ^ σ : ℕ)) → P₀ a b) →
     (∀ q : hMulBound6 N, q ≠ 0 → q.totalDegree ≤ W ^ k₂ → ∃ a, (∃ b, w.Dg a b) ∧ eval a q ≠ 0) →
     (∀ ξ η : Fin N → Ω, GenericPair w.Dg k ξ η → denseSpecializations ξ η (W ^ k₁) w.Dg) → ∀ n ≤ W ^ ρ, ∀ ξ basePoint23 η : Fin N → Ω, GenericPair w.Dg k ξ basePoint23 →
       reachWithin (SharedPartner w.Dg k) n basePoint23 η → AlgIndependent η ∧ On2 (vanishingPolys P₀ T) (Sum.elim ξ η) ∧ GenericallyHolds ξ η (W ^ k₁) fun a b => (∃ b₀, w.Dg a b₀) →
@@ -62,13 +62,13 @@ theorem exists_specialization_package (int : GenericIntegralityTransfer) (hq : H
   have hFiltration : ∀ {t}, ρ ≤ t → filtrationScore (vanishingPolys P₀ T) (W ^ t) := fun l _ p => p.1.trans (hT.trans (pow_le_pow_of_le h l))
   have hx : ∀ (a : Fin N → Qbar) (H : ℝ), w.U ≤ H → (∀ l, logHeightOne (a l) ≤ H) → projLogHeight a ≤ W * H := fun a H u l =>
     ((hq.2.1 N a).2.2 H l).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hN) (by linarith))
-  have iterate_height_descends_steps : ∀ {f : ℕ → E291425.HomogeneousSelfMap Qbar N}, HeightGrowthHyp f L W w.U → ∀ a, withinBounds f 0 L a → projLogHeight (relfinrank_bounds_of_orbit_card f 0 a L) ≤ W * (W ^ c' * w.U) →
-      projLogHeight (relfinrank_bounds_of_orbit_card f 0 a n') ≤ w.U + w.U := fun s a o e => s.iterate_height_descends_steps (c' + 1) (by omega) (o.le eL.ge) (by
+  have iterate_height_descends_steps : ∀ {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N}, HeightGrowthHyp f L W w.U → ∀ a, withinBounds f 0 L a → projLogHeight (shiftedOrbit f 0 a L) ≤ W * (W ^ c' * w.U) →
+      projLogHeight (shiftedOrbit f 0 a n') ≤ w.U + w.U := fun s a o e => s.iterate_height_descends_steps (c' + 1) (by omega) (o.le eL.ge) (by
         rw [← eL, pow_succ', mul_assoc]; linarith)
   have l' : 0 + n' ≤ L := by omega
-  have scaleChain : ∀ {f : ℕ → E291425.HomogeneousSelfMap Qbar N}, HeightGrowthHyp f L W w.U → ∀ a, withinBounds f 0 L a → projLogHeight (relfinrank_bounds_of_orbit_card f 0 a L) ≤ W * (W ^ c' * w.U) →
+  have scaleChain : ∀ {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N}, HeightGrowthHyp f L W w.U → ∀ a, withinBounds f 0 L a → projLogHeight (shiftedOrbit f 0 a L) ≤ W * (W ^ c' * w.U) →
       Condition (iterComp f 0 n') (w.U + w.U) a := fun s a o e => s.scaleChain l' (o.le (by omega)) (iterate_height_descends_steps s a o e)
-  have dl : ∀ a, (∃ b, w.Dg a b) → withinBounds w.f 0 L a ∧ projLogHeight (relfinrank_bounds_of_orbit_card w.f 0 a L) ≤ w.U := fun a ⟨b, d⟩ =>
+  have dl : ∀ a, (∃ b, w.Dg a b) → withinBounds w.f 0 L a ∧ projLogHeight (shiftedOrbit w.f 0 a L) ≤ w.U := fun a ⟨b, d⟩ =>
     ⟨(w.dg a b d).1, ((w.dg a b d).2.2 L le_rfl).1⟩
   obtain ⟨x, ex⟩ : ∃ x : ℝ, x = 1 + 1 / (W ^ ρ : ℕ) := ⟨_, rfl⟩
   obtain ⟨δ, hDeltaDef⟩ : ∃ x : ℝ, x = 1 / (W ^ (σ + ρ + 2) : ℕ) := ⟨_, rfl⟩
@@ -108,15 +108,15 @@ theorem exists_specialization_package (int : GenericIntegralityTransfer) (hq : H
   have hWULe : W * w.U ≤ W * (Q * (Q * w.U)) := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
   have hHStep : ∀ n u, u ≤ W * (Q * (Q * w.U)) → x * H n + G * (w.U + u) ≤ H (n + 1) := fun n u hu => by
     linarith [H2 n, mul_le_mul_of_nonneg_left (add_le_add (le_refl w.U) hu) (zero_le_one.trans hOneLeG)]
-  let wittFamily : ℝ → ℝ → PairRel N := fun t β a b => (∃ b₀, w.Dg a b₀) ∧ withinBounds w.f' 0 L b ∧ (∀ l, logHeightOne (relfinrank_bounds_of_orbit_card w.f' 0 b L l) ≤ t) ∧
+  let wittFamily : ℝ → ℝ → PairRel N := fun t β a b => (∃ b₀, w.Dg a b₀) ∧ withinBounds w.f' 0 L b ∧ (∀ l, logHeightOne (shiftedOrbit w.f' 0 b L l) ≤ t) ∧
     ∀ j, w.μ.pairDistance (coordFun3 j) (ψ j) a b ≤ β
   have d := s.composite_degree_bounds l'
   have d' := pow_le_pow_of_mul_le2 h d.2 (b := c₃) le_rfl
   have exs : ∀ (ξ η : Fin N → Ω) (t β : ℝ), w.U ≤ t → t ≤ M → β ≤ 1 / (W ^ σ : ℕ) → AlgIndependent ξ → AlgIndependent η → denseSpecializations ξ η (W ^ k₁) (wittFamily t β) →
       On2 (vanishingPolys P₀ T) (Sum.elim ξ η) ∧ GenericallyHolds ξ η (W ^ k₁) fun a b => withinBounds w.f' 0 L b ∧
-        (∀ l, logHeightOne (relfinrank_bounds_of_orbit_card w.f' 0 b L l) ≤ x * t + G * (w.U + projLogHeight (relfinrank_bounds_of_orbit_card w.f 0 a L))) ∧ (projLogHeight (relfinrank_bounds_of_orbit_card w.f 0 a L) ≤ W * M →
-          (∀ l, logHeightOne (relfinrank_bounds_of_orbit_card w.f' 0 b L l) ≤ M) → ∀ j, w.μ.pairDistance (coordFun3 j) (ψ j) a b ≤ β + δ) := fun ξ η t β t1 t2 hKillingBound i i' g => by
-    have hAdjBound : ∀ a b, wittFamily t β a b → projLogHeight (relfinrank_bounds_of_orbit_card w.f' 0 b L) ≤ W * M := fun a b p => hx _ M (t1.trans t2) fun l => (p.2.2.1 l).trans t2
+        (∀ l, logHeightOne (shiftedOrbit w.f' 0 b L l) ≤ x * t + G * (w.U + projLogHeight (shiftedOrbit w.f 0 a L))) ∧ (projLogHeight (shiftedOrbit w.f 0 a L) ≤ W * M →
+          (∀ l, logHeightOne (shiftedOrbit w.f' 0 b L l) ≤ M) → ∀ j, w.μ.pairDistance (coordFun3 j) (ψ j) a b ≤ β + δ) := fun ξ η t β t1 t2 hKillingBound i i' g => by
+    have hAdjBound : ∀ a b, wittFamily t β a b → projLogHeight (shiftedOrbit w.f' 0 b L) ≤ W * M := fun a b p => hx _ M (t1.trans t2) fun l => (p.2.2.1 l).trans t2
     have o := (g.mono (fun a b p => bas a b p.1 (p.2.1.le (by omega)) (s'.iterate_height_le_of_final_le (by linarith) l' (p.2.1.le (by omega))
       (iterate_height_descends_steps s' b p.2.1 (hAdjBound a b p)) (by omega)) fun j => (p.2.2.2 j).trans hKillingBound) (hT.trans (pow_le_pow_of_le h (by omega)))).on
     refine ⟨o, ((hDoubleCover _ _ _ L W L ρ w.U t Ω ξ η s s' (w.iterate_degree_eq (by omega)) le_rfl hOneLeRho14 (by omega) (by linarith) (hFiltration le_rfl)

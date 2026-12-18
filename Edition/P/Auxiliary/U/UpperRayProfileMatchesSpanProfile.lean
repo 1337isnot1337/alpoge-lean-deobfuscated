@@ -15,26 +15,26 @@ open scoped BigOperators
 noncomputable section
 namespace AuxiliaryTheory.Valuation3
 
-variable (Z : Full2) {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Realization PartitionPath.IsAdapted2 (Z.Δ ℓ)) (hp : SatisfiesHingeLaw PartitionPath.IsAdapted2 (Z.Δ ℓ))
+variable (Z : Full2) {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Realization PartitionPath.IsFinitelyAdapted (Z.Δ ℓ)) (hp : SatisfiesHingeLaw PartitionPath.IsFinitelyAdapted (Z.Δ ℓ))
   {ρ κ : Type} [Fintype ρ] [Fintype κ]
 include hℓ hp
 
-theorem upper_ray_saturated_and_growth {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) (β : ℝ) : R.T.isIntegralSaturated (R.upperRay x β) :=
+theorem upper_ray_saturated_and_growth {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (β : ℝ) : R.T.isIntegralSaturated (R.upperRay x β) :=
   (R.upper_ray_saturated_and_growth chainClosure_reachable (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff hp hx β).1
 
-theorem upperRay_span_mem_and_le_base (v : Matrix ρ κ ℤ) {x : κ → PartitionPath CoordSlot} (hx : ∀ i, (x i).IsAdapted2) (b : κ → ℝ) :
-    SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => R.upperRay (x i) (b i)) ∈ R.T.C ρ ∧
-      SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => R.upperRay (x i) (b i)) ≤ R.T.o.pow ρ := by
+theorem upperRay_span_mem_and_le_base (v : Matrix ρ κ ℤ) {x : κ → PartitionPath CoordSlot} (hx : ∀ i, (x i).IsFinitelyAdapted) (b : κ → ℝ) :
+    SubmoduleModel.Sub.columnImageSpan v (fun i => R.upperRay (x i) (b i)) ∈ R.T.C ρ ∧
+      SubmoduleModel.Sub.columnImageSpan v (fun i => R.upperRay (x i) (b i)) ≤ R.T.o.pow ρ := by
   have hr := fun i => upper_ray_saturated_and_growth Z hℓ R hp (hx i) (b i)
   refine ⟨?_, matrix_span_le_pow v fun i => by simpa only [SubmoduleModel.Sub.pow_unit] using (hr i).2.1⟩
   exact Finset.sup_induction (R.T.bot_mem' ρ) (fun _ h _ h' => (R.T.C ρ).supClosed h h')
     fun i _ => R.T.mapMem _ _ (hr i).1
 
-theorem integral_growth_sub_rank_eq_J [DecidableEq ρ] {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) :
+theorem integral_growth_sub_rank_eq_J [DecidableEq ρ] {s : PathScheme CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) :
     ∫ b, (R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0) = Z.J s := by
   have hΔ := Z.model.nestedBound_at_prime hℓ
   have hB := R.integrable_and_bounds_scaled_scheme chainClosure_reachable hΔ.additionLawsExistIff hp s hs
-  have hProp : ∀ ξ, 0 < ξ → (s.scale_transfer_props ξ).IsStandard PartitionPath.IsAdapted2 := fun ξ hξ =>
+  have hProp : ∀ ξ, 0 < ξ → (s.rescaleTime ξ).IsStandard PartitionPath.IsFinitelyAdapted := fun ξ hξ =>
     ⟨fun i => chainClosure_reachable.scale (hs.1 i) hξ, hs.2⟩
   have hm := fun r : ℝ => upperRay_span_mem_and_le_base Z hℓ R hp s.v hs.1 fun i => r - s.β i
   apply le_antisymm
@@ -54,15 +54,15 @@ theorem integral_growth_sub_rank_eq_J [DecidableEq ρ] {s : Scheme2 CoordSlot ρ
     rw [Z.model.scale s ξ hξ hs, ← le_div_iff₀' (Real.log_pos (by exact_mod_cast hℓ.one_lt))] at h
     linarith [(hB.2 1 ξ one_pos hξ).2.2]
 
-variable (v : Matrix ρ κ ℤ) {x : κ → PartitionPath CoordSlot} (hx : ∀ i, (x i).IsAdapted2) (b : κ → ℝ)
+variable (v : Matrix ρ κ ℤ) {x : κ → PartitionPath CoordSlot} (hx : ∀ i, (x i).IsFinitelyAdapted) (b : κ → ℝ)
 
 omit hℓ hp in
 variable (x) in
-def upperRayGrowthProfile (t : ℝ) : ℝ := R.T.growthRate (R.T.hom_isSaturated (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x i) (t + b i)))
+def upperRayGrowthProfile (t : ℝ) : ℝ := R.T.growthRate (R.T.hom_isSaturated (SubmoduleModel.Sub.columnImageSpan v fun i => R.upperRay (x i) (t + b i)))
 
 omit hℓ hp in
 variable (x) in
-def columnSpanProfile (t : ℝ) : ℝ := FiniteRankModel.size2 (M := Z.M) (SubmoduleModel.Sub.span_bounded_elements_eq_top (intMatrixCast ℚ v) fun i => (Z.F (x i)).step (t + b i))
+def columnSpanProfile (t : ℝ) : ℝ := FiniteRankModel.size2 (M := Z.M) (SubmoduleModel.Sub.columnImageSpan (intMatrixCast ℚ v) fun i => (Z.F (x i)).step (t + b i))
 
 include hx
 theorem upperRayGrowthProfile_antitone : Antitone (upperRayGrowthProfile Z R v x b) := fun t t' h => by
@@ -94,18 +94,18 @@ variable [DecidableEq ρ]
 
 omit hℓ hp hx in
 variable (x) in
-def cut2 (δ : ℝ) : Scheme2 CoordSlot ρ (κ ⊕ ρ) :=
-  ⟨Matrix.fromCols v 1, Sum.elim x fun _ => PartitionPath.topPath, Sum.elim (fun i => -b i) fun _ => δ⟩
+def cut2 (δ : ℝ) : PathScheme CoordSlot ρ (κ ⊕ ρ) :=
+  ⟨Matrix.fromCols v 1, Sum.elim x fun _ => PartitionPath.zeroPath, Sum.elim (fun i => -b i) fun _ => δ⟩
 
 omit hℓ hp [Fintype ρ] [Fintype κ] in
-theorem cutoffScheme_isStandard (δ : ℝ) : (cut2 v x b δ).IsStandard PartitionPath.IsAdapted2 :=
+theorem cutoffScheme_isStandard (δ : ℝ) : (cut2 v x b δ).IsStandard PartitionPath.IsFinitelyAdapted :=
   ⟨fun | .inl i => hx i | .inr _ => chainClosure_reachable.zero,
     fun j => ⟨.inr j, fun j' => by simp [cut2, Matrix.one_apply]⟩⟩
 
 theorem growth_cutoffScheme (δ t : ℝ) : R.T.growthRate (R.T.hom_isSaturated (R.towerSpan (cut2 v x b δ) t)) =
     if t ≤ δ then (Fintype.card ρ : ℝ) else upperRayGrowthProfile Z R v x b t := by
   simp only [Realization.towerSpan, cut2]
-  rw [columnSpan_fromCols_one (V := R.upperRay PartitionPath.topPath (t - δ)) v fun _ => rfl,
+  rw [columnSpan_fromCols_one (V := R.upperRay PartitionPath.zeroPath (t - δ)) v fun _ => rfl,
     R.upper_ray_top_path chainClosure_reachable (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff hp]
   by_cases h : t ≤ δ
   · simp [h, sup_eq_right.2 (upperRay_span_mem_and_le_base Z hℓ R hp v hx _).2, growthRate_saturation_base]
@@ -117,7 +117,7 @@ theorem integrand_cutoffScheme (δ t : ℝ) : normalizedStepDimension (cut2 v x 
     (if t ≤ δ then (Fintype.card ρ : ℝ) else columnSpanProfile Z v x b t) - if t < 0 then (Fintype.card ρ : ℝ) else 0 := by
   simp only [normalizedStepDimension, columnSpan_eq_span_cast, cut2, intMatrixCast, Matrix.fromCols_map,
     Matrix.map_one _ Int.cast_zero Int.cast_one]
-  rw [columnSpan_fromCols_one (V := (Z.F PartitionPath.topPath).step (t - δ)) _ fun _ => rfl, Z.rep.zero,
+  rw [columnSpan_fromCols_one (V := (Z.F PartitionPath.zeroPath).step (t - δ)) _ fun _ => rfl, Z.rep.zero,
     Filtration2.zero_step]
   by_cases h : t ≤ δ
   · simp [h, FiniteRankModel.dim_top, Z.rep.mass]

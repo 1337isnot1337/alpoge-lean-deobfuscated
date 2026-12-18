@@ -9,7 +9,7 @@ import P.NumberFields.W.WittApproximationAndTransferEstimates
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -45,10 +45,10 @@ def Base (z : ℝ) : Prop := ∀ (j : Fin n) (Z : Unit → IntegerObservable), J
     ∃ (y : A.M.F) (R : ℕ),
   A.AdmissibleData R (L.h / 2) y ∧ L.S.IsWittRepresentation Z (fun _ _ : Unit => 1) (Pi.single ((), j) 1) y (L.ε / 2)
       (100 * L.π) (L.μ₁ / 2)
-def convolveMatrix (z : ℝ) : ℕ := ⌊Real.exp (z / 2)⌋₊
+def floorExpHalf (z : ℝ) : ℕ := ⌊Real.exp (z / 2)⌋₊
 def preliminary_hypotheses (x : ℝ) : ℕ → ℝ → Finset ℝ
   | 0, z => {z}
-  | p + 1, z => open Classical in preliminary_hypotheses x p (z / 2 + 3 * x) ∪ preliminary_hypotheses x p (z - Real.log (convolveMatrix z))
+  | p + 1, z => open Classical in preliminary_hypotheses x p (z / 2 + 3 * x) ∪ preliminary_hypotheses x p (z - Real.log (floorExpHalf z))
 end LiftParameters
 
 def blockDiagWeights {R 𝒜 𝒜' σ σ' : Type} [Zero R] (w : σ → 𝒜 → R) (w' : σ' → 𝒜' → R) : σ ⊕ σ' → 𝒜 ⊕ 𝒜' → R
@@ -68,7 +68,7 @@ def localApproxSumStatement : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S 
   (w : σ → 𝒜 → A.CoordPolynomial) (w' : σ' → 𝒜' → A.CoordPolynomial) a a' (y y' : A.M.F) (e e' p t : ℝ), P ∈ S.W →
       (∀ α, Loc (Z α)) → (∀ α, Loc (Z' α)) →
   S.IsFrameApproximationAtPrime P Z w a y e p → S.IsFrameApproximationAtPrime P Z' w' a' y' e' p →
-      dist (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') ≤ t →
+      dist (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') ≤ t →
   S.IsFrameApproximationAtPrime P (Sum.elim Z Z') (blockDiagWeights w w') (sumWeightVector a a') (y ⊞₂ y') (e + e' + t) p
 def midpointContractionStatement : Prop := ∀ {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] (y z : X) (r e : ℝ),
     norm2 z = r → dist y z ≤ e →

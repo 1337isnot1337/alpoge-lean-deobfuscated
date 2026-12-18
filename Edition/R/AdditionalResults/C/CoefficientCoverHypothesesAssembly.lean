@@ -201,7 +201,7 @@ theorem coverCenterHypotheses_of_components (htf : WeightedDerivativeIdealTheory
   · intro k _ P p _ Z H N hBoundary7 hCenter hZAux hHZ
     exact SchemeGeometry.center_normal_crossings_cons2 p Z H N hCenter hZAux hHZ
   · intro T hT s i hi
-    exact ResolutionProblem.Valid3.importedProjectiveLevelBound divisor_support_avoids_components hT s i hi
+    exact ResolutionProblem.Valid3.stageProblem_valid divisor_support_avoids_components hT s i hi
   · intro T hT hSplit23 s i hi x
     exact SchemeGeometry.orderAt_le_mult_at_resolution_stage T hT hSplit23 s i hi x
   · intro T hWitness

@@ -25,7 +25,7 @@ variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint 
   (h : C.CompatibleBranchData f b) (sc : ExtendedBasisIndex s.σ.g → X.F) (η : s.LineIndex)
 include h
 
-theorem branch_ratio_eq_of_ne {q : IndexQuadruple (Fin s.β.r)} (hq : q.2.2.1 ≠ q.2.2.2) : b.ratio_const_of_sq_eq q = Difference.differenceRatio C.a q := by
+theorem branch_ratio_eq_of_ne {q : IndexQuadruple (Fin s.β.r)} (hq : q.2.2.1 ≠ q.2.2.2) : b.branchDiffRatio q = Difference.differenceRatio C.a q := by
   rw [ChartBranchData.branch_ratio_eq_of_ne h.valid_of_compatible_branch_data.branch hq, h.value]
 
 private theorem chart_equation_plane_model :

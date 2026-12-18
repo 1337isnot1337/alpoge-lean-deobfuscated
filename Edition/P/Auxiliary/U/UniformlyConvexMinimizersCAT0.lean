@@ -1,7 +1,7 @@
 /- Reading edition
-Defines functions that are uniformly convex along geodesics in a complete CAT(0) space and
-shows they have minimizers on closed convex sets, giving projections and weighted
-barycenters with quadratic growth.
+On a complete CAT(0) space a minimizing sequence for a nonnegative lower semicontinuous
+uniformly convex function on a nonempty closed convex set is Cauchy. This yields a
+minimizer with quadratic growth, projections and barycenters for convex weights.
 -/
 
 module
@@ -27,10 +27,10 @@ private theorem le_of_forall_one_sub_mul_le {a b D : ℝ} (h : ∀ t ∈ Set.Ioc
   simpa using this
 
 theorem IsUniformlyConvex.minimizer_add_dist_sq_le {K : Set X} (hK : isGeodesicConvex K) {f : X → ℝ} (hf : IsUniformlyConvex f) {p : X} (hp : p ∈ K)
-    (hBelowFind : ∀ y ∈ K, f p ≤ f y) {y : X} (hy : y ∈ K) : f p + dist p y ^ 2 ≤ f y := by
+    (hMin : ∀ y ∈ K, f p ≤ f y) {y : X} (hy : y ∈ K) : f p + dist p y ^ 2 ≤ f y := by
   refine le_of_forall_one_sub_mul_le fun t ht => ?_
   have ht' : t ∈ Set.Icc (0:ℝ) 1 := ⟨ht.1.le, ht.2⟩
-  have h := (hBelowFind _ (hK p hp y hy t ht')).trans (hf p y t ht')
+  have h := (hMin _ (hK p hp y hy t ht')).trans (hf p y t ht')
   refine le_of_mul_le_mul_left ?_ ht.1
   linarith
 
@@ -42,7 +42,7 @@ theorem IsUniformlyConvex.dist_le2 {K : Set X} (hK : isGeodesicConvex K) {f : X 
   refine (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
   linarith
 
-theorem IsUniformlyConvex.exists_minimizer {K : Set X} (hK : ClosedConvexSet K) {f : X → ℝ} (hf : IsUniformlyConvex f)
+theorem IsUniformlyConvex.exists_minimizer {K : Set X} (hK : NonemptyClosedConvexSet K) {f : X → ℝ} (hf : IsUniformlyConvex f)
     (hl : ∀ c, IsClosed {y | f y ≤ c}) (h0 : ∀ y, 0 ≤ f y) : ∃ p ∈ K, ∀ y ∈ K, f p ≤ f y := by
   have hb : BddBelow (f '' K) := ⟨0, by rintro _ ⟨y, -, rfl⟩; exact h0 y⟩
   set m := sInf (f '' K) with hmDef
@@ -56,26 +56,26 @@ theorem IsUniformlyConvex.exists_minimizer {K : Set X} (hK : ClosedConvexSet K) 
     have hlt : sInf (f '' K) < m + ε n ^ 2 := lt_add_of_pos_right m (pow_pos (hε0 n) 2)
     obtain ⟨_, ⟨y, hy, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt (hK.ne.image f) hlt
     exact ⟨y, hy, hlt.le⟩
-  choose u hAdjoinAux hu using hex
+  choose u huMem hu using hex
   have hValueLe : ∀ {N n : ℕ}, N ≤ n → f (u n) ≤ m + ε N ^ 2 := fun h => (hu _).trans (by linarith [hEpsSqAnti h])
   have hCauchy : CauchySeq u := by
     refine cauchySeq_of_le_tendsto_0 (fun N => 2 * ε N) (fun n k N hn hk => ?_) (by simpa using hEpsTendsto.const_mul 2)
-    exact hf.dist_le2 hK.convex (hε0 N).le hm (hAdjoinAux n) (hAdjoinAux k) (hValueLe hn) (hValueLe hk)
+    exact hf.dist_le2 hK.convex (hε0 N).le hm (huMem n) (huMem k) (hValueLe hn) (hValueLe hk)
   obtain ⟨p, hp⟩ := cauchySeq_tendsto_of_complete hCauchy
-  refine ⟨p, hK.closed.mem_of_tendsto hp (.of_forall hAdjoinAux), fun y hy => le_trans ?_ (hm y hy)⟩
+  refine ⟨p, hK.closed.mem_of_tendsto hp (.of_forall huMem), fun y hy => le_trans ?_ (hm y hy)⟩
   have hN : ∀ N, f p ≤ m + ε N ^ 2 := fun N =>
     (hl _).mem_of_tendsto hp (eventually_atTop.2 ⟨N, fun n hn => hValueLe hn⟩)
   have ht : Tendsto (fun N => m + ε N ^ 2) atTop (𝓝 (m + 0 ^ 2)) := (hEpsTendsto.pow 2).const_add m
   simpa using ge_of_tendsto' ht hN
 
-theorem IsUniformlyConvex.exists_strict_minimizer {K : Set X} (hK : ClosedConvexSet K) {f : X → ℝ} (hf : IsUniformlyConvex f)
+theorem IsUniformlyConvex.exists_strict_minimizer {K : Set X} (hK : NonemptyClosedConvexSet K) {f : X → ℝ} (hf : IsUniformlyConvex f)
     (hl : ∀ c, IsClosed {y | f y ≤ c}) (h0 : ∀ y, 0 ≤ f y) : ∃ p ∈ K, ∀ y ∈ K, f p + dist p y ^ 2 ≤ f y := by
-  obtain ⟨p, hp, hBelowFind⟩ := hf.exists_minimizer hK hl h0
-  exact ⟨p, hp, fun y hy => hf.minimizer_add_dist_sq_le hK.convex hp hBelowFind hy⟩
+  obtain ⟨p, hp, hMin⟩ := hf.exists_minimizer hK hl h0
+  exact ⟨p, hp, fun y hy => hf.minimizer_add_dist_sq_le hK.convex hp hMin hy⟩
 
-theorem exists_projection (K : Set X) (x : X) : ∃ p : X, ClosedConvexSet K →
+theorem exists_projection (K : Set X) (x : X) : ∃ p : X, NonemptyClosedConvexSet K →
     p ∈ K ∧ ∀ y ∈ K, dist x p ^ 2 + dist p y ^ 2 ≤ dist x y ^ 2 := by
-  by_cases hK : ClosedConvexSet K
+  by_cases hK : NonemptyClosedConvexSet K
   · have hf : IsUniformlyConvex fun y => dist x y ^ 2 := fun y z t ht => dist_sq_interp_le y z x ht
     obtain ⟨p, hp, h⟩ := hf.exists_strict_minimizer hK (fun c => isClosed_le (by fun_prop) continuous_const)
       fun y => by positivity
@@ -99,7 +99,7 @@ theorem exists_weighted_barycenter {ι : Type*} (s : Finset ι) (w : ι → ℝ)
     (∀ i ∈ s, 0 ≤ w i) → ∑ i ∈ s, w i = 1 → ∀ z,
       dist z b ^ 2 + ∑ i ∈ s, w i * dist b (x i) ^ 2 ≤ ∑ i ∈ s, w i * dist z (x i) ^ 2 := by
   by_cases h : (∀ i ∈ s, 0 ≤ w i) ∧ ∑ i ∈ s, w i = 1
-  · obtain ⟨b, -, hb⟩ := (isUniformlyConvex_weighted_dist_sq s w x h.1 h.2).exists_strict_minimizer ClosedConvexSet.univ2
+  · obtain ⟨b, -, hb⟩ := (isUniformlyConvex_weighted_dist_sq s w x h.1 h.2).exists_strict_minimizer NonemptyClosedConvexSet.univ2
       (fun c => isClosed_le (by fun_prop) continuous_const)
       fun y => Finset.sum_nonneg fun i hi => mul_nonneg (h.1 i hi) (sq_nonneg _)
     refine ⟨b, fun _ _ z => ?_⟩

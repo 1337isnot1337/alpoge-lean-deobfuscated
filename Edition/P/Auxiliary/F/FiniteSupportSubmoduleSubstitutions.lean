@@ -1,7 +1,7 @@
 /- Reading edition
-Extends a compatible order to submodules described by finite coordinate constraints and
-proves transitivity, elimination of fresh coordinates and compatibility with linear
-substitutions.
+Extends compatible order to submodules of functions by pullback along finite tuples. Common
+injective enumerations give transitivity and meet compatibility. Proves recovery,
+fresh-coordinate elimination and preservation under finitely supported linear substitutions.
 -/
 
 module
@@ -22,15 +22,15 @@ theorem exists_injective_enum {t : Set X} (ht : t.Finite) : ∃ (n : ℕ) (w : F
   obtain ⟨n, w, hw⟩ := ht.fin_embedding
   exact ⟨n, w, w.injective, hw⟩
 
-theorem exists_triangular_factorization {α β : Type} {x : α → X} {w : β → X} (h : range x ⊆ range w) : ∃ f : α → β, x = w ∘ f := by
+theorem exists_factor_of_range_subset {α β : Type} {x : α → X} {w : β → X} (h : range x ⊆ range w) : ∃ f : α → β, x = w ∘ f := by
   choose f hf using fun i => h (mem_range_self i)
   exact ⟨f, funext fun i => (hf i).symm⟩
 
 theorem exists_common_support (x : ι → X) (y : κ → X) :
     ∃ (n : ℕ) (w : Fin n → X) (f : ι → Fin n) (g : κ → Fin n), Injective w ∧ x = w ∘ f ∧ y = w ∘ g := by
   obtain ⟨n, w, hw, e⟩ := exists_injective_enum ((finite_range x).union (finite_range y))
-  obtain ⟨f, hf⟩ := exists_triangular_factorization (x := x) (w := w) (e ▸ subset_union_left)
-  obtain ⟨g, hg⟩ := exists_triangular_factorization (x := y) (w := w) (e ▸ subset_union_right)
+  obtain ⟨f, hf⟩ := exists_factor_of_range_subset (x := x) (w := w) (e ▸ subset_union_left)
+  obtain ⟨g, hg⟩ := exists_factor_of_range_subset (x := y) (w := w) (e ▸ subset_union_right)
   exact ⟨n, w, f, g, hw, hf, hg⟩
 
 theorem map_comap_selection_of_injective {f : ι → κ} (hf : Injective f) (S : M.Sub ι) :
@@ -101,7 +101,7 @@ def Le (c : M.CompatibleOrder) (A B : Submodule R (X → M.W)) : Prop :=
 
 variable {c : M.CompatibleOrder} {A B C : Submodule R (X → M.W)}
 
-theorem le_pull_of_map_extractResidue_le (x : ι → X) {S T : M.Sub ι} (h : c.le S T) : Le c (pull x S) (pull x T) :=
+theorem le_pull_of_le (x : ι → X) {S T : M.Sub ι} (h : c.le S T) : Le c (pull x S) (pull x T) :=
   ⟨ι, _, x, S, T, le_rfl, h, le_rfl⟩
 
 theorem Le.mono_left2 (h : Le c B C) (hAB : A ≤ B) : Le c A C := by
@@ -114,7 +114,7 @@ theorem Le.mono_right2 (h : Le c A B) (hBC : B ≤ C) : Le c A C := by
 
 theorem On2.le_refl2 {s : Set X} (h : On2 M s A) : Le c A A := by
   obtain ⟨ι, _, x, S, -, rfl⟩ := h
-  exact le_pull_of_map_extractResidue_le x (c.of_le le_rfl)
+  exact le_pull_of_le x (c.of_le le_rfl)
 
 theorem le_top2 : Le c A ⊤ := (on_top univ).le_refl2.mono_left2 le_top
 
@@ -131,7 +131,7 @@ theorem Le.inf2 (h : Le c A B) (h' : Le c A C) : Le c A (B ⊓ C) := by
   obtain ⟨κ, _, y, S', T', h₁', h₂', h₃'⟩ := h'
   obtain ⟨n, w, f, g, -, rfl, rfl⟩ := exists_common_support x y
   simp only [pull_comp] at h₁ h₃ h₁' h₃'
-  exact ((le_pull_of_map_extractResidue_le w (compatible_inf_mono c (c.comap _ h₂) (c.comap _ h₂'))).mono_left2
+  exact ((le_pull_of_le w (compatible_inf_mono c (c.comap _ h₂) (c.comap _ h₂'))).mono_left2
       (le_inf h₁ h₁')).mono_right2
     (inf_le_inf h₃ h₃')
 
@@ -143,16 +143,16 @@ theorem Le.congr {z : ι → X} (hz : Injective z) {S T : M.Sub ι} (h : Le c (p
   simpa only [map_comap_selection_of_injective hz.of_comp] using c.map (selectionMatrix R f) h
 
 theorem Le.elim {s : Set X} (hC : On2 M s C) (hA : On2 M s A) {x : ι → X} (hx : range x ⊆ s) {y : μ → X}
-    (hy : Injective y) (hBoundE2 : ∀ j, y j ∉ s) {T : M.Sub (ι ⊕ μ)} (h : Le c (C ⊓ pull (Sum.elim x y) T) A) :
+    (hy : Injective y) (hyNotMem : ∀ j, y j ∉ s) {T : M.Sub (ι ⊕ μ)} (h : Le c (C ⊓ pull (Sum.elim x y) T) A) :
     Le c (C ⊓ pull x (T.map (selectionMatrix R Sum.inl))) A := by
   obtain ⟨α, _, a, C', ha, rfl⟩ := hC
   obtain ⟨β, _, b, A', hb, rfl⟩ := hA
   obtain ⟨n, w, hw, e⟩ := exists_injective_enum (((finite_range a).union (finite_range b)).union (finite_range x))
   have hws : range w ⊆ s := e ▸ union_subset (union_subset ha hb) hx
-  obtain ⟨fa, rfl⟩ := exists_triangular_factorization (x := a) (w := w) (e ▸ subset_union_left.trans subset_union_left)
-  obtain ⟨fb, rfl⟩ := exists_triangular_factorization (x := b) (w := w) (e ▸ subset_union_right.trans subset_union_left)
-  obtain ⟨f, rfl⟩ := exists_triangular_factorization (x := x) (w := w) (e ▸ subset_union_right)
-  have hwy : Injective (Sum.elim w y) := hw.sumElim hy fun i j h => hBoundE2 j (hws ⟨i, h⟩)
+  obtain ⟨fa, rfl⟩ := exists_factor_of_range_subset (x := a) (w := w) (e ▸ subset_union_left.trans subset_union_left)
+  obtain ⟨fb, rfl⟩ := exists_factor_of_range_subset (x := b) (w := w) (e ▸ subset_union_right.trans subset_union_left)
+  obtain ⟨f, rfl⟩ := exists_factor_of_range_subset (x := x) (w := w) (e ▸ subset_union_right)
+  have hwy : Injective (Sum.elim w y) := hw.sumElim hy fun i j h => hyNotMem j (hws ⟨i, h⟩)
   have e₁ : ∀ S : M.Sub (Fin n), pull w S = pull (Sum.elim w y) (S.comap2 (selectionMatrix R Sum.inl)) := fun S =>
     pull_comp (Sum.elim w y) Sum.inl S
   have e₂ : Sum.elim (w ∘ f) y = Sum.elim w y ∘ Sum.map f id := by rw [Sum.elim_comp_map]; rfl
@@ -161,7 +161,7 @@ theorem Le.elim {s : Set X} (hC : On2 M s C) (hA : On2 M s A) {x : ι → X} (hx
   rw [e₁, e₁, ← pull_inf] at h
   have h' := c.map (selectionMatrix R Sum.inl) (h.congr hwy)
   rw [map_comap_selection_of_injective Sum.inl_injective, inf_comm, Sub.map_inf_comap, map_inl_comap_sum_map, inf_comm] at h'
-  exact le_pull_of_map_extractResidue_le w h'
+  exact le_pull_of_le w h'
 
 def ev (M : SubmoduleModel.{u} R) {α : Type} (v : α → X →₀ R) : (X → M.W) →ₗ[R] (α → M.W) where
   toFun ω i := Finsupp.linearCombination R ω (v i)
@@ -177,8 +177,8 @@ theorem ev_coordinate_vectors {α : Type} (x : α → X) (ω : X → M.W) : ev M
   funext i; simp [ev_apply, coordinateVectors]
 
 theorem ev_matrix_action (t : Matrix κ ι R) (v : ι → X →₀ R) (ω : X → M.W) :
-    ev M (act2 (X →₀ R) t v) ω = act2 M.W t (ev M v ω) := by
-  funext k; simp [ev_apply, arithmeticAction_apply]
+    ev M (matrixAction (X →₀ R) t v) ω = matrixAction M.W t (ev M v ω) := by
+  funext k; simp [ev_apply, matrixAction_apply]
 
 theorem ev_add {α : Type} (v v' : α → X →₀ R) (ω : X → M.W) : ev M (v + v') ω = ev M v ω + ev M v' ω := by
   funext i; simp [ev_apply]
@@ -193,11 +193,11 @@ theorem ev_zero2 {α : Type} (ω : X → M.W) : ev M (0 : α → X →₀ R) ω 
   funext i; simp [ev_apply]
 
 theorem exists_matrix_coordinate_vectors (v : ι → X →₀ R) :
-    ∃ (n : ℕ) (x : Fin n → X) (V : Matrix ι (Fin n) R), v = act2 (X →₀ R) V (coordinateVectors R x) := by
+    ∃ (n : ℕ) (x : Fin n → X) (V : Matrix ι (Fin n) R), v = matrixAction (X →₀ R) V (coordinateVectors R x) := by
   classical
   obtain ⟨n, x, hx, e⟩ := exists_injective_enum (finite_iUnion fun i => (v i).support.finite_toSet)
   refine ⟨n, x, Matrix.of fun i k => v i (x k), funext fun i => Finsupp.ext fun a => ?_⟩
-  simp only [arithmeticAction_apply, coordinateVectors, Matrix.of_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+  simp only [matrixAction_apply, coordinateVectors, Matrix.of_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       Finsupp.single_apply]
   by_cases ha : a ∈ range x
   · obtain ⟨k, rfl⟩ := ha
@@ -208,20 +208,20 @@ theorem exists_matrix_coordinate_vectors (v : ι → X →₀ R) :
     have : ∀ k, x k ≠ a := fun k h => ha ⟨k, h⟩
     simp [h0, this]
 
-def sub2 {α : Type} (v : α → X →₀ R) (S : M.Sub α) : Submodule R (X → M.W) := S.1.comap (ev M v)
+def substitutionPreimage {α : Type} (v : α → X →₀ R) (S : M.Sub α) : Submodule R (X → M.W) := S.1.comap (ev M v)
 
-theorem mem_sub_iff {α : Type} {v : α → X →₀ R} {S : M.Sub α} {ω : X → M.W} : ω ∈ sub2 v S ↔ ev M v ω ∈ S.1 := Iff.rfl
+theorem mem_substitutionPreimage_iff {α : Type} {v : α → X →₀ R} {S : M.Sub α} {ω : X → M.W} : ω ∈ substitutionPreimage v S ↔ ev M v ω ∈ S.1 := Iff.rfl
 
-theorem sub_coordinate_vectors {α : Type} (x : α → X) (S : M.Sub α) : sub2 (coordinateVectors R x) S = pull x S :=
-  Submodule.ext fun ω => by rw [mem_sub_iff, ev_coordinate_vectors, mem_pull_iff]
+theorem substitutionPreimage_coordinateVectors {α : Type} (x : α → X) (S : M.Sub α) : substitutionPreimage (coordinateVectors R x) S = pull x S :=
+  Submodule.ext fun ω => by rw [mem_substitutionPreimage_iff, ev_coordinate_vectors, mem_pull_iff]
 
-theorem sub_matrix_action (t : Matrix κ ι R) (v : ι → X →₀ R) (S : M.Sub κ) :
-    sub2 (act2 (X →₀ R) t v) S = sub2 v (S.comap2 t) :=
-  Submodule.ext fun ω => by rw [mem_sub_iff, ev_matrix_action, mem_sub_iff, Sub.mem_comap2]
+theorem substitutionPreimage_matrixAction (t : Matrix κ ι R) (v : ι → X →₀ R) (S : M.Sub κ) :
+    substitutionPreimage (matrixAction (X →₀ R) t v) S = substitutionPreimage v (S.comap2 t) :=
+  Submodule.ext fun ω => by rw [mem_substitutionPreimage_iff, ev_matrix_action, mem_substitutionPreimage_iff, Sub.mem_comap2]
 
-theorem sub_le_of_compatible_le (v : ι → X →₀ R) {S T : M.Sub ι} (h : c.le S T) : Le c (sub2 v S) (sub2 v T) := by
+theorem substitutionPreimage_le_of_compatible_le (v : ι → X →₀ R) {S T : M.Sub ι} (h : c.le S T) : Le c (substitutionPreimage v S) (substitutionPreimage v T) := by
   obtain ⟨n, x, V, rfl⟩ := exists_matrix_coordinate_vectors v
-  rw [sub_matrix_action, sub_matrix_action, sub_coordinate_vectors, sub_coordinate_vectors]
-  exact le_pull_of_map_extractResidue_le x (c.comap V h)
+  rw [substitutionPreimage_matrixAction, substitutionPreimage_matrixAction, substitutionPreimage_coordinateVectors, substitutionPreimage_coordinateVectors]
+  exact le_pull_of_le x (c.comap V h)
 
 end AuxiliaryTheory.SubmoduleOrderRealization

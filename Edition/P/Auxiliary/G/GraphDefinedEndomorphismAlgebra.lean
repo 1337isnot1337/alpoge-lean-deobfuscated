@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs the algebra of endomorphisms whose graphs belong to a submodule system,
-develops their images and preimages, and proves functoriality under system homomorphisms.
+Builds M.endomorphismAlgebra from admissible graphs, with its mapEnd-comapEnd Galois
+connection, matrix actions, complement projectors, unit maps and functoriality.
 -/
 
 module
@@ -65,13 +65,13 @@ theorem Sub.mapEnd_add_le (f g : M.endomorphismAlgebra) (A : M.Sub ι) : A.mapEn
 theorem Sub.mapEnd_map (f : M.endomorphismAlgebra) (t : Matrix κ ι R) (A : M.Sub ι) :
     (A.map t).mapEnd f = (A.mapEnd f).map t := Subtype.ext <| by
   change (A.1.map _).map _ = (A.1.map _).map _
-  rw [← Submodule.map_comp, ← SubmoduleGraphs.arithmetic_action_comp_left, Submodule.map_comp]
+  rw [← Submodule.map_comp, ← SubmoduleGraphs.matrix_action_comp_left, Submodule.map_comp]
 theorem Sub.mapEnd_pow (f : M.endomorphismAlgebra) (U : M.Sub Unit) : (U.pow ι).mapEnd f = (U.mapEnd f).pow ι := by
   refine Sub.ext fun y => ⟨?_, fun hy => ?_⟩
   · rintro ⟨x, hx, rfl⟩
-    exact Sub.mem_step_iff_fixed.2 fun i => ⟨_, Sub.mem_step_iff_fixed.1 hx i, rfl⟩
-  · choose x hx e using Sub.mem_step_iff_fixed.1 hy
-    exact ⟨fun i => x i (), Sub.mem_step_iff_fixed.2 hx, funext fun i => congrFun (e i) ()⟩
+    exact Sub.mem_pow.2 fun i => ⟨_, Sub.mem_pow.1 hx i, rfl⟩
+  · choose x hx e using Sub.mem_pow.1 hy
+    exact ⟨fun i => x i (), Sub.mem_pow.2 hx, funext fun i => congrFun (e i) ()⟩
 def endMatrixAction (t : Matrix κ ι M.endomorphismAlgebra) : (ι → M.W) →ₗ[R] (κ → M.W) :=
   LinearMap.pi fun k => ∑ i, (t k i).1 ∘ₗ LinearMap.proj i
 theorem endMatrixAction_apply (t : Matrix κ ι M.endomorphismAlgebra) (x : ι → M.W) (k : κ) : endMatrixAction t x k =
@@ -92,8 +92,8 @@ def Sub.mapEndMatrix (t : Matrix κ ι M.endomorphismAlgebra) (A : M.Sub ι) : M
     map_endMatrixAction_mem t A⟩
 def Sub.comapEndMatrix (t : Matrix κ ι M.endomorphismAlgebra) (B : M.Sub κ) : M.Sub ι := ⟨B.1.comap (endMatrixAction t),
     comap_endMatrixAction_mem t B⟩
-def evalGraphClosure (f : M.endomorphismAlgebra) : M.Sub (Unit ⊕ Unit) := ⟨f.2.choose, f.2.choose_spec.1⟩
-theorem mem_endGraph {f : M.endomorphismAlgebra} {x} : x ∈ (evalGraphClosure f).1 ↔ x (.inr ()) = f.1 (x (.inl ())) := f.2.choose_spec.2 x
+def endGraph (f : M.endomorphismAlgebra) : M.Sub (Unit ⊕ Unit) := ⟨f.2.choose, f.2.choose_spec.1⟩
+theorem mem_endGraph {f : M.endomorphismAlgebra} {x} : x ∈ (endGraph f).1 ↔ x (.inr ()) = f.1 (x (.inl ())) := f.2.choose_spec.2 x
 theorem exists_projector_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) :
     ∃ e : M.endomorphismAlgebra, e * e = e ∧ Sub.mapEnd e ⊤ = A ∧ Sub.mapEnd (1 - e) ⊤ = B := by
   obtain ⟨Γ, e, hΓ, he⟩ := SubmoduleGraphs.exists_projection_graph_of_isCompl h
@@ -108,7 +108,7 @@ theorem exists_projector_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) :
     exact ((he (x ()) _).1 rfl).2
 private theorem apply_apply_of_idempotent {e : M.endomorphismAlgebra} (he : e * e = e) (w : M.W) : e.1 (e.1 w) = e.1 w :=
   LinearMap.congr_fun (congrArg Subtype.val he) w
-theorem projector_eq_of_ranges_eq {e e' : M.endomorphismAlgebra} (he : e * e = e) (hOneLeE4 : e' * e' = e')
+theorem projector_eq_of_ranges_eq {e e' : M.endomorphismAlgebra} (he : e * e = e) (hePrime : e' * e' = e')
     (h₁ : Sub.mapEnd e (⊤ : M.Sub Unit) = Sub.mapEnd e' ⊤)
     (h₂ : Sub.mapEnd (1 - e) (⊤ : M.Sub Unit) = Sub.mapEnd (1 - e') ⊤) : e = e' := by
   refine Subtype.ext (LinearMap.ext fun w => ?_)
@@ -116,8 +116,8 @@ theorem projector_eq_of_ranges_eq {e e' : M.endomorphismAlgebra} (he : e * e = e
   obtain ⟨b, -, hb⟩ := h₂.le (Sub.mem_mapEnd.2 ⟨fun _ => w, trivial, rfl⟩)
   have ha : e'.1 (a ()) = e.1 w := congrFun ha ()
   have hb : b () - e'.1 (b ()) = w - e.1 w := congrFun hb ()
-  have fix : e'.1 (e.1 w) = e.1 w := by rw [← ha, apply_apply_of_idempotent hOneLeE4]
-  have kill : e'.1 (w - e.1 w) = 0 := by rw [← hb, map_sub, apply_apply_of_idempotent hOneLeE4, sub_self]
+  have fix : e'.1 (e.1 w) = e.1 w := by rw [← ha, apply_apply_of_idempotent hePrime]
+  have kill : e'.1 (w - e.1 w) = 0 := by rw [← hb, map_sub, apply_apply_of_idempotent hePrime, sub_self]
   rw [map_sub, fix, sub_eq_zero] at kill
   exact kill.symm
 theorem mapEnd_le_iff_split {e : M.endomorphismAlgebra} (he : e * e = e) (S : M.Sub ι) :
@@ -138,7 +138,7 @@ private theorem Sub.mapEnd_unit_eq_comapEnd_inv (f : M.endomorphismAlgebraˣ) (A
 private theorem Sub.comapEnd_comap (f : M.endomorphismAlgebra) (t : Matrix κ ι R) (B : M.Sub κ) :
     (B.comap2 t).comapEnd f = (B.comapEnd f).comap2 t := Subtype.ext <| by
   change (B.1.comap _).comap _ = (B.1.comap _).comap _
-  rw [← Submodule.comap_comp, SubmoduleGraphs.arithmetic_action_comp_left, Submodule.comap_comp]
+  rw [← Submodule.comap_comp, SubmoduleGraphs.matrix_action_comp_left, Submodule.comap_comp]
 theorem exists_hom_of_unit (f : M.endomorphismAlgebraˣ) : ∃ φ : M.Hom M, ∀ ι [Fintype ι] A, φ.app ι A = A.mapEnd f.1 := by
   refine ⟨⟨fun ι _ => ⟨⟨⟨Sub.mapEnd f.1, fun _ _ => (Sub.gc_mapEnd_comapEnd _).l_sup⟩, fun A B => ?_⟩, ?_,
     (Sub.gc_mapEnd_comapEnd _).l_bot⟩, fun t A => Sub.mapEnd_map _ t A, fun t B => ?_⟩, fun _ _ _ => rfl⟩
@@ -147,26 +147,26 @@ theorem exists_hom_of_unit (f : M.endomorphismAlgebraˣ) : ∃ φ : M.Hom M, ∀
   · exact (Sub.mapEnd_unit_eq_comapEnd_inv f ⊤).trans (Sub.gc_mapEnd_comapEnd _).u_top
   · change (B.comap2 t).mapEnd f.1 = (B.mapEnd f.1).comap2 t
     simp only [Sub.mapEnd_unit_eq_comapEnd_inv, Sub.comapEnd_comap]
-private theorem endGraph_isGraph (f : M.endomorphismAlgebra) : SubmoduleGraphs.IsGraph (evalGraphClosure f) f.1 := fun _ => mem_endGraph
+private theorem endGraph_isGraph (f : M.endomorphismAlgebra) : SubmoduleGraphs.IsGraph (endGraph f) f.1 := fun _ => mem_endGraph
 private theorem mapEnd_eq_graph_image (f : M.endomorphismAlgebra) (A : M.Sub ι) : A.mapEnd f =
-    SubmoduleGraphs.graphImage (SubmoduleGraphs.coordinateGraph ι (evalGraphClosure f)) A :=
+    SubmoduleGraphs.graphImage (SubmoduleGraphs.coordinateGraph ι (endGraph f)) A :=
   Subtype.ext (SubmoduleGraphs.graphImage_eq_map (endGraph_isGraph f).mem_coordinateGraph_iff A).symm
 private theorem comapEnd_eq_graph_preimage (f : M.endomorphismAlgebra) (A : M.Sub ι) :
-    A.comapEnd f = SubmoduleGraphs.graphPreimage (SubmoduleGraphs.coordinateGraph ι (evalGraphClosure f)) A :=
+    A.comapEnd f = SubmoduleGraphs.graphPreimage (SubmoduleGraphs.coordinateGraph ι (endGraph f)) A :=
   Subtype.ext (SubmoduleGraphs.graphPreimage_eq_comap (endGraph_isGraph f).mem_coordinateGraph_iff A).symm
 theorem Hom.exists_endomorphismAlgebraHom {N : SubmoduleModel.{u} R} (φ : M.Hom N) : ∃ ψ :
     M.endomorphismAlgebra →ₐ[R] N.endomorphismAlgebra,
-    (∀ f, φ.app _ (evalGraphClosure f) = evalGraphClosure (ψ f)) ∧
+    (∀ f, φ.app _ (endGraph f) = endGraph (ψ f)) ∧
     (∀ f ι [Fintype ι] (A : M.Sub ι), φ.app ι (A.mapEnd f) = (φ.app ι A).mapEnd (ψ f)) ∧
     ∀ f ι [Fintype ι] (A : M.Sub ι), φ.app ι (A.comapEnd f) = (φ.app ι A).comapEnd (ψ f) := by
-  choose g hg using fun f : M.endomorphismAlgebra => (endGraph_isGraph f).map_mem2 φ
+  choose g hg using fun f : M.endomorphismAlgebra => (endGraph_isGraph f).exists_graph_app φ
   let ψ : M.endomorphismAlgebra → N.endomorphismAlgebra := fun f => ⟨g f, hasAdmissibleGraph_iff_exists_graph.2 ⟨_, hg f⟩⟩
   have spec : ∀ {f : M.endomorphismAlgebra} {f' : N.endomorphismAlgebra} {Γ}, SubmoduleGraphs.IsGraph Γ f.1 →
       SubmoduleGraphs.IsGraph (φ.app _ Γ) f'.1 → ψ f = f' :=
     fun hΓ h => Subtype.ext ((hg _).map_unique ((endGraph_isGraph _).graph_unique hΓ ▸ h))
   have scalar : ∀ r, ψ (algebraMap R _ r) = algebraMap R _ r := fun r =>
     spec (SubmoduleGraphs.isGraph_scalarGraph r) (SubmoduleGraphs.app_scalarGraph φ r ▸ SubmoduleGraphs.isGraph_scalarGraph r)
-  have hMapGen : ∀ f, φ.app _ (evalGraphClosure f) = evalGraphClosure (ψ f) := fun f => (hg f).graph_unique (endGraph_isGraph (ψ f))
+  have hMapGraph : ∀ f, φ.app _ (endGraph f) = endGraph (ψ f) := fun f => (hg f).graph_unique (endGraph_isGraph (ψ f))
   refine ⟨{ toFun := ψ
             map_one' := by simpa using scalar 1
             map_zero' := by simpa using scalar 0
@@ -174,11 +174,11 @@ theorem Hom.exists_endomorphismAlgebraHom {N : SubmoduleModel.{u} R} (φ : M.Hom
               (SubmoduleGraphs.app_graphMul φ _ _ ▸ (hg f).mul (hg f'))
             map_add' f f' := spec ((endGraph_isGraph f).add (endGraph_isGraph f'))
               (SubmoduleGraphs.app_graphAdd φ _ _ ▸ (hg f).add (hg f'))
-            commutes' := scalar }, hMapGen, fun f ι _ A => ?_, fun f ι _ A => ?_⟩
-  · rw [mapEnd_eq_graph_image, mapEnd_eq_graph_image, SubmoduleGraphs.app_graphImage, SubmoduleGraphs.app_coordinateGraph, hMapGen]
+            commutes' := scalar }, hMapGraph, fun f ι _ A => ?_, fun f ι _ A => ?_⟩
+  · rw [mapEnd_eq_graph_image, mapEnd_eq_graph_image, SubmoduleGraphs.app_graphImage, SubmoduleGraphs.app_coordinateGraph, hMapGraph]
     rfl
   · rw [comapEnd_eq_graph_preimage, comapEnd_eq_graph_preimage, SubmoduleGraphs.app_graphPreimage,
-      SubmoduleGraphs.app_coordinateGraph, hMapGen]
+      SubmoduleGraphs.app_coordinateGraph, hMapGraph]
     rfl
 end SubmoduleModel
 

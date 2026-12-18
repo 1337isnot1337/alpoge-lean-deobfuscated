@@ -21,7 +21,7 @@ theorem mul_sub_le_eval_sub_of_deriv_ge {h : ℝ[X]} {a b L : ℝ} (hd : ∀ t �
     h.differentiable.differentiableOn
     (fun x hx => by rw [Polynomial.deriv]; exact hd x (interior_subset hx)) s hs t ht hst
 
-theorem forall_le_or_forall_le_neg_of_abs_le {p : ℝ[X]} {a b L : ℝ} (hL : 0 < L) (hp : ∀ t ∈ Icc a b, L ≤ |p.eval t|) :
+theorem forall_le_or_forall_le_neg_of_le_abs {p : ℝ[X]} {a b L : ℝ} (hL : 0 < L) (hp : ∀ t ∈ Icc a b, L ≤ |p.eval t|) :
     (∀ t ∈ Icc a b, L ≤ p.eval t) ∨ ∀ t ∈ Icc a b, p.eval t ≤ -L := by
   by_contra hNonzero
   push Not at hNonzero
@@ -80,7 +80,7 @@ def SignedDerivCountBound (k : ℕ) (C : ℝ) : Prop := ∀ (g : ℝ[X]) (a b L 
 
 theorem uniform_of_positive {k : ℕ} {C : ℝ} (h : SignedDerivCountBound k C) : AbsDerivCountBound k C := by
   intro g a b L N Y T hL hN hY hNLe35 hd hT
-  rcases forall_le_or_forall_le_neg_of_abs_le hL hd with hp | hn
+  rcases forall_le_or_forall_le_neg_of_le_abs hL hd with hp | hn
   · exact h g a b L N Y T hL hN hY hNLe35 hp hT
   · refine h (-g) a b L N Y T hL hN hY hNLe35 (fun t ht => ?_) (fun n hn' => ?_)
     · rw [iterate_derivative_neg, eval_neg]

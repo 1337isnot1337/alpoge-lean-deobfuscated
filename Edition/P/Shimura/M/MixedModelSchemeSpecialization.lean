@@ -11,7 +11,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.ThetaConjugacy
 open PureShimura2 MixedDatum Matrix
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {V W : Set (B.P r)} {l l' : B.L r} {p q : B.P r}
 theorem _root_.MixedCoordinateModels.transcendence_assembly {level8 : ℕ} (lb : MixedCoordinateModels.OptimalSubvarietyHypotheses2 level8) (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) : MixedCoordinateModels.SchemeSpecializationReduction level8 := by
@@ -27,8 +27,8 @@ theorem _root_.MixedCoordinateModels.transcendence_assembly {level8 : ℕ} (lb :
   obtain ⟨L1, L2⟩ := l1 g r B
   replace L1 := L1 𝔲 𝒟.symm
   have no : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → TorsionMatrixCompatibility l p := fun h => ((L2 _ _).1 h).1
-  have hSubsetX2 : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → scheme_bound_of_auxiliary_inputs l p ⊆ B.X r := fun h => ((L2 _ _).2 (no h)).2.1
-  have hLevelSubsetX : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l p) ⊆ B.X r := fun h _ u =>
+  have hSubsetX2 : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → pairedLocus l p ⊆ B.X r := fun h => ((L2 _ _).2 (no h)).2.1
+  have hLevelSubsetX : ∀ {l : B.L r} {p}, IsAdmissibleExtension l p → MixedDatum.levelOrbit M (pairedLocus l p) ⊆ B.X r := fun h _ u =>
     let ⟨_, k, _⟩ := exists_admissible_locus_in_saturation a t l1 hBound h u
     hSubsetX2 k.1 ((L2 _ _).2 (no k.1)).1
   refine ⟨ζ, z, ?_, ?_, fun p hp => ⟨⟨⟨_, p, (L1 p hp).1, le_sup_right, rfl⟩, mem_orbit_hull ((L2 _ _).2 (no (L1 p hp).1)).1⟩, ?_⟩,
@@ -72,7 +72,7 @@ theorem _root_.MixedCoordinateModels.transcendence_assembly {level8 : ℕ} (lb :
     obtain ⟨s, hs⟩ := b.fin
     have hIndexFinite := ((x.idx B.D).1 M M0).2
     refine ((s.finite_toSet.prod ((Set.finite_range fun k : _ ⧸ (B.D.level2 M).subgroupOf (B.D.level2 1) => k.out.1).prod
-      (hFSpec.biUnion fun p _ => localSets p))).image fun k => MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction k.1⁻¹ k.2.1⁻¹ '' {z | IsAdmissibleExtension k.2.2 z})).subset ?_
+      (hFSpec.biUnion fun p _ => localSets p))).image fun k => MixedDatum.levelOrbit M (modularAction k.1⁻¹ k.2.1⁻¹ '' {z | IsAdmissibleExtension k.2.2 z})).subset ?_
     rintro _ ⟨-, l, q, h, sz, rfl⟩
     obtain ⟨γ, g1, δ, g2, k, k1_2, k2⟩ := gatherAt q (hSubsetX2 h ((L2 _ _).2 (no h)).1)
     obtain ⟨η, -, -, -, t2⟩ := (t g r B).1 γ g1 δ g2
@@ -83,7 +83,7 @@ theorem _root_.MixedCoordinateModels.transcendence_assembly {level8 : ℕ} (lb :
       (QuotientGroup.mk ⟨δ, LinearGroup.roundedWeight_le_scaled (one_dvd 3) g2⟩))
     refine ⟨(γ', _, l'), ⟨hGammaComp, ⟨QuotientGroup.mk ⟨δ, LinearGroup.roundedWeight_le_scaled (one_dvd 3) g2⟩, rfl⟩, Set.mem_biUnion k1_2 ((hNeighborhood k l' _ k2 (hLiftSpec N sz)).1 (hLeftCondition h))⟩,
       .trans (congrArg _ ?_) (orbit_image_eq a (hSubsetX2 h) hGammaSizeBound hQuotientRel)⟩
-    rw [show {z | IsAdmissibleExtension l' z} = modularAction γ δ '' scheme_bound_of_auxiliary_inputs l q from hRightCondition ▸ Set.ext fun z => (((L2 _ _).1 (hLeftCondition h)).2 z).symm, Set.image_image]
+    rw [show {z | IsAdmissibleExtension l' z} = modularAction γ δ '' pairedLocus l q from hRightCondition ▸ Set.ext fun z => (((L2 _ _).1 (hLeftCondition h)).2 z).symm, Set.image_image]
     exact Set.image_congr fun z u => modular_action_comp a g1 (MixedShimura2.fixes_low_inv a.l hGammaPrimeComp) _ _ (hSubsetX2 h u)
 end MixedShimura3.ThetaConjugacy
 end

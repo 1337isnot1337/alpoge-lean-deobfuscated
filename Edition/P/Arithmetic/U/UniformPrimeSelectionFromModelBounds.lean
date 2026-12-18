@@ -16,7 +16,7 @@ def ExistsSelectionBound : Prop :=
   ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ), Fintype.card ι ≤ k → Fintype.card κ ≤ k →
     Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k → ∃ J₀ Q : ℕ, PrimeSelectionBound ι κ φ n s k J₀ Q
 
-theorem uniform_prime_selection_of_models {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) : ExistsSelectionBound := by
+theorem uniform_prime_selection_of_models {integerSizeBound : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction integerSizeBound) : ExistsSelectionBound := by
   intro ι κ φ _ _ _ n s k h1 h2 h3 h4 h5 hSixth
   obtain ⟨𝒯, hT, h⟩ := hC ι κ φ n s k h1 h2 h3 h4 h5 hSixth
   obtain ⟨J₀, Q, hH⟩ := exists_common_grade_exposure hM 𝒯 fun T hT' => (hT T hT').1

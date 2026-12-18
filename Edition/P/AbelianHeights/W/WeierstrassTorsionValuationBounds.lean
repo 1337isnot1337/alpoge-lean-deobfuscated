@@ -1,14 +1,14 @@
 /- Reading edition
-Combines polynomial root bounds with a discriminant identity in the curve derivatives to
-control integral coordinates and reduction of torsion points under the stated valuation
-hypotheses.
+Proves valuation bounds for torsion points using polynomial root bounds and a
+discriminant identity. After translating a point on the curve to the origin, the
+discriminant is the sum of shiftedA3 times pp and shiftedA4 times discriminantSecondFactor.
 -/
 
 import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
@@ -87,13 +87,13 @@ lemma valuation_monic_quadratic_root_le_one {v : Valuation F ℝ≥0} {z b c : F
     exact lt_mul_of_one_lt_right (lt_trans zero_lt_one hlt) hlt
   exact absurd (h2 ▸ h1) (not_le.mpr h3)
 
-def pp {R : Type*} [CommRing R] (a1 A2 linCoeff4 constTerm : R) : R :=
-  (a1 ^ 2 + 4 * A2) ^ 2 * a1 * constTerm - (a1 ^ 2 + 4 * A2) ^ 2 * A2 * linCoeff4
-    - 8 * a1 * (2 * constTerm + a1 * linCoeff4) ^ 2 - 27 * linCoeff4 ^ 3
-    + 9 * (a1 ^ 2 + 4 * A2) * (2 * constTerm + a1 * linCoeff4) * linCoeff4
+def pp {R : Type*} [CommRing R] (a1 A2 shiftedA3 shiftedA4 : R) : R :=
+  (a1 ^ 2 + 4 * A2) ^ 2 * a1 * shiftedA4 - (a1 ^ 2 + 4 * A2) ^ 2 * A2 * shiftedA3
+    - 8 * a1 * (2 * shiftedA4 + a1 * shiftedA3) ^ 2 - 27 * shiftedA3 ^ 3
+    + 9 * (a1 ^ 2 + 4 * A2) * (2 * shiftedA4 + a1 * shiftedA3) * shiftedA3
 
-def discriminantSecondFactor {R : Type*} [CommRing R] (a1 A2 linCoeff4 constTerm : R) : R :=
-  (a1 ^ 2 + 4 * A2) ^ 2 * constTerm - 16 * (2 * constTerm + a1 * linCoeff4) ^ 2
+def discriminantSecondFactor {R : Type*} [CommRing R] (a1 A2 shiftedA3 shiftedA4 : R) : R :=
+  (a1 ^ 2 + 4 * A2) ^ 2 * shiftedA4 - 16 * (2 * shiftedA4 + a1 * shiftedA3) ^ 2
 
 lemma discriminant_derivative_identity {R : Type*} [CommRing R] (W : WeierstrassCurve R) (x y : R)
     (h : y ^ 2 + W.a₁ * x * y + W.a₃ * y = x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆) :
@@ -251,13 +251,13 @@ theorem torsion_integrality_and_reduction : TorsionSeparationReduction2 := by
           = 0 := by
         linear_combination heq - hEqn
       have hTangent11 := (mul_eq_zero.mp hSlopeEq).resolve_left (sub_ne_zero.mpr (Ne.symm hX))
-      have hNonsing : 3 * x ^ 2 + 2 * (W.baseChange F).a₂ * x + (W.baseChange F).a₄
+      have hShiftedA4Eq : 3 * x ^ 2 + 2 * (W.baseChange F).a₂ * x + (W.baseChange F).a₄
           - (W.baseChange F).a₁ * y = ℓ * (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃)
           + (ℓ ^ 2 + (W.baseChange F).a₁ * ℓ - 3 * x - (x' - x) - (W.baseChange F).a₂)
             * (x' - x) := by
         linear_combination hTangent11
       refine ⟨hValLtOne25, ?_⟩
-      rw [hNonsing]
+      rw [hShiftedA4Eq]
       refine torsion_integrality_and_reduction.valuation_add_lt_one (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hℓ hValLtOne25)
         (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt ?_ hdx)
       have hValThreeX : v (3 * x) ≤ 1 :=
@@ -271,15 +271,15 @@ theorem torsion_integrality_and_reduction : TorsionSeparationReduction2 := by
   have hA2 : v ((W.baseChange F).a₂ + 3 * x) ≤ 1 := torsion_integrality_and_reduction.valuation_add_le_one h2
     (torsion_integrality_and_reduction.valuation_mul_le_one (by simpa using torsion_integrality_and_reduction.valuation_map_int_le_one v 3) hx)
   have hpp := torsion_integrality_and_reduction.valuation_pp_le_one h1 hA2 hValSmall.1.le hValSmall.2.le
-  have hReduction := torsion_integrality_and_reduction.valuation_second_factor_le_one h1 hA2 hValSmall.1.le hValSmall.2.le
+  have hSecondFactorLeOne := torsion_integrality_and_reduction.valuation_second_factor_le_one h1 hA2 hValSmall.1.le hValSmall.2.le
   have hlt : v ((W.Δ : ℤ) : F) < 1 := by
     rw [hD]
     refine torsion_integrality_and_reduction.valuation_add_lt_one ?_ ?_
     · rw [mul_comm]
       exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hpp hValSmall.1
     · rw [mul_comm]
-      exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hReduction hValSmall.2
+      exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hSecondFactorLeOne hValSmall.2
   rw [hΔ] at hlt
   exact lt_irrefl _ hlt
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

@@ -19,7 +19,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone CompleteCATZero
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem controlled_approx_of_same_point : ∀ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
+theorem dist_add_restrictedGather_combinedOutput_le : ∀ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
     ∀ (m r : ℕ) (a s : GaloisWeightFamily L), 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n → GaloisWeightFamily.On2 E.g m a → GaloisWeightFamily.On2 E.g m s →
       (r : ℝ) ≤ E.Z ^ 3 → E.AdmissibleModulus m r E.top →
       ∀ (D : SampleDomain → ResidueVector E.w.D E.top) (W : SampleDomain → ResidueVector E.w.D (E.complementModulus E.υ)), Uniform2 (pair2 W D) →

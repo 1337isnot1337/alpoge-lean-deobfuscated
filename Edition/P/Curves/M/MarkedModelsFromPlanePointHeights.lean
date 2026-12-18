@@ -76,7 +76,7 @@ theorem values6 (Γ : WeightedCopyFamily.BaseIngredients) (copyFamilyData : Weig
 end MarkedModelsOfPlanePointHeight
 open MarkedModelsOfPlanePointHeight
 
-theorem marked_models_of_plane_point_height (Γ : WeightedCopyFamily.BaseIngredients) (St : WeightedCopyFamily.AuxiliaryParameterEstimates) : MarkedModelsOfPlanePointHeight := by
+theorem marked_models_of_plane_point_height (Γ : WeightedCopyFamily.BaseIngredients) (St : WeightedCopyFamily.WeightedCopySteps) : MarkedModelsOfPlanePointHeight := by
   intro g n hg boundedTensor points d
   have hStInput := St.interpolation2 Γ
   have hEvalFiber := St.point_evaluation_fiber Γ hStInput

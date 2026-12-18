@@ -52,7 +52,7 @@ def valuationIdeal4 (m : T.termModel) (V : ValuationSubring ℂ) (f : T.R) : Ide
 theorem coord_mem_radical {K π s p} (hG : m.Good V K π s p) (hC : m.MonomialRadical V) {A : Subgroup T.G} (hE : m.EtaleIdentityChart V A) {f : T.R} (hf : f ∈ m.B V A)
     (i : m.κ) : (⟨_, z_mem i⟩ : m.A V ⊤) ∈ (valuationIdeal4 m V f).radical := by
   obtain ⟨l, hE⟩ := hE
-  have hProdMemA : ∀ c, m.degree_le_of_bounded_shear c ∈ m.A V ⊤ := fun c => prod_mem fun i _ => pow_mem (z_mem i) _
+  have hProdMemA : ∀ c, m.generatorMonomial c ∈ m.A V ⊤ := fun c => prod_mem fun i _ => pow_mem (z_mem i) _
   have hZMulJMemA : ∀ I, m.z (I 0) * m.J I ∈ m.A V ⊤ := fun I => mul_mem (z_mem _) (A_le_A_top2 K (hG.gen.1 I))
   have := hG.paired_common_condition_proof
   set M := (m.toFamily2 V ⊤).comap (Subring.inclusion constantLift_le_A)

@@ -14,7 +14,7 @@ open Scheme (IsRegular3)
 open scoped ENNReal NNReal
 namespace embedding_compatibility_proof
 theorem le_ack_five_factorial_add (hB : FinitePlaceValuationRings) (E L : Type) [Field E] [NumberField E] [Field L] [NumberField L] [Algebra E L] :
-    ∃ f : FinitePlace L → FinitePlace E, (∀ w, (forall_mem_countable w).comap (algebraMap E L) = forall_mem_countable (f w)) ∧
+    ∃ f : FinitePlace L → FinitePlace E, (∀ w, (placeValuationSubring w).comap (algebraMap E L) = placeValuationSubring (f w)) ∧
       ∀ β : FinitePlace E → E, {v : FinitePlace E | v (β v) ≠ 1}.Finite →
         {w : FinitePlace L | w (algebraMap E L (β (f w))) ≠ 1}.Finite ∧
         ∑ᶠ w : FinitePlace L, Real.log (w (algebraMap E L (β (f w)))) =

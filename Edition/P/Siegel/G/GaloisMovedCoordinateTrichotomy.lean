@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 variable {g M : ℕ}
 
 def IsDeepAtPrime (k : ComplexSubfield) (x : k) (A p : ℕ) : Prop := x ≠ 0 ∧ p.Prime ∧ ∃ (w : ValuationSubring k) (π : k),
@@ -104,14 +104,14 @@ theorem height_gap_alternative_of_bounds : MainStepReduction2 := by
     linarith
   have t1 : (totalBound3 q P : ℝ) ^ c1 ≤ (totalBound3 q P : ℝ) ^ (c1 + c2) := pow_le_pow_right₀ hOneLeHigh (Nat.le_add_right _ _)
   have t2 : (totalBound3 q P : ℝ) ^ c2 ≤ (totalBound3 q P : ℝ) ^ (c1 + c2) := pow_le_pow_right₀ hOneLeHigh (Nat.le_add_left _ _)
-  have hYNeIff : ∀ c, y c ≠ 0 ↔ bound_of_combined_polynomial_families M τ c ≠ 0 := fun c => by
+  have hYNeIff : ∀ c, y c ≠ 0 ↔ thetaConstantAtLevel M τ c ≠ 0 := fun c => by
     rw [← (map_ne_zero (algebraMap k ℂ))]
     change (y c : ℂ) ≠ 0 ↔ _
-    rw [hy, ratio_const_of_sq_eq, div_ne_zero_iff]
+    rw [hy, valueRatio, div_ne_zero_iff]
     exact and_iff_left n0
-  have yr : ∀ c' c, ((y c / y c' : k) : ℂ) = ratio_const_of_sq_eq M c' τ c := fun c' c => by
+  have yr : ∀ c' c, ((y c / y c' : k) : ℂ) = valueRatio M c' τ c := fun c' c => by
     change (y c : ℂ) / (y c' : ℂ) = _
-    rw [hy, hy, ratio_const_of_sq_eq, ratio_const_of_sq_eq, ratio_const_of_sq_eq, div_div_div_cancel_right₀ n0]
+    rw [hy, hy, valueRatio, valueRatio, valueRatio, div_div_div_cancel_right₀ n0]
   obtain ⟨T₀, hT₀, ten_pow_eight_le_T⟩ : ∃ T₀, IsCharacteristicCover T₀ ∧ ∀ c ∈ T₀, y c ≠ 0 := by
     obtain ⟨-, ⟨𝒯, ⟨-, -, _, _, _, -, -, -, -, -, hb⟩, hTProp⟩, -⟩ := lv
     obtain ⟨T, hT, hχ⟩ := hb.ratIndicator τ hRole.1

@@ -97,12 +97,12 @@ theorem germ_derivation_evaluation : GermDerivationEvaluation := by
   have hLinearIndependent2 : LinearIndependent 𝒢.K 𝒢.D := (weightData.2.1 hR.2.2.1).1.1
   have hmem : ∀ b l, u b (f l) ∈ 𝒢.z.A := fun b l =>
     (weightData.2.2.2.2.2.1 (f l) (u b) hR (hU.2 l).1 fun i => hB.1.2 (Sum.inr b) i).1
-  have hrank : (𝒢.importedIteratedJumpAckermannBound u f)ᵀ.rank = card β := by
+  have hrank : (𝒢.derivationEvalMatrix u f)ᵀ.rank = card β := by
     rw [rank_transpose, rank_eq_finrank_span_row, finrank_span_eq_card hHeightTensorLe]
   obtain ⟨I, hI⟩ := MatrixMinors.RelativeTangentHeightAdditivityBound.MaximalMinorFactorization.exists_submatrix_det_ne_zero_of_rank _ hrank
   have hInj := MatrixMinors.RelativeTangentHeightAdditivityBound.MaximalMinorFactorization.injective_of_submatrix_det_ne_zero _ I hI
-  have hDetNe2 : (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)).det ≠ 0 := by
-    have : (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)) = ((𝒢.importedIteratedJumpAckermannBound u f)ᵀ.submatrix I id)ᵀ := rfl
+  have hDetNe2 : (Matrix.of fun b c => 𝒢.derivationEvalMatrix u f b (I c)).det ≠ 0 := by
+    have : (Matrix.of fun b c => 𝒢.derivationEvalMatrix u f b (I c)) = ((𝒢.derivationEvalMatrix u f)ᵀ.submatrix I id)ᵀ := rfl
     rwa [this, det_transpose]
   let intMat : Matrix β β 𝒢.z.A := Matrix.of fun b c => ⟨u b (f (I c)), hmem b (I c)⟩
   let fieldMat : Matrix β β 𝒢.K := Matrix.of fun b c => u b (f (I c))
@@ -111,11 +111,11 @@ theorem germ_derivation_evaluation : GermDerivationEvaluation := by
     have h1 : 𝒢.z.A.subtype intMat.det = fieldMat.det := by rw [RingHom.map_det]; rfl
     have h2 : intMat.det = 0 := Subtype.ext (by simpa using h1.trans h0)
     apply hDetNe2
-    have h3 : 𝒢.z.φ intMat.det = (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)).det := by
+    have h3 : 𝒢.z.φ intMat.det = (Matrix.of fun b c => 𝒢.derivationEvalMatrix u f b (I c)).det := by
       rw [RingHom.map_det]
       congr 1
       ext b c
-      simp [intMat, Germ.importedIteratedJumpAckermannBound, val_eq_phi_of_mem6 _ (hmem b (I c))]
+      simp [intMat, Germ.derivationEvalMatrix, val_eq_phi_of_mem6 _ (hmem b (I c))]
     rw [← h3, h2, map_zero]
   have hAI : AlgebraicIndependent ℚ (f ∘ I) := by
     refine (hSize ℚ 𝒢 β (f ∘ I)).1.mpr (Fintype.linearIndependent_iff.mpr fun g hg => ?_)

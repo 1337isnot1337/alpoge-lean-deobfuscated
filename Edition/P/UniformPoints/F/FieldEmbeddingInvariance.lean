@@ -15,11 +15,11 @@ theorem padded_tensor_map_iff {K L : Type} [Field K] [Field L] (φ : K →+* L) 
   have z : ∀ {s : K}, φ s ≠ 0 ↔ s ≠ 0 := map_ne_zero φ
   have hNonzeroIff : ∀ (u : Fin p → K) (v : Fin p → Fin p → K), base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ≠ 0 ↔ base_scale_input u v ≠ 0 := fun u v => by rw [map_log_jacobian_det, z]
   have e : ∀ (u : Fin p → K) (v : Fin p → Fin p → K) k,
-      hundred_le_lam (base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ^ m / φ f) (φ ∘ τ) (φ ∘ u) 1 k = φ (hundred_le_lam (base_scale_input u v ^ m / f) τ u 1 k) := fun u v k => by
+      scaledAndReciprocalFamily (base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ^ m / φ f) (φ ∘ τ) (φ ∘ u) 1 k = φ (scaledAndReciprocalFamily (base_scale_input u v ^ m / f) τ u 1 k) := fun u v k => by
     rw [map_log_jacobian_det, ← map_pow, ← map_div₀, ← implicit_derivative_input_map, map_one]
   constructor
   · rintro ⟨a1, a2, a3, hDeg24, h1, h2, h3, v', h4, h5⟩
-    choose v hWitness using fun j a i => hHalfSqLeSqrt φ (u := u j i) ((h4 j).2 i) a
+    choose v hWitness using fun j a i => exists_preimage_of_hasBoundedImplicitDerivative φ (u := u j i) ((h4 j).2 i) a
     obtain rfl : (fun j a i => φ (v j a i)) = v' := funext fun j => funext fun a => funext (hWitness j a)
     exact ⟨a1, a2, a3, hDeg24, (grid_boundary_comp_iff φ).1 h1, z.1 h2, fun a => z.1 (h3 a), v, fun j => ⟨(hNonzeroIff _ _).1 (h4 j).1, fun i => (has_bounded_implicit_derivative_map_iff φ).1 ((h4 j).2 i)⟩,
       (cast_val_of_dvd φ (fun _ => (map_zero φ).symm) (fun j => e (u j) (v j)) fun _ _ => (map_zero φ).symm).1 h5⟩

@@ -12,7 +12,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.LatticeModel.hVolumeBound
+namespace PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts
 open MvPowerSeries IsLocalRing
 theorem lift_data_exists_of_bounds (hOrderAux : PowerSeriesLiftProperties) (cp : UniversalLiftExists) (wt : boundedFiberWitnesses) : LiftDataExists := fun _ => ⟨1, one_pos, fun p e _ _ => by
   have hp := e.v.hp.1
@@ -118,4 +118,4 @@ theorem two_variable_frobenius_lift_exists (hOrderAux : PowerSeriesLiftPropertie
       exacts [rfl, RingHom.ext fun x => by simp]
     · obtain rfl := Subsingleton.elim k 0
       fin_cases i <;> fin_cases j <;> simp [Fin.rev]⟩
-end PureShimura2.LatticeModel.hVolumeBound
+end PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts

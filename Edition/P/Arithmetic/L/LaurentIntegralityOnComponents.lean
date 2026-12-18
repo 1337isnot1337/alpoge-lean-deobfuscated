@@ -16,10 +16,10 @@ theorem val_eq_exp_neg_one_of_order_one2 {P : Place2 K L} {u : L} (h : P.ord2 u 
   have u0 : u ≠ 0 := fun e => by simp [e, Place2.ord2] at h
   rw [P.v_eq_sum_V u0, h]
 
-theorem le_one_of_ne_pole2 {P x : Place2 K L} {k : ℕ} {z : L} (hz : z ∈ combinedStageValue (k • point2 x)) (h : P ≠ x) : P.1 z ≤ 1 := by
+theorem le_one_of_ne_pole2 {P x : Place2 K L} {k : ℕ} {z : L} (hz : z ∈ riemannRochSpace (k • point2 x)) (h : P ≠ x) : P.1 z ≤ 1 := by
   simpa [Finsupp.single_eq_of_ne h] using mem_riemann_roch_iff_valuation_le.1 hz P
 
-theorem abs_le_exp_of_mem {x : Place2 K L} {k : ℕ} {z : L} (hz : z ∈ combinedStageValue (k • point2 x)) : x.1 z ≤ exp (k : ℤ) := by
+theorem abs_le_exp_of_mem {x : Place2 K L} {k : ℕ} {z : L} (hz : z ∈ riemannRochSpace (k • point2 x)) : x.1 z ≤ exp (k : ℤ) := by
   simpa using mem_riemann_roch_iff_valuation_le.1 hz x
 
 theorem coeff_map_smul (J : L →ₐ[K] K⸨X⸩) (a : K) (z : L) (l : ℤ) : (J (a • z)).coeff l = a * (J z).coeff l := by
@@ -29,7 +29,7 @@ theorem coeff_map_smul (J : L →ₐ[K] K⸨X⸩) (a : K) (z : L) (l : ℤ) : (J
 variable [IsAlgClosed K] [hasGraphSizeBound K L]
 
 theorem eq_zero_of_integral_vanishing {y : L} (h : ∀ P : Place2 K L, P.1 y ≤ 1) {P : Place2 K L} (hP : P.1 y < 1) : y = 0 := by
-  have : y ∈ combinedStageValue (-point2 P) := mem_riemann_roch_iff_valuation_le.2 fun R => by
+  have : y ∈ riemannRochSpace (-point2 P) := mem_riemann_roch_iff_valuation_le.2 fun R => by
     rcases eq_or_ne R P with rfl | c
     · simpa using DivisorTheory.lt_one_iff_le_exp_neg_one.1 hP
     · simpa [Finsupp.single_eq_of_ne c] using h R
@@ -39,7 +39,7 @@ variable [CharZero K] {W : ValuationSubring K} {f : L} {m : ℕ} {Q : Fin m → 
   {k : ℕ} {z : L} (h : WithPoleWitness) (hW : ∀ q : ℚ, (q : K) ∈ W)
 include h hW
 
-theorem mem_local_ring_after_clearing_pole (ht : ν.HasSimpleMarkedFibersAndDivisor) (hz : z ∈ combinedStageValue (k • point2 (Q i))) (hV : z ∈ (ν.points9 i).1.V) :
+theorem mem_local_ring_after_clearing_pole (ht : ν.HasSimpleMarkedFibersAndDivisor) (hz : z ∈ riemannRochSpace (k • point2 (Q i))) (hV : z ∈ (ν.points9 i).1.V) :
     z * centerAt (Q i) f ^ k ∈ markedSubring ν i := by
   obtain ⟨⟨o, u, -⟩, -, p, -⟩ := h.hExistsPoint K L W hW f m Q ν ht i
   obtain ⟨u1, huVal⟩ := (p _).1 u
@@ -51,13 +51,13 @@ theorem mem_local_ring_after_clearing_pole (ht : ν.HasSimpleMarkedFibersAndDivi
     rw [← exp_nsmul, ← exp_add]; simp
   · exact mul_le_one' (le_one_of_ne_pole2 hz c) (pow_le_one' (huVal P hP) k)
 
-theorem mem_localization_iff (hz : z ∈ combinedStageValue (k • point2 (Q i))) (hV : ∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) {U : ValuationSubring L}
-    (hU : LiesOver3 W U) (hf : ¬ HasTranscendentalResidue K U f) (c : compare_of_coordinate_dependence W f U ≠ markedSubring ν i) : z ∈ compare_of_coordinate_dependence W f U :=
+theorem mem_localization_iff (hz : z ∈ riemannRochSpace (k • point2 (Q i))) (hV : ∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) {U : ValuationSubring L}
+    (hU : LiesOver3 W U) (hf : ¬ HasTranscendentalResidue K U f) (c : localizedCoordinateSubring W f U ≠ markedSubring ν i) : z ∈ localizedCoordinateSubring W f U :=
   h.locality K L W hW f ν.tr U hU hf z (fun b hb _ => hV _ hb) fun P hP => le_one_of_ne_pole2 hz fun e =>
     c (by rw [← hP, e]; exact (ν.centre i).symm)
 
 theorem reduce_eq_zero_iff2 (ht : ν.HasSimpleMarkedFibersAndDivisor) {J : L →ₐ[K] K⸨X⸩} (hIndexJ : IsCompatibleExpansion (Q i) (centerAt (Q i) f) J)
-    (hz : z ∈ combinedStageValue (k • point2 (Q i))) (hV : ∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) (hc : ∀ l ≤ 0, W.valuation ((J z).coeff l) < 1) :
+    (hz : z ∈ riemannRochSpace (k • point2 (Q i))) (hV : ∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) (hc : ∀ l ≤ 0, W.valuation ((J z).coeff l) < 1) :
     ∀ V ∈ residualTranscendenceLocus W f, V.reduce2 z = 0 := by
   obtain ⟨⟨-, u, o⟩, one, p, -⟩ := h.hExistsPoint K L W hW f m Q ν ht i
   obtain ⟨_, _, bV, hBasic, -⟩ := h.basic K L W hW
@@ -73,10 +73,10 @@ theorem reduce_eq_zero_iff2 (ht : ν.HasSimpleMarkedFibersAndDivisor) {J : L →
       ← le_div_iff₀ exp_pos, ← exp_sub] at this
     refine DivisorTheory.lt_one_iff_le_exp_neg_one.2 (this.trans_eq ?_)
     congr 1; simp
-  have hzMem : ∀ b : GoodReductionData L W, b.compare_of_coordinate_dependence f ≠ markedSubring ν i → z ∈ b.compare_of_coordinate_dependence f := fun b c =>
+  have hzMem : ∀ b : GoodReductionData L W, b.localizedCoordinateSubring f ≠ markedSubring ν i → z ∈ b.localizedCoordinateSubring f := fun b c =>
     mem_localization_iff h hW hz hV (hBasic b).1 ((hBasic b).2 f).1 c
   have reg : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.2.1 (b.1.reduce2 z) ≤ 1 := fun b hb => by
-    by_cases c : b.compare_of_coordinate_dependence f = markedSubring ν i
+    by_cases c : b.localizedCoordinateSubring f = markedSubring ν i
     · rw [one b hb c]; exact a0.le
     · exact (((hBasic b).2 z).2.1.1 ((h.valuationBounds K L W hW f ν.tr _ (hBasic b).1).2.2.1 (hzMem b c))).2
   have zero : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.2.1 (b.1.reduce2 z) < 1 → b.1.reduce2 z = 0 := fun b hb hl => by
@@ -84,7 +84,7 @@ theorem reduce_eq_zero_iff2 (ht : ν.HasSimpleMarkedFibersAndDivisor) {J : L →
     exact eq_zero_of_integral_vanishing (fun P => reg ⟨b.1, P⟩ hb) hl
   have := h.connected K L W hW f ν.tr {V ∈ residualTranscendenceLocus W f | V.reduce2 z = 0} (fun _ a => a.1)
     ⟨_, ν.memCover i, zero _ (ν.memCover i) a0⟩ fun b b' hb hb' e => by
-      by_cases c : b.compare_of_coordinate_dependence f = markedSubring ν i
+      by_cases c : b.localizedCoordinateSubring f = markedSubring ν i
       · rw [one b' hb' (e ▸ c), ← one b hb.1 c]; exact hb
       · have := ((h.valuationBounds K L W hW f ν.tr _ (hBasic b).1).2.2.2.2.2.2.2.1 _ (hBasic b').1).1 e z (hzMem b c)
         exact ⟨hb', zero b' hb' (((hBasic b').2 z).2.2.1 (this.2 (((hBasic b).2 z).2.2.2 ⟨hV _ hb.1, by
@@ -92,7 +92,7 @@ theorem reduce_eq_zero_iff2 (ht : ν.HasSimpleMarkedFibersAndDivisor) {J : L →
   exact fun V a => (this.ge a).2
 
 theorem component_mem_of_integral_coeffs (ht : ν.HasSimpleMarkedFibersAndDivisor) {J : L →ₐ[K] K⸨X⸩} (hIndexJ : IsCompatibleExpansion (Q i) (centerAt (Q i) f) J)
-    (hz : z ∈ combinedStageValue (k • point2 (Q i))) (hc : ∀ l ≤ 0, (J z).coeff l ∈ W) : ∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V := by
+    (hz : z ∈ riemannRochSpace (k • point2 (Q i))) (hc : ∀ l ≤ 0, (J z).coeff l ∈ W) : ∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V := by
   obtain ⟨-, -, bV, -⟩ := h.basic K L W hW
   obtain ⟨fin, ne, -⟩ := h.closure K L W hW f ν.tr
   choose a ha using fun V => (bV V).2.1 z

@@ -85,7 +85,7 @@ private theorem exists_lattice_shift_of_period_mem (h : CellAssignment Ω) {a : 
   change (fromCols Ω (1 : Matrix (Fin g) (Fin g) ℂ) *ᵥ fun i => (v i : ℂ)) i = _
   simp [remaining_condition, localShiftPoint, hcLe2, mulVec, dotProduct, one_apply]
 
-private theorem theta_eq_theta_at_scaled_argument (h : CellAssignment Ω) (a : V (Fin g)) : mul_vec_eq_of_cm_fixed_torsion N Ω a = trivialAbelianVariety N Ω ((N : ℝ) • a) :=
+private theorem theta_eq_theta_at_scaled_argument (h : CellAssignment Ω) (a : V (Fin g)) : scaledTranslatedThetaChar N Ω a = trivialAbelianVariety N Ω ((N : ℝ) • a) :=
   funext fun b => (theta_const_eq_translate h _ b).symm
 
 private theorem diagonal_torsion_of_theta_null (h : CellAssignment Ω) (N₀ : N ≠ 0) (hN : 8 ∣ N) (e : AlgNumbers →+* ℂ) {L : Type} [Field L] [NumberField L]
@@ -111,15 +111,15 @@ private theorem diagonal_torsion_of_theta_null (h : CellAssignment Ω) (N₀ : N
     exact (Algebra.IsAlgebraic.isAlgebraic (y b')).algHom i.toRatAlgHom
   choose x hx using fun b => exists_preimage_of_isAlgebraic e (isAlgebraic_theta_torsion_ratio h hKappaNe6 alg (mul_ne_zero N₀ n₀)
     (two.mul_right n) (dvd_mul_right N n) ((N ^ 2 : ℤ) • l) b)
-  have e₁ : torsion_of_smooth_case (N * n) ((N ^ 2 : ℤ) • l) = (N : ℝ) • a := by
+  have e₁ : scaledShiftPoint (N * n) ((N ^ 2 : ℤ) • l) = (N : ℝ) • a := by
     have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 n₀
     have : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 N₀
-    rw [torsion_of_smooth_case, hBetaLe5.latticePoint_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
+    rw [scaledShiftPoint, PiIExponential.latticePoint_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
     congr 1
     push_cast
     field_simp
   refine ⟨(ex (N ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)))⁻¹ * κ, x, ?_⟩
-  rw [mul_smul, eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), hP, ← h.shifted_eq_exp_smul, theta_eq_theta_at_scaled_argument h, ← e₁]
+  rw [mul_smul, eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), hP, ← h.shifted_eq_exp_smul, theta_eq_theta_at_scaled_argument h, ← e₁]
   exact funext fun b => by rw [Pi.smul_apply, hx, smul_eq_mul, mul_div_cancel₀ _ hKappaNe6]
 
 private theorem DenseThetaOrbit.exists_abelian_variety_point {L : Type} [Field L] [NumberField L] (o : DenseThetaOrbit g N L) (N₀ : N ≠ 0)
@@ -142,9 +142,9 @@ private theorem DenseThetaOrbit.exists_abelian_variety_point {L : Type} [Field L
     rw [LinearMap.toMatrix'_mulVec]
     exact T.apply_symm_apply _))
   have ker (v) : u v = 0 ↔ v ∈ periodLattice3 o.Ω := SetLike.ext_iff.1 hu.ker v
-  have co (x) : c.FieldInequalityAt (u (remaining_condition o.Ω x)).exists_morphism_of_point_map (mul_vec_eq_of_cm_fixed_torsion N o.Ω x) :=
-    (hu.co _).smul.2 ⟨Units.mk0 _ (hBetaLe5.ex_ne_zero _), h.shifted_eq_exp_smul N x⟩
-  have local_generator_dvd_ideal_section (j : ℕ) : mul_vec_eq_of_cm_fixed_torsion N o.Ω (j • (N : ℝ)⁻¹ • o.a) = trivialAbelianVariety N o.Ω (j • o.a) := by
+  have co (x) : c.FieldInequalityAt (u (remaining_condition o.Ω x)).schemeHom (scaledTranslatedThetaChar N o.Ω x) :=
+    (hu.co _).smul.2 ⟨Units.mk0 _ (PiIExponential.ex_ne_zero _), h.shifted_eq_exp_smul N x⟩
+  have local_generator_dvd_ideal_section (j : ℕ) : scaledTranslatedThetaChar N o.Ω (j • (N : ℝ)⁻¹ • o.a) = trivialAbelianVariety N o.Ω (j • o.a) := by
     rw [theta_eq_theta_at_scaled_argument h, smul_comm, smul_inv_smul₀ N₁]
   obtain ⟨κ, hKappaNe6, hκ⟩ := o.hMatchesClass 1
   obtain ⟨Q, -, hQ⟩ := Torsion5.ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective c (RingHom.id K) (e.comp (algebraMap K AlgNumbers))
@@ -154,7 +154,7 @@ private theorem DenseThetaOrbit.exists_abelian_variety_point {L : Type} [Field L
   let r := (Fintype.equivFin (LayeredIndex (Fin (dim ⟨A.X, A.grp, A.proper, A.integral⟩)) N)).symm
   refine ⟨K, ‹_›, ⟨A.X, A.grp, A.proper, A.integral⟩, _, _, ⟨U, t, w, o.Ω, LinearMap.toMatrix' T.symm.toLinearMap,
     ⟨fun j => c.U (r j), fun j i => c.t (r j) (r i), fun j => c.isAffineOpen_chart _, r.iSup_comp.trans c.cover, fun j => c.one _,
-      fun i j => c.inf _ _, fun R _ P i j k => c.mul R P _ _ _, fun j s => ?_⟩, fun l x => mul_vec_eq_of_cm_fixed_torsion N o.Ω x (r l), rfl, hw, h,
+      fun i j => c.inf _ _, fun R _ P i j k => c.mul R P _ _ _, fun j s => ?_⟩, fun l x => scaledTranslatedThetaChar N o.Ω x (r l), rfl, hw, h,
     ?_, one_ne_zero, fun v k => (ker v).1 ((rep v).symm.trans k),
     fun v k => (one_nsmul _).trans ((rep v).trans ((ker v).2 k)), fun l => ?_, fun l x k => ?_, fun b => ?_,
     fun x => ?_⟩, Q, fun O hONonempty => ?_⟩
@@ -169,9 +169,9 @@ private theorem DenseThetaOrbit.exists_abelian_variety_point {L : Type} [Field L
       exact congrFun (h.shifted_eq_exp_smul N a) _⟩
   · obtain ⟨n, rfl⟩ := exists_lattice_shift_of_period_mem h ((ker _).1 ((rep _).symm.trans k))
     funext a
-    rw [translateWitt, h.thetaTorsion_add_lattice even, Pi.smul_apply, smul_eq_mul, ← mul_assoc, ← hBetaLe5.ex_add, hBetaLe5.sym_antisymm]
+    rw [translateWitt, h.thetaTorsion_add_lattice even, Pi.smul_apply, smul_eq_mul, ← mul_assoc, ← PiIExponential.ex_add, PiIExponential.sym_antisymm]
     convert one_mul _
-    convert hBetaLe5.ex_zero
+    convert PiIExponential.ex_zero
     push_cast
     ring
   · exact Submodule.subset_span ⟨r.symm b, funext fun x => by simp only [r.apply_symm_apply, theta_eq_theta_at_scaled_argument h]⟩

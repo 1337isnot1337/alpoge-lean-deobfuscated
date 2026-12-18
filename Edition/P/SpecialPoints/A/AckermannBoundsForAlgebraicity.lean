@@ -12,7 +12,7 @@ import P.SpecialPoints.A.AlgebraicHeightCalculus
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Matrix PureShimura2 PureShimura2.hPowDiv2 AlgebraicHeight
+open Matrix PureShimura2 PureShimura2.SubdataAndModularForms AlgebraicHeight
 
 theorem auxiliary_bound_of_function_estimate : LocalIntegrality2 := fun e _ Ψ b h d => ConeVanishingIdealPrimeDependence.auxiliary_bound_of_function_estimate e d Ψ b h
 theorem gram_volume_gain : GramVolumeGainInequality := fun _ _ _ _ _ _ _ _ hQ hA r hRange hT hu _ h => GramDeterminantEstimates2.gram_volume_gain hQ hA r hRange hT hu h
@@ -26,7 +26,7 @@ theorem vanishing_of_lattice_translates : EffectiveBoundStatement := fun n Q K �
 theorem iterate_tensor_pow_le_ack {k R : ℕ} (h : 4 * k ≤ R) : scale2^[k] R ≤ A 1 R := (ground_iterate_mono_count h).trans (ack_mono_left R (by norm_num : 4 ≤ 6))
 theorem HasBoundedAnnihilator.mono {n R R' : ℕ} {K : Type} [CommRing K] {T : SquareMatrix n K} (h : HasBoundedAnnihilator R T) (l : R ≤ R') : HasBoundedAnnihilator R' T :=
   h.imp fun _ h => ⟨h.1, h.2.1.trans l, fun i => (h.2.2.1 i).trans (Nat.cast_le.2 l), h.2.2.2⟩
-theorem bounded_rat_matrix_algebraic {n R S : ℕ} (T : SquareMatrix n ℚ) (b : PureShimuraBounds2.ContainsSpecialLinear2 R) (l : n ≤ S) (s : S ≤ scale2 (scale2 R)) (hThreeLe10 : 3 ≤ S)
+theorem bounded_rat_matrix_algebraic {n R S : ℕ} (T : SquareMatrix n ℚ) (b : PureShimuraBounds2.ScaleAtLeast65536 R) (l : n ≤ S) (s : S ≤ scale2 (scale2 R)) (hThreeLe10 : 3 ≤ S)
     (h : ∀ i j, (T i j).den ≤ S ∧ |(T i j).num| ≤ S) : HasBoundedAnnihilator (A 1 R) T := by
   have a : 3 * S ≤ scale2 (scale2 S) := (val_prod_le_add hThreeLe10 le_rfl).trans (scale_le_level_bound _)
   obtain ⟨P, p0, d, c, e⟩ := GramDeterminantEstimates2.bounded_rat_matrix_algebraic_holds (M := scale2 (scale2 S)) T l (by omega) h (val_prod_le_add (val_prod_le_add le_rfl le_rfl) (factorial_le_tensorPow S)) (by omega)
@@ -52,7 +52,7 @@ theorem ht {R : ℕ} {a x y : ℚ} (a1 : a.den = 1) (a2 : |a| ≤ 1) (r : 1 ≤ 
   push_cast
   refine mul_le_mul ?_ (by exact_mod_cast d) (Nat.cast_nonneg _) (by positivity)
   linarith [abs_add_le (a + x) (a + y), abs_add_le a x, abs_add_le a y, f x hx.2, f y hy.2]
-theorem sum_of_involutions_algebraic {n R : ℕ} (t : Fin 2 → SquareMatrix n ℚ) (b : PureShimuraBounds2.ContainsSpecialLinear2 R) (l : n ≤ R) (h : ∀ k i j, (t k i j).den ≤ R ∧ |(t k i j).num| ≤ R) :
+theorem sum_of_involutions_algebraic {n R : ℕ} (t : Fin 2 → SquareMatrix n ℚ) (b : PureShimuraBounds2.ScaleAtLeast65536 R) (l : n ≤ R) (h : ∀ k i j, (t k i j).den ≤ R ∧ |(t k i j).num| ≤ R) :
     HasBoundedAnnihilator (A 1 R) (1 + t 0 + (1 + t 1)) := by
   have r : 4 ≤ R := le_trans (by norm_num) b
   have u : 4 * R ≤ 4 * R * (R * R) := Nat.le_mul_of_pos_right _ (Nat.mul_pos (by omega) (by omega))

@@ -48,7 +48,7 @@ theorem flat_powerShift_origin (t : ℝ) (ι : Type) [Fintype ι] :
 
 omit [DecidableEq n] [Nonempty n] in
 theorem base_sublattice_le_powerSublattice (ι : Type) [Fintype ι] : powerSublattice2 T.toMeasuredLattice n ι ≤ powerSublattice T n ι :=
-  fun _ hA => T.closure3 _ hA
+  fun _ hA => T.lattice_le_closed _ hA
 
 omit [DecidableEq n] [Nonempty n] in
 theorem bot_mem_powerSublattice (ι : Type) [Fintype ι] : ⊥ ∈ powerSublattice T n ι := by
@@ -78,26 +78,26 @@ omit [DecidableEq n] [Nonempty n] in
 theorem powerShift_mem (t : ℝ) (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice T n ι) :
     powerShift T n t A ∈ powerSublattice T n ι := by
   rw [mem_powerSublattice_iff, flat_powerShift]
-  exact T.tensorPow_mem t _ hA
+  exact T.scale_mem t _ hA
 
 omit [DecidableEq n] [Nonempty n] in
 theorem powerShift_eq_base_neg_shift (t : ℝ) (A : powerSublattice2 T.toMeasuredLattice n ι) :
     powerShift T n t A.1 = (powerShift2 T.toMeasuredLattice n (-t) ι A).1 := flat.injective <| by
   rw [flat_powerShift, flat_powerShift2]
-  exact T.tensorPowEqShift t ⟨flat A.1, A.2⟩
+  exact T.scale_eq_neg_shift t ⟨flat A.1, A.2⟩
 
 omit [DecidableEq n] [Nonempty n] in
 theorem powerShift_le_self (t : ℝ) (ht : 0 ≤ t) (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice T n ι) :
     powerShift T n t A ≤ A := by
   rw [← flat.le_iff_le, flat_powerShift]
-  exact T.pow_le_pow_of_le t ht _ hA
+  exact T.scale_le_self t ht _ hA
 
 omit [DecidableEq n] [Nonempty n] in
 theorem powerShift_sup_shifted_origin (t φ : ℝ) (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice T n ι) :
     powerShift T n t A ⊔ powerShift T n φ ((powerBase n T.o).pow ι) =
       powerShift T n t (A ⊔ powerShift T n (φ - t) ((powerBase n T.o).pow ι)) := flat.injective <| by
   rw [OrderIso.map_sup, flat_powerShift, flat_powerShift_origin, flat_powerShift, OrderIso.map_sup, flat_powerShift_origin]
-  exact T.tensorPow_limit_sup_shiftedBase t φ _ hA
+  exact T.scale_sup_shifted_origin t φ _ hA
 
 omit [DecidableEq n] [Nonempty n] in
 theorem sup_shifted_origin_mem_base (φ : ℝ) (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice T n ι) :
@@ -134,16 +134,16 @@ theorem power_tails_tendsto_zero (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA 
 def Closed2.power2 : Closed2 where
   toMeasuredLattice := MeasuredLattice.power2 T.toMeasuredLattice n
   C := powerSublattice T n
-  closure3 := base_sublattice_le_powerSublattice T n
+  lattice_le_closed := base_sublattice_le_powerSublattice T n
   bot_mem' := bot_mem_powerSublattice T n
   mapMem := fun {_ _} [_] [_] t A hA => map_mem_powerSublattice T n t A hA
   inf_comap := fun {_ _} [_] [_] t A hA B hB => inf_comap_mem_powerSublattice T n t A hA B hB
   sumMem := fun {_ _} [_] [_] A hA B hB => sum_mem_powerSublattice T n A hA B hB
   scale2 := powerShift T n
-  tensorPow_mem := fun t {_} [_] A hA => powerShift_mem T n t A hA
-  tensorPowEqShift := fun t {_} [_] A => powerShift_eq_base_neg_shift T n t A
-  pow_le_pow_of_le := fun t ht {_} [_] A hA => powerShift_le_self T n t ht A hA
-  tensorPow_limit_sup_shiftedBase := fun t φ {_} [_] A hA => powerShift_sup_shifted_origin T n t φ A hA
+  scale_mem := fun t {_} [_] A hA => powerShift_mem T n t A hA
+  scale_eq_neg_shift := fun t {_} [_] A => powerShift_eq_base_neg_shift T n t A
+  scale_le_self := fun t ht {_} [_] A hA => powerShift_le_self T n t ht A hA
+  scale_sup_shifted_origin := fun t φ {_} [_] A hA => powerShift_sup_shifted_origin T n t φ A hA
   supShiftedOriginMem := fun φ {_} [_] A hA => sup_shifted_origin_mem_base T n φ A hA
   rel_span_sup_level_pow := fun {_} [_] A hA B hB => power_rel_eq_iSup_truncations T n A hA B hB
   limit := fun {_} [_] A hA h => exists_power_truncation_limit T n A hA h

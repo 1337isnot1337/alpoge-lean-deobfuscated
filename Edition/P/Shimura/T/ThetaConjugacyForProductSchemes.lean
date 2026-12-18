@@ -14,18 +14,18 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace MixedShimura3.ThetaConjugacy
 open PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.SubmoduleModel PureShimura2.L PureShimura2.Datum2 Matrix Module
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated)
 variable {D D' E : Datum2} {σ : ℂ ≃+* ℂ} {T : GaloisCorrespondence2 D} {T' : GaloisCorrespondence2 D'} {P : GaloisCorrespondence2 E}
 
 theorem exists_intertwining_conjugate_hom (y : AuxiliaryConstructionInputs) {α : weights5 D'.n D.n ℚ} {p p' q u v} (pa : Pair T T') (h : D.Hom D' α)
     (on : ∀ x ∈ D'.X, ∃ z ∈ D.X, realMatrix α *ᵥ z = x) (hSurj11 : Function.Surjective α.mulVecLin) (m : T.GaloisCompatibleData σ p p' u)
-    (m' : T'.GaloisCompatibleData σ (realMatrix α *ᵥ p) q v) : ∃ β, D.Hom D' β ∧ smooth_hypersurfaces_result v * mul_le_shifted_ack_pow α = mul_le_shifted_ack_pow β * smooth_hypersurfaces_result u ∧ q = realMatrix β *ᵥ p' := by
+    (m' : T'.GaloisCompatibleData σ (realMatrix α *ᵥ p) q v) : ∃ β, D.Hom D' β ∧ smooth_hypersurfaces_result v * ratMatrixToAlgebra α = ratMatrixToAlgebra β * smooth_hypersurfaces_result u ∧ q = realMatrix β *ᵥ p' := by
   obtain ⟨U, c, c', t⟩ := (y.exists_iterated_contraction D).1
   have hd : ∀ a ∈ D.lieCenter U, ∀ x ∈ D'.X, IsKilledByAd D' x (α *ᵥ a) := fun a p x q => by
     obtain ⟨z, s, rfl⟩ := on x q
     exact operator_model_map_hom h.1 ((c' a).1 p z s)
-  obtain ⟨β, embHom, rk, li, -, z, r⟩ := normalize_with_positions y.m0 y.pair_matching_compatibility DomainOrbitGeometry.reduction_holds y.graph pa h m m' c c' t fun a p => ⟨_, share_channel_self_of_annihilated m' (hd a p)⟩
+  obtain ⟨β, embHom, rk, li, -, z, r⟩ := exists_transported_adjoint_intertwiner y.m0 y.pair_matching_compatibility DomainOrbitGeometry.reduction_holds y.graph pa h m m' c c' t fun a p => ⟨_, share_channel_self_of_annihilated m' (hd a p)⟩
   obtain ⟨-, a', -, hLeftWitness, -⟩ := T.wf _ _ _ _ m
   obtain ⟨-, b', -, hRightWitness, -⟩ := T'.wf _ _ _ _ m'
   have hBetaSurjective : Function.Surjective β.mulVecLin := LinearMap.range_eq_top.1 (Submodule.eq_top_of_finrank_eq (rk.trans (by
@@ -54,10 +54,10 @@ end
 theorem consequence_of_common_and_shared (y : AuxiliaryConstructionInputs) (f : Fin D.n → Fin E.n) {p p' q u v} (pa : Pair P T)
     (hb : ∀ x z, (ad E.L ℚ x *ᵥ z) ∘ f = ad D.L ℚ (x ∘ f) *ᵥ (z ∘ f)) (hX : ∀ z ∈ E.X, z ∘ f ∈ D.X)
     (on : ∀ x ∈ D.X, ∃ z ∈ E.X, z ∘ f = x) (hSurj11 : ∀ x : Vec2 D.n ℚ, ∃ z, z ∘ f = x) (m : P.GaloisCompatibleData σ p p' u)
-    (m' : T.GaloisCompatibleData σ (p ∘ f) q v) : ∃ β, E.Hom D β ∧ (∀ z, smooth_hypersurfaces_result v *ᵥ (z ∘ f) = mul_le_shifted_ack_pow β *ᵥ smooth_hypersurfaces_result u *ᵥ z) ∧ q = realMatrix β *ᵥ p' := by
+    (m' : T.GaloisCompatibleData σ (p ∘ f) q v) : ∃ β, E.Hom D β ∧ (∀ z, smooth_hypersurfaces_result v *ᵥ (z ∘ f) = ratMatrixToAlgebra β *ᵥ smooth_hypersurfaces_result u *ᵥ z) ∧ q = realMatrix β *ᵥ p' := by
   have e1 : ∀ z, selectionMatrix f *ᵥ z = z ∘ f := selection_matrix_mulVec f (RingHom.id ℚ)
   have e2 : ∀ z, realMatrix (selectionMatrix f) *ᵥ z = z ∘ f := selection_matrix_mulVec f (Rat.castHom ℝ)
-  have hMulVecComp : ∀ z, mul_le_shifted_ack_pow (selectionMatrix f) *ᵥ z = z ∘ f := selection_matrix_mulVec f (algebraMap ℚ firstCoordsSubmodule)
+  have hMulVecComp : ∀ z, ratMatrixToAlgebra (selectionMatrix f) *ᵥ z = z ∘ f := selection_matrix_mulVec f (algebraMap ℚ firstCoordsSubmodule)
   obtain ⟨β, a, b, c⟩ := exists_intertwining_conjugate_hom y (α := selectionMatrix f) pa ⟨fun x => matrix_ext_of_mulVec_eq fun z => by
       rw [← mulVec_mulVec, ← mulVec_mulVec, e1, e1, e1, hb], fun z h => (e2 z).symm ▸ hX z h⟩
     (fun x h => (on x h).imp fun z k => ⟨k.1, (e2 z).trans k.2⟩) (fun x => (hSurj11 x).imp fun z k => (e1 z).trans k) m
@@ -96,17 +96,17 @@ theorem abelianProd (y : AuxiliaryConstructionInputs) (h : IsProductDatum e) (pa
   obtain ⟨β, st⟩ := exists_matrix_for_paired_mul_vec (e := e) β₁ β₂
   have s1 : ∀ z, β *ᵥ z = prob e (β₁ *ᵥ z) (β₂ *ᵥ z) := st ℚ id
   have s2 : ∀ z, realMatrix β *ᵥ z = prob e (realMatrix β₁ *ᵥ z) (realMatrix β₂ *ᵥ z) := st ℝ _
-  have hBetaMulVec : ∀ z, mul_le_shifted_ack_pow β *ᵥ z = prob e (mul_le_shifted_ack_pow β₁ *ᵥ z) (mul_le_shifted_ack_pow β₂ *ᵥ z) := st firstCoordsSubmodule _
+  have hBetaMulVec : ∀ z, ratMatrixToAlgebra β *ᵥ z = prob e (ratMatrixToAlgebra β₁ *ᵥ z) (ratMatrixToAlgebra β₂ *ᵥ z) := st firstCoordsSubmodule _
   obtain ⟨u', w, n', -⟩ := (y.m0 E P σ _ _ u n).1
   obtain ⟨s, hLeftSequence, -⟩ := (y.m0 D T σ _ _ v m).1
   obtain ⟨s', hRightSequence, -⟩ := (y.m0 D' T' σ _ _ v' m').1
   have hProductSequence : ∀ {v : ℕ → SquareMatrix D.n ℤ} {v' : ℕ → SquareMatrix D'.n ℤ}, IsCoherentSeq v → IsCoherentSeq v' → IsCoherentSeq fun N => shiftedVertexProduct e (v N) (v' N) :=
     fun c c' N N' p d => block_diag_congr_iff.2 ⟨c N N' p d, c' N N' p d⟩
-  have k : shiftedVertexProduct e (smooth_hypersurfaces_result v) (smooth_hypersurfaces_result v') = mul_le_shifted_ack_pow β * smooth_hypersurfaces_result u := matrix_ext_of_mulVec_eq fun z => by
+  have k : shiftedVertexProduct e (smooth_hypersurfaces_result v) (smooth_hypersurfaces_result v') = ratMatrixToAlgebra β * smooth_hypersurfaces_result u := matrix_ext_of_mulVec_eq fun z => by
     obtain ⟨c, d, rfl⟩ := exists_paired_vector e z
     rw [block_diagonal_mulVec_pair, ← mulVec_mulVec, hBetaMulVec, ← l1, ← hBetaRight, combined_vector_comp_inl, combined_vector_comp_inr]
-  have hProductEqBeta : smooth_hypersurfaces_result (fun N => shiftedVertexProduct e (v N) (v' N) * u' N) = mul_le_shifted_ack_pow β := by rw [limMatrix_mul, seq_block_diag_comm, k, mul_assoc, w.i, mul_one]
-  have hBetaMulEqOne : mul_le_shifted_ack_pow β * smooth_hypersurfaces_result (fun N => u N * shiftedVertexProduct e (s N) (s' N)) = 1 := by
+  have hProductEqBeta : smooth_hypersurfaces_result (fun N => shiftedVertexProduct e (v N) (v' N) * u' N) = ratMatrixToAlgebra β := by rw [limMatrix_mul, seq_block_diag_comm, k, mul_assoc, w.i, mul_one]
+  have hBetaMulEqOne : ratMatrixToAlgebra β * smooth_hypersurfaces_result (fun N => u N * shiftedVertexProduct e (s N) (s' N)) = 1 := by
     rw [limMatrix_mul, ← mul_assoc, ← k, seq_block_diag_comm, block_diag_mul, hLeftSequence.i, hRightSequence.i, block_diag_one]
   have un : IsUnit β := mulVec_injective_iff_isUnit.1 fun c d f => ratVecEmbed_injective (by
     rw [← one_mulVec (auxWidth c), ← one_mulVec (auxWidth d), ← mul_eq_one_comm.1 hBetaMulEqOne, ← mulVec_mulVec, ← mulVec_mulVec, ratEmbed_mulVec, ratEmbed_mulVec, f])
@@ -131,9 +131,9 @@ theorem abelianProd (y : AuxiliaryConstructionInputs) (h : IsProductDatum e) (pa
   rw [hGammaEqMulVec, s2, ← e1, ← e2] at this
   exact ⟨_, this⟩
 
-open Siegel2.hMulBound6 in
+open Siegel2.CongruenceAndGaloisLifting in
 theorem exists_conjugacy_trivial_mod_three (G : MixedShimura2.GeometricAndArithmeticHypotheses) {g M c 𝒯} (hg : MixedShimura2.Good g M c 𝒯) (base_ad_cube_mul_vec : 3 ∣ M) (hσ : σ (Siegel2.seq2 M) = Siegel2.seq2 M) {τ τ' : CoordinateFamily g}
-    (h : GaloisRelated (Siegel2.siegelProof g) (Siegel2.bound_of_combined_polynomial_families M) σ τ τ') : ∃ v, Siegel2.GaloisCompatibleData σ τ τ' v ∧ Siegel2.CongruentMod 3 (v 3) 1 := by
+    (h : GaloisRelated (Siegel2.siegelProof g) (Siegel2.thetaConstantAtLevel M) σ τ τ') : ∃ v, Siegel2.GaloisCompatibleData σ τ τ' v ∧ Siegel2.CongruentMod 3 (v 3) 1 := by
   obtain ⟨t, v, m, k, e, hk⟩ := hg.is_galois_of_algebraic_alg_closed σ τ h.1
   have M0 := hg.grading_rep.1
   have h2 : 0 < 2 * M ^ 2 := by positivity
@@ -152,7 +152,7 @@ theorem exists_conjugacy_trivial_mod_three (G : MixedShimura2.GeometricAndArithm
       rwa [sub_mul, one_mul] at this
     all_goals simp [one_apply]
   obtain ⟨κ, hKappa, V⟩ := m.val
-  have p : Orthogonal2 (Siegel2.bound_of_combined_polynomial_families M t) fun i => σ (Siegel2.bound_of_combined_polynomial_families M τ i) := ⟨κ, hKappa, funext fun i => by
+  have p : NonzeroScalarProportional (Siegel2.thetaConstantAtLevel M t) fun i => σ (Siegel2.thetaConstantAtLevel M τ i) := ⟨κ, hKappa, funext fun i => by
     have := V M _ h2 dvd_rfl fun a => (i a : ℕ)
     rw [theta_eq_of_congr_two_mul_level_sq G.f.hDegreeBound13 t M0 (w := fun a => (i a : ℕ)) fun a => by
       have := Finset.dvd_sum (s := Finset.univ) fun b _ => (c a b).mul_right (i b : ℕ)
@@ -167,7 +167,7 @@ theorem exists_conjugacy_trivial_mod_three (G : MixedShimura2.GeometricAndArithm
   exact congrMod_mul (matrix_congr_of_dvd (base_ad_cube_mul_vec.mul_left 2) c1) (matrix_congr_trans (m.action_entry_compatible 3 _ h2 d3) (matrix_congr_of_dvd d3 c))
 
 theorem scheme_conjugation_compatibility (a : OptimalSubvarietyInputs) (y : AuxiliaryConstructionInputs) (S : Scheme2) : SchemeConjugationCompatibility S := by
-  refine fun g => MixedShimura2.FrobeniusData.mono (a.b.frobBase g) fun M M0 ⟨c, 𝒯, hg⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B => ?_
+  refine fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (a.b.frobBase g) fun M M0 ⟨c, 𝒯, hg⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B => ?_
   obtain ⟨baseWitness, al⟩ := (S.C B.D).base M M0 base_ad_cube_mul_vec
   obtain ⟨scalar, z0, hScaledIntegral⟩ := exists_algebraic_fixing_pair (MixedShimura2.mem_algebraic_numbers_iff.1 (MixedShimura2.exp_inv_two_sq_mem_algebraic_numbers M0)) al
   obtain ⟨ζ, z, f⟩ := exists_algebraic_fixing_pair z0 ((S.C B.E).base 3 three_pos dvd_rfl).2
@@ -183,7 +183,7 @@ theorem scheme_conjugation_compatibility (a : OptimalSubvarietyInputs) (y : Auxi
     (projectively_equivalent_trans (projectively_equivalent_symm c0.2.2) h.2.2)
   obtain ⟨γ, g1, w, g2, e⟩ := (𝒟.sep T c1.2.1 _ h.2.1.1).1 h1
   obtain ⟨δ, hDelta, e'⟩ := (baseWitness.sep p c2.2.1 _ h.2.1.2).1 h2
-  have hTauCoords : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, Siegel2.bound_of_combined_polynomial_families M (MixedShimura2.tau2 T) = fun k => MixedShimura2.co M T (none, k) := fun T h => funext fun k =>
+  have hTauCoords : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, Siegel2.thetaConstantAtLevel M (MixedShimura2.tau2 T) = fun k => MixedShimura2.co M T (none, k) := fun T h => funext fun k =>
     (((a.b.hB1 g r).1 T h).2.2.2 M (none, k)).2.symm
   have hTauEq : MixedShimura2.tau2 w = MixedShimura2.tau2 T := by
     rw [(((a.l.hMatrixInput g r).2.2 T c1.2.1).2.2.2.2.2 𝔲 𝒟.symm).2.2.2] at g2
@@ -191,7 +191,7 @@ theorem scheme_conjugation_compatibility (a : OptimalSubvarietyInputs) (y : Auxi
     ext i j
     simp [MixedShimura2.tau2, MixedShimura2.idempotent_combination_mul]
   obtain ⟨v, m1, hVRelation⟩ := exists_conjugacy_trivial_mod_three a.G hg base_ad_cube_mul_vec s1 (τ := MixedShimura2.tau2 x.1) (τ' := MixedShimura2.tau2 x'.1) ⟨hx.1.2, h.2.1.1.2, by
-    refine projectively_equivalent_trans (y := Siegel2.bound_of_combined_polynomial_families M (MixedShimura2.tau2 T)) ?_ ?_
+    refine projectively_equivalent_trans (y := Siegel2.thetaConstantAtLevel M (MixedShimura2.tau2 T)) ?_ ?_
     · rw [hTauCoords _ hx.1, hTauCoords _ c1.2.1]; exact proportional_comp _ c1.2.2
     · rw [← hTauEq, hTauCoords _ g2.1, hTauCoords _ h.2.1.1, e]; exact proportional_comp _ ((((a.b.hMLeB2 g r M c 𝒯 hg).mem γ).1 g1).2 w g2.1)⟩
   obtain ⟨auxWitness, t1, t2⟩ := y.theta_values_galois_transform g _ _ _ B.sum_single_mul_eq

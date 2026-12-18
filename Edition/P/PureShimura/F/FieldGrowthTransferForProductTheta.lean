@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Top.FieldGrowthTransfer
 open MvPolynomial Module Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.CoordinateAgreement
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 
 theorem eval_smul_homogeneous5 {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (a : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) :
@@ -69,7 +69,7 @@ theorem chart2 (fib : RelativeScaledBasisBound) [Fintype κ] [Fintype κ'] (m : 
         rw [aeval_bind₁, ev]
         exact congrArg (aeval · Q) (funext fun i => by simp [outerProduct])
       exact (e p q).symm.trans (h _ fun p q y => (e p q).trans (y.2.2 k _ hBounded hQSpec))
-  have im : ∀ p q, Y p q → (∃ x ∈ X₁, Orthogonal2 (θ x) p) ∧ ∃ x' ∈ X₂, Orthogonal2 (θ' x') (q ∘ some) := fun p q ⟨hY1, y2, hYRest⟩ => by
+  have im : ∀ p q, Y p q → (∃ x ∈ X₁, NonzeroScalarProportional (θ x) p) ∧ ∃ x' ∈ X₂, NonzeroScalarProportional (θ' x') (q ∘ some) := fun p q ⟨hY1, y2, hYRest⟩ => by
     obtain ⟨a, a3⟩ := mul_ne_zero_iff.1 (right_ne_zero_of_mul_eq_one y2)
     obtain ⟨a1, a2⟩ := mul_ne_zero_iff.1 a
     refine ⟨m.image p (fun e => a1 (congrFun e c₀)) ⟨T, T.2, a2⟩ fun k P a b => ?_,
@@ -120,7 +120,7 @@ theorem chart2 (fib : RelativeScaledBasisBound) [Fintype κ] [Fintype κ'] (m : 
   rw [div_mul_comm, mul_comm]
   exact hCSpec (some (some j))
 
-theorem normalize_with_positions (fib : RelativeScaledBasisBound) [Fintype κ] [Fintype κ'] (m : Siegel2.F.ImportedModel X₁ θ 𝒯) (m' : Siegel2.F.ImportedModel X₂ θ' blockFamily2)
+theorem exists_isBoundedAlgebraicVector_transfer (fib : RelativeScaledBasisBound) [Fintype κ] [Fintype κ'] (m : Siegel2.F.ImportedModel X₁ θ 𝒯) (m' : Siegel2.F.ImportedModel X₂ θ' blockFamily2)
     (hW : ∀ τ ∈ W, π τ ∈ X₁ ∧ π' τ ∈ X₂) (hDefinable7 : Siegel2.F.idealDefinedOver (fun τ => outerProduct (θ (π τ)) (θ' (π' τ))) AlgNumbers W)
     (cn : ∀ x ∈ X₁, {x' ∈ X₂ | natSmulCancels (fun τ => outerProduct (θ (π τ)) (θ' (π' τ))) W (outerProduct (θ x) (θ' x'))}.Countable) :
     ∃ c : ℕ, ∀ τ ∈ W, ∀ (k : TriBits) η, FiniteDimensional ℚ k → 0 ≤ η → IsBoundedAlgebraicVector k η (θ (π τ)) →
@@ -160,7 +160,7 @@ theorem hProjRight {γ : IntGL E.n} {a : IntGL D.n} {b : IntGL D'.n} (h : γ.1 =
 
 variable {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {z : Vec2 D'.n ℝ}
 theorem special_and_comparison_of_lift (lie : ∀ x, α * ad D.L ℚ x = ad D'.L ℚ (α *ᵥ x) * α) (lieCenter : ad D'.L ℝ z * realMatrix α = 0 ∧ D'.shiftDerivation (D'.partner z) = ⊥)
-    {y₁ : Vec2 D.n ℝ} (cm : D.IsSpecialPoint y₁) (mem : realMatrix α *ᵥ y₁ + z ∈ D'.X) {U : ShiftedBaseIndex D.n} (hFlat13 : D.IsMinimalLie U y₁) :
+    {y₁ : Vec2 D.n ℝ} (cm : D.IsSpecialPoint y₁) (mem : realMatrix α *ᵥ y₁ + z ∈ D'.X) {U : RationalSubspace D.n} (hFlat13 : D.IsMinimalLie U y₁) :
     D'.IsSpecialPoint (realMatrix α *ᵥ y₁ + z) ∧ UniformPowerComparison D D' U α y₁ (realMatrix α *ᵥ y₁ + z) := by
   have hAdCompat : ∀ x x', α *ᵥ ad D.L ℚ x *ᵥ x' = ad D'.L ℚ (α *ᵥ x) *ᵥ α *ᵥ x' := fun x x' => by
     rw [mulVec_mulVec, lie, mulVec_mulVec]
@@ -182,8 +182,8 @@ theorem special_and_comparison_of_lift (lie : ∀ x, α * ad D.L ℚ x = ad D'.L
   rw [ad_add, add_mulVec, show ad D'.L ℝ z *ᵥ _ = 0 from hz x, add_zero, ad_mul_vec_antisymm, ad_rat_cast_real, mulVec_mulVec, ← ratMatrixToReal_mul, ← lie,
     ratMatrixToReal_mul, ← mulVec_mulVec, ← ad_rat_cast_real, ad_mul_vec_antisymm (countable_algebraicClosure_rat x), mulVec_neg, neg_neg]
 
-theorem countable_fiber (lp : productCompat) (hBaseChange16 : IsProductDatum e) {U : ShiftedBaseIndex D.n} {G : ShiftedBaseIndex E.n} (hThetaPair : ∀ x x', prob e x x' ∈ project2 G ↔ x ∈ project2 U ∧ x' = realMatrix α *ᵥ x)
-    (y₁ x : Vec2 D.n ℝ) : {x' | prob e x x' ∈ relfinrank_bounds_of_orbit_card (E.level2 3) (E.scheme_bound_of_auxiliary_inputs G (prob e y₁ (realMatrix α *ᵥ y₁ + z)))}.Countable := by
+theorem countable_fiber (lp : productCompat) (hBaseChange16 : IsProductDatum e) {U : RationalSubspace D.n} {G : RationalSubspace E.n} (hThetaPair : ∀ x x', prob e x x' ∈ project2 G ↔ x ∈ project2 U ∧ x' = realMatrix α *ᵥ x)
+    (y₁ x : Vec2 D.n ℝ) : {x' | prob e x x' ∈ orbitSet (E.level2 3) (E.subspaceSlice G (prob e y₁ (realMatrix α *ᵥ y₁ + z)))}.Countable := by
   have : ∀ n, Countable (IntGL n) := fun n =>
     have : Countable (SquareMatrix n ℤ) := inferInstanceAs (Countable (Fin n → Fin n → ℤ))
     Units.val_injective.countable

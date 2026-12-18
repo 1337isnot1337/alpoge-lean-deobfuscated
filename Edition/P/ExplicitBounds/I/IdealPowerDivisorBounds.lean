@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a family of ideal powers whose product divides a given nonzero ideal and bounds
-their weighted logarithmic norms from below.
+For 2 ≤ r and nonzero I, groups prime factors into U with ∏ U j^(ex r j) ∣ I and
+(ex r j - 1)-weighted log-norm sum ≥ (1 - 2/r) log(absNorm I) - idealLogRadical I.
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters
@@ -16,16 +16,16 @@ noncomputable section
 namespace ArithBounds.NumberFieldReduction2
 
 open NumberField UniqueFactorizationMonoid
-open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (weightLevelSet ex exists_root_of_pow_eq)
+open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (exponentIndex ex exponentMultiplier)
 
-private theorem ex_mul_multiplicity_le {r v : ℕ} (hWitness : 0 < v) : ex r (weightLevelSet r v) * exists_root_of_pow_eq r v ≤ v := by
-  unfold ex weightLevelSet exists_root_of_pow_eq
+private theorem ex_mul_multiplicity_le {r v : ℕ} (hvPos : 0 < v) : ex r (exponentIndex r v) * exponentMultiplier r v ≤ v := by
+  unfold ex exponentIndex exponentMultiplier
   split_ifs with h₁ h₂ <;> simp_all [Fin.ext_iff, Nat.mul_div_le]
 
-private theorem weighted_multiplicity_lower_bound {r v : ℕ} (hr : 1 ≤ r) (hWitness : 0 < v) :
-    (v : ℝ) - 1 - 2 / r * v ≤ ((ex r (weightLevelSet r v) : ℝ) - 1) * exists_root_of_pow_eq r v := by
+private theorem weighted_multiplicity_lower_bound {r v : ℕ} (hr : 1 ≤ r) (hvPos : 0 < v) :
+    (v : ℝ) - 1 - 2 / r * v ≤ ((ex r (exponentIndex r v) : ℝ) - 1) * exponentMultiplier r v := by
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
-  unfold ex weightLevelSet exists_root_of_pow_eq
+  unfold ex exponentIndex exponentMultiplier
   split_ifs with h₁ h₂
   · simp_all [Fin.ext_iff]
   · simp only [Nat.cast_one, mul_one]
@@ -54,38 +54,38 @@ theorem exists_ideal_power_divisors {F : Type} [Field F] [NumberField F] (r : �
   classical
   set s := (normalizedFactors I).toFinset with hs
   set v : Ideal (𝓞 F) → ℕ := fun P ↦ (normalizedFactors I).count P
-  have hWitness : ∀ P ∈ s, 0 < v P := fun P hP ↦ Multiset.count_pos.2 (Multiset.mem_toFinset.1 hP)
+  have hvPos : ∀ P ∈ s, 0 < v P := fun P hP ↦ Multiset.count_pos.2 (Multiset.mem_toFinset.1 hP)
   have hs0 : ∀ P ∈ s, P ≠ ⊥ := fun P hP ↦
     (prime_of_normalized_factor P (Multiset.mem_toFinset.1 hP)).ne_zero
   have hFactorization : ∏ P ∈ s, P ^ v P = I := by
     rw [← Finset.prod_multiset_count]
     exact associated_iff_eq.1 (prod_normalizedFactors hI)
-  refine ⟨fun j ↦ ∏ P ∈ s with weightLevelSet r (v P) = j, P ^ exists_root_of_pow_eq r (v P), ?_, ?_⟩
-  · calc ∏ j, (∏ P ∈ s with weightLevelSet r (v P) = j, P ^ exists_root_of_pow_eq r (v P)) ^ ex r j
-        = ∏ P ∈ s, P ^ (ex r (weightLevelSet r (v P)) * exists_root_of_pow_eq r (v P)) := by
-          rw [← Finset.prod_fiberwise s (fun P ↦ weightLevelSet r (v P))]
+  refine ⟨fun j ↦ ∏ P ∈ s with exponentIndex r (v P) = j, P ^ exponentMultiplier r (v P), ?_, ?_⟩
+  · calc ∏ j, (∏ P ∈ s with exponentIndex r (v P) = j, P ^ exponentMultiplier r (v P)) ^ ex r j
+        = ∏ P ∈ s, P ^ (ex r (exponentIndex r (v P)) * exponentMultiplier r (v P)) := by
+          rw [← Finset.prod_fiberwise s (fun P ↦ exponentIndex r (v P))]
           refine Finset.prod_congr rfl fun j _ ↦ ?_
           rw [← Finset.prod_pow]
           refine Finset.prod_congr rfl fun P hP ↦ ?_
           rw [(Finset.mem_filter.1 hP).2, ← pow_mul, mul_comm]
       _ ∣ ∏ P ∈ s, P ^ v P :=
-          Finset.prod_dvd_prod_of_dvd _ _ fun P hP ↦ pow_dvd_pow _ (ex_mul_multiplicity_le (hWitness P hP))
+          Finset.prod_dvd_prod_of_dvd _ _ fun P hP ↦ pow_dvd_pow _ (ex_mul_multiplicity_le (hvPos P hP))
       _ = I := hFactorization
   · have hLogNormSum : Real.log (Ideal.absNorm I : ℝ) =
         ∑ P ∈ s, (v P : ℝ) * Real.log (Ideal.absNorm P : ℝ) := by
       rw [← log_abs_norm_prod_pow s v hs0, hFactorization]
     have hGroupedLogSum : ∑ j, ((ex r j : ℝ) - 1) *
-        Real.log (Ideal.absNorm (∏ P ∈ s with weightLevelSet r (v P) = j, P ^ exists_root_of_pow_eq r (v P)) : ℝ) =
-        ∑ P ∈ s, ((ex r (weightLevelSet r (v P)) : ℝ) - 1) *
-          ((exists_root_of_pow_eq r (v P) : ℝ) * Real.log (Ideal.absNorm P : ℝ)) := by
-      rw [← Finset.sum_fiberwise s (fun P ↦ weightLevelSet r (v P))]
+        Real.log (Ideal.absNorm (∏ P ∈ s with exponentIndex r (v P) = j, P ^ exponentMultiplier r (v P)) : ℝ) =
+        ∑ P ∈ s, ((ex r (exponentIndex r (v P)) : ℝ) - 1) *
+          ((exponentMultiplier r (v P) : ℝ) * Real.log (Ideal.absNorm P : ℝ)) := by
+      rw [← Finset.sum_fiberwise s (fun P ↦ exponentIndex r (v P))]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [log_abs_norm_prod_pow _ _ fun P hP ↦ hs0 P (Finset.mem_filter.1 hP).1, Finset.mul_sum]
       refine Finset.sum_congr rfl fun P hP ↦ ?_
       rw [(Finset.mem_filter.1 hP).2]
     rw [hGroupedLogSum, hLogNormSum, idealLogRadical, ← hs, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun P hP ↦ ?_
-    have h₁ := weighted_multiplicity_lower_bound (by omega : 1 ≤ r) (hWitness P hP)
+    have h₁ := weighted_multiplicity_lower_bound (by omega : 1 ≤ r) (hvPos P hP)
     have h₂ : 0 ≤ Real.log (Ideal.absNorm P : ℝ) := Real.log_natCast_nonneg _
     linarith [mul_le_mul_of_nonneg_right h₁ h₂]
 

@@ -21,7 +21,7 @@ variable {R : Type} [CommRing R] {A : Type}
 
 theorem exists_matrix_span_sup_expression {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ R) (e : κ → BlockExpr R A Unit)
     (B : BlockExpr R A ρ) : ∃ E : BlockExpr R A ρ, ∀ (M : SubmoduleModel.{u} R) (U : A → M.Sub Unit),
-      E.eval U = SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => (e i).eval U) ⊔ B.eval U := by
+      E.eval U = SubmoduleModel.Sub.columnImageSpan v (fun i => (e i).eval U) ⊔ B.eval U := by
   classical
   suffices h : ∀ s : Finset κ, ∃ E : BlockExpr R A ρ, ∀ (M : SubmoduleModel.{u} R) (U : A → M.Sub Unit),
       E.eval U = (s.sup fun i => SubmoduleModel.Sub.mapVector (fun j => v j i) ((e i).eval U)) ⊔ B.eval U from h Finset.univ
@@ -53,14 +53,14 @@ theorem tendsto_shiftOverlap_of_controlled {α : Type} {l : Filter α} {A : α �
 
 theorem controlledApprox_matrix_span {α : Type} {l : Filter α} (v : Matrix ι κ ℤ) {A : κ → α → T.Sub Unit} {B : κ → T.Sub Unit} {φ : ℝ}
     (h : ∀ i, T.toMeasuredSystem.ControlledApprox l (A i) fun _ => T.joinShiftedUnit φ (B i)) :
-    T.toMeasuredSystem.ControlledApprox l (fun t => SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => A i t) fun _ => T.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top v B) := by
+    T.toMeasuredSystem.ControlledApprox l (fun t => SubmoduleModel.Sub.columnImageSpan v fun i => A i t) fun _ => T.joinShiftedUnit φ (SubmoduleModel.Sub.columnImageSpan v B) := by
   refine MeasuredSystem.ControlledApprox.finset_sup_left (s := Finset.univ)
     (F := fun i t => SubmoduleModel.Sub.mapVector (fun j => v j i) (A i t)) fun i _ => ?_
   refine (MeasuredSystem.ControlledApprox.of_eventually_le_tendsto_zero (A := fun t => SubmoduleModel.Sub.mapVector (fun j => v j i) (A i t))
     (B := fun _ => SubmoduleModel.Sub.mapVector (fun j => v j i) (T.joinShiftedUnit φ (B i))) (h i) (.of_forall fun t =>
       (T.rel_map_map _ _ _).le.trans (T.rel_anti_right _ le_sup_left))).mono
     (.of_forall fun _ => le_rfl) (.of_forall fun _ => ?_)
-  show SubmoduleModel.Sub.mapVector (fun j => v j i) (B i ⊔ T.scale2 φ (T.o.pow Unit)) ≤ SubmoduleModel.Sub.span_bounded_elements_eq_top v B ⊔ T.scale2 φ (T.o.pow ι)
+  show SubmoduleModel.Sub.mapVector (fun j => v j i) (B i ⊔ T.scale2 φ (T.o.pow Unit)) ≤ SubmoduleModel.Sub.columnImageSpan v B ⊔ T.scale2 φ (T.o.pow ι)
   rw [pow_unit, shift_pow φ (by simpa only [pow_unit] using (base_pow_mem_closed : T.o.pow Unit ∈ T.C Unit))]
   refine (SubmoduleModel.Sub.map_sup2 _ _ _).le.trans (sup_le_sup
     (Finset.le_sup (f := fun i => SubmoduleModel.Sub.mapVector (fun j => v j i) (B i)) (Finset.mem_univ i)) ?_)

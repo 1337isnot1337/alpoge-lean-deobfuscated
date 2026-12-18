@@ -52,8 +52,8 @@ private theorem genericFiber_const_eq_smul {k : ℕ} {ν : Fin k → ℤ} (hν :
     ext i j
     fin_cases i <;> fin_cases j <;> simp [D, gradedDataOfIntegralMatrices, chartMatrix, LocalModels.chartMatrix, N, ]
   have hNormLe : norm2 (D.supportFiltration.eval2 p) ≤ k * norm2 L := by
-    have h1 := (EffectiveMixedShimuraModelForm.dist_and_norm_gluedFiber_le hM hN (z := D.z) (z' := D.z) (fun _ => ⟨R, hL⟩) (fun _ => ⟨R, hL⟩) hp).2
-    rw [EffectiveMixedShimuraModelForm.gluedFiber_eq_genericFiber_of_eq hM D hg hp] at h1
+    have h1 := (GrowthScaleModels.dist_and_norm_gluedFiber_le hM hN (z := D.z) (z' := D.z) (fun _ => ⟨R, hL⟩) (fun _ => ⟨R, hL⟩) hp).2
+    rw [GrowthScaleModels.gluedFiber_eq_genericFiber_of_eq hM D hg hp] at h1
     have hz : ∀ v, D.z v = L := fun _ => rfl
     simpa [hz, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using h1
   have hpos : ∑ v, pairing2 (D.z v) L ≤ pairing2 (D.supportFiltration.eval2 p) L := LocalModels.scaled_adjoint_product_nonneg D p hp L
@@ -118,7 +118,7 @@ private theorem dist_approx_smul_le_of_bounded {x u : w.A.M.F} {t : ℝ≥0} (ht
 theorem controlledApprox_lift_const {Γ : Type} [Fintype Γ] {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν)
     {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt) (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) {R : ℕ} (y : StructuralData w Γ) {o : ℝ}
     (hR : HasUniformBoundedApproximation y (R / t) o) :
-    ControlledApprox (saturated_of_lift_base hν pt t R fun _ => y) y (2 * o + 22 / t) := by
+    ControlledApprox (averagedStructuralData hν pt t R fun _ => y) y (2 * o + 22 / t) := by
   intro X hX
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
   have hScalarCondition : (0 : ℝ) < t := by exact_mod_cast ht
@@ -136,7 +136,7 @@ theorem controlledApprox_lift_const {Γ : Type} [Fintype Γ] {k : ℕ} {ν : Fin
   set L := LocalModels.normalizeTrunc R (t • y.Y X) with hLDef
   have hL : LocalModels.IsIntegerStep L R := LocalModels.boundedBy_rounded_truncation R _
   have hApplied := genericFiber_const_eq_smul hν L R hL hPtNeZero
-  have hY : (saturated_of_lift_base hν pt t R fun _ => y).Y X = ((k : ℝ≥0) * t)⁻¹ • ((k : ℝ≥0) • L).center2 := by
+  have hY : (averagedStructuralData hν pt t R fun _ => y).Y X = ((k : ℝ≥0) * t)⁻¹ • ((k : ℝ≥0) • L).center2 := by
     rw [← hApplied]
     rfl
   have hMeanZero : (t • y.Y X).mean2 = 0 := by

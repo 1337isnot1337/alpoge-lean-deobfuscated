@@ -76,25 +76,25 @@ theorem line_count_of_cells (cells : CellDecomposition) (G G' : ℕ → ℕ) (hG
     linarith)
   have hLogTheta : log θ = -(C + J / (4 * (n + 1))) := log_exp _
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace L))
-  choose controlled_approx_of_same_point hMin12 using fun x : L => Finite.exists_min fun a => w (x - exists_fourth_root_of_vanishing ρ a)
-  have hRootHeightBound : ∀ a, logHeight₁ (exists_fourth_root_of_vanishing ρ a) ≤ J := by
+  choose controlled_approx_of_same_point hMin12 using fun x : L => Finite.exists_min fun a => w (x - prependZero ρ a)
+  have hRootHeightBound : ∀ a, logHeight₁ (prependZero ρ a) ≤ J := by
     intro a
     cases a using Fin.cases with
-    | zero => simp only [exists_fourth_root_of_vanishing, Fin.cons_zero, logHeight₁_zero]; linarith
-    | succ j => simpa only [exists_fourth_root_of_vanishing, Fin.cons_succ] using hZ j
+    | zero => simp only [prependZero, Fin.cons_zero, logHeight₁_zero]; linarith
+    | succ j => simpa only [prependZero, Fin.cons_succ] using hZ j
   have hFiberCardBound : ∀ a, (({x ∈ X | controlled_approx_of_same_point x = a}.card : ℕ) : ℝ) ≤ 10 ^ 4 * R / θ ^ 2 * ((G g + 1 : ℕ) : ℝ) := by
     intro a
-    refine cells L _ (fun x => w.embedding (x - exists_fourth_root_of_vanishing ρ a)) R θ (G g + 1) ?_ hThetaPos hThetaLeOne ?_ ?_
+    refine cells L _ (fun x => w.embedding (x - prependZero ρ a)) R θ (G g + 1) ?_ hThetaPos hThetaLeOne ?_ ?_
     · have : (1 : ℝ) ≤ n + 2 := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
       exact one_le_mul_of_one_le_of_one_le this hJ
     · intro x hx
       obtain ⟨hxMem, -⟩ := Finset.mem_filter.mp hx
       obtain ⟨hxr, hxJ, -⟩ := hX x hxMem
-      have hSubRootNeZero : x - exists_fourth_root_of_vanishing ρ a ≠ 0 := Finset.prod_ne_zero_iff.mp hxr a (Finset.mem_univ a)
+      have hSubRootNeZero : x - prependZero ρ a ≠ 0 := Finset.prod_ne_zero_iff.mp hxr a (Finset.mem_univ a)
       refine ⟨(map_ne_zero _).mpr hSubRootNeZero, ?_⟩
       rw [InfinitePlace.norm_embedding_eq]
-      have h₁ := abs_log_place_le_logHeight w (x - exists_fourth_root_of_vanishing ρ a)
-      have h₂ := logHeight₁_sub_le x (exists_fourth_root_of_vanishing ρ a)
+      have h₁ := abs_log_place_le_logHeight w (x - prependZero ρ a)
+      have h₂ := logHeight₁_sub_le x (prependZero ρ a)
       have h₃ : (totalWeight L : ℝ) ≤ n := by rw [totalWeight_eq_finrank]; exact_mod_cast hL.1
       have h₄ : log 2 ≤ J := by linarith [log_two_lt_d9]
       have h₅ : (totalWeight L : ℝ) * log 2 ≤ n * J :=
@@ -115,7 +115,7 @@ theorem line_count_of_cells (cells : CellDecomposition) (G G' : ℕ → ℕ) (hG
           obtain ⟨hxr, hxJ, -⟩ := hX x hxMem
           refine ⟨hxr, hxx₀, hxJ, fun b => ?_⟩
           have h₁ := hSubsetExtra x hXMemSubset x₀ hx₀
-          rw [← map_sub, show x - exists_fourth_root_of_vanishing ρ a - (x₀ - exists_fourth_root_of_vanishing ρ a) = x - x₀ by ring,
+          rw [← map_sub, show x - prependZero ρ a - (x₀ - prependZero ρ a) = x - x₀ by ring,
             InfinitePlace.norm_embedding_eq, InfinitePlace.norm_embedding_eq] at h₁
           have h₂ := hMin12 x b
           rw [hxa] at h₂

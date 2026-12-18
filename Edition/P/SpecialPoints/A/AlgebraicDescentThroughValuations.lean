@@ -74,7 +74,7 @@ theorem box [DecidableEq κ] (j : ℕ) : (∀ (m : finsuppAntidiag (univ : Finse
     (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i)).trans_eq (mem_finsuppAntidiag.1 m.2).1
   exact ⟨a, (Fintype.card_le_of_injective (fun m i => (⟨_, Nat.lt_succ_of_le (a m i)⟩ : Fin (j + 1))) fun m m' e =>
     Subtype.ext (Finsupp.ext fun i => congrArg Fin.val (congrFun e i))).trans_eq (by simp)⟩
-theorem left_independent_input_proof (w : κ → ℂ) : ∃ k : IntermediateField ℚ ℂ, Q ≤ k ∧ (∀ i, w i ∈ k) ∧ {t | ∀ V : ValuationSubring ℂ, (∀ a ∈ k, a ∈ V) → t ∈ V}.Countable := by
+theorem exists_intermediateField_countable_valuation_inter (w : κ → ℂ) : ∃ k : IntermediateField ℚ ℂ, Q ≤ k ∧ (∀ i, w i ∈ k) ∧ {t | ∀ V : ValuationSubring ℂ, (∀ a ∈ k, a ∈ V) → t ∈ V}.Countable := by
   have c0 : ((Q : Set ℂ) ∪ Set.range w).Countable :=
     ((Algebraic.countable ℚ ℂ).mono fun x h => mem_algebraicClosure_iff.1 h).union (Set.countable_range w)
   have c : Countable (IntermediateField.adjoin ℚ ((Q : Set ℂ) ∪ Set.range w)) := Cardinal.mk_le_aleph0_iff.1

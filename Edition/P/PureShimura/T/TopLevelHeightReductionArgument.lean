@@ -8,11 +8,11 @@ import P.PureShimura.S.StagedSchedulePropertyImplications
 set_option autoImplicit false
 noncomputable section
 
-namespace PureShimura2.hLtMulDivSucc.T
-open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.T
+open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.ModelValuationsAndHeights.K
 open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding ExponentVector RationalImageAndCanonicalHeightBound crossIntegralityBound GaussianRayAgreement)
-open hPowDiv2 (CutOutInWeight2)
-open hPowDiv2.J (mem_coefficientSpace_iff2)
+open SubdataAndModularForms (CutOutInWeight2)
+open SubdataAndModularForms.J (mem_coefficientSpace_iff2)
 variable {D₀ : Datum2} {y₀ : Vec2 D₀.n ℝ} {t₀ : Fin 2 → SquareMatrix D₀.n ℚ} {n w₀ C₀ : ℕ} {S : Scheme2}
 
 theorem log_mul_le_of_le_pow {N q a b ν L e : ℕ} (hPos13 : 0 < N) (q0 : 0 < q) (a0 : 0 < a) (hNuPos8 : 0 < ν) (h : ν ≤ ((q * N * a) ^ 2 * b) ^ e)
@@ -29,7 +29,7 @@ theorem log_mul_le_of_le_pow {N q a b ν L e : ℕ} (hPos13 : 0 < N) (q0 : 0 < q
   exact pow_le_pow_left₀ (by positivity) (mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg _) k1_2 2) (k b) b.cast_nonneg
     (by positivity)) e
 
-theorem exists_constant_bound_of_steps (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (hZero5 : RationalImageAndCanonicalHeightBound S) (hk : crossIntegralityBound) (aeval_mul_of_eigen : hDivMulLe.nonvanishingAtTranslate) (saturation5 : hDivMulLe.ExistsBoundedModularForm) (cut : CutOutInWeight2 D₀ y₀ t₀) (project2 : ExistsBoundedProductRelation t₀ n w₀)
+theorem exists_constant_bound_of_steps (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (hZero5 : RationalImageAndCanonicalHeightBound S) (hk : crossIntegralityBound) (aeval_mul_of_eigen : ModularFunctionBounds.nonvanishingAtTranslate) (saturation5 : ModularFunctionBounds.ExistsBoundedModularForm) (cut : CutOutInWeight2 D₀ y₀ t₀) (project2 : ExistsBoundedProductRelation t₀ n w₀)
     (hRelation3 : BoundedRelationPrimeExtension t₀ n w₀ S C₀) : ∃ C, C₀ ≤ C ∧ ∀ s, ReducedFourVertexData C s → ∀ D ι t M w r (z : _ → Fin r → ℂ) D' ι' t' M' w' r' (z' : _ → Fin r' → ℂ)
       (E : Datum2) p q, firstCoordsSubmodule t₀ n D ι (s 0) t M → TaggedIndex w₀ S C₀ D t M (s 0) w z → firstCoordsSubmodule t₀ n D' ι' (s 0) t' M' →
       TaggedIndex w₀ S C₀ D' t' M' (s 0) w' z' → 0 < D.n / D'.n → isIrreducibleDatum E → E.n = D.n → AdmissibleExtension D' E p 1 (s 1) →
@@ -59,7 +59,7 @@ theorem exists_constant_bound_of_steps (height_bound_of_offdiag : FunctionalTran
   have := Q.mulVec_mulVec_cancel2 23 24
   have : 3 ≤ s 1 := le_trans (by norm_num) (Q.p 0 1 (a := 2) (c := 2) (by omega))
   have le := Nat.div_le_self D.n D'.n
-  obtain ⟨radius17, hScaleVarSpec⟩ := hDivMulLe.GaloisTransferData.exists_commuting_lifts D' E p 1 (s 1) t' hRangeAux4 hECondition bp fun i => (ex' i).2
+  obtain ⟨radius17, hScaleVarSpec⟩ := ModularFunctionBounds.GaloisTransferData.exists_commuting_lifts D' E p 1 (s 1) t' hRangeAux4 hECondition bp fun i => (ex' i).2
   have hScaleVarBound : firstCoordsSubmodule t₀ n E (p * ι') (s 1) radius17 3 := ⟨hECondition, en.trans_le down2, growthBound_mono2 (scalar_embedding_comp hRangeAux4 hWitnessBound2 bp) (by omega) le_rfl, fun i => ⟨by
     rw [← Matrix.mul_assoc, (hScaleVarSpec i).1, Matrix.mul_assoc, (ex' i).1, Matrix.mul_assoc], (hScaleVarSpec i).2⟩, three_pos, dvd_rfl, this, by omega⟩
   obtain ⟨gens, hEvenRename, extAux, -, hGens, hQuadraticStep⟩ := hRelation3 E _ _ _ _ hScaleVarBound
@@ -70,7 +70,7 @@ theorem exists_constant_bound_of_steps (height_bound_of_offdiag : FunctionalTran
   change CoordinateRankEmbedding E 3 gens extAux (s 2) at hE
   change CoordinateRankEmbedding D M w z (s 2) at hLevel18
   obtain ⟨A, iA, hFormNeZero⟩ := aeval_mul_of_eigen E _ _ radius17 hECondition hScaleVarBound.2.1 hScaleVarBound.2.2.1 hScaleVarBound.2.2.2.1 (E.level2 3) 1 k v ⟨le_rfl, by simp, by simp⟩ ⟨mem_coefficientSpace_iff2.2 degree, binaryEncode⟩
-  replace iA : hPowDiv2.neatCompatibleMonoid E (s 4) A := ⟨iA.1, iA.2.1, hDivMulLe.GaloisTransferData.denomBound_mono iA.2.2 (Q.p 3 4 (by omega))⟩
+  replace iA : SubdataAndModularForms.neatCompatibleMonoid E (s 4) A := ⟨iA.1, iA.2.1, ModularFunctionBounds.GaloisTransferData.denomBound_mono iA.2.2 (Q.p 3 4 (by omega))⟩
   have hLevelAux := bp.2.2.2.2.1
   have hNatAbsCastLe := hLevelAux2.2.2.2.2.1
   have bp' : AdmissibleExtension D' E (A * p) (s 4) (s 4) := growthBound_mono2 (scalar_embedding_comp hECondition bp (scalar_embedding_of_basis_change iA.1 iA.2.2 hLevelAux)) (by omega) (by omega)
@@ -104,7 +104,7 @@ theorem exists_constant_bound_of_steps (height_bound_of_offdiag : FunctionalTran
         fun y _ h => ⟨h.1, uniformBasisDegreeBound_mono h.2 (Nat.cast_le.2 (show s 21 ≤ s 23 by omega))⟩)
   change IsBoundedAlgebraic (s 24) d₁ at hTracePolyBounds
   simp only [smul_smul] at hMulLe17
-  obtain ⟨scaleA, hScaleAPos, hScaleABound, dA⟩ := hDivMulLe.GaloisTransferData.denomBound_inv iA.1 hLevelAux iA.2.2
+  obtain ⟨scaleA, hScaleAPos, hScaleABound, dA⟩ := ModularFunctionBounds.GaloisTransferData.denomBound_inv iA.1 hLevelAux iA.2.2
   replace hScaleABound := hScaleABound.trans (Q.m 4 5 (by omega) (by omega))
   obtain ⟨ρ', hRhoPrimePow⟩ := IsAlgClosed.exists_pow_nat_eq (ρ ^ w) hEPos
   obtain ⟨c', -⟩ := height_bound_of_offdiag D'
@@ -144,7 +144,7 @@ theorem exists_constant_bound_of_steps (height_bound_of_offdiag : FunctionalTran
     exact_mod_cast (add_le_add b1 b2).trans (by omega)
   refine ⟨_, mul_ne_zero (pow_ne_zero _ hDegreeSpec) (pow_ne_zero _ hRhoSpec), W.CramerKernelSpan.mono (W.CramerKernelSpan.mul (W.CramerKernelSpan.pow hGramBound _) (W.CramerKernelSpan.pow hTracePolyBounds _)) hWeightedSumLe,
     fun η hEtaSpec10 hEtaBound20 => ?_⟩
-  have i' := mul_of_self hEtaSpec10 (hDivMulLe.GaloisTransferData.basisChange_inv iA.1)
+  have i' := mul_of_self hEtaSpec10 (ModularFunctionBounds.GaloisTransferData.basisChange_inv iA.1)
   have d' := den_mul_dvd_mul (mul_pos q0 hPos13) hScaleAPos hEtaBound20 dA
   obtain ⟨j, hj', T1⟩ := T1 _ i' d' (co _ i' d').1 (co _ i' d').2
   have hScaledPowerComparison := explicit_relation_smul (σ := fun y => ρ' * j₁ y ^ w) (τ := fun y => ρ * j₁ y ^ gens) (show ExplicitAbc D'.X _ d₂ gens w
@@ -155,7 +155,7 @@ theorem exists_constant_bound_of_steps (height_bound_of_offdiag : FunctionalTran
     rw [← reindexRat_mul, Matrix.mul_assoc, nonsing_inv_mul_cancel_left _ _ (Z.logT.isUnit_det_of_basisChange iA.1)]
   simp only [smul_smul, e1] at hScaledPowerComparison
   rw [show gens * (e * w) = w * (e * gens) by ring]
-  exact ⟨_, (first_height_le_second_height D').mul_mem ((first_height_le_second_height D').smul_mem ((first_height_le_second_height D').pow_mem hj w) ρ') (holomorphic_comp_equivariant_map L.cayley_param_bijection L.lie_domain_chart_structure c' hOffdiagBound
+  exact ⟨_, (holomorphicAtIdentitySubalgebra D').mul_mem ((holomorphicAtIdentitySubalgebra D').smul_mem ((holomorphicAtIdentitySubalgebra D').pow_mem hj w) ρ') (holomorphic_comp_equivariant_map L.cayley_param_bijection L.lie_domain_chart_structure c' hOffdiagBound
     (L.realMatrix_mul_ad_eq_ad_mul ⟨bp'.2.2.1, bp'.2.2.2.1⟩) bp'.2.2.2.1 hj'),
     explicit_relation_mono (explicit_relation_trans (explicit_relation_mono hScaledPowerComparison lb) (explicit_relation_mono hMulLe17 hScaleLe24) hGramBound hTracePolyBounds hEPos w0 hShiftPos (mul_pos e0 hEPos)) hWeightedSumLe⟩
 
@@ -163,7 +163,7 @@ theorem representativeOrZero (cut : CutOutInWeight2 D₀ y₀ t₀) (hRelation3 
     D.n ≤ n → AdmissibleExtension D₀ D ι X X → 0 < M → 3 ∣ M → M ≤ X → ∃ ι₀ t w, firstCoordsSubmodule t₀ n D ι₀ (X + n) t M ∧ TaggedIndex w₀ S C₀ D t M (X + n) w z := by
   classical
   have ad : ∀ ι X, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → 0 < M → 3 ∣ M → M ≤ X → ∃ ι t, firstCoordsSubmodule t₀ n D ι (X + n) t M :=
-    fun ι X a b c d e f => let ⟨t, x⟩ := hDivMulLe.GaloisTransferData.exists_commuting_lifts D₀ D ι X X t₀ cut.chartData2.1 a c fun i => (cut.inv i).2.2.1
+    fun ι X a b c d e f => let ⟨t, x⟩ := ModularFunctionBounds.GaloisTransferData.exists_commuting_lifts D₀ D ι X X t₀ cut.chartData2.1 a c fun i => (cut.inv i).2.2.1
       ⟨ι, t, a, b, growthBound_mono2 c le_self_add le_self_add, x, d, e, f.trans le_self_add, le_add_self⟩
   by_cases h : ∃ X ι t, firstCoordsSubmodule t₀ n D ι X t M
   · obtain ⟨ι₀, t, a⟩ := Nat.find_spec h
@@ -257,4 +257,4 @@ theorem top (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateT
     (le_of_eq_of_le (by rw [← add_mul, ← Nat.cast_add, Nat.add_sub_of_le hIgnore]) hMuMulScaleLe)
   rwa [← pow_add, Nat.sub_add_cancel hIgnore, mul_right_comm (m p) w', mul_right_comm (m p) (e * w)] at hMulLe17
 
-end PureShimura2.hLtMulDivSucc.T
+end PureShimura2.ModelValuationsAndHeights.T

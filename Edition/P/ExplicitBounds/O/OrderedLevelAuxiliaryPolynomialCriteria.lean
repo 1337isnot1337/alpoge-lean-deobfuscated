@@ -55,7 +55,7 @@ def LowChartWeightCoeffVanishing : Prop := ∀ (p : ℕ) [Fact p.Prime] (K σ ν
   (g δ l y : ℕ) (e : σ ⊕ ν ≃ Fin (card (σ ⊕ ν))), wittPowerSubstitutionProperties p K → chartWeightCountingInequality →
   ∀ η : Fin (card (σ ⊕ ν)) × Fin (2 ^ l) →
     Construction6.WittChartPoly (MvPolynomial (Fin (card (σ ⊕ ν))) K) (card (σ ⊕ ν)) (2 ^ l),
-  (∀ v, WeightedDegeneration (Construction6.chartLevelWeight p) (Construction6.chartLevelWeight p v) (η v) ∧ ∀ b, ((η v).coeff
+  (∀ v, WeightedDegreeAtMost (Construction6.chartLevelWeight p) (Construction6.chartLevelWeight p v) (η v) ∧ ∀ b, ((η v).coeff
       b).totalDegree ≤
     4 * (card (σ ⊕ ν) + 1) * (2 ^ δ + 1) * Construction6.chartLevelWeight p v) →
   0 < card ν → card (σ ⊕ ν) ≤ g → (∀ i, (ρ i).totalDegree ≤ 2 ^ δ) → 2 * 2 ^ l ≤ p →
@@ -65,8 +65,8 @@ def LowChartWeightCoeffVanishing : Prop := ∀ (p : ℕ) [Fact p.Prime] (K σ ν
       boundedExponentSubmodule p K n m) ∧
     (∀ b ∈ q.support, ∀ i, Finsupp.weight (Construction6.wittBlockWeight p i) b ≤ (l + 10 * n + 10) * p ^ m)
         ∧
-    WeightedDegeneration (Construction6.chartLevelWeight p) (W * p ^ m) q ∧
-    (∀ (e' : Fin n → ℤ) i₀, WeightedDegeneration (Construction6.wittBlockWeight p i₀) ((l + 10 * n + 10 + ∑ i, (e' i).natAbs)
+    WeightedDegreeAtMost (Construction6.chartLevelWeight p) (W * p ^ m) q ∧
+    (∀ (e' : Fin n → ℤ) i₀, WeightedDegreeAtMost (Construction6.wittBlockWeight p i₀) ((l + 10 * n + 10 + ∑ i, (e' i).natAbs)
         * p ^ m)
       (Construction6.wittMonomialSubstitution p _ m e' i₀ q)) ∧
     ∀ b, (∃ i, Finsupp.weight (Construction6.wittBlockWeight p i) b + (y + 4) * p ^ m < l * p ^ m) →
@@ -98,7 +98,7 @@ def HomogenizedVanishingOfChartVanishing : Prop := ∀ (p : ℕ) [Fact p.Prime] 
           fun l => (x l).coeff 0).toRingHom
         (fun v' => (Construction6.wittEval p K x (reindexedPolynomialSystem e ρ v'.1)).coeff (v'.2 + 1)) (η v)) →
   ∀ q : Construction6.WittChartPoly (MvPolynomial (Fin (card (σ ⊕ ν))) K) (card (σ ⊕ ν)) (2 ^ l),
-  (∀ b ∈ q.support, ∀ i, Finsupp.weight (Construction6.wittBlockWeight p i) b ≤ D * p ^ (2 ^ l)) → WeightedDegeneration
+  (∀ b ∈ q.support, ∀ i, Finsupp.weight (Construction6.wittBlockWeight p i) b ≤ D * p ^ (2 ^ l)) → WeightedDegreeAtMost
       (Construction6.chartLevelWeight p) w q →
   (∀ b, (∃ i, Finsupp.weight (Construction6.wittBlockWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) →
     (clearedChartSubstitution p K D w (jacobianDetConstantCoeff (p := p) (reindexedPolynomialSystem e ρ)) η q).coeff b = 0) →
@@ -110,9 +110,9 @@ def HomogenizeChartWeightEstimate : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Ty
     (q : Construction6.WittChartPoly (MvPolynomial (Fin (card ι)) K) (card ι) m),
   card ι ≤ g → l + 10 * card ι + 10 ≤ D → card ι ≤ W →
       (∀ b, q.coeff b ∈ boundedExponentSubmodule p K (card ι) m) →
-  (∀ b ∈ q.support, ∀ i, Finsupp.weight (Construction6.wittBlockWeight p i) b ≤ D * p ^ m) → WeightedDegeneration
+  (∀ b ∈ q.support, ∀ i, Finsupp.weight (Construction6.wittBlockWeight p i) b ≤ D * p ^ m) → WeightedDegreeAtMost
       (Construction6.chartLevelWeight p) (W * p ^ m) q →
-  (∀ (e' : Fin (card ι) → ℤ) i₀, WeightedDegeneration (Construction6.wittBlockWeight p i₀) ((l + 10 * card ι + 10 + ∑ i, (e'
+  (∀ (e' : Fin (card ι) → ℤ) i₀, WeightedDegreeAtMost (Construction6.wittBlockWeight p i₀) ((l + 10 * card ι + 10 + ∑ i, (e'
       i).natAbs) * p ^ m)
       (Construction6.wittMonomialSubstitution p _ m e' i₀ q)) →
   ∀ e' ε N, IsAdmissibleRescaling p D W e' ε N →

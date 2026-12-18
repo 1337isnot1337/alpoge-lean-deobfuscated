@@ -20,7 +20,7 @@ variable (F : Flat) (a : WeightedTensor) {M : Type} (v₀ : a.V) (c : a.X v₀ �
 
 open Classical in
 theorem shiftedStep_tensor_ne_zero_imp {a : WeightedTensor} {v₀ : a.V} {c : a.X v₀ → M} {n : ℕ} {k : M → ℕ}
-    {z : ∀ v, Fin n → a.X v} (hz : (component2 a v₀ c n k).T z ≠ 0) : left_independent_input_proof c (z v₀) = k ∧ scale2 n a.T z ≠ 0 :=
+    {z : ∀ v, Fin n → a.X v} (hz : (component2 a v₀ c n k).T z ≠ 0) : labelCount c (z v₀) = k ∧ scale2 n a.T z ≠ 0 :=
         by
   dsimp only [component2] at hz
   split_ifs at hz with h
@@ -29,7 +29,7 @@ theorem shiftedStep_tensor_ne_zero_imp {a : WeightedTensor} {v₀ : a.V} {c : a.
 theorem shiftedStep_value_le (ha : a.T ≠ 0) {n : ℕ} {k : M → ℕ} (h : (component2 a v₀ c n k).T ≠ 0) :
     (component2 a v₀ c n k).eval3 F ≤ n * a.eval3 F :=
   (ForwardStep.value_le F (ForwardStep.of_predicate_reindex (a := component2 a v₀ c n k) (b := pow a n) id (fun _ => rfl)
-    (fun v x => ∀ h : v = v₀, left_independent_input_proof c (h ▸ x) = k) (fun _ x => x) (fun _ hz => ite_eq_left (hz v₀
+    (fun v x => ∀ h : v = v₀, labelCount c (h ▸ x) = k) (fun _ x => x) (fun _ hz => ite_eq_left (hz v₀
         rfl))
     (fun _ hz v hVEq => by subst v; exact (shiftedStep_tensor_ne_zero_imp hz).1) fun _ _ => le_rfl) h).trans (value_pow_eq_mul F
         ha n).le
@@ -106,7 +106,7 @@ include hc
 
 theorem shiftedStep_substitute_tensor : (component2 (a.attachFamily v₀ c Y) (.inl v₀) c n k).T z =
     (component2 a v₀ c n k).T (fun v => z (.inl v)) * (stack fun m => pow (Y m) (k m)).T ξ := by
-  have hk : left_independent_input_proof c (z (.inl v₀)) = k := funext h
+  have hk : labelCount c (z (.inl v₀)) = k := funext h
   simp only [scale2, ite_eq_left hk, WeightedTensor.attachFamily, prod_mul_distrib]
   congr 1
   exact prod_single_eq_stack_T Y h hc

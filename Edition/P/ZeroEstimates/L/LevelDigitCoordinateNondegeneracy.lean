@@ -43,7 +43,7 @@ abbrev Construction3 : Type :=
   ((k : Fin L.n) → ZMod ((L.q₀ : ℕ) ^ (L.b + 2 * L.b * (L.n - k - 1) + L.b₀))) × ZMod ((L.q₀ : ℕ) ^ L.b₀) ×
     ZMod ((L.q₀ : ℕ) ^ L.b₁) × (Fin L.N → ZMod ((L.q₀ : ℕ) ^ L.b₁) × ZMod ((L.q₀ : ℕ) ^ L.b₀))
 
-def positive_part_diff_le_log_diff (ω : SampleDomain) : (Construction3 L) := ((fun k : Fin L.n => L.X k ω), L.Z ω, L.R ω, fun j : Fin L.N => (L.modulus5 j ω, L.baseCondition3 j ω))
+def jointCoordinates (ω : SampleDomain) : (Construction3 L) := ((fun k : Fin L.n => L.X k ω), L.Z ω, L.R ω, fun j : Fin L.N => (L.modulus5 j ω, L.baseCondition3 j ω))
 
 abbrev LowBlock (k : ℕ) : Type :=
   (a : {i : Fin L.n // (i : ℕ) < k}) → ZMod ((L.q₀ : ℕ) ^ (L.b + 2 * L.b * (L.n - (a.1 : ℕ) - 1) + L.b₀))
@@ -56,7 +56,7 @@ def low (k : ℕ) (ω : SampleDomain) : (LowBlock L) k := fun a => L.X a.1 ω
 
 def high (k : ℕ) (ω : SampleDomain) : (HighBlock L) k := (fun a => L.X a.1 ω, L.Z ω, L.R ω)
 
-def proj (k : ℕ) (hk : k < L.n) : (Construction3 L) →+ ZMod (L.modulus_eq_step_mul_succ2 k) × (LowBlock L) k × (HighBlock L) k where
+def proj (k : ℕ) (hk : k < L.n) : (Construction3 L) →+ ZMod (L.stepModulus k) × (LowBlock L) k × (HighBlock L) k where
   toFun t := (t.1 ⟨k, hk⟩, fun a => t.1 a.1, (fun a => t.1 a.1, t.2.1, t.2.2.1))
   map_zero' := rfl
   map_add' _ _ := rfl
@@ -80,7 +80,7 @@ theorem nondegenerate_step_triple (k : ℕ) (hk : k < L.n) :
   L.exists_uniform_multiplier_of_lifts.comp (uniform_fibers_surjective_add_hom ((proj L) k hk) ((proj_surjective L) k hk))
 
 theorem nondegenerate_coord6 {a : ℕ} (ha : a < L.n) : Uniform2 (L.X a) := by
-  let f : (Construction3 L) →+ ZMod (L.modulus_eq_step_mul_succ2 a) :=
+  let f : (Construction3 L) →+ ZMod (L.stepModulus a) :=
     { toFun := fun t => t.1 ⟨a, ha⟩, map_zero' := rfl, map_add' := fun _ _ => rfl }
   refine L.exists_uniform_multiplier_of_lifts.comp (uniform_fibers_surjective_add_hom f fun x => ⟨(Function.update (0 : (k : Fin L.n) →
     ZMod ((L.q₀ : ℕ) ^ (L.b + 2 * L.b * (L.n - k - 1) + L.b₀))) ⟨a, ha⟩ x, 0), ?_⟩)
@@ -167,11 +167,11 @@ theorem exists_error_family_skipping (k : ℕ) (hk : k < L.n) {Q : Fin k ⊕ Fin
     exact h
 
 def splitModuli (k : ℕ) : Fin k ⊕ Fin (L.n - k) → ℕ :=
-  Sum.elim (fun a => L.modulus_eq_step_mul_succ2 a) (fun b => L.M (k + 1 + b))
+  Sum.elim (fun a => L.stepModulus a) (fun b => L.M (k + 1 + b))
 
 def splitValues (k : ℕ) : (β : Fin k ⊕ Fin (L.n - k)) → SampleDomain → ZMod ((splitModuli L) k β)
   | .inl a => L.X a
-  | .inr b => project2 _ (L.hundred_le_lam (k + 1 + b))
+  | .inr b => project2 _ (L.largeRecursionAtLevel (k + 1 + b))
 
 theorem neZero_splitModuli (k : ℕ) (β : Fin k ⊕ Fin (L.n - k)) : NeZero ((splitModuli L) k β) := by
   rcases β with a | b
@@ -183,12 +183,12 @@ theorem integerLift_splitValues (k : ℕ) (hk : k < L.n) (β : Fin k ⊕ Fin (L.
   rcases β with a | b
   · exact (ite_eq_left_of_eq_true _ _ (eq_true a.2)).symm
   · have := b.2
-    have e : L.largeCoordinates k (k + 1 + b) = L.hundred_le_lam (k + 1 + b) := ite_eq_right_of_eq_false _ _ (eq_false (by omega))
+    have e : L.largeCoordinates k (k + 1 + b) = L.largeRecursionAtLevel (k + 1 + b) := ite_eq_right_of_eq_false _ _ (eq_false (by omega))
     simp only [splitValues, Sum.elim_inr, e]
     exact L.integerLift_reduce_level (by omega)
 
 def cutModuli (k : ℕ) : Fin k ⊕ Fin (L.n - k) → ℕ :=
-  Sum.elim (fun a => L.modulus_eq_step_mul_succ2 a) (fun b => if k + 1 + b < L.n then L.modulus_eq_step_mul_succ2 (k + 1 + b) else (L.q₀ : ℕ) ^ L.b₁)
+  Sum.elim (fun a => L.stepModulus a) (fun b => if k + 1 + b < L.n then L.stepModulus (k + 1 + b) else (L.q₀ : ℕ) ^ L.b₁)
 
 def cutValues (c : ℤ) (k : ℕ) : (β : Fin k ⊕ Fin (L.n - k)) → SampleDomain → ZMod ((cutModuli L) k β)
   | .inl a => L.X a

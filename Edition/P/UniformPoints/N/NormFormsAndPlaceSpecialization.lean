@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace UniformPoints2.NormFormSpecialization
-open Polynomial IntermediateField E291425
+open Polynomial IntermediateField ArithmeticBackground
 variable {k E L ν : Type} [Field k] [Field E] [Algebra k E] [Field L] [Algebra k L] {ψ : E}
 
 theorem exists_fraction_without_common_root_at {a : E} (ha : a ∈ k⟮ψ⟯) (c : k) :
@@ -90,13 +90,13 @@ theorem assemble_polynomial_comparison (φ : E →ₐ[k] L) (hψ : Transcendenta
   have : IsScalarTower k⟮ψ⟯ k⟮φ ψ⟯ L := .of_algebraMap_eq fun _ => rfl
   exact ⟨φ ψ, fun z => hψ ((isAlgebraic_algHom_iff φ φ.injective).1 z), Module.Finite.of_restrictScalars_finite k⟮ψ⟯ _ _⟩
 
-theorem hStepAux5 {v : IndexSet k E} {u : E} {a : k} (h : v.OrderGE (u - algebraMap k E a) 1) : v.OrderGE u 0 := by
+theorem orderGE_zero_of_orderGE_one_sub_algebraMap {v : IndexSet k E} {u : E} {a : k} (h : v.OrderGE (u - algebraMap k E a) 1) : v.OrderGE u 0 := by
   simpa using (h.mono zero_le_one).add (v.ordGe_zero_algebraMap a)
 
 def residueGraph (v : IndexSet k E) : Subalgebra k (E × k) where
   carrier := {x | v.OrderGE (x.1 - algebraMap k E x.2) 1}
   mul_mem' {x y} hx hy := by
-    have := ((hStepAux5 hx).mul hy).add ((v.ordGe_zero_algebraMap y.2).mul hx)
+    have := ((orderGE_zero_of_orderGE_one_sub_algebraMap hx).mul hy).add ((v.ordGe_zero_algebraMap y.2).mul hx)
     rw [zero_add] at this
     refine (congrArg (v.OrderGE · 1) ?_).mp this
     rw [Prod.fst_mul, Prod.snd_mul, map_mul]
@@ -155,7 +155,7 @@ theorem up (φ : E →ₐ[k] L) (W : IndexSet k L) {u : E} {a : k} : (φ u, a) �
   have := ordGe_one_map_iff φ W (u - algebraMap k E a)
   rwa [map_sub, φ.commutes] at this
 
-theorem normalize_with_positions (hψ : Transcendental k ψ) {n : ℕ} (s : Fin n → E →ₐ[k] L) (i₀ : Fin n) (hs : ∀ i, s i ψ = s i₀ ψ) (N : E → k⟮ψ⟯)
+theorem exists_linear_factors_of_norm_specialization (hψ : Transcendental k ψ) {n : ℕ} (s : Fin n → E →ₐ[k] L) (i₀ : Fin n) (hs : ∀ i, s i ψ = s i₀ ψ) (N : E → k⟮ψ⟯)
     (hN : ∀ y, s i₀ (N y) = ∏ i, s i y) [Fintype ν] {α : ν → E} (α0 : α ≠ 0) (c : k) (R : MvPolynomial ν k) (hRNe12 : R ≠ 0) (l : E)
     (p : (ν → k) → k[X]) (hp : ∀ x, aeval ψ (p x) = l * N (∑ j, x j • α j)) (hR : ∀ x, (p x).eval c = MvPolynomial.eval x R) :
     ∃ (v : Fin n → IndexSet k E) (t : Fin n → ν → k), R = ∏ i, ∑ j, MvPolynomial.C (t i j) * MvPolynomial.X j ∧
@@ -189,15 +189,15 @@ theorem normalize_with_positions (hψ : Transcendental k ψ) {n : ℕ} (s : Fin 
       residue_eq_of_fst_eq (mul_mem (a1 x) (a2 x₀)) (mul_mem (a1 x₀) (a2 x)) (by ring)
     rw [← mul_div_cancel_left₀ (MvPolynomial.eval x R) (left_ne_zero_of_mul hx), ← this, mul_div_assoc, ← hz, hQ]
     simp [← Finset.mul_sum, mul_assoc, Finset.prod_mul_distrib, mul_comm (z ^ n)]
-  · choose y hFactorMem9 one_le_y y2 using fun i => exists_regular_separator_of_ne_places hψ (fun q => no ⟨i, q.symm⟩) (hStepAux5 hw) (hStepAux5 (h₀ i))
+  · choose y hFactorMem9 one_le_y y2 using fun i => exists_regular_separator_of_ne_places hψ (fun q => no ⟨i, q.symm⟩) (orderGE_zero_of_orderGE_one_sub_algebraMap hw) (orderGE_zero_of_orderGE_one_sub_algebraMap (h₀ i))
     obtain ⟨W', rfl⟩ := upper_companion_surjective (s i₀) w
     have yi : ∀ v : IndexSet k E, v.OrderGE ψ 0 → v.OrderGE (1 - ∏ i, y i) 0 := fun v hWitness =>
       v.ordGe_zero_one.sub2 (by simpa using IndexSet.OrderGE.abelianProd (s := Finset.univ) fun i _ => hFactorMem9 i v hWitness)
     refine false_of_distinct_residues_in_adjoin hw (h₀ i₀) (N (1 - ∏ i, y i)).2 ((up _ _).1 ?_) ((up _ _).1 ?_) <;> rw [hN]
-    · refine hControl5 (fun i => (ordGe_zero_map_iff _ _ _).2 (yi _ (hStepAux5 (hA W' i hw)))) (j := i₀) ((up _ _).2 ?_)
+    · refine hControl5 (fun i => (ordGe_zero_map_iff _ _ _).2 (yi _ (orderGE_zero_of_orderGE_one_sub_algebraMap (hA W' i hw)))) (j := i₀) ((up _ _).2 ?_)
       simpa [Prod.one_eq_mk] using sub_mem (one_mem _) (prod_mem_residue_graph one_le_y)
     · have := prod_mem_residue_graph (v := W) (u := fun i => s i (1 - ∏ i, y i)) (a := fun _ => 1) fun i => (up _ _).2 (by
-        simpa [Prod.one_eq_mk] using sub_mem (one_mem _) (hControl5 (fun j => hFactorMem9 j _ (hStepAux5 (h₀ i))) (y2 i)))
+        simpa [Prod.one_eq_mk] using sub_mem (one_mem _) (hControl5 (fun j => hFactorMem9 j _ (orderGE_zero_of_orderGE_one_sub_algebraMap (h₀ i))) (y2 i)))
       rwa [Finset.prod_const_one] at this
   · rw [smul_mul_assoc]
     exact Subalgebra.smul_mem _ (ht i j) z
@@ -222,7 +222,7 @@ theorem reduction_main (hψ : Transcendental k ψ) [Fintype ν] {α : ν → E} 
   have : IsScalarTower k k⟮ψ⟯ L := .of_algebraMap_eq fun _ => rfl
   let i₀ : Fin (indexWeight k ψ) := ⟨0, index_weight_pos_of_transcendental hψ⟩
   have := assemble_polynomial_comparison ((s i₀).restrictScalars k) hψ fun a => ((s i₀).commutes a).symm
-  exact ⟨P, fun c => normalize_with_positions hψ (fun i => (s i).restrictScalars k) i₀
+  exact ⟨P, fun c => exists_linear_factors_of_norm_specialization hψ (fun i => (s i).restrictScalars k) i₀
     (fun i => ((s i).commutes (AdjoinSimple.gen k ψ)).trans ((s i₀).commutes (AdjoinSimple.gen k ψ)).symm) (Algebra.norm k⟮ψ⟯)
     (fun y => ((s i₀).commutes _).trans (hs y)) α0 c _ (P0 c) l _ hP fun x => by
       rw [eval_map, ← eval₂_at_apply, MvPolynomial.eval_C]⟩

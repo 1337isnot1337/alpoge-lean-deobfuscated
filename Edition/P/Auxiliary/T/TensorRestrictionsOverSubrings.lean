@@ -101,13 +101,13 @@ protected theorem push [Fintype V'] [DecidableEq V'] {S : (∀ v, X v) → ℚ} 
     simpa using congrFun (congrFun hy (f v)) v
   · intro z hz _
     refine ⟨fun v => z (f v) v, funext fun v' => funext fun v => ?_⟩
-    have hWitness := prod_ne_zero_iff.1 (hz v') v (mem_univ v)
+    have hFactorNe := prod_ne_zero_iff.1 (hz v') v (mem_univ v)
     by_cases hf : f v = v'
     · simp [hf]
-    · simp only [hf, ite_false, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at hWitness ⊢
-      exact hWitness.symm
+    · simp only [hf, ite_false, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at hFactorNe ⊢
+      exact hFactorNe.symm
 
-theorem mem_hom_iff_intertwines {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : RestrictsOver R S T) (hT : ∀ y,
+theorem mem_of_mem {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : RestrictsOver R S T) (hT : ∀ y,
     T y ∈ R) (x) : S x ∈ R := by
   obtain ⟨A, hA, rfl⟩ := h
   exact sum_mem fun y _ => mul_mem (prod_mem fun v _ => hA v _ _) (hT y)
@@ -151,13 +151,13 @@ theorem linear_combination2 {A : Type} [Fintype A] (u : V) (a : X u → A → �
     exacts [ha _ _, one_mem R, zero_mem R]
   rw [localApply_eq_sum_range _ _ x (fun (t : A) v => (x v, if v = u then t else t₀))]
   · refine sum_congr rfl fun t _ => ?_
-    rw [Fintype.prod_eq_single u fun v hWitness => by simp [hWitness]]
+    rw [Fintype.prod_eq_single u fun v hvu => by simp [hvu]]
     simp [controlledTensor]
   · intro t t' h
     simpa using congrFun h u
   · intro y hy _
     refine ⟨(y u).2, funext fun v => ?_⟩
-    have hWitness := hy v
+    have hEntryNe := hy v
     by_cases hu : v = u
     · subst hu
       ext <;> simp_all

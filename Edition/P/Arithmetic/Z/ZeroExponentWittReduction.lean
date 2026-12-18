@@ -51,8 +51,8 @@ theorem bind_frobenius_coeff_mem {K R : Type} [Field K] [CommRing R] [Algebra K 
   · exact V.zero_mem
 
 theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : ChartPolynomial R s m) (hW :
-    WeightedDegeneration (chartVariableWeight p) W q) :
-    WeightedDegeneration (wittReductionWeight p) (2 * W) (bind₁ (frobeniusSubstitution p) q) := by
+    WeightedDegreeAtMost (chartVariableWeight p) W q) :
+    WeightedDegreeAtMost (wittReductionWeight p) (2 * W) (bind₁ (frobeniusSubstitution p) q) := by
   intro a ha
   rw [bind_frobenius_eq_sum_monomials] at ha
   obtain ⟨b, hb, hab⟩ := Finset.mem_biUnion.mp (support_sum ha)

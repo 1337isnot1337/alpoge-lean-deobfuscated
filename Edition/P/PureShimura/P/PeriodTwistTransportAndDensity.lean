@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.LatticeModel.A PureShimura2.LatticeModel.Witness
-open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 
 section
 variable {p : ℕ} {R V : Type} [CommRing R] [CommRing V] {X : Set (R →+* V)} {f g : R}
@@ -46,7 +46,7 @@ theorem use {Q} (h : ForAllLargePrimes Q) {s : TaggedSlotIndex} {p : ℕ} [Fact 
 structure HasLocalProductExpansion {D : Datum2} (C : D.ThetaFamilyData) (p : ℕ) [Fact p.Prime] extends TaggedSlotIndex where
   v : Place2 p
   c : Vec2 D.n ℝ
-  𝔱 : ShiftedBaseIndex D.n
+  𝔱 : RationalSubspace D.n
   δ : SquareMatrix D.n ℚ
   (r m N : ℕ)
   K₁ : IntermediateField ℚ ℂ
@@ -107,7 +107,7 @@ theorem model_hom_ext_of_projection (m : a ∈ e.𝒜 M) (h : a.On2 x y E) (h' :
     rw [Int.natAbs_natCast, ← Matrix.sub_apply]; omega))
   rw [this, Matrix.map_one _ Int.cast_zero Int.cast_one, Matrix.mul_one]
 theorem exists_frame_over2 (m : a ∈ e.𝒜 M) (o : Over a b η g α) (h : a.On2 x y E) :
-    ∃ E', b.On2 (x.comp η) (translateWitt α y) E' ∧ E' * criterion_of_coordinate_denominators α = subtypeMatrix e (g.1.map x) * E := by
+    ∃ E', b.On2 (x.comp η) (translateWitt α y) E' ∧ E' * ratMatrixToComplex α = subtypeMatrix e (g.1.map x) * E := by
   obtain ⟨F₀, F', u, u', w⟩ := o.2.2.2 x y E h
   rw [model_hom_ext_of_projection m u h, Nat.cast_one, one_smul] at w
   exact ⟨F', u', w⟩
@@ -124,7 +124,7 @@ theorem realSquareMatrix (o : Over a b η g α) : isLatticeAutomorphism e.H ⊤ 
     exact q⟩
 
 variable (a x) in
-def HasPeriodTwist (α : SquareMatrix D.n ℚ) (k : SquareMatrix e.s.N e.v.V) : Prop := ∃ E, a.On2 x (translateWitt α e.c) E ∧ E * criterion_of_coordinate_denominators α = subtypeMatrix e k * e.E₀
+def HasPeriodTwist (α : SquareMatrix D.n ℚ) (k : SquareMatrix e.s.N e.v.V) : Prop := ∃ E, a.On2 x (translateWitt α e.c) E ∧ E * ratMatrixToComplex α = subtypeMatrix e k * e.E₀
 variable (a x k) in
 def HasCoprimeLift : Prop := ∃ d α, Nat.Coprime d p ∧ IsBoundedIsogeny D D d α ∧ HasPeriodTwist a x α k
 theorem iff_over (m : a ∈ e.𝒜 M) (m' : b ∈ e.𝒜 M') (o : Over a b η g β) (h : a.On2 x (translateWitt α e.c) E) :
@@ -144,7 +144,7 @@ variable (e) in
 def IsOverInvariant (P : ∀ {M} (a : GaussianRayAgreement e.v C e.s M), (a.R →+* e.v.V) → SquareMatrix e.s.N e.v.V → Prop) : Prop := ∀ M M', ∀ a ∈ e.𝒜 M, ∀ b ∈ e.𝒜 M',
   ∀ η g d α, Nat.Coprime d p → IsBoundedIsogeny D D d α → Over a b η g α → ∀ x k, HasCoprimeLift a x k → (P a x k ↔ P b (x.comp η) (g.1.map x * k))
 variable {P : ∀ {M} (a : GaussianRayAgreement e.v C e.s M), (a.R →+* e.v.V) → SquareMatrix e.s.N e.v.V → Prop}
-theorem exists_power_series_correction (i : IsOverInvariant e P) {Q : Prop} (m : a ∈ e.𝒜 M) (m' : b ∈ e.𝒜 M') (c : d.Coprime p) (u : IsBoundedIsogeny D D d β) (o : Over a b η g β)
+theorem exists_hasPeriodTwist_iff_over (i : IsOverInvariant e P) {Q : Prop} (m : a ∈ e.𝒜 M) (m' : b ∈ e.𝒜 M') (c : d.Coprime p) (u : IsBoundedIsogeny D D d β) (o : Over a b η g β)
     (u' : IsBoundedIsogeny D D d α) (h : a.On2 x (translateWitt α e.c) E) :
     (∃ k, HasPeriodTwist a x α k ∧ (P a x k ↔ Q)) ↔ ∃ k, HasPeriodTwist b (x.comp η) (β * α) k ∧ (P b (x.comp η) k ↔ Q) := by
   have t := fun k s => i _ _ a m b m' η g d β c u o x k ⟨d, α, c, u', s⟩
@@ -162,8 +162,8 @@ theorem hSupBound (i : IsOverInvariant e P) (m : a ∈ e.𝒜 M) (c : d.Coprime 
   obtain ⟨e₂, m₂, x₂, η₂, g₂, ⟨E₂, o₂⟩, q₂, v₂⟩ := e.F.exists_lift_over 1 d 1 e.c e.a₀ e.baseMem.1 _ _ (Nat.coprime_one_left p) c u1 X hCoprime
   obtain ⟨e₃, m₃, ξ₁, ξ₂, f₁, f₂, x₃, w₁, w₂, rfl, rfl, E₃, hMeet⟩ := e.F.meet _ e₁ m₁ e₂ m₂ _ _ _ _ _ o₁ o₂
   rw [← rational_action_one e.c] at o₁ o₂ hMeet
-  rw [exists_power_series_correction i m hBMem11 c u1 s.2 u h, ← q₁, one_mul, ← mul_one α, ← exists_power_series_correction i m₁ hBMem11 c u v₁ u1 o₁, ← mul_one (1 : SquareMatrix D.n ℚ),
-    ← exists_power_series_correction i m₃ m₁ c u1 w₁ u1 hMeet, exists_power_series_correction i m₃ m₂ c u1 w₂ u1 hMeet, mul_one (1 : SquareMatrix D.n ℚ), exists_power_series_correction i m₂ e.baseMem.1 c u1 v₂ u1 o₂, q₂, mul_one]
+  rw [exists_hasPeriodTwist_iff_over i m hBMem11 c u1 s.2 u h, ← q₁, one_mul, ← mul_one α, ← exists_hasPeriodTwist_iff_over i m₁ hBMem11 c u v₁ u1 o₁, ← mul_one (1 : SquareMatrix D.n ℚ),
+    ← exists_hasPeriodTwist_iff_over i m₃ m₁ c u1 w₁ u1 hMeet, exists_hasPeriodTwist_iff_over i m₃ m₂ c u1 w₂ u1 hMeet, mul_one (1 : SquareMatrix D.n ℚ), exists_hasPeriodTwist_iff_over i m₂ e.baseMem.1 c u1 v₂ u1 o₂, q₂, mul_one]
   exact ⟨1, ⟨_, hCoprime, by rw [rat_cast_single_one, map_one, Matrix.mul_one, Matrix.one_mul]⟩, Iff.rfl⟩
 theorem invariant_iff_base (i : IsOverInvariant e P) (m : a ∈ e.𝒜 M) (h : HasCoprimeLift a x k) : P a x k ↔ P e.a₀ e.x₀ 1 := by
   obtain ⟨d, α, c, u, E, t, s⟩ := h
@@ -178,7 +178,7 @@ theorem HasCoprimeLift.isAut_unipotent_real (h : HasCoprimeLift a x k) (m : a �
     refine ⟨fun t => ⟨bounded_mul4 u t.1, isWeightTriangular_mul f t.2⟩, fun t => ?_⟩
     rw [← nonsing_inv_mul_cancel_left _ k (bounded_det2 u)]
     exact ⟨bounded_mul4 (nonsing_inv u) t.1, isWeightTriangular_mul (inv10 f (bounded_det2 u)) t.2⟩) m h).2 ⟨isLatticeAutomorphism_one, isWeightTriangular_one⟩
-theorem mem_top3 (h : y ∈ D.X) (c) : y ∈ D.scheme_bound_of_auxiliary_inputs ⊤ c := ⟨h, by
+theorem mem_top3 (h : y ∈ D.X) (c) : y ∈ D.subspaceSlice ⊤ c := ⟨h, by
   rw [pi_eq_sum_univ' (y - c)]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨Pi.single i 1, trivial, funext fun j => by
     simp [countable_algebraicClosure_rat, Pi.single_apply, apply_ite (Rat.cast : ℚ → ℝ)]⟩)⟩

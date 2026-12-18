@@ -13,7 +13,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control modularAction)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -76,7 +76,7 @@ theorem exists_bounded_difference_subalgebra (F : Frame2) (overflow_le_bucket_ca
       (by rintro _ ⟨k, rfl⟩; exact rat_cast_mem_base_change (Submodule.subset_span ⟨k, rfl⟩)) (e.le (rat_cast_mem_complexification hA))))
   have pb := F.admissible_projection_of_extension ad
   obtain ⟨𝔩, le, hLieProperty, w, nz⟩ := (minLie g _ _).1 (compatible_of_admissible4 pb)
-  have hAdmissibleImageMem : ∀ T, MixedShimura2.IsAdmissibleExtension (beta2 ⊥ a) T → tau2 T ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔩 (tau2 β) := fun T k =>
+  have hAdmissibleImageMem : ∀ T, MixedShimura2.IsAdmissibleExtension (beta2 ⊥ a) T → tau2 T ∈ Siegel2.lieLocus 𝔩 (tau2 β) := fun T k =>
     w ▸ ⟨k.1.2, sub_mem (F.admissible_projection_of_extension k).2.2 pb.2.2⟩
   have am := F.generated_lie_admissible ha bot_is_symmetric
   have pm := F.admissible_projection_of_extension am

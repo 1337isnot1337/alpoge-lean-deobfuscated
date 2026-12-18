@@ -109,7 +109,7 @@ theorem level_data_energy_bounds {c : ℕ} (hc : 1 ≤ c) {sc : InfiniteDepthSca
     refine Finset.sum_le_sum fun j _ => integral_mono
       (SupportedProfile.profile_integrable_on_Ioi ((hC.toBoundedStep _).1 j) (hC.le_one _ j) (hs _ j))
       (SupportedProfile.profile_integrable_on_Ioi ((hC.toBoundedStep _).1 j) (hC.le_one _ j) (hs _ j)) fun μ => ?_
-    exact_mod_cast (hC.importedPlaneHeightTheorem π j μ).1
+    exact_mod_cast (hC.interlacedProfile π j μ).1
   · have h := Fintype.card_congr e
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] at h
     exact_mod_cast (by omega : Fintype.card Pl ≤ Fintype.card σ)

@@ -54,7 +54,7 @@ def CombinedHeightEstimate (L : Type) [Field L] [NumberField L] [IsGalois ℚ L]
     ∃ y : w.W.M.F, w.IsRat y ((N * R * sc.T) ^ c) (N * D + (N * R * sc.T) ^ c) ∧
       dist y (w.combinedApproximant (fun k : σ × Fin N => J k.1) X) ≤
         4 * w.supportedSet * (ε + 1 / sc.T) * Real.sqrt (Fintype.card σ * N) ∧
-      w.adjustedD ν y ≤ N * (D - ∑ p ∈ Ps, w.logPrimeWeight p * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
+      w.adjustedD ν y ≤ N * (D - ∑ p ∈ Ps, w.logPrimeWeight p * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α p) (p.1.P : ℕ) - g.β / sc.T -
           400 * w.supportedSet * ε * radius7 p * Real.sqrt z)) + (N * R * sc.T * Real.log (g.β * sc.G)) ^ c
 
 def PerturbationDistanceBound (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] : Prop :=

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines intermediate field, descent, tensor and comparison hypotheses with auxiliary
-bounds to establish the concluding uniform assertion for the recursion.
+Iterates the bounds starting at one, multiplying the current bound by the factor for each successive level.
+Base change of the graded spaces and derivations lets the uniform estimate use the resulting recursion.
 -/
 
 import P.UniformPoints.U.UniformFieldBoundStatements
@@ -14,7 +14,7 @@ namespace UniformPoints2.AckermannRecursionBounds.W
 open IntermediateField GT Set UniformBounds2 UniformBounds2.BoundedRepresentationTransfer
 open Coordinates4 (Qbar)
 
-theorem top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (down2 : UniformBounds2.GeneralTypeDescends) (toTensor2 : UniformBounds2.BaseChangeProperties2) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) : UniformPoints2.W.uniformFromCore := by
+theorem top (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (down2 : UniformBounds2.GeneralTypeDescends) (hBaseChange : UniformBounds2.BaseChangeProperties2) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) : UniformPoints2.W.uniformFromCore := by
   rintro ⟨f, fb, hf⟩
   obtain ⟨M, M0, hMSucc⟩ : ∃ M : ℕ → ℕ, M 0 = 1 ∧ ∀ n, M (n + 1) = f n (M n) * M n :=
     ⟨fun n => Nat.rec 1 (fun n p => f n p * p) n, rfl, fun _ => rfl⟩
@@ -41,10 +41,10 @@ theorem top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) 
       exact ⟨AlgebraicClosure k, inferInstance, inferInstance,
         ⟨(IsAlgClosed.lift : Qbar →ₐ[ℚ] AlgebraicClosure k).toRingHom.toAlgebra⟩⟩
     have := charZero_of_algebra k F
-    obtain ⟨L, _, _, _, _, j, fr⟩ := toTensor2.2 k K gt.1 F
-    exact UniformPoints2.BoundedFieldRepresentations.log_condition_descent left_supplement_of_base lower_comparison_of_hypotheses derivation_space_properties_proof j gt.1 interp fr (UniformPoints2.UniformBoundReduction.log_condition_of_dimension_bound left_supplement_of_base down2 lower_comparison_of_hypotheses derivation_space_properties_proof ((hM (n + 1)).2 n n.lt_succ_self) (toTensor2.1 k F L K j gt.1 interp fr).1
+    obtain ⟨L, _, _, _, _, j, fr⟩ := hBaseChange.2 k K gt.1 F
+    exact UniformPoints2.BoundedFieldRepresentations.log_condition_descent hDualDerivations hDerivationBaseChange derivation_space_properties_proof j gt.1 interp fr (UniformPoints2.UniformBoundReduction.log_condition_of_dimension_bound hDualDerivations down2 hDerivationBaseChange derivation_space_properties_proof ((hM (n + 1)).2 n n.lt_succ_self) (hBaseChange.1 k F L K j gt.1 interp fr).1
       (fr.2.trans t) (sub k F L K j gt (CommonExtensionBounds.fg_top_of_generating_embedding j fr.1 gt.1) (CommonExtensionBounds.isAlgebraic_of_eq_top2 _ fr.1)))
-  have g := UniformPoints2.BoundedFieldRepresentations.bounded_field_representations left_supplement_of_base toTensor2 lower_comparison_of_hypotheses derivation_space_properties_proof form_homogeneous_quotient k K gt.1 (Fin n) z D ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩ interp
+  have g := UniformPoints2.BoundedFieldRepresentations.bounded_field_representations hDualDerivations hBaseChange hDerivationBaseChange derivation_space_properties_proof form_homogeneous_quotient k K gt.1 (Fin n) z D ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩ interp
     (M (n + 1)) (hM (n + 1)).1 lv m (by rw [Fintype.card_fin]; exact (rowSchedule fb M0 hMSucc n).trans hm)
   refine top_unique ((Eq.ge g).trans (adjoin.mono _ _ _ ?_))
   rintro _ ⟨x, p, y, q, rfl⟩

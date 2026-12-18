@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace UniformPoints2.BigradedPowerBounds.C
 open IntermediateField UniformBounds2 UniformPoints2.CertificateWiring Set
 
-theorem general_type_ratios_generate (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (h : AdmissiblePathPair) : generalTypeRatiosGenerate := by
+theorem general_type_ratios_generate (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (h : ControlledRatioFieldGeneration) : generalTypeRatiosGenerate := by
   intro n k K _ _ _ _ z D fg hGen tb du gt m hm
   have e : ∀ m g, isDetControlled D (fun _ => 1) m g ↔ ∀ O : ValuationSubring K, IsDiscreteValuationRing O → (∀ c : k, algebraMap k K c ∈ O) →
       ∃ u : Fin n → O, O.valuation g ≤ O.valuation (Matrix.of fun i j => D i (u j)).det ^ m := fun m g => forall₃_congr fun O _ _ => by

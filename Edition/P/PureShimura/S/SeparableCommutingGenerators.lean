@@ -11,8 +11,8 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.TransferLemmas
 open Matrix Polynomial PureShimura2.L
 open Transfer4 (queryKey Lower2)
-open hPowDiv2 (hMem8)
-open hEAux7 (Val RationalPeriodMap)
+open SubdataAndModularForms (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap)
 variable {n : ℕ}
 
 theorem dual_apply_sum_mul_eval {M B : SquareMatrix n ℚ} {P : ℂ[X]} (h : aeval (hMem8 M) P = hMem8 B) : B ∈ Algebra.adjoin ℚ {M} := by
@@ -64,7 +64,7 @@ theorem exists_scalar_mul_integral_poly {A B : SquareMatrix n ℚ} (c : Commute 
   rw [show hMem8 (A + (k : ℚ) • B) = hMem8 A + hMem8 ((k : ℚ) • B) from map_add complexMatrixHom _ _, complexMatrix_natCast_smul, mulVec_mulVec, add_mul, smul_mul_assoc, e2,
     ← mul_assoc, (s2 _ h1).1, smul_mul_assoc, smul_smul, ← add_smul, smul_mulVec]
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ}
 theorem den (o : D.IsAdmissibleExtension 𝔱 x) {δ : SquareMatrix D.n ℚ} {N : ℕ} (h : D.Hom D δ) (d : Lower2 N δ) (fx : ∀ a, a ∈ 𝔱 ↔ δ *ᵥ a = a) :
     ∃ d ≤ (2 * N) ^ ((D.n + 1) * (D.n + 1)), D.PrimePowerOrbitLocalSpec 𝔱 d := by
   obtain ⟨p, u, A, -, eA, -⟩ := d

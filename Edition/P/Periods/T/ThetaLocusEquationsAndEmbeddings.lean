@@ -33,7 +33,7 @@ theorem thetaCone_iff_homogeneous_vanishing : ThetaLocusHomogeneousCriterion := 
     obtain ⟨χ, hχ, h₀⟩ := exists_nonvanishing_quarter_cover theta_first_jet_translation_law exists_nonzero_theta_level_two (level_ne_zero_of_le hL) h₄ hτ
     refine ⟨χ, hχ, fun b => mul_ne_zero c₀ ?_⟩
     rw [theta_constant_eq_phase_mul_char hτ.1]
-    exact mul_ne_zero (hBetaLe5.ex_ne_zero _) (h₀ b)
+    exact mul_ne_zero (PiIExponential.ex_ne_zero _) (h₀ b)
   · obtain ⟨S, _, X, o, -, -, cone, hConeSpec, proper, -⟩ := exists_theta_constant_system hL h₄
     rw [← cone] at h ⊢
     exact X.mem_cone_of_homogeneous_relations hConeSpec (proper χ hχ) h₀ h

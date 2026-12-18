@@ -46,19 +46,19 @@ theorem frobenius_lift_implication_holds : frobeniusLiftImplication := by
   obtain ⟨δ₀, hsep, hSepAux, sepPoly, hPc⟩ := sep D 𝔱 x hPoint
   obtain ⟨N, hOrderBound, hN⟩ := hOrderSpec 𝔱 x δ₀ hPoint hsep
   obtain ⟨-, -, hTranslateDelta, -⟩ := hTranslation D x hPoint.1.1 δ₀ hsep.1.1.1 hsep.1.2.1 (realMap_fixes_of_fixes_torus D hPoint.1.2.2 hsep.1.2.2)
-  haveI : Finite (mem_roots_map_of_eval_eq_zero δ₀) := (rootSet_finite _ _).to_subtype
-  haveI : FiniteDimensional ℚ (IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀)) :=
+  haveI : Finite (minpolyRootSet δ₀) := (rootSet_finite _ _).to_subtype
+  haveI : FiniteDimensional ℚ (IntermediateField.adjoin ℚ (minpolyRootSet δ₀)) :=
     IntermediateField.finiteDimensional_adjoin fun b hb =>
       (show IsAlgebraic ℚ b from ⟨_, (mem_rootSet.1 hb).1, (mem_rootSet.1 hb).2⟩).isIntegral
-  set k' : TriBits := k ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) ⊔ pointIndex
+  set k' : TriBits := k ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀) ⊔ pointIndex
   have hTauFixZeta : τ ((S.C D).ζ 3) = (S.C D).ζ 3 := pow_mem (S := MulAction.stabilizer IsIntegralAutomorph ((S.C D).ζ 3)) hζ f
   have hTauRestrict : Invariant2 k' τ := by
     obtain ⟨s, hs⟩ := (Dvd.intro _ rfl : iteratedBound ∣ iteratedBound * D.n.factorial).trans cf
     obtain ⟨s', hs'⟩ := (Dvd.intro_left _ rfl : D.n.factorial ∣ iteratedBound * D.n.factorial).trans cf
     have h1 : Invariant2 k τ := by
-      show Invariant2 k (v.σ ^ f); rw [hs, pow_mul]; exact (smul_up_eq_self k).pow_mem (hIteratedBound v.σ) s
-    have h2 : Invariant2 (IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀)) τ := by
-      show Invariant2 _ (v.σ ^ f); rw [hs', pow_mul]; exact (smul_up_eq_self _).pow_mem (factorial_pow_fixes_root_field δ₀ v.σ) s'
+      show Invariant2 k (v.σ ^ f); rw [hs, pow_mul]; exact (fixingSubgroup k).pow_mem (hIteratedBound v.σ) s
+    have h2 : Invariant2 (IntermediateField.adjoin ℚ (minpolyRootSet δ₀)) τ := by
+      show Invariant2 _ (v.σ ^ f); rw [hs', pow_mul]; exact (fixingSubgroup _).pow_mem (factorial_pow_fixes_root_field δ₀ v.σ) s'
     exact fixedBy_iff_le_fixedField.2 (sup_le (sup_le (fixedBy_iff_le_fixedField.1 h1) (fixedBy_iff_le_fixedField.1 h2)) (fixedBy_iff_le_fixedField.1 (hkx τ u hTauFixZeta hAuxBound)))
   let mk : IsIntegralAutomorph → ℕ → SquareMatrix D.n ℤ := fun σ => if σ = τ then u else if h : ∃ w, (S.C D).GaloisCompatibleData σ x x w then h.choose else 1
   have hMkRelation : ∀ σ, Invariant2 k' σ → (S.C D).GaloisCompatibleData σ x x (mk σ) := fun σ hσ => by
@@ -75,14 +75,14 @@ theorem frobenius_lift_implication_holds : frobeniusLiftImplication := by
   have hMkTau : mk τ = u := if_pos rfl
   let wt : ℂ → ℤ := fun b => signOfUnit (Complex.I * eval b sepPoly)
   obtain ⟨P, hPb, hPe⟩ := hPolyExists D.n N δ₀ wt k' mk hOrderBound hsep.2.2.1 inferInstance
-    (fun b hb => ⟨(le_sup_left : k ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) ≤ k') ((le_sup_right : IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) ≤ k ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀))
-        (IntermediateField.subset_adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) hb)), hTranslateDelta b hb, abs_signOfUnit_le_one _, by
+    (fun b hb => ⟨(le_sup_left : k ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀) ≤ k') ((le_sup_right : IntermediateField.adjoin ℚ (minpolyRootSet δ₀) ≤ k ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀))
+        (IntermediateField.subset_adjoin ℚ (minpolyRootSet δ₀) hb)), hTranslateDelta b hb, abs_signOfUnit_le_one _, by
       obtain ⟨z, hz, hzb⟩ := exists_eigenvector_of_root δ₀ hb
       show signOfUnit (Complex.I * eval b⁻¹ sepPoly) = -signOfUnit (Complex.I * eval b sepPoly)
       rw [inv_eq_conj_of_norm_one (hTranslateDelta b hb)]; exact (ad_eigen_weight_of_polynomial D hPoint.1.1 hPc hz hzb).2⟩)
     (fun M hM => by
       obtain ⟨hf1, E, hFiniteAux, hE⟩ := fin D (S.C D) pointIndex x hIn M hM
-      refine ⟨fun σ σ' hσ hσ' => hf1 _ _ _ (hMkRelation _ ((smul_up_eq_self k').mul_mem hσ hσ'))
+      refine ⟨fun σ σ' hσ hσ' => hf1 _ _ _ (hMkRelation _ ((fixingSubgroup k').mul_mem hσ hσ'))
           ((S.C D).mul σ' σ x x x _ _ (hMkRelation σ' hσ') (hMkRelation σ hσ)), fun σ M' hσ hd =>
           ((S.C D).wf _ x x _ (hMkRelation σ hσ)).2.2.2.1 M' M hM hd, E, hFiniteAux, fun σ hσ => ?_⟩
       rcases hMkRelationOrOne σ with hm | e

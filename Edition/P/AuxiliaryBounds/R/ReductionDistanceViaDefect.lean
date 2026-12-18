@@ -63,9 +63,9 @@ theorem is_adapted_of_reduction {k : ℕ} (E : h.ExpansionData k) (p : Place2 L)
 
 theorem sq_mul_rel_le_dist_sq {k : ℕ} (E : h.ExpansionData k) (p : Place2 L) (E' : LocalModels.Data2 (h.A.res p.1.P).M k)
     (hE : E.IsReduction p E') (q : 𝓞 L × 𝓞 L) (n : ℕ) :
-    ValuedLattice.rel ((E'.product_le_sections n).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n))
-        ((h.res p).red ((E.product_le_sections n).map (LocalModels.evalRow ((q.1 : L), (q.2 : L)) n))) ≤
-      FiniteRankModel.size2 (E'.product_le_sections n) - FiniteRankModel.size2 (E.product_le_sections n) := by
+    ValuedLattice.rel ((E'.sectionSubmodule n).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n))
+        ((h.res p).red ((E.sectionSubmodule n).map (LocalModels.evalRow ((q.1 : L), (q.2 : L)) n))) ≤
+      FiniteRankModel.size2 (E'.sectionSubmodule n) - FiniteRankModel.size2 (E.sectionSubmodule n) := by
   have hRedLam : (h.res p).red (SupportReduction.lam E.z E.R) = SupportReduction.lam E'.z E.R := by
     simp only [SupportReduction.lam, ReductionData6.red_sigmaTensor]
     congr 1
@@ -75,17 +75,17 @@ theorem sq_mul_rel_le_dist_sq {k : ℕ} (E : h.ExpansionData k) (p : Place2 L) (
   have hΓ := product_le_sections_eq_comap (algebraMap (𝓞 L) L) E.toData2 E.mappedLift (fun v => E.cast v) E.one n
   have hReduction := product_le_sections_eq_comap p.1.ι E' E.mappedLift hE.1 E.one n
   rw [hE.2.2] at hReduction
-  have hRedLe : (h.res p).red (E.product_le_sections n) ≤ E'.product_le_sections n := by
+  have hRedLe : (h.res p).red (E.sectionSubmodule n) ≤ E'.sectionSubmodule n := by
     rw [hΓ, hReduction, ← hRedLam]
     exact ReductionData6.red_inf_comap_le (h.res p) _ _
   have hEvalRowCast : toF (LocalModels.evalRow q n) = LocalModels.evalRow ((q.1 : L), (q.2 : L)) n := evalRow_map2 _ q n
   have hEvalRowMap : (LocalModels.evalRow q n).map p.1.ι = LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n := evalRow_map2 _ q n
-  have hJX : ((h.res p).red (E.product_le_sections n)).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n) ≤
-      (h.res p).red ((E.product_le_sections n).map (LocalModels.evalRow ((q.1 : L), (q.2 : L)) n)) := by
+  have hJX : ((h.res p).red (E.sectionSubmodule n)).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n) ≤
+      (h.res p).red ((E.sectionSubmodule n).map (LocalModels.evalRow ((q.1 : L), (q.2 : L)) n)) := by
     rw [← hEvalRowCast, ← hEvalRowMap]
     exact (h.res p).red_shift_bounds _ _
-  have hJY : ((h.res p).red (E.product_le_sections n)).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n) ≤
-      (E'.product_le_sections n).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n) := SubmoduleModel.Sub.map_mono2 _ hRedLe
+  have hJY : ((h.res p).red (E.sectionSubmodule n)).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n) ≤
+      (E'.sectionSubmodule n).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n) := SubmoduleModel.Sub.map_mono2 _ hRedLe
   have hlen := dim_map_sub_dim_map_le (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n) hRedLe
   rw [(h.res p).dim_red] at hlen
   have hmono := FiniteRankModel.dim_strictMono.monotone (le_inf hJY hJX)
@@ -95,7 +95,7 @@ theorem sq_mul_rel_le_dist_sq {k : ℕ} (E : h.ExpansionData k) (p : Place2 L) (
 theorem dist_sq_reduced_fiber_le_defect {k : ℕ} (E : h.ExpansionData k) (p : Place2 L) (E' : LocalModels.Data2 (h.A.res p.1.P).M k)
     (hE : E.IsReduction p E') (q : 𝓞 L × 𝓞 L) (hq : E'.IsAdapted (p.1.ι q.1, p.1.ι q.2)) :
     dist (h.restrictValue p (E.eval2 ((q.1 : L), (q.2 : L)))) (E'.eval2 (p.1.ι q.1, p.1.ι q.2)) ^ 2 ≤
-      4 * E.degree2 * ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)) := by
+      4 * E.degree2 * ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)) := by
   have hoff := is_adapted_of_reduction h E p E' hE q hq
   have hRadiusEq : E'.degree2 = E.degree2 := by
     unfold LocalModels.Data2.degree2
@@ -104,11 +104,11 @@ theorem dist_sq_reduced_fiber_le_defect {k : ℕ} (E : h.ExpansionData k) (p : P
     unfold LocalModels.Data2.stepIndex
     rw [hRadiusEq]
   have hXs : ∀ a, (h.restrictValue p (E.eval2 ((q.1 : L), (q.2 : L)))).step a =
-      (h.res p).red ((E.product_le_sections (E.stepIndex a)).map (LocalModels.evalRow ((q.1 : L), (q.2 : L)) (E.stepIndex a))) := fun a => by
+      (h.res p).red ((E.sectionSubmodule (E.stepIndex a)).map (LocalModels.evalRow ((q.1 : L), (q.2 : L)) (E.stepIndex a))) := fun a => by
     simp only [LocalExpansionData.restrictValue, ReductionData6.restrictValue, Filtration2.step_map]
     rw [E.eval_step_eq_map hoff a]
   have hStepEq : ∀ a, (E'.eval2 (p.1.ι q.1, p.1.ι q.2)).step a =
-      (E'.product_le_sections (E.stepIndex a)).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) (E.stepIndex a)) := fun a => by
+      (E'.sectionSubmodule (E.stepIndex a)).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) (E.stepIndex a)) := fun a => by
     rw [E'.eval_step_eq_map hq a, hidx a]
   have hSupported : Filtration2.SupportedIn (E.eval2 ((q.1 : L), (q.2 : L))) E.degree2 := by
     rw [← E.supportFiltration_eval_of_adapted hoff]
@@ -130,8 +130,8 @@ theorem dist_sq_reduced_fiber_le_defect {k : ℕ} (E : h.ExpansionData k) (p : P
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [hE.2.1 v]
     simp only [LocalExpansionData.restrictValue, ReductionData6.restrictValue, Filtration2.degree_map2]
-  set G : ℕ → ℝ := fun n => ValuedLattice.rel ((E'.product_le_sections n).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n))
-    ((h.res p).red ((E.product_le_sections n).map (LocalModels.evalRow ((q.1 : L), (q.2 : L)) n))) with hGEq2
+  set G : ℕ → ℝ := fun n => ValuedLattice.rel ((E'.sectionSubmodule n).map (LocalModels.evalRow (p.1.ι q.1, p.1.ι q.2) n))
+    ((h.res p).red ((E.sectionSubmodule n).map (LocalModels.evalRow ((q.1 : L), (q.2 : L)) n))) with hGEq2
   have hG : ∀ a, ValuedLattice.rel ((E'.eval2 (p.1.ι q.1, p.1.ι q.2)).step a)
       ((h.restrictValue p (E.eval2 ((q.1 : L), (q.2 : L)))).step a) = G (E.stepIndex a) := fun a => by
     rw [hXs, hStepEq]
@@ -157,14 +157,14 @@ theorem dist_sq_reduced_fiber_le_defect {k : ℕ} (E : h.ExpansionData k) (p : P
     unfold LocalModels.Data2.stepIndex
     simp [Int.ceil_intCast]
   have hsum : ∑ i ∈ Finset.Ioc (-(E.degree2 : ℤ)) E.degree2, G (E.stepIndex ((i : ℝ) * 1)) ≤
-      ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)) := by
+      ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)) := by
     calc ∑ i ∈ Finset.Ioc (-(E.degree2 : ℤ)) E.degree2, G (E.stepIndex ((i : ℝ) * 1))
-        ≤ ∑ i ∈ Finset.Ioc (-(E.degree2 : ℤ)) E.degree2, (FiniteRankModel.size2 (E'.product_le_sections ((E.degree2 : ℤ) - i + 1).toNat) -
-            FiniteRankModel.size2 (E.product_le_sections ((E.degree2 : ℤ) - i + 1).toNat)) := by
+        ≤ ∑ i ∈ Finset.Ioc (-(E.degree2 : ℤ)) E.degree2, (FiniteRankModel.size2 (E'.sectionSubmodule ((E.degree2 : ℤ) - i + 1).toNat) -
+            FiniteRankModel.size2 (E.sectionSubmodule ((E.degree2 : ℤ) - i + 1).toNat)) := by
           refine Finset.sum_le_sum fun i _ => ?_
           rw [hEvalInt]
           exact sq_mul_rel_le_dist_sq h E p E' hE q _
-      _ = ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)) := by
+      _ = ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)) := by
           refine Finset.sum_nbij' (fun i => ((E.degree2 : ℤ) - i + 1).toNat) (fun e => (E.degree2 : ℤ) + 1 - e)
             ?_ ?_ ?_ ?_ ?_
           · intro i hi
@@ -188,9 +188,9 @@ theorem dist_sq_reduced_fiber_le_defect {k : ℕ} (E : h.ExpansionData k) (p : P
           (h.restrictValue p (E.eval2 ((q.1 : L), (q.2 : L)))) := (Filtration2.dist_sq_and_norm_sq_sub_le hWY hReducedSupported).1
     _ = 2 * E.degree2 * (2 * (1 * ∑ i ∈ Finset.Ioc (-(E.degree2 : ℤ)) E.degree2, G (E.stepIndex ((i : ℝ) * 1)))) := by
       rw [Filtration2.integral_abs_sub_of_degree_eq hFirstMomentEq, hint]
-    _ ≤ 2 * E.degree2 * (2 * (1 * ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)))) := by
+    _ ≤ 2 * E.degree2 * (2 * (1 * ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)))) := by
       gcongr
-    _ = 4 * E.degree2 * ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)) := by ring
+    _ = 4 * E.degree2 * ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)) := by ring
 
 end ReductionDistance
 

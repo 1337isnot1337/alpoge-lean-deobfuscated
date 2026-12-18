@@ -26,21 +26,21 @@ private lemma smul_exterior_one {k K : Type} [Field k] [Field K] [Algebra k K] (
   rw [map_smul, exteriorPower.oneEquiv_ιMulti, exteriorPower.oneEquiv_ιMulti]
 
 private lemma boundary_zero_smul_first_form {k K : Type} [Field k] [Field K] [Algebra k K] (t : K)
-    (ht : t ≠ 0) (hSubNe7 : t - 1 ≠ 0) :
+    (ht : t ≠ 0) (hSubOneNe : t - 1 ≠ 0) :
     (t * (t - 1)) • exteriorPower.ιMulti K 1
         (fun _ : Fin 1 => (t * (t - 1))⁻¹ • KaehlerDifferential.D k K t) =
       (1 : K) • exteriorPower.ιMulti K 1 (fun _ : Fin 1 => KaehlerDifferential.D k K t) := by
-  rw [smul_exterior_one, smul_exterior_one, smul_smul, mul_inv_cancel₀ (mul_ne_zero ht hSubNe7)]
+  rw [smul_exterior_one, smul_exterior_one, smul_smul, mul_inv_cancel₀ (mul_ne_zero ht hSubOneNe)]
 
 private lemma boundary_zero_smul_second_form {k K : Type} [Field k] [Field K] [Algebra k K] (t : K)
-    (hSubNe7 : t - 1 ≠ 0) :
+    (hSubOneNe : t - 1 ≠ 0) :
     (t * (t - 1)) • exteriorPower.ιMulti K 1
         (fun _ : Fin 1 => (t - 1)⁻¹ • KaehlerDifferential.D k K t) =
       t • exteriorPower.ιMulti K 1 (fun _ : Fin 1 => KaehlerDifferential.D k K t) := by
-  rw [smul_exterior_one, smul_exterior_one, smul_smul, mul_assoc, mul_inv_cancel₀ hSubNe7, mul_one]
+  rw [smul_exterior_one, smul_exterior_one, smul_smul, mul_assoc, mul_inv_cancel₀ hSubOneNe, mul_one]
 
 private lemma boundary_one_smul_first_form {k K : Type} [Field k] [Field K] [Algebra k K] (t : K)
-    (ht : t ≠ 0) (hSubNe7 : t - 1 ≠ 0) :
+    (ht : t ≠ 0) (hSubOneNe : t - 1 ≠ 0) :
     (t⁻¹ * (1 - t⁻¹)) • exteriorPower.ιMulti K 1
         (fun _ : Fin 1 => (t * (t - 1))⁻¹ • KaehlerDifferential.D k K t) =
       (-t⁻¹) • exteriorPower.ιMulti K 1
@@ -52,7 +52,7 @@ private lemma boundary_one_smul_first_form {k K : Type} [Field k] [Field K] [Alg
   field_simp
 
 private lemma boundary_one_smul_second_form {k K : Type} [Field k] [Field K] [Algebra k K] (t : K)
-    (ht : t ≠ 0) (hSubNe7 : t - 1 ≠ 0) :
+    (ht : t ≠ 0) (hSubOneNe : t - 1 ≠ 0) :
     (t⁻¹ * (1 - t⁻¹)) • exteriorPower.ιMulti K 1
         (fun _ : Fin 1 => (t - 1)⁻¹ • KaehlerDifferential.D k K t) =
       (-1 : K) • exteriorPower.ιMulti K 1
@@ -96,7 +96,7 @@ private lemma chart_value_one_eq_inv_mul_one_sub_inv :
 theorem line_log_forms_of_boundary_equations : LineLogFormsOfBoundaryEquations := by
   intro heq i x
   have ht : lineParameter ≠ 0 := affine_coord_ne_zero
-  have hSubNe7 : lineParameter - 1 ≠ 0 := lineParameter_sub_one_ne_zero
+  have hSubOneNe : lineParameter - 1 ≠ 0 := lineParameter_sub_one_ne_zero
   rcases projective_line_charts_cover x with hx | hx
   · obtain ⟨h, hI, hg⟩ := heq 0
     obtain ⟨s, hs⟩ : IsRegularAt2 (X := projectiveLine) x affineCoordinate :=
@@ -111,10 +111,10 @@ theorem line_log_forms_of_boundary_equations : LineLogFormsOfBoundaryEquations :
     fin_cases i
     · refine ⟨1, fun _ => 1, fun _ _ => s, ?_⟩
       simp only [Finset.univ_unique, Finset.sum_singleton, map_one, hs']
-      exact boundary_zero_smul_first_form (k := ℚ) lineParameter ht hSubNe7
+      exact boundary_zero_smul_first_form (k := ℚ) lineParameter ht hSubOneNe
     · refine ⟨1, fun _ => s, fun _ _ => s, ?_⟩
       simp only [Finset.univ_unique, Finset.sum_singleton, hs']
-      exact boundary_zero_smul_second_form (k := ℚ) lineParameter hSubNe7
+      exact boundary_zero_smul_second_form (k := ℚ) lineParameter hSubOneNe
   · obtain ⟨h, hI, hg⟩ := heq 1
     obtain ⟨s, hs⟩ : IsRegularAt2 (X := projectiveLine) x affineCoordinate⁻¹ :=
       (affine_coord_regular_iff x).2.1 hx
@@ -132,9 +132,9 @@ theorem line_log_forms_of_boundary_equations : LineLogFormsOfBoundaryEquations :
     fin_cases i
     · refine ⟨1, fun _ => -s, fun _ _ => s, ?_⟩
       simp only [Finset.univ_unique, Finset.sum_singleton, hns, hs']
-      exact boundary_one_smul_first_form (k := ℚ) lineParameter ht hSubNe7
+      exact boundary_one_smul_first_form (k := ℚ) lineParameter ht hSubOneNe
     · refine ⟨1, fun _ => -1, fun _ _ => s, ?_⟩
       simp only [Finset.univ_unique, Finset.sum_singleton, map_neg, map_one, hs']
-      exact boundary_one_smul_second_form (k := ℚ) lineParameter ht hSubNe7
+      exact boundary_one_smul_second_form (k := ℚ) lineParameter ht hSubOneNe
 
 end ArithmeticCore.V.SchemeSetting2

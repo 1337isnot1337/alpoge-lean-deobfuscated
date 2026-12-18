@@ -23,18 +23,18 @@ theorem ThetaCertificate.IsCertificateCorrespondence.symm {S} (h : c.IsCertifica
     exact ⟨p'.swap, hp', v, u⟩
 
 private theorem certificate_point_eq_scaled_shift (l : CertificatePoint g k) :
-    certificatePoint l = ((16 * certificateDenominator g k : ℕ) : ℝ)⁻¹ • localShiftPoint (hBetaLe5.up l) := by
-  rw [certificatePoint, torsion_of_smooth_case, smul_smul, Nat.cast_mul, mul_inv, Nat.cast_ofNat]
+    certificatePoint l = ((16 * certificateDenominator g k : ℕ) : ℝ)⁻¹ • localShiftPoint (PiIExponential.up l) := by
+  rw [certificatePoint, scaledShiftPoint, smul_smul, Nat.cast_mul, mul_inv, Nat.cast_ofNat]
 
-private theorem certificatePoint_eq_zero {l : CertificatePoint g k} (h : hBetaLe5.up l = 0) : certificatePoint l = 0 := by
-  rw [certificate_point_eq_scaled_shift, h, hBetaLe5.latticePoint_zero, smul_zero]
+private theorem certificatePoint_eq_zero {l : CertificatePoint g k} (h : PiIExponential.up l = 0) : certificatePoint l = 0 := by
+  rw [certificate_point_eq_scaled_shift, h, PiIExponential.latticePoint_zero, smul_zero]
 
 private theorem map_certificatePoint_double (k₀ : k ≠ 0) (hq : q ∣ k) {l l' : CertificatePoint g k}
-    (h : ∃ t, hBetaLe5.up l' = 2 • (hBetaLe5.up l + (8 * k * certificateDenominator g k) • t)) :
+    (h : ∃ t, PiIExponential.up l' = 2 • (PiIExponential.up l + (8 * k * certificateDenominator g k) • t)) :
     Y.cover.map (certificatePoint l') = 2 • Y.cover.map (certificatePoint l) := by
   obtain ⟨t, h⟩ := h
-  rw [cover_certificate_point_of_congr k₀ hq (x := 2 • hBetaLe5.up l) (t := t) (by rw [h, smul_add, smul_smul]; congr 2; ring), ← map_nsmul,
-    certificate_point_eq_scaled_shift, smul_comm 2, show localShiftPoint (2 • hBetaLe5.up l) = 2 • localShiftPoint (hBetaLe5.up l) from map_nsmul (latticeHom g) 2 _]
+  rw [cover_certificate_point_of_congr k₀ hq (x := 2 • PiIExponential.up l) (t := t) (by rw [h, smul_add, smul_smul]; congr 2; ring), ← map_nsmul,
+    certificate_point_eq_scaled_shift, smul_comm 2, show localShiftPoint (2 • PiIExponential.up l) = 2 • localShiftPoint (PiIExponential.up l) from map_nsmul (latticeHom g) 2 _]
 
 private theorem action_map_certificatePoint (t : Y.RealizesCertificateValues e c) {σ : AbelianVarietyGalois.Invariant2 (e '' K)} {s : RingAut AlgNumbers}
     (hs : ∀ x, σ.1 (e x) = e (s x)) {l l' : CertificatePoint g k} (h : c.AffineCompatible s l l') :
@@ -43,7 +43,7 @@ private theorem action_map_certificatePoint (t : Y.RealizesCertificateValues e c
     simp only [t.coord10, hs, ← map_mul, h i j])
 
 private theorem isDense_of_divisible_points {R : ℕ} (k₀ : k ≠ 0) (dvd : q * q * R.factorial ∣ k) {S : Set C}
-    (h : ∀ l : CertificatePoint g k, (∃ t, hBetaLe5.up l = q • t) → Y.cover.map (certificatePoint l) ∈ S) : Y.IsDense R S := by
+    (h : ∀ l : CertificatePoint g k, (∃ t, PiIExponential.up l = q • t) → Y.cover.map (certificatePoint l) ∈ S) : Y.IsDense R S := by
   intro r hr Q hQ zero a
   have hq : q ∣ k := (dvd_mul_of_dvd_left (dvd_mul_right q q) _).trans dvd
   have M₀ : certificateDenominator g k ≠ 0 := by
@@ -60,10 +60,10 @@ private theorem isDense_of_divisible_points {R : ℕ} (k₀ : k ≠ 0) (dvd : q 
   obtain ⟨l, hl⟩ := (IsWeightedAutomorphic.eval (w := 1) (x := fun x i => Y.ψ i x)
     (fun i => (Y.coverSpec.isTheta i).isSection2) hQ).exists_torsion_ne_zero Y.cover.siegelProof (Even.mul_right (by decide) q)
     (right_ne_zero_of_mul (hM ▸ M₀)) (dvd_mul_right _ _) hr F₀
-  obtain ⟨b, hb⟩ := hBetaLe5.reduce2 (m := 16 * k * certificateDenominator g k) (q • l)
+  obtain ⟨b, hb⟩ := PiIExponential.reduce2 (m := 16 * k * certificateDenominator g k) (q • l)
   obtain ⟨l', hl'⟩ := hb 0
-  have hb : hBetaLe5.up b = q • l + (16 * k * certificateDenominator g k) • (-l') := by
-    rw [zero_add b, show hBetaLe5.up (0 : CertificatePoint g k) = 0 by ext <;> simp [hBetaLe5.up], zero_add, natCast_zsmul] at hl'
+  have hb : PiIExponential.up b = q • l + (16 * k * certificateDenominator g k) • (-l') := by
+    rw [zero_add b, show PiIExponential.up (0 : CertificatePoint g k) = 0 by ext <;> simp [PiIExponential.up], zero_add, natCast_zsmul] at hl'
     rw [hl', smul_neg, add_neg_cancel_right]
   have := zero _ (cover_certificate_point_of_congr (Y := Y) k₀ hq hb ▸ h b (hq.elim fun v hvSpec => ⟨l + (16 * v * certificateDenominator g k) • (-l'), by
     rw [hb, smul_add, smul_smul]
@@ -75,7 +75,7 @@ private theorem isDense_of_divisible_points {R : ℕ} (k₀ : k ≠ 0) (dvd : q 
   congr 2
   funext i
   rw [coord10, show localShiftPoint (q • l) = q • localShiftPoint l from map_nsmul (latticeHom g) q l, ← Nat.cast_smul_eq_nsmul ℝ,
-    ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul, torsion_of_smooth_case, hM]
+    ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul, scaledShiftPoint, hM]
   congr 2
   push_cast
   field_simp

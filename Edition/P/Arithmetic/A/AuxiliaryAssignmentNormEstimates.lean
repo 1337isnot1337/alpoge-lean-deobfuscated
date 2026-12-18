@@ -153,7 +153,7 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
       integerLogHeight (R.μ * R.aScale ^ r * R.hInPolar * R.nb * R.hNormHeight2) + logHouse ((R.c - R.a) * R.ξ ^ r) := by
     have := Lmul ((R.μ * R.aScale ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) ((R.c - R.a) * R.ξ ^ r)
     rw [Lint] at this; rw [hAssignProdB]; exact this
-  have n746359 : (finrank ℚ F : ℝ) * logHouse (R.a * R.ζ ^ r) ≤ logNorm2 R.a + finrank ℚ F * (r * onePlusLogAbsDiscriminant F) := by
+  have hLogHouseLe : (finrank ℚ F : ℝ) * logHouse (R.a * R.ζ ^ r) ≤ logNorm2 R.a + finrank ℚ F * (r * onePlusLogAbsDiscriminant F) := by
     have := mul_le_mul_of_nonneg_left hB.aBalance.2.1 hD.le
     have e : (finrank ℚ F : ℝ) * (logNorm2 R.a / finrank ℚ F) = logNorm2 R.a := by field_simp
     rw [mul_add, e] at this; exact this

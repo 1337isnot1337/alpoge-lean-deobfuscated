@@ -41,4 +41,4 @@ end AbelianSetting2
 theorem ArithmeticCore.Effective.LogCotangent2.log_cotangent_bound_eleven_jumps :
     ArithmeticResults.LogCotangent2.BoundaryFreeDivisionCosetCover (ArithmeticCore.V.Vojta.jump2^[11]
         ArithmeticCore.EffectiveDiophantineBounds2.importedVojtaConst) :=
-  ArithmeticResults.LogCotangent2.generic_witness_growth_transfer _ _ (jump_iterate_step_bounded 10 11) log_cotangent_bound_ten_jumps
+  ArithmeticResults.LogCotangent2.division_coset_cover_of_height_bound _ _ (jump_iterate_step_bounded 10 11) log_cotangent_bound_ten_jumps

@@ -95,8 +95,8 @@ theorem reduction_steps_hold : ReductionSteps2 where
   contra := no_bounds_on_invariant_subfield
   base_companion_proof := control_of_reduction_chain
   chartBound2 := weight_bound_of_inputs
-  importedSetup := bounds_of_smooth_form_witness
-  importedBound := algebraicity_from_local_expansions
+  chartEnergyBound := bounds_of_smooth_form_witness
+  localAlgebraicity := algebraicity_from_local_expansions
   assemble6 := integral_frame_bound_of_inputs
   toFrame := frame_existence_of_integral_bound
 

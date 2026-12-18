@@ -85,7 +85,7 @@ def primeSelectionGrowthBound (a N d : ℕ) : ℕ :=
 def primeSelectionAuxiliaryBound (a N d : ℕ) : ℕ := combinedScale (10 * d) 1 2
     (WeightedHomogenization.sizeBound (instanceSize a N d))
 
-theorem number_field_prime_selection_bound (a N d : ℕ) (hd : 1 ≤ d) : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1
+theorem number_field_prime_selection_bound (a N d : ℕ) (hd : 1 ≤ d) : NumberFieldPrimeSelectionVanishing d (Fin 5) (Fin 2) 2 1
     (Curves2.curveSelectionDegreeBound a N d)
     (max (max (primeSelectionGrowthBound a N d) (primeSelectionAuxiliaryBound a N d))
         ((10 ^ 4 * instanceSize a N d ^ 8 * (primeSelectionAuxiliaryBound a N d + 1)) ^ 2))
@@ -94,7 +94,7 @@ theorem number_field_prime_selection_bound (a N d : ℕ) (hd : 1 ≤ d) : Number
   have hBoundAux := five_mul_degree_le_selection_size a N d
   have hCurvesLe : Curves2.curveSelectionDegreeBound a N d ≤ instanceSize a N d :=
       le_trans (Nat.le_self_pow (by norm_num) _)
-      (IntegralCoordinateTransfer.code_size_satisfies_reduction.1 _)
+      (IntegralCoordinateTransfer.transferBound_satisfies_vanishing_reduction.1 _)
   have hLeSelfPow : instanceSize a N d ≤ instanceSize a N d ^ 8 := Nat.le_self_pow (by norm_num) _
   have hThousandLe : 1000 * instanceSize a N d ≤ WeightedHomogenization.sizeBound (instanceSize a N d) := by
     unfold WeightedHomogenization.sizeBound; omega
@@ -107,17 +107,17 @@ theorem number_field_prime_selection_bound (a N d : ℕ) (hd : 1 ≤ d) : Number
     (WeightedHomogenization.sizeBound (instanceSize a N d)) (by omega) (by omega)
         (by rw [Fintype.card_unit]; omega) (by omega) (by omega)
     (by norm_num) (by omega) (by omega)
-  have hC := WeightedHomogenization.prime_selection_of_field (Fin 5 × Fin d) (Fin 2 × Fin d) Unit 2 1
+  have hC := WeightedHomogenization.prime_selection_of_coordinate_vanishing (Fin 5 × Fin d) (Fin 2 × Fin d) Unit 2 1
       (instanceSize a N d) _ _
     (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; omega)
     (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; omega)
     (by rw [Fintype.card_unit]; omega) (by norm_num) (by omega) (by omega) hQ
-  exact IntegralCoordinateTransfer.code_size_satisfies_reduction.2 d (Fin 5) (Fin 2) 2 1
+  exact IntegralCoordinateTransfer.transferBound_satisfies_vanishing_reduction.2 d (Fin 5) (Fin 2) 2 1
       (Curves2.curveSelectionDegreeBound a N d) _ _ (by rw [Fintype.card_fin]; omega)
     (by rw [Fintype.card_fin]; omega) (by omega) (by norm_num) (by omega) (by omega) hC
 
 theorem bound_of_number_field_prime_selection {a N d J₀ Q : ℕ} (hO :
-    NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (Curves2.curveSelectionDegreeBound a N d) J₀ Q) :
+    NumberFieldPrimeSelectionVanishing d (Fin 5) (Fin 2) 2 1 (Curves2.curveSelectionDegreeBound a N d) J₀ Q) :
     WeightedParameterHeightBound a N d (curveHeightMultiplier a N d * (Q + 1) : ℕ) J₀ := by
   intro F _ _ hd G α β lam hD s t hst
   have hX := zero_le_one.trans (one_le_curve_data_height G α β lam)

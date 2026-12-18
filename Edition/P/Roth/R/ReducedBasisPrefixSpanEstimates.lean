@@ -1,6 +1,5 @@
 /- Reading edition
-Develops integral and complex prefix spans, proves closure and embedding properties, and
-constructs bounded corrections that annihilate earlier permuted matrix coordinates.
+Develops prefix spans and correction estimates. integralInitialSpan uses integral coefficients supported before the cutoff, with arbitrary vectors. initialSpan is the complex span of the first basis vectors. The file also proves closure of locallyAdmissibleVectors, finite-place bounds for integral elements, weighted matrix norm and embedding facts, and a correction in the initial span. The bound in exists_initial_span_correction_with_bound is on the transformed corrected vector, not on the correction itself. Warning: the local_shift_point theorem names state membership closure for locallyAdmissibleVectors. No shift or point occurs. IsReducingPermutation permits exponential growth of later coordinates. The ScalarHeightBounds namespace name does not describe this file.
 -/
 
 module
@@ -23,15 +22,15 @@ theorem zero_mem_integral_initial_span (x : Fin n → Fin n → K) (k : ℕ) : (
 
 theorem add_mem_integral_initial_span {x : Fin n → Fin n → K} {k : ℕ} {y z : Fin n → K}
     (hy : y ∈ integralInitialSpan x k) (hz : z ∈ integralInitialSpan x k) : y + z ∈ integralInitialSpan x k := by
-  obtain ⟨t, ht, htBound9, rfl⟩ := hy
+  obtain ⟨t, ht, htSupport, rfl⟩ := hy
   obtain ⟨u, hu, hu0, rfl⟩ := hz
-  refine ⟨t + u, fun i => (ht i).add (hu i), fun i hi => by simp [htBound9 i hi, hu0 i hi], ?_⟩
+  refine ⟨t + u, fun i => (ht i).add (hu i), fun i hi => by simp [htSupport i hi, hu0 i hi], ?_⟩
   simp [add_smul, Finset.sum_add_distrib]
 
 theorem integral_smul_mem_integral_initial_span {x : Fin n → Fin n → K} {k : ℕ} {c : K} (hc : IsIntegral ℤ c)
     {z : Fin n → K} (hz : z ∈ integralInitialSpan x k) : c • z ∈ integralInitialSpan x k := by
-  obtain ⟨t, ht, htBound9, rfl⟩ := hz
-  refine ⟨c • t, fun i => hc.mul (ht i), fun i hi => by simp [htBound9 i hi], ?_⟩
+  obtain ⟨t, ht, htSupport, rfl⟩ := hz
+  refine ⟨c • t, fun i => hc.mul (ht i), fun i hi => by simp [htSupport i hi], ?_⟩
   simp [Finset.smul_sum, smul_smul]
 
 theorem sum_mem_integral_initial_span {x : Fin n → Fin n → K} {k : ℕ} {ι : Type} (s : Finset ι)
@@ -40,8 +39,8 @@ theorem sum_mem_integral_initial_span {x : Fin n → Fin n → K} {k : ℕ} {ι 
 
 theorem integral_initial_span_mono {x : Fin n → Fin n → K} {k k' : ℕ} (h : k ≤ k') :
     integralInitialSpan x k ⊆ integralInitialSpan x k' := by
-  rintro z ⟨t, ht, htBound9, rfl⟩
-  exact ⟨t, ht, fun i hi => htBound9 i (h.trans hi), rfl⟩
+  rintro z ⟨t, ht, htSupport, rfl⟩
+  exact ⟨t, ht, fun i hi => htSupport i (h.trans hi), rfl⟩
 
 theorem mem_integral_initial_span_succ (x : Fin n → Fin n → K) (l : Fin n) : x l ∈ integralInitialSpan x (l.val + 1) := by
   refine ⟨Pi.single l 1, fun i => ?_, fun i hi => ?_, ?_⟩
@@ -55,7 +54,7 @@ theorem mem_integral_initial_span_succ (x : Fin n → Fin n → K) (l : Fin n) :
 theorem finite_place_nonneg (v : FinitePlace K) (c : K) : 0 ≤ v c := by
   rw [← FinitePlace.mk_maximalIdeal v, FinitePlace.mk_apply]; exact norm_nonneg _
 
-theorem finite_place_le_one_of_is_integral10 (v : FinitePlace K) {c : K} (hc : IsIntegral ℤ c) :
+theorem finite_place_le_one_of_is_integral (v : FinitePlace K) {c : K} (hc : IsIntegral ℤ c) :
     v c ≤ 1 := by
   obtain ⟨r, rfl⟩ : ∃ r : 𝓞 K, (r : K) = c := ⟨⟨c, hc⟩, rfl⟩
   rw [← FinitePlace.mk_maximalIdeal v, FinitePlace.mk_apply]
@@ -77,7 +76,7 @@ theorem integral_smul_mem_local_shift_point {A : LocalFormMatrices K n} {a : Fin
   refine ⟨fun j => hc.mul (hz.1 j), fun v hWitness i => ?_⟩
   rw [mulVec_smul, Pi.smul_apply, smul_eq_mul, map_mul]
   calc v c * v ((A.fin v *ᵥ z) i) ≤ 1 * v ((A.fin v *ᵥ z) i) :=
-        mul_le_mul_of_nonneg_right (finite_place_le_one_of_is_integral10 v hc) (finite_place_nonneg v _)
+        mul_le_mul_of_nonneg_right (finite_place_le_one_of_is_integral v hc) (finite_place_nonneg v _)
     _ ≤ _ := by rw [one_mul]; exact hz.2 v hWitness i
 
 theorem sum_mem_local_shift_point {A : LocalFormMatrices K n} {a : FinitePlace K → Fin n → ℕ} {ι : Type} (s : Finset ι)
@@ -87,7 +86,7 @@ theorem sum_mem_local_shift_point {A : LocalFormMatrices K n} {a : FinitePlace K
 def initialSpan (X : Fin n → Fin n → ℂ) (k : ℕ) : Submodule ℂ (Fin n → ℂ) :=
   Submodule.span ℂ (X '' {i | i.val < k})
 
-theorem initial_span_mono2 (X : Fin n → Fin n → ℂ) {k k' : ℕ} (h : k ≤ k') :
+theorem initial_span_mono (X : Fin n → Fin n → ℂ) {k k' : ℕ} (h : k ≤ k') :
     initialSpan X k ≤ initialSpan X k' :=
   Submodule.span_mono (Set.image_mono fun i (hi : i.val < k) => lt_of_lt_of_le hi h)
 
@@ -119,14 +118,14 @@ theorem initial_span_le_of_sub_mem_initial_span (X Y : Fin n → Fin n → ℂ)
         refine Submodule.span_le.mpr ?_
         rintro _ ⟨i, hi, rfl⟩
         have hi' : i.val < l.val := hi
-        exact initial_span_mono2 Y (by omega) (ih i.val (by omega) i rfl)
+        exact initial_span_mono Y (by omega) (ih i.val (by omega) i rfl)
       have hXY : X l = Y l - (Y l - X l) := by abel
       rw [hXY]
       exact Submodule.sub_mem _ (mem_initial_span_succ Y l) (hsub (h l))
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨i, hi, rfl⟩
   have hi' : i.val < k := hi
-  exact initial_span_mono2 Y (by omega) (key _ i rfl)
+  exact initial_span_mono Y (by omega) (key _ i rfl)
 
 def weightedArchimedeanMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (w : InfinitePlace K) :
     Matrix (Fin n) (Fin n) ℂ :=
@@ -212,8 +211,8 @@ theorem exists_initial_span_correction_with_bound {M : Matrix (Fin n) (Fin n) �
     set u := ∑ l, c l • X (e l)
     have h0 : ∀ i : Fin n, i.val < J.val → (M *ᵥ u) (π i) = 0 := by
       intro i hi
-      have hIndexEq11 : e ⟨i.val, hi⟩ = i := Fin.ext rfl
-      rw [← hIndexEq11, ← hQ, hc, Pi.zero_apply]
+      have hIndexEq : e ⟨i.val, hi⟩ = i := Fin.ext rfl
+      rw [← hIndexEq, ← hQ, hc, Pi.zero_apply]
     have h1 : ∀ i : Fin n, (M *ᵥ u) (π i) = 0 := by
       intro i
       by_cases hi : i.val < J.val
@@ -237,9 +236,9 @@ theorem exists_initial_span_correction_with_bound {M : Matrix (Fin n) (Fin n) �
   set u := ∑ l, c l • X (e l)
   have hEntryZero : ∀ i : Fin n, i.val < J.val → (M *ᵥ (X J + u)) (π i) = 0 := by
     intro i hi
-    have hIndexEq11 : e ⟨i.val, hi⟩ = i := Fin.ext rfl
+    have hIndexEq : e ⟨i.val, hi⟩ = i := Fin.ext rfl
     have h := congr_fun hc ⟨i.val, hi⟩
-    rw [hQ, hIndexEq11] at h
+    rw [hQ, hIndexEq] at h
     rw [mulVec_add, Pi.add_apply, h, add_neg_cancel]
   refine ⟨u, hmem c, hEntryZero, fun i => ?_⟩
   have hC : 0 ≤ (1 + 2 ^ n * n : ℝ) * μ := by positivity

@@ -112,7 +112,7 @@ theorem frobenius_fixed_conjugate_data (E : StructuralHypotheses e) (powAct : �
   obtain ⟨l, l1, hLSpec8⟩ := E.exists_decomposition2 m''
   have hSpanMem7 := (E.K ⊤).hRelation3 _ _ E.wittProperty.2 (Ideal.mem_span_singleton_self _)
   have s1 := hSpanMem7.mul_index_eq_index_mul_shift (p := p) (inv10 f1 (bounded_det2 a1))
-  have s2 : netParams e (mul_mem_zeroBlock_of_symm p e.H e.μ q'⁻¹) * e.H.scale2 e.μ e.ϖ = e.H.scale2 e.μ e.ϖ * netParams e q'⁻¹ := smul_left_cancel_of_isRegular isRegular_prime_in_field (by
+  have s2 : netParams e (scaleByWeightDiffPower p e.H e.μ q'⁻¹) * e.H.scale2 e.μ e.ϖ = e.H.scale2 e.μ e.ϖ * netParams e q'⁻¹ := smul_left_cancel_of_isRegular isRegular_prime_in_field (by
     have := congrArg (netParams e) s1
     rw [map_mul, map_mul, show netParams e (hCofWeight p e.H e.μ e.W) = _ from pScaling_map _] at this
     obtain ⟨d1, d2⟩ := tensorPow_mul_eq_p_smul_one (coe_add_le_add2 e.toTaggedSlotIndex) e.hϖ

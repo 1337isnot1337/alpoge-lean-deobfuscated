@@ -26,11 +26,11 @@ theorem matrix_auxiliary_of_mass_gap : MatrixAuxiliaryOfMassGap := by
       (WittVector p k)) cc a) = 0 := fun cc => hu (none, cc)
   have hsome : ∀ b cc, (u.sum fun a t => t * constraintMatrix p n m l c T (B' b) cc a) = 0 :=
     fun b cc => hu (some b, cc)
-  refine ⟨doubleCoverPoly u, doubleCoverPoly_ne_zero hu0, doubleCoverPoly_supported u, ?_, fun b i => upper_bound_of_constraints (hsome b) i,
-    fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (weighted_order_of_constraints_eq_zero (hsome b) i),
+  refine ⟨polyOfCoeffs u, polyOfCoeffs_ne_zero hu0, polyOfCoeffs_supported u, ?_, fun b i => upper_bound_of_constraints (hsome b) i,
+    fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (weighted_order_of_constraints (hsome b) i),
     fun b e i0 => pole_bound_of_constraints (hsome b) e i0⟩
   intro d hd
-  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (doubleCoverPoly_supported u) hd
+  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (polyOfCoeffs_supported u) hd
   have affine_height_linear_forms_le_add_const : ∀ i, a.wt (copyWeight p i) ≤ (l + c) * T := fun i => by
     have := upper_bound_of_constraints hnone i (copyIndex a) (by rwa [arithmeticAction_one_apply, ev_witt_variables])
     rwa [weight_copyIndex] at this
@@ -55,7 +55,7 @@ theorem size_bounded_of_matrix_auxiliary : SizeBoundedOfMatrixAuxiliary := by
     push_cast
     nlinarith
   · intro v e he hMem
-    refine mem_vanishingConditions_iff.2 fun I a ha => ?_
+    refine mem_local_jet_space_iff.2 fun I a ha => ?_
     have h := SectorVanishing.vanishing_order_le_exponent hP v (Nat.not_dvd_of_pos_of_lt he (hMem.trans_lt hr)) I ha
     rw [tsub_le_iff_right, tsub_le_iff_right] at h
     have h' := (Nat.cast_le (α := ℝ)).2 h

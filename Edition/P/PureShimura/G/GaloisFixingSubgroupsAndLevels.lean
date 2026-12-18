@@ -53,7 +53,7 @@ theorem stabilizer_fixed_of_congruence_lift (f1 : ThetaMatrixArithmetic.pairedRo
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {k : ComplexSubfield}
 theorem linear_combination_not_torsion (c2 : F.hTwoLeC) (h : y ∈ D.X) {β : IntGL D.n} (b : β ∈ D.level2 3) (e : act2 β y = y) : β = 1 := by
-  have w : D.scheme_bound_of_auxiliary_inputs ⊥ y = {y} := Set.eq_singleton_iff_unique_mem.2 ⟨PrimeFiltrationFamily.mem_own_lie_domain h, fun x u => sub_eq_zero.1
+  have w : D.subspaceSlice ⊥ y = {y} := Set.eq_singleton_iff_unique_mem.2 ⟨PrimeFiltrationFamily.mem_own_lie_domain h, fun x u => sub_eq_zero.1
     ((realSpan_le_iff (W := ⊥)).2 (fun a v => (Submodule.mem_bot ℚ).1 v ▸ funext fun _ => Rat.cast_zero) u.2)⟩
   have := (c2 D ⊥ y β b ⟨PrimeFiltrationFamily.bot_compatible h, fun _ _ _ => bot_le⟩ (by rw [w, Set.image_singleton, e])).2
   exact Units.ext (ext_iff_mulVec.2 fun a => intCastVec_injective ((int_cast_mulVec_rat _ a).trans ((this _ (mem_centralizer_iff2.2 fun x u => by
@@ -71,7 +71,7 @@ theorem exists_finite_valuation_conditions (lv : F.CanonicalHeights2) (c2 : F.hT
   haveI := h.2.1
   haveI := IntermediateField.adjoin.finiteDimensional z.isIntegral
   have a1 : ∀ σ : ℂ ≃+* ℂ, σ (C.ζ M) = C.ζ M → ∀ u, C.GaloisCompatibleData σ y y u → ∃ β ∈ D.level2 3, act2 β y ∈ D.X ∧ sameValueAt M (β.1 * u M) 1 ∧
-      Siegel2.Orthogonal2 (fun i => σ (C.θ M y i)) (C.θ M (act2 β y)) := fun σ e u m => by
+      Siegel2.NonzeroScalarProportional (fun i => σ (C.θ M y i)) (C.θ M (act2 β y)) := fun σ e u m => by
     obtain ⟨y', u', m', c⟩ := (C.ex M σ p d e).1 y h.1
     obtain ⟨β, b1, rfl, first_index_card_le_two_pow_T⟩ := sigma_equivariant m0 m m'
     exact ⟨β, b1, (C.wf _ _ _ _ m').2.1, sameValueAt_trans (sameValueAt_symm (first_index_card_le_two_pow_T M p)) c, ((C.ex M σ p d e).2 _ _ _ m' c).2.2⟩
@@ -139,7 +139,7 @@ theorem exists_field_extension_good (f1 : ThetaMatrixArithmetic.pairedRowProduct
   have := congrArg φ hMulEq
   rw [map_mul, hBMem, mul_one] at this
   exact Set.mem_of_eq_of_mem ((congr_iff_reduce_eq2.1 (sameValueAt_of_pair c2 m0 (m ⟨σ, _⟩) w _ hStep16)).trans this.symm) (hComp10 a u1)
-variable {S} {U 𝔱 : ShiftedBaseIndex D.n} {t x δ} {E E' : ℕ}
+variable {S} {U 𝔱 : RationalSubspace D.n} {t x δ} {E E' : ℕ}
 theorem _root_.PureShimura2.GeometricPointStabilizers.DiagonalTorsion.le (h : DiagonalTorsion D y U t E x 𝔱 δ) (l : E ≤ E') : DiagonalTorsion D y U t E' x 𝔱 δ :=
   ⟨h.tor, ⟨h.reg.1, h.reg.2.1.imp fun _ u => ⟨u.1.trans l, u.2⟩, h.reg.2.2⟩, h.sub⟩
 theorem operatorModel_of_mem_centralizer (c : D.lieCenter 𝔱 = 𝔱) {z} (u : z ∈ project2 𝔱) : ∀ a ∈ 𝔱, IsKilledByAd D z a := fun a v =>
@@ -188,7 +188,7 @@ theorem galois_level_bound_of_inputs (f1 : ThetaMatrixArithmetic.pairedRowProduc
     have := Real.log_le_self (Nat.cast_nonneg d.natAbs)
     have := Real.log_le_self (Nat.cast_nonneg r)
     exact h.trans ((pow_le_pow_left₀ (by positivity) (by push_cast; linarith) auxBound).trans_eq (Nat.cast_pow _ _).symm)
-  have fx : ∀ {z} {V : ShiftedBaseIndex D.n} {σ u}, (∀ a ∈ V, IsKilledByAd D z a) → (S.C D).GaloisCompatibleData σ z z u → IsTrivialModOnSubspace V u := fun h m N p a v i =>
+  have fx : ∀ {z} {V : RationalSubspace D.n} {σ u}, (∀ a ∈ V, IsKilledByAd D z a) → (S.C D).GaloisCompatibleData σ z z u → IsTrivialModOnSubspace V u := fun h m N p a v i =>
     t1 D _ _ _ _ m a (h _ v) N i p
   have pair : ∀ W r : ℕ, X ≤ W → r ≤ W → 0 < r → 3 ∣ r → ∃ q N, q.Coprime r ∧ N + q ≤ W ^ c₃ ∧ HasIntegralScaling ψ q N := fun W r hWidthBound periodVector3 hRPos hThreeDvdR => by
     obtain ⟨cube_apply_eq_zero, hScaleLe4, hScaleSpec, hInitialBound⟩ := x0 W hWidthBound

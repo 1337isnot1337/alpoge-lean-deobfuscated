@@ -23,33 +23,33 @@ theorem integral_jet_bound_of_imports : ImportedFoundations → chartIntegrality
     rw [hx, eval2_smul_of_isHomogeneous2 φ (hG j), (on i).2 _ (Ideal.subset_span ⟨j, rfl⟩), mul_zero]
   have hRatioEq : ∀ i j j', x i j / x i j' = x' i j / x' i j' := fun i j j' => by rw [hxNormalized, hxNormalized, div_div_div_cancel_right₀ (hXInO i).2.1]
   have hxFirst := fun i => (hXInO i).1
-  have v2 := fun i => hDisc8.ne_zero_and_inv_mem_of_unit (hXInO i).2.2.2
+  have v2 := fun i => DerivationDeterminant.ne_zero_and_inv_mem_of_unit (hXInO i).2.2.2
   simp only [← hx] at v2
   simp only [← hxNormalized]
   obtain ⟨Δ, hΔ⟩ : ∃ Δ : L, Δ = (Matrix.of fun u v : I × Fin n => D (.inr u) (x' v.1 (S' v.1 v.2))).det := ⟨_, rfl⟩
   rw [← hΔ]
-  have d1 : Δ ≠ 0 := hΔ.trans_ne (hDisc8.det_ne_zero_of_separating (fun u => D (.inr u)) (η := η) (z := fun v : I × Fin n => x' v.1 (S' v.1 v.2))
+  have d1 : Δ ≠ 0 := hΔ.trans_ne (DerivationDeterminant.det_ne_zero_of_separating (fun u => D (.inr u)) (η := η) (z := fun v : I × Fin n => x' v.1 (S' v.1 v.2))
     (fun a b => (coordForm.dual (.inr a) (.inr b)).trans (by simp)) fun δ p s => by
       have a : ∀ i, δ (y i) = 0 := fun i => p _ (hy i).2
-      have b : ∀ i j, δ (x' i j) = 0 := fun i => hDisc8.derivation_eq_zero_of_jacobian_ne_zero2 δ φ (fun c => derivation_eq_zero_on_adjoin4 _ (forall_mem_range.2 a) _ (hφ c)) (fun j => G (ι i j)) (κ i) (fun j => hEvalZero i _) (v2 i).1 fun j h => by
+      have b : ∀ i j, δ (x' i j) = 0 := fun i => DerivationDeterminant.derivation_eq_zero_of_jacobian_ne_zero2 δ φ (fun c => derivation_eq_zero_on_adjoin4 _ (forall_mem_range.2 a) _ (hφ c)) (fun j => G (ι i j)) (κ i) (fun j => hEvalZero i _) (v2 i).1 fun j h => by
         by_cases hIdx7 : j = l' i
         · rw [hIdx7, x1, Derivation.map_one_eq_zero]
         · obtain ⟨r, rfl⟩ := not_not.1 fun u => h ((hxFirst i j).2 ⟨hIdx7, u⟩)
           exact s (i, r)
-      refine hDisc8.hZero6 δ top ?_
+      refine DerivationDeterminant.hZero6 δ top ?_
       rintro _ (⟨i, rfl⟩ | ⟨i, j, j', rfl⟩)
       · exact a i
       · rw [hRatioEq, Derivation.leibniz_div, b, b, smul_zero, smul_zero, sub_zero, smul_zero])
   have dt : (Matrix.of fun r s => D r (Sum.elim t (fun u : I × Fin n => x' u.1 (S' u.1 u.2)) s)).det = Δ :=
-    (hDisc8.det_eq_prod_of_identity_and_blocks _ fun r v => coordForm.dual r (.inl v)).trans hΔ.symm
-  refine hDisc8.fin d1 ?_
+    (DerivationDeterminant.det_eq_prod_of_identity_and_blocks _ fun r v => coordForm.dual r (.inl v)).trans hΔ.symm
+  refine DerivationDeterminant.fin d1 ?_
   obtain ⟨D', M, m1, hDSpec, hMSpec⟩ := exists_dual_derivations_det_factor D _ (dt.trans_ne d1)
   simp only [dt] at hMSpec
   obtain ⟨W, hW⟩ : ∃ W : Set L, W = (range y ∪ range fun u : I × Fin N => x' u.1 u.2) ∪
-    range fun i => (eval₂ φ (x' i) (exists_eval_det_ne_zero_of_indep G (ι i) (κ i)))⁻¹ := ⟨_, rfl⟩
+    range fun i => (eval₂ φ (x' i) (jacobianMinor G (ι i) (κ i)))⁻¹ := ⟨_, rfl⟩
   have hRangeSubset : range y ⊆ W := hW ▸ subset_union_left.trans subset_union_left
   have hxMemW : ∀ i j, x' i j ∈ W := fun i j => hW ▸ Or.inl (Or.inr ⟨(i, j), rfl⟩)
-  have hInvEvalMemW : ∀ i, (eval₂ φ (x' i) (exists_eval_det_ne_zero_of_indep G (ι i) (κ i)))⁻¹ ∈ W := fun i => hW ▸ Or.inr ⟨i, rfl⟩
+  have hInvEvalMemW : ∀ i, (eval₂ φ (x' i) (jacobianMinor G (ι i) (κ i)))⁻¹ ∈ W := fun i => hW ▸ Or.inr ⟨i, rfl⟩
   have fr := rescaleUnit (k := k) (W := W) (top_unique (top.ge.trans (IntermediateField.adjoin_le_iff.2 (union_subset
     (hRangeSubset.trans (IntermediateField.subset_adjoin k W)) (by
       rintro _ ⟨i, j, j', rfl⟩

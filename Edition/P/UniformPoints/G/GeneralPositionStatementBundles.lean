@@ -8,7 +8,7 @@ import P.UniformPoints.C.CurveAndNumberFieldHeightBounds
 
 set_option autoImplicit false
 namespace UniformPoints2.GeneralPosition2
-open MvPolynomial IntermediateField Coordinates4 GT E291425 Set NumberField Module Height
+open MvPolynomial IntermediateField Coordinates4 GT ArithmeticBackground Set NumberField Module Height
 open UniformBounds2.GeneralPosition2 (CutOutInWeight2 points2)
 open PartialHomomorphisms (genus2)
 

@@ -21,13 +21,13 @@ def reindexBasis (b : LieAlgebra.Basis σ H) (e : τ ≃ σ) : LieAlgebra.Basis 
       classical exact nondegenerate_iff_det_ne_zero.2 (by simpa using b.nondegen.det_ne_zero),
     fun _ => b.sl2 _, fun _ _ => b.lie_h_h _ _, fun _ _ => b.lie_h_e _ _, fun _ _ => b.lie_h_f _ _,
     fun _ _ d => b.lie_e_f_ne _ _ (e.injective.ne d)⟩
-def galoisCharacterSubalgebra (x : 𝔤) : LieSubalgebra ℂ 𝔤 := ⟨smul_up_eq_self x, fun {p q} a b => by
+def galoisCharacterSubalgebra (x : 𝔤) : LieSubalgebra ℂ 𝔤 := ⟨integerAdjointEigenspaceSum x, fun {p q} a b => by
   induction a using Submodule.iSup_induction' with
   | zero => rw [zero_lie]; exact Submodule.zero_mem _
   | add _ _ _ _ u v => rw [add_lie]; exact Submodule.add_mem _ u v
   | mem i p a => exact (iSup_le fun j q b => Submodule.mem_comap.2 <| Submodule.mem_iSup_of_mem (i + j) (by
       simp only [End.mem_eigenspace_iff, ad_apply] at a b ⊢
-      rw [leibniz_lie, a, b, smul_lie, lie_smul, Int.cast_add, add_smul]) : smul_up_eq_self x ≤ (smul_up_eq_self x).comap (ad ℂ 𝔤 p)) b⟩
+      rw [leibniz_lie, a, b, smul_lie, lie_smul, Int.cast_add, add_smul]) : integerAdjointEigenspaceSum x ≤ (integerAdjointEigenspaceSum x).comap (ad ℂ 𝔤 p)) b⟩
 theorem kernel_iff_of_simple_factors (E : ExponentVector R.ω g d) {x y : 𝔤} (a : x ∈ H) (b : y ∈ H) (p : ad ℂ 𝔤 x ^ 3 = ad ℂ 𝔤 x) (q : ad ℂ 𝔤 y ^ 3 = ad ℂ 𝔤 y)
     (h : κ⟮x, y⟯ = 0) : x = 0 ∨ y = 0 := by
   have k : ∀ x ∈ H, ad ℂ 𝔤 x ^ 3 = ad ℂ 𝔤 x → ∃ μ, R.cartanEmbedding μ = x ∧ IsBoundedVector R.ω μ := fun x a p => by
@@ -126,7 +126,7 @@ theorem submodule_le_of_centralizer_test (l : Fintype.card σ + 1 < Fintype.card
 set_option maxHeartbeats 400000 in
 omit b in
 theorem exists_cartan_element_half_grading {n : ℕ} (b : LieAlgebra.Basis (Fin (n + 1)) (H.comap 𝔲.incl)) (gluingCondition_of_certificate : SmallVectorGluingCondition b.A g d) (m : μ ∈ R.T 𝔲 ∧ IsBoundedVector R.ω μ ∧ μ ≠ 0) :
-    ∃ ν ∈ H, smul_up_eq_self ν = ⊤ ∧ smul_up_eq_self ((2 : ℂ)⁻¹ • ν) = 𝔲.toSubmodule ⊔ (maxTrivSubmodule ℂ 𝔲 𝔤).toSubmodule := by
+    ∃ ν ∈ H, integerAdjointEigenspaceSum ν = ⊤ ∧ integerAdjointEigenspaceSum ((2 : ℂ)⁻¹ • ν) = 𝔲.toSubmodule ⊔ (maxTrivSubmodule ℂ 𝔲 𝔤).toSubmodule := by
   obtain ⟨k, y, t⟩ := exists_sl2_triples_for_base nd sc E nm b
   obtain ⟨δ, Y, d0, d1, d2⟩ := gluingCondition_of_certificate
   have sp : ∀ φ : 𝔤 →ₗ[ℂ] ℂ, (∀ i, φ (R.cartanEmbedding (y i)) = 0) → ∀ x ∈ 𝔲 ⊓ H, φ x = 0 := fun φ a x m =>
@@ -194,8 +194,8 @@ theorem exists_cartan_element_half_grading {n : ℕ} (b : LieAlgebra.Basis (Fin 
   obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ : ∃ x ∈ 𝔲 ⊓ H, ∀ u, δ * R.w u x = (u ⬝ᵥ ∑ j, (Y *ᵥ Pi.single 0 1) j • y j : ℤ) :=
     ⟨_, LieSubalgebra.smul_mem _ (δ : ℂ)⁻¹ ⟨hSumMem _, R.intEmbed_mem_cartan _⟩, fun u => by
       rw [map_smul, smul_eq_mul, mul_inv_cancel_left₀ (Int.cast_ne_zero.2 d0), R.weight_intEmbed_eq_dot]⟩
-  have ev : ∀ (x z : 𝔤) (n : ℤ), ⁅x, z⁆ = (n : ℂ) • z → z ∈ smul_up_eq_self x := fun x z n a => Submodule.mem_iSup_of_mem n (End.mem_eigenspace_iff.2 a)
-  have le : 𝔲.toSubmodule ⊔ (maxTrivSubmodule ℂ 𝔲 𝔤).toSubmodule ≤ smul_up_eq_self x := sup_le (hNormSmul b (K := galoisCharacterSubalgebra x) fun i => by
+  have ev : ∀ (x z : 𝔤) (n : ℤ), ⁅x, z⁆ = (n : ℂ) • z → z ∈ integerAdjointEigenspaceSum x := fun x z n a => Submodule.mem_iSup_of_mem n (End.mem_eigenspace_iff.2 a)
+  have le : 𝔲.toSubmodule ⊔ (maxTrivSubmodule ℂ 𝔲 𝔤).toSubmodule ≤ integerAdjointEigenspaceSum x := sup_le (hNormSmul b (K := galoisCharacterSubalgebra x) fun i => by
     have : R.w (R.ω (k i)) x = (Pi.single 0 1 : Fin (n + 1) → ℤ) i :=
       mul_left_cancel₀ (Int.cast_ne_zero.2 d0) (by rw [scaled_C_zero_add_beta_le_C_zero_aux, hDotSum, Int.cast_mul])
     exact ⟨ev _ _ _ (this ▸ (t i).1.heWeight x x1), ev _ _ (-_) (by rw [Int.cast_neg, ← this, (t i).1.wf x x1]; simp)⟩)
@@ -239,7 +239,7 @@ theorem exists_cartan_element_half_grading {n : ℕ} (b : LieAlgebra.Basis (Fin 
     (inv_smul_smul₀ (two_ne_zero' ℂ) x).symm ▸ le.antisymm' (iSup_le fun n z a => R.B.sum_repr z ▸ sum_mem fun j _ => ?_)⟩
   · rcases hRootDichotomy j with a | ⟨s, a⟩
     · exact (iSup_le fun n z a => ev _ _ (2 * n) (by
-        rw [smul_lie, show ⁅x, z⁆ = _ from End.mem_eigenspace_iff.1 a, smul_smul, Int.cast_mul]; rfl) : smul_up_eq_self x ≤ _) (le a)
+        rw [smul_lie, show ⁅x, z⁆ = _ from End.mem_eigenspace_iff.1 a, smul_smul, Int.cast_mul]; rfl) : integerAdjointEigenspaceSum x ≤ _) (le a)
     exact ev _ _ _ (by rw [← a, smul_lie, R.wt j x x1.2, smul_smul])
   by_cases o : R.B.repr z j = 0
   · simp [o]

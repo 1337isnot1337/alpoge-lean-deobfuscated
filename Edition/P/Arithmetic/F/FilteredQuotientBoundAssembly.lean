@@ -1,7 +1,7 @@
 /- Reading edition
-Combines multiplicativity and monotonicity of evaluated weight filtrations with the
-elementary inequality (g+2)⁸k + (g+2)⁸k + (g+2)¹² ≤ (g+2)²⁰ to prove the filtered quotient
-bound at growth (g+2)²⁰.
+Combine multiplicativity and monotonicity of the evaluated
+weight filtration. Since k ≤ g, the two terms (g+2)⁸k and
+the remainder (g+2)¹² fit within the quotient bound (g+2)²⁰.
 -/
 
 import P.Arithmetic.W.WittStageChainsAndArithmeticReductions
@@ -66,7 +66,7 @@ theorem filtered_quotient_bound_holds : FilteredQuotientBound := by
   let cS : γ → WittVector p S := fun a => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c a)
   let J := PeriodRepresentation.evalSpace p (PrimeFieldClosure p) n y
   let residueSystem := PeriodRepresentation.evalSpace p (PrimeFieldClosure p) n (fun o : Option ι => o.elim extraPoint t) k
-  let residueMap := positiveFilteredSpan p (PrimeFieldClosure p) n k fun i => evaluationHom2 cS t (𝒜.ρ i)
+  let filteredSpan := positiveFilteredSpan p (PrimeFieldClosure p) n k fun i => evaluationHom2 cS t (𝒜.ρ i)
   obtain ⟨hmono, -, -, -, -, -, -, hsub⟩ := hL p (PrimeFieldClosure p) n _ S y
   have hkLeG : k ≤ g := by omega
   have hkLarge : (g + 2) ^ 20 ≤ k' := hk'
@@ -84,19 +84,19 @@ theorem filtered_quotient_bound_holds : FilteredQuotientBound := by
       (fun a => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c' a)) (x ∘ .inl) cS t
       (fun a => by rw [hc a, map_mul]) hX i]
     linear_combination (-evaluationHom2 cS t (𝒜.ρ i)) * hu
-  have hR : residueMap ≤ 𝓡 * J (((g + 2) ^ 8 * k : ℕ) : ℝ) :=
+  have hR : filteredSpan ≤ 𝓡 * J (((g + 2) ^ 8 * k : ℕ) : ℝ) :=
     (congrArg (fun r => positiveFilteredSpan p (PrimeFieldClosure p) n k r) (funext hρ)).le.trans
       ((span_mul_le hL _ _ u hus k).trans (mul_le_mul' (weightFiltration_mono _ (hkLeG.trans hgLeK)) le_rfl))
   have hc0 : (0 : ℝ) ≤ (((g + 2) ^ 8 * k : ℕ) : ℝ) := Nat.cast_nonneg _
-  have key : ∀ C : Submodule (PrimeFieldClosure p) S, (C ⊔ residueMap) * residueSystem ≤
+  have key : ∀ C : Submodule (PrimeFieldClosure p) S, (C ⊔ filteredSpan) * residueSystem ≤
       (C ⊔ 𝓡) * J ((((g + 2) ^ 8 * k : ℕ) : ℝ) + (((g + 2) ^ 8 * k : ℕ) : ℝ)) := fun C =>
-    calc (C ⊔ residueMap) * residueSystem
+    calc (C ⊔ filteredSpan) * residueSystem
         ≤ (C ⊔ 𝓡) * J (((g + 2) ^ 8 * k : ℕ) : ℝ) * J (((g + 2) ^ 8 * k : ℕ) : ℝ) :=
           mul_le_mul' (sup_le ((submodule_le_mul_filtration hL _ C hc0).trans (mul_le_mul' le_sup_left le_rfl))
             (hR.trans (mul_le_mul' le_sup_right le_rfl))) hO
       _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul' le_rfl (evaluated_filtration_mul_le hL _ _ _)
   have hSubmoduleLe : ∀ C : Submodule (PrimeFieldClosure p) S,
-      (C ⊔ residueMap) * residueSystem * J (((g + 2) ^ 12 : ℕ) : ℝ) ≤ (C ⊔ 𝓡) * 𝒪 := by
+      (C ⊔ filteredSpan) * residueSystem * J (((g + 2) ^ 12 : ℕ) : ℝ) ≤ (C ⊔ 𝓡) * 𝒪 := by
     intro C
     refine (mul_le_mul' (key C) le_rfl).trans ?_
     rw [mul_assoc]
@@ -106,7 +106,7 @@ theorem filtered_quotient_bound_holds : FilteredQuotientBound := by
   · exact_mod_cast (Nat.le_add_right _ _).trans hA
   · obtain ⟨P, R, hPWeight, hPBound, hRBound, hqBound, hPR⟩ := period_encoding_remainder_mem_filtration hRegularBound 𝒜 n k g den cof num hn hP hg
       hb p c' c hc τ s s' hτ k' hkLarge S x E hE hnum t extraPoint hX hConditions hDs hInvLe (hgDeg a) q
-      ((𝒞 a ⊔ residueMap) * residueSystem) fun f => (hChainStep a ha).2 f hq
+      ((𝒞 a ⊔ filteredSpan) * residueSystem) fun f => (hChainStep a ha).2 f hq
     exact ⟨P, R, hPWeight, hPBound, hRBound, sup_le_sup_left (hSubmoduleLe _) _ hqBound, hSubmoduleLe _ hPR⟩
   · refine ((key _).trans (mul_le_mul' le_rfl (hmono ?_))) hlast
     exact_mod_cast hA

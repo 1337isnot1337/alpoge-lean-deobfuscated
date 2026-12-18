@@ -16,7 +16,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 namespace FinitePlace2
@@ -97,4 +97,4 @@ end FinitePlace2
 def StepsComparable {L : Type*} [CompleteValuedLattice L] (y y' : Filtration2 L) : Prop :=
   ∀ a b, y.step a ≤ y'.step b ∨ y'.step b ≤ y.step a
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

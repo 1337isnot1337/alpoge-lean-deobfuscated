@@ -1,6 +1,6 @@
 /- Reading edition
-Uses minimal restriction decomposition counts to convert comparison by all normalized
-multiplicative functionals into a decomposition of tensor powers with at most 2ᵐ summands.
+For finite nonempty V, if T ≠ 0 and φ(S) ≤ φ(T) for every normalized multiplicative
+functional, some tensor power S^⊗m with m > 0 is a sum of at most 2^m restrictions of T^⊗m.
 -/
 
 module
@@ -20,13 +20,13 @@ set_option linter.unusedSectionVars false
 variable {K V X Y : Type} [Field K] [Fintype V] [DecidableEq V] [Inhabited V] [Fintype X] [Fintype Y]
   {φ : FiniteTensor K V → ℝ}
 
-lemma SubFamily.pointwise_mul_le_two_rpow (h : SubFamily φ) (F G : (V → X) → K) {a b : ℝ} (ha : φ (ofFunction F) ≤ 2 ^ a)
+lemma NormMultFunctional.pointwise_mul_le_two_rpow (h : NormMultFunctional φ) (F G : (V → X) → K) {a b : ℝ} (ha : φ (ofFunction F) ≤ 2 ^ a)
     (hb : φ (ofFunction G) ≤ 2 ^ b) : φ (ofFunction fun x => F x * G x) ≤ 2 ^ (a + b) := by
-  refine (h.sub2 (T := tensor2 F G) (fun _ s => (s, s)) fun _ => rfl).trans ?_
+  refine (h.mono_of_subst (T := tensor2 F G) (fun _ s => (s, s)) fun _ => rfl).trans ?_
   rw [h.mul', Real.rpow_add two_pos]; exact mul_le_mul ha hb (h.nonneg2 _) (by positivity)
-lemma SubFamily.equality_indicator_le_two_rpow (h : SubFamily φ) {r : ℝ} (hr : (Fintype.card Y : ℝ) ≤ 2 ^ r) (u v : V) (f g : X → Y) :
+lemma NormMultFunctional.equality_indicator_le_two_rpow (h : NormMultFunctional φ) {r : ℝ} (hr : (Fintype.card Y : ℝ) ≤ 2 ^ r) (u v : V) (f g : X → Y) :
     φ (ofFunction fun x => indicator2 (f (x u) = g (x v))) ≤ 2 ^ (r * d φ u v) := by
-  simpa only [sum_indicator_eq_mul] using h.exists_basis_rank_le_card_sq hr u v (fun s i => indicator2 (f s = i)) fun s i => indicator2 (i = g s)
+  simpa only [sum_indicator_eq_mul] using h.sum_mul_le_two_rpow hr u v (fun s i => indicator2 (f s = i)) fun s i => indicator2 (i = g s)
 
 open Classical in
 lemma nonneg_of_cut_nonneg_min_transitive (L : (V → V → ℝ) →ₗ[ℝ] ℝ)
@@ -63,23 +63,23 @@ lemma nonneg_of_cut_nonneg_min_transitive (L : (V → V → ℝ) →ₗ[ℝ] ℝ
     · simpa [hGabPos, tr hGabPos (hGSymm .. ▸ hGabPos)] using q (x := (a, b)) (by simpa using h1)
 
 noncomputable def ν' (T : (V → Y) → K) (U : FiniteTensor K V) : ℝ :=
-  (sInf {J | IsSumOf (fun S => RatRestricts S T) J U.f} : ℕ)
+  (sInf {J | IsSumOf (fun S => TensorRestricts S T) J U.f} : ℕ)
 lemma exists_min_restriction_decomposition {T : (V → Y) → K} {t} (ht : T t ≠ 0) (U : FiniteTensor K V) :
-    ∃ J, ν' T U = (J : ℕ) ∧ IsSumOf (fun S => RatRestricts S T) J U.f := by
+    ∃ J, ν' T U = (J : ℕ) ∧ IsSumOf (fun S => TensorRestricts S T) J U.f := by
   classical
-  refine ⟨_, rfl, Nat.sInf_mem (s := {J | IsSumOf (fun S => RatRestricts S T) J U.f})
-    ⟨_, IsSumOf.of_dist_le2 (P := fun S => RatRestricts S T) (fun y x => if x = y then U.f y else 0) (fun y => ?_) rfl
+  refine ⟨_, rfl, Nat.sInf_mem (s := {J | IsSumOf (fun S => TensorRestricts S T) J U.f})
+    ⟨_, IsSumOf.of_fintype_sum (P := fun S => TensorRestricts S T) (fun y x => if x = y then U.f y else 0) (fun y => ?_) rfl
       (by ext x; simp)⟩⟩
   convert point_mass_restricts_of_ne_zero U.f y T t ht
-lemma min_restriction_count_le {T : (V → Y) → K} {J} {U : FiniteTensor K V} (h : IsSumOf (fun S => RatRestricts S T) J U.f) :
+lemma min_restriction_count_le {T : (V → Y) → K} {J} {U : FiniteTensor K V} (h : IsSumOf (fun S => TensorRestricts S T) J U.f) :
     ν' T U ≤ J := Nat.cast_le.2 (Nat.sInf_le h)
-lemma min_count_asympRestriction {T : (V → Y) → K} {t} (ht : T t ≠ 0) : AsympRestriction (ν' T) where
+lemma min_count_subaddFunctional {T : (V → Y) → K} {t} (ht : T t ≠ 0) : SubaddFunctional (ν' T) where
   mono S U := by
     rintro ⟨A, hA⟩
     obtain ⟨J, e, t, h, hT⟩ := exists_min_restriction_decomposition ht U
     rw [e]
     refine min_restriction_count_le ⟨fun i x => ∑ y, (∏ v, A v (x v) (y v)) * t i y,
-      fun i => RatRestricts.trans ⟨A, fun _ => rfl⟩ (h i), funext fun x => ?_⟩
+      fun i => TensorRestricts.trans ⟨A, fun _ => rfl⟩ (h i), funext fun x => ?_⟩
     simp only [hA, hT, Finset.sum_apply, mul_sum]; exact sum_comm
   add X _ F G := by
     obtain ⟨J, e, h⟩ := exists_min_restriction_decomposition ht (ofFunction F); obtain ⟨J', e', h'⟩ := exists_min_restriction_decomposition ht (ofFunction G)
@@ -87,33 +87,33 @@ lemma min_count_asympRestriction {T : (V → Y) → K} {t} (ht : T t ≠ 0) : As
   zero X _ := le_antisymm (by simpa using min_restriction_count_le (J := 0) ⟨default, fun i => i.elim0, by simp⟩)
     (Nat.cast_nonneg _)
 
-theorem dualValuation (S : (V → X) → K) (T : (V → Y) → K) {t} (ht : T t ≠ 0)
-    (H : ∀ φ, SubFamily φ → φ (ofFunction S) ≤ φ (ofFunction T)) :
-    ∃ m J, 0 < m ∧ J ≤ 2 ^ m ∧ IsSumOf (fun R => RatRestricts R (scale2 m T)) J (scale2 m S) := by
+theorem exists_power_restriction_decomp (S : (V → X) → K) (T : (V → Y) → K) {t} (ht : T t ≠ 0)
+    (H : ∀ φ, NormMultFunctional φ → φ (ofFunction S) ≤ φ (ofFunction T)) :
+    ∃ m J, 0 < m ∧ J ≤ 2 ^ m ∧ IsSumOf (fun R => TensorRestricts R (tensorPow m T)) J (tensorPow m S) := by
   by_contra h
-  have ne : ∀ m, scale2 m T (fun v _ => t v) ≠ 0 := fun m => by simp [scale2, ht]
-  let p : ℕ → FiniteTensor K V → ℝ := fun m => ((2:ℝ) ^ m)⁻¹ • fun W => ν' (scale2 m T) (ofFunction (scale2 m S) * W)
-  have hp : ∀ m, p m ∈ {ψ | AsympRestriction ψ} := fun m =>
-    asympRestriction_cone.smul _ (asympRestriction_cone.tr _ (min_count_asympRestriction (ne m)) _) _ (by positivity)
+  have ne : ∀ m, tensorPow m T (fun v _ => t v) ≠ 0 := fun m => by simp [tensorPow, ht]
+  let p : ℕ → FiniteTensor K V → ℝ := fun m => ((2:ℝ) ^ m)⁻¹ • fun W => ν' (tensorPow m T) (ofFunction (tensorPow m S) * W)
+  have hp : ∀ m, p m ∈ {ψ | SubaddFunctional ψ} := fun m =>
+    subaddFunctional_cone.smul _ (subaddFunctional_cone.tr _ (min_count_subaddFunctional (ne m)) _) _ (by positivity)
   have h1 : ∀ m, 1 ≤ p (m + 1) 1 := fun m => by
-    obtain ⟨J, e, hW⟩ := exists_min_restriction_decomposition (ne (m + 1)) (ofFunction (scale2 (m + 1) S))
+    obtain ⟨J, e, hW⟩ := exists_min_restriction_decomposition (ne (m + 1)) (ofFunction (tensorPow (m + 1) S))
     simp only [p, Pi.smul_apply, smul_eq_mul]
-    rw [asympRestriction_cone.one _ (min_count_asympRestriction (ne _)), e, le_inv_mul_iff₀ (by positivity), mul_one]
+    rw [subaddFunctional_cone.one _ (min_count_subaddFunctional (ne _)), e, le_inv_mul_iff₀ (by positivity), mul_one]
     exact le_of_not_ge fun hc => h ⟨m + 1, J, by omega, by exact_mod_cast hc, hW⟩
-  have step : ∀ m (W : FiniteTensor K V), ν' (scale2 (m + 1) T) (ofFunction (scale2 (m + 1) S) * (ofFunction T * W)) ≤
-      ν' (scale2 m T) (ofFunction (scale2 m S) * (ofFunction S * W)) := fun m W => by
-    refine ((min_count_asympRestriction (ne _)).sub2 (S := tensor2 _ (tensor2 T W.f)) (T := tensor2 T (tensor2 (scale2 m S) (tensor2 S W.f)))
+  have step : ∀ m (W : FiniteTensor K V), ν' (tensorPow (m + 1) T) (ofFunction (tensorPow (m + 1) S) * (ofFunction T * W)) ≤
+      ν' (tensorPow m T) (ofFunction (tensorPow m S) * (ofFunction S * W)) := fun m W => by
+    refine ((min_count_subaddFunctional (ne _)).mono_of_subst (S := tensor2 _ (tensor2 T W.f)) (T := tensor2 T (tensor2 (tensorPow m S) (tensor2 S W.f)))
       (fun _ s => (s.2.1, Fin.tail s.1, s.1 0, s.2.2)) fun x => by
-        simp only [tensor2, scale2, Fin.prod_univ_succ, Fin.tail]; ring).trans ?_
-    obtain ⟨J, e, t, ht, hW⟩ := exists_min_restriction_decomposition (ne m) (ofFunction (scale2 m S) * (ofFunction S * W))
+        simp only [tensor2, tensorPow, Fin.prod_univ_succ, Fin.tail]; ring).trans ?_
+    obtain ⟨J, e, t, ht, hW⟩ := exists_min_restriction_decomposition (ne m) (ofFunction (tensorPow m S) * (ofFunction S * W))
     rw [e]
-    refine min_restriction_count_le ⟨fun i => tensor2 T (t i), fun i => ((RatRestricts.refl2 _).mul (ht i)).trans (RatRestricts.sub'
-      (fun _ z => Fin.cons z.1 z.2) fun x => by simp [scale2, tensor2, Fin.prod_univ_succ]),
+    refine min_restriction_count_le ⟨fun i => tensor2 T (t i), fun i => ((TensorRestricts.refl2 _).mul (ht i)).trans (TensorRestricts.sub'
+      (fun _ z => Fin.cons z.1 z.2) fun x => by simp [tensorPow, tensor2, Fin.prod_univ_succ]),
       funext fun x => ?_⟩
     have := congrFun hW fun v => (x v).2
     simp only [Finset.sum_apply, tensor2, ← mul_sum] at this ⊢
     rw [← this]; rfl
-  obtain ⟨f, hf, f1, hR⟩ := asympRestriction_cone.ultralimitFiltration {r | ∃ W, r = (2, ofFunction T * W, 1, ofFunction S * W)}
+  obtain ⟨f, hf, f1, hR⟩ := subaddFunctional_cone.exists_exact_of_approx {r | ∃ W, r = (2, ofFunction T * W, 1, ofFunction S * W)}
       (fun r => 2 * p 0 r.2.1) fun ε hε => by
     obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
     have hB : (N : ℝ) ≤ (∑ m ∈ range (N + 1), p m) 1 := by
@@ -121,7 +121,7 @@ theorem dualValuation (S : (V → X) → K) (T : (V → Y) → K) {t} (ht : T t 
       have := sum_le_sum fun m (_ : m ∈ range N) => h1 m
       simp only [sum_const, card_range, nsmul_eq_mul, mul_one] at this
       linarith [(hp 0).nonneg2 1]
-    refine ⟨_, asympRestriction_cone.sum2 p hp (N + 1), lt_of_lt_of_le (lt_trans (by positivity) hN) hB, ?_⟩
+    refine ⟨_, subaddFunctional_cone.sum2 p hp (N + 1), lt_of_lt_of_le (lt_trans (by positivity) hN) hB, ?_⟩
     rintro _ ⟨W, rfl⟩
     have a1 : ∀ m ∈ range N, 2 * p (m + 1) (ofFunction T * W) ≤ p m (ofFunction S * W) := fun m _ => by
       simp only [p, Pi.smul_apply, smul_eq_mul]
@@ -135,18 +135,18 @@ theorem dualValuation (S : (V → X) → K) (T : (V → Y) → K) {t} (ht : T t 
     simp only [Finset.sum_apply]
     rw [sum_range_succ', sum_range_succ, mul_add, mul_sum]
     linarith [(hp N).nonneg2 (ofFunction S * W)]
-  obtain ⟨φ, hφ, G⟩ := AsympRestriction.toFamily2 hf f1 {(2, ofFunction T, 1, ofFunction S)} (by rintro _ rfl W; exact hR _ ⟨W, rfl⟩)
+  obtain ⟨φ, hφ, G⟩ := SubaddFunctional.exists_normMultFunctional hf f1 {(2, ofFunction T, 1, ofFunction S)} (by rintro _ rfl W; exact hR _ ⟨W, rfl⟩)
   have := G _ rfl
   simp only at this
-  linarith [H φ hφ, hφ.one_le_height T t ht]
+  linarith [H φ hφ, hφ.one_le_of_ne_zero T t ht]
 
 omit [Fintype X] in
-lemma RatRestricts.name {τ : Type} [Fintype τ] {Z : τ → Type} [∀ t, Fintype (Z t)] {S : τ → (V → X) → K}
-    {T : (V → Y) → K} (g : V → (Σ t, Z t) → Y) (h : ∀ t, RatRestricts (S t) fun y => T fun v => g v ⟨t, y v⟩)
+lemma TensorRestricts.name {τ : Type} [Fintype τ] {Z : τ → Type} [∀ t, Fintype (Z t)] {S : τ → (V → X) → K}
+    {T : (V → Y) → K} (g : V → (Σ t, Z t) → Y) (h : ∀ t, TensorRestricts (S t) fun y => T fun v => g v ⟨t, y v⟩)
     (H : ∀ z : V → Σ t, Z t, T (fun v => g v (z v)) ≠ 0 → ∀ v, (z v).1 = (z default).1) :
-    RatRestricts (∑ t, S t) T := by
+    TensorRestricts (∑ t, S t) T := by
   choose A hA using h
-  refine RatRestricts.trans ⟨fun v x z => A z.1 v x z.2, fun x => ?_⟩ (RatRestricts.sub' g fun _ => rfl)
+  refine TensorRestricts.trans ⟨fun v x z => A z.1 v x z.2, fun x => ?_⟩ (TensorRestricts.sub' g fun _ => rfl)
   simp only [Finset.sum_apply, hA]
   rw [← Fintype.sum_sigma' fun t (y : V → Z t) => (∏ v, A t v (x v) (y v)) * T fun v => g v ⟨t, y v⟩]
   refine Fintype.sum_of_injective (fun q v => ⟨q.1, q.2 v⟩) ?_ _ _

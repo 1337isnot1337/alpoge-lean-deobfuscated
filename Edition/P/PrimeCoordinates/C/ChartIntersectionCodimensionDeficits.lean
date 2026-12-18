@@ -39,7 +39,7 @@ theorem chart_codim_defect_eq_fiber_difference {k : ℕ} (D : Data2 M k) {s : K 
   have hR v : 2 * D.R v ≤ q :=
     (Nat.mul_le_mul_left 2 (Finset.single_le_sum (by simp) (Finset.mem_univ v))).trans hq
   rw [Finset.sum_congr rfl fun v _ => codim_transformed_chart_submodule (D.det v) (D.int v) (hR v), iInf_jet_blocks, jet_blocks_value_eq_sum]
-  simp only [show ∀ e, (⨅ v, PolynomialAction.transformedFamily (D.g v) (fun j => (D.z v).step (D.R v - j)) e) = D.product_le_sections e from fun _ => rfl]
+  simp only [show ∀ e, (⨅ v, PolynomialAction.transformedFamily (D.g v) (fun j => (D.z v).step (D.R v - j)) e) = D.sectionSubmodule e from fun _ => rfl]
   rw [Finset.sum_congr rfl fun d _ => codim_eq_sum_mass_sub (D.dim_product_eq_sum_steps hs (d + 1)), triangular_step_codim_sum_eq (D.supportFiltration_eval_boundedBy hs) hq]
   rw [show linearMomentDeficit (D.supportFiltration.eval2 s) D.degree2 = ∑ v, linearMomentDeficit (D.z v) (D.R v) by simp only [linearMomentDeficit, D.supportFiltration_degree_eq_sum hs, Data2.degree2,
     Nat.cast_sum, Finset.sum_sub_distrib, Finset.sum_mul], Finset.sum_sub_distrib, Finset.mul_sum]

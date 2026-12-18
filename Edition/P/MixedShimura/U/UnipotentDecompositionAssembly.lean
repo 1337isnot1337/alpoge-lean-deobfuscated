@@ -9,7 +9,7 @@ import P.MixedShimura.M.MixedLieAlgebraBlockDecomposition
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.FieldDegreeStatement
-open Matrix Complex Siegel2 MixedShimura2.hCoordBounds Module
+open Matrix Complex Siegel2 MixedShimura2.ParabolicLieAlgebraBounds Module
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 variable {𝔩 : Lie (g + r)} {𝔥 : Lie g} {B : Submodule ℚ (IsPowerProductForm g r ℚ)} {L : Sub r} {T T' : CoordinateFamily (g + r)}
@@ -21,10 +21,10 @@ theorem twice_dimension_eq_sum_of_block_dimensions (gradientModels : TangentSymp
   have h := compatible_of_decomposed l1 m1 hTransport14 hT hd hn
   have ge := evalLinear_bracket_graph (hTransport14 g r T hT).1
   obtain ⟨hTauSpec, hSpanMem6, -⟩ := (l1 g).1 (tau2 T) hT.2
-  have hMemIff : ∀ a, a ∈ lower_left_trace_eq_zero (tau2 T) ↔ hcLe2 (tau2 T) * a + a * hcLe2 (tau2 T) = 0 := fun a => .rfl
-  have hCommMem : ∀ a, hcLe2 (tau2 T) * a - a * hcLe2 (tau2 T) ∈ lower_left_trace_eq_zero (tau2 T) := fun a => (hMemIff _).2 (by
+  have hMemIff : ∀ a, a ∈ anticommutingSubmodule (tau2 T) ↔ hcLe2 (tau2 T) * a + a * hcLe2 (tau2 T) = 0 := fun a => .rfl
+  have hCommMem : ∀ a, hcLe2 (tau2 T) * a - a * hcLe2 (tau2 T) ∈ anticommutingSubmodule (tau2 T) := fun a => (hMemIff _).2 (by
     rw [mul_sub, sub_mul, ← mul_assoc, hTauSpec, mul_assoc a, hTauSpec]; noncomm_ring)
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : (↥(project2 𝔥 ⊓ lower_left_trace_eq_zero (tau2 T)) × baseChangeSubmodule ℝ B × baseChangeSubmodule ℂ L) →ₗ[ℝ] CoordinateFamily (g + r),
+  obtain ⟨Φ, hΦ⟩ : ∃ Φ : (↥(project2 𝔥 ⊓ anticommutingSubmodule (tau2 T)) × baseChangeSubmodule ℝ B × baseChangeSubmodule ℂ L) →ₗ[ℝ] CoordinateFamily (g + r),
       ∀ x, Φ x = infinitesimalAction2 T (toSubmodule2 0 (local_rules x.1.1) (local_rules x.2.1.1) x.2.2.1) :=
     ⟨⟨⟨fun x => infinitesimalAction2 T (toSubmodule2 0 (local_rules x.1.1) (local_rules x.2.1.1) x.2.2.1), fun x y => by
       rw [← map_add, to_submodule_add_to_submodule _ _ _ _ _ _ _ _ m1, add_zero]; congr 2 <;> ext <;> simp [local_rules]⟩, fun t x => by
@@ -64,9 +64,9 @@ theorem twice_dimension_eq_sum_of_block_dimensions (gradientModels : TangentSymp
       show S i j = 0
       linear_combination (-1 / 8 : ℂ) * e3 + S i j * I_mul_I
     rfl
-  have p1 : ∀ a ∈ project2 𝔥, a ∈ lower_left_trace_eq_zero (tau2 T) → ∀ b ∈ baseChangeSubmodule ℝ B, ∀ S ∈ baseChangeSubmodule ℂ L, infinitesimalAction2 T (toSubmodule2 0 (local_rules a) (local_rules b) S) ∈ LinearMap.range Φ :=
+  have p1 : ∀ a ∈ project2 𝔥, a ∈ anticommutingSubmodule (tau2 T) → ∀ b ∈ baseChangeSubmodule ℝ B, ∀ S ∈ baseChangeSubmodule ℂ L, infinitesimalAction2 T (toSubmodule2 0 (local_rules a) (local_rules b) S) ∈ LinearMap.range Φ :=
     fun a a1 a2 b hb S hS => ⟨(⟨a, a1, a2⟩, ⟨b, hb⟩, ⟨S, hS⟩), hΦ _⟩
-  have p2 : ∀ a (b : IsPowerProductForm g r ℂ) (S : ReducedFourVertexData r ℂ), a ∈ lower_left_trace_eq_zero (tau2 T) → toSubmodule2 0 (local_rules a) b S ∈ degreeBlock 𝔩 → infinitesimalAction2 T (toSubmodule2 0 (local_rules a) b S) ∈ LinearMap.range Φ :=
+  have p2 : ∀ a (b : IsPowerProductForm g r ℂ) (S : ReducedFourVertexData r ℂ), a ∈ anticommutingSubmodule (tau2 T) → toSubmodule2 0 (local_rules a) b S ∈ degreeBlock 𝔩 → infinitesimalAction2 T (toSubmodule2 0 (local_rules a) b S) ∈ LinearMap.range Φ :=
     fun a b S a2 hm => by
       obtain ⟨a1, hb, hS⟩ := hd.complex_block_mem_iff.1 hm
       obtain ⟨hFirstMem, hSecondMem⟩ := re_im_mem_real_span hb
@@ -82,10 +82,10 @@ theorem twice_dimension_eq_sum_of_block_dimensions (gradientModels : TangentSymp
       ext i j
       simp [local_rules, Complex.ext_iff]
       ring
-  have hRangeEq : LinearMap.range Φ = (eval_smul_of_homogeneous 𝔩 T).restrictScalars ℝ := by
+  have hRangeEq : LinearMap.range Φ = (lieTangentSubspace 𝔩 T).restrictScalars ℝ := by
     refine le_antisymm ?_ fun x hx => ?_
     · rintro _ ⟨x, rfl⟩
-      exact hΦ x ▸ map_mem_of_mem_rationalSpan (U := 𝔩.toSubmodule) (V := eval_smul_of_homogeneous 𝔩 T) (infinitesimalAction2 T) (fun A hA => Submodule.subset_span ⟨A, hA, rfl⟩)
+      exact hΦ x ▸ map_mem_of_mem_rationalSpan (U := 𝔩.toSubmodule) (V := lieTangentSubspace 𝔩 T) (infinitesimalAction2 T) (fun A hA => Submodule.subset_span ⟨A, hA, rfl⟩)
         (hd.complex_block_mem_iff.2 ⟨x.1.2.1, of_real_matrix_mem_complex_span x.2.1.2, x.2.2.2⟩)
     refine one_smul ℂ x ▸ (?_ : ∀ t : ℂ, t • x ∈ LinearMap.range Φ) 1
     induction hx using Submodule.span_induction with
@@ -116,21 +116,21 @@ theorem twice_dimension_eq_sum_of_block_dimensions (gradientModels : TangentSymp
   have f2 : ∀ {k : Type} [Fintype k] (W : Submodule ℂ (Matrix k k ℂ)), finrank ℝ W = 2 * finrank ℂ W :=
     fun W => by rw [← finrank_mul_finrank ℝ ℂ W, finrank_real_complex]
   rw [hRangeEq, finrank_prod, finrank_prod, f2 (baseChangeSubmodule ℂ L), finrank_rationalSpan_eq, finrank_rationalSpan_eq, ((gradientModels g (tau2 T) hT.2).2.2.2 𝔥 h.1).2.2.2] at f
-  exact ((f2 (eval_smul_of_homogeneous 𝔩 T)).symm.trans f).trans (add_assoc _ _ _).symm
+  exact ((f2 (lieTangentSubspace 𝔩 T)).symm.trans f).trans (add_assoc _ _ _).symm
 
 omit hT in
 theorem unipotent_decomposition_of_inputs (uniformization : LocalUniformization) (gradientModels : TangentSymplecticCorrespondence) (rho_inv_mul_rho : JacobiGroupLiftStatement) (hTowerBound4 : MumfordTateAlgebraStatement) (hLattice9 : ConjugationTransportStatement) : UnipotentDecompositionStatement := by
   intro g r T hT
   obtain ⟨ad, least, -⟩ := (hTowerBound4 g r).2.2 T hT
-  have hNormalizerProp : ∀ 𝔩 : Lie (g + r), (∀ A ∈ 𝔩, IsParabolicInfinitesimal A) → lowerRightBlock2 g r ∈ 𝔩.normalizer → HasLieBlockDecomposition 𝔩 (projection_zero_of_neg_eigenvector 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) ∧
-      IsSplitGadget (projection_zero_of_neg_eigenvector 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) ∧ mk false (projection_zero_of_neg_eigenvector 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) ≤ 𝔩 ∧
-      (lowerRightBlock2 g r ∈ 𝔩 → 𝔩 = mk true (projection_zero_of_neg_eigenvector 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩)) := fun 𝔩 hp hw => by
-    have hd : HasLieBlockDecomposition 𝔩 (projection_zero_of_neg_eigenvector 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) := fun a v S => ⟨fun h => (components_mem_of_grading_normalizes m1 hp hw h).imp_left (mem_levi_iff m1 hp).2,
+  have hNormalizerProp : ∀ 𝔩 : Lie (g + r), (∀ A ∈ 𝔩, IsParabolicInfinitesimal A) → lowerRightBlock2 g r ∈ 𝔩.normalizer → HasLieBlockDecomposition 𝔩 (baseBlockLieSubalgebra 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) ∧
+      IsSplitGadget (baseBlockLieSubalgebra 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) ∧ mk false (baseBlockLieSubalgebra 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) ≤ 𝔩 ∧
+      (lowerRightBlock2 g r ∈ 𝔩 → 𝔩 = mk true (baseBlockLieSubalgebra 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩)) := fun 𝔩 hp hw => by
+    have hd : HasLieBlockDecomposition 𝔩 (baseBlockLieSubalgebra 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) := fun a v S => ⟨fun h => (components_mem_of_grading_normalizes m1 hp hw h).imp_left (mem_levi_iff m1 hp).2,
       fun h => lie_block_mem_of_components_mem m1 ((mem_levi_iff m1 hp).1 h.1) h.2.1 h.2.2⟩
-    have sp : IsSymplecticLieSubalgebra (projection_zero_of_neg_eigenvector 𝔩) := fun a ha => (symplectic_lie_and_symm_of_block_condition m1 (hp _ ((mem_levi_iff m1 hp).1 ha))).1
-    have k := fun a (ha : a ∈ projection_zero_of_neg_eigenvector 𝔩) v (hWitness : v ∈ weight_polynomial_matrix_bound 𝔩) v' (hv' : v' ∈ weight_polynomial_matrix_bound 𝔩) => (hd _ _ _).1
+    have sp : IsSymplecticLieSubalgebra (baseBlockLieSubalgebra 𝔩) := fun a ha => (symplectic_lie_and_symm_of_block_condition m1 (hp _ ((mem_levi_iff m1 hp).1 ha))).1
+    have k := fun a (ha : a ∈ baseBlockLieSubalgebra 𝔩) v (hWitness : v ∈ weight_polynomial_matrix_bound 𝔩) v' (hv' : v' ∈ weight_polynomial_matrix_bound 𝔩) => (hd _ _ _).1
       (lie_bracket_lie_block _ _ _ _ _ _ m1 (sp a ha) is_symplectic_lie_zero2 ▸ 𝔩.lie_mem ((hd a v 0).2 ⟨ha, hWitness, zero_mem _⟩) ((mem_vectorPart_iff m1).1 hv'))
-    have ht : IsSplitGadget (projection_zero_of_neg_eigenvector 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) := ⟨sp, fun S hS => (symplectic_lie_and_symm_of_block_condition m1 (hp _ ((mem_symPart_iff m1).1 hS))).2,
+    have ht : IsSplitGadget (baseBlockLieSubalgebra 𝔩) (weight_polynomial_matrix_bound 𝔩) (two_pow_mono 𝔩) := ⟨sp, fun S hS => (symplectic_lie_and_symm_of_block_condition m1 (hp _ ((mem_symPart_iff m1).1 hS))).2,
       fun a ha v hWitness => by simpa using (k a ha 0 (zero_mem _) v hWitness).2.1,
       fun v hWitness v' hv' => by simpa using (k 0 (zero_mem _) v hWitness v' hv').2.2⟩
     refine ⟨hd, ht, fun A hA => ?_, fun w => LieSubalgebra.ext _ _ fun A => ?_⟩

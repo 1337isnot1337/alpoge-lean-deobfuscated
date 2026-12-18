@@ -26,7 +26,7 @@ theorem estimate_of_pointwise_and_terminal : RootMonodromy → holomorphicMeanVa
   have hEvalEq : ∀ q S, e q S = evalAt4 (complexifyPolynomial S) q := fun q S => LocalizedAnalyticEvaluation.hCoeffEq7 S q.1 q.2
   have hVC : v (Polynomial.C Δ) = aeval ξ Δ := Polynomial.aevalTower_C _ _ _
   have hEvalC : ∀ q, e q (Polynomial.C Δ) = eval q.1 Z.additional_joint_input_proof := fun q => (Polynomial.aevalTower_C _ _ _).trans (by rw [hFibreInterp.1, eval_map, aeval_def])
-  obtain ⟨R, hR, pt⟩ := LocalizedAnalyticEvaluation.compare_of_coordinate_dependence v (c := Polynomial.C Δ) (hVC ▸ (map_ne_zero_iff _ hTransBasis.1).2 fun z => Z.hDisc7 (by rw [hFibreInterp.1, z, map_zero]))
+  obtain ⟨R, hR, pt⟩ := LocalizedAnalyticEvaluation.exists_localization_subalgebra_and_lift v (c := Polynomial.C Δ) (hVC ▸ (map_ne_zero_iff _ hTransBasis.1).2 fun z => Z.hDisc7 (by rw [hFibreInterp.1, z, map_zero]))
   rw [hVC] at hR pt
   have hExistsEv : ∀ q ∈ Z.periodPoints2, ∃ ev : R →ₐ[k] ℂ, ∀ (x : R) (n : ℕ) S, v S = aeval ξ Δ ^ n * x → ev x = e q S / e q (Polynomial.C Δ) ^ n := fun q hq => by
     obtain ⟨P, hP, -, hPEval⟩ := hFibreInterp.2.1
@@ -51,7 +51,7 @@ theorem estimate_of_pointwise_and_terminal : RootMonodromy → holomorphicMeanVa
   let W : Fin p → Fin p → R := fun i j => ⟨D' i (ξ j), hRMem (.inr (.inr (.inr (i, j))))⟩
   refine ⟨analytic_at_aeval_tower, fun y => .of fun j i => ev (y, σ y) (V j i), LocalizedAnalyticEvaluation.continuous_on_matrix_of_entries fun j i => (analytic_at_aeval_tower (V j i)).continuousOn, fun y hy => ⟨?_, fun a j => ?_⟩⟩
   · exact LocalizedAnalyticEvaluation.det_eval_ne_zero_of_left_inverse _ V W fun i l => (f2 i (τ l)).symm.trans (d' i l)
-  · refine LocalizedAnalyticEvaluation.shiftDerivation (fun y => (ev (y, σ y)).comp (Subalgebra.inclusion h)) δ (fun i => ev (y, σ y) (V j i)) (restrictToVar j)
+  · refine LocalizedAnalyticEvaluation.fderiv_eq_sum_derivation_of_adjoin_eq_top (fun y => (ev (y, σ y)).comp (Subalgebra.inclusion h)) δ (fun i => ev (y, σ y) (V j i)) (restrictToVar j)
       (fun a => (analytic_at_aeval_tower (Subalgebra.inclusion h a) y hy).differentiableAt) hs (fun a ha => ?_) a
     obtain ⟨S, b⟩ := hS (.inr (.inl (.inl ⟨a, ha⟩)))
     obtain ⟨S', b'⟩ := hS (.inr (.inl (.inr (j, ⟨a, ha⟩))))

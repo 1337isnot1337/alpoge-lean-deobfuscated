@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.scaleParams.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 private theorem primeInterval_mem_bounds2 {J : ℝ} (hIndexJ : 0 ≤ J) {P : Nat.Primes} (hP : P ∈ primeInterval J) :
     J ^ 10 ≤ ((P : ℕ) : ℝ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10 := by

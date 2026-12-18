@@ -177,7 +177,7 @@ theorem v_supported_on_initial_coords (hx : Eqv x) (hg : finitaryLinearGroup.Sup
 
 variable [W.IsDense]
 
-theorem up_is_shear_invariant_family {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G) :
+theorem up_is_shear_invariant_family {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G) :
     IsShearInvariantFamily (G.up (j + 1)) (j * logWindowWidth η) :=
   let ⟨symmetric2, flat, symmetricData, unit, mass, _⟩ := AuxiliaryTheory.PrimeCoordinates.Good.up_properties_of_le h hG (Nat.le_succ j)
   ⟨symmetric2, flat, symmetricData, unit, mass⟩

@@ -198,10 +198,10 @@ theorem fiber_card_le_degree (L : FunctionFieldInputs) {X : Frame Qbar K} (hx : 
         (IntermediateField.algebraMap_mem Qbar⟮(X.x - algebraMap Qbar K x0)⁻¹⟯ x0)
       rwa [← hxe] at h
   have hfin := L.finiteSupport2 Qbar K _ hInvNe
-  have hPlaceEq : ∀ P : Place5 Qbar K, (ValuedFunctionFields.isBetweenAt_of_affine Qbar (X.x - algebraMap Qbar K x0)⁻¹) P =
+  have hPlaceEq : ∀ P : Place5 Qbar K, (ValuedFunctionFields.principalDivisor Qbar (X.x - algebraMap Qbar K x0)⁻¹) P =
       P.order3 (X.x - algebraMap Qbar K x0)⁻¹ := by
     intro P
-    unfold ValuedFunctionFields.isBetweenAt_of_affine Divisor2.ofFunctionOrZero
+    unfold ValuedFunctionFields.principalDivisor Divisor2.ofFunctionOrZero
     rw [dif_pos (show (Function.support fun P : Place5 Qbar K =>
       P.order3 (X.x - algebraMap Qbar K x0)⁻¹).Finite from hfin)]
     rfl
@@ -212,15 +212,15 @@ theorem fiber_card_le_degree (L : FunctionFieldInputs) {X : Frame Qbar K} (hx : 
     rcases hT y hy with h | h
     · exact absurd h hu0
     · omega
-  have hsub : T ⊆ (ValuedFunctionFields.isBetweenAt_of_affine Qbar (X.x - algebraMap Qbar K x0)⁻¹).support := by
+  have hsub : T ⊆ (ValuedFunctionFields.principalDivisor Qbar (X.x - algebraMap Qbar K x0)⁻¹).support := by
     intro y hy
     rw [Finsupp.mem_support_iff, hPlaceEq]
     have := hJointLe y hy
     omega
-  have key : (T.card : ℤ) ≤ (ValuedFunctionFields.isBetweenAt_of_affine Qbar (X.x - algebraMap Qbar K x0)⁻¹).poleDegree := by
+  have key : (T.card : ℤ) ≤ (ValuedFunctionFields.principalDivisor Qbar (X.x - algebraMap Qbar K x0)⁻¹).poleDegree := by
     unfold Divisor2.poleDegree Finsupp.sum
     calc (T.card : ℤ) = ∑ y ∈ T, (1 : ℤ) := by simp
-      _ ≤ ∑ y ∈ T, max 0 (-((ValuedFunctionFields.isBetweenAt_of_affine Qbar (X.x - algebraMap Qbar K x0)⁻¹) y)) :=
+      _ ≤ ∑ y ∈ T, max 0 (-((ValuedFunctionFields.principalDivisor Qbar (X.x - algebraMap Qbar K x0)⁻¹) y)) :=
           Finset.sum_le_sum fun y hy => by
             rw [hPlaceEq]
             have := hJointLe y hy

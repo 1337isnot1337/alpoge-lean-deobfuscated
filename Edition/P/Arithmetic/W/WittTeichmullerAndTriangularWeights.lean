@@ -1,7 +1,7 @@
 /- Reading edition
-Proves Witt vector coefficient lemmas involving Teichmüller lifts, Verschiebung and
-Frobenius, a geometric expansion for inverses, and diagonal lower bounds for triangular
-slot-degree weights, then combines these components into one bound.
+First derive a formula for inverse Witt coefficients. The
+triangular pivot estimate uses the diagonal weight bound, a
+cleared quotient estimate and two reductions for monomials.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions

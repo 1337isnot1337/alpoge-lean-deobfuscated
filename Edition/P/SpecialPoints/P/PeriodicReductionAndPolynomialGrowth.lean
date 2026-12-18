@@ -148,7 +148,7 @@ theorem growth_consequence_of_point_hypotheses (H : PointCountHypotheses) : Posi
   have o : (1 : ℝ) ≤ 2 ^ R * 2 ^ R := one_le_mul_of_one_le_of_one_le (one_le_pow₀ one_le_two) (one_le_pow₀ one_le_two)
   refine ⟨_, (t z hEvalH).1, (norm2 mainCondition.scaleChain.2 (by omega) (hmSpec 0 (h0 0 fun _ => le_rfl)).2.2.1 (t z hEvalH).1 b (one_le_mul_of_one_le_of_one_le o
     (one_le_pow₀ o)) (eqv_trans2 (by positivity) (by positivity) hODE hNilpotent)).trans (le_trans (mul_le_mul_of_nonneg_right ((pow_succ' _ _).ge.trans
-      (pow_le_pow_right₀ o (Nat.succ_le_succ nil.1))) (by positivity)) (by exact_mod_cast discriminant_estimates_le_bound r)), (t z hEvalH).to (eg _ ▸ idealUnit _) ?_⟩
+      (pow_le_pow_right₀ o (Nat.succ_le_succ nil.1))) (by positivity)) (by exact_mod_cast pow_mul_pow_le_A_one r)), (t z hEvalH).to (eg _ ▸ idealUnit _) ?_⟩
   rw [eg, ga, show _ + s = z from funext fun j => (add_comm _ _).trans ((congrArg _ (mul_comm _ _)).trans (re_add_im (z j)))]
   exact (hmSpec z hEvalH).2.2
 end PureShimuraBounds2.HeightSizeComparisons.AnalyticDiscComparisons

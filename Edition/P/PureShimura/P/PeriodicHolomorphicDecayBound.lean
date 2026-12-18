@@ -8,7 +8,7 @@ import P.PureShimura.R.ReductionCellsPeakFormsAndFourierVanishing
 set_option autoImplicit false
 
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open Metric Filter Topology
 
@@ -106,4 +106,4 @@ theorem periodic_decay_bound : periodicDecayBound := by
   calc ‖g 1‖ ≤ M / R₁ := hmax
     _ = M * Real.exp (-(2 * Real.pi * s / p)) := by rw [Real.exp_neg, div_eq_mul_inv]
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

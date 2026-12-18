@@ -1,7 +1,7 @@
 /- Reading edition
-Clears denominators in rational multivariate polynomials, bounds polynomial sizes, shows
-nonzero rationals have unit valuation, proves renamed polynomials avoid omitted variables,
-and establishes coordinate valuation properties.
+A valuation subring containing ℚ gives every nonzero rational value one. The
+proof also clears denominators, bounds polynomial sizes and shows why a variable
+outside the image of a renaming cannot divide a nonzero renamed polynomial.
 -/
 
 module

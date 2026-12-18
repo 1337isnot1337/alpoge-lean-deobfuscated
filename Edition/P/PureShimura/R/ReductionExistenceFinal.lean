@@ -8,7 +8,7 @@ import P.PureShimura.T.TotallyRealScalarRestriction
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Module PureShimura2.L PureShimura2.Top.U NumberField PureShimura2.E.Estimates31
 
 theorem localShift_holds : totallyRealDescentStatement := by
@@ -61,7 +61,7 @@ theorem localShift_holds : totallyRealDescentStatement := by
     ⟨⟨1, one_pos, le_rfl, fun i k => (Rat.den_intCast _).dvd⟩, ?_, hAdIntertwines, fun y a => map_mem_hermitianDomain pt a, (Int.abs_eq_natAbs _).le,
       fun x _ => ?_⟩, h.bound l D₀.mem, fun a u => ?_⟩, ⟨hIntMatrixCastInjective (h.eq_of_proj_mul_ratCastMatrix_eq ?_), fun i a _ => ⟨trivial, fun b _ => ?_⟩⟩, h.perm_apply_eq_of_fixes_torsion,
     (congrArg _ (ratCastMatrix_intCast2 ι).symm).trans hι, l, fun f => ⟨ω f, mem_centralizer_iff3.1 (hOmegaSpec f), hω f⟩, Matrix.ext fun i k => ?_, fun i k => ?_⟩
-  · have : D₀.y₀ ∈ project2 ((⊥ : ShiftedBaseIndex m).comap (queryKey ι).mulVecLin) := mem_realSpan_comap_iff.2 ((show realMatrix (queryKey ι) *ᵥ D₀.y₀ = 0 from z) ▸ zero_mem _)
+  · have : D₀.y₀ ∈ project2 ((⊥ : RationalSubspace m).comap (queryKey ι).mulVecLin) := mem_realSpan_comap_iff.2 ((show realMatrix (queryKey ι) *ᵥ D₀.y₀ = 0 from z) ▸ zero_mem _)
     rw [Submodule.comap_bot, ker] at this
     exact (realSpan_le_iff (W := ⊥)).2 (fun x a => by rw [(Submodule.mem_bot ℚ).1 a]; exact funext fun _ => Rat.cast_zero) this
   · obtain ⟨f, rfl⟩ := cn a u
@@ -102,4 +102,4 @@ theorem localShift_holds : totallyRealDescentStatement := by
     exact (show _ = (b : F) from e) ▸ b.isIntegral_coe
 
 theorem reduction_exists_of_domain_props (hA : Siegel2.F.domainAutomorphismProperties) : reductionExistsStatement := reduction_exists_of_descent hA localShift_holds
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

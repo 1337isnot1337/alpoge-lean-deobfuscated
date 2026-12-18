@@ -1,7 +1,8 @@
 /- Reading edition
-Defines recursion using earlier sequence entries, proves its defining equation under
-prefix dependence, and establishes polynomial differentiation and Witt truncation
-formulas.
+Defines recursion using earlier sequence entries and proves its defining equation under
+prefix dependence. It bounds the total degree of a partial derivative by the total degree
+of the polynomial. It gives the coefficient formula for the Witt translation that keeps
+coefficients up to the chosen index and zeroes the rest.
 -/
 
 import Q.AdditionalResults.T.TeichmullerScalingAndFilteredWitt
@@ -52,7 +53,7 @@ end Degree
 section Basic
 
 theorem coeff_translateWitt {p : ℕ} {S : Type} [CommRing S] (j n : ℕ) (a : WittVector p S) :
-    (EquivariantBasisChanges.translateWitt j a).coeff n = if n ≤ j then a.coeff n else 0 := rfl
+    (FilteredWittAux.truncWitt j a).coeff n = if n ≤ j then a.coeff n else 0 := rfl
 
 end Basic
 

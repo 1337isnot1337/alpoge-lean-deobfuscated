@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes algebraic identities for spans of column images and cut-out preimage
-intersections under matrix row, column and block concatenation, multiplication, empty
-index types and comaps.
+Proves column span and row preimage identities for block matrices, products and
+pullbacks. Rewrites (m(X) ⊔ L^ι) ⊓ t⁻¹(m′(X′) ⊔ L^κ) as the [m, 0]-image of (X ×
+X′) ⊓ [t m, −m′]⁻¹(L^κ) joined with L^ι.
 -/
 
 module
@@ -18,34 +18,34 @@ open SubmoduleModel SubmoduleModel.Sub
 variable {M : SubmoduleModel.{0} ℚ} {ι ι' κ κ' μ μ' : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ']
   [Fintype μ] [Fintype μ']
 
-theorem mem_product_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
-    x ∈ (importedIteratedJumpAckermannBound p K).1 ↔ ∀ k, (fun _ => act2 M.W p x k) ∈ (K k).1 := by
-  simp only [importedIteratedJumpAckermannBound, mem_finset_inf, mem_univ, forall_true_left]
+theorem mem_cutOut_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
+    x ∈ (matrixPreimage p K).1 ↔ ∀ k, (fun _ => matrixAction M.W p x k) ∈ (K k).1 := by
+  simp only [matrixPreimage, mem_finset_inf, mem_univ, forall_true_left]
   rfl
 
 theorem cutOut_fromRows (p : Matrix κ μ ℚ) (p' : Matrix κ' μ ℚ) (K : κ → M.Sub Unit) (K' : κ' → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (fromRows p p') (Sum.elim K K') = importedIteratedJumpAckermannBound p K ⊓
-        importedIteratedJumpAckermannBound p' K' :=
-  ext2 fun x => by simp only [mem_product_iff, Sub.mem_inf2, arithmeticAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr]
+    matrixPreimage (fromRows p p') (Sum.elim K K') = matrixPreimage p K ⊓
+        matrixPreimage p' K' :=
+  ext2 fun x => by simp only [mem_cutOut_iff, Sub.mem_inf2, matrixAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr]
 
 theorem cutOut_fromBlocks (p : Matrix κ μ ℚ) (p' : Matrix κ' μ' ℚ) (K : κ → M.Sub Unit) (K' : κ' → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (fromBlocks p 0 0 p') (Sum.elim K K') =
-        (importedIteratedJumpAckermannBound p K).blockSum (importedIteratedJumpAckermannBound p' K') :=
+    matrixPreimage (fromBlocks p 0 0 p') (Sum.elim K K') =
+        (matrixPreimage p K).blockSum (matrixPreimage p' K') :=
   ext2 fun x => by
-    simp only [mem_product_iff, mem_prod2, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, add_zero,
+    simp only [mem_cutOut_iff, mem_prod2, matrixAction_fromBlocks, matrixAction_zero_apply, add_zero,
         zero_add, Sum.forall, Sum.elim_inl,
       Sum.elim_inr]
 
-theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound p K =
-    ⊤ := by simp [importedIteratedJumpAckermannBound]
+theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : matrixPreimage p K =
+    ⊤ := by simp [matrixPreimage]
 
 theorem inf_pow_comap_eq_cutOut (m : Matrix μ' μ ℚ) (K : κ → M.Sub Unit) :
-    ((univ.inf K).pow μ').comap2 m = importedIteratedJumpAckermannBound (m.submatrix Prod.fst id) (K ∘ (Prod.snd : μ' × κ → κ)) :=
+    ((univ.inf K).pow μ').comap2 m = matrixPreimage (m.submatrix Prod.fst id) (K ∘ (Prod.snd : μ' × κ → κ)) :=
   ext2 fun x => by
-    simp only [mem_product_iff, mem_comap2, Sub.mem_step_iff_fixed, mem_finset_inf, mem_univ, forall_true_left, Prod.forall]
+    simp only [mem_cutOut_iff, mem_comap2, Sub.mem_pow, mem_finset_inf, mem_univ, forall_true_left, Prod.forall]
     rfl
 
-theorem ones_comap_eq_inf (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound (of fun _ (_ : Unit) => 1) K = univ.inf K :=
+theorem ones_comap_eq_inf (K : κ → M.Sub Unit) : matrixPreimage (of fun _ (_ : Unit) => 1) K = univ.inf K :=
   inf_congr rfl fun k _ => by
     have : (fun (_ : Unit) (_ : Unit) => (1 : ℚ)) = (1 : Matrix Unit Unit ℚ) := by ext; simp
     exact (congrArg (comap2 · (K k)) this).trans (comap_one _)
@@ -79,22 +79,22 @@ theorem sup_pow_inf_comap_eq_map {ν ν' : Type} [Fintype ν] [Fintype ν'] (t :
     (m : Matrix ι ν ℚ) (m' : Matrix κ ν' ℚ) (L : M.Sub Unit) :
     (X.map m ⊔ L.pow ι) ⊓ (X'.map m' ⊔ L.pow κ).comap2 t =
       (X.blockSum X' ⊓ (L.pow κ).comap2 (fromCols (t * m) (-m'))).map (fromCols m 0) ⊔ L.pow ι := by
-  have hMapMem : ∀ {l}, l ∈ (L.pow ι).1 → act2 M.W t l ∈ (L.pow κ).1 := fun hl => map_pow_le t L ⟨_, hl, rfl⟩
+  have hMapMem : ∀ {l}, l ∈ (L.pow ι).1 → matrixAction M.W t l ∈ (L.pow κ).1 := fun hl => map_pow_le t L ⟨_, hl, rfl⟩
   refine ext2 fun x => ⟨fun ⟨h, h'⟩ => ?_, fun h => ?_⟩
   · obtain ⟨_, ⟨y, hy, rfl⟩, l, hl, rfl⟩ := mem_sup2.1 h
     obtain ⟨_, ⟨y', hy', rfl⟩, l', hl', e⟩ := mem_sup2.1 (mem_comap2.1 h')
-    refine mem_sup2.2 ⟨_, ⟨Sum.elim y y', ⟨⟨hy, hy'⟩, mem_comap2.2 ?_⟩, rfl⟩, l, hl, by simp [arithmeticAction_fromCols]⟩
-    have : act2 M.W (fromCols (t * m) (-m')) (Sum.elim y y') = l' - act2 M.W t l := by
+    refine mem_sup2.2 ⟨_, ⟨Sum.elim y y', ⟨⟨hy, hy'⟩, mem_comap2.2 ?_⟩, rfl⟩, l, hl, by simp [matrixAction_fromCols]⟩
+    have : matrixAction M.W (fromCols (t * m) (-m')) (Sum.elim y y') = l' - matrixAction M.W t l := by
       rw [map_add] at e
-      simp only [arithmeticAction_fromCols, arithmeticAction_mul_apply, arithmeticAction_neg_apply, Sum.elim_inl, Sum.elim_inr]
+      simp only [matrixAction_fromCols, matrixAction_mul_apply, matrixAction_neg_apply, Sum.elim_inl, Sum.elim_inr]
       linear_combination (norm := abel) -e
     exact this ▸ (L.pow κ).1.sub_mem hl' (hMapMem hl)
   · obtain ⟨_, ⟨z, ⟨hz₀, hz⟩, rfl⟩, l, hl, rfl⟩ := mem_sup2.1 h
     obtain ⟨hy, hy'⟩ := mem_prod2.1 hz₀
-    refine ⟨mem_sup2.2 ⟨_, ⟨_, hy, rfl⟩, l, hl, by simp [arithmeticAction_fromCols]⟩, mem_comap2.2 <|
+    refine ⟨mem_sup2.2 ⟨_, ⟨_, hy, rfl⟩, l, hl, by simp [matrixAction_fromCols]⟩, mem_comap2.2 <|
       mem_sup2.2 ⟨_, ⟨_, hy', rfl⟩, _, (L.pow κ).1.add_mem (mem_comap2.1 hz) (hMapMem hl), ?_⟩⟩
-    simp only [arithmeticAction_fromCols, arithmeticAction_mul_apply, arithmeticAction_neg_apply,
-        arithmeticAction_zero_apply, map_add, add_zero]
+    simp only [matrixAction_fromCols, matrixAction_mul_apply, matrixAction_neg_apply,
+        matrixAction_zero_apply, map_add, add_zero]
     abel
 
 end AuxiliaryTheory.PlanarValuation.NormRealization

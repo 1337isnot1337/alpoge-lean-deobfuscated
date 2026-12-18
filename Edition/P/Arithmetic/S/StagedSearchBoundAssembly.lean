@@ -106,27 +106,27 @@ theorem search_height_bound_assembly : HeightSearchAssemblyStep := by
       ∀ Q ∈ l ((z.1.1, z.1.1 - k), level2 G L k), realFixedCentralizer (((z.1.1, z.1.2), T, Q), L.getD k 0), ?_, ?_⟩
   · exact computable_nat_add6.comp (computable_nat_mul6.comp snd (hGAux.comp (computable_nat_add6.comp fst snd)))
       (computable_nat_mul6.comp snd (computable_nat_mul6.comp fst (computable_nat_add6.comp fst (const 1))))
-  · have h5 := hE.comp hPp (f := fun y : ((((((ℕ × List SearchProcedure2) × ℕ) × List ℕ) × ℕ) × List ℕ) × List SearchProcedure2) =>
+  · have h5 := hE.comp hPp (f := fun y : ((((((ℕ × List SignedPolynomialCode) × ℕ) × List ℕ) × ℕ) × List ℕ) × List SignedPolynomialCode) =>
         (((y.1.1.1.1.1.1, y.1.1.1.1.1.2), y.1.2, y.2), y.1.1.1.2.getD y.1.1.2 0))
       (pair (pair (pair (fst.comp (fst.comp (fst.comp (fst.comp (fst.comp fst)))))
         (snd.comp (fst.comp (fst.comp (fst.comp (fst.comp fst))))))
         (pair (snd.comp fst) snd)) (computable_list_getD (snd.comp (fst.comp (fst.comp fst))) (snd.comp (fst.comp fst))))
-    have h4 := hE.all h5 (l := fun u : ((((ℕ × List SearchProcedure2) × ℕ) × List ℕ) × ℕ) × List ℕ =>
+    have h4 := hE.all h5 (l := fun u : ((((ℕ × List SignedPolynomialCode) × ℕ) × List ℕ) × ℕ) × List ℕ =>
         l ((u.1.1.1.1.1, u.1.1.1.1.1 - u.1.2), level2 G u.1.1.2 u.1.2))
       (hl.comp (pair (pair (fst.comp (fst.comp (fst.comp (fst.comp fst))))
         (hsub.comp (fst.comp (fst.comp (fst.comp (fst.comp fst)))) (snd.comp fst)))
         (hGMono.comp (snd.comp (fst.comp fst)) (snd.comp fst))))
-    have h3 := hE.all h4 (l := fun v : (((ℕ × List SearchProcedure2) × ℕ) × List ℕ) × ℕ =>
+    have h3 := hE.all h4 (l := fun v : (((ℕ × List SignedPolynomialCode) × ℕ) × List ℕ) × ℕ =>
         exists_bounded_related_representative (List.range v.1.1.1.1, v.1.1.1.1 - v.2))
       (hEnum2.comp (pair (Primrec.list_range.to_comp.comp (fst.comp (fst.comp (fst.comp fst))))
         (hsub.comp (fst.comp (fst.comp (fst.comp fst))) snd)))
-    have h2 := hE.boundedSearch h3 (n := fun w : ((ℕ × List SearchProcedure2) × ℕ) × List ℕ => w.1.1.1) (fst.comp (fst.comp fst))
+    have h2 := hE.boundedSearch h3 (n := fun w : ((ℕ × List SignedPolynomialCode) × ℕ) × List ℕ => w.1.1.1) (fst.comp (fst.comp fst))
     obtain ⟨_, hle⟩ := Primrec.nat_le
-    have hA : Computable fun w : ((ℕ × List SearchProcedure2) × ℕ) × List ℕ => w.1.1.1 + level2 G w.2 w.1.1.1 :=
+    have hA : Computable fun w : ((ℕ × List SignedPolynomialCode) × ℕ) × List ℕ => w.1.1.1 + level2 G w.2 w.1.1.1 :=
       computable_nat_add6.comp (fst.comp (fst.comp fst)) (hGMono.comp snd (fst.comp (fst.comp fst)))
-    have hDecComputable : Computable fun w : ((ℕ × List SearchProcedure2) × ℕ) × List ℕ => decide (w.1.1.1 + level2 G w.2 w.1.1.1 ≤ w.1.2) :=
+    have hDecComputable : Computable fun w : ((ℕ × List SignedPolynomialCode) × ℕ) × List ℕ => decide (w.1.1.1 + level2 G w.2 w.1.1.1 ≤ w.1.2) :=
       (hle.to_comp.comp (hA.pair (snd.comp fst))).of_eq fun _ => decide_eq_decide.2 Iff.rfl
-    have h1 := hE.and (ComputablePred.to_re (p := fun w : ((ℕ × List SearchProcedure2) × ℕ) × List ℕ =>
+    have h1 := hE.and (ComputablePred.to_re (p := fun w : ((ℕ × List SignedPolynomialCode) × ℕ) × List ℕ =>
         w.1.1.1 + level2 G w.2 w.1.1.1 ≤ w.1.2) ⟨inferInstance, hDecComputable⟩) h2
     exact hE.ex h1
   intro N E

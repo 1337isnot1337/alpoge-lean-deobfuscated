@@ -59,76 +59,76 @@ theorem pairing_smul_right (t : ℝ≥0) (X Y : EquivariantFiltrationPair a) : p
 
 theorem pairing_self (X : EquivariantFiltrationPair a) : pairing4 X X = norm2 (X.f 0) ^ 2 := inner_self _
 
-theorem gram_same_coordinate (h : Compatible3 X Y) (s) : pairing2 (X.coordinateSetoid s) (Y.coordinateSetoid s) = pairing4 X Y / 2 := by
+theorem gram_same_coordinate (h : Compatible3 X Y) (s) : pairing2 (X.projectiveHalfBoxSum s) (Y.projectiveHalfBoxSum s) = pairing4 X Y / 2 := by
   classical
   rw [h.gram_projective_midpoints, ite_eq_left rfl]
 
-theorem gram_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : pairing2 (X.coordinateSetoid s)
-    (Y.coordinateSetoid t) = -pairing4 X Y / 2 := by
+theorem gram_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : pairing2 (X.projectiveHalfBoxSum s)
+    (Y.projectiveHalfBoxSum t) = -pairing4 X Y / 2 := by
   classical
   rw [h.gram_projective_midpoints, ite_eq_right hst]
 
-theorem norm_coordinate_sq_eq_half (X : EquivariantFiltrationPair a) (s) : norm2 (X.coordinateSetoid s) ^ 2 = pairing4 X X / 2 := by
+theorem norm_coordinate_sq_eq_half (X : EquivariantFiltrationPair a) (s) : norm2 (X.projectiveHalfBoxSum s) ^ 2 = pairing4 X X / 2 := by
   rw [← inner_self, gram_same_coordinate X.compatible_refl]
 
-theorem orthogonal_of_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : Orthogonal2 (Y.coordinateSetoid s)
-    (Y.coordinateSetoid t) (X.coordinateSetoid s) :=
+theorem orthogonal_of_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : PairingSumZero (Y.projectiveHalfBoxSum s)
+    (Y.projectiveHalfBoxSum t) (X.projectiveHalfBoxSum s) :=
   ((Y.opposite_projective_midpoints hst).compatible_iff_inner_add_eq_zero _).1 (h.cancels_projective_midpoints hst).1
 
 theorem dist_coordinate_sq_eq_pairing (h : Compatible3 X Y) (s) :
-    dist (X.coordinateSetoid s) (Y.coordinateSetoid s) ^ 2 = (pairing4 X X + pairing4 Y Y - 2 * pairing4 X Y) / 2 := by
+    dist (X.projectiveHalfBoxSum s) (Y.projectiveHalfBoxSum s) ^ 2 = (pairing4 X X + pairing4 Y Y - 2 * pairing4 X Y) / 2 := by
   rw [dist_sq_eq_norm_sq_sub_inner, norm_coordinate_sq_eq_half, norm_coordinate_sq_eq_half, gram_same_coordinate h]
   ring
 
-theorem dist_coordinate_eq (h : Compatible3 X Y) (s t) : dist (X.coordinateSetoid s) (Y.coordinateSetoid s) =
-    dist (X.coordinateSetoid t) (Y.coordinateSetoid t) := by
+theorem dist_coordinate_eq (h : Compatible3 X Y) (s t) : dist (X.projectiveHalfBoxSum s) (Y.projectiveHalfBoxSum s) =
+    dist (X.projectiveHalfBoxSum t) (Y.projectiveHalfBoxSum t) := by
   rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_coordinate_sq_eq_pairing h, dist_coordinate_sq_eq_pairing h]
 
 variable [Algebra (ZMod p) K]
 
-def component2 (X : EquivariantFiltrationPair a) (v : OnePoint K) : M.F := X.coordinateSetoid (Function.invFun (embed2 p) v)
+def component2 (X : EquivariantFiltrationPair a) (v : OnePoint K) : M.F := X.projectiveHalfBoxSum (Function.invFun (embed2 p) v)
 
-theorem shifted_step_prime_embedding (X : EquivariantFiltrationPair a) (s) : component2 X (embed2 p s) = X.coordinateSetoid s := by
+theorem component2_embed (X : EquivariantFiltrationPair a) (s) : component2 X (embed2 p s) = X.projectiveHalfBoxSum s := by
   rw [component2, Function.leftInverse_invFun (embed2 p).injective]
 
 variable [Infinite K] [CharP K p] [PerfectRing K p]
 
-def saturated_of_lift_base (X : EquivariantFiltrationPair a) : FrobeniusProjectiveFiltration p M :=
+def projectiveLimitModel (X : EquivariantFiltrationPair a) : FrobeniusProjectiveFiltration p M :=
     projectiveLimit p (Finset.univ.map (embed2 p)) (component2 X)
 
 def indexWeight (X : EquivariantFiltrationPair a) (η : FrobeniusProjectiveFiltration p M) : ℝ :=
     ProjectiveFiltration.filtrationScore (Finset.univ.map (embed2 p)) (component2 X) η
 
-theorem compatible_pairing_sum_formula (X : EquivariantFiltrationPair a) (η : FrobeniusProjectiveFiltration p M) :
-    indexWeight X η = ∑ s, ProjectiveFiltration.localPairing (embed2 p s) (X.coordinateSetoid s) η - η.degree4 := by
-  simp only [indexWeight, ProjectiveFiltration.filtrationScore, Finset.sum_map, shifted_step_prime_embedding]
+theorem indexWeight_eq_sum_sub_degree (X : EquivariantFiltrationPair a) (η : FrobeniusProjectiveFiltration p M) :
+    indexWeight X η = ∑ s, ProjectiveFiltration.localPairing (embed2 p s) (X.projectiveHalfBoxSum s) η - η.degree4 := by
+  simp only [indexWeight, ProjectiveFiltration.filtrationScore, Finset.sum_map, component2_embed]
 
-theorem model_generic_fiber_eq_star (X : EquivariantFiltrationPair a) (t) : (saturated_of_lift_base X).eval2 t = X.star 1 t := by
-  simp only [saturated_of_lift_base, generic_fiber_projective_limit, EquivariantFiltrationPair.star, projectiveStar, _root_.one_smul]
+theorem model_generic_fiber_eq_star (X : EquivariantFiltrationPair a) (t) : (projectiveLimitModel X).eval2 t = X.star 1 t := by
+  simp only [projectiveLimitModel, generic_fiber_projective_limit, EquivariantFiltrationPair.star, projectiveStar, _root_.one_smul]
   rfl
 
-theorem interpolated_shift_norm_sq (X : EquivariantFiltrationPair a) : norm2 (saturated_of_lift_base X) = X.S := by
-  rw [S, ← model_generic_fiber_eq_star, ProjectiveFiltration.normFromZero_genericFiber]
+theorem norm_projectiveLimitModel (X : EquivariantFiltrationPair a) : norm2 (projectiveLimitModel X) = X.S := by
+  rw [S, ← model_generic_fiber_eq_star, ProjectiveFiltration.norm_eval]
 
 theorem model_satisfies_limit_condition (X : EquivariantFiltrationPair a) : ProjectiveFiltration.IsSupportingFiltration
-    (Finset.univ.map (embed2 p)) (component2 X) (saturated_of_lift_base X) := projective_limit_condition p _ _
+    (Finset.univ.map (embed2 p)) (component2 X) (projectiveLimitModel X) := projective_limit_condition p _ _
 
 theorem filtrationScore_le_genericInner (X : EquivariantFiltrationPair a) {η : FrobeniusProjectiveFiltration p M}
-    (h : η.HasFiniteDegree2) : indexWeight X η ≤ pairing2 η (saturated_of_lift_base X) :=
+    (h : η.HasFiniteDegree2) : indexWeight X η ≤ pairing2 η (projectiveLimitModel X) :=
     (model_satisfies_limit_condition X).le η h
 
-theorem index_weight_model_eq_sq (X : EquivariantFiltrationPair a) : indexWeight X (saturated_of_lift_base X) = X.S ^ 2 := by
-  rw [← interpolated_shift_norm_sq]; exact (model_satisfies_limit_condition X).eq
+theorem index_weight_model_eq_sq (X : EquivariantFiltrationPair a) : indexWeight X (projectiveLimitModel X) = X.S ^ 2 := by
+  rw [← norm_projectiveLimitModel]; exact (model_satisfies_limit_condition X).eq
 
 theorem norm_sq_variation_bounds {R : EquivariantFiltrationPair a} (h : Compatible3 X R) : X.S ^ 2 - R.S ^ 2 -
-    2 * (indexWeight X (saturated_of_lift_base R) - indexWeight R (saturated_of_lift_base R)) ≤
-    2 * ((p + 1) * dist (X.coordinateSetoid OnePoint.infty) (R.coordinateSetoid OnePoint.infty)) ^ 2 := by
+    2 * (indexWeight X (projectiveLimitModel R) - indexWeight R (projectiveLimitModel R)) ≤
+    2 * ((p + 1) * dist (X.projectiveHalfBoxSum OnePoint.infty) (R.projectiveHalfBoxSum OnePoint.infty)) ^ 2 := by
   have h₁ := ((model_satisfies_limit_condition R).norm_sq_variation_bounds (model_satisfies_limit_condition X)).2
   have h₂ : ∑ v ∈ Finset.univ.map (embed2 p), dist (component2 R v) (component2 X v) =
-      (p + 1) * dist (X.coordinateSetoid OnePoint.infty) (R.coordinateSetoid OnePoint.infty) := by
-    simp only [Finset.sum_map, shifted_step_prime_embedding]
+      (p + 1) * dist (X.projectiveHalfBoxSum OnePoint.infty) (R.projectiveHalfBoxSum OnePoint.infty) := by
+    simp only [Finset.sum_map, component2_embed]
     rw [← sum_projective_points]
     exact Finset.sum_congr rfl fun s _ => by rw [dist_comm, dist_coordinate_eq h]
-  rwa [h₂, interpolated_shift_norm_sq, interpolated_shift_norm_sq] at h₁
+  rwa [h₂, norm_projectiveLimitModel, norm_projectiveLimitModel] at h₁
 
 end AuxiliaryTheory.PrimeCoordinates.AbcCriteria

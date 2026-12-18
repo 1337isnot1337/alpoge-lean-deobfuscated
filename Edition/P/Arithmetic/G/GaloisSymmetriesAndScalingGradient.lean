@@ -149,9 +149,9 @@ theorem place_extension_criterion : PlaceExtensionCriterion := by
   obtain ⟨M, hM, -, hMSpec⟩ := hL L Ω t hb ⟨N.1 ⊔ N'.1, inferInstance⟩ ∅
   have h1 : N.1 ≤ M.1 := le_sup_left.trans hM
   have h2 : N'.1 ≤ M.1 := le_sup_right.trans hM
-  obtain ⟨m0, -, m768693⟩ := hU L Ω t hb M b
+  obtain ⟨m0, -, hValMultiple⟩ := hU L Ω t hb M b
   have n0 := (hU L Ω t hb N b).1
-  obtain ⟨e, he⟩ := m768693 w (h1 hw)
+  obtain ⟨e, he⟩ := hValMultiple w (h1 hw)
   have e0 : (0 : ℝ) < e := pos_of_mul_pos_left (he ▸ hwu ▸ n0) m0.le
   lift e to ℕ using by exact_mod_cast e0.le
   rw [Int.cast_natCast] at he e0
@@ -161,12 +161,12 @@ theorem place_extension_criterion : PlaceExtensionCriterion := by
   have : NeZero e := ⟨e1.ne'⟩
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot L e
   rw [map_pow, neg_log_pow] at he hwu
-  rw [← mul_left_cancel₀ e0.ne' he] at m0 m768693
+  rw [← mul_left_cancel₀ e0.ne' he] at m0 hValMultiple
   have bu : b.1 u ≠ 0 := fun h => m0.ne' (by rw [h, neg_log_zero])
   have u0 := (Valuation.ne_zero_iff _).1 bu
   obtain ⟨γ, g1, g2⟩ := exists_symmetry_scaling_by_root hU hIndexJ hb N b e1 hw hwu hζ.pow_eq_one
   have val : ∀ h ∈ M.1, h ≠ 0 → ∃ n : ℤ, b.1 h = b.1 (u ^ n) := fun h hh h0 =>
-    (m768693 h hh).imp fun n hn => eq_of_neg_log_eq2 ((Valuation.ne_zero_iff _).2 h0)
+    (hValMultiple h hh).imp fun n hn => eq_of_neg_log_eq2 ((Valuation.ne_zero_iff _).2 h0)
       ((Valuation.ne_zero_iff _).2 (zpow_ne_zero n u0)) (by rw [hn, map_zpow₀, neg_log_zpow3])
   have mem_of_fixes : ∀ g : Ω ≃ₐ[N.1] Ω, b.IsPullbackBy g b → g u = u → ∀ a ∈ M.1, g a = a := fun g haMem33 hBound123 a ha => by
     by_contra h
@@ -190,7 +190,7 @@ theorem place_extension_criterion : PlaceExtensionCriterion := by
     | succ k ih => rw [pow_succ', AlgEquiv.mul_apply, ih, map_mul, map_pow, hSamplesFixed, g2, pow_succ, mul_assoc]
   have hζ' := hζ.map_of_injective (algebraMap L Ω).injective
   refine ⟨e, u, ζ, γ, e1, rfl, hζ, g1, g2, fun a ha => mem_of_fixes _ (hasLabelSymmetry_pow g1 e) (by rw [hGammaPow, hζ'.pow_eq_one, one_mul]) a
-    (h2 ha), fun a ha => m768693 a (h2 ha), fun g hg => ?_, fun a ha hfix s hs => ?_⟩
+    (h2 ha), fun a ha => hValMultiple a (h2 ha), fun g hg => ?_, fun a ha hfix s hs => ?_⟩
   · obtain ⟨j, -, hj⟩ := hζ'.eq_pow_of_pow_eq_one (ξ := g u / u) (by
       rw [div_pow, ← map_pow, show g (u ^ e) = u ^ e from g.commutes ⟨_, hw⟩, div_self (pow_ne_zero _ u0)])
     refine ⟨j, fun a ha => ?_⟩

@@ -28,7 +28,7 @@ set_option maxSynthPendingDepth 3
 
 namespace EffectiveZilberPink.K.AlgIndependence
 
-theorem modular_identities_unconditional : hJ8 := modular_identities_holds ModularFiniteness.Z.ramanujan_identities_hold
+theorem modular_identities_unconditional : ModularDifferentialIdentities := modular_identities_holds ModularFiniteness.Z.ramanujan_identities_hold
 
 theorem zero_count_bound_unconditional : ComplexEquationZeroCount :=
   dominates_ack_seven_proof adjoint_pairs_proof arith_input_proof algebraic_adjoin_rules_proof frame_stability_rules_proof local_diffeo_lifting_holds (path_lifting_of_local_sections local_diffeo_lifting_holds) (zero_count_of_path_lifting adjoint_pairs_proof local_diffeo_lifting_holds (path_lifting_of_local_sections local_diffeo_lifting_holds)) argument_crossing_count_holds

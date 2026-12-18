@@ -52,7 +52,7 @@ theorem continuousWithinAt_of (c : FunctionalTranscendence.ThetaCoordinateChange
 theorem of_local_separation (frameworkInput : F.SpecialPointCountabilityAndDensity) {f : scaleFactor5.ComplexFunction2 D} (h : ∀ᶠ x in 𝓝[D.X] y, ContinuousWithinAt f D.X x ∧ (D.IsSpecialPoint x → f x = 0)) :
     ∀ᶠ x in 𝓝[D.X] y, f x = 0 := ((eventually_eventually_nhdsWithin.2 h).and self_mem_nhdsWithin).mono fun x ⟨e, m⟩ => by
   have := mem_closure_iff_nhdsWithin_neBot.1 ((frameworkInput D).2.2 ⊤ x ⟨m, fun _ _ _ _ => trivial, mem_realSpan_top⟩)
-  have s : {x' ∈ D.scheme_bound_of_auxiliary_inputs ⊤ x | D.IsSpecialPoint x'} ⊆ D.X := fun _ p => p.1.1
+  have s : {x' ∈ D.subspaceSlice ⊤ x | D.IsSpecialPoint x'} ⊆ D.X := fun _ p => p.1.1
   exact tendsto_nhds_unique_of_eventuallyEq ((e.self_of_nhdsWithin m).1.mono s) tendsto_const_nhds
     (((e.filter_mono (nhdsWithin_mono _ s)).and self_mem_nhdsWithin).mono fun z p => p.1.2 p.2.2)
 

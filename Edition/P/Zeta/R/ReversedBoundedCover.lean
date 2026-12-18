@@ -1,6 +1,12 @@
 /- Reading edition
-Proves cofinite eventuality from properties of nontrivial units and states a bounded cover
-result for translated frame combination data in the reversed cone setting.
+Proves eventually_cofinite_of_units_ne_one2: if a property P on OnePoint (PrimeFieldClosure p)
+holds at the coercion of every unit s with s ≠ 1, then P holds eventually in the cofinite filter.
+Proves bounded_cover_reversed: for U open with U ⊆ admissibleWindow p, withinBounds p
+(indicatorWeight U) lam, IsLawfulSchemeCombination S U lam m ξ, the mapFiltration compatibility
+with S.extendedRep, IsTruncatedAntitone (m + 1) c, SectionSpec S ι hφ ξ c η, and w satisfying
+CancelsOnSteps, the pairing2 of ProjectiveFiltration.constantLift _ w with η equals the pairing2
+of w with combinedCoordPoint S ι c. Warning: despite its name, bounded_cover_reversed states no
+bound and no cover; its conclusion is an equality of pairing2 values.
 -/
 
 module

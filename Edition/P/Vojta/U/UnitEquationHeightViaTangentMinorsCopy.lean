@@ -1,6 +1,9 @@
 /- Reading edition
 Duplicate excerpt reducing the height of points with nonzero 1 plus coordinate sum to
 tangent minor sums and growth-function estimates.
+Warning: `hHNonneg` states that a polynomial is nonzero, `hErrorBound` is its size
+bound, and `hCNonneg` is a defining equation for a growth constant. None is a
+nonnegativity or error estimate.
 -/
 
 module

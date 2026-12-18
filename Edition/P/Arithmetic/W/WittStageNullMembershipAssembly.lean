@@ -61,7 +61,7 @@ end CMFieldProperties2
 
 theorem stage_satisfying_le_later_prefix {ι κ : Type} [Fintype ι] [Fintype κ] {n s k : ℕ} {p : ℕ}
     [Fact p.Prime] {N : ℝ}
-    {y : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p} (x : RuleParameters2 ι Unit s k) (j : Fin s) {i : ℕ}
+    {y : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p} (x : RuleParameters2 ι Unit s k) (j : Fin s) {i : ℕ}
     (h : (j : ℕ) < i) :
     nullSpace3 p (coordinateDepth ι κ Unit n s) N y (LeadIndex κ n x j) ≤
         nullSpace3 p (coordinateDepth ι κ Unit n s) N y (prefixExpression2 κ n x i) := by
@@ -98,7 +98,7 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
   obtain ⟨r, hr⟩ : ∃ r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n), r = substitutedWittFamily p n ρ := ⟨_, rfl⟩
   obtain ⟨U, hU⟩ : ∃ U : ℕ → Unit → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n,
     U = fun j (_ : Unit) => wittFrobeniusSubstitution p _ _ (X (pl j)) ^ g j := ⟨_, rfl⟩
-  obtain ⟨y', hy'⟩ : ∃ y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p,
+  obtain ⟨y', hy'⟩ : ∃ y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p,
     y' = vertexWittFamily (s := s) (k := k) n z ρ pl := ⟨_, rfl⟩
   have hY := hYEstimate hIntAux ι κ n s k c1 c2 slotLabels widthFactor hLocalLe p z ρ pl N hρ
   have hπ := hPiEstimate hIntAux ι κ n s k c1 c2 slotLabels widthFactor hLocalLe p z ρ pl N
@@ -157,18 +157,18 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
   have hGiLeK : g i ≤ k := hgEq ▸ Nat.lt_succ_iff.1 (x.2.2.1 i f).2
   have hOneLeCastGi : (1 : ℝ) ≤ g i := Nat.one_le_cast.2 hgPos
   have hCastGiLeK : (g i : ℝ) ≤ k := Nat.cast_le.2 hGiLeK
-  show _ ∈ nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (((prefixExpression2 κ n x i ⊓ product_le_sections κ n i) ⊓ baseConstraint κ n) ⊓
+  show _ ∈ nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (((prefixExpression2 κ n x i ⊓ coordinateStageConstraint κ n i) ⊓ baseConstraint κ n) ⊓
     .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) + errorThreshold2 k s)))
   rw [null_space_inf_eq_sup, null_space_inf_eq_sup, null_space_inf_eq_sup, hgEq]
   obtain ⟨Z₀, hZEqSup⟩ : ∃ Z₀, Z₀ = nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (prefixExpression2 κ n x i) ⊔
-    nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (product_le_sections κ n i) ⊔ nullSpace3 p (coordinateDepth ι κ Unit n s) N y'
+    nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (coordinateStageConstraint κ n i) ⊔ nullSpace3 p (coordinateDepth ι κ Unit n s) N y'
         (baseConstraint κ n) ⊔
     nullSpace3 p (coordinateDepth ι κ Unit n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i) + errorThreshold2 k s))) :=
           ⟨_, rfl⟩
   have hXSatisfyingLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (prefixExpression2 κ n x i) ≤ Z₀ :=
     hZEqSup ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-  have hISatisfyingLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (product_le_sections κ n i) ≤ Z₀ :=
+  have hISatisfyingLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (coordinateStageConstraint κ n i) ≤ Z₀ :=
     hZEqSup ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
   have hDepthBound : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (baseConstraint κ n) ≤ Z₀ :=
       hZEqSup ▸ le_sup_of_le_left le_sup_right
@@ -241,7 +241,7 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
       refine algHom_mem_of_support_monomials (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r)
           (Z := Z.comap (LinearMap.mulRight _ C))
         fun a ha => (hZSpec _).2 ?_
-      have h1 := mem_weightedDegGeOne.1 (pow_le_weightAtLeast_mul inf_le_left b hB) a ha
+      have h1 := mem_weightAtLeast_iff.1 (pow_le_weightAtLeast_mul inf_le_left b hB) a ha
       have h2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 (pow_le_weightAtMost_mul inf_le_right b hB) a ha)
           (by linarith : (0 : ℝ) ≤ k)
       have := mem_null_space_iff3.2 (hY i a _ _ (by linarith) (mul_mem_weightAtMost (copy_index_mem_weight_at_most_iff2.2 hC) hR2)

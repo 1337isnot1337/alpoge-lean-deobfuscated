@@ -50,8 +50,8 @@ theorem fiber_step_height_and_distance_bounds : embeddingDist_pseudometric_facts
   have hm : (3 : ℝ) ≤ S.P.m := by exact_mod_cast S.P.m_ge_three
   have hM : (6 : ℝ) * (S.P.m + 1) + 1 ≤ S.P.M := by exact_mod_cast S.P.hM
   have hMSubPos : (0 : ℝ) < S.P.M - 1 := by linarith
-  have hμ : S.P.conjugateExponent - 1 = 1 / (S.P.M - 1) := by unfold Orthogonal2.conjugateExponent; field_simp; ring
-  have hE : (60 : ℝ) * S.P.m ^ 3 * S.P.quarticScaleBound * S.P.s₁ ≤ S.P.E := by unfold Orthogonal2.quarticScaleBound; exact_mod_cast S.P.hE
+  have hμ : S.P.conjugateExponent - 1 = 1 / (S.P.M - 1) := by unfold InterpolationParams.conjugateExponent; field_simp; ring
+  have hE : (60 : ℝ) * S.P.m ^ 3 * S.P.quarticScaleBound * S.P.s₁ ≤ S.P.E := by unfold InterpolationParams.quarticScaleBound; exact_mod_cast S.P.hE
   have hs : S.P.s₀ ≤ S.P.s₁ := by
     have := S.P.hs₁; have := S.P.hm; have := Nat.le_self_pow two_ne_zero S.P.s₀; omega
   have hEPos : (0 : ℝ) < S.P.E := by

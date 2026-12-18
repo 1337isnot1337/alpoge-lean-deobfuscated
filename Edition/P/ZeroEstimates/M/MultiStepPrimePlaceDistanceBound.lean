@@ -131,7 +131,7 @@ theorem exists_window_scaled_tower_profile (sc : InfiniteDepthScaling) (g : Exte
 
 section
 
-attribute [-instance] AuxiliaryTheory.EffectiveMixedShimuraModelForm.instNeZeroNatHPowValPrime_p
+attribute [-instance] AuxiliaryTheory.GrowthScaleModels.instNeZeroNatHPowValPrime_p
 
 theorem exists_stage_dist_bound (hS : ProfilePerturbationBound) : ∃ c : ℕ, ∀ (w : Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleConditions2 c sc g →
     ∀ (P : Nat.Primes), (P : ℝ) ≤ sc.T →

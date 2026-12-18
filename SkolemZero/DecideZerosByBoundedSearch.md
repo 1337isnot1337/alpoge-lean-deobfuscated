@@ -20,7 +20,7 @@ an arbitrary zero has a witness in the finite window.
 | Archive declaration and lines | Reading declaration | Teaching declaration |
 | --- | --- | --- |
 | `w258589`, 12–17 | `natAbs_eq_encode_succ_div_two` | `integerMagnitudeFromCode` |
-| `w588433`, 19–22 | `primrec_natAbs2` | `primitiveMagnitudeOfPrimitiveFunction` |
+| `w588433`, 19–22 | `primrec_natAbs` | `primitiveMagnitudeOfPrimitiveFunction` |
 | `w015514`, 24–25 | `recurrenceInputHeight` | `recurrenceAbsoluteHeight` |
 | `w724026`, 27–31 | `primrec_recurrence_input_height` | `recurrenceAbsoluteHeightPrimrec` |
 | `w959293`, 33–41 | `nat_abs_le_fold_max_of_mem` | `entryMagnitudeLeListMaximum` |

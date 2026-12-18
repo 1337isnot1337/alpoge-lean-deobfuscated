@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that adding a frame-transformed lifted residue to a second residue coordinate gives
-a balanced map, and that this transformation preserves nondegeneracy of paired random
-residue vectors.
+a balanced map, and that this transformation preserves uniformity of paired random residue
+vectors. The name `nondegenerate_addLift_frame_pair` states uniformity, not
+nondegeneracy.
 -/
 
 module
@@ -51,7 +52,7 @@ theorem nondegenerate_addLift_frame_pair (v : IntegralProjectivePoint) (P : Samp
   have hg : ∀ {a' b' : Φ × Fin (r + 1) → ℕ} [∀ α, NeZero (a' α)] [∀ α, NeZero (b' α)],
       isBalancedMap (fun p : (∀ α, ZMod (a' α)) × (∀ α, ZMod (b' α)) => addLift p.2 (transformRows v (lift p.1))) :=
     fun {a' b'} _ _ => isBalanced_addLift_frame (a := a') (b := b') v
-  have hIndep : isBalancedMap (fun quad : ((∀ α, ZMod (a α)) × (∀ α, ZMod (b α))) × ((∀ α, ZMod (c α)) × (∀ α, ZMod (d α))) =>
+  have hBalancedPair : isBalancedMap (fun quad : ((∀ α, ZMod (a α)) × (∀ α, ZMod (b α))) × ((∀ α, ZMod (c α)) × (∀ α, ZMod (d α))) =>
       (addLift quad.1.2 (transformRows v (lift quad.1.1)), addLift quad.2.2 (transformRows v (lift quad.2.1)))) := by
     rintro ⟨x, y⟩
     have e : {quad : ((∀ α, ZMod (a α)) × (∀ α, ZMod (b α))) × ((∀ α, ZMod (c α)) × (∀ α, ZMod (d α))) //
@@ -67,6 +68,6 @@ theorem nondegenerate_addLift_frame_pair (v : IntegralProjectivePoint) (P : Samp
     simp only [Fintype.card_prod] at h1 h2 ⊢
     rw [Nat.card_congr e, Nat.card_prod, ← h1, ← h2]
     ring
-  exact nondegenerate_comp_balanced hIndep (fun o => (P o, R o)) hPR
+  exact nondegenerate_comp_balanced hBalancedPair (fun o => (P o, R o)) hPR
 
 end ZetaTheory.GradedFlag.OffsetEmbeddingComparison

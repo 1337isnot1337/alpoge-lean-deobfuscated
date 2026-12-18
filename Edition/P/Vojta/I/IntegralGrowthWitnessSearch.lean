@@ -10,7 +10,7 @@ namespace ArithmeticCore.Vojta
 namespace GrowthWitnessSearch
 open MvPolynomial V.SchemeSetting2 SearchHeights2
 
-def Good (E : List SearchProcedure2) (x : ℕ → ℂ) (n : ℕ) (D : MvPolynomial ℕ ℤ) (pPoly R : ℕ → MvPolynomial ℕ ℤ) : Prop :=
+def Good (E : List SignedPolynomialCode) (x : ℕ → ℂ) (n : ℕ) (D : MvPolynomial ℕ ℤ) (pPoly R : ℕ → MvPolynomial ℕ ℤ) : Prop :=
   aeval x D ≠ 0 ∧ ∀ θ : ℂ, aeval x D * θ ^ (n + 1) + ∑ k ∈ Finset.range (n + 1), aeval x (pPoly k) * θ ^ k = 0 →
     ∀ c ∈ E, c.val (interleave6 x fun i => if i < variableIndexBound E then aeval (prepend θ x) (R i) / aeval x D else 0) = 0
 
@@ -26,7 +26,7 @@ theorem aeval_prepend_eval_polynomial (x : ℕ → ℂ) (D : MvPolynomial ℕ �
   rw [e1, e0, ← hP k, Algebra.smul_def, IntermediateField.algebraMap_apply]
   ring
 
-theorem exists_growth_function_of_satisfaction (hWitness40 : ComplexEmbeddingFacts) (E : List SearchProcedure2) (x : ℕ → ℂ) (hs : HasAuxiliarySolution E x) :
+theorem exists_growth_function_of_satisfaction (hWitness40 : ComplexEmbeddingFacts) (E : List SignedPolynomialCode) (x : ℕ → ℂ) (hs : HasAuxiliarySolution E x) :
     ∃ n D pPoly R, Good E x n D pPoly R := by
   classical
   obtain ⟨y, hy, halg⟩ := hWitness40.witness E x hs

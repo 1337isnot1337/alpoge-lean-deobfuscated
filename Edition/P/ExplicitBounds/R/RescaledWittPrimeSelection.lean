@@ -54,7 +54,7 @@ theorem null_mono_of_rescale2 (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι 
       (iInf_mono fun f => mul_le_mul' (sup_le_sup (sup_le_sup_left base _) ih) one))
 
 theorem witt_vanishing_of_prime_selection {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ]
-    {n s k J₀ Q : ℕ} (hk : 0 < k) (h : ArithmeticCore.PrimeSelectionBound ι κ φ n s (4 * k ^ 2) J₀ Q) :
+    {n s k J₀ Q : ℕ} (hk : 0 < k) (h : ArithmeticCore.PrimeSelectionVanishing ι κ φ n s (4 * k ^ 2) J₀ Q) :
     WittVanishingPrimeSelection ι κ φ n s k J₀ Q := by
   intro J z ρ u g τ γ M hBound hz hρ hu hM hParamSpec
   have hc : (0 : ℝ) < 4 * k := by positivity

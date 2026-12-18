@@ -8,7 +8,7 @@ import P.NumberFields.W.WittLabelSymmetryAndFrameTransportPart3
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 open AuxiliaryTheory.PrimeCoordinates (Uniform2 uniform_fibers_surjective_add_hom)
 

@@ -37,13 +37,13 @@ def Preliminaries4 {N n : ℕ} (C : Pair N n) (η : ComplexVec N → ComplexVec 
   fderiv ℂ η x x = 0 ∧ ∀ X, C.IsSmoothFormDisk X → X 0 = x → normSq2 (fderiv ℂ η x (deriv X 0)) ≤ L
 
 def PeriodWeightJacobianBound : Prop := ∀ (M n : ℕ) (C : Pair (M + 1) n) (Z : PeriodRepresentation n) (u : Log2.PeriodFrame C Z),
-  0 < n → (∀ p ∈ Z.periodPoints2, ∃ D, ∀ᶠ x in 𝓝 (Z.ratio_const_of_sq_eq u.num 1 p), C.hasTangentGrowthBound x D) →
-  (∃ h : MvPolynomial (Fin n) ℂ, h ≠ 0 ∧ ∀ p ∈ Z.periodPoints2, eval p.1 h ≠ 0 → C.LowerBoundCondition 0 (Z.ratio_const_of_sq_eq u.num 1 p)) →
+  0 < n → (∀ p ∈ Z.periodPoints2, ∃ D, ∀ᶠ x in 𝓝 (Z.normalizedPolynomialEval u.num 1 p), C.hasTangentGrowthBound x D) →
+  (∃ h : MvPolynomial (Fin n) ℂ, h ≠ 0 ∧ ∀ p ∈ Z.periodPoints2, eval p.1 h ≠ 0 → C.LowerBoundCondition 0 (Z.normalizedPolynomialEval u.num 1 p)) →
   ∃ (w : ComplexVec n × ℂ → ℝ) (A : ℝ), Z.isViscosityPshOnBranches w ∧ (∀ p ∈ Z.periodPoints2, w p ≤ A + 1 * Real.log (1 + normSq2 p.1) -
-      ((n + 1) * (C.k + 1) + 1 : ℕ) * Real.log (normSq2 (Z.ratio_const_of_sq_eq u.num 1 p))) ∧
+      ((n + 1) * (C.k + 1) + 1 : ℕ) * Real.log (normSq2 (Z.normalizedPolynomialEval u.num 1 p))) ∧
     ∀ (η : ComplexVec (M + 1) → ComplexVec n) (L : ℝ) U t, 0 < L → Z.IsLocalSection U t →
-      (∀ ξ ∈ U, Preliminaries4 C η L (Z.ratio_const_of_sq_eq u.num 1 (ξ, t ξ))) → ∀ ξ ∈ U,
-        viscosityLeviBoundAt ((3 * L ^ n)⁻¹ * complexJacobianNormSq (fun ζ => η (Z.ratio_const_of_sq_eq u.num 1 (ζ, t ζ))) ξ) (fun ζ => w (ζ, t ζ)) ξ
+      (∀ ξ ∈ U, Preliminaries4 C η L (Z.normalizedPolynomialEval u.num 1 (ξ, t ξ))) → ∀ ξ ∈ U,
+        viscosityLeviBoundAt ((3 * L ^ n)⁻¹ * complexJacobianNormSq (fun ζ => η (Z.normalizedPolynomialEval u.num 1 (ζ, t ζ))) ξ) (fun ζ => w (ζ, t ζ)) ξ
 
 def HomogeneousRatioDiskDerivativeBound : Prop := ∀ (N n M e : ℕ) (C : Pair N n) (S : Set (ComplexVec (M + 1)))
   (a₀ : Fin (M + 1) → MvPolynomial (Fin N) ℂ) (T : Fin n → Fin (M + 1)) (c R : ℝ), 0 ∉ S →

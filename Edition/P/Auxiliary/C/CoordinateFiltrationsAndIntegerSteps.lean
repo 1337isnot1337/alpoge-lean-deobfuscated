@@ -18,7 +18,7 @@ open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace
-theorem IsFiltration.of_abs_le {L : Type*} [CompleteValuedLattice L] {f : ℝ → L} (anti : Antitone f)
+theorem IsFiltration.of_left_const_of_bounded {L : Type*} [CompleteValuedLattice L] {f : ℝ → L} (anti : Antitone f)
     (left : ∀ a, ∃ ε > 0, ∀ s ∈ Set.Ioc (a - ε) a, f s = f a) (low : ∃ a, f a = ⊤) (high : ∃ a, f a = ⊥) :
     IsFiltration f := by
   obtain ⟨⟨a₀, ha₀⟩, ⟨b₀, hb₀⟩⟩ := And.intro low high

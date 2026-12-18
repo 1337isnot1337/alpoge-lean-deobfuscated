@@ -1,6 +1,6 @@
 /- Reading edition
-Combines entry size and row sparsity estimates to bound integer matrix volumes in terms of
-image dimension and logarithmic costs of matrix sizes.
+For generated S and |tᵢⱼ| ≤ q with q > 0, volume is at most image dimension times log q plus
+twice the size cost. The degree inequality includes τ minus four times the ambient dimension.
 -/
 
 module
@@ -20,7 +20,7 @@ theorem row_log_cost_from_rows (g : Matrix κ ι ℤ) (g' : Matrix κ' ι ℤ) :
     logRowSupport g + logRowSupport g' :=
   Fintype.sum_sum_type _
 
-theorem rowLogCost_le_sizeLogCost {g : Matrix κ ι ℤ} {n : ℕ} (h : ∀ k, ∃ s : Finset ι, s.card ≤ n ∧ ∀ i, g k i ≠ 0 → i ∈ s) :
+theorem logRowSupport_le_card_mul_log {g : Matrix κ ι ℤ} {n : ℕ} (h : ∀ k, ∃ s : Finset ι, s.card ≤ n ∧ ∀ i, g k i ≠ 0 → i ∈ s) :
     logRowSupport g ≤ Fintype.card κ * Real.log (1 + n) := by
   rw [logRowSupport, ← nsmul_eq_mul, ← Finset.card_univ]
   refine Finset.sum_le_card_nsmul _ _ _ fun k _ => Real.log_le_log (by positivity) ?_
@@ -52,7 +52,7 @@ variable {A : ArithmeticModel} (d : DegreeTheory A) {S S' : A.M.Sub ι}
 
 theorem volume_le_of_scalar_left_inverse [DecidableEq ι] (hS : A.Generated S) {g : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} {c : ℤ} (hc : c ≠ 0)
     (hs : s * g = c • 1) {q : ℕ} (hq : ∀ k i, (g k i).natAbs ≤ q) :
-    d.volume3 S g ≤ FiniteRankModel.size2 S * Real.log q + logRowSupport g := by
+    d.volume3 S g ≤ FiniteRankModel.relativeDimension S * Real.log q + logRowSupport g := by
   have inj : Function.Injective g.mulVec := fun x y h => by
     have := congrArg s.mulVec h
     simp only [mulVec_mulVec, hs, smul_mulVec, one_mulVec] at this
@@ -61,9 +61,9 @@ theorem volume_le_of_scalar_left_inverse [DecidableEq ι] (hS : A.Generated S) {
     rw [Matrix.smul_mul, ← intMatrixCast_mul, hs, intMatrixCast_smul, intMatrixCast_one, smul_smul,
         inv_mul_cancel₀ (Int.cast_ne_zero.2 hc),
       one_smul]
-  have := d.commutant_bound_of_pow_sub g S hS inj
+  have := d.degree_image_lower_bound g S hS inj
   have := mul_le_mul_of_nonneg_left (log_entry_size_le_log_bound hq) (FiniteRankModel.dim_nonneg S)
-  rw [DegreeTheory.volume3, nsmul_eq_zero_of_mem_kernel, comap_bot_of_leftInverse hs', inf_bot_eq, deg_bot]
+  rw [DegreeTheory.volume3, kernelOnSubspace, comap_bot_of_leftInverse hs', inf_bot_eq, deg_bot]
   linarith
 
 theorem volume_block_map_le_card_log_two {X : A.M.Sub (ι ⊕ κ)} (hX : A.Generated X) :
@@ -73,17 +73,17 @@ theorem volume_block_map_le_card_log_two {X : A.M.Sub (ι ⊕ κ)} (hX : A.Gener
   linarith
 
 theorem volume_scaled_inclusion (hS : A.Generated S) {q : ℤ} (hq : q ≠ 0) :
-    d.volume3 S (q • inclRight κ ι) = FiniteRankModel.size2 S * Real.log |(q : ℝ)| := by
+    d.volume3 S (q • inclRight κ ι) = FiniteRankModel.relativeDimension S * Real.log |(q : ℝ)| := by
   classical
   have split : fromCols (0 : Matrix ι κ ℤ) (1 : Matrix ι ι ℤ) * inclRight κ ι = 1 := by
     ext i j
     simp [mul_apply, inclRight, one_apply]
-  rw [height_smul_origin_fixed d hS hq, volume_eq_add_of_split d split, image_inr_eq_bot_sum,
+  rw [volume_smul d hS hq, volume_of_left_inverse d split, image_inr_eq_bot_sum,
       d.blockSum _ _ generated_bot hS, deg_bot, FiniteRankModel.dim_sum, FiniteRankModel.dim_bot]
   ring
 
 theorem volume_le_image_dim_log_add_cost (hS : A.Generated S) {t : Matrix κ ι ℤ} {q : ℕ} (hq : q ≠ 0) (ht : ∀ k i, (t k i).natAbs ≤ q) :
-    d.volume3 S t ≤ FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) * Real.log q + 2 * sizeLogCost
+    d.volume3 S t ≤ FiniteRankModel.relativeDimension (integerMatrixImage t S) * Real.log q + 2 * sizeLogCost
         (Fintype.card ι + Fintype.card κ) := by
   classical
   have hq' : (q : ℤ) ≠ 0 := Int.natCast_ne_zero.2 hq
@@ -99,26 +99,26 @@ theorem volume_le_image_dim_log_add_cost (hS : A.Generated S) {t : Matrix κ ι 
     · change ((q : ℤ) * (1 : Matrix ι ι ℤ) k i).natAbs ≤ q
       rw [one_apply]
       split_ifs <;> simp
-  have hKernelLe : nsmul_eq_zero_of_mem_kernel t S ≤ comap2 (intMatrixCast ℚ g - intMatrixCast ℚ ((q :
+  have hKernelLe : kernelOnSubspace t S ≤ comap2 (intMatrixCast ℚ g - intMatrixCast ℚ ((q :
       ℤ) • inclRight κ ι)) ⊥ := fun x hx => by
-    rw [mem_comap2, mem_bot2, arithmeticAction_sub_apply, sub_eq_zero, intMatrixCast_fromRows, arithmeticAction_fromRows,
+    rw [mem_comap2, mem_bot2, matrixAction_sub_apply, sub_eq_zero, intMatrixCast_fromRows, matrixAction_fromRows,
         mem_bot2.1 (mem_comap2.1 hx.2),
-      intMatrixCast_smul, intMatrixCast_smul, arithmeticAction_smul_apply, arithmeticAction_smul_apply,
-          intMatrixCast_one, arithmeticAction_one_apply, arithmeticAction_sndInclusion]
+      intMatrixCast_smul, intMatrixCast_smul, matrixAction_smul_apply, matrixAction_smul_apply,
+          intMatrixCast_one, matrixAction_one_apply, matrixAction_sndInclusion]
     ext (k | i) <;> simp
   have hmul := volume_mul_add_volume_kernel d hS (projLeft κ ι) g
-  rw [proj, volume_eval_scale d hKernelLe, volume_scaled_inclusion d (generated_inf_ker t hS) hq', Int.cast_natCast, Nat.abs_cast] at hmul
-  have hExtensionRelation := volume_le_of_scalar_left_inverse d hS hq' left norm
+  rw [proj, volume_eq_of_agree_on d hKernelLe, volume_scaled_inclusion d (generated_inf_ker t hS) hq', Int.cast_natCast, Nat.abs_cast] at hmul
+  have hVolGLe := volume_le_of_scalar_left_inverse d hS hq' left norm
   have hCut3 := volume_block_map_le_card_log_two d (generated_map (intMatrixCast ℚ g) hS)
-  have hrows := rowLogCost_le_sizeLogCost (g := g) fun _ => ⟨Finset.univ, Finset.card_univ.le, fun i _ => Finset.mem_univ i⟩
+  have hrows := logRowSupport_le_card_mul_log (g := g) fun _ => ⟨Finset.univ, Finset.card_univ.le, fun i _ => Finset.mem_univ i⟩
   have h₁ := mul_log_le_size_log_cost (m := Fintype.card (κ ⊕ ι)) (x := 1 + Fintype.card ι) (by positivity)
     (by simp [Fintype.card_sum])
   have h₂ := mul_log_two_le_size_log_cost (Fintype.card (κ ⊕ ι))
-  rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ t) S, add_mul] at hExtensionRelation
+  rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ t) S, add_mul] at hVolGLe
   rw [add_comm (Fintype.card ι), ← Fintype.card_sum]
   linarith
 
-theorem sup_left [DecidableEq ι] (hS : A.Generated S) (hS' : A.Generated S') :
+theorem deg_add_tau_sub_le_deg_sup_add_inf [DecidableEq ι] (hS : A.Generated S) (hS' : A.Generated S') :
     d.deg S + d.deg S' + A.tau2 (fromCols (1 : Matrix ι ι ℤ) 1) (blockSum2 S S') - 4 * Fintype.card ι ≤
       d.deg (S ⊔ S') + d.deg (S ⊓ S') := by
   have hX := generated_direct_sum hS hS'
@@ -128,13 +128,13 @@ theorem sup_left [DecidableEq ι] (hS : A.Generated S) (hS' : A.Generated S') :
     ext k (i | i) <;> simp [g, mul_apply, projLeft]
   have cast : intMatrixCast ℚ g = fromBlocks 1 1 0 1 := by
     ext (k | k) (i | i) <;> simp [g, one_apply]
-  have hBlockSupEq : sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub g (blockSum2 S S')) = S ⊔ S' := by
-    rw [sharp_inequalities_and_all_degrees, ← commutant_bound_of_pow_sub, ← int_image_mul, proj,
-        commutant_bound_of_pow_sub, intMatrixCast_fromCols, intMatrixCast_one, map_blockSum_fromCols,
+  have hBlockSupEq : leftProjectionImage (integerMatrixImage g (blockSum2 S S')) = S ⊔ S' := by
+    rw [leftProjectionImage, ← integerMatrixImage, ← int_image_mul, proj,
+        integerMatrixImage, intMatrixCast_fromCols, intMatrixCast_one, map_blockSum_fromCols,
         SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2]
-  have hBlockFlatEqInf : flat (commutant_bound_of_pow_sub g (blockSum2 S S')) = S ⊓ S' := ext2 fun y => by
-    simp only [mem_comap2, mem_map2, mem_inf2, mem_prod2, arithmeticAction_sndInclusion, cast,
-        arithmeticAction_fromBlocks, arithmeticAction_one_apply, arithmeticAction_zero_apply, zero_add]
+  have hBlockFlatEqInf : flat (integerMatrixImage g (blockSum2 S S')) = S ⊓ S' := ext2 fun y => by
+    simp only [mem_comap2, mem_map2, mem_inf2, mem_prod2, matrixAction_sndInclusion, cast,
+        matrixAction_fromBlocks, matrixAction_one_apply, matrixAction_zero_apply, zero_add]
     constructor
     · rintro ⟨x, ⟨h, h'⟩, e⟩
       have e₁ : ((fun i => x (.inl i)) + fun i => x (.inr i)) = 0 := funext fun i => congrFun e (.inl i)
@@ -146,16 +146,16 @@ theorem sup_left [DecidableEq ι] (hS : A.Generated S) (hS' : A.Generated S') :
   have norm : ∀ k i, (g k i).natAbs ≤ 1 := by
     rintro (k | k) (i | i) <;> by_cases h : k = i <;> simp [g, h]
   have hrows : logRowSupport g ≤ Fintype.card ι * Real.log (1 + (2 : ℕ)) + Fintype.card ι * Real.log (1 + (1 : ℕ)) := by
-    refine (row_log_cost_from_rows (fromCols 1 1) (fromCols 0 1)).trans_le (add_le_add (rowLogCost_le_sizeLogCost fun k => ?_)
-      (rowLogCost_le_sizeLogCost fun k => ?_))
+    refine (row_log_cost_from_rows (fromCols 1 1) (fromCols 0 1)).trans_le (add_le_add (logRowSupport_le_card_mul_log fun k => ?_)
+      (logRowSupport_le_card_mul_log fun k => ?_))
     · refine ⟨{.inl k, .inr k}, Finset.card_le_two, ?_⟩
       rintro (i | i) <;> simp +contextual [one_apply, eq_comm]
     · refine ⟨{.inr k}, (Finset.card_singleton _).le, ?_⟩
       rintro (i | i) <;> simp +contextual [one_apply, eq_comm]
   have hProjectionEstimate := tau_mul_add_tau_kernel d hX (projLeft ι ι) g
   rw [proj, tau_zero_of_left_inverse split, tau_zero_of_left_inverse split] at hProjectionEstimate
-  have hExtensionRelation := volume_le_of_scalar_left_inverse d hX one_ne_zero (split.trans (one_smul _ _).symm) norm
-  rw [volume_eq_add_of_split d split, d.blockSum _ _ hS hS', Nat.cast_one, Real.log_one] at hExtensionRelation
+  have hVolGLe := volume_le_of_scalar_left_inverse d hX one_ne_zero (split.trans (one_smul _ _).symm) norm
+  rw [volume_of_left_inverse d split, d.blockSum _ _ hS hS', Nat.cast_one, Real.log_one] at hVolGLe
   have hCut3 := d.cut _ (generated_map (intMatrixCast ℚ g) hX)
   rw [hBlockSupEq, hBlockFlatEqInf, Fintype.card_sum] at hCut3
   have hLogThreeLeTwiceLogTwo : Real.log (1 + (2 : ℕ)) ≤ 2 * Real.log 2 := by

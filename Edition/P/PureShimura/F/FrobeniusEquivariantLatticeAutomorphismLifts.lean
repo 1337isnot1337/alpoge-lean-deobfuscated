@@ -8,7 +8,7 @@ import P.PureShimura.E.EtaleModPFrobeniusLiftSteps
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -102,7 +102,7 @@ theorem exists_artinSchreier_step (ex : liftExists4) (el : liftingProperty) (hp 
   choose t ht using fun i => exists_artinSchreier_root hp (y i)
   refine ⟨_, (tangent_equations_zero_iff_ad (γ.map f)).2 ⟨t, fun i b => (ht i).2 (s i b), rfl⟩, ?_, by simpa [ratSymp_one, z] using one_mem _⟩
   rw [map_one9, mul_one, e]
-  exact (congrArg (· + _) (ad_map_ringHom (period_matrices_of_integral_pairing hp z) t).symm).trans ((L.ad_add _ _).symm.trans (congrArg _ (funext fun i => (ht i).1)))
+  exact (congrArg (· + _) (ad_map_ringHom (frobeniusHom hp z) t).symm).trans ((L.ad_add _ _).symm.trans (congrArg _ (funext fun i => (ht i).1)))
 def HasCompatibleGaloisLift (H : WeightedLieData n l) (c : ℕ) : Prop := ∀ Λ (p : ℕ) (F : Type) [Field F] [IsAlgClosed F], p.Prime → (p : F) = 0 →
   IsUnit (c.factorial : F) → ∀ g ∈ G H Λ (⊤ : Subring F), ∃ h ∈ G H Λ (⊤ : Subring F), h * g = h.map (· ^ p)
 theorem exists_factorial_bound (h : FiniteGrowthAlgebra.domainAutomorphismProperties) (h' : FiniteGrowthAlgebra.FrobeniusTwistedSurjectivity) (σ : FiniteGrowthAlgebra.Std H) : ∃ c, 0 < c ∧ isDefinedAtLevel H c ∧ HasCompatibleGaloisLift H c := by
@@ -110,7 +110,7 @@ theorem exists_factorial_bound (h : FiniteGrowthAlgebra.domainAutomorphismProper
   obtain ⟨c', -, a⟩ := h' n l H σ
   refine ⟨c + c', by omega, κ.mono (by omega), fun Λ p F _ _ hp z u g hg => ?_⟩
   have := field_isAdicComplete_maximal F; have := residueField_isAlgClosed6 F
-  obtain ⟨h, b, e⟩ := a Λ F (period_matrices_of_integral_pairing hp z) p 1 hp.two_le (bounded_descent_of_flatness (factorial_le_tensorPow (by omega) u)) (fun x => (sub_self (x ^ p)).symm ▸ zero_mem _)
+  obtain ⟨h, b, e⟩ := a Λ F (frobeniusHom hp z) p 1 hp.two_le (bounded_descent_of_flatness (factorial_le_tensorPow (by omega) u)) (fun x => (sub_self (x ^ p)).symm ▸ zero_mem _)
     (isLatticeAutomorphism_one (Λ := ⊤)).1 (fun i j o => by rw [not_not.1 fun d => o (one_apply_ne d)]) g hg
   exact ⟨h, b, (mul_one _).symm.trans (e.trans (one_mul _))⟩
 theorem exists_frobenius_lift_all_levels (ex : liftExists4) (el : liftingProperty) (hp : p.Prime) (hc : c < p) (κ : isDefinedAtLevel H c) (ignoreExtra : HasCompatibleGaloisLift H c) (P : TorsionApproximation p A) (l : Lift p φ)
@@ -150,4 +150,4 @@ theorem blockCoordinates_firstOrder (h : FiniteGrowthAlgebra.domainAutomorphismP
     obtain ⟨f, rfl, -⟩ := b.mulVec_surjective F f ((map_natCast f p).symm.trans m)
     exact ⟨_, RingHom.ker_isPrime f, rfl⟩⟩
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

@@ -1,6 +1,6 @@
 /- Reading edition
-Encodes up to 256 signed monomial tables in one function and constructs auxiliary tests
-for function graphs, weight predicates and packed active values.
+Combines 1 to 256 signed monomial tables with eight selector bits while retaining the
+exponent bound. Gives size bounds for substitution, weight tests and active-value packing.
 -/
 
 module
@@ -50,7 +50,7 @@ lemma exists_combined_monomial_table {M : Type} [Fintype M] [Nonempty M] (hM : c
   obtain ⟨dec, hd⟩ : ∃ dec : (Fin 8 → F) → M, ∀ m, dec (embed m) = m := ⟨_, Function.leftInverse_invFun embed.injective⟩
   refine ⟨fun y => (T (dec fun k => y (Fin.natAdd a k))).ψ fun k => y (Fin.castAdd 8 (e _ k)), fun y => hR _ _,
     fun V i hV m ι _ g hg => ?_⟩
-  refine congr_fun2 (hasSizeBound.of_has_mono hV (g := fun x => Fin.append (Function.extend (e m) (g x) 0) (embed m)) fun k => ?_)
+  refine hasSizeBound_of_pointwise_eq (hasSizeBound.of_has_mono hV (g := fun x => Fin.append (Function.extend (e m) (g x) 0) (embed m)) fun k => ?_)
     fun x => ?_
   · induction k using Fin.addCases <;> simp only [Fin.append_left, Fin.append_right]
     · simp only [Function.extend_def]
@@ -62,26 +62,26 @@ lemma exists_combined_monomial_table {M : Type} [Fintype M] [Nonempty M] (hM : c
       simp only [Fin.append_left, (e _).injective.extend_apply]
     exact congrArg _ (key _ (by simp only [Fin.append_right, hd]))
 
-def evalGraphClosure {InputVar E : Type} (f : (InputVar → F) → E → F) (y : InputVar ⊕ E → F) : SignType × ℤ :=
+def graphTable {InputVar E : Type} (f : (InputVar → F) → E → F) (y : InputVar ⊕ E → F) : SignType × ℤ :=
   if (fun k => y (.inr k)) = f fun k => y (.inl k) then (1, 0) else (0, 0)
 lemma graph_table_exponent_zero {InputVar E : Type} (f : (InputVar → F) → E → F) (y : InputVar ⊕ E →
-    F) : (evalGraphClosure f y).2 = 0 := by
-  unfold evalGraphClosure; split_ifs <;> rfl
+    F) : (graphTable f y).2 = 0 := by
+  unfold graphTable; split_ifs <;> rfl
 lemma mono_graph_table_eq_indicator {InputVar E : Type} (i : ℕ) (f : (InputVar → F) → E → F) (c : InputVar → F) (a : E → F) :
-    mono i (evalGraphClosure f (Sum.elim c a)) = indicator2 (a = f c) :=
+    mono i (graphTable f (Sum.elim c a)) = indicator2 (a = f c) :=
   (mono_if_eq_indicator_mul ..).trans (by rw [mono_zero_exponent]; exact mul_one _)
 
 variable [V : Val] {ι InputVar E StepIndex J : Type} {s i : ℕ}
 
 lemma auxiliary_substitute_graph_table [Nonempty ι] [Fintype StepIndex] [Fintype E] {f : (InputVar → F) → E →
-    F} (hf : HasUnitMonomialCost V i (evalGraphClosure f))
+    F} (hf : HasUnitMonomialCost V i (graphTable f))
     {cd : (ι → F) → StepIndex → InputVar → F} (hc : ∀ b k, DependsOnOneCoord (cd · b k)) {Φ : (ι ⊕ StepIndex × E →
         F) → LaurentPoly} (h : hasSizeBound s Φ) :
     hasSizeBound (card (StepIndex × E) + (card StepIndex + s)) fun x => Φ (Sum.elim x fun p => f (cd x p.1) p.2) := by
   have h1 := prod_uniform fun b : StepIndex => hf (ι ⊕ StepIndex × E)
     (fun x => Sum.elim (cd (fun j => x (.inl j)) b) fun k => x (.inr (b, k)))
     (by rintro (k | k); exacts [(hc b k).reindex2 Sum.inl, DependsOnOneCoord.coord3 _])
-  refine congr_fun2 (of_size_le (sum_aux_vars (h1.mul h)) (by simp)) fun x => ?_
+  refine hasSizeBound_of_pointwise_eq (of_size_le (sum_aux_vars (h1.mul h)) (by simp)) fun x => ?_
   simp only [mono_graph_table_eq_indicator, Sum.elim_inl, Sum.elim_inr, prod_boolIndicator]
   rw [← sum_indicator_eq_mul_right (fun p : StepIndex × E => f (cd x p.1) p.2) fun a => Φ (Sum.elim x a)]
   refine sum_congr rfl fun a _ => ?_
@@ -109,11 +109,11 @@ lemma auxiliary_weight_predicate [Nonempty ι] [Fintype J] {a : (ι → F) → J
   exact ⟨this, this.symm ▸ h⟩
 
 lemma auxiliary_pack_active_values [Fintype J] {O : Type} {N σ : ℕ} (ε : O ≃ Fin N) {act val : (ι → F) → J → F}
-    {out : (ι → F) → O → F} (h : card J + N ≤ 2 ^ σ) (ha : ∀ j, DependsOnOneCoord (act · j)) (hWitness : ∀ j, DependsOnOneCoord (val · j))
+    {out : (ι → F) → O → F} (h : card J + N ≤ 2 ^ σ) (ha : ∀ j, DependsOnOneCoord (act · j)) (hv : ∀ j, DependsOnOneCoord (val · j))
     (ho : ∀ j, DependsOnOneCoord (out · j)) : hasSizeBound (10 ^ 5 * (card J + N) * (σ + 2) ^ 3) fun x =>
       indicator2 (∀ o, out x o = valueAtRank (act x · = 1) (val x) (ε o)) := by
-  refine congr_fun2 (of_size_le (compaction_rule ι J Unit σ N act (fun x j _ => val x j) (fun x k _ => out x (ε.symm k)) h ha
-    (fun j _ => hWitness j) fun j _ => ho _) ?_) fun x => bool_indicator_congr ?_
+  refine hasSizeBound_of_pointwise_eq (of_size_le (compaction_rule ι J Unit σ N act (fun x j _ => val x j) (fun x k _ => out x (ε.symm k)) h ha
+    (fun j _ => hv j) fun j _ => ho _) ?_) fun x => bool_indicator_congr ?_
   · rw [pow_succ' (σ + 2) 2]
     rw [mul_assoc (10 ^ 5 * (card J + N)), Fintype.card_unit]
     exact Nat.mul_le_mul_left _ (Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 2))
@@ -127,7 +127,7 @@ omit V in
 lemma packed_eq_iff_active_eq [Fintype J] {O : Type} {N : ℕ} (ε : O ≃ Fin N) {a : J → F} (hS : wt a ≤ N) (v v' : J → F) :
     (∀ o, valueAtRank (a · = 1) v (ε o) = valueAtRank (a · = 1) v' (ε o)) ↔ ∀ j, a j = 1 → v j = v' j := by
   refine ⟨fun h j hj => ?_, fun h o => by rw [@compact_congr Val.empty2 _ _ (a · = 1) _ _ h]⟩
-  have := h (ε.symm ⟨growthRate (a · = 1) j, (@rank_lt_card Val.empty2 _ _ (a · = 1) _ hj).trans_le (by unfold wt at hS; convert hS)⟩)
+  have := h (ε.symm ⟨selectedRank (a · = 1) j, (@rank_lt_card Val.empty2 _ _ (a · = 1) _ hj).trans_le (by unfold wt at hS; convert hS)⟩)
   simpa only [Equiv.apply_symm_apply, @compact_at_rank Val.empty2 _ _ _ _ (a · = 1) _ _ hj] using this
 
 end FourVertex

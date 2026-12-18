@@ -12,7 +12,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 800000
 noncomputable section
 namespace PureShimuraBounds2.ValuationMatrixBounds.BoundedEquationFamily
-open PureShimura2 PureShimura2.L PureShimura2.N.hBound6 Matrix K Complex Filter Topology
+open PureShimura2 PureShimura2.L PureShimura2.N.NilpotentOrbitDegeneration Matrix K Complex Filter Topology
 open Siegel2 (intMatrixToReal2)
 variable {D : Datum2} {R m : ℕ} {y : Vec2 D.n ℝ} {G : Fin m → SquareMatrix D.n ℤ}
 variable (s : isBoundedDatum D R)
@@ -56,23 +56,23 @@ theorem exists_bounded_chart_containing {r : ℕ} (l : r ≤ R) (h : productCoef
       push_cast
       rw [← hQ]
       linarith [mul_le_mul_of_nonneg_left (show _ ≤ (R : ℝ) from (b (e j).1).2 i) hQPos.le])
-    refine le_trans ?_ (Nat.cast_le.2 (o097893 (hcLe3 s.1) (D.n * (R * (R * (D.n + 1) * R + (D.n + 1)))) 60))
+    refine le_trans ?_ (Nat.cast_le.2 (le_affineLineGrading_of_le (hcLe3 s.1) (D.n * (R * (R * (D.n + 1) * R + (D.n + 1)))) 60))
     obtain ⟨_, -, v, -⟩ := g (e j).1
     show |N (e j) i| ≤ _
     rw [hN]
     exact (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun u _ => (abs_mul _ _).trans_le
       (mul_le_mul ((v i u).trans (Nat.cast_le.2 l)) (k j u) (abs_nonneg _) (Nat.cast_nonneg _))).trans_eq (by
         rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Nat.cast_mul, ← Nat.cast_mul]))
-  · show D.shift_invariant_of_le (∑ j, (I * t' j) • fun i => (N (e j) i : ℂ)) x y
+  · show D.IsAdjointDomainShift (∑ j, (I * t' j) • fun i => (N (e j) i : ℂ)) x y
     rw [isAutomorphism_of_congruence fun j => N (e j)]
-    refine (congrArg (fun Y => D.shift_invariant_of_le (I • permutationTags Y) x y) (z.symm.trans ((Equiv.sum_comp (Fintype.equivFin _).symm
+    refine (congrArg (fun Y => D.IsAdjointDomainShift (I • permutationTags Y) x y) (z.symm.trans ((Equiv.sum_comp (Fintype.equivFin _).symm
       fun k : Fin m × Fin D.n × Bool => (t k.1 * Q⁻¹ * γ k.1 k.2) • countable_algebraicClosure_rat (matrixCentralizer (N k))).trans ?_))).mpr c
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [← inv_smul_smul₀ hQPos.ne' (σ j), complement_mul_add j]
     simp only [n1, mulVec_smul, mulVec_sum, Finset.smul_sum, mul_smul]
 omit s
-theorem bounded_chart_cover_of_growth {F : ℕ → ℕ} (g : GroundRelation F) : uniformLevelPointsInCusps (hxPolar F) := fun D R b s l y ⟨P, p, r⟩ => by
+theorem bounded_chart_cover_of_growth {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : uniformLevelPointsInCusps (hxPolar F) := fun D R b s l y ⟨P, p, r⟩ => by
   have := everyAtom.real_equivalence_extension.hcLe3 s.1
   have : DomainSizeBound (hcLe3 s.1) D 0 := ⟨s⟩
   have : ∀ i j, levelPowerOperator (hcLe3 s.1) (P.1 i j).natAbs 0 := fun i j => .abs2 (p i j).1

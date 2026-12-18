@@ -1,7 +1,9 @@
 /- Reading edition
 Establishes uniqueness and composition properties of rational period maps and constructs
 pairing-preserving sections for compatible families satisfying the stated surjectivity
-hypotheses.
+hypotheses. The theorem names one2, inv2 and embed2 are archive names. They give the
+identity bound, the splitting family and the rational map realizing a matrix on period
+coordinates.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements
@@ -29,9 +31,9 @@ theorem one2 (hW : CellAssignment W) : IsIsogenyBounded W W 1 .id := by
   refine ⟨1, fun a => (one_mulVec _).symm, fun a a' b b' _ p q => ?_⟩
   rw [one_mulVec, ← t.p, ← t.p] at p q
   rw [P.injective p, P.injective q, Nat.cast_one, one_mul]
-theorem bound_comp_symplectic_period_map (hPos22 : CellAssignment Ω) (hW : CellAssignment W) {ψ : RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin h)} (l : IsPeriodLinear Ω W ψ) (i : ∀ a b, hyPolar (ψ a) (ψ b) = hyPolar a b) {C : ℕ} {y : RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin h)}
+theorem bound_comp_symplectic_period_map (hOmega : CellAssignment Ω) (hW : CellAssignment W) {ψ : RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin h)} (l : IsPeriodLinear Ω W ψ) (i : ∀ a b, hyPolar (ψ a) (ψ b) = hyPolar a b) {C : ℕ} {y : RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin h)}
     (s : IsIsogenyBounded W W C y) : IsIsogenyBounded Ω W C (y ∘ₗ ψ) := by
-  obtain ⟨P, J, j, t⟩ := exists_period_complex_structure hPos22
+  obtain ⟨P, J, j, t⟩ := exists_period_complex_structure hOmega
   obtain ⟨P', J', j', t'⟩ := exists_period_complex_structure hW
   obtain ⟨N, hN⟩ := l
   obtain ⟨M, hM, s⟩ := s
@@ -45,10 +47,10 @@ theorem bound_comp_symplectic_period_map (hPos22 : CellAssignment Ω) (hW : Cell
   refine ⟨M * N, fun a => by rw [LinearMap.comp_apply, hM, hN, mulVec_mulVec], fun a a' b b' o p q => ?_⟩
   rw [← e2 a' a]
   exact s _ _ b b' (by rw [e1, e1, o, mulVec_smul]) (by rw [e1, p, mulVec_mulVec]) (by rw [e1, q, mulVec_mulVec])
-theorem inv2 {ι : Type} [Fintype ι] [DecidableEq ι] (hPos22 : CellAssignment Ω) (hW : CellAssignment W) {φ : ι → RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin g)} {l : ℕ} (iso : EquivariantBasisChanges W Ω φ l) (on : ∀ x : ι → RatCharSpace (Fin g), ∃ a, ∀ i, φ i a = x i) :
+theorem inv2 {ι : Type} [Fintype ι] [DecidableEq ι] (hOmega : CellAssignment Ω) (hW : CellAssignment W) {φ : ι → RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin g)} {l : ℕ} (iso : EquivariantBasisChanges W Ω φ l) (on : ∀ x : ι → RatCharSpace (Fin g), ∃ a, ∀ i, φ i a = x i) :
     ∃ ψ : ι → RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin h), (∀ i k a, φ k (ψ i a) = (Pi.single i a : ι → RatCharSpace (Fin g)) k) ∧ (∀ b, b = ∑ i, ψ i (φ i b)) ∧
       ∀ i, IsPeriodLinear Ω W (ψ i) ∧ ∀ a b, hyPolar (ψ i a) (ψ i b) = hyPolar a b := by
-  obtain ⟨P, J, j, t⟩ := exists_period_complex_structure hPos22
+  obtain ⟨P, J, j, t⟩ := exists_period_complex_structure hOmega
   obtain ⟨P', J', j', t'⟩ := exists_period_complex_structure hW
   have inj : Function.Injective (LinearMap.pi φ) := (injective_iff_map_eq_zero _).2 fun a z => by
     have u : ∀ b, hyPolar a b = 0 := fun b => (iso.sum a b).symm.trans (Finset.sum_eq_zero fun i _ => by rw [show φ i a = 0 from congrFun z i]; simp [hyPolar])
@@ -63,15 +65,15 @@ theorem inv2 {ι : Type} [Fintype ι] [DecidableEq ι] (hPos22 : CellAssignment 
   · rw [hE, hE, (t'.ratio_scalar_descends t).1 (iso.lin q), k, k]
     exact (Pi.apply_single (fun _ => j r) (fun _ => map_zero _) i a q).symm
   · rw [← iso.sum, Finset.sum_eq_single i (fun q _ n => by rw [k, k, Pi.single_eq_of_ne n, Pi.single_eq_of_ne n]; simp [hyPolar]) (by simp), k, k, Pi.single_eq_same, Pi.single_eq_same]
-theorem period_map_comp_scaled_triple {ψ : RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin h)} {a : RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin g)} {φ : RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin g)} (hPos22 : CellAssignment Ω) (hW : CellAssignment W) (l : ℕ)
+theorem period_map_comp_scaled_triple {ψ : RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin h)} {a : RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin g)} {φ : RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin g)} (hOmega : CellAssignment Ω) (hW : CellAssignment W) (l : ℕ)
     (p : IsPeriodLinear Ω W ψ) (q : IsPeriodLinear Ω Ω a) (r : IsPeriodLinear W Ω φ) : IsPeriodLinear W W (ψ ∘ₗ a ∘ₗ (l • φ)) := by
-  obtain ⟨P, J, j, t⟩ := exists_period_complex_structure hPos22
+  obtain ⟨P, J, j, t⟩ := exists_period_complex_structure hOmega
   obtain ⟨P', J', j', t'⟩ := exists_period_complex_structure hW
   refine (t'.ratio_scalar_descends t').2 fun s b => ?_
   simp only [LinearMap.comp_apply, LinearMap.smul_apply, map_nsmul, (t'.ratio_scalar_descends t).1 r, (t.ratio_scalar_descends t).1 q, (t.ratio_scalar_descends t').1 p]
-theorem embed2 (hPos22 : CellAssignment Ω) (N : Matrix (Fin g) (Fin g) ℂ) {m : ℕ} (m0 : m ≠ 0) (e : ∀ b ∈ intLattice (Fin g), ∀ x, remaining_condition Ω x = N *ᵥ remaining_condition Ω (withTensor (m • b)) → ∃ c, x = withTensor c) :
+theorem embed2 (hOmega : CellAssignment Ω) (N : Matrix (Fin g) (Fin g) ℂ) {m : ℕ} (m0 : m ≠ 0) (e : ∀ b ∈ intLattice (Fin g), ∀ x, remaining_condition Ω x = N *ᵥ remaining_condition Ω (withTensor (m • b)) → ∃ c, x = withTensor c) :
     ∃ a : RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin g), ∀ b, remaining_condition Ω (withTensor (a b)) = N *ᵥ remaining_condition Ω (withTensor b) := by
-  obtain ⟨P, J, j, t⟩ := exists_period_complex_structure hPos22
+  obtain ⟨P, J, j, t⟩ := exists_period_complex_structure hOmega
   obtain ⟨r, hr⟩ := (Algebra.linearMap ℚ ℝ).exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 (algebraMap ℚ ℝ).injective)
   have r1 : r 1 = 1 := by simpa using LinearMap.congr_fun hr 1
   obtain ⟨T, hT⟩ : ∃ T : RatCharSpace (Fin g) →ₗ[ℚ] V (Fin g), ∀ b, remaining_condition Ω (T b) = N *ᵥ remaining_condition Ω (withTensor b) :=

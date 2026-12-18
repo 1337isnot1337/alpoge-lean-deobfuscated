@@ -15,7 +15,7 @@ open coordinateData.V
 variable {k F : Type} [Field k] [Field F] [Algebra k F] [IsAlgClosed k] [CharZero k] [hasGraphSizeBound k F]
 
 def IsAdaptedSectionPair (E : Divisor3 k F) (S : Finset (Place2 k F)) (τ : Place2 k F → F) (α β : k) (z₀ z₁ : F) : Prop :=
-  z₀ ∈ combinedStageValue E ∧ z₁ ∈ combinedStageValue E ∧ z₀ ≠ 0 ∧ (∀ P, P.1 z₀ = WithZero.exp (E P) ∨ P.1 z₁ = WithZero.exp (E P)) ∧
+  z₀ ∈ riemannRochSpace E ∧ z₁ ∈ riemannRochSpace E ∧ z₀ ≠ 0 ∧ (∀ P, P.1 z₀ = WithZero.exp (E P) ∨ P.1 z₁ = WithZero.exp (E P)) ∧
   (∀ P ∈ S, P.ev (z₀ / τ P) = 1 - α ∧ P.ev (z₁ / τ P) = 1 - β ∧
     P.ord2 (z₁ / z₀ - algebraMap k F ((1 - β) / (1 - α))) = 1) ∧
   (∀ P : Place2 k F, |P.ord2 (z₁ / z₀)| ≤ 1) ∧ (principalDivisorOfFunction k (z₁ / z₀))⁻.degree = E.degree ∧ Transcendental k (z₁ / z₀)
@@ -28,7 +28,7 @@ theorem exists_adapted_section_pair_off_finite_set (hIndexJ : Pipeline.LargeDegr
   have hg := transcendental_ratio_of_exact_cover hGenNeZero finite_cusp_cover_of_inputs hpos
   obtain ⟨T, hT⟩ := eventually_ord_shift_eq_one hH hg
   refine ⟨T, fun α β hα hβ hαβ hα1 hBetaOne => ⟨y₁ - α • y₀, y₁ - β • y₀, ?_⟩⟩
-  have mem : ∀ a : k, y₁ - a • y₀ ∈ combinedStageValue E := fun a => sub_mem hy₁ (Submodule.smul_mem _ _ hy₀)
+  have mem : ∀ a : k, y₁ - a • y₀ ∈ riemannRochSpace E := fun a => sub_mem hy₁ (Submodule.smul_mem _ _ hy₀)
   have ne : ∀ a : k, y₁ - a • y₀ ≠ 0 := fun a => by
     rw [sub_smul_eq_mul_ratio_sub hGenNeZero]
     exact mul_ne_zero hGenNeZero fun h => hg (by rw [sub_eq_zero.1 h]; exact isAlgebraic_algebraMap a)

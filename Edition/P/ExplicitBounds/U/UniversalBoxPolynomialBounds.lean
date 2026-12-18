@@ -1,6 +1,10 @@
 /- Reading edition
-Derives explicit polynomial bounds for forms, leading determinants, and numerator and
-denominator expressions evaluated on the universal box.
+Assuming the polynomial bound properties for the abstract bounded predicate, proves closure
+bounds for polynomial expressions. For an admissible record at the universal transfer data,
+it proves a common bound for lead coordinates, the base determinant expression, and the
+first components of chart and auxiliary expressions. It packages this as the imported
+universal box statement. The `base_proof` field is a polynomial expression, not a proof. The
+universal box name is both the local namespace and the imported statement.
 -/
 
 import P.ExplicitBounds.T.TransferCertificateBoundStatements
@@ -116,7 +120,7 @@ theorem transfer_certificate_of_bounds [Fintype σ] (κ : GaussianRayAgreement �
     let b := auxDegreeBound2 (s + r) W D l'
     (∀ i, Bounded2 b (κ.leadCoordinate z i)) ∧ Bounded2 b (κ.base_proof z) ∧
       (∀ i, Bounded2 b (κ.chartCoordinate z i).1 ∧ Bounded2 b (κ.chartCoordinate z i).2.1) ∧
-      Bounded2 b (κ.auxiliary_structure_of_components z D W l').1 ∧ Bounded2 b (κ.auxiliary_structure_of_components z D W l').2.1 := by
+      Bounded2 b (κ.scaledQuotientTuple z D W l').1 ∧ Bounded2 b (κ.scaledQuotientTuple z D W l').2.1 := by
   intro z b
   set N := s + r with hNSpec
   have hQ : (N + 2) * (W + N + 2) ≤ b := Nat.le_mul_of_pos_right _ (by omega)
@@ -134,45 +138,45 @@ theorem transfer_certificate_of_bounds [Fintype σ] (κ : GaussianRayAgreement �
     rw [hb]
     nlinarith [Nat.mul_le_mul_left D h3, Nat.mul_le_mul_left l' h2]
   have hden : l' * (N * (W + 2 + N)) ≤ b := le_trans (by omega) hWeightedSumLe
-  obtain ⟨hLeftBound, hRightBound⟩ := bounded_leads_and_auxiliary_minors (r' := r') hB κ hL
+  obtain ⟨hLeadCoordinateBounds, hUpdatedLeadEntryBounds⟩ := bounded_leads_and_auxiliary_minors (r' := r') hB κ hL
   have hOneBounded : Bounded2 b (1 : MvPolynomial (TransferVars (σ ⊕ Fin r) s s' r') ℤ) := bounded_one hB b
   have hx : ∀ l, Bounded2 b (z.x l) := fun l => bounded_mono7 hB (bounded_X hB _) h1
-  refine ⟨fun i => bounded_mono7 hB (hLeftBound i) hP, bounded_mono7 hB (bounded_universal_base_det hB κ) hbase, fun i =>
+  refine ⟨fun i => bounded_mono7 hB (hLeadCoordinateBounds i) hP, bounded_mono7 hB (bounded_universal_base_det hB κ) hbase, fun i =>
       ?_, ?_, ?_⟩
   · rcases i with (((_ | l) | l) | ⟨_ | l, a | j⟩) | _ | j
     · exact ⟨hOneBounded, hOneBounded⟩
     · exact ⟨hx l, hOneBounded⟩
     · exact ⟨hOneBounded, hx l⟩
     · exact ⟨bounded_zero hB b, hOneBounded⟩
-    · refine ⟨?_, bounded_mono7 hB (hLeftBound _) hP⟩
+    · refine ⟨?_, bounded_mono7 hB (hLeadCoordinateBounds _) hP⟩
       dsimp only [GaussianRayAgreement.chartCoordinate]
       split_ifs
-      · exact bounded_mono7 hB (hRightBound _ _) hP
+      · exact bounded_mono7 hB (hUpdatedLeadEntryBounds _ _) hP
       · exact bounded_zero hB b
     · refine ⟨bounded_mono7 hB (bounded_mul2 hB (g := W) ?_ (bounded_augmented_lead hB κ a l)) hWeightShiftLe,
         bounded_mono7 hB (bounded_universal_base_det hB κ) hbase⟩
       split_ifs
       · exact bounded_int_cast hB _ ((hL.1 _).trans Nat.lt_two_pow_self.le)
       · exact bounded_one hB W
-    · refine ⟨?_, bounded_mono7 hB (hLeftBound _) hP⟩
+    · refine ⟨?_, bounded_mono7 hB (hLeadCoordinateBounds _) hP⟩
       dsimp only [GaussianRayAgreement.chartCoordinate]
       split_ifs
       · exact bounded_zero hB b
-      · exact bounded_mono7 hB (hRightBound _ _) hP
+      · exact bounded_mono7 hB (hUpdatedLeadEntryBounds _ _) hP
     · exact ⟨hOneBounded, hOneBounded⟩
-    · refine ⟨bounded_mono7 hB (hLeftBound _) hP,
-          bounded_mono7 hB (bounded_mul2 hB (g := N) ?_ (hLeftBound _)) hDegreeWeightLe⟩
+    · refine ⟨bounded_mono7 hB (hLeadCoordinateBounds _) hP,
+          bounded_mono7 hB (bounded_mul2 hB (g := N) ?_ (hLeadCoordinateBounds _)) hDegreeWeightLe⟩
       split_ifs
       · have h := bounded_int_cast hB (ι := TransferVars (σ ⊕ Fin r) s s' r') (g := N) (2 ^ N) (by simp)
         push_cast at h
         exact h
       · exact bounded_one hB N
-  · have hBoundRule := ((hB (TransferVars (σ ⊕ Fin r) s s' r') (σ ⊕ Fin r) 1 1 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1
+  · have hXProdBounded := ((hB (TransferVars (σ ⊕ Fin r) s s' r') (σ ⊕ Fin r) 1 1 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1
       Finset.univ (fun l => z.x l) fun l _ => bounded_X hB _).2
-    rw [Finset.card_univ, hN] at hBoundRule
-    exact bounded_mono7 hB (bounded_mul2 hB (bounded_pow hB hBoundRule D)
-        (bounded_pow hB (hLeftBound _) l')) hWeightedSumLe
-  · exact bounded_mono7 hB (bounded_pow hB (hLeftBound _) l') hden
+    rw [Finset.card_univ, hN] at hXProdBounded
+    exact bounded_mono7 hB (bounded_mul2 hB (bounded_pow hB hXProdBounded D)
+        (bounded_pow hB (hLeadCoordinateBounds _) l')) hWeightedSumLe
+  · exact bounded_mono7 hB (bounded_pow hB (hLeadCoordinateBounds _) l') hden
 
 end UniversalBoxPolynomialBounds
 

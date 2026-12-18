@@ -49,7 +49,7 @@ private theorem localPairing_sub_le_gram_gen (y : M.F) (i : ℕ) (𝔟 : Saturat
     rw [smul_smul, hQ, mul_assoc, mul_inv_cancel₀ (Λ.qpow_pos j).ne', mul_one]
   have hd : ∀ u : M.F, (c.smul (Λ.q ^ i)).pushforward2.toFiltration3 u = c.pushforward2.toFiltration3 u := fun u =>
     Filtration2.ext (funext fun a => hF.smul_pow_eval_eq i (u.step a))
-  have key := SaturatedFamily.localPairing_sub_le_inner_gradedJet (det_ne_zero2 (Λ.exists_root_of_pow_eq (j + i) s)) 𝔟 (c.smul (Λ.q ^ i)) (Λ.Q (j + i) • y)
+  have key := SaturatedFamily.localPairing_sub_le_inner_gradedJet (det_ne_zero2 (Λ.onePointInverseIterate (j + i) s)) 𝔟 (c.smul (Λ.q ^ i)) (Λ.Q (j + i) • y)
   rw [smul_fst_filtration, ← hSmulQ, smul_snd_filtration, ← hSmulQ, hd, FiniteRankModel.DimensionPreservingMap.transfer_smul, ← smul_box, inner_smul_right2] at key
   rw [ApproximableFamily.extension_gen, ApproximableFamily.extension_gen, SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, hF.gen i 𝔟 h, ← sub_div,
     div_le_iff₀ (by exact_mod_cast Λ.qpow_pos (j + i)), levelSub, mul_comm]

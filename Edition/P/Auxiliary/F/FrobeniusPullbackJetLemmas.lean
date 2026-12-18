@@ -1,7 +1,7 @@
 /- Reading edition
-Collects auxiliary facts for Frobenius pullbacks of graded jets, comparing integer steps
-under scaling, evaluating representative matrices, and showing subsampled vectors of
-pulled jets lie in original jets.
+Shows that graded jet spaces for invertible matrices commute with size-preserving
+maps along mapped filtrations. Frobenius pullback with q-scaled cells gives the
+original graded jet space at the Frobenius image of the chart point.
 -/
 
 module
@@ -34,14 +34,14 @@ private theorem app_iSup {J : Type} [Fintype J] (A : J → M.Sub Unit) :
   exact φ.app_finset_sup _ _
 
 theorem gradedJetSpace_map (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) (c : CellDecomposition M)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (c' : CellDecomposition N)
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A) (c' : CellDecomposition N)
     (hz : c'.z = FiniteRankModel.mapFiltration φ hφ c.z) (hz' : c'.z' = FiniteRankModel.mapFiltration φ hφ c.z') :
     (𝔟.hom φ).gradedJetSpace g c' = φ.app Unit (𝔟.gradedJetSpace g c) := by
   have step : ∀ a, c'.z.step a = φ.app Unit (c.z.step a) := fun a => by rw [hz]; rfl
   have hStepMap : ∀ a, c'.z'.step a = φ.app Unit (c.z'.step a) := fun a => by rw [hz']; rfl
   have int : IsIntegerStep c'.z c.R :=
     ⟨c'.int.1, by rw [step, c.int.2.1, φ.app_top], by rw [step, c.int.2.2, φ.app_bot]⟩
-  rw [← gradedJetSpace_congr hg _ (c := c') (c' := ⟨c'.z, c'.z', c.R, c'.of_equiv2, int⟩) rfl rfl,
+  rw [← gradedJetSpace_congr hg _ (c := c') (c' := ⟨c'.z, c'.z', c.R, c'.isOpposite, int⟩) rfl rfl,
       SaturatedFamily.gradedJetSpace, SaturatedFamily.gradedJetSpace, app_iSup]
   simp only [SaturatedFamily.leadingCoefficientSpace, step, hStepMap, φ.app_inf, φ.app_sup, φ.mapComm, app_productSub, 𝔟.jets_hom φ hφ]
 end Hom
@@ -54,22 +54,22 @@ private theorem intStep_smul_le {z : M.F} {R : ℕ} (hz : IsIntegerStep z R) {q 
   rw [NNReal.coe_natCast, lt_div_iff₀ hq', mul_comm]
   exact_mod_cast h
 
-private theorem arithmeticAction_representative {q r e : ℕ} (x : Fin e → M.W) (j : Fin ((e + q - 1 - r) / q)) (k : Fin e)
-    (h : (k : ℕ) = q * j + r) : act2 M.W (representativeOrZero K q r e) x j = x k := by
-  rw [arithmeticAction_apply, Finset.sum_eq_single k (fun i _ hi => ?_) (by simp), representativeOrZero, ite_eq_left h, one_smul]
-  rw [representativeOrZero, ite_eq_right fun e => hi (Fin.ext (e.trans h.symm)), zero_smul]
+private theorem matrixAction_representative {q r e : ℕ} (x : Fin e → M.W) (j : Fin ((e + q - 1 - r) / q)) (k : Fin e)
+    (h : (k : ℕ) = q * j + r) : matrixAction M.W (residueMatrix K q r e) x j = x k := by
+  rw [matrixAction_apply, Finset.sum_eq_single k (fun i _ hi => ?_) (by simp), residueMatrix, ite_eq_left h, one_smul]
+  rw [residueMatrix, ite_eq_right fun e => hi (Fin.ext (e.trans h.symm)), zero_smul]
 
 private theorem subsample_mem_jets (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {q : ℕ} (hq : 0 < q) {R : ℕ}
-    {x : Fin (2 * (q * R) + 1) → M.W} (hx : x ∈ (StructuralData.pull q (𝔟.jets g) _).1)
+    {x : Fin (2 * (q * R) + 1) → M.W} (hx : x ∈ (GradedSubspaceFamily.pull q (𝔟.jets g) _).1)
     (f : Fin (2 * R + 1) → Fin (2 * (q * R) + 1)) (hf : ∀ i, (f i : ℕ) = q * i) :
     (fun i => x (f i)) ∈ (𝔟.jets g (2 * R + 1)).1 := by
   have le : 2 * R + 1 ≤ (2 * (q * R) + 1 + q - 1 - 0) / q := by
     rw [Nat.le_div_iff_mul_le hq]
     exact le_of_eq (by simp only [add_mul, Nat.sub_zero, Nat.add_right_comm _ 1 q, Nat.add_sub_cancel]; ring)
   rw [← 𝔟.map_trunc_jets hg le]
-  refine ⟨_, iInf_le (fun r : Fin q => (𝔟.jets g _).comap2 (representativeOrZero K q r (2 * (q * R) + 1))) ⟨0, hq⟩ hx, ?_⟩
+  refine ⟨_, iInf_le (fun r : Fin q => (𝔟.jets g _).comap2 (residueMatrix K q r (2 * (q * R) + 1))) ⟨0, hq⟩ hx, ?_⟩
   rw [trunc_action_eq_restrict le]
-  exact funext fun i => arithmeticAction_representative x _ _ (hf i)
+  exact funext fun i => matrixAction_representative x _ _ (hf i)
 
 theorem gradedJetSpace_pull (𝔟 : SaturatedFamily M) (c : CellDecomposition M) (Λ : FrobeniusData K) (s : OnePoint K) :
     (𝔟.pull Λ).gradedJetSpace (chartMatrix s) (c.smul Λ.q) = 𝔟.gradedJetSpace (chartMatrix (Λ.up 1 s)) c := by

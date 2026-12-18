@@ -12,7 +12,7 @@ theorem CanonicalHeights2.P.height_bound_of_tower_and_projective_laws (slot_degr
   intro ι T D _ _ _ k R β x ξ τ m L G e
   let ε : (Fin (2 + 2) → ι) ≃ (Fin 2 → ι) × (Fin 2 → ι) := (Fin.appendEquiv 2 2).symm
   let F : Matrix (ι × ι) (Fin 4 → ι) Q := fun q w => L q (ε w)
-  have hF : ∀ y, F *ᵥ degree_le_of_bounded_shear 4 y = extendedGroupLaw L y y := fun y => funext fun q =>
+  have hF : ∀ y, F *ᵥ tensorPower 4 y = extendedGroupLaw L y y := fun y => funext fun q =>
     Fintype.sum_equiv ε _ _ fun w => congrArg (L q (ε w) * ·) (Fin.prod_univ_add (a := 2) (b := 2) fun s => y (w s))
   have hCopySum := e.ResidueVector
   have le := m.le.1
@@ -41,13 +41,13 @@ theorem CanonicalHeights2.P.height_bound_of_tower_and_projective_laws (slot_degr
     have p : 0 < C := by omega
     refine le_trans ?_ (((Nat.pow_le_pow_right p ((show 2 ≤ C by omega).trans (Nat.le_self_pow (pow_pos p _).ne' C))).trans (Nat.self_le_factorial _)).trans c2)
     nlinarith
-  have h1 := size2 _ _ _ (one2 fun _ : Unit => Δ⁻¹) (co F G) (degree_le_of_bounded_shear 0 (x 0)) Δ 1 C C hDeltaSpec (fun z => one_ne_zero (congrFun z none)) (fun z => one_ne_zero (congrFun z default)) (by omega) fun v => by
+  have h1 := size2 _ _ _ (one2 fun _ : Unit => Δ⁻¹) (co F G) (tensorPower 0 (x 0)) Δ 1 C C hDeltaSpec (fun z => one_ne_zero (congrFun z none)) (fun z => one_ne_zero (congrFun z default)) (by omega) fun v => by
     have n1 : 1 ≤ localSupNorm v (co F G) := v.map_one.ge.trans (Finite.le_ciSup (fun o => v (co F G o)) none)
     have hWtGeOne : 1 ≤ wt v C := by
       unfold wt
       split_ifs
       exacts [le_rfl, Nat.one_le_cast.2 (by omega)]
-    have hSupOne : localSupNorm v (degree_le_of_bounded_shear 0 (x 0)) = 1 := ciSup_unique.trans v.map_one
+    have hSupOne : localSupNorm v (tensorPower 0 (x 0)) = 1 := ciSup_unique.trans v.map_one
     rw [hSupOne, mul_one, pow_one, ← le_inv_mul_iff₀ (v.pos hDeltaSpec)]
     refine ciSup_le ?_
     rintro (_ | _)

@@ -18,9 +18,9 @@ variable {σ τ : Type}
 
 theorem bounded_X_sub_X (a b : σ) : Bounded2 2 (X a - X b : MvPolynomial σ ℤ) := by
   obtain ⟨-, -, -, -, hneg, -⟩ := polynomial_bound_properties2 σ σ 1 1 (X b) (X b)
-  obtain ⟨-, -, -, -, -, hNegCoeff, -⟩ := polynomial_bound_properties2 σ σ 1 1 (X a) (-X b)
+  obtain ⟨-, -, -, -, -, hAddBounded, -⟩ := polynomial_bound_properties2 σ σ 1 1 (X a) (-X b)
   rw [sub_eq_add_neg]
-  exact hNegCoeff (BoundedSpecialisation.bounded_X a) (hneg (BoundedSpecialisation.bounded_X b))
+  exact hAddBounded (BoundedSpecialisation.bounded_X a) (hneg (BoundedSpecialisation.bounded_X b))
 
 theorem bounded_rename7 {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (f : σ → τ) : Bounded2 g (rename f P) := by
   obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := polynomial_bound_properties2 σ τ g g P P

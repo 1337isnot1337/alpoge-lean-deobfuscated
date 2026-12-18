@@ -12,7 +12,7 @@ public import P.Arithmetic.W.WittSeriesShiftAndReflection
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 private theorem map_ev_eq_ev_witt_map {p : ℕ} [Fact p.Prime] {K L S S' : Type} [Field K] [CommRing S]
     [CommRing S'] [Algebra K S] [Algebra K S'] (g : S →ₐ[K] S') (z : CoordinateFamily p L S)
@@ -52,7 +52,7 @@ theorem reflection_evaluation_from_shift : ReflectionEvaluationFromShift := by
   have hSmallJ : ∀ (F : MvPolynomial ι ℤ) (j : ℕ), j < 2 →
       ev K _ x ((wittEvalPoly p K F).coeff j) = (aeval x F).coeff j :=
     fun F j hj => (hC p K ι F).2.2 K x j hj
-  let χ : Polynomial (Polynomial (JetCoeffIndex K 2 ι)) →ₐ[K] Polynomial (Polynomial K) :=
+  let χ : Polynomial (Polynomial (UniformCoordPolynomial K 2 ι)) →ₐ[K] Polynomial (Polynomial K) :=
     Polynomial.mapAlgHom (Polynomial.mapAlgHom (ev K _ x))
   let Q : CoordinateFamily p (ι ⊕ Option κ) (Polynomial (Polynomial K)) :=
     fun l => WittVector.map (χ : _ →+* _) (S.seriesSubstitution K l)

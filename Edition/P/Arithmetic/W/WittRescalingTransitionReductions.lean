@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittJetRescalingStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 section Defs
@@ -25,7 +25,7 @@ def rescalingCorrectionFamily (u₁ : WittVector p S) (e : ι → ℤ) (δ n : �
 end Defs
 
 def RescalingCorrectionCoeffFormula : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ δ n : ℕ) (K S ι : Type) [Field K] [CharP K p] [CommRing S]
-  [Algebra K S] [Fintype ι] [DecidableEq ι] (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ) (x : CoordinateFamily p ι S) (u₁ : WittVector p S)
+  [Algebra K S] [Fintype ι] [DecidableEq ι] (Q : UniformCoordPolynomial K (m + 1) ι) (e : ι → ℤ) (x : CoordinateFamily p ι S) (u₁ : WittVector p S)
   (I : WittMultiIndex fun _ : Option ι => m + 1), 2 * m + 2 ≤ Γ → index p m Γ I < n →
     (segmentPoint p m x (rescalingLinearMatrix p x u₁ e δ) Q).coeff I = ∑ J ∈ (rescaledWittJet p m Q x u₁ e δ n).support,
       (rescaledWittJet p m Q x u₁ e δ n).coeff J * (ev K _ (rescalingCorrectionFamily p m u₁ e δ n) (monomial J 1)).coeff I

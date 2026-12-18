@@ -71,11 +71,11 @@ theorem local_model_log_estimate (hLattice12 : 𝓛.FieldInequalityAt x V A) (w 
     (hO : ∀ C : Matrix σ σ ℚ, C.det ≠ 0 → (∀ a, ∃ ρ : ℚ, w (u (false, integerShift.real) * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧
       ∀ l, w ((C * V) a l / x l - ρ * integerShift.e l) ≤ 1) → O ≤ -log (w C.det)) :
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 (normalizedColumnExchange ε x V A ν) W ∧
-      (∀ i, w (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange ε x V A ν) i)) ≤ 1) ∧
-      log (w (differenceQuotient u κ.real (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l'))) + l' * O ≤
+      (∀ i, w (differenceQuotient u κ.real (κ.differenceQuotientData (normalizedColumnExchange ε x V A ν) i)) ≤ 1) ∧
+      log (w (differenceQuotient u κ.real (κ.scaledQuotientTuple (normalizedColumnExchange ε x V A ν) D W l'))) + l' * O ≤
         D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, integerShift.real))) +
-          (integerShift.exists_prime_valuation_of_not_integral D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
+          (integerShift.kindShift D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
   have x0 := hLattice12.ne_zero
   have hV : ∀ a b, (normalizedColumnExchange ε x V A ν).x (.inl (ε b)) * (normalizedColumnExchange ε x V A ν).V (.inl (ε b)) a = if a = b then 1 else 0 :=
     fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hLattice12.dual _ _).trans (by simp))
@@ -114,11 +114,11 @@ theorem local_model_log_estimate (hLattice12 : 𝓛.FieldInequalityAt x V A) (w 
   replace h₁ := (log_mul a₃.ne' a₂.ne').symm.trans (h₁.trans log_one)
   simp only [map_mul, map_zpow₀, map_one, log_one] at h₂
   rw [log_mul (by positivity) a₇.ne', log_mul (by positivity) a₄.ne', log_zpow] at h₂
-  change log (w ((∏ l, x l) ^ D * _ ^ l' / _ ^ l' * _ ^ (_ - (integerShift.exists_prime_valuation_of_not_integral D W : ℤ)) * _ ^ _)) + _ ≤ _
+  change log (w ((∏ l, x l) ^ D * _ ^ l' / _ ^ l' * _ ^ (_ - (integerShift.kindShift D W : ℤ)) * _ ^ _)) + _ ≤ _
   rw [← hKindEval, map_mul, map_mul, map_div₀, map_mul, map_pow, map_pow, map_pow, map_zpow₀, map_zpow₀,
     log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity), log_div (by positivity) (by positivity),
     log_mul (by positivity) (by positivity), log_pow, log_pow, log_pow, log_zpow, log_zpow]
-  simp only [GaussianRayAgreement.auxiliary_structure_of_components]
+  simp only [GaussianRayAgreement.scaledQuotientTuple]
   push_cast
   linear_combination (l' : ℝ) * h₁ - (l' : ℝ) * h₂ + mul_le_mul_of_nonneg_left h₃ (Nat.cast_nonneg (α := ℝ) l')
 
@@ -212,8 +212,8 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
     exact_mod_cast (by linarith : W + ∑ l, (e l).natAbs ≤ (K + 1) * W)
   have hDSubLNonneg : (0 : ℝ) ≤ D - l' := sub_nonneg.2 (Nat.cast_le.2 hLD)
   have K0 : (0 : ℝ) ≤ K := K.cast_nonneg
-  have key : ∀ w, ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W ∧ (∀ i, stageFactor w (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
-      log (stageFactor w (differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l'))) + l' * w.elim o' (fun q => o q * log (q : ℕ)) ≤
+  have key : ∀ w, ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W ∧ (∀ i, stageFactor w (differenceQuotient u κ.real (κ.differenceQuotientData z i)) ≤ 1) ∧
+      log (stageFactor w (differenceQuotient u κ.real (κ.scaledQuotientTuple z D W l'))) + l' * w.elim o' (fun q => o q * log (q : ℕ)) ≤
         D * log (stageFactor w (∏ l, x l)) - l' * log (stageFactor w (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (stageFactor w m₀) - (K + 1) * W * log (stageFactor w (primorial W)) +
           (D - l' + 2 * K + 2) * n w + w.elim J fun _ => 0 := by
@@ -367,7 +367,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
   · exact ((Rat.infinitePlace_apply w _).trans (by rw [place_properties.1, Rat.cast_abs]; rfl)).trans_le (κ₂ none i)
   · exact (((he w).2 _).trans (place_properties.1 _ _).symm).trans_le (κ₂ _ i)
   clear κ₂ hU₁ fin u₁ hTrueFalseEq u₃ u₄ M₁ M₂ M₃ nN hBound hΛ n0 hLambdaBounds
-  obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → ℚ, β = fun κ => differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l') := ⟨_, rfl⟩
+  obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → ℚ, β = fun κ => differenceQuotient u κ.real (κ.scaledQuotientTuple z D W l') := ⟨_, rfl⟩
   simp only [← congrFun hβ] at κ₃ ⊢
   have fβ : (Function.support fun w => log (stageFactor w (β (κ w)))).Finite :=
     ((finite_bounded_gaussian_ray_agreements 𝓛.s W).biUnion fun κ' _ => finite_support_log_stage_factor (β κ')).subset fun w h => Set.mem_biUnion (κ₁ w).1 h

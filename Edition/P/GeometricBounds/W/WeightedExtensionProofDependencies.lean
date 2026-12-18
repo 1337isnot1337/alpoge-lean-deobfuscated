@@ -80,7 +80,7 @@ def TransferWeightedSliceExtension : Prop := CoverAnalysisFoundations → Affine
 
 def DeriveFiberInterpolation : Prop := AffineGraphEstimates → GenericSliceProperties → L2ExtensionFromSlice → PointwiseL2Interpolation
 
-structure AuxiliaryParameterEstimates : Prop where
+structure WeightedL2ExtensionSteps : Prop where
   firstOrderCalculus : FirstOrderComplexCalculus
   secondOrderCalculus : DeriveSecondOrderCalculus
   boundedSlope : DeriveWholeSpaceTwistedEstimate
@@ -119,7 +119,7 @@ structure AuxiliaryParameterEstimates : Prop where
   extension : TransferWeightedSliceExtension
   l2_extension_estimate : DeriveFiberInterpolation
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (leviCalculus : leviFormCalculus) (meanValueMontel : holomorphicMeanValueAndMontel)
+theorem WeightedL2ExtensionSteps.top (s : WeightedL2ExtensionSteps) (leviCalculus : leviFormCalculus) (meanValueMontel : holomorphicMeanValueAndMontel)
     (hormanderEstimate : weakHormanderBasicEstimate) (weylDbar : weylLemmaDbar) (chartLocalization : BranchedDomainBasicProperties) (measureSpanFacts : MeasureAndSpanFacts)
     (frameRigidity : GenericSliceProperties) : L2ExtensionFromSlice ∧ PointwiseL2Interpolation := by
   have firstOrderCalculus : FirstOrderComplexCalculus := s.firstOrderCalculus

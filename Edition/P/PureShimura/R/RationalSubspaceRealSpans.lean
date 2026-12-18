@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.L
 open Matrix Module
-variable {n n' : ℕ} {U V : ShiftedBaseIndex n} {y : Vec2 n ℝ}
+variable {n n' : ℕ} {U V : RationalSubspace n} {y : Vec2 n ℝ}
 
 theorem mem_span_iff_functionals {R : Type} [Field R] [CharZero R] {y : Vec2 n R} :
     y ∈ Submodule.span R ((fun x i => (x i : R)) '' (U : Set (Vec2 n ℚ))) ↔ ∀ φ : R →ₗ[ℚ] ℚ, φ ∘ y ∈ U := by
@@ -46,7 +46,7 @@ theorem realSpan_inf : project2 (U ⊓ V) = project2 U ⊓ project2 V := Submodu
   simp only [mem_real_span_iff_rho_add_central, Submodule.mem_inf, forall_and]
 theorem complexSpan_inf : degreeBlock (U ⊓ V) = degreeBlock U ⊓ degreeBlock V := Submodule.ext fun _ => by
   simp only [mem_rationalSpan_iff_forall_functional, Submodule.mem_inf, forall_and]
-theorem mem_realSpan_sInf_iff {S : Set (ShiftedBaseIndex n)} : y ∈ project2 (sInf S) ↔ ∀ U ∈ S, y ∈ project2 U := by
+theorem mem_realSpan_sInf_iff {S : Set (RationalSubspace n)} : y ∈ project2 (sInf S) ↔ ∀ U ∈ S, y ∈ project2 U := by
   simp only [mem_real_span_iff_rho_add_central, Submodule.mem_sInf]
   exact ⟨fun h U a φ => h φ U a, fun h φ U a => h U a φ⟩
 theorem ratCast_add (x x' : Vec2 n ℚ) : countable_algebraicClosure_rat (x + x') = countable_algebraicClosure_rat x + countable_algebraicClosure_rat x' := funext fun _ => Rat.cast_add _ _
@@ -61,7 +61,7 @@ theorem ratMatrixToReal_mul {m : ℕ} (α : Matrix (Fin m) (Fin n') ℚ) (β : M
 theorem realMatrix_one : realMatrix (1 : SquareMatrix n ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
 theorem functional_comp_realMatrix_mulVec (φ : ℝ →ₗ[ℚ] ℚ) (α : Matrix (Fin n') (Fin n) ℚ) (y : Vec2 n ℝ) : φ ∘ (realMatrix α *ᵥ y) = α *ᵥ (φ ∘ y) :=
   funext fun i => by simp [realMatrix, mulVec, dotProduct, ← Rat.smul_def]
-theorem mem_realSpan_comap_iff {α : Matrix (Fin n') (Fin n) ℚ} {U' : ShiftedBaseIndex n'} : y ∈ project2 (U'.comap α.mulVecLin) ↔ realMatrix α *ᵥ y ∈ project2 U' := by
+theorem mem_realSpan_comap_iff {α : Matrix (Fin n') (Fin n) ℚ} {U' : RationalSubspace n'} : y ∈ project2 (U'.comap α.mulVecLin) ↔ realMatrix α *ᵥ y ∈ project2 U' := by
   simp only [mem_real_span_iff_rho_add_central, functional_comp_realMatrix_mulVec, Submodule.mem_comap, mulVecLin_apply]
 theorem map_real_span_mem (α : Matrix (Fin n') (Fin n) ℚ) : project2 (U.map α.mulVecLin) = (project2 U).map (realMatrix α).mulVecLin := by
   simp only [project2, Submodule.map_span, Submodule.map_coe, Set.image_image, mulVecLin_apply, realMatrix_mulVec_cast]
@@ -92,7 +92,7 @@ theorem bracket_mem_of_generators {W : Submodule ℝ (Vec2 n ℝ)} (h : ∀ x �
   rw [ad_mul_vec_antisymm, ad_cast_mulVec_cast]
   exact neg_mem (h z c x' b)
 
-variable {D : Datum2} {U V : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {D : Datum2} {U V : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 theorem realSpan_isSub (h : D.Sub U) : Lie.Sub D.L (project2 U) := bracket_mem_of_generators fun x a x' b => cast_mem_realSpan (h x a x' b)
 theorem mem_centralizer_iff2 {z : Vec2 D.n ℚ} : z ∈ D.lieCenter U ↔ ∀ x ∈ U, ad D.L ℚ x *ᵥ z = 0 := by
   simp [Datum2.lieCenter]
@@ -102,7 +102,7 @@ theorem mem_realSpan_centralizer_iff : y ∈ project2 (D.lieCenter U) ↔ ∀ x 
     exact funext fun _ => Rat.cast_zero
   · rw [← functional_comp_realMatrix_mulVec, ← ad_rat_cast_real, h _ (cast_mem_realSpan a)]
     exact funext fun _ => φ.map_zero
-theorem sInf_isSub {S : Set (ShiftedBaseIndex D.n)} (h : ∀ U ∈ S, D.Sub U) : D.Sub (sInf S) :=
+theorem sInf_isSub {S : Set (RationalSubspace D.n)} (h : ∀ U ∈ S, D.Sub U) : D.Sub (sInf S) :=
   fun x a x' b => Submodule.mem_sInf.2 fun U c => h U c x (Submodule.mem_sInf.1 a U c) x' (Submodule.mem_sInf.1 b U c)
 theorem admissible_minimal_subspace (h : y ∈ D.X) : D.IsAdmissibleExtension (D.partner y) y := ⟨h, sInf_isSub fun _ => And.left, mem_realSpan_sInf_iff.2 fun _ => And.right⟩
 theorem compatible_of_admissible (h : D.IsAdmissibleExtension U y) : D.TorsionMatrixCompatibility U y := ⟨h.1, h.2.1, fun _ a => realSpan_isSub h.2.1 y h.2.2 _ (cast_mem_realSpan a)⟩

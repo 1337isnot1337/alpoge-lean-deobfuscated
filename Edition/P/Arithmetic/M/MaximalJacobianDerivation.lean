@@ -15,7 +15,7 @@ namespace ArithmeticCore.ImportedLogarithmicSpecialAck.MaximalJacobianDerivation
 
 open Matrix
 
-noncomputable def exists_factor_of_surjective {k K L : Type} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [Algebra K L]
+noncomputable def retractedDerivation {k K L : Type} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [Algebra K L]
     [IsScalarTower k K L] (φ : L →ₗ[K] K) (δ : Derivation k L L) : Derivation k K K :=
   Derivation.mk' ((φ.restrictScalars k) ∘ₗ (δ : L →ₗ[k] L) ∘ₗ (IsScalarTower.toAlgHom k K L).toLinearMap)
     fun x y => by
@@ -26,7 +26,7 @@ noncomputable def exists_factor_of_surjective {k K L : Type} [Field k] [Field K]
 
 theorem retract_derivation_apply {k K L : Type} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [Algebra K L]
     [IsScalarTower k K L] (φ : L →ₗ[K] K) (δ : Derivation k L L) (x : K) :
-    exists_factor_of_surjective φ δ x = φ (δ (algebraMap K L x)) := rfl
+    retractedDerivation φ δ x = φ (δ (algebraMap K L x)) := rfl
 
 theorem differential_eq_sum_of_mem_span {k F : Type} [Field k] [Field F] [Algebra k F] {p : ℕ} (σ : Fin p → F)
     (D₀ : Fin p → Derivation k F F) (hDualBasis7 : ∀ a b, D₀ a (σ b) = if a = b then 1 else 0) {y : F}
@@ -257,8 +257,8 @@ theorem exists_maximal_jacobian_derivation (hR : ExistsLogPairRetraction) {k K L
   obtain ⟨φ, hφ1, hPhiSpec⟩ := exists_linear_retraction_preserving_values O valSubring hValSubring S
   have hPhiLeftInv : ∀ x : K, φ (ι x) = x := fun x => by
     rw [hι, Algebra.algebraMap_eq_smul_one, map_smul, hφ1, smul_eq_mul, mul_one]
-  set derivFamily : Fin p → Derivation k K K := fun i => exists_factor_of_surjective φ ((ℓ i).compDer (KaehlerDifferential.D k L)) with hDerivDual
-  set D₀ : Fin p → Derivation k K K := fun a => exists_factor_of_surjective φ (diffCoeffs a) with hDualBasis7
+  set derivFamily : Fin p → Derivation k K K := fun i => retractedDerivation φ ((ℓ i).compDer (KaehlerDifferential.D k L)) with hDerivDual
+  set D₀ : Fin p → Derivation k K K := fun a => retractedDerivation φ (diffCoeffs a) with hDualBasis7
   have hu : ∀ j, ∃ x ∈ E, ι x = pivot j := fun j => (hMemImage4 _).mp (hYE _ (hBasisMem4 j)).1
   choose u hEval60 hIotaU using hu
   have hu0 : ∀ j, u j ≠ 0 := fun j h => (hYE _ (hBasisMem4 j)).2 (by rw [← hIotaU, h, map_zero])

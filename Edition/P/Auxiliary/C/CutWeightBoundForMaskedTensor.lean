@@ -79,7 +79,7 @@ variable {Λ : Type} {sd : Λ → Bool} {vr : J × Bool → Bool × L → Λ} {�
 lemma orbit_cut_zero_of_same_side (C : CycleLabelDecomposition π) {t : Bool} (h0 : ∀ q, sd (vr r q) = t)
     (h1 : ∀ q, sd (vr (C.partner2 r) q) = t) :
     CutOutInWeight2 sd 0 fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := by
-  refine CutOutInWeight2.compare_of_coordinate_dependence t fun z z' H => ?_
+  refine CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side t fun z z' H => ?_
   have e0 : ∀ q, z (vr r q) = z' (vr r q) := fun q => H _ (h0 q)
   have e1 : ∀ q, z (vr (C.partner2 r) q) = z' (vr (C.partner2 r) q) := fun q => H _ (h1 q)
   simp only [CycleLabelDecomposition.restrictedOrbitFactor, CycleLabelDecomposition.point2, Fintype.prod_bool, cond_true, cond_false, e0, e1]

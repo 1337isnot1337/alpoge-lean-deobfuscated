@@ -21,41 +21,41 @@ abbrev ParamVars2 (d n : ℕ) : Type :=
 
 variable {d n : ℕ}
 
-def model_integral_le_pow (c : Fin d × Fin (n + 1) → ParamVars2 d n) (z : Fin 2 → ℤ) : MvPolynomial (ParamVars2 d n) ℤ :=
+def bivariateEvalPoly (c : Fin d × Fin (n + 1) → ParamVars2 d n) (z : Fin 2 → ℤ) : MvPolynomial (ParamVars2 d n) ℤ :=
   ∑ p : Fin d × Fin (n + 1), MvPolynomial.C (z 1 ^ (p.1 : ℕ) * z 0 ^ (p.2 : ℕ)) * MvPolynomial.X (c p)
 
 def denominatorCoeffVar (j : Fin (n + 1)) : MvPolynomial (ParamVars2 d n) ℤ := MvPolynomial.X (Sum.inr (Sum.inr (Sum.inl j)))
 
-def model_integral_pos (x : ℤ) : MvPolynomial (ParamVars2 d n) ℤ :=
+def denominatorEvalPoly (x : ℤ) : MvPolynomial (ParamVars2 d n) ℤ :=
   ∑ j : Fin (n + 1), MvPolynomial.C (x ^ (j : ℕ)) * denominatorCoeffVar j
 
-def exists_root_of_pow_eq (a : Fin 3) : MvPolynomial (ParamVars2 d n) ℤ := MvPolynomial.X (Sum.inr (Sum.inr (Sum.inr (Sum.inl a))))
+def rootVar (a : Fin 3) : MvPolynomial (ParamVars2 d n) ℤ := MvPolynomial.X (Sum.inr (Sum.inr (Sum.inr (Sum.inl a))))
 
 def pointRelation (z : Fin 2 → ℤ) : MvPolynomial (ParamVars2 d n) ℤ :=
-  model_integral_le_pow (fun p => Sum.inr (Sum.inl p)) z ^ 2 * model_integral_pos (z 0) - ∏ a : Fin 3, (model_integral_le_pow Sum.inl z - exists_root_of_pow_eq a * model_integral_pos (z 0))
+  bivariateEvalPoly (fun p => Sum.inr (Sum.inl p)) z ^ 2 * denominatorEvalPoly (z 0) - ∏ a : Fin 3, (bivariateEvalPoly Sum.inl z - rootVar a * denominatorEvalPoly (z 0))
 
 def crossMultRelation (i : Fin d) (j l : Fin (n + 1)) : MvPolynomial (ParamVars2 d n) ℤ :=
   MvPolynomial.X (Sum.inl (i, j)) * denominatorCoeffVar l - if (i : ℕ) = 0 then MvPolynomial.X (Sum.inl (i, l)) * denominatorCoeffVar j else 0
 
 def inverse (i : Fin d) (j l : Fin (n + 1)) : MvPolynomial (ParamVars2 d n) ℤ :=
   MvPolynomial.X (Sum.inr (Sum.inr (Sum.inr (Sum.inr ())))) *
-    (denominatorCoeffVar l * crossMultRelation i j l * ((exists_root_of_pow_eq 0 - exists_root_of_pow_eq 1) * (exists_root_of_pow_eq 0 - exists_root_of_pow_eq 2) * (exists_root_of_pow_eq 1 - exists_root_of_pow_eq 2))) - 1
+    (denominatorCoeffVar l * crossMultRelation i j l * ((rootVar 0 - rootVar 1) * (rootVar 0 - rootVar 2) * (rootVar 1 - rootVar 2))) - 1
 
 def relationSystem (T : Finset (Fin 2 → ℤ)) (E : Finset ℤ) (i : Fin d) (j l : Fin (n + 1)) :
     Set (MvPolynomial (ParamVars2 d n) ℤ) :=
   {f | (∃ z ∈ T, z 0 ∉ E ∧ f = pointRelation z) ∨ f = inverse i j l}
 
 theorem aeval_numerator_eval_poly2 {Ω : Type} [CommRing Ω] (u : ParamVars2 d n → Ω) (c : Fin d × Fin (n + 1) → ParamVars2 d n)
-    (z : Fin 2 → ℤ) : MvPolynomial.aeval u (model_integral_le_pow c z) =
+    (z : Fin 2 → ℤ) : MvPolynomial.aeval u (bivariateEvalPoly c z) =
       ∑ p : Fin d × Fin (n + 1), u (c p) * ((z 1 : Ω) ^ (p.1 : ℕ) * (z 0 : Ω) ^ (p.2 : ℕ)) := by
-  simp only [model_integral_le_pow, map_sum, map_mul, MvPolynomial.aeval_X]
+  simp only [bivariateEvalPoly, map_sum, map_mul, MvPolynomial.aeval_X]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [mul_comm]
   simp
 
-theorem aeval_denominator_eval_poly2 {Ω : Type} [CommRing Ω] (u : ParamVars2 d n → Ω) (x : ℤ) : MvPolynomial.aeval u (model_integral_pos x) =
+theorem aeval_denominator_eval_poly2 {Ω : Type} [CommRing Ω] (u : ParamVars2 d n → Ω) (x : ℤ) : MvPolynomial.aeval u (denominatorEvalPoly x) =
     ∑ j : Fin (n + 1), u (Sum.inr (Sum.inr (Sum.inl j))) * (x : Ω) ^ (j : ℕ) := by
-  simp only [model_integral_pos, denominatorCoeffVar, map_sum, map_mul, MvPolynomial.aeval_X]
+  simp only [denominatorEvalPoly, denominatorCoeffVar, map_sum, map_mul, MvPolynomial.aeval_X]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [mul_comm]
   simp
@@ -67,7 +67,7 @@ theorem aeval_pointRelation {Ω : Type} [CommRing Ω] (u : ParamVars2 d n → Ω
         ∏ a : Fin 3, ((∑ p : Fin d × Fin (n + 1), u (Sum.inl p) * ((z 1 : Ω) ^ (p.1 : ℕ) * (z 0 : Ω) ^ (p.2 : ℕ))) -
           u (Sum.inr (Sum.inr (Sum.inr (Sum.inl a)))) *
             ∑ j : Fin (n + 1), u (Sum.inr (Sum.inr (Sum.inl j))) * (z 0 : Ω) ^ (j : ℕ)) := by
-  simp only [pointRelation, map_sub, map_mul, map_pow, map_prod, aeval_numerator_eval_poly2, aeval_denominator_eval_poly2, exists_root_of_pow_eq, MvPolynomial.aeval_X]
+  simp only [pointRelation, map_sub, map_mul, map_pow, map_prod, aeval_numerator_eval_poly2, aeval_denominator_eval_poly2, rootVar, MvPolynomial.aeval_X]
 
 theorem aeval_inverse_constraint {Ω : Type} [CommRing Ω] (u : ParamVars2 d n → Ω) (i : Fin d) (j l : Fin (n + 1)) :
     MvPolynomial.aeval u (inverse i j l) = u (Sum.inr (Sum.inr (Sum.inr (Sum.inr ())))) *
@@ -76,7 +76,7 @@ theorem aeval_inverse_constraint {Ω : Type} [CommRing Ω] (u : ParamVars2 d n �
         ((u (Sum.inr (Sum.inr (Sum.inr (Sum.inl 0)))) - u (Sum.inr (Sum.inr (Sum.inr (Sum.inl 1))))) *
           (u (Sum.inr (Sum.inr (Sum.inr (Sum.inl 0)))) - u (Sum.inr (Sum.inr (Sum.inr (Sum.inl 2))))) *
           (u (Sum.inr (Sum.inr (Sum.inr (Sum.inl 1)))) - u (Sum.inr (Sum.inr (Sum.inr (Sum.inl 2))))))) - 1 := by
-  by_cases hi : (i : ℕ) = 0 <;> simp [inverse, crossMultRelation, denominatorCoeffVar, exists_root_of_pow_eq, hi]
+  by_cases hi : (i : ℕ) = 0 <;> simp [inverse, crossMultRelation, denominatorCoeffVar, rootVar, hi]
 
 
 section FieldLemmas5
@@ -407,7 +407,7 @@ theorem abs_pow_mul_pow_le {x y : ℤ} {K : ℝ} (hK : 1 ≤ K) (hx : |(x : ℝ)
     _ = K ^ (2 * n) := by ring
 
 theorem small_numerator_eval_poly (hdn : d ≤ n) {K : ℝ} (hK : 1 ≤ K) {z : Fin 2 → ℤ} (hz : ∀ i, |(z i : ℝ)| ≤ K)
-    (c : Fin d × Fin (n + 1) → ParamVars2 d n) : Small2 1 (((n : ℝ) + 1) ^ 2 * K ^ (2 * n)) (model_integral_le_pow c z) := by
+    (c : Fin d × Fin (n + 1) → ParamVars2 d n) : Small2 1 (((n : ℝ) + 1) ^ 2 * K ^ (2 * n)) (bivariateEvalPoly c z) := by
   refine (small_linear_combination Finset.univ (fun p : Fin d × Fin (n + 1) => z 1 ^ (p.1 : ℕ) * z 0 ^ (p.2 : ℕ)) c
     fun p _ => abs_pow_mul_pow_le (n := n) hK (hz 1) (hz 0) (by have := p.1.2; omega) (by have := p.2.2; omega)).mono le_rfl ?_
   have hcard : ((Finset.univ : Finset (Fin d × Fin (n + 1))).card : ℝ) ≤ ((n : ℝ) + 1) ^ 2 := by
@@ -418,7 +418,7 @@ theorem small_numerator_eval_poly (hdn : d ≤ n) {K : ℝ} (hK : 1 ≤ K) {z : 
   exact mul_le_mul_of_nonneg_right hcard (by positivity)
 
 theorem small_denominator_eval_poly {K : ℝ} (hK : 1 ≤ K) {x : ℤ} (hx : |(x : ℝ)| ≤ K) :
-    Small2 1 (((n : ℝ) + 1) ^ 2 * K ^ (2 * n)) (model_integral_pos (d := d) (n := n) x) := by
+    Small2 1 (((n : ℝ) + 1) ^ 2 * K ^ (2 * n)) (denominatorEvalPoly (d := d) (n := n) x) := by
   refine (small_linear_combination (M := K ^ (2 * n)) Finset.univ (fun q : Fin (n + 1) => x ^ (q : ℕ))
     (fun q => (Sum.inr (Sum.inr (Sum.inl q)) : ParamVars2 d n)) fun q _ => ?_).mono le_rfl ?_
   · push_cast
@@ -434,11 +434,11 @@ theorem small_cubic_relation_poly (hdn : d ≤ n) {K : ℝ} (hK : 1 ≤ K) {z : 
   have hA' := small_numerator_eval_poly hdn hK hz fun p => Sum.inr (Sum.inl p)
   have hB := small_denominator_eval_poly (d := d) (n := n) hK (hz 0)
   have h2 : ∀ a : Fin 3, Small2 2 (((n : ℝ) + 1) ^ 2 * K ^ (2 * n) + 1 * (((n : ℝ) + 1) ^ 2 * K ^ (2 * n)))
-      (model_integral_le_pow Sum.inl z - exists_root_of_pow_eq a * model_integral_pos (z 0)) :=
+      (bivariateEvalPoly Sum.inl z - rootVar a * denominatorEvalPoly (z 0)) :=
     fun a => (hA.mono (by norm_num) le_rfl).sub2 ((small_var _).mul hB)
   have h1 := (hA'.mul hA').mul hB
   have h3 := ((h2 0).mul (h2 1)).mul (h2 2)
-  rw [pointRelation, Fin.prod_univ_three, sq (model_integral_le_pow (fun p => Sum.inr (Sum.inl p)) z)]
+  rw [pointRelation, Fin.prod_univ_three, sq (bivariateEvalPoly (fun p => Sum.inr (Sum.inl p)) z)]
   refine ((h1.mono (m' := 6) (by norm_num) le_rfl).sub2 (h3.mono (m' := 6) (by norm_num) le_rfl)).mono le_rfl
     (le_of_eq ?_)
   ring
@@ -451,7 +451,7 @@ theorem small_inverse_constraint (i : Fin d) (j l : Fin (n + 1)) : Small2 7 17 (
     · exact ((small_var _).mul (small_var _)).mono le_rfl (by norm_num)
     · exact hSmallZero
   have hm : Small2 2 (1 * 1 + 1) (crossMultRelation i j l) := ((small_var _).mul (small_var _)).sub2 hSmallTerm
-  have hSmallDiff : ∀ a b : Fin 3, Small2 1 (1 + 1) (exists_root_of_pow_eq (d := d) (n := n) a - exists_root_of_pow_eq b) :=
+  have hSmallDiff : ∀ a b : Fin 3, Small2 1 (1 + 1) (rootVar (d := d) (n := n) a - rootVar b) :=
     fun a b => (small_var _).sub2 (small_var _)
   have hSmallOne : Small2 7 1 (1 : MvPolynomial (ParamVars2 d n) ℤ) := ⟨by simp, by simp [coeffAbsSum]⟩
   have hb : Small2 1 1 (denominatorCoeffVar (d := d) l) := small_var _

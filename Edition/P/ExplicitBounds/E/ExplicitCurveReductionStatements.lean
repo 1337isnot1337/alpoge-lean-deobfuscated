@@ -2,6 +2,9 @@
 Defines curve relations, admissibility conditions and explicit weight cutoffs, then
 formulates Witt witness constructions and height reductions for superelliptic and smooth
 plane curves.
+Warning: `discriminantPower` is the number 8 * a * N ^ 2, not a power of a
+discriminant. The `commonDivisor` field bounds the degree of a common divisor of
+two norms. It does not assert that one exists.
 -/
 
 import P.PrimeCoordinates.W.WeightedFamilyTransportAndLineNorms
@@ -105,20 +108,20 @@ def ProductWittWitnessStatement : Prop :=
           (fun _ : ℕ => witnessWeightBound a N + 1) j) 1,
       ev (PrimeFieldClosure p) (fun _ : Fin 5 × Fin d => 2) (fun q => σ q.2 (z q.1)) nullPolynomial ≠ 0
 
-def LargeHeightReductionStatement (boundFn2 : ℕ → ℕ → ℕ → ℕ) : Prop :=
+def LargeHeightReductionStatement (boundFn : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N d J₀ Q : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
   ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
-    ((boundFn2 a N d * (J₀ + Q + 1) : ℕ) : ℝ) *
+    ((boundFn a N d * (J₀ + Q + 1) : ℕ) : ℝ) *
         (1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam +
           Real.log |(discr F : ℝ)|) < StatementData.ht t →
-    ∃ (J : ℝ) (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F) (heightParam : ℝ) (M : ℤ),
+    ∃ (J : ℝ) (integralCurvePoly : (MvPolynomial (Fin 2) (𝓞 F))[X]) (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F) (heightParam : ℝ) (M : ℤ),
       (J₀ : ℝ) ≤ J ∧ Q * (1 + Real.log |(discr F : ℝ)|) ≤ J ∧ 0 ≤ heightParam ∧
       (∀ l, Real.log (max 1 (house (z l : F))) ≤ heightParam * fiveVariableWeights a l * J ∧
         heightParam * fiveVariableWeights a l ≤ 1 / 5) ∧
-      (∀ i, (curveRelations poly4 m0 i).totalDegree ≤ curveSelectionDegreeBound a N d ∧
-        (∀ m, Q * Real.log (max 1 (house (((curveRelations poly4 m0 i).coeff m : 𝓞 F) : F))) ≤ J) ∧
-        MvPolynomial.eval z (curveRelations poly4 m0 i) = 0) ∧
+      (∀ i, (curveRelations integralCurvePoly m0 i).totalDegree ≤ curveSelectionDegreeBound a N d ∧
+        (∀ m, Q * Real.log (max 1 (house (((curveRelations integralCurvePoly m0 i).coeff m : 𝓞 F) : F))) ≤ J) ∧
+        MvPolynomial.eval z (curveRelations integralCurvePoly m0 i) = 0) ∧
       ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z 0)) ≤ J / 5 ∧
       (d * witnessWeightBound a N * heightParam : ℝ) + 1 / curveSelectionDegreeBound a N d ≤
         (witnessWeightBound a N + 1 : ℕ) * (ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z 0)) / J) ∧
@@ -126,20 +129,20 @@ def LargeHeightReductionStatement (boundFn2 : ℕ → ℕ → ℕ → ℕ) : Pro
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ M →
         curveSelectionDegreeBound a N d < p →
         ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : BinaryPolynomial (PrimeFieldClosure p)),
-          WeightedMonicFormOverRing a N (poly4.map (MvPolynomial.map σ)) ∧
-          ReducedCurveData a N ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
+          WeightedMonicFormOverRing a N (integralCurvePoly.map (MvPolynomial.map σ)) ∧
+          ReducedCurveData a N ((integralCurvePoly.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
             α' β' homogeneousCoeffs ∧
           MvPolynomial.eval ![0, 1]
-            (normInAdjoinRoot ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
-              (derivative ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))))
+            (normInAdjoinRoot ((integralCurvePoly.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
+              (derivative ((integralCurvePoly.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))))
                 ≠ 0 ∧
           MvPolynomial.eval ![wittReduction (σ (z 0)), wittReduction (σ (z 2))]
-            (normInAdjoinRoot ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
-              (derivative ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))))
+            (normInAdjoinRoot ((integralCurvePoly.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
+              (derivative ((integralCurvePoly.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))))
                 ≠ 0 ∧
           wittReduction (σ (z 0)) ≠ 0 ∧ wittReduction (σ m0) ≠ 0 ∧
           ∀ q, MvPolynomial.eval (fun l => σ (z l))
-            (curveRelations (poly4.map (MvPolynomial.map σ)) (σ m0) q) = 0
+            (curveRelations (integralCurvePoly.map (MvPolynomial.map σ)) (σ m0) q) = 0
 
 def SuperellipticReductionStatement (cS : ℕ → ℕ → ℕ) : Prop :=
   ∀ (N m a : ℕ) (F : Type) [Field F] [NumberField F], 2 ≤ N → 3 ≤ a * (N - 1) →
@@ -149,15 +152,15 @@ def SuperellipticReductionStatement (cS : ℕ → ℕ → ℕ) : Prop :=
           cS N m * (1 + univariateCoeffHeightSum f) ∧
         ∀ s t : F, s ^ N = f.eval t → G.eval₂ (MvPolynomial.eval ![1, t]) s = 0
 
-def SmoothPlaneCurveReductionStatement (heightFactor2 : ℕ → ℕ) : Prop :=
+def SmoothPlaneCurveReductionStatement (heightFactor : ℕ → ℕ) : Prop :=
   ∀ (N : ℕ) (F : Type) [Field F] [NumberField F], 4 ≤ N → ∀ G : MvPolynomial (Fin 3) F,
     ProjectiveSmoothnessCondition N G →
     ∃ (G' : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData 1 N G' α β lam ∧
       nestedCoeffHeightSum G' + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam ≤
-        heightFactor2 N * (1 + multivariateCoeffHeightSum G) ∧
+        heightFactor N * (1 + multivariateCoeffHeightSum G) ∧
       ∀ P : Fin 3 → F, P ≠ 0 → MvPolynomial.eval P G = 0 → ∀ i j, P i ≠ 0 →
-        StatementData.ht (P j / P i) ≤ heightFactor2 N * (1 + multivariateCoeffHeightSum G) ∨
+        StatementData.ht (P j / P i) ≤ heightFactor N * (1 + multivariateCoeffHeightSum G) ∨
         ∃ s t : F, G'.eval₂ (MvPolynomial.eval ![1, t]) s = 0 ∧
-          StatementData.ht (P j / P i) ≤ heightFactor2 N * (1 + multivariateCoeffHeightSum G + StatementData.ht t)
+          StatementData.ht (P j / P i) ≤ heightFactor N * (1 + multivariateCoeffHeightSum G + StatementData.ht t)
 
 end ArithBounds.Curves2

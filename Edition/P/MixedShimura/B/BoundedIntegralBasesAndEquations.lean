@@ -8,7 +8,7 @@ import P.MixedShimura.P.PolynomialBoundsAndIntegralProjectors
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 open scoped Kronecker
@@ -261,4 +261,4 @@ theorem reduce2 (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero 
   show |H (i, j) k| ≤ _
   exact_mod_cast this
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

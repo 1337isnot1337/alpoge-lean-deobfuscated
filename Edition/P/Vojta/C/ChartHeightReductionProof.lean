@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that a specialization of chart coordinates is either exceptional at an eightfold
 growth iterate or has log height bounded in terms of degree and discriminant, proving the
-chart height reduction.
+chart height reduction. Warning: `hSecondBound11` and `hAuxBound2` are the
+defining equations for the second and third growth iterates, not bounds.
 -/
 
 module
@@ -26,7 +27,7 @@ private theorem chart_exceptional_or_height_bound {k K : Type} [Field k] [Number
     (hf : ∀ i, QuotOfSize2 g w (f i)) (hfGood2 : BigDivisorial2 k m (fun l => w (T l)) f)
     (hTrdeg : HasTrdeg2 k K n) (hTrBasis4 : IsTranscendenceBasis ℚ fun l => w (T l))
     (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (hι : Fintype.card ι ≤ g + 2) (hmLe20 : m ≤ g)
-    (hnLe6 : n ≤ g + 1) (F : Type) [Field F] [NumberField F] (w' : ι → F)
+    (hnLe : n ≤ g + 1) (F : Type) [Field F] [NumberField F] (w' : ι → F)
     (hspec : Specialises2 w w') :
     Exceptional2 (G (G (G (G (G (G (G (G g)))))))) (fun l => w' (T l)) ∨
       Height.logHeight (prependOneToSelectedCoords w w') / finrank ℚ F ≤
@@ -82,7 +83,7 @@ private theorem chart_exceptional_or_height_bound {k K : Type} [Field k] [Number
     intro j i
     have h := algOfSize_comp_equiv3 e0.symm ((hA j).2.1 (.inl i))
     rwa [hYComp] at h
-  have hfr : ∀ p, AlgOfSize2 s3 t (eventual_base_mem A t p) := by
+  have hfr : ∀ p, AlgOfSize2 s3 t (chartAndUnitTripleCoords A t p) := by
     rintro (⟨j, i, c⟩ | ⟨l, c⟩)
     · cases c
       · exact alg_of_size_mono2 (hAAlg j i) (by omega)
@@ -106,7 +107,7 @@ private theorem chart_exceptional_or_height_bound {k K : Type} [Field k] [Number
     · simp only [Fintype.card_fin]; omega
   have hGenTop : ∀ z : K, z ∈ gen (prependOneToSelectedCoords w w) := fun z => by
     rw [gen_restrictCoordinates_self, hgen]; trivial
-  have hBaseQuot : ∀ p, QuotOfSize2 s4 (prependOneToSelectedCoords w w) (eventual_base_mem A t p) := fun p =>
+  have hBaseQuot : ∀ p, QuotOfSize2 s4 (prependOneToSelectedCoords w w) (chartAndUnitTripleCoords A t p) := fun p =>
     hDegAux E s3 (Fin (P.M + 1)) P.x _ hPx2 (hfr p) (hGenTop _)
   have htne : ∀ l, w (T l) ≠ 0 := fun l => ht.ne_zero l
   obtain ⟨T', hLiftCoordinates, hTInj⟩ : ∃ T' : Fin n → Fin (P.M + 1), (∀ l, prependOneToSelectedCoords w w (T' l) = t l) ∧
@@ -117,7 +118,7 @@ private theorem chart_exceptional_or_height_bound {k K : Type} [Field k] [Number
   have hProdNe : ∏ l, t l ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ => htne l
   have hFDiv : ∀ i, f' i / P.logJacobian2 (P.x ∘ T') ^ m = f i * (∏ l, t l) ^ m := by
     intro i
-    rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.shiftDerivation (P.x ∘ T') = jacobianDet3 shiftDerivation t from congrArg (jacobianDet3 shiftDerivation) hCompEq]
+    rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.basisOfQDerivations (P.x ∘ T') = jacobianDet3 shiftDerivation t from congrArg (jacobianDet3 shiftDerivation) hCompEq]
     change f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation t / ∏ l, prependOneToSelectedCoords w w (T' l)) ^ m = _
     simp only [hLiftCoordinates]
     exact mul_pow_div_jacobian_pow hDerivTNeZero
@@ -171,7 +172,7 @@ theorem chart_height_reduction : ChartHeightReduction := by
   have hTrBasis4 : IsTranscendenceBasis ℚ t := isTranscendenceBasis_of_algebraic_generators t w ht hw hgen
   obtain ⟨shiftDerivation⟩ := hDAux _ n (hEllAux k _ n hTrdeg)
   have hTInj2 : Function.Injective T := fun l l' h => ht.injective (by simp only [t, h])
-  have hnLe6 : n ≤ V.M + 1 := by simpa using Fintype.card_le_of_injective T hTInj2
+  have hnLe : n ≤ V.M + 1 := by simpa using Fintype.card_le_of_injective T hTInj2
   obtain ⟨projectedFamily, hProjFamily⟩ : ∃ projectedFamily : Option (Fin (V.M + 1)) → F,
       projectedFamily = fun o => o.elim (algebraMap k F θ) fun i => x i / x b := ⟨_, rfl⟩
   have hspec : Specialises2 w projectedFamily := hProjFamily ▸ specialises_indeterminateValues_dehomogenize V θ hb x hx hxb

@@ -18,8 +18,8 @@ theorem projectiveLevelBound_pos (g n : ℕ) : 0 < importedProjectiveLevelBound 
   Nat.mul_pos (Nat.mul_pos (by omega) (theta_height_bound_auxiliary_level _ n).1) (Nat.mul_pos (auxiliary_level_estimates _).1 (auxiliary_level_estimates _).1)
 
 theorem squared_level_factor_estimate : thetaModelHeightBound (fun g => auxiliaryLevelFactor g * auxiliaryLevelFactor g) fun g M => logarithmicErrorBound g M :=
-  (theta_height_assembly (theta_bound_assembly readCoordinate.auxiliaryValue2 readCoordinate.localChart readCoordinate.form chart_of_gauss_valuation chart_baseChange_stable
-    (valuation_descent_assembly_holds readCoordinate.auxiliaryValue2 chart_of_gauss_valuation) (derivation_chart_implies_scaled_holds readCoordinate.atlas3 (chart_implies_derivation_chart chart_of_gauss_valuation)))
+  (theta_height_assembly (theta_bound_assembly counting_prerequisites.auxiliaryValue2 counting_prerequisites.localChart counting_prerequisites.form chart_of_gauss_valuation chart_baseChange_stable
+    (valuation_descent_assembly_holds counting_prerequisites.auxiliaryValue2 chart_of_gauss_valuation) (derivation_chart_implies_scaled_holds counting_prerequisites.atlas3 (chart_implies_derivation_chart chart_of_gauss_valuation)))
     formIdeal_height_bound formHeight_baseChange_invariant _ _ _ _ _ auxiliary_level_estimates (fun g => (auxiliary_level_estimates g).1) fun g M hM hd =>
       level_structure_transfer g M hM ((auxiliary_level_estimates g).2 M hM hd).2.2.2.2.1).mono logarithmic_error_le_bound
 

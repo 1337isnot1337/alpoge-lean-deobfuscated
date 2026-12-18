@@ -17,7 +17,7 @@ open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.Ga
 
 theorem exists_bounded_shear_bezout : BoundedShearBezout := by
   intro F _ _ q j G B hq hG hsq hDegree hB hNonsing
-  have hShearEq : shearPolynomial j G = shearMatrix (j : 𝓞 F) G := rfl
+  have hShearEq : shearPolynomial j G = shearPoly (j : 𝓞 F) G := rfl
   obtain ⟨hhom, -, -, hBinaryProp, -⟩ := shear_identities (𝓞 F) (j : 𝓞 F) G
   have hSquarefree : Squarefree (map (algebraMap (𝓞 F) F) (shearPolynomial j G)) := by
     rw [hShearEq, hBinaryProp, map_natCast]

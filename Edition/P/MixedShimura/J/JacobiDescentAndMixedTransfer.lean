@@ -23,7 +23,7 @@ theorem jacobi_zero_descent_holds (H : FiniteCoords) (st : ModularAndThetaFormPo
   obtain ⟨x, t, k⟩ := action_mem_and_exists_diagonal_shift H hRegimeBound a hp
   have m := (lift_mem_and_project_lift H hRegimeBound hp).1
   exact (eq_zero_iff_of_proportional hh ((theta_rel_iff_exists_group_slot H hGridInvariance D (H.arithmetic_action_mem a.1.1 m) (lift_mem_and_project_lift H hRegimeBound x).1).2 ⟨1, one_mem _, t, by
-    rw [hMulBound6.arithmeticAction_one_apply H.routing_lower_bound, k, action_add_slot_of_fixesLow H a.1.1 m]⟩)).symm
+    rw [CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound, k, action_add_slot_of_fixesLow H a.1.1 m]⟩)).symm
 
 theorem mixed_transfer_via_descent (hAtZero3 : AuxiliaryResults15) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (hGridInvariance : MumfordTateAlgebraStatement) (hNonEmptyStep : ConjugationTransportStatement) (hStepAux26 : UnipotentDecompositionStatement) (hFinalStep8 : WeaklySpecialChartStatement)
     (hStabilizer3 : AnalyticCoveringStatement) (tr : ProjectedTransportBound) (b1 : hBOne) (go : unipotentGrowth) (hb : isBoundedMeasurable2) (mu' : ThetaModelExistence) (quadratic_limit_of_bounded_defect : MonomialCoordinateCompatibility) (al : ThetaModelSpecStatement) (hSpecial3 : ClosedZeroLocusOfGrowthBound) : MixedTransferStatement :=

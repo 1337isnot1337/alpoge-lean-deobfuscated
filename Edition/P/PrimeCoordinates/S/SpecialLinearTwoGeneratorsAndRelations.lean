@@ -25,7 +25,7 @@ private theorem det_entries_eq_one (g : SpecialLinearGroup (Fin 2) A) : g 0 0 * 
   rwa [det_fin_two] at h
 
 private theorem ext_entries {g k : SpecialLinearGroup (Fin 2) A} (hTopLeftEq : g 0 0 = k 0 0) (hPairZeroOne : g 0 1 = k 0 1)
-    (hPowerLowerBound : g 1 0 = k 1 0) (hTopLeftEqOne : g 1 1 = k 1 1) : g = k := by
+    (hBottomLeftEq : g 1 0 = k 1 0) (hBottomRightEq : g 1 1 = k 1 1) : g = k := by
   ext i j
   fin_cases i <;> fin_cases j <;> assumption
 
@@ -114,15 +114,15 @@ theorem weyl_mul_inv_weyl_one (t : Fˣ) :
     weylElement (lowerUnipotent (A := F)) upperUnipotent t * (weylElement (lowerUnipotent (A :=
         F)) upperUnipotent 1)⁻¹ = diagonalTorus t := by
   obtain ⟨hTZeroZero, hTZeroOne, t10, t11⟩ := weyl_element_entries t.ne_zero
-  obtain ⟨hPart1, hValZeroOne, hValOneZero, hRest4⟩ := weyl_element_entries (one_ne_zero (α := F))
+  obtain ⟨hValZeroZero, hValZeroOne, hValOneZero, hValOneOne⟩ := weyl_element_entries (one_ne_zero (α := F))
   rw [mul_inv_eq_iff_eq_mul]
-  apply ext_entries <;> simp [mul_entry, hTZeroZero, hTZeroOne, t10, t11, hPart1, hValZeroOne, hValOneZero, hRest4]
+  apply ext_entries <;> simp [mul_entry, hTZeroZero, hTZeroOne, t10, t11, hValZeroZero, hValZeroOne, hValOneZero, hValOneOne]
 
 private theorem weyl_one_mul_upper_neg (a : F) :
     weylElement (lowerUnipotent (A := F)) upperUnipotent 1 * upperUnipotent (-a) = lowerUnipotent a *
         weylElement (lowerUnipotent (A := F)) upperUnipotent 1 := by
-  obtain ⟨hPart1, hValZeroOne, hValOneZero, hRest4⟩ := weyl_element_entries (one_ne_zero (α := F))
-  apply ext_entries <;> simp [mul_entry, hPart1, hValZeroOne, hValOneZero, hRest4]
+  obtain ⟨hValZeroZero, hValZeroOne, hValOneZero, hValOneOne⟩ := weyl_element_entries (one_ne_zero (α := F))
+  apply ext_entries <;> simp [mul_entry, hValZeroZero, hValZeroOne, hValOneZero, hValOneOne]
 end
 
 private structure UnipotentRelations {F G : Type} [Field F] [Group G] (u v : F → G) : Prop where
@@ -143,7 +143,7 @@ private def bruhatMap {F G : Type} [Field F] [Group G] (u v : F → G) (g : Spec
 namespace UnipotentRelations
 variable {F G : Type} [Field F] [Group G] {u v : F → G}
 
-private theorem first_eq_one (R : UnipotentRelations u v) : u 0 = 1 := by
+private theorem u_zero (R : UnipotentRelations u v) : u 0 = 1 := by
   have h := R.u_add 0 0
   rwa [add_zero, left_eq_mul] at h
 
@@ -152,7 +152,7 @@ private theorem v_zero (R : UnipotentRelations u v) : v 0 = 1 := by
   rwa [add_zero, left_eq_mul] at h
 
 private theorem u_neg (R : UnipotentRelations u v) (a : F) : u (-a) = (u a)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← R.u_add, neg_add_cancel, R.first_eq_one]
+  rw [eq_inv_iff_mul_eq_one, ← R.u_add, neg_add_cancel, R.u_zero]
 
 private theorem v_neg (R : UnipotentRelations u v) (a : F) : v (-a) = (v a)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one, ← R.v_add, neg_add_cancel, R.v_zero]
@@ -191,12 +191,12 @@ private theorem v_mul_torus (R : UnipotentRelations u v) {t : F} (ht : t ≠ 0) 
 private theorem weyl_one_mul_torus (R : UnipotentRelations u v) {t : F} (ht : t ≠ 0) :
     weylElement u v 1 * torusElement u v t = weylElement u v t⁻¹ := by
   have hu := R.weyl_one_mul_u t
-  have hWitness := R.weyl_one_mul_v (-t⁻¹)
-  rw [neg_neg] at hWitness
+  have hWeylConj := R.weyl_one_mul_v (-t⁻¹)
+  rw [neg_neg] at hWeylConj
   rw [R.weyl_eq_v_mul_u_mul_v (inv_ne_zero ht), inv_inv, torusElement, ← mul_assoc, mul_inv_eq_iff_eq_mul]
   calc weylElement u v 1 * weylElement u v t = weylElement u v 1 * u t * v (-t⁻¹) * u t := by simp only [weylElement, mul_assoc]
     _ = v (-t) * (weylElement u v 1 * v (-t⁻¹)) * u t := by rw [hu]; group
-    _ = v (-t) * u t⁻¹ * (weylElement u v 1 * u t) := by rw [hWitness]; group
+    _ = v (-t) * u t⁻¹ * (weylElement u v 1 * u t) := by rw [hWeylConj]; group
     _ = v (-t) * u t⁻¹ * v (-t) * weylElement u v 1 := by rw [hu]; group
 
 private theorem weyl_mul_torus (R : UnipotentRelations u v) {s t : F} (hs : s ≠ 0) (ht : t ≠ 0) :
@@ -239,8 +239,8 @@ private theorem bruhat_map_one (R : UnipotentRelations u v) : bruhatMap u v 1 = 
 
 private theorem bruhat_map_weyl_one (R : UnipotentRelations u v) : bruhatMap u v (weylElement lowerUnipotent
     upperUnipotent 1) = weylElement u v 1 := by
-  obtain ⟨hPart1, -, hValOneZero, hRest4⟩ := weyl_element_entries (one_ne_zero (α := F))
-  rw [bruhat_map_of_lower_left_ne_zero (by rw [hValOneZero]; exact one_ne_zero), hPart1, hValOneZero, hRest4]
+  obtain ⟨hValZeroZero, -, hValOneZero, hValOneOne⟩ := weyl_element_entries (one_ne_zero (α := F))
+  rw [bruhat_map_of_lower_left_ne_zero (by rw [hValOneZero]; exact one_ne_zero), hValZeroZero, hValOneZero, hValOneOne]
   simp [R.v_zero]
 
 private theorem bruhat_map_upper_mul (R : UnipotentRelations u v) (β : F) (g : SpecialLinearGroup (Fin 2) F) :
@@ -266,12 +266,12 @@ private theorem bruhat_map_upper_mul (R : UnipotentRelations u v) (β : F) (g : 
 
 private theorem bruhat_map_weyl_one_mul (R : UnipotentRelations u v) (g : SpecialLinearGroup (Fin 2) F) :
     bruhatMap u v (weylElement lowerUnipotent upperUnipotent 1 * g) = weylElement u v 1 * bruhatMap u v g := by
-  obtain ⟨hPart1, hValZeroOne, hValOneZero, hRest4⟩ := weyl_element_entries (one_ne_zero (α := F))
+  obtain ⟨hValZeroZero, hValZeroOne, hValOneZero, hValOneOne⟩ := weyl_element_entries (one_ne_zero (α := F))
   set W : SpecialLinearGroup (Fin 2) F := weylElement lowerUnipotent upperUnipotent 1
-  have hTopLeft : (W * g) 0 0 = -g 1 0 := by simp [mul_entry, hPart1, hValZeroOne]
-  have hTopRight : (W * g) 0 1 = -g 1 1 := by simp [mul_entry, hPart1, hValZeroOne]
-  have hBottomLeft : (W * g) 1 0 = g 0 0 := by simp [mul_entry, hValOneZero, hRest4]
-  have hBottomRight : (W * g) 1 1 = g 0 1 := by simp [mul_entry, hValOneZero, hRest4]
+  have hTopLeft : (W * g) 0 0 = -g 1 0 := by simp [mul_entry, hValZeroZero, hValZeroOne]
+  have hTopRight : (W * g) 0 1 = -g 1 1 := by simp [mul_entry, hValZeroZero, hValZeroOne]
+  have hBottomLeft : (W * g) 1 0 = g 0 0 := by simp [mul_entry, hValOneZero, hValOneOne]
+  have hBottomRight : (W * g) 1 1 = g 0 1 := by simp [mul_entry, hValOneZero, hValOneOne]
   have hDetEqOne := det_entries_eq_one g
   by_cases hc : g 1 0 = 0
   ·
@@ -345,12 +345,12 @@ private theorem bruhat_map_lower_unipotent (R : UnipotentRelations u v) (a : F) 
 end UnipotentRelations
 
 theorem exists_hom_of_unipotent_relations {F G : Type} [Field F] [Group G] (u v : F → G) (hu : ∀ a b, u (a + b) = u a * u b)
-    (hWitness : ∀ a b, v (a + b) = v a * v b)
+    (hv : ∀ a b, v (a + b) = v a * v b)
     (h₁ : ∀ t ≠ 0, ∀ a, weylElement u v t * u a = v (-a / t ^ 2) * weylElement u v t)
     (h₂ : ∀ t ≠ 0, ∀ b, weylElement u v t * v b = u (-(t ^ 2 * b)) * weylElement u v t)
     (h₃ : ∀ s ≠ 0, ∀ t ≠ 0, weylElement u v s * (weylElement u v 1)⁻¹ * (weylElement u v t * (weylElement u v 1)⁻¹) =
       weylElement u v (s * t) * (weylElement u v 1)⁻¹) :
     ∃ ρ : SpecialLinearGroup (Fin 2) F →* G, (∀ a, ρ (lowerUnipotent a) = u a) ∧ ∀ b, ρ (upperUnipotent b) = v b :=
-  have R : UnipotentRelations u v := ⟨hu, hWitness, h₁, h₂, h₃⟩
+  have R : UnipotentRelations u v := ⟨hu, hv, h₁, h₂, h₃⟩
   ⟨MonoidHom.mk' (bruhatMap u v) R.bruhat_map_mul, R.bruhat_map_lower_unipotent, UnipotentRelations.bruhat_map_upper_unipotent⟩
 end AuxiliaryTheory.PrimeCoordinates

@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 namespace EffectiveModularRelations.C
 
 open ModularUnlikelyIntersections ModularFiniteness EffectiveZilberPink MvPolynomial
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 noncomputable section
 

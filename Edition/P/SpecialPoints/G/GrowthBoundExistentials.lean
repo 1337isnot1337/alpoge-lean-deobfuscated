@@ -10,7 +10,7 @@ namespace PureShimuraBounds2.Schedule
 variable {R j k : ℕ} {f : ℝ → ℝ} {P : ℕ → Prop}
 theorem ignoreExtra (h : ∃ c ≤ A j R, P c) (e : j ≤ k := by decide) : ∃ c ≤ A k R, P c := h.imp fun _ p => ⟨Setup6.up p.1 e, p.2⟩
 theorem exists_le_ack_add (h : ∃ c ≤ A j (A k R), P c) : ∃ c ≤ A (j + k) R, P c := Setup6.A_comp_eq_add ▸ h
-variable (B : ContainsSpecialLinear2 R)
+variable (B : ScaleAtLeast65536 R)
 include B
 theorem hStep16 : PolynomialGrowth2 (A j R) fun _ => 3 := growth_const2 B (a := 3) (Setup6.constantLift B (by decide))
 theorem prob {a : ℝ} (h : |a| ≤ R) : PolynomialGrowth2 (A j R) fun _ => |a| := fun x p =>

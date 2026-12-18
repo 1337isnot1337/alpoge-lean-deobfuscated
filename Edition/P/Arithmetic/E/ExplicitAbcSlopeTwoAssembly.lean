@@ -94,11 +94,11 @@ theorem terminal_bounds_of_height_violation (t : ℕ) (h N L l X c : ℝ) (hN : 
 
 theorem symbol_first_and_second (p : ℕ) [Fact p.Prime] {r : ℕ} (f : RelationIndex3 r) :
     symbol p 2 f.selectedLinearForm = ![symbol p 2 (X (.inl 0) : MvPolynomial (Constraint r) ℤ), symbol p 2 (X (.inl 1)),
-      symbol p 2 (X (.inl 0) : MvPolynomial (Constraint r) ℤ) + symbol p 2 (X (.inl 1))] f.eventual_base_mem ∧
+      symbol p 2 (X (.inl 0) : MvPolynomial (Constraint r) ℤ) + symbol p 2 (X (.inl 1))] f.tripleIndex ∧
     symbol p 2 f.snd = ![symbol p 2 (X (.inl 1) : MvPolynomial (Constraint r) ℤ), symbol p 2 (X (.inl 0)),
-      symbol p 2 (X (.inl 0))] f.eventual_base_mem := by
+      symbol p 2 (X (.inl 0))] f.tripleIndex := by
   simp only [RelationIndex3.selectedLinearForm, RelationIndex3.snd]
-  generalize f.eventual_base_mem = j
+  generalize f.tripleIndex = j
   fin_cases j <;> simp [symbol]
 
 theorem eval_witt_form_of_symbols (wittLemma : EvaluationCompatibility) {p : ℕ} [Fact p.Prime] {ι : Type} (B A : MvPolynomial (Fin 2) (PrimeFieldClosure p))
@@ -171,12 +171,12 @@ theorem slope_two_of_arithmetic_inputs : SlopeTwoFromArithmeticInputs := by
     rw [e]
     exact (hu.pow 3).mul hSigmaLeM
   obtain ⟨i, hi⟩ := hnz _ _ hunit
-  have hP : ∀ f : RelationIndex3 (clippedFloor t), wittForm (B i f.eventual_base_mem) (A i f.eventual_base_mem) (symbol p 2 f.selectedLinearForm) (symbol p 2 f.snd) =
+  have hP : ∀ f : RelationIndex3 (clippedFloor t), wittForm (B i f.tripleIndex) (A i f.tripleIndex) (symbol p 2 f.selectedLinearForm) (symbol p 2 f.snd) =
       wittForm (B i 0) (A i 0) (symbol p 2 (X (.inl 0) : MvPolynomial (Constraint (clippedFloor t)) ℤ))
         (symbol p 2 (X (.inl 1))) := fun f => by
     obtain ⟨e1, e2⟩ := symbol_first_and_second p f
     rw [e1, e2]
-    exact hframe _ _ _ i f.eventual_base_mem
+    exact hframe _ _ _ i f.tripleIndex
   have hEvalB := hEval _ (hadm p hIndexLeZ (B i) (A i) _ (fun v => hBASpec i v) hP)
   rw [map_pow, eval_witt_form_of_symbols wittLemma] at hEvalB
   exact hi (pow_eq_zero_iff (by simp [power2]; omega) |>.mp hEvalB)

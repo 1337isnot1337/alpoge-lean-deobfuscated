@@ -19,8 +19,8 @@ theorem final_local_bound_assembly : CongruenceLiftStep := by
   choose! a a1 a2 using ha
   choose! d d1 d2 using h1 L Ω F t₀ hB hg X b S M hM hS 30 (by norm_num) E hE
   choose ρ r1 u u1 v v1 r2 using fun β => (T.loc.split L Ω F t₀ hB X b S M hM.pre β).2 _ (((hBoundAtM 30).1 g).mp hg' β)
-  have a3 : ∀ β ∈ E, a β ∈ forall_mem_countable X b.1 2 := fun β h => (hBoundAtM 2).2.2.1 (integralSpan_mono_of_subset (fun _ h => subset_integralSpan (hA h)) (a1 β h))
-  have m1 : ∑ β ∈ E, ρ β • (a β * d β) ∈ linearCombinations (valuationReal b.1) (setProduct A (forall_mem_countable X b.1 30)) := sum_mem_integral_span _ _ fun β h =>
+  have a3 : ∀ β ∈ E, a β ∈ gaussSupNormUnitBall X b.1 2 := fun β h => (hBoundAtM 2).2.2.1 (integralSpan_mono_of_subset (fun _ h => subset_integralSpan (hA h)) (a1 β h))
+  have m1 : ∑ β ∈ E, ρ β • (a β * d β) ∈ linearCombinations (valuationReal b.1) (setProduct A (gaussSupNormUnitBall X b.1 30)) := sum_mem_integral_span _ _ fun β h =>
     smul_mem_integral_span (r1 β) (map_mem_integral_span (.mulRight Ω (d β)) (fun a h' => subset_integralSpan (by exact ⟨a, h', _, d1 β h, rfl⟩)) (a1 β h))
   refine ⟨φ * g - ∑ β ∈ E, ρ β • (a β * d β), (hBoundAtM 32).2.2.1 ?_, fun β hβ => ?_, by simpa using m1⟩
   · rw [sub_eq_add_neg, ← neg_one_smul Ω (_ : F)]

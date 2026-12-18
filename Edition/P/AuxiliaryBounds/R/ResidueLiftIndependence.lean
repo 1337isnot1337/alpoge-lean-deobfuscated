@@ -24,7 +24,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 theorem residue_lift_sub_indep (w : Setup2 L) (p : Place2 L) {q q' : ℕ} [NeZero q] [NeZero q'] {X : SampleDomain → ResidueVector w.D q}
     {Y : SampleDomain → ResidueVector w.D q'} (hXY : Uniform2 (pair2 X Y)) (hP : underlyingPrime p ∣ q') :
     Indep (fun o => residueLiftMap p X o - residueLiftMap p Y o) X := by
-  obtain ⟨R, _, e, he⟩ := ZeroEstimates.Field.IntegerLiftResidues.exists_equiv_quotient_prod (w.right_independent_of_basis_change 1) p.1.ι hP
+  obtain ⟨R, _, e, he⟩ := ZeroEstimates.Field.IntegerLiftResidues.exists_equiv_quotient_prod (w.galoisConjugateBasis 1) p.1.ι hP
   obtain ⟨_, hY, hXYJoint⟩ := nondegenerate_pair_iff.1 hXY
   classical
   letI : Fintype (𝓞 L ⧸ RingHom.ker p.1.ι) := Fintype.ofSurjective (fun x => (e x).1) fun c => by
@@ -35,12 +35,12 @@ theorem residue_lift_sub_indep (w : Setup2 L) (p : Place2 L) {q q' : ℕ} [NeZer
   have hCX : Indep (fun o => (e (Y o)).1) X :=
     hXYJoint.symm.mono (fun ω ω' h => by simp only [h]) (AuxiliaryTheory.PrimeCoordinates.Locality.factors_through_self X)
   have hS := (Indep.shearMatrix hC hCX fun x =>
-    Equiv.subLeft (Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.right_independent_of_basis_change 1) x))).2
+    Equiv.subLeft (Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.galoisConjugateBasis 1) x))).2
   refine hS.mono (fun ω ω' h => ?_) (AuxiliaryTheory.PrimeCoordinates.Locality.factors_through_self X)
   simp only [Equiv.subLeft_apply, he] at h
   have key : ∀ o, residueLiftMap p X o - residueLiftMap p Y o = RingHom.kerLift p.1.ι
-      (Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.right_independent_of_basis_change 1) (X o)) -
-        Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.right_independent_of_basis_change 1) (Y o))) := by
+      (Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.galoisConjugateBasis 1) (X o)) -
+        Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.galoisConjugateBasis 1) (Y o))) := by
     intro o
     simp only [map_sub, RingHom.kerLift_mk, residueLiftMap, Setup2.galoisIntegerLift]
   rw [key ω, key ω', h]

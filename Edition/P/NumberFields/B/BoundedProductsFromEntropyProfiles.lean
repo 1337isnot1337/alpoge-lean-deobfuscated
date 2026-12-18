@@ -11,7 +11,7 @@ import P.Auxiliary.L.LocalLawsAndBoxCouplings
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable JointLawApproximation HasEntropyCost)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -62,13 +62,13 @@ theorem bounded_product_expansion_exists : BoundedProductExpansionReduction := b
     rintro ⟨x | x, j⟩ h
     · exact absurd ⟨x, rfl⟩ h
     · rfl
-  have hZBound : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) y₀ (K.invLogPow 60) 100 1 :=
+  have hZBound : K.WittRepresentable Z (K.indexedBlockRow _) (prodA K dep τ) y₀ (K.invLogPow 60) 100 1 :=
     hBaseStage K hDerivAux.num Sum.inl Z _ _ _ _ _ _ hGeodesic2.1 Sum.inl_injective (fun _ => rfl)
       (fun _ _ => rfl) ha0 hy₀
   have hcard : Fintype.card (LayeredIndex K dep × K.C) ≤ K.Q ^ 15 * 2 ^ K.r := by
     rw [Fintype.card_prod, Fintype.card_finset, Fintype.card_fin]
     exact Nat.mul_le_mul_right _ hInitial.card.1
-  obtain ⟨U, h, hU⟩ := replicate K hDerivAux.num Z (K.flipFirstBlock (budget K dep)) (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) y₀ hGeodesic2
+  obtain ⟨U, h, hU⟩ := replicate K hDerivAux.num Z (K.flipFirstBlock (budget K dep)) (K.indexedBlockRow _) (prodA K dep τ) y₀ hGeodesic2
     (threshold_le_combined_weight hDerivAux.num fun x => (hInitial.size x).2) hcard hZBound
   exact ⟨{
     I := I₁

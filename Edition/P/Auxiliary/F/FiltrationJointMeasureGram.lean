@@ -42,7 +42,7 @@ theorem integratedDegree_add_le_sum (deg : L → ℝ) (S : Sublattice L) (h0 : d
     (hx : (Set.range x.step).Finite) (hy : (Set.range y.step).Finite) (hxS : ∀ a, x.step a ∈ S)
     (hyS : ∀ a, y.step a ∈ S) : integratedDegree deg x + integratedDegree deg y ≤ integratedDegree deg (sum2 x y) :=
   Pairing2.integratedDegree_add_le_sum deg S h0 sup hx hy hxS hyS
-theorem jointMeasure_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (x y : Filtration2 L) :
+theorem jointMeasure_comp (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (x y : Filtration2 L) :
     jointMeasure (comp φ hφ x) (comp ψ hψ y) = (jointMeasure x y).map fun p => (φ p.1, ψ p.2) :=
   Pairing2.jointMeasure_comp φ ψ hφ hψ x y
 theorem jointMeasure_self (x : Filtration2 L) : jointMeasure x x = x.extendedGroupLaw.map fun a => (a, a) :=

@@ -76,8 +76,8 @@ private lemma not_minimal_of_coefficient_orders {W : WeierstrassCurve ℤ} (hΔ 
     (h₂ : (p : ℤ) ^ 2 ∣ (C • W).a₂) (h₃ : (p : ℤ) ^ 3 ∣ (C • W).a₃)
     (h₄ : (p : ℤ) ^ 4 ∣ (C • W).a₄) (h₆ : (p : ℤ) ^ 6 ∣ (C • W).a₆) : ¬ ImportedIsGloballyMinimal W := by
   obtain ⟨W₁, C₁, hW₁, hΔ₁⟩ := exists_model_dividing_delta_by_pow h₁ h₂ h₃ h₄ h₆
-  have hBase36 : (C • W).Δ = W.Δ := by simp [variableChange_Δ, hu]
-  rw [hBase36] at hΔ₁
+  have hDeltaEq : (C • W).Δ = W.Δ := by simp [variableChange_Δ, hu]
+  rw [hDeltaEq] at hΔ₁
   intro hMinimal32
   have hle := hMinimal32 (C₁ * C.baseChange ℚ) W₁ (by
     rw [hW₁, mul_smul, VariableChange.baseChange, baseChange, baseChange, map_variableChange])
@@ -94,9 +94,9 @@ theorem global_minimality_excludes_local_drop : TateFormExistenceImplication := 
   intro hMain W p _ hΔ hMinimal32
   have hDeltaNe2 : (W.baseChange ℤ_[p]).Δ ≠ 0 := by
     simpa [baseChange, map_Δ] using hΔ
-  obtain ⟨W', ⟨r, s, t, rfl⟩, ⟨κ, hκ⟩ | hNoReduction⟩ := hMain p _ hDeltaNe2
+  obtain ⟨W', ⟨r, s, t, rfl⟩, ⟨κ, hκ⟩ | hCoeffOrdersForScaling⟩ := hMain p _ hDeltaNe2
   · exact ⟨⟨1, r, s, t⟩, κ, rfl, hκ⟩
-  · obtain ⟨C, hu, h₁, h₂, h₃, h₄, h₆⟩ := exists_integral_change_of_padic_orders hNoReduction
+  · obtain ⟨C, hu, h₁, h₂, h₃, h₄, h₆⟩ := exists_integral_change_of_padic_orders hCoeffOrdersForScaling
     exact absurd hMinimal32 (not_minimal_of_coefficient_orders hΔ C hu h₁ h₂ h₃ h₄ h₆)
 
 end ArithmeticResults

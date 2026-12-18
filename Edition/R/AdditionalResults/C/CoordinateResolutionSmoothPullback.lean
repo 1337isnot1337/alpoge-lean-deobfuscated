@@ -145,8 +145,8 @@ theorem auxiliary_problem_standard_nil_zero (hCoverCenter : CoverCenterHypothese
     (hft : AlgebraicGeometry.LocallyOfFiniteType (s.proj s.length ≫ S.structureMap2)) :
     (CoordinateCoverResolutionEquations.auxiliaryProblem S s hft ([] : List (s.obj s.length).IdealSheafData) 0).Valid3 := by
   refine BoundarySeparation.auxiliary_problem_standard hCoverCenter S hV s hft [] 0 ?_
-  have hStageSpec2 : (S.importedProjectiveLevelBound s.toPrincipalization2 s.length).Valid3 :=
-    ResolutionProblem.Valid3.importedProjectiveLevelBound divisor_support_avoids_components hV s.toPrincipalization2 s.length
+  have hStageSpec2 : (S.stageProblem s.toPrincipalization2 s.length).Valid3 :=
+    ResolutionProblem.Valid3.stageProblem_valid divisor_support_avoids_components hV s.toPrincipalization2 s.length
       (s.le_principalization_length (le_refl s.length))
   have h := hStageSpec2.hChart8
   rw [ResolutionProblem.stageProblem_structureMap, ResolutionProblem.stageProblem_boundary,
@@ -197,7 +197,7 @@ theorem boundary_index_lt_final_length (S : ResolutionProblem.{u})
   have h1 : s.boundaryList2 S.boundary s.length = s.boundary s.length :=
     MarkedBlowupSequenceData.boundary_transform_eq_marked_boundary s s.length le_rfl
   have h2 : s.boundaryList2 S.boundary s.length
-      = S.boundary.map (s.toBlowupSequenceData.approximable_of_good_approx s.length) ++
+      = S.boundary.map (s.toBlowupSequenceData.strictTransformAt s.length) ++
         s.boundaryList2 ([] : List S.scheme.IdealSheafData) s.length :=
     BlowupSequenceData.boundary_list_eq_map_append_nil s.toBlowupSequenceData S.boundary s.length
   have h5 : S.boundary.length ≤ (s.boundary s.length).length := by
@@ -435,8 +435,8 @@ private theorem auxiliary_standard_smooth_pullback (hSmoothEtale : AdaptedHypers
       (CoordinateCoverRecursion.pullbackTerminalBoundary S g s t D extra) keep).Valid3 := by
   have hSmooth31 : AlgebraicGeometry.Smooth (CoordinateCoverRecursion.terminalPullbackMap S g s t D) :=
     CoordinateCoverRecursion.smooth_terminal_pullback_map S g s t D
-  have hStageSpec2 : ((CoordinateCoverRecursion.pullbackProblem S g).importedProjectiveLevelBound t.toPrincipalization2 t.length).Valid3 :=
-    ResolutionProblem.Valid3.importedProjectiveLevelBound divisor_support_avoids_components hV' t.toPrincipalization2 t.length
+  have hStageSpec2 : ((CoordinateCoverRecursion.pullbackProblem S g).stageProblem t.toPrincipalization2 t.length).Valid3 :=
+    ResolutionProblem.Valid3.stageProblem_valid divisor_support_avoids_components hV' t.toPrincipalization2 t.length
       (t.le_principalization_length (le_refl t.length))
   have hValidBase := hStageSpec2.valid6
   rw [ResolutionProblem.stageProblem_structureMap, MarkedBlowupSequence.stageStructureMap_eq,

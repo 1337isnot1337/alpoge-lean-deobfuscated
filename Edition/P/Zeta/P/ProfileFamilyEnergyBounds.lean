@@ -33,14 +33,14 @@ theorem binomial_matrix_apply_neg_cancel {R : Type*} [CommRing R] {r : ℕ} (s :
   unfold ProjectiveLineShells.binomialMatrix
   rw [Matrix.mulVec_mulVec, ProjectiveLineShells.pascalShiftMatrix_mul, add_neg_cancel, ProjectiveLineShells.pascalShiftMatrix_zero, Matrix.one_mulVec]
 
-theorem toBoundedStep_le_one (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) : WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
-  simp only [WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate]
+theorem toBoundedStep_le_one (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) : WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
+  simp only [WeightSystem.toBoundedStep, WeightSystem.indicatorBelow]
   split_ifs <;> simp
 
 theorem support_of_shifted_bounded_step {β₀ η h : ℝ} {n : ℕ} {g : ℤ → ℕ} (hg : isAdmissibleProfile β₀ η n g) (hη : 0 < η) (hh : 0 < h)
-    (k' : ℕ) {j : ℕ} {μ : ℝ} (hNonzero : WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => g k - k') h η j μ ≠ 0) :
+    (k' : ℕ) {j : ℕ} {μ : ℝ} (hNonzero : WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => g k - k') h η j μ ≠ 0) :
     j < n ∧ h < μ ∧ μ ≤ h * Real.exp β₀ := by
-  simp only [WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate] at hNonzero
+  simp only [WeightSystem.toBoundedStep, WeightSystem.indicatorBelow] at hNonzero
   by_cases hμ : 0 < μ
   swap
   · rw [if_neg hμ] at hNonzero
@@ -80,16 +80,16 @@ theorem support_of_shifted_bounded_step {β₀ η h : ℝ} {n : ℕ} {g : ℤ �
     linarith
 
 theorem halved_truncate_withinBounds {β₀ η : ℝ} {n m : ℕ} {g : ℤ → ℕ} (hg : isAdmissibleProfile β₀ η n g) (hη : 0 < η) (hnm : n ≤ m)
-    (k' : ℕ) : (WeightSystem.exists_weights_halve_of_truncate fun k => g k - k').withinBounds m 0 (levelCount2 β₀ η) := by
+    (k' : ℕ) : (WeightSystem.indicatorBelow fun k => g k - k').withinBounds m 0 (levelCount2 β₀ η) := by
   refine ⟨fun k a b hab => ?_, fun j k => ?_, fun j k hj => ?_, fun j k hNonzero => ?_⟩
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> first | exact le_rfl | exact zero_le_one | (exfalso; omega)
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> simp
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     have := hg.1 k
     rw [if_neg (by omega)]
-  · simp only [WeightSystem.exists_weights_halve_of_truncate] at hNonzero
+  · simp only [WeightSystem.indicatorBelow] at hNonzero
     by_cases hj : j < g k - k'
     · obtain ⟨hCardNe2, hSmulMem3⟩ := hg.2 k (by omega)
       refine ⟨hCardNe2, ?_⟩
@@ -116,15 +116,15 @@ variable {N n M : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ)
 
 theorem profileFamily_apply (r : ℕ) (β : Fin N × Fin n × Fin M) (i : Fin (r + 1)) (j : ℕ) (μ : ℝ) :
     profileMonomialTable (n := n) f h η r β i j μ =
-      ((r - (i : ℕ) : ℕ) : ℝ≥0) * WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - β.2.1) h η j μ +
-        ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - k') h η j μ := by
+      ((r - (i : ℕ) : ℕ) : ℝ≥0) * WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f β.1 k - β.2.1) h η j μ +
+        ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f β.1 k - k') h η j μ := by
   simp only [profileMonomialTable, linearStageWeights, profile2, totalIndicatorProfile, Finset.sum_apply]
 
 theorem profileFamily_support_of_ne_zero {β₀ : ℝ} (hw : ∀ t, isAdmissibleProfile β₀ η n (f t)) (hη : 0 < η) (hh : 0 < h) (r : ℕ)
     (β : Fin N × Fin n × Fin M) (i : Fin (r + 1)) {j : ℕ} {μ : ℝ} (hNonzero : profileMonomialTable (n := n) f h η r β i j μ ≠ 0) :
     j < n ∧ h < μ ∧ μ ≤ h * Real.exp β₀ := by
   by_contra hc
-  have hz : ∀ k' : ℕ, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - k') h η j μ = 0 := fun k' => by
+  have hz : ∀ k' : ℕ, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f β.1 k - k') h η j μ = 0 := fun k' => by
     by_contra h'
     exact hc (support_of_shifted_bounded_step (hw β.1) hη hh k' h')
   apply hNonzero
@@ -135,14 +135,14 @@ theorem profileFamily_le_fiftyone_mul (β : Fin N × Fin n × Fin M) (i : Fin (f
     (profileMonomialTable (n := n) f h η (fiftyTimes n) β i j μ : ℝ) ≤ 51 * n := by
   rw [profileFamily_apply]
   have h1 := toBoundedStep_le_one (fun k => f β.1 k - β.2.1) h η j μ
-  have h2 : ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - k') h η j μ ≤ n := by
+  have h2 : ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f β.1 k - k') h η j μ ≤ n := by
     calc _ ≤ ∑ idx10 : Fin n, (1 : ℝ≥0) := Finset.sum_le_sum fun k' _ => toBoundedStep_le_one _ h η j μ
       _ = n := by simp
   have h3 : ((fiftyTimes n - (i : ℕ) : ℕ) : ℝ≥0) ≤ 50 * n := by
     have : fiftyTimes n - (i : ℕ) ≤ 50 * n := by unfold fiftyTimes; omega
     exact_mod_cast this
-  have key : ((fiftyTimes n - (i : ℕ) : ℕ) : ℝ≥0) * WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - β.2.1) h η j μ +
-      ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - k') h η j μ ≤ 51 * n := by
+  have key : ((fiftyTimes n - (i : ℕ) : ℕ) : ℝ≥0) * WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f β.1 k - β.2.1) h η j μ +
+      ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f β.1 k - k') h η j μ ≤ 51 * n := by
     have h5 := add_le_add (mul_le_mul' h3 h1) h2
     have hFiftyMulNAddNEq : (50 * n : ℝ≥0) * 1 + n = 51 * n := by ring
     rw [hFiftyMulNAddNEq] at h5

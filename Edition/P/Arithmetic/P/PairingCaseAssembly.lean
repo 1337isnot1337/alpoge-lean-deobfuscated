@@ -35,13 +35,13 @@ theorem finset_sup_comp_equiv {α β : Type*} [Fintype α] [SemilatticeSup β] [
 variable {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem coord_max_comp_perm2 (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) :
-    n746359 w (u ∘ σ) = n746359 w u := by
-  unfold n746359
+    supCoordValuation w (u ∘ σ) = supCoordValuation w u := by
+  unfold supCoordValuation
   exact finset_sup_comp_equiv σ (fun i => w (u i))
 
 theorem pair_max_comp_perm2 (D : Derivation K F F) (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) :
-    f670928 D w (u ∘ σ) = f670928 D w u := by
-  unfold f670928
+    pairValuationSup D w (u ∘ σ) = pairValuationSup D w u := by
+  unfold pairValuationSup
   have h : ∀ c : Fin 4 × Fin 4, pp D w (u ∘ σ) c.1 c.2 =
       ((fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) ∘ (σ.prodCongr σ)) c := by
     intro c
@@ -79,17 +79,17 @@ end sub_from_pairing_cases_holds
 theorem sub_from_pairing_cases_holds : SubFromPairingCases := by
   intro hLocal hNSpec scaledHeightBound hO hReduction K F _ _ _ _ _ D u hSolution S q0 q hb hZmultiples hf
   have h0 : S.projectedUnitValuation 2 < 1 := by simpa only [Nat.cast_ofNat] using S.small
-  by_cases hControlledCase : ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u
+  by_cases hControlledCase : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u
   · by_cases hz : HasSubmaximalPairing D S.projectedUnitValuation u
     · obtain ⟨i, hi⟩ := hz
       set σ : Perm (Fin 4) := swap 1 i.succ with hσ
       have killing_self_eq_zero := (hLocal K F D u hSolution S.projectedUnitValuation S.δ0 q0 h0 S.generatorPencil2 hZmultiples).2.1
       have hSolPerm := sub_from_pairing_cases_holds.matched_basic_comp_perm3 hSolution σ
-      have hLow : ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 (u ∘ σ) := by
+      have hLow : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 (u ∘ σ) := by
         intro τ E hE
         rw [killing_self_eq_zero σ]
         exact hControlledCase (σ * τ) E hE
-      have hnn : o153732 D S.projectedUnitValuation (u ∘ σ) < f670928 D S.projectedUnitValuation (u ∘ σ) := by
+      have hnn : pairValuationMax D S.projectedUnitValuation (u ∘ σ) < pairValuationSup D S.projectedUnitValuation (u ∘ σ) := by
         rw [sub_from_pairing_cases_holds.pair_max_comp_perm2]
         exact hi
       obtain ⟨f, hf1, hf2, hfBound⟩ := (hReduction K F D (u ∘ σ) hSolPerm S q0 q hb hZmultiples hf hLow hnn).1

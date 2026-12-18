@@ -1,7 +1,7 @@
 /- Reading edition
-Combines Tate model classification, conductor parametrization, lattice estimates and Euler
-products to derive a computable conductor counting bound under effective abc and an
-auxiliary computability hypothesis.
+Combine Tate models, conductor parametrization, lattice estimates
+and Euler products to count curves by conductor. The computable bound
+uses effective abc and a computable count for coprime radicals.
 -/
 
 module

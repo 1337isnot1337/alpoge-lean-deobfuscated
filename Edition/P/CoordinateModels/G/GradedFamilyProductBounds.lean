@@ -1,7 +1,7 @@
 /- Reading edition
-Defines families of submodules indexed by weight predicates closed under multiplication
-and proves membership for products, powers, and differences of products, plus bounds on
-coefficients of products of polynomials with unit constant term.
+Defines GradedSubmoduleFamily and IsAdditiveRelation, proving membership for products,
+powers, and differences. For unit-constant MvPolynomials with weightedCoeffBound P and
+cross-term P', shows (∏ Q i).coeff I - ∑ (Q i).coeff I ∈ F.G (P' I) for I ≠ 0.
 -/
 
 module
@@ -13,7 +13,7 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedFamilies
 open MvPolynomial
 
-structure StructuralData (K A W : Type) [CommRing K] [CommRing A] [Algebra K A] [AddCommMonoid W] where
+structure GradedSubmoduleFamily (K A W : Type) [CommRing K] [CommRing A] [Algebra K A] [AddCommMonoid W] where
   G : (W → Prop) → Submodule K A
   mono : ∀ {S S' : W → Prop}, (∀ w, S w → S' w) → G S ≤ G S'
   one : ∀ {S : W → Prop}, S 0 → 1 ∈ G S
@@ -28,10 +28,10 @@ structure IsAdditiveRelation {M W : Type} [AddCommMonoid M] [AddCommMonoid W] (R
 
 theorem eq_isAdditiveRelation : IsAdditiveRelation fun a w : W => w = a := ⟨rfl, fun _ _ _ _ h h' => by rw [h, h']⟩
 
-namespace StructuralData
-variable (F : StructuralData K A W) {M : Type} [AddCommMonoid M] {R : M → W → Prop}
+namespace GradedSubmoduleFamily
+variable (F : GradedSubmoduleFamily K A W) {M : Type} [AddCommMonoid M] {R : M → W → Prop}
 
-def comap2 {W' : Type} [AddCommMonoid W'] (φ : W' →+ W) : StructuralData K A W' where
+def comap2 {W' : Type} [AddCommMonoid W'] (φ : W' →+ W) : GradedSubmoduleFamily K A W' where
   G S := F.G fun w => ∃ s, S s ∧ w = φ s
   mono h := F.mono fun _ ⟨s, hs, e⟩ => ⟨s, h s hs, e⟩
   one h := F.one ⟨0, h, (map_zero φ).symm⟩
@@ -47,7 +47,7 @@ theorem prod_mem2 (hR : IsAdditiveRelation R) {α : Type} (s : Finset α) {a : �
     exact F.mul (hR.add _ _) (h i (Finset.mem_insert_self _ _))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-theorem pow_mem_scaled_span (hR : IsAdditiveRelation R) {a : M} {x : A} (h : x ∈ F.G (R a)) (n : ℕ) : x ^ n ∈ F.G (R (n • a)) := by
+theorem pow_mem_nsmul (hR : IsAdditiveRelation R) {a : M} {x : A} (h : x ∈ F.G (R a)) (n : ℕ) : x ^ n ∈ F.G (R (n • a)) := by
   simpa using F.prod_mem2 hR (Finset.range n) (a := fun _ => a) (x := fun _ => x) fun _ _ => h
 
 theorem natCast_mul_mem {S : W → Prop} {x : A} (h : x ∈ F.G S) (z : ℕ) : (z : A) * x ∈ F.G S := by
@@ -59,7 +59,7 @@ theorem prod_mem_true {α : Type} (s : Finset α) {x : α → A} (h : ∀ i ∈ 
   F.prod_mem2 (R := fun (_ : ℕ) _ => True) ⟨trivial, fun _ _ _ _ _ _ => trivial⟩ s (a := fun _ => 0) h
 
 theorem pow_mem_true {x : A} (h : x ∈ F.G fun _ => True) (n : ℕ) : x ^ n ∈ F.G fun _ => True :=
-  F.pow_mem_scaled_span (R := fun (_ : ℕ) _ => True) ⟨trivial, fun _ _ _ _ _ _ => trivial⟩ (a := 0) h n
+  F.pow_mem_nsmul (R := fun (_ : ℕ) _ => True) ⟨trivial, fun _ _ _ _ _ _ => trivial⟩ (a := 0) h n
 
 theorem prod_sub_one_mem {S : W → Prop} (hS : ∀ w w', S w → S (w + w')) {α : Type} (s : Finset α) {x : α → A}
     (h : ∀ i ∈ s, x i - 1 ∈ F.G S) : ∏ i ∈ s, x i - 1 ∈ F.G S := by
@@ -117,13 +117,13 @@ theorem weightedCoeffBound_one2 (hP : IsAdditiveRelation P) : F.weightedCoeffBou
   · exact h ▸ F.one hP.zero
   · exact zero_mem _
 
-theorem weightedCoeffBound.abelianProd (hP : IsAdditiveRelation P) {α : Type} (s : Finset α) {Q : α → MvPolynomial σ A}
+theorem weightedCoeffBound.finset_prod (hP : IsAdditiveRelation P) {α : Type} (s : Finset α) {Q : α → MvPolynomial σ A}
     (h : ∀ i ∈ s, F.weightedCoeffBound P (Q i)) : F.weightedCoeffBound P (∏ i ∈ s, Q i) :=
   Finset.prod_induction Q (F.weightedCoeffBound P) (fun _ _ => weightedCoeffBound.mul hP) (weightedCoeffBound_one2 hP) h
 
 theorem weightedCoeffBound.coeff_mul_sub_add_mem (hP' : ∀ I J w w', I ≠ 0 → J ≠ 0 → P I w → P J w' → P' (I + J) (w + w'))
     {Q Q' : MvPolynomial σ A} (h : F.weightedCoeffBound P Q) (h' : F.weightedCoeffBound P Q') (h0 : constantCoeff Q = 1)
-    (hZero10 : constantCoeff Q' = 1) {I : σ →₀ ℕ} (hI : I ≠ 0) :
+    (hConstOneRight : constantCoeff Q' = 1) {I : σ →₀ ℕ} (hI : I ≠ 0) :
     (Q * Q').coeff I - (Q.coeff I + Q'.coeff I) ∈ F.G (P' I) := by
   classical
   have hPairSwapNe : ((I, 0) : (σ →₀ ℕ) × (σ →₀ ℕ)) ≠ (0, I) := fun e => hI (Prod.ext_iff.1 e).1
@@ -132,9 +132,9 @@ theorem weightedCoeffBound.coeff_mul_sub_add_mem (hP' : ∀ I J w w', I ≠ 0 �
     intro q hq
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq
     rcases hq with rfl | rfl <;> simp
-  rw [constantCoeff_eq] at h0 hZero10
+  rw [constantCoeff_eq] at h0 hConstOneRight
   rw [coeff_mul, ← Finset.sum_sdiff hsub, Finset.sum_pair hPairSwapNe]
-  simp only [h0, hZero10, mul_one, one_mul, add_sub_cancel_right]
+  simp only [h0, hConstOneRight, mul_one, one_mul, add_sub_cancel_right]
   refine Submodule.sum_mem _ fun q hq => ?_
   obtain ⟨h1, h2⟩ := Finset.mem_sdiff.1 hq
   have he := Finset.HasAntidiagonal.mem_antidiagonal.1 h1
@@ -155,13 +155,13 @@ theorem weightedCoeffBound.coeff_prod_sub_sum_mem (hP : IsAdditiveRelation P)
     have hm := Finset.mem_insert_self i s
     have hs : ∀ j ∈ s, j ∈ insert i s := fun j hj => Finset.mem_insert_of_mem hj
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    have h1 := weightedCoeffBound.coeff_mul_sub_add_mem hP' (h i hm) (weightedCoeffBound.abelianProd hP s fun j hj =>
+    have h1 := weightedCoeffBound.coeff_mul_sub_add_mem hP' (h i hm) (weightedCoeffBound.finset_prod hP s fun j hj =>
         h j (hs j hj)) (h0 i hm)
       (by rw [map_prod]; exact Finset.prod_eq_one fun j hj => h0 j (hs j hj)) hI
     have h2 := ih (fun j hj => h j (hs j hj)) fun j hj => h0 j (hs j hj)
     convert add_mem h1 h2 using 1
     ring
 
-end StructuralData
+end GradedSubmoduleFamily
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedFamilies

@@ -19,7 +19,7 @@ def MatrixAuxiliaryExistence (n q c m l : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (T : ℕ), (m + 1) * (m + 2) * p ^ m ≤ T →
       ∀ (k : Type) [Field k] [CharP k p]
     (B' : Fin q → Matrix (Fin n) (Fin n) (WittVector p k)), ∃ P,
-        WittAuxiliary.AuxVar B' m (l * T) ((l + c) * T) T P
+        WittAuxiliary.IsAuxiliaryPolynomial B' m (l * T) ((l + c) * T) T P
 
 def NonzeroRootConstraintExists (q s m l : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] [CharP K p]

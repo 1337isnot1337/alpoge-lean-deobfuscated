@@ -108,7 +108,7 @@ theorem derivation_aeval_eq_zero_of_eq_zero {K γ : Type} [Field K] [CharZero K]
 
 theorem linearIndependent_deriv_rows (hR : GermBasicProperties) (chainRule2 : PerturbationStabilityStatement) {a X L : ℕ} {ι : Type} [Fintype ι]
     (f : ι → 𝒢.K) (hX : 2 ≤ X) (h2 : 𝒢.Admissible4 a X L 2) (h2' : 𝒢.Admissible4 a X (L + endpointCutWeight a 2) 2)
-    (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hD : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D f).row) :
+    (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hD : LinearIndependent ℚ (𝒢.derivationEvalMatrix 𝒢.D f).row) :
     LinearIndependent 𝒢.K (Matrix.of fun i l => 𝒢.D i (f l)).row := by
   have hreg : ∀ i l, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) ((Matrix.of fun i l => 𝒢.D i (f l)) i l) := fun i l =>
     (hR ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (𝒢.D i) h2 (hf.2 l).1 (fun j => (basis_derivations_bounded hR 𝒢 hX).2 i j)
@@ -123,10 +123,10 @@ theorem linearIndependent_constant_rows (hR : GermBasicProperties) (chainRule2 :
     (hC : DualDerivationAlgIndepStatement) {a X L r n : ℕ} {ι β : Type} [Fintype ι] [Fintype β] [DecidableEq β]
     (f : ι → 𝒢.K) (v : Fin r → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) (I : Fin r → ι)
     (y : Fin n → 𝒢.K) (hX : 2 ≤ X) (h2 : 𝒢.Admissible4 a X L 2) (h2' : 𝒢.Admissible4 a X (L + endpointCutWeight a 2) 2)
-    (h3 : 𝒢.Admissible4 a X L 3) (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hD : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D f).row)
+    (h3 : 𝒢.Admissible4 a X L 3) (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hD : LinearIndependent ℚ (𝒢.derivationEvalMatrix 𝒢.D f).row)
     (hb : 𝒢.CompleteDerivationFrame X L v u) (hr : r ≤ a) (hn : n ≤ a) (hNonzero47 : logJacobianDet v (f ∘ I) ≠ 0)
     (hy : ∀ k, 𝒢.weightedSimplex X L (y k) ∧ ∀ i, v i (y k) = 0) (halg : BoundedAlgebraicRelation a y (f ∘ I) f) :
-    LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound u y).row := by
+    LinearIndependent ℚ (𝒢.derivationEvalMatrix u y).row := by
   have ht : 𝒢.NonexceptionalSUnitValuationBound a X L (f ∘ I) := ⟨by simpa using hr, fun k => hf.2 (I k)⟩
   have hRealizable : 𝒢.GridBoundary X L v := grid_boundary_comp_injective hb.1 Sum.inl Sum.inl_injective
   obtain ⟨P, hP⟩ := hExistsPoly4 ℚ 𝒢 a X L (Fin r) (f ∘ I) v h3 ht hRealizable hNonzero47
@@ -302,8 +302,8 @@ theorem constant_row_independence_bound : FirstIntegralVolumeAssembly := by
   obtain ⟨hτ, hHeight, hLiftAux11, hlifts⟩ := hTau
   have hM1 : 1 ≤ X ^ size (L + endpointCutWeight a' 6) := Nat.one_le_pow _ _ (by omega)
   have hBound := FirstIntegralVolumeAssembly.projective_level_of_scaled_lift (𝒢.z.val ∘ f)
-    (𝒢.z.val ∘ fun l => MvPolynomial.aeval y (τ l)) (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)
-    (𝒢.importedIteratedJumpAckermannBound u fun l => MvPolynomial.aeval y (τ l)) (2 * J / k) (FirstIntegralVolumeAssembly.placeScale a' (X ^ size (L + endpointCutWeight a' 6)))
+    (𝒢.z.val ∘ fun l => MvPolynomial.aeval y (τ l)) (𝒢.derivationEvalMatrix v f) (𝒢.derivationEvalMatrix u f)
+    (𝒢.derivationEvalMatrix u fun l => MvPolynomial.aeval y (τ l)) (2 * J / k) (FirstIntegralVolumeAssembly.placeScale a' (X ^ size (L + endpointCutWeight a' 6)))
     (FirstIntegralVolumeAssembly.placeScale_ne_zero a' _ hM1) (FirstIntegralVolumeAssembly.placeScale_support_finite a' _)
     (fun w c hc => FirstIntegralVolumeAssembly.transfer_witness_lift_scaled hP hB hM1 f _ v u (fun l => (hComp.1.2 l).2)
       (fun l => (hHeight.2 l).2) hlifts w c hc) hAux

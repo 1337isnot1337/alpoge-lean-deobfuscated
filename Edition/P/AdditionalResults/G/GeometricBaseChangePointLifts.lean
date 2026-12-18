@@ -8,7 +8,7 @@ import P.AdditionalResults.M.MultihomogeneousLawGaloisDescent
 import P.AdditionalResults.C.ComplexTorusEmbeddingProperties
 import P.AdditionalResults.S.SpectrumCompositionAndPointStructure
 
-namespace Hypotheses.hSizeBound8
+namespace Hypotheses.GeometricBaseChange
 
 open AbelianVarietyArithmetic CategoryTheory AlgebraicGeometry Limits MonObj
 variable {K F : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariety3 F}
@@ -27,10 +27,10 @@ theorem id_comp_algebra_map (K : ComplexSubfield) : (RingHom.id AlgNumbers).comp
 
 noncomputable def pointToPullback (e : AlgNumbers →+* Ω) (ha : e.comp (algebraMap K AlgNumbers) = a) (P : CoordinateFamily A a) :
     Spec (.of Ω) ⟶ baseChangedScheme A :=
-  pullback.lift P.exists_morphism_of_point_map (specMap2 e) (by rw [PointMorphisms.point_comp_structure_map, PointMorphisms.specMap_comp, ha])
+  pullback.lift P.schemeHom (specMap2 e) (by rw [PointMorphisms.point_comp_structure_map, PointMorphisms.specMap_comp, ha])
 
 @[reassoc] theorem point_lift_fst (e : AlgNumbers →+* Ω) (ha : e.comp (algebraMap K AlgNumbers) = a) (P : CoordinateFamily A a) :
-    pointToPullback e ha P ≫ pullback.fst _ _ = P.exists_morphism_of_point_map := pullback.lift_fst _ _ _
+    pointToPullback e ha P ≫ pullback.fst _ _ = P.schemeHom := pullback.lift_fst _ _ _
 
 @[reassoc] theorem point_lift_snd (e : AlgNumbers →+* Ω) (ha : e.comp (algebraMap K AlgNumbers) = a) (P : CoordinateFamily A a) :
     pointToPullback e ha P ≫ pullback.snd _ _ = specMap2 e := pullback.lift_snd _ _ _
@@ -50,4 +50,4 @@ noncomputable def overHomOfComp {e : AlgNumbers →+* Ω} (ha : e.comp (algebraM
 
 end Add
 
-end Hypotheses.hSizeBound8
+end Hypotheses.GeometricBaseChange

@@ -17,10 +17,10 @@ namespace NormalTorsionKernel
 
 variable {g k N : ℕ} {Γ : Subgroup (RingAut ℂ)} {X : ArithmeticThetaSystem g k Γ}
 
-theorem scaled_theta_eq_coord_index (b : LayeredIndex (Fin g) N) : scaledThetaCoordinate N X.Ω b = translate_theta_eq_root_mul X.Ω N (hpq2 b) := by
+theorem scaled_theta_eq_coord_index (b : LayeredIndex (Fin g) N) : scaledThetaCoordinate N X.Ω b = scaledTranslatedTheta X.Ω N (hpq2 b) := by
   funext a
   have e : withTensor (hpq2 b) = point2 b := by ext <;> simp [withTensor, hpq2, point2]
-  rw [scaledThetaCoordinate, theta_const_eq_translate X.siegelProof, translate_theta_eq_root_mul, e]
+  rw [scaledThetaCoordinate, theta_const_eq_translate X.siegelProof, scaledTranslatedTheta, e]
 
 theorem torsion_char_integral_pairing (N₀ : N ≠ 0) (b : LayeredIndex (Fin g) N) : IsScaledDualVector X.lattice N (hpq2 b) := fun l hl => by
   obtain ⟨z, hz⟩ := LatticeResidues.symplectic_pairing_integral (LatticeResidues.nsmul_torsion_rep_mem N₀ b) (X.le hl)

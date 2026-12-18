@@ -8,18 +8,18 @@ import P.PureShimura.C.ConjugationStableMinimalProjectors
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.EquivariantBasisChanges
+namespace PureShimura2.PadicLevelBounds.EquivariantBasisChanges
 open Matrix HasTaggedMatrixLimit
 open L (harm adLinear ad_mul_vec_antisymm mem_rationalSpan_iff_forall_functional killing_det_ne_zero killing_eq_trace_ad_mul matrix_ext_of_dot_mul_vec)
 open GeometricPointStabilizers (toFamily2 hScaledBound IsEquivariantEmbedding IsTrivialModOnSubspace)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
-variable {n m : ℕ} {U : ShiftedBaseIndex n}
+variable {n m : ℕ} {U : RationalSubspace n}
 def ratToComplexLinear (n : ℕ) : Vec2 n ℚ →ₗ[ℚ] Vec2 n ℂ := (Algebra.linearMap ℚ ℂ).compLeft _
 theorem degreeBlock_le_iff {P : Submodule ℂ (Vec2 n ℂ)} : degreeBlock U ≤ P ↔ ∀ a ∈ U, ratToComplexLinear n a ∈ P := Submodule.span_le.trans Set.image_subset_iff
 theorem complexMatrix_mulVec_cast (A : Matrix (Fin m) (Fin n) ℚ) (a : Vec2 n ℚ) : hMem8 A *ᵥ ratToComplexLinear n a = ratToComplexLinear m (A *ᵥ a) :=
   funext fun i => ((Rat.castHom ℂ).map_mulVec A a i).symm
-theorem complex_span_mapsTo_of_rational {V : ShiftedBaseIndex m} {A : Matrix (Fin m) (Fin n) ℚ} (h : ∀ a ∈ U, A *ᵥ a ∈ V) : ∀ a ∈ degreeBlock U, hMem8 A *ᵥ a ∈ degreeBlock V :=
+theorem complex_span_mapsTo_of_rational {V : RationalSubspace m} {A : Matrix (Fin m) (Fin n) ℚ} (h : ∀ a ∈ U, A *ᵥ a ∈ V) : ∀ a ∈ degreeBlock U, hMem8 A *ᵥ a ∈ degreeBlock V :=
   (degreeBlock_le_iff (P := (degreeBlock V).comap (hMem8 A).mulVecLin)).2 fun a u => show hMem8 A *ᵥ ratToComplexLinear n a ∈ degreeBlock V by
     rw [complexMatrix_mulVec_cast]
     exact degreeBlock_le_iff.1 le_rfl _ (h a u)
@@ -31,7 +31,7 @@ theorem transpose_mul_killing_of_mem_center {L : LieLattice2 n} {ε : SquareMatr
   rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec a εᵀ, vecMul_transpose, killing_eq_trace_ad_mul, killing_eq_trace_ad_mul, ad_center_mulVec3 h, ad_center_mulVec3 h, ← mul_assoc, h a]
 end
 section
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {e : SquareMatrix D.n ℂ}
+variable {D : Datum2} {U : RationalSubspace D.n} {e : SquareMatrix D.n ℂ}
 theorem complexMatrix_mem_center {ω : SquareMatrix D.n ℚ} (h : ω ∈ W.boundedIntegralGeneratorData D) : hMem8 ω ∈ lieCenter D.L ℂ := mem_lieCenter_of_commute fun a => by
   have : (ω * _).map (Rat.castHom ℂ) = (_ * ω).map (Rat.castHom ℂ) := congrArg (·.map (Rat.castHom ℂ)) (h (augmentedCoords ℚ a))
   rwa [Matrix.map_mul, Matrix.map_mul, ad_intCast4, map_intCast_matrix2] at this
@@ -57,9 +57,9 @@ theorem idempotent_bound_holds : BoundedIndexPreimageSubgroup := fun D D' => ⟨
   obtain ⟨-, -, -, hRelZero, -, -, N, -, mkLabeled⟩ := τ.pl l hl
   intro Γ₁
   have hFix : ∀ g, (∀ a ∈ degreeBlock (hScaledBound D i.U i.t), (padicGLToComplex (τ.v l) (ϱ g)).1 *ᵥ a = a) →
-      padicGLToComplex (τ.v l) (ϱ g) ∈ ⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), smul_up_eq_self a := fun g f =>
+      padicGLToComplex (τ.v l) (ϱ g) ∈ ⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), vecStabilizer a := fun g f =>
     Subgroup.mem_iInf.2 fun a => Subgroup.mem_iInf.2 fun m => mem_stabilizer_iff3.2 (f a m)
-  have tor : ∀ (𝔱 : ShiftedBaseIndex D.n) (R : RootDecomposition D.L (degreeBlock 𝔱)) w, R.BoxRow i.e → hScaledBound D i.U i.t ≤ 𝔱 → w ∈ degreeBlock 𝔱 → (∀ j,
+  have tor : ∀ (𝔱 : RationalSubspace D.n) (R : RootDecomposition D.L (degreeBlock 𝔱)) w, R.BoxRow i.e → hScaledBound D i.U i.t ≤ 𝔱 → w ∈ degreeBlock 𝔱 → (∀ j,
       IsBoundedApproximation (τ.v l).toVal (τ.r l) (lo D.L w j) (lo D.L τ.h j) ∧ IsBoundedApproximation (τ.v l).toVal (τ.r l) (lo D.L τ.h j) (lo D.L w j)) →
       (∀ g, IsTrivialModOnSubspace 𝔱 (ρ g)) → Γ₁.index = 1 := fun 𝔱 R w sl le m N f => Subgroup.index_eq_one.2 (eq_top_iff.2 fun g _ => by
     have a := tensor2 h (τ.v l) g
@@ -75,7 +75,7 @@ theorem idempotent_bound_holds : BoundedIndexPreimageSubgroup := fun D D' => ⟨
     exact ⟨one_ne_zero, Nat.succ_le_of_lt (by positivity)⟩
   obtain ⟨proj2, le', hDetProp, sl, sl', -⟩ := s.proj2
   obtain f | f | ⟨rep, f⟩ := hRho.2
-  · exact one (tor _ s.R τ.h sl proj2.mu.2.2.2.2.2 τ.htPos2.mem.1 (fun _ => ⟨controlled_approx_of_same_point hRelZero.le _, controlled_approx_of_same_point hRelZero.le _⟩) f)
+  · exact one (tor _ s.R τ.h sl proj2.mu.2.2.2.2.2 τ.htPos2.mem.1 (fun _ => ⟨isBoundedApproximation_refl hRelZero.le _, isBoundedApproximation_refl hRelZero.le _⟩) f)
   · exact one (tor _ s.R' τ.hw sl' le' τ.htPos2.w.1 N f)
   obtain ⟨hRep, h'⟩ := ex l rep
   have slotDegree := s.hy.2.2.1
@@ -124,4 +124,4 @@ theorem idempotent_bound_holds : BoundedIndexPreimageSubgroup := fun D D' => ⟨
   have ne := mul_ne_zero hLabel (Subgroup.index_inf_ne_zero hAStable hBStable)
   exact ⟨ne_zero_of_dvd_ne_zero ne hIndexDvd, (Nat.le_of_dvd (Nat.pos_of_ne_zero ne) hIndexDvd).trans
     (Nat.mul_le_mul hLabelProp (Subgroup.index_inf_le.trans (Nat.mul_le_mul A1 hBInd)))⟩⟩⟩
-end PureShimura2.hEAux7.EquivariantBasisChanges
+end PureShimura2.PadicLevelBounds.EquivariantBasisChanges

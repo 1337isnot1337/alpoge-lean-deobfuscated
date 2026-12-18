@@ -26,16 +26,16 @@ theorem two_le_two_mul_self_pow (b : ℕ) (hb : 1 ≤ b) : (2 : ℝ) ≤ (2 * (b
   nlinarith
 
 theorem errorConstant_nonneg (b : ℕ) : 0 ≤ errorConstant b := by
-  have h : 0 ≤ offsetError b (coe_coeff_ne_zero b) := by unfold offsetError growthBound5 hPairRel; positivity
+  have h : 0 ≤ offsetError b (baseErrorConstant b) := by unfold offsetError growthBound5 hPairRel; positivity
   unfold errorConstant
-  have := le_max_right (max (max (expandedGrowthError b (coe_coeff_ne_zero b)) (expandedOffsetError b (coe_coeff_ne_zero b))) (combinedError b (coe_coeff_ne_zero b))) (offsetError b (coe_coeff_ne_zero b))
+  have := le_max_right (max (max (expandedGrowthError b (baseErrorConstant b)) (expandedOffsetError b (baseErrorConstant b))) (combinedError b (baseErrorConstant b))) (offsetError b (baseErrorConstant b))
   linarith
 
 theorem errorConstant_le_explicit (b : ℕ) (hb : 1 ≤ b) : errorConstant b ≤ 10 ^ 4 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
   have hB : (1 : ℝ) ≤ b := by exact_mod_cast hb
   have hX := two_le_two_mul_self_pow b hb
-  have hc0 : |coe_coeff_ne_zero b| = 65 * (b : ℝ) + 5 := by
-    unfold coe_coeff_ne_zero
+  have hc0 : |baseErrorConstant b| = 65 * (b : ℝ) + 5 := by
+    unfold baseErrorConstant
     rw [abs_of_nonneg (by positivity)]
     ring
   have hbLeSq : (b : ℝ) ≤ (b : ℝ) ^ 2 := by nlinarith
@@ -45,13 +45,13 @@ theorem errorConstant_le_explicit (b : ℕ) (hb : 1 ≤ b) : errorConstant b ≤
     mul_le_mul_of_nonneg_left hX (by positivity)
   have f2 : 2 * (b : ℝ) ≤ (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by linarith
   have hTwoLe2 : (2 : ℝ) ≤ (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by linarith
-  have hT : offsetError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
+  have hT : offsetError b (baseErrorConstant b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
     simp only [offsetError, growthBound5, hPairRel, hc0]; nlinarith
-  have hDetBound : combinedError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
+  have hDetBound : combinedError b (baseErrorConstant b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
     simp only [combinedError, offsetError, growthError, growthBound5, growthTimesEightB, hPairRel, hc0]; nlinarith
-  have hCoeffBound : expandedGrowthError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
+  have hCoeffBound : expandedGrowthError b (baseErrorConstant b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
     simp only [expandedGrowthError, combinedError, offsetError, growthError, weightedGrowthError, eightBTimesGrowth, growthBound5, growthTimesEightB, hPairRel, hc0]; nlinarith
-  have hHeightBound2 : expandedOffsetError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
+  have hHeightBound2 : expandedOffsetError b (baseErrorConstant b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
     simp only [expandedOffsetError, combinedError, offsetError, growthError, weightedGrowthError, eightBTimesGrowth, growthBound5, growthTimesEightB, hPairRel, hc0]; nlinarith
   have hmax := max_le (max_le (max_le hCoeffBound hHeightBound2) hDetBound) hT
   unfold errorConstant

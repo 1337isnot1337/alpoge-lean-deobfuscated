@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that eventually any constant times x^p·(log x)^k is at most x^q when p is below q,
-and deduces that a constant times log x is eventually at most x^q.
+Proves eventually_mul_rpow_log_pow_le: for p < q, eventually in x a constant times
+x^p * (log x)^k is at most x^q. It also proves eventually_mul_log_le_rpow: for q > 0,
+eventually a constant times log x is at most x^q.
 -/
 
 module

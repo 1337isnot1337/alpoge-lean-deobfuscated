@@ -12,9 +12,9 @@ noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.Y
 open Matrix
 open PureShimura2.L (hgZero2 cast_integral_matrix_inv_products cast_integral_matrix_mul)
-theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) (cn : ProjectiveThetaImageInvariance) (homogeneous4 : automorphicFormsClosure) (bp : finiteCover) (D : Datum2) (M : ℕ) (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) (M0 : 0 < M)
-    (h : D.TorsionMatrixCompatibility U y) : ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧ (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ γ ∈ D.level2 M, act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y ∧
-      ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧ ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.hFLe3 M k f ∧ ActiveKeysBounded a k f := by
+theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) (cn : ProjectiveThetaImageInvariance) (homogeneous4 : automorphicFormsClosure) (bp : finiteCover) (D : Datum2) (M : ℕ) (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) (M0 : 0 < M)
+    (h : D.TorsionMatrixCompatibility U y) : ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧ (∀ x ∈ D.subspaceSlice U y, ∃ γ ∈ D.level2 M, act2 γ '' D.subspaceSlice U y = D.subspaceSlice U y ∧
+      ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧ ∀ a ∈ 𝒞, a.K ⊆ D.subspaceSlice U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f := by
   have hLData := L.domain_automorphism_properties3
   have lv := L.canonical_heights_holds3
   have hReduce := L.lie_domain_transport_by_isomorphism2
@@ -27,14 +27,14 @@ theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap
   choose 𝒞 f1 f2 hCombined3 using fun p : IntGL D.n × D.level2 3 => bp D M p.1 c _ _ M0 c0 (hGammaAction p.2).1
   have : NeZero M := ⟨M0.ne'⟩
   obtain ⟨T, T1, hTFinite, hImageEq⟩ := Set.Finite.exists_subset_finite_image_eq
-    (s := {p : IntGL D.n × D.level2 3 | p.1 ∈ PP ∧ (act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y ∩ {x | D.IntegralChangeOfBasis p.1 c x}).Nonempty})
-    (f := fun p => (p.1, act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y, hgZero2 (ZMod M) p.2.1)) ((PP.finite_toSet.prod ((PP.finite_toSet.biUnion
+    (s := {p : IntGL D.n × D.level2 3 | p.1 ∈ PP ∧ (act2 p.2.1 '' D.subspaceSlice U y ∩ {x | D.IntegralChangeOfBasis p.1 c x}).Nonempty})
+    (f := fun p => (p.1, act2 p.2.1 '' D.subspaceSlice U y, hgZero2 (ZMod M) p.2.1)) ((PP.finite_toSet.prod ((PP.finite_toSet.biUnion
       fun P _ => periodLinearMap D P c U y c0 h).prod Set.finite_univ)).subset (Set.image_subset_iff.2 fun p m =>
         ⟨m.1, Set.mem_biUnion m.1 ⟨⟨_, ia p.2, rfl⟩, m.2⟩, trivial⟩)) subset_rfl
   refine ⟨⋃ p ∈ T, transportCuspData hLData (ib _ p.2.2) '' 𝒞 p, hTFinite.biUnion fun p _ => (f1 p).image _, fun x hx => ?_, fun a m => ?_⟩
   · obtain ⟨γ, g, P, hP, r⟩ := red x hx.1
     obtain ⟨p, hp, e⟩ := hImageEq.ge ⟨(P, ⟨γ, g⟩), ⟨hP, _, ⟨x, hx, rfl⟩, r⟩, rfl⟩
-    obtain ⟨rfl, e1, e2⟩ : p.1 = P ∧ act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y = act2 γ '' D.scheme_bound_of_auxiliary_inputs U y ∧ hgZero2 (ZMod M) p.2.1 = hgZero2 (ZMod M) γ := by
+    obtain ⟨rfl, e1, e2⟩ : p.1 = P ∧ act2 p.2.1 '' D.subspaceSlice U y = act2 γ '' D.subspaceSlice U y ∧ hgZero2 (ZMod M) p.2.1 = hgZero2 (ZMod M) γ := by
       simpa only [Prod.mk.injEq] using e
     obtain ⟨a, ha, t, t0, x', m, tr⟩ := f2 p (act2 γ x) (by rw [← (hGammaAction p.2).2.1, q, e1]; exact ⟨x, hx, rfl⟩) r
     refine ⟨p.2.1⁻¹ * γ, ((lv D M).1 _).2 ⟨ia ⟨_, mul_mem (inv_mem p.2.2) g⟩, fun i j =>
@@ -44,7 +44,7 @@ theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap
       rw [← e2, (cast_integral_matrix_inv_products _).2, ← L.cast_integral_matrix_one] at this
       rw [Matrix.sub_apply, Int.cast_sub]; exact sub_eq_zero.2 (congrFun (congrFun this i) j)
     · rw [← arithmeticAction_mul2]
-      exact (congrArg (D.shift_invariant_of_le · _ _) (transport_shift_eq hLData (ib _ p.2.2) a _)).mpr (shift_transport_automorph hLData (ib _ p.2.2) a _ (a.hCompact2.2 m) tr).2
+      exact (congrArg (D.IsAdjointDomainShift · _ _) (transport_shift_eq hLData (ib _ p.2.2) a _)).mpr (shift_transport_automorph hLData (ib _ p.2.2) a _ (a.hCompact2.2 m) tr).2
   · obtain ⟨p, -, a, ha, rfl⟩ := Set.mem_iUnion₂.1 m
     obtain ⟨hScaledLe, hTagCapacity, k, f, hTraceLift, hf, l⟩ := hCombined3 p a ha
     refine ⟨?_, fun j => ?_, k, _, hTraceLift, ((homogeneous4 D).2.2 _ k f (ib _ (inv_mem p.2.2))).2.1 M hf,
@@ -57,8 +57,8 @@ theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap
         funext fun i => RingHom.map_mulVec (Int.castRingHom ℚ) _ (a.N j) i
       rwa [this, ← e, show (castMap2 p.2.1).mulVecLin x = hgZero2 ℚ p.2.1 *ᵥ x from rfl, mulVec_mulVec, (cast_integral_matrix_inv_products _).2, one_mulVec]
 end PureShimura2.EntrywiseAnalyticAt.Y
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (FrameworkConditions isIrreducibleDatum AdmissibleExtension)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
 open scaleFactor5.SpanProjection (IsAdCompatible)
@@ -85,7 +85,7 @@ theorem IsEquivariantEmbedding2.eq_of_comp_equiv_symm_eq {φ : Matrix (Fin D.n) 
   have := (cayley_eq_iff k).1 e.symm
   rwa [mulVec_add, mulVec_add, intertwines_mulVec (intertwines_sub intertwines_one2 (h.hom b)), intertwines_mulVec (intertwines_add intertwines_one2 (h.hom b)), sub_mulVec _ _ z, add_mulVec _ _ z, h.domainActionMatrix,
     sub_zero, add_zero, add_left_inj] at this
-theorem top (s : isIrreducibleDatum H) {U : ShiftedBaseIndex H.n} (h : ∀ y ∈ H.X, y ∈ project2 U) : U = ⊤ := by
+theorem top (s : isIrreducibleDatum H) {U : RationalSubspace H.n} (h : ∀ y ∈ H.X, y ∈ project2 U) : U = ⊤ := by
   have a : scaleFactor5.SpanProjection.fourPermutations H ≤ project2 (sInf {U | ∀ y ∈ H.X, y ∈ project2 U}) := Submodule.span_le.2 fun y m => mem_realSpan_sInf_iff.2 fun _ k => k y m
   have b : ∀ V, (∀ y ∈ H.X, y ∈ project2 V) → sInf {U | ∀ y ∈ H.X, y ∈ project2 U} ≤ V := fun _ k => sInf_le k
   refine top_unique ((((s.2 _ fun x => b (Submodule.comap (ad H.L ℚ x).mulVecLin _) fun y m => mem_realSpan_comap_iff.2
@@ -128,7 +128,7 @@ theorem exists_congruence_level_lift (s : isIrreducibleDatum H) (r : φ.rank = H
     replace e : ∀ y ∈ H.X, ∃ x ∈ H.X, realMatrix φ *ᵥ x = realMatrix (queryKey γ * φ) *ᵥ y := fun y p => by
       rw [ratMatrixToReal_mul, cast_intGL_eq, ← mulVec_mulVec]; exact e.le ⟨_, ⟨y, p, rfl⟩, rfl⟩
     have w : queryKey γ * φ = φ * (ψ * (queryKey γ * φ)) := mulVec_injective (funext fun v => by
-      obtain ⟨u, -, p⟩ := (top s (U := ((⊤ : ShiftedBaseIndex H.n).map φ.mulVecLin).comap (queryKey γ * φ).mulVecLin) fun y p => mem_realSpan_comap_iff.2
+      obtain ⟨u, -, p⟩ := (top s (U := ((⊤ : RationalSubspace H.n).map φ.mulVecLin).comap (queryKey γ * φ).mulVecLin) fun y p => mem_realSpan_comap_iff.2
         (map_real_span_mem φ ▸ (e y p).imp fun _ t => ⟨mem_realSpan_top, t.2⟩)).ge (Submodule.mem_top (x := v))
       rw [← mulVec_mulVec _ φ, ← mulVec_mulVec _ ψ, ← show φ *ᵥ u = (queryKey γ * φ) *ᵥ v from p, mulVec_mulVec u ψ, i, one_mulVec])
     refine ⟨w, ⟨fun x => c _ _ ?_, fun y p => ?_⟩, fun i j => ?_⟩
@@ -170,4 +170,4 @@ theorem basis_change_eval_wronskian : IsEquivariantEmbedding2 H D (realMatrix φ
   · rw [← mul_one A, ← e1, Finset.mul_sum]
     exact Finset.sum_eq_zero fun j _ => by
       rw [← (S j).hOrderAux, ← Matrix.mul_assoc, ← Matrix.mul_assoc, c _ (p j).1, Matrix.mul_assoc _ A, z]; simp
-end PureShimura2.hDivMulLe.logDisc
+end PureShimura2.ModularFunctionBounds.logDisc

@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes basic facts on finite places, including monotone nonnegative weighted prime
-sums, finiteness of places over finite sets, and identification of rational places with
-primes whose log sum gives the radical.
+Relate finite places of the rationals to prime divisors. For
+a nonzero integer, the sum over the places where its absolute
+value is less than one is the logarithm of its radical.
 -/
 
 import P.GeometricBounds.A.AbcConsequenceAssembly

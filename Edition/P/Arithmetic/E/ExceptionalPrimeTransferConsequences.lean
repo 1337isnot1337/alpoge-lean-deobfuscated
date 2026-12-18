@@ -8,7 +8,7 @@ import P.Arithmetic.D.DegreeTransferReductionStatementsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.PrimeTransferConsequences
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem transfer_of_transformed_approximation : WittCenteringReduction := by
   intro _ _ hT
@@ -16,9 +16,9 @@ theorem transfer_of_transformed_approximation : WittCenteringReduction := by
   obtain ⟨B, hB, hq⟩ := hT S Z _ y e p m h
   refine ⟨B, hB, fun P hP hPNotMem5 E hE => ?_⟩
   have h1 := hq P hP hPNotMem5 E hE
-  have hm : (S.ζ P E a).mean2 = 0 := (S.scheme_tensor_admissible P hP).mean E a hE.1
-  have hc : (S.ζ P E a).center2 = S.ζ P E a := by
-    simp only [Filtration2.center2, hm, neg_zero, Filtration2.translate_zero]
+  have hm : (S.ζ P E a).firstMoment = 0 := (S.scheme_tensor_admissible P hP).mean E a hE.1
+  have hc : (S.ζ P E a).centerByFirstMoment = S.ζ P E a := by
+    simp only [Filtration2.centerByFirstMoment, hm, neg_zero, Filtration2.translate_zero]
   dsimp only at h1 ⊢
   rwa [hc] at h1
 
@@ -52,8 +52,8 @@ theorem transfer_preserving_exceptions : WittAlternateCombinationReduction := by
   have h1 := hq P hP hPNotMem5 E hE
   have h2 := S.controlled_approx_of_same_point P hP E a hE.1
   dsimp only at h1 ⊢
-  calc dist (A.restrictValue P y) (S.ζ' P E a)
-      ≤ dist (A.restrictValue P y) (S.ζ P E a) + dist (S.ζ P E a) (S.ζ' P E a) := dist_triangle _ _ _
+  calc dist (A.reduceFiltration P y) (S.ζ' P E a)
+      ≤ dist (A.reduceFiltration P y) (S.ζ P E a) + dist (S.ζ P E a) (S.ζ' P E a) := dist_triangle _ _ _
     _ ≤ e + S.firstStandardForm * ∑ x, (a x : ℝ) := by rw [dist_comm (S.ζ P E a)]; linarith
 
 end ArithmeticCore.E.DegreeCompatible.isWindowWeight.PrimeTransferConsequences

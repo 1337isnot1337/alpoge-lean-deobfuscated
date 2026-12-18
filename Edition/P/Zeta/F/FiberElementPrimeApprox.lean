@@ -115,7 +115,7 @@ theorem fiberElement_prime_approx_bound (hS : BandApproximantExists) (c₁ : ℕ
     have hst : ∀ α, IsDecreasingProfile sc.n (st α) := fun α =>
       ⟨(hCS.toBoundedStep α).1, (hCS.toBoundedStep α).2.1, (hCS.toBoundedStep α).2.2.1,
         fun j hj => (hCS.toBoundedStep α).2.2.2 j (le_trans hCS.depth hj)⟩
-    exact pairedFiber_at_int_eq_box (w.sys P hPrimeGeSeven) (hst _) (hst _) (fun j μ _ => (hCS.importedPlaneHeightTheorem π j μ).2.1)
+    exact pairedFiber_at_int_eq_box (w.sys P hPrimeGeSeven) (hst _) (hst _) (fun j μ _ => (hCS.interlacedProfile π j μ).2.1)
       (AuxiliaryTheory.PrimeCoordinates.ShearSymmetry.nondegenerate_fin_two_iff_pair (E := E) hE.1 hUpNeLo) t
   refine ⟨fun v => ?_, ?_, ?_⟩
   · refine ⟨partitionValue (w.core P).W' B', Invariant2.fixed_by_finite_coord_stabilizer (partitionElement_fixedByStabilizer hLocBPrime) hLocBPrime, ?_⟩

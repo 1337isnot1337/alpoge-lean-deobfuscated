@@ -14,7 +14,7 @@ namespace ArithmeticCore.BogomolovMiyaokaYauTheory.Scheme
 open Module ValuedFunctionFields IntermediateField NumberField Coordinates4 SmoothCurveData KaehlerDifferential AlgebraicGeometry IsLocalRing
 open scoped Classical TensorProduct
 
-theorem model_conclusion_of_inputs : SchemeInputs → NumberFieldValuationRingProperties → DerivationQuotientInValuation → SmoothPrimeHasDerivation → RelativeHeightBounds → AffineChartIntegralityModel → AffineChartLogStatement := by
+theorem model_conclusion_of_inputs : SchemeInputs → NumberFieldValuationRingProperties → DerivationQuotientInValuation → SmoothPrimeHasDerivation → GenericFiberIdentification → AffineChartIntegralityModel → AffineChartLogStatement := by
   intro hS hLemmaFirst hLemmaSecond hSU hExistsE hPR F _ _ C O 𝒳 _ t _ i hO hSpecFirst hSpecSecond
   have : IsDiscreteValuationRing O := (hLemmaFirst F O hO).1
   obtain ⟨e, he1, heFirst, heSecond⟩ := hExistsE F C O 𝒳 t i hSpecSecond

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines conditions for pairwise opposition and reconstruction from zero, one, and
-infinity, together with cancellation against all three pairs and atomlessness of the
-resulting laws.
+Defines IsProjectiveTripleExtension for pairwise opposition and {0, 1, ∞}
+supportFiberLimit reconstruction at embedded OnePoint (ZMod p) points. Also defines
+cancelsOnTriple on {0, 1, ∞} pairs and atomless marginalMeasure at those points.
 -/
 
 module
@@ -20,12 +20,12 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prim
   [IsAlgClosed K]
 
 open Classical in
-structure IsProjectiveTripleExtension (L : OnePoint K → TriBits M) : Prop where
-  of_equiv2 : ∀ s s', s ≠ s' → Filtration2.IsOpposite (L (embed2 p s)) (L (embed2 p s'))
-  hPreservesExtremal : ∀ s, supportFiberLimit p {((0 : K) : OnePoint K), ((1 : K) : OnePoint K),
+structure IsProjectiveTripleExtension (L : OnePoint K → UnitFiltration M) : Prop where
+  pairwise_opposite : ∀ s s', s ≠ s' → Filtration2.IsOpposite (L (embed2 p s)) (L (embed2 p s'))
+  supportFiberLimit_eq : ∀ s, supportFiberLimit p {((0 : K) : OnePoint K), ((1 : K) : OnePoint K),
       OnePoint.infty} L (embed2 p s) = L (embed2 p s)
-def cancelsOnTriple (L : OnePoint K → TriBits M) (y : TriBits M) : Prop :=
+def cancelsOnTriple (L : OnePoint K → UnitFiltration M) (y : UnitFiltration M) : Prop :=
   Filtration2.CancelsOnSteps (L (0 : K)) (L (1 : K)) y ∧ Filtration2.CancelsOnSteps (L (0 : K)) (L OnePoint.infty) y ∧
     Filtration2.CancelsOnSteps (L (1 : K)) (L OnePoint.infty) y
-def hasAtomlessProjectiveLaws (L : OnePoint K → TriBits M) : Prop := ∀ s a, (L (embed2 p s)).extendedGroupLaw {a} = 0
+def hasAtomlessProjectiveLaws (L : OnePoint K → UnitFiltration M) : Prop := ∀ s a, (L (embed2 p s)).marginalMeasure {a} = 0
 end AuxiliaryTheory.PrimeCoordinates

@@ -21,12 +21,12 @@ theorem fixedByStabilizer_fibreInterp {Z : SampleDomain → Γ} {C : Finset (One
   rw [smul_projective_op]
   exact VectorHyperplaneConstruction.projective_op_congr C (fun v hVMem => hy v hVMem g hg) s
 
-def importedPlaneHeightTheorem (x y : LevelFunction W n) (s : OnePoint (ZMod p)) (E : SampleDomain → ZMod (p ^ n) × ZMod (p ^ n)) : W.M.F :=
-  component2 x y (fun ω => (E ω).1) (fun ω => (E ω).2) s
+def shiftedPair (x y : LevelFunction W n) (s : OnePoint (ZMod p)) (E : SampleDomain → ZMod (p ^ n) × ZMod (p ^ n)) : W.M.F :=
+  projectivePairSum x y (fun ω => (E ω).1) (fun ω => (E ω).2) s
 
-theorem exists_model_for_weighted_support (n : ℕ) (s : OnePoint (ZMod p)) :
+theorem exists_addEquiv_shiftedPair (n : ℕ) (s : OnePoint (ZMod p)) :
     ∃ e : ZMod (p ^ n) × ZMod (p ^ n) ≃+ ZMod (p ^ n) × ZMod (p ^ n),
-      ∀ x y : LevelFunction W n, importedPlaneHeightTheorem x y s = fun E => eq_zero_of_zsmul_eq_zero x y (e ∘ E) := by
+      ∀ x y : LevelFunction W n, shiftedPair x y s = fun E => boxProduct x y (e ∘ E) := by
   cases s with
   | infty => exact ⟨AddEquiv.prodComm, fun _ _ => rfl⟩
   | coe s =>
@@ -38,24 +38,24 @@ theorem exists_model_for_weighted_support (n : ℕ) (s : OnePoint (ZMod p)) :
     ring
 
 variable {x y x' y' : LevelFunction W n}
-theorem eqv_shiftedPair (hx : Eqv x) (hy : Eqv y) (s) : Eqv (importedPlaneHeightTheorem x y s) := by
-  obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
+theorem eqv_shiftedPair (hx : Eqv x) (hy : Eqv y) (s) : Eqv (shiftedPair x y s) := by
+  obtain ⟨e, he⟩ := exists_addEquiv_shiftedPair (W := W) n s
   rw [he]
   exact (eqv_product hx hy).comp (uniform_fibers_equiv e.toEquiv)
 
 variable [W.IsDense]
-theorem inFixedPolar_shiftedPair (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (s) {E} (hE : Uniform2 E) : InFixedPolar (importedPlaneHeightTheorem x y s E) := by
-  obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
+theorem inFixedPolar_shiftedPair (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (s) {E} (hE : Uniform2 E) : InFixedPolar (shiftedPair x y s E) := by
+  obtain ⟨e, he⟩ := exists_addEquiv_shiftedPair (W := W) n s
   rw [he]
-  exact (symmetric_product hx hy).outputNode _ (hE.comp (uniform_fibers_equiv e.toEquiv))
+  exact (equivariantPolarFamily_product hx hy).inFixedPolar _ (hE.comp (uniform_fibers_equiv e.toEquiv))
 theorem shiftedPair_mono (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : Eqv y') (h₁ : Le x x') (h₂ : Le y y') (s) :
-    Le (importedPlaneHeightTheorem x y s) (importedPlaneHeightTheorem x' y' s) := by
-  obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
+    Le (shiftedPair x y s) (shiftedPair x' y' s) := by
+  obtain ⟨e, he⟩ := exists_addEquiv_shiftedPair (W := W) n s
   rw [he, he]
   exact le_comp_addEquiv e (product_mono hx hy hx' hy' h₁ h₂)
 theorem le_left_of_shiftedPair_le (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : EquivariantPolarFamily y') {s}
-    (h : Le (importedPlaneHeightTheorem x y s) (importedPlaneHeightTheorem x' y' s)) : Le x x' := by
-  obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
+    (h : Le (shiftedPair x y s) (shiftedPair x' y' s)) : Le x x' := by
+  obtain ⟨e, he⟩ := exists_addEquiv_shiftedPair (W := W) n s
   rw [he, he] at h
   exact le_left_of_product_le hx hy hx' hy' (le_of_comp_addEquiv e h)
 
@@ -68,10 +68,10 @@ theorem fibre_interp_mono [AddCommGroup Γ] {θ : ℝ≥0} {C : Finset (OnePoint
     (hCutEqPsi : ∀ E, Uniform2 E → cut2 W θ (fibreInterp p C (fun v => Y v E) s) = Ψ E) (le : ∀ v, Le (X v) (Y v)) : Le Φ Ψ := by
   have split : ∀ E E', Uniform2 (pair2 E E') →
       cut2 W θ (fibreInterp p C (fun v => X v E ⊞₂ Y v E') s) = Φ E ⊞₂ Ψ E' := fun E E' hE => by
-    obtain ⟨outputNode, hOutputSpec⟩ := hInterpFixedAndCutEqPhi E hE.toPaired
-    have hWeightCut := weight_cut_box_defect_le hE.toPaired hE.linear_independent_of_cover (fixedByStabilizer_fibreInterp (fun v _ => (hX v).perm_apply_eq_of_fixes_torsion hE.toPaired) s)
-      (fixedByStabilizer_fibreInterp (C := C) (fun v _ => (hY v).perm_apply_eq_of_fixes_torsion hE.snd) s) θ outputNode (hOutputSpec ▸ hPhiFixedPolar E hE.toPaired)
-    rw [hOutputSpec, hCutEqPsi E' hE.snd, (fixed_polar_iff_fixed_proj_eq_zero _).1 (hPsiFixedPolar E' hE.snd), normOf_zero, mul_zero, ← add E E' hE] at hWeightCut
+    obtain ⟨inFixedPolar, hCutEqPhi⟩ := hInterpFixedAndCutEqPhi E hE.uniform_fst
+    have hWeightCut := weight_cut_box_defect_le hE.uniform_fst hE.indep_of_uniform_pair (fixedByStabilizer_fibreInterp (fun v _ => (hX v).invariant_of_uniform hE.uniform_fst) s)
+      (fixedByStabilizer_fibreInterp (C := C) (fun v _ => (hY v).invariant_of_uniform hE.snd) s) θ inFixedPolar (hCutEqPhi ▸ hPhiFixedPolar E hE.uniform_fst)
+    rw [hCutEqPhi, hCutEqPsi E' hE.snd, (fixed_polar_iff_fixed_proj_eq_zero _).1 (hPsiFixedPolar E' hE.snd), normOf_zero, mul_zero, ← add E E' hE] at hWeightCut
     exact dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm hWeightCut (sq_nonneg _)))
   intro E E' hE
   rw [← split E E' hE, ← split _ E' (hE.pair_add_function_of_snd fun c => c)]

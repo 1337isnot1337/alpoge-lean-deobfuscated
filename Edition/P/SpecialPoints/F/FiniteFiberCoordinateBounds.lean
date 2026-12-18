@@ -10,7 +10,7 @@ namespace PureShimuraBounds2.QuantitativeReduction.PolynomialValueDescent
 open MvPolynomial PureShimura2 PureShimura2.LatticeModel PureShimura2.TangentSymplecticCorrespondence AlgebraicHeight NumberField
 
 variable {σ τ : Type} [Fintype σ] [Fintype τ] {R R' : ℕ}
-theorem coordinate_bound_of_finite_fiber (hComplexFibers : K.complexFiberWitnesses) {B : Type} [CommRing B] {f : σ → B} {υ : τ → B} (b : ContainsSpecialLinear2 R) (r : Fintype.card σ ≤ R) (z : C.BoundedGeneratingFamily R υ)
+theorem coordinate_bound_of_finite_fiber (hComplexFibers : K.complexFiberWitnesses) {B : Type} [CommRing B] {f : σ → B} {υ : τ → B} (b : ScaleAtLeast65536 R) (r : Fintype.card σ ≤ R) (z : C.BoundedGeneratingFamily R υ)
     (e : ∀ l, C.SubmoduleReindexing R υ (f l)) (x : B →+* ℂ) (hFiberFinite2 : {y : B →+* ℂ | y ∘ f = x ∘ f}.Finite) : firstRadius ℂ (A 2 R) (x ∘ f) (x ∘ υ) := by
   choose P p1 p2 using e
   have k : ∀ x : B →+* ℂ, FrameworkConditions P (x ∘ f) (x ∘ υ) := fun x => funext fun l =>

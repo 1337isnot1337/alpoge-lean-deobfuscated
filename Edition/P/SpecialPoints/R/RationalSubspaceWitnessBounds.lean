@@ -14,7 +14,7 @@ open PureShimura2.Top (TriBits FrameReduction)
 open PureShimura2.normProduct.RealRootApproximation (reindexRat T mem_torus_iff_commutes_conj_basepoint torus_eq_rationalPart lieCenter_eq_self exists_eigenvalue_in_field le_of_span_eigen full_of_rescale special_adjoin_of_integral hundred_le_lam)
 variable {F G : Sc} {R : ℕ} {D : Datum2} {E : TriBits} {p : FrameReduction D E}
 
-theorem rational_subspace_bound_of_datum (g : GroundRelation F) (al : p.everyAtom) (s : isBoundedDatum D R) : hasBoundedSpanningSet (F (F R)) (reindexRat (T p)) := fun x m => by
+theorem rational_subspace_bound_of_datum (g : MonotoneWithAckermannLowerBound F) (al : p.everyAtom) (s : isBoundedDatum D R) : hasBoundedSpanningSet (F (F R)) (reindexRat (T p)) := fun x m => by
   obtain ⟨sl, hsl⟩ := bounded_datum_iff_lattice_and_point.1 s
   have z := (K.everyAtom.bounded_integral_kernel (Fin D.n) (F R) (Set.range fun q : IsIntegralAutomorph × Fin D.n => ad D.L ℂ (LT.A.S q.1 (permutationTags D.y₀)) q.2) (exists_model_with_given_periods g s.1)
     ((Fintype.card_fin _).trans_le (sl.2.1.trans (self_le_ground g R))) (by
@@ -34,7 +34,7 @@ theorem rational_subspace_bound_of_datum (g : GroundRelation F) (al : p.everyAto
   · obtain ⟨c, e⟩ := Finset.dvd_prod_of_mem (fun i => (x i).den) (Finset.mem_univ i)
     rw [Pi.smul_apply, smul_eq_mul, e, Nat.cast_mul, mul_right_comm, Rat.den_mul_eq_num, ← Int.cast_natCast, ← Int.cast_mul]
     exact Rat.den_intCast _
-theorem pre (a2 : Siegel2.F.GaloisTransitivity) (g : GroundRelation F) (hJetRows : jetRowReconstruction F) (shifted_power_root_bound : boundedFrameRescaling F) (s : isBoundedDatum D R) (al : p.everyAtom) (n0 : 0 < D.n) :
+theorem pre (a2 : Siegel2.F.GaloisTransitivity) (g : MonotoneWithAckermannLowerBound F) (hJetRows : jetRowReconstruction F) (shifted_power_root_bound : boundedFrameRescaling F) (s : isBoundedDatum D R) (al : p.everyAtom) (n0 : 0 < D.n) :
     hasBoundedFrameReduction (F^[5] R) D E FrameReduction.everyAtom := by
   obtain ⟨𝔱, b⟩ := hundred_le_lam a2 D ⟨E, p, al⟩
   obtain rfl := torus_eq_rationalPart a2 al b
@@ -57,9 +57,9 @@ theorem pre (a2 : Siegel2.F.GaloisTransitivity) (g : GroundRelation F) (hJetRows
   show ∀ σ μ, PureShimura2.Lie.wronskianDet2 (p.A j) ((P' j).μ σ) μ → ∃ σ', (P' j).μ σ' = μ
   rw [(hP j).2.1]
   exact al j
-theorem selectionMatrix (a2 : Siegel2.F.GaloisTransitivity) (h : DominatesIterates F G) (hJetRows : jetRowReconstruction F) (shifted_power_root_bound : boundedFrameRescaling F) : ChartStatements G := fun D R s sl => by
+theorem selectionMatrix (a2 : Siegel2.F.GaloisTransitivity) (h : DominatesIterates F G) (hJetRows : jetRowReconstruction F) (shifted_power_root_bound : boundedFrameRescaling F) : BoundedToriAndFrameReductions G := fun D R s sl => by
   have g := h.1
-  have hTorusProp : ∀ 𝔱, normProduct.ContainsSpecialLinear2 D D.y₀ 𝔱 → boundedPointAndTorus (G R) D D.y₀ 𝔱 := let ⟨_, _, al⟩ := sl; fun 𝔱 b =>
+  have hTorusProp : ∀ 𝔱, normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱 → boundedPointAndTorus (G R) D D.y₀ 𝔱 := let ⟨_, _, al⟩ := sl; fun 𝔱 b =>
     ⟨bounded_datum_mono (h.iterate_le_dominating_scale R 0) s, b, (torus_eq_rationalPart a2 al b).symm ▸ (rational_subspace_bound_of_datum g al s).mono (h.iterate_le_dominating_scale R 2), (bounded_datum_iff_lattice_and_point.1 s).2.mono (h.iterate_le_dominating_scale R 0)⟩
   have hPreMono := fun E (p : FrameReduction D E) al n0 => (pre (p := p) a2 g hJetRows shifted_power_root_bound s al n0).mono (h.iterate_le_dominating_scale R 5)
   refine ⟨(hundred_le_lam a2 D sl).imp hTorusProp, hTorusProp, D.n.eq_zero_or_pos.elim (fun n0 => ?_) fun n0 => sl.imp fun E ⟨p, al⟩ => hPreMono E p al n0, hPreMono⟩

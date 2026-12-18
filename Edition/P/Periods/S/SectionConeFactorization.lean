@@ -27,7 +27,7 @@ theorem isSection_of_lattice_section (X : ArithmeticThetaSystem g k Γ) {q : ℕ
   ext i <;> simp [Torsion5.withTensor, localShiftPoint]
 
 private theorem isSection_theta_coordinate {Ω : Matrix (Fin g) (Fin g) ℂ} {N M : ℕ} (hPos22 : CellAssignment Ω) (hN : Even N)
-    (b : LayeredIndex (Fin g) N) : PeriodLatticeRealization.IsWeightedAutomorphic M Ω (N ^ 2) fun a => mul_vec_eq_of_cm_fixed_torsion N Ω a b := by
+    (b : LayeredIndex (Fin g) N) : PeriodLatticeRealization.IsWeightedAutomorphic M Ω (N ^ 2) fun a => scaledTranslatedThetaChar N Ω a b := by
   refine ⟨⟨fun z => thetaLevel N Ω z b, differentiable_pi.1 (differentiable_theta_level hPos22 N) b, fun a => ?_⟩, fun l => funext fun a => ?_⟩
   · beta_reduce
     rw [congrFun (hPos22.shifted_eq_exp_smul N a) b, Pi.smul_apply, smul_eq_mul]
@@ -35,11 +35,11 @@ private theorem isSection_theta_coordinate {Ω : Matrix (Fin g) (Fin g) ℂ} {N 
     rfl
   · have e1 : (M : ℝ) • localShiftPoint l = localShiftPoint ((M : ℤ) • l) := by
       ext i <;> simp [localShiftPoint]
-    rw [translateWitt, e1, congrFun (hPos22.thetaTorsion_add_lattice hN a _) b, Pi.smul_apply, smul_eq_mul, ← mul_assoc, ← hBetaLe5.ex_add,
+    rw [translateWitt, e1, congrFun (hPos22.thetaTorsion_add_lattice hN a _) b, Pi.smul_apply, smul_eq_mul, ← mul_assoc, ← PiIExponential.ex_add,
       sym_swap]
     push_cast
     rw [show ((N : ℂ) ^ 2 * -(sym a (localShiftPoint ((M : ℤ) • l)) : ℂ) + (N : ℂ) ^ 2 * (sym a (localShiftPoint ((M : ℤ) • l)) : ℂ)) = 0 by
-      ring, hBetaLe5.ex_zero, one_mul]
+      ring, PiIExponential.ex_zero, one_mul]
 
 theorem exists_cone_of_sections {Ω : Matrix (Fin g) (Fin g) ℂ} {ι : Type} [Fintype ι] {N M : ℕ} (hPos22 : CellAssignment Ω) (hN : Even N)
     (N₀ : N ≠ 0) (M₀ : M ≠ 0) {P : ι → V (Fin g) → ℂ} (hP : ∀ l, PeriodLatticeRealization.IsWeightedAutomorphic M Ω (N ^ 2) (P l)) :
@@ -53,7 +53,7 @@ theorem exists_cone_of_sections {Ω : Matrix (Fin g) (Fin g) ℂ} {ι : Type} [F
     rw [e]
     push_cast
     rfl
-  let ψ : ι ⊕ LayeredIndex (Fin g) N → V (Fin g) → ℂ := fun j a => Sum.elim (P · a) (mul_vec_eq_of_cm_fixed_torsion N Ω a) j
+  let ψ : ι ⊕ LayeredIndex (Fin g) N → V (Fin g) → ℂ := fun j a => Sum.elim (P · a) (scaledTranslatedThetaChar N Ω a) j
   have value (a) : (ψ · a) = ex ((N : ℂ) ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) • φ (R a) := funext fun j => by
     rw [hR]
     cases j with
@@ -75,12 +75,12 @@ theorem exists_cone_of_sections {Ω : Matrix (Fin g) (Fin g) ℂ} {ι : Type} [F
     refine ⟨_, hC.image R.continuous, Set.subset_univ _, fun z _ => ?_⟩
     obtain ⟨x, rfl⟩ := R.surjective z
     obtain ⟨a, ha, c, hc⟩ := cover x
-    rw [value, value, ← eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), smul_smul, smul_smul] at hc
+    rw [value, value, ← eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), smul_smul, smul_smul] at hc
     exact ⟨_, ⟨a, ha, rfl⟩, _, hc⟩
   refine ⟨φ, ⟨isOpen_univ, isPreconnected_univ, analyticOnNhd_of_differentiableOn2 isOpen_univ hPhiDiff.differentiableOn,
     fun z _ o => E.ne_zero z (by rw [comp, Function.comp_apply, o, map_zero]), compact,
     fun z _ t c ht => E.hNondegenerate16 z t c (by
       rw [comp, (W.hasFDerivAt.comp z (hPhiDiff z).hasFDerivAt).fderiv, ContinuousLinearMap.comp_apply, ht, map_smul,
-        Function.comp_apply])⟩, fun a => ⟨_, hBetaLe5.ex_ne_zero _, fun l => fac l a⟩⟩
+        Function.comp_apply])⟩, fun a => ⟨_, PiIExponential.ex_ne_zero _, fun l => fac l a⟩⟩
 
 end PeriodLatticeRealization.ConcreteEstimates.HeightComparison3

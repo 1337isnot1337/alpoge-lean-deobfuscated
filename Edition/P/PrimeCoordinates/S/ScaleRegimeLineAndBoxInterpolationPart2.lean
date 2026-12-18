@@ -41,20 +41,20 @@ theorem _root_.ArithmeticCore.Scales.eventually_exists_line_eval_approx (n : ℕ
   have k₂ : (⌈s.lam⌉₊ : ℝ) ≤ 2 * s.lam := by linarith [Nat.ceil_lt_add_one (show 0 ≤ s.lam by linarith)]
   have k₃ : 3 ≤ ⌈s.lam⌉₊ := by exact_mod_cast hThreeLeLam.trans k₁
   have hCeilLamLeP : ⌈s.lam⌉₊ ≤ (p.1 : ℕ) := Nat.ceil_le.2 (le_trans (by nlinarith) (sq_le_good_prime h₀ (by linarith) p))
-  have R₂ : (⌈s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)⌉₊ : ℝ) ≤ 2 * (s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) := by
-    linarith [Nat.ceil_lt_add_one (show 0 ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) by positivity), show 1 ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) by nlinarith]
-  have R₃ : (⌈s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)⌉₊ : ℝ) ≤ s.lam ^ 2 := by
+  have R₂ : (⌈s.lam * (ArithmeticCore.Scales.constT s)⌉₊ : ℝ) ≤ 2 * (s.lam * (ArithmeticCore.Scales.constT s)) := by
+    linarith [Nat.ceil_lt_add_one (show 0 ≤ s.lam * (ArithmeticCore.Scales.constT s) by positivity), show 1 ≤ s.lam * (ArithmeticCore.Scales.constT s) by nlinarith]
+  have R₃ : (⌈s.lam * (ArithmeticCore.Scales.constT s)⌉₊ : ℝ) ≤ s.lam ^ 2 := by
     nlinarith [mul_le_mul_of_nonneg_left hl₂ (show 0 ≤ s.lam by linarith)]
   have root : √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) ≤ 1 / 10 := Real.sqrt_le_iff.2 ⟨by norm_num, by linarith⟩
-  obtain ⟨χ, range, fin, dg, controlled_approx_of_same_point⟩ := exists_bounded_integer_interpolant L p.1 (by omega) (fin_int_cast_injective_of_le_char _ p.1 hCeilLamLeP) (constrainedValue T j E₁ E₂) ⌈s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)⌉₊
+  obtain ⟨χ, range, fin, dg, controlled_approx_of_same_point⟩ := exists_bounded_integer_interpolant L p.1 (by omega) (fin_int_cast_injective_of_le_char _ p.1 hCeilLamLeP) (constrainedValue T j E₁ E₂) ⌈s.lam * (ArithmeticCore.Scales.constT s)⌉₊
     (β := 7 / 10) (fun c => clip p W T j hj _ (Nat.le_ceil _)
       (R₃.trans (pow_le_pow_right₀ (by linarith) (by norm_num))) E₁ E₂ c hE) fun c =>
     (T.q_row_interpolation_dist_le j hj _ _ c E₁ E₂ k₃ (fin_int_cast_injective_of_le_char _ p.1 hCeilLamLeP) hE).trans <|
       calc 7 * s.lam * √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) ≤ 7 * ⌈s.lam⌉₊ * (1 / 10) := by gcongr
         _ = _ := by ring
   refine ⟨χ, range.mono R₃, fin, dg.trans ?_, fun i => (controlled_approx_of_same_point i).trans (by linarith)⟩
-  calc _ ≤ 2 * s.lam * (2 * (s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s))) ^ 2 / 4 := by gcongr
-    _ = s.lam ^ 3 * (2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) := by ring
+  calc _ ≤ 2 * s.lam * (2 * (s.lam * (ArithmeticCore.Scales.constT s))) ^ 2 / 4 := by gcongr
+    _ = s.lam ^ 3 * (2 * (ArithmeticCore.Scales.constT s) ^ 2) := by ring
     _ ≤ s.lam ^ 3 * s.lam := by gcongr
     _ = s.lam ^ 4 := by ring
 private theorem _root_.ArithmeticCore.Scales.eventually_of_approx_linear_shift2 (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (a : ℕ)
@@ -66,7 +66,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_of_approx_linear_shift2 
     (∀ v ≤ s.floorJPower C₀ + 1, prob (fun ω => upper_companion p.1 n (X ω) + ((v : ℤ) : ZMod _) * E ω ≠
       upper_companion p.1 n (shift2 X (fun ω => v * lift2 Y ω) ω)) ≤ s.J⁻¹ ^ 3) →
     let z := fun i : Fin (s.floorJPower C₀ + 1) => yo (shift2 X fun ω => ((i : ℕ) + 1 : ℕ) * lift2 Y ω) ⊞₂ y
-    (∀ i, IsBoundedBy (z i) (s.lam ^ 5) ∧ norm2 (z i) ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 * s.lam) → L.IsStrictMinimizer (castSuccIndex _) (s.invLambdaPow 16) z ξ →
+    (∀ i, IsBoundedBy (z i) (s.lam ^ 5) ∧ norm2 (z i) ≤ 2 * (ArithmeticCore.Scales.constT s) ^ 2 * s.lam) → L.IsStrictMinimizer (castSuccIndex _) (s.invLambdaPow 16) z ξ →
     IsBoundedBy ξ (s.lam ^ 5) → TaggedSlotIndex T j (δ + (ArithmeticCore.Scales.invLogPow s) a * s.lam) (orbitExtension X (stabilizerProj X (L.evalAt 0 ξ))) := by
   filter_upwards [ArithmeticCore.Scales.eventually_minimizer_transfer,
     ArithmeticCore.Scales.eventually_cast_succ_frequency_bound h₀,
@@ -91,21 +91,21 @@ private theorem _root_.ArithmeticCore.Scales.eventually_of_approx_linear_shift2 
   have hs : IsSplitAlong L _ _ _ _ _ _ z _ := splits W L _ _ _ z ξ (patchState p) (fun i => ⟨hZFixed i, hz i⟩) hξ range
   have hu := fixed_by_stabilizer_eval_minimizer L hTheta13.le hZFixed hξ 0
   have pow : ∀ {b c : ℕ}, b ≤ c → s.lam ^ b ≤ s.lam ^ c := pow_le_pow_right₀ (by linarith)
-  have lt : s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ s.lam ^ 2 := by nlinarith
-  have hCoeLamProduct : ((s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)).toNNReal : ℝ) = s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := Real.coe_toNNReal _ (by nlinarith)
-  have hCoeSquare : (((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2).toNNReal : ℝ) = (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := Real.coe_toNNReal _ (sq_nonneg _)
+  have lt : s.lam * (ArithmeticCore.Scales.constT s) ≤ s.lam ^ 2 := by nlinarith
+  have hCoeLamProduct : ((s.lam * (ArithmeticCore.Scales.constT s)).toNNReal : ℝ) = s.lam * (ArithmeticCore.Scales.constT s) := Real.coe_toNNReal _ (by nlinarith)
+  have hCoeSquare : (((ArithmeticCore.Scales.constT s) ^ 2).toNNReal : ℝ) = (ArithmeticCore.Scales.constT s) ^ 2 := Real.coe_toNNReal _ (sq_nonneg _)
   refine ⟨(orbit_extension_eqv_and_base hX (fixed_proj X _)).1, fun X' hX' F hF hFAux => ?_, fun F F' hF => ?_⟩
   · refine (approx_shift_invariant_of_transfer (ε := Prod.snd) hj h hX iX hE (fun i : Fin (s.floorJPower C₀ + 1) => ((i : ℕ) + 1 : ℕ)) f
-      (fun i => (Int.cast_natCast _).symm) hu hs hy (a := (s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)).toNNReal)
+      (fun i => (Int.cast_natCast _).symm) hu hs hy (a := (s.lam * (ArithmeticCore.Scales.constT s)).toNNReal)
       (hCoeLamProduct.trans_le (lt.trans (pow (by norm_num))))
       (fun E₁ E₂ c => pair_step_bound p W T j hj _ hCoeLamProduct.ge (hCoeLamProduct.trans_le (lt.trans (pow (by norm_num)))) E₁ E₂ c)
       (fun E₁ E₂ hE => ?_) (fun i => wrap _ i.2) (mod p W T j hj) X' hX' F hF hFAux).trans (by linarith)
     obtain ⟨χ, hChiSpec, fin, dg, controlled_approx_of_same_point⟩ := saturated_of_lift_base p W T L j hj E₁ E₂ hE
     exact ⟨χ, hChiSpec.mono (pow (by norm_num)), fin, (mul_le_mul_of_nonneg_left dg hTheta13.le).trans third_joint_of_generation_and_bounds, controlled_approx_of_same_point⟩
-  · refine (approx_le_partition_of_transfer h hX iX f hYFixed hu hs (a := ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2).toNNReal) ?_ (by linarith) (fun X' hX' => ?_) F F' hF).trans
+  · refine (approx_le_partition_of_transfer h hX iX f hYFixed hu hs (a := ((ArithmeticCore.Scales.constT s) ^ 2).toNNReal) ?_ (by linarith) (fun X' hX' => ?_) F F' hF).trans
       (by linarith)
     · rw [hCoeSquare]
-      nlinarith [mul_le_mul_of_nonneg_right hi (sq_nonneg (ArithmeticCore.Scales.encoding_of_combined_input s)), pow (show 2 ≤ 5 by norm_num)]
+      nlinarith [mul_le_mul_of_nonneg_right hi (sq_nonneg (ArithmeticCore.Scales.constT s)), pow (show 2 ≤ 5 by norm_num)]
     · refine le_of_step_bound _ _ (gaussian_moments_partitionElement hX'.1) (by rw [hCoeSquare]; nlinarith) ?_
       have := log (ex n j + 1) (by unfold ex; omega)
       rw [normFromZero_partitionElement_sq hX'.1, hX'.H, ZMod.card, hCoeSquare]
@@ -114,11 +114,11 @@ theorem _root_.ArithmeticCore.Scales.eventually_box_interpolation_bound (n : ℕ
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 2 * a + 3 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (target3 : ResidueClosureModel p.1)
     (S : ImportedHeightTransferSite target3 n s.lam (ArithmeticCore.Scales.etaOfScale s)) (j : ℕ), j < n → ∀ (B : Box (s.budget n C₀ (ex n j + 1)) (s.budget n C₀ (ex n j)))
     (yo : (SampleDomain → ZMod (s.budget n C₀ (ex n j + 1))) → S.W.M.F) (δ R e : ℝ) (r : ℕ) (anchor : target3.M.F),
-    TaggedSlotIndex S.T j δ yo → IsBoundedBy (yo B.X) R → norm2 (yo B.X) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 * s.lam → R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ r * s.exceptionRateNNReal 16 →
+    TaggedSlotIndex S.T j δ yo → IsBoundedBy (yo B.X) R → norm2 (yo B.X) ≤ (ArithmeticCore.Scales.constT s) ^ 2 * s.lam → R + 3 * s.lam * (ArithmeticCore.Scales.constT s) ≤ r * s.exceptionRateNNReal 16 →
     (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 → IsDiscreteBounded anchor (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16) →
     (∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist anchor (S.shiftIncrement (yo B.X ⊞₂ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • S.T.G j E)) ≤ e) →
     ∃ (u : S.W.M.F) (err : (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ), (∀ σ, 0 ≤ err σ) ∧
-      (𝔼 σ, err σ) ≤ 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2 ∧ IsBoundedBy u (R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ∧
+      (𝔼 σ, err σ) ≤ 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2 ∧ IsBoundedBy u (R + 2 * s.lam * (ArithmeticCore.Scales.constT s)) ∧
       TaggedSlotIndex S.T j (δ + (ArithmeticCore.Scales.invLogPow s) a * s.lam) (orbitExtension B.X (stabilizerProj B.X u)) ∧
       ∀ σ, Function.Injective (castSuccIndex (AlgebraicClosure (ZMod (p.1 : ℕ))) ∘ σ) →
         dist (genericFiberPoint target3.mass (castSuccIndex _) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1) • anchor) σ 0) (S.shiftIncrement u) ≤ √(err σ) + e + 1 := by
@@ -138,22 +138,22 @@ theorem _root_.ArithmeticCore.Scales.eventually_box_interpolation_bound (n : ℕ
   obtain ⟨L⟩ := nonempty_evaluationTransfer S.W.M S.W.mass
   have hX := (nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts (s.two_le_budget _ _ _) (s.two_le_budget _ _ _))).1
   have hR₀ : 0 ≤ R := (normOf_nonneg _).trans (hR.norm_le_of_boundedBy S.W.mass).1
-  have lt : 1 ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by nlinarith
+  have lt : 1 ≤ s.lam * (ArithmeticCore.Scales.constT s) := by nlinarith
   rw [exceptionRateNNReal] at hr hr'
-  have coe : ((ArithmeticCore.Scales.encoding_of_combined_input s).toNNReal : ℝ) = (ArithmeticCore.Scales.encoding_of_combined_input s) := Real.coe_toNNReal _ (by linarith)
-  set y := upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • (S.T.G j E).truncate2 (ArithmeticCore.Scales.encoding_of_combined_input s).toNNReal
+  have coe : ((ArithmeticCore.Scales.constT s).toNNReal : ℝ) = (ArithmeticCore.Scales.constT s) := Real.coe_toNNReal _ (by linarith)
+  set y := upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • (S.T.G j E).truncate2 (ArithmeticCore.Scales.constT s).toNNReal
   have compatibility_of_successive_data : Invariant2 E y := fixed_smul (fun g hg => by rw [smul_truncate, (S.T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion hE.1 g hg]) _
-  have ry : IsBoundedBy y (2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) := ((isBoundedBy_truncate _ _).smul _).mono (by rw [coe]; gcongr)
+  have ry : IsBoundedBy y (2 * s.lam * (ArithmeticCore.Scales.constT s)) := ((isBoundedBy_truncate _ _).smul _).mono (by rw [coe]; gcongr)
   have hy : dist y (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • S.T.G j E) ≤ s.invLambdaPow 17 := by
     rw [MetricCone.dist_smul_smul, dist_comm]
     refine clip _ _ (S.T.G_norm_sq_and_gaussian_moments j hj.le E hE.1).2 (by rw [coe]; nlinarith) ?_
     have : (j : ℝ) ≤ n := by exact_mod_cast hj.le
     rw [(S.T.G_norm_sq_and_gaussian_moments j hj.le E hE.1).1, coe]
     nlinarith [mul_le_mul_of_nonneg_left hw (j.cast_nonneg (α := ℝ))]
-  have hBoxBound : IsBoundedBy (yo B.X ⊞₂ y) (R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) := hR.box ry
-  have small : R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ s.lam ^ 5 := by
+  have hBoxBound : IsBoundedBy (yo B.X ⊞₂ y) (R + 2 * s.lam * (ArithmeticCore.Scales.constT s)) := hR.box ry
+  have small : R + 2 * s.lam * (ArithmeticCore.Scales.constT s) ≤ s.lam ^ 5 := by
     linarith [pow_le_pow_right₀ (show 1 ≤ s.lam by linarith) (show 4 ≤ 5 by norm_num)]
-  have hMovedBoxBound : ∀ i : Fin (s.floorJPower C₀ + 1), IsBoundedBy (B.g (i + 1) • (yo B.X ⊞₂ y)) (R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) := fun i =>
+  have hMovedBoxBound : ∀ i : Fin (s.floorJPower C₀ + 1), IsBoundedBy (B.g (i + 1) • (yo B.X ⊞₂ y)) (R + 2 * s.lam * (ArithmeticCore.Scales.constT s)) := fun i =>
     (action_preserves_bounds_and_grid (δ := 0) _).1 hBoxBound
   have hSmulBoxEq : (fun i : Fin (s.floorJPower C₀ + 1) => B.g (i + 1) • (yo B.X ⊞₂ y)) =
       fun i : Fin (s.floorJPower C₀ + 1) => yo (shift2 B.X fun ω => ((i : ℕ) + 1 : ℕ) * lift2 B.Y ω) ⊞₂ y :=

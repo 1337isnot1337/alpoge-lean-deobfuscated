@@ -23,7 +23,7 @@ noncomputable section
 namespace LayeredLayout
 variable (𝓛 : LayeredLayout)
 
-def chain_of_normal (A B : 𝓛.CellAssignment) (t : Fin (𝓛.H + 2)) : 𝓛.CellAssignment :=
+def thresholdInterpolation (A B : 𝓛.CellAssignment) (t : Fin (𝓛.H + 2)) : 𝓛.CellAssignment :=
   fun g p => if p.1.1.val < t.val then B g p else A g p
 
 lemma complement_eq_iff_agree_off_block (c : Fin (𝓛.H + 1)) (s s' : 𝓛.CellAssignment) :
@@ -40,7 +40,7 @@ lemma complement_eq_iff_agree_off_block (c : Fin (𝓛.H + 1)) (s s' : 𝓛.Cell
 lemma valid_path_iff_replacement_path (A B : 𝓛.CellAssignment) (sg : Fin (𝓛.H + 2) → 𝓛.CellAssignment) :
     ((sg 0 = A ∧ sg (.last _) = B) ∧
       ∀ c : Fin (𝓛.H + 1), (𝓛.splitCellAssignment c (sg c.castSucc)).2 = (𝓛.splitCellAssignment c (sg c.succ)).2) ↔
-    sg = 𝓛.chain_of_normal A B := by
+    sg = 𝓛.thresholdInterpolation A B := by
   constructor
   · rintro ⟨⟨h0, hl⟩, hf⟩
     have hf' := fun c => (𝓛.complement_eq_iff_agree_off_block c _ _).1 (hf c)
@@ -61,15 +61,15 @@ lemma valid_path_iff_replacement_path (A B : 𝓛.CellAssignment) (sg : Fin (�
         intro ht
         have hc : p.1.1 ≠ c := by intro e; rw [e] at ht; simp at ht
         rw [hf' c g p hc]; exact ih (by simp at ht ⊢; omega)
-    simp only [chain_of_normal]
+    simp only [thresholdInterpolation]
     split_ifs with ht
     exacts [hB t ht, hA t (not_lt.1 ht)]
   · rintro rfl
     refine ⟨⟨?_, ?_⟩, fun c => (𝓛.complement_eq_iff_agree_off_block c _ _).2 fun g p hp => ?_⟩
-    · funext g p; simp [chain_of_normal]
+    · funext g p; simp [thresholdInterpolation]
     · funext g p; exact if_pos p.1.1.isLt
     · have := Fin.val_ne_of_ne hp
-      simp only [chain_of_normal, Fin.coe_castSucc, Fin.val_succ]
+      simp only [thresholdInterpolation, Fin.coe_castSucc, Fin.val_succ]
       split_ifs <;> first | rfl | omega
 
 lemma sum_replacement_paths_eq_prod (A B : 𝓛.CellAssignment) (G : Fin (𝓛.H + 1) → 𝓛.ColumnAssignment → 𝓛.ColumnAssignment → LaurentPoly) :
@@ -80,7 +80,7 @@ lemma sum_replacement_paths_eq_prod (A B : 𝓛.CellAssignment) (G : Fin (𝓛.H
   conv_lhs => enter [2, sg]; rw [prod_mul_distrib, prod_boolIndicator, ← mul_assoc, mul_right_comm,
     indicator_mul, indicator_mul, bool_indicator_congr (𝓛.valid_path_iff_replacement_path A B sg)]
   rw [sum_indicator_eq_mul_right]
-  refine prod_congr rfl fun c _ => congrArg₂ (G c) ?_ ?_ <;> funext g p <;> simp [splitCellAssignment, chain_of_normal]
+  refine prod_congr rfl fun c _ => congrArg₂ (G c) ?_ ?_ <;> funext g p <;> simp [splitCellAssignment, thresholdInterpolation]
 end LayeredLayout
 
 end

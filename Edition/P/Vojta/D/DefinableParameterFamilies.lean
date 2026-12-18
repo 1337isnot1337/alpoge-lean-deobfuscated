@@ -26,7 +26,7 @@ structure AuxiliaryInputs : Prop where
 def MutuallyComparable {ι k k' : Type} [CommRing k] [CommRing k'] (x : ι → k) (x' : ι → k') : Prop :=
   ∀ p : MvPolynomial ι ℤ, aeval x p = 0 ↔ aeval x' p = 0
 
-def IsBoundedDiophantine {V : Type} (b : ℕ) (R : (V → ℂ) → Prop) : Prop := ∃ (E : List SearchProcedure2) (v : ℕ → Option V), encode E ≤ b ∧
+def IsBoundedDiophantine {V : Type} (b : ℕ) (R : (V → ℂ) → Prop) : Prop := ∃ (E : List SignedPolynomialCode) (v : ℕ → Option V), encode E ≤ b ∧
   ∀ y, R y ↔ HasAuxiliarySolution E fun i => (v i).elim 0 y
 
 structure GaussianRayAgreement : Type 2 where
@@ -57,7 +57,7 @@ abbrev parameterExtension (J : Γ.P → Type) : GaussianRayAgreement :=
 
 abbrev withNat : GaussianRayAgreement := ⟨Γ.P × ℕ, fun p => Γ.X p.1, fun p => Γ.V p.1, fun p => Γ.rep p.1, fun p => Γ.ex p.1⟩
 
-abbrev discriminant_estimates_le_bound (W : Γ.P → Type) : GaussianRayAgreement := ⟨Γ.P, fun π => Γ.X π × (W π → ℂ), fun π => Γ.V π ⊕ W π,
+abbrev adjoinCoordinates (W : Γ.P → Type) : GaussianRayAgreement := ⟨Γ.P, fun π => Γ.X π × (W π → ℂ), fun π => Γ.V π ⊕ W π,
   fun π x y => Γ.rep π x.1 (y ∘ .inl) ∧ x.2 = y ∘ .inr, fun π x =>
     let ⟨y, h⟩ := Γ.ex π x.1; ⟨Sum.elim y x.2, h, rfl⟩⟩
 
@@ -81,7 +81,7 @@ def sigmaProj (Γ : GaussianRayAgreement) (J : Γ.P → Type) : Hom (Γ.paramete
 
 def natProj (Γ : GaussianRayAgreement) : Hom Γ.withNat Γ := ⟨fun p => p.1, .fst2 .id', fun x => x, fun _ v => v, fun _ _ _ h => h⟩
 
-def adjoinProj (Γ : GaussianRayAgreement) (W : Γ.P → Type) : Hom (Γ.discriminant_estimates_le_bound W) Γ :=
+def adjoinProj (Γ : GaussianRayAgreement) (W : Γ.P → Type) : Hom (Γ.adjoinCoordinates W) Γ :=
   ⟨fun π => π, .id', fun x => x.1, fun _ v => .inl v, fun _ _ _ h => h.1⟩
 
 def extProj (Γ : GaussianRayAgreement) (Y W r h) : Hom (Γ.ext Y W r h) Γ :=
@@ -98,7 +98,7 @@ def parameterExtension (ρ : Hom Γ' Γ) (J : Γ.P → Type) : Hom (Γ'.paramete
 
 def withNat (ρ : Hom Γ' Γ) : Hom Γ'.withNat Γ.withNat := ((natProj Γ').trans ρ).liftWithNat (n := fun p => p.2) (.snd .id')
 
-def discriminant_estimates_le_bound (ρ : Hom Γ' Γ) (W : Γ.P → Type) : Hom (Γ'.discriminant_estimates_le_bound fun π => W (ρ.par π)) (Γ.discriminant_estimates_le_bound W) :=
+def adjoinCoordinates (ρ : Hom Γ' Γ) (W : Γ.P → Type) : Hom (Γ'.adjoinCoordinates fun π => W (ρ.par π)) (Γ.adjoinCoordinates W) :=
   ⟨ρ.par, ρ.components2, fun x => (ρ.pt x.1, x.2), fun π => Sum.map (ρ.var π) id, fun π x _ h => ⟨ρ.rep π x.1 _ h.1, h.2⟩⟩
 
 end Hom
@@ -108,7 +108,7 @@ variable (Γ : GaussianRayAgreement)
 def UniformlyDefinable (R : ∀ π, Γ.X π → Prop) : Prop := ∃ c : Γ.P → ℕ, ShiftChainCondition c ∧ ∀ π, ∃ R' : (Γ.V π → ℂ) → Prop, IsBoundedDiophantine (c π) R' ∧
   ∀ x y, Γ.rep π x y → (R π x ↔ R' y)
 
-def IsDefinableValue (φ : ∀ π, Γ.X π → ℂ) : Prop := UniformlyDefinable (Γ.discriminant_estimates_le_bound fun _ => Unit) fun π x => x.2 () = φ π x.1
+def IsDefinableValue (φ : ∀ π, Γ.X π → ℂ) : Prop := UniformlyDefinable (Γ.adjoinCoordinates fun _ => Unit) fun π x => x.2 () = φ π x.1
 
 def IsDefinableFamily (W : Γ.P → Type) (φ : ∀ π, Γ.X π → W π → ℂ) : Prop := IsDefinableValue (Γ.parameterExtension W) fun p x => φ p.1 x p.2
 
@@ -132,7 +132,7 @@ theorem UniformlyDefinable.congr {R S} (h : UniformlyDefinable Γ R) (e : ∀ π
   rwa [show S = R from funext fun π => funext fun x => propext (e π x)]
 
 theorem IsDefinableValue.pull {φ} (h : IsDefinableValue Γ φ) (ρ : Hom Γ' Γ) : IsDefinableValue Γ' fun π x => φ (ρ.par π) (ρ.pt x) :=
-  UniformlyDefinable.pull h (ρ.discriminant_estimates_le_bound _)
+  UniformlyDefinable.pull h (ρ.adjoinCoordinates _)
 
 theorem IsDefinableValue.congr {φ ψ} (h : IsDefinableValue Γ φ) (e : ∀ π x, ψ π x = φ π x) : IsDefinableValue Γ ψ := by
   rwa [show ψ = φ from funext fun π => funext fun x => e π x]
@@ -148,6 +148,6 @@ theorem IsDefinableFamily.intro {W : Γ.P → Type} {φ : ∀ π, Γ.X π → W 
   h _ (.sigmaProj Γ W) fun p => p.2
 
 def IsDefinableRelation {P : Type} [HasSize P] (V : P → Type) (R : ∀ π, (V π → ℂ) → Prop) : Prop :=
-  UniformlyDefinable ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound V) fun π x => R π x.2
+  UniformlyDefinable ((GaussianRayAgreement.base_proof P).adjoinCoordinates V) fun π x => R π x.2
 
 end ArithmeticCore.Vojta

@@ -70,8 +70,8 @@ theorem basisLine_le_hyp_of_ne (g : LinearGroup p m) {l l' : ℕ} (h : l' ≠ l)
 
 theorem isCompl_basisLine_hyp (a : ℕ) : IsCompl (toFamily2 (basisVector a) : Condition p m) (hyp 1 a) := isCompl_span_hyp 1 a
 
-theorem map_erase_eq_sup_inf_hyp (B : Condition p m) (a : ℕ) : B.map (consequence_of_common_and_shared a) = (B ⊔ toFamily2 (basisVector a)) ⊓ hyp 1 a := by
-  have hp (v : LevelVector p m) : consequence_of_common_and_shared a v = v - v a • basisVector a := by simp [consequence_of_common_and_shared]
+theorem map_erase_eq_sup_inf_hyp (B : Condition p m) (a : ℕ) : B.map (eraseCoord a) = (B ⊔ toFamily2 (basisVector a)) ⊓ hyp 1 a := by
+  have hp (v : LevelVector p m) : eraseCoord a v = v - v a • basisVector a := by simp [eraseCoord]
   ext w
   simp only [Submodule.mem_map, Submodule.mem_inf, Submodule.mem_sup,
     Submodule.mem_span_singleton, mem_hyp_one_iff, hp]

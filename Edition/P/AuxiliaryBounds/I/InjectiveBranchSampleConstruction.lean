@@ -54,7 +54,7 @@ theorem corrected_branch_values_injective (Y H' : ℕ) (hk : k ≤ H') (x : Fin 
     exact Fin.ext (by omega)
 
 theorem moved_scaled_neg_step_adapted (Y N' : ℕ) {θ : ℝ≥0} (hθ : 0 < θ) (g : RenamingGroup) :
-    (((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).scale_transfer_props θ).move g.1).IsAdapted2 :=
+    (((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).rescaleTime θ).move g.1).IsFinitelyAdapted :=
   chainClosure_reachable.move (chainClosure_reachable.scale (negStep_top_adapted _) (by exact_mod_cast hθ)) g.2
 
 end BranchSampleConstruction
@@ -84,15 +84,15 @@ def branchMatrixData (A : ArithmeticModel) (Y N' H' : ℕ) (t : ℝ) (θ : ℝ�
     fin_cases a <;> fin_cases b <;> simp <;> omega
   pathIdentity := rfl
   scaledPartitionFamily j := PartitionPath.F (Setoid.ker (shiftedDigitCombination Y N' (Branching.branchSpace Y H' (ensureInjectiveSample Y H' hk x j).1)))
-  secondPath j := ((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).scale_transfer_props θ).move ((ensureInjectiveSample Y H' hk x j).2 : RenamingGroup).1
+  secondPath j := ((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).rescaleTime θ).move ((ensureInjectiveSample Y H' hk x j).2 : RenamingGroup).1
   plus j := ⟨partitionPath_isAdapted (loc_shiftedDigitCombination _ _ _), moved_scaled_neg_step_adapted Y N' hθ _⟩
   norm_le_of_boundedBy j := by
     have hR := partition_norms_le_sqrt_two_log A.toEquivariantModel hY hN
     refine ⟨sqrt_log_product_bound_weaken Y N' (hR.2.1 _), ?_⟩
-    have hs : ((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).scale_transfer_props θ).IsAdapted2 :=
+    have hs : ((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).rescaleTime θ).IsFinitelyAdapted :=
       chainClosure_reachable.scale (negStep_top_adapted _) (by exact_mod_cast hθ)
     have g2 := ((ensureInjectiveSample Y H' hk x j).2 : RenamingGroup).2
-    show norm2 (A.F (((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).scale_transfer_props θ).move ((ensureInjectiveSample Y H' hk x j).2 : RenamingGroup).1)) ≤ _
+    show norm2 (A.F (((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).rescaleTime θ).move ((ensureInjectiveSample Y H' hk x j).2 : RenamingGroup).1)) ≤ _
     rw [(EquivariantModel.degree_norm_embed _ (moved_scaled_neg_step_adapted Y N' hθ _)).2, hs.norm_move g2,
       (negStep_top_adapted _).norm_scale (by exact_mod_cast hθ), ← (EquivariantModel.degree_norm_embed A.toEquivariantModel (negStep_top_adapted _)).2]
     have h0 : 0 ≤ norm2 (A.F (PartitionPath.negStep ⊤ (sourceDigitIndices Y N'))) := dist_nonneg

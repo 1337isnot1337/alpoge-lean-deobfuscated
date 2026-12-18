@@ -24,13 +24,13 @@ structure IsIntegralSymplecticEmbedding (Ω : Matrix (Fin g) (Fin g) ℂ) (Ω' :
   form : ∀ a b, sym (T a) (T b) = sym a b
   integral : ∀ a l, T a = localShiftPoint l → ∃ l', a = localShiftPoint l'
 
-def integerPointSubgroup (g : ℕ) : AddSubgroup (V (Fin g)) := (AddMonoidHom.mk' localShiftPoint hBetaLe5.latticePoint_add).range
+def integerPointSubgroup (g : ℕ) : AddSubgroup (V (Fin g)) := (AddMonoidHom.mk' localShiftPoint PiIExponential.latticePoint_add).range
 
 def dualLattice2 (Λ : AddSubgroup (V (Fin g))) : AddSubgroup (V (Fin g)) where
   carrier := {b | IsDualLatticeVector Λ b}
   add_mem' := IsDualLatticeVector.add
   zero_mem' _ _ := ⟨0, by simp [sym]⟩
-  neg_mem' h l hl := (h l hl).elim fun n e => ⟨-n, by rw [hBetaLe5.sym_neg_left, e, Int.cast_neg]⟩
+  neg_mem' h l hl := (h l hl).elim fun n e => ⟨-n, by rw [PiIExponential.sym_neg_left, e, Int.cast_neg]⟩
 
 def ThetaZeroSubgroupProjectionBound : Prop := ∀ (g N : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (H : AddSubgroup (V (Fin g)))
   (S : Set (V (Fin g) → ℂ)), CellAssignment Ω → Even N → N ≠ 0 → (∀ F ∈ S, IsWeightedAutomorphic N Ω 1 F) → (∀ x, x ∈ H ↔ ∀ F ∈ S, F x = 0) →

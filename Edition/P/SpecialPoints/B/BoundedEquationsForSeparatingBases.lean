@@ -12,7 +12,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.ProjectiveModelReduction.IntegralSpansAndAdjointDegrees
-open PureShimura2 PureShimuraBounds2.K MvPolynomial PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hLtMulDivSucc.K Function ThetaEval ThetaEval.ProjectiveImageBounds
+open PureShimura2 PureShimuraBounds2.K MvPolynomial PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModelValuationsAndHeights.K Function ThetaEval ThetaEval.ProjectiveImageBounds
 open ThetaEval.EquivariantFiberConstruction (slash_apply_arithmetic_action slash_mul_of_mem_subgroup)
 open Closure3 (natSmulCancels)
 open HasLocalProductExpansion (AutomorphyHypothesis)
@@ -22,8 +22,8 @@ variable {D : Datum2} {M w N m b : ℕ} {Γ : Subgroup (IntGL D.n)} {u : Vec2 D.
 
 theorem distinguished_coordinate_is_form (h : ApproximableFamily D M w u Γ o) (i) : (u · o i) ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ w (u · o i) :=
   ⟨h.1.1 o i, fun γ g y hy => congrFun ((h.2.2.2.1 γ (h.2.2.1 g)).1 g y hy) i⟩
-theorem basis_of_independent_same_size {η η' : Vec2 D.n ℝ → Fin m → ℂ} (h : hBetaLe5.LinearIndependentCoords D η ∧ (∀ i, (η · i) ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ w (η · i)) ∧
-    ∀ φ, φ ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ w φ → ∃ c : Fin m → ℂ, ∀ y ∈ D.X, φ y = ∑ i, c i * η y i) (l : hBetaLe5.LinearIndependentCoords D η')
+theorem basis_of_independent_same_size {η η' : Vec2 D.n ℝ → Fin m → ℂ} (h : ThetaCoordinateBounds.LinearIndependentCoords D η ∧ (∀ i, (η · i) ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ w (η · i)) ∧
+    ∀ φ, φ ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ w φ → ∃ c : Fin m → ℂ, ∀ y ∈ D.X, φ y = ∑ i, c i * η y i) (l : ThetaCoordinateBounds.LinearIndependentCoords D η')
     (f : ∀ i, (η' · i) ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ w (η' · i)) : IntegralBasisChange D Γ w η' := by
   have k (φ) (p : φ ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ w φ) : (fun y : D.X => φ y) ∈ Submodule.span ℂ (Set.range fun i (y : D.X) => η y i) :=
     (Submodule.mem_span_range_iff_exists_fun ℂ).2 ((h.2.2 φ p).imp fun c e => funext fun y => by simp [e y y.2])
@@ -94,7 +94,7 @@ theorem separating_basis_construction (cn : ProjectiveThetaImageInvariance) (haS
       show certificateBoxes D (1 : D.level2 M)⁻¹.1 w (f · i) y = _
       rw [inv_one, OneMemClass.coe_one, certificateBoxes, arithmeticAction_one_apply, show domainActionMatrix D 1 = 1 from L.cast_integral_matrix_one, matrixPointMap_one cn hy, one_pow, div_one])
   suffices intCast_mulVec_eq : ApproximableFamily D M w u Γ (φ (1 : D.level2 M)) from ⟨m, hMProp, u, _, intCast_mulVec_eq, basis_of_independent_same_size ⟨li, a, b⟩ (by
-    rw [hBetaLe5.LinearIndependentCoords, show (fun i (y : D.X) => u y (φ (1 : D.level2 M)) i) = fun i (y : D.X) => f y i from
+    rw [ThetaCoordinateBounds.LinearIndependentCoords, show (fun i (y : D.X) => u y (φ (1 : D.level2 M)) i) = fun i (y : D.X) => f y i from
       funext fun i => funext fun y => congrFun (u0 y y.2) i]; exact li) (distinguished_coordinate_is_form intCast_mulVec_eq)⟩
   refine ⟨⟨fun q i => ((haStep D).2.2 _ w _ (hCongruenceAction _)).1 (a i).1, fun γ hγ =>
     ⟨(φ.symm.trans (MulAction.toPerm (⟨γ, hγ⟩ : D.level2 M)⁻¹)).trans φ, mv ⟨γ, hγ⟩⟩⟩, inj, le, fun γ hγ => ⟨fun p => ?_, fun p => ?_⟩,
@@ -117,7 +117,7 @@ theorem polynomial_nondegeneracy_bound (s : Sc) [CompatibleData complexEquality 
   unfold VanishingDetectsZeroParameters
   exact predicate_bound_at_level s 50
 end
-theorem exists_bounded_related_equation (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {r m j n c : ℕ} {Y : (Fin r → ℂ) → Prop} (exists_model_with_given_periods : ContainsSpecialLinear2 b) (l : n + r + j + N + m ≤ b) (t1 : c ≤ (2 * b + 1) ^ (n * n))
+theorem exists_bounded_related_equation (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {r m j n c : ℕ} {Y : (Fin r → ℂ) → Prop} (exists_model_with_given_periods : ScaleAtLeast65536 b) (l : n + r + j + N + m ≤ b) (t1 : c ≤ (2 * b + 1) ^ (n * n))
     (complex_invariant_of_bounded_image : coeffBound2 b Y) (h : ∀ a : Fin (N.factorial ^ c + 1) → polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) (N * (j + 1)) → ℂ, (∀ i, HasDistinctWeightedFibers Y j N (a i)) →
       ∃ i l, i ≠ l ∧ hCoeffIdentity Y j N (a i, a l)) {a : polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) (N * (j + 1)) → ℂ} (g : HasDistinctWeightedFibers Y j N a ∧ VanishingDetectsZeroParameters Y a) :
     ∃ a', (HasDistinctWeightedFibers Y j N a' ∧ VanishingDetectsZeroParameters Y a') ∧ productCoeff (A 20 b) (normalize_permutation_endpoints a') ∧ (hCoeffIdentity Y j N (a, a') ∨ hCoeffIdentity Y j N (a', a)) := by
@@ -126,10 +126,10 @@ theorem exists_bounded_related_equation (exists_common_evaluation_basis2 : Bound
   have := nn n 0 (by omega)
   have := nn r 2 (by omega)
   have := nn m 2 (by omega)
-  have : levelPowerOperator (hFrame7 exists_model_with_given_periods) (N * (j + 1)) 2 := have := nn j 0 (by omega); have := nn N 0 (by omega); ⟨o097893 _ _ _⟩
+  have : levelPowerOperator (hFrame7 exists_model_with_given_periods) (N * (j + 1)) 2 := have := nn j 0 (by omega); have := nn N 0 (by omega); ⟨le_affineLineGrading_of_le _ _ _⟩
   have := nn j 2 (by omega)
   have := nn N 2 (by omega)
-  have : levelPowerOperator (hFrame7 exists_model_with_given_periods) c 9 := ⟨t1.trans (o097893 _ _ _)⟩
+  have : levelPowerOperator (hFrame7 exists_model_with_given_periods) c 9 := ⟨t1.trans (le_affineLineGrading_of_le _ _ _)⟩
   have l1 : Fintype.card (polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) (N * (j + 1))) ≤ A 1 b := le_ack_six_of_scale_bound exists_model_with_given_periods _
   have hFactorialLe : N.factorial ^ c ≤ A 1 b := le_ack_six_of_scale_bound exists_model_with_given_periods _
   have hCardLe : Fintype.card (Fin r ⊕ Option (Fin m)) * (N * (j + 1)) ≤ A 1 b := le_ack_six_of_scale_bound exists_model_with_given_periods _
@@ -140,18 +140,18 @@ theorem exists_bounded_related_equation (exists_common_evaluation_basis2 : Bound
   have d3 := P.predicate_bound_mono (polynomial_nondegeneracy_bound (μ := Fin m) (d := N * (j + 1)) (hFrame7 exists_model_with_given_periods) d0) (double_ack_level_le_ack_six exists_model_with_given_periods 50)
   obtain ⟨a', p, q, e⟩ := exists_common_evaluation_basis2 _ (A 1 b) _ (fun a => HasDistinctWeightedFibers Y j N a ∧ VanishingDetectsZeroParameters Y a) (hCoeffIdentity Y j N) (exists_model_with_given_periods.trans (P.le_ack_iterate2 1 b)) l1 hFactorialLe
     (fun _ _ _ _ e => .imp (d1 _ _ _ _ e) (d3 _ _ _ _ e)) d2 (fun a p => h a fun i => (p i).1) a g
-  exact ⟨a', p, polynomial_bound_of_coeff_bounds (fun i => AlgebraicHeight.alg_bound_mono (q (i, ())) ((hBetaLe5.ack_iterate_comp 9 1 b).trans_le (hBetaLe5.ack_iterate_mono_index2 (by omega) b))) (hCardLe.trans (hBetaLe5.ack_iterate_mono_index2 (by omega) b)), e⟩
+  exact ⟨a', p, polynomial_bound_of_coeff_bounds (fun i => AlgebraicHeight.alg_bound_mono (q (i, ())) ((ThetaCoordinateBounds.ack_iterate_comp 9 1 b).trans_le (ThetaCoordinateBounds.ack_iterate_mono_index2 (by omega) b))) (hCardLe.trans (ThetaCoordinateBounds.ack_iterate_mono_index2 (by omega) b)), e⟩
 variable {r j d : ℕ} {θ : Vec2 D.n ℝ → Fin r → ℂ} {c : polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) d → ℂ} (p : ∀ y ∈ D.X, HasWeightedFiberFactorization (normalize_permutation_endpoints c) j (θ y) (u y))
 include p
-theorem independent_of_nondegenerate_equation (n : VanishingDetectsZeroParameters (· ∈ natSmulCancels D.X θ) c) : hBetaLe5.LinearIndependentCoords D (u · o) := Fintype.linearIndependent_iff.2 fun g e => n (fun a => a.elim 0 g) rfl (by
+theorem independent_of_nondegenerate_equation (n : VanishingDetectsZeroParameters (· ∈ natSmulCancels D.X θ) c) : ThetaCoordinateBounds.LinearIndependentCoords D (u · o) := Fintype.linearIndependent_iff.2 fun g e => n (fun a => a.elim 0 g) rfl (by
   rintro _ ⟨y, hy, s, s0, rfl⟩
   refine (p y hy s s0 0 g).trans (Finset.prod_eq_zero (Finset.mem_univ o) ?_)
   rw [Pi.smul_apply, dotProduct_smul, show g ⬝ᵥ u y o = 0 by simpa [dotProduct] using congrFun e ⟨y, hy⟩, smul_zero, sub_zero])
-theorem nondegenerate_equation_of_independent (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (intCast_mulVec_eq : ApproximableFamily D M w u Γ o) (l : hBetaLe5.LinearIndependentCoords D (u · o)) : VanishingDetectsZeroParameters (· ∈ natSmulCancels D.X θ) c := fun T z h => by
+theorem nondegenerate_equation_of_independent (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (intCast_mulVec_eq : ApproximableFamily D M w u Γ o) (l : ThetaCoordinateBounds.LinearIndependentCoords D (u · o)) : VanishingDetectsZeroParameters (· ∈ natSmulCancels D.X θ) c := fun T z h => by
   obtain ⟨β, hβ⟩ := (monoElt D).1
-  obtain ⟨cd, ch⟩ := hLtMulDivSucc.K.ex monoElt hβ
+  obtain ⟨cd, ch⟩ := ModelValuationsAndHeights.K.ex monoElt hβ
   obtain ⟨y₀, m₀, modelPoint⟩ := ch.modelPoint (fun q : Fin N => ∑ a, T (some a) • (u · q a)) fun q =>
-    (first_height_le_second_height D).sum_mem fun a _ => (first_height_le_second_height D).smul_mem (intCast_mulVec_eq.1.1 q a).1 _
+    (holomorphicAtIdentitySubalgebra D).sum_mem fun a _ => (holomorphicAtIdentitySubalgebra D).smul_mem (intCast_mulVec_eq.1.1 q a).1 _
   obtain ⟨q, -, e⟩ := Finset.prod_eq_zero_iff.1 ((factorization_of_scaled_factorization (p y₀ m₀) 0 fun a => T (some a)).symm.trans (Eq.trans
     (congrArg (fun z => eval (Sum.elim (θ y₀) z) (normalize_permutation_endpoints c)) (funext fun a => a.casesOn z.symm fun _ => rfl)) (h _ (theta_mem_projective_cone m₀))))
   obtain ⟨γ, g, v⟩ := intCast_mulVec_eq.2.2.2.2 q
@@ -164,7 +164,7 @@ theorem nondegenerate_equation_of_independent (monoElt : hLtMulDivSucc.ModelChar
   rw [this, mul_zero]
 omit p
 attribute [local irreducible] normalize_permutation_endpoints A
-theorem bounded_family_equation_replacement (cn : ProjectiveThetaImageInvariance) (compatible_family_of_fiber_data : EquivariantFiberLiftExists) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (sym : AuxiliaryPolynomialExistence4) (shiftDerivation : existsWeightZeroQuotient) (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) : boundedFamilyEquationReplacement := by
+theorem bounded_family_equation_replacement (cn : ProjectiveThetaImageInvariance) (compatible_family_of_fiber_data : EquivariantFiberLiftExists) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (sym : AuxiliaryPolynomialExistence4) (shiftDerivation : existsWeightZeroQuotient) (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) : boundedFamilyEquationReplacement := by
   intro D M k r θ _ _ _ B W j N m u Γ o b exists_model_with_given_periods l ge complex_invariant_of_bounded_image intCast_mulVec_eq hLast
   have pm : ∀ {ν : Type} [Fintype ν] {Φ : MvPolynomial (Fin r ⊕ Option ν) ℂ} {x} {u : Fin N → ν → ℂ}, pairConsistencyIndicator Φ x u → Injective u →
     ∀ u', pairConsistencyIndicator Φ x u' ↔ ∃ e : Equiv.Perm (Fin N), u' = u ∘ e := fun h i => ((shiftDerivation _ _ _ _ _ _ h).2.1 i).2

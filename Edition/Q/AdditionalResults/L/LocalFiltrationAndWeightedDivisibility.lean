@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a rational function filtration at a field element and derives coefficient
-divisibility from weighted evaluations over an infinite field.
+Builds the local pole-order filtration on RatFunc k at X - C a and shows over infinite
+k that τ ≠ 0 and τ^M ∣ G(τ^u ξ) for all ξ imply τ^(M - weight u I) ∣ G.coeff I.
 -/
 
 module

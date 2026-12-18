@@ -18,8 +18,8 @@ open GrowthBounds (IsCutOutByHomogeneousEquations HasExceptionalPointCountBound)
 
 section
 variable (D : Datum2) (M : ℕ) {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ)
-def specialClosure (y : Vec2 D.n ℝ) : Set (Vec2 D.n ℝ) := relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs (D.partner y) y)
-def hasComplexity (S : Set (Vec2 D.n ℝ)) (N : ℕ) : Prop := ∃ U y, D.IsAdmissibleExtension U y ∧ D.PrimePowerOrbitLocalSpec U N ∧ S = relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)
+def specialClosure (y : Vec2 D.n ℝ) : Set (Vec2 D.n ℝ) := orbitSet (D.level2 M) (D.subspaceSlice (D.partner y) y)
+def hasComplexity (S : Set (Vec2 D.n ℝ)) (N : ℕ) : Prop := ∃ U y, D.IsAdmissibleExtension U y ∧ D.PrimePowerOrbitLocalSpec U N ∧ S = orbitSet (D.level2 M) (D.subspaceSlice U y)
 abbrev isSpecialSet := IsSpecialSet D.L D.y₀ (D.level2 M)
 def fundamentalDomainReach (PP : Finset (IntGL D.n)) (c : ℝ) : Prop := ∀ y ∈ D.X, ∃ γ ∈ D.level2 M, ∃ P ∈ PP, D.IntegralChangeOfBasis P c (act2 γ y)
 def projectionEntryBound (P : IntGL D.n) (c C : ℝ) : Prop := ∀ U y N, D.IntegralChangeOfBasis P c y → D.TorsionMatrixCompatibility U y → D.PrimePowerOrbitLocalSpec U N →
@@ -44,7 +44,7 @@ def AuxiliaryBounds {r : ℕ} (θ' : Fin r → Frame2 D.L D.y₀ → ℂ) (ζ : 
   (CutOutOverField2 D.L D.y₀ θ' K δ V → IsCutOutByHomogeneousEquations D.X θ K (a * δ) V) ∧ (IsCutOutByHomogeneousEquations D.X θ K δ V → CutOutOverField2 D.L D.y₀ θ' K (a * δ : ℕ) V)
 end
 
-def SpecialClosureSpec : Prop := ForAllThetaBases fun D M _ _ θ => (∀ S, isSpecialSet D M S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)) ∧
+def SpecialClosureSpec : Prop := ForAllThetaBases fun D M _ _ θ => (∀ S, isSpecialSet D M S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = orbitSet (D.level2 M) (D.subspaceSlice U y)) ∧
   ∀ p ∈ D.X, IsLeast {S | isSpecialSet D M S ∧ p ∈ S} (specialClosure D M p) ∧ Siegel2.F.dim D.X (coordForm θ) (specialClosure D M p) = D.sd p ∧
     ∀ N, hasComplexity D M (specialClosure D M p) N ↔ ∃ U, D.IsAdmissibleExtension U p ∧ D.hFinMod U p = D.sd p ∧ D.PrimePowerOrbitLocalSpec U N
 def CurveInducesAtypicalStatement : Prop := ForAllThetaBases fun D M _ _ θ => ∀ V U N v (y : ℂ → Vec2 D.n ℝ) (w : ℂ → SquareMatrix D.n ℂ),
@@ -58,7 +58,7 @@ def sourceTorsionLevel : Prop := ∀ S, torsionLevelFromThreeBounds S → ∀ (D
 def CountingYieldsCurveStatement : Prop := ForAllThetaBases fun D _ _ _ θ => ∀ P c, 0 < c → ∃ C, countingYieldsCurve D θ (D.IntegralChangeOfBasis P c) C
 def GaussianFiltrationComplexityBound : Prop := ForAllThetaBases fun D M _ _ θ => ∀ b C δ n, GaussianFiltrationData D M θ b C → 0 < n →
   HasExceptionalPointCountBound D.X θ (specialClosure D M) (hasComplexity D M) δ n (b * C δ (2 * n) * b)
-def frameExistence2 : Prop := ForAllThetaBases fun D M κ _ θ => ∀ ζ b C, IsAlgebraic ℚ ζ → Siegel2.F.Spec D.X θ (isSpecialSet D M) (specialClosure D M) (hasComplexity D M) ζ →
+def OptimalFinitenessFromThetaBounds : Prop := ForAllThetaBases fun D M κ _ θ => ∀ ζ b C, IsAlgebraic ℚ ζ → Siegel2.F.Spec D.X θ (isSpecialSet D M) (specialClosure D M) (hasComplexity D M) ζ →
   GaussianFiltrationData D M θ b C → polyTorsionLevelBound D M θ b → 16 ≤ b → Fintype.card κ ≤ b →
     optimalFinitenessBound D M θ ζ (fun δ e => (slotDegree 3 b * (C (δ + 1) (16 * b * e) + 1)) ^ 8) (8 * b)
 def PeriodCoordinatesSatisfyDomain : Prop := ForAllThetaBases fun D M _ _ θ => Siegel2.F.idealDefinedOver θ Siegel2.F.AlgNumbers D.X → ∀ ζ, IsAlgebraic ℚ ζ →

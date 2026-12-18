@@ -262,7 +262,7 @@ and specialized here with explicit arguments, while
 `exists_stable_state_of_small_growth` is an imported proved theorem applied at
 [line 155](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L155-L156);
 the five unconditional input lemmas are assembled in
-[`effective_height_results`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
+[`three_set_and_many_term_bounds`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
 
 ### 1. From two failed bounds to a stuck state and `LocalConcentration`
 
@@ -270,7 +270,7 @@ The theorem is `three_set_estimate_of_inputs`
 ([statement and inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)):
 it proves `EntropyToObstructionReduction`, i.e. the implication from the
 five inputs
-[`ExplicitCopyEntropyBound`, `HasBoundedFibers`,
+[`ExplicitCopyEntropyBound`, `ExplicitCopySeparationOrVanishing`,
 `QuotientEntropyGivenProductBound`, `ValuationScaleOfCopySeparation`,
 `ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L67)
 to `ObstructionOfSmallSumProduct`. That target says: if
@@ -302,7 +302,7 @@ $1\le(\eta/70)t$ (as $(\eta/70)t=t/s$), $1\le2^{-50s}t$
 ([checks](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L79-L102)).
 These feed the closeness input at $t$. The copy entropy input at $(s,\eta/70)$ gives
 `CopyEntropyBound` $(\eta/70)\ (2^{-50s})$, while
-[`HasBoundedFibers`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
+[`ExplicitCopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
 at $(s,\eta/70)$ gives `CopySeparationOrVanishing` $(\eta/70)\ (1/t)\ t$.
 
 **Logarithmic bounds from $N$.** Each factor of
@@ -359,7 +359,7 @@ $(1/u,u)$ using $t\le u$ and $2^{2^{200t^3}}\le u$
 This module proves the implication. The inputs are specialised there.
 
 All five inputs have explicit suppliers assembled in
-[`effective_height_results`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
+[`three_set_and_many_term_bounds`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
 Most of their proofs are threshold calculations on top of entropy
 estimates cited by statement.
 

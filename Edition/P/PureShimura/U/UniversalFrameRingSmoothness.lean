@@ -483,7 +483,7 @@ def rationalDefect (δ : SquareMatrix N ℚ) (Q : MvPolynomial (Fin N) ℤ) : Mv
 
 theorem exists_rational_defect_complex_points {l : ℕ} (H : Transfer4.WeightedLieData s.N l) (𝒬 : Finset (MvPolynomial (Fin s.N) ℤ)) (hL : s.L = H.L)
     (hinv : DefinesGroup H 𝒬) (S : Finset (SquareMatrix s.N ℚ))
-    (hS : ∀ g, PureShimura2.Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ ⊤, g = k * normProduct.criterion_of_coordinate_denominators δ)
+    (hS : ∀ g, PureShimura2.Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ ⊤, g = k * normProduct.ratMatrixToComplex δ)
     (ε : A →+* ℂ) (g : SquareMatrix s.N ℂ) (hg : IsCompatibleGauge P ε g) (hε : ∃ g', EquivariantBasisChanges P 𝒬 ε g') :
     ∃ δ ∈ S, ∀ Q ∈ 𝒬, invariantDefect P ε g Q = MvPolynomial.map (Rat.castHom ℂ) (rationalDefect δ Q) := by
   obtain ⟨g', hg'⟩ := hε

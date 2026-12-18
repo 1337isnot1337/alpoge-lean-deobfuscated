@@ -1,7 +1,7 @@
 /- Reading edition
-Defines when X·F′ ≡ F·L modulo Xᴺ, proves closure under products, powers, maps and
-substitution, uniqueness from constant terms, and basic facts on truncated series and
-p-power sums.
+Defines IsLogDerivMod N F L (X F' ≡ F L mod X^N), proving closure under products,
+powers, maps, and c X^q (q ≠ 0). For characteristic-zero domains and L(0) = 0, F(0)
+determines F mod X^N, with recurrence-built truncations and p-power sums for p ≠ 0.
 -/
 
 module
@@ -31,7 +31,7 @@ theorem IsLogDerivMod.mul (h : IsLogDerivMod N F L) (h' : IsLogDerivMod N G L') 
   rw [IsLogDerivMod, e]
   exact dvd_add (Dvd.dvd.mul_left h G) (Dvd.dvd.mul_left h' F)
 
-theorem IsLogDerivMod.abelianProd {ι : Type*} (s : Finset ι) {F L : ι → T[X]} (h : ∀ i ∈ s, IsLogDerivMod N (F i) (L i)) :
+theorem IsLogDerivMod.finset_prod {ι : Type*} (s : Finset ι) {F L : ι → T[X]} (h : ∀ i ∈ s, IsLogDerivMod N (F i) (L i)) :
     IsLogDerivMod N (∏ i ∈ s, F i) (∑ i ∈ s, L i) := by
   classical
   induction s using Finset.induction_on with
@@ -41,7 +41,7 @@ theorem IsLogDerivMod.abelianProd {ι : Type*} (s : Finset ι) {F L : ι → T[X
     exact (h a (Finset.mem_insert_self a s)).mul (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
 theorem IsLogDerivMod.pow (h : IsLogDerivMod N F L) (m : ℕ) : IsLogDerivMod N (F ^ m) (m * L) := by
-  simpa using IsLogDerivMod.abelianProd (Finset.range m) (F := fun _ => F) (L := fun _ => L) fun _ _ => h
+  simpa using IsLogDerivMod.finset_prod (Finset.range m) (F := fun _ => F) (L := fun _ => L) fun _ _ => h
 
 theorem IsLogDerivMod.map (h : IsLogDerivMod N F L) (f : T →+* T') : IsLogDerivMod N (F.map f) (L.map f) := by
   simpa [IsLogDerivMod, derivative_map] using Polynomial.map_dvd f h
@@ -101,19 +101,19 @@ theorem IsLogDerivMod.X_pow_dvd_sub [NoZeroDivisors T] [CharZero T] (h : IsLogDe
     · exact X_pow_dvd_iff.1 ih d hd
     · exact h4
 
-def cut2 (a : ℕ → T) (N : ℕ) : T[X] := ∑ i ∈ Finset.range N, C (a i) * X ^ i
+def truncSeries (a : ℕ → T) (N : ℕ) : T[X] := ∑ i ∈ Finset.range N, C (a i) * X ^ i
 
-theorem coeff_truncSeries (a : ℕ → T) {m : ℕ} (hm : m < N) : (cut2 a N).coeff m = a m := by
-  simp [cut2, coeff_X_pow, hm]
+theorem coeff_truncSeries (a : ℕ → T) {m : ℕ} (hm : m < N) : (truncSeries a N).coeff m = a m := by
+  simp [truncSeries, coeff_X_pow, hm]
 
-theorem map_truncSeries (a : ℕ → T) (f : T →+* T') : (cut2 a N).map f = cut2 (fun i => f (a i)) N := by
-  simp [cut2, Polynomial.map_sum]
+theorem map_truncSeries (a : ℕ → T) (f : T →+* T') : (truncSeries a N).map f = truncSeries (fun i => f (a i)) N := by
+  simp [truncSeries, Polynomial.map_sum]
 
-theorem truncSeries_succ (a : ℕ → T) : cut2 a (N + 1) = cut2 a N + C (a N) * X ^ N := Finset.sum_range_succ _ _
+theorem truncSeries_succ (a : ℕ → T) : truncSeries a (N + 1) = truncSeries a N + C (a N) * X ^ N := Finset.sum_range_succ _ _
 
 theorem isLogDerivMod_of_recurrence {a : ℕ → T}
     (h : ∀ m < N, m * a m = ∑ indices2 ∈ Finset.HasAntidiagonal.antidiagonal m, a indices2.1 * L.coeff indices2.2) :
-    IsLogDerivMod N (cut2 a N) L := by
+    IsLogDerivMod N (truncSeries a N) L := by
   refine X_pow_dvd_iff.2 fun m hm => ?_
   rw [coeff_sub, coeff_X_mul_derivative, coeff_truncSeries a hm, h m hm, coeff_mul, sub_eq_zero]
   refine Finset.sum_congr rfl fun indices2 hij => ?_

@@ -1,7 +1,14 @@
 /- Reading edition
-Combines finite place estimates, local derivative cancellation, uniformizer
-representations, and operator bounds to derive the auxiliary function statement under its
-stated hypotheses.
+Proves uniqueness of the ramification index in
+`DifferentialFunctionFieldChart.over_ramification_index_unique`, then proves
+`auxiliary_function_of_local_bounds : adaptedGeneratorReduction`: choose power-vector
+coefficients avoiding the exceptional subspaces at the finitely many ramified places,
+form `w` by `weightedDerivativeOfQuotient`, choose a bounded shift `c` outside
+`badLocus`, and assemble the shifted bivariate polynomial with its
+`HasBivariateSizeBound`, integrality and primitivity of `w + (c : Ω) * y`, and exact
+derivative valuation `exp (e - 1 : ℤ)` at each ramified place.
+Warning: `hBadCard` is the defining equation for `badLocus`, not a cardinality
+bound; the bound is `hBadCard2`.
 -/
 
 import P.ExplicitBounds.P.PowerVectorsAvoidProperSubspaces
@@ -83,11 +90,11 @@ theorem auxiliary_function_of_local_bounds : adaptedGeneratorReduction := by
     simp only [hw, BoundedMonicModel.weightedDerivativeOfQuotient, value_power_coeff_polynomial, Algebra.smul_def, map_pow, map_natCast]
   obtain ⟨A', hApproxFamily, hUpdateNorm⟩ := hN K δ Λ _ M i Ω chart y (powerCoeffPolynomial K δ j) hg (power_coeff_polynomial_sized δ j)
   dsimp only at hUpdateNorm
-  have hNormLe := hwEq.trans hUpdateNorm
+  have hNormEq := hwEq.trans hUpdateNorm
   have hIntegral : IsIntegral (Algebra.adjoin AlgNumbers {chart.t}) w := by
     rw [hwEq]
     exact M.iterated_quotient_is_integral i chart y hPAux hPK hN hg (power_coeff_polynomial_sized δ j)
-  have hGenerates := M.generator_is_integral i chart y hg
+  have hyIntegral := M.generator_is_integral i chart y hg
   have := chart.finite
   obtain ⟨hFiniteSupport, hSupportSpec⟩ := finite_bad_primitive_shifts (k := AlgNumbers) chart.t y w hg.2.1
   have hFinrankSqLe : finrank AlgNumbers⟮chart.t⟯ Ω ^ 2 ≤ δ ^ 2 := Nat.pow_le_pow_left hDeltaBound 2
@@ -131,7 +138,7 @@ theorem auxiliary_function_of_local_bounds : adaptedGeneratorReduction := by
   have hΛ : 0 ≤ Λ := by
     obtain ⟨-, hSized⟩ := M.sized.1
     exact (Real.log_nonneg (le_max_left _ _)).trans ((hSized 0).2 0)
-  have hNonvanish := sized_add_scaled_X_delta_pow c hδ hApproxFamily M.sized.2.2.1
+  have hShiftedSizeBound := sized_add_scaled_X_delta_pow c hδ hApproxFamily M.sized.2.2.1
   have hD : evalBivariate ((algebraMap AlgNumbers Ω).comp i) chart.t y (C M.Δ) ≠ 0 := by
     have hinj : Function.Injective (i.comp (algebraMap (𝓞 K) K)) :=
       i.injective.comp (IsFractionRing.injective (𝓞 K) K)
@@ -152,13 +159,13 @@ theorem auxiliary_function_of_local_bounds : adaptedGeneratorReduction := by
         map_natCast,
       eval₂_natCast]
   refine ⟨A' + C (C (c : 𝓞 K)) * X * C M.Δ ^ (2 * δ ^ 5 + 1), ?_, ?_⟩
-  · unfold HasBivariateSizeBound at hNonvanish ⊢
-    exact ⟨hNonvanish.1, fun k => ⟨(hNonvanish.2 k).1, fun l =>
-      ((hNonvanish.2 k).2 l).trans (auxiliary_cost_le_twelfth_power hδ hΛ hj' hc)⟩⟩
+  · unfold HasBivariateSizeBound at hShiftedSizeBound ⊢
+    exact ⟨hShiftedSizeBound.1, fun k => ⟨(hShiftedSizeBound.2 k).1, fun l =>
+      ((hShiftedSizeBound.2 k).2 l).trans (auxiliary_cost_le_twelfth_power hδ hΛ hj' hc)⟩⟩
   dsimp only
-  rw [hValueEq, add_div, mul_div_assoc, div_self (pow_ne_zero _ hD), mul_one, ← hNormLe]
+  rw [hValueEq, add_div, mul_div_assoc, div_self (pow_ne_zero _ hD), mul_one, ← hNormEq]
   have hsint : IsIntegral (Algebra.adjoin AlgNumbers {chart.t}) (w + (c : Ω) * y) :=
-    hIntegral.add ((isIntegral_natCast c).mul hGenerates)
+    hIntegral.add ((isIntegral_natCast c).mul hyIntegral)
   refine ⟨hsint, hPrimitive, ?_⟩
   intro v b e hWitness he
   have hvMem : v ∈ chart.finiteRamifiedPlaces := ⟨b, e, hWitness, he⟩

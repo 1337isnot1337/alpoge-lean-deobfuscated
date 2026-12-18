@@ -72,7 +72,7 @@ theorem two_stage_transfer_of_next_level (x C₁ : ℕ) : ∃ C, ∀ (V : Val) (
   choose paddedTensor hpc hAtomCount2 hc using fun κ : Fin (x + 2) => hT κ (Nat.le_of_lt_succ κ.2) J CodeBit N k τ hBound hNLeK
     hScaledK hParameterAux ((Nat.mul_le_mul_right (τ + 1) (by omega : C₁ ≤ C)).trans hw)
   have hPaddedTensorBound : HasTranslatedWeightBound paddedTensor (N * w / (2 * (x + 2)) : ℝ) := fun κ c v α =>
-    ((hc κ c v).2.2.2 α).mono (by push_cast [auxiliary_structure_of_components]; linarith)
+    ((hc κ c v).2.2.2 α).mono (by push_cast [transferWeightOffset]; linarith)
   obtain ⟨codeBitEmbedding⟩ : Nonempty (CodeBit ↪ Fin (τ + C₁)) :=
     Function.Embedding.nonempty_of_card_le (by simp; omega)
   obtain ⟨em⟩ : Nonempty (CombinedMaskIndex x ↪ Fin w) := Function.Embedding.nonempty_of_card_le (by simp; omega)

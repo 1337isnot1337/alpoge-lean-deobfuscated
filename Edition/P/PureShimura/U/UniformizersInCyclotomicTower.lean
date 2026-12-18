@@ -17,7 +17,7 @@ open Filter
 variable [CharZero C] [IsAlgClosed C] [Algebra.IsAlgebraic K C] (B : Base K C p)
 include B
 omit [Algebra.IsAlgebraic K C] in
-theorem Base.controlled_approx_of_same_point {r : ℝ} (hr : r < 1) : ∃ ϖ ∈ pPowerRootField K C p, r < ‖ϖ‖ ∧ ‖ϖ‖ < 1 := by
+theorem Base.exists_mem_pPowerRootField_lt_norm_lt_one {r : ℝ} (hr : r < 1) : ∃ ϖ ∈ pPowerRootField K C p, r < ‖ϖ‖ ∧ ‖ϖ‖ < 1 := by
   obtain ⟨m, hm⟩ := B.eventually_norm_primitive_sub_one_gt hr
   haveI := NeZero.mk (pow_pos B.prime.pos (m + 1)).ne'
   obtain ⟨ζ, h⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot C (p ^ (m + 1))

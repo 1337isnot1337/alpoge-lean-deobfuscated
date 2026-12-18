@@ -1,6 +1,9 @@
 /- Reading edition
-Expresses embedded logarithmic derivatives and their pairings through matrix products and
-uses determinant nonvanishing and coefficient uniqueness in the forward step.
+Expresses embedded logarithmic derivatives and their pairings through matrix products.
+It uses determinant nonvanishing and coefficient uniqueness in the volume excess rank
+reduction.
+Warning: exists_rep_of_scaled_integer_steps states a representing set containing a
+given finite set. No scaled integer steps occur in the statement.
 -/
 
 module
@@ -130,7 +133,7 @@ theorem volume_excess_rank_reduction : RankReductionStep := by
         one_mulVec]⟩
   obtain ⟨𝒯, hTSpec⟩ : ∃ 𝒯 : Finset ((Fin r → X'.K) × (Fin r → X'.K)),
       ∀ p, p ∈ 𝒯 ↔ ∃ F ∈ good, ((fun k => j (F k : X.K)), coeffFn F) = p := ⟨good.image _, fun p => Finset.mem_image⟩
-  obtain ⟨Φ', hPhiProp, hsub⟩ := exists_rep_of_scaled_integer_steps X' (Φ.image j ∪ 𝒯.biUnion fun p =>
+  obtain ⟨Φ', hPhiRepresents, hsub⟩ := exists_rep_of_scaled_integer_steps X' (Φ.image j ∪ 𝒯.biUnion fun p =>
     Finset.univ.biUnion fun kl : Fin r × Fin r => {p.2 kl.1 / p.2 kl.2, 1 + p.2 kl.1 / p.2 kl.2})
   have hImageMem : ∀ f ∈ Φ, j f ∈ Φ' := fun f hf =>
     hsub _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hf)) ((map_ne_zero j).2 (hΦ.1 f hf))
@@ -186,11 +189,11 @@ theorem volume_excess_rank_reduction : RankReductionStep := by
     · show placeNorm w (𝒮.𝔸.val i (c₀ i₀ * X'.ι (coeffFn F k))) ≤ _
       calc _ = placeNorm w (c k) := by rw [hcd]
         _ ≤ _ := (hfc k).2.2
-  have hAux := auxComponents 𝒮 X' Φ' r labelIndex cn _ (fun k => j (f₀ k)) g b (fun a => b (e.symm a)) (c₀ i₀) μ 𝒯 hPhiProp
+  have hAux := auxComponents 𝒮 X' Φ' r labelIndex cn _ (fun k => j (f₀ k)) g b (fun a => b (e.symm a)) (c₀ i₀) μ 𝒯 hPhiRepresents
     ⟨fun a => hVanish _ (hbMem a), hb⟩ hBasisB hi₀ (by rw [hSpan, hSpanEq]) (by rw [hSpan]; exact hinv hv) hKer hCorrelation hMemRadical
     hDetLe hEvalAgree hCover
-  have hTag := tagCoordMap 𝒮 X X' j Φ Φ' r _ v (fun a => b (e.symm a)) hΦ hPhiProp hImageMem hv.1 hBasisB (by rw [hSpanEq]; exact hW)
-  refine ⟨X', Φ', labelIndex, fun a => b (.inl (.inl a)), by simpa using hRelation, hPhiProp, ⟨⟨fun a => hVanish _ (hbMem _),
+  have hTowerExcessBound := tagCoordMap 𝒮 X X' j Φ Φ' r _ v (fun a => b (e.symm a)) hΦ hPhiRepresents hImageMem hv.1 hBasisB (by rw [hSpanEq]; exact hW)
+  refine ⟨X', Φ', labelIndex, fun a => b (.inl (.inl a)), by simpa using hRelation, hPhiRepresents, ⟨⟨fun a => hVanish _ (hbMem _),
     hb.comp _ (Sum.inl_injective.comp Sum.inl_injective)⟩, fun a a' => hHtShift _ (Submodule.subset_span ⟨a, rfl⟩) _
       (Submodule.subset_span ⟨a', rfl⟩)⟩, ?_⟩
   have hn : ((cn : ℝ) + 2) ≤ 2 * r := by exact_mod_cast (by simpa using hWeightExt : cn + 2 ≤ 2 * r)
@@ -200,7 +203,7 @@ theorem volume_excess_rank_reduction : RankReductionStep := by
       nlinarith [Nat.cast_nonneg (α := ℝ) cn]
     · have := min_le_right μ (r * μ)
       nlinarith
-  unfold ScaledEmbedding.symmetricTowerExcess at hTag ⊢
+  unfold ScaledEmbedding.symmetricTowerExcess at hTowerExcessBound ⊢
   linarith
 
 end ArithmeticCore.V.AbcCriteria.stages2

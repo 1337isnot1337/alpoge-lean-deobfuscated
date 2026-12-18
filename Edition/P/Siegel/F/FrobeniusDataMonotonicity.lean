@@ -8,17 +8,17 @@ import P.Siegel.D.DyadicThetaDependenceHypotheses
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem frobeniusData_and2 {P Q : ℕ → Prop} (p : FrobeniusData P) (q : FrobeniusData Q) : FrobeniusData fun M => P M ∧ Q M := by
+theorem frobeniusData_and2 {P Q : ℕ → Prop} (p : EventuallyOnPositiveMultiples P) (q : EventuallyOnPositiveMultiples Q) : EventuallyOnPositiveMultiples fun M => P M ∧ Q M := by
   obtain ⟨a, ha, p⟩ := p
   obtain ⟨b, hb, q⟩ := q
   exact ⟨a * b, by positivity, fun M h d =>
     ⟨p M h ((dvd_mul_right a b).trans d), q M h ((dvd_mul_left b a).trans d)⟩⟩
 
-theorem frobeniusData_mono {P Q : ℕ → Prop} (p : FrobeniusData P) (h : ∀ M, 0 < M → P M → Q M) : FrobeniusData Q :=
+theorem frobeniusData_mono {P Q : ℕ → Prop} (p : EventuallyOnPositiveMultiples P) (h : ∀ M, 0 < M → P M → Q M) : EventuallyOnPositiveMultiples Q :=
   p.imp fun _ p => ⟨p.1, fun M a b => h M a (p.2 M a b)⟩
 
 theorem add_le_pow_of_le_pows {p x y : ℝ} (hp : 2 ≤ p) {a b : ℕ} (hx : x ≤ p ^ a) (hy : y ≤ p ^ b) :
@@ -127,10 +127,10 @@ theorem kernelLevel_proof : kernelLevelFromProductAndThetaBounds := by
   have m0 : 0 < m := by omega
   have hI : I ∈ k := ex_pow_eq_ex_mul m0 ▸ pow_mem hk.2.2.1 _
   have D := d3 _ _ _ _ g k η ((d0 _ _ _ _ s s0).1 T) ((d0 _ _ (-hcLe2 τ) _ s s0).2.1 g (d2 g τ hk.1)) hI hInitialCondition (fun c => by
-    have : (s • realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * bound_of_combined_polynomial_families (4 * m) τ fun i => ⟨c i * (2 * m), by
+    have : (s • realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * thetaConstantAtLevel (4 * m) τ fun i => ⟨c i * (2 * m), by
         have := (c i).2
         nlinarith⟩ := by
-      rw [bound_of_combined_polynomial_families, ← val, Pi.smul_apply, smul_eq_mul]
+      rw [thetaConstantAtLevel, ← val, Pi.smul_apply, smul_eq_mul]
       congr 2
       ext i
       have : (m : ℝ) ≠ 0 := by exact_mod_cast m0.ne'
@@ -255,4 +255,4 @@ theorem uniform_descent_from_aux_bounds : uniformDescentFromAuxiliaryBounds := b
   obtain ⟨N, cN, hN⟩ := both_finiteness_of_orthogonality 𝔫 τ τ₁ X N₁ hTransformedPos.1 le w de h
   exact ⟨N, back N cN, hN.trans (Nat.pow_le_pow_right (by omega) (by omega))⟩
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

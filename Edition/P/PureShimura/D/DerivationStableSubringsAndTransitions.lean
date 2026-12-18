@@ -103,7 +103,7 @@ theorem inv_transition_factor_mem : (W.h (W.i j) j' α)⁻¹ ∈ Qq W O d α j j
   obtain ⟨e, k⟩ := A.generator_action_eq h (W.i j) j'
   rw [k, mul_inv, ← inv_pow, inv_div, ← map_inv₀]
   exact mul_mem (pow_mem (zeta_ratio_mem A h o _) e) (le_intClosure (le_sup_left (a := W.pS α _) ⟨_, (A.S_le_iff.1 le_rfl).2.2, rfl⟩)))⟩
-theorem exists_localization_bound : ∃ m, Qq W O d α j j' ≤ mulVec_w_eq_zero (W.S j ⊔ W.B O (3 * d ^ 2) (W.i j)) (W.h (W.i j) j' α) m := by
+theorem exists_localization_bound : ∃ m, Qq W O d α j j' ≤ awaySubring (W.S j ⊔ W.B O (3 * d ^ 2) (W.i j)) (W.h (W.i j) j' α) m := by
   have w : ∀ l, W.ζ α l / W.ζ 1 (W.i j) ∈ W.normalization4 (W.S j ⊔ constantLift W.F O) := fun l => intClosure_mono A.chartSubring_le_sup (o.2 α h _ l)
   have m : W.h (W.i j) j' α ∈ _ := eval_mem_of_coeffs_mem integer_mem_integralClosure w _
   have s1 := (le_sup_left.trans le_intClosure).trans (le_awaySubring m)

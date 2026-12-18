@@ -8,7 +8,7 @@ import P.AdditionalResults.G.GenericPointsAndFormMonomials
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2.GenericEvaluationAux
+namespace SupportingContext.HeightAndValuationLemmas.GenericEvaluationAux
 open MvPolynomial Module BoundContext SupplementaryConditions
 noncomputable section
 
@@ -124,4 +124,4 @@ theorem card_monomials_ratio_le (hN : 1 ≤ N) {n b : ℕ} (hb : b + 2 ≤ n) :
   exact four_mul_choose_le_three_mul_choose _ _ (by omega) (by omega) M
 
 end
-end SupportingContext.ContainsSpecialLinear2.GenericEvaluationAux
+end SupportingContext.HeightAndValuationLemmas.GenericEvaluationAux

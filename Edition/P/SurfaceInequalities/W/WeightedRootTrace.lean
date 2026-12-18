@@ -103,8 +103,8 @@ theorem partial_fraction_mul_sq {s : ℕ} (b r : Fin s → k) {c : k} (hc : c �
   field_simp
 
 theorem lagrangeSum_eval_node {s : ℕ} (b r : Fin s → k) (i : Fin s) :
-    (is_fraction_ring_of_adjoin_eq_top2 b r).eval (b i) = r i * ∏ j ∈ Finset.univ.erase i, (b i - b j) := by
-  simp only [is_fraction_ring_of_adjoin_eq_top2, eval_finsetSum, eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+    (partialFractionNumerator b r).eval (b i) = r i * ∏ j ∈ Finset.univ.erase i, (b i - b j) := by
+  simp only [partialFractionNumerator, eval_finsetSum, eval_mul, eval_C, eval_prod, eval_sub, eval_X]
   rw [Finset.sum_eq_single i]
   · intro l _ hl
     rw [Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨fun h => hl h.symm, Finset.mem_univ i⟩) (sub_self _),
@@ -115,8 +115,8 @@ theorem lagrangeSum_eval_node {s : ℕ} (b r : Fin s → k) (i : Fin s) :
 theorem trace_polynomial_and_pairing_identities (hC : FunctionFieldInputs) (hO : FrameOrderProperties) (hTraceDegree : TracePolynomialDegreeBound) (hTraceEval : TracePolynomialEvalSum) (hRS : ResidueSumRelations)
     (X : Frame k K) {s : ℕ} (b : Fin s → k) (hB : GoodReductionData X b) {η : K} (hη : η ∈ X.R 2 0) :
     TracePolyRepresents X (η * exists_conjugating X b) ∧
-      translateWitt X (η * exists_conjugating X b) = is_fraction_ring_of_adjoin_eq_top2 b (fun i => fiberResidueSum X (b i) η) ∧
-      translateWitt X (η * exists_conjugating X b ^ 2) = is_fraction_ring_of_adjoin_eq_top2 b (fun i => fiberResidueSum X (b i) η) * ∏ j, (Polynomial.X - C (b j)) ∧
+      translateWitt X (η * exists_conjugating X b) = partialFractionNumerator b (fun i => fiberResidueSum X (b i) η) ∧
+      translateWitt X (η * exists_conjugating X b ^ 2) = partialFractionNumerator b (fun i => fiberResidueSum X (b i) η) * ∏ j, (Polynomial.X - C (b j)) ∧
       ∀ u, pair2 X b u η = ∑ i, u i * fiberResidueSum X (b i) η := by
   have : IsAlgClosed k := IsCurveFunctionField.isAlgClosed2 (F := K)
   obtain ⟨hT, -, -, -, -⟩ := hO k K X s b hB
@@ -124,12 +124,12 @@ theorem trace_polynomial_and_pairing_identities (hC : FunctionFieldInputs) (hO :
   set P : k[X] := ∏ j, (Polynomial.X - C (b j)) with hP
   have hreg : ∀ y : Place5 k K, y.OrderAtLeast3 0 X.x → y.OrderAtLeast3 0 (η * exists_conjugating X b ^ 2) :=
     integral_mul_branch_sq hC hO X b hB hη
-  have key : translateWitt X (η * exists_conjugating X b ^ 2) = is_fraction_ring_of_adjoin_eq_top2 b r * P := by
+  have key : translateWitt X (η * exists_conjugating X b ^ 2) = partialFractionNumerator b r * P := by
     apply eq_of_infinite_eval_eq
     refine Set.Infinite.mono ?_ (Set.finite_range b).infinite_compl
     intro c hc
     have hc' : c ∉ Set.range b := hc
-    show (translateWitt X (η * exists_conjugating X b ^ 2)).eval c = (is_fraction_ring_of_adjoin_eq_top2 b r * P).eval c
+    show (translateWitt X (η * exists_conjugating X b ^ 2)).eval c = (partialFractionNumerator b r * P).eval c
     rw [hTraceEval k K X s b hB _ hreg c hc']
     have hSumEq : (∑ᶠ (y : Place5 k K) (_ : y.OrderAtLeast3 1 (X.x - algebraMap k K c)), y.val (η * exists_conjugating X b ^ 2)) =
         ∑ᶠ (y : Place5 k K) (_ : y.OrderAtLeast3 1 (X.x - algebraMap k K c)), y.val η * (∏ j, (c - b j)) ^ 2 :=
@@ -142,7 +142,7 @@ theorem trace_polynomial_and_pairing_identities (hC : FunctionFieldInputs) (hO :
       rw [finsum_eq_if, finsum_eq_if]
       split_ifs <;> simp
     rw [← hm, ((hRS k K X s b hB η hη).2 c hc'), partial_fraction_mul_sq b r hc']
-    simp [hP, is_fraction_ring_of_adjoin_eq_top2, eval_finsetSum, eval_prod]
+    simp [hP, partialFractionNumerator, eval_finsetSum, eval_prod]
   have hinj : Function.Injective (aeval (R := k) (AdjoinSimple.gen k X.x)) := by
     rw [← transcendental_iff_injective,
       ← transcendental_algebraMap_iff (algebraMap k⟮X.x⟯ K).injective, AdjoinSimple.algebraMap_gen]
@@ -160,14 +160,14 @@ theorem trace_polynomial_and_pairing_identities (hC : FunctionFieldInputs) (hO :
       algebraMap k⟮X.x⟯ K (aeval (AdjoinSimple.gen k X.x) P) *
         (η * algebraMap k⟮X.x⟯ K (aeval (AdjoinSimple.gen k X.x) P)) by ring,
       ← Algebra.smul_def, map_smul, smul_eq_mul]
-  have hTraceEq : Algebra.trace k⟮X.x⟯ K (η * exists_conjugating X b) = aeval (AdjoinSimple.gen k X.x) (is_fraction_ring_of_adjoin_eq_top2 b r) := by
+  have hTraceEq : Algebra.trace k⟮X.x⟯ K (η * exists_conjugating X b) = aeval (AdjoinSimple.gen k X.x) (partialFractionNumerator b r) := by
     have h := hRegular
     rw [TracePolyRepresents, key, map_mul, hTraceSq] at h
     apply mul_left_cancel₀ hAevalNe
     rw [← h, mul_comm]
   have hEpsilonSpec : TracePolyRepresents X (η * exists_conjugating X b) := Classical.epsilon_spec (p := fun p =>
-    aeval (AdjoinSimple.gen k X.x) p = Algebra.trace k⟮X.x⟯ K (η * exists_conjugating X b)) ⟨is_fraction_ring_of_adjoin_eq_top2 b r, hTraceEq.symm⟩
-  have hTranslateEq : translateWitt X (η * exists_conjugating X b) = is_fraction_ring_of_adjoin_eq_top2 b r := hinj (by rw [hEpsilonSpec, hTraceEq])
+    aeval (AdjoinSimple.gen k X.x) p = Algebra.trace k⟮X.x⟯ K (η * exists_conjugating X b)) ⟨partialFractionNumerator b r, hTraceEq.symm⟩
+  have hTranslateEq : translateWitt X (η * exists_conjugating X b) = partialFractionNumerator b r := hinj (by rw [hEpsilonSpec, hTraceEq])
   refine ⟨hEpsilonSpec, hTranslateEq, key, fun u => ?_⟩
   simp only [pair2, hTranslateEq]
   refine Finset.sum_congr rfl fun i _ => ?_

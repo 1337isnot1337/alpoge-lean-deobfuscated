@@ -37,10 +37,10 @@ theorem isLinearApproach_unipotent (c : ℚ) {a : ℕ → MatrixFamily g ℚ} {v
 theorem conj_sub_decomp {R : Type} [Ring R] {P E A G E' d : R} (h : G * E' = A * G) :
     P * E - A * P = (P - G * d) * E - A * (P - G * d) + G * (d * E - E' * d) := by
   rw [mul_sub G, ← mul_assoc G E', h]; noncomm_ring
-theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hDoubleG : hErrorNonneg2.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement) (hRouting4 : JacobiGroupLiftStatement) (hHeightBound41 : MixedCoordinateStatement) (hF : RelativeScaledBasisBound)
+theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hDoubleG : ThetaAndLieBounds.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement) (hRouting4 : JacobiGroupLiftStatement) (hHeightBound41 : MixedCoordinateStatement) (hF : RelativeScaledBasisBound)
     (b1 : hBOne) (m : GaloisThetaTransport2 σ T T' u) (s : IsCompatibleSplitPresentation 𝔲 T B L₀) : ∃ β B', IsLowFixingSymplectic β ∧ tau2 (rationalSymplecticAction β T') = tau2 T' ∧ IsCompatibleSplitPresentation 𝔲 (rationalSymplecticAction β T') B' L₀ ∧
-      Module.finrank ℚ B' = Module.finrank ℚ B ∧ ApproximateIntertwining (fun K => ratMatrixToComplex β * hMem8 (u K)) (normalize_with_positions (mk true (Siegel2.partner (tau2 T)) B L₀))
-        (normalize_with_positions (mk true (Siegel2.partner (tau2 T')) B' L₀)) := by
+      Module.finrank ℚ B' = Module.finrank ℚ B ∧ ApproximateIntertwining (fun K => ratMatrixToComplex β * hMem8 (u K)) (castBlockCommutatorPreimage (mk true (Siegel2.partner (tau2 T)) B L₀))
+        (castBlockCommutatorPreimage (mk true (Siegel2.partner (tau2 T')) B' L₀)) := by
   obtain ⟨b₀, c₀, B', 𝒯, b, c, d, h1, h2, h3, h4, h5, hDepthExpLower, h7, hAuxBound, hGrowth, hGrowthAux, hConstructionAux, h12⟩ := GaloisActionOnDomainPoints.cellsFromWires (theta_datum l1 m.pure.src)
     (theta_datum l1 m.pure.tgt) (theta_property_of_scaled_basis_bound hF m.pure.src) (theta_property_of_scaled_basis_bound hF m.pure.tgt) (matches_on_torsion_of_matrix_compatibility b1 m) ((hHeightBound41 g r).1 _ m.src).2.1
     ((hHeightBound41 g r).1 _ m.tgt).2.1 (by rw [GaloisActionOnDomainPoints.realCast_J]; exact ((l1 g).1 _ m.pure.src).2.2.1) GaloisActionOnDomainPoints.intToRat_J.symm s.1.2.1 s.1.2.2.2
@@ -63,11 +63,11 @@ theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterm
   obtain ⟨a', p1, p2, hLiftAux⟩ := translationSize_of_commutators hUniformization7 minLie hDoubleG hGaloisTransport m.pure a ha
   obtain ⟨x', k, hLiftedX, hScalarCondition, hLiftRelation⟩ := h12 x hx
   have c1 := fun K => unipotent_mul_lie_block hRouting4 (b K) (c K) t (t'.1 _ (mem_of_mem_derived_lie (p1 K))) (x' K) ((k K : ℚ) • S)
-  have c2 : ∀ K, group_compatibility_of_lifts 1 (b K) (c K) * group_compatibility_of_lifts 1 (-b K) (-c K) = 1 := fun K => by
+  have c2 : ∀ K, jacobiBlockMatrix 1 (b K) (c K) * jacobiBlockMatrix 1 (-b K) (-c K) = 1 := fun K => by
     rw [(((hRouting4 g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, ← ((hRouting4 g r).1 ℚ).2.1]; simp [scaledBoxBudget]
   have n1 : ∀ {a b : Type} (X : Matrix a b ℚ), ratMatrixToComplex (-X) = -ratMatrixToComplex X := fun X => by ext; simp [ratMatrixToComplex]
   have hCoordBounds : ∀ {b : ℕ → IsPowerProductForm g r ℚ} {c : ℕ → ReducedFourVertexData r ℚ}, (HasBoundedDenominator4 fun K => ratMatrixToComplex (b K)) → (HasBoundedDenominator4 fun K => ratMatrixToComplex (c K)) →
-      HasBoundedDenominator4 fun K => ratMatrixToComplex (group_compatibility_of_lifts 1 (b K) (c K)) := fun p q => isLinearApproach_of_blockRestrict (by simp only [blockRestrict_ratCast_lift]; exact GaloisActionOnDomainPoints.affineBlock_boundedDenom (isLinearApproach_const 1) p q)
+      HasBoundedDenominator4 fun K => ratMatrixToComplex (jacobiBlockMatrix 1 (b K) (c K)) := fun p q => isLinearApproach_of_blockRestrict (by simp only [blockRestrict_ratCast_lift]; exact GaloisActionOnDomainPoints.affineBlock_boundedDenom (isLinearApproach_const 1) p q)
   have hProductBound := ((hCoordBounds hGrowth hGrowthAux).mul (isLinearApproach_unipotent t p2 hScalarCondition (S := fun K => (k K : ℚ) • S)
     (by simp only [ratCast_smul3, Rat.cast_intCast]; exact (isLinearApproach_const S).smul_int k))).mul
       (hCoordBounds (b := fun K => -b K) (c := fun K => -c K) (by simp only [n1]; exact hGrowth.neg2) (by simp only [n1]; exact hGrowthAux.neg2))
@@ -78,7 +78,7 @@ theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterm
     add_mem (sub_mem (add_mem (L₀.smul_mem _ hS) (t'.2.2.2 _ (hAuxBound K).1 _ (hLiftedX K)))
       (L₀.smul_mem _ (t'.2.2.2 _ (hAuxBound K).1 _ (hPointwiseAux K))))
       (L₀.smul_mem _ (hAuxBound K).2), rfl⟩, hProductBound, ?_⟩
-  have hMatrixDiffBound : IsAsymptoticallyDivisible fun K => ratMatrixToComplex (group_compatibility_of_lifts 1 b₀ c₀) * hMem8 (u K) - ratMatrixToComplex (group_compatibility_of_lifts 1 (b K) (c K)) * reindex (e3 g r) (e3 g r) (hMem8 (d K)) :=
+  have hMatrixDiffBound : IsAsymptoticallyDivisible fun K => ratMatrixToComplex (jacobiBlockMatrix 1 b₀ c₀) * hMem8 (u K) - ratMatrixToComplex (jacobiBlockMatrix 1 (b K) (c K)) * reindex (e3 g r) (e3 g r) (hMem8 (d K)) :=
     block_of_blockRestrict (hConstructionAux.congr fun K _ => (blockRestrict_mul_sub_mul _ _ _ _).trans (by
       rw [blockRestrict_ratCast_lift, blockRestrict_ratCast_lift, blockRestrict_reindex, rat_matrix_to_complex_one]; rfl))
   have E2 : IsAsymptoticallyDivisible fun K => reindex (e3 g r) (e3 g r) (hMem8 (d K)) * ratMatrixToComplex (toSubmodule2 t a x S) -
@@ -89,16 +89,16 @@ theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterm
   have := congrArg ratMatrixToComplex (c1 K)
   rw [rat_matrix_to_complex_mul, rat_matrix_to_complex_mul] at this
   exact conj_sub_decomp this
-theorem transport_preserves_dim_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hTransport9 : LieDomainTransportByIsomorphism) (g1 : NormalizedThetaGaloisExistence) (hDoubleG : hErrorNonneg2.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement)
+theorem transport_preserves_dim_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hTransport9 : LieDomainTransportByIsomorphism) (g1 : NormalizedThetaGaloisExistence) (hDoubleG : ThetaAndLieBounds.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement)
     (hRouting4 : JacobiGroupLiftStatement) (hHeightBound41 : MixedCoordinateStatement) (hSymplecticInput : ComplexStructureEquivariance) (hSlotBound7 : MumfordTateAlgebraStatement) (hTransferRow : ConjugationTransportStatement) (hAdmissible43 : UnipotentDecompositionStatement) (hF : RelativeScaledBasisBound) (b1 : hBOne) (ga : GaloisTransportExistence) (g2 : GaloisTransportUnique)
     (hMainInput3 : GaloisTransportGroupoid) : TransportPreservesDimension := by
   intro g r
   have main : ∀ σ (T T' : CoordinateFamily (g + r)) u (𝔲 : Sub r), GaloisThetaTransport2 σ T T' u → (∀ S ∈ 𝔲, S.IsSymm) →
       hFinMod (specialHull 𝔲 T') T' ≤ hFinMod (specialHull 𝔲 T) T ∧ (hFinMod (specialHull 𝔲 T) T ≤ hFinMod (specialHull 𝔲 T') T' →
-        ApproximateIntertwining (fun K => hMem8 (u K)) (normalize_with_positions (specialHull 𝔲 T)) (normalize_with_positions (specialHull 𝔲 T'))) := fun σ T T' u 𝔲 m hu => by
+        ApproximateIntertwining (fun K => hMem8 (u K)) (castBlockCommutatorPreimage (specialHull 𝔲 T)) (castBlockCommutatorPreimage (specialHull 𝔲 T'))) := fun σ T T' u 𝔲 m hu => by
     have mv : ∀ {α X}, IsLowFixingSymplectic α → X ∈ siegelBlockMatrices g r → rationalSymplecticAction α X ∈ siegelBlockMatrices g r ∧ hFinMod (specialHull 𝔲 (rationalSymplecticAction α X)) (rationalSymplecticAction α X) = hFinMod (specialHull 𝔲 X) X ∧
-        (∀ A ∈ normalize_with_positions (specialHull 𝔲 X), α * A * α⁻¹ ∈ normalize_with_positions (specialHull 𝔲 (rationalSymplecticAction α X))) ∧
-        ∀ A ∈ normalize_with_positions (specialHull 𝔲 (rationalSymplecticAction α X)), α⁻¹ * A * α ∈ normalize_with_positions (specialHull 𝔲 X) := fun {α X} p q => by
+        (∀ A ∈ castBlockCommutatorPreimage (specialHull 𝔲 X), α * A * α⁻¹ ∈ castBlockCommutatorPreimage (specialHull 𝔲 (rationalSymplecticAction α X))) ∧
+        ∀ A ∈ castBlockCommutatorPreimage (specialHull 𝔲 (rationalSymplecticAction α X)), α⁻¹ * A * α ∈ castBlockCommutatorPreimage (specialHull 𝔲 X) := fun {α X} p q => by
       obtain ⟨c0, -, c1, c2⟩ := hTransferRow g r α p
       have a := ((hSymplecticInput g r X q).2.2.2 α p).1
       have i := nonsing_inv_nonsing_inv α (SymplecticGroup.symplectic_det p.1)

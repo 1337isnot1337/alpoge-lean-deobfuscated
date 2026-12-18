@@ -15,7 +15,7 @@ variable {k F : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field F] [Algebra 
 
 theorem exists_section_with_prescribed_residues (h : LargeDegreeDimensionAndApproximation) (D : Divisor3 k F) (A : Finset (Place2 k F)) (τ : Place2 k F → F) (w : Place2 k F → k)
     (hτ : ∀ P, P.1 (τ P) = exp (D P)) (d : 2 * (genus2 k F : ℤ) - 1 + A.card ≤ D.degree) :
-    ∃ y ∈ combinedStageValue D, ∀ P ∈ A, P.1 (y / τ P - algebraMap k F (w P)) < 1 := by
+    ∃ y ∈ riemannRochSpace D, ∀ P ∈ A, P.1 (y / τ P - algebraMap k F (w P)) < 1 := by
   obtain ⟨y, hy, e⟩ := (h k F).2 D (D - ∑ Q ∈ A, point2 Q) (sub_le_self _ (Finset.sum_nonneg fun _ _ => by simp))
     (by simp; omega) (fun P => algebraMap k F (w P) * τ P) fun P => by
       rw [map_mul, hτ]; exact mul_le_of_le_one_left' (valuation_constant_le_one P _)
@@ -29,7 +29,7 @@ theorem exists_section_with_prescribed_residues (h : LargeDegreeDimensionAndAppr
 theorem exists_principal_neg_of_genus_zero (h : LargeDegreeDimensionAndApproximation) {D : Divisor3 k F} (g : (genus2 k F : ℤ) = 0) (d : D.degree = 0) :
     ∃ y : F, y ≠ 0 ∧ D + principalDivisorOfFunction k y = 0 := by
   have e := (h k F).1 D (by omega)
-  obtain ⟨y, hy, hDiffNeZero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := combinedStageValue D) fun z => by
+  obtain ⟨y, hy, hDiffNeZero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := riemannRochSpace D) fun z => by
     rw [divisorSpaceDimension, z, finrank_bot] at e
     omega
   refine ⟨y, hDiffNeZero, ?_⟩
@@ -41,7 +41,7 @@ theorem exists_principal_neg_of_genus_zero (h : LargeDegreeDimensionAndApproxima
   exact c ((Finset.sum_eq_zero_iff_of_nonneg fun R _ => p R).1 q P (Finsupp.mem_support_iff.2 c))
 
 omit [CharZero k] in
-theorem mul_mem_combinedStageValue {D : Divisor3 k F} {x s : F} (s0 : s ≠ 0) (hx : x ∈ combinedStageValue (D + principalDivisorOfFunction k s)) : x * s ∈ combinedStageValue D := by
+theorem mul_mem_combinedStageValue {D : Divisor3 k F} {x s : F} (s0 : s ≠ 0) (hx : x ∈ riemannRochSpace (D + principalDivisorOfFunction k s)) : x * s ∈ riemannRochSpace D := by
   rcases eq_or_ne x 0 with rfl | x0
   · simp
   · rw [mem_riemann_roch_iff_effective (mul_ne_zero x0 s0), principal_divisor_mul x0 s0, add_assoc, add_comm _ D]
@@ -52,28 +52,28 @@ end
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {W : ValuationSubring K} {f : L} {m : ℕ} {Q : Fin m → Place2 K L}
 
 theorem valuation_reduced_parameter_eq_exp (c : Preliminaries5 W f) (b : GoodReductionData L W) (a : b.1 ∈ residualTranscendenceLocus W f) :
-    b.2.1 (b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f))) = exp (c.E b.1 b.2) := by
+    b.2.1 (b.1.reduce2 (c.t (b.localizedCoordinateSubring f))) = exp (c.E b.1 b.2) := by
   rw [c.closed b a]; exact b.2.v_eq_sum_V (b.1.reduce_ne_zero_iff.2 (c.unit b a))
 
 variable [IsAlgClosed K] [CharZero K] [hasGraphSizeBound K L]
 
 theorem exists_component_section_with_residues (h : WithPoleScaling) (hW : ∀ q : ℚ, (q : K) ∈ W) (c : Preliminaries5 W f) (N : Finset (GoodReductionData L W))
     (w : Subring L → ResidueField W) {V : ResidualTranscendentalValuation L W} (hV : V ∈ residualTranscendenceLocus W f)
-    (d : 2 * V.g - 1 + (N.filter fun b => b.1 = V).card ≤ (c.E V).degree) : ∃ y ∈ combinedStageValue (c.E V), ∀ p, ⟨V, p⟩ ∈ N →
-      p.1 (y / V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f)) - algebraMap _ _ (w (GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f))) < 1 := by
+    (d : 2 * V.g - 1 + (N.filter fun b => b.1 = V).card ≤ (c.E V).degree) : ∃ y ∈ riemannRochSpace (c.E V), ∀ p, ⟨V, p⟩ ∈ N →
+      p.1 (y / V.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V, p⟩ f)) - algebraMap _ _ (w (GoodReductionData.localizedCoordinateSubring ⟨V, p⟩ f))) < 1 := by
   obtain ⟨_, _, hWitness, -⟩ := h.basic K L W hW
   have := (hWitness V).1
   have inj : Function.Injective fun p : Place2 (ResidueField W) V.residueField4 => (⟨V, p⟩ : GoodReductionData L W) :=
     fun p q e => by cases e; rfl
   have le : (N.preimage _ inj.injOn).card ≤ (N.filter fun b => b.1 = V).card :=
     Finset.card_le_card_of_injOn _ (fun p a => Finset.mem_filter.2 ⟨Finset.mem_preimage.1 a, rfl⟩) inj.injOn
-  obtain ⟨y, hy, e⟩ := exists_section_with_prescribed_residues h.hCombination4 (c.E V) (N.preimage _ inj.injOn) (fun p => V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f)))
-    (fun p => w (GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f)) (fun p => valuation_reduced_parameter_eq_exp c ⟨V, p⟩ hV) (by unfold ResidualTranscendentalValuation.g at d; omega)
+  obtain ⟨y, hy, e⟩ := exists_section_with_prescribed_residues h.hCombination4 (c.E V) (N.preimage _ inj.injOn) (fun p => V.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V, p⟩ f)))
+    (fun p => w (GoodReductionData.localizedCoordinateSubring ⟨V, p⟩ f)) (fun p => valuation_reduced_parameter_eq_exp c ⟨V, p⟩ hV) (by unfold ResidualTranscendentalValuation.g at d; omega)
   exact ⟨y, hy, fun p a => e p (Finset.mem_preimage.2 a)⟩
 
 theorem compatible_section_of_matching_evaluations (h : WithPoleScaling) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q) (c : Preliminaries5 W f)
-    (w : Subring L → ResidueField W) {y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4} (hy : ∀ V ∈ residualTranscendenceLocus W f, y V ∈ combinedStageValue (c.E V))
-    (e : ∀ b ∈ ν.N, b.2.ev (y b.1 / b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f))) = w (b.compare_of_coordinate_dependence f)) : c.IsCompatibleSection y :=
+    (w : Subring L → ResidueField W) {y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4} (hy : ∀ V ∈ residualTranscendenceLocus W f, y V ∈ riemannRochSpace (c.E V))
+    (e : ∀ b ∈ ν.N, b.2.ev (y b.1 / b.1.reduce2 (c.t (b.localizedCoordinateSubring f))) = w (b.localizedCoordinateSubring f)) : c.IsCompatibleSection y :=
   ⟨hy, fun b b' a a' l => by
     by_cases q : b = b'
     · subst q; rfl
@@ -83,7 +83,7 @@ theorem compatible_section_of_matching_evaluations (h : WithPoleScaling) (hW : �
 theorem exists_section_attaining_component_bound (h : WithPoleScaling) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q) (c : Preliminaries5 W f) {b : GoodReductionData L W}
     (hb : b.1 ∈ residualTranscendenceLocus W f) (d : ∀ V ∈ residualTranscendenceLocus W f, V ≠ b.1 → 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree)
     (d' : 2 * b.1.g + ν.componentBranchCount b.1 ≤ (c.E b.1).degree) :
-    ∃ z ∈ combinedStageValue c.D, (∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) ∧ b.2.1 (b.1.reduce2 z) = exp (c.E b.1 b.2) := by
+    ∃ z ∈ riemannRochSpace c.D, (∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) ∧ b.2.1 (b.1.reduce2 z) = exp (c.E b.1 b.2) := by
   choose! y hy e using fun V (hV : V ∈ residualTranscendenceLocus W f) => exists_component_section_with_residues h hW c (insert b ν.N) 1 hV (by
     rw [Finset.filter_insert]
     split_ifs with q
@@ -103,11 +103,11 @@ theorem exists_section_attaining_component_bound (h : WithPoleScaling) (hW : ∀
 
 theorem trivial (h : WithPoleScaling) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q) (c : Preliminaries5 W f) {V₀ : ResidualTranscendentalValuation L W}
     (h₀ : V₀ ∈ residualTranscendenceLocus W f) (d : ∀ V ∈ residualTranscendenceLocus W f, V ≠ V₀ → 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) (g : V₀.g = 0)
-    (e₀ : c.E V₀ = 0) (self : ∀ a ∈ ν.N, ∀ a' ∈ ν.N, a.1 = V₀ → a'.1 = V₀ → a.compare_of_coordinate_dependence f = a'.compare_of_coordinate_dependence f → a = a') :
-    ∃ z ∈ combinedStageValue c.D, (∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) ∧ V₀.reduce2 z = 1 := by
-  have : ∀ O : Subring L, ∃ w : ResidueField W, ∀ a ∈ ν.N, a.1 = V₀ → a.compare_of_coordinate_dependence f = O →
-      a.2.ev (1 / a.1.reduce2 (c.t (a.compare_of_coordinate_dependence f))) = w := fun O => by
-    by_cases q : ∃ a ∈ ν.N, a.1 = V₀ ∧ a.compare_of_coordinate_dependence f = O
+    (e₀ : c.E V₀ = 0) (self : ∀ a ∈ ν.N, ∀ a' ∈ ν.N, a.1 = V₀ → a'.1 = V₀ → a.localizedCoordinateSubring f = a'.localizedCoordinateSubring f → a = a') :
+    ∃ z ∈ riemannRochSpace c.D, (∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) ∧ V₀.reduce2 z = 1 := by
+  have : ∀ O : Subring L, ∃ w : ResidueField W, ∀ a ∈ ν.N, a.1 = V₀ → a.localizedCoordinateSubring f = O →
+      a.2.ev (1 / a.1.reduce2 (c.t (a.localizedCoordinateSubring f))) = w := fun O => by
+    by_cases q : ∃ a ∈ ν.N, a.1 = V₀ ∧ a.localizedCoordinateSubring f = O
     · obtain ⟨a, n, p, rfl⟩ := q
       exact ⟨_, fun a' n' p' l => by rw [self a' n' a n p' p l]⟩
     · exact ⟨0, fun a n p l => (q ⟨a, n, p, l⟩).elim⟩
@@ -156,7 +156,7 @@ theorem algebraicIndependent (h : WithPoleScaling) : CurveHeightHypotheses.Resid
   obtain ⟨x, hx, r, r'⟩ := NodalInterpolation.trivial h hW ν c' hb (fun V a q => by
     have := (hWitness V).1
     rw [hcPrimeSpec3, map_add, degree_principal_divisor, add_zero]; exact d V a q) g (by rw [hcPrimeSpec3, (hs _ hb).2, hy _ rfl]) self
-  have hz : x * s ∈ combinedStageValue c.D := NodalInterpolation.mul_mem_combinedStageValue s0 (divisor_space_mono hcPrimeMem5.le hx)
+  have hz : x * s ∈ riemannRochSpace c.D := NodalInterpolation.mul_mem_combinedStageValue s0 (divisor_space_mono hcPrimeMem5.le hx)
   have r₁ : ∀ V ∈ residualTranscendenceLocus W f, x * s ∈ V.V := fun V a => V.V.mul_mem x s (r V a) (hs V a).1
   refine ⟨x * s, hz, r₁, ?_⟩
   have := (hWitness b.1).1

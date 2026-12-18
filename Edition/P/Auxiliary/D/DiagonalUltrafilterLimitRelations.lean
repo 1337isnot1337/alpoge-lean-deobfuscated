@@ -1,7 +1,7 @@
 /- Reading edition
-Combines boundedness of configuration displacements and pairings with iterated limits
-along a product ultrafilter to extract a limiting relation that governs all rescaled
-evaluations.
+Defines 1/(n+1)-scaled scaledSeq, BoundedSupport (giving VanishingRadius), and
+BoundedPairing. For positively homogeneous F under both bounds, convexity on (0,1] gives one
+rank with exponential tag scaling and ConvergesToForm along ultrafilterProd for all s > 0.
 -/
 
 module
@@ -23,21 +23,21 @@ private theorem tendsto_ultrafilterProd {𝒟 : Ultrafilter D} {𝒱 : Ultrafilt
     (h : ∀ᶠ m in (𝒟 : Filter D), Tendsto (fun σ => f (m, σ)) 𝒱 (𝓝 (g m))) (hg : Tendsto g 𝒟 (𝓝 a)) :
     Tendsto f (ultrafilterProd 𝒟 𝒱) (𝓝 a) := by
   refine (nhds_basis_opens a).tendsto_right_iff.2 fun U hU => eventually_ultrafilterProd_iff.2 ?_
-  filter_upwards [h, hg (hU.2.mem_nhds hU.1)] with m hm hmAux3
-  exact hm (hU.2.mem_nhds hmAux3)
+  filter_upwards [h, hg (hU.2.mem_nhds hU.1)] with m hm hgm
+  exact hm (hU.2.mem_nhds hgm)
 
-def scaledSeq {𝒜 : S → Type} (u : C → ∀ σ, Compatibility (𝒜 σ)) (c : C) (z : ℕ × S) : Compatibility (𝒜 z.2) :=
-  (u c z.2).scale_transfer_props (1 / (z.1 + 1))
+def scaledSeq {𝒜 : S → Type} (u : C → ∀ σ, WeightedTensorFamily (𝒜 σ)) (c : C) (z : ℕ × S) : WeightedTensorFamily (𝒜 z.2) :=
+  (u c z.2).scaleGeometryAndWeights (1 / (z.1 + 1))
 
-def BoundedSupport (𝒱 : Filter S) {𝒜 : S → Type} (u : C → ∀ σ, Compatibility (𝒜 σ)) : Prop :=
+def BoundedSupport (𝒱 : Filter S) {𝒜 : S → Type} (u : C → ∀ σ, WeightedTensorFamily (𝒜 σ)) : Prop :=
   ∀ c, ∃ B, ∀ᶠ σ in 𝒱, (u c σ).radius2 ≤ B
 
-def BoundedPairing (F : Flat) (𝒱 : Filter S) {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)] (u : C → ∀ σ, Compatibility (𝒜 σ))
-    (t : R → ∀ σ, Compatibility (𝒜 σ)) : Prop :=
-  ∀ c k, ∃ B, ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ᶠ σ in 𝒱, (pair2 1 ((t k σ).scale_transfer_props η) ((u c σ).scale_transfer_props η)).ex F 1 ≤ B
+def BoundedPairing (F : Flat) (𝒱 : Filter S) {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)] (u : C → ∀ σ, WeightedTensorFamily (𝒜 σ))
+    (t : R → ∀ σ, WeightedTensorFamily (𝒜 σ)) : Prop :=
+  ∀ c k, ∃ B, ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ᶠ σ in 𝒱, (pair2 1 ((t k σ).scaleGeometryAndWeights η) ((u c σ).scaleGeometryAndWeights η)).ex F 1 ≤ B
 
 variable {F : Flat} (hF : F.PositivelyHomogeneous) {𝒱 : Ultrafilter S} {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)]
-  {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R → ∀ σ, Compatibility (𝒜 σ)}
+  {u : C → ∀ σ, WeightedTensorFamily (𝒜 σ)} {t : R → ∀ σ, WeightedTensorFamily (𝒜 σ)}
 
 private theorem tendsto_one_div_succ_hyperfilter : Tendsto (fun m : ℕ => (1 : ℝ) / (m + 1)) hyperUltrafilter (𝓝 0) :=
   tendsto_one_div_add_atTop_nhds_zero_nat.mono_left Nat.hyperfilter_le_atTop
@@ -49,7 +49,7 @@ theorem BoundedSupport.scaled (h : BoundedSupport (𝒱 : Filter S) u) :
   have hlim : Tendsto (fun z : ℕ × S => (1 : ℝ) / (z.1 + 1) * B) (ultrafilterProd hyperUltrafilter 𝒱) (𝓝 0) :=
     tendsto_ultrafilterProd (g := fun m : ℕ => (1 : ℝ) / (m + 1) * B) (.of_forall fun _ => tendsto_const_nhds)
       (by simpa only [zero_mul] using tendsto_one_div_succ_hyperfilter.mul_const B)
-  refine squeeze_zero' (.of_forall fun _ => Compatibility.radius_nonneg _) (eventually_ultrafilterProd_iff.2 (.of_forall fun m => ?_)) hlim
+  refine squeeze_zero' (.of_forall fun _ => WeightedTensorFamily.radius_nonneg _) (eventually_ultrafilterProd_iff.2 (.of_forall fun m => ?_)) hlim
   filter_upwards [hB] with σ hσ
   have hδ : (0 : ℝ) ≤ 1 / (m + 1) := by positivity
   exact ((u c σ).radius_scale hδ).trans_le (mul_le_mul_of_nonneg_left hσ hδ)
@@ -63,7 +63,7 @@ private theorem BoundedSupport.exists_uniform_bound_finite (h : BoundedSupport (
 
 private theorem BoundedPairing.exists_finite_pairing_bound (h : BoundedPairing F (𝒱 : Filter S) u t) {ι κ : Type} [Fintype ι] [Fintype κ]
     (c : ι → C) (r : κ → R) : ∃ B, ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ᶠ σ in (𝒱 : Filter S), ∀ k i,
-      (pair2 1 ((t (r k) σ).scale_transfer_props η) ((u (c i) σ).scale_transfer_props η)).ex F 1 ≤ B := by
+      (pair2 1 ((t (r k) σ).scaleGeometryAndWeights η) ((u (c i) σ).scaleGeometryAndWeights η)).ex F 1 ≤ B := by
   choose B hB using h
   obtain ⟨M, hM⟩ := Finite.exists_le fun p : κ × ι => B (c p.2) (r p.1)
   exact ⟨M, fun η hη => eventually_all.2 fun k => eventually_all.2 fun i =>
@@ -93,9 +93,9 @@ private theorem exists_iterated_limit (hu : BoundedSupport (𝒱 : Filter S) u) 
       (∀ η ∈ Set.Ioc (0 : ℝ) 1, Tendsto (val F u t b a m η) 𝒱 (𝓝 (G η))) ∧ Tendsto G (𝓝[>] 0) (𝓝 L) := by
   obtain ⟨B, hB⟩ := exists_val_bound b a m hu ht hb
   have h0 (η σ) : 0 ≤ val F u t b a m η σ := WeightedTensor.ex_nonneg ..
-  have hG (η) (hη : η ∈ Set.Ioc (0 : ℝ) 1) : Tendsto (val F u t b a m η) 𝒱 (𝓝 (exists_ultrafilter_limit 𝒱 (val F u t b a m η))) :=
+  have hG (η) (hη : η ∈ Set.Ioc (0 : ℝ) 1) : Tendsto (val F u t b a m η) 𝒱 (𝓝 (ultrafilterLimit 𝒱 (val F u t b a m η))) :=
     tendsto_ultrafilterLimit_of_bounded 𝒱 ((hB η hη).mono fun σ hσ => (abs_of_nonneg (h0 η σ)).trans_le hσ)
-  have hconv : ConvexOn ℝ (Set.Ioc 0 1) fun η => exists_ultrafilter_limit 𝒱 (val F u t b a m η) := by
+  have hconv : ConvexOn ℝ (Set.Ioc 0 1) fun η => ultrafilterLimit 𝒱 (val F u t b a m η) := by
     refine ⟨convex_Ioc 0 1, fun x hx y hy p θ hp hθ hSumOne => ?_⟩
     obtain rfl : p = 1 - θ := eq_sub_of_add_eq hSumOne
     exact le_of_tendsto_of_tendsto' (hG _ (convex_Ioc 0 1 hx hy hp hθ hSumOne))
@@ -123,7 +123,7 @@ end TaggedMatrices
 
 include hF in
 theorem exists_limit_relation (hu : BoundedSupport (𝒱 : Filter S) u) (ht : BoundedSupport (𝒱 : Filter S) t)
-    (hb : BoundedPairing F (𝒱 : Filter S) u t) : ∃ r : TaggedMatrixRank C R, r.IsEigen ∧ ∀ s > (0 : ℝ),
+    (hb : BoundedPairing F (𝒱 : Filter S) u t) : ∃ r : TaggedMatrixRank C R, r.IsTagHomogeneous ∧ ∀ s > (0 : ℝ),
       ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) s (scaledSeq u) (scaledSeq t) r := by
   have hδ (n : ℕ) : (1 : ℝ) / (n + 1) ∈ Set.Ioc (0 : ℝ) 1 :=
     ⟨by positivity, div_le_one_of_le₀ (le_add_of_nonneg_left n.cast_nonneg) (by positivity)⟩

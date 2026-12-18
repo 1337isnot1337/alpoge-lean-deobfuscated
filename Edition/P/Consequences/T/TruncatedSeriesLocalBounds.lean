@@ -348,7 +348,7 @@ theorem hankel_coeff_local_bound : HankelCoeffLocalBound := by
   have hmul : ∀ x₁ x₂ : P.L,
       restrictedTaylorSeries P p (x₁ * x₂) = restrictedTaylorSeries P p x₁ * restrictedTaylorSeries P p x₂ := by
     have hMapEq : ∀ x, restrictedTaylorSeries P p x = PowerSeries.map (MvPolynomial.aeval fun a =>
-        ∑ j, MvPolynomial.C (mul_vec_eq_of_cm_fixed_torsion P (.inr (p j)) a) * MvPolynomial.X j).toRingHom (hDerivMem x) := by
+        ∑ j, MvPolynomial.C (coordinateValue P (.inr (p j)) a) * MvPolynomial.X j).toRingHom (hDerivMem x) := by
       intro x
       ext m
       simp [restrictedTaylorSeries, segmentPoint, PowerSeries.coeff_map, hT]
@@ -451,7 +451,7 @@ theorem hankel_coeff_local_bound : HankelCoeffLocalBound := by
       (by have := hρ m hm; simp only [add_zero]; linarith) hc₃,
       mem_V_of_le S' (coeff_mem_of_mem_truncated hSumSpec S' hK1 hN2 hMulMem hm) (by simp)
       (by have := hρ m hm; simp only [zero_add]; linarith) hc₄⟩)
-  have hH : segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr i)) (taylorHankelDet P e D) =
+  have hH : segmentPoint (fun i => coordinateValue P (.inr i)) (taylorHankelDet P e D) =
       shiftedHankelDet (fun m => PowerSeries.coeff m (restrictedTaylorSeries P p (shiftedParameterProduct P e / shiftedParameterProduct P 0))) D := by
     rw [taylorHankelDet, shiftedHankelDet, shiftedHankelDet, segmentPoint, AlgHom.map_det]
     congr 1

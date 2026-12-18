@@ -1,7 +1,13 @@
 /- Reading edition
-Proves sum-product descent by reducing a regular system state, using coefficient ℓ¹
-bounds, partial evaluations, derivative chains and a universal polynomial to shrink the
-active index set.
+Proves sum_product_descent_holds : StateReductionOfWeightCut, conditional on the
+assumed CutOutInWeight2 cut-out and Lift growth hypotheses in that statement;
+neither is proved here. reduce_sum_product_state shrinks T, or keeps T and shrinks
+U, from an Exceptional2 input; reduce_state_of_bounded_relation shrinks T from a
+HasBoundedRelation input, using genericPolynomial5. Supporting lemmas bound
+Bounded2 under renaming, partial evaluation and iterated pderiv, via coeffAbsSum4.
+Warning: hErrorBound is the Bounded2 size bound on the exceptional polynomial H,
+not an error estimate; hIndexWeightEq binds three different ≤ bounds (support
+degree, exponent degree, derivative-list length) and no equality.
 -/
 
 module
@@ -228,21 +234,21 @@ private theorem regular_system_disjSum_extend {γ E F : Type} [Fintype γ] [Fint
     {H : γ → MvPolynomial γ ℤ} {c : γ → F} (d : E → F) (h : IsRegularSystemAt U H c) :
     IsRegularSystemAt (U.disjSum Finset.univ) (Sum.elim (fun j => rename Sum.inl (H j)) 0)
       (Sum.elim c d) := by
-  refine ⟨?_, fun v hvMem hvAux => ?_⟩
+  refine ⟨?_, fun v hvVanishesOnActive hvDerivVanishes => ?_⟩
   · rintro (j | e) hj
     · rw [Finset.inl_mem_disjSum] at hj
       simpa [aeval_rename] using h.1 j hj
     · simp at hj
-  · have hw : (fun l => v (Sum.inl l)) = 0 := h.2 _ (fun l hl => hvMem _ (by simpa using hl))
+  · have hw : (fun l => v (Sum.inl l)) = 0 := h.2 _ (fun l hl => hvVanishesOnActive _ (by simpa using hl))
       fun j hj => by
-        have := hvAux (Sum.inl j) (by simpa using hj)
+        have := hvDerivVanishes (Sum.inl j) (by simpa using hj)
         rw [Fintype.sum_sum_type] at this
         simpa [pderiv_rename Sum.inl_injective, aeval_rename,
-          hvMem (Sum.inr _) (by simp)] using this
+          hvVanishesOnActive (Sum.inr _) (by simp)] using this
     funext l
     rcases l with l | e
     · exact congrFun hw l
-    · exact hvMem _ (by simp)
+    · exact hvVanishesOnActive _ (by simp)
 
 private def exponentOfFin {τ : Type} [Finite τ] {g : ℕ} (e : τ → Fin (g + 1)) : τ →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i => (e i : ℕ)
@@ -306,30 +312,30 @@ private theorem bounded_generic_polynomial {γ τ : Type} [Fintype τ] [Decidabl
 
 private theorem reduce_sum_product_state (cut : CutOutInWeight2) {σ F : Type} [Fintype σ] [Field F]
     [CharZero F] {g N : ℕ} (hN : 2 ^ g * g ≤ N) (S : SumProductState σ) (c : S.γ → F) (t : σ → F)
-    (hS : S.Size2 g) (hHeightBound60 : S.FieldInequalityAt c t) (hex : Exceptional2 g (S.linear_combination_not_torsion c t)) :
+    (hS : S.Size2 g) (hFieldIneq : S.FieldInequalityAt c t) (hex : Exceptional2 g (S.restrictedCoordinates c t)) :
     ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 N ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' = c j) ∧
       (S'.T.card < S.T.card ∨ S'.T = S.T ∧ S'.U.card < S.U.card) := by
   classical
-  obtain ⟨H, hHProp, hErrorBound, hHExtra⟩ := hex
+  obtain ⟨H, hHNeZero, hErrorBound, hHEvalZero⟩ := hex
   have hgLeN2 : g ≤ N := (Nat.le_mul_of_pos_left g (Nat.two_pow_pos g)).trans hN
   have hlen : ∀ k ≤ g, 2 ^ k * g ≤ N := fun k hk =>
     (Nat.mul_le_mul_right g (Nat.pow_le_pow_right two_pos hk)).trans hN
   have hK0 : rename Sum.swap H ≠ 0 := fun h =>
-    hHProp (rename_injective _ Sum.swap_leftInverse.injective (h.trans (map_zero _).symm))
-  have hSwapProp : Bounded2 g (rename Sum.swap H) := bounded_rename19 _ hErrorBound
+    hHNeZero (rename_injective _ Sum.swap_leftInverse.injective (h.trans (map_zero _).symm))
+  have hSwapBounded : Bounded2 g (rename Sum.swap H) := bounded_rename19 _ hErrorBound
   by_cases hc : (aeval (Sum.elim X (C ∘ fun j : S.U => c j)) (rename Sum.swap H) :
       MvPolynomial S.T F) = 0
-  · obtain ⟨h, hhProp, hhBound, hhRel⟩ := exists_relation_of_partial_eval_zero _ _ hK0 hSwapProp hc
-    obtain ⟨ℓ, j, hℓ, he⟩ := cut S.γ ℤ F S.U S.H c h hHeightBound60.1
-      (fun h' => hhProp (map_injective _ (algebraMap ℤ F).injective_int (h'.trans (map_zero _).symm)))
-      hhRel
+  · obtain ⟨h, hhNeZero, hhBound, hhEvalZero⟩ := exists_relation_of_partial_eval_zero _ _ hK0 hSwapBounded hc
+    obtain ⟨ℓ, j, hℓ, he⟩ := cut S.γ ℤ F S.U S.H c h hFieldIneq.1
+      (fun h' => hhNeZero (map_injective _ (algebraMap ℤ F).injective_int (h'.trans (map_zero _).symm)))
+      hhEvalZero
     refine ⟨
       { γ := S.γ
         U := S.U.erase j
         H := Function.update S.H j (rename Subtype.val (ℓ.foldr (fun i P => pderiv i P) h))
         T := S.T
         R := S.R }, c, ⟨hS.1.trans hgLeN2, fun i => ?_, fun i => bounded_mono103 hgLeN2 (hS.2.2 i)⟩,
-      ⟨he, hHeightBound60.2⟩, fun j' => ⟨j', rfl⟩, Or.inr ⟨rfl, Finset.card_erase_lt_of_mem j.2⟩⟩
+      ⟨he, hFieldIneq.2⟩, fun j' => ⟨j', rfl⟩, Or.inr ⟨rfl, Finset.card_erase_lt_of_mem j.2⟩⟩
     dsimp only
     rcases eq_or_ne i j with rfl | hi
     · rw [Function.update_self]
@@ -346,10 +352,10 @@ private theorem reduce_sum_product_state (cut : CutOutInWeight2) {σ F : Type} [
     have hEvalZero79 : aeval (Sum.elim (fun i : S.T => t i) c)
         (rename (Sum.map id Subtype.val) (rename Sum.swap H)) = 0 := by
       rw [aeval_rename, aeval_rename]
-      convert hHExtra using 3
+      convert hHEvalZero using 3
       funext x
       rcases x with x | x <;> rfl
-    obtain ⟨ℓ, j, hℓ, he⟩ := regular_system_step_of_vanishing cut c S.T S.R t hHeightBound60.2 _ (hKc ▸ hc) hEvalZero79
+    obtain ⟨ℓ, j, hℓ, he⟩ := regular_system_step_of_vanishing cut c S.T S.R t hFieldIneq.2 _ (hKc ▸ hc) hEvalZero79
     refine ⟨
       { γ := S.γ
         U := S.U
@@ -358,26 +364,26 @@ private theorem reduce_sum_product_state (cut : CutOutInWeight2) {σ F : Type} [
         R := Function.update S.R j (rename (Sum.elim (Sum.inr ∘ Subtype.val) Sum.inl)
           (ℓ.foldr (fun i Q => pderiv (Sum.inl i) Q)
             (rename (Sum.map id Subtype.val) (rename Sum.swap H)))) }, c,
-      ⟨hS.1.trans hgLeN2, fun i => bounded_mono103 hgLeN2 (hS.2.1 i), fun i => ?_⟩, ⟨hHeightBound60.1, he⟩,
+      ⟨hS.1.trans hgLeN2, fun i => bounded_mono103 hgLeN2 (hS.2.1 i), fun i => ?_⟩, ⟨hFieldIneq.1, he⟩,
       fun j' => ⟨j', rfl⟩, Or.inl (Finset.card_erase_lt_of_mem j.2)⟩
     dsimp only
     rcases eq_or_ne i j with rfl | hi
     · rw [Function.update_self]
       have hIndexWeightEq : ℓ.length ≤ g := hℓ.trans ((partial_eval_totalDegree_le c _).trans
-        ((totalDegree_rename_le _ _).trans hSwapProp.1))
+        ((totalDegree_rename_le _ _).trans hSwapBounded.1))
       exact bounded_rename19 _ (bounded_mono103 (hlen _ hIndexWeightEq)
-        (bounded_iterated_pderiv2 (bounded_rename19 _ hSwapProp) Sum.inl ℓ))
+        (bounded_iterated_pderiv2 (bounded_rename19 _ hSwapBounded) Sum.inl ℓ))
     · rw [Function.update_of_ne hi]
       exact bounded_mono103 hgLeN2 (hS.2.2 i)
 
 private theorem reduce_state_of_bounded_relation (cut : CutOutInWeight2) {σ F : Type} [Fintype σ] [Field F]
     [NumberField F] {g N : ℕ} (hσ : Fintype.card σ ≤ g) (hN : 2 ^ g * (g + 2) ^ (g + 2) ≤ N)
-    (S : SumProductState σ) (c : S.γ → F) (t : σ → F) (hS : S.Size2 g) (hHeightBound60 : S.FieldInequalityAt c t) (r : ℝ)
+    (S : SumProductState σ) (c : S.γ → F) (t : σ → F) (hS : S.Size2 g) (hFieldIneq : S.FieldInequalityAt c t) (r : ℝ)
     (hrel : HasBoundedRelation g r fun i : S.T => t i) :
     ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 N ∧ S'.FieldInequalityAt c' t ∧
       (∀ j', (∃ j, c' j' = c j) ∨ ht (c' j') ≤ r) ∧ S'.T.card < S.T.card := by
   classical
-  obtain ⟨P, hP0, hPdeg, hPRel, hPz⟩ := hrel
+  obtain ⟨P, hP0, hPdeg, hPCoeffHeightLe, hPz⟩ := hrel
   have hT : Fintype.card S.T ≤ g := (Fintype.card_coe S.T ▸ S.T.card_le_univ).trans hσ
   have hPowLe71 : (g + 2) ^ (g + 2) ≤ N := (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos g)).trans hN
   have hgLeN2 : g ≤ N := ((Nat.le_self_pow (by omega) (g + 2)).trans' (by omega)).trans hPowLe71
@@ -391,7 +397,7 @@ private theorem reduce_state_of_bounded_relation (cut : CutOutInWeight2) {σ F :
     funext x
     rcases x with x | x <;> rfl
   obtain ⟨ℓ, j, hℓ, he⟩ := regular_system_step_of_vanishing cut _ S.T
-    (fun i => rename (Sum.map Sum.inl id) (S.R i)) t (by rw [hR]; exact hHeightBound60.2)
+    (fun i => rename (Sum.map Sum.inl id) (S.R i)) t (by rw [hR]; exact hFieldIneq.2)
     (genericPolynomial5 S.γ S.T g) (by rw [hQ]; exact hP0)
     (by rw [← aeval_aeval_sum_elim_x_c, hQ]; exact hPz)
   rw [hQ] at hℓ
@@ -404,7 +410,7 @@ private theorem reduce_state_of_bounded_relation (cut : CutOutInWeight2) {σ F :
         (rename (Sum.elim (Sum.inr ∘ Subtype.val) Sum.inl)
           (ℓ.foldr (fun i Q => pderiv (Sum.inl i) Q) (genericPolynomial5 S.γ S.T g))) },
     Sum.elim c fun e => P.coeff (exponentOfFin e), ⟨?_, ?_, fun i => ?_⟩,
-    ⟨regular_system_disjSum_extend _ hHeightBound60.1, he⟩, ?_, Finset.card_erase_lt_of_mem j.2⟩
+    ⟨regular_system_disjSum_extend _ hFieldIneq.1, he⟩, ?_, Finset.card_erase_lt_of_mem j.2⟩
   · change Fintype.card (S.γ ⊕ (S.T → Fin (g + 1))) ≤ N
     rw [Fintype.card_sum, Fintype.card_fun, Fintype.card_fin]
     have hA : g < (g + 2) ^ g := g.lt_two_pow_self.trans_le (Nat.pow_le_pow_left (by omega) g)
@@ -429,13 +435,13 @@ private theorem reduce_state_of_bounded_relation (cut : CutOutInWeight2) {σ F :
       exact bounded_mono103 hgLeN2 (bounded_rename19 _ (hS.2.2 i))
   · rintro (j | e)
     · exact Or.inl ⟨j, rfl⟩
-    · exact Or.inr (hPRel _)
+    · exact Or.inr (hPCoeffHeightLe _)
 
 theorem sum_product_descent_holds : StateReductionOfWeightCut := by
-  intro cut G G' hG g σ F _ _ _ S c t hσ hS hHeightBound60
+  intro cut G G' hG g σ F _ _ _ S c t hσ hS hFieldIneq
   have hN := two_pow_mul_self_pow_le_lift hG g
   have hg : g ≤ (g + 2) ^ (g + 2) := (Nat.le_self_pow (by omega) (g + 2)).trans' (by omega)
-  exact ⟨reduce_sum_product_state cut ((Nat.mul_le_mul_left _ hg).trans hN) S c t hS hHeightBound60,
-    fun r hrel => reduce_state_of_bounded_relation cut hσ hN S c t hS hHeightBound60 r hrel⟩
+  exact ⟨reduce_sum_product_state cut ((Nat.mul_le_mul_left _ hg).trans hN) S c t hS hFieldIneq,
+    fun r hrel => reduce_state_of_bounded_relation cut hσ hN S c t hS hFieldIneq r hrel⟩
 
 end ArithmeticCore.V.Vojta.QuantitativeMatrixDescent

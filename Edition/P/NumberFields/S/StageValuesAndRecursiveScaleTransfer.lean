@@ -12,13 +12,13 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E.InfiniteDepthScaling (hasNormalizedWeights)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 private theorem constrained_value_sub_dist_le {A : LocalExpansionData} {c : ℝ} (hL : BoxEstimates A c) {q : Nat.Primes} {p : A.X q}
-    (hp : (A.bracket2 q).volume3 p = 0) {T T' : A.M.Sub Unit} (hIndexWeightEq : A.indexWeight T' = A.indexWeight T) :
-    A.constrainedValue q p T - Real.log (q : ℕ) * (√(ValuedLattice.dist2 T T') * dist p ImportedChain.o) ≤ A.constrainedValue q p T' := by
+    (hp : (A.bracket2 q).relativeVolume p = 0) {T T' : A.M.Sub Unit} (hIndexWeightEq : A.indexWeight T' = A.indexWeight T) :
+    A.constrainedValue q p T - Real.log (q : ℕ) * (√(ValuedLattice.dist2 T T') * dist p IntegrableChain.o) ≤ A.constrainedValue q p T' := by
   have h := (hL.twist.distBound2 q p p hp hp).2.2 T T'
   have hLogBound28 : 0 ≤ Real.log (q : ℕ) := Real.log_nonneg (Nat.one_le_cast.mpr q.2.one_lt.le)
   have hb := mul_le_mul_of_nonneg_left (abs_le.1 h).2 hLogBound28
@@ -101,7 +101,7 @@ theorem stage_value_lower_bound_reduction : StageValueLowerBoundReduction := by
   have hinv : ∀ g : finiteRenamingGroup, A.constrainedValue a.q (g • a.Λ) (A.actOnSub g T₀) = A.constrainedValue a.q a.Λ T₀ :=
     fun g => (hL.twist.inv a.q g a.Λ).1 T₀ hT0Prop
   have hIndexWeightEq : ∀ g : finiteRenamingGroup, A.indexWeight (A.actOnSub g T₀) = A.indexWeight T₀ := fun g => A.deg_action_of_generated g hT0Prop
-  have hvol : ∀ g : finiteRenamingGroup, (A.bracket2 a.q).volume3 (g • a.Λ) = 0 :=
+  have hvol : ∀ g : finiteRenamingGroup, (A.bracket2 a.q).relativeVolume (g • a.Λ) = 0 :=
     fun g => (A.height_smul_origin_fixed a.q g a.Λ).1.trans a.volume3
   have hsum := sum_inv_log_errors_le hN
   have hIndexJ := hN.j_pos
@@ -121,16 +121,16 @@ theorem stage_value_lower_bound_reduction : StageValueLowerBoundReduction := by
     have hc := constrained_value_sub_dist_le hL (hvol (a.mv z)) (T := A.actOnSub (a.mv z) T₀) (T' := T₀)
       (hIndexWeightEq (a.mv z)).symm
     rw [hinv] at hc
-    have hdist : dist (a.mv z • a.Λ) ImportedChain.o = dist a.Λ ImportedChain.o := by
-      calc dist (a.mv z • a.Λ) ImportedChain.o = dist (a.mv z • a.Λ) (a.mv z • (ImportedChain.o : A.X a.q)) := by
-            rw [(A.height_smul_origin_fixed a.q (a.mv z) ImportedChain.o).2]
-        _ = dist a.Λ ImportedChain.o := dist_smul _ _ _
-    have hlip : Real.log (a.q : ℕ) * dist (a.mv z • a.Λ) ImportedChain.o ≤
+    have hdist : dist (a.mv z • a.Λ) IntegrableChain.o = dist a.Λ IntegrableChain.o := by
+      calc dist (a.mv z • a.Λ) IntegrableChain.o = dist (a.mv z • a.Λ) (a.mv z • (IntegrableChain.o : A.X a.q)) := by
+            rw [(A.height_smul_origin_fixed a.q (a.mv z) IntegrableChain.o).2]
+        _ = dist a.Λ IntegrableChain.o := dist_smul _ _ _
+    have hlip : Real.log (a.q : ℕ) * dist (a.mv z • a.Λ) IntegrableChain.o ≤
         (K.Q : ℝ) ^ 8 * K.lam * K.J := by
       rw [hdist]
       exact a.distBound2
     have hm : Real.log (a.q : ℕ) * (√(ValuedLattice.dist2 (A.actOnSub (a.mv z) T₀) T₀) *
-        dist (a.mv z • a.Λ) ImportedChain.o) ≤ K.invLogPow 7 * K.J := log_mul_sqrt_mul_le hN hd dist_nonneg hlip
+        dist (a.mv z • a.Λ) IntegrableChain.o) ≤ K.invLogPow 7 * K.J := log_mul_sqrt_mul_le hN hd dist_nonneg hlip
     clear hv1 hOneLe73 hStepZero hlip hdist hinv hIndexWeightEq hvol hTransferZero hT0Prop
     linarith
   · rw [hZNonneg3, a.actOn_zero, one_smul]
@@ -159,7 +159,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 namespace EvaluationInput
 
@@ -264,7 +264,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 namespace ScaledShearNondegeneracyAndTranslation
@@ -296,9 +296,9 @@ end ScaledShearNondegeneracyAndTranslation
 open ScaledShearNondegeneracyAndTranslation in
 theorem paired_process_existence_reduction : pairedProcessReduction := by
   intro hR A n ι _ _ K dep P E u hP hE hu
-  refine ⟨fun α l => pairedRowScale u α * P.2 (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep) α l),
+  refine ⟨fun α l => pairedRowScale u α * P.2 (K.indexedBlockRow (IsPlaneNorm dep) α l),
     isFrame_row_scale _ _ (is_unit_paired_row_scale hu) (((hR K).1 (IsPlaneNorm dep)).frame P), fun z y s t b hy => ?_⟩
-  have hfr : Matrix.of (G.survives dep y fun α l => pairedRowScale u α * P.2 (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep) α l)) =
+  have hfr : Matrix.of (G.survives dep y fun α l => pairedRowScale u α * P.2 (K.indexedBlockRow (IsPlaneNorm dep) α l)) =
       Matrix.of fun α l => pairedRowScale u α * P.2 (shearedCoordinateRows K dep z α l) := by
     funext α l
     rcases α with ⟨β, _ | _⟩

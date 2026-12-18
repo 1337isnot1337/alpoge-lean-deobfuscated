@@ -217,7 +217,7 @@ def matrixPair {A ι κ : Type} [Fintype A] [Fintype ι] [Fintype κ] (s : ℝ) 
   (contract2 s (Compatibility.matrixBlock b) (Compatibility.matrixBlock a) fun β α => if β.2 = α.2 then m β.1 α.1 else 0).up
     (-(s * Real.log (Fintype.card A)))
 
-def Compatibility.auxiliary_structure_of_components (F : Flat) {A : Type} [Fintype A] (τ : Compatibility A) : ℝ := (pair2 0 τ (Compatibility.basis2 A)).eval3 F
+def Compatibility.basisPairingEval (F : Flat) {A : Type} [Fintype A] (τ : Compatibility A) : ℝ := (pair2 0 τ (Compatibility.basis2 A)).eval3 F
 
 def ConvergesToForm (F : Flat) {S C R : Type} (𝒰 : Filter S) {A : S → Type} [∀ σ, Fintype (A σ)] (s : ℝ)
     (u : C → ∀ σ, Compatibility (A σ)) (t : R → ∀ σ, Compatibility (A σ)) (r : TaggedMatrixRank C R) : Prop :=

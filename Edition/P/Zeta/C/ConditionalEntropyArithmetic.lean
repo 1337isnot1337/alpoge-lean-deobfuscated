@@ -17,7 +17,7 @@ namespace ZetaTheory.ProductCompatibleRescaling.ConditionalEntropyErrorBounds
 open ZeroEstimates
 
 theorem condEntropy_bound_le_pow {v p T : ℝ} (hNz2 : 0 < v) (hWitness : v ≤ 1 / 10) (hTMulVSqEqOne : T * v ^ 2 = 1) (hp0 : 0 ≤ p)
-    (hp : p ≤ 101 / 50 * v ^ 20) : conditionalEntropy_le_error_bound p (4 * T) ≤ 4 * v ^ 9 := by
+    (hp : p ≤ 101 / 50 * v ^ 20) : entropyScale p (4 * T) ≤ 4 * v ^ 9 := by
   have hVPowTwentyPos : 0 < v ^ 20 := pow_pos hNz2 20
   have hv1 : v ≤ 1 := by linarith
   have hVPowTwentyLeEighteen : v ^ 20 ≤ v ^ 18 := pow_le_pow_of_le_one hNz2.le hv1 (by norm_num)
@@ -63,15 +63,15 @@ theorem condEntropy_bound_le_pow {v p T : ℝ} (hNz2 : 0 < v) (hWitness : v ≤ 
     rw [show (4 * v ^ 9) ^ 2 = 16 * v ^ 18 by ring]
     have hPZeroPowBound : p₀ ≤ 101 / 50 * v ^ 18 := by rw [hp₀]; linarith
     linarith
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   calc √(Real.binEntropy p + p * (4 * T)) ≤ √((4 * v ^ 9) ^ 2) := Real.sqrt_le_sqrt hsum
     _ = 4 * v ^ 9 := Real.sqrt_sq (by positivity)
 
 theorem error_sum_le_inv_four_T {T τ₀ τ e' o H : ℝ} (hT : 100 ≤ T) (hTauZeroNonneg : 0 ≤ τ₀) (hSmallTermBound : τ₀ ≤ (T ^ 10)⁻¹) (hTauLower : 0 ≤ τ)
     (hτ : τ ≤ (T ^ 12)⁻¹) (he'0 : 0 ≤ e') (hOneLeE4 : e' ≤ ((4 * T) ^ 5)⁻¹) (ho : o ≤ (T ^ 5)⁻¹) (hHNonneg : 0 ≤ H)
     (hH : 2 * H ≤ T) :
-    2 * ((50 * e' + (20 * e' + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * τ) (4 * T))) +
-      √(2 * o + 2 * (50 * e' + (20 * e' + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * τ) (4 * T))) * √H)) ≤ (4 * T)⁻¹ := by
+    2 * ((50 * e' + (20 * e' + 20 * entropyScale (2 * τ₀ + 2 * τ) (4 * T))) +
+      √(2 * o + 2 * (50 * e' + (20 * e' + 20 * entropyScale (2 * τ₀ + 2 * τ) (4 * T))) * √H)) ≤ (4 * T)⁻¹ := by
   set v : ℝ := (√T)⁻¹ with hVEq3
   have hSqrtTLower : 10 ≤ √T := by
     rw [show (10 : ℝ) = √(10 ^ 2) from (Real.sqrt_sq (by norm_num)).symm]
@@ -96,8 +96,8 @@ theorem error_sum_le_inv_four_T {T τ₀ τ e' o H : ℝ} (hT : 100 ≤ T) (hTau
     have : v ^ 24 ≤ v ^ 20 / 10000 := by rw [hVPowTwentyFourSplit]; have := pow_pos hNz2 20; nlinarith
     linarith
   have hf := condEntropy_bound_le_pow hNz2 hWitness hTMulVSqEqOne (by positivity) hp
-  have hErrorNonneg19 : 0 ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * τ) (4 * T) := Real.sqrt_nonneg _
-  set E := 50 * e' + (20 * e' + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * τ) (4 * T)) with hE
+  have hErrorNonneg19 : 0 ≤ entropyScale (2 * τ₀ + 2 * τ) (4 * T) := Real.sqrt_nonneg _
+  set E := 50 * e' + (20 * e' + 20 * entropyScale (2 * τ₀ + 2 * τ) (4 * T)) with hE
   have hVPowTenLeNine : v ^ 10 ≤ v ^ 9 := pow_le_pow_of_le_one hNz2.le (by linarith) (by norm_num)
   have hEBound14 : E ≤ 81 * v ^ 9 := by rw [hE]; linarith
   have hSqrtHBound : √H ≤ 3 / 4 * v⁻¹ := by
@@ -138,8 +138,8 @@ theorem error_sum_le_inv_pow {T τ₀ τ e' o H : ℝ} (c₁ : ℕ) (hT : 100 �
     (hSmallTermBound : τ₀ ≤ (T ^ (8 * c₁ + 10))⁻¹) (hTauLower : 0 ≤ τ) (hτ : τ ≤ (T ^ (8 * c₁ + 10))⁻¹) (he'0 : 0 ≤ e')
     (hOneLeE4 : e' ≤ ((4 * T) ^ (2 * c₁ + 2 + 1))⁻¹) (ho : o ≤ (T ^ (2 * c₁ + 2))⁻¹) (hHNonneg : 0 ≤ H)
     (hH : 2 * H ≤ T) :
-    2 * ((50 * e' + (20 * e' + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * τ) (4 * T))) +
-      √(2 * o + 2 * (50 * e' + (20 * e' + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * τ) (4 * T))) * √H)) ≤ (T ^ c₁)⁻¹ := by
+    2 * ((50 * e' + (20 * e' + 20 * entropyScale (2 * τ₀ + 2 * τ) (4 * T))) +
+      √(2 * o + 2 * (50 * e' + (20 * e' + 20 * entropyScale (2 * τ₀ + 2 * τ) (4 * T))) * √H)) ≤ (T ^ c₁)⁻¹ := by
   set v : ℝ := (√T)⁻¹ with hVEq3
   have hSqrtTLower : 10 ≤ √T := by
     rw [show (10 : ℝ) = √(10 ^ 2) from (Real.sqrt_sq (by norm_num)).symm]
@@ -202,15 +202,15 @@ theorem error_sum_le_inv_pow {T τ₀ τ e' o H : ℝ} (c₁ : ℕ) (hT : 100 �
     calc p * (4 * T) ≤ 4 * (A ^ 8 * v ^ 20) * (4 * T) := mul_le_mul_of_nonneg_right hp (by linarith)
       _ = 16 * (A ^ 8 * (v ^ 20 * T)) := by ring
       _ = 16 * (A ^ 8 * v ^ 18) := by rw [hVPowTwentyMulT]
-  have hEntropyErrorBound : conditionalEntropy_le_error_bound p (4 * T) ≤ 3 * (A ^ 2 * v ^ 5) := by
-    unfold conditionalEntropy_le_error_bound
+  have hEntropyErrorBound : entropyScale p (4 * T) ≤ 3 * (A ^ 2 * v ^ 5) := by
+    unfold entropyScale
     have hs : Real.binEntropy p + p * (4 * T) ≤ (3 * (A ^ 2 * v ^ 5)) ^ 2 := by
       rw [show (3 * (A ^ 2 * v ^ 5)) ^ 2 = 9 * (A ^ 4 * v ^ 10) by ring]
       linarith
     calc √(Real.binEntropy p + p * (4 * T)) ≤ √((3 * (A ^ 2 * v ^ 5)) ^ 2) := Real.sqrt_le_sqrt hs
       _ = 3 * (A ^ 2 * v ^ 5) := Real.sqrt_sq (by positivity)
-  have hErrorNonneg19 : 0 ≤ conditionalEntropy_le_error_bound p (4 * T) := Real.sqrt_nonneg _
-  set E := 50 * e' + (20 * e' + 20 * conditionalEntropy_le_error_bound p (4 * T)) with hE
+  have hErrorNonneg19 : 0 ≤ entropyScale p (4 * T) := Real.sqrt_nonneg _
+  set E := 50 * e' + (20 * e' + 20 * entropyScale p (4 * T)) with hE
   have hASqVPowSixBound : A ^ 2 * v ^ 6 ≤ A ^ 2 * v ^ 5 / 10 := by
     calc A ^ 2 * v ^ 6 = (A ^ 2 * v ^ 5) * v := by ring
       _ ≤ (A ^ 2 * v ^ 5) * (1 / 10) := mul_le_mul_of_nonneg_left hWitness (by positivity)

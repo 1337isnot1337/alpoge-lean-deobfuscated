@@ -52,19 +52,19 @@ section Auxiliary32
 variable {𝔏 : Type*} [CompleteValuedLattice 𝔏] {X : Type*} [MetricSpace X] (S : BusemannSystem 𝔏 X)
 
 theorem abs_sub_pairing_le_dist_mul_dist2 {n m : X} (hn : n ∈ S.Z) (hm : m ∈ S.Z) {y y' : Filtration2 𝔏} (hy : HasZeroFirstMoment y)
-    (hy' : HasZeroFirstMoment y') : |S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y' m| ≤ dist y y' * dist m n := by
+    (hy' : HasZeroFirstMoment y') : |S.busemannDifference n y m - S.busemannDifference n y' m| ≤ dist y y' * dist m n := by
   have e := S.mixed_difference_bound m hm n hn y y' hy hy'
-  have h1 : S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y' m = (S.b y m - S.b y' m) - (S.b y n - S.b y' n) := by
-    unfold BusemannSystem.auxiliary_structure_of_components; ring
+  have h1 : S.busemannDifference n y m - S.busemannDifference n y' m = (S.b y m - S.b y' m) - (S.b y n - S.b y' n) := by
+    unfold BusemannSystem.busemannDifference; ring
   rw [h1]
   exact e
 
 theorem abs_sub_pairing_le_norm_mul_dist {n m m' : X} (hm : m ∈ S.Z) (hm' : m' ∈ S.Z) {y : Filtration2 𝔏} (hy : HasZeroFirstMoment y) :
-    |S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y m'| ≤ norm2 y * dist m m' := by
+    |S.busemannDifference n y m - S.busemannDifference n y m'| ≤ norm2 y * dist m m' := by
   have e := S.mixed_difference_bound m hm m' hm' y 0 hy Filtration2.first_moment_eq_zero2
   rw [S.b_zero m hm, S.b_zero m' hm'] at e
-  have h1 : S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y m' = (S.b y m - 0) - (S.b y m' - 0) := by
-    unfold BusemannSystem.auxiliary_structure_of_components; ring
+  have h1 : S.busemannDifference n y m - S.busemannDifference n y m' = (S.b y m - 0) - (S.b y m' - 0) := by
+    unfold BusemannSystem.busemannDifference; ring
   rw [h1, norm_from_zero_eq_dist_zero, dist_comm 0 y]
   exact e
 
@@ -171,8 +171,8 @@ def renamingDimensionAction (h : LocalExpansionData L) : FiniteRankModel.GroupAc
 
 theorem pairing_smul_ray_smul_of_fixed {Λ : (h.matrixBlock p).T.toMeasuredLattice.X} (σ : finiteRenamingGroup CoordSlot) (hσ : (h.localAction p).actOnChains σ Λ = Λ)
     (Y X : h.W.M.F) :
-    (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components Λ (σ • Y) ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X)) =
-      (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components Λ Y ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
+    (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference Λ (σ • Y) ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X)) =
+      (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference Λ Y ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
   have hR : (IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X) =
       (h.localAction p).actOnChains σ ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
     show upperRay (h.matrixBlock p) Λ (σ • X) = (h.localAction p).actOnChains σ (upperRay (h.matrixBlock p) Λ X)
@@ -183,11 +183,11 @@ theorem pairing_smul_ray_smul_of_fixed {Λ : (h.matrixBlock p).T.toMeasuredLatti
   have hBSmulInvariant : (IntegralModelData.rayGeometry (h.matrixBlock p)).b (σ • Y) Λ = (IntegralModelData.rayGeometry (h.matrixBlock p)).b Y Λ := by
     have e := hb Λ
     rwa [hσ] at e
-  unfold BusemannSystem.auxiliary_structure_of_components
+  unfold BusemannSystem.busemannDifference
   rw [hR, hb, hBSmulInvariant]
 
 theorem b_nu_eq_pairing_symmetry_ray (s : SumProductState h p) (Y X : h.W.M.F) :
-    s.toReductionData7.b Y (s.toReductionData7.nu2 X) = (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components s.point2 ((permutingSymmetry h.toExt).φ Y)
+    s.toReductionData7.b Y (s.toReductionData7.nu2 X) = (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference s.point2 ((permutingSymmetry h.toExt).φ Y)
       ((IntegralModelData.rayGeometry (h.matrixBlock p)).R s.point2 ((permutingSymmetry h.toExt).φ X)) := by
   have hNuValueZero : s.toReductionData7.volume3 (s.toReductionData7.nu2 X) = 0 := by
     show s.toReductionData7.stageFactor.volume3 (s.toReductionData7.stageFactor.lubMap X.center2) = 0
@@ -210,7 +210,7 @@ namespace IndicatorFacts
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {h : LocalExpansionData L} {p : Place2 L} {ι : Type}
   {ℓ : ι → h.W.M.F × h.W.M.F} {A : ℝ≥0} {ρ o : ℝ}
 
-theorem exists_power_series_correction (U : LocalApproximationData h p ℓ A ρ o) (hρ : 1 ≤ ρ) {c : ℝ}
+theorem step_indicator_shift_le_add (U : LocalApproximationData h p ℓ A ρ o) (hρ : 1 ≤ ρ) {c : ℝ}
     (hc : (ρ + U.θ + U.r) ^ 2 / (2 * U.t) + 4 * U.ε +
       5 * U.r * √(U.r' + 1) * (U.e + 2 * U.κ) ^ (1 / 4 : ℝ) + U.κ +
       (U.r + 2 * (ρ + U.θ)) * √(2 * (U.e + U.κ)) + 9 * U.θ * (ρ + U.θ + 1) ≤ c) :
@@ -283,8 +283,8 @@ theorem exists_power_series_correction (U : LocalApproximationData h p ℓ A ρ 
     (hZTop U.t U.scaled_radius_le) U.power_bound U.kappa_nonneg2
   have hRZeroEq : (IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 ((1 : ℝ≥0) • (0 : h.W.M.F)) = U.s.point2 := by
     rw [one_smul]; exact (IntegralModelData.rayGeometry (h.matrixBlock p)).mapZero2 _ U.s.point_to_model_spec
-  have hg0 : (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 ((permutingSymmetry h.toExt).φ (U.pointPairs i).1) U.s.point2 = 0 := by
-    unfold BusemannSystem.auxiliary_structure_of_components; ring
+  have hg0 : (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 ((permutingSymmetry h.toExt).φ (U.pointPairs i).1) U.s.point2 = 0 := by
+    unfold BusemannSystem.busemannDifference; ring
   rw [hRZeroEq, hg0, one_smul, zero_box, NNReal.coe_one, one_mul] at hst
   have hSigmaFixesPhiScaledForm : σ • (permutingSymmetry h.toExt).φ (U.pointPairs i).1 = (permutingSymmetry h.toExt).φ (U.pointPairs i).1 :=
     hSigmaAux _ (U.supported3 i).1

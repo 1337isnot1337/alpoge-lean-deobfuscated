@@ -145,7 +145,7 @@ private theorem sq_norm_smul {N : ℕ} (c : ℂ) (y : ComplexVec N) : normSq2 (c
 private theorem period_lift_zero_coord_eq_one {M n : ℕ} {C : Cone (M + 1) n} {Z : PeriodRepresentation n} (u : PeriodFrame C Z) {p : ComplexVec n × ℂ}
     (hp : p ∈ Z.periodPoints2) : u.trivialAbelianVariety p 0 = 1 := by
   have h := hp.2
-  simp only [PeriodFrame.trivialAbelianVariety, PeriodRepresentation.ratio_const_of_sq_eq, u.num_zero, evalAt4]
+  simp only [PeriodFrame.trivialAbelianVariety, PeriodRepresentation.normalizedPolynomialEval, u.num_zero, evalAt4]
   rw [Polynomial.eval₂_C, map_pow]
   exact div_self (pow_ne_zero _ h)
 
@@ -170,17 +170,17 @@ private theorem weighted_minor_form_smul_left {N k : ℕ} (l : Fin N → (Fin k 
 
 private theorem gram_det_weighted_minor_comparison (hG : GramExistenceAndDeterminantChange) (hC : ConeGeometry3) {M n : ℕ} {C : Cone (M + 1) n} {Z : PeriodRepresentation n}
     (u : PeriodFrame C Z) {boundConst3 : ℝ}
-    (hBc : ∀ p ∈ Z.periodPoints2, normSq2 (u.trivialAbelianVariety p) * blockMinGram (fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p) ≤
-        boundConst3 * (‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1)) ∧
-      ‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1) ≤
-        boundConst3 * (normSq2 (u.trivialAbelianVariety p) * blockMinGram fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p))
+    (hBc : ∀ p ∈ Z.periodPoints2, normSq2 (u.trivialAbelianVariety p) * blockMinGram (fun a => Z.normalizedPolynomialEval (u.num a) u.e p) ≤
+        boundConst3 * (‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.normalizedPolynomialEval (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1)) ∧
+      ‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.normalizedPolynomialEval (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1) ≤
+        boundConst3 * (normSq2 (u.trivialAbelianVariety p) * blockMinGram fun a => Z.normalizedPolynomialEval (u.num a) u.e p))
     {y : ComplexVec (M + 1)} {B : Fin (n + 1) → ComplexVec (M + 1)} (hy : C.IsFrame2 y B) {q : ComplexVec n × ℂ}
     (hq : q ∈ Z.periodPoints2) (hYEq14 : y = y 0 • u.trivialAbelianVariety q) :
     normSq2 y * blockMinGram B ≤ boundConst3 * (‖partner_orientation_spec u.coeff y B‖ ^ 2 * (1 + normSq2 q.1)) ∧
       ‖partner_orientation_spec u.coeff y B‖ ^ 2 * (1 + normSq2 q.1) ≤ boundConst3 * (normSq2 y * blockMinGram B) := by
   obtain ⟨hyp, hyT, -⟩ := hy
   set x := u.trivialAbelianVariety q with hxDef
-  set F : Fin (n + 1) → ComplexVec (M + 1) := fun a => Z.ratio_const_of_sq_eq (u.num a) u.e q with hFDef
+  set F : Fin (n + 1) → ComplexVec (M + 1) := fun a => Z.normalizedPolynomialEval (u.num a) u.e q with hFDef
   have hfr : C.IsFrame2 x F := u.frame q hq
   have hl : y 0 ≠ 0 := by
     intro h
@@ -227,10 +227,10 @@ private theorem gram_det_weighted_minor_comparison (hG : GramExistenceAndDetermi
 private theorem homogeneous_eval_frame_bound (hG : GramExistenceAndDeterminantChange) (hC : ConeGeometry3) {M n e m j : ℕ} {C : Cone (M + 1) n}
     {Z : PeriodRepresentation n} (u : PeriodFrame C Z) {A B : MvPolynomial (Fin (M + 1)) ℂ} {c boundConst3 : ℝ}
     (hA : A.IsHomogeneous e) (hB : B.IsHomogeneous e) (hc : 0 ≤ c)
-    (hBc : ∀ p ∈ Z.periodPoints2, normSq2 (u.trivialAbelianVariety p) * blockMinGram (fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p) ≤
-        boundConst3 * (‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1)) ∧
-      ‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1) ≤
-        boundConst3 * (normSq2 (u.trivialAbelianVariety p) * blockMinGram fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p))
+    (hBc : ∀ p ∈ Z.periodPoints2, normSq2 (u.trivialAbelianVariety p) * blockMinGram (fun a => Z.normalizedPolynomialEval (u.num a) u.e p) ≤
+        boundConst3 * (‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.normalizedPolynomialEval (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1)) ∧
+      ‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.normalizedPolynomialEval (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1) ≤
+        boundConst3 * (normSq2 (u.trivialAbelianVariety p) * blockMinGram fun a => Z.normalizedPolynomialEval (u.num a) u.e p))
     (hcov : ∀ y ∈ C.periodPoints2, MvPolynomial.eval y B ≠ 0 → ∃ p ∈ Z.periodPoints2, y = y 0 • u.trivialAbelianVariety p)
     (hbound : ∀ p ∈ Z.periodPoints2, ‖MvPolynomial.eval (u.trivialAbelianVariety p) A‖ ^ 2 * normSq2 (u.trivialAbelianVariety p) ^ ((n + 2) * m) ≤
       c * ‖MvPolynomial.eval (u.trivialAbelianVariety p) B‖ ^ 2 * (1 + normSq2 p.1) ^ j)
@@ -282,16 +282,16 @@ private theorem weighted_log_comparison_bound {m j δ n t E κ gLog2 nLog2 sumBo
 theorem extension_input : PolynomialGrowthLowerLengthStep := by
   intro hL hD hG hC M n e m j C Z u A B δ c hA hB hm hj hcov hbound p hp hAB
   obtain ⟨boundConst3, hBc⟩ := u.compare
-  have hBoundAtPoints : ∀ p ∈ Z.periodPoints2, normSq2 (u.trivialAbelianVariety p) * blockMinGram (fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p) ≤
-        boundConst3 * (‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1)) ∧
-      ‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1) ≤
-        boundConst3 * (normSq2 (u.trivialAbelianVariety p) * blockMinGram fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p) := hBc
-  have hfr : C.IsFrame2 (u.trivialAbelianVariety p) fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p := u.frame p hp
+  have hBoundAtPoints : ∀ p ∈ Z.periodPoints2, normSq2 (u.trivialAbelianVariety p) * blockMinGram (fun a => Z.normalizedPolynomialEval (u.num a) u.e p) ≤
+        boundConst3 * (‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.normalizedPolynomialEval (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1)) ∧
+      ‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.normalizedPolynomialEval (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1) ≤
+        boundConst3 * (normSq2 (u.trivialAbelianVariety p) * blockMinGram fun a => Z.normalizedPolynomialEval (u.num a) u.e p) := hBc
+  have hfr : C.IsFrame2 (u.trivialAbelianVariety p) fun a => Z.normalizedPolynomialEval (u.num a) u.e p := u.frame p hp
   have hx0 : u.trivialAbelianVariety p 0 = 1 := period_lift_zero_coord_eq_one u hp
   rw [map_mul] at hAB
   obtain ⟨hAx, hBNeZero⟩ := mul_ne_zero_iff.1 hAB
   have hnx : 0 < normSq2 (u.trivialAbelianVariety p) := sq_norm_pos_of_ne_zero hfr.1.1
-  have hgp : 0 < blockMinGram (fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p) := ((hG _ _).1 _).2.1.2 hfr.2.2
+  have hgp : 0 < blockMinGram (fun a => Z.normalizedPolynomialEval (u.num a) u.e p) := ((hG _ _).1 _).2.1.2 hfr.2.2
   have hnp : 0 < 1 + normSq2 p.1 := by linarith [sq_norm_nonneg p.1]
   have hc : 0 < c := by
     have h1 := hbound p hp
@@ -306,7 +306,7 @@ theorem extension_input : PolynomialGrowthLowerLengthStep := by
     have h1 := (hBoundAtPoints p hp).1
     by_contra h
     push Not at h
-    have : boundConst3 * (‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.ratio_const_of_sq_eq (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1)) ≤ 0 :=
+    have : boundConst3 * (‖partner_orientation_spec u.coeff (u.trivialAbelianVariety p) fun a => Z.normalizedPolynomialEval (u.num a) u.e p‖ ^ 2 * (1 + normSq2 p.1)) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg h (mul_nonneg (by positivity) hnp.le)
     linarith [mul_pos hnx hgp]
   set E := (n + 2) * m with hE

@@ -16,7 +16,7 @@ open PureShimura2.Top (IsVariableOrZero boundedSubspaceWithPrime)
 open Siegel2 (SymplecticIndex)
 open scoped IntermediateField
 section
-variable (S : Scheme2) (D : Datum2) (U₀ : ShiftedBaseIndex D.n) (g : ℕ)
+variable (S : Scheme2) (D : Datum2) (U₀ : RationalSubspace D.n) (g : ℕ)
 def reductionConst (κ : Type) [Fintype κ] [DecidableEq κ] (c : ℝ) := rowSchedule fun h : Siegel2.TraceBoundedConjugatesInSet ∧ 0 < c => PureShimura2.R.haStep h.1 κ h.2
 def PermutationStatement := rowSchedule fun h : False => HasPermutationExpansion.count2 h.elim h.elim h.elim h.elim h.elim h.elim h.elim g
 def expansionDegreeConst (M : ℕ) := rowSchedule fun h : False => HasPermutationExpansion.exists_field_ext_bound_of_finite_orbit (g := g) (M := M) (c := 1) (𝒯 := ∅) h.elim h.elim h.elim h.elim h.elim
@@ -63,7 +63,7 @@ theorem survives {z : ℂ} {n : ℕ} (h : IsPrimitiveRoot z n) (p : 0 < n) : Mod
   rw [IntermediateField.adjoin.finrank (h.isIntegral p).tower_top]
   exact (Polynomial.natDegree_le_of_dvd (minpoly.dvd ℚ z (p := Polynomial.X ^ n - Polynomial.C 1) (by simp [h.pow_eq_one]))
     (Polynomial.X_pow_sub_C_ne_zero p 1)).trans_eq Polynomial.natDegree_X_pow_sub_C
-theorem proj2 {D : Datum2} (B : ContainsSpecialLinear2 R) (s : SizeAtMost2 D R) : (killingMatrix2 D.L ℤ).det.natAbs ≤ A 9 R := by
+theorem proj2 {D : Datum2} (B : ScaleAtLeast65536 R) (s : SizeAtMost2 D R) : (killingMatrix2 D.L ℤ).det.natAbs ≤ A 9 R := by
   have n := s.1
   have e : ∀ i j k, |D.L.c i j k| ≤ R := fun i j k => by rw [Int.abs_eq_natAbs]; exact_mod_cast s.2 i j k
   have := det_le (A := killingMatrix2 D.L ℤ) (abv := AbsoluteValue.abs) (x := (D.n * (D.n * (R * R)) : ℕ)) fun i j => by

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 
 section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -83,7 +83,7 @@ theorem parabolic_mem_span_small_integer {A : MatrixFamily (g + r) ℚ} (h : IsP
     simp [intToRat, single_apply, apply_ite (Int.cast : ℤ → ℚ)]
 open MixedShimura2.Special2.G in
 theorem exists_lie_algebra_admissible_diagonal (l : auxiliaryForms) (g r : ℕ) : ∃ 𝔥 : Lie ((g + g) + (r + r)), SizeAtMost2 𝔥 2 ∧ (∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal T T)) ∧
-    ∀ S ∈ siegelBlockMatrices g r, ∀ S' ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal S S') → S' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs ⊥ S := by
+    ∀ S ∈ siegelBlockMatrices g r, ∀ S' ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal S S') → S' ∈ MixedShimura2.lieLocus ⊥ S := by
   obtain ⟨𝔭, p1, p2⟩ := (l.hMatrixInput g r).2.1
   let d : MatrixFamily (g + r) ℚ →ₗ[ℚ] MatrixFamily ((g + g) + (r + r)) ℚ :=
     ⟨⟨fun a => pairedConstruction fun _ => a, fun a b => ext_of_blocks fun s t => by simp only [block_add, block_diag]; split_ifs <;> simp⟩,
@@ -168,5 +168,5 @@ theorem ceil_pow_bound_explicit {A : ℝ} (h : 2 ≤ A) : ∃ a : ℕ, a = ⌈A�
   refine ⟨⌈A⌉₊, rfl, by exact_mod_cast h.trans a1, a1, fun e N hN => ?_⟩
   rw [pow_mul]
   exact le_trans (by exact_mod_cast hN) (pow_le_pow_left₀ (Nat.cast_nonneg _) (by nlinarith : (⌈A⌉₊ : ℝ) ≤ A ^ 2) e)
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization
 end

@@ -34,7 +34,7 @@ lemma exists_slotNumber_eq {n : ℕ} (h : n < card J') : ∃ j : J', slotNumber 
 def sourceRankCode (cd : ℕ → CodeBit → F) (S : J → Prop) (j : J) : Bool ⊕ CodeBit → F :=
   Sum.elim (fun b => cond b (indicator2 (S j)) 0) (cd (growthRate S j))
 def targetRankCode (cd : ℕ → CodeBit → F) (S : J → Prop) (j : J') : Bool ⊕ CodeBit → F :=
-  Sum.elim (fun b => cond b (indicator2 (slotNumber j < dist_sq_le_of_segment S)) 1) (cd (slotNumber j))
+  Sum.elim (fun b => cond b (indicator2 (slotNumber j < predCount S)) 1) (cd (slotNumber j))
 def IsIntervalEncoding (cd : ℕ → CodeBit → F) (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) : Prop :=
   c = sourceRankCode cd (fun j => c j (.inl true) = 1) ∧ c' = targetRankCode cd fun j => c j (.inl true) = 1
 def RankMatching (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) (v : J → Y) (v' : J' → Y) : Prop :=
@@ -55,7 +55,7 @@ lemma valid_codes_and_selection_iff (c : J → Bool ⊕ CodeBit → F) (c' : J' 
     have h3 : ∀ j, sourceRankCode cd S j (.inl true) = 1 ↔ S j := fun j => by simp [sourceRankCode, indicator_eq_one_eq_prop]
     exact ⟨⟨by rw [key _ h3], by rw [key _ h3]⟩, h3⟩
 
-lemma rankMatching_iff (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b) (v : J → Y)
+lemma rankMatching_iff (hS : predCount S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b) (v : J → Y)
     (v' : J' → Y) : RankMatching (sourceRankCode cd S) (targetRankCode cd S) v v' ↔ ∀ j j', S j → growthRate S j = slotNumber j' → v j = v' j' := by
   have act : ∀ q : Prop, (indicator2 q : F) = 1 → q := fun q h => by rwa [indicator_eq_one_eq_prop] at h
   have hN : ∀ j, S j → growthRate S j < card J' := fun j hj => (rank_lt_card hj).trans_le hS
@@ -71,7 +71,7 @@ lemma rankMatching_iff (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a <
     rcases i with j | j'
     · have hj : S j := act (S j) hi
       obtain ⟨j', hj'⟩ := exists_slotNumber_eq (hN j hj)
-      refine ⟨.inr j', show (indicator2 (slotNumber j' < dist_sq_le_of_segment S) : F) = 1 from bool_indicator_of_true (hj' ▸ rank_lt_card hj),
+      refine ⟨.inr j', show (indicator2 (slotNumber j' < predCount S) : F) = 1 from bool_indicator_of_true (hj' ▸ rank_lt_card hj),
         show cd (growthRate S j) = cd (slotNumber j') by rw [hj'], show (0 : F) ≠ 1 from zero_ne_one, H j j' hj hj'.symm, ?_⟩
       rintro (k | k) hk ht
       · have hk' : S k := act (S k) hk
@@ -79,7 +79,7 @@ lemma rankMatching_iff (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a <
         exact .inl (congrArg _ (rank_injective hk' hj (hcd _ (hN j hj) _ (hN k hk') ht').symm))
       · have ht' : cd (growthRate S j) = cd (slotNumber k) := ht
         exact .inr (congrArg _ (eq_of_slotNumber_eq ((hcd _ (hN j hj) _ (slotNumber_lt_card k) ht').symm.trans hj'.symm)))
-    · obtain ⟨j, hj, e⟩ := exists_rank_eq (act (slotNumber j' < dist_sq_le_of_segment S) hi)
+    · obtain ⟨j, hj, e⟩ := exists_rank_eq (act (slotNumber j' < predCount S) hi)
       refine ⟨.inl j, show (indicator2 (S j) : F) = 1 from bool_indicator_of_true hj,
         show cd (slotNumber j') = cd (growthRate S j) by rw [e], show (1 : F) ≠ 0 from one_ne_zero, (H j j' hj e).symm, ?_⟩
       rintro (k | k) hk ht
@@ -89,28 +89,28 @@ lemma rankMatching_iff (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a <
       · have ht' : cd (slotNumber j') = cd (slotNumber k) := ht
         exact .inl (congrArg _ (eq_of_slotNumber_eq (hcd _ (slotNumber_lt_card j') _ (slotNumber_lt_card k) ht').symm))
 
-lemma sum_rank_matched_product [Fintype Y] [Zero Y] (hS : dist_sq_le_of_segment S ≤ card J') (p : J → Y) (V : Y → LaurentPoly) :
+lemma sum_rank_matched_product [Fintype Y] [Zero Y] (hS : predCount S ≤ card J') (p : J → Y) (V : Y → LaurentPoly) :
     ∑ y : J' → Y, indicator2 (∀ j j', S j → growthRate S j = slotNumber j' → p j = y j') *
-      ∏ j', (if slotNumber j' < dist_sq_le_of_segment S then V (y j') else indicator2 (y j' = 0)) = ∏ j, if S j then V (p j) else 1 := by
+      ∏ j', (if slotNumber j' < predCount S then V (y j') else indicator2 (y j' = 0)) = ∏ j, if S j then V (p j) else 1 := by
   have hQ : ∀ y : J' → Y, (∀ j j', S j → growthRate S j = slotNumber j' → p j = y j') ↔
       ∀ j', ∀ j, selectByRank S (slotNumber j') = some j → p j = y j' := fun y => by
     simp only [select_by_rank_eq_some_iff]
     exact ⟨fun h j' j hj => h j j' hj.1 hj.2, fun h j j' hj e => h j' j ⟨hj, e⟩⟩
   have e1 : ∀ y : J' → Y, indicator2 (∀ j j', S j → growthRate S j = slotNumber j' → p j = y j') *
-      ∏ j', (if slotNumber j' < dist_sq_le_of_segment S then V (y j') else indicator2 (y j' = 0)) =
+      ∏ j', (if slotNumber j' < predCount S then V (y j') else indicator2 (y j' = 0)) =
       ∏ j', (indicator2 (∀ j, selectByRank S (slotNumber j') = some j → p j = y j') *
-        (if slotNumber j' < dist_sq_le_of_segment S then V (y j') else indicator2 (y j' = 0))) := fun y => by
+        (if slotNumber j' < predCount S then V (y j') else indicator2 (y j' = 0))) := fun y => by
     rw [bool_indicator_congr (hQ y), ← prod_boolIndicator (fun j' => ∀ j, selectByRank S (slotNumber j') = some j → p j = y j'),
       ← Finset.prod_mul_distrib]
   rw [Finset.sum_congr rfl fun y _ => e1 y, sum_prod_pi (X := fun _ : J' => Y) (fun j' y => indicator2 (∀ j, selectByRank S (slotNumber j') = some j → p j = y) *
-    (if slotNumber j' < dist_sq_le_of_segment S then V y else indicator2 (y = 0)))]
+    (if slotNumber j' < predCount S then V y else indicator2 (y = 0)))]
   rw [← prod_option_elim_of_unique_fibers (fun j' : J' => selectByRank S (slotNumber j')) (fun j => if S j then V (p j) else 1) ?_]
   · refine Finset.prod_congr rfl fun j' _ => ?_
     rcases hn : selectByRank S (slotNumber j') with _ | j
-    · have hc : ¬ slotNumber j' < dist_sq_le_of_segment S := not_lt.2 (select_by_rank_eq_none_iff.1 hn)
+    · have hc : ¬ slotNumber j' < predCount S := not_lt.2 (select_by_rank_eq_none_iff.1 hn)
       simp [hc, indicator_eq_one_eq_self]
     · obtain ⟨hj, e⟩ := select_by_rank_eq_some_iff.1 hn
-      have hc : slotNumber j' < dist_sq_le_of_segment S := e ▸ rank_lt_card hj
+      have hc : slotNumber j' < predCount S := e ▸ rank_lt_card hj
       have hi : ∀ y, (∀ j₀, some j = some j₀ → p j₀ = y) ↔ p j = y := fun y => by simp
       simp only [hc, ↓reduceIte, hi, sum_indicator_eq_mul, Option.elim, hj]
   · intro j hj
@@ -145,7 +145,7 @@ def combinedTensor (cd : ℕ → CodeBit → F) (R₀ : (P ⊕ W₀ → F) → L
   indicator2 (IsIntervalEncoding cd c c') * ((∏ j, indicator2 (c j (.inl true) = 1 ↔ S j) * unselectedFactor R₀ (c j (.inl true)) (p j) (w j)) *
     ∏ j', selectedFactor R₁ (c' j' (.inl true)) (y j') (w' j'))
 
-theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b)
+theorem sum_combinedTensor_eq_product (hS : predCount S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b)
     (R₀ : (P ⊕ W₀ → F) → LaurentPoly) (R₁ : (P ⊕ W₁ → F) → LaurentPoly) {E₀ : (W₀ → F) → LaurentPoly} {E₁ : (W₁ → F) → LaurentPoly} (h₀ : E₀ 0 = 1)
     (h₁ : E₁ 0 = 1) {portValue : (P → F) → Y} (hp : portValue.Injective) (p : J → P → F) :
     ∑ c, ∑ c' : J' → Bool ⊕ CodeBit → F, ∑ y, ∑ w, ∑ w', combinedTensor cd R₀ R₁ S p c c' y w w' *
@@ -166,9 +166,9 @@ theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J')
   simp only [sourceRankCode, targetRankCode, Sum.elim_inl, Bool.cond_true]
   calc _ = ∑ y : J' → P → F, indicator2 (∀ j j', S j → growthRate S j = slotNumber j' → p j = y j') *
           ((∏ j, ∑ x, unselectedFactor R₀ (indicator2 (S j)) (p j) x * E₀ x) *
-            ∏ j', ∑ x, selectedFactor R₁ (indicator2 (slotNumber j' < dist_sq_le_of_segment S)) (y j') x * E₁ x) := Finset.sum_congr rfl fun y _ => by
+            ∏ j', ∑ x, selectedFactor R₁ (indicator2 (slotNumber j' < predCount S)) (y j') x * E₁ x) := Finset.sum_congr rfl fun y _ => by
         rw [← sum_prod_pi (X := fun _ : J => W₀ → F) (fun j x => unselectedFactor R₀ (indicator2 (S j)) (p j) x * E₀ x),
-          ← sum_prod_pi (X := fun _ : J' => W₁ → F) (fun j' x => selectedFactor R₁ (indicator2 (slotNumber j' < dist_sq_le_of_segment S)) (y j') x * E₁ x),
+          ← sum_prod_pi (X := fun _ : J' => W₁ → F) (fun j' x => selectedFactor R₁ (indicator2 (slotNumber j' < predCount S)) (y j') x * E₁ x),
           Finset.sum_mul_sum, Finset.mul_sum]
         refine Finset.sum_congr rfl fun w _ => ?_
         rw [Finset.mul_sum]
@@ -176,7 +176,7 @@ theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J')
         simp only [Finset.prod_mul_distrib]
         ring
     _ = (∑ y : J' → P → F, indicator2 (∀ j j', S j → growthRate S j = slotNumber j' → p j = y j') *
-          ∏ j', (if slotNumber j' < dist_sq_le_of_segment S then ∑ w, R₁ (Sum.elim (y j') w) * E₁ w else indicator2 (y j' = 0))) *
+          ∏ j', (if slotNumber j' < predCount S then ∑ w, R₁ (Sum.elim (y j') w) * E₁ w else indicator2 (y j' = 0))) *
         ∏ j, (if S j then 1 else ∑ w, R₀ (Sum.elim (p j) w) * E₀ w) := by
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun y _ => ?_

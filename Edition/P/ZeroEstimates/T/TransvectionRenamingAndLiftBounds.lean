@@ -33,18 +33,18 @@ theorem exists_rename_transvection_pair (w : Setup2 L) {ν : Type} [Fintype ν] 
   have hsplit : Uniform2 (pair2 (X x) Z) := nondegenerate_comp_equiv hX (Equiv.piSplitAt x fun γ => ResidueVector w.D (AlgNumbers γ))
   obtain ⟨hSplitFst, -, hind⟩ := nondegenerate_pair_iff.1 hsplit
   let e : (∀ γ : {γ // γ ≠ x}, ResidueVector w.D (AlgNumbers γ)) → ResidueVector w.D (AlgNumbers x) ≃ ResidueVector w.D (AlgNumbers x) := fun z =>
-    Equiv.addRight (coordReduce (w.right_independent_of_basis_change 1) (AlgNumbers x) ((u : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (z ⟨y, hxy.symm⟩)))
+    Equiv.addRight (coordReduce (w.galoisConjugateBasis 1) (AlgNumbers x) ((u : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (z ⟨y, hxy.symm⟩)))
   obtain ⟨g, hg1, hg2⟩ := exists_renaming_conditional_perm hSplitFst hind e
   have hinv : ∀ o, (g⁻¹ : RenamingGroup).1.symm o = g.1 o := fun o => rfl
   refine ⟨g, by rw [hg1]; rfl, ?_, fun γ hγ => ⟨?_, ?_⟩⟩
   · funext o
-    have h1 : X x o = X x (g.1 o) + coordReduce (w.right_independent_of_basis_change 1) (AlgNumbers x) ((u : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (X y (g.1 o))) := by
+    have h1 : X x o = X x (g.1 o) + coordReduce (w.galoisConjugateBasis 1) (AlgNumbers x) ((u : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (X y (g.1 o))) := by
       have := congrFun hg1 (g.1 o)
       simpa [rename2, Function.comp, e, Z] using this
     have h2 : X y o = X y (g.1 o) := by
       have := congrFun (congrFun hg2 (g.1 o)) ⟨y, hxy.symm⟩
       simpa [rename2, Function.comp, Z] using this
-    show X x ((g⁻¹ : RenamingGroup).1.symm o) = X x o + coordReduce (w.right_independent_of_basis_change 1) (AlgNumbers x) ((-u : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (X y o))
+    show X x ((g⁻¹ : RenamingGroup).1.symm o) = X x o + coordReduce (w.galoisConjugateBasis 1) (AlgNumbers x) ((-u : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (X y o))
     rw [hinv, h1, h2, neg_mul, ← coordReduceHom_apply, ← coordReduceHom_apply, map_neg, add_neg_cancel_right]
   · funext o
     exact congrFun (congrFun hg2 o) ⟨γ, hγ⟩
@@ -73,7 +73,7 @@ theorem smul_mixRows_residueLiftMap (w : Setup2 L) (p : Place2 L) {κ : Type} [F
   funext α
   have hloc : Loc (residueLiftMap p (coords3 α)) := by
     obtain ⟨I, hI⟩ := (hXs α).1
-    exact ⟨I, fun a b h => congrArg (fun z => p.1.ι (lift2 (w.right_independent_of_basis_change 1) z)) (hI h)⟩
+    exact ⟨I, fun a b h => congrArg (fun z => p.1.ι (lift2 (w.galoisConjugateBasis 1) z)) (hI h)⟩
   rw [smul_comm, smul_partitionElement g hloc]
   rfl
 
@@ -82,14 +82,14 @@ theorem prob_lift_transvection_ne_add_le (w : Setup2 L) {q q' : ℕ} [NeZero q] 
     prob (fun o => w.galoisIntegerLift 1 (w.shiftByIntegralVector 1 X (fun o => (u : 𝓞 L) * w.galoisIntegerLift 1 Y o)) o ≠ w.galoisIntegerLift 1 X o + (u : 𝓞 L) * w.galoisIntegerLift 1 Y o) ≤
       (Fintype.card w.D : ℝ) * u.natAbs * q' / q := by
   have hX : Uniform2 X := (nondegenerate_pair_iff.1 hXY).1
-  have ht : Indep X (fun o => (u : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (Y o)) :=
+  have ht : Indep X (fun o => (u : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (Y o)) :=
     (nondegenerate_pair_iff.1 hXY).2.2.mono (factors_through_self X) (fun a b h => by simp only [h])
-  have hB : ∀ o, maxCoordAbs (w.right_independent_of_basis_change 1) ((u : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (Y o)) ≤ u.natAbs * q' := by
+  have hB : ∀ o, maxCoordAbs (w.galoisConjugateBasis 1) ((u : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (Y o)) ≤ u.natAbs * q' := by
     intro o
     refine Finset.sup_le fun j _ => ?_
     rw [← zsmul_eq_mul, map_zsmul, Finsupp.smul_apply, repr_integerLift, smul_eq_mul, Int.natAbs_mul]
     exact Nat.mul_le_mul_left _ ((Int.natAbs_natCast _).trans_le (ZMod.val_lt (Y o j)).le)
-  refine (prob_integerLift_shift_ne_le (w.right_independent_of_basis_change 1) hX ht hB).trans (le_of_eq ?_)
+  refine (prob_integerLift_shift_ne_le (w.galoisConjugateBasis 1) hX ht hB).trans (le_of_eq ?_)
   push_cast
   ring
 

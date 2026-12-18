@@ -1,6 +1,10 @@
 /- Reading edition
-Builds a ray geometry on zero-volume points by proving distance estimates, Busemann
-pairing bounds, homogeneity, and concavity along rays from bounded base points.
+Builds a Busemann ray system on zero volume points from bounded base points. It proves
+distance estimates, Busemann pairing bounds, homogeneity, and concavity along rays.
+Names to read with care: `baseSubmodule` is the set of bounded zero volume points, not
+a submodule, `mapZero2` and `volume3` carry meaningless suffixes, `translateWitt` is
+the rebasing isometry with no Witt construction, and the `ScalarExtensionEquiv`
+namespace states no scalar extension equivalence.
 -/
 
 module

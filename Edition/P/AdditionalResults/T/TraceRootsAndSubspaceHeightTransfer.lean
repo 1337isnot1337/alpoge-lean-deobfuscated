@@ -15,7 +15,7 @@ open ThetaMatrixArithmetic (queryKey)
 
 abbrev frameZeroSet {ι : Type} (a : Matrix ι ι ℤ) : Matrix ι ι ℝ := a.map Int.cast
 
-theorem nsmul_eq_zero_of_mem_kernel {n R : ℕ} (g : GrowthBounds.ContainsSpecialLinear2 R) (l : n ≤ R) : ∃ c ≤ GrowthBounds.E 1 R, stripRegion n c := by
+theorem nsmul_eq_zero_of_mem_kernel {n R : ℕ} (g : GrowthBounds.ScaleAtLeast65536 R) (l : n ≤ R) : ∃ c ≤ GrowthBounds.E 1 R, stripRegion n c := by
   obtain ⟨c, lc, H⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (Fin n) R g ((Fintype.card_fin n).trans_le l)
   refine ⟨c, lc, fun W X ⟨S, b, e⟩ x hx => ?_⟩
   have t : ∀ (A : SquareMatrix n ℚ) s, (A * diagonal s).trace = A.diag ⬝ᵥ s := fun A s => by simp [trace, dotProduct]
@@ -96,13 +96,13 @@ theorem discriminant_estimates_le_bound (n m c x : ℕ) : n * (((1 + m) ^ (n * m
   exact le_trans (show _ ≤ (K + 1) * (x + 2) ^ 2 by nlinarith [Nat.zero_le (K * x), Nat.zero_le (x ^ 2)]) (Nat.mul_le_mul_right ((x + 2) ^ 2) (a K))
 
 open Siegel2 GrowthBounds in
-theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Submodule ℚ (MatrixFamily h ℚ)) (hundred_le_lam : GrowthBounds.ContainsSpecialLinear2 R) (hR : 4 * h ≤ R) (hτ : τ ∈ siegelProof h)
+theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Submodule ℚ (MatrixFamily h ℚ)) (hundred_le_lam : GrowthBounds.ScaleAtLeast65536 R) (hR : 4 * h ≤ R) (hτ : τ ∈ siegelProof h)
     (hU : ∀ z ∈ U, IsInfinitesimallySymplectic z ∧ hcLe2 τ * toR z = toR z * hcLe2 τ) (hs : ThetaMatrixArithmetic.Small2 (U : Set (MatrixFamily h ℚ)) x) :
     ThetaMatrixArithmetic.Small2 {z | z ∈ U ∧ (hcLe2 τ * toR z).trace = 0} ((x + 2) ^ E 5 R : ℕ) := by
   obtain ⟨hFirstCond, hSum, hCubic, -⟩ := (complex_structure_properties h).1 τ hτ
   obtain ⟨m, hm, ⟨e⟩⟩ : ∃ m ≤ R, Nonempty (Fin m ≃ SymplecticIndex h) := ⟨h + h, by omega, ⟨finSumFinEquiv.symm⟩⟩
   let ε : SymplecticIndex h × SymplecticIndex h ≃ Fin (m * m) := (e.prodCongr e).symm.trans finProdFinEquiv
-  obtain ⟨c, lc, hcBound⟩ := nsmul_eq_zero_of_mem_kernel (n := m * m) (hundred_le_lam.E 1) (cross_layer_cons_zero hundred_le_lam (.mul (.pairSub hm) (.pairSub hm)))
+  obtain ⟨c, lc, hcBound⟩ := nsmul_eq_zero_of_mem_kernel (n := m * m) (hundred_le_lam.E 1) (le_E_one_of_Le hundred_le_lam (.mul (.pairSub hm) (.pairSub hm)))
   rw [E_comp] at lc
   obtain ⟨A, a1, a2, a3⟩ := exists_bounded_basis_matrix2 (comap_bounded_of_small ε hs)
   let l : MatrixFamily h ℚ →ₗ[ℚ] ℝ := AddMonoidHom.toRatLinearMap (AddMonoidHom.mk' (fun z => (hcLe2 τ * toR z).trace) fun a b => by
@@ -120,16 +120,16 @@ theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Su
     rw [IsInfinitesimallySymplectic] at hSymplectic
     rw [Siegel2.extendModuli]
     linear_combination (norm := noncomm_ring) -(hSymplectic * hcLe2 τ) - J (Fin h) ℝ * hu1Spec
-  choose q t cartanForm_map_one complement_mul_add theta_structure_properties fourCoordinateTensor using r
+  choose q t cartanForm_map_one complement_mul_add theta_structure_properties htSum using r
   obtain ⟨G, g1, g2⟩ := PureShimura2.FiniteCoords.PeriodDomainPowers.rel q cartanForm_map_one complement_mul_add (fun p => t p.1 p.2) fun p => theta_structure_properties p.1 p.2
   rw [Fintype.card_fin] at g1
   have hm' := hm.trans (le_E 2 R)
   refine joint_consequence_of_inputs (V := U ⊓ LinearMap.ker l) ε (PureShimura2.FiniteCoords.PeriodDomainPowers.sub2 hcBound _ A G x _ a1 g1 (fun v hWitness => (a3 v).1 hWitness.1) fun s => ?_) ((discriminant_estimates_le_bound _ m c x).trans
-    (Nat.pow_le_pow_right (by omega) (up (exists_power_series_correction (k := 2) hundred_le_lam (.add (.mul (.pairSub hm') (.pairSub hm')) (.add (.mul (.add (.mul (.pow (.add .discriminant_estimates_le_bound (.pairSub hm'))
+    (Nat.pow_le_pow_right (by omega) (up (le_E_succ_of_Le (k := 2) hundred_le_lam (.add (.mul (.pairSub hm') (.pairSub hm')) (.add (.mul (.add (.mul (.pow (.add .discriminant_estimates_le_bound (.pairSub hm'))
       (.mul (.mul (.pairSub hm') (.pairSub hm')) (.pairSub hm'))) (.pow (.pairSub hm') .discriminant_estimates_le_bound)) .discriminant_estimates_le_bound) (.pairSub lc)) .discriminant_estimates_le_bound))))))
   rw [← g2]
   have : ∑ j, s j • ∑ k, t j k = Complex.I / 2 * (l (hMax2 ε (s ᵥ* ThetaMatrixArithmetic.queryKey A)) : ℝ) := by
-    simp only [vecMul_cast_eq_sum2, map_sum, map_smul, fourCoordinateTensor, Rat.smul_def]
+    simp only [vecMul_cast_eq_sum2, map_sum, map_smul, htSum, Rat.smul_def]
     push_cast
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring

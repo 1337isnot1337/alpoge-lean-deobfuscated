@@ -16,10 +16,10 @@ noncomputable section
 variable {k Ω : Type} [Field k] [IsAlgClosed k] [Field Ω] [Algebra k Ω] {S : PolarizedDynamicalSystem k} {O V : ValuationSubring Ω}
   {x x' : S.ι → Ω} {y y' : ℤ → S.ι → Ω} {D D' : Ideal S.R}
 
-theorem local_multiplicity_spec (hS : S.ShiftChainCondition) (l : ℕ) (h : D.IsPrime) (h' : S.I ≤ D) : S.Loc l D (S.compare_of_coordinate_dependence l D) ∧ 0 < S.compare_of_coordinate_dependence l D ∧
-    S.compare_of_coordinate_dependence l D ≤ S.d ^ (l * S.n) ∧ ∀ e, S.Loc l D e → S.compare_of_coordinate_dependence l D = e := by
+theorem local_multiplicity_spec (hS : S.ShiftChainCondition) (l : ℕ) (h : D.IsPrime) (h' : S.I ≤ D) : S.Loc l D (S.minLocalExponent l D) ∧ 0 < S.minLocalExponent l D ∧
+    S.minLocalExponent l D ≤ S.d ^ (l * S.n) ∧ ∀ e, S.Loc l D e → S.minLocalExponent l D = e := by
   obtain ⟨e, h1, h2, h3, h4⟩ := S.exists_unique_bounded_local_degree hS l h h'
-  have : S.compare_of_coordinate_dependence l D = e := h4 _ (Nat.sInf_mem (s := {e | S.Loc l D e}) ⟨e, h3⟩)
+  have : S.minLocalExponent l D = e := h4 _ (Nat.sInf_mem (s := {e | S.Loc l D e}) ⟨e, h3⟩)
   rw [this]
   exact ⟨h3, h1, h2, fun e' he => (h4 e' he).symm⟩
 theorem iterate_push_prime_and_divisor_iff (h : D.IsPrime) (h' : S.I ≤ D) (l : ℕ) : (S.push^[l] D).IsPrime ∧ S.I ≤ S.push^[l] D ∧
@@ -31,7 +31,7 @@ theorem iterate_push_prime_and_divisor_iff (h : D.IsPrime) (h' : S.I ≤ D) (l :
     have := ih.1
     exact ⟨Ideal.comap_isPrime _ _, fun P hP => ih.2.1 (S.maps P hP), (S.push_isPrime ih.1 ih.2.1).trans ih.2.2⟩
 theorem local_multiplicity_add_and_zero (hS : S.ShiftChainCondition) (h : D.IsPrime) (h' : S.I ≤ D) (a b : ℕ) :
-    S.compare_of_coordinate_dependence (a + b) D = S.compare_of_coordinate_dependence a D * S.compare_of_coordinate_dependence b (S.push^[a] D) ∧ S.compare_of_coordinate_dependence 0 D = 1 := by
+    S.minLocalExponent (a + b) D = S.minLocalExponent a D * S.minLocalExponent b (S.push^[a] D) ∧ S.minLocalExponent 0 D = 1 := by
   have hp := iterate_push_prime_and_divisor_iff h h' a
   refine ⟨(local_multiplicity_spec hS _ h h').2.2.2 _ (S.loc_mono hS (local_multiplicity_spec hS a h h').1 (local_multiplicity_spec hS b hp.1 hp.2.1).1), ?_⟩
   have := local_multiplicity_spec hS 0 h h'
@@ -157,11 +157,11 @@ theorem finite_nonLocal_divisors (hS : S.ShiftChainCondition) : {c | S.IsPrimeDi
   exact (S.finite_divisors_containing (g := bind₁ S.F Δ) fun h => h1 ((iterate_push_defining_ideal S 1).le h)).subset fun c hc =>
     ⟨hc.1, h2 c hc.1.1 hc.1.2.1 hc.2⟩
 omit [IsAlgClosed k] in
-theorem local_fiber_mono {l l' : ℕ} (h : l ≤ l') : S.controlled_approx_of_same_point O l x ⊆ S.controlled_approx_of_same_point O l' x := fun w hw => by
+theorem local_fiber_mono {l l' : ℕ} (h : l ≤ l') : S.localIterateFiber O l x ⊆ S.localIterateFiber O l' x := fun w hw => by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le' h
   exact ⟨hw.1, by rw [Function.iterate_add_apply, Function.iterate_add_apply, hw.2.1], hw.2.2⟩
 theorem local_degree_lt_of_fiber_difference [IsAlgClosed Ω] (hS : S.ShiftChainCondition) (h : S.GeneralPosition2 x) (hc : IsValuationCenter V x D) (hc' : IsValuationCenter O x D') (hb : ImportedBelow k x V O) {l : ℕ}
-    (h₁ : x' ∈ S.controlled_approx_of_same_point O l x) (h₂ : x' ∉ S.controlled_approx_of_same_point V l x) : S.compare_of_coordinate_dependence l D < S.compare_of_coordinate_dependence l D' := by
+    (h₁ : x' ∈ S.localIterateFiber O l x) (h₂ : x' ∉ S.localIterateFiber V l x) : S.minLocalExponent l D < S.minLocalExponent l D' := by
   have hX : ∀ (w : S.ι → Ω) (i), IsIntegral (hFlatRep k w) (w i) := fun w i => by simpa using is_integral_adjoin_aeval (k := k) w (X i)
   rw [← (local_multiplicity_spec hS l (is_prime_and_ker_le_of_centered hc).1 ((on_of_generic h).trans (is_prime_and_ker_le_of_centered hc).2)).1 Ω x V h hc,
     ← (local_multiplicity_spec hS l (is_prime_and_ker_le_of_centered hc').1 ((on_of_generic h).trans (is_prime_and_ker_le_of_centered hc').2)).1 Ω x O h hc']

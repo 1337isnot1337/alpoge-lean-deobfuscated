@@ -16,12 +16,12 @@ open PureShimura2.SourceHypotheses (shareChannel Good weightedSimplex)
 def hasBoundedIntegralGenerator {D : Datum2} (p E : ℕ) (δ : SquareMatrix D.n ℚ) : Prop :=
   (UniformDedekindZetaZeroFreeRegion → ∃ η ∈ Algebra.adjoin ℚ {δ}, δ ∈ Algebra.adjoin ℚ {η} ∧ D.Hom D η ∧ (∃ N ≤ E, ∃ j, Lower2 (N * p ^ j) η) ∧
     ∃ N ≤ E, 0 < N ∧ IsIntegral ℤ ((N : ℚ) • η)) ∧ True
-def latticeCosetCountBound {D : Datum2} (m p E : ℕ) (t : Vec2 D.n ℤ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : ShiftedBaseIndex D.n) : Prop := 0 < m ∧
+def latticeCosetCountBound {D : Datum2} (m p E : ℕ) (t : Vec2 D.n ℤ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop := 0 < m ∧
   ∀ (N : ℕ) (g : SquareMatrix D.n ℚ), Transfer4.logT p N → D.Hom D g → g *ᵥ matrixCentralizer t = matrixCentralizer t → Lower2 N g → (∃ A, queryKey (γ (N ^ 2)) * g = g * queryKey A) →
     Set.encard {Λ : Set (SquareMatrix D.n ℚ) | ∃ (s : SquareMatrix D.n ℚ) (d : ℕ), D.Hom D s ∧ (∀ a ∈ 𝔱, s *ᵥ a = a) ∧ d.Coprime N ∧ Lower2 d s ∧
       Λ = {B | ∃ (d' : ℕ) (A : SquareMatrix D.n ℤ), d'.Coprime N ∧ (d' : ℚ) • B = s ^ m * queryKey (w (N ^ 2))⁻¹.1 * g * queryKey A}} ≤ E
-def segmentLocalData {D : Datum2} (m p E : ℕ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : ShiftedBaseIndex D.n) : Prop :=
-  latticeCosetCountBound m p E t γ w 𝔱 ∧ x ∈ D.scheme_bound_of_auxiliary_inputs U y ∧ 𝔱 ≤ U ∧ (∀ M, Transfer4.logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧ True
+def segmentLocalData {D : Datum2} (m p E : ℕ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop :=
+  latticeCosetCountBound m p E t γ w 𝔱 ∧ x ∈ D.subspaceSlice U y ∧ 𝔱 ≤ U ∧ (∀ M, Transfer4.logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧ True
 def mul_supported (n : ℕ) : ℕ := ((n + 1) ^ n).factorial * n.factorial
 variable (S : Scheme2) (D : Datum2) (R : ℕ)
 section

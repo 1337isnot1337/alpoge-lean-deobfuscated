@@ -1,7 +1,9 @@
 /- Reading edition
-Shows that under the window-scale hypotheses there are constants C and c bounding the norm
-of the projected modular family built from a window-indicator vanishing-weight family
-evaluated on nondegenerate simplex data.
+Shows there are natural constants C and c such that, under the ScaleBounds7 and
+FilterParameterBounds hypotheses parametrized by C and c and the logarithmic bound
+on Q, the norm of the pushForward of the rational-approximant structural data built from
+a window-indicator vanishing-weight family, evaluated on Uniform2 data
+X : SampleDomain → weightedSimplex 𝓔 N, is at most sc.T ^ (1 / 1000 : ℝ).
 -/
 
 module
@@ -26,7 +28,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 
 theorem exists_projected_family_norm_bound : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)],
       (∀ i, Real.log (Q i) ≤ sc.T ^ (1 / 1000 : ℝ) / 2) →
     ∀ J : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q α.2) (windowIndicatorSum g i₀ kl logTwoSteps α),
@@ -79,8 +81,8 @@ theorem exists_projected_family_norm_bound : ∃ C c : ℕ, ∀ (w : ZeroEstimat
     have hB : Uniform2 fun o => shiftModVector (𝓔 := 𝓔) (N := N) 1 (C o) (X o) :=
       TransferCertificate.nondegenerate_comp_balanced shiftModVector_balanced (pair2 C X) hCX
     have hpi := WindowIndicatorFamilies.window_family_transfer_bound hE.prime_power_scale_of_bounds hS J _ hB
-    have hCNondeg : Uniform2 C := (nondegenerate_pair_iff.1 hCX).1
-    have hF := WeightedNormEstimates2.partition_norm_sq_le_log_card w.A.toEquivariantModel hCNondeg (Z := C) (fun _ _ h => h)
+    have hCUniform : Uniform2 C := (nondegenerate_pair_iff.1 hCX).1
+    have hF := WeightedNormEstimates2.partition_norm_sq_le_log_card w.A.toEquivariantModel hCUniform (Z := C) (fun _ _ h => h)
     have hNormLe : norm2 (partitionValue w.A.toEquivariantModel C) ≤ sc.T ^ (1 / 1000 : ℝ) / 2 := by
       have h1 : Real.log (Fintype.card (ResidueBox (κ := κ) Q)) ≤ (sc.T ^ (1 / 1000 : ℝ) / 2) ^ 2 := by
         have := mul_le_mul_of_nonneg_right (hcard.trans (by linarith : Θ ^ 4 ≤ sc.T ^ (1 / 1000 : ℝ) / 2))

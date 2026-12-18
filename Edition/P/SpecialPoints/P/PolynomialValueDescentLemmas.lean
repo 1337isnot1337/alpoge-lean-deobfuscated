@@ -16,7 +16,7 @@ open MvPolynomial PureShimura2 PureShimura2.LatticeModel PureShimura2.TangentSym
 
 variable {σ τ : Type} [Fintype σ] [Fintype τ] {R R' : ℕ}
 theorem lexKey_card_le (h : Fintype.card σ ≤ R) : lexKey ℂ (σ → ℂ) ≤ R := (Fintype.card_congr (Equiv.prodPUnit σ)).trans_le h
-theorem bounded_A_level (b : ContainsSpecialLinear2 R) (k : ℕ) : ContainsSpecialLinear2 (A k R) := b.trans (le_ack_iterate2 k R)
+theorem bounded_A_level (b : ScaleAtLeast65536 R) (k : ℕ) : ScaleAtLeast65536 (A k R) := b.trans (le_ack_iterate2 k R)
 theorem algebraic_over_coords_mono3 {x : σ → ℂ} {z : τ → ℂ} (h : firstRadius ℂ R x z) (l : R ≤ R') : firstRadius ℂ R' x z := fun j => (h j).imp fun _ k => ⟨permutation_expansion_mono k.1 l, k.2⟩
 theorem polynomial_bound_map_of_coeff_bound {K : Type} [CommRing K] [Algebra K ℂ] {P : MvPolynomial σ K} (d : P.totalDegree ≤ R)
     (h : ∀ m, flagWeightsSatisfy R (algebraMap K ℂ (P.coeff m))) : productCoeff R (map (algebraMap K ℂ) P) :=
@@ -76,7 +76,7 @@ theorem eval2 {D : Datum2} {C : D.ThetaFamilyData} {s K N} (g : normProduct.Glob
     ((congrArg _ (Subring.closure_le.2 l u1)).trans (map_units_inv x₀ u).symm)) l)
 
 def FrameworkConditions (P : σ → MvPolynomial τ ℤ) (a : σ → ℂ) (b : τ → ℂ) : Prop := a = fun l => aeval b (P l)
-theorem invariant_polynomial_graph (b : ContainsSpecialLinear2 R) {S : (τ → ℂ) → Prop} (d : coeffBound2 R S) {P : σ → MvPolynomial τ ℤ} (p : ∀ l, SizeAtMost2 R (P l)) :
+theorem invariant_polynomial_graph (b : ScaleAtLeast65536 R) {S : (τ → ℂ) → Prop} (d : coeffBound2 R S) {P : σ → MvPolynomial τ ℤ} (p : ∀ l, SizeAtMost2 R (P l)) :
     coeffBound2 R fun a : (σ → ℂ) × (τ → ℂ) => S a.2 ∧ FrameworkConditions P a.1 a.2 := fun _ a _ a' e h => ⟨d _ _ _ _ (eqv_snd e) h.1, funext fun l => by
   have k : ∀ a : (σ → ℂ) × (τ → ℂ), eval (Sum.elim a.1 a.2) (rename Sum.inr (map (algebraMap ℤ ℂ) (P l))) = aeval a.2 (P l) := fun a => by
     rw [eval_rename, eval_map]; rfl

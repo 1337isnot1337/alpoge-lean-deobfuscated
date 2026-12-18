@@ -88,7 +88,7 @@ import P.Arithmetic.B.BoundedConstructionAssembly
 
 namespace ArithmeticCore.ValuedFunctionFields.GluingAndGenusBound
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem gauss_valuation_and_basis_steps : GaussValuationAndBasisSteps where
   baseInput7 := gauss_norm_step_holds
   localInput6 := gauss_unit_characterization
   globalInput3 := valuation_eq_gauss_on_aeval
@@ -171,6 +171,6 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   conclusionInput := galois_action_reduction
   conclusionData := bounded_construction_assembly
 
-theorem done : FunctionFieldInputs → NormMeanDegreeAxioms → ImportedModelsCofinite ∧ TransitivityStatement ∧ GaussPointProperties := joint_conclusions_of_parameter_estimates slope_one_ingredients
+theorem done : FunctionFieldInputs → NormMeanDegreeAxioms → ImportedModelsCofinite ∧ TransitivityStatement ∧ GaussPointProperties := joint_conclusions_of_parameter_estimates gauss_valuation_and_basis_steps
 
 end ArithmeticCore.ValuedFunctionFields.GluingAndGenusBound

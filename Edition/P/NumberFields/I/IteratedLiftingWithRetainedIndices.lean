@@ -9,25 +9,25 @@ import P.NumberFields.R.RelativeNearInvarianceAmplification
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace IteratedLiftingWithRetainedIndices
 
 private theorem centered_add_centered6 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) :
-    u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
-  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
+    u.centerByFirstMoment ⊞₂ v.centerByFirstMoment = (u ⊞₂ v).centerByFirstMoment := by
+  rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
+    Filtration2.translate2_translate2, Filtration2.firstMoment_box, neg_add_rev]
 
 private theorem norm_centered_add_smul_le_twice {A : LocalExpansionData} (g : finiteRenamingGroup) (y : A.M.F) :
-    MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ 2 * MetricCone.norm2 y.center2 := by
-  have hg : dist (g • y).center2 0 = dist y.center2 0 := by
-    change dist (A.toEquivariantModel.modularAction g y).center2 0 = _
-    rw [Filtration2.center2, Filtration2.center2, A.toEquivariantModel.degree_actOn]
-    change dist (A.toEquivariantModel.modularAction g (y.translate2 (-y.mean2))) 0 = _
-    calc _ = dist (A.toEquivariantModel.modularAction g (y.translate2 (-y.mean2))) (A.toEquivariantModel.modularAction g 0) := by
+    MetricCone.norm2 (y ⊞₂ g • y).centerByFirstMoment ≤ 2 * MetricCone.norm2 y.centerByFirstMoment := by
+  have hg : dist (g • y).centerByFirstMoment 0 = dist y.centerByFirstMoment 0 := by
+    change dist (A.toEquivariantModel.actOn g y).centerByFirstMoment 0 = _
+    rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, A.toEquivariantModel.firstMoment_actOn]
+    change dist (A.toEquivariantModel.actOn g (y.translate2 (-y.firstMoment))) 0 = _
+    calc _ = dist (A.toEquivariantModel.actOn g (y.translate2 (-y.firstMoment))) (A.toEquivariantModel.actOn g 0) := by
           rw [A.toEquivariantModel.actOn_zero]
       _ = _ := (A.toEquivariantModel.isometry_actOn g).dist_eq _ _
-  have hb := MetricCone.dist_box_eq_of_compatible y.center2 (g • y).center2 0 0
+  have hb := MetricCone.dist_box_le_add_dist y.centerByFirstMoment (g • y).centerByFirstMoment 0 0
   rw [MetricCone.box_zero] at hb
   unfold MetricCone.norm2
   rw [← centered_add_centered6]
@@ -80,7 +80,7 @@ theorem iterated_lifting_with_retained_indices : weightBoundIterationStep := by
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoLeWidth, by linarith⟩
     obtain ⟨⟨g, hoff, hgBound⟩, -⟩ := hSumHeight S I₀ I y δ e m hI low hsym
     have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.modularAction g
-    have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction ly g
+    have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := GrowthScaleModels.FiltrationApproximation.isIntegerStep_actOn ly g
     have Dg : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
     have hActiveGy : S.ActiveKeysBounded (g • y) := ⟨fg, hStepGy.mono hRhoLeWidth, by rw [Dg]; exact low.2.2⟩
     obtain ⟨hDz, -⟩ := hT S y (g • y) low hActiveGy
@@ -96,10 +96,10 @@ theorem iterated_lifting_with_retained_indices : weightBoundIterationStep := by
       ⟨compatibility_of_successive_data.box fg, hStepBox, hDBoxLe⟩ hDoubleRhoBound hPowBound hgBound hSqrtTwoDeltaNonneg hTwoENonneg hm'
     rw [sqrt_two_div_pow_eq_div_pow_succ] at IH
     set q := 2 * δ / √2 ^ (j + 1)
-    set Y := MetricCone.norm2 y.center2
+    set Y := MetricCone.norm2 y.centerByFirstMoment
     have hY : 0 ≤ Y := MetricCone.normOf_nonneg _
     have hc : 0 ≤ a₀ + j * a' := add_nonneg ha₀ (mul_nonneg (Nat.cast_nonneg j) ha')
-    have hMulLe73 : (a₀ + j * a') * MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ (a₀ + j * a') * (2 * Y) :=
+    have hMulLe73 : (a₀ + j * a') * MetricCone.norm2 (y ⊞₂ g • y).centerByFirstMoment ≤ (a₀ + j * a') * (2 * Y) :=
       mul_le_mul_of_nonneg_left (norm_centered_add_smul_le_twice g y) hc
     have haYNonneg : 0 ≤ a' * Y := mul_nonneg ha' hY
     nlinarith

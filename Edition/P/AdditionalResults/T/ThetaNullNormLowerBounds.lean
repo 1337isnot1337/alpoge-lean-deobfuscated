@@ -38,7 +38,7 @@ theorem thetaNull_nonvanishing (d : 2 ∣ r) (z : r ≠ 0) (s : CellAssignment �
   intro b
   obtain ⟨c, hc⟩ := Function.ne_iff.1 (s.thetaTorsion_ne_zero even_two two_ne_zero ((2 : ℝ)⁻¹ • withTensor (hpq2 b)))
   have h1 : thetaChar Ω (withTensor (hpq2 b + hpq2 c)) ≠ 0 := by
-    simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, Pi.zero_apply, Nat.cast_ofNat] at hc
+    simp only [Transcendence.K.scaledTranslatedThetaChar, translateWitt, Pi.zero_apply, Nat.cast_ofNat] at hc
     rw [smul_inv_smul₀ two_ne_zero] at hc
     rw [to_real_add2, to_real_torsion_rep c]
     exact right_ne_zero_of_mul hc

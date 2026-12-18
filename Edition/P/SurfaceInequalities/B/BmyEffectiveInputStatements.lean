@@ -156,7 +156,7 @@ def BranchWeightAlternative : Prop := ∃ c' : ℕ × ℕ × ℕ → ℝ, ShiftC
   ∃ (c : Fin g → ∀ w, Matrix (Fin (dim g w)) (Fin (dim g w)) F) (q : F),
     IsShortOffDiagonal g n₀ n₁ c q (A * (B + ht b + logAbsDiscriminant2 F + 1)) ∧ ∀ (v : AbsoluteValue Qbar ℝ) (l : FinitePlace F) (t : ℝ),
       IsNonarchimedean v → 0 < t → (∀ a : F, v (up a) = l a ^ t) →
-        (2 * g - 2) * exists_prime_valuation_of_not_integral v b u r ≤ t * (R l * logAbsNorm l + (2 * g - 2) * (P.ramificationIndex l - Real.log (l N₀.factorial))) ∨
+        (2 * g - 2) * logSupDividedDifferenceDet v b u r ≤ t * (R l * logAbsNorm l + (2 * g - 2) * (P.ramificationIndex l - Real.log (l N₀.factorial))) ∨
         v (N₀.factorial : Qbar) = 1 ∧ ∃ k, HasRescaledSpreadBound v X b n₀ n₁ (changeBasisFamily e (c k)) (up q) J u
           (t * (R l * logAbsNorm l + (2 * g - 2) * (P.ramificationIndex l - Real.log (l N₀.factorial))))
 

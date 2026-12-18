@@ -53,7 +53,7 @@ theorem published_result : AlgebraicRelationProperty := by
   generalize f * t = h at h0
   intro x
   have p : (0 : ℤ) < 2 * h := by positivity
-  have nu : ∀ τ (c : LayeredIndex g (2 * h)), bound_of_combined_polynomial_families (2 * h) τ c = hShiftIndep2 h τ fun i => (c i : ℕ) := fun τ c =>
+  have nu : ∀ τ (c : LayeredIndex g (2 * h)), thetaConstantAtLevel (2 * h) τ c = hShiftIndep2 h τ fun i => (c i : ℕ) := fun τ c =>
     congrArg (exceptionRateNNReal τ) (funext fun i => by push_cast; rfl)
   have dec : ∀ w : AuxVar2 g, ∃ (r : LayeredIndex g (2 * h)) (n : AuxVar2 g), w = (fun i => ((r i : ℕ) : ℤ)) + (2 * h : ℤ) • n := fun w =>
     ⟨fun i => ⟨(w i % (2 * h)).toNat, by have := Int.emod_lt_of_pos (w i) p; omega⟩, fun i => w i / (2 * h),
@@ -67,7 +67,7 @@ theorem published_result : AlgebraicRelationProperty := by
   have := level_theta_quartic_relation h0 hτ a (-a) (-a) (-a) a (by rw [two_smul]; abel)
   rw [S.even] at this
   refine (congrArg _ (by rw [nu]; ring)).trans (this.trans (Finset.sum_congr rfl fun m _ => ?_))
-  rw [e, S.remaining_condition, neg_add_cancel, zero_add, pow_add, ← hk, ← hk, nu, show hShiftIndep2 h τ ((h : ℤ) • basisThreePointLimit m) = bound_of_combined_polynomial_families (2 * f) τ
+  rw [e, S.remaining_condition, neg_add_cancel, zero_add, pow_add, ← hk, ← hk, nu, show hShiftIndep2 h τ ((h : ℤ) • basisThreePointLimit m) = thetaConstantAtLevel (2 * f) τ
     fun i => ⟨m i * f, Nat.mul_lt_mul_of_pos_right (m i).2 hfPos⟩ from congrArg (exceptionRateNNReal τ) (funext fun i => by
       simp only [basisThreePointLimit, Pi.smul_apply, smul_eq_mul]; push_cast; field_simp)]
   ring

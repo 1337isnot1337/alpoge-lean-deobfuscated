@@ -1,7 +1,14 @@
 /- Reading edition
-Characterizes membership of a0e^{−x} in exponential bands via floor conditions on
-log(a0/μ)/η, proves uniformization nonnegativity, and builds scale grids compatible with
-indicator profiles.
+Proves exponential band criteria: a₀ * Real.exp (-x) lies in the stated Set.Ioc band
+exactly when (M - t - 1) * η ≤ x < (M - t) * η, and, for a₀, η, μ > 0, μ lies in the
+corresponding band exactly when ⌊Real.log (a₀ / μ) / η⌋ = M - t - 1
+(mem_band_iff_floor_eq). It proves stepFiber is nonnegative. It also proves
+exists_scale_grid_for_profiles: there are thresholds c₀ and x₀ such that, when
+c₀ ≤ bound5 and x₀ ≤ Support2.x, every component bi has an ExtendedGridPoint g with Support2.a₀ / R.q₀ ^ 3 ≤ g.β ≤
+Support2.a₀ / R.q₀, (g.K : ℝ) ≤ Support2.x ^ (a + 12), Real.exp (g.K * g.η) ≤ 2, and
+GaloisWeightFamily.On2 compatibility with indicatorProfile2.
+Warning: uniformization_nonneg proves 0 ≤ Support2.stepFiber b τ u; no uniformization
+object appears in its statement.
 -/
 
 module
@@ -83,18 +90,18 @@ theorem uniformization_nonneg {β₀ A a : ℝ} {c : ℕ} {B : ℝ} (Support2 : 
   split_ifs <;> positivity
 
 theorem exists_scale_grid_for_profiles :
-    ∀ (β₀ A a : ℝ) (K₀ Q cH : ℕ), ∃ c₀ : ℕ, ∀ bound5 : ℕ, c₀ ≤ bound5 → ∀ (windowProfileFamily2 upperExponent c : ℕ) (B : ℝ), ∃ x₀ : ℝ,
-    ∀ (Support2 : ZeroDensityData L β₀ A a c B) (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent), x₀ ≤ Support2.x →
+    ∀ (β₀ A a : ℝ) (K₀ Q cH : ℕ), ∃ c₀ : ℕ, ∀ bound5 : ℕ, c₀ ≤ bound5 → ∀ (windowProfileFamily upperExponent c : ℕ) (B : ℝ), ∃ x₀ : ℝ,
+    ∀ (Support2 : ZeroDensityData L β₀ A a c B) (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily bound5 upperExponent), x₀ ≤ Support2.x →
     ∀ bi : Fin Support2.I × Fin R.componentInterval, ∃ g : ExtendedGridPoint, Support2.a₀ / (R.q₀ : ℝ) ^ 3 ≤ g.β ∧ g.β ≤ Support2.a₀ / R.q₀ ∧
       (g.K : ℝ) ≤ Support2.x ^ (a + 12) ∧ Real.exp (g.K * g.η) ≤ 2 ∧
       GaloisWeightFamily.On2 g Support2.sc.n (indicatorProfile2 Support2.a₀ (R.S (.inr bi))) := by
   intro β₀ A a K₀ Q cH
   obtain ⟨c₀, hc₀⟩ := RefinedSetup.normalized_model_identities (L := L) β₀ A a K₀ Q cH
-  refine ⟨c₀, fun bound5 scale windowProfileFamily2 upperExponent c B => ?_⟩
-  obtain ⟨x₁, hx₁⟩ := hc₀ bound5 scale windowProfileFamily2 upperExponent c B
+  refine ⟨c₀, fun bound5 hc0LeBound5 windowProfileFamily upperExponent c B => ?_⟩
+  obtain ⟨x₁, hx₁⟩ := hc₀ bound5 hc0LeBound5 windowProfileFamily upperExponent c B
   refine ⟨max x₁ 8, fun Support2 R hx bi => ?_⟩
   have hEightLeX : (8 : ℝ) ≤ Support2.x := le_trans (le_max_right _ _) hx
-  obtain ⟨-, -, -, hThresholdBound, -⟩ := hx₁ Support2 R (le_trans (le_max_left _ _) hx)
+  obtain ⟨-, -, -, hComponentGridSpec, -⟩ := hx₁ Support2 R (le_trans (le_max_left _ _) hx)
   have hx0 : 0 < Support2.x := by linarith
   have hx1 : 1 ≤ Support2.x := by linarith
   have hT : (100 : ℝ) ≤ Support2.sc.T := Support2.sc.hundred_le_T
@@ -205,7 +212,7 @@ theorem exists_scale_grid_for_profiles :
       · exact complement_le (fun τ u => uniformization_nonneg Support2 bi.1 τ u) τ u
       · exact Nat.cast_nonneg _
     intro τ
-    obtain ⟨-, -, g', -, -, hGSpec⟩ := hThresholdBound (.inr bi)
+    obtain ⟨-, -, g', -, -, hGSpec⟩ := hComponentGridSpec (.inr bi)
     obtain ⟨⟨hmeas, hbdd, hanti, -⟩, -, -⟩ := hGSpec τ
     refine ⟨⟨hmeas, hbdd, hanti, fun m hm => ?_⟩, ⟨fun d t ht μ hμ μ' hμ' => ?_, fun d μ hoff => ?_⟩, ?_⟩
     ·

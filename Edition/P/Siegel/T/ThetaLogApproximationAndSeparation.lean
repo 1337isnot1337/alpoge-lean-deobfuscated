@@ -41,9 +41,9 @@ private theorem continuousOn_arithmeticAction2 (γ : SubFamily g) : ContinuousOn
   exact (h4 _ (h2 γ).1).1
 
 private theorem norm_bounds_of_theta_permutation {M : ℕ} {σ τ : CoordinateFamily g} (π : LayeredIndex g M ≃ LayeredIndex g M) (ζ : LayeredIndex g M → ℂ)
-    (hζ : ∀ i, ‖ζ i‖ = 1) (s : ℂ) (h : ∀ i, bound_of_combined_polynomial_families M σ (π i) = s * ζ i * bound_of_combined_polynomial_families M τ i)
+    (hζ : ∀ i, ‖ζ i‖ = 1) (s : ℂ) (h : ∀ i, thetaConstantAtLevel M σ (π i) = s * ζ i * thetaConstantAtLevel M τ i)
     (T : Finset (LayeredIndex g M)) :
-    ‖bound_of_combined_polynomial_families M σ‖ ≤ ‖s‖ * ‖bound_of_combined_polynomial_families M τ‖ ∧
+    ‖thetaConstantAtLevel M σ‖ ≤ ‖s‖ * ‖thetaConstantAtLevel M τ‖ ∧
       ‖ratIndicator M (T.map π.toEmbedding) σ‖ = ‖s‖ ^ T.card * ‖ratIndicator M T τ‖ := by
   constructor
   · refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun j => ?_
@@ -76,14 +76,14 @@ theorem local_log_approximation_separation : LocalLogApproximationAndSeparation 
     norm_eq_one_of_pow_eq_one (hζ i) (mul_ne_zero (by norm_num) (pow_ne_zero _ hM.ne'))
   obtain ⟨hnorm, hProductNorm⟩ := norm_bounds_of_theta_permutation π ζ hZetaNormOne s hsi T
   rw [hB.card T hT] at hProductNorm
-  have hScaledNormPowLe : ε * ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ ^ 4 ^ g ≤ ‖ratIndicator M (T.map π.toEmbedding) (act2 γ.1 τ)‖ := by
+  have hScaledNormPowLe : ε * ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ ^ 4 ^ g ≤ ‖ratIndicator M (T.map π.toEmbedding) (act2 γ.1 τ)‖ := by
     rw [hProductNorm]
-    calc ε * ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ ^ 4 ^ g ≤ ε * (‖s‖ * ‖bound_of_combined_polynomial_families M τ‖) ^ 4 ^ g := by gcongr
-      _ = ‖s‖ ^ 4 ^ g * (ε * ‖bound_of_combined_polynomial_families M τ‖ ^ 4 ^ g) := by ring
+    calc ε * ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ ^ 4 ^ g ≤ ε * (‖s‖ * ‖thetaConstantAtLevel M τ‖) ^ 4 ^ g := by gcongr
+      _ = ‖s‖ ^ 4 ^ g * (ε * ‖thetaConstantAtLevel M τ‖ ^ 4 ^ g) := by ring
       _ ≤ ‖s‖ ^ 4 ^ g * ‖ratIndicator M T τ‖ := by gcongr
   obtain ⟨⟨i, hi⟩, -, hDecompBound⟩ := hDecayBound _ hσ
   have hEpsilonDeltaLeDecay : ε * δ ^ 4 ^ g ≤ C * Real.exp (-(δ * imaginaryTrace (act2 γ.1 τ))) := by
-    calc ε * δ ^ 4 ^ g ≤ ε * ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ ^ 4 ^ g := by
+    calc ε * δ ^ 4 ^ g ≤ ε * ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ ^ 4 ^ g := by
           gcongr
           exact hi.trans (norm_le_pi_norm _ i)
       _ ≤ _ := hScaledNormPowLe

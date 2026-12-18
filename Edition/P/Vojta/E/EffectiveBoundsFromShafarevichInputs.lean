@@ -1,6 +1,5 @@
 /- Reading edition
-Derives a consequence of effective Shafarevich bounds, proves computability of a shifted
-Ackermann function and assembles three effective results including a mixed Shimura bound.
+Derives a plane model height bound from an assumed small model input, proves computability of `fun b => ack 28 (b + 5)`, and assembles imported ingredients into a conjunction of explicit bounds, degree difference bounds, and a local log norm bound. Warning: plain binders `top`, `zero`, `le`, and `two` are components of the assumed data and do not state their own types; `upper_bound2` is an imported name with a suffix.
 -/
 
 import P.SurfaceInequalities.B.BmyMainConsequences
@@ -13,7 +12,7 @@ namespace ArithmeticCore.Vojta
 
 open Module NumberField SmoothCurveData
 
-theorem point_bound_of_effective_shafarevich {A : ℕ → ℕ} (h : SmallModel2 A) : PlaneModelHeightBound2 A := fun F _ _ C S a two good ha => by
+theorem plane_model_height_bound_of_small_model {A : ℕ → ℕ} (h : SmallModel2 A) : PlaneModelHeightBound2 A := fun F _ _ C S a two good ha => by
   obtain ⟨z, G, top, hGPos, zero, le, small⟩ := h F C S two good
   refine ⟨z, G, hGPos, ⟨top, hGPos.ne_zero, zero, le⟩, le_trans ?_ (upper_bound2 S ha ha)⟩
   have one : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast finrank_pos
@@ -35,14 +34,14 @@ namespace ArithmeticCore.BogomolovMiyaokaYauTheory
 open Inputs
 
 theorem effective_bounds_of_inputs : CombinedExplicitBoundsForm ∧ EffectiveDegreeDifferenceBounds ∧ EffectiveLocalLogNormBound :=
-  Vojta.slope_one_ingredients.combinedExplicitBounds Vojta.jump_iterate_property scheme_inputs_hold change (EquivariantFiltrationPair.dualising_smoothness_reduction_holds final_consequence.2.2.1 final_consequence.2.2.2.1 final_consequence.2.2.2.2) reduction_index_support_vanishing
-    hasBasicBound.log_differential_dependence ((Vojta.point_bound_of_effective_shafarevich SmoothCurveData.importedSmallModelProof).to_uniform_model_bound Vojta.computable_ack_twenty_eight_shift) _ TangentBounds.explicit_inequalities_hold.1
+  Vojta.definability_and_height_statements.combinedExplicitBounds Vojta.jump_iterate_property scheme_inputs_hold change (EquivariantFiltrationPair.dualising_smoothness_reduction_holds final_consequence.2.2.1 final_consequence.2.2.2.1 final_consequence.2.2.2.2) reduction_index_support_vanishing
+    hasBasicBound.log_differential_dependence ((Vojta.plane_model_height_bound_of_small_model SmoothCurveData.importedSmallModelProof).to_uniform_model_bound Vojta.computable_ack_twenty_eight_shift) _ TangentBounds.explicit_inequalities_hold.1
     TangentBounds.explicit_inequalities_hold.2.1
 
 theorem combinedExplicitBounds : CombinedExplicitBoundsForm := effective_bounds_of_inputs.1
 
-theorem mixed_shimura_first_consequence : EffectiveDegreeDifferenceBounds := effective_bounds_of_inputs.2.1
+theorem effective_degree_difference_bounds : EffectiveDegreeDifferenceBounds := effective_bounds_of_inputs.2.1
 
-theorem mixed_shimura_second_consequence : EffectiveLocalLogNormBound := effective_bounds_of_inputs.2.2
+theorem effective_local_log_norm_bound : EffectiveLocalLogNormBound := effective_bounds_of_inputs.2.2
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory

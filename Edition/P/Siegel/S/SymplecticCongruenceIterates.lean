@@ -9,7 +9,7 @@ import P.Siegel.A.AlgebraicityAndIntegralityOfThetaValues
 set_option autoImplicit false
 noncomputable section
 namespace Siegel2.FrobeniusInputs
-open Matrix Complex Siegel2.hMulBound6
+open Matrix Complex Siegel2.CongruenceAndGaloisLifting
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 open Siegel2.uniformHeightOrSubspace Siegel2.ValuationGaloisDescent
@@ -37,7 +37,7 @@ def PreservesNearInteger (K : ℕ) (v : TensorMatrix g ℤ) (h : MatrixFamily g 
 
 theorem gather_invertible {K : ℕ} {h : MatrixFamily g ℤ} (s : depth4 K h) : ∃ h', gatherAt K h' * gatherAt K h = 1 ∧ gatherAt K h * gatherAt K h' = 1 := by
   have : gatherAt K (-(J (Fin g) ℤ * hᵀ * J (Fin g) ℤ)) * gatherAt K h = 1 := by
-    rw [← map_mul, neg_mul, mul_assoc, mul_assoc, map_neg, map_mul, ← mul_assoc hᵀ, hMulBound6.matrix_congr_iff_exists_smul.1 s, ← map_mul,
+    rw [← map_mul, neg_mul, mul_assoc, mul_assoc, map_neg, map_mul, ← mul_assoc hᵀ, CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 s, ← map_mul,
       J_squared, map_neg, neg_neg, map_one]
   exact ⟨_, this, mul_eq_one_comm.1 this⟩
 theorem symplectic_pow {K : ℕ} {h : MatrixFamily g ℤ} (s : depth4 K h) (n : ℕ) : depth4 K (h ^ n) := by
@@ -48,7 +48,7 @@ theorem symplectic_pow {K : ℕ} {h : MatrixFamily g ℤ} (s : depth4 K h) (n : 
     rw [depth4, pow_succ, transpose_mul]
     simpa only [mul_assoc] using this
 theorem centralizer_congr {K : ℕ} {v : TensorMatrix g ℤ} {h h' : MatrixFamily g ℤ} (c : CongruentMod K h h') (m : PreservesNearInteger K v h) : PreservesNearInteger K v h' := by
-  simp only [PreservesNearInteger, hMulBound6.matrix_congr_iff_exists_smul, map_mul] at *
+  simp only [PreservesNearInteger, CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul, map_mul] at *
   rwa [← c]
 theorem centralizer_pow {K : ℕ} {v : TensorMatrix g ℤ} {h : MatrixFamily g ℤ} (s : depth4 K h) (m : PreservesNearInteger K v h) (n : ℕ) : PreservesNearInteger K v (h ^ n) := by
   obtain ⟨h', one_le_I_two, alpha_add_three_le_two_pow_I_two⟩ := gather_invertible s
@@ -58,7 +58,7 @@ theorem centralizer_pow {K : ℕ} {v : TensorMatrix g ℤ} {h : MatrixFamily g �
     intro A B c
     have a := m A (h * A * h')
     have b := ih (h * A * h') B
-    simp only [hMulBound6.matrix_congr_iff_exists_smul, map_mul, pow_succ] at a b c ⊢
+    simp only [CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul, map_mul, pow_succ] at a b c ⊢
     rw [mul_assoc, a (by rw [mul_assoc _ (gatherAt K h'), one_le_I_two, mul_one]), ← mul_assoc, b, mul_assoc]
     rw [← mul_assoc, ← mul_assoc, c, mul_assoc, mul_assoc, alpha_add_three_le_two_pow_I_two, mul_one]
 theorem mapList_add (v : TensorMatrix g ℤ) (A B : MatrixFamily g ℤ) (e : ℤ) : map_mem2 v (A + e • B) = map_mem2 v A + e • map_mem2 v B := by

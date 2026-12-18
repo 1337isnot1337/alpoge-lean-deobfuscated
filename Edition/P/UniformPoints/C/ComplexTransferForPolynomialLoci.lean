@@ -58,7 +58,7 @@ theorem exists_polynomial_eval_linear_map [Fintype κ] [Algebra k₀ k] (l : k �
   simp only [Function.comp_apply, ← map_pow, ← map_prod]
   rw [eval_monomial, Finsupp.prod_pow, mul_comm (A.coeff a), ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
 
-theorem normalize_with_positions [IsAlgClosed k] [CharZero k] [Fintype ι] [Fintype κ] {σ C : ℕ} (π : κ → ι) (H : ∀ (α : Type) (q : α → MvPolynomial ι ℂ) w,
+theorem control_image_basicLocallyClosedSet_of_complex [IsAlgClosed k] [CharZero k] [Fintype ι] [Fintype κ] {σ C : ℕ} (π : κ → ι) (H : ∀ (α : Type) (q : α → MvPolynomial ι ℂ) w,
     (∀ a, (q a).totalDegree ≤ σ) → w.totalDegree ≤ σ → Control C ((· ∘ π) '' basicLocallyClosedSet q w)) (q : α → MvPolynomial ι k) (w : MvPolynomial ι k)
     (dq : ∀ a, (q a).totalDegree ≤ σ) (hWDegLe : w.totalDegree ≤ σ) : Control C ((· ∘ π) '' basicLocallyClosedSet q w) := by
   intro x hx P hP

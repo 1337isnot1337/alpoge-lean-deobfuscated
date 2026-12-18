@@ -1,6 +1,7 @@
 /- Reading edition
 Establishes wedge transformation laws, rigidity criteria for initial spans of independent
-vectors, and a logarithmic sum bound from successive ratio estimates.
+vectors, a logarithmic sum bound from successive ratio estimates, and explicit lower
+bounds for a product size factor.
 -/
 
 import P.ExplicitBounds.L.LocalSchemesAndExteriorCoordinates
@@ -123,7 +124,7 @@ theorem initial_vector_mem_initial_span (x : Fin n → Fin n → K) {k : ℕ} (h
   exact Submodule.subset_span (Set.mem_range_self a)
 
 theorem initial_span_rigid_of_wedge_span {R : ℕ} (L : Fin R → Fin n → K) {x : Fin n → Fin n → K}
-    (hli : LinearIndependent K x) {k : ℕ} (hk : k < n) (hkPos4 : 1 ≤ k)
+    (hli : LinearIndependent K x) {k : ℕ} (hk : k < n) (hkPos : 1 ≤ k)
     (hE : wedgeRelationSpace L (wedge2 (initialFamily x k hk.le)) =
       Submodule.span K {wedge2 (initialFamily x k hk.le)}) : IsDeterminedByWedgeRelations L (spanFirstVectors x k) := by
   have hfr := finrank_initial_span hli hk.le
@@ -136,31 +137,31 @@ theorem initial_span_rigid_of_wedge_span {R : ℕ} (L : Fin R → Fin n → K) {
     rw [h0, finrank_top, Module.finrank_fin_fun] at hfr
     omega
 
-theorem sum_log_le_of_successive_ratio_bound {n index3 : ℕ} (lam : Fin n → ℝ) (hLamPos4 : ∀ j, 0 < lam j)
-    (hlm : Monotone lam) (hOneLe26 : 1 ≤ index3) (hIndexLe5 : index3 ≤ n) (hLast4 : ∀ h : index3 - 1 < n, lam ⟨index3 - 1,
+theorem sum_log_le_of_successive_ratio_bound {n startIndex : ℕ} (lam : Fin n → ℝ) (hLamPos : ∀ j, 0 < lam j)
+    (hlm : Monotone lam) (hOneLeIndex : 1 ≤ startIndex) (hIndexLe : startIndex ≤ n) (hLastLeOne : ∀ h : startIndex - 1 < n, lam ⟨startIndex - 1,
         h⟩ ≤ 1)
     {q : ℝ} (hqNonneg : 0 ≤ q)
-    (hE : ∀ k (hk : k < n), index3 ≤ k → Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) < q) :
+    (hE : ∀ k (hk : k < n), startIndex ≤ k → Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) < q) :
     ∑ j : Fin n, Real.log (lam j) ≤ q * ((n : ℝ) * ((n : ℝ) - 1) / 2) := by
   have hLogLamLe : ∀ j (hj : j < n), Real.log (lam ⟨j, hj⟩) ≤ (j : ℝ) * q := by
     intro j
     induction j with
     | zero =>
       intro hj
-      have h1 : lam ⟨0, hj⟩ ≤ 1 := (hlm (Fin.mk_le_mk.mpr (Nat.zero_le _))).trans (hLast4 (by omega))
-      simpa using Real.log_nonpos (hLamPos4 _).le h1
+      have h1 : lam ⟨0, hj⟩ ≤ 1 := (hlm (Fin.mk_le_mk.mpr (Nat.zero_le _))).trans (hLastLeOne (by omega))
+      simpa using Real.log_nonpos (hLamPos _).le h1
     | succ j ih =>
       intro hj
-      by_cases hjk : j + 1 < index3
+      by_cases hjk : j + 1 < startIndex
       · have h1 : lam ⟨j + 1, hj⟩ ≤ 1 :=
-          (hlm (Fin.mk_le_mk.mpr (by omega))).trans (hLast4 (by omega))
-        have h2 := Real.log_nonpos (hLamPos4 _).le h1
+          (hlm (Fin.mk_le_mk.mpr (by omega))).trans (hLastLeOne (by omega))
+        have h2 := Real.log_nonpos (hLamPos _).le h1
         have h3 : 0 ≤ ((j + 1 : ℕ) : ℝ) * q := mul_nonneg (Nat.cast_nonneg _) hqNonneg
         linarith
       · push_neg at hjk
         have h1 := hE (j + 1) hj hjk
         have h2 := ih (by omega)
-        rw [Real.log_div (hLamPos4 _).ne' (hLamPos4 _).ne'] at h1
+        rw [Real.log_div (hLamPos _).ne' (hLamPos _).ne'] at h1
         have e : lam ⟨j + 1 - 1, by omega⟩ = lam ⟨j, by omega⟩ := rfl
         rw [e] at h1
         push_cast

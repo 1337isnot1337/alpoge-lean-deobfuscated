@@ -152,10 +152,10 @@ theorem pairing_add_partitionElement_le {A : ArithmeticModel} (hI : AdaptedPathD
   · subst hc
     simp [box_zero]
   · have hc' : (0 : ℝ) < c := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hc)
-    have hp : ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ)).IsAdapted2 := (partitionPath_isAdapted hDataZ.1).imp fun _ h => h.scale_transfer_props hc'
-    have hF : A.F ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ)) = c • partitionValue A.toEquivariantModel Z :=
+    have hp : ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ)).IsFinitelyAdapted := (partitionPath_isAdapted hDataZ.1).imp fun _ h => h.rescaleTime hc'
+    have hF : A.F ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ)) = c • partitionValue A.toEquivariantModel Z :=
       A.toEquivariantModel.scale c _ hc (partitionPath_isAdapted hDataZ.1)
-    have hu : Invariant2 Z (A.F ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ))) := by
+    have hu : Invariant2 Z (A.F ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ))) := by
       rw [hF]; exact (stabilizer_fixed_closed_subcone Z).1.smul c _ (partitionElement_fixedByStabilizer hDataZ.1)
     have h := pairing_add_gram_le hI ℓ hDataZ hp hu hx hx0 hy
     rwa [hF, inner_smul_right2] at h

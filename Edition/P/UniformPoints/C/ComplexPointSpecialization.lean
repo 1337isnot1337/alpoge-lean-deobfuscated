@@ -92,7 +92,7 @@ theorem exists_eval_eq_zero_and_ne_zero_of_not_dvd [Finite ι] {P H : MvPolynomi
   rw [vanishingIdeal_zeroLocus_eq_radical, ((Ideal.span_singleton_prime p.ne_zero).2 p).radical] at this
   exact h (Ideal.mem_span_singleton.1 this)
 
-theorem normalize_with_positions [Fintype ι] [Fintype κ] {P : MvPolynomial ι ℂ} (p : Prime P) {z : ι → K} (h : ∀ f, aeval z f = 0 ↔ P ∣ f)
+theorem exists_birational_specialization_of_prime [Fintype ι] [Fintype κ] {P : MvPolynomial ι ℂ} (p : Prime P) {z : ι → K} (h : ∀ f, aeval z f = 0 ↔ P ∣ f)
     (t : IntermediateField.adjoin ℂ (range z) = ⊤) {x : κ → K} {o : κ} (hxOne4 : x o = 1) (t' : IntermediateField.adjoin ℂ (range x) = ⊤) (x0 : ∀ c, x c ≠ 0) :
     ∃ (A : κ → MvPolynomial ι ℂ) (g : MvPolynomial κ ℂ) (f : ι → MvPolynomial κ ℂ),
       (∃ w q, (eval w P = 0 ∧ eval w (A o) ≠ 0 ∧ ∀ i, eval w (A o) * q i = eval w (A i)) ∧ (∀ i, q i ≠ 0) ∧ eval q g ≠ 0) ∧

@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes growth bounds for the normalization scale λ, including stability under
-rounding and negligibility of squared O(J¹ᐟ¹⁰) errors relative to λ²J.
+Along R.U, proves λ → ∞ and λ = O(J^(1/10)), gives o(λ) and O(λ²J) ratio bounds,
+and for f = O(J^(1/10)) shows f² = o(λ²J) and (for f ≥ 0) ⌈f⌉₊ + c = O(J^(1/10)).
 -/
 
 module
@@ -12,8 +12,8 @@ public import P.Auxiliary.A.AdmissibleFiltrationsAndLevelWitnesses
 open Filter Topology Asymptotics
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation
-variable {R : GrowthScale} (S : FinitePlace2 R) {f : ℕ → ℝ}
+namespace AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation
+variable {R : GrowthScale} (S : AdmissibleModelData R) {f : ℕ → ℝ}
 
 theorem tendsto_lambda_atTop : Tendsto (fun i => (S.lam i : ℝ)) (R.U : Filter ℕ) atTop :=
   tendsto_natCast_atTop_atTop.comp (S.tendsto_lambda_atTop.mono_left R.hU)
@@ -21,7 +21,7 @@ theorem tendsto_lambda_atTop : Tendsto (fun i => (S.lam i : ℝ)) (R.U : Filter 
 theorem eventually_one_le_lam : ∀ᶠ i in (R.U : Filter ℕ), (1 : ℝ) ≤ S.lam i := (tendsto_lambda_atTop S).eventually_ge_atTop 1
 
 theorem eventually_one_le_J (R : GrowthScale) : ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ R.J i :=
-  (R.hIndexJ.mono_left R.hU).eventually_ge_atTop 1
+  (R.tendsto_J.mono_left R.hU).eventually_ge_atTop 1
 
 theorem eventually_pos_lam_sq_mul_J : ∀ᶠ i in (R.U : Filter ℕ), 0 < (S.lam i : ℝ) ^ 2 * R.J i := by
   filter_upwards [eventually_one_le_lam S, eventually_one_le_J R] with i h h'
@@ -46,9 +46,9 @@ theorem const_isBigO_J_tenth (R : GrowthScale) (c : ℝ) :
 
 theorem lambda_isBigO_J_tenth : (fun i => (S.lam i : ℝ)) =O[(R.U : Filter ℕ)] fun i => R.J i ^ (1 / 10 : ℝ) := by
   refine .of_bound' ?_
-  filter_upwards [R.hU S.eventualGrowthBound, eventually_one_le_J R] with i hi hIndexJ
+  filter_upwards [R.hU S.eventualGrowthBound, eventually_one_le_J R] with i hi hOneLeJ
   rw [Real.norm_natCast]
-  exact hi.trans ((Real.rpow_le_rpow_of_exponent_le hIndexJ (by norm_num)).trans (le_abs_self _))
+  exact hi.trans ((Real.rpow_le_rpow_of_exponent_le hOneLeJ (by norm_num)).trans (le_abs_self _))
 
 theorem ceil_add_isBigO_J_tenth (h₀ : ∀ i, 0 ≤ f i) (h : f =O[(R.U : Filter ℕ)] fun i => R.J i ^ (1 / 10 : ℝ)) (c : ℕ) :
     (fun i => ((⌈f i⌉₊ + c : ℕ) : ℝ)) =O[(R.U : Filter ℕ)] fun i => R.J i ^ (1 / 10 : ℝ) := by
@@ -65,7 +65,7 @@ theorem sq_isLittleO_lambda_sq_mul_J (h : f =O[(R.U : Filter ℕ)] fun i => R.J 
       filter_upwards [eventually_gt_atTop 0] with x hx
       rw [← Real.rpow_sub hx]
       norm_num
-    refine (base.comp_tendsto (R.hIndexJ.mono_left R.hU)).congr' ?_ (.of_forall fun i => Real.rpow_one _)
+    refine (base.comp_tendsto (R.tendsto_J.mono_left R.hU)).congr' ?_ (.of_forall fun i => Real.rpow_one _)
     filter_upwards [eventually_one_le_J R] with i hi
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
     norm_num
@@ -84,4 +84,4 @@ theorem eventually_bounded_div_lambda_sq_J (h : f =O[(R.U : Filter ℕ)] fun i =
 theorem abs_inv_lambda_mul (i : ℕ) (a : ℝ) : |1 / (S.lam i : ℝ)| * a = a / S.lam i := by
   rw [abs_of_nonneg (by positivity), one_div, inv_mul_eq_div]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation
+end AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation

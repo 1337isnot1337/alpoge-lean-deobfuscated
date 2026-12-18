@@ -1,7 +1,7 @@
 /- Reading edition
-Extends weighted submodule chains by one coordinate, tracks prime indices and scores, and
-bounds their combined value by weighted dimensions and binary entropies for basic
-coordinate submodules.
+Defines WeightedChain with prime-index sum X and score y, and extends chains across
+one-coordinate splittings Split2. For productSub U with U j in A.basicSubs, proves X != ∞ and
+X.toReal + y <= sum_j (a j * relativeDimension (U j) + binEntropy (relativeDimension (U j))).
 -/
 
 module
@@ -61,11 +61,11 @@ variable {A : ArithmeticModel} {ι κ : Type} [Fintype ι] [Fintype κ]
 def index (ℓ : Nat.Primes) (S' S : A.M.Sub ι) (v : ι → ℤ) : ℝ≥0∞ :=
   (A.pl ℓ).T.rel (A.placeImage ℓ S') (A.placeImage ℓ S ⊔ SubmoduleModel.Sub.mapVector v (A.pl ℓ).T.o)
 
-theorem lift_step_zero_le (ℓ : Nat.Primes) (S : A.M.Sub ι) : A.placeImage ℓ S ≤ (A.pl ℓ).T.o.pow ι := (A.pure2 ℓ S).1.2.1
+theorem placeImage_le_pow (ℓ : Nat.Primes) (S : A.M.Sub ι) : A.placeImage ℓ S ≤ (A.pl ℓ).T.o.pow ι := (A.pure2 ℓ S).1.2.1
 
-theorem frobeniusLift_comap (ℓ : Nat.Primes) (s : Matrix κ ι ℤ) (T : A.M.Sub κ) :
+theorem placeImage_comap (ℓ : Nat.Primes) (s : Matrix κ ι ℤ) (T : A.M.Sub κ) :
     A.placeImage ℓ (T.comap2 (intMatrixCast ℚ s)) = (A.pl ℓ).T.o.pow ι ⊓ (A.placeImage ℓ T).comap2 s := by
-  have := A.frobeniusLift_comap ℓ s ⊤ T
+  have := A.placeImage_inf_comap ℓ s ⊤ T
   rwa [top_inf_eq, lift_top2] at this
 
 section Step
@@ -74,17 +74,17 @@ variable [DecidableEq ι] [DecidableEq κ] {s : Matrix κ ι ℤ} {r : Matrix ι
 include h
 
 theorem Split2.index_comap_map_eq_localTerm (ℓ : Nat.Primes) (S : A.M.Sub ι) :
-    index ℓ ((commutant_bound_of_pow_sub s S).comap2 (intMatrixCast ℚ s)) S c = A.localMapDefect ℓ s S := by
-  rw [index, frobeniusLift_comap, ← h.comap_map_eq2 _ (lift_step_zero_le ℓ S)]
-  exact h.rel_pow_inf_comap _ _ (lift_step_zero_le ℓ _) _
+    index ℓ ((integerMatrixImage s S).comap2 (intMatrixCast ℚ s)) S c = A.localMapDefect ℓ s S := by
+  rw [index, placeImage_comap, ← h.comap_map_eq2 _ (placeImage_le_pow ℓ S)]
+  exact h.rel_pow_inf_comap _ _ (placeImage_le_pow ℓ _) _
 
 theorem Split2.index_comap_mulVec (ℓ : Nat.Primes) (T' T : A.M.Sub κ) (u : κ → ℤ) :
     index ℓ (T'.comap2 (intMatrixCast ℚ s)) (T.comap2 (intMatrixCast ℚ s)) (r.mulVec u) = index ℓ T' T u := by
-  rw [index, frobeniusLift_comap, frobeniusLift_comap, ← h.pow_inf_comap_sup_vector]
-  exact h.rel_pow_inf_comap _ _ (lift_step_zero_le ℓ _) _
+  rw [index, placeImage_comap, placeImage_comap, ← h.pow_inf_comap_sup_vector]
+  exact h.rel_pow_inf_comap _ _ (placeImage_le_pow ℓ _) _
 
 theorem Split2.comap_map_eq_sup_mapVector (S : A.M.Sub ι) :
-    (commutant_bound_of_pow_sub s S).comap2 (intMatrixCast ℚ s) = S ⊔ SubmoduleModel.Sub.mapVector (fun k => (c k : ℚ)) ⊤ := by
+    (integerMatrixImage s S).comap2 (intMatrixCast ℚ s) = S ⊔ SubmoduleModel.Sub.mapVector (fun k => (c k : ℚ)) ⊤ := by
   have := (h.splitting_map (Int.castRingHom ℚ)).comap_map_eq2 ⊤ (Z := S) (le_top.trans top_pow2.ge)
   rwa [top_pow2, top_inf_eq] at this
 
@@ -100,7 +100,7 @@ theorem Split2.comap_sup_mapVector (T : A.M.Sub κ) (u : κ → ℤ) :
   exact this
 
 theorem Split2.dim_comap_eq_add_one (hc : Fintype.card ι = Fintype.card κ + 1) (T : A.M.Sub κ) :
-    FiniteRankModel.size2 (M := A.M) (T.comap2 (intMatrixCast ℚ s)) = FiniteRankModel.size2 T + 1 := by
+    FiniteRankModel.relativeDimension (M := A.M) (T.comap2 (intMatrixCast ℚ s)) = FiniteRankModel.relativeDimension T + 1 := by
   rw [← A.mass]
   exact (h.splitting_map (Int.castRingHom ℚ)).dim_comap_of_card_succ A.M hc T
 
@@ -111,10 +111,10 @@ structure WeightedChain (S : A.M.Sub ι) (a : ι → ℝ) (c : ι → ℕ) (X : 
   first : T 0 = S
   next : ∀ i : Fin n, T (i + 1) = T i ⊔ SubmoduleModel.Sub.mapVector (fun j => (v j i : ℚ)) ⊤
   last : T n = ⊤
-  distancePotential : ∀ j i, v j i ≠ 0 → Real.log |(v j i : ℝ)| ≤ lam i - a j
+  logEntryBound : ∀ j i, v j i ≠ 0 → Real.log |(v j i : ℝ)| ≤ lam i - a j
   ind : X = ∑' ℓ : Nat.Primes, ENNReal.ofReal (Real.log ℓ) *
     ∑ i : Fin n, index ℓ (T (i + 1)) (T i) fun j => v j i
-  score : y = ∑ j, a j - ∑ i : Fin n, lam i * (FiniteRankModel.size2 (T (i + 1)) - FiniteRankModel.size2 (T i)) -
+  score : y = ∑ j, a j - ∑ i : Fin n, lam i * (FiniteRankModel.relativeDimension (T (i + 1)) - FiniteRankModel.relativeDimension (T i)) -
     ∑ j, Real.log (c j + rowSupportSize v j : ℕ)
 
 omit [Fintype ι] in
@@ -128,7 +128,7 @@ theorem WeightedChain.empty2 [IsEmpty ι] (S : A.M.Sub ι) (a : ι → ℝ) (c :
   first := rfl
   next i := i.elim0
   last := sub_eq_of_isEmpty _ _
-  distancePotential _ i := i.elim0
+  logEntryBound _ i := i.elim0
   ind := by simp
   score := by simp
 
@@ -136,9 +136,9 @@ theorem WeightedChain.prepend [DecidableEq ι] [DecidableEq κ] (e : Option κ �
     (hs : Split2 s (someInclusionMatrix e) (extendVectorByOne e u) (noneProjectionMatrix e)) {S : A.M.Sub ι} {a : ι → ℝ} {c : ι → ℕ}
     {X : ℝ≥0∞} {y : ℝ} (hu : ∀ j, u j ≠ 0 → Real.log |(u j : ℝ)| ≤ a (e none) - a (e (some j)))
     {n : ℕ} {v : Matrix κ (Fin n) ℤ} {T : ℕ → A.M.Sub κ} {lam : Fin n → ℝ}
-    (h : WeightedChain (commutant_bound_of_pow_sub s S) (fun j => a (e (some j))) (fun j => c (e (some j)) + if u j = 0 then 0 else 1)
+    (h : WeightedChain (integerMatrixImage s S) (fun j => a (e (some j))) (fun j => c (e (some j)) + if u j = 0 then 0 else 1)
       X y v T lam) :
-    WeightedChain S a c (A.globalMapDefect s S + X) (y + a (e none) * (FiniteRankModel.size2 S - FiniteRankModel.size2 (commutant_bound_of_pow_sub s S)) - Real.log (1 + c (e none)))
+    WeightedChain S a c (A.globalMapDefect s S + X) (y + a (e none) * (FiniteRankModel.relativeDimension S - FiniteRankModel.relativeDimension (integerMatrixImage s S)) - Real.log (1 + c (e none)))
       (prependExtendedColumn e u v) (fun i => i.rec S fun i _ => (T i).comap2 (intMatrixCast ℚ s)) (Fin.cons (a (e none)) lam) := by
   have hcard : Fintype.card ι = Fintype.card κ + 1 := by rw [← Fintype.card_congr e, Fintype.card_option]
   refine ⟨rfl, fun i => ?_, ?_, fun k i => ?_, ?_, ?_⟩
@@ -157,7 +157,7 @@ theorem WeightedChain.prepend [DecidableEq ι] [DecidableEq κ] (e : Option κ �
     | none => simp [prependExtendedColumn_zero, prependExtendedColumn_succ, extendVectorByOne_none, someInclusion_mulVec_none]
     | some j =>
       simp only [prependExtendedColumn_zero, prependExtendedColumn_succ, extendVectorByOne_some, someInclusion_mulVec_some, Fin.cons_zero, Fin.cons_succ]
-      first | exact hu j | exact h.distancePotential j i
+      first | exact hu j | exact h.logEntryBound j i
   · rw [h.ind, globalMapDefect, ← ENNReal.tsum_add]
     refine tsum_congr fun ℓ => ?_
     rw [← mul_add, Fin.sum_univ_succ, ← hs.index_comap_map_eq_localTerm ℓ S, ← h.first]
@@ -172,13 +172,13 @@ theorem WeightedChain.prepend [DecidableEq ι] [DecidableEq κ] (e : Option κ �
 theorem WeightedChain.ne_top_and_to_real_add_le {U : ι → A.M.Sub Unit} (hU : ∀ j, U j ∈ A.basicSubs) {a : ι → ℝ} {c : ι → ℕ} {X : ℝ≥0∞}
     {y : ℝ} {n : ℕ} {v : Matrix ι (Fin n) ℤ} {T : ℕ → A.M.Sub ι} {lam : Fin n → ℝ}
     (h : WeightedChain (LocalModels.productSub U) a c X y v T lam) :
-    X ≠ ∞ ∧ X.toReal + y ≤ ∑ j, (a j * FiniteRankModel.size2 (U j) + Real.binEntropy (FiniteRankModel.size2 (U j))) := by
+    X ≠ ∞ ∧ X.toReal + y ≤ ∑ j, (a j * FiniteRankModel.relativeDimension (U j) + Real.binEntropy (FiniteRankModel.relativeDimension (U j))) := by
   classical
   obtain ⟨w, hw, hle⟩ := A.matrixCondition n U v T hU h.first h.next h.last
   have hX : X ≤ ENNReal.ofReal (transportEntropy (Matrix.fromCols (1 : Matrix ι ι ℤ) v) w) := h.ind.le.trans hle
   refine ⟨ne_top_of_le_ne_top ENNReal.ofReal_ne_top hX, ?_⟩
   have h1 := ENNReal.toReal_le_of_le_ofReal (transportEntropy_nonneg hw) hX
-  have h2 := exists_matrix_value_upper_bound hw h.distancePotential c
+  have h2 := transportEntropy_fromCols_one_le hw h.logEntryBound c
   rw [h.score]
   linarith
 

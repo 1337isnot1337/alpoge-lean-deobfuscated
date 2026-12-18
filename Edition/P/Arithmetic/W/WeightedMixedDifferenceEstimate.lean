@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WeightedHeightInequalityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.heightBound29
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29
 
 namespace WeightedMixedDifferenceBound
 
@@ -64,4 +64,4 @@ theorem weighted_mixed_difference_bound : WeightedMixedDifferenceBound := by
           weighted_sum_slack wt L μ c R m a₀ i (hc a₀) (hL a₀ i)]
         ring
 
-end ArithmeticCore.hData34.heightBound29
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29

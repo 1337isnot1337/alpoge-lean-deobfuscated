@@ -57,8 +57,8 @@ private theorem ThetaCharTransformation.exists_bounded_fourier_expansion (γ : T
   rw [h _ hξ, Option.elim, one_mul]
 
 private theorem ThetaCharTransformation.exists_mapped_quarter_representative (γ : ThetaCharTransformation (Fin g)) {χ : LayeredIndex (Fin g) 2 → LayeredIndex (Fin g) M} (hχ : IsCharacteristicCover2 χ) :
-    ∃ c, CongruentModLattice 2 (γ.map (point2 (χ c))) (torsion_of_smooth_case 4 (1, 0)) := by
-  obtain ⟨c, hc⟩ := hχ (γ.map.symm (torsion_of_smooth_case 4 (1, 0))) <| (γ.reducesTo_map _ _ _).1 <| by
+    ∃ c, CongruentModLattice 2 (γ.map (point2 (χ c))) (scaledShiftPoint 4 (1, 0)) := by
+  obtain ⟨c, hc⟩ := hχ (γ.map.symm (scaledShiftPoint 4 (1, 0))) <| (γ.reducesTo_map _ _ _).1 <| by
     rw [Equiv.apply_symm_apply]
     exact (reduces_to_zero_iff.2 ⟨_, rfl⟩).trans (γ.map_zero.of_dvd3 four_ne_zero (by norm_num)).symm
   exact ⟨c, by simpa only [Equiv.apply_symm_apply] using (γ.reducesTo_map _ _ _).2 hc⟩

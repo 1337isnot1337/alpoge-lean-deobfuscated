@@ -20,7 +20,7 @@ end ArithmeticCore.E
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial HeightElimination
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
 structure AdmissibleCoordinates (T : RuleSystem) (Q : ℕ) (J : ℝ) (q : ℕ) (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ) : Prop where
@@ -104,8 +104,8 @@ theorem integer_vanishing_of_reductions {D P : ℕ → ℕ} (hD : uniformDimensi
     PositivelyHomogeneous) :
     uniformIntegerVanishing (importedDerivativeConstant D P) := h₃ _ (h₂ _ (h₁ D P hD hP))
 
-def vanishingToEffectiveUniformAbc : Prop := ∀ (importedBlockSize : ℕ → ℕ) (cF : ℕ → ℕ →
-    ℕ), Computable importedBlockSize → Computable₂ cF → numberFieldVanishingReduction importedBlockSize →
+def vanishingToEffectiveUniformAbc : Prop := ∀ (fieldSizeBound : ℕ → ℕ) (cF : ℕ → ℕ →
+    ℕ), Computable fieldSizeBound → Computable₂ cF → numberFieldVanishingReduction fieldSizeBound →
     IntegralTupleConstruction cF →
   nullMembershipStatement → HeightBoundReduction → ComputableAuxiliaryCertificates → computableIntegerVanishing →
       StatementData.EffectiveUniformAbc

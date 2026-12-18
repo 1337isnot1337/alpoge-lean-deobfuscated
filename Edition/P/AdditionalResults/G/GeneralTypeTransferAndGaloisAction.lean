@@ -27,7 +27,7 @@ theorem is_galois_of_algebraic_alg_closed (hT : UniformBounds2.BaseChangePropert
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
   obtain ⟨-, hl, he⟩ := hT.1 k F L K j hfg hG hF
   have hf : ∀ C : IntermediateField k K, C.FG := fun C => GT.IntermediateFieldTheory.fg_of_le_of_fg le_top hfg
-  obtain ⟨C, ι, _, α, hα, h1, h2⟩ := normalize_with_positions j hF.1 (fun s => he F L j s hF) hf W
+  obtain ⟨C, ι, _, α, hα, h1, h2⟩ := exists_intermediateField_adjoin_eq_iSup_image j hF.1 (fun s => he F L j s hF) hf W
   have h3 : GeneralType2 F (⨆ i, adjoin F (α i '' W) :) := hC F L ι (fun i => adjoin F (α i '' W)) fun i => by
     obtain ⟨s, hs⟩ := hα i
     obtain ⟨β, h4, h5⟩ := exists_image_restriction_generating (α i) W

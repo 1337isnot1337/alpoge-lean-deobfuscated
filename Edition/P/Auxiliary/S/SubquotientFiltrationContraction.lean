@@ -43,18 +43,18 @@ private theorem ContractiveSupHom.app_product_le (π : ContractiveSupHom M N) {J
     ((π.app_comap_le _ _).trans (SubmoduleModel.Sub.comap_mono2 _ (h j)))
 private theorem ContractiveSupHom.app_data_component_le (π : ContractiveSupHom M N) {k : ℕ} {D : Data2 M k} {D' : Data2 N k} (hg : D'.g = D.g)
     (hR : D'.R = D.R) (hz : ∀ v a, π.app Unit ((D.z v).step a) ≤ (D'.z v).step a) (e e' : ℕ) :
-    π.app _ (D.product_le_saturatedFamily e e') ≤ D'.product_le_saturatedFamily e e' := by
+    π.app _ (D.shiftPreimageFamily e e') ≤ D'.shiftPreimageFamily e e' := by
   have hl : D'.productPolynomial_mul = D.productPolynomial_mul := by simp only [Data2.productPolynomial_mul, hg, hR]
   have hTotalRadiusEq : D'.degree2 = D.degree2 := by simp only [Data2.degree2, hR]
-  unfold Data2.product_le_saturatedFamily
+  unfold Data2.shiftPreimageFamily
   rw [hl, hTotalRadiusEq]
   refine (π.app_comap_le _ _).trans (SubmoduleModel.Sub.comap_mono2 _ ?_)
-  unfold Data2.product_le_shiftSpan
+  unfold Data2.shiftSpan
   rw [π.app_iSup]
   refine iSup_mono fun i => ?_
   rw [π.mapComm]
   refine SubmoduleModel.Sub.map_mono2 _ ?_
-  unfold Data2.product_le_sections
+  unfold Data2.sectionSubmodule
   refine le_iInf fun v => ((π.app _).mono (iInf_le _ v)).trans ?_
   rw [π.mapComm, hg, hR]
   exact SubmoduleModel.Sub.map_mono2 _ (π.app_product_le fun j => hz v _)
@@ -159,7 +159,7 @@ theorem exists_inclusion_contractingHom (A : M.Sub Unit) : ∃ π : ContractiveS
     exact (SubobjectBounds.interval_lift_interval_map _).trans (by rw [SubmoduleModel.Sub.pow_bot, sup_bot_eq, const_product_eq_pow])
 theorem dist_le_dist_small_quotient_add (x y : M.F) {ε : ℝ} (hε : 0 < ε) : ∃ δ > 0, ∀ O : M.Sub Unit, FiniteRankModel.size2 O ≤ δ →
     dist x y ≤ dist (subquotientFiltration ⊤ O le_top x) (subquotientFiltration ⊤ O le_top y) + ε := by
-  obtain ⟨δ, hδ, h⟩ := hUnif.dist_le_projected_dist_add x y hε
+  obtain ⟨δ, hδ, h⟩ := FiltrationDistanceComparison.dist_le_projected_dist_add x y hε
   refine ⟨δ, hδ, fun O hO => ?_⟩
   have : Fact (O ≤ ⊤) := ⟨le_top⟩
   rw [dist_subquotient_eq_dist_interval]
@@ -177,7 +177,7 @@ theorem small_quotient_sum_dist_le (x y : M.F) {ε : ℝ} (hε : 0 < ε) : ∃ �
   have hd : 0 < 2 * dist x y + 1 := by positivity
   obtain ⟨δ, hδ, h⟩ := dist_le_dist_small_quotient_add x y (div_pos (pow_pos hε 2) hd)
   refine ⟨δ, hδ, fun O hO => (pow_le_pow_iff_left₀ dist_nonneg hε.le two_ne_zero).1 ?_⟩
-  have hb := hUnif.dist_sq_map_box_le_dist_sq_loss (dist_subquotient_le ⊤ O le_top) (subquotientFiltration_smul ⊤ O le_top) x y
+  have hb := FiltrationDistanceComparison.dist_sq_map_box_le_dist_sq_loss (dist_subquotient_le ⊤ O le_top) (subquotientFiltration_smul ⊤ O le_top) x y
   have h1 := h O hO
   have h2 := dist_subquotient_le ⊤ O le_top x y
   have h4 := div_mul_cancel₀ (ε ^ 2) hd.ne'

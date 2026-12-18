@@ -374,7 +374,7 @@ private theorem coeff_zero_pow_mem_relation_space3 {σ ι : Type} (p : ℕ) [Fac
     simp [support_monomial]
   have hMem := indexWeight_single_eq_one (σ := σ) p m v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
     exact hMem.ge

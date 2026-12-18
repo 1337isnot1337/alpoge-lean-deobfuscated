@@ -1,7 +1,7 @@
 /- Reading edition
-Builds tilted filtrations on polynomials over multivariate polynomials, then shows eigen
-family operators keep degree, order and rank bounds on coefficients and yield a coprime
-companion polynomial with controlled order loss.
+Uses tilted filtrations on MvPolynomial[X] to show IsWeightedShiftFamily keeps rank support
+and shifts coeff a weighted degree and order by -a. Over infinite k, for P ≠ 0 with factor
+multiplicities ≤ t, builds coprime Q keeping degree and rank with order loss ≤ t.
 -/
 
 module
@@ -75,30 +75,30 @@ theorem weight_neg_nat_cast {w : σ → ℕ} (a : σ →₀ ℕ) :
   simp [Finsupp.weight_apply, Finsupp.sum, Finset.sum_neg_distrib]
 
 theorem coeff_mem_supported_of_stable (T : MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]) (u : σ → ℕ) (t : Set σ)
-    (hu : ∀ v ∈ t, u v = 0) (hSlotDegreeEq : ∀ Q : MvPolynomial σ k, Q ∈ supported k t ↔ WeightedDegeneration u 0 Q)
+    (hu : ∀ v ∈ t, u v = 0) (hSuppIff : ∀ Q : MvPolynomial σ k, Q ∈ supported k t ↔ WeightedDegreeAtMost u 0 Q)
     (hT : ∀ v ∈ t, ∀ a, (T (X v)).coeff a ∈ supported k t) {P : MvPolynomial σ k}
     (hP : P ∈ supported k t) (a : ℕ) : (T P).coeff a ∈ supported k t := by
   have h := algHom_mem_tiltedFiltration T (fun v => (u v : ℤ)) 0 0 P ?_ ?_
-  · refine (hSlotDegreeEq _).2 fun c hc => ?_
+  · refine (hSuppIff _).2 fun c hc => ?_
     have := mem_tiltedFiltration_iff.1 h a c hc
     rw [weight_nat_cast] at this
     simpa using this
   · intro v hWitness
     have hvt : v ∈ t := (mem_supported.1 hP) (Finset.mem_coe.2 hWitness)
     refine mem_tiltedFiltration_iff.2 fun b c hc => ?_
-    have := (hSlotDegreeEq _).1 (hT v hvt b) c hc
+    have := (hSuppIff _).1 (hT v hvt b) c hc
     rw [weight_nat_cast, hu v hvt]
     simp only [zero_mul, add_zero, Nat.cast_zero]
     exact_mod_cast this
   · intro c hc
     rw [weight_nat_cast]
-    exact_mod_cast (hSlotDegreeEq P).1 hP c hc
+    exact_mod_cast (hSuppIff P).1 hP c hc
 end PolynomialMultiplicity
 
 variable {σ α k : Type*} [Field k] {w rk : σ → ℕ}
   {T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]}
 
-theorem IsEigen.coeff_weight_le (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N : ℕ} (h : WeightedDegeneration w N P) (i : α)
+theorem IsWeightedShiftFamily.coeff_weight_le (hT : IsWeightedShiftFamily w rk T) {P : MvPolynomial σ k} {N : ℕ} (h : WeightedDegreeAtMost w N P) (i : α)
     (a : ℕ) : ∀ c ∈ ((T i P).coeff a).support, Finsupp.weight w c + a ≤ N := by
   have H := PolynomialMultiplicity.algHom_mem_tiltedFiltration (T i) (fun v => (w v : ℤ)) 1 N P ?_ ?_
   · intro c hc
@@ -114,7 +114,7 @@ theorem IsEigen.coeff_weight_le (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N
     rw [weight_nat_cast]
     exact_mod_cast h c hc
 
-theorem IsEigen.coeff_order_bound (hT : IsEigen w rk T) {P : MvPolynomial σ k} {s : ℕ} (h : WeightedOrderAtLeast w s P) (i : α)
+theorem IsWeightedShiftFamily.coeff_order_bound (hT : IsWeightedShiftFamily w rk T) {P : MvPolynomial σ k} {s : ℕ} (h : WeightedOrderAtLeast w s P) (i : α)
     (a : ℕ) : WeightedOrderAtLeast w (s - a) ((T i P).coeff a) := by
   have H := PolynomialMultiplicity.algHom_mem_tiltedFiltration (T i) (fun v => -(w v : ℤ)) (-1) (-(s : ℤ)) P ?_ ?_
   · intro c hc
@@ -131,7 +131,7 @@ theorem IsEigen.coeff_order_bound (hT : IsEigen w rk T) {P : MvPolynomial σ k} 
     have := h c hc
     omega
 
-theorem IsEigen.coeff_supported_lower_rank (hT : IsEigen w rk T) {P : MvPolynomial σ k} {l : ℕ}
+theorem IsWeightedShiftFamily.coeff_supported_lower_rank (hT : IsWeightedShiftFamily w rk T) {P : MvPolynomial σ k} {l : ℕ}
     (h : P ∈ supported k {v | rk v < l}) (i : α) (a : ℕ) :
     (T i P).coeff a ∈ supported k {v | rk v < l} :=
   PolynomialMultiplicity.coeff_mem_supported_of_stable (T i) _ _ (fun v hWitness =>
@@ -140,7 +140,7 @@ theorem IsEigen.coeff_supported_lower_rank (hT : IsEigen w rk T) {P : MvPolynomi
     h a
 
 namespace PolynomialMultiplicity
-theorem exists_coeff_not_dvd_of_multiplicity_le (hT : IsEigen w rk T) {P F : MvPolynomial σ k} {t : ℕ} (hP : P ≠ 0)
+theorem exists_coeff_not_dvd_of_multiplicity_le (hT : IsWeightedShiftFamily w rk T) {P F : MvPolynomial σ k} {t : ℕ} (hP : P ≠ 0)
     (hF : Irreducible F) (hFDvdP : F ∣ P)
     (ht : ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P → a ≤ t) :
     ∃ i, ∃ a ≤ t, ¬ F ∣ (T i P).coeff a := by
@@ -152,12 +152,12 @@ theorem exists_coeff_not_dvd_of_multiplicity_le (hT : IsEigen w rk T) {P F : MvP
   have hFNotDvdD : ¬ F ∣ D := by
     intro hdvd
     have hF0 : F ≠ 0 := hF.ne_zero
-    have hW : WeightedDegeneration w (weightedTotalDegree w F) F := (weighted_degree_iff_total _ _).2 le_rfl
+    have hW : WeightedDegreeAtMost w (weightedTotalDegree w F) F := (weighted_degree_iff_total _ _).2 le_rfl
     have h1 := hT.coeff_weight_le hW i 1
     obtain ⟨c, hc⟩ := (ne_zero_iff).1 hD
     have hc' : c ∈ D.support := mem_support_iff.2 hc
     have hpos := h1 c hc'
-    have hDWeightBound : WeightedDegeneration w (weightedTotalDegree w F - 1) D := fun d hd => by
+    have hDWeightBound : WeightedDegreeAtMost w (weightedTotalDegree w F - 1) D := fun d hd => by
       have := h1 d hd; omega
     have h2 := hDWeightBound.of_dvd3 hD hdvd
     rw [weighted_degree_iff_total] at h2
@@ -190,16 +190,16 @@ theorem exists_coeff_not_dvd_of_multiplicity_le (hT : IsEigen w rk T) {P F : MvP
   · exact hG h4
 end PolynomialMultiplicity
 
-theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N t l : ℕ} (hP : P ≠ 0)
-    (hN : WeightedDegeneration w N P) (hl : P ∈ supported k {v | rk v < l})
+theorem exists_rel_prime_companion [Infinite k] (hT : IsWeightedShiftFamily w rk T) {P : MvPolynomial σ k} {N t l : ℕ} (hP : P ≠ 0)
+    (hN : WeightedDegreeAtMost w N P) (hl : P ∈ supported k {v | rk v < l})
     (ht : ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P → a ≤ t) :
-    ∃ Q : MvPolynomial σ k, IsRelPrime P Q ∧ WeightedDegeneration w N Q ∧ Q ∈ supported k {v | rk v < l} ∧
-      ∀ τ, CompatibleOppositePairs T τ → ∀ s, WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w (s - t) (τ Q) := by
+    ∃ Q : MvPolynomial σ k, IsRelPrime P Q ∧ WeightedDegreeAtMost w N Q ∧ Q ∈ supported k {v | rk v < l} ∧
+      ∀ τ, CommutesWithFamily T τ → ∀ s, WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w (s - t) (τ Q) := by
   classical
   set S : Set (MvPolynomial σ k) := {Q | ∃ i, ∃ a ≤ t, Q = (T i P).coeff a} with hS
   set W : Submodule k (MvPolynomial σ k) := Submodule.span k S with hW
-  have good : ∀ Q ∈ W, WeightedDegeneration w N Q ∧ Q ∈ supported k {v | rk v < l} ∧
-      ∀ τ, CompatibleOppositePairs T τ → ∀ s, WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w (s - t) (τ Q) := by
+  have good : ∀ Q ∈ W, WeightedDegreeAtMost w N Q ∧ Q ∈ supported k {v | rk v < l} ∧
+      ∀ τ, CommutesWithFamily T τ → ∀ s, WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w (s - t) (τ Q) := by
     intro Q hQ
     induction hQ using Submodule.span_induction with
     | mem x hx =>
@@ -209,7 +209,7 @@ theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPol
       · rw [hτ]
         exact (hT.coeff_order_bound hs i a).mono (by omega)
     | zero =>
-      exact ⟨WeightedDegeneration.topPath _, zero_mem _, fun τ _ s _ => by rw [map_zero]; exact WeightedOrderAtLeast.topPath _⟩
+      exact ⟨WeightedDegreeAtMost.zero_poly _, zero_mem _, fun τ _ s _ => by rw [map_zero]; exact WeightedOrderAtLeast.zero_poly _⟩
     | add x y _ _ hx hy =>
       exact ⟨hx.1.add hy.1, add_mem hx.2.1 hy.2.1, fun τ hτ s hs => by
         rw [map_add]; exact (hx.2.2 τ hτ s hs).add (hy.2.2 τ hτ s hs)⟩
@@ -233,11 +233,11 @@ theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPol
   obtain ⟨x, hx⟩ := Submodule.exists_forall_notMem_of_forall_ne_top p hp
   obtain ⟨h1, h2, h3⟩ := good x.1 x.2
   refine ⟨x.1, WfDvdMonoid.isRelPrime_of_no_irreducible_factors (fun h => hP h.1)
-    fun z hz hZDvdP hZCondition => ?_, h1, h2, h3⟩
+    fun z hz hZDvdP hZDvdX => ?_, h1, h2, h3⟩
   obtain ⟨q, hq, hZAssociated⟩ := UniqueFactorizationMonoid.exists_mem_factors_of_dvd hP hz hZDvdP
   apply hx ⟨q, Multiset.mem_toFinset.2 hq⟩
   simp only [p, Submodule.mem_comap, Submodule.subtype_apply, Submodule.restrictScalars_mem,
     Ideal.mem_span_singleton]
-  exact hZAssociated.symm.dvd.trans hZCondition
+  exact hZAssociated.symm.dvd.trans hZDvdX
 
 end WittAuxiliary

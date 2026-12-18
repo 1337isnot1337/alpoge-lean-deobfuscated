@@ -1,6 +1,11 @@
 /- Reading edition
-For a unit equation Σ aᵢxᵢ = 1 without vanishing subsums, forms the vector with a leading
-−1 and bounds its height. Also bounds the height of x by that vector and the coefficients.
+For `Σ aᵢxᵢ = 1` with no vanishing subsum of the `aᵢxᵢ` and each `xᵢ` a unit outside
+a finite set `T` of places, proves the augmented vector `(-1, a₁x₁, …, aₙxₙ)` has sum
+zero and no vanishing subsum, bounds its log radical by the place norm product term plus
+`2 * n * formHeight2 a`, and bounds `formHeight2 x` by the projective height of the
+augmented vector plus `n * formHeight2 a`, assembling
+`UnitEquationHeightRadicalReduction`. Warning: `imported_bound_spec` is the negation of
+some place value differing from one; nothing is imported and it is not a bound.
 -/
 
 module
@@ -98,7 +103,7 @@ private theorem ite_le_of_imp_le {P : Prop} [Decidable P] {N G : ℝ} (hG : P �
   split_ifs with h
   exacts [hG h, hGNonneg]
 
-private theorem height_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlace K)) (a x : Fin n → K)
+private theorem log_radical_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlace K)) (a x : Fin n → K)
     (hx : ∀ i, isUnitOutside T (x i)) (ha : ∀ i, a i ≠ 0) :
     logRadical2 (augmentedUnitEquation a x) ≤ Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ) + 2 * n * formHeight2 a := by
   classical
@@ -193,10 +198,10 @@ private theorem height_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlac
   rw [e]
   linarith
 
-theorem unit_equation_height_bounds : UnitEquationHeightRadicalReduction := by
+theorem unit_equation_height_radical_reduction : UnitEquationHeightRadicalReduction := by
   intro K _ _ n T a x hx hsum hI
   have ha : ∀ i, a i ≠ 0 := fun i h0 => hI {i} (Finset.singleton_nonempty i) (by simp [h0])
-  exact ⟨no_vanishing_subsum_of_unit_equation a x hsum hI, height_unit_equation_vector_le T a x hx ha,
+  exact ⟨no_vanishing_subsum_of_unit_equation a x hsum hI, log_radical_unit_equation_vector_le T a x hx ha,
     form_height_le_affine_add a x ha⟩
 
 end ArithmeticCore.Roth2.Subspace2

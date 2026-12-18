@@ -23,12 +23,12 @@ variable {R : Type} [CommRing R]
 def tripleForm (d : ℕ) (c : R[X]) : MvPolynomial (Fin 2) R :=
   ∑ j ∈ Finset.range (d + 1), MvPolynomial.monomial (Finsupp.single 0 (d - j) + Finsupp.single 1 j) (c.coeff j)
 
-def of_le_const_level (a N : ℕ) (H : R[X][X]) : (MvPolynomial (Fin 2) R)[X] :=
+def homogenizedFrame (a N : ℕ) (H : R[X][X]) : (MvPolynomial (Fin 2) R)[X] :=
   ∑ i ∈ Finset.range (N + 1), monomial i (tripleForm (a * (N - i)) (H.coeff i))
 
 theorem coeff_homogenize_frame (a N : ℕ) (H : R[X][X]) (i : ℕ) :
-    (of_le_const_level a N H).coeff i = if i ≤ N then tripleForm (a * (N - i)) (H.coeff i) else 0 := by
-  simp only [of_le_const_level, finsetSum_coeff, coeff_monomial]
+    (homogenizedFrame a N H).coeff i = if i ≤ N then tripleForm (a * (N - i)) (H.coeff i) else 0 := by
+  simp only [homogenizedFrame, finsetSum_coeff, coeff_monomial]
   rw [Finset.sum_ite_eq']
   simp [Finset.mem_range]
 
@@ -69,24 +69,24 @@ theorem aeval_one_X_homogenize {d : ℕ} {c : R[X]} (hc : c.natDegree ≤ d) :
   simp [C_mul_X_pow_eq_monomial]
 
 theorem homogenized_coeff_isHomogeneous (a N : ℕ) (H : R[X][X]) (i : ℕ) :
-    ((of_le_const_level a N H).coeff i).IsHomogeneous (a * (N - i)) := by
+    ((homogenizedFrame a N H).coeff i).IsHomogeneous (a * (N - i)) := by
   rw [coeff_homogenize_frame]
   split_ifs
   · exact is_homogeneous_homogenize3 _ _
   · exact MvPolynomial.isHomogeneous_zero _ _ _
 
 theorem homogenized_coeff_zero_or_eq (a N : ℕ) (H : R[X][X]) (i : ℕ) (m : Fin 2 →₀ ℕ) :
-    ((of_le_const_level a N H).coeff i).coeff m = 0 ∨ ((of_le_const_level a N H).coeff i).coeff m = (H.coeff i).coeff (m 1) := by
+    ((homogenizedFrame a N H).coeff i).coeff m = 0 ∨ ((homogenizedFrame a N H).coeff i).coeff m = (H.coeff i).coeff (m 1) := by
   rw [coeff_homogenize_frame]
   split_ifs
   · exact coeff_homogenize_eq_zero_or_coeff _ _ _
   · exact Or.inl (by simp)
 
-theorem homogenized_natDegree_le (a N : ℕ) (H : R[X][X]) : (of_le_const_level a N H).natDegree ≤ N :=
+theorem homogenized_natDegree_le (a N : ℕ) (H : R[X][X]) : (homogenizedFrame a N H).natDegree ≤ N :=
   natDegree_le_iff_coeff_eq_zero.mpr fun i hi => by rw [coeff_homogenize_frame, ite_eq_right (by omega)]
 
 theorem dehomogenize_homogenized {a N : ℕ} {H : R[X][X]} (hN : H.natDegree ≤ N)
-    (hc : ∀ i, (H.coeff i).natDegree ≤ a * (N - i)) : D.dehomogenizeCoefficients (of_le_const_level a N H) = H := by
+    (hc : ∀ i, (H.coeff i).natDegree ≤ a * (N - i)) : D.dehomogenizeCoefficients (homogenizedFrame a N H) = H := by
   refine Polynomial.ext fun i => ?_
   rw [D.dehomogenizeCoefficients, Polynomial.coeff_map, coeff_homogenize_frame]
   split_ifs with hi
@@ -98,15 +98,15 @@ theorem map_homogenize4 {S : Type} [CommRing S] (f : R →+* S) (d : ℕ) (c : R
   simp [tripleForm, map_sum, MvPolynomial.map_monomial, Polynomial.coeff_map]
 
 theorem map_homogenize_frame {S : Type} [CommRing S] (f : R →+* S) (a N : ℕ) (H : R[X][X]) :
-    (of_le_const_level a N H).map (MvPolynomial.map f) = of_le_const_level a N (H.map (mapRingHom f)) := by
+    (homogenizedFrame a N H).map (MvPolynomial.map f) = homogenizedFrame a N (H.map (mapRingHom f)) := by
   refine Polynomial.ext fun i => ?_
   rw [Polynomial.coeff_map, coeff_homogenize_frame, coeff_homogenize_frame, Polynomial.coeff_map, coe_mapRingHom]
   split_ifs
   · exact map_homogenize4 f _ _
   · exact map_zero _
 
-theorem homogenized_is_homogeneous_monic [Nontrivial R] {a N : ℕ} {G : R[X][X]} (hG : RectangleRepresentation a N G) : D.HomogeneousMonicForm a N (of_le_const_level a N G) := by
-  have h1 : (of_le_const_level a N G).coeff N = 1 := by
+theorem homogenized_is_homogeneous_monic [Nontrivial R] {a N : ℕ} {G : R[X][X]} (hG : RectangleRepresentation a N G) : D.HomogeneousMonicForm a N (homogenizedFrame a N G) := by
+  have h1 : (homogenizedFrame a N G).coeff N = 1 := by
     rw [coeff_homogenize_frame, ite_eq_left le_rfl, hG.coeff_degree_eq_one, Nat.sub_self, Nat.mul_zero]
     simp [tripleForm]
   refine ⟨monic_of_natDegree_le_of_coeff_eq_one N (homogenized_natDegree_le a N G) h1,
@@ -150,7 +150,7 @@ theorem Control.nonneg2 {F : Type} [Field F] [NumberField F] {K : (NumberField.R
 
 theorem Control.of_le_const_level {F : Type} [Field F] [NumberField F] {K : (NumberField.RingOfIntegers F)[X][X]} {Λ : ℝ}
     (hK : Control K Λ) (a N : ℕ) (i : ℕ) (m : Fin 2 →₀ ℕ) :
-    Real.log (max 1 (house ((((LevelPolynomial.of_le_const_level a N K).coeff i).coeff m : NumberField.RingOfIntegers F) : F))) ≤ Λ := by
+    Real.log (max 1 (house ((((LevelPolynomial.homogenizedFrame a N K).coeff i).coeff m : NumberField.RingOfIntegers F) : F))) ≤ Λ := by
   rcases LevelPolynomial.homogenized_coeff_zero_or_eq a N K i m with h | h
   · rw [h, ArithmeticCore.D.house_integral_zero]
     simpa using hK.nonneg2

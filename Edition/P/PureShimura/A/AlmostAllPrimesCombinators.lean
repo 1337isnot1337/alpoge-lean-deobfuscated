@@ -26,7 +26,7 @@ theorem forAlmostAllPrimes_and (h : ForAlmostAllPrimes P) (k : ForAlmostAllPrime
   ⟨N * M, mul_pos a c, fun p u v V l => ⟨b p u (fun e => v (e.mul_right _)) V l, d p u (fun e => v (e.mul_left _)) V l⟩⟩
 variable {T T₁ : AuxiliaryBounds} (m : T.termModel) {f : T.R}
 theorem truncatedStep (S : ValuationSubring ℂ → Subring T.R) (c : ∀ c : AlgNumbers, ForAlmostAllPrimes fun _ V => algebraMap AlgNumbers T.R c ∈ S V) (z : ∀ V i, m.z i ∈ S V)
-    (h : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : ForAlmostAllPrimes fun _ V => f ∈ S V := by
+    (h : f ∈ T.fixedPoints m.Γ) : ForAlmostAllPrimes fun _ V => f ∈ S V := by
   refine Algebra.adjoin_induction (p := fun f _ => ForAlmostAllPrimes fun _ V => f ∈ S V) ?_ c (fun _ _ _ _ a b => mono22 (forAlmostAllPrimes_and a b) fun _ _ k =>
     add_mem k.1 k.2) (fun _ _ _ _ a b => mono22 (forAlmostAllPrimes_and a b) fun _ _ k => mul_mem k.1 k.2) ((m.full f).1 h)
   rintro _ ⟨i, rfl⟩
@@ -51,9 +51,9 @@ theorem exists_iterated_contraction (hbStep : DensePeriodSubspaceIsTop) : Bounde
     refine (congrArg _ (hbStep T m V p G d hd x I τ (fun e => by simp [e] at u) k.2.2 _ _ c1 f)).trans ?_
     rw [coeff_single_subst fun b => by rw [map_sub, c1, constantCoeff_C, sub_self]]
     simp only [map_sub, coeff_single_one_C2, sub_zero]; rfl
-  let u (i : Fin L.N × m.χ) := L.lam i.1 (m.degree_le_of_bounded_shear i.2)
+  let u (i : Fin L.N × m.χ) := L.lam i.1 (m.generatorMonomial i.2)
   obtain ⟨A, l, fx⟩ := m₁.level_bound u
-  choose N r e using fun c : m₁.χ => show ∃ N : ℕ, ∃ r : _ → T₁.R, ∑ i, r i * u i = (m₁.degree_le_of_bounded_shear c * 1) ^ N from
+  choose N r e using fun c : m₁.χ => show ∃ N : ℕ, ∃ r : _ → T₁.R, ∑ i, r i * u i = (m₁.generatorMonomial c * 1) ^ N from
     (m₁.radius2 l.op (.range u) (Set.range_subset_iff.2 fx) (fun _ _ => map_one _) (fun y h => by
       obtain ⟨a, n⟩ := L.cast_val_of_dvd y
       obtain ⟨c, k, z⟩ := ((m.periodPoints2 _).1 ⟨Units.mk0 _ n • L.l y, rfl⟩).1

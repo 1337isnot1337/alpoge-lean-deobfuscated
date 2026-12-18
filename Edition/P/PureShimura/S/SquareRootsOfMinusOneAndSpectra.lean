@@ -12,7 +12,7 @@ open Matrix Complex BinaryPolynomial2 PureShimura2.L
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
 open Lie (monoElt)
 
-variable {D : Datum2} {g g' : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g g' : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
 
 theorem valuation_property_of_sq_eq_neg_one {t : ℂ} (h : t * t = -1) : IsFixedByInertia 2 t := fun q O σ p n v b => by
   have o : t ∈ O := (O.mem_or_inv_mem t).elim id fun o => by

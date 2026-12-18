@@ -15,7 +15,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.ValuationMatrixBounds.BoundedEquationFamily
-open PureShimura2 PureShimura2.L PureShimura2.N.hBound6 Matrix K
+open PureShimura2 PureShimura2.L PureShimura2.N.NilpotentOrbitDegeneration Matrix K
 open Siegel2 (intMatrixToReal2)
 variable {D : Datum2} {R : ℕ} (s : isBoundedDatum D R) {w : Vec2 D.n ℝ} {G : SquareMatrix D.n ℤ}
 def SubFamily (R : ℕ) (G : SquareMatrix D.n ℤ) (U : Submodule ℝ (Vec2 D.n ℝ)) : Prop := (∀ i j, |G i j| ≤ R) ∧ ∀ x, x ∈ U ↔ ∃ v, intMatrixToReal2 G *ᵥ v = x
@@ -37,7 +37,7 @@ theorem grading_projections_countable (Q : SquareMatrix D.n ℝ) (J) : {π | IsW
   rwa [transpose_mul, (h π a).2.1, (h π' b).2.1, k π' π b a (norm_sub_rev (T π) _ ▸ d)] at this
 theorem embed2 {q : ℚ} (h : flagWeightsSatisfy R (q : ℝ)) : flagWeightsSatisfy R q := P.bound_of_injective_map (Rat.castHom ℝ) h
 theorem rat_const_bound_of_index_le (s : Sc) (n : ℕ) {q : ℚ} {j : ℕ} [polyQbar ℚ s (fun _ : Unit => q) j] (l : j ≤ n := by decide) : flagWeightsSatisfy (s.affineLineGrading n) q := K.degreeBlock (K := ℚ) (b := q) s n l ()
-theorem exists_bounded_rational_solution {σ τ : Type} [Fintype σ] (B : ContainsSpecialLinear2 R) (c : Fintype.card (Option σ) ≤ R) {M : τ → σ → ℚ} {g : τ → ℚ} (m : ∀ t s, flagWeightsSatisfy R (M t s))
+theorem exists_bounded_rational_solution {σ τ : Type} [Fintype σ] (B : ScaleAtLeast65536 R) (c : Fintype.card (Option σ) ≤ R) {M : τ → σ → ℚ} {g : τ → ℚ} (m : ∀ t s, flagWeightsSatisfy R (M t s))
     (h : ∀ t, flagWeightsSatisfy R (g t)) {z : σ → ℚ} (e : ∀ t, M t ⬝ᵥ z + g t = 0) : ∃ z', (∀ t, M t ⬝ᵥ z' + g t = 0) ∧ ∀ s, flagWeightsSatisfy (A 1 R) (z' s) := by
   have k : ∀ t (x : Option σ → ℚ), (fun o => ((o.elim (g t) (M t) : ℚ) : ℂ)) ⬝ᵥ (fun i => (x i : ℂ)) = 0 ↔
       g t * x none + M t ⬝ᵥ (fun i => x (some i)) = 0 := fun t x => by
@@ -60,7 +60,7 @@ theorem exists_bounded_rational_solution {σ τ : Type} [Fintype σ] (B : Contai
 open Complex Filter Topology
 variable {m : ℕ} {y : Vec2 D.n ℝ}
 def HasStableConeRepresentation (G : Fin m → SquareMatrix D.n ℤ) (p : ℝ × Vec2 D.n ℝ) : Prop := ∃ (x : Vec2 D.n ℝ) (s : Fin m → Vec2 D.n ℝ) (t : Fin m → ℝ),
-  (x ∈ D.X ∧ ‖x‖ ≤ p.1) ∧ (∀ j, 0 ≤ t j ∧ ∀ i, |s j i| ≤ p.1) ∧ D.shift_invariant_of_le (I • permutationTags (∑ j, t j • intMatrixToReal2 (G j) *ᵥ s j)) x p.2 ∧
+  (x ∈ D.X ∧ ‖x‖ ≤ p.1) ∧ (∀ j, 0 ≤ t j ∧ ∀ i, |s j i| ≤ p.1) ∧ D.IsAdjointDomainShift (I • permutationTags (∑ j, t j • intMatrixToReal2 (G j) *ᵥ s j)) x p.2 ∧
     ∀ (τ : Fin m × Fin D.n × Bool → ℝ) (v : Fin m × Fin D.n × Bool → Vec2 D.n ℝ), (∀ k, 0 ≤ τ k ∧ ∀ i, |p.1 * (v k i - s k.1 i)| ≤ 1) →
       TaggedIndex D p.1 (∑ k, τ k • intMatrixToReal2 (G k.1) *ᵥ v k)
 def LayeredIndex (R : ℕ) (G : Fin m → SquareMatrix D.n ℤ) : Prop := m ≤ D.n ∧ ∃ w, WeightControlled D w ∧ (∃ G₀, SubFamily R G₀ (N.A.ev w 2)) ∧ ∀ j, ∃ U ≤ N.A.ev w 2, SubFamily R (G j) U

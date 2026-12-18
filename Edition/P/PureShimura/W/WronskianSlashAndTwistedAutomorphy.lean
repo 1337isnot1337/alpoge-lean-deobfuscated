@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.heightSubmodule.P
 open Matrix Complex Filter Topology HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.H
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring SL)
+open PureShimura2.LinearGroup (chartJetDet SL)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (matrixBlock bounded_generated_field_properties det_matrixBlock killingForm_projector_adjoint killingForm_ad_skew killingForm_mulVec_mulVec adjoint_mulVec_basis_eq_neg_I)
@@ -25,39 +25,39 @@ theorem aevalTower_congr (e : ∀ x ∈ D.X, f x = f' x) (hy : y ∈ D.X) : aeva
   have : (fun v => f (c.pt v)) =ᶠ[𝓝 (c.cd y)] fun v => f' (c.pt v) :=
     (c.op.1.eventually_mem (c.bij.2 y hy).1).mono fun v h => e _ (c.bij.1 v h).1
   rw [aevalTower_aeval_scaled, aevalTower_aeval_scaled, e y hy, this.fderiv_eq]
-theorem derivationMatrix_det_factor (F : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : local_constancy_of_analytic_ring c F y = (of fun i => aevalTower_aeval_scaled c (F i) y).det := rfl
-theorem wronskian_congr_on_domain (e : ∀ i, ∀ x ∈ D.X, F i x = F' i x) (hy : y ∈ D.X) : local_constancy_of_analytic_ring c F y = local_constancy_of_analytic_ring c F' y :=
+theorem derivationMatrix_det_factor (F : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : chartJetDet c F y = (of fun i => aevalTower_aeval_scaled c (F i) y).det := rfl
+theorem wronskian_congr_on_domain (e : ∀ i, ∀ x ∈ D.X, F i x = F' i x) (hy : y ∈ D.X) : chartJetDet c F y = chartJetDet c F' y :=
   congrArg det (congrArg of (funext fun i => aevalTower_congr c (e i) hy))
 theorem hZero5 (h : D.EquivariantBasisChanges D α) : hasFamilySizeWithAdvice D (realMatrix α) :=
   ⟨⟨(isUnit_iff_isUnit_det _).1 (mulVec_injective_iff_isUnit.1 (L.basis_change_bijective_surjective h).1.1), L.realMatrix_mul_ad_eq_ad_mul h.2.2⟩, h.2.2.2⟩
-theorem realMatrix_map_ofReal2 (α : SquareMatrix D.n ℚ) : (realMatrix α).map ofReal = criterion_of_coordinate_denominators α := Matrix.ext fun _ _ => ofReal_ratCast _
+theorem realMatrix_map_ofReal2 (α : SquareMatrix D.n ℚ) : (realMatrix α).map ofReal = ratMatrixToComplex α := Matrix.ext fun _ _ => ofReal_ratCast _
 theorem action_mem_domain (h : D.EquivariantBasisChanges D α) (hx : x ∈ D.X) : modularAction D α x ∈ D.X := h.2.2.2 x hx
 theorem action_mul4 (α β : SquareMatrix D.n ℚ) (x : Vec2 D.n ℝ) : modularAction D (α * β) x = modularAction D α (modularAction D β x) :=
   (congrArg (· *ᵥ x) (Matrix.map_mul (f := Rat.castHom ℝ))).trans (mulVec_mulVec _ _ _).symm
-theorem ratMatrixCast_mul (α β : SquareMatrix D.n ℚ) : criterion_of_coordinate_denominators (α * β) = criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β := Matrix.map_mul (f := Rat.castHom ℂ)
+theorem ratMatrixCast_mul (α β : SquareMatrix D.n ℚ) : ratMatrixToComplex (α * β) = ratMatrixToComplex α * ratMatrixToComplex β := Matrix.map_mul (f := Rat.castHom ℂ)
 theorem slash_of_integral_eq (γ : IntGL D.n) : exists_lattice_matrix_factorization (castMap2 γ) k f = EntrywiseAnalyticAt.certificateBoxes D γ k f := funext fun x =>
   congrArg₂ (fun a b => f a / D.idx5 b x ^ k) (congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ) x) (Matrix.ext fun _ _ => Rat.cast_intCast _)
-theorem automorphic_of_tuple_coord {M : ℕ} {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i : κ) : D.hFLe3 M k fun x => θ x i :=
+theorem automorphic_of_tuple_coord {M : ℕ} {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i : κ) : D.IsAutomorphicForm M k fun x => θ x i :=
   mul_one k ▸ (w.2 1 _).2 ⟨.X i, MvPolynomial.isHomogeneous_X ℂ i, fun _ _ => (MvPolynomial.eval_X _).symm⟩
-theorem automorphic_pow {M : ℕ} (h : D.hFLe3 M k f) (n : ℕ) : D.hFLe3 M (n * k) fun x => f x ^ n :=
+theorem automorphic_pow {M : ℕ} (h : D.IsAutomorphicForm M k f) (n : ℕ) : D.IsAutomorphicForm M (n * k) fun x => f x ^ n :=
   ⟨(relMatrix D).pow_mem h.1 n, fun γ i y hy => by simp only [h.2 γ i y hy]; ring⟩
 theorem hRowEq {ι β : Type} [DecidableEq ι] (P : β → Prop) {F : ι → β} {f : β} (h : ∀ i, P (F i)) (h' : P f) (j i : ι) :
     P (Function.update F j f i) := (Function.forall_update_iff _ fun _ f => P f).2 ⟨h', fun _ _ => h _⟩ i
 theorem mul_eq_add_pred_mul {k j : ℕ} (h : 0 < k) : k * j = j + (k - 1) * j := by
   rw [← one_add_mul, Nat.add_sub_cancel' (show 1 ≤ k from h)]
-theorem automorphic_wronskian (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) {M : ℕ} (h : ∀ i, D.hFLe3 M k (F i)) : D.hFLe3 M ((c.N + 1) * k + 1) (local_constancy_of_analytic_ring c F) := wo D c M k F h
+theorem automorphic_wronskian (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) {M : ℕ} (h : ∀ i, D.IsAutomorphicForm M k (F i)) : D.IsAutomorphicForm M ((c.N + 1) * k + 1) (chartJetDet c F) := wo D c M k F h
 
 section
 include cn
 theorem spliceComm (a : hasFamilySizeWithAdvice D g) (hy : y ∈ D.X) : D.idx5 (g.map ofReal) y ≠ 0 ∧
     ∀ g', D.idx5 (g' * g.map ofReal) y = D.idx5 g' (g *ᵥ y) * D.idx5 (g.map ofReal) y :=
   ((cn D).1 _ (automorphism_map_of_real a.1) y hy _ (((cn D).2.1 _ a).2 y hy)).imp_right And.left
-theorem det_ne_zero_of_equivariant (h : D.EquivariantBasisChanges D α) (hy : y ∈ D.X) : D.idx5 (criterion_of_coordinate_denominators α) y ≠ 0 := realMatrix_map_ofReal2 α ▸ (spliceComm cn (hZero5 h) hy).1
+theorem det_ne_zero_of_equivariant (h : D.EquivariantBasisChanges D α) (hy : y ∈ D.X) : D.idx5 (ratMatrixToComplex α) y ≠ 0 := realMatrix_map_ofReal2 α ▸ (spliceComm cn (hZero5 h) hy).1
 theorem map_mul_sq (h : D.EquivariantBasisChanges D β) (hx : x ∈ D.X) : exists_lattice_matrix_factorization (α * β) k f x = exists_lattice_matrix_factorization β k (exists_lattice_matrix_factorization α k f) x := by
-  have := (spliceComm cn (hZero5 h) hx).2 (criterion_of_coordinate_denominators α)
+  have := (spliceComm cn (hZero5 h) hx).2 (ratMatrixToComplex α)
   rw [realMatrix_map_ofReal2] at this
   rw [exists_lattice_matrix_factorization, exists_lattice_matrix_factorization, exists_lattice_matrix_factorization, action_mul4, ratMatrixCast_mul, this, mul_pow, div_div]; rfl
-theorem slash_eq_of_invariant {M : ℕ} {γ : IntGL D.n} (h : D.hFLe3 M k f) (i : γ ∈ D.level2 M) (hx : x ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f x = f x := by
+theorem slash_eq_of_invariant {M : ℕ} {γ : IntGL D.n} (h : D.IsAutomorphicForm M k f) (i : γ ∈ D.level2 M) (hx : x ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f x = f x := by
   rw [EntrywiseAnalyticAt.certificateBoxes, h.2 γ i x hx]
   exact mul_div_cancel_left₀ _ (pow_ne_zero _ (finite_coord_valuations_below_one cn (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence i) hx).1)
 end
@@ -130,7 +130,7 @@ theorem exists_jet_transform_mul_comp (a : hasFamilySizeWithAdvice D g) (hy : y 
   exact add_comm _ _
 
 theorem wronskian_mul_comp_eq (a : hasFamilySizeWithAdvice D g) (hy : y ∈ D.X) (o : D.IsHolomorphicAtIdentity f) (o' : ∀ i, D.IsHolomorphicAtIdentity (F i)) :
-    local_constancy_of_analytic_ring c (fun i x => f x * F i (g *ᵥ x)) y * D.idx5 (g.map ofReal) y = f y ^ (c.N + 1) * local_constancy_of_analytic_ring c F (g *ᵥ y) := by
+    chartJetDet c (fun i x => f x * F i (g *ᵥ x)) y * D.idx5 (g.map ofReal) y = f y ^ (c.N + 1) * chartJetDet c F (g *ᵥ y) := by
   obtain ⟨T, j, -, h⟩ := exists_jet_transform_mul_comp c hc ce a hy
   obtain ⟨r, h⟩ := h f o
   rw [derivationMatrix_det_factor, derivationMatrix_det_factor, show (of fun i => aevalTower_aeval_scaled c (fun x => f x * F i (g *ᵥ x)) y) =
@@ -140,31 +140,31 @@ theorem wronskian_mul_comp_eq (a : hasFamilySizeWithAdvice D g) (hy : y ∈ D.X)
 
 include cn
 theorem wronskian_mul (hy : y ∈ D.X) (o : D.IsHolomorphicAtIdentity f) (o' : ∀ i, D.IsHolomorphicAtIdentity (F i)) :
-    local_constancy_of_analytic_ring c (fun i x => f x * F i x) y = f y ^ (c.N + 1) * local_constancy_of_analytic_ring c F y := by
+    chartJetDet c (fun i x => f x * F i x) y = f y ^ (c.N + 1) * chartJetDet c F y := by
   have := wronskian_mul_comp_eq c hc ce (g := 1) ⟨⟨by simp, by simp⟩, by simp⟩ hy o o'
   rw [Matrix.map_one _ ofReal_zero ofReal_one, matrixPointMap_one cn hy, mul_one] at this
   simpa only [one_mulVec] using this
 omit hc ce in
-theorem holomorphic_inv_factor_pow (h : D.EquivariantBasisChanges D α) (k : ℕ) : D.IsHolomorphicAtIdentity fun x => 1 / D.idx5 (criterion_of_coordinate_denominators α) x ^ k :=
+theorem holomorphic_inv_factor_pow (h : D.EquivariantBasisChanges D α) (k : ℕ) : D.IsHolomorphicAtIdentity fun x => 1 / D.idx5 (ratMatrixToComplex α) x ^ k :=
   holomorphic_div_pow (f := fun _ => 1) ((relMatrix D).one_mem).1 (matrixPointMap_mem_polyGrowth cn _).1 (fun _ => det_ne_zero_of_equivariant cn h) k
 theorem wronskian_slash_eq (h : D.EquivariantBasisChanges D α) (hy : y ∈ D.X) (o : ∀ i, D.IsHolomorphicAtIdentity (F i)) :
-    local_constancy_of_analytic_ring c (fun i => exists_lattice_matrix_factorization α k (F i)) y = exists_lattice_matrix_factorization α ((c.N + 1) * k + 1) (local_constancy_of_analytic_ring c F) y := by
+    chartJetDet c (fun i => exists_lattice_matrix_factorization α k (F i)) y = exists_lattice_matrix_factorization α ((c.N + 1) * k + 1) (chartJetDet c F) y := by
   have := wronskian_mul_comp_eq c hc ce (hZero5 h) hy (holomorphic_inv_factor_pow cn h k) o
   have j := det_ne_zero_of_equivariant cn h hy
   rw [realMatrix_map_ofReal2] at this
-  rw [wronskian_congr_on_domain c (F := fun i => exists_lattice_matrix_factorization α k (F i)) (F' := fun i x => 1 / D.idx5 (criterion_of_coordinate_denominators α) x ^ k * F i (realMatrix α *ᵥ x))
+  rw [wronskian_congr_on_domain c (F := fun i => exists_lattice_matrix_factorization α k (F i)) (F' := fun i x => 1 / D.idx5 (ratMatrixToComplex α) x ^ k * F i (realMatrix α *ᵥ x))
     (fun i x _ => (one_div_mul_eq_div _ _).symm) hy,
     eq_div_of_mul_eq j this, exists_lattice_matrix_factorization, pow_succ _ (_ * k), pow_mul', _root_.one_div_pow, one_div_mul_eq_div, div_div]
   rfl
 
 omit hc ce cn in
 theorem exists_level_wronskian_automorphic (lv : PureShimura2.F.CanonicalHeights2) (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (sl : SL) {C : D.ThetaFamilyData} (w : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k) (h : D.EquivariantBasisChanges D α) : ∃ M, 0 < M ∧ 3 ∣ M ∧
-    (∀ i, D.hFLe3 M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ ∀ a, D.hFLe3 M (k * ((c.N + 1) * k + 1)) (wronskianProductTerm C c k α a) := by
+    (∀ i, D.IsAutomorphicForm M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ ∀ a, D.IsAutomorphicForm M (k * ((c.N + 1) * k + 1)) (wronskianProductTerm C c k α a) := by
   obtain ⟨M, p, s⟩ := (sl D α h).1 3 three_pos
-  have a1 : ∀ i, D.hFLe3 (3 * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv (dvd_mul_right _ _) (automorphic_of_tuple_coord w i)
-  have a2 : ∀ i, D.hFLe3 (3 * M) k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i)) := fun i => homogeneousCoeffs_of_level_dvd lv (dvd_mul_left _ _) (s k (exceptionRateNNReal C i) (automorphic_of_tuple_coord w i))
+  have a1 : ∀ i, D.IsAutomorphicForm (3 * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv (dvd_mul_right _ _) (automorphic_of_tuple_coord w i)
+  have a2 : ∀ i, D.IsAutomorphicForm (3 * M) k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i)) := fun i => homogeneousCoeffs_of_level_dvd lv (dvd_mul_left _ _) (s k (exceptionRateNNReal C i) (automorphic_of_tuple_coord w i))
   refine ⟨3 * M, by positivity, dvd_mul_right _ _, a2, fun a => ?_⟩
-  have a3 : ∀ i, D.hFLe3 (3 * M) k ((exceptionRateNNReal C ∘ a.1) i) := fun i => a1 (a.1 i)
+  have a3 : ∀ i, D.IsAutomorphicForm (3 * M) k ((exceptionRateNNReal C ∘ a.1) i) := fun i => a1 (a.1 i)
   have := homogeneous_mul (automorphic_wronskian c wo (hRowEq _ a3 (a2 a.2.2) a.2.1)) (automorphic_pow (automorphic_wronskian c wo a3) (k - 1))
   rw [mul_eq_add_pred_mul w.1]
   unfold wronskianProductTerm

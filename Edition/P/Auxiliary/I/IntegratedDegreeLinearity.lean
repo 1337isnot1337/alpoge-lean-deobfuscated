@@ -1,7 +1,7 @@
 /- Reading edition
-Proves integrability of degree functions along finite-range filtrations and that the
-integrated degree is compatible with maps, differences and finite sums, equals a plain
-integral when vanishing at extremes, and is monotone.
+Evaluates integratedDegree χ on indicator2 S (χ ⊥ = 0) and val- and top-preserving
+maps. For finite-range x, proves step integrability, difference and sum rules (χ ⊥
+= 0), full integral (χ ⊥ = χ ⊤ = 0), and monotonicity (χ ⊥ = ψ ⊥ = 0, χ ⊤ = ψ ⊤).
 -/
 
 module
@@ -17,7 +17,7 @@ namespace AuxiliaryTheory
 namespace Filtration2
 variable {L : Type*} [CompleteValuedLattice L] {x : Filtration2 L}
 
-theorem integratedDegree_boolIndicator {χ : L → ℝ} (h₀ : χ ⊥ = 0) (S : L) : integratedDegree χ (indicator2 S) = χ S := by
+theorem integratedDegree_indicator {χ : L → ℝ} (h₀ : χ ⊥ = 0) (S : L) : integratedDegree χ (indicator2 S) = χ S := by
   have pos : ∫ a in Ioi (0 : ℝ), χ ((indicator2 S).step a) = ∫ _ in Ioc (0 : ℝ) 1, χ S := by
     refine (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
       fun a ha => ?_).trans (setIntegral_congr_fun measurableSet_Ioc fun a ha => ?_)
@@ -28,12 +28,12 @@ theorem integratedDegree_boolIndicator {χ : L → ℝ} (h₀ : χ ⊥ = 0) (S :
   rw [integratedDegree, pos, neg]
   simp
 
-theorem integratedDegree_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
-    (χ : L' → ℝ) (x : Filtration2 L) : integratedDegree χ (map2 f hWitness ht x) = integratedDegree (fun S => χ (f S)) x := by
+theorem integratedDegree_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hVal : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
+    (χ : L' → ℝ) (x : Filtration2 L) : integratedDegree χ (map2 f hVal ht x) = integratedDegree (fun S => χ (f S)) x := by
   simp only [integratedDegree, step_map, ht]
 
-theorem finite_range_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
-    (hx : (range x.step).Finite) : (range (map2 f hWitness ht x).step).Finite :=
+theorem finite_range_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hVal : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
+    (hx : (range x.step).Finite) : (range (map2 f hVal ht x).step).Finite :=
   (hx.image f).subset (range_subset_iff.2 fun a => mem_image_of_mem f (mem_range_self a))
 
 variable (hx : (range x.step).Finite)

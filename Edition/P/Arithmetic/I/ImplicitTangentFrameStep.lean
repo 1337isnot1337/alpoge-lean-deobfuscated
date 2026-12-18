@@ -68,7 +68,7 @@ end ImplicitTangentFrameStep
 open ImplicitTangentFrameStep in
 theorem tangent_frame_size_bounds : BoundedTangentAndLogMinors := by
   intro G hG hL hT g σ ν _ _ _ _ ρ S X c' x' hcard hρ hS h0 hDetNeZero33
-  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hS.indep }
+  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.restrictedCoordinates c' (x' ∘ .inl), indep := hS.indep }
   have hCond := isTangent_implicitTangentVector ρ x' h0 hDetNeZero33
   obtain ⟨-, hq, hTSpec⟩ := hT g σ ν X.K ρ x' _ hcard hρ hCond
   have hx : ∀ l, AlgOfSize2 (G g) E.y (x' l) := hS.size.2.1

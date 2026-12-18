@@ -8,7 +8,7 @@ import P.MixedShimura.P.PackedStagesAndCenteredEmbeddings
 import P.MixedShimura.L.LevelGroupActionAndDimensionLemmas
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -20,14 +20,14 @@ theorem compact_set_height_bound (l : auxiliaryForms) {K : Set (CoordinateFamily
   have c1 : ∀ a j, Continuous fun T : CoordinateFamily (g + r) => periodGraphInclusion T a j := by
     rintro (a | a) j
     exacts [continuous_apply_apply a j, continuous_const]
-  have c2 : Continuous (left_supplement_of_base (g := g) (r := r)) := continuous_matrix (by
+  have c2 : Continuous (periodBasisMatrix (g := g) (r := r)) := continuous_matrix (by
     rintro a (j | j)
     · exact c1 a j
     · refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-      · simp only [left_supplement_of_base, fromCols_apply_inr, of_apply, Fin.addCases_left]; exact (c1 _ _).star
-      · simp only [left_supplement_of_base, fromCols_apply_inr, of_apply, Fin.addCases_right]; exact continuous_const)
+      · simp only [periodBasisMatrix, fromCols_apply_inr, of_apply, Fin.addCases_left]; exact (c1 _ _).star
+      · simp only [periodBasisMatrix, fromCols_apply_inr, of_apply, Fin.addCases_right]; exact continuous_const)
   have hContinuousOnK : ContinuousOn (inducedMap (g := g) (r := r)) K := fun T hT => ((c2.continuousAt.mul continuousAt_const).mul
-    (ContinuousAt.comp (f := left_supplement_of_base) (continuousAt_matrix_inv _ (by
+    (ContinuousAt.comp (f := periodBasisMatrix) (continuousAt_matrix_inv _ (by
       rw [Ring.inverse_eq_inv']; exact continuousAt_inv₀ (l.hMFourth g r T (h hT)).1)) c2.continuousAt)).continuousWithinAt
   obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn (E := SymplecticIndex (g + r) → SymplecticIndex (g + r) → ℂ) (f := fun T => inducedMap T) hContinuousOnK
   exact ⟨B, fun T hT i j => ((norm_le_pi_norm (inducedMap T i) j).trans
@@ -74,7 +74,7 @@ theorem coefficients_eq_mul_of_normalized_limit (b1 : hBOne) {𝒯 : Finset (Fin
   obtain ⟨c, hc⟩ := (blockSumEmbedding.off _ hb.1).2 none
   exact hc (by rw [h1, h0, zero_mul])
 theorem exists_symplectic_of_coordinate_relation (hFiniteOrbits : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (hDvd21 : 64 ∣ M) {𝒯 : Finset (Finset (LayeredIndex g M))} (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯) {T T' : CoordinateFamily (g + r)}
-    (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) (e : Orthogonal2 (MixedShimura2.co M T) (MixedShimura2.co M T')) : ∃ κ, HasLocalProductExpansion M κ ∧ T' = act2 κ.1 T := by
+    (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) (e : NonzeroScalarProportional (MixedShimura2.co M T) (MixedShimura2.co M T')) : ∃ κ, HasLocalProductExpansion M κ ∧ T' = act2 κ.1 T := by
   obtain ⟨γ, hγ, e⟩ := blockSumEmbedding.sep _ h _ h' e
   have d : 32 ∣ 2 * M := Dvd.dvd.mul_left (Dvd.dvd.trans (by norm_num) hDvd21) 2
   rcases (blockSumEmbedding.hLiftCongr γ hγ).1 with c | ⟨rfl, c⟩
@@ -149,15 +149,15 @@ theorem hVolumeLim (hFiniteOrbits : GeometricAndArithmeticHypotheses) (l : auxil
       have := tendsto_nhds_unique_of_eventuallyEq ((ha (I.u (none, c))).pow (o (none, c₁)))
         (((ha I.z).pow (o (none, c))).mul (ha (I.ρ (none, c)))) (ty.mono fun x hx => (hx.2.2.2.2.2.2.1 _ hDataZ).1)
       rwa [z0, zero_pow ((hb₀ c u4).resolve_left hDataZ).ne', zero_mul, pow_eq_zero_iff hTypeCondition.ne'] at this
-    have hCoordTendsto : ∀ c, Tendsto (fun x : ℝ => bound_of_combined_polynomial_families M (tau2 (principalSymmetricBlock true (β i (x * Complex.I)).1)) c) atTop (𝓝 (bound_of_combined_polynomial_families M b c)) := fun c =>
+    have hCoordTendsto : ∀ c, Tendsto (fun x : ℝ => thetaConstantAtLevel M (tau2 (principalSymmetricBlock true (β i (x * Complex.I)).1)) c) atTop (𝓝 (thetaConstantAtLevel M b c)) := fun c =>
       ((hFamilyCondition.base.holomorphic c).continuousOn b hb).tendsto.comp
         (tendsto_nhdsWithin_iff.2 ⟨tb, pt.mono fun x hx => (counting_criterion_coordinates C true hx).1.2⟩)
     have := tendsto_nhds_unique_of_eventuallyEq (hCoordTendsto c) ((hCoordTendsto c₀).mul (ha (I.u (none, c)))) ((pt.and ty).mono fun x hx => by
       obtain ⟨p1, p2, hStep16⟩ := counting_criterion_coordinates C true hx.1
       have e := fun c => (((b1 g r).1 _ p1).2.2.2 M (none, c)).2
-      change bound_of_combined_polynomial_families M _ c = bound_of_combined_polynomial_families M _ c₀ * _
+      change thetaConstantAtLevel M _ c = thetaConstantAtLevel M _ c₀ * _
       rw [← hx.2.2.2.2.2.1, show (β i (x * Complex.I)).2 (I.u' (none, c)) = _ from hStep16 _, ← e c, ← e c₀, F.embed2,
         mul_div_cancel₀ _ p2])
     rw [e0, mul_zero] at this
     exact Finset.prod_ne_zero_iff.1 hLeMul3 c hMemT6 this
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

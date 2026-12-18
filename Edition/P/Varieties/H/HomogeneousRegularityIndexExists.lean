@@ -8,7 +8,7 @@ import P.Varieties.H.HomogeneousSaturationByGenericForm
 import P.Varieties.R.RegularityFromLinearForms
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.F.hNPos4
+namespace ProjectiveVarieties2.F.HomogeneousRegularity
 open MvPolynomial
 variable {N : ℕ} {E : Type} [Field E] {I : Ideal (Poly2 N E)}
 attribute [local instance] gradedAlgebra
@@ -37,7 +37,7 @@ theorem exists_linear_nonzerodivisor_of_saturated [Infinite E] (hS : ∀ f, (∀
 
 theorem one2 [Infinite E] (h : ∀ f ∈ I, ∀ m, homogeneousComponent m f ∈ I) :
     ∃ (l : Poly2 N E) (e : ℕ), l.IsHomogeneous 1 ∧ ∀ k ≥ e, ∀ f : Poly2 N E, f.IsHomogeneous k → l * f ∈ I → f ∈ I := by
-  obtain ⟨e, he⟩ := hDominance4.exists_degree_mem_of_saturation (S := hom_isSaturated I) (fun _ h => h) h
+  obtain ⟨e, he⟩ := HomogeneousSaturation.exists_degree_mem_of_saturation (S := hom_isSaturated I) (fun _ h => h) h
   obtain ⟨l, l1, hl⟩ := exists_linear_nonzerodivisor_of_saturated (I := hom_isSaturated I) fun f h i => by
     obtain ⟨u, hu⟩ := h i i
     exact ⟨u + 1, by rwa [pow_succ, mul_assoc]⟩
@@ -71,4 +71,4 @@ theorem all (fb : FieldExtensionLaws) (h : ∀ f ∈ I, ∀ m, homogeneousCompon
   rw [sub_eq_add_neg, ← neg_mul]
   exact this
 
-end ProjectiveVarieties2.F.hNPos4
+end ProjectiveVarieties2.F.HomogeneousRegularity

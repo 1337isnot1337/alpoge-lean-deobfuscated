@@ -8,7 +8,7 @@ import P.NumberFields.B.BoxDefectStatementsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Box
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def JoinMeetReductionDistanceBounds : Prop :=
   ∀ (A : LocalExpansionData) (U U' : A.M.Sub Unit), A.Generated U → A.Generated U' →

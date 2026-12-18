@@ -24,10 +24,10 @@ private theorem periodRepresentation_evaluated_relations {γ σ ν ζ φ : Type}
     (hW : 𝒜.W.natDegree = 1)
     (hP : QuotientRepresentation 𝒜 (n * k) e den cof num) {c' : Option γ → WittVector p (PrimeFieldClosure p)}
     {c : γ → WittVector p (PrimeFieldClosure p)} (hc : ∀ g, c' (some g) = c' none * c g) {m : ℕ}
-    {Q A : Fin m → JetCoeffIndex (PrimeFieldClosure p) n σ} {R : Fin m → φ → JetCoeffIndex (PrimeFieldClosure p) n ζ}
+    {Q A : Fin m → UniformCoordPolynomial (PrimeFieldClosure p) n σ} {R : Fin m → φ → UniformCoordPolynomial (PrimeFieldClosure p) n ζ}
     {h : MvPolynomial σ (PrimeFieldClosure p)} (he : h.totalDegree ≤ e) (hSumEq56 : wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i)
     (hDual21 : ∀ i f, 𝒜.CoordDual p n c f (Q i) (R i f)) (hPullback13 : HasInjectivePullbackProperties p (PrimeFieldClosure p) n)
-    {R' : Fin m → φ → JetCoeffIndex (PrimeFieldClosure p) n (Option ζ)} {A' : Fin m → JetCoeffIndex (PrimeFieldClosure p) n (Option σ)}
+    {R' : Fin m → φ → UniformCoordPolynomial (PrimeFieldClosure p) n (Option ζ)} {A' : Fin m → UniformCoordPolynomial (PrimeFieldClosure p) n (Option σ)}
     (hR' : ∀ i f, ∀ (S : Type) [Field S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Option ζ) S) (y : CoordinateFamily p ζ S),
       (x none).coeff 0 ≠ 0 → (∀ w, x (some w) = x none * y w) →
       ev (PrimeFieldClosure p) _ x (R' i f) = ((x none).coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev (PrimeFieldClosure p) _ y (R i f))

@@ -105,10 +105,10 @@ theorem exists_of_cofinite (k : GaloisBasis) (h : FunctionFieldBase L t) {p : No
   obtain ⟨b, rfl⟩ := hπ P
   exact ⟨b, (hs b).resolve_right fun ⟨b', hb', e⟩ => hP (Finset.mem_image.2 ⟨b', hb', ((hs' b b').2 e).symm⟩)⟩
 
-def model_integral_pos {N N' : FiniteIntermediateField L t} (h : N.1 ≤ N'.1) (γ : Ω ≃ₐ[N'.1] Ω) : Ω ≃ₐ[N.1] Ω :=
+def restrictAut {N N' : FiniteIntermediateField L t} (h : N.1 ≤ N'.1) (γ : Ω ≃ₐ[N'.1] Ω) : Ω ≃ₐ[N.1] Ω :=
   { γ.toRingEquiv with commutes' := fun a => γ.commutes ⟨a.1, h a.2⟩ }
 
-theorem restrictAut_apply {N N' : FiniteIntermediateField L t} (h : N.1 ≤ N'.1) (γ : Ω ≃ₐ[N'.1] Ω) (a : Ω) : model_integral_pos h γ a = γ a := rfl
+theorem restrictAut_apply {N N' : FiniteIntermediateField L t} (h : N.1 ≤ N'.1) (γ : Ω ≃ₐ[N'.1] Ω) (a : Ω) : restrictAut h γ a = γ a := rfl
 
 theorem exists_galois_overfield_containing_finsets (hMean3 : MeanValueAxioms L t) {ι : Type} (s : Finset ι) (N : ι → FiniteIntermediateField L t) (N₀ : FiniteIntermediateField L t)
     (A : Finset Ω) : ∃ N' : FiniteIntermediateField L t, N₀.1 ≤ N'.1 ∧ (∀ i ∈ s, (N i).1 ≤ N'.1) ∧ (∀ a ∈ A, a ∈ N'.1) ∧

@@ -27,7 +27,7 @@ def joinDefectAwayFrom (A : ArithmeticModel) (q : Nat.Primes) (U U' : A.M.Sub Un
   Preliminaries.globalJoinDefect A U U' - Real.log q * A.localJoinDefect q U U'
 
 def totalLocalDefectBound {k : ℕ} (E : IntegralSupportData A k) : ℝ :=
-  ∑ v, d.D (E.z v) - d.D (E.eval2 (0, 1)) + 186 * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2)
+  ∑ v, d.D (E.z v) - d.D (E.eval2 (0, 1)) + 186 * (E.totalRadius : ℝ) ^ 2 * Real.log (2 * E.H * E.totalRadius)
 
 abbrev actOnSub (A : ArithmeticModel) (g : finiteRenamingGroup CoordSlot) (T : A.M.Sub Unit) : A.M.Sub Unit := (A.act.hom g).app Unit T
 

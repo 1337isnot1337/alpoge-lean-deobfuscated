@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that real analyticity is preserved by conjugation, sums and polynomial evaluation.
-Shows restricted coordinate maps are injective, so the pulled-back certificate matrix is
-analytic and positive definite on the disc.
+Prove injectivity of multiplication by the evaluated pairing matrix. Show
+that the restricted weight matrix is real analytic on a neighborhood of
+the unit circle and positive definite throughout the closed unit disc.
 -/
 
 import P.Hyperbolicity.R.RestrictedFrameMatrices

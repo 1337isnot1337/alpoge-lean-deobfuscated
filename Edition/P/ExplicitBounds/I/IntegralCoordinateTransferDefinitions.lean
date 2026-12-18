@@ -51,9 +51,9 @@ structure IntegralCoordinateData (F : Type) [Field F] [NumberField F] (d : ℕ) 
   ne_zero : Δ ≠ 0
   deltaHeight : ArithmeticCore.integerLogHeight Δ ≤ coordinateHeightFactor d *
       ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
-  coeffHeight3 : ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d *
+  coeffHeightBound : ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d *
       ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
-  hLogHouseLe3 : Real.log (max 1 (house (θ : F))) ≤ coordinateHeightFactor d *
+  generatorLogHouseBound : Real.log (max 1 (house (θ : F))) ≤ coordinateHeightFactor d *
       ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
   mul_eq_sum_proj_mul : ∀ x : 𝓞 F, (Δ : 𝓞 F) * x = ∑ a : Fin d, co x a • θ ^ (a : ℕ)
   power_basis_coordinate_height_le :

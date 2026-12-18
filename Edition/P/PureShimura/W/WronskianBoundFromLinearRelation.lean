@@ -44,11 +44,11 @@ theorem linear_combination_not_torsion {P : Poly2 N} {d : ℕ} {v₁ v : smallCo
 theorem wronskian_norm_le_of_relation {h : smallCols s → ℂ} {f g : MultiIndex2 s i → smallCols s → ℂ} {M : Matrix (MultiIndex2 s i) (MultiIndex2 s i) ℂ} {x : ℝ} (hA : AnalyticAt ℂ A p)
     (hh : AnalyticAt ℂ h p) (h1 : h p = 1) (hf : ∀ μ, AnalyticAt ℂ (f μ) p) (hg : ∀ μ, AnalyticAt ℂ (g μ) p)
     (e : ∀ᶠ w in 𝓝 p, ∀ μ, h w * f μ w = ∑ l, M l μ * g l w) (b : ∀ μ, DerivBounded A i (g μ) p x) :
-    ‖local_constancy_of_analytic_ring A f p‖ ≤ (Fintype.card (MultiIndex2 s i)).factorial * x ^ Fintype.card (MultiIndex2 s i) * ‖M.det‖ := by
+    ‖generalizedWronskian A f p‖ ≤ (Fintype.card (MultiIndex2 s i)).factorial * x ^ Fintype.card (MultiIndex2 s i) * ‖M.det‖ := by
   obtain ⟨m, hm⟩ := wronskian_frame_change s i
   have a := hm A (fun _ => 1) f p hA analyticAt_const hf
   simp only [one_mul] at a
-  rw [a, ← h1, ← hm A h f p hA hh hf, local_constancy_of_analytic_ring, show of _ = (of fun ν μ => saturation5 A (generated_app ν) (g μ) p) * M from Matrix.ext fun ν μ =>
+  rw [a, ← h1, ← hm A h f p hA hh hf, generalizedWronskian, show of _ = (of fun ν μ => saturation5 A (generated_app ν) (g μ) p) * M from Matrix.ext fun ν μ =>
     ((hLiftCongr (e.mono fun _ e => e μ) _).trans (ratio_scalar_descends _ _ hA (fun l _ => hg l) _)).self_of_nhds.trans
       (Finset.sum_congr rfl fun _ _ => mul_comm _ _), det_mul, norm_mul, ← nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (det_le (abv := IsAbsoluteValue.toAbsoluteValue (norm : ℂ → ℝ)) fun ν μ =>

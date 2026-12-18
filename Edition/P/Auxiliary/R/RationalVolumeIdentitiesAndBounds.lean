@@ -1,6 +1,6 @@
 /- Reading edition
-Derives rational volume formulas for scaling, composition, direct sums and changes of
-coordinates, then bounds volumes using matrix entries and coprime shift parameters.
+For generated subobjects, proves rationalVolume scaling, product, and sum laws, an
+entry upper bound, a coprime shiftMatrix lower bound, and a localJoinDefect bound.
 -/
 
 module
@@ -38,19 +38,19 @@ variable {A : ArithmeticModel} (d : DegreeTheory A) {ι κ μ : Type} [Fintype �
 
 theorem deg_bot : d.deg (⊥ : A.M.Sub ι) = 0 := MatrixAndDegreeTheory.deg_bot d
 theorem deg_top : d.deg (⊤ : A.M.Sub ι) = 0 := MatrixAndDegreeTheory.deg_top d
-theorem deg_sigmaTensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) : d.deg (LocalModels.productSub U) = ∑ j, d.deg (U j) :=
-  MatrixAndDegreeTheory.deg_sigmaTensor d h
+theorem deg_productSub {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) : d.deg (LocalModels.productSub U) = ∑ j, d.deg (U j) :=
+  MatrixAndDegreeTheory.deg_productSub d h
 theorem deg_stack {J : Type} [Fintype J] {S : J → A.M.Sub ι} (h : ∀ j, A.Generated (S j)) :
     d.deg (SubmoduleModel.Sub.stack S : A.M.Sub (ι × J)) = ∑ j, d.deg (S j) := MatrixAndDegreeTheory.deg_stack d J S h
 
 theorem rationalVolume_of_clear_denominator (hS : A.Generated S) {t : Matrix κ ι ℚ} {t' : Matrix κ ι ℤ} {q : ℤ} (hq : q ≠ 0)
     (h : intMatrixCast ℚ t' = (q : ℚ) • t) :
-    d.rationalVolume S t = d.volume3 S t' - FiniteRankModel.size2 (M := A.M) (S.map t) * Real.log |(q : ℝ)| := by
+    d.rationalVolume S t = d.volume3 S t' - FiniteRankModel.relativeDimension (M := A.M) (S.map t) * Real.log |(q : ℝ)| := by
   have hd : (denominatorProduct t : ℤ) ≠ 0 := Int.natCast_ne_zero.2 (denominatorProduct_pos t).ne'
   have common : (denominatorProduct t : ℤ) • t' = q • clearDenominators t := intMatrixCast_injective <| by
     rw [intMatrixCast_smul, intMatrixCast_smul, h, intMatrixCast_clearDenominators, smul_smul, smul_smul, Int.cast_natCast, mul_comm]
-  have h₁ := height_smul_origin_fixed d hS hd t'
-  rw [common, height_smul_origin_fixed d hS hq, int_image_eq_map_of_smul (Int.cast_ne_zero.2 hq) h,
+  have h₁ := volume_smul d hS hd t'
+  rw [common, volume_smul d hS hq, int_image_eq_map_of_smul (Int.cast_ne_zero.2 hq) h,
     int_image_eq_map_of_smul (Nat.cast_ne_zero.2 (denominatorProduct_pos t).ne') (intMatrixCast_clearDenominators t),
         Int.cast_natCast, Nat.abs_cast] at h₁
   rw [rationalVolume]
@@ -59,7 +59,7 @@ theorem rationalVolume_intMatrixCast (hS : A.Generated S) (t : Matrix κ ι ℤ)
     d.volume3 S t := by
   simpa using d.rationalVolume_of_clear_denominator hS (t := intMatrixCast ℚ t) (t' := t) one_ne_zero (by simp)
 theorem rationalVolume_smul (hS : A.Generated S) (t : Matrix κ ι ℚ) {q : ℚ} (hq : q ≠ 0) :
-    d.rationalVolume S (q • t) = d.rationalVolume S t + FiniteRankModel.size2 (M := A.M) (S.map t) * Real.log |(q : ℝ)| := by
+    d.rationalVolume S (q • t) = d.rationalVolume S t + FiniteRankModel.relativeDimension (M := A.M) (S.map t) * Real.log |(q : ℝ)| := by
   obtain ⟨a, u, ha, hu⟩ := exists_int_matrix_multiple t
   have hd : (q.den : ℤ) ≠ 0 := Int.natCast_ne_zero.2 q.den_nz
   have hn : q.num ≠ 0 := Rat.num_ne_zero.2 hq
@@ -67,17 +67,17 @@ theorem rationalVolume_smul (hS : A.Generated S) (t : Matrix κ ι ℚ) {q : ℚ
     rw [intMatrixCast_smul, hu, smul_smul, smul_smul, ← q.mul_den_eq_num]
     push_cast
     ring_nf
-  have hLogBound28 : Real.log |(q : ℝ)| = Real.log |(q.num : ℝ)| - Real.log |((q.den : ℤ) : ℝ)| := by
+  have hLogRat : Real.log |(q : ℝ)| = Real.log |(q.num : ℝ)| - Real.log |((q.den : ℤ) : ℝ)| := by
     rw [Rat.cast_def, abs_div, Real.log_div (by simpa using hn) (by simp), Int.cast_natCast]
   rw [d.rationalVolume_of_clear_denominator hS (mul_ne_zero ha hd) hu', d.rationalVolume_of_clear_denominator hS ha hu,
-      height_smul_origin_fixed d hS hn,
+      volume_smul d hS hn,
     SubmoduleModel.Sub.map_smul_of_isUnit hq.isUnit, int_image_eq_map_of_smul (Int.cast_ne_zero.2 ha) hu,
-        hLogBound28, Int.cast_mul, abs_mul,
+        hLogRat, Int.cast_mul, abs_mul,
     Real.log_mul (by simpa using ha) (by simp)]
   ring
 theorem rationalVolume_one [DecidableEq ι] (hS : A.Generated S) : d.rationalVolume S (1 : Matrix ι ι ℚ) = 0 := by
-  rw [← intMatrixCast_one, d.rationalVolume_intMatrixCast hS, volume_eq_add_of_split d (one_mul 1),
-      ArithmeticModel.commutant_bound_of_pow_sub, intMatrixCast_one, SubmoduleModel.Sub.map_one2, sub_self]
+  rw [← intMatrixCast_one, d.rationalVolume_intMatrixCast hS, volume_of_left_inverse d (one_mul 1),
+      ArithmeticModel.integerMatrixImage, intMatrixCast_one, SubmoduleModel.Sub.map_one2, sub_self]
 theorem rationalVolume_eq_zero_of_map_bot (hS : A.Generated S) {t : Matrix κ ι ℚ} (h : (S.map t : A.M.Sub κ) =
     ⊥) : d.rationalVolume S t = 0 := by
   obtain ⟨q, u, hq, hu⟩ := exists_int_matrix_multiple t
@@ -90,7 +90,7 @@ theorem rationalVolume_congr_on (hS : A.Generated S) {t t' : Matrix κ ι ℚ} (
   have h' : S ≤ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ u - intMatrixCast ℚ u') ⊥ := by
     rwa [hu, hu', ← smul_sub, SubmoduleModel.Sub.comap_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit]
   rw [d.rationalVolume_of_clear_denominator hS hq hu, d.rationalVolume_of_clear_denominator hS hq hu',
-      volume_eval_scale d h', map_eq_of_le_ker_sub h]
+      volume_eq_of_agree_on d h', map_eq_of_le_ker_sub h]
 theorem rationalVolume_blockDiagonal {ι' κ' : Type} [Fintype ι'] [Fintype κ'] {S' : A.M.Sub ι'} (hS :
     A.Generated S) (hS' : A.Generated S')
     (t : Matrix κ ι ℚ) (t' : Matrix κ' ι' ℚ) :
@@ -104,12 +104,12 @@ theorem rationalVolume_blockDiagonal {ι' κ' : Type} [Fintype ι'] [Fintype κ'
     SubmoduleModel.Sub.map_blockSum_fromBlocks, FiniteRankModel.dim_sum]
   ring
 theorem rationalVolume_reindex {ι' κ' : Type} [Fintype ι'] [Fintype κ'] (e : ι ≃ ι') (f : κ ≃ κ') (hS : A.Generated S)
-    (t : Matrix κ ι ℚ) : d.rationalVolume (perm_matrix e S) (t.submatrix f.symm e.symm) = d.rationalVolume S t := by
+    (t : Matrix κ ι ℚ) : d.rationalVolume (reindexSub e S) (t.submatrix f.symm e.symm) = d.rationalVolume S t := by
   obtain ⟨q, u, hq, hu⟩ := exists_int_matrix_multiple t
   have h : intMatrixCast ℚ (u.submatrix f.symm e.symm) = (q : ℚ) • t.submatrix f.symm e.symm :=
     congrArg (Matrix.submatrix · f.symm e.symm) hu
   rw [d.rationalVolume_of_clear_denominator (generated_map _ hS) hq h, d.rationalVolume_of_clear_denominator hS hq hu,
-      volume_reindex d e f hS, map_reindex_submatrix, dim_perm_matrix]
+      volume_reindex d e f hS, map_reindex_submatrix, dim_reindexSub]
 theorem rationalVolume_renaming (g : finiteRenamingGroup CoordSlot) (hS : A.Generated S) (t : Matrix κ ι ℚ) :
     d.rationalVolume ((A.act.hom g).app ι S) t = d.rationalVolume S t := by
   rw [rationalVolume, rationalVolume, volume_renaming_invariant d g hS, ← (A.act.hom g).mapComm, A.hActDim]
@@ -169,7 +169,7 @@ theorem rationalVolume_fromCols_of_map_le [DecidableEq μ] {S' : A.M.Sub μ} (hS
   ring
 
 theorem rationalVolume_le_of_entriesBoundedBy (hS : A.Generated S) {t : Matrix κ ι ℚ} {N : ℝ} (hN : 0 < N) (ht : entriesBoundedBy t N) :
-    d.rationalVolume S t ≤ FiniteRankModel.size2 (M := A.M) (S.map t) * Real.log N + 2 * sizeLogCost (Fintype.card ι +
+    d.rationalVolume S t ≤ FiniteRankModel.relativeDimension (M := A.M) (S.map t) * Real.log N + 2 * sizeLogCost (Fintype.card ι +
         Fintype.card κ) := by
   obtain ⟨q, u, hq, hu⟩ := exists_int_matrix_multiple t
   have hq' : (q : ℚ) ≠ 0 := Int.cast_ne_zero.2 hq
@@ -180,7 +180,7 @@ theorem rationalVolume_le_of_entriesBoundedBy (hS : A.Generated S) {t : Matrix �
       ext k i
       exact Int.natAbs_eq_zero.1 (Nat.le_zero.1 (h₀ ▸ entry k i))
     have hbot : (S.map t : A.M.Sub κ) = ⊥ := by
-      rw [← int_image_eq_map_of_smul hq' hu, huZero, ArithmeticModel.commutant_bound_of_pow_sub, intMatrixCast_zero,
+      rw [← int_image_eq_map_of_smul hq' hu, huZero, ArithmeticModel.integerMatrixImage, intMatrixCast_zero,
           SubmoduleModel.Sub.map_zero2]
     rw [d.rationalVolume_eq_zero_of_map_bot hS hbot, hbot, FiniteRankModel.dim_bot, zero_mul, zero_add]
     exact mul_nonneg two_pos.le (sizeLogCost_nonneg _)
@@ -191,22 +191,22 @@ theorem rationalVolume_le_of_entriesBoundedBy (hS : A.Generated S) {t : Matrix �
     have e : (u p.1 p.2 : ℝ) = q * t p.1 p.2 := by exact_mod_cast congrFun (congrFun hu p.1) p.2
     rw [Nat.cast_natAbs, Int.cast_abs, e, abs_mul]
     exact mul_le_mul_of_nonneg_left (ht _ _) hAbsQPos.le
-  have hLogBound28 := Real.log_le_log (Nat.cast_pos.2 (Nat.pos_of_ne_zero h₀)) norm
-  rw [Real.log_mul hAbsQPos.ne' hN.ne'] at hLogBound28
+  have hLogHeightLe := Real.log_le_log (Nat.cast_pos.2 (Nat.pos_of_ne_zero h₀)) norm
+  rw [Real.log_mul hAbsQPos.ne' hN.ne'] at hLogHeightLe
   have hK := volume_le_image_dim_log_add_cost d hS h₀ entry
   rw [int_image_eq_map_of_smul hq' hu] at hK
-  have := mul_le_mul_of_nonneg_left hLogBound28 (FiniteRankModel.dim_nonneg (M := A.M) (S.map t))
+  have := mul_le_mul_of_nonneg_left hLogHeightLe (FiniteRankModel.dim_nonneg (M := A.M) (S.map t))
   rw [d.rationalVolume_of_clear_denominator hS hq hu]
   linarith
-theorem sup_left (hS : A.Generated S) (hS' : A.Generated S') :
+theorem degree_defect_bound (hS : A.Generated S) (hS' : A.Generated S') :
     d.deg S + d.deg S' + ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ S S' - 4 * Fintype.card ι ≤
       d.deg (S ⊔ S') + d.deg (S ⊓ S') := by
   classical
   simp only [joinDefect_eq_localDefect]
-  exact MatrixAndDegreeTheory.sup_left d hS hS'
+  exact MatrixAndDegreeTheory.deg_add_tau_sub_le_deg_sup_add_inf d hS hS'
 private theorem rationalVolume_lower_of_scaled_inverse [DecidableEq ι] (hS : A.Generated S) {l : Matrix κ ι ℚ} {t : Matrix ι κ ℚ} {c : ℚ}
     (hc : c ≠ 0) {e : ℕ} (h : t * l = c ^ (e + 1) • 1) (ht : entriesBoundedBy t (|(c : ℝ)| ^ e)) :
-    FiniteRankModel.size2 S * Real.log |(c : ℝ)| - 2 * sizeLogCost (Fintype.card κ + Fintype.card ι) ≤ d.rationalVolume S l := by
+    FiniteRankModel.relativeDimension S * Real.log |(c : ℝ)| - 2 * sizeLogCost (Fintype.card κ + Fintype.card ι) ≤ d.rationalVolume S l := by
   have hu : IsUnit (c ^ (e + 1)) := (pow_ne_zero _ hc).isUnit
   have hmul := d.rationalVolume_mul_add_kernel hS t l
   rw [h, SubmoduleModel.Sub.comap_smul_of_isUnit hu, SubmoduleModel.Sub.comap_one, inf_bot_eq,
@@ -223,8 +223,8 @@ private theorem abs_neg_pow_mul_pow_le {α β : ℚ} (h : |β| ≤ |α|) {a b e 
   push_cast
   rw [abs_mul, abs_pow, abs_pow, abs_neg, ← he, pow_add]
   gcongr
-theorem eventually_div_le_add {e : ℕ} {S : A.M.Sub (Fin e)} (hS : A.Generated S) {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2) :
-    FiniteRankModel.size2 S * ht p - 2 * sizeLogCost (2 * e + 1) ≤ d.rationalVolume S (LocalModels.shiftMatrix (p.2 : ℚ) (-p.1) e) := by
+theorem rationalVolume_shiftMatrix_lower {e : ℕ} {S : A.M.Sub (Fin e)} (hS : A.Generated S) {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2) :
+    FiniteRankModel.relativeDimension S * ht p - 2 * sizeLogCost (2 * e + 1) ≤ d.rationalVolume S (LocalModels.shiftMatrix (p.2 : ℚ) (-p.1) e) := by
   rcases e with _ | e
   · rw [SubmoduleModel.Sub.eq_of_isEmpty S ⊥, d.rationalVolume_eq_zero_of_map_bot generated_bot
       (SubmoduleModel.Sub.map_bot2 _), FiniteRankModel.dim_bot, zero_mul, zero_sub]

@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 K
 open Transfer4 (queryKey)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators SubFamily inSomeLocalChart GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex SubFamily inSomeLocalChart GaussianRayAgreement)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d n M : ℕ} {y y' y'' z z' : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {a b u v : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
   {τ τ₂ : ℂ ≃+* ℂ} {w w' : ℕ → SquareMatrix D.n ℤ}
 theorem sameValueAt_iff_zmod_map {A B : SquareMatrix n ℤ} : sameValueAt M A B ↔ (Int.castRingHom (ZMod M)).mapMatrix A = (Int.castRingHom (ZMod M)).mapMatrix B :=
@@ -26,7 +26,7 @@ theorem taggedLimit_mul (h : HasTaggedMatrixLimit w a) (h' : HasTaggedMatrixLimi
   have := sameValueAt_trans (congruentMod_mul_left (fun _ => int_matrix_entries_norm_le_one (w M)) (h' M m c)) (congr_mul_right (fun _ => h'.int) (h M m c))
   rwa [← adelic_map_mul, ← show queryKey _ = _ * normProduct.queryKey _ from castIntMatrix_mul _ _] at this
 theorem taggedLimit_of_sameValue (h : HasTaggedMatrixLimit w a) (k : ∀ N, 0 < N → sameValueAt N (w' N) (w N)) : HasTaggedMatrixLimit w' a := fun M m c => sameValueAt_trans (congruentMod_of_sameValueAt (k M m)) (h M m c)
-theorem padicCast_smul (c : ℚ) (α : SquareMatrix n ℚ) : auxWidth p (c • α) = paired_bounds_of_height_and_growth p c • auxWidth p α := Matrix.ext fun i j => map_mul (paired_bounds_of_height_and_growth p) c (α i j)
+theorem padicCast_smul (c : ℚ) (α : SquareMatrix n ℚ) : auxWidth p (c • α) = diagonalRatCastHom p c • auxWidth p α := Matrix.ext fun i j => map_mul (diagonalRatCastHom p) c (α i j)
 theorem exists_integral_scaling3 (l : IsRationallyIntertwined w w' α β) (m : C.GaloisCompatibleData τ y y' w) (h : ∃ A, queryKey A = (d : ℚ) • α) : ∃ B, queryKey B = (d : ℚ) • β := by
   obtain ⟨d₀, A, B, d0, e, e', l⟩ := l
   obtain ⟨A', h⟩ := h
@@ -69,7 +69,7 @@ structure TaggedIndex (τ : ℂ ≃+* ℂ) (τ' : e.w.V →+* e.w.V) : Prop wher
   haAux7 : ∀ y y' w, C.GaloisCompatibleData τ y y' w → ∃ u ∈ levelCongruenceSet D p 3, HasTaggedMatrixLimit w u
   sg : ∀ c ∈ e.𝒜 3, ∀ c' ∈ e.𝒜 3, ∀ d α β x x₁ y y' u u₁ E E₁ E' E₁' (k : SquareMatrix e.s.N ℂ), IsBoundedIsogeny D D d α → c.On2 x y E →
     c'.On2 x₁ (translateWitt α y) E₁ → IsTaggedLimit C y y' u τ → IsTaggedLimit C (translateWitt α y) (translateWitt β y') u₁ τ → auxWidth p β * u = u₁ * auxWidth p α → c.On2 (τ'.comp x) y' E' →
-    c'.On2 (τ'.comp x₁) (translateWitt β y') E₁' → E₁ * criterion_of_coordinate_denominators α = k * E → E₁' * criterion_of_coordinate_denominators β = k.map τ * E'
+    c'.On2 (τ'.comp x₁) (translateWitt β y') E₁' → E₁ * ratMatrixToComplex α = k * E → E₁' * ratMatrixToComplex β = k.map τ * E'
   sp : ∀ M, 0 < M → M.Coprime p → ∀ y y' z z' (u v : SquareMatrix D.n (HasBoundedProjectiveCoords p)), IsTaggedLimit C y y' u τ → IsTaggedLimit C z z' v τ → congruentModAwayFromP (3 * M) u v →
     SubFamily e.w C (3 * M) 0 y z → SubFamily e.w C (3 * M) 0 y' z'
 variable {e} {τ' τ₂' : e.w.V →+* e.w.V}

@@ -33,7 +33,7 @@ class PointCountHypotheses : Prop where
   cn : PadicQuantitativeReduction.SmallPointGapAndCounting
   hbMem : PadicQuantitativeReduction.ReductionFromSubgroupCounting
   ce : PadicQuantitativeReduction.DeltaBoundFromSubgroupCounting
-namespace hBound6
+namespace QuantitativeInputReductions
 theorem conjugator_height_bound (o : TangentSymplecticCorrespondence.SupportEquationsHeightBound) : definingEquationHeightStmt := fun s a => bracket2 9 (o s a) fun R b h => AuxiliaryHypothesis.slot_parameter_bound_holds s R b h a
 theorem exists_integral_conjugate (o : TangentSymplecticCorrespondence.CartanConjugacy) : rationalGeneratorsStmt := fun s => pair_bound_of_step 15 (o s) fun _ b h =>
   let ⟨c, a, r, d, e⟩ := PolynomialValueDescent.embedding_constants_bound (PolynomialValueDescent.presentedSubmodule K.everyAtom.complex_fiber_witnesses K.everyAtom.affineHeight2 reindexRat) s b (s.hH.2.1 ▸ h); ⟨c, a, r, Setup6.up d, e⟩
@@ -43,5 +43,5 @@ theorem hkLe3 (o : Wiring2) : EffectiveAutomorphismFiniteIndex := fun n l H σ =
 theorem doubleLowerThreshold (idealUnit : hasTranslationInvariantSize.FixingEndomorphismProperties) : ThetaBoundForTorusVectors := fun D => .intro (quadraticDimensionBound D.n (∑ i, ∑ j, ∑ k, (D.L.c k i j).natAbs))
   (b := by unfold quadraticDimensionBound hCompat7 hE5 Params.K; infer_instance) (QuantitativeReduction.doubleLowerThreshold idealUnit D fun i => Finset.single_le_sum
     (f := fun i => ∑ j, ∑ k, (D.L.c k i j).natAbs) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
-end hBound6
+end QuantitativeInputReductions
 end PureShimuraBounds2.QuantitativeReduction

@@ -6,7 +6,7 @@ identically vanishing sequences.
 
 import Mathlib
 
-namespace E291425.PolynomialOrbitDifferences
+namespace ArithmeticBackground.PolynomialOrbitDifferences
 open Finset
 variable {O : Type} [CommRing O]
 
@@ -170,4 +170,4 @@ theorem exists_progression_fwd_diff_dvd (H : MvPolynomial σ O) :
     rw [Function.iterate_succ_apply', h, fwdDiff, hXiSucc, ← comp_aeval_apply, h', map_add, map_mul, aeval_C, Algebra.algebraMap_self_apply]
     ring
 
-end E291425.PolynomialOrbitDifferences
+end ArithmeticBackground.PolynomialOrbitDifferences

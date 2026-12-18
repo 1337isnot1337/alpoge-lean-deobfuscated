@@ -14,7 +14,7 @@ public import Mathlib.RingTheory.Jacobson.Ring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace TensorProductIsDomain
 open Polynomial IntermediateField
 open scoped TensorProduct
@@ -179,4 +179,4 @@ end TensorProductIsDomain
 theorem tensor_isDomain_of_curve : TensorProductIsDomain := by
   intro k K L _ _ _ _ _ _ hK
   exact TensorProductIsDomain.isDomain_tensor_of_finite (fun k' _ _ _ => TensorProductIsDomain.isDomain_tensor_finite_ext hK.2 k') L
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

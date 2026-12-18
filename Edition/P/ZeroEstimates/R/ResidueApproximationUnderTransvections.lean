@@ -25,7 +25,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem exists_gather_transvection_bound (w : Setup2 L) {q : ℕ} [NeZero q] {β : L ≃ₐ[ℚ] L} {X : SampleDomain → ResidueVector w.D q} (hX : Uniform2 X)
     {Δ : Type} {Z : SampleDomain → Δ} (hXZ : Indep X Z) (integerShift : Δ → 𝓞 L) {b : ℝ}
-    (hκ : ∀ c, (Fintype.card w.D : ℝ) * (maxCoordAbs (w.right_independent_of_basis_change β) (integerShift c) : ℝ) ≤ b) {P : Nat.Primes} (hP : P ∈ w.SubFamily)
+    (hκ : ∀ c, (Fintype.card w.D : ℝ) * (maxCoordAbs (w.galoisConjugateBasis β) (integerShift c) : ℝ) ≤ b) {P : Nat.Primes} (hP : P ∈ w.SubFamily)
     (n : ℕ) [NeZero ((P : ℕ) ^ n)] :
     ∃ E : SampleDomain → ZMod ((P : ℕ) ^ n), Uniform2 E ∧ Indep E Z ∧
       prob (fun o => E o ≠ w.evalOrZero P n (w.galoisIntegerLift β X o)) ≤ (((P : ℕ) ^ n : ℕ) : ℝ) / q ∧
@@ -40,18 +40,18 @@ theorem exists_gather_transvection_bound (w : Setup2 L) {q : ℕ} [NeZero q] {β
   obtain ⟨basePoint⟩ : Nonempty SampleDomain := inferInstance
   have hd : (0 : ℝ) < Fintype.card w.D := by exact_mod_cast w.card_slotIndex
   have hb : 0 ≤ b := le_trans (by positivity) (hκ (Z basePoint))
-  have hB : ∀ o, maxCoordAbs (w.right_independent_of_basis_change β) ((integerShift ∘ Z) o) ≤ ⌊b / Fintype.card w.D⌋₊ := fun o =>
+  have hB : ∀ o, maxCoordAbs (w.galoisConjugateBasis β) ((integerShift ∘ Z) o) ≤ ⌊b / Fintype.card w.D⌋₊ := fun o =>
     Nat.le_floor (by rw [le_div_iff₀ hd, mul_comm]; exact hκ (Z o))
   have hCardFloorLe : (Fintype.card w.D : ℝ) * (⌊b / Fintype.card w.D⌋₊ : ℕ) ≤ b := by
     have h1 := Nat.floor_le (div_nonneg hb hd.le)
     calc (Fintype.card w.D : ℝ) * (⌊b / Fintype.card w.D⌋₊ : ℕ) ≤ Fintype.card w.D * (b / Fintype.card w.D) :=
           mul_le_mul_of_nonneg_left h1 hd.le
       _ = b := by field_simp
-  have hw := prob_integerLift_shift_ne_le (w.right_independent_of_basis_change β) hX (t := integerShift ∘ Z)
+  have hw := prob_integerLift_shift_ne_le (w.galoisConjugateBasis β) hX (t := integerShift ∘ Z)
     (FiniteProbability.indep_of_determined_right (Y := integerShift ∘ Z) hXZ (fun ω ω' h => by simp only [Function.comp_apply, h])) hB
   have hw' := le_trans hw (div_le_div_of_nonneg_right hCardFloorLe (Nat.cast_nonneg q))
   refine le_trans (FiniteProbability.event_measure_le_add_of_imp_or (B := fun o => E o ≠ w.evalOrZero P n (w.galoisIntegerLift β X o))
-    (C := fun o => lift2 (w.right_independent_of_basis_change β) (shiftByElement (w.right_independent_of_basis_change β) (X o) ((integerShift ∘ Z) o)) ≠ lift2 (w.right_independent_of_basis_change β) (X o) + (integerShift ∘ Z) o) ?_)
+    (C := fun o => lift2 (w.galoisConjugateBasis β) (shiftByElement (w.galoisConjugateBasis β) (X o) ((integerShift ∘ Z) o)) ≠ lift2 (w.galoisConjugateBasis β) (X o) + (integerShift ∘ Z) o) ?_)
     (add_le_add hE hw')
   intro o hB' hC hA
   apply hA
@@ -82,16 +82,16 @@ theorem exists_pair_gather_transvection_bound (w : Setup2 L) {q q' : ℕ} [NeZer
   have hMismatchBound : prob (fun o => couplingY o ≠ w.evalOrZero P n (w.galoisIntegerLift β Y' o)) ≤ (((P : ℕ) ^ n : ℕ) : ℝ) / q' :=
     le_trans hCouplingError hF₀.2
   refine ⟨E, couplingY, nondegenerate_pair_iff.2 ⟨hECondition2, hEhatDist, hind⟩, hE, hMismatchBound, ?_⟩
-  have hw := prob_integerLift_shift_ne_le (w.right_independent_of_basis_change β) hX (t := w.galoisIntegerLift β Y')
+  have hw := prob_integerLift_shift_ne_le (w.galoisConjugateBasis β) hX (t := w.galoisIntegerLift β Y')
     (FiniteProbability.indep_of_determined_right (Y := w.galoisIntegerLift β Y') hIndep (fun ω ω' h => by simp only [Setup2.galoisIntegerLift, h]))
     (B := q') (fun o => w.max_coord_abs_integer_lift_le3 β (Y' o))
   have h2 : prob (fun o => couplingY o ≠ w.evalOrZero P n (w.galoisIntegerLift β Y' o) ∨
-      lift2 (w.right_independent_of_basis_change β) (shiftByElement (w.right_independent_of_basis_change β) (X o) (w.galoisIntegerLift β Y' o)) ≠ lift2 (w.right_independent_of_basis_change β) (X o) + w.galoisIntegerLift β Y' o) ≤
+      lift2 (w.galoisConjugateBasis β) (shiftByElement (w.galoisConjugateBasis β) (X o) (w.galoisIntegerLift β Y' o)) ≠ lift2 (w.galoisConjugateBasis β) (X o) + w.galoisIntegerLift β Y' o) ≤
       (((P : ℕ) ^ n : ℕ) : ℝ) / q' + (Fintype.card w.D : ℝ) * q' / q :=
     le_trans (FiniteProbability.event_measure_le_add_of_imp_or (fun o h1 h2 h => h.elim h1 h2)) (add_le_add hMismatchBound hw)
   refine le_trans (FiniteProbability.event_measure_le_add_of_imp_or (B := fun o => E o ≠ w.evalOrZero P n (w.galoisIntegerLift β X o))
     (C := fun o => couplingY o ≠ w.evalOrZero P n (w.galoisIntegerLift β Y' o) ∨
-      lift2 (w.right_independent_of_basis_change β) (shiftByElement (w.right_independent_of_basis_change β) (X o) (w.galoisIntegerLift β Y' o)) ≠ lift2 (w.right_independent_of_basis_change β) (X o) + w.galoisIntegerLift β Y' o) ?_) ?_
+      lift2 (w.galoisConjugateBasis β) (shiftByElement (w.galoisConjugateBasis β) (X o) (w.galoisIntegerLift β Y' o)) ≠ lift2 (w.galoisConjugateBasis β) (X o) + w.galoisIntegerLift β Y' o) ?_) ?_
   · intro o hB hC hA
     apply hA
     push_neg at hB hC

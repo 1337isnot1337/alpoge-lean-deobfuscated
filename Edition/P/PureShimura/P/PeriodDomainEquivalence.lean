@@ -156,7 +156,7 @@ theorem compare_of_coordinate_dependence (c : FunctionalTranscendence.ThetaCoord
   have := mul_nonneg hEtaNonneg q0
   exact ⟨by linarith, by nlinarith [mul_nonneg this (sub_nonneg.2 h2), mul_le_mul_of_nonneg_left h5.1 hEtaNonneg]⟩
 
-theorem exists_power_series_correction (D : Datum2) : ∃ K : ℝ, 0 < K ∧ ∀ (β : ℂ → Vec2 D.n ℝ) z (R : ℝ), Set.MapsTo β (ball z R) D.X →
+theorem exists_uniform_eqv_bound_on_ball (D : Datum2) : ∃ K : ℝ, 0 < K ∧ ∀ (β : ℂ → Vec2 D.n ℝ) z (R : ℝ), Set.MapsTo β (ball z R) D.X →
     AnalyticOnNhd ℂ (fun u => D.co D.y₀ (β u)) (ball z R) → ∀ t ∈ ball z R, K * (‖t - z‖ / R) ≤ 1 / 2 →
       Eqv D (1 + 2 * (K * (‖t - z‖ / R))) (β z) (β t) := by
   obtain ⟨c⟩ := chartBound_scale D
@@ -179,7 +179,7 @@ theorem exists_power_series_correction (D : Datum2) : ∃ K : ℝ, 0 < K ∧ ∀
   rwa [e, (c.bij.2 _ (ha'.2 _ (m ht))).2.1, (inv_mulVec_mulVec_cancel ha.1 _).2] at this
 
 theorem comparisonBound_scale : AnalyticDiscDistortionBound := fun D => by
-  obtain ⟨K, K0, h⟩ := exists_power_series_correction D
+  obtain ⟨K, K0, h⟩ := exists_uniform_eqv_bound_on_ball D
   obtain ⟨c, hc⟩ := exists_nat_ge (2 * K)
   refine ⟨c, fun β z R m hAnalytic2 t ht => ?_⟩
   have l : 0 < R - ‖t - z‖ := sub_pos.2 (mem_ball_iff_norm.1 ht)
@@ -220,11 +220,11 @@ theorem comparisonBound_scale : AnalyticDiscDistortionBound := fun D => by
     rwa [Nat.cast_succ, Nat.cast_succ, add_one_mul, add_one_mul, ← add_assoc, ← sub_sub]
 
 variable {g : ActionDatum}
-theorem analytic_disc_action {a : SubmoduleReindexing g} (ha : a.bounded_descent_of_flatness) (γ : SubFamily g) : (a.modularAction γ).bounded_descent_of_flatness :=
+theorem analytic_disc_action {a : SubmoduleReindexing g} (ha : a.IsAnalyticDisc) (γ : SubFamily g) : (a.modularAction γ).IsAnalyticDisc :=
   ⟨ha.1, (action_analyticOnNhd γ).comp ha.2.1 ha.2.2, fun _ h => action_mem_domain4 γ (ha.2.2 h)⟩
 theorem chain_action {k : ℕ} {a b : SubmoduleReindexing g} (h : RelChain IntegralAdjoints k a b) (γ : SubFamily g) : RelChain IntegralAdjoints k (a.modularAction γ) (b.modularAction γ) :=
   h.map (SubmoduleReindexing.modularAction γ) fun _ _ ⟨h1, h2, h3, h4, h5⟩ => ⟨analytic_disc_action h1 γ, analytic_disc_action h2 γ, h3, h4, fun _ ht => congrArg (act5 γ) (h5 ht)⟩
-theorem integralAdjoints_of_eqOn {a b : SubmoduleReindexing g} (ha : a.bounded_descent_of_flatness) (hc : b.c = a.c) (hR : b.R = a.R) (h : Set.EqOn a.β b.β (ball a.c a.R)) :
+theorem integralAdjoints_of_eqOn {a b : SubmoduleReindexing g} (ha : a.IsAnalyticDisc) (hc : b.c = a.c) (hR : b.R = a.R) (h : Set.EqOn a.β b.β (ball a.c a.R)) :
     IntegralAdjoints a b := by
   have := ha.1
   refine ⟨ha, ⟨hR ▸ ha.1, ?_, ?_⟩, ?_, ?_, h.mono Set.inter_subset_left⟩
@@ -236,7 +236,7 @@ theorem integralAdjoints_of_eqOn {a b : SubmoduleReindexing g} (ha : a.bounded_d
     positivity
   · rw [hc, hR, sub_self, sub_self, abs_zero, norm_zero]
 
-theorem cellsFromWires (u : AnalyticDiscDistortionBound) (D : Datum2) : ∃ c : ℕ, ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) (a : SubmoduleReindexing g), a.bounded_descent_of_flatness → ∀ t ∈ closedBall a.c (a.R / 2), ∀ j,
+theorem cellsFromWires (u : AnalyticDiscDistortionBound) (D : Datum2) : ∃ c : ℕ, ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) (a : SubmoduleReindexing g), a.IsAnalyticDisc → ∀ t ∈ closedBall a.c (a.R / 2), ∀ j,
     Eqv D (2 ^ c) (R.pt j (a.β a.c)) (R.pt j (a.β t)) := (u D).imp fun c h g R a ha t ht j => by
   have r := ha.1
   have m : Set.MapsTo (fun t => R.pt j (a.β t)) (ball a.c a.R) D.X := fun t ht => (R.mem j _ (ha.2.2 ht)).1

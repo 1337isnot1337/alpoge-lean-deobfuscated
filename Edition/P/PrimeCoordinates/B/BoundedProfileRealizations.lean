@@ -45,7 +45,7 @@ theorem tsub_measurable_bounded (γ γ' : GaloisWeightFamily (p := p)) : Measura
     BddAbove ((fun μ => γ.1 μ - γ'.1 μ) '' Set.Ico 1 p) := by
   obtain ⟨C, hC⟩ := bound γ
   exact ⟨γ.2.1.sub γ'.2.1, bdd_above_image_Ico_of_le C fun μ hμ => tsub_le_self.trans (hC μ hμ)⟩
-def fourth_supplement_of_torsion_coords (γ γ' : GaloisWeightFamily (p := p)) : GaloisWeightFamily (p := p) := ⟨_, tsub_measurable_bounded γ γ'⟩
+def weightTruncatedSub (γ γ' : GaloisWeightFamily (p := p)) : GaloisWeightFamily (p := p) := ⟨_, tsub_measurable_bounded γ γ'⟩
 def geometricCeil (p : ℕ) (t μ : ℝ) : ℝ := if t = 0 then 0 else μ * (p : ℝ) ^ ⌈Real.logb p (t / μ)⌉
 theorem geometric_ceil_measurable_bounded [Fact p.Prime] (γ : GaloisWeightFamily (p := p)) :
     Measurable (fun μ => (geometricCeil p (γ.1 μ) μ).toNNReal) ∧
@@ -63,8 +63,8 @@ theorem geometric_ceil_measurable_bounded [Fact p.Prime] (γ : GaloisWeightFamil
   push_cast
   exact h.le.trans (mul_le_mul_of_nonneg_left (by exact_mod_cast hC μ hμ) (by positivity))
 def roundedProfile [Fact p.Prime] (γ : GaloisWeightFamily (p := p)) : GaloisWeightFamily (p := p) := ⟨_, geometric_ceil_measurable_bounded γ⟩
-def extendedProfile3 [Fact p.Prime] (γ : GaloisWeightFamily (p := p)) : GaloisWeightFamily (p := p) := γ.roundedProfile.fourth_supplement_of_torsion_coords (γ.smul ((p + 1) / 2))
-def roundingDeficit [Fact p.Prime] (γ : GaloisWeightFamily (p := p)) : GaloisWeightFamily (p := p) := (γ.smul ((p + 1) / 2)).fourth_supplement_of_torsion_coords γ.roundedProfile
+def extendedProfile3 [Fact p.Prime] (γ : GaloisWeightFamily (p := p)) : GaloisWeightFamily (p := p) := γ.roundedProfile.weightTruncatedSub (γ.smul ((p + 1) / 2))
+def roundingDeficit [Fact p.Prime] (γ : GaloisWeightFamily (p := p)) : GaloisWeightFamily (p := p) := (γ.smul ((p + 1) / 2)).weightTruncatedSub γ.roundedProfile
 def roundingErrorIntegral (γ : GaloisWeightFamily (p := p)) (m : Measure ℝ) : ℝ :=
   ∫ μ, 2 * ((p + 1) * γ.1 μ / 2 - geometricCeil p (γ.1 μ) μ) ^ 2 ∂m
 end GaloisWeightFamily
@@ -130,7 +130,7 @@ theorem realize_smul_on_interval {c : ℝ≥0} {γ γ' : GaloisWeightFamily} (h 
   eqv_trans (B.realize_eqv_of_ae_eq (γ' := γ.smul c) (B.ae_mem_interval.mono h)) (B.smul c γ _ fun _ => rfl)
 theorem realize_le_of_le_on_interval {γ γ' : GaloisWeightFamily} (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, γ.1 μ ≤ γ'.1 μ) :
     Le (B.weight3 γ) (B.weight3 γ') :=
-  ⟨B.weight3 (γ'.fourth_supplement_of_torsion_coords γ), B.realize_add_on_interval fun μ hμ => (add_tsub_cancel_of_le (h μ hμ)).symm⟩
+  ⟨B.weight3 (γ'.weightTruncatedSub γ), B.realize_add_on_interval fun μ hμ => (add_tsub_cancel_of_le (h μ hμ)).symm⟩
 def level2 (γ γ' : GaloisWeightFamily (p := p)) (i : ℕ) : M.F := (B.weight3 γ).f i ⊞₂ (B.weight3 γ').h i
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 private theorem inner_f_h_eq_neg_pairing {A C : EquivariantFiltrationPair a} (h : Compatible3 A C) (i : ℕ) :

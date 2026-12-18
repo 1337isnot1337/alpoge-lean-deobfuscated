@@ -238,7 +238,7 @@ theorem map_matrixBlock_multMatrix_le (z : Fin k → h.W.M.F) (b : ℕ) (q : Fin
       · rfl
     rw [h0, zero_smul]; exact Submodule.zero_mem _
 
-def torsion_eq_iff_mod_eq (k b : ℕ) : Fin k × Fin (2 * b) ≃ Fin (expansionSize k b) :=
+def expansionIndexEquiv (k b : ℕ) : Fin k × Fin (2 * b) ≃ Fin (expansionSize k b) :=
   finProdFinEquiv.trans (finCongr (by unfold expansionSize; ring))
 
 theorem exists_step_preserving_middle_inverse (E : h.ExpansionData k) (b : ℕ) :
@@ -255,7 +255,7 @@ theorem exists_step_preserving_middle_inverse (E : h.ExpansionData k) (b : ℕ) 
     rw [← Matrix.mul_assoc, vertex_mul_flagged_eq_matrixBlock, block_mul2]
     simp only [hR]
     exact matrix_block_one
-  exact (Matrix.mul_eq_one_comm_of_equiv (torsion_eq_iff_mod_eq k b)).mp h1
+  exact (Matrix.mul_eq_one_comm_of_equiv (expansionIndexEquiv k b)).mp h1
 
 theorem map_inv_of_det_one (g : Matrix (Fin 2) (Fin 2) (𝓞 L)) (hg : g.det = 1) :
     (g.map (algebraMap (𝓞 L) L))⁻¹ = g⁻¹.map (algebraMap (𝓞 L) L) := by

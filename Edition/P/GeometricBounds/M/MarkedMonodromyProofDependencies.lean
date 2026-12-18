@@ -75,7 +75,7 @@ def MarkedMonodromyCriterionStep : Prop := CellDecompositionInputs → MarkedSca
 
 def MarkedGrowthToTowerStep : Prop := CellDecompositionInputs → MarkedBranchDataExistence → LocalMonodromyTowerExistence → MarkedModelMonodromyCriterion → MarkedModelGrowthToTower
 
-structure AuxiliaryParameterEstimates : Prop where
+structure MarkedMonodromySteps : Prop where
   hCurveBase : CombinedPolynomialStep
   hCurveAux2 : MarkedScalingStep
   hCurveInput3 : RightLimitSheetStabilityStep
@@ -97,7 +97,7 @@ structure AuxiliaryParameterEstimates : Prop where
   hCombinedEstimate5 : MarkedMonodromyCriterionStep
   marked_model_growth_to_tower : MarkedGrowthToTowerStep
 
-theorem AuxiliaryParameterEstimates.top (h : AuxiliaryParameterEstimates) (cell_decomposition_inputs_assembled : CellDecompositionInputs) (word_monodromy_properties : StepConclusions) : MarkedModelGrowthToTower := by
+theorem MarkedMonodromySteps.top (h : MarkedMonodromySteps) (cell_decomposition_inputs_assembled : CellDecompositionInputs) (word_monodromy_properties : StepConclusions) : MarkedModelGrowthToTower := by
   have hCurveBase : CombinedPolynomialProperties := h.hCurveBase cell_decomposition_inputs_assembled
   have hCurveAux2 : MarkedScalingProperties := h.hCurveAux2 cell_decomposition_inputs_assembled
   have hCurveInput3 : RightLimitSheetStability := h.hCurveInput3 cell_decomposition_inputs_assembled

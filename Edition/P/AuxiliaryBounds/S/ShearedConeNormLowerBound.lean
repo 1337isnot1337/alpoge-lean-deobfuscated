@@ -48,10 +48,10 @@ theorem cone_filtration_norm_lower_bound (hW : StandardWindowConventions) (hT : 
         determinedBy (pair2 (E'' α) aux4) (pair2 L Z')) ∧
       norm2 (Cone.hEval6 N (extendByZeroAtInfinity2 (shearedFieldElement S n b E i j))) ^ 2 ≤
         norm2 (Cone.hEval6 N (extendByZeroAtInfinity2 (shearedFieldElement S n b E'' i j))) ^ 2 +
-          10 ^ 3 * scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card I * τ) (3 * T ^ 2)) ∧
+          10 ^ 3 * scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * entropyScale (8 * Fintype.card I * τ) (3 * T ^ 2)) ∧
       norm2 (Cone.hEval6 (insert (optionToProjLine p s) N) (Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E'' i j))
               (optionToProjLine p s) (t • partitionValue W (pair2 L Z')))) ^ 2 -
-              10 ^ 3 * scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card I * τ) (3 * T ^ 2)) ≤
+              10 ^ 3 * scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * entropyScale (8 * Fintype.card I * τ) (3 * T ^ 2)) ≤
         norm2 (Cone.hEval6 (insert (optionToProjLine p s) N) (Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E i j))
           (optionToProjLine p s) (t • partitionValue W Z))) ^ 2 := by
   classical
@@ -171,7 +171,7 @@ theorem cone_filtration_norm_lower_bound (hW : StandardWindowConventions) (hT : 
         Function.update (extendByZeroAtInfinity2 (shearedFieldElement S n b E₀ i j)) OnePoint.infty 0 = extendByZeroAtInfinity2 (shearedFieldElement S n b E₀ i j) :=
       fun _ => Function.update_eq_self_iff.2 rfl
     rw [e1, e1] at h1
-    set φ := conditionalEntropy_le_error_bound (8 * Fintype.card I * τ) (3 * T ^ 2) with hPhiEq4
+    set φ := entropyScale (8 * Fintype.card I * τ) (3 * T ^ 2) with hPhiEq4
     have hφ : 0 ≤ φ := Real.sqrt_nonneg _
     have hB : 0 ≤ scale12 ^ 2 := sq_nonneg _
     have hTSqLe6 : T ^ 2 ≤ T ^ 4 := pow_le_pow_right₀ hT (by norm_num)
@@ -241,7 +241,7 @@ theorem cone_filtration_norm_lower_bound (hW : StandardWindowConventions) (hT : 
     have h2 := ShearFrame.fibre_norm_sq_perturbation_bound S b hij hT hn hcard hb hLowerBound17 hMulSpecNonneg hτ hCardTauSmall E'' E hEDoublePrimeNondeg hE hUpdateMismatchSymm (insert (optionToProjLine p s) N)
       (optionToProjLine p s) _ hu
     rw [Finset.card_insert_of_notMem hs] at h2
-    set φ := conditionalEntropy_le_error_bound (8 * Fintype.card I * τ) (3 * T ^ 2) with hPhiEq4
+    set φ := entropyScale (8 * Fintype.card I * τ) (3 * T ^ 2) with hPhiEq4
     have hφ : 0 ≤ φ := Real.sqrt_nonneg _
     have h4 : (t : ℝ) ^ 2 * H R ≤ scale12 ^ 2 * T ^ 2 := by
       have hScalarCondition : (0 : ℝ) ≤ t := t.2

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a compact polytope of row-stochastic weight matrices supported on a matrix and
-capped by column budgets, and uses compactness with continuity of transport entropy to
-obtain an optimal transport bound.
+Row-stochastic matrices supported on v with column upper bounds form a compact polytope. If
+the bounds sum to at most the row count, entropy maximization turns separate approximate
+bounds for a nonempty family into one exact transport bound for the whole family.
 -/
 
 module

@@ -1,7 +1,7 @@
 /- Reading edition
-Studies shear automorphisms fixing hyperplanes and idempotent projections fixing the
-centre coordinate, then uses such a projection to build a grading whose limits relate
-representations of a vector and its projection.
+A centred projection fixes the zeroth and all sufficiently late basis vectors and
+preserves coordinate zero. For an idempotent with these properties, graded limits of
+the affine-line filtrations, operators and torus units for v agree with those for π v.
 -/
 
 module
@@ -35,7 +35,7 @@ theorem shear_erase (a : ℕ) (u : LevelVector p m) : transvectionElem a (u.eras
 
 structure IsCentredProj (π : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m) : Prop where
   idem : ∀ v, π (π v) = π v
-  eventually_low_gap_top : ∀ᶠ l in atTop, π (basisVector l) = basisVector l
+  eventually_fixes_basis : ∀ᶠ l in atTop, π (basisVector l) = basisVector l
   centre : π (basisVector 0) = basisVector 0
   coord : ∀ v, π v 0 = v 0
 
@@ -46,16 +46,16 @@ include h
 theorem sub_mem_ker (v : LevelVector p m) : v - π v ∈ LinearMap.ker π := by
   rw [LinearMap.mem_ker, map_sub, h.idem, sub_self]
 
-theorem isCompl_step_of_no_atom : IsCompl (LinearMap.ker π) (LinearMap.range π) := by
+theorem isCompl_ker_range : IsCompl (LinearMap.ker π) (LinearMap.range π) := by
   refine ⟨Submodule.disjoint_def.2 ?_, codisjoint_iff_le_sup.2 fun v _ => ?_⟩
   · rintro _ hWitness ⟨w, rfl⟩
     rw [← h.idem w]; exact hWitness
   · exact Submodule.mem_sup.2 ⟨_, h.sub_mem_ker v, _, ⟨v, rfl⟩, sub_add_cancel _ _⟩
 
-theorem range_cofinite : isCofinite (LinearMap.range π) := h.eventually_low_gap_top.mono fun _ hl => ⟨_, hl⟩
+theorem range_cofinite : isCofinite (LinearMap.range π) := h.eventually_fixes_basis.mono fun _ hl => ⟨_, hl⟩
 
 theorem ker_fg : (LinearMap.ker π).FG := by
-  obtain ⟨d, hd⟩ := eventually_atTop.1 h.eventually_low_gap_top
+  obtain ⟨d, hd⟩ := eventually_atTop.1 h.eventually_fixes_basis
   refine Submodule.fg_def.2 ⟨(fun l => basisVector l - π (basisVector l)) '' Set.Iio d, (Set.finite_Iio d).image _, ?_⟩
   refine le_antisymm (Submodule.span_le.2 ?_) fun v hWitness => ?_
   · rintro _ ⟨l, -, rfl⟩
@@ -81,12 +81,12 @@ theorem proj_centre_add (v : LevelVector p m) : π (basisVector 0 + v.erase 0) =
     rw [Finsupp.smul_single_one, eq_sub_iff_add_eq, Finsupp.erase_add_single]
   rw [e, e, map_add, map_sub, π.map_smul, h.centre, h.coord]
 
-theorem span_sup_ker (x : LevelVector p m) : toFamily2 x ⊔ LinearMap.ker π = toFamily2 (π x) ⊔ LinearMap.ker π := by
+theorem span_sup_ker (x : LevelVector p m) : spanSingleton x ⊔ LinearMap.ker π = spanSingleton (π x) ⊔ LinearMap.ker π := by
   refine le_antisymm (sup_le ?_ le_sup_right) (sup_le ?_ le_sup_right) <;> rw [Submodule.span_singleton_le_iff_mem]
   · exact Submodule.mem_sup.2 ⟨_, Submodule.mem_span_singleton_self _, _, h.sub_mem_ker x, add_sub_cancel _ _⟩
   · exact Submodule.mem_sup.2 ⟨_, Submodule.mem_span_singleton_self _, _, neg_mem (h.sub_mem_ker x), by abel⟩
 
-theorem disjoint_span_ker_of_apply_eq_one {x : LevelVector p m} (hx : x 0 = 1) : Disjoint (toFamily2 x) (LinearMap.ker π) := by
+theorem disjoint_span_ker_of_apply_eq_one {x : LevelVector p m} (hx : x 0 = 1) : Disjoint (spanSingleton x) (LinearMap.ker π) := by
   refine Submodule.disjoint_def.2 fun v hWitness hv' => ?_
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hWitness
   have hc : c = 0 := by simpa [hx] using h.ker_coord_zero hv'
@@ -160,36 +160,36 @@ theorem exists_perm_lift {α β : Type*} (f : α → β) {l l' : List β} (h : l
     exact ⟨zNext, hz.trans hz', e''⟩
 
 namespace GradingRep
-variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {n : GradingRep M} {u u₀ v v₀ : (Compatibility M)ˣ}
-def IsUnitLimit (n : GradingRep M) (u u₀ : (Compatibility M)ˣ) : Prop := n.HasGradedOperatorLimit u.1 u₀.1 ∧ n.HasGradedOperatorLimit u⁻¹.1 u₀⁻¹.1
+variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {n : GradingRep M} {u u₀ v v₀ : (EndomorphismAlgebra M)ˣ}
+def IsUnitLimit (n : GradingRep M) (u u₀ : (EndomorphismAlgebra M)ˣ) : Prop := n.HasGradedOperatorLimit u.1 u₀.1 ∧ n.HasGradedOperatorLimit u⁻¹.1 u₀⁻¹.1
 theorem IsUnitLimit.one2 : n.IsUnitLimit 1 1 := ⟨HasGradedOperatorLimit.one2, HasGradedOperatorLimit.one2⟩
 theorem IsUnitLimit.inv2 (h : n.IsUnitLimit u u₀) : n.IsUnitLimit u⁻¹ u₀⁻¹ := ⟨h.2, h.1⟩
 theorem IsUnitLimit.mul (h : n.IsUnitLimit u u₀) (h' : n.IsUnitLimit v v₀) : n.IsUnitLimit (u * v) (u₀ * v₀) :=
   ⟨h.1.mul h'.1, by rw [mul_inv_rev, mul_inv_rev]; exact h'.2.mul h.2⟩
 end GradingRep
 
-namespace TorusOrbits
-variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
+namespace EquivariantGaussianEmbedding
+variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ)
 
-theorem limitSmul_shear (v : LevelVector p m) : X.actGrading (transvectionElem 0 v) (X.coordGrading 0) = X.affineLineGrading v := by
-  rw [← X.base_grading_zero, X.limitSmul_baseGrading (act_shear_hyp 0 v) (shear_basis 0 v), Finsupp.erase_zero, map_zero, add_zero]
+theorem actGrading_shear (v : LevelVector p m) : X.actGrading (transvectionElem 0 v) (X.coordGrading 0) = X.affineLineGrading v := by
+  rw [← X.base_grading_zero, X.actGrading_affineLineGrading (act_shear_hyp 0 v) (shear_basis 0 v), Finsupp.erase_zero, map_zero, add_zero]
 
-theorem act_shear_span (v : LevelVector p m) : X.a (transvectionElem 0 v) • X.ζ (toFamily2 (basisVector 0)) = (X.affineLineGrading v).up := by
+theorem act_shear_span (v : LevelVector p m) : X.a (transvectionElem 0 v) • X.ζ (spanSingleton (basisVector 0)) = (X.affineLineGrading v).up := by
   rw [X.action_smul_zeta _ (.inl (Submodule.fg_span_singleton _)), act_span, Set.image_singleton, shear_basis]; rfl
 
-theorem torConj_erase (a : ℕ) (u : LevelVector p m) (D : ℕ) (t : PrimeFieldClosure p) : X.indicatorWeight a (u.erase a) D t = X.indicatorWeight a u D t := by
-  rw [indicatorWeight, indicatorWeight, shear_erase]
+theorem torConj_erase (a : ℕ) (u : LevelVector p m) (D : ℕ) (t : PrimeFieldClosure p) : X.torusConjugate a (u.erase a) D t = X.torusConjugate a u D t := by
+  rw [torusConjugate, torusConjugate, shear_erase]
 
-theorem tensorPow_erase (D : ℕ) (𝔴 : List (LevelVector p m × PrimeFieldClosure p)) : X.scale2 D (𝔴.map fun l => (l.1.erase 0, l.2)) = X.scale2 D 𝔴 := by
-  simp only [scale2, levelProduct, List.map_map, Function.comp_def, torConj_erase]
+theorem levelOrbitPoint_erase (D : ℕ) (𝔴 : List (LevelVector p m × PrimeFieldClosure p)) : X.levelOrbitPoint D (𝔴.map fun l => (l.1.erase 0, l.2)) = X.levelOrbitPoint D 𝔴 := by
+  simp only [levelOrbitPoint, levelProduct, List.map_map, Function.comp_def, torConj_erase]
 
 variable {π : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m} (h : IsCentredProj π)
-def projGrading : GradingRep Ω := X.gradingOfIsCompl h.ker_fg h.range_cofinite h.isCompl_step_of_no_atom
+def projGrading : GradingRep Ω := X.gradingOfIsCompl h.ker_fg h.range_cofinite h.isCompl_ker_range
 
 theorem up_proj (v : LevelVector p m) : (X.projGrading h).HasGradedFiltrationLimit (X.affineLineGrading v).up (X.affineLineGrading (π v)).up := by
   have one : ∀ w : LevelVector p m, (basisVector 0 + w.erase 0 : LevelVector p m) 0 = 1 := fun w => by simp
-  have fg : ∀ x : LevelVector p m, isTame (toFamily2 x) := fun x => .inl (Submodule.fg_span_singleton _)
-  change (X.projGrading h).HasGradedFiltrationLimit (X.ζ (toFamily2 _)) (X.ζ (toFamily2 _))
+  have fg : ∀ x : LevelVector p m, isTame (spanSingleton x) := fun x => .inl (Submodule.fg_span_singleton _)
+  change (X.projGrading h).HasGradedFiltrationLimit (X.ζ (spanSingleton _)) (X.ζ (spanSingleton _))
   refine .of_same_law_and_box (X.complGrading_cancels _ _ _ (fg _) ?_) ((X.law_eq_basis_zero (one _)).trans (X.law_eq_basis_zero (one _)).symm) ?_
   · refine le_antisymm (le_sup_of_le_right (le_inf le_rfl ?_)) (sup_le inf_le_left inf_le_left)
     exact (Submodule.span_singleton_le_iff_mem _ _).2 ⟨_, h.proj_centre_add v⟩
@@ -200,16 +200,16 @@ theorem up_proj (v : LevelVector p m) : (X.projGrading h).HasGradedFiltrationLim
 theorem down_proj (v : LevelVector p m) : (X.projGrading h).HasGradedFiltrationLimit (X.affineLineGrading v).down2 (X.affineLineGrading (π v)).down2 := by
   have le : LinearMap.ker π ≤ hyp 1 0 := fun w hw => mem_hyp_one_iff.2 (h.ker_coord_zero hw)
   refine .of_cancels (x := X.ζ (hyp 1 0)) (X.complGrading_cancels _ _ _ (.inr (cofinite_hyp 1 0)) ?_)
-  rw [inf_eq_right.2 le, inf_comm, ← sup_inf_assoc_of_le _ le, h.isCompl_step_of_no_atom.sup_eq_top, top_inf_eq]
+  rw [inf_eq_right.2 le, inf_comm, ← sup_inf_assoc_of_le _ le, h.isCompl_ker_range.sup_eq_top, top_inf_eq]
 
-theorem app_proj (v : LevelVector p m) (f : ℝ → PrimeFieldClosure p) : (X.projGrading h).HasGradedOperatorLimit ((X.affineLineGrading v).subst_computed_inputs f) ((X.affineLineGrading (π v)).subst_computed_inputs f) := by
+theorem app_proj (v : LevelVector p m) (f : ℝ → PrimeFieldClosure p) : (X.projGrading h).HasGradedOperatorLimit ((X.affineLineGrading v).evalCalc f) ((X.affineLineGrading (π v)).evalCalc f) := by
   have hCancels : (X.affineLineGrading v).CancelsOnSteps (X.ζ (LinearMap.ker π)) :=
     X.baseGrading_cancels v (.inl h.ker_fg) fun _ hw => mem_hyp_one_iff.2 (h.ker_coord_zero hw)
-  exact GradingRep.HasGradedOperatorLimit.subst_computed_inputs (m := X.projGrading h) hCancels (X.up_proj h v) (X.down_proj h v) f
+  exact GradingRep.HasGradedOperatorLimit.of_funCalc (m := X.projGrading h) hCancels (X.up_proj h v) (X.down_proj h v) f
 
 theorem tor_proj (v : LevelVector p m) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) :
     (X.projGrading h).IsUnitLimit ((X.affineLineGrading v).tor p D t) ((X.affineLineGrading (π v)).tor p D t) :=
   ⟨X.app_proj h v _, by rw [← map_inv, ← map_inv]; exact X.app_proj h v _⟩
-end TorusOrbits
+end EquivariantGaussianEmbedding
 
 end AuxiliaryTheory.CoordinateModels

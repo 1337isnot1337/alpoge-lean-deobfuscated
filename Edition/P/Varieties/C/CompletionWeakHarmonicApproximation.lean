@@ -22,7 +22,7 @@ theorem tendsto_of_lipschitz_dense (φ : ℕ → Completion S → ℂ) (C : ℝ)
   | hp => exact e.isClosed_setOfPred_tendsto (f := fun _ => 0) continuous_const
   | ih s => exact h0 s
 
-theorem o097893 (A : S →L[ℂ] S) (C : ℝ) (h : ∀ s, ‖A s‖ ≤ C * ‖s‖) (u : Completion S) : ‖A.completion u‖ ≤ C * ‖u‖ := by
+theorem completion_norm_le_of_bound (A : S →L[ℂ] S) (C : ℝ) (h : ∀ s, ‖A s‖ ≤ C * ‖s‖) (u : Completion S) : ‖A.completion u‖ ≤ C * ‖u‖ := by
   induction u using Completion.induction_on with
   | hp => exact isClosed_le (by fun_prop) (by fun_prop)
   | ih s => rw [ContinuousLinearMap.completion_apply_coe, Completion.norm_coe, Completion.norm_coe]; exact h s
@@ -31,10 +31,10 @@ theorem tendsto_inner_completion_zero (A : ℕ → S →L[ℂ] S) (C : ℝ) (h :
     (u b : Completion S) : Tendsto (fun k => ⟪b, (A k).completion u⟫_ℂ) atTop (𝓝 0) := by
   refine tendsto_of_lipschitz_dense (fun k b => ⟪b, (A k).completion u⟫_ℂ) (C * ‖u‖) (fun k x y => ?_) (fun t => ?_) b
   · rw [← inner_sub_left, mul_comm]
-    exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (o097893 _ C (h k) u) (norm_nonneg _))
+    exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (completion_norm_le_of_bound _ C (h k) u) (norm_nonneg _))
   refine tendsto_of_lipschitz_dense (fun k u => ⟪(t : Completion S), (A k).completion u⟫_ℂ) (‖(t : Completion S)‖ * C) (fun k x y => ?_) (fun s => ?_) u
   · rw [← inner_sub_right, ← map_sub, mul_assoc]
-    exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (o097893 _ C (h k) _) (norm_nonneg _))
+    exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (completion_norm_le_of_bound _ C (h k) _) (norm_nonneg _))
   · simpa only [ContinuousLinearMap.completion_apply_coe, Completion.inner_coe] using h0 s t
 
 theorem exists_approx_seq_of_orthogonal (X : Module.End ℂ S) (u : Completion S) (h : ∀ a b : Completion S,
@@ -179,7 +179,7 @@ theorem finiteDim_kernel_and_estimate {H : Type} [NormedAddCommGroup H] [InnerPr
   rw [inner_self_eq_zero.1 (huOrth u huMem), norm_zero] at u1
   exact zero_ne_one u1
 
-theorem importedHeightGapProof (D : Module.End ℂ S) (hD : ∀ u v, ⟪D u, v⟫_ℂ = ⟪u, D v⟫_ℂ) (K : Submodule ℂ (Completion S))
+theorem weak_kernel_basis_and_approximation (D : Module.End ℂ S) (hD : ∀ u v, ⟪D u, v⟫_ℂ = ⟪u, D v⟫_ℂ) (K : Submodule ℂ (Completion S))
     (hK : ∀ u, u ∈ K ↔ ∀ s : S, ⟪((D s : S) : Completion S), u⟫_ℂ = 0)
     (st : ∀ u ∈ K, ∃ s : ℕ → S, Tendsto (fun j => (s j : Completion S)) atTop (𝓝 u) ∧ Tendsto (fun j => D (s j)) atTop (𝓝 0))
     {m : ℕ} (F : S →L[ℂ] (Fin m → ℂ)) (h : ∀ s, ‖s‖ ≤ 2 * ‖F s‖ + ‖D s‖) : FiniteDimensional ℂ K ∧

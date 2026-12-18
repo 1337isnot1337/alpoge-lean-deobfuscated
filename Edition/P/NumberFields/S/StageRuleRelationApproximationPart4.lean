@@ -12,7 +12,7 @@ import P.Arithmetic.B.BoundedAtomsOfLiftedConstraintsPart3
 import P.Arithmetic.W.WellFormedRuleComponentBoundsPart3
 
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E ArithmeticCore.E.LiftedConstraints
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E ArithmeticCore.E.LiftedConstraints
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 

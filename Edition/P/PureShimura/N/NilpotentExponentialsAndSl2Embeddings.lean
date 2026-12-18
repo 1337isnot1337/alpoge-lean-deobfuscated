@@ -128,18 +128,18 @@ theorem linearApproach_exp_of_nilpotent (e : A ^ k = 0) (h : (d : ℂ) • A ∈
     congr 1; push_cast; field_simp; ring
   exact ⟨this A e h, Matrix.exp_neg A ▸ this _ (by rw [neg_pow, e, mul_zero]) (smul_neg (d : ℂ) A ▸ neg_mem h)⟩
 
-def ack_three_le_iterated_bound {R : Type} [CommRing R] (x : Vec2 3 R) : SquareMatrix 3 R := !![x 1, -x 0, 0; -2 * x 2, 0, 2 * x 0; 0, x 2, -x 1]
+def sl2AdjointMatrix {R : Type} [CommRing R] (x : Vec2 3 R) : SquareMatrix 3 R := !![x 1, -x 0, 0; -2 * x 2, 0, 2 * x 0; 0, x 2, -x 1]
 def matchesActivity (a b c d : ℂ) : SquareMatrix 3 ℂ := !![a ^ 2, -(a * b), -b ^ 2; -2 * a * c, a * d + b * c, 2 * b * d; -c ^ 2, c * d, d ^ 2]
 theorem sym2Matrix_mul (a b c d a' b' c' d' : ℂ) :
     matchesActivity a b c d * matchesActivity a' b' c' d' = matchesActivity (a * a' + b * c') (a * b' + b * d') (c * a' + d * c') (c * b' + d * d') := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matchesActivity, mul_apply, Fin.sum_univ_three] <;> ring
-theorem sl2Matrix_mulVec (x y : Vec2 3 ℂ) : ack_three_le_iterated_bound x *ᵥ y = ![x 1 * y 0 - x 0 * y 1, 2 * (x 0 * y 2 - x 2 * y 0), x 2 * y 1 - x 1 * y 2] := by
-  ext i; fin_cases i <;> simp [ack_three_le_iterated_bound, mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-theorem exists_det_one_of_intertwine {M : SquareMatrix 3 ℂ} (h : ∀ x, M * ack_three_le_iterated_bound x = ack_three_le_iterated_bound (M *ᵥ x) * M) (z : M.col 0 ≠ 0) : ∃ a b c d, a * d - b * c = 1 ∧ M = matchesActivity a b c d := by
+theorem sl2Matrix_mulVec (x y : Vec2 3 ℂ) : sl2AdjointMatrix x *ᵥ y = ![x 1 * y 0 - x 0 * y 1, 2 * (x 0 * y 2 - x 2 * y 0), x 2 * y 1 - x 1 * y 2] := by
+  ext i; fin_cases i <;> simp [sl2AdjointMatrix, mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+theorem exists_det_one_of_intertwine {M : SquareMatrix 3 ℂ} (h : ∀ x, M * sl2AdjointMatrix x = sl2AdjointMatrix (M *ᵥ x) * M) (z : M.col 0 ≠ 0) : ∃ a b c d, a * d - b * c = 1 ∧ M = matchesActivity a b c d := by
   have q := fun i j k => congrFun₂ (h (Pi.single i 1)) j k
   have e0 := q 1 0 0; have e1 := q 1 1 0; have e2 := q 1 2 0; have hEntry := q 1 0 2; have f1 := q 1 1 2; have f2 := q 1 2 2
   have h0 := q 0 0 2; have h1 := q 0 1 2; have h2 := q 0 2 2
-  simp [ack_three_le_iterated_bound, mul_apply, Fin.sum_univ_three, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff] at e0 e1 e2 hEntry f1 f2 h0 h1 h2
+  simp [sl2AdjointMatrix, mul_apply, Fin.sum_univ_three, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff] at e0 e1 e2 hEntry f1 f2 h0 h1 h2
   have w : M 0 0 * M 2 2 + M 1 0 * M 1 2 / 2 + M 2 0 * M 0 2 = 1 := by_contra fun w => z (funext fun i => by
     fin_cases i <;> simp <;> grind)
   obtain ⟨a, c, p, r, q⟩ : ∃ a c : ℂ, M 0 0 = a ^ 2 ∧ M 2 0 = -c ^ 2 ∧ M 1 0 = -2 * a * c := by
@@ -163,28 +163,28 @@ variable (L P O) in
 def Condition (N : ℕ) (a b c d : ℂ) : Prop := (∀ i, (N : ℂ) • ad L ℂ (P.col i) ∈ O.matrix) ∧ N * a ∈ O ∧ N * b ∈ O ∧ N * c ∈ O ∧ N * d ∈ O ∧
   (a ≠ 0 ∧ N / a ∈ O ∨ c ≠ 0 ∧ N / c ∈ O)
 section
-variable (T : ∀ x, ad L ℂ (P *ᵥ x) * P = P * ack_three_le_iterated_bound x)
+variable (T : ∀ x, ad L ℂ (P *ᵥ x) * P = P * sl2AdjointMatrix x)
 include T
-theorem ad_commutator_eq_smul_of_eigen (x y : Vec2 3 ℂ) (s : ℂ) (h : ack_three_le_iterated_bound x *ᵥ y = s • y) :
+theorem ad_commutator_eq_smul_of_eigen (x y : Vec2 3 ℂ) (s : ℂ) (h : sl2AdjointMatrix x *ᵥ y = s • y) :
     ad L ℂ (P *ᵥ x) * ad L ℂ (P *ᵥ y) - ad L ℂ (P *ᵥ y) * ad L ℂ (P *ᵥ x) = s • ad L ℂ (P *ᵥ y) := by
   rw [← ad_bracket_eq_commutator, mulVec_mulVec, T, ← mulVec_mulVec, h, mulVec_smul, ad_smul]
-theorem ex_mul_ex_of_mulVec_eq_zero {x y z : Vec2 3 ℂ} (h : ack_three_le_iterated_bound x *ᵥ y = 0) (e : x + y = z) : ex L P x * ex L P y = ex L P z := by
+theorem ex_mul_ex_of_mulVec_eq_zero {x y z : Vec2 3 ℂ} (h : sl2AdjointMatrix x *ᵥ y = 0) (e : x + y = z) : ex L P x * ex L P y = ex L P z := by
   rw [← e, ex, ex, ex, mulVec_add, ad_add, Matrix.exp_add_of_commute _ _ (sub_eq_zero.1 ((ad_commutator_eq_smul_of_eigen T x y 0 (by simpa)).trans (zero_smul _ _)))]
 theorem ad_extremal_pow_eq_zero (t : ℂ) : ad L ℂ (P *ᵥ ![t, 0, 0]) ^ n = 0 ∧ ad L ℂ (P *ᵥ ![0, 0, t]) ^ n = 0 :=
   ⟨empty2 ((ad_commutator_eq_smul_of_eigen T ![0, 1, 0] _ 1 (by simp [sl2Matrix_mulVec])).trans (one_smul _ _)), empty2 ((ad_commutator_eq_smul_of_eigen T ![0, -1, 0] _ 1 (by simp [sl2Matrix_mulVec])).trans (one_smul _ _))⟩
-theorem exp_mul_eq_mul_quadratic {x : Vec2 3 ℂ} (z : ad L ℂ (P *ᵥ x) ^ n = 0) (e : ack_three_le_iterated_bound x ^ 3 = 0) : ex L P x * P = P * (1 + ack_three_le_iterated_bound x + (2 : ℂ)⁻¹ • ack_three_le_iterated_bound x ^ 2) := by
-  have : ∀ i, ad L ℂ (P *ᵥ x) ^ i * P = P * ack_three_le_iterated_bound x ^ i := fun i => Nat.rec (by simp) (fun j u => by
+theorem exp_mul_eq_mul_quadratic {x : Vec2 3 ℂ} (z : ad L ℂ (P *ᵥ x) ^ n = 0) (e : sl2AdjointMatrix x ^ 3 = 0) : ex L P x * P = P * (1 + sl2AdjointMatrix x + (2 : ℂ)⁻¹ • sl2AdjointMatrix x ^ 2) := by
+  have : ∀ i, ad L ℂ (P *ᵥ x) ^ i * P = P * sl2AdjointMatrix x ^ i := fun i => Nat.rec (by simp) (fun j u => by
     rw [pow_succ, Matrix.mul_assoc, T, ← Matrix.mul_assoc, u, Matrix.mul_assoc, pow_succ]) i
   rw [ex, exp_eq_sum_of_pow_eq_zero ℂ (pow_eq_zero_of_le (n.le_add_left 3) z), Matrix.sum_mul, Finset.sum_range_add]
-  simp [this, pow_add (ack_three_le_iterated_bound x), e, Finset.sum_range_succ, T, Matrix.mul_add]
+  simp [this, pow_add (sl2AdjointMatrix x), e, Finset.sum_range_succ, T, Matrix.mul_add]
 theorem fourExp_mem_and_intertwines (r s t u : ℂ) : fourExpProduct L P r s t u ∈ nilpotentExpClosure L (LinearMap.range P.mulVecLin) ∧
     fourExpProduct L P r s t u * P = P * matchesActivity (1 + s * t) (s + u + s * t * u) (r + t + r * s * t) (1 + r * s + (r + t + r * s * t) * u) := by
   have a : ∀ x, ad L ℂ (P *ᵥ x) ^ n = 0 → ex L P x ∈ nilpotentExpClosure L (LinearMap.range P.mulVecLin) := fun x z =>
     Submonoid.subset_closure ⟨_, ⟨x, rfl⟩, ⟨_, z⟩, rfl⟩
-  have x : ∀ t, ex L P ![t, 0, 0] * P = P * matchesActivity 1 t 0 1 := fun t => (exp_mul_eq_mul_quadratic T (ad_extremal_pow_eq_zero T t).1 (by ext i j; fin_cases i <;> fin_cases j <;> simp [ack_three_le_iterated_bound, pow_succ])).trans (congrArg _ (by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [ack_three_le_iterated_bound, matchesActivity, pow_succ] <;> ring))
-  have y : ∀ t, ex L P ![0, 0, t] * P = P * matchesActivity 1 0 t 1 := fun t => (exp_mul_eq_mul_quadratic T (ad_extremal_pow_eq_zero T t).2 (by ext i j; fin_cases i <;> fin_cases j <;> simp [ack_three_le_iterated_bound, pow_succ])).trans (congrArg _ (by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [ack_three_le_iterated_bound, matchesActivity, pow_succ] <;> ring))
+  have x : ∀ t, ex L P ![t, 0, 0] * P = P * matchesActivity 1 t 0 1 := fun t => (exp_mul_eq_mul_quadratic T (ad_extremal_pow_eq_zero T t).1 (by ext i j; fin_cases i <;> fin_cases j <;> simp [sl2AdjointMatrix, pow_succ])).trans (congrArg _ (by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [sl2AdjointMatrix, matchesActivity, pow_succ] <;> ring))
+  have y : ∀ t, ex L P ![0, 0, t] * P = P * matchesActivity 1 0 t 1 := fun t => (exp_mul_eq_mul_quadratic T (ad_extremal_pow_eq_zero T t).2 (by ext i j; fin_cases i <;> fin_cases j <;> simp [sl2AdjointMatrix, pow_succ])).trans (congrArg _ (by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [sl2AdjointMatrix, matchesActivity, pow_succ] <;> ring))
   refine ⟨mul_mem (mul_mem (mul_mem (a _ (ad_extremal_pow_eq_zero T r).2) (a _ (ad_extremal_pow_eq_zero T s).1)) (a _ (ad_extremal_pow_eq_zero T t).2)) (a _ (ad_extremal_pow_eq_zero T u).1), ?_⟩
   rw [fourExpProduct, Matrix.mul_assoc, x, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ P, y, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ P, x,
     ← Matrix.mul_assoc, y]
@@ -238,7 +238,7 @@ theorem exists_expClosure_intertwine_of_det_one {a b c d : ℂ} (e : a * d - b *
   exact linearApproach_fourExp T h (by simp) (by convert mul_mem (sub_mem p m) i.2 using 1; ring) (by convert mul_mem r m using 1; ring)
     (by convert mul_mem (sub_mem t m) i.2 using 1; ring)
 end
-theorem exists_product_realizing_sl2_blocks {r : ℕ} {P : Fin r → Matrix (Fin n) (Fin 3) ℂ} (T : ∀ σ τ x, ad L ℂ (P σ *ᵥ x) * P τ = if σ = τ then P τ * ack_three_le_iterated_bound x else 0)
+theorem exists_product_realizing_sl2_blocks {r : ℕ} {P : Fin r → Matrix (Fin n) (Fin 3) ℂ} (T : ∀ σ τ x, ad L ℂ (P σ *ᵥ x) * P τ = if σ = τ then P τ * sl2AdjointMatrix x else 0)
     (w : ∀ σ x, P σ *ᵥ x ∈ W) {a b c d : Fin r → ℂ} (e : ∀ σ, a σ * d σ - b σ * c σ = 1) (s : Finset (Fin r)) : ∃ g ∈ nilpotentExpClosure L W,
     (∀ σ, g * P σ = P σ * if σ ∈ s then matchesActivity (a σ) (b σ) (c σ) (d σ) else 1) ∧
       ∀ O N, (∀ σ, Condition L O (P σ) N (a σ) (b σ) (c σ) (d σ)) → Control O (((n ! * (N ^ 3) ^ n) ^ 4) ^ s.card) g := by

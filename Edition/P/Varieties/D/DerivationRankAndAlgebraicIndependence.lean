@@ -12,7 +12,7 @@ noncomputable section
 
 open MvPolynomial SmoothHypersurfaces2 Set Matrix
 
-namespace ProjectiveVarieties2.E.hRankBounds
+namespace ProjectiveVarieties2.E.DerivationEvaluation
 variable {k L ι J : Type} [Field k] [Field L] [Algebra k L]
 
 theorem eval_zero_mem_of_generic (S : Submodule k L) [Infinite k] (p : Polynomial L) {u : Polynomial k} (u0 : u ≠ 0)
@@ -148,9 +148,9 @@ theorem adjoin_matrix_mulVec_le (g : Matrix (Fin N) (Fin N) k) (x : Fin N → L)
 
 theorem exists_generic_noether_normalization (o : DirectionsIncluded) [Fintype J] {d : ℕ} {G : J → Poly2 N k} (hG : ∀ j, (G j).IsHomogeneous d) {ξ : Fin N → L} (z : ∀ j, aeval ξ (G j) = 0)
     (l : Fin r → Poly2 N k) (h : ∀ i, (l i).IsHomogeneous 1) (nz : ∀ (K : Type) [Field K] (φ : k →+* K) x, On2 (gen G) φ x → ∃ i, eval₂ φ x (l i) ≠ 0)
-    (μ : Fin (N - r) → J) (κ : Fin (N - r) → Fin N) : ∃ (p : Polynomial L) (u : Polynomial k), u ≠ 0 ∧ p.eval 0 = aeval ξ (exists_eval_det_ne_zero_of_indep G μ κ) ∧ ∀ t, u.eval t ≠ 0 →
+    (μ : Fin (N - r) → J) (κ : Fin (N - r) → Fin N) : ∃ (p : Polynomial L) (u : Polynomial k), u ≠ 0 ∧ p.eval 0 = aeval ξ (jacobianMinor G μ κ) ∧ ∀ t, u.eval t ≠ 0 →
       ∃ (η : Fin N → L) (H : Fin (N - r) → Poly2 N k), Algebra.adjoin k (range η) = Algebra.adjoin k (range ξ) ∧ (∀ j, aeval η (H j) = 0) ∧
-        (∀ i, IsIntegral (Algebra.adjoin k (η '' (range κ)ᶜ)) (η i)) ∧ aeval η (exists_eval_det_ne_zero_of_indep H id κ) = p.eval (algebraMap k L t) := by
+        (∀ i, IsIntegral (Algebra.adjoin k (η '' (range κ)ᶜ)) (η i)) ∧ aeval η (jacobianMinor H id κ) = p.eval (algebraMap k L t) := by
   classical
   obtain ⟨g₁, hg⟩ := exists_linear_change_killing l h κ
   obtain ⟨g, hGAtZero, g1⟩ : ∃ g : Matrix (Fin N) (Fin N) (Polynomial k), g.map (Polynomial.evalRingHom 0) = 1 ∧ g.map (Polynomial.evalRingHom 1) = g₁ :=
@@ -178,7 +178,7 @@ theorem exists_generic_noether_normalization (o : DirectionsIncluded) [Fintype J
       ext
       simp only [RingHom.mapMatrix_apply, map_apply, of_apply, Polynomial.coe_evalRingHom, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_map_apply]⟩
   refine ⟨p, u * g.det, mul_ne_zero (fun q => u1 (q ▸ map_zero _)) fun q => by simpa [q] using (dt 0).trans (congrArg det hGAtZero), ?_, fun t n => ?_⟩
-  · rw [← map_zero (algebraMap k L), hp, hGAtZero, exists_eval_det_ne_zero_of_indep, AlgHom.map_det]
+  · rw [← map_zero (algebraMap k L), hp, hGAtZero, jacobianMinor, AlgHom.map_det]
     congr 1
     ext
     simp [Matrix.one_apply]
@@ -200,9 +200,9 @@ theorem exists_generic_noether_normalization (o : DirectionsIncluded) [Fintype J
       · exact RingHom.mem_ker.2 ((eval₂_X _ x j.1).trans (q' j j.2))) (hu i))
     rw [map_mul, map_pow, eval₂Hom_C, eval₂Hom_X'] at this
     exact eq_zero_of_pow_eq_zero ((mul_eq_zero.1 this).resolve_left ((map_ne_zero φ).2 n.1))
-  · rw [exists_eval_det_ne_zero_of_indep, AlgHom.map_det]
+  · rw [jacobianMinor, AlgHom.map_det]
     congr 1
     ext i j
     exact (eval_subst_and_pderiv (algebraMap k L) a η _).2 _
 
-end ProjectiveVarieties2.E.hRankBounds
+end ProjectiveVarieties2.E.DerivationEvaluation

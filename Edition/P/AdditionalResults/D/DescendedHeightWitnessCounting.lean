@@ -119,7 +119,7 @@ end
 
 theorem countingBound_of_relationPropagation (binomialMatrix : UniformBounds2.TaylorExpansionProperties) : UniformBounds2.FilteredOrderCountingBound := by
   intro k F K _ _ _ _ _ _ _ _ _ _ q t D τ U ty hU hNonzero gen hq a N S hS hN
-  have hX : ∀ i, ∃ c, HasScaledCoefficients τ U c (X i) := fun i => exists_descendedHeightWitness_X gen ((binomialMatrix.1 k F ty.tohFLe3.fg (Fin q) t D ty.tohFLe3).2 τ ty i)
+  have hX : ∀ i, ∃ c, HasScaledCoefficients τ U c (X i) := fun i => exists_descendedHeightWitness_X gen ((binomialMatrix.1 k F ty.toTranscendenceBasisWithDualDerivations.fg (Fin q) t D ty.toTranscendenceBasisWithDualDerivations).2 τ ty i)
   choose c hc using hX
   have hY : ∀ g ∈ range (X : Fin q → MvPowerSeries (Fin q) K), HasScaledCoefficients τ U (Finset.univ.sup c) g := by
     rintro _ ⟨i, rfl⟩

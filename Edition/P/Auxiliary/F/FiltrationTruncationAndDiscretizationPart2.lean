@@ -18,13 +18,13 @@ namespace AuxiliaryTheory
 namespace Filtration2.FiltrationCalculus
 variable {L : Type*} [CompleteValuedLattice L]
 
-theorem admissible_id : FrobeniusData id :=
+theorem admissible_id : MonotoneWithLinearGrowth id :=
   ⟨monotone_id, 1, fun a => by simp⟩
 
 theorem lipschitzWith_clamp (A : ℝ≥0) : LipschitzWith 1 fun a : ℝ => max (-(A : ℝ)) (min A a) :=
   (LipschitzWith.id.const_min (A : ℝ)).const_max (-(A : ℝ))
 
-theorem admissible_clamp (A : ℝ≥0) : FrobeniusData fun a => max (-A) (min A a) := by
+theorem admissible_clamp (A : ℝ≥0) : MonotoneWithLinearGrowth fun a => max (-A) (min A a) := by
   refine ⟨fun a b h => by gcongr, 1, fun a => ?_⟩
   have := (lipschitzWith_clamp A).dist_le_mul a 0
   simp [A.coe_nonneg] at this
@@ -40,7 +40,7 @@ theorem sub_gridFloor_mem_Icc {δ : ℝ} (hδ : 0 < δ) (θ a : ℝ) : a - (θ +
   have h2 := (div_lt_iff₀ hδ).1 (Int.lt_floor_add_one ((a - θ) / δ))
   constructor <;> linarith
 
-theorem admissible_gridFloor {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : FrobeniusData fun a => θ + δ * ⌊(a - θ) / δ⌋ := by
+theorem admissible_gridFloor {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : MonotoneWithLinearGrowth fun a => θ + δ * ⌊(a - θ) / δ⌋ := by
   refine ⟨fun a b h => ?_, 1 + δ, fun a => ?_⟩
   · have := Int.floor_mono (div_le_div_of_nonneg_right (sub_le_sub_right h θ) hδ.le)
     gcongr
@@ -48,7 +48,7 @@ theorem admissible_gridFloor {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : FrobeniusDat
     rw [abs_le]
     constructor <;> nlinarith [h.1, h.2, le_abs_self a, neg_abs_le a, abs_nonneg a]
 
-theorem dist_comp_sq (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (x : Filtration2 L) :
+theorem dist_comp_sq (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (x : Filtration2 L) :
     dist (comp φ hφ x) (comp ψ hψ x) ^ 2 = ∫ a, (φ a - ψ a) ^ 2 ∂x.extendedGroupLaw := by
   have hm : Measurable fun p : ℝ × ℝ => (φ p.1, ψ p.2) :=
     (hφ.mono.measurable.comp measurable_fst).prodMk (hψ.mono.measurable.comp measurable_snd)
@@ -58,11 +58,11 @@ theorem dist_comp_sq (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : Frobe
       (Continuous.aestronglyMeasurable (by fun_prop))]
   rfl
 
-theorem dist_comp_sq2 {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) :
+theorem dist_comp_sq2 {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) :
     dist x (comp φ h x) ^ 2 = ∫ a, (a - φ a) ^ 2 ∂x.extendedGroupLaw := by
   simpa [comp_id2] using dist_comp_sq id φ admissible_id h x
 
-theorem lipschitz_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) {K : ℝ≥0} (hK : LipschitzWith K φ) :
+theorem lipschitz_comp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) {K : ℝ≥0} (hK : LipschitzWith K φ) :
     LipschitzWith K (comp φ h : Filtration2 L → Filtration2 L) := by
   refine .of_dist_le_mul fun x y => le_of_pow_le_pow_left₀ two_ne_zero (by positivity) ?_
   have hm : Measurable fun p : ℝ × ℝ => (φ p.1, φ p.2) :=

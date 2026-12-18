@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 theorem matBound_mono6 {n : ℕ} {K : Type} [Field K] {v : Val K} {r r' : ℝ} {A : Matrix (Fin n) (Fin n) K}
@@ -107,4 +107,4 @@ theorem congruence_cover_count : PadicCosetCountBound := by
     rw [_root_.mul_inv_rev, inv_inv]
     exact inv_mul_bounds_of_close i j g _ hb.2 d2
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

@@ -10,7 +10,7 @@ import P.PureShimura.I.IwasawaDecompositionOverValuationRings
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.On2
+namespace PureShimura2.FrobeniusChartsAndTransfer.On2
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (AdmissibleRing)
@@ -147,4 +147,4 @@ theorem has_hom_rep_of_injective_map {R S : Type} [CommRing R] [CommRing S] {f :
     (h : harm H.L (f.mapMatrix M)) : harm H.L M :=
   homogeneous_trans fun i => sub_eq_zero.1 (Matrix.map_injective bounds_pull (show f.mapMatrix _ = f.mapMatrix _ by rw [map_ad_intertwiner_defect, h, sub_self, map_zero]))
 
-end PureShimura2.hCoordBounds.On2
+end PureShimura2.FrobeniusChartsAndTransfer.On2

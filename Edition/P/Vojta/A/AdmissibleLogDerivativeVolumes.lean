@@ -1,6 +1,15 @@
 /- Reading edition
 Selects admissible coordinates with nonzero logarithmic derivative determinants and
 combines local volume comparisons with logarithmic bounds to obtain an ultrafilter limit.
+Warning: slot_optional_label_card_le is a ProductFormulaProperties
+hypothesis. It is not a slot, label, or cardinality bound.
+Warning: admissiblePlaceMatrix gives admissibility-gated
+logarithmic-derivative matrix entries. It is not an Ackermann bound.
+Warning: the second hRowIndep3 is a matrix equality for admissible
+tuples. It is not row independence.
+Warning: hIndexJ is 1 ≤ 𝒮.J i. It is not an index fact.
+Warning: hfZeroSpec is admissibility of the coordinates of f₀. It is not
+a zero condition.
 -/
 
 module
@@ -84,11 +93,11 @@ theorem log_deriv_det_change_of_basis {𝒮 : ProductCompatibility} (X : ScaledE
   let G : Matrix κ κ X.K := Matrix.of fun a b => g a (e b)
   refine ⟨e, G, ?_, ?_⟩
   · intro h0
-    obtain ⟨x, hx, hxNe⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
+    obtain ⟨x, hx, hVecMulEqZero⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
     apply hx
     refine funext (Fintype.linearIndependent_iff.1 hu x ?_)
     have hcol : ∀ k, ∑ a, x a * g a k = 0 := fun k => by
-      have := congrFun hxNe (e.symm k)
+      have := congrFun hVecMulEqZero (e.symm k)
       simpa [Matrix.vecMul, dotProduct, G] using this
     calc ∑ a, x a • u a = ∑ a, x a • ∑ k, g a k • v k := by simp_rw [hg]
       _ = ∑ k, (∑ a, x a * g a k) • v k := by
@@ -188,17 +197,17 @@ theorem det_log_deriv_rows_eq_map {𝒮 : ProductCompatibility} (X : ScaledEmbed
   rw [logDerivDet, RingHom.map_det]
   rfl
 
-theorem place_norm_pos4 (slot_optional_label_card_le : ProductFormulaProperties) (w : Option Nat.Primes) {x : ℚ} (hx : x ≠ 0) : 0 < placeNorm w x := by
+theorem place_norm_pos (slot_optional_label_card_le : ProductFormulaProperties) (w : Option Nat.Primes) {x : ℚ} (hx : x ≠ 0) : 0 < placeNorm w x := by
   rw [← slot_optional_label_card_le.1]
   exact (stageFactor w).pos hx
 
 theorem local_volume_comparison_and_max (slot_optional_label_card_le : ProductFormulaProperties) {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) (Φ : Finset X.K) {κ : Type} [Fintype κ]
     [DecidableEq κ] (u : κ → Derivation ℚ X.K X.K) {r : ℕ} (v : Fin r → Derivation ℚ X.K X.K) (e : κ ≃ Fin r)
     (g : 𝒮.𝔸.L) (i : ℕ) (w : Option Nat.Primes)
-    (hDetEq32 : ∀ f : κ → Φ, (Matrix.of fun b a => 𝒮.𝔸.val i (X.ι (u a (f b) / f b))).det =
+    (hDetEq : ∀ f : κ → Φ, (Matrix.of fun b a => 𝒮.𝔸.val i (X.ι (u a (f b) / f b))).det =
       𝒮.𝔸.val i g * 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f (e.symm k))))
     (hpos : ∃ f : Fin r → Φ, 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k)) ≠ 0 ∧ ∀ k, X.admissibleTermAssignment i w (f k)) :
-    determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w) = placeNorm w (𝒮.𝔸.val i g) * X.localVolume Φ (X.logDerivVector v) i w ∧
+    determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w) = placeNorm w (𝒮.𝔸.val i g) * X.localVolume Φ (X.logDerivVector v) i w ∧
       0 < X.localVolume Φ (X.logDerivVector v) i w ∧ ∃ f : Fin r → Φ, 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k)) ≠ 0 ∧
         X.localVolume Φ (X.logDerivVector v) i w = placeNorm w (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k))) := by
   classical
@@ -213,43 +222,43 @@ theorem local_volume_comparison_and_max (slot_optional_label_card_le : ProductFo
   have : Nonempty {f : Fin r → X.K // ∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)} := ⟨s₀⟩
   have hbdd := (Set.finite_range fun f : {f : Fin r → X.K // ∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)} =>
       stageFactor w (𝒮.𝔸.val i (X.ι (logDerivDet X v f.1)))).bddAbove
-  have hPairingPos : 0 < X.localVolume Φ (X.logDerivVector v) i w := by
+  have hLocalVolumePos : 0 < X.localVolume Φ (X.logDerivVector v) i w := by
     rw [hL]
     exact lt_of_lt_of_le ((stageFactor w).pos hf₀) (le_ciSup hbdd s₀)
-  refine ⟨?_, hPairingPos, ?_⟩
+  refine ⟨?_, hLocalVolumePos, ?_⟩
   · rw [← slot_optional_label_card_le.1 w, hL, Real.mul_iSup_of_nonneg (hnn _)]
     unfold determinantValue
     have hRowIndep3 : ∀ f : κ → Φ, (∀ b, X.admissibleTermAssignment i w (f b)) →
-        (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w (f b) a) =
+        (Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X u) i w (f b) a) =
           Matrix.of fun b a => 𝒮.𝔸.val i (X.ι (u a (f b) / f b)) := fun f hf => by
       ext b a
-      simp [importedIteratedJumpAckermannBound, logDerivFamily, hf b]
+      simp [admissiblePlaceMatrix, logDerivFamily, hf b]
     apply le_antisymm
     · refine Real.iSup_le (fun f => ?_) (Real.iSup_nonneg fun _ => mul_nonneg (hnn _) (hnn _))
       by_cases hf : ∀ b, X.admissibleTermAssignment i w (f b)
-      · rw [hRowIndep3 f hf, hDetEq32 f, map_mul]
+      · rw [hRowIndep3 f hf, hDetEq f, map_mul]
         exact le_ciSup_of_le (Set.finite_range _).bddAbove
           ⟨fun k => f (e.symm k), fun k => ⟨(f (e.symm k)).2, hf _⟩⟩ le_rfl
       · obtain ⟨b, hb⟩ := not_forall.1 hf
-        rw [Matrix.det_eq_zero_of_row_eq_zero b fun a => by simp [importedIteratedJumpAckermannBound, hb], map_zero]
+        rw [Matrix.det_eq_zero_of_row_eq_zero b fun a => by simp [admissiblePlaceMatrix, hb], map_zero]
         exact Real.iSup_nonneg fun _ => mul_nonneg (hnn _) (hnn _)
     · refine Real.iSup_le (fun f => ?_) (Real.iSup_nonneg fun _ => hnn _)
       let f' : κ → Φ := fun b => ⟨f.1 (e b), (f.2 (e b)).1⟩
       have hf' : (fun k => ((f' (e.symm k) : Φ) : X.K)) = f.1 := funext fun k => by simp [f']
       refine le_ciSup_of_le (Set.finite_range _).bddAbove f' ?_
-      rw [hRowIndep3 f' fun b => (f.2 (e b)).2, hDetEq32 f', map_mul, hf']
+      rw [hRowIndep3 f' fun b => (f.2 (e b)).2, hDetEq f', map_mul, hf']
   · obtain ⟨f, hf⟩ := exists_eq_ciSup_of_finite (f := fun f : {f : Fin r → X.K // ∀ k, f k ∈ Φ ∧
       X.admissibleTermAssignment i w (f k)} => stageFactor w (𝒮.𝔸.val i (X.ι (logDerivDet X v f.1))))
     refine ⟨fun k => ⟨f.1 k, (f.2 k).1⟩, fun h0 => ?_, ?_⟩
     · have h1 : X.localVolume Φ (X.logDerivVector v) i w = 0 := by
         rw [hL, ← hf]
         exact (congrArg (stageFactor w) h0).trans (map_zero _)
-      exact hPairingPos.ne' h1
+      exact hLocalVolumePos.ne' h1
     · rw [hL, ← hf, slot_optional_label_card_le.1]
 
 theorem log_sum_bound_of_finite_choices {W F : Type} (N : Finset F) (V c L : W → ℝ) (h : F → W → ℝ) (H : F → ℝ)
     (hV : ∀ w, V w = c w * L w) (hc : ∀ w, 0 < c w) (hL : ∀ w, 0 < L w) (hLRep : ∀ w, ∃ f ∈ N, L w = h f w)
-    (hSupport24 : (Function.support fun w => Real.log (c w)).Finite) (hProdFormula4 : ∑ᶠ w, Real.log (c w) = 0)
+    (hSupport24 : (Function.support fun w => Real.log (c w)).Finite) (hProdFormula : ∑ᶠ w, Real.log (c w) = 0)
     (hSupportFinite8 : ∀ f ∈ N, (Function.support fun w => Real.log (h f w)).Finite)
     (hFormBound2 : ∀ f ∈ N, ∑ᶠ w, |Real.log (h f w)| ≤ H f) :
     (Function.support fun w => Real.log (V w)).Finite ∧ ∑ᶠ w, Real.log (V w) = ∑ᶠ w, Real.log (L w) ∧
@@ -285,7 +294,7 @@ theorem log_sum_bound_of_finite_choices {W F : Type} (N : Finset F) (V c L : W �
   refine ⟨S.finite_toSet.subset hSupportV, ?_, ?_⟩
   · rw [finsum_eq_sum_of_support_subset _ hSupportV, finsum_eq_sum_of_support_subset _ hSupportL]
     simp only [hLogMul, Finset.sum_add_distrib]
-    rw [← finsum_eq_sum_of_support_subset _ hSupportC, hProdFormula4, zero_add]
+    rw [← finsum_eq_sum_of_support_subset _ hSupportC, hProdFormula, zero_add]
   · rw [finsum_eq_sum_of_support_subset _ hSupportL]
     calc |∑ w ∈ S, Real.log (L w)| ≤ ∑ w ∈ S, |Real.log (L w)| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ w ∈ S, ∑ f ∈ N, |Real.log (h f w)| := Finset.sum_le_sum fun w _ => by
@@ -314,15 +323,15 @@ open ProductFormula4
 theorem volume_limit_of_derivation_expansion : VolumeLimitStep := by
   intro values slot_optional_label_card_le expansion 𝒮 X Φ κ _ _ u r v hΦ hu hWitness hSpanEq44
   classical
-  obtain ⟨e, G, hG, hSpanEq⟩ := log_deriv_det_change_of_basis X hu.2 hWitness.2 hSpanEq44
+  obtain ⟨e, G, hG, hLogDerivDetEq⟩ := log_deriv_det_change_of_basis X hu.2 hWitness.2 hSpanEq44
   obtain ⟨σ, hσ⟩ := exists_coord_jacobian_det_ne_zero expansion X hWitness
-  obtain ⟨-, -, hinv, hPairingNe, -, -, -, hSpanSum⟩ := values _ _ _ 𝒮.𝔸
+  obtain ⟨-, -, hinv, hValEventuallyNe, -, -, -, hValDetEqEventually⟩ := values _ _ _ 𝒮.𝔸
   have hDetEventually : ∀ᶠ i in 𝒮.U, ∀ f : κ → Φ, (Matrix.of fun b a => 𝒮.𝔸.val i (X.ι (u a (f b) / f b))).det =
       𝒮.𝔸.val i (X.ι G.det) * 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f (e.symm k))) := by
     refine Filter.eventually_all.2 fun f => ?_
-    have h3 := hSpanEq fun b => (f b : X.K)
+    have h3 := hLogDerivDetEq fun b => (f b : X.K)
     beta_reduce at h3
-    filter_upwards [hSpanSum κ (X.ι.mapMatrix (Matrix.of fun b a => u a (f b) / f b)),
+    filter_upwards [hValDetEqEventually κ (X.ι.mapMatrix (Matrix.of fun b a => u a (f b) / f b)),
       𝒮.𝔸.val_mul (X.ι G.det) (X.ι (logDerivDet X v fun k => f (e.symm k)))] with i h1 h2
     rw [← h2, ← map_mul, ← h3, RingHom.map_det, h1]
     rfl
@@ -331,7 +340,7 @@ theorem volume_limit_of_derivation_expansion : VolumeLimitStep := by
     refine Filter.eventually_all.2 fun f => ?_
     by_cases h : logDerivDet X v (fun k => (f k : X.K)) = 0
     · exact Filter.Eventually.of_forall fun _ h' => absurd h h'
-    · filter_upwards [hPairingNe _ ((map_ne_zero X.ι).2 h)] with i hi _ using hi
+    · filter_upwards [hValEventuallyNe _ ((map_ne_zero X.ι).2 h)] with i hi _ using hi
   have hAddEventually : ∀ᶠ i in 𝒮.U, ∀ j, 𝒮.𝔸.val i (1 + X.ι (X.T j)) = 1 + 𝒮.𝔸.val i (X.ι (X.T j)) ∧
       𝒮.𝔸.val i (1 + (X.ι (X.T j))⁻¹) = 1 + (𝒮.𝔸.val i (X.ι (X.T j)))⁻¹ := by
     refine Filter.eventually_all.2 fun j => ?_
@@ -341,12 +350,12 @@ theorem volume_limit_of_derivation_expansion : VolumeLimitStep := by
   choose C hC using fun f : Fin r → Φ => 𝒮.𝔸.bounded (X.ι (logDerivDet X v fun k => f k))
   have hHeightEventually : ∀ᶠ i in 𝒮.U, ∀ f : Fin r → Φ,
       ht (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k))) ≤ C f * 𝒮.J i := Filter.eventually_all.2 hC
-  have key : ∀ᶠ i in 𝒮.U, ((∀ w, 0 < determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w)) ∧
-      (Function.support fun w => Real.log (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w))).Finite) ∧
+  have key : ∀ᶠ i in 𝒮.U, ((∀ w, 0 < determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w)) ∧
+      (Function.support fun w => Real.log (determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w))).Finite) ∧
       placeVolumeSum X Φ u i = ∑ᶠ w, Real.log (X.localVolume Φ (X.logDerivVector v) i w) ∧
       |∑ᶠ w, Real.log (X.localVolume Φ (X.logDerivVector v) i w)| ≤ (∑ f, 2 * |C f|) * 𝒮.J i := by
-    filter_upwards [hDetEventually, E2, hAddEventually, hHeightEventually, hPairingNe _ ((map_ne_zero X.ι).2 hG), 𝒮.tendsto.eventually_ge_atTop 1]
-      with i h1 h2 h3 h4 hLocal69 hIndexJ
+    filter_upwards [hDetEventually, E2, hAddEventually, hHeightEventually, hValEventuallyNe _ ((map_ne_zero X.ι).2 hG), 𝒮.tendsto.eventually_ge_atTop 1]
+      with i h1 h2 h3 h4 hValGDetNe hIndexJ
     have hpos : ∀ w, ∃ f : Fin r → Φ, 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k)) ≠ 0 ∧
         ∀ k, X.admissibleTermAssignment i w (f k) := fun w => by
       choose m hm using exists_admissible_coord_variant X i w h3
@@ -356,19 +365,19 @@ theorem volume_limit_of_derivation_expansion : VolumeLimitStep := by
     let N : Finset (Fin r → Φ) :=
       Finset.univ.filter fun f => 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k)) ≠ 0
     obtain ⟨hfin, hsum, hbound⟩ := log_sum_bound_of_finite_choices N
-      (fun w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w)) (fun w => placeNorm w (𝒮.𝔸.val i (X.ι G.det)))
+      (fun w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w)) (fun w => placeNorm w (𝒮.𝔸.val i (X.ι G.det)))
       (fun w => X.localVolume Φ (X.logDerivVector v) i w) (fun f w => placeNorm w (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k))))
       (fun f => 2 * ht (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k))))
-      (fun w => (hloc w).1) (fun w => place_norm_pos4 slot_optional_label_card_le w hLocal69) (fun w => (hloc w).2.1)
+      (fun w => (hloc w).1) (fun w => place_norm_pos slot_optional_label_card_le w hValGDetNe) (fun w => (hloc w).2.1)
       (fun w => by
         obtain ⟨f, hf, hfw⟩ := (hloc w).2.2
         exact ⟨f, Finset.mem_filter.2 ⟨Finset.mem_univ _, hf⟩, hfw⟩)
-      (slot_optional_label_card_le.2.2 _ hLocal69).1 (slot_optional_label_card_le.2.2 _ hLocal69).2.1
+      (slot_optional_label_card_le.2.2 _ hValGDetNe).1 (slot_optional_label_card_le.2.2 _ hValGDetNe).2.1
       (fun f hf => (slot_optional_label_card_le.2.2 _ (Finset.mem_filter.1 hf).2).1)
       (fun f hf => (slot_optional_label_card_le.2.2 _ (Finset.mem_filter.1 hf).2).2.2)
     refine ⟨⟨fun w => ?_, hfin⟩, hsum, hbound.trans ?_⟩
     · rw [(hloc w).1]
-      exact mul_pos (place_norm_pos4 slot_optional_label_card_le w hLocal69) (hloc w).2.1
+      exact mul_pos (place_norm_pos slot_optional_label_card_le w hValGDetNe) (hloc w).2.1
     · calc ∑ f ∈ N, 2 * ht (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k)))
           ≤ ∑ f ∈ N, 2 * |C f| * 𝒮.J i := Finset.sum_le_sum fun f _ => by
             have := mul_le_mul_of_nonneg_right (le_abs_self (C f)) (by linarith : (0 : ℝ) ≤ 𝒮.J i)

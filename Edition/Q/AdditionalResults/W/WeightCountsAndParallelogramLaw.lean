@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds the sizes of weighted partition sets by exponentials in √m, proves quadratic
-four-point inequalities for spectral distances, and combines these with geodesic estimates
-to derive the parallelogram law for the induced norm.
+Finds the optimal uniform exponent c in |weightLevelSet n m l| ≤ 2^(c√m), with lower
+bounds for smaller exponents along scaled weights. Low-rank tensor splits yield an
+eight-point bound on Spec K and hence the parallelogram law for its plane norms.
 -/
 
 module
@@ -18,7 +18,7 @@ set_option linter.unusedVariables false
 open Classical
 noncomputable section
 lemma card_weightLevel_le_pow (n m l k : ℕ) (hK6 : 0 < k) (hk : m ≤ k * k) : (#(weightLevelSet n m l) : ℝ) ≤ 2 ^ (6 * k) := by
-  have k1_2 : (0:ℝ) < k := by exact_mod_cast hK6
+  have hkPosReal : (0:ℝ) < k := by exact_mod_cast hK6
   have t : ∀ n : ℕ, (∏ r ∈ range n, (r + 1 + k : ℝ) ^ 2 / ((r + 1) * (r + 1 + 2 * k))) * (n + 2 * k).choose k =
       ((n + k).choose k * (2 * k).choose k : ℝ) := fun n => by
     induction n with
@@ -46,17 +46,17 @@ lemma card_weightLevel_le_pow (n m l k : ℕ) (hK6 : 0 < k) (hk : m ≤ k * k) :
     simp only [← pow_mul, prod_pow_eq_pow_sum, ← (mem_filter.1 h).2.1, wt, mul_comm, le_refl]
   have b := a.trans (prod_le_prod₀ (fun _ _ => by positivity) (g := fun r : Fin n =>
     ((r + 1 + k : ℝ) ^ 2 / ((r + 1) * (r + 1 + 2 * k))) ^ 2) fun r _ => by
-      obtain ⟨u, hu⟩ : ∃ u : ℝ, u * k = r + 1 := ⟨_, div_mul_cancel₀ _ k1_2.ne'⟩
+      obtain ⟨u, hu⟩ : ∃ u : ℝ, u * k = r + 1 := ⟨_, div_mul_cancel₀ _ hkPosReal.ne'⟩
       have u0 : 0 < u := by by_contra q; nlinarith [r.1.cast_nonneg (α := ℝ)]
       have e : 1 + u + u ^ 2 / 2 ≤ x ^ (2 * r.1 + 1) := (Real.quadratic_le_exp_of_nonneg u0.le).trans (by
-        rw [hx, ← Real.exp_nat_mul]; gcongr; rw [mul_one_div, le_div_iff₀ k1_2]; push_cast
+        rw [hx, ← Real.exp_nat_mul]; gcongr; rw [mul_one_div, le_div_iff₀ hkPosReal]; push_cast
         linarith [r.1.cast_nonneg (α := ℝ)])
       rw [inv_pow, ← hu, show (u * k + k) ^ 2 / (u * k * (u * k + 2 * k)) = (u + 1) ^ 2 / (u * (u + 2)) by field_simp,
         div_pow, le_div_iff₀ (by positivity)]
       generalize x ^ _ = y at *
-      have hyNonneg : 0 < y := by nlinarith
+      have hyPos : 0 < y := by nlinarith
       have g := congrArg (y * ·) (mul_neg_geom_sum y⁻¹ (m + 1))
-      simp only [← mul_assoc, mul_sub, mul_inv_cancel₀ hyNonneg.ne'] at g
+      simp only [← mul_assoc, mul_sub, mul_inv_cancel₀ hyPos.ne'] at g
       have s1 : 1 ≤ ∑ t ∈ range (m + 1), y⁻¹ ^ t := by rw [sum_range_succ']; simp; positivity
       generalize ∑ t ∈ range (m + 1), y⁻¹ ^ t = s at *
       have : (s - 1) * (u * (u + 2)) ≤ 2 := by
@@ -67,7 +67,7 @@ lemma card_weightLevel_le_pow (n m l k : ℕ) (hK6 : 0 < k) (hk : m ≤ k * k) :
   refine b.trans ((mul_le_mul (pow_le_pow_left₀ (by positivity) t2 2) (?_ : _ ≤ (2 ^ 2 : ℝ) ^ k) (by positivity)
     (by positivity)).trans_eq (by rw [← pow_mul 2 2 k]; ring))
   refine (pow_le_pow_right₀ x1.le hk).trans ?_
-  rw [pow_mul, hx, ← Real.exp_nat_mul, mul_one_div_cancel k1_2.ne']; gcongr
+  rw [pow_mul, hx, ← Real.exp_nat_mul, mul_one_div_cancel hkPosReal.ne']; gcongr
   have := Real.add_one_le_exp (-(1/2)); have h := Real.exp_pos (1/2)
   rw [Real.exp_neg, le_inv_comm₀ (by norm_num) h] at this
   rw [← add_halves 1, Real.exp_add]; nlinarith
@@ -87,7 +87,7 @@ lemma card_pow_le_card_scaled (n m l k : ℕ) : #(weightLevelSet n m l) ^ k ≤ 
     simpa [mul_assoc] using this
   refine mem_filter.2 ⟨mem_boxFinset_of_wt_le e.le, e, ?_⟩
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type_right]; simp [(h _).2]
-lemma card_weightLevel_sqrt_growth : ∃ c : ℝ, 0 < c ∧ (∀ n m l, (#(weightLevelSet n m l) : ℝ) ≤ 2 ^ (c * √m)) ∧
+lemma card_weightLevel_two_pow_sqrt_growth : ∃ c : ℝ, 0 < c ∧ (∀ n m l, (#(weightLevelSet n m l) : ℝ) ≤ 2 ^ (c * √m)) ∧
     (∀ n j, (#(weightPairs n j) : ℝ) ≤ (j + 1) ^ 4 * 2 ^ (c * √(2 * j))) ∧
     ∀ c' < c, 0 < c' → ∃ m : ℕ, 0 < m ∧ ∀ k : ℕ, ∃ n l, 2 ^ (c' * √m * k) ≤ (#(weightLevelSet n (k * k * m) l) : ℝ) := by
   let f : ℕ × ℕ × ℕ → ℝ := fun p => Real.logb 2 #(weightLevelSet p.1 p.2.1 p.2.2) / √p.2.1
@@ -138,7 +138,7 @@ lemma card_weightLevel_sqrt_growth : ∃ c : ℝ, 0 < c ∧ (∀ n m l, (#(weigh
 
 variable {K V X Y ι : Type} [Field K] [Fintype V] [DecidableEq V] [Inhabited V] {φ : FiniteTensor K V → ℝ} [Fintype X]
   [Fintype Y] [Fintype ι]
-lemma eval_low_rank_bound (h : SubFamily φ) {l m r : ℝ} (hl : (Fintype.card X : ℝ) ≤ 2 ^ l) (hm : (Fintype.card Y : ℝ) ≤ 2 ^ m)
+lemma eval_low_rank_bound (h : NormMultFunctional φ) {l m r : ℝ} (hl : (Fintype.card X : ℝ) ≤ 2 ^ l) (hm : (Fintype.card Y : ℝ) ≤ 2 ^ m)
     (hr : (Fintype.card ι : ℝ) ≤ 2 ^ r) (a b c e p q : V) (α β : X × Y → ι → K) :
     φ (ofFunction (fourCoordinateTensor a b c e fun x y z w => ∑ i, α (x, y) i * β (z, w) i)) ≤
       2 ^ (l * d φ a p + m * d φ b p + l * d φ c q + m * d φ e q + r * d φ p q) := by
@@ -147,21 +147,21 @@ lemma eval_low_rank_bound (h : SubFamily φ) {l m r : ℝ} (hl : (Fintype.card X
   refine (h.move_first_fourCoordinateTensor hm _ _ _ _ p _).trans ?_; gcongr
   refine (h.move_first_fourCoordinateTensor hl _ _ _ _ q _).trans ?_; gcongr
   refine (h.move_first_fourCoordinateTensor hm _ _ _ _ q _).trans ?_; gcongr
-  exact h.exists_basis_rank_le_card_sq hr p q (fun s : X × Y × X × Y => α (s.1, s.2.1)) fun s => β s.2.2
+  exact h.sum_mul_le_two_rpow hr p q (fun s : X × Y × X × Y => α (s.1, s.2.1)) fun s => β s.2.2
 
 def QuadrilateralBound {Y : Type} (d : Y → Y → ℝ) (x y θ : ℝ) (a b c e p p' q q' : Y) : Prop :=
   θ * (2 * (x * d a c + y * d e b)) ≤ θ * (x * (d a p + d c p' + d a q + d c q') + y * (d b p + d e p' + d e q + d b q'))
     + x ^ 2 + y ^ 2 + θ ^ 2 * (d p p' ^ 2 + d q q' ^ 2) / 2
 set_option maxHeartbeats 600000 in
-lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hThetaPos4 : 0 < θ) (a b c e p p' q q') : QuadrilateralBound (d φ) x y θ a b c e p p' q q' := by
-  obtain ⟨κ, hKappaPos, g1, g2, hComp10⟩ := card_weightLevel_sqrt_growth
+lemma quadrilateralBound_of_point (h : NormMultFunctional φ) (x y : ℕ) {θ : ℝ} (hThetaPos4 : 0 < θ) (a b c e p p' q q') : QuadrilateralBound (d φ) x y θ a b c e p p' q q' := by
+  obtain ⟨κ, hKappaPos, g1, g2, hLower⟩ := card_weightLevel_two_pow_sqrt_growth
   refine le_of_mul_le_mul_left (le_of_tendsto (x := 𝓝[<] κ) ((tendsto_id.mul_const _).mono_left nhdsWithin_le_nhds)
     (mem_of_superset (Ioo_mem_nhdsLT hKappaPos) fun κ' k => ?_)) hKappaPos
-  obtain ⟨m, m0, hComp10⟩ := hComp10 κ' k.2 k.1
+  obtain ⟨m, m0, hLower⟩ := hLower κ' k.2 k.1
   have s0 : 0 < √m := by positivity
   refine le_of_mul_le_mul_left (le_of_two_rpow_le_two_rpow (le_of_pow_le_poly_mul_pow (C := (4 * ((x * x + y * y) * m) + 1) ^ 12) 24 (by positivity)
     fun t => ?_)) (by positivity : 0 < 2 * √m / θ)
-  obtain ⟨n, l, a1⟩ := hComp10 (t * x); obtain ⟨n', l', a2⟩ := hComp10 (t * y)
+  obtain ⟨n, l, a1⟩ := hLower (t * x); obtain ⟨n', l', a2⟩ := hLower (t * y)
   obtain ⟨Ψ, h1, h2⟩ := exists_low_rank_identity_split K n (t * x * (t * x) * m) l n' (t * y * (t * y) * m) l'
   have cd : ∀ {n l} {k : ℕ}, 2 ^ (κ' * √m * k) ≤ (#(weightLevelSet n (k * k * m) l) : ℝ) →
       2 ^ (κ' * √m * k * 2) ≤ (Fintype.card (weightLevelSet n (k * k * m) l × weightLevelSet n (k * k * m) l) : ℝ) ∧
@@ -182,13 +182,13 @@ lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hTh
   obtain ⟨j, hJMax⟩ := Finite.exists_max fun j : Fin (D + 1) => φ (ofFunction (fourCoordinateTensor a e c b fun x y z w => Ψ j (x, y) (z, w)))
   have lo := mul_le_mul (h.two_rpow_le_triple_eq (cd a1).1 a c c) (h.two_rpow_le_triple_eq (cd a2).1 e b b) (by positivity) (h.nonneg2 _)
   rw [← h.mul', ← Real.rpow_add two_pos] at lo
-  have lo := lo.trans (le_trans (h.sub2 (fun _ s => (s.1, s.2, s.1, s.2)) fun z => by
-    simp [tensor2, wittVariables, fourCoordinateTensor, indicator2, ← ite_and, and_comm]) (h.val_sum_le_log_card (G := fourCoordinateTensor a e c b
+  have lo := lo.trans (le_trans (h.mono_of_subst (fun _ s => (s.1, s.2, s.1, s.2)) fun z => by
+    simp [tensor2, tripleEq, fourCoordinateTensor, indicator2, ← ite_and, and_comm]) (h.sum_le_card_mul (G := fourCoordinateTensor a e c b
     fun x y z w => if (x, y) = (z, w) then 1 else 0) _ (fun z => by simp only [fourCoordinateTensor, ← h1, sum_range]) hJMax))
-  obtain ⟨⟨k1_2, α, β, e1⟩, boundExponent, α', β', e2⟩ := h2 j j.is_le
-  have u1 := eval_low_rank_bound h (cd a1).2 (cd a2).2 (cr k1_2 j j.is_le) a e c b q q' α β
-  have hTransBound := le_trans (h.sub2 (S := fourCoordinateTensor a e c b fun x y z w => Ψ j (x, y) (z, w)) (fun _ s => (s.1, s.2.2.2, s.2.2.1, s.2.1))
-    fun z => by exact e2 (_, _) (_, _)) (eval_low_rank_bound h (cd a1).2 (cd a2).2 (cr boundExponent _ (D.sub_le j)) a b c e p p' α' β')
+  obtain ⟨⟨nDirect, α, β, e1⟩, nSwapped, α', β', e2⟩ := h2 j j.is_le
+  have u1 := eval_low_rank_bound h (cd a1).2 (cd a2).2 (cr nDirect j j.is_le) a e c b q q' α β
+  have hTransBound := le_trans (h.mono_of_subst (S := fourCoordinateTensor a e c b fun x y z w => Ψ j (x, y) (z, w)) (fun _ s => (s.1, s.2.2.2, s.2.2.1, s.2.1))
+    fun z => by exact e2 (_, _) (_, _)) (eval_low_rank_bound h (cd a1).2 (cd a2).2 (cr nSwapped _ (D.sub_le j)) a b c e p p' α' β')
   simp only [← e1] at u1
   rw [Fintype.card_fin, Nat.cast_succ, hL] at lo
   have u1 := lo.trans (mul_le_mul_of_nonneg_left u1 (by positivity))
@@ -235,7 +235,7 @@ variable {N : ℝ × ℝ → ℝ} (n : M.IsPlaneNorm (Spec K) N)
 include n
 theorem parallelogram_law (u v) : N (u + v) ^ 2 + N (u - v) ^ 2 = 2 * N u ^ 2 + 2 * N v ^ 2 := by
   have I := spec_metricClass K
-  have n0 : ∀ u, 0 ≤ N u := fun u => by simpa using I.o153732 n.1 u 0
+  have n0 : ∀ u, 0 ≤ N u := fun u => by simpa using I.dist_nonneg n.1 u 0
   have two : ∀ u, N (u + u) = 2 * N u := fun u => by rw [← two_smul ℝ, n.2.1 _ two_pos.le]
   have hExistsNormBound : ∀ s δ (k : ℕ), 0 < k → ∃ z, k * (N (z + δ) + N (z - δ) + 2 * N s) ≤ k * (2 * N (z + s)) + 6 * N δ :=
     fun s δ k hK6 => by

@@ -8,20 +8,20 @@ import P.PureShimura.T.TensorSumsAndPairingAnnihilators
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open Complex hiding exp
 theorem block_min_gram_base_point (cn : ProjectiveThetaImageInvariance) {D : Datum2} : blockMinGram D D.y₀ = 1 := by rw [blockMinGram, A.point_map_basepoint_one cn P.base_point_mem_domain, norm_one]
-theorem rho_translate_eq_blockMinGram (cn : ProjectiveThetaImageInvariance) {D : Datum2} {g u} (a : hasFamilySizeWithAdvice D g) (m : u ∈ D.X) : hPowDiv2.rho2 D (g *ᵥ u) (g *ᵥ D.y₀) = blockMinGram D u := by
+theorem rho_translate_eq_blockMinGram (cn : ProjectiveThetaImageInvariance) {D : Datum2} {g u} (a : hasFamilySizeWithAdvice D g) (m : u ∈ D.X) : SubdataAndModularForms.rho2 D (g *ᵥ u) (g *ᵥ D.y₀) = blockMinGram D u := by
   have k := congrArg norm (A.point_map_tensor_equivariant a m P.base_point_mem_domain)
   have hNormM := A.norm_sq_scaledPeriod_mul_gram a m
   have hNormP := A.norm_sq_scaledPeriod_mul_gram a P.base_point_mem_domain
   rw [A.point_map_basepoint_one cn m, norm_mul, norm_mul, norm_star, norm_one] at k
   rw [block_min_gram_base_point cn] at hNormP
-  rw [hPowDiv2.rho2, div_eq_iff (pow_ne_zero _ fun z => by simp [z] at k), ← hNormM]
+  rw [SubdataAndModularForms.rho2, div_eq_iff (pow_ne_zero _ fun z => by simp [z] at k), ← hNormM]
   generalize ‖D.idx5 _ (g *ᵥ u)‖ = j, ‖realScaledPeriod D g u‖ = a, ‖realScaledPeriod D g D.y₀‖ = b, blockMinGram D (g *ᵥ u) = p, blockMinGram D (g *ᵥ D.y₀) = q at k hNormP ⊢
   linear_combination (-p * q * (j * a * b + 1)) * k + p * j ^ 2 * a ^ 2 * hNormP
 
@@ -37,7 +37,7 @@ theorem change_support_weight_bound (hc : Lie.Comparison2) (coe : Lie.PeriodDoma
         hasFamilySizeWithAdvice D k ∧ k *ᵥ y = x ∧ R.det ^ 2 = 1 ∧
         (W * rho2 (Fin N) γ.1).map (Int.castRingHom ℝ) = σ • (W.map (Int.castRingHom ℝ) * rho2 (Fin N) p) ∧
         (W * rho2 (Fin N) γ.1).map (Int.castRingHom ℂ) = (σ : ℂ) • (R * (W.map (Int.castRingHom ℝ) * rho2 (Fin N) k).map ofRealHom) ∧
-        ‖D.idx5 (g * domainActionMatrix D γ) y‖ ^ 2 * hPowDiv2.rho2 D (p *ᵥ y) x = σ ^ 2 * blockMinGram D y := by
+        ‖D.idx5 (g * domainActionMatrix D γ) y‖ ^ 2 * SubdataAndModularForms.rho2 D (p *ᵥ y) x = σ ^ 2 * blockMinGram D y := by
   have ho : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
   have hx : x ∈ periodPoints2 D.L := connectedComponentIn_subset _ _ hP.mem.1
   have t : IsSplitGadget D.L x h := ⟨hx, by
@@ -222,7 +222,7 @@ theorem change_support_weight_bound (hc : Lie.Comparison2) (coe : Lie.PeriodDoma
     rw [← mulVec_mulVec, ← mulVec_mulVec, hInvY, hk, e1], hDetSqOne, ?_, ?_, ?_⟩
   · rw [h1, ← mul_assoc g₁, hG1MulG0, one_mul, mul_assoc e, tensorPow_mul2 e, Matrix.mul_assoc]
   · rw [← hMapCastComm, h1, hSmulMapComm, Matrix.map_mul, Matrix.map_mul, Matrix.map_mul, hMapCastComm, map_rho2 _ e, hR, Matrix.mul_assoc R]
-  rw [← mulVec_mulVec, ← mulVec_mulVec, hInvY, show hPowDiv2.rho2 D _ x = _ from e1 ▸ rho_translate_eq_blockMinGram cone r1 (hProdMem2.2 _ ho)]
+  rw [← mulVec_mulVec, ← mulVec_mulVec, hInvY, show SubdataAndModularForms.rho2 D _ x = _ from e1 ▸ rho_translate_eq_blockMinGram cone r1 (hProdMem2.2 _ ho)]
   have h2 : D.idx5 (G * (z.map ofRealHom * (e * (g₁ * k)).map ofRealHom)) D.y₀ =
       σ * D.idx5 ((g₀ * (e * (g₁ * k))).map ofRealHom) D.y₀ := by
     have h3 := congrArg (·.map ofRealHom) hz

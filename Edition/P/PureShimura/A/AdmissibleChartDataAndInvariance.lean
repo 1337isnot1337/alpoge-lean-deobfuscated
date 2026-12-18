@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement.N
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.LatticeModel.A PureShimura2.LatticeModel.Witness
-open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 
 section
 variable {p : ℕ} {R V : Type} [CommRing R] [CommRing V] {X : Set (R →+* V)} {f g : R}
@@ -48,7 +48,7 @@ theorem use {Q} (h : ForAllLargePrimes Q) {s : TaggedSlotIndex} {p : ℕ} [Fact 
 structure HasLocalProductExpansion {D : Datum2} (C : D.ThetaFamilyData) (p : ℕ) [Fact p.Prime] extends TaggedSlotIndex where
   v : Place2 p
   c : Vec2 D.n ℝ
-  𝔱 : ShiftedBaseIndex D.n
+  𝔱 : RationalSubspace D.n
   δ : SquareMatrix D.n ℚ
   (r m N : ℕ)
   K₁ : IntermediateField ℚ ℂ
@@ -109,7 +109,7 @@ theorem model_hom_ext_of_projection (m : a ∈ e.𝒜 M) (h : a.On2 x y E) (h' :
     rw [Int.natAbs_natCast, ← Matrix.sub_apply]; omega))
   rw [this, Matrix.map_one _ Int.cast_zero Int.cast_one, Matrix.mul_one]
 theorem exists_on_translate_of_over (m : a ∈ e.𝒜 M) (o : Over a b η g α) (h : a.On2 x y E) :
-    ∃ E', b.On2 (x.comp η) (translateWitt α y) E' ∧ E' * criterion_of_coordinate_denominators α = matrixToComplex e (g.1.map x) * E := by
+    ∃ E', b.On2 (x.comp η) (translateWitt α y) E' ∧ E' * ratMatrixToComplex α = matrixToComplex e (g.1.map x) * E := by
   obtain ⟨F₀, F', u, u', w⟩ := o.2.2.2 x y E h
   rw [model_hom_ext_of_projection m u h, Nat.cast_one, one_smul] at w
   exact ⟨F', u', w⟩
@@ -126,7 +126,7 @@ theorem realSquareMatrix (o : Over a b η g α) : isLatticeAutomorphism e.H ⊤ 
     exact q⟩
 
 variable (a x) in
-def TranslatedFrameRelation (α : SquareMatrix D.n ℚ) (k : SquareMatrix e.s.N e.v.V) : Prop := ∃ E, a.On2 x (translateWitt α e.c) E ∧ E * criterion_of_coordinate_denominators α = matrixToComplex e k * e.E₀
+def TranslatedFrameRelation (α : SquareMatrix D.n ℚ) (k : SquareMatrix e.s.N e.v.V) : Prop := ∃ E, a.On2 x (translateWitt α e.c) E ∧ E * ratMatrixToComplex α = matrixToComplex e k * e.E₀
 variable (a x k) in
 def PolynomialAction : Prop := ∃ d α, Nat.Coprime d p ∧ IsBoundedIsogeny D D d α ∧ TranslatedFrameRelation a x α k
 theorem conditionAt_iff_of_over (m : a ∈ e.𝒜 M) (m' : b ∈ e.𝒜 M') (o : Over a b η g β) (h : a.On2 x (translateWitt α e.c) E) :
@@ -180,7 +180,7 @@ theorem PolynomialAction.isAut_unipotent_real (h : PolynomialAction a x k) (m : 
     refine ⟨fun t => ⟨bounded_mul4 u t.1, isWeightTriangular_mul f t.2⟩, fun t => ?_⟩
     rw [← nonsing_inv_mul_cancel_left _ k (bounded_det2 u)]
     exact ⟨bounded_mul4 (nonsing_inv u) t.1, isWeightTriangular_mul (inv10 f (bounded_det2 u)) t.2⟩) m h).2 ⟨isLatticeAutomorphism_one, isWeightTriangular_one⟩
-theorem mem_scheme_top (h : y ∈ D.X) (c) : y ∈ D.scheme_bound_of_auxiliary_inputs ⊤ c := ⟨h, by
+theorem mem_scheme_top (h : y ∈ D.X) (c) : y ∈ D.subspaceSlice ⊤ c := ⟨h, by
   rw [pi_eq_sum_univ' (y - c)]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨Pi.single i 1, trivial, funext fun j => by
     simp [countable_algebraicClosure_rat, Pi.single_apply, apply_ite (Rat.cast : ℚ → ℝ)]⟩)⟩

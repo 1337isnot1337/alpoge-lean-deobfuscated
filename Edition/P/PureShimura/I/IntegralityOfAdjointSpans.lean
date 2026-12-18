@@ -12,7 +12,7 @@ namespace PureShimura2.BinaryPolynomial2.Ab
 open Matrix PureShimura2.L PureShimura2.HasPermutationExpansion PureShimura2.AdicBranch.M
 open Siegel2 (MatrixFamily intToRat SymplecticIndex)
 open E (ComplexSubfield)
-variable {g : ℕ} {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {k k' : ComplexSubfield}
+variable {g : ℕ} {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {k k' : ComplexSubfield}
   {O : ValuationSubring ℂ}
 
 lemma exists_biadditive_polarization {M : Type} [AddCommGroup M] [Module ℂ M] (f : Vec2 D.n ℂ →ₗ[ℂ] Vec2 D.n ℂ →ₗ[ℂ] M)
@@ -71,7 +71,7 @@ lemma dualValuation {t : ℕ} (h : Siegel2.PrimePowerOrbitLocalSpec (ρ '' U) t)
     Matrix.ext fun a b => by by_cases c : j = a ∧ i = b <;> simp [intToRat, single_apply, c], sub_mul, trace_sub, trace_single_mul,
     sub_eq_zero, trace_mul_comm, ← e'] at z
   exact (show t * guardedPhi ρ ℂ x i j = _ from z) ▸ o _ (Submodule.subset_span ⟨u, p, rfl⟩) fun a b => e' ▸ intCast_mem O _
-lemma compare_of_coordinate_dependence (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (hAuxInput13 : LinearGroup.SelfCorrespondencePreservesLeafSpace) (t1 : StabilizerFixesCentralizerModLevel) {l : ℕ} [Fact l.Prime] (P : Place2 l) (i : C.Support2 k y) (le : k ≤ k')
+lemma exists_finite_index_subgroup_dualityCondition (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (hAuxInput13 : LinearGroup.SelfCorrespondencePreservesLeafSpace) (t1 : StabilizerFixesCentralizerModLevel) {l : ℕ} [Fact l.Prime] (P : Place2 l) (i : C.Support2 k y) (le : k ≤ k')
     (d : isAdmissible y U V) (r : Real D U ρ y τ) {m c₀ c t N : ℕ} (m0 : m ≠ 0) (hm : ∀ a, matrixCentralizer a ∈ U → ∃ A, intToRat A = (m : ℚ) • ρ (matrixCentralizer a))
     (aeval_mul_of_eigen : ∀ σ ∈ hgLe2 k', ∃ u v, C.GaloisCompatibleData σ y y u ∧ Siegel2.GaloisCompatibleData σ τ τ v ∧ Siegel2.CongruentMod 3 (v 3) 1 ∧ CongruenceCompatible U ρ u v)
     (op : ∀ N, 0 < N → ∃ k' : ComplexSubfield, FiniteDimensional ℚ k' ∧ ∀ σ ∈ hgLe2 k', ∃ v, Siegel2.GaloisCompatibleData σ τ τ v ∧ Siegel2.CongruentMod 3 (v 3) 1 ∧ Siegel2.CongruentMod N (v N) 1)
@@ -97,7 +97,7 @@ lemma compare_of_coordinate_dependence (l1 : Siegel2.coefficientNorm2) (routing_
       ⟨natCast_mem _ _, fun x p q j => coordWeight hRange (integral_bound_of_level down2 x p q j)⟩, ⟨rep_injOn_complexSpan r.2.2.1, fun x p => ⟨rep_bracket_compat r x p, fun o p' q => coordWeight d3 ?_,
         fun o p' q => coordWeight d2 (dualValuation sp.1 p o p' q)⟩⟩, ?_⟩ fun Γ' _ hOneLeI2 hAlphaLe hCapBound => ?_⟩
   · obtain ⟨v, v1, v2, v3⟩ := o σ s
-    obtain ⟨w, e⟩ := exists_factor_of_reduction_eq ((blockStatement_reduction_eq l1 routing_lower_bound (h σ).2 v1 v2 j).trans ((Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 v3).trans ((map_one _).trans (map_one (hFlatRep j)).symm)))
+    obtain ⟨w, e⟩ := exists_factor_of_reduction_eq ((blockStatement_reduction_eq l1 routing_lower_bound (h σ).2 v1 v2 j).trans ((Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 v3).trans ((map_one _).trans (map_one (hFlatRep j)).symm)))
     rw [p2, eq_add_of_sub_eq e, ← RingHom.mapMatrix_apply, map_add, map_one, add_sub_cancel_right]
     convert mul_mem hj (padicInt_image_mem_valuationSubring P (w p q)) using 1
     simp [mul_left_comm, mul_assoc]
@@ -175,7 +175,7 @@ lemma Control.fin (x0 : 0 < x) (h : Control (Y * 2 ^ x.primeFactors.card) x e) :
   exact mul_le_mul_of_nonneg_left k (by positivity)
 end
 
-theorem global_construction_of_inputs (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure)
+theorem global_construction_of_inputs (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.ThetaAndLieBounds.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure)
     (minLie : F.MinimalLieDomainProperties) (t1 : StabilizerFixesCentralizerModLevel) (S : Scheme2) : GradedFamilyReduction S := fun pl hSurj12 re sp lc hAuxInput13 hExtStab aeval_mul_of_eigen ge tor fl D U₀ s => by
   classical
   obtain ⟨c₀, hSurj12⟩ := hSurj12 D
@@ -220,7 +220,7 @@ theorem global_construction_of_inputs (l1 : Siegel2.coefficientNorm2) (routing_l
       by_cases c : l.1 = p
       exacts [(hRoutingBoundPrime l P (c.trans_ne pp.symm)).elim fun e h => ⟨t', e, dvd_mul_left _ _, h.1⟩,
         (hRoutingBound2 l P c).elim fun e h => ⟨t, e, dvd_mul_right _ _, h.1⟩]
-    obtain ⟨H, k₁, h1, h2, h3, h4⟩ := compare_of_coordinate_dependence l1 routing_lower_bound hAuxInput13 t1 P i le d u.re (Nat.factorial_ne_zero _) hm aeval_mul_of_eigen
+    obtain ⟨H, k₁, h1, h2, h3, h4⟩ := exists_finite_index_subgroup_dualityCondition l1 routing_lower_bound hAuxInput13 t1 P i le d u.re (Nat.factorial_ne_zero _) hm aeval_mul_of_eigen
       (fun N => exists_field_trivial_level l1 routing_lower_bound base a1 hThetaAux24 c2 f1 (hOverExtension _ le_rfl f)) (lc g P.O) ⟨⟨(hDomainSpec V U d).1, (hDomainSpec V U d).2.1, b1,
         inf_le_left.trans (by rw [← d.2.2.1, degreeBlock_sup])⟩, ⟨fun a m b q => span_normalizes_of_le_centralizer inf_le_right a m b (by
           rwa [s1, ← d.2.2.1, degreeBlock_sup, degreeBlock_sup, ← sup_assoc]), span_normalizes_of_le_centralizer d.2.2.2.1⟩, s2, b2⟩ tr n1 _

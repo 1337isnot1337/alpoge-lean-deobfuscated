@@ -38,7 +38,7 @@ theorem degree_add : degree4 D η l j (ϱ + secondWeight) (γ + γ') L = degree4
   have e : degreeWeight η l j (ϱ + secondWeight) (γ + γ') = degreeWeight η l j ϱ γ + degreeWeight η l j secondWeight γ' := by
     funext i μ; simp only [Pi.add_apply, degreeWeight]; split_ifs <;> simp [add_mul] <;> ring
   rw [degree4, degree4, degree4, e]; exact (weighted_digit_sum_add_smul_gram (is_admissible_weight_degree_weight hγ) (is_admissible_weight_degree_weight hγ') 0 hL).1
-theorem dist_degree_sq_eq_integral (h : Orthogonal2 p η l) :
+theorem dist_degree_sq_eq_integral (h : WindowBounds p η l) :
     dist (degree4 D η l j ϱ γ L) (degree4 D η l j ϱ γ' L) ^ 2 = ∫ μ, ((γ μ : ℝ) - γ' μ) ^ 2 ∂logMeasure p := by
   rw [dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, gram_degree h hγ hγ hL, gram_degree h hγ' hγ' hL, gram_degree h hγ hγ' hL,
     ← (D.dimension_eq evenEmbedding).trans (D.measure_eq_log_measure (by have := h.hSevenLeP4; omega)), isAdmissibleWeight.integral_sub_sq_eq
@@ -81,7 +81,7 @@ section Helpers
 variable [W.IsDense] {L : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 L)
 private theorem single_zero_one_ne_zero : (Finsupp.single 0 1 : CoordSpace p) ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
 include hL
-private theorem in_fixed_polar_of_controlled_approx_degree (h : Orthogonal2 p η l) {ϱ γ} (hγ : isAdmissibleWeight p γ) {x : W.M.F}
+private theorem in_fixed_polar_of_controlled_approx_degree (h : WindowBounds p η l) {ϱ γ} (hγ : isAdmissibleWeight p γ) {x : W.M.F}
     (hx : ControlledApprox (prefixPartitionSum W (j + 1) L) x (degree4 D η l j ϱ γ L)) : InFixedPolar x := by
   have := (ControlledApprox.slotCompression hL (by have := h.hSevenLeP4; omega) (is_admissible_weight_degree_weight hγ) hx).1 0
   rwa [MetricCone.zero_smul', box_zero] at this
@@ -90,7 +90,7 @@ end Helpers
 namespace GrowthLiftData
 open _root_.AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.PrimeCoordinates.DenseLattice hiding degree_smul2
 open LinearCombinations
-variable [W.IsDense] (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem lift_up : O.Lift 1 0 (G.up (j + 1)) := by
   exact ⟨isAdmissibleWeight.const 0, (hG.up_properties_of_le h j.le_succ).1, by simpa using (hG.up_properties_of_le h j.le_succ).2.2.1,

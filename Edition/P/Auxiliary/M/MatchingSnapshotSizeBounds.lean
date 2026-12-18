@@ -64,7 +64,7 @@ lemma unmatched_graph_size_bound : hasGraphSizeBound (card (Bool × J) * (8 * 2 
 lemma prefix_count_bits_graph_size_bound (hk : card J < 2 ^ n) (r : Bool × J → ι) :
     hasGraphSizeBound (card Bool * ((card J + 1) * (6 * n + 1)))
     fun (z : ι → F) (p : Bool × Fin (card J + 1) × Fin n) =>
-      binaryDecode n (height_bound_of_offdiag (fun j => z (r (p.1, j)) = 1) p.2.1) p.2.2 := by
+      binaryDecode n (prefixCount (fun j => z (r (p.1, j)) = 1) p.2.1) p.2.2 := by
   let _ := Val.empty2
   refine congr_fun2 (indicator_forall fun b => prefix_count_circuit (act := fun x j => x (.inl (r (b, j))))
     (r := fun x t k => x (.inr (b, t, k))) (fun _ => DependsOnOneCoord.coord3 _) fun _ _ => DependsOnOneCoord.coord3 _)
@@ -107,7 +107,7 @@ lemma size_bound_subst_routed_box_input [Nonempty J] (hk : card J < 2 ^ n) {s : 
       fun b y i => .inr (b, (Fintype.equivFin J y).castSucc, i)).use <|
     reindex_vars h (Sum.elim (fun i => .inl (.inl (.inl i))) .inr)).mono ?_
     fun z => congrArg Φ <| funext fun i => by
-      cases i <;> simp [unmatchedRankBits, height_bound_of_offdiag, growthRate, indicator_eq_one_iff]
+      cases i <;> simp [unmatchedRankBits, prefixCount, growthRate, indicator_eq_one_iff]
       congr 1
   · simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_fin]
     obtain ⟨c, hc⟩ := Nat.exists_eq_add_of_le' (Fintype.card_pos (α := J))

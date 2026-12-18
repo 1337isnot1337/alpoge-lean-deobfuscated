@@ -50,8 +50,8 @@ theorem transfer_compatible_of_group_action (n1 : F.hNPos4) (hLower8 : F.Product
     (ac : ∀ p ∈ X, a 1 p = p ∧ ∀ γ ∈ Γ, a γ p ∈ X ∧ ∀ δ ∈ Γ, a (δ * γ) p = a δ (a γ p))
     (hR : ∀ p ∈ X, ∀ q, R p q ↔ ∃ γ ∈ Γ, q = a γ p)
     (mv : ∀ γ ∈ Γ, ∀ W, F.Closed2 X' (F.coordForm θ) W → F.Closed2 X (F.coordForm fun p => θ (σ p)) {p ∈ X | σ (a γ p) ∈ W})
-    (hFiniteReps : ∃ G₀ : Set G, G₀.Finite ∧ ∀ γ ∈ Γ, ∃ γ' ∈ G₀, γ' ∈ Γ ∧ ∀ p ∈ X, Orthogonal2 (θ (σ p)) (θ (σ (a (γ'⁻¹ * γ) p))))
-    (sep : ∀ p ∈ X, ∀ q ∈ X, Orthogonal2 (θ (σ p)) (θ (σ q)) → ∃ γ ∈ Γ, q = a γ p)
+    (hFiniteReps : ∃ G₀ : Set G, G₀.Finite ∧ ∀ γ ∈ Γ, ∃ γ' ∈ G₀, γ' ∈ Γ ∧ ∀ p ∈ X, NonzeroScalarProportional (θ (σ p)) (θ (σ (a (γ'⁻¹ * γ) p))))
+    (sep : ∀ p ∈ X, ∀ q ∈ X, NonzeroScalarProportional (θ (σ p)) (θ (σ q)) → ∃ γ ∈ Γ, q = a γ p)
     (f1 : ∀ f ∈ family5, F.Closed2 X (F.coordForm fun p => θ (σ p)) {p ∈ X | f p = 0} ∧
       ∀ γ ∈ Γ, ∀ p ∈ X, f p = 0 → f (a γ p) = 0)
     (f2 : ∀ h ∈ F.coordForm θ, ∃ f ∈ family5, ∀ p ∈ X, f p = 0 ↔ ∃ γ ∈ Γ, h (σ (a γ p)) = 0)
@@ -60,7 +60,7 @@ theorem transfer_compatible_of_group_action (n1 : F.hNPos4) (hLower8 : F.Product
     (s1 : ∀ S' ⊆ up X' θ σ X, isSpecial S' ↔ ∃ D ∈ 𝒟, S' = up X' θ σ D) :
     transferCompatible X X' θ σ isSpecial family5 hSpecial R 𝒟 := by
   classical
-  have nm : ∀ γ ∈ Γ, ∀ p ∈ X, ∀ q ∈ X, Orthogonal2 (θ (σ p)) (θ (σ q)) → Orthogonal2 (θ (σ (a γ p))) (θ (σ (a γ q))) :=
+  have nm : ∀ γ ∈ Γ, ∀ p ∈ X, ∀ q ∈ X, NonzeroScalarProportional (θ (σ p)) (θ (σ q)) → NonzeroScalarProportional (θ (σ (a γ p))) (θ (σ (a γ q))) :=
     fun γ hγ p hp q hq e => by
       have u := m _ ((ac p hp).2 γ hγ).1
       exact ((mem_closed_of_proportional (mv γ hγ _ (inter_linear_conditions ne u)) hp hq e).2 ⟨hp, u, proportional_refl _⟩).2.2

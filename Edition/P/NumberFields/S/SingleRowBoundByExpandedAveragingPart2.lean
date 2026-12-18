@@ -8,7 +8,7 @@ import P.NumberFields.E.ExpandedFrameAveragingReductionPart2
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.NumberFields
+open AuxiliaryTheory.GrowthScaleModels ArithmeticCore.NumberFields
 
 def SingleRowBoundOfAveraging : Prop := FiltrationApproximationLaws → teichmullerExpansionModPow →
     ExpandedFrameAveraging → AuxiliaryWittRowDistanceBound →

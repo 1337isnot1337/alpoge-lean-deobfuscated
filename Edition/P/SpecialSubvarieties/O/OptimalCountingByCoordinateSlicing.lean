@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.A
 open Siegel2 MvPolynomial GrowthBounds GrowthBounds.U.IterationCountBound
-open MixedShimura2.Special2 (ht mem_roots_map_of_eval_eq_zero)
+open MixedShimura2.Special2 (ht coordinateRatio)
 
 theorem ncard_biUnion_le_card_mul {α β : Type} {s : Set α} (hs : s.Finite) (f : α → Set β) {b : ℕ} (h : ∀ a ∈ s, (f a).ncard ≤ b) :
     (⋃ a ∈ s, f a).ncard ≤ s.ncard * b := by
@@ -166,7 +166,7 @@ theorem all (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePower
       have hgp := (hg hp).1
       obtain ⟨l1, hL1⟩ := (fx.binaryTag _ _ _ _ _ weightedMonomial).2 hTop _ hAlgClosed p hgp
       obtain ⟨hLiftFst, hLiftSnd⟩ := hLift _ hAlgClosed p hgp
-      have e : W = F.compare_of_coordinate_dependence Y θ F.AlgNumbers p := by_contra fun z => by
+      have e : W = F.pointClosureOver Y θ F.AlgNumbers p := by_contra fun z => by
         have k1_2 := hW.2.2 _ l1 (hg.ssubset_of_ne z) fun τ h => t2.ge ⟨h.1, fun f m => h.2 f (t1 m) ((t2.le (hW.2.1 hp)).2 f m)⟩
         have k2 := (hDimSpec _ hW.1).2 _ l1 (hg.ssubset_of_ne z)
         rw [hLiftSnd W hp hg, hLiftSnd _ (hg hp) subset_rfl] at k1_2; omega
@@ -174,7 +174,7 @@ theorem all (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePower
       obtain ⟨N, a1, a2⟩ := pt μ ((Nat.le_add_right _ _).trans hμ) 𝒢 (fun F m => ⟨permutation_expansion_mono (h𝒢 F m).1 (le_E 1 R), (h𝒢 F m).2⟩)
         a d H ha p (hW.2.1 hp) (fun i => by
           by_cases z : θ p i.2 = 0
-          · simp only [mem_roots_map_of_eval_eq_zero, z, div_zero]; exact isAlgebraic_zero
+          · simp only [coordinateRatio, z, div_zero]; exact isAlgebraic_zero
           by_contra u
           have := ((hL1 i.2 z).2 1).2 ⟨fun _ => i.1, algebraicIndependent_unique_type_iff.2
             (Transcendental.algebraicClosure u)⟩
@@ -300,7 +300,7 @@ theorem all (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePower
     omega
   intro μ hμ 𝒢 h𝒢 a d H ha
   have MatrixSubspaceSizeProperties := RelationInput.scaled_adjoint_product_nonneg ha
-  have minorDet3 := main (R + 1) μ (cross_layer_cons_zero hR (Le.add (.pairSub hμ) (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound))) 𝒢 h𝒢 a d H ha
+  have minorDet3 := main (R + 1) μ (le_E_one_of_Le hR (Le.add (.pairSub hμ) (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound))) 𝒢 h𝒢 a d H ha
     (Nat.lt_succ_of_le ((Submodule.finrank_le _).trans (by simpa using hn)))
   have hLeTwenty : Le 20 c (γ ^ 3 ^ (R + 1)) := by
     rw [hγ]
@@ -324,7 +324,7 @@ theorem all (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePower
   push_cast
   refine (pow_le_pow_left₀ (by positivity) h3 _).trans ?_
   rw [← pow_mul]
-  exact pow_le_pow_right₀ (by linarith) (up (cross_layer_cons_zero c0 (Le.mul (Le.add hLeTwenty.mono hLeNine.mono)
+  exact pow_le_pow_right₀ (by linarith) (up (le_E_one_of_Le c0 (Le.mul (Le.add hLeTwenty.mono hLeNine.mono)
     (Le.add (.pairSub le_rfl) (Le.mul (.pairSub le_rfl) (Le.mul hLeFive.mono hLeFive.mono))))))
 
 end ZilberPink3.A

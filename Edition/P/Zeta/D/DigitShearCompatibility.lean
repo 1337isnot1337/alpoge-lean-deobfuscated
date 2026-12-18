@@ -22,7 +22,7 @@ public import P.PrimeCoordinates.F.FlatSubconeBoxSumAlgebraPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
 namespace SchemeShearInvariance
 
@@ -68,7 +68,7 @@ theorem joined_rays_compatible_of_shifted_le (hγ : isWindowWeight p γ) (i : �
 
 theorem box_sum_eq_pair_box_add_remainder (hγ : isWindowWeight p γ) {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod (p ^ n)}
     (hE : Uniform2 fun ω α => E α ω) {α β : σ} (e : α ≠ β) (a : σ × Fin n → ℝ≥0) :
-    S.trivial_of_quartic_vanish γ n E a = (S.joinedRays γ n (fun j => a (α, j)) (E α) ⊞₂ S.joinedRays γ n (fun j => a (β, j)) (E β)) ⊞₂
+    S.primePowerCombination γ n E a = (S.joinedRays γ n (fun j => a (α, j)) (E α) ⊞₂ S.joinedRays γ n (fun j => a (β, j)) (E β)) ⊞₂
       coneSum ((Finset.univ.erase α).erase β) fun δ => S.joinedRays γ n (fun j => a (δ, j)) (E δ) :=
   let ⟨_, flat, mem, _⟩ := S.exists_common_flat_orthogonal_cone hE
   flat.finsetBoxSum_split_pair (u := fun δ => S.joinedRays γ n (fun j => a (δ, j)) (E δ)) e fun δ =>

@@ -21,7 +21,7 @@ universe u
 theorem MeasuredLattice.exists_equivalent_closed_lattice (N : MeasuredLattice.{0} ℤ) (h : N.ShiftChainCondition) :
     ∃ T : Closed2, Nonempty (N.EquivariantBasisChanges T.toMeasuredLattice) := by
   obtain ⟨r⟩ := SubmoduleTheory.exists_measurable_rep (M := N.toMeasuredSystem) (SubmoduleTheory.baseSequence_antitone (N := N))
-  exact ⟨SubmoduleTheory.closure_subset2 r h, ⟨SubmoduleTheory.first_joint_of_inputs r h⟩⟩
+  exact ⟨SubmoduleTheory.closure_subset2 r h, ⟨SubmoduleTheory.copyEquivariantBasisChanges r h⟩⟩
 
 namespace Closed2
 variable {C : Closed2} {ι : Type} [Fintype ι] {S S' : C.Sub ι}
@@ -37,8 +37,8 @@ end Closed2
 
 private theorem span_sup_const_sup_pow_eq {R : Type} [CommRing R] {M : SubmoduleModel.{0} R} {ρ κ : Type} [Fintype ρ] [Fintype κ]
     (v : Matrix ρ κ R) (U : κ → M.Sub Unit) (W : M.Sub Unit) :
-    (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U i ⊔ W) ⊔ W.pow ρ = SubmoduleModel.Sub.span_bounded_elements_eq_top v U ⊔ W.pow ρ := by
-  have : (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun _ => W) ≤ W.pow ρ := Finset.sup_le fun i _ => SubmoduleTheory.mapVector_le_pow _ _
+    (SubmoduleModel.Sub.columnImageSpan v fun i => U i ⊔ W) ⊔ W.pow ρ = SubmoduleModel.Sub.columnImageSpan v U ⊔ W.pow ρ := by
+  have : (SubmoduleModel.Sub.columnImageSpan v fun _ => W) ≤ W.pow ρ := Finset.sup_le fun i _ => SubmoduleTheory.mapVector_le_pow _ _
   rw [SubmoduleTheory.columnSpan_sup, sup_assoc, sup_eq_right.2 this]
 
 namespace ShiftData
@@ -100,15 +100,15 @@ private theorem representative_eq_of_antisymm_rel {l l' : T} (h : AntisymmRel (�
 
 private theorem span_join_shifted_unit_eq_from_cols {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T) (φ : κ → ℝ)
     (l' : κ ⊕ κ → T) (h₁ : ∀ i, R.U (l' (.inl i)) = R.U (l i)) (h₂ : ∀ i, R.U (l' (.inr i)) = R.C.scale2 (φ i) R.C.o) :
-    (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.C.joinShiftedUnit (φ i) (R.U (l i))) = SubmoduleModel.Sub.span_bounded_elements_eq_top (Matrix.fromCols v v) fun i => R.U (l' i) := by
+    (SubmoduleModel.Sub.columnImageSpan v fun i => R.C.joinShiftedUnit (φ i) (R.U (l i))) = SubmoduleModel.Sub.columnImageSpan (Matrix.fromCols v v) fun i => R.U (l' i) := by
   rw [SubmoduleTheory.columnSpan_fromCols]
   simp only [Closed2.joinShiftedUnit, Closed2.pow_unit, h₁, h₂]
   exact SubmoduleTheory.columnSpan_sup v _ _
 
 private theorem volume_eq_of_r_eq {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) {l l' : κ → T}
-    (hl : (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.U (l i)) ∈ R.C.L ρ) (hl' : (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.U (l' i)) ∈ R.C.L ρ)
+    (hl : (SubmoduleModel.Sub.columnImageSpan v fun i => R.U (l i)) ∈ R.C.L ρ) (hl' : (SubmoduleModel.Sub.columnImageSpan v fun i => R.U (l' i)) ∈ R.C.L ρ)
     (h : ∀ φ, τ.r φ v l = τ.r φ v l') :
-    R.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.U (l i)) = R.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.U (l' i)) :=
+    R.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan v fun i => R.U (l i)) = R.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan v fun i => R.U (l' i)) :=
   tendsto_nhds_unique (Closed2.tendsto_volume_joinShiftedUnit hl)
     ((Closed2.tendsto_volume_joinShiftedUnit hl').congr fun φ => by rw [R.value, R.value, h])
 
@@ -133,9 +133,9 @@ theorem Real.exists_lifted_group_action {τ : ShiftData T} (R : τ.Real) {Γ : T
       have e₁ := R.span_join_shifted_unit_eq_from_cols v (fun i => ψ g (α i).1) (fun i => (α i).2) (fun j => ψ g (l' j))
         (fun _ => rfl) fun i => hActionShiftTensorPow g _
       have e₂ := R.span_join_shifted_unit_eq_from_cols v (fun i => (α i).1) (fun i => (α i).2) l' (fun _ => rfl) fun i => hShiftTensorPow _
-      have hw : ∀ (l : κ → T) (φ : κ → ℝ), (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.C.joinShiftedUnit (φ i) (R.U (l i))) ∈ R.C.L ρ :=
+      have hw : ∀ (l : κ → T) (φ : κ → ℝ), (SubmoduleModel.Sub.columnImageSpan v fun i => R.C.joinShiftedUnit (φ i) (R.U (l i))) ∈ R.C.L ρ :=
         fun l φ => R.C.toMeasuredLattice.combine_mem hAlpha fun i => R.C.supShiftedOriginMem _ _ (R.mem _)
-      show R.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.C.joinShiftedUnit (α i).2 (R.U (ψ g (α i).1))) = _
+      show R.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan v fun i => R.C.joinShiftedUnit (α i).2 (R.U (ψ g (α i).1))) = _
       rw [e₁, e₂]
       exact R.volume_eq_of_r_eq _ (e₁ ▸ hw _ _) (e₂ ▸ hw _ _) fun φ => val g φ _ l')
     ⟨(τ.o, 0), by simp only [R.origin2, Closed2.join_shifted_unit_origin le_rfl], fun g => by

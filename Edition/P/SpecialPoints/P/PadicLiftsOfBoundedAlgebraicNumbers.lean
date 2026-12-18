@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimuraBounds2.QuantitativeReduction.CoordPolynomial
 open PureShimuraBounds2 PureShimuraBounds2.AlgebraicHeight PureShimura2 PureShimura2.LatticeModel PureShimura2.LatticeModel.B Polynomial IsLocalRing
 
-theorem padic_point_of_large_prime (R : ℕ) (a : ℂ) (b : ContainsSpecialLinear2 R) (h : flagWeightsSatisfy R a) : ∃ c ≤ A 9 R, ∀ (p : ℕ) [Fact p.Prime] (e : Loc p)
+theorem padic_point_of_large_prime (R : ℕ) (a : ℂ) (b : ScaleAtLeast65536 R) (h : flagWeightsSatisfy R a) : ∃ c ≤ A 9 R, ∀ (p : ℕ) [Fact p.Prime] (e : Loc p)
     (ι : ℚ_[p] →+* ℂ), c < p → (∀ x, e.v.ν (ι x) = ‖x‖) → e.v.σ a = a → ∃ x, ι x = a ∧ a ∈ e.w.V := by
   have t : 2 ≤ R := le_trans (by norm_num) b
   have r' : ∀ j, 2 ≤ scale2^[j] R := fun j => t.trans (ground_le_iterated_scale j R)

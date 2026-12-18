@@ -10,7 +10,7 @@ import P.PureShimura.T.TorusConjugationProjectorBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 
@@ -340,7 +340,7 @@ theorem pow_ratio_le_norm_three (D C : ℕ) (hC : D + 1 ≤ C) : ((l : ℝ) ^ β
       _ ≤ (l : ℝ) ^ (C * β) := pow_le_pow_right₀ one_le_prime_real (by nlinarith)
 
 theorem mem_P_properties {C : ℕ} {k : padicGL n l} (hk : k ∈ d.P C) : k ∈ congruenceSubgroup3 L (padicVal l) ((l : ℝ) ^ (C * β))⁻¹ ∧
-    k ∈ genericFiberMap {d.e, w.1} ∧ k ∈ smul_up_eq_self (d.x - d.e *ᵥ d.x) ∧ k ∈ filtrationApproxSubgroup L (padicVal l) d.h ((l : ℝ) ^ (a + C * β))⁻¹ ∧
+    k ∈ genericFiberMap {d.e, w.1} ∧ k ∈ vecStabilizer (d.x - d.e *ᵥ d.x) ∧ k ∈ filtrationApproxSubgroup L (padicVal l) d.h ((l : ℝ) ^ (a + C * β))⁻¹ ∧
     k ∈ filtrationApproxSubgroup L (padicVal l) d.h' ((l : ℝ) ^ (a + C * β))⁻¹ := by
   simp only [SameWeightHeightLe.P, Subgroup.mem_inf] at hk
   exact ⟨hk.1.1.1.1, hk.1.1.1.2, hk.1.1.2, hk.1.2, hk.2⟩
@@ -681,7 +681,7 @@ theorem exists_m1_of_small_centralizer {g : padicGL n l} (hMem114 : g ∈ G L �
   have hInvFixes2 : g⁻¹.1 *ᵥ d.h = d.h := by
     conv_lhs => rw [← hgh]
     rw [mulVec_mulVec, Units.inv_mul, one_mulVec]
-  have hfx : m₁ ∈ smul_up_eq_self d.h := (Submonoid.mem_units_iff _ _).2
+  have hfx : m₁ ∈ vecStabilizer d.h := (Submonoid.mem_units_iff _ _).2
     ⟨by show (g.1 * d.e₁ + (1 - d.e₁)) *ᵥ d.h = d.h
         rw [add_mulVec, ← mulVec_mulVec, hProjFixes, hgh, sub_mulVec, one_mulVec, hProjFixes, sub_self, add_zero],
      by show (g⁻¹.1 * d.e₁ + (1 - d.e₁)) *ᵥ d.h = d.h
@@ -913,4 +913,4 @@ theorem bounded_quotient_family_of_inputs2 (hBase53 : factorization3) (hU : Unip
   refine ⟨m₁, hm₁, u'⁻¹, hUPrimeInv, ?_⟩
   rw [hX]; exact mul_mem hA hB
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

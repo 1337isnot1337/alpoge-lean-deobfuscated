@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.AdicBranch.M
 open Matrix PureShimura2.LinearGroup PureShimura2.Z.logT Filter Topology
 open MvPolynomial (eval X zeroLocus vanishingIdeal eval_X eval_C aeval)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2 AlgNumbers GaloisRelated)
 
 section
@@ -115,7 +115,7 @@ lemma target_matches (m : C.GaloisCompatibleData σ y y' u) (c₀ : Fin (C.r M))
       simp only [e₂, Pi.smul_apply, smul_eq_mul, map_mul, RingEquiv.trans_apply, RingEquiv.apply_symm_apply, embed2, map_div₀]
       field_simp)⟩
   simp only [map_sub, map_sum, map_mul, eval_C, eval_X, Sum.elim_inl, Sum.elim_inr, sub_eq_zero]
-  refine Iff.trans (b := Orthogonal2 (C.θ M x₃) (C.θ M x)) ⟨fun k => ?_, fun ⟨q, _, k⟩ => ?_⟩ (((C.base M M0 hCubeMul).1.sep _ h₃ _ hx).trans
+  refine Iff.trans (b := NonzeroScalarProportional (C.θ M x₃) (C.θ M x)) ⟨fun k => ?_, fun ⟨q, _, k⟩ => ?_⟩ (((C.base M M0 hCubeMul).1.sep _ h₃ _ hx).trans
     ⟨fun ⟨β, g, k⟩ => ⟨_, by simpa only [← k] using ((inverse_matching_holds D (correspondenceOfDatum C) _ _ _ _ m₃).2.2.1 β (roundedWeight_le_scaled hCubeMul g)).1,
       one_mul (u M) ▸ sameValueAt_mul2 (congr_one_of_mem_congruence g) c₃⟩, fun k => ?_⟩)
   · have q : embed2 (C.θ M) c₀ x = ((A *ᵥ embed2 (C.θ M) c₀ x) c₀ / r) • C.θ M x₃ :=

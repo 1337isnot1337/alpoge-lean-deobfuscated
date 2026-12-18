@@ -12,7 +12,7 @@ import P.Siegel.C.CommutantAndKernelBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.WeightedTensor.ExplicitTowerTransfer
-open Siegel2 Siegel2.hErrorNonneg2 Polynomial IntermediateField
+open Siegel2 Siegel2.ThetaAndLieBounds Polynomial IntermediateField
 theorem tower_bound_le_growth (k R : ℕ) : GrowthBounds.E k R ≤ A k R := by
   have t : ∀ x j, GrowthBounds.slotDegree j x ≤ ack 4 (x + j) := fun x j => by
     induction j with
@@ -35,7 +35,7 @@ theorem card_perm_layered_index_le_factorial (g M : ℕ) : Fintype.card (Equiv.P
 theorem card_double_index_le {g R : ℕ} (h : g + g ≤ R) : Fintype.card (SymplecticIndex g) ≤ R := by simpa using h
 variable [Sc]
 theorem of_explicit_tower_bound {S : KernelTestBounds} {β : Type} {F : β → KernelTestBounds} {P : β → Prop} (j : ℕ) (o : ∃ c, P c)
-    (h : ∀ R, ContainsSpecialLinear2 R → S.p R → ∃ c, (F c).p (GrowthBounds.E j R) ∧ P c) : ExponentVector S (Nat.add j 2) F P :=
+    (h : ∀ R, ScaleAtLeast65536 R → S.p R → ∃ c, (F c).p (GrowthBounds.E j R) ∧ P c) : ExponentVector S (Nat.add j 2) F P :=
   .ofA o fun R b s => (h R b s).imp fun c x => ⟨(F c).mono x.1 (tower_bound_le_growth j R), x.2⟩
 theorem exists_lower_bound_of_four_places (g : ℕ) (c : ℝ) (hc : 0 < c) : ExponentVector ((Condition g).conj2 (Lower c)) 4 Lower (rowSchedule fun h : placesFour => h g c hc) :=
   of_explicit_tower_bound 2 (reduced_metric_and_complex_structure_bounds g c hc) fun R b s => (explicit_reduced_metric_bounds g c hc R b s.1 ((le_abs_self _).trans s.2)).imp fun _ h =>
@@ -50,12 +50,12 @@ theorem dvd_of_hat_eq_zero (κ : Type) [Fintype κ] [DecidableEq κ] : ExponentV
 theorem hGLe4 (o : FactorNormBound) (g : ℕ) (c : ℝ) (hc : 0 < c) : ExponentVector ((Condition g).conj2 (Lower c)) 15 Condition (rowSchedule fun h : FactorNormBound => h g c hc) :=
   of_explicit_tower_bound 13 (o g c hc) fun R b s => lie_size_exponent_bound projection_structure_bounds explicit_projection_entry_bound g c hc R b s.1 ((le_abs_self _).trans s.2)
 theorem zilber_pink_of_orthogonal_to_both (h2 : GramDeterminantBounds) (d : ThetaStandardAndRational) (f : ThetaMatrixArithmetic.pairedRowProduct) (g M c 𝒯) (b : Base g M c 𝒯) (hM : 0 < M) :
-    ExponentVector ((Condition M).conj2 (Condition (M ^ (2 * g)))) 3 Condition (rowSchedule fun h : hErrorNonneg2.ValuationMatrixBounds => h g M c 𝒯 b hM) :=
+    ExponentVector ((Condition M).conj2 (Condition (M ^ (2 * g)))) 3 Condition (rowSchedule fun h : ThetaAndLieBounds.ValuationMatrixBounds => h g M c 𝒯 b hM) :=
   of_explicit_tower_bound 1 (T.zilber_pink_of_orthogonal_to_both h2 d f g M c 𝒯 b hM) fun R B s => T.field_degree_orbit_bound_proof h2 d f g M c 𝒯 b hM R B s.1 s.2
 theorem leading_block_matrix_bound (g : ℕ) (c : ℝ) (hc : 0 < c) : ExponentVector ((Condition g).conj2 (Lower c)) 6 Lower (rowSchedule fun h : FirstAuxIndex => h g c hc) :=
   of_explicit_tower_bound 4 (translation_rules_hold g c hc) fun R b s => let ⟨x, η, l, h⟩ := explicit_bounds_bundle.2.2.2.2.1 g c hc R b s.1 ((le_abs_self _).trans s.2)
     ⟨x, (abs_of_pos (inv_pos.2 h.1)).trans_le l, η, h⟩
-theorem grading_rep (hDistLe6 : WeightedTensor.ThetaBaseExistence) (gatherAt : WeightedTensor.AdaptedPolynomialBasis) (g : ℕ) : WeightedTensor.FrobeniusData (affineLineGrading 2) (Condition g) fun M => ∃ 𝒯, Siegel2.GradingRep g M 𝒯 := by
+theorem grading_rep (hDistLe6 : WeightedTensor.ThetaBaseExistence) (gatherAt : WeightedTensor.AdaptedPolynomialBasis) (g : ℕ) : WeightedTensor.BoundedEventuallyOnPositiveMultiples (affineLineGrading 2) (Condition g) fun M => ∃ 𝒯, Siegel2.GradingRep g M 𝒯 := by
   obtain ⟨c, hc, mv⟩ := gatherAt g
   obtain ⟨c', η, h1, h2, h3, h4⟩ := leading_block_matrix_bound g c hc
   obtain ⟨M₀, m0, l⟩ := hDistLe6 g c' h1

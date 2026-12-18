@@ -91,7 +91,7 @@ theorem M_zero_eq_q_pow_mul_quotient_modulus : (L.M 0 : ℤ) = (L.q₀ : ℤ) ^ 
 
 theorem toFullSpace2 {j : ℕ} {g : RenamingGroup} (hg : (∀ k < L.n, rename2 g (L.X k) = shift2 (L.X k) (L.V j k)) ∧ rename2 g L.Z = L.baseCondition3 j)
     (ω : SampleDomain) (hω : ∀ k ∈ Finset.range L.n, lift2 (shift2 (L.X k) (L.V j k)) ω = lift2 (L.X k) ω + L.V j k ω) :
-    rename2 g (fun ω => L.hundred_le_lam 0 ω / (L.q₀ : ℤ) ^ L.n) ω = lift2 (L.packedResidue j) ω := by
+    rename2 g (fun ω => L.largeRecursionAtLevel 0 ω / (L.q₀ : ℤ) ^ L.n) ω = lift2 (L.packedResidue j) ω := by
   have hQZeroIntPos : (0 : ℤ) < (L.q₀ : ℤ) := by exact_mod_cast L.q₀.2.pos
   have hX : ∀ k ∈ Finset.range L.n, (L.s : ℤ) ^ k * lift2 (L.X k) (g.1.symm ω) =
       (L.s : ℤ) ^ k * lift2 (L.X k) ω + (L.q₀ : ℤ) ^ L.n * ((L.boundedStep_sum : ℤ) ^ k * lift2 (L.modulus5 j) ω) := by
@@ -110,7 +110,7 @@ theorem toFullSpace2 {j : ℕ} {g : RenamingGroup} (hg : (∀ k < L.n, rename2 g
     simp only [lift2]
     rw [← h1]
     rfl
-  show L.hundred_le_lam 0 (g.1.symm ω) / (L.q₀ : ℤ) ^ L.n = _
+  show L.largeRecursionAtLevel 0 (g.1.symm ω) / (L.q₀ : ℤ) ^ L.n = _
   have hsum : ∑ k ∈ Finset.range L.n, (L.s : ℤ) ^ k * lift2 (L.X k) (g.1.symm ω) +
       (L.s : ℤ) ^ L.n * lift2 L.Z (g.1.symm ω) =
       ∑ k ∈ Finset.range L.n, (L.s : ℤ) ^ k * lift2 (L.X k) ω +
@@ -123,7 +123,7 @@ theorem toFullSpace2 {j : ℕ} {g : RenamingGroup} (hg : (∀ k < L.n, rename2 g
     ring
   set W := ∑ k ∈ Finset.range L.n, (L.s : ℤ) ^ k * lift2 (L.X k) ω with hCast2
   have hConjugationPos : (0 : ℤ) < (L.packedModulus : ℤ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne L.packedModulus)
-  have lhs : L.hundred_le_lam 0 (g.1.symm ω) / (L.q₀ : ℤ) ^ L.n =
+  have lhs : L.largeRecursionAtLevel 0 (g.1.symm ω) / (L.q₀ : ℤ) ^ L.n =
       (W / (L.q₀ : ℤ) ^ L.n + (L.ρ * lift2 (L.modulus5 j) ω + (L.boundedStep_sum : ℤ) ^ L.n * lift2 (L.baseCondition3 j) ω)) % (L.packedModulus : ℤ) := by
     rw [L.level_zero_eq_digit_sum_mod, hsum, L.M_zero_eq_q_pow_mul_quotient_modulus, emod_mul_ediv_eq_ediv_emod _ (pow_pos hQZeroIntPos _) hConjugationPos,
       Int.add_mul_ediv_left _ _ (pow_pos hQZeroIntPos _).ne']
@@ -167,9 +167,9 @@ theorem digit_shift_wrap_measure_le {j k : ℕ} (hj : j < L.N) (hk : k < L.n) :
 
 theorem renamed_quotient_mismatch_measure_le {j : ℕ} (hj : j < L.N) {g : RenamingGroup}
     (hg : (∀ k < L.n, rename2 g (L.X k) = shift2 (L.X k) (L.V j k)) ∧ rename2 g L.Z = L.baseCondition3 j) :
-    prob (fun ω => rename2 g (fun ω => L.hundred_le_lam 0 ω / (L.q₀ : ℤ) ^ L.n) ω ≠ lift2 (L.packedResidue j) ω) ≤
+    prob (fun ω => rename2 g (fun ω => L.largeRecursionAtLevel 0 ω / (L.q₀ : ℤ) ^ L.n) ω ≠ lift2 (L.packedResidue j) ω) ≤
       ((L.n : ℝ) + 2) / L.u := by
-  have h1 : prob (fun ω => rename2 g (fun ω => L.hundred_le_lam 0 ω / (L.q₀ : ℤ) ^ L.n) ω ≠ lift2 (L.packedResidue j) ω) ≤
+  have h1 : prob (fun ω => rename2 g (fun ω => L.largeRecursionAtLevel 0 ω / (L.q₀ : ℤ) ^ L.n) ω ≠ lift2 (L.packedResidue j) ω) ≤
       prob (fun ω => ∃ k ∈ Finset.range L.n, lift2 (shift2 (L.X k) (L.V j k)) ω ≠ lift2 (L.X k) ω + L.V j k ω) := by
     refine event_measure_mono fun ω hOmega => ?_
     by_contra hno
@@ -186,7 +186,7 @@ theorem exists_disjoint_support_swaps : ∃ (g : ℕ → RenamingGroup) (Y : ℕ
     (∀ j < L.N, (∀ k < L.n, rename2 (g j) (L.X k) =
         shift2 (L.X k) (fun ω => (L.q₀ : ℤ) ^ (L.n - k) * lift2 (L.modulus5 j) ω)) ∧ rename2 (g j) L.Z = L.baseCondition3 j) ∧
       Uniform2 (fun ω (j : Fin L.N) => Y j ω) ∧
-      ∀ j < L.N, prob (fun ω => rename2 (g j) (fun ω => L.hundred_le_lam 0 ω / (L.q₀ : ℤ) ^ L.n) ω ≠ lift2 (Y j) ω) ≤
+      ∀ j < L.N, prob (fun ω => rename2 (g j) (fun ω => L.largeRecursionAtLevel 0 ω / (L.q₀ : ℤ) ^ L.n) ω ≠ lift2 (Y j) ω) ≤
         ((L.n : ℝ) + 2) / L.u := by
   have hg : ∀ j : ℕ, ∃ g : RenamingGroup, j < L.N →
       (∀ k < L.n, rename2 g (L.X k) = shift2 (L.X k) (L.V j k)) ∧ rename2 g L.Z = L.baseCondition3 j := by

@@ -71,8 +71,8 @@ theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ
     have : (d : ℝ) * formHeight2 α ≤ d * formHeightWithDiscriminant α := mul_le_mul_of_nonneg_left (by linarith) hdNonneg
     linarith
   have hLogENonneg : 0 ≤ Real.log E := Real.log_nonneg hOneLeE
-  set e2 : ℝ := 1 / (((2 * t + 1 : ℕ) : ℝ) + 1) with heDef3
-  have he2Eq : e2 = (1 / ((t : ℝ) + 1)) / 2 := by rw [heDef3]; push_cast; field_simp; ring
+  set e2 : ℝ := 1 / (((2 * t + 1 : ℕ) : ℝ) + 1) with heDef
+  have he2Eq : e2 = (1 / ((t : ℝ) + 1)) / 2 := by rw [heDef]; push_cast; field_simp; ring
   have he2Nonneg : 0 ≤ e2 := by positivity
   have hProdLeEPow : |(q : ℝ)| ^ (1 + 1 / ((t : ℝ) + 1)) * ∏ i, distanceToNearestInteger ((q : ℝ) * σ (α i)) ≤ E ^ (-e2) := by
     refine hP.le.trans ?_
@@ -104,10 +104,10 @@ theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ
   have hLogQLe : Real.log |(q : ℝ)| ≤ bConst * formHeightWithDiscriminant α := by
     have hLogLe31 : Real.log |(q : ℝ)| ≤ Real.log (intSupNorm x) := Real.log_le_log hqAbsPos hqLeNorm
     have hScaleHeightLe : aConst * formsComplexity (approximationForms α) ≤ aConst * formHeightWithDiscriminant α := mul_le_mul_of_nonneg_left hFSpec13 hANonneg
-    by_cases hLogLarge3 : aConst * formsComplexity (approximationForms α) < Real.log (intSupNorm x)
+    by_cases hLogLarge : aConst * formsComplexity (approximationForms α) < Real.log (intSupNorm x)
     · obtain ⟨y, hy0, hyx, hyBound⟩ :=
         hQ (n + 1) (n + 1) d (2 * t + 1) (by omega) F hd (Complex.ofRealHom.comp σ) (approximationForms α) id
-          hFBound x hxNe hFormProd hLogLarge3
+          hFBound x hxNe hFormProd hLogLarge
       have hrel := hR F n α σ hind q hq y hy0 hyx
       rw [hd] at hrel
       have hy1 : 1 ≤ intSupNorm y := hB.2 _ y hy0
@@ -122,7 +122,7 @@ theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ
           (n + 2 + aConst) * formHeightWithDiscriminant α := by linarith
       have := mul_le_mul_of_nonneg_left hinner hdNonneg
       rw [hBc]; linarith
-    · push_neg at hLogLarge3
+    · push_neg at hLogLarge
       have hDTermNonneg : 0 ≤ (d : ℝ) * (n + 2 + aConst) := by positivity
       have hScaleLeB : aConst ≤ bConst := by rw [hBc]; linarith
       have : aConst * formHeightWithDiscriminant α ≤ bConst * formHeightWithDiscriminant α := mul_le_mul_of_nonneg_right hScaleLeB (by linarith)

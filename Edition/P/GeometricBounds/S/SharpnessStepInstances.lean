@@ -20,7 +20,7 @@ import P.GeometricBounds.A.ApproximationViaReversedPolynomials
 
 namespace ArithmeticCore.MilnorWood2.AbcCriteria
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem sharpness_steps : SharpnessSteps where
   initialData7 := radical_field_discriminant_bound
   inputLeft := odd_polynomial_discriminant_growth
   inputMiddle := twisted_family_large_root

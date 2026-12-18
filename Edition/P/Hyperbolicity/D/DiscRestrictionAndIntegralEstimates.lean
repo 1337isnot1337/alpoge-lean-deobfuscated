@@ -42,8 +42,8 @@ private lemma disc_functional_eq_of_eqOn (C : MetricCone3 N n) (δ : ℝ) (φ : 
     rw [deriv_eq_of_eqOn_unit_ball h hz, h hz]
 
 private lemma perturbed_functional_eq_of_eqOn (C : MetricCone3 N n) (δ : ℝ) (φ : ComplexVec N → ℝ) (ε : ℝ) {f g : ℂ → ComplexVec N}
-    (h : EqOn f g (ball 0 1)) : C.auxiliary_structure_of_components δ φ ε f = C.auxiliary_structure_of_components δ φ ε g := by
-  unfold MetricCone3.auxiliary_structure_of_components
+    (h : EqOn f g (ball 0 1)) : C.diskFunctional δ φ ε f = C.diskFunctional δ φ ε g := by
+  unfold MetricCone3.diskFunctional
   rw [h (mem_ball_self one_pos), deriv_eq_of_eqOn_unit_ball h (mem_ball_self one_pos),
     disc_functional_eq_of_eqOn C δ φ h, disc_energy_eq_of_eqOn h]
 
@@ -99,7 +99,7 @@ theorem disc_restriction_step : PotentialLowerBoundOfRegular := by
   have hYAdmissible : C.IsAdmissibleDisc x Y := prelim_valid_of_eqOn C hXY hXSpec.1
   have hNormSqEq : diskEnergy Y = diskEnergy X := (disc_energy_eq_of_eqOn hXY).symm
   have hEnergyEq : C.weightedGreenEnergy δ φ Y = C.weightedGreenEnergy δ φ X := (disc_functional_eq_of_eqOn C δ φ hXY).symm
-  have hFunctionalEq : C.auxiliary_structure_of_components δ φ ε Y = C.auxiliary_structure_of_components δ φ ε X := (perturbed_functional_eq_of_eqOn C δ φ ε hXY).symm
+  have hFunctionalEq : C.diskFunctional δ φ ε Y = C.diskFunctional δ φ ε X := (perturbed_functional_eq_of_eqOn C δ φ ε hXY).symm
   obtain ⟨T₁, hT₁⟩ := hAdmissible N n C.toPair Y hYSpec hYAux
   obtain ⟨T₂, hT₂⟩ := hGroundFamily N n C.toPair.toCone Y hYSpec hYAux
   obtain ⟨θ, hθ, hThetaSpec⟩ := hA (max T₁ T₂) ε hε (η / 3) hη₁
@@ -124,10 +124,10 @@ theorem disc_restriction_step : PotentialLowerBoundOfRegular := by
     rw [deriv_comp_mul_left, mul_zero]
   have hNormSq : ‖(r : ℂ)‖ ^ 2 = r ^ 2 := by
     rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  have hgr : C.auxiliary_structure_of_components δ φ ε (fun z => Y (r * z)) = r ^ 2 * projectiveMetricSq (Y 0) (deriv Y 0) -
+  have hgr : C.diskFunctional δ φ ε (fun z => Y (r * z)) = r ^ 2 * projectiveMetricSq (Y 0) (deriv Y 0) -
       C.weightedGreenEnergy δ φ (fun z => Y (r * z)) - ε * diskEnergy (fun z => Y (r * z)) := by
-    simp only [MetricCone3.auxiliary_structure_of_components, hDerivScaled, projective_form_smul_right2, hNormSq, mul_zero]
-  have hAuxDef : C.auxiliary_structure_of_components δ φ ε Y = projectiveMetricSq (Y 0) (deriv Y 0) - C.weightedGreenEnergy δ φ Y - ε * diskEnergy Y := rfl
+    simp only [MetricCone3.diskFunctional, hDerivScaled, projective_form_smul_right2, hNormSq, mul_zero]
+  have hAuxDef : C.diskFunctional δ φ ε Y = projectiveMetricSq (Y 0) (deriv Y 0) - C.weightedGreenEnergy δ φ Y - ε * diskEnergy Y := rfl
   have hf1 := mul_le_mul_of_nonneg_left (le_abs_self (projectiveMetricSq (Y 0) (deriv Y 0))) h1r
   have hf2 := mul_nonneg h1r (abs_nonneg (projectiveMetricSq (Y 0) (deriv Y 0)))
   have hc1 := neg_abs_le (C.weightedGreenEnergy δ φ Y - C.weightedGreenEnergy δ φ (fun z => Y (r * z)))
@@ -136,7 +136,7 @@ theorem disc_restriction_step : PotentialLowerBoundOfRegular := by
   have hm1 := min_le_left θ (η / 3)
   have hMinLeEtaThird := min_le_right θ (η / 3)
   have hProdNonneg := mul_nonneg (mul_nonneg (abs_nonneg b) hENonneg) hNegLogNonneg
-  have hScaledNearMax : ∀ Z, C.IsAdmissibleDisc x Z → C.auxiliary_structure_of_components δ φ ε Z ≤ C.auxiliary_structure_of_components δ φ ε (fun z => Y (r * z)) + θ := by
+  have hScaledNearMax : ∀ Z, C.IsAdmissibleDisc x Z → C.diskFunctional δ φ ε Z ≤ C.diskFunctional δ φ ε (fun z => Y (r * z)) + θ := by
     intro Z hZAdmissible
     have := hXSpec.2 Z hZAdmissible
     linarith

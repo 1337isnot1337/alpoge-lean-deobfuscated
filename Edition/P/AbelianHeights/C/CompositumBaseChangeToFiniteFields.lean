@@ -19,14 +19,14 @@ open Module
 variable {L K F : Type} [Field L] [NumberField L] [Field K] [Algebra L K] [Field F] [Algebra AlgebraicNumbers3 F]
   {a : L →+* AlgebraicNumbers3} {ψ : K →+* F}
 
-abbrev importedProjectiveLevelBound (ψ : K →+* F) {L₃ : Type} [Field L₃] (a₃ : L₃ →+* AlgebraicNumbers3) : Subfield F :=
+abbrev compositumSubfield (ψ : K →+* F) {L₃ : Type} [Field L₃] (a₃ : L₃ →+* AlgebraicNumbers3) : Subfield F :=
   Subfield.closure (Set.range ψ ∪ algebraMap AlgebraicNumbers3 F '' Set.range a₃)
 
-def baseIntoClosure (ψ : K →+* F) {L₃ : Type} [Field L₃] (a₃ : L₃ →+* AlgebraicNumbers3) : L₃ →+* importedProjectiveLevelBound ψ a₃ :=
+def baseIntoClosure (ψ : K →+* F) {L₃ : Type} [Field L₃] (a₃ : L₃ →+* AlgebraicNumbers3) : L₃ →+* compositumSubfield ψ a₃ :=
   ((algebraMap AlgebraicNumbers3 F).comp a₃).codRestrict _ fun x =>
     Subfield.subset_closure (Or.inr ⟨a₃ x, ⟨x, rfl⟩, rfl⟩)
 
-def restrictHom3 (ψ : K →+* F) {L₃ : Type} [Field L₃] (a₃ : L₃ →+* AlgebraicNumbers3) : K →+* importedProjectiveLevelBound ψ a₃ :=
+def restrictHom3 (ψ : K →+* F) {L₃ : Type} [Field L₃] (a₃ : L₃ →+* AlgebraicNumbers3) : K →+* compositumSubfield ψ a₃ :=
   ψ.codRestrict _ fun x => Subfield.subset_closure (Or.inl ⟨x, rfl⟩)
 
 theorem baseIntoClosure_apply {L₃ : Type} [Field L₃] (a₃ : L₃ →+* AlgebraicNumbers3) (x : L₃) :
@@ -51,7 +51,7 @@ theorem exists_lift_to_closure (hψ : IsScalarExtensionCompositum a ψ) {L' K' :
     [Algebra L' K'] [Algebra K K'] (b : L →+* L') (a' : L' →+* AlgebraicNumbers3) (hab : a'.comp b = a)
     (h₁ : IsCompositum2 b (algebraMap L K) (algebraMap L' K') (algebraMap K K'))
     (M : IntermediateField ℚ AlgebraicNumbers3) [FiniteDimensional ℚ M] (haM : ∀ l, a' l ∈ M) :
-    ∃ f : K' →+* importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3),
+    ∃ f : K' →+* compositumSubfield ψ (algebraMap M AlgebraicNumbers3),
       f.comp (algebraMap K K') = restrictHom3 ψ (algebraMap M AlgebraicNumbers3) ∧
         IsCompositum2 (a'.codRestrict M haM) (algebraMap L' K')
           (baseIntoClosure ψ (algebraMap M AlgebraicNumbers3)) f := by
@@ -94,19 +94,19 @@ theorem linearIndependent_of_compositum (hψ : IsScalarExtensionCompositum a ψ)
     have htop :
         z ∈ Subfield.closure (Set.range (algebraMap L' K') ∪ Set.range (algebraMap K K')) := by
       rw [h₁.2.2]; exact Subfield.mem_top z
-    refine RingHom.eqOn_field_closure (f := (importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3)).subtype.comp f)
+    refine RingHom.eqOn_field_closure (f := (compositumSubfield ψ (algebraMap M AlgebraicNumbers3)).subtype.comp f)
       (g := ψ') ?_ htop
     rintro _ (⟨l, rfl⟩ | ⟨k, rfl⟩)
-    · change ((f.comp (algebraMap L' K') l : importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3)) : F) = _
+    · change ((f.comp (algebraMap L' K') l : compositumSubfield ψ (algebraMap M AlgebraicNumbers3)) : F) = _
       rw [hf.1]
       exact (RingHom.congr_fun hL l).symm
-    · change ((f.comp (algebraMap K K') k : importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3)) : F) = _
+    · change ((f.comp (algebraMap K K') k : compositumSubfield ψ (algebraMap M AlgebraicNumbers3)) : F) = _
       rw [hfK]
       exact (RingHom.congr_fun hK k).symm
   have hind := hf.2.1
   have e₁ : (algebraMap L' K').toAlgebra = ‹Algebra L' K'› := Algebra.algebra_ext _ _ fun _ => rfl
   rw [e₁] at hind
-  letI : Algebra M (importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3)) := (baseIntoClosure ψ (algebraMap M AlgebraicNumbers3)).toAlgebra
+  letI : Algebra M (compositumSubfield ψ (algebraMap M AlgebraicNumbers3)) := (baseIntoClosure ψ (algebraMap M AlgebraicNumbers3)).toAlgebra
   have hli := hind n y hy
   have hg' : ∑ i, algebraMap AlgebraicNumbers3 F (g i) * ψ' (y i) = 0 := by
     simpa [Algebra.smul_def] using hg
@@ -121,7 +121,7 @@ public theorem base_change_compositum_proof : finiteDescentStatement := by
   intro L' _ _ b a' hab
   letI : Algebra L L' := b.toAlgebra
   haveI : FiniteDimensional L L' := Module.Finite.of_restrictScalars_finite ℚ L L'
-  refine ⟨⟨importedProjectiveLevelBound ψ a', inferInstance, (baseIntoClosure ψ a').toAlgebra, (restrictHom3 ψ a').toAlgebra,
+  refine ⟨⟨compositumSubfield ψ a', inferInstance, (baseIntoClosure ψ a').toAlgebra, (restrictHom3 ψ a').toAlgebra,
     compositum_finite_extension hψ a' hab⟩, ?_⟩
   intro K' _ _ _ h₁
   let M : IntermediateField ℚ AlgebraicNumbers3 := a'.toRatAlgHom.fieldRange
@@ -135,17 +135,17 @@ public theorem base_change_compositum_proof : finiteDescentStatement := by
       exact ⟨l, hl⟩
     · rintro ⟨l, rfl⟩
       exact ⟨⟨a' l, haM l⟩, rfl⟩
-  have hBoundEq : importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3) = importedProjectiveLevelBound ψ a' := by
-    simp only [importedProjectiveLevelBound, hRangeEq]
+  have hSubfieldEq : compositumSubfield ψ (algebraMap M AlgebraicNumbers3) = compositumSubfield ψ a' := by
+    simp only [compositumSubfield, hRangeEq]
   obtain ⟨f, hfK, hf⟩ := exists_lift_to_closure hψ b a' hab h₁ M haM
-  set ψ' : K' →+* F := (importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3)).subtype.comp f with hψ'
+  set ψ' : K' →+* F := (compositumSubfield ψ (algebraMap M AlgebraicNumbers3)).subtype.comp f with hψ'
   have hK' : ψ'.comp (algebraMap K K') = ψ :=
     RingHom.ext fun k => congrArg Subtype.val (RingHom.congr_fun hfK k)
   have hL' : ψ'.comp (algebraMap L' K') = (algebraMap AlgebraicNumbers3 F).comp a' :=
     RingHom.ext fun l => congrArg Subtype.val (RingHom.congr_fun hf.1 l)
-  have hsurj : ∀ x (hx : x ∈ importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3)), ∃ z, f z = ⟨x, hx⟩ := by
+  have hsurj : ∀ x (hx : x ∈ compositumSubfield ψ (algebraMap M AlgebraicNumbers3)), ∃ z, f z = ⟨x, hx⟩ := by
     intro x hx
-    have hmem : (⟨x, hx⟩ : importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3)) ∈ f.fieldRange := by
+    have hmem : (⟨x, hx⟩ : compositumSubfield ψ (algebraMap M AlgebraicNumbers3)) ∈ f.fieldRange := by
       refine Subfield.closure_le.2 (Set.union_subset ?_ ?_) (hf.2.2 ▸ Subfield.mem_top _)
       · rintro _ ⟨⟨m, l, hl⟩, rfl⟩
         refine ⟨algebraMap L' K' l, ?_⟩
@@ -165,7 +165,7 @@ public theorem base_change_compositum_proof : finiteDescentStatement := by
     rintro _ ⟨k, rfl⟩
     exact ⟨algebraMap K K' k, RingHom.congr_fun hK' k⟩
   · rw [show Subfield.closure (Set.range ψ ∪ algebraMap AlgebraicNumbers3 F '' Set.range a') =
-        importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3) from hBoundEq.symm]
+        compositumSubfield ψ (algebraMap M AlgebraicNumbers3) from hSubfieldEq.symm]
     ext x
     constructor
     · rintro ⟨z, rfl⟩

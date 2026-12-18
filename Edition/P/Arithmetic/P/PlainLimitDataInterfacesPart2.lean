@@ -11,7 +11,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.scaleParams
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   b : ℕ
@@ -20,7 +20,7 @@ structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   J : ℝ
   t : ℝ
   hA : d.DegreeEstimates c₀
-  special_linear : ContainsSpecialLinear2 n b C c₀ J t
+  special_linear : LargeParameterBounds n b C c₀ J t
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   hScheme2 : ScaleHypotheses d b C J t (geometricGrid (1 / 2) (etaOfScale t) (t ^ b)) ζ
@@ -75,7 +75,7 @@ def PrimeIntervalZetaLaws : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory 
 
 def FrobeniusDataOfPrescribedSizes : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (𝔖 : Finset ℝ),
   (∀ z ∈ 𝔖, W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J) → 100 * (n : ℝ) * 𝔖.card ≤ W.t ^ 3 →
-  ∃ S : FrobeniusData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ'
+  ∃ S : PrimePowerApproximationData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ'
 
 def FrobeniusDataOfScaleEstimates : Prop := primeIntervalSelection → SingleCoordReductionApproximation → InterlacingAndCoordinateGramBounds → PrimeIntervalZetaLaws → AckermannAndIntervalFirstMomentBounds → FrobeniusDataOfPrescribedSizes
 

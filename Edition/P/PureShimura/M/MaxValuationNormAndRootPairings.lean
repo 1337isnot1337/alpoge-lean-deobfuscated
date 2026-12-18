@@ -8,7 +8,7 @@ import P.PureShimura.F.FiltrationStabilizerRelativeIndex
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.IntegralBoundedRelation
+namespace PureShimura2.PadicLevelBounds.IntegralBoundedRelation
 open Matrix Finset Instances3 ShiftedBaseIndex
 open L (harm ad_mul_vec_antisymm ad_bracket_eq_commutator ad_neg ad_smul killing_symm killing_ad_mulVec_left)
 
@@ -163,4 +163,4 @@ theorem PointCountHypotheses.mem_iff_cartan_sum_pos {U : Finset (Fin R.m)} (u0 :
   refine ⟨fun m => (a k w (u0 k m).2).2 m, fun l => by_contra fun o => l.not_ge ?_⟩
   have := (a _ (h.conjIndex2 k w).1 (by rwa [root_opposite_opposite])).1
   rwa [sum_congr rfl fun β _ => (EntrywiseAnalyticAt k β).2, sum_neg_distrib, neg_nonneg] at this
-end PureShimura2.hEAux7.IntegralBoundedRelation
+end PureShimura2.PadicLevelBounds.IntegralBoundedRelation

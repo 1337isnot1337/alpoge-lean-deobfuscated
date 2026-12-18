@@ -52,12 +52,12 @@ theorem exists_equivariant_realization {M : FiniteRankModel.{0} (PrimeFieldClosu
 
 variable [NeZero p] {W : ResidueClosureModel p} (c : Core W) {n : ℕ}
 
-def pushforwardFrame (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination c.W' n) : EffectiveMixedShimuraModelForm.PrimePowerCombination W n := fun E a => c.shiftIncrement (ζ E a)
+def pushforwardFrame (ζ : GrowthScaleModels.PrimePowerCombination c.W' n) : GrowthScaleModels.PrimePowerCombination W n := fun E a => c.shiftIncrement (ζ E a)
 
 omit [NeZero p] in
 private theorem pushforward_shifted_step (l : ℝ≥0) {Γ : Type} {Z : SampleDomain → Γ} (h : Loc Z) :
-    c.shiftIncrement (EffectiveMixedShimuraModelForm.component2 c.W' l Z) = EffectiveMixedShimuraModelForm.component2 W l Z := by
-  rw [EffectiveMixedShimuraModelForm.component2, c.pushforward_smul]
+    c.shiftIncrement (GrowthScaleModels.component2 c.W' l Z) = GrowthScaleModels.component2 W l Z := by
+  rw [GrowthScaleModels.component2, c.pushforward_smul]
   exact congrArg (l • ·) (c.pushforward_partitionElement h)
 
 omit [NeZero p] in
@@ -65,8 +65,8 @@ private theorem map_filtration_core_comp {Ω : FiniteRankModel.{0} (PrimeFieldCl
     (h : FiniteRankModel.PreservesDim φ) (x : Ω.F) :
     FiniteRankModel.mapFiltration (c.φ.comp φ) (h.comp c.size2 Unit) x = c.shiftIncrement (FiniteRankModel.mapFiltration φ (h Unit) x) := rfl
 
-theorem frame_laws_pushforward {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination c.W' n} {κ κ₁ : ℝ} {l : ℝ≥0} (h : EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws ζ κ κ₁ l) :
-    EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws (pushforwardFrame c ζ) κ κ₁ l where
+theorem frame_laws_pushforward {ζ : GrowthScaleModels.PrimePowerCombination c.W' n} {κ κ₁ : ℝ} {l : ℝ≥0} (h : GrowthScaleModels.PrimePowerCombinationLaws ζ κ κ₁ l) :
+    GrowthScaleModels.PrimePowerCombinationLaws (pushforwardFrame c ζ) κ κ₁ l where
   add E a b hE := by simp only [pushforwardFrame, h.add E a b hE, c.pushforward_add]
   smul E t a hE := by simp only [pushforwardFrame, h.smul E t a hE, c.pushforward_smul]
   gram E a b hE := by simp only [pushforwardFrame, (c.gram_norm_pushforward _ _).1, h.gram E a b hE]
@@ -90,7 +90,7 @@ theorem frame_laws_pushforward {ζ : EffectiveMixedShimuraModelForm.PrimePowerCo
     simp only [pushforwardFrame, ← c.shift_commute, c.isometry_pushforward.dist_eq, (c.gram_norm_pushforward (ζ E a) (ζ E a)).2]
     exact h.tail E a A hE
 
-private def transportBlockData {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination c.W' n} {κ : ℝ} {σ : Type} {j : σ → ℕ}
+private def transportBlockData {ζ : GrowthScaleModels.PrimePowerCombination c.W' n} {κ : ℝ} {σ : Type} {j : σ → ℕ}
     {E : σ × Bool → SampleDomain → ZMod (p ^ n)} (b : BlockData ζ κ j E) : BlockData (pushforwardFrame c ζ) κ j E where
   Ω := b.Ω
   X := b.X
@@ -102,7 +102,7 @@ private def transportBlockData {ζ : EffectiveMixedShimuraModelForm.PrimePowerCo
   shiftValue β y i hi := congrArg c.shiftIncrement (b.shiftValue β y i hi)
   unitValue β i hi := congrArg c.shiftIncrement (b.unitValue β i hi)
 
-theorem IsAdmissibleZeta.shiftIncrement {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination c.W' n} {κ : ℝ} (h : IsAdmissibleZeta ζ κ) : IsAdmissibleZeta (pushforwardFrame c ζ) κ where
+theorem IsAdmissibleZeta.shiftIncrement {ζ : GrowthScaleModels.PrimePowerCombination c.W' n} {κ : ℝ} (h : IsAdmissibleZeta ζ κ) : IsAdmissibleZeta (pushforwardFrame c ζ) κ where
   pos := h.pos
   zeta := let ⟨κ₁, l, hz⟩ := h.zeta; ⟨κ₁, l, frame_laws_pushforward c hz⟩
   normal E a hE := by

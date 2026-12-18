@@ -39,21 +39,21 @@ abbrev placeFamilyExtension (Γ : GaussianRayAgreement) (C : ∀ π, Γ.X π →
 
 abbrev extendByPlaceCoefficients (Γ : GaussianRayAgreement) (C : ∀ π, Γ.X π → PlaneCurveField) (W : Γ.P → Type) (D : Γ.P → ℕ)
     (h : ∀ π x a, ∃ y, prob Γ C W D π x a y) : GaussianRayAgreement :=
-  (((Γ.parameterExtension W).withNat).discriminant_estimates_le_bound fun _ => Bool × ℕ × ℕ).ext (fun p x => liftedPlaceFamily Γ C W p.1.1 x.1)
+  (((Γ.parameterExtension W).withNat).adjoinCoordinates fun _ => Bool × ℕ × ℕ).ext (fun p x => liftedPlaceFamily Γ C W p.1.1 x.1)
     (fun p => placeCoefficientIndex Γ W p.1.1) (fun p x a y => prob Γ C W D p.1.1 x.1 a y) fun p x a => h p.1.1 x.1 a
 
 def reorderPlaceExtension (Γ : GaussianRayAgreement) (C : ∀ π, Γ.X π → PlaneCurveField) (W : Γ.P → Type) (D : Γ.P → ℕ)
     (h : ∀ π x a, ∃ y, prob Γ C W D π x a y) :
-    Hom ((((placeFamilyExtension Γ C W D h).parameterExtension W).withNat).discriminant_estimates_le_bound fun _ => Bool × ℕ × ℕ) (extendByPlaceCoefficients Γ C W D h) :=
+    Hom ((((placeFamilyExtension Γ C W D h).parameterExtension W).withNat).adjoinCoordinates fun _ => Bool × ℕ × ℕ) (extendByPlaceCoefficients Γ C W D h) :=
   ⟨fun p => p, ShiftChainCondition.id', fun x => ⟨(x.1.1, x.2), x.1.2⟩,
     fun _ => Sum.elim (Sum.elim (fun v => .inl (.inl v)) .inr) (fun w => .inl (.inr w)),
     fun _ _ _ hy => ⟨⟨hy.1.1, hy.2⟩, hy.1.2⟩⟩
 
-abbrev hG7 (Γ : GaussianRayAgreement) (W : Γ.P → Type) : GaussianRayAgreement := ((Γ.parameterExtension W).withNat).discriminant_estimates_le_bound fun _ => Bool × ℕ × ℕ
+abbrev hG7 (Γ : GaussianRayAgreement) (W : Γ.P → Type) : GaussianRayAgreement := ((Γ.parameterExtension W).withNat).adjoinCoordinates fun _ => Bool × ℕ × ℕ
 
 abbrev liftedPlaceCoefficientIndex (Γ : GaussianRayAgreement) (W : Γ.P → Type) : (hG7 Γ W).P → Type := fun p => placeCoefficientIndex Γ W p.1.1
 
-abbrev hRhoPositive (Γ : GaussianRayAgreement) (W : Γ.P → Type) : Hom ((hG7 Γ W).discriminant_estimates_le_bound (liftedPlaceCoefficientIndex Γ W)) Γ :=
+abbrev hRhoPositive (Γ : GaussianRayAgreement) (W : Γ.P → Type) : Hom ((hG7 Γ W).adjoinCoordinates (liftedPlaceCoefficientIndex Γ W)) Γ :=
   (Hom.adjoinProj _ _).trans ((Hom.adjoinProj _ _).trans ((Hom.natProj _).trans (Hom.sigmaProj Γ W)))
 
 theorem definable_extended_place_family (dl : DefinableLogic) (complexDefinable : DefinableComplexFunctions) (rel : CommonZeroAndDerivativeCriterion) (kl : DefinableFieldArithmetic) {Γ : GaussianRayAgreement}

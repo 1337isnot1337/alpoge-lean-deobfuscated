@@ -59,7 +59,7 @@ theorem eq_zero_of_zero_and_positive_weight (a : v ∈ wt L h 0) (b : v ∈ Fram
   rwa [(Submodule.mem_bot K).1 e1, sub_zero] at e2
 omit [CharZero K] in
 theorem mem_weightSpace_zero_iff : v ∈ wt L h 0 ↔ ad L K h *ᵥ v = 0 := End.mem_eigenspace_iff.trans (by simp)
-variable {D : Datum2} (𝔱 : ShiftedBaseIndex D.n) (K)
+variable {D : Datum2} (𝔱 : RationalSubspace D.n) (K)
 def adjoinAdImage : Subalgebra K (SquareMatrix D.n K) := adjoin K (ad D.L K '' (padicVal K '' (𝔱 : Set _)))
 variable {𝔱 K} {M N : SquareMatrix D.n K}
 theorem ad_mem_torusAlgebra {b} (m : b ∈ Submodule.span K (padicVal K '' (𝔱 : Set _))) : ad D.L K b ∈ adjoinAdImage K 𝔱 :=
@@ -123,7 +123,7 @@ theorem aeval_ad_mulVec_eq_zero (t : FieldInequalityAt P i ε) (u : ε *ᵥ b = 
     ← mulVec_mulVec, u] at this
 theorem mem_weightSpan_of_projection (t : FieldInequalityAt P i ε) (u : ε *ᵥ b = b) (m : selectByKeyOrder P i b ∈ FrameworkConditions D₀.L (selectByKeyOrder P i a) p) : b ∈ FrameworkConditions D.L a p :=
   mem_weightSpan_iff2.2 ((mem_weightSpan_iff2.1 m).imp fun _ q => ⟨q.1, h.aeval_ad_mulVec_eq_zero t u q.2⟩)
-theorem ext_fixes_invariant (t : FieldInequalityAt P i ε) (u : ε *ᵥ a = a) (m : smul_up_eq_self D₀.L (selectByKeyOrder P i a) = ⊤) : smul_up_eq_self D.L a = ⊤ := Submodule.eq_top_iff'.2 fun b => by
+theorem ext_fixes_invariant (t : FieldInequalityAt P i ε) (u : ε *ᵥ a = a) (m : integerAdjointEigenspaceSum D₀.L (selectByKeyOrder P i a) = ⊤) : integerAdjointEigenspaceSum D.L a = ⊤ := Submodule.eq_top_iff'.2 fun b => by
   rw [← add_sub_cancel (ε *ᵥ b) b, mem_fullWeight_iff]
   refine add_mem (h.mem_weightSpan_of_projection t (by rw [mulVec_mulVec, t.id]) (mem_fullWeight_iff.1 (m.ge trivial))) (LT.A.K.mem_of_ad_kernel trivial ?_)
   rw [mulVec_sub, ← ad_endo_mulVec_comm t.c, u, sub_self]
@@ -139,7 +139,7 @@ theorem select_ex_mulVec (x : CentralizerExtensionData ι) {g} (u : g ∈ linear
       obtain ⟨f, rfl⟩ := h.lieCenter.ge (mem_centralizer_iff3.1 c)
       rw [h.select_mulVec_eq_smul, h.select_mulVec_eq_smul, h.stack, h.stack, mulVec_smul, mapMatrix_mulVec, mulVec_mulVec, mulVec_mulVec, mem_filtration_iff2.1 (map_mem_centralizer2 (padicAlgebraMap l) u) _ h.map_mem_and_idempotent.1]
 omit [Fact l.Prime] in
-theorem activeTorusProduct {s : SquareMatrix D₀.n F} (c : s * e = e * s) (a : harm D₀.L s) (o : IsOfFinOrder s) {𝔱 : ShiftedBaseIndex D₀.n} {x} (p : D₀.IsAdmissibleExtension 𝔱 x)
+theorem activeTorusProduct {s : SquareMatrix D₀.n F} (c : s * e = e * s) (a : harm D₀.L s) (o : IsOfFinOrder s) {𝔱 : RationalSubspace D₀.n} {x} (p : D₀.IsAdmissibleExtension 𝔱 x)
     (f : ∀ b ∈ 𝔱, s *ᵥ padicVal F b = padicVal F b) : ∃ t, P * hqMem3 F t = s * P ∧ D.Hom D t ∧ IsOfFinOrder t ∧ t ∈ linearCombo D.L ℚ ∧
       ∀ b ∈ 𝔱, t *ᵥ ι *ᵥ b = ι *ᵥ b := by
   obtain ⟨t, q⟩ := h.lt.exists_uniform_period_probe (s * P)
@@ -163,9 +163,9 @@ theorem activeTorusProduct {s : SquareMatrix D₀.n F} (c : s * e = e * s) (a : 
       (fun b u => (realMatrix_mulVec_cast _ b).trans ((congrArg countable_algebraicClosure_rat ((mulVec_mulVec _ _ _).symm.trans (f' b u))).trans (realMatrix_mulVec_cast _ b).symm)) p.2.2]
   · obtain ⟨f, rfl⟩ := h.lieCenter.ge c
     rw [castMatrix_mul6, castMatrix_mul6, ← Matrix.mul_assoc, ← Matrix.mul_assoc, q, h.om, Matrix.mul_assoc, h.om, Matrix.smul_mul, q, Matrix.mul_smul]
-theorem exists_iterated_contraction (t : FieldInequalityAt P i ε) {h₁ : Vec2 D₀.n (isPrimrecApproximation l)} {s : Finset (Vec2 D₀.n (isPrimrecApproximation l))} (f : smul_up_eq_self D₀.L h₁ = ⊤)
+theorem exists_iterated_contraction (t : FieldInequalityAt P i ε) {h₁ : Vec2 D₀.n (isPrimrecApproximation l)} {s : Finset (Vec2 D₀.n (isPrimrecApproximation l))} (f : integerAdjointEigenspaceSum D₀.L h₁ = ⊤)
     (u : ∀ w ∈ insert h₁ (s : Set _), ∃ b, ε *ᵥ b = b ∧ selectByKeyOrder P i b = w)
-    (v : ∀ a ∈ s, smul_up_eq_self D₀.L a = ⊤ ∧ ∀ b, Lie.monoElt D₀.L _ h₁ b = 0 → Lie.monoElt D₀.L _ a b = 0)
+    (v : ∀ a ∈ s, integerAdjointEigenspaceSum D₀.L a = ⊤ ∧ ∀ b, Lie.monoElt D₀.L _ h₁ b = 0 → Lie.monoElt D₀.L _ a b = 0)
     (w : ∀ b ∈ LinearMap.range (e.map i).mulVecLin, Lie.monoElt D₀.L _ h₁ b = 0 → b ∈ Submodule.span (isPrimrecApproximation l) (s : Set _)) : IteratedContraction D ε := by
   obtain ⟨a, a1, rfl⟩ := u h₁ (.inl rfl)
   have z : ∀ b, Lie.monoElt D.L _ a b = 0 → Lie.monoElt D₀.L _ (selectByKeyOrder P i a) (selectByKeyOrder P i b) = 0 := fun b q =>

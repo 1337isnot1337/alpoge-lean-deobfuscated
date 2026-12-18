@@ -9,7 +9,7 @@ import P.Arithmetic.I.IntegerCoordinateApproximationLaws
 open MeasureTheory
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 theorem coordinate_bound_mono2 : profileErrorMonotonicity := by
   intro σ _ Z z π π' h le

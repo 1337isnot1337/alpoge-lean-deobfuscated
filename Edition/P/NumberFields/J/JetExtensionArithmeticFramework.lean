@@ -10,7 +10,7 @@ import P.NumberFields.J.JetExtensionProperties
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 def PrescribedPairingFiltration (A : LocalExpansionData) : Prop := ModelOperatorLaws A.B ∧ satisfiesDegreeBound A.dg
 
@@ -37,21 +37,21 @@ def ScaledShiftLeftInverse : Prop := ∀ (R : Type) [CommRing R] (s Q : R) (e : 
       r i j = s ^ a * Q ^ (e - 1 - a)
 
 def LocalValueDegreeSum : Prop := ∀ (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R : ℕ),
-    (A.bracket2 q).volume3 n = 0 → A.isFiniteBasic y →
+    (A.bracket2 q).relativeVolume n = 0 → A.isFiniteBasic y →
   LocalModels.IsIntegerStep y R → A.localFiltrationValue q n y = -∑ j ∈ Finset.range (2 * R),
       degreeWithLocalHeight A q n (y.step ((R : ℝ) - j))
 
 def SectionAdjustedDegreeLowerBound : Prop := ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k)
     (q : Nat.Primes) (n : A.X q),
-    (A.bracket2 q).volume3 n = 0 →
-  ∑ v, -A.localFiltrationValue q n (E.z v) - 720 * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2) ≤
-      degreeWithLocalHeight A q n (E.product_le_sections (2 * E.degree2))
+    (A.bracket2 q).relativeVolume n = 0 →
+  ∑ v, -A.localFiltrationValue q n (E.z v) - 720 * (E.totalRadius : ℝ) ^ 2 * Real.log (2 * E.H * E.totalRadius) ≤
+      degreeWithLocalHeight A q n (E.sectionSpace (2 * E.totalRadius))
 
 def ShiftAdjustedDegreeBound : Prop := ∀ (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) (s : A.CoordPolynomial) (Q e : ℕ)
     (S : A.M.Sub (Fin e)), PrescribedPairingFiltration A →
   A.B.IsStableUnderIntegers q n → 0 < Q → IsCoprime s Q → house (s : A.F) ≤ Q → A.B.toEquivariantModel.Generated S →
   degreeWithLocalHeight A q n (S.map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e)) : A.M.Sub (Fin (e + 1))) ≤
-    degreeWithLocalHeight A q n S - FiniteRankModel.size2 S * Real.log Q + degreeMapError A.F (2 * e + 1) e
+    degreeWithLocalHeight A q n S - FiniteRankModel.relativeDimension S * Real.log Q + degreeMapError A.F (2 * e + 1) e
 
 def EvalAdjustedDegreeBound : Prop := ∀ (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) (s : A.CoordPolynomial) (Q j : ℕ)
     (S : A.M.Sub (Fin (j + 1)))
@@ -61,7 +61,7 @@ def EvalAdjustedDegreeBound : Prop := ∀ (A : LocalExpansionData) (q : Nat.Prim
   degreeWithLocalHeight A q n S - degreeWithLocalHeight A q n (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) (⊥ : A.M.Sub Unit)) -
       degreeWithLocalHeight A q n (S.map (toFieldMatrix t) : A.M.Sub Unit) + ∑ ℓ ∈ 𝔓,
           Real.log ℓ * (A.B.opDefect ℓ t S).toReal ≤
-    j * Real.log Q * FiniteRankModel.size2 (S.map (toFieldMatrix t) : A.M.Sub Unit) + degreeMapError A.F (j + 2) 1
+    j * Real.log Q * FiniteRankModel.relativeDimension (S.map (toFieldMatrix t) : A.M.Sub Unit) + degreeMapError A.F (j + 2) 1
 
 def weightedLiftSup (A : LocalExpansionData) (ℓ : Nat.Primes) (a : A.CoordPolynomial) (Z : ℕ → A.M.Sub Unit) (r : ℕ) :
     (A.bracket2 ℓ).T.toSubmoduleModel.Sub Unit :=
@@ -71,7 +71,7 @@ def weightedLiftSup (A : LocalExpansionData) (ℓ : Nat.Primes) (a : A.CoordPoly
 def WeightedLiftRelLowerBound : Prop := ∀ (A : LocalExpansionData) (ℓ : Nat.Primes) (a : A.CoordPolynomial) (Z : ℕ → A.M.Sub Unit) (r : ℕ)
     (U : A.M.Sub Unit), a ≠ 0 →
   Monotone Z → ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim *
-    ∑ i ∈ Finset.range r, max (FiniteRankModel.size2 U - FiniteRankModel.size2 (Z i)) 0) ≤
+    ∑ i ∈ Finset.range r, max (FiniteRankModel.relativeDimension U - FiniteRankModel.relativeDimension (Z i)) 0) ≤
         (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) (weightedLiftSup A ℓ a Z r)
 
 def CoprimeRelSumBound : Prop := ∀ (A : LocalExpansionData) (ℓ : Nat.Primes) (k : ℕ) (a : Fin k → A.CoordPolynomial)
@@ -83,7 +83,7 @@ def CoprimeRelSumBound : Prop := ∀ (A : LocalExpansionData) (ℓ : Nat.Primes)
 def EvalLiftLeWeightedSup : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z) (ℓ : Nat.Primes)
     (s a : A.CoordPolynomial) (Q e : ℕ) (v : Fin k),
   DividesAt ℓ a (s - N v * Q) → A.B.op ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e) (A.B.placeImage ℓ
-      (C.E.product_le_sections e)) ≤
+      (C.E.sectionSpace e)) ≤
     weightedLiftSup A ℓ a (fun i => (z v).step ((R : ℝ) - i)) (2 * R)
 
 def LocalCoprimeDivisorSelection : Prop := ∀ (F : Type) [Field F] [NumberField F] (k : ℕ) (u : Fin k → 𝓞 F) (X : ℝ),
@@ -100,21 +100,21 @@ def LocalCoprimeDivisorSelection : Prop := ∀ (F : Type) [Field F] [NumberField
 
 def StepDimDifferenceLowerBound : Prop := ∀ (A : LocalExpansionData) (y z : A.M.F) (R' R : ℕ), LocalModels.IsIntegerStep y R' →
     LocalModels.IsIntegerStep z R →
-  (R' + y.mean2) * (R - z.mean2) - norm2 y.center2 * norm2 z.center2 ≤ ∑ j ∈ Finset.range (2 * R'),
+  (R' + y.firstMoment) * (R - z.firstMoment) - norm2 y.centerByFirstMoment * norm2 z.centerByFirstMoment ≤ ∑ j ∈ Finset.range (2 * R'),
       ∑ i ∈ Finset.range (2 * R),
-    max (FiniteRankModel.size2 (y.step ((R' : ℝ) - j)) - FiniteRankModel.size2 (z.step ((R : ℝ) - i))) 0
+    max (FiniteRankModel.relativeDimension (y.step ((R' : ℝ) - j)) - FiniteRankModel.relativeDimension (z.step ((R : ℝ) - i))) 0
 
 def AdaptedFiberIdentities : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z)
     (s : A.CoordPolynomial) (Q : ℕ),
     (∀ v, s ≠ N v * Q) → 0 < Q →
-  A.isFiniteBasic (vectorJet C s Q) ∧ LocalModels.IsIntegerStep (vectorJet C s Q) (k * R) ∧ (vectorJet C s Q).mean2 = ∑ v, (z v).mean2 ∧
-  (∀ j : ℕ, C.E.product_le_sections (j + 1) ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix (LocalModels.evalRow (s,
+  A.isFiniteBasic (vectorJet C s Q) ∧ LocalModels.IsIntegerStep (vectorJet C s Q) (k * R) ∧ (vectorJet C s Q).firstMoment = ∑ v, (z v).firstMoment ∧
+  (∀ j : ℕ, C.E.sectionSpace (j + 1) ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix (LocalModels.evalRow (s,
       (Q : A.CoordPolynomial)) (j + 1)))
       (⊥ : A.M.Sub Unit) =
-      (C.E.product_le_sections j).map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) j)) ∧
-    (C.E.product_le_sections (j + 1)).map (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1))) =
+      (C.E.sectionSpace j).map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) j)) ∧
+    (C.E.sectionSpace (j + 1)).map (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1))) =
         (vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ))) ∧
-  ∑ j ∈ Finset.range (2 * (k * R)), (FiniteRankModel.size2 (C.E.product_le_sections j) - j * FiniteRankModel.size2
+  ∑ j ∈ Finset.range (2 * (k * R)), (FiniteRankModel.relativeDimension (C.E.sectionSpace j) - j * FiniteRankModel.relativeDimension
       ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ)))) =
     norm2 (vectorJet C s Q) ^ 2 - (k * R : ℝ) ^ 2
 
@@ -125,10 +125,10 @@ def WeightedEvalDefectLowerBound : Prop := ∀ (A : LocalExpansionData) {k R H N
     (∀ ℓ ∈ 𝔓, ∃ v, ((ℓ : ℕ) : ℤ) ∣ Algebra.norm ℤ (s - N v * Q)) ∧
     (∀ v, logNorm2 (s - (N v : A.CoordPolynomial) * (Q : A.CoordPolynomial)) - k * Real.log (2 * H) ≤ x v ∧ x v ≤
         logNorm2 (s - (N v : A.CoordPolynomial) * (Q : A.CoordPolynomial))) ∧
-    ∑ v, x v * ((k * R + (vectorJet C s Q).mean2) * (R - (z v).mean2) - norm2 (vectorJet C s Q).center2 * norm2
-        (z v).center2) ≤
+    ∑ v, x v * ((k * R + (vectorJet C s Q).firstMoment) * (R - (z v).firstMoment) - norm2 (vectorJet C s Q).centerByFirstMoment * norm2
+        (z v).centerByFirstMoment) ≤
       ∑ j ∈ Finset.range (2 * (k * R)), ∑ ℓ ∈ 𝔓,
-        Real.log ℓ * (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))).toReal
+        Real.log ℓ * (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.sectionSpace (j + 1))).toReal
 
 def FiberReductionEstimates : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z),
     ∃ (f : A.pairConsistencyIndicator → ℝ) (g : Nat.Primes → ℝ),
@@ -136,9 +136,9 @@ def FiberReductionEstimates : Prop := ∀ (A : LocalExpansionData) {k R H N z} (
   ∀ (P : A.pairConsistencyIndicator) (s : A.CoordPolynomial) (Q : ℕ) (σ : ResidueClosureWittVectors P.1),
       2 * H < (P.1 : ℕ) → IsUnit (Q : ResidueClosureWittVectors P.1) →
       Q * σ = P.2 s →
-    (∀ v, IsUnit (σ - (N v : ResidueClosureWittVectors P.1))) → dist (A.restrictValue P (vectorJet C s Q))
+    (∀ v, IsUnit (σ - (N v : ResidueClosureWittVectors P.1))) → dist (A.reduceFiltration P (vectorJet C s Q))
       (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v =>
-          A.restrictValue P (z v)) (wittResiduePoint σ)) ^ 2 ≤
+          A.reduceFiltration P (z v)) (wittResiduePoint σ)) ^ 2 ≤
                4 * (k * R) * f P
 
 def ShiftDegreeReduction : Prop := EvalShiftChangeOfBasis → ScaledShiftLeftInverse → ShiftAdjustedDegreeBound

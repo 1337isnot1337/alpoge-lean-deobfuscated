@@ -88,7 +88,7 @@ theorem conj_mem_fixing_iff_isReal (φ : M →+* ℂ) {τ : Gal(M/ℚ)} (hτ : C
     fun h a => (φ.comp (x : M →+* M)).injective (by simpa [restrictedEmbedding_apply] using h a)⟩
 
 noncomputable def signChar (c : HeckeCharacter F) (η : F →+* ℂ) : ℂ :=
-  if hη : ComplexEmbedding.IsReal η then (if mkReal ⟨η, hη⟩ ∈ c.supportSet2 then -1 else 1) else 0
+  if hη : ComplexEmbedding.IsReal η then (if mkReal ⟨η, hη⟩ ∈ c.realSignPlaces then -1 else 1) else 0
 
 theorem conjugate_character_eq_sign_char {ψ : Gal(M/F) →* ℂˣ} {c : HeckeCharacter F} (hc : matchesAtRealPlaces ψ c) (φ : M →+* ℂ)
     {τ : Gal(M/ℚ)} (hτ : ComplexEmbedding.IsConj φ τ) (x : Gal(M/ℚ)) :
@@ -123,16 +123,16 @@ theorem conjugate_character_eq_sign_char {ψ : Gal(M/F) →* ℂˣ} {c : HeckeCh
   · rw [dif_neg h, signChar, dif_neg (mt (conj_mem_fixing_iff_isReal φ hτ x).2 h)]
 
 theorem sum_realPlaceSign (c : HeckeCharacter F) :
-    ∑ η : F →+* ℂ, signChar c η = (nrRealPlaces F : ℂ) - 2 * c.supportSet2.card := by
+    ∑ η : F →+* ℂ, signChar c η = (nrRealPlaces F : ℂ) - 2 * c.realSignPlaces.card := by
   rw [← Fintype.sum_subtype_add_sum_subtype ComplexEmbedding.IsReal (signChar c)]
   have h2 : ∑ a : {η : F →+* ℂ // ¬ComplexEmbedding.IsReal η}, signChar c a.1 = 0 :=
     Finset.sum_eq_zero fun a _ => by rw [signChar, dif_neg a.2]
   have h1 : ∑ a : {η : F →+* ℂ // ComplexEmbedding.IsReal η}, signChar c a.1 =
-      ∑ w : {w : InfinitePlace F // w.IsReal}, (if w ∈ c.supportSet2 then (-1 : ℂ) else 1) := by
+      ∑ w : {w : InfinitePlace F // w.IsReal}, (if w ∈ c.realSignPlaces then (-1 : ℂ) else 1) := by
     rw [← Equiv.sum_comp mkReal]
     exact Finset.sum_congr rfl fun a _ => by rw [signChar, dif_pos a.2]
   have h3 : ∀ w : {w : InfinitePlace F // w.IsReal},
-      (if w ∈ c.supportSet2 then (-1 : ℂ) else 1) = 1 - 2 * (if w ∈ c.supportSet2 then 1 else 0) := by
+      (if w ∈ c.realSignPlaces then (-1 : ℂ) else 1) = 1 - 2 * (if w ∈ c.realSignPlaces then 1 else 0) := by
     intro w
     split_ifs <;> ring
   rw [h1, h2, add_zero, Finset.sum_congr rfl fun w _ => h3 w, Finset.sum_sub_distrib,
@@ -145,14 +145,14 @@ open InducedSignCounting in
 theorem induced_character_place_counts {F : Type} [Field F] [NumberField F] [Algebra F M] (ψ : Gal(M/F) →* ℂˣ)
     (c : HeckeCharacter F) (hc : matchesAtRealPlaces ψ c) (φ : M →+* ℂ) (τ : Gal(M/ℚ))
     (hτ : ComplexEmbedding.IsConj φ τ) :
-    ((nrRealPlaces F - c.supportSet2.card + nrComplexPlaces F : ℕ) : ℂ) =
+    ((nrRealPlaces F - c.realSignPlaces.card + nrComplexPlaces F : ℕ) : ℂ) =
         (inducedCharacter (fixingSubgroup3 F M) (restrictCharacter ψ) 1 + inducedCharacter (fixingSubgroup3 F M) (restrictCharacter ψ) τ) / 2 ∧
-      ((c.supportSet2.card + nrComplexPlaces F : ℕ) : ℂ) =
+      ((c.realSignPlaces.card + nrComplexPlaces F : ℕ) : ℂ) =
         (inducedCharacter (fixingSubgroup3 F M) (restrictCharacter ψ) 1 - inducedCharacter (fixingSubgroup3 F M) (restrictCharacter ψ) τ) / 2 := by
   classical
   have hH : (Nat.card (fixingSubgroup3 F M) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
   have hValueAtTau : inducedCharacter (fixingSubgroup3 F M) (restrictCharacter ψ) τ =
-      (nrRealPlaces F : ℂ) - 2 * c.supportSet2.card := by
+      (nrRealPlaces F : ℂ) - 2 * c.realSignPlaces.card := by
     simp only [inducedCharacter, inducedFunction2]
     rw [Finset.sum_congr rfl fun x _ => conjugate_character_eq_sign_char hc φ hτ x, sum_galois_restrictedEmbedding φ (signChar c), sum_realPlaceSign,
       ← mul_assoc, inv_mul_cancel₀ hH, one_mul]
@@ -172,7 +172,7 @@ theorem induced_character_place_counts {F : Type} [Field F] [NumberField F] [Alg
       NumberField.Embeddings.card, ← card_add_two_mul_card_eq_rank]
     push_cast
     ring
-  have hA : c.supportSet2.card ≤ nrRealPlaces F :=
+  have hA : c.realSignPlaces.card ≤ nrRealPlaces F :=
     (Finset.card_le_univ _).trans_eq (Fintype.card_congr (Equiv.refl _))
   rw [hValueAtOne, hValueAtTau]
   refine ⟨?_, ?_⟩

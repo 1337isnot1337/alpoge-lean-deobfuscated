@@ -14,7 +14,7 @@ public import P.Auxiliary.J.JointBoxLawShiftAndResidues
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 theorem sum_top_mul {n : ℕ} (hn : 0 < n) (t : ℝ≥0) (f : ℕ → ℝ) :
     ∑ j : Fin n, (top n t j : ℝ) * f j = t * f (n - 1) := by
@@ -275,4 +275,4 @@ theorem inv2 {Z' : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (l' : ∀
 
 end HeightModel
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

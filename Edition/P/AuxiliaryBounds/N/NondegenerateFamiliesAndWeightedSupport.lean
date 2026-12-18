@@ -151,14 +151,14 @@ theorem val_inf_partition_step_of_indep [W.IsDense] {E : SampleDomain → Γ} {Z
     val ((partitionValue W E).step a ⊓ y.step b) = val ((partitionValue W E).step a) * val (y.step b) := by
   obtain ⟨B, hon, hoff⟩ := Indep.exists_representative_of_blocks h
   have hInvSmulY : StepsDisjointGenerated W B.I (B.g⁻¹ • y) := Invariant2.agreeOff hy hoff
-  have hY : CoordIndex.On2 (Setoid.ker (rename2 B.g⁻¹ E)) B.I := by
-    unfold CoordIndex.On2
-    rw [← CoordIndex.move_le_move_iff (B.g : Equiv.Perm SampleDomain), ← ker_rename, Locality.rename_rename_inv]
+  have hY : ConfigPartition.DependsOnlyOn (Setoid.ker (rename2 B.g⁻¹ E)) B.I := by
+    unfold ConfigPartition.DependsOnlyOn
+    rw [← ConfigPartition.move_le_move_iff (B.g : Equiv.Perm SampleDomain), ← ker_rename, Locality.rename_rename_inv]
     exact hon
   have hF : B.g⁻¹ • partitionValue W E = partitionValue W (rename2 B.g⁻¹ E) := smul_partitionElement B.g⁻¹ h.1
   have hStepDistLe : ∀ (x : W.M.F) (c : ℝ),
       (W.act.hom B.g⁻¹).app Unit (x.step c) = (B.g⁻¹ • x).step c := fun _ _ => rfl
-  have hU : (partitionValue W (rename2 B.g⁻¹ E)).step a ∈ supportedSteps PartitionPath.IsAdapted2 W.F B.I :=
+  have hU : (partitionValue W (rename2 B.g⁻¹ E)).step a ∈ supportedSteps PartitionPath.IsFinitelyAdapted W.F B.I :=
     ⟨PartitionPath.F (Setoid.ker (rename2 B.g⁻¹ E)), a, ⟨B.I, PartitionPath.supported_F hY⟩, PartitionPath.supported_F hY, rfl⟩
   have key := indicator2 hU (ι := Unit) (hInvSmulY b)
   rw [SubmoduleModel.Sub.pow_unit] at key

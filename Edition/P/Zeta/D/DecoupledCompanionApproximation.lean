@@ -45,7 +45,7 @@ theorem exists_decoupled_companion : ∀ integerShift : ℕ, ∃ c : ℕ, ∀ E 
   obtain ⟨W, hWU, hW⟩ := hc E hE r q' (blockPoints (matrixBlock k))
     (fun o => ((fun k' => E.shiftByLift matrixBlock X blockPoints k' o), fun b : {b : ι // b ≠ matrixBlock k} => blockPoints b.1 o)) hU' hS.2.1
   let G : ((κ → ResidueVector E.w.D q) × ({b : ι // b ≠ matrixBlock k} → ResidueVector E.w.D q')) → ResidueVector E.w.D (E.P ^ r) :=
-    fun v => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (lift2 (E.w.right_independent_of_basis_change 1) (v.1 k))
+    fun v => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (lift2 (E.w.galoisConjugateBasis 1) (v.1 k))
   let e : ResidueVector E.w.D (E.P ^ r) × ((κ → ResidueVector E.w.D q) × ({b : ι // b ≠ matrixBlock k} → ResidueVector E.w.D q')) ≃
       ResidueVector E.w.D (E.P ^ r) × ((κ → ResidueVector E.w.D q) × ({b : ι // b ≠ matrixBlock k} → ResidueVector E.w.D q')) :=
     { toFun := fun p => (p.1 + G p.2, p.2)

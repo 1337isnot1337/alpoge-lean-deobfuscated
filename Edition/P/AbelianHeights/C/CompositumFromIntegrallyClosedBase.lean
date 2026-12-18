@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that a ring map from a field integrally closed in K, compatible with an embedding
-into algebraic ℚ-closure, yields a compositum by transferring linear independence of
-finite families.
+Let L be relatively algebraically closed in K, with L of characteristic zero
+embedded in ℚ̄. If a compatible embedding ψ of K generates F over ℚ̄, transfer
+linear independence to establish the scalar extension compositum property.
 -/
 
 module

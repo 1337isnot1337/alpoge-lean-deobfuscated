@@ -30,7 +30,7 @@ theorem forty_sigma_le_two_hundred_sq {p : ℕ} [Fact p.Prime] {M : FiniteRankMo
     (s : OnePoint (PrimeFieldClosure p)) :
     supportFiberLimit p (N.map (AuxiliaryTheory.PrimeCoordinates.embed2 p)) (fun _ => (0 : M.F)) s = 0 := by
   have h1 := supportFiberLimit_prime_smul (M := M) (p := p) (z := fun _ => (0 : M.F)) (s := s) N 1
-  have h2 := norm_supportFiberLimit_indep (M := M) p (N.map (AuxiliaryTheory.PrimeCoordinates.embed2 p)) (fun _ => (0 : M.F)) (exists_root_of_pow_eq p 1 s) s
+  have h2 := norm_supportFiberLimit_indep (M := M) p (N.map (AuxiliaryTheory.PrimeCoordinates.embed2 p)) (fun _ => (0 : M.F)) (invFrobeniusPow p 1 s) s
   simp only [MetricCone.smul_zero2] at h1
   rw [h1, normOf_smul] at h2
   have hp : (1 : ℝ) < ((p : ℝ≥0) ^ 1 : ℝ≥0) := by

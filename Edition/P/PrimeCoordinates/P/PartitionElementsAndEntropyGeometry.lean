@@ -23,7 +23,7 @@ open MetricCone CompleteCATZeroSpace
 
 variable {K : Type} [Field K] {W : EquivariantModel K} {Γ Δ : Type}
 
-theorem Loc.exists_on {Z : SampleDomain → Γ} (h : Loc Z) : ∃ I, CoordIndex.On2 (Setoid.ker Z) I :=
+theorem Loc.exists_on {Z : SampleDomain → Γ} (h : Loc Z) : ∃ I, ConfigPartition.DependsOnlyOn (Setoid.ker Z) I :=
   h.imp fun _ => dependsOn_iff_kerOn.mp
 
 theorem ker_le_of_refines {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : determinedBy Z' Z) :
@@ -33,13 +33,13 @@ theorem ker_pair (Z : SampleDomain → Γ) (Z' : SampleDomain → Δ) :
     Setoid.ker (pair2 Z Z') = Setoid.ker Z ⊓ Setoid.ker Z' :=
   Setoid.ext fun _ _ => by simp [Setoid.inf_iff_and, Prod.ext_iff]
 
-theorem partitionEntropy_eq_entropy {Z : SampleDomain → Γ} {I : Finset CoordSlot} (h : CoordIndex.On2 (Setoid.ker Z) I) :
+theorem partitionEntropy_eq_entropy {Z : SampleDomain → Γ} {I : Finset CoordSlot} (h : ConfigPartition.DependsOnlyOn (Setoid.ker Z) I) :
     partitionEntropy I (Setoid.ker Z) = H Z := (entropy_eq_partitionEntropy (dependsOn_iff_kerOn.mpr h)).symm
 
-theorem smul_F_of_adapted (g : RenamingGroup) {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : g • W.F x = W.F (x.move g.1) :=
+theorem smul_F_of_adapted (g : RenamingGroup) {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : g • W.F x = W.F (x.move g.1) :=
   EquivariantModel.actOn_embed _ g h
 
-theorem partitionPath_isAdapted {Z : SampleDomain → Γ} (h : Loc Z) : (PartitionPath.F (Setoid.ker Z)).IsAdapted2 :=
+theorem partitionPath_isAdapted {Z : SampleDomain → Γ} (h : Loc Z) : (PartitionPath.F (Setoid.ker Z)).IsFinitelyAdapted :=
   (Loc.exists_on h).imp fun _ => PartitionPath.supported_F
 
 theorem smul_partitionElement (g : RenamingGroup) {Z : SampleDomain → Γ} (h : Loc Z) : g • partitionValue W Z = partitionValue W (rename2 g Z) := by
@@ -65,8 +65,8 @@ theorem normFromZero_partitionElement_sq {Z : SampleDomain → Γ} (h : Loc Z) :
   (MetricCone.inner_self _).symm.trans (gram_partitionElement_of_coarser h fun _ _ e => e)
 
 private theorem exists_common_support_ker_pair {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : Loc Z') :
-    ∃ I, CoordIndex.On2 (Setoid.ker Z) I ∧ CoordIndex.On2 (Setoid.ker Z') I ∧
-      CoordIndex.On2 (Setoid.ker (pair2 Z Z')) I :=
+    ∃ I, ConfigPartition.DependsOnlyOn (Setoid.ker Z) I ∧ ConfigPartition.DependsOnlyOn (Setoid.ker Z') I ∧
+      ConfigPartition.DependsOnlyOn (Setoid.ker (pair2 Z Z')) I :=
   (Loc.exists_on (h.pair2 h')).imp fun _ hI =>
     ⟨le_trans hI (ker_le_of_refines (Locality.fst_factors_through_pair Z Z')),
       le_trans hI (ker_le_of_refines (Locality.snd_factors_through_pair Z Z')), hI⟩

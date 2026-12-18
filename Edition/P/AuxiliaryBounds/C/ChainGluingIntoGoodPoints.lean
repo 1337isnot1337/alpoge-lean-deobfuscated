@@ -83,7 +83,7 @@ theorem cast_approximant_Y {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {ω 
   subst h
   rfl
 
-theorem combined_point_is_good (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (C : ImportedChain g sc.n G.n τ₀ τ₁ ϑ)
+theorem combined_point_is_good (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (C : ImportedChain g sc.n G.n τ₀ τ₁ ϑ)
     {r : ℕ} (hr : r < G.n) (hn : G.n ≤ sc.n + 1)
     {G₀ e₀ ε₀ : ℝ} {ι : Type} (s : Finset ι) (cd : ι → ℕ) (lb : ι → L ≃ₐ[ℚ] L) (hcd : ∀ i ∈ s, cd i < G.n)
     (hinj : ∀ i ∈ s, ∀ j ∈ s, cd i = cd j → lb i = lb j → i = j)
@@ -104,7 +104,7 @@ theorem combined_point_is_good (w : ZeroEstimates.Field.Quantitative2.Setup2 L) 
     le_trans (Finset.sum_nonneg fun P _ => sc.ω.nonneg P) ((J i₀).names (Z i₀) (hDataZ i₀ hi₀))
   have hAutCardEqCardD : Fintype.card (L ≃ₐ[ℚ] L) = Fintype.card w.D := by
     rw [Fintype.card_eq_nat_card, IsGalois.card_aut_eq_finrank, ← NumberField.RingOfIntegers.rank L,
-      Module.finrank_eq_card_basis (w.right_independent_of_basis_change 1)]
+      Module.finrank_eq_card_basis (w.galoisConjugateBasis 1)]
   have hcard : s.card ≤ (G.n + 1) * Fintype.card w.D := by
     have h0 : s.card ≤ (Finset.range G.n ×ˢ (Finset.univ : Finset (L ≃ₐ[ℚ] L))).card :=
       Finset.card_le_card_of_injOn (fun i => (cd i, lb i))

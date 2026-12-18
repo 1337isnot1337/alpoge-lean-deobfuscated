@@ -14,7 +14,7 @@ section
 open IntermediateField GT BoundContext DerivationHeights.Frame2.J Set Filter UniformBounds2
 
 theorem frames {k K σ ι : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] [Finite ι] (D : σ → Derivation k K K)
-    {m : ℕ} (hm : 0 < m) (g : ι → K) (i₀ : ι) (h0 : g i₀ ≠ 0) (h : ∀ i O, Over k O → FieldInequalityAt D O m (g i) 1) :
+    {m : ℕ} (hm : 0 < m) (g : ι → K) (i₀ : ι) (h0 : g i₀ ≠ 0) (h : ∀ i O, Over k O → HasLogJacobianValuationBound D O m (g i) 1) :
     ∃ U : Finset (σ → K), (∀ u ∈ U, map_log_jacobian_det D u ≠ 0 ∧ ∀ j, u j ≠ 0) ∧ ∀ O : ValuationSubring K, Over k O →
       ∃ u ∈ U, (∀ j, u j ∈ O ∧ (u j)⁻¹ ∈ O) ∧ ∀ i, g i / map_log_jacobian_det D u ^ m ∈ O := by
   classical
@@ -75,7 +75,7 @@ theorem padded_tensor_map_iff (hDerivHeights : UniformBounds2.jacobianBoundAtAll
   have mu := fun j => hU (u j) (hUInj.le ⟨j, rfl⟩)
   have e1 := Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun i =>
     ((sz (Fin p) W z (u j i)).2 (tb.isAlgebraic_field.isAlgebraic _)).2 D hDual
-  have e2 := cc Unit _ W c (fun _ => 0) (fun j => SmoothHypersurfaces2.Vojta.hundred_le_lam (SmoothHypersurfaces2.Vojta.base_scale_input (u j) (fun a i => D a (u j i)) ^ m / g) z (u j) 1) (fun _ _ => 0)
+  have e2 := cc Unit _ W c (fun _ => 0) (fun j => SmoothHypersurfaces2.Vojta.scaledAndReciprocalFamily (SmoothHypersurfaces2.Vojta.base_scale_input (u j) (fun a i => D a (u j i)) ^ m / g) z (u j) 1) (fun _ _ => 0)
     fun O o _ => by
       obtain ⟨_, mv, a, b⟩ := hO O o
       obtain ⟨j, rfl⟩ := hUInj.ge mv

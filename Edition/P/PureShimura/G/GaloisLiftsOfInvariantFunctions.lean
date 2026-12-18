@@ -66,8 +66,8 @@ variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {K :
   {w : ValuationSubring T.Ω} {π : Matrix (Fin (T.n + 1)) m.κ ℤ} {s : m.κ → ℤ} {p : ℕ}
 
 theorem base_proof (h : m.Good V K π s p) (hp : p.Prime) (u : m.IsAdaptedValuation2 V w) (l : m.logT A) (n : ¬ p ∣ A.relIndex m.Γ) (t : m.B V A)
-    {f f' : T.R} (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) (a' : f' ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) (hAtZero3 : f' ≠ 0) (k : w.valuation (T.ι t.1 ^ p - T.ι f / T.ι f') < 1) :
-    ∃ b ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, ∃ c ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, w.valuation (T.ι t.1 - T.ι b / T.ι c) < 1 := by
+    {f f' : T.R} (a : f ∈ T.fixedPoints m.Γ) (a' : f' ∈ T.fixedPoints m.Γ) (hAtZero3 : f' ≠ 0) (k : w.valuation (T.ι t.1 ^ p - T.ι f / T.ι f') < 1) :
+    ∃ b ∈ T.fixedPoints m.Γ, ∃ c ∈ T.fixedPoints m.Γ, w.valuation (T.ι t.1 - T.ι b / T.ι c) < 1 := by
   obtain ⟨G, _, _, _, q, qs, -, cd, ac⟩ := l.embedInterval V
   obtain ⟨Q, hQ, mQ⟩ := u.lieCenter A
   have hIotaMem : ∀ b : m.B V A, T.ι b.1 ∈ w := fun b => u.int (m.mem_integral_iff.1 b.2).2
@@ -104,7 +104,7 @@ theorem base_proof (h : m.Good V K π s p) (hp : p.Prime) (u : m.IsAdaptedValuat
     rw [sub_add_cancel] at hDvdPow
     have hSubMem2 := sub_mem hResolve (Q.mem_of_dvd hDvdPow hpMem)
     exact hQ.mem_of_pow_mem p (by convert hSubMem2 using 1; ring)
-  have hFixedMem : ∀ y : m.B V A, (∀ g : G, g • y = y) → y.1 ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := fun y z g x =>
+  have hFixedMem : ∀ y : m.B V A, (∀ g : G, g • y = y) → y.1 ∈ T.fixedPoints m.Γ := fun y z g x =>
     congrArg Subtype.val ((ac ⟨g, x⟩ y).symm.trans (z _))
   have d1 : w.valuation (T.ι d.1) = 1 := (valuation_eq_one_iff6 w (hIotaMem d)).2 (mt (mQ d).2 d0)
   have d3 : T.ι d.1 ≠ 0 := fun z => by simp [z] at d1
@@ -114,12 +114,12 @@ theorem base_proof (h : m.Good V K π s p) (hp : p.Prime) (u : m.IsAdaptedValuat
   rw [this, map_div₀, d1, div_one]
   exact (mQ _).1 k2
 
-theorem image_mem_galois_lift (Φ : T.R ≃ₐ[AlgNumbers] T.R) {f : T.R} (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : T.ι (Φ f) ∈ HasCompatibleGaloisLift T ⊤ (traceOrthogonalCenter m Φ) :=
+theorem image_mem_galois_lift (Φ : T.R ≃ₐ[AlgNumbers] T.R) {f : T.R} (a : f ∈ T.fixedPoints m.Γ) : T.ι (Φ f) ∈ HasCompatibleGaloisLift T ⊤ (traceOrthogonalCenter m Φ) :=
   m.aLeM (V := ⊤) (K := ⊤) (S := (HasCompatibleGaloisLift T ⊤ (traceOrthogonalCenter m Φ)).toSubring.comap (T.ι.comp (Φ : T.R →+* T.R)))
     (fun c k => Subfield.subset_closure ⟨_, .inl ⟨c, ⟨k, trivial⟩, rfl⟩, congrArg T.ι (Φ.commutes c).symm⟩)
     (fun i => Subfield.subset_closure ⟨_, .inr ⟨i, rfl⟩, rfl⟩) (m.mem_top_of_mem a)
 theorem mem_galois_lift_eq_quotient (Φ : T.R ≃ₐ[AlgNumbers] T.R) {y : T.Ω} (a : y ∈ HasCompatibleGaloisLift T K (traceOrthogonalCenter m Φ)) :
-    ∃ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, ∃ f' ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, f' ≠ 0 ∧ y = T.ι (Φ f) / T.ι (Φ f') := by
+    ∃ f ∈ T.fixedPoints m.Γ, ∃ f' ∈ T.fixedPoints m.Γ, f' ≠ 0 ∧ y = T.ι (Φ f) / T.ι (Φ f') := by
   obtain ⟨b, hb, c, hc, rfl⟩ := Subfield.mem_closure_iff.1 a
   have le : Subring.closure (T.ι '' ((T.constantLift ⊤ K : Set T.R) ∪ traceOrthogonalCenter m Φ)) ≤ (IsTrivialOn m.Γ).toSubring.map (T.ι.comp (Φ : T.R →+* T.R)) :=
     Subring.closure_le.2 (by
@@ -143,7 +143,7 @@ theorem isBetweenAt_of_affine (ins : correspondence_integrality_and_places) (lev
     have := cr.pb.1 (g⁻¹ • s⁻¹ • y) (Φ.symm f)
     rw [Φ.apply_symm_apply, smul_inv_smul, smul_inv_smul] at this
     exact this.symm
-  have fx : ∀ i, Φ.symm (m.z i) ∈ T.perm_apply_eq_of_fixes_torsion (N ⊓ m'.Γ) := fun i γ a => eq_of_agree_on_eigenvectors fun y => by
+  have fx : ∀ i, Φ.symm (m.z i) ∈ T.fixedPoints (N ⊓ m'.Γ) := fun i γ a => eq_of_agree_on_eigenvectors fun y => by
     rw [ev_rho, pb, pb]
     conv_rhs => rw [← m.z_mem_invariants i _ (hHyp γ a.1 a.2), ev_rho]
     rw [← T.stabilizer_proj_eq_of_cond_indep]

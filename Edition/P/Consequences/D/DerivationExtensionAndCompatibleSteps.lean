@@ -128,7 +128,7 @@ theorem uses_steps_of_subgroup_condition : UsesStepsOfStabilizerClosure := by
     exact FieldDerivations.derivation_zero_of_algebraic_adjoin D (S := Set.range ξ)
       (by rintro _ ⟨l, rfl⟩; exact hl l)
       (isAlgebraic_algebraMap (⟨f, hGenSpec ▸ IntermediateField.mem_top⟩ : IntermediateField.adjoin S.E (Set.range ξ)))
-  obtain ⟨m, e, σ, he, hHomog, hSpan⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range WP)
+  obtain ⟨m, e, σ, he, hKronecker, hSpan⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range WP)
   choose preimage8 hDs using fun s => LinearMap.mem_range.1 (he s)
   obtain ⟨n, y, hy⟩ := FieldDerivations.exists_finite_transcendence_basis (C := K) hGenSpec
   obtain ⟨bas, -⟩ := FieldDerivations.exists_dual_derivation_basis2 (C := K) (K := K) hy
@@ -191,7 +191,7 @@ theorem uses_steps_of_subgroup_condition : UsesStepsOfStabilizerClosure := by
   have hind : LinearIndependent M (fun s a => i (e s a)) :=
     DifferencesInStabilizerOfSteps.linearIndependent_of_delta (σ := σ) fun s s' => by
       show i (e s (σ s')) = _
-      rw [hHomog]
+      rw [hKronecker]
       split_ifs <;> simp
   obtain ⟨D, hDLeft, hDRight⟩ := UsesStepsOfStabilizerClosure.exists_common_derivation_extension i j hi 0 D'
   have hxV := hV D
@@ -212,9 +212,9 @@ theorem uses_steps_of_subgroup_condition : UsesStepsOfStabilizerClosure := by
     have := congrFun hμ (σ s)
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
     rw [← this, Finset.sum_eq_single s]
-    · rw [hHomog, if_pos rfl, map_one, mul_one]
+    · rw [hKronecker, if_pos rfl, map_one, mul_one]
     · intro s' _ hs'
-      rw [hHomog, if_neg hs', map_zero, mul_zero]
+      rw [hKronecker, if_neg hs', map_zero, mul_zero]
     · intro h
       exact absurd (Finset.mem_univ s) h
   have hCoordExpansion : ∀ a, j (v a) = ∑ s, j (v (σ s)) * i (e s a) := by

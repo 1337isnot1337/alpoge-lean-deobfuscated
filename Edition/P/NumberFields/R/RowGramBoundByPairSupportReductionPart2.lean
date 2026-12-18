@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 def RowGramBoundOfExactInputs : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ) (ξ : WittFrameCombination W n) (κ : ℝ) (ζ : PrimePowerCombination W n),
   WittFrameCombinationLaws ζ ξ κ → ExactRowInterpolationGramBound ξ κ → rowInterpolationGramBound ξ κ
@@ -20,7 +20,7 @@ def ExactRowBoundOfWitness : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W 
 def UnrestrictedSaturationAdditivity : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ) (ξ : WittFrameCombination W n) (κ : ℝ) (ζ : PrimePowerCombination W n),
   WittFrameCombinationLaws ζ ξ κ → ∀ {A σ B : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] [Fintype B]
     (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) (top bot : B → σ) (k : ℕ) (N : Fin k → ℤ) (s : ResidueClosureWittVectors p)
-    (a b₁ b₂ : σ × Fin n → ℝ≥0) (c₁ c₂ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M),
+    (a b₁ b₂ : σ × Fin n → ℝ≥0) (c₁ c₂ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) W.M),
     Uniform2 (fun ω α => Z α ω) → IsFrame2 w → Function.Injective (Sum.elim top bot) →
     SaturatedRowWitness ξ κ Z w top bot N s a b₁ c₁ → SaturatedRowWitness ξ κ Z w top bot N s a b₂ c₂ →
     SaturatedRowWitness ξ κ Z w top bot N s a (b₁ + b₂) (c₁ ⊞₂ c₂)
@@ -30,13 +30,13 @@ def SaturationOfEqualPairedWeights : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZer
     (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) (top bot : B → σ) (k : ℕ) (N : Fin k → ℤ) (s : ResidueClosureWittVectors p)
     (a b : σ × Fin n → ℝ≥0), Uniform2 (fun ω α => Z α ω) → IsFrame2 w → Function.Injective (Sum.elim top bot) →
     (∀ β j, b (top β, j) = b (bot β, j)) →
-    SaturatedRowWitness ξ κ Z w top bot N s a b (LocalModels.ProjectiveFiltration.constantLift (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) (ξ Z w b))
+    SaturatedRowWitness ξ κ Z w top bot N s a b (LocalModels.ProjectiveFiltration.constantLift (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) (ξ Z w b))
 
 open Classical in
 def SaturatedPairRestrictionLaw : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ) (ξ : WittFrameCombination W n) (κ : ℝ) (ζ : PrimePowerCombination W n),
   WittFrameCombinationLaws ζ ξ κ → ∀ {A σ B : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] [Fintype B]
     (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) (top bot : B → σ) (k : ℕ) (N : Fin k → ℤ) (s : ResidueClosureWittVectors p)
-    (a : σ × Fin n → ℝ≥0) (β : B) (c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M),
+    (a : σ × Fin n → ℝ≥0) (β : B) (c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) W.M),
     Uniform2 (fun ω α => Z α ω) → IsFrame2 w → Function.Injective (Sum.elim top bot) →
     GenericFiberPairingData ξ κ Z w (top β) (bot β) (restrictPairWeights (top β) (bot β) a)
       (insert ((s.coeff 0 : PrimeCoordinates.PrimeFieldClosure p)) (Finset.univ.image fun v => ((N v : ResidueClosureWittVectors p).coeff 0 : PrimeCoordinates.PrimeFieldClosure p))) c →

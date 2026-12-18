@@ -65,7 +65,7 @@ theorem coeff_zero_pow_mem_relationSpace (m : ℕ) {κ : Type} (r : CoordinateFa
     intro a ha
     rw [X_pow_eq_monomial] at ha
     exact Finset.mem_singleton.1 (support_monomial_subset ha)
-  refine Submodule.mem_map.2 ⟨X (baseCoord6 m i) ^ p ^ m, Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 fun a ha => ?_,
+  refine Submodule.mem_map.2 ⟨X (baseCoord6 m i) ^ p ^ m, Submodule.mem_inf.2 ⟨mem_weightAtLeast_iff.2 fun a ha => ?_,
     mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
   · rw [hs a ha, hd]
   · rw [hs a ha, hd]

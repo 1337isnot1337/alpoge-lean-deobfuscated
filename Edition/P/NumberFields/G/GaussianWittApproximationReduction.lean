@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels
     AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
 
 theorem gaussian_approximation_reduction : GaussianApproximationReduction := by
@@ -17,7 +17,7 @@ theorem gaussian_approximation_reduction : GaussianApproximationReduction := by
   have hj : ∀ β : WittPolynomials.CoordIndex dep, coordLevel dep β < n := fun β => lt_of_lt_of_le β.2 (hDepthPos β.1.1)
   obtain ⟨b, hb⟩ := hC.action (coordLevel dep) hj E hE
   let d : GaussianFiltrationData ζ κ (coordLevel dep) E := ⟨hC.exact, hj, hE, b⟩
-  choose c₁ hc₁ using fun β : WittPolynomials.CoordIndex dep => hGrowth p (b.X β) (b.size2 β) hp
+  choose c₁ hc₁ using fun β : WittPolynomials.CoordIndex dep => hGrowth p (b.X β) (b.preservesDim β) hp
   let frobIter : (ι → ResidueClosureWittVectors p) → ι → ResidueClosureWittVectors p := fun y i =>
       (WittVector.frobenius)^[dep i - 1] (y i)
   choose c₂ hc₂ using fun q : WittPolynomials.CoordIndex dep × s => hb q.1 (frobIter q.2.1 q.1.1.1)
@@ -32,7 +32,7 @@ theorem gaussian_approximation_reduction : GaussianApproximationReduction := by
   refine ⟨w, fun y hy x hx T a => ?_⟩
   have hsplit := hSplit p W n ζ ξ κ dep E (frobIter y) hj hC.spanningFamily hE (hGroundFamily p dep (frobIter y))
   have hPowPos : (0 : ℝ) < (p : ℝ) ^ D := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) D
-  have ht : ∀ β, IsEigen ((u' β).U (x β)).1 (d.shearedGrading β 0).up
+  have ht : ∀ β, EndoShift ((u' β).U (x β)).1 (d.shearedGrading β 0).up
       (ξ E (blockPairRow β (frobIter y β.1.1)) (Pi.single ((), ⟨β.1.2, hj β⟩) 1)) ((⌈C⌉₊ : ℕ) / (p : ℝ) ^ D) := by
     intro β
     have hn := (approx_unitAction_iff.1 (hDSecond ⟨β, y, hy⟩ (x β) (hx β))).1

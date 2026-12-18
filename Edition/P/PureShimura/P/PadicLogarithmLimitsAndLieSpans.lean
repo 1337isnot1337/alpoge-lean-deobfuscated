@@ -43,7 +43,7 @@ theorem commutator_of_log_limits {G X : SquareMatrix n ℚ_[l]} {b Λ : Matrix �
     ← (e _).2]
   congr 1; noncomm_ring
 
-variable {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {σ : IsIntegralAutomorph} {a : SquareMatrix D.n ℤ_[l]}
+variable {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {σ : IsIntegralAutomorph} {a : SquareMatrix D.n ℤ_[l]}
   {b : MatrixFamily g ℤ_[l]} {k : ComplexSubfield} (P : Place2 l)
 theorem log_limit_commutator {G : SquareMatrix D.n ℚ_[l]} {b Λ : MatrixFamily g ℚ_[l]} {x} (p : IsLogLimit G (ad D.L _ x)) (q : IsLogLimit b Λ) (k : ∀ z ∈ degreeBlock U, G.map P.j *ᵥ z ∈ degreeBlock U ∧
     b.map P.j * guardedPhi ρ ℂ z = guardedPhi ρ ℂ (G.map P.j *ᵥ z) * b.map P.j) :
@@ -66,7 +66,7 @@ variable (l) in
 theorem deep (fin : hasTranslationInvariantSize.ThetaTorsionAndClosedSubgroupBounds) (i : C.Support2 k y) : ∃ E : ComplexSubfield, FiniteDimensional ℚ E ∧ ∀ σ ∈ hgLe2 E, ∀ a : SquareMatrix D.n ℤ_[l], CombinedMaskIndex C σ y y a →
     gatherAt 2 a = gatherAt 2 1 := (fin D C k y i _ blockProjectionMatrix).2.imp fun _ h => ⟨h.1, fun σ s _ m => m.elim fun w q =>
       (gatherAt_eq_of_congr m q.1 blockProjectionMatrix dvd_rfl (h.2 σ w s q.1)).trans ((map_one _).trans (map_one _).symm)⟩
-theorem exists_lift_embedding (size2 : LogarithmExistence) : GeometricPointStabilizers.uniform_points_of_bounds l C k y ≤ submoduleComap2 P.j (Submodule.span ℂ
+theorem exists_lift_embedding (size2 : LogarithmExistence) : GeometricPointStabilizers.lAdicLieSpan l C k y ≤ submoduleComap2 P.j (Submodule.span ℂ
     {b | ∃ ω ∈ PureShimura2.W.boundedIntegralGeneratorData D, ∃ a ∈ projective_height_properties C k y P, b = ω.map (Rat.castHom ℂ) *ᵥ a}) := Submodule.span_le.2 (by
   rintro _ ⟨ω, o, u, G, x, ⟨σ, s, m⟩, t, ⟨N, hN, h⟩, rfl⟩
   refine Submodule.subset_span ⟨ω, o, _, ?_, (comp_mulVec_map _ _ _).trans (congrArg (· *ᵥ _) (Matrix.ext fun _ _ => map_ratCast P.j _))⟩
@@ -91,7 +91,7 @@ open MvPolynomial in
 theorem exists_unipotent_conjugation {S : Scheme2} (size2 : LogarithmExistence) (pl : CoordinateDenominatorBound) (fin : hasTranslationInvariantSize.ThetaTorsionAndClosedSubgroupBounds) (ht : SourceHypotheses.UnipotentClosureVanishing S) (i : (S.C D).Support2 k y) :
     ∀ W ≤ degreeBlock (D.shiftDerivation (D.partner y)), (∀ a ∈ projective_height_properties (S.C D) k y P, ∀ w ∈ W, ad D.L ℂ a *ᵥ w ∈ W) → ∀ t : IsIntegralAutomorph, ∃ s : List (SquareMatrix D.n ℂ),
       (∀ A ∈ s, ∃ Z ∈ degreeBlock (D.partner y), ad D.L ℂ Z ^ 3 = 0 ∧ A = D.e2 Z) ∧
-        ∀ w, t ∘ w ∈ W → t ∘ ((s.prod * scaling_zero_iff_components D.L (permutationTags y) * s.prod⁻¹) *ᵥ w) ∈ W := fun W le st t => by
+        ∀ w, t ∘ w ∈ W → t ∘ ((s.prod * iSmulAd D.L (permutationTags y) * s.prod⁻¹) *ᵥ w) ∈ W := fun W le st t => by
   obtain ⟨E, hE, dp⟩ := deep l fin i
   have := i.2.1
   obtain ⟨v, hv⟩ := (pl l).2 P t.symm
@@ -154,7 +154,7 @@ variable {π : Siegel2.CoordinateFamily g → Vec2 D.n ℝ} (s : LinearGroup.IsS
 include s
 open LinearGroup LinearGroup.SubmoduleModel in
 theorem exists_adic_lift_intertwining (hk : ProjectiveHeightLaws) (hOrderAux : LinearGroup.HasPermutationExpansion) (sk : GaloisConjugationStatement) (z : σ (C.ζ 3) = C.ζ 3) {v} (m : Siegel2.GaloisCompatibleData σ τ τ v) (c : Siegel2.CongruentMod 3 (v 3) 1)
-    (hb : ∀ j, hFlatRep j b = Siegel2.hErrorNonneg2.gatherAt _ (v (l ^ j))) : ∃ a : SquareMatrix D.n ℤ_[l], CombinedMaskIndex C σ (π τ) (π τ) a ∧
+    (hb : ∀ j, hFlatRep j b = Siegel2.ThetaAndLieBounds.gatherAt _ (v (l ^ j))) : ∃ a : SquareMatrix D.n ℤ_[l], CombinedMaskIndex C σ (π τ) (π τ) a ∧
       ∀ x, b.map (matrix_point_norm_two_sided P) * guardedPhi ρ ℂ x = guardedPhi ρ ℂ (a.map (matrix_point_norm_two_sided P) *ᵥ x) * b.map (matrix_point_norm_two_sided P) := by
   obtain ⟨T, t1, t2⟩ := sk g D ρ π s
   obtain ⟨w, hwCond, hw⟩ := t2 σ τ τ v m c
@@ -172,7 +172,7 @@ theorem exists_adic_lift_intertwining (hk : ProjectiveHeightLaws) (hOrderAux : L
   obtain ⟨β', i, i'⟩ := exists_inverse_of_rank_eq hBetaProp.1 hBetaProp.2.1
   obtain ⟨B, rfl⟩ := exists_int_of_limMatrix_eq_rat (β := β) (hwProp.mul fun N N' a b => (p.action_entry_compatible N N' a b).2) (by rw [limMatrix_mul, hBetaBound, mul_assoc, huMulEqOne, mul_one])
   obtain ⟨B', rfl⟩ := exists_int_of_limMatrix_eq_rat (β := β') (huProp.mul fun N N' a b => (q.action_entry_compatible N N' a b).2) (by
-    rw [limMatrix_mul, ← mul_one (LinearGroup.mul_le_shifted_ack_pow β'), ← hwMulEqOne, hBetaBound, ← mul_assoc, ← mul_assoc, ← LinearGroup.ratEmbed_mul, i', LinearGroup.ratEmbed_one, one_mul])
+    rw [limMatrix_mul, ← mul_one (LinearGroup.ratMatrixToAlgebra β'), ← hwMulEqOne, hBetaBound, ← mul_assoc, ← mul_assoc, ← LinearGroup.ratEmbed_mul, i', LinearGroup.ratEmbed_one, one_mul])
   have gg : B * B' = 1 := intMatrixToRat_injective ((intMatrixToRat_mul _ _).trans (i.trans (Matrix.map_one _ Int.cast_zero Int.cast_one).symm))
   have cg := (congr_iff_limMatrix_eq ((IsCoherentSeq.const B).mul huProp) hwProp).2 (by rw [limMatrix_mul, preservesLie_complexify, hBetaBound])
   have ac : act2 ⟨B, B', gg, mul_eq_one_comm.1 gg⟩ = (realMatrix (queryKey B)).mulVec := funext fun x => congrArg (· *ᵥ x)
@@ -191,9 +191,9 @@ theorem exists_adic_lift_intertwining (hk : ProjectiveHeightLaws) (hOrderAux : L
   refine (complexSpan_le_iff (W := LinearMap.eqLocus (LinearMap.mulLeft ℂ (b.map (matrix_point_norm_two_sided P)) ∘ₗ taggedConsistencyRows ℂ E) (LinearMap.mulRight ℂ (b.map (matrix_point_norm_two_sided P)) ∘ₗ
     taggedConsistencyRows ℂ E ∘ₗ (a.map (matrix_point_norm_two_sided P)).mulVecLin))).2 (fun x _ => ?_) (htPos2 x)
   have e : b * taggedConsistencyRows _ E (intCastVec _ x) = taggedConsistencyRows _ E (a *ᵥ intCastVec _ x) * b := padic_matrix_ext_of_reductions fun j => by
-    have := Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 (hw _ (blockProjectionMatrix (p := l) (j := j)) x _ _ (e1 _ trivial) (e1 _ trivial))
+    have := Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 (hw _ (blockProjectionMatrix (p := l) (j := j)) x _ _ (e1 _ trivial) (e1 _ trivial))
     have r₀ : ∀ x, hFlatRep j (taggedConsistencyRows _ E x) = taggedConsistencyRows _ E (toZModPow (p := l) j ∘ x) := fun x => basisCombination_map _ x
-    have r' : ∀ x, Siegel2.hErrorNonneg2.gatherAt (l ^ j) (taggedConsistencyRows _ E x) = taggedConsistencyRows _ E (intCastVec _ x) := fun x => basisCombination_map _ x
+    have r' : ∀ x, Siegel2.ThetaAndLieBounds.gatherAt (l ^ j) (taggedConsistencyRows _ E x) = taggedConsistencyRows _ E (intCastVec _ x) := fun x => basisCombination_map _ x
     simp only [map_mul, r₀, r', hb, ringHom_comp_intCast] at this ⊢
     rwa [Ab.reduce2 ((r j).trans (congr_iff_reduce_eq2.1 (cg _ blockProjectionMatrix)))]
   change b.map (matrix_point_norm_two_sided P) * taggedConsistencyRows ℂ E _ = taggedConsistencyRows ℂ E (_ *ᵥ _) * b.map (matrix_point_norm_two_sided P)

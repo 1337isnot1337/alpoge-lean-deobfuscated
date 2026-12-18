@@ -11,18 +11,18 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace MixedShimura3.ProjectiveVarieties2
 open Matrix PureShimura2 MixedShimura3.S AddSubgroup Kronecker
-open Siegel2 (FrobeniusData)
+open Siegel2 (EventuallyOnPositiveMultiples)
 variable {a b c d : Type} {q q' : ℚ}
 
-theorem eventually_and2 {P Q : ℕ → Prop} (h : FrobeniusData P) (h' : FrobeniusData Q) : FrobeniusData fun M => P M ∧ Q M :=
+theorem eventually_and2 {P Q : ℕ → Prop} (h : EventuallyOnPositiveMultiples P) (h' : EventuallyOnPositiveMultiples Q) : EventuallyOnPositiveMultiples fun M => P M ∧ Q M :=
   let ⟨m, p, h⟩ := h; let ⟨m', p', h'⟩ := h'
   ⟨m * m', Nat.mul_pos p p', fun M o e => ⟨h M o (dvd_of_mul_right_dvd e), h' M o (dvd_of_mul_left_dvd e)⟩⟩
-theorem eventually_mono {P Q : ℕ → Prop} (h : FrobeniusData P) (i : ∀ M, 0 < M → P M → Q M) : FrobeniusData Q :=
+theorem eventually_mono {P Q : ℕ → Prop} (h : EventuallyOnPositiveMultiples P) (i : ∀ M, 0 < M → P M → Q M) : EventuallyOnPositiveMultiples Q :=
   let ⟨m, p, h⟩ := h; ⟨m, p, fun M o e => i M o (h M o e)⟩
-theorem eventually_forall_finite [Fintype a] {P : a → ℕ → Prop} (h : ∀ i, FrobeniusData (P i)) : FrobeniusData fun M => ∀ i, P i M := by
+theorem eventually_forall_finite [Fintype a] {P : a → ℕ → Prop} (h : ∀ i, EventuallyOnPositiveMultiples (P i)) : EventuallyOnPositiveMultiples fun M => ∀ i, P i M := by
   choose m p h using h
   exact ⟨∏ i, m i, Finset.prod_pos fun i _ => p i, fun M o e i => h i M o ((Finset.dvd_prod_of_mem _ (Finset.mem_univ i)).trans e)⟩
-theorem exists_pos_of_eventually_div {P : ℕ → Prop} (h : FrobeniusData P) : ∃ M, 0 < M ∧ P M := let ⟨m, p, h⟩ := h; ⟨m, p, h m p dvd_rfl⟩
+theorem exists_pos_of_eventually_div {P : ℕ → Prop} (h : EventuallyOnPositiveMultiples P) : ∃ M, 0 < M ∧ P M := let ⟨m, p, h⟩ := h; ⟨m, p, h m p dvd_rfl⟩
 
 def Support2 (q : ℚ) (A : Matrix a b ℚ) : Prop := ∀ i j, A i j ∈ zmultiples q
 theorem mul_mem_zmultiples_mul {x y : ℚ} (h : x ∈ zmultiples q) (h' : y ∈ zmultiples q') : x * y ∈ zmultiples (q * q') := by
@@ -62,7 +62,7 @@ theorem Support2.matrixBlock {B : Matrix a d ℚ} {C : Matrix c b ℚ} {E : Matr
 theorem Support2.tensor2 {E : Matrix c d ℚ} (h : Support2 q A) (h' : Support2 q' E) : Support2 (q * q') (A ⊗ₖ E) := fun i j => mul_mem_zmultiples_mul (h i.1 j.1) (h' i.2 j.2)
 end
 variable [Fintype a] [Fintype b] [Fintype c] [Fintype d]
-theorem linear_preserves_congruence {f : Matrix a b ℚ → Matrix c d ℚ} (l : IsLinearMap ℚ f) {N : ℕ} (hN : 0 < N) : FrobeniusData fun M => ∀ X, Support2 M X → Support2 N (f X) := by
+theorem linear_preserves_congruence {f : Matrix a b ℚ → Matrix c d ℚ} (l : IsLinearMap ℚ f) {N : ℕ} (hN : 0 < N) : EventuallyOnPositiveMultiples fun M => ∀ X, Support2 M X → Support2 N (f X) := by
   classical
   refine eventually_mono (eventually_forall_finite (P := fun (p : (a × b) × c × d) M => (M : ℚ) * f (single p.1.1 p.1.2 1) p.2.1 p.2.2 ∈ zmultiples (N : ℚ)) fun p => ?_)
     fun M _ h X x i j => ?_
@@ -108,7 +108,7 @@ theorem norm2 {K x : Matrix a a ℚ} {θ : Matrix a a ℝ} (p : (hqMem3 ℝ K * 
     ← mul_assoc, ← mul_assoc, trace_mul_comm, ← cast_transpose, ← ratCastMatrix_mul2, ← ratCastMatrix_mul2, ← ratCastMatrix_mul2,
     show (hqMem3 ℝ _).trace = _ from (AddMonoidHom.map_trace (Rat.castHom ℝ) _).symm] at this
   simpa [mul_assoc] using this
-theorem eventually_commute_of_intertwining (K e : Matrix a a ℚ) : FrobeniusData fun M => ∀ (g g' : Matrix a a ℚ) (θ θ' : Matrix a a ℝ), g * g' = 1 → Support2 M (g - 1) → Support2 1 g' →
+theorem eventually_commute_of_intertwining (K e : Matrix a a ℚ) : EventuallyOnPositiveMultiples fun M => ∀ (g g' : Matrix a a ℚ) (θ θ' : Matrix a a ℝ), g * g' = 1 → Support2 M (g - 1) → Support2 1 g' →
     gᵀ * K * g = K → (hqMem3 ℝ K * θ').PosDef → hqMem3 ℝ e * θ = θ * hqMem3 ℝ e → hqMem3 ℝ e * θ' = θ' * hqMem3 ℝ e → hqMem3 ℝ g * θ = θ' * hqMem3 ℝ g →
       g * e = e * g := by
   obtain ⟨k, hk⟩ := exists_nat_gt (4 * (K⁻¹ * eᵀ * K * e).trace)
@@ -148,7 +148,7 @@ theorem eventually_commute_of_intertwining (K e : Matrix a a ℚ) : FrobeniusDat
   have hKSuccPos : (0 : ℚ) < k + 1 := by positivity
   have : (1 : ℚ) ≤ j := by exact_mod_cast (show (0 : ℤ) < j by exact_mod_cast (mul_pos_iff_of_pos_right hKSuccPos).1 z)
   nlinarith
-theorem congruence_preserves_column_span (K : Matrix a a ℚ) (hK : Kᵀ = K) (A : Matrix a b ℚ) : FrobeniusData fun M => ∀ (g g' : Matrix a a ℚ) (θ θ' : Matrix a a ℝ) (t t' : Matrix b b ℝ),
+theorem congruence_preserves_column_span (K : Matrix a a ℚ) (hK : Kᵀ = K) (A : Matrix a b ℚ) : EventuallyOnPositiveMultiples fun M => ∀ (g g' : Matrix a a ℚ) (θ θ' : Matrix a a ℝ) (t t' : Matrix b b ℝ),
     g * g' = 1 → Support2 M (g - 1) → Support2 1 g' → gᵀ * K * g = K → (hqMem3 ℝ K * θ).PosDef → (hqMem3 ℝ K * θ').PosDef → θ * hqMem3 ℝ A = hqMem3 ℝ A * t →
       θ' * hqMem3 ℝ A = hqMem3 ℝ A * t' → hqMem3 ℝ g * θ = θ' * hqMem3 ℝ g → ∃ h : Matrix b b ℚ, g * A = A * h := by
   obtain ⟨C, hSymm13, hC⟩ : ∃ C : Matrix b b ℚ, Cᵀ = C ∧ Aᵀ * K * A * C * (Aᵀ * K * A) = Aᵀ * K * A := by

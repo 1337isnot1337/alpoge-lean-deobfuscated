@@ -9,7 +9,7 @@ import P.PureShimura.T.ThetaPeriodMapFrameworkStatements
 
 set_option autoImplicit false
 
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 
 open Matrix
 
@@ -522,4 +522,4 @@ theorem complex_structure_algebraic_bound : ComplexStructureAlgebraicBound := by
         exact le_trans (hσ σ).1 (by exact_mod_cast hb2)
     exact ⟨hz, fun σ => (hσ σ).2⟩
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

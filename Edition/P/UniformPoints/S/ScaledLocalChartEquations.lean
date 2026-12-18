@@ -24,16 +24,16 @@ theorem exists_equations_over_base_of_eval_eq_zero {π : Type} (E : MvPolynomial
 variable {σ ρ : Type} (τ : Finset (σ →₀ ℕ))
 variable (k ρ) in
 def gen : MvPolynomial σ (MvPolynomial (ρ ⊕ τ) k) := ∑ γ : τ, monomial γ.1 (X (.inr γ))
-theorem generalPosition_image_iff (p : ρ ⊕ τ → k) : map (eval p) (gen k ρ τ) = ∑ γ : τ, monomial γ.1 (p (.inr γ)) := by simp [gen]
+theorem map_eval_gen (p : ρ ⊕ τ → k) : map (eval p) (gen k ρ τ) = ∑ γ : τ, monomial γ.1 (p (.inr γ)) := by simp [gen]
 theorem rep {R : MvPolynomial σ k} (h : R.support ⊆ τ) : ∑ γ : τ, monomial γ.1 (R.coeff γ) = R :=
   ((τ.sum_coe_sort fun γ => monomial γ (R.coeff γ)).trans (Finset.sum_subset h fun γ _ n => by rw [notMem_support_iff.1 n, map_zero]).symm).trans R.as_sum.symm
-theorem hStep18 {R : MvPolynomial σ k} (h : R.support ⊆ τ) (ξ : σ → L) : ∑ γ : τ, R.coeff γ • γ.1.prod (fun i e => ξ i ^ e) = aeval ξ R := by
+theorem sum_coeff_smul_eq_aeval {R : MvPolynomial σ k} (h : R.support ⊆ τ) (ξ : σ → L) : ∑ γ : τ, R.coeff γ • γ.1.prod (fun i e => ξ i ^ e) = aeval ξ R := by
   conv_rhs => rw [← rep τ h, map_sum]
   simp only [aeval_monomial, Algebra.smul_def]
 theorem degreeOf_generic_family_le {i : σ} {e : ℕ} (h : ∀ γ ∈ τ, γ i ≤ e) : (gen k ρ τ).degreeOf i ≤ e :=
   (degreeOf_sum_le _ _ _).trans (Finset.sup_le fun γ _ => (degreeOf_monomial_eq _ _ (X_ne_zero _)).trans_le (h _ γ.2))
 
-theorem admissible_of_choice [Fintype σ] [Fintype ρ] (β : ρ → L) {D : ℕ} (h : ∀ γ ∈ τ, ∑ i, γ i ≤ D) : ∃ T : Set (MvPolynomial ((Option σ × ρ) ⊕ τ) k), (∀ A ∈ T, A.totalDegree ≤ D + 1) ∧
+theorem exists_equations_for_ratio_vanishing [Fintype σ] [Fintype ρ] (β : ρ → L) {D : ℕ} (h : ∀ γ ∈ τ, ∑ i, γ i ≤ D) : ∃ T : Set (MvPolynomial ((Option σ × ρ) ⊕ τ) k), (∀ A ∈ T, A.totalDegree ≤ D + 1) ∧
     ∀ p, ∑ l, p (.inl (none, l)) • β l ≠ 0 → ((∀ A ∈ T, eval p A = 0) ↔
       aeval (fun o => (∑ l, p (.inl (some o, l)) • β l) / ∑ l, p (.inl (none, l)) • β l) (map (eval p) (gen k _ τ)) = 0) := by
   obtain ⟨a, a1, a2⟩ : ∃ a : Option σ → MvPolynomial ((Option σ × ρ) ⊕ τ) L, (∀ o, (a o).totalDegree ≤ 1) ∧
@@ -44,7 +44,7 @@ theorem admissible_of_choice [Fintype σ] [Fintype ρ] (β : ρ → L) {D : ℕ}
   obtain ⟨T, t1, t2⟩ := exists_equations_over_base_of_eval_eq_zero (k := k) (∑ γ : τ, (∏ o, a (some o) ^ γ.1 o) * a none ^ (D - ∑ o, γ.1 o) * X (.inr γ))
   refine ⟨T, fun A m => (t1 A m).trans (totalDegree_finsetSum_le fun γ _ => (totalDegree_mul _ _).trans (add_le_add ((totalDegree_mul _ _).trans ((add_le_add
     ((totalDegree_finsetProd _ _).trans (Finset.sum_le_sum fun o _ => hPowTotalDegreeLe _ _)) (hPowTotalDegreeLe _ _)).trans (Nat.add_sub_cancel' (h _ γ.2)).le)) (totalDegree_X _).le)), fun p b => ?_⟩
-  rw [t2, ← mul_eq_zero_iff_left (pow_ne_zero D b) (b := aeval _ _), generalPosition_image_iff, map_sum, map_sum, Finset.mul_sum]
+  rw [t2, ← mul_eq_zero_iff_left (pow_ne_zero D b) (b := aeval _ _), map_eval_gen, map_sum, map_sum, Finset.mul_sum]
   refine Eq.congr_left (Finset.sum_congr rfl fun γ _ => ?_)
   rw [aeval_monomial, Finsupp.prod_pow]
   simp only [map_mul, map_prod, map_pow, a2, eval_X, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, Function.comp_apply,
@@ -59,7 +59,7 @@ theorem basis_generator_properties_under_inclusion {W : IntermediateField k L} {
   · rw [range_comp]
     exact (lift_adjoin _ W _).symm.trans (top ▸ lift_top k W)
 
-theorem left_independent_input_proof {α ι : Type} [Fintype ι] {s : Set α} (γ : ι → Type) (𝒵 : ∀ i, Set (γ i)) (f : ∀ i, γ i → Set α) {B : ℕ} (b : ∀ i, (𝒵 i).encard ≤ B)
+theorem encard_le_of_subsingleton_cover {α ι : Type} [Fintype ι] {s : Set α} (γ : ι → Type) (𝒵 : ∀ i, Set (γ i)) (f : ∀ i, γ i → Set α) {B : ℕ} (b : ∀ i, (𝒵 i).encard ≤ B)
     (h : ∀ i, ∀ Z ∈ 𝒵 i, (f i Z).Subsingleton) (c : ∀ a ∈ s, ∃ i, ∃ Z ∈ 𝒵 i, a ∈ f i Z) : s.encard ≤ (Fintype.card ι * B : ℕ) := by
   have e : ∀ i, Nonempty (𝒵 i ↪ Fin B) := fun i => by
     have := (finite_of_encard_le_coe (b i)).fintype
@@ -72,7 +72,7 @@ theorem left_independent_input_proof {α ι : Type} [Fintype ι] {s : Set α} (�
     exact h j _ Y.2 u v
   exact this _ _ _ _ q (m a a.2) (m a' a'.2)
 
-theorem discriminant_estimates_le_bound {N c D : ℕ} (h : N + 8 ≤ c) (e : D = (N + 1) * (c + 2) ^ N) :
+theorem chart_count_le_tower_bound {N c D : ℕ} (h : N + 8 ≤ c) (e : D = (N + 1) * (c + 2) ^ N) :
     (N + 1) * (D + 1) * (2 * (D + 1) + 4) ^ ((N + 2) * (c + N) ^ N + (D + (N + 1)) ^ (N + 1)) ≤ 2 ^ c ^ 2 ^ (N + 8) := by
   obtain ⟨v, hvEq⟩ : ∃ v, v = c * (c * c) ^ N := ⟨_, rfl⟩
   have a1 : D ≤ v := e ▸ hvEq ▸ Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by nlinarith) _)

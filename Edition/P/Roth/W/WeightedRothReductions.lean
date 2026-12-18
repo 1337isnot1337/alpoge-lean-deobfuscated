@@ -55,13 +55,13 @@ theorem perFormWeightedValueBound_of_effective (h : EffectiveWeightedValueBound)
   simpa using hX
 
 theorem exists_ternaryPrimeSelectionBound_of_existsSelectionBound (hC : UniformSelection.Core.ExistsSelectionBound) (k : ℕ) (hk : 3 ≤ k) :
-    ∃ J₀ Q : ℕ, PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q :=
+    ∃ J₀ Q : ℕ, PrimeSelectionVanishing (Fin 3) Unit Unit 2 1 k J₀ Q :=
   hC (Fin 3) Unit Unit 2 1 k (by rw [Fintype.card_fin]; omega)
     (by rw [Fintype.card_unit]; omega) (by rw [Fintype.card_unit]; omega) (by norm_num) (by omega)
     (by omega)
 
 theorem effectiveWeightedValueBound_of_auxiliaryConstruction (hP : AuxiliaryParametersAchievable) (hL : AuxiliaryConstructionImpliesWeightedBound)
-    (hk : ∀ k : ℕ, 3 ≤ k → ∃ J₀ Q : ℕ, PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q) : EffectiveWeightedValueBound := by
+    (hk : ∀ k : ℕ, 3 ≤ k → ∃ J₀ Q : ℕ, PrimeSelectionVanishing (Fin 3) Unit Unit 2 1 k J₀ Q) : EffectiveWeightedValueBound := by
   intro a b δ β hβ hBeta_le_gap
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt hβ
   by_cases hd : 0 < a ∧ a ≤ b ∧ a + b < δ

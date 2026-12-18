@@ -16,12 +16,12 @@ open ArithmeticCore.Complete2.IdealSheafHeightBounds ArithmeticCore.EffectiveTra
 def importedProjectiveLevelBound (g : ℕ) : ℕ := 10 ^ 10 * (g + 2) ^ 2
 def projectiveSizeBound (g : ℕ) : ℕ := size (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2)
 def adjustedLevel (g n : ℕ) : ℕ := projectiveSizeBound g + (Nat.log 2 (n + 1) + 1)
-def exists_basis_rank_le_card_sq (g : ℕ) : ℕ := 2 ^ (projectiveSizeBound g + 1)
+def expProjectiveSizeBound (g : ℕ) : ℕ := 2 ^ (projectiveSizeBound g + 1)
 def initialTransferCost (g : ℕ) : ℕ+ := transferCost 1 (size (g + 1 + endpointCutWeight (g + 1) 5))
-def combinedTransferCost (g : ℕ) : ℕ+ := transferCost (initialTransferCost g) (size (exists_basis_rank_le_card_sq g +
-    endpointCutWeight (exists_basis_rank_le_card_sq g) 4)) *
-  (initialTransferCost g ^ (g + 1) * transferCost (initialTransferCost g) (size (exists_basis_rank_le_card_sq g +
-      endpointCutWeight (exists_basis_rank_le_card_sq g) 5))) *
+def combinedTransferCost (g : ℕ) : ℕ+ := transferCost (initialTransferCost g) (size (expProjectiveSizeBound g +
+    endpointCutWeight (expProjectiveSizeBound g) 4)) *
+  (initialTransferCost g ^ (g + 1) * transferCost (initialTransferCost g) (size (expProjectiveSizeBound g +
+      endpointCutWeight (expProjectiveSizeBound g) 5))) *
     transferCost (initialTransferCost g) (size (g + 1 + endpointCutWeight (g + 1) 5))
 def finalTowerBound (g n : ℕ) : ℕ := expTower 3 (10 ^ 15 * (powerDegreeBound (FourPointHypotheses.baseGrowth 0)^[9] g
     (adjustedLevel g n) + 1) ^ 5)
@@ -49,11 +49,11 @@ def LocalHeightTransferOfWitnesses : Prop := ∀ (F : Type) [Field F] [NumberFie
 
 def AtlasHeightEstimateTransfer : Prop := ∀ e err, GermLogJacobianPlaceSumBound e err →
   ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n d => e g (adjustedLevel g n) d +
-      size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3))
+      size (expProjectiveSizeBound g + endpointCutWeight (expProjectiveSizeBound g) 3))
     fun g n d L => err g (adjustedLevel g n) d L + d * (1 + 2 * log (combinedTransferCost g : ℕ))
 
-def TowerBoundsForTransferCosts : Prop := ∀ g n d, let c := size (exists_basis_rank_le_card_sq g +
-    endpointCutWeight (exists_basis_rank_le_card_sq g) 3) + 2 * Nat.log 2 (combinedTransferCost g) + 4
+def TowerBoundsForTransferCosts : Prop := ∀ g n d, let c := size (expProjectiveSizeBound g +
+    endpointCutWeight (expProjectiveSizeBound g) 3) + 2 * Nat.log 2 (combinedTransferCost g) + 4
   finalTowerBound g n + c ≤ atlasTowerBound g n ∧ tangentMinorTowerBound (g + d) (adjustedLevel g n) + (d +
       1) * c ≤ atlasTowerBound (g + d) n ∧
     atlasTowerBound (g + d) g ≤ uniformTowerBound (g + d)
@@ -72,11 +72,11 @@ def ValuationMatrixEstimate : Prop := ProductFormulaProperties → DualBasisAndA
 def TowerParameterBounds : Prop := FourPointHypotheses.GrowthIterationProperties → TowerBoundsForTransferCosts
 def InequalityConsequences : Prop := TowerBoundsForTransferCosts →
   ((ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n d => tangentMinorTowerBound (g + d)
-      (adjustedLevel g n) + size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3))
+      (adjustedLevel g n) + size (expProjectiveSizeBound g + endpointCutWeight (expProjectiveSizeBound g) 3))
       fun g n d L => L + tangentMinorTowerBound (g + d) (adjustedLevel g n) + d * (1 + 2 * log (combinedTransferCost g : ℕ))) →
     ExplicitTowerBounds.ExplicitAtlasPlaceBound ∧ SharpIdealAtlasInequality uniformTowerBound) ∧
   ((ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n _ => finalTowerBound g n +
-      size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3)) fun g n d L =>
+      size (expProjectiveSizeBound g + endpointCutWeight (expProjectiveSizeBound g) 3)) fun g n d L =>
       finalTowerBound g n * (d * (1 + log d) ^ finalTowerBound g n + L) + d + d * (1 + 2 * log (combinedTransferCost g : ℕ))) →
     DegreeUniformAtlasHeightBound)
 def FinalReduction : Prop := ProductFormulaProperties → Complete2.FiniteAtlasExistence → BigDivisorIsBigBy →

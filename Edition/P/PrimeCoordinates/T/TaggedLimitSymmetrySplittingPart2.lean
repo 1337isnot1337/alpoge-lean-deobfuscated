@@ -23,7 +23,7 @@ theorem exists_renaming_of_fiberCount_eq {Γ : Type} [Fintype Γ] {E E' : Sample
 theorem controlledApprox_rename (g : RenamingGroup) {Ξ x y : W.M.F} (h : ControlledApprox Ξ x y) : ControlledApprox (g • Ξ) (g • x) (g • y) := by
   unfold ControlledApprox asymptoticDist at h ⊢
   simpa only [← smul_comm g _ Ξ, ← smul_box2, _root_.dist_smul] using h
-variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G) {u Φ : W.M.F}
+variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : WindowParameterBounds p η l) (hG : Good D η l j G) {u Φ : W.M.F}
 include h hG
 theorem HasTaggedMatrixLimit.swap_tagged_limit_box (hΦ : HasTaggedMatrixLimit O u Φ) : Φ ⊞₂ upperThreshold η l • G.up (j + 1) (inputCoord p j 2) =
     rho2 _ evenEmbedding (swapBasis p j 1 2) • Φ ⊞₂ upperThreshold η l • G.up (j + 1) (inputCoord p j 1) := by
@@ -79,7 +79,7 @@ theorem HasTaggedMatrixLimit.split (hΦ : HasTaggedMatrixLimit O u Φ) : Φ = up
           (fst_factors_through_pair _ _) (A 1) (B 1) hSmulPhiFixed, ← e₀, ← smul_stabilizer_proj, e₀,
           (show Invariant2 (inputCoord p j 0) (stabilizerProj (inputCoord p j 0) Φ) from
             (subcone_projection_estimates (stabilizer_fixed_closed_subcone _).1 (stabilizer_fixed_closed_subcone _).2 Φ).1) g e₀]
-theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O u Φ) {a a' : ℝ → ℝ≥0} (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l) a a' u) :
+theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O u Φ) {a a' : ℝ → ℝ≥0} (hu : SaturatedFiltration O (zeroTwoThreeMass p l) a a' u) :
     O.Lift (upperThreshold η l) (energy η l) (orbitExtension (inputCoord p j 0) (stabilizerProj (inputCoord p j 0) Φ)) := by
   have sp := hΦ.split h hG
   set y := stabilizerProj (inputCoord p j 0) Φ
@@ -122,7 +122,7 @@ theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O u Φ) {a a' : �
   have le : Le q fun E => upperThreshold η l • partitionValue W E := by
     obtain ⟨τ, t₀, t₁, t₂, fixed⟩ := hu.shift
     obtain ⟨-, hInputNondegenerate, i₂⟩ := nondegenerate_pair_iff.1 (nondegenerate_input_and_two (p := p) (j := j))
-    have pl : FixedByFiniteCoordStabilizer (residue_zero_iff_exists_nsmul p l • partitionValue W (inputCoord p j 2) ⊞₂ u) :=
+    have pl : FixedByFiniteCoordStabilizer (zeroTwoThreeMass p l • partitionValue W (inputCoord p j 2) ⊞₂ u) :=
       Invariant2.fixed_by_finite_coord_stabilizer (Z := pair2 (digitCoordPair p j 0 1) (inputCoord p j 2)) ((cf _).box _
         (((cf _).smul _ _ (partitionElement_fixedByStabilizer hInputNondegenerate.1)).mono (snd_factors_through_pair _ _)) _ (hu.fix.mono (fst_factors_through_pair _ _)))
       nondegenerate_input_and_two.1

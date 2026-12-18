@@ -15,16 +15,16 @@ noncomputable section
 namespace UniformBounds2.JacobianHeightBounds
 open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set Module
 variable {k F K L M σ τ ι : Type} [Field k] [CharZero k] [Field F] [Field K] [Field L] [Field M] [Algebra k K] [Algebra k L] [Fintype σ] [DecidableEq σ] {z : σ → K} {φ : K →ₐ[k] L}
-theorem derivation_eq_zero_of_basis2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hFinGen2 : FinitelyGeneratedExtension k K) (hTranscBasis2 : IsTranscendenceBasis k z) (θ : Derivation k L L) (h : ∀ b, θ (φ (z b)) = 0) (a : K) : θ (φ a) = 0 := by
-  obtain ⟨D, f⟩ := exists_homogeneousCoefficients left_supplement_of_base hFinGen2 hTranscBasis2
+theorem derivation_eq_zero_of_basis2 (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hFinGen2 : FinitelyGeneratedExtension k K) (hTranscBasis2 : IsTranscendenceBasis k z) (θ : Derivation k L L) (h : ∀ b, θ (φ (z b)) = 0) (a : K) : θ (φ a) = 0 := by
+  obtain ⟨D, f⟩ := exists_homogeneousCoefficients hDualDerivations hFinGen2 hTranscBasis2
   have := f.sector_and_auxiliary_inputs
   simp [chain_of_normal f.dual φ θ a, h]
 variable [Algebra k F] [Algebra F L] [IsScalarTower k F L] [Fintype τ] [DecidableEq τ] {t : τ → F} {D₀ : τ → Derivation k F F} {D : σ → Derivation F L L}
   {m c l r : ℕ} {b : Fin l → F} {x : Fin r → L}
 variable (φ z t m c b x) in
-def UniformTaggedBound : Prop := ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ∃ g ≠ (0 : F), ∃ e : ℕ, ForAllIndependentEmbeddings k F L (Λ × Fin r) fun M _ _ _ _ j => ∀ derivs2, hFLe3 (k := k) (Z t (φ ∘ z) j) derivs2 →
+def UniformTaggedBound : Prop := ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ∃ g ≠ (0 : F), ∃ e : ℕ, ForAllIndependentEmbeddings k F L (Λ × Fin r) fun M _ _ _ _ j => ∀ derivs2, TranscendenceBasisWithDualDerivations (k := k) (Z t (φ ∘ z) j) derivs2 →
   TaggedIndex derivs2 m (fun O => ht (algebraMap F M ∘ b) O ^ c * ht (fun p : (Λ × Fin r) × σ => j p.1 (φ (z p.2))) O ^ e) (g • commutator3 x j)
-variable (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis) (hOrderBound9 : UniformBounds2.localJacobianBoundProperties) (pow : UniformBounds2.GenericCompositumExists) (gauss_norm_mul : UniformBounds2.gaussLemmaStatement) (f₀ : hFLe3 t D₀) (hHomogCoeffs2 : hFLe3 (φ ∘ z) D) (interp : FinitenessOverClosure F L)
+variable (left_supplement_of_base : UniformBounds2.DualDerivationsAndJacobianChange) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis) (hOrderBound9 : UniformBounds2.localJacobianBoundProperties) (pow : UniformBounds2.GenericCompositumExists) (gauss_norm_mul : UniformBounds2.gaussLemmaStatement) (f₀ : TranscendenceBasisWithDualDerivations t D₀) (hHomogCoeffs2 : TranscendenceBasisWithDualDerivations (φ ∘ z) D) (interp : FinitenessOverClosure F L)
   (hFinGen2 : FinitelyGeneratedExtension k K) (hFiniteClosure2 : FinitenessOverClosure k K) (hGridBoundary4 : GridBoundary F φ) (hTranscBasis2 : IsTranscendenceBasis k z) (m0 : 0 < m) (sz : UniformTaggedBound z φ t m c b x)
 include left_supplement_of_base dvr_of_transcendence_center valuation_div_eq_one_iff hOrderBound9 pow gauss_norm_mul f₀ hHomogCoeffs2 interp hFinGen2 hFiniteClosure2 hGridBoundary4 hTranscBasis2 m0 sz
 theorem exists_tagged_bound_coeffs [Algebra F M] [Algebra k M] [IsScalarTower k F M] {j : Unit × Fin r → L →ₐ[F] M} (P : IsIndependentCompositum j) [Fintype ι] {p : ι → F} {κ : ι → compositumField φ j} (li : LinearIndependent k κ)
@@ -69,7 +69,7 @@ theorem exists_tagged_bound_coeffs [Algebra F M] [Algebra k M] [IsScalarTower k 
   exact ((mul_le_mul' le_rfl (mul_le_mul' (pow_le_pow_left' (valuation_le_maxValuation O (algebraMap F M' ∘ p) a) _) (pow_le_pow_left' (valuation_le_maxValuation O (algebraMap F M' ∘ p) a') _))).trans q).trans
     (mul_le_mul' ((mul_le_of_le_one_right' (pow_le_one' (ht_le_of_forall_valuation_le le_rfl fun s => (O.valuation_le_one_iff _).2 (mem (.inr s))) _)).trans (pow_le_pow_left' (height_map_le_of_comap_eq _ cp eβ.ge) c)) le_rfl)
 theorem flat (rel : UniformBounds2.BoundedSeminormKernelGenerators) (fin : UniformBounds2.TaggedSpanBound) (den : UniformBounds2.TaggedElementsDescend) (hFinOverClosure : FinitenessOverClosure k F) (li : LinearIndependent F x) {derivs4 : τ ⊕ σ → Derivation k L L}
-    (fL : hFLe3 (Sum.elim (algebraMap F L ∘ t) (φ ∘ z)) derivs4) (i : τ) (a : Fin r) : derivs4 (.inl i) (x a) ∈ span F (range x) := by
+    (fL : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap F L ∘ t) (φ ∘ z)) derivs4) (i : τ) (a : Fin r) : derivs4 (.inl i) (x a) ∈ span F (range x) := by
   have := charZero_of_algebra k F
   obtain ⟨M, _, _, j, P⟩ := pow.1 F L hHomogCoeffs2.fg (Unit × Fin r)
   letI : Algebra k M := ((algebraMap F M).comp (algebraMap k F)).toAlgebra
@@ -112,7 +112,7 @@ theorem flat (rel : UniformBounds2.BoundedSeminormKernelGenerators) (fin : Unifo
 end UniformBounds2.JacobianHeightBounds
 
 open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set UniformBounds2 in
-theorem UniformBounds2.JacobianHeightBounds.main_of_valuation_extension (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) : UniformBounds2.SubfieldDescentFGStep := by
+theorem UniformBounds2.JacobianHeightBounds.main_of_valuation_extension (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) : UniformBounds2.SubfieldDescentFGStep := by
   intro left_supplement_of_base valuation_div_eq_one_iff hOrderBound9 rel hFormRel pow fin den gauss_norm_mul wp k F L _ _ _ _ _ _ _ _ K _ _ φ _ hEmbed hAlgebraic hFinOverClosure hFinGen2 hFiniteClosure2 hGridBoundary4 W gt
   classical
   have := charZero_of_algebra k F
@@ -140,7 +140,7 @@ theorem UniformBounds2.JacobianHeightBounds.main_of_valuation_extension (dvr_of_
   obtain ⟨derivs4, hHomogDerivs⟩ := exists_homogeneousCoefficients left_supplement_of_base (FinitelyGeneratedExtension.trans hAlgebraic fL) (isTranscendenceBasis_sum_elim tt hHomogCoeffs2.tb)
   obtain ⟨m, m0, c, l, r, b, ψ, ⟨-, li, top⟩, H⟩ := bounded_field_representations left_supplement_of_base rel wp hEmbed F W τ κ t y hSurvives2 hAlgebraic tt hSurviveEq2 hBot gt
   have hPowNe := pow_ne_zero m (logJacobian_eq_mul left_supplement_of_base hHomogCoeffs2 f').1
-  have hW := fun i => derivation_mem_of_span (derivs4 (.inl i)) (fun c => ((f₀.base_proof hHomogDerivs c).1 i).symm ▸ W.algebraMap_mem _) hPowNe top (flat (b := b) (c := c) left_supplement_of_base dvr_of_transcendence_center valuation_div_eq_one_iff hOrderBound9 pow gauss_norm_mul f₀ hHomogCoeffs2 interp hFinGen2 hFiniteClosure2 hGridBoundary4 (hTranscBasis2.comp_equiv ε) m0
+  have hW := fun i => derivation_mem_of_span (derivs4 (.inl i)) (fun c => ((f₀.base_proof hHomogDerivs c).1 i).symm ▸ W.algebraMap_mem _) hPowNe top (flat (b := b) (c := c) left_supplement_of_base hAdaptedBasisProps valuation_div_eq_one_iff hOrderBound9 pow gauss_norm_mul f₀ hHomogCoeffs2 interp hFinGen2 hFiniteClosure2 hGridBoundary4 (hTranscBasis2.comp_equiv ε) m0
     (fun Λ _ _ => (H Λ).imp fun g h => ⟨h.1, _, fun M _ _ _ _ j P derivs2 f O hRight14 => size f₀ left_supplement_of_base rel pow gt.1 hBot interp ty hTransBasis hHomogCoeffs2 (by
       rintro _ ⟨a, rfl⟩
       obtain ⟨i, e⟩ := hs a.2

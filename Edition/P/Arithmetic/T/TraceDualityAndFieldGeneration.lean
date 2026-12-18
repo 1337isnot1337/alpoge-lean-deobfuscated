@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.RegularDifferentialsGenerate
+namespace ArithmeticCore.HankelDeterminantsAndCurves.RegularDifferentialsGenerate
 open Polynomial IntermediateField
 open ArithmeticResults.Curves2 (IsRegularDifferentialCoeff IntegralBasisData)
 
@@ -179,9 +179,9 @@ theorem eq_top_of_trace_orthogonal_subset [CharZero k] {E : IntermediateField k 
   have hpMem : algebraMap L K p ∈ E := (mem_extendScalars hF).mp p.2
   simpa using add_mem hz hpMem
 
-end ArithmeticCore.hData34.RegularDifferentialsGenerate
+end ArithmeticCore.HankelDeterminantsAndCurves.RegularDifferentialsGenerate
 
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open IntermediateField
 open ArithmeticResults.Curves2 (IntegralBasisData)
 
@@ -213,4 +213,4 @@ theorem regular_coeffs_generate_field : RegularDifferentialsGenerate := by
     simpa [IntegralBasisData.s] using h
   exact RegularDifferentialsGenerate.eq_top_of_trace_orthogonal_subset 𝓑 hF (fun z hz => RegularDifferentialsGenerate.mem_of_trace_orthogonal 𝓑 hF hω hDualMem5 hz)
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

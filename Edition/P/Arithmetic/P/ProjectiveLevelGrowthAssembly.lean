@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes monotonicity and explicit growth estimates for the projective level bound,
-then combines cancellation and algebraic estimates to obtain the larger polynomial bound.
+Bound the projective level function at parameters 0 and 1. Combine the growth estimates
+with denominator vanishing to contradict the unit condition in the forward chain.
 -/
 
 import P.Arithmetic.P.ParameterizedAugmentedGraphEquationsPart2
@@ -34,7 +34,7 @@ private theorem importedBound_le_pow (hGrowth49 : GrowthIterationProperties) (b 
 
 
 
-theorem level_one_assembly_bound : ForwardChainObstructionReduction := by
+theorem forward_chain_obstruction_reduction : ForwardChainObstructionReduction := by
   intro hBounds hGrowth49 cancel bound wide algebra γ α β κ _ _ _ _ den num ρ u n len y g hn hy hyg hden hnum hρ F _ _ J
     γ' c z τ M hP hRhoBound17 hγ' imported_bound_spec
   have hy1 : 1 ≤ y := by omega

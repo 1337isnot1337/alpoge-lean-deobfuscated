@@ -9,9 +9,9 @@ import P.PureShimura.P.ProjectiveHeightBoundsForModularForms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.IsFreeSeparatingTheta.H
+namespace PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta.H
 export PureShimura2.FurtherProperties (IsBoundedAlgebraic HasBoundedRepresentative siegelKernelSpanBound IntegralBoundedRelation Condition BoundedSeminormKernelGenerators boundedCoordinateWitness thetaHeightFromCommutingMatrices LinearDescentOfTrivialTorsionFiber ComplexStructureAlgebraicBound JointCoefficientBound TransformationBound IntegralBasisChange BoxColumnHeightBound denominatorBound ThetaSpanInductionStep uniformDegreeBoundStatement StructuralData boundedProjectiveInversePolynomials thetaRatioHeightBound existsGradedFamily boundedHeightBasis)
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A hPowDiv2.FieldPredicate2
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A SubdataAndModularForms.FieldPredicate2
 variable {A κ ι : Type} {β β' : ℝ} {d d' : ℕ}
 theorem isBoundedAlgebraic_sum2 (s : Finset ι) {f : ι → ℂ} (h : ∀ i ∈ s, IsBoundedAlgebraic β (f i)) (c : s.card ≤ Real.exp β') : IsBoundedAlgebraic (β' + β) (∑ i ∈ s, f i) := by
   simpa using FurtherProperties.P.ratio_scalar_descends s 1 f h (by simpa using c)
@@ -82,7 +82,7 @@ theorem boundedPoly_of_coeff_bounds (h : P.IsHomogeneous d) (c : ∀ μ, IsBound
   · rw [Real.exp_nat_mul]
     exact le_trans (by exact_mod_cast card_baseFamily_le κ d) (pow_le_pow_left₀ (by positivity) (Real.add_one_le_exp d) _)
 
-theorem exists_common_evaluation_basis2 {Y : Set A} {z : A → κ → ℂ} {e Δ Q m ρ : ℕ} {B : ℝ} (h : Condition Y 1 z e Δ Q B) (importedConstantZero : 0 ≤ B) (exists_injective_family_of_distinct_fibers : 0 ≤ β) (hQ : d' + d ≤ Q)
+theorem exists_common_evaluation_basis2 {Y : Set A} {z : A → κ → ℂ} {e Δ Q m ρ : ℕ} {B : ℝ} (h : Condition Y 1 z e Δ Q B) (hBNonneg : 0 ≤ B) (exists_injective_family_of_distinct_fibers : 0 ≤ β) (hQ : d' + d ≤ Q)
     {E : Fin m → MvPolynomial κ ℂ} (hE : ∀ j, BoundedAlgebraicHomogeneous β d (E j)) (hρ : (m + 1) * (Δ * (d' + 1) ^ e) ≤ ρ) :
     ∃ N ≤ ρ, ∃ R : Fin N → Fin m → MvPolynomial κ ℂ, (∀ t j, BoundedAlgebraicHomogeneous (ρ + ρ * (2 + (β + Q * B) + ρ)) d' (R t j)) ∧
       (∀ t i j, ∀ y ∈ Y, eval (z y) (R t i * E j - R t j * E i) = 0) ∧ ∀ R' : Fin m → MvPolynomial κ ℂ,
@@ -113,7 +113,7 @@ theorem exists_common_evaluation_basis2 {Y : Set A} {z : A → κ → ℂ} {e Δ
     have k : ∀ i, IsBoundedAlgebraic B ((l y • z y) i) := fun i => by simpa using l1 y y.2 i
     split_ifs
     · refine FurtherProperties.P.mono (FurtherProperties.P.mul ((monomial_boundedPoly μ).2 B _ k) ((hE j).2 B _ k)) ?_
-      have : ((d' + d : ℕ) : ℝ) * B ≤ Q * B := mul_le_mul_of_nonneg_right (Nat.cast_le.2 hQ) importedConstantZero
+      have : ((d' + d : ℕ) : ℝ) * B ≤ Q * B := mul_le_mul_of_nonneg_right (Nat.cast_le.2 hQ) hBNonneg
       push_cast at this
       linarith
     · exact FurtherProperties.P.topPath
@@ -149,4 +149,4 @@ theorem exists_common_evaluation_basis2 {Y : Set A} {z : A → κ → ℂ} {e Δ
     simp only [re, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum, mul_assoc]
     exact Finset.sum_comm
 
-end PureShimura2.hPowDiv2.IsFreeSeparatingTheta.H
+end PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta.H

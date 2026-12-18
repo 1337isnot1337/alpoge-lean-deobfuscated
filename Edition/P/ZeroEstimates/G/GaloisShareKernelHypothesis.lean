@@ -32,7 +32,7 @@ instance cyclotomicFieldIsGalois (N : ℕ) [NeZero N] : IsGalois ℚ (Cyclotomic
 instance dirichletConductorNeZero {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) : NeZero χ.conductor :=
   ⟨χ.conductor_ne_zero⟩
 
-noncomputable def logInner_congr_of_prod_eq (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N)
+noncomputable def dirichletValueOnGalois (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N)
     (c : CyclotomicField N ℚ ≃ₐ[ℚ] CyclotomicField N ℚ) : ℂ :=
   χ ((IsCyclotomicExtension.Rat.galEquivZMod N (CyclotomicField N ℚ) c : (ZMod N)ˣ) : ZMod N)
 

@@ -60,11 +60,11 @@ public theorem integral_model_valuation_bound : PadicEmbeddingStep := by
       | mem x hx =>
         obtain ⟨o, ho, rfl⟩ := hx
         rw [← RingHom.comp_apply, hPsiAlg]
-        exact ⟨(hValLeOneIff o).2 ho, hasLogDerivFrame_of_chart hClosed hch (fun z hz => (hValLeOneIff z).2 hz) ho⟩
+        exact ⟨(hValLeOneIff o).2 ho, hasBoundedDifferential_of_chart hClosed hch (fun z hz => (hValLeOneIff z).2 hz) ho⟩
       | algebraMap c =>
         rw [IsScalarTower.algebraMap_apply (𝓞 L₁) L₁ K', ← RingHom.comp_apply, hPsiInj.1,
           RingHom.comp_apply]
-        exact ⟨by rw [hvc]; exact (hw' _).2 (w'.valuation_le_one c), hasLogDerivFrame_const v _ _⟩
+        exact ⟨by rw [hvc]; exact (hw' _).2 (w'.valuation_le_one c), hasBoundedDifferential_const v _ _⟩
       | add x y _ _ hx hy =>
         rw [map_add]
         exact ⟨(Valuation.map_add _ _ _).trans (max_le hx.1 hy.1), hx.2.add hy.2⟩

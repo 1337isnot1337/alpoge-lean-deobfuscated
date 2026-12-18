@@ -185,10 +185,10 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K] {𝓑 : IntegralBasisDat
   (ψ : P.L →+* P'.L)
 
 private theorem evaluation_matrix_eq_map (hx : ∀ j f, ψ (P.x (.inl j) f) = P'.x (.inl j) f) :
-    (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P' (.inl j) b) =
-      ψ.mapMatrix (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) := by
+    (Matrix.of fun j b => coordinateValue P' (.inl j) b) =
+      ψ.mapMatrix (Matrix.of fun j b => coordinateValue P (.inl j) b) := by
   ext j b
-  simp [mul_vec_eq_of_cm_fixed_torsion, hx]
+  simp [coordinateValue, hx]
 
 private theorem coordinate_deriv_map (hx : ∀ j f, ψ (P.x (.inl j) f) = P'.x (.inl j) f)
     (hpd : ∀ j g, P'.pd (.inl j) (ψ g) = ψ (P.pd (.inl j) g)) (a : 𝓑.Index2) (g : P.L) :
@@ -247,7 +247,7 @@ private def pointRingGenerators : Set P.L :=
 private def pointSubring : Subring P.L := Subring.closure (pointRingGenerators P q)
 
 private def localizedPointSubring : Subring P.L :=
-  Subring.closure (pointRingGenerators P q ∪ {((Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det)⁻¹, (shiftedParameterProduct P 0)⁻¹})
+  Subring.closure (pointRingGenerators P q ∪ {((Matrix.of fun j b => coordinateValue P (.inl j) b).det)⁻¹, (shiftedParameterProduct P 0)⁻¹})
 
 variable {P q}
 
@@ -262,7 +262,7 @@ private theorem pointSubring_le_localizedPointSubring : pointSubring P q ≤ loc
   Subring.closure_mono Set.subset_union_left
 
 private theorem evaluation_det_mem_point_subring (hs : ∀ j b, 𝓑.s b ∈ (q j).1) :
-    (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det ∈ pointSubring P q :=
+    (Matrix.of fun j b => coordinateValue P (.inl j) b).det ∈ pointSubring P q :=
   det_mem_subring2 _ _ fun j b => embedding_mem_point_subring (hs j b)
 
 private theorem parameter_product_mem_point_subring (ht : ∀ j, 𝓑.t ∈ (q j).1) (e : ℕ) : shiftedParameterProduct P e ∈ pointSubring P q :=
@@ -295,7 +295,7 @@ private theorem partialDerivative_mem_localizedPointSubring (hs : ∀ j b, 𝓑.
     · exact key _ (parameter_product_mem_point_subring ht 0) (Subring.subset_closure (Or.inr (Or.inr rfl)))
 
 private theorem inv_entry_mem_localized_point_ring (hs : ∀ j b, 𝓑.s b ∈ (q j).1) (a j : 𝓑.Index2) :
-    (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j ∈ localizedPointSubring P q :=
+    (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j ∈ localizedPointSubring P q :=
   inv_entry_mem_of_det_inv_mem _ _ (fun j b => pointSubring_le_localizedPointSubring (embedding_mem_point_subring (hs j b)))
     (Subring.subset_closure (Or.inr (Or.inl rfl))) a j
 
@@ -378,9 +378,9 @@ private theorem localized_point_subring_le_agreement (hx : ∀ j f, ψ (P.x (.in
   · exact hb (Subring.subset_closure hg)
   · rcases hg with rfl | rfl
     · refine inv_mem_evaluation_agreement hz.inv hz'.inv (hb (evaluation_det_mem_point_subring hs)) ?_
-      rw [val_det3 z (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)
+      rw [val_det3 z (Matrix.of fun j b => coordinateValue P (.inl j) b)
         fun j b => (hz.mem (.inl j) _ (hs j b)).1]
-      have he : (Matrix.of fun j b => z.val (Matrix.of (fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b)) =
+      have he : (Matrix.of fun j b => z.val (Matrix.of (fun j b => coordinateValue P (.inl j) b) j b)) =
           Matrix.of fun j b => residueValue (q j) (𝓑.s b) := by
         ext j b
         exact (hz.mem (.inl j) _ (hs j b)).2
@@ -413,11 +413,11 @@ public theorem specialized_hankel_coeff_invariant : SpecializedHankelCoeffCompat
   let psiRestrict : localizedPointSubring P q →+* z'.A :=
     (ψ.toRingHom.comp (localizedPointSubring P q).subtype).codRestrict z'.A
       fun g => (mem_evaluation_agreement_subring.1 (hle g.2)).2.1
-  let w : M → 𝓑.Index2 → z'.A := fun i a => ⟨mul_vec_eq_of_cm_fixed_torsion P' (.inr i) a, (hz'.mem (.inr i) _ (hsx i a)).1⟩
+  let w : M → 𝓑.Index2 → z'.A := fun i a => ⟨coordinateValue P' (.inr i) a, (hz'.mem (.inr i) _ (hsx i a)).1⟩
   have hP' : taylorHankelDet P' e D = MvPolynomial.map z'.A.subtype (MvPolynomial.map psiRestrict H₀) := by
     rw [hankel_polynomial_eq_map ψ.toRingHom hx hpd, ← hH0, MvPolynomial.map_map, MvPolynomial.map_map]
     rfl
-  have hL : segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P' (.inr i)) (taylorHankelDet P' e D) = MvPolynomial.map z'.A.subtype
+  have hL : segmentPoint (fun i => coordinateValue P' (.inr i)) (taylorHankelDet P' e D) = MvPolynomial.map z'.A.subtype
       (MvPolynomial.eval₂ MvPolynomial.C (fun a => ∑ i, MvPolynomial.C (w i a) * MvPolynomial.X i)
         (MvPolynomial.map psiRestrict H₀)) := by
     rw [hP']

@@ -192,7 +192,7 @@ private lemma siegel_bounds_of_evalSup {g : ℕ} {τ : CoordinateFamily g}
       nlinarith
 
 private lemma sizeAtMost_of_reduced (hJ2 : hLambdaBounds) {g : ℕ} {c : ℝ} (hc : 0 < c) {τ : CoordinateFamily g}
-    (hτ : IsReduced3 c τ) : SizeAtMost2 (projective_chart_result_of_embedding τ) ((1 / 2 + 1 / c + 1 / c ^ 2) * (1 + imaginaryTrace τ)) := by
+    (hτ : IsReduced3 c τ) : SizeAtMost2 (upperTriangularCoords τ) ((1 / 2 + 1 / c + 1 / c ^ 2) * (1 + imaginaryTrace τ)) := by
   obtain ⟨hs, hdiag, hoff, hTauSpec, hTauBound⟩ := hτ
   have hT : ∀ k, (τ k k).im ≤ imaginaryTrace τ := fun k =>
     Finset.single_le_sum (f := fun i => (τ i i).im) (fun i _ => hc.le.trans (hdiag i))

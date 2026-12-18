@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 open MvPolynomial
 namespace SmoothHypersurfaces2
-namespace hOneLe11
+namespace SpecializationFiniteness
 theorem exists_specialization_of_adjoin_eq_top (K L ι κ : Type) [Field K] [CharZero K] [Field L] [Algebra K L] [Algebra.IsAlgebraic K L] [Finite κ] (x : ι → K) (T : κ → L)
     (top : IntermediateField.adjoin ℚ (Set.range x) = ⊤) : ∃ u : MvPolynomial ι ℚ, aeval x u ≠ 0 ∧ ∀ (F : Type) [Field F] [CharZero F] [IsAlgClosed F] (y : ι → F),
     (∀ P : MvPolynomial ι ℚ, aeval x P = 0 → aeval y P = 0) → aeval y u ≠ 0 → ∃ (A : Subring L) (ψ : A →+* F),
@@ -35,13 +35,13 @@ theorem fin {σ Ω : Type} [CommRing Ω] (D : Finset (σ →₀ ℕ)) (R : D →
   · exact fun P m P' m' e => MvPolynomial.ext _ _ fun α => (em (α ∈ D)).elim (fun a => congrFun e ⟨α, a⟩) fun a => (m.2 α a).trans (m'.2 α a).symm
 theorem mem_roots_map_of_eval_eq_zero {A Ω : Type} [CommRing A] [Field Ω] {f : A →+* Ω} {Q : Polynomial A} {z : Ω} (a : f Q.leadingCoeff ≠ 0) (b : Q.eval₂ f z = 0) : z ∈ (Q.map f).roots :=
   Polynomial.mem_roots'.2 ⟨fun e => a ((Polynomial.coeff_map f _).symm.trans (congrArg (Polynomial.coeff · Q.natDegree) e)), (Polynomial.eval_map _ _).trans b⟩
-end hOneLe11
+end SpecializationFiniteness
 theorem finite_transformed_specializations : SubstitutionLaws → FixedParameterOrbitFiniteness := by
   intro hSpec n d p K _ _ x τ g Q u₀ w gen hw hQ
-  obtain ⟨u, u0, h⟩ := hOneLe11.exists_specialization_of_adjoin_eq_top K (AlgebraicClosure K) (degreeMonomials n d) (Fin p ⊕ (Fin n × Fin n) ⊕ (Fin n × Fin n) ⊕ degreeMonomials n d) x
+  obtain ⟨u, u0, h⟩ := SpecializationFiniteness.exists_specialization_of_adjoin_eq_top K (AlgebraicClosure K) (degreeMonomials n d) (Fin p ⊕ (Fin n × Fin n) ⊕ (Fin n × Fin n) ⊕ degreeMonomials n d) x
     (Sum.elim (fun a => algebraMap K _ (τ a)) (Sum.elim (fun q => g.val q.1 q.2) (Sum.elim (fun q => (g⁻¹).val q.1 q.2) fun α => algebraMap K _ (aeval τ (Q α).leadingCoeff)⁻¹))) gen
   generalize algebraMap K (AlgebraicClosure K) = j at hQ h
-  refine ⟨u, u0, fun Ω _ _ _ v => ⟨(hOneLe11.fin (degreeMonomials n d) fun α => ((Q α.1).map (aeval v : MvPolynomial (Fin p) ℚ →ₐ[ℚ] Ω).toRingHom).roots).toFinset, fun y hy n0 hRoot => ?_⟩⟩
+  refine ⟨u, u0, fun Ω _ _ _ v => ⟨(SpecializationFiniteness.fin (degreeMonomials n d) fun α => ((Q α.1).map (aeval v : MvPolynomial (Fin p) ℚ →ₐ[ℚ] Ω).toRingHom).roots).toFinset, fun y hy n0 hRoot => ?_⟩⟩
   rw [map_mul] at n0
   obtain ⟨A, ψ, hPsiSpec, hP⟩ := h Ω y hy (left_ne_zero_of_mul n0)
   simp only [Sum.forall, Sum.elim_inl, Sum.elim_inr, Prod.forall, Subtype.forall] at hPsiSpec
@@ -55,5 +55,5 @@ theorem finite_transformed_specializations : SubstitutionLaws → FixedParameter
     exact (hQ α.1).2)
   obtain rfl : v = fun a => RingHom.id Ω (aeval y (w a) / aeval y u₀) := funext hRoot
   rw [(hz α.1).2.1]
-  exact hOneLe11.mem_roots_map_of_eval_eq_zero k.1 k.2
+  exact SpecializationFiniteness.mem_roots_map_of_eval_eq_zero k.1 k.2
 end SmoothHypersurfaces2

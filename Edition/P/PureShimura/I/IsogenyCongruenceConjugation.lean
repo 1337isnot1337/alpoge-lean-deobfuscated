@@ -13,7 +13,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.Auxiliary56.X
-open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.GaloisTransferData
+open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.GaloisTransferData
 open Z.logT (intMatrixSubring height_mul2 smul_mem_integral_of_den_dvd exists_mem_congruence_eq_one_add_smul basisChange_of_mem_congruence congr_one_of_mem_congruence exists_integral_of_congr_one eq_of_nat_smul_eq)
 open W (AdmissibleExtension isIrreducibleDatum boundedIntegralGeneratorData reindexRat)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 adCentralizer_mul_comm exists_scalar_mul)

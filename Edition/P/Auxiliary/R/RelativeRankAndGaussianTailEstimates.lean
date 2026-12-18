@@ -1,7 +1,7 @@
 /- Reading edition
-Develops lattice and relative rank inequalities, derives controlled approximation from
-exponential rank decay, and proves nonnegativity and right continuity properties of
-Gaussian tails.
+Proves modular lattice bounds, MeasuredSystem rel chain and split laws, and
+IsTagHomogeneous scaling of r.one2 by exp(c - d). Deduces AsymptoticallyLe from exp(c -
+y * δ) decay for δ > 0, plus gaussianTail nonnegativity and right continuity for σ > 0.
 -/
 
 module
@@ -44,13 +44,13 @@ theorem rel_le_sub_of_chain (hK : K ≤ X) (hX : X ≤ Y) {s t : ℝ} (hY : M.re
 theorem rel_eq_add_rel_inf (h : K ⊓ X ≤ T) : M.rel X K = M.rel X T + M.rel (X ⊓ T) K := by
   have trace : M.rel (X ⊓ T) (X ⊓ K) = M.rel (X ⊓ T) K :=
     M.rel_eq_of_inf_eq (by rw [← inf_assoc, inf_eq_left.2 inf_le_left])
-  rw [← M.rel_refl X K, M.rel_add (B := X ⊓ T) (le_inf inf_le_left ((inf_comm X K).le.trans h)) inf_le_left, M.rel_refl,
+  rw [← M.rel_inf_right X K, M.rel_add (B := X ⊓ T) (le_inf inf_le_left ((inf_comm X K).le.trans h)) inf_le_left, M.rel_inf_right,
     trace]
 end len
 
 theorem one_nonneg {C R : Type} (r : TaggedMatrixRank C R) (τ : Tag R) (u : Tag C) : 0 ≤ r.one2 τ u := NNReal.coe_nonneg _
 
-theorem one_eq_exp_mul_of_eigen {C R : Type} {r : TaggedMatrixRank C R} (hs : r.IsEigen) (τ : R) (u : C) (c d : ℝ) :
+theorem one_eq_exp_mul_of_eigen {C R : Type} {r : TaggedMatrixRank C R} (hs : r.IsTagHomogeneous) (τ : R) (u : C) (c d : ℝ) :
     r.one2 ⟨τ, d⟩ ⟨u, c⟩ = Real.exp (c - d) * r.one2 ⟨τ, 0⟩ ⟨u, 0⟩ := by
   have hc := hs.col (fun _ : Unit => (⟨τ, d⟩ : Tag R)) (fun _ : Unit => (⟨u, 0⟩ : Tag C)) 1 c
   have hr := hs.row (fun _ : Unit => (⟨τ, 0⟩ : Tag R)) (fun _ : Unit => (⟨u, 0⟩ : Tag C)) 1 d
@@ -60,12 +60,12 @@ theorem one_eq_exp_mul_of_eigen {C R : Type} {r : TaggedMatrixRank C R} (hs : r.
 
 theorem controlled_approx_of_exp_decay {C R : Type} {r : TaggedMatrixRank C R} (ρ : RankRealization r) {u : ℝ → Tag C} {τ : ℝ → Tag R} {c δ : ℝ}
     (hδ : 0 < δ) (h : ∀ y ≥ (0 : ℝ), r.one2 (τ y) (u y) ≤ Real.exp (c - y * δ)) :
-    ρ.M.ControlledApprox atTop (fun y => ρ.U (u y)) fun y => ρ.K (τ y) := by
+    ρ.M.AsymptoticallyLe atTop (fun y => ρ.U (u y)) fun y => ρ.K (τ y) := by
   have lim : Tendsto (fun y : ℝ => c - y * δ) atTop atBot :=
     tendsto_atBot_add_const_left _ c (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_mul_const hδ))
   refine .of_eventually_le_tendsto_zero (by simpa using ENNReal.tendsto_ofReal (Real.tendsto_exp_atBot.comp lim))
     ((eventually_ge_atTop 0).mono fun y hy => ?_)
-  rw [ρ.rel_U_K_eq_one]
+  rw [ρ.rel_U_K_eq_ofReal_singletonRank]
   exact ENNReal.ofReal_le_ofReal (h y hy)
 
 theorem gaussian_tail_nonneg (σ b : ℝ) : 0 ≤ gaussianTail σ b := measureReal_nonneg

@@ -8,7 +8,7 @@ import P.AdditionalResults.U.UltrafilterSpecializationsToNumberFields
 import P.AdditionalResults.D.DerivationsAndCanonicalDegree
 import P.AdditionalResults.S.SpecializationAtFinitePlaces
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial NumberField Height Filter
 variable {U : Ultrafilter ℕ} {Φ : Type} [Field Φ] [Algebra Qbar Φ] [OneVariableFunctionField Qbar Φ]
 
@@ -23,15 +23,15 @@ theorem UltrafilterSpecialization2.transfer (hL : finitePlaceApproximationBound)
   have hNonzero : ∀ c, t - algebraMap Qbar Φ c ≠ 0 := fun c => sub_ne_zero.2 (transcendental_iff_ne_algebra_map.1 ht c)
   have hfin : ∀ (v : IndexSet Qbar Φ) c, v.OrderGE (t - algebraMap Qbar Φ c) 1 → v.OrderGE t 0 := fun v c h => by
     simpa using (h.mono zero_le_one).add (v.ordGe_zero_algebraMap c)
-  obtain ⟨c₀, haux⟩ := hAux62.exists_regular_vanishing_with_height_bound (σ := σ) ht
+  obtain ⟨c₀, haux⟩ := FinitePlaceSpecialization.exists_regular_vanishing_with_height_bound (σ := σ) ht
   obtain ⟨M, hM⟩ := exists_nat_gt (max 0 (c₀ / (ε / 3)))
   have hMPos : (0 : ℝ) < M := (le_max_left _ _).trans_lt hM
   have hM1 : c₀ ≤ M * (ε / 3) := (div_le_iff₀ (by positivity)).1 ((le_max_right _ _).trans hM.le)
   obtain ⟨A, G₁, hASpec, hG1Spec, hA⟩ := haux (S₀.filter fun v => v.OrderGE t 0) M fun v hWitness => (Finset.mem_filter.1 hWitness).2
-  obtain ⟨G₂, hG₂⟩ := hAux62.eventually_at_places_forall_finite fun c : C => (hAux62.exists_place_with_order_bounds (σ := σ) ht (hNonzero c) ((S ∪ S₀).filter fun v => v.OrderGE t 0)
+  obtain ⟨G₂, hG₂⟩ := FinitePlaceSpecialization.eventually_at_places_forall_finite fun c : C => (FinitePlaceSpecialization.exists_place_with_order_bounds (σ := σ) ht (hNonzero c) ((S ∪ S₀).filter fun v => v.OrderGE t 0)
     (fun v hWitness => Finset.mem_filter.2 ⟨Finset.mem_union.2 (hS v c c.2 hWitness), hfin v c hWitness⟩)
     (fun v hWitness => (Finset.mem_filter.1 hWitness).2) (insert A G) (Finset.forall_mem_insert _ _ _ |>.2 ⟨hASpec, hG⟩)).and4
-    (hAux62.aeval_eq_of_int_polynomial_relation ![t, algebraMap Qbar Φ c, t - algebraMap Qbar Φ c] (X 2) (X 0 - X 1) (by simp))
+    (FinitePlaceSpecialization.aeval_eq_of_int_polynomial_relation ![t, algebraMap Qbar Φ c, t - algebraMap Qbar Φ c] (X 2) (X 0 - X 1) (by simp))
   refine ⟨insert t (C.image (algebraMap Qbar Φ)) ∪ (G₁ ∪ G₂), fun K _ hK T₀ => ?_⟩
   have hKt := hK t (Finset.mem_union_left _ (Finset.mem_insert_self _ _))
   have hKC : ∀ c ∈ C, c ∈ K := fun c hc => σ.algebraMap_mem_eventual_iff.1
@@ -39,10 +39,10 @@ theorem UltrafilterSpecialization2.transfer (hL : finitePlaceApproximationBound)
   obtain ⟨c₁, h1⟩ := hA K fun g hg => hK g (Finset.mem_union_right _ (Finset.mem_union_left _ hg))
   obtain ⟨T₁, h2⟩ := hG₂ K fun g hg => hK g (Finset.mem_union_right _ (Finset.mem_union_right _ hg))
   obtain ⟨c₂, h3⟩ := hL K (C.image (toSubfieldOrZero K)) (ε / 3) (by positivity)
-  choose T₂ hT₂ using fun c : Qbar => hAux62.finite_place_le_one_outside_finset (toSubfieldOrZero K c)
+  choose T₂ hT₂ using fun c : Qbar => FinitePlaceSpecialization.finite_place_le_one_outside_finset (toSubfieldOrZero K c)
   rw [Finset.card_image_of_injOn fun c hc c' hc' e => by rw [← toSubfield_coe_of_mem (hKC c hc), ← toSubfield_coe_of_mem (hKC c' hc'), e]] at h3
   have hEvent := σ.tendsto_height_specialization ht K hKt
-  filter_upwards [h1, h2, eventually_all.2 fun c : C => hAux62.eventually_val_in_subfield_algebra_map σ K c,
+  filter_upwards [h1, h2, eventually_all.2 fun c : C => FinitePlaceSpecialization.eventually_val_in_subfield_algebra_map σ K c,
     eventually_all.2 fun c : C => hEvent.eventually_gt_atTop (logHeight₁ (toSubfieldOrZero K c)),
     hEvent.eventually_ge_atTop ((c₂ + mass2 (T₀ ∪ (T₁ ∪ C.biUnion T₂)) + c₁ / M) / (ε / 3))] with n e1 e2 hCoeff19 hNotEq2 hRelBound
   obtain ⟨T, hT, hT'⟩ := h3 (σ.valInSubfield K n t) fun h => by
@@ -152,4 +152,4 @@ theorem UltrafilterSpecialization2.canonicalDegree_nonneg (hL : finitePlaceAppro
   rw [hBound]
   exact Int.add_one_le_of_lt (Int.cast_lt.1 h5)
 
-end E291425
+end ArithmeticBackground

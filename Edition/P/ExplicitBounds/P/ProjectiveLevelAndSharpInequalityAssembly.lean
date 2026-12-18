@@ -1,6 +1,10 @@
 /- Reading edition
-Obtains the projective input and proves the number-field height inequality for every
-degree and ε = 1/(n + 1), including the explicit triple-exponential bound.
+Assembles imported results only. It obtains the level seven projective estimate,
+the tangent relation at levels at least eight, and the projective input at all
+levels. It also assembles the sharp inequality statement for every degree and
+epsilon equal to one over the precision parameter plus one, together with the
+imported explicit tower bound. Warning: `projective_input` is a proved theorem,
+not an assumed input.
 -/
 
 import P.ExplicitBounds.A.ArithmeticModelIngredientAssembly
@@ -28,7 +32,7 @@ theorem projective_level_seven_estimate (a : ℕ) : HoldsAbove (importedProjecti
     arithmetic_bounds_of_forward_step denominator_product_bound2 slope_one_level_bound_holds simple_root_weight_bound_holds
         witt_filtration_forward_step
     weighted_root_sum_to_chart_transfer cover_of_degree_one_and_descent elimination_bounds_holds PrimeBounds.uniform_selection
-        IntegralCoordinateTransfer.code_size_satisfies_reduction
+        IntegralCoordinateTransfer.transferBound_satisfies_vanishing_reduction
     (WittPerturbations.homogenizeWittPoly witt_coordinate_results) PolynomialElimination.elim
         EffectiveChain.auxiliary_height_transfer_holds a
 

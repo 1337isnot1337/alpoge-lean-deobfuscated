@@ -1,7 +1,7 @@
 /- Reading edition
-Defines scale parameters, bounded filtration representations, approximate realizations of
-coordinate transformations, and hypotheses for constructing representatives and
-controlling positive and negative shears.
+Defines ScaleParameters and their numerical bounds. RepresentationHypotheses
+combines ScaleInequalities with small representatives and both positive and negative
+shear families. CanonicalScaleConditions specifies bounds for canonicalParameters.
 -/
 
 import P.Arithmetic.S.SignedDigitScaleLatticeEncoding
@@ -11,8 +11,8 @@ import P.ExplicitBounds.P.PrimeBlockTowerApproximation
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 structure ScaleParameters {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   level : PrimeFrameData d n
@@ -23,7 +23,7 @@ structure ScaleParameters {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) w
   D₀ : ℝ
   D₁ : ℝ
   scaleSq : ℝ
-  errorTerm : ℝ
+  chainStart : ℝ
   ρ : ℕ
   ρ₀ : ℕ
   k : ℕ
@@ -66,32 +66,32 @@ def representsWeights {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntR
   K.boundedFiltration c y ∧ TowerApproximation2.towerApproximation K.level Z a y e (i * K.π) (c * K.μ)
 
 def weightedMass {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ :=
-  ∑ α, EffectiveMixedShimuraModelForm.mass2 n K.level.κ (fun j => a (α, j)) * z α
+  ∑ α, GrowthScaleModels.weightedLevelMass n K.level.κ (fun j => a (α, j)) * z α
 
-structure NumericalBounds3 : Prop where
+structure ScaleInequalities : Prop where
   Q_lower_bound : 100 ≤ K.Q
-  n_pos2 : 0 < n
-  scaled_linear_term_le_fourth_pow : n ≤ K.Q
-  powerBound3 : (K.Q : ℝ) ^ 60 ≤ K.J
-  hQPowLower : (K.Q : ℝ) ^ 60 ≤ K.lambdaScale
-  hKBound6 : K.lambdaScale ^ 2 / 3 ≤ K.level.κ ∧ K.level.κ ≤ K.level.κ' ∧
+  n_pos : 0 < n
+  n_le_Q : n ≤ K.Q
+  Q_pow_sixty_le_J : (K.Q : ℝ) ^ 60 ≤ K.J
+  Q_pow_sixty_le_lambdaScale : (K.Q : ℝ) ^ 60 ≤ K.lambdaScale
+  kappaBounds : K.lambdaScale ^ 2 / 3 ≤ K.level.κ ∧ K.level.κ ≤ K.level.κ' ∧
     K.level.κ' ≤ 2 / 5 * K.lambdaScale ^ 2
-  levelBounds2 : 0 ≤ K.level.frameApproximationError ∧ K.level.frameApproximationError * (K.Q : ℝ) ^ 2 ≤ K.levelLambdaDivPow 60
+  frameApproximationBounds : 0 ≤ K.level.frameApproximationError ∧ K.level.frameApproximationError * (K.Q : ℝ) ^ 2 ≤ K.levelLambdaDivPow 60
   trace : K.level.stepApproximationError ≤ 1 / (K.Q : ℝ) ^ 60 ∧ K.level.η ≤ 1 / (K.Q : ℝ) ^ 60
-  exponent_le_vanishing_bound : 2 * K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) ^ 2 ≤ K.J / (K.Q : ℝ) ^ 60
+  degreeEstimate_bound : 2 * K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) ^ 2 ≤ K.J / (K.Q : ℝ) ^ 60
   low : K.Q ^ 60 * K.ρ ≤ K.level.quarterRootScale ∧ (K.Q : ℝ) ^ 60 * K.ρ * K.D₀ ≤ K.level.cutoffAt ∧
       K.J ≤ K.D₀ ∧
     K.lambdaScale ≤ K.ρ
   budgetBounds : 0 ≤ K.level.degreeErrorBudget ∧ K.level.degreeErrorBudget ≤ K.μ ∧ (K.Q : ℝ) ^ 20 * K.D₀ ≤ K.level.η * K.μ
-  cardLarge : (K.Q : ℝ) ^ 60 * K.μ < K.level.primeDivisors.card
+  cardLarge : (K.Q : ℝ) ^ 60 * K.μ < K.level.candidatePrimes.card
   pi_lower_bounds : 0 < K.π ∧ (K.Q : ℝ) ^ 60 * Real.exp (-K.scaleSq) ≤ K.π ∧
-    (K.Q : ℝ) ^ 60 * Real.exp (n * K.level.width2 - K.scaleSq) ≤ K.π
-  scaleWidthBound : 0 ≤ K.scaleSq ∧ 0 ≤ K.level.width2 ∧ K.scaleSq + K.level.width2 ≤ K.J / (K.Q
+    (K.Q : ℝ) ^ 60 * Real.exp (n * K.level.logPrimeUpperBound - K.scaleSq) ≤ K.π
+  scaleWidthBound : 0 ≤ K.scaleSq ∧ 0 ≤ K.level.logPrimeUpperBound ∧ K.scaleSq + K.level.logPrimeUpperBound ≤ K.J / (K.Q
       : ℝ) ^ 60 ∧
-    K.J / (K.Q : ℝ) ^ 12 + 2 * K.scaleSq ≤ K.errorTerm ∧ K.errorTerm ≤ 2 * (K.J / (K.Q : ℝ) ^ 12)
+    K.J / (K.Q : ℝ) ^ 12 + 2 * K.scaleSq ≤ K.chainStart ∧ K.chainStart ≤ 2 * (K.J / (K.Q : ℝ) ^ 12)
   sizesMem : K.scaleSq ∈ K.level.sizes ∧
-    ∀ i : ℕ, i ≤ K.Q ^ 13 + 1 → K.errorTerm + i * K.chainSpacing ∈ K.level.sizes
-  parameter_bounds : ∀ P ∈ K.level.primeDivisors, K.lambdaScale ^ 3 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * K.J ^ 10
+    ∀ i : ℕ, i ≤ K.Q ^ 13 + 1 → K.chainStart + i * K.chainSpacing ∈ K.level.sizes
+  parameter_bounds : ∀ P ∈ K.level.candidatePrimes, K.lambdaScale ^ 3 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * K.J ^ 10
   nodes : 2 ≤ K.k ∧ K.k * K.ρ₀ ≤ K.ρ ∧ K.k * K.D₁ ≤ K.D₀
 
 def hasSmallRepresentatives : Prop :=
@@ -104,11 +104,11 @@ def hasSmallRepresentatives : Prop :=
 structure ShearConditions {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntRandomVariable) (z : σ → ℝ)
     (α γ : σ) (a : σ × Fin n → ℝ≥0) (y : A.M.F) : Prop where
   hCoordFamily : ApproxProductUniform Z z 0
-  hundred_le_lam : ∀ δ, K.scaleSq ≤ z δ
+  scaleSq_le_z : ∀ δ, K.scaleSq ≤ z δ
   card : Fintype.card σ ≤ K.Q ^ 15
   ne : α ≠ γ
-  importedHeightGapProof : z γ + K.scaleSq ≤ z α
-  hCardBound4 : K.smallFiltration y
+  z_gap : z γ + K.scaleSq ≤ z α
+  isSmallFiltration : K.smallFiltration y
   rep : K.representsWeights Z a y (K.levelLambdaDivPow 60) 100 1
   interlacingTails : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)
   sum_le : ∑ x, (a x : ℝ) ≤ (K.Q : ℝ) ^ 28
@@ -119,8 +119,8 @@ def hasPositiveShearFamily : Prop :=
     (∀ u : ℕ, (u : ℝ) ≤ Real.exp K.J →
       K.representsWeights (updateLinearCombination Z α γ 1 u) ((K.k : ℝ≥0) • a) (h u) (K.k * (2 * K.levelLambdaDivPow 60)) 98 2)
           ∧
-    K.level.PrimeBlockPartition K.μ fun q => ∀ m : ℕ, dist ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h 0))
-      ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h ((q : ℕ) ^ m))) ≤ m * K.levelLambdaDivPow 60
+    K.level.HoldsOutsideExceptions K.μ fun q => ∀ m : ℕ, dist ((A.pl q).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h 0))
+      ((A.pl q).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h ((q : ℕ) ^ m))) ≤ m * K.levelLambdaDivPow 60
 
 def hasNegativeShearFamily : Prop :=
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntRandomVariable) (z : σ → ℝ) (α γ : σ)
@@ -132,11 +132,11 @@ def hasNegativeShearFamily : Prop :=
       L * LatticeReductionBounds.shiftedRelation A u G ((h 0).step c) ((h s).step ((c : ℝ) - G * K.k)) ≤
         K.k * d.D y - d.D (h 0) + K.J
 
-structure ScaleHypotheses2 : Prop where
-  numerical_bounds : K.NumericalBounds3
-  weightedMass_scale_spec : K.hasSmallRepresentatives
-  params_step_approx_spec : K.hasPositiveShearFamily
-  params_height_approx_spec : K.hasNegativeShearFamily
+structure RepresentationHypotheses : Prop where
+  numerical_bounds : K.ScaleInequalities
+  smallRepresentatives : K.hasSmallRepresentatives
+  positiveShearFamily : K.hasPositiveShearFamily
+  negativeShearFamily : K.hasNegativeShearFamily
 
 end ScaleParameters
 
@@ -158,7 +158,7 @@ def canonicalParameters {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S 
   D₀ := J ^ 2
   D₁ := J ^ (5 / 4 : ℝ)
   scaleSq := t ^ 2
-  errorTerm := initialChainSize J t Q
+  chainStart := initialChainSize J t Q
   ρ := ⌊J ^ (1 / 10 : ℝ)⌋₊
   ρ₀ := ⌊t ^ (b + 16)⌋₊
   k := Q ^ 122
@@ -166,11 +166,11 @@ def canonicalParameters {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S 
 structure CanonicalScaleConditions {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (b C : ℕ) (J t : ℝ)
     (Q : ℕ) : Prop where
   num : PrimeFrameScaleBounds S b J t
-  hundred_le_lam : LargeScaleConditions n b C S.degreeEstimateConstant J t
+  largeScaleConditions : LargeScaleConditions n b C S.degreeEstimateConstant J t
   Q_lower_bound : 100 ≤ Q
-  n_pos2 : 0 < n
-  scaled_linear_term_le_fourth_pow : n ≤ Q
+  n_pos : 0 < n
+  n_le_Q : n ≤ Q
   t_lower_bound : (Q : ℝ) ^ 200 ≤ t
   sizes : S.sizes = scaleSizes J t Q
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

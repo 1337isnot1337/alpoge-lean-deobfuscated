@@ -64,7 +64,7 @@ theorem low_mem_digit_sum_set {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p �
   ⟨prefixWeight3 γ j, prefix_weight_admissible h j, rfl⟩
 
 section One
-variable (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l)
+variable (h : PrimeCoordinates.WindowBounds p η l) (L : OrderedLevels D η l)
 include h
 theorem controlled_approx_level_up_low (hj : j ≤ n) (hE : Uniform2 E) :
     ControlledApprox (prefixPartitionSum W n E) ((L.G j).up n E) (low D n (windowWeight η l) j E) :=
@@ -97,7 +97,7 @@ theorem tagged_slot_index_pow_of_level_le_add (i : Fin 2) (hj : j ≤ n) (hj' : 
 end One
 
 section Two
-variable (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l') (L : OrderedLevels D η l)
+variable (h : PrimeCoordinates.WindowBounds p η l) (h' : PrimeCoordinates.WindowBounds p η' l') (L : OrderedLevels D η l)
   (L' : OrderedLevels D η' l')
 include h h'
 theorem gram_levels_le_min_mul_log_inner (hj : j ≤ n) (hj' : j' ≤ n) (hE : Uniform2 E) :
@@ -118,19 +118,19 @@ theorem mul_dyadic_scale_le_gram_of_window_subset (sub : joinShiftedUnit η' l' 
 end Two
 
 omit [Fact p.Prime] in
-theorem lo_pos (h : PrimeCoordinates.Orthogonal2 p η l) : 0 < lo η l := by
+theorem lo_pos (h : PrimeCoordinates.WindowBounds p η l) : 0 < lo η l := by
   rw [lo]; nlinarith [h.hComponent9, h.one_le_l]
 
 omit [Fact p.Prime] in
-theorem lo_lt_hi3 (h : PrimeCoordinates.Orthogonal2 p η l) : lo η l < hi2 η l := by
+theorem lo_lt_hi3 (h : PrimeCoordinates.WindowBounds p η l) : lo η l < hi2 η l := by
   rw [lo, hi2]; nlinarith [h.hEtaPos, h.one_le_l]
 
 omit [Fact p.Prime] in
-theorem five_mul_hi_lt_six_mul_lo (h : PrimeCoordinates.Orthogonal2 p η l) : 5 * hi2 η l < 6 * lo η l := by
+theorem five_mul_hi_lt_six_mul_lo (h : PrimeCoordinates.WindowBounds p η l) : 5 * hi2 η l < 6 * lo η l := by
   rw [lo, hi2]; nlinarith [h.hComponent9, h.one_le_l]
 
 omit [Fact p.Prime] in
-theorem dyadic_scale_eq_log_hi_sub_log_lo (h : PrimeCoordinates.Orthogonal2 p η l) : logWindowWidth η = Real.log (hi2 η l) - Real.log (lo η l) := by
+theorem dyadic_scale_eq_log_hi_sub_log_lo (h : PrimeCoordinates.WindowBounds p η l) : logWindowWidth η = Real.log (hi2 η l) - Real.log (lo η l) := by
   rw [← Real.log_div (lo_pos h |>.trans (lo_lt_hi3 h)).ne' (lo_pos h).ne', logWindowWidth, hi2, lo,
     mul_div_mul_left _ _ (by linarith [h.one_le_l] : (0 : ℝ) < l).ne']
 
@@ -144,7 +144,7 @@ theorem log_inner_window_indicators_eq_zero (h : min (hi2 η l) (hi2 η' l') ≤
     weightInner p (windowWeight η l) (windowWeight η' l') = 0 := by
   simp only [weightInner, window_indicator_mul_eq_indicator_inter, Set.Ioo_eq_empty_of_le h, Set.indicator_empty, integral_zero]
 
-theorem log_inner_window_indicators_of_intersection (h : PrimeCoordinates.Orthogonal2 p η'' l'') (a : lo η'' l'' = max (lo η l) (lo η' l'))
+theorem log_inner_window_indicators_of_intersection (h : PrimeCoordinates.WindowBounds p η'' l'') (a : lo η'' l'' = max (lo η l) (lo η' l'))
     (b : hi2 η'' l'' = min (hi2 η l) (hi2 η' l')) : weightInner p (windowWeight η l) (windowWeight η' l') = logWindowWidth η'' := by
   rw [weightInner, ← h.integral_window_indicator.1]
   congr 1
@@ -153,8 +153,8 @@ theorem log_inner_window_indicators_of_intersection (h : PrimeCoordinates.Orthog
   simp only [windowWeight, joinShiftedUnit, Set.indicator_apply]
   split_ifs <;> simp
 
-theorem level_up_eq_box_of_window_split (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l')
-    (h'' : PrimeCoordinates.Orthogonal2 p η'' l'') (L : OrderedLevels D η l) (L' : OrderedLevels D η' l')
+theorem level_up_eq_box_of_window_split (h : PrimeCoordinates.WindowBounds p η l) (h' : PrimeCoordinates.WindowBounds p η' l')
+    (h'' : PrimeCoordinates.WindowBounds p η'' l'') (L : OrderedLevels D η l) (L' : OrderedLevels D η' l')
     (L'' : OrderedLevels D η'' l'') (a : lo η' l' = lo η l) (b : hi2 η' l' = lo η'' l'')
     (c : hi2 η'' l'' = hi2 η l) (hj : j ≤ n) (hE : Uniform2 E) :
     (L.G j).up n E = (L'.G j).up n E ⊞₂ (L''.G j).up n E := by
@@ -174,9 +174,9 @@ theorem level_up_eq_box_of_window_split (h : PrimeCoordinates.Orthogonal2 p η l
   linarith
 
 variable (D) in
-theorem exists_ordered_levels_on_subinterval (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) {a b : ℝ} (ha : lo η l ≤ a)
+theorem exists_ordered_levels_on_subinterval (h : PrimeCoordinates.WindowBounds p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) {a b : ℝ} (ha : lo η l ≤ a)
     (hab : a < b) (hb : b ≤ hi2 η l) :
-    ∃ η' l', PrimeCoordinates.Orthogonal2 p η' l' ∧ lo η' l' = a ∧ hi2 η' l' = b ∧ Nonempty (OrderedLevels D η' l') := by
+    ∃ η' l', PrimeCoordinates.WindowBounds p η' l' ∧ lo η' l' = a ∧ hi2 η' l' = b ∧ Nonempty (OrderedLevels D η' l') := by
   obtain ⟨h2, hp⟩ := (Set.Ioo_subset_Ioo_iff (lo_lt_hi3 h)).1 hI
   obtain ⟨η', l', h', e, e'⟩ :=
     exists_levels_of_short h.hSevenLeP4 (by linarith) hab (by linarith) (by linarith [five_mul_hi_lt_six_mul_lo h])
@@ -186,8 +186,8 @@ def ImportedBelow (L' : OrderedLevels D η' l') (L : OrderedLevels D η l) : Pro
   ∀ ⦃n j : ℕ⦄, j ≤ n → ∀ ⦃E : SampleDomain → ZMod (p ^ n)⦄, Uniform2 E → ∀ ⦃u : W.M.F⦄, Invariant2 E u →
     pairing2 u ((L'.G j).up n E) ≤ pairing2 u ((L.G j).up n E)
 
-theorem imported_below_of_window_split (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l')
-    (h'' : PrimeCoordinates.Orthogonal2 p η'' l'') (L : OrderedLevels D η l) (L' : OrderedLevels D η' l')
+theorem imported_below_of_window_split (h : PrimeCoordinates.WindowBounds p η l) (h' : PrimeCoordinates.WindowBounds p η' l')
+    (h'' : PrimeCoordinates.WindowBounds p η'' l'') (L : OrderedLevels D η l) (L' : OrderedLevels D η' l')
     (L'' : OrderedLevels D η'' l'') (a : lo η' l' = lo η l) (b : hi2 η' l' = lo η'' l'')
     (c : hi2 η'' l'' = hi2 η l) : ImportedBelow L' L ∧ ImportedBelow L'' L := by
   refine ⟨fun n j hj E hE u hu => ?_, fun n j hj E hE u hu => ?_⟩ <;>
@@ -195,9 +195,9 @@ theorem imported_below_of_window_split (h : PrimeCoordinates.Orthogonal2 p η l)
     linarith [inner_box_left_of_compatible u ((L'.G j).up n E) ((L''.G j).up n E), gram_level_nonneg_of_fixed_by_stabilizer h'' L'' hj hE hu,
       gram_level_nonneg_of_fixed_by_stabilizer h' L' hj hE hu, inner_comm u ((L''.G j).up n E), inner_comm u ((L'.G j).up n E)]
 
-theorem exists_compatible_refinement (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l) {a : ℝ}
+theorem exists_compatible_refinement (h : PrimeCoordinates.WindowBounds p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l) {a : ℝ}
     (ha : lo η l ≤ a) (hb : a < hi2 η l) :
-    ∃ η' l', PrimeCoordinates.Orthogonal2 p η' l' ∧ lo η' l' = a ∧ hi2 η' l' = hi2 η l ∧
+    ∃ η' l', PrimeCoordinates.WindowBounds p η' l' ∧ lo η' l' = a ∧ hi2 η' l' = hi2 η l ∧
       ∃ L' : OrderedLevels D η' l', ImportedBelow L' L := by
   rcases ha.eq_or_lt with rfl | ha
   · exact ⟨η, l, h, rfl, rfl, L, fun _ _ _ _ _ _ _ => le_rfl⟩
@@ -205,9 +205,9 @@ theorem exists_compatible_refinement (h : PrimeCoordinates.Orthogonal2 p η l) (
   obtain ⟨η₂, l₂, h₂, e₂, f₂, ⟨L₂⟩⟩ := exists_ordered_levels_on_subinterval D h hI ha.le hb le_rfl
   exact ⟨η₂, l₂, h₂, e₂, f₂, L₂, (imported_below_of_window_split h h₁ h₂ L L₁ L₂ e₁ (f₁.trans e₂.symm) f₂).2⟩
 
-theorem exists_imported_below_with_hi (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l) {b : ℝ}
+theorem exists_imported_below_with_hi (h : PrimeCoordinates.WindowBounds p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l) {b : ℝ}
     (ha : lo η l < b) (hb : b ≤ hi2 η l) :
-    ∃ η' l', PrimeCoordinates.Orthogonal2 p η' l' ∧ lo η' l' = lo η l ∧ hi2 η' l' = b ∧
+    ∃ η' l', PrimeCoordinates.WindowBounds p η' l' ∧ lo η' l' = lo η l ∧ hi2 η' l' = b ∧
       ∃ L' : OrderedLevels D η' l', ImportedBelow L' L := by
   rcases hb.eq_or_lt with rfl | hb
   · exact ⟨η, l, h, rfl, rfl, L, fun _ _ _ _ _ _ _ => le_rfl⟩
@@ -215,7 +215,7 @@ theorem exists_imported_below_with_hi (h : PrimeCoordinates.Orthogonal2 p η l) 
   obtain ⟨η₂, l₂, h₂, e₂, f₂, ⟨L₂⟩⟩ := exists_ordered_levels_on_subinterval D h hI ha.le hb le_rfl
   exact ⟨η₁, l₁, h₁, e₁, f₁, L₁, (imported_below_of_window_split h h₁ h₂ L L₁ L₂ e₁ (f₁.trans e₂.symm) f₂).1⟩
 
-theorem mul_log_inner_le_gram_levels (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l') (hI : joinShiftedUnit η l ⊆ admissibleInterval p)
+theorem mul_log_inner_le_gram_levels (h : PrimeCoordinates.WindowBounds p η l) (h' : PrimeCoordinates.WindowBounds p η' l') (hI : joinShiftedUnit η l ⊆ admissibleInterval p)
     (L : OrderedLevels D η l) (L' : OrderedLevels D η' l') (hj : j ≤ j') (hj' : j' ≤ n) (hE : Uniform2 E) :
     j * weightInner p (windowWeight η l) (windowWeight η' l') ≤ pairing2 ((L.G j).up n E) ((L'.G j').up n E) := by
   have hu := ((L'.good j').up_properties_of_le h' hj').1.eqv.perm_apply_eq_of_fixes_torsion hE
@@ -237,7 +237,7 @@ omit [W.IsDense] in
 theorem log_inner_comm (γ γ' : ℝ → ℝ≥0) : weightInner p γ γ' = weightInner p γ' γ := by
   simp only [weightInner, mul_comm]
 
-theorem gram_levels_eq_min_mul_overlap (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l') (hI : joinShiftedUnit η l ⊆ admissibleInterval p)
+theorem gram_levels_eq_min_mul_overlap (h : PrimeCoordinates.WindowBounds p η l) (h' : PrimeCoordinates.WindowBounds p η' l') (hI : joinShiftedUnit η l ⊆ admissibleInterval p)
     (hI' : joinShiftedUnit η' l' ⊆ admissibleInterval p) (L : OrderedLevels D η l) (L' : OrderedLevels D η' l') (hj : j ≤ n) (hj' : j' ≤ n)
     (hE : Uniform2 E) :
     pairing2 ((L.G j).up n E) ((L'.G j').up n E) = (min j j' : ℕ) * weightInner p (windowWeight η l) (windowWeight η' l') := by

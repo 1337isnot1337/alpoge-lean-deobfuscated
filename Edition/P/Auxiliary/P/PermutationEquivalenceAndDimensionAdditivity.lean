@@ -203,7 +203,7 @@ theorem injective_cast_arithmeticAction {g : Matrix κ ι ℤ} (hg : Function.In
   rwa [← AuxiliaryTheory.arithmeticAction_mul_apply, ← AuxiliaryTheory.arithmeticAction_mul_apply, hs, AuxiliaryTheory.arithmeticAction_one_apply, AuxiliaryTheory.arithmeticAction_one_apply] at key
 
 theorem mass_intMap_of_injective {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) (S : A.M.Sub ι) :
-    FiniteRankModel.size2 (commutant_bound_of_pow_sub g S) = FiniteRankModel.size2 S := mass_map_of_injective (injective_cast_arithmeticAction hg) S
+    FiniteRankModel.size2 (mapIntMatrix g S) = FiniteRankModel.size2 S := mass_map_of_injective (injective_cast_arithmeticAction hg) S
 
 theorem binEntropy_mass_nonneg (U : A.M.Sub Unit) : 0 ≤ Real.binEntropy (FiniteRankModel.size2 U) := by
   have h0 : 0 ≤ FiniteRankModel.size2 U := ENNReal.toReal_nonneg

@@ -31,7 +31,7 @@ def RestrictScalarsHeightBound : Prop :=
     ∃ ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ, (∀ q, (ρ' q).totalDegree ≤ k) ∧
       (∀ q a, integerLogHeight ((ρ' q).coeff a) ≤ B + importedCRel d k * logDiscriminantScale F) ∧
       ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
-        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (of_le_const_level (Δ : 𝓞 F) (k + 1) (ρ i))
+        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (scaleByComplementaryDegree (Δ : 𝓞 F) (k + 1) (ρ i))
 
 def WittEmbeddingsOfNorm : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (d : ℕ) (θ : 𝓞 F) (f : Polynomial ℤ) (Δ : ℤ) (co : 𝓞 F →+ (Fin d → ℤ)),
@@ -51,7 +51,7 @@ def ExistsGoodPrimeIntegerVanishing : Prop :=
     (∀ q a, integerLogHeight ((ρ' q).coeff a) ≤ J / (((Q + 1) * importedBlockSize k : ℕ) : ℝ) + importedCRel d k *
         logDiscriminantScale F) →
     (∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
-        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (of_le_const_level (Δ : 𝓞 F) (k + 1) (ρ i))) →
+        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (scaleByComplementaryDegree (Δ : 𝓞 F) (k + 1) (ρ i))) →
     PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (importedBlockSize k) J₀ Q →
     J₀ ≤ J → (((Q + 1) * importedBlockSize k : ℕ) : ℝ) * (1 + Real.log |(discr F : ℝ)|) ≤ J →
     (∀ l, Real.log (max 1 (house (z l : F))) ≤ τ l * J ∧ τ l ≤ 1 / 5) →
@@ -76,7 +76,7 @@ def IntegerVanishingTransfers : Prop :=
     (∀ m : Fin d → ℤ, eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ))) →
     (∀ i, (ρ i).totalDegree ≤ k) →
     (∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
-        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (of_le_const_level (Δ : 𝓞 F) (k + 1) (ρ i))) →
+        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (scaleByComplementaryDegree (Δ : 𝓞 F) (k + 1) (ρ i))) →
     ¬ (p : ℤ) ∣ Δ → (∀ x, ∏ i, σ i x = ((Algebra.norm ℤ x : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p))) →
     IntegerWittVanishing p n s (importedBlockSize k) ρ' (fun q => τ q.1 + inverseQuadraticExponent k) (fun j =>
         γ j + inverseQuadraticExponent k * k) (signedNormForm co Nf z u) g

@@ -48,7 +48,7 @@ theorem DiscreteValuationData.hLiftCongr (h : DiscreteValuationData v ι ϖ) {P 
   obtain ⟨D, hD⟩ := Ideal.mem_span_singleton'.mp (hle hmem)
   exact ⟨D, by rw [mul_comm] at hD; rw [hD]; ring⟩
 
-theorem DiscreteValuationData.exists_power_series_correction (h : DiscreteValuationData v ι ϖ) (hy : v y ≤ 1) {f : O[X]} (hf : f.eval₂ ι y = 0)
+theorem DiscreteValuationData.exists_eval_mul_eq_uniformizer_mul (h : DiscreteValuationData v ι ϖ) (hy : v y ≤ 1) {f : O[X]} (hf : f.eval₂ ι y = 0)
     (hf' : v ((derivative f).eval₂ ι y) = 1) {a : O[X]} (ha : v (a.eval₂ ι y) < 1) :
     ∃ a₁ b₁ : O[X], v (b₁.eval₂ ι y) = 1 ∧ a.eval₂ ι y * b₁.eval₂ ι y = ι ϖ * a₁.eval₂ ι y := by
   classical
@@ -105,7 +105,7 @@ theorem DiscreteValuationData.exists_uniformizer_pow_mul_unit_relation (h : Disc
   | zero => exact absurd (h.norm_eval_le y hy a) (not_le.mpr (by simpa using hN))
   | succ N ih =>
     rcases (h.norm_eval_le y hy a).lt_or_eq with hlt | heq
-    · obtain ⟨a₁, b₁, hb₁, e⟩ := h.exists_power_series_correction y hy hf hf' hlt
+    · obtain ⟨a₁, b₁, hb₁, e⟩ := h.exists_eval_mul_eq_uniformizer_mul y hy hf hf' hlt
       have h1 : v (a.eval₂ ι y) = v (ι ϖ) * v (a₁.eval₂ ι y) := by
         have := congrArg v e; rwa [map_mul, map_mul, hb₁, mul_one] at this
       have ha₁ : v (ι ϖ) ^ N < v (a₁.eval₂ ι y) := by
@@ -283,25 +283,25 @@ public theorem smooth_point_factorization_proof : simpleRootExtensionStatement :
         · exact ⟨C (e : E), ⟨C e, by simp⟩, 1, one_mem _, by simp, by simp [j]⟩
       | one => exact ⟨1, one_mem _, 1, one_mem _, by simp, by simp⟩
       | add x x' _ _ hx hx' =>
-        obtain ⟨a, ha, b, hb, hValPos12, e⟩ := hx
+        obtain ⟨a, ha, b, hb, hDenNeZero, e⟩ := hx
         obtain ⟨a', ha', b', hb', hDenNeZero8, e'⟩ := hx'
         refine ⟨a * b' + a' * b, add_mem (mul_mem ha hb') (mul_mem ha' hb), b * b', mul_mem hb hb',
-          by simp [hValPos12, hDenNeZero8], ?_⟩
+          by simp [hDenNeZero, hDenNeZero8], ?_⟩
         simp only [map_add, map_mul]
         linear_combination aeval y b' * e + aeval y b * e'
       | neg x _ hx =>
-        obtain ⟨a, ha, b, hb, hValPos12, e⟩ := hx
-        exact ⟨-a, neg_mem ha, b, hb, hValPos12, by rw [map_neg, ← e]; ring⟩
+        obtain ⟨a, ha, b, hb, hDenNeZero, e⟩ := hx
+        exact ⟨-a, neg_mem ha, b, hb, hDenNeZero, by rw [map_neg, ← e]; ring⟩
       | inv x _ hx =>
-        obtain ⟨a, ha, b, hb, hValPos12, e⟩ := hx
+        obtain ⟨a, ha, b, hb, hDenNeZero, e⟩ := hx
         by_cases hx0 : x = 0
         · exact ⟨0, zero_mem _, 1, one_mem _, by simp, by simp [hx0]⟩
-        · refine ⟨b, hb, a, ha, by rw [← e]; exact mul_ne_zero hx0 hValPos12, ?_⟩
+        · refine ⟨b, hb, a, ha, by rw [← e]; exact mul_ne_zero hx0 hDenNeZero, ?_⟩
           rw [← e, ← mul_assoc, inv_mul_cancel₀ hx0, one_mul]
       | mul x x' _ _ hx hx' =>
-        obtain ⟨a, ha, b, hb, hValPos12, e⟩ := hx
+        obtain ⟨a, ha, b, hb, hDenNeZero, e⟩ := hx
         obtain ⟨a', ha', b', hb', hDenNeZero8, e'⟩ := hx'
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', by simp [hValPos12, hDenNeZero8], ?_⟩
+        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', by simp [hDenNeZero, hDenNeZero8], ?_⟩
         simp only [map_mul]
         linear_combination x' * aeval y b' * e + aeval y a * e'
     refine ⟨Subfield.closure (insert y (Set.range j)), π, ?_, ?_, ?_, ?_, ?_⟩
@@ -321,12 +321,12 @@ public theorem smooth_point_factorization_proof : simpleRootExtensionStatement :
     · intro h; simp [h] at h0
     · rw [← hConstVal]; exact h1
     · intro x hx hx0
-      obtain ⟨a, ha, b, hb, hValPos12, e⟩ := hQ x hx
-      have ha0 : aeval y a ≠ 0 := by rw [← e]; exact mul_ne_zero hx0 hValPos12
+      obtain ⟨a, ha, b, hb, hDenNeZero, e⟩ := hQ x hx
+      have ha0 : aeval y a ≠ 0 := by rw [← e]; exact mul_ne_zero hx0 hDenNeZero
       obtain ⟨na, hna⟩ := hValPow a ha ha0
-      obtain ⟨nb, hnb⟩ := hValPow b hb hValPos12
+      obtain ⟨nb, hnb⟩ := hValPow b hb hDenNeZero
       refine ⟨na - nb, ?_⟩
-      rw [← hConstVal, zpow_sub₀ h0.ne', ← hna, ← hnb, eq_div_iff ((Valuation.ne_zero_iff v).mpr hValPos12), ← map_mul, e]
+      rw [← hConstVal, zpow_sub₀ h0.ne', ← hna, ← hnb, eq_div_iff ((Valuation.ne_zero_iff v).mpr hDenNeZero), ← map_mul, e]
   · obtain ⟨c, rfl⟩ := hrep x
     obtain ⟨K₀, π, hSK, hμK, hPiProp2, h0, h1, -, hdisc⟩ := hFinSubfield c.coeffs
     by_cases hc0 : aeval y c = 0

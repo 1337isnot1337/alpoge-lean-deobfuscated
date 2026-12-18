@@ -9,9 +9,9 @@ import P.Roth.P.PositivityReductionAssembly
 
 namespace ArithmeticCore.Roth2.Subspace2
 
-noncomputable def positivityThreshold (k H : ℕ) : ℕ := zeroIndexBound simpleStepBound cubicDegreeBound k H
+noncomputable def positivityThreshold (k H : ℕ) : ℕ := eventualNonnegativityBound simpleStepBound cubicDegreeBound k H
 
-noncomputable def positivityFiniteBound (k H : ℕ) : ℕ := totalZeroBound simpleStepBound cubicDegreeBound k H
+noncomputable def positivityFiniteBound (k H : ℕ) : ℕ := finiteNonnegativityTestBound simpleStepBound cubicDegreeBound k H
 
 private theorem cube_bound_computable2 : Computable fun q : ℕ × ℕ => cubicDegreeBound q.1 q.2 :=
   (Primrec.nat_mul.to_comp.comp (Computable.const 2)

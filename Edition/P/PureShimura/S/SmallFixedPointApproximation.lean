@@ -14,12 +14,12 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 variable {n : ℕ} {D : Datum2} {x u : Vec2 D.n ℝ} {P : IntGL D.n} {T : ℝ}
 theorem bounded_form_witness_poly_exponent (z : IntegralKernelBasisBounds) (n : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 9) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ (D : Datum2) x P (T : ℝ) (ι : Type) (A : ι → Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℝ), D.n ≤ n → BoundedSubdatumReduction D x P T →
     (∀ a i, A a (coordinateVector2 P i) ∈ integralLattice3 D.n ∧ 𝐐[D, x] (A a (coordinateVector2 P i)) (A a (coordinateVector2 P i)) ≤ T) → ∃ v, BoundedKernelBasis D x (T ^ c) A v := by
@@ -114,8 +114,8 @@ theorem small_fixed_point_approx_of_bounds (w : ReductionTheoryBounds) (z : Inte
   have hTransBound := (hodge_self_le_dim (mem_periods_of_mem_domain S.1)).trans (natCast_le_pow2 l t)
   rw [Fintype.card_fin] at a1
   replace a1 := a1.trans (mul_le_pow_add5 t (sq_le_pow_double t (Nat.cast_nonneg _) (natCast_le_pow2 l t)) le_rfl (by positivity))
-  have a2 : ζ * derivation_div_self_sub D x ((T ^ ρ)⁻¹ • u) ≤ (1 / B) ^ 2 := by
-    rw [derivation_div_self_sub, domainPairMatrix_eq_quadForm, show (T ^ ρ)⁻¹ • u - x = (T ^ ρ)⁻¹ • (u - T ^ ρ • x) by rw [smul_sub, inv_smul_smul₀ p.ne'], cartanForm_smul, one_div,
+  have a2 : ζ * domainSeparation D x ((T ^ ρ)⁻¹ • u) ≤ (1 / B) ^ 2 := by
+    rw [domainSeparation, domainPairMatrix_eq_quadForm, show (T ^ ρ)⁻¹ • u - x = (T ^ ρ)⁻¹ • (u - T ^ ρ • x) by rw [smul_sub, inv_smul_smul₀ p.ne'], cartanForm_smul, one_div,
       inv_pow, inv_pow, mul_left_comm, inv_mul_le_iff₀ (pow_pos p 2), le_mul_inv_iff₀ (by positivity), mul_comm, ← pow_mul]
     exact (mul_le_pow_add5 t (sq_le_pow_double t B.cast_nonneg tb) (mul_le_pow_add5 t (natCast_le_pow2 le_rfl t) a1 (C.nonneg8 _)) (mul_nonneg ζ.cast_nonneg (C.nonneg8 _))).trans
       (pow_le_pow_of_le6 t (by omega))
@@ -140,11 +140,11 @@ theorem small_fixed_point_approx_of_bounds (w : ReductionTheoryBounds) (z : Inte
       Nat.cast_le.1 (s1.trans ((pow_le_pow_of_le6 t (by omega)).trans fin.le)), s2⟩, ⟨m, d1⟩, fun i => (d2 _ ((r i).2 _ m)).1 ?_⟩
   · have := C.norm_add_le6 (x' - x) x
     rw [sub_add_cancel, ← domainPairMatrix_eq_quadForm x (x' - x)] at this
-    rw [derivation_div_self_sub] at d1
+    rw [domainSeparation] at d1
     rw [pow_add]
     nlinarith [hodge_self_le_dim (mem_periods_of_mem_domain S.1), succ_le_pow2 l t, pow_le_pow_left₀ zero_le_two t 3, D.n.cast_nonneg (α := ℝ)]
   · have := lie_bracket_preserved (r i).1 u x'
     rw [e0, hSumFixed, mulVec_zero] at this
     exact this.symm
 theorem small_fixed_point_reduction_holds : SmallFixedPointReduction := fun _ => small_fixed_point_approx_of_bounds
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

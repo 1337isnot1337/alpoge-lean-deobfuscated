@@ -56,7 +56,7 @@ structure IntegralGeneratorData (F : Type) [Field F] [NumberField F] (d : ℕ) (
   coord : ∀ x : 𝓞 F, (Δ : 𝓞 F) * x = ∑ a : Fin d, co x a • θ ^ (a : ℕ)
   heightBound3 : ∀ x a, integerLogHeight (co x a) ≤ Real.log (max 1 (house (x : F))) + importedPrimitiveElementConstant d * logDiscriminantScale F
 
-def of_le_const_level {R σ : Type} [CommRing R] (Δ : R) (e : ℕ) (P : MvPolynomial σ R) : MvPolynomial σ R :=
+def scaleByComplementaryDegree {R σ : Type} [CommRing R] (Δ : R) (e : ℕ) (P : MvPolynomial σ R) : MvPolynomial σ R :=
   ∑ m ∈ P.support, monomial m (P.coeff m * Δ ^ (e - m.sum fun _ t => t))
 
 def signedNormForm {F : Type} [Field F] [NumberField F] {d : ℕ} {ι : Type} (co : 𝓞 F →+ (Fin d → ℤ))

@@ -1,6 +1,8 @@
 /- Reading edition
-Combines auxiliary Witt polynomial existence over residue closures with a Witt family
-construction hypothesis to derive the auxiliary tower implication for frame heights.
+Assembles imported inputs with an auxiliary Witt polynomial existence hypothesis and a
+Witt family construction hypothesis to derive the model reduction step. Nothing is
+proved here beyond the assembly. Approximation3 and ChartTreeReductionBound are shared
+names.
 -/
 
 module

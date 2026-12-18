@@ -13,7 +13,7 @@ open SmoothCurveData MvPolynomial
 variable {A B A' B' : Type} [CommRing A] [CommRing B] [Algebra A B] [CommRing A'] [CommRing B'] [Algebra A' B']
 
 theorem dualising_derivation_cross_mul : WeightedCopyFamily.BoundedLinearSystemSolution := WeightedCopyFamily.dualising_derivation_identity (WeightedCopyFamily.weighted_copy_family_properties curve_geometry_inputs
-  (all_ingredients.second_effective_companion (SmoothCurveData.slope_one_ingredients.before curve_prerequisites_assembly)) MilnorWood2.ArithmeticModel.height_base_change)
+  (all_ingredients.second_effective_companion (SmoothCurveData.curve_construction_steps.before curve_prerequisites_assembly)) MilnorWood2.ArithmeticModel.height_base_change)
 
 theorem dualising_derivation_cross_map {δ : Derivation A B B} (h : IsDualising2 δ) {M : Type} [AddCommGroup M] [Module A' M] [Module B' M]
     (D : Derivation A' B' M) (ρ : B →+* B') (zero : ∀ a, D (ρ (algebraMap A B a)) = 0) (u f : B) :

@@ -10,7 +10,7 @@ import P.AdditionalResults.F.FiniteLogJacobianDerivativeBounds
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupplementaryConditions.ContainsSpecialLinear2
+namespace SupplementaryConditions.ValuationDeterminants
 open MvPolynomial Module BoundContext
 noncomputable section
 variable {L : Type} [Field L] (O : ValuationSubring L) {ι ι' : Type} [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
@@ -669,4 +669,4 @@ theorem exists_product_basis {s b₀ : ℕ} (Φ : Fin 3 → ProjPolynomial L 2) 
   exact hBS (Subtype.property _)
 
 end
-end SupplementaryConditions.ContainsSpecialLinear2
+end SupplementaryConditions.ValuationDeterminants

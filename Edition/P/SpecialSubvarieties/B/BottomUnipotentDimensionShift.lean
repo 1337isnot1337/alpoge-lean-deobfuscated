@@ -12,8 +12,8 @@ noncomputable section
 namespace ShimuraComponentBounds.IsSaturated2
 open Matrix PureShimura2 MixedShimura3 Set Module
 open MixedShimura3.MixedDatum hiding up
-open Siegel2 (Orthogonal2)
-open Siegel2.F (coordForm ImportedModel NoetherianClosedSystem compare_of_coordinate_dependence)
+open Siegel2 (NonzeroScalarProportional)
+open Siegel2.F (coordForm ImportedModel NoetherianClosedSystem pointClosureOver)
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {n g r M : ℕ} {D : ActionCompatibilityData n} {μ₀ : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {Γ : Subgroup (IntGL n)}
@@ -27,8 +27,8 @@ theorem frameEquations {A : Type} {X : Set A} {𝓕 𝓖 : Set (A → ℂ)} (e :
 theorem sigma_mem_of_mem_domain (e : CoordinateRankEmbedding D μ₀ r B 𝔲) : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, e.σ μ ∈ B.X r := fun μ u => ((e.pt μ _).1 ⟨u, rfl⟩).1
 theorem htPos2 : MixedShimura3.domain2 D μ₀ ⊤ = MixedShimura3.hermitianDomain2 D μ₀ := sep_eq_self_iff_mem_true.2 fun _ _ => PureShimura2.L.mem_span_iff_functionals.2 fun _ => trivial
 theorem change_support_weight_bound (hOrderAux : formClosureAndSeparation) (p : μ₀ ∈ MixedShimura3.periodPoints2 D) (e : CoordinateRankEmbedding D μ₀ r B 𝔲) (gp : e.IsLevelCompatible M Γ) {κ : Type} [Fintype κ] {θ : B.P r → κ → ℂ} {𝒯}
-    (hFinMod : ImportedModel (B.X r) θ 𝒯) (par : ∀ x ∈ B.X r, ∀ z ∈ B.X r, Orthogonal2 (θ x) (θ z) ↔ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x))
-    (sf : ∀ x ∈ B.X r, x ∈ scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x) (cS : Siegel2.F.Closed2 (B.X r) (coordForm θ) (MixedDatum.relfinrank_bounds_of_orbit_card M (e.σ '' MixedShimura3.hermitianDomain2 D μ₀)))
+    (hFinMod : ImportedModel (B.X r) θ 𝒯) (par : ∀ x ∈ B.X r, ∀ z ∈ B.X r, NonzeroScalarProportional (θ x) (θ z) ↔ z ∈ MixedDatum.levelOrbit M (pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x))
+    (sf : ∀ x ∈ B.X r, x ∈ pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x) (cS : Siegel2.F.Closed2 (B.X r) (coordForm θ) (MixedDatum.levelOrbit M (e.σ '' MixedShimura3.hermitianDomain2 D μ₀)))
     (coordinate_closed_implies_growth_closed : ∀ W, Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (coordForm fun μ => θ (e.σ μ)) W → Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (polynomialGrowthFunctions D μ₀) W)
     (hPrimeCase : ∀ W, Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (MixedShimura3.forms2 D μ₀ Γ) W → Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (coordForm fun μ => θ (e.σ μ)) W) :
     ImportedModel (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => θ (e.σ μ)) 𝒯 ∧
@@ -42,7 +42,7 @@ theorem change_support_weight_bound (hOrderAux : formClosureAndSeparation) (p : 
         fun x u => ⟨x, u, HasLocalProductExpansion.equiv_refl x⟩⟩⟩⟩
   obtain ⟨τ, t, s, s0, rfl⟩ := hFinMod.image x x0 x1 fun k P h z => hModelCond k P h fun μ u => z _ (m μ u)
   obtain ⟨T, T1, hTEq⟩ := cS
-  have o : τ ∈ MixedDatum.relfinrank_bounds_of_orbit_card M (e.σ '' MixedShimura3.hermitianDomain2 D μ₀) := hTEq.ge ⟨t, fun f v => by
+  have o : τ ∈ MixedDatum.levelOrbit M (e.σ '' MixedShimura3.hermitianDomain2 D μ₀) := hTEq.ge ⟨t, fun f v => by
     obtain ⟨k, P, h, -, rfl⟩ := T1 v
     have := hModelCond k P h fun μ u => (hTEq.le (mem_orbit_hull ⟨μ, u, rfl⟩)).2 _ v
     rwa [MixedShimura2.toFiltration_smul2 h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0)] at this⟩
@@ -53,7 +53,7 @@ theorem special_bot : MixedShimura2.Special2.depth4 (⊥ : MixedShimura2.Sub r) 
 def embeddingToBot (a : OptimalSubvarietyInputs) (e : CoordinateRankEmbedding D μ₀ r B 𝔲) : CoordinateRankEmbedding D.trivialValue2 μ₀ r B ⊥ :=
   ⟨e.ρ, e.α, e.σ, ⟨special_bot, fun _ => ⟨fun h => ⟨0, zero_mem _, ((LieSubalgebra.mem_bot _).1 (bottom_generated_lie_le a ⊥ h)).trans (map_zero _).symm⟩,
     fun ⟨x, u, h⟩ => by rw [h, show x = 0 from u, map_zero]; exact zero_mem _⟩⟩, e.monoElt, e.inj, e.pt, e.col, e.localShiftPoint⟩
-theorem lie_domain_cover_of_algebraicity (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCharacterization) {x z : B.P r} (hp : x ∈ B.X r) (v : z ∈ scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g (⊥ : MixedShimura2.Sub r), ⊥) x) : z = x := by
+theorem lie_domain_cover_of_algebraicity (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCharacterization) {x z : B.P r} (hp : x ∈ B.X r) (v : z ∈ pairedLocus (MixedShimura2.modular_uniform_below_budget g (⊥ : MixedShimura2.Sub r), ⊥) x) : z = x := by
   obtain ⟨v1, v2⟩ := (mem_vertical_locus_iff a heights_statement_holds special_bot hp).1 v
   obtain ⟨S, s1, s2⟩ := (((a.l.hMatrixInput g r).2.2 _ hp.1).2.2.2.2.2 _ special_bot).2.2.2.le v1
   have : S = 0 := by simpa [MixedShimura2.baseChangeSubmodule] using s1
@@ -76,7 +76,7 @@ theorem exists_lattice_dim_shift_of_bot (a : OptimalSubvarietyInputs) (heights_s
   have K : ∀ (D : ActionCompatibilityData n) 𝔲 (e : CoordinateRankEmbedding D μ₀ r B 𝔲) (𝒟 : MixedShimura2.AsympMonotone g r (3 * M) 𝔲), μ₀ ∈ MixedShimura3.periodPoints2 D → e.IsLevelCompatible (3 * M) Γ₀ →
       ((∃ 𝒯, ImportedModel (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => stateAt 𝒟.θ θ (e.σ μ)) 𝒯) ∧
         Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (MixedShimura3.forms2 D μ₀ Γ₀) = Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (coordForm fun μ => stateAt 𝒟.θ θ (e.σ μ))) ∧
-      ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) (e.σ μ) ⊆ e.σ '' MixedShimura3.hermitianDomain2 D μ₀ := fun D 𝔲 e 𝒟 p gp => by
+      ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) (e.σ μ) ⊆ e.σ '' MixedShimura3.hermitianDomain2 D μ₀ := fun D 𝔲 e 𝒟 p gp => by
     obtain ⟨⟨modelData, hFinMod⟩, par⟩ := mod r 𝔲 𝒟 hThreeDvd B _ _ _ bs
     have d3 := (domainCorr n D μ₀ p g r B 𝔲 e).2.2.1 ⊤ fun _ _ _ _ => trivial
     rw [htPos2] at d3
@@ -95,7 +95,7 @@ theorem exists_lattice_dim_shift_of_bot (a : OptimalSubvarietyInputs) (heights_s
   obtain ⟨baseWitness⟩ := mu r ⊥ special_bot
   obtain ⟨⟨⟨modelMap, m₁⟩, e₁⟩, w₁⟩ := K D 𝔲 e 𝒟 p gp
   obtain ⟨⟨⟨baseModelMap, m₀⟩, e₀⟩, -⟩ := K D.trivialValue2 ⊥ (embeddingToBot a e) baseWitness p ⟨gp.1, gp.2.1, fun μ u μ' u' => ⟨(gp.2.2 μ u μ' u').1,
-    (Eq.to_iff (congrArg (fun Z => e.σ μ' ∈ MixedDatum.relfinrank_bounds_of_orbit_card (3 * M) Z) (eq_singleton_iff_unique_mem.2
+    (Eq.to_iff (congrArg (fun Z => e.σ μ' ∈ MixedDatum.levelOrbit (3 * M) Z) (eq_singleton_iff_unique_mem.2
       ⟨sf ⊥ special_bot _ (m μ u), fun z v => lie_domain_cover_of_algebraicity a heights_statement_holds (m μ u) v⟩))).trans (gp.2.2 μ u μ' u').1⟩⟩
   change ImportedModel (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => stateAt baseWitness.θ θ (e.σ μ)) baseModelMap at m₀
   change Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (MixedShimura3.forms2 D.trivialValue2 μ₀ Γ₀) = Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (coordForm fun μ => stateAt baseWitness.θ θ (e.σ μ)) at e₀
@@ -114,12 +114,12 @@ theorem exists_lattice_dim_shift_of_bot (a : OptimalSubvarietyInputs) (heights_s
   obtain ⟨hKFirst, hKSecond⟩ := (quadratic_limit_of_bounded_defect r 𝔲 𝒟 hThreeDvd B _ _ _ bs).2.1 K
   obtain ⟨hBaseKFirst, hBaseKSecond⟩ := (quadratic_limit_of_bounded_defect r ⊥ baseWitness hThreeDvd B _ _ _ bs).2.1 K
   have lo : ∀ {κ : Type} (Θ : B.P r → κ → ℂ), ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀,
-      μ ∈ compare_of_coordinate_dependence (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => Θ (e.σ μ)) K q ↔ e.σ μ ∈ compare_of_coordinate_dependence (B.X r) Θ K (e.σ q) := fun Θ μ u =>
+      μ ∈ pointClosureOver (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => Θ (e.σ μ)) K q ↔ e.σ μ ∈ pointClosureOver (B.X r) Θ K (e.σ q) := fun Θ μ u =>
     ⟨fun h => ⟨m μ u, by rintro _ ⟨k, P, p1, p2, rfl⟩ z; exact h.2 _ ⟨k, P, p1, p2, rfl⟩ z⟩,
       fun h => ⟨u, by rintro _ ⟨k, P, p1, p2, rfl⟩ z; exact h.2 _ ⟨k, P, p1, p2, rfl⟩ z⟩⟩
   have i0 := MixedShimura2.point_closure_subset_of_mem_closed ((hBaseKFirst _).2 ⟨MixedShimura2.locus_closed _ _ _ (e.σ q), fun x u z v => (lie_domain_cover_of_algebraicity a heights_statement_holds u.1 v).symm ▸ u⟩) (MixedShimura2.mem_own_locus _ _ (m q hq))
   have hSigmaProp := MixedShimura2.point_closure_subset_of_mem_closed ((hKFirst _).1 (MixedShimura2.locus_closed _ _ _ (e.σ q))).1 (MixedShimura2.mem_own_locus _ _ (m q hq))
-  have j : compare_of_coordinate_dependence (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => stateAt baseWitness.θ θ (e.σ μ)) K q ⊆ compare_of_coordinate_dependence (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => stateAt 𝒟.θ θ (e.σ μ)) K q :=
+  have j : pointClosureOver (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => stateAt baseWitness.θ θ (e.σ μ)) K q ⊆ pointClosureOver (MixedShimura3.hermitianDomain2 D μ₀) (fun μ => stateAt 𝒟.θ θ (e.σ μ)) K q :=
     fun μ u => (lo _ μ u.1).2 (hSigmaProp (i0 ((lo _ μ u.1).1 u)))
   have j' := MixedShimura2.point_closure_subset_of_mem_closed (MixedShimura2.closed_of_coeff_set_subset (Subfield.closure_le.2 hKProp.1) c') cartanForm_map_one
   have r1 := (hKSecond _ (m q hq)).2.2 fun z v => by

@@ -25,7 +25,7 @@ theorem curve_height_bound_of_plane_height_bound (hStateInput : DvrFiniteResidue
   have hDerivedAux : ExistsInvertibleMatrixWithTailRows := hAdaptedBasisInput
   have hClosureData : ExistsValuationAtMinimalPrime := hClosureInput2
   have hClosureStep : Closed2 := hPlane2 hBase hClosureData
-  have hRelativeHeightBounds : RelativeHeightBounds := hAffineUnit
+  have hRelativeHeightBounds : GenericFiberIdentification := hAffineUnit
   have hHeightAux : AffineChartIntegralityModel := hHeightAuxInput k
   have hCombined : SmoothChartsGiveLogCharts := hChartBoundsInput k hBase hField hFieldAux hRelativeHeightBounds hHeightAux
   have hFinal : EtaleAtlasExistence := hConstruction6 k hBase hCore hCombined

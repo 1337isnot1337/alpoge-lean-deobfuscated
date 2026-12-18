@@ -32,10 +32,10 @@ theorem exists_trdeg_lt_of_poly_relation {m : ℕ} (f : ℂ → Fin m → ℂ) {
     · obtain ⟨a, a', v, u⟩ := Function.not_injective_iff.1 c
       exact ⟨X a - X a', sub_ne_zero.2 (X_injective.ne u), fun t _ => by simp [v]⟩
 theorem exists_polyMatrix_eval_eq {n m : ℕ} (q : Option (Fin m) × Option (Fin m) → SquareMatrix n ℂ) : ∃ Q : SquareMatrix n (MvPolynomial (Fin m) ℂ),
-    ∀ η i j, eval η (Q i j) = G.quadratic_limit_of_bounded_defect q η i j := by
+    ∀ η i j, eval η (Q i j) = G.quadraticCombination q η i j := by
   refine ⟨of fun i j => ∑ a : Option (Fin m) × Option (Fin m), a.1.elim 1 X * a.2.elim 1 X * C (q a i j), fun η i j => ?_⟩
   have : ∀ o : Option (Fin m), eval η (o.elim 1 X) = o.elim 1 η := by rintro (_ | _) <;> simp
-  simp only [of_apply, map_sum, map_mul, eval_C, G.quadratic_limit_of_bounded_defect, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, this]
+  simp only [of_apply, map_sum, map_mul, eval_C, G.quadraticCombination, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, this]
 theorem exists_poly_eval_eq_sum_det {n m ρ : ℕ} (Q : SquareMatrix n (MvPolynomial (Fin m) ℂ)) (P T : SquareMatrix n ℂ) (g : Fin ρ → SquareMatrix n ℂ) (b : Fin ρ → ℂ) :
     ∃ R : MvPolynomial (Fin m) ℂ, ∀ η, eval η R = ∑ a, b a * (liftToGenericFiber P (g a * Q.map (eval η) * T)).det := by
   refine ⟨∑ a, C (b a) * (P.map C * ((g a).map C * Q * T.map C) * P.map C + (1 - P.map C)).det, fun η => ?_⟩
@@ -76,15 +76,15 @@ theorem prod_mul_pow_eq_prod_updates (tb : Siegel2.HolomorphicTranscendenceDegre
     exact (Polynomial.map_ne_zero_iff h.1).2 P0
   · rw [e, ← (hβ t ht).2]
     exact hP _ (hβ t ht).1
-theorem normalize_with_positions (tb : Siegel2.HolomorphicTranscendenceDegreeRules) (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (analytic_charts_of_domain_properties : G.AnalyticProjectionSections) (arc_bound_of_chart_properties : G.TranscendenceDegreeComparison) {D : Datum2} (c : ThetaCoordinateChange D) {U : ShiftedBaseIndex D.n} {p : Vec2 D.n ℝ}
+theorem sum_mul_idx5_eq_zero_of_eventually_zero (tb : Siegel2.HolomorphicTranscendenceDegreeRules) (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (analytic_charts_of_domain_properties : G.AnalyticProjectionSections) (arc_bound_of_chart_properties : G.TranscendenceDegreeComparison) {D : Datum2} (c : ThetaCoordinateChange D) {U : RationalSubspace D.n} {p : Vec2 D.n ℝ}
     (hU : D.TorsionMatrixCompatibility U p) {v : ℂ → smallCols c.N} (hAnalytic2 : AnalyticOnNhd ℂ v (ball 0 1))
-    (hWitness : ∀ t ∈ ball (0 : ℂ) 1, v t ∈ c.Ω ∧ c.pt (v t) ∈ D.scheme_bound_of_auxiliary_inputs U p) (arithmetic_action_preserves_curve : D.LocalModelGrowth fun t => c.pt (v t))
+    (hWitness : ∀ t ∈ ball (0 : ℂ) 1, v t ∈ c.Ω ∧ c.pt (v t) ∈ D.subspaceSlice U p) (arithmetic_action_preserves_curve : D.LocalModelGrowth fun t => c.pt (v t))
     (rk : ∀ a, HasTranscendenceDegreeAtMost a (fun t => D.co D.y₀ (c.pt (v t))) → D.hFinMod U p ≤ a) {ρ : ℕ} (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ)
     (h0 : ∀ᶠ t in 𝓝 (0 : ℂ), ∑ a, b a * D.idx5 (g a) (c.pt (v t)) = 0) :
-    ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U p, ∑ a, b a * D.idx5 (g a) x = 0 := fun x hx => by_contra fun n => by
+    ∀ x ∈ D.subspaceSlice U p, ∑ a, b a * D.idx5 (g a) x = 0 := fun x hx => by_contra fun n => by
   obtain ⟨q, η, S, -, h⟩ := analytic_charts_of_domain_properties D c U p hU
   obtain ⟨Q, hQ⟩ := exists_polyMatrix_eval_eq q
-  have hQ' : ∀ ξ, Q.map (eval ξ) = G.quadratic_limit_of_bounded_defect q ξ := fun ξ => Matrix.ext (hQ ξ)
+  have hQ' : ∀ ξ, Q.map (eval ξ) = G.quadraticCombination q ξ := fun ξ => Matrix.ext (hQ ξ)
   obtain ⟨x1, hXOneMem, -⟩ := c.bij.2 x hx.1
   obtain ⟨R, hR⟩ := exists_poly_eval_eq_sum_det Q (D.bracket2 D.y₀) (S (c.cd x) * D.bracket2 x * E D x) g b
   have hx2 := (h _ x1).2.2
@@ -93,7 +93,7 @@ theorem normalize_with_positions (tb : Siegel2.HolomorphicTranscendenceDegreeRul
     have := hR (η (c.cd x))
     rw [z, map_zero, hQ'] at this
     refine Eq.trans (Finset.sum_congr rfl fun a _ => ?_) this.symm
-    have e : G.quadratic_limit_of_bounded_defect q (η (c.cd x)) * (S (c.cd x) * (D.bracket2 x * (E D x * D.bracket2 D.y₀))) = E D x * D.bracket2 D.y₀ := by
+    have e : G.quadraticCombination q (η (c.cd x)) * (S (c.cd x) * (D.bracket2 x * (E D x * D.bracket2 D.y₀))) = E D x * D.bracket2 D.y₀ := by
       rw [← mul_assoc, ← mul_assoc, (hx2 hx).2, (chart_single_step_contraction ch idealUnit hx.1).a]
     rw [matrixPointMap_eq_det_lift]
     exact congrArg (fun A : SquareMatrix D.n ℂ => b a * A.det) (liftToGenericFiber_congr (by simp only [mul_assoc, e])))
@@ -107,11 +107,11 @@ theorem normalize_with_positions (tb : Siegel2.HolomorphicTranscendenceDegreeRul
       have e1 := ((h _ (hWitness t ht).1).2.2 (hWitness t ht).2).1
       rw [sub_mul, one_mul, sub_eq_zero] at e1
       generalize c.pt (v t) = y at a m e1
-      have e2 : G.quadratic_limit_of_bounded_defect q (η (v t)) = E D y * (D.bracket2 D.y₀ * ((E D y)⁻¹ * D.bracket2 y * G.quadratic_limit_of_bounded_defect q (η (v t)))) := by
+      have e2 : G.quadraticCombination q (η (v t)) = E D y * (D.bracket2 D.y₀ * ((E D y)⁻¹ * D.bracket2 y * G.quadraticCombination q (η (v t)))) := by
         rw [← mul_assoc (D.bracket2 D.y₀), m.b, mul_assoc, mul_nonsing_inv_cancel_left _ _ m.u, ← e1]
       refine (hR _).trans ?_
       rw [hQ', e2]
-      generalize (E D y)⁻¹ * D.bracket2 y * G.quadratic_limit_of_bounded_defect q (η (v t)) = W
+      generalize (E D y)⁻¹ * D.bracket2 y * G.quadraticCombination q (η (v t)) = W
       generalize S (c.cd x) * D.bracket2 x * E D x = T
       have hDetProductEq : ∀ i, b i * (liftToGenericFiber (D.bracket2 D.y₀) (g i * (E D y * (D.bracket2 D.y₀ * W)) * T)).det =
           b i * D.idx5 (g i) y * (liftToGenericFiber (D.bracket2 D.y₀) (W * T)).det := fun i => by
@@ -120,7 +120,7 @@ theorem normalize_with_positions (tb : Siegel2.HolomorphicTranscendenceDegreeRul
       rw [Finset.sum_congr rfl fun i _ => hDetProductEq i, ← Finset.sum_mul, a, zero_mul]
       rfl)
   obtain ⟨a, lt, ha⟩ := exists_trdeg_lt_of_poly_relation (fun t => η (v t)) hRNeZero5 z
-  have hFamilySpec : Siegel2.IsHolomorphicAtIdentity (partitionEntropy fun t => G.quadratic_limit_of_bounded_defect q (η (v t))) := fun i =>
+  have hFamilySpec : Siegel2.IsHolomorphicAtIdentity (partitionEntropy fun t => G.quadraticCombination q (η (v t))) := fun i =>
     (AnalyticOnNhd.aeval_mvPolynomial (f := fun t => η (v t)) ae (Q i.1 i.2)).differentiableOn.congr fun t _ => (hQ _ _ _).symm
   refine lt.not_ge (rk a (arc_bound_of_chart_properties D _ _ a arithmetic_action_preserves_curve hFamilySpec (fun t ht => ?_) ((tb _ _ a _ _ (fun i => (ae i).differentiableOn) hFamilySpec ha).2
     fun j => ⟨Polynomial.X - Polynomial.C (Q j.1 j.2), ⟨0, mem_ball_self one_pos,
@@ -149,14 +149,14 @@ theorem local_relation_propagation (tb : Siegel2.HolomorphicTranscendenceDegreeR
     · filter_upwards [ball_mem_nhds w₀ e2] with w h
       rw [show w = w₀ from Set.diff_eq_empty.1 hPuncturedBall h, p2]
       exact ⟨hp, by rw [sub_self]; exact zero_mem _⟩
-    · have le : project2 (⊥ : ShiftedBaseIndex D.n) ≤ ⊥ := Submodule.span_le.2 (by
+    · have le : project2 (⊥ : RationalSubspace D.n) ≤ ⊥ := Submodule.span_le.2 (by
         rintro _ ⟨y, hy, rfl⟩
         rw [(Submodule.mem_bot ℚ).1 hy, q0]
         exact zero_mem _)
       rw [sub_eq_zero.1 ((Submodule.mem_bot ℝ).1 (le hx.2)), ← p2]
       exact h.self_of_nhds
-  let A : ShiftedBaseIndex D.n → Set (smallCols s) := fun U => {w | c.pt (z w) - p ∈ project2 U ∧ D.TorsionMatrixCompatibility U p ∧ ∀ (ρ : ℕ) (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ),
-    (∀ᶠ w in 𝓝 w₀, ∑ a, b a * D.idx5 (g a) (c.pt (z w)) = 0) → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U p, ∑ a, b a * D.idx5 (g a) x = 0}
+  let A : RationalSubspace D.n → Set (smallCols s) := fun U => {w | c.pt (z w) - p ∈ project2 U ∧ D.TorsionMatrixCompatibility U p ∧ ∀ (ρ : ℕ) (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ),
+    (∀ᶠ w in 𝓝 w₀, ∑ a, b a * D.idx5 (g a) (c.pt (z w)) = 0) → ∀ x ∈ D.subspaceSlice U p, ∑ a, b a * D.idx5 (g a) x = 0}
   have hPuncturedBallCover : ∀ w ∈ ball w₀ (ε / 2) \ {w₀}, ∃ U, w ∈ A U := fun w ⟨hMemBall, hNotMemSingleton⟩ => by
     obtain ⟨l, hl⟩ : ∃ l : ℂ → smallCols s, l = fun t => w₀ + t • ((2 : ℂ) • (w - w₀)) := ⟨_, rfl⟩
     have hLineZero : l 0 = w₀ := by simp [hl]
@@ -184,14 +184,14 @@ theorem local_relation_propagation (tb : Siegel2.HolomorphicTranscendenceDegreeR
     have r1 : HasTranscendenceDegreeAtMost 1 fun t => embed2 θ c₁ (c.pt (z (l t))) := prod_mul_pow_eq_prod_updates tb hB ((2 : ℂ) • (w - w₀)) (fun i t ht =>
       (analyticAt_pi_iff.1 ((hε _ (lb t ht)).2.2.1.comp (la t)) i).differentiableAt.differentiableWithinAt) fun t ht =>
         ⟨(hε _ (lb t ht)).2.2.2.1.1, (hε _ (lb t ht)).2.2.2.1.2.trans (by rw [hl, hw])⟩
-    refine ⟨U, l1 ▸ (hUSpec _ h2).2, u1, fun ρ g b h => normalize_with_positions tb ch idealUnit analytic_charts_of_domain_properties arc_bound_of_chart_properties c u1 hAnalytic2
+    refine ⟨U, l1 ▸ (hUSpec _ h2).2, u1, fun ρ g b h => sum_mul_idx5_eq_zero_of_eventually_zero tb ch idealUnit analytic_charts_of_domain_properties arc_bound_of_chart_properties c u1 hAnalytic2
       (fun t ht => ⟨(hε _ (lb t ht)).2.1, hUSpec t ht⟩) arithmetic_action_preserves_curve (fun a ha => Nat.le_of_succ_le_succ (hUPathSpec a 1 ha r1)) g b ?_⟩
     rw [← hLineZero] at h
     exact (la 0).continuousAt.eventually h
-  haveI : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable
+  haveI : Countable (RationalSubspace D.n) := Function.Surjective.countable
     (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ))) fun U => IsNoetherian.noetherian U
   have op : IsOpen (ball w₀ (ε / 2) \ {w₀}) := isOpen_ball.sdiff isClosed_singleton
-  obtain ⟨w₁, m1, hMemInterior⟩ := (dense_iUnion_interior_of_closed (f := fun o : Option (ShiftedBaseIndex D.n) =>
+  obtain ⟨w₁, m1, hMemInterior⟩ := (dense_iUnion_interior_of_closed (f := fun o : Option (RationalSubspace D.n) =>
     o.elim (ball w₀ (ε / 2) \ {w₀})ᶜ fun U => closure (A U)) (by
       rintro (_ | U)
       exacts [op.isClosed_compl, isClosed_closure]) (Set.eq_univ_of_forall fun w => Set.mem_iUnion.2 (by

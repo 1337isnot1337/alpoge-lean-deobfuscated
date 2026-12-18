@@ -17,7 +17,7 @@ def CongruenceLevelEmbedding (F : ℕ → ℕ) : Prop := forAllCoordinateEmbeddi
 namespace SymplecticReduction
 open Siegel2 (SymplecticIndex MatrixFamily SubFamily intToRat)
 open MixedShimura2 (e3 low FixesLowVectors)
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 variable {g r : ℕ}
 
 section
@@ -90,7 +90,7 @@ theorem mul_frame_eq_one {C : Matrix (Fin n) (SymplecticIndex (g + r) × Symplec
     rw [mulVec_mulVec, mulVec_mulVec, show e.α * (C * Φ e) = e.α * (1 : SquareMatrix n ℚ) from Matrix.ext fun a => congrFun (congrFun h (.inr a))])
   rw [mulVec_single_one, mulVec_single_one] at this
   exact congrFun this i
-theorem normalize_with_positions {c d : ℚ} {G : SquareMatrix n ℚ} {β : MatrixFamily (g + r) ℚ} {δ : SquareMatrix B.D.n ℚ} {ε : ℤ} (s : Support2 d (Φ e)) (i : Support2 1 G) (u : (ε : ℚ) * ε = 1)
+theorem support_phi_mul_sub_one {c d : ℚ} {G : SquareMatrix n ℚ} {β : MatrixFamily (g + r) ℚ} {δ : SquareMatrix B.D.n ℚ} {ε : ℤ} (s : Support2 d (Φ e)) (i : Support2 1 G) (u : (ε : ℚ) * ε = 1)
     (y : Support2 c (β - (ε : ℚ) • (1 : MatrixFamily (g + r) ℚ)))
     (z : Support2 c (δ - 1)) (h : ProjectiveVarieties2.IsTranslationBound e β δ G) : Support2 (c * d) (Φ e * (G - 1)) := by
   rintro (⟨a, b⟩ | a) k
@@ -102,24 +102,24 @@ theorem normalize_with_positions {c d : ℚ} {G : SquareMatrix n ℚ} {β : Matr
   · have := z.mul (show Support2 d e.α from fun a => s (.inr a)) a k
     rwa [show (δ - 1) * e.α = e.α * (G - 1) by rw [Matrix.sub_mul, Matrix.mul_sub, h.1, Matrix.one_mul, Matrix.mul_one]] at this
 
-theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (go : MixedShimura2.growthFunctionExists 9) (F : ℕ → ℕ) (f : PureShimuraBounds2.GroundRelation F) : CongruenceLevelEmbedding F := by
+theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (go : MixedShimura2.growthFunctionExists 9) (F : ℕ → ℕ) (f : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) : CongruenceLevelEmbedding F := by
   intro n D μ₀ _ g r B 𝔲 e R N s hInputs hTarget
   obtain ⟨⟨nR, -⟩, hDimBound, ⟨⟨b, ⟨hnRPrime, -⟩, -⟩, -⟩, sα, hRhoSpec, -⟩ := id s
   have l : E 4 (E 1 R) ≤ F R := (GrowthBounds.E_comp 4 1 R).trans_le (iterate_bound_step (m := 0) f b le_rfl)
-  replace b : ContainsSpecialLinear2 R := b
+  replace b : ScaleAtLeast65536 R := b
   have hFactE := Fact.mk (b.E 1)
   have : ProjectiveVarieties2.N.complementDigitSum (E 1 R) (Fin n) := ⟨(Fintype.card_fin n).trans_le (nR.trans (GrowthBounds.le_E 1 R))⟩
   have : ProjectiveVarieties2.N.complementDigitSum (E 1 R) (SymplecticIndex (g + r) × SymplecticIndex (g + r) ⊕ Fin B.D.n) := ⟨by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact GrowthBounds.cross_layer_cons_zero b (.add (.mul (.add (.pairSub hDimBound) (.pairSub hDimBound)) (.add (.pairSub hDimBound) (.pairSub hDimBound))) (.pairSub hnRPrime))⟩
-  have hPhiProp : ∀ ν, ProjectiveVarieties2.N.SizeAtMost2 ν (E 1 R) (Φ e) := fun ν => .importedIteratedJumpAckermannBound (fun p k => EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties (hRhoSpec k) ν p.1 p.2) (EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties sα ν)
+    exact GrowthBounds.le_E_one_of_Le b (.add (.mul (.add (.pairSub hDimBound) (.pairSub hDimBound)) (.add (.pairSub hDimBound) (.pairSub hDimBound))) (.pairSub hnRPrime))⟩
+  have hPhiProp : ∀ ν, ProjectiveVarieties2.N.SizeAtMost2 ν (E 1 R) (Φ e) := fun ν => .sizeAtMost_fromRows (fun p k => EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties (hRhoSpec k) ν p.1 p.2) (EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties sα ν)
   obtain ⟨C, hC, hCSpec⟩ := (hPhiProp 0).exists_bounded_inner_inverse
-  have hd : (E 1 (E 1 R)).factorial ≤ E 2 (E 1 R) := GrowthBounds.exists_power_series_correction hFactE.1 (Le.factorial3 (.pairSub le_rfl))
+  have hd : (E 1 (E 1 R)).factorial ≤ E 2 (E 1 R) := GrowthBounds.le_E_succ_of_Le hFactE.1 (Le.factorial3 (.pairSub le_rfl))
   have d0 := (E 1 (E 1 R)).factorial_pos
   have hDenProp : Support2 ((E 1 (E 1 R)).factorial : ℚ)⁻¹ (Φ e) := fun p k => den (hPhiProp 1 p k)
   have iC : Support2 ((E 1 (E 1 R)).factorial : ℚ)⁻¹ C := fun p k => den (hCSpec p k)
   generalize (E 1 (E 1 R)).factorial = d at hd d0 hDenProp iC
-  have hc : N * d * d ≤ E 3 (E 1 R) := GrowthBounds.exists_power_series_correction hFactE.1 (.mul (.mul (.pairSub (GrowthBounds.le_E_of_le 2 (hTarget.trans (GrowthBounds.le_E 1 R)))) (.pairSub hd)) (.pairSub hd))
+  have hc : N * d * d ≤ E 3 (E 1 R) := GrowthBounds.le_E_succ_of_Le hFactE.1 (.mul (.mul (.pairSub (GrowthBounds.le_E_of_le 2 (hTarget.trans (GrowthBounds.le_E 1 R)))) (.pairSub hd)) (.pairSub hd))
   have c0 : 0 < N * d * d := by positivity
   have ce : (d : ℚ)⁻¹ * ((N * d * d : ℕ) * (d : ℚ)⁻¹) = N := by
     have : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.2 d0.ne'
@@ -132,7 +132,7 @@ theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieA
   obtain ⟨s1, s2, hThreeMoreIter, hFrame, -, hDominatesAck⟩ := ShimuraComponentBounds.E.separated_bound_mono s (lt_growth_self f R).le
   refine ⟨rescaledEmbedding e h' (by rw [inv_inv]; exact Rat.den_natCast c), ⟨s1, s2, hThreeMoreIter, hFrame, fun k p q => ?_, hDominatesAck⟩, fun M Λ lv hLambda G γ m i j => ?_⟩
   · have := PureShimuraBounds2.B.heightAtMost_mono (PureShimuraBounds2.B.heightAtMost_mul (PureShimuraBounds2.B.heightAtMost_mul (gradingPoly t p) (EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties (hRhoSpec k) 3 p q)) (gradingPoly (PureShimuraBounds2.B.HeightLinearAlgebra.height_at_most_inv t) q))
-      ((GrowthBounds.exists_power_series_correction hFactE.1 (.mul (.mul (.pairSub hc) (.pairSub le_rfl)) (.pairSub hc))).trans l)
+      ((GrowthBounds.le_E_succ_of_Le hFactE.1 (.mul (.mul (.pairSub hc) (.pairSub le_rfl)) (.pairSub hc))).trans l)
     change PureShimuraBounds2.flagWeightsSatisfy _ (powAct (c : ℚ)⁻¹ (e.ρ (Pi.single k 1)) p q)
     rw [powAct_eq_conj2, logHeight2, logHeight2, mul_diagonal, diagonal_mul]
     exact ShimuraComponentBounds.E.flagWeights_of_num_den_le this.1 this.2
@@ -145,7 +145,7 @@ theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieA
       obtain w | ⟨hrZeroCond, w⟩ := (hTowerProp.hLiftCongr β hBetaSpec).1
       · exact ⟨1, by simp, fun _ => rfl, fun i j => by rw [one_smul]; exact c2.trans (w i j)⟩
       · exact ⟨-1, by simp, fun j => absurd j.2 (by omega), fun i j => by rw [neg_one_smul]; exact c2.trans (w i j)⟩
-    obtain ⟨k, q⟩ := iC.mul (normalize_with_positions e hDenProp (int_cast_supported_on_one γ.1) u (isFormula_congr ((hTowerProp.mem β).1 hBetaSpec).1 h o w)
+    obtain ⟨k, q⟩ := iC.mul (support_phi_mul_sub_one e hDenProp (int_cast_supported_on_one γ.1) u (isFormula_congr ((hTowerProp.mem β).1 hBetaSpec).1 h o w)
       (supportedOn_sub_one_of_dvd fun i j => hcDvdM.trans ((((x.lv B.D M).1 δ).1 mδ).2 i j)) ⟨r1, fun y => by
         have : powAct (c : ℚ)⁻¹⁻¹ (powAct (c : ℚ)⁻¹ (e.ρ (γ.1.map Int.cast *ᵥ y)) * intToRat β.1) =
             powAct (c : ℚ)⁻¹⁻¹ (intToRat β.1 * powAct (c : ℚ)⁻¹ (e.ρ y)) := congrArg _ (r2 y)

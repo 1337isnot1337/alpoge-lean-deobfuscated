@@ -8,7 +8,7 @@ import P.NumberFields.P.ProofStepStatementRegistryCopy
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField HeightElimination
 
 namespace FrameValueContextBounds
 

@@ -8,7 +8,7 @@ import P.Arithmetic.F.FilteredWittCoordinateInverseStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -42,7 +42,7 @@ def PerturbedEquationCongruence : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ c k
   [Field K] [CharP K p] [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν]
   [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (w : η → WittVector p S)
-  (M : JetCoeffIndex K (m + 1) ν), 2 * m + 2 ≤ Γ →
+  (M : UniformCoordPolynomial K (m + 1) ν), 2 * m + 2 ≤ Γ →
   IsBoundedTruncatedInverse p m K w ((c + k + 2) ^ 4) T (translatedWittCoordinates p ρ x) g →
     ev K _ (fun i => evalWittPolynomial p K (perturbedWittFamily p m x g) (ρ i)) M -
         ev K _ (fun i => WittVector.map C (evalWittPolynomial p K x (ρ i)) +
@@ -50,7 +50,7 @@ def PerturbedEquationCongruence : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ c k
 
 def ShiftedCoeffFilteredSpanBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m t k : ℕ) (K S σ ν : Type) [Field K]
   [CharP K p] [CommRing S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-  (r : ν → WittVector p S) (M : JetCoeffIndex K (m + 1) ν) (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1),
+  (r : ν → WittVector p S) (M : UniformCoordPolynomial K (m + 1) ν) (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1),
   M ∈ weightAtLeast p (fun _ : ν => m + 1) K 1 t ⊓ weightAtMost p (fun _ : ν => m + 1) K 1 k →
   ∑ i, slotDegree p I (Sum.inr i) + p ^ m ≤ t * p ^ m →
     (ev K _ (fun i => WittVector.map C (r i) + wittVariables p (fun _ : σ ⊕ ν => m + 1) S (.inr i))
@@ -60,7 +60,7 @@ def PerturbedEvaluationCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ c
   [Field K] [CharP K p] [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν]
   [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (w : η → WittVector p S)
-  (B : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1), 2 * m + 2 ≤ Γ →
+  (B : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1), 2 * m + 2 ≤ Γ →
   m + Γ + card (σ ⊕ ν) ≤ k → T ≤ 2 * k * p ^ m → (∀ l, WittWeightBound p K (m + 1) w c (x l)) →
   IsBoundedTruncatedInverse p m K w ((c + k + 2) ^ 4) T (translatedWittCoordinates p ρ x) g → B ∈ weightAtMost p _ K 1 k →
   index p m Γ I ≤ T →

@@ -11,7 +11,7 @@ import P.Arithmetic.L.LiftedConstraintsFromScalingModelPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -56,7 +56,7 @@ structure SlopeAndTransferHypotheses : Prop where
 
 theorem almost_superadditive_of_inputs (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImageDimension A) (extend : jetExtensionStatement) (additionLawsExistIff : allDataBoxEstimates) (baseInput11 : WittHomCountBounds)
     (number_field_house_bound : boundedIntegralBasisExistence) (hGroupExists : weightedPresentationStatement) (level : frobeniusDataWithWittEstimates) (reductionAxioms_holds : SlopeAndTransferHypotheses)
-    (st : AuxiliaryParameterEstimates) : LatticeRealizationOfStageHypotheses := by
+    (st : SlopeReductionSteps) : LatticeRealizationOfStageHypotheses := by
   have inputAux : ForMostGoodPrimesLawsHold := reductionAxioms_holds.inputAux baseInput11
   have baseBound10 : LogNormAndHouseBounds := reductionAxioms_holds.baseBound10
   have transfer : HeightTransfer2 := reductionAxioms_holds.transfer inputAux

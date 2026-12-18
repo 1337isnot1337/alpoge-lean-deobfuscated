@@ -196,7 +196,7 @@ theorem coordinate_bound_of_relation_polys : CoordinateHeightReduction2 := by
     · have := hIterMono (show 1 ≤ 3 by norm_num)
       rw [Fintype.card_fin]
       omega
-  obtain ⟨h, hhSpec, hhBound, hPreimage⟩ := point E (G^[3] g) (Fin (P.M + 1)) P.x 𝒢 hFamily36 P.auxProof hField
+  obtain ⟨h, hhSpec, hhBound, hPreimage⟩ := point E (G^[3] g) (Fin (P.M + 1)) P.x 𝒢 hFamily36 P.coordinatesGenerateField hField
   obtain ⟨N, hNBound, hNMem, hNSpec⟩ := additionLawsExistIff.2.2.2.2.2.2.2.2.1 E (G (G^[3] g)) (Fin (P.M + 1)) P.x T h rfl
     (hxm (hIterMono (by norm_num : 0 ≤ 4))) hhSpec hhBound
   intro F _ _ y hy

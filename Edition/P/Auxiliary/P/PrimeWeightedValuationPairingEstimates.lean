@@ -1,6 +1,6 @@
 /- Reading edition
-Combines nonexpansiveness of place centers with Busemann estimates to bound the prime sum
-of valuation pairings and its variation under multiplication by powers.
+Summing local Busemann estimates bounds the global valuation pairing by log|u| times
+the product of the norms. For u,v ≠ 0, comparison for vuʳ and u also uses dist(w,r·z).
 -/
 
 module
@@ -18,42 +18,42 @@ noncomputable section
 namespace AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace
 
-namespace IndexSet
-variable {𝔏 : Type} [CompleteValuedLattice 𝔏] (v : IndexSet 𝔏)
+namespace FiltrationPlace
+variable {𝔏 : Type} [CompleteValuedLattice 𝔏] (v : FiltrationPlace 𝔏)
 
 theorem busemann_zero_left (n : v.T.toMeasuredLattice.X) : v.b 0 n = 0 := by
   simpa using v.busemann_smul_shift 0 0 0 n
 
-theorem center_dist_le (y y' : Filtration2 𝔏) : dist (v.nu2 y) (v.nu2 y') ≤ dist y y' :=
-  (v.center_properties y y').1.trans (Filtration2.dist_truncation_le v.mass_eq_one y y')
+theorem center_dist_le (y y' : Filtration2 𝔏) : dist (v.centeredLift y) (v.centeredLift y') ≤ dist y y' :=
+  (v.centeredLift_bounds y y').1.trans (Filtration2.dist_centerByFirstMoment_le v.mass_eq_one y y')
 
 theorem busemann_center_sub_le (y y' z z' : Filtration2 𝔏) :
-    v.b y (v.nu2 z) - v.b y' (v.nu2 z') ≤ dist y y' * norm2 z + norm2 y' * dist z z' := by
-  have volume3 : ∀ w, v.volume3 (v.nu2 w) = 0 := fun w => (v.center_properties w w).2.1
-  have h₁ := (v.center_properties y y').2.2.2.2 (v.nu2 z) ImportedChain.o (volume3 z) v.height_origin
-  have h₂ := (v.center_properties y' 0).2.2.2.2 (v.nu2 z) (v.nu2 z') (volume3 z) (volume3 z')
-  rw [v.busemann_origin, v.busemann_origin, v.dist_center_origin] at h₁
+    v.b y (v.centeredLift z) - v.b y' (v.centeredLift z') ≤ dist y y' * norm2 z + norm2 y' * dist z z' := by
+  have volume3 : ∀ w, v.relativeVolume (v.centeredLift w) = 0 := fun w => (v.centeredLift_bounds w w).2.1
+  have h₁ := (v.centeredLift_bounds y y').2.2.2.2 (v.centeredLift z) IntegrableChain.o (volume3 z) v.height_origin
+  have h₂ := (v.centeredLift_bounds y' 0).2.2.2.2 (v.centeredLift z) (v.centeredLift z') (volume3 z) (volume3 z')
+  rw [v.busemann_origin, v.busemann_origin, v.dist_centeredLift_origin] at h₁
   rw [v.busemann_zero_left, v.busemann_zero_left] at h₂
-  have e₁ : dist y.center2 y'.center2 * norm2 z.center2 ≤ dist y y' * norm2 z :=
-    mul_le_mul (Filtration2.dist_truncation_le v.mass_eq_one y y') (Filtration2.norm_truncation_le v.mass_eq_one z)
+  have e₁ : dist y.centerByFirstMoment y'.centerByFirstMoment * norm2 z.centerByFirstMoment ≤ dist y y' * norm2 z :=
+    mul_le_mul (Filtration2.dist_centerByFirstMoment_le v.mass_eq_one y y') (Filtration2.norm_centerByFirstMoment_le v.mass_eq_one z)
         (normOf_nonneg _) dist_nonneg
-  have e₂ : dist y'.center2 (0 : Filtration2 𝔏).center2 * dist (v.nu2 z) (v.nu2 z') ≤ norm2 y' * dist z z' :=
-    mul_le_mul (Filtration2.dist_truncation_le v.mass_eq_one y' 0) (v.center_dist_le z z') dist_nonneg (normOf_nonneg _)
+  have e₂ : dist y'.centerByFirstMoment (0 : Filtration2 𝔏).centerByFirstMoment * dist (v.centeredLift z) (v.centeredLift z') ≤ norm2 y' * dist z z' :=
+    mul_le_mul (Filtration2.dist_centerByFirstMoment_le v.mass_eq_one y' 0) (v.center_dist_le z z') dist_nonneg (normOf_nonneg _)
   linarith [le_of_abs_le h₁, le_of_abs_le h₂]
-end IndexSet
+end FiltrationPlace
 
 namespace ArithmeticModel
 variable {A : ArithmeticModel}
 
 theorem local_pairing_zero_of_valuation_zero {ℓ : Nat.Primes} {u : ℤ} (h : padicValInt ℓ u = 0) (y z : A.M.F) :
     A.localValuationPairing ℓ u y z = 0 := by
-  rw [localValuationPairing, h, Nat.cast_zero, ((A.pl ℓ).center_properties z z).2.2.2.1, IndexSet.busemann_origin, mul_zero]
+  rw [localValuationPairing, h, Nat.cast_zero, ((A.pl ℓ).centeredLift_bounds z z).2.2.2.1, FiltrationPlace.busemann_origin, mul_zero]
 
 theorem has_sum_local_valuation_pairing (u : ℤ) (y z : A.M.F) : HasSum (fun ℓ => A.localValuationPairing ℓ u y z)
-    (A.auxiliary_structure_of_components u y z) := by
+    (A.globalValuationPairing u y z) := by
   rcases eq_or_ne u 0 with rfl | hu
   · have zero : ∀ ℓ, A.localValuationPairing ℓ 0 y z = 0 := fun ℓ => local_pairing_zero_of_valuation_zero (padicValInt.zero) y z
-    simpa only [auxiliary_structure_of_components, zero, finsum_zero] using hasSum_zero
+    simpa only [globalValuationPairing, zero, finsum_zero] using hasSum_zero
   have fin : {ℓ : Nat.Primes | ((ℓ : ℕ) : ℤ) ∣ u}.Finite :=
     ((Set.finite_Iic u.natAbs).preimage Subtype.val_injective.injOn).subset fun ℓ hℓ =>
       Nat.le_of_dvd (Int.natAbs_pos.2 hu) (Int.natCast_dvd.1 hℓ)
@@ -62,7 +62,7 @@ theorem has_sum_local_valuation_pairing (u : ℤ) (y z : A.M.F) : HasSum (fun �
     local_pairing_zero_of_valuation_zero (padicValInt.eq_zero_of_not_dvd fun h => hℓ (fin.mem_toFinset.2 h)) y z
 
 theorem valuation_pairing_sub_le (u : ℤ) (y y' z z' : A.M.F) :
-    A.auxiliary_structure_of_components u y z - A.auxiliary_structure_of_components u y' z' ≤ Real.log |(u :
+    A.globalValuationPairing u y z - A.globalValuationPairing u y' z' ≤ Real.log |(u :
         ℝ)| * (dist y y' * norm2 z + norm2 y' * dist z z') := by
   refine hasSum_le (fun ℓ => ?_) ((has_sum_local_valuation_pairing u y z).sub (has_sum_local_valuation_pairing u y' z'))
     ((hasSum_log_mul_padicValInt u).mul_right _)
@@ -71,10 +71,10 @@ theorem valuation_pairing_sub_le (u : ℤ) (y y' z z' : A.M.F) :
   rw [localValuationPairing, localValuationPairing, ← mul_sub, mul_assoc]
   exact mul_le_mul_of_nonneg_left (h.trans_eq (by ring)) (Real.log_natCast_nonneg _)
 
-theorem valuation_pairing_zero_left (u : ℤ) (z : A.M.F) : A.auxiliary_structure_of_components u 0 z = 0 := by
-  simp only [auxiliary_structure_of_components, localValuationPairing, IndexSet.busemann_zero_left, mul_zero, finsum_zero]
+theorem valuation_pairing_zero_left (u : ℤ) (z : A.M.F) : A.globalValuationPairing u 0 z = 0 := by
+  simp only [globalValuationPairing, localValuationPairing, FiltrationPlace.busemann_zero_left, mul_zero, finsum_zero]
 
-theorem abs_valuation_pairing_le (u : ℤ) (y z : A.M.F) : |A.auxiliary_structure_of_components u y z| ≤ Real.log |(u :
+theorem abs_valuation_pairing_le (u : ℤ) (y z : A.M.F) : |A.globalValuationPairing u y z| ≤ Real.log |(u :
     ℝ)| * (norm2 y * norm2 z) := by
   have h₁ := valuation_pairing_sub_le u y 0 z z
   have h₂ := valuation_pairing_sub_le u 0 y z z
@@ -82,15 +82,15 @@ theorem abs_valuation_pairing_le (u : ℤ) (y z : A.M.F) : |A.auxiliary_structur
   rw [dist_comm] at h₂
   exact abs_le.2 ⟨by rw [norm2]; linarith, by rw [norm2]; linarith⟩
 
-theorem valuation_pairing_mul_pow_diff_le {v' u : ℤ} (hWitness : v' ≠ 0) (hu : u ≠ 0) (r : ℕ) (y z w : A.M.F) :
-    |A.auxiliary_structure_of_components (v' * u ^ r) y z - A.auxiliary_structure_of_components u y w| ≤
+theorem valuation_pairing_mul_pow_diff_le {v' u : ℤ} (hvNeZero : v' ≠ 0) (hu : u ≠ 0) (r : ℕ) (y z w : A.M.F) :
+    |A.globalValuationPairing (v' * u ^ r) y z - A.globalValuationPairing u y w| ≤
       Real.log |(v' : ℝ)| * (norm2 y * norm2 z) + Real.log |(u : ℝ)| * (norm2 y * dist w ((r : ℝ≥0) • z)) := by
   have one : ∀ ℓ : Nat.Primes, |A.localValuationPairing ℓ (v' * u ^ r) y z - A.localValuationPairing ℓ u y w| ≤
       Real.log ℓ * padicValInt ℓ v' * (norm2 y * norm2 z) +
         Real.log ℓ * padicValInt ℓ u * (norm2 y * dist w ((r : ℝ≥0) • z)) := fun ℓ => by
     have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
     have val : padicValInt ℓ (v' * u ^ r) = padicValInt ℓ v' + padicValInt ℓ u * r := by
-      rw [padicValInt.mul hWitness (pow_ne_zero r hu), padicValInt, padicValInt, padicValInt, Int.natAbs_pow,
+      rw [padicValInt.mul hvNeZero (pow_ne_zero r hu), padicValInt, padicValInt, padicValInt, Int.natAbs_pow,
         padicValNat.pow, mul_comm]
     rw [localValuationPairing, localValuationPairing, val]
     generalize padicValInt ℓ v' = α

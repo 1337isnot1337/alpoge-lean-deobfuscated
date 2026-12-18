@@ -65,7 +65,7 @@ import P.Arithmetic.D.DoubleExponentialAuxiliaryBounds
 
 namespace ArithmeticCore.E.InfiniteDepthScaling
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem scaling_reduction_steps : ScalingReductionSteps where
   frameReduction2 := sizeParameter_holds
   stepTwo := parameter_estimates_of_growth_bounds
   stepThree := height_bounds_of_parameter_estimates
@@ -123,7 +123,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   chartSize := parameterChoice_holds
   auxiliary_constant_growth_bounds := auxiliary_growth_bounds_of_input
 
-theorem lifted_constraints_for_imported_bound : LiftedConstraints.uniformLiftedModelRealization importedAuxiliaryConstant := lifted_constraints_of_scaling_model G.bounded_plane_model_exists2 infinite_depth_scaling_laws slope_one_ingredients
+theorem lifted_constraints_for_imported_bound : LiftedConstraints.uniformLiftedModelRealization importedAuxiliaryConstant := lifted_constraints_of_scaling_model G.bounded_plane_model_exists2 infinite_depth_scaling_laws scaling_reduction_steps
 
 theorem scaling_for_imported_bound : uniformRulePrimeRealization importedAuxiliaryConstant := LiftedConstraints.rule_estimates_of_lattice_models importedAuxiliaryConstant lifted_constraints_for_imported_bound
 

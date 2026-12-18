@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.A
 open Matrix Complex PureShimura2 Filter Topology Metric MvPolynomial MixedDatum Function
-open Siegel2.AnalyticUniformization (archimedeanSum sym projective_chart_result_of_embedding matrixAnalyticOn hNoPrimeFactor isAlgebraicOver polyEvalAt)
+open Siegel2.AnalyticUniformization (archimedeanSum sym upperTriangularCoords matrixAnalyticOn hNoPrimeFactor isAlgebraicOver polyEvalAt)
 
 theorem exists_character (j : Gate) {G : ℕ} {m : Type} [Fintype m] {U : Siegel2.AnalyticUniformization.Uniform2 G m} {v1} {C : Siegel2.AnalyticUniformization.LocalChartModel U v1} (h : MixedShimura2.AnalyticUniformization.IsGaloisCompatible2 U C) {Γ}
     (e : U.Γ = Γ) : ∃ ε : Γ →* ℤˣ, ∀ γ : Γ, ∀ v ∈ U.Ω, C.baseForm (Siegel2.AnalyticUniformization.act5 γ.1 v) = ((ε γ : ℤ) : ℂ) • (Siegel2.AnalyticUniformization.repMatrix ℂ γ.1 * C.baseForm v) := by
@@ -183,6 +183,6 @@ theorem product_chart_input (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInp
     ⟨Finset.prod_ne_zero_iff.1 (hUOmega.subset hWitness).2.2 _ s2, fun k => by rw [hx]; rfl⟩
   obtain ⟨C, hCSpec, hMuOne2, hGEquiv⟩ := exists_equivariant_chart x.ch x.aut j.hFrame33 x.mod x.bounded_wronskian_power_expansion B.D G.c M a₂ ρ₂ WeightControlled AdmissibleSubspaceSequence h₁ h₂ hWeightCtrl κ θ 𝒯 U P k₀ f hM h3 hB hP hU _ hCdMem hf
   exact ⟨G, toGeometricPoint3 X.mu X.indicatorWeight hWeightCtrl hΓ, _, frameConstruction hWeightCtrl hΓ X m1 C hMuOne2 hGEquiv hε, Prod.ext (Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq hz.1.1) hBij.2.1, rfl, product_separated X.mu X.indicatorWeight hWeightCtrl hΓ sep,
-    exists_defining_prime_product X.mu X.indicatorWeight hWeightCtrl hΓ X.zariski_closure_is_submonoid hP cn ⟨Sum.elim (projective_chart_result_of_embedding z.1) (G.c.cd z.2), m1, hCdMem⟩, fun v h => ⟨h.1, rfl, hU _ h.2⟩,
+    exists_defining_prime_product X.mu X.indicatorWeight hWeightCtrl hΓ X.zariski_closure_is_submonoid hP cn ⟨Sum.elim (upperTriangularCoords z.1) (G.c.cd z.2), m1, hCdMem⟩, fun v h => ⟨h.1, rfl, hU _ h.2⟩,
     fun p => ⟨f p, congrArg Sum.inr (congrFun hCSpec p)⟩, fun p => rfl, fun v h => ⟨_, show (1 : ℂ)⁻¹ • _ = _ by rw [_root_.inv_one, one_smul]; rfl⟩⟩
 end MixedShimura3.A

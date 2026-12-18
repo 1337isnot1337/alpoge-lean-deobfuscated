@@ -260,7 +260,7 @@ theorem hermitian_form_pos {M : SquareMatrix n ℝ} (hM : M.PosDef) {v : Fin n �
     linarith
 
 theorem roots_norm_one_of_isometry {δ : SquareMatrix n ℚ} {M : SquareMatrix n ℝ} (hM : M.PosDef)
-    (hQ : (δ.map (algebraMap ℚ ℝ))ᵀ * M * δ.map (algebraMap ℚ ℝ) = M) : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖b‖ = 1 := by
+    (hQ : (δ.map (algebraMap ℚ ℝ))ᵀ * M * δ.map (algebraMap ℚ ℝ) = M) : ∀ b ∈ minpolyRootSet δ, ‖b‖ = 1 := by
   intro b hb
   set deltaC := δ.map (algebraMap ℚ ℂ) with hDeltaEntry
   have hb' := (mem_rootSet.1 hb).2
@@ -290,7 +290,7 @@ theorem roots_norm_one_of_isometry {δ : SquareMatrix n ℚ} {M : SquareMatrix n
   rw [Complex.normSq_eq_norm_sq] at h3
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg b) two_ne_zero).1 h3
 
-theorem aeval_det_ne_zero_of_roots {δ : SquareMatrix n ℚ} {P : ℚ[X]} (h : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, aeval b P ≠ 0) : (aeval δ P).det ≠ 0 := by
+theorem aeval_det_ne_zero_of_roots {δ : SquareMatrix n ℚ} {P : ℚ[X]} (h : ∀ b ∈ minpolyRootSet δ, aeval b P ≠ 0) : (aeval δ P).det ≠ 0 := by
   have m0 := minpoly.ne_zero (isIntegral_rat_matrix δ)
   have hc : IsCoprime P (minpoly ℚ δ) := (Polynomial.isCoprime_iff_aeval_ne_zero_of_isAlgClosed ℚ ℂ P _).2 fun a => by
     by_cases ha : aeval a (minpoly ℚ δ) = 0
@@ -304,7 +304,7 @@ theorem aeval_det_ne_zero_of_roots {δ : SquareMatrix n ℚ} {P : ℚ[X]} (h : �
   rw [Matrix.det_mul, h0, mul_zero, Matrix.det_one] at hDetEq
   exact zero_ne_one hDetEq
 
-theorem aeval_fixes_fixed_vector {δ : SquareMatrix n ℚ} {P : ℚ[X]} (hP : IsMultiplicativeOnRoots (mem_roots_map_of_eval_eq_zero δ) P) {R : Type} [Field R] [Algebra ℚ R]
+theorem aeval_fixes_fixed_vector {δ : SquareMatrix n ℚ} {P : ℚ[X]} (hP : IsMultiplicativeOnRoots (minpolyRootSet δ) P) {R : Type} [Field R] [Algebra ℚ R]
     {w : Fin n → R} (hw : δ.map (algebraMap ℚ R) *ᵥ w = w) : aeval (δ.map (algebraMap ℚ R)) P *ᵥ w = w := by
   by_cases w0 : w = 0
   · simp [w0]
@@ -318,7 +318,7 @@ theorem aeval_fixes_fixed_vector {δ : SquareMatrix n ℚ} {P : ℚ[X]} (hP : Is
     have := aeval_algebraMap_apply (B := R) (1 : ℚ) (minpoly ℚ δ)
     rw [map_one, h1] at this
     exact (algebraMap ℚ R).injective (by rw [← this, map_zero])
-  have hr : (1 : ℂ) ∈ mem_roots_map_of_eval_eq_zero δ :=
+  have hr : (1 : ℂ) ∈ minpolyRootSet δ :=
     mem_rootSet.2 ⟨m0, by rw [← map_one (algebraMap ℚ ℂ), aeval_algebraMap_apply, hMinpolyAtOne, map_zero]⟩
   have hP1 := hP 1 hr
   have hPAtOne : aeval (1 : ℂ) P = 1 := by
@@ -336,7 +336,7 @@ section GroupAction3
 variable {n : ℕ} (L : LieLattice2 n)
 
 theorem aeval_preserves_ad_equivariance {δ : SquareMatrix n ℚ} (hδ : ∀ a, δ * ad L ℚ a = ad L ℚ (δ *ᵥ a) * δ)
-    (hs : (minpoly ℚ δ).Separable) {P : ℚ[X]} (hP : IsMultiplicativeOnRoots (mem_roots_map_of_eval_eq_zero δ) P) :
+    (hs : (minpoly ℚ δ).Separable) {P : ℚ[X]} (hP : IsMultiplicativeOnRoots (minpolyRootSet δ) P) :
     ∀ a, aeval δ P * ad L ℚ a = ad L ℚ (aeval δ P *ᵥ a) * aeval δ P := by
   set deltaC := δ.map (algebraMap ℚ ℂ) with hDeltaEntry
   set polyAtDelta := aeval deltaC P with hUnderNeBot
@@ -344,7 +344,7 @@ theorem aeval_preserves_ad_equivariance {δ : SquareMatrix n ℚ} (hδ : ∀ a, 
   have hAdIntertwine : ∀ z, deltaC * ad L ℂ z = ad L ℂ (deltaC *ᵥ z) * deltaC := ad_equivariance_map_rat L (algebraMap ℚ ℂ) δ hδ
   have coords_bounded_of_ad_bounded : ∀ (c : ℂ) (u : Fin n → ℂ), ad L ℂ (c • u) = c • ad L ℂ u := fun c u => (adLinear2 L ℂ).map_smul c u
   have hAdZero : ad L ℂ 0 = 0 := (adLinear2 L ℂ).map_zero
-  have hEigenvalueMemRoots : ∀ (μ : ℂ) (w : Fin n → ℂ), w ≠ 0 → deltaC *ᵥ w = μ • w → μ ∈ mem_roots_map_of_eval_eq_zero δ := by
+  have hEigenvalueMemRoots : ∀ (μ : ℂ) (w : Fin n → ℂ), w ≠ 0 → deltaC *ᵥ w = μ • w → μ ∈ minpolyRootSet δ := by
     intro μ w w0 hw
     have e1 := aeval_mulVec_eigen3 hw (minpoly ℚ δ)
     rw [hDeltaEntry, ← aeval_map_algebraMap5, minpoly.aeval, Matrix.map_zero _ (map_zero _), Matrix.zero_mulVec] at e1

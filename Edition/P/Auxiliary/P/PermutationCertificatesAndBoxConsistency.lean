@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs two involutions composing to a permutation and shows that consistency of the
-encoded boxes reduces to invariance of auxiliary data under those involutions.
+For an encoded permutation, consistency forces valid labels fixed at idle sites to equal the
+certificate. If |J| ≤ 2ᵏ and payloads vanish off-mask, the test checks both involutions.
 -/
 
 module
@@ -34,10 +34,10 @@ structure CycleLabelDecomposition (π : Equiv.Perm J) where
   comp : ∀ y, σ true (σ false y) = π y
 
 lemma exists_permutation_certificate (π : Equiv.Perm J) : Nonempty (CycleLabelDecomposition π) := by
-  obtain ⟨a, σ, a1, a2, a3, hCycleProperty, hInvolutionProperty⟩ := exists_cycle_labels_and_involutions π (Fintype.equivFin J ·) (fun _ _ h => Equiv.injective _ (Fin.ext h))
+  obtain ⟨a, σ, a1, a2, a3, hSigmaProps, hComp⟩ := exists_cycle_labels_and_involutions π (Fintype.equivFin J ·) (fun _ _ h => Equiv.injective _ (Fin.ext h))
     fun _ => Fin.is_lt _
-  exact ⟨a, σ, a1, a2, a3, fun s y => (hCycleProperty s y).1, fun s y => (hCycleProperty s y).2.1, fun s y => (hCycleProperty s y).2.2.1,
-    fun s y => (hCycleProperty s y).2.2.2, hInvolutionProperty⟩
+  exact ⟨a, σ, a1, a2, a3, fun s y => (hSigmaProps s y).1, fun s y => (hSigmaProps s y).2.1, fun s y => (hSigmaProps s y).2.2.1,
+    fun s y => (hSigmaProps s y).2.2.2, hComp⟩
 
 namespace CycleLabelDecomposition
 variable {π : Equiv.Perm J} (C : CycleLabelDecomposition π) {k : ℕ}
@@ -57,8 +57,8 @@ lemma ascending_sum_eq_moved_indicator (s y) : (indicator2 (C.isAscending s y) +
 lemma decode_certificate_labels (hk : card J ≤ 2 ^ k) (y b i) : cycleLabel (C.u k y) b i = C.a (cond b (π⁻¹ y) y) i :=
   binaryEncode_binaryDecode ((C.lt (cond b (π⁻¹ y) y) i).trans_le hk)
 lemma comparison_eq_ascending_indicator (hk : card J ≤ 2 ^ k) (e s y b) :
-    finalCost e (C.u k y) (some (s, b)) = indicator2 (C.isAscending s (cond b y (C.σ s y))) := by
-  cases b <;> simp [finalCost, C.decode_certificate_labels hk, isAscending, C.inv, C.pos]
+    cycleLabelCmp e (C.u k y) (some (s, b)) = indicator2 (C.isAscending s (cond b y (C.σ s y))) := by
+  cases b <;> simp [cycleLabelCmp, C.decode_certificate_labels hk, isAscending, C.inv, C.pos]
 
 variable {τ : ℕ} (e₁ : Bool × Fin k ↪ Fin τ)
 lemma pathIndex_eq_iff_same_pair (hk : card J ≤ 2 ^ k) {s y} (z) (n : C.σ s y ≠ y) :
@@ -85,7 +85,7 @@ lemma EncodesPermutation.act2 {c : J → Option (Bool × Fin τ) → F} (h : Enc
   not_iff_not.1 ⟨fun t => by rwa [π.injective (h.idle _ t)] at t, fun t => by rwa [h.idle y t]⟩
 
 def batchedBoxCoord (u : J → Bool × Fin 3 × Fin k → F) (m : J → Bool × MaskPayloadIndex R w → F) (p : (J × BoxRow R) × BoxColumn R τ w) : F :=
-  boxCoord e₁ e₂ e₃ (c p.1.1) (u p.1.1) (m p.1.1) (finalCost (Fintype.equivFin J p.1.1) (u p.1.1)) p.1.2 p.2
+  boxCoord e₁ e₂ e₃ (c p.1.1) (u p.1.1) (m p.1.1) (cycleLabelCmp (Fintype.equivFin J p.1.1) (u p.1.1)) p.1.2 p.2
 
 variable {c}
 lemma labels_eq_certificate_of_consistent (h : EncodesPermutation c π) (C : CycleLabelDecomposition π) {u : J → Bool × Fin 3 × Fin k → F} {m : J → Bool × MaskPayloadIndex R w → F}
@@ -95,13 +95,13 @@ lemma labels_eq_certificate_of_consistent (h : EncodesPermutation c π) (C : Cyc
   rw [pairing_indicator_eq] at h3
   have link : ∀ z p, u (π z) (true, p) = u z (false, p) := fun z p => by
     by_cases t : c z none = 1
-    · obtain ⟨⟨j, s⟩, hScaledNOneLe, hANOneLeTagCapacity, hFirstIndexCardLe, hFirstCostLeSize, -⟩ := of_indicator_ne_zero h3 (z, .inl false) t
-      rw [funext_iff] at hANOneLeTagCapacity hFirstCostLeSize
+    · obtain ⟨⟨j, s⟩, hPartnerActive, hTagEq, hOrientNe, hPayloadEq, -⟩ := of_indicator_ne_zero h3 (z, .inl false) t
+      rw [funext_iff] at hTagEq hPayloadEq
       rcases s with (_ | _) | s
-      · exact absurd rfl hFirstIndexCardLe
-      · rw [← (h.tag z j t hScaledNOneLe).1 fun i => hANOneLeTagCapacity (.inr i)]
-        exact ((extend_zero_eq_iff e₂ (fun p => u z (false, p)) fun p => u j (true, p)).1 hFirstCostLeSize p).symm
-      · simpa [batchedBoxCoord, boxCoord] using hANOneLeTagCapacity (.inl none)
+      · exact absurd rfl hOrientNe
+      · rw [← (h.tag z j t hPartnerActive).1 fun i => hTagEq (.inr i)]
+        exact ((extend_zero_eq_iff e₂ (fun p => u z (false, p)) fun p => u j (true, p)).1 hPayloadEq p).symm
+      · simpa [batchedBoxCoord, boxCoord] using hTagEq (.inl none)
     · rw [h.idle z t]; exact h2 z t p
   have := congrFun₂ ((C.links_iff_eq fun z => cycleLabel (u z) false).1 fun z => by
     convert h1 (π z) using 1; ext; simp only [cycleLabel, link])
@@ -126,10 +126,10 @@ lemma certificate_tag_pairs_consistent (h : EncodesPermutation c π) (C : CycleL
   cases b <;> cases b' <;> grind
 
 lemma path_pairs_iff_values_agree (hk : card J ≤ 2 ^ k) (C : CycleLabelDecomposition π) (m : J → Bool × MaskPayloadIndex R w → F) (s : Bool) (o : Option R)
-    (t : ∀ y j, C.σ s y ≠ y → o = some j → m y (s, .inl j) = m (C.σ s y) (s, .inl j)) {V : Type} (evalCoeffs : J → V) :
+    (t : ∀ y j, C.σ s y ≠ y → o = some j → m y (s, .inl j) = m (C.σ s y) (s, .inl j)) {V : Type} (val : J → V) :
     TaggedPairing (fun y => indicator2 (C.σ s y ≠ y) * o.elim 1 (fun j => m y (s, .inl j)) = 1) (fun y => indicator2 (C.isAscending s y))
-      (fun y => Sum.elim (fun i => (indicator2 (some (s, o) = i) : F)) (selectedLabelBits e₁ (C.u k y) s (indicator2 (C.isAscending s y)))) evalCoeffs ↔
-    ∀ y, indicator2 (C.σ s y ≠ y) * o.elim 1 (fun j => m y (s, .inl j)) = 1 → evalCoeffs y = evalCoeffs (C.σ s y) := by
+      (fun y => Sum.elim (fun i => (indicator2 (some (s, o) = i) : F)) (selectedLabelBits e₁ (C.u k y) s (indicator2 (C.isAscending s y)))) val ↔
+    ∀ y, indicator2 (C.σ s y ≠ y) * o.elim 1 (fun j => m y (s, .inl j)) = 1 → val y = val (C.σ s y) := by
   refine taggedPairing_iff_partner_values (C.σ s) fun y n => ?_
   have n' : C.σ s y ≠ y := of_indicator_ne_zero (left_ne_zero_of_mul_eq_one n)
   refine ⟨?_, ?_, fun z _ => Sum.elim_eq_iff.trans ((and_iff_right rfl).trans (C.pathIndex_eq_iff_same_pair e₁ hk z n'))⟩

@@ -34,7 +34,7 @@ variable (L : ZilberPinkHeights.PureShimura.LieLattice n) (J₀ : Fin n → ℝ)
 theorem periodPoints2 : ZilberPinkHeights.PureShimura.periodPoints L = PureShimura2.periodPoints2 (toL L) := rfl
 theorem dom : ZilberPinkHeights.PureShimura.hermitianDomain L J₀ = PureShimura2.hermitianDomain2 (toL L) J₀ := rfl
 theorem complexDimension2 : ZilberPinkHeights.PureShimura.complexDimension L J₀ = PureShimura2.complexDimension2 (toL L) J₀ := rfl
-theorem importedLogarithmicSpecialBound : ZilberPinkHeights.PureShimura.Special L J₀ Γ = PureShimura2.IsSpecialSet (toL L) J₀ Γ := rfl
+theorem pure_special_eq : ZilberPinkHeights.PureShimura.Special L J₀ Γ = PureShimura2.IsSpecialSet (toL L) J₀ Γ := rfl
 theorem pure_is_form_eq : ZilberPinkHeights.PureShimura.IsForm L J₀ Γ = PureShimura2.IsForm2 (toL L) J₀ Γ :=
   funext fun _ => funext fun _ => propext
     ⟨fun h => ⟨h.holo, h.wt, h.inv, h.bdd⟩, fun h => ⟨h.holo, h.wt, h.inv, h.bdd⟩⟩
@@ -66,7 +66,7 @@ theorem dim : ZilberPinkHeights.PureShimura.krullDimension L J₀ Γ = PureShimu
 theorem defect : ZilberPinkHeights.PureShimura.defect L J₀ Γ = PureShimura2.sectionMassDefect (toL L) J₀ Γ := by
   funext W
   unfold ZilberPinkHeights.PureShimura.defect PureShimura2.sectionMassDefect
-  rewrite [importedLogarithmicSpecialBound L J₀ Γ, dim L J₀ Γ]
+  rewrite [pure_special_eq L J₀ Γ, dim L J₀ Γ]
   exact rfl
 
 theorem pure_optimal_eq : ZilberPinkHeights.PureShimura.Optimal L J₀ Γ = PureShimura2.Optimal2 (toL L) J₀ Γ := by
@@ -115,7 +115,7 @@ theorem modularModel (R : ℕ) (ζ : ℂ) : ZilberPinkHeights.PureShimuraBounds.
 theorem unmatched_card_bound_of_mixing : ZilberPinkHeights.PureShimuraBounds.FewOptimal L J₀ Γ θ = PureShimuraBounds2.FewOptimal2 (toL L) J₀ Γ θ := by
   funext K ω ω' V
   unfold ZilberPinkHeights.PureShimuraBounds.FewOptimal PureShimuraBounds2.FewOptimal2
-  rewrite [pure_optimal_eq L J₀ Γ, comp L J₀ Γ, ceMinBound L J₀ θ, importedLogarithmicSpecialBound L J₀ Γ, exists_complex_matrix_of_commute L J₀ Γ]
+  rewrite [pure_optimal_eq L J₀ Γ, comp L J₀ Γ, ceMinBound L J₀ θ, pure_special_eq L J₀ Γ, exists_complex_matrix_of_commute L J₀ Γ]
   exact rfl
 
 theorem pure_model_bound_eq : ZilberPinkHeights.PureShimuraBounds.ModelBound L J₀ θ Γ = PureShimuraBounds2.ModelBound2 (toL L) J₀ θ Γ := by
@@ -147,7 +147,7 @@ theorem closed_eq : @ZilberPinkHeights.OptimalSubvarieties.Closed = @MixedShimur
 theorem subvariety_eq : @ZilberPinkHeights.OptimalSubvarieties.Subvariety = @MixedShimura2.Subvariety2 := rfl
 theorem optimal_eq : @ZilberPinkHeights.OptimalSubvarieties.Optimal = @MixedShimura2.Optimal2 := rfl
 
-section siegelBlockMatrices
+section mixedModelTransfer
 variable (D : ZilberPinkHeights.MixedShimura.Datum n) (μ₀ : Fin n → ℂ) (Γ : Subgroup (GL (Fin n) ℤ))
 
 theorem mixed_period_points_eq : ZilberPinkHeights.MixedShimura.periodPoints D = MixedShimura3.periodPoints2 (toD D) := rfl
@@ -159,7 +159,7 @@ theorem mixed_is_form_eq : ZilberPinkHeights.MixedShimura.IsForm D μ₀ Γ = Mi
   funext fun _ => funext fun _ => funext fun _ => propext
     ⟨fun h => ⟨h.holo, h.wt, h.inv, h.index, h.bdd⟩, fun h => ⟨h.holo, h.wt, h.inv, h.index, h.bdd⟩⟩
 
-theorem fourierJacobiSums : ZilberPinkHeights.MixedShimura.forms D μ₀ Γ = MixedShimura3.forms2 (toD D) μ₀ Γ := by
+theorem mixed_forms_eq : ZilberPinkHeights.MixedShimura.forms D μ₀ Γ = MixedShimura3.forms2 (toD D) μ₀ Γ := by
   unfold ZilberPinkHeights.MixedShimura.forms MixedShimura3.forms2
   rewrite [mixed_is_form_eq D μ₀ Γ]
   exact rfl
@@ -167,10 +167,10 @@ theorem fourierJacobiSums : ZilberPinkHeights.MixedShimura.forms D μ₀ Γ = Mi
 theorem mixed_optimal_within_eq : ZilberPinkHeights.MixedShimuraBounds.OptimalWithin D μ₀ Γ = ShimuraComponentBounds.OptimalWithin2 (toD D) μ₀ Γ := by
   funext V W
   unfold ZilberPinkHeights.MixedShimuraBounds.OptimalWithin ShimuraComponentBounds.OptimalWithin2
-  rewrite [fourierJacobiSums D μ₀ Γ]
+  rewrite [mixed_forms_eq D μ₀ Γ]
   exact rfl
 
-theorem mixed_forms_fun_eq : ZilberPinkHeights.MixedShimura.forms D μ₀ = MixedShimura3.forms2 (toD D) μ₀ := funext fun Γ => fourierJacobiSums D μ₀ Γ
+theorem mixed_forms_fun_eq : ZilberPinkHeights.MixedShimura.forms D μ₀ = MixedShimura3.forms2 (toD D) μ₀ := funext fun Γ => mixed_forms_eq D μ₀ Γ
 theorem mixed_optimal_within_fun_eq : ZilberPinkHeights.MixedShimuraBounds.OptimalWithin D μ₀ = ShimuraComponentBounds.OptimalWithin2 (toD D) μ₀ := funext fun Γ => mixed_optimal_within_eq D μ₀ Γ
 theorem mixed_index_eq : ZilberPinkHeights.MixedShimuraBounds.Index D μ₀ Γ = ShimuraComponentBounds.Index2 (toD D) μ₀ Γ := rfl
 theorem mixed_small_eq : ZilberPinkHeights.MixedShimuraBounds.Small D = ShimuraComponentBounds.Small2 (toD D) := rfl
@@ -193,11 +193,11 @@ theorem mixed_model_iff [Fintype κ] (R : ℕ) : ZilberPinkHeights.MixedShimuraB
     rewrite [mixed_is_form_eq D μ₀ Γ] at f
     exact f
   · have f := h.cl
-    rewrite [fourierJacobiSums D μ₀ Γ] at f
+    rewrite [mixed_forms_eq D μ₀ Γ] at f
     exact f
   · rewrite [mixed_is_form_eq D μ₀ Γ]
     exact h.form
-  · rewrite [fourierJacobiSums D μ₀ Γ]
+  · rewrite [mixed_forms_eq D μ₀ Γ]
     exact h.cl
 
 theorem mixed_statement_iff [Fintype κ] (N s : ℕ) :
@@ -212,7 +212,7 @@ theorem mixed_statement_iff [Fintype κ] (N s : ℕ) :
   rewrite [mixed_index_eq D μ₀ Γ, mixed_eqns_eq D μ₀ Γ θ, mixed_heights_at_most_eq D μ₀ Γ θ, mixed_ackermann_bound_eq]
   exact and_congr Iff.rfl (and_congr Iff.rfl (and_congr (mixed_model_iff D μ₀ Γ θ _) Iff.rfl))
 
-end siegelBlockMatrices
+end mixedModelTransfer
 
 def pureModelHeights : Prop := PureShimuraBounds2.everyAtom fun {n} L J₀ M s => ∀ Γ, PureShimuraBounds2.Index2 L J₀ Γ s →
   ∃ (r : ℕ) (θ : Fin r → PureShimura2.Frame2 L J₀ → ℂ), ∃ ζ,
@@ -250,7 +250,7 @@ theorem pure_any_model_bounds_iff : ZilberPinkHeights.PureShimuraBounds.AnyModel
     obtain ⟨ξ, m⟩ := h n (toL L) J₀ M s a b c d e Γ i r θ ζ ((modularModel L J₀ _ θ s ζ).mp g)
     exact ⟨ξ, (body L J₀ Γ θ M s ξ).mpr m⟩⟩
 
-theorem siegelBlockMatrices : ZilberPinkHeights.MixedShimuraBounds.Models.Heights ↔ ShimuraComponentBounds.Q.EffectiveMixedShimuraModelForm :=
+theorem mixed_model_heights_iff : ZilberPinkHeights.MixedShimuraBounds.Models.Heights ↔ ShimuraComponentBounds.Q.EffectiveMixedShimuraModelForm :=
   ⟨fun h n D μ₀ N s a b c d => by
     obtain ⟨Λ, κ, f, θ, m⟩ := h n (fromD D) μ₀ N s a b c d
     exact ⟨Λ, κ, f, θ, (mixed_statement_iff (fromD D) μ₀ Λ θ N s).mp m⟩,
@@ -259,7 +259,7 @@ theorem siegelBlockMatrices : ZilberPinkHeights.MixedShimuraBounds.Models.Height
     exact ⟨Λ, κ, f, θ, (mixed_statement_iff D μ₀ Λ θ N s).mpr m⟩⟩
 
 theorem iff : ZilberPinkHeights.Statement ↔ pureModelHeights ∧ pureAnyModelBounds ∧ ShimuraComponentBounds.Q.EffectiveMixedShimuraModelForm :=
-  and_congr pure_model_heights_iff (and_congr pure_any_model_bounds_iff siegelBlockMatrices)
+  and_congr pure_model_heights_iff (and_congr pure_any_model_bounds_iff mixed_model_heights_iff)
 
 theorem of (a : PureShimuraBounds2.existsModelWithFullBounds) (b : PureShimuraBounds2.ArithmeticIntersectionBounds) (c : ShimuraComponentBounds.Q.EffectiveMixedShimuraModelForm) : ZilberPinkHeights.Statement :=
   iff.mpr ⟨model_heights_of_full_bounds a, any_model_bounds_of_intersection b, c⟩

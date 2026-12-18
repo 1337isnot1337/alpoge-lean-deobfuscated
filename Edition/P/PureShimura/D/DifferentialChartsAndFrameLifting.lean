@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.matrixSubring2
 open Matrix MvPolynomial Filter Topology
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
-open normProduct (GradedPairingData Frame isScaledLieCompatible isWeightTriangular criterion_of_coordinate_denominators)
+open normProduct (GradedPairingData Frame isScaledLieCompatible isWeightTriangular ratMatrixToComplex)
 
 section
 variable {A A' B : Type} [CommRing A] [CommRing A'] [CommRing B] {N N' n : ℕ}
@@ -87,7 +87,7 @@ def DefinesGroup {N l : ℕ} (H : Transfer4.WeightedLieData N l) (𝒬 : Finset 
     FiniteGrowthAlgebra.withinBounds c (⊤ : Subring k) → ∀ g : SquareMatrix N k, (g ∈ FiniteGrowthAlgebra.G H ⊤ ⊤ ↔ Lie.isAutomorphismMatrix H.L g ∧
       ∀ Q ∈ 𝒬, hbStep (Int.castRingHom k) g Q = MvPolynomial.map (Int.castRingHom k) Q) ∧ ∀ μ, g ∈ FiniteGrowthAlgebra.G H (FiniteGrowthAlgebra.hPrimeCase ⊤ μ) ⊤ ↔
         g ∈ FiniteGrowthAlgebra.G H ⊤ ⊤ ∧ ∀ i j, g i j ≠ 0 → H.wt i ⬝ᵥ μ = H.wt j ⬝ᵥ μ) ∧
-  (∃ S : Finset (SquareMatrix N ℚ), ∀ g, Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ ⊤, g = k * criterion_of_coordinate_denominators δ) ∧
+  (∃ S : Finset (SquareMatrix N ℚ), ∀ g, Lie.isAutomorphismMatrix H.L g → ∃ δ ∈ S, ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ ⊤, g = k * ratMatrixToComplex δ) ∧
   ∀ Z, ad H.L ℂ Z ^ 3 = 0 → Lie.truncatedExp H.L Z ∈ FiniteGrowthAlgebra.G H ⊤ ⊤
 def existsInvariantPolynomials : Prop := ∀ N l (H : Transfer4.WeightedLieData N l), FiniteGrowthAlgebra.Std H → ∃ 𝒬, DefinesGroup H 𝒬
 structure TaggedSlotIndex (s : GradedPairingData) {l : ℕ} (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ) (𝒬 : Finset (MvPolynomial (Fin s.N) ℤ)) : Prop where
@@ -113,7 +113,7 @@ def polynomialClosureProperties : Prop := ∀ (E : Type) [NormedAddCommGroup E] 
 
 section
 variable {T : AuxiliaryBounds} (m : T.termModel)
-def Val (A : Subgroup T.G) (x : T.X) (a : T.F) (c : ℂ) : Prop := ∃ j, ∃ f ∈ T.perm_apply_eq_of_fixes_torsion A, ∃ g ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree j f ∧ T.extendedDegree j g ∧
+def Val (A : Subgroup T.G) (x : T.X) (a : T.F) (c : ℂ) : Prop := ∃ j, ∃ f ∈ T.fixedPoints A, ∃ g ∈ T.fixedPoints A, T.extendedDegree j f ∧ T.extendedDegree j g ∧
   T.ev x g ≠ 0 ∧ T.φ a * T.ι g = T.ι f ∧ c * T.ev x g = T.ev x f
 def encodedChartWitness (g : T.G) (π : T.F →+* T.F) : Prop := ∀ a, T.φ (π a) = T.ext (T.ρ g⁻¹).toRingEquiv (T.φ a)
 def HasBoundedAnnihilatingPolynomial (x : T.X) : Prop := ∀ a c, Val ⊥ x a c → IsAlgebraic ℚ c
@@ -128,7 +128,7 @@ structure SubringExtensionData (n : ℕ) extends complementDigitSum m n where
   u : T.R
   cs : Finset AlgNumbers
   A : Subring T.F
-  hu : T.extendedDegree e u ∧ ∃ c ∈ m.χ, ∃ u', u = m.z (I 0) * m.J I * m.degree_le_of_bounded_shear c * u' ∧
+  hu : T.extendedDegree e u ∧ ∃ c ∈ m.χ, ∃ u', u = m.z (I 0) * m.J I * m.generatorMonomial c * u' ∧
     {u', m.J I} ⊆ (Subring.closure (algebraMap AlgNumbers T.R '' cs ∪ Set.range m.z) : Set T.R)
   hA : A.map T.φ = .closure (insert (T.ι (m.z (I 0)) ^ e / T.ι u)
     ((fun q => T.ι (algebraMap AlgNumbers T.R q)) '' cs ∪ Set.range fun i => T.ι (m.z i) / T.ι (m.z (I 0))))
@@ -146,8 +146,8 @@ def jetCombinationExtension : Prop := ∀ (T : AuxiliaryBounds) (m : T.termModel
   ∃ a : SubringExtensionData m n, a.tocomplementDigitSum = c ∧ T.ev x a.u ≠ 0 ∧ ∀ f ∈ S, f ∈ a.A
 def DomainPointsHaveHermitianLifts : Prop := ∀ (T : AuxiliaryBounds) (m : T.termModel) n, (∀ a : SubringExtensionData m n, Algebra.FiniteType ℤ a.A ∧ (∀ x, T.ev x a.u ≠ 0 → ∃ ε, a.FieldInequalityAt x ε) ∧
     (a.u ≠ 0 → ∀ ε : a.A →+* ℂ, ∃ (σ : ℂ ≃+* ℂ) (x : T.X), a.FieldInequalityAt x (σ.toRingHom.comp ε))) ∧
-  ∀ u : T.X → T.R, (∀ x, u x ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧ T.ev x (u x) ≠ 0) → ∃ (r : ℕ) (x : Fin r → T.X), ∀ c ∈ m.χ,
-    ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, b j ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) ∧ m.degree_le_of_bounded_shear c ^ k = ∑ j, b j * u (x j)
+  ∀ u : T.X → T.R, (∀ x, u x ∈ T.fixedPoints m.Γ ∧ T.ev x (u x) ≠ 0) → ∃ (r : ℕ) (x : Fin r → T.X), ∀ c ∈ m.χ,
+    ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, b j ∈ T.fixedPoints m.Γ) ∧ m.generatorMonomial c ^ k = ∑ j, b j * u (x j)
 
 section
 variable {T : AuxiliaryBounds} {D : Datum2} (o : TorsionExponents T D) (m : T.termModel) {s : GradedPairingData} {l : ℕ} (H : Transfer4.WeightedLieData s.N l)
@@ -158,7 +158,7 @@ structure FrameReduction extends SubringExtensionData m s.m where
   E : Vec2 D.n ℝ → Matrix (Fin s.N) (Fin D.n) ℂ
   fr : ∀ x ε, toSubringExtensionData.FieldInequalityAt x ε → (∃ g, EquivariantBasisChanges P 𝒬 ε g) ∧ (∀ g, IsCompatibleGauge P ε g → Frame s (o.pr x) (g * E (o.pr x)) ∧
       (EquivariantBasisChanges P 𝒬 ε g → ∃ k ∈ FiniteGrowthAlgebra.G H ⊤ (⊤ : Subring ℂ), g * E (o.pr x) = k * E₀)) ∧
-    (∀ γ ∈ m.Γ, E (o.pr (γ • x)) * criterion_of_coordinate_denominators (o.mat γ) = E (o.pr x)) ∧
+    (∀ γ ∈ m.Γ, E (o.pr (γ • x)) * ratMatrixToComplex (o.mat γ) = E (o.pr x)) ∧
     (HasBoundedAnnihilatingPolynomial x → ∀ a, LinearGroup.IsKilledByAd D (o.pr x) a → ∀ i, IsAlgebraic ℚ ((E (o.pr x) *ᵥ permutationTags (countable_algebraicClosure_rat a)) i))
   arithmetic_action_preserves_curve : ∀ x w, T.ev x u ≠ 0 → D.LocalModelGrowth w → w 0 = o.pr x → ∃ ε : ℂ → A →+* ℂ, ∀ᶠ z in 𝓝 (0 : ℂ), toSubringExtensionData.FieldInequalityAt (o.sec (w z)) (ε z) ∧
     (∀ a, HasDerivAt (ε · a) (∑ j, deriv (ε · (P.t j)) z * ε z (P.d j a)) z) ∧ ∀ i k, HasDerivAt (fun z => E (w z) i k)
@@ -166,12 +166,12 @@ structure FrameReduction extends SubringExtensionData m s.m where
 variable {o m H 𝒬 E₀}
 def IsBoundedIsogeny (a b : FrameReduction o m H 𝒬 E₀) : Prop := ∀ g π, encodedChartWitness g π → ∃ c, a.P.IsTransition a.A.subtype b.P (π.comp b.A.subtype) a.d c ∧
   ∀ x, T.ev x a.u ≠ 0 → T.ev (g • x) b.u ≠ 0 → ∃ c₀ : SquareMatrix s.N ℂ, (∀ i j, Val ⊥ x (c i j) (c₀ i j)) ∧
-    b.E (o.pr (g • x)) * criterion_of_coordinate_denominators (o.mat g) = c₀ * a.E (o.pr x)
+    b.E (o.pr (g • x)) * ratMatrixToComplex (o.mat g) = c₀ * a.E (o.pr x)
 end
 def ForAllModels2 (Q : ∀ {T : AuxiliaryBounds} {D : Datum2}, TorsionExponents T D → T.termModel → Prop) : Prop :=
   ∀ (T : AuxiliaryBounds) (D : Datum2) (o : TorsionExponents T D) (C : D.ThetaFamilyData) m, Is o 1 C 3 m → Q o m
 def ExpansionWitness : Prop := ForAllModels2 fun {T D} o m => ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l), ∃ μ 𝒬 E₀, ∃ (r : ℕ) (a : Fin r → FrameReduction o m H 𝒬 E₀),
   TaggedSlotIndex s H μ 𝒬 ∧ (∀ x, D.IsSpecialPoint (o.pr x) → HasBoundedAnnihilatingPolynomial x) ∧ (∀ i j, IsBoundedIsogeny (a i) (a j)) ∧ ∀ c ∈ m.χ,
-    ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, b j ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) ∧ m.degree_le_of_bounded_shear c ^ k = ∑ j, b j * (a j).u
+    ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, b j ∈ T.fixedPoints m.Γ) ∧ m.generatorMonomial c ^ k = ∑ j, b j * (a j).u
 
 end PureShimura2.matrixSubring2

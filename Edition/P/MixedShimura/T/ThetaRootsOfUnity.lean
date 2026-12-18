@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.ThetaRootsOfUnity
 open Matrix Complex NumberField MixedShimura2.Special2 MixedShimura2.MixedArithmeticBounds
-open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2)
+open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
@@ -82,7 +82,7 @@ lemma blockVector_add_right (E : Matrix ι ι ℤ) (x y y' : ι → ℝ) : logDe
   unfold ThetaMatrixArithmetic.logDeriv2; rw [mulVec_add, dotProduct_add]
 
 lemma exists_root_unity_shift (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (θ : (ι → ℝ) → ℂ) (hTheta28 : thetaChar E J θ) (N : ℕ) (hN : 0 < N)
-    (x : ι → ℤ) : ∃ (r : ι → Fin N) (u : ℂ), u ^ (2 * N) = 1 ∧ ∀ P, shift_invariant_of_le E (survives N x) θ P = u * valClosure E θ N P r := by
+    (x : ι → ℤ) : ∃ (r : ι → Fin N) (u : ℂ), u ^ (2 * N) = 1 ∧ ∀ P, twistedTranslate E (survives N x) θ P = u * valClosure E θ N P r := by
   have hNIntNe : (N : ℤ) ≠ 0 := by exact_mod_cast hN.ne'
   have hNIntPos : (0 : ℤ) < N := by exact_mod_cast hN
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
@@ -102,8 +102,8 @@ lemma exists_root_unity_shift (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (θ 
     field_simp
   obtain ⟨ε, hε2, hper⟩ : ∃ ε : ℂ, ε ^ 2 = 1 ∧ ∀ Q, ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (augmentedCoords t) Q / 2) * θ (Q + augmentedCoords t) = ε * θ Q := by
     rcases hTheta28.remaining_condition t with hp | hp
-    · exact ⟨1, by norm_num, fun Q => by simpa [ThetaMatrixArithmetic.shift_invariant_of_le] using congrFun hp Q⟩
-    · exact ⟨-1, by norm_num, fun Q => by simpa [ThetaMatrixArithmetic.shift_invariant_of_le] using congrFun hp Q⟩
+    · exact ⟨1, by norm_num, fun Q => by simpa [ThetaMatrixArithmetic.twistedTranslate] using congrFun hp Q⟩
+    · exact ⟨-1, by norm_num, fun Q => by simpa [ThetaMatrixArithmetic.twistedTranslate] using congrFun hp Q⟩
   set R : ι → ℤ := fun i => ((r i : ℕ) : ℤ) with hRDef
   refine ⟨r, ε * ThetaMatrixArithmetic.hIdem4 (-(logDeriv2 E (augmentedCoords t) (survives N R)) / 2), ?_, ?_⟩
   · obtain ⟨z0, hZ0Eq⟩ : ∃ z0 : ℤ, logDeriv2 E (augmentedCoords t) (survives N R) * N = z0 := by
@@ -158,7 +158,7 @@ theorem dyadic_theta_proof (hAux57 : HeightAxioms) : MixedArithmeticStatement :=
       zero_add, Finset.mul_sum]
   obtain ⟨cc, hcc⟩ := hNAux (fun i => ((D : ℝ)⁻¹ • realMatrix (queryKey A) *ᵥ y) (i, 1))
   let c1 : ι → ℤ := fun i => (matrixMap : ℤ) * ((cc i : ℕ) : ℤ)
-  set F := shift_invariant_of_le E (survives (2 * matrixMap) c1) θ (fun i => ((D : ℝ)⁻¹ • realMatrix (queryKey A) *ᵥ y) (i, 1)) with hFDef
+  set F := twistedTranslate E (survives (2 * matrixMap) c1) θ (fun i => ((D : ℝ)⁻¹ • realMatrix (queryKey A) *ᵥ y) (i, 1)) with hFDef
   have hF : F ≠ 0 := by
     rw [hFDef, survives_scaled_bits matrixMap hScalePos17 cc]
     exact mul_ne_zero (expTwoPiI_ne_zero3 _) hcc
@@ -173,14 +173,14 @@ theorem dyadic_theta_proof (hAux57 : HeightAxioms) : MixedArithmeticStatement :=
       rw [← survives_scaled_bits matrixMap hScalePos17 cc']
       funext i
       simp [blockIndex]
-    show shift_invariant_of_le E (survives (2 * matrixMap) (fun i => ((blockIndex i : ℕ) : ℤ))) θ p' ≠ 0
+    show twistedTranslate E (survives (2 * matrixMap) (fun i => ((blockIndex i : ℕ) : ℤ))) θ p' ≠ 0
     rw [this]
     exact mul_ne_zero (expTwoPiI_ne_zero3 _) hcc2
   obtain ⟨liftFun, hca⟩ : ∃ f : (ι → Fin (2 * matrixMap)) → ι × Fin 2 → ℤ, ∀ a i, f a (i, 0) = ((a i : ℕ) : ℤ) ∧ f a (i, 1) = c1 i :=
     ⟨fun a q => if q.2 = 1 then c1 q.1 else ((a q.1 : ℕ) : ℤ), fun a i => by simp⟩
   choose ζ X hζ hX using fun a => hsK (2 * matrixMap) hMBound (liftFun a)
   have hScaledExpand : ∀ a, s * (valClosure E θ (2 * matrixMap) p' a * F) = ∑ m, ζ a m *
-      (shift_invariant_of_le E (survives N (fun i => X a m (i, 0))) θ 0 * shift_invariant_of_le E (survives N (fun i => X a m (i, 1))) θ p) := by
+      (twistedTranslate E (survives N (fun i => X a m (i, 0))) θ 0 * twistedTranslate E (survives N (fun i => X a m (i, 1))) θ p) := by
     intro a
     have h := hX a y
     simp only [Fin.prod_univ_two] at h
@@ -193,7 +193,7 @@ theorem dyadic_theta_proof (hAux57 : HeightAxioms) : MixedArithmeticStatement :=
     exact h
   let w : (ι → Fin N) × (ι → Fin N) → ℂ := fun q => valClosure E θ N p q.1 * valClosure E θ N 0 q.2
   have hRootRepr : ∀ a m, ∃ (ρ : ℂ) (q : (ι → Fin N) × (ι → Fin N)), ρ ^ (2 * N ^ 2) = 1 ∧
-      ζ a m * (shift_invariant_of_le E (survives N (fun i => X a m (i, 0))) θ 0 * shift_invariant_of_le E (survives N (fun i => X a m (i, 1))) θ p) = ρ * w q := by
+      ζ a m * (twistedTranslate E (survives N (fun i => X a m (i, 0))) θ 0 * twistedTranslate E (survives N (fun i => X a m (i, 1))) θ p) = ρ * w q := by
     intro a m
     obtain ⟨rootVal, u0, hu0, h0⟩ := exists_root_unity_shift E J θ hTheta28 N hN (fun i => X a m (i, 0))
     obtain ⟨r1, u1, hu1, h1⟩ := exists_root_unity_shift E J θ hTheta28 N hN (fun i => X a m (i, 1))

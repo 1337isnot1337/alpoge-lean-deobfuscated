@@ -1,7 +1,7 @@
 /- Reading edition
-Combines an auxiliary equivariant realization with a transfer construction to obtain a
-profile realization for every equivariant filtration pair over an algebraically closed
-field of unit mass.
+Proves Nonempty (ProfileRealization X) for an equivariant filtration pair X on a
+unit-mass model M over an algebraically closed characteristic-p field K. Extends an
+affine realization to a limit system, transports its profile, and factors back to X.
 -/
 
 module
@@ -23,7 +23,7 @@ theorem nonempty_profile_realization [IsAlgClosed K] (hM : M.mass2 = 1) (X : Equ
     Nonempty (ProfileRealization X) := by
   obtain ⟨O', d, X', h, ⟨B⟩⟩ := exists_affine_profile_realization ⟨M, a, hM⟩ X
   obtain ⟨T, E, ⟨P⟩⟩ := AffineWeightedSystem.exists_extension_with_limit ⟨⟨⟨M, a, hM⟩, O', d⟩, X, X', h, B⟩
-  obtain ⟨B'⟩ := P.coordinateTransport T.src.one
-  exact B'.exists_factor_of_surjective hM E.i X
+  obtain ⟨B'⟩ := P.nonempty_profileRealization T.src.one
+  exact B'.nonempty_of_embedding hM E.i X
 
 end AuxiliaryTheory.PrimeCoordinates

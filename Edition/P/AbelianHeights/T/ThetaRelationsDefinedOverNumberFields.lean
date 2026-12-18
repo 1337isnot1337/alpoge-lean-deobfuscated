@@ -153,10 +153,10 @@ theorem ratio_mem_of_stable_ideal {E : Type} [Field E] [Algebra AlgebraicNumbers
   have hσ' : ∀ l ∈ L, (σ : AlgebraicNumbers3 →+* AlgebraicNumbers3) l = l := hσ
   have hStab4 := hstab _ hσ' _ hH
   rw [map_homogenize_on] at hStab4
-  have hIndexWeightEq : (map (σ : AlgebraicNumbers3 →+* AlgebraicNumbers3) P).totalDegree ≤ N :=
+  have hTotalDegLe : (map (σ : AlgebraicNumbers3 →+* AlgebraicNumbers3) P).totalDegree ≤ N :=
     totalDegree_le_of_support_subset (support_map_subset _ _)
   have h0 := (hI _ N (homogenize_on_is_homogeneous2 i₀ N _)).2 hStab4
-  rw [aeval_homogenize_of_eq_one3 i₀ hIndexWeightEq x hx₀] at h0
+  rw [aeval_homogenize_of_eq_one3 i₀ hTotalDegLe x hx₀] at h0
   have hSigmaFix : (σ : AlgebraicNumbers3 →+* AlgebraicNumbers3).comp a = a := by
     ext l
     exact hσ l l.2
@@ -217,11 +217,11 @@ theorem theta_field_of_definition (τ : Matrix (Fin g) (Fin g) ℂ) (L : Interme
   · refine hC.trans ?_
     rw [← hgen, Ideal.map_span, Ideal.span_le]
     rintro _ ⟨P, hP, rfl⟩
-    have hTermLe10 : (P.coeffs : Set AlgebraicNumbers3) ⊆ Set.range (algebraMap L AlgebraicNumbers3) := by
+    have hCoeffsSubsetRange : (P.coeffs : Set AlgebraicNumbers3) ⊆ Set.range (algebraMap L AlgebraicNumbers3) := by
       intro c hc
       obtain ⟨m, -, rfl⟩ := mem_coeffs_iff.1 hc
       exact ⟨⟨_, hG P hP m⟩, rfl⟩
-    obtain ⟨P', rfl⟩ := mem_range_map_iff_coeffs_subset.2 hTermLe10
+    obtain ⟨P', rfl⟩ := mem_range_map_iff_coeffs_subset.2 hCoeffsSubsetRange
     rw [map_map]
     apply Ideal.mem_map_of_mem
     rw [mem_theta_relations_map_iff, ← hgen]
@@ -329,8 +329,8 @@ theorem theta_model_of_generation (hgen : ThetaRelationsAlgebraicGeneration) : t
     refine hRange L (thetaFunctionField hM ρ) E (algebraMap L AlgebraicNumbers3) ψ ?_ hPsiComp ?_
     · intro k hk
       have hint : IsIntegral AlgebraicNumbers3 (ψ k) := by
-        obtain ⟨p, hPIrr, hp⟩ := hk
-        refine ⟨p.map (algebraMap L AlgebraicNumbers3), hPIrr.map _, ?_⟩
+        obtain ⟨p, hpMonic, hp⟩ := hk
+        refine ⟨p.map (algebraMap L AlgebraicNumbers3), hpMonic.map _, ?_⟩
         rw [Polynomial.eval₂_map, ← hPsiComp, ← Polynomial.hom_eval₂, hp, map_zero]
       obtain ⟨c, hc⟩ : ψ k ∈ (algebraMap AlgebraicNumbers3 E).range :=
         minpoly.mem_range_of_degree_eq_one (A := AlgebraicNumbers3) (x := ψ k)

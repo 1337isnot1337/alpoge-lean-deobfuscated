@@ -1,6 +1,6 @@
 /- Reading edition
-Builds pairwise disjoint blocks of primes whose products have logarithm in the window [T −
-L, T], using counting bounds on prime factors and a greedy subset selection.
+Uses 1/2 <= log P for prime-count bounds. For T, L >= 0, log P <= L on primes S, and
+m(2T+1) <= S.card, trims m disjoint subsets to blocks with log product in [T-L, T].
 -/
 
 module
@@ -11,7 +11,7 @@ public import Mathlib
 
 open Finset
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition
+namespace AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition
 
 theorem half_le_log_prime {P : ℕ} (hP : P.Prime) : (1 / 2 : ℝ) ≤ Real.log P := by
   have h2 : Real.log 2 ≤ Real.log P := Real.log_le_log two_pos (by exact_mod_cast hP.two_le)
@@ -53,8 +53,8 @@ theorem exists_subset_sum_between {α : Type*} [DecidableEq α] (f : α → ℝ)
   | empty => exact ⟨∅, Subset.rfl, by simp at hS ⊢; exact ⟨by linarith, hT⟩⟩
   | insert a S ha ih =>
     by_cases h : T ≤ ∑ b ∈ S, f b
-    · obtain ⟨B, hB, hLogSum5⟩ := ih (fun b hb => hf b (mem_insert_of_mem hb)) h
-      exact ⟨B, hB.trans (subset_insert _ _), hLogSum5⟩
+    · obtain ⟨B, hB, hSumBetween⟩ := ih (fun b hb => hf b (mem_insert_of_mem hb)) h
+      exact ⟨B, hB.trans (subset_insert _ _), hSumBetween⟩
     · rw [sum_insert ha] at hS
       exact ⟨S, subset_insert _ _, by linarith [hf a (mem_insert_self _ _)], (not_le.1 h).le⟩
 
@@ -88,9 +88,9 @@ theorem exists_disjoint_prime_blocks (S : Finset ℕ) (hS : ∀ P ∈ S, P.Prime
     linarith [Nat.le_ceil (2 * T)]
   choose B hSubset16 hB using fun b =>
     exists_subset_sum_between (fun P : ℕ => Real.log P) hT hL (Q b) (fun P hP => hLogBound28 P (hQSubset b hP)) (hLogSum5 b)
-  refine ⟨B, fun b => (hSubset16 b).trans (hQSubset b), fun b b' hNonzero => (hdisj hNonzero).mono (hSubset16 b)
+  refine ⟨B, fun b => (hSubset16 b).trans (hQSubset b), fun b b' hne => (hdisj hne).mono (hSubset16 b)
       (hSubset16 b'), fun b => ?_⟩
   rw [Nat.cast_prod, Real.log_prod fun P hP => by exact_mod_cast (hS P (hQSubset b (hSubset16 b hP))).ne_zero]
   exact hB b
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition
+end AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition

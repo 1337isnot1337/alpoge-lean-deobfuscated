@@ -16,28 +16,28 @@ import P.Auxiliary.L.LatticeFiltrationOperations
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 private theorem centered_add_centered4 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) :
-    u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
-  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
+    u.centerByFirstMoment ⊞₂ v.centerByFirstMoment = (u ⊞₂ v).centerByFirstMoment := by
+  rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
+    Filtration2.translate2_translate2, Filtration2.firstMoment_box, neg_add_rev]
 
 private theorem centered_norm_add_indicator_le {A : LocalExpansionData} (y : A.M.F) (T : A.M.Sub Unit) (k : ℕ) :
-    norm2 (y ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ≤ norm2 y.center2 + k := by
+    norm2 (y ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment ≤ norm2 y.centerByFirstMoment + k := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
   have h₁ : norm2 (Filtration2.indicator2 T) ≤ 1 := by
     have h₂ := (Filtration2.val_le_total T).trans_eq hm
     rw [← Filtration2.norm_indicator_sq] at h₂
     nlinarith [normOf_nonneg (Filtration2.indicator2 T)]
-  have h₃ := (Filtration2.norm_truncation_le hm (Filtration2.indicator2 T)).trans h₁
-  rw [← centered_add_centered4, Filtration2.truncation_smul]
-  have h₄ : norm2 (y.center2 ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).center2) ≤
-      norm2 y.center2 + norm2 ((k : ℝ≥0) • (Filtration2.indicator2 T).center2) := by
-    simpa [MetricCone.norm2] using MetricCone.dist_box_eq_of_compatible y.center2 ((k : ℝ≥0) • (Filtration2.indicator2 T).center2) 0 0
+  have h₃ := (Filtration2.norm_centerByFirstMoment_le hm (Filtration2.indicator2 T)).trans h₁
+  rw [← centered_add_centered4, Filtration2.centerByFirstMoment_smul]
+  have h₄ : norm2 (y.centerByFirstMoment ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) ≤
+      norm2 y.centerByFirstMoment + norm2 ((k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) := by
+    simpa [MetricCone.norm2] using MetricCone.dist_box_le_add_dist y.centerByFirstMoment ((k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) 0 0
   rw [normOf_smul, NNReal.coe_natCast] at h₄
   have h₅ := mul_le_mul_of_nonneg_left h₃ (Nat.cast_nonneg (α := ℝ) k)
   linarith
@@ -90,7 +90,7 @@ private theorem error_sum_le_mul_inv_log_pow_three {A : LocalExpansionData} {n :
 theorem indicator_perturbation_of_inputs : gramUpperBoundReduction := by
   intro hPowAux hMk hRBound hScale hJointNondeg A n ι _ _ K dep τ a hK hS V ω p x hω hp hCountSlice hx hAtomCount
   have hM := hMk K hK
-  have hR := hRBound K hK a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  have hR := hRBound K hK a.F (K.indexedBlockRow (IsPlaneNorm dep))
   have hPowForFamily := hPowAux K.S a.F
   obtain ⟨-, hrp, -, hnx, hRepAux⟩ := V.rep 0 (fun β => ω (G.SignedDigitExpansion.slot β)) fun β => ⟨by simp, hω _⟩
   have hfin := V.fin 0 (fun β => ω (G.SignedDigitExpansion.slot β))
@@ -104,7 +104,7 @@ theorem indicator_perturbation_of_inputs : gramUpperBoundReduction := by
   have hYActiveKeysBounded : K.S.ActiveKeysBounded y := hM.regular7 _ (hM.mid 1 y hYRep hOneLeQPowTen)
   have hind := hM.ind k T y scaleWitness hScaleSpec hCeilBound hYRep
   have hScaledActiveKeysBounded : K.S.ActiveKeysBounded ((k : ℝ≥0) • Filtration2.indicator2 T) := hM.regular7 _ hind.1
-  have hYEstimate : K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) y (K.invLogPow 50) 10
+  have hYEstimate : K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) y (K.invLogPow 50) 10
       (K.Q ^ 10) :=
     hR.mono _ y _ _ _ _ _ _ hrp (hK.errorBound_antitone (by norm_num : 50 ≤ 60)) (by norm_num) hOneLeQPowTen
   obtain ⟨hdist, hb⟩ := hCountSlice y hYEstimate

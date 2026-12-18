@@ -18,10 +18,10 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+namespace AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel
 open MetricCone Filtration2 FinitePlace2
 variable {R : GrowthScale} {S : FinitePlace2 R} {x heightIdx z : S.X} {y : ℕ → S.A.M.F} {T : S.SubmoduleSequence}
-theorem basePairing_sub_le_dist_mul_norm (x x' z : S.X) : S.basePairing x z - S.basePairing x' z ≤ dist x x' * EffectiveMixedShimuraModelForm.norm2 z :=
+theorem basePairing_sub_le_dist_mul_norm (x x' z : S.X) : S.basePairing x z - S.basePairing x' z ≤ dist x x' * GrowthScaleModels.norm2 z :=
   S.exists_geometric_base_change.busemann _ z inf_u0_withinBounds_and_depth.1 ▸ S.exists_geometric_base_change.pairing_sub_le_dist_mul inf_u0_withinBounds_and_depth.1 x x' (S.exists_geometric_base_change.ν (P₀ R) z)
 
 theorem basePairing_smul_left (t : ℝ≥0) (x z : S.X) : S.basePairing (t • x) z = t * S.basePairing x z :=
@@ -68,4 +68,4 @@ theorem dist_centeredMid_step_le {a j : ℕ → ℤ} {k : ℕ → ℕ} {ϱ : ℝ
   push_cast at hb ⊢; rw [div_mul_eq_mul_div, ← add_div]
   gcongr; linarith [hk i]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+end AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel

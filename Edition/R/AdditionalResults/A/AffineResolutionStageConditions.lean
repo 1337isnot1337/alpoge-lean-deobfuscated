@@ -66,7 +66,7 @@ private theorem stage_boundary_conditions {k : Type u} [Field k] [CharZero k] {Y
       intro _
       have : AlgebraicGeometry.Smooth (S.levelStructureMap 0) :=
         smooth_ambient_stages S 0 (Nat.zero_le _)
-      have h0 : S.boundary2 0 = ([] : List (S.importedProjectiveLevelBound 0).IdealSheafData) := by
+      have h0 : S.boundary2 0 = ([] : List (S.stageScheme 0).IdealSheafData) := by
         rw [AffineSpaceEmbedding.boundary_eq, ControlledBlowupSequence.boundary_zero]
         rfl
       rw [h0]
@@ -74,9 +74,9 @@ private theorem stage_boundary_conditions {k : Type u} [Field k] [CharZero k] {Y
   | succ n ih =>
       intro hn
       have hlt : n < S.length3 := hn
-      have : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound (n + 1)) :=
+      have : AlgebraicGeometry.IsNoetherian (S.stageScheme (n + 1)) :=
         affine_embedding_level_noetherian S (n + 1) hn
-      have : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (n + 1)) := inferInstance
+      have : TopologicalSpace.NoetherianSpace ↥(S.stageScheme (n + 1)) := inferInstance
       have hE : IsSimpleNormalCrossings (S.blowupSequence.structureMap2 n ≫ S.ambientStructureMap)
           (S.principalization2.boundary n) := ih (Nat.le_of_lt hlt)
       have hNormalCrossings4 : CenterHasNormalCrossings (S.blowupSequence.structureMap2 n ≫ S.ambientStructureMap) (S.blowupSequence.center n)

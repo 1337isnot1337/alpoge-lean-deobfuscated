@@ -145,7 +145,7 @@ theorem block_component_property_of_nondegenerate (hH : ZeroEstimates.Field.Quan
     calc R.sc'.τ ≤ (R.sc'.e / R.sc'.T) ^ 4 := R.sc'.tauBound2
       _ ≤ (s ^ 2) ^ 4 := pow_le_pow_left₀ h2 h1 4
       _ = s ^ 8 := by rw [← pow_mul]
-  have hTauTermLeFourSSq : ZeroEstimates.conditionalEntropy_le_error_bound (2 * R.sc'.τ) R.sc'.T ≤ 4 * s ^ 2 :=
+  have hTauTermLeFourSSq : ZeroEstimates.entropyScale (2 * R.sc'.τ) R.sc'.T ≤ 4 * s ^ 2 :=
     entropy_bound_le_sq R.sc'.tauPos.le hs0 hs1 hsMulTEqOne hTauLeSPowEight
   have heLeSPowFour : R.sc'.e ≤ s ^ 4 := by
     rw [R.e'_eq, hs, inv_pow]

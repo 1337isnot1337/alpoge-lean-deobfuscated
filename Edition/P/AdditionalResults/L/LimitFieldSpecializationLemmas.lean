@@ -13,7 +13,7 @@ set_option linter.unusedSectionVars false
 namespace SupplementaryConditions.TraceForms
 open MvPolynomial Module
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight HeightElimination maxValuation2 Over)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2)
 noncomputable section
@@ -21,14 +21,14 @@ variable {ι ι' τ τ' : Type}
 
 section
 variable [Fintype ι] [Fintype ι'] {D : ℕ → ℕ} {w : ℕ → ℝ}
-def uniformHeightOrSubspace (D : ℕ → ℕ) (w : ℕ → ℝ) (x : ι → Q) : Prop := ∃ c : ℕ, ∀ᶠ n in hyperfilterNat, algebraicTupleLogHeight (mul_vec_eq_of_cm_fixed_torsion n x) ≤ c * (D n : ℝ) ^ c * w n
+def uniformHeightOrSubspace (D : ℕ → ℕ) (w : ℕ → ℝ) (x : ι → Q) : Prop := ∃ c : ℕ, ∀ᶠ n in hyperfilterNat, algebraicTupleLogHeight (germFamilyRep n x) ≤ c * (D n : ℝ) ^ c * w n
 def SlotIndex (D : ℕ → ℕ) (w : ℕ → ℝ) : Prop := ∀ᶠ n in hyperfilterNat, 1 ≤ D n ∧ 1 ≤ w n
 theorem sum_power_bound_le {D w : ℝ} (h : 1 ≤ D) (h' : 0 ≤ w) (a b : ℕ) :
     a * D ^ a * w + b * D ^ b * w ≤ (a + b : ℕ) * D ^ (a + b) * w := by
   rw [Nat.cast_add, add_mul, add_mul]
   gcongr <;> omega
 theorem bounded_iff_pair_bounded {a : Q} : EventuallyHeightBounded D w a ↔ uniformHeightOrSubspace D w ![1, a] := exists_congr fun _ => eventually_congr
-  ((eventually_out_one (K := Qbar)).mono fun n h => by rw [show mul_vec_eq_of_cm_fixed_torsion n ![1, a] = ![1, germRep a n] by ext i; fin_cases i; exacts [h, rfl]])
+  ((eventually_out_one (K := Qbar)).mono fun n h => by rw [show germFamilyRep n ![1, a] = ![1, germRep a n] by ext i; fin_cases i; exacts [h, rfl]])
 theorem uniformHeightOrSubspace.of_valuation_bound (p : SlotIndex D w) {x : ι → Q} {z : ι' → Q} (h : uniformHeightOrSubspace D w x) {g : Q} (hStepAux5 : g ≠ 0)
     (v : ∀ O : ValuationSubring Q, Over Qbar O → ∀ i, O.valuation (g * z i) ≤ maxValuation2 O x) : uniformHeightOrSubspace D w z := by
   rcases eq_or_ne z 0 with rfl | z0
@@ -44,7 +44,7 @@ theorem uniformHeightOrSubspace.of_valuation_bound (p : SlotIndex D w) {x : ι �
   have := sum_power_bound_le d1 (zero_le_one.trans p.2) c b
   have : (b : ℝ) * 1 * 1 ≤ b * D n ^ b * w n := by gcongr; exacts [one_le_pow₀ d1, p.2]
   rw [Nat.cast_one, one_mul, one_mul] at e
-  exact le_trans e (by change algebraicTupleLogHeight (mul_vec_eq_of_cm_fixed_torsion n x) + C ≤ _; linarith)
+  exact le_trans e (by change algebraicTupleLogHeight (germFamilyRep n x) + C ≤ _; linarith)
 theorem uniformHeightOrSubspace.mul (p : SlotIndex D w) {x : ι → Q} {y : ι' → Q} (h : uniformHeightOrSubspace D w x) (h' : uniformHeightOrSubspace D w y) (x0 : x ≠ 0) (hyPos : y ≠ 0) :
     uniformHeightOrSubspace D w fun i : ι × ι' => x i.1 * y i.2 := by
   obtain ⟨a, h⟩ := h
@@ -113,14 +113,14 @@ theorem boundedField_integrally_closed (p : SlotIndex D w) : IsRelAlgClosed2 (ba
     (pow_pos (zero_lt_one.trans hValGtOne) i)).trans_le ((pow_succ' _ _).ge.trans (pow_le_pow_right₀ hValGtOne.le (Finset.mem_range.1 hi)))
 end
 
-theorem Orthogonal2.prob {K : Type} [Field K] {σ : K →+* Qbar} {m : ℕ} (C : Orthogonal2 σ m) : pairConsistencyIndicator m (fun i => map σ (C.ι i)) (map σ C.q) :=
+theorem ParametrizedPlaneCurve.prob {K : Type} [Field K] {σ : K →+* Qbar} {m : ℕ} (C : ParametrizedPlaneCurve σ m) : pairConsistencyIndicator m (fun i => map σ (C.ι i)) (map σ C.q) :=
   ⟨⟨fun i => (C.hom.1 i).map σ, C.hom.2.map σ⟩, fun t h => C.hTrivialZero t fun i => (eval_map σ t _).symm.trans (h i), C.prime,
     by rw [← map_bind₁, C.on, map_zero]⟩
-theorem HeightDescentDatum.one_le_degree2 {δ n : ℕ} (d : HeightDescentDatum δ n) : 1 ≤ d.D := (Orthogonal2.prob (d.C.C 0)).scaled_adjoint_product_nonneg.trans_le (d.C.le 0 (Nat.zero_le _))
+theorem HeightDescentDatum.one_le_degree2 {δ n : ℕ} (d : HeightDescentDatum δ n) : 1 ≤ d.D := (ParametrizedPlaneCurve.prob (d.C.C 0)).scaled_adjoint_product_nonneg.trans_le (d.C.le 0 (Nat.zero_le _))
 
 namespace DescentSequence
 variable {δ : ℕ} (S : DescentSequence δ)
-theorem prob (n : ℕ) (j : ℤ) : pairConsistencyIndicator (S.m n j) (S.ι n j) (map (S.d n).σ ((S.d n).C.C (S.level2 n j)).q) := Orthogonal2.prob _
+theorem prob (n : ℕ) (j : ℤ) : pairConsistencyIndicator (S.m n j) (S.ι n j) (map (S.d n).σ ((S.d n).C.C (S.level2 n j)).q) := ParametrizedPlaneCurve.prob _
 theorem pointToModel_eq_curve (n : ℕ) (j : ℤ) (t : Fin 2 → Qbar) : point2 (S.ι n j) t = ((S.d n).C.C (S.level2 n j)).point2 t :=
   _root_.funext fun _ => eval_map _ _ _
 theorem eventually_index_shift (j : ℤ) (i : ℕ) : ∀ᶠ n in hyperfilterNat, (S.level2 n j : ℤ) = S.j₀ n + j ∧ S.level2 n (j + i) = S.level2 n j + i ∧
@@ -194,7 +194,7 @@ theorem intervalModel {b : ℕ} {E : ℕ → HeightElimination} (h : S.Ext b E) 
   · have : ∑ i, y i * a ^ (i : ℕ) = germRingHom4 Qbar (∑ i, germRep (y i) * germRep a ^ (i : ℕ)) := by
       simp only [map_sum, map_mul, map_pow, show ∀ a : Q, germRingHom4 Qbar (germRep a) = a from out_coe_eq]
     simp only [map_sum, Polynomial.aeval_monomial]
-    exact this.trans (Germ.coe_eq.2 ((e.and hc).mono fun n q => by simpa [← q.1, mul_vec_eq_of_cm_fixed_torsion] using q.2.2.2))
+    exact this.trans (Germ.coe_eq.2 ((e.and hc).mono fun n q => by simpa [← q.1, germFamilyRep] using q.2.2.2))
 
 variable {A B : MvPolynomial τ S.LimitAlgebraicClosure}
 theorem specialize_isHomogeneous {e : ℕ} (h : A.IsHomogeneous e) (n : ℕ) : (S.specializePoly n A).IsHomogeneous e := slice_isHomogeneous2 (h.map _) n
@@ -215,9 +215,9 @@ theorem specialize_pderiv2 (i : τ) (A : MvPolynomial τ S.LimitAlgebraicClosure
 theorem specialize_bind [Finite τ] (F : τ → MvPolynomial τ' S.LimitAlgebraicClosure) (A : MvPolynomial τ S.LimitAlgebraicClosure) :
     ∀ᶠ n in hyperfilterNat, S.specializePoly n (bind₁ F A) = bind₁ (fun i => S.specializePoly n (F i)) (S.specializePoly n A) := by
   simpa only [specializePoly, map_bind₁] using slice_bind _ _
-theorem specialize_aeval (y : τ → Q) (A : MvPolynomial τ S.LimitAlgebraicClosure) : ∀ᶠ n in hyperfilterNat, germRep (aeval y A) n = eval (mul_vec_eq_of_cm_fixed_torsion n y) (S.specializePoly n A) := by
+theorem specialize_aeval (y : τ → Q) (A : MvPolynomial τ S.LimitAlgebraicClosure) : ∀ᶠ n in hyperfilterNat, germRep (aeval y A) n = eval (germFamilyRep n y) (S.specializePoly n A) := by
   rw [aeval_def, ← eval_map]; exact slice_eval y _
-theorem aeval_eq_zero_iff_eventually_specialize {y : τ → Q} : aeval y A = 0 ↔ ∀ᶠ n in hyperfilterNat, eval (mul_vec_eq_of_cm_fixed_torsion n y) (S.specializePoly n A) = 0 := by
+theorem aeval_eq_zero_iff_eventually_specialize {y : τ → Q} : aeval y A = 0 ↔ ∀ᶠ n in hyperfilterNat, eval (germFamilyRep n y) (S.specializePoly n A) = 0 := by
   rw [aeval_def, ← eval_map]; exact eval_eq_zero_iff_eventually2
 theorem coe_eval_eq_aeval2 (y : τ → S.LimitAlgebraicClosure) (A : MvPolynomial τ S.LimitAlgebraicClosure) : ((eval y A : S.LimitAlgebraicClosure) : Q) = aeval (fun i => (y i : Q)) A :=
   eval₂_comp (algebraMap S.LimitAlgebraicClosure Q) y A
@@ -244,7 +244,7 @@ theorem exists_specialize_eq_map [Finite τ] (P : ∀ n, MvPolynomial τ (S.d n)
 theorem isHomogeneous_of_specialize {e : ℕ} (h : ∀ᶠ n in hyperfilterNat, (S.specializePoly n A).IsHomogeneous e) : A.IsHomogeneous e :=
   (isHomogeneous_of_slice h).of_map (algebraMap S.LimitAlgebraicClosure Q).injective
 theorem exists_limit_selfMap {N e : ℕ} {e' : ℕ → ℕ} (e0 : 0 < e) (he : ∀ᶠ n in hyperfilterNat, e' n = e) (F : ∀ n, HomogeneousSelfMap (S.d n).K N (e' n)) :
-    ∃ f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure N, f.d = e ∧ ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (f.F i) = map (S.d n).σ ((F n).F i) := by
+    ∃ f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure N, f.d = e ∧ ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (f.F i) = map (S.d n).σ ((F n).F i) := by
   choose G h using fun i => S.exists_specialize_eq_map (fun n => (F n).F i) (he.mono fun n a => ((F n).hom i).totalDegree_le.trans_eq a)
   refine ⟨⟨G, e, e0, fun i => S.isHomogeneous_of_specialize (((h i).and he).mono fun n a => by rw [a.1, ← a.2]; exact ((F n).hom i).map _),
     fun y z => by_contra fun hyPos => ?_⟩, rfl, eventually_all.2 h⟩
@@ -252,7 +252,7 @@ theorem exists_limit_selfMap {N e : ℕ} {e' : ℕ → ℕ} (e0 : 0 < e) (he : �
     ((eventually_all.2 h).and (eventually_all.2 fun i => S.aeval_eq_zero_iff_eventually_specialize.1
       ((S.coe_eval_eq_aeval2 y (G i)).symm.trans (congrArg _ (z i)))))).exists
   exact ((F n).map (S.d n).σ).arithmeticAction_ne_zero a (_root_.funext fun i => (congrArg _ (b i)).symm.trans (c i))
-theorem isLimitMap.pow {S : DescentSequence δ} {f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (h : S.isLimitMap f) (l : ℕ) : ∀ᶠ n in hyperfilterNat, ∀ y,
+theorem isLimitMap.pow {S : DescentSequence δ} {f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (h : S.isLimitMap f) (l : ℕ) : ∀ᶠ n in hyperfilterNat, ∀ y,
     (fun i => eval y (S.specializePoly n ((f.pow l).F i))) = ((S.d n).f.up (S.d n).σ)^[l] y := by
   induction l with
   | zero => exact (eventually_all.2 fun i : Fin 3 => S.specialize_X i).mono fun n a y =>
@@ -261,7 +261,7 @@ theorem isLimitMap.pow {S : DescentSequence δ} {f : E291425.HomogeneousSelfMap 
     filter_upwards [ih, h.2, eventually_all.2 fun i => S.specialize_bind (f.pow l).F (f.F i)] with n a b c y
     rw [Function.iterate_succ_apply', ← a]
     exact _root_.funext fun i => (congrArg _ (c i)).trans ((eval_compose _ _ _).trans (by rw [b, eval_map]; rfl))
-theorem isLimitMap.pull {S : DescentSequence δ} {f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (h : S.isLimitMap f) (l : ℕ) (A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2) : ∀ᶠ n in hyperfilterNat, ∀ y,
+theorem isLimitMap.pull {S : DescentSequence δ} {f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (h : S.isLimitMap f) (l : ℕ) (A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2) : ∀ᶠ n in hyperfilterNat, ∀ y,
     eval y (S.specializePoly n ((f.pow l).pull A)) = eval (((S.d n).f.up (S.d n).σ)^[l] y) (S.specializePoly n A) := by
   filter_upwards [h.pow l, S.specialize_bind (f.pow l).F A] with n a b y
   rw [← a]

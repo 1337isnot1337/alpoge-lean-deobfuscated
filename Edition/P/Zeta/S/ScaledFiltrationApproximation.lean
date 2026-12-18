@@ -1,7 +1,9 @@
 /- Reading edition
-Establishes truncation and distance bounds for scaled filtrations, proves centering
-commutes with box addition when the second term has zero first moment, and states a scaled
-approximation estimate for graded families.
+Establishes truncation and distance bounds for scaled filtrations and proves centering
+commutes with box addition when the second term has zero first moment. The graded family
+estimate gives controlled approximation with explicit error. One archive local name
+misleads. DerivativeStableCoordinates is the total reweight, the sum of the weights ρ,
+not a coordinate set.
 -/
 
 module
@@ -34,7 +36,7 @@ variable {w : ZeroEstimates.Setup2}
 
 theorem truncate_smul_eq_of_bounded_div {u : w.A.M.F} {t : ℝ≥0} (ht : 0 < t) {R A : ℕ} (hA : R ≤ A)
     (hu : IsBoundedBy u (R / t)) : (t • u).truncate2 (A : ℝ≥0) = t • u := by
-  have hScalarCondition : (0 : ℝ) < t := by exact_mod_cast ht
+  have hTCastPos : (0 : ℝ) < t := by exact_mod_cast ht
   have hRA : (R : ℝ) ≤ A := by exact_mod_cast hA
   obtain ⟨h1, h2⟩ := hu
   apply Filtration2.ext
@@ -46,13 +48,13 @@ theorem truncate_smul_eq_of_bounded_div {u : w.A.M.F} {t : ℝ≥0} (ht : 0 < t)
     rw [← h1]
     apply u.anti
     push_cast at c1
-    rw [div_le_iff₀ hScalarCondition, neg_mul, div_mul_cancel₀ _ hScalarCondition.ne']
+    rw [div_le_iff₀ hTCastPos, neg_mul, div_mul_cancel₀ _ hTCastPos.ne']
     linarith
   · rfl
   · symm
     apply h2
     push_cast at c2
-    exact div_lt_div_of_pos_right (by linarith) hScalarCondition
+    exact div_lt_div_of_pos_right (by linarith) hTCastPos
 
 theorem dist_graded_approx_smul_le {y u : w.A.M.F} {t : ℝ≥0} (ht : 0 < t) {R : ℕ} {o : ℝ}
     (hu : IsBoundedBy u (R / t)) (hud : dist u y ≤ o) :
@@ -87,29 +89,29 @@ variable {w : ZeroEstimates.Setup2}
 
 variable {Γ : Type} [Fintype Γ] {k : ℕ}
 
-theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
+theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hAdmissiblePt : admissiblePoint ν pt)
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) {R R₀ : ℕ} (ρ : Fin k → ℕ) (z : Fin k → StructuralData w Γ) {o : ℝ}
     (hz : ∀ v, HasUniformBoundedApproximation (z v) (R / t) o) (hScaledFiltered : ∀ v, HasUniformBoundedApproximation (reweight (ρ v : ℝ≥0) id (z v)) (R / t) o)
     (hF : HasUniformBoundedApproximation (StructuralData.scaledPartitionFamily (w := w) (Γ := Γ) 1) (R₀ / t) o) :
-    ControlledApprox (saturated_of_lift_base hν pt t R fun v => reweight (ρ v : ℝ≥0) id (z v))
-      (reweight (((∑ v, ρ v : ℕ) : ℝ≥0) / k) id (saturated_of_lift_base hν pt t R z))
+    ControlledApprox (averagedStructuralData hν pt t R fun v => reweight (ρ v : ℝ≥0) id (z v))
+      (reweight (((∑ v, ρ v : ℕ) : ℝ≥0) / k) id (averagedStructuralData hν pt t R z))
       (10 * (1 + ∑ v, (ρ v : ℝ)) * o + 100 * (1 + ∑ v, (ρ v : ℝ)) / t) := by
   classical
   intro X hX
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
-  have hScalarCondition : (0 : ℝ) < t := by exact_mod_cast ht
+  have hTCastPos : (0 : ℝ) < t := by exact_mod_cast ht
   have hkPos : (0 : ℝ) < k := by exact_mod_cast hk
   have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hKTPos : (0 : ℝ) < k * t := mul_pos hkPos hScalarCondition
-  set F : w.A.M.F := partitionValue w.A.toEquivariantModel X with hFEq5
-  set S : ℝ := ∑ v, (ρ v : ℝ) with hSEq3
+  have hKTPos : (0 : ℝ) < k * t := mul_pos hkPos hTCastPos
+  set F : w.A.M.F := partitionValue w.A.toEquivariantModel X with hFDef
+  set S : ℝ := ∑ v, (ρ v : ℝ) with hSDef
   set DerivativeStableCoordinates : ℝ≥0 := ((∑ v, ρ v : ℕ) : ℝ≥0) with hCardDef
   have hS : 0 ≤ S := Finset.sum_nonneg fun v _ => Nat.cast_nonneg _
-  have hSn : (DerivativeStableCoordinates : ℝ) = S := by rw [hCardDef, hSEq3]; push_cast; rfl
+  have hSn : (DerivativeStableCoordinates : ℝ) = S := by rw [hCardDef, hSDef]; push_cast; rfl
   have hρ : ∀ v, ((ρ v : ℝ≥0) : ℝ) = (ρ v : ℝ) := fun v => NNReal.coe_natCast _
   choose u hu hud using fun v => hz v X hX
-  choose u' hu' hUPrimeEq using fun v => hScaledFiltered v X hX
-  obtain ⟨u₀, hUZeroSpec, hu0Spec⟩ := hF X hX
+  choose u' hu' hUPrimeDistLe using fun v => hScaledFiltered v X hX
+  obtain ⟨u₀, hUZeroBounded, hu0Spec⟩ := hF X hX
   have ho : 0 ≤ o := le_trans dist_nonneg (hud ⟨0, hk⟩)
   have hYEqF : (StructuralData.scaledPartitionFamily (w := w) (Γ := Γ) 1).Y X = F := by
     rw [show (StructuralData.scaledPartitionFamily (w := w) (Γ := Γ) 1).Y X = (1 : ℝ≥0) • partitionValue w.A.toEquivariantModel X from rfl, one_smul]
@@ -118,9 +120,9 @@ theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Inject
     have h := StructuralData.scaledPartition_mean_zero (w := w) (Γ := Γ) 1 X hX
     rwa [one_smul] at h
   have hDistNormalizeSmulFLe : dist (LocalModels.normalizeTrunc R₀ (t • F)) (t • F) ≤ 2 * (t * o) + 1 := by
-    have h := dist_graded_approx_smul_le ht hUZeroSpec hu0Spec
+    have h := dist_graded_approx_smul_le ht hUZeroBounded hu0Spec
     rwa [hYEqF] at h
-  obtain ⟨c, hcz, hCSpec⟩ := ZetaTheory.PartitionCellDecomposition.exists_cellDecomposition_cancels (w := w) X hX ht R₀
+  obtain ⟨c, hcz, hCCancels⟩ := ZetaTheory.PartitionCellDecomposition.exists_cellDecomposition_cancels (w := w) X hX ht R₀
   obtain ⟨D, hD⟩ : ∃ D, D = truncatedChartData hν t R z X := ⟨_, rfl⟩
   obtain ⟨D'', hDSecondDef⟩ : ∃ D, D = truncatedChartData hν t R (fun v => reweight (ρ v : ℝ≥0) id (z v)) X := ⟨_, rfl⟩
   have hDZEq : ∀ v, D.z v = LocalModels.normalizeTrunc R (t • (z v).Y X) := fun v => by rw [hD]; rfl
@@ -137,10 +139,10 @@ theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Inject
   let D' : LocalModels.Data2 w.A.M k :=
     { D with z := fun v => D.z v ⊞₂ (ρ v : ℝ≥0) • c.z, R := fun v => D.R v + ρ v * c.R, int := hint }
   have hZCompatible : ∀ v, Filtration2.CancelsOnSteps c.z c.z' (D.z v) := fun v => by
-    rw [hDZEq]; exact hCSpec _ ((z v).fix X hX) R
+    rw [hDZEq]; exact hCCancels _ ((z v).fix X hX) R
   have hDistZSecondFirstLe : ∀ v, dist (D''.z v) (D'.z v) ≤ (2 + (ρ v : ℝ)) * (2 * (t * o) + 1) := by
     intro v
-    have e1 := dist_graded_approx_smul_le ht (hu' v) (hUPrimeEq v)
+    have e1 := dist_graded_approx_smul_le ht (hu' v) (hUPrimeDistLe v)
     have e2 := dist_graded_approx_smul_le ht (hu v) (hud v)
     rw [hYShiftEq v] at e1
     have hs : t • ((z v).Y X ⊞₂ (ρ v : ℝ≥0) • F) = t • (z v).Y X ⊞₂ (ρ v : ℝ≥0) • (t • F) := by
@@ -165,7 +167,7 @@ theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Inject
         rw [← Finset.sum_mul, Finset.sum_add_distrib]
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
-  obtain ⟨hgcd, -⟩ := hCoeffBound15
+  obtain ⟨hgcd, -⟩ := hAdmissiblePt
   have hPtNeZero : (((pt.1 : ℚ), (pt.2 : ℚ)) : ℚ × ℚ) ≠ 0 := by
     intro h
     have h1 : (pt.1 : ℚ) = 0 := congrArg Prod.fst h
@@ -194,9 +196,9 @@ theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Inject
     have htNeZero : (t : ℝ≥0) ≠ 0 := ht.ne'
     have hkNeZero : (k : ℝ≥0) ≠ 0 := by exact_mod_cast hk.ne'
     field_simp
-  have hL : (saturated_of_lift_base hν pt t R fun v => reweight (ρ v : ℝ≥0) id (z v)).Y X =
+  have hL : (averagedStructuralData hν pt t R fun v => reweight (ρ v : ℝ≥0) id (z v)).Y X =
       ((k : ℝ≥0) * t)⁻¹ • (D''.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by rw [hDSecondDef]; rfl
-  have hR : (reweight (DerivativeStableCoordinates / k) id (saturated_of_lift_base hν pt t R z)).Y X =
+  have hR : (reweight (DerivativeStableCoordinates / k) id (averagedStructuralData hν pt t R z)).Y X =
       ((k : ℝ≥0) * t)⁻¹ • (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 ⊞₂ (DerivativeStableCoordinates / k) • F := by rw [hD]; rfl
   rw [hL, hR, hDivKSmulEq, ← AuxiliaryTheory.MetricCone.smul_box, ← centered_boxAdd_of_firstMoment_zero hScaledFFirstMomentZero, AuxiliaryTheory.MetricCone.dist_smul_smul]
   have hξ : ((((k : ℝ≥0) * t)⁻¹ : ℝ≥0) : ℝ) = ((k : ℝ) * t)⁻¹ := by push_cast; ring
@@ -207,7 +209,7 @@ theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Inject
     have hx : (k : ℝ) * t * (10 * (1 + S) * o + 100 * (1 + S) / t) =
         10 * k * t * (1 + S) * o + 100 * k * (1 + S) := by field_simp
     rw [hx]
-    have hTONonneg : 0 ≤ (t : ℝ) * o := mul_nonneg hScalarCondition.le ho
+    have hTONonneg : 0 ≤ (t : ℝ) * o := mul_nonneg hTCastPos.le ho
     have hSTONonneg : 0 ≤ S * ((t : ℝ) * o) := mul_nonneg hS hTONonneg
     nlinarith [mul_nonneg (sub_nonneg.2 hOneLeK) hSTONonneg, mul_nonneg (sub_nonneg.2 hOneLeK) hTONonneg,
       mul_nonneg (sub_nonneg.2 hOneLeK) hS, mul_nonneg hkPos.le hTONonneg]

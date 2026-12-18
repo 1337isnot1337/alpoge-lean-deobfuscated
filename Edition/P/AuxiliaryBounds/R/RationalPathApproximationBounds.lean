@@ -35,7 +35,7 @@ theorem Setup2.PathApproximation.g {x : w.A.M.F} {R B e : ℝ} (h : w.PathApprox
   obtain ⟨y, hy, hd⟩ := h
   exact ⟨g • y, hy.g w.additionLawsExistIff g, by rw [_root_.dist_smul]; exact hd⟩
 
-theorem partition_path_approximation_bound {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) {N e : ℝ} (hN : 1 ≤ N) (he : 0 < e) (he1 : e ≤ 1)
+theorem partition_path_approximation_bound {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) {N e : ℝ} (hN : 1 ≤ N) (he : 0 < e) (he1 : e ≤ 1)
     (hn : norm2 (w.A.F x) ≤ N) : w.PathApproximation (w.A.F x) (10 * N ^ 2 / e) (2000 * (N + 1)) e := by
   set z := w.A.F x
   have hFirstMomentZero : z.mean2 = 0 := (w.A.toEquivariantModel.degree_norm_embed hx).1

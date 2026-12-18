@@ -63,13 +63,13 @@ theorem DetectsSeparableFibers.isOpenMap_plane_projection (hL : DetectsSeparable
     have h0 : Tendsto (fun ξ : Fin 1 → ℂ => ξ 0) (𝓝 fun _ => z.1.1) (𝓝 z.1.1) := (continuous_apply 0).tendsto _
     have := h0.prodMk_nhds (hg.continuousAt.tendsto.comp h0)
     rwa [hgRoot] at this
-  have hmem : ∀ᶠ ξ : Fin 1 → ℂ in 𝓝 fun _ => z.1.1, (ξ 0, g (ξ 0)) ∈ u.saturated_of_lift_base univ := by
+  have hmem : ∀ᶠ ξ : Fin 1 → ℂ in 𝓝 fun _ => z.1.1, (ξ 0, g (ξ 0)) ∈ u.separableRootLocus univ := by
     have h1 : ∀ᶠ ξ : Fin 1 → ℂ in 𝓝 fun _ => z.1.1, MvPolynomial.eval ξ Δ ≠ 0 :=
       (MvPolynomial.continuous_eval Δ).continuousAt.eventually_ne ((hL _).2 z.2.2.1)
     filter_upwards [h1, hs.eventually hEventually72] with ξ h1 h2
     exact ⟨mem_univ _, (hL ξ).1 h1, h2.2 rfl⟩
   refine le_map_of_right_inverse
-    (mba := fun ξ => if h : (ξ 0, g (ξ 0)) ∈ u.saturated_of_lift_base univ then (⟨_, h⟩ : (planeCurvePropagation u Δ).Ω) else z) ?_ ?_
+    (mba := fun ξ => if h : (ξ 0, g (ξ 0)) ∈ u.separableRootLocus univ then (⟨_, h⟩ : (planeCurvePropagation u Δ).Ω) else z) ?_ ?_
   · filter_upwards [hmem] with ξ h
     funext i
     simp only [Function.comp, dite_eq_left h, Subsingleton.elim i 0]
@@ -102,21 +102,21 @@ theorem DetectsSeparableFibers.isProperMap_plane_projection (hL : DetectsSeparab
       (tendsto_const_nhds.congr fun z => z.2.2.2.eq_zero.symm)
   exact ⟨⟨(ξ.1 0, Y), mem_univ _, (hL _).1 ξ.2, hLimitRoot⟩, tendsto_subtype_rng.2 h2⟩
 
-theorem bijOn_snd_fiber_rootSet {T : ℂ} (hT : (u.F T).Separable) : BijOn Prod.snd (u.saturated_of_lift_base {T}) ((u.F T).rootSet ℂ) := by
+theorem bijOn_snd_fiber_rootSet {T : ℂ} (hT : (u.F T).Separable) : BijOn Prod.snd (u.separableRootLocus {T}) ((u.F T).rootSet ℂ) := by
   refine ⟨fun z hz => ?_, fun z hz w hw h => Prod.ext (hz.1.trans hw.1.symm) h, fun Y hY => ?_⟩
   · obtain ⟨rfl, -, h⟩ := hz
     exact mem_rootSet.2 ⟨hT.ne_zero, by rw [coe_aeval_eq_eval]; exact h⟩
   · exact ⟨(T, Y), ⟨rfl, hT, by simpa [coe_aeval_eq_eval] using (mem_rootSet.1 hY).2⟩, rfl⟩
 
-theorem fiber_finite_and_ncard_bounds (hd : ∀ T, (u.F T).natDegree = k) (T : ℂ) : (u.saturated_of_lift_base {T}).Finite ∧ (u.saturated_of_lift_base {T}).ncard ≤ k ∧
-    ((u.F T).Separable → (u.saturated_of_lift_base {T}).ncard = k) := by
+theorem fiber_finite_and_ncard_bounds (hd : ∀ T, (u.F T).natDegree = k) (T : ℂ) : (u.separableRootLocus {T}).Finite ∧ (u.separableRootLocus {T}).ncard ≤ k ∧
+    ((u.F T).Separable → (u.separableRootLocus {T}).ncard = k) := by
   by_cases hT : (u.F T).Separable
   · have hb := bijOn_snd_fiber_rootSet hT
-    have hn : (u.saturated_of_lift_base {T}).ncard = k := by
+    have hn : (u.separableRootLocus {T}).ncard = k := by
       rw [← hb.injOn.ncard_image, hb.image_eq, ← Nat.card_coe_set_eq, Nat.card_eq_fintype_card,
         card_rootSet_eq_natDegree hT (IsAlgClosed.splits _), hd]
     exact ⟨Finite.of_injOn hb.mapsTo hb.injOn (rootSet_finite _ _), hn.le, fun _ => hn⟩
-  · have he : u.saturated_of_lift_base {T} = ∅ := eq_empty_of_forall_notMem fun z hz => hT (hz.1 ▸ hz.2.1)
+  · have he : u.separableRootLocus {T} = ∅ := eq_empty_of_forall_notMem fun z hz => hT (hz.1 ▸ hz.2.1)
     simp [he, hT]
 
 theorem DetectsSeparableFibers.finite_cover_and_degree_eq (hL : DetectsSeparableFibers u Δ) (hΔ : Δ ≠ 0) (hk : 0 < k) (hd : ∀ T, (u.F T).natDegree = k) :

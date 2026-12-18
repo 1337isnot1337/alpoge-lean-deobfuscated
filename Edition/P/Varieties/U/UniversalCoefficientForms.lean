@@ -18,7 +18,7 @@ abbrev DegreeExponents2 (N d : ℕ) : Type := (Finset.univ : Finset (Fin N)).fin
 abbrev U (J : Type) (N d : ℕ) : Type := MvPolynomial (J × DegreeExponents2 N d) ℤ
 def toFamily2 (d : ℕ) (G : J → Poly2 N A) : U J N d →+* A := eval₂Hom (Int.castRingHom A) fun u => (G u.1).coeff u.2.1
 def genericPoly4 (x : J × DegreeExponents2 N d → A) (j : J) : Poly2 N A := ∑ α, monomial α.1 (x (j, α))
-def jacobianMinorSystem (c : ℕ) (G : J → Poly2 N A) : J ⊕ (Fin c → J) × (Fin c → Fin N) → Poly2 N A := Sum.elim G fun p => exists_eval_det_ne_zero_of_indep G p.1 p.2
+def jacobianMinorSystem (c : ℕ) (G : J → Poly2 N A) : J ⊕ (Fin c → J) × (Fin c → Fin N) → Poly2 N A := Sum.elim G fun p => jacobianMinor G p.1 p.2
 
 theorem coordForm_isHomogeneous (x : J × DegreeExponents2 N d → A) (j : J) : (genericPoly4 x j).IsHomogeneous d := IsHomogeneous.sum _ _ _ fun α _ =>
   isHomogeneous_monomial _ ((Finsupp.degree_eq_sum _).trans (Finset.mem_finsuppAntidiag.1 α.2).1)
@@ -38,9 +38,9 @@ theorem map_universal_renaming {G : J → Poly2 N A} (h : ∀ j, (G j).IsHomogen
   have e : quarterMin (toFamily2 d G) (genericPoly4 X) = G := map_coordForm_eq _ _ h fun u => by simp [toFamily2]
   rcases j with j | p
   · exact congrFun e j
-  · exact (((k.gen N _ J (genericPoly4 X)).2.2.2 A (toFamily2 d G)).2.1 c p.1 p.2).symm.trans (congrArg (exists_eval_det_ne_zero_of_indep · p.1 p.2) e)
+  · exact (((k.gen N _ J (genericPoly4 X)).2.2.2 A (toFamily2 d G)).2.1 c p.1 p.2).symm.trans (congrArg (jacobianMinor · p.1 p.2) e)
 theorem universal_on_iff {K : Type} [Field K] (φ : A →+* K) {G : J → Poly2 N A} (h : ∀ j, (G j).IsHomogeneous d) (x : Fin N → K) :
-    On2 (gen (jacobianMinorSystem c (genericPoly4 X))) (φ.comp (toFamily2 d G)) x ↔ On2 (gen G) φ x ∧ ∀ (ι : Fin c → J) (κ : Fin c → Fin N), eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) = 0 := by
+    On2 (gen (jacobianMinorSystem c (genericPoly4 X))) (φ.comp (toFamily2 d G)) x ↔ On2 (gen G) φ x ∧ ∀ (ι : Fin c → J) (κ : Fin c → Fin N), eval₂ φ x (jacobianMinor G ι κ) = 0 := by
   rw [((k.gen N _ _ _).1 K _ x).1, ((k.gen N A J G).1 K φ x).1]
   simp only [← eval₂_map, map_universal_renaming k h]
   simp only [jacobianMinorSystem, Sum.forall, Sum.elim_inl, Sum.elim_inr, Prod.forall, and_assoc]
@@ -69,7 +69,7 @@ theorem bound {σ : Type} (q : Poly2 N (MvPolynomial σ ℤ)) : ∃ (C : ℝ) (D
 theorem exists_finite_minor_bound (N c d : ℕ) (J : Type) [Fintype J] : ∃ T : Finset (U J N d), (∀ (L : Type) [Field L] (O : ValuationSubring L) (G : J → Poly2 N L), (∀ j, (G j).IsHomogeneous d) →
     ((∃ G₀ : J → Poly2 N O, quarterMin O.subtype G₀ = G ∧ MinorsNonvanishing c G₀) ↔ (∀ j α, (G j).coeff α ∈ O) ∧ ∃ t : T, O.valuation (toFamily2 d G t) = 1)) ∧
     ∃ (B : ℝ) (e : ℕ), 0 < B ∧ ∀ (t : T) (G : J → Poly2 N ℂ) (R : ℝ), (∀ j, (G j).IsHomogeneous d) → 1 ≤ R → (∀ j α, ‖(G j).coeff α‖ ≤ R) → ∀ x ∈ vanishingLocus2 G, ‖x‖ = 1 →
-      ∃ (ι : Fin c → J) (κ : Fin c → Fin N), ‖toFamily2 d G t‖ ≤ B * R ^ e * ‖eval x (exists_eval_det_ne_zero_of_indep G ι κ)‖ := by
+      ∃ (ι : Fin c → J) (κ : Fin c → Fin N), ‖toFamily2 d G t‖ ≤ B * R ^ e * ‖eval x (jacobianMinor G ι κ)‖ := by
   obtain ⟨T, hT, eT⟩ := (Submodule.fg_span_iff_fg_span_finset_subset {u : U J N d | u ≠ 0 ∧ ∃ e : ℕ, ∀ l : Fin N, (C u : Poly2 N (U J N d)) * X l ^ e ∈ gen (jacobianMinorSystem c (genericPoly4 X))}).1
     (IsNoetherian.noetherian (Submodule.span (U J N d) _))
   choose hNonzero m hm using fun t : T => hT t.2
@@ -106,8 +106,8 @@ theorem exists_finite_minor_bound (N c d : ℕ) (J : Type) [Fintype J] : ∃ T :
     have h0 := hq t i
     rw [Finset.univ_eq_empty, Finset.sum_empty, C_mul_X_pow_eq_monomial] at h0
     exact hNonzero t (monomial_eq_zero.1 h0.symm)
-  obtain ⟨π, hπ⟩ := Finite.exists_max fun π : (Fin c → J) × (Fin c → Fin N) => ‖eval x (exists_eval_det_ne_zero_of_indep G π.1 π.2)‖
-  have hG' : ∀ j, ‖eval x (jacobianMinorSystem c G j)‖ ≤ ‖eval x (exists_eval_det_ne_zero_of_indep G π.1 π.2)‖ := Sum.forall.2 ⟨fun j => (norm_eq_zero.2 (hx.2 j)).trans_le (norm_nonneg _), hπ⟩
+  obtain ⟨π, hπ⟩ := Finite.exists_max fun π : (Fin c → J) × (Fin c → Fin N) => ‖eval x (jacobianMinor G π.1 π.2)‖
+  have hG' : ∀ j, ‖eval x (jacobianMinorSystem c G j)‖ ≤ ‖eval x (jacobianMinor G π.1 π.2)‖ := Sum.forall.2 ⟨fun j => (norm_eq_zero.2 (hx.2 j)).trans_le (norm_nonneg _), hπ⟩
   refine ⟨π.1, π.2, (le_mul_of_one_le_right (norm_nonneg _) (one_le_pow₀ (n := m t) hi)).trans ?_⟩
   rw [← norm_pow, ← norm_mul, ← key]
   refine (norm_sum_le_of_le _ fun j _ => norm_mul_le_of_le ((h ((t, i), j) _ R x hR (fun u => by simpa [toFamily2] using hc u.1 u.2.1) fun l =>

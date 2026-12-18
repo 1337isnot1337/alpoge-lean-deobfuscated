@@ -35,7 +35,7 @@ theorem field_result_of_model_and_descent : HeightBoundReduction2 := by
   haveI : IsScalarTower F L K := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have hAUnionRight := hA₁ F fun a ha => hA a (Finset.mem_union_right _ ha)
   have hMemAux : ∀ a ∈ coeffSet, a ∈ coordinateSubfield X F := fun a ha =>
-    mem_closure_of_mem_adjoin2 ((hAUnionRight a ha).1 (by rw [X.auxProof]; trivial))
+    mem_closure_of_mem_adjoin2 ((hAUnionRight a ha).1 (by rw [X.coordinatesGenerateField]; trivial))
   obtain ⟨B, φ, hBPhi⟩ := hA₀ F (fun a ha => hA a (Finset.mem_union_left _ ha)) y hcp.1
   set s : RationalPoint2 K F := ⟨B, φ⟩ with hs
   have hInvariant : IsPlaceOverPoint X s.A s.φ y := hBPhi

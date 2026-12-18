@@ -12,9 +12,9 @@ import P.NumberFields.P.PairedRowShearsAndTwoRowGramBounds
 open Filter
 open scoped NNReal BigOperators OnePoint
 noncomputable section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.TransvectionBaseCase
 
@@ -138,13 +138,13 @@ theorem transvection_value_split (fr : WittFrameCombinationLaws ζ ξ κ) (hData
 
 omit [Fintype A] in
 theorem tailSum_depthWeight_succ_le (h : α ≠ γ) (m : ℕ) :
-    EffectiveMixedShimuraModelForm.level2 (fun i => adjacentPairWeights α γ j (α, i)) (m + 1) ≤
-        EffectiveMixedShimuraModelForm.level2 (fun i => adjacentPairWeights α γ j (γ, i)) m := by
+    GrowthScaleModels.tailWeight (fun i => adjacentPairWeights α γ j (α, i)) (m + 1) ≤
+        GrowthScaleModels.tailWeight (fun i => adjacentPairWeights α γ j (γ, i)) m := by
   have hα : ∀ i, adjacentPairWeights α γ j (α, i) = if i = j then 1 else 0 := fun i => by
     simp [adjacentPairWeights, h]
   have hγ : ∀ i, adjacentPairWeights α γ j (γ, i) = if (i : ℕ) + 1 = j then 1 else 0 := fun i => by
     simp [adjacentPairWeights, Ne.symm h]
-  unfold EffectiveMixedShimuraModelForm.level2
+  unfold GrowthScaleModels.tailWeight
   simp only [hα, hγ]
   by_cases hm : m + 1 ≤ (j : ℕ)
   · rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
@@ -333,13 +333,13 @@ theorem gram_distinct_teichmuller (fr : WittFrameCombinationLaws ζ ξ κ) (hDat
 
 omit [Fintype A] in
 theorem mass_depthWeight_sub (h : α ≠ γ) :
-    mass2 n κ (fun i => adjacentPairWeights α γ j (α, i)) - mass2 n κ
+    weightedLevelMass n κ (fun i => adjacentPairWeights α γ j (α, i)) - weightedLevelMass n κ
         (fun i => adjacentPairWeights α γ j (γ, i)) = κ := by
   have hα : ∀ i, adjacentPairWeights α γ j (α, i) = if i = j then 1 else 0 := fun i => by
     simp [adjacentPairWeights, h]
   have hγ : ∀ i, adjacentPairWeights α γ j (γ, i) = if (i : ℕ) + 1 = j then 1 else 0 := fun i => by
     simp [adjacentPairWeights, Ne.symm h]
-  simp only [EffectiveMixedShimuraModelForm.mass2, hα, hγ]
+  simp only [GrowthScaleModels.weightedLevelMass, hα, hγ]
   rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
   by_cases hj : (j : ℕ) = 0
   · rw [Finset.sum_eq_zero fun i _ => by simp; omega]
@@ -358,22 +358,22 @@ theorem mass_depthWeight_sub (h : α ≠ γ) :
 variable (b : BlockData ζ κ (fun _ : Unit => (j : ℕ)) (pairCoordinates Z α γ))
 
 theorem mapped_scaled_basis_eq_shifted (fr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) (side : Bool) :
-    mapFilt (b.size2 ()) ((b.X ()).ζ (toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector side.toNat))) =
+    mapFilt (b.preservesDim ()) ((b.X ()).ζ (spanSingleton ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector side.toNat))) =
       ξ Z 1 (shiftedWeight2 (if side then γ else α) j) := by
   by_cases hj : (j : ℕ) = 0
   · have hp0 : (p : ZMod (p ^ ((j : ℕ) + 1))) = 0 := by
       rw [hj, zero_add, pow_one]
       exact ZMod.natCast_self p
-    rw [hp0, _root_.zero_smul, show toFamily2 (0 : LevelVector p _) = ⊥ from Submodule.span_singleton_eq_bot.2 rfl,
-      (b.X ()).additionLawsExistIff.bot, shiftedWeight_of_zero _ hj,
+    rw [hp0, _root_.zero_smul, show spanSingleton (0 : LevelVector p _) = ⊥ from Submodule.span_singleton_eq_bot.2 rfl,
+      (b.X ()).isGaussianEmbedding.bot, shiftedWeight_of_zero _ hj,
       value_zero_weight fr hDataZ]
-    exact FiniteRankModel.isoTransfer_zero _ _
+    exact FiniteRankModel.mapFiltration_zero _ _
   · obtain ⟨k, hk⟩ : ∃ k, (j : ℕ) = k + 1 := ⟨(j : ℕ) - 1, by omega⟩
     have hKLtN : k < n := by omega
-    have hln : ∀ a : LevelVector p (j : ℕ), toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • a) =
-        linearCombo a ((⟨k, hKLtN⟩ : Fin n) + 1) := by
+    have hln : ∀ a : LevelVector p (j : ℕ), spanSingleton ((p : ZMod (p ^ ((j : ℕ) + 1))) • a) =
+        cyclicSubmodule a ((⟨k, hKLtN⟩ : Fin n) + 1) := by
       intro a
-      simp only [CoordinateModels.linearCombo, toFamily2]
+      simp only [CoordinateModels.cyclicSubmodule, spanSingleton]
       congr 2
       rw [show (j : ℕ) + 1 - ((k : ℕ) + 1) = 1 by omega, pow_one]
     rw [hln, shiftedWeight_of_succ _ hk]
@@ -387,27 +387,27 @@ theorem mapped_scaled_basis_eq_shifted (fr : WittFrameCombinationLaws ζ ξ κ) 
       exact zeta_single fr hDataZ γ _
 
 theorem mapped_scaled_basis_true (fr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) :
-    mapFilt (b.size2 ()) ((b.X ()).ζ (toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector 1))) =
+    mapFilt (b.preservesDim ()) ((b.X ()).ζ (spanSingleton ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector 1))) =
         ξ Z 1 (shiftedWeight2 γ j) :=
   mapped_scaled_basis_eq_shifted b fr hDataZ true
 
 theorem mapped_basis_zero_eq_single (fr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) :
-    mapFilt (b.size2 ()) ((b.X ()).ζ (toFamily2 (basisVector 0))) = ξ Z 1 (Pi.single (α, j) 1) := by
+    mapFilt (b.preservesDim ()) ((b.X ()).ζ (spanSingleton (basisVector 0))) = ξ Z 1 (Pi.single (α, j) 1) := by
   have e := b.shiftValue () 0 j le_rfl
   simp only [reduce2, ZMod.val_zero, Nat.cast_zero, _root_.zero_smul, add_zero] at e
-  have hln : toFamily2 (basisVector 0 : LevelVector p (j : ℕ)) = CoordinateModels.linearCombo (basisVector 0) ((j : ℕ) + 1) := by
-    simp [CoordinateModels.linearCombo, toFamily2]
+  have hln : spanSingleton (basisVector 0 : LevelVector p (j : ℕ)) = CoordinateModels.cyclicSubmodule (basisVector 0) ((j : ℕ) + 1) := by
+    simp [CoordinateModels.cyclicSubmodule, spanSingleton]
   rw [hln]
   exact e.trans (zeta_single fr hDataZ α j)
 
 theorem mapped_sum_eq_swapped (fr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) :
-    mapFilt (b.size2 ()) ((b.X ()).ζ (toFamily2 (basisVector 1)) ⊞₂ (b.X ()).ζ
-        (toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector 0))) =
+    mapFilt (b.preservesDim ()) ((b.X ()).ζ (spanSingleton (basisVector 1)) ⊞₂ (b.X ()).ζ
+        (spanSingleton ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector 0))) =
       ξ Z 1 (swappedDepthWeight α γ j) := by
-  rw [mapFilt, FiniteRankModel.isoTransfer_add]
+  rw [mapFilt, FiniteRankModel.mapFiltration_add]
   have e := b.unitValue () j le_rfl
-  have hln : toFamily2 (basisVector 1 : LevelVector p (j : ℕ)) = CoordinateModels.linearCombo (basisVector 1) ((j : ℕ) + 1) := by
-    simp [CoordinateModels.linearCombo, toFamily2]
+  have hln : spanSingleton (basisVector 1 : LevelVector p (j : ℕ)) = CoordinateModels.cyclicSubmodule (basisVector 1) ((j : ℕ) + 1) := by
+    simp [CoordinateModels.cyclicSubmodule, spanSingleton]
   rw [hln, e, show ζ (fun _ : Unit => pairCoordinates Z α γ ((), true)) (Pi.single ((), j) 1) =
       ξ Z 1 (Pi.single (γ, j) 1)
     from zeta_single fr hDataZ γ j]

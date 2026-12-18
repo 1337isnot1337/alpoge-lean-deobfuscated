@@ -9,7 +9,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex)
 
 namespace harmonicLevelEstimate
 
@@ -24,7 +24,7 @@ variable [CompleteCATZeroSpace X]
 
 theorem dist_sq_smul_box_le (h q V : X) (W : ℝ≥0) :
     dist h (W • q ⊞₂ V) ^ 2 ≤ dist h V ^ 2 - 2 * W * pairing2 h q + W ^ 2 * norm2 q ^ 2 + 2 * W * pairing2 q V := by
-  have h₁ := inner_box_left_of_compatible h (W • q) V
+  have h₁ := inner_add_le_inner_box h (W • q) V
   rw [inner_smul_right2] at h₁
   have h₂ := normOf_box_sq (W • q) V
   rw [normOf_smul, inner_smul_left2, mul_pow] at h₂
@@ -136,25 +136,25 @@ theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance 
     0 < t⁻¹ ∧ t⁻¹ ≤ 1 / 2 ∧ 1 ≤ (ceilSeventhPower t : ℝ) * t⁻¹ ^ 7 ∧ 10 ^ 6 ≤ (ceilSeventhPower t : ℝ) ∧
     44 * (ceilSeventhPower t : ℝ) ≤ lo η l * t⁻¹ ^ 3 ∧ 44 * (ceilSeventhPower t : ℝ) ≤ lo η l * t⁻¹ ∧ 0 ≤ lo η l ∧
     lo η l * t⁻¹ / 2 ≤ lineNorm η l j ∧ lineNorm η l j ≤ lo η l ∧ 0 ≤ scaleGapProduct η l ∧
-    scaleGapProduct η l ≤ lo η l ^ 2 * dyadicScale η + lo η l ^ 2 * t⁻¹ ^ 4 ∧ scaleGapProduct η l ≤ 2 * (lo η l * t⁻¹) ^ 2 ∧
-    dyadicScale η ≤ t⁻¹ ^ 2 ∧ ceilSeventhPower t + 2 ≤ p := by
-  have joinShiftedUnit : LevelStepLifting.UnitIntervalModel η l := LevelStepLifting.joinShiftedUnit hR.par.hEtaNonneg3 hR.par.eta_lt_quarter (by linarith [hR.par.routing_lower_bound])
+    scaleGapProduct η l ≤ lo η l ^ 2 * windowLogWidth η + lo η l ^ 2 * t⁻¹ ^ 4 ∧ scaleGapProduct η l ≤ 2 * (lo η l * t⁻¹) ^ 2 ∧
+    windowLogWidth η ≤ t⁻¹ ^ 2 ∧ ceilSeventhPower t + 2 ≤ p := by
+  have hWindowBounds : LevelStepLifting.WindowScaleBounds η l := LevelStepLifting.windowScaleBounds_of_lt_quarter hR.par.eta_pos hR.par.eta_lt_quarter (by linarith [hR.par.two_le_l])
   have htPos : (0 : ℝ) < t := by linarith [hR.hundred_le_lam]
   have htu : t * t⁻¹ = 1 := mul_inv_cancel₀ htPos.ne'
   have hPowLeCeil : t ^ 7 ≤ (ceilSeventhPower t : ℝ) := Nat.le_ceil _
   have hCeilLePowAddOne : (ceilSeventhPower t : ℝ) ≤ t ^ 7 + 1 := (Nat.ceil_lt_add_one (by positivity)).le
-  have hHalfPowLeLo : t ^ 20 / 2 ≤ lo η l := le_trans (by linarith [hR.pow]) joinShiftedUnit.lamLower
+  have hHalfPowLeLo : t ^ 20 / 2 ≤ lo η l := le_trans (by linarith [hR.pow]) hWindowBounds.lamLower
   obtain ⟨hu0, hu1, hKu, hK, hM3, hM⟩ := intermediate_bounds_of_final_bound hR.hundred_le_lam htu hPowLeCeil hCeilLePowAddOne hHalfPowLeLo
   have hu2 : t⁻¹ ≤ 1 / 2 := by nlinarith [hR.hundred_le_lam]
-  have hw0 : t⁻¹ ^ 2 / 2 ≤ dyadicScale η := by
+  have hw0 : t⁻¹ ^ 2 / 2 ≤ windowLogWidth η := by
     calc t⁻¹ ^ 2 / 2 = η / 2 := by rw [hR.width]
-      _ ≤ dyadicScale η := joinShiftedUnit.hLowerLe
-  have hw1 : dyadicScale η ≤ t⁻¹ ^ 2 := by
-    calc dyadicScale η ≤ η := joinShiftedUnit.variance_le_two
+      _ ≤ windowLogWidth η := hWindowBounds.hLowerLe
+  have hw1 : windowLogWidth η ≤ t⁻¹ ^ 2 := by
+    calc windowLogWidth η ≤ η := hWindowBounds.windowLogWidth_le
       _ = t⁻¹ ^ 2 := hR.width
   have hLNonneg5 : 0 ≤ lo η l := by nlinarith [pow_pos hu0 3]
-  have hInvHalfLeSqrt : t⁻¹ / 2 ≤ √((2 * j + 1) * dyadicScale η) := Real.le_sqrt_of_sq_le (by nlinarith [pow_pos hu0 2])
-  have hSqrtLeOne : √((2 * j + 1) * dyadicScale η) ≤ 1 := by
+  have hInvHalfLeSqrt : t⁻¹ / 2 ≤ √((2 * j + 1) * windowLogWidth η) := Real.le_sqrt_of_sq_le (by nlinarith [pow_pos hu0 2])
+  have hSqrtLeOne : √((2 * j + 1) * windowLogWidth η) ≤ 1 := by
     refine Real.sqrt_le_iff.2 ⟨zero_le_one, ?_⟩
     have hjn : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
     have hOrderLeTwoT : 2 * (j : ℝ) + 1 ≤ 2 * t := by linarith [hR.order]
@@ -169,19 +169,19 @@ theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance 
     rw [lineNorm]
     linarith
   have hD0 : 0 ≤ scaleGapProduct η l := by
-    have : 0 ≤ upperWindow η l - lo η l := by unfold upperWindow lo; nlinarith [hR.par.hEtaNonneg3, hR.par.routing_lower_bound]
+    have : 0 ≤ upperWindow η l - lo η l := by unfold upperWindow lo; nlinarith [hR.par.eta_pos, hR.par.two_le_l]
     exact mul_nonneg hLNonneg5 this
-  have hDUpper : scaleGapProduct η l ≤ lo η l ^ 2 * dyadicScale η + lo η l ^ 2 * t⁻¹ ^ 4 := by
-    have h₁ := mul_le_mul_of_nonneg_left joinShiftedUnit.len hLNonneg5
-    have h₂ : η * dyadicScale η ≤ t⁻¹ ^ 4 := by
-      have e : η * dyadicScale η = t⁻¹ ^ 2 * dyadicScale η := congrArg (· * dyadicScale η) hR.width
+  have hDUpper : scaleGapProduct η l ≤ lo η l ^ 2 * windowLogWidth η + lo η l ^ 2 * t⁻¹ ^ 4 := by
+    have h₁ := mul_le_mul_of_nonneg_left hWindowBounds.len hLNonneg5
+    have h₂ : η * windowLogWidth η ≤ t⁻¹ ^ 4 := by
+      have e : η * windowLogWidth η = t⁻¹ ^ 2 * windowLogWidth η := congrArg (· * windowLogWidth η) hR.width
       rw [e]
       nlinarith [pow_pos hu0 2]
     have h₃ := mul_le_mul_of_nonneg_left h₂ (sq_nonneg (lo η l))
     rw [scaleGapProduct]
     nlinarith
   have hD : scaleGapProduct η l ≤ 2 * (lo η l * t⁻¹) ^ 2 := by
-    have : lo η l ^ 2 * dyadicScale η ≤ lo η l ^ 2 * t⁻¹ ^ 2 := mul_le_mul_of_nonneg_left hw1 (sq_nonneg _)
+    have : lo η l ^ 2 * windowLogWidth η ≤ lo η l ^ 2 * t⁻¹ ^ 2 := mul_le_mul_of_nonneg_left hw1 (sq_nonneg _)
     have : lo η l ^ 2 * t⁻¹ ^ 4 ≤ lo η l ^ 2 * t⁻¹ ^ 2 :=
       mul_le_mul_of_nonneg_left (by nlinarith [pow_pos hu0 2]) (sq_nonneg _)
     nlinarith
@@ -210,20 +210,20 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
     have := norm_le_norm_add_dist (q σ) (γ σ)
     rw [(hSection σ).1, (hγ σ).1, dist_comm] at this
     linarith [(hγ σ).2.1]
-  set a : Fin (ceilSeventhPower t + 2) → S.W.M.F := fun v => exists_rounded_average v • q (branchSpace _ v) with ha
-  have hCoordZero : ∀ v, (a v).mean2 = 0 := fun v => by
+  set a : Fin (ceilSeventhPower t + 2) → S.W.M.F := fun v => exists_rounded_average v • q (negatedNodeIndex _ v) with ha
+  have hCoordZero : ∀ v, (a v).firstMoment = 0 := fun v => by
     simp only [ha]
-    rw [Filtration2.degree_smul, (hSection _).2.1, mul_zero]
+    rw [Filtration2.firstMoment_smul, (hSection _).2.1, mul_zero]
   have hMarginLower : ∀ v : Fin (ceilSeventhPower t + 2),
-      (if (v : ℕ) < 2 then ν - 6 * t⁻¹ else ν / 2 - 6 * t⁻¹) ≤ μ - dist (a v) (γ (branchSpace _ v)) := by
+      (if (v : ℕ) < 2 then ν - 6 * t⁻¹ else ν / 2 - 6 * t⁻¹) ≤ μ - dist (a v) (γ (negatedNodeIndex _ v)) := by
     intro v
-    have hGammaAtBranch := hγ (branchSpace _ v)
-    have hqv := (hSection (branchSpace _ v)).1
+    have hGammaAtBranch := hγ (negatedNodeIndex _ v)
+    have hqv := (hSection (negatedNodeIndex _ v)).1
     simp only [ha, exists_rounded_average]
     split_ifs with hWitness
     · rw [one_smul, dist_comm]
       linarith [hGammaAtBranch.2.1]
-    · have hh := hH (γ (branchSpace _ v)) (q (branchSpace _ v)) (3 / t) ν (by rw [dist_comm]; exact hGammaAtBranch.2.1) (by linarith)
+    · have hh := hH (γ (negatedNodeIndex _ v)) (q (negatedNodeIndex _ v)) (3 / t) ν (by rw [dist_comm]; exact hGammaAtBranch.2.1) (by linarith)
         (by rw [hGammaAtBranch.1]; linarith)
       rw [hqv, hGammaAtBranch.1] at hh
       have : (3 / t) ^ 2 / ν ≤ 6 * t⁻¹ := by
@@ -231,7 +231,7 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
         nlinarith
       linarith
   have hsum : (2 + (ceilSeventhPower t : ℝ) / 2) * ν - ((ceilSeventhPower t : ℝ) + 2) * (6 * t⁻¹) ≤
-      ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) := by
+      ∑ v, (μ - dist (a v) (γ (negatedNodeIndex _ v))) := by
     refine le_trans (le_of_eq ?_) (Finset.sum_le_sum fun v _ => hMarginLower v)
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
     simp only [Fin.val_zero, Fin.val_succ]
@@ -242,12 +242,12 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
     rw [normOf_smul, (hSection _).1]
     norm_num
     linarith
-  have hV : a 0 ⊞₂ a 1 = q 0 ⊞₂ q (-1) := by simp [ha, exists_rounded_average, branchSpace]
+  have hV : a 0 ⊞₂ a 1 = q 0 ⊞₂ q (-1) := by simp [ha, exists_rounded_average, negatedNodeIndex]
   rw [hV] at two
   set V := q 0 ⊞₂ q (-1) with hVDef
   obtain ⟨hPairingLeft, hPairingRight⟩ := hPairing S σ hR.par hF hj hE
   have hNormBound : norm2 V ≤ 2 * ν := norm_box_le_add _ _ (by linarith) (hSection 0).1 (hSection (-1)).1
-  obtain ⟨h, hh⟩ : ∃ h, h = hDataZ p (branchSpace (ceilSeventhPower t + 2)) a σ := ⟨_, rfl⟩
+  obtain ⟨h, hh⟩ : ∃ h, h = fiberInterpInt p (negatedNodeIndex (ceilSeventhPower t + 2)) a σ := ⟨_, rfl⟩
   rw [← hh] at two
   rw [← hh]
   have hNormUpper2 : norm2 h ≤ (2 + (ceilSeventhPower t : ℝ) / 2) * ν := by
@@ -277,7 +277,7 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
   have hdist : dist h (total_layout_size_le t • q σ) ≤ dist h (W • q σ ⊞₂ V) + dist V ((2 : ℝ≥0) • q σ) := by
     rw [hLayoutSizeEq, ← smul_box_smul_same]
     refine (dist_triangle _ (W • q σ ⊞₂ V) _).trans (add_le_add le_rfl ?_)
-    simpa using dist_box_eq_of_compatible (W • q σ) V (W • q σ) ((2 : ℝ≥0) • q σ)
+    simpa using dist_box_le_add_dist (W • q σ) V (W • q σ) ((2 : ℝ≥0) • q σ)
   calc dist ((total_layout_size_le t)⁻¹ • h) (q σ) = ((total_layout_size_le t)⁻¹ : ℝ≥0) * dist h (total_layout_size_le t • q σ) := by
         conv_lhs => rw [← inv_smul_smul₀ (NNReal.coe_pos.1 hLayoutSizePos).ne' (q σ)]
         rw [MetricCone.dist_smul_smul]

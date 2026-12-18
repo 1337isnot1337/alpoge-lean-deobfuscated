@@ -98,28 +98,28 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{u} K} {ρ κ : Type} [Fintyp
   {v : Matrix ρ κ ℤ} (hm : M.mass2 = 1) (hWitness : HasStandardBasisColumns v) (C : M.DescendingFlag) (l : Fin C.n → ℝ)
 include hm
 
-theorem DescendingFlag.abs_offset_le_transform_norm {V : M.F} (hV : V.mean2 = 0) : |C.importedProjectiveLevelBound l| ≤ norm2 (C.shift2 l V) := by
+theorem DescendingFlag.abs_offset_le_transform_norm {V : M.F} (hV : V.mean2 = 0) : |C.meanShiftOffset l| ≤ norm2 (C.shift2 l V) := by
   have e := Filtration2.abs_firstMoment_le_norm_of_mass_one (L := C.inducedMap.Sub Unit) (C.graded_mass_eq.trans hm) (C.shift2 l V)
   rwa [C.degree_shiftedGlue, hV, zero_sub, abs_neg] at e
 
 include hWitness
 theorem DescendingFlag.matrix_value_transform_eq_sub (y : κ → M.F) (β : κ → ℝ) :
-    integratedStepDimension v (fun i => C.shift2 l (y i)) β = integratedStepDimension v (fun i => C.gradedFiltration (y i)) β - Fintype.card ρ * C.importedProjectiveLevelBound l := by
+    integratedStepDimension v (fun i => C.shift2 l (y i)) β = integratedStepDimension v (fun i => C.gradedFiltration (y i)) β - Fintype.card ρ * C.meanShiftOffset l := by
   have hg : C.inducedMap.mass2 = 1 := C.graded_mass_eq.trans hm
   have e₁ : ∀ i, C.shift2 l 0 ⊞₂ C.gradedFiltration (y i) = C.shift2 l (y i) := fun i => by
     rw [← C.zero_eq_flag_filtration, C.shiftedGlue_zero_add, add_zero]
   have e₂ : ∀ i, C.shift2 (-l) 0 ⊞₂ C.shift2 l (y i) = C.gradedFiltration (y i) := fun i => by
     rw [C.shiftedGlue_zero_add, neg_add_cancel, C.zero_eq_flag_filtration]
-  have m₁ : (C.shift2 l 0).mean2 = -C.importedProjectiveLevelBound l := by rw [C.degree_shiftedGlue, Filtration2.first_moment_eq_zero2, zero_sub]
-  have m₂ : (C.shift2 (-l) 0).mean2 = C.importedProjectiveLevelBound l := by
-    rw [C.degree_shiftedGlue, Filtration2.first_moment_eq_zero2, zero_sub, DescendingFlag.importedProjectiveLevelBound, DescendingFlag.importedProjectiveLevelBound]
+  have m₁ : (C.shift2 l 0).mean2 = -C.meanShiftOffset l := by rw [C.degree_shiftedGlue, Filtration2.first_moment_eq_zero2, zero_sub]
+  have m₂ : (C.shift2 (-l) 0).mean2 = C.meanShiftOffset l := by
+    rw [C.degree_shiftedGlue, Filtration2.first_moment_eq_zero2, zero_sub, DescendingFlag.meanShiftOffset, DescendingFlag.meanShiftOffset]
     simp [Finset.sum_neg_distrib]
   have u₁ := profileIntegral_add_left_le hg hWitness (C.shift2 l 0) (fun i => C.gradedFiltration (y i)) β
   have hShiftedFamily := profileIntegral_add_left_le hg hWitness (C.shift2 (-l) 0) (fun i => C.shift2 l (y i)) β
   simp only [e₁, e₂, m₁, m₂] at u₁ hShiftedFamily
   linarith
 
-variable {η : ℝ} (hη : |C.importedProjectiveLevelBound l| ≤ η)
+variable {η : ℝ} (hη : |C.meanShiftOffset l| ≤ η)
 include hη
 theorem DescendingFlag.matrix_value_transform_le (y : κ → M.F) (β : κ → ℝ) :
     integratedStepDimension v (fun i => C.shift2 l (y i)) β ≤ integratedStepDimension v y β + Fintype.card ρ * η := by
@@ -177,11 +177,11 @@ theorem nonempty_independentTransfer (hm : M.mass2 = 1) (h : M.Indep 𝒲 otherF
   have cg := DescendingFlag.closed_gradedImages h c c' hCAtT
   have hIndepComponents : C.inducedMap.Indep (C.gradedFamilies 𝒲) (C.gradedImages otherFamily) := DescendingFlag.indep_gradedFamilies_gradedImages h c hCAtT
   have hi : C.inducedMap.Indep (C.gradedImages otherFamily) (C.gradedFamilies 𝒲) := hIndepComponents.symm
-  have hl : |C.importedProjectiveLevelBound l| ≤ η :=
+  have hl : |C.meanShiftOffset l| ≤ η :=
     (DescendingFlag.abs_offset_le_transform_norm hm C l (by rw [Filtration2.degree_smul, m₀, mul_zero])).trans hn
   obtain ⟨D, l', hD, hn'⟩ := exists_step_chain_small_transform (C.gradedFiltration T') ϱ hη
   have hDAtT := hD.mem_hom_iff_intertwines cg (hT'.gradedFiltration C)
-  have hl' : |D.importedProjectiveLevelBound l'| ≤ η :=
+  have hl' : |D.meanShiftOffset l'| ≤ η :=
     (DescendingFlag.abs_offset_le_transform_norm hg D l' (by rw [Filtration2.degree_smul, DescendingFlag.degree_embed, m₀', mul_zero])).trans hn'
   have hf : ∀ {y y' : M.F}, StepsIn 𝒲 y → StepsIn otherFamily y' →
       D.gradedFiltration (C.shift2 l y) ⊞₂ D.shift2 l' (C.gradedFiltration y') = D.shift2 l' (C.shift2 l (y ⊞₂ y')) := fun hy hy' => by

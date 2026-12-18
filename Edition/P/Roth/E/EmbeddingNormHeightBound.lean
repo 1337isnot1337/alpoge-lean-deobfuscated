@@ -1,6 +1,13 @@
 /- Reading edition
-Proves that max(1, |σ(α)|) for a complex embedding σ is bounded by the exponential of the
-field degree times the form height of α.
+Proves `EmbeddingHeightBound` (`max_one_norm_le_exp_height`): for the field,
+embedding and element quantified in that imported predicate,
+`max 1 ‖σ α‖ ≤ Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 ![α])`. The
+proof identifies the right side with
+`relativeMultiplicativeHeight (Fin.cons 1 ![α])` and bounds the chosen
+infinite place norm by the full infinite place product, then by the full
+height using finite place norms at least `1`. Warning:
+`one_le_relative_log_height_of_apply_eq_one` bounds
+`relativeMultiplicativeHeight`, despite the log height in its name.
 -/
 
 module

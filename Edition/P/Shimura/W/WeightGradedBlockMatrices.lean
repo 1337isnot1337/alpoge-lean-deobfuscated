@@ -19,7 +19,7 @@ open Siegel2 (SymplecticIndex)
 open Siegel2.AnalyticUniformization (isLieSubalgebra isInertConjugate)
 open MixedShimura2.AnalyticUniformization (frameZeroSet)
 open PureShimura2.FunctionalTranscendence (ParameterFiberPair IsEquivariantSheetCover conjAction3)
-open PureShimura2.FunctionalTranscendence.hTPowLeM (map_rat_mul mul_le_shifted_ack_pow castMatrix_ad castMatrix_smul)
+open PureShimura2.FunctionalTranscendence.RationalSubspaceAndMatrixCast (map_rat_mul ratCastMatrixHom castMatrix_ad castMatrix_smul)
 
 section
 variable {p : Type} [Fintype p] [DecidableEq p]
@@ -39,13 +39,13 @@ theorem sum_conj_sub_apply {ι : Type} [Fintype ι] (c : ι → ℂ) (A A' : ι 
     (Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring))
 def queryKey (A : Matrix p p ℤ) : Matrix p p ℚ := A.map Int.cast
 
-theorem normalize_with_positions (E : Datum2) {ι : Type} [Group ι] (Γ : Subgroup ι) (ρ : ι →* Matrix p p ℤ) (r : Vec2 E.n ℚ →ₗ[ℚ] Matrix p p ℚ)
+theorem exists_torsionMatrixCompatibility_in_conj_span (E : Datum2) {ι : Type} [Group ι] (Γ : Subgroup ι) (ρ : ι →* Matrix p p ℤ) (r : Vec2 E.n ℚ →ₗ[ℚ] Matrix p p ℚ)
     (K : Vec2 E.n ℝ → Matrix p p ℝ) (hInj35 : Function.Injective r) (r1 : ∀ x y, r (ad E.L ℚ x *ᵥ y) = r x * r y - r y * r x)
     (r2 : ∀ (f : ℝ →ₗ[ℚ] ℚ) y, f.mapMatrix (K y) = r (f ∘ y)) {B : Set (Vec2 E.n ℝ)} (h1 : B ⊆ E.X)
     (h2 : ∀ γ ∈ Γ, ∀ y ∈ B, ∃ y' ∈ B, K y' = frameZeroSet (ρ γ) * K y * frameZeroSet (ρ γ⁻¹))
     (h3 : ∀ y ∈ B, ∀ y' ∈ B, ∃ (s : Finset ι) (c : ι → ℝ), (∀ i ∈ s, i ∈ Γ) ∧ ∀ b,
       (K y - K y') * b - b * (K y - K y') = ∑ i ∈ s, c i • (frameZeroSet (ρ i) * b * frameZeroSet (ρ i⁻¹) - b)) :
-    ∃ U, (∀ y ∈ B, E.TorsionMatrixCompatibility U y ∧ B ⊆ E.scheme_bound_of_auxiliary_inputs U y) ∧ ∀ x ∈ U, ∃ (n : ℕ) (c : Fin n → ℂ) (γ : Fin n → ι), (∀ i, γ i ∈ Γ) ∧ ∀ i l m k,
+    ∃ U, (∀ y ∈ B, E.TorsionMatrixCompatibility U y ∧ B ⊆ E.subspaceSlice U y) ∧ ∀ x ∈ U, ∃ (n : ℕ) (c : Fin n → ℂ) (γ : Fin n → ι), (∀ i, γ i ∈ Γ) ∧ ∀ i l m k,
       ∑ t, c t * (ρ (γ t) i l * ρ (γ t)⁻¹ m k - ρ 1 i l * ρ 1 m k) = r x i l * ρ 1 m k - ρ 1 i l * r x m k := by
   let conjOp : ι → Module.End ℚ (Matrix p p ℚ) := fun γ => LinearMap.mulLeftRight ℚ (queryKey (ρ γ), queryKey (ρ γ⁻¹))
   let T : Vec2 E.n ℚ →ₗ[ℚ] Module.End ℚ (Matrix p p ℚ) := (LinearMap.mul ℚ _ - (LinearMap.mul ℚ _).flip) ∘ₗ r
@@ -110,9 +110,9 @@ theorem normalize_with_positions (E : Datum2) {ι : Type} [Group ι] (Γ : Subgr
       Rat.cast_intCast] using e'
 end
 
-theorem commutator_mem_shift {D : Datum2} {k : ShiftedBaseIndex D.n} (e : D.shiftDerivation k = k) (H : ℕ → Submodule ℂ (SquareMatrix D.n ℂ))
-    (h : ∀ a ∈ k, ∀ s, ∀ b ∈ H s, mul_le_shifted_ack_pow ℂ (ad D.L ℚ a) * b - b * mul_le_shifted_ack_pow ℂ (ad D.L ℚ a) ∈ H (s + 1)) (m : ℕ) :
-    ∀ a ∈ k, ∀ s, ∀ b ∈ H s, mul_le_shifted_ack_pow ℂ (ad D.L ℚ a) * b - b * mul_le_shifted_ack_pow ℂ (ad D.L ℚ a) ∈ H (s + 1 + m) := by
+theorem commutator_mem_shift {D : Datum2} {k : RationalSubspace D.n} (e : D.shiftDerivation k = k) (H : ℕ → Submodule ℂ (SquareMatrix D.n ℂ))
+    (h : ∀ a ∈ k, ∀ s, ∀ b ∈ H s, ratCastMatrixHom ℂ (ad D.L ℚ a) * b - b * ratCastMatrixHom ℂ (ad D.L ℚ a) ∈ H (s + 1)) (m : ℕ) :
+    ∀ a ∈ k, ∀ s, ∀ b ∈ H s, ratCastMatrixHom ℂ (ad D.L ℚ a) * b - b * ratCastMatrixHom ℂ (ad D.L ℚ a) ∈ H (s + 1 + m) := by
   induction m with
   | zero => exact h
   | succ m ih =>
@@ -177,15 +177,15 @@ theorem blockRepresentation_baseChange (b : Fin B.IsDirectSumDecomposition.n →
 theorem exists_lie_subspace_of_family (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (j : Gate) {L M : ℕ} (G : UniformizingFamily B r L M) {d e : Type} [Fintype d] [Fintype e] {h : MvPolynomial d ℂ}
     {S : Set (ParameterFiberPair G.interp d e)} {Γ} {𝔥 : Submodule ℂ (FunctionalTranscendence.MatrixFamily G.interp ℂ)} (cast_val_of_dvd : IsEquivariantSheetCover h S Γ) (cn : IsConnected S) (lie : isLieSubalgebra 𝔥)
     (sigma_equivariant : ∀ γ ∈ Γ, isInertConjugate 𝔥 (conjAction3 ℂ γ)) (matrixBlock : ∀ b ∈ 𝔥, ∃ b₁ b₂, b = fromBlocks b₁ 0 0 b₂) :
-    ∃ U : ShiftedBaseIndex B.E.n, (∀ p ∈ S, B.E.TorsionMatrixCompatibility U (B.flipFirstBlock (G.point2 p.2.1)) ∧ ∀ q ∈ S, B.flipFirstBlock (G.point2 q.2.1) ∈ B.E.scheme_bound_of_auxiliary_inputs U (B.flipFirstBlock (G.point2 p.2.1))) ∧
-      ∀ k : ShiftedBaseIndex B.D.n, B.D.shiftDerivation k = k → (∀ a ∈ k, LinearGroup.prob B.e 0 a ∈ U) → ∀ z ∈ project2 k, fromBlocks 0 0 0 (ad B.D.L ℂ (permutationTags z)) ∈ 𝔥 := by
+    ∃ U : RationalSubspace B.E.n, (∀ p ∈ S, B.E.TorsionMatrixCompatibility U (B.flipFirstBlock (G.point2 p.2.1)) ∧ ∀ q ∈ S, B.flipFirstBlock (G.point2 q.2.1) ∈ B.E.subspaceSlice U (B.flipFirstBlock (G.point2 p.2.1))) ∧
+      ∀ k : RationalSubspace B.D.n, B.D.shiftDerivation k = k → (∀ a ∈ k, LinearGroup.prob B.e 0 a ∈ U) → ∀ z ∈ project2 k, fromBlocks 0 0 0 (ad B.D.L ℂ (permutationTags z)) ∈ 𝔥 := by
   obtain ⟨R, r1, r2, hRSpec⟩ := exists_period_representation2 a x j G
   obtain ⟨b, -, hBSpec⟩ := LinearGroup.ResidueSubspaceFamily.exists_basis_of_siegelModel B.sum_single_mul_eq
   have hMemX : ∀ p ∈ S, p.2.1 ∈ G.interp.X := fun p hp => (cast_val_of_dvd.mem p hp).2 1 (one_mem _)
   have eK : ∀ p ∈ S, hEvenRename b ℝ (B.flipFirstBlock (G.point2 p.2.1)) = (2 : ℝ)⁻¹ • R.K p.2.1 := fun p hp => by
     rw [r2, MixedDatum.flipFirstBlock, blockRepresentation_baseChange, hBSpec.hcLe2 (MixedShimura2.tau2 (G.point2 p.2.1).1) (hMemX p hp).1.2]
     simp only [fromBlocks_smul, smul_zero, inv_smul_smul₀ (two_ne_zero' ℝ)]
-  obtain ⟨U, u1, hUSpec⟩ := normalize_with_positions B.E Γ R.ρ (hEvenRename b ℚ) (hEvenRename b ℝ) (B := (fun p => B.flipFirstBlock (G.point2 p.2.1)) '' S) (fun y y' e => by
+  obtain ⟨U, u1, hUSpec⟩ := exists_torsionMatrixCompatibility_in_conj_span B.E Γ R.ρ (hEvenRename b ℚ) (hEvenRename b ℝ) (B := (fun p => B.flipFirstBlock (G.point2 p.2.1)) '' S) (fun y y' e => by
       obtain ⟨y₁, y₂, rfl⟩ := LinearGroup.SubmoduleModel.exists_paired_vector B.e y
       obtain ⟨yFirst, y₂', rfl⟩ := LinearGroup.SubmoduleModel.exists_paired_vector B.e y'
       simp only [blockRepresentation_baseChange, fromBlocks_inj] at e
@@ -208,7 +208,7 @@ theorem exists_lie_subspace_of_family (a : OptimalSubvarietyInputs) (x : LieAndA
   refine ⟨U, fun p hp => ⟨(u1 _ ⟨p, hp, rfl⟩).1, fun q hq => (u1 _ ⟨p, hp, rfl⟩).2 ⟨q, hq, rfl⟩⟩, fun k pf hk => ?_⟩
   have step : ∀ y ∈ k, ∀ s b₁ b₂, (∀ i k, wt k + 2 < wt i + s → b₁ i k = 0) →
       (∀ a ∈ 𝔥, a * fromBlocks b₁ 0 0 b₂ - fromBlocks b₁ 0 0 b₂ * a ∈ 𝔥) →
-      mul_le_shifted_ack_pow ℂ (ad B.D.L ℚ y) * b₂ - b₂ * mul_le_shifted_ack_pow ℂ (ad B.D.L ℚ y) ∈ low 𝔥 (s + 1) := fun y hy s b₁ b₂ lo hLow => by
+      ratCastMatrixHom ℂ (ad B.D.L ℚ y) * b₂ - b₂ * ratCastMatrixHom ℂ (ad B.D.L ℚ y) ∈ low 𝔥 (s + 1) := fun y hy s b₁ b₂ lo hLow => by
     obtain ⟨n, c, γ, g1, g2⟩ := hUSpec _ (hk y hy)
     simp only [blockRepresentation_baseChange, map_zero, r1] at g2
     refine ⟨∑ t, c t • (Siegel2.AnalyticUniformization.repMatrix ℂ (γ t).1.1 * b₁ * Siegel2.AnalyticUniformization.repMatrix ℂ (γ t)⁻¹.1.1 - b₁), fun i k e => ?_, ?_⟩
@@ -232,7 +232,7 @@ theorem exists_lie_subspace_of_family (a : OptimalSubvarietyInputs) (x : LieAndA
       rw [d2 _ (P _) (γ t).2.1.1, hDegLe _ (P _) (γ t)⁻¹.2.1.1, d2 _ (P 1) (1 : FunctionalTranscendence.SubFamily G.interp).2.1.1, hDegLe _ (P 1) (1 : FunctionalTranscendence.SubFamily G.interp).2.1.1]
       simp only [Int.cast_mul]
       ring
-    · have : mul_le_shifted_ack_pow ℂ (ad B.D.L ℚ y) * b₂ - b₂ * mul_le_shifted_ack_pow ℂ (ad B.D.L ℚ y) = ∑ t, c t • (hgZero2 ℂ (γ t).2.1 * b₂ * hgZero2 ℂ (γ t)⁻¹.2.1 - b₂) := by
+    · have : ratCastMatrixHom ℂ (ad B.D.L ℚ y) * b₂ - b₂ * ratCastMatrixHom ℂ (ad B.D.L ℚ y) = ∑ t, c t • (hgZero2 ℂ (γ t).2.1 * b₂ * hgZero2 ℂ (γ t)⁻¹.2.1 - b₂) := by
         ext i k
         rw [sum_conj_sub_apply, ← mul_one (_ * b₂), ← one_mul (b₂ * _), ← mul_assoc 1, Matrix.sub_apply, triple_product_apply, triple_product_apply, ← cast_integral_matrix_one]
         simp only [← Finset.sum_sub_distrib, ← mul_sub]
@@ -248,7 +248,7 @@ theorem exists_lie_subspace_of_family (a : OptimalSubvarietyInputs) (x : LieAndA
         fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply, sub_self, smul_zero, Finset.sum_const_zero]
   have out : ∀ b ∈ low 𝔥 5, fromBlocks 0 0 0 b ∈ 𝔥 := fun b ⟨b₁, h1, h2⟩ =>
     (Matrix.ext fun i k => h1 i k (by have := weight_le_two k; omega) : b₁ = 0) ▸ h2
-  have a2 : ∀ y ∈ B.D.shiftDerivation k, mul_le_shifted_ack_pow ℂ (ad B.D.L ℚ y) ∈ low 𝔥 5 := fun y hy => by
+  have a2 : ∀ y ∈ B.D.shiftDerivation k, ratCastMatrixHom ℂ (ad B.D.L ℚ y) ∈ low 𝔥 5 := fun y hy => by
     induction hy using Submodule.span_induction with
     | mem y hy =>
       obtain ⟨y, hy, y', hy', rfl⟩ := hy

@@ -32,7 +32,7 @@ theorem defectIdeal_comp_equiv (e : W ≃ₐ[k] V) (η : ι → W) : defectIdeal
   ((comp_aeval_apply η (e : W →ₐ[k] V) P).symm.congr_left).trans (map_eq_zero_iff _ e.injective)
 theorem ext {η : ι → W} (h : adjoin k (range η) = ⊤) {j j' : W →ₐ[k] L} (e : ∀ o, j (η o) = j' (η o)) : j = j' := AlgHom.ext fun a =>
   (h.ge.trans (adjoin_le_iff.2 (range_subset_iff.2 e)) : ⊤ ≤ ((j : W →+* L).eqLocusField j').toIntermediateField fun c => (j.commutes c).trans (j'.commutes c).symm) mem_top
-theorem o097893 {V : IntermediateField k L} (h : (⊤ : IntermediateField k V) = ⊥) : V = ⊥ := by
+theorem eq_bot_of_top_eq_bot {V : IntermediateField k L} (h : (⊤ : IntermediateField k V) = ⊥) : V = ⊥ := by
   rw [← V.fieldRange_val, AlgHom.fieldRange_eq_map, h, IntermediateField.map_bot]
 theorem gen (e : W ≃ₐ[k] V) {η : ι → W} (h : adjoin k (range η) = ⊤) : adjoin k (range (e ∘ η)) = ⊤ := by
   rw [range_comp]

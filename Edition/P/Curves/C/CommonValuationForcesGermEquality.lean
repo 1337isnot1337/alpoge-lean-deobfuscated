@@ -95,7 +95,7 @@ theorem germ_equality_of_common_valuation : AssemblyOfLocalPoleApproximation := 
     exact Ideal.mem_span_singleton_self ϖ
   have hPiNe : algebraMap M.O M.F ϖ ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective M.O M.F)).2 hϖ.ne_zero
-  have key : ∀ (Γ₀ : RelativeHeightBounds M) Q₀ (B : Subalgebra M.O M.K), IsComponentGerm Γ₀ Q₀ B →
+  have key : ∀ (Γ₀ : ComponentValuation M) Q₀ (B : Subalgebra M.O M.K), IsComponentGerm Γ₀ Q₀ B →
       (∀ b, ∀ a ∈ B, VanishesAtPoles ψ B (b.1 - a) → χ b ∈ w) →
         InvClosedOnUnits W (B : Set M.K) := by
     intro Γ₀ Q₀ B hB hPsiSpec

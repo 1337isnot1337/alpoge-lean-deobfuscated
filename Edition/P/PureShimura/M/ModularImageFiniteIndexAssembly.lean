@@ -8,7 +8,7 @@ import P.PureShimura.L.LiftedCellExistenceAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ModularImageIndex
+namespace PureShimura2.PadicLevelBounds.ModularImageIndex
 open Matrix Finset LevelBoundAlgebraic LiftedCellExistence
 open E (ComplexSubfield)
 open W (reindexRat)
@@ -185,4 +185,4 @@ theorem modularImageFiniteIndex_of_inputs (lim : TaggedLimitProperty) (step_of_r
       inv_one, one_pow, sub_eq_add_neg]
     exact entryBound_one.add (neg4 (intMatrix_bounded_one _))
 
-end PureShimura2.hEAux7.ModularImageIndex
+end PureShimura2.PadicLevelBounds.ModularImageIndex

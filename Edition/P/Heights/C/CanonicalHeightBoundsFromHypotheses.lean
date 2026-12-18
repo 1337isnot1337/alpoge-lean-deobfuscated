@@ -1,6 +1,7 @@
 /- Reading edition
 Packages preliminary hypotheses and derives bounds for height sublevel sets, individual
 points, subgroup counts, and linearly independent families of rational points.
+Warning: the hypothesis fields `den`, `num`, `can` and `badLocus` are inputs, not a denominator, numerator, canonical height or bad locus. `exists_witness_above_cubic_threshold` proves a canonical height exists; no cubic threshold appears. `hasCompactSupport2` is an Ackermann bound function, not compact support.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds
@@ -68,7 +69,7 @@ theorem point_bound_of_sublevel_bound : ImportedLangSilverman := fun K _ A m c g
 theorem exists_witness_above_cubic_threshold (K : Ground2) [NumberField K] (A) (m) (c : ImportedEmbedding (K := K) A m) : HasCanonicalHeight c.logHeight3 :=
   (o.base_witness_of_siegel_input K A m c).elim fun s => (o.can K A m c s).1
 
-theorem height_gap_and_subgroup_count : DegreeBalance := fun K _ A m c => by
+theorem height_gap_and_subgroup_count : HeightGapAndSubgroupCount := fun K _ A m c => by
   have q := (exists_witness_above_cubic_threshold o K A m c).2
   obtain ⟨u, v⟩ := o.left_independent_input_proof _ c.canonicalHeight8 _ q (o.leftInput4 o.is_galois_of_algebraic_alg_closed K A m c)
   have n := (o.num A.dim).2 _ (finrank_pos (R := ℚ) (M := K))

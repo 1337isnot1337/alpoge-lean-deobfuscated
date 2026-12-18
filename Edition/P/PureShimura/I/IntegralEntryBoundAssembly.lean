@@ -11,19 +11,19 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.Instances3
+namespace PureShimura2.PadicLevelBounds.Instances3
 open Matrix NumberField Finset
 open Module (finrank)
 open L (harm twistMatrix killing_matrix_transpose ad_complexify ad_neg)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n m : ℕ} {L : LieLattice2 n} {L₁ : LieLattice2 m} {ι κ μ : Type} {F : ComplexSubfield}
 end
 section
 variable {D D' : Datum2} {i : Support2 D D'} {c q c₁ C C' q₁ : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s} (κ : LiftedCellData τ c₁ C C' q₁)
 end
-theorem integral_entry_bound_holds [PureShimuraBounds2.T.Sc] (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (traceProjectionBound_of_inputs : PureShimura2.hEAux7.T.TraceProjectionValuationBound) (arithmetic_action_preserves_curve : transcendentalRatioDiscVariation) (rational_norm_bound_holds : productFormulaBound) (hFinal45 : structureProperties) : PureShimura2.hEAux7.T.ua_mem_univ := fun c c₁ => by
+theorem integral_entry_bound_holds [PureShimuraBounds2.T.Sc] (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (traceProjectionBound_of_inputs : PureShimura2.PadicLevelBounds.T.TraceProjectionValuationBound) (arithmetic_action_preserves_curve : transcendentalRatioDiscVariation) (rational_norm_bound_holds : productFormulaBound) (hFinal45 : structureProperties) : PureShimura2.PadicLevelBounds.T.BlockAnnihilationCriterion := fun c c₁ => by
   obtain ⟨C₀, h₀⟩ := traceProjectionBound_of_inputs c c₁
   refine ⟨C₀, fun C C' hC => ?_⟩
   obtain ⟨k, hk⟩ := h₀ C C' hC
@@ -84,7 +84,7 @@ theorem integral_entry_bound_holds [PureShimuraBounds2.T.Sc] (main_statement_of_
     obtain ⟨-, -, -, hPlaceProp, -, rc, -⟩ := τ.pl l hl
     have A1 : (1 : ℝ) ≤ l.1 ^ τ.a l := one_le_pow₀ (one_le_prime l)
     have c1 : 0 < c := Module.finrank_pos.trans_le s.mem_roots_map_of_eval_eq_zero.2.2
-    refine left_independent_input_proof _ _ s.mem_roots_map_of_eval_eq_zero.2.2 hf S hS _ (τ.v l).ν.nonneg ξ A1 (ρ := max (τ.r l) (l.1 ^ τ.a l)⁻¹) (by positivity) ?_ fun σ => ?_
+    refine prod_embeddings_le_inv _ _ s.mem_roots_map_of_eval_eq_zero.2.2 hf S hS _ (τ.v l).ν.nonneg ξ A1 (ρ := max (τ.r l) (l.1 ^ τ.a l)⁻¹) (by positivity) ?_ fun σ => ?_
     · obtain e | e := max_choice (τ.r l) (l.1 ^ τ.a l)⁻¹ <;> rw [e]
       exacts [by rwa [← one_div, le_div_iff₀ (by positivity)],
         pow_le_of_le_one (by positivity) (inv_le_one_of_one_le₀ A1) (by positivity)]
@@ -102,7 +102,7 @@ theorem integral_entry_bound_holds [PureShimuraBounds2.T.Sc] (main_statement_of_
     have hValNum := bounded_map_of_scaled_integral σ main_statement_of_inputs4 (τ.v l).toVal κ.b.rat.2.2.1 dvd_rfl q0
     have hValRat := bounded_map_of_scaled_integral σ main_statement_of_inputs4 (τ.v l).toVal κ.b.rat.2.2.2.1 dvd_rfl q0
     have hInvBound := one_sub_sum_bounded ((one_le_inv₀ u₁).2 (n1 _)) hValPr
-    have G : ∀ a a', κ.shift_invariant_of_le q₂ a → κ.shift_invariant_of_le q₂ a' → RationalPeriodMap (τ.v l).toVal (((τ.v l).ν q₂)⁻¹ * ((τ.v l).ν q₂)⁻¹) (hMem8 (a * a'⁻¹).1) :=
+    have G : ∀ a a', κ.HasLocalCellControl q₂ a → κ.HasLocalCellControl q₂ a' → RationalPeriodMap (τ.v l).toVal (((τ.v l).ν q₂)⁻¹ * ((τ.v l).ν q₂)⁻¹) (hMem8 (a * a'⁻¹).1) :=
       fun a a' p p' => by
         rw [← map_reindex_conj_eq_complexMatrix (τ.v l), map_mul, map_inv, valuation_natCast_eq_padicNorm]
         exact bounded_map_padic_embedding _ (((p.2.2 l).1 hl).1.mul ((p'.2.2 l).1 hl).2 (by positivity) (by positivity))
@@ -113,4 +113,4 @@ theorem integral_entry_bound_holds [PureShimuraBounds2.T.Sc] (main_statement_of_
     simp only [map_mul8, complexMatrix_map_ringEquiv2, map_sub4, map_one10, left_auxiliary_condition_proof, map_mul, map_pow]
     refine mul_le_one₀ ((mul_le_mul_of_nonneg_right this (by positivity)).trans_eq (by field_simp)) (by positivity)
       (pow_le_one₀ u₁.le (n1 _))
-end PureShimura2.hEAux7.Instances3
+end PureShimura2.PadicLevelBounds.Instances3

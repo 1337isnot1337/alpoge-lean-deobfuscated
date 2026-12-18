@@ -1,6 +1,8 @@
 /- Reading edition
-Identifies a Frobenius lift with a power of the zeroth Witt coefficient and uses its
-weight to establish membership of lifted relations.
+Identifies a Frobenius lift with a power of the zeroth Witt coefficient. It also
+computes the index weight of the corresponding monomial as one and uses that weight
+to prove the specialized relation space membership statement from its assumed
+inputs.
 -/
 
 module
@@ -12,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore
 
-theorem constant_coeff_map3 {p : ℕ} [Fact p.Prime] {S S' : Type} [CommRing S] [CommRing S'] (f : S →+* S')
+theorem constant_coeff_map {p : ℕ} [Fact p.Prime] {S S' : Type} [CommRing S] [CommRing S'] (f : S →+* S')
     (w : WittVector p S) : WittVector.constantCoeff (WittVector.map f w) = f (WittVector.constantCoeff w) :=
   WittVector.map_coeff f w 0
 
@@ -47,7 +49,7 @@ theorem frobenius_lift_eq_constant_coeff_pow (p : ℕ) [Fact p.Prime] (m : ℕ) 
           (fun l => wittVariables p (fun _ : ι × κ => m + 1) (PrimeCoordinates.PrimeFieldClosure p) (l, i)))) := by
     refine MvPolynomial.ringHom_ext (fun a => ?_) (fun l => ?_)
     · simp only [RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
-        rename_C, map_C, eval₂Hom_C, constant_coeff_map3, iterateFrobenius_def, wittFrobeniusSubstitution, aeval_C,
+        rename_C, map_C, eval₂Hom_C, constant_coeff_map, iterateFrobenius_def, wittFrobeniusSubstitution, aeval_C,
         MvPolynomial.algebraMap_eq, map_pow]
     · simp only [RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
         rename_X, map_X, eval₂Hom_X', iterateFrobenius_def, wittFrobeniusSubstitution, aeval_X, Nat.add_sub_cancel]
@@ -66,16 +68,16 @@ theorem lifted_relations_membership : SpecializedRelationSpaceMembership := by
     classical
     rw [X_pow_eq_monomial]
     simp [support_monomial]
-  have hVariablePow := index_weight_single_pow_eq_one2 p (wittLength N q t) (x, i)
+  have hIndexWeightEqOne := index_weight_single_pow_eq_one2 p (wittLength N q t) (x, i)
   refine Submodule.mem_map.2 ⟨X v ^ p ^ wittLength N q t, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    exact hVariablePow.ge
+    exact hIndexWeightEqOne.ge
   · refine (mem_weightAtMost_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    rw [hVariablePow]
+    rw [hIndexWeightEqOne]
     exact_mod_cast hk
   · rw [frobenius_lift_eq_constant_coeff_pow]
     simp only [AlgHom.toLinearMap_apply, map_pow, ev_X]

@@ -23,7 +23,7 @@ variable (Y P) in
 def UniformResiduesBelowDepth (e : μ → κ →₀ ℕ) (y : κ → ℂ) (l : ι) (v : ι → μ → ℂ) : Prop := (∀ w, Y w → (∃ i, ¬E e (v i) w = 0) ∧
   ∀ i (s : ℂ), s * E e (v l) w = E e (v i) w → E e (v l) w = 0 ∨ ev (w, s) (P i l) = 0) ∧ E e (v l) y = 1
 section
-variable (adjugateTracePairing : complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (d : coeffBound2 R Y) (p : ∀ i l, productCoeff R (P i l))
+variable (adjugateTracePairing : complexEquivalenceExtension) (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (d : coeffBound2 R Y) (p : ∀ i l, productCoeff R (P i l))
 include adjugateTracePairing b n d p
 theorem dist2 : coeffBound2 (A 9 R) fun a : Unit × (κ → ℂ) => Y a.2 ∧ ∀ i l, ∃ t : ℂ, ¬ev (a.2, t) (P i l) = 0 := by
   have := equivalenceExtension.hcLe3 adjugateTracePairing b
@@ -55,7 +55,7 @@ theorem eval2 {ξ y w : κ → ℂ} {χ : Finset (κ →₀ ℕ)} {e : μ → κ
     (hRangeIff2 : ∀ w, Y w ↔ (∃ c ∈ χ, ∀ i ∈ c.support, w i ≠ 0) ∧ ∀ P : MvPolynomial κ Q, aeval ξ P = 0 → aeval w P = 0)
     (a : Y y) (ay : ∀ i, y i ∈ Q) (h : ∀ i, ∃ t : ℂ, ¬ev (y, t) (P i l) = 0) (c : Y w) (i : ι) :
     {t | ∃ v, UniformResiduesBelowDepth Y P e y l v ∧ t = E e (v i) w}.Countable := by
-  obtain ⟨k, hKSpec, hKAddTwo, hLowerBound⟩ := left_independent_input_proof w
+  obtain ⟨k, hKSpec, hKAddTwo, hLowerBound⟩ := exists_intermediateField_countable_valuation_inter w
   choose P₀ hP using fun i => lift (p i l)
   choose t ht using h
   have D : ∀ x i, eval x (aeval (Sum.elim (X ·.1) fun _ => C (t i)) (map (algebraMap Q ℂ) (P₀ i))) = aeval (point2 x (t i)) (P₀ i) := fun x i =>
@@ -71,7 +71,7 @@ theorem eval2 {ξ y w : κ → ℂ} {χ : Finset (κ →₀ ℕ)} {e : μ → κ
   exact mem_of_aeval_zero_ne_zero b ((hP i _ _).symm.trans (((u x a).2 i _ (div_mul_cancel₀ _ (right_ne_zero_of_mul z))).resolve_left (right_ne_zero_of_mul z)))
     (D x i ▸ prod_ne_zero_iff.1 (left_ne_zero_of_mul z) i (mem_univ i))
 
-theorem assemble_polynomial_value_bounds (adjugateTracePairing : complexEquivalenceExtension) (hComplexFibers : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) {F : ℕ → ℕ} (g : GroundRelation F) (en : BoundedIntegralProps F) : BoundedCommonDenominator (hxPolar F) := fun T m R m0 ι _ u ξ j hJSpec n' hXiMem4 hu nz => by
+theorem assemble_polynomial_value_bounds (adjugateTracePairing : complexEquivalenceExtension) (hComplexFibers : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (en : BoundedIntegralProps F) : BoundedCommonDenominator (hxPolar F) := fun T m R m0 ι _ u ξ j hJSpec n' hXiMem4 hu nz => by
   classical
   have up : ∀ {R'}, R ≤ R' → FrobeniusNorm m R' := fun l => ⟨m0.1.trans l, m0.2.1.trans l, m0.2.2.1.trans l, m0.2.2.2.1.trans l, m0.2.2.2.2.1.trans l,
     P.predicate_bound_mono m0.2.2.2.2.2 l⟩

@@ -73,15 +73,15 @@ variable {A : ArithmeticModel} {κ : Type} [Fintype κ] [DecidableEq κ] (ℓ : 
 
 private theorem frobenius_lift_eq_inf_scalar_comap {q : ℤ} (hq : q ≠ 0) (S : A.M.Sub κ) :
     A.placeImage ℓ S = (A.pl ℓ).T.o.pow κ ⊓ (A.placeImage ℓ S).comap2 (q • (1 : Matrix κ κ ℤ)) := by
-  have h := A.frobeniusLift_comap ℓ (q • (1 : Matrix κ κ ℤ)) ⊤ S
+  have h := A.placeImage_inf_comap ℓ (q • (1 : Matrix κ κ ℤ)) ⊤ S
   rwa [cast_int_scalar_matrix, SubmoduleModel.Sub.comap_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit, SubmoduleModel.Sub.comap_one, top_inf_eq,
     AuxiliaryTheory.ArithmeticModel.lift_top2] at h
 
 private theorem local_defect_eq_rel_of_stable {t s : Matrix κ κ ℤ} {q : ℤ} (hq : q ≠ 0) (hst : s * t = q • 1) (S : A.M.Sub κ)
     (ht : S.map (intMatrixCast ℚ t) = S) (hs : S.map (intMatrixCast ℚ s) = S) :
     A.localMapDefect ℓ t S = (A.pl ℓ).T.rel (A.placeImage ℓ S) (((A.pl ℓ).T.o.pow κ).map t) := by
-  have hMapLe : (A.placeImage ℓ S).map t ≤ A.placeImage ℓ S := (A.map_frobenius_lift2 ℓ t S).trans_eq (by rw [ht])
-  have hXs : (A.placeImage ℓ S).map s ≤ A.placeImage ℓ S := (A.map_frobenius_lift2 ℓ s S).trans_eq (by rw [hs])
+  have hMapLe : (A.placeImage ℓ S).map t ≤ A.placeImage ℓ S := (A.map_placeImage_le ℓ t S).trans_eq (by rw [ht])
+  have hXs : (A.placeImage ℓ S).map s ≤ A.placeImage ℓ S := (A.map_placeImage_le ℓ s S).trans_eq (by rw [hs])
   have hLePow : A.placeImage ℓ S ≤ (A.pl ℓ).T.o.pow κ := ((A.pure2 ℓ S).1).2.1
   have hMapEq : (A.placeImage ℓ S).map t = A.placeImage ℓ S ⊓ ((A.pl ℓ).T.o.pow κ).map t := by
     refine le_antisymm (le_inf hMapLe (SubmoduleModel.Sub.map_mono2 t hLePow)) ?_
@@ -98,7 +98,7 @@ private theorem local_defect_eq_rel_of_stable {t s : Matrix κ κ ℤ} {q : ℤ}
 
 private theorem local_defect_sum_of_scalar_products {t s : Matrix κ κ ℤ} {q : ℤ} (hq : q ≠ 0) (hst : s * t = q • 1)
     (htSpec : t * s = q • 1) (S : A.M.Sub κ) (ht : S.map (intMatrixCast ℚ t) = S) :
-    A.localMapDefect ℓ s S + A.localMapDefect ℓ t S = ENNReal.ofReal (padicValInt ℓ q * FiniteRankModel.size2 S) := by
+    A.localMapDefect ℓ s S + A.localMapDefect ℓ t S = ENNReal.ofReal (padicValInt ℓ q * FiniteRankModel.relativeDimension S) := by
   have hComapBot : SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) (⊥ : A.M.Sub κ) = ⊥ := by
     refine le_antisymm ?_ bot_le
     calc SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) ⊥ ≤ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) (SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) ⊥) :=
@@ -111,12 +111,12 @@ private theorem local_defect_sum_of_scalar_products {t s : Matrix κ κ ℤ} {q 
       _ = ⊥ := by
         rw [htSpec, cast_int_scalar_matrix, SubmoduleModel.Sub.comap_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit, SubmoduleModel.Sub.comap_one]
   have h := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_mul_add_rel ℓ s t S
-  have hFix : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub t S = S := ht
+  have hFix : AuxiliaryTheory.ArithmeticModel.integerMatrixImage t S = S := ht
   have hDefectZero : A.localMapDefect ℓ (1 : Matrix κ κ ℤ) S = 0 := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ (Matrix.mul_one 1) S
-  have hOneFix : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub (1 : Matrix κ κ ℤ) S = S := by
+  have hOneFix : AuxiliaryTheory.ArithmeticModel.integerMatrixImage (1 : Matrix κ κ ℤ) S = S := by
     show S.map (intMatrixCast ℚ 1) = S
     rw [intMatrixCast, Matrix.map_one _ Int.cast_zero Int.cast_one, SubmoduleModel.Sub.map_one2]
-  have hk : AuxiliaryTheory.ArithmeticModel.nsmul_eq_zero_of_mem_kernel s S = ⊥ := by
+  have hk : AuxiliaryTheory.ArithmeticModel.kernelOnSubspace s S = ⊥ := by
     show S ⊓ _ = ⊥
     rw [hComapBot, inf_bot_eq]
   rw [hFix, hk, AuxiliaryTheory.ArithmeticModel.lift_bot, (A.pl ℓ).T.rel_eq_zero_of_le bot_le, add_zero, hst,
@@ -198,7 +198,7 @@ theorem extend_scalar_defect_by_density : ScalarDefectExtensionByDensity := by
       SubmoduleModel.Sub.map_one2]
   have hd : (Fintype.card (Fin (finrank ℚ 𝔽)) : ℝ) = finrank ℚ 𝔽 := by simp
   have hsum : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ s (E.st.e ι S) + A.localMapDefect ℓ t (E.st.e ι S) =
-      ENNReal.ofReal (padicValInt ℓ q * finrank ℚ 𝔽 * FiniteRankModel.size2 S) := by
+      ENNReal.ofReal (padicValInt ℓ q * finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S) := by
     intro S
     rw [local_defect_sum_of_scalar_products ℓ hq hst htSpec _ (hForallC a ha S), E.st.size2, hd, mul_assoc]
   have hTFinite : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ t (E.st.e ι S) ≠ ∞ := fun S h => by

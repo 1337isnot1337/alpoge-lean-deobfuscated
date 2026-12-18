@@ -1,7 +1,7 @@
 /- Reading edition
-Shows Teichmüller multiplication scales the j-th Witt coefficient by x^(p^j), builds
-filtered Laurent subrings, and proves the filtered Witt predicate is closed under sums,
-negation, products, powers and matrix actions.
+Shows Teichmüller multiplication scales a.coeff j by x^(p^j) and uses T^γ twists into
+filteredLaurent for graded closure of HasWittDegreeBound. Also proves (a + b).coeff j
+- a.coeff j - b.coeff j ∈ A for a subring A containing all lower coefficients.
 -/
 
 module
@@ -14,7 +14,7 @@ namespace WittAuxiliary
 open MvPolynomial
 open scoped Polynomial ENNReal
 
-namespace EquivariantBasisChanges
+namespace FilteredWittAux
 variable {p : ℕ} [Fact p.Prime]
 
 def teichScale {S : Type*} [CommRing S] (x : S) (a : WittVector p S) : WittVector p S :=
@@ -54,16 +54,16 @@ theorem teichmuller_mul_eq_teichScale {S : Type*} [CommRing S] (x : S) (a : Witt
     (teichmuller_mul_eq_teichScale_int (p := p) (X none : MvPolynomial (Option ℕ) ℤ) (WittVector.mk p fun i => X (some i)))
   rwa [map_mul, WittVector.map_teichmuller, map_teichScale, hx, ha] at this
 
-end EquivariantBasisChanges
+end FilteredWittAux
 
 variable {p : ℕ} [Fact p.Prime] {S : Type*} [CommRing S] {Φ : Filtration2 S} {γ δ : ℤ} {m : ℕ}
   {a b : WittVector p S}
 
 theorem teichmuller_mul_coeff2 (x : S) (a : WittVector p S) (j : ℕ) :
     (WittVector.teichmuller p x * a).coeff j = x ^ p ^ j * a.coeff j := by
-  rw [EquivariantBasisChanges.teichmuller_mul_eq_teichScale]; simp [EquivariantBasisChanges.teichScale]
+  rw [FilteredWittAux.teichmuller_mul_eq_teichScale]; simp [FilteredWittAux.teichScale]
 
-namespace EquivariantBasisChanges
+namespace FilteredWittAux
 set_option linter.unusedSectionVars false
 variable {p : ℕ} [Fact p.Prime] {S : Type*} [CommRing S]
 
@@ -106,49 +106,49 @@ theorem mem_wittSubring_iff {A : Subring S} {w : WittVector p S} : w ∈ wittSub
     refine ⟨WittVector.mk p fun j => ⟨w.coeff j, h j⟩, ?_⟩
     ext j; simp [WittVector.map_coeff]
 
-def slotDegree (γ : ℤ) (c : WittVector p S) : WittVector p (LaurentPolynomial S) :=
+def teichmullerTwist (γ : ℤ) (c : WittVector p S) : WittVector p (LaurentPolynomial S) :=
   WittVector.teichmuller p (LaurentPolynomial.T γ) * WittVector.map LaurentPolynomial.C c
 
-theorem slotDegree_mem_iff {Φ : Filtration2 S} {γ : ℤ} {c : WittVector p S} :
-    slotDegree γ c ∈ wittSubring (filteredLaurent Φ) ↔ ∀ j, c.coeff j ∈ Φ.F (γ * (p : ℤ) ^ j) := by
+theorem teichmullerTwist_mem_iff {Φ : Filtration2 S} {γ : ℤ} {c : WittVector p S} :
+    teichmullerTwist γ c ∈ wittSubring (filteredLaurent Φ) ↔ ∀ j, c.coeff j ∈ Φ.F (γ * (p : ℤ) ^ j) := by
   rw [mem_wittSubring_iff]
   refine forall_congr' fun j => ?_
-  rw [slotDegree, teichmuller_mul_coeff2, WittVector.map_coeff, LaurentPolynomial.T_pow, mul_comm,
+  rw [teichmullerTwist, teichmuller_mul_coeff2, WittVector.map_coeff, LaurentPolynomial.T_pow, mul_comm,
     ← LaurentPolynomial.single_eq_C_mul_T, single_mem_filteredLaurent_iff]
   have e : ((p ^ j : ℕ) : ℤ) * γ = γ * (p : ℤ) ^ j := by push_cast; ring
   rw [e]
 
-theorem slot_degree_add (γ : ℤ) (c d : WittVector p S) : slotDegree γ (c + d) = slotDegree γ c + slotDegree γ d := by
-  simp [slotDegree, mul_add]
+theorem teichmullerTwist_add (γ : ℤ) (c d : WittVector p S) : teichmullerTwist γ (c + d) = teichmullerTwist γ c + teichmullerTwist γ d := by
+  simp [teichmullerTwist, mul_add]
 
-theorem slot_degree_neg (γ : ℤ) (c : WittVector p S) : slotDegree γ (-c) = -slotDegree γ c := by
-  rw [slotDegree, slotDegree, map_neg, mul_neg]
+theorem teichmullerTwist_neg (γ : ℤ) (c : WittVector p S) : teichmullerTwist γ (-c) = -teichmullerTwist γ c := by
+  rw [teichmullerTwist, teichmullerTwist, map_neg, mul_neg]
 
-theorem slot_degree_mul (γ δ : ℤ) (c d : WittVector p S) : slotDegree (γ + δ) (c * d) = slotDegree γ c * slotDegree δ d := by
-  simp only [slotDegree, map_mul, LaurentPolynomial.T_add]; ring
+theorem teichmullerTwist_mul (γ δ : ℤ) (c d : WittVector p S) : teichmullerTwist (γ + δ) (c * d) = teichmullerTwist γ c * teichmullerTwist δ d := by
+  simp only [teichmullerTwist, map_mul, LaurentPolynomial.T_add]; ring
 
-def translateWitt (m : ℕ) (a : WittVector p S) : WittVector p S :=
+def truncWitt (m : ℕ) (a : WittVector p S) : WittVector p S :=
   WittVector.mk p fun j => if j ≤ m then a.coeff j else 0
 
-theorem truncWitt_coeff_of_le {m j : ℕ} (a : WittVector p S) (h : j ≤ m) : (translateWitt m a).coeff j = a.coeff j := by
-  simp [translateWitt, h]
+theorem truncWitt_coeff_of_le {m j : ℕ} (a : WittVector p S) (h : j ≤ m) : (truncWitt m a).coeff j = a.coeff j := by
+  simp [truncWitt, h]
 
-theorem slot_degree_of_mem_translate_support {Φ : Filtration2 S} {γ : ℤ} {m : ℕ} {a : WittVector p S} (h : HasWittDegreeBound Φ γ m a) :
-    slotDegree γ (translateWitt m a) ∈ wittSubring (filteredLaurent Φ) := by
-  rw [slotDegree_mem_iff]; intro j
-  simp only [translateWitt, WittVector.coeff_mk]
+theorem teichmullerTwist_truncWitt_mem {Φ : Filtration2 S} {γ : ℤ} {m : ℕ} {a : WittVector p S} (h : HasWittDegreeBound Φ γ m a) :
+    teichmullerTwist γ (truncWitt m a) ∈ wittSubring (filteredLaurent Φ) := by
+  rw [teichmullerTwist_mem_iff]; intro j
+  simp only [truncWitt, WittVector.coeff_mk]
   split_ifs with hj
   · exact h j hj
   · exact zero_mem _
 
-theorem witt_filtered_of_slot_mem {Φ : Filtration2 S} {γ : ℤ} {m : ℕ} {c a : WittVector p S} (h :
-    slotDegree γ c ∈ wittSubring (filteredLaurent Φ))
+theorem witt_filtered_of_twist_mem {Φ : Filtration2 S} {γ : ℤ} {m : ℕ} {c a : WittVector p S} (h :
+    teichmullerTwist γ c ∈ wittSubring (filteredLaurent Φ))
     (e : ∀ j ≤ m, a.coeff j = c.coeff j) : HasWittDegreeBound Φ γ m a := fun j hj => by
-  rw [e j hj]; exact slotDegree_mem_iff.1 h j
+  rw [e j hj]; exact teichmullerTwist_mem_iff.1 h j
 
-end EquivariantBasisChanges
+end FilteredWittAux
 
-open EquivariantBasisChanges
+open FilteredWittAux
 
 variable {p : ℕ} [Fact p.Prime] {S : Type*} [CommRing S] {Φ : Filtration2 S} {γ δ : ℤ} {m : ℕ}
   {a b : WittVector p S}
@@ -164,16 +164,16 @@ theorem truncate_eq_iff_coeff : WittVector.truncate (m + 1) a = WittVector.trunc
       rw [WittVector.coeff_truncate, WittVector.coeff_truncate]
       exact h i (by omega)
 
-namespace EquivariantBasisChanges
+namespace FilteredWittAux
 theorem truncate_eq_of_coeff_eq {m : ℕ} {a b : WittVector p S} (h : ∀ j ≤ m, a.coeff j = b.coeff j) :
     WittVector.truncate (m + 1) a = WittVector.truncate (m + 1) b := truncate_eq_iff_coeff.2 h
 theorem truncate_truncWitt (m : ℕ) (a : WittVector p S) :
-    WittVector.truncate (m + 1) (translateWitt m a) = WittVector.truncate (m + 1) a :=
+    WittVector.truncate (m + 1) (truncWitt m a) = WittVector.truncate (m + 1) a :=
   truncate_eq_of_coeff_eq fun j hj => truncWitt_coeff_of_le a hj
-end EquivariantBasisChanges
+end FilteredWittAux
 
 set_option linter.unusedSectionVars false
-theorem HasWittDegreeBound.topPath : HasWittDegreeBound Φ γ m (0 : WittVector p S) := fun j _ => by
+theorem HasWittDegreeBound.zero_wittVector : HasWittDegreeBound Φ γ m (0 : WittVector p S) := fun j _ => by
   rw [WittVector.zero_coeff]; exact zero_mem _
 
 theorem HasWittDegreeBound.one2 : HasWittDegreeBound Φ 0 m (1 : WittVector p S) := fun j _ => by
@@ -185,21 +185,21 @@ theorem HasWittDegreeBound.of_eq2 (ha : HasWittDegreeBound Φ γ m a) (e : γ = 
 
 theorem HasWittDegreeBound.add (ha : HasWittDegreeBound Φ γ m a) (hb : HasWittDegreeBound Φ γ m b) :
     HasWittDegreeBound Φ γ m (a + b) := by
-  refine witt_filtered_of_slot_mem (c := translateWitt m a + translateWitt m b) ?_ ?_
-  · rw [slot_degree_add]; exact add_mem (slot_degree_of_mem_translate_support ha) (slot_degree_of_mem_translate_support hb)
+  refine witt_filtered_of_twist_mem (c := truncWitt m a + truncWitt m b) ?_ ?_
+  · rw [teichmullerTwist_add]; exact add_mem (teichmullerTwist_truncWitt_mem ha) (teichmullerTwist_truncWitt_mem hb)
   · refine truncate_eq_iff_coeff.1 ?_
     rw [map_add, map_add, truncate_truncWitt, truncate_truncWitt]
 
 theorem HasWittDegreeBound.neg2 (ha : HasWittDegreeBound Φ γ m a) : HasWittDegreeBound Φ γ m (-a) := by
-  refine witt_filtered_of_slot_mem (c := -translateWitt m a) ?_ ?_
-  · rw [slot_degree_neg]; exact neg_mem (slot_degree_of_mem_translate_support ha)
+  refine witt_filtered_of_twist_mem (c := -truncWitt m a) ?_ ?_
+  · rw [teichmullerTwist_neg]; exact neg_mem (teichmullerTwist_truncWitt_mem ha)
   · refine truncate_eq_iff_coeff.1 ?_
     rw [map_neg, map_neg, truncate_truncWitt]
 
 theorem HasWittDegreeBound.mul (ha : HasWittDegreeBound Φ γ m a) (hb : HasWittDegreeBound Φ δ m b) :
     HasWittDegreeBound Φ (γ + δ) m (a * b) := by
-  refine witt_filtered_of_slot_mem (c := translateWitt m a * translateWitt m b) ?_ ?_
-  · rw [slot_degree_mul]; exact mul_mem (slot_degree_of_mem_translate_support ha) (slot_degree_of_mem_translate_support hb)
+  refine witt_filtered_of_twist_mem (c := truncWitt m a * truncWitt m b) ?_ ?_
+  · rw [teichmullerTwist_mul]; exact mul_mem (teichmullerTwist_truncWitt_mem ha) (teichmullerTwist_truncWitt_mem hb)
   · refine truncate_eq_iff_coeff.1 ?_
     rw [map_mul, map_mul, truncate_truncWitt, truncate_truncWitt]
 
@@ -212,7 +212,7 @@ theorem HasWittDegreeBound.sum2 {ι : Type*} {t : Finset ι} {c : ι → WittVec
     HasWittDegreeBound Φ γ m (∑ i ∈ t, c i) := by
   classical
   induction t using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; exact HasWittDegreeBound.topPath
+  | empty => rw [Finset.sum_empty]; exact HasWittDegreeBound.zero_wittVector
   | insert i t hi ih =>
     rw [Finset.sum_insert hi]
     exact (h i (Finset.mem_insert_self _ _)).add (ih fun l hl => h l (Finset.mem_insert_of_mem hl))
@@ -236,7 +236,7 @@ theorem HasWittDegreeBound.act2 {n : ℕ} {k : Type*} [CommRing k] [Algebra k S]
   simp only [WittAuxiliary.act2, Matrix.mulVec, dotProduct, Matrix.map_apply]
   exact HasWittDegreeBound.sum2 fun l _ => ((HasWittDegreeBound.constantLift hk (B i l)).mul (hz l)).of_eq2 (zero_add γ)
 
-namespace EquivariantBasisChanges
+namespace FilteredWittAux
 theorem add_coeff_of_low_zero {x y : WittVector p S} {j : ℕ} (hx : ∀ l < j, x.coeff l = 0)
     (hy : ∀ l < j, y.coeff l = 0) :
     (∀ l < j, (x + y).coeff l = 0) ∧ (x + y).coeff j = x.coeff j + y.coeff j := by
@@ -249,7 +249,7 @@ theorem add_coeff_of_low_zero {x y : WittVector p S} {j : ℕ} (hx : ∀ l < j, 
   have h3 := WittVector.iterate_verschiebung_coeff v j 0
   simp only [zero_add] at h1 h2 h3
   rw [h1, h2, h3, WittVector.add_coeff_zero]
-end EquivariantBasisChanges
+end FilteredWittAux
 
 theorem add_coeff_sub_mem_of_low_mem (A : Subring S) (j : ℕ) (ha : ∀ l < j, a.coeff l ∈ A) (hb : ∀ l < j, b.coeff l ∈ A) :
     (a + b).coeff j - a.coeff j - b.coeff j ∈ A := by
@@ -276,8 +276,8 @@ theorem add_coeff_sub_mem_of_low_mem (A : Subring S) (j : ℕ) (ha : ∀ l < j, 
     have hbSplit : WittVector.select P b + bRest = b := WittVector.select_add_select_not P b
     rw [← add_assoc, WittVector.select_add_select_not, hc]
     linear_combination -haSplit - hbSplit
-  have hab := EquivariantBasisChanges.add_coeff_of_low_zero (hi a) (hi b)
-  have hcab := EquivariantBasisChanges.add_coeff_of_low_zero (x := c2) (hi c) hab.1
+  have hab := FilteredWittAux.add_coeff_of_low_zero (hi a) (hi b)
+  have hcab := FilteredWittAux.add_coeff_of_low_zero (x := c2) (hi c) hab.1
   rw [e, WittVector.coeff_add_of_disjoint j, hcab.2, hab.2]
   · rw [hWittCoeffAux, if_neg (lt_irrefl j)]
     have h1 : c2.coeff j = c.coeff j := by rw [hWittCoeffAux]; simp [P]

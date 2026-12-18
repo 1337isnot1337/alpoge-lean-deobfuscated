@@ -32,9 +32,9 @@ def matrixCentralizer (S : Set 𝔤) : LieSubalgebra ℂ 𝔤 where
   zero_mem' s _ := lie_zero s
   smul_mem' c _ u s a := by rw [lie_smul, u s a, smul_zero]
   lie_mem' u v s a := by rw [leibniz_lie, u s a, v s a, zero_lie, lie_zero, add_zero]
-def smul_up_eq_self (x : 𝔤) : Submodule ℂ 𝔤 := ⨆ k : ℤ, End.eigenspace (ad ℂ 𝔤 x) k
+def integerAdjointEigenspaceSum (x : 𝔤) : Submodule ℂ 𝔤 := ⨆ k : ℤ, End.eigenspace (ad ℂ 𝔤 x) k
 def HasSemisimpleEigenWitness (H 𝔥 : LieSubalgebra ℂ 𝔤) : Prop :=
-  ∃ x ∈ 𝔥 ⊓ H, smul_up_eq_self x ≠ ⊤ ∧ ∃ 𝔰 : LieSubalgebra ℂ 𝔤, 𝔰 ≠ ⊥ ∧ IsKilling ℂ 𝔰 ∧ 𝔥 ≤ 𝔰.normalizer ∧ 𝔰.toSubmodule ≤ smul_up_eq_self x
+  ∃ x ∈ 𝔥 ⊓ H, integerAdjointEigenspaceSum x ≠ ⊤ ∧ ∃ 𝔰 : LieSubalgebra ℂ 𝔤, 𝔰 ≠ ⊥ ∧ IsKilling ℂ 𝔰 ∧ 𝔥 ≤ 𝔰.normalizer ∧ 𝔰.toSubmodule ≤ integerAdjointEigenspaceSum x
 def IsInvariantUnder (𝔥 : LieSubalgebra ℂ 𝔤) (N : Submodule ℂ 𝔤) : Prop := ∀ x ∈ 𝔥, ∀ z ∈ N, ⁅x, z⁆ ∈ N
 def IsAdIrreducible (𝔥 : LieSubalgebra ℂ 𝔤) : Prop := ∀ I ≤ 𝔥.toSubmodule, IsInvariantUnder 𝔥 I → I = ⊥ ∨ 𝔥.toSubmodule ≤ I
 theorem degree_closure_realization : IsInvariantUnder 𝔥 𝔥.toSubmodule := fun _ a _ b => 𝔥.lie_mem a b
@@ -150,10 +150,10 @@ theorem IsRootSl2Triple.reflection2 (t : R.IsRootSl2Triple 𝔥 v y e f) {N : Su
   obtain rfl : u ⬝ᵥ y = n := by rw [weight_intEmbed_eq_dot] at p; exact_mod_cast p
   exact ⟨z', q.1, r, by convert q.2 using 1; module⟩
 theorem use (m : x ∈ 𝔥 ⊓ H) (n : ∀ j : ℤ, R.w (R.ω k) x ≠ j) {𝔯 : LieSubalgebra ℂ 𝔤} (d : KillingNondegenerateOn 𝔯) (a : e ∈ 𝔯) (b : f ∈ 𝔯)
-    (c : ⁅e, f⁆ ≠ 0) (l : IsInvariantUnder 𝔥 𝔯.toSubmodule) (q : 𝔯.toSubmodule ≤ smul_up_eq_self x) : HasSemisimpleEigenWitness H 𝔥 := by
+    (c : ⁅e, f⁆ ≠ 0) (l : IsInvariantUnder 𝔥 𝔯.toSubmodule) (q : 𝔯.toSubmodule ≤ integerAdjointEigenspaceSum x) : HasSemisimpleEigenWitness H 𝔥 := by
   obtain ⟨𝔰, s1, s2, hSubalgebraCondition, hFrame⟩ := killingMatrix2 d a b c
   refine ⟨x, m, fun z => ?_, 𝔰, s1, s2, fun y a => hSubalgebraCondition ((𝔯.mem_normalizer_iff y).2 (l y a)), fun _ a => q (hFrame a)⟩
-  refine absurd ((iSup_le fun j y a => ?_ : smul_up_eq_self x ≤ LinearMap.ker (R.B.coord k)) (z.ge (Submodule.mem_top (x := R.B k)))) (by simp)
+  refine absurd ((iSup_le fun j y a => ?_ : integerAdjointEigenspaceSum x ≤ LinearMap.ker (R.B.coord k)) (z.ge (Submodule.mem_top (x := R.B k)))) (by simp)
   have := R.co m.2 y k
   rw [show ⁅x, y⁆ = _ from End.mem_eigenspace_iff.1 a] at this
   simpa [(n j).symm] using this
@@ -223,7 +223,7 @@ theorem IsRootSl2Triple.joinedRays (t : R.IsRootSl2Triple 𝔥 v y e f) (a : e' 
     sc _ (𝔥.lie_mem t.hfMem10 m) fun y k => by simpa using w.lie_add2 t.wf y k⟩ fun x k => ?_) two_pos)⟩
   rw [killing_assoc, ← lie_skew, w x k]
   simp [killing_comm f, t.hK6]
-theorem exists_torsion_mul_eval_ne_zero (s : IsAdIrreducible 𝔥) (c : ∀ x ∈ 𝔥 ⊓ H, (∀ z ∈ 𝔥, ⁅x, z⁆ = 0) → x = 0) {U : Submodule ℂ 𝔤} (l : U ≤ (𝔥 ⊓ H).toSubmodule)
+theorem inf_toSubmodule_le_of_cartanEmbedding_mem (s : IsAdIrreducible 𝔥) (c : ∀ x ∈ 𝔥 ⊓ H, (∀ z ∈ 𝔥, ⁅x, z⁆ = 0) → x = 0) {U : Submodule ℂ 𝔤} (l : U ≤ (𝔥 ⊓ H).toSubmodule)
     (m : x ∈ U) (d : x ≠ 0) (h : ∀ v y, R.HasSl2Triple 𝔥 v y → R.w v x ≠ 0 → R.cartanEmbedding y ∈ U) : (𝔥 ⊓ H).toSubmodule ≤ U := by
   refine le_of_killing_nondegenerate l fun t a b => c t a fun z q => gen (R := R) (K := matrixCentralizer {t}) s c (l m) d (fun k z hGeneratorCondition hGeneratorAux hGeneratorBound hGeneratorSpec => ?_) q t rfl
   rintro _ rfl
@@ -232,7 +232,7 @@ theorem exists_torsion_mul_eval_ne_zero (s : IsAdIrreducible 𝔥) (c : ∀ x �
 theorem hbStep (s : IsAdIrreducible 𝔥) (c : ∀ x ∈ 𝔥 ⊓ H, (∀ z ∈ 𝔥, ⁅x, z⁆ = 0) → x = 0) {Y : Set (ι → ℤ)} (l : Y ⊆ R.T 𝔥) (m : y ∈ Y) (d : y ≠ 0)
     (h : ∀ v y, R.HasSl2Triple 𝔥 v y → ∀ x ∈ Y, x - (v ⬝ᵥ x) • y ∈ Y) : (𝔥 ⊓ H).toSubmodule ≤ Submodule.span ℂ (R.cartanEmbedding '' Y) := by
   have p := Submodule.subset_span (R := ℂ) (Set.mem_image_of_mem R.cartanEmbedding m)
-  refine exists_torsion_mul_eval_ne_zero (R := R) nd sc s c (Submodule.span_le.2 (by rintro _ ⟨x, a, rfl⟩; exact ⟨l a, R.intEmbed_mem_cartan x⟩)) p
+  refine inf_toSubmodule_le_of_cartanEmbedding_mem (R := R) nd sc s c (Submodule.span_le.2 (by rintro _ ⟨x, a, rfl⟩; exact ⟨l a, R.intEmbed_mem_cartan x⟩)) p
     (fun z => d (posDef2 R.trace_bound_theorem (by simpa [z] using (R.killingForm_cartanEmbedding y y).symm : _ = _).le)) fun v y' a n => (Submodule.smul_mem_iff _ n).1 ?_
   convert sub_mem p (Submodule.subset_span (Set.mem_image_of_mem R.cartanEmbedding (h v y' a y m))) using 1
   rw [map_sub, map_zsmul, weight_intEmbed_eq_dot, sub_sub_cancel, Int.cast_smul_eq_zsmul]

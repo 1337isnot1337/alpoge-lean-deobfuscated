@@ -9,7 +9,7 @@ import P.PureShimura.G.GaloisTwistedSplitGadgets
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2 AdmissibleRing)
@@ -391,4 +391,4 @@ theorem liftArgumentPerm {A : Subring ℂ} {Ψ} (x y z : Fin N → ℂ) (p : ∀
     linear_combination (norm := module) f1
 end CommutingSl2Family
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

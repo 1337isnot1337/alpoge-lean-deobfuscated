@@ -1,21 +1,21 @@
 /- Reading edition
-Combines growth and spacing assumptions with elementary power and exponential estimates to
-verify the numerical bounds for the canonical scale parameters.
+From CanonicalScaleConditions, derives bounds on t, S.lam, J^(1/10) and exp(-t),
+then sets w = J^(1/20) to prove (canonicalParameters S b J t Q).ScaleInequalities.
 -/
 
 import P.ExplicitBounds.S.ScaleParameterInequalities
 
 open scoped NNReal
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace CanonicalScaleConditions
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {S : PrimeFrameData d n} {b C : ℕ} {J t : ℝ} {Q : ℕ}
 
-private theorem twentieth_root_pow {J : ℝ} (hIndexJ : 0 ≤ J) (k : ℕ) :
+private theorem twentieth_root_pow {J : ℝ} (hJGeZero : 0 ≤ J) (k : ℕ) :
     (J ^ (1 / 20 : ℝ)) ^ k = J ^ ((k : ℝ) / 20) := by
-  rw [← Real.rpow_mul_natCast hIndexJ]
+  rw [← Real.rpow_mul_natCast hJGeZero]
   ring_nf
 
 private theorem pow_le_of_pow_two_hundred_le {q t : ℝ} {a : ℕ} (hq : 1 ≤ q) (ha : a ≤ 200)
@@ -42,7 +42,7 @@ private theorem sq_add_eleven_mul_le_cube {t : ℝ} (ht : 4000 ≤ t) : t ^ 2 + 
 
 private theorem two_lt_sq_of_twenty_le {J : ℝ} (h : 20 ≤ J) : 2 < J ^ 2 := by nlinarith
 
-theorem bounds2 (h : CanonicalScaleConditions S b C J t Q) :
+theorem base_scale_and_exp_bounds (h : CanonicalScaleConditions S b C J t Q) :
     4000 ≤ t ∧ t ^ 20 ≤ (S.lam : ℝ) ∧ (S.lam : ℝ) * t ^ 29 ≤ J ^ (1 / 10 : ℝ) ∧
       t ^ (b + 30) ≤ J ^ (1 / 10 : ℝ) ∧ Real.exp (-t) ≤ J⁻¹ := by
   have hQ : (100 : ℝ) ≤ Q := by exact_mod_cast h.Q_lower_bound
@@ -52,7 +52,7 @@ theorem bounds2 (h : CanonicalScaleConditions S b C J t Q) :
       _ ≤ (Q : ℝ) ^ 200 := pow_le_pow_right₀ (by linarith) (by norm_num)
       _ ≤ t := h.t_lower_bound
   have hOneLeT4 : (1 : ℝ) ≤ t := by linarith
-  have hb : 20 ≤ b := h.hundred_le_lam.hbLarge
+  have hb : 20 ≤ b := h.largeScaleConditions.hbLarge
   have hLamLowerBound : t ^ b ≤ (S.lam : ℝ) := by rw [h.num.lam]; exact Nat.le_ceil _
   have hLamLeTPowSucc : (S.lam : ℝ) ≤ t ^ (b + 1) := by
     have hc : (S.lam : ℝ) < t ^ b + 1 := by
@@ -61,22 +61,22 @@ theorem bounds2 (h : CanonicalScaleConditions S b C J t Q) :
     rw [pow_succ]
     linarith [one_le_pow₀ (n := b) hOneLeT4]
   have hTPowLeJTenth : t ^ (b + 30) ≤ J ^ (1 / 10 : ℝ) := by
-    have hp : (t ^ (b + 30)) ^ 10 ≤ J := by rw [← pow_mul, Nat.mul_comm]; exact h.hundred_le_lam.hPowB
+    have hp : (t ^ (b + 30)) ^ 10 ≤ J := by rw [← pow_mul, Nat.mul_comm]; exact h.largeScaleConditions.hPowB
     calc t ^ (b + 30) = ((t ^ (b + 30)) ^ 10) ^ ((10 : ℕ) : ℝ)⁻¹ :=
           (Real.pow_rpow_inv_natCast (by positivity) (by norm_num)).symm
       _ ≤ J ^ ((10 : ℕ) : ℝ)⁻¹ := by gcongr
       _ = J ^ (1 / 10 : ℝ) := by norm_num
-  have hIndexJ : 0 < J := by linarith [h.hundred_le_lam.hJLarge]
+  have hJPos : 0 < J := by linarith [h.largeScaleConditions.hJLarge]
   refine ⟨hLarge3, (pow_le_pow_right₀ hOneLeT4 hb).trans hLamLowerBound, ?_, hTPowLeJTenth, ?_⟩
   · calc (S.lam : ℝ) * t ^ 29 ≤ t ^ (b + 1) * t ^ 29 := by gcongr
       _ = t ^ (b + 30) := by ring
       _ ≤ J ^ (1 / 10 : ℝ) := hTPowLeJTenth
   · rw [Real.exp_neg]
-    exact inv_anti₀ hIndexJ ((Real.exp_log hIndexJ).symm.le.trans (Real.exp_le_exp.2 h.hundred_le_lam.hLogJLe2))
+    exact inv_anti₀ hJPos ((Real.exp_log hJPos).symm.le.trans (Real.exp_le_exp.2 h.largeScaleConditions.hLogJLeT))
 
-theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonicalParameters S b J t Q).NumericalBounds3 := by
-  obtain ⟨hLarge3, hLamLowerBound, hLamProductLeWSq, hTPowLeWSq, hRemainingBound⟩ := h.bounds2
-  have hTwentyLeJ : (20 : ℝ) ≤ J := h.hundred_le_lam.hJLarge
+theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonicalParameters S b J t Q).ScaleInequalities := by
+  obtain ⟨hLarge3, hLamLowerBound, hLamProductLeWSq, hTPowLeWSq, hExpNegTLeInvJ⟩ := h.base_scale_and_exp_bounds
+  have hTwentyLeJ : (20 : ℝ) ≤ J := h.largeScaleConditions.hJLarge
   have hJNonneg : 0 ≤ J := by linarith
   have hJ1 : 1 ≤ J := by linarith
   have hu : J ^ (1 / 10 : ℝ) = (J ^ (1 / 20 : ℝ)) ^ 2 := by
@@ -89,17 +89,17 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
     rw [twentieth_root_pow hJNonneg, ← Real.rpow_neg hJNonneg]; norm_num
   have hJTwentiethPowEq : J = (J ^ (1 / 20 : ℝ)) ^ 20 := by rw [twentieth_root_pow hJNonneg]; norm_num
   have hw0 : 0 ≤ J ^ (1 / 20 : ℝ) := Real.rpow_nonneg hJNonneg _
-  have hAbsSumLeJQuarter : (S.quarterRootScale : ℝ) ≤ J ^ (1 / 4 : ℝ) := by
+  have hQuarterRootScaleLe : (S.quarterRootScale : ℝ) ≤ J ^ (1 / 4 : ℝ) := by
     rw [h.num.quarterRootScale]; exact Nat.floor_le (Real.rpow_nonneg hJNonneg _)
   rw [hu] at hTPowLeWSq hLamProductLeWSq
-  rw [hQuarterPowEq] at hAbsSumLeJQuarter
-  generalize J ^ (1 / 20 : ℝ) = w at hu hQuarterPowEq hD hpi hJTwentiethPowEq hw0 hAbsSumLeJQuarter hTPowLeWSq hLamProductLeWSq
+  rw [hQuarterPowEq] at hQuarterRootScaleLe
+  generalize J ^ (1 / 20 : ℝ) = w at hu hQuarterPowEq hD hpi hJTwentiethPowEq hw0 hQuarterRootScaleLe hTPowLeWSq hLamProductLeWSq
   have hq : (100 : ℝ) ≤ Q := by exact_mod_cast h.Q_lower_bound
   have hOneLeQ : (1 : ℝ) ≤ Q := by linarith
   have ht : (Q : ℝ) ^ 200 ≤ t := h.t_lower_bound
   have hOneLeT4 : 1 ≤ t := by linarith
   have hTNonneg : 0 ≤ t := by linarith
-  have hb : 20 ≤ b := h.hundred_le_lam.hbLarge
+  have hb : 20 ≤ b := h.largeScaleConditions.hbLarge
   have hTFiftyLeWSq : t ^ 50 ≤ w ^ 2 := (pow_le_pow_right₀ hOneLeT4 (by omega)).trans hTPowLeWSq
   have hTLeW : t ≤ w := by
     have h2 : t ^ 2 ≤ w ^ 2 := (pow_le_pow_right₀ hOneLeT4 (by norm_num)).trans hTFiftyLeWSq
@@ -118,15 +118,15 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
     exact (pow_le_pow_left₀ hTNonneg hTLeW 4).trans (pow_le_pow_right₀ hw1 (by norm_num))
   refine
     { Q_lower_bound := h.Q_lower_bound
-      n_pos2 := h.n_pos2
-      scaled_linear_term_le_fourth_pow := h.scaled_linear_term_le_fourth_pow
-      powerBound3 := hQSixtyLeJ
-      hQPowLower := ((pow_le_of_pow_two_hundred_le hOneLeQ (by norm_num) ht).trans
+      n_pos := h.n_pos
+      n_le_Q := h.n_le_Q
+      Q_pow_sixty_le_J := hQSixtyLeJ
+      Q_pow_sixty_le_lambdaScale := ((pow_le_of_pow_two_hundred_le hOneLeQ (by norm_num) ht).trans
         (le_self_pow₀ hOneLeT4 (by norm_num))).trans hLamLowerBound
-      hKBound6 := ?_
-      levelBounds2 := ?_
+      kappaBounds := ?_
+      frameApproximationBounds := ?_
       trace := ?_
-      exponent_le_vanishing_bound := ?_
+      degreeEstimate_bound := ?_
       low := ?_
       budgetBounds := ?_
       cardLarge := ?_
@@ -135,13 +135,13 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
       sizesMem := ?_
       parameter_bounds := ?_
       nodes := ?_ }
-  · obtain ⟨boundExponent, hKAddTwo, -, hExponentBound⟩ := h.num.hKBound6
+  · obtain ⟨boundExponent, hKAddTwo, -, hExponentBound⟩ := h.num.kappaBounds
     exact ⟨boundExponent, hKAddTwo, hExponentBound⟩
   ·
     change 0 ≤ S.frameApproximationError ∧ S.frameApproximationError * (Q : ℝ) ^ 2 ≤ (S.lam : ℝ) / (Q : ℝ) ^ 60
     obtain ⟨e0, e1⟩ := h.num.frameApproximationError
     refine ⟨e0, ?_⟩
-    have hn : (n : ℝ) ≤ Q := by exact_mod_cast h.scaled_linear_term_le_fourth_pow
+    have hn : (n : ℝ) ≤ Q := by exact_mod_cast h.n_le_Q
     have hs : √(2 * (n : ℝ)) ≤ 2 * Q :=
       Real.sqrt_le_iff.2 ⟨by positivity, two_mul_le_two_mul_sq hn hOneLeQ⟩
     have hTwiceQPowLeTSq : 2 * (Q : ℝ) ^ 63 ≤ t ^ 2 :=
@@ -214,11 +214,11 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
           exact (pow_le_pow_left₀ hTNonneg hTLeW 2).trans (pow_le_pow_right₀ hw1 (by norm_num))
         _ = J := by rw [hJTwentiethPowEq]; ring
         _ ≤ J ^ 3 := le_self_pow₀ hJ1 (by norm_num)
-    have hPointsFormula : S.degreeErrorBudget = 4 * (J ^ 3 + S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2) / (J ^
+    have hDegreeErrorBudgetEq : S.degreeErrorBudget = 4 * (J ^ 3 + S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2) / (J ^
         2)⁻¹ := by
       unfold PrimeFrameData.degreeErrorBudget; rw [h.num.cutoffAt, hη]
-    rw [hPointsFormula, hη, hInvJSqMulPow]
-    have hPointsNonneg : 0 ≤ S.degreeEstimateConstant := S.hScaleBound29.nonneg
+    rw [hDegreeErrorBudgetEq, hη, hInvJSqMulPow]
+    have hDegreeConstNonneg : 0 ≤ S.degreeEstimateConstant := S.degreeEstimates.nonneg
     refine ⟨div_nonneg (by positivity) (by positivity), ?_, ?_⟩
     · rw [div_le_iff₀ (by positivity), mul_comm (J ^ 6), hInvJSqMulPow]
       calc 4 * (J ^ 3 + S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2) ≤ 8 * J ^ 3 := by linarith
@@ -230,17 +230,17 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
               (le_self_pow₀ hJ1 two_ne_zero)
         _ = J ^ 4 := by ring
   ·
-    change (Q : ℝ) ^ 60 * J ^ 6 < S.primeDivisors.card
-    have hcard : J ^ 9 / 2 ≤ S.primeDivisors.card := h.num.cardLower
+    change (Q : ℝ) ^ 60 * J ^ 6 < S.candidatePrimes.card
+    have hcard : J ^ 9 / 2 ≤ S.candidatePrimes.card := h.num.cardLower
     calc (Q : ℝ) ^ 60 * J ^ 6 ≤ J * J ^ 6 := by gcongr
       _ = J ^ 7 := by ring
       _ < J ^ 9 / 2 := by
         have : 2 * J ^ 7 < J ^ 2 * J ^ 7 := by gcongr; exact two_lt_sq_of_twenty_le hTwentyLeJ
         linarith [show J ^ 2 * J ^ 7 = J ^ 9 by ring]
-      _ ≤ S.primeDivisors.card := hcard
+      _ ≤ S.candidatePrimes.card := hcard
   ·
     change 0 < J ^ (-1 / 2 : ℝ) ∧ (Q : ℝ) ^ 60 * Real.exp (-t ^ 2) ≤ J ^ (-1 / 2 : ℝ) ∧
-      (Q : ℝ) ^ 60 * Real.exp (n * S.width2 - t ^ 2) ≤ J ^ (-1 / 2 : ℝ)
+      (Q : ℝ) ^ 60 * Real.exp (n * S.logPrimeUpperBound - t ^ 2) ≤ J ^ (-1 / 2 : ℝ)
     have hExpLeInvPow : Real.exp (20 * -t) ≤ (w ^ 20)⁻¹ ^ 20 := by
       rw [← hJTwentiethPowEq, show (20 : ℝ) = ((20 : ℕ) : ℝ) by norm_num, Real.exp_nat_mul]
       gcongr
@@ -253,15 +253,15 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
     · refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)) hfin
       exact neg_sq_le_twenty_mul_neg (by linarith)
     · refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)) hfin
-      rw [h.num.width2]
-      exact linear_sub_sq_le_twenty_mul_neg h.hundred_le_lam.htLarge.2.1 hTNonneg
+      rw [h.num.logPrimeUpperBound]
+      exact linear_sub_sq_le_twenty_mul_neg h.largeScaleConditions.htLarge.2.1 hTNonneg
   ·
-    change 0 ≤ t ^ 2 ∧ 0 ≤ S.width2 ∧ t ^ 2 + S.width2 ≤ J / (Q : ℝ) ^ 60 ∧
+    change 0 ≤ t ^ 2 ∧ 0 ≤ S.logPrimeUpperBound ∧ t ^ 2 + S.logPrimeUpperBound ≤ J / (Q : ℝ) ^ 60 ∧
       J / (Q : ℝ) ^ 12 + 2 * t ^ 2 ≤ initialChainSize J t Q ∧
         initialChainSize J t Q ≤ 2 * (J / (Q : ℝ) ^ 12)
     have hTSqAddLeCube : t ^ 2 + 11 * t ≤ t ^ 3 := sq_add_eleven_mul_le_cube hLarge3
-    refine ⟨sq_nonneg t, by rw [h.num.width2]; linarith, ?_, le_rfl, ?_⟩
-    · rw [h.num.width2, le_div_iff₀ (by positivity)]
+    refine ⟨sq_nonneg t, by rw [h.num.logPrimeUpperBound]; linarith, ?_, le_rfl, ?_⟩
+    · rw [h.num.logPrimeUpperBound, le_div_iff₀ (by positivity)]
       calc (t ^ 2 + 11 * t) * (Q : ℝ) ^ 60 ≤ t ^ 3 * t := by
             gcongr; exact pow_le_of_pow_two_hundred_le hOneLeQ (by norm_num) ht
         _ = t ^ 4 := by ring
@@ -283,7 +283,7 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
     exact Finset.mem_image.2 ⟨i, Finset.mem_range.2 (by omega), rfl⟩
   ·
     intro P hP
-    obtain ⟨p1, p2⟩ := h.num.hFirst6 P hP
+    obtain ⟨p1, p2⟩ := h.num.primesInWindow P hP
     refine ⟨?_, p2⟩
     change (S.lam : ℝ) ^ 3 ≤ ((P : ℕ) : ℝ)
     have hLamLeJ : (S.lam : ℝ) ≤ J := by
@@ -313,4 +313,4 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
 
 end CanonicalScaleConditions
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

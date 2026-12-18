@@ -32,7 +32,7 @@ private theorem val_ne_zero_of_unit {F : Type} [Field F] (z : RationalPoint2 P.K
   have h1 : z.val (1 : P.K) = 1 := by
     rw [LiftedPairHeightBounds.val_eq_phi_of_mem23 z z.A.one_mem]
     exact map_one z.φ
-  have hm := LiftedPairHeightBounds.mem_and_val_mul z ha hai
+  have hm := LiftedPairHeightBounds.val_mul_of_mem z ha hai
   rw [mul_inv_cancel₀ h, h1, h0, zero_mul] at hm
   exact one_ne_zero hm
 
@@ -70,7 +70,7 @@ theorem quot_of_size_of_alg (hS : Size2.BoxEstimates G) (hP : PairBounded2 g P T
   · rw [Fintype.card_fin]
     omega
   · change f ∈ IntermediateField.adjoin ℚ (Set.range P.x)
-    rw [P.auxProof]
+    rw [P.coordinatesGenerateField]
     exact IntermediateField.mem_top
 
 theorem frame_values_ne_zero (hG : Good G) (hS : Size2.BoxEstimates G) (hP : PairBounded2 g P T) (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T)

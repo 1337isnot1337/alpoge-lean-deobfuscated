@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that field embeddings preserve projective vanishing orders and jet constraints, then
-transports maximizing polynomial pairs through base change and projective coordinate
-transformations.
+Shows field embeddings preserve vanishing orders and jet constraints, and builds
+an affine chart for finite k in infinite k'. Uses pairScore_dichotomy to transport
+even-weight 2 * n maximizing pairs across base change and GL (Fin 2) k' charts.
 -/
 
 module
@@ -43,19 +43,19 @@ theorem pairScore_le_max_after_baseChange {n : OnePoint k → ℕ} {N : Finset (
     pairScore (fun v => 2 * n v) N (fun v => v.map φ) (fun v => v.map φ) f' g' ≤ diagonalPairScore (fun v => 2 * n v) N f g := by
   obtain ⟨G, x, y, x', y', hG, s, s', hd⟩ := exists_jet_pair_det n N id id (Set.injOn_id _)
   have up : pairScore (fun v => 2 * n v) N (fun v => v.map φ) (fun v => v.map φ) f' g' ≤ 2 * G := by
-    have importedHeightGapProof := pairScore_dichotomy (Option.map_injective φ.injective).injOn hG
+    have hScoreDichotomy := pairScore_dichotomy (Option.map_injective φ.injective).injOn hG
         (satisfiesJetConstraints_map φ s) (satisfiesJetConstraints_map φ s')
       ((by simp [← hd] : _ = (finiteVanishingProduct n N id).map φ).trans (finiteVanishingProduct_map φ n N id).symm) h'
-    by_cases growthLabelVertex : f' * y.map φ = g' * x.map φ
-    · exact (importedHeightGapProof.1 growthLabelVertex).le
-    · exact (importedHeightGapProof.2 growthLabelVertex).trans (by omega)
+    by_cases hMapCrossEq : f' * y.map φ = g' * x.map φ
+    · exact (hScoreDichotomy.1 hMapCrossEq).le
+    · exact (hScoreDichotomy.2 hMapCrossEq).trans (by omega)
   obtain ⟨f₀, g₀, hPairSpec, nonneg⟩ := exists_maximizing_nonneg (fun v => 2 * n v) (fun v => even_two_mul _) N
   have := h.2 f₀ g₀ hPairSpec.1
-  have importedHeightGapProof := pairScore_dichotomy (Set.injOn_id _) hG s s' hd h.1
-  rw [← diagonalPairScore] at importedHeightGapProof
-  by_cases growthLabelVertex : f * y = g * x
-  · exact up.trans (importedHeightGapProof.1 growthLabelVertex).ge
-  · have := importedHeightGapProof.2 growthLabelVertex
+  have hScoreDichotomy := pairScore_dichotomy (Set.injOn_id _) hG s s' hd h.1
+  rw [← diagonalPairScore] at hScoreDichotomy
+  by_cases hCrossEq : f * y = g * x
+  · exact up.trans (hScoreDichotomy.1 hCrossEq).ge
+  · have := hScoreDichotomy.2 hCrossEq
     omega
 
 theorem pairScore_reindex_equivFin (a : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) (f g : k[X]) :
@@ -86,15 +86,15 @@ theorem exists_maximizing_pair_in_chart {n : OnePoint k → ℕ} {N : Finset (On
       (∀ s, projectivePairEval F G (b s) = (projectivePairEval f g s).map φ) ∧
       ∀ F' G', IsCoprime F' G' →
         pairScore (fun v => 2 * n v) N b (fun v => v.map φ) F' G' ≤ diagonalPairScore (fun v => 2 * n v) N f g := by
-  obtain ⟨co, importedHeightGapProof, val⟩ := pairScore_mobius_points γ (fun v => 2 * n v) N b (fun v =>
+  obtain ⟨co, hScoreDichotomy, val⟩ := pairScore_mobius_points γ (fun v => 2 * n v) N b (fun v =>
       v.map φ) ((isCoprime_map φ).2 h.1)
   obtain ⟨hMapSpec, val'⟩ := pairScore_map_field φ (fun v => 2 * n v) N id id f g
   refine ⟨_, _, co, ?_, fun s => by rw [val, hb, val'], fun F' G' h' => ?_⟩
-  · simp only [importedHeightGapProof, hb]
+  · simp only [hScoreDichotomy, hb]
     exact hMapSpec
-  · obtain ⟨hInverseMapSpec, back, -⟩ := pairScore_mobius_points γ⁻¹ (fun v => 2 * n v) N (fun v => v.map φ) (fun v => v.map φ) h'
+  · obtain ⟨hInvCoprime, back, -⟩ := pairScore_mobius_points γ⁻¹ (fun v => 2 * n v) N (fun v => v.map φ) (fun v => v.map φ) h'
     have move : (fun v : OnePoint k => γ⁻¹ • v.map φ) = b := funext fun v => by rw [← hb, inv_smul_smul]
     rw [← move, ← back]
-    exact pairScore_le_max_after_baseChange φ h hInverseMapSpec
+    exact pairScore_le_max_after_baseChange φ h hInvCoprime
 
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveSupportFibers

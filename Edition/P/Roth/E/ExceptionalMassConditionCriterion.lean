@@ -1,7 +1,9 @@
 /- Reading edition
 Defines a mass inequality condition on weighted index sets and shows it holds for explicit
 parameters whenever suitable power-of-two inequalities relating the multiplicity,
-dimension and offsets are satisfied.
+dimension and offsets are satisfied. The imported name
+`le_of_two_pow_mul_le` is used below only to cancel a power of two from both
+sides of an inequality. It states no field point extension here.
 -/
 
 module
@@ -36,9 +38,9 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
   have hFourPowEq : (4 : ℕ) ^ h = 2 ^ (2 * h) := by rw [pow_mul]; norm_num
   have hTPos : 0 < T := lt_of_lt_of_le
     (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (pow_pos hp _)) hT
-  set z : ℝ≥0∞ := (2⁻¹ : ℝ≥0∞) ^ ((1 : ℝ) / ((2 * T : ℕ) : ℝ)) with hDef9
+  set z : ℝ≥0∞ := (2⁻¹ : ℝ≥0∞) ^ ((1 : ℝ) / ((2 * T : ℕ) : ℝ)) with hzDef
   have hz : z ^ (2 * T) = 2⁻¹ := by
-    rw [hDef9, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+    rw [hzDef, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     have : (1 : ℝ) / ((2 * T : ℕ) : ℝ) * ((2 * T : ℕ) : ℝ) = 1 := by
       rw [div_mul_cancel₀]; exact_mod_cast (by omega : 2 * T ≠ 0)
     rw [this, ENNReal.rpow_one]
@@ -49,13 +51,13 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
   have hx1 : z ^ 2 < 1 := pow_lt_one₀ (by positivity) hzLtOne two_ne_zero
   have hSqPowEqHalf : (z ^ 2) ^ T = 2⁻¹ := by rw [← pow_mul]; exact hz
   obtain ⟨hF0, hFNeTop⟩ := mass_ne_zero_ne_top (n := n) (m := m) hp hx1
-  set F := mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) with hFEq5
+  set F := mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) with hFEq
   refine ⟨z ^ 2, hx0, hx1, ?_⟩
   have t1 : ∀ i : Fin n, 2 ^ b * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => a.wt (copyWeight p i) < l * T) ≤ 2 * F := by
     intro i
     have hl := scaled_mass_bound_of_pow_eq_half (l := l) hp hSqPowEqHalf hT i
-    apply field_point_ext_of_base_change l
+    apply le_of_two_pow_mul_le l
     have hc : (2 : ℝ≥0∞) ^ (l + b) ≤ ((m + 2 : ℕ) : ℝ≥0∞) := by
       have : 2 ^ (l + b) ≤ m + 2 := by
         calc 2 ^ (l + b) ≤ 2 ^ (2 * h) := Nat.pow_le_pow_right (by norm_num) h1
@@ -73,7 +75,7 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
       (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i)) ≤ 2 * F := by
     intro i
     have hu := two_pow_mul_mass_bound (u := h + c') hp hz h4.le i
-    apply field_point_ext_of_base_change h
+    apply le_of_two_pow_mul_le h
     have hmono := mass_mono (m := m) (z ^ 2) (linearSlotWeight p)
       (A := fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))
       (B := fun a => 2 * (h + c') * T < a.wt (copyWeight p i)) (fun a ha => lt_of_le_of_lt (by
@@ -113,7 +115,7 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * E < a.wt (copyTailWeight p i0)) with hS
     have hScaledSumLeMass : 2 ^ E * (2 ^ c' * S) ≤ 2 * 2 ^ ((b + 1) * n) * F := by
-      apply field_point_ext_of_base_change (h + l * n)
+      apply le_of_two_pow_mul_le (h + l * n)
       calc 2 ^ (h + l * n) * (2 ^ E * (2 ^ c' * S)) = 2 ^ (h + c' + E) * 2 ^ (l * n) * S := by ring
         _ ≤ 2 ^ (h + c' + E) * 2 ^ (l * n) * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
             (fun a => (∀ i, l * T ≤ a (i, 0)) ∧ 2 * (h + c' + E) * T < a.wt (copyTailWeight p i0)) := by
@@ -127,7 +129,7 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
       _ ≤ _ := by gcongr
   have s1 : 4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => a.wt (copyWeight p i) < l * T)) ≤ F := by
-    apply field_point_ext_of_base_change b
+    apply le_of_two_pow_mul_le b
     calc 2 ^ b * (4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
           (fun a => a.wt (copyWeight p i) < l * T)))
         = 4 * q * ∑ i : Fin n, 2 ^ b * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
@@ -139,7 +141,7 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
       _ ≤ 2 ^ b * F := by gcongr; exact_mod_cast hb
   have s2 : 4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))) ≤ F := by
-    apply field_point_ext_of_base_change c'
+    apply le_of_two_pow_mul_le c'
     calc 2 ^ c' * (4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
           (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))))
         = 4 * q * ∑ i : Fin n, 2 ^ c' * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
@@ -156,7 +158,7 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
   have hMassSumBound : 4 * ((q : ℝ≥0∞) * ∑' e : Fin n → ℕ, ∑ i0 : Fin n, mass2 (m := m) (z ^ 2) (tailSlotWeight p)
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * ∑ i, e i < a.wt (copyTailWeight p i0))) ≤ F := by
-    apply field_point_ext_of_base_change c'
+    apply le_of_two_pow_mul_le c'
     calc 2 ^ c' * (4 * ((q : ℝ≥0∞) * ∑' e : Fin n → ℕ, ∑ i0 : Fin n, mass2 (m := m) (z ^ 2)
           (tailSlotWeight p) (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
             (l + (b + 1 + 2 * c')) * T + 2 * T * ∑ i, e i < a.wt (copyTailWeight p i0))))

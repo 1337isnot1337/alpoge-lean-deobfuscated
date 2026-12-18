@@ -1,6 +1,6 @@
 /- Reading edition
-Relates equivariant maps to lower left blocks of direct sum endomorphisms and combines the
-base, common and joint inputs to derive the joint consequence.
+Identifies equivariant maps with blocks of direct sum endomorphisms. A bound for
+generators in reduced form yields bounded generators for the equivariant maps.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -50,7 +50,7 @@ theorem intertwines_of_lower_left {R : Type} [Ring R] {A A' : Matrix ι ι R} {D
     fromBlocks 0 0 C 0 * fromBlocks A 0 0 D = fromBlocks A' 0 0 D' * fromBlocks 0 0 C 0 := by
   simp [fromBlocks_multiply, h]
 
-variable {Γ : Type} [Group Γ] {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ} {Δ : Subgroup Γ}
+variable {Γ : Type} [Group Γ] {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} {Δ : Subgroup Γ}
 
 theorem cast_lower_left_block {R : Type} [Ring R] (b : Matrix (ι ⊕ κ) (ι ⊕ κ) ℤ) : intMatrixCast4 R b.toBlocks₂₁ = (intMatrixCast4 R b).toBlocks₂₁ := by
   ext; rfl
@@ -78,12 +78,12 @@ def low : Matrix (ι ⊕ κ) (ι ⊕ κ) ℤ →+ Matrix κ ι ℤ where
 
 theorem direct_sum_transpose_mul_form (E : Matrix ι ι ℤ) (E' : Matrix κ κ ℤ) :
     (L.sum2 L').jᵀ * intMatrixCast4 ℝ (fromBlocks E 0 0 E') = fromBlocks (L.jᵀ * intMatrixCast4 ℝ E) 0 0 (L'.jᵀ * intMatrixCast4 ℝ E') := by
-  simp [Scheme2.sum2, intMatrixCast4, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_map]
+  simp [LatticeRepresentationData.sum2, intMatrixCast4, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_map]
 
 end TorsionPoints2.P.DirectSumHomBlocks
 
 open TorsionPoints2 Matrix in
-theorem TorsionPoints2.P.joint_consequence_of_inputs (hBase23 : TorsionPoints2.CyclicIsogenyBounds) (hThird4 : TorsionPoints2.AlgebraicExtensionZeroBound) (hJoint7 : TorsionPoints2.ReducedFormGeneratorBound) : TorsionPoints2.SmallHomSetStatement := by
+theorem TorsionPoints2.P.joint_consequence_of_inputs (hBase23 : TorsionPoints2.HomSaturationAndIsometricMatchLaws) (hThird4 : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) (hJoint7 : TorsionPoints2.ReducedFormGeneratorBound) : TorsionPoints2.SmallHomSetStatement := by
   unfold SmallHomSetStatement ForallSchemePairs
   intro Γ ι κ _ _ _ _ _ L L' R N c χ E E' w w' Δ hR hcard hc hc' hE hEProp hw hw' hP
   have hRel := (hBase23 Γ ι κ L L').2.2.2.2 χ E E' hE hEProp

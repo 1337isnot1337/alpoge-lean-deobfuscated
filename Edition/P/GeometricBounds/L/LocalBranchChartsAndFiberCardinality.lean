@@ -65,13 +65,13 @@ private theorem order_bound_pow_of_le {F : ℂ → ℂ} (hF : Count2.orderBoundA
           (pow_le_pow_of_le_one (norm_nonneg s) (mem_closedBall_zero_iff.1 h1) h) (by positivity)
 
 theorem HasLocalBranchCharts.fiber_ncard_of_separable (hE : HasLocalBranchCharts u Δ β e σ r) (H : RegularPlaneModel φ f b u Δ x) (hM : RegularFunctionFacts) :
-    (periodPoints2 φ β).ncard = Fintype.card ι := by
+    (algHomFiber φ β).ncard = Fintype.card ι := by
   choose p hp hlim using hE.exists_periodPoint_tendsto H
   have hinj : Function.Injective p := fun i j hij => by_contra fun hNonzero => by
     obtain ⟨y, h1, h0⟩ := hE.exists_local_indicator_limit H hM i
     exact one_ne_zero ((tendsto_nhds_unique h1 (hlim i y)).trans
       (hij ▸ tendsto_nhds_unique (hlim j y) (h0 j (Ne.symm hNonzero))))
-  have hrange : range p = periodPoints2 φ β := by
+  have hrange : range p = algHomFiber φ β := by
     refine (range_subset_iff.2 hp).antisymm fun q hq => by_contra fun hNonzero => ?_
     obtain ⟨y, h1, h0⟩ := exists_separator_of_finite (finite_range p) hNonzero
     obtain ⟨y', hy'⟩ := hE.exists_factor_of_vanishing_limits H hM (y := y ^ k) fun i => by

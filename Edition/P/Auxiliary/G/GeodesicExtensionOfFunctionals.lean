@@ -1,7 +1,7 @@
 /- Reading edition
-Extends a complexity functional by mixtures and rounded averages to add interpolation
-points along each pair, then iterates over depth-indexed trees to embed it into a geodesic
-version.
+Extends a TensorValuation by uniform mixtures, rounded averages, and an ultralimit
+to add one-step geodesic interpolants, then iterates over formal interpolation trees
+to embed it into a GeodesicValuation while optionally preserving AsympMonotone.
 -/
 
 module
@@ -34,8 +34,8 @@ private theorem exists_mixture_extension2 {Z Ω : Type} [Fintype Ω] {O : Option
     | none => exact (F.exists_mixture_extension w hw hw1 σ).imp fun _ h => ⟨by simp [satisfiesOpt], h⟩
     | some O =>
       exact (F.exists_asympMonotone_extension O (hF O rfl) w hw hw1 σ).imp fun _ h => ⟨fun _ e => Option.some.inj e ▸ h.1, h.2⟩
-  obtain ⟨G, hG, fiberSumTensor, hle⟩ := ext
-  refine ⟨G, hG, fiberSumTensor, fun a b => ?_⟩
+  obtain ⟨G, hG, hComapInl, hle⟩ := ext
+  refine ⟨G, hG, hComapInl, fun a b => ?_⟩
   refine (div_le_div_of_nonneg_right (hle (mkLabeled (diagonalIndicator (A := Bool) univ) ![a, b]))
     (Real.log_nonneg one_le_two)).trans_eq ?_
   rw [sum_div]
@@ -80,9 +80,9 @@ private theorem exists_approx_interpolation {O : Option GrowthClass} (hF : F.sat
         G.d (.inl p) (.inr (p, q, r)) ≤ (r + 1 / N) * F.d p q ∧ G.d (.inr (p, q, r)) (.inl q) ≤ (1 - r) * F.d p q := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   have hw1 : ∑ _ω : Fin N, (1 / N : ℝ) = 1 := by simp [hN'.ne']
-  obtain ⟨G, hG, fiberSumTensor, hle⟩ := F.exists_mixture_extension2 hF (fun _ : Fin N =>
+  obtain ⟨G, hG, hComapInl, hle⟩ := F.exists_mixture_extension2 hF (fun _ : Fin N =>
       1 / N) (fun _ => by positivity) hw1 (roundedChoice N)
-  refine ⟨G, hG, fiberSumTensor, fun a b => ?_, fun p q r hr => ?_⟩
+  refine ⟨G, hG, hComapInl, fun a b => ?_, fun p q r hr => ?_⟩
   · refine ((hle a b).trans (sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left ?_ (by positivity))).trans_eq
       (by rw [← sum_mul, hw1, one_mul])
     have ha := F.d_base_choice_le N ω a
@@ -101,19 +101,19 @@ private theorem exists_approx_interpolation {O : Option GrowthClass} (hF : F.sat
 theorem exists_interpolation_extension (O : Option GrowthClass) (hF : F.satisfiesOpt O) :
     ∃ G : TensorValuation (P ⊕ P × P × ℝ), G.satisfiesOpt O ∧ G.comap2 Sum.inl = F ∧ ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1,
       G.d (.inl p) (.inr (p, q, r)) = r * F.d p q ∧ G.d (.inr (p, q, r)) (.inl q) = (1 - r) * F.d p q := by
-  choose G hG fiberSumTensor hPairBound6 log_house_one_div_le using fun n : ℕ => F.exists_approx_interpolation hF n.succ_pos
-  obtain ⟨H, hH, hMod3⟩ := exists_ultralimit (hyperfilter ℕ) G fun a b => ⟨_, .of_forall fun n => hPairBound6 n a b⟩
+  choose G hG hComapInl hPairBound6 hInterpLe using fun n : ℕ => F.exists_approx_interpolation hF n.succ_pos
+  obtain ⟨H, hH, hLimMono⟩ := exists_ultralimit (hyperfilter ℕ) G fun a b => ⟨_, .of_forall fun n => hPairBound6 n a b⟩
   have hInlEq : H.comap2 Sum.inl = F := by
     ext x
     refine tendsto_nhds_unique (hH { x with y := Sum.inl ∘ x.y }) (tendsto_const_nhds.congr fun n => ?_)
-    rw [← fiberSumTensor n]
+    rw [← hComapInl n]
     rfl
-  refine ⟨H, fun O' h => hMod3 O' (.of_forall fun n => hG n O' h), hInlEq, fun p q r hr => ?_⟩
+  refine ⟨H, fun O' h => hLimMono O' (.of_forall fun n => hG n O' h), hInlEq, fun p q r hr => ?_⟩
   have hTendsto : Tendsto (fun n : ℕ => (r + 1 / (n.succ : ℝ)) * F.d p q) (hyperfilter ℕ) (𝓝 ((r + 0) * F.d p q)) := by
     refine ((tendsto_const_nhds.add ?_).mul_const _).mono_left Nat.hyperfilter_le_atTop
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-  have h₁ := le_of_tendsto_of_tendsto' (tendsto_d hH _ _) hTendsto fun n => (log_house_one_div_le n p q r hr).1
-  have h₂ := le_of_tendsto' (tendsto_d hH _ _) fun n => (log_house_one_div_le n p q r hr).2
+  have h₁ := le_of_tendsto_of_tendsto' (tendsto_d hH _ _) hTendsto fun n => (hInterpLe n p q r hr).1
+  have h₂ := le_of_tendsto' (tendsto_d hH _ _) fun n => (hInterpLe n p q r hr).2
   have hTriangle := H.d_triangle (.inl p) (.inr (p, q, r)) (.inl q)
   rw [← H.comap_d, hInlEq] at hTriangle
   constructor <;> linarith
@@ -134,7 +134,7 @@ private def InterpTree.splitAtDepth (n : ℕ) : InterpTree P → InterpTree P �
   | .of p => .inl (.of p)
   | .interp a b r => if max a.depth b.depth + 1 ≤ n then .inl (.interp a b r) else .inr (a, b, r)
 
-private theorem InterpTree.truncate_of_depth_le {n : ℕ} {t : InterpTree P} (h : t.depth ≤ n) : t.splitAtDepth n = .inl t := by
+private theorem InterpTree.splitAtDepth_of_depth_le {n : ℕ} {t : InterpTree P} (h : t.depth ≤ n) : t.splitAtDepth n = .inl t := by
   cases t with
   | of p => rfl
   | interp a b r => exact ite_eq_left h
@@ -152,44 +152,44 @@ private theorem exists_extension_interpolating_next_depth {O : Option GrowthClas
     ∃ K : {H : TensorValuation (InterpTree P) // H.satisfiesOpt O}, AgreeThroughDepth n K.1 H.1 ∧
       ∀ a b : InterpTree P, max a.depth b.depth = n → ∀ r ∈ Set.Icc (0 : ℝ) 1,
         K.1.d a (.interp a b r) = r * H.1.d a b ∧ K.1.d (.interp a b r) b = (1 - r) * H.1.d a b := by
-  obtain ⟨G, hG, fiberSumTensor, log_house_one_div_le⟩ := H.1.exists_interpolation_extension O H.2
+  obtain ⟨G, hG, hComapInl, hInterpEq⟩ := H.1.exists_interpolation_extension O H.2
   refine ⟨⟨G.comap2 (InterpTree.splitAtDepth n), hG.comap_preserves_optional_bound _⟩, fun x hx => ?_, fun a b hn r hr => ?_⟩
-  · have hy : InterpTree.splitAtDepth n ∘ x.y = Sum.inl ∘ x.y := funext fun v => InterpTree.truncate_of_depth_le (hx v)
-    rw [← fiberSumTensor]
+  · have hy : InterpTree.splitAtDepth n ∘ x.y = Sum.inl ∘ x.y := funext fun v => InterpTree.splitAtDepth_of_depth_le (hx v)
+    rw [← hComapInl]
     exact congrArg (fun y => G.val { x with y := y }) hy
   · have hnew : (InterpTree.interp a b r).splitAtDepth n = .inr (a, b, r) := ite_eq_right (by omega)
-    simp only [comap_d, hnew, InterpTree.truncate_of_depth_le (show a.depth ≤ n by omega),
-      InterpTree.truncate_of_depth_le (show b.depth ≤ n by omega)]
-    exact log_house_one_div_le a b r hr
+    simp only [comap_d, hnew, InterpTree.splitAtDepth_of_depth_le (show a.depth ≤ n by omega),
+      InterpTree.splitAtDepth_of_depth_le (show b.depth ≤ n by omega)]
+    exact hInterpEq a b r hr
 
 theorem exists_geodesic_embedding (O : Option GrowthClass) (hF : F.satisfiesOpt O) :
     ∃ (Q : Type) (G : GeodesicValuation Q) (i : P → Q), G.toTensorValuation.comap2 i = F ∧ G.toTensorValuation.satisfiesOpt O := by
-  choose next hAgree log_house_one_div_le using exists_extension_interpolating_next_depth (P := P) (O := O)
+  choose next hAgree hInterpEq using exists_extension_interpolating_next_depth (P := P) (O := O)
   let S : ℕ → {H : TensorValuation (InterpTree P) // H.satisfiesOpt O} := Nat.rec ⟨F.comap2 InterpTree.leftLeaf,
       hF.comap_preserves_optional_bound _⟩ next
-  have hMono : ∀ n m, n ≤ m → AgreeThroughDepth n (S m).1 (S n).1 := fun n m h x hx => by
+  have hAgreeLe : ∀ n m, n ≤ m → AgreeThroughDepth n (S m).1 (S n).1 := fun n m h x hx => by
     induction m, h using Nat.le_induction with
     | base => rfl
     | succ m h ih => exact (hAgree m (S m) x fun v => (hx v).trans h).trans ih
-  obtain ⟨G, hGProp, hMod3⟩ := exists_limit_of_tendsto (l := atTop) (fun n => (S n).1)
+  obtain ⟨G, hGProp, hLimMono⟩ := exists_limit_of_tendsto (l := atTop) (fun n => (S n).1)
     (fun x => (S (univ.sup fun v => (x.y v).depth)).1.val x) fun x => tendsto_const_nhds.congr' <|
       (eventually_ge_atTop _).mono fun m hm =>
-        (hMono _ m hm x fun v => le_sup (f := fun v => (x.y v).depth) (mem_univ v)).symm
+        (hAgreeLe _ m hm x fun v => le_sup (f := fun v => (x.y v).depth) (mem_univ v)).symm
   have hG : ∀ n, AgreeThroughDepth n G (S n).1 := fun n x hx => by
     rw [hGProp]
-    exact (hMono _ n (Finset.sup_le fun v _ => hx v) x fun v =>
+    exact (hAgreeLe _ n (Finset.sup_le fun v _ => hx v) x fun v =>
       le_sup (f := fun v => (x.y v).depth) (mem_univ v)).symm
   refine ⟨InterpTree P, ⟨G, InterpTree.interp, fun a b r hr => ?_⟩, InterpTree.of, ?_,
-    fun O' h => hMod3 O' (.of_forall fun n => (S n).2 O' h)⟩
+    fun O' h => hLimMono O' (.of_forall fun n => (S n).2 O' h)⟩
   · have ha := le_max_left a.depth b.depth
     have hb := le_max_right a.depth b.depth
     rw [(hG _).d_eq2 ha hb, (hG _).d_eq2 (b := .interp a b r) (Nat.le_succ_of_le ha) le_rfl,
       (hG _).d_eq2 (a := .interp a b r) le_rfl (Nat.le_succ_of_le hb)]
-    exact log_house_one_div_le _ (S _) a b rfl r hr
+    exact hInterpEq _ (S _) a b rfl r hr
   · ext x
     exact hG 0 { x with y := InterpTree.of ∘ x.y } fun _ => le_rfl
 
-theorem hull2 : ∃ (Q : Type) (G : GeodesicValuation Q) (i : P → Q), G.toTensorValuation.comap2 i = F :=
+theorem exists_geodesic_valuation : ∃ (Q : Type) (G : GeodesicValuation Q) (i : P → Q), G.toTensorValuation.comap2 i = F :=
   let ⟨Q, G, i, h, _⟩ := F.exists_geodesic_embedding none (by simp [satisfiesOpt]); ⟨Q, G, i, h⟩
 
 theorem exists_geodesic_embedding_of {O : GrowthClass} (hF : F.AsympMonotone O) :

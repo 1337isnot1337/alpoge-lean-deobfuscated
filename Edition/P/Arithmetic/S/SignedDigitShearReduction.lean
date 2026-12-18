@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
@@ -25,8 +25,8 @@ theorem separated_by_points_false_true : SeparatedByPoints (fun β : SignedDigit
   ⟨fun β β' h => by simpa using h, fun β β' h => by simp at h⟩
 
 theorem weighted_congruence_of_le {n : ℕ} (s t : SignedDigitExpansion dep → ℝ≥0) (ξ : ℝ≥0) (β : SignedDigitExpansion dep) (hst : s β ≤ t β) (l : ℕ) :
-    level2 (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, false), j)) l ≤ level2 (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, true), j)) l := by
-  unfold level2
+    tailWeight (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, false), j)) l ≤ tailWeight (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, true), j)) l := by
+  unfold tailWeight
   refine Finset.sum_le_sum fun j _ => ?_
   simp only [Pi.smul_apply, smul_eq_mul, G.wt]
   split_ifs <;> (try simp_all) <;> exact mul_le_mul_of_nonneg_left hst ξ.2

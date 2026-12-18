@@ -59,15 +59,15 @@ theorem inv_mul_cancel_left_of_det_ne_zero {A : MatrixFamily G ℂ} (h : A.det �
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, nonsing_inv_mul _ h.isUnit, mul_nonsing_inv _ h.isUnit, Matrix.one_mul]
   exact ⟨rfl, rfl⟩
 
-theorem exists_period_factor_of_intertwine {T T' : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) (h' : (left_supplement_of_base T').det ≠ 0) {a : MatrixFamily (g + r) ℂ}
+theorem exists_period_factor_of_intertwine {T T' : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) (h' : (periodBasisMatrix T').det ≠ 0) {a : MatrixFamily (g + r) ℂ}
     (H : inducedMap T' * a = a * inducedMap T) : ∃ Y : CoordinateFamily (g + r), a * periodGraphInclusion T = periodGraphInclusion T' * Y := by
-  have h1 : ∀ T : CoordinateFamily (g + r), periodGraphInclusion T = left_supplement_of_base T * fromRows (1 : CoordinateFamily (g + r)) (0 : CoordinateFamily (g + r)) := fun T => by
-    rw [left_supplement_of_base, fromCols_mul_fromRows, Matrix.mul_one, Matrix.mul_zero, add_zero]
+  have h1 : ∀ T : CoordinateFamily (g + r), periodGraphInclusion T = periodBasisMatrix T * fromRows (1 : CoordinateFamily (g + r)) (0 : CoordinateFamily (g + r)) := fun T => by
+    rw [periodBasisMatrix, fromCols_mul_fromRows, Matrix.mul_one, Matrix.mul_zero, add_zero]
   have h2 : inducedMap T * periodGraphInclusion T = I • periodGraphInclusion T := by
     rw [inducedMap, h1, Matrix.mul_assoc, (inv_mul_cancel_left_of_det_ne_zero h _).1, Matrix.mul_assoc, ← Matrix.mul_smul]
     congr 1
     ext (i | i) j <;> simp [fromBlocks_mul_fromRows]
-  obtain ⟨Y, hY⟩ : ∃ Y : Matrix (SymplecticIndex (g + r)) (Fin (g + r)) ℂ, a * periodGraphInclusion T = left_supplement_of_base T' * Y := ⟨_, (inv_mul_cancel_left_of_det_ne_zero h' _).2.symm⟩
+  obtain ⟨Y, hY⟩ : ∃ Y : Matrix (SymplecticIndex (g + r)) (Fin (g + r)) ℂ, a * periodGraphInclusion T = periodBasisMatrix T' * Y := ⟨_, (inv_mul_cancel_left_of_det_ne_zero h' _).2.symm⟩
   have h3 : (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) * Y = I • Y := by
     have := congrArg (· * periodGraphInclusion T) H
     simp only [Matrix.mul_assoc] at this
@@ -82,7 +82,7 @@ theorem exists_period_factor_of_intertwine {T T' : CoordinateFamily (g + r)} (h 
     simpa [neg_eq_iff_add_eq_zero, ← two_mul] using this
   rw [hY, h1, Matrix.mul_assoc, fromRows_mul, Matrix.one_mul, Matrix.zero_mul, ← h4, fromRows_toRows]
 
-theorem periodSpace_finrank_le {T T' : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) (h' : (left_supplement_of_base T').det ≠ 0) {a b : MatrixFamily (g + r) ℚ} (hMulEq19 : a * b = 1)
+theorem periodSpace_finrank_le {T T' : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) (h' : (periodBasisMatrix T').det ≠ 0) {a b : MatrixFamily (g + r) ℚ} (hMulEq19 : a * b = 1)
     (H : inducedMap T' * toC a = toC a * inducedMap T) (H' : inducedMap T * toC b = toC b * inducedMap T') {𝔩 liePrime : Lie (g + r)}
     (hl : ∀ A ∈ liePrime, b * A * a ∈ 𝔩) : hFinMod liePrime T' ≤ hFinMod 𝔩 T := by
   obtain ⟨Y, hY⟩ := exists_period_factor_of_intertwine h h' H

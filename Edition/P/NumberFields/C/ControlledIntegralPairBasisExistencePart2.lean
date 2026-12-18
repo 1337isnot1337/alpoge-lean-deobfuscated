@@ -43,13 +43,13 @@ theorem exists_bounded_plane_basis_of_degree (wide : CommonIdealApproximation) (
   obtain ⟨x, ε, hε, h1, h2⟩ := wide F 1 _ one_ne_zero hI'
   let ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F) := Module.finBasisOfFinrankEq ℤ (𝓞 F) (RingOfIntegers.rank F)
   let v : Basis (Fin (finrank ℚ F + finrank ℚ F)) ℤ (𝓞 F × 𝓞 F) := (ω.prod ω).reindex finSumFinEquiv
-  let ψ : 𝓞 F × 𝓞 F →+ EuclideanMixedPair F := (shearMatrix F x ε).comp
+  let ψ : 𝓞 F × 𝓞 F →+ EuclideanMixedPair F := (shearedMixedEmbedding F x ε).comp
     ((algebraMap (𝓞 F) F).toAddMonoidHom.prodMap (algebraMap (𝓞 F) F).toAddMonoidHom)
-  have hψ (p : 𝓞 F × 𝓞 F) : ψ p = shearMatrix F x ε ((p.1 : F), (p.2 : F)) := rfl
-  let b : Fin (finrank ℚ F + finrank ℚ F) → EuclideanMixedPair F := fun i => shearMatrix F x ε (((v i).1 : F), ((v i).2 : F))
+  have hψ (p : 𝓞 F × 𝓞 F) : ψ p = shearedMixedEmbedding F x ε ((p.1 : F), (p.2 : F)) := rfl
+  let b : Fin (finrank ℚ F + finrank ℚ F) → EuclideanMixedPair F := fun i => shearedMixedEmbedding F x ε (((v i).1 : F), ((v i).2 : F))
   have hb : LinearIndependent ℝ b := linear_independent_mixed_basis_image x hε.ne' v
   have hSpanEq2 : Submodule.span ℤ (Set.range b) =
-      Submodule.span ℤ (Set.range fun p : 𝓞 F × 𝓞 F => shearMatrix F x ε ((p.1 : F), (p.2 : F))) := by
+      Submodule.span ℤ (Set.range fun p : 𝓞 F × 𝓞 F => shearedMixedEmbedding F x ε ((p.1 : F), (p.2 : F))) := by
     apply le_antisymm
     · apply Submodule.span_mono
       rintro _ ⟨i, rfl⟩
@@ -69,7 +69,7 @@ theorem exists_bounded_plane_basis_of_degree (wide : CommonIdealApproximation) (
     rw [hRhoBound2, absNorm_dual_one_eq_inv_abs_discr]
     push_cast
     positivity
-  have hNonzeroComp (p : 𝓞 F × 𝓞 F) (hp : shearMatrix F x ε ((p.1 : F), (p.2 : F)) ≠ 0) : (p.1 : F) ≠ 0 ∨ (p.2 : F) ≠ 0 := by
+  have hNonzeroComp (p : 𝓞 F × 𝓞 F) (hp : shearedMixedEmbedding F x ε ((p.1 : F), (p.2 : F)) ≠ 0) : (p.1 : F) ≠ 0 ∨ (p.2 : F) ≠ 0 := by
     by_contra h
     push Not at h
     exact hp (by rw [h.1, h.2, Prod.mk_zero_zero, map_zero])
@@ -108,7 +108,7 @@ theorem exists_bounded_plane_basis_of_degree (wide : CommonIdealApproximation) (
     rw [map_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [map_zsmul, hBasisEq k, hc, Int.cast_smul_eq_zsmul]
-  have hmul : ψ (a • e' j') = shearMatrix F x ε ((a : F) * (e' j').1, (a : F) * (e' j').2) := by
+  have hmul : ψ (a • e' j') = shearedMixedEmbedding F x ε ((a : F) * (e' j').1, (a : F) * (e' j').2) := by
     rw [hψ]
     simp
   have hj : ‖ψ (a • e' j')‖ ≤ house (a : F) * ((((finrank ℚ F + finrank ℚ F : ℕ)) : ℝ) ^

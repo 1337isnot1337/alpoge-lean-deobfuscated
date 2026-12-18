@@ -92,7 +92,7 @@ theorem dominates_valuation_transformed_shear : ∃ c : ℕ, ∀ {w : ZeroEstima
   have hNuMulLe : ∀ v π, ν v * (q (e.lo π) : ℤ) ≤ q (e.up π) := by
     intro v π
     have h1 := (hH.nodes v).2
-    have h2 := hH.importedHeightGapProof π
+    have h2 := hH.pairRatioLowerBound π
     have h3 := hH.lowerBound7
     have hQLoNonneg : (0 : ℝ) ≤ q (e.lo π) := by positivity
     have h5 : (ν v : ℝ) * q (e.lo π) ≤ Hn * q (e.lo π) := mul_le_mul_of_nonneg_right h1 hQLoNonneg
@@ -129,7 +129,7 @@ theorem dominates_valuation_transformed_shear : ∃ c : ℕ, ∀ {w : ZeroEstima
   have hMainBound := hC2Bound e hSizeParams hH.aPrime_le_add hT hCardLe hH.inj hH.kLowerBound (hH.hKLe11.trans (Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num))) hH.nodes wi hCoeffBound15.1 hCoeffBound15.2.1 hCoeffBound15.2.2 hH.hLogWidth
     hLamGapNonneg t hSeparation heFirst ceilBound hLeCeil hEvalInr J₀ J₀' hQZeroGood (Θ * Real.sqrt η / 2)
     (hC1 hH heBoundOne hParams hWithinAux hCoeffBound15) he₂
-  have hFinal := ScaledBoxTransfer.reconstructed_expansion_action_bound hH.admissibleScale_weightTarget hSizeParams hH.aPrime_le_add hT hThreeLeLo hCardLe hCoeffBound15.1 hCoeffBound15.2.1 hOneLeHn hH.importedHeightGapProof hH.lowerBound7 hLamGapNonneg hQZeroSpec2 hLogQZeroLe hLogWidthLe
+  have hFinal := ScaledBoxTransfer.reconstructed_expansion_action_bound hH.admissibleScale_weightTarget hSizeParams hH.aPrime_le_add hT hThreeLeLo hCardLe hCoeffBound15.1 hCoeffBound15.2.1 hOneLeHn hH.pairRatioLowerBound hH.lowerBound7 hLamGapNonneg hQZeroSpec2 hLogQZeroLe hLogWidthLe
     hH.inj hSeparation ceilBound R' J₀ J₀' hQZeroGood _ hControl hMainBound
   have hSqrtCardPos : (0 : ℝ) < Real.sqrt (Fintype.card σ) :=
     Real.sqrt_pos.mpr (by exact_mod_cast Fintype.card_pos)

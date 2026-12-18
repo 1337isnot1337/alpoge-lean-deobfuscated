@@ -30,7 +30,7 @@ theorem equivariantBasisChange_of_fixed (h : y ∈ D.X) {g : SquareMatrix D.n �
         ofReal_ratCast (g i j))).mpr hm)) (g' := realMatrix g') (by rw [← ratMatrixToReal_mul, hg, realMatrix_one])
         (connectedComponentIn_subset _ _ b)) ⟨x, m, rfl⟩)⟩
 def selectCoordinateBlock (a s : ℂ) : ℂ := a * ((s * s - s) / 2) + a⁻¹ * ((s + s * s) / 2) + (1 - s * s)
-theorem scaledProfile_eigenvector (a : ℂ) {s : ℂ} {v : Vec2 D.n ℂ} (e : scaling_zero_iff_components D.L (permutationTags y) *ᵥ v = s • v) : segmentProfile D y a *ᵥ v = selectCoordinateBlock a s • v := by
+theorem scaledProfile_eigenvector (a : ℂ) {s : ℂ} {v : Vec2 D.n ℂ} (e : iSmulAd D.L (permutationTags y) *ᵥ v = s • v) : segmentProfile D y a *ᵥ v = selectCoordinateBlock a s • v := by
   simp only [segmentProfile, upperProj_eq, pm_eq_lowerProj, negProj, posProj, add_mulVec, sub_mulVec, smul_mulVec, one_mulVec, ← mulVec_mulVec, e,
     mulVec_smul, selectCoordinateBlock]
   module
@@ -51,7 +51,7 @@ theorem scaledProfile_isAut_inverse (h : y ∈ D.X) {a : ℂ} (a0 : a ≠ 0) : h
   refine ⟨fun z => matrix_eq_of_tripotent_eigen_agree c fun s m x e => ?_, matrix_eq_of_tripotent_eigen_agree c fun s m x e => ?_⟩
   · rw [← mulVec_mulVec, ← mulVec_mulVec, ad_mul_vec_antisymm z, ad_mul_vec_antisymm (_ *ᵥ z), mulVec_neg, mulVec_mulVec, mulVec_mulVec z]
     refine congrArg (fun M => -(M *ᵥ z)) (matrix_eq_of_tripotent_eigen_agree c fun t m' w e' => ?_)
-    have k : scaling_zero_iff_components D.L (permutationTags y) *ᵥ ad D.L ℂ x *ᵥ w = (s + t) • ad D.L ℂ x *ᵥ w := by
+    have k : iSmulAd D.L (permutationTags y) *ᵥ ad D.L ℂ x *ᵥ w = (s + t) • ad D.L ℂ x *ᵥ w := by
       rw [mulVec_mulVec, ← eq_sub_iff_add_eq.1 (ad_iad_mulVec_commutator (permutationTags y) x), add_mulVec, ← mulVec_mulVec, e, e', ad_smul, smul_mulVec,
         mulVec_smul, add_smul]
     rw [← mulVec_mulVec, ← mulVec_mulVec, scaledProfile_eigenvector a e, scaledProfile_eigenvector a e', scaledProfile_eigenvector a k, ad_smul, smul_mulVec, mulVec_smul, smul_smul]
@@ -180,7 +180,7 @@ theorem tor (idealUnit : Siegel2.F.domainAutomorphismProperties) : ConditionalRa
     obtain ⟨σ, -, rfl⟩ := List.mem_map.1 k
     obtain ⟨h1, h2⟩ := scaledProfile_isAut_inverse c.1 a0
     have z : segmentProfile D y a *ᵥ (σ.symm ∘ permutationTags y) = σ.symm ∘ permutationTags y := by
-      rw [scaledProfile_eigenvector a (s := 0) (by rw [scaling_zero_iff_components, smul_mulVec, show ad D.L ℂ (permutationTags y) *ᵥ _ = 0 from complexAdjoint_kills_conjugates c _, smul_zero, zero_smul])]
+      rw [scaledProfile_eigenvector a (s := 0) (by rw [iSmulAd, smul_mulVec, show ad D.L ℂ (permutationTags y) *ᵥ _ = 0 from complexAdjoint_kills_conjugates c _, smul_zero, zero_smul])]
       simp [selectCoordinateBlock]
     refine ⟨isHom_intMatrixToReal σ.symm.toRingHom ((congrArg _ (σ.mapMatrix.symm_apply_apply _)).mpr h1),
       (IsUnit.of_mul_eq_one _ h2).map σ.mapMatrix, funext fun i => ?_⟩

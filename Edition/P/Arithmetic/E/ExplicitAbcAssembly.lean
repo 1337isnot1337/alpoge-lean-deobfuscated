@@ -32,7 +32,7 @@ theorem final_of_inputs (h : ExplicitAbcInputs) (hc : fractionalIdealApproximati
     (h.values h.ring (h.setup9 hc)) h.identity h.wittEvaluationIdentities
 
 namespace ExplicitAbc
-structure AuxiliaryParameterEstimates : Prop where
+structure SlopeTwoReductionSteps : Prop where
   two : ZeroDifferentialGivesConstantTwoJet
   loc : reductionFromSharedHypothesis
   second : SecondWittCoordinateFormulas
@@ -50,7 +50,7 @@ structure AuxiliaryParameterEstimates : Prop where
   cover : PeriodCoverReduction
   slope : SlopeTwoFromArithmeticInputs
 
-theorem slope_two_of_inputs (h : ExplicitAbcInputs) (s : AuxiliaryParameterEstimates) (hc : fractionalIdealApproximation) (hb : fractionalIdealPlaceBounds) (hr : boundedIntegralRemainder)
+theorem slope_two_of_inputs (h : ExplicitAbcInputs) (s : SlopeTwoReductionSteps) (hc : fractionalIdealApproximation) (hb : fractionalIdealPlaceBounds) (hr : boundedIntegralRemainder)
     {E : ℕ} {B : ℕ → ℕ → ℕ} (hE : 2 ≤ E) (hB : ∀ a, 2 ≤ a → uniformGoodPrimeStatement E 2 a (B a)) :
     sourceSlopeTwoWith (slopeTwoConstant fun a => constantFromBound (B (5 * a ^ 2))) E :=
   have loc := s.loc h.mapColumn

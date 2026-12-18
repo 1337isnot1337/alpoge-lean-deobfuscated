@@ -13,7 +13,7 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix
 open Polynomial GeometricPointStabilizers.SpecialPointTorsion PureShimura2.L
 open Transfer4 (queryKey Lower2)
-theorem exists_torus_element_witness_bound {bound22 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bound22) (D : Datum2) (hn : D.n ≤ bound22) {mm : ℕ} (_ : mm ≤ bound22) (hExistsCode : ∃ c ≤ bound22, PureShimuraBounds2.Setup6.stabilizerConst ((mm + 1) * (1 + D.n + D.n)) c) :
+theorem exists_torus_element_witness_bound {bound22 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bound22) (D : Datum2) (hn : D.n ≤ bound22) {mm : ℕ} (_ : mm ≤ bound22) (hExistsCode : ∃ c ≤ bound22, PureShimuraBounds2.Setup6.stabilizerConst ((mm + 1) * (1 + D.n + D.n)) c) :
     ∃ c ≤ PureShimuraBounds2.A 14 bound22, PureShimuraBounds2.Setup6.torusElementWitness D mm c := by
   obtain ⟨c, _, hExistsCode⟩ := hExistsCode
   obtain ⟨e1, he1⟩ : ∃ e, e = (c + 1) + c + (c + 1) * c := ⟨_, rfl⟩
@@ -242,9 +242,9 @@ theorem exists_torus_element_witness_bound {bound22 : ℕ} (exists_model_with_gi
         simpa [Matrix.mul_apply, mulVec, dotProduct] using this
       replace hsP : s ^ mm * correctionMatrix = correctionMatrix := Nat.rec (motive := fun k => s ^ k * correctionMatrix = correctionMatrix) (by rw [pow_zero, one_mul])
         (fun k i => by rw [pow_succ, mul_assoc, hsP, i]) mm
-      have hmem : (E.proj_mul_centralizer_eq_mul_proj correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ testVector ∈ hsCompat l 𝔱 := by
-        have e : (E.proj_mul_centralizer_eq_mul_proj correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ testVector = ∑ j, testVector j • GeometricPointStabilizers.indexMap2 (fun k => correctionMatrix k j) := funext fun i => by
-          simp [mulVec, dotProduct, E.proj_mul_centralizer_eq_mul_proj, GeometricPointStabilizers.indexMap2, Finset.sum_apply, mul_comm]
+      have hmem : (E.toPadicSquareMatrix correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ testVector ∈ hsCompat l 𝔱 := by
+        have e : (E.toPadicSquareMatrix correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ testVector = ∑ j, testVector j • GeometricPointStabilizers.indexMap2 (fun k => correctionMatrix k j) := funext fun i => by
+          simp [mulVec, dotProduct, E.toPadicSquareMatrix, GeometricPointStabilizers.indexMap2, Finset.sum_apply, mul_comm]
         rw [e]
         exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, (hT.ker _).1.2 (hcol j), rfl⟩)
       have hCastEvalDiff : queryKey evalDiffAtMultiple = (aeval (scaledAd.map C) P).map (aeval ((q.eval 0 * N * w : ℤ) : ℚ)) -
@@ -278,9 +278,9 @@ theorem exists_torus_element_witness_bound {bound22 : ℕ} (exists_model_with_gi
         have e := (hz _).2 hd
         rw [← eq_intCast φ, RingHom.map_det, hMapCorrectionEqScalar, det_smul, det_one, mul_one, Fintype.card_fin] at e
         exact pow_ne_zero _ hRhoModNeZero e
-      have hSP : (E.proj_mul_centralizer_eq_mul_proj (s ^ mm) : SquareMatrix D.n ℚ_[l]) * E.proj_mul_centralizer_eq_mul_proj correctionMatrix = E.proj_mul_centralizer_eq_mul_proj correctionMatrix :=
+      have hSP : (E.toPadicSquareMatrix (s ^ mm) : SquareMatrix D.n ℚ_[l]) * E.toPadicSquareMatrix correctionMatrix = E.toPadicSquareMatrix correctionMatrix :=
         (Matrix.map_mul (f := Rat.castHom ℚ_[l])).symm.trans (congrArg (·.map (Rat.castHom ℚ_[l])) hsP)
-      refine ⟨E.proj_mul_centralizer_eq_mul_proj correctionMatrix *ᵥ testVector, ⟨Submodule.mem_top, hmem⟩, ?_⟩
+      refine ⟨E.toPadicSquareMatrix correctionMatrix *ᵥ testVector, ⟨Submodule.mem_top, hmem⟩, ?_⟩
       rw [pow_zero, one_mul]
       exact norm_sub_proj_le_norm_sub _ _ _ V evalDiffAtMultiple (V * evalDiffAtZ) _ ρ hQEvalNeZero hRhoNeZero hS hP hK hPrimeNotDvdDet hSP testVector
 end PureShimura2.EffectiveLieBound

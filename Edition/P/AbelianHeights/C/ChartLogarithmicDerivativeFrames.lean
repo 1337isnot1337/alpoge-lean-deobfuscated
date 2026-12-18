@@ -1,7 +1,7 @@
 /- Reading edition
-Proves integral Kähler derivatives along a frame are closed under constants, sums,
-products and unit inverses, relates rational places above number-field primes, and
-assembles chart elements having integral differentials.
+Relate finite places of the algebraic closure of ℚ to primes of a
+number field. Extend a smooth frame to the compositum and bound the
+Kähler differentials of every element of the resulting valuation ring.
 -/
 
 module
@@ -29,7 +29,7 @@ def HasBoundedDifferential (v : Valuation F ℝ≥0) (T : Fin g → F) (f : F) :
   ∃ a : Fin g → F, (∀ i, v (a i) ≤ 1) ∧
     KaehlerDifferential.D AlgebraicNumbers3 F f = ∑ i, a i • KaehlerDifferential.D AlgebraicNumbers3 F (T i)
 
-theorem hasLogDerivFrame_const (v : Valuation F ℝ≥0) (T : Fin g → F) (c : AlgebraicNumbers3) :
+theorem hasBoundedDifferential_const (v : Valuation F ℝ≥0) (T : Fin g → F) (c : AlgebraicNumbers3) :
     HasBoundedDifferential v T (algebraMap AlgebraicNumbers3 F c) :=
   ⟨0, fun _ => by simp, by simp⟩
 
@@ -60,7 +60,7 @@ theorem HasBoundedDifferential.inv2 (hx : HasBoundedDifferential v T x) (h1 : v 
   · rw [Derivation.leibniz_inv, hxa, Finset.smul_sum]
     simp only [smul_smul]
 
-theorem hasLogDerivFrame_of_chart {L K : Type} [Field L] [NumberField L] [Field K] [Algebra L K] {a : L →+* AlgebraicNumbers3}
+theorem hasBoundedDifferential_of_chart {L K : Type} [Field L] [NumberField L] [Field K] [Algebra L K] {a : L →+* AlgebraicNumbers3}
     {ψ : K →+* F} (hCompat54 : IsScalarExtensionCompositum a ψ) {w : HeightOneSpectrum (𝓞 L)} {O : Subalgebra (𝓞 L) K}
     {T : Fin g → K} (hch : IsSmoothFrameAbove w O T) (hWitness : ∀ z ∈ O, v (ψ z) ≤ 1) {z : K} (hz : z ∈ O) :
     HasBoundedDifferential v (ψ ∘ T) (ψ z) := by
@@ -152,10 +152,10 @@ end ExistsAbovePlace
 
 open ExistsAbovePlace in
 theorem chart_frame_of_hypotheses (hA : SmoothValuationExtension) (hB : CompositumValuationDiscrete) : idealDescentStep := by
-  intro _ hBetaPos _ hNormAux hFiber L K F _ _ _ _ _ _ a ψ hCompat54 g s w O T hSwap hch hTransBasis
+  intro _ hValExt _ hNormAux hFiber L K F _ _ _ _ _ _ a ψ hCompat54 g s w O T hSwap hch hTransBasis
   classical
   obtain ⟨wK, hwK, hwKSpec⟩ := hA L K w O (s.v.comap a) hch.smooth hch.above fun c => hSwap c
-  obtain ⟨v, hvc, hvSpec⟩ := hBetaPos L AlgebraicNumbers3 K F a (algebraMap L K) (algebraMap AlgebraicNumbers3 F) ψ s.v wK hCompat54
+  obtain ⟨v, hvc, hvSpec⟩ := hValExt L AlgebraicNumbers3 K F a (algebraMap L K) (algebraMap AlgebraicNumbers3 F) ψ s.v wK hCompat54
     (qbar_isAlgebraic_over a) fun x => (hwKSpec x).symm
   have hvIff : ∀ x, v (ψ x) ≤ 1 ↔ x ∈ O := fun x => by rw [hvSpec]; exact hwK x
   obtain ⟨hfin, hFiberSpec⟩ := hFiber L K F a ψ hCompat54
@@ -170,15 +170,15 @@ theorem chart_frame_of_hypotheses (hA : SmoothValuationExtension) (hB : Composit
     let a' : L₁ →+* AlgebraicNumbers3 := algebraMap L₁ AlgebraicNumbers3
     have hab : a'.comp b = a := RingHom.ext fun _ => rfl
     obtain ⟨⟨K', _, _, _, hK'⟩, hAdj⟩ := hFiberSpec L₁ b a' hab
-    obtain ⟨ψ', hPsiInj, hPsiAlg, hrange⟩ := hAdj K' hK'
+    obtain ⟨ψ', hPsiComp, hPsiAlg, hrange⟩ := hAdj K' hK'
     obtain ⟨w', hw'⟩ := exists_rational_pair_above_le s a'
     letI : Algebra L L₁ := b.toAlgebra
     have hRel : IsAbovePlace2 w w' := isAbovePlace_of_rational_pairs hab hSwap hw'
     have hvComp : ∀ x : K, v (ψ' (algebraMap K K' x)) = v (ψ x) := fun x => by
       rw [← RingHom.comp_apply, hPsiAlg]
     have hvL1 : ∀ c : L₁, v (ψ' (algebraMap L₁ K' c)) = s.v (a' c) := fun c => by
-      rw [← RingHom.comp_apply, hPsiInj.1, RingHom.comp_apply, hvc]
-    obtain ⟨r, hr1, hExists25, hRBound⟩ := hB L K L₁ K' w w' O (v.comap ψ') hch.smooth hch.above hK' hRel
+      rw [← RingHom.comp_apply, hPsiComp.1, RingHom.comp_apply, hvc]
+    obtain ⟨r, hr1, hExists25, hValRingFrac⟩ := hB L K L₁ K' w w' O (v.comap ψ') hch.smooth hch.above hK' hRel
       (fun x => by rw [Valuation.comap_apply, hvComp]; exact hvIff x)
       (fun c => by rw [Valuation.comap_apply, hvL1]; exact hw' c)
     rw [Valuation.comap_apply, hvL1] at hr1
@@ -200,11 +200,11 @@ theorem chart_frame_of_hypotheses (hA : SmoothValuationExtension) (hB : Composit
       | mem x hx =>
         obtain ⟨o, ho, rfl⟩ := hx
         rw [← RingHom.comp_apply, hPsiAlg]
-        exact ⟨(hvIff o).2 ho, hasLogDerivFrame_of_chart hCompat54 hch (fun z hz => (hvIff z).2 hz) ho⟩
+        exact ⟨(hvIff o).2 ho, hasBoundedDifferential_of_chart hCompat54 hch (fun z hz => (hvIff z).2 hz) ho⟩
       | algebraMap c =>
-        rw [IsScalarTower.algebraMap_apply (𝓞 L₁) L₁ K', ← RingHom.comp_apply, hPsiInj.1,
+        rw [IsScalarTower.algebraMap_apply (𝓞 L₁) L₁ K', ← RingHom.comp_apply, hPsiComp.1,
           RingHom.comp_apply]
-        exact ⟨by rw [hvc]; exact (hw' _).2 (w'.valuation_le_one c), hasLogDerivFrame_const v _ _⟩
+        exact ⟨by rw [hvc]; exact (hw' _).2 (w'.valuation_le_one c), hasBoundedDifferential_const v _ _⟩
       | add x y _ _ hx hy =>
         rw [map_add]
         exact ⟨(Valuation.map_add _ _ _).trans (max_le hx.1 hy.1), hx.2.add hy.2⟩
@@ -217,14 +217,14 @@ theorem chart_frame_of_hypotheses (hA : SmoothValuationExtension) (hB : Composit
     refine ⟨ψ'.fieldRange, a' r, ?_, RingHom.mem_fieldRange.2 ⟨algebraMap L₁ K' r, ?_⟩, hr0, hr1, ?_, ?_⟩
     · rw [hrange, hRange]
       exact hS
-    · rw [← RingHom.comp_apply, hPsiInj.1]
+    · rw [← RingHom.comp_apply, hPsiComp.1]
       rfl
     · intro x hx hx0
       obtain ⟨y, rfl⟩ := RingHom.mem_fieldRange.1 hx
       exact hExists25 y fun h => hx0 (by rw [h, map_zero])
     · intro x hx hx1
       obtain ⟨y, rfl⟩ := RingHom.mem_fieldRange.1 hx
-      obtain ⟨z, hz, t, ht, hvt, hRatio⟩ := hRBound y hx1
+      obtain ⟨z, hz, t, ht, hvt, hRatio⟩ := hValRingFrac y hx1
       simp only [Valuation.comap_apply] at hvt
       have hPsiTNe : ψ' t ≠ 0 := fun h => by
         rw [h, map_zero] at hvt

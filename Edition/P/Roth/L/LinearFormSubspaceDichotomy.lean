@@ -1,7 +1,12 @@
 /- Reading edition
-Relates a normalized logarithmic linear-form product to its raw product form and combines
-integral-entry, height, and auxiliary estimates to prove a subspace-theorem dichotomy
-bounding the product outside rigid subspaces.
+Proves `frameProximitySum` equals `-Real.log (lhs …) / Module.finrank ℚ K` and,
+combining integral-entry, height, and auxiliary estimates, the three-way alternative
+`mem_subspace_or_frameProximitySum_le`: a selected linear form vanishes at `x`, `x` lies
+in an `ImportedIsRigid` subspace, or `frameProximitySum` is at most
+`(n + 1 / (t + 1)) * absoluteLogProjectiveHeight x` plus a `placesNormProduct` term.
+`uniform_split_subspace_bound` packages this as `UniformSplitSubspaceFromHypotheses` once
+the vanishing and rigid alternatives are excluded. The name `hCoeffLe8` carries several
+meanings. None of them is a bound by eight.
 -/
 
 module
@@ -20,10 +25,10 @@ open NumberField Matrix
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
 private theorem frameProximitySum_eq_neg_log_div {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
-    (hx : x ≠ 0) (hI : ∀ w i, L (archIndex w i) ⬝ᵥ x ≠ 0) (hT : ∀ v ∈ T, ∀ i, L (finiteIndex3 v i) ⬝ᵥ x ≠ 0) :
-    frameProximitySum L T archIndex finiteIndex3 x = -Real.log (lhs L T archIndex finiteIndex3 x) / (Module.finrank ℚ K : ℝ) := by
-  rw [log_lhs_eq_sum_log_ratios L T archIndex finiteIndex3 hx hI hT]
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
+    (hx : x ≠ 0) (hI : ∀ w i, L (archIndex w i) ⬝ᵥ x ≠ 0) (hT : ∀ v ∈ T, ∀ i, L (finiteIndex v i) ⬝ᵥ x ≠ 0) :
+    frameProximitySum L T archIndex finiteIndex x = -Real.log (lhs L T archIndex finiteIndex x) / (Module.finrank ℚ K : ℝ) := by
+  rw [log_lhs_eq_sum_log_ratios L T archIndex finiteIndex hx hI hT]
   unfold frameProximitySum
   congr 1
   have e1 : ∀ w : InfinitePlace K, ∑ i : Fin n, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x)) =
@@ -33,8 +38,8 @@ private theorem frameProximitySum_eq_neg_log_div {R : ℕ} (L : Fin R → Fin n 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Real.log_div (infinite_norm_pos w hx).ne' (InfinitePlace.pos_iff.mpr (hI w i)).ne']
     ring
-  have e2 : ∀ v ∈ T, ∑ i : Fin n, Real.log (finiteNorm2 v x / v (L (finiteIndex3 v i) ⬝ᵥ x)) =
-      -∑ i, (Real.log (v (L (finiteIndex3 v i) ⬝ᵥ x)) - Real.log (finiteNorm2 v x)) := by
+  have e2 : ∀ v ∈ T, ∑ i : Fin n, Real.log (finiteNorm2 v x / v (L (finiteIndex v i) ⬝ᵥ x)) =
+      -∑ i, (Real.log (v (L (finiteIndex v i) ⬝ᵥ x)) - Real.log (finiteNorm2 v x)) := by
     intro v hWitness
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -46,23 +51,23 @@ private theorem frameProximitySum_eq_neg_log_div {R : ℕ} (L : Fin R → Fin n 
 
 set_option maxHeartbeats 800000 in
 theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ)
-    (exponentFn : ℕ → ℕ) (hMin : SuccessiveMinimaExist) (hMk : SuccessiveMinimaProductBound C₃) (hBoundC5 : MinimaGapImpliesWedgeRigidity C₇)
+    (exponentFn : ℕ → ℕ) (hMin : SuccessiveMinimaExist) (hMk : SuccessiveMinimaProductBound C₃) (hBoundCSeven : MinimaGapImpliesWedgeRigidity C₇)
     (hSP : IntegralVectorScalingBound exponentFn) (hWedgeRed : InitialWedgeHeightBound G) {R d t : ℕ} (hn : 2 ≤ n)
     (hd : Module.finrank ℚ K = d) (L : Fin R → Fin n → K) (m : Fin R → ℕ) (hm : ∀ r, 0 < m r)
     (hInt : IntegralEntryBound (fun r j => (m r : K) * L r j) (Cₛ n R d * (1 + listHeight2 L)))
-    (hLogLe21 : ∀ r, Real.log (m r) ≤ Cₛ n R d * (1 + listHeight2 L)) (T : Finset (FinitePlace K))
-    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R)
-    (hF : PlacewiseLinearIndependent L T archIndex finiteIndex3) {x : Fin n → K} (hx : x ≠ 0)
+    (hLogLe : ∀ r, Real.log (m r) ≤ Cₛ n R d * (1 + listHeight2 L)) (T : Finset (FinitePlace K))
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex : FinitePlace K → Fin n → Fin R)
+    (hF : PlacewiseLinearIndependent L T archIndex finiteIndex) {x : Fin n → K} (hx : x ≠ 0)
     (hA : (exceptionalSubspaceThreshold G C₃ C₇ Cₛ exponentFn n R d t : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x) :
     (∃ r, L r ≠ 0 ∧ L r ⬝ᵥ x = 0) ∨ (∃ U : Submodule K (Fin n → K), ImportedIsRigid L U ∧ x ∈ U) ∨
-      frameProximitySum L T archIndex finiteIndex3 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
+      frameProximitySum L T archIndex finiteIndex x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
         (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ)) := by
   obtain ⟨hHs, hLAux, hHeightRelations, -, -, -, hSpec25, hExpansion⟩ := height_basic_facts
-  by_cases hD0 : (∃ w i, L (archIndex w i) ⬝ᵥ x = 0) ∨ ∃ v ∈ T, ∃ i, L (finiteIndex3 v i) ⬝ᵥ x = 0
+  by_cases hD0 : (∃ w i, L (archIndex w i) ⬝ᵥ x = 0) ∨ ∃ v ∈ T, ∃ i, L (finiteIndex v i) ⬝ᵥ x = 0
   · left
     rcases hD0 with ⟨w, i, h0⟩ | ⟨v, hWitness, i, h0⟩
     · exact ⟨archIndex w i, (hF.1 w).ne_zero i, h0⟩
-    · exact ⟨finiteIndex3 v i, (hF.2 v hWitness).ne_zero i, h0⟩
+    · exact ⟨finiteIndex v i, (hF.2 v hWitness).ne_zero i, h0⟩
   right
   push_neg at hD0
   obtain ⟨hI, hT⟩ := hD0
@@ -73,7 +78,7 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
     rw [← hd]
     exact Module.finrank_pos
   obtain ⟨hD, hHeightAuxBound, hBoundSpec3, -⟩ := hSpec25 K n R L T
-  obtain ⟨hPolyRel, hAffineHeightNonneg⟩ := hHeightRelations K n x hx
+  obtain ⟨hPolyRel, hProjectiveHeightNonneg⟩ := hHeightRelations K n x hx
   have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hdPos
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hnPos
   have hOneLeRReal : (1 : ℝ) ≤ R := by exact_mod_cast hR
@@ -100,7 +105,7 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
     exact mul_le_mul_of_nonneg_left (by rw [hHeightExpansion]; linarith) (Nat.cast_nonneg _)
   have hLogMLeHeightOne : ∀ r, Real.log (m r) ≤ h₁ := fun r => by
     rw [hh₁]
-    exact hLogLe21 r
+    exact hLogLe r
   have hMCastNeZero : ∀ r, (m r : K) ≠ 0 := fun r => by exact_mod_cast (hm r).ne'
   have hScaleLinearIndependent : ∀ g : Fin n → Fin R, LinearIndependent K (fun i => L (g i)) →
       LinearIndependent K (fun i => L' (g i)) := by
@@ -110,7 +115,7 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
     funext i
     rw [hL']
     simp [Pi.smul_apply', Units.smul_def]
-  have hF' : PlacewiseLinearIndependent L' T archIndex finiteIndex3 := ⟨fun w => hScaleLinearIndependent _ (hF.1 w), fun v hWitness => hScaleLinearIndependent _ (hF.2 v hWitness)⟩
+  have hF' : PlacewiseLinearIndependent L' T archIndex finiteIndex := ⟨fun w => hScaleLinearIndependent _ (hF.1 w), fun v hWitness => hScaleLinearIndependent _ (hF.2 v hWitness)⟩
   obtain ⟨μ, hμ, hMuAux, hMuBound, hμf⟩ := hSP n d K hd x hx
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = (exponentFn d : ℝ) * (1 + Real.log |(discr K : ℝ)|) := ⟨_, rfl⟩
   have hc0 : 0 ≤ c := by
@@ -136,31 +141,31 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
   have hI' : ∀ w i, L' (archIndex w i) ⬝ᵥ x' ≠ 0 := fun w i => by
     rw [hScaledDotProduct]
     exact mul_ne_zero (mul_ne_zero (hMCastNeZero _) hμ) (hI w i)
-  have hT' : ∀ v ∈ T, ∀ i, L' (finiteIndex3 v i) ⬝ᵥ x' ≠ 0 := fun v hWitness i => by
+  have hT' : ∀ v ∈ T, ∀ i, L' (finiteIndex v i) ⬝ᵥ x' ≠ 0 := fun v hWitness i => by
     rw [hScaledDotProduct]
     exact mul_ne_zero (mul_ne_zero (hMCastNeZero _) hμ) (hT v hWitness i)
   have hInfiniteDotNeZero : ∀ w i, L (archIndex w i) ⬝ᵥ x' ≠ 0 := fun w i => by
     rw [hx', dotProduct_smul, smul_eq_mul]
     exact mul_ne_zero hμ (hI w i)
-  have hT'' : ∀ v ∈ T, ∀ i, L (finiteIndex3 v i) ⬝ᵥ x' ≠ 0 := fun v hWitness i => by
+  have hT'' : ∀ v ∈ T, ∀ i, L (finiteIndex v i) ⬝ᵥ x' ≠ 0 := fun v hWitness i => by
     rw [hx', dotProduct_smul, smul_eq_mul]
     exact mul_ne_zero hμ (hT v hWitness i)
   have hgx' : absoluteLogProjectiveHeight x' = absoluteLogProjectiveHeight x := by
     rw [hx']
     exact hHs K n x μ hμ
-  have hLhsScaleEq : lhs L T archIndex finiteIndex3 x' = lhs L T archIndex finiteIndex3 x := by
+  have hLhsScaleEq : lhs L T archIndex finiteIndex x' = lhs L T archIndex finiteIndex x := by
     rw [hx']
-    exact hLAux K n R L T archIndex finiteIndex3 x μ hμ
+    exact hLAux K n R L T archIndex finiteIndex x μ hμ
   obtain ⟨a, ha⟩ : ∃ a : FinitePlace K → Fin n → ℕ,
-      a = fun v i => localShiftExponent v (L' (finiteIndex3 v i) ⬝ᵥ x') := ⟨_, rfl⟩
+      a = fun v i => localShiftExponent v (L' (finiteIndex v i) ⬝ᵥ x') := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b : InfinitePlace K → Fin n → ℝ,
       b = fun (w : InfinitePlace K) i => Real.log (w (L' (archIndex w i) ⬝ᵥ x')) := ⟨_, rfl⟩
-  have hXPrimeMem : x' ∈ locallyAdmissibleVectors (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex3) a := by
+  have hXPrimeMem : x' ∈ locallyAdmissibleVectors (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex) a := by
     rw [ha]
-    exact mem_local_shift_point_of_integral L' T archIndex finiteIndex3 (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT'
-  have hXPrimeValueOne : weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex3) b x' = 1 := by
+    exact mem_local_shift_point_of_integral L' T archIndex finiteIndex (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT'
+  have hXPrimeValueOne : weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex) b x' = 1 := by
     rw [hb]
-    exact weighted_archimedean_sup_log_eq_one L' T archIndex finiteIndex3 hnPos hI'
+    exact weighted_archimedean_sup_log_eq_one L' T archIndex finiteIndex hnPos hI'
   have hLogNNonneg : 0 ≤ Real.log n := Real.log_nonneg hnR
   have hLogNLeN : Real.log n ≤ n := by
     have := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < n)
@@ -196,15 +201,15 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
   have hbLeHeightAddSZero : ∀ w i, b w i ≤ absoluteLogProjectiveHeight x + S₀ := fun w i => by
     rw [hb]
     exact (hwB _ w).trans hBS
-  have hNegSchemeBound : -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex3) a b ≤ d * (R * absoluteLogProjectiveHeight x + S₀) := by
-    have h1 := selected_forms_shift_bound L' T archIndex finiteIndex3 hF' (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT' hB0 hwB
+  have hNegPlaceWeightSumBound : -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex) a b ≤ d * (R * absoluteLogProjectiveHeight x + S₀) := by
+    have h1 := selected_forms_shift_bound L' T archIndex finiteIndex hF' (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT' hB0 hwB
     rw [← ha, ← hb, hd] at h1
     calc _ ≤ R * d * B := h1
       _ = d * (R * absoluteLogProjectiveHeight x + S₀) := by
           rw [hB, hSZeroEq]
           ring
-  obtain ⟨xs, lam, hMinima⟩ := hMin n R K L' T archIndex finiteIndex3 hF' a b
-  obtain ⟨hLamPos, hlm⟩ := hExpansion K n R L' T archIndex finiteIndex3 hF' a b xs lam hMinima
+  obtain ⟨xs, lam, hMinima⟩ := hMin n R K L' T archIndex finiteIndex hF' a b
+  obtain ⟨hLamPos, hlm⟩ := hExpansion K n R L' T archIndex finiteIndex hF' a b xs lam hMinima
   have hli : LinearIndependent K xs := hMinima.1
   have htop : spanFirstVectors xs n = ⊤ := transformedFamily_top hli
   obtain ⟨minIndex, hXPrimeMemFamily, hMinIndexMinimal⟩ : ∃ minIndex, x' ∈ spanFirstVectors xs minIndex ∧ ∀ k < minIndex, x' ∉ spanFirstVectors xs k := by
@@ -303,10 +308,10 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
         Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩)
   ·
     left
-    obtain ⟨k, hk, hkLe5, hKGap⟩ := hE
-    have hOneLeK : 1 ≤ k := le_trans hOneLeMinIndex hkLe5
+    obtain ⟨k, hk, hMinIndexLeK, hKGap⟩ := hE
+    have hOneLeK : 1 ≤ k := le_trans hOneLeMinIndex hMinIndexLeK
     have hω := hWedgeRed n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1)
-      hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima (absoluteLogProjectiveHeight x) S₀ hSZeroNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hKGap
+      hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex hF' a b xs lam hMinima (absoluteLogProjectiveHeight x) S₀ hSZeroNonneg hbLeHeightAddSZero hNegPlaceWeightSumBound k hk hOneLeK hKGap
       hGMulBound
     rw [hu₁] at hω
     have e1 : (R : ℝ) ^ n * (((n : ℝ) + R + 1) * absoluteLogProjectiveHeight x /
@@ -327,14 +332,14 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
       linarith
     rw [hs₁] at hKGap
     have hN1 : 0 ≤ Real.log (placesNormProduct T) / d := div_nonneg hHeightAuxBound (by linarith)
-    have hGenusAtK := hBoundC5 n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima k hk hOneLeK
+    have hWedgeVanishingAtK := hBoundCSeven n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex hF' a b xs lam hMinima k hk hOneLeK
       (by linarith)
     refine ⟨spanFirstVectors xs k, isRigid_transformedFamily L hli hk hOneLeK ?_, ?_⟩
     · have e := wedgeVanishingSubspace_smul_forms L hMCastNeZero (wedge2 (initialRows xs k hk.le))
       rw [← hL'] at e
       rw [← e]
-      exact hGenusAtK
-    · have h1 : x' ∈ spanFirstVectors xs k := transformedFamily_mono xs hkLe5 hXPrimeMemFamily
+      exact hWedgeVanishingAtK
+    · have h1 : x' ∈ spanFirstVectors xs k := transformedFamily_mono xs hMinIndexLeK hXPrimeMemFamily
       have h2 : x = μ⁻¹ • x' := by rw [hx', smul_smul, inv_mul_cancel₀ hμ, one_smul]
       rw [h2]
       exact Submodule.smul_mem _ _ h1
@@ -346,14 +351,14 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
     have hdCastNeZero : (d : ℝ) ≠ 0 := (by linarith : (0 : ℝ) < d).ne'
     have hqNonneg : 0 ≤ q := by
       rw [hq']
-      exact div_nonneg hAffineHeightNonneg hq.le
+      exact div_nonneg hProjectiveHeightNonneg hq.le
     have hNuNonneg : 0 ≤ ν := by
       rw [hν]
       exact div_nonneg hHeightAuxBound (by linarith)
     have hLogLamRatioLt : ∀ k (hk : k < n), minIndex ≤ k →
         Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) < ν + q := by
-      intro k hk hkLe5
-      have := hE k hk hkLe5
+      intro k hk hMinIndexLeK
+      have := hE k hk hMinIndexLeK
       rwa [hs₁, ← hq', ← hν] at this
     have hsum := sum_log_le_of_gap_bound lam hLamPos hlm hOneLeMinIndex hMinIndexLeN (fun _ => hPrevLamLeOne)
       (add_nonneg hNuNonneg hqNonneg) hLogLamRatioLt
@@ -382,10 +387,10 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
         ring
       rw [hdMulNuEqLog] at e
       linarith
-    have hMinimaEstimate := hMk n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima
+    have hMinimaEstimate := hMk n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex hF' a b xs lam hMinima
     rw [Real.log_prod (fun j _ => (hLamPos j).ne')] at hMinimaEstimate
     have hAbsLowerBound := (abs_le.mp hMinimaEstimate).1
-    have hV := scaled_rank_preserved L L' m hScaledFormEntry (fun r j => (hLPrimeHeight r j).1) T archIndex finiteIndex3 hXPrimeNeZero hXPrimeIntegral hm
+    have hV := scaled_rank_preserved L L' m hScaledFormEntry (fun r j => (hLPrimeHeight r j).1) T archIndex finiteIndex hXPrimeNeZero hXPrimeIntegral hm
       hLogMLeHeightOne hInfiniteDotNeZero hT''
     rw [← ha, ← hb, hd] at hV
     have hip : 0 < ∏ w : InfinitePlace K, infiniteNorm2 w x' ^ w.mult :=
@@ -436,33 +441,33 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
       have : (0 : ℝ) ≤ d * n * H := by positivity
       rw [hZEq]
       linarith
-    have hNegLogLhsBound : -Real.log (lhs L T archIndex finiteIndex3 x) ≤
+    have hNegLogLhsBound : -Real.log (lhs L T archIndex finiteIndex x) ≤
         d * (((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x) + (n.choose 2 : ℝ) * Real.log (placesNormProduct T) := by
       have e : (d : ℝ) * (((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x) = n * (d * absoluteLogProjectiveHeight x) + d * ε' := by
         rw [hε']
         ring
       rw [← hLhsScaleEq, e]
       linarith
-    rw [frameProximitySum_eq_neg_log_div L T archIndex finiteIndex3 hx hI hT, hd, div_le_iff₀ (by linarith : (0 : ℝ) < d)]
+    rw [frameProximitySum_eq_neg_log_div L T archIndex finiteIndex hx hI hT, hd, div_le_iff₀ (by linarith : (0 : ℝ) < d)]
     have e : (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / d) * d = (n.choose 2 : ℝ) * Real.log (placesNormProduct T) := by
       rw [mul_assoc, div_mul_cancel₀ _ hdCastNeZero]
     rw [add_mul, e]
     linarith
 
 theorem uniform_split_subspace_bound : UniformSplitSubspaceFromHypotheses := by
-  intro G C₃ C₇ Cₛ exponentFn hMin hMk hBoundC5 hBalance hAuxEstimate hSc hSP hWedgeRed n R d t hn K _ _ hd L x hx hno hA T archIndex finiteIndex3
+  intro G C₃ C₇ Cₛ exponentFn hMin hMk hBoundCSeven hBalance hAuxEstimate hSc hSP hWedgeRed n R d t hn K _ _ hd L x hx hno hA T archIndex finiteIndex
     hF
   obtain ⟨-, -, -, -, -, hHeightAuxProp, hSpec25, -⟩ := height_basic_facts
   obtain ⟨-, -, hBoundSpec3, -⟩ := hSpec25 K n R L T
-  obtain ⟨m, hm, hInt, hLogLe21⟩ := hSc n R d K hd L
+  obtain ⟨m, hm, hInt, hLogLe⟩ := hSc n R d K hd L
   have hB : ((splitSubspaceCountBound n : ℕ) : ℝ) = 4 ^ n * n * ((n : ℝ) + 1) := by
     unfold splitSubspaceCountBound
     push_cast
     ring
   have hc : (0 : ℝ) ≤ 4 ^ n * n := by positivity
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
-  rcases mem_subspace_or_frameProximitySum_le G C₃ C₇ Cₛ exponentFn hMin hMk hBoundC5 hSP hWedgeRed hn hd L m hm hInt hLogLe21 T archIndex
-    finiteIndex3 hF hx hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩ | h
+  rcases mem_subspace_or_frameProximitySum_le G C₃ C₇ Cₛ exponentFn hMin hMk hBoundCSeven hSP hWedgeRed hn hd L m hm hInt hLogLe T archIndex
+    finiteIndex hF hx hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩ | h
   · exfalso
     obtain ⟨h1, h2⟩ := hHeightAuxProp K n R L r hr0
     refine hno (L r) hr0 ?_ hr

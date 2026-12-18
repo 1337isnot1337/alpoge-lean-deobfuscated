@@ -1,7 +1,7 @@
 /- Reading edition
-Combines logarithmic height estimates for powers of q, floor logarithms, remainders and
-quotients to bound every rational coordinate of the lowered solution by its target
-exponent times the scaled height parameter.
+Under arithmeticHypotheses, size bounds, J ≥ (10^4*k^8*(Q'+1))^2, and prime q ≤ 2*(fourK
+k*J)^10, proves exponentValue*log q ≤ targetExponent*(fourK k*J) and
+Q'*(integerLogHeight(numeratorValue) - exponentValue*log q) ≤ fourK k*J for each LiftedVar.
 -/
 
 import P.ExplicitBounds.L.LoweredSystemConstruction
@@ -24,12 +24,12 @@ private lemma scaleFactor_pos2 (hk : 1 ≤ k) : (0 : ℝ) < scaleFactor2 n k := 
   unfold scaleFactor2; exact_mod_cast Nat.mul_pos (by positivity) (pow_pos (by omega) 2)
 
 private lemma log_q_bounds {Q' q : ℕ} {J : ℝ} (hk : 1 ≤ k)
-    (hIndexJ : (((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) : ℝ) ≤ J) (hq : 1 < q)
+    (hJLower : (((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) : ℝ) ≤ J) (hq : 1 < q)
     (hQLe13 : (q : ℝ) ≤ 2 * (fourK k * J) ^ 10) :
     0 < Real.log q ∧ Real.log q ≤ slackEpsilon k * J ∧ Q' * Real.log q ≤ J ∧
       (Q' : ℝ) * k ^ 2 ≤ J ∧ 0 < J := by
   set m : ℝ := 10 ^ 4 * (k : ℝ) ^ 8 * (Q' + 1) with hm
-  have hJ' : m ^ 2 ≤ J := by push_cast at hIndexJ; linarith
+  have hJ' : m ^ 2 ≤ J := by push_cast at hJLower; linarith
   have hOneLeK6 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hOneLeKPowEight : (1 : ℝ) ≤ (k : ℝ) ^ 8 := one_le_pow₀ hOneLeK6
   have hKPowSixLeEight : (k : ℝ) ^ 6 ≤ (k : ℝ) ^ 8 := pow_le_pow_right₀ hOneLeK6 (by norm_num)
@@ -68,7 +68,7 @@ private lemma log_q_bounds {Q' q : ℕ} {J : ℝ} (hk : 1 ≤ k)
     nlinarith
   · nlinarith [mul_le_mul_of_nonneg_right (show 41 * (Q' : ℝ) ≤ m by linarith) hL.le]
 
-private lemma denomExponent_bounds {q : ℕ} {J : ℝ} (hL : 0 < Real.log q) (hIndexJ : 0 ≤ J)
+private lemma denomExponent_bounds {q : ℕ} {J : ℝ} (hL : 0 < Real.log q) (hJNonneg : 0 ≤ J)
     (hr : (0 : ℝ) < scaleFactor2 n k) :
     J / scaleFactor2 n k ≤ denomExponent n k q J * Real.log q ∧
       (denomExponent n k q J : ℝ) * Real.log q ≤ J / scaleFactor2 n k + Real.log q := by
@@ -129,16 +129,16 @@ private lemma support_card_le_of_total_degree_le (U : MvPolynomial ι ℤ) {k : 
 
 omit [Fintype ι] in
 private lemma abs_eval_le (U : MvPolynomial ι ℤ) (z : ι → ℤ) (w : ι → ℕ) {B : ℝ} (hB : 1 ≤ B)
-    (hz : ∀ l, |(z l : ℝ)| ≤ B ^ w l) {degreeBound7 : ℕ} {J : ℝ} (hPos24 : 0 < degreeBound7)
-    (hc : ∀ a, (degreeBound7 : ℝ) * ArithmeticCore.integerLogHeight (U.coeff a) ≤ J) :
-    |((eval z U : ℤ) : ℝ)| ≤ U.support.card * (Real.exp (J / degreeBound7) * B ^ weightedDegree w U) := by
+    (hz : ∀ l, |(z l : ℝ)| ≤ B ^ w l) {coeffHeightScale : ℕ} {J : ℝ} (hPos24 : 0 < coeffHeightScale)
+    (hc : ∀ a, (coeffHeightScale : ℝ) * ArithmeticCore.integerLogHeight (U.coeff a) ≤ J) :
+    |((eval z U : ℤ) : ℝ)| ≤ U.support.card * (Real.exp (J / coeffHeightScale) * B ^ weightedDegree w U) := by
   rw [MvPolynomial.eval_eq]
   push_cast
   refine (Finset.abs_sum_le_sum_abs _ _).trans
     ((Finset.sum_le_card_nsmul _ _ _ ?_).trans (nsmul_eq_mul _ _).le)
   intro d hd
   rw [abs_mul, Finset.abs_prod]
-  have hcd : ArithmeticCore.integerLogHeight (U.coeff d) ≤ J / degreeBound7 := by
+  have hcd : ArithmeticCore.integerLogHeight (U.coeff d) ≤ J / coeffHeightScale := by
     rw [le_div_iff₀ (by exact_mod_cast hPos24)]; linarith [hc d]
   refine mul_le_mul ((abs_le_exp_logHeight _).trans (Real.exp_le_exp.2 hcd)) ?_
     (Finset.prod_nonneg fun i _ => abs_nonneg _) (Real.exp_pos _).le
@@ -151,10 +151,10 @@ private lemma abs_eval_le (U : MvPolynomial ι ℤ) (z : ι → ℤ) (w : ι →
         rw [← pow_mul, smul_eq_mul, mul_comm]
     _ ≤ B ^ weightedDegree w U := pow_le_pow_right₀ hB (Finset.le_sup (f := Finsupp.weight w) hd)
 
-private lemma logHeight_le_rounded {q : ℕ} {J : ℝ} (hL : 0 < Real.log q) (hIndexJ : 0 ≤ J)
+private lemma logHeight_le_rounded {q : ℕ} {J : ℝ} (hL : 0 < Real.log q) (hJNonneg : 0 ≤ J)
     (hr : (0 : ℝ) < scaleFactor2 n k) {x : ℤ} {t : ℝ} (h : ArithmeticCore.integerLogHeight x ≤ t * J) :
     ArithmeticCore.integerLogHeight x ≤ ((denomExponent n k q J * ⌈(scaleFactor2 n k : ℝ) * t⌉₊ : ℕ) : ℝ) * Real.log q := by
-  have h2 := (denomExponent_bounds (n := n) (k := k) (q := q) hL hIndexJ hr).1
+  have h2 := (denomExponent_bounds (n := n) (k := k) (q := q) hL hJNonneg hr).1
   calc ArithmeticCore.integerLogHeight x ≤ t * J := h
     _ = ((scaleFactor2 n k : ℝ) * t) * (J / scaleFactor2 n k) := by field_simp
     _ ≤ (⌈(scaleFactor2 n k : ℝ) * t⌉₊ : ℝ) * (denomExponent n k q J * Real.log q) := by
@@ -168,13 +168,13 @@ private lemma fourK_cancel (hk : 1 ≤ k) (x J : ℝ) :
   have := fourK_pos hk
   constructor <;> field_simp
 
-private lemma le_fourK_mul (hk : 1 ≤ k) {J : ℝ} (hIndexJ : 0 ≤ J) : J ≤ fourK k * J :=
-  le_mul_of_one_le_left hIndexJ (by unfold fourK; exact_mod_cast (show 1 ≤ 4 * k by omega))
+private lemma le_fourK_mul (hk : 1 ≤ k) {J : ℝ} (hJNonneg : 0 ≤ J) : J ≤ fourK k * J :=
+  le_mul_of_one_le_left hJNonneg (by unfold fourK; exact_mod_cast (show 1 ≤ 4 * k by omega))
 
-private lemma mul_sub_le_of_le {Q' : ℕ} (hk : 1 ≤ k) {J a b : ℝ} (hIndexJ : 0 ≤ J)
+private lemma mul_sub_le_of_le {Q' : ℕ} (hk : 1 ≤ k) {J a b : ℝ} (hJNonneg : 0 ≤ J)
     (h : a ≤ b) : (Q' : ℝ) * (a - b) ≤ fourK k * J :=
   (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (by linarith)).trans
-    (hIndexJ.trans (le_fourK_mul hk hIndexJ))
+    (hJNonneg.trans (le_fourK_mul hk hJNonneg))
 
 private lemma nat_mul_cast_bound {a b : ℕ} {L T W : ℝ} (h : (a : ℝ) * L ≤ T * W) :
     ((a * b : ℕ) : ℝ) * L ≤ (b : ℝ) * T * W := by
@@ -183,15 +183,15 @@ private lemma nat_mul_cast_bound {a b : ℕ} {L T W : ℝ} (h : (a : ℝ) * L �
   linarith
 
 private lemma denomExponent_log_le {q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hL : 0 < Real.log q)
-    (hIndexJ : 0 ≤ J) (hr : (0 : ℝ) < scaleFactor2 n k) (hη : Real.log q ≤ slackEpsilon k * J) :
+    (hJNonneg : 0 ≤ J) (hr : (0 : ℝ) < scaleFactor2 n k) (hη : Real.log q ≤ slackEpsilon k * J) :
     (denomExponent n k q J : ℝ) * Real.log q ≤ baseExponent n k * (fourK k * J) := by
-  have h := (denomExponent_bounds (n := n) (k := k) (q := q) hL hIndexJ hr).2
+  have h := (denomExponent_bounds (n := n) (k := k) (q := q) hL hJNonneg hr).2
   rw [baseExponent, (fourK_cancel hk _ _).1]
   linarith [show (1 / (scaleFactor2 n k : ℝ) + slackEpsilon k) * J =
     J / scaleFactor2 n k + slackEpsilon k * J by ring]
 
 private lemma floorLog_estimates {Q' q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hq : 1 < q) {U : ℤ}
-    (hU : 0 < U) (hLogHeight3 : ArithmeticCore.integerLogHeight U ≤ J / 4) (hQLog : Q' * Real.log q ≤ J) (hIndexJ : 0 ≤ J) :
+    (hU : 0 < U) (hLogHeight3 : ArithmeticCore.integerLogHeight U ≤ J / 4) (hQLog : Q' * Real.log q ≤ J) (hJNonneg : 0 ≤ J) :
     ((Nat.log q U.toNat : ℕ) : ℝ) * Real.log q ≤
         1 / (4 * (fourK k : ℝ)) * (fourK k * J) ∧
       (Q' : ℝ) * (ArithmeticCore.integerLogHeight U - (Nat.log q U.toNat : ℕ) * Real.log q) ≤ fourK k * J := by
@@ -204,10 +204,10 @@ private lemma floorLog_estimates {Q' q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hq : 1 <
   calc (Q' : ℝ) * (ArithmeticCore.integerLogHeight U - (Nat.log q U.toNat : ℕ) * Real.log q) ≤ Q' * Real.log q :=
         mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
     _ ≤ J := hQLog
-    _ ≤ fourK k * J := le_fourK_mul hk hIndexJ
+    _ ≤ fourK k * J := le_fourK_mul hk hJNonneg
 
 private lemma remainder_estimates {Q' q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hq : 1 < q) {U : ℤ}
-    (hU : 0 < U) (hLogHeight3 : ArithmeticCore.integerLogHeight U ≤ J / 4) (hη : Real.log q ≤ slackEpsilon k * J) (hIndexJ : 0 ≤ J)
+    (hU : 0 < U) (hLogHeight3 : ArithmeticCore.integerLogHeight U ≤ J / 4) (hη : Real.log q ≤ slackEpsilon k * J) (hJNonneg : 0 ≤ J)
     (a : ℕ) :
     ((Nat.log q U.toNat + 1 : ℕ) : ℝ) * Real.log q ≤
         (1 / 4 + slackEpsilon k) / fourK k * (fourK k * J) ∧
@@ -217,7 +217,7 @@ private lemma remainder_estimates {Q' q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hq : 1 
   have a1 := mul_log_le_logHeight (by omega) h1
   have h3 := Int.emod_nonneg ((q : ℤ) ^ a * (q : ℤ) ^ (Nat.log q U.toNat + 1)) hU.ne'
   have h4 := Int.emod_lt_of_pos ((q : ℤ) ^ a * (q : ℤ) ^ (Nat.log q U.toNat + 1)) hU
-  refine ⟨?_, mul_sub_le_of_le hk hIndexJ
+  refine ⟨?_, mul_sub_le_of_le hk hJNonneg
     (logHeight_le_mul_log (by omega) (by rw [abs_of_nonneg h3]; exact (h4.trans h2).le))⟩
   rw [(fourK_cancel hk _ _).1]
   push_cast
@@ -236,7 +236,7 @@ private lemma quotient_abs_le {q : ℕ} {U : ℤ} (hU : 0 < U) (a i : ℕ)
   exact le_of_mul_le_mul_right ((Int.ediv_mul_le N hU.ne').trans h5) hU
 
 private lemma quotient_estimates {Q' q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hq : 1 < q) {U : ℤ}
-    (hU : 0 < U) (hIndexJ : 0 ≤ J) (hL : 0 < Real.log q) (hr : (0 : ℝ) < scaleFactor2 n k)
+    (hU : 0 < U) (hJNonneg : 0 ≤ J) (hL : 0 < Real.log q) (hr : (0 : ℝ) < scaleFactor2 n k)
     (hη : Real.log q ≤ slackEpsilon k * J) :
     ((denomExponent n k q J + 1 : ℕ) : ℝ) * Real.log q ≤
         (1 / (scaleFactor2 n k : ℝ) + 2 * slackEpsilon k) / fourK k * (fourK k * J) ∧
@@ -244,21 +244,21 @@ private lemma quotient_estimates {Q' q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hq : 1 <
         ((q : ℤ) ^ denomExponent n k q J * (q : ℤ) ^ (Nat.log q U.toNat + 1)) % U) / U) -
         ((denomExponent n k q J + 1 : ℕ) : ℝ) * Real.log q) ≤ fourK k * J := by
   obtain ⟨h1, -⟩ := pow_log_bracket hq hU
-  have h2 := (denomExponent_bounds (n := n) (k := k) (q := q) hL hIndexJ hr).2
-  refine ⟨?_, mul_sub_le_of_le hk hIndexJ
+  have h2 := (denomExponent_bounds (n := n) (k := k) (q := q) hL hJNonneg hr).2
+  refine ⟨?_, mul_sub_le_of_le hk hJNonneg
     (logHeight_le_mul_log (by omega) (quotient_abs_le hU _ _ h1))⟩
   rw [(fourK_cancel hk _ _).1]
   push_cast
   linarith [show (1 / (scaleFactor2 n k : ℝ) + 2 * slackEpsilon k) * J =
     J / scaleFactor2 n k + 2 * (slackEpsilon k * J) by ring]
 
-private lemma power_value_estimates {Q' degreeBound7 q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hq : 1 < q)
-    (hι : Fintype.card ι ≤ k) (hL : 0 < Real.log q) (hIndexJ : 0 ≤ J)
+private lemma power_value_estimates {Q' coeffHeightScale q : ℕ} {J : ℝ} (hk : 1 ≤ k) (hq : 1 < q)
+    (hι : Fintype.card ι ≤ k) (hL : 0 < Real.log q) (hJNonneg : 0 ≤ J)
     (hr : (0 : ℝ) < scaleFactor2 n k)
     (hI : (denomExponent n k q J : ℝ) * Real.log q ≤ baseExponent n k * (fourK k * J))
-    (hQK : (Q' : ℝ) * k ^ 2 ≤ J) (hQLe3 : Q' + 1 ≤ degreeBound7) {τ : ι → ℝ} {z : ι → ℤ}
+    (hQK : (Q' : ℝ) * k ^ 2 ≤ J) (hQLe3 : Q' + 1 ≤ coeffHeightScale) {τ : ι → ℝ} {z : ι → ℤ}
     (hz : ∀ l, ArithmeticCore.integerLogHeight (z l) ≤ τ l * J) {U : MvPolynomial ι ℤ} (hBound18 :
-        ArithmeticCore.PolynomialBound k degreeBound7 J U)
+        ArithmeticCore.PolynomialBound k coeffHeightScale J U)
     (hU : 0 < eval z U) :
     ((denomExponent n k q J * weightedDegree (scaledWeight n k τ) U : ℕ) : ℝ) * Real.log q ≤
         (weightedDegree (scaledWeight n k τ) U : ℝ) * baseExponent n k * (fourK k * J) ∧
@@ -270,23 +270,23 @@ private lemma power_value_estimates {Q' degreeBound7 q : ℕ} {J : ℝ} (hk : 1 
   set E := weightedDegree (scaledWeight n k τ) U
   have hPos23 : 0 < q := by omega
   have hQPos : (0 : ℝ) < q := by exact_mod_cast hPos23
-  have hPos24 : 0 < degreeBound7 := by omega
+  have hPos24 : 0 < coeffHeightScale := by omega
   have hB : (1 : ℝ) ≤ (q : ℝ) ^ I := one_le_pow₀ (by exact_mod_cast hq.le)
   have hAbsZBound : ∀ l, |(z l : ℝ)| ≤ ((q : ℝ) ^ I) ^ scaledWeight n k τ l := by
     intro l
     rw [← pow_mul, ← Real.exp_log (pow_pos hQPos _), Real.log_pow]
-    exact (abs_le_exp_logHeight _).trans (Real.exp_le_exp.2 (logHeight_le_rounded hL hIndexJ hr (hz l)))
+    exact (abs_le_exp_logHeight _).trans (Real.exp_le_exp.2 (logHeight_le_rounded hL hJNonneg hr (hz l)))
   have hcard : (U.support.card : ℝ) ≤ ((k : ℝ) + 1) ^ k := by
     exact_mod_cast (support_card_le_of_total_degree_le U hBound18.1).trans
       (Nat.pow_le_pow_right (Nat.succ_pos k) hι)
   have hEvalUPos : (0 : ℝ) < ((eval z U : ℤ) : ℝ) := by exact_mod_cast hU
-  have hpos : (0 : ℝ) < Real.exp (J / degreeBound7) * ((q : ℝ) ^ I) ^ E := by positivity
-  have h2 : ((eval z U : ℤ) : ℝ) ≤ ((k : ℝ) + 1) ^ k * (Real.exp (J / degreeBound7) * ((q : ℝ) ^ I) ^ E) :=
+  have hpos : (0 : ℝ) < Real.exp (J / coeffHeightScale) * ((q : ℝ) ^ I) ^ E := by positivity
+  have h2 : ((eval z U : ℤ) : ℝ) ≤ ((k : ℝ) + 1) ^ k * (Real.exp (J / coeffHeightScale) * ((q : ℝ) ^ I) ^ E) :=
     (le_abs_self _).trans ((abs_eval_le U z _ hB hAbsZBound hPos24 hBound18.2).trans
       (mul_le_mul_of_nonneg_right hcard hpos.le))
   have h3 : Real.log ((eval z U : ℤ) : ℝ) ≤
-      k * Real.log ((k : ℝ) + 1) + (J / degreeBound7 + ((I * E : ℕ) : ℝ) * Real.log q) := by
-    calc _ ≤ Real.log (((k : ℝ) + 1) ^ k * (Real.exp (J / degreeBound7) * ((q : ℝ) ^ I) ^ E)) :=
+      k * Real.log ((k : ℝ) + 1) + (J / coeffHeightScale + ((I * E : ℕ) : ℝ) * Real.log q) := by
+    calc _ ≤ Real.log (((k : ℝ) + 1) ^ k * (Real.exp (J / coeffHeightScale) * ((q : ℝ) ^ I) ^ E)) :=
           Real.log_le_log hEvalUPos h2
       _ = _ := by
         rw [Real.log_mul (by positivity) hpos.ne', Real.log_mul (Real.exp_pos _).ne'
@@ -299,44 +299,44 @@ private lemma power_value_estimates {Q' degreeBound7 q : ℕ} {J : ℝ} (hk : 1 
   have h7 : k * Real.log ((k : ℝ) + 1) ≤ k * k := by
     gcongr
     linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < k + 1 by positivity)]
-  have hQPrimeMulDivLeJ : (Q' : ℝ) * (J / degreeBound7) ≤ J := by
-    have hDenomPos : (0 : ℝ) < degreeBound7 := by exact_mod_cast hPos24
-    calc (Q' : ℝ) * (J / degreeBound7) ≤ degreeBound7 * (J / degreeBound7) := by gcongr; exact_mod_cast (by omega : Q' ≤ degreeBound7)
+  have hQPrimeMulDivLeJ : (Q' : ℝ) * (J / coeffHeightScale) ≤ J := by
+    have hDenomPos : (0 : ℝ) < coeffHeightScale := by exact_mod_cast hPos24
+    calc (Q' : ℝ) * (J / coeffHeightScale) ≤ coeffHeightScale * (J / coeffHeightScale) := by gcongr; exact_mod_cast (by omega : Q' ≤ coeffHeightScale)
       _ = J := by field_simp
   have hHeightSubLogBound : ArithmeticCore.integerLogHeight ((q : ℤ) ^ Nat.log q (eval z U).toNat) - ((I * E : ℕ) : ℝ) * Real.log q ≤
-      k ^ 2 + J / degreeBound7 := by
+      k ^ 2 + J / coeffHeightScale := by
     rw [sq]; linarith
   have hOneLeK6 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  calc _ ≤ (Q' : ℝ) * (k ^ 2 + J / degreeBound7) := mul_le_mul_of_nonneg_left hHeightSubLogBound (Nat.cast_nonneg _)
+  calc _ ≤ (Q' : ℝ) * (k ^ 2 + J / coeffHeightScale) := mul_le_mul_of_nonneg_left hHeightSubLogBound (Nat.cast_nonneg _)
     _ ≤ J + J := by rw [mul_add]; exact add_le_add hQK hQPrimeMulDivLeJ
     _ ≤ fourK k * J := by unfold fourK; push_cast; nlinarith
 
 theorem coordinate_height_estimates (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)
-    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {degreeBound7 Q' : ℕ} {J : ℝ}
+    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {coeffHeightScale Q' : ℕ} {J : ℝ}
     {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ}
-    {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hIndexJ : ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) ≤ J)
-    (hQ : Q' + 1 ≤ degreeBound7) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) (hq : q.Prime)
+    {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hJLower : ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) ≤ J)
+    (hQ : Q' + 1 ≤ coeffHeightScale) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k coeffHeightScale J z ρ u g τ γ) (hq : q.Prime)
     (hQLe13 : (q : ℝ) ≤ 2 * (fourK k * J) ^ 10) (l : LiftedVar ι φ s) :
     exponentValue n k q J τ z u l * Real.log q ≤ targetExponent n k τ u l * (fourK k * J) ∧
       Q' * (ArithmeticCore.integerLogHeight (numeratorValue n k q J z u l) - exponentValue n k q J τ z u l * Real.log q) ≤
         fourK k * J := by
   have hk : 1 ≤ k := by omega
   have hOneLtQ := hq.one_lt
-  obtain ⟨hL, hη, hQLog, hQK, hQAuxBound⟩ := log_q_bounds hk hIndexJ hOneLtQ hQLe13
+  obtain ⟨hL, hη, hQLog, hQK, hJPos⟩ := log_q_bounds hk hJLower hOneLtQ hQLe13
   have hr : (0 : ℝ) < scaleFactor2 n k := scaleFactor_pos2 hk
-  have hI := denomExponent_log_le (n := n) hk hL hQAuxBound.le hr hη
+  have hI := denomExponent_log_le (n := n) hk hL hJPos.le hr hη
   obtain ⟨hz, -, hu⟩ := hC
   rcases l with l | (⟨⟩ | ⟨⟨j, f⟩, a⟩)
   · exact ⟨nat_mul_cast_bound hI,
-      mul_sub_le_of_le hk hQAuxBound.le (logHeight_le_rounded hL hQAuxBound.le hr (hz l).1)⟩
-  · refine ⟨hI, mul_sub_le_of_le hk hQAuxBound.le ?_⟩
+      mul_sub_le_of_le hk hJPos.le (logHeight_le_rounded hL hJPos.le hr (hz l).1)⟩
+  · refine ⟨hI, mul_sub_le_of_le hk hJPos.le ?_⟩
     simp only [numeratorValue, ArithmeticCore.integerLogHeight, Int.cast_one, abs_one, max_self, Real.log_one]
     positivity
   · obtain ⟨hBound18, -, hpos, hLogHeight3⟩ := (hu j j.2).1 f
     fin_cases a
-    · exact floorLog_estimates hk hOneLtQ hpos hLogHeight3 hQLog hQAuxBound.le
-    · exact power_value_estimates hk hOneLtQ hι hL hQAuxBound.le hr hI hQK hQ (fun l => (hz l).1) hBound18 hpos
-    · exact remainder_estimates hk hOneLtQ hpos hLogHeight3 hη hQAuxBound.le _
-    · exact quotient_estimates hk hOneLtQ hpos hQAuxBound.le hL hr hη
+    · exact floorLog_estimates hk hOneLtQ hpos hLogHeight3 hQLog hJPos.le
+    · exact power_value_estimates hk hOneLtQ hι hL hJPos.le hr hI hQK hQ (fun l => (hz l).1) hBound18 hpos
+    · exact remainder_estimates hk hOneLtQ hpos hLogHeight3 hη hJPos.le _
+    · exact quotient_estimates hk hOneLtQ hpos hJPos.le hL hr hη
 
 end ArithBounds.WeightedHomogenization

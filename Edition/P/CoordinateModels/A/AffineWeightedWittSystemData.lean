@@ -1,6 +1,6 @@
 /- Reading edition
-Defines affine weighted systems with truncated dual bases, degree blocks, monomial
-operators, kernel bounds, and paired geometric and annihilator subspaces.
+Proves LayeredIndex finite and defines WittLiftWithBasis, AffineWeightedSystem,
+degree blocks, GoodDegreeBlock, partner, threshold, and annihilator subspaces.
 -/
 
 module
@@ -46,39 +46,39 @@ structure AffineWeightedSystem (dep : ι → ℕ) where
   Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   κ : ℝ
   X : GeometricPoint2 p Ω (coordLevel dep) κ
-  P : Orthogonal2
+  P : StripData
   ok : P.withinBounds (coordLevel dep) κ
-  linearSubstitution : ℕ
-  m : AsympMonotone X P linearSubstitution
+  liftDepth : ℕ
+  m : GeometricRepresentationLift X P liftDepth
   cut : P.R + P.Δ + 3 ≤ p
-  h : WittLiftWithBasis p (dep := dep) m.a.T linearSubstitution P.N
+  h : WittLiftWithBasis p (dep := dep) m.a.T liftDepth P.N
 attribute [instance] AffineWeightedSystem.hp
 
 namespace AffineWeightedSystem
 variable (S : AffineWeightedSystem dep)
 def degreeScale : ℝ := ∏ β : WittPolynomials.CoordIndex dep, (S.p : ℝ) ^ β.1.2
 def sizeCeiling : ℕ := ⌈S.P.N⌉₊
-def degreeBlock (t : WittPolynomials.CoordIndex dep → ℕ) : Set (WittPolynomials.CoordIndex dep → ℕ) := {d | ∀ β, d β / S.p ^ S.linearSubstitution = t β}
-def leadingCoefficientSpace (t : WittPolynomials.CoordIndex dep → ℕ) : S.m.N.Sub Unit := S.m.a.G.sub2 (S.degreeBlock t)
+def degreeBlock (t : WittPolynomials.CoordIndex dep → ℕ) : Set (WittPolynomials.CoordIndex dep → ℕ) := {d | ∀ β, d β / S.p ^ S.liftDepth = t β}
+def degreeBlockSubspace (t : WittPolynomials.CoordIndex dep → ℕ) : S.m.N.Sub Unit := S.m.a.G.sub2 (S.degreeBlock t)
 def ShiftsDegreeProjections (s : WittPolynomials.CoordIndex dep → ℕ) (f : S.m.N.toSubmoduleModel.endomorphismAlgebra) : Prop :=
-  ∀ d, f * S.m.a.G.π d = S.m.a.G.π (d + S.p ^ S.linearSubstitution • s) * f
+  ∀ d, f * S.m.a.G.π d = S.m.a.G.π (d + S.p ^ S.liftDepth • s) * f
 def levelPowerOperator (β : WittPolynomials.CoordIndex dep) : S.m.N.toSubmoduleModel.endomorphismAlgebra := S.h.μ (MvPolynomial.X β) ^ S.p ^ β.1.2
 def monomialActionKernel : S.m.N.Sub Unit := Sub.comapEnd (S.h.μ (∏ β, MvPolynomial.X β ^ (S.p ^ β.1.2 * S.sizeCeiling))) ⊥
 structure GoodDegreeBlock (t : WittPolynomials.CoordIndex dep → ℕ) (C : ℝ) : Prop where
   low : ∀ β, 2 * S.P.Δ ≤ t β / (S.p : ℝ) ^ β.1.2
   high : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3 * S.P.Δ
-  mass : |S.degreeScale * size2 (S.leadingCoefficientSpace t) - S.P.r| ≤ C * S.P.ε * S.P.r
-  ker : S.degreeScale * size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel) ≤ C * S.P.ε * S.P.r
+  mass : |S.degreeScale * relativeDimension (S.degreeBlockSubspace t) - S.P.r| ≤ C * S.P.ε * S.P.r
+  ker : S.degreeScale * relativeDimension (S.degreeBlockSubspace t ⊓ S.monomialActionKernel) ≤ C * S.P.ε * S.P.r
 def monomialActionMatrix : Matrix Unit (LayeredIndex S.p dep S.P.N) S.m.N.toSubmoduleModel.endomorphismAlgebra := fun _ a => S.h.ϱ (MvPolynomial.monomial a.1 1)
 def blockRelationSpace (t : WittPolynomials.CoordIndex dep → ℕ) (Z : S.Ω.Sub Unit) : S.m.N.Sub (LayeredIndex S.p dep S.P.N) :=
-  (S.leadingCoefficientSpace t).pow _ ⊓ Sub.comapEndMatrix S.monomialActionMatrix (S.m.lift Z)
+  (S.degreeBlockSubspace t).pow _ ⊓ Sub.comapEndMatrix S.monomialActionMatrix (S.m.lift Z)
 def partner (t : WittPolynomials.CoordIndex dep → ℕ) (b : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)) : S.m.N.Sub (LayeredIndex S.p dep S.P.N) :=
-  tensorSpan2 (b.map S.h.bas.equivFun.toLinearMap) (S.leadingCoefficientSpace t)
+  tensorSpan2 (b.map S.h.bas.equivFun.toLinearMap) (S.degreeBlockSubspace t)
 def translatedThresholdSub (z : ι → ℤ) (T : Finset ι) (θ : ℝ) : S.Ω.Sub Unit :=
-  S.X.M S.P ⊓ S.X.Y (fun β => z β.1.1) (ratIndicator (coordinatesOverSlots dep T)) 0 ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P
+  S.X.M S.P ⊓ S.X.Y (fun β => z β.1.1) (finsetIndicator (coordinatesOverSlots dep T)) 0 ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.exceptionalCell S.P
 def translatedWeightAnnihilator (z : ι → ℤ) (T : Finset ι) (θ : ℝ) : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N) :=
   WittPolynomials.truncatedAnnihilator S.p dep (PrimeFieldClosure2 S.p) S.P.N (WittPolynomials.translatedWeightAbove dep (PrimeFieldClosure2 S.p) (WittPolynomials.integerWittPoint S.p (PrimeFieldClosure2 S.p) z) (WittPolynomials.indicatorWeight2 T) θ)
-def weightedThresholdSub (ω : ι → ℝ≥0) (γ : ℝ) : S.Ω.Sub Unit := S.X.M S.P ⊓ S.X.Y 0 0 (fun β => ω β.1.1) γ ⊔ S.X.CoordPolynomial S.P
+def weightedThresholdSub (ω : ι → ℝ≥0) (γ : ℝ) : S.Ω.Sub Unit := S.X.M S.P ⊓ S.X.Y 0 0 (fun β => ω β.1.1) γ ⊔ S.X.exceptionalCell S.P
 def lowerWeightAnnihilator (ω : ι → ℝ≥0) (γ : ℝ) : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N) :=
   WittPolynomials.truncatedAnnihilator S.p dep (PrimeFieldClosure2 S.p) S.P.N (WittPolynomials.weightBelow S.p dep (PrimeFieldClosure2 S.p) (fun l => ω l) γ)
 end AffineWeightedSystem

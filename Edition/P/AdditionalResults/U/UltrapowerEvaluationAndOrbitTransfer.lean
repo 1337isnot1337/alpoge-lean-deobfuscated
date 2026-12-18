@@ -10,7 +10,7 @@ import P.AdditionalResults.O.OrbitHeightsInUltraproducts
 set_option autoImplicit false
 
 namespace DerivationHeights.ProjPolynomial
-open MvPolynomial IntermediateField Filter BoundContext E291425
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground
 noncomputable section
 variable {σ : InfiniteDepthScaling} {τ τ' : Type}
 
@@ -97,7 +97,7 @@ theorem scaledGermValuation {k : Type} [Field k] (V : Set (τ' → k)) (f' : (τ
   exact ⟨p⁻¹ * (c ^ d * q), by rw [mul_smul, mul_smul, ← hq, ← ha, ← e, hp, inv_smul_smul₀ p0]⟩
 theorem maps_zero_set_to_self (D : FrameReduction σ) {x : Fin (D.M + 1) → σ.Q} (h : D.I ≤ defectIdeal σ.Q x) : D.I ≤ defectIdeal σ.Q (map_mem2 D.F x) := fun G g =>
   (aeval_weightedCopies D.F x G).trans (h (D.maps G g))
-theorem mem_points_of_semiconjugacy (D D' : FrameReduction σ) (a : Fin (D.M + 1) → hFLe3 D'.M σ.Q) {d : ℕ} (ha : ∀ j, (a j).IsHomogeneous d)
+theorem mem_points_of_semiconjugacy (D D' : FrameReduction σ) (a : Fin (D.M + 1) → FinSuccPolynomial D'.M σ.Q) {d : ℕ} (ha : ∀ j, (a j).IsHomogeneous d)
     (h : ∀ x : Fin (D'.M + 1) → σ.Q, D'.I ≤ defectIdeal σ.Q x → ∃ c : σ.Q, c ≠ 0 ∧ weightedCopies a (map_mem2 D'.F x) = c • map_mem2 D.F (weightedCopies a x)) {x} (hx : x ∈ D'.P)
     (h0 : weightedCopies a x ≠ 0) (h1 : D.I ≤ defectIdeal σ.Q (weightedCopies a x)) (h2 : ∀ j, firstRadius (weightedCopies a x j)) : weightedCopies a x ∈ D.P := by
   obtain ⟨V, hV⟩ := exists_zeroSet_characterization D'.I

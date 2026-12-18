@@ -1,6 +1,15 @@
 /- Reading edition
-Controls weights and derivatives under dehomogenization and derives a bounded
-representation of a nonzero Frobenius lift by derivatives of a Witt coordinate polynomial.
+Relates index weight to Witt coordinate weight, shows projective evaluation, with the
+homogenizing coordinate set to one, preserves weight bounds and commutes with Frobenius
+substitution, and that dehomogenizing a nonzero homogeneous polynomial stays nonzero
+with no larger total degree. It expands projective derivatives of a homogenized
+polynomial into affine derivatives with controlled coefficient weights. Assuming the
+Witt toolkit jump-iterate property, it produces a bound depending only on the numbers of
+coordinates, levels, and the weight bound such that for every larger prime, every
+infinite field of that characteristic, and every nonzero truncated Witt polynomial of
+weight at most the bound, some nonzero dehomogenized polynomial of total degree at most
+the bound has Frobenius substitution equal to a sum of bounded-weight coefficients times
+derivatives of the polynomial at controlled index weights.
 -/
 
 import P.ExplicitBounds.W.WittPerturbationWeightFiltration
@@ -164,10 +173,10 @@ theorem projective_eval_frobenius_lift (hn : 0 < n) (f : MvPolynomial (Option (F
       (wittFrobeniusSubstitution p (fun _ : Fin s => n) K).comp (dehomogenizeNone K s) := by
     refine algHom_ext fun o => ?_
     have hWitness : (wittVariables p (fun _ : Option (Fin s) => n) K o).coeff 0 =
-        X (PolynomialElimination.map_const_bot (fun _ => hn) o) :=
-      PolynomialElimination.witt_variable_coeff_of_lt (p := p) (A := K) (PolynomialElimination.map_const_bot (fun _ => hn) o)
+        X (PolynomialElimination.baseCoord (fun _ => hn) o) :=
+      PolynomialElimination.witt_variable_coeff_of_lt (p := p) (A := K) (PolynomialElimination.baseCoord (fun _ => hn) o)
     rw [AlgHom.comp_apply, AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, map_pow, hWitness, ev_X]
-    cases o <;> simp [PolynomialElimination.map_const_bot, wittVariablesWithOne, dehomogenizeNone, wittFrobeniusSubstitution]
+    cases o <;> simp [PolynomialElimination.baseCoord, wittVariablesWithOne, dehomogenizeNone, wittFrobeniusSubstitution]
   exact DFunLike.congr_fun h f
 
 private theorem dehomogenize_eq_aeval_one (f : MvPolynomial (Option (Fin s)) K) :
@@ -308,7 +317,7 @@ theorem projective_derivative_expansion {k : ℕ} {Q : TruncWittPoly K n (Fin s)
           wittVariablesWithOne, map_one]
         ring
       rw [h0]
-      exact WittAuxiliary.HasWittDegreeBound.topPath
+      exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
     | some j =>
       have hMapSomeEqZ : CoordinateFamily.map C (wittVariablesWithOne p K s n) (some j) = z j := by rw [hz]; rfl
       have h0 : d (some j) = (z j + e (some j)) * (-e none) ^ (M + 1) := by
@@ -387,7 +396,7 @@ theorem exists_bounded_affine_derivative_sum (jump_iterate_property : wittToolki
     simp only [mul_one, WittVector.one_coeff_zero, one_pow, one_mul, ev_witt_variables] at h
     exact h
   have hQsNeZero : Qs ≠ 0 := fun h => hQNeZero (by rw [← hEvalQsEqQ, h, map_zero])
-  obtain ⟨h, δ, hDeltaBound, hhom, hDeltaLeKappa, hDFamily⟩ := hκ p (lt_of_le_of_lt (Nat.le_add_right _ _) hp) K
+  obtain ⟨h, δ, hHNeZero, hhom, hDeltaLeKappa, hDFamily⟩ := hκ p (lt_of_le_of_lt (Nat.le_add_right _ _) hp) K
     (Option (Fin s)) (fun _ => n) Qs ((n * k : ℕ) : ℝ) (fun _ => hn) (by simp) hQsNeZero hQsBound le_rfl
   have hHomFamilyBound := mem_span_derivative_products hQsBound (homogeneous_lift_exactWeight (fun _ => hn) hhom) hDFamily
   set G : Set (TruncWittPoly K n (Fin s)) := {x | ∃ J : WittMultiIndex fun _ : Fin s => n,
@@ -424,7 +433,7 @@ theorem exists_bounded_affine_derivative_sum (jump_iterate_property : wittToolki
     exact key I hI A hA
   obtain ⟨m, f, g, hfg⟩ := Submodule.mem_span_set'.1 hσ
   choose J hIndexJ A hA hgA using fun i => (g i).2
-  refine ⟨m, J, fun i => f i • A i, dehomogenizeNone K s h, dehomogenize_ne_zero_of_homogeneous hhom hDeltaBound,
+  refine ⟨m, J, fun i => f i • A i, dehomogenizeNone K s h, dehomogenize_ne_zero_of_homogeneous hhom hHNeZero,
     (total_degree_dehomogenize_le hhom).trans (hDeltaLeKappa.trans (Nat.le_add_right _ _)), ?_,
     fun i => ⟨hIndexJ i, Submodule.smul_mem _ _ (hA i)⟩⟩
   rw [← hfg]

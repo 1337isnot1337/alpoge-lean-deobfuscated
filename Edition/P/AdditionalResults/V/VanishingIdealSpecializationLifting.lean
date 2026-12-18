@@ -14,12 +14,12 @@ open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 variable {k L Ω ι σ τ κ : Type} [Field k] [Field L] [Algebra k L] [Field Ω] [Algebra k Ω] {g G : ℕ} {y : τ → L} {w : κ → L}
 
-theorem m768693 {u : ι → L} {P} : P ∈ defectIdeal k u ↔ aeval u P = 0 := Iff.rfl
+theorem mem_defectIdeal {u : ι → L} {P} : P ∈ defectIdeal k u ↔ aeval u P = 0 := Iff.rfl
 theorem reindex2 {u : ι → L} {z : ι → Ω} (h : defectIdeal k u ≤ defectIdeal k z) (f : σ → ι) {u' z'} (e : ∀ i, u (f i) = u' i) (e' : ∀ i, z (f i) = z' i) :
     defectIdeal k u' ≤ defectIdeal k z' := fun R n => by
   obtain rfl : u ∘ f = u' := funext e
   obtain rfl : z ∘ f = z' := funext e'
-  rw [m768693, ← aeval_rename] at n ⊢
+  rw [mem_defectIdeal, ← aeval_rename] at n ⊢
   exact h n
 theorem sum_product_of_injective_placement [IsAlgClosed Ω] {u : ι → L} {z : ι → Ω} (h : defectIdeal k u ≤ defectIdeal k z) : ∃ (O : ValuationSubring L) (ξ : O →+* Ω),
     (∀ P : MvPolynomial ι k, ∃ m, ξ ⟨aeval u P, m⟩ = aeval z P) ∧ ∀ a : O, ξ a = 0 ↔ O.valuation a < 1 := by
@@ -57,7 +57,7 @@ theorem degree_le_of_bounded_shear {u : ι → L} {a : L} (i : IsIntegral (Algeb
 theorem isIntegral_adjoin_of_mem {s : Set L} {a : L} (h : a ∈ s) : IsIntegral (Algebra.adjoin k s) a :=
   isIntegral_algebraMap (x := (⟨a, Algebra.subset_adjoin h⟩ : Algebra.adjoin k s))
 variable [CharZero k]
-theorem o153732 (n : ℕ) : ∀ (σ : Type) [Fintype σ] (p : σ → MvPolynomial κ k), card σ ≤ n → (∀ i, (p i).totalDegree ≤ 1) →
+theorem exists_algebraicIndependent_affineLinear_integral (n : ℕ) : ∀ (σ : Type) [Fintype σ] (p : σ → MvPolynomial κ k), card σ ≤ n → (∀ i, (p i).totalDegree ≤ 1) →
     (∀ l, IsIntegral (Algebra.adjoin k (range fun i => aeval w (p i))) (w l)) → ∃ (σ : Type) (_ : Fintype σ) (p : σ → MvPolynomial κ k),
       card σ ≤ n ∧ (∀ i, (p i).totalDegree ≤ 1) ∧ (∀ l, IsIntegral (Algebra.adjoin k (range fun i => aeval w (p i))) (w l)) ∧
         AlgebraicIndependent k fun i => aeval w (p i) := by
@@ -165,15 +165,15 @@ theorem defectIdeal_le_of_linear_coords (F : ModPReduction k g y w) {z : κ → 
     rw [hAevalOption, AlgebraicIndependent.option_iff] at n
     exact n.2 i.isAlgebraic
   obtain ⟨W, pr, hWDeg, r⟩ := paired_common_condition_proof o r
-  have s := h (aeval q W) (m768693.2 (by rw [comp_aeval_apply, r])) ((totalDegree_aeval_le_mul3 d W).trans ((mul_one _).trans_le
+  have s := h (aeval q W) (mem_defectIdeal.2 (by rw [comp_aeval_apply, r])) ((totalDegree_aeval_le_mul3 d W).trans ((mul_one _).trans_le
     ((totalDegree_le_of_dvd_of_isDomain hWDeg o).trans b)))
-  rw [m768693, hAevalOption] at n
+  rw [mem_defectIdeal, hAevalOption] at n
   rw [hAevalOption] at r
   obtain ⟨U, rfl⟩ := coordWeight a pr r n
-  rw [m768693, map_mul, ← comp_aeval_apply, s, zero_mul]
+  rw [mem_defectIdeal, map_mul, ← comp_aeval_apply, s, zero_mul]
 theorem defectIdeal_le_of_low_degree_vanishing [IsAlgClosed Ω] (F : ModPReduction k g y w) {z : κ → Ω} (h : ∀ P ∈ defectIdeal k w, P.totalDegree ≤ T 8 g → aeval z P = 0) : defectIdeal k w ≤ defectIdeal k z := by
   classical
-  obtain ⟨σ, _, p, c, d, i, a⟩ := o153732 (w := w) _ κ X le_rfl (by simp) fun l => isIntegral_adjoin_of_mem (k := k) ⟨l, aeval_X _ _⟩
+  obtain ⟨σ, _, p, c, d, i, a⟩ := exists_algebraicIndependent_affineLinear_integral (w := w) _ κ X le_rfl (by simp) fun l => isIntegral_adjoin_of_mem (k := k) ⟨l, aeval_X _ _⟩
   choose M m e using fun l => degree_le_of_bounded_shear (i l)
   obtain ⟨Z, hFiniteSols⟩ : ∃ Z : Finset (κ → Ω), ∀ x : κ → Ω, (∀ l, aeval (fun o : Option σ => o.elim (x l) fun i => aeval z (p i)) (M l) = 0) → x ∈ Z :=
     ⟨Fintype.piFinset fun l => ((optionEquivLeft k σ (M l)).map (aeval fun i => aeval z (p i) : _ →ₐ[k] Ω)).roots.toFinset, fun x o =>
@@ -192,7 +192,7 @@ theorem defectIdeal_le_of_low_degree_vanishing [IsAlgClosed Ω] (F : ModPReducti
     rw [map_prod] at q
     refine q (Finset.prod_eq_zero (Finset.mem_erase.2 ⟨n, hFiniteSols x fun l => reindex2 hx (fun o => o.elim (.inr l) (.inl ∘ some)) ?_ ?_ (e l)⟩) ?_)
     iterate 2 rintro (_ | _) <;> rfl
-    have := m768693.1 (@hx (rename .inr θ - X (.inl none)) (m768693.2 (by simp [aeval_rename])))
+    have := mem_defectIdeal.1 (@hx (rename .inr θ - X (.inl none)) (mem_defectIdeal.2 (by simp [aeval_rename])))
     simpa [aeval_rename, hThetaEq, mul_sub, Algebra.smul_def, mul_comm] using this
   exact reindex2 hx .inr (fun _ => rfl) fun _ => rfl
 theorem cut2 : EquationHeightBound := fun k _ _ _ _ _ _ _ _ _ _ _ _ F Ω _ _ z h R n => (algebraMap Ω (AlgebraicClosure Ω)).injective

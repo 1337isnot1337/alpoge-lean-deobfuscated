@@ -36,7 +36,7 @@ def ShapeMonomialBound : Prop := PolynomialBoundProperties → ∀ (s r D W T θ
   [DecidableEq φ] (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r), StageParameterHypotheses D W T θ e t g P 𝓛 →
     (∀ l : Fin s ⊕ Fin r, Bounded2 ((g + 2) ^ 4) (coord2 (γ := 𝓛.γ) (φ := φ) l)) ∧
     (∀ (l : Fin s ⊕ Fin r) (k : Fin s), Bounded2 ((g + 2) ^ 4) (tangentVariable (γ := 𝓛.γ) (φ := φ) l k)) ∧
-    (∀ a, Bounded2 ((g + 2) ^ 4) (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
+    (∀ a, Bounded2 ((g + 2) ^ 4) (unitFactorVariable (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
     (∀ a, Bounded2 ((g + 2) ^ 4) (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
     (∀ (j : Fin (s + 1)) (f : φ) (q : Fin (s + r) × Fin (s + r)), Bounded2 ((g + 2) ^ 4) (triangular (γ := 𝓛.γ) j f q)) ∧
     (∀ j f i, Bounded2 ((g + 2) ^ 4) (kindOneTerm (γ := 𝓛.γ) P j f i)) ∧
@@ -58,7 +58,7 @@ def UnivariateRelationBound : Prop := PolynomialBoundProperties → ∀ (s r D W
 def ClearedStageNumeratorBounds : Prop := ∀ (s r D W T θ e t g : ℕ) (φ : Type) [Fintype φ] [DecidableEq φ]
   (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r),
     (∀ k a, Bounded2 ((g + 2) ^ 4) a → Bounded2 ((g + 2) ^ 20) (scaledPoly P 𝓛 g k a)) →
-    (∀ a, Bounded2 ((g + 2) ^ 4) (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
+    (∀ a, Bounded2 ((g + 2) ^ 4) (unitFactorVariable (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
     (∀ a, Bounded2 ((g + 2) ^ 4) (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
     (∀ (j : Fin (s + 1)) (f : φ) (q : Fin (s + r) × Fin (s + r)), Bounded2 ((g + 2) ^ 4) (triangular (γ := 𝓛.γ) j f q)) →
     (∀ j f i, Bounded2 ((g + 2) ^ 4) (kindOneTerm (γ := 𝓛.γ) P j f i)) →
@@ -111,7 +111,7 @@ def StageDenominatorCancellation : Prop := ComplementaryPowerCancellation → �
   ∀ (R : Type) [CommRing R] (c : 𝓛.γ → R) (x : SectionInputIndex s r φ → R) (E : R),
     evaluationHom2 c x (exists_shift_large_norm_denominator P 𝓛 g) * E = 1 → let z := clearedRepresentatives P 𝓛 D W T e t g c x E
     ∀ f (j : Fin (s + 1)), let κ := P.shape f; let u := z.u κ.real; let v := z.v κ.real
-      z.β (some j) f * u ^ κ.exists_prime_valuation_of_not_integral D W * v ^ P.G j =
+      z.β (some j) f * u ^ κ.kindExponent D W * v ^ P.G j =
         (∏ l, z.x l) ^ D * (∏ i : Fin (s + r) with j.val ≤ i.val, z.b j f (i, i)) ^ (T - 2 * P.y j - 1)
 
 def StageFactorBoundsTransfer : Prop := ComplementaryPowerCancellation → StageFactorEvaluation → DependentJacobianSpecialization → ∀ (s r D W T θ e t g : ℕ)
@@ -141,7 +141,7 @@ def StageInputReconstruction : Prop := ComplementaryPowerCancellation → ∀ (s
   ∀ (R : Type) [CommRing R] (c : 𝓛.γ → R) (x : SectionInputIndex s r φ → R) (E : R),
     evaluationHom2 c x (exists_shift_large_norm_denominator P 𝓛 g) * E = 1 → let z := clearedRepresentatives P 𝓛 D W T e t g c x E
     ∀ (j : Option (Fin (s + 1))) f, z.β j f = E * evaluationHom2 c x (betaNumeratorPoly P 𝓛 D W T e t g j f) ∧
-      ∀ i, P.int_matrix_ext_of_mod_mul_vec z j f i = E * evaluationHom2 c x (entryNumeratorPoly P 𝓛 g (j.getD 0) f i)
+      ∀ i, P.variableAssignment z j f i = E * evaluationHom2 c x (entryNumeratorPoly P 𝓛 g (j.getD 0) f i)
 
 def SectionInputsOfAllEntries : Prop := ∀ (s r : ℕ) (φ F : Type) [Field F] (P : Wiring s r φ) (z : SystemData2 s r φ F)
   (q : F → Prop), P.allEntriesSatisfy z q → ∀ l, q (tailCoords z l)
@@ -158,10 +158,10 @@ def ClearedEvaluationBound : Prop := ComplementaryPowerCancellation → StageFac
     eval z.x (jacobian5 fun i => subst c (𝓛.ρ i)) ≠ 0 →
     let ev := evaluationHom2 c (tailCoords z); let δ := ev (exists_shift_large_norm_denominator P 𝓛 g)
     ∀ (j : Fin (s + 1)) f,
-      (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inl (.inl o)))) / δ = P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inl (.inl o)))) ∧
-      (∀ l, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inl (.inr l)))) / δ = P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inl (.inr l)))) ∧
-      (∀ i, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inr (none, i)))) / δ = P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inr (none, i)))) ∧
-      (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inr o)) / δ = P.int_matrix_ext_of_mod_mul_vec z j f (.inr o)) ∧
+      (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inl (.inl o)))) / δ = P.variableAssignment z j f (.inl (.inl (.inl o)))) ∧
+      (∀ l, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inl (.inr l)))) / δ = P.variableAssignment z j f (.inl (.inl (.inr l)))) ∧
+      (∀ i, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inr (none, i)))) / δ = P.variableAssignment z j f (.inl (.inr (none, i)))) ∧
+      (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inr o)) / δ = P.variableAssignment z j f (.inr o)) ∧
       ∀ o, ev (betaNumeratorPoly P 𝓛 D W T e t g o f) / δ = z.β o f
 
 def CoordinateQuotientBound : Prop := ComplementaryPowerCancellation → StageFactorEvaluation → DependentJacobianSpecialization → StageDenominatorNonvanishing → ∀ (s r D W T θ e t g : ℕ)

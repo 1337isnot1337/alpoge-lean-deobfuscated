@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 ENNReal
+open MvPolynomial IntermediateField Filter ArithmeticBackground ENNReal
 noncomputable section
 
 theorem Scheme2.aeval_mem_of_coeffs_mem3 {ι : Type} (K : IntermediateField ℚ Qbar) (P : MvPolynomial ι Qbar)
@@ -456,7 +456,7 @@ theorem Scheme2.exists_mem_eval_ne_zero (S : Scheme2 Qbar) {x} (hx : S.HasDenseR
 
 namespace InfiniteDepthScaling
 variable (σ : InfiniteDepthScaling) {ι : Type} [Fintype ι]
-def relfinrank_bounds_of_orbit_card (S : Scheme2 Qbar) (x : S.ι → Qbar) (n : σ.I → ℕ) : S.ι → σ.Q := fun j => ((fun i => S.map_mem2^[n i] x j : σ.I → Qbar) : σ.Q)
+def iteratePoint (S : Scheme2 Qbar) (x : S.ι → Qbar) (n : σ.I → ℕ) : S.ι → σ.Q := fun j => ((fun i => S.map_mem2^[n i] x j : σ.I → Qbar) : σ.Q)
 def IsComparableToPower (d : ℕ) (n : σ.I → ℕ) : Prop := ∃ c C : ℝ, 0 < c ∧ ∀ᶠ i in σ.U, c * d ^ n i ≤ σ.J i ∧ σ.J i ≤ C * d ^ n i
 theorem on_map_of_algebra {Ω : Type} [Field Ω] [Algebra Qbar Ω] (S : Scheme2 Qbar) {y : S.ι → Ω} (hy : S.On2 y) :
     S.On2 (S.map_mem2 y) := by
@@ -474,11 +474,11 @@ theorem on_iterate_of_algebra {Ω : Type} [Field Ω] [Algebra Qbar Ω] (S : Sche
     rw [Function.iterate_succ_apply']
     exact on_map_of_algebra S ih
 
-theorem on_ultraOrbit (S : Scheme2 Qbar) {x} (hx : S.On2 x) (n : σ.I → ℕ) : S.On2 (σ.relfinrank_bounds_of_orbit_card S x n) := by
+theorem on_ultraOrbit (S : Scheme2 Qbar) {x} (hx : S.On2 x) (n : σ.I → ℕ) : S.On2 (σ.iteratePoint S x n) := by
   intro P hP
   rw [defectIdeal, RingHom.mem_ker]
   let φ : (σ.I → Qbar) →ₐ[Qbar] σ.Q := { Germ.coeRingHom (σ.U : Filter σ.I) with commutes' := fun _ => rfl }
-  have hφ : σ.relfinrank_bounds_of_orbit_card S x n = fun j => φ (fun i => S.map_mem2^[n i] x j) := rfl
+  have hφ : σ.iteratePoint S x n = fun j => φ (fun i => S.map_mem2^[n i] x j) := rfl
   have hP0 : aeval (fun j i => S.map_mem2^[n i] x j) P = 0 := by
     funext i
     have h := on_iterate_of_algebra S hx (n i) hP
@@ -486,7 +486,7 @@ theorem on_ultraOrbit (S : Scheme2 Qbar) {x} (hx : S.On2 x) (n : σ.I → ℕ) :
     have e := MvPolynomial.comp_aeval_apply (fun j i => S.map_mem2^[n i] x j) (Pi.evalAlgHom Qbar (fun _ => Qbar) i) P
     simpa using e.trans h
   rw [hφ, ← MvPolynomial.comp_aeval_apply, hP0, map_zero]
-theorem map_ultraOrbit_eq_succ (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) : S.map_mem2 (σ.relfinrank_bounds_of_orbit_card S x n) = σ.relfinrank_bounds_of_orbit_card S x fun i => n i + 1 := by
+theorem map_ultraOrbit_eq_succ (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) : S.map_mem2 (σ.iteratePoint S x n) = σ.iteratePoint S x fun i => n i + 1 := by
   funext j
   have key : ∀ (f : S.ι → σ.I → Qbar) (P : MvPolynomial S.ι Qbar),
       aeval (fun k => ((f k : σ.I → Qbar) : σ.Q)) P = ((fun i => aeval (fun k => f k i) P : σ.I → Qbar) : σ.Q) := by
@@ -524,9 +524,9 @@ theorem IsComparableToPower.sub2 {σ : InfiniteDepthScaling} {d : ℕ} {n : σ.I
     rw [← pow_add, Nat.add_sub_cancel' hui]
   rw [e] at hi
   exact ⟨by rw [mul_assoc]; exact hi.1, by rw [mul_assoc]; exact hi.2⟩
-theorem ultraOrbit_small (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (h : σ.IsComparableToPower S.d n) (j) : σ.Small2 (σ.relfinrank_bounds_of_orbit_card S x n j) := by
+theorem ultraOrbit_small (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (h : σ.IsComparableToPower S.d n) (j) : σ.Small2 (σ.iteratePoint S x n j) := by
   obtain ⟨K, hK, hmem, -⟩ := S.exists_number_field_containing_orbit x
-  have hrep : ∀ᶠ i in σ.U, σ.rep (σ.relfinrank_bounds_of_orbit_card S x n j) i = S.map_mem2^[n i] x j :=
+  have hrep : ∀ᶠ i in σ.U, σ.rep (σ.iteratePoint S x n j) i = S.map_mem2^[n i] x j :=
     σ.rep_coe fun i => S.map_mem2^[n i] x j
   refine ⟨⟨Module.finrank ℚ K, hrep.mono fun i hi => ?_⟩, ?_, ?_⟩
   · rw [hi]
@@ -535,7 +535,7 @@ theorem ultraOrbit_small (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (h : σ.IsCom
   · obtain ⟨C, hC⟩ := badPlaceMass_bounded_on_field K
     refine le_antisymm ?_ bot_le
     rw [scaledBadPlaceMass, ultralimit_eq_scaled_ultralimit_of_real]
-    calc σ.scaledUltralimit (fun i => ENNReal.ofReal (badPlaceMass (σ.rep (σ.relfinrank_bounds_of_orbit_card S x n j) i)))
+    calc σ.scaledUltralimit (fun i => ENNReal.ofReal (badPlaceMass (σ.rep (σ.iteratePoint S x n j) i)))
         ≤ σ.scaledUltralimit (fun _ => ENNReal.ofReal C) := σ.scaled_ultralimit_le_of_eventually (hrep.mono fun i hi => by
           rw [hi]; exact ENNReal.ofReal_le_ofReal (hC _ (hmem _ _)))
       _ = 0 := σ.scaled_ultralimit_const_eq_zero ENNReal.ofReal_ne_top
@@ -543,11 +543,11 @@ theorem ultraOrbit_small (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (h : σ.IsCom
     obtain ⟨C, hC⟩ := S.height_coord_iterate_le x
     have hRepOne : ∀ᶠ i in σ.U, σ.rep 1 i = 1 :=
       (σ.eventually_rep_field_ops 1 1 1 0).mono fun i hi => by simpa using hi.2.2.2.2.1
-    have hf : ∀ᶠ i in σ.U, (fun l => σ.rep (![1, σ.relfinrank_bounds_of_orbit_card S x n j] l) i) = ![1, S.map_mem2^[n i] x j] :=
+    have hf : ∀ᶠ i in σ.U, (fun l => σ.rep (![1, σ.iteratePoint S x n j] l) i) = ![1, S.map_mem2^[n i] x j] :=
       (hRepOne.and hrep).mono fun i hi => by
         funext l; fin_cases l <;> simp [hi.1, hi.2]
     have hle : ∀ᶠ i in σ.U,
-        c * algebraicTupleLogHeight (fun l => σ.rep (![1, σ.relfinrank_bounds_of_orbit_card S x n j] l) i) ≤ max C 0 * σ.J i + 0 :=
+        c * algebraicTupleLogHeight (fun l => σ.rep (![1, σ.iteratePoint S x n j] l) i) ≤ max C 0 * σ.J i + 0 :=
       (hf.and hIndexJ).mono fun i hi' => by
         obtain ⟨hi, hJi, -⟩ := hi'
         rw [hi, add_zero]
@@ -563,13 +563,13 @@ theorem ultraOrbit_small (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (h : σ.IsCom
     rw [htop, ENNReal.mul_top (ENNReal.ofReal_pos.2 hc).ne'] at hlim
     exact ENNReal.ofReal_ne_top (top_le_iff.1 hlim)
 theorem ultraHeight_ultraOrbit_eq (S : Scheme2 Qbar) (x : S.ι → Qbar) (n : σ.I → ℕ) :
-    σ.indicatorWeight (σ.relfinrank_bounds_of_orbit_card S x n) = σ.ultralimitFiltration fun i => algebraicTupleLogHeight (S.map_mem2^[n i] x) := by
-  have h : ∀ᶠ i in σ.U, ∀ j, σ.rep (σ.relfinrank_bounds_of_orbit_card S x n j) i = S.map_mem2^[n i] x j :=
+    σ.indicatorWeight (σ.iteratePoint S x n) = σ.ultralimitFiltration fun i => algebraicTupleLogHeight (S.map_mem2^[n i] x) := by
+  have h : ∀ᶠ i in σ.U, ∀ j, σ.rep (σ.iteratePoint S x n j) i = S.map_mem2^[n i] x j :=
     Filter.eventually_all.2 fun j => σ.rep_coe (fun i => S.map_mem2^[n i] x j)
   unfold indicatorWeight ultralimitFiltration
   refine Filter.limsup_congr (h.mono fun i hi => ?_)
   dsimp only
-  rw [show (fun j => σ.rep (σ.relfinrank_bounds_of_orbit_card S x n j) i) = S.map_mem2^[n i] x from funext hi]
+  rw [show (fun j => σ.rep (σ.iteratePoint S x n j) i) = S.map_mem2^[n i] x from funext hi]
 theorem abs_height_iterate_sub_le (S : Scheme2 Qbar) (u : ℕ) : ∃ B : ℝ, ∀ y : S.ι → Qbar, S.On2 y →
     |algebraicTupleLogHeight (S.map_mem2^[u] y) - (S.d : ℝ) ^ u * algebraicTupleLogHeight y| ≤ B := by
   obtain ⟨C, hC⟩ := S.abs_height_map_sub_le
@@ -619,8 +619,8 @@ theorem height_iterate_comparable_scale (S : Scheme2 Qbar) {x} (hx : S.HasDenseR
       _ ≤ max (C' / c) 0 * σ.J i := by
         apply mul_le_mul (le_max_left _ _) h1 (mul_pos hc hp).le (le_max_right _ _)
 theorem ultraHeight_ultraOrbit_finite_scaling (S : Scheme2 Qbar) {x} (hx : S.HasDenseRange x) (hn : 1 < S.n) (n : σ.I → ℕ) (h : σ.IsComparableToPower S.d n) :
-    σ.indicatorWeight (σ.relfinrank_bounds_of_orbit_card S x n) ≠ 0 ∧ σ.indicatorWeight (σ.relfinrank_bounds_of_orbit_card S x n) ≠ ⊤ ∧
-      ∀ u : ℕ, (S.d : ℝ≥0∞) ^ u * σ.indicatorWeight (σ.relfinrank_bounds_of_orbit_card S x fun i => n i - u) = σ.indicatorWeight (σ.relfinrank_bounds_of_orbit_card S x n) := by
+    σ.indicatorWeight (σ.iteratePoint S x n) ≠ 0 ∧ σ.indicatorWeight (σ.iteratePoint S x n) ≠ ⊤ ∧
+      ∀ u : ℕ, (S.d : ℝ≥0∞) ^ u * σ.indicatorWeight (σ.iteratePoint S x fun i => n i - u) = σ.indicatorWeight (σ.iteratePoint S x n) := by
   obtain ⟨a, b, ha, hb, hab⟩ := σ.height_iterate_comparable_scale S hx hn n h
   rw [σ.ultraHeight_ultraOrbit_eq]
   refine ⟨?_, ?_, fun u => ?_⟩

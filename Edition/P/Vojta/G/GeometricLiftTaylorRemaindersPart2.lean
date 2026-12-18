@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.V.WittConstruction.GeomLift
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.AuxiliaryTower
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial QuantitativeInputs)
 
 section PrimeSection2
 variable {p : ℕ} [Fact p.Prime]

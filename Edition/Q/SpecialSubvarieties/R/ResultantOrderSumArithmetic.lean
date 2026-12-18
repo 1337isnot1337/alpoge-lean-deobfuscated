@@ -1,6 +1,24 @@
 /- Reading edition
-Proves an arithmetic estimate showing that a sum of decreasing order terms s − iW is
-positive and dominates the degree times the count, up to a factor eight times (M+1)².
+Q.M36501 (project-zilber-pink) · Arithmetic bound for the resultant order sum
+
+In `WittAuxiliary.Elimination`, `weight_sum_pos_and_degree_bound` (`w780040`, source lines 9–49)
+takes natural numbers δ, W, s, M, N with 0 < δ, 0 < W, 0 < s, N ≤ M * s and δ * W ≤ 2 * N.
+These inequalities force both M and N to be positive since 0 < δ * W ≤ 2 * N and N ≤ M * s.
+Writing S = ∑ i ∈ range δ, (s - i * W) with truncated
+natural-number subtraction, it proves
+
+  0 < S   and   δ * N ≤ 8 * (M + 1) ^ 2 * S.
+
+Positivity holds because 0 < δ and the i = 0 term is s > 0 (lines 14–15). Let q = s / (2 * W),
+so q * (2 * W) ≤ s < (q + 1) * (2 * W) (16–22). For any c ≤ δ with c ≤ q + 1, every i < c
+satisfies 2 * (i * W) ≤ s and hence s ≤ 2 * (s - i * W), giving c * s ≤ 2 * S (23–33). Using
+δ * N ≤ M * (δ * s) (34–36), the proof splits on δ vs. q + 1:
+· If δ ≤ q + 1, taking c = δ gives δ * N ≤ 2 * M * S ≤ 8 * (M + 1) ^ 2 * S (37–40).
+· If q + 1 ≤ δ, then δ * W ≤ 2 * M * s ≤ 4 * M * (q + 1) * W, so 0 < W gives
+  δ ≤ 4 * M * (q + 1); taking c = q + 1 gives δ * N ≤ 8 * M ^ 2 * S ≤ 8 * (M + 1) ^ 2 * S
+  (41–49).
+
+Called by Q.M54146 (`WittAuxiliary.elim`) with δ the sum of the two univariate degrees.
 -/
 
 module

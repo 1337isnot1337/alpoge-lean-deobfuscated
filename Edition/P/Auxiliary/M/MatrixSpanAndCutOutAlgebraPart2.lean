@@ -19,29 +19,29 @@ variable {M : SubmoduleModel.{0} ℚ} {ι ι' κ κ' μ μ' : Type} [Fintype ι]
   [Fintype μ] [Fintype μ']
 
 theorem mem_product_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
-    x ∈ (importedIteratedJumpAckermannBound p K).1 ↔ ∀ k, (fun _ => act2 M.W p x k) ∈ (K k).1 := by
-  simp only [importedIteratedJumpAckermannBound, mem_finset_inf, mem_univ, forall_true_left]
+    x ∈ (matrixComapInf p K).1 ↔ ∀ k, (fun _ => act2 M.W p x k) ∈ (K k).1 := by
+  simp only [matrixComapInf, mem_finset_inf, mem_univ, forall_true_left]
   rfl
 
 theorem cutOut_fromRows (p : Matrix κ μ ℚ) (p' : Matrix κ' μ ℚ) (K : κ → M.Sub Unit) (K' : κ' → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (fromRows p p') (Sum.elim K K') = importedIteratedJumpAckermannBound p K ⊓ importedIteratedJumpAckermannBound p' K' :=
+    matrixComapInf (fromRows p p') (Sum.elim K K') = matrixComapInf p K ⊓ matrixComapInf p' K' :=
   ext2 fun x => by simp only [mem_product_iff, Sub.mem_inf2, arithmeticAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr]
 
 theorem cutOut_fromBlocks (p : Matrix κ μ ℚ) (p' : Matrix κ' μ' ℚ) (K : κ → M.Sub Unit) (K' : κ' → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (fromBlocks p 0 0 p') (Sum.elim K K') = (importedIteratedJumpAckermannBound p K).blockSum (importedIteratedJumpAckermannBound p' K') :=
+    matrixComapInf (fromBlocks p 0 0 p') (Sum.elim K K') = (matrixComapInf p K).blockSum (matrixComapInf p' K') :=
   ext2 fun x => by
     simp only [mem_product_iff, mem_prod2, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, add_zero, zero_add, Sum.forall, Sum.elim_inl,
       Sum.elim_inr]
 
-theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound p K = ⊤ := by simp [importedIteratedJumpAckermannBound]
+theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : matrixComapInf p K = ⊤ := by simp [matrixComapInf]
 
 theorem inf_pow_comap_eq_cutOut (m : Matrix μ' μ ℚ) (K : κ → M.Sub Unit) :
-    ((univ.inf K).pow μ').comap2 m = importedIteratedJumpAckermannBound (m.submatrix Prod.fst id) (K ∘ (Prod.snd : μ' × κ → κ)) :=
+    ((univ.inf K).pow μ').comap2 m = matrixComapInf (m.submatrix Prod.fst id) (K ∘ (Prod.snd : μ' × κ → κ)) :=
   ext2 fun x => by
     simp only [mem_product_iff, mem_comap2, Sub.mem_step_iff_fixed, mem_finset_inf, mem_univ, forall_true_left, Prod.forall]
     rfl
 
-theorem ones_comap_eq_inf (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound (of fun _ (_ : Unit) => 1) K = univ.inf K :=
+theorem ones_comap_eq_inf (K : κ → M.Sub Unit) : matrixComapInf (of fun _ (_ : Unit) => 1) K = univ.inf K :=
   inf_congr rfl fun k _ => by
     have : (fun (_ : Unit) (_ : Unit) => (1 : ℚ)) = (1 : Matrix Unit Unit ℚ) := by ext; simp
     exact (congrArg (comap2 · (K k)) this).trans (comap_one _)

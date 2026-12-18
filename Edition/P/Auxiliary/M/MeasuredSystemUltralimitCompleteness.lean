@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a measured system from componentwise ultralimits and proves completeness when
-all components in a countable intersection of ultrafilter sets are complete.
+Builds the ultralimit measured system, proves completeness via an ℕ∞ cutoff when M i
+is complete on a countable intersection of sets in 𝒰, and yields a strict quotient.
 -/
 
 module
@@ -35,12 +35,12 @@ theorem is_measured_system_ultraRel : IsMeasuredSystem (SubmoduleModel.stack fun
     obtain ⟨T, rfl⟩ := SubmoduleModel.piSub_bijective.2 B
     refine tendsto_nhds_unique (tendsto_rel_piSub 𝒰 M S T) ?_
     simp only [fun i => (M i).rel_eq_zero_of_le (SubmoduleModel.piSub_le_iff.1 h i), tendsto_const_nhds]
-  rel_refl {ι _} A B := by
+  rel_inf_right {ι _} A B := by
     obtain ⟨S, rfl⟩ := SubmoduleModel.piSub_bijective.2 A
     obtain ⟨T, rfl⟩ := SubmoduleModel.piSub_bijective.2 B
     rw [← SubmoduleModel.piSub_inf]
     refine tendsto_nhds_unique (tendsto_rel_piSub 𝒰 M S (S ⊓ T)) ?_
-    simpa only [Pi.inf_apply, MeasuredSystem.rel_refl] using tendsto_rel_piSub 𝒰 M S T
+    simpa only [Pi.inf_apply, MeasuredSystem.rel_inf_right] using tendsto_rel_piSub 𝒰 M S T
   rel_add {ι _ A B C} h h' := by
     obtain ⟨S, rfl⟩ := SubmoduleModel.piSub_bijective.2 A
     obtain ⟨T, rfl⟩ := SubmoduleModel.piSub_bijective.2 B
@@ -55,7 +55,7 @@ theorem is_measured_system_ultraRel : IsMeasuredSystem (SubmoduleModel.stack fun
     refine tendsto_nhds_unique (tendsto_rel_piSub 𝒰 M _ T) ?_
     simpa only [Pi.sup_apply, MeasuredSystem.rel_map] using tendsto_rel_piSub 𝒰 M S fun i => (T i).comap2 t
 
-abbrev pre : MeasuredSystem.{u} R := MeasuredSystem.of_dist_le2 (SubmoduleModel.stack fun i => (M i).toSubmoduleModel) (ultraRel 𝒰 M) (is_measured_system_ultraRel 𝒰 M)
+abbrev pre : MeasuredSystem.{u} R := MeasuredSystem.ofIsMeasuredSystem (SubmoduleModel.stack fun i => (M i).toSubmoduleModel) (ultraRel 𝒰 M) (is_measured_system_ultraRel 𝒰 M)
 
 def sym (N : MeasuredSystem.{u} R) (A B : N.toSubmoduleModel.Sub ι) : ℝ≥0∞ := N.rel A B + N.rel B A
 

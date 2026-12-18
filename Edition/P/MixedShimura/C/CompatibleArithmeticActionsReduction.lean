@@ -22,7 +22,7 @@ def SubmoduleModel (γ : SubFamily (g + r)) (γ₀ : SubFamily g) : Prop := Fixe
 section
 variable (routing_lower_bound : GramDeterminantBounds) (rho_inv_mul_rho : JacobiGroupLiftStatement) {γ δ : SubFamily (g + r)} {γ₀ δ₀ : SubFamily g}
 include rho_inv_mul_rho
-theorem SubmoduleModel.exists_symmetric_block_factorization (h : SubmoduleModel γ γ₀) : ∃ b c, c.IsSymm ∧ intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) b c := by
+theorem SubmoduleModel.exists_symmetric_block_factorization (h : SubmoduleModel γ γ₀) : ∃ b c, c.IsSymm ∧ intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) b c := by
   obtain ⟨γ', h1, b, c, hc, e⟩ := (((rho_inv_mul_rho g r).1 ℚ).1 _).1 ((rho_inv_mul_rho g r).2.2.1 γ h.1).1
   have e1 : intToRat γ₀.1 = γ' := by
     rw [h.2, ← (((rho_inv_mul_rho g r).1 ℚ).2.2 γ' h1 b c).1, ← e]

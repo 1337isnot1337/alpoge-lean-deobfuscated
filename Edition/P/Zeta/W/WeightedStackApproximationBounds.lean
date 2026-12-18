@@ -103,16 +103,16 @@ theorem band_index_lt_topScaleIndex {η : ℝ} (hη : 0 < η) {k : ℤ}
 
 theorem within_bounds_of_exp_support2 {η : ℝ} (hη : 0 < η) {m : ℕ} {g : ℤ → ℕ} (hgm : ∀ k, g k ≤ m)
     (hg : ∀ k, g k ≠ 0 → 1.33 ≤ Real.exp (k * η) ∧ Real.exp ((k + 1) * η) ≤ 1.47) :
-    (WeightSystem.exists_weights_halve_of_truncate g).withinBounds m 0 (topScaleIndex η) := by
+    (WeightSystem.indicatorBelow g).withinBounds m 0 (topScaleIndex η) := by
   refine ⟨fun k j j' hjj' => ?_, fun j k => ?_, fun j k hj => ?_, fun j k hNonzero => ?_⟩
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     by_cases h1 : j < g k <;> by_cases h2 : j' < g k <;> simp [h1, h2] <;> omega
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> simp
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     have := hgm k
     rw [if_neg (by omega)]
-  · simp only [WeightSystem.exists_weights_halve_of_truncate] at hNonzero
+  · simp only [WeightSystem.indicatorBelow] at hNonzero
     split_ifs at hNonzero with h1
     · exact band_index_lt_topScaleIndex hη (hg k (by omega))
     · exact absurd rfl hNonzero

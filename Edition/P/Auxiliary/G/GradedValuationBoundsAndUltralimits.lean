@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes monotonicity, logarithmic size bounds, and tensor product identities for
-graded valuations, then proves that pointwise ultrafilter limits yield graded valuations.
+Proves nonnegativity, restriction monotonicity, tensor-product additivity and, for G
+> 0, logarithmic sum and entry bounds giving GradedValuation pointwise ultralimits.
 -/
 
 module
@@ -18,7 +18,7 @@ variable [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W] [Fintype V] [Decida
   [Fintype Z'] [Fintype W'] [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)] {G : ℝ}
 variable (ψ : GradedValuation P B G)
 
-theorem val_mono_of_ne_zero {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' →
+theorem val_mono_of_ne_zero {S : GradedTensor B Z' W' V' X'} {T : GradedTensor B Z W V X} {y' : V' →
     P} {y : V → P} (h : LocallyRestricts S y' T y)
     (h0 : S ≠ 0) : ψ.val S y' ≤ ψ.val T y := by
   classical
@@ -32,63 +32,63 @@ theorem val_mono_of_ne_zero {S : StructuralData B Z' W' V' X'} {T : StructuralDa
   obtain ⟨z, w, x, hx⟩ := graded_ne_zero_iff.1 h0
   exact graded_ne_zero_iff.2 ⟨z, w, fun _ => x, hx⟩
 
-def scalarFamily (B : Type) (c : ℚ) : StructuralData B Unit Unit Empty fun _ => Unit := StructuralData.trivialGrading B fun _ => c
+def scalarFamily (B : Type) (c : ℚ) : GradedTensor B Unit Unit Empty fun _ => Unit := GradedTensor.trivialGrading B fun _ => c
 
-theorem val_scalarFamily (c : ℚ) (y : Empty → P) : ψ.val (scalarFamily B c) y = 0 := ψ.preservesRelation2 _ _ fun u => u.elim
+theorem val_scalarFamily (c : ℚ) (y : Empty → P) : ψ.val (scalarFamily B c) y = 0 := ψ.trivialGrading_constLabel_zero _ _ fun u => u.elim
 
-theorem scalar_entry_restricts (T : StructuralData B Z W V X) (y : V → P) (y₀ : Empty → P) (z w x) :
+theorem scalar_entry_restricts (T : GradedTensor B Z W V X) (y : V → P) (y₀ : Empty → P) (z w x) :
     LocallyRestricts (scalarFamily B (T z w x)) y₀ T y := by
   classical
   refine LocallyRestricts.trans ?_ (LocallyRestricts.weightedContraction (fun b _ => w b) fun b a => if a = z b then 1 else 0)
   refine LocallyRestricts.reindex_pullback (.refl _) id (g := fun _ => x) (fun _ _ _ _ => rfl) fun _ _ _ => ?_
-  simp only [scalarFamily, StructuralData.trivialGrading, StructuralData.weightedContraction, prod_ite_zero,
+  simp only [scalarFamily, GradedTensor.trivialGrading, GradedTensor.weightedContraction, prod_ite_zero,
       prod_const_one, mem_univ, forall_const, ← funext_iff]
   simp
 
 open Classical in
-def int_matrix_ext_of_mod_mul_vec (i : (B → Z) × (B → W) × ∀ v, X v) (c : ℚ) : StructuralData B Z W V X :=
+def singleEntry (i : (B → Z) × (B → W) × ∀ v, X v) (c : ℚ) : GradedTensor B Z W V X :=
   fun z w x => if (z, w, x) = i then c else 0
 
-theorem eq_sum_single_entries (T : StructuralData B Z W V X) : T = ∑ i, int_matrix_ext_of_mod_mul_vec i (T i.1 i.2.1 i.2.2) := by
+theorem eq_sum_single_entries (T : GradedTensor B Z W V X) : T = ∑ i, singleEntry i (T i.1 i.2.1 i.2.2) := by
   funext z w x
-  simp [int_matrix_ext_of_mod_mul_vec, Finset.sum_apply]
+  simp [singleEntry, Finset.sum_apply]
 
 theorem single_entry_restricts_scalar (i : (B → Z) × (B → W) × ∀ v, X v) (c : ℚ) (y : V → P) (y₀ : Empty → P) :
-    LocallyRestricts (int_matrix_ext_of_mod_mul_vec i c) y (scalarFamily B c) y₀ := by
+    LocallyRestricts (singleEntry i c) y (scalarFamily B c) y₀ := by
   classical
   obtain ⟨z, w, x⟩ := i
   refine Or.inr ⟨fun b _ => z b, fun _ _ _ => (), fun b _ a => if a = w b then 1 else 0,
     fun a _ => ∏ v, if a v = x v then 1 else 0,
-    Loc.abelianProd _ fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' _ _ h _ => by rw [h v rfl], ?_⟩
+    Loc.prod _ fun v _ => DependsOnlyOnLabel.toLoc (p := y v) fun a a' _ _ h _ => by rw [h v rfl], ?_⟩
   funext z' w' x'
-  simp only [int_matrix_ext_of_mod_mul_vec, applyGradedKernel, applyKernel, weightedGradeMap, scalarFamily,
-      StructuralData.trivialGrading, prod_ite_zero, prod_const_one, mem_univ, forall_const,
+  simp only [singleEntry, applyGradedKernel, applyKernel, weightedGradeMap, scalarFamily,
+      GradedTensor.trivialGrading, prod_ite_zero, prod_const_one, mem_univ, forall_const,
     ← funext_iff, Fintype.sum_unique, Prod.ext_iff, eq_comm (a := z)]
   by_cases hz : z' = z <;> by_cases hw : w' = w <;> by_cases hx : x' = x <;> simp [hz, hw, hx]
 
-theorem nonneg2 (T : StructuralData B Z W V X) (y : V → P) : 0 ≤ ψ.val T y := by
+theorem nonneg2 (T : GradedTensor B Z W V X) (y : V → P) : 0 ≤ ψ.val T y := by
   by_cases h0 : T = 0
   · rw [h0, ψ.zero]
   obtain ⟨z, w, x, h⟩ := graded_ne_zero_iff.1 h0
   rw [← val_scalarFamily ψ (T z w x) Empty.elim]
   exact val_mono_of_ne_zero ψ (scalar_entry_restricts T y _ z w x) (graded_ne_zero_iff.2 ⟨default, default, default, h⟩)
 
-theorem val_mono2 {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' → P} {y : V →
+theorem val_mono2 {S : GradedTensor B Z' W' V' X'} {T : GradedTensor B Z W V X} {y' : V' → P} {y : V →
     P} (h : LocallyRestricts S y' T y) :
     ψ.val S y' ≤ ψ.val T y := by
   by_cases h0 : S = 0
   · rw [h0, ψ.zero]; exact nonneg2 ψ T y
   · exact val_mono_of_ne_zero ψ h h0
 
-theorem val_eq_of_mutual_local_restrictions {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' →
+theorem val_eq_of_mutual_local_restrictions {S : GradedTensor B Z' W' V' X'} {T : GradedTensor B Z W V X} {y' : V' →
     P} {y : V → P} (h : LocallyRestricts S y' T y)
     (h' : LocallyRestricts T y S y') : ψ.val S y' = ψ.val T y := le_antisymm (val_mono2 ψ h) (val_mono2 ψ h')
 
-theorem height_le_pow_mul_sum (T : StructuralData B Z W V X) (y : V → P) (u : B → Z → W) (θ : B → Z → ℚ) :
-    ψ.val (StructuralData.trivialGrading B (T.weightedContraction u θ)) y ≤ ψ.val T y :=
+theorem val_weightedContraction_le (T : GradedTensor B Z W V X) (y : V → P) (u : B → Z → W) (θ : B → Z → ℚ) :
+    ψ.val (GradedTensor.trivialGrading B (T.weightedContraction u θ)) y ≤ ψ.val T y :=
         val_mono2 ψ (LocallyRestricts.weightedContraction u θ)
 
-theorem exp_val_sum_le {ι : Type} (t : Finset ι) (T : ι → StructuralData B Z W V X) (y : V → P) {e : ℝ} (he : 0 ≤ e)
+theorem exp_val_sum_le {ι : Type} (t : Finset ι) (T : ι → GradedTensor B Z W V X) (y : V → P) {e : ℝ} (he : 0 ≤ e)
     (h : ∀ i ∈ t, T i ≠ 0 → Real.exp (ψ.val (T i) y / G) ≤ e) (h0 : ∑ i ∈ t, T i ≠ 0) :
     Real.exp (ψ.val (∑ i ∈ t, T i) y / G) ≤ t.card * e := by
   classical
@@ -107,7 +107,7 @@ theorem exp_val_sum_le {ι : Type} (t : Finset ι) (T : ι → StructuralData B 
     · rw [h2, add_zero]; linarith [hi' h1]
     linarith [ψ.add y h1 h2 h0, ih' h2, hi' h1]
 
-theorem val_sum_le_log_card (hG : 0 < G) {ι : Type} [Fintype ι] (T : ι → StructuralData B Z W V X) (y : V → P) {s : ℝ}
+theorem val_sum_le_log_card (hG : 0 < G) {ι : Type} [Fintype ι] (T : ι → GradedTensor B Z W V X) (y : V → P) {s : ℝ}
     (h : ∀ i, T i ≠ 0 → ψ.val (T i) y ≤ s) (h0 : ∑ i, T i ≠ 0) :
     ψ.val (∑ i, T i) y ≤ s + G * Real.log (Fintype.card ι) := by
   have key := exp_val_sum_le ψ univ T y (Real.exp_pos (s / G)).le
@@ -120,49 +120,49 @@ theorem val_sum_le_log_card (hG : 0 < G) {ι : Type} [Fintype ι] (T : ι → St
     div_mul_cancel₀ _ hG.ne'] at key
   linarith
 
-theorem val_le_of_label_map (hG : 0 < G) (T : StructuralData B Z W V X) (y : V → P) :
+theorem val_le_log_card (hG : 0 < G) (T : GradedTensor B Z W V X) (y : V → P) :
     ψ.val T y ≤ G * Real.log (Fintype.card ((B → Z) × (B → W) × (∀ v, X v))) := by
   by_cases h0 : T = 0
   · rw [h0, ψ.zero]; exact mul_nonneg hG.le (Real.log_natCast_nonneg _)
-  have := val_sum_le_log_card ψ hG (fun i => int_matrix_ext_of_mod_mul_vec i (T i.1 i.2.1 i.2.2)) y (s := 0)
+  have := val_sum_le_log_card ψ hG (fun i => singleEntry i (T i.1 i.2.1 i.2.2)) y (s := 0)
     (fun i _ => (val_mono2 ψ (single_entry_restricts_scalar i _ y Empty.elim)).trans (val_scalarFamily ψ _ _).le)
         (by rwa [← eq_sum_single_entries])
   rwa [← eq_sum_single_entries, zero_add] at this
 
-theorem tensor_ne_zero {Y : V → Type} {S : StructuralData B Z W V X} {T : StructuralData B Z' W' V Y} (hS : S ≠ 0) (hT : T ≠ 0) :
+theorem tensor_ne_zero {Y : V → Type} {S : GradedTensor B Z W V X} {T : GradedTensor B Z' W' V Y} (hS : S ≠ 0) (hT : T ≠ 0) :
     S.tensor2 T ≠ 0 := by
   obtain ⟨z, w, a, ha⟩ := graded_ne_zero_iff.1 hS
   obtain ⟨z', w', b, hb⟩ := graded_ne_zero_iff.1 hT
   exact graded_ne_zero_iff.2 ⟨fun n => (z n, z' n), fun n => (w n, w' n), fun v => (a v, b v), mul_ne_zero ha hb⟩
 
-theorem tensor_restricts_outerProduct {Y : V → Type} [∀ v, Fintype (Y v)] (S : StructuralData B Z W V X) (T :
-    StructuralData B Z' W' V Y) (y : V → P) :
+theorem tensor_restricts_outerProduct {Y : V → Type} [∀ v, Fintype (Y v)] (S : GradedTensor B Z W V X) (T :
+    GradedTensor B Z' W' V Y) (y : V → P) :
     LocallyRestricts (S.tensor2 T) y (gradedOuterProduct S T) (Sum.elim y y) :=
-  LocallyRestricts.reindex_pullback (.refl _) id (g := fun a => exists_pow_eval_lower_bound (fun v => (a v).1) fun v => (a v).2)
+  LocallyRestricts.reindex_pullback (.refl _) id (g := fun a => appendCoordinates (fun v => (a v).1) fun v => (a v).2)
     (fun v a a' H => by rcases v with v | v <;> simp [H v rfl]) fun _ _ _ => rfl
 
-theorem outerProduct_restricts_tensor {Y : V → Type} [∀ v, Fintype (Y v)] (S : StructuralData B Z W V X) (T :
-    StructuralData B Z' W' V Y) (y : V → P) :
+theorem outerProduct_restricts_tensor {Y : V → Type} [∀ v, Fintype (Y v)] (S : GradedTensor B Z W V X) (T :
+    GradedTensor B Z' W' V Y) (y : V → P) :
     LocallyRestricts (gradedOuterProduct S T) (Sum.elim y y) (S.tensor2 T) y :=
   LocallyRestricts.reindex_pullback (.refl _) id (g := fun a v => (a (.inl v), a (.inr v)))
     (fun v a a' H => by simp only [H (.inl v) rfl, H (.inr v) rfl]) fun _ _ _ => rfl
 
-theorem push_restricts (h : V → V') (T : StructuralData B Z W V X) (y : V' → P) : LocallyRestricts (T.push h) y T (y ∘ h) :=
+theorem push_restricts (h : V → V') (T : GradedTensor B Z W V X) (y : V' → P) : LocallyRestricts (T.push h) y T (y ∘ h) :=
   LocallyRestricts.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := h) (fun _ =>
       rfl) fun v (a : ∀ v, X v) => a v) fun _ _ _ => rfl
 
-theorem locally_restricts_push (h : V → V') (T : StructuralData B Z W V X) (y : V' → P) : LocallyRestricts T (y ∘ h) (T.push h) y := by
+theorem locally_restricts_push (h : V → V') (T : GradedTensor B Z W V X) (y : V' → P) : LocallyRestricts T (y ∘ h) (T.push h) y := by
   by_cases h0 : T = 0
   · exact Or.inl h0
   obtain ⟨-, -, x₀, -⟩ := graded_ne_zero_iff.1 h0
   refine LocallyRestricts.reindex_pullback (.refl _) id (g := fun a => patchState h x₀ a) (fun v' a a' H =>
       funext fun v => ?_) fun _ _ _ => ?_
-  · by_cases hWitness : h v = v'
-    · simp only [patchState, hWitness, ite_true]; exact H v (congrArg y hWitness)
-    · simp only [patchState, hWitness, ite_false]
-  · simp [StructuralData.push, AuxiliaryTheory.push, patchState]
+  · by_cases hvEq : h v = v'
+    · simp only [patchState, hvEq, ite_true]; exact H v (congrArg y hvEq)
+    · simp only [patchState, hvEq, ite_false]
+  · simp [GradedTensor.push, AuxiliaryTheory.push, patchState]
 
-theorem val_gradedOuterProduct {S : StructuralData B Z W V X} {T : StructuralData B Z' W' V' X'} (hS : S ≠ 0)
+theorem val_gradedOuterProduct {S : GradedTensor B Z W V X} {T : GradedTensor B Z' W' V' X'} (hS : S ≠ 0)
     (hT : T ≠ 0) (y : V → P) (y' : V' → P) :
     ψ.val (gradedOuterProduct S T) (Sum.elim y y') = ψ.val S y + ψ.val T y' := by
   have l := locally_restricts_push (Sum.inl : V → V ⊕ V') S (Sum.elim y y')
@@ -173,21 +173,21 @@ theorem val_gradedOuterProduct {S : StructuralData B Z W V X} {T : StructuralDat
   · exact (l.outerProduct_right.trans r.outerProduct_left).trans (outerProduct_restricts_tensor ..)
   · exact (tensor_restricts_outerProduct ..).trans ((push_restricts ..).outerProduct_right.trans (push_restricts ..).outerProduct_left)
 
-def gradedBigTensor {n : ℕ} (T : Fin n → StructuralData B Z W V X) : StructuralData B (Fin n → Z) (Fin n → W) V fun v => Fin n → X v :=
+def gradedBigTensor {n : ℕ} (T : Fin n → GradedTensor B Z W V X) : GradedTensor B (Fin n → Z) (Fin n → W) V fun v => Fin n → X v :=
   fun z w x => ∏ i, T i (fun b => z b i) (fun b => w b i) fun v => x v i
 
-theorem gradedBigTensor_ne_zero {n : ℕ} {T : Fin n → StructuralData B Z W V X} (h : ∀ i, T i ≠ 0) : gradedBigTensor T ≠ 0 := by
+theorem gradedBigTensor_ne_zero {n : ℕ} {T : Fin n → GradedTensor B Z W V X} (h : ∀ i, T i ≠ 0) : gradedBigTensor T ≠ 0 := by
   choose z w x hx using fun i => graded_ne_zero_iff.1 (h i)
   exact graded_ne_zero_iff.2 ⟨fun b i => z i b, fun b i => w i b, fun v i => x i v, prod_ne_zero_iff.2 fun i _ => hx i⟩
 
-theorem val_gradedBigTensor {n : ℕ} (T : Fin n → StructuralData B Z W V X) (h : ∀ i, T i ≠ 0) (y : V → P) :
+theorem val_gradedBigTensor {n : ℕ} (T : Fin n → GradedTensor B Z W V X) (h : ∀ i, T i ≠ 0) (y : V → P) :
     ψ.val (gradedBigTensor T) y = ∑ i, ψ.val (T i) y := by
   induction n with
   | zero =>
     refine le_antisymm ?_ (nonneg2 ..)
     refine (val_mono2 ψ ?_).trans (val_scalarFamily ψ 1 Empty.elim).le
     exact LocallyRestricts.reindex_pullback (Equiv.ofUnique ..) default (g := default) (fun v => v.elim) fun _ _ _ => by
-      simp [gradedBigTensor, scalarFamily, StructuralData.trivialGrading]
+      simp [gradedBigTensor, scalarFamily, GradedTensor.trivialGrading]
   | succ n ih =>
     rw [Fin.sum_univ_succ, ← ih _ fun i => h i.succ, ← ψ.mul y (h 0) (gradedBigTensor_ne_zero fun i => h i.succ)]
     refine val_eq_of_mutual_local_restrictions ψ ?_ ?_
@@ -199,23 +199,23 @@ theorem val_gradedBigTensor {n : ℕ} (T : Fin n → StructuralData B Z W V X) (
         fun _ _ _ => ?_
       simp only [gradedBigTensor, Fin.prod_univ_succ]; rfl
 
-theorem pow (T : StructuralData B Z W V X) (y : V → P) (n : ℕ) : ψ.val (T.scale2 n) y = n * ψ.val T y := by
+theorem pow (T : GradedTensor B Z W V X) (y : V → P) (n : ℕ) : ψ.val (T.tensorPow n) y = n * ψ.val T y := by
   by_cases h0 : T = 0
   · rcases n with _ | n
     · exact (val_gradedBigTensor ψ (fun _ : Fin 0 => T) Fin.elim0 y).trans (by simp)
-    · have : T.scale2 (n + 1) = 0 := by funext z w x; simp [h0, StructuralData.scale2]
+    · have : T.tensorPow (n + 1) = 0 := by funext z w x; simp [h0, GradedTensor.tensorPow]
       rw [this, h0, ψ.zero, ψ.zero, mul_zero]
   · exact (val_gradedBigTensor ψ (fun _ : Fin n => T) (fun _ => h0) y).trans (by simp)
 
 theorem exists_ultralimit2 {ι : Type} (hG : 0 < G) (𝒰 : Ultrafilter ι) (Ψ : ι → GradedValuation P B G) : ∃ ψ : GradedValuation P B G,
     ∀ {Z W V : Type} {X : V → Type} [Fintype Z] [Fintype W] [Fintype V] [DecidableEq V]
-    [∀ v, Fintype (X v)] (T : StructuralData B Z W V X)
+    [∀ v, Fintype (X v)] (T : GradedTensor B Z W V X)
       (y : V → P), Tendsto (fun i => (Ψ i).val T y) 𝒰 (𝓝 (ψ.val T y)) := by
   have lim : ∀ {Z W V : Type} {X : V → Type} [Fintype Z] [Fintype W] [Fintype V] [DecidableEq V]
-      [∀ v, Fintype (X v)] (T : StructuralData B Z W V X) (y : V → P),
+      [∀ v, Fintype (X v)] (T : GradedTensor B Z W V X) (y : V → P),
       ∃ a, Tendsto (fun i => (Ψ i).val T y) 𝒰 (𝓝 a) := fun T y => by
     obtain ⟨a, -, ha⟩ := isCompact_Icc.ultrafilter_le_nhds (𝒰.map fun i => (Ψ i).val T y)
-      (le_principal_iff.2 (mem_map.2 (univ_mem' fun i => ⟨nonneg2 (Ψ i) T y, val_le_of_label_map (Ψ i) hG T y⟩)))
+      (le_principal_iff.2 (mem_map.2 (univ_mem' fun i => ⟨nonneg2 (Ψ i) T y, val_le_log_card (Ψ i) hG T y⟩)))
     exact ⟨a, ha⟩
   choose val lim using @lim
   have ex : ∀ {f : ι → ℝ} {a}, Tendsto f 𝒰 (𝓝 a) →
@@ -227,7 +227,7 @@ theorem exists_ultralimit2 {ι : Type} (hG : 0 < G) (𝒰 : Ultrafilter ι) (Ψ 
   · exact le_of_tendsto_of_tendsto' (lim _ y) (lim _ y) fun i => (Ψ i).step y h h0
   · exact tendsto_nhds_unique (lim _ y) (by simp only [GradedValuation.mul _ y hS hT]; exact (lim _ y).add (lim _ y))
   · exact tendsto_nhds_unique (lim _ y) (by simp only [GradedValuation.push _ h y h0]; exact lim _ _)
-  · exact tendsto_nhds_unique (lim _ y) (by simp only [GradedValuation.preservesRelation2 _ T y h]; exact tendsto_const_nhds)
+  · exact tendsto_nhds_unique (lim _ y) (by simp only [GradedValuation.trivialGrading_constLabel_zero _ T y h]; exact tendsto_const_nhds)
   · exact le_of_tendsto_of_tendsto' (ex (lim _ y)) ((ex (lim _ y)).add (ex (lim _ y)))
       fun i => (Ψ i).add y hS hT h
 

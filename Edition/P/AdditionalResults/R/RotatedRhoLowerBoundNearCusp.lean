@@ -16,9 +16,9 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hJCube
+namespace CuspCharts
 
-open hLambdaBounds
+open ModularStripCharts
 
 theorem rho_mul_exp_eq_twisted (z : ℂ) (a : ℝ) :
     complex_rho_grade_two_blocks z * Complex.exp (twoPiI * a / 3) = twistedBlock z * Complex.exp (twoPiI * (a - z) / 3) := by
@@ -39,7 +39,7 @@ theorem twisted_exponent_coords (z : ℂ) (a : ℝ) : (twoPiI * ((a : ℂ) - z) 
   simp only [twoPiI]
   constructor <;> simp
 
-theorem hTailBound (h0 : hJ8) (a : ℝ) {z : ℂ} (h : 12 ≤ z.im) :
+theorem hTailBound (h0 : ModularDifferentialIdentities) (a : ℝ) {z : ℂ} (h : 12 ≤ z.im) :
     |(complex_rho_grade_two_blocks z * Complex.exp (twoPiI * a / 3)).re -
         Real.exp (2 * Real.pi * z.im / 3) * Real.cos (2 * Real.pi * (a - z.re) / 3)| ≤
       Real.exp (2 * Real.pi * z.im / 3) / 100 ∧
@@ -62,7 +62,7 @@ theorem hTailBound (h0 : hJ8) (a : ℝ) {z : ℂ} (h : 12 ≤ z.im) :
     have := norm_le_one_add_of_near_one p
     exact mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
 
-theorem rotated_rho_re_pos_in_box (h0 : hJ8) (a : ℝ) {z : ℂ} (hx : |z.re - a| ≤ 1 / 8) (hy : 20 ≤ z.im) :
+theorem rotated_rho_re_pos_in_box (h0 : ModularDifferentialIdentities) (a : ℝ) {z : ℂ} (hx : |z.re - a| ≤ 1 / 8) (hy : 20 ≤ z.im) :
     0 < (complex_rho_grade_two_blocks z * Complex.exp (twoPiI * a / 3)).re - 2 * Real.exp (8 * Real.pi) := by
   obtain ⟨k, -⟩ := hTailBound h0 a (show 12 ≤ z.im by linarith)
   set R := Real.exp (2 * Real.pi * z.im / 3) with hR
@@ -103,7 +103,7 @@ theorem cos_two_pi_third_of_abs_one (t : ℝ) (ht : |t| = 1) : Real.cos (2 * Rea
   · rw [h, mul_one]; exact c
   · rw [h, show 2 * Real.pi * -1 / 3 = -(2 * Real.pi / 3) by ring, Real.cos_neg]; exact c
 
-theorem strict_bounds_of_pos (h0 : hJ8) (a : ℝ) {z : ℂ} (hx : |z.re - a| ≤ 1) (hy : 12 ≤ z.im)
+theorem strict_bounds_of_pos (h0 : ModularDifferentialIdentities) (a : ℝ) {z : ℂ} (hx : |z.re - a| ≤ 1) (hy : 12 ≤ z.im)
     (hp : 0 < (complex_rho_grade_two_blocks z * Complex.exp (twoPiI * a / 3)).re - 2 * Real.exp (8 * Real.pi)) :
     |z.re - a| < 1 ∧ 12 < z.im := by
   obtain ⟨k, hKSpec⟩ := hTailBound h0 a hy
@@ -121,7 +121,7 @@ theorem strict_bounds_of_pos (h0 : hJ8) (a : ℝ) {z : ℂ} (hx : |z.re - a| ≤
     rw [cartanForm_map_one, show 2 * Real.pi * 12 / 3 = 8 * Real.pi by ring] at k2
     linarith
 
-theorem im_le_normSq (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
+theorem im_le_normSq (h0 : ModularDifferentialIdentities) {z : ℂ} (h : 12 ≤ z.im) :
     z.im ≤ (complex_rho_grade_two_blocks z).re * (complex_rho_grade_two_blocks z).re + (complex_rho_grade_two_blocks z).im * (complex_rho_grade_two_blocks z).im := by
   obtain ⟨-, -, -, hc, -, -, -, -, hNinth, -⟩ := budget h0 h
   obtain ⟨hFirstComp, hSecondComp, hThirdComp, -⟩ := q_norm_bounds h0 h
@@ -142,7 +142,7 @@ theorem im_le_normSq (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
   have hImLeNorm : z.im ≤ ‖complex_rho_grade_two_blocks z‖ := by nlinarith [norm_nonneg (complex_rho_grade_two_blocks z), norm_nonneg (seq2 z)]
   nlinarith
 
-end hJCube
+end CuspCharts
 
 end
 

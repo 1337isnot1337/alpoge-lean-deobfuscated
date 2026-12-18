@@ -9,9 +9,9 @@ module
 public import P.AuxiliaryBounds.T.ThreePointDegreeBlockSum
 public import P.PrimeCoordinates.P.PartitionElementsAndEntropyGeometry
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
-export _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm (four_vertex_triple_norm_inequality)
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
+export _root_.AuxiliaryTheory.GrowthScaleModels (four_vertex_triple_norm_inequality)
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
 namespace AuxiliaryTheory.AuxiliaryBounds
 end AuxiliaryTheory.AuxiliaryBounds
 open AuxiliaryTheory.AuxiliaryBounds
@@ -21,8 +21,8 @@ open AuxiliaryTheory.AuxiliaryBounds
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.TripleFiltration
-open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.TripleFiltration
+open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.GrowthScaleModels
 open MetricCone AuxiliaryTheory.PrimeCoordinates
 open _root_.AuxiliaryTheory.PrimeCoordinates
 variable {K : Type} [Field K] (W : EquivariantModel K) (l : ℝ≥0) {q : ℕ} [NeZero q]
@@ -148,4 +148,4 @@ theorem norm_sq_blockSum_le (hq : 2 ≤ q) (ho : Odd q) {U V : SampleDomain → 
     n (Locality.nondegenerate_fst_of_pair P₀), n (Locality.nondegenerate_snd_of_pair P₀),
     n (Locality.nondegenerate_snd_of_pair P₁), n (Locality.nondegenerate_fst_of_pair P₂),
     n (Locality.nondegenerate_snd_of_pair P₂), n (nondegenerate_add C)]
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.TripleFiltration
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.TripleFiltration

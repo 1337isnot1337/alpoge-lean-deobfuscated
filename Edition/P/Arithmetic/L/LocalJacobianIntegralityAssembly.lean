@@ -97,8 +97,8 @@ theorem local_jacobian_integrality_step : LocalJacobianIntegralityStep := by
     (fun i => ⟨ι (τ₀ i), ⟨τ₀ i, rfl⟩⟩) T hRatMem (is_trans_basis_field_range ι τ₀ hBaseProp)
   choose u hu using fun i => AlgHom.mem_fieldRange.1 (huPrimeMem i)
   have hu' : ∀ i, ι (u i) = u' i := hu
-  have hcomp : ∀ a y, D a (ι y) = ι (P.shiftDerivation a y) := fun a =>
-    derivation_map_eq_of_trans_basis ι (D a) (P.shiftDerivation a) τ₀ hBaseProp fun i => by
+  have hcomp : ∀ a y, D a (ι y) = ι (P.basisOfQDerivations a y) := fun a =>
+    derivation_map_eq_of_trans_basis ι (D a) (P.basisOfQDerivations a) τ₀ hBaseProp fun i => by
       rw [show ι (τ₀ i) = ((⟨ι (τ₀ i), ⟨τ₀ i, rfl⟩⟩ : ι.toRatAlgHom.fieldRange) : K) from rfl, hDTau a i, hBaseSpec a i]
       split_ifs <;> simp
   set J := logJacobian4 D u' with hJDef2

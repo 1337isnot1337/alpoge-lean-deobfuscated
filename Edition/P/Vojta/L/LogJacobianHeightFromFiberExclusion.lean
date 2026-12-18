@@ -34,7 +34,7 @@ theorem jacobian_height_of_fiber_exclusion : JacobianHeightFromFiberExclusion :=
   let 𝒰 : Frames2 P := { B := B, u := u, ne_zero := hu, jacobian_det_ne_zero2 := hj }
   obtain ⟨G, hG⟩ := all P 𝒰 ε hε (Fintype.card 𝒰.Index2 + 1) Empty ⊥ 1 fiber_degree_lt_card_succ_bot
   obtain ⟨G₁, C₁, hC₁, hR⟩ := setup P.K (Fin (P.M + 1)) P.x
-    (Finset.univ.image fun β => P.logJacobian2 (u β)) (fun f _ => by rw [P.auxProof]; exact IntermediateField.mem_top)
+    (Finset.univ.image fun β => P.logJacobian2 (u β)) (fun f _ => by rw [P.coordinatesGenerateField]; exact IntermediateField.mem_top)
   refine ⟨G ∪ G₁, fun d hd => ?_⟩
   obtain ⟨ρ, hρ, hex⟩ := hG d hd
   refine ⟨(Fintype.card B : ℝ) * d * C₁ * (1 + (P.M + 1) / ρ), ?_⟩

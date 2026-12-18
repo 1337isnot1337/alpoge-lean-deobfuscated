@@ -1,6 +1,15 @@
 /- Reading edition
-Bounds a transformed positive definite quadratic form by a trace and realizes commuting
-real matrices as complex linear maps through compatible coordinates.
+Bounds a transformed positive definite quadratic form by a trace times the
+original form: under `Q.PosDef` and `bᵀ * Q * b = Q * M`, the theorem
+`normalize_to_quadric` proves `(b *ᵥ x) ⬝ᵥ Q *ᵥ (b *ᵥ x) ≤ M.trace * (x ⬝ᵥ Q *ᵥ x)`.
+Nothing is normalized and no quadric appears. Realizes one real matrix `b`
+commuting with a complex structure `j` as a complex matrix `N`, but only through
+the coordinate map `P` and only on real vectors: `P *ᵥ ((b *ᵥ x) cast) =
+N *ᵥ P *ᵥ (x cast)`, given the intertwining, injectivity and section hypotheses
+on `P`, `j` and `S`. No uniqueness is claimed. Warning:
+`ack_mul_pow_ack_le_pow_ack_succ` is an Ackermann-type power inequality with no
+discriminant in it, and `splitting_map` only says casting commutes with
+matrix-vector multiplication; it splits nothing.
 -/
 
 import Mathlib
@@ -67,7 +76,7 @@ theorem exists_complex_matrix_of_commute {P : Matrix n ι ℂ} {j b : Matrix ι 
   rw [hz, hb, add, mulVec_add, hComplexStruct, splitting_map, splitting_map, splitting_map, splitting_map, mulVec_add, mulVec_smul]
   simp only [mulVec_mulVec, Matrix.mul_assoc]
 
-theorem discriminant_estimates_le_bound (m n d : ℕ) (hm : 3 ≤ m) (hd : 0 < d) :
+theorem ack_mul_pow_ack_le_pow_ack_succ (m n d : ℕ) (hm : 3 ≤ m) (hd : 0 < d) :
     (ack (m + 1) (n + 9) * d) ^ ack (m + 1) (n + 9) ≤ (2 * d) ^ ack (m + 2) (n + 1) := by
   have h1 : n + 9 + 1 ≤ ack (m + 2) n := by
     have h := ack_add_one_sq_lt_ack_add_three 2 n

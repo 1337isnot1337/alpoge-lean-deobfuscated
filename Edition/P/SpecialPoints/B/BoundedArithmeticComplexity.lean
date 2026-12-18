@@ -185,7 +185,7 @@ theorem eval_eq_sum_range_of_coeff_vanish {r : A[X]} (h : ∀ k, n ≤ k → r.c
   exact sum_subset (fun k hk => mem_range.2 (not_le.1 fun l => mem_support_iff.1 hk (h k l))) fun k _ hk => by
     rw [notMem_support_iff.1 hk, zero_mul]
 
-theorem HasBoundedAlgebraicRelation2.exists_power_series_correction (hb : HasBoundedAlgebraicRelation2 U n b) (hc : HasBoundedAlgebraicRelation2 (insert b U) n c) : HasBoundedAlgebraicRelation2 U ((ack 5)^[2] n) c := by
+theorem HasBoundedAlgebraicRelation2.elim_insert (hb : HasBoundedAlgebraicRelation2 U n b) (hc : HasBoundedAlgebraicRelation2 (insert b U) n c) : HasBoundedAlgebraicRelation2 U ((ack 5)^[2] n) c := by
   obtain ⟨p, p0, p1, p2, hpEvalNeg⟩ := hb
   obtain ⟨q, q0, hqBounded, hqScalars, hqEvalNeg⟩ := hc
   choose r r1 r2 hEval37 using fun k => reduce2 hqScalars hqEvalNeg (n * n + 1) n (X ^ min k (n * n)) le_rfl
@@ -225,7 +225,7 @@ theorem HasBoundedAlgebraicRelation2.expTower (G : Finset A) : ∀ n, (∀ g ∈
     intro n h1 h2
     rw [card_cons, mul_add, Function.iterate_add_apply]
     exact ih _ (fun g hg => (h1 g (mem_cons_of_mem hg)).mono subset_rfl ((lt_ack_right 5 n).trans (lt_ack_right 5 _)).le)
-      (((h1 g (mem_cons_self ..)).mono Set.subset_union_left le_rfl).exists_power_series_correction (by rwa [coe_cons, Set.union_insert] at h2))
+      (((h1 g (mem_cons_self ..)).mono Set.subset_union_left le_rfl).elim_insert (by rwa [coe_cons, Set.union_insert] at h2))
 
 section
 open MvPolynomial

@@ -17,7 +17,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Db
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.Witness PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K Filter Topology
 open PureShimura2.LatticeModel.A hiding coe_add_le_add2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open MvPolynomial (eval aeval)
 theorem main_reduction_assembly4 (ty : ParallelTransportUnique) (nat : TransportCompatibleWithPullback) (fb : FrobeniusStructureUnique) (idealUnit : FiniteGrowthAlgebra.automorphismDecompStatement) (output : boundedFiberWitnesses) (red : LatticeModel.IsogenyRelationAxioms) (gatherAt : AdaptedPolynomialBasis) (fd : F.FiniteCompatibleSubspacesAtLevel) (overflow_le_bucket_capacity : F.SpecialLieStructure)
     (rk : HasLocalProductExpansion.WeakSpecialTranscendenceBound) : compatibleWeightImplication := by
@@ -87,7 +87,7 @@ theorem main_reduction_assembly4 (ty : ParallelTransportUnique) (nat : Transport
         rw [adelic_map_mul, mul_assoc, ← padic_inv_eq_of_admissible u]; exact levelSet_mul_mem (levelSet_three_of_mem_closure E.monic_relation_bound (mem_closure_of_mem_level3 g)) k, P', m, by rw [rational_action_mul, mulVec_castInt_eq]; exact r⟩
     obtain ⟨n1, hIndexCondition, hIndexBound, -⟩ := L.lie_domain_transport_by_isomorphism2 D D β U P.y (Q.hom_of_projective_height hk) hLocalInput
     have am : D.IsAdmissibleExtension (U.map β.mulVecLin) (translateWitt β P.y) := ⟨n1.1, n1.2.1, map_real_span_mem β ge.1.2.2⟩
-    have hCompatibleLift : HasCompatibleGaloisLift (P.height_properties_of_number_field_eq (η ^ ε n)) 1 := by
+    have hCompatibleLift : HasCompatibleGaloisLift (P.rightMulA (η ^ ε n)) 1 := by
       obtain ⟨-, ⟨h, m, -, f, mk⟩, -⟩ := bs
       obtain ⟨c, G, x, exists_periodGraph⟩ := E.exists_periodGraph mk
       obtain ⟨⟨c', x', h', a⟩, b⟩ := E.hk P c _ _ exists_periodGraph.2.1 _ s.1
@@ -98,7 +98,7 @@ theorem main_reduction_assembly4 (ty : ParallelTransportUnique) (nat : Transport
       rw [← map_mul] at a hkLower
       exact ⟨isUnit_one, c', _, (h * j).map e.ι, (map_ringHom2 (E.isAut_unipotent_real (.id _) (mul_mem m' hFirstCond)).1 _).1, fun u v o => Subtype.ext (weightLowerTriangular_of_mul_right (k := complexMatrixEmbedding e (netParams e (h * j))) hkRelation
         (bounded_det2 (E.isAut_unipotent_real (e.K.subtype.comp e.W.subtype) (mem_top4 hkCondition)).1).isRegular (by rw [← hkLower]; exact isWeightTriangular_map f e.K.subtype) u v o), by rwa [one_mul]⟩
-    have rp' : HasLocalFactorNetwork 3 1 (P.height_properties_of_number_field_eq (η ^ ε n)) (translateWitt β P.y) (P.E * criterion_of_coordinate_denominators β⁻¹) := ⟨one_mem_levelSet, auxWidth p β * (P.a * η ^ ε n), by rwa [bs.1, one_mul], by
+    have rp' : HasLocalFactorNetwork 3 1 (P.rightMulA (η ^ ε n)) (translateWitt β P.y) (P.E * ratMatrixToComplex β⁻¹) := ⟨one_mem_levelSet, auxWidth p β * (P.a * η ^ ε n), by rwa [bs.1, one_mul], by
       rw [mul_one]; exact eq_modularAction _ cd hk⟩
     choose Y hY using d
     have y : ActiveKeysBounded e.H e.μ Λ ((p : e.w.V) • Y) := fun i n => z i (hY i ▸ mul_ne_zero (pow_ne_zero 2 projection_zero_of_neg_eigenvector) (right_ne_zero_of_mul n))
@@ -115,7 +115,7 @@ theorem main_reduction_assembly4 (ty : ParallelTransportUnique) (nat : Transport
     replace s2 := fun a => s2 a localValue T y' F' (by
       rwa [show (localValue .X).1 • e.w.V.subtype ∘ ((p : e.w.V) • Y) = e.w.V.subtype ∘ Z from funext fun i =>
         show (localValue .X).1 * ((p : e.w.V) * Y i).1 = (Z i).1 by rw [v1, hY, zero_add, pow_one, sq, mul_assoc]; rfl]) hPairWitness
-    have ws : ∀ᶠ z in 𝓝 (0 : ℂ), w z ∈ D.scheme_bound_of_auxiliary_inputs (U.map β.mulVecLin) 0 := lw.2.mono fun a u => (hIndexCondition.trans (schemeBound_eq_zero_of_admissible am)).subset
+    have ws : ∀ᶠ z in 𝓝 (0 : ℂ), w z ∈ D.subspaceSlice (U.map β.mulVecLin) 0 := lw.2.mono fun a u => (hIndexCondition.trans (schemeBound_eq_zero_of_admissible am)).subset
       ⟨translateWitt β⁻¹ (w a), fl ⟨_, fun i n => lc y i (right_ne_zero_of_mul n), productCoeff_zero_iff_frame.1 ((hMatrixInput D _ _ _ (productCoeff_zero_iff_frame.2 u)).2.2.2.1 _ _
         (ex e.H (-(a • e.w.V.subtype ∘ ((p : e.w.V) • Y))) * P.E) (admissible_inv hk) (by
         rw [inv_one, Matrix.one_mul]; exact Matrix.mul_assoc _ _ _))⟩, (rational_action_mul _ _ _).symm.trans (by rw [admissible_mul_inv hk, rational_action_one])⟩

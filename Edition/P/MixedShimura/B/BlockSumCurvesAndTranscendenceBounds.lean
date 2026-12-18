@@ -36,7 +36,7 @@ theorem implicitTangentFrame_blockSum {g₁ r₁ : ℕ} {κ : Type} {d : ℂ →
       ⟨X (.inr (i, j)), by simp [reindexedBlockDiagonal, pairEntry]⟩]
   simpa only [eval_bind, hq, blockSum_add_smul] using h (bind₁ q P) fun t ht => by simpa only [eval_bind, hq] using hP t ht
 theorem span_conj_le_tangentImage {n : ℕ} (𝔥 : Lie n) (T : CoordinateFamily n) :
-    Submodule.span ℂ ((fun A : MatrixFamily n ℂ => periodGraphQuotient T * A * periodGraphInclusion T) '' degreeBlock 𝔥) ≤ eval_smul_of_homogeneous 𝔥 T := by
+    Submodule.span ℂ ((fun A : MatrixFamily n ℂ => periodGraphQuotient T * A * periodGraphInclusion T) '' degreeBlock 𝔥) ≤ lieTangentSubspace 𝔥 T := by
   refine Submodule.span_le.2 (Set.image_subset_iff.2 fun A hA => ?_)
   induction hA using Submodule.span_induction with
   | mem x hx => exact hx.elim fun A h => Submodule.subset_span ⟨A, h.1, h.2 ▸ rfl⟩
@@ -59,9 +59,9 @@ theorem exists_trdeg_bound_for_curves (G : GeometricAndArithmeticHypotheses) (l 
     (hV : F.Closed2 (siegelBlockMatrices g r) D.coordForm V) (Z : coefficientSpace g r M 𝔲) (g₁ r₁ : ℕ) {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε) (μ μ' : ℕ) :
     ∃ C : ℝ, ∀ s : CoordinateFamily (g₁ + r₁), IsReducedMixedPoint c s → ∀ (k N : ℕ) (S : Finset (CoordinateFamily (g + r))), 1 ≤ N →
       (∀ p ∈ S, IsReducedMixedPoint c p ∧ p ∈ V ∩ Z.Z ∧ D.complexDimension2 (D.toFamily2 p) = k ∧ ∃ 𝔥, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s p) ∧ SizeAtMost2 𝔥 N ∧ exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal s p) = μ ∧
-        prod_mul_pow_eq_prod_updates (degreeBlock 𝔥) (reindexedBlockDiagonal s p) = μ' ∧ ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) → C * (N : ℝ) ^ ε < S.card →
+        periodGraphPairRank (degreeBlock 𝔥) (reindexedBlockDiagonal s p) = μ' ∧ ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) → C * (N : ℝ) ^ ε < S.card →
       ∃ T : ℂ → CoordinateFamily (g + r), T 0 ∈ S ∧ IsAdmissibleDisc2 T ∧ (∀ t ∈ ball (0 : ℂ) 1, T t ∈ V ∩ Z.Z) ∧ (∃ t ∈ ball (0 : ℂ) 1, T t ≠ T 0) ∧
-        ∀ 𝔩, TorsionMatrixCompatibility 𝔩 (T 0) → (∀ t ∈ ball (0 : ℂ) 1, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (T 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (𝔩 ⊓ specialHull 𝔲 (T 0)) (T 0)) (partitionEntropy T) := by
+        ∀ 𝔩, TorsionMatrixCompatibility 𝔩 (T 0) → (∀ t ∈ ball (0 : ℂ) 1, T t ∈ lieLocus 𝔩 (T 0)) → HasTranscendenceDegreeAtMost (1 + hFinMod (𝔩 ⊓ specialHull 𝔲 (T 0)) (T 0)) (partitionEntropy T) := by
   classical
   obtain ⟨M', δ, β, _, m0, hf⟩ := frameEquations b M0 (b.hMLeB2 g r M _ _ hg) (W := V ∩ Z.Z) (fun _ h => h.2.1) g₁ r₁
   obtain ⟨L, _, R, hR⟩ := exists_rank_and_tangent_equations k (g₁ + g + (r₁ + r)) μ μ' (SymplecticIndex (g₁ + g + (r₁ + r)) × SymplecticIndex (g₁ + g + (r₁ + r)))
@@ -135,7 +135,7 @@ theorem exists_trdeg_bound_for_curves (G : GeometricAndArithmeticHypotheses) (l 
   replace d1 : ∀ t ∈ ball (0 : ℂ) 1, T t = reindexedBlockDiagonal s (U t) := fun t ht => by
     rw [d1 t ht, disc_constant_of_orbit hEntropyUPrime (fun t ht => (d3 t ht).1) t ht, hUPrimeZeroEqS]
   refine ⟨U, hp, ⟨hUHolomorphic, fun t ht => (d2 t ht).2⟩, fun t ht => mem_of_homogeneous_vanishing b hg hV (d2 t ht).2 (d3 t ht).2,
-    ⟨t₀, hPowerLower, fun h => hLowerBound (by rw [d1 t₀ hPowerLower, h])⟩, fun 𝔩 e1 e2 => transcendence_bound_add_finrank G c2 hUHolomorphic hDCond (U := eval_smul_of_homogeneous (𝔩 ⊓ specialHull 𝔲 (U 0)) (U 0))
+    ⟨t₀, hPowerLower, fun h => hLowerBound (by rw [d1 t₀ hPowerLower, h])⟩, fun 𝔩 e1 e2 => transcendence_bound_add_finrank G c2 hUHolomorphic hDCond (U := lieTangentSubspace (𝔩 ⊓ specialHull 𝔲 (U 0)) (U 0))
       fun Δ h => ?_⟩
   have g1 := ad _ hp p' hp' fun i => by rw [← hTCond, ← hHeightCond]; exact (hHeightLe 0 z0).2.1 i
   obtain ⟨𝔨, g2, hCompLeft, hCompRight⟩ := (l.orbitEquiv g₁ r₁ g r).2.2.1 _ _ _ g1

@@ -1,6 +1,6 @@
 /- Reading edition
-Proves casting and cancellation identities for invertible integer matrices, defines a
-conjugated representation and derives the preliminary consequence by changing basis.
+Proves that casting integral changes of basis respects inverses. Conjugating
+the representation then puts the polarization form in reduced coordinates.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -36,7 +36,7 @@ theorem inj (γ : GL ι ℤ) : Function.Injective (intMatrixCast4 ℝ γ.1).mulV
   have := congrArg (intMatrixCast4 ℝ γ⁻¹.1).mulVec h
   simpa only [mulVec_mulVec, cast_inv_mul_self, one_mulVec] using this
 
-def conjugatedRepresentation (L : Scheme2 Γ ι) (γ : GL ι ℤ) : Γ →* Matrix ι ι ProfiniteIntegers where
+def conjugatedRepresentation (L : LatticeRepresentationData Γ ι) (γ : GL ι ℤ) : Γ →* Matrix ι ι ProfiniteIntegers where
   toFun s := intMatrixCast4 ProfiniteIntegers γ⁻¹.1 * L.ρ s * intMatrixCast4 ProfiniteIntegers γ.1
   map_one' := by simp only [map_one, Matrix.mul_one]; exact cast_inv_mul_self ProfiniteIntegers γ
   map_mul' s t := by
@@ -45,9 +45,9 @@ def conjugatedRepresentation (L : Scheme2 Γ ι) (γ : GL ι ℤ) : Γ →* Matr
 end TorsionPoints2.P.IntegralChangeOfBasis
 
 open Matrix TorsionPoints2.P.IntegralChangeOfBasis in
-theorem TorsionPoints2.P.reduce2 (preliminary_input_proof : TorsionPoints2.ReductionTheoryExists) : TorsionPoints2.AdaptedPolynomialBasis := by
+theorem TorsionPoints2.P.reduce2 (preliminary_input_proof : TorsionPoints2.ReductionTheoryExists) : TorsionPoints2.ReducedPolarizationBasis := by
   intro Γ ι _ _ _ L χ hLattice
-  obtain ⟨E, hj, ⟨hSym, hpd⟩, hinv⟩ := hLattice
+  obtain ⟨E, hj, ⟨hSkewSym, hpd⟩, hinv⟩ := hLattice
   obtain ⟨γ, w, hw⟩ := preliminary_input_proof ι (L.jᵀ * E.map (Int.cast : ℤ → ℝ)) hpd
   have heq : (TorsionPoints2.intMatrixCast4 ℝ γ⁻¹.1 * L.j * TorsionPoints2.intMatrixCast4 ℝ γ.1)ᵀ * TorsionPoints2.intMatrixCast4 ℝ (γ.1ᵀ * E * γ.1) =
       (TorsionPoints2.intMatrixCast4 ℝ γ.1)ᵀ * (L.jᵀ * TorsionPoints2.intMatrixCast4 ℝ E) * TorsionPoints2.intMatrixCast4 ℝ γ.1 := by
@@ -66,7 +66,7 @@ theorem TorsionPoints2.P.reduce2 (preliminary_input_proof : TorsionPoints2.Reduc
   · show TorsionPoints2.intMatrixCast4 ℝ γ⁻¹.1 * L.j * TorsionPoints2.intMatrixCast4 ℝ γ.1 * (TorsionPoints2.intMatrixCast4 ℝ γ⁻¹.1 * L.j * TorsionPoints2.intMatrixCast4 ℝ γ.1) = -1
     simp only [Matrix.mul_assoc, cast_mul_inv_mul_cancel]
     rw [← Matrix.mul_assoc L.j L.j, hj, Matrix.neg_mul, Matrix.one_mul, Matrix.mul_neg, cast_inv_mul_self]
-  · simp only [transpose_mul, transpose_transpose, hSym, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
+  · simp only [transpose_mul, transpose_transpose, hSkewSym, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
   · show ((TorsionPoints2.intMatrixCast4 ℝ γ⁻¹.1 * L.j * TorsionPoints2.intMatrixCast4 ℝ γ.1)ᵀ * TorsionPoints2.intMatrixCast4 ℝ (γ.1ᵀ * E * γ.1)).PosDef
     rw [heq]
     have h := hpd.conjTranspose_mul_mul_same (inj γ)

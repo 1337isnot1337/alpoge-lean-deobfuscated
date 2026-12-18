@@ -16,18 +16,18 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation MeasureTheory RealInnerProductSpace
 open W (FrameworkConditions realSquareMatrix reindexRat approxClosure IsReduced2)
 open Siegel2.FrobeniusProjectiveFiltration.Height3 (encodedChartWitness)
 open H.SpecializationSeparation (pow_const3)
-theorem main_theorem_of_components5 (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (num : NumericalDomainBounds) (hFrame25 : ReductionTheoryBounds) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (tr : HasPairedFlagTransfer) (coordForm : EmbeddingConjugacy) (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (derivation_kernel_of_local_constancy : DerivationKernelCondition)
+theorem main_theorem_of_components5 (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (num : NumericalDomainBounds) (hFrame25 : ReductionTheoryBounds) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (tr : HasPairedFlagTransfer) (coordForm : EmbeddingConjugacy) (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (derivation_kernel_of_local_constancy : DerivationKernelCondition)
     (approximate_nilpotent_ad_exp : ArithmeticElementsLiftToSiegel) (uniform_bound_implication : fundamentalCoverCountBound) (lieCenter : BoundedGeneratorAlgebraField) : BoundedRationalFrameApprox := by
   intro D₀ y₀ t₀ cut n
   obtain ⟨s₀, -, hS0, hS0Spec⟩ := cut.chartData2
   obtain ⟨r, hr, hRSpec, Z₀, T₀, hz⟩ := exists_small_prime_torsion_values hS0
   obtain ⟨hFinite, hRel⟩ := effective_adic_degree_bound T₀ hz
-  obtain ⟨d, hD⟩ := hDivMulLe.GaloisTransferData.exists_spread_gain_along_inclusion num lieCenter s₀ hS0Spec n
+  obtain ⟨d, hD⟩ := ModularFunctionBounds.GaloisTransferData.exists_spread_gain_along_inclusion num lieCenter s₀ hS0Spec n
   obtain ⟨c1, -, num⟩ := num n
   obtain ⟨c2, hFrame25⟩ := hFrame25 n
   obtain ⟨primeData, uniform_bound_implication⟩ := uniform_bound_implication n
@@ -47,12 +47,12 @@ theorem main_theorem_of_components5 (tensor2 : ModelDimensionFormula) (gp : Quad
   generalize hW : (X + Z + 2 + (X + Z + 2) ^ d) ^ c2 = W at hc
   generalize hE : 16 * c1 * W + 2 + 16 * (X + Z + 2) = E at hc
   generalize hY : 2 * ((2 * ((2 * n ^ 4 * (1 + primeData) ^ c1 * E + 1) * (1 + primeData) ^ c1) + 1) ^ n) ^ n * (X + Z + 2) ^ primeData = Y at hc
-  have op : ∀ x ∈ D.X, ∀ x' ∈ D.X, derivation_div_self_sub D x' x ≤ primeData ^ 2 → ∀ v, 0 ≤ hPolar D x' v → hPolar D x v ≤ ((1 + primeData) ^ c1 : ℕ) ^ 2 * hPolar D x' v :=
+  have op : ∀ x ∈ D.X, ∀ x' ∈ D.X, domainSeparation D x' x ≤ primeData ^ 2 → ∀ v, 0 ≤ hPolar D x' v → hPolar D x v ≤ ((1 + primeData) ^ c1 : ℕ) ^ 2 * hPolar D x' v :=
     fun x a x' b l v p => ((num D le x a x' b).2.2.2.1 v).trans (mul_le_mul_of_nonneg_right (le_trans (by
       have := Real.sqrt_le_iff.2 ⟨Nat.cast_nonneg primeData, l⟩
       push_cast; gcongr) (le_self_pow₀ (by exact_mod_cast Nat.one_le_pow _ _ (by omega)) two_ne_zero)) p)
   have hStep : ∀ (Z' : ℕ) x, IsReduced2 D Z' x → X + Z' + 2 ≤ X + Z + 2 + (X + Z + 2) ^ d → ∀ γ ∈ D.level2 3, γ ≠ 1 →
-      1 ≤ W * derivation_div_self_sub D x (act2 γ x) := fun Z' x a l γ m n => (((hFrame25 Z' x a).2 γ m n dvd_rfl).1).trans (mul_le_mul_of_nonneg_right
+      1 ≤ W * domainSeparation D x (act2 γ x) := fun Z' x a l γ m n => (((hFrame25 Z' x a).2 γ m n dvd_rfl).1).trans (mul_le_mul_of_nonneg_right
     (by rw [← hW]; exact_mod_cast Nat.pow_le_pow_left l c2) ((mem_periods_of_mem_domain a.1).2.posSemidef.dotProduct_mulVec_nonneg _))
   obtain ⟨α, a1, g, a2, a3, hAlphaSpec⟩ := exists_residue_approx_element (of_basis_and_gram_bounds gatherAt routing_lower_bound) derivation_kernel_of_local_constancy approximate_nilpotent_ad_exp sp hRSpec T n1 hZSpec hTSpec hu hy ⟨h, hh⟩ (c := primeData) (V := (X + Z + 2) ^ primeData)
     (R := (1 + primeData) ^ c1) (E := E) (W := W) (num D le y hy y hy).2.2.2.2.2.2.1 (by omega) (fun g l => by
@@ -81,4 +81,4 @@ theorem main_theorem_of_components5 (tensor2 : ModelDimensionFormula) (gp : Quad
   refine (mul_le_mul_of_nonneg_left (hAlphaSpec v) hZNonneg).trans (mul_assoc _ _ (hPolar D y v) ▸ mul_le_of_le_one_left (nn v) ?_)
   rw [div_pow, mul_div_assoc', div_le_one (pow_pos (by linarith) 2)]
   nlinarith
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

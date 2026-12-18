@@ -27,7 +27,7 @@ structure IterationHypotheses (c₂ : ℝ) (c : ℕ) (Θ : ℝ) (w : Setup2) (sc
   power_bound : ∀ s ≤ m, e s ≤ e' s
   one_le_initial : e' 0 = e 0
   scaleCondition : Θ ^ c₂ ≤ 2 ^ G
-  importedHeightGapProof : ∀ s < m, e s + G + 1 ≤ e (s + 1)
+  stepGap : ∀ s < m, e s + G + 1 ≤ e (s + 1)
   floor : (m + 1) * Real.log 5 + c * Real.log sc.T ≤ ((e 0 : ℝ) - 1) * Real.log 2
   hErrorScaleBound : ∀ s ≤ m, (m : ℝ) ^ 2 * e' s ≤ Θ
   hRhoLeTheta2 : ρ ≤ Θ

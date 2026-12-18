@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicFrobeniusAuxiliaryAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -37,7 +37,7 @@ theorem frobenius_commutes_of_etaleModP (el : liftingProperty) (hp : p.Prime) (P
   etaleModP_hom_ext el hp P e Q (c'.trans (congrArg z.comp c).symm)
     (RingHom.ext fun x => (mk_map_frobenius_eq_pow l' (RingHom.id T) (z x)).trans (mk_map_frobenius_eq_pow l z x).symm)
 theorem exists_compatible_frobenius_lift (el : liftingProperty) (hp : p.Prime) (P : TorsionApproximation p B) (e : isEtaleModP p i) (l : Lift p φ) : ∃ ψ, Lift p ψ ∧ ψ.comp i = i.comp φ :=
-  let ⟨ψ, ⟨a, b⟩, _⟩ := el p _ _ B i hp P e _ P.2 (Ideal.mem_span_singleton_self _) (i.comp φ) ((period_matrices_of_integral_pairing hp natCast_eq_zero_quotient).comp (mk _))
+  let ⟨ψ, ⟨a, b⟩, _⟩ := el p _ _ B i hp P e _ P.2 (Ideal.mem_span_singleton_self _) (i.comp φ) ((frobeniusHom hp natCast_eq_zero_quotient).comp (mk _))
     (RingHom.ext fun x => (mk_map_frobenius_eq_pow l i x).symm)
   ⟨ψ, fun x => Ideal.Quotient.eq.1 ((DFunLike.congr_fun a x).trans (map_pow (mk _) x p).symm), b⟩
 theorem up (ex : liftExists4) (P : TorsionApproximation p A) {f : A ⧸ pIdeal p A →+* T} (e : f.Etale) (bounds_pull : f.Finite) : ∃ (B : Type) (_ : CommRing B) (i : A →+* B)
@@ -142,4 +142,4 @@ theorem rel (ex : liftExists4) (el : liftingProperty) (hp : p.Prime) (γ : IsGoo
   rw [← m, hUnique ((Ideal.quotientMap _ z' (pm z')).comp r) ⟨Ideal.Quotient.ringHom_ext ?_, (congrArg (fun f : B →+* _ => v.map f) m).trans ((t z').1 y2)⟩]
   rw [RingHom.comp_assoc, ← hQuotientCondition, ← RingHom.comp_assoc, m, RingHom.comp_assoc, theta_mem_projective_cone]; rfl
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

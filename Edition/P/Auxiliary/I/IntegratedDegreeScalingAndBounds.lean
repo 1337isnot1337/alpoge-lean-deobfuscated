@@ -1,6 +1,6 @@
 /- Reading edition
-Expresses integrated degree through a centered integrand, proves scaling and distance
-bounds, and gives integrability criteria and order bounds for truncations.
+For C-Lipschitz χ and two filtrations with integrable degree integrands, their integrated
+degrees differ by at most C√mass times their distance. Scaling holds when χ(⊥) = 0.
 -/
 
 module
@@ -23,17 +23,17 @@ def degreeIntegrand (χ : L → ℝ) (x : Filtration2 L) (a : ℝ) : ℝ := χ (
 theorem integratedDegree_eq_integral (int : Integrable (degreeIntegrand χ x)) : integratedDegree χ x = ∫ a, degreeIntegrand χ x a :=
   integratedDegree_eq_integral_of_int int
 
-theorem integratedDegree_zero (h₀ : χ ⊥ = 0) : integratedDegree χ (0 : Filtration2 L) = 0 := by rw [← indicator_bot, integratedDegree_boolIndicator h₀, h₀]
+theorem integratedDegree_zero (h₀ : χ ⊥ = 0) : integratedDegree χ (0 : Filtration2 L) = 0 := by rw [← indicator_bot, integratedDegree_indicator h₀, h₀]
 
 theorem integratedDegree_const_mul (c : ℝ) (χ : L → ℝ) (x : Filtration2 L) : integratedDegree (fun S => c * χ S) x = c * integratedDegree χ x := by
   simp only [integratedDegree, ← mul_sub, integral_const_mul, mul_add]
 
 private theorem setIntegral_div_of_invariant {s : Set ℝ} (hs : MeasurableSet s) {t : ℝ} (ht : 0 < t)
-    (bounded_images_form_sublattice : ∀ a, a / t ∈ s ↔ a ∈ s) (f : ℝ → ℝ) : ∫ a in s, f (a / t) = t * ∫ a in s, f a := by
+    (hDivMem : ∀ a, a / t ∈ s ↔ a ∈ s) (f : ℝ → ℝ) : ∫ a in s, f (a / t) = t * ∫ a in s, f a := by
   classical
   rw [← integral_indicator hs, ← integral_indicator hs, ← smul_eq_mul, ← abs_of_pos ht,
     ← Measure.integral_comp_div, abs_of_pos ht]
-  exact integral_congr_ae (.of_forall fun a => by simp only [indicator_apply, bounded_images_form_sublattice])
+  exact integral_congr_ae (.of_forall fun a => by simp only [indicator_apply, hDivMem])
 
 theorem integratedDegree_smul (h₀ : χ ⊥ = 0) (t : ℝ≥0) (x : Filtration2 L) : integratedDegree χ (t • x) = t * integratedDegree χ x := by
   rcases eq_or_ne t 0 with rfl | ht
@@ -70,11 +70,11 @@ theorem _root_.AuxiliaryTheory.ValuedLattice.sub_le_dist_of_comparable_bound {C 
   rw [dist_eq_val_sub_two_inf]
   linarith
 
-theorem integrable_degreeIntegrand_of_bounds {lo hi : ℝ → ℝ} (measurable_coe_real : Measurable fun a => χ (x.step a))
+theorem integrable_degreeIntegrand_of_bounds {lo hi : ℝ → ℝ} (hStepMeas : Measurable fun a => χ (x.step a))
     (hlo : Integrable fun a => lo a - if a ≤ 0 then χ ⊤ else 0)
     (hhi : Integrable fun a => hi a - if a ≤ 0 then χ ⊤ else 0)
     (le : ∀ a, lo a ≤ χ (x.step a) ∧ χ (x.step a) ≤ hi a) : Integrable (degreeIntegrand χ x) :=
-  integrable_of_le_of_le (measurable_coe_real.sub (Measurable.ite measurableSet_Iic measurable_const
+  integrable_of_le_of_le (hStepMeas.sub (Measurable.ite measurableSet_Iic measurable_const
     measurable_const)).aestronglyMeasurable (.of_forall fun a => sub_le_sub_right (le a).1 _)
     (.of_forall fun a => sub_le_sub_right (le a).2 _) hlo hhi
 

@@ -14,7 +14,7 @@ set_option maxSynthPendingDepth 3
 namespace SupplementaryConditions.TraceForms
 open MvPolynomial Module Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight InfiniteDepthScaling)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 ConjugateDefinedOver PeriodicPointsDense PrimeDivisorDescent)
 noncomputable section
@@ -63,9 +63,9 @@ instance : IsAlgClosed S.LimitAlgebraicClosure := (algebraicClosure.isAlgClosure
 def boundedLimitSubfield : Subfield S.LimitAlgebraicClosure :=
   (basisThreePointLimit (fun n => (S.d n).D) fun n => (S.d n).τ + (S.d n).U / (δ : ℝ) ^ (S.d n).J).comap (algebraMap S.LimitAlgebraicClosure Q)
 def specializePoly {τ : Type} (n : ℕ) (A : MvPolynomial τ S.LimitAlgebraicClosure) : MvPolynomial τ Qbar := composeLeft n (map (algebraMap S.LimitAlgebraicClosure Q) A)
-def isLimitMap (f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2) : Prop := f.d = δ ∧ ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (f.F i) = map (S.d n).σ ((S.d n).f.F i)
+def isLimitMap (f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2) : Prop := f.d = δ ∧ ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (f.F i) = map (S.d n).σ ((S.d n).f.F i)
 def Y (j : ℤ) : Set (PointParamIndex → S.LimitAlgebraicClosure) := {z | ∀ᶠ n in hyperfilterNat, ∃ t ∈ (S.d n).C.X (S.level2 n j),
-  mul_vec_eq_of_cm_fixed_torsion n (fun i => (z i : Q)) = Sum.elim (point2 (S.ι n j) ((S.d n).σ ∘ t)) ((S.d n).σ ∘ t)}
+  germFamilyRep n (fun i => (z i : Q)) = Sum.elim (point2 (S.ι n j) ((S.d n).σ ∘ t)) ((S.d n).σ ∘ t)}
 def p (j : ℤ) (a : Place2) (i : Fin 3) : Q := ((fun n => point2 (S.ι n j) (a.at n).rep i : ℕ → Qbar) : Q)
 def φ (j : ℤ) (a : Place2) : Place2 := ((fun n => Projectivization.mk Qbar _
   ((((S.d n).C.φ (S.level2 n j)).map (S.d n).σ).arithmeticAction_ne_zero (a.at n).rep_nonzero) : ℕ → hMulBound6) : Place2)
@@ -75,9 +75,9 @@ def Z₂ (j : ℤ) (A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2) : S
 def TendsToInfinity : Prop := Tendsto (fun n => S.m n 0) hyperfilterNat atTop
 end DescentSequence
 
-def ForAllLimitMaps (P : ∀ {δ : ℕ} (S : DescentSequence δ), E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2 → Prop) : Prop := ∀ δ (S : DescentSequence δ) f, S.isLimitMap f → P S f
+def ForAllLimitMaps (P : ∀ {δ : ℕ} (S : DescentSequence δ), ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2 → Prop) : Prop := ∀ δ (S : DescentSequence δ) f, S.isLimitMap f → P S f
 
-def LimitMapExists : Prop := ∀ δ, 2 ≤ δ → (∀ n, Nonempty (HeightDescentDatum δ n)) → ∃ (S : DescentSequence δ) (f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2), S.isLimitMap f
+def LimitMapExists : Prop := ∀ δ, 2 ≤ δ → (∀ n, Nonempty (HeightDescentDatum δ n)) → ∃ (S : DescentSequence δ) (f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2), S.isLimitMap f
 def LieEnvelopeDimensionCondition : Prop := ForAllLimitMaps fun S f => IsRelAlgClosed2 S.boundedLimitSubfield ∧ ¬ ConjugateDefinedOver S.boundedLimitSubfield f.d f.F
 def LimitSlicesRigid : Prop := ForAllLimitMaps fun S f => ∀ j, ExtendedDegreeCondition f (S.Y j)
 def UniformCurveHeightBound : Prop := ∀ δ b, 2 ≤ δ → ∃ c : ℕ, ∀ n (d : HeightDescentDatum δ n), c ≤ n → ∀ (q : ArithmeticCompatibleForms Qbar 2) (H : ℝ) (j r : ℕ) (t : CoordSpace Qbar 1),

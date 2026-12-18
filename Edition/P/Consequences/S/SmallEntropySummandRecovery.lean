@@ -211,11 +211,11 @@ private theorem prod_expectation_error_terms {Ω₁ Ω₂ : Type} {μ₁ : Finit
       ∑ b ∈ μ₂.supp, μ₂.w b * A₂ b + 2 * (∑ a ∈ μ₁.supp, μ₁.w a * negLogLeft a) * (∑ b ∈ μ₂.supp, μ₂.w b * E₂ b) := by
   have e1 := prod_expectation_mul μ₁ μ₂ F₁ negLogRight
   have e2 := prod_expectation_mul μ₁ μ₂ negLogLeft F₂
-  have hCrossLe := prod_expectation_mul μ₁ μ₂ A₁ (fun _ => 1)
-  have hSumLe56 := prod_expectation_mul μ₁ μ₂ (fun _ => 1) A₂
-  have hpLeH2 := prod_expectation_mul μ₁ μ₂ negLogLeft E₂
-  simp only [mul_one, one_mul, h₁.2, h₂.2] at hCrossLe hSumLe56
-  rw [← e1, ← e2, ← hCrossLe, ← hSumLe56, mul_assoc, ← hpLeH2, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
+  have hExpA1 := prod_expectation_mul μ₁ μ₂ A₁ (fun _ => 1)
+  have hExpA2 := prod_expectation_mul μ₁ μ₂ (fun _ => 1) A₂
+  have hExpLeftE2 := prod_expectation_mul μ₁ μ₂ negLogLeft E₂
+  simp only [mul_one, one_mul, h₁.2, h₂.2] at hExpA1 hExpA2
+  rw [← e1, ← e2, ← hExpA1, ← hExpA2, mul_assoc, ← hExpLeftE2, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
     ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun ω _ => by ring
 

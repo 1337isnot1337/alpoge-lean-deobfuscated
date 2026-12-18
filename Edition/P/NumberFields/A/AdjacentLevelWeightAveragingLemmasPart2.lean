@@ -12,13 +12,13 @@ import P.Auxiliary.F.FiltrationTruncationGeometry
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace AdjacentLevelShearLift
 section Weights
 variable {n : ℕ} (j : Fin n)
-theorem tailSum_adjacent_false (l : ℕ) : level2 (fun i => adjacentLevelWeights j (false, i)) l = if l ≤ j then 1 else 0 := by
-  rw [level2, Finset.sum_eq_single j (fun i _ h => by simp [adjacentLevelWeights, h]) (by simp)]
+theorem tailSum_adjacent_false (l : ℕ) : tailWeight (fun i => adjacentLevelWeights j (false, i)) l = if l ≤ j then 1 else 0 := by
+  rw [tailWeight, Finset.sum_eq_single j (fun i _ h => by simp [adjacentLevelWeights, h]) (by simp)]
   simp [adjacentLevelWeights]
 theorem sum_shift_indicator {M : Type} [AddCommMonoid M] (f : ℕ → M) :
     ∑ i : Fin n, (if (i : ℕ) + 1 = j then f i else 0) = if 0 < (j : ℕ) then f (j - 1) else 0 := by
@@ -26,16 +26,16 @@ theorem sum_shift_indicator {M : Type} [AddCommMonoid M] (f : ℕ → M) :
   · rw [Finset.sum_eq_single (⟨j - 1, by omega⟩ : Fin n) (fun i _ hi => if_neg fun e => hi (Fin.ext (by simp; omega))) (by simp),
       if_pos (by simp; omega)]
   · exact Finset.sum_eq_zero fun i _ => if_neg (by omega)
-theorem tailSum_adjacent_true (l : ℕ) : level2 (fun i => adjacentLevelWeights j (true, i)) l = if l + 1 ≤ j then 1 else 0 := by
-  rw [level2, Finset.sum_congr rfl (g := fun i : Fin n => if (i : ℕ) + 1 = j then (if l ≤ (i : ℕ) then 1 else 0) else 0)
+theorem tailSum_adjacent_true (l : ℕ) : tailWeight (fun i => adjacentLevelWeights j (true, i)) l = if l + 1 ≤ j then 1 else 0 := by
+  rw [tailWeight, Finset.sum_congr rfl (g := fun i : Fin n => if (i : ℕ) + 1 = j then (if l ≤ (i : ℕ) then 1 else 0) else 0)
     fun i _ => by simp only [adjacentLevelWeights, if_true]; split_ifs <;> rfl, sum_shift_indicator j fun i => if l ≤ i then (1 : ℝ≥0) else 0]
   split_ifs <;> first | rfl | omega
 theorem compat7 : InterlacingTails (fun i => adjacentLevelWeights j (false, i)) fun i => adjacentLevelWeights j (true, i) := fun l => by
   simp only [tailSum_adjacent_false, tailSum_adjacent_true]
   refine ⟨?_, ?_, le_rfl⟩ <;> split_ifs <;> first | omega | simp
 theorem lattice_unitDim_pi (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) - EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
-  rw [EffectiveMixedShimuraModelForm.mass2, EffectiveMixedShimuraModelForm.mass2, Finset.sum_eq_single j (fun i _ h => by simp [adjacentLevelWeights, h]) (by simp),
+    GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (false, i)) - GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
+  rw [GrowthScaleModels.weightedLevelMass, GrowthScaleModels.weightedLevelMass, Finset.sum_eq_single j (fun i _ h => by simp [adjacentLevelWeights, h]) (by simp),
     Finset.sum_congr rfl (g := fun i : Fin n => if (i : ℕ) + 1 = j then (((i : ℕ) : ℝ) + 1) * κ else 0)
       fun i _ => by simp only [adjacentLevelWeights, if_true]; split_ifs <;> simp, sum_shift_indicator j fun i => ((i : ℝ) + 1) * κ]
   split_ifs with h
@@ -55,7 +55,7 @@ theorem weighted_bound_adjacent_bounds {A : LocalExpansionData} (S : IntervalDim
     · positivity
   have t0 : ∀ x y, 0 ≤ (adjacentLevelWeights j x : ℝ) * blockMinGram Bool n S.κ x y * adjacentLevelWeights j y := fun x y =>
     mul_nonneg (mul_nonneg (NNReal.coe_nonneg _) (hGramNonneg x y)) (NNReal.coe_nonneg _)
-  simp only [hRelation3, product_le_sections, Pi.zero_apply, NNReal.coe_zero, sub_zero]
+  simp only [hRelation3, blockMinGramForm, Pi.zero_apply, NNReal.coe_zero, sub_zero]
   rw [Real.sq_sqrt (Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => t0 x y)]
   constructor
   · refine le_trans ?_ ((Finset.single_le_sum (fun y _ => t0 (false, j) y) (Finset.mem_univ (false, j))).trans
@@ -71,23 +71,23 @@ theorem weighted_bound_adjacent_bounds {A : LocalExpansionData} (S : IntervalDim
     linarith
 end Weights
 
-def importedPlaneHeightTheorem {R 𝒜 : Type} [CommRing R] (w : 𝒜 → R) (s : R) : Bool → 𝒜 ⊕ 𝒜 → R :=
+def shearedRowWeights {R 𝒜 : Type} [CommRing R] (w : 𝒜 → R) (s : R) : Bool → 𝒜 ⊕ 𝒜 → R :=
   fun b => cond b (Sum.elim 0 w) (Sum.elim w fun l => s * w l)
 def shift {𝒜 : Type} (N : ℤ) (v : 𝒜 ⊕ 𝒜 → ℤ) : 𝒜 ⊕ 𝒜 → ℤ := Sum.elim (fun α => N * v (.inr α)) 0
 def exists_rounded_average {K : ℕ} (v : Fin (K + 2)) : ℝ≥0 := if (v : ℕ) < 2 then 1 else 2⁻¹
 
 theorem shift_relates_planeHeight {R 𝒜 : Type} [CommRing R] [Fintype 𝒜] (w : 𝒜 → R) (N : ℤ) :
-    IsRowFormPullback (fun v => v + shift N v) (importedPlaneHeightTheorem w 0) (importedPlaneHeightTheorem w N) := by
+    IsRowFormPullback (fun v => v + shift N v) (shearedRowWeights w 0) (shearedRowWeights w N) := by
   refine ⟨⟨fun v v' => funext fun x => ?_, fun v => ⟨v + shift (-N) v, funext fun x => ?_⟩⟩, fun b v => ?_⟩
   · cases x <;> simp [shift]
     ring
   · cases x <;> simp [shift]
-  · cases b <;> simp [tripleForm, importedPlaneHeightTheorem, shift, Fintype.sum_sum_type, mul_add, Finset.sum_add_distrib, mul_left_comm, mul_assoc]
+  · cases b <;> simp [tripleForm, shearedRowWeights, shift, Fintype.sum_sum_type, mul_add, Finset.sum_add_distrib, mul_left_comm, mul_assoc]
 theorem planeMatrix_eq_addScaledRows {A : LocalExpansionData} {𝒜 : Type} (P : A.pairConsistencyIndicator) (w : 𝒜 → A.CoordPolynomial) (s : A.CoordPolynomial) :
-    (Matrix.of fun α l => P.2 (importedPlaneHeightTheorem w s α l)) =
-      inverseBasisMatrix (fun _ : Unit => false) (fun _ => true) (P.2 s) (Matrix.of fun α l => P.2 (importedPlaneHeightTheorem w 0 α l)) := by
+    (Matrix.of fun α l => P.2 (shearedRowWeights w s α l)) =
+      inverseBasisMatrix (fun _ : Unit => false) (fun _ => true) (P.2 s) (Matrix.of fun α l => P.2 (shearedRowWeights w 0 α l)) := by
   ext b l : 1
-  cases b <;> cases l <;> simp [importedPlaneHeightTheorem, inverseBasisMatrix]
+  cases b <;> cases l <;> simp [shearedRowWeights, inverseBasisMatrix]
 theorem sum_two_then_const {K : ℕ} (a b : ℝ) : ∑ v : Fin (K + 2), (if (v : ℕ) < 2 then a else b) = 2 * a + K * b := by
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Finset.sum_congr rfl fun i _ => if_neg (by simp)]
   simp

@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix Complex PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.L Filter Topology
 variable {D : Datum2} {s : TaggedSlotIndex} {E : Frame2 s D} {S : Matrix (Fin D.n) (Fin s.s.N) ℂ} {q : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ}
-  {Z Z' a : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l} {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ}
+  {Z Z' a : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ}
 variable {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D C p} {P : CoordinateFamily e}
 theorem stabilizer_implication_proof : stabilizerImplication := fun _ _ gt hStart hBlockEnd hBlockAux D C g selectionMatrix => by
   obtain ⟨c₁, h, h₁⟩ := hStart D C g selectionMatrix

@@ -116,7 +116,7 @@ section PreliminaryHeightHypotheses
 
 def AdmissibleSetup {K : Type} [Field K] (W : WeierstrassCurve K) (N : ℕ) (T : CoordinateFamily W) : Prop :=
   0 < N ∧ addOrderOf T = N ∧
-    ∀ σ : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K, is_galois_of_algebraic_alg_closed W σ T ∈ AddSubgroup.zmultiples T
+    ∀ σ : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K, galoisPointMap W σ T ∈ AddSubgroup.zmultiples T
 
 def FrameExistence : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic], Nonempty (Frame W)

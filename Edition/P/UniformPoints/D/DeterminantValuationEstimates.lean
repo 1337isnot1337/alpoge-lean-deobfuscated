@@ -26,12 +26,12 @@ theorem scaled_det_valuation_le (M : Matrix σ σ K) (h u : σ → K) (i : σ) (
 
 variable {O} {g P J w β : K} {m N : ℕ} {t : O.ValueGroup}
 
-theorem coordWeight {a b : K} (hbNeZero14 : b ≠ 0) : a / b ∈ O ↔ O.valuation a ≤ O.valuation b := by
+theorem div_mem_iff_valuation_le_of_ne_zero {a b : K} (hbNeZero14 : b ≠ 0) : a / b ∈ O ↔ O.valuation a ≤ O.valuation b := by
   rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 hbNeZero14)]
 
 theorem scaled_power_mem_of_valuation_le_pow (hJNeZero8 : J ≠ 0) (hBetaNeZero3 : β ≠ 0) (h : O.valuation g ≤ 1 * O.valuation (J * w) ^ m) (h' : O.valuation (P * w) ≤ t) (h'' : t ^ N ≤ O.valuation β) :
     (g * (P / J) ^ m) ^ N / β ^ m ∈ O := by
-  rw [coordWeight (pow_ne_zero _ hBetaNeZero3), map_pow, map_pow]
+  rw [div_mem_iff_valuation_le_of_ne_zero (pow_ne_zero _ hBetaNeZero3), map_pow, map_pow]
   refine (pow_le_pow_left₀ zero_le (b := t ^ m) ?_ N).trans (pow_right_comm t m N ▸ pow_le_pow_left₀ zero_le h'' m)
   rw [map_mul, map_pow]
   refine (mul_le_mul_left h _).trans ?_
@@ -40,7 +40,7 @@ theorem scaled_power_mem_of_valuation_le_pow (hJNeZero8 : J ≠ 0) (hBetaNeZero3
 
 theorem valuation_le_pow_of_scaled_power_mem (hJNeZero8 : J ≠ 0) (P0 : P ≠ 0) (hBetaNeZero3 : β ≠ 0) (hNNeZero9 : N ≠ 0) (h : (g * (P / J) ^ m) ^ N / β ^ m ∈ O) (h' : O.valuation β ≤ t ^ N)
     (h'' : O.valuation J * t ≤ O.valuation (w * P)) : O.valuation g ≤ 1 * O.valuation w ^ m := by
-  rw [coordWeight (pow_ne_zero _ hBetaNeZero3), map_pow, map_pow] at h
+  rw [div_mem_iff_valuation_le_of_ne_zero (pow_ne_zero _ hBetaNeZero3), map_pow, map_pow] at h
   have a := (pow_le_pow_iff_left₀ zero_le zero_le hNNeZero9).1 (h.trans ((pow_le_pow_left₀ zero_le h' m).trans_eq (pow_right_comm t N m)))
   rw [show g = g * (P / J) ^ m * (J / P) ^ m by rw [mul_assoc, ← mul_pow, div_mul_div_cancel₀ hJNeZero8, div_self P0, one_pow, mul_one], map_mul, map_pow, one_mul]
   refine (mul_le_mul_left a _).trans ?_

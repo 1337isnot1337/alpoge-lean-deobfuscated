@@ -68,9 +68,9 @@ theorem span_fromCols (q : Matrix σ ι ℚ) (q' : Matrix σ κ ℚ) (U : ι →
 
 variable [DecidableEq σ]
 
-theorem one_eq_pow (K : M.Sub Unit) : importedIteratedJumpAckermannBound (1 : Matrix σ σ ℚ) (fun _ => K) = pow σ K := by
+theorem one_eq_pow (K : M.Sub Unit) : matrixComapInf (1 : Matrix σ σ ℚ) (fun _ => K) = pow σ K := by
   refine ext2 fun x => ?_
-  rw [importedIteratedJumpAckermannBound, mem_finset_inf, Sub.mem_step_iff_fixed]
+  rw [matrixComapInf, mem_finset_inf, Sub.mem_step_iff_fixed]
   refine forall_congr' fun k => ?_
   simp only [mem_univ, true_implies]
   have e := arithmeticAction_of_selection_entries (W := M.W) (fun _ : Unit => k) (Matrix.of fun _ m => (1 : Matrix σ σ ℚ) k m)
@@ -79,7 +79,7 @@ theorem one_eq_pow (K : M.Sub Unit) : importedIteratedJumpAckermannBound (1 : Ma
 
 theorem span_one (U : M.Sub Unit) : span2 (1 : Matrix σ σ ℚ) (fun _ => U) = pow σ U := by
   refine le_antisymm (sigma_le_pow _ fun _ => le_rfl) ?_
-  rw [← one_eq_pow, importedIteratedJumpAckermannBound]
+  rw [← one_eq_pow, matrixComapInf]
   refine inf_comap_le_of_sum_eq_one (A := fun _ => U) (B := span2 (1 : Matrix σ σ ℚ) fun _ => U)
     (fun j => Matrix.of fun _ m => (1 : Matrix σ σ ℚ) j m)
     (fun j => Matrix.of fun m _ => (1 : Matrix σ σ ℚ) m j) ?_

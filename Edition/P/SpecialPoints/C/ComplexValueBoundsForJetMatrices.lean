@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.C.EffectiveBounds2
 open Matrix MvPolynomial PureShimura2 PureShimura2.matrixSubring2 PureShimura2.matrixSubring2.P PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight PureShimuraBounds2.K.P
 open MatrixGroup (AuxiliaryBounds TorsionExponents AlgNumbers)
-open normProduct (GradedPairingData criterion_of_coordinate_denominators)
+open normProduct (GradedPairingData ratMatrixToComplex)
 open M (hCrossIntegral FrobeniusNorm AlgRelTransitivity SubFamily GeneralPosition2 PrimeAvoidanceFiniteness BoundedIntegralProps)
 variable {s : Sc} {i j k R R' N n : ℕ} {α β γ σ : Type} [FiniteCoords ℂ α] [FiniteCoords ℂ β] [FiniteCoords ℂ γ] [Fintype σ] {a : α} {u : β} {c : ℂ}
 theorem value_bound_mono (h : firstRadius ℂ R a u) (l : R ≤ R') : firstRadius ℂ R' a u := fun x => (h x).imp fun _ p => ⟨permutation_expansion_mono p.1 l, p.2⟩
@@ -62,7 +62,7 @@ theorem algebraic_over_coords_of_vec_mul_eq {G Y : SquareMatrix N ℂ} {r v : Ve
       exact congrArg (· ᵥ* Y) e') i))
 theorem val {L : LieLattice2 N} [BoxRow s L 0] [levelPowerOperator s R 0] {Q : MvPolynomial (Fin N) ℤ} (q : SizeAtMost2 R Q) (o : 1 ≤ R) {cc : Fin N → SquareMatrix N ℂ} {G g : SquareMatrix N ℂ}
     (𝒟 : Finset (SquareMatrix N ℚ)) (d : ∀ h, Lie.isAutomorphismMatrix L h → ∃ δ ∈ 𝒟, ∃ k, hbStep (Int.castRingHom ℂ) k Q = MvPolynomial.map (Int.castRingHom ℂ) Q ∧
-      h = k * criterion_of_coordinate_denominators δ) (hUnitG : IsUnit g) (shiftedCoordEval : ∀ x, g * continuous_ad cc x = ad L ℂ (g *ᵥ x) * g) (hc : ∀ j i k, firstRadius ℂ (s.affineLineGrading 60) a (cc j i k))
+      h = k * ratMatrixToComplex δ) (hUnitG : IsUnit g) (shiftedCoordEval : ∀ x, g * continuous_ad cc x = ad L ℂ (g *ᵥ x) * g) (hc : ∀ j i k, firstRadius ℂ (s.affineLineGrading 60) a (cc j i k))
     (hG : ∀ i j, firstRadius ℂ (s.affineLineGrading 60) a (G i j)) (e) : firstRadius ℂ (s.affineLineGrading 62) a ((hbStep (Int.castRingHom ℂ) (g * G) Q).coeff e) := by
   have dg := polynomial_of_coeffs_eq_self2 ((total_degree_linear_substitution_le (Int.castRingHom ℂ) (g * G) Q).trans q.1)
   have u := (isUnit_iff_isUnit_det _).1 hUnitG
@@ -75,7 +75,7 @@ theorem val {L : LieLattice2 N} [BoxRow s L 0] [levelPowerOperator s R 0] {Q : M
       ∀ x : Vec2 N ℂ, g * ∑ i, x i • u.1 i = ad L ℂ (g *ᵥ x) * g) ∧ (∀ x : Vec2 N ℂ, eval x (normalize_permutation_endpoints f) =
         eval ((g * u.2) *ᵥ x) (MvPolynomial.map (Int.castRingHom ℂ) Q)) ∧ f m = t) (value_bound_pair (value_bound_of_coordinates fun j => value_bound_matrix (hc j)) (value_bound_matrix hG))
       ⟨g, _, ⟨u, shiftedCoordEval⟩, fun x => (congrArg _ dg).trans (eval_linear_substitution _ _ _ x), rfl⟩
-      ((𝒟.finite_toSet.image fun δ => (hbStep (Int.castRingHom ℂ) (criterion_of_coordinate_denominators δ * g * G) Q).coeff (normExponent m)).countable.mono ?_)
+      ((𝒟.finite_toSet.image fun δ => (hbStep (Int.castRingHom ℂ) (ratMatrixToComplex δ * g * G) Q).coeff (normExponent m)).countable.mono ?_)
     rintro _ ⟨g', f, ⟨u', l'⟩, e, rfl⟩
     obtain ⟨δ, p, k, w, t⟩ := d (g' * g⁻¹) ⟨((isUnit_iff_isUnit_det _).2 u').mul (isUnit_nonsing_inv_iff.2 hUnitG), denominator_mul_inv_height_pow_le u shiftedCoordEval l'⟩
     refine ⟨δ, p, Eq.trans (congrArg (fun x : MvPolynomial (Fin N) ℂ => x.coeff (normExponent m)) ?_) (coeff_polynomial_of_coeffs f m)⟩
@@ -110,7 +110,7 @@ theorem minimalBreakpoints [levelPowerOperator s n 0] {B : Type} [CommRing B] {P
         u.1 + (∑ p, u.2.1.1 p * u.2.1.2 p + ∑ p, u.2.2.1 p * u.2.2.2 p)) (value_bound_pair (hd _ i _ (ih j k))
           (value_bound_pair (value_bound_pair (value_bound_of_coordinates fun p => value_bound_scale_mono (ih j p)) (value_bound_of_coordinates fun p => value_bound_scale_mono (g i p k)))
             (value_bound_pair (value_bound_of_coordinates fun p => value_bound_scale_mono (g i p j)) (value_bound_of_coordinates fun p => value_bound_scale_mono (ih p k)))))
-      rw [show P.jets (i :: u) e = P.d i ∘ P.jets u e + P.jets u e ᵥ* P.Γ i from rfl, exists_power_series_correction _ _ _ _ j k (ok.shiftDerivation i j)]
+      rw [show P.jets (i :: u) e = P.d i ∘ P.jets u e + P.jets u e ᵥ* P.Γ i from rfl, deriv_add_vecMul_vecMul_apply _ _ _ _ j k (ok.shiftDerivation i j)]
       simp only [map_add, map_sum, map_mul]
       exact this
   refine ⟨g, fun j i k => ?_⟩

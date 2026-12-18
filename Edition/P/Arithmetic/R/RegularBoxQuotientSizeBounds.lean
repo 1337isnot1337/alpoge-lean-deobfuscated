@@ -69,7 +69,7 @@ variable {σ γ' : Type} [Fintype σ] [DecidableEq σ] {s r r' g : ℕ} (𝓛 : 
   (ν : Matrix (Fin r') (σ ⊕ Fin r) F)
 
 theorem quotOfSize_boxCoord_normalizedColumns (hB : PolynomialBoundProperties) (hT : TangentEntrySizeBound) (hS : 𝓛.Size2 g)
-    (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A)
+    (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A)
     (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (k : Incidence (σ ⊕ Fin r) s 𝓛.s r') :
     QuotOfSize2 (liftedSizeBound2 (card σ + r) g + g + 1) (Sum.elim (Sum.elim c₀ c') x)
       (boxCoord (normalizedColumnExchange2 ε x V A ν) k) := by
@@ -112,7 +112,7 @@ theorem card_adaptedRescalingIndex_le (hr' : r' ≤ card σ) :
 
 theorem quotOfSize_ratio_eval (hB : PolynomialBoundProperties) (hT : TangentEntrySizeBound) (hQ : QuotientOfSizeTransfer)
     (hS : 𝓛.Size2 g)
-    (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ)
+    (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ)
     (W D l' b : ℕ)
     {y : F} (P Q : MvPolynomial (Incidence (σ ⊕ Fin r) s 𝓛.s r') ℤ) (hP : Bounded2 b P)
     (hQb : Bounded2 b Q)
@@ -148,14 +148,14 @@ theorem quotOfSize_ratio_eval (hB : PolynomialBoundProperties) (hT : TangentEntr
 
 theorem quotOfSize_chart_value (hB : PolynomialBoundProperties) (hT : TangentEntrySizeBound) (hQ : QuotientOfSizeTransfer)
     (hN : CertificateMapCompatibility)
-    (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A)
+    (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A)
     (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l))
     (hr' : r' ≤ card σ) (D W l' : ℕ) (κ : GaussianRayAgreement σ s 𝓛.s r)
     (hκ : κ.BoundedWithUnitMinors (normalizedColumnExchange2 ε x V A ν) W) {y : F}
     (hy0 : y ≠ 0) (hy : y = κ.base_proof (normalizedColumnExchange2 ε x V A ν) ∨
         (∃ i, y = κ.leadingMinor (normalizedColumnExchange2 ε x V A ν) i) ∨
-      y = (κ.auxiliary_structure_of_components (normalizedColumnExchange2 ε x V A ν) D W l').1 / (κ.auxiliary_structure_of_components (normalizedColumnExchange2 ε x V A ν) D W l').2.1 ∨
-      ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange2 ε x V A ν) i).1 / (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange2 ε x V A ν) i).2.1) :
+      y = (κ.scaledQuotientTuple (normalizedColumnExchange2 ε x V A ν) D W l').1 / (κ.scaledQuotientTuple (normalizedColumnExchange2 ε x V A ν) D W l').2.1 ∨
+      ∃ i, y = (κ.differenceQuotientData (normalizedColumnExchange2 ε x V A ν) i).1 / (κ.differenceQuotientData (normalizedColumnExchange2 ε x V A ν) i).2.1) :
     QuotOfSize2 (certificateHeightBound (card σ + r) g W D l') (Sum.elim (Sum.elim c₀ c') x) y := by
   set z := normalizedColumnExchange2 ε x V A ν
   set gen := universalBox (σ ⊕ Fin r) s 𝓛.s r'
@@ -198,9 +198,9 @@ theorem point_size_bound_reduction_holds : PointSizeBoundReduction := by
   classical
   obtain ⟨hfin, hSpec⟩ := hL σ s 𝓛.s r W
   let T : GaussianRayAgreement σ s 𝓛.s r → Finset F := fun κ => insert (κ.base_proof z)
-    (insert ((κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1)
+    (insert ((κ.scaledQuotientTuple z D W l').1 / (κ.scaledQuotientTuple z D W l').2.1)
       (Finset.univ.image (κ.leadingMinor z) ∪ Finset.univ.image fun i =>
-          (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1))
+          (κ.differenceQuotientData z i).1 / (κ.differenceQuotientData z i).2.1))
   let U : Finset F := (Finset.univ.image (boxCoord z) ∪ {aeval x (jacobianDet9 fun i => subst c₀ (𝓛.ρ i)),
       (Matrix.of fun i j => if i ∈ Finset.univ.map 𝓛.e then (if i = j then 1 else 0)
         else evalParamsVars c₀ (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det,
@@ -223,7 +223,7 @@ theorem point_size_bound_reduction_holds : PointSizeBoundReduction := by
       · exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
       · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
           (Finset.mem_union_right _ (Finset.mem_image_of_mem
-              (fun i => (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1)
+              (fun i => (κ.differenceQuotientData z i).1 / (κ.differenceQuotientData z i).2.1)
             (Finset.mem_univ i))))
   have hTCard : ∀ κ, (T κ).card ≤ card σ + r + 3 + card (SystemVarIndex (σ ⊕ Fin r) r' r) := by
     intro κ

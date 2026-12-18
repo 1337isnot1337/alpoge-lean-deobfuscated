@@ -16,7 +16,7 @@ open Matrix PureShimura2.MatrixGroup PureShimura2.normProduct PureShimura2.Latti
 def IsScaledLinearChange {D : Datum2} (C : D.ThetaFamilyData) {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel) (ε : m.κ ≃ Fin (C.r 3)) : Prop :=
   HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) T.k ∧ ∃ a : ℂ, ∀ y ∈ D.X, ∀ i, T.ev (o.sec y) (m.z i) = a * C.θ 3 y (ε i)
 def IsWeightLabelMatch (s : GradedPairingData) {l : ℕ} (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ) : Prop := s.L = H.L ∧ FiniteGrowthAlgebra.Std H ∧ ∀ i, H.wt i ⬝ᵥ μ + 1 = (s.w i : ℕ)
-structure GoodReductionPrimeData {D : Datum2} (C : D.ThetaFamilyData) (𝔱 : ShiftedBaseIndex D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel) (x : T.X) {p : ℕ} (v : Place2 p) (K : TriBits) (r m₀ : ℕ)
+structure GoodReductionPrimeData {D : Datum2} (C : D.ThetaFamilyData) (𝔱 : RationalSubspace D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel) (x : T.X) {p : ℕ} (v : Place2 p) (K : TriBits) (r m₀ : ℕ)
     (δ : T.G) : Prop where
   one : IsFrobeniusTrivialOn v K
   countable_algebraicClosure_rat : densityProperty v

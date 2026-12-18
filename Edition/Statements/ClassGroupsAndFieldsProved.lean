@@ -1,6 +1,6 @@
 /- Reading edition
-Separate the five-exponential and six-exponential estimates. The two families of counting
-definitions refer to different internal namespaces.
+The proof matches each set of counting definitions with its imported version,
+then combines the five- and six-exponential bounds in a conjunction.
 -/
 
 import Statements.ClassGroupsAndFields

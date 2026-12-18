@@ -15,8 +15,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.IsFreeSeparatingTheta.H
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A hPowDiv2.FieldPredicate2
+namespace PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta.H
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A SubdataAndModularForms.FieldPredicate2
 open PureShimura2.EntrywiseAnalyticAt.P PureShimura2.L Siegel2.FrobeniusProjectiveFiltration Filter Topology
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance certificateBoxes automorphicFormsClosure)
 variable {D : Datum2} {Γ Γ' : Subgroup (IntGL D.n)} {γ : IntGL D.n} {y : Vec2 D.n ℝ} {k p n : ℕ} {f 𝒥 : Vec2 D.n ℝ → ℂ} {κ : Type}
@@ -74,10 +74,10 @@ theorem explicit_exponent_chain_uniform (M p b n G c₁ expo4 cd cr cs height_bo
   have hBlockEval : PureShimuraBounds2.WeightedTensor.FieldInequalityAt ((PureShimuraBounds2.WeightedTensor.Condition M).conj2 ((PureShimuraBounds2.WeightedTensor.Condition p).conj2 ((PureShimuraBounds2.WeightedTensor.Condition b).conj2 ((PureShimuraBounds2.WeightedTensor.Condition n).conj2 ((PureShimuraBounds2.WeightedTensor.Condition G).conj2 ((PureShimuraBounds2.WeightedTensor.Condition c₁).conj2 ((PureShimuraBounds2.WeightedTensor.Condition expo4).conj2 ((PureShimuraBounds2.WeightedTensor.Condition cd).conj2 ((PureShimuraBounds2.WeightedTensor.Condition cr).conj2 ((PureShimuraBounds2.WeightedTensor.Condition cs).conj2 (PureShimuraBounds2.WeightedTensor.Condition height_bound_of_offdiag))))))))))) (PureShimuraBounds2.WeightedTensor.Condition a₀) (Nat.pow 10 24) := inferInstance
   have hBlockEval5 : PureShimuraBounds2.WeightedTensor.FieldInequalityAt ((PureShimuraBounds2.WeightedTensor.Condition M).conj2 ((PureShimuraBounds2.WeightedTensor.Condition p).conj2 ((PureShimuraBounds2.WeightedTensor.Condition b).conj2 ((PureShimuraBounds2.WeightedTensor.Condition n).conj2 ((PureShimuraBounds2.WeightedTensor.Condition G).conj2 ((PureShimuraBounds2.WeightedTensor.Condition c₁).conj2 ((PureShimuraBounds2.WeightedTensor.Condition expo4).conj2 ((PureShimuraBounds2.WeightedTensor.Condition cd).conj2 ((PureShimuraBounds2.WeightedTensor.Condition cr).conj2 ((PureShimuraBounds2.WeightedTensor.Condition cs).conj2 (PureShimuraBounds2.WeightedTensor.Condition height_bound_of_offdiag))))))))))) (PureShimuraBounds2.WeightedTensor.Condition a) (Nat.pow 10 27) := inferInstance
   exact ⟨a₁, a₂, a₃, a₄, a₅, a₆, a₇, a₈, a₉, a₀, a, fun W h => ⟨p1 W h, p2 W h, hStep16 W h, hPowFour2 W h, hPowFive2 W h, hPowSix W h, hPowSeven4 W h, hPowEight4 W h, hPowNine5 W h, p0 W h, pa W h⟩⟩
-theorem further_properties_of_inputs (lv : PureShimuraBounds2.WeightedTensor.FrobeniusGradingExists) (a2 : Siegel2.SecondAuxIndex) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : automorphicFormsClosure) (mu : hPowDiv2.nearIntegerCongruenceMembership) (exceptionRateNNReal : PureShimura2.FurtherProperties.thetaHeightLevelChangeBound) (up : hPowDiv2.periodMapEquivariance) (hBoundedPoly : hPowDiv2.automorphicFormGrowthBound)
-    (saturation_eq_orbitSet : U.thetaQuotientRationalityStatement) (hDim10 : hPowDiv2.InvariantFormDimensionBound) (hDivStep : hPowDiv2.holomorphicQuotientIsModular) (growthBound_scale : hPowDiv2.SmallPointVanishingCriterion) : PureShimura2.FurtherProperties.integralBasisChangeOfIrreducible := by
+theorem further_properties_of_inputs (lv : PureShimuraBounds2.WeightedTensor.FrobeniusGradingExists) (a2 : Siegel2.SecondAuxIndex) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : automorphicFormsClosure) (mu : SubdataAndModularForms.nearIntegerCongruenceMembership) (exceptionRateNNReal : PureShimura2.FurtherProperties.thetaHeightLevelChangeBound) (up : SubdataAndModularForms.periodMapEquivariance) (hBoundedPoly : SubdataAndModularForms.automorphicFormGrowthBound)
+    (saturation_eq_orbitSet : U.thetaQuotientRationalityStatement) (hDim10 : SubdataAndModularForms.InvariantFormDimensionBound) (hDivStep : SubdataAndModularForms.holomorphicQuotientIsModular) (growthBound_scale : SubdataAndModularForms.SmallPointVanishingCriterion) : PureShimura2.FurtherProperties.integralBasisChangeOfIrreducible := by
   intro g
-  obtain ⟨M₀, m0, H⟩ := PureShimuraBounds2.WeightedTensor.FrobeniusData.conj2 (PureShimuraBounds2.WeightedTensor.FrobeniusData.conj2 (lv g) (mu g)) (PureShimuraBounds2.WeightedTensor.FrobeniusData.conj2 (exceptionRateNNReal g) (PureShimuraBounds2.WeightedTensor.FrobeniusData.conj2 (hBoundedPoly g) (saturation_eq_orbitSet g)))
+  obtain ⟨M₀, m0, H⟩ := PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples.conj2 (PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples.conj2 (lv g) (mu g)) (PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples.conj2 (exceptionRateNNReal g) (PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples.conj2 (hBoundedPoly g) (saturation_eq_orbitSet g)))
   refine ⟨M₀, m0, fun M M0 coordWeight D₀ n q p b c₁ s₀ g₀ hGenZero p0 hPrimeData => ?_⟩
   obtain ⟨⟨-, -, mu⟩, ⟨height_bound_of_offdiag, exceptionRateNNReal⟩, hBoundedPoly, saturation_eq_orbitSet⟩ := H M M0 coordWeight
   choose constOf baseOffset hExists16 using fun e => (FieldPredicate2.H.denominator_polynomial_statement_holds e).ex
@@ -102,9 +102,9 @@ theorem further_properties_of_inputs (lv : PureShimuraBounds2.WeightedTensor.Fro
   obtain ⟨C, C0, hCSpec⟩ := t.norm2
   have eq := t.eqv
   rw [J.trivialOn_one_eq] at sg hCSpec eq
-  have h : depth4 D (Γ ⊓ Γ₁) p (2 * b) 𝒥 fun y => Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y) := ⟨by omega, fun y m e =>
+  have h : depth4 D (Γ ⊓ Γ₁) p (2 * b) 𝒥 fun y => Siegel2.thetaConstantAtLevel (M * (3 * d)) (τ y) := ⟨by omega, fun y m e =>
       (mul_pos C0 (pow_pos (sg y m).1.2.det_pos b)).ne (by rw [← hCSpec y m, e]; simp), fun y m => (saturation_eq_orbitSet y m).elim fun _ a => a.2.2.1,
-    (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
+    (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.subspaceSlice ⊤ D.y₀ = D.X) ▸
       (overflow_le_bucket_capacity D ⊤ _ ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩).2.2.2.2.2.2.2.1,
     (hBoundedPoly D r τ B q p b 𝒥 s hIntCastMulVec t).1 _ d0, fun γ a y m => by
       obtain ⟨δ, d1, d2⟩ := u γ a.2
@@ -115,7 +115,7 @@ theorem further_properties_of_inputs (lv : PureShimuraBounds2.WeightedTensor.Fro
       rw [hPrimeData δ σ _ (sg y m).1 (mu δ (cg _ (27 * d ^ 2) (by ring))) (funext fun i => by
         rw [← hj, e, Pi.smul_apply, hj, Pi.smul_apply])]
       exact eq γ (L.1 a.1) δ (cg _ (2 * (M * (3 * d)) ^ 2) (by ring)) (by simp) d2 y m⟩
-  have hz : ∀ T y, SubFamily D T y → totalVariationDistance D τ M b 𝒥 y ≠ 0 ∧ HasBoundedRepresentative ((((B + T + 2) ^ c₁ + 2 * b + 3 * d + 2) ^ height_bound_of_offdiag : ℕ)) (Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y)) :=
+  have hz : ∀ T y, SubFamily D T y → totalVariationDistance D τ M b 𝒥 y ≠ 0 ∧ HasBoundedRepresentative ((((B + T + 2) ^ c₁ + 2 * b + 3 * d + 2) ^ height_bound_of_offdiag : ℕ)) (Siegel2.thetaConstantAtLevel (M * (3 * d)) (τ y)) :=
     fun T y x => by
     obtain ⟨n0, w, w0, hWidthBound⟩ := fr 1 (one_mem _) T y x
     rw [EntrywiseAnalyticAt.P.arithmeticAction_one_apply] at n0 hWidthBound
@@ -126,24 +126,24 @@ theorem further_properties_of_inputs (lv : PureShimuraBounds2.WeightedTensor.Fro
       fun z => mul_ne_zero w0 (h.hJCastNonneg y x.1.1) (by rw [← hVPow, z, zero_pow h.n0.ne']), fun i => FurtherProperties.P.of_pow2 (B := (B + T + 2) ^ c₁)
         h.n0 (by positivity) (by rw [mul_pow, hVPow, mul_assoc]; exact hWidthBound (.inl i))⟩).1
     exact_mod_cast this
-  have hWeightEq : ∀ y i, totalVariationDistance D τ M b 𝒥 y i = 𝒥 y * Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y) (j i) ^ (2 * b) := fun y i => by rw [hj, totalVariationDistance]
+  have hWeightEq : ∀ y i, totalVariationDistance D τ M b 𝒥 y i = 𝒥 y * Siegel2.thetaConstantAtLevel (M * (3 * d)) (τ y) (j i) ^ (2 * b) := fun y i => by rw [hj, totalVariationDistance]
   have hCardLayer : Fintype.card (Siegel2.LayeredIndex g (M * (3 * d))) = (M * (3 * d)) ^ Fintype.card (Siegel2.SymplecticIndex g) := by rw [Fintype.card_fun, Fintype.card_fin]
   unfold TransformationBound at fr
   unfold IntegralBasisChange
   rw [J.trivialOn_one_eq]
   generalize totalVariationDistance D τ M b 𝒥 = θ at hz hWeightEq fr ⊢
-  obtain ⟨z, e⟩ : ∃ z : Vec2 D.n ℝ → _, ∀ y, Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y) = z y := ⟨_, fun _ => rfl⟩
+  obtain ⟨z, e⟩ : ∃ z : Vec2 D.n ℝ → _, ∀ y, Siegel2.thetaConstantAtLevel (M * (3 * d)) (τ y) = z y := ⟨_, fun _ => rfl⟩
   simp only [e] at h hz hWeightEq saturation_eq_orbitSet so'
   obtain ⟨W, hW⟩ : ∃ W, W = B + k + 2 := ⟨_, rfl⟩
   obtain ⟨p1, p2, hStep16, hPowFour2, hPowFive2, hPowSix, hPowSeven4, hPowEight4, hPowNine5, hPbBound, p11⟩ := pb W (by omega)
-  have en : expTwoPiIDeriv D ≤ n := ((Nat.div_le_self _ _).trans (rank_le_width _)).trans hn
-  have hc : constOf (expTwoPiIDeriv D) ≤ cr := hr ⟨expTwoPiIDeriv D, en, rfl⟩
+  have en : domainComplexDimension D ≤ n := ((Nat.div_le_self _ _).trans (rank_le_width _)).trans hn
+  have hc : constOf (domainComplexDimension D) ≤ cr := hr ⟨domainComplexDimension D, en, rfl⟩
   have hDLeW : d ≤ W := by omega
   have L₂ : GradingRep D (Γ ⊓ Γ₁) (W ^ a₁) := ⟨inf_le_left.trans L.1, Nat.pos_of_ne_zero (Subgroup.relIndex_inf_ne_zero L.2.1.ne' L₁.2.1.ne'),
     Subgroup.relIndex_inf_le.trans (le_trans (Nat.mul_le_mul (L.2.2.trans (by omega)) (L₁.2.2.trans (Nat.pow_le_pow_left (by
       have : 6 * (M * (3 * d)) ^ 2 ≤ 6 * (M * (3 * W)) ^ 2 := by gcongr
       omega) _))) p1)⟩
-  have hBlockAll : ∀ Q ≤ W ^ a₄, Condition D.X 1 z (expTwoPiIDeriv D) (W ^ a₂) Q (W ^ a₆ : ℕ) := fun Q hQ => interpolation_data_of_dimension_bound h (S := {y | SubFamily D (W ^ a₅) y})
+  have hBlockAll : ∀ Q ≤ W ^ a₄, Condition D.X 1 z (domainComplexDimension D) (W ^ a₂) Q (W ^ a₆ : ℕ) := fun Q hQ => interpolation_data_of_dimension_bound h (S := {y | SubFamily D (W ^ a₅) y})
     (fun j N f f1 f2 => (hDim10 D ι B _ _ _ N f s hn hQuarterMin L₂ f1 f2).trans (le_trans (by
       rw [mul_assoc _ (p ^ n)]
       refine Nat.mul_le_mul (by gcongr; omega) ((Nat.pow_le_pow_left (show _ ≤ p * (j + 1) by rw [mul_add]; omega) _).trans ?_)
@@ -152,10 +152,10 @@ theorem further_properties_of_inputs (lv : PureShimuraBounds2.WeightedTensor.Fro
     (fun y x => ⟨x.1.1, boundedProjective_mono (hz _ y x).2 (Nat.cast_le.2 (le_trans (by
       have : B + W ^ a₅ + 2 ≤ W + W ^ a₅ := by omega
       gcongr) hPowSix))⟩)
-    fun j l f f1 f2 => growthBound_scale D B hn s hQuarterMin.2.2.2.2.1 _ _ _ f L₂ f1 fun y x => f2 y (hDivMulLe.GaloisTransferData.mono27 x (le_trans
+    fun j l f f1 f2 => growthBound_scale D B hn s hQuarterMin.2.2.2.2.1 _ _ _ f L₂ f1 fun y x => f2 y (ModularFunctionBounds.GaloisTransferData.mono27 x (le_trans
       (Nat.pow_le_pow_left (by have := Nat.mul_le_mul_left p (l.trans hQ); omega) _) hPowFive2))
   have hPowLe := (Nat.pow_le_pow_right (by omega) hc).trans hStep16
-  obtain ⟨δ, m, 𝒟, e1, e2, hDeltaSpec⟩ := hExists16 (expTwoPiIDeriv D) _ _ D.X z _ _ (Nat.cast_nonneg _) (hBlockAll _ (by omega)) saturation_eq_orbitSet
+  obtain ⟨δ, m, 𝒟, e1, e2, hDeltaSpec⟩ := hExists16 (domainComplexDimension D) _ _ D.X z _ _ (Nat.cast_nonneg _) (hBlockAll _ (by omega)) saturation_eq_orbitSet
   have hDeltaLe : δ ≤ W ^ a₃ := by omega
   have hKLeW : k ≤ W := by omega
   have hCardLe : Fintype.card (Siegel2.LayeredIndex g (M * (3 * d))) ≤ W ^ a₇ := hCardLayer ▸ le_trans (by gcongr) hPowSeven4
@@ -184,4 +184,4 @@ theorem further_properties_of_inputs (lv : PureShimuraBounds2.WeightedTensor.Fro
     have hKLeHalf := hKLeW.trans hWLeSum
     have hPowLeHalf := hDeltaLe.trans (Nat.pow_le_pow_left hWLeSum a₃)
     exact_mod_cast le_trans (by gcongr)     ((Nat.le_add_left _ _).trans (pb (B + T + k + 2) (by omega)).2.2.2.2.2.2.2.2.2.2)
-end PureShimura2.hPowDiv2.IsFreeSeparatingTheta.H
+end PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta.H

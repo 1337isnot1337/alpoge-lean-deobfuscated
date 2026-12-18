@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open Polynomial
 
@@ -119,4 +119,4 @@ theorem commuting_set_card_bound : ProjectiveEmbeddingFromForms := by
   rw [h2] at h1
   exact_mod_cast h1.trans (Nat.pow_le_pow_right (by omega) hcard)
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

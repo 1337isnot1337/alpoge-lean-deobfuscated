@@ -103,7 +103,7 @@ def productTopFormModel {g G : ℕ} (m : ∀ j, ImportedTopFormModel AlgebraicNu
     (hT : IsTranscendenceBasis AlgebraicNumbers3 fun n =>
       (inclusion i (fun j => (m j).ring) (e n).1 ((m (e n).1).coord (e n).2) : F)) : ImportedTopFormModel AlgebraicNumbers3 F G where
   ring := jointImage i fun j => (m j).ring
-  toAlgebra2 := jointImage_fg i _ fun j => (m j).toAlgebra2
+  ringFinitelyGenerated := jointImage_fg i _ fun j => (m j).ringFinitelyGenerated
   isFractionRing := jointImage_isFractionRing i _ (fun j => (m j).isFractionRing) htop
   coord n := inclusion i _ (e n).1 ((m (e n).1).coord (e n).2)
   isTranscendenceBasis := hT
@@ -126,15 +126,15 @@ theorem is_transcendence_basis_of_finite_basis2 {F : Type} [Field F] [Algebra Al
   infer_instance
 
 
-theorem product_model_spec_of_aux (hH : IndependentLiftExtension) (hSampling : ProductLintegralFactorization) : productModelStep := by
+theorem product_model_spec_of_aux (hH : IndependentLiftExtension) (hLintegralProd : ProductLintegralFactorization) : productModelStep := by
   intro hCoordLemma hEmbedLemma J _ E _ _ F _ _ i g G e φ x hind htop hx hφ σ hfin
   have hm : ∀ j, ∃ m : ImportedTopFormModel AlgebraicNumbers3 (E j) g, (m.coeff : E j) = φ j ∧ ∀ k, (m.coord k : E j) = x j k :=
     fun j => ((hCoordLemma AlgebraicNumbers3 (E j) g).2 (φ j) (x j) (hx j) (hφ j)).1
-  choose m aut_preserves_and_inverse hMaxBound using hm
+  choose m hCoeffEq hMaxBound using hm
   have hnorm : ∀ j, archimedeanFormNorm σ (φ j) (x j) = (m j).archSqNorm2 σ := by
     intro j
     have h := ((hCoordLemma AlgebraicNumbers3 (E j) g).1 (m j)).2 σ
-    rw [aut_preserves_and_inverse j] at h
+    rw [hCoeffEq j] at h
     convert h using 2
     funext k
     exact (hMaxBound j k).symm
@@ -145,20 +145,20 @@ theorem product_model_spec_of_aux (hH : IndependentLiftExtension) (hSampling : P
     simp [hMaxBound]
   set ringOf : ∀ j, Subalgebra AlgebraicNumbers3 (E j) := fun j => (m j).ring
   set M := productTopFormModel i m e htop hT
-  have hCoeffSpec := ((hCoordLemma AlgebraicNumbers3 F G).1 M).2 σ
+  have hArchNormEq := ((hCoordLemma AlgebraicNumbers3 F G).1 M).2 σ
   have hcoeff : (M.coeff : F) = ∏ j, i j (φ j) := by
     show ((∏ j, inclusion i ringOf j (m j).coeff : jointImage i ringOf) : F) = _
     rw [SubmonoidClass.coe_finset_prod]
-    simp [aut_preserves_and_inverse]
+    simp [hCoeffEq]
   have hCoordEq : (fun n => (M.coord n : F)) = fun n => i (e n).1 (x (e n).1 (e n).2) := by
     funext n
     show i (e n).1 ((m (e n).1).coord (e n).2 : E (e n).1) = _
     rw [hMaxBound]
-  rw [hcoeff, hCoordEq] at hCoeffSpec
-  rw [hCoeffSpec]
+  rw [hcoeff, hCoordEq] at hArchNormEq
+  rw [hArchNormEq]
   simp_rw [hnorm] at hfin ⊢
   letI : Algebra AlgebraicNumbers3 ℂ := σ.toAlgebra
-  choose ext hCoeffEq39 using fun t => hH J E F i ringOf ℂ hind t
+  choose ext hExtCompat using fun t => hH J E F i ringOf ℂ hind t
   let Q := fun (j : J) (w : Fin g → ℂ) =>
     {ρ : (m j).ring →+* ℂ // ρ.comp (algebraMap AlgebraicNumbers3 (m j).ring) = σ ∧ ∀ k, ρ ((m j).coord k) = w k}
   let restrictHom : ∀ j w, Q j w → (ringOf j →ₐ[AlgebraicNumbers3] ℂ) := fun j w ρ =>
@@ -184,7 +184,7 @@ theorem product_model_spec_of_aux (hH : IndependentLiftExtension) (hSampling : P
         fun k => by show _ = z (e.symm (j, k)); rw [← ρ.2.2 (e.symm (j, k)), hc]; rfl⟩
     let bwd : (∀ j, Q j (fun k => z (e.symm (j, k)))) → fiberSet := fun t =>
       ⟨(ext fun j => restrictHom j _ (t j)).toRingHom, by exact (ext _).comp_algebraMap, fun n => by
-        have h1 := hCoeffEq39 (fun j => restrictHom j _ (t j)) (e n).1 ((m (e n).1).coord (e n).2)
+        have h1 := hExtCompat (fun j => restrictHom j _ (t j)) (e n).1 ((m (e n).1).coord (e n).2)
           (mem_jointImage i ringOf (e n).1 ((m (e n).1).coord (e n).2).2)
         refine h1.trans ?_
         refine ((t (e n).1).2.2 (e n).2).trans ?_
@@ -200,12 +200,12 @@ theorem product_model_spec_of_aux (hH : IndependentLiftExtension) (hSampling : P
             apply AlgHom.adjoin_ext
             intro y hy
             obtain ⟨j, r, hr, rfl⟩ : ∃ j, ∃ r ∈ ringOf j, i j r = y := by simpa using hy
-            exact hCoeffEq39 _ j ⟨r, hr⟩ _
+            exact hExtCompat _ j ⟨r, hr⟩ _
           exact congrArg AlgHom.toRingHom h
         right_inv := fun t => by
           funext j
           apply Subtype.ext
-          exact RingHom.ext fun r => hCoeffEq39 _ j r _ }
+          exact RingHom.ext fun r => hExtCompat _ j r _ }
     calc (∑' ρ : fiberSet, (‖ρ.1 M.coeff‖₊ : ℝ≥0∞) ^ 2)
         = ∑' ρ : fiberSet, ∏ j, (‖(Φ ρ j).1 (m j).coeff‖₊ : ℝ≥0∞) ^ 2 := by
           refine tsum_congr fun ρ => ?_
@@ -215,9 +215,9 @@ theorem product_model_spec_of_aux (hH : IndependentLiftExtension) (hSampling : P
           Φ.tsum_eq (fun t => ∏ j, (‖(t j).1 (m j).coeff‖₊ : ℝ≥0∞) ^ 2)
       _ = _ := tsum_prod_eq_prod_tsum4 J (fun j => Q j (fun k => z (e.symm (j, k))))
           (fun j ρ => (‖ρ.1 (m j).coeff‖₊ : ℝ≥0∞) ^ 2)
-  have hIndep32 := hSampling J g G e (fun j w => ∑' ρ : Q j w, (‖ρ.1 (m j).coeff‖₊ : ℝ≥0∞) ^ 2) hfin
+  have hLintegralEq := hLintegralProd J g G e (fun j w => ∑' ρ : Q j w, (‖ρ.1 (m j).coeff‖₊ : ℝ≥0∞) ^ 2) hfin
   unfold ImportedTopFormModel.archSqNorm2
-  exact (lintegral_congr hSumEq).trans hIndep32
+  exact (lintegral_congr hSumEq).trans hLintegralEq
 
 end ProductModel
 

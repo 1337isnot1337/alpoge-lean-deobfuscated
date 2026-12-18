@@ -21,13 +21,13 @@ theorem RealPeriodCoordinates.ratio_scalar_descends {K : ComplexSubfield} {A : A
   have e1 : N *ᵥ remaining_condition Ω a' = T *ᵥ (N *ᵥ remaining_condition Ω a) := by
     rw [ha, mulVec_mulVec, mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_nonsing_inv _ (Ne.isUnit n0), Matrix.one_mul]
   rw [hj, e1, ← hT, ← hj, hP]
-  exact Hypotheses.hSizeBound8.ext_map_eq_map hφ rfl rfl P
+  exact Hypotheses.GeometricBaseChange.ext_map_eq_map hφ rfl rfl P
 
 theorem RealPeriodCoordinates.map_point_comp_eq_map_composite {K : ComplexSubfield} (A : AbelianVariety3 K) {R R' : Type} [Field R] [Field R'] {i : K →+* R} {i' : K →+* R'} (ψ : R →+* R') (h : ψ.comp i = i')
     (P : Hypotheses.CoordinateFamily A i) (f : A.X ⟶ A.X) : (Hypotheses.CoordinateFamily.map A ψ h P).hom ≫ f = (Hypotheses.CoordinateFamily.map A ψ h (ofMul (P.hom ≫ f))).hom :=
   Category.assoc (Hypotheses.specOverMap ψ h) P.hom f
 
-theorem RealPeriodCoordinates.curve_valuation_ratio_cases {K : ComplexSubfield} {A : AbelianVariety3 K} (f : A.X ⟶ A.X) (φ : Hypotheses.GeometricPoint2 A →+ Hypotheses.GeometricPoint2 A) (h : ∀ P, (φ P).exists_morphism_of_point_map = P.exists_morphism_of_point_map ≫ f.left) : Hypotheses.IsAlgebraicPointMap φ :=
+theorem RealPeriodCoordinates.curve_valuation_ratio_cases {K : ComplexSubfield} {A : AbelianVariety3 K} (f : A.X ⟶ A.X) (φ : Hypotheses.GeometricPoint2 A →+ Hypotheses.GeometricPoint2 A) (h : ∀ P, (φ P).schemeHom = P.schemeHom ≫ f.left) : Hypotheses.IsAlgebraicPointMap φ :=
   ⟨pullback.fst _ _ ≫ f.left, ((Category.assoc _ _ _).trans (congrArg _ (Over.w f))).trans pullback.condition,
     fun P s q _ => (h P).trans ((congrArg (· ≫ f.left) q.symm).trans (Category.assoc _ _ _))⟩
 

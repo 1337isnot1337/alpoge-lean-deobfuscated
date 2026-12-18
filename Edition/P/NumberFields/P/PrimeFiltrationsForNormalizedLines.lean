@@ -12,22 +12,22 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace LowerGradingFiltrationBound
-variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} (S : Scheme2 D) {U : Set ℝ}
+variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} (S : WindowWeightScheme D) {U : Set ℝ}
   {lam : ℝ≥0}
 
-theorem smul_extended_rep_linear_combo3 (ok : withinBounds p (indicatorWeight U) lam) {m : ℕ} (ι : ℕ ↪ ℕ) (g : PrimeCoordinates.RenamingGroup) {a : LevelVector p m}
+theorem smul_extended_rep_linear_combo3 (ok : withinBounds p (identityIndicatorWeight U) lam) {m : ℕ} (ι : ℕ ↪ ℕ) (g : PrimeCoordinates.RenamingGroup) {a : LevelVector p m}
     (ha : IsPrimitive2 a) {i : ℕ} (hi : i ≤ m + 1) :
-    g • S.extendedRep (indicatorWeight U) lam ι (linearCombo a i) = S.G (indicatorWeight U) (m + 1) i (PrimeCoordinates.rename2 g (coordForm ι a)) := by
+    g • S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule a i) = S.G (identityIndicatorWeight U) (m + 1) i (PrimeCoordinates.rename2 g (coordForm ι a)) := by
   rw [S.extendedRep_of_fg (linePoint_fg a i), S.finiteBlockFiltration_linePoint ok.pf ha hi, (S.up_symmetric ok.pf hi).eqv g _ (nondegenerate_of_primitive ha)]
 
-theorem prime_filtration_of_coord_zero_eq_one (hU : IsOpen U) (hI : U ⊆ admissibleWindow p) (ok : withinBounds p (indicatorWeight U) lam) {o : ℕ} (ι : ℕ ↪ ℕ) {a : LevelVector p o}
-    (ha : a 0 = 1) (N' : GradingRep W.M) (hu : N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)))
-    (hd : N'.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0)) :
-    ∃ c : ℝ, ∀ᶠ D in atTop, N'.PrimeFiltrationFamily p D c (S.extendedRep (indicatorWeight U) lam ι (toFamily2 a)) := by
+theorem prime_filtration_of_coord_zero_eq_one (hU : IsOpen U) (hI : U ⊆ admissibleWindow p) (ok : withinBounds p (identityIndicatorWeight U) lam) {o : ℕ} (ι : ℕ ↪ ℕ) {a : LevelVector p o}
+    (ha : a 0 = 1) (N' : GradingRep W.M) (hu : N'.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 0 : LevelVector p o)))
+    (hd : N'.down2 = S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0)) :
+    ∃ c : ℝ, ∀ᶠ D in atTop, N'.PrimeFiltrationFamily p D c (S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton a)) := by
   obtain ⟨Ω, X, φ, hφ, e⟩ := S.exists_equivariant_realization hU hI ok o ι
   have hN : N' = (X.coordGrading 0).map hφ := GradingRep.ext
     (by rw [hu, ← e _ (.inl (Submodule.fg_span_singleton _)), ← X.coordGrading_up]; rfl)
@@ -54,7 +54,7 @@ theorem sheared_coordinate_prime_filtration : LowerGradingFiltrationBound := by
     (Z' := fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordForm ι (basisVector 1 : LevelVector p m) ω)) (I := I)
     (basis_form_dependsOn_of_mem (by simp [I]))
     (fun _ _ h => congrArg (PrimeCoordinates.reduce2 p (o + 1)) (basis_form_dependsOn_of_mem (by simp [I]) h))
-    (PrimeCoordinates.Locality.same_law_of_nondegenerate nondegenerate_basis hCoordFormSpec)
+    (PrimeCoordinates.Locality.same_law_of_uniform nondegenerate_basis hCoordFormSpec)
   have hd : Disjoint {pairIndex p o ι 0} I := Finset.disjoint_singleton_left.2 (by
     simp only [I, Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨fun e => zero_ne_one (ι.injective (congrArg Prod.snd e)),
@@ -63,9 +63,9 @@ theorem sheared_coordinate_prime_filtration : LowerGradingFiltrationBound := by
     ProjectiveLineIndex.FreshCoordinateFixedByRenaming.rename_eq_self_of_disjoint hg hd (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
   set a : LevelVector p o := basisVector 0 + (p : ZMod (p ^ (o + 1))) ^ c • basisVector 1
   have ha : a 0 = 1 := by simp [a]
-  have hy : S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω => PrimeCoordinates.reduce2 p (o + 1) (hC ω + (p : ZMod (p ^ (m + 1))) ^ c *
-      coordForm ι (basisVector 1 : LevelVector p m) ω)) = g • S.extendedRep (indicatorWeight U) lam ι (toFamily2 a) := by
-    rw [show toFamily2 a = linearCombo a (o + 1) from (linePoint_full a).symm, smul_extended_rep_linear_combo3 S ok ι g (basis_image_of_coord_eq_one ha) le_rfl]
+  have hy : S.G (identityIndicatorWeight U) (o + 1) (o + 1) (fun ω => PrimeCoordinates.reduce2 p (o + 1) (hC ω + (p : ZMod (p ^ (m + 1))) ^ c *
+      coordForm ι (basisVector 1 : LevelVector p m) ω)) = g • S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton a) := by
+    rw [show spanSingleton a = cyclicSubmodule a (o + 1) from (linePoint_full a).symm, smul_extended_rep_linear_combo3 S ok ι g (isPrimitive2_of_coord_eq_one ha) le_rfl]
     congr 1
     funext ω
     have e0 := congrFun hFixesZeroCoord ω

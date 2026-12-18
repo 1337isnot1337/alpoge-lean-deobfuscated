@@ -16,7 +16,7 @@ noncomputable section
 
 open Filter Topology ModularFiniteness.F ModularFiniteness.GL
 
-theorem eventually_nonempty_of_large {α : Type} {T : ℕ → ℝ} {S : FinsetSequence α} (hT : baseMultiplicity T) (hB : ContainsSpecialLinear2 T S) :
+theorem eventually_nonempty_of_large {α : Type} {T : ℕ → ℝ} {S : FinsetSequence α} (hT : baseMultiplicity T) (hB : EventuallyPowerLowerBound T S) :
     ∀ᶠ m in PointCountHypotheses, (S m).Nonempty := by
   obtain ⟨η, -, h⟩ := hB
   refine h.mono fun m hm => ?_
@@ -60,7 +60,7 @@ theorem admissibleSpecialization_mono {D : GaussianFiltrationData} {T : ℕ → 
     HasUpperTriangularForm D T S' g I A_comp_add hInvol :=
   ⟨h.1, h.2.1, eventuallyOn_of_subfamily h.2.2 hs⟩
 
-theorem not_hasAlgebraicRelation_empty {n : ℕ} {T : ℕ → ℝ} {S : SetSequence n 0} {g : IntegerMatrixFamily n} (hT : baseMultiplicity T) (hB : ContainsSpecialLinear2 T S)
+theorem not_hasAlgebraicRelation_empty {n : ℕ} {T : ℕ → ℝ} {S : SetSequence n 0} {g : IntegerMatrixFamily n} (hT : baseMultiplicity T) (hB : EventuallyPowerLowerBound T S)
     (h : HasDegreeBound S g ∅) : False := by
   obtain ⟨δ, hδ⟩ := h
   obtain ⟨m, ⟨G, hGNonneg, hGBound, -, hGTail⟩, ⟨x, hx⟩⟩ := (hδ.and (eventually_nonempty_of_large hT hB)).exists
@@ -101,7 +101,7 @@ theorem relationRankStepFromTools_holds : ModularFiniteness.GL.relationRankStepF
       rw [hI, hI, D.hIdem9 i]
     · rw [Finset.disjoint_left]
       intro i hIMem hIAux
-      have hAMem : D.a i ∈ ten_pow_eight_le_T D := hTi ((hI i).mp hIMem)
+      have hAMem : D.a i ∈ nonCentralizerFixedIndices D := hTi ((hI i).mp hIMem)
       obtain ⟨m, hm, ⟨x, hx⟩⟩ := (hSqBound.and (eventually_nonempty_of_large hT hBLower2)).exists
       have hz := (hm x hx).1.2.2.2 i
       have hai : D.a i = i := (hz.2.2.2.2.2 hIAux).1
@@ -170,11 +170,11 @@ theorem relationRankStep_alias : ModularFiniteness.GL.relationRankStepFromTools 
 theorem local_uniformization : ModularFiniteness.GL.LocalUniformization := by
   intro hL D T N S g hT hR hB
   classical
-  have h0 : ∀ (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n), IsRegularResolution D T N S g → ContainsSpecialLinear2 T S → relationsOnAllSubsets S g 0 → False := by
+  have h0 : ∀ (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n), IsRegularResolution D T N S g → EventuallyPowerLowerBound T S → relationsOnAllSubsets S g 0 → False := by
     intro S g hR hB hK
     obtain ⟨_, _, _, h1, _⟩ := hL D T N S g 0 ∅ hT hR hB hK Finset.card_empty
     omega
-  have key : ∀ (k : ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n), IsRegularResolution D T N S g → ContainsSpecialLinear2 T S →
+  have key : ∀ (k : ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n), IsRegularResolution D T N S g → EventuallyPowerLowerBound T S →
       relationsOnAllSubsets S g k → False := by
     intro k
     induction k with
@@ -182,7 +182,7 @@ theorem local_uniformization : ModularFiniteness.GL.LocalUniformization := by
     | succ k ih =>
       intro S g hR hB hK
       have step : ∀ 𝒥 : Finset (Finset (IsSeparatelyHolomorphic D.n)), (∀ J ∈ 𝒥, J.card = k + 1) →
-          ∃ (S' : SetSequence D.n 0) (δ : ℕ), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ 1 ≤ δ ∧
+          ∃ (S' : SetSequence D.n 0) (δ : ℕ), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ 1 ≤ δ ∧
             ∀ J ∈ 𝒥, hasRelationOfDegree δ S' g J := by
         intro 𝒥
         refine Finset.induction_on 𝒥 ?_ ?_

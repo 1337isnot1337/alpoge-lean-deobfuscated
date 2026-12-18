@@ -21,7 +21,7 @@ public import P.PrimeCoordinates.F.FlatSubconeBoxSumAlgebraPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2
-open ZetaTheory.WittFrameConstruction AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ZetaTheory.WittFrameConstruction AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 private theorem embed_witt_row_one {p : ℕ} [Fact p.Prime] (m : ℕ) {σ : Type} [Fintype σ] [DecidableEq σ] (α : σ) :
@@ -48,7 +48,7 @@ private theorem smul_extended_rep_linear_combo5 {p : ℕ} [Fact p.Prime] {W : Re
 
 theorem realized_combination_identity : RealizedCombinationIdentity := by
   intro hC p _ _ W _ D S U lam m _ _ ok R σ _ _ E a hE
-  unfold realizedCombination Scheme2.trivial_of_quartic_vanish
+  unfold realizedCombination Scheme2.primePowerCombination
   rw [PrimeCoordinates.smul_finset_box_sum]
   refine PrimeCoordinates.finsetBoxSum_congr fun α _ => ?_
   rw [PrimeCoordinates.smul_finset_box_sum]

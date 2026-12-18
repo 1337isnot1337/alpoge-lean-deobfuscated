@@ -243,7 +243,7 @@ theorem mutual_power_comparison_of_share_channel [Fintype ν] {ν' : Type} [Fint
 end
 
 theorem vertexProduct (hGauss : UniformPoints2.gaussLemmaStatement) (hNormCoeffs : UniformPoints2.normCoeffsAndDegree) (hComputable15 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.vectorComparisonFromInputs := by
-  rintro hPrem hExists ⟨c₁, k₁, paired_common_condition_proof⟩ ⟨c₂, k₂, con⟩ hChannel2 lie
+  rintro hPrem hExists ⟨c₁, k₁, hPrimitiveProjection⟩ ⟨c₂, k₂, con⟩ hChannel2 lie
   obtain ⟨f, kf, hf⟩ : ∃ f : ℕ → ℕ, Computable f ∧ ∀ s, f s = s + s + (s + 2) * s ^ s :=
     ⟨_, ((hComputable15 _ _).2 ((hComputable15 _ _).2 Computable.id Computable.id).1 ((hComputable15 _ _).2 ((hComputable15 _ _).2 Computable.id (Computable.const 2)).1
       ((hComputable15 _ _).2 Computable.id Computable.id).2.2.1).2.1).1, fun _ => rfl⟩
@@ -273,7 +273,7 @@ theorem vertexProduct (hGauss : UniformPoints2.gaussLemmaStatement) (hNormCoeffs
     have := Nat.pow_le_pow_left hM s
     simp only [Fintype.card_fin, Fintype.card_prod, Fintype.card_fun, hf]
     nlinarith
-  choose m hm X e cut im using paired_common_condition_proof (f s) k _ _ _ N cd hNLe
+  choose m hm X e cut im using hPrimitiveProjection (f s) k _ _ _ N cd hNLe
   choose S Sc hS using fun δ => con (c₁ (f s)) k (m δ) (hm δ) (X δ) (cut δ)
   choose b hb using fun δ => exists_fin_range_cover_of_encard_le2 (Sc δ)
   have hAlgIndep : AlgebraicIndependent k (algebraMap K (AlgebraicClosure K) ∘ y) :=

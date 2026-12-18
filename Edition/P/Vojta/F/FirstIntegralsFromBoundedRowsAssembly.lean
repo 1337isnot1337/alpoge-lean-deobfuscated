@@ -61,7 +61,7 @@ def LocalDerivativeVolumeControl : Prop := ∀ (𝒮 : ProductCompatibility) (X 
     X.RepresentsWithOpposite Φ' ∧ Φ ⊆ Φ' ∧ ∀ᶠ i in 𝒮.U, ∀ w, ∃ f : Fin r → X.K, (∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)) ∧
       c f * (Matrix.of fun a k => v a (f k) / f k) = 1 ∧ ∀ x ∈ S, placeNorm w (𝒮.𝔸.val i (X.ι x)) ≤ 1 →
         ∀ a : Fin m → Fin r, placeNorm w (𝒮.𝔸.val i (X.ι (generated_app (fun j => ∑ b, c f (a j) b • v b) x))) *
-          determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w) ^ 2 ^ m ≤ determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m
+          determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X v) i w) ^ 2 ^ m ≤ determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w) ^ 2 ^ m
 
 def CoprimeFormValueLogBound : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (n : ℕ) (t : Fin n → X.K), (∀ j, t j ≠ 0) → ∃ H : ℝ,
   ∀ (Φ : Finset X.K) (r k m : ℕ) (v : Fin r → Derivation ℚ X.K X.K) (lam : ℝ) (y : (Fin n → Fin k) → 𝒮.𝔸.L),
@@ -80,12 +80,12 @@ def VanishingOrderBoundStep : Prop := PlaceResidueProperties → ProductFormulaP
 def FirstIntegralsFromRowTransformsStep : Prop := CommutingFrameExists → RowTransformSpanInvariance → WronskianCriterion2 → IndependentMonomialsOfNoIntegrals →
   SiegelAuxiliaryVanishing → CoprimeFormValueLogBound → FirstIntegralCriterion
 
-theorem first_integrals_of_row_transforms (values : PlaceResidueProperties) (importedMixedShimuraHeightsProof : DegreeEstimates) (expansion : DerivationBasisExpansion)
+theorem first_integrals_of_row_transforms (values : PlaceResidueProperties) (hDegreeEstimates : DegreeEstimates) (expansion : DerivationBasisExpansion)
     (slot_optional_label_card_le : ProductFormulaProperties) (limitData : VolumeLimitIdentification) (sum : LimitInequalityTransfer) (span : RowTransformSpanInvariance) (leading : WeightedLeadingTermExpansion)
     (wronskian : WronskianCriterion2) (degree : DerivativeMonomialPolynomialModel) (commuting : CommutingFrameStep)
     (independent : IndependentMonomialsStep) (small : SiegelVanishingStep) (stationary : VolumeStabilizationStep)
     (unitEdge : LocalDerivativeVolumeStep) (order : VanishingOrderBoundStep) (preliminary_hypotheses : FirstIntegralsFromRowTransformsStep) : FirstIntegralCriterion :=
-  preliminary_hypotheses (commuting expansion) span wronskian (independent expansion) (small values importedMixedShimuraHeightsProof degree)
+  preliminary_hypotheses (commuting expansion) span wronskian (independent expansion) (small values hDegreeEstimates degree)
     (order values slot_optional_label_card_le limitData sum leading (stationary values slot_optional_label_card_le limitData sum) (unitEdge values slot_optional_label_card_le limitData))
 
 end ArithmeticCore.V.AbcCriteria.Main9

@@ -47,8 +47,8 @@ private theorem comap_linearProduct_eq_of_saturated {a : StructuralData M} (ha :
     rw [hmul, ← SubmoduleModel.Sub.comap_comap2, ha _ _ _ h, ih]
 
 theorem polynomialAction_mem_product (j : Fin k → ℕ) {w : M.W} (hw : ∀ v, (fun _ => w) ∈ ((D.z v).step (D.R v - j v)).1) :
-    PolynomialAction.mul_vec_eq_of_cm_fixed_torsion (1 + ∑ v, j v) (∏ v, linearForm (D.g v) 0 ^ j v) w ∈ (D.product_le_sections (1 + ∑ v, j v)).1 := by
-  unfold Data2.product_le_sections
+    PolynomialAction.coeffSmulVector (1 + ∑ v, j v) (∏ v, linearForm (D.g v) 0 ^ j v) w ∈ (D.sectionSubmodule (1 + ∑ v, j v)).1 := by
+  unfold Data2.sectionSubmodule
   refine FiniteRankModel.mem_iInf_of_finite.2 fun v => ?_
   have hS := Finset.add_sum_erase Finset.univ j (Finset.mem_univ v)
   rw [← Finset.mul_prod_erase Finset.univ (fun u => linearForm (D.g u) 0 ^ j u) (Finset.mem_univ v)]
@@ -77,18 +77,18 @@ theorem generatedFamily_eq_top_of_large {e : ℕ} (he : 2 * D.degree2 < e) : D.g
 theorem generatedFamily_mono {e e' : ℕ} (h : e ≤ e') : D.generatedFamily e ≤ D.generatedFamily e' :=
   SaturatedFamily.le_iff_pointwise.2 fun n => D.saturatedFamily_monotone h n
 
-theorem dim_inf_succ_le (𝔟 : SaturatedFamily M) (e : ℕ) : FiniteRankModel.size2 (M := M) (𝔟.b (e + 1) ⊓ D.product_le_sections (e + 1)) ≤
-    FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.product_le_sections e) + (𝔟.inf2 (D.generatedFamily (e + 1))).growthRate := by
+theorem dim_inf_succ_le (𝔟 : SaturatedFamily M) (e : ℕ) : FiniteRankModel.size2 (M := M) (𝔟.b (e + 1) ⊓ D.sectionSubmodule (e + 1)) ≤
+    FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.sectionSubmodule e) + (𝔟.inf2 (D.generatedFamily (e + 1))).growthRate := by
   obtain ⟨p, hp⟩ := exists_eval_ne_zero D
   have hq : ((-p.1, -p.2) : K × K) ≠ 0 := neg_ne_zero.2 hp.1
   have hoff : D.IsAdapted (-((-p.1, -p.2) : K × K).1, -((-p.1, -p.2) : K × K).2) := by simpa using hp
-  have key := LinearProducts.dim_eq_eval_add_comap_shift (M := M) hq (𝔟.b (e + 1) ⊓ D.product_le_sections (e + 1))
+  have key := LinearProducts.dim_eq_eval_add_comap_shift (M := M) hq (𝔟.b (e + 1) ⊓ D.sectionSubmodule (e + 1))
   rw [SubmoduleModel.Sub.comap_inf2, 𝔟.sat _ _ _ (LinearProducts.perp_pair_ne_zero hq), D.sections_comap_linear hoff] at key
   have hNegPairLowerBound : _ ≤ (𝔟.inf2 (D.generatedFamily (e + 1))).eval2 (-p.1, -p.2) :=
     (SubmoduleModel.Sub.map_mono2 _ (inf_le_inf_left _ (D.sections_le_saturatedFamily le_rfl))).trans (le_iSup_of_le (e + 1) le_rfl)
   linarith [(FiniteRankModel.dim_mono hNegPairLowerBound).trans_eq (SaturatedFamily.dim_eval_eq_growthRate _ hq)]
 
-theorem dim_inf_le_sum_genericFiber (𝔟 : SaturatedFamily M) {p : K × K} (hp : p ≠ 0) (e : ℕ) : FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.product_le_sections e) ≤
+theorem dim_inf_le_sum_genericFiber (𝔟 : SaturatedFamily M) {p : K × K} (hp : p ≠ 0) (e : ℕ) : FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.sectionSubmodule e) ≤
     ∑ j ∈ Finset.range e, FiniteRankModel.size2 (M := M) (𝔟.eval2 p ⊓ (D.generatedFamily (j + 1)).eval2 p) := by
   induction e with
   | zero => exact (LinearProducts.dim_fin_zero _).le
@@ -112,7 +112,7 @@ theorem iInf_step_le_genericFiber (j : Fin k → ℕ) (p : K × K) :
       (polynomialAction_mem_product D j (w := x ()) fun v => FiniteRankModel.mem_iInf_of_finite.1 hx v) using 1
     · rfl
     funext r
-    simp [arithmeticAction_apply, multMatrix, PolynomialAction.mul_vec_eq_of_cm_fixed_torsion]
+    simp [arithmeticAction_apply, multMatrix, PolynomialAction.coeffSmulVector]
   refine SubmoduleModel.Sub.le_iff_pointwise.1 (le_iSup (fun n => ((D.generatedFamily (1 + ∑ v, j v)).b n).map (evalRow p n)) 1) ⟨_, h1, ?_⟩
   funext u
   simp [arithmeticAction_apply, evalRow]

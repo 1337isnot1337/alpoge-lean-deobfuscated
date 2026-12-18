@@ -73,7 +73,7 @@ def IndependentSectionsOfPeriodBounds : Prop := ∀ (k E : Type) [Field k] [Alge
   (X : Fin M → Polynomial (MvPolynomial (Fin p) k)) (S : Fin r → Polynomial (MvPolynomial (Fin p) ℂ)),
   IsPrimitiveElementRepresentation ξ t Δ Z → (∀ b, evalPolynomialAtParams ξ t (X b) = aeval ξ Δ * x b) → LinearIndependent ℂ S →
   (∀ i, (S i).natDegree < Z.eqn.natDegree ∧ ∃ B : ℝ, ∀ q ∈ Z.periodPoints2,
-    ‖evalAt4 (S i) q‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq (fun b => complexifyPolynomial (X b)) 1 q) ^ m ≤ B * (1 + normSq2 q.1) ^ j) →
+    ‖evalAt4 (S i) q‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval (fun b => complexifyPolynomial (X b)) 1 q) ^ m ≤ B * (1 + normSq2 q.1) ^ j) →
       ∃ w : Fin r → E, LinearIndependent k w ∧ ∀ a, CoordinateDomination k x ξ m j (w a)
 
 def ImportedBelow : Prop := ∀ (k E : Type) [Field k] [Algebra k ℂ] [Field E] [Algebra k E] (p : ℕ) (Y : ImportedModel k E)
@@ -81,7 +81,7 @@ def ImportedBelow : Prop := ∀ (k E : Type) [Field k] [Algebra k ℂ] [Field E]
   (X : Fin (Y.M + 1) → Polynomial (MvPolynomial (Fin p) k)) (w : ComplexVec p × ℂ → ℝ) (B : ℝ), 0 < p →
   IsTranscendenceBasis k ξ → IsPrimitiveElementRepresentation ξ t Δ Z → X 0 = Polynomial.C Δ → (∀ b, evalPolynomialAtParams ξ t (X b) = aeval ξ Δ * Y.x b) →
   Z.hasLocalMongeAmpereBound w →
-  (∀ q ∈ Z.periodPoints2, w q ≤ B + Real.log (1 + normSq2 q.1) - Real.log (normSq2 (Z.ratio_const_of_sq_eq (fun b => complexifyPolynomial (X b)) 1 q))) →
+  (∀ q ∈ Z.periodPoints2, w q ≤ B + Real.log (1 + normSq2 q.1) - Real.log (normSq2 (Z.normalizedPolynomialEval (fun b => complexifyPolynomial (X b)) 1 q))) →
     ∃ (m : ℕ) (s : E), s ≠ 0 ∧ CoordinateDomination k Y.x ξ (m + 1) m s
 
 def CommonModelForValuationBounds : Prop := ∀ (k E J : Type) [Field k] [Algebra k ℂ] [Field E] [Algebra k E] [Fintype J] [Nonempty J] (p : ℕ)

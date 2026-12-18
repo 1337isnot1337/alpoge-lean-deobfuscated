@@ -131,10 +131,10 @@ end Universal
 section Evaluation
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ : Type}
 
-theorem map_C_coeffwise_degree_one (m : ℕ) (σ : Type) (ω : ι → ℝ) (γ : ℝ) (Z : WittVector p (JetCoeffIndex K (m + 1) ι))
+theorem map_C_coeffwise_degree_one (m : ℕ) (σ : Type) (ω : ι → ℝ) (γ : ℝ) (Z : WittVector p (UniformCoordPolynomial K (m + 1) ι))
     (hDataZ : ∀ k < m + 1, Z.coeff k ∈ weightAtMost p _ K ω (γ * ((p : ℝ) ^ (k + 1) / (p : ℝ) ^ (m + 1)))) :
     WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration2 p K (fun _ : ι => m + 1) σ ω (γ * ((p : ℝ) / (p : ℝ) ^ (m + 1)))) 1 m
-      (WittVector.map (C : JetCoeffIndex K (m + 1) ι →+* MvPolynomial σ (JetCoeffIndex K (m + 1) ι)) Z) := by
+      (WittVector.map (C : UniformCoordPolynomial K (m + 1) ι →+* MvPolynomial σ (UniformCoordPolynomial K (m + 1) ι)) Z) := by
   intro k hk
   refine mem_coeffwise_weight_at_most.2 fun a => ?_
   classical
@@ -147,9 +147,9 @@ theorem map_C_coeffwise_degree_one (m : ℕ) (σ : Type) (ω : ι → ℝ) (γ :
     exact hDataZ k (by omega)
   · exact zero_mem _
 
-theorem eval_mem_exact_image_mul_weight {n : ℕ} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (ω : ι → ℝ) (w γ' : ℝ)
-    (P : CoordPolynomial (JetCoeffIndex K n ι) fun _ : κ => n) (h1 : ∀ a, P.coeff a ∈ weightAtMost p (fun _ : ι => n) K ω γ')
-    (h2 : P ∈ exactWeight p (fun _ : κ => n) (JetCoeffIndex K n ι) 1 w) :
+theorem eval_mem_exact_image_mul_weight {n : ℕ} (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) (ω : ι → ℝ) (w γ' : ℝ)
+    (P : CoordPolynomial (UniformCoordPolynomial K n ι) fun _ : κ => n) (h1 : ∀ a, P.coeff a ∈ weightAtMost p (fun _ : ι => n) K ω γ')
+    (h2 : P ∈ exactWeight p (fun _ : κ => n) (UniformCoordPolynomial K n ι) 1 w) :
     MvPolynomial.eval (fun v : CoordIndex (fun _ : κ => n) => (r v.1.1).coeff v.1.2) P ∈
       positiveFilteredSpan p K n w r * weightAtMost p _ K ω γ' := by
   classical
@@ -163,25 +163,25 @@ theorem eval_mem_exact_image_mul_weight {n : ℕ} (r : CoordinateFamily p κ (Je
     rw [MvPolynomial.aeval_monomial, map_one, one_mul]
     rfl
 
-theorem coeff_mul_eq_eval {m : ℕ} (r : CoordinateFamily p κ (JetCoeffIndex K (m + 1) ι)) (i : κ) (Z : WittVector p (JetCoeffIndex K (m + 1) ι))
+theorem coeff_mul_eq_eval {m : ℕ} (r : CoordinateFamily p κ (UniformCoordPolynomial K (m + 1) ι)) (i : κ) (Z : WittVector p (UniformCoordPolynomial K (m + 1) ι))
     {j : ℕ} (hj : j ≤ m) :
     (r i * Z).coeff j = MvPolynomial.eval (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      ((wittVariables p (fun _ : κ => m + 1) (JetCoeffIndex K (m + 1) ι) i *
-        WittVector.map (C : JetCoeffIndex K (m + 1) ι →+* CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : κ => m + 1) Z).coeff j) := by
+      ((wittVariables p (fun _ : κ => m + 1) (UniformCoordPolynomial K (m + 1) ι) i *
+        WittVector.map (C : UniformCoordPolynomial K (m + 1) ι →+* CoordPolynomial (UniformCoordPolynomial K (m + 1) ι) fun _ : κ => m + 1) Z).coeff j) := by
   rw [← WittVector.map_coeff, map_mul]
   have hDataZ : WittVector.map (MvPolynomial.eval fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      (WittVector.map (C : JetCoeffIndex K (m + 1) ι →+* CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : κ => m + 1) Z) = Z := by
+      (WittVector.map (C : UniformCoordPolynomial K (m + 1) ι →+* CoordPolynomial (UniformCoordPolynomial K (m + 1) ι) fun _ : κ => m + 1) Z) = Z := by
     ext k
     simp [WittVector.map_coeff]
   have hY : ∀ k ≤ m, (r i).coeff k = (WittVector.map
       (MvPolynomial.eval fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      (wittVariables p (fun _ : κ => m + 1) (JetCoeffIndex K (m + 1) ι) i)).coeff k := by
+      (wittVariables p (fun _ : κ => m + 1) (UniformCoordPolynomial K (m + 1) ι) i)).coeff k := by
     intro k hk
     rw [WittVector.map_coeff]
     have hk' : k < m + 1 := by omega
     show (r i).coeff k = MvPolynomial.eval (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
       (if h : k < m + 1 then
-        (X (⟨(i, k), h⟩ : CoordIndex fun _ : κ => m + 1) : CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : κ => m + 1) else 0)
+        (X (⟨(i, k), h⟩ : CoordIndex fun _ : κ => m + 1) : CoordPolynomial (UniformCoordPolynomial K (m + 1) ι) fun _ : κ => m + 1) else 0)
     simp only [hk', ↓reduceDIte]
     exact (MvPolynomial.eval_X (f := fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
       (⟨(i, k), hk'⟩ : CoordIndex fun _ : κ => m + 1)).symm
@@ -199,7 +199,7 @@ theorem witt_product_coeff_bound : HasWittProductCoeffBound := by
   have h1 := (witt_variable_coeffwise_degree_zero (p := p) (K := K) (dep := fun _ : ι => m + 1) (m + 1) m ω
     (γ * ((p : ℝ) / (p : ℝ) ^ (m + 1))) i).mul
     (map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) ω γ Z hDataZ) j hj'
-  have h2 := (witt_variable_exact_degree_one (p := p) (K := JetCoeffIndex K (m + 1) ι) (m + 1) m i).mul
+  have h2 := (witt_variable_exact_degree_one (p := p) (K := UniformCoordPolynomial K (m + 1) ι) (m + 1) m i).mul
     (map_C_exact_degree_zero (dep := fun _ : κ => m + 1) m ((p : ℝ) / (p : ℝ) ^ (m + 1)) Z) j hj'
   rw [coeff_mul_eq_eval r i Z hj']
   have e1 : γ * ((p : ℝ) / (p : ℝ) ^ (m + 1)) * ((((0 : ℤ) + 1) * (p : ℤ) ^ j : ℤ) : ℝ) =

@@ -22,8 +22,8 @@ theorem prime_integral_reduction_of_inputs : CoreHypotheses → homogeneousInteg
   obtain rfl : P' = hom_isSaturated ((I.comap (map O.subtype)).map (map (residue O))) := Ideal.ext e'
   have hc : ∀ h ∈ (I.comap (map O.subtype)).map (map (residue O)), ∀ k, ∃ g ∈ I.comap (map O.subtype), g.IsHomogeneous k ∧ map (residue O) g = homogeneousComponent k h := fun h q k => by
     obtain ⟨g, r, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ (map_surjective _ residue_surjective)).1 q
-    refine ⟨_, ?_, homogeneousComponent_isHomogeneous k g, (W.hVLe2.homogeneousComponent_map _ k g).symm⟩
-    rw [Ideal.mem_comap, ← W.hVLe2.homogeneousComponent_map]
+    refine ⟨_, ?_, homogeneousComponent_isHomogeneous k g, (W.ResidueSpecialization.homogeneousComponent_map _ k g).symm⟩
+    rw [Ideal.mem_comap, ← W.ResidueSpecialization.homogeneousComponent_map]
     exact ((o.additionLawsExistIff N n K I).1 d a b m).2.1 _ r _
   obtain ⟨e₀, h⟩ := SpanReduction.eventually_homogeneous_mem_of_saturation fun h q k => (hc h q k).elim fun g r => r.2.2 ▸ Ideal.mem_map_of_mem _ r.1
   refine ⟨((Ideal.ext e : P = hom_isSaturated I).trans hSat).subst p, p'.comap _, fun i q => X_ne_zero i ((map_X _ i).symm.trans (l _ q ((isHomogeneous_X _ i).map _))), e₀, fun f k q r t => ?_⟩

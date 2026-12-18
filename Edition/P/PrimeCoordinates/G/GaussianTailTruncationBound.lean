@@ -39,8 +39,8 @@ private theorem ceil_moment_factor_le_exp_neg {t σ a : ℝ} (ht : 2 ≤ t) (ha 
     _ ≤ Real.exp (-t) := Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil t))
 theorem _root_.ArithmeticCore.Scale3.eventually_dist_truncate_le_rate (c : ℕ)
     (hBeLe2 : 4 * c + 1 ≤ ArithmeticCore.Scale3.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter,
-        ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x →
-    (a : ℝ) ≤ s.lam ^ c → 10 * √(ArithmeticCore.Scale3.encoding_of_combined_input s) * norm2 x ≤ a → dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
+        ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianEvenMomentBounds x →
+    (a : ℝ) ≤ s.lam ^ c → 10 * √(ArithmeticCore.Scale3.tOfScale s) * norm2 x ≤ a → dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scale3.eventually_log_J_le,
     ArithmeticCore.Scale3.eventually_scale_pos,
     ArithmeticCore.Scale3.eventually_mul_lambda_pow_le_J 1 (4 * c) (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))
@@ -50,7 +50,7 @@ theorem _root_.ArithmeticCore.Scale3.eventually_dist_truncate_le_rate (c : ℕ)
   have hLamPos : 0 < s.lam := by linarith
   have hJPos : 0 < s.J := by linarith
   rcases eq_or_lt_of_le (zero_le (a := a)) with rfl | pos
-  · have root : 0 < 10 * √(ArithmeticCore.Scale3.encoding_of_combined_input s) := by positivity
+  · have root : 0 < 10 * √(ArithmeticCore.Scale3.tOfScale s) := by positivity
     have zero : x = 0 := normOf_eq_zero.1 (le_antisymm              (nonpos_of_mul_nonpos_right hσ root)
         (normOf_nonneg x))
     have range : IsBoundedBy x (0 : ℝ≥0) := zero ▸
@@ -58,10 +58,10 @@ theorem _root_.ArithmeticCore.Scale3.eventually_dist_truncate_le_rate (c : ℕ)
     rw [range.truncate_eq_self, dist_self]
     exact (invLambdaPow c).le
   refine (pow_le_pow_iff_left₀ dist_nonneg (invLambdaPow c).le two_ne_zero).1 ?_
-  calc dist x (x.truncate2 a) ^ 2 ≤ a ^ 2 * (2 * ⌈(ArithmeticCore.Scale3.encoding_of_combined_input s)⌉₊ * norm2 x ^ 2 /
-        a ^ 2) ^ ⌈(ArithmeticCore.Scale3.encoding_of_combined_input s)⌉₊ :=
-        hx.dist_truncate_eq le_rfl pos (Nat.ceil_pos.2 (by linarith))
-    _ ≤ (s.lam ^ c) ^ 2 * Real.exp (-(ArithmeticCore.Scale3.encoding_of_combined_input s)) := by
+  calc dist x (x.truncate2 a) ^ 2 ≤ a ^ 2 * (2 * ⌈(ArithmeticCore.Scale3.tOfScale s)⌉₊ * norm2 x ^ 2 /
+        a ^ 2) ^ ⌈(ArithmeticCore.Scale3.tOfScale s)⌉₊ :=
+        hx.dist_truncate_sq_le le_rfl pos (Nat.ceil_pos.2 (by linarith))
+    _ ≤ (s.lam ^ c) ^ 2 * Real.exp (-(ArithmeticCore.Scale3.tOfScale s)) := by
         gcongr
         exact ceil_moment_factor_le_exp_neg ht pos (normOf_nonneg x) hσ
     _ ≤ (s.lam ^ c) ^ 2 * s.J⁻¹ := mul_le_mul_of_nonneg_left (by

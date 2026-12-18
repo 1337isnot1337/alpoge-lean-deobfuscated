@@ -10,14 +10,14 @@ import P.PureShimura.R.RealSpectrumAndIntegrality
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.exponentialTransportMatrix
+namespace PureShimura2.PadicLevelBounds.exponentialTransportMatrix
 open Matrix
 open L (ad_mul_vec_antisymm killing_det_ne_zero matrix_ext_of_dot_mul_vec pos_coeff)
 open LT (hLowBound3 galois_symm_cancel ad_ratToComplex ratToComplex_ad_mulVec galois_smul map_ne_zero3)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 ratCastMatrix_mem_adCentralizer killingForm_centralizer_symm adjoin_eq_ev)
 open GeometricPointStabilizers (toFamily2 ExplicitAbc IsEquivariantEmbedding AllIntegral)
 open GeometricPointStabilizers.R (RestIndex hasBoundedSpanningSet monoElt bounded_generated_field_properties localRelation_iff_minimalProjector semisimple_commutantSpan transpose_killing_comm_iff toFamily_le_iff le_commutantSpan complex_commutant_preserves_span span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv ringEquiv_mem_complexSpan forall_of_forall_conj)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n n' : ℕ} {L : LieLattice2 n} {L' : LieLattice2 n'} {S : Submodule ℂ (Vec2 n ℂ)} {e : SquareMatrix n ℂ} {e' : SquareMatrix n' ℂ}
   {ψ : Matrix (Fin n') (Fin n) ℂ}
@@ -55,7 +55,7 @@ theorem cast_single_eq_single2 (j : Fin n) : hLowBound3 n (matrixCentralizer (Pi
   rw [Pi.single_apply, Pi.single_apply]
   split_ifs <;> simp
 end
-theorem idempotent_integral_of_compat {n : ℕ} {L : LieLattice2 n} {D : Datum2} {W : ShiftedBaseIndex D.n} {e : SquareMatrix n ℂ} {e' : SquareMatrix D.n ℂ} {ψ : Matrix (Fin D.n) (Fin n) ℂ} {N q q' c : ℕ}
+theorem idempotent_integral_of_compat {n : ℕ} {L : LieLattice2 n} {D : Datum2} {W : RationalSubspace D.n} {e : SquareMatrix n ℂ} {e' : SquareMatrix D.n ℂ} {ψ : Matrix (Fin D.n) (Fin n) ℂ} {N q q' c : ℕ}
     (p : productCoeff L D.L e e' ψ) (f : RestIndex D.L (degreeBlock W) e') (s : hasBoundedSpanningSet D.L (degreeBlock W)) (d : D.PrimePowerOrbitLocalSpec W N) (k : ∀ a b, (q : ℂ) * (ψ *ᵥ a) ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ ψ *ᵥ b =
       q' * (ad L ℂ (e *ᵥ a) * ad L ℂ (e *ᵥ b) * e).trace) (v : q * (killingMatrix2 D.L ℤ).det.natAbs ∣ c) : IsIntegralWithDenom (c * N ^ 2) e' := by
   choose π pivotElem hPiMap using d.2
@@ -99,7 +99,7 @@ theorem idempotent_integral_of_compat {n : ℕ} {L : LieLattice2 n} {D : Datum2}
   show ((c * N ^ 2 : ℕ) : ℂ) * e' i j = (m : ℂ) * (((killingMatrix2 D.L ℤ).det : ℤ) * (((q * N ^ 2 : ℕ) : ℂ) * (e' *ᵥ Pi.single j 1) i))
   rw [mulVec_single_one, col_apply, Nat.cast_mul, Nat.cast_mul, hc]
   ring
-variable {D D' : Datum2} {U : ShiftedBaseIndex D.n} {U' : ShiftedBaseIndex D'.n} {β : GeometricPointStabilizers.SymplecticGrowth D D'} {e : SquareMatrix D.n ℂ} {e' : SquareMatrix D'.n ℂ} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ}
+variable {D D' : Datum2} {U : RationalSubspace D.n} {U' : RationalSubspace D'.n} {β : GeometricPointStabilizers.SymplecticGrowth D D'} {e : SquareMatrix D.n ℂ} {e' : SquareMatrix D'.n ℂ} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ}
 theorem jet_block_map_eq_top {g : SquareMatrix D.n ℂ} (h : ∀ ω ∈ adCentralizer D.L ℚ, ∃ z : ℂ, g * hMem8 ω = z • g) : ∀ b ∈ degreeBlock (toFamily2 D U), ∃ a ∈ degreeBlock U, g *ᵥ a = g *ᵥ b :=
   conj_mem_degreeBlock (V := (degreeBlock U).map g.mulVecLin) ((toFamily_le_iff (V := ((((degreeBlock U).map g.mulVecLin).comap g.mulVecLin).restrictScalars
     ℚ).comap (hLowBound3 D.n))).2 fun ω u a v => (h ω u).elim fun z w => ⟨z • hLowBound3 D.n a, Submodule.smul_mem _ _ (mem_degreeBlock2 v),
@@ -127,7 +127,7 @@ theorem ratIso_intertwines_ad : ∀ b ∈ degreeBlock U, ∀ a ∈ degreeBlock U
 theorem compatibility_holds (hU : D.Sub U) (s : hasBoundedSpanningSet D.L (degreeBlock (toFamily2 D U))) (s' : hasBoundedSpanningSet D'.L (degreeBlock (toFamily2 D' U'))) : productCoeff D.L D'.L e e' ψ := by
   have f := localRelation_iff_minimalProjector.1 t.fac.1
   have f' := localRelation_iff_minimalProjector.1 t.fac.2
-  have l : ∀ {D : Datum2} {U : ShiftedBaseIndex D.n} {a}, a ∈ degreeBlock U → a ∈ degreeBlock (toFamily2 D U) := fun m => span_le_of_real_mem.2 (fun a u => mem_degreeBlock2 (le_commutantSpan u)) m
+  have l : ∀ {D : Datum2} {U : RationalSubspace D.n} {a}, a ∈ degreeBlock U → a ∈ degreeBlock (toFamily2 D U) := fun m => span_le_of_real_mem.2 (fun a u => mem_degreeBlock2 (le_commutantSpan u)) m
   refine ⟨block_statements_of_torsion_inputs f s, block_statements_of_torsion_inputs f' s', t.psi.1, le_antisymm ?_ ?_, fun a => ext_iff_mulVec.2 fun x => ?_⟩
   · rintro _ ⟨x, rfl⟩
     obtain ⟨a, m, k⟩ := f.jet_block_map_eq_top s x
@@ -202,4 +202,4 @@ theorem energy (hStructProps : structureProperties) (minLie : F.MinimalLieDomain
     exact idempotent_integral_of_compat (compat_refl p.1) (localRelation_iff_minimalProjector.1 t.fac.1) s d k (mul_dvd_mul (Nat.dvd_factorial q0 cartanForm_map_one) (dvd_mul_right _ _))
   · obtain ⟨-, ⟨q, q', q0, cartanForm_map_one, -, -, k⟩, -⟩ := hStructProps _ _ _ _ ℂ T R e e' ψ (killing_det_ne_zero D.mem) (killing_det_ne_zero D'.mem) p sl
     exact idempotent_integral_of_compat p (localRelation_iff_minimalProjector.1 t.fac.2) s' d' k (mul_dvd_mul (Nat.dvd_factorial q0 cartanForm_map_one) (dvd_mul_left _ _))
-end PureShimura2.hEAux7.exponentialTransportMatrix
+end PureShimura2.PadicLevelBounds.exponentialTransportMatrix

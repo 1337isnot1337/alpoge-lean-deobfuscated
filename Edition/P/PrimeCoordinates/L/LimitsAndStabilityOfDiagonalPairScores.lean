@@ -88,7 +88,7 @@ variable (ω : OnePoint (ZMod p) → ℝ≥0)
 omit [Fact p.Prime] in
 theorem even_wt (e : ℕ) (v : OnePoint (ZMod p)) : Even (wt p ω e v) := even_two_mul _
 
-theorem weaken_factorial_parameter (e : ℕ) (v : OnePoint (ZMod p)) : (wt p ω e v : ℝ) / p ^ e ≤ ω v := by
+theorem normalized_wt_le (e : ℕ) (v : OnePoint (ZMod p)) : (wt p ω e v : ℝ) / p ^ e ≤ ω v := by
   have h : ((⌊(p : ℝ≥0) ^ e * ω v / 2⌋₊ : ℝ≥0) : ℝ) ≤ ((p : ℝ≥0) ^ e * ω v / 2 : ℝ≥0) :=
     NNReal.coe_le_coe.2 (Nat.floor_le zero_le)
   rw [div_le_iff₀ (prime_pow_real_pos e), wt]
@@ -110,7 +110,7 @@ theorem tendsto_normalized_wt (v : OnePoint (ZMod p)) : Tendsto (fun e => (wt p 
   have h : Tendsto (fun e : ℕ => (ω v : ℝ) - 2 / p ^ e) atTop (𝓝 (ω v)) := by
     simpa using tendsto_const_nhds.sub (tendsto_const_div_prime_pow (p := p) 2)
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le h tendsto_const_nhds (fun e =>
-      weight_sub_error_le_normalized_wt ω e v) fun e => weaken_factorial_parameter ω e v
+      weight_sub_error_le_normalized_wt ω e v) fun e => normalized_wt_le ω e v
 
 omit [Fact p.Prime] in
 theorem wt_mul_prime (e : ℕ) : wt p (fun v => p * ω v) e = wt p ω (e + 1) := by
@@ -147,8 +147,8 @@ theorem exists_normalized_max_score_limit (N : Finset (OnePoint (ZMod p))) :
     have h2 : (2 : ℝ) / p ^ (e + j) ≤ 2 / p ^ e :=
       div_le_div_of_nonneg_left zero_le_two (prime_pow_real_pos e)
         (pow_le_pow_right₀ (Nat.one_le_cast.2 (Fact.out : p.Prime).one_le) hm)
-    constructor <;> linarith [weaken_factorial_parameter ω e v, weight_sub_error_le_normalized_wt ω e v,
-        weaken_factorial_parameter ω (e + j) v, weight_sub_error_le_normalized_wt ω (e + j) v]
+    constructor <;> linarith [normalized_wt_le ω e v, weight_sub_error_le_normalized_wt ω e v,
+        normalized_wt_le ω (e + j) v, weight_sub_error_le_normalized_wt ω (e + j) v]
   obtain ⟨δ, hδ⟩ := cauchySeq_tendsto_of_complete hc
   have h0 : 0 ≤ δ := by
     refine ge_of_tendsto' hδ fun e => div_nonneg ?_ (prime_pow_real_pos e).le

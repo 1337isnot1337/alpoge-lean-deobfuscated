@@ -8,7 +8,7 @@ import P.NumberFields.G.GaussianWittApproximationCriteriaPart4
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
 
 variable {ι : Type} [DecidableEq ι] {dep : ι → ℕ}
 

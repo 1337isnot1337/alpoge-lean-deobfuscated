@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.FrobeniusNorm.G
 open Matrix Complex MvPolynomial PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.MatrixGroup
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey)
 variable {D D' : Datum2} {c : ThetaCoordinateChange D} {Y : PointCountHypotheses} {integralInput2 : analyticDivisionProperty} {T : AuxiliaryBounds} (K : (chartData2 c Y integralInput2).shareChannel T)
 
 theorem model_coord_smul_invariant (s : ℂˣ) (x : T.X) : (K.pt.symm (s • x)).2 = (K.pt.symm x).2 := by
@@ -23,8 +23,8 @@ theorem forall_level_iff {M : ℕ} {P : T.G → Prop} : (∀ γ ∈ isInversePai
   ⟨fun h g γ a e => K.g.apply_symm_apply g ▸ h _ (isInversePair_id.mem_hom_iff_intertwines.2 ⟨γ, a, (one_mul _).trans (e.trans (mul_one _).symm)⟩), fun h g m =>
     let ⟨γ, a, e⟩ := isInversePair_id.mem_hom_iff_intertwines.1 m; h _ γ a ((congrArg (·.1.1) (K.g.symm_apply_apply g)).trans ((one_mul _).symm.trans (e.trans (mul_one _))))⟩
 open scoped Classical in
-def eq_zero_of_trace (y : Vec2 D.n ℝ) : D.X := if h : y ∈ D.X then ⟨y, h⟩ else ⟨_, base_point_mem_domain⟩
-theorem toDomainPoint_of_mem {y : Vec2 D.n ℝ} (h : y ∈ D.X) : eq_zero_of_trace y = ⟨y, h⟩ := dif_pos h
+def toDomainPoint (y : Vec2 D.n ℝ) : D.X := if h : y ∈ D.X then ⟨y, h⟩ else ⟨_, base_point_mem_domain⟩
+theorem toDomainPoint_of_mem {y : Vec2 D.n ℝ} (h : y ∈ D.X) : toDomainPoint y = ⟨y, h⟩ := dif_pos h
 def optionIdx (J : truncated (D := D) (D' := D) 1 1) (n : c.N = complexDimension2 D.L D.y₀) : TorsionExponents T D where
   pr x := (K.pt.symm x).2.1
   mat := (Units.coeHom _).comp ((selfHomUnits D).subtype.comp K.g.symm.toMonoidHom)
@@ -41,14 +41,14 @@ def optionIdx (J : truncated (D := D) (D' := D) 1 1) (n : c.N = complexDimension
     rfl
   op A := (K.op A).trans (exists_congr fun _ => and_congr_right fun _ => forall_level_iff K (P := (· ∈ A)))
   can := ⟨K.can.1, K.can.2.trans n⟩
-  sec y := K.pt (1, eq_zero_of_trace y)
+  sec y := K.pt (1, toDomainPoint y)
   sc y h := ⟨by rw [K.pt.symm_apply_apply, toDomainPoint_of_mem h], fun g => by
     obtain ⟨s, e, k⟩ := K.act (K.g.symm g) ⟨y, h⟩
     rw [K.g.apply_symm_apply] at e
     exact ⟨s, (congrArg (fun z => K.pt (1, z)) (toDomainPoint_of_mem ((K.g.symm g).2.1.2 y h))).trans (e.trans (by rw [toDomainPoint_of_mem h])),
       k.trans (congrArg (· ^ _) (det_jacobian_eq_factor c Y _ _))⟩⟩
   coordForm M i f p := by
-    have q : ∀ {f} (m : f ∈ D.polynomialGrowthFunctions), (chartData2 c Y integralInput2).hFLe3 (isInversePair_id.logT M) (T.k * i) (mk m) ↔ D.hFLe3 M (T.k * i) f := fun m =>
+    have q : ∀ {f} (m : f ∈ D.polynomialGrowthFunctions), (chartData2 c Y integralInput2).HasAutomorphyWeight (isInversePair_id.logT M) (T.k * i) (mk m) ↔ D.IsAutomorphicForm M (T.k * i) f := fun m =>
       invariant_iff_modular_weight c Y integralInput2 isInversePair_id J m fun y => by rw [rational_action_one, Pi.one_apply, inv_one, one_pow, mul_one]; rfl
     refine ⟨fun k => (K.coordForm _ ⟨M, p, le_rfl⟩ i _ ((q k.1).2 k)).imp fun l => .imp fun a => .imp fun b e => ⟨fun z => ⟨(e.1 z).1,
       (forall_level_iff K (P := fun g => T.ρ g (b z) = b z)).1 (e.1 z).2⟩, fun y h => by rw [toDomainPoint_of_mem h]; exact e.2 ⟨y, h⟩⟩, fun ⟨l, a, b, u, e⟩ => ?_⟩
@@ -101,7 +101,7 @@ theorem mainTheorem_of_pointCount (Y : PointCountHypotheses) : modelInputsFromAn
     obtain ⟨T, k⟩ := input (chartData2 c Y integralInput2) _ ⟨⟨_, w, _, e, θ, m.toExpansionTermIndex, rfl⟩, exists_level_comparison c Y integralInput2 h J C⟩
     have := (Y.map_arithmeticAction2 D D' α ⊤ _ h.first_joint_of_inputs EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.left_combined_of_linear_input).2.2.1
     rw [Submodule.map_top, LinearMap.range_eq_top.2 fun x => ⟨β *ᵥ x, (mulVec_mulVec _ _ _).trans (by rw [h.2.2.2, one_mulVec])⟩,
-      show D.hFinMod ⊤ D.y₀ = complexDimension2 D.L D.y₀ by rw [Datum2.hFinMod, show project2 (⊤ : ShiftedBaseIndex D.n) = ⊤ from top_unique fun _ _ => L.mem_realSpan_top, top_inf_eq]; rfl] at this
+      show D.hFinMod ⊤ D.y₀ = complexDimension2 D.L D.y₀ by rw [Datum2.hFinMod, show project2 (⊤ : RationalSubspace D.n) = ⊤ from top_unique fun _ _ => L.mem_realSpan_top, top_inf_eq]; rfl] at this
     exact ⟨c, T, (Nat.succ.inj (J.wr c c').1).symm.trans ((Y.wz D' M _ _ _ p d (C.base M p d).1 c' _ (h.1.2 _ base_point_mem_domain)).1.trans this), k⟩
   refine ⟨fun D l D' C α M relativeMass h => ?_, fun D C M p d => ?_⟩
   · choose β v using fun i => (h i).1.elim fun _ ⟨_, a, β, b, e, e', _⟩ => (⟨β, a, b, e, e'⟩ : ∃ β, scaledDerivative D (D' i) (α i) β)

@@ -13,7 +13,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Z.logT
 open Matrix Complex MvPolynomial PureShimura2.Datum2 PureShimura2.H PureShimura2.L PureShimura2.LinearGroup
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2 AlgNumbers)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.EntrywiseAnalyticAt (ProjectiveThetaImageInvariance)
@@ -47,13 +47,13 @@ theorem eq_projEmbed_of_polyClosure [Fintype ι] {θ : Vec2 D.n ℝ → ι → �
   exact ⟨x, m, (ne_zero_iff_of_proportional3 p c₀).1 (o.trans_ne one_ne_zero), _root_.funext fun b =>
     ((congrArg (u b / ·) o).trans (div_one _)).symm.trans (ratio_eq_of_proportional2 p c₀ b)⟩
 
-theorem homogeneous_mul (h : D.hFLe3 M k f) (h' : D.hFLe3 M l f') : D.hFLe3 M (k + l) fun y => f y * f' y :=
+theorem homogeneous_mul (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M l f') : D.IsAutomorphicForm M (k + l) fun y => f y * f' y :=
   ⟨(relMatrix D).mul_mem h.1 h'.1, fun γ g y m => by beta_reduce; rw [h.2 γ g y m, h'.2 γ g y m]; ring⟩
-theorem homogeneous_pow3 (h : D.hFLe3 M k f) (l : ℕ) : D.hFLe3 M (k * l) fun y => f y ^ l :=
+theorem homogeneous_pow3 (h : D.IsAutomorphicForm M k f) (l : ℕ) : D.IsAutomorphicForm M (k * l) fun y => f y ^ l :=
   ⟨(relMatrix D).pow_mem h.1 l, fun γ g y m => by beta_reduce; rw [h.2 γ g y m]; ring⟩
 variable (cn : ProjectiveThetaImageInvariance) (c : ThetaCoordinateChange D) (I : D.EquivariantBasisChanges D α) (L : ∀ γ ∈ D.level2 M, ∃ δ ∈ D.level2 3, α * castMap2 γ = castMap2 δ * α)
 include cn c I L
-theorem homogeneousCoefficients_scale (h : D.hFLe3 3 k f) : D.hFLe3 M k (scaleFactor5.certificateBoxes D (realMatrix α) k f) := by
+theorem homogeneousCoefficients_scale (h : D.IsAutomorphicForm 3 k f) : D.IsAutomorphicForm M k (scaleFactor5.certificateBoxes D (realMatrix α) k f) := by
   refine ⟨scaleFactor5.K.slash_mem_growthFunctions cn cayley_param_bijection lie_domain_chart_structure c (scaleFactor5.K.isGood_realMatrix_of_rational I) h.1, fun γ g y m => ?_⟩
   obtain ⟨δ, d, e⟩ := L γ g
   have z : ∀ γ : IntGL D.n, (hgZero2 ℝ γ).map ofReal = γ.1.map (Int.cast : ℤ → ℂ) := fun γ => Matrix.ext fun _ _ => ofReal_intCast _

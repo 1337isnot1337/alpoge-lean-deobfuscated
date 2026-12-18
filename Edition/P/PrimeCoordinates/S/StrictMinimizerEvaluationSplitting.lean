@@ -45,7 +45,7 @@ theorem _root_.ArithmeticCore.canTransfer.split (c : ℕ)
     (∀ i, Invariant2 Z (z i) ∧ IsBoundedBy (z i) R ∧ norm2 (z i) ≤ m) →
     IsBoundedBy χ R → L.totalDegree2 χ ≠ ∞ → ϑ * (L.totalDegree2 χ).toReal ≤ 1 →
     (∀ i, dist (L.evalAt (ν i) χ) (x i) ≤ 3) → dist (L.evalAt c₀ χ) x₀ ≤ 3 →
-    L.IsStrictMinimizer ν ϑ z psi5 → IsBoundedBy psi5 R → L.IsStrictMinimizer ν ϑ (fun i => indexedWittVariables i ⊞₂ z i) ξ → IsBoundedBy ξ (2 * R) →
+    L.IsQuadraticGrowthMinimizer ν ϑ z psi5 → IsBoundedBy psi5 R → L.IsQuadraticGrowthMinimizer ν ϑ (fun i => indexedWittVariables i ⊞₂ z i) ξ → IsBoundedBy ξ (2 * R) →
     dist (L.evalAt c₀ ξ) (x₀ ⊞₂ L.evalAt c₀ psi5) ^ 2 ≤ 100 * (m + 1) := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_exists_nat_scale_bounds2 c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))] with s ⟨hl, hIndexJ, N, hN, hκ, hε⟩ K _ _ W _ L ι Γ Δ _ _ _ ν ϑ R m E Z x indexedWittVariables z x₀ c₀ χ psi5 ξ
     hν hTheta13 hR _ hE hi hx n₀ f₀ hz hχ fin hLe1 controlled_approx_of_same_point dist_le_of_le h₀ r₀ h r

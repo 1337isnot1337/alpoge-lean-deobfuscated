@@ -49,7 +49,7 @@ theorem integrable_coe_weight {m : Measure ℝ} [IsFiniteMeasure m] (hm : m (Set
   filter_upwards [mem_ae_iff.2 hm] with μ hμ
   rw [Real.norm_eq_abs, NNReal.abs_eq]
   exact_mod_cast hC ⟨μ, hμ, rfl⟩
-theorem integral_sq_clipped_energy_error_le (h : Orthogonal2 p η l) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
+theorem integral_sq_clipped_energy_error_le (h : WindowParameterBounds p η l) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
     ∫ μ, ((((fun _ => l.toNNReal) ⊓ ρ • energy η l) μ : ℝ) - (l.toNNReal • windowIndicator η l) μ) ^ 2 ∂logMeasure p
       ≤ l ^ 2 / ρ := by
   have hl : (0 : ℝ) < l := by linarith [h.routing_lower_bound]
@@ -71,7 +71,7 @@ theorem integral_sq_clipped_energy_error_le (h : Orthogonal2 p η l) {ρ : ℝ�
             exact hμ ((h.energy_bound_and_pos_iff μ).2.1 (pos_iff_ne_zero.2 hNonzero))
           simp [Set.indicator_of_notMem hμ, windowIndicator, hψ]
     _ ≤ _ := h.integral_energy_residual_sq_le (ρ := ρ) (by exact_mod_cast hρ)
-variable [W.IsDense] {D : WeightedSupportSystem W} {G : LevelFunction W j} {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l)
+variable [W.IsDense] {D : WeightedSupportSystem W} {G : LevelFunction W j} {O : GrowthActionCompatibility D η l G} (h : WindowParameterBounds p η l)
   (hG : Good D η l j G) {c ϱ : ℝ≥0} {β β' : ℝ → ℝ≥0} {x x' : LevelFunction W (j + 1)} (hx : O.Lift ϱ β x)
 include h hG hx
 theorem dist_sq_lifts_eq_integral (hx' : O.Lift ϱ β' x') {L} (hL : Uniform2 L) :

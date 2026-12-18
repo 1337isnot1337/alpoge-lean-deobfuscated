@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.K
 open MvPolynomial Module Set
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open IntermediateField (adjoin)
 noncomputable section

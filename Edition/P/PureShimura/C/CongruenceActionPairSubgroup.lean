@@ -9,20 +9,20 @@ import P.PureShimura.L.LatticeActionImages
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsBoundedAlgebraic HasBoundedRepresentative IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up matrix_congr_iff_exists_smul)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up matrix_congr_iff_exists_smul)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y v : Vec2 D.n ℝ} {γ : IntGL D.n}
 
 theorem action_mul_apply3 (δ δ' : Siegel2.SubFamily g) {σ : CoordinateFamily g} (h : σ ∈ siegelProof g) : Siegel2.act2 (δ * δ').1 σ = Siegel2.act2 δ.1 (Siegel2.act2 δ'.1 σ) := by
   obtain ⟨l1, hDeltaMem, -, hMulCompatibility⟩ := gram_bounds g
-  rw [l1, l1, l1, ← ((hMulCompatibility _ (hDeltaMem δ').1).2 σ h).2.2 _ (hDeltaMem δ).1, ← Siegel2.hErrorNonneg2.T.rat_matrix_mul, Submonoid.coe_mul]
+  rw [l1, l1, l1, ← ((hMulCompatibility _ (hDeltaMem δ').1).2 σ h).2.2 _ (hDeltaMem δ).1, ← Siegel2.ThetaAndLieBounds.T.rat_matrix_mul, Submonoid.coe_mul]
 theorem symplecticAction_one (σ : CoordinateFamily g) : Siegel2.act2 (1 : Siegel2.SubFamily g).1 σ = σ := by
-  rw [(gram_bounds g).1, Submonoid.coe_one, Siegel2.hErrorNonneg2.T.rat_matrix_one, ((gram_bounds g).2.2.1 σ).1]
+  rw [(gram_bounds g).1, Submonoid.coe_one, Siegel2.ThetaAndLieBounds.T.rat_matrix_one, ((gram_bounds g).2.2.1 σ).1]
 theorem action_mul5 (γ γ' : IntGL D.n) (y : Vec2 D.n ℝ) : act2 (γ * γ') y = act2 γ (act2 γ' y) :=
   (congrArg (· *ᵥ y) (cast_integral_matrix_mul γ γ')).trans (mulVec_mulVec _ _ _).symm
 theorem action_one8 (y : Vec2 D.n ℝ) : act2 1 y = y := (congrArg (· *ᵥ y) cast_integral_matrix_one).trans (one_mulVec y)
@@ -52,7 +52,7 @@ def pairConsistencyIndicator (h : ApproximableFamily D l r τ B q) (N : ℕ) : S
       obtain ⟨e1, e2⟩ : queryKey a.1 * queryKey a.1⁻¹ = 1 ∧ queryKey a.1⁻¹ * queryKey a.1 = 1 := cast_integral_matrix_inv_products a.1
       linear_combination (norm := noncomm_ring) e2 * l * queryKey a.1⁻¹ - queryKey a.1⁻¹ * a3 * queryKey a.1⁻¹ - queryKey a.1⁻¹ * l * e1
     refine ⟨inv_mem a1, matrix_congr_iff_exists_smul.2 ?_, c, fun y hy => ?_⟩
-    · rw [← Siegel2.hErrorNonneg2.T.inv_mul2 a.2, map_mul, matrix_congr_iff_exists_smul.1 a2, map_one, mul_one, Prod.snd_inv]
+    · rw [← Siegel2.ThetaAndLieBounds.T.inv_mul2 a.2, map_mul, matrix_congr_iff_exists_smul.1 a2, map_one, mul_one, Prod.snd_inv]
     · have f := action_mem_fixed_locus_of_commute (inv_mem a1) c hy
       have := hMulLeftLe _ f
       rw [← action_mul5, mul_inv_cancel, action_one8] at this
@@ -60,7 +60,7 @@ def pairConsistencyIndicator (h : ApproximableFamily D l r τ B q) (N : ℕ) : S
 
 theorem stepIndex {G ι : Type} [Group G] [Fintype ι] (H K : Subgroup G) (P : ℕ) (d : K → ι → ℤ) (b : ∀ a i, |(d a i : ℝ)| ≤ P)
     (k : ∀ a b, d a = d b → a.1 * b.1⁻¹ ∈ H) : 0 < H.relIndex K ∧ H.relIndex K ≤ (2 * P + 1) ^ Fintype.card ι := by
-  obtain ⟨S, s1, s2⟩ := Siegel2.hErrorNonneg2.T.count2 P (fun e (p : K ⧸ H.subgroupOf K) => ∃ a : K, a = p ∧ e = d a⁻¹) (by
+  obtain ⟨S, s1, s2⟩ := Siegel2.ThetaAndLieBounds.T.count2 P (fun e (p : K ⧸ H.subgroupOf K) => ∃ a : K, a = p ∧ e = d a⁻¹) (by
     rintro _ _ _ ⟨a, rfl, rfl⟩ ⟨b, rfl, e⟩
     have := k a⁻¹ b⁻¹ e
     rw [Subgroup.coe_inv _ b, inv_inv] at this
@@ -127,13 +127,13 @@ theorem hComparison7 (gatherAt : Siegel2.AdaptedPolynomialBasis) (hRate3 : bound
       refine Finset.sum_congr rfl fun i _ => congrArg _ (smul_right_injective _ (Nat.cast_ne_zero (R := ℝ).2 z.m0.ne') ?_)
       simpa only [Sum.elim_inl, z.hR, map_smul] using e1 (.inl i)
     refine (hΓ _).2 ⟨(δ a)⁻¹ * δ b, mul_mem a.2 (inv_mem b.2), matrix_congr_iff_exists_smul.2 ?_, cm _, fun x hx => ?_⟩
-    · rw [← Siegel2.hErrorNonneg2.T.inv_mul2 (δ a), Submonoid.coe_mul, map_mul, map_mul, matrix_congr_iff_exists_smul.1 (show Siegel2.CongruentMod N (δ b).1 (δ a).1 from fun i j =>
+    · rw [← Siegel2.ThetaAndLieBounds.T.inv_mul2 (δ a), Submonoid.coe_mul, map_mul, map_mul, matrix_congr_iff_exists_smul.1 (show Siegel2.CongruentMod N (δ b).1 (δ a).1 from fun i j =>
         Int.ModEq.dvd (congrFun (congrFun (congrFun e none) i) j))]
     have f := action_mem_fixed_locus_of_commute a.2 (cm _) (action_mem_fixed_locus_of_commute (inv_mem b.2) (cm _) hx)
     have := hPhiActionEq (act2 b.1⁻¹ x)
     rw [← action_mul5 b.1, mul_inv_cancel, action_one8] at this
     rw [action_mul_apply3 _ _ (signMatrix h hx), ← (complex_structure_properties g).2.1 (Siegel2.GaloisActionOnDomainPoints.integral_action_preserves_siegel gram_bounds (δ a) (signMatrix h f)).1 (Siegel2.GaloisActionOnDomainPoints.integral_action_preserves_siegel gram_bounds (δ b) (signMatrix h hx)).1 (by
-      rw [Siegel2.hErrorNonneg2.T.periodComplexStructure_action gram_bounds _ (signMatrix h f), Siegel2.hErrorNonneg2.T.periodComplexStructure_action gram_bounds _ (signMatrix h hx), (hCenterAux _ f).2, (hCenterAux _ hx).2]
+      rw [Siegel2.ThetaAndLieBounds.T.periodComplexStructure_action gram_bounds _ (signMatrix h f), Siegel2.ThetaAndLieBounds.T.periodComplexStructure_action gram_bounds _ (signMatrix h hx), (hCenterAux _ f).2, (hCenterAux _ hx).2]
       change φ a _ = φ b _
       rw [map_add, map_add, map_smul, map_smul, e2, rho_linear_apply, rho_linear_apply, this]), ← action_mul_apply3 _ _ (signMatrix h f), inv_mul_cancel, symplecticAction_one, action_mul5]
   have q0 : (0 : ℝ) < q := by exact_mod_cast h.inv.2.2.2.2
@@ -168,4 +168,4 @@ theorem hComparison7 (gatherAt : Siegel2.AdaptedPolynomialBasis) (hRate3 : bound
   exact ⟨Γ, ⟨fun γ m => ((hΓ γ).1 m).elim fun _ k => k.1, sol, hSol⟩, fun γ m => ((hΓ γ).1 m).imp fun _ k =>
     ⟨k.2.1, fun y hy => k.2.2.2 y ⟨hy, fx y⟩⟩⟩
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

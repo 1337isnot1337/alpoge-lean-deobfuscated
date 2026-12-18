@@ -75,7 +75,7 @@ theorem polynomial_descent_holds : PolynomialDescentToSubfield := by
     exact this
   exact ⟨H, hH, hY L j (fun y hy => hj y (mem_union_left _ hy)) H hH⟩
 
-theorem height_bound_of_local_estimates4 : BoxPolynomialBasics → one_le_tau_add → BalancedSubsetGivesVanishingRelation → MobiusRelationOfAdapted → PolynomialDescentToSubfield → SpreadGainImpliesEmbeddingRelation := by
+theorem height_bound_of_local_estimates4 : BoxPolynomialBasics → ExistsBalancedSubset → BalancedSubsetGivesVanishingRelation → MobiusRelationOfAdapted → PolynomialDescentToSubfield → SpreadGainImpliesEmbeddingRelation := by
   intro hMain s1 s2 hMobius polynomial_descent_holds K _ _ σ σ' P U X t hD hU hT hS
   have hm := P.m_ge_three
   by_cases hX : P.m + 1 ≤ X.card
@@ -113,7 +113,7 @@ theorem height_bound_of_local_estimates4 : BoxPolynomialBasics → one_le_tau_ad
   obtain ⟨Y, hY⟩ := polynomial_descent_holds (coeffs.map (mapRingHom j₁)) (S₁.X.image σ ∪ S₁.X.image σ') (2 * S₁.P.m + 2)
   obtain ⟨L, _, _, j, S, hj, hSpec, firstStandardForm, hSecondForm, k, k'⟩ := mk Y
   obtain ⟨H, hH, hEvalH⟩ := hY L j hj
-  have tr : ∀ x, ev coeffs (S₁.degree4 x) = 0 → ev H (S.degree4 x) = 0 := fun x h => by
+  have tr : ∀ x, ev coeffs (S₁.pairedImage x) = 0 → ev H (S.pairedImage x) = 0 := fun x h => by
     refine (eval_map_comp_ringHom L j H _ _).1 ?_
     rw [hH, k, k', ← k₁, ← k₁']
     exact (eval_map_comp_ringHom L₁ j₁ coeffs _ _).2 h

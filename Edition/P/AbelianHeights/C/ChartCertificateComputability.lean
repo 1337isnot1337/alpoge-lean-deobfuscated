@@ -239,7 +239,7 @@ private theorem computable_membership_check (h : sparsePolyOpsComputable) :
       (x.2.1.membership.length == x.2.2.1.length &&
         ((x.2.2.1.map (trunc x.1)).zip x.2.1.membership).all (fun y =>
           y.2.length == (x.2.1.equations x.1).length &&
-            polyEqCheck (x.1 + 1) (mul x.2.1.delta y.1) (add_sub_identity (y.2.zip (x.2.1.equations x.1))))) := by
+            polyEqCheck (x.1 + 1) (mul x.2.1.delta y.1) (sumProducts (y.2.zip (x.2.1.equations x.1))))) := by
   have hn : Computable fun x : ℕ × ChartCertificate2 × List SparsePoly × List SparsePoly => x.1 :=
     Computable.fst
   have hs : Computable fun x : ℕ × ChartCertificate2 × List SparsePoly × List SparsePoly => x.2.1 :=
@@ -256,7 +256,7 @@ private theorem computable_membership_check (h : sparsePolyOpsComputable) :
   have hRange : Computable₂ fun (x : ℕ × ChartCertificate2 × List SparsePoly × List SparsePoly)
       (y : SparsePoly × List SparsePoly) =>
       (y.2.length == (x.2.1.equations x.1).length &&
-        polyEqCheck (x.1 + 1) (mul x.2.1.delta y.1) (add_sub_identity (y.2.zip (x.2.1.equations x.1)))) := by
+        polyEqCheck (x.1 + 1) (mul x.2.1.delta y.1) (sumProducts (y.2.zip (x.2.1.equations x.1)))) := by
     have hT := computable_bool_and (Primrec.beq.to_comp.comp
         (Primrec.list_length.to_comp.comp (Computable.snd.comp Computable.snd))
         (Primrec.list_length.to_comp.comp (heqs.comp Computable.fst)))
@@ -281,7 +281,7 @@ private theorem computable_cover_check (h : sparsePolyOpsComputable) :
           y.2.1.length == x.2.2.1.length && y.2.2.length == x.2.2.2.length &&
             polyEqCheck x.1 (mul (pow (substituteLinearForm x.1 x.2.1.coefficients4 x.2.1.delta) x.2.1.coverSize)
                     (pow (substituteLinearForm x.1 x.2.1.coefficients4 y.1) x.2.1.coverSize))
-              (add (add_sub_identity (y.2.1.zip x.2.2.1)) (add_sub_identity (y.2.2.zip x.2.2.2))))) := by
+              (add (sumProducts (y.2.1.zip x.2.2.1)) (sumProducts (y.2.2.zip x.2.2.2))))) := by
   have hn : Computable fun x : ℕ × ChartCertificate2 × List SparsePoly × List SparsePoly => x.1 :=
     Computable.fst
   have hs : Computable fun x : ℕ × ChartCertificate2 × List SparsePoly × List SparsePoly => x.2.1 :=
@@ -307,7 +307,7 @@ private theorem computable_cover_check (h : sparsePolyOpsComputable) :
       (y.2.1.length == x.2.2.1.length && y.2.2.length == x.2.2.2.length &&
         polyEqCheck x.1 (mul (pow (substituteLinearForm x.1 x.2.1.coefficients4 x.2.1.delta) x.2.1.coverSize)
                 (pow (substituteLinearForm x.1 x.2.1.coefficients4 y.1) x.2.1.coverSize))
-          (add (add_sub_identity (y.2.1.zip x.2.2.1)) (add_sub_identity (y.2.2.zip x.2.2.2)))) := by
+          (add (sumProducts (y.2.1.zip x.2.2.1)) (sumProducts (y.2.2.zip x.2.2.2)))) := by
     have hT := computable_bool_and (computable_bool_and
       (Primrec.beq.to_comp.comp
         (Primrec.list_length.to_comp.comp (Computable.fst.comp (Computable.snd.comp hy)))

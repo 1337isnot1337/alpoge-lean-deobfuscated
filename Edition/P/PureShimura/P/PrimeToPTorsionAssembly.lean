@@ -16,21 +16,21 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.Aux
 open PureShimura2.Lattice3.Q (bounded_mul6)
 open PureShimura2.LT.A (B)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat IsKilledByAd)
-open PureShimura2.normProduct (isAdaptedTripleBlock criterion_of_coordinate_denominators)
+open PureShimura2.normProduct (isAdaptedTripleBlock ratMatrixToComplex)
 open PureShimura2.Top.KernelBound (ker_ratCast_eq_bot)
 variable {Φ : ℕ → ℕ} {S : Scheme2}
-theorem chart_assembly_holds {n : ℕ} {L : LieLattice2 n} {s t : Set (Vec2 n ℚ)} {V : ShiftedBaseIndex n} (h : ∀ x ∈ s, ∀ y ∈ t, ad L ℚ x *ᵥ y ∈ V) {x y} (a : x ∈ Submodule.span ℚ s)
+theorem chart_assembly_holds {n : ℕ} {L : LieLattice2 n} {s t : Set (Vec2 n ℚ)} {V : RationalSubspace n} (h : ∀ x ∈ s, ∀ y ∈ t, ad L ℚ x *ᵥ y ∈ V) {x y} (a : x ∈ Submodule.span ℚ s)
     (b : y ∈ Submodule.span ℚ t) : ad L ℚ x *ᵥ y ∈ V :=
   (Submodule.span_le (p := V.comap (ad L ℚ x).mulVecLin)).2 (fun y b => Set.mem_of_eq_of_mem (s := V) (ad_mul_vec_antisymm (L := L) x y) (V.neg_mem
     ((Submodule.span_le (p := V.comap (ad L ℚ y).mulVecLin)).2 (fun x c => Set.mem_of_eq_of_mem (s := V) (ad_mul_vec_antisymm (L := L) y x)
       (V.neg_mem (h x c y b))) a))) b
-theorem primeToPTorsion_of_core_inputs (g : PureShimuraBounds2.GroundRelation Φ) (sp : LinearGroup.BoundedSymplecticDiagonalization) (f670928 : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) : PureShimuraBounds2.M.PrimeToPTorsionGeneration (PureShimuraBounds2.hxPolar Φ) := fun D c 𝔱 R exists_model_with_given_periods => by
+theorem primeToPTorsion_of_core_inputs (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound Φ) (sp : LinearGroup.BoundedSymplecticDiagonalization) (hIdempotentExists : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) : PureShimuraBounds2.M.PrimeToPTorsionGeneration (PureShimuraBounds2.hxPolar Φ) := fun D c 𝔱 R exists_model_with_given_periods => by
   have ch := g.selectCoordinateBlock exists_model_with_given_periods.1.1
   have nR : D.n ≤ R := exists_model_with_given_periods.1.2.1.1
   obtain ⟨W₀, G, w⟩ : ∃ W₀, Good c 𝔱 W₀ ∧ ∀ W, Good c 𝔱 W → W₀ ≤ W := ⟨sInf {W | Good c 𝔱 W}, ⟨fun x u y v => Submodule.mem_sInf.2 fun W k =>
     k.1 x (Submodule.mem_sInf.1 u W k) y (Submodule.mem_sInf.1 v W k), fun a u => Submodule.mem_sInf.2 fun W k => k.2.1 a u,
       fun U h x r u v => Submodule.mem_sInf.2 fun W k => k.2.2 U h x r u v⟩, fun W k => sInf_le k⟩
-  let V (b : ℕ) : ShiftedBaseIndex D.n := .span ℚ (matrixCentralizer '' {a | a ∈ W₀ ∧ ∀ i, |a i| ≤ b})
+  let V (b : ℕ) : RationalSubspace D.n := .span ℚ (matrixCentralizer '' {a | a ∈ W₀ ∧ ∀ i, |a i| ≤ b})
   have hMono : Monotone V := fun a b l => Submodule.span_mono (Set.image_mono fun x h => ⟨h.1, fun i => (h.2 i).trans (Int.ofNat_le.2 l)⟩)
   have hAdMem : ∀ b : ℕ, R ≤ b → ∀ x y : Vec2 D.n ℤ, (∀ i, |x i| ≤ b) → (∀ i, |y i| ≤ b) → ad D.L ℤ x *ᵥ y ∈ W₀ → ad D.L ℚ (matrixCentralizer x) *ᵥ matrixCentralizer y ∈ V (b ^ 5) :=
     fun b l x y p q m => Submodule.subset_span ⟨_, ⟨m, PureShimuraBounds2.M.abs_structure_mulVec_le_pow_five (c := fun k => (D.L.c k).map Int.cast) (nR.trans l)
@@ -49,7 +49,7 @@ theorem primeToPTorsion_of_core_inputs (g : PureShimuraBounds2.GroundRelation Φ
   obtain ⟨W, hW⟩ : ∃ W : Submodule ℤ (Vec2 D.n ℤ), ∀ a, a ∈ W ↔ matrixCentralizer a ∈ V b :=
     ⟨((V b).restrictScalars ℤ).comap ((Algebra.linearMap ℤ ℚ).compLeft (Fin D.n)), fun _ => Iff.rfl⟩
   have hRank := (PureShimuraBounds2.K.everyAtom.bounded_integral_kernel (Fin D.n) (Φ R) (Set.range fun i j => (e i j : ℂ)) (ch.1.trans ch.2.1) ((Fintype.card_fin _).trans_le (by omega)) (by
-    rintro _ ⟨i, rfl⟩ j; exact (f670928 D R e exists_model_with_given_periods.1 hESpec).1 i j.1)).1
+    rintro _ ⟨i, rfl⟩ j; exact (hIdempotentExists D R e exists_model_with_given_periods.1 hESpec).1 i j.1)).1
   have t : Good c 𝔱 W := by
     refine ⟨fun x u y v => ?_, fun a h => ?_, fun U h x r u v => ?_⟩ <;> rw [hW]
     · rw [cast_ad_mulVec]

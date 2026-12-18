@@ -27,7 +27,7 @@ theorem final_reduction_assembly2 : AnalyticDimensionReduction := by
     · rintro _ ⟨_, ⟨c₀, rfl⟩, X, -, rfl⟩
       exact h1 _ _
     · obtain ⟨k, hk⟩ := (hB.off T hT).2 none
-      obtain ⟨X, hX, hWitness⟩ := hcov (none, k) (projective_chart_result_of_embedding T) (by show sym _ ∈ siegelBlockMatrices g r; rwa [sym_unsym_of_transpose_eq hT.1])
+      obtain ⟨X, hX, hWitness⟩ := hcov (none, k) (upperTriangularCoords T) (by show sym _ ∈ siegelBlockMatrices g r; rwa [sym_unsym_of_transpose_eq hT.1])
         (by rwa [sym_unsym_of_transpose_eq hT.1])
       exact ⟨_, Set.mem_iUnion.2 ⟨_, X, hX, rfl⟩, h2 _ _ ▸ ⟨_, hWitness, sym_unsym_of_transpose_eq hT.1⟩⟩
   intro c₀ X
@@ -46,24 +46,24 @@ theorem final_reduction_assembly2 : AnalyticDimensionReduction := by
     rintro v hWitness (j | q | _)
     exacts [analyticAt_pi_iff.1 (X.U.hAnalytic2 v hWitness) j, X.C.entryAnalytic _ _ v hWitness,
       (analyticAt_det4 fun i j => X.C.entryAnalytic i j v hWitness).inv (X.C.ne _ (hW v hWitness)).2]
-  let 𝒥 : AnalyticCoordinateData g r M := ⟨_, c₀, sym '' X.U.Ω, fun T => Φ (projective_chart_result_of_embedding T) ∘ e.symm, k₀, ⟨hCoeffSubset, hFieldAux⟩, by
+  let 𝒥 : AnalyticCoordinateData g r M := ⟨_, c₀, sym '' X.U.Ω, fun T => Φ (upperTriangularCoords T) ∘ e.symm, k₀, ⟨hCoeffSubset, hFieldAux⟩, by
     rintro _ ⟨v, hWitness, rfl⟩
-    have hc : AnalyticAt ℂ (fun T : Fin (g + r) → Fin (g + r) → ℂ => projective_chart_result_of_embedding (of T)) (sym v) :=
+    have hc : AnalyticAt ℂ (fun T : Fin (g + r) → Fin (g + r) → ℂ => upperTriangularCoords (of T)) (sym v) :=
       analyticAt_pi_iff.2 fun p => ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ => ℂ) p.1.2).comp
         (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ => Fin (g + r) → ℂ) p.1.1)).analyticAt _
-    refine ⟨X.mu.mem v hWitness, (X.rat v hWitness).1, ?_, fun T => Φ (projective_chart_result_of_embedding (of T)) ∘ e.symm, analyticAt_pi_iff.2 fun q =>
+    refine ⟨X.mu.mem v hWitness, (X.rat v hWitness).1, ?_, fun T => Φ (upperTriangularCoords (of T)) ∘ e.symm, analyticAt_pi_iff.2 fun q =>
       AnalyticAt.comp_of_eq (g := fun u => Φ u (e.symm q)) (hΦ v hWitness _) hc (unsym_sym v), Eventually.of_forall fun _ => rfl⟩
-    have h1 : ∀ᶠ T : CoordinateFamily (g + r) in 𝓝 (sym v), projective_chart_result_of_embedding T ∈ X.U.Ω :=
-      hc.continuousAt.eventually (X.U.isOpen.mem_nhds (by show projective_chart_result_of_embedding (sym v) ∈ _; rwa [unsym_sym]))
+    have h1 : ∀ᶠ T : CoordinateFamily (g + r) in 𝓝 (sym v), upperTriangularCoords T ∈ X.U.Ω :=
+      hc.continuousAt.eventually (X.U.isOpen.mem_nhds (by show upperTriangularCoords (sym v) ∈ _; rwa [unsym_sym]))
     exact eventually_nhdsWithin_iff.2 (h1.mono fun T h hT => ⟨_, h, sym_unsym_of_transpose_eq hT.1⟩)⟩
   refine ⟨𝒥, fun z ξ D K hK hk hz hrel hind => ?_, rfl⟩
   let ν : Fin X.n ⊕ (hNLeMul3 (g + r) × hNLeMul3 (g + r)) ⊕ Unit → EuclideanPlane (g + r) ⊕ PreservesUpper g r M ⊕ Fin 𝒥.n := fun q => .inr (.inr (e q))
   have hη : ∀ v q, 𝒥.η (sym v) (ν q) = Φ v q := fun v q => by
-    show Φ (projective_chart_result_of_embedding (sym v)) (e.symm (e q)) = _
+    show Φ (upperTriangularCoords (sym v)) (e.symm (e q)) = _
     rw [unsym_sym, e.symm_apply_apply]
-  have hdir : ∀ v ∈ X.U.Ω, ∀ Δ q, exists_periodic_growth_bound 𝒥.η (sym v) Δ (ν q) = fderiv ℂ (fun u => Φ u q) v (projective_chart_result_of_embedding Δ) := fun v hWitness Δ q => by
+  have hdir : ∀ v ∈ X.U.Ω, ∀ Δ q, exists_periodic_growth_bound 𝒥.η (sym v) Δ (ν q) = fderiv ℂ (fun u => Φ u q) v (upperTriangularCoords Δ) := fun v hWitness Δ q => by
     rw [← deriv_line_eq (hΦ v hWitness q).differentiableAt]
-    show deriv (fun t : ℂ => Φ (projective_chart_result_of_embedding (sym v + t • Δ)) (e.symm (e q))) 0 = _
+    show deriv (fun t : ℂ => Φ (upperTriangularCoords (sym v + t • Δ)) (e.symm (e q))) 0 = _
     rw [e.symm_apply_apply]
   have rel : ∀ P₁ P₂ : MvPolynomial (_ ⊕ _) ℤ, (∀ v ∈ X.U.Ω, ∀ Δ,
       MvPolynomial.aeval (Sum.elim (𝒥.η (sym v)) (exists_periodic_growth_bound 𝒥.η (sym v) Δ)) P₁ =
@@ -129,7 +129,7 @@ theorem final_reduction_assembly2 : AnalyticDimensionReduction := by
         ∑ k, MvPolynomial.X (.inr (ν (.inl (X.C.f k)))) * MvPolynomial.X (.inl (ν (.inl (β k l b)))))
       (fun u hu Δ => by
         simp only [map_sum, map_mul, MvPolynomial.aeval_X, Sum.elim_inl, Sum.elim_inr, hη, hdir u hu]
-        have h1 := congrFun (congrFun (X.C.conn u (hW u hu) (projective_chart_result_of_embedding Δ)) a) b
+        have h1 := congrFun (congrFun (X.C.conn u (hW u hu) (upperTriangularCoords Δ)) a) b
         simp only [X.full.all.2, Pi.one_apply, inv_one, one_smul, Matrix.mul_apply, Matrix.sum_apply,
           Matrix.smul_apply, smul_eq_mul, hβ _ _ _ u hu] at h1
         exact h1) j

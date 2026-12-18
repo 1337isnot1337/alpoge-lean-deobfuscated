@@ -294,7 +294,7 @@ theorem linear_form_dependsOn_initial {a : ℕ →₀ ZMod q} {n : ℕ} (h : a.s
 theorem initial_coords_is_copySupport (hq : 2 ≤ q) (n : ℕ) :
     (SignedDigitExpansion.copySupport (initialCoordSet q ι n)).Is fun ω (l : Fin n) => coord2 q (ι l) ω := by
   refine Setoid.ext fun ω ω' => ?_
-  rw [Setoid.ker_def, SignedDigitExpansion.coord3, CoordIndex.move, Setoid.comap_rel, AuxiliaryTheory.agreeOn, Setoid.ker_def]
+  rw [Setoid.ker_def, SignedDigitExpansion.coord3, ConfigPartition.move, Setoid.comap_rel, AuxiliaryTheory.agreeOn, Setoid.ker_def]
   simp only [SignedDigitExpansion.copySupport, OneMemClass.coe_one, funext_iff, Subtype.forall]
   refine ⟨fun h m hm => ?_, fun h l =>
     (FinsuppEvaluation.coord_eq_iff hq).2 (h _ (Finset.mem_image_of_mem _ (Finset.mem_range.2 l.isLt)))⟩

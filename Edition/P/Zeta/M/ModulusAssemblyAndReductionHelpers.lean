@@ -1,7 +1,10 @@
 /- Reading edition
-Defines a mixed-radix tuple equivalence and proves value-congruence, reduction,
-nondegeneracy, modulus-admissibility, and inverse-power scale bounds for assembled and
-lifted modular coordinate maps.
+Proves value-congruence and reduction formulas for assembled and lifted modular coordinate
+maps, uniformity of reduced and lifted pairs, a mixed-radix join equivalence, modulus
+admissibility from bounds, and inverse-power scale bounds. Warnings:
+`nondegenerate_pair_reduce_left2` and `nondegenerate_top_lift` conclude `Uniform2`, not
+nondegeneracy, `copySumJoinEquiv` is the join equivalence with no copy or sum, `hDataZ`
+binds `3 ≤ Z`, and `E.depth6` is a depth parameter.
 -/
 
 module
@@ -41,14 +44,14 @@ theorem nondegenerate_pair_reduce_left2 (E : ZeroDensityData2 L) (r : ℕ) [NeZe
     Uniform2 (pair2 (E.upper_companion r Y) H) := by
   let g : ZMod N →+* ZMod (E.P ^ r) := ZMod.castHom hdvd (ZMod (E.P ^ r))
   have hg : Function.Surjective g := ZMod.ringHom_surjective g
-  let copySumMap : ResidueVector E.w.D N →+ ResidueVector E.w.D (E.P ^ r) := AddMonoidHom.compLeft g.toAddMonoidHom E.w.D
-  have hCopySumMapSurjective : Function.Surjective copySumMap := fun y =>
+  let reduceMap : ResidueVector E.w.D N →+ ResidueVector E.w.D (E.P ^ r) := AddMonoidHom.compLeft g.toAddMonoidHom E.w.D
+  have hReduceMapSurjective : Function.Surjective reduceMap := fun y =>
     ⟨fun c => (hg (y c)).choose, funext fun c => (hg (y c)).choose_spec⟩
   let f : ResidueVector E.w.D N × ResidueVector E.w.D K →+ ResidueVector E.w.D (E.P ^ r) × ResidueVector E.w.D K :=
-    copySumMap.prodMap (AddMonoidHom.id _)
+    reduceMap.prodMap (AddMonoidHom.id _)
   have hf : Function.Surjective f := by
     rintro ⟨y, v⟩
-    obtain ⟨x, hx⟩ := hCopySumMapSurjective y
+    obtain ⟨x, hx⟩ := hReduceMapSurjective y
     exact ⟨(x, v), by simp [f, hx]⟩
   have hu := Uniform2.comp h (uniform_fibers_surjective_add_hom f hf)
   convert hu using 1
@@ -135,7 +138,7 @@ theorem reduce_mixed_radix_lift (E : ZeroDensityData2 L) (r : ℕ) {Ω M : ℕ} 
     rw [ht, Nat.cast_mul, ZMod.natCast_self, zero_mul]
   rw [upper_companion_eq, upper_companion_eq, hWitness, Int.cast_natCast, Int.cast_natCast, Nat.cast_add, Nat.cast_mul, h0, zero_mul, add_zero]
 
-theorem isAdmissibleExtension_of_bounds (E : ZeroDensityData2 L) (hE : E.withinBounds 7) {m N : ℕ} (hNPos7 : 0 < N) (hN : N ≤ E.top)
+theorem isAdmissibleExtension_of_bounds (E : ZeroDensityData2 L) (hE : E.withinBounds 7) {m N : ℕ} (hNPos : 0 < N) (hN : N ≤ E.top)
     (hY : E.sc.Y ^ m * E.sc.lo ≤ N) : IsAdmissibleExtension E.w E.sc m N := by
   have hOneLeZ : (1 : ℝ) ≤ E.Z := le_trans (by norm_num) E.hundred_le
   refine ⟨hY, ?_⟩
@@ -148,7 +151,7 @@ theorem isAdmissibleExtension_of_bounds (E : ZeroDensityData2 L) (hE : E.withinB
   have htop : Real.log (E.top : ℝ) = ⌈E.Z ^ 5⌉₊ * Real.log (E.P : ℝ) := by
     rw [ZeroDensityData2.top, Nat.cast_pow, Real.log_pow]
   have hLogNLeLogTop : Real.log (N : ℝ) ≤ Real.log (E.top : ℝ) :=
-    Real.log_le_log (by exact_mod_cast hNPos7) (by exact_mod_cast hN)
+    Real.log_le_log (by exact_mod_cast hNPos) (by exact_mod_cast hN)
   have a2 : 2 * E.Z ^ 6 ≤ E.Z ^ 7 := by
     rw [pow_succ]; nlinarith [pow_nonneg (by linarith : (0 : ℝ) ≤ E.Z) 6, E.hundred_le]
   have a1 : E.Z ≤ E.Z ^ 6 := le_self_pow₀ hOneLeZ (by norm_num)

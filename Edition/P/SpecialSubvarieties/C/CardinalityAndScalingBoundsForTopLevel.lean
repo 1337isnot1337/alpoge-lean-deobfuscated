@@ -15,8 +15,8 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval rename)
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le exists_power_series_correction cross_layer_cons_zero le_E up E_comp)
-open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly weights5 eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D mem_roots_map_of_eval_eq_zero DiagonalTorsion GlobalSections2)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le le_E_succ_of_Le le_E_one_of_Le le_E up E_comp)
+open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly weights5 thetaCharAtLevel thetaRatioDirectionalDeriv thetaDirectionalDerivLogDeriv coordinateRatio DiagonalTorsion GlobalSections2)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (BoundedDyadicPoly permutationTags DyadicPolyClosure ThetaNullRelationsExist DerivativeCoefficientExpansion WeightLatticeBasis MonomialInvarianceUnderFlow ThetaNullHeightBound2 InvariantCoordinateProductMemField)
 variable {g r M : ℕ}
@@ -34,7 +34,7 @@ theorem aeval_eq_zero_iff_of_scaled {σ : Type} {N : ℕ} {f : MvPolynomial σ �
     (h : MvPolynomial.map (Int.castRingHom ℚ) P = 2 ^ N * f) (z : σ → ℂ) : aeval z P = 0 ↔ aeval z f = 0 := by
   rw [← MvPolynomial.aeval_map_algebraMap ℚ, algebraMap_int_eq, h, map_mul, map_pow, map_ofNat]
   exact mul_eq_zero_iff_left (pow_ne_zero _ two_ne_zero)
-theorem cardinality_bounds_le_E {R μ n : ℕ} (hSpecial4 : ContainsSpecialLinear2 R) (hg : g ≤ R) (hr : r ≤ R) (hM : M ≤ R) (hμ : μ ≤ R) (hn : n ≤ R) (T : CoordinateFamily (g + r)) :
+theorem cardinality_bounds_le_E {R μ n : ℕ} (hSpecial4 : ScaleAtLeast65536 R) (hg : g ≤ R) (hr : r ≤ R) (hM : M ≤ R) (hμ : μ ≤ R) (hn : n ≤ R) (T : CoordinateFamily (g + r)) :
     2 * Fintype.card (NonvanishingCoordinateChoice M T × (PreservesUpper g r M ⊕ weights5 r ⊕ Fin n)) + Fintype.card (Fin μ ⊕ FlowVariable g r M (weights5 r ⊕ Fin n)) ≤ E 11 R ∧
     slotDegree 5 R ≤ E 11 R ∧ 2 * slotDegree 2 R ≤ E 11 R ∧ E 10 R ≤ E 11 R ∧ Fintype.card (PreservesUpper g r M × PreservesUpper g r M) * (4 * (E 3 (E 11 R) *
       (Fintype.card (Option (Fin 4 × LayeredIndex g M)) * E 20 R + 1))) ≤ E 30 R := by
@@ -44,8 +44,8 @@ theorem cardinality_bounds_le_E {R μ n : ℕ} (hSpecial4 : ContainsSpecialLinea
   have c : E 3 (E 11 R) ≤ E 20 R := by rw [E_comp]; exact up le_rfl
   have d := le_refl (E 20 R)
   generalize E 3 (E 11 R) = x at c
-  refine ⟨exists_power_series_correction (k := 10) hSpecial4 ?_, up (cross_layer_cons_zero hSpecial4 a.mono), up (cross_layer_cons_zero hSpecial4 (Le.mul Le.discriminant_estimates_le_bound b).mono), up le_rfl,
-    up (exists_power_series_correction (k := 20) hSpecial4 ?_)⟩ <;>
+  refine ⟨le_E_succ_of_Le (k := 10) hSpecial4 ?_, up (le_E_one_of_Le hSpecial4 a.mono), up (le_E_one_of_Le hSpecial4 (Le.mul Le.discriminant_estimates_le_bound b).mono), up le_rfl,
+    up (le_E_succ_of_Le (k := 20) hSpecial4 ?_)⟩ <;>
   repeat' first | (apply Le.parameterCoord; with_reducible assumption) | (apply Le.pairSub; with_reducible assumption) | (apply Le.of_nat2; decide) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.card_fin2 | apply Le.card_sum2 | apply Le.card_prod2 | apply Le.card_option2 | apply Le.card_subtype2 | apply Le.card_fun3)
 
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree in
@@ -55,7 +55,7 @@ theorem top (h0 : GlobalSections2) (blockSumEmbedding : isBoundedMeasurable2) (g
   rintro core g M lv r 𝔲 D R hRBounds μ hμ 𝒢 pr k k₁ _ _ a T hAdmissiblePair y t hTSpec rk periodPoints ⟨s, c, hScaledNOneLe, hTagCapacity, hFirstIndexCardLe⟩ hAbsSumLe wt
   have hT : T ∈ siegelBlockMatrices g r := periodPoints.1
   have hMLeR : M ≤ R := (le_E 95 M).trans hRBounds.1.1
-  have hSpecial4 : ContainsSpecialLinear2 R := lv.large_level.mono hMLeR
+  have hSpecial4 : ScaleAtLeast65536 R := lv.large_level.mono hMLeR
   have hGLeR : g ≤ R := (Nat.le_add_right g r).trans hRBounds.1.2
   have rR : r ≤ R := (Nat.le_add_left r g).trans hRBounds.1.2
   have h4 : 4 ∣ M := lv.dvd_of_le (by norm_num) (le_trans (by norm_num) ((logT.hundred_le_lam g).E 7))
@@ -76,22 +76,22 @@ theorem top (h0 : GlobalSections2) (blockSumEmbedding : isBoundedMeasurable2) (g
   have cn := co_none_eq_theta_constant2 (M := M) hT.1
   obtain ⟨x, hx⟩ : ∃ x : NonvanishingCoordinateChoice M T × (PreservesUpper g r M ⊕ weights5 r ⊕ Fin D.n) → k, ∀ c j, (x (c, j) : ℂ) = hNormSmul c.1 (Sum.elim e₁ e₂) T j :=
     ⟨fun j => ⟨_, hInvComp j.1.1 j.2⟩, fun _ _ => rfl⟩
-  have hXCoordEq : ∀ b, (x (c₀, .inl (none, b)) : ℂ) = ratio_const_of_sq_eq M (c₀.1 none) (tau2 T) b := fun b => by
-    rw [hx, hNormSmul, Sum.elim_inl, cn, cn, ratio_const_of_sq_eq]
-  have gt : ∀ (c : NonvanishingCoordinateChoice M T) o b, (x (c, .inl (o, b)) : ℂ) = eq_zero_of_posDef_conj M (tau2 T) b (localLift T o) / eq_zero_of_posDef_conj M (tau2 T) (c.1 o) (localLift T o) :=
+  have hXCoordEq : ∀ b, (x (c₀, .inl (none, b)) : ℂ) = valueRatio M (c₀.1 none) (tau2 T) b := fun b => by
+    rw [hx, hNormSmul, Sum.elim_inl, cn, cn, valueRatio]
+  have gt : ∀ (c : NonvanishingCoordinateChoice M T) o b, (x (c, .inl (o, b)) : ℂ) = thetaCharAtLevel M (tau2 T) b (localLift T o) / thetaCharAtLevel M (tau2 T) (c.1 o) (localLift T o) :=
     fun c o b => (hx c _).trans (show MixedShimura2.co M T (o, b) / MixedShimura2.co M T (o, c.1 o) = _ by
       rw [co_eq_theta_mul_exp hT.1 o b, co_eq_theta_mul_exp hT.1 o (c.1 o), mul_div_mul_right _ _ (GaloisActionOnDomainPoints.ex_ne_zero _)])
   have om : ∀ (v : AbsoluteValue k ℝ) E' (c : NonvanishingCoordinateChoice M T) o, QuasiUltrametricBound v E' → v 2⁻¹ ≤ E' →
       (∀ b, v (x (c₀, .inl (none, b))) ≤ E' ∧ v (x (c₀, .inl (none, b)))⁻¹ ≤ E') → (∀ p, v (x (c, .inl p)) ≤ 1) →
       ∃ A : LayeredIndex g M → LayeredIndex g M → k, (∀ a b, v (A a b) ≤ E' ^ E 11 R) ∧
-        ∀ w b, derivation_div_self_sub M (tau2 T) (c₀.1 none) 0 w b = ∑ a, A b a * derivation_div_self_sub M (tau2 T) (c.1 o) (localLift T o) w a :=
+        ∀ w b, thetaRatioDirectionalDeriv M (tau2 T) (c₀.1 none) 0 w b = ∑ a, A b a * thetaRatioDirectionalDeriv M (tau2 T) (c.1 o) (localLift T o) w a :=
     fun v E' c o a1 a2 a3 hNonzero29 => (exists_bounded_coefficient_matrix g M R h4 lv.1 hSpecial4 hGLeR hMLeR _ hT.2 k (c₀.1 none) (c.1 o) (localLift T o)
       (fun b => x (c₀, .inl (none, b))) (fun b => x (c, .inl (o, b))) v E' hTSpec (cn _ ▸ c₀.2 none)
       (left_ne_zero_of_mul (co_eq_theta_mul_exp (M := M) hT.1 o _ ▸ c.2 o)) a1 a2 fun b => ⟨hXCoordEq b, gt c o b, hNonzero29 _, a3 b⟩).imp
       fun A h => ⟨fun a b => (h.1 a b).trans (pow_le_pow_right₀ a1.1 f2), h.2⟩
   obtain ⟨v, v1, v2⟩ := triv k
   choose A _ hA using fun o => om v 1 c₀ o ⟨le_rfl, Real.exp_zero ▸ v2⟩ (v1 _) (fun _ => ⟨v1 _, v1 _⟩) fun _ => v1 _
-  obtain ⟨𝒟, W, sq, hWSpec⟩ := hCover36 g M R h4 lv.1 hSpecial4 hGLeR hMLeR {c | bound_of_combined_polynomial_families M (tau2 T) c = 0} (c₀.1 none)
+  obtain ⟨𝒟, W, sq, hWSpec⟩ := hCover36 g M R h4 lv.1 hSpecial4 hGLeR hMLeR {c | thetaConstantAtLevel M (tau2 T) c = 0} (c₀.1 none)
   have ok : KernelTestBounds.withinBounds ⟨T, c₀, Sum.elim e₁ e₂, 𝒟, W, a, ⟨_, hTSpec⟩, fun b => x (c₀, .inl (none, b)), x, A, DiagonalTorsion M 𝔲 T⟩ (E 11 R) := by
     refine ⟨hSpecial4.E 11, f1, hT, rfl, hXCoordEq, hx, hWSpec _ hT.2 rfl fun h => c₀.2 none ((cn _).trans h),
       fun c => ⟨(dyadicPolyClosure_proof _ _ _ _ 0).1 (sq c).1 f2, fun a b => (dyadicPolyClosure_proof _ _ _ _ 0).1 ((sq c).2 a b) f2⟩,
@@ -138,7 +138,7 @@ theorem top (h0 : GlobalSections2) (blockSumEmbedding : isBoundedMeasurable2) (g
     exact Finset.single_le_sum (f := fun c => ∑ j, boundedNormalizedHeight (x (c, j))) (fun _ _ => Finset.sum_nonneg fun _ _ => normHeight_nonneg _)
       (Finset.mem_univ c₀)
   have hCoordBound : ∀ b, boundedNormalizedHeight (x (c₀, .inl (none, b))) ≤ E 20 R * (logRootDiscriminant2 k + Module.finrank ℚ k) := fun b => by
-    obtain ⟨u, hu⟩ : ∃ u : LayeredIndex g M × LayeredIndex g M → k, ∀ c, (u c : ℂ) = mem_roots_map_of_eval_eq_zero (bound_of_combined_polynomial_families M (tau2 T)) c :=
+    obtain ⟨u, hu⟩ : ∃ u : LayeredIndex g M × LayeredIndex g M → k, ∀ c, (u c : ℂ) = coordinateRatio (thetaConstantAtLevel M (tau2 T)) c :=
       ⟨fun c => ⟨_, by
         have := hInvComp (fun _ => c.2) (.inl (none, c.1))
         rwa [hNormSmul, Sum.elim_inl, cn, cn] at this⟩, fun _ => rfl⟩

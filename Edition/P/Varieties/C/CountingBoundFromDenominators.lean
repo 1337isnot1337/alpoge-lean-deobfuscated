@@ -75,7 +75,7 @@ theorem ValuationDenominatorClearing.controlledApprox_of_descent (o : Directions
     have z : aeval (P m) (G t) = 0 := (eval_map (φ.comp j) (P m) (G t)).symm.trans ((hP m).1 t)
     exact (aeval_mul_of_isHomogeneous8 (hG t) (φ (j D)) (P m)).trans (by rw [z, mul_zero])
 
-theorem counting_bound_of_inputs : DirectionsIncluded → ArithmeticToolkit → CertificateDescentToModel → IntegralModelCertificates → ControlledApproxBound := by
+theorem controlledApproxBound_of_integralModelCertificates : DirectionsIncluded → ArithmeticToolkit → CertificateDescentToModel → IntegralModelCertificates → ControlledApproxBound := by
   intro o e fs ⟨c, cc, hc⟩
   refine ⟨fun σ => c σ + 2, ((e.addClosure c fun _ => 2).2 cc (Computable.const 2)).1, fun σ s N n d a b K _ _ F l a0 hParams H h1 hF => ?_⟩
   obtain ⟨φ⟩ : Nonempty (K →+* ℂ) := inferInstance

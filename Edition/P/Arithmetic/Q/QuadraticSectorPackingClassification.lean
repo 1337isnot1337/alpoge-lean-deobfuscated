@@ -219,12 +219,12 @@ private theorem affine_remainder_bound_on_sector {α p q d e g : ℝ} (hα : 0 <
   nlinarith [abs_nonneg g, mul_nonneg (abs_nonneg g) hLinNonneg]
 
 theorem low_degree_packing_classification : LowDegreeClassificationReduction := by
-  intro hcol hconj hTriangle f α hStructure hRelation
+  intro hcol hconj hTriangle f α hStructure hDegLeTwo
   have hα : 0 < α := hStructure.1
   have hinj := hStructure.2.injOn
   have hx : ¬ f.degreeOf 0 ≤ 1 := fun h => hcol f _ (line_family_of_degree_first_le_one hα h) hinj
-  refine ⟨le_antisymm hRelation (by have := degreeOf_le_totalDegree f 0; omega), ?_⟩
-  obtain ⟨c, p, q, d, e, g, hf⟩ := hconj f α hStructure hRelation
+  refine ⟨le_antisymm hDegLeTwo (by have := degreeOf_le_totalDegree f 0; omega), ?_⟩
+  obtain ⟨c, p, q, d, e, g, hf⟩ := hconj f α hStructure hDegLeTwo
   have hcp : c ≠ 0 ∧ p ≠ 0 := by
     rw [← not_or]
     rintro (rfl | rfl)

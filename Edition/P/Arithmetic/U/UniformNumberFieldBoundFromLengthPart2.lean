@@ -47,7 +47,7 @@ theorem uniform_bound_of_length_bound {e₀ n a : ℕ} {B : ℕ → ℕ → ℕ}
     (fun j hj => ⟨fun _ => ⟨(hLabelBound j hj).1, div_nonneg (log_norm_nonneg _) hJPos.le, by rw [div_le_iff₀ hJPos]; linarith [(hLabelBound j hj).2.2.1]⟩,
       (hLabelBound j hj).2.2.2.1, by simpa using (hLabelBound j hj).2.2.2.2⟩)
   have hBLeCoeff : B (5 * a ^ 2) (Size2.sz k) ≤ amplifiedCoefficient n B a k := le_trans (Nat.le_succ _) (Nat.le_mul_of_pos_right _ hOneLeSz)
-  have hValLeJ : importedProjectiveLevelBound e₀ (B (5 * a ^ 2) (ruleSystem ι κ Unit n s k x).k) F ≤ J := le_trans ((imported_projective_level_bound_properties e₀ F).2.1 _ _ hBLeCoeff) hBoundJ
+  have hValLeJ : fieldErrorTerm e₀ (B (5 * a ^ 2) (ruleSystem ι κ Unit n s k x).k) F ≤ J := le_trans ((imported_projective_level_bound_properties e₀ F).2.1 _ _ hBLeCoeff) hBoundJ
   have hM' : logNorm2 M ≤ ((ruleSystem ι κ Unit n s k x).k : ℝ) * J :=
     hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk.le) hJPos.le)
   obtain ⟨q, hq, hqProp, hqBound⟩ := hM F _ J (hwf x) (unit_rules_have_at_most_one_placement ι κ n s k x) (tuple_weights_at_most_one ι κ Unit n s k x hOneLeK) rfl card hValLeJ M hMBound hM'

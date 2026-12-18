@@ -76,8 +76,8 @@ private theorem log_deriv_sum_elim_eq_add_sums [Fintype γ] [DecidableEq γ] {S 
 
 private theorem minor_eq_det_log_deriv_single [Fintype γ] [DecidableEq γ] {S : Type} [Field S] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → S) (t : Fin s → S) (ϑ : S)
     (I : Fin s → σ ⊕ Fin r) :
-    𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I = (Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j) 1) (I i)).det := by
-  unfold ScaledEmbedding.exists_eval_det_ne_zero_of_indep
+    𝒮.logDerivMinor c t ϑ I = (Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j) 1) (I i)).det := by
+  unfold ScaledEmbedding.logDerivMinor
   congr 1
   ext j i
   rw [Matrix.of_apply, Matrix.of_apply, log_deriv_sum_elim_eq_add_sums]
@@ -132,7 +132,7 @@ private theorem tangent_relations_scaled_trace [Fintype γ] [DecidableEq γ] [Fi
 
 private theorem minor_map [Fintype γ] [DecidableEq γ] {S S' : Type} [Field S] [Field S'] (φ : S →+* S') (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r))
     (c : γ → S) (t : Fin s → S) (ϑ : S) (I : Fin s → σ ⊕ Fin r) :
-    𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ c) (φ ∘ t) (φ ϑ) I = φ (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I) := by
+    𝒮.logDerivMinor (φ ∘ c) (φ ∘ t) (φ ϑ) I = φ (𝒮.logDerivMinor c t ϑ I) := by
   rw [minor_eq_det_log_deriv_single, minor_eq_det_log_deriv_single, RingHom.map_det]
   congr 1
   ext j i
@@ -352,12 +352,12 @@ theorem scaled_embedding_trace_descent : integralGeneratorDenominatorBound := by
       simp only [Matrix.vecMul, dotProduct, Lattice3, Matrix.of_apply, Pi.neg_apply] at this
       rw [this]
       simp [rhsVector]
-    have hMapMinor : ∀ I', 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ c) (φ ∘ t) (φ ϑ) I' = φ (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') := fun I' =>
+    have hMapMinor : ∀ I', 𝒮.logDerivMinor (φ ∘ c) (φ ∘ t) (φ ϑ) I' = φ (𝒮.logDerivMinor c t ϑ I') := fun I' =>
       minor_map φ 𝒮 c t ϑ I'
-    have hMapMinorNeZero : 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ c) (φ ∘ t) (φ ϑ) I ≠ 0 := by rw [hMapMinor]; exact (map_ne_zero φ).2 hInd
+    have hMapMinorNeZero : 𝒮.logDerivMinor (φ ∘ c) (φ ∘ t) (φ ϑ) I ≠ 0 := by rw [hMapMinor]; exact (map_ne_zero φ).2 hInd
     have hExpand := hExpandEq I solution hMapMinorNeZero hEvalZero l
-    set minorRatio : (Fin s → σ ⊕ Fin r) → ℚ := fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I with hRhoAux9
-    have hMinorRatioEq : (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ c) (φ ∘ t) (φ ϑ) I' / 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ c) (φ ∘ t) (φ ϑ) I) =
+    set minorRatio : (Fin s → σ ⊕ Fin r) → ℚ := fun I' => 𝒮.logDerivMinor c t ϑ I' / 𝒮.logDerivMinor c t ϑ I with hRhoAux9
+    have hMinorRatioEq : (fun I' => 𝒮.logDerivMinor (φ ∘ c) (φ ∘ t) (φ ϑ) I' / 𝒮.logDerivMinor (φ ∘ c) (φ ∘ t) (φ ϑ) I) =
         fun I' => φ (minorRatio I') := by
       funext I'
       rw [hRhoAux9, map_div₀, hMapMinor, hMapMinor]
@@ -441,7 +441,7 @@ theorem scaled_embedding_trace_descent : integralGeneratorDenominatorBound := by
         intro I'
         have h' := hmax I'
         simp only [placeNorm, Option.elim] at h'
-        have h'' : padicNorm p (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ padicNorm p (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I) := by exact_mod_cast h'
+        have h'' : padicNorm p (𝒮.logDerivMinor c t ϑ I') ≤ padicNorm p (𝒮.logDerivMinor c t ϑ I) := by exact_mod_cast h'
         rw [hRhoAux9, padicNorm.div, div_le_one (lt_of_le_of_ne (padicNorm.nonneg _) (padicNorm.nonzero hInd).symm)]
         exact h''
       set β : ℕ := ∏ I', (minorRatio I').den with hBetaDef

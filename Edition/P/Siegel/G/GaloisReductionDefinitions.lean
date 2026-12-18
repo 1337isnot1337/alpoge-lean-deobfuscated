@@ -17,14 +17,14 @@ namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g M m : ℕ}
 
 def SchemeClass (a : AuxVar2 g) (c : LayeredIndex g M) : Prop := ∀ i, (2 * M : ℤ) ∣ 4 * ((c i : ℕ) : ℤ) - M * a i
 def IsCharacteristicCover (T : Finset (LayeredIndex g M)) : Prop := T.card = 4 ^ g ∧ ∀ a : AuxVar2 g, ∃ c ∈ T, SchemeClass a c
 def kernelLevelBound (g M : ℕ) : Prop := ∃ c : ℕ, ∀ (τ : CoordinateFamily g) k η, Support2 M k τ → HasIntegralHeightBound M k τ η →
-  ∃ N, hErrorNonneg2.KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
+  ∃ N, ThetaAndLieBounds.KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 def logT (g M : ℕ) : Prop :=
   16 ∣ M ∧ (∃ 𝒯, GradingRep g M 𝒯 ∧ ∀ T, T ∈ 𝒯 ↔ IsCharacteristicCover T) ∧ NormalizedThetaGaloisAtLevel g M ∧ kernelLevelBound g M
 structure BoundedIndexData (g M m : ℕ) where
@@ -39,9 +39,9 @@ def Is {F : Type} [CommRing F] (I : BoundedIndexData g M m) (X : ℕ) (ξ : Fin 
       (∀ c ∉ Z, ξ (I.u c) ^ a c₁ = ξ I.z ^ a c * ξ (I.ρ c) ∧ ξ (I.ρ c) * ξ (I.ρ' c) = 1) ∧
       (∃ T, IsCharacteristicCover T ∧ Disjoint T Z) ∧ ∃ b : AuxVar2 g, ∀ c, SchemeClass b c → c ∈ Z ∨ 0 < a c
 def FieldInequalityAt (I : BoundedIndexData g M m) (c₀ : LayeredIndex g M) (τ τ' : CoordinateFamily g) (ξ : Fin m → ℂ) : Prop :=
-  τ ∈ siegelProof g ∧ τ' ∈ siegelProof g ∧ bound_of_combined_polynomial_families M τ c₀ ≠ 0 ∧ bound_of_combined_polynomial_families M τ' c₀ ≠ 0 ∧ ξ I.ζ = ex (1 / (8 * M ^ 2)) ∧
-    ∀ c, ξ (I.u c) = ratio_const_of_sq_eq M c₀ τ c ∧ ξ (I.u' c) = ratio_const_of_sq_eq M c₀ τ' c
-def modular_uniform_below_budget (l : ℕ) (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) (a : AuxVar2 g) : ℂ := hShiftIndep2 (2 * l) τ a / bound_of_combined_polynomial_families M τ c₀
+  τ ∈ siegelProof g ∧ τ' ∈ siegelProof g ∧ thetaConstantAtLevel M τ c₀ ≠ 0 ∧ thetaConstantAtLevel M τ' c₀ ≠ 0 ∧ ξ I.ζ = ex (1 / (8 * M ^ 2)) ∧
+    ∀ c, ξ (I.u c) = valueRatio M c₀ τ c ∧ ξ (I.u' c) = valueRatio M c₀ τ' c
+def modular_uniform_below_budget (l : ℕ) (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) (a : AuxVar2 g) : ℂ := hShiftIndep2 (2 * l) τ a / thetaConstantAtLevel M τ c₀
 def BoundedEntries (N : ℕ) (a : MatrixFamily g ℤ) : Prop := CongruentMod N a 1 ∨ CongruentMod N a (-1)
 
 section
@@ -97,7 +97,7 @@ def shiftedRenamedPoly (J : MvPolynomial (Fin (n + 1)) ℤ) : MvPolynomial (Opti
   MvPolynomial.rename (finSuccEquiv n) (MvPolynomial.X 0 * J)
 abbrev baseMultiplicity (g n m : ℕ) := ParameterFiberPair (g + g) (Option (Fin n)) (Fin m)
 def zilber_pink_main (q : StepFiber (g + g) (Fin m)) : CoordinateFamily g := sym (blockComponent3 false q.1)
-def special_closure_of_analytic_curve (q : StepFiber (g + g) (Fin m)) : CoordinateFamily g := sym (blockComponent3 true q.1)
+def symTrueBlock (q : StepFiber (g + g) (Fin m)) : CoordinateFamily g := sym (blockComponent3 true q.1)
 structure RestrictsWithDiagonal (I : BoundedIndexData g M m) (c₀ : LayeredIndex g M) (T : Fin (n + 1) → L) (ξ : Fin m → L) (Y : ℕ)
     (J : MvPolynomial (Fin (n + 1)) ℤ) (S : Set (baseMultiplicity g n m)) (Γ : Subgroup (SubFamily (g + g)))
     (ρ : Bool → Γ →* SubFamily g) : Prop where
@@ -107,23 +107,23 @@ structure RestrictsWithDiagonal (I : BoundedIndexData g M m) (c₀ : LayeredInde
   cast_val_of_dvd : IsEquivariantSheetCover (complexify2 (shiftedRenamedPoly J)) S Γ
   hs : ∀ p ∈ S, p.2.1 ∈ AnalyticUniformization.heightSubmodule (g + g)
   stab : ∀ γ : Γ, ∀ p ∈ S, zilber_pink_main (AnalyticUniformization.actFiber γ.1 p.2) = act2 (ρ false γ).1 (zilber_pink_main p.2) ∧
-    special_closure_of_analytic_curve (AnalyticUniformization.actFiber γ.1 p.2) = act2 (ρ true γ).1 (special_closure_of_analytic_curve p.2)
+    symTrueBlock (AnalyticUniformization.actFiber γ.1 p.2) = act2 (ρ true γ).1 (symTrueBlock p.2)
   conn : IsConnected S
   matrixBlock : IsBlockDiagonalFamily S Γ ρ
   four : ∀ γ ∈ Γ, CongruentMod 4 γ.1 1
   st : ∀ j γ, ρ j γ ∈ diagonal_equalizer_stable g M ∧ CongruentMod 4 (ρ j γ).1 1
   bound7 : IsFiniteUpToGroup Y S Γ
-  periodPoints2 : ∀ p ∈ S, FieldInequalityAt I c₀ (zilber_pink_main p.2) (special_closure_of_analytic_curve p.2) p.2.2 ∧ ∃ φ : integralClosureSubring T →+* ℂ,
+  periodPoints2 : ∀ p ∈ S, FieldInequalityAt I c₀ (zilber_pink_main p.2) (symTrueBlock p.2) p.2.2 ∧ ∃ φ : integralClosureSubring T →+* ℂ,
     p.1 = netParams (fun i => val φ (T i)) ∧ ∀ i, p.2.2 i = val φ (ξ i)
   sep : ∀ (σ : L ≃ₐ[baseKernel T] L) i, σ (ξ i) ≠ ξ i → ∃ b ∈ integralClosureSubring T, ∃ k : ℕ, (σ (ξ i) - ξ i) * b = (T 0 * intPolyEval T J) ^ k
 end
 
-def FrobeniusCharacterization : Prop := ∀ g, FrobeniusData fun M => ∃ 𝒯, GradingRep g M 𝒯 ∧ ∀ T, T ∈ 𝒯 ↔ IsCharacteristicCover T
-def ThetaRatioHeightBound : Prop := ∀ g, FrobeniusData fun M => ∃ A B : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
-  Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
+def FrobeniusCharacterization : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ 𝒯, GradingRep g M 𝒯 ∧ ∀ T, T ∈ 𝒯 ↔ IsCharacteristicCover T
+def ThetaRatioHeightBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ A B : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
+  Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
     Height.logHeight y ≤ A * (Module.finrank ℚ k : ℝ) ^ B * (1 + Real.log |(NumberField.discr k : ℝ)|)
 def PrimeSumHeightBound2 : Prop := ∀ g M, logT g M → ∃ c : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k)
-  (𝔥 : Lie g) (N A P : ℕ) (𝒬 : Finset ℕ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
+  (𝔥 : Lie g) (N A P : ℕ) (𝒬 : Finset ℕ), Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
   IsSubalgebraAdmissible 𝔥 τ → PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N → 2 ≤ P → 0 < A → A ≤ P → Module.finrank ℚ k ≤ P → N ≤ 2 ^ P →
   (∀ p ∈ 𝒬, p.Prime ∧ ¬ p ∣ M ∧ ∃ O σ, O.valuation (p : ℂ) < 1 ∧ IsInertiaOnAlgebraic O σ ∧ ∃ c, σ (y c) ≠ y c) →
   Small2 τ (P ^ c) ∨ ∑ p ∈ 𝒬, Real.log p ≤ Height.logHeight y / A + P ^ c

@@ -7,7 +7,7 @@ import Mathlib
 
 noncomputable section
 
-namespace SmoothHypersurfaces2.hXLe2
+namespace SmoothHypersurfaces2.HomogeneousRepresentationsAndHeights
 open MvPolynomial Set
 variable {k K ι σ : Type} [Field k] [Field K] [Algebra k K] {p : ℕ} {Y : σ → K} {o : σ}
 
@@ -60,4 +60,4 @@ theorem bound {F : Type} [Field F] [NumberField F] {v : Fin (p + 1) → F} {m r 
   have t₃ : 0 ≤ 2 * m * r * (1 + Real.log |(d : ℝ)|) := by positivity
   have t₄ := mul_nonneg (abs_nonneg C) n
   linarith
-end SmoothHypersurfaces2.hXLe2
+end SmoothHypersurfaces2.HomogeneousRepresentationsAndHeights

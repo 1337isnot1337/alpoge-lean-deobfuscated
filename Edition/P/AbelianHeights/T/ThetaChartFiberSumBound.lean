@@ -73,7 +73,7 @@ theorem theta_chart_fiber_sum_bound : thetaChartFiberSumBoundOfInputs := by
     refine le_trans (le_of_eq (tsum_congr fun φ => ?_))
       (ENNReal.tsum_comp_le_tsum_of_injective hinj fun u => (‖H u.1‖₊ : ENNReal) ^ 2)
     rw [(hHomSpec φ m.coeff).2]
-  · obtain ⟨T, hT⟩ := m.toAlgebra2
+  · obtain ⟨T, hT⟩ := m.ringFinitelyGenerated
     have hgen : ∀ k : (T : Set (thetaFunctionField hM ρ)),
         ∃ Q : MvPolynomial (ThetaCharacteristic g M) L,
           (∀ᵐ u, evalThetaPolynomial s τ σ ε Q u ≠ 0) ∧ ∀ u, evalThetaPolynomial s τ σ ε Q u ≠ 0 →

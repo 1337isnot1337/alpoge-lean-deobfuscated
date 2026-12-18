@@ -207,13 +207,13 @@ theorem bounded_vanishing_filtration_zero {τ : Type} [Fintype τ] [DecidableEq 
 omit [Fintype κ] [DecidableEq κ] in
 variable {p} in
 theorem lifted_point_at_full_depth {k : ℕ} (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
-    (v : VertexInputIndex ι s (b_le_T2 ι n s k)) (l : AuxiliaryBounds ι κ Unit s) (hl : coordinateDepth ι κ Unit n s l = n) :
+    (v : VertexInputIndex ι s (vertexInputBound ι n s k)) (l : AuxiliaryBounds ι κ Unit s) (hl : coordinateDepth ι κ Unit n s l = n) :
     vertexWittFamily (s := s) (k := k) n z ρ pl v l = inputTupleValue (s := s) (k := k) n z ρ pl v l := by
   simp only [vertexWittFamily, CoordinateFamily.iterateFrobenius2, hl, Nat.sub_self, Function.iterate_zero, id]
 
 variable {p} in
 theorem paired_coeff_mem_vanishing_filtration {k : ℕ} (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
-    (i : Fin s) (g : ι → Fin (b_le_T2 ι n s k + 1)) (v : CoordIndex (pairedDepth2 κ n)) :
+    (i : Fin s) (g : ι → Fin (vertexInputBound ι n s k + 1)) (v : CoordIndex (pairedDepth2 κ n)) :
     (pairedSubstitution s p ρ v.1.1).coeff v.1.2 ∈
       (vanishingFiltration (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) n (stageSlots2 (ι := ι) (φ := Unit) κ i)
         (vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))))).F
@@ -410,7 +410,7 @@ theorem ev_paired_substitution_filtration_zero (hn : 0 < n) (ρ : κ → MvPolyn
 
 variable {p} in
 theorem translate_lifted_point_eval (hn : 0 < n) {k : ℕ} (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p))
-    (pl : ℕ → ι) (i : Fin s) (g : ι → Fin (b_le_T2 ι n s k + 1)) (a : WittMultiIndex (pairedDepth2 κ n)) :
+    (pl : ℕ → ι) (i : Fin s) (g : ι → Fin (vertexInputBound ι n s k + 1)) (a : WittMultiIndex (pairedDepth2 κ n)) :
     translateWitt (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))))
              (ev (PrimeCoordinates.PrimeFieldClosure p) (pairedDepth2 κ n) (pairedSubstitution (n := n) s p ρ) (monomial a 1)) ∈
       weightAtLeast p (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (indicatorWeight2 (stageSlots2 (ι := ι) (φ := Unit) κ i))
@@ -501,7 +501,7 @@ theorem copied_relation_monomial_estimate : CopiedRelationMonomialEstimate := by
     have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
-  have hFilteredSum : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
+  have hFilteredSum : ∀ g : ι → Fin (vertexInputBound ι n s k + 1),
       ∑ a ∈ G.support.filter (fun a => ¬ errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseCopies κ)) a),
         G.coeff a • σ (monomial a 1) * A ∈
         translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (y (.inr (.inr (i, g))))
@@ -523,9 +523,9 @@ theorem copied_relation_monomial_estimate : CopiedRelationMonomialEstimate := by
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold satisfiesExpression
   refine ⟨add_mem (hSubsetSupport _ (Finset.filter_subset _ _)) (hSubsetSupport _ (Finset.filter_subset _ _)), ?_⟩
-  show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (product_le_sections κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
+  show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (stageTupleConstraintJoin κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
   refine Submodule.mem_sup.2 ⟨⟨_, hSubsetSupport _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hSubsetSupport _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
-  unfold product_le_sections
+  unfold stageTupleConstraintJoin
   refine mem_join_expressions2 p _ N y _ _ (hFilteredSum _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
   exact hFilteredSum g

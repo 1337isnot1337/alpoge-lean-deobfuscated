@@ -47,7 +47,7 @@ def PlaneHeightFromLocalEstimates : Prop := ArithmeticModel.HeightBaseChange2 �
 
 def ExplicitBoundsReduction : Prop := PlaneHeightOfPointHeight → ExplicitBoundsAndTwoVarietyInputs
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PlaneCurveReductionSteps : Prop where
   planeSyzygies : PlaneIntersectionAndSyzygies
   bezoutIdentity2 : DeterminantIdealProperty
   discriminant : DiscriminantExistenceReduction
@@ -70,7 +70,7 @@ structure AuxiliaryParameterEstimates : Prop where
   coneEstimate : PlaneHeightFromLocalEstimates
   effective_height_results : ExplicitBoundsReduction
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates)
+theorem PlaneCurveReductionSteps.top (s : PlaneCurveReductionSteps)
     (hHeightInputs : ArithmeticModel.HeightBaseChange2)
     (hFinitePlace3 : ArithmeticModel.FinitePlaceFacts)
     (cells : CellDecomposition) : ExplicitBoundsAndTwoVarietyInputs ∧ GoodReductionAlmostEverywhere := by

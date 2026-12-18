@@ -14,8 +14,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open NormedSpace (exp)
 open W (isIrreducibleDatum IsTrivialOn realSquareMatrix reindexRat hasBoundedDenominator)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
@@ -110,4 +110,4 @@ theorem offdiag_height_statement_holds (w : ReductionTheoryBounds) (hKernel10 : 
     refine mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left (show (q' : ℝ) ≤ (⌈q'⌉₊ : ℕ) by exact_mod_cast Nat.le_ceil q')
       B.cast_nonneg).trans ?_) (GaloisTransferData.domainPairMatrix_nonneg m.1 u)
     exact_mod_cast (Nat.mul_le_mul hBLePow (GaloisTransferData.scale_le_level_bound _ B)).trans ((pow_add _ _ _).ge.trans (hPowMono (by omega)))
-end PureShimura2.hDivMulLe.logDisc
+end PureShimura2.ModularFunctionBounds.logDisc

@@ -66,7 +66,7 @@ def InsertionPreserves (r : ∀ (L Ω F : Type) [Field L] [Field Ω] [Field F] [
 
 def InsertionPreservesReduction : Prop := InsertionPreserves fun _ _ _ _ _ _ _ _ b _ M => IsReductionModel b M.toReductionData5 ∧ M.orthogonalCore b
 def InsertionPreservesWittWeight : Prop := InsertionPreserves fun _ _ _ _ _ _ _ _ _ _ M => M.WittWeightAtLeast
-def InsertionPreservesOrthogonal : Prop := InsertionPreserves fun _ _ _ _ _ _ _ _ b _ M => M.Orthogonal2 b
+def InsertionPreservesOrthogonal : Prop := InsertionPreserves fun _ _ _ _ _ _ _ _ b _ M => M.HasNodalParameters b
 
 def MidpointInsertionExists : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ _ b S M => ∀ (E : Finset S.ComponentPlace) (c : S.ComponentPlace → Ω), S.IsOneSidedNodeSet E →
   (∀ β ∈ E, M.IsAdmissibleScale b β (c β)) → ∃ (S' : NodalConfiguration L) (M' : GaussianRayAgreement Ω F S') (e : M.ModelEmbedding M') (new : S.ComponentPlace → S'.ι),
@@ -92,17 +92,17 @@ def NodeUnitsAndExpansions : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _
 
 def DegreeTwoTwistData : Prop := holdsForAllPreModels fun _ Ω F _ _ _ _ _ _ _ b S M => ∀ β ∈ S.nodeSupport2, S.val (S.other4 β).1 = 2 →
   (S.proximity2 β).1 ≠ β.1 → ∃ (s : S.ι → Ω) (G : S.ComponentPlace → F), (∀ i, s i ≠ 0) ∧ s β.1 = 1 ∧
-    size2 (b (s (S.proximity2 β).1)) = -M.chain_of_normal β ∧ (∀ γ ∈ S.nodeSupport2, G (S.other4 γ) = G γ ∧ M.v γ.1 (G γ) = b (s γ.1)) ∧
+    size2 (b (s (S.proximity2 β).1)) = -M.branchLengthPairSum β ∧ (∀ γ ∈ S.nodeSupport2, G (S.other4 γ) = G γ ∧ M.v γ.1 (G γ) = b (s γ.1)) ∧
     (∀ x, (M.Over x β → x.order3 (G β) = 0) ∧ (M.Over x (S.proximity2 β) → x.order3 (G (S.proximity2 β)) = 0)) ∧
     β.2.order3 (M.reduceScaledValue s G β) = -1 ∧ (S.other4 β).2.order3 (M.reduceScaledValue s G (S.other4 β)) = 1 ∧
     (S.other4 (S.proximity2 β)).2.order3 (M.reduceScaledValue s G (S.other4 (S.proximity2 β))) = -1 ∧ (S.proximity2 β).2.order3 (M.reduceScaledValue s G (S.proximity2 β)) = 1
 
 def DegreeTwoExpansionProduct : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ _ b S M => ∀ β ∈ S.nodeSupport2, S.val (S.other4 β).1 = 2 →
   genus2 L (S.K (S.other4 β).1) = 0 → (S.proximity2 β).1 ≠ β.1 → ∃ (p p' : F) (c : Ω), M.IsRegularLocalData β p ∧ M.IsRegularLocalData (S.proximity2 β) p' ∧
-    c ≠ 0 ∧ size2 (b c) = M.chain_of_normal β ∧ p * p' = algebraMap Ω F c
+    c ≠ 0 ∧ size2 (b c) = M.branchLengthPairSum β ∧ p * p' = algebraMap Ω F c
 
 def ChainExpansionsExist : Prop := holdsForAllPreModels fun _ Ω F _ _ _ _ _ _ _ b S M => ∀ T, S.ContractibleComponents T → ∃ p : S.ComponentPlace → F,
-  ∀ β ∈ S.nodeSupport2, (S.other4 β).1 ∈ T → M.IsRegularLocalData β (p β) ∧ (S.proximity2 β ≠ β → ∃ c, c ≠ 0 ∧ b c < 1 ∧ size2 (b c) = M.chain_of_normal β ∧
+  ∀ β ∈ S.nodeSupport2, (S.other4 β).1 ∈ T → M.IsRegularLocalData β (p β) ∧ (S.proximity2 β ≠ β → ∃ c, c ≠ 0 ∧ b c < 1 ∧ size2 (b c) = M.branchLengthPairSum β ∧
     p β * p (S.proximity2 β) = algebraMap Ω F c)
 
 def ContractionSkeletonExists : Prop := ∀ (L Ω F : Type) [Field L] [Field Ω] [Field F] [Algebra Ω F] (S : NodalConfiguration L) (T : Set S.ι),
@@ -118,7 +118,7 @@ def ContractedModelInvariants : Prop := holdsForAllPreModels fun _ _ _ _ _ _ _ _
 def ExistsContractedModel : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ _ b S M => ∀ T, S.ContractibleComponents T →
   ∃ (S' : NodalConfiguration L) (M' : GaussianRayAgreement Ω F S') (e : M'.ModelEmbedding M), IsPreModel b M' ∧ (∀ i, i ∉ T ↔ ∃ i', e.ι i' = i) ∧
     S'.n + T.ncard = S.n ∧ (∀ β, e.up (S'.other4 β) = S.next T (e.up β)) ∧
-    ∀ β ∈ S'.nodeSupport2, M'.branchLength β = if (S.other4 (e.up β)).1 ∈ T then M.chain_of_normal (e.up β) else M.branchLength (e.up β)
+    ∀ β ∈ S'.nodeSupport2, M'.branchLength β = if (S.other4 (e.up β)).1 ∈ T then M.branchLengthPairSum (e.up β) else M.branchLength (e.up β)
 
 def BranchPairingCondition : Prop := holdsForAllPreModels fun _ _ _ _ _ _ _ _ _ _ b S M => ∀ β ∈ S.nodeSupport2,
   (∃ c, c ≠ 0 ∧ 2 * size2 (b c) = M.branchLength β) ∧ (∀ c, c ≠ 0 → 2 * size2 (b c) = M.branchLength β → M.IsAdmissibleScale b β c) ∧
@@ -152,7 +152,7 @@ def ZeroDegreeNodeReduction : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ 
 
 def StableNodeApproximation : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ _ b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, ∀ η > 0,
   ∃ (S' : NodalConfiguration L) (M' : GaussianRayAgreement Ω F S'), IsPreModel b M' ∧ ∃ β' ∈ S'.nodeSupport2, M'.v β'.1 = M.v β.1 ∧
-    (∀ a, β'.2.order3 (M'.red β'.1 a) = β.2.order3 (M.red β.1 a)) ∧ M.chain_of_normal β - η ≤ M'.branchLength β' ∧ M'.branchLength β' ≤ M.chain_of_normal β
+    (∀ a, β'.2.order3 (M'.red β'.1 a) = β.2.order3 (M.red β.1 a)) ∧ M.branchLengthPairSum β - η ≤ M'.branchLength β' ∧ M'.branchLength β' ≤ M.branchLengthPairSum β
 
 def ComponentGermUniquenessReduction : Prop := GlobalGeometryInputs → LocalModelInputs → MainInputs2 → ComponentGermUniqueness
 def ComponentMatchingStep : Prop := GlobalGeometryInputs → LocalModelInputs → ComponentMatchingExists

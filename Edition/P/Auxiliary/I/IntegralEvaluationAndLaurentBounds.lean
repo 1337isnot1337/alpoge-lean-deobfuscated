@@ -35,7 +35,7 @@ theorem bound_pow_natAbs_max (p : ℤ × ℤ) (j : ℕ) :
   rw [← pow_add, Nat.add_sub_cancel' (Nat.lt_succ_iff.1 i.2)]
 
 theorem adjusted_degree_shift_matrix_le (ν : LocalPointData A) (h : IsCoprime p.1 p.2) {e : ℕ} {S : A.M.Sub (Fin e)} (hS : A.Generated S) :
-    d.adjustedDegree2 ν (commutant_bound_of_pow_sub (shiftMatrix p.2 (-p.1) e) S) ≤ d.adjustedDegree2 ν S - FiniteRankModel.size2 S * ht p + 2 * sizeLogCost (2 * e + 1) := by
+    d.adjustedDegree2 ν (mapIntMatrix (shiftMatrix p.2 (-p.1) e) S) ≤ d.adjustedDegree2 ν S - FiniteRankModel.size2 S * ht p + 2 * sizeLogCost (2 * e + 1) := by
   obtain ⟨s, hs⟩ := exists_left_inverse_shiftMatrix h.symm.neg_right e
   have split := d.volume_eq_add_of_split ν hs hS
   have low := d.eventually_div_le_add hS h
@@ -43,32 +43,32 @@ theorem adjusted_degree_shift_matrix_le (ν : LocalPointData A) (h : IsCoprime p
   linarith
 
 theorem volume_eval_row_le_height (h : IsCoprime p.1 p.2) {j : ℕ} {S : A.M.Sub (Fin (j + 1))} (hS : A.Generated S) :
-    d.volume3 S (evalRow p (j + 1)) ≤ j * ht p * FiniteRankModel.size2 (commutant_bound_of_pow_sub (evalRow p (j + 1)) S) + 2 * sizeLogCost (j + 2) := by
+    d.volume3 S (evalRow p (j + 1)) ≤ j * ht p * FiniteRankModel.size2 (mapIntMatrix (evalRow p (j + 1)) S) + 2 * sizeLogCost (j + 2) := by
   have pos : (0 : ℝ) < ((max p.1.natAbs p.2.natAbs : ℕ) : ℝ) ^ j := pow_pos (by exact_mod_cast one_le_max_abs_of_coprime h) _
   have up := d.rationalVolume_le_of_entriesBoundedBy hS pos (bound_pow_natAbs_max p j)
   rw [← cast_evalRow_rat, d.rationalVolume_intMatrixCast hS, Real.log_pow, Fintype.card_fin, Fintype.card_unit] at up
   rw [ht]
   linarith
 
-def toTowerConstants2 (s : ℚ) (R e : ℕ) : Matrix (Fin (2 * R + 1)) (Fin e) ℚ :=
+def toLaurentMatrix (s : ℚ) (R e : ℕ) : Matrix (Fin (2 * R + 1)) (Fin e) ℚ :=
   fun i j => if (i : ℕ) = 2 * R - j then s ^ (j - 2 * R) else 0
 
-theorem entries_bounded_to_laurent {s : ℚ} (hs : |s| ≤ 1) (R e : ℕ) : entriesBoundedBy (toTowerConstants2 s R e) 1 := by
+theorem entries_bounded_to_laurent {s : ℚ} (hs : |s| ≤ 1) (R e : ℕ) : entriesBoundedBy (toLaurentMatrix s R e) 1 := by
   have hs' : |(s : ℝ)| ≤ 1 := by rw [← Rat.cast_abs]; exact_mod_cast hs
   intro i j
-  simp only [toTowerConstants2]
+  simp only [toLaurentMatrix]
   split_ifs
   · rw [Rat.cast_pow, abs_pow]
     exact pow_le_one₀ (abs_nonneg _) hs'
   · simp
 
 theorem map_to_laurent_le_step_tensor {z : A.M.F} {R : ℕ} (hz : IsIntegerStep z R) (s : ℚ) (e : ℕ) :
-    (productSub fun j : Fin e => z.step (R - j)).map (toTowerConstants2 s R e) ≤ stepTensor z R := by
+    (productSub fun j : Fin e => z.step (R - j)).map (toLaurentMatrix s R e) ≤ stepTensor z R := by
   refine SubmoduleModel.Sub.le_iff_mem.2 fun y hy => ?_
   obtain ⟨x, hx, rfl⟩ := SubmoduleModel.Sub.mem_map2.1 hy
   rw [LocalModels.mem_sigmaTensor_iff] at hx
   refine (LocalModels.mem_sigmaTensor_iff _ _).2 fun i => arithmeticAction_mem_of_terms fun j => ?_
-  simp only [toTowerConstants2]
+  simp only [toLaurentMatrix]
   split_ifs with hij
   · refine Submodule.smul_mem _ _ ?_
     by_cases hj : (j : ℕ) ≤ 2 * R
@@ -85,11 +85,11 @@ theorem map_to_laurent_le_step_tensor {z : A.M.F} {R : ℕ} (hz : IsIntegerStep 
     exact Submodule.zero_mem _
 
 theorem eval_row_eq_smul_laurent_product {a b : ℚ} (ha : a ≠ 0) (hb : b ≠ 0) (R j : ℕ) : evalRow (a, b) (j + 1) =
-    (b ^ j * (a / b) ^ R) • (laurentEvaluation (b / a) R * toTowerConstants2 (a / b) R (j + 1)) := by
+    (b ^ j * (a / b) ^ R) • (laurentEvaluation (b / a) R * toLaurentMatrix (a / b) R (j + 1)) := by
   have hx : a / b ≠ 0 := div_ne_zero ha hb
   ext _ k
   have hk : (k : ℕ) ≤ j := Nat.lt_succ_iff.1 k.2
-  simp only [evalRow, Matrix.smul_apply, Matrix.mul_apply, laurentEvaluation, toTowerConstants2, smul_eq_mul, mul_ite, mul_zero]
+  simp only [evalRow, Matrix.smul_apply, Matrix.mul_apply, laurentEvaluation, toLaurentMatrix, smul_eq_mul, mul_ite, mul_zero]
   rw [Finset.sum_eq_single ⟨2 * R - k, by omega⟩ (fun i _ hi => by simp only [ne_eq, Fin.ext_iff] at hi; simp [hi])
     (fun h => absurd (Finset.mem_univ _) h)]
   simp only [↓reduceIte]
@@ -105,8 +105,8 @@ theorem volume_eval_row_le_laurent_bound (h₀ : p.1 ≠ 0) (h : p.1.natAbs < p.
     (hz : IsIntegerStep z R) {j : ℕ} {S : A.M.Sub (Fin (j + 1))} (hS : A.Generated S)
     (le : S ≤ productSub fun i : Fin (j + 1) => z.step (R - i)) :
     d.volume3 S (evalRow p (j + 1)) ≤
-      (j * ht p - R * Real.log |((p.2 / p.1 : ℚ) : ℝ)|) * FiniteRankModel.size2 (commutant_bound_of_pow_sub (evalRow p (j + 1)) S) +
-      d.restrictedVolume (stepTensor z R) (laurentEvaluation (p.2 / p.1) R) (commutant_bound_of_pow_sub (evalRow p (j + 1)) S) + 3 * sizeLogCost (2 * R + 1 + (j + 1)) := by
+      (j * ht p - R * Real.log |((p.2 / p.1 : ℚ) : ℝ)|) * FiniteRankModel.size2 (mapIntMatrix (evalRow p (j + 1)) S) +
+      d.restrictedVolume (stepTensor z R) (laurentEvaluation (p.2 / p.1) R) (mapIntMatrix (evalRow p (j + 1)) S) + 3 * sizeLogCost (2 * R + 1 + (j + 1)) := by
   have h₂ : p.2 ≠ 0 := fun e => by rw [e] at h; simp at h
   have a0 : (p.1 : ℚ) ≠ 0 := Int.cast_ne_zero.2 h₀
   have hDenRatNeZero : (p.2 : ℚ) ≠ 0 := Int.cast_ne_zero.2 h₂
@@ -132,7 +132,7 @@ theorem volume_eval_row_le_laurent_bound (h₀ : p.1 ≠ 0) (h : p.1.natAbs < p.
   linarith
 
 theorem sections_le_step_sum_of_identity {k : ℕ} (E : IntegralSupportData A k) {v : Fin k} (h : E.mappedLift v = 1) (e : ℕ) :
-    E.product_le_sections e ≤ productSub fun j : Fin e => (E.z v).step (E.R v - j) := by
+    E.sectionSubmodule e ≤ productSub fun j : Fin e => (E.z v).step (E.R v - j) := by
   have hg : E.g v = 1 := by rw [E.cast v, h, intMatrixCast, Matrix.map_one Int.cast Int.cast_zero Int.cast_one]
   refine (iInf_le _ v).trans ?_
   rw [hg, symPowMatrix_one, SubmoduleModel.Sub.map_one2]

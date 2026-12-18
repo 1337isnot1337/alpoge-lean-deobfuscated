@@ -38,9 +38,9 @@ theorem branchProperty_of_iterate : RecordCountingBound (hxPolar F) S :=
 include a algebraic_height_properties
 theorem all (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization) (fx : BoundedComplexityFiniteness) (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) (ms : MixedShimura2.BoundedLieEquationsStatement) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) :
     AnalyticCurveCounting (hxPolar (hxPolar F)) S ∧ PairedCurveCounting (hxPolar (hxPolar F)) S ∧ SmallPointCounting (hxPolar (hxPolar F)) S :=
-  have g := ground_iterate99 G.toGroundRelation
+  have g := ground_iterate99 G.toMonotoneWithAckermannLowerBound
   have r := branchProperty_of_iterate b hStepAux5 ac hRelation3 G ge inner_frame_apply_eq_matrix_sum
-  have d := reduction_counting_holds a ms b.overflow_le_bucket_capacity G.toGroundRelation re (growth_property_of_reduction a algebraic_height_properties G.toGroundRelation)
+  have d := reduction_counting_holds a ms b.overflow_le_bucket_capacity G.toMonotoneWithAckermannLowerBound re (growth_property_of_reduction a algebraic_height_properties G.toMonotoneWithAckermannLowerBound)
   have c := Geodesic.assembly_of_inputs a b l1 prod_pow_bounds routing_lower_bound _ S Setup7.rel g r (growth_property_of_reduction a algebraic_height_properties g) d
   ⟨c.1, c.2, Geodesic.smallPointCounting_iterate a b l1 Setup7.rel g prod_pow_bounds r d fx⟩
 end ShimuraComponentBounds.C

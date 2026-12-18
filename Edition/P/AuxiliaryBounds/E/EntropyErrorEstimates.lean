@@ -17,7 +17,7 @@ namespace ZeroEstimates.EntropyNormBounds
 
 theorem entropy_error_terms_le {T : ℝ} (hT : 100 ≤ T) :
     3 * (T ^ 20)⁻¹ + 4 * (2 * T) / (2 * ⌈T ^ 3⌉₊ : ℕ) + 10 * (2 * ⌈T ^ 3⌉₊ : ℕ) * (2 * T) *
-      ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T)) ≤ 1 / (4 * T) := by
+      ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T)) ≤ 1 / (4 * T) := by
   have hTPos : 0 < T := by linarith
   set t := T⁻¹ with ht
   have htPos : 0 < t := inv_pos.mpr hTPos
@@ -27,7 +27,7 @@ theorem entropy_error_terms_le {T : ℝ} (hT : 100 ≤ T) :
   have htLeOne : t ≤ 1 := by linarith
   have hInvPowTwenty : (T ^ 20)⁻¹ = t ^ 20 := (inv_pow T 20).symm
   have hInvPowForty : (T ^ 40)⁻¹ = t ^ 40 := (inv_pow T 40).symm
-  have hf : conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T) ≤ 3 * t ^ 10 := by
+  have hf : entropyScale (2 * (T ^ 40)⁻¹) (2 * T) ≤ 3 * t ^ 10 := by
     rw [hInvPowForty]
     have htPowFortyLe : t ^ 40 ≤ t := by
       simpa using pow_le_pow_of_le_one htPos.le htLeOne (by norm_num : 1 ≤ 40)
@@ -44,7 +44,7 @@ theorem entropy_error_terms_le {T : ℝ} (hT : 100 ≤ T) :
       have : 4 * t ^ 19 ≤ 1 := by linarith
       have hPowTwenty : 0 ≤ t ^ 20 := by positivity
       nlinarith
-  have hErrorNonneg : 0 ≤ conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T) := Real.sqrt_nonneg _
+  have hErrorNonneg : 0 ≤ entropyScale (2 * (T ^ 40)⁻¹) (2 * T) := Real.sqrt_nonneg _
   have hc1 : T ^ 3 ≤ (⌈T ^ 3⌉₊ : ℝ) := Nat.le_ceil _
   have hCeilCubeLt : (⌈T ^ 3⌉₊ : ℝ) < T ^ 3 + 1 := Nat.ceil_lt_add_one (by positivity)
   have hOneLeTCube : 1 ≤ T ^ 3 := one_le_pow₀ (by linarith)
@@ -53,13 +53,13 @@ theorem entropy_error_terms_le {T : ℝ} (hT : 100 ≤ T) :
     calc 4 * (2 * T) / (2 * (⌈T ^ 3⌉₊ : ℝ)) ≤ 4 * (2 * T) / (2 * T ^ 3) :=
           div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith)
       _ = 4 * t ^ 2 := by rw [ht]; field_simp
-  have hScaledErrorLe : 10 * (2 * (⌈T ^ 3⌉₊ : ℝ)) * (2 * T) * ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T)) ≤
+  have hScaledErrorLe : 10 * (2 * (⌈T ^ 3⌉₊ : ℝ)) * (2 * T) * ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T)) ≤
       80 * t ^ 16 + 480 * t ^ 6 := by
     have hA : 10 * (2 * (⌈T ^ 3⌉₊ : ℝ)) * (2 * T) ≤ 80 * T ^ 4 := by nlinarith
-    have hB : (T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T) ≤ t ^ 20 + 6 * t ^ 10 := by
+    have hB : (T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T) ≤ t ^ 20 + 6 * t ^ 10 := by
       rw [hInvPowTwenty]; linarith
-    have hB0 : 0 ≤ (T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T) := by positivity
-    calc 10 * (2 * (⌈T ^ 3⌉₊ : ℝ)) * (2 * T) * ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T))
+    have hB0 : 0 ≤ (T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T) := by positivity
+    calc 10 * (2 * (⌈T ^ 3⌉₊ : ℝ)) * (2 * T) * ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T))
         ≤ 80 * T ^ 4 * (t ^ 20 + 6 * t ^ 10) := mul_le_mul hA hB hB0 (by positivity)
       _ = 80 * t ^ 16 * (T * t) ^ 4 + 480 * t ^ 6 * (T * t) ^ 4 := by ring
       _ = 80 * t ^ 16 + 480 * t ^ 6 := by rw [hTMulInvEqOne]; ring

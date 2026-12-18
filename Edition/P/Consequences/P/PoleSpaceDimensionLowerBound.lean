@@ -102,7 +102,7 @@ theorem valuation_le_of_pos_orderTop {f : LaurentSeries ℚ} (hf : 0 < f.orderTo
 
 theorem mem_of_isIntegral_adjoin {π u : K} {O : ValuationSubring K} (hO : ∀ c : ℚ, algebraMap ℚ K c ∈ O) (hπ : π ∈ O)
     (hu : IsIntegral (Algebra.adjoin ℚ ({π} : Set K)) u) : u ∈ O :=
-  (ArithmeticCore.hData34.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π u).2 hu O hO hπ
+  (ArithmeticCore.HankelDeterminantsAndCurves.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π u).2 hu O hO hπ
 
 theorem isIntegral_y_over_shift {P : ℚ[X][X]} {x y : K} (x₀ : ℚ) (hP : P.Monic) (hm : importedIsModel P x y) :
     IsIntegral (Algebra.adjoin ℚ ({x - algebraMap ℚ K x₀} : Set K)) y := by
@@ -234,7 +234,7 @@ theorem regular_le_span_sup_mul {π : K} (𝓑 : IntegralBasisData ℚ K) (ht : 
     regularWhereMem π ≤ poleSpan π 𝓑 n ⊔ (regularWhereMem π).map (LinearMap.mulLeft ℚ (π ^ n)) := by
   subst ht
   intro u hu
-  obtain ⟨c, rfl⟩ := hint u ((ArithmeticCore.hData34.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion _ _).1 hu)
+  obtain ⟨c, rfl⟩ := hint u ((ArithmeticCore.HankelDeterminantsAndCurves.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion _ _).1 hu)
   refine Submodule.sum_mem _ fun l _ => ?_
   rw [aeval_eq_sum_range, Finset.sum_mul]
   refine Submodule.sum_mem _ fun i _ => ?_

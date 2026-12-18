@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a Gaussian tail probability and an exponential maximum integral, then identifies
-relative dimensions of coordinate submodules and their intersections with Gaussian
-probabilities.
+Defines gaussianExpMax and gaussianTail, then under IsGaussianRank evaluates coordinate
+submodule relative dimensions as gaussianTail, pairwise meets as gaussianQuadrant, and
+two-tag column or row onesRank values as gaussianExpMax via duality.
 -/
 
 module
@@ -29,7 +29,7 @@ variable {r : TaggedMatrixRank E E} (h : IsGaussianRank r) (ρ : RankRealization
 include h
 
 theorem coordinate_rel_eq_gaussian_tail (e : E) (b : ℝ) :
-    ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, 0⟩) (ρ.K ⟨0, 0⟩) = ENNReal.ofReal (gaussianTail ‖e‖ b) := by
+    ρ.M.rel (ρ.rayCut e b ⟨0, 0⟩) (ρ.K ⟨0, 0⟩) = ENNReal.ofReal (gaussianTail ‖e‖ b) := by
   obtain ⟨W⟩ := CoordinateFiltrations.nonempty_unit_interval_model h ρ
   rw [← CoordinateFiltrations.ofReal_coordinate_tail h, ← CoordinateFiltrations.measure_real_Ici_eq_tail h W,
       CoordinateFiltrations.measure_eq_scaled_gaussian,
@@ -38,11 +38,11 @@ theorem coordinate_rel_eq_gaussian_tail (e : E) (b : ℝ) :
 
 theorem inf_rel_eq_gaussian_quadrant (ξ η : E) {p q s : ℝ} (hp : p ^ 2 = ‖ξ‖ ^ 2) (hq : p * q = inner ℝ ξ η)
     (hs : q ^ 2 + s ^ 2 = ‖η‖ ^ 2) (a b : ℝ) :
-    ρ.M.rel (ρ.coordinateSubmodule ξ a ⟨0, 0⟩ ⊓ ρ.coordinateSubmodule η b ⟨0, 0⟩) (ρ.K ⟨0, 0⟩) =
+    ρ.M.rel (ρ.rayCut ξ a ⟨0, 0⟩ ⊓ ρ.rayCut η b ⟨0, 0⟩) (ρ.K ⟨0, 0⟩) =
         ENNReal.ofReal (gaussianQuadrant p q s a b) := by
   obtain ⟨W⟩ := CoordinateFiltrations.nonempty_unit_interval_model h ρ
-  have corner := Filtration2.jointMeasure_Ici_prod_Ici (CoordinateFiltrations.importedProjectiveLevelBound h W ξ)
-      (CoordinateFiltrations.importedProjectiveLevelBound h W η) a b
+  have corner := Filtration2.jointMeasure_Ici_prod_Ici (CoordinateFiltrations.coordinateTailFiltration h W ξ)
+      (CoordinateFiltrations.coordinateTailFiltration h W η) a b
   rw [CoordinateFiltrations.joint_measure_eq_gaussian_pair h W ξ η hp hq hs, CoordinateFiltrations.step_inf_eq_read_inf,
       CoordinateFiltrations.val_read_eq_rel W
       (le_inf (CoordinateFiltrations.base_le_coordinate ρ _ _ _) (CoordinateFiltrations.base_le_coordinate ρ _ _ _))
@@ -54,9 +54,9 @@ theorem inf_rel_eq_gaussian_quadrant (ξ η : E) {p q s : ℝ} (hp : p ^ 2 = ‖
 
 theorem pairEval_col (ξ : E) (β β' : ℝ) :
     r.onesRank (fun _ : Unit => ⟨0, 0⟩) (fun o : Bool => if o then ⟨ξ, β⟩ else ⟨0, β'⟩) = gaussianExpMax ‖ξ‖ β β' := by
-  obtain ⟨ρ⟩ := r.nonempty_associated_structure
+  obtain ⟨ρ⟩ := r.nonempty_realization
   obtain ⟨W⟩ := CoordinateFiltrations.nonempty_unit_interval_model h ρ
-  have len := ρ.rel_high_low_eq_ofReal (fun o : Bool => if o then ⟨ξ, β⟩ else ⟨0, β'⟩) fun _ : Unit => ⟨0, 0⟩
+  have len := ρ.rel_high_low_eq_ofReal_onesRank (fun o : Bool => if o then ⟨ξ, β⟩ else ⟨0, β'⟩) fun _ : Unit => ⟨0, 0⟩
   have high : ρ.high (fun o : Bool => if o then ⟨ξ, β⟩ else ⟨0, β'⟩) = ρ.U ⟨ξ, β⟩ ⊔ ρ.U ⟨0, β'⟩ := by
     simp [RankRealization.high]
   have low : ρ.low (fun _ : Unit => ⟨0, 0⟩) = ρ.K ⟨0, 0⟩ := by simp [RankRealization.low]

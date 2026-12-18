@@ -1,7 +1,7 @@
 /- Reading edition
-Proves degree subadditivity and score identities, derives uniqueness and quantitative
-stability for filtrations supporting the score, and verifies the support condition for
-compatible graded data.
+Defines IsSupportingFiltration over infinite K, proving extendedDegree subadditivity,
+filtrationScore rules, uniqueness, and stability in z. Shows level-0 supportFiltration
+supports (N, z) when nd enumerates N with vanishing forms and matching z.
 -/
 
 module
@@ -34,7 +34,7 @@ theorem HasFiniteDegree2.box (h : ξ.HasFiniteDegree2) (h' : η.HasFiniteDegree2
   ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨h, h'⟩) (extendedDegree_box_le ξ η)
 theorem HasFiniteDegree2.smul (h : ξ.HasFiniteDegree2) (a : ℝ≥0) : HasFiniteDegree2 (a • ξ) :=
   (extended_degree_smul ξ a).trans_ne (ENNReal.mul_ne_top ENNReal.coe_ne_top h)
-theorem finiteDegree_box_and_score_le (h : ξ.HasFiniteDegree2) (h' : η.HasFiniteDegree2) : filtrationScore N z ξ + filtrationScore N z η ≤ filtrationScore N z (ξ ⊞₂ η) :=
+theorem filtrationScore_add_le_box (h : ξ.HasFiniteDegree2) (h' : η.HasFiniteDegree2) : filtrationScore N z ξ + filtrationScore N z η ≤ filtrationScore N z (ξ ⊞₂ η) :=
   (FiltrationScoreEstimates.finiteDegree_box_and_score_le N z h h').2
 theorem filtrationScore_smul (a : ℝ≥0) (ξ : ProjectiveFiltration Λ M) : filtrationScore N z (a • ξ) = a * filtrationScore N z ξ := by
   simp only [filtrationScore, degree4, local_pairing_smul_right, extended_degree_smul, ENNReal.toReal_mul, ENNReal.coe_toReal, mul_sub, Finset.mul_sum]
@@ -75,7 +75,7 @@ theorem IsSupportingFiltration.norm_sq_variation_bounds {z' : OnePoint K → M.F
     sq_nonneg (∑ v ∈ N, dist (z v) (z' v) - dist h h'), sq_nonneg (∑ v ∈ N, dist (z v) (z' v))]
 end ProjectiveFiltration
 theorem Data2.supportFiltration_supports_score {k : ℕ} (D : Data2 M k) (Λ : FrobeniusData K) (N : Finset (OnePoint K)) (z : OnePoint K → M.F)
-    (nd : Fin k → OnePoint K) (hN : ∀ v, v ∈ N ↔ v ∈ Set.range nd) (hg : ∀ v, D.ratio_scalar_descends v (point2 (nd v)) = 0)
+    (nd : Fin k → OnePoint K) (hN : ∀ v, v ∈ N ↔ v ∈ Set.range nd) (hg : ∀ v, D.formValue v (point2 (nd v)) = 0)
     (hz : ∀ v, D.z v = z (nd v)) : ProjectiveFiltration.IsSupportingFiltration N z (D.supportFiltration.generatedFiltration Λ 0) := by
   have enum : FiltrationScoreEstimates.PointEnumeration N nd := ⟨FiltrationScoreEstimates.nodes_injective_of_vanishing D hg, hN⟩
   have fin : (D.supportFiltration.generatedFiltration Λ 0).HasFiniteDegree2 := (D.supportFiltration.generatedFiltration_finite_degree_le 0).1

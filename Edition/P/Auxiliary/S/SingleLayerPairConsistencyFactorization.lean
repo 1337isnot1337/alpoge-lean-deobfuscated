@@ -1,7 +1,7 @@
 /- Reading edition
-Builds single-layer names for pairing data, characterizes routed consistency, and factors
-the pair-consistency indicator as a signed sum of products of layer indicators with
-bounded complexity.
+Assuming BucketColoringClaim, factors the pair-consistency indicator as a sum over
+auxiliary variables of a sign factor times 2^(η+1) local tests. This reduces at
+most 2^(2η) ports to 3·2^η ports with η code bits by enlarging the outer index set.
 -/
 
 module
@@ -33,16 +33,16 @@ lemma card_labeled_port : card (BoxRow η) = 2 * 2 ^ (2 * η) := by
 def boxCoord (c : PortIndex η → Bool ⊕ CodeBit → F) (m : PortIndex η → BinaryVector η) (i : PortIndex η) : BoxRow η :=
     (i.1, pairLabel c i, m i)
 def boxRowCode (c : PortIndex η → Bool ⊕ CodeBit → F) (m : PortIndex η → BinaryVector η) : BoxRow η → Option (Bool × Fin η) → F :=
-  activeFiberValue (GroupAction2 c) (boxCoord c m) fun i => optionValOrOne (selectNameOrWord i.2 (lead c Prod.fst i))
+  activeFiberValue (isActive c) (boxCoord c m) fun i => optionValOrOne (selectNameOrWord i.2 (lead c Prod.fst i))
 
 lemma eq_of_active_box_coord_eq {c : PortIndex η → Bool ⊕ CodeBit → F} {m : PortIndex η → BinaryVector η} (h :
-    EncodesPermutation c Prod.fst m) (i j : PortIndex η) (a : GroupAction2 c i)
-    (b : GroupAction2 c j) (e : boxCoord c m i = boxCoord c m j) : i = j :=
+    InjOnActiveBuckets c Prod.fst m) (i j : PortIndex η) (a : isActive c i)
+    (b : isActive c j) (e : boxCoord c m i = boxCoord c m j) : i = j :=
   h i j a b (congrArg (·.1) e) (congrArg (·.2.1) e) (congrArg (·.2.2) e)
 
 lemma single_layer_pairing_iff {V : Type} [Zero V] {c : PortIndex η → Bool ⊕ CodeBit → F} {m : PortIndex η →
     BinaryVector η} (h : hasOppositePairs c)
-    (hm : ∀ i, GroupAction2 c i → m (partner c i) = m i) (hn : EncodesPermutation c Prod.fst m) (v : PortIndex η → V) (u : BoxRow η → V) :
+    (hm : ∀ i, isActive c i → m (partner c i) = m i) (hn : InjOnActiveBuckets c Prod.fst m) (v : PortIndex η → V) (u : BoxRow η → V) :
     ((∀ s, boxRowCode c m s none ≠ 1 → u s = 0) ∧
       (∀ μ : BinaryVector η, TaggedPairing (fun n : BinaryVector η ⊕ F × BinaryVector η =>
           Sum.elim (fun _ => 0) (fun n => boxRowCode c m (n.2, n.1, μ) none) n = 1)
@@ -51,13 +51,13 @@ lemma single_layer_pairing_iff {V : Type} [Zero V] {c : PortIndex η → Bool �
       ∀ a : BinaryVector η, TaggedPairing (fun n => Sum.elim (fun n => c (a, n) (.inl true)) (fun n => boxRowCode c m (a, n) none) n = 1)
         (Sum.elim (fun _ => 0) fun _ => 1) (Sum.elim id fun n t => boxRowCode c m (a, n) (some (false, t)))
         (Sum.elim (fun n => v (a, n)) fun n => u (a, n))) ↔
-    u = activeFiberValue (GroupAction2 c) (boxCoord c m) v ∧ ∀ i, GroupAction2 c i → v i = v (partner c i) := by
-  have fl : ∀ s, boxRowCode c m s none = 1 ↔ ∃ i, GroupAction2 c i ∧ boxCoord c m i = s := scatter_flag_eq_one_iff (r :=
+    u = activeFiberValue (isActive c) (boxCoord c m) v ∧ ∀ i, isActive c i → v i = v (partner c i) := by
+  have fl : ∀ s, boxRowCode c m s none = 1 ↔ ∃ i, isActive c i ∧ boxCoord c m i = s := scatter_flag_eq_one_iff (r :=
       none) fun _ => rfl
-  have hLeadEq : ∀ i, GroupAction2 c i → boxRowCode c m (boxCoord c m i) = optionValOrOne (selectNameOrWord i.2
+  have hLeadEq : ∀ i, isActive c i → boxRowCode c m (boxCoord c m i) = optionValOrOne (selectNameOrWord i.2
       (lead c Prod.fst i)) := fun i a =>
     scatter_apply (eq_of_active_box_coord_eq hn) a
-  rw [leader_pairing_iff h m Prod.fst Prod.fst, two_sided_pairing_iff (ac := GroupAction2 c) Prod.fst Prod.snd fun i =>
+  rw [leader_pairing_iff h m Prod.fst Prod.fst, two_sided_pairing_iff (ac := isActive c) Prod.fst Prod.snd fun i =>
       (pairLabel c i, m i),
     eq_scatter_iff (eq_of_active_box_coord_eq hn)]
   · simp only [ne_eq, fl]
@@ -79,13 +79,13 @@ variable [Fintype CodeBit] [Fintype Kv]
 
 lemma exists_single_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintype CodeBit] (η : ℕ) : ∃ col :
     (PortIndex η → Bool ⊕ CodeBit → F) → PortIndex η → BinaryVector η,
-    (∀ c, hasOppositePairs c → (∀ i, GroupAction2 c i → col c (partner c i) = col c i) ∧ EncodesPermutation c Prod.fst (col c)) ∧
+    (∀ c, hasOppositePairs c → (∀ i, isActive c i → col c (partner c i) = col c i) ∧ InjOnActiveBuckets c Prod.fst (col c)) ∧
     ∀ (ι : Type) (c : (ι → F) → PortIndex η → Bool ⊕ CodeBit → F) (o : (ι → F) → BoxRow η → Option (Bool × Fin η) → F),
       (∀ j t, DependsOnOneCoord (c · j t)) → (∀ s t, DependsOnOneCoord (o · s t)) →
       hasSizeBound (3 * 10 ^ 14 * 2 ^ (2 * η) * (card CodeBit + η + 1) ^ 5) fun x => indicator2 (o x =
           boxRowCode (c x) (col (c x)) ∧ hasOppositePairs (c x)) := by
-  have hIndexJ : card (PortIndex η) = 2 ^ (2 * η) := card_port_index
-  obtain ⟨col, h1, h2⟩ := exists_coloring_of_claim hc (PortIndex η) CodeBit (Fin η) (σ := 2 * η) (η := η) hIndexJ.le (by omega)
+  have hCardPort : card (PortIndex η) = 2 ^ (2 * η) := card_port_index
+  obtain ⟨col, h1, h2⟩ := exists_coloring_of_claim hc (PortIndex η) CodeBit (Fin η) (σ := 2 * η) (η := η) hCardPort.le (by omega)
   have h3 := fun c (h : hasOppositePairs c) => (h2 c Prod.fst h).2 Prod.snd fun i j _ _ e _ e' => Prod.ext e e'
   refine ⟨fun c => col c Prod.fst, fun c h => ⟨(h2 c _ h).1, h3 c h⟩, fun ι c o lc lo => ?_⟩
   have : Nonempty ι := ⟨(lo (0, 0, 0) none).choose⟩
@@ -95,7 +95,7 @@ lemma exists_single_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fin
   have hM : 3 * 2 ^ (2 * η) ≤ 2 ^ (2 * η + 2) := by rw [pow_add]; omega
   refine of_size_le (elim_unique_witness (indicator_and (indicator_and (h1 _ _ (fun _ =>
       Prod.fst) _ hcOneCoord (fun _ _ => .const _) (lb false))
-    (auxSpace_isLeadOutput_bound (M := 3 * 2 ^ (2 * η)) (b := 9 * (card CodeBit + η + 1)) (component2 :=
+    (auxSpace_isLeadOutput_bound (M := 3 * 2 ^ (2 * η)) (b := 9 * (card CodeBit + η + 1)) (inp :=
         fun _ => Prod.fst) hcOneCoord (fun _ _ => .const _)
       (lb true) (card_port_index.le.trans (by omega)) hM (by simp; omega)))
     (auxSpace_isScatteredOutput_bound (M := 3 * 2 ^ (2 * η)) (b := 9 * (card CodeBit + η + 1))
@@ -116,7 +116,7 @@ lemma exists_single_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fin
       · simpa only [boxRowCode, ← e2] using hAux
     · rintro ⟨rfl, e, h⟩
       exact ⟨⟨rfl, rfl, h⟩, (isScatteredOutput_iff packNameTriple_injective (eq_of_active_box_coord_eq (h3 _ h))).2 e⟩
-  · simp only [Fintype.card_prod (Bool), Fintype.card_prod (PortIndex η), hIndexJ, Fintype.card_bool, Fintype.card_fin]
+  · simp only [Fintype.card_prod (Bool), Fintype.card_prod (PortIndex η), hCardPort, Fintype.card_bool, Fintype.card_fin]
     have a1 : (card CodeBit + η + 2 * η + 1) ^ 5 ≤ (3 * (card CodeBit + η + 1)) ^ 5 := Nat.pow_le_pow_left (by omega) 5
     have a2 : (card CodeBit + η + 1) ^ 3 ≤ (card CodeBit + η + 1) ^ 5 := Nat.pow_le_pow_right (by omega) (by omega)
     have a3 : η ≤ (card CodeBit + η + 1) ^ 5 := le_trans (by omega) (Nat.le_self_pow (by omega) _)
@@ -159,7 +159,7 @@ lemma exists_pair_consistency_factorization (hc : BucketColoringClaim) (CodeBit 
   generalize hc : (fun j t => x (j, .inl t)) = c
   simp only [congrFun₂ hc]
   let v : PortIndex η → Kv → F := fun i k => x (i, .inr k)
-  refine (Carry2.sum_indicator_eq_mul (fun p => p.2.elim (boxRowCode c (col c) p.1) (activeFiberValue (GroupAction2 c)
+  refine (Carry2.sum_indicator_of_unique (fun p => p.2.elim (boxRowCode c (col c) p.1) (activeFiberValue (isActive c)
       (boxCoord c (col c)) v p.1)) fun a => ?_).symm
   have key := fun h : hasOppositePairs c => single_layer_pairing_iff h (h1 c h).1 (h1 c h).2 v fun s k => a (s, .inr k)
   constructor
@@ -175,20 +175,20 @@ lemma exists_pair_consistency_factorization (hc : BucketColoringClaim) (CodeBit 
 
 theorem pair_consistency_complexity (hc : BucketColoringClaim) (T η : ℕ) (Q J CodeBit Kv : Type) [Fintype Q]
     [Fintype J] [Fintype CodeBit] [Fintype Kv]
-    (hIndexJ : card J ≤ 2 ^ (2 * η)) :
+    (hCardJLe : card J ≤ 2 ^ (2 * η)) :
     ExactReduction (10 ^ 15 * card Q * 2 ^ (2 * η) * (card Kv + (card CodeBit + η + 1) ^ 5)) 0
       (20 * card Q * 2 ^ (2 * η) * (card Kv + card CodeBit + η + 1)) (flaggedConsistencyProduct (T := T) (Q :=
           Q) (J := J) (CodeBit := CodeBit) (Kv := Kv))
       (flaggedConsistencyProduct (Q := Q × Bool × BinaryVector η) (J := Fin 3 × BinaryVector η) (CodeBit := Fin η) (Kv := Kv)) := by
   rcases isEmpty_or_nonempty Q with _ | _
   · exact ⟨Empty, inferInstance, _, fun _ p => isEmptyElim p.1.1, by simp,
-      hasFamilySizeWithAdvice.compare_of_coordinate_dependence representable_one,
-      fun x => IsSign.abelianProd fun _ => IsSign.one2, fun p => isEmptyElim p.1.1, fun x => by simp [flaggedConsistencyProduct]⟩
-  obtain ⟨L, l1, hLAux, hLBound⟩ := exists_pair_consistency_factorization hc CodeBit Kv η
-  have H := ((blockProduct_reduction_mono_card (T := T) (Q := Q) (Kv := Kv) (hIndexJ.trans card_port_index.ge)
+      hasFamilySizeWithAdvice.prod_of_hasSizeBound representable_one,
+      fun x => IsSign.prod fun _ => IsSign.one2, fun p => isEmptyElim p.1.1, fun x => by simp [flaggedConsistencyProduct]⟩
+  obtain ⟨L, l1, hLSign, hLFact⟩ := exists_pair_consistency_factorization hc CodeBit Kv η
+  have H := ((flaggedConsistencyProduct_mono_card (T := T) (Q := Q) (Kv := Kv) (hCardJLe.trans card_port_index.ge)
       (le_refl (card CodeBit))).trans
-    (reduction_of_sum_prod_decomp localPairingInput l1 hLAux layer_restriction_one_coord hLBound)).trans
-    (blockProduct_reduction_mono_card (Q := Q × Bool × BinaryVector η) (J' := Fin 3 × BinaryVector η) (BlockIndex2 :=
+    (reduction_of_sum_prod_decomp localPairingInput l1 hLSign layer_restriction_one_coord hLFact)).trans
+    (flaggedConsistencyProduct_mono_card (Q := Q × Bool × BinaryVector η) (J' := Fin 3 × BinaryVector η) (TargetCodeBit :=
         Fin η) (by simp; omega) le_rfl)
   have hq : 1 ≤ card Q := Fintype.card_pos
   have hn : 1 ≤ 2 ^ (2 * η) := Nat.one_le_two_pow

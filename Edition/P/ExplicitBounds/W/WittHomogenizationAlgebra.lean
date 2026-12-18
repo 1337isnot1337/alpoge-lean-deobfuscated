@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the Witt homogenization map is linear and multiplicative on weighted pieces, lands
-in homogeneous submodules, controls index weights, and is inverted by setting the
-homogenizing variable to one.
+Proves homogenizeToWeight is linear, multiplicative on tupleWeightAtMost, maps weight
+≤ N to tupleWeightExact N, and recovers G there from dehomogenize G. Controls unit
+and auxiliary weights and equates liftedWeight ≤ E with tupleWeight ≤ p^(n-1) * E.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData

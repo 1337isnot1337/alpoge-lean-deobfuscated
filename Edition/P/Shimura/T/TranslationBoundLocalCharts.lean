@@ -13,24 +13,24 @@ noncomputable section
 namespace MixedShimura3.LocalUniformization
 open Matrix Complex PureShimura2 Filter Topology Module MixedDatum MixedShimura3.L
 open Siegel2 (CoordinateFamily periodGraphInclusion conjugateTauMatrix)
-open MixedShimura2 (tau2 siegelBlockMatrices left_supplement_of_base)
+open MixedShimura2 (tau2 siegelBlockMatrices periodBasisMatrix)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ} {T T' Y Y' : CoordinateFamily (g + r)} {B : MixedDatum g} {x : B.P r}
 
-def IsTranslationBound (T T' Y : CoordinateFamily (g + r)) : Prop := ∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ periodGraphInclusion T' * k = left_supplement_of_base T * fromRows (1 : CoordinateFamily (g + r)) Y
-theorem IsTranslationBound.exists_fourth_roots (d : (left_supplement_of_base T).det ≠ 0) (h : IsTranslationBound T T' Y) : ((left_supplement_of_base T)⁻¹ * periodGraphInclusion T').toRows₁.det ≠ 0 ∧
-    Y * ((left_supplement_of_base T)⁻¹ * periodGraphInclusion T').toRows₁ = ((left_supplement_of_base T)⁻¹ * periodGraphInclusion T').toRows₂ := by
+def IsTranslationBound (T T' Y : CoordinateFamily (g + r)) : Prop := ∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ periodGraphInclusion T' * k = periodBasisMatrix T * fromRows (1 : CoordinateFamily (g + r)) Y
+theorem IsTranslationBound.exists_fourth_roots (d : (periodBasisMatrix T).det ≠ 0) (h : IsTranslationBound T T' Y) : ((periodBasisMatrix T)⁻¹ * periodGraphInclusion T').toRows₁.det ≠ 0 ∧
+    Y * ((periodBasisMatrix T)⁻¹ * periodGraphInclusion T').toRows₁ = ((periodBasisMatrix T)⁻¹ * periodGraphInclusion T').toRows₂ := by
   obtain ⟨k, -, e⟩ := h
-  replace e := congrArg (fun X : Matrix (Siegel2.SymplecticIndex (g + r)) (Fin (g + r)) ℂ => (left_supplement_of_base T)⁻¹ * X) e
+  replace e := congrArg (fun X : Matrix (Siegel2.SymplecticIndex (g + r)) (Fin (g + r)) ℂ => (periodBasisMatrix T)⁻¹ * X) e
   simp only [← Matrix.mul_assoc, nonsing_inv_mul _ d.isUnit, Matrix.one_mul] at e
-  rw [← fromRows_toRows ((left_supplement_of_base T)⁻¹ * periodGraphInclusion T'), fromRows_mul, fromRows_ext_iff] at e
+  rw [← fromRows_toRows ((periodBasisMatrix T)⁻¹ * periodGraphInclusion T'), fromRows_mul, fromRows_ext_iff] at e
   exact ⟨det_ne_zero_of_right_inverse e.1, by rw [← e.2, mul_assoc, mul_eq_one_comm.1 e.1, mul_one]⟩
-theorem IsTranslationBound.unique_of_det_ne_zero (d : (left_supplement_of_base T).det ≠ 0) (h : IsTranslationBound T T' Y) (h' : IsTranslationBound T T' Y') : Y = Y' :=
+theorem IsTranslationBound.unique_of_det_ne_zero (d : (periodBasisMatrix T).det ≠ 0) (h : IsTranslationBound T T' Y) (h' : IsTranslationBound T T' Y') : Y = Y' :=
   ((isUnit_iff_isUnit_det _).2 (h.exists_fourth_roots d).1.isUnit).mul_right_cancel ((h.exists_fourth_roots d).2.trans (h'.exists_fourth_roots d).2.symm)
 theorem IsTranslationBound.tau_translation_identity (h : IsTranslationBound T T' Y) : tau2 T' * (1 + tau2 Y) = tau2 T + conjugateTauMatrix (tau2 T) * tau2 Y := by
   obtain ⟨k, -, e⟩ := h
   have n : ∀ (i : Fin g) (j : Fin r), Fin.natAdd g j ≠ Fin.castAdd r i := fun i j e => by have := congrArg Fin.val e; simp at this; omega
-  rw [left_supplement_of_base, fromCols_mul_fromRows, Matrix.mul_one, periodGraphInclusion, fromRows_mul, Matrix.one_mul] at e
+  rw [periodBasisMatrix, fromCols_mul_fromRows, Matrix.mul_one, periodGraphInclusion, fromRows_mul, Matrix.one_mul] at e
   have e1 : ∀ i j, k (Fin.castAdd r i) (Fin.castAdd r j) = (1 + tau2 Y) i j := fun i j => by
     simpa [mul_apply, Fin.sum_univ_add, periodGraphInclusion, MixedShimura2.low, tau2, one_apply] using congrFun (congrFun e (.inr (Fin.castAdd r i))) (Fin.castAdd r j)
   have e2 : ∀ i j, k (Fin.natAdd g i) (Fin.castAdd r j) = 0 := fun i j => by
@@ -43,7 +43,7 @@ theorem exists_cover2 (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (
     (Y : (Fin m → ℂ) →ₗ[ℂ] CoordinateFamily (g + r)) (L : _ →ₗ[ℂ] Vec2 B.E.n ℂ), LocalChart2 (B.X r) x lexKey ch V₀ V φ ∧ (∀ v, v ∘ Sum.inr = 0 → v ∈ V) ∧
     (∀ z ∈ B.X r, L (ch z) = B.E.co (B.flipFirstBlock x) (B.flipFirstBlock z) ∧ ch z ∘ Sum.inr = B.D.co x.2 z.2 ∧ ∀ w, ch z ∘ Sum.inl = w ↔ IsTranslationBound x.1 z.1 (Y w)) ∧
     ∀ 𝔨, MixedShimura2.TorsionMatrixCompatibility 𝔨 x.1 → ∃ U : Submodule ℂ (Fin m → ℂ), finrank ℂ U = MixedShimura2.hFinMod 𝔨 x.1 ∧
-      ∀ z ∈ B.X r, z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 x.1 ↔ ch z ∘ Sum.inl ∈ U := by
+      ∀ z ∈ B.X r, z.1 ∈ MixedShimura2.lieLocus 𝔨 x.1 ↔ ch z ∘ Sum.inl ∈ U := by
   obtain ⟨𝔭, p, q⟩ := (a.l.hMatrixInput g r).2.1
   obtain ⟨linearInput, hImage, -⟩ := q _ h.1
   obtain ⟨Ω, Φ, Ξ, ⟨o, hMulVec, hZeroBounded, hFrameZero, im⟩, hAnalytic2, ind, hRootsMem, -, sub⟩ := a.l.dataExists g r 𝔭 _ (linearInput.left_combined_of_linear_input a.l)
@@ -99,9 +99,9 @@ theorem exists_cover2 (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (
   case nonempty3 =>
     have hAnalytic : scaleFactor6 (embed2 (B.X r) lexKey) fun z => periodGraphInclusion z.1 :=
       .stack (Sum.rec (fun i => .stack fun j => .of_scalar_mem (coord_mem_rational_algebra (Sum.inl (i, j)))) fun i => .const ((1 : CoordinateFamily (g + r)) i))
-    have r1 := hAnalytic.ratio_scalar_descends (mulLeftLinearMap _ ℂ (left_supplement_of_base x.1)⁻¹)
-    have r2 : scaleFactor6 (embed2 (B.X r) lexKey) fun z => Y (ω z.1) := .stack fun i => .solve (M := fun z : B.P r => ((left_supplement_of_base x.1)⁻¹ * periodGraphInclusion z.1).toRows₁ᵀ)
-      (b := fun z : B.P r => ((left_supplement_of_base x.1)⁻¹ * periodGraphInclusion z.1).toRows₂ i)
+    have r1 := hAnalytic.ratio_scalar_descends (mulLeftLinearMap _ ℂ (periodBasisMatrix x.1)⁻¹)
+    have r2 : scaleFactor6 (embed2 (B.X r) lexKey) fun z => Y (ω z.1) := .stack fun i => .solve (M := fun z : B.P r => ((periodBasisMatrix x.1)⁻¹ * periodGraphInclusion z.1).toRows₁ᵀ)
+      (b := fun z : B.P r => ((periodBasisMatrix x.1)⁻¹ * periodGraphInclusion z.1).toRows₂ i)
       (.stack fun i => .stack fun j => .of_scalar_mem (r1 (entryLinearMap ℂ ℂ (Sum.inl j) i))) (.stack fun j => .of_scalar_mem (r1 (entryLinearMap ℂ ℂ (Sum.inr i) j)))
       fun z m => ⟨(det_transpose _).trans_ne ((hRel _ m.1).exists_fourth_roots d).1, (mulVec_transpose _ _).trans (congrFun ((hRel _ m.1).exists_fourth_roots d).2 i)⟩
     replace r2 := (r2.ratio_scalar_descends l).ratio_scalar_descends (LinearMap.proj i)
@@ -126,7 +126,7 @@ theorem exists_cover2 (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (
 theorem exists_local_chart_with_linear_slices (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d : FormCharacterization) (h : x ∈ B.X r) : ∃ (m : ℕ) (ch : B.P r → Fin m ⊕ Fin B.D.n → ℂ) (V₀ V φ : _)
     (Y : (Fin m → ℂ) →ₗ[ℂ] CoordinateFamily (g + r)), LocalChart2 (B.X r) x lexKey ch V₀ V φ ∧
     (∀ z ∈ B.X r, ch z ∘ Sum.inr = B.D.co x.2 z.2 ∧ ∀ w, ch z ∘ Sum.inl = w ↔ IsTranslationBound x.1 z.1 (Y w)) ∧
-    ∀ l, TorsionMatrixCompatibility l x → ∃ W ≤ V, finrank ℂ W = hFinMod l x ∧ scheme_bound_of_auxiliary_inputs l x = {z ∈ B.X r | ch z ∈ W} := by
+    ∀ l, TorsionMatrixCompatibility l x → ∃ W ≤ V, finrank ℂ W = hFinMod l x ∧ pairedLocus l x = {z ∈ B.X r | ch z ∈ W} := by
   obtain ⟨m, ch, V₀, V, φ, Y, L, t, v0, c, sub⟩ := exists_cover2 a y h
   refine ⟨m, ch, V₀, V, φ, Y, t, fun z u => (c z u).2, fun l n => ?_⟩
   obtain ⟨U, -, u⟩ := sub _ n.1
@@ -136,9 +136,9 @@ theorem exists_local_chart_with_linear_slices (a : OptimalSubvarietyInputs) (y :
   have s := fun U n => (y.overflow_le_bucket_capacity B.E U (B.flipFirstBlock x) n).2.2.2.2.2
   let p := LinearMap.funLeft ℂ ℂ (Sum.inl : Fin m → Fin m ⊕ Fin B.D.n)
   let W := V ⊓ (U.comap p ⊓ (B.E.slice l.2 (B.flipFirstBlock x)).comap L)
-  have e : ∀ z ∈ B.X r, ch z ∈ W ↔ z ∈ scheme_bound_of_auxiliary_inputs l x := fun z m => (and_iff_right (t.op z m).1).trans (and_congr (u z m).symm
+  have e : ∀ z ∈ B.X r, ch z ∈ W ↔ z ∈ pairedLocus l x := fun z m => (and_iff_right (t.op z m).1).trans (and_congr (u z m).symm
     (((s _ n.2).1 _ (paired_point_mem_domain m)).trans (by rw [← (c z m).1]; rfl)).symm)
-  have X : ∀ z ∈ scheme_bound_of_auxiliary_inputs l x, z ∈ B.X r := fun z k => mem_domain_of_paired_point k.1.1 k.2.1
+  have X : ∀ z ∈ pairedLocus l x, z ∈ B.X r := fun z k => mem_domain_of_paired_point k.1.1 k.2.1
   refine ⟨W, inf_le_left, ?_, Set.ext fun z => ⟨fun k => ⟨X z k, (e z (X z k)).2 k⟩, fun k => (e z k.1).1 k.2⟩⟩
   have hKerInf : W ⊓ LinearMap.ker L = U'.comap p ⊓ LinearMap.ker (LinearMap.funLeft ℂ ℂ Sum.inr) := by
     refine le_antisymm (t.le (inf_le_left.trans inf_le_left) fun z m k => ?_) (t.le (fun v k => v0 v k.2) fun z m k => ?_)
@@ -171,7 +171,7 @@ theorem local_statement_of_inputs (a : OptimalSubvarietyInputs) (y : LieAndAnaly
   obtain ⟨m, ch, V₀, V, φ, Y, t, c, s⟩ := exists_local_chart_with_linear_slices a y d (mem_domain_of_paired_point n.1.1 n.2.1)
   obtain ⟨W, w, k, e⟩ := s l n
   have ta : ∀ W ≤ V, tangent4 {z ∈ B.X r | ch z ∈ W} x = W.map (fderiv ℂ φ (ch x)).toLinearMap := fun W w => t.tangent4 w
-  refine ⟨?_, ?_, fun l' n' => ?_, {P | ∀ z ∈ scheme_bound_of_auxiliary_inputs l x, MvPolynomial.eval (lexKey z) P = 0}, fun _ => id, fun Δ u => ?_⟩
+  refine ⟨?_, ?_, fun l' n' => ?_, {P | ∀ z ∈ pairedLocus l x, MvPolynomial.eval (lexKey z) P = 0}, fun _ => id, fun Δ u => ?_⟩
   · obtain ⟨Ω, Φ, hOneLeIOne, hThreeLeTwoPow, hOneLeCo, hKMulCoLe, hCubicBoundLe, hNoDvdTwoPow, hKMulNoLe, b, hScaledNoLe⟩ := t.chart2 w k
     refine ⟨Ω, Φ, hOneLeIOne, hThreeLeTwoPow, hOneLeCo, hKMulCoLe, hCubicBoundLe.trans e.symm, hNoDvdTwoPow, hKMulNoLe, fun i => Y (b i ∘ Sum.inl), fun i => b i ∘ Sum.inr,
       fun u z m => (hScaledNoLe u z m).trans ?_⟩

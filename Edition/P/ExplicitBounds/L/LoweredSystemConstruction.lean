@@ -1,7 +1,10 @@
 /- Reading edition
 Defines the enlarged variable type with a homogenizing variable and four auxiliary
-variables per factor, explicit scaling constants, weighted homogenization, and the lowered
-integer polynomial system with its rational solution data.
+variables per stage and factor pair, explicit scaling constants, weighted homogenization,
+and the lowered integer polynomial system with integer numerator values, natural exponent
+values, and real target exponents. No rational solution is proved here. The archive name
+`factorVar` returns the homogenizing variable beyond the last stage, and `numeratorValue`
+also holds evaluations, remainders, and quotients in its auxiliary slots.
 -/
 
 import P.Arithmetic.S.ScaledCongruenceVanishingCriteria

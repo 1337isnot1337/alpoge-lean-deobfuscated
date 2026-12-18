@@ -336,8 +336,8 @@ theorem comp_mdiff_mem_analytic {φ : ℍ → ℂ} (hφ : MDiff φ) {z : OpenUni
     rw [← hzEqF t, ofComplex_apply_of_im_pos (hz t)]
 
 theorem arcDeriv_eq_deriv {f : OpenUnitInterval → ℂ} {H : ℝ → ℂ} (hH : ∀ t : OpenUnitInterval, f t = H t) (s : OpenUnitInterval) :
-    det_eq_sum_vandermonde_div f s = deriv H s := by
-  unfold det_eq_sum_vandermonde_div
+    intervalDeriv f s = deriv H s := by
+  unfold intervalDeriv
   apply Filter.EventuallyEq.deriv_eq
   filter_upwards [isOpen_Ioo.mem_nhds s.2] with t ht
   rw [extendByZero14, dif_pos ht, hH]
@@ -359,7 +359,7 @@ theorem hasDerivAt_comp_analytic {φ : ℍ → ℂ} (hφ : MDiff φ) {F : ℝ �
 theorem arcDeriv_comp_eq {φ : ℍ → ℂ} (hφ : MDiff φ) {z : OpenUnitInterval → ℂ} {F : ℝ → ℂ}
     (hF : AnalyticOnNhd ℝ F (Set.Ioo 0 1)) (hzEqF : ∀ t : OpenUnitInterval, z t = F t) (hz : ∀ s, 0 < (z s).im)
     (s : OpenUnitInterval) :
-    det_eq_sum_vandermonde_div (fun s => φ ⟨z s, hz s⟩) s =
+    intervalDeriv (fun s => φ ⟨z s, hz s⟩) s =
       2 * π * I * Derivative.normalizedDerivOfComplex φ ⟨z s, hz s⟩ * deriv F s := by
   have hH : ∀ t : OpenUnitInterval, φ ⟨z t, hz t⟩ = (φ ∘ ofComplex) (F t) := fun t => by
     simp only [Function.comp_apply]
@@ -470,7 +470,7 @@ theorem arc_closure_holds : ModularFiniteness.Z.eisensteinAnalyticity := by
     have hP := arcDeriv_comp_eq E2_mdifferentiable hF hzEqF hz s
     have hQ := arcDeriv_comp_eq (ModularFormClass.holo E₄) hF hzEqF hz s
     have hR := arcDeriv_comp_eq (ModularFormClass.holo E₆) hF hzEqF hz s
-    have ht : det_eq_sum_vandermonde_div (fun s => 2 * π * I * z s / 12) s = 2 * π * I / 12 * deriv F s := by
+    have ht : intervalDeriv (fun s => 2 * π * I * z s / 12) s = 2 * π * I / 12 * deriv F s := by
       rw [arcDeriv_eq_deriv (f := fun s => 2 * π * I * z s / 12) (H := fun u => 2 * π * I / 12 * F u) (fun t => by simp only [hzEqF t]; ring) s]
       exact ((hF s s.2).differentiableAt.hasDerivAt.const_mul _).deriv
     obtain ⟨r1, r2, hREval⟩ := ramanujan_identities_hold ⟨z s, hz s⟩

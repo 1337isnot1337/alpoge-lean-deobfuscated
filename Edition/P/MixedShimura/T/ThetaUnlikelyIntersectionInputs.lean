@@ -42,45 +42,45 @@ structure ThetaFamilyStructure (g r M : ℕ) (𝒯 : Finset (Finset (LayeredInde
   mono : ∃ e : ℕ, 0 < e ∧ ∀ γ : SubFamily (g + r), FixesLowVectors γ → ∃ (π : UpperIndex r → LayeredIndex g M ≃ LayeredIndex g M) (ζ : PreservesUpper g r M → ℂ),
     (∀ k, ζ k ^ e = 1) ∧ (∀ o, π o = π none) ∧ ∀ T ∈ siegelBlockMatrices g r, ∃ s : ℂ,
       s ^ (2 * e) = (den γ.1 T).det ^ e ∧ ∀ k, co M (act2 γ.1 T) (k.1, π k.1 k.2) = s * ζ k * co M T k
-  mem : ∀ γ, γ ∈ degree_closure_realization g r M ↔ FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (co M T) (co M (act2 γ.1 T))
+  mem : ∀ γ, γ ∈ degree_closure_realization g r M ↔ FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (co M T) (co M (act2 γ.1 T))
   fin : ∃ G : Finset (SubFamily (g + r)), ∀ γ, FixesLowVectors γ → (∀ δ ∈ degree_closure_realization g r M, γ * δ * γ⁻¹ ∈ degree_closure_realization g r M) ∧
     ∃ γ' ∈ G, FixesLowVectors γ' ∧ γ'⁻¹ * γ ∈ degree_closure_realization g r M
   hLiftCongr : ∀ γ ∈ degree_closure_realization g r M, (CongruentMod (2 * M) (castBlock γ.1) 1 ∨ r = 0 ∧ CongruentMod (2 * M) (castBlock γ.1) (-1)) ∧
     ∀ i j, (M : ℤ) ∣ γ.1 (e3 g r (.inl i)) (.inr (Fin.natAdd g j))
-  sep : ∀ T ∈ siegelBlockMatrices g r, ∀ T' ∈ siegelBlockMatrices g r, Orthogonal2 (co M T) (co M T') → ∃ γ ∈ degree_closure_realization g r M, T' = act2 γ.1 T
+  sep : ∀ T ∈ siegelBlockMatrices g r, ∀ T' ∈ siegelBlockMatrices g r, NonzeroScalarProportional (co M T) (co M T') → ∃ γ ∈ degree_closure_realization g r M, T' = act2 γ.1 T
   theta_tangent_eq_zero_of_proportional : ∀ T ∈ siegelBlockMatrices g r, ∀ (Δ : CoordinateFamily (g + r)) (s : ℂ), Δ.IsSymm →
     (∀ k, deriv (fun t : ℂ => co M (T + t • Δ) k) 0 = s * co M T k) → Δ = 0
   tagCoordMap : ∃ C : ℝ, ∀ T ∈ siegelBlockMatrices g r, ∀ U ∈ 𝒯, ∀ X : ℝ, 2 ≤ X → ‖co M T‖ ^ 4 ^ g ≤ X * ‖∏ c ∈ U, co M T (none, c)‖ →
     (∀ o, ‖co M T‖ ≤ X * ‖fun c => co M T (o, c)‖) → ∀ i j, |(hSignSq T i j).im| ≤ C * Real.log X
   proper : ∀ K : Set (PreservesUpper g r M → ℂ), IsCompact K → (∀ x ∈ K, IsAdapted 𝒯 x) → ∃ K' ⊆ siegelBlockMatrices g r, IsCompact K' ∧
-    ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, s • co M T ∈ K → T ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) K'
+    ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, s • co M T ∈ K → T ∈ orbitSet (degree_closure_realization g r M) K'
 structure coefficientSpace (g r M : ℕ) (𝔲 : Sub r) where
   β : Fin (Module.finrank ℚ 𝔲) → PreservesUpper g r M →₀ ℕ
   β' : Fin (Module.finrank ℚ 𝔲) → PreservesUpper g r M →₀ ℕ
   deg : ∀ i, (β i).degree = (β' i).degree
   ind : ∀ S ∈ 𝔲, (∀ i, IsWeightCompatible (Submodule.span ℚ {S}) (β i) (β' i)) → S = 0
 def coefficientSpace.CoordPolynomial {M : ℕ} {𝔲 : Sub r} (Z : coefficientSpace g r M 𝔲) : Set (CoordinateFamily (g + r)) :=
-  {T ∈ siegelBlockMatrices g r | ∀ i, degree_le_of_bounded_shear Z.β (co M T) i ≠ 0 ∧ degree_le_of_bounded_shear Z.β' (co M T) i ≠ 0}
+  {T ∈ siegelBlockMatrices g r | ∀ i, monomialMap Z.β (co M T) i ≠ 0 ∧ monomialMap Z.β' (co M T) i ≠ 0}
 def coefficientSpace.Z {M : ℕ} {𝔲 : Sub r} (Z : coefficientSpace g r M 𝔲) : Set (CoordinateFamily (g + r)) :=
-  {T ∈ siegelBlockMatrices g r | degree_le_of_bounded_shear Z.β (co M T) = degree_le_of_bounded_shear Z.β' (co M T)}
+  {T ∈ siegelBlockMatrices g r | monomialMap Z.β (co M T) = monomialMap Z.β' (co M T)}
 
 def RelativeScaledBasisBound : Prop := ∀ g M, 0 < M → 2 ∣ M → ∀ τ ∈ siegelProof g, (∀ y, eval2 M τ y ≠ 0) ∧
-  (∀ y y', Orthogonal2 (eval2 M τ y) (eval2 M τ y') → ∃ l : SymplecticIndex g → ℤ, y' = y + fun i => (M : ℝ) * l i) ∧
+  (∀ y y', NonzeroScalarProportional (eval2 M τ y) (eval2 M τ y') → ∃ l : SymplecticIndex g → ℤ, y' = y + fun i => (M : ℝ) * l i) ∧
   (∀ (y η : SymplecticIndex g → ℝ) (s : ℂ), (∀ c, HasDerivAt (fun t : ℝ => eval2 M τ (y + t • η) c) (s * eval2 M τ y c) 0) → η = 0) ∧
   ∀ x : LayeredIndex g M → ℂ, x ≠ 0 → (∀ k (P : MvPolynomial (LayeredIndex g M) ℂ), P.IsHomogeneous k →
-    (∀ y, eval (eval2 M τ y) P = 0) → eval x P = 0) → ∃ y, Orthogonal2 (eval2 M τ y) x
+    (∀ y, eval (eval2 M τ y) P = 0) → eval x P = 0) → ∃ y, NonzeroScalarProportional (eval2 M τ y) x
 def hBOne : Prop := ∀ g r, (∀ T ∈ siegelBlockMatrices g r, (∀ (x : SymplecticIndex g → ℚ) (b m : Fin r → ℚ),
     rankStructure T (Sum.elim x (Sum.elim b (-m)) ∘ (e3 g r).symm) = lowerTail (tau2 T) (fun i => x i) (lowerUnit T *ᵥ fun j => m j) *
       ex ((fun j => (m j : ℂ)) ⬝ᵥ (hSignSq T *ᵥ (fun j => (m j : ℂ)) + fun j => (b j : ℂ)) / 2)) ∧
-    (∀ y b c, c.IsSymm → rankStructure (rationalSymplecticAction (group_compatibility_of_lifts 1 b c) T) (group_compatibility_of_lifts 1 b c *ᵥ y) = rankStructure T y) ∧
+    (∀ y b c, c.IsSymm → rankStructure (rationalSymplecticAction (jacobiBlockMatrix 1 b c) T) (jacobiBlockMatrix 1 b c *ᵥ y) = rankStructure T y) ∧
     (∀ y, AnalyticAt ℂ (fun T' : Fin (g + r) → Fin (g + r) → ℂ => rankStructure (Matrix.of T') y) T) ∧
-    ∀ M k, co M T k = eval2 M (tau2 T) (lowerUnit T *ᵥ fun j => mul_vec_eq_of_cm_fixed_torsion k.1 j) k.2 *
-      ex ((fun j => (mul_vec_eq_of_cm_fixed_torsion k.1 j : ℂ)) ⬝ᵥ hSignSq T *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion k.1 j : ℂ)) / 2) ∧ co M T (none, k.2) = bound_of_combined_polynomial_families M (tau2 T) k.2) ∧
+    ∀ M k, co M T k = eval2 M (tau2 T) (lowerUnit T *ᵥ fun j => pairIndicator k.1 j) k.2 *
+      ex ((fun j => (pairIndicator k.1 j : ℂ)) ⬝ᵥ hSignSq T *ᵥ (fun j => (pairIndicator k.1 j : ℂ)) / 2) ∧ co M T (none, k.2) = thetaConstantAtLevel M (tau2 T) k.2) ∧
   ∀ g₁ r₁ M, ∃ (π₁ : PreservesUpper (g₁ + g) (r₁ + r) M → PreservesUpper g₁ r₁ M) (π₂ : PreservesUpper (g₁ + g) (r₁ + r) M → PreservesUpper g r M),
     (∀ s ∈ siegelBlockMatrices g₁ r₁, ∀ T ∈ siegelBlockMatrices g r, ∀ k, co M (reindexedBlockDiagonal s T) k = co M s (π₁ k) * co M T (π₂ k)) ∧
     ∀ k₁ k₂, k₁.1 = none ∨ k₂.1 = none → ∃ k, π₁ k = k₁ ∧ π₂ k = k₂
-def DuplicationModelHeightLowerBound : Prop := ∀ g (c : ℝ), 0 < c → FrobeniusData fun M => ThetaValuesTwoSidedBound g M c
-def unipotentGrowth : Prop := ∀ g, FrobeniusData fun M => ∃ c 𝒯, Good g M c 𝒯
+def DuplicationModelHeightLowerBound : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => ThetaValuesTwoSidedBound g M c
+def unipotentGrowth : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c 𝒯, Good g M c 𝒯
 def ThetaTransformationLaw : Prop := ∀ g (γ : SubFamily g), ∃ e : SymplecticIndex g → ℤ, (CongruentMod 2 γ.1 1 → e = 0) ∧ ∀ τ ∈ siegelProof g, ∃ s : ℂ, s ≠ 0 ∧
   ∀ y, realOrder (act2 γ.1 τ) (toR (intToRat γ.1) *ᵥ y) = s * lowerTail τ (fun i => (e i : ℝ) / 2) y
 def isBoundedMeasurable2 : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ThetaFamilyStructure g r M 𝒯
@@ -108,31 +108,31 @@ def hLambdaR : Prop := ∀ (κ κ' : Type) [Fintype κ] [Fintype κ'] (K : Subfi
   growthRate K x + growthRate (kerFixedField K x) y = growthRate K y + growthRate (kerFixedField K y) x ∧ (IsRatioAlgebraic K x y ↔ growthRate (kerFixedField K x) y = 0) ∧
   ∀ K', K ≤ K' → growthRate K' x ≤ growthRate K x ∧ ((∀ t ∈ K', IsAlgebraic K t) → growthRate K' x = growthRate K x)
 def IsTaylorDominated : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ∀ T ∈ siegelBlockMatrices g r,
-  growthRate (kerFixedField F.AlgNumbers (bound_of_combined_polynomial_families M (tau2 T))) (co M T) + sd (tau2 T) ≤ hFinMod (partner T) T
+  growthRate (kerFixedField F.AlgNumbers (thetaConstantAtLevel M (tau2 T))) (co M T) + sd (tau2 T) ≤ hFinMod (partner T) T
 def BoundedDiagonalTorsion : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ∀ (𝔥 : Lie (g + r)) T, IsAdmissibleExtension 𝔥 T →
-  T ∈ closure {T' ∈ scheme_bound_of_auxiliary_inputs 𝔥 T | ∀ c₀ k, co M T' k / co M T' c₀ ∈ F.AlgNumbers}
+  T ∈ closure {T' ∈ lieLocus 𝔥 T | ∀ c₀ k, co M T' k / co M T' c₀ ∈ F.AlgNumbers}
 def uniformThetaSelfBound : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ∀ (𝔥 : Lie (g + r)) T, IsAdmissibleExtension 𝔥 T →
-  (∀ T' ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, growthRate F.AlgNumbers (co M T') ≤ hFinMod 𝔥 T) ∧ (∃ T' ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, growthRate F.AlgNumbers (co M T') = hFinMod 𝔥 T ∧
-    scheme_bound_of_auxiliary_inputs 𝔥 T ⊆ F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) F.AlgNumbers T') ∧ F.idealDefinedOver (co M) F.AlgNumbers (scheme_bound_of_auxiliary_inputs 𝔥 T) ∧
+  (∀ T' ∈ lieLocus 𝔥 T, growthRate F.AlgNumbers (co M T') ≤ hFinMod 𝔥 T) ∧ (∃ T' ∈ lieLocus 𝔥 T, growthRate F.AlgNumbers (co M T') = hFinMod 𝔥 T ∧
+    lieLocus 𝔥 T ⊆ F.pointClosureOver (siegelBlockMatrices g r) (co M) F.AlgNumbers T') ∧ F.idealDefinedOver (co M) F.AlgNumbers (lieLocus 𝔥 T) ∧
   ∀ x, IsAdapted 𝒯 x → (∀ k (P : MvPolynomial (PreservesUpper g r M) ℂ), P.IsHomogeneous k →
-    (∀ T' ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, eval (co M T') P = 0) → eval x P = 0) → ∃ T' ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, Orthogonal2 (co M T') x
+    (∀ T' ∈ lieLocus 𝔥 T, eval (co M T') P = 0) → eval x P = 0) → ∃ T' ∈ lieLocus 𝔥 T, NonzeroScalarProportional (co M T') x
 def DefiningMatrixHeightBound : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → (∃ blockFamily2, F.ImportedModel (siegelBlockMatrices g r) (co M) blockFamily2) ∧ F.idealDefinedOver (co M) F.AlgNumbers (siegelBlockMatrices g r)
 def AnalyticCurveStatement : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ∀ (𝔲 : Sub r) (D : AsympMonotone g r M 𝔲),
   (∃ 𝒮 : Set (coefficientSpace g r M 𝔲), 𝒮.Finite ∧ ∀ T ∈ siegelBlockMatrices g r, ∃ Z ∈ 𝒮, T ∈ Z.CoordPolynomial) ∧ ∀ Z : coefficientSpace g r M 𝔲, ∀ T ∈ Z.CoordPolynomial,
-    scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T ⊆ Z.CoordPolynomial ∧ (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T ∩ Z.Z).Countable ∧ (T ∈ Z.Z → IsRatioAlgebraic ⊥ (D.θ T) (co M T)) ∧
+    lieLocus (modular_uniform_below_budget g 𝔲) T ⊆ Z.CoordPolynomial ∧ (lieLocus (modular_uniform_below_budget g 𝔲) T ∩ Z.Z).Countable ∧ (T ∈ Z.Z → IsRatioAlgebraic ⊥ (D.θ T) (co M T)) ∧
     ∃ S : (Fin (g + r) → Fin (g + r) → ℂ) → Fin r → Fin r → ℂ, AnalyticAt ℂ S T ∧
       ∀ᶠ T' : CoordinateFamily (g + r) in 𝓝[siegelBlockMatrices g r] T, Matrix.of (S T') ∈ baseChangeSubmodule ℂ 𝔲 ∧ T' + idempotent_combination_mul g (Matrix.of (S T')) ∈ Z.Z
 def MonomialCoordinateCompatibility : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ∀ (𝔲 : Sub r) (D : AsympMonotone g r M 𝔲), F.idealDefinedOver D.θ F.AlgNumbers (siegelBlockMatrices g r) ∧
   (∀ (K : Subfield ℂ), F.formsOver D.θ K ⊆ F.formsOver (co M) K ∧ (∀ W, F.Closed2 (siegelBlockMatrices g r) (F.formsOver D.θ K) W ↔
-    F.Closed2 (siegelBlockMatrices g r) (F.formsOver (co M) K) W ∧ ∀ T ∈ W, scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T ⊆ W) ∧
+    F.Closed2 (siegelBlockMatrices g r) (F.formsOver (co M) K) W ∧ ∀ T ∈ W, lieLocus (modular_uniform_below_budget g 𝔲) T ⊆ W) ∧
     ∀ T ∈ siegelBlockMatrices g r, growthRate K (D.θ T) ≤ growthRate K (co M T) ∧ growthRate K (co M T) ≤ growthRate K (D.θ T) + Module.finrank ℚ 𝔲 ∧
-      (IsAlgClosed K → F.dim (siegelBlockMatrices g r) D.coordForm (D.compare_of_coordinate_dependence K T) = growthRate K (D.θ T)) ∧
-      (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T ⊆ F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) K T → growthRate K (co M T) = growthRate K (D.θ T) + Module.finrank ℚ 𝔲)) ∧
+      (IsAlgClosed K → F.dim (siegelBlockMatrices g r) D.coordForm (D.pointClosureOver K T) = growthRate K (D.θ T)) ∧
+      (lieLocus (modular_uniform_below_budget g 𝔲) T ⊆ F.pointClosureOver (siegelBlockMatrices g r) (co M) K T → growthRate K (co M T) = growthRate K (D.θ T) + Module.finrank ℚ 𝔲)) ∧
   ∀ γ, FixesLowVectors γ → F.IsZeroLocusCorrespondence (siegelBlockMatrices g r) D.coordForm fun T T' => T ∈ siegelBlockMatrices g r ∧ T' = act2 γ.1 T
-def BoundedModelPairsExist : Prop := ∀ g, FrobeniusData fun M => ∀ r (𝔮 𝔟 ambientLie : Lie (g + r)) uPrime2 (a a' : CoordinateFamily (g + r)), AdmissibleLieDecomposition 𝔮 𝔟 ambientLie uPrime2 → IsAdmissibleExtension 𝔮 a →
-  a' ∈ scheme_bound_of_auxiliary_inputs 𝔟 a → IsAdmissibleExtension ambientLie a' →
+def BoundedModelPairsExist : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (𝔮 𝔟 ambientLie : Lie (g + r)) uPrime2 (a a' : CoordinateFamily (g + r)), AdmissibleLieDecomposition 𝔮 𝔟 ambientLie uPrime2 → IsAdmissibleExtension 𝔮 a →
+  a' ∈ lieLocus 𝔟 a → IsAdmissibleExtension ambientLie a' →
     (∀ 𝔲 (D : AsympMonotone g r M 𝔲) (D₁ : AsympMonotone g r M uPrime2), modular_uniform_below_budget g 𝔲 ≤ 𝔟 → IsRatioAlgebraic F.AlgNumbers (D.θ a) (D₁.θ a')) ∧
     ∃ 𝒬 : Finset (MvPolynomial (PreservesUpper g r M × PreservesUpper g r M) ℂ), (∀ P ∈ 𝒬, (∀ m, P.coeff m ∈ F.AlgNumbers) ∧ ∃ k, P.IsHomogeneous k) ∧
       ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, (∀ P ∈ 𝒬, eval (fun k => co M p k.1 * co M p' k.2) P = 0) ↔
-        ∃ γ ∈ degree_closure_realization g r M, ∃ γ' ∈ degree_closure_realization g r M, IsAdmissibleExtension 𝔮 (act2 γ.1 p) ∧ IsAdmissibleExtension ambientLie (act2 γ'.1 p') ∧ act2 γ'.1 p' ∈ scheme_bound_of_auxiliary_inputs 𝔟 (act2 γ.1 p)
+        ∃ γ ∈ degree_closure_realization g r M, ∃ γ' ∈ degree_closure_realization g r M, IsAdmissibleExtension 𝔮 (act2 γ.1 p) ∧ IsAdmissibleExtension ambientLie (act2 γ'.1 p') ∧ act2 γ'.1 p' ∈ lieLocus 𝔟 (act2 γ.1 p)
 end MixedShimura2

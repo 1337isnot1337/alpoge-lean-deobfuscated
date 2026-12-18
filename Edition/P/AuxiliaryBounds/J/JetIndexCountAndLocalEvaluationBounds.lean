@@ -114,7 +114,7 @@ theorem tower_error_le {supportedSet d H : ℝ} (hOneLeScale12 : 1 ≤ supported
 
 theorem exists_weighted_dim_jump_bound : ∃ c : ℝ, ∀ {k : ℕ} (E : h.ExpansionData k) (s : Finset (Place2 L)) (x : Place2 L → ℝ),
     (∀ p ∈ s, ∃ E' : LocalModels.Data2 (h.A.res p.1.P).M k, E.IsReduction p E' ∧
-      x p = ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e))) →
+      x p = ∑ e ∈ Finset.Icc 1 (2 * E.degree2), (FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e))) →
     ∑ p ∈ s, x p * h.logPrimeWeight p ≤
       2 * E.degree2 * (∑ v, h.negativeDegreeIntegral (E.z v) + c * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)) := by
   classical
@@ -130,7 +130,7 @@ theorem exists_weighted_dim_jump_bound : ∃ c : ℝ, ∀ {k : ℕ} (E : h.Expan
   have hH : (1 : ℝ) ≤ (E.H : ℝ) := by exact_mod_cast E.one_le
   have key : ∀ e ∈ Finset.Icc 1 (2 * E.degree2), ∀ g : Place2 L → ℝ,
       (∀ p ∈ s, ∃ E' : LocalModels.Data2 (h.A.res p.1.P).M k, E.IsReduction p E' ∧
-        g p = FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)) →
+        g p = FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)) →
       ∑ p ∈ s, g p * h.logPrimeWeight p ≤ ∑ v, h.negativeDegreeIntegral (E.z v) + c * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) := by
     intro e he g hg
     obtain ⟨he1, heLeTotalRadius⟩ := Finset.mem_Icc.1 he
@@ -171,8 +171,8 @@ theorem exists_weighted_dim_jump_bound : ∃ c : ℝ, ∀ {k : ℕ} (E : h.Expan
     rw [hSumByPrime]
     linarith
   set g : ℕ → Place2 L → ℝ := fun e p =>
-    if hp : p ∈ s then FiniteRankModel.size2 ((hx p hp).choose.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) else 0 with hgDef2
-  have hgs : ∀ e, ∀ p (hp : p ∈ s), g e p = FiniteRankModel.size2 ((hx p hp).choose.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) := by
+    if hp : p ∈ s then FiniteRankModel.size2 ((hx p hp).choose.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) else 0 with hgDef2
+  have hgs : ∀ e, ∀ p (hp : p ∈ s), g e p = FiniteRankModel.size2 ((hx p hp).choose.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) := by
     intro e p hp
     simp [hgDef2, hp]
   calc ∑ p ∈ s, x p * h.logPrimeWeight p = ∑ e ∈ Finset.Icc 1 (2 * E.degree2), ∑ p ∈ s, g e p * h.logPrimeWeight p := by

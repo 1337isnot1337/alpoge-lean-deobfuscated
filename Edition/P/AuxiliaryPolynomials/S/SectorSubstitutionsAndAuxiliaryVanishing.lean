@@ -47,7 +47,7 @@ private theorem second_weight_ge_of_swap_vanishing {P : CoordPolynomial K (const
     simp only [SevenSlotEmbedding.mapCoordIndex, Prod.mk.injEq] at h1
     exact Subtype.ext (Prod.ext (swapSlots_injective h1.1) h1.2)
   rw [sector_one_action_eq_rename] at h
-  have hmem := mem_weightedDegGeOne.1 h _
+  have hmem := mem_weightAtLeast_iff.1 h _
     (by rw [support_rename_of_injective hinj]; exact Finset.mem_image_of_mem _ ha)
   rw [SevenSlotEmbedding.indexWeight_mapDomain_reindex] at hmem
   have hω : (fun k => indicatorWeight2 {(0 : Fin 2)} (swapSlots k)) = indicatorWeight2 {1} := by
@@ -90,7 +90,7 @@ theorem supportToVanishing : auxiliaryPolynomialReduction := by
     · have h1 := second_weight_ge_of_swap_vanishing (hPApply 1).1 ha
       show indexWeight p (indicatorWeight2 {0}) a ≤ _
       linarith
-    · have h0 := mem_weightedDegGeOne.1 (hPApply 0).1 a (by rwa [sector_zero_action_eq_self])
+    · have h0 := mem_weightAtLeast_iff.1 (hPApply 0).1 a (by rwa [sector_zero_action_eq_self])
       show indexWeight p (indicatorWeight2 {1}) a ≤ _
       linarith
   ·
@@ -98,8 +98,8 @@ theorem supportToVanishing : auxiliaryPolynomialReduction := by
     have hPv := (hPApply v).2 e he
     have hLoc := hloc p K m e _ _ hpe hPv
     rw [eval_power_product_frame_subst] at hLoc
-    refine mem_vanishingConditions_iff.2 fun I b hb => ?_
-    have hd := hAux p K m (eventual_base_mem (WittVector p K) v) (sectorMatrix (WittVector p K) v) e _ P I
+    refine mem_local_jet_space_iff.2 fun I b hb => ?_
+    have hd := hAux p K m (sectorMatrixInv (WittVector p K) v) (sectorMatrix (WittVector p K) v) e _ P I
       (sectorMatrix_mul_inverse _ v) hLoc
     rw [local_jet_eq_sector_action] at hb
     have hle := le_add_of_pow_dvd hd hb

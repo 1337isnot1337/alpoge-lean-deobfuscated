@@ -14,7 +14,7 @@ open PureShimura2.Top.U hiding Condition
 open PureShimura2.W (reindexRat isIrreducibleDatum)
 variable {F G : Sc} {R n m : ℕ} {D H : Datum2}
 
-theorem exists_bounded_factor_replacement (g : GroundRelation F) (li : GaloisAnnihilatorHeightBound F) (hSignSq : tripleNormLimit F) (sub : BoundedSubdatumBasis F) (d : isBoundedDatum D R) {ι π} (s : Top.U.Condition D.L H.L ι π) (e : realMatrix π *ᵥ D.y₀ = H.y₀) :
+theorem exists_bounded_factor_replacement (g : MonotoneWithAckermannLowerBound F) (li : BoundedLinearSystemSolutions F) (hSignSq : tripleNormLimit F) (sub : BoundedSubdatumBasis F) (d : isBoundedDatum D R) {ι π} (s : Top.U.Condition D.L H.L ι π) (e : realMatrix π *ᵥ D.y₀ = H.y₀) :
     ∃ (H' : Datum2) (ι' : _) (π' : _), Top.U.Condition D.L H'.L ι' π' ∧ realMatrix π' *ᵥ D.y₀ = H'.y₀ ∧ (isBoundedDatum H' (F^[6] R) ∧ ReducedFourVertexData (F^[6] R) π' ∧ ReducedFourVertexData (F^[6] R) ι') ∧
       ∀ x, π' *ᵥ x = 0 ↔ π *ᵥ x = 0 := by
   obtain ⟨d1, d2⟩ := bounded_datum_iff_lattice_and_point.1 d
@@ -36,7 +36,7 @@ theorem exists_bounded_factor_replacement (g : GroundRelation F) (li : GaloisAnn
     rw [t.ackermann_bound_add_one_le_of_lt] at this
     exact alg_bound_mono (this k j) (up g R 3 5)
   · rw [← Matrix.one_mul π, ← hFirstCardLe, Matrix.mul_assoc, ← mulVec_mulVec, a, mulVec_zero]
-theorem bounded_simple_decomposition (h : DominatesIterates F G) (li : GaloisAnnihilatorHeightBound F) (hSignSq : tripleNormLimit F) (sub : BoundedSubdatumBasis F) : BoundedSimpleDecomposition G := fun _ R d =>
+theorem bounded_simple_decomposition (h : DominatesIterates F G) (li : BoundedLinearSystemSolutions F) (hSignSq : tripleNormLimit F) (sub : BoundedSubdatumBasis F) : BoundedSimpleDecomposition G := fun _ R d =>
   let ⟨m, l, E, π, ι, a, b⟩ := exists_simple_decomposition _ fun _ _ _ => exists_bounded_factor_replacement h.1 li hSignSq sub d
   ⟨m, l, E, π, ι, fun j => ⟨bounded_datum_mono (h.iterate_le_dominating_scale R 6) (a j).1.1, (a j).2.1, Condition.mono (h.iterate_le_dominating_scale R 6) (a j).1.2.1, Condition.mono (h.iterate_le_dominating_scale R 6) (a j).1.2.2, (a j).2.2⟩, b⟩
 

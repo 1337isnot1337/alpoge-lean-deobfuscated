@@ -34,8 +34,8 @@ theorem CanonicalHeights2.P.height_condition_of_subgroup_vanishing (slot_degree_
   obtain ⟨γ, w, b, g₀, u₀, hw, hEventual⟩ := ProjectiveFrameRigidity.exists_signed_equations_for_projective_frame (fun a : boundedSignedSums S N => x a) fun l hl => by
     obtain ⟨a, ha⟩ := ProjectiveFrameRigidity.gen x (VanishesToOrder x) (fun _ => Iff.rfl) m.right_base_of_compatible_forms.exists_torsion_mul_eval_ne_zero m.right_base_of_compatible_forms.lin (l ∘ (Fintype.equivFin ι).symm) fun _ => hl _
     by_contra! n
-    have e : ∀ (p : hFLe3 (card ι) ι) (z : ι → Q), (fun q : (Fin (card ι) → ι) × (Fin 0 → ι) => p q.1) ⬝ᵥ toTensor2 (degree_le_of_bounded_shear _ z) (degree_le_of_bounded_shear 0 z) = p ⬝ᵥ degree_le_of_bounded_shear _ z :=
-      fun p z => by simp [dotProduct, Fintype.sum_prod_type, toTensor2, degree_le_of_bounded_shear]
+    have e : ∀ (p : HomogeneousFormCoeffs (card ι) ι) (z : ι → Q), (fun q : (Fin (card ι) → ι) × (Fin 0 → ι) => p q.1) ⬝ᵥ toTensor2 (tensorPower _ z) (tensorPower 0 z) = p ⬝ᵥ tensorPower _ z :=
+      fun p z => by simp [dotProduct, Fintype.sum_prod_type, toTensor2, tensorPower]
     refine ha ((ProjectiveFrameRigidity.pairing5 _ _).symm.trans (den a _ _ fun a' h' => (e _ _).symm.trans
       (vanishing_on_generated_subgroup ι ι T x x L L (card ι) 0 _ S eq.ResidueVector eq.ResidueVector (fun a'' h'' => ?_) a' h')))
     rw [mul_zero, zero_add, one_pow, mul_one, ← hN] at h''

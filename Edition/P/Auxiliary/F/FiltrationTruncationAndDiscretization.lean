@@ -17,9 +17,9 @@ namespace AuxiliaryTheory
 namespace Filtration2.FiltrationCalculus
 variable {L : Type*} [CompleteValuedLattice L]
 
-theorem admissible_id : FrobeniusData id := ⟨monotone_id, 1, fun a => by simp⟩
+theorem admissible_id : MonotoneWithLinearGrowth id := ⟨monotone_id, 1, fun a => by simp⟩
 
-theorem admissible_clamp (A : ℝ≥0) : FrobeniusData fun a => max (-A) (min A a) := by
+theorem admissible_clamp (A : ℝ≥0) : MonotoneWithLinearGrowth fun a => max (-A) (min A a) := by
   refine ⟨monotone_const.max (monotone_const.min monotone_id), A, fun a => ?_⟩
   have hA : (0 : ℝ) ≤ A := A.2
   have bound : |max (-(A : ℝ)) (min A a)| ≤ A :=
@@ -43,7 +43,7 @@ theorem sub_gridFloor_mem_Icc {δ : ℝ} (hδ : 0 < δ) (θ a : ℝ) : a - (θ +
   have h₂ := (div_lt_iff₀' hδ).1 (Int.lt_floor_add_one ((a - θ) / δ))
   constructor <;> linarith
 
-theorem admissible_gridFloor {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : FrobeniusData fun a => θ + δ * ⌊(a - θ) / δ⌋ := by
+theorem admissible_gridFloor {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : MonotoneWithLinearGrowth fun a => θ + δ * ⌊(a - θ) / δ⌋ := by
   refine ⟨fun a b h => ?_, 1 + δ, fun a => ?_⟩
   · have : ⌊(a - θ) / δ⌋ ≤ ⌊(b - θ) / δ⌋ := Int.floor_mono (by gcongr)
     gcongr
@@ -51,24 +51,24 @@ theorem admissible_gridFloor {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : FrobeniusDat
     have h₃ := mul_nonneg hδ.le (abs_nonneg a)
     exact abs_le.2 ⟨by linarith [neg_abs_le a], by linarith [le_abs_self a]⟩
 
-theorem dist_comp_sq (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (x : Filtration2 L) :
-    dist (comp φ hφ x) (comp ψ hψ x) ^ 2 = ∫ a, (φ a - ψ a) ^ 2 ∂x.extendedGroupLaw := by
+theorem dist_comp_sq (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (x : Filtration2 L) :
+    dist (comp φ hφ x) (comp ψ hψ x) ^ 2 = ∫ a, (φ a - ψ a) ^ 2 ∂x.marginalMeasure := by
   have m₁ := hφ.mono.measurable
   have m₂ := hψ.mono.measurable
-  rw [dist_sq_eq_integral_shiftOverlap, jointMeasure_comp, jointMeasure_self, Measure.map_map (by fun_prop) (by fun_prop),
+  rw [dist_sq_eq_integral_sq_sub, jointMeasure_comp, jointMeasure_self, Measure.map_map (by fun_prop) (by fun_prop),
     integral_map (by fun_prop) (by fun_prop)]
   rfl
 
-theorem dist_comp_sq2 {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) :
-    dist x (comp φ h x) ^ 2 = ∫ a, (a - φ a) ^ 2 ∂x.extendedGroupLaw := by
+theorem dist_comp_sq2 {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) :
+    dist x (comp φ h x) ^ 2 = ∫ a, (a - φ a) ^ 2 ∂x.marginalMeasure := by
   simpa only [comp_id2, id_eq] using dist_comp_sq id φ admissible_id h x
 
-theorem lipschitz_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) {K : ℝ≥0} (hK : LipschitzWith K φ) :
+theorem lipschitz_comp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) {K : ℝ≥0} (hK : LipschitzWith K φ) :
     LipschitzWith K (comp φ h : Filtration2 L → Filtration2 L) := by
   have m := h.mono.measurable
   refine LipschitzWith.of_dist_le_mul fun x y => ?_
   refine (sq_le_sq₀ dist_nonneg (by positivity)).1 ?_
-  rw [mul_pow, dist_sq_eq_integral_shiftOverlap, dist_sq_eq_integral_shiftOverlap, jointMeasure_comp,
+  rw [mul_pow, dist_sq_eq_integral_sq_sub, dist_sq_eq_integral_sq_sub, jointMeasure_comp,
       integral_map (by fun_prop) (by fun_prop), ← integral_const_mul]
   refine integral_mono_of_nonneg (.of_forall fun p => sq_nonneg _)
     (((memLp_fst_jointMeasure x y).sub (memLp_snd_jointMeasure x y)).integrable_sq.const_mul _) (.of_forall fun p => ?_)
@@ -79,7 +79,7 @@ theorem lipschitz_truncate (A : ℝ≥0) : LipschitzWith 1 (truncate2 A : Filtra
   rw [show (truncate2 A : Filtration2 L → Filtration2 L) = comp _ (admissible_clamp A) from funext (truncate_eq_comp A _)]
   exact lipschitz_comp _ (lipschitzWith_clamp A)
 
-theorem dist_truncate_sq (A : ℝ≥0) (x : Filtration2 L) : dist x (x.truncate2 A) ^ 2 = ∫ a, (max (|a| - A) 0) ^ 2 ∂x.extendedGroupLaw := by
+theorem dist_truncate_sq (A : ℝ≥0) (x : Filtration2 L) : dist x (x.truncate2 A) ^ 2 = ∫ a, (max (|a| - A) 0) ^ 2 ∂x.marginalMeasure := by
   rw [truncate_eq_comp A (admissible_clamp A), dist_comp_sq2]
   simp only [sub_clamp_sq]
 
@@ -102,13 +102,13 @@ theorem dist_le_of_le_translate {x y : Filtration2 L} {δ : ℝ} (hδ : 0 ≤ δ
   have down := ae_fst_le_snd_add_of_le_translate h₂
   rw [jointMeasure_swap x y] at down
   rw [← jointMeasure_univ x y]
-  refine le_of_sq_eq_integral_sq_of_ae_bound hδ (dist_sq_eq_integral_shiftOverlap x y) ?_
+  refine le_of_sq_eq_integral_sq_of_ae_bound hδ (dist_sq_eq_integral_sq_sub x y) ?_
   filter_upwards [up, ae_of_ae_map measurable_swap.aemeasurable down] with p hp hq
   rw [Prod.fst_swap, Prod.snd_swap] at hq
   exact abs_le.2 ⟨by linarith, by linarith⟩
 
 theorem tendsto_truncate (x : Filtration2 L) : Tendsto (fun A : ℝ≥0 => truncate2 A x) atTop (𝓝 x) := by
-  have lim : Tendsto (fun A : ℝ≥0 => ∫ a, (max (|a| - A) 0) ^ 2 ∂x.extendedGroupLaw) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.extendedGroupLaw)) := by
+  have lim : Tendsto (fun A : ℝ≥0 => ∫ a, (max (|a| - A) 0) ^ 2 ∂x.marginalMeasure) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.marginalMeasure)) := by
     refine tendsto_integral_filter_of_dominated_convergence (fun a => a ^ 2) (.of_forall fun A => by fun_prop)
       (.of_forall fun A => .of_forall fun a => ?_) (memLp_two_id2 x).integrable_sq (.of_forall fun a => ?_)
     · rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs a]

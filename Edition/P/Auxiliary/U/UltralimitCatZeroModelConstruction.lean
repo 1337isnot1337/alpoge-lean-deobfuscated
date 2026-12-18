@@ -16,7 +16,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone weightData2
 namespace FinitePlace2
@@ -127,4 +127,4 @@ theorem exists_finite_place_model (u : ℕ → ℕ) :
       fun _ => MetricUltralimit.mk FrameReduction.base_proof, fun h => absurd h ok⟩
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

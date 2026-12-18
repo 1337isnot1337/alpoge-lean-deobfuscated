@@ -13,13 +13,13 @@ noncomputable section
 namespace PureShimura2.AlgebraicIdempotentExists.Q
 open Matrix Complex PureShimura2.Z.logT
 open Transfer4 (Lower2)
-open W (reindexRat AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative Le ExplicitAbc CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement expTwoPiIDeriv)
-open hPowDiv2 (hasBoundedRepresentationData)
+open W (reindexRat AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative Le ExplicitAbc CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement domainComplexDimension)
+open SubdataAndModularForms (hasBoundedRepresentationData)
 open W.BoundedIntegralClosure (bounded_integrality_closure)
 open GeometricPointStabilizers (SymplecticGrowth ThetaHeightUnderHeckeBound)
 variable {D₀ D : Datum2} {κ κ' : Type} [Fintype κ] [Fintype κ'] {B B' : ℝ}
 
-variable (S : Scheme2) (R : ∀ D : Datum2, ℕ → (Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ) → MvPolynomial (Fin (expTwoPiIDeriv D + 1)) ℂ → Prop)
+variable (S : Scheme2) (R : ∀ D : Datum2, ℕ → (Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ) → MvPolynomial (Fin (domainComplexDimension D + 1)) ℂ → Prop)
 theorem uniform_theta_bounds_of_family (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (seq2 : thetaComparisonOfDegreeBounds) (cr : hasBoundedRepresentationData D₀) (al : HasBoundedAnnihilatingPolynomial (S.C D₀)) (h : ∀ n, ∃ (c : ℕ) (r : Datum2 → ℕ → ℕ)
     (z : ∀ D M, Vec2 D.n ℝ → Fin (r D M) → ℂ), ∀ D ι X, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → 3 ≤ X →
     (∃ w, CoordinateRankEmbedding D 3 w (z D 3) ((X + 2) ^ c) ∧ scaledOrbitSet D 3 w ((S.C D).θ 3) (z D 3) ∧ ∀ Ξ : Finset _, ↑Ξ ⊆ D.X →
@@ -77,7 +77,7 @@ theorem uniform_theta_bounds_of_family (height_bound_of_offdiag : FunctionalTran
   · simp only [Pi.smul_apply, smul_eq_mul]
     ring
 
-theorem scheme_theta_comparison_consequences (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (seq2 : thetaComparisonOfDegreeBounds) (h : hLtMulDivSucc.ModelProjectiveEmbeddingBounds S) : Auxiliary56.consequencesOfThetaComparison S := fun D₀ cr al n =>
+theorem scheme_theta_comparison_consequences (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (seq2 : thetaComparisonOfDegreeBounds) (h : ModelValuationsAndHeights.ModelProjectiveEmbeddingBounds S) : Auxiliary56.consequencesOfThetaComparison S := fun D₀ cr al n =>
   (uniform_theta_bounds_of_family S (fun D w s 𝔇 => ∃ β h, Auxiliary56.IsGoodSection D 3 w s 𝔇 β h) height_bound_of_offdiag seq2 cr al (fun n => (h D₀ cr n).imp fun _ => .imp fun _ => .imp
     fun _ h D ι X a b c d => (h D ι X 3 a b c three_pos dvd_rfl d).imp_left (.imp fun _ e => ⟨e.1, e.2.1, fun Ξ q =>
       let ⟨s, 𝔇, β, g, u, v⟩ := e.2.2 Ξ q; ⟨s, 𝔇, u, β, g, v⟩⟩)) n).imp fun _ h D ι X a b c =>

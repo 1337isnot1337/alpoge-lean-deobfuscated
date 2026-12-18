@@ -38,7 +38,7 @@ end SpecialisationExistence
 open SpecialisationExistence in
 theorem exists_specialisation_of_finset : ExceptionalOrSpecializationPoint := by
   intro G hG hEstimates hAuxPolynomial2 g σ ν _ _ _ _ S X c' x' 𝒢 hS hFewOpt F _ c x hspec
-  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hS.indep }
+  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.restrictedCoordinates c' (x' ∘ .inl), indep := hS.indep }
   have hGLeIter : G g ≤ G^[30] g := iterate_growth_mono4 hG (i := 1) (by norm_num) g
   have hcard := hS.card_le
   have hGraded : E.StructuralData (G^[30] g) (Sum.elim c' x') := by

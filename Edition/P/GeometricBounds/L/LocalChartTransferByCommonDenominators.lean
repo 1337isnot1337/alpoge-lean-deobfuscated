@@ -98,7 +98,7 @@ theorem monomial_chart_localization_of_fg : LocalizationTransferReduction := by
   let f : Fin n ⊕ (G × Fin n) ⊕ (Σ i, generators14 i) ⊕ Fin d ⊕ Bool → K :=
     Sum.elim z (Sum.elim (fun p => c p.1 p.2) (Sum.elim (fun p => (p.2 : K) / z p.1)
       (Sum.elim (fun j => y j / y l) fun b => cond b
-        (importedHeightGapProof (fun j => y j / y l) / ∏ i, z i ^ a i) ((∏ i, z i ^ a i) / importedHeightGapProof fun j => y j / y l))))
+        (pairwiseDiffProduct (fun j => y j / y l) / ∏ i, z i ^ a i) ((∏ i, z i ^ a i) / pairwiseDiffProduct fun j => y j / y l))))
   have hf : ∀ x, f x ∈ localizationSet A q := by
     rintro (i | ⟨g, i⟩ | ⟨i, g⟩ | j | (_ | _))
     · exact (hL.mem i).1

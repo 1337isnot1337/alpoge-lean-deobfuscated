@@ -92,16 +92,16 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
   have hgLeK2 : g i f ≤ k := hgEq ▸ Nat.lt_succ_iff.1 (x.2.2.1 i f).2
   have hgOne : (1 : ℝ) ≤ g i f := Nat.one_le_cast.2 hgPos
   have hGLeK : (g i f : ℝ) ≤ k := Nat.cast_le.2 hgLeK2
-  show _ ∈ LevelVector p (coordinateDepth ι κ φ n s) N y' (((stageExpression2 κ n x i ⊓ product_le_sections κ n i) ⊓ baseConstraint κ n) ⊓
+  show _ ∈ LevelVector p (coordinateDepth ι κ φ n s) N y' (((stageExpression2 κ n x i ⊓ stageGridConstraint κ n i) ⊓ baseConstraint κ n) ⊓
     .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) + errorThreshold2 k s)))
   rw [expression_image_inf_eq_sup, expression_image_inf_eq_sup, expression_image_inf_eq_sup, hgEq]
   obtain ⟨Z₀, hZZeroEq⟩ : ∃ Z₀, Z₀ = LevelVector p (coordinateDepth ι κ φ n s) N y' (stageExpression2 κ n x i) ⊔
-      LevelVector p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ⊔
+      LevelVector p (coordinateDepth ι κ φ n s) N y' (stageGridConstraint κ n i) ⊔
     LevelVector p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n) ⊔ LevelVector p (coordinateDepth ι κ φ n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i f) + errorThreshold2 k s))) := ⟨_, rfl⟩
   have hPrefixLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (stageExpression2 κ n x i) ≤ Z₀ :=
     hZZeroEq ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-  have hProductLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ≤ Z₀ :=
+  have hProductLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (stageGridConstraint κ n i) ≤ Z₀ :=
       hZZeroEq ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
   have hBaseLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n) ≤ Z₀ :=
       hZZeroEq ▸ le_sup_of_le_left le_sup_right
@@ -172,7 +172,7 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
       refine CoverStage.map_mem_of_support_monomials_mem2 (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ =>
           n) r) (Z := Z.comap (LinearMap.mulRight _ C))
         fun a ha => (hZSpec _).2 ?_
-      have h1 := mem_weightedDegGeOne.1 (pow_le_weightAtLeast_mul inf_le_left b hB) a ha
+      have h1 := mem_weightAtLeast_iff.1 (pow_le_weightAtLeast_mul inf_le_left b hB) a ha
       have h2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 (pow_le_weightAtMost_mul inf_le_right b hB) a ha)
           (by linarith : (0 : ℝ) ≤ k)
       have := mem_expression_image_iff.2 (hY i a _ _ (by linarith) (mul_mem_weightAtMost

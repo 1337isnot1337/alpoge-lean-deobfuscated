@@ -125,10 +125,10 @@ theorem pairing_gain_single_update (hI : AdaptedPathDistanceIdentity h) (p : Pla
   · subst hc
     simp [box_zero]
   · have hc' : (0 : ℝ) < c := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hc)
-    have hp : ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ)).IsAdapted2 := (partitionPath_isAdapted hDataZ.1).imp fun _ hq => hq.scale_transfer_props hc'
-    have hF : h.W.F ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ)) = c • partitionValue h.W Z :=
+    have hp : ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ)).IsFinitelyAdapted := (partitionPath_isAdapted hDataZ.1).imp fun _ hq => hq.rescaleTime hc'
+    have hF : h.W.F ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ)) = c • partitionValue h.W Z :=
       h.W.scale c _ hc (partitionPath_isAdapted hDataZ.1)
-    have hu : PrimeCoordinates.Invariant2 Z (h.W.F ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ))) := by
+    have hu : PrimeCoordinates.Invariant2 Z (h.W.F ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ))) := by
       rw [hF]; exact (stabilizer_fixed_closed_subcone Z).1.smul c _ (partitionElement_fixedByStabilizer hDataZ.1)
     have hr' := pairing_add_gram_le hI p hDataZ hp hu hP.2 hP.1.mean2 hy.mean2
     rwa [hF, inner_smul_right2] at hr'
@@ -137,8 +137,8 @@ theorem dist_scaled_neg_top (hI : AdaptedPathDistanceIdentity h) (p : Place2 L) 
     dist ((h.stageFactor p).nu2 (t • c • B.neg2 h.W)) ((h.stageFactor p).nu2 (t • c • B.top h.W)) =
       t * dist (c • B.neg2 h.W) (c • B.top h.W) := by
   have hL : Loc Y := hB.compare_of_coordinate_dependence
-  have hn : (PartitionPath.move (↑B.g) (PartitionPath.negStep ⊤ B.I)).IsAdapted2 :=
-    PartitionPath.IsAdapted2.move (⟨B.I, PartitionPath.supported_negative_step le_top⟩ : (PartitionPath.negStep ⊤ B.I).IsAdapted2) B.g.2
+  have hn : (PartitionPath.move (↑B.g) (PartitionPath.negStep ⊤ B.I)).IsFinitelyAdapted :=
+    PartitionPath.IsFinitelyAdapted.move (⟨B.I, PartitionPath.supported_negative_step le_top⟩ : (PartitionPath.negStep ⊤ B.I).IsFinitelyAdapted) B.g.2
   have hNegEq : B.neg2 h.W = h.W.F (PartitionPath.move (↑B.g) (PartitionPath.negStep ⊤ B.I)) :=
     smul_F_of_adapted B.g ⟨B.I, PartitionPath.supported_negative_step le_top⟩
   have hTopEq : B.top h.W = h.W.F (PartitionPath.F (Setoid.ker Y)) := hB.top
@@ -148,8 +148,8 @@ theorem dist_scaled_neg_top (hI : AdaptedPathDistanceIdentity h) (p : Place2 L) 
     · subst hz; simp
     · subst hz; simp
   · have hk' : (0 : ℝ) < (t * c : ℝ≥0) := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hk)
-    have hn' := hn.imp fun _ hq => hq.scale_transfer_props hk'
-    have ht' := (partitionPath_isAdapted hL).imp fun _ hq => hq.scale_transfer_props hk'
+    have hn' := hn.imp fun _ hq => hq.rescaleTime hk'
+    have ht' := (partitionPath_isAdapted hL).imp fun _ hq => hq.rescaleTime hk'
     rw [hNegEq, hTopEq, ← h.W.scale _ _ hk hn, ← h.W.scale _ _ hk (partitionPath_isAdapted hL), hI p _ _ hn' ht',
       centered_of_first_moment_zero (h.W.degree_norm_embed hn').1, centered_of_first_moment_zero (h.W.degree_norm_embed ht').1,
       h.W.scale _ _ hk hn, h.W.scale _ _ hk (partitionPath_isAdapted hL), MetricCone.dist_smul_smul]

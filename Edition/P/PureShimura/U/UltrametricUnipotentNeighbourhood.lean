@@ -70,11 +70,11 @@ theorem controlled_approx_of_same_point (hAlgebra2 : FiniteGrowthAlgebra.JordanS
   exact ⟨⟨.mk0 μ (norm_ne_zero_iff.1 ((n1 _ b').trans_ne one_ne_zero)), b'⟩, rfl⟩
 
 theorem mem_U_of_idempotent {D : Datum2} (hModelBound7 : E.SourceSlot D) {α : SquareMatrix D.n ℚ} {projMat : SquareMatrix D.n ℂ} (k : ∀ x, ∀ y ∈ D.X, D.complexAdjoint y *ᵥ projMat *ᵥ x = 0)
-    (h : projMat ∈ adCentralizer D.L ℂ ∧ projMat * projMat = projMat ∧ ∃ u ∈ U D.L ℂ, (1 - projMat) * normProduct.criterion_of_coordinate_denominators α = (1 - projMat) * u) : normProduct.criterion_of_coordinate_denominators α ∈ U D.L ℂ := by
+    (h : projMat ∈ adCentralizer D.L ℂ ∧ projMat * projMat = projMat ∧ ∃ u ∈ U D.L ℂ, (1 - projMat) * normProduct.ratMatrixToComplex α = (1 - projMat) * u) : normProduct.ratMatrixToComplex α ∈ U D.L ℂ := by
   obtain ⟨η, m, hRangeMinimal⟩ := (InvImage.wf (fun η : SquareMatrix D.n ℂ => LinearMap.range η.mulVecLin) wellFounded_lt).has_min
-    {η | η ∈ adCentralizer D.L ℂ ∧ η * η = η ∧ ∃ u ∈ U D.L ℂ, (1 - η) * normProduct.criterion_of_coordinate_denominators α = (1 - η) * u} ⟨projMat, h⟩
+    {η | η ∈ adCentralizer D.L ℂ ∧ η * η = η ∧ ∃ u ∈ U D.L ℂ, (1 - η) * normProduct.ratMatrixToComplex α = (1 - η) * u} ⟨projMat, h⟩
   obtain ⟨c, i, u, u1, hUEq⟩ := m
-  have le : ∀ η', (η' ∈ adCentralizer D.L ℂ ∧ η' * η' = η' ∧ ∃ u ∈ U D.L ℂ, (1 - η') * normProduct.criterion_of_coordinate_denominators α = (1 - η') * u) → η' * η = η := by
+  have le : ∀ η', (η' ∈ adCentralizer D.L ℂ ∧ η' * η' = η' ∧ ∃ u ∈ U D.L ℂ, (1 - η') * normProduct.ratMatrixToComplex α = (1 - η') * u) → η' * η = η := by
     rintro η' ⟨c', i', v, v1, v2⟩
     have cm := adCentralizer_mul_comm D.mem c c'
     obtain ⟨u', a1, a2, a3⟩ := exists_unipotent_projection (sub_mem (one_mem _) c) (by rw [sub_mul, one_mul, mul_sub, mul_one, i, sub_self, sub_zero]) u1

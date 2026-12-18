@@ -16,7 +16,7 @@ open Matrix PureShimura2 PureShimura2.L PureShimura2.LinearGroup PureShimura2.Li
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex IsInfinitesimallySymplectic SubFamily siegelProof)
 
 section
-variable {E F : Datum2} {α : Matrix (Fin F.n) (Fin E.n) ℚ} {U : ShiftedBaseIndex E.n} {y : Vec2 E.n ℝ} {z : Vec2 F.n ℝ}
+variable {E F : Datum2} {α : Matrix (Fin F.n) (Fin E.n) ℚ} {U : RationalSubspace E.n} {y : Vec2 E.n ℝ} {z : Vec2 F.n ℝ}
 structure BoundedEntries2 (E F : Datum2) (α : Matrix (Fin F.n) (Fin E.n) ℚ) : Prop where
   inj : Function.Injective (realMatrix α).mulVecLin
   monoElt : ∀ a b, α *ᵥ (ad E.L ℚ a *ᵥ b) = ad F.L ℚ (α *ᵥ a) *ᵥ (α *ᵥ b)
@@ -164,7 +164,7 @@ theorem RationalPeriodMap.isAut_unipotent_real (l1 : Siegel2.coefficientNorm2) (
   obtain ⟨a, d, a', d', rfl⟩ := jet_block_map_eq_top (e₂ := e₂) w
   obtain ⟨c, k, k'⟩ := h.ex ℚ a d a' d'
   have i : β₂.1.map (Int.castRingHom ℚ) * β₂⁻¹.1.map (Int.castRingHom ℚ) = 1 := by
-    rw [← Matrix.map_mul, Siegel2.hMulBound6.symplectic_val_mul_inv]
+    rw [← Matrix.map_mul, Siegel2.CongruenceAndGaloisLifting.symplectic_val_mul_inv]
     exact Matrix.map_one _ (map_zero _) (map_one _)
   simp only [k, glCast_append_mulVec]
   refine (h.iff.2 ⟨evaluation_eq_and_mem_of_height_bounds i ((q₂.map (Int.castRingHom ℚ) c).symm.trans ?_), rfl⟩).symm

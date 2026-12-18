@@ -67,27 +67,27 @@ private lemma sq_norm_le_of_dist_lt_one {n : ℕ} {ξ y : ComplexVec n} (h : dis
 
 private lemma period_coordinates_zero_eq_one {n N e : ℕ} (Z : PeriodRepresentation n)
     (X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ)) (hX : X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e))
-    {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2) : Z.ratio_const_of_sq_eq X e p 0 = 1 := by
-  simp only [PeriodRepresentation.ratio_const_of_sq_eq, evalAt4, hX]
+    {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2) : Z.normalizedPolynomialEval X e p 0 = 1 := by
+  simp only [PeriodRepresentation.normalizedPolynomialEval, evalAt4, hX]
   rw [Polynomial.eval₂_C, map_pow]
   exact div_self (pow_ne_zero _ hp.2)
 
 private lemma one_le_norm_and_norm_sq_of_first_coord {n N e : ℕ} (Z : PeriodRepresentation n)
     (X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ)) (hX : X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e))
-    {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2) : 1 ≤ ‖Z.ratio_const_of_sq_eq X e p‖ ∧ 1 ≤ normSq2 (Z.ratio_const_of_sq_eq X e p) := by
-  have h0 := norm_le_pi_norm (Z.ratio_const_of_sq_eq X e p) 0
+    {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2) : 1 ≤ ‖Z.normalizedPolynomialEval X e p‖ ∧ 1 ≤ normSq2 (Z.normalizedPolynomialEval X e p) := by
+  have h0 := norm_le_pi_norm (Z.normalizedPolynomialEval X e p) 0
   rw [period_coordinates_zero_eq_one Z X hX hp, norm_one] at h0
   refine ⟨h0, ?_⟩
   calc (1 : ℝ) = 1 ^ 2 := (one_pow 2).symm
-    _ ≤ ‖Z.ratio_const_of_sq_eq X e p‖ ^ 2 := pow_le_pow_left₀ zero_le_one h0 2
-    _ ≤ normSq2 (Z.ratio_const_of_sq_eq X e p) := sup_norm_sq_le_norm_sq5 _
+    _ ≤ ‖Z.normalizedPolynomialEval X e p‖ ^ 2 := pow_le_pow_left₀ zero_le_one h0 2
+    _ ≤ normSq2 (Z.normalizedPolynomialEval X e p) := sup_norm_sq_le_norm_sq5 _
 
 private lemma one_le_period_weight_mul_bound {n : ℕ} (a : ℕ) (Z : PeriodRepresentation n) {ξ y : ComplexVec n} {c : ℝ} (hc : 0 < c)
     (hy : MvPolynomial.eval y Z.additional_joint_input_proof ≠ 0)
     (hd : ‖MvPolynomial.eval y Z.additional_joint_input_proof‖ ≤ 2 * ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖)
     (hn : 2 + normSq2 ξ ≤ c * (2 + normSq2 y)) :
-    1 ≤ Z.importedHeightGapProof a ξ * (2 * c ^ a * (2 + normSq2 y) ^ a / ‖MvPolynomial.eval y Z.additional_joint_input_proof‖) ^ a := by
-  unfold PeriodRepresentation.importedHeightGapProof
+    1 ≤ Z.scaledEvalPower a ξ * (2 * c ^ a * (2 + normSq2 y) ^ a / ‖MvPolynomial.eval y Z.additional_joint_input_proof‖) ^ a := by
+  unfold PeriodRepresentation.scaledEvalPower
   rw [← mul_pow]
   apply one_le_pow₀
   have hδ : 0 < ‖MvPolynomial.eval y Z.additional_joint_input_proof‖ := norm_pos_iff.2 hy
@@ -193,15 +193,15 @@ theorem pointwise_bound_of_period_estimates : PointwiseEstimateStep2 := by
   have hnp := sq_norm_nonneg4 p.1
   have hD : (0 : ℝ) < 2 + normSq2 p.1 := by linarith
   obtain ⟨hNormBound, hρ⟩ := one_le_norm_and_norm_sq_of_first_coord Z X hX hp
-  have hHeightPos : 0 < Z.importedHeightGapProof b p.1 := by unfold PeriodRepresentation.importedHeightGapProof; exact pow_pos (div_pos hδ (pow_pos hD b)) b
-  set K := Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j * (9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p)) ^ i *
+  have hHeightPos : 0 < Z.scaledEvalPower b p.1 := by unfold PeriodRepresentation.scaledEvalPower; exact pow_pos (div_pos hδ (pow_pos hD b)) b
+  set K := Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j * (9 / 4 * (N + 1) / normSq2 (Z.normalizedPolynomialEval X e p)) ^ i *
     (2 * (2 * n + 2) ^ a * (2 + normSq2 p.1) ^ a / ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖) ^ a with hK
   have hKNonneg3 : 0 ≤ K := by
     refine mul_nonneg (mul_nonneg (mul_nonneg (Real.exp_pos A).le
       (pow_nonneg (mul_nonneg hc0.le (by linarith)) j)) (pow_nonneg (div_nonneg hNineNonneg (by linarith)) i))
       (pow_nonneg (div_nonneg (mul_nonneg (by positivity) (pow_nonneg hD.le a)) hδ.le) a)
-  have hSubmean : ∀ ξ ∈ ball p.1 (Z.importedHeightGapProof b p.1), ‖h (ξ, t ξ)‖ ^ 2 ≤
-      K * (Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) := by
+  have hSubmean : ∀ ξ ∈ ball p.1 (Z.scaledEvalPower b p.1), ‖h (ξ, t ξ)‖ ^ 2 ≤
+      K * (Z.scaledEvalPower a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) := by
     intro ξ hξ
     obtain ⟨hXiMem, hXiSpec⟩ := hball ξ hξ
     have hq : (ξ, t ξ) ∈ Z.periodPoints2 := hU.2.2 ξ hξ
@@ -209,18 +209,18 @@ theorem pointwise_bound_of_period_estimates : PointwiseEstimateStep2 := by
     have hXiEst := sq_norm_nonneg4 ξ
     have hnn : (0 : ℝ) ≤ n * normSq2 p.1 := mul_nonneg (Nat.cast_nonneg n) hnp
     obtain ⟨hRatioA, hQBound⟩ := one_le_norm_and_norm_sq_of_first_coord Z X hX hq
-    have hcmp : normSq2 (Z.ratio_const_of_sq_eq X e p) ≤ 9 / 4 * (N + 1) * normSq2 (Z.ratio_const_of_sq_eq X e (ξ, t ξ)) := by
-      have := sq_norm_le_of_half_close (Z.ratio_const_of_sq_eq X e p) (Z.ratio_const_of_sq_eq X e (ξ, t ξ)) hRatioA hXiSpec
+    have hcmp : normSq2 (Z.normalizedPolynomialEval X e p) ≤ 9 / 4 * (N + 1) * normSq2 (Z.normalizedPolynomialEval X e (ξ, t ξ)) := by
+      have := sq_norm_le_of_half_close (Z.normalizedPolynomialEval X e p) (Z.normalizedPolynomialEval X e (ξ, t ξ)) hRatioA hXiSpec
       rwa [Fintype.card_fin, Nat.cast_add, Nat.cast_one] at this
-    have hinv : (normSq2 (Z.ratio_const_of_sq_eq X e (ξ, t ξ)))⁻¹ ≤ 9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p) := by
+    have hinv : (normSq2 (Z.normalizedPolynomialEval X e (ξ, t ξ)))⁻¹ ≤ 9 / 4 * (N + 1) / normSq2 (Z.normalizedPolynomialEval X e p) := by
       rw [inv_eq_one_div, div_le_div_iff₀ (by linarith) (by linarith)]
       linarith
     have hx : 1 + normSq2 ξ ≤ (2 * n + 2) * (1 + normSq2 p.1) := by nlinarith
     have hExpLe : Real.exp (w (ξ, t ξ)) ≤ Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j *
-        (9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p)) ^ i :=
-      calc Real.exp (w (ξ, t ξ)) ≤ Real.exp A * (1 + normSq2 ξ) ^ j / normSq2 (Z.ratio_const_of_sq_eq X e (ξ, t ξ)) ^ i :=
+        (9 / 4 * (N + 1) / normSq2 (Z.normalizedPolynomialEval X e p)) ^ i :=
+      calc Real.exp (w (ξ, t ξ)) ≤ Real.exp A * (1 + normSq2 ξ) ^ j / normSq2 (Z.normalizedPolynomialEval X e (ξ, t ξ)) ^ i :=
             exp_le_of_log_power_bound (by linarith) (by linarith) (hw _ hq)
-        _ = Real.exp A * (1 + normSq2 ξ) ^ j * (normSq2 (Z.ratio_const_of_sq_eq X e (ξ, t ξ)))⁻¹ ^ i := by
+        _ = Real.exp A * (1 + normSq2 ξ) ^ j * (normSq2 (Z.normalizedPolynomialEval X e (ξ, t ξ)))⁻¹ ^ i := by
             rw [inv_pow, div_eq_mul_inv]
         _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) hx j)
               (Real.exp_pos A).le) (pow_le_pow_left₀ (inv_nonneg.2 (by linarith)) hinv i)
@@ -228,14 +228,14 @@ theorem pointwise_bound_of_period_estimates : PointwiseEstimateStep2 := by
               (mul_nonneg (Real.exp_pos A).le (pow_nonneg (mul_nonneg hc0.le (by linarith)) j))
     have hEst2 := one_le_period_weight_mul_bound a Z hc0 hp.2 hXiMem (by nlinarith)
     have h1 : 1 ≤ (Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j *
-        (9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p)) ^ i) * Real.exp (-w (ξ, t ξ)) :=
+        (9 / 4 * (N + 1) / normSq2 (Z.normalizedPolynomialEval X e p)) ^ i) * Real.exp (-w (ξ, t ξ)) :=
       calc (1 : ℝ) = Real.exp (w (ξ, t ξ)) * Real.exp (-w (ξ, t ξ)) := by
             rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
         _ ≤ _ := mul_le_mul_of_nonneg_right hExpLe (Real.exp_pos _).le
-    have hRewrite2 : K * (Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) =
+    have hRewrite2 : K * (Z.scaledEvalPower a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) =
         ‖h (ξ, t ξ)‖ ^ 2 * (((Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j *
-          (9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p)) ^ i) * Real.exp (-w (ξ, t ξ))) *
-          (Z.importedHeightGapProof a ξ * (2 * (2 * n + 2) ^ a * (2 + normSq2 p.1) ^ a /
+          (9 / 4 * (N + 1) / normSq2 (Z.normalizedPolynomialEval X e p)) ^ i) * Real.exp (-w (ξ, t ξ))) *
+          (Z.scaledEvalPower a ξ * (2 * (2 * n + 2) ^ a * (2 + normSq2 p.1) ^ a /
             ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖) ^ a)) := by
       rw [hK]; ring
     rw [hRewrite2]

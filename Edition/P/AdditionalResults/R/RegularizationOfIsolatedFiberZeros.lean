@@ -18,7 +18,7 @@ open ContinuousLinearMap (proj)
 theorem gram_determinant_and_generation_bounds : GramDeterminantAndGenerationBounds := by
   intro ι _ _ g coordSet P δ hgContDiff hCond δ0 h
   have dg : Differentiable ℝ g := (hgContDiff 1).differentiable (by simp)
-  have dp : ∀ i, Differentiable ℝ (posDef_succ_smul_sub_of_form_le i g) := fun i =>
+  have dp : ∀ i, Differentiable ℝ (partialDeriv i g) := fun i =>
     (((hgContDiff 2).fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const).differentiable (by simp)
   obtain ⟨Q, hQ⟩ : ∃ Q : (ι → ℝ) →L[ℝ] ι → ℝ, ∀ ξ i, Q ξ i = if i ∈ coordSet then 0 else ξ i :=
     ⟨.pi fun i => if i ∈ coordSet then 0 else proj i, fun ξ i => by rw [ContinuousLinearMap.pi_apply]; split_ifs <;> rfl⟩
@@ -26,16 +26,16 @@ theorem gram_determinant_and_generation_bounds : GramDeterminantAndGenerationBou
   obtain ⟨π, hPiFDeriv, hPiApply⟩ : ∃ π : (ι → ℝ) → (ι → ℝ) → ι → ℝ, (∀ p x, HasFDerivAt (π p) Q x) ∧ ∀ p x i, π p x i = if i ∈ coordSet then p i else x i :=
     ⟨fun p x => Q x + (p - Q p), fun p x => Q.hasFDerivAt.add_const _, fun p x i => by
       simp only [Pi.add_apply, Pi.sub_apply, hQ]; split_ifs <;> simp⟩
-  obtain ⟨D, hD⟩ : ∃ D : (ι → ℝ) → (ι → ℝ) →L[ℝ] ι → ℝ, D = fun q => .pi fun i => if i ∈ coordSet then proj i else (fderiv ℝ (posDef_succ_smul_sub_of_form_le i g) q).comp Q :=
+  obtain ⟨D, hD⟩ : ∃ D : (ι → ℝ) → (ι → ℝ) →L[ℝ] ι → ℝ, D = fun q => .pi fun i => if i ∈ coordSet then proj i else (fderiv ℝ (partialDeriv i g) q).comp Q :=
     ⟨_, rfl⟩
-  have s1 : ∀ᵐ c : ι → ℝ, ∀ p ∈ P, c ∉ (fun x i => if i ∈ coordSet then x i else posDef_succ_smul_sub_of_form_le i g (π p x)) '' {x | (D (π p x)).det = 0} :=
+  have s1 : ∀ᵐ c : ι → ℝ, ∀ p ∈ P, c ∉ (fun x i => if i ∈ coordSet then x i else partialDeriv i g (π p x)) '' {x | (D (π p x)).det = 0} :=
     (eventually_all_finset P).2 fun p _ => MeasureTheory.measure_eq_zero_iff_ae_notMem.1
       (MeasureTheory.addHaar_image_eq_zero_of_det_fderivWithin_eq_zero _ (f' := fun x => D (π p x)) (fun x _ => by
         rw [hD]
         refine (hasFDerivAt_pi.2 fun i => ?_).hasFDerivWithinAt
         split_ifs
         exacts [hasFDerivAt_apply i x, (dp i _).hasFDerivAt.comp x (hPiFDeriv p x)]) fun _ a => a)
-  have s2 : ∀ᶠ c : ι → ℝ in 𝓝 0, ∀ p ∈ P, ∃ q, dist q p < δ ∧ (∀ i ∈ coordSet, q i = p i) ∧ ∀ i ∉ coordSet, posDef_succ_smul_sub_of_form_le i g q = c i :=
+  have s2 : ∀ᶠ c : ι → ℝ in 𝓝 0, ∀ p ∈ P, ∃ q, dist q p < δ ∧ (∀ i ∈ coordSet, q i = p i) ∧ ∀ i ∉ coordSet, partialDeriv i g q = c i :=
     (eventually_all_finset P).2 fun p hp => by
       obtain ⟨r, hrPos, hr⟩ := Metric.nhds_basis_closedBall.eventually_iff.1 ((h p hp).2.and (Metric.ball_mem_nhds p δ0))
       have cl : IsClosed {x : ι → ℝ | ∀ i ∈ coordSet, x i = p i} := by
@@ -57,7 +57,7 @@ theorem gram_determinant_and_generation_bounds : GramDeterminantAndGenerationBou
       have := DFunLike.congr_fun (m.hasFDerivAt_eq_zero (((dg _).hasFDerivAt.fun_sub (HasFDerivAt.fun_sum fun j _ =>
         ((hasFDerivAt_apply j _).sub_const (p j)).const_mul (c j))).comp q (hPiFDeriv p q))) (Pi.single i 1)
       rw [ContinuousLinearMap.comp_apply, hQEqSelf _ fun j a => Pi.single_eq_of_ne (by rintro rfl; exact b a) _, e] at this
-      simpa [posDef_succ_smul_sub_of_form_le, Pi.single_apply, sub_eq_zero] using this
+      simpa [partialDeriv, Pi.single_apply, sub_eq_zero] using this
   obtain ⟨c, c1, c2⟩ := ((mem_closure_iff_frequently.1 (MeasureTheory.Measure.dense_of_ae s1 0)).and_eventually s2).exists
   choose! pt p1 p2 hVanish35 using c2
   refine ⟨c, pt, fun p hp => ⟨p1 p hp, hVanish35 p hp, fun ξ a => not_not.1 fun b => ?_⟩⟩

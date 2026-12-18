@@ -10,7 +10,7 @@ import P.PureShimura.R.RegularElementsAndCongruenceSpans
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open Matrix Filter Topology PureShimura2.L PureShimura2.E.TorsionApproximation
 variable {n l : ℕ} {L : LieLattice2 n}
 
@@ -244,4 +244,4 @@ theorem exists_scaled_trace_projection {J : Vec2 n ℝ} (hIndexJ : J ∈ periodP
     a'.mul as, by rw [mul_assoc, e1, u'], e1.trans (by rw [mul_assoc, i', mul_one]), e1.symm, fun m =>
       ⟨(h2 m).trans (le_max_right _ _), (h1 m).trans (le_max_left _ _)⟩⟩
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

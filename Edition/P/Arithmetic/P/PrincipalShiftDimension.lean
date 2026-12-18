@@ -13,7 +13,7 @@ open scoped Classical
 variable {k F : Type} [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F]
 
 private theorem pole_divisor_degree_eq_negative_part_degree (hDataZ : orderFiniteSupport) {x : F} (hx : x ≠ 0) :
-    (poleDivisor2 k x).indexWeight = (isBetweenAt_of_affine k x).poleDegree := by
+    (poleDivisor2 k x).indexWeight = (principalDivisor k x).poleDegree := by
   have hfin : (Function.support fun P : Place5 k F => max 0 (-(P.order3 x))).Finite := by
     refine (hDataZ k F x hx).subset fun P hP => ?_
     intro h0
@@ -21,7 +21,7 @@ private theorem pole_divisor_degree_eq_negative_part_degree (hDataZ : orderFinit
     simp only [h0, neg_zero, max_self]
   have happ : ∀ P : Place5 k F, poleDivisor2 k x P = max 0 (-(P.order3 x)) := fun P =>
     Divisor2.assemble_apply _ hfin P
-  have hsub : (poleDivisor2 k x).support ⊆ (isBetweenAt_of_affine k x).support := by
+  have hsub : (poleDivisor2 k x).support ⊆ (principalDivisor k x).support := by
     intro P hP
     rw [Finsupp.mem_support_iff] at hP ⊢
     rw [principal_divisor_apply2 hDataZ hx]
@@ -35,9 +35,9 @@ private theorem pole_divisor_degree_eq_negative_part_degree (hDataZ : orderFinit
 
 private theorem finrank_sub_principal_le (hM : OrderMul) (hDataZ : orderFiniteSupport) (hF : rrSpaceFiniteDim)
     (hI : memRRSpaceIff) (A : Divisor2 k F) {z : F} (hz : z ≠ 0) :
-    Module.finrank k (riemannRochSpace2 k (A - isBetweenAt_of_affine k z)) ≤ Module.finrank k (riemannRochSpace2 k A) := by
+    Module.finrank k (riemannRochSpace2 k (A - principalDivisor k z)) ≤ Module.finrank k (riemannRochSpace2 k A) := by
   have := hF k F A
-  have hMulInvMem : ∀ f ∈ riemannRochSpace2 k (A - isBetweenAt_of_affine k z), LinearMap.mulLeft k z⁻¹ f ∈ riemannRochSpace2 k A := by
+  have hMulInvMem : ∀ f ∈ riemannRochSpace2 k (A - principalDivisor k z), LinearMap.mulLeft k z⁻¹ f ∈ riemannRochSpace2 k A := by
     intro f hf
     rw [hI k F] at hf ⊢
     intro P
@@ -90,7 +90,7 @@ theorem riemannRoch_dimension_bound : RiemannInequalityStep := by
     exact_mod_cast this
   obtain ⟨z, hzMem, hzNeZero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := riemannRochSpace2 k ((r : ℤ) • B - A))
     (by intro h; rw [h, finrank_bot] at hpos; exact lt_irrefl 0 hpos)
-  have hle : A - isBetweenAt_of_affine k z ≤ (r : ℤ) • B := by
+  have hle : A - principalDivisor k z ≤ (r : ℤ) • B := by
     intro P
     rw [hI k F] at hzMem
     have h := (P.upperTail_iff_of_ne_zero hzNeZero).mp (hzMem P)
@@ -103,7 +103,7 @@ theorem riemannRoch_dimension_bound : RiemannInequalityStep := by
   rw [Divisor2.degree_sub, Divisor2.degree_sub, hFibre k F z hzNeZero, hSmulWeight] at h3
   rw [Divisor2.degree_sub] at h1
   have := hc r
-  have hFinrankLe : (Module.finrank k (riemannRochSpace2 k (A - isBetweenAt_of_affine k z)) : ℤ) ≤ Module.finrank k (riemannRochSpace2 k A) := by
+  have hFinrankLe : (Module.finrank k (riemannRochSpace2 k (A - principalDivisor k z)) : ℤ) ≤ Module.finrank k (riemannRochSpace2 k A) := by
     exact_mod_cast h4
   linarith
 

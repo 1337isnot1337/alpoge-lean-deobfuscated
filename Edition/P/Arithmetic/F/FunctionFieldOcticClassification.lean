@@ -204,9 +204,9 @@ theorem cone_classification : FermatClassificationReduction := by
     rw [b] at this
     rw [one_div, ← this]; congr 1
   obtain ⟨σ, α, A, B, C, E, e0, e1, e2, hDualPairing, hAlgProjection, hCentralizerBounds, hTwistedBlockNe⟩ := hO _ F D _ 1 hNormTwo hBoundedDefinable hScalarsFormula hEvalAdNeg S
-  have tm : ∀ i, pairing_radical_bound (fun i => j (a i)) i = j (pairing_radical_bound a i) := fun i => by fin_cases i <;> simp [pairing_radical_bound]
-  have sq : ∀ i, pairing_radical_bound a i ^ 2 = a i ^ 16 := fun i => by fin_cases i <;> simp [pairing_radical_bound] <;> ring
-  have hEighthPowLift : ∀ {X : F} (i), (X ^ 8) ^ 2 = j (pairing_radical_bound a i) ^ 2 → ∃ r, X = j r := fun {X} i b => by
+  have tm : ∀ i, signedEighthPowers (fun i => j (a i)) i = j (signedEighthPowers a i) := fun i => by fin_cases i <;> simp [signedEighthPowers]
+  have sq : ∀ i, signedEighthPowers a i ^ 2 = a i ^ 16 := fun i => by fin_cases i <;> simp [signedEighthPowers] <;> ring
+  have hEighthPowLift : ∀ {X : F} (i), (X ^ 8) ^ 2 = j (signedEighthPowers a i) ^ 2 → ∃ r, X = j r := fun {X} i b => by
     obtain ⟨c, hc⟩ := constant_of_nonzero_pow_constant (K := PadicAlgCl 2) (x := X / j (a i)) (c := 1) (n := 16) (by norm_num) (by
       rw [div_pow, map_one, div_eq_one_iff_eq (pow_ne_zero _ (S.ne i)), ← map_pow, ← sq, map_pow, ← b]; ring)
     obtain ⟨r, hr⟩ := hScalarsInRange c

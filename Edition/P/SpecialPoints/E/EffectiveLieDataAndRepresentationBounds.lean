@@ -16,32 +16,32 @@ open PureShimura2 Matrix MvPolynomial
 open PureShimura2.Lie (RationalSlTwoFrame IsSpecialPoint CoordinateRankEmbedding graphPoint isMinuscule wronskianDet2)
 open PureShimura2.Top (TriBits FrameReduction HasCompatibleGaloisLift IteratedContraction)
 open PureShimura2.W (reindexRat realSquareMatrix isIrreducibleDatum AdmissibleExtension)
-open PureShimura2.hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding GaussianFiltrationData)
+open PureShimura2.SubdataAndModularForms (hMem8 complexRho Intertwining2 FixedLocusEmbedding GaussianFiltrationData)
 abbrev Sc := ℕ → ℕ
 abbrev IsIntegralAutomorph := ℂ ≃+* ℂ
 abbrev IntSquareMatrix (r : ℕ) := Matrix (Fin r) (Fin r) ℤ
-def forAllIteratedGrowthScales (X : Sc → Prop) : Prop := ∀ F, GroundRelation F → X (hxPolar F)
+def forAllIteratedGrowthScales (X : Sc → Prop) : Prop := ∀ F, MonotoneWithAckermannLowerBound F → X (hxPolar F)
 
 section
 variable (R : ℕ) {n : ℕ}
 def IsIrreducibleClosed {σ K : Type} [CommRing K] (x : σ → K) : Prop := ∀ i, flagWeightsSatisfy R (x i)
 def Condition {σ τ K : Type} [CommRing K] (M : Matrix σ τ K) : Prop := ∀ i j, flagWeightsSatisfy R (M i j)
-def BoxRow (L : LieLattice2 n) : Prop := ContainsSpecialLinear2 R ∧ Small2 L R
-def hasBoundedSpanningSet (U : ShiftedBaseIndex n) : Prop := U ≤ Submodule.span ℚ {x ∈ U | IsIrreducibleClosed R x}
+def BoxRow (L : LieLattice2 n) : Prop := ScaleAtLeast65536 R ∧ Small2 L R
+def hasBoundedSpanningSet (U : RationalSubspace n) : Prop := U ≤ Submodule.span ℚ {x ∈ U | IsIrreducibleClosed R x}
 def IsBoundedIntegral (E : TriBits) : Prop := E ≤ IntermediateField.adjoin ℚ {z ∈ E | flagWeightsSatisfy R z}
 def SubFamily {L : LieLattice2 n} {J E r U} {A : IntSquareMatrix r} (P : RationalSlTwoFrame L J E A U) : Prop := IsBoundedIntegral R E ∧ ∀ i, IsIrreducibleClosed R (P.e i) ∧ IsIrreducibleClosed R (P.f i)
 def boundedWeightRepresentation {L : LieLattice2 n} {J E} {ι : Type} [Fintype ι] [DecidableEq ι] (Q : LT.M.DegreeCompatible L J E ι) : Prop :=
   Fintype.card ι ≤ R ∧ IsIrreducibleClosed R Q.h ∧ ∀ k, Condition R (Q.ρ (Pi.single k 1))
 variable (D : Datum2)
 def hasBoundedFrameReduction (E : TriBits) (P : FrameReduction D E → Prop) : Prop := isBoundedDatum D R ∧ IsBoundedIntegral R E ∧ ∃ p : FrameReduction D E, P p ∧ ∀ j, SubFamily R (p.P j)
-def boundedSubspaceWithPrime (U₀ : ShiftedBaseIndex D.n) : Prop := hasBoundedSpanningSet R U₀ ∧ Top.CoordDual D U₀ ∧ ∃ E, hasBoundedFrameReduction R D E FrameReduction.everyAtom ∧
+def boundedSubspaceWithPrime (U₀ : RationalSubspace D.n) : Prop := hasBoundedSpanningSet R U₀ ∧ Top.CoordDual D U₀ ∧ ∃ E, hasBoundedFrameReduction R D E FrameReduction.everyAtom ∧
   ∃ r ≤ R, r.Prime ∧ 3 < r ∧ IteratedContraction r (Module.finrank ℚ U₀) E
 def hasBoundedFullSymmetricFrame : Prop := isBoundedDatum D R ∧ ∃ J ∈ D.X, ∃ (E : _) (r : ℕ) (A : IntSquareMatrix r) (P : RationalSlTwoFrame D.L J E A ⊤), IsSpecialPoint E ∧ P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧ SubFamily R P
-def boundedPointAndTorus (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) : Prop := isBoundedDatum D R ∧ normProduct.ContainsSpecialLinear2 D c 𝔱 ∧ hasBoundedSpanningSet R 𝔱 ∧ IsIrreducibleClosed R c
-def boundedPointAndMatrixPair (y : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) : Prop := hPowDiv2.CutOutInWeight2 D y t ∧ hasBoundedFullSymmetricFrame R D ∧ IsIrreducibleClosed R y ∧ ∀ i, ReducedFourVertexData R (t i)
+def boundedPointAndTorus (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) : Prop := isBoundedDatum D R ∧ normProduct.IsAdaptedSelfCentralizingSubspace D c 𝔱 ∧ hasBoundedSpanningSet R 𝔱 ∧ IsIrreducibleClosed R c
+def boundedPointAndMatrixPair (y : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) : Prop := SubdataAndModularForms.CutOutInWeight2 D y t ∧ hasBoundedFullSymmetricFrame R D ∧ IsIrreducibleClosed R y ∧ ∀ i, ReducedFourVertexData R (t i)
 def boundedSubdatumEmbedding (t : SquareMatrix D.n ℚ) (H : Datum2) (φ : Matrix (Fin D.n) (Fin H.n) ℚ) (c : Vec2 D.n ℝ) : Prop := FixedLocusEmbedding D t H φ c ∧ isBoundedDatum H R ∧ ReducedFourVertexData R φ ∧ IsIrreducibleClosed R c
 variable {D} {m k : ℕ} (ρ : Fin D.n → SquareMatrix m ℚ) (ψ a : SquareMatrix m ℚ)
-def boundedPolynomialMatrixLift (y : Vec2 D.n ℝ) (φ : Matrix (Fin D.n) (Fin k) ℚ) (e : SquareMatrix m ℚ) : Prop := hPowDiv2.DualityCondition ρ ψ a y φ e ∧ ReducedFourVertexData R e ∧
+def boundedPolynomialMatrixLift (y : Vec2 D.n ℝ) (φ : Matrix (Fin D.n) (Fin k) ℚ) (e : SquareMatrix m ℚ) : Prop := SubdataAndModularForms.DualityCondition ρ ψ a y φ e ∧ ReducedFourVertexData R e ∧
   ∃ Ψ : SquareMatrix m (MvPolynomial (Fin m × Fin m) ℚ), (∀ i j, productCoeff R (Ψ i j)) ∧ ∀ g G : SquareMatrix m ℂ, G = Ψ.map (aeval fun i => g i.1 i.2) →
     gᵀ * hMem8 ψ * g = hMem8 ψ → g * (1 - hMem8 e) = 1 - hMem8 e → (∀ c ∈ Intertwining2 ρ a φ, hMem8 e * c * hMem8 e * g = g * (hMem8 e * c * hMem8 e)) →
     (∀ p ∈ Algebra.adjoin ℂ {hMem8 a}, p * p = p → (1 - p + p * g).det = 1) →
@@ -59,15 +59,15 @@ def hasBoundedRepresentationData : Prop := ∃ y t, CoordStepRel R D y t
 end
 variable (F : Sc)
 
-def GaloisAnnihilatorHeightBound : Prop := ∀ R (σ τ : Type) [Fintype σ] (M : Matrix τ σ ℂ) (b : τ → ℂ) (E : TriBits), ContainsSpecialLinear2 R → Fintype.card σ ≤ R → Condition R M → IsIrreducibleClosed R b →
+def BoundedLinearSystemSolutions : Prop := ∀ R (σ τ : Type) [Fintype σ] (M : Matrix τ σ ℂ) (b : τ → ℂ) (E : TriBits), ScaleAtLeast65536 R → Fintype.card σ ≤ R → Condition R M → IsIrreducibleClosed R b →
   ((∀ i, b i ∈ E ∧ ∀ j, M i j ∈ E) → (∀ x, M *ᵥ x = 0 → x ∈ Submodule.span ℂ {y | M *ᵥ y = 0 ∧ IsIrreducibleClosed (F R) y ∧ ∀ j, y j ∈ E}) ∧
     ∀ x, M *ᵥ x = b → ∃ y, M *ᵥ y = b ∧ IsIrreducibleClosed (F R) y ∧ ∀ j, y j ∈ E) ∧
   ∀ x : σ → ℚ, M *ᵥ (fun j => (x j : ℂ)) = b → ∃ y : σ → ℚ, M *ᵥ (fun j => (y j : ℂ)) = b ∧ IsIrreducibleClosed (F R) y
-def tripleNormLimit : Prop := ∀ (D : Datum2) R (U V : ShiftedBaseIndex D.n), BoxRow R D.L → (degreeBlock U ≤ Submodule.span ℂ {x ∈ degreeBlock U | IsIrreducibleClosed R x} → hasBoundedSpanningSet (F R) U) ∧
+def tripleNormLimit : Prop := ∀ (D : Datum2) R (U V : RationalSubspace D.n), BoxRow R D.L → (degreeBlock U ≤ Submodule.span ℂ {x ∈ degreeBlock U | IsIrreducibleClosed R x} → hasBoundedSpanningSet (F R) U) ∧
   ((∀ x, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → hasBoundedSpanningSet (F R) U) ∧ (∀ y, D.IsSpecialPoint y → IsIrreducibleClosed R y → hasBoundedSpanningSet (F R) (D.partner y)) ∧ (hasBoundedSpanningSet R U → (hasBoundedSpanningSet R V → hasBoundedSpanningSet (F R) (U ⊓ V)) ∧
     hasBoundedSpanningSet (F R) (D.lieCenter U) ∧ hasBoundedSpanningSet (F R) (D.shiftDerivation U) ∧ (∀ N, D.PrimePowerOrbitLocalSpec U N → ∃ N' ≤ F R, D.PrimePowerOrbitLocalSpec U N') ∧ (∀ y, D.IsAdmissibleExtension U y → U ≤ D.lieCenter U → IsIrreducibleClosed (F R) y) ∧
     ∃ (m : ℕ) (φ : Matrix (Fin D.n) (Fin m) ℤ), φ.rank = m ∧ Condition (F R) φ ∧ ∀ x, matrixCentralizer x ∈ U ↔ ∃ y, x = φ *ᵥ y)
-def BoundedSeminormKernelGenerators : Prop := ∀ (D : Datum2) R k N (j : Vec2 D.n ℚ →ₗ[ℚ] SquareMatrix k ℂ) (v : Fin N → Vec2 D.n ℚ), ContainsSpecialLinear2 R → k ≤ R → N ≤ R → Function.Injective j →
+def BoundedSeminormKernelGenerators : Prop := ∀ (D : Datum2) R k N (j : Vec2 D.n ℚ →ₗ[ℚ] SquareMatrix k ℂ) (v : Fin N → Vec2 D.n ℚ), ScaleAtLeast65536 R → k ≤ R → N ≤ R → Function.Injective j →
   (∀ x y, j (ad D.L ℚ x *ᵥ y) = j x * j y - j y * j x) → ⊤ ≤ Submodule.span ℚ (Set.range v) → (∀ a, Condition R (j (v a))) →
   let Λ := Submodule.span ℤ (Set.range v)
   ∃ (D' : Datum2) (β : _) (β' : _), D'.EquivariantBasisChanges D β ∧ D.EquivariantBasisChanges D' β' ∧ β * β' = 1 ∧ reindexRat β D'.y₀ = D.y₀ ∧ BoxRow (F R) D'.L ∧
@@ -81,10 +81,10 @@ def frameCoordinateAndSubspaceBounds : Prop := ∀ (D : Datum2) R J E r (A : Int
 def boundedFrameRescaling : Prop := ∀ (D : Datum2) R J E r (A : IntSquareMatrix r) U (P : RationalSlTwoFrame D.L J E A U) 𝔱 E₀, BoxRow R D.L → D.IsAdmissibleExtension 𝔱 J → D.lieCenter 𝔱 = 𝔱 → hasBoundedSpanningSet R 𝔱 → IsBoundedIntegral R E₀ →
   (∀ a ∈ 𝔱, ∀ i, ∃ l ∈ E₀, ad D.L ℂ (permutationTags (countable_algebraicClosure_rat a)) *ᵥ P.e i = l • P.e i) →
   ∃ P' : RationalSlTwoFrame D.L J E₀ A U, SubFamily (F R) P' ∧ P'.μ = P.μ ∧ ∀ i, ∃ l : ℂ, P'.e i = l • P.e i ∧ P.f i = l • P'.f i
-def ChartStatements : Prop := ∀ (D : Datum2) R, isBoundedDatum D R → Top.IsVariableOrZero D → (∃ 𝔱, boundedPointAndTorus (F R) D D.y₀ 𝔱) ∧ (∀ 𝔱, normProduct.ContainsSpecialLinear2 D D.y₀ 𝔱 → boundedPointAndTorus (F R) D D.y₀ 𝔱) ∧
+def BoundedToriAndFrameReductions : Prop := ∀ (D : Datum2) R, isBoundedDatum D R → Top.IsVariableOrZero D → (∃ 𝔱, boundedPointAndTorus (F R) D D.y₀ 𝔱) ∧ (∀ 𝔱, normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱 → boundedPointAndTorus (F R) D D.y₀ 𝔱) ∧
   (∃ E, hasBoundedFrameReduction (F R) D E FrameReduction.everyAtom) ∧ ∀ E (p : FrameReduction D E), p.everyAtom → 0 < D.n → hasBoundedFrameReduction (F R) D E FrameReduction.everyAtom
 def embeddingDomainCorrespondence : Prop := ∀ (D : Datum2) R, isBoundedDatum D R → PointedDifferentialAlgebra (F R) (· ∈ D.X)
-def ConditionalRationalTorsionBound : Prop := ∀ (D : Datum2) R (O : Set (Vec2 D.n ℝ)), isBoundedDatum D R → IsOpen O → PointedDifferentialAlgebra R (· ∈ O) → (O ∩ D.X).Nonempty →
+def BoundedAbelianLieExtension : Prop := ∀ (D : Datum2) R (O : Set (Vec2 D.n ℝ)), isBoundedDatum D R → IsOpen O → PointedDifferentialAlgebra R (· ∈ O) → (O ∩ D.X).Nonempty →
   ∃ y ∈ O, ∃ 𝔱, D.IsAdmissibleExtension 𝔱 y ∧ D.lieCenter 𝔱 = 𝔱 ∧ hasBoundedSpanningSet (F R) 𝔱 ∧ IsIrreducibleClosed (F R) y
 def boundedFullFrameExists : Prop := ∀ (D : Datum2) R, isBoundedDatum D R → Lie.IsIrreducibleRational D.L → ∃ J ∈ D.X, ∃ E r A, IsSpecialPoint E ∧ ∃ P : RationalSlTwoFrame D.L J E (r := r) A ⊤,
   (∀ σ, isMinuscule A (P.μ σ)) ∧ SubFamily (F R) P ∧ IsIrreducibleClosed (F R) J
@@ -94,7 +94,7 @@ def BoundedWeightReflection : Prop := ForAllThetaCoordinateModels fun D E _ A P 
   (∀ j, P'.μ σ₀ j = P.μ σ₀ j - A j i * P.μ σ₀ i) ∧ ∀ σ, ¬ LT.A.Place2 E σ σ₀ → P'.μ σ = P.μ σ
 def boundedWeightRealization : Prop := ForAllThetaCoordinateModels fun D E r A P R => P.IsGaloisCompatible2 → ∀ μ : IsIntegralAutomorph → Fin r → ℤ, (∀ σ, wronskianDet2 A (P.μ σ) (μ σ)) →
   (∀ σ σ', (∀ a ∈ E, σ' a = star (σ a)) → μ σ' = -μ σ) → ∃ J ∈ D.X, ∃ P' : RationalSlTwoFrame D.L J E A ⊤, P'.IsGaloisCompatible2 ∧ P'.μ = μ ∧ SubFamily (F R) P' ∧ IsIrreducibleClosed (F R) J
-def weightRealizationFromReflections : Prop := ∀ F, GroundRelation F → BoundedWeightReflection F → boundedWeightRealization (integerLogHeight (hxPolar F))
+def weightRealizationFromReflections : Prop := ∀ F, MonotoneWithAckermannLowerBound F → BoundedWeightReflection F → boundedWeightRealization (integerLogHeight (hxPolar F))
 def ResiduePowerLifting : Prop := ForAllThetaCoordinateModels fun D E' _ A P' R => ∀ E, IsSpecialPoint E → E' ≤ E → IsBoundedIntegral R E → ∃ (D' : Datum2) (φ : Matrix (Fin D'.n) (Fin D.n) ℤ), isBoundedDatum D' (F R) ∧
   Condition (F R) φ ∧ CoordinateRankEmbedding D'.L D.L φ ∧ D'.y₀ = graphPoint φ *ᵥ D.y₀ ∧
   (⊤ ≤ Submodule.span ℚ {v | ∃ ω ∈ W.boundedIntegralGeneratorData D', ∃ x, v = ω *ᵥ φ.map (Int.cast : ℤ → ℚ) *ᵥ x}) ∧
@@ -111,23 +111,23 @@ def DensePeriodSubspaceIsTop : Prop := ∀ (D H : Datum2) R (φ : Matrix (Fin D.
 def boundedQuotientFamily : Prop := ∀ (D : Datum2) R, isBoundedDatum D R → ∃ m ≤ F R, ∃ (H : Fin m → Datum2) (π : ∀ j, Matrix (Fin (H j).n) (Fin D.n) ℚ),
   (∀ j, Lie.IsIrreducibleRational (H j).L ∧ (H j).y₀ ≠ 0 ∧ D.Hom (H j) (π j) ∧ (π j).rank = (H j).n ∧ isBoundedDatum (H j) (F R) ∧ ReducedFourVertexData (F R) (π j)) ∧
     ∀ x, (∀ j, π j *ᵥ x = 0) → ∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x = 0
-def BlockDiagonalFactorization : Prop := ∀ R m (H : Fin m → Datum2), ContainsSpecialLinear2 R → m ≤ R → (∀ j, isBoundedDatum (H j) R) → ∃ (D : Datum2) (ι : ∀ j, Matrix (Fin D.n) (Fin (H j).n) ℚ),
+def BlockDiagonalFactorization : Prop := ∀ R m (H : Fin m → Datum2), ScaleAtLeast65536 R → m ≤ R → (∀ j, isBoundedDatum (H j) R) → ∃ (D : Datum2) (ι : ∀ j, Matrix (Fin D.n) (Fin (H j).n) ℚ),
   isBoundedDatum D (F R) ∧ (∀ j, ReducedFourVertexData (F R) (ι j)) ∧ D.y₀ = ∑ j, realMatrix (ι j) *ᵥ (H j).y₀ ∧
   (∀ j x, ι j * ad (H j).L ℚ x = ad D.L ℚ (ι j *ᵥ x) * ι j ∧ ∀ i, i ≠ j → ad D.L ℚ (ι j *ᵥ x) * ι i = 0) ∧
   Function.Bijective (fun x : ∀ j, Vec2 (H j).n ℚ => ∑ j, ι j *ᵥ x j) ∧
   (∀ y : ∀ j, Vec2 (H j).n ℝ, ∑ j, realMatrix (ι j) *ᵥ y j ∈ D.X ↔ ∀ j, y j ∈ (H j).X) ∧
   ∀ E, IsSpecialPoint E → (∀ j, ∃ p : FrameReduction (H j) E, p.everyAtom) → ∃ p : FrameReduction D E, p.everyAtom
-def boundedCommonFieldExtension : Prop := ∀ R (s : Finset TriBits) n, ContainsSpecialLinear2 R → n ≤ R → (∀ E ∈ s, IsSpecialPoint E ∧ IsBoundedIntegral R E) → ∃ r ≤ F R, ∃ E, r.Prime ∧ 3 < r ∧ IsSpecialPoint E ∧ IsBoundedIntegral (F R) E ∧
+def boundedCommonFieldExtension : Prop := ∀ R (s : Finset TriBits) n, ScaleAtLeast65536 R → n ≤ R → (∀ E ∈ s, IsSpecialPoint E ∧ IsBoundedIntegral R E) → ∃ r ≤ F R, ∃ E, r.Prime ∧ 3 < r ∧ IsSpecialPoint E ∧ IsBoundedIntegral (F R) E ∧
   IteratedContraction r n E ∧ ∀ E' ∈ s, E' ≤ E ∧ n * Module.finrank ℚ E' ≤ Module.finrank ℚ E
 def boundedAffineSubspaceLift : Prop := ∀ (D : Datum2) R, isBoundedDatum D R → ∃ D' α z U₀, HasCompatibleGaloisLift D D' α z ∧ boundedSubspaceWithPrime (F R) D' U₀ ∧ ReducedFourVertexData (F R) α ∧ IsIrreducibleClosed (F R) z ∧
   ∀ y ∈ D.X, realMatrix α *ᵥ y + z ∈ project2 U₀
-def affineSubspaceLiftFromInputs : Prop := ∀ F, GroundRelation F → frameCoordinateAndSubspaceBounds F → ChartStatements F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedAbelianFrameLift F → DensePeriodSubspaceIsTop F → boundedQuotientFamily F → BlockDiagonalFactorization F → boundedCommonFieldExtension F → boundedAffineSubspaceLift (hxPolar F)
-def positiveRepresentationTraceBounds : Prop := ∀ (D : Datum2) R, isIrreducibleDatum D → hPowDiv2.ContainsSpecialLinear2 D → hasBoundedFullSymmetricFrame R D → ∃ y t m ϱ ψ a z e, BoundedRepresentationData (D := D) (m := m) (F R) ϱ ψ a y z t e ∧
+def affineSubspaceLiftFromInputs : Prop := ∀ F, MonotoneWithAckermannLowerBound F → frameCoordinateAndSubspaceBounds F → BoundedToriAndFrameReductions F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedAbelianFrameLift F → DensePeriodSubspaceIsTop F → boundedQuotientFamily F → BlockDiagonalFactorization F → boundedCommonFieldExtension F → boundedAffineSubspaceLift (hxPolar F)
+def positiveRepresentationTraceBounds : Prop := ∀ (D : Datum2) R, isIrreducibleDatum D → SubdataAndModularForms.HasNonscalarAdjointCommutant D → hasBoundedFullSymmetricFrame R D → ∃ y t m ϱ ψ a z e, BoundedRepresentationData (D := D) (m := m) (F R) ϱ ψ a y z t e ∧
   (realSquareMatrix ψ * NormedSpace.exp ((Real.pi / 2) • LieFrameReduction.matrix_point_norm_two_sided ϱ z y)).PosDef ∧ ∃ q : ℚ, 0 < q ∧ flagWeightsSatisfy (F R) q ∧ ∀ i, ∀ y ∈ D.X, reindexRat (t i) y = y →
     ∀ v ∈ D.pp y, reindexRat (t i) v = v → ((∑ k, v k • realSquareMatrix (ϱ k)) ^ 2 * realSquareMatrix (e i)).trace = q * (v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v)
 def boundedEmbeddingWithoutPeriodRep : Prop := ∀ (D₁ : Datum2) R, isBoundedDatum D₁ R → isIrreducibleDatum D₁ → (¬ ∃ g m, Nonempty (HermitianTransfer.PeriodRepresentation D₁.L D₁.y₀ g m)) →
   ∃ (D : Datum2) (ι : Matrix (Fin D.n) (Fin D₁.n) ℚ), ∃ X ≤ F R, boundedSubspaceWithPrime (F R) D (LinearMap.range ι.mulVecLin) ∧ hasBoundedRepresentationData (F R) D ∧ AdmissibleExtension D₁ D ι 1 X ∧ ReducedFourVertexData (F R) ι
-def boundedEmbeddingFromInputs : Prop := ∀ F, GroundRelation F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedCommonFieldExtension F → positiveRepresentationTraceBounds F → boundedEmbeddingWithoutPeriodRep (hxPolar F)
+def boundedEmbeddingFromInputs : Prop := ∀ F, MonotoneWithAckermannLowerBound F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedCommonFieldExtension F → positiveRepresentationTraceBounds F → boundedEmbeddingWithoutPeriodRep (hxPolar F)
 def uniformPrimeForSubspacePoints : Prop := ∀ R D U₀, boundedSubspaceWithPrime R D U₀ → ∃ r₀ ≤ R, ∃ _ : Fact r₀.Prime, 2 < r₀ ∧ ∀ y ∈ D.X, y ∈ project2 U₀ → SourceHypotheses.Condition D r₀ y
 
 def BoundedWeightEigenbasis : Prop := ∀ D c 𝔱 R, boundedPointAndTorus R D c 𝔱 → (∀ U, normProduct.isAdaptedTripleBlock c 𝔱 U → hasBoundedSpanningSet (F R) U) ∧ {U | normProduct.isAdaptedTripleBlock c 𝔱 U}.ncard ≤ F R ∧

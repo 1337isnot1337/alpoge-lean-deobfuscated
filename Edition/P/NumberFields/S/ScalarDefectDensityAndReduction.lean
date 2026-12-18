@@ -82,7 +82,7 @@ variable {A : ArithmeticModel} {κ : Type} [Fintype κ] [DecidableEq κ] (ℓ : 
 
 private theorem frobenius_lift_eq_inf_scalar_comap {q : ℤ} (hq : q ≠ 0) (S : A.M.Sub κ) :
     A.placeImage ℓ S = (A.pl ℓ).T.o.pow κ ⊓ (A.placeImage ℓ S).comap2 (q • (1 : Matrix κ κ ℤ)) := by
-  have h := A.frobeniusLift_comap ℓ (q • (1 : Matrix κ κ ℤ)) ⊤ S
+  have h := A.placeImage_inf_comap ℓ (q • (1 : Matrix κ κ ℤ)) ⊤ S
   rwa [cast_int_scalar_matrix, SubmoduleModel.Sub.comap_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit, SubmoduleModel.Sub.comap_one,
       top_inf_eq,
     AuxiliaryTheory.ArithmeticModel.lift_top2] at h
@@ -91,8 +91,8 @@ private theorem local_defect_eq_rel_of_stable {t s : Matrix κ κ ℤ} {q : ℤ}
     (S : A.M.Sub κ)
     (ht : S.map (intMatrixCast ℚ t) = S) (hs : S.map (intMatrixCast ℚ s) = S) :
     A.localMapDefect ℓ t S = (A.pl ℓ).T.rel (A.placeImage ℓ S) (((A.pl ℓ).T.o.pow κ).map t) := by
-  have hMapLe : (A.placeImage ℓ S).map t ≤ A.placeImage ℓ S := (A.map_frobenius_lift2 ℓ t S).trans_eq (by rw [ht])
-  have hXs : (A.placeImage ℓ S).map s ≤ A.placeImage ℓ S := (A.map_frobenius_lift2 ℓ s S).trans_eq (by rw [hs])
+  have hMapLe : (A.placeImage ℓ S).map t ≤ A.placeImage ℓ S := (A.map_placeImage_le ℓ t S).trans_eq (by rw [ht])
+  have hXs : (A.placeImage ℓ S).map s ≤ A.placeImage ℓ S := (A.map_placeImage_le ℓ s S).trans_eq (by rw [hs])
   have hLePow : A.placeImage ℓ S ≤ (A.pl ℓ).T.o.pow κ := ((A.pure2 ℓ S).1).2.1
   have hMapEq : (A.placeImage ℓ S).map t = A.placeImage ℓ S ⊓ ((A.pl ℓ).T.o.pow κ).map t := by
     refine le_antisymm (le_inf hMapLe (SubmoduleModel.Sub.map_mono2 t hLePow)) ?_
@@ -109,7 +109,7 @@ private theorem local_defect_eq_rel_of_stable {t s : Matrix κ κ ℤ} {q : ℤ}
 
 private theorem local_defect_sum_of_scalar_products {t s : Matrix κ κ ℤ} {q : ℤ} (hq : q ≠ 0) (hst : s * t = q • 1)
     (htSpec : t * s = q • 1) (S : A.M.Sub κ) (ht : S.map (intMatrixCast ℚ t) = S) :
-    A.localMapDefect ℓ s S + A.localMapDefect ℓ t S = ENNReal.ofReal (padicValInt ℓ q * FiniteRankModel.size2 S) := by
+    A.localMapDefect ℓ s S + A.localMapDefect ℓ t S = ENNReal.ofReal (padicValInt ℓ q * FiniteRankModel.relativeDimension S) := by
   have hComapBot : SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) (⊥ : A.M.Sub κ) = ⊥ := by
     refine le_antisymm ?_ bot_le
     calc SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) ⊥ ≤ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) (SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) ⊥) :=
@@ -123,12 +123,12 @@ private theorem local_defect_sum_of_scalar_products {t s : Matrix κ κ ℤ} {q 
         rw [htSpec, cast_int_scalar_matrix, SubmoduleModel.Sub.comap_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit,
             SubmoduleModel.Sub.comap_one]
   have h := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_mul_add_rel ℓ s t S
-  have hFix : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub t S = S := ht
+  have hFix : AuxiliaryTheory.ArithmeticModel.integerMatrixImage t S = S := ht
   have hDefectZero : A.localMapDefect ℓ (1 : Matrix κ κ ℤ) S = 0 := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ (Matrix.mul_one 1) S
-  have hOneFix : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub (1 : Matrix κ κ ℤ) S = S := by
+  have hOneFix : AuxiliaryTheory.ArithmeticModel.integerMatrixImage (1 : Matrix κ κ ℤ) S = S := by
     show S.map (intMatrixCast ℚ 1) = S
     rw [intMatrixCast, Matrix.map_one _ Int.cast_zero Int.cast_one, SubmoduleModel.Sub.map_one2]
-  have hk : AuxiliaryTheory.ArithmeticModel.nsmul_eq_zero_of_mem_kernel s S = ⊥ := by
+  have hk : AuxiliaryTheory.ArithmeticModel.kernelOnSubspace s S = ⊥ := by
     show S ⊓ _ = ⊥
     rw [hComapBot, inf_bot_eq]
   rw [hFix, hk, AuxiliaryTheory.ArithmeticModel.lift_bot, (A.pl ℓ).T.rel_eq_zero_of_le bot_le, add_zero, hst,
@@ -213,7 +213,7 @@ theorem extend_scalar_defect_by_density : ScalarDefectExtensionByDensity := by
       SubmoduleModel.Sub.map_one2]
   have hd : (Fintype.card (Fin (finrank ℚ 𝔽)) : ℝ) = finrank ℚ 𝔽 := by simp
   have hsum : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ s (E.st.e ι S) + A.localMapDefect ℓ t (E.st.e ι S) =
-      ENNReal.ofReal (padicValInt ℓ q * finrank ℚ 𝔽 * FiniteRankModel.size2 S) := by
+      ENNReal.ofReal (padicValInt ℓ q * finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S) := by
     intro S
     rw [local_defect_sum_of_scalar_products ℓ hq hst htSpec _ (hForallC a ha S), E.st.size2, hd, mul_assoc]
   have hTFinite : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ t (E.st.e ι S) ≠ ∞ := fun S h => by
@@ -338,7 +338,7 @@ theorem reduction_dimension_of_scalar_defect : ReductionDimensionFromScalarDefec
         (algebraMap (𝓞 𝔽) 𝔽 c) • (1 : Matrix ι ι 𝔽) := by
       ext k i
       by_cases h : k = i <;> simp [toFieldMatrix, h]
-    rw [e, arithmeticAction_smul_apply, arithmeticAction_one_apply]
+    rw [e, matrixAction_smul_apply, matrixAction_one_apply]
     exact Submodule.smul_mem _ _ hx
   have smul_eq : ∀ c : 𝓞 𝔽, c ≠ 0 → S.map (toFieldMatrix (c • (1 : Matrix ι ι (𝓞 𝔽)))) = S := by
     intro c hc
@@ -349,7 +349,7 @@ theorem reduction_dimension_of_scalar_defect : ReductionDimensionFromScalarDefec
       ext k i
       by_cases h : k = i <;> simp [toFieldMatrix, h]
     refine ⟨(algebraMap (𝓞 𝔽) 𝔽 c)⁻¹ • x, Submodule.smul_mem _ _ hx, ?_⟩
-    rw [e, arithmeticAction_smul_apply, arithmeticAction_one_apply, smul_smul, mul_inv_cancel₀ hc', one_smul]
+    rw [e, matrixAction_smul_apply, matrixAction_one_apply, smul_smul, mul_inv_cancel₀ hc', one_smul]
   have hRedMap : ∀ c : 𝓞 𝔽, A.red P ((E.st.e ι S).map
       (intMatrixCast ℚ (restrictScalarsMatrix ω (c • (1 : Matrix ι ι (𝓞 𝔽)))))) =
       A.red P (E.st.e ι (S.map (toFieldMatrix (c • (1 : Matrix ι ι (𝓞 𝔽)))))) := by
@@ -358,34 +358,34 @@ theorem reduction_dimension_of_scalar_defect : ReductionDimensionFromScalarDefec
   have hstab : ∀ c, BoundedTensorSublattice X (leftMulMatrixCast ω c) := by
     intro c
     rw [BoundedTensorSublattice, ← cast_expand_scalar_eq_kronecker]
-    refine (A.red_shift_bounds P _ _).1.trans ?_
+    refine (A.red_map_bounds P _ _).1.trans ?_
     rw [hRedMap]
     exact (A.red P).monotone (OrderHomClass.mono (E.st.e ι) (smul_le c))
-  have hDimDrop : ∀ c : 𝓞 𝔽, c ≠ 0 → FiniteRankModel.size2 X - FiniteRankModel.size2
+  have hDimDrop : ∀ c : 𝓞 𝔽, c ≠ 0 → FiniteRankModel.relativeDimension X - FiniteRankModel.relativeDimension
       (X.map ((1 : Matrix ι ι (algClosureZMod P)) ⊗ₖ leftMulMatrixCast ω c)) ≤
-      (padicValInt P (Algebra.norm ℤ c) : ℝ) * FiniteRankModel.size2 S := by
+      (padicValInt P (Algebra.norm ℤ c) : ℝ) * FiniteRankModel.relativeDimension S := by
     intro c hc
-    have h2 := (A.red_shift_bounds P (restrictScalarsMatrix ω (c • (1 : Matrix ι ι (𝓞 𝔽)))) (E.st.e ι S)).2
+    have h2 := (A.red_map_bounds P (restrictScalarsMatrix ω (c • (1 : Matrix ι ι (𝓞 𝔽)))) (E.st.e ι S)).2
     rw [hRedMap, smul_eq c hc, cast_expand_scalar_eq_kronecker] at h2
     have hidx := hHyp A 𝔽 ω E P ι S c trivial hc
     have h3 : (A.res P).M.rel X (X.map ((1 : Matrix ι ι (algClosureZMod P)) ⊗ₖ leftMulMatrixCast ω c)) ≤
-        ENNReal.ofReal ((padicValInt P (Algebra.norm ℤ c) : ℝ) * FiniteRankModel.size2 S) := h2.trans hidx.le
+        ENNReal.ofReal ((padicValInt P (Algebra.norm ℤ c) : ℝ) * FiniteRankModel.relativeDimension S) := h2.trans hidx.le
     have hsplit := (A.res P).M.rel_add (A := X)
         (B := X.map ((1 : Matrix ι ι (algClosureZMod P)) ⊗ₖ leftMulMatrixCast ω c))
       (C := ⊥) bot_le (hstab c)
-    have hlg : FiniteRankModel.size2 X = ((A.res P).M.rel X
+    have hlg : FiniteRankModel.relativeDimension X = ((A.res P).M.rel X
         (X.map ((1 : Matrix ι ι (algClosureZMod P)) ⊗ₖ leftMulMatrixCast ω c))).toReal +
-        FiniteRankModel.size2 (X.map ((1 : Matrix ι ι (algClosureZMod P)) ⊗ₖ leftMulMatrixCast ω c)) := by
-      rw [FiniteRankModel.size2, hsplit, ENNReal.toReal_add (FiniteRankModel.rel_ne_top _ _) (FiniteRankModel.rel_ne_top _ _)]
+        FiniteRankModel.relativeDimension (X.map ((1 : Matrix ι ι (algClosureZMod P)) ⊗ₖ leftMulMatrixCast ω c)) := by
+      rw [FiniteRankModel.relativeDimension, hsplit, ENNReal.toReal_add (FiniteRankModel.rel_ne_top _ _) (FiniteRankModel.rel_ne_top _ _)]
       rfl
-    have hnn : 0 ≤ (padicValInt P (Algebra.norm ℤ c) : ℝ) * FiniteRankModel.size2 S :=
+    have hnn : 0 ≤ (padicValInt P (Algebra.norm ℤ c) : ℝ) * FiniteRankModel.relativeDimension S :=
       mul_nonneg (Nat.cast_nonneg _) ENNReal.toReal_nonneg
     linarith [ENNReal.toReal_le_of_le_ofReal hnn h3]
-  have hDimX : FiniteRankModel.size2 X = (finrank ℚ 𝔽 : ℝ) * FiniteRankModel.size2 S := by
+  have hDimX : FiniteRankModel.relativeDimension X = (finrank ℚ 𝔽 : ℝ) * FiniteRankModel.relativeDimension S := by
     rw [hX, A.dim_red, E.st.size2, Fintype.card_fin]
-  have hDimNonneg : 0 ≤ FiniteRankModel.size2 S := ENNReal.toReal_nonneg
-  have hDimPow : ∀ i : ℕ, FiniteRankModel.size2 (X.map (blockDiagonalMatrix ι (fun j => τ (ω j) ^ (P : ℕ) ^ i))) =
-      FiniteRankModel.size2 (X.map (residueBasisMatrix ω ⟨P, hP2⟩ ι)) := by
+  have hDimNonneg : 0 ≤ FiniteRankModel.relativeDimension S := ENNReal.toReal_nonneg
+  have hDimPow : ∀ i : ℕ, FiniteRankModel.relativeDimension (X.map (blockDiagonalMatrix ι (fun j => τ (ω j) ^ (P : ℕ) ^ i))) =
+      FiniteRankModel.relativeDimension (X.map (residueBasisMatrix ω ⟨P, hP2⟩ ι)) := by
     intro i
     induction i with
     | zero =>
@@ -398,7 +398,7 @@ theorem reduction_dimension_of_scalar_defect : ReductionDimensionFromScalarDefec
       ext k p
       simp only [blockDiagonalMatrix, Matrix.of_apply, Matrix.map_apply]
       split_ifs <;> simp [pow_succ, pow_mul, (Fact.out : (P : ℕ).Prime).ne_zero]
-  set L := FiniteRankModel.size2 (X.map (residueBasisMatrix ω ⟨P, hP2⟩ ι)) with hL
+  set L := FiniteRankModel.relativeDimension (X.map (residueBasisMatrix ω ⟨P, hP2⟩ ι)) with hL
   let c : Fin f → Fin f → 𝓞 𝔽 := fun i j =>
     if h : i ≠ j then Classical.choose (exists_distinct_frobenius_powers (P : ℕ) τ hf i.2 j.2
         (Fin.val_ne_of_ne h)) else 0
@@ -409,7 +409,7 @@ theorem reduction_dimension_of_scalar_defect : ReductionDimensionFromScalarDefec
   have hsum := dim_map_kronecker_eq_sum (leftMulMatrixCast (K := algClosureZMod P) ω) V
       (fun i r => τ r ^ (P : ℕ) ^ (i : ℕ)) c X hstab
     (frobenius_row_mul_left_mul_matrix ω (P : ℕ) τ f) hc
-  have hrows : ∀ i : Fin f, FiniteRankModel.size2 (X.map (blockDiagonalMatrix ι (V i))) = L := fun i => hDimPow i
+  have hrows : ∀ i : Fin f, FiniteRankModel.relativeDimension (X.map (blockDiagonalMatrix ι (V i))) = L := fun i => hDimPow i
   rw [Finset.sum_congr rfl fun i _ => hrows i, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul] at hsum
   have hVZero : V * leftMulMatrixCast (K := algClosureZMod P) ω a = 0 := by
@@ -423,10 +423,10 @@ theorem reduction_dimension_of_scalar_defect : ReductionDimensionFromScalarDefec
   have hValA : (padicValInt P (Algebra.norm ℤ a) : ℝ) ≤ f := by exact_mod_cast hva
   have hValB : (padicValInt P (Algebra.norm ℤ b) : ℝ) + f ≤ finrank ℚ 𝔽 := by exact_mod_cast hvb
   have hf' : (0 : ℝ) < f := by exact_mod_cast hfProp
-  show FiniteRankModel.size2 (X.map (residueBasisMatrix ω ⟨P, hP2⟩ ι)) = FiniteRankModel.size2 S
+  show FiniteRankModel.relativeDimension (X.map (residueBasisMatrix ω ⟨P, hP2⟩ ι)) = FiniteRankModel.relativeDimension S
   rw [← hL]
-  have h1 : (f : ℝ) * L ≤ f * FiniteRankModel.size2 S := by nlinarith
-  have h2 : (f : ℝ) * FiniteRankModel.size2 S ≤ f * L := by nlinarith
+  have h1 : (f : ℝ) * L ≤ f * FiniteRankModel.relativeDimension S := by nlinarith
+  have h2 : (f : ℝ) * FiniteRankModel.relativeDimension S ≤ f * L := by nlinarith
   exact le_antisymm (le_of_mul_le_mul_left h1 hf') (le_of_mul_le_mul_left h2 hf')
 
 end ArithmeticCore.NumberFields

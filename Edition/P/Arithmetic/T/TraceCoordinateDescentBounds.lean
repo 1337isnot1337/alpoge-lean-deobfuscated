@@ -27,14 +27,14 @@ def ClearedCoordinateIntegralEquation : Prop := ∀ (F γ σ E : Type) [Field F]
   (∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (y : Set E)) → (∀ φ : F →+* ℂ, ‖φ (D : F)‖ ≤ Real.exp B) →
   (∀ x ∈ y, IsIntegral ℤ (algebraMap F E (D : F) * x) ∧
     ∀ τ : E →+* ℂ, ‖τ (algebraMap F E (D : F) * x)‖ ≤ 2 * Real.exp B) →
-  ∀ (t : Fin s → F) (ϑ : F), 𝒮.Regular2 c t ϑ → ∀ b I (u : Fin s → E), 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 →
+  ∀ (t : Fin s → F) (ϑ : F), 𝒮.Regular2 c t ϑ → ∀ b I (u : Fin s → E), 𝒮.logDerivMinor c t ϑ I ≠ 0 →
     (∀ j, 𝒮.logDeriv4 (algebraMap F E ∘ c) (algebraMap F E ∘ t) (algebraMap F E ϑ) (Sum.elim (z b) u) (I j) = 0) →
     ∀ l, ∃ (e : Fin n → Fin N → E) (f : Fin n → Fin N → F),
       (∀ k j, IsIntegral ℤ (e k j) ∧ ∀ τ : E →+* ℂ, ‖τ (e k j)‖ ≤ 2 * Real.exp ((n - k : ℕ) * B)) ∧
-      (∀ k j (w : FinitePlace F), (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤
-          w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) → w (f k j) ≤ 1) ∧
-      (∀ k j (w : InfinitePlace F), (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤
-          w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) → w (f k j) ≤ 1) ∧
+      (∀ k j (w : FinitePlace F), (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤
+          w (𝒮.logDerivMinor c t ϑ I)) → w (f k j) ≤ 1) ∧
+      (∀ k j (w : InfinitePlace F), (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤
+          w (𝒮.logDerivMinor c t ϑ I)) → w (f k j) ≤ 1) ∧
       (algebraMap F E (D : F) *
           𝒮.logDeriv4 (algebraMap F E ∘ c) (algebraMap F E ∘ t) (algebraMap F E ϑ) (Sum.elim (z b) u) l) ^ n +
         ∑ k, (∑ j, e k j * algebraMap F E (f k j)) * (algebraMap F E (D : F) *
@@ -51,13 +51,13 @@ def ArchimedeanTraceCoordinateBound : Prop := ∀ (F γ σ E : Type) [Field F] [
   IsIntegral ℤ ω → (∀ τ : E →+* ℂ, ‖τ ω‖ ≤ R) →
   ∀ (t : Fin s → F) (ϑ : F), 𝒮.Regular2 c t ϑ → ∀ b,
     𝒮.isScaledTangentDirection ρ c t ϑ (fun k => Algebra.trace F E (ω * (algebraMap F E (D : F) * z b k))) ∧
-    ∀ I v, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 →
+    ∀ I v, 𝒮.logDerivMinor c t ϑ I ≠ 0 →
       (∀ j, 𝒮.logDeriv4 c t ϑ
         (Sum.elim (fun k => Algebra.trace F E (ω * (algebraMap F E (D : F) * z b k))) v) (I j) = 0) → ∀ l,
-      (∀ w : FinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+      (∀ w : FinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
         w (𝒮.logDeriv4 c t ϑ (Sum.elim (fun k => Algebra.trace F E (ω * (algebraMap F E (D : F) * z b k))) v) l) ≤
           1) ∧
-      ∀ w : InfinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+      ∀ w : InfinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
         w (𝒮.logDeriv4 c t ϑ (Sum.elim (fun k => Algebra.trace F E (ω * (algebraMap F E (D : F) * z b k))) v) l) ≤
           finrank F E * (R * (2 * (2 * N * Real.exp B)))
 

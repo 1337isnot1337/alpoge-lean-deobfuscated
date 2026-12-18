@@ -9,11 +9,11 @@ import P.PureShimura.R.RationalSubspaceRealSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasTaggedMatrixLimit
+namespace PureShimura2.PadicLevelBounds.HasTaggedMatrixLimit
 open Matrix Filter
 open L (harm mem_span_iff_functionals mem_rationalSpan_iff_forall_functional adLinear)
 open GeometricPointStabilizers (DegreeCompatible IsTrivialModOnSubspace)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n : ℕ} {L : LieLattice2 n} {K K' : Type} [Field K] [Field K'] {g : GL (Fin n) K}
 def augmentedCoords {ι : Type} (R : Type) [CommRing R] (a : ι → ℤ) : ι → R := fun i => a i
@@ -24,7 +24,7 @@ theorem den {ι : Type} [Fintype ι] (x : ι → ℚ) : ∃ d : ℕ, 0 < d ∧ �
     exact ⟨k * (x i).num, by rw [e]; push_cast; rw [← Rat.mul_den_eq_num]; ring⟩
   choose a h using this
   exact ⟨a, h⟩
-theorem span_cast_le_of_int [CharZero K] {U : ShiftedBaseIndex n} {P : Submodule K (Vec2 n K)} (h : ∀ a, matrixCentralizer a ∈ U → augmentedCoords K a ∈ P) :
+theorem span_cast_le_of_int [CharZero K] {U : RationalSubspace n} {P : Submodule K (Vec2 n K)} (h : ∀ a, matrixCentralizer a ∈ U → augmentedCoords K a ∈ P) :
     Submodule.span K ((fun x i => (x i : K)) '' (U : Set (Vec2 n ℚ))) ≤ P := Submodule.span_le.2 (by
   rintro _ ⟨x, m, rfl⟩
   obtain ⟨d, d0, a, e⟩ := den x
@@ -79,7 +79,7 @@ theorem commute_centralizer_of_int [CharZero K] {A : SquareMatrix n K} (h : ∀ 
     ∀ z ∈ lieCenter L K, z * A = A * z := centralizer_le_of_int (P := (LinearMap.mulRight K A).eqLocus (LinearMap.mulLeft K A)) h
 theorem mem_centralizer_iff9 {S : Set (SquareMatrix n K)} : g ∈ genericFiberMap S ↔ ∀ z ∈ S, z * g.1 = g.1 * z :=
   ⟨fun h => h.1, fun h => ⟨h, fun z m => Commute.units_inv_right (h z m)⟩⟩
-theorem mem_stabilizer_iff3 {x : Vec2 n K} : g ∈ smul_up_eq_self x ↔ g.1 *ᵥ x = x :=
+theorem mem_stabilizer_iff3 {x : Vec2 n K} : g ∈ vecStabilizer x ↔ g.1 *ᵥ x = x :=
   ⟨fun h => h.1, fun h => ⟨h, show g⁻¹.1 *ᵥ x = x by conv_lhs => rw [← h, mulVec_mulVec, Units.inv_mul, one_mulVec]⟩⟩
 theorem mem_G_iff : g ∈ G L K ↔ harm L g.1 ∧ ∀ z ∈ lieCenter L K, z * g.1 = g.1 * z :=
   ⟨fun h => ⟨h.1.1, h.2.1⟩, fun h => ⟨⟨h.1, h.1.inv2 g.mul_inv⟩, mem_centralizer_iff9.2 h.2⟩⟩
@@ -165,7 +165,7 @@ theorem ex (l : ℕ) [Fact l.Prime] (h : DegreeCompatible D ρ) : ∃ ϱ : Γ �
     exact ((hm g).mul (matchesActivity_const _)).eq ((((hm g).mul_vec_eq_of_cm_fixed_torsion a).ad D.L).mul (hm g)) fun N p => ((h g).2 N p).2.2.2.1 a
   · exact (((hm g).mul (matchesActivity_const z)).eq ((matchesActivity_const z).mul (hm g)) fun N p => ((h g).2 N p).2.2.2.2 z fun a _ =>
       ⟨trivial, fun b _ => by rw [mulVec_mulVec, q, mulVec_mulVec]⟩).symm
-variable (h : IsCompatibleLadic ρ ϱ) (v : Place2 l) (g : Γ) {U : ShiftedBaseIndex D.n}
+variable (h : IsCompatibleLadic ρ ϱ) (v : Place2 l) (g : Γ) {U : RationalSubspace D.n}
 include h
 theorem matchesActivity_rho : matchesActivity (ϱ g).1 (ρ g) := fun i j N p => (h g).2 N p i j
 theorem int : RationalPeriodMap v.toVal 1 (padicGLToComplex v (ϱ g)).1 := fun i j => (v.nm _).trans_le (matchesActivity_rho h g i j).one2
@@ -207,4 +207,4 @@ theorem hIgnore (h' : IsCompatibleLadic ρ' rhoPrime) {β} (f : LinearGroup.cong
 omit h
 theorem ultralimitFiltration : TaggedLimitProperty := fun _ _ _ _ l _ v r => (ex l r).imp fun _ h => ⟨h, fun g => ⟨tensor2 h v g, fun _ =>
   ⟨fun f a m => mem_stabilizer_iff3.2 (perm_apply_eq_of_fixes_torsion h v g f a m), isActiveSlot h v g, fun _ _ _ _ h' f => hIgnore h v g h' f⟩⟩⟩
-end PureShimura2.hEAux7.HasTaggedMatrixLimit
+end PureShimura2.PadicLevelBounds.HasTaggedMatrixLimit

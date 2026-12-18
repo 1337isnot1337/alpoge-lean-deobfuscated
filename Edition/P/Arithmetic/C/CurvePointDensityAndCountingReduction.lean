@@ -9,7 +9,7 @@ public import P.Arithmetic.U.UniformityCountingStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 theorem curve_point_reduction_of_density_count : FibrePlaceCountReduction := by
   intro hDensity hModel F K _ _ _ hK t ht Z
@@ -17,4 +17,4 @@ theorem curve_point_reduction_of_density_count : FibrePlaceCountReduction := by
   rw [hPoints]
   exact hModel F K (hDensity F K hK) t _ ht le_rfl Z
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

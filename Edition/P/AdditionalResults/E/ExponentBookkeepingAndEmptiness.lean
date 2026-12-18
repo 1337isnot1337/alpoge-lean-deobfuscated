@@ -9,8 +9,8 @@ import P.AdditionalResults.V.ValuedPowerSeriesJetDeterminants
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2
-open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext E291425 ENNReal
+namespace SupportingContext.HeightAndValuationLemmas
+open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 variable {ν : ℕ}
 
@@ -176,4 +176,4 @@ theorem boundedExtension_of_valuation_hypothesis (hV : derivationHeightEstimate)
 theorem boundedExtension_all_dimensions : SupportingContext.BoundedCommonFieldExtensionCriterion := fun hV N hN => boundedExtension_of_valuation_hypothesis hV N hN
 
 end
-end SupportingContext.ContainsSpecialLinear2
+end SupportingContext.HeightAndValuationLemmas

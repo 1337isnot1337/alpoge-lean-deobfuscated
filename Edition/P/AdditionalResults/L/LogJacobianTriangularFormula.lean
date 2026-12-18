@@ -22,7 +22,7 @@ theorem logJacobian_eq_inv_prod_of_triangular [CharZero k] {y z : Fin n → L} (
   rw [← logJacobian_eq_transpose, logJacobianDet2, Matrix.det_of_upperTriangular fun a j l => by rw [Matrix.of_apply, e a j l.le, if_neg (show a ≠ j from l.ne'), zero_div], ← prod_inv_distrib]
   exact prod_congr rfl fun j _ => by rw [Matrix.of_apply, e j j le_rfl, if_pos rfl, one_div]
 
-theorem compare_of_coordinate_dependence (logJacobian_approx_holds : ExistsAlgebraicApproximation) : LocalLogApproximationAndSeparation := fun k L _ _ _ _ _ n D y cr E A r l l' l'' g s s' b hy hg hs hs' hb hSpec s0 reg w => by
+theorem local_log_approx_and_separation_of_algebraic_approx (logJacobian_approx_holds : ExistsAlgebraicApproximation) : LocalLogApproximationAndSeparation := fun k L _ _ _ _ _ n D y cr E A r l l' l'' g s s' b hy hg hs hs' hb hSpec s0 reg w => by
   simp only [logJacobian_eq_transpose]
   refine exists_unit_logJacobian_bound cr.tb cr.dual hy hg hs hs' hb hSpec s0 (fun a x m => ?_) (fun j O o ne => ?_) w
   · obtain ⟨x, e⟩ := mem_one.1 (derivation_mem_supported (D a) _ E (Set.range_subset_iff.2 hy) 1 (Set.forall_mem_range.2 fun i =>

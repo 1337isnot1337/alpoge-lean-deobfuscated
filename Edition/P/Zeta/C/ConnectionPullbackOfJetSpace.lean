@@ -61,7 +61,7 @@ private theorem cast_mul_apply_eq_cast_sum {ι κ μ : Type} [Fintype κ] (s : M
 
 theorem pull_jetSpace_eq_comap (E : IntegralSupportData A k) (node : Fin k → ℤ) (hg : ∀ v, E.mappedLift v = shear6 (node v)) {R : ℕ}
     (hR : ∀ v, E.R v = R) :
-    pull node R (stackedShiftedSteps E.z R) = (E.product_le_sections (2 * R * k)).comap2 (intMatrixCast ℚ (nodePowerBasisMatrix node R)) := by
+    pull node R (stackedShiftedSteps E.z R) = (E.sectionSubmodule (2 * R * k)).comap2 (intMatrixCast ℚ (nodePowerBasisMatrix node R)) := by
   ext x
   rw [pull, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_comap2, mem_sections_iff_forall E node hg hR]
   simp only [stackedShiftedSteps, SubmoduleModel.Sub.mem_pi2, LocalModels.mem_sigmaTensor_iff, arithmeticAction_comp_apply]

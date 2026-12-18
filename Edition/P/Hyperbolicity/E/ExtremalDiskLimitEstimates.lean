@@ -43,7 +43,7 @@ theorem admissible_limit_and_frequently_le (hF : FormRepresentationInput) (hD : 
     (X : ℕ → ℂ → ComplexVec N) (hX : ∀ k, C.IsAdmissibleDisc x (X k)) (hBasepoint : ∀ k, X k 0 = x) (hNormLe43 : ∀ k, diskEnergy (X k) ≤ L)
     (Y : ℂ → ComplexVec N) (hY : C.toPair.IsSmoothFormDisk Y)
     (hconv : TendstoLocallyUniformlyOn X Y atTop (ball 0 1)) :
-    C.IsAdmissibleDisc x Y ∧ ∀ θ > 0, ∃ᶠ k in atTop, C.auxiliary_structure_of_components δ φ ε (X k) ≤ C.auxiliary_structure_of_components δ φ ε Y + θ := by
+    C.IsAdmissibleDisc x Y ∧ ∀ θ > 0, ∃ᶠ k in atTop, C.diskFunctional δ φ ε (X k) ≤ C.diskFunctional δ φ ε Y + θ := by
   have h0 : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
   have hXDiff : ∀ k, DifferentiableOn ℂ (X k) (ball 0 1) := fun k => (hX k).1.1
   have hPointwiseConv : ∀ z ∈ ball (0 : ℂ) 1, Tendsto (fun k => X k z) atTop (𝓝 (Y z)) := fun z hz => hconv.tendsto_at hz
@@ -139,7 +139,7 @@ theorem admissible_limit_and_frequently_le (hF : FormRepresentationInput) (hD : 
   have h4 : ε * (diskEnergy Y - θ / (3 * ε)) ≤ ε * diskEnergy (X k) := mul_le_mul_of_nonneg_left hNormLower7 hε.le
   have h5 : ε * (θ / (3 * ε)) = θ / 3 := by field_simp
   rw [mul_sub, h5] at h4
-  unfold MetricCone3.auxiliary_structure_of_components
+  unfold MetricCone3.diskFunctional
   linarith
 
 end DiskLimitEstimates

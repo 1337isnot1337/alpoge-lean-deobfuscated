@@ -10,7 +10,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
     ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def RelativeHeightAwayBounds : Prop :=
@@ -40,7 +40,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
     ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def IntegralSupportDataExist : Prop :=
@@ -61,8 +61,8 @@ def TowerExcessBound : Prop :=
     logWeightedSumBound g (2 * (k * R) * (∑ v, A.D (z v) + boxErrorTerm 2000 k R H)) ∧
         ∀ (P : A.pairConsistencyIndicator) (s : A.CoordPolynomial),
         2 * H < (P.1 : ℕ) →
-      (∀ v, IsUnit (P.2 s - (N v : ResidueClosureWittVectors P.1))) → dist (A.restrictValue P (C.eval2 s))
-        (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v))
+      (∀ v, IsUnit (P.2 s - (N v : ResidueClosureWittVectors P.1))) → dist (A.reduceFiltration P (C.eval2 s))
+        (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.reduceFiltration P (z v))
                  (wittResiduePoint (P.2 s))) ^ 2 ≤
           4 * (k * R) * f P
 
@@ -70,7 +70,7 @@ def PositiveEvaluationDegreeBound : Prop :=
   ∀ (A : LocalExpansionData) {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F} (C : A.SaturatedFiltration k R H N z)
       (u : ℕ), 0 < u →
     (∀ v, N v < 0) → A.D (C.eval2 u) ≤ ∑ v, A.D (z v) +
-      Real.log u * (norm2 (C.eval2 u).center2 * (∑ v, norm2 (z v).center2 - norm2 (C.eval2 u).center2)) +
+      Real.log u * (norm2 (C.eval2 u).centerByFirstMoment * (∑ v, norm2 (z v).centerByFirstMoment - norm2 (C.eval2 u).centerByFirstMoment)) +
           (k + 1) * evaluationError 2000 k R H
 
 def PrimePowerFiberDistanceBound : Prop :=
@@ -78,8 +78,8 @@ def PrimePowerFiberDistanceBound : Prop :=
       (∀ v, N v < 0) →
     ∃ g : Nat.Primes → ℝ,
     logWeightedSumBound g (∑ v, A.D (z v) + boxErrorTerm 2000 k R H) ∧ ∀ (q : Nat.Primes) (m : ℕ),
-      dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • (k : ℝ≥0)⁻¹ • C.eval2 0))
-        ((A.bracket2 q).nu2 ((m : ℝ≥0) • (k : ℝ≥0)⁻¹ • C.eval2 ((q : ℕ) ^ m))) ≤
+      dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • (k : ℝ≥0)⁻¹ • C.eval2 0))
+        ((A.bracket2 q).centeredLift ((m : ℝ≥0) • (k : ℝ≥0)⁻¹ • C.eval2 ((q : ℕ) ^ m))) ≤
         2 * m + √(m ^ 2 * (8 * R + 4) + 4 * m * (R + 1) * g q / k)
 
 def ExistsLevelRelativeHeightBound : Prop :=

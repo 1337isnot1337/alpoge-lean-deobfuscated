@@ -204,7 +204,7 @@ theorem interp_lower_bound_of_unit_shift (hI : TransferHypotheses w ω n T scale
     rw [hSqrtTwoTSq] at h2
     linarith only [h1, h2]
   have hErrorBoundNonneg : 0 ≤ shearErrorBound scale12 T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁) × (L ≃ₐ[ℚ] L))) k := by
-    unfold shearErrorBound conditionalEntropy_le_error_bound
+    unfold shearErrorBound entropyScale
     positivity
   have hScaleSqMulTBound : 10 * scale12 ^ 2 * T + 1 ≤ shearErrorBudget scale12 T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁) × (L ≃ₐ[ℚ] L))) k := by
     unfold shearErrorBudget

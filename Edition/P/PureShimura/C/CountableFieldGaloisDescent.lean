@@ -9,9 +9,9 @@ import P.PureShimura.M.ModelValuationInterfaceStatements
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.firstRadius
+namespace PureShimura2.ModelValuationsAndHeights.firstRadius
 open Module
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 open W (survives)
 
@@ -56,7 +56,7 @@ theorem countable_generated_field {κ : Type} [Finite κ] (x : κ → ℂ) : Cou
   rw [survives, ← Subfield.closure_eq AlgNumbers, ← Subfield.closure_union]
   exact Cardinal.mk_le_aleph0_iff.1 ((Subfield.cardinalMk_closure_le_max _).trans (max_le (Cardinal.le_aleph0_iff_set_countable.2
     (algebraicNumbers_countable4.union (Set.countable_range _))) le_rfl))
-theorem proportional_of_cross_mul_eq {κ : Type} {a b : κ → ℂ} (a0 : a ≠ 0) (hbNe3 : b ≠ 0) (h : ∀ i l, a i * b l = a l * b i) : Orthogonal2 a b := by
+theorem proportional_of_cross_mul_eq {κ : Type} {a b : κ → ℂ} (a0 : a ≠ 0) (hbNe3 : b ≠ 0) (h : ∀ i l, a i * b l = a l * b i) : NonzeroScalarProportional a b := by
   obtain ⟨i, n⟩ := Function.ne_iff.1 a0
   have e : b = (b i / a i) • a := funext fun l => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff n, mul_comm, h, mul_comm]
@@ -67,4 +67,4 @@ theorem units_finite_and_card_le (n : ℕ) {L : ℕ} [NeZero L] : Finite (Square
   show Nat.card (Fin n → Fin n → ZMod L) = _
   rw [Nat.card_fun, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin, ← pow_mul, sq]
 
-end PureShimura2.hLtMulDivSucc.firstRadius
+end PureShimura2.ModelValuationsAndHeights.firstRadius

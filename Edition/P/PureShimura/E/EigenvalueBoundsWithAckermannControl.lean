@@ -19,7 +19,7 @@ open ThetaMatrixArithmetic (queryKey)
 open scaleFactor5.SpanProjection (eq_zero_of_posDef_adjoint_trace)
 
 section
-variable {n X : ℕ} {U : ShiftedBaseIndex n} {μ : ℂ}
+variable {n X : ℕ} {U : RationalSubspace n} {μ : ℂ}
 def consistentBlockSum (B : SquareMatrix n ℂ) (μ : ℂ) : Prop := ∃ v ≠ 0, B *ᵥ v = μ • v
 theorem eigenvalue_iff_charpoly_eval {B : SquareMatrix n ℂ} : consistentBlockSum B μ ↔ B.charpoly.eval μ = 0 := by
   rw [eval_charpoly, ← exists_mulVec_eq_zero_iff]
@@ -107,7 +107,7 @@ theorem exists_bounded_basis_matrix2 (h : LinearGroup.SpannedByBounded U X) : �
   refine ⟨of A, a1, a2, fun x => ⟨fun m => ?_, fun ⟨s, r⟩ => r ▸ vecMul_cast_eq_sum2 s _ ▸ sum_mem fun j _ => U.smul_mem _ (a2 j)⟩⟩
   simp only [vecMul_cast_eq_sum2]
   exact (Submodule.mem_span_range_iff_exists_fun ℚ).1 (Submodule.span_mono (fun y k => (Set.mem_range (f := fun j => matrixCentralizer (A j))).2 ⟨_, a3 _ ⟨y, k⟩ rfl⟩) (e.ge (h m)))
-theorem sub2 {c : ℕ} (h : stripRegion n c) : ∀ (T : ShiftedBaseIndex n) (A G : SquareMatrix n ℤ) (X Y : ℕ), (∀ i j, |A i j| ≤ X) → (∀ i j, |G i j| ≤ Y) → (∀ x ∈ T, ∃ s, s ᵥ* queryKey A = x) →
+theorem sub2 {c : ℕ} (h : stripRegion n c) : ∀ (T : RationalSubspace n) (A G : SquareMatrix n ℤ) (X Y : ℕ), (∀ i j, |A i j| ≤ X) → (∀ i j, |G i j| ≤ Y) → (∀ x ∈ T, ∃ s, s ᵥ* queryKey A = x) →
     (∀ s, s ᵥ* queryKey A ∈ T ↔ s ᵥ* queryKey G = 0) → LinearGroup.SpannedByBounded T (n * ((Y + 2) ^ c * X)) := fun T A G X Y a g t e x m => by
   obtain ⟨s, rfl⟩ := t x m
   refine Submodule.mem_comap (f := (queryKey A).vecMulLinear).1 (indicator2 (h (T.comap (queryKey A).vecMulLinear) Y ⟨.range Gᵀ, Set.forall_mem_range.2 fun j i => g i j,
@@ -115,7 +115,7 @@ theorem sub2 {c : ℕ} (h : stripRegion n c) : ∀ (T : ShiftedBaseIndex n) (A G
   exact Submodule.subset_span ⟨p, b ᵥ* A, funext fun i => ((Int.castRingHom ℚ).map_vecMul A b i).symm, fun i => rowSchedule q fun j => a j i⟩
 end
 
-variable {D : Datum2} {U M : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ}
+variable {D : Datum2} {U M : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 theorem consequence_of_common_and_shared (h : D.TorsionMatrixCompatibility M y) : ∃ e : SquareMatrix D.n ℚ, (∀ z, realMatrix e *ᵥ z ∈ project2 M ∧ ∀ x ∈ project2 M, (z - realMatrix e *ᵥ z) ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x = 0) ∧ realMatrix e * realMatrix e = realMatrix e ∧
     (∀ x ∈ project2 M, realMatrix e *ᵥ x = x) ∧ (realMatrix e)ᵀ * killingMatrix2 D.L ℝ = killingMatrix2 D.L ℝ * realMatrix e ∧
       ∀ x, (∀ z ∈ project2 M, ad D.L ℝ x *ᵥ z ∈ project2 M) → realMatrix e * ad D.L ℝ x = ad D.L ℝ x * realMatrix e := by
@@ -154,15 +154,15 @@ theorem ad_cast_map_eq (a : Vec2 D.n ℤ) : (ad D.L ℝ (countable_algebraicClos
 
 open PureShimuraBounds2.K in
 set_option synthInstance.maxSize 9999 in
-theorem discriminant_estimates_le_bound {n c κ : ℕ} (b : PureShimuraBounds2.ContainsSpecialLinear2 κ) (l : n ≤ κ) (lc : c ≤ PureShimuraBounds2.A 1 κ) : ((2 + 2) ^ c + n * (n * (n * (κ * κ) * 1) *
+theorem nested_pow_le_A_nine {n c κ : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 κ) (l : n ≤ κ) (lc : c ≤ PureShimuraBounds2.A 1 κ) : ((2 + 2) ^ c + n * (n * (n * (κ * κ) * 1) *
     (n * (((1 + (n + n)) ^ (n * (n + n)) * ((n + n) * (n * (n * (n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2) * κ)))) ^ 2 + 2) ^ c *
       (n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2))))) + 2) ^ c ≤ PureShimuraBounds2.A 9 κ := by
   have k : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) κ 0 := ⟨(lt_ack_right 6 κ).le⟩
   have : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) n 0 := ⟨l.trans k.le⟩
   have : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) c 0 := ⟨lc⟩
-  have : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) (n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2)) 20 := ⟨o097893 _ _ 20⟩
+  have : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) (n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2)) 20 := ⟨le_affineLineGrading_of_le _ _ 20⟩
   generalize n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2) = p at *
-  exact (o097893 _ _ 99).trans (iterate_le_ack_nine b)
+  exact (le_affineLineGrading_of_le _ _ 99).trans (iterate_le_ack_nine b)
 open Polynomial in
 theorem relation_consequence_of_bounds : PureShimuraBounds2.G.MinimalSubspaceSpanBound := fun D κ hCoreInput hScaleChain => by
   obtain ⟨c, lc, hc⟩ := exists_cut_out_exponent_bound hCoreInput hScaleChain.1
@@ -175,7 +175,7 @@ theorem relation_consequence_of_bounds : PureShimuraBounds2.G.MinimalSubspaceSpa
   let p₂ : ℕ[X] := C D.n * ((C ((1 + (D.n + D.n)) ^ (D.n * (D.n + D.n))) * (C (D.n + D.n) * (C D.n * (C D.n * (p₁ * C κ)))) ^ 2 + C 2) ^ c * p₁)
   refine fun U y x h l sp => mono ?_ ((Nat.le_of_succ_le (poly_eval_le_pow (((X + C 2) ^ c + C D.n * (C κ' * p₂) + C 2) ^ c) x)).trans
     (Nat.pow_le_pow_right (by omega) (by
-      simp only [p₂, p₁, eval_mul, eval_add, eval_pow, eval_C, eval_X, ← hκ']; exact discriminant_estimates_le_bound hCoreInput hScaleChain.1 lc)))
+      simp only [p₂, p₁, eval_mul, eval_add, eval_pow, eval_C, eval_X, ← hκ']; exact nested_pow_le_A_nine hCoreInput hScaleChain.1 lc)))
   have m := admissible_minimal_subspace h.1
   have le : D.partner y ≤ U := sInf_le h.2
   have id := ideal_bounded h l
@@ -250,7 +250,7 @@ theorem relation_consequence_of_bounds : PureShimuraBounds2.G.MinimalSubspaceSpa
       simp only [map_mul, aeval_X, mul_eq_zero, ← eigenvalue_iff_charpoly2, hMapNeg]
       rintro ⟨j, k | k⟩
       exacts [(t2 j k).imp_right .inl, (hLeMul3 j k).imp_right .inr])
-  let I : ShiftedBaseIndex D.n := U ⊓ ⨅ t ∈ D.partner y, (ofReal_dotProduct t).comap (killingMatrix2 D.L ℚ).mulVecLin
+  let I : RationalSubspace D.n := U ⊓ ⨅ t ∈ D.partner y, (ofReal_dotProduct t).comap (killingMatrix2 D.L ℚ).mulVecLin
   have hMemIff : ∀ z, z ∈ I ↔ z ∈ U ∧ ∀ t ∈ D.partner y, t ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ z = 0 := fun z => by simp only [I, Submodule.mem_inf, Submodule.mem_iInf]; rfl
   have nd : ∀ {V}, D.TorsionMatrixCompatibility V y → ∀ w ∈ V, (∀ t ∈ V, t ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ w = 0) → w = 0 := fun n w a k => funext fun j => Rat.cast_eq_zero.1
     (congrFun (killing_nondegenerate_on_real_span n _ (cast_mem_realSpan a) (killing_orthogonal_extends_to_real_span fun t b => (killing_symm ..).trans (k t b))) j)

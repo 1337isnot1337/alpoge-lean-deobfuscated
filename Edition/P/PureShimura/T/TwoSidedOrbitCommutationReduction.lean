@@ -25,7 +25,7 @@ def congruenceCentralizer {R : Type} [CommRing R] (v : SquareMatrix D.n R) : Sub
   mul_mem' a b := by change Commute _ _; rw [map_mul]; exact Commute.mul_left a b
   inv_mem' {a} h := Commute.units_inv_left (u := (toIntMatrix R).toHomUnits a) h
 theorem endoRange (γ : D.level2 3) : toReal2 γ⁻¹.1.1 * toReal2 γ.1.1 = 1 := (cast_integral_matrix_inv_products γ.1).2
-theorem m768693 (γ : D.level2 3) : toReal2 γ.1.1 * toReal2 γ⁻¹.1.1 = 1 := (cast_integral_matrix_inv_products γ.1).1
+theorem toReal2_mul_inv_eq_one (γ : D.level2 3) : toReal2 γ.1.1 * toReal2 γ⁻¹.1.1 = 1 := (cast_integral_matrix_inv_products γ.1).1
 theorem act_act_inv3 (γ : D.level2 3) (x : Vec2 D.n ℝ) : act2 γ.1 (act2 γ⁻¹.1 x) = x :=
   (arithmeticAction_mul_apply _ _ _).symm.trans ((congrArg (act2 · x) (mul_inv_cancel γ.1)).trans (arithmeticAction_one_apply x))
 theorem intCast_ad_eq_ad_ratCast (a : Vec2 D.n ℤ) : toReal2 (ad D.L ℤ a) = ad D.L ℝ (countable_algebraicClosure_rat (matrixCentralizer a)) := by
@@ -39,14 +39,14 @@ theorem ad_action_eq_conj (γ : D.level2 3) (x : Vec2 D.n ℝ) : ad D.L ℝ (act
 theorem pairAd_conj_equivariant (γ δ : D.level2 3) (a b : Vec2 D.n ℝ) (y : SquareMatrix D.n ℤ) :
     toReal2 γ.1.1 * DomainSizeBound (act2 γ⁻¹.1 a) (act2 δ⁻¹.1 b) (toReal2 y) * toReal2 δ⁻¹.1.1 = DomainSizeBound a b (toReal2 (γ.1.1 * y * δ⁻¹.1.1)) := by
   rw [pairAd_apply, pairAd_apply, ad_action_eq_conj lv, ad_action_eq_conj lv, inv_inv, inv_inv, castReal_mul, castReal_mul]
-  linear_combination (norm := noncomm_ring) m768693 γ * ad D.L ℝ a * toReal2 γ.1.1 * toReal2 y * toReal2 δ⁻¹.1.1 -
-    toReal2 γ.1.1 * toReal2 y * toReal2 δ⁻¹.1.1 * ad D.L ℝ b * m768693 δ
+  linear_combination (norm := noncomm_ring) toReal2_mul_inv_eq_one γ * ad D.L ℝ a * toReal2 γ.1.1 * toReal2 y * toReal2 δ⁻¹.1.1 -
+    toReal2 γ.1.1 * toReal2 y * toReal2 δ⁻¹.1.1 * ad D.L ℝ b * toReal2_mul_inv_eq_one δ
 theorem pairing_mem_span_conj (F : StructuralData ρ 𝒯) {i j Λ} (h : IsInvariant3 (ρ j) (ρ i) Λ) {τ} (m : τ ∈ 𝒯) {y} (hy : y ∈ Λ) (e : DomainSizeBound (τ j) (τ i) (toReal2 y) ∈ realSpan3 Λ)
     (γ : G) : DomainSizeBound (τ j) (τ i) (toReal2 ((ρ j γ).1.1 * y * (ρ i γ)⁻¹.1.1)) ∈ realSpan3 Λ := by
   have k := add_mem (F.key i j Λ h _ ((F.mem τ m).2 γ⁻¹) τ m _ (intCast_mem_realSpan hy)) e
   rw [pairAd_sub, map_inv, map_inv] at k
   exact pairAd_conj_equivariant lv (ρ j γ) (ρ i γ) _ _ y ▸ realSpan_mul_mem_of_stable (h γ) _ k
-theorem ad_sub_mem_of_invariant (F : StructuralData ρ 𝒯) {W : ShiftedBaseIndex D.n} (h : ∀ γ, ∀ a ∈ W, castMap2 (ρ false γ).1 *ᵥ a ∈ W) {t t'} (ht : t ∈ 𝒯) (ht' : t' ∈ 𝒯)
+theorem ad_sub_mem_of_invariant (F : StructuralData ρ 𝒯) {W : RationalSubspace D.n} (h : ∀ γ, ∀ a ∈ W, castMap2 (ρ false γ).1 *ᵥ a ∈ W) {t t'} (ht : t ∈ 𝒯) (ht' : t' ∈ 𝒯)
     {x} (m : x ∈ project2 W) : ad D.L ℝ (t false - t' false) *ᵥ x ∈ project2 W := by
   obtain ⟨k, z, hz2, sp⟩ := PrimeFiltrationFamily.exists_int_spanning_vectors W
   have i : IsInvariant3 (ρ false) (ρ false) (ad D.L ℤ '' {a | matrixCentralizer a ∈ W}) := by
@@ -171,7 +171,7 @@ theorem main_assembly2 : CoreDichotomyReduction := fun lv eq un height_bound_of_
         exact this
       have := (h _ (realSpan_mul_mem_of_stable (st γ) _ (hStabConjugates _ (intCast_mem_realSpan mem_twoSidedOrbit_self)))).mul_left m'
       rw [castReal_mul, castReal_mul, pairAd_apply, ← mul_assoc, ← mul_assoc, mul_assoc _ _ (toReal2 (ρ false γ).1.1), endoRange, mul_one,
-        mul_assoc (toReal2 (ρ false γ).1.1), sub_mul, mul_assoc (ad D.L ℝ _), m768693, mul_one, ← ad_action_eq_conj lv, ← ad_sub, ← ad_action_eq_conj lv] at this
+        mul_assoc (toReal2 (ρ false γ).1.1), sub_mul, mul_assoc (ad D.L ℝ _), toReal2_mul_inv_eq_one, mul_one, ← ad_action_eq_conj lv, ← ad_sub, ← ad_action_eq_conj lv] at this
       exact this
     · rw [mulVec_sub, ad_mulVec_self, zero_sub, neg_eq_zero] at k
       have e1 := ((eq _ hn.1).2 _ (PrimeFiltrationFamily.arithmetic_action_mem_domain (isAut_unipotent_real lv _) hn.1)).1 k
@@ -186,7 +186,7 @@ theorem main_assembly2 : CoreDichotomyReduction := fun lv eq un height_bound_of_
     · rintro _ ⟨γ, -, rfl⟩
       simpa only [hConjugateEq] using hl γ
 
-variable {U V W : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {U V W : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 theorem mem_commutatorPreimage_iff2 : x ∈ project2 (commutatorPreimage D U U) ↔ ∀ a ∈ U, ad D.L ℝ x *ᵥ countable_algebraicClosure_rat a ∈ project2 U :=
   ⟨fun h a m => mem_real_span_iff_rho_add_central.2 fun φ => by rw [functional_comp_ad_mulVec, ad_mul_vec_antisymm]; exact neg_mem (mem_commutatorPreimage_iff.1 (mem_real_span_iff_rho_add_central.1 h φ) a m),
     fun h => mem_real_span_iff_rho_add_central.2 fun φ => mem_commutatorPreimage_iff.2 fun a m => by rw [ad_mul_vec_antisymm, ← functional_comp_ad_mulVec]; exact neg_mem (mem_real_span_iff_rho_add_central.1 (h a m) φ)⟩
@@ -218,7 +218,7 @@ theorem le_of_compatible (t : D.IsMinimalLie V y) (o : D.TorsionMatrixCompatibil
     rw [mulVecLin_apply, base_scale_input, ad_mul_vec_antisymm _ y, mulVec_add, ad_sq_on_pp_eq_neg (x := ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a) o.1 ⟨_, rfl⟩, add_neg_cancel, neg_zero, ad_zero,
       zero_mulVec, zero_add]
     exact ⟨_, rfl⟩
-theorem normalize_with_positions (lv : F.CanonicalHeights2) (F : StructuralData ρ 𝒯) {s} (hs : s ∈ 𝒯) (a : D.IsAdmissibleExtension U (s false)) : ∃ W ≤ U,
+theorem exists_le_and_torsionMatrixCompatibility (lv : F.CanonicalHeights2) (F : StructuralData ρ 𝒯) {s} (hs : s ∈ 𝒯) (a : D.IsAdmissibleExtension U (s false)) : ∃ W ≤ U,
     (∀ x, (∀ γ, act2 (ρ false γ).1 x ∈ project2 U) → x ∈ project2 W) ∧ ∀ t ∈ 𝒯, D.TorsionMatrixCompatibility W (t false) := by
   obtain ⟨W, mem⟩ : ∃ W, ∀ x, x ∈ project2 W ↔ ∀ γ, act2 (ρ false γ).1 x ∈ project2 U := ⟨⨅ γ, U.comap (castMap2 (ρ false γ).1).mulVecLin, fun x => by
     rw [iInf, mem_realSpan_sInf_iff, Set.forall_mem_range]
@@ -244,7 +244,7 @@ theorem lieEnvelopeReduction_holds : LieEnvelopeReduction := fun lv _ hLevelStep
   obtain ⟨c, defectIdeal⟩ := defectIdeal D
   refine ⟨2 * c, fun G _ ρ 𝒯 _ B F _ hB s hs τ hτ U N v U' N' ha p ⟨x, hxBound, hxAux⟩ ha' hd hN hn => ?_⟩
   have hDiagonalCondition : ∀ {U y}, D.TorsionMatrixCompatibility U y → D.IsAdmissibleExtension (commutatorPreimage D U U) y := fun o => ⟨o.1, commutatorPreimage_isSub, mem_commutatorPreimage_iff2.2 o.2.2⟩
-  obtain ⟨W, le, mem, hWSpec⟩ := normalize_with_positions lv F hs (hDiagonalCondition (compatible_of_admissible ha.1))
+  obtain ⟨W, le, mem, hWSpec⟩ := exists_le_and_torsionMatrixCompatibility lv F hs (hDiagonalCondition (compatible_of_admissible ha.1))
   obtain ⟨V, hVLe, hVCondition, hLower⟩ := (hTenStep D W _).1 (hWSpec s hs)
   have pf := ((hTenStep D V _).2 hVCondition).2.1
   have hInfLeReduceV : project2 W ⊓ D.pp (s false) ≤ project2 V := (Submodule.eq_of_le_of_finrank_le (inf_le_inf_right _ (lie_image_span_mono hVLe)) (by

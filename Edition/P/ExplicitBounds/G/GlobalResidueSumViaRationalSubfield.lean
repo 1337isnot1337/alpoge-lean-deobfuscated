@@ -68,23 +68,23 @@ private theorem finsum_residue_zpow_eq_zero {t : F} (ht : isSeparatingParameter 
       intro h0
       exact hP (by simp [h0])
   refine finsum_eq_zero_of_forall_eq_zero fun P => ?_
-  rcases lt_or_ge (P.ord2 t) 0 with hlt | htLe
+  rcases lt_or_ge (P.ord2 t) 0 with hlt | hOrdNonneg
   · rw [residue_zpow_at_pole ht n P hlt]
     simp [hn]
   by_cases hreg : 0 ≤ n * P.ord2 t
   · apply residue_zero_of_regular ht
     rw [map_mul]
-    refine mul_le_one' ?_ (uniformizer_deriv_preserves_integral P ((Place2.order_nonneg_iff_valuation_le_one2 P t).1 htLe))
+    refine mul_le_one' ?_ (uniformizer_deriv_preserves_integral P ((Place2.order_nonneg_iff_valuation_le_one2 P t).1 hOrdNonneg))
     rw [← Place2.order_nonneg_iff_valuation_le_one2, Place2.order_zpow2]
     exact hreg
   have hpos : 0 < P.ord2 t := by
-    rcases htLe.lt_or_eq with h | h
+    rcases hOrdNonneg.lt_or_eq with h | h
     · exact h
     · rw [← h, mul_zero] at hreg
       exact absurd le_rfl hreg
   have hneg : n < 0 := by
     by_contra hn'
-    exact hreg (mul_nonneg (not_lt.1 hn') htLe)
+    exact hreg (mul_nonneg (not_lt.1 hn') hOrdNonneg)
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = -m := ⟨n.natAbs, by omega⟩
   have hm : m ≠ 1 := by omega
   have e : t ^ (-(m : ℤ)) = ((t - algebraMap k F 0) ^ m)⁻¹ := by
@@ -153,21 +153,21 @@ private theorem finsum_residue_div_aeval_zero {x : F} (hx : isSeparatingParamete
       finsum_residue_const_mul hx, finsum_residue_aeval_eq_zero hx, mul_zero]
   | succ n ih =>
     intro q hq p
-    by_cases hDegZero3 : q.natDegree = 0
+    by_cases hDegZero : q.natDegree = 0
     · exact ih q (by omega) p
     have hQNeZero : q ≠ 0 := by
       rintro rfl
-      exact hDegZero3 natDegree_zero
-    obtain ⟨c, hc⟩ := IsAlgClosed.exists_root q fun h => hDegZero3 (natDegree_eq_of_degree_eq_some h)
+      exact hDegZero natDegree_zero
+    obtain ⟨c, hc⟩ := IsAlgClosed.exists_root q fun h => hDegZero (natDegree_eq_of_degree_eq_some h)
     obtain ⟨R, hQFactorization, hLinearNotDvd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd q hQNeZero c
     have hm : 0 < rootMultiplicity c q := (rootMultiplicity_pos hQNeZero).2 hc
-    have hRNeZero2 : R ≠ 0 := by
+    have hRNeZero : R ≠ 0 := by
       rintro rfl
       rw [mul_zero] at hQFactorization
       exact hQNeZero hQFactorization
     have hRDegreeLe : R.natDegree ≤ n := by
       have hDegreeEq := congrArg natDegree hQFactorization
-      rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero c)) hRNeZero2, natDegree_pow,
+      rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero c)) hRNeZero, natDegree_pow,
         natDegree_X_sub_C] at hDegreeEq
       omega
     obtain ⟨A, B, hAB⟩ :=
@@ -175,7 +175,7 @@ private theorem finsum_residue_div_aeval_zero {x : F} (hx : isSeparatingParamete
     have hAB' := congrArg (aeval x) hAB
     rw [map_add, map_mul, map_mul, map_one, map_pow, map_sub, aeval_X, aeval_C] at hAB'
     have hNonzero := pow_ne_zero (rootMultiplicity c q) (separating_sub_const_ne_zero hx c)
-    have hAevalRNeZero : aeval x R ≠ 0 := fun e => hx.1 ⟨R, hRNeZero2, e⟩
+    have hAevalRNeZero : aeval x R ≠ 0 := fun e => hx.1 ⟨R, hRNeZero, e⟩
     have e : aeval x p / aeval x q = aeval x (p * A) / aeval x R +
         aeval x (p * B) / (x - algebraMap k F c) ^ rootMultiplicity c q := by
       conv_lhs => rw [hQFactorization]

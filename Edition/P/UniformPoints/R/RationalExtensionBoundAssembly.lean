@@ -10,18 +10,18 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.RationalExtensionLifts.C
 open IntermediateField Set Module Submodule UniformPoints2.C
-open UniformBounds2 (hFLe3 FinitelyGeneratedExtension FieldInequalityAt UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 RatiosGenerate ht toFamily2 upper_companion)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound UniformLevelControl IsDiscreteValuationRingOver IsValuationAdaptedBasis IsValuationUniformizer RatiosGenerate ht toFamily2 upper_companion)
 open Coordinates4 (Qbar)
-theorem rational_extension_lift_of_bigraded_bounds (ratio_consequence_of_inputs : ResidueBigradedSystem) (bigraded_power_criterion : BigradedPowerContainment) (local_charts_of_scaled_bounds : LocalChartsOfScaledBounds) (finite_witness_of_valuation_tests : GeneratingFamilyOfLocalCharts) (hComparison5 : LiftScaledLocalBounds) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) {k L S M S' σ τ : Type} [Field k] [Algebra Qbar k]
+theorem rational_extension_lift_of_bigraded_bounds (hResidueSystem : ResidueBigradedSystem) (bigraded_power_criterion : BigradedPowerContainment) (local_charts_of_scaled_bounds : LocalChartsOfScaledBounds) (finite_witness_of_valuation_tests : GeneratingFamilyOfLocalCharts) (hComparison5 : LiftScaledLocalBounds) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) {k L S M S' σ τ : Type} [Field k] [Algebra Qbar k]
     [Field L] [Field S] [Field M] [Field S'] [Algebra k L] [Algebra L M] [Algebra k M] [IsScalarTower k L M] [Algebra k S] [Algebra S S'] [Algebra k S']
     [IsScalarTower k S S'] [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] {O : ValuationSubring L} {φ : O →+* S} {O' : ValuationSubring M}
     {φ' : O' →+* S'} {X : M} {X' : S'} (c : ∀ c, rel φ (algebraMap k L c) (algebraMap k S c))
     (up : ∀ f r, rel φ f r → rel φ' (algebraMap L M f) (algebraMap S S' r)) (x : rel φ' X X') (hSurj39 : Function.Surjective φ') (l : IsLocalHom φ')
     (t : Transcendental L X) (a : adjoin L {X} = ⊤) (t' : Transcendental S X') (a' : adjoin S {X'} = ⊤) {u : σ → L} {i : σ}
-    {E : σ → Derivation k L L} (ε : {j // j ≠ i} ≃ τ) {v : τ → S} {Δ : τ → Derivation k S S} (f : hFLe3 (k := k) u E) (f' : hFLe3 (k := k) v Δ)
-    (p : Uniform2 O' (algebraMap L M (u i))) (h : ∀ j, rel φ (u j.1) (v (ε j))) {R : ℕ → Submodule k L} (hR : ∀ a, ∀ g ∈ R a, u i ^ a * g ∈ O)
-    (cn : ∀ (y : M) D, adjoin L {y} = ⊤ → hFLe3 (k := k) (Option.elim · y (algebraMap L M ∘ u)) D → ∃ 𝒱 I, (∀ U ∈ insert I 𝒱, DominatesLocalSections D (y ^ 2)⁻¹ U) ∧
-      Uniform2 I y⁻¹ ∧ ∀ c f, f ∈ span k {f | ∃ a ≤ c, ∃ g ∈ R a, f = algebraMap L M g * y ^ a} ↔ Le 𝒱 I y c f)
+    {E : σ → Derivation k L L} (ε : {j // j ≠ i} ≃ τ) {v : τ → S} {Δ : τ → Derivation k S S} (f : TranscendenceBasisWithDualDerivations (k := k) u E) (f' : TranscendenceBasisWithDualDerivations (k := k) v Δ)
+    (p : IsValuationUniformizer O' (algebraMap L M (u i))) (h : ∀ j, rel φ (u j.1) (v (ε j))) {R : ℕ → Submodule k L} (hR : ∀ a, ∀ g ∈ R a, u i ^ a * g ∈ O)
+    (cn : ∀ (y : M) D, adjoin L {y} = ⊤ → TranscendenceBasisWithDualDerivations (k := k) (Option.elim · y (algebraMap L M ∘ u)) D → ∃ 𝒱 I, (∀ U ∈ insert I 𝒱, DominatesLocalSections D (y ^ 2)⁻¹ U) ∧
+      IsValuationUniformizer I y⁻¹ ∧ ∀ c f, f ∈ span k {f | ∃ a ≤ c, ∃ g ∈ R a, f = algebraMap L M g * y ^ a} ↔ Le 𝒱 I y c f)
     {ι κ : Type} [Finite ι] [Finite κ] {b : ι → S} {g : κ → S} {w m : ℕ} (hwPos6 : 0 < w) (m0 : 0 < m) (fg : FinitelyGeneratedExtension Qbar k) (hbNeZero15 : b ≠ 0)
     (hb : ∀ j, b j ∈ upper_companion φ ((u i ^ w * ·) '' R w) ∧ UniformLevelControl Δ w (b j)) (g1 : RatiosGenerate k (range b))
     (hc : ∃ c ≠ 0, c ∈ upper_companion φ ((u i ^ (w + 1) * ·) '' R (w + 1))) (hg : ∀ j, g j ∈ weightedSections Δ (hMeasB Δ w b) m) :
@@ -33,7 +33,7 @@ theorem rational_extension_lift_of_bigraded_bounds (ratio_consequence_of_inputs 
   have : IsScalarTower Qbar k M := .of_algebraMap_eq fun _ => rfl
   have : IsScalarTower Qbar k S' := .of_algebraMap_eq fun _ => rfl
   obtain ⟨s, hs⟩ := parameterFiber fg
-  obtain ⟨D, D', u', E', Δ', ε', d, d', e', δ', hAdaptedBasis7, hu, r, hRProperty⟩ := rational_extension_lift_of_kernel_bounds c up x left_supplement_of_base polynomial_independence_lift_of_ratios fg hs l t a t' a' ε f f' p h
+  obtain ⟨D, D', u', E', Δ', ε', d, d', e', δ', hAdaptedBasis7, hu, r, hRProperty⟩ := rational_extension_lift_of_kernel_bounds c up x hDualDerivations polynomial_independence_lift_of_ratios fg hs l t a t' a' ε f f' p h
   obtain ⟨𝒱, I, n1, hPlaceCondition, hPlaceCriterion⟩ := cn _ D (scalar_substitution t a ((map_ne_zero _).1 p.1)).2 d
   have hXPrimeNeZero : X' ≠ 0 := fun e => t' (e ▸ isAlgebraic_zero)
   have hInvSqNeZero := inv_ne_zero (pow_ne_zero 2 hXPrimeNeZero)
@@ -58,7 +58,7 @@ theorem rational_extension_lift_of_bigraded_bounds (ratio_consequence_of_inputs 
     convert (x.pow 2).inv_of_ne_zero l (pow_ne_zero 2 hXPrimeNeZero) using 1
     rw [hu]
     field_simp
-  obtain ⟨Ψ, ac, ψ⟩ := ratio_consequence_of_inputs M S' _ _ O' φ' u' _ E' ε' _ Δ' hSurj39 l (fun a => rel_algebra_map c up (algebraMap Qbar k a)) e' hAdaptedBasis7 (by rw [hu]; exact p) r δ' 𝒱 I _ _ θ.1
+  obtain ⟨Ψ, ac, ψ⟩ := hResidueSystem M S' _ _ O' φ' u' _ E' ε' _ Δ' hSurj39 l (fun a => rel_algebra_map c up (algebraMap Qbar k a)) e' hAdaptedBasis7 (by rw [hu]; exact p) r δ' 𝒱 I _ _ θ.1
     k (Fin N) z (fun U q => hRProperty U _ (n1 U q).1 (n1 U q).2) hPlaceCondition (θ.2.trans_ne hInvSqNeZero) (range_subset_iff.2 fun a => mem_residue_image_iff.2 ⟨_, hConstantsMem a, rel_algebra_map c up a⟩)
   rw [θ.2] at ac
   obtain ⟨δ, hDeltaProperty⟩ := bigraded_power_criterion k S' S' _ Empty _ _ Empty.elim _ D' Δ' hs d' δ' N (φ' ∘ z) Ψ ι κ _ 1 _ _ m w 0 1 ac hInvSqNeZero hYProperty (fun j => by
@@ -81,13 +81,13 @@ theorem rational_extension_lift_of_bigraded_bounds (ratio_consequence_of_inputs 
   rw [top t' (p := π) (m := m) (J := J) (hPProperty.right_unique (hQProperty.mul hFResidue))]
   exact mem_residue_image_iff.2 ⟨_, ⟨G, hGProperty, rfl⟩, hGRelation⟩
 
-theorem ext (ratFunc_extension_statement : UniformPoints2.C.RationalFunctionResidueExtension) (graded_mem_iff_valuation_bounds : UniformPoints2.C.GradedSpanValuationDescription) (ratio_consequence_of_inputs : UniformPoints2.C.ResidueBigradedSystem) (bigraded_power_criterion : UniformPoints2.C.BigradedPowerContainment) (local_charts_of_scaled_bounds : UniformPoints2.C.LocalChartsOfScaledBounds) (finite_witness_of_valuation_tests : UniformPoints2.C.GeneratingFamilyOfLocalCharts) (hComparison5 : UniformPoints2.C.LiftScaledLocalBounds)
-    (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) (hAdaptedBasis7 : UniformBounds2.adaptedBasisProperties) : UniformPoints2.C.ResiduePowerLifting := by
+theorem ext (ratFunc_extension_statement : UniformPoints2.C.RationalFunctionResidueExtension) (graded_mem_iff_valuation_bounds : UniformPoints2.C.GradedSpanValuationDescription) (hResidueSystem : UniformPoints2.C.ResidueBigradedSystem) (bigraded_power_criterion : UniformPoints2.C.BigradedPowerContainment) (local_charts_of_scaled_bounds : UniformPoints2.C.LocalChartsOfScaledBounds) (finite_witness_of_valuation_tests : UniformPoints2.C.GeneratingFamilyOfLocalCharts) (hComparison5 : UniformPoints2.C.LiftScaledLocalBounds)
+    (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) (hAdaptedBasis7 : UniformBounds2.adaptedBasisProperties) : UniformPoints2.C.ResiduePowerLifting := by
   intro k _ _ L S σ τ _ _ _ _ _ _ _ _ O φ u i E ε v Δ hSurj39 l c f d p h f' μ ι κ _ _ b g w hwPos6 m m0 fg z hbNeZero15 hb g1 hc hg
   have : CharZero k := charZero_of_injective_algebraMap (algebraMap Qbar k).injective
   obtain ⟨O', φ', hPhiExtension, l', -, un, x, up⟩ := ratFunc_extension_statement L S O φ hSurj39 l
   obtain ⟨_, t, a⟩ := degreeBound3 k L
   obtain ⟨_, t', a'⟩ := degreeBound3 k S
-  exact rational_extension_lift_of_bigraded_bounds ratio_consequence_of_inputs bigraded_power_criterion local_charts_of_scaled_bounds finite_witness_of_valuation_tests hComparison5 left_supplement_of_base polynomial_independence_lift_of_ratios c (fun f r q => by obtain ⟨h, rfl⟩ := q; exact up ⟨f, h⟩) x hPhiExtension l' t a t' a' ε f f' (un _ p) h (R := weightedSections E μ)
+  exact rational_extension_lift_of_bigraded_bounds hResidueSystem bigraded_power_criterion local_charts_of_scaled_bounds finite_witness_of_valuation_tests hComparison5 hDualDerivations polynomial_independence_lift_of_ratios c (fun f r q => by obtain ⟨h, rfl⟩ := q; exact up ⟨f, h⟩) x hPhiExtension l' t a t' a' ε f f' (un _ p) h (R := weightedSections E μ)
     (fun a g q => lift_of_homogeneous_coefficients hAdaptedBasis7 f d p z (fun g n r _ => by exact n O r _ p) q) (fun y D s s' => graded_mem_iff_valuation_bounds k L (RatFunc L) σ u E y D f s s' μ) hwPos6 m0 fg hbNeZero15 hb g1 hc hg
 end UniformPoints2.RationalExtensionLifts.C

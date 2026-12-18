@@ -71,7 +71,7 @@ structure NodalInputs : Prop where
   fibreBound : GluingAndGenusBound.NormReductionCompatible
   exists_dualising_nodal_derivation2 : GluingAndGenusBound.LocalDerivationBound
   fibreInput : GluingAndGenusBound.CoordinateRingIntegrality
-  fibre : GluingAndGenusBound.RelativeHeightBounds
+  fibre : GluingAndGenusBound.ResidueDiskOrderSum
   bounded : GluingAndGenusBound.Bounded2
   tame : GluingAndGenusBound.RegularityOfEnumeration
   smooth3 : GluingAndGenusBound.PoleDegreeAdditive

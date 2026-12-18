@@ -11,9 +11,9 @@ import P.PureShimura.T.TransportOfCuspDataByGroup
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix Complex
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli bound_of_combined_polynomial_families)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel)
 open W (realSquareMatrix reindexRat IsTrivialOn norm2 isIrreducibleDatum)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open EntrywiseAnalyticAt.Y (grw transportCuspData chosenPoint_eq rational_action_mul indicatorWeight)
@@ -21,8 +21,8 @@ open EntrywiseAnalyticAt.P (integral_automorph_props)
 open R (rhoLinear rho_linear_apply)
 open H (idealUnit combinedVector G slashAction2 nilpotentExp blockMinGram_pos hTrivial)
 open N (movesTo)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
-open scoped N.hBound6
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open scoped N.NilpotentOrbitDegeneration
 variable {D : Datum2} {g B M p b k Y : ℕ} {q : ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y : Vec2 D.n ℝ} {𝒥 f : Vec2 D.n ℝ → ℂ}
   {Γ : Subgroup (IntGL D.n)} {S : Matrix (SymplecticIndex g) (Fin g) ℝ}
 
@@ -72,7 +72,7 @@ theorem norm_bounded_along_moves (L : GradingRep D Γ Y) (hf : coefficientSpace 
       simp only [permutationTags, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; push_cast; ring)] at t'
   obtain ⟨δ, d1, d2, d3⟩ := hR _ (inv_mem g1)
   have m' := EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms (isAut_unipotent_real d2) t.1
-  rw [← hDivMulLe.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3) t₀.1 ((mem_coefficientSpace_iff2.1 hf).2 _ d3 _ t₀.1), ← chosenPoint_eq idealUnit hx (H.isAut_flow _ _ _) t₀,
+  rw [← ModularFunctionBounds.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3) t₀.1 ((mem_coefficientSpace_iff2.1 hf).2 _ d3 _ t₀.1), ← chosenPoint_eq idealUnit hx (H.isAut_flow _ _ _) t₀,
     chosenPoint_eq idealUnit hx (H.isAut_flow _ _ _) t', ← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, inv_mul_cancel_right]
   refine (H.normFromZero_le_norm m').trans ((hA ⟨_, m'⟩).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (add_le_add le_rfl
     (hρ δ d1 _ ((pi_norm_le_iff_of_nonneg (by norm_num)).2 fun j => ?_) x m)) e) a0))
@@ -152,7 +152,7 @@ theorem det_form_invariant_moves (a : D.NilpotentConeData) : ∃ S, IsIntegralLa
 variable (exceptionRateNNReal : thetaChar D 1 τ p b 𝒥)
 include exceptionRateNNReal
 theorem mul_eval_mem_polynomialGrowthFunctions {𝒯 : _} (L : Siegel2.GradingRep g M 𝒯) {P : MvPolynomial _ ℂ} (a : P.IsHomogeneous (2 * b)) :
-    (fun y => 𝒥 y * MvPolynomial.eval (bound_of_combined_polynomial_families M (τ y)) P) ∈ D.polynomialGrowthFunctions := by
+    (fun y => 𝒥 y * MvPolynomial.eval (thetaConstantAtLevel M (τ y)) P) ∈ D.polynomialGrowthFunctions := by
   obtain ⟨C₀, c0, e⟩ := exceptionRateNNReal.norm2
   obtain ⟨_, -, C, c1, k⟩ := exists_lower_upper_bounds L
   obtain ⟨C₁, c2, k1_2⟩ := exists_entry_bound2 h (1 : MatrixFamily g ℝ) (J (Fin g) ℝ)
@@ -165,8 +165,8 @@ theorem mul_eval_mem_polynomialGrowthFunctions {𝒯 : _} (L : Siegel2.GradingRe
   have n0 := (periodPoint_mem_siegel h y.2).2.det_pos
   have hStepAux5 := blockMinGram_pos y.2
   have n1 : 0 ≤ nu2 M (τ y) := by rw [nu2]; positivity
-  calc _ = ‖𝒥 y‖ ^ 2 * ‖MvPolynomial.eval (bound_of_combined_polynomial_families M (τ y)) P‖ ^ 2 * 1 ^ p := by rw [one_pow, mul_one, ← mul_pow, ← norm_mul]
-    _ ≤ ‖𝒥 y‖ ^ 2 * (C₂ * ‖bound_of_combined_polynomial_families M (τ y)‖ ^ (2 * b)) ^ 2 * (|C₃| * (1 + ‖y.1‖) ^ c * blockMinGram D y) ^ p := by
+  calc _ = ‖𝒥 y‖ ^ 2 * ‖MvPolynomial.eval (thetaConstantAtLevel M (τ y)) P‖ ^ 2 * 1 ^ p := by rw [one_pow, mul_one, ← mul_pow, ← norm_mul]
+    _ ≤ ‖𝒥 y‖ ^ 2 * (C₂ * ‖thetaConstantAtLevel M (τ y)‖ ^ (2 * b)) ^ 2 * (|C₃| * (1 + ‖y.1‖) ^ c * blockMinGram D y) ^ p := by
       gcongr
       exacts [k2 _, (hLower8 y y.2).2.2.2.1.trans (by gcongr; exact le_abs_self _)]
     _ = C₀ * C₂ ^ 2 * nu2 M (τ y) ^ b * (|C₃| * (1 + ‖y.1‖) ^ c) ^ p := by
@@ -242,24 +242,24 @@ theorem pow_bound_le_counting_bound (hDistLe6 : Siegel2.ThetaBaseExistence) (gat
   obtain ⟨δ, d1, d2, d3⟩ := hR γ g1
   obtain ⟨ε', -, hEpsPrime⟩ := u _ d3.2
   have k1_2 := (s2 (transportCuspData idealUnit (isAut_unipotent_real d2) a) (act2 δ (act2 γ y)) ⟨t, t0, act2 δ x, Set.mem_image_of_mem _ a2, (EntrywiseAnalyticAt.Y.transport_shift_eq idealUnit (isAut_unipotent_real d2) a _).symm.subst
-    (motive := fun Z => D.shift_invariant_of_le Z _ _) (EntrywiseAnalyticAt.Y.shift_transport_automorph idealUnit (isAut_unipotent_real d2) a _ (a.hCompact2.2 a2) a3).2⟩).trans
+    (motive := fun Z => D.IsAdjointDomainShift Z _ _) (EntrywiseAnalyticAt.Y.shift_transport_automorph idealUnit (isAut_unipotent_real d2) a _ (a.hCompact2.2 a2) a3).2⟩).trans
     ((hC ⟨(⟨δ, d2⟩, a), ⟨d1, Set.mem_biUnion g2 a1⟩, rfl⟩).trans (le_abs_self _))
   have k2 := (hEpsSpec _ (siegel_mem_action ε' (periodPoint_mem_siegel h m))).1 _ (s1 (transportCuspData idealUnit (isAut_unipotent_real d2) a))
-  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, hDivMulLe.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at k1_2
+  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, ModularFunctionBounds.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at k1_2
   rw [invariant_under_symplectic L₀ _ (periodPoint_mem_siegel h m)] at k2
   generalize periodDeterminant (Siegel2.act2 ε'.1 (τ y)) (S (transportCuspData idealUnit (isAut_unipotent_real d2) a)) = w at k1_2 k2
   haveI : Nonempty (Siegel2.LayeredIndex g M) := ⟨fun _ => ⟨0, M0⟩⟩
   have hStepAux5 := blockMinGram_pos m
   have n0 := (periodPoint_mem_siegel h m).2.det_pos
   refine (abs_le_of_sq_le_sq' ?_ (by positivity)).2.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-    (norm_mul_pow_le (bound_of_combined_polynomial_families M (τ y)) (𝒥 y) (2 * b)) k) (Real.sqrt_nonneg _))
+    (norm_mul_pow_le (thetaConstantAtLevel M (τ y)) (𝒥 y) (2 * b)) k) (Real.sqrt_nonneg _))
   rw [mul_pow, Real.sq_sqrt (by positivity), div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
   refine le_of_mul_le_mul_right ?_ (pow_pos hStepAux5 (p * k))
   calc _ = ‖f y‖ ^ 2 * blockMinGram D y ^ (p * k) * ε ^ (b * k) * C₀ ^ k := by ring
     _ ≤ ‖f y‖ ^ 2 * blockMinGram D y ^ (p * k) * (nu2 M (τ y) * w) ^ (b * k) * C₀ ^ k := by gcongr
     _ = ‖f y‖ ^ 2 * blockMinGram D y ^ (p * k) * w ^ (b * k) * (nu2 M (τ y) ^ (b * k) * C₀ ^ k) := by ring
     _ ≤ |C'| * (nu2 M (τ y) ^ (b * k) * C₀ ^ k) := mul_le_mul_of_nonneg_right k1_2 (by rw [nu2]; positivity)
-    _ = |C'| * ‖bound_of_combined_polynomial_families M (τ y)‖ ^ (4 * b * k) * (C₀ * ((τ y).map im).det ^ b) ^ k := by rw [nu2]; ring
+    _ = |C'| * ‖thetaConstantAtLevel M (τ y)‖ ^ (4 * b * k) * (C₀ * ((τ y).map im).det ^ b) ^ k := by rw [nu2]; ring
     _ = _ := by rw [← e y (mem_trivialOn_one m)]; ring⟩
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

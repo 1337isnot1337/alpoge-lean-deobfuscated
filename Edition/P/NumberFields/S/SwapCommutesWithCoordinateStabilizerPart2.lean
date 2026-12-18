@@ -20,7 +20,7 @@ private lemma apply_eq_zero_of_mem_hyp_one {l : ℕ} {x : LevelVector p m} (hx :
     refine Submodule.span_le.2 ?_
     rintro _ ⟨k, hk, rfl⟩
     have hkLeLam : k ≠ l := Set.mem_compl_singleton_iff.1 hk
-    simp [AuxiliaryTheory.PrimeCoordinates.survives, basisVector, hkLeLam]
+    simp [AuxiliaryTheory.PrimeCoordinates.basisImage, basisVector, hkLeLam]
   simpa using hle hx
 
 private lemma swap_apply_single {s : LinearGroup p m} {i : ℕ} (hs : IsSwapGenerator s i) (k : ℕ) (c : ZMod (p ^ (m + 1))) :

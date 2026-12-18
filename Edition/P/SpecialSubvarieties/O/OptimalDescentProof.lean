@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that special sets for a larger arithmetic group remain special for a finite-index
-subgroup. Each optimal set for the larger group is a union of optimal sets for the
-subgroup.
+For an inclusion of arithmetic subgroups, a set closed for the larger
+group stays closed for the smaller group. Each optimal subset for
+the larger group is a union of optimal subsets for the smaller one.
 -/
 
 import P.SpecialSubvarieties.F.FinitenessStatementInterfaces
@@ -15,7 +15,7 @@ open Set Pointwise PureShimuraBounds2.B.LayeredIndex
 section
 variable {G A : Type} [Group G] [MulAction G A] {Λ Γ : Subgroup G} {T T' : Finset G} {j j' : ℕ} {C C' C'' S S' S'' : Set A → Prop}
   {K K' K'' : ℕ → Set A → Prop} {V W y : Set A}
-theorem polynomialAction_shift_iff (q : DescentData Λ T j C C' S S' K K') (v : C' V) (a : ShiftedBaseIndex C y) : IsOptimal2 C' S' V (hbMem Λ y) ↔ IsOptimal2 C S V y :=
+theorem isOptimal_orbit_iff (q : DescentData Λ T j C C' S S' K K') (v : C' V) (a : ShiftedBaseIndex C y) : IsOptimal2 C' S' V (hbMem Λ y) ↔ IsOptimal2 C S V y :=
   ⟨fun o => ⟨a, subset_gamma_orbit.trans o.2.1, fun _ b c d => q.defect_gamma_orbit a ▸ q.defect_gamma_orbit b ▸ o.2.2 _ (q.sbo b) (q.lowerTail b a.1 c) ((gammaOrbit_mono d).trans (q.inv v))⟩,
     fun o => ⟨q.sbo a, (gammaOrbit_mono o.2.1).trans (q.inv v), fun Y c d e => by
       obtain ⟨u, u1, rfl⟩ := q.composeLeft c
@@ -24,7 +24,7 @@ theorem polynomialAction_shift_iff (q : DescentData Λ T j C C' S S' K K') (v : 
       rw [← gammaOrbit_smul (W := u) (q.t t m)] at d e ⊢
       rw [q.defect_gamma_orbit a, q.defect_gamma_orbit s]
       exact o.2.2 _ s ⟨l, fun z => d.2 (gammaOrbit_mono z)⟩ (subset_gamma_orbit.trans e)⟩⟩
-theorem eq_zero_of_zsmul_eq_zero (q : DescentData Γ T j C C' S S' K K') (q' : DescentData Λ T' j' C C'' S S'' K K'') (l : Λ ≤ Γ) (v : C' V) :
+theorem optimal_descent_of_subgroup (q : DescentData Γ T j C C' S S' K K') (q' : DescentData Λ T' j' C C'' S S'' K K'') (l : Λ ≤ Γ) (v : C' V) :
     C'' V ∧ ∀ W, IsOptimal2 C' S' V W → ∃ 𝒲, (∀ W₀ ∈ 𝒲, IsOptimal2 C'' S'' V W₀) ∧ W = Set.sUnion 𝒲 := by
   have m : ∀ Y : Set A, hbMem Λ Y ⊆ hbMem Γ Y := fun _ _ ⟨γ, g, z⟩ => ⟨γ, l g, z⟩
   have v' : C'' V := ((m V).trans (q.inv v)).antisymm subset_gamma_orbit ▸ q'.co (q.permutationTags v)
@@ -32,7 +32,7 @@ theorem eq_zero_of_zsmul_eq_zero (q : DescentData Γ T j C C' S S' K K') (q' : D
   obtain ⟨y, a, rfl⟩ := q.composeLeft o.1
   refine ⟨(fun γ => hbMem Λ (γ • y)) '' (Γ : Set G), ?_, Subset.antisymm ?_ (sUnion_subset ?_)⟩
   · rintro _ ⟨γ, g, rfl⟩
-    exact (polynomialAction_shift_iff q' v' (q.irreducible_smul g a)).2 ((polynomialAction_shift_iff q v (q.irreducible_smul g a)).1 ((gammaOrbit_smul (W := y) g).symm ▸ o))
+    exact (isOptimal_orbit_iff q' v' (q.irreducible_smul g a)).2 ((isOptimal_orbit_iff q v (q.irreducible_smul g a)).1 ((gammaOrbit_smul (W := y) g).symm ▸ o))
   · rintro _ ⟨γ, g, x, b, rfl⟩
     exact ⟨_, ⟨γ, g, rfl⟩, subset_gamma_orbit (smul_mem_smul_set b)⟩
   · rintro _ ⟨γ, g, rfl⟩
@@ -47,25 +47,25 @@ theorem optimal_subgroup_descent (aut : MixedShimura3.domainAutomorphismProperti
   have c : productCoeff.KernelTestBounds D μ₀ := ⟨(aut _ D μ₀ p).1, fun μ u => ((aut _ D μ₀ p).2.1 μ u).1, fun _ => PeriodFrames.exists_frame_of_mem_domain aut p, fun _ _ _ => PeriodFrames.exists_invertible_frame_change aut p⟩
   have i : ∀ {Γ}, MixedShimura3.IsArithmeticSubgroup D μ₀ Γ → ∃ i, Index2 D μ₀ Γ i := fun ⟨x, T, f, t⟩ =>
     ⟨_, x, f.toFinset, le_rfl, fun γ g => (t γ g).imp fun _ z => ⟨f.mem_toFinset.2 z.1, z.2⟩⟩
-  obtain ⟨N, n1, hNBound, sampleDegrees⟩ := (aut _ D μ₀ p).2.2 Γ Λ b a
-  obtain ⟨_, i0⟩ := i hNBound
+  obtain ⟨N, n1, hNArithmetic, hNormal⟩ := (aut _ D μ₀ p).2.2 Γ Λ b a
+  obtain ⟨_, i0⟩ := i hNArithmetic
   obtain ⟨_, hSpecB⟩ := i b
   obtain ⟨_, hSpecA⟩ := i a
-  obtain ⟨P, -, u⟩ := exists_subgroup_transfer_data c sampleDegrees aut sp noetherian3 p i0 hSpecB (n1.trans inf_le_left)
-  obtain ⟨Q, -, q⟩ := exists_subgroup_transfer_data c sampleDegrees aut sp noetherian3 p i0 hSpecA (n1.trans inf_le_right)
+  obtain ⟨P, -, u⟩ := exists_subgroup_transfer_data c hNormal aut sp noetherian3 p i0 hSpecB (n1.trans inf_le_left)
+  obtain ⟨Q, -, q⟩ := exists_subgroup_transfer_data c hNormal aut sp noetherian3 p i0 hSpecA (n1.trans inf_le_right)
   let := hMeasA2 n
-  exact eq_zero_of_zsmul_eq_zero u q l v
+  exact optimal_descent_of_subgroup u q l v
 
-theorem opt (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCharacterization) (thetaBase : ThetaBaseExistence) (l1 : SpecialSubvarietyAxioms) (emb : coordinateEmbeddingExists) (domainCorr : embeddingDomainCorrespondence) (convex_frame_parametrization : convexFrameParametrization) (aut : MixedShimura3.domainAutomorphismProperties) (hOrderAux : formClosureAndSeparation) (grp : compatibleLevelsExist)
-    (coordinate_closed_implies_growth_closed : CoordinateClosedImpliesGrowthClosed) (hPrimeCase : FormClosedImpliesCoordinateClosed) (auxInput4 : distinguishedSetsAreSubvarieties) (mod : ProductModelAndOrbitCriterion) (alg : SliceSubvarietyAndDimension) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) : OptimalSubgroupDescent := fun n D μ₀ p Λ' Γ V le a'' a' v => by
+theorem opt (a : OptimalSubvarietyInputs) (formChar : FormCharacterization) (thetaBase : ThetaBaseExistence) (l1 : SpecialSubvarietyAxioms) (emb : coordinateEmbeddingExists) (domainCorr : embeddingDomainCorrespondence) (convex_frame_parametrization : convexFrameParametrization) (aut : MixedShimura3.domainAutomorphismProperties) (formClosureSep : formClosureAndSeparation) (grp : compatibleLevelsExist)
+    (coordinate_closed_implies_growth_closed : CoordinateClosedImpliesGrowthClosed) (formClosedToCoord : FormClosedImpliesCoordinateClosed) (auxInput4 : distinguishedSetsAreSubvarieties) (mod : ProductModelAndOrbitCriterion) (alg : SliceSubvarietyAndDimension) (coordComparison : CoordinateComparisonAndActionGraphs) : OptimalSubgroupDescent := fun n D μ₀ p Λ' Γ V le a'' a' v => by
   have c := productCoeff.hcLe2 convex_frame_parametrization aut p
   have n1 := a.G.f.hNSucc
-  obtain ⟨Γ₀, a₀, n₁, n₀, k, du⟩ := exists_lattice_dim_shift_of_bot a heights_statement_holds thetaBase l1 emb domainCorr hOrderAux grp coordinate_closed_implies_growth_closed hPrimeCase mod alg quadratic_limit_of_bounded_defect p
+  obtain ⟨Γ₀, a₀, n₁, n₀, k, du⟩ := exists_lattice_dim_shift_of_bot a formChar thetaBase l1 emb domainCorr formClosureSep grp coordinate_closed_implies_growth_closed formClosedToCoord mod alg coordComparison p
   obtain ⟨Λ, l, b, nm⟩ := (aut _ D μ₀ p).2.2 Γ Γ₀ a' a₀
-  have c₁ := HasLocalProductExpansion.period_representation_of_normal_subgroup aut hOrderAux p a₀ b (l.trans inf_le_right) nm
-  have c₁' := HasLocalProductExpansion.period_representation_of_normal_subgroup aut hOrderAux p a' b (l.trans inf_le_left) nm
-  have c₀ := HasLocalProductExpansion.period_representation_of_normal_subgroup (D := D.trivialValue2) aut hOrderAux p a₀ b (l.trans inf_le_right) nm
-  have hAutSpec := HasLocalProductExpansion.period_representation_of_normal_subgroup (D := D.trivialValue2) aut hOrderAux p a' b (l.trans inf_le_left) nm
+  have c₁ := HasLocalProductExpansion.period_representation_of_normal_subgroup aut formClosureSep p a₀ b (l.trans inf_le_right) nm
+  have c₁' := HasLocalProductExpansion.period_representation_of_normal_subgroup aut formClosureSep p a' b (l.trans inf_le_left) nm
+  have c₀ := HasLocalProductExpansion.period_representation_of_normal_subgroup (D := D.trivialValue2) aut formClosureSep p a₀ b (l.trans inf_le_right) nm
+  have hAutSpec := HasLocalProductExpansion.period_representation_of_normal_subgroup (D := D.trivialValue2) aut formClosureSep p a' b (l.trans inf_le_left) nm
   have o₁ := c₁.closed_set_dimension_axioms n₁.wf n₁.bdd
   have hBaseCondition := c₀.closed_set_dimension_axioms n₀.wf n₀.bdd
   have st := c.closed_iff_bot_closed_and_hull a'
@@ -82,7 +82,7 @@ theorem opt (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCharact
       rw [htPos2, ((st (MixedShimura3.hermitianDomain2 D μ₀)).1 ⟨∅, empty_subset _, by simp⟩).2]⟩
     (fun S s => ⟨heightLeftTail_of_bot aut p s, auxInput4 _ D μ₀ p Γ S a' s⟩)
     (fun S W s w l => w.2.1.elim fun μ m => left_tail_of_bot_of_stable aut p a' s (HasLocalProductExpansion.stable_of_hull_eq ((st W).1 w.1).2) m (subset_of_closed3 w.1 m) l) v o
-  have h := optimal_subgroup_descent aut auxInput4 (forms_noetherian_of_embedding a.b.stabilizer2 thetaBase emb grp hPrimeCase aut hOrderAux) (D := D.trivialValue2) p le a'' a' ((st V).1 v).1
+  have h := optimal_subgroup_descent aut auxInput4 (forms_noetherian_of_embedding a.b.stabilizer2 thetaBase emb grp formClosedToCoord aut formClosureSep) (D := D.trivialValue2) p le a'' a' ((st V).1 v).1
   exact ⟨h.1, fun W o => h.2 W (op W o)⟩
 
 end ShimuraComponentBounds.Q.OptimalDescentProof

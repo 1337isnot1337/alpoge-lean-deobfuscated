@@ -3,7 +3,7 @@ import P.Roth.R.RecurrenceZeroIndexAssembly
 import Lean
 
 example : (type_of% @SkolemZeroTeaching.recurrenceZeroCollapsesWithinResidue) =
-    (type_of% @ArithmeticCore.Roth2.Subspace2.recurrence_zero_bound_of_inputs) := rfl
+    (type_of% @ArithmeticCore.Roth2.Subspace2.exp_poly_residue_collapse_of_inputs) := rfl
 example : SkolemClassIndexCutoffData.ExponentialPolynomialZeroBounds =
     ArithmeticCore.Roth2.Subspace2.ExponentialPolynomialZeroBounds := rfl
 example : CubicDiscriminantTeaching.GeneratorDiscriminantBounds =
@@ -67,7 +67,7 @@ private def checkProof (env : Environment) (proof : Name) (required : List Name)
 run_cmd do
   let env ← getEnv
   let adapter := ``SkolemZeroTeaching.recurrenceZeroCollapsesWithinResidue
-  let comparison := ``ArithmeticCore.Roth2.Subspace2.recurrence_zero_bound_of_inputs
+  let comparison := ``ArithmeticCore.Roth2.Subspace2.exp_poly_residue_collapse_of_inputs
   let cutoff := ``SkolemZeroTeaching.lateZeroImpossibleForNonemptyGroupedForm
   let torsion := ``ArithmeticCore.Roth2.Subspace2.exists_bounded_torsion_exponent
   checkImports env

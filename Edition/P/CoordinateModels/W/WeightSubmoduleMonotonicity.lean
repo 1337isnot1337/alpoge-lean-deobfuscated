@@ -1,7 +1,7 @@
 /- Reading edition
-Collects monotonicity and inclusion facts for weight-bounded polynomial submodules and
-shows that evaluating monomials at families with filtered degree bounds lands in
-weight-bounded or translated weight-above submodules.
+Proves inclusions for weight submodules, converts weightFiltration and vanishingFiltration
+levels (dep ≤ n) to k*p/p^n bounds, and maps weightAtMost (g ≥ 0) and monomials via ev
+under HasWittDegreeBound to weightAtMost (g*γ) and translatedWeightAbove.
 -/
 
 module
@@ -29,13 +29,13 @@ theorem exactWeight_implies_upper_bound (h : Q ∈ exactWeight p dep K ω γ) : 
   mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 h a ha).le
 
 theorem mem_weightAtLeast_of_exact (h : Q ∈ exactWeight p dep K ω γ) : Q ∈ weightAtLeast p dep K ω γ :=
-  mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 h a ha).ge
+  mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 h a ha).ge
 
 theorem mem_weightAbove_of_atLeast (hγ : γ' < γ) (h : Q ∈ weightAtLeast p dep K ω γ) : Q ∈ weightAbove p dep K ω γ' :=
-  mem_weight_gt_iff.2 fun a ha => hγ.trans_le (mem_weightedDegGeOne.1 h a ha)
+  mem_weight_gt_iff.2 fun a ha => hγ.trans_le (mem_weightAtLeast_iff.1 h a ha)
 
 theorem mem_weightAtLeast_zero (hω : ∀ l, 0 ≤ ω l) (Q : CoordPolynomial K dep) : Q ∈ weightAtLeast p dep K ω 0 :=
-  mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a
+  mem_weightAtLeast_iff.2 fun a _ => indexWeight_nonneg hω a
 
 theorem X_mem_exactWeight (ω : ι → ℝ) (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ exactWeight p dep K ω
     (ω v.1.1 * coordWeight p v) :=
@@ -82,7 +82,7 @@ theorem mem_weightAtMost_of_filtration {n : ℕ} (hn : ∀ l, dep l ≤ n) {T : 
 
 theorem translate_mem_weightAtLeast_of_filtration {n : ℕ} (hn : ∀ l, dep l ≤ n) {T : Finset ι} {y : CoordinateFamily p ι K} {k : ℤ}
     (h : Q ∈ (vanishingFiltration dep K n T y).F (-k)) :
-    translateWitt dep K y Q ∈ weightAtLeast p dep K (indicatorWeight2 T) (k * p / (p : ℝ) ^ n) := mem_weightedDegGeOne.2 fun a ha => by
+    translateWitt dep K y Q ∈ weightAtLeast p dep K (indicatorWeight2 T) (k * p / (p : ℝ) ^ n) := mem_weightAtLeast_iff.2 fun a ha => by
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   have h1 := WittAuxiliary.mem_weightFiltration_iff.1 h a ha
   rw [weight_neg_natCast, neg_le_neg_iff] at h1
@@ -119,7 +119,7 @@ theorem ev_monomial_mem_weightAtMost (hn : ∀ l, dep l ≤ m + 1) {T : Finset �
       (WittAuxiliary.weightFiltration_monotone _)
     (fun c => WittAuxiliary.C_mem_weightFiltration _ c) hz I c)
 
-theorem ev_mem_degreeSubmodule (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z : CoordinateFamily p (Fin d)
+theorem ev_mem_weightAtMost (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z : CoordinateFamily p (Fin d)
     (CoordPolynomial K dep)} {g : ℤ} (hg : 0 ≤ g)
     (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) T) g m (z l)) {A :
         CoordPolynomial K (constantDepth d (m + 1))}

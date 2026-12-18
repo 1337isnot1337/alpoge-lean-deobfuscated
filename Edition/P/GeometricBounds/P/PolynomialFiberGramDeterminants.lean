@@ -18,7 +18,7 @@ open Genus2
 variable {A : Subalgebra ℂ ℂ⸨X⸩} {γ k : ℕ} {φ f : A} {b : Fin k → A}
 
 theorem eventually_fiber_ncard_eq (hF : PlaneEquationFacts) (hA : HasGapCount A γ) (hk : 0 < k) (hφ : IsMonicPole k φ.1)
-    (hf : IsMonicPole (k + 1) f.1) : ∀ᶠ T in cofinite, (periodPoints2 φ T).ncard = k := by
+    (hf : IsMonicPole (k + 1) f.1) : ∀ᶠ T in cofinite, (algHomFiber φ T).ncard = k := by
   obtain ⟨-, ⟨c, hc, -⟩, -, h⟩ := hF A γ k φ f hA hk hφ hf
   obtain ⟨h₁, h₂⟩ := h 0 (c, 0) hc
   filter_upwards [h₁] with T hT
@@ -29,9 +29,9 @@ theorem eventually_fiber_ncard_eq (hF : PlaneEquationFacts) (hA : HasGapCount A 
 theorem eq_of_cofinite_eval_eq {P Q : ℂ[X]} (h : ∀ᶠ T in cofinite, P.eval T = Q.eval T) : P = Q :=
   eq_of_infinite_eval_eq P Q (infinite_of_finite_compl h)
 
-theorem fiber_sum_eq_eval_trace2 (hk : 0 < k) {T : ℂ} (hT : (periodPoints2 φ T).ncard = k) {h : Fin k → A} (hg : traceGramDet φ h T ≠ 0) {y : A}
+theorem fiber_sum_eq_eval_trace2 (hk : 0 < k) {T : ℂ} (hT : (algHomFiber φ T).ncard = k) {h : Fin k → A} (hg : traceGramDet φ h T ≠ 0) {y : A}
     {N : Matrix (Fin k) (Fin k) ℂ[X]} (hN : ∀ l, y * h l = ∑ l', aeval φ (N l l') * h l') :
-    ∑ᶠ x ∈ periodPoints2 φ T, x y = N.trace.eval T := by
+    ∑ᶠ x ∈ algHomFiber φ T, x y = N.trace.eval T := by
   obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration hk hT
   rw [fiber_gram_eq_eval_det_sq hw hr] at hg
   set H : Matrix (Fin k) (Fin k) ℂ := Matrix.of fun i a => w i (h a) with hH
@@ -47,10 +47,10 @@ theorem fiber_sum_eq_eval_trace2 (hk : 0 < k) {T : ℂ} (hT : (periodPoints2 φ 
     Matrix.nonsing_inv_mul_cancel_left _ _ hu, Matrix.trace_transpose, Matrix.trace, Matrix.trace, eval_finsetSum]
   rfl
 
-theorem gram_eq_det_sq_mul_of_basis_change {T : ℂ} (hT : (periodPoints2 φ T).Finite) {h : Fin k → A} {M : Matrix (Fin k) (Fin k) ℂ[X]}
+theorem gram_eq_det_sq_mul_of_basis_change {T : ℂ} (hT : (algHomFiber φ T).Finite) {h : Fin k → A} {M : Matrix (Fin k) (Fin k) ℂ[X]}
     (hM : ∀ a, h a = ∑ a', aeval φ (M a a') * b a') : traceGramDet φ h T = M.det.eval T ^ 2 * traceGramDet φ b T := by
   have := hT.fintype
-  let V : (Fin k → A) → Matrix (Fin k) (periodPoints2 φ T) ℂ := fun v => Matrix.of fun a x => x.1 (v a)
+  let V : (Fin k → A) → Matrix (Fin k) (algHomFiber φ T) ℂ := fun v => Matrix.of fun a x => x.1 (v a)
   have hV : ∀ v, traceGramDet φ v T = (V v * (V v).transpose).det := fun v => by
     refine congrArg Matrix.det (Matrix.ext fun a a' => ?_)
     rw [Matrix.of_apply, ← finsum_set_coe_eq_finsum_mem, finsum_eq_sum_of_fintype, Matrix.mul_apply]
@@ -63,7 +63,7 @@ theorem gram_eq_det_sq_mul_of_basis_change {T : ℂ} (hT : (periodPoints2 φ T).
   ring
 
 theorem IsPolyBasis.exists_gram_polynomial (hb : IsPolyBasis φ b) (hk : 0 < k) :
-    ∃ G : ℂ[X], ∀ T, (periodPoints2 φ T).ncard = k → traceGramDet φ b T = G.eval T := by
+    ∃ G : ℂ[X], ∀ T, (algHomFiber φ T).ncard = k → traceGramDet φ b T = G.eval T := by
   choose N hN using fun a a' => hb.exists_matrix_expansion fun l => b a * b a' * b l
   refine ⟨(Matrix.of fun a a' => (N a a').trace).det, fun T hT => ?_⟩
   rw [← coe_evalRingHom, RingHom.map_det]

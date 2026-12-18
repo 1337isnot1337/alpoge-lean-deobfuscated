@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2.FrobeniusProjectiveFiltration MvPolynomial Height
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 open MixedShimura2.Special2 (ComplexSubfield ht)
 open MixedShimura2.Special2.ResidueBox (boundedNormalizedHeight normHeight_nonneg normHeight_le_tupleHeight ht_eq)
 variable {ι σ γ ν F : Type} [Fintype ι] [Fintype σ] [Field F] {X Y Z : ℕ} {z : ι → F} {I : σ → ι}
@@ -74,7 +74,7 @@ theorem prime_to_p_torsion_generation2 : PrimeToPTorsionGeneration := by
 
 variable [CharZero F]
 
-theorem LocalAlgebraicChart.implicitCoeff_mem_tangent (h : LocalAlgebraicChart Y Z z I P) (hY : ContainsSpecialLinear2 Y) (m : Fintype.card ι ≤ Y) (hDataZ : slotDegree 20 Y ≤ Z) (s : σ) :
+theorem LocalAlgebraicChart.implicitCoeff_mem_tangent (h : LocalAlgebraicChart Y Z z I P) (hY : ScaleAtLeast65536 Y) (m : Fintype.card ι ≤ Y) (hDataZ : slotDegree 20 Y ≤ Z) (s : σ) :
     realPeriodCoords z I P s ∈ tangentSpace3 Y z := fun f sf e => by
   obtain ⟨q, a, b, -, c⟩ := prime_to_p_torsion_generation2 _ _ _ _ _ _ _ _ h hY m hDataZ
   obtain ⟨f', h1, h2⟩ := c s f (b f sf e)
@@ -129,7 +129,7 @@ theorem affine_height_int_cast_le_abs (n : ℤ) : boundedNormalizedHeight (n : k
   obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg n <;> simpa [boundedNormalizedHeight, logHeight₁_neg] using this n
 theorem affine_height_aeval_le (t : σ → k) {f : MvPolynomial σ ℤ} (h : Condition X f) :
     boundedNormalizedHeight (aeval t f) ≤ ((X + 1) ^ Fintype.card σ * (2 ^ X + 1 + X) : ℕ) * (ht t + 1) := by
-  obtain ⟨h1, h2⟩ := hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ h
+  obtain ⟨h1, h2⟩ := PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ _ _ _ h
   have t0 := hPos12 t
   rw [f.as_sum, map_sum]
   refine (affine_height_sum_le _ _).trans ((add_le_add_right (Finset.sum_le_card_nsmul _ _ (2 ^ X + X * ht t) fun μ hμ => ?_) _).trans ?_)
@@ -145,7 +145,7 @@ theorem affine_height_aeval_le (t : σ → k) {f : MvPolynomial σ ℤ} (h : Con
     have : (0 : ℝ) ≤ 2 ^ X * ht t + X := by positivity
     push_cast; nlinarith
 
-theorem LocalAlgebraicChart.ht {z : ι → k} (h : LocalAlgebraicChart X Z z I P) (hX : ContainsSpecialLinear2 X) (m : Fintype.card ι ≤ X) (m' : Fintype.card σ ≤ X) :
+theorem LocalAlgebraicChart.ht {z : ι → k} (h : LocalAlgebraicChart X Z z I P) (hX : ScaleAtLeast65536 X) (m : Fintype.card ι ≤ X) (m' : Fintype.card σ ≤ X) :
     ht z ≤ slotDegree 12 X * (MixedShimura2.Special2.ht (z ∘ I) + 1) := by
   have t0 := hPos12 (z ∘ I)
   obtain ⟨K, hK⟩ : ∃ K, K = (X + 1) ^ Fintype.card σ * (2 ^ X + 1 + X) := ⟨_, rfl⟩

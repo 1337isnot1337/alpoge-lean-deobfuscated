@@ -18,7 +18,7 @@ import P.Auxiliary.C.CutOutWeightInfimum
 open Finset Filter Topology
 open scoped NNReal ENNReal
 noncomputable section
-namespace AuxiliaryTheory.PlanarValuation.hControlled2
+namespace AuxiliaryTheory.PlanarValuation.GaussianRayModels
 
 variable {C R J : Type}
 
@@ -187,4 +187,4 @@ theorem controlled_approx_cut_of_lt (j : J) (c : ℝ) {b b' : ℝ} (hb : b < b')
       (by rw [ρ'.M.rel_eq_zero_of_le (IntervalModel2.base_le_coordinate ρ' _ _ _), add_zero]))
 
 end GaussianRayAgreement
-end AuxiliaryTheory.PlanarValuation.hControlled2
+end AuxiliaryTheory.PlanarValuation.GaussianRayModels

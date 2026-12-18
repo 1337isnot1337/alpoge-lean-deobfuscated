@@ -24,7 +24,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 def FinitePlace2.toHeightEstimateModel2 {R : GrowthScale} (S : FinitePlace2 R) (hn : 0 < R.n) {a b c : ℕ → ℕ}
     (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a i + b i = c i ∧ Nat.Coprime (a i) (b i)) (hc : R.ExpBounded (constantLift c)) :
@@ -46,4 +46,4 @@ def FinitePlace2.toHeightEstimateModel2 {R : GrowthScale} (S : FinitePlace2 R) (
     κ₁ := S.κ₁
     posHyp := S.posHyp hn }
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

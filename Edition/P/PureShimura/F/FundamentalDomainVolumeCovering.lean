@@ -8,13 +8,13 @@ import P.PureShimura.A.ArithmeticGroupRigidityInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open MeasureTheory Filter Topology Set Pointwise
 open scoped ENNReal
 variable {𝒢 : Type} [Group 𝒢] [TopologicalSpace 𝒢] [IsTopologicalGroup 𝒢] [SecondCountableTopology 𝒢] [MeasurableSpace 𝒢]
   [BorelSpace 𝒢] (ν : Measure 𝒢)
 
-theorem left_independent_input_proof (Γ : Subgroup 𝒢) [DiscreteTopology Γ] : Countable Γ := TopologicalSpace.separableSpace_iff_countable.1 inferInstance
+theorem countable_discrete_subgroup (Γ : Subgroup 𝒢) [DiscreteTopology Γ] : Countable Γ := TopologicalSpace.separableSpace_iff_countable.1 inferInstance
 theorem exists_fundamentalDomain (Γ : Subgroup 𝒢) [DiscreteTopology Γ] : ∃ F, IsFundamentalDomain Γ F ν := by
   classical
   obtain ⟨W, hW, e⟩ := isOpen_induced_iff.1 (isOpen_discrete ({1} : Set Γ))
@@ -35,7 +35,7 @@ theorem exists_fundamentalDomain (Γ : Subgroup 𝒢) [DiscreteTopology Γ] : �
 
 theorem hFundDomain : fundamentalDomainCoveringBound := by
   intro 𝒢 _ _ _ _ _ _ _ _ ν _ Γ _
-  have := left_independent_input_proof Γ
+  have := countable_discrete_subgroup Γ
   refine (exists_fundamentalDomain ν Γ).imp fun F h => ⟨h, fun B B' m hBMem hBPrimeMem mul => ?_⟩
   let c : ℕ → 𝒢 → ℝ≥0∞ := fun i x => ∑' γ : Γ, (B' i).indicator 1 (γ • x)
   have mm : ∀ i (γ : Γ), Measurable fun x => (B' i).indicator (1 : 𝒢 → ℝ≥0∞) (γ • x) := fun i γ =>
@@ -82,4 +82,4 @@ theorem stepIndex [ν.IsMulLeftInvariant] {L L' : Subgroup 𝒢} [Countable L] (
     Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion, mul_assoc] at this ⊢
   tauto
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

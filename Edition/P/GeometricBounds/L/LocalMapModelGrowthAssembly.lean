@@ -20,7 +20,7 @@ import P.GeometricBounds.V.ValuationExponentsAndModelGrowth
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.LocalModelGrowth2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem local_model_growth_steps : LocalModelGrowthSteps where
   base_finite := analytic_model_from_germ
   sep_closure := MarkedBaseChange
   galois_action := section_coordinates_from_base_change
@@ -30,15 +30,15 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   model_growth_from_local_map := assemble_local_model_growth
 
 theorem model_growth_from_local_map (hDiscCompat : DiscAndPullbackCompatibility) (cells : Genus2.LaurentFiltrations.CellDecomposition) (hPointEval : PointEvaluationProperties2) (hMarked5 : MarkedSectionAndScalingProperties)
-    (hCells : RootMonodromy.monicPolynomialRootFacts) (puiseux_root_parametrization : RootMonodromy.puiseuxRootParametrization) : ModelGrowthFromLocalMap := by
+    (hMonicRootFacts : RootMonodromy.monicPolynomialRootFacts) (puiseux_root_parametrization : RootMonodromy.puiseuxRootParametrization) : ModelGrowthFromLocalMap := by
   have hGenusBase := Genus2.LocalModelGrowth.meromorphic_germ_field_exists
   have hBaseProp := Genus2.LocalModelGrowth.meromorphic_germ_dvr_facts
-  have hGenusDeriv := Genus2.LocalModelGrowth.log_growth_valuation_step hBaseProp
-  have hGenusPair := Genus2.LocalModelGrowth.finite_extension_ramified_split hCells puiseux_root_parametrization hBaseProp
-  have hGenusCell := Genus2.LocalModelGrowth.fg_subalgebra_analytic_eval
+  have hLogGrowth := Genus2.LocalModelGrowth.log_growth_valuation_step hBaseProp
+  have hRamifiedSplit := Genus2.LocalModelGrowth.finite_extension_ramified_split hMonicRootFacts puiseux_root_parametrization hBaseProp
+  have hAnalyticEval := Genus2.LocalModelGrowth.fg_subalgebra_analytic_eval
   have hCellsSpec := Genus2.LocalModelGrowth.basis_change_descent_step cells
-  have hCellsForm := Genus2.LocalModelGrowth.complete_section_family_step cells hGenusPair
-  exact slope_one_ingredients.top ⟨hDiscCompat, cells, hPointEval, hMarked5, hGenusBase, hBaseProp, hGenusDeriv, hGenusCell,
+  have hCellsForm := Genus2.LocalModelGrowth.complete_section_family_step cells hRamifiedSplit
+  exact local_model_growth_steps.top ⟨hDiscCompat, cells, hPointEval, hMarked5, hGenusBase, hBaseProp, hLogGrowth, hAnalyticEval,
     hCellsSpec, hCellsForm⟩
 
 end ArithmeticCore.MilnorWood2.StepBounds.LocalModelGrowth2

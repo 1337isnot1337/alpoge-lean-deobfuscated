@@ -16,7 +16,7 @@ variable {k K N σ σ' : Type} [Field k] [CharZero k] [Field K] [Field N] [Algeb
   {z : σ → K} {D : σ → Derivation k N N} {z' : σ' → K} {D' : σ' → Derivation k N N} {m : ℕ}
 theorem mem_descended_sections_iff {g : K} : g ∈ descendedSections K D m ↔ algebraMap K N g ∈ inWidth D m :=
   SetLike.ext_iff.1 (Submodule.span_eq ((inWidth D m).comap (IsScalarTower.toAlgHom k K N).toLinearMap)) g
-theorem right_comap_alg_equiv (s : N ≃ₐ[K] N) {O : ValuationSubring N} (o : RelativeDerivation k O) : RelativeDerivation k (O.comap (s : N →+* N)) := by
+theorem right_comap_alg_equiv (s : N ≃ₐ[K] N) {O : ValuationSubring N} (o : IsDiscreteValuationRingOver k O) : IsDiscreteValuationRingOver k (O.comap (s : N →+* N)) := by
   have := o.1
   refine ⟨IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing (RingEquiv.ofBijective ((s : N →+* N).restrict (O.comap (s : N →+* N)) O fun _ h => h)
     ⟨fun a b e => Subtype.ext (s.injective (congrArg Subtype.val e)), fun a => ⟨⟨s.symm a, show s (s.symm a) ∈ O by rw [s.apply_symm_apply]; exact a.2⟩,
@@ -24,7 +24,7 @@ theorem right_comap_alg_equiv (s : N ≃ₐ[K] N) {O : ValuationSubring N} (o : 
   show s (algebraMap k N c) ∈ O
   rw [show s (algebraMap k N c) = algebraMap k N c from (s.restrictScalars k).commutes c]
   exact o.2 c
-variable (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : hFLe3 (k := k) (algebraMap K N ∘ z) D)
+variable (left_supplement_of_base : UniformBounds2.DualDerivationsAndJacobianChange) (f : TranscendenceBasisWithDualDerivations (k := k) (algebraMap K N ∘ z) D)
 include left_supplement_of_base f
 theorem derivation_apply_alg_equiv (s : N ≃ₐ[K] N) (i : σ) (a : N) : D i (s a) = s (D i a) := by
   let E : σ → Derivation k N N := fun i => .mk' ((s.symm.restrictScalars k).toLinearMap ∘ₗ (D i).toLinearMap ∘ₗ (s.restrictScalars k).toLinearMap) fun a b => by
@@ -44,7 +44,7 @@ theorem alg_equiv_mem_in_width (s : N ≃ₐ[K] N) {g : N} (h : g ∈ inWidth D 
   rw [jacobian_det_comp_automorphism left_supplement_of_base f, map_mul, map_mul, map_pow, map_pow]
   exact mul_le_mul' ((O.valuation_le_one_iff _).2 a.2) le_rfl
 variable [IsGalois K N] [FiniteDimensional K N]
-theorem exists_scale_descended_sections_iff (f' : hFLe3 (k := k) (algebraMap K N ∘ z') D') : ∃ c ≠ (0 : K), ∀ m g, g ∈ descendedSections K D m ↔ c ^ m * g ∈ descendedSections K D' m := by
+theorem exists_scale_descended_sections_iff (f' : TranscendenceBasisWithDualDerivations (k := k) (algebraMap K N ∘ z') D') : ∃ c ≠ (0 : K), ∀ m g, g ∈ descendedSections K D m ↔ c ^ m * g ∈ descendedSections K D' m := by
   obtain ⟨e⟩ := transcendenceBasis_equiv f.tb f'.tb
   obtain ⟨c0, hc⟩ := (left_supplement_of_base k N f.fg σ _ f.tb).2 _ _ (homogeneousCoefficients_comp_equiv2 f' e)
   obtain ⟨c, q⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := K) (map_log_jacobian_det (D' ∘ e) (algebraMap K N ∘ z))).2 fun s =>
@@ -73,18 +73,18 @@ theorem descended_height_witness_iff : HasDescendedHeightWitness k K N m ↔ ∃
     exact ⟨σ, _, _, y, D', f', c ^ m * g, mul_ne_zero (pow_ne_zero _ c0) hGNe14, inverse_height_bound_iff_descended_sections.2 ⟨(hc m g).1 h.1, fun i => by rw [mul_left_comm]; exact (hc m _).1 (h.2 i)⟩⟩
 omit left_supplement_of_base f
 
-theorem descended_section_properties (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) : UniformPoints2.P.DescendedSectionProperties := by
+theorem descended_section_properties (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) : UniformPoints2.P.DescendedSectionProperties := by
   intro k K N _ _ _ _ _ _ _ _ ga σ _ _ z D f
   have : FiniteDimensional K N := FinitelyGeneratedExtension.fin (FinitelyGeneratedExtension.top K f.fg)
   refine ⟨fun m => ⟨fun g h => mem_descended_sections_iff.2 ?_, Submodule.fg_of_fg_map_injective (IsScalarTower.toAlgHom k K N).toLinearMap (algebraMap K N).injective
     ((derivation_space_properties_proof k N f.fg σ _ D f m).1.of_le fun _ ⟨a, h, e⟩ => e ▸ mem_descended_sections_iff.1 h), fun j hjMem h => ?_, fun h => ?_, fun ⟨h, al⟩ => ?_⟩, fun gt ι _ x => ?_⟩
   · rw [trace_eq_sum_automorphisms]
-    exact sum_mem fun s _ => alg_equiv_mem_in_width left_supplement_of_base f s h
+    exact sum_mem fun s _ => alg_equiv_mem_in_width hDualDerivations f s h
   · obtain ⟨σ', _, _, z', D', f', g, hGNe14, h⟩ := h
     refine ⟨σ', inferInstance, inferInstance, z', D', f', g ^ j, pow_ne_zero _ hGNe14, fun O o => ?_⟩
     rw [map_pow]
     exact ((h O o).pow j).mono (pow_le_of_le_one zero_le (inv_le_one_of_one_le₀ (one_le_height7 _ _)) hjMem.ne')
-  · obtain ⟨y, tb, g, hGNe14, h1, h2⟩ := (descended_height_witness_iff left_supplement_of_base f).1 h
+  · obtain ⟨y, tb, g, hGNe14, h1, h2⟩ := (descended_height_witness_iff hDualDerivations f).1 h
     refine ⟨(Submodule.ne_bot_iff _).2 ⟨g, h1, hGNe14⟩, isAlgebraic_mono3 (adjoin.mono k _ _ ?_) tb.isAlgebraic_field⟩
     rintro _ ⟨i, rfl⟩
     exact ⟨_, h2 i, g, h1, (mul_div_cancel_right₀ _ hGNe14).symm⟩
@@ -98,10 +98,10 @@ theorem descended_section_properties (left_supplement_of_base : UniformBounds2.A
     have := isAlgebraic_adjoin_iff_top.1 a2
     obtain ⟨t, t1, t2⟩ := exists_isTranscendenceBasis_subset (R := k) {a | a * g ∈ descendedSections K D m}
     obtain ⟨e⟩ := transcendenceBasis_equiv f.tb.of_comp_algebraMap t2
-    exact (descended_height_witness_iff left_supplement_of_base f).2 ⟨_, t2.comp_equiv e, g, hGNe14, h1, fun i => t1 (e i).2⟩
+    exact (descended_height_witness_iff hDualDerivations f).2 ⟨_, t2.comp_equiv e, g, hGNe14, h1, fun i => t1 (e i).2⟩
   · classical
     obtain ⟨m, m0, g, hGNe14, h⟩ := (hundred_le_lam k N f.fg σ _ D f ι x).1 gt
     refine ⟨m + ∑ _s ∈ Finset.univ.erase (1 : N ≃ₐ[K] N), m, by omega, Algebra.norm K g, Algebra.norm_ne_zero_iff.2 hGNe14, fun O o => ?_⟩
     rw [Algebra.norm_eq_prod_automorphisms, ← Finset.mul_prod_erase _ _ (Finset.mem_univ 1)]
-    exact ((h O o).mul (heightConductorBound_prod _ (γ := fun _ => 1) fun s _ => mem_cubicResidual_iff_forall_bound.1 (alg_equiv_mem_in_width left_supplement_of_base f s (tagged_inv_height_iff.1 h).1) O o)).mono (by rw [Finset.prod_const_one, mul_one])
+    exact ((h O o).mul (heightConductorBound_prod _ (γ := fun _ => 1) fun s _ => mem_cubicResidual_iff_forall_bound.1 (alg_equiv_mem_in_width hDualDerivations f s (tagged_inv_height_iff.1 h).1) O o)).mono (by rw [Finset.prod_const_one, mul_one])
 end UniformPoints2.GaloisDescentSections.P

@@ -31,7 +31,7 @@ theorem degree_add : degree4 D η l j (ϱ + secondWeight) (γ + γ') L = degree4
   have e : transitionWeights η l j (ϱ + secondWeight) (γ + γ') = transitionWeights η l j ϱ γ + transitionWeights η l j secondWeight γ' := by
     funext i μ; simp only [Pi.add_apply, transitionWeights]; split_ifs <;> simp [add_mul] <;> ring
   rw [degree4, degree4, degree4, e]; exact (weighted_digit_sum_linear_and_gram (transition_weights_admissible hγ) (transition_weights_admissible hγ') 0 hL).1
-theorem dist_degree_sq_eq_integral (h : Orthogonal2 p η l) :
+theorem dist_degree_sq_eq_integral (h : WindowParameterBounds p η l) :
     dist (degree4 D η l j ϱ γ L) (degree4 D η l j ϱ γ' L) ^ 2 = ∫ μ, ((γ μ : ℝ) - γ' μ) ^ 2 ∂logMeasure p := by
   rw [dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, gram_transition_digit_sums h hγ hγ hL, gram_transition_digit_sums h hγ' hγ' hL, gram_transition_digit_sums h hγ hγ' hL,
     ← (D.dimension_eq evenEmbedding).trans (D.measure_eq_canonical (by have := h.hScaledBound8; omega)), isAdmissibleWeight.integral_sub_sq_eq
@@ -74,7 +74,7 @@ section Helpers
 variable [W.IsDense] {L : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 L)
 private theorem single_zero_one_ne_zero : (Finsupp.single 0 1 : CoordSpace p) ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
 include hL
-private theorem inFixedPolar_of_controlledApprox_degree (h : Orthogonal2 p η l) {ϱ γ} (hγ : isAdmissibleWeight p γ) {x : W.M.F}
+private theorem inFixedPolar_of_controlledApprox_degree (h : WindowParameterBounds p η l) {ϱ γ} (hγ : isAdmissibleWeight p γ) {x : W.M.F}
     (hx : ControlledApprox (prefixPartitionSum W (j + 1) L) x (degree4 D η l j ϱ γ L)) : InFixedPolar x := by
   have := (ControlledApprox.slotCompression hL (by have := h.hScaledBound8; omega) (transition_weights_admissible hγ) hx).1 0
   rwa [MetricCone.zero_smul', box_zero] at this
@@ -83,7 +83,7 @@ end Helpers
 namespace GrowthActionCompatibility
 open NatPrimes hiding degree_smul2
 open LinearCombinations
-variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : WindowParameterBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem lift_up_zero : O.Lift 1 0 (G.up (j + 1)) := by
   exact ⟨isAdmissibleWeight.const 0, (hG.up_properties h j.le_succ).1, by simpa using (hG.up_properties h j.le_succ).2.2.1,

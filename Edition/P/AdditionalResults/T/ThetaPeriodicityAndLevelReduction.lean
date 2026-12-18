@@ -53,27 +53,27 @@ private lemma pairing_intCast (E : Matrix ι ι ℤ) (a b : ι → ℤ) :
   simp [logDeriv2, augmentedCoords, dotProduct, mulVec]
 
 private lemma theta_add_int_eq {E : Matrix ι ι ℤ} {θ : (ι → ℝ) → ℂ} {a : ι → ℤ} {s : ℂ}
-    (hs : shift_invariant_of_le E (augmentedCoords a) θ = s • θ) (q : ι → ℝ) :
+    (hs : twistedTranslate E (augmentedCoords a) θ = s • θ) (q : ι → ℝ) :
     θ (q + augmentedCoords a) = s * hIdem4 (-logDeriv2 E (augmentedCoords a) q / 2) * θ q := by
   have h := congrFun hs q
-  simp only [shift_invariant_of_le, Pi.smul_apply, smul_eq_mul] at h
+  simp only [twistedTranslate, Pi.smul_apply, smul_eq_mul] at h
   rw [neg_div]
   linear_combination hIdem4 (-(logDeriv2 E (augmentedCoords a) q / 2)) * h - θ (q + augmentedCoords a) * expTwoPiI_neg_mul_self (logDeriv2 E (augmentedCoords a) q / 2)
 
 private lemma theta_add_two_int (hA : FirstAuxIndex) [DecidableEq ι] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ}
     {θ : (ι → ℝ) → ℂ} (hθ : thetaChar E J θ) (μ : ι → ℤ) (p : ι → ℝ) :
     θ (p + (2 : ℝ) • augmentedCoords μ) = hIdem4 (-logDeriv2 E (augmentedCoords μ) p) * θ p := by
-  have hT : shift_invariant_of_le E (augmentedCoords μ) (shift_invariant_of_le E (augmentedCoords μ) θ) = θ := by
+  have hT : twistedTranslate E (augmentedCoords μ) (twistedTranslate E (augmentedCoords μ) θ) = θ := by
     rcases hθ.remaining_condition μ with h | h <;> rw [h]
     · exact h
-    · have : shift_invariant_of_le E (augmentedCoords μ) (-θ) = -shift_invariant_of_le E (augmentedCoords μ) θ := by funext x; simp [shift_invariant_of_le]
+    · have : twistedTranslate E (augmentedCoords μ) (-θ) = -twistedTranslate E (augmentedCoords μ) θ := by funext x; simp [twistedTranslate]
       rw [this, h, neg_neg]
   have h1 := (hA ι E J).1 (augmentedCoords μ) (augmentedCoords μ) θ
   have h0 : logDeriv2 E (augmentedCoords μ) (augmentedCoords μ) = 0 := by
     have := blockVector_antisymm2 hθ.right_base_of_compatible_forms.fiberPerm (augmentedCoords μ) (augmentedCoords μ); linarith
   rw [hT, h0, zero_div, show hIdem4 0 = 1 by unfold hIdem4; simp, one_smul] at h1
   have h3 := congrFun h1 p
-  simp only [shift_invariant_of_le] at h3
+  simp only [twistedTranslate] at h3
   rw [blockVector_add_left2, show (logDeriv2 E (augmentedCoords μ) p + logDeriv2 E (augmentedCoords μ) p) / 2 = logDeriv2 E (augmentedCoords μ) p by ring] at h3
   rw [two_smul, h3, ← mul_assoc, expTwoPiI_neg_mul_self, one_mul]
 
@@ -89,8 +89,8 @@ private lemma exists_reduction_val_eq (N : ℕ) (hN : 0 < N) (a : ι → ℤ) :
 
 private lemma shifted_theta_periodic_mod (hA : FirstAuxIndex) [DecidableEq ι] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ}
     {θ : (ι → ℝ) → ℂ} (hθ : thetaChar E J θ) (N : ℕ) (hN : 0 < N) (a b carryA carryB : ι → ℤ) :
-    shift_invariant_of_le E (survives N (a + (2 * (N : ℤ) ^ 2) • carryA)) θ (survives N (b + (2 * (N : ℤ) ^ 2) • carryB)) =
-      shift_invariant_of_le E (survives N a) θ (survives N b) := by
+    twistedTranslate E (survives N (a + (2 * (N : ℤ) ^ 2) • carryA)) θ (survives N (b + (2 * (N : ℤ) ^ 2) • carryB)) =
+      twistedTranslate E (survives N a) θ (survives N b) := by
   have hN' : (N : ℝ) ≠ 0 := by positivity
   have hx : ∀ u c : ι → ℤ,
       survives N (u + (2 * (N : ℤ) ^ 2) • c) = (N : ℝ)⁻¹ • augmentedCoords u + (2 * N : ℝ) • augmentedCoords c := by
@@ -103,7 +103,7 @@ private lemma shifted_theta_periodic_mod (hA : FirstAuxIndex) [DecidableEq ι] {
       = ((N : ℝ)⁻¹ • augmentedCoords b + (N : ℝ)⁻¹ • augmentedCoords a) + (2 : ℝ) • augmentedCoords μ := by
     rw [hμ]; funext i; simp; ring
   rw [hx, hx, hf, hf]
-  simp only [shift_invariant_of_le]
+  simp only [twistedTranslate]
   rw [hAugmentedSum, theta_add_two_int hA hθ, ← mul_assoc]
   congr 1
   conv_rhs => rw [← expTwoPiI_add_int _ (a ⬝ᵥ (E *ᵥ carryB) + 2 * (N : ℤ) ^ 2 * (carryA ⬝ᵥ (E *ᵥ carryB))
@@ -116,9 +116,9 @@ private lemma shifted_theta_periodic_mod (hA : FirstAuxIndex) [DecidableEq ι] {
   ring
 
 private lemma shifted_theta_add_int {E : Matrix ι ι ℤ} (hE : Eᵀ = -E) {θ : (ι → ℝ) → ℂ} {a : ι → ℤ} {s : ℂ}
-    (hs : shift_invariant_of_le E (augmentedCoords a) θ = s • θ) (p y : ι → ℝ) (k : ℤ) (hk : logDeriv2 E y (augmentedCoords a) = k) :
-    shift_invariant_of_le E y θ (p + augmentedCoords a) = s * hIdem4 (-logDeriv2 E (augmentedCoords a) p / 2) * shift_invariant_of_le E y θ p := by
-  simp only [shift_invariant_of_le]
+    (hs : twistedTranslate E (augmentedCoords a) θ = s • θ) (p y : ι → ℝ) (k : ℤ) (hk : logDeriv2 E y (augmentedCoords a) = k) :
+    twistedTranslate E y θ (p + augmentedCoords a) = s * hIdem4 (-logDeriv2 E (augmentedCoords a) p / 2) * twistedTranslate E y θ p := by
+  simp only [twistedTranslate]
   rw [add_right_comm, theta_add_int_eq hs]
   have key : hIdem4 (logDeriv2 E y (p + augmentedCoords a) / 2) * hIdem4 (-logDeriv2 E (augmentedCoords a) (p + y) / 2)
       = hIdem4 (-logDeriv2 E (augmentedCoords a) p / 2) * hIdem4 (logDeriv2 E y p / 2) := by

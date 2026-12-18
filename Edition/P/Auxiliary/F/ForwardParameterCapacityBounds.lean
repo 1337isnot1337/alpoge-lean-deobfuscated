@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes lower and upper bounds for the forward construction parameters, including
-polynomial and exponential capacity estimates involving T, v and the encoding length.
+Under Choice k choiceData P g, derives polynomial and exponential capacity bounds
+for P.C₀, P.n, P.D, P.v, P.levelStepCount, and 2^P.T from base-2 power bounds.
 -/
 
 module
@@ -18,7 +18,7 @@ open Fintype (card)
 variable {k : ConstParams} {choiceData : AuxConstants} {P : ParameterSet} {g : AuxiliaryParameters} (h : Choice k choiceData P g)
 include h
 
-theorem one_le_C_zero : 1 ≤ P.C₀ := h.scale2.C₀.lo.scaled_adjoint_product_nonneg
+theorem one_le_C_zero : 1 ≤ P.C₀ := h.scale2.C₀.lo.one_le
 theorem scaled_C_zero_add_beta_le_C_zero_aux : 32 * (choiceData.x + 1 + 1) * (P.C₀ + choiceData.β) ≤ P.C₀' := by
   extract_choice_bounds h
   prove_choice_size_bound h
@@ -28,7 +28,7 @@ theorem cubic_constant_bound_le_n : choiceData.n₀ * (P.C₀ + P.C₀') ^ 3 ≤
 theorem Delta_le_v_zero_mul_two_pow_T : P.Δ ≤ P.v₀ * 2 ^ P.T := by
   extract_choice_bounds h
   prove_choice_size_bound h
-theorem n_pos : 0 < P.n := h.scale2.n.lo.scaled_adjoint_product_nonneg
+theorem n_pos : 0 < P.n := h.scale2.n.lo.one_le
 theorem n_le_T : P.n ≤ P.T := by
   extract_choice_bounds h
   prove_choice_size_bound h
@@ -45,7 +45,7 @@ theorem constant_sum_mul_n_le_D : (P.C₀ + P.C₀' + choiceData.β) * P.n ≤ P
   extract_choice_bounds h
   prove_choice_size_bound h
 theorem triple_T_pow_le_two_pow_l_succ : (P.T + P.T + P.T) ^ choiceData.C₂ ≤ 2 ^ (P.l + 1) := le_of_pow_bounds (h.triple_T_upper_bound.pow _) (.two_pow _) (by rw [h.lin.l]; omega)
-theorem scaled_index_count_le_v : (card P.BlockIndex * card (P.FirstSlots k) + (P.π + (P.baseScale2 + (P.firstRadius * 2 + P.layoutScale)))) * 2 ^ (P.l + 1) ≤ P.v := by
+theorem scaled_index_count_le_v : (card P.BlockIndex * card (P.FirstSlots k) + (P.π + (P.overflowCount + (P.internalWireCount * 2 + P.externalWireCount)))) * 2 ^ (P.l + 1) ≤ P.v := by
   extract_choice_bounds h
   prove_choice_size_bound h
 theorem three_quarter_pow_mul_l_capacity_le_v : 2 ^ (3 * P.T / 4 + choiceData.C₂) * 2 ^ (P.l + 1) ≤ P.v := by
@@ -75,7 +75,7 @@ theorem scaled_n_add_log_sq_le_kt : choiceData.C₃ * (P.n + (Nat.log 2 P.T + 2)
   prove_choice_size_bound h
 theorem W_three_encoding_cost_le_v : P.W₃ * 2 ^ (2 * P.levelStepCount) * (P.levelStepCount + 1) ≤ P.v := by
   have := h.sc.w₃
-  exact le_of_pow_bounds ((h.scale2.W₃.up.mul (.two_pow _)).mul (h.scale2.levelStepCount.up.add .one2)) h.scale2.v.lo (by simplify_choice_constraints h)
+  exact le_of_pow_bounds ((h.scale2.W₃.up.mul (.two_pow _)).mul (h.scale2.levelStepCount.up.add .one)) h.scale2.v.lo (by simplify_choice_constraints h)
 theorem half_T_encoding_cost_le_v : 2 ^ (P.T / 2 + 2 * P.levelStepCount + P.kt) * P.T ^ choiceData.C₃ ≤ P.v := by
   have := h.sc.sumSmall
   have := h.sc.kt

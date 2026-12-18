@@ -9,7 +9,7 @@ import P.Periods.Q.QuadraticReflectionsAndLocalUnits
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Matrix
 
 variable {h r : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} {κ ν ν' : ℂ} {R : Subring ℂ} {x z : V (Fin h)}
 
@@ -180,7 +180,7 @@ theorem exists_ne_zero3 (b : HasIntegralThetaValues r W κ R) (hW : CellAssignme
     by simpa [translateWitt, ex_ne_zero] using congrFun e (y - z)))
   have hKappaNe : κ ≠ 0 := (b.2.2 0).2.2.elim fun _ k => left_ne_zero_of_mul k.1
   have one {y} (hy : thetaChar W y ≠ 0) : IsContentGenerator ⊤ (scaledThetaTranslate W κ (r ^ 2) y) 1 := ⟨one_ne_zero, fun _ => trivial, 0,
-    mul_ne_zero hKappaNe (by rwa [torsion_of_smooth_case, latticePoint_zero, smul_zero, translate_zero2]), trivial⟩
+    mul_ne_zero hKappaNe (by rwa [scaledShiftPoint, latticePoint_zero, smul_zero, translate_zero2]), trivial⟩
   obtain ⟨_, _, -, g, -⟩ := (b.mono le_top).exists_generators_sum_diff hW hr
     (one (right_ne_zero_of_mul (right_ne_zero_of_mul ha))) (one (left_ne_zero_of_mul ha))
   exact add_sub_cancel_left a z ▸ g.2.2.imp fun _ k => k.1

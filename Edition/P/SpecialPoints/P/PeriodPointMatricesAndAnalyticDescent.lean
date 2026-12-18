@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticDiscComparisons
 open PureShimura2 Matrix Complex Metric Filter Topology Function.Periodic
 open PureShimura2.N (isAutomorphismMatrix movesTo)
-open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates cartan_form_lie_y mul_le_shifted_ack_pow transpose_minusProj_mul_killing cancel_right_of_det_ne_zero)
+open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates cartan_form_lie_y negIEigenproj transpose_minusProj_mul_killing cancel_right_of_det_ne_zero)
 open PureShimura2.EntrywiseAnalyticAt.P (SingleStepContraction liftToGenericFiber E base_point_mem_domain digitCombo_idempotent mul_mul_of_mul_eq)
 open scoped Real
 structure PointCountHypotheses : Prop where
@@ -35,7 +35,7 @@ theorem SubFamily.to (h : SubFamily A x) (a : isAutomorphismMatrix D g) (h' : Su
   have s := (a.2 (permutationTags x)).symm
   have q : cartan_form_lie_y (ad D.L ℂ (g *ᵥ permutationTags x)) * g = g * D.bracket2 x := by
     simp only [cartan_form_lie_y, Datum2.bracket2, Datum2.complexAdjoint, sq, neg_mul, mul_neg, smul_mul_assoc, mul_smul_comm, add_mul, mul_add, mul_assoc, s, mul_mul_of_mul_eq s]
-  have t : ∀ {a b}, cartan_form_lie_y (ad D.L ℂ b) * cartan_form_lie_y (ad D.L ℂ a) = cartan_form_lie_y (ad D.L ℂ a) → mul_le_shifted_ack_pow (ad D.L ℂ a) * mul_le_shifted_ack_pow (ad D.L ℂ b) = mul_le_shifted_ack_pow (ad D.L ℂ a) :=
+  have t : ∀ {a b}, cartan_form_lie_y (ad D.L ℂ b) * cartan_form_lie_y (ad D.L ℂ a) = cartan_form_lie_y (ad D.L ℂ a) → negIEigenproj (ad D.L ℂ a) * negIEigenproj (ad D.L ℂ b) = negIEigenproj (ad D.L ℂ a) :=
     fun h => transpose_injective (cancel_right_of_det_ne_zero (L.killing_det_ne_zero D.mem) (by rw [transpose_mul, mul_assoc, transpose_minusProj_mul_killing, ← mul_assoc, transpose_minusProj_mul_killing, mul_assoc, h]))
   refine ⟨hy, N.ComplexStructureProjections.plusProj_mulVec_of_eigen_I (N.ComplexStructureProjections.projection_relation (N.ComplexStructureProjections.ResidueVector hy) (t (cancel_right_of_det_ne_zero a.1.ne_zero ?_)) (t ?_))⟩
   · rw [mul_assoc, q, ← k, ← mul_assoc g]; exact mul_mul_of_mul_eq h' u

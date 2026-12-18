@@ -23,14 +23,14 @@ abbrev toPair2 {g : MvPolynomial (Fin (d + 1)) ℤ} {e : ℕ} (hg : g.IsHomogene
   x := X.y ∘ Fin.succ
   x_zero := X.one
   x_ne := X.succ_coordinate_ne_zero
-  auxProof := by
+  coordinatesGenerateField := by
     refine top_unique (X.top.ge.trans (IntermediateField.adjoin_le_iff.2 ?_))
     rintro _ ⟨a, rfl⟩
     refine Fin.cases ?_ (fun b => IntermediateField.subset_adjoin _ _ ⟨b, rfl⟩) a
     rw [X.zero]
     exact zero_mem _
   n := X.n
-  shiftDerivation := X.D
+  basisOfQDerivations := X.D
   r := 1
   g _ := g
   deg _ := e

@@ -140,7 +140,7 @@ def EnergyVariationCorrection : Prop := ∀ (N : ℕ) (T : ℝ), ∃ T', ∀ (X 
 
 def NearMaximizerWeightLowerBound : Prop := ∀ (N n : ℕ) (C : MetricCone3 N n) (δ : ℝ) (φ : ComplexVec N → ℝ), 0 ≤ δ → C.isAdmissibleWeight2 δ φ → ∃ A,
   ∀ (T ε : ℝ), 0 < ε → ∀ η > 0, ∃ θ > 0, ∀ x X B L, C.IsBoundedDualFrame T X B L → C.IsAdmissibleDisc x X →
-    (∀ Y, C.IsAdmissibleDisc x Y → C.auxiliary_structure_of_components δ φ ε Y ≤ C.auxiliary_structure_of_components δ φ ε X + θ) →
+    (∀ Y, C.IsAdmissibleDisc x Y → C.diskFunctional δ φ ε Y ≤ C.diskFunctional δ φ ε X + θ) →
       -C.weightedGreenEnergy δ φ X - A * ε * (1 + diskEnergy X) - η ≤ φ x
 
 def AdmissiblePotentialLowerBound : Prop := ∀ (N n : ℕ) (C : MetricCone3 N n) (δ : ℝ) (φ : ComplexVec N → ℝ) (x : ComplexVec N) (D : ℝ), 0 ≤ δ →

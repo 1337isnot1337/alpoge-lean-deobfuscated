@@ -14,7 +14,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio eventually_scale_iff eventually_errorBound_mono le_T_of_le_million)
+open ArithmeticCore.Scales (logT tOfScale etaOfScale invLogPow residueRatio eventually_scale_iff eventually_errorBound_mono le_T_of_le_million)
 
 variable (num : PrimeParameterBounds) (zero : InitialColumn) (succ : SuccessorColumn) (small : DiagonalApproximation)
 include num zero succ small
@@ -30,7 +30,7 @@ theorem eventual_level_lift_of_degree_bounds (hA : d.DegreeEstimates C) (hn : 1 
   have low : ∀ p, ∃ (D : WeightedSupportSystem (𝒮 p).W) (L : OrderedLevels D (etaOfScale s) s.lambdaNNReal), ∀ j, (𝒮 p).T.G j = (L.G j).up n := fun p => by
     rw [e]; exact hCollection p
   choose D L link using low
-  let T : PairedLevelSystems (9 * n + 5) 𝒮 := ⟨D, L, fun p => (exists_lp_isometry_of_opposite_pairs (num adm p).2.2.1).some, link⟩
+  let T : PairedLevelSystems (9 * n + 5) 𝒮 := ⟨D, L, fun p => (nonempty_orderedLevels (num adm p).2.2.1).some, link⟩
   have all : ∀ k j, k ≤ j → j ≤ n → levelApproxInvariant d T k j := fun k => by
     induction k with
     | zero => exact fun j _ hj => zero T hA adm j hj
@@ -92,7 +92,7 @@ theorem prime_combination_lifts_of_params {A : ArithmeticModel} (d : DegreeTheor
       _ ≤ J := by rwa [← pow_mul]
   have H := fun l hl hl' => all ⟨J, l⟩ (ok l hl hl')
   clear all ok hT hLogPowLe4 hSevenLeT
-  have e_t : ∀ s : Sc, encoding_of_combined_input s = t := fun _ => rfl
+  have e_t : ∀ s : Sc, tOfScale s = t := fun _ => rfl
   intro Λ hΛ hd
   have hη : (0 : ℝ) < t⁻¹ ^ 2 := by positivity
   have hInvSqLt : t⁻¹ ^ 2 < 1 / 4 := by

@@ -10,12 +10,12 @@ import P.Siegel.H.HodgeTraceMinimizationAndRigidity
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
-theorem special_sets_and_minimal_closure (l1 : coefficientNorm2) (exists_singleton_norm_lower_bound : Siegel2.hCoordBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (hLevel21 : SiegelCoordinateChart) (hSubalgModels : TangentSymplecticCorrespondence) (hGaloisTwist : MemSubvarietyIffCoordInSlice) (energyBounds : SubvarietyBasicProperties) : ten_pow_eight_le_T := by
+theorem special_sets_and_minimal_closure (l1 : coefficientNorm2) (exists_singleton_norm_lower_bound : Siegel2.hCoordBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (hLevel21 : SiegelCoordinateChart) (hSubalgModels : TangentSymplecticCorrespondence) (hGaloisTwist : MemSubvarietyIffCoordInSlice) (energyBounds : SubvarietyBasicProperties) : ExistsPointCommutingWithLieCentralizer := by
   intro g 𝔫
   by_cases h : ∃ τ, Siegel2.TorsionMatrixCompatibility 𝔫 τ
   swap
@@ -24,7 +24,7 @@ theorem special_sets_and_minimal_closure (l1 : coefficientNorm2) (exists_singlet
   obtain ⟨N, hN, h1⟩ := (overflow_le_bucket_capacity g 𝔫 τ₀ h).2.2.1
   obtain ⟨t, h2, h3⟩ := h1 (J (Fin g) ℤ)
   refine ⟨_, h2, fun τ hτ => ?_⟩
-  obtain ⟨τ', h4, h5⟩ := Siegel2.hErrorNonneg2.T.zilber_pink_main l1 exists_singleton_norm_lower_bound overflow_le_bucket_capacity hLevel21 hSubalgModels hGaloisTwist energyBounds g 𝔫 τ N t hτ hN h2 h3
+  obtain ⟨τ', h4, h5⟩ := Siegel2.ThetaAndLieBounds.T.zilber_pink_main l1 exists_singleton_norm_lower_bound overflow_le_bucket_capacity hLevel21 hSubalgModels hGaloisTwist energyBounds g 𝔫 τ N t hτ hN h2 h3
   exact ⟨τ', h4, h5.2 _ h2 rfl, h5.2⟩
 
 theorem symplectic_form_int_bounded : HasBoundedIntEntries 1 (J (Fin g) ℚ) := ⟨_, symplecticJ_entry_bound, int_cast_symplecticJ ℚ⟩
@@ -46,7 +46,7 @@ theorem blocks_int_bounded {X k : ℕ} {a : MatrixFamily g ℚ} {v : IsPowerProd
 
 theorem conjugate_mk_bounded (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (g r : ℕ) : ∃ f, Poly f ∧ ∀ ε 𝔥 B L (𝔨 : Lie (g + r)) (q X : ℕ) (V : IsPowerProductForm g r ℚ)
     (W : ReducedFourVertexData r ℚ), IsSplitGadget 𝔥 B L → 0 < q → q ≤ X → HasBoundedIntEntries X V → HasBoundedIntEntries X W → W.IsSymm →
-      HasBoundedDuplicationModel (group_compatibility_of_lifts 1 ((q : ℚ)⁻¹ • V) ((q : ℚ)⁻¹ • W)) (mk ε 𝔥 B L) 𝔨 → SpannedByBounded 𝔥.toSubmodule X → SpannedByBounded B X → SpannedByBounded L X →
+      HasBoundedDuplicationModel (jacobiBlockMatrix 1 ((q : ℚ)⁻¹ • V) ((q : ℚ)⁻¹ • W)) (mk ε 𝔥 B L) 𝔨 → SpannedByBounded 𝔥.toSubmodule X → SpannedByBounded B X → SpannedByBounded L X →
       SpannedByBounded 𝔨.toSubmodule (f X) := by
   have n0 := Poly.const (Fintype.card (SymplecticIndex g))
   have hPolyIdSq := Poly.id2.mul .id2
@@ -63,7 +63,7 @@ theorem conjugate_mk_bounded (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : 
   beta_reduce
   generalize hDataZ : 2 * X * X * X + _ + _ + _ + _ = Z
   let N := Submodule.span ℚ {A ∈ 𝔨.toSubmodule | HasBoundedIntEntries (Z + Fintype.card (SymplecticIndex g) * (Z * 1)) A}
-  let Φ := conjLinear (group_compatibility_of_lifts 1 ((q : ℚ)⁻¹ • V) ((q : ℚ)⁻¹ • W)) ∘ₗ lieBlockLinearMap2 ℚ m1
+  let Φ := conjLinear (jacobiBlockMatrix 1 ((q : ℚ)⁻¹ • V) ((q : ℚ)⁻¹ • W)) ∘ₗ lieBlockLinearMap2 ℚ m1
   have key : ∀ k : ℕ, k ≤ 1 → (ε = false → (k : ℚ) = 0) → ∀ a ∈ 𝔥, ∀ v ∈ B, ∀ S ∈ L, HasBoundedIntEntries X a → HasBoundedIntEntries X v → HasBoundedIntEntries X S →
       Φ (k, a, v, S) ∈ N := fun k hk hε a ha v hWitness S hS ia hIsB is => by
     rw [← Submodule.smul_mem_iff _ (Nat.cast_ne_zero (R := ℚ).2 (show 2 * q * q ≠ 0 by positivity))]
@@ -126,7 +126,7 @@ theorem weight_mem_normalizer_mk (m1 : LieBlockAlgebraStatement) {𝔥 : Lie g} 
 
 theorem exists_small_subalgebra (routing_lower_bound : GramDeterminantBounds) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (hPullData : ComplexStructureEquivariance) (hAuxBound24 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) (ms : weightSpan) (g r : ℕ) {c : ℝ} (hc : 0 < c) :
     ∃ f, Poly f ∧ ∀ (𝔩 : Lie (g + r)) T N, IsReducedMixedPoint c T → SizeAtMost2 𝔩 N → TorsionMatrixCompatibility 𝔩 T → (IsAdmissibleExtension 𝔩 T → SpannedByBounded 𝔩.toSubmodule (f N)) ∧
-      ∃ liePrime : Lie (g + r), SpannedByBounded liePrime.toSubmodule (f N) ∧ liePrime ≤ 𝔩 ∧ TorsionMatrixCompatibility liePrime T ∧ scheme_bound_of_auxiliary_inputs liePrime T = scheme_bound_of_auxiliary_inputs 𝔩 T ∧
+      ∃ liePrime : Lie (g + r), SpannedByBounded liePrime.toSubmodule (f N) ∧ liePrime ≤ 𝔩 ∧ TorsionMatrixCompatibility liePrime T ∧ lieLocus liePrime T = lieLocus 𝔩 T ∧
         ∀ 𝔲, modular_uniform_below_budget g 𝔲 ≤ 𝔩 → modular_uniform_below_budget g 𝔲 ≤ liePrime := by
   obtain ⟨e, he⟩ := ms g r c hc
   obtain ⟨f, pf, hf⟩ := conjugate_mk_bounded m1 rho_inv_mul_rho g r
@@ -141,7 +141,7 @@ theorem exists_small_subalgebra (routing_lower_bound : GramDeterminantBounds) (m
   obtain ⟨neg_one_zpow_mul_self3, hSecondPart, -⟩ := hForAllN n1
   have key := fun ε 𝔪 c => hf ε _ _ _ 𝔪 q _ _ _ t1 q0 cartanForm_map_one ⟨v, by exact_mod_cast hWitness, rfl⟩ ⟨s, by exact_mod_cast hs', rfl⟩
     (hs.map _) c s0 s1 s2
-  obtain ⟨liePrime, c2⟩ := exists_conj_image hu (mk false (projection_zero_of_neg_eigenvector 𝔨) (weight_polynomial_matrix_bound 𝔨) (two_pow_mono 𝔨))
+  obtain ⟨liePrime, c2⟩ := exists_conj_image hu (mk false (baseBlockLieSubalgebra 𝔨) (weight_polynomial_matrix_bound 𝔨) (two_pow_mono 𝔨))
   obtain ⟨hm, e0, e1, e2⟩ := (m1 g r).2.2.2 false _ _ _ t1
   have hNested := ((a3 _ neg_one_zpow_mul_self3.2.1 (weight_mem_normalizer_mk m1 t1 false)).2.2.2 neg_one_zpow_mul_self3).2.1
   rw [e0, e1, e2, ← hSecondPart] at hNested
@@ -180,7 +180,7 @@ theorem finite_bounded_lie_subalgebras (G X : ℕ) : {𝔨 : Lie G | SpannedByBo
   exact LieSubalgebra.toSubmodule_injective (le_antisymm (le_trans h (Submodule.span_le.2 fun A hA => (e.le hA).1))
     (le_trans h' (Submodule.span_le.2 fun A hA => (e.ge hA).1)))
 
-theorem controlled_approx_of_same_point (routing_lower_bound : GramDeterminantBounds) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (γ : SubFamily g) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
+theorem exists_subfamily_eventually_isReducedMixedPoint (routing_lower_bound : GramDeterminantBounds) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (γ : SubFamily g) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
     ∃ δ : SubFamily (g + r), FixesLowVectors δ ∧ ∀ᶠ T' in 𝓝[siegelBlockMatrices g r] T, ∀ c, IsReduced3 c (act2 γ.1 (tau2 T')) → IsReducedMixedPoint c (act2 δ.1 T') := by
   obtain ⟨a1, a2, -, hAuxSpec, cs, -⟩ := base_ad_cube_mul_vec g r
   obtain ⟨b, hb⟩ : ∃ b : IsPowerProductForm g r ℤ, ∀ i j, |(toR (intToRat γ.1) * lowerUnit T + realMatrix (intMatrixCast2 ℚ b)) i j| ≤ 1 / 2 :=
@@ -222,7 +222,7 @@ theorem controlled_approx_of_same_point (routing_lower_bound : GramDeterminantBo
 theorem estimates_of_tangent_lift (routing_lower_bound : GramDeterminantBounds) (hReduction43 : ReductionTheoryFacts) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement) (hAuxBound24 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) (hInput33 : WeaklySpecialLatticeStatement)
     (ms : weightSpan) : SquareMatrix3 := by
   intro g r
-  have hAdmissibleSpec : ∀ {𝔥 : Lie (g + r)} {T}, IsAdmissibleExtension 𝔥 T → TorsionMatrixCompatibility 𝔥 T ∧ scheme_bound_of_auxiliary_inputs 𝔥 T = mixedLieDomain 𝔥 := fun h => ((hPullCompat g r).2.2 _ h.1).2.2.1 _ h
+  have hAdmissibleSpec : ∀ {𝔥 : Lie (g + r)} {T}, IsAdmissibleExtension 𝔥 T → TorsionMatrixCompatibility 𝔥 T ∧ lieLocus 𝔥 T = mixedLieDomain 𝔥 := fun h => ((hPullCompat g r).2.2 _ h.1).2.2.1 _ h
   have h1 : ∀ 𝔩 : Lie (g + r), ∃ N, SizeAtMost2 𝔩 N := fun 𝔩 => (exists_bounded_basis3 𝔩.toSubmodule).imp fun N h => ⟨1, fun _ => one_mulVec _, by
     have : intToRat (1 : SubFamily (g + r)).1 = 1 := Matrix.map_one _ Int.cast_zero Int.cast_one
     simp only [inv_one, this, Matrix.one_mul, Matrix.mul_one]
@@ -234,9 +234,9 @@ theorem estimates_of_tangent_lift (routing_lower_bound : GramDeterminantBounds) 
   obtain ⟨O, K, hOneLeIOne, hThreeLeTwoPowI, hOneLeCo, hKMulCoLe, hCubicLeNo⟩ := (hReduction43 g).2.2.2.2 (tau2 T') hT'.2
   obtain ⟨c, G, c0, hG⟩ := (hReduction43 g).2.2.2.1 K hKMulCoLe hOneLeCo
   obtain ⟨f, -, hf⟩ := exists_small_subalgebra routing_lower_bound m1 rho_inv_mul_rho hPullData hAuxBound24 hAdmissible42 ms g r c0
-  choose δ hδ hEventually35 using fun γ => controlled_approx_of_same_point routing_lower_bound m1 rho_inv_mul_rho base_ad_cube_mul_vec γ hT'
+  choose δ hδ hEventually35 using fun γ => exists_subfamily_eventually_isReducedMixedPoint routing_lower_bound m1 rho_inv_mul_rho base_ad_cube_mul_vec γ hT'
   have tr : ∀ γ : SubFamily (g + r), FixesLowVectors γ → ∀ 𝔩, ∃ 𝔪, HasBoundedDuplicationModel (intToRat γ.1) 𝔩 𝔪 ∧ (SizeAtMost2 𝔩 N → SizeAtMost2 𝔪 N) ∧ ∀ T ∈ siegelBlockMatrices g r,
-      (IsAdmissibleExtension 𝔩 T → IsAdmissibleExtension 𝔪 (act2 γ.1 T)) ∧ act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T = scheme_bound_of_auxiliary_inputs 𝔪 (act2 γ.1 T) := fun γ h 𝔩 => by
+      (IsAdmissibleExtension 𝔩 T → IsAdmissibleExtension 𝔪 (act2 γ.1 T)) ∧ act2 γ.1 '' lieLocus 𝔩 T = lieLocus 𝔪 (act2 γ.1 T) := fun γ h 𝔩 => by
     have hNilpotent := ((rho_inv_mul_rho g r).2.2.1 γ h).1
     obtain ⟨𝔪, c⟩ := exists_conj_image (det_isUnit_of_lowFixing hNilpotent) 𝔩
     obtain ⟨b1, -, b2⟩ := (hAuxBound24 g r _ hNilpotent).2.2.2 _ _ c
@@ -245,7 +245,7 @@ theorem estimates_of_tangent_lift (routing_lower_bound : GramDeterminantBounds) 
   have fin : (⋃ γ ∈ (G : Set (SubFamily g)), ⋃ 𝔫 ∈ {𝔨 : Lie (g + r) | SpannedByBounded 𝔨.toSubmodule (f N)},
       {𝔨 | HasBoundedDuplicationModel (intToRat (δ γ).1) 𝔨 𝔫}).Finite := G.finite_toSet.biUnion fun γ _ => (finite_bounded_lie_subalgebras _ _).biUnion fun 𝔫 _ =>
     Set.Subsingleton.finite fun 𝔨 h hSubalg2 h' => LieSubalgebra.ext _ _ fun A => (h A).trans (h' A).symm
-  have hFinInter := fin.inter_of_left {𝔨 | ∃ T₁, IsAdmissibleExtension 𝔨 T₁ ∧ scheme_bound_of_auxiliary_inputs 𝔨 T₁ ⊆ relfinrank_bounds_of_orbit_card Γ (scheme_bound_of_auxiliary_inputs 𝔥 T)}
+  have hFinInter := fin.inter_of_left {𝔨 | ∃ T₁, IsAdmissibleExtension 𝔨 T₁ ∧ lieLocus 𝔨 T₁ ⊆ orbitSet Γ (lieLocus 𝔥 T)}
   have ev := eventually_nhdsWithin_iff.1 ((G.eventually_all.2 fun γ _ => hEventually35 γ).and (mem_nhdsWithin_of_mem_nhds
     ((hOneLeIOne.preimage (f := tau2) (continuous_id.matrix_submatrix _ _)).mem_nhds hThreeLeTwoPowI)))
   have key := mem_closure_iff_frequently.2 (((mem_closure_iff_frequently.1 hc).and_eventually ev).mono
@@ -257,7 +257,7 @@ theorem estimates_of_tangent_lift (routing_lower_bound : GramDeterminantBounds) 
       obtain ⟨γ₀, g1, g2⟩ := hG _ (hCubicLeNo ⟨h3, hLower8.1.2⟩)
       obtain ⟨𝔫, n1, neg_one_zpow_mul_self3, hTrSpec⟩ := tr _ (hδ γ₀) 𝔨
       have hMember := (hTrSpec _ hLower8.1).1 hLower8
-      refine Set.mem_biUnion (s := _ ∩ {𝔨 | ∃ T₁, IsAdmissibleExtension 𝔨 T₁ ∧ scheme_bound_of_auxiliary_inputs 𝔨 T₁ ⊆ relfinrank_bounds_of_orbit_card Γ (scheme_bound_of_auxiliary_inputs 𝔥 T)}) ⟨Set.mem_biUnion g1
+      refine Set.mem_biUnion (s := _ ∩ {𝔨 | ∃ T₁, IsAdmissibleExtension 𝔨 T₁ ∧ lieLocus 𝔨 T₁ ⊆ orbitSet Γ (lieLocus 𝔥 T)}) ⟨Set.mem_biUnion g1
         (Set.mem_biUnion (s := {𝔨 : Lie (g + r) | SpannedByBounded 𝔨.toSubmodule (f N)})
           (t := fun 𝔫 => {𝔨 | HasBoundedDuplicationModel (intToRat (δ γ₀).1) 𝔨 𝔫}) ((hf 𝔫 _ N (h2 γ₀ g1 c g2) (neg_one_zpow_mul_self3 (k1_2 hN)) (hAdmissibleSpec hMember).1).1 hMember) n1),
         _, (k2 T hA.1).1 hA, ?_⟩ ((hAdmissibleSpec hLower8).2 ▸ (hInput33 g r 𝔨 _ (hAdmissibleSpec hLower8).1).1)
@@ -268,4 +268,4 @@ theorem estimates_of_tangent_lift (routing_lower_bound : GramDeterminantBounds) 
   obtain ⟨𝔨, ⟨-, T₁, k1_2, k2⟩, hLower8⟩ := key
   exact k2 ((hInput33 g r 𝔨 T₁ (hAdmissibleSpec k1_2).1).2.2.1 T' hT' ((hAdmissibleSpec k1_2).2.symm ▸ hLower8))
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

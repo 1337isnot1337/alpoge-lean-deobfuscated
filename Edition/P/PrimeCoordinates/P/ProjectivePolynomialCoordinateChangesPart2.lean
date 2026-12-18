@@ -79,16 +79,16 @@ theorem projective_coords_ne_zero (s : OnePoint k) : projectiveNumerator s ≠ 0
 variable [DecidableEq k]
 
 theorem smul_eq_ratio_coords (s : OnePoint k) :
-    γ • s = ratio_const_of_sq_eq (γ 1 0 * projectiveNumerator s + γ 1 1 * projectiveDenominator s) (γ 0 0 * projectiveNumerator s + γ 0 1 * projectiveDenominator s) := by
+    γ • s = projectiveRatio (γ 1 0 * projectiveNumerator s + γ 1 1 * projectiveDenominator s) (γ 0 0 * projectiveNumerator s + γ 0 1 * projectiveDenominator s) := by
   induction s using OnePoint.rec with
-  | infty => simp [OnePoint.smul_infty_eq_ite, ratio_const_of_sq_eq, projectiveNumerator, projectiveDenominator]
-  | coe v => simp [OnePoint.smul_some_eq_ite, ratio_const_of_sq_eq, projectiveNumerator, projectiveDenominator]
+  | infty => simp [OnePoint.smul_infty_eq_ite, projectiveRatio, projectiveNumerator, projectiveDenominator]
+  | coe v => simp [OnePoint.smul_some_eq_ite, projectiveRatio, projectiveNumerator, projectiveDenominator]
 
 theorem smul_ratio {x y : k} (h : x ≠ 0 ∨ y ≠ 0) :
-    γ • ratio_const_of_sq_eq x y = ratio_const_of_sq_eq (γ 1 0 * y + γ 1 1 * x) (γ 0 0 * y + γ 0 1 * x) := by
+    γ • projectiveRatio x y = projectiveRatio (γ 1 0 * y + γ 1 1 * x) (γ 0 0 * y + γ 0 1 * x) := by
   obtain ⟨c, hc, hy, hx⟩ := exists_scale_projective_coordinates h
   rw [smul_eq_ratio_coords]
-  refine (ratio_mul_left_cancel hc _ _).symm.trans (congrArg₂ ratio_const_of_sq_eq ?_ ?_)
+  refine (ratio_mul_left_cancel hc _ _).symm.trans (congrArg₂ projectiveRatio ?_ ?_)
   · linear_combination -(γ 1 0) * hy - γ 1 1 * hx
   · linear_combination -(γ 0 0) * hy - γ 0 1 * hx
 

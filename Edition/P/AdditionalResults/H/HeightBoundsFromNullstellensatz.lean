@@ -8,7 +8,7 @@ import P.AdditionalResults.U.UltraproductZeroLociAndExtremalPoints
 set_option autoImplicit false
 
 namespace DerivationHeights.Homogeneous3
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 variable {σ : InfiniteDepthScaling}
 
@@ -48,8 +48,8 @@ theorem val_le_of_label_map {Ω ι : Type} [Field Ω] [Fintype ι] (O : Valuatio
   have e : ∑ j, α j = t := (Finsupp.degree_eq_sum α).symm.trans (by_contra fun n => mem_support_iff.1 a (h.coeff_eq_zero n))
   rw [← e, ← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_le_prod fun j _ => (map_pow _ _ _).trans_le (pow_le_pow_left' (InfiniteDepthScaling.valuation_le_sup_valuation O z j) _)
-theorem maxValuation_pow_le_of_pow_combination {Ω τ : Type} [Field Ω] [Fintype τ] {M δ t : ℕ} {I : Ideal (hFLe3 M Ω)} {F : Fin (M + 1) → hFLe3 M Ω}
-    {G : Fin (M + 1) → Fin (M + 1) → hFLe3 M Ω} (hG : ∀ i, X i ^ (t + δ) - ∑ j, G i j * F j ∈ I ∧ ∀ j, (G i j).IsHomogeneous t)
+theorem maxValuation_pow_le_of_pow_combination {Ω τ : Type} [Field Ω] [Fintype τ] {M δ t : ℕ} {I : Ideal (FinSuccPolynomial M Ω)} {F : Fin (M + 1) → FinSuccPolynomial M Ω}
+    {G : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M Ω} (hG : ∀ i, X i ^ (t + δ) - ∑ j, G i j * F j ∈ I ∧ ∀ j, (G i j).IsHomogeneous t)
     (c : τ → Ω) (hc : ∀ i j, ∀ α ∈ (G i j).support, ∃ u, (G i j).coeff α = c u) {z : Fin (M + 1) → Ω} (z0 : z ≠ 0) (hIdealLe12 : I ≤ defectIdeal Ω z)
     (O : ValuationSubring Ω) : maxValuation2 O z ^ δ ≤ maxValuation2 O fun p : τ × Fin (M + 1) => c p.1 * map_mem2 F z p.2 := by
   obtain ⟨k, -, e⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => O.valuation (z i)
@@ -62,7 +62,7 @@ theorem maxValuation_pow_le_of_pow_combination {Ω τ : Type} [Field Ω] [Fintyp
   rw [← pow_add, show maxValuation2 O z ^ (t + δ) = O.valuation (z k ^ (t + δ)) from (congrArg (· ^ _) e).trans (map_pow _ _ _).symm, e1]
   exact O.valuation.map_sum_le fun j _ => val_le_of_label_map O ((hG k).2 j) z _ fun α a => let ⟨u, hu⟩ := hc k j α a
     hu ▸ InfiniteDepthScaling.valuation_le_sup_valuation O (fun p : τ × Fin (M + 1) => c p.1 * map_mem2 F z p.2) (u, j)
-theorem height_le_of_pow_combination (D : FrameReduction σ) {t : ℕ} {G : Fin (D.M + 1) → Fin (D.M + 1) → hFLe3 D.M σ.Q}
+theorem height_le_of_pow_combination (D : FrameReduction σ) {t : ℕ} {G : Fin (D.M + 1) → Fin (D.M + 1) → FinSuccPolynomial D.M σ.Q}
     (hG : ∀ i, X i ^ (t + D.δ) - ∑ j, G i j * D.F j ∈ D.I ∧ ∀ j, (G i j).IsHomogeneous t) {τ : Type} [Fintype τ] {c : τ → σ.Q}
     (c0 : c ≠ 0) (hc : ∀ i j, ∀ α ∈ (G i j).support, ∃ u, (G i j).coeff α = c u) {x} (hx : x ∈ D.P) : σ.indicatorWeight x ≤ σ.indicatorWeight c := by
   obtain ⟨z, z0, hIdealLe12, hz⟩ := exists_zero_maximizing_scale_invariant D hx (fun _ => algebraicTupleLogHeight) fun _ _ z => affineHeight_smul3 z

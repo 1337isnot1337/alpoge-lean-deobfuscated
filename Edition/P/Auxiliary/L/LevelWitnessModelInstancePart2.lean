@@ -14,7 +14,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -62,4 +62,4 @@ variable {R : GrowthScale} (S : FinitePlace2 R)
   dist_prod_place_map_le := S.dist_prod_place_map_le
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

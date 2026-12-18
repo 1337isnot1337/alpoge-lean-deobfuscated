@@ -180,7 +180,7 @@ theorem nondegenerate_and_carry_error_bound (bs : Module.Basis D ℤ O) (haq : a
 end CarryArith
 
 open AuxiliaryTheory.PrimeCoordinates.Locality in
-theorem eventual_base_mem : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
+theorem exists_coupled_residue_vectors : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
     ∀ (m r : ℕ) (a : GaloisWeightFamily L), 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n → GaloisWeightFamily.On2 E.g m a → (r : ℝ) ≤ E.Z ^ 3 →
       E.AdmissibleModulus m r E.top →
       ∃ (D D₁ D₂ A₁ A₂ : SampleDomain → ResidueVector E.w.D E.top) (W : SampleDomain → ResidueVector E.w.D (E.complementModulus E.υ))
@@ -218,9 +218,9 @@ theorem eventual_base_mem : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBou
   obtain ⟨U, -, -, hU, -⟩ := AuxiliaryTheory.PrimeCoordinates.exists_disjoint_uniform_copy
     (ResidueVector E.w.D E.top × ResidueVector E.w.D (E.complementModulus E.υ) × ResidueVector E.w.D (E.complementModulus r) × ResidueVector E.w.D (E.complementModulus r)) ∅
   obtain ⟨hA1, hD1, hFstAux, hFstRootAux, hw1⟩ :=
-    CarryArith.nondegenerate_and_carry_error_bound (E.w.right_independent_of_basis_change 1) haq has_transfer hab hU (AddMonoidHom.fst _ _) Prod.fst_surjective
+    CarryArith.nondegenerate_and_carry_error_bound (E.w.galoisConjugateBasis 1) haq has_transfer hab hU (AddMonoidHom.fst _ _) Prod.fst_surjective
   obtain ⟨hA2, hSndD, hSndAux, hSndRootAux, hSndWeight⟩ :=
-    CarryArith.nondegenerate_and_carry_error_bound (E.w.right_independent_of_basis_change 1) haq has_transfer hab hU (AddMonoidHom.snd _ _) Prod.snd_surjective
+    CarryArith.nondegenerate_and_carry_error_bound (E.w.galoisConjugateBasis 1) haq has_transfer hab hU (AddMonoidHom.snd _ _) Prod.snd_surjective
   have hPairNondegenerate : Uniform2 (pair2 (fun ω => (U ω).2.1) (fun ω => (U ω).1)) :=
     Uniform2.comp hU (uniform_fibers_surjective_add_hom CarryArith.swapFirstTwoHom CarryArith.surjective_swapProjHom)
   have hτ := E.sc.tauPos

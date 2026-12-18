@@ -12,7 +12,7 @@ import P.Siegel.S.SubfoliationAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology Kronecker
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -21,7 +21,7 @@ section
 variable {κ : Type} [Fintype κ] [DecidableEq κ]
 
 
-theorem integer_entry_bound_of_trace {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : Fintype.card κ ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+theorem integer_entry_bound_of_trace {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : Fintype.card κ ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ C : ℝ, C ≤ GrowthBounds.E 5 R₀ ∧ ∀ (Q : Matrix κ κ ℝ) χ
     (A : Matrix κ κ ℤ) (ε ν : ℝ), LaurentPoly c Q χ → 0 < ν → (intMatrixToReal2 A)ᵀ * Q = ε • (Q * intMatrixToReal2 A) →
     ε * (intMatrixToReal2 A * intMatrixToReal2 A).trace ≤ ν → ∀ i j, |(A i j : ℝ)| ≤ C * ν := by
@@ -35,7 +35,7 @@ theorem integer_entry_bound_of_trace {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : G
   · rw [mul_assoc, h1, mul_smul_comm, nonsing_inv_mul_cancel_left _ _ u]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨A, rfl, rfl⟩)
 
-theorem paired_lie_bounds_of_inputs (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : Fintype.card (κ ⊕ κ) ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+theorem paired_lie_bounds_of_inputs (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : Fintype.card (κ ⊕ κ) ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ C : ℝ, C ≤ GrowthBounds.E 5 R₀ ∧ ∀ (Q Q' : Matrix κ κ ℝ) χ χ'
     (B B' : Matrix κ κ ℤ) (ν : ℝ), LaurentPoly c Q χ → LaurentPoly c Q' χ' → 0 < ν → Q * intMatrixToReal2 B' = (Q' * intMatrixToReal2 B)ᵀ →
     2 * (intMatrixToReal2 B' * intMatrixToReal2 B).trace ≤ ν → ∀ i j, |(B i j : ℝ)| ≤ C * ν := by
@@ -54,7 +54,7 @@ theorem paired_lie_bounds_of_inputs (mulVec_eq_zero_of_det_ne_zero : ReducedBoun
 
 end
 
-theorem exists_adelic_norm_kronecker (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+theorem exists_adelic_norm_kronecker (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ c' : ℝ, c'⁻¹ ≤ GrowthBounds.E 4 R₀ ∧ 0 < c' ∧ ∀ τ : CoordinateFamily g,
     IsReduced3 c τ → ∃ χ, LaurentPoly c' (extendModuli τ ⊗ₖ (extendModuli τ)⁻¹) χ := by
   obtain ⟨a, b1, ha, H⟩ := explicit_reduced_metric_bounds g c hc R₀ hR hκ hcR
@@ -113,7 +113,7 @@ theorem commutant_conj_entry_bound_proof (h1 : coefficientNorm2) (h2 : GramDeter
     nlinarith [mul_le_mul_of_nonneg_left this hDPos.le]
 
 theorem exists_commutant_centralizer_bound (h1 : coefficientNorm2) (h3 : hCoordBounds) (h4 : LocalUniformization) (d1 : ThetaStandardAndRational) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.EffectiveMatrixSubspaceBounds) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c)
-    {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+    {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ a : ℕ, a ≤ GrowthBounds.E 14 R₀ ∧ ∀ (𝔫 : Lie g) τ (X : ℕ) (x : ℝ), X + 2 ≤ x → IsReduced3 c τ → TorsionMatrixCompatibility 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
     ∃ (𝔷 : Lie g) (D : ℕ), TorsionMatrixCompatibility 𝔷 τ ∧ (∀ A ∈ 𝔫, ∀ B ∈ 𝔷, A * B = B * A) ∧
       (∀ Y, IsInfinitesimallySymplectic Y → (∀ A ∈ 𝔫, Y * toR A = toR A * Y) → Y ∈ project2 𝔷) ∧ PrimePowerOrbitLocalSpec (intStep 𝔷) D ∧ D ≤ x ^ a := by
@@ -121,7 +121,7 @@ theorem exists_commutant_centralizer_bound (h1 : coefficientNorm2) (h3 : hCoordB
   obtain ⟨b, hBoundLe7, Z⟩ := dvd_of_hat_eq_zero (SymplecticIndex g) _ (hR.E 1) (GrowthBounds.hMeetEstimate hR hκ)
   rw [GrowthBounds.E_comp] at hBoundLe7
   obtain ⟨-, ⟨𝔰, s1, s2⟩, -, mulVec_eq_zero_of_det_ne_zero, -⟩ := h4 g
-  refine ⟨(((κ + 2) * b + 2) * b + 2) * κ, GrowthBounds.exists_power_series_correction (k := 13) hR (by have := GrowthBounds.up (k := 13) hBoundLe7; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound),
+  refine ⟨(((κ + 2) * b + 2) * b + 2) * κ, GrowthBounds.le_E_succ_of_Le (k := 13) hR (by have := GrowthBounds.up (k := 13) hBoundLe7; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound),
     fun 𝔫 τ X x hx r n d => ?_⟩
   clear hKappaLe16 hBoundLe7 hcR hκ hR
   obtain ⟨𝔷, hOneLeZ2, hDetNe22⟩ := mulVec_eq_zero_of_det_ne_zero (intStep 𝔫)
@@ -158,7 +158,7 @@ theorem finite_orbit_representatives_proof (h1 : coefficientNorm2) (h2 : GramDet
     GrowthBounds.lt_two_pow_of_le (max_le (max_le hKappaLe16 hBoundLe7) (max_le (GrowthBounds.real_le_E_of_le_E hBoundSpec) (inv_one.symm.trans_le (hR.E 12).inv_one_le)))⟩
   simp only [max_lt_iff] at hk
   let ι := Option ((SymplecticIndex g × SymplecticIndex g) × SymplecticIndex g × SymplecticIndex g ⊕ (SymplecticIndex g × SymplecticIndex g) × SymplecticIndex g × SymplecticIndex g ⊕ SymplecticIndex g × SymplecticIndex g)
-  refine ⟨(k + (a + 1) * 2 + 2) * Fintype.card ι, GrowthBounds.exists_power_series_correction (k := 14) hR (by
+  refine ⟨(k + (a + 1) * 2 + 2) * Fintype.card ι, GrowthBounds.le_E_succ_of_Le (k := 14) hR (by
     simp only [ι, Fintype.card_option, Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]; have := GrowthBounds.up (k := 14) hkLe; have := GrowthBounds.le_E_of_le 14 hκ; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound), fun τ X Y r => ?_⟩
   clear hASpec hKappaLe16 hBoundLe7 hCardBound19 hBoundSpec hkLe hcR hκ hR
   obtain ⟨S, S1, hSBound⟩ := count2 ((X + Y + 2) ^ (k + (a + 1) * 2)) (fun (d : ι → ℤ) (p : CoordinateFamily g) =>
@@ -232,13 +232,13 @@ theorem finite_orbit_representatives_proof (h1 : coefficientNorm2) (h2 : GramDet
       (agreeOff h1 h5 hProdNonneg24 h hOneLeZ2 hDetNe22 hZSpec hvEq)
 
 theorem kernel_test_transfer_reduced (h4 : LocalUniformization) (hIntBound3 : SubvarietyBasicProperties) (blockLie : BlockLieProducts) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.EffectiveMatrixSubspaceBounds) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c)
-    {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
-    ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧ ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
+    {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+    ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧ ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ lieLocus 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
       KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ := by
   obtain ⟨κ, hKappaLe16, H⟩ := hGLe4 g c hc R₀ hR hκ hcR
   obtain ⟨b, hBoundLe7, Z⟩ := dvd_of_hat_eq_zero (SymplecticIndex g) _ (hR.E 1) (GrowthBounds.hMeetEstimate hR hκ)
   rw [GrowthBounds.E_comp] at hBoundLe7
-  refine ⟨(((κ + 2) * b + κ + 2) * b + κ + 2) * κ, GrowthBounds.exists_power_series_correction (k := 13) hR (by have := GrowthBounds.up (k := 13) hBoundLe7; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound),
+  refine ⟨(((κ + 2) * b + κ + 2) * b + κ + 2) * κ, GrowthBounds.le_E_succ_of_Le (k := 13) hR (by have := GrowthBounds.up (k := 13) hBoundLe7; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound),
     fun 𝔫 τ τ₁ X N₁ r n hm hw d ⟨𝔨, ⟨a1, a2⟩, d'⟩ => ?_⟩
   clear hKappaLe16 hBoundLe7 hcR hκ hR
   have n1 := ((hIntBound3 g 𝔫 τ n).2.1 τ₁ hw).1
@@ -293,8 +293,8 @@ theorem kernel_test_transfer_reduced (h4 : LocalUniformization) (hIntBound3 : Su
 
 theorem kernel_test_transfer_bound (h2 : GramDeterminantBounds) (h4 : LocalUniformization) (hIntBound3 : SubvarietyBasicProperties) (blockLie : BlockLieProducts) (h12 : LieDomainTransportByIsomorphism) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.EffectiveMatrixSubspaceBounds) (hComp11 : hTwoLeShift)
     (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c) (R : ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ))
-    {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) : ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧
-    ∀ (𝔫 : Lie g) τ τ₁ X N₁, TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
+    {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) : ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧
+    ∀ (𝔫 : Lie g) τ τ₁ X N₁, TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ lieLocus 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
       KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ := by
   obtain ⟨κ, β, H⟩ := kernel_test_transfer_reduced (g := g) h4 hIntBound3 blockLie dvd_of_hat_eq_zero hGLe4 hc hR hκ hcR
   refine ⟨κ, β, fun 𝔫 τ τ₁ X N₁ n hm hw d x => ?_⟩
@@ -321,7 +321,7 @@ theorem kernel_test_size_bound_proof (h4 : LocalUniformization) (blockLie : Bloc
   obtain ⟨b, hBoundLe7, Z⟩ := dvd_of_hat_eq_zero (SymplecticIndex g) _ (hR.E 1) (GrowthBounds.hMeetEstimate hR hκ)
   rw [GrowthBounds.E_comp] at hBoundLe7
   obtain ⟨-, ⟨𝔰, s1, -⟩, -, mulVec_eq_zero_of_det_ne_zero, exists_lower_bound_of_four_places⟩ := h4 g
-  refine ⟨(((b + 1 + 2) * b + b + 2) * b + κ + 2) * κ, GrowthBounds.exists_power_series_correction (k := 13) hR (by have := GrowthBounds.up (k := 13) hBoundLe7; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound),
+  refine ⟨(((b + 1 + 2) * b + b + 2) * b + κ + 2) * κ, GrowthBounds.le_E_succ_of_Le (k := 13) hR (by have := GrowthBounds.up (k := 13) hBoundLe7; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound),
     fun 𝔩 τ N X r h d hX hD => ?_⟩
   clear hKappaLe16 hBoundLe7 hcR hκ hR
   obtain ⟨𝔢, e1, -⟩ := mulVec_eq_zero_of_det_ne_zero (intStep (partner τ))
@@ -388,10 +388,10 @@ theorem field_degree_orbit_bound_proof (h2 : GramDeterminantBounds) (d1 : ThetaS
     gcongr
     rw [Polynomial.nthRootsFinset_def]
     exact (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots _ _)
-  refine ⟨F.card, hCardBound19.trans (GrowthBounds.cross_layer_cons_zero hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)), fun τ k S hk hζ H => ?_⟩
+  refine ⟨F.card, hCardBound19.trans (GrowthBounds.le_E_one_of_Le hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)), fun τ k S hk hζ H => ?_⟩
   obtain ⟨_, _, -, m, -⟩ := H (RingEquiv.refl ℂ) fun _ _ => rfl
-  obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => ratio_const_of_sq_eq M p.1 τ p.2) ((F ×ˢ S).image
-    fun w p => w.1.2 p.2 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.2) / (w.1.2 p.1 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.1))) fun σ hσ => by
+  obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => valueRatio M p.1 τ p.2) ((F ×ˢ S).image
+    fun w p => w.1.2 p.2 * thetaConstantAtLevel M w.2 (w.1.1 p.2) / (w.1.2 p.1 * thetaConstantAtLevel M w.2 (w.1.1 p.1))) fun σ hσ => by
       obtain ⟨τ', u, γ, m, hS⟩ := H σ hσ
       obtain ⟨κ, hKappa, v⟩ := m.val
       obtain ⟨π, ζ, hOneLeZ2, -, dvd_of_hat_eq_zero⟩ := b.mono γ
@@ -399,18 +399,18 @@ theorem field_degree_orbit_bound_proof (h2 : GramDeterminantBounds) (d1 : ThetaS
       have s0 : s ≠ 0 := fun h => (((h2 g).2.1 γ).2 τ' m.tgt).1 (pow_eq_zero_iff hMPos.ne' |>.1 (by
         rw [← s1, h, zero_pow (by positivity)]))
       choose f ξ x1 scaled_C_zero_add_beta_le_C_zero_aux using fun c : LayeredIndex g M => shift d1 hM m.tgt (u (2 * M ^ 2) *ᵥ fun i => (c i : ℕ))
-      have k : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ / s * (ξ c / ζ (f c) * bound_of_combined_polynomial_families M (act2 γ.1 τ') (π (f c))) := fun c => by
+      have k : ∀ c, σ (thetaConstantAtLevel M τ c) = κ / s * (ξ c / ζ (f c) * thetaConstantAtLevel M (act2 γ.1 τ') (π (f c))) := fun c => by
         have := v M _ (by positivity) dvd_rfl fun i => (c i : ℕ)
         have z0 : ζ (f c) ≠ 0 := fun h => by simpa [h, hM.ne'] using hOneLeZ2 (f c)
         rw [scaled_C_zero_add_beta_le_C_zero_aux] at this
-        rw [s2, show σ (bound_of_combined_polynomial_families M τ c) = _ from this]
+        rw [s2, show σ (thetaConstantAtLevel M τ c) = _ from this]
         field_simp
       refine Finset.mem_image.2 ⟨((fun c => π (f c), fun c => ξ c / ζ (f c)), act2 γ.1 τ'),
         Finset.mem_product.2 ⟨Finset.mem_product.2 ⟨Finset.mem_univ _, Fintype.mem_piFinset.2 fun c =>
           (Polynomial.mem_nthRootsFinset hMPos _).2 (by rw [div_pow, x1, hOneLeZ2, div_one])⟩, hS⟩,
         funext fun p => ?_⟩
-      rw [ratio_const_of_sq_eq, map_div₀, k, k, mul_div_mul_left _ _ (div_ne_zero hKappa s0)]
+      rw [valueRatio, map_div₀, k, k, mul_div_mul_left _ _ (div_ne_zero hKappa s0)]
   exact ⟨k₁, ⟨m.src, a1, a2 hζ, fun c₀ c => hMulLeftLe (c₀, c)⟩, a3.trans (Nat.mul_le_mul_left _
     (Finset.card_image_le.trans (Finset.card_product _ _).le))⟩
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

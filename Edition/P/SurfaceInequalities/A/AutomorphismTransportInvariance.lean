@@ -96,7 +96,7 @@ theorem weightedDivisor_transport (X : Frame Ω F) (hx : j.σ X.x = X.x) (μ : P
     weightedDivisorSum X (fun y => μ (y.mapPlace j.symm)) m (j.σ q) = weightedDivisorSum X μ m q := by
   have hinj := (Place5.transport_bijective j).1
   have hq' : j.σ q ≠ 0 := by simpa using hq
-  have key : isBetweenAt_of_affine Ω (j.σ q) + m • X.K = Finsupp.mapDomain (Place5.mapPlace j) (isBetweenAt_of_affine Ω q + m • X.K) := by
+  have key : principalDivisor Ω (j.σ q) + m • X.K = Finsupp.mapDomain (Place5.mapPlace j) (principalDivisor Ω q + m • X.K) := by
     ext P'
     obtain ⟨P, rfl⟩ := (Place5.transport_bijective j).2 P'
     rw [Finsupp.mapDomain_apply_of_injective hinj, Finsupp.add_apply, Finsupp.add_apply, Finsupp.smul_apply,

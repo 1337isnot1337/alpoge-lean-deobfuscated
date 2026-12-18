@@ -1,7 +1,7 @@
 /- Reading edition
-Derives the product-descent degree and height bound from a binomial-matrix uniform bound
-by extracting a transcendence basis and type data and then applying the bound to each
-instance.
+Uses the Taylor expansion of the coordinates to construct
+a box in V. The hypothesis places a nonzero multiple of
+the prescribed power of the coordinate span inside V.
 -/
 
 import P.UniformPoints.W.WeightedSectionBoundsByDimension
@@ -11,9 +11,9 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.ProductDescentAssembly.C
 open Set MvPowerSeries UniformBounds2
-theorem box_of_scaled_span_powers (binomialMatrix : UniformBounds2.TaylorExpansionProperties) : UniformPoints2.C.BoxOfScaledSpanPowers := by
+theorem box_of_scaled_span_powers (taylorExpansionProperties : UniformBounds2.TaylorExpansionProperties) : UniformPoints2.C.BoxOfScaledSpanPowers := by
   intro k K _ _ _ _ fg σ _ _ f D coordForm N V θ hThetaSpec h
-  obtain ⟨⟨τ, ty⟩, e⟩ := binomialMatrix.1 k K fg σ f D coordForm
+  obtain ⟨⟨τ, ty⟩, e⟩ := taylorExpansionProperties.1 k K fg σ f D coordForm
   generalize hU : Submodule.span k (insert 1 (range f)) = U at h
   have x : ∀ i, (X i : MvPowerSeries σ K) ∈ filteredSeriesSet τ (U : Set K) := fun i => by
     have := GeneralTypeDescentAndProducts.filteredWindow_mem_coefficientSpace (τ := τ) (S := (U : Set K)) (u := ![1, f i]) (Fin.forall_fin_two.2 ⟨hU.le (Submodule.subset_span (.inl rfl)), hU.le (Submodule.subset_span (.inr ⟨i, rfl⟩))⟩) ![f i, -1]

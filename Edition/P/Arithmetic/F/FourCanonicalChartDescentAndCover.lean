@@ -82,7 +82,7 @@ theorem exists_chart_equation {G₁ : X.closure2[X][Y]}
   have hm : evalLinearTriple (fun a => algebraMap X.K X.L (e a)) la = fun i => algebraMap X.K X.L (evalLinearTriple e la i) :=
     funext fun i => (algebraMap_section_triple i).symm
   rw [hm] at h
-  have hp := h.importedPlaneHeightTheorem
+  have hp := h.isPlaneModel
   rw [← algebraMap_chart_x, ← algebraMap_chart_y] at hp
   obtain ⟨G₀, hG₀, -⟩ := hp.galois_descent (F := X.F)
   exact ⟨G₀, hG₀, by rw [IsFourCanonicalChart, hG₀]; exact h⟩
@@ -90,7 +90,7 @@ theorem exists_chart_equation {G₁ : X.closure2[X][Y]}
 theorem IsFourCanonicalChart.plane_model (h : X.IsFourCanonicalChart e la G) :
     IsPlaneModel (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) G := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
-  have hp := hc.importedPlaneHeightTheorem
+  have hp := hc.isPlaneModel
   rw [← algebraMap_chart_x, ← algebraMap_chart_y] at hp
   obtain ⟨G₀, hG₀, h₀⟩ := hp.galois_descent (F := X.F)
   rwa [bivariate_base_change_injective hG₀] at h₀
@@ -113,7 +113,7 @@ theorem IsFourCanonicalChart.ne_zero_of_ne_zero (h : X.IsFourCanonicalChart e la
     aevalAeval (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (derivative G) ≠ 0 ∧
     derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ≠ 0 := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
-  have hy := hc.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
+  have hy := hc.isPlaneModel.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
   rw [← algebraMap_chart_x, ← algebraMap_chart_y, derivative_map, aevalAeval_base_change] at hy
   have hx := (isSeparating_iff_derivative_ne_zero base_change_is_separating).1 hc.is_separating_parameter2
   rw [← algebraMap_chart_x, ← differential_base_change X.closure2 X.L X.transcendental] at hx
@@ -127,7 +127,7 @@ theorem exists_covering_chart_pair (hg : 2 ≤ g) (hc : 8 * (8 * g - 8) ^ 4 ≤ 
       ∀ P : Place2 X.closure2 X.L, P.ord2 (algebraMap X.K X.L (evalLinearTriple e la 0)) + X.fourCanonicalDivisor P ≤ 1 := by
   have hm (la : Fin 3 → α → Fin (c + 1)) : evalLinearTriple (fun a => algebraMap X.K X.L (e a)) la =
       fun i => algebraMap X.K X.L (evalLinearTriple e la i) := funext fun i => (algebraMap_section_triple i).symm
-  have hSpanEq : Submodule.span X.closure2 (Set.range fun a => algebraMap X.K X.L (e a)) = combinedStageValue X.fourCanonicalDivisor :=
+  have hSpanEq : Submodule.span X.closure2 (Set.range fun a => algebraMap X.K X.L (e a)) = riemannRochSpace X.fourCanonicalDivisor :=
     span_basis_eq_pluricanonical X.transcendental he
   have hg' : 2 * genus2 X.closure2 X.L + 1 ≤ 8 * g - 8 := by rw [X.genusEq]; omega
   obtain ⟨la, la', G₁, hLaProp, h₁, h₁', hAux, -, hcov⟩ :=
@@ -145,12 +145,12 @@ theorem IsFourCanonicalChart.exists_bounded_numerator_for_section (hg : 2 ≤ g)
         aevalAeval (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) A := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
   have hinj := map_injective _ (algebraMap X.F X.closure2).injective
-  have hs' : algebraMap X.K X.L s ∈ combinedStageValue (((1 : ℕ) : ℤ) • X.fourCanonicalDivisor) := by
+  have hs' : algebraMap X.K X.L s ∈ riemannRochSpace (((1 : ℕ) : ℤ) • X.fourCanonicalDivisor) := by
     rw [Nat.cast_one, one_smul]
     exact hs
   obtain ⟨q, hqMem, hqt, hq⟩ :=
-    hc.importedPlaneHeightTheorem.exists_reduced_derivative_numerator hc.isDeg hc.is_separating_parameter2 ((hc.mem_iff_div_pow_mem_pole_space 1 _).1 hs')
-  have hp := hc.importedPlaneHeightTheorem
+    hc.isPlaneModel.exists_reduced_derivative_numerator hc.isDeg hc.is_separating_parameter2 ((hc.mem_iff_div_pow_mem_pole_space 1 _).1 hs')
+  have hp := hc.isPlaneModel
   rw [natDegree_map_eq_of_injective hinj, h.natDegree_eq3 hg, Nat.add_sub_cancel_left] at hqt
   rw [← algebraMap_chart_x, ← algebraMap_chart_y] at hp hq
   rw [derivative_map, aevalAeval_base_change, pow_one, ← map_div₀, ← map_mul] at hq

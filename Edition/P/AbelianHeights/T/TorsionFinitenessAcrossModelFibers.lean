@@ -1,13 +1,13 @@
 /- Reading edition
-Transfers torsion finiteness through field base change and combines fiberwise hypotheses
-to bound torsion points of group models over rings of integers.
+Derives semistability from semiabelian reduction by transferring finiteness
+of torsion to the fibers and applying the criterion for quasi-finiteness.
 -/
 
 import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -67,7 +67,7 @@ theorem model_torsion_of_fiberwise_finiteness : SemistableBoundReduction := by
   obtain ⟨hcomm, hgen⟩ := lc K (𝓞 K) A 𝒩 law (IsFractionRing.injective (𝓞 K) K) hLaw
   have hft : IsFiniteTypeQuasiCompact (Over.mk 𝒩.hom) := by
     have := 𝒩.smooth
-    have := 𝒩.algInst2
+    have := 𝒩.homQuasiCompact
     exact ⟨inferInstanceAs (LocallyOfFiniteType 𝒩.hom), inferInstanceAs (QuasiCompact 𝒩.hom)⟩
   refine ⟨?_, fun n hn => ⟨(𝟙 (Over.mk 𝒩.hom) ^ n).left, ?_, Over.w _, hgen n⟩⟩
   · have h : (η[Over.mk 𝒩.hom]).left ≫ 𝒩.hom = 𝟙 _ := Over.w η[Over.mk 𝒩.hom]
@@ -105,4 +105,4 @@ theorem model_torsion_of_fiberwise_finiteness : SemistableBoundReduction := by
     simp only [div_mul_cancel] at h
     exact Subtype.ext h
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

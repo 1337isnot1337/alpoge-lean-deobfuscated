@@ -1,7 +1,7 @@
 /- Reading edition
-Defines Kronecker multiplicativity and row or column affine padding properties of tagged
-ranks, then combines submodularity and dominance relations to bound ranks of padded
-Kronecker products.
+Defines IsKroneckerMultiplicative and affine padding for TaggedMatrixRank. Under these,
+exponential tag scaling, unit normalization, and dominance, submodularity proves r([v ⊗
+I, I ⊗ v']) = r₁(v)|μ'| + |μ|r₂(v') - r₁(v)r₂(v') and its row-padded dual.
 -/
 
 module
@@ -65,7 +65,7 @@ theorem IsKroneckerMultiplicative.level2 (h : IsKroneckerMultiplicative r₁ r�
   simp only [ProductRank.level2, Tag.mul, add_zero]
   rfl
 
-theorem rank_shift_col_eq_exp_mul {r : TaggedMatrixRank C R} (hs : r.IsEigen) (b : κ → Tag R) (a : ι → C) (m : Matrix κ ι ℚ) (c : ℝ) :
+theorem rank_shift_col_eq_exp_mul {r : TaggedMatrixRank C R} (hs : r.IsTagHomogeneous) (b : κ → Tag R) (a : ι → C) (m : Matrix κ ι ℚ) (c : ℝ) :
     (r.N b (level2 c a) m : ℝ) = Real.exp c * r.N b (level2 0 a) m := by
   rw [← hs.col]
   congr 2
@@ -129,7 +129,7 @@ theorem sigma_padded_kron_le_sup (h : ℝ) :
     exact le_rfl
 
 variable {v v'}
-theorem kron_padded_col_rank_bound (hs : r.IsEigen) (hm : IsKroneckerMultiplicative r₁ r₂ r) (hp : ColumnAffinePadding r₁ c₀ r₀ a v) (hp' : ColumnAffinePadding r₂ basePointRight r₀' a' v')
+theorem kron_padded_col_rank_eq (hs : r.IsTagHomogeneous) (hm : IsKroneckerMultiplicative r₁ r₂ r) (hp : ColumnAffinePadding r₁ c₀ r₀ a v) (hp' : ColumnAffinePadding r₂ basePointRight r₀' a' v')
     (hu : (r₁.N (level2 0 fun _ => r₀) (level2 0 fun _ => c₀) (1 : Matrix μ μ ℚ) : ℝ) = Fintype.card μ)
     (hu' : (r₂.N (level2 0 fun _ => r₀') (level2 0 fun _ => basePointRight) (1 : Matrix μ' μ' ℚ) : ℝ) = Fintype.card μ')
     (hb : ∀ i u', r.ColumnDominatedBy (a i, u') (c₀, u')) (hb' : ∀ u j, r.ColumnDominatedBy (u, a' j) (u, basePointRight)) :
@@ -138,7 +138,7 @@ theorem kron_padded_col_rank_bound (hs : r.IsEigen) (hm : IsKroneckerMultiplicat
       r₁.N (level2 0 fun _ => r₀) (level2 0 a) v * Fintype.card μ' +
         Fintype.card μ * r₂.N (level2 0 fun _ => r₀') (level2 0 a') v' -
         r₁.N (level2 0 fun _ => r₀) (level2 0 a) v * r₂.N (level2 0 fun _ => r₀') (level2 0 a') v' := by
-  obtain ⟨ρ⟩ := r.nonempty_associated_structure
+  obtain ⟨ρ⟩ := r.nonempty_realization
   have hl : ∀ {ν : Type} [Fintype ν] (t : ν → Tag (C × C')) (q : Matrix (μ × μ') ν ℚ),
       ρ.M.rel (span2 q (ρ.U ∘ t)) (pow _ (ρ.K ⟨(r₀, r₀'), 0⟩)) = r.N (level2 0 fun _ => (r₀, r₀')) t q :=
     fun t q => rel_column_span_pow_eq_rank ρ t _ q
@@ -201,8 +201,8 @@ theorem dual_col_dominated_of_row {r : TaggedMatrixRank C R} {τ t₀ : R} (h : 
   rw [r.dual_rank_apply, r.dual_rank_apply, e, e]
   exact h _ _ _ _
 
-theorem kron_padded_row_rank_bound {c₀ : C} {r₀ : R} {basePointRight : C'} {r₀' : R'} {b : κ → R} {b' : κ' → R'} {p : Matrix κ μ ℚ}
-    {p' : Matrix κ' μ' ℚ} (hs : r.IsEigen) (hm : IsKroneckerMultiplicative r₁ r₂ r) (hp : RowAffinePadding r₁ c₀ r₀ b p)
+theorem kron_padded_row_rank_eq {c₀ : C} {r₀ : R} {basePointRight : C'} {r₀' : R'} {b : κ → R} {b' : κ' → R'} {p : Matrix κ μ ℚ}
+    {p' : Matrix κ' μ' ℚ} (hs : r.IsTagHomogeneous) (hm : IsKroneckerMultiplicative r₁ r₂ r) (hp : RowAffinePadding r₁ c₀ r₀ b p)
     (hp' : RowAffinePadding r₂ basePointRight r₀' b' p')
     (hu : (r₁.N (level2 0 fun _ => r₀) (level2 0 fun _ => c₀) (1 : Matrix μ μ ℚ) : ℝ) = Fintype.card μ)
     (hu' : (r₂.N (level2 0 fun _ => r₀') (level2 0 fun _ => basePointRight) (1 : Matrix μ' μ' ℚ) : ℝ) = Fintype.card μ')
@@ -212,7 +212,7 @@ theorem kron_padded_row_rank_bound {c₀ : C} {r₀ : R} {basePointRight : C'} {
       r₁.N (level2 0 b) (level2 0 fun _ => c₀) p * Fintype.card μ' +
         Fintype.card μ * r₂.N (level2 0 b') (level2 0 fun _ => basePointRight) p' -
         r₁.N (level2 0 b) (level2 0 fun _ => c₀) p * r₂.N (level2 0 b') (level2 0 fun _ => basePointRight) p' := by
-  have h := kron_padded_col_rank_bound hs.reflect2 hm.reflect2 hp.reflect2 hp'.reflect2 (by rw [dual_rank_tag_zero, Matrix.transpose_one, hu])
+  have h := kron_padded_col_rank_eq hs.reflect2 hm.reflect2 hp.reflect2 hp'.reflect2 (by rw [dual_rank_tag_zero, Matrix.transpose_one, hu])
     (by rw [dual_rank_tag_zero, Matrix.transpose_one, hu']) (fun k τ' => dual_col_dominated_of_row (hb k τ')) fun τ k => dual_col_dominated_of_row (hb' τ k)
   simpa only [dual_rank_tag_zero, Matrix.transpose_fromCols, ← Matrix.kroneckerMap_transpose, Matrix.transpose_transpose,
     Matrix.transpose_one] using h

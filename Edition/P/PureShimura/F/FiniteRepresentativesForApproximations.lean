@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 MvPolynomial
 open Lie (isAutomorphismMatrix)
 open Ideal (mem_span_singleton)
@@ -176,4 +176,4 @@ theorem assemble_target_from_representatives (w : boundedFiberWitnesses) (hEtale
 theorem target_statement_holds (w : boundedFiberWitnesses) (rel : FiniteGrowthAlgebra.chevalleyRelationsStatement) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (e1 : ThetaTruncationEstimates) (auxInput5 : ChartDerivationBasis) (un : FrobeniusLiftStatement2) (fb : FrobeniusStructureUnique) (complexMatrixEmbedding : LiftAdmissibleAndUnique) (hOrderAux : BaseChangeInvariance)
     (cn : InitialStructureAndFrobeniusCriterion) (hContinuity2 : FiniteCosetRepresentatives2) (lt : FrobeniusTwistInCosetSet) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) (coordForm : QuasiperiodicLiftProperties2) (on : TaggedIndexCharacterization) (sp : AdjustedDegreeRigidity) (hFlatRep : henselLiftingStatement) : AdjustedDegreeFactorization :=
   assemble_target_from_representatives w hEtaleIdempotent cl quarterMin auxInput5 un nb mem_roots_map_of_eval_eq_zero hOrderAux coordForm sp hFlatRep (adjusted_implies_pair_consistency2 w hEtaleIdempotent cl quarterMin e1 nb mem_roots_map_of_eval_eq_zero) (weighted_comparison_holds coordForm on) (finite_representatives_holds w (integral_automorphism_level_two_holds w rel) complexMatrixEmbedding fb cn hContinuity2 lt mem_roots_map_of_eval_eq_zero)
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

@@ -10,13 +10,13 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le exists_power_series_correction cross_layer_cons_zero le_E E_mono_index E_comp)
+open GrowthBounds (ScaleAtLeast65536 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
 attribute [local irreducible] MixedShimura2.co GrowthBounds.E
-variable (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) (p1 : FrobeniusProjectiveFiltration.hMulBound6) {j M M' R v : ℕ} (hRBound19 : GrowthBounds.ContainsSpecialLinear2 R) (hM : 0 < M') (blockSumEmbedding : ThetaFamilyStructure g r M' (admissibleFamilies g M'))
+variable (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) (p1 : FrobeniusProjectiveFiltration.hMulBound6) {j M M' R v : ℕ} (hRBound19 : GrowthBounds.ScaleAtLeast65536 R) (hM : 0 < M') (blockSumEmbedding : ThetaFamilyStructure g r M' (admissibleFamilies g M'))
   (eq : hasEliminationPolynomials g r M' R) (c0 : 8 * M' ^ 2 ≤ R) {π : Fin j → PreservesUpper (g * j) (r * j) M' → PreservesUpper g r M'}
   (hπ : ∀ p : Fin j → CoordinateFamily (g + r), (∀ i, p i ∈ siegelBlockMatrices g r) →
     shiftedVertexProduct j p ∈ siegelBlockMatrices (g * j) (r * j) ∧ ∀ k, co M' (shiftedVertexProduct j p) k = ∏ i, co M' (p i) (π i k))
@@ -54,7 +54,7 @@ theorem elim {δ R₀ : ℕ} {V : Set (CoordinateFamily (g + r))} {W : Set (Coor
   have hp' : ∀ i, p i ∈ siegelBlockMatrices g r ∧ co M' (p i) (ι c₀) ≠ 0 := fun i => ⟨sV (hp i).1, hι _ _ ▸ (hp i).2⟩
   have hRLe : R₀ ≤ R := le_trans (by nlinarith) finiteness_branch_of_auxiliary_results
   have pr : ∀ {q : Fin j → CoordinateFamily (g + r)}, (∀ i, q i ∈ siegelBlockMatrices g r ∧ co M' (q i) (ι c₀) ≠ 0) →
-      Orthogonal2 (co M' (shiftedVertexProduct j q)) fun k => ∏ i, F.embed2 (co M') (ι c₀) (q i) (π i k) := fun {q} h =>
+      NonzeroScalarProportional (co M' (shiftedVertexProduct j q)) fun k => ∏ i, F.embed2 (co M') (ι c₀) (q i) (π i k) := fun {q} h =>
     have := Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) => (h i).2
     ⟨_, inv_ne_zero this, by rw [coord_product_eq_smul_prod2 hπ h, smul_smul, inv_mul_cancel₀ this, one_smul]⟩
   rcases exists_lift_preserving_relations hRelation3 hStepAux5 hRBound19 hM blockSumEmbedding eq c0 (β := Empty) cd (by simpa using c2) K (ι c₀) (Sum.elim a a')

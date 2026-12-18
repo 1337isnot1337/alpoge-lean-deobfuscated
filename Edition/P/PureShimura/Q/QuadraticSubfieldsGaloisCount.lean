@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicEmbeddingsAndNormBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -54,7 +54,7 @@ theorem galois_fixes_sqrt_of_padic_close (v : Place2 l) {σ : ℂ ≃+* ℂ} (h 
       push_cast; ring] at c
   rw [a, max_self] at b
   exact (pow_le_pow_left₀ (v.ν.nonneg _) b 2).not_gt c
-theorem controlled_approx_of_same_point {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (a : (p : ZMod 8) = q) (b : p = l ↔ q = l)
+theorem exists_int_norm_mul_sub_sq_lt_norm_two_mul_sq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (a : (p : ZMod 8) = q) (b : p = l ↔ q = l)
     (c : quadraticChar (ZMod l) p = 1 ↔ quadraticChar (ZMod l) q = 1) :
     ∃ y : ℤ, ‖(((p * q : ℕ) - y * y : ℤ) : ℚ_[l])‖ < ‖((2 * y : ℤ) : ℚ_[l])‖ ^ 2 := by
   by_cases e : p = l
@@ -110,7 +110,7 @@ theorem hqMem3 : FieldDegreeStatement := by
   let cl : P → ZMod 8 × Prop × Prop := fun p => ((p : ℕ), (p : ℕ) = l, quadraticChar (ZMod l) (p : ℕ) = 1)
   have k : ∀ σ, v.IsProductDecomp σ → ∀ p, σ (r p) = r p ↔ ∃ q, cl q = cl p ∧ σ (r q) = r q := fun σ h p =>
     ⟨fun c => ⟨p, rfl, c⟩, fun ⟨q, c, d⟩ => by
-      obtain ⟨y, w⟩ := controlled_approx_of_same_point (l := l) (p1 q.2) (p1 p.2) (congrArg (·.1) c) (iff_of_eq (congrArg (·.2.1) c))
+      obtain ⟨y, w⟩ := exists_int_norm_mul_sub_sq_lt_norm_two_mul_sq (l := l) (p1 q.2) (p1 p.2) (congrArg (·.1) c) (iff_of_eq (congrArg (·.2.1) c))
         (iff_of_eq (congrArg (·.2.2) c))
       have := galois_fixes_sqrt_of_padic_close v h (r := r q * r p) (by rw [mul_mul_mul_comm, r1, r1, Nat.cast_mul]) w
       rw [map_mul, d] at this
@@ -122,4 +122,4 @@ theorem hqMem3 : FieldDegreeStatement := by
   · exact d.trans (this.2 d).symm
   · exact ((s σ p).resolve_left d).trans ((s τ p).resolve_left (mt this.1 d)).symm
 
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

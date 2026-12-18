@@ -40,7 +40,7 @@ theorem regular_fiber_multiplicity_bound [DecidableEq BaseIndex2] (hB : IsOpen B
   obtain ⟨J, hJSpec, hJSum⟩ := ((adjoint_pairs_proof X C).2.2.1 _ (M + M) (fun x => ((fderiv ℝ H x).prod
     ((m x).comp (fderiv ℝ l x))).comp (ξ x)) fun e => poly_map_prod (poly_map_fderiv_frame adjoint_pairs_proof hC (degree_bound_of_coord_bounds hH) e)
       (poly_map_mono_degree (hmSpec e) (M.le_add_right M))).1 hd'.symm
-  have hDomainEq : (C.compare_of_coordinate_dependence J).U = weightedSimplex C.U fun x => Sum.elim (H x) (l x) := Set.ext fun x => and_congr_right fun hx => by
+  have hDomainEq : (C.localize J).U = weightedSimplex C.U fun x => Sum.elim (H x) (l x) := Set.ext fun x => and_congr_right fun hx => by
     have e := fderiv_sum_elim ((cH.differentiableOn one_ne_zero).differentiableAt (hC.smooth.1.mem_nhds hx))
       ((h.cd.differentiableOn one_ne_zero).differentiableAt (hC.smooth.1.mem_nhds hx))
     rw [hJSum, ContinuousLinearMap.coe_comp', Bijective.of_comp_iff _ (hC.bij x hx)]
@@ -54,18 +54,18 @@ theorem regular_fiber_multiplicity_bound [DecidableEq BaseIndex2] (hB : IsOpen B
   obtain ⟨ρ, p1, -, p2⟩ := hN.boundedCoannihilator
   have hLocalSpec5 := cont_diff_on_of_chart_fn hN.smooth p1
   have hL := hDomainEq ▸ local_diffeomorph_on_regular_locus hd hC.smooth.1 c1
-  have hSmoothUpdate : ∀ i, ArithmeticCompatibleForms (C.compare_of_coordinate_dependence J) (M + finrank ℝ X * (M + M) + 2) fun x => update (H x) a (ρ x) i := fun i => by
+  have hSmoothUpdate : ∀ i, ArithmeticCompatibleForms (C.localize J) (M + finrank ℝ X * (M + M) + 2) fun x => update (H x) a (ρ x) i := fun i => by
     by_cases e : i = a
     · simpa only [e, update_self] using p1
     · simpa only [update_of_ne e] using (chart_fn_of_invert J (hH i)).mono le
-  have cl := h.cd.mono (show (C.compare_of_coordinate_dependence J).U ⊆ C.U from fun _ h => h.1)
+  have cl := h.cd.mono (show (C.localize J).U ⊆ C.U from fun _ h => h.1)
   have hContinuous : Continuous fun n => Sum.elim ((insert a S).piecewise (g n) s) n := continuous_pi (by
     rintro (i | i)
     · simp only [Sum.elim_inl, Finset.piecewise]
       split_ifs <;> fun_prop
     · exact continuous_apply i)
   let G : ℕ → Set (μ → ℝ) := fun k => B ∩ (fun n => Sum.elim ((insert a S).piecewise (g n) s) n) ⁻¹'
-    valuesWithManyRegularPreimages ((C.compare_of_coordinate_dependence J).U ∩ ρ ⁻¹' Iio k) (fun x => Sum.elim (H x) (l x)) N
+    valuesWithManyRegularPreimages ((C.localize J).U ∩ ρ ⁻¹' Iio k) (fun x => Sum.elim (H x) (l x)) N
   have mG : Monotone G := fun k k' u n ⟨v, Z, hOneLeZ2, dvd_of_hat_eq_zero⟩ => ⟨v, Z, hOneLeZ2, fun x hx => ⟨⟨⟨(dvd_of_hat_eq_zero x hx).1.1.1,
     preimage_mono (Iio_subset_Iio (Nat.cast_le.2 u)) (dvd_of_hat_eq_zero x hx).1.1.2⟩, (dvd_of_hat_eq_zero x hx).1.2⟩, (dvd_of_hat_eq_zero x hx).2⟩⟩
   refine (mul_le_mul_right (measure_mono (t := ⋃ k, G k) fun n hn => ?_) _).trans ?_
@@ -80,7 +80,7 @@ theorem regular_fiber_multiplicity_bound [DecidableEq BaseIndex2] (hB : IsOpen B
     (hL.2.1.mono inter_subset_left)).preimage hContinuous)
   obtain ⟨R, r1, r2⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae (s := Ioo (k : ℝ) (k + 1)) (by simp)
     (ae_restrict_of_ae ((Measure.ae_ae_comm (μ := volume) (ν := volume) (p := fun n R => n ∈ G k → R ∈ Ioo (k : ℝ) (k + 1) →
-      update (Sum.elim ((insert a S).piecewise (g n) s) n) (.inl a) R ∈ valuesWithManyRegularPreimages (C.compare_of_coordinate_dependence J).U
+      update (Sum.elim ((insert a S).piecewise (g n) s) n) (.inl a) R ∈ valuesWithManyRegularPreimages (C.localize J).U
         (fun x => Sum.elim (update (H x) a (ρ x)) (l x)) N)
       ((hGOpen.preimage continuous_fst).measurableSet.imp ((isOpen_Ioo.preimage continuous_snd).measurableSet.imp
         ((isOpen_regular_multiplicity_set hd hL.1 (contDiffOn_sum_elim (cont_diff_on_of_poly_map hN.smooth (degree_bound_of_coord_bounds hSmoothUpdate)) cl)).preimage

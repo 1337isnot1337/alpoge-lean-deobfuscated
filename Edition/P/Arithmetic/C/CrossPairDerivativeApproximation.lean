@@ -20,42 +20,42 @@ theorem cross_pair_approximation_bound : CrossPairApproximationBound := by
     exact ((hR.1.le 0 2).2.chartBound5).trans ((one_le_div (norm_pos_iff.2 v0)).2 hvm)
   have hv1 := hv.le
   have hj1 : ‖j‖ ≤ 1 := hj.trans hv1
-  have hT : ∀ (R : ReductionSystem K (a 1)) x, R.ρ x (encoding_of_combined_input K (a 1)) ≠ 0 := fun R x e =>
+  have hT : ∀ (R : ReductionSystem K (a 1)) x, R.ρ x (tInUnitBall K (a 1)) ≠ 0 := fun R x e =>
     R.rootAvoids x (by rw [e]; exact (R.G x).C.zero_mem)
-  have hA' : o153732 ((C.z - 1) ^ 2 + constOfNormLeOne j hj1 * (C.z - 1) - (constOfNormLeOne v hv1 * (1 + encoding_of_combined_input K (a 1))) ^ 2) <
-      o153732 (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) ^ 2 := by
+  have hA' : unitBallNu ((C.z - 1) ^ 2 + constOfNormLeOne j hj1 * (C.z - 1) - (constOfNormLeOne v hv1 * (1 + tInUnitBall K (a 1))) ^ 2) <
+      unitBallNu (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) ^ 2 := by
     rw [size_bounded_scalar]
-    have e : (((C.z - 1) ^ 2 + constOfNormLeOne j hj1 * (C.z - 1) - (constOfNormLeOne v hv1 * (1 + encoding_of_combined_input K (a 1))) ^ 2 : nuUnitBall K (a 1)) : F) =
+    have e : (((C.z - 1) ^ 2 + constOfNormLeOne j hj1 * (C.z - 1) - (constOfNormLeOne v hv1 * (1 + tInUnitBall K (a 1))) ^ 2 : nuUnitBall K (a 1)) : F) =
         secondMinusOne a ^ 2 + algebraMap K F j * secondMinusOne a - (algebraMap K F v * (1 + a 1)) ^ 2 := by
       rw [secondMinusOne, ← hz]; push_cast [constLift_coe, coe_T2]; all_goals ring
     exact (congrArg (nu2 K (a 1)) e).trans_lt (StrictLe.nu2 h2 (pow_pos (norm_pos_iff.2 v0) 2) hA)
-  have hB' : o153732 ((C.x - encoding_of_combined_input K (a 1)) ^ 2 + constOfNormLeOne j hj1 * (C.x - encoding_of_combined_input K (a 1)) * encoding_of_combined_input K (a 1) -
-      (constOfNormLeOne v hv1 * (1 + encoding_of_combined_input K (a 1))) ^ 2) < o153732 (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) ^ 2 := by
+  have hB' : unitBallNu ((C.x - tInUnitBall K (a 1)) ^ 2 + constOfNormLeOne j hj1 * (C.x - tInUnitBall K (a 1)) * tInUnitBall K (a 1) -
+      (constOfNormLeOne v hv1 * (1 + tInUnitBall K (a 1))) ^ 2) < unitBallNu (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) ^ 2 := by
     rw [size_bounded_scalar]
-    have e : (((C.x - encoding_of_combined_input K (a 1)) ^ 2 + constOfNormLeOne j hj1 * (C.x - encoding_of_combined_input K (a 1)) * encoding_of_combined_input K (a 1) -
-        (constOfNormLeOne v hv1 * (1 + encoding_of_combined_input K (a 1))) ^ 2 : nuUnitBall K (a 1)) : F) =
+    have e : (((C.x - tInUnitBall K (a 1)) ^ 2 + constOfNormLeOne j hj1 * (C.x - tInUnitBall K (a 1)) * tInUnitBall K (a 1) -
+        (constOfNormLeOne v hv1 * (1 + tInUnitBall K (a 1))) ^ 2 : nuUnitBall K (a 1)) : F) =
         diffZeroOne a ^ 2 + algebraMap K F j * diffZeroOne a * a 1 - (algebraMap K F v * (1 + a 1)) ^ 2 := by
       rw [diffZeroOne, ← hx]; push_cast [constLift_coe, coe_T2]; all_goals ring
     exact (congrArg (nu2 K (a 1)) e).trans_lt (StrictLe.nu2 h2 (pow_pos (norm_pos_iff.2 v0) 2) hB)
-  have hSqLe : o153732 ((constOfNormLeOne v hv1 * (1 + encoding_of_combined_input K (a 1))) ^ 2 : nuUnitBall K (a 1)) ≤ o153732 (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) ^ 2 := by
+  have hSqLe : unitBallNu ((constOfNormLeOne v hv1 * (1 + tInUnitBall K (a 1))) ^ 2 : nuUnitBall K (a 1)) ≤ unitBallNu (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) ^ 2 := by
     rw [size_pow]; exact pow_le_pow_left₀ (val_nonneg2 _) (size_mul_le_left _ _) 2
-  have hjLeV : o153732 (constOfNormLeOne j hj1 : nuUnitBall K (a 1)) ≤ o153732 (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) := by rw [size_bounded_scalar, size_bounded_scalar]; exact hj
-  have hzSubLe : o153732 (C.z - 1) ≤ o153732 (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) := norm_le_of_quadratic_approx hjLeV hSqLe hA' (val_nonneg2 _)
-  have hDiffLe : o153732 (C.x - encoding_of_combined_input K (a 1)) ≤ o153732 (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) :=
-    norm_le_of_quadratic_approx (f := C.x - encoding_of_combined_input K (a 1)) (c := constOfNormLeOne j hj1 * encoding_of_combined_input K (a 1)) (w := (constOfNormLeOne v hv1 * (1 + encoding_of_combined_input K (a 1))) ^ 2)
-      ((size_mul_le_left _ _).trans hjLeV) hSqLe ((congrArg o153732 (by ring)).trans_lt hB') (val_nonneg2 _)
-  have hCoeffLtOne : o153732 (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) < 1 := by rw [size_bounded_scalar]; exact hv
-  have ev_smul_action : ∀ (R : ReductionSystem K (a 1)) x, R.ρ x C.x = R.ρ x (encoding_of_combined_input K (a 1)) := fun R x =>
+  have hjLeV : unitBallNu (constOfNormLeOne j hj1 : nuUnitBall K (a 1)) ≤ unitBallNu (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) := by rw [size_bounded_scalar, size_bounded_scalar]; exact hj
+  have hzSubLe : unitBallNu (C.z - 1) ≤ unitBallNu (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) := norm_le_of_quadratic_approx hjLeV hSqLe hA' (val_nonneg2 _)
+  have hDiffLe : unitBallNu (C.x - tInUnitBall K (a 1)) ≤ unitBallNu (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) :=
+    norm_le_of_quadratic_approx (f := C.x - tInUnitBall K (a 1)) (c := constOfNormLeOne j hj1 * tInUnitBall K (a 1)) (w := (constOfNormLeOne v hv1 * (1 + tInUnitBall K (a 1))) ^ 2)
+      ((size_mul_le_left _ _).trans hjLeV) hSqLe ((congrArg unitBallNu (by ring)).trans_lt hB') (val_nonneg2 _)
+  have hCoeffLtOne : unitBallNu (constOfNormLeOne v hv1 : nuUnitBall K (a 1)) < 1 := by rw [size_bounded_scalar]; exact hv
+  have ev_smul_action : ∀ (R : ReductionSystem K (a 1)) x, R.ρ x C.x = R.ρ x (tInUnitBall K (a 1)) := fun R x =>
     sub_eq_zero.1 (by rw [← map_sub]; exact R.z (hDiffLe.trans_lt hCoeffLtOne) x)
   have hRhoZ : ∀ (R : ReductionSystem K (a 1)) x, R.ρ x C.z = 1 := fun R x => by
     have := R.z (hzSubLe.trans_lt hCoeffLtOne) x
     rw [map_sub, map_one, sub_eq_zero] at this
     exact this
-  have hProductUnit : o153732 (C.x * encoding_of_combined_input K (a 1)) = 1 := by
-    have := C.nu_mul_eq_of_residues_ne_zero (u := C.x * encoding_of_combined_input K (a 1)) (g := 1) (fun R x => by
+  have hProductUnit : unitBallNu (C.x * tInUnitBall K (a 1)) = 1 := by
+    have := C.nu_mul_eq_of_residues_ne_zero (u := C.x * tInUnitBall K (a 1)) (g := 1) (fun R x => by
       rw [map_mul, ev_smul_action]; exact mul_ne_zero (hT R x) (hT R x))
     rwa [mul_one, size_one4] at this
-  have nz : o153732 C.z = 1 := by
+  have nz : unitBallNu C.z = 1 := by
     have := C.nu_mul_eq_of_residues_ne_zero (u := C.z) (g := 1) (fun R x => by rw [hRhoZ]; exact one_ne_zero)
     rwa [mul_one, size_one4] at this
   have hNormKLe : ‖k‖ ≤ 1 := by
@@ -77,12 +77,12 @@ theorem cross_pair_approximation_bound : CrossPairApproximationBound := by
     have e2 : nu2 K (a 1) (a 2) = 1 := by rw [← hz]; exact nz
     rw [e2, mul_one] at b
     exact b
-  have hXErrorLe : o153732 (encoding_of_combined_input K (a 1) * C.x' - C.x * C.t' - constOfNormLeOne k hNormKLe * C.x * encoding_of_combined_input K (a 1)) ≤ m := by
-    have e : ((encoding_of_combined_input K (a 1) * C.x' - C.x * C.t' - constOfNormLeOne k hNormKLe * C.x * encoding_of_combined_input K (a 1) : nuUnitBall K (a 1)) : F) =
+  have hXErrorLe : unitBallNu (tInUnitBall K (a 1) * C.x' - C.x * C.t' - constOfNormLeOne k hNormKLe * C.x * tInUnitBall K (a 1)) ≤ m := by
+    have e : ((tInUnitBall K (a 1) * C.x' - C.x * C.t' - constOfNormLeOne k hNormKLe * C.x * tInUnitBall K (a 1) : nuUnitBall K (a 1)) : F) =
         normalizedDigitCombo D a la 0 1 - algebraMap K F k * a 0 * a 1 := by
       rw [← hBoundC, ← hx]; push_cast [constLift_coe, coe_T2]; all_goals ring
     exact (congrArg (nu2 K (a 1)) e).trans_le ((h12.nu_le_max_of_le h2).trans (max_le le_rfl hm.le))
-  have hZErrorLe : o153732 (C.z' - constOfNormLeOne k' hkPrimeLe3 * C.z) ≤ m := by
+  have hZErrorLe : unitBallNu (C.z' - constOfNormLeOne k' hkPrimeLe3 * C.z) ≤ m := by
     have e : ((C.z' - constOfNormLeOne k' hkPrimeLe3 * C.z : nuUnitBall K (a 1)) : F) = normalizedDigitCombo D a la 2 3 - algebraMap K F k' * a 2 := by
       rw [← hz', ← hz]; push_cast [constLift_coe]; all_goals ring
     exact (congrArg (nu2 K (a 1)) e).trans_le ((hNorm.nu_le_max_of_le h2).trans (max_le le_rfl hm.le))

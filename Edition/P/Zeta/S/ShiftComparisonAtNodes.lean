@@ -34,7 +34,7 @@ theorem le_of_zero_approx {w : ZeroEstimates.Setup2} {Γ Δ : Type} [Fintype Γ]
 
 theorem exists_shift_le : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c → ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ) (C : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), Function.Injective (gridLiftInt 𝓔 N) →
     ∀ radius9 : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) → Real.log radius9 ≤ Θ ^ 2 →
     ∀ (N₁ : ℕ) [NeZero N₁], (N₁ : ℝ) * sc.T ^ 10 ≤ N → ∀ v : IntegralProjectivePoint,
@@ -92,7 +92,7 @@ theorem exists_shift_le : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c → ∀ (w : Z
       (fun a d => CarryCounting.carry_mem_unit_box hNOneLeN a d) hScaledRatioNonneg hτ hh A X hX2
     simp only [CarryCounting.gridLift_shift_eq, ZetaTheory.BlockIndex3.RowTransformLinear.prefixRows_sub, ZetaTheory.BlockIndex3.RowTransformLinear.prefixRows_add, id]
   have hright : ControlledApprox (StructuralData.scaledPartitionFamily (w := w) (m : ℝ≥0) : StructuralData w (CoordIndex2 κ m → ZMod N₁))
-      (chain_of_normal (fun _ => fibreReweight (w := w) 1 (id : (CoordIndex2 κ m → ZMod N₁) → CoordIndex2 κ m → ZMod N₁)) m) 0 := by
+      (chainPartialSum (fun _ => fibreReweight (w := w) 1 (id : (CoordIndex2 κ m → ZMod N₁) → CoordIndex2 κ m → ZMod N₁)) m) 0 := by
     intro X hX
     have h := shifted_filter_controlled (w := w) (Nat.zero_le m) (0 : ℤ)
       (fun (_ : CoordIndex2 κ m → ZMod N₁) (_ : Unit × Fin (0 + 1)) => (0 : ℤ)) X hX

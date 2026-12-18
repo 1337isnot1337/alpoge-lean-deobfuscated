@@ -40,13 +40,13 @@ theorem preimage_scaled_action_closed (H : FiniteCoords) (b1 : hBOne) (blockSumE
   obtain ⟨L, rfl⟩ := hDvd22
   have n0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.pos_of_mul_pos_right hM).ne'
   have hLNe : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.pos_of_mul_pos_left hM).ne'
-  have hIntegral66 : ∀ (o : UpperIndex r) j, ∃ n : ℤ, mul_vec_eq_of_cm_fixed_torsion o j = n := fun o j => by
+  have hIntegral66 : ∀ (o : UpperIndex r) j, ∃ n : ℤ, pairIndicator o j = n := fun o j => by
     rcases o with _ | o
     · exact ⟨0, rfl⟩
-    · simp only [mul_vec_eq_of_cm_fixed_torsion, Option.elim]; split_ifs
+    · simp only [pairIndicator, Option.elim]; split_ifs
       exacts [⟨1, rfl⟩, ⟨0, rfl⟩]
   choose m hm using hIntegral66
-  have hMatVec : ∀ o, (realMatrix ((N : ℚ)⁻¹ • hBoxCompat b) *ᵥ fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℝ)) =
+  have hMatVec : ∀ o, (realMatrix ((N : ℚ)⁻¹ • hBoxCompat b) *ᵥ fun j => (pairIndicator o j : ℝ)) =
       fun i => ((L * (b *ᵥ m o) i : ℤ) : ℝ) / (N * L : ℕ) := fun o => by
     funext i
     simp only [Matrix.mulVec, dotProduct, hm, realMatrix, hBoxCompat, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
@@ -75,12 +75,12 @@ theorem preimage_scaled_action_closed (H : FiniteCoords) (b1 : hBOne) (blockSumE
   obtain ⟨τ, hτ, v, s, hs, rfl⟩ := H.rep t
   have z : ∀ v : IsPowerProductForm g r ℝ, local_rules (shift2 (intToRat γ₀.1) (hBoxCompat 0) 0 v) = 0 ∧ realMatrix (hBoxCompat (0 : IsPowerProductForm g r ℤ)) = 0 := fun v => by
     simp [shift2, scaledBoxBudget, realMatrix, hBoxCompat, local_rules]
-  have a2 := hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ
+  have a2 := CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ
   rw [H.rescale_action_pointToModel _ d hτ v hs, rescale_pointToModel, H.action_on_grid_components hτ _ (hs.smul _) e, (z _).1, (z v).2, add_zero, add_zero,
     H.tau_point_to_model a2 _ (hs.smul _), H.lowerUnit_pointToModel a2 _ (hs.smul _), H.subspaceBlock_pointToModel a2 _ (hs.smul _), shift2, shift2, t1, Matrix.one_mul]
 
 theorem upperSet_eq_closure_image (H : FiniteCoords) (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯) {σ : CoordinateFamily (g + r) → CoordinateFamily (g + r)} {D} (m : ∀ T ∈ D, σ T ∈ siegelBlockMatrices g r) :
-    up (siegelBlockMatrices g r) (co M) σ D = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (σ '' D) := by
+    up (siegelBlockMatrices g r) (co M) σ D = orbitSet (degree_closure_realization g r M) (σ '' D) := by
   ext T; constructor
   · rintro ⟨t, p, hp, e⟩
     obtain ⟨γ, a, b⟩ := blockSumEmbedding.sep _ (m p hp) T t e
@@ -88,16 +88,16 @@ theorem upperSet_eq_closure_image (H : FiniteCoords) (blockSumEmbedding : ThetaF
   · rintro ⟨γ, a, _, ⟨p, hp, rfl⟩, rfl⟩
     exact ⟨H.arithmetic_action_mem ((blockSumEmbedding.mem γ).1 a).1 (m p hp), p, hp, ((blockSumEmbedding.mem γ).1 a).2 _ (m p hp)⟩
 theorem exists_admissible_scale_image (H : FiniteCoords) (hPullCompat : MumfordTateAlgebraStatement) (pu : FaithfulEmbeddingsFromColumns) (t : ℚ) {𝔥 : Lie (g + r)} {T} (a : IsAdmissibleExtension 𝔥 T) :
-    ∃ hPrime7, IsAdmissibleExtension hPrime7 (blockDilation t T) ∧ blockDilation t '' scheme_bound_of_auxiliary_inputs 𝔥 T = scheme_bound_of_auxiliary_inputs hPrime7 (blockDilation t T) := by
+    ∃ hPrime7, IsAdmissibleExtension hPrime7 (blockDilation t T) ∧ blockDilation t '' lieLocus 𝔥 T = lieLocus hPrime7 (blockDilation t T) := by
   obtain ⟨x, y, -, -, z⟩ := (pu g r r (t • 1)).1 T a.1
   obtain ⟨-, le, ad, -⟩ := (hPullCompat g r).2.2 T a.1
   obtain ⟨n, e, -⟩ := z 𝔥 (ad 𝔥 a).1
-  rw [(H.rescale_properties t a.1).2.2.2.1, Set.image_congr fun T' (h : T' ∈ scheme_bound_of_auxiliary_inputs 𝔥 T) => (H.rescale_properties t h.1).2.2.2.1]
+  rw [(H.rescale_properties t a.1).2.2.2.1, Set.image_congr fun T' (h : T' ∈ lieLocus 𝔥 T) => (H.rescale_properties t h.1).2.2.2.1]
   refine ⟨_, ⟨x, n.2.1, Submodule.span_mono (Set.image_mono ?_) ((hPullCompat g r).2.2 _ x).1.2.2⟩, e⟩
   rw [y]
   exact LieSubalgebra.lieSpan_mono fun A ⟨c, a', v, S, h, k⟩ => ⟨c, a', v, S, le 𝔥 a.2.2 h, k⟩
 theorem exists_admissible_image_orbit (H : FiniteCoords) (hLieInput3 : LieDomainTransportByIsomorphism) (hAux52 : ConjugationTransportStatement) {γ : SubFamily (g + r)} (p : FixesLowVectors γ) {𝔥 : Lie (g + r)} {T} (a : IsAdmissibleExtension 𝔥 T) :
-    ∃ hPrime7, IsAdmissibleExtension hPrime7 (act2 γ.1 T) ∧ act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔥 T = scheme_bound_of_auxiliary_inputs hPrime7 (act2 γ.1 T) := by
+    ∃ hPrime7, IsAdmissibleExtension hPrime7 (act2 γ.1 T) ∧ act2 γ.1 '' lieLocus 𝔥 T = lieLocus hPrime7 (act2 γ.1 T) := by
   obtain ⟨hPrime7, j⟩ := (hLieInput3 _ _ (H.rat_mem_symplecticGroup γ)).1 𝔥
   obtain ⟨-, x, y, -⟩ := ((hAux52 g r _ ((H.rho_inv_mul_rho g r).2.2.1 γ p).1).2.2.2 𝔥 hPrime7 j).2.2 T a.1
   rw [show act2 γ.1 = rationalSymplecticAction (intToRat γ.1) from funext (arithmetic_action_of_mem _)]
@@ -138,7 +138,7 @@ theorem pure_case_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (m1 : LieBl
         ∃ γ ∈ Γ, ∀ T ∈ siegelBlockMatrices g r, blockDilation (N : ℚ)⁻¹ (act2 γ.1 T) = act2 δ.1 (blockDilation (N : ℚ)⁻¹ T) := fun δ p h => by
       obtain ⟨γ₀, b, κ, d⟩ := H.exists_scaled_trace_projection p
       obtain ⟨γ, e, k⟩ := H.lift N d
-      exact ⟨γ, hN γ e.gammaValid (k (hMulBound6.matrix_congr_of_dvd (hDvd22.mul_left 2) (H.base_block_eq_of_lift d ▸ h))), fun T t => H.inv_dilation_arithmetic_action hNPos d e t⟩
+      exact ⟨γ, hN γ e.gammaValid (k (CongruenceAndGaloisLifting.matrix_congr_of_dvd (hDvd22.mul_left 2) (H.base_block_eq_of_lift d ▸ h))), fun T t => H.inv_dilation_arithmetic_action hNPos d e t⟩
     intro δ hδ
     rcases (blockSumEmbedding.hLiftCongr δ hδ).1 with h | ⟨rfl, h⟩
     · exact k δ ((blockSumEmbedding.mem δ).1 hδ).1 h
@@ -149,7 +149,7 @@ theorem pure_case_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (m1 : LieBl
         rw [e]; exact (h i j).neg_right
       refine ⟨γ, x, fun T t => ?_⟩
       rw [y T t, H.action_mul_apply3 (fun j => j.elim0) (fun j => j.elim0) (hContractionProperty _ T t), arithmetic_action_of_mem m.1,
-        show intToRat m.1 = -1 by rw [← hMulBound6.rat_matrix_one, ← hMulBound6.rat_matrix_neg]]
+        show intToRat m.1 = -1 by rw [← CongruenceAndGaloisLifting.rat_matrix_one, ← CongruenceAndGaloisLifting.rat_matrix_neg]]
       exact ((H.routing_lower_bound _).2.2.1 _).2
   have hFiniteCosetReps : ∃ S : Set (SubFamily (g + r)), S.Finite ∧ ∀ γ ∈ Γ, ∃ γ' ∈ S, γ' ∈ Γ ∧
       γ'⁻¹ * γ ∈ projectiveStabilizer H fun T => co M (blockDilation (N : ℚ)⁻¹ T) := by
@@ -178,7 +178,7 @@ theorem pure_case_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (m1 : LieBl
     rwa [H.action_mul_apply3 p (FixesLowVectors.inv2 y) (hContractionProperty _ T t), this, (H.arithmetic_action_inv_cancel y (hContractionProperty _ _ t1)).2, ← H.action_mul_apply3 hProductMem (FixesLowVectors.inv2 (hu δ' y).1) t] at q
   obtain ⟨e, e0, hThetaWeight⟩ := wt H hAtZero3.hThetaExtension G.grading_rep (θ := fun T => co M (blockDilation (N : ℚ)⁻¹ T)) fun T t x => by
     rw [coord_none_eq_thetaNull b1 (hContractionProperty _ T t), (H.rescale_properties _ t).2.1]
-  have s1 : ∀ S', D.SpecialSet2 S' ↔ ∃ Y ∈ {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = scheme_bound_of_auxiliary_inputs 𝔥 T}, S' = up (siegelBlockMatrices g r) (co M) (blockDilation (N : ℚ)⁻¹) Y := by
+  have s1 : ∀ S', D.SpecialSet2 S' ↔ ∃ Y ∈ {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = lieLocus 𝔥 T}, S' = up (siegelBlockMatrices g r) (co M) (blockDilation (N : ℚ)⁻¹) Y := by
     intro S'
     constructor
     · rintro ⟨𝔥, T, a, -, rfl⟩
@@ -195,10 +195,10 @@ theorem pure_case_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (m1 : LieBl
   refine fin hAtZero3.hNSucc hAtZero3.hApproxQuadForm hAtZero3.hBinaryInput hAtZero3.hFieldStep2 tr (a := fun γ : SubFamily (g + r) => act2 γ.1) (Γ := Γ) (σ := blockDilation (N : ℚ)⁻¹)
     (hAtZero3.hFieldInput _ _ _ _ _ md').1 (e2 (hAtZero3.hDyadicTheta _ _ _ _ _ _ _ _ _ D.model sp).1) (hEq fun V h => z r ⊥ D V h trivial) md'.ne
     (hContractionProperty _) ((s1 _).2 ⟨_, ⟨𝔭, _, p1, p2.symm⟩, rfl⟩) ?_
-    (fun T t => ⟨hMulBound6.arithmeticAction_one_apply H.routing_lower_bound T, fun γ a => ⟨H.arithmetic_action_mem (hΓ.1 γ a) t, fun δ b => H.action_mul_apply3 (hΓ.1 γ a) (hΓ.1 δ b) t⟩⟩)
+    (fun T t => ⟨CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound T, fun γ a => ⟨H.arithmetic_action_mem (hΓ.1 γ a) t, fun δ b => H.action_mul_apply3 (hΓ.1 γ a) (hΓ.1 δ b) t⟩⟩)
     (fun _ _ _ => Iff.rfl) (fun γ a W h => preimage_scaled_action_closed H b1 blockSumEmbedding hM hDvd22 (hΓ.1 γ a) h)
     (hFiniteCosetReps.imp fun S h => ⟨h.1, fun γ a => (h.2 γ a).imp fun _ b => ⟨b.1, b.2.1, b.2.2.2⟩⟩) (fun p a q b h => ?_) ?_ ?_
-    {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = scheme_bound_of_auxiliary_inputs 𝔥 T} ?_ (fun S => ⟨?_, ?_⟩) fun S' _ => s1 S'
+    {Y | ∃ 𝔥 T, IsAdmissibleExtension 𝔥 T ∧ Y = lieLocus 𝔥 T} ?_ (fun S => ⟨?_, ?_⟩) fun S' _ => s1 S'
   · have := hSp 𝔭 _ p1 (u0 _)
     rw [finrank_bot, add_zero, p2, hAtZero, e1] at this
     rw [upperSet_eq_closure_image H blockSumEmbedding (hContractionProperty _), ← this]
@@ -234,8 +234,8 @@ theorem pure_case_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (m1 : LieBl
       (fun x => ((hasThetaTransport_coord H b1 G blockSumEmbedding x).blockDilation H _).scheme_bound_of_auxiliary_inputs (traceNonneg_scaled_profile _ _)) hP) (2 * e)
     rw [mul_one, mul_assoc] at w
     obtain ⟨j, F, a, b, d⟩ := exists_modular_form_zero_iff_orbit H G.grading_rep hΓ.1 hFiniteCosetReps respectsWeights_traceNonneg (d := 0) w fun γ m T t => by
-      obtain ⟨s, -, hs⟩ : Orthogonal2 (co M (blockDilation (N : ℚ)⁻¹ T)) (co M (blockDilation (N : ℚ)⁻¹ (act2 γ.1 T))) := m.2 T t
-      have := hMulBound6.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s (co M (blockDilation (N : ℚ)⁻¹ T))
+      obtain ⟨s, -, hs⟩ : NonzeroScalarProportional (co M (blockDilation (N : ℚ)⁻¹ T)) (co M (blockDilation (N : ℚ)⁻¹ (act2 γ.1 T))) := m.2 T t
+      have := CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s (co M (blockDilation (N : ℚ)⁻¹ T))
       change eval _ P ^ _ = _ * eval _ P ^ _
       rw [pow_mul _ e, ← hThetaWeight γ m.1 m.2 T t s hs, hs, ← pow_mul, mul_comm _ k, pow_mul s, ← mul_pow]
       exact congrArg (· ^ _) this

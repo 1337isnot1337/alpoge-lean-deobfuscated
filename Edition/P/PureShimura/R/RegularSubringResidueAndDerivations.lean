@@ -133,17 +133,17 @@ theorem homogeneous_of_mul_homogeneous {j l : ℕ} {a g : T.R} (hg0 : g ≠ 0) (
   · rw [ha, Finset.sum_eq_zero (fun i hi => hCoeffZero i hi (fun h => hl (h ▸ hi)))]
     exact homogeneous_zero l
 
-theorem invariant_mul2 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (hg : g ∈ T.perm_apply_eq_of_fixes_torsion A) : f * g ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_mul2 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.fixedPoints A) (hg : g ∈ T.fixedPoints A) : f * g ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_mul, hf γ hγ, hg γ hγ]
-theorem invariant_add2 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (hg : g ∈ T.perm_apply_eq_of_fixes_torsion A) : f + g ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_add2 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.fixedPoints A) (hg : g ∈ T.fixedPoints A) : f + g ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_add, hf γ hγ, hg γ hγ]
-theorem invariant_neg2 {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) : -f ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_neg2 {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.fixedPoints A) : -f ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_neg, hf γ hγ]
-theorem invariant_one {A : Subgroup T.G} : (1 : T.R) ∈ T.perm_apply_eq_of_fixes_torsion A := fun γ _ => map_one _
-theorem invariant_zero2 {A : Subgroup T.G} : (0 : T.R) ∈ T.perm_apply_eq_of_fixes_torsion A := fun γ _ => map_zero _
-theorem invariant_pow {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (n : ℕ) : f ^ n ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_one {A : Subgroup T.G} : (1 : T.R) ∈ T.fixedPoints A := fun γ _ => map_one _
+theorem invariant_zero2 {A : Subgroup T.G} : (0 : T.R) ∈ T.fixedPoints A := fun γ _ => map_zero _
+theorem invariant_pow {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.fixedPoints A) (n : ℕ) : f ^ n ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_pow, hf γ hγ]
-theorem mem_invariants_bot (f : T.R) : f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun γ hγ => by
+theorem mem_invariants_bot (f : T.R) : f ∈ T.fixedPoints ⊥ := fun γ hγ => by
   rw [Subgroup.mem_bot.1 hγ, map_one, AlgEquiv.one_apply]
 
 variable {A : Subgroup T.G} {x : T.X}
@@ -458,7 +458,7 @@ theorem derivation_coordinateRatio_regular (m : T.termModel) (I : Fin (T.n + 1) 
           rw [Nat.sub_add_cancel T.kpos]
       _ = _ := by ring
   obtain ⟨integralPreimage, hr0⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint
-  have hInvariantMem : integralPreimage ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := by
+  have hInvariantMem : integralPreimage ∈ T.fixedPoints m.Γ := by
     intro γ hγ
     apply IsFractionRing.injective T.R T.Ω
     rw [← fractionAction_algebraMap, hr0, map_mul, fractionAction_algebraMap, m.hJMem5 I γ hγ, ← phi_fieldAction2,
@@ -534,7 +534,7 @@ theorem derivation_preserves_regular (m : T.termModel) {n : ℕ} (c : complement
   have hdt : ∀ i b, d i (t b) = if i = b then 1 else 0 := fun i b => (ht b).2 i
   have hEvZNe : T.ev x (m.z (I 0)) ≠ 0 := left_ne_zero_of_mul (by rwa [map_mul] at hx')
   have hIotaNe : T.ι (m.z (I 0)) ≠ 0 := iota_ne_zero_of_ev_ne_zero hEvZNe
-  have hZInvariant : ∀ l, m.z l ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := fun l γ hγ => rho_fixes_coordinate m hγ l
+  have hZInvariant : ∀ l, m.z l ∈ T.fixedPoints m.Γ := fun l γ hγ => rho_fixes_coordinate m hγ l
   have hu : ∀ l, coordinateRatio6 m (I 0) l ∈ regularSubring T m.Γ x := fun l =>
     ⟨T.ev x (m.z l) / T.ev x (m.z (I 0)), 1, m.z l, hZInvariant l, m.z (I 0), hZInvariant _, m.hOneLeZ2 l, m.hOneLeZ2 _, hEvZNe,
       by rw [phi_coordinateRatio, div_mul_cancel₀ _ hIotaNe], div_mul_cancel₀ _ hEvZNe⟩
@@ -555,7 +555,7 @@ theorem derivation_preserves_regular (m : T.termModel) {n : ℕ} (c : complement
       rw [map_mul, MvPolynomial.eval₂Hom_X', Derivation.leibniz, smul_eq_mul, smul_eq_mul]
       exact ⟨(regularSubring T m.Γ x).mul_mem hp.1 (hu l), (regularSubring T m.Γ x).add_mem
         ((regularSubring T m.Γ x).mul_mem hp.1 (derivation_coordinateRatio_regular m I t d hPhiT hdt x hx' i l)) ((regularSubring T m.Γ x).mul_mem (hu l) hp.2)⟩
-  have hPolyRep : ∀ {j : ℕ} {f : T.R}, f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ → T.extendedDegree j f → ∃ P : MvPolynomial m.κ AlgNumbers,
+  have hPolyRep : ∀ {j : ℕ} {f : T.R}, f ∈ T.fixedPoints m.Γ → T.extendedDegree j f → ∃ P : MvPolynomial m.κ AlgNumbers,
       T.φ (MvPolynomial.eval₂Hom (algebraicConstants T) (fun l => coordinateRatio6 m (I 0) l) P) * T.ι (m.z (I 0)) ^ j = T.ι f := by
     intro j f hf hNumHom
     obtain ⟨P, hP⟩ : ∃ P : MvPolynomial m.κ AlgNumbers, MvPolynomial.aeval m.z P = f := by

@@ -1,7 +1,9 @@
 /- Reading edition
-Bounds prime-power exponents by divisibility, factors out common divisors from minimal
-vanishing sums of prime-power terms using an auxiliary arithmetic bound, and derives an
-exponent bound for such sums.
+Bounds prime power exponents by divisibility. A minimal vanishing sum of prime
+power terms factors out the gcd of its terms. Assuming the zero sum radical
+bounds, the reduced coefficients are bounded by a prime radical estimate. Distinct
+primes give a strict exponent bound. Equal primes give a bound on the exponent
+excess.
 -/
 
 module
@@ -81,8 +83,8 @@ private lemma minimal_zero_sum_reduced_bound {A : ℕ → ℕ} (hA : ZeroSumRadi
       exact Finset.sum_congr rfl fun t _ => (hyb t).symm
     exact (mul_eq_zero.mp h).resolve_left hg
   have hPartialSumNe : ∀ J : Finset (Fin (m + 1)), J.Nonempty → J ≠ univ → ∑ t ∈ J, b t ≠ 0 := by
-    intro J hIndexJ hJNe9 h0
-    apply hsub J hIndexJ hJNe9
+    intro J hIndexJ hJNeUniv h0
+    apply hsub J hIndexJ hJNeUniv
     rw [Finset.sum_congr rfl fun t _ => hyb t, ← Finset.mul_sum, h0, mul_zero]
   have key := hA m b hSumZero hgcd hPartialSumNe
   refine ⟨g, b, hyb, fun t => ?_⟩
@@ -123,17 +125,17 @@ theorem minimal_sum_exponent_bound (A : ℕ → ℕ) : PrimeExponentBoundsOfHeig
       rw [← hISum, ← Finset.sum_coe_sort I]
       exact Equiv.sum_comp σ (fun x : I => c x * (p x : ℤ) ^ e x))
     (by
-      intro J hIndexJ hJNe9
+      intro J hIndexJ hJNeUniv
       rw [show ∑ t ∈ J, c (f t) * (p (f t) : ℤ) ^ e (f t) =
           ∑ x ∈ J.map ⟨f, hinj⟩, c x * (p x : ℤ) ^ e x by rw [Finset.sum_map]; rfl]
       refine hISpec _ ?_ (hIndexJ.map)
       rw [Finset.ssubset_iff_subset_ne]
-      refine ⟨fun x hx => ?_, fun hMem => hJNe9 ?_⟩
+      refine ⟨fun x hx => ?_, fun hMapEqI => hJNeUniv ?_⟩
       · obtain ⟨t, -, rfl⟩ := Finset.mem_map.mp hx
         exact (σ t).2
       · rw [Finset.eq_univ_iff_forall]
         intro t
-        have hft : f t ∈ J.map ⟨f, hinj⟩ := by rw [hMem]; exact (σ t).2
+        have hft : f t ∈ J.map ⟨f, hinj⟩ := by rw [hMapEqI]; exact (σ t).2
         obtain ⟨t', ht', h'⟩ := Finset.mem_map.mp hft
         exact hinj h' ▸ ht')
   have hfi : f (σ.symm ⟨i, hi⟩) = i := by simp [hf]

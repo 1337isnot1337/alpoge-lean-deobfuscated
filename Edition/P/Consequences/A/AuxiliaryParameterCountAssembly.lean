@@ -49,10 +49,10 @@ theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 
     (U 𝒰 : Finset P.L) (S : Finset F) (B : Set (points2 F K))
     (hU : U = ((Finset.univ ×ˢ otherObjective).image fun p : M × K => P.x (.inr p.1) p.2) ∪
       ((Finset.univ.filter fun p : M × M => p.1 ≠ p.2).image fun p =>
-        P.x (.inr p.1) 𝓑.t - P.x (.inr p.2) 𝓑.t) ∪ {1, (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det} ∪
-      ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => ratio_const_of_sq_eq P j o a₀ a₁ i) ∪
+        P.x (.inr p.1) 𝓑.t - P.x (.inr p.2) 𝓑.t) ∪ {1, (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).det} ∪
+      ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => relativeEvalRatio P j o a₀ a₁ i) ∪
       ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i =>
-        P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i)) ∪
+        P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i)) ∪
       ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => normalizedFactor2 P j o a₀ a₁ i) ∪
       ((Finset.univ ×ˢ Finset.univ.filter fun i => i ∉ Set.range j).image fun p : 𝓑.Index2 × M =>
         normalizedEvaluation P j p.1 p.2))
@@ -63,7 +63,7 @@ theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 
       (∀ u ∈ 𝒰, u ≠ 0 ∧ QuotOfSize2 (G' (g + k)) (fun p : M × Fin (n₁ + n₂ + Ψ.card) => P.x (.inr p.1) (Φ p.2)) u) ∧
       (∀ c ∈ S, c ≠ 0 ∧ ht c ≤ G' (g + k) * (1 + H)) ∧ B.encard ≤ G' g := by
   set candSet : Finset K := insert 𝓑.t initialSet2 with hAuxSet
-  set dt : P.L := (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det with hdt
+  set dt : P.L := (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).det with hdt
   have hDNe : ∀ u ∈ candSet, 𝓑.D u ≠ 0 := fun u hu => by
     rcases Finset.mem_insert.1 hu with rfl | hu
     · rw [𝓑.hTrans4]; exact one_ne_zero
@@ -183,9 +183,9 @@ theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 
   have hDetData := hLift67 F K hSized5.saturated_of_lift_base 𝓑 M P j
   have hDtNe : dt ≠ 0 := by
     intro h0
-    have hinv : (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b)⁻¹ = 0 :=
+    have hinv : (Matrix.of fun b c => coordinateValue P (.inr (j c)) b)⁻¹ = 0 :=
       Matrix.nonsing_inv_apply_not_isUnit _
-        (by rw [show (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det = 0 from h0]; exact not_isUnit_zero)
+        (by rw [show (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).det = 0 from h0]; exact not_isUnit_zero)
     apply hDetData.1 a₀ o ho
     simp only [normalizedEvaluation, inverseEvaluationEntry, hinv, Matrix.zero_apply, zero_mul, Finset.sum_const_zero]
   have hEmbed := residue_ratio_quot_of_size hQuot3 P j o a₀ a₁ Φ
@@ -305,7 +305,7 @@ theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 
             · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 h4
               have hi' := (Finset.mem_filter.1 hi).2
               refine ⟨?_, hqf (hEmbed.2.2 i hi').1⟩
-              simp only [ratio_const_of_sq_eq]
+              simp only [relativeEvalRatio]
               exact div_ne_zero (div_ne_zero (hDetData.1 _ _ (hnr i hi')) (hDetData.1 _ _ ho))
                 (div_ne_zero (hDetData.1 _ _ (hnr i hi')) (hDetData.1 _ _ ho))
           · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 h5

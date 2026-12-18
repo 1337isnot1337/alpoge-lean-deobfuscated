@@ -9,9 +9,9 @@ import P.Siegel.T.ThetaFormsAndAnalyticAlgebraicityCriteria
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -22,11 +22,11 @@ variable {D : Datum2} {M k : ℕ} {f : Vec2 D.n ℝ → ℂ} {x y : Vec2 D.n ℝ
 
 theorem sqrt_pow_scale {g g' J : ℝ} (p : 0 ≤ J) (e : g' * J ^ 2 = g) : √(g ^ k) = J ^ k * √(g' ^ k) := by
   rw [← e, mul_pow, pow_right_comm, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq (by positivity), mul_comm]
-theorem normFromZero_congruence_invariant (cn : ProjectiveThetaImageInvariance) (h : D.hFLe3 M k f) {γ} (i : γ ∈ D.level2 M) (m : y ∈ D.X) : norm2 D k f (act2 γ y) = norm2 D k f y := by
+theorem normFromZero_congruence_invariant (cn : ProjectiveThetaImageInvariance) (h : D.IsAutomorphicForm M k f) {γ} (i : γ ∈ D.level2 M) (m : y ∈ D.X) : norm2 D k f (act2 γ y) = norm2 D k f y := by
   rw [W.norm2, W.norm2, h.2 γ i y m, sqrt_pow_scale (norm_nonneg _) (finite_coord_valuations_below_one cn (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence i) m).2.2, norm_mul, norm_pow, mul_left_comm, mul_assoc]; rfl
 theorem uniformSpreadGain_mono {Z Z' : ℕ} (h : IsReduced2 D Z y) (l : Z ≤ Z') : IsReduced2 D Z' y := ⟨h.1, fun a n => (h.2 a n).trans
   (mul_le_mul_of_nonneg_right (Nat.cast_le.2 l) ((PrimeFiltrationFamily.twisted_killing_posDef h.1).posSemidef.dotProduct_mulVec_nonneg _))⟩
-theorem exists_bound_on_siegel_set (ch : N.BoundedFrobeniusPrime) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (h : D.hFLe3 3 k f) (u : BoundedEquationFamily D k f) (a : D.NilpotentConeData) : ∃ C : ℝ, ∀ y ∈ a.set, ‖f y‖ ≤ C := by
+theorem exists_bound_on_siegel_set (ch : N.BoundedFrobeniusPrime) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (h : D.IsAutomorphicForm 3 k f) (u : BoundedEquationFamily D k f) (a : D.NilpotentConeData) : ∃ C : ℝ, ∀ y ∈ a.set, ‖f y‖ ≤ C := by
   obtain ⟨η, hEta, O, -, o', -, H⟩ := guardedPhi D 3 a a.K three_pos a.hCompact2.1 a.hCompact2.2
   obtain ⟨Θ, a1, a2, a3⟩ := H k f h
   have cS := (isCompact_closedBall (0 : Fin a.m → ℂ) 1).prod (a.hCompact2.1.image_of_continuousOn (((ch D).1 _ base_point_mem_domain).1.mono a.hCompact2.2))
@@ -77,7 +77,7 @@ theorem exists_bound_on_siegel_set (ch : N.BoundedFrobeniusPrime) (cn : Projecti
     (mul_le_mul_of_nonneg_left hExpBound (by positivity)))
   generalize 1 + A = u, 1 + ‖t‖ = v, |C| + K = w
   ring
-theorem bddAbove_normFromZero (ch : N.BoundedFrobeniusPrime) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (intCast_mulVec_eq : FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (h : D.hFLe3 3 k f) (u : BoundedEquationFamily D k f) :
+theorem bddAbove_normFromZero (ch : N.BoundedFrobeniusPrime) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (intCast_mulVec_eq : FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (h : D.IsAutomorphicForm 3 k f) (u : BoundedEquationFamily D k f) :
     BddAbove (norm2 D k f '' D.X) := by
   obtain ⟨_, _, c0, -⟩ := (cn D).2.2.2.2
   obtain ⟨𝒞, f1, f2, -⟩ := intCast_mulVec_eq D 3 three_pos dvd_rfl
@@ -193,14 +193,14 @@ theorem norm_eq_kernel_mul_sqrt (cn : ProjectiveThetaImageInvariance) (hDimFormu
   rw [mul_pow, Real.sqrt_mul' _ (by positivity)] at this
   rw [W.norm2, intCast_mulVec_eq, norm_div, norm_mul, norm_pow, norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), div_mul_eq_mul_div, mul_assoc, rho2,
     ← this, ← mul_assoc, mul_div_cancel_right₀ _ (by positivity)]
-theorem compare_of_coordinate_dependence (cn : ProjectiveThetaImageInvariance) (hDimFormula2 : ModelDimensionFormula) {c c' m : ℕ} (nu : ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + derivation_div_self_sub D y x / c) ≤ 1 ∧
-    1 ≤ rho2 D x y * (1 + derivation_div_self_sub D y x) ^ c) {β χ} (h : LocalAlgebraicChart c' D 1 y (d := expTwoPiIDeriv D) β χ) (o : f ∈ D.polynomialGrowthFunctions) (b : ∀ x ∈ D.X, norm2 D k f x ≤ 1)
+theorem compare_of_coordinate_dependence (cn : ProjectiveThetaImageInvariance) (hDimFormula2 : ModelDimensionFormula) {c c' m : ℕ} (nu : ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + domainSeparation D y x / c) ≤ 1 ∧
+    1 ≤ rho2 D x y * (1 + domainSeparation D y x) ^ c) {β χ} (h : LocalAlgebraicChart c' D 1 y (d := domainComplexDimension D) β χ) (o : f ∈ D.polynomialGrowthFunctions) (b : ∀ x ∈ D.X, norm2 D k f x ≤ 1)
     (g : ∀ s : ℝ, DifferentiableOn ℂ (fun a => intCast_mulVec_eq D k f y (χ a)) (ball 0 1) → (∀ a ∈ ball 0 1, ‖intCast_mulVec_eq D k f y (χ a)‖ ≤ s) →
-      ∀ a, ‖a‖ ≤ 1 / 4 → ‖intCast_mulVec_eq D k f y (χ a)‖ ≤ s * (1 / 2) ^ m) (hx : x ∈ D.X) (q : c' * derivation_div_self_sub D x y ≤ 1 / 16) :
+      ∀ a, ‖a‖ ≤ 1 / 4 → ‖intCast_mulVec_eq D k f y (χ a)‖ ≤ s * (1 / 2) ^ m) (hx : x ∈ D.X) (q : c' * domainSeparation D x y ≤ 1 / 16) :
     norm2 D k f x ≤ (2 ^ c) ^ k * (1 / 2) ^ m := by
-  have z := mem_ball_self (x := (0 : Fin (expTwoPiIDeriv D) → ℂ)) one_pos
+  have z := mem_ball_self (x := (0 : Fin (domainComplexDimension D) → ℂ)) one_pos
   have hy : y ∈ D.X := h.jet_block_map_eq_top.1 ▸ (h.pt 0 z).1.1
-  have d0 : ∀ x, 0 ≤ derivation_div_self_sub D y x := fun x => (PrimeFiltrationFamily.twisted_killing_posDef hy).posSemidef.dotProduct_mulVec_nonneg _
+  have d0 : ∀ x, 0 ≤ domainSeparation D y x := fun x => (PrimeFiltrationFamily.twisted_killing_posDef hy).posSemidef.dotProduct_mulVec_nonneg _
   have r1 : ∀ x ∈ D.X, rho2 D x y ^ k ≤ 1 := fun x m => pow_le_one₀ (nu x m y hy).1.le ((le_mul_of_one_le_right (nu x m y hy).1.le
     (le_add_of_nonneg_right (div_nonneg (d0 x) c.cast_nonneg))).trans (nu x m y hy).2.1)
   obtain ⟨a, ha, rfl⟩ := h.jet_block_map_eq_top.2 x ⟨hx, one_mulVec x⟩ (by rw [((hDimFormula2 D y hy).2.2.1 x hx).2.2.1]; linarith)
@@ -222,8 +222,8 @@ theorem compare_of_coordinate_dependence (cn : ProjectiveThetaImageInvariance) (
   rw [mul_pow, ← mul_assoc]
   exact mul_le_of_le_one_left (by positivity) ((mul_le_mul_of_nonneg_left (Real.le_sqrt_of_sq_le
     (pow_le_of_le_one (by positivity) (r1 _ m') two_ne_zero)) (norm_nonneg _)).trans e)
-theorem exists_normalized_scalar (cn : ProjectiveThetaImageInvariance) (h : D.hFLe3 3 k f) (b : BddAbove (norm2 D k f '' D.X)) (m : x ∈ D.X) (n : f x ≠ 0) : ∃ a : ℂ,
-    D.hFLe3 3 k (a • f) ∧ (∀ y ∈ D.X, norm2 D k (a • f) y ≤ 1) ∧ ∃ y ∈ D.X, 1 / 2 < norm2 D k (a • f) y := by
+theorem exists_normalized_scalar (cn : ProjectiveThetaImageInvariance) (h : D.IsAutomorphicForm 3 k f) (b : BddAbove (norm2 D k f '' D.X)) (m : x ∈ D.X) (n : f x ≠ 0) : ∃ a : ℂ,
+    D.IsAutomorphicForm 3 k (a • f) ∧ (∀ y ∈ D.X, norm2 D k (a • f) y ≤ 1) ∧ ∃ y ∈ D.X, 1 / 2 < norm2 D k (a • f) y := by
   obtain ⟨_, _, c0, -⟩ := (cn D).2.2.2.2
   have l := fun y m => le_csSup b ⟨y, m, rfl⟩
   have p := (mul_pos (norm_pos_iff.2 n) (Real.sqrt_pos.2 (pow_pos (c0 x m).1 k))).trans_le (l x m)
@@ -281,12 +281,12 @@ theorem zero_count_dimension_bound (ch : N.BoundedFrobeniusPrime) (lv : F.Canoni
     rw [← Real.sq_sqrt (show 0 ≤ blockMinGram D y ^ k₀ from pow_nonneg (norm_nonneg _) _), ← mul_pow]
     exact pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _)) (hUZero y m) 2⟩
   obtain ⟨s, s1, s2⟩ := hHeightSpec D X hn stateLabels dt _ 1 ((X + 2) ^ c₁ + 4 * c₃) l1
-  have : ∀ p ∈ D.X, ∃ β χ, LocalAlgebraicChart c₃ D 1 p (d := expTwoPiIDeriv D) β χ := fun p m => by
+  have : ∀ p ∈ D.X, ∃ β χ, LocalAlgebraicChart c₃ D 1 p (d := domainComplexDimension D) β χ := fun p m => by
     obtain ⟨d, -, e, h⟩ := H₃ D hn 1 p ⟨⟨⟨by simp, by simp⟩, by simp⟩, mul_one _, one_mulVec _, m⟩
     obtain rfl := e rfl
     exact h
   choose! β χ hc using this
-  have en : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
+  have en : domainComplexDimension D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
   have hLtPowLog := Nat.lt_pow_succ_log_self one_lt_two (X + (k + k₀) + 2)
   have hPowLogLe := Nat.pow_log_le_self 2 (X + (k + k₀) + 1).succ_ne_zero
   generalize Nat.log 2 (X + (k + k₀) + 2) = l at hLtPowLog hPowLogLe
@@ -298,10 +298,10 @@ theorem zero_count_dimension_bound (ch : N.BoundedFrobeniusPrime) (lv : F.Canoni
         (by ring))) (by rw [pow_succ]; nlinarith [Nat.zero_le (X * k), Nat.zero_le (k₀ * k)])
   obtain ⟨u, hu, i, hi⟩ := Fintype.not_linearIndependent_iff.1 fun q : LinearIndependent ℂ fun i (p : s × E) => f i (χ p.1.1.2 p.2) =>
     lt.not_ge (by simpa using q.fintype_card_le_finrank)
-  have g : D.hFLe3 3 k fun x => ∑ i, u i * f i x := mem_coefficientSpace_iff2.1 (sum_mem_coefficientSpace (fun i => mem_of_level_three_form le_rfl (a i)) u)
+  have g : D.IsAutomorphicForm 3 k fun x => ∑ i, u i * f i x := mem_coefficientSpace_iff2.1 (sum_mem_coefficientSpace (fun i => mem_of_level_three_form le_rfl (a i)) u)
   obtain ⟨x₀, m₀, n₀⟩ : ∃ x ∈ D.X, (∑ i, u i * f i x) * u₀ x ≠ 0 := by
     by_contra! z
-    exact (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity _ g.1 _ u1.1 z).elim (fun q => hi (Fintype.linearIndependent_iff.1 li u (funext fun x =>
+    exact (eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity _ g.1 _ u1.1 z).elim (fun q => hi (Fintype.linearIndependent_iff.1 li u (funext fun x =>
       (Finset.sum_apply _ _ _).trans (q _ x.2)) i)) fun q => u4 (q _ t₁.1)
   obtain ⟨z, f1, f2, x, m, hmSpec⟩ := exists_normalized_scalar cn (homogeneous_mul g u1) (bddAbove_normFromZero ch cn guardedPhi co (homogeneous_mul g u1) (FinitelyGeneratedOfDegree2.bounded_family_mul_homogeneous guardedPhi three_pos g hRowSched)) m₀ n₀
   have v0 : ∀ p ∈ s, ∀ a ∈ E, (z • fun x => (∑ i, u i * f i x) * u₀ x) (χ p.2 a) = 0 := fun p o a o' => mul_eq_zero_of_right _
@@ -324,4 +324,4 @@ theorem zero_count_dimension_bound (ch : N.BoundedFrobeniusPrime) (lv : F.Canoni
   exact_mod_cast le_trans (by beta_reduce; rw [show X + (k + k₀) + 2 + 3 = X + 1 + 1 + (k + k₀) + 1 + 2 by ring]; omega)
     ((hBaseSpec (X + (k + k₀) + 2) (by omega)).trans (Nat.pow_le_pow_left hLtPowLog.le _))
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

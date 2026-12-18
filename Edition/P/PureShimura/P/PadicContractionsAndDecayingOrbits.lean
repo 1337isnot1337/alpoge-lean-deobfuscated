@@ -160,13 +160,13 @@ theorem norm_pow_sub_pow_le3 {A u : SquareMatrix n ℚ_[l]} (a : ‖A‖ ≤ 1) 
   | zero => simp
   | succ j ih =>
     rw [show A ^ (j + 1) - u ^ (j + 1) = (A ^ j - u ^ j) * A + u ^ j * (A - u) by rw [pow_succ, pow_succ]; noncomm_ring]
-    exact norm_add_le_of_le4 ((hProd5 a _).trans ih) (norm_mul_le_of_norm_le_one (pow_mem (S := forall_mem_countable n l) b j) _)
+    exact norm_add_le_of_le4 ((hProd5 a _).trans ih) (norm_mul_le_of_norm_le_one (pow_mem (S := unitBallSubring n l) b j) _)
 
 theorem exists_fitting_projection {A : SquareMatrix n ℚ_[l]} (a : ‖A‖ ≤ 1) : ∃ Q, ‖Q‖ ≤ 1 ∧ (∀ S : Submodule ℚ_[l] (SquareMatrix n ℚ_[l]), (∀ k : ℕ, A ^ k ∈ S) → Q ∈ S) ∧
     A * Q = Q * A ∧ A * Q * (A * Q) = A * Q ∧ (∃ k, ‖A ^ (k + 1) - A * Q‖ < 1) ∧ ∀ x, (A * Q) *ᵥ x = 0 ↔ approxClosure (toLin' A) x := by
   have le : ∀ S : Set (SquareMatrix n ℚ_[l]), IsClosed S → (∀ k : ℕ, A ^ k ∈ S) → ∀ Q ∈ (Submonoid.powers A).topologicalClosure, Q ∈ S :=
     fun S c h Q m => closure_minimal (by rintro _ ⟨k, rfl⟩; exact h k) c m
-  have hClosureSubsetBall := le _ Metric.isClosed_closedBall fun k => mem_closedBall_zero_iff.2 (pow_mem (S := forall_mem_countable n l) a k)
+  have hClosureSubsetBall := le _ Metric.isClosed_closedBall fun k => mem_closedBall_zero_iff.2 (pow_mem (S := unitBallSubring n l) a k)
   obtain ⟨_, ⟨Q, m, rfl⟩, e⟩ := exists_idempotent_in_compact_subsemigroup (fun r : SquareMatrix n ℚ_[l] => continuous_id.mul continuous_const)
     ((A * ·) '' (Submonoid.powers A).topologicalClosure) ⟨_, 1, one_mem _, rfl⟩
     (((isCompact_closedBall 0 1).of_isClosed_subset isClosed_closure hClosureSubsetBall).image (continuous_const.mul continuous_id)) (by
@@ -190,10 +190,10 @@ theorem exists_fitting_projection {A : SquareMatrix n ℚ_[l]} (a : ‖A‖ ≤ 
     have := w _ le_rfl
     rw [sub_mulVec, h, sub_zero] at this
     rw [← toLin'_pow, toLin'_apply, pow_add, ← mulVec_mulVec]
-    exact (norm_mulVec_le_of_norm_le_one (pow_mem (S := forall_mem_countable n l) a j) _).trans this
+    exact (norm_mulVec_le_of_norm_le_one (pow_mem (S := unitBallSubring n l) a j) _).trans this
   · obtain ⟨N, hN⟩ := h.ev e'
     have h1 := hN ((k + 1) * (N + 1)) (by nlinarith)
-    have h2 := w _ (norm_pow_sub_pow_le3 (pow_mem (S := forall_mem_countable n l) a (k + 1)) ((norm_mul_le_of_norm_le_one a Q).trans hNormQLe) (N + 1))
+    have h2 := w _ (norm_pow_sub_pow_le3 (pow_mem (S := unitBallSubring n l) a (k + 1)) ((norm_mul_le_of_norm_le_one a Q).trans hNormQLe) (N + 1))
     rw [← toLin'_pow, toLin'_apply] at h1
     rw [IsIdempotentElem.pow_succ_eq N e, ← pow_mul, sub_mulVec] at h2
     simpa using norm_sub_le_of_le_of_le h1 h2

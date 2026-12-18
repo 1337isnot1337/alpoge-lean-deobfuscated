@@ -65,12 +65,12 @@ theorem norm_kernel_partition_le (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [N
 
 theorem norm_moved_partition_le (w : Setup2 L) {Y N' : ℕ} (hY : 2 ≤ Y) (hN : 2 ≤ N') {θ : ℝ≥0} (hθ : 0 < θ)
     (hθ₁ : θ ≤ 1) (g : RenamingGroup) :
-    norm2 (w.W.F (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).scale_transfer_props θ).move g.1)) ≤
+    norm2 (w.W.F (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).rescaleTime θ).move g.1)) ≤
       Real.sqrt (2 * (Fintype.card w.D : ℝ) * Real.log ((Y * N' : ℕ) : ℝ) + 2) := by
   have hR := partition_norms_le_sqrt_two_log w.W hY (two_le_level_modulus w hY hN)
-  have hp : (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).scale_transfer_props θ).move g.1).IsAdapted2 :=
+  have hp : (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).rescaleTime θ).move g.1).IsFinitelyAdapted :=
     ZeroEstimates.BranchSampleConstruction.moved_scaled_neg_step_adapted Y (w.cosetFiberSize Y N') hθ g
-  have hs : ((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).scale_transfer_props θ).IsAdapted2 :=
+  have hs : ((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).rescaleTime θ).IsFinitelyAdapted :=
     chainClosure_reachable.scale (negStep_top_adapted _) (by exact_mod_cast hθ)
   rw [(EquivariantModel.degree_norm_embed _ hp).2, hs.norm_move g.2, (negStep_top_adapted _).norm_scale (by exact_mod_cast hθ),
     ← (EquivariantModel.degree_norm_embed w.W (negStep_top_adapted _)).2]

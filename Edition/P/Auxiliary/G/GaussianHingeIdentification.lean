@@ -1,7 +1,7 @@
 /- Reading edition
-Computes Gaussian hinge integrals, shows they determine a scaled Gaussian law, evaluates
-its tail and atoms, and proves a norm and distance condition forces a point to be a scalar
-multiple.
+Shows 4 times the (0,∞) integral of gaussianHinge d is d^2, identifies laws matching
+it with d·N(0,1), giving tails and atomlessness (d ≠ 0). In a complete CAT(0)
+MetricCone, norm2 y = ξ·norm2 x and dist y x = |ξ-1|·norm2 x (ξ ≥ 0) force y = ξ•x.
 -/
 
 module
@@ -27,7 +27,7 @@ private theorem integral_neg_pos_part_eq_hinge (d ϑ : ℝ) : ∫ z, max (-(d * 
   rw [gaussianHinge, ← sym, integral_map (by fun_prop) (by fun_prop), sym]
   simp only [mul_neg, neg_neg]
 
-theorem integral_hinge_eq_sq (d : ℝ) :
+theorem two_mul_integral_gaussianHinge_add_eq_sq (d : ℝ) :
     2 * ∫ ϑ in Ioi (0 : ℝ), (gaussianHinge d ϑ + gaussianHinge d ϑ) = d ^ 2 := by
   have anti : Antitone (gaussianHinge d) := fun ϑ thetaTwo h =>
     integral_mono (PositivePartMoments.integrable_pos_part_sub (integrable_const_mul_gaussian2 d) _)
@@ -44,14 +44,14 @@ theorem integral_hinge_eq_sq (d : ℝ) :
 variable {L : Type*} [CompleteValuedLattice L]
 
 theorem integral_joint_eq_pos_part (y : Filtration2 L) (ϑ : ℝ) :
-    ∫ p, max (p.1 - p.2 - ϑ) 0 ∂Filtration2.jointMeasure y 0 = ∫ a, max (a - ϑ) 0 ∂y.extendedGroupLaw := by
+    ∫ p, max (p.1 - p.2 - ϑ) 0 ∂Filtration2.jointMeasure y 0 = ∫ a, max (a - ϑ) 0 ∂y.marginalMeasure := by
   have e := Filtration2.jointMeasure_scale 1 0 y y
-  rw [Filtration2.scale_one, Filtration2.scale_zero, ← Filtration2.zero_eq_mk2] at e
-  rw [e, Filtration2.extendedGroupLaw, integral_map (by fun_prop) (by fun_prop), integral_map (by fun_prop) (by fun_prop)]
+  rw [Filtration2.scale_one, Filtration2.scale_zero, ← Filtration2.zero_eq_const] at e
+  rw [e, Filtration2.marginalMeasure, integral_map (by fun_prop) (by fun_prop), integral_map (by fun_prop) (by fun_prop)]
   simp
 
-theorem eq_gaussian_of_hinge {y : Filtration2 L} {d : ℝ} (h : ∀ ϑ, ∫ a, max (a - ϑ) 0 ∂y.extendedGroupLaw = gaussianHinge d ϑ) :
-    y.extendedGroupLaw = (gaussianReal 0 1).map fun z => d * z := by
+theorem eq_gaussian_of_hinge {y : Filtration2 L} {d : ℝ} (h : ∀ ϑ, ∫ a, max (a - ϑ) 0 ∂y.marginalMeasure = gaussianHinge d ϑ) :
+    y.marginalMeasure = (gaussianReal 0 1).map fun z => d * z := by
   refine PositivePartMoments.measure_eq_of_positivePart_integrals_eq ((Filtration2.memLp_two_id2 y).integrable one_le_two)
     ((integrable_map_measure (by fun_prop) (by fun_prop)).2 (integrable_const_mul_gaussian2 d)) fun ϑ => ?_
   rw [h, integral_map (by fun_prop) (by fun_prop), gaussianHinge]

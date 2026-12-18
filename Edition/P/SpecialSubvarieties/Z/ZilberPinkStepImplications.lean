@@ -11,15 +11,15 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open PureShimura2 MixedShimura3 MvPolynomial
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation StrongGrowth hxPolar integerLogHeight flagWeightsSatisfy)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound StrongGrowth hxPolar integerLogHeight flagWeightsSatisfy)
 open ZilberPink3 (RelationInput)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
-def pairConsistencyIndicator {S S' : SpecialPointSystem} (R : S.IsTranslationBound S') (ρ : ℂ) (b : ℕ) : Prop := ∀ p p' u u' x x', R.R p p' → Orthogonal2 (S.θ p) u → Orthogonal2 (S'.θ p') u' →
+def pairConsistencyIndicator {S S' : SpecialPointSystem} (R : S.IsTranslationBound S') (ρ : ℂ) (b : ℕ) : Prop := ∀ p p' u u' x x', R.R p p' → NonzeroScalarProportional (S.θ p) u → NonzeroScalarProportional (S'.θ p') u' →
   (∀ f : MvPolynomial (Unit ⊕ S.κ ⊕ S'.κ) ℤ, Siegel2.FrobeniusProjectiveFiltration.HasPermutationExpansion f b (2 ^ b) → aeval (Sum.elim (fun _ => ρ) (Sum.elim u u')) f = 0 →
     aeval (Sum.elim (fun _ => ρ) (Sum.elim x x')) f = 0) → (∀ i, u i ≠ 0 → x i ≠ 0) → (∀ i, u' i ≠ 0 → x' i ≠ 0) →
-    ∃ T T', R.R T T' ∧ Orthogonal2 (S.θ T) x ∧ Orthogonal2 (S'.θ T') x'
-def GenericParameterExists : Prop := ∀ b, ContainsSpecialLinear2 b → ∃ ρ : ℂ, RelationInput (fun _ : Unit => ρ) (A 20 b) (A 20 b) ∧ (∀ σ : ℂ ≃+* ℂ, σ ρ = ρ → ∀ x, flagWeightsSatisfy b x → σ x = x) ∧
+    ∃ T T', R.R T T' ∧ NonzeroScalarProportional (S.θ T) x ∧ NonzeroScalarProportional (S'.θ T') x'
+def GenericParameterExists : Prop := ∀ b, ScaleAtLeast65536 b → ∃ ρ : ℂ, RelationInput (fun _ : Unit => ρ) (A 20 b) (A 20 b) ∧ (∀ σ : ℂ ≃+* ℂ, σ ρ = ρ → ∀ x, flagWeightsSatisfy b x → σ x = x) ∧
   ∀ (S S' : SpecialPointSystem) (R : S.IsTranslationBound S'), Fintype.card S.κ ≤ b → Fintype.card S'.κ ≤ b → polyMap R b → pairConsistencyIndicator R ρ (A 20 b)
 def GenericParameterFromLattice : Prop := PureShimuraBounds2.K.LatticeIndexBound → PureShimuraBounds2.K.boundedPrimitiveElementStatement → GenericParameterExists
 structure TenVarPoly (F : ℕ → ℕ) (S : Scheme2) : Prop where

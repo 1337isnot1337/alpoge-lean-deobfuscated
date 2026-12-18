@@ -131,9 +131,9 @@ theorem periodInclusion_blockReindex (τ : CoordinateFamily g) (Z : Matrix (Fin 
   · exact (blockReindex_apply _ (.inr i) y).trans (by cases y <;> rfl)
 
 theorem action_mul_reindex_compat {γ : MatrixFamily g ℂ} {τ τ' d : CoordinateFamily g} (hτ : τ'.IsSymm) (h : γ * periodGraphInclusion τ = periodGraphInclusion τ' * d) (v : IsPowerProductForm g r ℝ) (s : CoordinateFamily r) :
-    group_compatibility_of_lifts γ (local_rules v) s * periodGraphInclusion (reindexSumFin (r := r) (fromBlocks τ 0 0 0)) =
+    jacobiBlockMatrix γ (local_rules v) s * periodGraphInclusion (reindexSumFin (r := r) (fromBlocks τ 0 0 0)) =
       periodGraphInclusion (point2 τ' v s) * reindexSumFin (fromBlocks d (local_rules v.toRows₂) 0 1) := by
-  rw [point2, ← reindexSumFin, periodInclusion_blockReindex, periodInclusion_blockReindex, group_compatibility_of_lifts, matrixBlock, reindexSumFin, reindex_apply, reindex_apply, submatrix_mul_equiv, submatrix_mul_equiv,
+  rw [point2, ← reindexSumFin, periodInclusion_blockReindex, periodInclusion_blockReindex, jacobiBlockMatrix, matrixBlock, reindexSumFin, reindex_apply, reindex_apply, submatrix_mul_equiv, submatrix_mul_equiv,
     fromBlocks_multiply, fromBlocks_multiply, show local_rules v.toRows₂ = (local_rules v).toRows₂ from rfl]
   generalize local_rules v = V
   have e1 : (periodGraphQuotient τ' * V)ᵀ = -(Vᵀ * J (Fin g) ℂ * periodGraphInclusion τ') := by
@@ -179,8 +179,8 @@ theorem map_symplecticForm {R S : Type} [CommRing R] [CommRing S] (f : R →+* S
   ext (i | i) (j | j) <;> simp [J, one_apply, apply_ite f]
 
 theorem map_action_comm (γ : MatrixFamily g ℚ) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) (f : ℚ →+* ℂ) :
-    (group_compatibility_of_lifts γ b c).map f = group_compatibility_of_lifts (γ.map f) (b.map f) (c.map f) := by
-  rw [group_compatibility_of_lifts, group_compatibility_of_lifts, ← map_symplecticForm f, ← transpose_map, ← Matrix.map_mul, ← Matrix.map_mul, ← Matrix.map_mul]
+    (jacobiBlockMatrix γ b c).map f = jacobiBlockMatrix (γ.map f) (b.map f) (c.map f) := by
+  rw [jacobiBlockMatrix, jacobiBlockMatrix, ← map_symplecticForm f, ← transpose_map, ← Matrix.map_mul, ← Matrix.map_mul, ← Matrix.map_mul]
   generalize bᵀ * J (Fin g) ℚ * γ = A
   generalize bᵀ * J (Fin g) ℚ * b = B
   ext i j
@@ -189,7 +189,7 @@ theorem map_action_comm (γ : MatrixFamily g ℚ) (b : IsPowerProductForm g r �
   rcases x with i | i | i <;> rcases y with j | j | j <;> simp [matrixBlock, one_apply, apply_ite (Rat.cast : ℚ → ℂ)]
 
 theorem action_pointToModel (gramBounds2 : GramDeterminantBounds) (auxInput8 : JacobiGroupLiftStatement) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (v : IsPowerProductForm g r ℝ) (s : CoordinateFamily r) {γ : MatrixFamily g ℚ}
-    (hγ : γ ∈ symplecticGroup (Fin g) ℚ) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) : rationalSymplecticAction (group_compatibility_of_lifts γ b c) (point2 τ v s) =
+    (hγ : γ ∈ symplecticGroup (Fin g) ℚ) (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) : rationalSymplecticAction (jacobiBlockMatrix γ b c) (point2 τ v s) =
       point2 (rationalSymplecticAction γ τ) (toR γ * v + realMatrix b) (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (toR γ * v))) := by
   have hs := (((gramBounds2 g).2.2.2 γ hγ).2 τ hτ).1
   have hd : IsUnit ((γ.map (Rat.cast : ℚ → ℂ)).toBlocks₂₁ * τ + (γ.map (Rat.cast : ℚ → ℂ)).toBlocks₂₂).det := by
@@ -218,7 +218,7 @@ theorem action_pointToModel (gramBounds2 : GramDeterminantBounds) (auxInput8 : J
     rfl
   refine action_eq_of_mul_eq (hk 1 (local_rules v.toRows₂) (by simp)) (hk _ (local_rules (toR γ * v + realMatrix b).toRows₂) hd) ?_
   rw [Matrix.mul_assoc, ← action_mul_reindex_compat hτ.1 ((Matrix.one_mul _).trans (Matrix.mul_one _).symm), ← action_mul_reindex_compat hs.1 h1,
-    ← Matrix.mul_assoc, show (group_compatibility_of_lifts γ b c).map (Rat.cast : ℚ → ℂ) = _ from map_action_comm γ b c (Rat.castHom ℂ),
+    ← Matrix.mul_assoc, show (jacobiBlockMatrix γ b c).map (Rat.cast : ℚ → ℂ) = _ from map_action_comm γ b c (Rat.castHom ℂ),
     (((auxInput8 g r).1 ℂ).2.2 _ h2 _ _).2.1, Matrix.mul_one, ← hLocalAct, ← hLocalMul, ← q b, ← q c]
   congr 2 <;> ext i j <;> simp [local_rules] <;> ring
 
@@ -227,15 +227,15 @@ theorem det_den_eq_restricted (auxInput8 : JacobiGroupLiftStatement) (γ : SubFa
   obtain ⟨-, γ₀, b, c, -, e⟩ := (auxInput8 g r).2.2.1 γ h
   have k : ∀ x y, ((γ.1 (e3 g r x) (e3 g r y) : ℤ) : ℚ) = _ := fun x y => congrFun (congrFun e (e3 g r x)) (e3 g r y)
   have h1 : ∀ i j, γ.1 (.inr (Fin.castAdd r i)) (.inl (Fin.natAdd g j)) = 0 := fun i j =>
-    Int.cast_injective (α := ℚ) ((k (.inl (.inr i)) (.inr (.inl j))).trans (by simp [group_compatibility_of_lifts, matrixBlock]))
+    Int.cast_injective (α := ℚ) ((k (.inl (.inr i)) (.inr (.inl j))).trans (by simp [jacobiBlockMatrix, matrixBlock]))
   have h2 : ∀ i j, γ.1 (.inr (Fin.natAdd g i)) (.inl (Fin.castAdd r j)) = 0 := fun i j =>
-    Int.cast_injective (α := ℚ) ((k (.inr (.inr i)) (.inl (.inl j))).trans (by simp [group_compatibility_of_lifts, matrixBlock]))
+    Int.cast_injective (α := ℚ) ((k (.inr (.inr i)) (.inl (.inl j))).trans (by simp [jacobiBlockMatrix, matrixBlock]))
   have h3 : ∀ i j, γ.1 (.inr (Fin.natAdd g i)) (.inl (Fin.natAdd g j)) = 0 := fun i j =>
-    Int.cast_injective (α := ℚ) ((k (.inr (.inr i)) (.inr (.inl j))).trans (by simp [group_compatibility_of_lifts, matrixBlock]))
+    Int.cast_injective (α := ℚ) ((k (.inr (.inr i)) (.inr (.inl j))).trans (by simp [jacobiBlockMatrix, matrixBlock]))
   have h4 : ∀ i j, γ.1 (.inr (Fin.natAdd g i)) (.inr (Fin.castAdd r j)) = 0 := fun i j =>
-    Int.cast_injective (α := ℚ) ((k (.inr (.inr i)) (.inl (.inr j))).trans (by simp [group_compatibility_of_lifts, matrixBlock]))
+    Int.cast_injective (α := ℚ) ((k (.inr (.inr i)) (.inl (.inr j))).trans (by simp [jacobiBlockMatrix, matrixBlock]))
   have h5 : ∀ i j, γ.1 (.inr (Fin.natAdd g i)) (.inr (Fin.natAdd g j)) = if i = j then 1 else 0 := fun i j =>
-    Int.cast_injective (α := ℚ) ((k (.inr (.inr i)) (.inr (.inr j))).trans (by simp [group_compatibility_of_lifts, matrixBlock, one_apply]))
+    Int.cast_injective (α := ℚ) ((k (.inr (.inr i)) (.inr (.inr j))).trans (by simp [jacobiBlockMatrix, matrixBlock, one_apply]))
   have e1 : den γ.1 T = reindexSumFin (fromBlocks (den (castBlock γ.1) (tau2 T)) (traceOrthogonalCenter (den γ.1 T)) 0 1) := ext_finSumFinEquiv fun x y => by
     rw [blockReindex_apply]
     rcases x with i | i <;> rcases y with j | j
@@ -307,8 +307,8 @@ theorem stabilizer_finiteness_of_inputs (gramBounds2 : GramDeterminantBounds) (m
     obtain ⟨γ', -, b', s', hs', e'⟩ := (((auxInput8 g r).1 ℚ).1 _).1 ((auxInput8 g r).2.2.1 γ h).1
     have k := fun x y => congrFun (congrFun (e.symm.trans e') (e3 g r x)) (e3 g r y)
     obtain rfl : b.map Int.cast = b' := Matrix.ext fun i j => by
-      simpa [group_compatibility_of_lifts, matrixBlock] using k (.inl i) (.inr (.inr j))
-    rwa [show s = s' from Matrix.ext fun i j => by simpa [group_compatibility_of_lifts, matrixBlock] using k (.inr (.inl i)) (.inr (.inr j))]
+      simpa [jacobiBlockMatrix, matrixBlock] using k (.inl i) (.inr (.inr j))
+    rwa [show s = s' from Matrix.ext fun i j => by simpa [jacobiBlockMatrix, matrixBlock] using k (.inr (.inl i)) (.inr (.inr j))]
   have hMain := action_pointToModel gramBounds2 auxInput8 (τ := tau2 T) hT.2 (lowerUnit T) (hSignSq T) ((gramBounds2 g).2.1 γ₀).1 (b.map Int.cast) s
   rw [h0 T hT, ← e, ← (gramBounds2 _).1, ← (gramBounds2 _).1] at hMain
   obtain ⟨a1, a2, a3, hSpec60⟩ := pointToModel_mem_and_coords hr.1 (toR (intToRat γ₀.1) * lowerUnit T + realMatrix (b.map Int.cast))

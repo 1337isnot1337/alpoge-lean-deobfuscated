@@ -23,7 +23,7 @@ theorem isUnit_of_dvd_sub (c : fiberTranslationCentralizer p A) (u : IsUnit a) (
   convert this.mul u.isUnit using 1
   rw [add_mul, mul_assoc, u.inv_mul]; ring
 theorem localizationAway_etale (r : A) : (algebraMap A (Localization.Away r)).Etale := RingHom.etale_algebraMap.2 (Algebra.Etale.of_isLocalizationAway r)
-theorem groundRelation_localizationAway (etale_coordinate_ring_properties : EtaleCoordinateProperties) {n : ℕ} {t : Fin n → A} (g : GroundRelation p t) (h : ¬ (p : A) ∣ a) : GroundRelation p (algebraMap A (Localization.Away a) ∘ t) := by
+theorem groundRelation_localizationAway (etale_coordinate_ring_properties : EtaleCoordinateProperties) {n : ℕ} {t : Fin n → A} (g : EtaleCoordsWithDomainQuotient p t) (h : ¬ (p : A) ∣ a) : EtaleCoordsWithDomainQuotient p (algebraMap A (Localization.Away a) ∘ t) := by
   haveI := g.2.1
   have I := (Ideal.Quotient.isDomain_iff_prime _).1 g.2.2
   refine ⟨((etale_coordinate_ring_properties _ A t g.1).2.2.2.1 _ _).1.2 (localizationAway_etale a), IsLocalization.isDomain_localization

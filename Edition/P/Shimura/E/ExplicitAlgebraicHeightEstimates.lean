@@ -15,9 +15,9 @@ noncomputable section
 namespace MixedShimura3.RelationInput
 open MvPolynomial Height PureShimura2 PureShimura2.Z.logT PureShimura2.Z.SizeAtMost2 IntermediateField
 open Siegel2.F (embed2)
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht isInertConjugate GlobalSections2 ht_nonneg)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht isInertConjugate GlobalSections2 ht_nonneg)
 open MixedShimura2.Special2.ResidueBox (boundedNormalizedHeight normHeight_nonneg normHeight_eq_of_cast_eq normHeight_le_tupleHeight)
-open PureShimuraBounds2 (A flagWeightsSatisfy productCoeff firstRadius FiniteCoords ContainsSpecialLinear2 GroundRelation hxPolar isBoundedDatum logT)
+open PureShimuraBounds2 (A flagWeightsSatisfy productCoeff firstRadius FiniteCoords ScaleAtLeast65536 MonotoneWithAckermannLowerBound hxPolar isBoundedDatum logT)
 open PureShimuraBounds2.Setup6 (standardProductBasis constantLift ad segmentProfile scale2)
 section
 variable {k : ComplexSubfield} [NumberField k] {ι : Type} {s : Finset ι} {H : ℝ} {b : ℕ} {x : k}
@@ -111,7 +111,7 @@ theorem val_one2 {O : ValuationSubring ℂ} (h : ¬ ∃ p : ℕ, p.Prime ∧ O.v
       ((O.valuation_le_one_iff _).2 (natCast_mem O p)).eq_of_not_lt fun u => h ⟨p, q, u⟩]
 attribute [local irreducible] A
 open PureShimuraBounds2.Z PureShimuraBounds2.Z.ThetaGraphInputTransfer in
-theorem constant_one_bound_of_reduction {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) {D : Datum2} {M R : ℕ} (sd : isBoundedDatum D R) (l : logT M R) :
+theorem constant_one_bound_of_reduction {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) {D : Datum2} {M R : ℕ} (sd : isBoundedDatum D R) (l : logT M R) :
     AdmissibleLevelData (S.C D) (F (F R)) M fun _ : Fin (0 + 1) => 1 := by
   have le : ∀ R, R ≤ F R := fun R => (standardProductBasis le_rfl).trans (g.le R)
   have s2 := is_bounded_datum_mono2 sd (le R)
@@ -136,11 +136,11 @@ theorem constant_one_bound_of_reduction {F : ℕ → ℕ} {S : Scheme2} (g : Gro
       ⟨fun p => by simpa using shift2 hKPrime (inv_mem hδ) p, fun p => by simpa using shift2 hKPrime hδ p⟩
     rw [e, theta_relation_eq_projective_graph]
     exact nm.inducedMap D D _ 0 M M _ s2 s2 l' l' (fun i j => PureShimuraBounds2.AlgebraicHeight.of_int_cast_abs_le (st i j).1 (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero s2.1)) (z0 s2) (squareZeroMap (basisChange_of_mem_congruence t1))
-theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_congruence_up_to_sign : Z.thetaRigidity) (r2 : Z.InertiaImpliesRamifiedDiscriminant) (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (normalized_theta_chart_bounds : PureShimuraBounds2.Z.BoundedPointsAndRepresentations) (theta_ratio_bound_of_congruence : PureShimuraBounds2.Z.ValuativeCongruenceLevel) {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F)
+theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_congruence_up_to_sign : Z.thetaRigidity) (r2 : Z.InertiaImpliesRamifiedDiscriminant) (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (normalized_theta_chart_bounds : PureShimuraBounds2.Z.BoundedPointsAndRepresentations) (theta_ratio_bound_of_congruence : PureShimuraBounds2.Z.ValuativeCongruenceLevel) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F)
     (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) : ShimuraComponentBounds.LevelChangeComparison (hxPolar F) S := fun D M R sd l y m k _ η hEta hEtaAux hη => by
   have hBase := constant_one_bound_of_reduction g nm red sd l
   obtain ⟨M0, hMZero, -⟩ := l
-  have B : ContainsSpecialLinear2 (F (F R)) := le_trans sd.1 (PureShimuraBounds2.Z.iterate_mono_left g (j := 0) (k := 2) (by omega) R)
+  have B : ScaleAtLeast65536 (F (F R)) := le_trans sd.1 (PureShimuraBounds2.Z.iterate_mono_left g (j := 0) (k := 2) (by omega) R)
   have N : A 30 (F (F R)) ≤ hxPolar F R := (PureShimuraBounds2.Z.ack_iterate_le_growth_iterate g 4 2 R (by omega)).trans (PureShimuraBounds2.Z.iterate_mono_left g (by omega) R)
   generalize hxPolar F R = Z at N ⊢
   generalize F (F R) = b at hBase B N
@@ -152,9 +152,9 @@ theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_con
   haveI : NumberField ℚ⟮ζ⟯ := {}
   replace e : ∀ z : ℂ, flagWeightsSatisfy (A 7 b) z → z ∈ ℚ⟮ζ⟯ := fun z h => e.ge (subset_adjoin _ _ h)
   refine ⟨?_, fun y' m' O v ⟨σ, s, hSigma⟩ => ?_⟩
-  · have u : ∀ i, mem_roots_map_of_eval_eq_zero (C.θ 3 y) i ∈ k := fun i => mem_field_of_fixed_by_aut a.G k fun σ s => (congrFun (dropUnit C M0 hMZero (s _ hEta) (s _ hEtaAux) m m
+  · have u : ∀ i, coordinateRatio (C.θ 3 y) i ∈ k := fun i => mem_field_of_fixed_by_aut a.G k fun σ s => (congrFun (dropUnit C M0 hMZero (s _ hEta) (s _ hEtaAux) m m
       (funext fun j => (s _ (hη j ▸ (η j).2)).symm)) i).symm
-    obtain ⟨ξ, hξ⟩ : ∃ ξ : _ → k, ∀ i, (ξ i : ℂ) = mem_roots_map_of_eval_eq_zero (C.θ 3 y) i := ⟨fun i => ⟨_, u i⟩, fun _ => rfl⟩
+    obtain ⟨ξ, hξ⟩ : ∃ ξ : _ → k, ∀ i, (ξ i : ℂ) = coordinateRatio (C.θ 3 y) i := ⟨fun i => ⟨_, u i⟩, fun _ => rfl⟩
     refine ⟨ξ, ⟨⟨m, inferInstance, hEta, fun i j => u (i, j)⟩, hξ⟩, ?_⟩
     obtain ⟨c₁, n₁⟩ := Function.ne_iff.1 ((first_index_card_le_two_pow_T C).model.ne y m)
     obtain ⟨k', _, le, z⟩ : ∃ (k' : ComplexSubfield) (_ : NumberField k'), k ≤ k' ∧ ζ ∈ k' := ⟨_, MixedShimura2.Special2.numberField_sup_adjoin_range k (η := fun _ : Unit => ζ)
@@ -190,7 +190,7 @@ theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_con
   refine ⟨⟨σ, s, dropUnit C M0 hMZero (fx _ (e _ (PureShimuraBounds2.Z.algebraic_bound_mono hBase.sz.2.2 (standardProductBasis le_rfl)))) (fx _ (e _ (PureShimuraBounds2.Z.algebraic_bound_mono hBase.sz.2.1 (standardProductBasis le_rfl)))) m m' hSigma⟩, ?_⟩
   rintro nb ⟨γ, hγ, x, rfl, rfl⟩
   obtain ⟨t, t1, t2⟩ := exists_maximizer O ((C.base M M0 hMZero).1.model.ne x m)
-  have hThetaNe : C.θ M (act2 γ x) t ≠ 0 := fun u => by simpa [mem_roots_map_of_eval_eq_zero, u, t1] using congrFun hSigma (t, t)
+  have hThetaNe : C.θ M (act2 γ x) t ≠ 0 := fun u => by simpa [coordinateRatio, u, t1] using congrFun hSigma (t, t)
   have hProjMem : ∀ i, embed2 (C.θ M) t x i ∈ O ∧ O.valuation (embed2 (C.θ M) t (act2 γ x) i - embed2 (C.θ M) t x i) < 1 := fun i => ⟨t2 i, by
     rw [show embed2 (C.θ M) t (act2 γ x) i = _ from congrFun hSigma (i, t)]
     exact s _ (hη (i, t) ▸ isAlgebraic_iff.1 (IsAlgebraic.of_finite ℚ (η (i, t)))) (t2 i)⟩

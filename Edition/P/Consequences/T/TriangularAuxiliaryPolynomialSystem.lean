@@ -26,7 +26,7 @@ private def auxRank {M φ U : Type} : AuxVar4 M φ U → ℕ
   | some (.inr (.inr _)) => 2
 
 open MvPolynomial in
-private def auxPolynomial (g : ℕ) {M φ S U : Type} (numer6 primeIndex : U → MvPolynomial (M × φ) ℤ) :
+private def auxPolynomial (g : ℕ) {M φ S U : Type} (numer6 map_u_eq_swapped_level : U → MvPolynomial (M × φ) ℤ) :
     AuxVar4 M φ U → MvPolynomial (CoeffVar g φ S ⊕ M ⊕ AuxVar4 M φ U) ℤ
   | none => X (.inr (.inr none))
   | some (.inl i) => ∑ selectedCoordinates : Fin (g + 1) × Fin (g + 1),
@@ -36,7 +36,7 @@ private def auxPolynomial (g : ℕ) {M φ S U : Type} (numer6 primeIndex : U →
       X (.inr (.inl i)) ^ (b : ℕ)) * X (.inr (.inr (some (.inr (.inl (i, f)))))) -
       ∑ selectedCoordinates : Fin (g + 1) × Fin (g + 1), X (.inl (.inr (.inl (f, selectedCoordinates.1, selectedCoordinates.2)))) *
         X (.inr (.inl i)) ^ (selectedCoordinates.2 : ℕ) * X (.inr (.inr (some (.inl i)))) ^ (selectedCoordinates.1 : ℕ)
-  | some (.inr (.inr u)) => rename (fun p => .inr (.inr (some (.inr (.inl p))))) (primeIndex u) *
+  | some (.inr (.inr u)) => rename (fun p => .inr (.inr (some (.inr (.inl p))))) (map_u_eq_swapped_level u) *
       X (.inr (.inr (some (.inr (.inr u))))) -
       rename (fun p => .inr (.inr (some (.inr (.inl p))))) (numer6 u)
 
@@ -52,9 +52,9 @@ private theorem pderiv_rename_eq_zero {σ τ : Type} (f : σ → τ) (j : τ) (h
 
 open MvPolynomial in
 private theorem pderiv_auxPolynomial_eq_zero (g : ℕ) {M φ S U : Type}
-    (numer6 primeIndex : U → MvPolynomial (M × φ) ℤ) (r j : AuxVar4 M φ U) (hjNe8 : j ≠ r)
+    (numer6 map_u_eq_swapped_level : U → MvPolynomial (M × φ) ℤ) (r j : AuxVar4 M φ U) (hjNe8 : j ≠ r)
     (hrk : auxRank r ≤ auxRank j) :
-    pderiv (.inr (.inr j)) (auxPolynomial (S := S) g numer6 primeIndex r) = 0 := by
+    pderiv (.inr (.inr j)) (auxPolynomial (S := S) g numer6 map_u_eq_swapped_level r) = 0 := by
   classical
   rcases r with _ | (i | ⟨i, f⟩ | u) <;> rcases j with _ | (j | ⟨j, f'⟩ | u') <;>
     simp_all [auxPolynomial, auxRank, map_sum, Derivation.leibniz, Derivation.leibniz_pow,
@@ -62,18 +62,18 @@ private theorem pderiv_auxPolynomial_eq_zero (g : ℕ) {M φ S U : Type}
 
 open MvPolynomial in
 private theorem pderiv_auxPolynomial_none (g : ℕ) {M φ S U : Type}
-    (numer6 primeIndex : U → MvPolynomial (M × φ) ℤ) :
-    pderiv (.inr (.inr none)) (auxPolynomial (S := S) g numer6 primeIndex none) = 1 ∧
-    (∀ i, pderiv (.inr (.inr (some (.inl i)))) (auxPolynomial (S := S) g numer6 primeIndex (some (.inl i))) =
+    (numer6 map_u_eq_swapped_level : U → MvPolynomial (M × φ) ℤ) :
+    pderiv (.inr (.inr none)) (auxPolynomial (S := S) g numer6 map_u_eq_swapped_level none) = 1 ∧
+    (∀ i, pderiv (.inr (.inr (some (.inl i)))) (auxPolynomial (S := S) g numer6 map_u_eq_swapped_level (some (.inl i))) =
       ∑ selectedCoordinates : Fin (g + 1) × Fin (g + 1), X (.inl (.inl selectedCoordinates)) * X (.inr (.inl i)) ^ (selectedCoordinates.2 : ℕ) *
         (((selectedCoordinates.1 : ℕ) : MvPolynomial (CoeffVar g φ S ⊕ M ⊕ AuxVar4 M φ U) ℤ) *
           X (.inr (.inr (some (.inl i)))) ^ ((selectedCoordinates.1 : ℕ) - 1))) ∧
     (∀ i f, pderiv (.inr (.inr (some (.inr (.inl (i, f))))))
-        (auxPolynomial (S := S) g numer6 primeIndex (some (.inr (.inl (i, f))))) =
+        (auxPolynomial (S := S) g numer6 map_u_eq_swapped_level (some (.inr (.inl (i, f))))) =
       ∑ b : Fin (g + 1), X (.inl (.inr (.inr (.inl (f, b))))) * X (.inr (.inl i)) ^ (b : ℕ)) ∧
     ∀ u, pderiv (.inr (.inr (some (.inr (.inr u)))))
-        (auxPolynomial (S := S) g numer6 primeIndex (some (.inr (.inr u)))) =
-      rename (fun p => .inr (.inr (some (.inr (.inl p))))) (primeIndex u) := by
+        (auxPolynomial (S := S) g numer6 map_u_eq_swapped_level (some (.inr (.inr u)))) =
+      rename (fun p => .inr (.inr (some (.inr (.inl p))))) (map_u_eq_swapped_level u) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp [auxPolynomial]
   · intro i
@@ -90,8 +90,8 @@ private theorem pderiv_auxPolynomial_none (g : ℕ) {M φ S U : Type}
     simp [auxPolynomial, Derivation.leibniz, h0]
 
 private theorem auxPolynomial_bounded (hPolyBound26 : PolynomialBoundProperties) (g : ℕ) {M φ S U : Type}
-    (numer6 primeIndex : U → MvPolynomial (M × φ) ℤ) (ha : ∀ u, Bounded2 g (numer6 u)) (hb : ∀ u, Bounded2 g (primeIndex u))
-    (r : AuxVar4 M φ U) : Bounded2 (3 * (g + 2) ^ 2) (auxPolynomial (S := S) g numer6 primeIndex r) := by
+    (numer6 map_u_eq_swapped_level : U → MvPolynomial (M × φ) ℤ) (ha : ∀ u, Bounded2 g (numer6 u)) (hb : ∀ u, Bounded2 g (map_u_eq_swapped_level u))
+    (r : AuxVar4 M φ U) : Bounded2 (3 * (g + 2) ^ 2) (auxPolynomial (S := S) g numer6 map_u_eq_swapped_level r) := by
   classical
   set V := CoeffVar g φ S ⊕ M ⊕ AuxVar4 M φ U
   have mono : ∀ {a b : ℕ} {P : MvPolynomial V ℤ}, a ≤ b → Bounded2 a P → Bounded2 b P :=
@@ -186,7 +186,7 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
       aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) b * (u : P.L) =
         aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) a :=
     fun u => (h𝒰 u u.2).2
-  choose numer6 primeIndex haBounded hbBounded hbNeZero hab using hq
+  choose numer6 map_u_eq_swapped_level haBounded hbBounded hbNeZero hab using hq
   have hane : ∀ u : {u // u ∈ 𝒰}, aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (numer6 u) ≠ 0 := by
     intro u h
     rw [← hab u] at h
@@ -281,7 +281,7 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
     if h : u ∈ 𝒰 then some (.inr (.inr ⟨u, h⟩)) else none
   let 𝒲 : Finset (MvPolynomial (M × φ) F) :=
     Finset.univ.image (fun u : {u // u ∈ 𝒰} => map (Int.castRingHom F) (numer6 u)) ∪
-      Finset.univ.image (fun u : {u // u ∈ 𝒰} => map (Int.castRingHom F) (primeIndex u))
+      Finset.univ.image (fun u : {u // u ∈ 𝒰} => map (Int.castRingHom F) (map_u_eq_swapped_level u))
   have hEvalExtension : ∀ (w : M × φ → P.L) (Q : MvPolynomial (M × φ) ℤ),
       aeval w (map (Int.castRingHom F) Q) = aeval w Q := by
     intro w Q
@@ -291,7 +291,7 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
     intro w Q
     rw [MvPolynomial.eval_map, MvPolynomial.aeval_def, algebraMap_int_eq]
   refine ⟨CoeffVar g φ {c // c ∈ S}, AuxVar4 M φ {u // u ∈ 𝒰}, inferInstance, inferInstance,
-    inferInstance, auxPolynomial (S := {c // c ∈ S}) g numer6 primeIndex, c, co, 𝒲, B, ?_, fun r => ?_, ?_, ?_,
+    inferInstance, auxPolynomial (S := {c // c ∈ S}) g numer6 map_u_eq_swapped_level, c, co, 𝒲, B, ?_, fun r => ?_, ?_, ?_,
     ?_, ?_, hBEncard, ?_, ?_⟩
   · calc Fintype.card (CoeffVar g φ {c // c ∈ S} ⊕ M ⊕ AuxVar4 M φ {u // u ∈ 𝒰})
         = (g + 1) * (g + 1) + Fintype.card φ * ((g + 1) * (g + 1)) + Fintype.card φ * (g + 1) +
@@ -301,7 +301,7 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
           ring
       _ ≤ _ := hN1
   · exact (hPolyBound26 _ Unit (3 * (g + 2) ^ 2) (G^[40] g) _ 0).1 hN2
-      (auxPolynomial_bounded hPolyBound26 g numer6 primeIndex haBounded hbBounded r)
+      (auxPolynomial_bounded hPolyBound26 g numer6 map_u_eq_swapped_level haBounded hbBounded r)
   · intro b hb
     exact ⟨.inr (.inr (.inr ⟨b, hb⟩)), rfl⟩
   · have hcj : ∀ j, ht (c j) ≤ H := by
@@ -350,26 +350,26 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
         z.val (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (numer6 u)) =
           aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (numer6 u) := by
       intro u; rw [← hPhiValuesEq]; exact int_mv_aeval_mem_and_val z _ hPhiImageMem (numer6 u)
-    have hSecondEvalMemAndVal : ∀ u : {u // u ∈ 𝒰}, aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (primeIndex u) ∈ z.A ∧
-        z.val (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (primeIndex u)) =
-          aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (primeIndex u) := by
-      intro u; rw [← hPhiValuesEq]; exact int_mv_aeval_mem_and_val z _ hPhiImageMem (primeIndex u)
+    have hSecondEvalMemAndVal : ∀ u : {u // u ∈ 𝒰}, aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (map_u_eq_swapped_level u) ∈ z.A ∧
+        z.val (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (map_u_eq_swapped_level u)) =
+          aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (map_u_eq_swapped_level u) := by
+      intro u; rw [← hPhiValuesEq]; exact int_mv_aeval_mem_and_val z _ hPhiImageMem (map_u_eq_swapped_level u)
     have hFirstEvalNe : ∀ u : {u // u ∈ 𝒰}, aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (numer6 u) ≠ 0 := by
       intro u
       have := hSpecialization _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ u)))
       rwa [hEvalBase3] at this
-    have hSecondEvalNe : ∀ u : {u // u ∈ 𝒰}, aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (primeIndex u) ≠ 0 := by
+    have hSecondEvalNe : ∀ u : {u // u ∈ 𝒰}, aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (map_u_eq_swapped_level u) ≠ 0 := by
       intro u
       have := hSpecialization _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ u)))
       rwa [hEvalBase3] at this
     have huMem21 : ∀ u : {u // u ∈ 𝒰}, (u : P.L) ∈ z.A ∧
-        z.val (u : P.L) * z.val (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (primeIndex u)) =
+        z.val (u : P.L) * z.val (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (map_u_eq_swapped_level u)) =
           z.val (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (numer6 u)) := by
       intro u
-      have hEvalNe60 : z.val (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (primeIndex u)) ≠ 0 := by
+      have hEvalNe60 : z.val (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (map_u_eq_swapped_level u)) ≠ 0 := by
         rw [(hSecondEvalMemAndVal u).2]; exact hSecondEvalNe u
       have hinv := hz.inv _ (hSecondEvalMemAndVal u).1 hEvalNe60
-      have hu : (u : P.L) = (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (primeIndex u))⁻¹ *
+      have hu : (u : P.L) = (aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (map_u_eq_swapped_level u))⁻¹ *
           aeval (fun p : M × φ => P.x (.inr p.1) (Φ p.2)) (numer6 u) := by
         rw [← hab u, inv_mul_cancel_left₀ (hbNeZero u)]
       have huMem21 : (u : P.L) ∈ z.A := by rw [hu]; exact z.A.mul_mem hinv (hFirstEvalMemAndVal u).1
@@ -388,7 +388,7 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
       intro s t'
       simp only [W, auxAssignment2, P.pdOnVars, hDNe, map_one, Sum.inr.injEq]
     have heq : ∀ r, aeval (Sum.elim (fun j => algebraMap F P.L (c j)) W)
-        (auxPolynomial (S := {c // c ∈ S}) g numer6 primeIndex r) = 0 := by
+        (auxPolynomial (S := {c // c ∈ S}) g numer6 map_u_eq_swapped_level r) = 0 := by
       rintro (_ | i | ⟨i, f⟩ | u)
       · simp [auxPolynomial, W, auxAssignment2]
       · refine (?_ : _ = P.x (.inr i) (P₀.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y)).trans
@@ -421,10 +421,10 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
           z.val (aeval (Sum.elim (fun j => algebraMap F P.L (c j)) W) Q) := by
       intro Q; rw [← hwv]; exact (int_mv_aeval_mem_and_val z _ hAssignmentMem Q).2.symm
     have hEvalMatrix : (Matrix.of fun i j => aeval (Sum.elim c fun l => z.val (W l))
-        (pderiv (.inr (.inr j)) (auxPolynomial (S := {c // c ∈ S}) g numer6 primeIndex i))).det ≠ 0 := by
-      obtain ⟨d0, hPartialFirst, hPartialSecond, du⟩ := pderiv_auxPolynomial_none (S := {c // c ∈ S}) g numer6 primeIndex
+        (pderiv (.inr (.inr j)) (auxPolynomial (S := {c // c ∈ S}) g numer6 map_u_eq_swapped_level i))).det ≠ 0 := by
+      obtain ⟨d0, hPartialFirst, hPartialSecond, du⟩ := pderiv_auxPolynomial_none (S := {c // c ∈ S}) g numer6 map_u_eq_swapped_level
       refine det_ne_zero_of_rank_triangular _ auxRank (fun r j hjNe8 hrk => ?_) (fun r => ?_)
-      · simp only [Matrix.of_apply, pderiv_auxPolynomial_eq_zero g numer6 primeIndex r j hjNe8 hrk, map_zero]
+      · simp only [Matrix.of_apply, pderiv_auxPolynomial_eq_zero g numer6 map_u_eq_swapped_level r j hjNe8 hrk, map_zero]
       · rcases r with _ | i | ⟨i, f⟩ | u
         · simp [Matrix.of_apply, d0]
         · rw [Matrix.of_apply, hPartialFirst, hPolynomialEval]
@@ -458,7 +458,7 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
               fun p : M × φ => P.x (.inr p.1) (Φ p.2) := rfl
           rw [e, (hSecondEvalMemAndVal u).2]
           exact hSecondEvalNe u
-    have hAuxEval := specialize_derivations_of_jacobian z (auxPolynomial (S := {c // c ∈ S}) g numer6 primeIndex) c W
+    have hAuxEval := specialize_derivations_of_jacobian z (auxPolynomial (S := {c // c ∈ S}) g numer6 map_u_eq_swapped_level) c W
       (fun s => P.pd (.inr s)) (fun j => hz.const _) hWMem (fun s l => hz.bounded_images_form_sublattice _ _ (hWMem l)) hPdW
       heq hEvalMatrix
     refine ⟨fun u hu => ⟨(huMem21 ⟨u, hu⟩).1, fun h0 => ?_⟩, fun l => z.val (W l),
@@ -492,13 +492,13 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
         rw [e] at this; exact this
       · have hEvalNe60 := hSecondEvalNe u
         have hq : z.val (u : P.L) = aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (numer6 u) *
-            (aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (primeIndex u))⁻¹ := by
+            (aeval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (map_u_eq_swapped_level u))⁻¹ := by
           rw [← (hFirstEvalMemAndVal u).2, ← (huMem21 u).2, (hSecondEvalMemAndVal u).2, mul_inv_cancel_right₀ hEvalNe60]
         rw [hq]
         refine (ht_mul_le _ _).trans ?_
         rw [ht_inv2]
         have h1 := hE F (M × φ) g (numer6 u) (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (haBounded u)
-        have h2 := hE F (M × φ) g (primeIndex u) (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (hbBounded u)
+        have h2 := hE F (M × φ) g (map_u_eq_swapped_level u) (fun p : M × φ => residueValue (x p.1) (Φ p.2)) (hbBounded u)
         linarith
       · refine mul_le_mul_of_nonneg_right (by exact_mod_cast hNLe) ?_
         have := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) =>

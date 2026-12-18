@@ -12,8 +12,8 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Lattice3.X
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius NumberField
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators)
-theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShimuraBounds2.GroundRelation F) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.CentralizerSimilitudeCongr (PureShimuraBounds2.hxPolar F) := by
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex)
+theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.CentralizerSimilitudeCongr (PureShimuraBounds2.hxPolar F) := by
   intro D M R sd lm hRel
   have ch := g.selectCoordinateBlock sd.1
   have lv := fun N => (canonical_heights_holds3 D N).1
@@ -36,7 +36,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
     refine (Commute.sum_right _ _ _ fun γ m => ?_).smul_right _
     rw [map_zsmul]
     exact (h _ ⟨_, ⟨γ, (q γ m).1, pow_one _⟩, rfl⟩).smul_right _
-  have c2 := PureShimuraBounds2.M.natAbs_det_le_of_entry_bound g (show PureShimuraBounds2.ContainsSpecialLinear2 (F R) from ch.1.trans ch.2.1) (sd.2.1.1.trans ch.2.1) (E := killingMatrix2 D.L ℤ) (PureShimuraBounds2.M.abs_trace_mul_le g sd)
+  have c2 := PureShimuraBounds2.M.natAbs_det_le_of_entry_bound g (show PureShimuraBounds2.ScaleAtLeast65536 (F R) from ch.1.trans ch.2.1) (sd.2.1.1.trans ch.2.1) (E := killingMatrix2 D.L ℤ) (PureShimuraBounds2.M.abs_trace_mul_le g sd)
   replace c2 : ((killingMatrix2 D.L ℤ).det * c).natAbs ≤ PureShimuraBounds2.hxPolar F R := (Int.natAbs_mul _ _).trans_le ((g.mul (F (F (F R))) c2).trans (by omega))
   have κ : ∀ (A : Type) [CommRing A], (killingMatrix2 D.L A).det = ((killingMatrix2 D.L ℤ).det : ℤ) := fun A _ => ((Int.castRingHom A).map_det (killingMatrix2 D.L ℤ)).symm
   replace c0 : (killingMatrix2 D.L ℤ).det * c ≠ 0 := mul_ne_zero (fun z => killing_det_ne_zero (R := ℚ) D.mem (by simp [κ ℚ, z])) c0
@@ -52,7 +52,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
       fun {Δ Δ' _ _} a b c => by
         rw [← map_mul, show Δ * Δ' = (p ^ i) ^ 2 • 1 from intMatrixToRat_injective (by rw [map_mul, a, b, smul_mul_smul_comm, c, map_nsmul, map_one, sq]),
           map_nsmul, map_one, ← Nat.cast_pow, Nat.cast_smul_eq_nsmul]
-    have := normalize_with_positions (hc A) (reduced_unit_automorph_and_inv w hPos13 z).2 (reduced_unit_automorph_and_inv w hPos13 z).1 (j d1 d2 b') (j d2 d1 b) (right_independent_of_basis_change fun x => congrArg _ (intMatrixToRat_injective (by
+    have := killing_det_smul_sub_mul_eq_zero (hc A) (reduced_unit_automorph_and_inv w hPos13 z).2 (reduced_unit_automorph_and_inv w hPos13 z).1 (j d1 d2 b') (j d2 d1 b) (right_independent_of_basis_change fun x => congrArg _ (intMatrixToRat_injective (by
       rw [map_nsmul, map_mul, map_mul, RingHom.mapMatrix_apply _ (ad _ _ _), RingHom.mapMatrix_apply _ (ad _ _ _), ← scaleFilter, ← scaleFilter, ← modularAction,
         ← RingHom.mapMatrix_apply, d2, smul_mul_assoc, hβ.1, smul_mulVec, ad_eq_ad_linear (_ • _), map_nsmul, smul_mul_smul_comm, smul_smul]; rfl)))
       p1 p2 hPiAnnihil (by
@@ -92,7 +92,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
     have a2 := pairEntry d1 x y
     simp at a1 a2 ⊢
     rw [← a1, a2]; ring
-  obtain ⟨N, ι, _, y, z, hPos13, h1, h2⟩ := proj f670928 D
+  obtain ⟨N, ι, _, y, z, hPos13, h1, h2⟩ := proj hIdempotentExists D
   obtain ⟨s, N', q, r⟩ := Nat.exists_eq_pow_mul_and_not_dvd (mul_ne_zero (Int.natAbs_ne_zero.2 c0) hPos13.ne') p hp.one_lt.ne'
   obtain ⟨J, hJEq⟩ : ∃ J, J = j + (s + i * 6) := ⟨_, rfl⟩
   let π : SquareMatrix D.n v.V := ∑ k, (⟨_, PairingBoxLowerBound.mem_of_isIntegral6 v.V (h1 k).1⟩ : v.V) • intCastMatrixHom _ (z k)
@@ -103,7 +103,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
   obtain ⟨h2, h3, h4⟩ := h2 _ (m v.V.subtype).2
   have z0 : ((p ^ J : ℕ) : _ ⧸ Ideal.span {(p : v.V) ^ J}) = 0 := by
     rw [← map_natCast f, Nat.cast_pow]; exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self _)
-  have cm : ∀ B, Commute (v.V.subtype.mapMatrix π) (criterion_of_coordinate_denominators (intCastMatrixHom ℚ B)) → Commute (f.mapMatrix π) (intCastMatrixHom _ B) := fun B c => (m f).1 B ▸ Commute.map
+  have cm : ∀ B, Commute (v.V.subtype.mapMatrix π) (ratMatrixToComplex (intCastMatrixHom ℚ B)) → Commute (f.mapMatrix π) (intCastMatrixHom _ B) := fun B c => (m f).1 B ▸ Commute.map
     (map_injective Subtype.val_injective (show v.V.subtype.mapMatrix _ = v.V.subtype.mapMatrix _ by
       rw [map_mul, map_mul, (m _).1]; convert c.eq <;> (ext; simp))) _
   have off : ∀ α β B, IsAdapted v D J α β → intCastMatrixHom ℚ B = α - β → intCastMatrixHom _ B * f.mapMatrix π = 0 := fun α β B o e => Matrix.ext fun a b => by
@@ -114,7 +114,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
   have := k _ _ (f.mapMatrix π) (pow_pos hp.pos J) z0 (fun x => (m f).2 ▸ .sum_left _ _ _ fun k _ => (commute_intCast_ad_of_commute (h1 k).2 x).smul_left _)
     ((m f).2 ▸ .sum_left _ _ _ fun k _ => Commute.smul_left (show _ = _ by
       rw [← map_mul, ← map_mul, cast_eq_of_congr_of_char z0 (hwProp _ (h1 k).2 _ (pow_pos hp.pos J))]) _)
-    (cm _ (by rw [d2, show criterion_of_coordinate_denominators (p ^ i • β) = p ^ i • criterion_of_coordinate_denominators β from map_nsmul (Rat.castHom ℂ).mapMatrix _ β]; exact (h2 _ _ b hβ).smul_right _)) fun γ a =>
+    (cm _ (by rw [d2, show ratMatrixToComplex (p ^ i • β) = p ^ i • ratMatrixToComplex β from map_nsmul (Rat.castHom ℂ).mapMatrix _ β]; exact (h2 _ _ b hβ).smul_right _)) fun γ a =>
       ⟨cm _ (h2 _ _ (cast_integral_matrix_inv_products γ).1 ((canonical_heights_holds3 D M).2 γ ((lv _ _).1 a).1).2.2), by
         obtain ⟨d, d', e1, e2, -, e3⟩ := h J γ a
         rw [one_mul] at e3

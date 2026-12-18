@@ -25,12 +25,12 @@ variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B 
 
 namespace GeometricPoint2
 omit [DecidableEq B] in
-private theorem hSetMeasurable (P : Orthogonal2) : MeasurableSet (P.admissibleRegion : Set (logT B)) := by
-  unfold Orthogonal2.admissibleRegion lowerUnit; measurability
+private theorem hSetMeasurable (P : AuxiliaryEstimateParameters) : MeasurableSet (P.admissibleRegion : Set (logT B)) := by
+  unfold AuxiliaryEstimateParameters.admissibleRegion lowerUnit; measurability
 
 omit [DecidableEq B] in
-private theorem hMeasSet2 (P : Orthogonal2) : MeasurableSet (P.boundedStrip : Set (logT B)) := by
-  unfold Orthogonal2.boundedStrip Orthogonal2.sumStrip lowerUnit; measurability
+private theorem hMeasSet2 (P : AuxiliaryEstimateParameters) : MeasurableSet (P.boundedStrip : Set (logT B)) := by
+  unfold AuxiliaryEstimateParameters.boundedStrip AuxiliaryEstimateParameters.sumStrip lowerUnit; measurability
 
 variable (X : GeometricPoint2 p Ω j κ)
 theorem cell_projection_spec : X.e Set.univ = 1 ∧
@@ -39,11 +39,11 @@ theorem cell_projection_spec : X.e Set.univ = 1 ∧
     (∀ E, MeasurableSet E → Sub.mapEnd (X.e E) ⊤ = X.C.cell E) ∧
     ∀ S, X.C.IsCellSplit S ↔ ∀ E, MeasurableSet E → Sub.mapEnd (X.e E) S ≤ S :=
   (exists_cell_projections X.C).choose_spec
-theorem baseKernel_le_main (P : Orthogonal2) : X.baseKernel P ≤ X.M P :=
+theorem baseKernel_le_main (P : AuxiliaryEstimateParameters) : X.baseKernel P ≤ X.M P :=
   X.C.cell_mono_ae ((hSetMeasurable P).diff (hMeasSet2 P)) (hSetMeasurable P) Set.diff_subset.eventuallyLE
-abbrev SquareMatrix (P : Orthogonal2) : FiniteRankModel.{0} (PrimeFieldClosure2 p) := Ω.interval (X.baseKernel P) (X.M P) (X.baseKernel_le_main P)
-abbrev translateWitt (P : Orthogonal2) (S : Ω.Sub Unit) : (X.SquareMatrix P).Sub Unit := intervalMap (X.baseKernel_le_main P) Unit S
-def dependsOn (P : Orthogonal2) (D : ℕ) (ω : logT B) (β : B) : ℤ :=
+abbrev SquareMatrix (P : AuxiliaryEstimateParameters) : FiniteRankModel.{0} (PrimeFieldClosure2 p) := Ω.interval (X.baseKernel P) (X.M P) (X.baseKernel_le_main P)
+abbrev translateWitt (P : AuxiliaryEstimateParameters) (S : Ω.Sub Unit) : (X.SquareMatrix P).Sub Unit := intervalMap (X.baseKernel_le_main P) Unit S
+def dependsOn (P : AuxiliaryEstimateParameters) (D : ℕ) (ω : logT B) (β : B) : ℤ :=
   ⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ - ⌊(ω β).1 * (p : ℝ) ^ D⌋
 
 private theorem cell_mono2 {E F : Set (logT B)} (hE : MeasurableSet E) (hF : MeasurableSet F)
@@ -89,7 +89,7 @@ private theorem stab_of_commute_projection {f : Ω.toSubmoduleModel.endomorphism
   ⟨hE, by
     rw [← X.cell_projection_spec.2.2.2.1 E hE, ← Sub.mapEnd_mul, h.eq]; exact EndomorphismTheory.endoMap_mul_top_le _ _⟩
 
-private theorem mem_stabilizer_of_coord_stability (P : Orthogonal2) {f : Ω.toSubmoduleModel.endomorphismAlgebra}
+private theorem mem_stabilizer_of_coord_stability (P : AuxiliaryEstimateParameters) {f : Ω.toSubmoduleModel.endomorphismAlgebra}
     (hWitness : ∀ F : Set (B → ℝ), MeasurableSet F → Commute f (X.e (lowerUnit ⁻¹' F)))
     (hx : ∀ β (a : ℝ), (X.C.cell {ω | a ≤ (ω β).2}).mapEnd f ≤ X.C.cell {ω | a ≤ (ω β).2}) :
     f ∈ intervalStabilizer (X.baseKernel P) (X.M P) := by
@@ -100,20 +100,20 @@ private theorem mem_stabilizer_of_coord_stability (P : Orthogonal2) {f : Ω.toSu
     ⟨measurableSet_le measurable_const (by fun_prop), hx β a⟩
   have hM : X.Stab f P.admissibleRegion := by
     convert X.stab_finset_iInter (fun β => (v β P.A).inter2 (x β 0)) Finset.univ using 1
-    ext; simp [Orthogonal2.admissibleRegion]
+    ext; simp [AuxiliaryEstimateParameters.admissibleRegion]
   have hK : X.Stab f (P.admissibleRegion \ P.boundedStrip) := by
     convert hM.inter2 (X.stab_finset_iUnion (fun β => (v β (P.A + P.Δ)).union2 (x β P.R)) Finset.univ)
       using 1
-    ext ω; simp only [Orthogonal2.admissibleRegion, Orthogonal2.boundedStrip, Orthogonal2.sumStrip, Set.mem_diff, Set.mem_inter_iff, Set.mem_iUnion,
+    ext ω; simp only [AuxiliaryEstimateParameters.admissibleRegion, AuxiliaryEstimateParameters.boundedStrip, AuxiliaryEstimateParameters.sumStrip, Set.mem_diff, Set.mem_inter_iff, Set.mem_iUnion,
       Set.mem_setOf_eq, Set.mem_union, Finset.mem_univ, exists_const]; grind
   exact show _ ∧ _ from ⟨hM.2, hK.2⟩
 
-private theorem cell_projection_mem_stabilizer (P : Orthogonal2) {E : Set (logT B)} (hE : MeasurableSet E) :
+private theorem cell_projection_mem_stabilizer (P : AuxiliaryEstimateParameters) {E : Set (logT B)} (hE : MeasurableSet E) :
     X.e E ∈ intervalStabilizer (X.baseKernel P) (X.M P) :=
   show _ ∧ _ from ⟨(X.cell_projection_spec.2.2.2.2 _).1 (X.C.cell_isCellSplit (hSetMeasurable P)) E hE,
     (X.cell_projection_spec.2.2.2.2 _).1 (X.C.cell_isCellSplit ((hSetMeasurable P).diff (hMeasSet2 P))) E hE⟩
 
-private theorem interval_cell_le_of_strip_subset (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem interval_cell_le_of_strip_subset (P : AuxiliaryEstimateParameters) {E F : Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) (h : E ∩ P.boundedStrip ⊆ F) : X.translateWitt P (X.C.cell E) ≤ X.translateWitt P (X.C.cell F) := by
   refine (IntervalAction.quotient_image_le_iff _).2 ?_
   rw [GeometricPoint2.M, GeometricPoint2.baseKernel, ← X.C.cellInter _ _ hE (hSetMeasurable P), ← X.C.cellInter _ _ hF (hSetMeasurable P),
@@ -123,32 +123,32 @@ private theorem interval_cell_le_of_strip_subset (P : Orthogonal2) {E F : Set (l
   by_cases g : ω ∈ P.boundedStrip
   exacts [.inl ⟨h ⟨e, g⟩, m⟩, .inr ⟨m, g⟩]
 
-private def intervalProjection2 (P : Orthogonal2) (E : Set (logT B)) : (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra :=
+private def intervalProjection2 (P : AuxiliaryEstimateParameters) (E : Set (logT B)) : (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra :=
   IntervalAction.act2 (X.baseKernel_le_main P) (X.e E)
 
-private theorem intervalProjection_map_top (P : Orthogonal2) {E : Set (logT B)} (hE : MeasurableSet E) :
+private theorem intervalProjection_map_top (P : AuxiliaryEstimateParameters) {E : Set (logT B)} (hE : MeasurableSet E) :
     Sub.mapEnd (X.intervalProjection2 P E) ⊤ = X.translateWitt P (X.C.cell E) := by
   rw [intervalProjection2, ← IntervalAction.quotient_image_top (X.baseKernel_le_main P), IntervalAction.interval_map_map_action (X.cell_projection_mem_stabilizer P hE) le_rfl,
     show (X.M P).mapEnd (X.e E) = _ from X.map_cell_projection_eq_inter hE (hSetMeasurable P)]
   exact le_antisymm (X.interval_cell_le_of_strip_subset P (hE.inter (hSetMeasurable P)) hE fun _ h => h.1.1)
     (X.interval_cell_le_of_strip_subset P hE (hE.inter (hSetMeasurable P)) fun _ h => ⟨h.1, fun β => ⟨(h.2.1 β).1, (h.2.2 β).1⟩⟩)
 
-private theorem intervalProjection_eq_zero_of_empty (P : Orthogonal2) {E : Set (logT B)} (hE : MeasurableSet E)
+private theorem intervalProjection_eq_zero_of_empty (P : AuxiliaryEstimateParameters) {E : Set (logT B)} (hE : MeasurableSet E)
     (h : E ∩ P.boundedStrip ⊆ ∅) : X.intervalProjection2 P E = 0 :=
   EndomorphismTheory.endoMap_top_eq_bot_iff.1 <| by
     rw [X.intervalProjection_map_top P hE]
     exact le_bot_iff.1 ((X.interval_cell_le_of_strip_subset P hE .empty h).trans_eq
       (by rw [X.C.cell_empty]; exact interval_map_bot _ _))
 
-private theorem intervalProjection_inter (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem intervalProjection_inter (P : AuxiliaryEstimateParameters) {E F : Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) : X.intervalProjection2 P (E ∩ F) = X.intervalProjection2 P E * X.intervalProjection2 P F := by
   rw [intervalProjection2, intervalProjection2, intervalProjection2, X.cell_projection_spec.2.1 E F hE hF, IntervalAction.arithmeticAction_mul_apply (X.cell_projection_mem_stabilizer P hE) (X.cell_projection_mem_stabilizer P hF)]
 
-private theorem intervalProjection_disjoint_union (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem intervalProjection_disjoint_union (P : AuxiliaryEstimateParameters) {E F : Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) (h : Disjoint E F) : X.intervalProjection2 P (E ∪ F) = X.intervalProjection2 P E + X.intervalProjection2 P F := by
   rw [intervalProjection2, intervalProjection2, intervalProjection2, X.cell_projection_spec.2.2.1 E F hE hF h, IntervalAction.arithmeticAction_add_apply (X.cell_projection_mem_stabilizer P hE) (X.cell_projection_mem_stabilizer P hF)]
 
-private theorem intervalProjection_eq_of_strip_eq (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem intervalProjection_eq_of_strip_eq (P : AuxiliaryEstimateParameters) {E F : Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) (h : E ∩ P.boundedStrip = F ∩ P.boundedStrip) : X.intervalProjection2 P E = X.intervalProjection2 P F := by
   have k : ∀ G, MeasurableSet G → X.intervalProjection2 P G = X.intervalProjection2 P (G ∩ P.boundedStrip) := fun G hG => by
     rw [← add_zero (X.intervalProjection2 P (G ∩ P.boundedStrip)), ← X.intervalProjection_eq_zero_of_empty P (hG.diff (hMeasSet2 P)) fun _ h => h.1.2 h.2,
@@ -157,7 +157,7 @@ private theorem intervalProjection_eq_of_strip_eq (P : Orthogonal2) {E F : Set (
   rw [k E hE, k F hF, h]
 
 variable (p) in
-private def eval2 (P : Orthogonal2) (D : ℕ) (H : Set (B → ℕ)) : Set (logT B) :=
+private def eval2 (P : AuxiliaryEstimateParameters) (D : ℕ) (H : Set (B → ℕ)) : Set (logT B) :=
   {ω | ∃ h ∈ H, ∀ β, dependsOn (p := p) P D ω β = h β}
 
 omit [DecidableEq B] [Fact p.Prime] in
@@ -169,33 +169,33 @@ private theorem measurableSet_weight (D : ℕ) (k : B → ℤ) : MeasurableSet (
   measurable_floor_scaled_coords (p := p) D (MeasurableSet.of_discrete (s := {k' : B → ℤ | ∀ β, k' β = k β}))
 
 omit [DecidableEq B] [Fact p.Prime] in
-private theorem measurableSet_degree_fiber (P : Orthogonal2) (D : ℕ) (H : Set (B → ℕ)) :
+private theorem measurableSet_degree_fiber (P : AuxiliaryEstimateParameters) (D : ℕ) (H : Set (B → ℕ)) :
     MeasurableSet (eval2 p P D H) :=
   measurable_floor_scaled_coords (p := p) D (MeasurableSet.of_discrete
     (s := {k : B → ℤ | ∃ h ∈ H, ∀ β, ⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ - k β = h β}))
 
 variable (p) in
-private def level2 (P : Orthogonal2) (D : ℕ) (h : B → ℕ) : B → ℤ :=
+private def level2 (P : AuxiliaryEstimateParameters) (D : ℕ) (h : B → ℕ) : B → ℤ :=
   fun β => ⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ - h β
 
 omit [Fintype B] [DecidableEq B] [Fact p.Prime] in
-private theorem degree_fiber_singleton_eq_weight (P : Orthogonal2) (D : ℕ) (h : B → ℕ) :
+private theorem degree_fiber_singleton_eq_weight (P : AuxiliaryEstimateParameters) (D : ℕ) (h : B → ℕ) :
     eval2 p P D {h} = grading_rep (p := p) D (level2 p P D h) := by
   ext; simp only [eval2, grading_rep, level2, dependsOn, Set.mem_singleton_iff, exists_eq_left, Set.mem_setOf_eq]
   exact forall_congr' fun _ => by omega
 
 omit [Fintype B] [DecidableEq B] [Fact p.Prime] in
-private theorem degree_fiber_disjoint (P : Orthogonal2) (D : ℕ) {H H' : Set (B → ℕ)} (h : Disjoint H H') :
+private theorem degree_fiber_disjoint (P : AuxiliaryEstimateParameters) (D : ℕ) {H H' : Set (B → ℕ)} (h : Disjoint H H') :
     Disjoint (eval2 p P D H) (eval2 p P D H') :=
   Set.disjoint_left.2 fun _ ⟨a, ha, haEq⟩ ⟨b, hb, hbEq⟩ => Set.disjoint_left.1 h ha
     ((funext fun β => Nat.cast_injective ((haEq β).symm.trans (hbEq β)) : a = b) ▸ hb)
 
 variable (p B) in
-private def box (P : Orthogonal2) (D : ℕ) : Finset (B → ℕ) := Fintype.piFinset fun _ =>
+private def box (P : AuxiliaryEstimateParameters) (D : ℕ) : Finset (B → ℕ) := Fintype.piFinset fun _ =>
   Finset.range ((⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ - ⌊(P.A - P.R) * (p : ℝ) ^ D⌋).toNat + 1)
 
 omit [Fact p.Prime] in
-private theorem mem_box_fiber_of_mem_boundedStrip (P : Orthogonal2) (D : ℕ) {ω : logT B} (hω : ω ∈ P.boundedStrip) :
+private theorem mem_box_fiber_of_mem_boundedStrip (P : AuxiliaryEstimateParameters) (D : ℕ) {ω : logT B} (hω : ω ∈ P.boundedStrip) :
     ω ∈ eval2 p P D (box B p P D) := by
   have b : ∀ β, ⌊(P.A - P.R) * (p : ℝ) ^ D⌋ ≤ ⌊(ω β).1 * (p : ℝ) ^ D⌋ ∧
       ⌊(ω β).1 * (p : ℝ) ^ D⌋ ≤ ⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ := fun β => by
@@ -206,14 +206,14 @@ private theorem mem_box_fiber_of_mem_boundedStrip (P : Orthogonal2) (D : ℕ) {�
     have := b β <;> (try dsimp only) <;> unfold dependsOn <;> omega
 
 omit [Fact p.Prime] in
-private theorem fiber_inter_box_on_boundedStrip (P : Orthogonal2) (D : ℕ) (H : Set (B → ℕ)) :
+private theorem fiber_inter_box_on_boundedStrip (P : AuxiliaryEstimateParameters) (D : ℕ) (H : Set (B → ℕ)) :
     eval2 p P D (H ∩ box B p P D) ∩ P.boundedStrip = eval2 p P D H ∩ P.boundedStrip := by
   ext ω
   refine ⟨fun ⟨⟨h, hh, e⟩, r⟩ => ⟨⟨h, hh.1, e⟩, r⟩, fun ⟨⟨h, hh, e⟩, r⟩ => ⟨?_, r⟩⟩
   obtain ⟨h', hb, e'⟩ := mem_box_fiber_of_mem_boundedStrip P D r
   exact ⟨h, ⟨hh, (funext fun β => Nat.cast_injective ((e β).symm.trans (e' β)) : h = h') ▸ hb⟩, e⟩
 
-private theorem sum_singleton_intervalProjections (P : Orthogonal2) (D : ℕ) (s : Finset (B → ℕ)) :
+private theorem sum_singleton_intervalProjections (P : AuxiliaryEstimateParameters) (D : ℕ) (s : Finset (B → ℕ)) :
     ∑ h ∈ s, X.intervalProjection2 P (eval2 p P D {h}) = X.intervalProjection2 P (eval2 p P D s) := by
   induction s using Finset.induction_on with
   | empty =>
@@ -224,23 +224,23 @@ private theorem sum_singleton_intervalProjections (P : Orthogonal2) (D : ℕ) (s
       (measurableSet_degree_fiber P D _) (degree_fiber_disjoint P D (Set.disjoint_singleton_left.2 ha))]
     congr 1; ext; simp [eval2, or_and_right, exists_or]
 
-private theorem mem_box_of_projection_ne_zero (P : Orthogonal2) (D : ℕ) (h : B → ℕ) (ne : X.intervalProjection2 P (eval2 p P D {h}) ≠ 0) :
+private theorem mem_box_of_projection_ne_zero (P : AuxiliaryEstimateParameters) (D : ℕ) (h : B → ℕ) (ne : X.intervalProjection2 P (eval2 p P D {h}) ≠ 0) :
     h ∈ box B p P D := by
   by_contra hb
   refine ne (X.intervalProjection_eq_zero_of_empty P (measurableSet_degree_fiber P D _) ?_)
   rw [← fiber_inter_box_on_boundedStrip, Set.singleton_inter_eq_empty.2 hb]
   exact fun _ ⟨⟨_, h, _⟩, _⟩ => h
 
-private def boxProjections (P : Orthogonal2) (D : ℕ) : (B → ℕ) →₀ (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra :=
+private def boxProjections (P : AuxiliaryEstimateParameters) (D : ℕ) : (B → ℕ) →₀ (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra :=
   Finsupp.onFinset (box B p P D) (fun h => X.intervalProjection2 P (eval2 p P D {h})) (X.mem_box_of_projection_ne_zero P D)
 
-private theorem sum_graded_projections_eq_one (P : Orthogonal2) (D : ℕ) : (X.boxProjections P D).sum (fun _ f => f) = 1 := by
+private theorem sum_graded_projections_eq_one (P : AuxiliaryEstimateParameters) (D : ℕ) : (X.boxProjections P D).sum (fun _ f => f) = 1 := by
   rw [boxProjections, Finsupp.onFinset_sum _ fun _ => rfl, X.sum_singleton_intervalProjections,
     X.intervalProjection_eq_of_strip_eq P (measurableSet_degree_fiber P D _) .univ (by
       ext ω; exact ⟨fun h => ⟨trivial, h.2⟩, fun h => ⟨mem_box_fiber_of_mem_boundedStrip P D h.2, h.2⟩⟩),
     intervalProjection2, X.cell_projection_spec.1, IntervalAction.arithmeticAction_one_apply]
 
-private def intervalGrading (P : Orthogonal2) (D : ℕ) : respectsWeights (X.SquareMatrix P) (B → ℕ) where
+private def intervalGrading (P : AuxiliaryEstimateParameters) (D : ℕ) : respectsWeights (X.SquareMatrix P) (B → ℕ) where
   π := X.boxProjections P D
   idem h := (X.intervalProjection_inter P (measurableSet_degree_fiber P D _) (measurableSet_degree_fiber P D _)).symm.trans
     (by rw [Set.inter_self]; rfl)
@@ -249,11 +249,11 @@ private def intervalGrading (P : Orthogonal2) (D : ℕ) : respectsWeights (X.Squ
     exact X.intervalProjection_eq_zero_of_empty P .empty Set.inter_subset_left)
   total := X.sum_graded_projections_eq_one P D
 
-private theorem intervalGrading_proj_eq (P : Orthogonal2) (D : ℕ) (h : B → ℕ) :
+private theorem intervalGrading_proj_eq (P : AuxiliaryEstimateParameters) (D : ℕ) (h : B → ℕ) :
     (X.intervalGrading P D).π h = IntervalAction.act2 (X.baseKernel_le_main P) (X.e (grading_rep (p := p) D (level2 p P D h))) :=
   congrArg (IntervalAction.act2 (X.baseKernel_le_main P) ∘ X.e) (degree_fiber_singleton_eq_weight P D h)
 
-private theorem intervalGrading_sub_eq (P : Orthogonal2) (D : ℕ) (H : Set (B → ℕ)) :
+private theorem intervalGrading_sub_eq (P : AuxiliaryEstimateParameters) (D : ℕ) (H : Set (B → ℕ)) :
     (X.intervalGrading P D).sub2 H = X.translateWitt P (X.C.cell (eval2 p P D H)) := by
   classical
   have e : (X.intervalGrading P D).prob H = ∑ h ∈ box B p P D, if h ∈ H then X.intervalProjection2 P (eval2 p P D {h}) else 0 :=
@@ -263,7 +263,7 @@ private theorem intervalGrading_sub_eq (P : Orthogonal2) (D : ℕ) (H : Set (B �
       rw [← fiber_inter_box_on_boundedStrip P D H]; congr 2; ext; simp [and_comm]),
     X.intervalProjection_map_top P (measurableSet_degree_fiber P D H)]
 
-private theorem exists_graded_interval_action_coeffs (P : Orthogonal2) {D : ℕ} {F : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → Ω.toSubmoduleModel.endomorphismAlgebra}
+private theorem exists_graded_interval_action_coeffs (P : AuxiliaryEstimateParameters) {D : ℕ} {F : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → Ω.toSubmoduleModel.endomorphismAlgebra}
     (hF : X.HasGradedPolynomialBlocks D F) (keep : ∀ ξ, F ξ ∈ intervalStabilizer (X.baseKernel P) (X.M P)) :
     ∃ co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra,
       (∀ ξ, IntervalAction.act2 (X.baseKernel_le_main P) (F ξ) = evaluate2 co ξ) ∧
@@ -303,7 +303,7 @@ private theorem block_eq_zero_of_first_coord_gap {D c : ℕ} {f : Ω.toSubmodule
 end GeometricPoint2
 
 namespace ApproximateWittAction
-variable {X : GeometricPoint2 p Ω j κ} {D c : ℕ} (u : ApproximateWittAction X D c) (P : Orthogonal2)
+variable {X : GeometricPoint2 p Ω j κ} {D c : ℕ} (u : ApproximateWittAction X D c) (P : AuxiliaryEstimateParameters)
 private theorem mem_interval_stabilizer (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) :
     (u.U ξ).1 ∈ intervalStabilizer (X.baseKernel P) (X.M P) :=
   X.mem_stabilizer_of_coord_stability P (u.over2 ξ) fun β a => (u.compat4 ξ β a).le
@@ -333,7 +333,7 @@ private theorem interval_defect_block_eq_zero (ξ ε : WittPolynomials.Coordinat
     X.block_eq_zero_of_first_coord_gap (u.valBound2 ξ ε β) (by simp only [GeometricPoint2.level2]; omega), IntervalAction.arithmeticAction_zero_apply]
 end ApproximateWittAction
 
-theorem nonempty_interval_dimension_model {X : GeometricPoint2 p Ω j κ} {D c : ℕ} (u : ApproximateWittAction X D c) (P : Orthogonal2) :
+theorem nonempty_interval_dimension_model {X : GeometricPoint2 p Ω j κ} {D c : ℕ} (u : ApproximateWittAction X D c) (P : AuxiliaryEstimateParameters) :
     ∃ w : IntervalDimensionModel (X.SquareMatrix P) j (c + 1),
       (∀ H : Set (B → ℕ),
         w.G.sub2 H = X.translateWitt P (X.C.cell {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β})) ∧
@@ -346,14 +346,14 @@ theorem nonempty_interval_dimension_model {X : GeometricPoint2 p Ω j κ} {D c :
     X.intervalGrading_sub_eq P D, fun ξ S hS => IntervalAction.interval_map_map_action (u.mem_interval_stabilizer P ξ) hS⟩
 
 omit [Fintype B] [DecidableEq B] [Fact p.Prime] in
-private theorem scaled_reflected_coord_error_lt_one (P : Orthogonal2) (D : ℕ) {ω : logT B} {β : B} {h : ℕ}
+private theorem scaled_reflected_coord_error_lt_one (P : AuxiliaryEstimateParameters) (D : ℕ) {ω : logT B} {β : B} {h : ℕ}
     (e : GeometricPoint2.dependsOn (p := p) P D ω β = h) : |P.y ω β * (p : ℝ) ^ D - h| < 1 := by
   have := congrArg (Int.cast : ℤ → ℝ) e; push_cast [GeometricPoint2.dependsOn] at this
   have := Int.floor_le ((P.A + P.Δ) * (p : ℝ) ^ D)
   have := Int.lt_floor_add_one ((P.A + P.Δ) * (p : ℝ) ^ D)
   have := Int.floor_le ((ω β).1 * (p : ℝ) ^ D)
   have := Int.lt_floor_add_one ((ω β).1 * (p : ℝ) ^ D)
-  rw [abs_lt, Orthogonal2.y, sub_mul]; constructor <;> linarith
+  rw [abs_lt, AuxiliaryEstimateParameters.y, sub_mul]; constructor <;> linarith
 
 omit [Fintype B] [DecidableEq B] in
 private theorem relativeDimensionGain_mul_pow_eq (D : ℕ) (d : B → ℕ) (β : B) :
@@ -368,7 +368,7 @@ private theorem index_le_scaledDegree_mul_add (D : ℕ) {d : B → ℕ} {β : B}
     (pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) _)
 
 omit [Fintype B] [DecidableEq B] in
-private theorem reflected_coord_scaledDegree_bound (P : Orthogonal2) {D s : ℕ} (hs : s ≤ p ^ D) {ω : logT B} {β : B} {h : ℕ}
+private theorem reflected_coord_scaledDegree_bound (P : AuxiliaryEstimateParameters) {D s : ℕ} (hs : s ≤ p ^ D) {ω : logT B} {β : B} {h : ℕ}
     {d : B → ℕ} (e : GeometricPoint2.dependsOn (p := p) P D ω β = h) (l : h * p ^ j β ≤ d β ∧ d β ≤ h * p ^ j β + s) :
     |P.y ω β - relativeDimensionGain p j D d β| ≤ 2 := by
   have p1 : (1 : ℝ) ≤ p := Nat.one_le_cast.2 (Fact.out : p.Prime).one_lt.le
@@ -394,10 +394,10 @@ private theorem lift_bot2 : g.lift ⊥ = ⊥ :=
   CompleteValuedLattice.eq_bot_of_val_nonpos ((g.upperBound5 ⊥).trans (by rw [dim_bot, mul_zero]))
 end GradedRepresentationLift
 
-private theorem GeometricPoint2.translateWitt_top_eq_top (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) : X.translateWitt P ⊤ = ⊤ :=
+private theorem GeometricPoint2.translateWitt_top_eq_top (X : GeometricPoint2 p Ω j κ) (P : AuxiliaryEstimateParameters) : X.translateWitt P ⊤ = ⊤ :=
   top_unique ((IntervalAction.quotient_image_top _).symm.trans_le ((intervalMap _ Unit).mono le_top))
 
-private theorem GeometricPoint2.interval_dim_le_one (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (S : Ω.Sub Unit) : size2 (X.translateWitt P S) ≤ 1 := by
+private theorem GeometricPoint2.interval_dim_le_one (X : GeometricPoint2 p Ω j κ) (P : AuxiliaryEstimateParameters) (S : Ω.Sub Unit) : size2 (X.translateWitt P S) ≤ 1 := by
   have t : size2 (⊤ : Ω.Sub Unit) = 1 := by
     rw [← X.C.cellUniv, ← val_eq_dim, X.C.valCell _ .univ, X.law, coordinateFamily]; simp
   refine (IntervalAction.val_subquotientMap _ S).trans_le ?_
@@ -408,14 +408,14 @@ private theorem indicator_pairing_eq_sum_first (T : Finset B) (ω : logT B) : ra
   simp [ratio_scalar_descends, ratIndicator, apply_ite, ite_mul, Finset.sum_ite_mem]
 
 section Mod
-variable {X : GeometricPoint2 p Ω j κ} {P : Orthogonal2} {D c s : ℕ} {η : ℝ} {w : IntervalDimensionModel (X.SquareMatrix P) j (c + 1)}
+variable {X : GeometricPoint2 p Ω j κ} {P : AuxiliaryEstimateParameters} {D c s : ℕ} {η : ℝ} {w : IntervalDimensionModel (X.SquareMatrix P) j (c + 1)}
   (g : GradedRepresentationLift w s η) (hw : ∀ H : Set (B → ℕ),
     w.G.sub2 H = X.translateWitt P (X.C.cell {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β}))
 
 omit [DecidableEq B] [Fact p.Prime] in
 private theorem measurableSet_scaledDegree_window (d : B → ℕ) :
     MeasurableSet (P.boundedStrip ∩ {ω : logT B | ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}) :=
-  (GeometricPoint2.hMeasSet2 P).inter (by unfold Orthogonal2.y; measurability)
+  (GeometricPoint2.hMeasSet2 P).inter (by unfold AuxiliaryEstimateParameters.y; measurability)
 
 include hw
 private theorem graded_sub_le_interval_cell {H : Set (B → ℕ)} {F : Set (logT B)} (hF : MeasurableSet F)
@@ -447,7 +447,7 @@ private theorem top (hs : s ≤ p ^ D) (d : B → ℕ) (hd : g.a.G.π d ≠ 0) (
     Set.subset_empty_iff.1 fun ω ⟨r, n⟩ => hlt <| by
       obtain ⟨⟨a1, a2⟩, b1, hUpper35⟩ := And.intro (r.1 β) (r.2 β)
       obtain ⟨c1, c2⟩ := abs_le.1 (n β)
-      unfold Orthogonal2.y lowerUnit at *; linarith
+      unfold AuxiliaryEstimateParameters.y lowerUnit at *; linarith
   refine hd (EndomorphismTheory.endoMap_top_eq_bot_iff.1 (le_bot_iff.1 ?_))
   rw [← g.a.G.setProj_singleton, ← respectsWeights.sub2]
   refine (grade_le_lift_degree_window g hw hs d).trans_eq ?_
@@ -475,7 +475,7 @@ private theorem move (u : ApproximateWittAction X D c) (hc : c + 2 ≤ p ^ D)
     have hb : ∀ β, P.A + P.Δ - 3 - relativeDimensionGain p j D d β + 2 ≤ (ω β).1 := fun β => by
       have h1 := (abs_lt.1 (scaled_reflected_coord_error_lt_one P D (e β))).2
       have h2 := index_le_scaledDegree_mul_add D (l β)
-      unfold Orthogonal2.y at h1; push_cast at h2; nlinarith
+      unfold AuxiliaryEstimateParameters.y at h1; push_cast at h2; nlinarith
     have s := Finset.sum_le_sum fun β (_ : β ∈ T) => hb β
     simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at s
     have : (1 : ℝ) ≤ T.card := by exact_mod_cast hT.card_pos
@@ -489,7 +489,7 @@ private theorem move (u : ApproximateWittAction X D c) (hc : c + 2 ≤ p ^ D)
   rw [X.zero_eq_cell]; exact X.cell_mono2 ((GeometricPoint2.hSetMeasurable P).inter hMeasSet) hMeasSet Set.inter_subset_right
 end Mod
 
-theorem eventually_nonempty_geometric_lift (X : GeometricPoint2 p Ω j κ) {P : Orthogonal2} (hP : P.withinBounds j κ) (c : ℕ) :
+theorem eventually_nonempty_geometric_lift (X : GeometricPoint2 p Ω j κ) {P : AuxiliaryEstimateParameters} (hP : P.withinBounds j κ) (c : ℕ) :
     ∀ᶠ D in atTop, Nonempty (ApproximateWittAction X D c) → Nonempty (AsympMonotone X P D) := by
   have hDeltaPos : 0 < P.Δ := pos_of_mul_pos_right (by linarith [hP.hundred_le_lam]) hP.ε_pos.le
   have hη : 0 < P.ε ^ 2 * (P.r * P.Δ ^ Fintype.card B) :=

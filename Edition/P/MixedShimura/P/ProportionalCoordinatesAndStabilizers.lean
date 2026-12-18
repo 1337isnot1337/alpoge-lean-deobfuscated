@@ -14,10 +14,10 @@ open Matrix Complex Siegel2
 
 variable {g r M : ℕ}
 
-theorem proportional_levelTheta_of_coord {T T' : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (hT' : T' ∈ siegelBlockMatrices g r) (h : Orthogonal2 (co M T) (co M T'))
-    (o : UpperIndex r) : Orthogonal2 (eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)) (eval2 M (tau2 T') (lowerUnit T' *ᵥ normExponent o)) := by
+theorem proportional_levelTheta_of_coord {T T' : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (hT' : T' ∈ siegelBlockMatrices g r) (h : NonzeroScalarProportional (co M T) (co M T'))
+    (o : UpperIndex r) : NonzeroScalarProportional (eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)) (eval2 M (tau2 T') (lowerUnit T' *ᵥ normExponent o)) := by
   obtain ⟨s, hs, e⟩ := h
-  refine ⟨s * ex (quadratic_limit_of_bounded_defect (hSignSq T) o / 2) / ex (quadratic_limit_of_bounded_defect (hSignSq T') o / 2), div_ne_zero (mul_ne_zero hs (ex_ne_zero _)) (ex_ne_zero _),
+  refine ⟨s * ex (quadraticFormValue (hSignSq T) o / 2) / ex (quadraticFormValue (hSignSq T') o / 2), div_ne_zero (mul_ne_zero hs (ex_ne_zero _)) (ex_ne_zero _),
     funext fun c => ?_⟩
   have := congrFun e (o, c)
   rw [Pi.smul_apply, coord_eq_levelTheta_mul_exp hT, coord_eq_levelTheta_mul_exp hT', smul_eq_mul] at this
@@ -25,11 +25,11 @@ theorem proportional_levelTheta_of_coord {T T' : CoordinateFamily (g + r)} (hT :
   ring
 
 theorem levelThetaNull_smul_of_coord {T T' : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (hT' : T' ∈ siegelBlockMatrices g r) {s : ℂ}
-    (e : co M T' = s • co M T) : bound_of_combined_polynomial_families M (tau2 T') = s • bound_of_combined_polynomial_families M (tau2 T) := funext fun c => by
+    (e : co M T' = s • co M T) : thetaConstantAtLevel M (tau2 T') = s • thetaConstantAtLevel M (tau2 T) := funext fun c => by
   rw [Pi.smul_apply, ← coord_none_eq_thetaNull hT.1, ← coord_none_eq_thetaNull hT'.1, e]; rfl
 
-theorem proportional_levelTheta_integer {τ τ' : CoordinateFamily g} (h : Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ')) (a : SymplecticIndex g → ℤ) :
-    Orthogonal2 (eval2 M τ (intVecToReal a)) (eval2 M τ' (intVecToReal a)) := by
+theorem proportional_levelTheta_integer {τ τ' : CoordinateFamily g} (h : NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M τ')) (a : SymplecticIndex g → ℤ) :
+    NonzeroScalarProportional (eval2 M τ (intVecToReal a)) (eval2 M τ' (intVecToReal a)) := by
   obtain ⟨s, hs, e⟩ := h
   refine ⟨s, hs, funext fun c => ?_⟩
   rw [Pi.smul_apply, ← zero_add (intVecToReal a), levelTheta_add_integer_shift, levelTheta_add_integer_shift, theta_at_zero_eq_theta_constants, theta_at_zero_eq_theta_constants, e, Pi.smul_apply, smul_eq_mul,
@@ -55,7 +55,7 @@ theorem hLiftCongr (hG : Good g M c₀ 𝒯) (γ : SubFamily (g + r)) (hγ : γ 
       ∀ i j, (M : ℤ) ∣ γ.1 (e3 g r (.inl i)) (.inr (Fin.natAdd g j)) := by
   obtain ⟨h, hp⟩ := (X.mem_projStabilizer_iff γ).1 hγ
   obtain ⟨-, γ₀, b, c, e0, e⟩ := (X.rho_inv_mul_rho g r).2.2.1 γ h
-  have hn : ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ₀.1 τ)) := fun τ hτ => by
+  have hn : ∀ τ ∈ siegelProof g, NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M (act2 γ₀.1 τ)) := fun τ hτ => by
     obtain ⟨t1, t2, -⟩ := (X.base_ad_cube_mul_vec g r).2.1 τ hτ 0 0 isSymm_zero
     obtain ⟨s, hs, hsProp⟩ := hp _ t1
     have := levelThetaNull_smul_of_coord t1 (X.arithmeticAction_mem_of_terms h t1) hsProp
@@ -92,13 +92,13 @@ theorem hLiftCongr (hG : Good g M c₀ 𝒯) (γ : SubFamily (g + r)) (hγ : γ 
     exact hb i j
 
 theorem sector_and_auxiliary_inputs (hG : Good g M c₀ 𝒯) (T : CoordinateFamily (g + r)) (hT : T ∈ siegelBlockMatrices g r) (T' : CoordinateFamily (g + r)) (hT' : T' ∈ siegelBlockMatrices g r)
-    (hp : Orthogonal2 (co M T) (co M T')) : ∃ γ ∈ degree_closure_realization g r M, T' = act2 γ.1 T := by
+    (hp : NonzeroScalarProportional (co M T) (co M T')) : ∃ γ ∈ degree_closure_realization g r M, T' = act2 γ.1 T := by
   have hM := hG.grading_rep.1
   have h2 : 2 ∣ M := dvd_trans ⟨2, rfl⟩ hG.grading_rep.2.1
   have hM' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'
   obtain ⟨κ, hκ, hKappa⟩ := id hp
   have en := levelThetaNull_smul_of_coord hT hT' hKappa
-  obtain ⟨γ₀, hc, hn, hSep10⟩ : ∃ γ₀ : SubFamily g, CongruentMod (2 * M) γ₀.1 1 ∧ (∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ₀.1 τ))) ∧
+  obtain ⟨γ₀, hc, hn, hSep10⟩ : ∃ γ₀ : SubFamily g, CongruentMod (2 * M) γ₀.1 1 ∧ (∀ τ ∈ siegelProof g, NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M (act2 γ₀.1 τ))) ∧
       tau2 T' = act2 γ₀.1 (tau2 T) := by
     obtain ⟨γ₀, h0, hSep10⟩ := hG.base.sep (tau2 T) hT.2 (tau2 T') hT'.2 ⟨κ, hκ, en⟩
     have hn := ((X.a2 g M 𝒯 hG.grading_rep).1 γ₀).1 h0
@@ -126,8 +126,8 @@ theorem sector_and_auxiliary_inputs (hG : Good g M c₀ 𝒯) (T : CoordinateFam
     (IsSymm.map (((X.m1 g r).1 ℝ 0 0 0 0 0 _ _ 0 0).2.2.2.1.smul _) ofReal)
   obtain ⟨γ, h, c, e, hx⟩ := (X.rho_inv_mul_rho g r).2.2.2 γ₀ ((M : ℤ) • B) (-D.map re) (hDSymm.map _).neg
   obtain ⟨k, hk⟩ := h2
-  have hEigenAction : ∀ S ∈ siegelBlockMatrices g r, ∀ t : ℂ, bound_of_combined_polynomial_families M (act2 γ₀.1 (tau2 S)) = t • bound_of_combined_polynomial_families M (tau2 S) → ∀ o i,
-      co M (act2 γ.1 S) (o, i) = ex (quadratic_limit_of_bounded_defect (local_rules (realMatrix c)) o / 2) * (t * co M S (o, i)) := fun S hS t ht o i => by
+  have hEigenAction : ∀ S ∈ siegelBlockMatrices g r, ∀ t : ℂ, thetaConstantAtLevel M (act2 γ₀.1 (tau2 S)) = t • thetaConstantAtLevel M (tau2 S) → ∀ o i,
+      co M (act2 γ.1 S) (o, i) = ex (quadraticFormValue (local_rules (realMatrix c)) o / 2) * (t * co M S (o, i)) := fun S hS t ht o i => by
     have e1 : leftRightDotProduct (((M : ℤ) • B) *ᵥ pairSupportIndicator o) = M * M * leftRightDotProduct (B *ᵥ pairSupportIndicator o) := by
       simp only [smul_mulVec, leftRightDotProduct, dotProduct, Finset.mul_sum, Function.comp, Pi.smul_apply, smul_eq_mul]
       exact Finset.sum_congr rfl fun _ _ => by ring
@@ -148,7 +148,7 @@ theorem sector_and_auxiliary_inputs (hG : Good g M c₀ 𝒯) (T : CoordinateFam
     ext i j
     simp only [local_rules, Matrix.add_apply, Matrix.sub_apply, Matrix.map_apply, ofReal_add]
     ring
-  have hq : ∀ o, ex (quadratic_limit_of_bounded_defect D o / 2) = 1 := fun o => by
+  have hq : ∀ o, ex (quadraticFormValue D o / 2) = 1 := fun o => by
     obtain ⟨i, hi⟩ := Function.ne_iff.1 ((X.hf g M hM ⟨k, hk⟩ (tau2 T') hT'.2).1 (lowerUnit T' *ᵥ normExponent o))
     have h1 := hEigenAction T hT κ (hSep10 ▸ en) o i
     rw [show κ * co M T (o, i) = co M T' (o, i) from (congrFun hKappa _).symm, coord_eq_levelTheta_mul_exp (X.arithmeticAction_mem_of_terms h hT), coord_eq_levelTheta_mul_exp hT', p1, p2,
@@ -197,7 +197,7 @@ theorem theta_tangent_eq_zero_of_proportional (hG : Good g M c₀ 𝒯) (T : Coo
   have t2 : ∀ t : ℂ, traceOrthogonalCenter (T + t • Δ) = traceOrthogonalCenter T + t • traceOrthogonalCenter Δ := fun _ => rfl
   have hEstimate13 : ∀ t : ℂ, (T + t • Δ).submatrix (Fin.natAdd g) (Fin.natAdd g) =
     T.submatrix (Fin.natAdd g) (Fin.natAdd g) + t • Δ.submatrix (Fin.natAdd g) (Fin.natAdd g) := fun _ => rfl
-  have h0 : ∀ c, deriv (fun t : ℂ => bound_of_combined_polynomial_families M (tau2 T + t • tau2 Δ) c) 0 = s * bound_of_combined_polynomial_families M (tau2 T) c := fun c => by
+  have h0 : ∀ c, deriv (fun t : ℂ => thetaConstantAtLevel M (tau2 T + t • tau2 Δ) c) 0 = s * thetaConstantAtLevel M (tau2 T) c := fun c => by
     simpa only [coord_none_eq_thetaNull (hs _), coord_none_eq_thetaNull hT.1, t1] using hd (none, c)
   have h1 : tau2 Δ = 0 := hG.base.theta_tangent_eq_zero_of_proportional (tau2 T) hT.2 _ s (hΔ.submatrix _) h0
   obtain rfl : s = 0 := by
@@ -216,16 +216,16 @@ theorem theta_tangent_eq_zero_of_proportional (hG : Good g M c₀ 𝒯) (T : Coo
   generalize hW : T.submatrix (Fin.natAdd g) (Fin.natAdd g) = W at hEstimate13
   have h3 : ∀ (t : ℂ) o (c : LayeredIndex g M), co M (T + t • Δ) (o, c) = shiftedTeich (tau2 T) (fun i => ((c i : ℕ) : ℝ) / M)
       (traceOrthogonalCenter T *ᵥ realPeriodCoords (normExponent o) + t • traceOrthogonalCenter Δ *ᵥ realPeriodCoords (normExponent o)) *
-        ex ((quadratic_limit_of_bounded_defect W o + t * quadratic_limit_of_bounded_defect (Δ.submatrix (Fin.natAdd g) (Fin.natAdd g)) o) / 2) := fun t o c => by
+        ex ((quadraticFormValue W o + t * quadraticFormValue (Δ.submatrix (Fin.natAdd g) (Fin.natAdd g)) o) / 2) := fun t o c => by
     rw [coord_eq_shiftedTheta_mul_exp (hs t), t1, t2, hEstimate13, h1, smul_zero, add_zero, castQ_pairVector_eq_castZ, add_mulVec, add_mulVec, smul_mulVec, smul_mulVec,
       dotProduct_add, dotProduct_smul]
     rfl
   have h4 : ∀ o, traceOrthogonalCenter Δ *ᵥ realPeriodCoords (normExponent o) = 0 := fun o => by
     obtain ⟨η, hη⟩ := stripParam_surjective (τ := tau2 T) hT.2 (traceOrthogonalCenter Δ *ᵥ realPeriodCoords (normExponent o))
     obtain ⟨y, hy⟩ := stripParam_surjective (τ := tau2 T) hT.2 (traceOrthogonalCenter T *ᵥ realPeriodCoords (normExponent o))
-    generalize quadratic_limit_of_bounded_defect (Δ.submatrix (Fin.natAdd g) (Fin.natAdd g)) = q at h3
+    generalize quadraticFormValue (Δ.submatrix (Fin.natAdd g) (Fin.natAdd g)) = q at h3
     let G : ℂ → ℂ := fun t => ex (-((finiteness_statement_holds y + t • finiteness_statement_holds η) ⬝ᵥ (periodMap2 (tau2 T) y + t • periodMap2 (tau2 T) η)) / 2 -
-      (quadratic_limit_of_bounded_defect W o + t * q o) / 2)
+      (quadraticFormValue W o + t * q o) / 2)
     have hGDiff : DifferentiableAt ℂ G 0 := by unfold G ex dotProduct; fun_prop
     have e : ∀ (t : ℝ) c, eval2 M (tau2 T) (y + t • η) c = G t * co M (T + (t : ℂ) • Δ) (o, c) := fun t c => by
       rw [h3, eval2, lower_tail_eq_ex_mul (τ := tau2 T) hT.2.1, bottomCoords_add, bottomCoords_smul, stripParam_add, stripParam_smul, ← hy, ← hη, mul_left_comm, ← ex_add,
@@ -239,13 +239,13 @@ theorem theta_tangent_eq_zero_of_proportional (hG : Good g M c₀ 𝒯) (T : Coo
       rw [mul_zero, add_zero] at d
       exact d
     rw [← hη, this, ← zero_smul ℝ (0 : SymplecticIndex g → ℝ), stripParam_smul, ofReal_zero, zero_smul]
-  have h5 : ∀ o, quadratic_limit_of_bounded_defect (Δ.submatrix (Fin.natAdd g) (Fin.natAdd g)) o = 0 := fun o => by
+  have h5 : ∀ o, quadraticFormValue (Δ.submatrix (Fin.natAdd g) (Fin.natAdd g)) o = 0 := fun o => by
     obtain ⟨c, hc⟩ := Function.ne_iff.1 (hF.1 (lowerUnit T *ᵥ normExponent o))
     rw [eval2, lower_tail_eq_ex_mul (τ := tau2 T) hT.2.1, pairedStripParam_eq hT] at hc
     have d := h2 (o, c)
     simp only [h3, h4, smul_zero, add_zero] at d
-    generalize quadratic_limit_of_bounded_defect (Δ.submatrix (Fin.natAdd g) (Fin.natAdd g)) o = q at d ⊢
-    have d1 := ((((((hasDerivAt_id (0 : ℂ)).mul_const q).const_add (quadratic_limit_of_bounded_defect W o)).div_const 2).const_mul
+    generalize quadraticFormValue (Δ.submatrix (Fin.natAdd g) (Fin.natAdd g)) o = q at d ⊢
+    have d1 := ((((((hasDerivAt_id (0 : ℂ)).mul_const q).const_add (quadraticFormValue W o)).div_const 2).const_mul
       (2 * Real.pi * I)).cexp).const_mul (shiftedTeich (tau2 T) (fun i => ((c i : ℕ) : ℝ) / M) (traceOrthogonalCenter T *ᵥ realPeriodCoords (normExponent o)))
     have d2 := (mul_eq_zero.1 ((mul_eq_zero.1 ((mul_eq_zero.1 (d1.unique d)).resolve_left
       (right_ne_zero_of_mul hc))).resolve_left (exp_ne_zero _))).resolve_left two_pi_I_ne_zero

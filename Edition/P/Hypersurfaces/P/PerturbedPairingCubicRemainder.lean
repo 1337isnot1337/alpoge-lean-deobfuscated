@@ -89,7 +89,7 @@ theorem inner_expansion_remainder_bound (D D' y : Module.End ℂ S) {c δ b b' T
 
 variable {h h₁ : HodgeData S} {P P' x x' A A' : Module.End ℂ S} {δ : ℝ}
 
-theorem n746359 (N : SmallDiffPerturbation h h₁ P P' x x' A A' δ) (u : S) : ‖A u‖ ≤ δ * graphNorm h.D h.D' u ∧ ‖A' u‖ ≤ δ * graphNorm h.D h.D' u := by
+theorem perturbation_norm_le_graphNorm (N : SmallDiffPerturbation h h₁ P P' x x' A A' δ) (u : S) : ‖A u‖ ≤ δ * graphNorm h.D h.D' u ∧ ‖A' u‖ ≤ δ * graphNorm h.D h.D' u := by
   have a1 := N.bound u
   have a2 := N.bound' u
   have a3 := mul_nonneg h.nonneg10 (norm_nonneg (A u))
@@ -105,7 +105,7 @@ theorem graph_norm_le_twice_perturbed (N : SmallDiffPerturbation h h₁ P P' x x
     have : h.D' u = h₁.D' u - A' u := by rw [N.decomp, LinearMap.add_apply, add_sub_cancel_right]
     rw [this]
     exact norm_sub_le _ _
-  obtain ⟨h3, h4⟩ := n746359 N u
+  obtain ⟨h3, h4⟩ := perturbation_norm_le_graphNorm N u
   have h5 := mul_le_mul_of_nonneg_right N.small (graph_norm_nonneg h.D h.D' u)
   have e : graphNorm h.D h.D' u = ‖u‖ + ‖h.D u‖ + ‖h.D' u‖ := rfl
   have e1 : graphNorm h₁.D h₁.D' u = ‖u‖ + ‖h₁.D u‖ + ‖h₁.D' u‖ := rfl
@@ -149,9 +149,9 @@ theorem closed_and_exact_approx_of_projected_limit (hS : HarmonicTermRecurrenceA
     · have d1 : h₁.D (h₁.D' (h₁.D (h₁.G (U n)))) = A (h.term A n β) := by
         have := congrArg h₁.D (sp (U n))
         rwa [map_add, map_add, apply_apply_eq_zero_of_mul_eq_zero h₁.pairMap3, apply_apply_eq_zero_of_mul_eq_zero h₁.sq, zero_add, zero_add, hDSum] at this
-      have g := h₁.importedHeightGapProof (h₁.D' (h₁.D (h₁.G (U n))))
+      have g := h₁.remainderBound (h₁.D' (h₁.D (h₁.G (U n))))
       rw [apply_apply_eq_zero_of_mul_eq_zero h₁.hHD, apply_apply_eq_zero_of_mul_eq_zero h₁.sq', d1, sub_zero, norm_zero, add_zero] at g
-      have a1 : ‖A (h.term A n β)‖ ≤ δ * (δ ^ n * ‖β‖) := (n746359 N _).1.trans (mul_le_mul_of_nonneg_left (hs n).2.2.2 N.nonneg)
+      have a1 : ‖A (h.term A n β)‖ ≤ δ * (δ ^ n * ‖β‖) := (perturbation_norm_le_graphNorm N _).1.trans (mul_le_mul_of_nonneg_left (hs n).2.2.2 N.nonneg)
       have a2 := mul_le_mul_of_nonneg_left a1 h₁.nonneg10
       unfold graphNorm
       rw [apply_apply_eq_zero_of_mul_eq_zero h₁.sq', d1, norm_zero]

@@ -9,7 +9,7 @@ import P.Periods.G.GeneratorCalculusForScaledTheta
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Matrix
 
 variable {g h k j n r s t t' : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} {κ ν ν' : ℂ} {R : Subring ℂ} {x z : V (Fin h)}
   {B B' : V (Fin h) → V (Fin h) → ℝ} {F G : V (Fin h) → ℂ} {v w : V (Fin h) →ₗ[ℝ] V (Fin h)}
@@ -59,24 +59,24 @@ theorem IsArithmeticThetaFunction.div_mem_regularSubalgebra [IsLocalRing R] (hF 
     (R.sum_mem fun c _ => ?_)
   obtain ⟨a, ha⟩ := projection_eq_smul_theta_translate hW hHasG period c
   obtain ⟨l, y, hy, one⟩ := b.exists_inverse_theta_translate (isRat_torsionPoint c)
-  have u : IsRat (torsion_of_smooth_case r l) := isRat_inv_nat_smul (isRat_latticePoint l) r₀
-  have h₁ : P c G (torsion_of_smooth_case r l) ∈ R := by
+  have u : IsRat (scaledShiftPoint r l) := isRat_inv_nat_smul (isRat_latticePoint l) r₀
+  have h₁ : P c G (scaledShiftPoint r l) ∈ R := by
     rw [P, Finset.sum_apply]
     refine R.sum_mem fun d _ => R.mul_mem (by simpa using b.ex_int_mul_sym_mem (isRat_torsionPoint c) (isRat_latticePoint _) (-2))
       (R.mul_mem (by simpa using b.2.1 ((up d).1 ⬝ᵥ (up d).2 : ℤ))
         (R.mul_mem (by simpa using b.ex_int_mul_sym_mem (isRat_latticePoint _) u 1) ?_))
     rw [hG]
     convert hF.value (j + 1) (l + (r : ℤ) • up d) using 2
-    rw [torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_add, latticePoint_zsmul, Int.cast_natCast, pow_succ r j, Nat.cast_mul, mul_inv, mul_smul,
+    rw [scaledShiftPoint, scaledShiftPoint, latticePoint_add, latticePoint_zsmul, Int.cast_natCast, pow_succ r j, Nat.cast_mul, mul_inv, mul_smul,
       smul_add (r : ℝ)⁻¹, inv_smul_smul₀ r₁]
   convert R.mul_mem (R.mul_mem (R.mul_mem hy (b.ex_int_mul_sym_mem (isRat_torsionPoint c) u (-1))) h₁)
     (b.scaled_theta_pow_div_mem hW hr hz j (up c)) using 1
-  have h₂ : ex ((-1 : ℤ) * sym (point2 c) (torsion_of_smooth_case r l)) * ex ((1 : ℝ) * sym (point2 c) (torsion_of_smooth_case r l)) = 1 := by
+  have h₂ : ex ((-1 : ℤ) * sym (point2 c) (scaledShiftPoint r l)) * ex ((1 : ℝ) * sym (point2 c) (scaledShiftPoint r l)) = 1 := by
     simp [← ex_add, ex_zero]
-  rw [ha, scaledThetaTranslate, show torsion_of_smooth_case (r ^ 2 * r ^ j) (up c) = point2 c from (torsionPoint_eq_inv_smul c).symm]
+  rw [ha, scaledThetaTranslate, show scaledShiftPoint (r ^ 2 * r ^ j) (up c) = point2 c from (torsionPoint_eq_inv_smul c).symm]
   simp only [Pi.smul_apply, smul_eq_mul]
   generalize translateWitt 1 (point2 c) (thetaChar W) (r ^ j • z) = T
   rw [translateWitt, add_comm _ (point2 c)]
-  linear_combination (-a * T / ν ^ (r ^ j) ^ 2) * (one + y * κ * thetaChar W (point2 c + torsion_of_smooth_case r l) * h₂)
+  linear_combination (-a * T / ν ^ (r ^ j) ^ 2) * (one + y * κ * thetaChar W (point2 c + scaledShiftPoint r l) * h₂)
 
 end PeriodLatticeRealization

@@ -58,7 +58,7 @@ def BoundedChartGeneration : Prop := ∃ C : ℕ, ∀ (g : ActionDatum) (d e : T
   (hPrimeCase h b o).Nonempty → IsWellSeparated (hPrimeCase h b o) ρ → 1 ≤ Y → ((hPrimeCase h b o).ncard : ℝ) ≤ Y → Real.exp (-Y) ≤ ρ →
   IsFiniteUpToGroup Y S Γ → (∃ q, (b, q) ∈ S) →
   (∀ q q', (b, q) ∈ S → (b, q') ∈ S → JoinedIn (valuation_condition_algebraic_iff S b o Set.univ) (0, q) (0, q')) →
-  ∃ (a : SubmoduleReindexing g) (k : ℕ), a.bounded_descent_of_flatness ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
+  ∃ (a : SubmoduleReindexing g) (k : ℕ), a.IsAnalyticDisc ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
     (∀ t ∈ ball (0 : ℂ) a.R, ∃ ξ, (b + t • o, (a.β t, ξ)) ∈ S) ∧
     Submonoid.closure {γ : Γ | RelChain IntegralAdjoints k a (a.modularAction γ.1)} = ⊤ ∧
     ∀ q, (b, q) ∈ S → ∃ γ ∈ Γ, ∃ a', RelChain IntegralAdjoints k a a' ∧ a'.β a'.c = act5 γ q.1
@@ -254,7 +254,7 @@ theorem lemma_main : PathChainDecomposition := by
       (h1 _ (st p hp γ hγ)).continuousOn (hGroupAct p hp γ).continuousOn
       (fun u hu => ⟨h3 _ (st p hp γ hγ) u hu, hc.exists_stabilize_of_monotone γ hγ _ (h3 p hp u hu)⟩) p.1 (mem_ball_self (hR p hp))
       ((h2 _ (st p hp γ hγ)).trans (congrArg (actFiber γ) (h2 p hp).symm))
-  have ok : ∀ p ∈ valuation_condition_algebraic_iff S b o Set.univ, (el p).bounded_descent_of_flatness := fun p hp =>
+  have ok : ∀ p ∈ valuation_condition_algebraic_iff S b o Set.univ, (el p).IsAnalyticDisc := fun p hp =>
     ⟨hR p hp, fun t ht => analyticAt_fst.comp (h1 p hp t ht), fun t ht => hH _ (h3 p hp t ht)⟩
   refine ⟨fun p hp => ⟨⟨near_of_dist_le_eleventh hP hn (hnot p hp) ?_, h2 p hp⟩, h3 p hp, fun q hr => ⟨hSymm p hp q hr,
     ⟨ok p hp, ok q (hClosed p hp q hr), hr.1.2.2, ?_, fun t ht => congrArg Prod.fst (agree p hp q hr ht)⟩,

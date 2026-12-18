@@ -95,7 +95,7 @@ theorem exists_bounded_translate_cover (noetherNormalization2 : UniformPoints2.h
     exact ⟨s, Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨Z, m, ms⟩), e⟩
 end
 
-theorem localPairing (computability5 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (cmp : UniformPoints2.HolomorphicCoordinateHeightComparison) (rel : UniformPoints2.BoundedSeminormKernelGenerators) (noetherNormalization2 : UniformPoints2.heightNoetherNormalization) (projectionSpec : UniformPoints2.linearProjectionSpecialization) : UniformPoints2.boundedRepresentatives := by
+theorem localPairing (computability5 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (cmp : UniformPoints2.HolomorphicCoordinateHeightComparison) (rel : UniformPoints2.ComputableRelationDegreeForRatios) (noetherNormalization2 : UniformPoints2.heightNoetherNormalization) (projectionSpec : UniformPoints2.linearProjectionSpecialization) : UniformPoints2.boundedRepresentatives := by
   obtain ⟨b, hbSpec, cmp⟩ := cmp
   obtain ⟨c, cc, rel⟩ := rel
   exact ⟨fun σ => b σ * (c (b σ + σ + 1) + 1) ^ σ, ((computability5 _ _).2 hbSpec ((computability5 _ _).2 (Computable.succ.comp (cc.comp (Computable.succ.comp ((computability5 _ _).2 hbSpec Computable.id).1))) Computable.id).2.2.1).2.1,

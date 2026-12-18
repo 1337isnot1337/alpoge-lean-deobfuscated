@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -22,9 +22,9 @@ private theorem rel_mem_unit_interval2 (A : LocalExpansionData) (S T : A.M.Sub U
   refine ⟨sub_nonneg.2 (ValuedLattice.strict.monotone inf_le_left), ?_⟩
   exact (sub_le_self _ (Filtration2.val_nonneg _)).trans ((Filtration2.val_le_total _).trans_eq hm)
 
-private theorem norm_centered_bool_indicator_le_one (A : LocalExpansionData) (T : A.M.Sub Unit) : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
+private theorem norm_centered_bool_indicator_le_one (A : LocalExpansionData) (T : A.M.Sub Unit) : norm2 (Filtration2.indicator2 T).centerByFirstMoment ≤ 1 := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
-  have h₁ := Filtration2.norm_truncation_le hm (Filtration2.indicator2 T)
+  have h₁ := Filtration2.norm_centerByFirstMoment_le hm (Filtration2.indicator2 T)
   have h₂ : norm2 (Filtration2.indicator2 T) ^ 2 ≤ 1 :=
     (Filtration2.norm_indicator_sq T).trans_le ((Filtration2.val_le_total T).trans_eq hm)
   exact h₁.trans ((sq_le_one_iff₀ (normOf_nonneg _)).1 h₂)
@@ -60,11 +60,11 @@ theorem liouville_reduction : LiouvilleReduction := by
   have hJointX := (jointConclusion a hK hS V x hx hXSizeLeQ).1
   have hJointXAlt := (jointConclusion a hK hS V x' hx' hXAltSizeLeQ).1
   have hrep := (V.rep 0 ω' (fun β => ⟨by simp, hω _⟩)).2.1
-  have hFirstBound := firstConsequence K hK a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  have hFirstBound := firstConsequence K hK a.F (K.indexedBlockRow (IsPlaneNorm dep))
   have hRepBound := hFirstBound.mono _ _ _ (K.invLogPow 50) _ 10 _ (K.Q ^ 10) hrep (hK.errorBound_antitone (by norm_num))
     (by norm_num) (hK.one_le_Q_pow 10)
   have hRayRep := hRayBound _ hRepBound
-  have hConstrainedLower : ∀ T, A.constrainedValue a.q a.Λ T + K.J * pairing2 (Filtration2.indicator2 T).center2 (V.x 0 ω').center2 - K.invLogPow 10 * K.J ≤
+  have hConstrainedLower : ∀ T, A.constrainedValue a.q a.Λ T + K.J * pairing2 (Filtration2.indicator2 T).centerByFirstMoment (V.x 0 ω').centerByFirstMoment - K.invLogPow 10 * K.J ≤
       A.constrainedValue a.q p T := by
     intro T
     have hΛ := K.S.additionLawsExistIff.twist.ind a.q a.Λ T 1 a.volume3
@@ -75,7 +75,7 @@ theorem liouville_reduction : LiouvilleReduction := by
       (mul_nonneg (hK.errorBound_pos 10).le hJNonneg)
     linarith
   have heU : ∀ T, T = x.eval V.val ⊔ x'.eval V.val ∨ T = x.eval V.val ⊓ x'.eval V.val →
-      A.constrainedValue a.q p T ≤ K.J * pairing2 (Filtration2.indicator2 T).center2 (V.x 0 ω').center2 + K.invLogPow 3 * K.J := by
+      A.constrainedValue a.q p T ≤ K.J * pairing2 (Filtration2.indicator2 T).centerByFirstMoment (V.x 0 ω').centerByFirstMoment + K.invLogPow 3 * K.J := by
     rintro T (rfl | rfl)
     · exact upperBoundConsequence a hK hS V ω p (x ⊔ x') hω hPValid hRayBound ⟨hx, hx'⟩ hAtomCount2
     · exact upperBoundConsequence a hK hS V ω p (x ⊓ x') hω hPValid hRayBound ⟨hx, hx'⟩ hAtomCount2
@@ -88,7 +88,7 @@ theorem liouville_reduction : LiouvilleReduction := by
       exact a.hAdapted9 z (coefficient_bound_two_of_one hz)
     have h₁ := hFirstBound.carry a.F (pairedCoordinateShear K dep z) (shearedCoordinateRows K dep z) (a.mv z) _ _ _ 99 1 1 a.hCoordFamily.1 hoff
       hStageCond hrep
-    have h₃ : K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep 0 ω') (a.mv z • V.x 0 ω') (K.invLogPow 60) 99 1 := by
+    have h₃ : K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep 0 ω') (a.mv z • V.x 0 ω') (K.invLogPow 60) 99 1 := by
       have := stepConsequence K hK a.F z 0 0 ω' 1 _ _ 99 1 (fun β => Or.inl (by simp))
         (by rwa [one_smul])
       rwa [one_smul, stageWitness] at this

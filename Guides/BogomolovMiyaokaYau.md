@@ -248,8 +248,8 @@ Assume properness, flatness and the fibre test, and fix an affine chart $a:\oper
 - `geometrically_reduced_of_smooth_or_nodal` does not use
   `controlled_approx_of_same_point` here. (That lemma, needing `hW` and Noetherian /
   flat / finite-type hypotheses, is used only in `toImportedCharts` in part 2 below.)
-  Instead `is_reduced_of_local_models (hIntegralBound6 … (AlgebraicClosure K))` gives
-  $\bar K\otimes_A B$ reduced, since `hIntegralBound6` at the algebraically closed field
+  Instead `is_reduced_of_local_models (has_smooth_or_nodal_fibre_chart … (AlgebraicClosure K))` gives
+  $\bar K\otimes_A B$ reduced, since `has_smooth_or_nodal_fibre_chart` at the algebraically closed field
   $\bar K$ gives a smooth-or-nodal chart at every prime of $\bar K\otimes_A B$.
 - Reducedness then descends only to $K\otimes_A B$ — the conclusion needed by
   `geometrically_reduced_of_affine_cover`, not $B$ itself: `cancelBaseChange`
@@ -258,13 +258,13 @@ Assume properness, flatness and the fibre test, and fix an affine chart $a:\oper
   $K\hookrightarrow\bar K$ then gives $K\otimes_A B$ reduced ([geometric
   reducedness](../Edition/P/SurfaceInequalities/G/GeometricFiberLocalModels.lean#L23-L32)).
 
-So the fibre test gives reduced geometric fibres chart by chart; `hIntegralBound6`
+So the fibre test gives reduced geometric fibres chart by chart; `has_smooth_or_nodal_fibre_chart`
 produces the local model at each prime of each $\bar K\otimes_A B$, and injectivity does the descent
 to $K\otimes_A B$. Properness is not a hypothesis of
 `geometrically_reduced_of_affine_cover` ([lemma](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L34-L36));
 it is the `[IsProper f]` instance of the outer lemma
 `geometrically_reduced_of_smooth_or_nodal` that supplies the `LocallyOfFiniteType f`
-required by `hIntegralBound6`.
+required by `has_smooth_or_nodal_fibre_chart`.
 
 ### Reverse, part 2: the fibre test gives a chart at every point
 

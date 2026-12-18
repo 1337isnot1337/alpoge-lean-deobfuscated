@@ -89,7 +89,7 @@ def UniformPluriformConstantCoeffBound : Prop := ∀ k m M N : ℕ, 0 < k → �
 
 def TwistedFormCoefficientBound : Prop := ∀ g m M N : ℕ, 0 < g → ∃ c ≥ (1 : ℝ), ForAllNumberFieldFunctionFields fun F K _ _ _ _ => ∀ (E : Type) [Field E]
   [Algebra F E] (j : K →ₐ[F] F⸨X⸩) (n : ℕ) (χ : Fin n → regularOff2 j →ₐ[F] F) (σ : E →+* ℂ) (ι : regularOff2 j →ₐ[F] E⸨X⸩)
-  (μ : E) (s τ : K), (j τ).order = 1 → IsGenusGapAlgebra g (regularOff2 j) → IsPointedSmoothFormDisk g χ (InfinitePlace.mk σ).1 ι μ →
+  (μ : E) (s τ : K), (j τ).order = 1 → IsGenusGapAlgebra g (regularOff2 j) → IsMarkedDisc2 g χ (InfinitePlace.mk σ).1 ι μ →
   IsPolarForm2 m χ (j s * derivative F (j τ) ^ m) → HasBoundedRatioWitnesses (σ.comp (algebraMap F E)) m M N s τ →
     ‖σ (μ ^ m * algebraMap F E ((j s * derivative F (j τ) ^ m).coeff 0))‖ ≤ c
 
@@ -128,7 +128,7 @@ def UniformLogHeightDifferenceBound : Prop := ∀ (m k M : ℕ) (N : ℕ+), 0 < 
 
 def CellSystemExistence : Prop := ∀ (Φ : PointedFamily2) (ν ν' : ℕ) (s : Fin ν → Φ.K) (r : Fin ν' → Φ.K) (k : ℕ),
   IsAmple2 Φ.π Φ.chartRatio → IsPresentation2 Φ.chartRatio s r k → ∃ m > 0, ∃ (M : ℕ) (N : ℕ+), ∀ (E : Type) [Field E] [NumberField E]
-    (φ : Φ.RelativeHeightBounds E) (x : φ.C.RationalPoint2) a b, φ.i x.centre2 ∉ Set.range Φ.z → IsImage2 (x.1 ≫ φ.i) s a →
+    (φ : Φ.SmoothFiber E) (x : φ.C.RationalPoint2) a b, φ.i x.centre2 ∉ Set.range Φ.z → IsImage2 (x.1 ≫ φ.i) s a →
       IsImage2 (x.1 ≫ φ.i) r b → HasNormalizedSystem x (φ.i ⁻¹' Set.range Φ.z) a b m k M N
 
 def ApproxImplication : Prop := CopyFamilyHypotheses → UniformBivariateRelationBound

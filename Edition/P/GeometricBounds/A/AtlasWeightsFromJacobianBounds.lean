@@ -75,11 +75,11 @@ private lemma chart_ring_eval_norm_bounded {b : Fin A.N} {T : LocalChart3 (Compl
     ((continuous_val2 (R := A.ring b) s).comp_continuousOn hΦ)
   exact ⟨C, fun ζ hζ => (hPhiSpec ζ hζ s hs).symm ▸ hC ζ (ball_subset_closedBall hζ.1)⟩
 
-private lemma sq_norm_weights_eq_one_add_coords (φ : ComplexPoint R) : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o)) = 1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3) := by
-  simp only [normSq2, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, Function.comp_apply, Fin.sum_univ_succ, A.one, val_one2, norm_one, one_pow, MonomialChartModel.affineCoordinates3]
+private lemma sq_norm_weights_eq_one_add_coords (φ : ComplexPoint R) : normSq2 (φ.evalFamily (A.w ∘ A.o)) = 1 + normSq2 (φ.evalFamily A.affineCoordinates3) := by
+  simp only [normSq2, ComplexPoint.evalFamily, Function.comp_apply, Fin.sum_univ_succ, A.one, val_one2, norm_one, one_pow, MonomialChartModel.affineCoordinates3]
 
 private lemma scale_norm_sq_le_coord_bound (hR : A.AdmissibleScale R) (hB : AdmissibleBounds R) (b : Fin A.N) :
-    ∃ B : ℝ, ∀ φ : ComplexPoint R, ‖φ.val (A.σ b)‖ ^ 2 ≤ B * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) := by
+    ∃ B : ℝ, ∀ φ : ComplexPoint R, ‖φ.val (A.σ b)‖ ^ 2 ≤ B * (1 + normSq2 (φ.evalFamily A.affineCoordinates3)) := by
   obtain ⟨B, hB⟩ := hB (Fin (n + 1)) (A.w ∘ A.o) (A.σ b) (fun _ => hR.1 _) (hR.1 _) (A.dom (A.s b)).1
   exact ⟨B, fun φ => (hB φ).trans_eq (by rw [sq_norm_weights_eq_one_add_coords A φ])⟩
 
@@ -95,21 +95,21 @@ private lemma alpha_compared_to_chart_scale (hR : A.AdmissibleScale R) (hU : IsG
   set x := T.ι ζ
   have hWitness : x.val (A.σ b) ≠ 0 := val_ne_zero6 hSigmaMem (hR.2.2 b).1 hSigmaNe6 x
   have hs : 0 < ‖x.val (A.σ b)‖ ^ 2 := by positivity
-  have ht : 0 < 1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3) := by unfold normSq2; positivity
-  have hSumBound42 : 1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3) ≤ (∑ i, C i ^ 2 + 1) * ‖x.val (A.σ b)‖ ^ 2 := by
+  have ht : 0 < 1 + normSq2 (x.evalFamily A.affineCoordinates3) := by unfold normSq2; positivity
+  have hSumBound42 : 1 + normSq2 (x.evalFamily A.affineCoordinates3) ≤ (∑ i, C i ^ 2 + 1) * ‖x.val (A.σ b)‖ ^ 2 := by
     rw [← sq_norm_weights_eq_one_add_coords A x]
-    calc ∑ i, ‖x.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o) i‖ ^ 2 ≤ ∑ i, ‖x.val (A.σ b)‖ ^ 2 * C i ^ 2 := by
+    calc ∑ i, ‖x.evalFamily (A.w ∘ A.o) i‖ ^ 2 ≤ ∑ i, ‖x.val (A.σ b)‖ ^ 2 * C i ^ 2 := by
           refine Finset.sum_le_sum fun i _ => ?_
-          have he : x.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o) i = x.val (A.σ b) * x.val (A.w (A.o i) / A.σ b) := by
+          have he : x.evalFamily (A.w ∘ A.o) i = x.val (A.σ b) * x.val (A.w (A.o i) / A.σ b) := by
             rw [← val_mul39 hSigmaMem (ring_le A hR b (weight_div_scale_mem_chart_ring A b (A.o i))), mul_div_cancel₀ _ hSigmaNe6]; rfl
           rw [he, norm_mul, mul_pow]
           gcongr
           exact hC i ζ hζ
       _ ≤ (∑ i, C i ^ 2 + 1) * ‖x.val (A.σ b)‖ ^ 2 := by
           rw [← Finset.mul_sum, mul_comm]; gcongr; linarith
-  have hNormSq16 : ‖x.val (A.σ b)‖ ^ 2 ≤ max B 1 * (1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) :=
+  have hNormSq16 : ‖x.val (A.σ b)‖ ^ 2 ≤ max B 1 * (1 + normSq2 (x.evalFamily A.affineCoordinates3)) :=
     (hB x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) ht.le)
-  have hα : U.α x = Real.log (1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) := by simp only [BranchedDomain.α, hU.proj]
+  have hα : U.α x = Real.log (1 + normSq2 (x.evalFamily A.affineCoordinates3)) := by simp only [BranchedDomain.α, hU.proj]
   refine ⟨hWitness, ?_⟩
   rw [Function.comp_apply, hα, abs_sub_le_iff]
   constructor
@@ -128,7 +128,7 @@ private lemma differentiable_on_chart_eval {ξ : Fin n → K} {D : Fin n → Der
 private lemma log_sq_norm_compared_to_unit (hR : A.AdmissibleScale R) {b : Fin A.N} {T : LocalChart3 (ComplexPoint R) n} (hT : A.IsSmoothFormDisk b T)
     {r : ℕ} (w : Fin r → K) {s : K} (hs0 : s ≠ 0) (hsMem24 : s ∈ R) (hsAux10 : s⁻¹ ∈ R) (hw : ∀ j, w j / s ∈ A.ring b)
     {j : Fin r} (hj : s / w j ∈ A.ring b) (hj0 : w j ≠ 0) :
-    T.HasBoundedLogDifference (fun φ => Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion w))) (ComplexPoint.val s ∘ T.ι) := by
+    T.HasBoundedLogDifference (fun φ => Real.log (normSq2 (φ.evalFamily w))) (ComplexPoint.val s ∘ T.ι) := by
   choose M hM using fun i => chart_ring_eval_norm_bounded A hT (hw i)
   obtain ⟨M₀, hBound⟩ := chart_ring_eval_norm_bounded A hT hj
   have hDivMemR : ∀ i, w i / s ∈ R := fun i => ring_le A hR b (hw i)
@@ -142,22 +142,22 @@ private lemma log_sq_norm_compared_to_unit (hR : A.AdmissibleScale R) {b : Fin A
   have hs : 0 < ‖x.val s‖ ^ 2 := by positivity
   have he : ∀ i, x.val (w i) = x.val (w i / s) * x.val s := fun i => by
     rw [← val_mul39 (hDivMemR i) hsMem24, div_mul_cancel₀ _ hs0]
-  have hSumBound42 : normSq2 (x.mul_vec_eq_of_cm_fixed_torsion w) ≤ (∑ i, M i ^ 2 + 1) * ‖x.val s‖ ^ 2 := by
-    calc normSq2 (x.mul_vec_eq_of_cm_fixed_torsion w) = ∑ i, ‖x.val (w i / s)‖ ^ 2 * ‖x.val s‖ ^ 2 := by
-          simp only [normSq2, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, he, norm_mul, mul_pow]
+  have hSumBound42 : normSq2 (x.evalFamily w) ≤ (∑ i, M i ^ 2 + 1) * ‖x.val s‖ ^ 2 := by
+    calc normSq2 (x.evalFamily w) = ∑ i, ‖x.val (w i / s)‖ ^ 2 * ‖x.val s‖ ^ 2 := by
+          simp only [normSq2, ComplexPoint.evalFamily, he, norm_mul, mul_pow]
       _ ≤ ∑ i, M i ^ 2 * ‖x.val s‖ ^ 2 :=
           Finset.sum_le_sum fun i _ => by gcongr; exact hM i ζ hζ
       _ ≤ (∑ i, M i ^ 2 + 1) * ‖x.val s‖ ^ 2 := by
           rw [← Finset.sum_mul]; gcongr; linarith
-  have hNormSq16 : ‖x.val s‖ ^ 2 ≤ max M₀ 1 ^ 2 * normSq2 (x.mul_vec_eq_of_cm_fixed_torsion w) := by
+  have hNormSq16 : ‖x.val s‖ ^ 2 ≤ max M₀ 1 ^ 2 * normSq2 (x.evalFamily w) := by
     have hsj : x.val s = x.val (s / w j) * x.val (w j) := by
       rw [← val_mul39 (ring_le A hR b hj) (hwMem j), div_mul_cancel₀ _ hj0]
-    have hle : ‖x.val (w j)‖ ^ 2 ≤ normSq2 (x.mul_vec_eq_of_cm_fixed_torsion w) :=
-      Finset.single_le_sum (f := fun i => ‖x.mul_vec_eq_of_cm_fixed_torsion w i‖ ^ 2) (fun i _ => by positivity) (Finset.mem_univ j)
+    have hle : ‖x.val (w j)‖ ^ 2 ≤ normSq2 (x.evalFamily w) :=
+      Finset.single_le_sum (f := fun i => ‖x.evalFamily w i‖ ^ 2) (fun i _ => by positivity) (Finset.mem_univ j)
     rw [hsj, norm_mul, mul_pow]
     gcongr
     exact (hBound ζ hζ).trans (le_max_left _ _)
-  have hn : 0 < normSq2 (x.mul_vec_eq_of_cm_fixed_torsion w) := by
+  have hn : 0 < normSq2 (x.evalFamily w) := by
     by_contra h
     nlinarith [not_lt.mp h]
   refine ⟨hWitness, ?_⟩
@@ -205,7 +205,7 @@ private lemma weighted_form_compared_to_transition {c : ℕ} (hR : A.AdmissibleS
   have hOmegaNeZero : x.val (ω b) ≠ 0 := val_ne_zero6 (hUnits2 b).1 (hUnits2 b).2 (hω b).1 x
   refine ⟨hOmegaNeZero, ?_⟩
   set t : Fin A.N → ℝ := fun b' => ‖x.val (A.σ b' ^ c * ω b')‖ ^ 2 with ht
-  have hS : normSq2 (x.mul_vec_eq_of_cm_fixed_torsion fun b' => A.σ b' ^ c * ω b') = ∑ b', t b' := rfl
+  have hS : normSq2 (x.evalFamily fun b' => A.σ b' ^ c * ω b') = ∑ b', t b' := rfl
   have hTEq : t b = (‖x.val (A.σ b)‖ ^ 2) ^ c * ‖x.val (ω b)‖ ^ 2 := by
     simp only [ht, val_mul39 (R.pow_mem (hσ b) c) (hUnits2 b).1, val_pow2 (hσ b), norm_mul, norm_pow, mul_pow]
     rw [← pow_mul]; ring

@@ -1,7 +1,17 @@
 /- Reading edition
-Records the parameter data for the zero-density argument, the uniform rational approximant
-hypothesis, per-prime local data convertible into a local cover, and the refined setup
-collecting discriminant, prime and scale constraints.
+Records the parameter data for the zero-density argument, uniform and fixed-setup rational
+approximant hypotheses, per-place local data convertible into a local sequence-cover
+record, and the refined setup collecting discriminant, prime, scale, grid, support, and
+per-place constraints.
+Warnings: `log_two_mul_cube_le` bounds `Real.log q` by twice a square, not a cube;
+`primeField` denotes neither a prime field nor one common statement, since its two fields
+state `(K : ℝ) * η = Real.log x` and `g.K = N₁ * index7`; `hNLeTwoTheta` states
+`(N : ℝ) ≤ x ^ a`, with no factor two or theta; `clippedFloor` states the exact equality
+`(N₁ : ℝ) * m₁ * g.η = Real.log (p.1.P : ℕ)`, with no clipping or floor; `Frame2` is a
+Galois automorphism, not a frame; `pairwise_first_rows_independent` states separation of
+starting rows, not independence; `localZeroDensityData` constructs a local
+sequence-cover record without comparing anything; and `agreeOn` is the real number
+`Support2.η / R.M₀`, not an agreement statement.
 -/
 
 module
@@ -43,7 +53,7 @@ structure ZeroDensityData (β₀ A a : ℝ) (c : ℕ) (B : ℝ) where
   ψ : Fin N → (L ≃ₐ[ℚ] L) → ℕ → ℕ
   D : ℝ
   J : ∀ ν : Fin N, w.VanishingWeightsFamily sc ((fun _ => q) ν) fun τ' =>
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K (start ν) (ψ ν τ'))) h η
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K (start ν) (ψ ν τ'))) h η
   hEtaLower4 : x ^ (-a) ≤ η
   etaLe : η ≤ 1 / 50
   primeField : (K : ℝ) * η = Real.log x
@@ -151,7 +161,7 @@ def PrimeLocalData.toLocalSequenceCover2 {w : ZeroEstimates.Field.Quantitative2.
   indep := E.indep
 
 
-structure RefinedSetup {β₀ A a : ℝ} {c : ℕ} {B : ℝ} (Support2 : ZeroDensityData L β₀ A a c B) (K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ) where
+structure RefinedSetup {β₀ A a : ℝ} {c : ℕ} {B : ℝ} (Support2 : ZeroDensityData L β₀ A a c B) (K₀ Q cH windowExponent bound5 upperExponent : ℕ) where
   I_pos : 1 ≤ Support2.I
   hAOne8 : 12 ≤ A
   ha0_2 : 0 ≤ a
@@ -183,7 +193,7 @@ structure RefinedSetup {β₀ A a : ℝ} {c : ℕ} {B : ℝ} (Support2 : ZeroDen
   B' : ℝ
   depth6 : ℕ
   ℛ : RealizationSystem Support2.w sc' depth6 B'
-  hTPrimeEq : sc'.T = Z ^ windowProfileFamily2
+  hTPrimeEq : sc'.T = Z ^ windowExponent
   n'_eq : sc'.n = ⌈Z⌉₊
   hOmegaPrimeEq : sc'.ω = Support2.sc.ω
   hLoPrimeEq : sc'.lo = Support2.sc.lo
@@ -193,7 +203,7 @@ structure RefinedSetup {β₀ A a : ℝ} {c : ℕ} {B : ℝ} (Support2 : ZeroDen
   hLoPrimeBound : Real.log sc'.lo ≤ Real.sqrt Z
   degreeBound11 : Real.log sc'.Y ≤ Real.sqrt Z
   hKZeroLtQZero : K₀ < q₀
-  hZPowLeH : Z ^ (10 * (windowProfileFamily2 + upperExponent) + 100) ≤ Support2.h
+  hZPowLeH : Z ^ (10 * (windowExponent + upperExponent) + 100) ≤ Support2.h
   hTPowLe10 : sc'.T ^ 20 ≤ Support2.sc.T
   hFourLeExponent : 4 ≤ depth6
   e'_eq : sc'.e = (sc'.T ^ depth6)⁻¹
@@ -230,10 +240,10 @@ structure RefinedSetup {β₀ A a : ℝ} {c : ℕ} {B : ℝ} (Support2 : ZeroDen
 
 namespace RefinedSetup
 
-variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ}
-  (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent)
+variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowExponent bound5 upperExponent : ℕ}
+  (R : RefinedSetup Support2 K₀ Q cH windowExponent bound5 upperExponent)
 
-def compare_of_coordinate_dependence (p : Place2 L) (hp : p ∈ R.supp) : ZeroDensityData2 L :=
+def localZeroDensityData (p : Place2 L) (hp : p ∈ R.supp) : ZeroDensityData2 L :=
   PrimeLocalData.toLocalSequenceCover2 R.hundred_le R.scale_le_S R.hZLeNPrime R.hLoPrimeBound R.degreeBound11 (R.pl p hp)
 
 def agreeOn : ℝ := Support2.η / R.M₀

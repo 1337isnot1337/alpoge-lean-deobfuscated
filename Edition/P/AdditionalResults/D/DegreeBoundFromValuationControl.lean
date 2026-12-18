@@ -10,14 +10,14 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 open IntermediateField (adjoin subset_adjoin)
 variable {N : ℕ} {Ω : Type} [Field Ω] [Algebra Qbar Ω]
-theorem valuation_mul_pow_le3 (Φ : E291425.HomogeneousSelfMap Qbar N) (η : Fin N → Ω) (O : ValuationSubring Ω) (hO : Over Qbar O) (r : Ω) (B : O.ValueGroup)
+theorem valuation_mul_pow_le3 (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (η : Fin N → Ω) (O : ValuationSubring Ω) (hO : Over Qbar O) (r : Ω) (B : O.ValueGroup)
     (h : ∀ i, O.valuation (r * Φ.map_mem2 (consOne η) i) ≤ B) (s : Fin N) {j : ℕ} (hj : j ≤ Φ.d) : O.valuation (r * η s ^ j) ≤ B := by
-  obtain ⟨m, q, hqHomog, hPowIdentity⟩ := E291425.exists_homogeneous_power_identity Φ.F Φ.d Φ.hom Φ.hSolutions
+  obtain ⟨m, q, hqHomog, hPowIdentity⟩ := ArithmeticBackground.exists_homogeneous_power_identity Φ.F Φ.d Φ.hom Φ.hSolutions
   obtain ⟨i, -, e⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => O.valuation (consOne η i)
   change maxValuation2 O (consOne η) = _ at e
   have hOneLeVal : 1 ≤ maxValuation2 O (consOne η) := (map_one O.valuation).ge.trans (valuation_le_maxValuation O (consOne η) 0)

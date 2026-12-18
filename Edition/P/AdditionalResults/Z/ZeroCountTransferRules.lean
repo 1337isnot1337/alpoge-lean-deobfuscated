@@ -152,9 +152,9 @@ theorem zero_count_bound_of_cover {C : LocalAlgebraicChart X} {b : ℕ → ℕ} 
     _ = _ := by simp
 
 theorem subst {X V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] {C : LocalAlgebraicChart X}
-    (r : X → ℂ) {e : ℕ} {F : X → V} (hF : IsPolyMap (C.adjoin_eq_ev r) e F) :
+    (r : X → ℂ) {e : ℕ} {F : X → V} (hF : IsPolyMap (C.adjoinComplex r) e F) :
     ∃ F' : X × ℂ → V, IsPolyMap (C.ext ℂ) e F' ∧ ∀ x ∈ C.U, F x = F' (x, r x) := by
-  have := poly_map_pullback_exists (C := C.ext ℂ) (D := C.adjoin_eq_ev r) (fun x => (x, r x)) 1 (by
+  have := poly_map_pullback_exists (C := C.ext ℂ) (D := C.adjoinComplex r) (fun x => (x, r x)) 1 (by
     rintro g (rfl | rfl | hg)
     · exact ⟨_, .gen (Or.inr ⟨Complex.reCLM, rfl⟩), fun _ _ => rfl⟩
     · exact ⟨_, .gen (Or.inr ⟨Complex.imCLM, rfl⟩), fun _ _ => rfl⟩
@@ -164,7 +164,7 @@ theorem subst {X V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDim
 theorem subringCounting_adjoin_implicit {C : LocalAlgebraicChart X} {d n : ℕ} (hC : IsCOneChart C) (r : X → ℂ) (p : X × ℂ → ℂ)
     (hr : ∀ x ∈ C.U, DifferentiableAt ℝ r x) (hp : IsPolyMap (C.ext ℂ) d p)
     (hpr : ∀ x ∈ C.U, p (x, r x) = 0 ∧ Function.Bijective (fderiv ℝ (fun y => p (x, y)) (r x)))
-    (h : UniformQuantitativeBounds (C.ext ℂ) d n) : UniformQuantitativeBounds (C.adjoin_eq_ev r) d n := by
+    (h : UniformQuantitativeBounds (C.ext ℂ) d n) : UniformQuantitativeBounds (C.adjoinComplex r) d n := by
   classical
   intro V _ _ _ F hF Z hDataZ
   obtain ⟨F', hF', he⟩ := subst r hF
@@ -207,7 +207,7 @@ theorem subringCounting_adjoin_implicit {C : LocalAlgebraicChart X} {d n : ℕ} 
 theorem zero_count_bound_adjoin_implicit_root {C : LocalAlgebraicChart X} {b : ℕ → ℕ} {e : ℕ} (hC : IsCOneChart C) (r : X → ℂ) (p : X × ℂ → ℂ)
     (hr : ContDiffOn ℝ 1 r C.U) (hp : IsPolyMap (C.ext ℂ) e p)
     (hpr : ∀ x ∈ C.U, p (x, r x) = 0 ∧ Function.Bijective (fderiv ℝ (fun y => p (x, y)) (r x)))
-    (h : HasZeroCountBound C b) : HasZeroCountBound (C.adjoin_eq_ev r) (fun M => b (M + e + 2)) := by
+    (h : HasZeroCountBound C b) : HasZeroCountBound (C.adjoinComplex r) (fun M => b (M + e + 2)) := by
   intro M W _ _ _ hM V _ _ _ F hF Z hDataZ
   refine subringCounting_adjoin_implicit (C := C.ext W) (d := M + e + 2) (smooth_ext hC) (fun q => r q.1)
     (fun q => p (q.1.1, q.2)) (fun q hq => ((hr.differentiableOn one_ne_zero).differentiableAt
@@ -219,7 +219,7 @@ theorem zero_count_bound_adjoin_implicit_root {C : LocalAlgebraicChart X} {b : �
     rintro _ (⟨g, hg, rfl⟩ | ⟨l, rfl⟩)
     · exact Or.inl ⟨_, Or.inl ⟨g, hg, rfl⟩, rfl⟩
     · exact Or.inr ⟨l, rfl⟩
-  · refine mono18 (C := (C.adjoin_eq_ev r).ext W) (C' := (C.ext W).adjoin_eq_ev fun q => r q.1) (fun _ hq => hq) ?_ (hF l)
+  · refine mono18 (C := (C.adjoinComplex r).ext W) (C' := (C.ext W).adjoinComplex fun q => r q.1) (fun _ hq => hq) ?_ (hF l)
     rintro _ (⟨_, (rfl | rfl | hg), rfl⟩ | ⟨l, rfl⟩)
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
@@ -234,9 +234,9 @@ theorem bijective_real_fderiv_of_deriv_ne_zero {f : ℂ → ℂ} {w y : ℂ} (h 
   exact (Equiv.mulRight₀ w hw).bijective
 
 theorem zero_count_bound_invert {C : LocalAlgebraicChart X} {b : ℕ → ℕ} {e : ℕ} (hC : IsCOneChart C) {g : X → ℝ} (hg : ArithmeticCompatibleForms C e g)
-    (h : HasZeroCountBound C b) : HasZeroCountBound (C.compare_of_coordinate_dependence g) (fun M => b (M + e + 3)) := by
+    (h : HasZeroCountBound C b) : HasZeroCountBound (C.localize g) (fun M => b (M + e + 3)) := by
   have hL := smooth_invert hC (cont_diff_on_of_chart_fn hC hg)
-  let subsystem : LocalAlgebraicChart X := ⟨(C.compare_of_coordinate_dependence g).U, C.G⟩
+  let subsystem : LocalAlgebraicChart X := ⟨(C.localize g).U, C.G⟩
   have hS : IsCOneChart subsystem := ⟨hL.1, fun f hf => hL.2 f (Or.inr hf)⟩
   have h1 : HasZeroCountBound subsystem (fun M => b (1 * M)) := zero_count_bound_of_local_diffeo (C := C) (D := subsystem) id 1 le_rfl hC hL.1
     (fun _ hx => hx.1) (injOn_id _)
@@ -256,7 +256,7 @@ theorem zero_count_bound_invert {C : LocalAlgebraicChart X} {b : ℕ → ℕ} {e
   have e1 : (fun M => b (M + e + 3)) = fun M => b (1 * (M + (e + 1) + 2)) := by
     funext M; congr 1; omega
   rw [e1]
-  refine zero_count_bound_of_fewer_generators (C := subsystem.adjoin_eq_ev fun x => (((g x)⁻¹ : ℝ) : ℂ)) rfl ?_ h2
+  refine zero_count_bound_of_fewer_generators (C := subsystem.adjoinComplex fun x => (((g x)⁻¹ : ℝ) : ℂ)) rfl ?_ h2
   rintro f (rfl | hf)
   · exact Or.inl rfl
   · exact Or.inr (Or.inr hf)

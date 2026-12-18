@@ -19,7 +19,7 @@ theorem mul_mem_derivationSpace_of_tagged {k N ι : Type} [Field k] [Field N] [A
     θ * ν l ∈ inWidth D w := mem_weightedDerivationSpace_iff.2 fun O o => (hθ O o).imp fun u h => ⟨h.1, by
   rw [map_mul, ← inv_mul_cancel₀ (zero_lt_one.trans_le (le_max_left _ _ : 1 ≤ ht ν O)).ne', mul_right_comm]
   exact mul_le_mul' h.2 (valuation_le_inv_height _ _ l)⟩
-theorem derivation_closure_assembly (mul : UniformPoints2.P.GaloisWeightDescent) (descended_section_properties : UniformPoints2.P.DescendedSectionProperties) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.C.UniformBoundsAndPairImplication := by
+theorem derivation_closure_assembly (mul : UniformPoints2.P.GaloisWeightDescent) (descended_section_properties : UniformPoints2.P.DescendedSectionProperties) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.C.AutomorphismBoundOfControlledGeneration := by
   intro mp pr n k N _ _ _ _ z D _ _ tb du ac gt v ev
   classical
   have := mp k N N gt.1 gt
@@ -31,8 +31,8 @@ theorem derivation_closure_assembly (mul : UniformPoints2.P.GaloisWeightDescent)
       (FixedPoints.finrank_eq_card _ N).trans Nat.card_eq_fintype_card.symm⟩
   have al : ∀ a : N, IsAlgebraic K a := fun a => .of_finite _ a
   obtain ⟨z', hzMem, m'⟩ := exists_transcendence_basis_in_set tb K (by rwa [adjoin_self])
-  obtain ⟨D', f', -⟩ := (left_supplement_of_base k N gt.1 _ z' hzMem).1
-  have f : hFLe3 (k := k) z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
+  obtain ⟨D', f', -⟩ := (hDualDerivations k N gt.1 _ z' hzMem).1
+  have f : TranscendenceBasisWithDualDerivations (k := k) z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
   obtain ⟨D₀, μ, f₀, -, hμ⟩ := mul k K N ga _ (fun i => ⟨z' i, m' i⟩) D' f'
   have key : ∀ m (g : K), AdaptedHeightBound D₀ μ m (fun _ => 1) g ↔ K.val g ∈ inWidth D' m := fun m g => by
     have := hμ Unit 0 0 m g
@@ -77,8 +77,8 @@ theorem derivation_closure_assembly (mul : UniformPoints2.P.GaloisWeightDescent)
   obtain ⟨J, hJEventually⟩ := Filter.eventually_atTop.1 ev
   have l₀ : Fin (finrank K N) := ⟨0, finrank_pos⟩
   have sp : ∀ j, Submodule.span k {g | GT.Regular2 D j g} = inWidth D j := fun j => le_antisymm (Submodule.span_le.2 fun _ => BoundedFieldRepresentations.mem_cubicResidual_of_regular) fun _ h => Submodule.subset_span (BoundedFieldRepresentations.regular_of_tagged_index_one (mem_weightedDerivationSpace_iff.1 h))
-  have := left_independent_input_proof mu K ν (g := fun a => K.val (g a)) (g' := fun a => K.val (g' a)) (by simpa only [Function.comp_def, map_div₀] using ty.1.map' (f := K.val) Subtype.val_injective)
+  have := pow_mul_le_finrank_of_algebraicIndependent_ratios mu K ν (g := fun a => K.val (g a)) (g' := fun a => K.val (g' a)) (by simpa only [Function.comp_def, map_div₀] using ty.1.map' (f := K.val) Subtype.val_injective)
     (fun a => div_mem (g a).2 (g' a).2) (fun a => ⟨s2 _ _ (r a), s2 _ _ (r' a)⟩) (mul_ne_zero hThetaSpec (pow_ne_zero J (mul_ne_zero hThetaSpec (ν.ne_zero l₀)))) (pow_ne_zero _ c0)
     (fun l => by rw [mul_right_comm]; exact mul_pow_mem_filtration mu (t l) (t l₀) J) (w + w * J) (derivation_space_properties_proof k N gt.1 _ z D f _).1 fun x => (hc _ x).1
-  exact discriminant_estimates_le_bound finrank_pos ((Nat.cast_le.2 this).trans (sp _ ▸ hJEventually _ (((Nat.le_mul_of_pos_left J hwSpec).trans (Nat.le_add_left _ _)).trans (Nat.le_add_right _ _))))
+  exact cast_le_pow_mul_of_pow_mul_le finrank_pos ((Nat.cast_le.2 this).trans (sp _ ▸ hJEventually _ (((Nat.le_mul_of_pos_left J hwSpec).trans (Nat.le_add_left _ _)).trans (Nat.le_add_right _ _))))
 end UniformPoints2.DiscreteValuationDerivation.C

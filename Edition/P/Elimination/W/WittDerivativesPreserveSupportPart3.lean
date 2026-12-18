@@ -23,10 +23,10 @@ private theorem witt_addition_X_mem_supported_coeffs (p : ℕ) [Fact p.Prime] (K
     ⟨C ⟨X t, X_mem_supported2 ht⟩, by simp⟩
   have hX : ∀ t, (X t : CoordPolynomial (CoordPolynomial K (constantDepth r n)) (constantDepth r n)) ∈
       supportedCoeffSubalgebra K S := fun t => ⟨X t, by simp⟩
-  have hc : floorMismatchSet p K u ∈ supportedCoeffSubalgebra K S :=
+  have hc : carryTerm p K u ∈ supportedCoeffSubalgebra K S :=
     carryTerm_mem_subring u (supportedCoeffSubalgebra K S).toSubring
       (fun t ht => hC t (hS u hu t ht.1 ht.2.le)) fun t _ => hX t
-  have h : wittAdditionPullback p (constantDepth r n) K (X u) = floorMismatchSet p K u + C (X u) + X u := by rw [floorMismatchSet]; ring
+  have h : wittAdditionPullback p (constantDepth r n) K (X u) = carryTerm p K u + C (X u) + X u := by rw [carryTerm]; ring
   rw [h]
   exact add_mem (add_mem hc (hC u hu)) (hX u)
 

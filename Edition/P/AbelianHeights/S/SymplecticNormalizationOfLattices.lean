@@ -15,18 +15,18 @@ variable {n : Type} [Fintype n] [DecidableEq n]
 
 theorem exists_symplectic_data_of_finite_index {L : AddSubgroup (RatCharSpace n)} (h : L ≤ Torsion5.intLattice n) {m : ℕ} (m0 : m ≠ 0)
     (k : ∀ a ∈ Torsion5.intLattice n, m • a ∈ L) : ∃ T l, EightfoldSymplecticData L T l ∧ ∃ A : Matrix (Fin 4) (Fin 4) ℤ,
-      ∀ a, a ∈ Torsion5.intLattice (EightCopies n) ↔ ∀ i : Fin 4, PairsIntegrally L (consequence_of_common_and_shared (i.castAdd 4) (T a)) ∧
-        consequence_of_common_and_shared (i.natAdd 4) (T a) - ∑ j, A i j • consequence_of_common_and_shared (j.castAdd 4) (T a) ∈ L := by
+      ∀ a, a ∈ Torsion5.intLattice (EightCopies n) ↔ ∀ i : Fin 4, PairsIntegrally L (blockProj (i.castAdd 4) (T a)) ∧
+        blockProj (i.natAdd 4) (T a) - ∑ j, A i j • blockProj (j.castAdd 4) (T a) ∈ L := by
   obtain ⟨A, s, a₁, a₂, e⟩ := exists_four_matrix_norm_sq_sub_one m0
   let σ : Fin 4 ⊕ Fin 4 ≃ Fin 8 := finSumFinEquiv
-  let p : RatCharSpace (EightCopies n) →ₗ[ℚ] Fin 4 → RatCharSpace n := LinearMap.pi fun i => consequence_of_common_and_shared (σ (.inl i))
-  let q : RatCharSpace (EightCopies n) →ₗ[ℚ] Fin 4 → RatCharSpace n := LinearMap.pi fun i => consequence_of_common_and_shared (σ (.inr i))
+  let p : RatCharSpace (EightCopies n) →ₗ[ℚ] Fin 4 → RatCharSpace n := LinearMap.pi fun i => blockProj (σ (.inl i))
+  let q : RatCharSpace (EightCopies n) →ₗ[ℚ] Fin 4 → RatCharSpace n := LinearMap.pi fun i => blockProj (σ (.inr i))
   have all : ∀ {P : RatCharSpace n → Prop} {a : RatCharSpace (EightCopies n)}, (∀ i, P (p a i)) → (∀ i, P (q a i)) →
-      ∀ i, P (consequence_of_common_and_shared i a) := fun h₁ h₂ i => by
+      ∀ i, P (blockProj i a) := fun h₁ h₂ i => by
     obtain ⟨i | i, rfl⟩ := σ.surjective i
     exacts [h₁ i, h₂ i]
   have hSurj : ∀ u v, ∃ a, p a = u ∧ q a = v := fun u v =>
-    ⟨exists_glue_of_local fun i => Sum.elim u v (σ.symm i), funext fun i => congrArg (Sum.elim u v)
+    ⟨ratCharOfBlocks fun i => Sum.elim u v (σ.symm i), funext fun i => congrArg (Sum.elim u v)
       (σ.symm_apply_apply (.inl i)), funext fun i => congrArg (Sum.elim u v)
       (σ.symm_apply_apply (.inr i))⟩
   have sp : ∀ a b, hyPolar a b = fourPairing (p a) (p b) + fourPairing (q a) (q b) := fun a b => by
@@ -45,9 +45,9 @@ theorem exists_symplectic_data_of_finite_index {L : AddSubgroup (RatCharSpace n)
         rw [Set.mem_ofPred_eq, map_neg, map_neg]
         exact ⟨fun i => neg_mem (x.1 i), fun i => neg_mem (x.2 i)⟩ }
   have le : L ≤ dualLattice L := fun a p b q => ratSymp_integral_of_mem_lattice (h p) (h q)
-  have low : ∀ a, (∀ i, consequence_of_common_and_shared i a ∈ L) → a ∈ L' := fun a x =>
+  have low : ∀ a, (∀ i, blockProj i a ∈ L) → a ∈ L' := fun a x =>
     ⟨fun i => le (x _), fun i => sub_mem (x _) (four_matrix_action_mem A (u := p a) (fun i => x _) i)⟩
-  have up : ∀ a ∈ L', ∀ i, m • consequence_of_common_and_shared i a ∈ Torsion5.intLattice n := fun a x =>
+  have up : ∀ a ∈ L', ∀ i, m • blockProj i a ∈ Torsion5.intLattice n := fun a x =>
     all (P := fun y => m • y ∈ Torsion5.intLattice n) (fun i => nsmul_dual_mem_lattice k (x.1 i)) fun i => nsmul_dual_mem_lattice k (by
       have := add_mem (le (x.2 i)) (four_matrix_action_mem A x.1 i)
       exact sub_add_cancel (q a i) _ ▸ this)
@@ -55,15 +55,15 @@ theorem exists_symplectic_data_of_finite_index {L : AddSubgroup (RatCharSpace n)
       ⟨fun x b y => sp a b ▸ x _ _ y.1 y.2, fun x u v y₁ y₂ => by
         obtain ⟨b, rfl, rfl⟩ := hSurj u v
         exact sp a b ▸ x b ⟨y₁, y₂⟩⟩,
-    fun a x => mem_intLattice_iff_blocks.2 fun i => map_nsmul (consequence_of_common_and_shared i) m a ▸ up a x i, fun g a a' x y => by
+    fun a x => mem_intLattice_iff_blocks.2 fun i => map_nsmul (blockProj i) m a ▸ up a x i, fun g a a' x y => by
       have := mem_intLattice_iff_blocks.1 (QuotientAddGroup.eq_iff_sub_mem.1 x)
-      have := sub_mem y (low (m • (a - a')) fun i => map_nsmul (consequence_of_common_and_shared i) m (a - a') ▸ k _ (this i))
+      have := sub_mem y (low (m • (a - a')) fun i => map_nsmul (blockProj i) m (a - a') ▸ k _ (this i))
       rwa [smul_sub, sub_sub_cancel] at this⟩
   have : NumberField (⊥ : ComplexSubfield) :=
     { to_finiteDimensional := (inferInstance : FiniteDimensional ℚ (⊥ : IntermediateField ℚ AlgNumbers)) }
   obtain ⟨T, t₁, t₂⟩ := st.exists_standard_lattice_form
   refine ⟨T, m * m, ⟨t₁, mul_ne_zero m0 m0, fun a x => (t₂ a).1 (low _ x), fun a x i =>
-    mul_smul m m (consequence_of_common_and_shared i (T a)) ▸ k _ (up _ ((t₂ a).2 x) i), fun y y₁ y₂ a x => (t₂ _).1 ?_⟩,
+    mul_smul m m (blockProj i (T a)) ▸ k _ (up _ ((t₂ a).2 x) i), fun y y₁ y₂ a x => (t₂ _).1 ?_⟩,
     A, fun a => (t₂ a).symm.trans forall_and.symm⟩
   rw [T.apply_symm_apply]
   have x' := (t₂ a).2 x
@@ -86,8 +86,8 @@ theorem period_lattice_symplectic_frame : TorsionUniformizationLevel := by
     obtain ⟨-, s, w₂⟩ := symplectic_period_transformation (siegel_blockDiagonal fun _ : Fin 8 => X.hFinMod.sg) (T₀ := T'.toLinearMap) e₂
     exact ⟨_, s, _, fun a => (e₁ a ▸ w₂ (withTensor a) :)⟩
   have rr : ∀ a, reindexRat q.symm (reindexRat q a) = a := reindex_rat_symm_cancel q.symm
-  let φ (i : Fin 8) := (consequence_of_common_and_shared i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
-  have pi : ∀ i a, φ i (reindexRat q (T.symm a)) = consequence_of_common_and_shared i a := fun i a => by
+  let φ (i : Fin 8) := (blockProj i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
+  have pi : ∀ i a, φ i (reindexRat q (T.symm a)) = blockProj i a := fun i a => by
     simp only [φ, LinearMap.comp_apply, rr, LinearEquiv.coe_coe, T.apply_symm_apply]
   have low : ∀ a, (∀ i, π (φ i a) = 0) → a ∈ Torsion5.intLattice _ := fun a o => by
     simpa only [reindex_rat_symm_cancel] using reindex_rat_mem_lattice q (z.low (reindexRat q.symm a) o)
@@ -99,7 +99,7 @@ theorem period_lattice_symplectic_frame : TorsionUniformizationLevel := by
     fun i a k => h.ker.1 (up a k i)⟩
   have la : ∀ b, b ∈ Torsion5.intLattice _ ↔ reindexRat q.symm b ∈ Torsion5.intLattice _ := fun b =>
     ⟨reindex_rat_mem_lattice q.symm, fun o => by simpa only [reindex_rat_symm_cancel] using reindex_rat_mem_lattice q o⟩
-  refine ⟨W.submatrix q q, φ, l, ⟨h, siegel_reindex q w, iso, fun x => ⟨_, fun i => pi i (exists_glue_of_local x)⟩, low, up⟩,
+  refine ⟨W.submatrix q q, φ, l, ⟨h, siegel_reindex q w, iso, fun x => ⟨_, fun i => pi i (ratCharOfBlocks x)⟩, low, up⟩,
     fun γ f => ⟨f, ?_⟩, a₀, fun b => (la b).trans (sh _)⟩
   obtain ⟨c, c0, k⟩ := z.lift h f
   refine ⟨c, c0, fun N U d u => ⟨reindexRat q ∘ₗ T.symm.toLinearMap ∘ₗ blockEndomorphism (fun _ : Fin 8 => U) ∘ₗ

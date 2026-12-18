@@ -13,7 +13,7 @@ open Matrix Finset
 variable {n Q : ℕ} {ψ a e : M n ℚ} {A C : Subalgebra ℚ (M n ℚ)} {U : Fin 2 → Submodule ℚ (M n ℚ)} {Ψ : M n (MvPolynomial (Fin n × Fin n) ℚ)}
   {S S' : Set (M n ℚ)}
 def HasBoundedBasis (Q : ℕ) (A : Subalgebra ℚ (M n ℚ)) : Prop := ∃ r ≤ Q, ∃ b b' : Fin r → M n ℚ, smallCols A.toSubmodule b b' ∧ ∀ i, EntriesBounded 7 Q (b i) ∧ EntriesBounded 7 Q (b' i)
-variable (g₀ : GrowthBounds.ContainsSpecialLinear2 Q) (hnSqLe : n * n ≤ Q) (lin : PseudoInverseHeightBound)
+variable (g₀ : GrowthBounds.ScaleAtLeast65536 Q) (hnSqLe : n * n ≤ Q) (lin : PseudoInverseHeightBound)
 include g₀ hnSqLe lin
 theorem exists_bounded_conjugator (f : IsAdmissibleData2 ψ a e A C U Ψ) (hBlocksB : HasBoundedBasis Q (B a)) (hcLe3 : HasBoundedBasis Q A) (hSpan30 : ∀ x ∈ C, x ∈ Submodule.span ℚ {y | y ∈ C ∧ EntriesBounded 6 Q y})
     (isFormula_set_eq : EntriesBounded 0 Q e) (hCoeffHeight8 : ∀ i j m, ((Ψ i j).coeff m).den ≤ Q) : ∃ (S S' : Set (M n ℚ)) (c₀ : ℕ),
@@ -69,7 +69,7 @@ theorem exists_bounded_conjugator (f : IsAdmissibleData2 ψ a e A C U Ψ) (hBloc
     · exact (hBasisSpec i).2.mono
     exact (congrArg (EntriesBounded 15 Q) (hd.sum_eq2 hd₁ (c' i))).mpr (sum4 g₀ ld fun j => mul15 g₀ hnSqLe (mul15 g₀ hnSqLe (sd j).1.2 (hBasisSpec i).2.mono).mono (sd j).2)
   · rw [s1, prod_const, card_univ]
-    exact GrowthBounds.exists_power_series_correction g₀ (GrowthBounds.Le.mono (j := 6) (.mul .discriminant_estimates_le_bound (.mul (.factorial3 (.pairSub le_rfl)) (.pow (.factorial3 (.pairSub (GrowthBounds.le_E 7 Q)))
+    exact GrowthBounds.le_E_succ_of_Le g₀ (GrowthBounds.Le.mono (j := 6) (.mul .discriminant_estimates_le_bound (.mul (.factorial3 (.pairSub le_rfl)) (.pow (.factorial3 (.pairSub (GrowthBounds.le_E 7 Q)))
       (.pairSub (GrowthBounds.le_E_of_le 7 (by simpa using hnSqLe)))))))
   · rintro _ ((rfl | rfl) | ⟨i, rfl⟩ | ⟨i, rfl⟩)
     exacts [one_mem _, sum_mem fun i _ => mul_mem (hMemB i).2 (hMemB i).1, hb.m i, (B a).mul_mem (hb.m' i) (hNuSpec a (Commute.refl a))]
@@ -261,11 +261,11 @@ theorem exists_bounded_unitary_adjustment_of_height (f : IsAdmissibleData2 ψ a 
     (exists_bounded_dual_basis g₀ hnSqLe lin p r).imp fun _ k => ⟨k.1, k.2.imp fun _ k => k.imp fun _ k => ⟨k.1, fun i => (k.2 i).2⟩⟩
   obtain ⟨T, T', c₀, t1, t2, hTSpec, hTPrimeSpec, c0, h⟩ := exists_bounded_conjugator g₀ hnSqLe lin f (hS ▸ scaleChain hNondeg hSBounds2) (scaleChain f.nd hDiffLe) hSpan30 isFormula_set_eq hCoeffHeight8
   obtain ⟨c, hCLe, cl⟩ : ∃ c, c ≤ GrowthBounds.E 18 Q ∧ GrowthBounds.E 17 Q < c :=
-    ⟨_, le_rfl, GrowthBounds.exists_power_series_correction g₀ (GrowthBounds.Le.mono (j := 1) (.add (.pairSub le_rfl) (b := 1) .discriminant_estimates_le_bound))⟩
+    ⟨_, le_rfl, GrowthBounds.le_E_succ_of_Le g₀ (GrowthBounds.Le.mono (j := 1) (.add (.pairSub le_rfl) (b := 1) .discriminant_estimates_le_bound))⟩
   have c1 : c₀ ≤ c := (GrowthBounds.up t2).trans cl.le
   have c2 : 2 ≤ c := (le_trans (by norm_num) (g₀.E 17)).trans cl.le
   obtain ⟨tb, hTbLe, hTraceBound⟩ : ∃ tb ≤ c, ∀ x ∈ T, ∀ m (X : M m ℚ), x.charpoly.aeval X = 0 → X.trace ≤ m * tb :=
-    ⟨n * GrowthBounds.E 15 Q, (GrowthBounds.up (GrowthBounds.exists_power_series_correction g₀ (GrowthBounds.Le.mono (j := 1) (.mul (.pairSub (GrowthBounds.le_E_of_le 15 ((Nat.le_mul_self n).trans hnSqLe)))
+    ⟨n * GrowthBounds.E 15 Q, (GrowthBounds.up (GrowthBounds.le_E_succ_of_Le g₀ (GrowthBounds.Le.mono (j := 1) (.mul (.pairSub (GrowthBounds.le_E_of_le 15 ((Nat.le_mul_self n).trans hnSqLe)))
       (.pairSub le_rfl))))).trans cl.le, fun x p m => trace_le_of_charpoly_aeval_eq_zero fun i j => PureShimuraBounds2.B.abs_le_of_heightAtMost (t1 x (.inl p) i j)⟩
   have d1 := fun x p => pow_smul_mem_lattice g₀ hnSqLe lin hS.ge hNondeg hSBounds2 (hS.le (hTSpec p)) (t1 x (.inl p)) cl
   have d2 := fun x p => pow_smul_mem_lattice g₀ hnSqLe lin f.le.1 f.nd hDiffLe (hTPrimeSpec p) (t1 x (.inr p)) cl

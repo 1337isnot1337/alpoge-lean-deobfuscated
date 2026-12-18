@@ -156,7 +156,7 @@ private theorem generic_point_maps_to_initial_stage {k : Type u} [Field k] [Char
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] [AlgebraicGeometry.IsReduced Y]
     (S : AffineSpaceEmbedding k Y hDimY)
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (n : ℕ) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (n : ℕ) :
     n ≤ S.length3 → ∀ (C : Set ↥(S.strictSubscheme n)),
       C ∈ irreducibleComponents ↥(S.strictSubscheme n) → ∀ η : ↥(S.strictSubscheme n),
       IsGenericPoint η C →

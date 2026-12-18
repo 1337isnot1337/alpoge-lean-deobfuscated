@@ -1,7 +1,13 @@
 /- Reading edition
-Combines normalized height inequalities, growth-function lift bounds, and the zero-tuple
-case to assemble the height compatibility bound under specialization for lifted growth
-functions.
+Proves normalized_height_le_of_sum_bound, a real-variable inequality bounding hp / d
+from a sum bound, and lift_growth_and_weighted_sum_bounds for a Lift G G' hypothesis.
+specialised_height_bound_of_eq_zero handles the f = 0 case. pair_height_bound_holds
+then proves PeriodHeightOfPairPlaceSum: the proof returns a left-hand alternative in
+some branches and the specialised height bound as the right-hand alternative
+otherwise, rather than an unconditional height bound.
+Warning: hLifting has type TruncatedCountProperties and supplies truncated-count
+information; despite its name it is not a lifting hypothesis. hEmbed proves
+E.StructuralData, not an embedding.
 -/
 
 module
@@ -113,7 +119,7 @@ theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
     rcases Finset.mem_union.mp ha with ha | ha
     · exact alg_of_size_mono2 (by omega) (hMappedProp.2 a ha)
     · exact alg_of_size_mono2 (by omega) (hSecondProp.2 a ha)
-  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEmbed P.auxProof hUnionCtrl
+  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEmbed P.coordinatesGenerateField hUnionCtrl
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHNonneg, hEntropyB, hEstimate⟩ := hEstimates.2.2.2.2.2.2.2.2.1 E (G (G g + G (G g))) (Fin (P.M + 1)) P.x T h rfl
       (fun l => alg_of_size_mono2 ((hg₁.trans hGLeGG).trans ((Nat.le_add_left _ _).trans

@@ -9,11 +9,11 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.PolynomialHeightCriteria
 open MvPolynomial Set
-open UniformBounds2 (FieldInequalityAt TaggedIndex inWidth ht)
+open UniformBounds2 (HasLogJacobianValuationBound TaggedIndex inWidth ht)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
 
-theorem indicatorWeight (hComputable12 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (hUniformBounds : UniformBounds2.localJacobianBoundProperties) (hChartWronskian : UniformPoints2.chartWronskianProperties) (left_independent_input_proof : UniformPoints2.SmallPointGapAndCounting) (hImprovement : UniformPoints2.sectionImprovementStep) : UniformPoints2.iteratedSectionImprovement := by
+theorem iterated_improvement_of_computable_denominators (hComputable12 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (hUniformBounds : UniformBounds2.localJacobianBoundProperties) (hChartWronskian : UniformPoints2.chartWronskianProperties) (left_independent_input_proof : UniformPoints2.ComputableQuotientDenominatorBound) (hImprovement : UniformPoints2.sectionImprovementStep) : UniformPoints2.iteratedSectionImprovement := by
   obtain ⟨c, cc, hc⟩ := left_independent_input_proof
   refine ⟨fun s => c s * (2 * s + 1), ((hComputable12 c fun s => 2 * s + 1).2 cc (Computable.succ.comp ((hComputable12 (fun _ => 2) id).2 (.const 2) .id).2.1)).2.1, ?_⟩
   intro s k K _ _ _ _ fg σ _ _ z D coordForm _ _ M hBoundedModel x l u x1 _ _ _ hTransfer hBinaryEncode m m0 hShiftLt O b J π pd hBracketImage un

@@ -55,8 +55,8 @@ theorem realSlice_isInfSymplectic {τ₀ : CoordinateFamily g} (h : τ₀ ∈ si
           J (Fin g) ℂ * (residue_partition_sum_mem τ₀ s).map (starRingEnd ℂ)) := by abel
     _ = 0 := by rw [hSymplectic, e2, add_zero]
 
-theorem realSliceMatrix_mem_anticommuting {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) (s : CoordinateFamily g) : realSliceMatrix τ₀ s ∈ lower_left_trace_eq_zero τ₀ := by
-  rw [lower_left_trace_eq_zero, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply]
+theorem realSliceMatrix_mem_anticommuting {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) (s : CoordinateFamily g) : realSliceMatrix τ₀ s ∈ anticommutingSubmodule τ₀ := by
+  rw [anticommutingSubmodule, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply]
   apply toC_injective2
   have hz : toC (0 : MatrixFamily g ℝ) = 0 := by ext i j; simp [toC]
   have c1 := J_mul_residue h s
@@ -73,9 +73,9 @@ theorem realSliceMatrix_mem_anticommuting {τ₀ : CoordinateFamily g} (h : τ�
   simp only [neg_smul]
   abel
 
-theorem period_mul_toC_mul_eq_zero {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) {Y : MatrixFamily g ℝ} (hY : Y ∈ lower_left_trace_eq_zero τ₀) :
+theorem period_mul_toC_mul_eq_zero {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) {Y : MatrixFamily g ℝ} (hY : Y ∈ anticommutingSubmodule τ₀) :
     periodGraphQuotient (conjugateTauMatrix τ₀) * toC Y * periodGraphInclusion τ₀ = 0 := by
-  rw [lower_left_trace_eq_zero, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply,
+  rw [anticommutingSubmodule, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply,
     LinearMap.mulRight_apply] at hY
   have hc : toC (hcLe2 τ₀) * toC Y = -(toC Y * toC (hcLe2 τ₀)) := by
     rw [← to_complex_mul, ← to_complex_mul, eq_neg_iff_add_eq_zero, ← toC_add2, hY]
@@ -94,7 +94,7 @@ theorem period_mul_toC_mul_eq_zero {τ₀ : CoordinateFamily g} (h : τ₀ ∈ s
     exact e2
   exact (smul_eq_zero.mp hScaledZero).resolve_left (by simp [Complex.I_ne_zero])
 
-theorem existsUnique_realSlice_preimage {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) {Y : MatrixFamily g ℝ} (hY : Y ∈ lower_left_trace_eq_zero τ₀)
+theorem existsUnique_realSlice_preimage {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) {Y : MatrixFamily g ℝ} (hY : Y ∈ anticommutingSubmodule τ₀)
     (hS : IsInfinitesimallySymplectic Y) : ∃! s : CoordinateFamily g, s.IsSymm ∧ realSliceMatrix τ₀ s = Y := by
   have hτ : τ₀.IsSymm := h.1
   set y : Matrix (Fin g) (Fin g) ℝ := τ₀.map im with hy

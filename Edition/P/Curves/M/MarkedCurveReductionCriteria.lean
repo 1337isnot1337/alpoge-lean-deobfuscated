@@ -52,7 +52,7 @@ def ForFinitePlaceExpansions (P : ∀ {F K : Type} [Field F] [NumberField F] [Fi
   [Algebra F K] (g : ℕ) (w : FinitePlace F) (O : ValuationSubring F) (j : K →ₐ[F] F⸨X⸩), (∀ a, a ∈ O ↔ w a ≤ 1) →
     HasRiemannRochGenus F K g → (∃ t, (j t).order = 1) → P g w O j
 
-structure MarkedAffineModel {M : ImportedModel} (Γ : RelativeHeightBounds M) (P₀ : ValuationSubring M.K) (T : Set (ValuationSubring M.K))
+structure MarkedAffineModel {M : ImportedModel} (Γ : ComponentValuation M) (P₀ : ValuationSubring M.K) (T : Set (ValuationSubring M.K))
     (B : Subalgebra M.O M.K) : Prop where
   finite : T.Finite
   off : P₀ ∉ T
@@ -89,19 +89,19 @@ def ReductionOfParameterClosure : Prop := ForFinitePlaceExpansions fun {F K} _ _
   ρ '' {f | f.1 ∈ (algebraMap F K).range} = (algebraMap κ L).range →
     Transcendental κ (ρ φ) ∧ ρ '' {f | f.1 ∈ integralClosureAdjoin O φ.1} = integralClosureAdjoin κ (ρ φ)
 
-def DominatedGermExistence : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (W : ValuationSubring M.K), LiesOverClosedPoint M.O W →
+def DominatedGermExistence : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (W : ValuationSubring M.K), LiesOverClosedPoint M.O W →
   ∃ Q A, IsComponentGerm Γ Q A ∧ InvClosedOnUnits W (A : Set M.K)
 
-def MarkedGermUniquenessAndLifting : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) Q A (T : Set (ValuationSubring M.K)), IsComponentGerm Γ Q A →
+def MarkedGermUniquenessAndLifting : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) Q A (T : Set (ValuationSubring M.K)), IsComponentGerm Γ Q A →
   ShiftChainCondition M.toImportedCharts T → (∀ P ∈ T, Over M.F P ∧ P ≠ ⊤) → ∀ P ∈ T, (A : Set M.K) ⊆ P →
     (∀ P' ∈ T, (A : Set M.K) ⊆ P' → P' = P) ∧ ∀ f : Γ.V, f.1 ∈ A → Q.valuation (Γ.ρ f) < 1 →
       ∃ c ∈ maximalIdeal M.O, ∃ a ∈ A, P.valuation (f.1 - c • a) < 1
 
-def MarkedValuationRefinement : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) P₀ T B, MarkedAffineModel Γ P₀ T B → ∀ P ∈ T, ∀ W ≤ P, LiesOverClosedPoint M.O W →
+def MarkedValuationRefinement : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) P₀ T B, MarkedAffineModel Γ P₀ T B → ∀ P ∈ T, ∀ W ≤ P, LiesOverClosedPoint M.O W →
   (∀ y, W.valuation y < 1 → ∃ c ∈ maximalIdeal M.O, ∃ y' ∈ W, y = c • y') ∧ ∀ Q A, IsComponentGerm Γ Q A →
     InvClosedOnUnits W (A : Set M.K) → B ≤ A ∧ ∀ y, y ∈ W ↔ ∃ a ∈ A, P.valuation (y - a) < 1
 
-def SimultaneousMarkedApproximation : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) P₀ T B, MarkedAffineModel Γ P₀ T B → ∀ y,
+def SimultaneousMarkedApproximation : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) P₀ T B, MarkedAffineModel Γ P₀ T B → ∀ y,
   (∀ P ∈ T, ∀ W ≤ P, LiesOverClosedPoint M.O W → y ∈ W) → ∃ b ∈ B, ∀ P ∈ T, ∀ W ≤ P, LiesOverClosedPoint M.O W → W.valuation (y - b) < 1
 
 def FiniteUnramifiedOfResidueLifting : Prop := ForDvrFractionFields fun O F _ _ _ _ => PerfectField F → PerfectField (ResidueField O) → ∀ (E : Type)
@@ -111,7 +111,7 @@ def FiniteUnramifiedOfResidueLifting : Prop := ForDvrFractionFields fun O F _ _ 
   (∀ e ∈ integralClosure O E, ∀ e' ∈ integralClosure O E, e ^ 2 = π • e' → ∃ e'' ∈ integralClosure O E, e = π • e'') →
     Module.Finite O C ∧ Algebra.FormallyUnramified O C
 
-def MarkedModelUnramifiedQuotient : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) P₀ T B, MarkedAffineModel Γ P₀ T B → HasFiniteUnramifiedQuotient B T
+def MarkedModelUnramifiedQuotient : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) P₀ T B, MarkedAffineModel Γ P₀ T B → HasFiniteUnramifiedQuotient B T
 
 def MarkedReductionOfAtlas : Prop := ForFinitePlaceExpansions fun {F K} _ _ _ _ g w O j => ∀ (𝒜 : Set (Subalgebra O K × K))
   (P₀ : ValuationSubring K) (T : Set (ValuationSubring K)), IsEtaleAtlas 𝒜 → (∀ f, 0 ≤ (j f).order ↔ f ∈ P₀) → T.Finite →

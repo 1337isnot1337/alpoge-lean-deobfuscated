@@ -8,7 +8,7 @@ import P.PureShimura.F.FurtherPropertiesHypothesisCatalogue
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T.H
+namespace PureShimura2.SubdataAndModularForms.T.H
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open FurtherProperties (IsBoundedAlgebraic)
@@ -76,7 +76,7 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
       rw [hF', neg_mul, ← neg_one_smul ℤ, intToRat_smul, rat_matrix_mul, rat_matrix_mul, rat_matrix_mul, ratCast_transpose, intToRat_J, hF, symplecticTrace]
       simp
       ring
-    rw [← toR_intCast_eq_real, hErrorNonneg2.T.trace_to_real2, this]
+    rw [← toR_intCast_eq_real, ThetaAndLieBounds.T.trace_to_real2, this]
     have : (q₀ : ℚ) ^ 2 * symplecticTrace φ ≤ N ^ 2 * N := (mul_le_mul_of_nonneg_left hLatticeCondition (by positivity)).trans (by gcongr)
     exact_mod_cast this
   have hSpectrumNonzeroNormLe : ∀ x ∈ spectrum ℂ ((F' * F).map (Int.cast : ℤ → ℂ)), x ≠ 0 ∧ ‖x‖ ≤ (N ^ 3 : ℕ) := fun x hx => by
@@ -98,7 +98,7 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
   let ρ := reindexAlgEquiv ℤ ℤ (finSumFinEquiv (m := g) (n := g))
   obtain ⟨T, q, hq, qc, t1, -, t2⟩ := cf (ρ (F' * F)) (N ^ 3) fun x hx =>
     sp x (AlgHom.spectrum_apply_subset (reindexAlgEquiv ℂ ℂ (finSumFinEquiv (m := g) (n := g))) _ hx)
-  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := normalize_with_positions ε F F' hF' d0 h1 h2 e1 T hq t1 (by
+  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := exists_symplectic_map_tensorEmbed ε F F' hF' d0 h1 h2 e1 T hq t1 (by
     ext1 k l
     have := congrFun (congrFun t2 k) l
     rw [map_apply, Polynomial.aeval_algHom_apply, diagonal_apply] at this
@@ -107,7 +107,7 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
     split_ifs
     exacts [(map_nsmul _ _ _).symm, (map_zero _).symm])
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 n0
-  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, bound_of_combined_polynomial_families M (generatorPencil ε ℂ σ) (fun j => i (hIdem4 ε j).1) = bound_of_combined_polynomial_families M σ i ^ r := fun σ h i => by
+  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, thetaConstantAtLevel M (tensorEmbed ε ℂ σ) (fun j => i (hIdem4 ε j).1) = thetaConstantAtLevel M σ i ^ r := fun σ h i => by
     rw [theta_const_kronecker_prod ε h, ← Fin.prod_const]
     exact Finset.prod_congr rfl fun k _ => congrArg _ (funext fun j => by simp [valClosure])
   obtain ⟨-, t, t0, ht⟩ := (exceptionRateNNReal _ (tensor_embed_mem_siegel ε hτ).1 (r * B) _ (by positivity) (Nat.mul_pos hq (Int.natAbs_pos.2 d0))
@@ -115,7 +115,7 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
       simpa [theta_const_kronecker_prod ε hτ, Finset.prod_mul_distrib] using
         abelianProd Finset.univ _ (fun _ => B) fun k _ => hs (valClosure (hIdem4 ε) c k)⟩).2 α a1 a2
   rw [a3] at ht
-  generalize ((hMem8 α).toBlocks₂₁ * generatorPencil ε ℂ τ + (hMem8 α).toBlocks₂₂).det = Δ at hAlphaSpec ht
+  generalize ((hMem8 α).toBlocks₂₁ * tensorEmbed ε ℂ τ + (hMem8 α).toBlocks₂₂).det = Δ at hAlphaSpec ht
   rw [det_transpose, det_smul, Fintype.card_fin] at hAlphaSpec
   have hNNonneg : (0 : ℝ) ≤ N := N.cast_nonneg
   have scaled_C_zero_add_beta_le_C_zero_aux : 2 ≤ B + N + 2 := by linarith
@@ -161,4 +161,4 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
       ring
     · simp only [Fintype.card_sum, Fintype.card_fin]
       exact le_of_eq (by push_cast; ring)
-end PureShimura2.hPowDiv2.T.H
+end PureShimura2.SubdataAndModularForms.T.H

@@ -1,6 +1,6 @@
 /- Reading edition
-Proves continuity of scaled Gaussian tails away from zero scale, identifies Gaussian pair
-laws by covariance and establishes convergence against bounded continuous functions.
+Proves scaledGaussianTail continuity for d ≠ 0, identifies gaussianPair by covariance
+via MGFs, factors B^2 ≤ A*C for A, C ≥ 0, and shows gaussianPair weak convergence.
 -/
 
 module

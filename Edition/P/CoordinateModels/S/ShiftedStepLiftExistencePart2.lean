@@ -22,8 +22,8 @@ private theorem shifted_step_rename {q y : LevelFunction W (j + 1)} (hq : Eqv q)
   rw [eq_comm, component2, smul_box2, hq σ _ (nondegenerate_shear hE s).1.toPaired, hy σ _ (nondegenerate_shear hE s).1.snd]
   cases s <;> rfl
 
-theorem shifted_step_eq_upper_threshold_step [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.Orthogonal2 p η l)
-    (hG : Good D η l j G) (h' : PrimeCoordinates.Orthogonal2 p η' l') {S : Set ℝ} (hS : MeasurableSet S)
+theorem shifted_step_eq_upper_threshold_step [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.WindowParameterBounds p η l)
+    (hG : Good D η l j G) (h' : PrimeCoordinates.WindowParameterBounds p η' l') {S : Set ℝ} (hS : MeasurableSet S)
     (hA : joinShiftedUnit η' l' ⊆ S) {x : LevelFunction W (j + 1)}
     (hx : O.Lift l'.toNNReal (S.indicator fun _ => l'.toNNReal) x) :
     ∃ q, O.Lift (upperThreshold η' l') (energy η' l') q ∧ ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) →

@@ -1,6 +1,8 @@
 /- Reading edition
-Shows that prepending one increases local norms and relative height weakly, then derives
-bounds for affine heights and lists of linear forms.
+Shows that prepending one weakly increases local norms and relative multiplicative height,
+and that the prepended norms and height are at least one. Then derives bounds for affine
+heights and lists of linear forms. Warning: relative_log_height_le_cons_one compares
+relative multiplicative heights. No logarithm appears in its statement.
 -/
 
 module
@@ -38,13 +40,13 @@ theorem finite_norm_le_cons_one (v : FinitePlace K) {n : ℕ} (x : Fin n → K) 
   unfold finiteNorm2
   simpa only [Fin.cons_succ] using h
 
-private theorem one_le_infinite_norm_cons_one3 (w : InfinitePlace K) {n : ℕ} (x : Fin n → K) :
+private theorem one_le_infinite_norm_cons_one (w : InfinitePlace K) {n : ℕ} (x : Fin n → K) :
     1 ≤ infiniteNorm2 w (Fin.cons 1 x : Fin (n + 1) → K) := by
   have h := le_ciSup (Finite.bddAbove_range (fun j => w ((Fin.cons 1 x : Fin (n + 1) → K) j))) 0
   unfold infiniteNorm2
   simpa only [Fin.cons_zero, map_one] using h
 
-private theorem one_le_finite_norm_cons_one3 (v : FinitePlace K) {n : ℕ} (x : Fin n → K) :
+private theorem one_le_finite_norm_cons_one (v : FinitePlace K) {n : ℕ} (x : Fin n → K) :
     1 ≤ finiteNorm2 v (Fin.cons 1 x : Fin (n + 1) → K) := by
   have h := le_ciSup (Finite.bddAbove_range (fun j => v ((Fin.cons 1 x : Fin (n + 1) → K) j))) 0
   unfold finiteNorm2
@@ -61,7 +63,7 @@ theorem finite_norm_cons_one_has_finite_mul_support {n : ℕ} (x : Fin n → K) 
   by_contra hno
   simp only [Set.mem_iUnion, Set.mem_setOf_eq, not_exists, not_and, not_not] at hno
   apply hWitness
-  refine le_antisymm ?_ (one_le_finite_norm_cons_one3 v x)
+  refine le_antisymm ?_ (one_le_finite_norm_cons_one v x)
   unfold finiteNorm2
   refine Real.iSup_le (fun j => ?_) zero_le_one
   rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨i, rfl⟩
@@ -77,16 +79,16 @@ theorem finprod_finite_norm_le_cons_one {n : ℕ} (x : Fin n → K) :
   · exact finprod_le_finprod₀ hf (fun v => finite_norm_nonneg v x) (finite_norm_cons_one_has_finite_mul_support x)
       fun v => finite_norm_le_cons_one v x
   · rw [finprod_of_not_hasFiniteMulSupport hf]
-    exact one_le_finprod fun v => one_le_finite_norm_cons_one3 v x
+    exact one_le_finprod fun v => one_le_finite_norm_cons_one v x
 
-theorem relative_log_height_nonneg {n : ℕ} (x : Fin n → K) : 0 ≤ relativeMultiplicativeHeight x :=
+theorem relative_multiplicative_height_nonneg {n : ℕ} (x : Fin n → K) : 0 ≤ relativeMultiplicativeHeight x :=
   mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)
     (finprod_nonneg fun v => finite_norm_nonneg v x)
 
-private theorem one_le_relative_log_height_cons_one {n : ℕ} (x : Fin n → K) : 1 ≤ relativeMultiplicativeHeight
+private theorem one_le_relative_multiplicative_height_cons_one {n : ℕ} (x : Fin n → K) : 1 ≤ relativeMultiplicativeHeight
     (Fin.cons 1 x : Fin (n + 1) → K) :=
-  one_le_mul_of_one_le_of_one_le (Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infinite_norm_cons_one3 w x))
-    (one_le_finprod fun v => one_le_finite_norm_cons_one3 v x)
+  one_le_mul_of_one_le_of_one_le (Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infinite_norm_cons_one w x))
+    (one_le_finprod fun v => one_le_finite_norm_cons_one v x)
 
 theorem relative_log_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeMultiplicativeHeight x ≤
     relativeMultiplicativeHeight (Fin.cons 1 x : Fin (n + 1) → K) :=
@@ -96,20 +98,20 @@ theorem relative_log_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeMu
     (finprod_finite_norm_le_cons_one x) (finprod_nonneg fun v => finite_norm_nonneg v x)
     (Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg w _) _)
 
-private theorem formHeight_nonneg3 {n : ℕ} (l : Fin n → K) : 0 ≤ formHeight2 l :=
-  div_nonneg (Real.log_nonneg (one_le_relative_log_height_cons_one l)) (Nat.cast_nonneg _)
+private theorem formHeight_nonneg {n : ℕ} (l : Fin n → K) : 0 ≤ formHeight2 l :=
+  div_nonneg (Real.log_nonneg (one_le_relative_multiplicative_height_cons_one l)) (Nat.cast_nonneg _)
 
 theorem affine_height_le_form_height {n : ℕ} (l : Fin n → K) : absoluteLogProjectiveHeight l ≤ formHeight2 l := by
   unfold formHeight2 absoluteLogProjectiveHeight
   refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
-  rcases (relative_log_height_nonneg l).eq_or_lt with h | h
+  rcases (relative_multiplicative_height_nonneg l).eq_or_lt with h | h
   · rw [← h, Real.log_zero]
-    exact Real.log_nonneg (one_le_relative_log_height_cons_one l)
+    exact Real.log_nonneg (one_le_relative_multiplicative_height_cons_one l)
   · exact Real.log_le_log h (relative_log_height_le_cons_one l)
 
 theorem list_height_and_log_bounds : listHeightAndLogBounds := by
   intro K _ _ n R L T
-  refine ⟨Real.iSup_nonneg fun r => formHeight_nonneg3 (L r), ?_, ?_,
+  refine ⟨Real.iSup_nonneg fun r => formHeight_nonneg (L r), ?_, ?_,
     fun r => (affine_height_le_form_height (L r)).trans (by
       unfold listHeight2
       exact le_ciSup (Finite.bddAbove_range fun r => formHeight2 (L r)) r)⟩

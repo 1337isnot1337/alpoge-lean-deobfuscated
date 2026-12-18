@@ -43,7 +43,7 @@ def shearedOrthogonality : Prop :=
 set_option maxHeartbeats 800000 in
 theorem shearedOrthogonality_holds : shearedOrthogonality := by
   obtain ⟨cL, hL⟩ := NestedShiftDistance.exists_intermediate_moduli2
-  obtain ⟨cS, hCS, hS⟩ := NestedShiftDistance.shearMatrix
+  obtain ⟨cS, hCS, hS⟩ := NestedShiftDistance.nested_shift_distance_bound
   obtain ⟨cN, hCN, hBoxParams⟩ := NestedShiftDistance.exists_uniform_approximation_bounds
   obtain ⟨cBound, hDeductionBox, hB⟩ := NestedShiftDistance.exists_uniform_parameter_bounds
   refine ⟨max (max cL cS) (max (max cN cBound) 2000),

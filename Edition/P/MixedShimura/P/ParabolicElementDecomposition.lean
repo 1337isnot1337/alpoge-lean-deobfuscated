@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 open MixedShimura2.Special2.MainReduction3 (hInitialBound3 ActionAndInversePowerBounds)
 variable {g r : ℕ}
@@ -52,7 +52,7 @@ theorem exists_uniform_action_matrix_bound (l1 : coefficientNorm2) (routing_lowe
   rwa [one_mul, mul_one] at this
 
 theorem exists_parabolic_decomposition (routing_lower_bound : GramDeterminantBounds) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) {γ : SubFamily (g + r)} (hγ : FixesLowVectors γ) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
-    ∃ (γ₀ : SubFamily g) (b : MixedShimura2.IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ), intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) b c ∧ tau2 (act2 γ.1 T) = act2 γ₀.1 (tau2 T) ∧
+    ∃ (γ₀ : SubFamily g) (b : MixedShimura2.IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ), intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) b c ∧ tau2 (act2 γ.1 T) = act2 γ₀.1 (tau2 T) ∧
       realMatrix b = lowerUnit (act2 γ.1 T) - repMatrix ℝ γ₀ * lowerUnit T ∧
       realMatrix c = (hSignSq (act2 γ.1 T)).map re - (hSignSq T).map re - (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (repMatrix ℝ γ₀ * lowerUnit T) := by
   obtain ⟨p, γ₀, -, -, e1, -⟩ := (rho_inv_mul_rho g r).2.2.1 γ hγ
@@ -95,7 +95,7 @@ theorem reduction_statement_holds (l1 : coefficientNorm2) (routing_lower_bound :
   have hBBounded : BoundedEntries B b := fun p q => (hBoundedB p q).of_le2 fun i => (Rat.norm_cast_real _).ge
   have hSBounded : BoundedEntries B s := fun p q => (hBoundedS p q).of_le2 fun i => (Rat.norm_cast_real _).ge
   have hProdBounded := hBBounded.translateWitt.mul hB (BoundedEntries.const hB (J (Fin g) ℚ))
-  have hDiffBounded : BoundedEntries B fun i => group_compatibility_of_lifts (intToRat (γ₀ i).1) (b i) (s i) := BoundedEntries.sub' (BoundedEntries.from_blocks hEntryBound19 (BoundedEntries.from_cols2 (BoundedEntries.const hB 0) hBBounded)
+  have hDiffBounded : BoundedEntries B fun i => jacobiBlockMatrix (intToRat (γ₀ i).1) (b i) (s i) := BoundedEntries.sub' (BoundedEntries.from_blocks hEntryBound19 (BoundedEntries.from_cols2 (BoundedEntries.const hB 0) hBBounded)
     (by rintro (p | p) q; exacts [(hProdBounded.mul hB hEntryBound19).neg2 p q, NormBoundedByPower.const hB 0])
     (BoundedEntries.from_blocks (BoundedEntries.const hB 1) (hSBounded.sub2 hB ((hProdBounded.mul hB hBBounded).smul hB _)) (BoundedEntries.const hB 0) (BoundedEntries.const hB 1))) _ _
   have hFstBounded : BoundedEntries B fun i => i.1.2.1.1 := fun p q => ((hDiffBounded.congr e1) p q).of_le2 fun i => (Int.norm_cast_rat _).ge

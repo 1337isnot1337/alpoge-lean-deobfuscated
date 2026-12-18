@@ -117,15 +117,15 @@ private theorem renaming_maps_agreeOn_agreeOff {g : RenamingGroup} {I I' : Finse
       hinv m ▸ H (permuteIndex τ m) fun h => hm (by simpa [hinv] using (key _).1 h),
       fun H n hn => H _ fun h => hn ((key n).2 h)⟩
 
-theorem dim_inf_eq_mul_of_disjoint {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (h : x.Adapted2 I) (h' : x'.Adapted2 I')
+theorem dim_inf_eq_mul_of_disjoint {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (h : x.AdaptedTo I) (h' : x'.AdaptedTo I')
     (hd : Disjoint I I') (a b : ℝ) :
     size2 ((W.F x).step a ⊓ (W.F x').step b) = size2 ((W.F x).step a) * size2 ((W.F x').step b) := by
   obtain ⟨p, q, r, hn⟩ := W.normal x x' ⟨I, h⟩ ⟨I', h'⟩
   exact val_inf_eq_mul_of_gram_zero (L := W.M.Sub Unit) hn (W.inner_embed_of_disjoint h h' hd) a b
 
-theorem exists_disjoint_renamings {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) :
+theorem exists_disjoint_renamings {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.AdaptedTo I) :
     ∃ (g : ℕ → RenamingGroup) (J : ℕ → Finset CoordSlot), Pairwise (fun i j => Disjoint (J i) (J j)) ∧
-      ∀ i, (x.move (g i).1).Adapted2 (J i) := by
+      ∀ i, (x.move (g i).1).AdaptedTo (J i) := by
   obtain ⟨σ, J, hc, -⟩ := exists_disjoint_support_swaps (Finset.disjoint_empty_left I) ∅
   exact ⟨σ, J, hc.hDisjoint7, fun i =>
     h.move (renaming_maps_agreeOn_agreeOff (hc.swap_action i)).1 (renaming_maps_agreeOn_agreeOff (hc.swap_action i)).2⟩
@@ -134,15 +134,15 @@ theorem disjoint_biUnion_range {J : ℕ → Finset CoordSlot} (h : Pairwise fun 
     (N : ℕ) : Disjoint ((Finset.range N).biUnion J) (J N) :=
   (Finset.disjoint_biUnion_left _ _ _).2 fun _ hi => h (Finset.mem_range.mp hi).ne
 
-theorem inFixedPolar_of_adapted {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : InFixedPolar (W.F x) := by
+theorem inFixedPolar_of_adapted {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : InFixedPolar (W.F x) := by
   obtain ⟨I, hI⟩ := h
   obtain ⟨g, J, hIndexJ, hgx⟩ := exists_disjoint_renamings hI
   have hEquivariant : ∀ i, g i • W.F x = W.F (PartitionPath.move (g i : Equiv.Perm SampleDomain) x) :=
     fun i => W.actOn_embed (g i) ⟨I, hI⟩
-  have hsum : ∀ n, ∃ y : PartitionPath CoordSlot, y.Adapted2 ((Finset.range n).biUnion J) ∧
+  have hsum : ∀ n, ∃ y : PartitionPath CoordSlot, y.AdaptedTo ((Finset.range n).biUnion J) ∧
       PrimeCoordinates.boxSum (fun i => g i • W.F x) n = W.F y := by
     intro n; induction n with
-    | zero => exact ⟨PartitionPath.topPath, PartitionPath.topPath_adapted, by rw [W.embed_base_eq_zero]; rfl⟩
+    | zero => exact ⟨PartitionPath.zeroPath, PartitionPath.topPath_adapted, by rw [W.embed_base_eq_zero]; rfl⟩
     | succ n ih =>
       obtain ⟨y, hy, hy'⟩ := ih
       refine ⟨y.add (PartitionPath.move (g n : Equiv.Perm SampleDomain) x), ?_, ?_⟩
@@ -154,7 +154,7 @@ theorem inFixedPolar_of_adapted {x : PartitionPath CoordSlot} (h : x.IsAdapted2)
   rw [hy', hEquivariant]
   exact W.inner_embed_of_disjoint hy (hgx N) (disjoint_biUnion_range hIndexJ N)
 
-theorem gram_eq_zero_of_disjointGenerated {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) {y : W.M.F}
+theorem gram_eq_zero_of_disjointGenerated {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.AdaptedTo I) {y : W.M.F}
     (hy : StepsDisjointGenerated W I y) : pairing2 (W.F x) y = 0 := by
   refine gram_zero_of_steps_disjoint_generated (inFixedPolar_of_adapted ⟨I, h⟩) (supported_on_of_adapted h) ?_ hy
   rintro U ⟨I', hd, x', b, -, hx', rfl⟩
@@ -194,7 +194,7 @@ theorem supportedOn_centeredIndicator {I : Finset CoordSlot} {y : W.M.F} (h : Su
   intro g I' hg hd
   rw [smul_centeredIndicator, ← smul_step, h g I' hg hd]
 
-theorem gram_centeredIndicator_add {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) (a : ℝ) {y z : W.M.F}
+theorem gram_centeredIndicator_add {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.AdaptedTo I) (a : ℝ) {y z : W.M.F}
     (hy : StepsDisjointGenerated W I y) (hz : StepsDisjointGenerated W I z) :
     pairing2 (centeredIndicator ((W.F x).step a)) (y ⊞₂ z) =
       pairing2 (centeredIndicator ((W.F x).step a)) y + pairing2 (centeredIndicator ((W.F x).step a)) z := by
@@ -204,7 +204,7 @@ theorem gram_centeredIndicator_add {I : Finset CoordSlot} {x : PartitionPath Coo
 
 variable [W.IsDense]
 
-theorem inFixedPolar_centeredIndicator {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) (a : ℝ) :
+theorem inFixedPolar_centeredIndicator {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.AdaptedTo I) (a : ℝ) :
     InFixedPolar (centeredIndicator ((W.F x).step a)) := by
   obtain ⟨g, J, hIndexJ, hgx⟩ := exists_disjoint_renamings h
   have hz : ∀ i, g i • centeredIndicator ((W.F x).step a) = centeredIndicator ((W.F (PartitionPath.move (g i) x)).step a) :=
@@ -225,7 +225,7 @@ theorem inFixedPolar_centeredIndicator {I : Finset CoordSlot} {x : PartitionPath
       (off (by omega)), ih (by omega), hz n,
       gram_centeredIndicator_eq_zero (dim_inf_eq_mul_of_disjoint (hgx N) (hgx n) (hIndexJ (by omega)) a a), add_zero]
 
-theorem dim_inf_eq_mul_of_supported {I : Finset CoordSlot} {U : W.M.Sub Unit} (hU : U ∈ supportedSteps PartitionPath.IsAdapted2 W.F I)
+theorem dim_inf_eq_mul_of_supported {I : Finset CoordSlot} {U : W.M.Sub Unit} (hU : U ∈ supportedSteps PartitionPath.IsFinitelyAdapted W.F I)
     {S : W.M.Sub ι} (hS : IsDisjointGenerated W I S) : size2 (M := W.M) (S ⊓ U.pow ι) = size2 S * size2 U := by
   obtain ⟨x, a, -, hx, rfl⟩ := hU
   set X := SubmoduleModel.Sub.pow ι ((W.F x).step a)

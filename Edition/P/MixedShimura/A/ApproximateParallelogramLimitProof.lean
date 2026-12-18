@@ -18,12 +18,12 @@ open Finsupp (degree mapDomain)
 theorem over_monomial_one {σ : Type} (K : Subfield ℂ) (β : σ →₀ ℕ) : Over K (monomial β 1) :=
   over_iff_exists_map.2 ⟨monomial β 1, by simp⟩
 theorem formsOver_comp_subset {A κ ι : Type} (θ : A → κ → ℂ) {α : ι → κ →₀ ℕ} {N : ℕ} (h : ∀ i, degree (α i) = N) (K : Subfield ℂ) :
-    F.formsOver (fun T => degree_le_of_bounded_shear α (θ T)) K ⊆ F.formsOver θ K := by
+    F.formsOver (fun T => monomialMap α (θ T)) K ⊆ F.formsOver θ K := by
   rintro _ ⟨k, P, a, b, rfl⟩
   exact ⟨_, bind₁ (fun i => monomial (α i) 1) P, a.aeval _ fun i => isHomogeneous_monomial _ (h i),
     over_bind b _ fun i => over_monomial_one K _, funext fun T => by simp only [eval_bind, eval_monomial_eq_mul, one_mul]; rfl⟩
 theorem homogeneous_monomial_ratio_mem {κ ι : Type} {α : ι → κ →₀ ℕ} {N : ℕ} (h : ∀ i, degree (α i) = N) {K : Subfield ℂ} {x : κ → ℂ}
-    (x0 : x ≠ 0) (m : ∀ c₀ c, x c / x c₀ ∈ K) (i₀ i : ι) : degree_le_of_bounded_shear α x i / degree_le_of_bounded_shear α x i₀ ∈ K := by
+    (x0 : x ≠ 0) (m : ∀ c₀ c, x c / x c₀ ∈ K) (i₀ i : ι) : monomialMap α x i / monomialMap α x i₀ ∈ K := by
   obtain ⟨c, hc⟩ := Function.ne_iff.1 x0
   rw [ratio_eq_of_proportional (proportional_homogeneous_monomials h (x := fun k => x k / x c) ⟨x c, hc, funext fun k => (mul_div_cancel₀ _ hc).symm⟩)]
   exact div_mem (prod_mem fun k _ => pow_mem (m c k) _) (prod_mem fun k _ => pow_mem (m c k) _)
@@ -69,7 +69,7 @@ theorem eq_zero_of_vanish_nonzero_torus {σ τ : Type} {K : Subfield ℂ} {b : �
   rw [show Q = 0 from (RingHom.congr_fun e1 Q).symm.trans (by rw [RingHom.comp_apply, this, map_zero]), map_zero]
 theorem exists_uniform_degree_ratio_rep {κ ι : Type} [Fintype ι] (A B : ι → κ →₀ ℕ) (h : ∀ i, degree (A i) = degree (B i)) :
     ∃ (α : Option ι → κ →₀ ℕ) (N : ℕ), (∀ i, degree (α i) = N) ∧ ∀ x, (∀ i, normExponent x (B i) ≠ 0) →
-      degree_le_of_bounded_shear α x none ≠ 0 ∧ ∀ i, degree_le_of_bounded_shear α x (some i) / degree_le_of_bounded_shear α x none = normExponent x (A i) / normExponent x (B i) := by
+      monomialMap α x none ≠ 0 ∧ ∀ i, monomialMap α x (some i) / monomialMap α x none = normExponent x (A i) / normExponent x (B i) := by
   classical
   refine ⟨fun o => o.elim (∑ i, B i) fun i => A i + ∑ j ∈ Finset.univ.erase i, B j, degree (∑ i, B i), ?_, fun x n =>
     ⟨(monomial_finset_sum _ _ _).trans_ne (Finset.prod_ne_zero_iff.2 fun i _ => n i), fun i => ?_⟩⟩
@@ -90,7 +90,7 @@ theorem growth_rate_le_of_none_eq_one (hR : hLambdaR) (K : Subfield ℂ) {n : �
 variable (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b1 : hBOne)
 include G b1 in
 theorem idealDefinedOver_of_closed_family {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hg : Good g M c 𝒯) (b : ThetaFamilyStructure g r M 𝒯) (main_statement_of_component_inputs : BoundedDiagonalTorsion)
-    (D : AsympMonotone g r M 𝔲) {W : Set (CoordinateFamily (g + r))} (h : ∀ T ∈ W, ∃ 𝔥, IsAdmissibleExtension 𝔥 T ∧ scheme_bound_of_auxiliary_inputs 𝔥 T ⊆ W) : F.idealDefinedOver D.θ F.AlgNumbers W := by
+    (D : AsympMonotone g r M 𝔲) {W : Set (CoordinateFamily (g + r))} (h : ∀ T ∈ W, ∃ 𝔥, IsAdmissibleExtension 𝔥 T ∧ lieLocus 𝔥 T ⊆ W) : F.idealDefinedOver D.θ F.AlgNumbers W := by
   obtain ⟨N, hN⟩ := exists_common_monomial_degree D
   refine defined_over_of_dense_algebraic_ratios G.f.hBinaryInput (fun i T a => (h T a).elim fun _ a => (analyticAt_monomial_coords b1 a.1.1 _).continuousAt.continuousWithinAt)
     (fun T a => (h T a).elim fun _ a => D.discriminant_ne_zero_of_adjoint a.1.1) fun T a => ?_
@@ -106,7 +106,7 @@ theorem approx_parallelogram_limit_of_inputs (blockSumEmbedding : isBoundedMeasu
   obtain ⟨N, hN⟩ := exists_common_monomial_degree D
   have d0 : F.idealDefinedOver D.θ F.AlgNumbers (siegelBlockMatrices g r) :=
     idealDefinedOver_of_closed_family G b1 hg b main_statement_of_component_inputs D fun T h => ⟨_, ((l.hMatrixInput g r).2.2 T h).1, fun _ a => a.1⟩
-  have pu : ∀ T ∈ siegelBlockMatrices g r, ∀ x ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, Orthogonal2 (D.θ T) (D.θ x) := fun T h x a =>
+  have pu : ∀ T ∈ siegelBlockMatrices g r, ∀ x ∈ lieLocus (modular_uniform_below_budget g 𝔲) T, NonzeroScalarProportional (D.θ T) (D.θ x) := fun T h x a =>
     (D.sep T h x a.1).2 (mem_orbit_hull _ a)
   refine ⟨d0, fun K => ⟨formsOver_comp_subset _ hN K, fun W => ⟨?_, ?_⟩, fun T hT => ?_⟩, fun γ hγ => ?_⟩
   · rintro ⟨𝒮, s, rfl⟩
@@ -160,11 +160,11 @@ theorem approx_parallelogram_limit_of_inputs (blockSumEmbedding : isBoundedMeasu
       rintro (i | i)
       exacts [Z.deg i, (D.hom _ _).1])
     have a0 := (hα (co M T) (by rintro (i | i); exacts [(hZSpec.2 i).2, hc])).1
-    have hyPos : degree_le_of_bounded_shear α (co M T) ≠ 0 := fun e => a0 (congrFun e _)
+    have hyPos : monomialMap α (co M T) ≠ 0 := fun e => a0 (congrFun e _)
     obtain ⟨S, h1, h2⟩ := exists_complex_dual_basis Z
     rw [add_comm]
     refine (((k.hRK _ _ K _ _ hyPos hyPos).1 none a0 _).2 ⟨fun i => some (finSumFinEquiv.symm i),
-      AlgebraicIndependent.comp (x := fun i => degree_le_of_bounded_shear α (co M T) (some i) / degree_le_of_bounded_shear α (co M T) none)
+      AlgebraicIndependent.comp (x := fun i => monomialMap α (co M T) (some i) / monomialMap α (co M T) none)
         (algebraic_independent_iff_eval_eq_zero.2 fun R o e => eq_zero_of_vanish_nonzero_torus hj o fun t ht => ?_) _ finSumFinEquiv.symm.injective⟩).trans
       (ratio_rank_le_of_dependence k.hRK x0 hyPos fun i j => is_algebraic_of_mem2 (homogeneous_monomial_ratio_mem hn x0 (ratio_mem_ratioField K _) i j))
     choose a ha using fun i => (⟨_, ex_log_div (div_ne_zero (ht i) (div_ne_zero (hZSpec.2 i).1 (hZSpec.2 i).2))⟩ : ∃ a, ex a = _)
@@ -174,7 +174,7 @@ theorem approx_parallelogram_limit_of_inputs (blockSumEmbedding : isBoundedMeasu
     obtain ⟨a1, a2⟩ := hα (co M (T + idempotent_combination_mul g (∑ j, a j • S j))) (by
       rintro (i | i) <;> rw [hBoundT]
       exacts [mul_ne_zero (ex_ne_zero _) (hZSpec.2 i).2, mul_ne_zero (ex_ne_zero _) hc])
-    rw [← eval_ratio_vanish_transfer (X := siegelBlockMatrices g r) (θ := fun x => degree_le_of_bounded_shear α (co M x)) ⟨w.1, fun f h => (s w).2 f (formsOver_comp_subset _ hn K h)⟩
+    rw [← eval_ratio_vanish_transfer (X := siegelBlockMatrices g r) (θ := fun x => monomialMap α (co M x)) ⟨w.1, fun f h => (s w).2 f (formsOver_comp_subset _ hn K h)⟩
       a1 some o e]
     congr 2
     funext i

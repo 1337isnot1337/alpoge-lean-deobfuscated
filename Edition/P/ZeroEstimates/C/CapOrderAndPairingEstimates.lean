@@ -110,16 +110,16 @@ theorem order_le_capOrderBound (w₀ : C) (V₀ : SampleDomain → 𝓞 L) (hLoc
     have hN : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
     rw [← Real.exp_log (pow_pos hN _), Real.log_pow]
     exact Real.exp_le_exp.2 (by linarith [D.transfer16.cardBounds.2])
-  have hNeLiftProp : prob (fun o => (fun v => lift2 (w.right_independent_of_basis_change 1) v) (D.transfer16.X o) ≠
+  have hNeLiftProp : prob (fun o => (fun v => lift2 (w.galoisConjugateBasis 1) v) (D.transfer16.X o) ≠
       D.transfer16.V none o + (0 : 𝓞 L) * D.transfer16.V (some (.inr D.transfer16.j)) o) ≤ (sc.T ^ 901)⁻¹ := by
-    have : (fun o => (fun v => lift2 (w.right_independent_of_basis_change 1) v) (D.transfer16.X o) ≠
+    have : (fun o => (fun v => lift2 (w.galoisConjugateBasis 1) v) (D.transfer16.X o) ≠
         D.transfer16.V none o + (0 : 𝓞 L) * D.transfer16.V (some (.inr D.transfer16.j)) o) = fun _ => False := by
       funext o; simp [ProfilePerturbationData.V]
     rw [this, AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_eq_zero_of_impossible (fun _ h => h)]
     positivity
   obtain ⟨y, hy, hyProp, hyc⟩ := D.cur.hUniformEstimate4 0 hoff hLogHouseZeroLeTSq D.hi hOneLeHi D.upper_scale_le (ResidueVector w.D N) hcard D.transfer16.X hXNondeg
-    (fun v => lift2 (w.right_independent_of_basis_change 1) v) hNeLiftProp ∅ (by simp) (by simp)
-  have hDOneLe : D.transfer16.D₁ ≤ D.transfer16.product_le_sections D.hi ∅ := by
+    (fun v => lift2 (w.galoisConjugateBasis 1) v) hNeLiftProp ∅ (by simp) (by simp)
+  have hDOneLe : D.transfer16.D₁ ≤ D.transfer16.truncatedProfileSum D.hi ∅ := by
     have hm : 0 ≤ D.hi * ∑ τ', totalWeight5 sc.n (D.transfer16.b (some (.inr D.transfer16.j), τ')) := by
       refine mul_nonneg hHiNonneg (Finset.sum_nonneg fun τ' _ => Finset.sum_nonneg fun m _ => ?_)
       exact MeasureTheory.setIntegral_nonneg measurableSet_Ioi fun μ hμ =>
@@ -137,7 +137,7 @@ theorem order_le_capOrderBound (w₀ : C) (V₀ : SampleDomain → 𝓞 L) (hLoc
         simp [this]
       · have hw := (D.joinShiftedUnit m μ hd).2
         rw [min_eq_right hw, mul_div_assoc, div_self hμ0.ne', mul_one]
-    unfold ProfilePerturbationData.product_le_sections
+    unfold ProfilePerturbationData.truncatedProfileSum
     rw [heq]
     simp
     linarith

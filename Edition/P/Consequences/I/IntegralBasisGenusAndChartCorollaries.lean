@@ -159,8 +159,8 @@ theorem reciprocal_basis_mul_expansion (𝓑 : IntegralBasisData k K) (l l' : Fi
 theorem mem_finite_chart_iff_expansion (𝓑 : IntegralBasisData k K)
     (hfin : ∀ f : K, IsIntegral (Algebra.adjoin k {𝓑.t}) f →
       ∃ c : Fin (𝓑.m + 1) → k[X], f = ∑ l, aeval 𝓑.t (c l) * 𝓑.ω l) (x : K) :
-    x ∈ ArithmeticCore.hData34.finiteIntegralRing k K 𝓑.t ↔ ∃ c : Fin (𝓑.m + 1) → k[X], x = ∑ l, aeval 𝓑.t (c l) * 𝓑.ω l := by
-  rw [ArithmeticCore.hData34.finite_chart_integral_char k K]
+    x ∈ ArithmeticCore.HankelDeterminantsAndCurves.finiteIntegralRing k K 𝓑.t ↔ ∃ c : Fin (𝓑.m + 1) → k[X], x = ∑ l, aeval 𝓑.t (c l) * 𝓑.ω l := by
+  rw [ArithmeticCore.HankelDeterminantsAndCurves.finite_chart_integral_char k K]
   refine ⟨hfin x, ?_⟩
   rintro ⟨c, rfl⟩
   exact integral_sum_of_mul_closed_family _ _ 𝓑.atZero (fun l l' => ⟨𝓑.table l l', 𝓑.mul_eq l l'⟩) c
@@ -168,9 +168,9 @@ theorem mem_finite_chart_iff_expansion (𝓑 : IntegralBasisData k K)
 theorem mem_inverse_chart_iff_expansion (𝓑 : IntegralBasisData k K)
     (hinf : ∀ f : K, IsIntegral (Algebra.adjoin k {𝓑.t⁻¹}) f →
       ∃ c : Fin (𝓑.m + 1) → k[X], f = ∑ l, aeval 𝓑.t⁻¹ (c l) * (𝓑.ω l / 𝓑.t ^ 𝓑.d l)) (x : K) :
-    x ∈ ArithmeticCore.hData34.finiteIntegralRing k K 𝓑.t⁻¹ ↔
+    x ∈ ArithmeticCore.HankelDeterminantsAndCurves.finiteIntegralRing k K 𝓑.t⁻¹ ↔
       ∃ c : Fin (𝓑.m + 1) → k[X], x = ∑ l, aeval 𝓑.t⁻¹ (c l) * (𝓑.ω l / 𝓑.t ^ 𝓑.d l) := by
-  rw [ArithmeticCore.hData34.finite_chart_integral_char k K]
+  rw [ArithmeticCore.HankelDeterminantsAndCurves.finite_chart_integral_char k K]
   refine ⟨hinf x, ?_⟩
   rintro ⟨c, rfl⟩
   exact integral_sum_of_mul_closed_family _ _ (by simp [𝓑.atZero, 𝓑.d_zero]) (reciprocal_basis_mul_expansion 𝓑) c

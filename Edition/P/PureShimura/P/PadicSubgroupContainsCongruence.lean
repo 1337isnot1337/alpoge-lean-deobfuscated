@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicUnipotentOneParameterGroups
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation
 
 theorem equivariant_of_uniformResidues {D : Datum2} {r M : ℕ} {τ : SquareMatrix D.n ℚ} (h : τ ∈ UniformResiduesBelowDepth D r M) : D.EquivariantBasisChanges D τ := h.2.1.elim fun _ d =>
@@ -24,7 +24,7 @@ theorem hBetaLe5.empty2 {D : Datum2} {K : Type} [Field K] [CharZero K] {Z : Fin 
 theorem closed_subgroup_contains_congruence_and_dense (tau : KernelSquareTorsionApproximation) (derivation_kernel_of_local_constancy : DerivationKernelCondition) (D : Datum2) (r : ℕ) [hr : Fact r.Prime] {Z} (S : Subgroup (GL (Fin D.n) ℚ_[r])) (sp : W.isIrreducibleDatum D)
     (hPowLe45 : 3 < r) (mulVec_eq_zero_of_det_ne_zero : hBetaLe5 D Z) (cl : IsClosed (S : Set (GL (Fin D.n) ℚ_[r]))) (h1 : ∀ i j (d : i ≠ j) t, unipotent (mulVec_eq_zero_of_det_ne_zero.empty2 d) t ∈ S)
     (h2 : ∀ s ∈ S, ∀ Y (n : IsNilpotent (ad D.L _ Y)), Tendsto (fun m : ℕ => s ^ m * unipotent n 1 * (s ^ m)⁻¹) atTop (𝓝 1) → unipotent n 1 ∈ S) :
-    (∃ j, ∀ γ ∈ D.level2 (3 * r ^ j), ∃ g ∈ S, g.1 = proj_mul_centralizer_eq_mul_proj (queryKey γ)) ∧ W.FrameworkConditions D ⊆ closure (W.realSquareMatrix '' {α ∈ UniformResiduesBelowDepth D r 3 | ∃ g ∈ S, g.1 = proj_mul_centralizer_eq_mul_proj α}) := by
+    (∃ j, ∀ γ ∈ D.level2 (3 * r ^ j), ∃ g ∈ S, g.1 = toPadicSquareMatrix (queryKey γ)) ∧ W.FrameworkConditions D ⊆ closure (W.realSquareMatrix '' {α ∈ UniformResiduesBelowDepth D r 3 | ∃ g ∈ S, g.1 = toPadicSquareMatrix α}) := by
   have e2 := (mulVec_eq_zero_of_det_ne_zero.rel 0 1 (by decide)).1
   have f2 := (mulVec_eq_zero_of_det_ne_zero.rel 1 0 (by decide)).1
   simp only [← two_smul ℚ_[r]] at e2 f2
@@ -60,9 +60,9 @@ theorem closed_subgroup_contains_congruence_and_dense (tau : KernelSquareTorsion
   obtain ⟨ε, e0, hEpsBound⟩ := exists_finite_valuation_conditions D r _ _ hN (eq_top_of_contains_nonzero_weights t hEigenMem mulVec_eq_zero_of_det_ne_zero.all)
   have hClosureSub : ∀ g, Lie.isAutomorphismMatrix D.L g → FormAlgebra ε g 1 → ∃ u ∈ S, u.1 = g := fun g hLieMem d => ⟨hLieMem.1.unit, cl.closure_subset
     ((Units.isOpenEmbedding_val.isInducing.closure_eq_preimage_closure_image _).ge (hEpsBound g hLieMem d)), rfl⟩
-  obtain ⟨j, hj⟩ : ∃ j, ∀ γ ∈ D.level2 (3 * r ^ j), ∃ g ∈ S, g.1 = proj_mul_centralizer_eq_mul_proj (queryKey γ) := (eventually_norm_pow_mul_lt (l := r) 1 e0).exists.imp fun j d γ m => by
+  obtain ⟨j, hj⟩ : ∃ j, ∀ γ ∈ D.level2 (3 * r ^ j), ∃ g ∈ S, g.1 = toPadicSquareMatrix (queryKey γ) := (eventually_norm_pow_mul_lt (l := r) 1 e0).exists.imp fun j d γ m => by
     obtain ⟨b, c⟩ := ((canonical_heights_holds3 D _).1 γ).1 m
-    rw [show proj_mul_centralizer_eq_mul_proj (queryKey γ) = hgZero2 ℚ_[r] γ from LevelThreeApproximation.ratCast_intCast_eq_cast γ]
+    rw [show toPadicSquareMatrix (queryKey γ) = hgZero2 ℚ_[r] γ from LevelThreeApproximation.ratCast_intCast_eq_cast γ]
     refine hClosureSub _ ⟨IsUnit.of_mul_eq_one _ (cast_integral_matrix_inv_products γ).1, cast_matrix_intertwines_ad b⟩ fun p q => lt_of_le_of_lt ?_ d
     obtain ⟨k, e⟩ := c p q
     rw [show (hgZero2 ℚ_[r] γ - 1) p q = (r : ℚ_[r]) ^ j * (3 * k : ℤ) from
@@ -77,7 +77,7 @@ theorem closed_subgroup_contains_congruence_and_dense (tau : KernelSquareTorsion
   obtain ⟨v, mv, rfl⟩ := hClosureSub v mollify fun p q => (coordWeight p q).trans_le (min_le_left _ _)
   obtain ⟨-, -, hTorsion, -⟩ := exists_inverse_norm_le_one ((norm_lt_iff_entries one_pos).2 fun p q => (hValBound p q).trans_le (min_le_right _ _))
   obtain ⟨v', hVPrimeMem, rfl⟩ := hClosureSub v' hTauAux10 fun p q => (hValBound p q).trans_le (min_le_left _ _)
-  replace e1 : (v * (s ^ i * v') * v⁻¹).1 = proj_mul_centralizer_eq_mul_proj τ := by
+  replace e1 : (v * (s ^ i * v') * v⁻¹).1 = toPadicSquareMatrix τ := by
     rw [Units.val_mul, Units.mul_inv_eq_iff_eq_mul, e1, mul_assoc]; rfl
   refine (derivation_kernel_of_local_constancy D (3 * r ^ j) τ sp (mul_pos three_pos (pow_pos hr.1.pos j)) (equivariant_of_uniformResidues hTauMem) fx fun fin => ?_).trans
     (closure_mono (Set.image_mono fun α m => ?_))
@@ -98,10 +98,10 @@ theorem closed_subgroup_contains_congruence_and_dense (tau : KernelSquareTorsion
     have z0 : (of fun p _ => Z 0 1 p : SquareMatrix D.n ℚ_[r]) = 0 := norm_le_zero_iff.1 (by_contra fun n => by nlinarith)
     have := mulVec_eq_zero_of_det_ne_zero.all ⊥ (_root_.funext fun p => congrFun₂ z0 p p) fun b w m => by rw [show w = 0 from m, mulVec_zero]; rfl
     exact sp.1 (_root_.funext fun p => absurd (congrFun (this.ge (x := 1) trivial) p) one_ne_zero)
-  obtain ⟨⟨β, b, e⟩, g, c, d⟩ := (Submonoid.closure_le (S := (modular_uniform_below_budget r D 3 ⊓ S.toSubmonoid.map (Units.coeHom _)).comap (criterion_of_coordinate_denominators ℚ_[r]))).2 (by
+  obtain ⟨⟨β, b, e⟩, g, c, d⟩ := (Submonoid.closure_le (S := (modular_uniform_below_budget r D 3 ⊓ S.toSubmonoid.map (Units.coeHom _)).comap (ratMatrixCastHom ℚ_[r]))).2 (by
     rintro _ (rfl | ⟨γ, g, rfl⟩)
     · exact ⟨⟨_, hTauMem, rfl⟩, _, S.mul_mem (S.mul_mem mv (S.mul_mem (S.pow_mem s0 i) hVPrimeMem)) (S.inv_mem mv), e1⟩
     · exact ⟨⟨_, intCast_mem_residues_of_congruence hr.1.pos (roundedWeight_le_scaled (dvd_mul_right 3 _) g), rfl⟩, hj γ g⟩) m
   exact ⟨Matrix.map_injective (Rat.cast_injective (α := ℚ_[r])) e ▸ b, g, c, d⟩
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

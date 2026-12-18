@@ -16,26 +16,26 @@ namespace AuxiliaryTheory.CoordinateModels.PrimeFactorGroups
 variable {r m : ℕ}
 
 def weightLevelSet (r v : ℕ) : Fin (r ^ 2 + 1) := if h : v ≤ r ^ 2 then ⟨v, Nat.lt_succ_of_le h⟩ else 0
-def exists_root_of_pow_eq (r v : ℕ) : ℕ := if v ≤ r ^ 2 then 1 else v / r
+def innerExponent (r v : ℕ) : ℕ := if v ≤ r ^ 2 then 1 else v / r
 def ex (r : ℕ) (j : Fin (r ^ 2 + 1)) : ℕ := if j = 0 then r else j
 def coordinateSubmodule (r m : ℕ) (j : Fin (r ^ 2 + 1)) : ℕ :=
-  ∏ l ∈ m.primeFactors with weightLevelSet r (m.factorization l) = j, l ^ exists_root_of_pow_eq r (m.factorization l)
+  ∏ l ∈ m.primeFactors with weightLevelSet r (m.factorization l) = j, l ^ innerExponent r (m.factorization l)
 
 theorem ex_bounds (hr : 1 ≤ r) (j : Fin (r ^ 2 + 1)) : 1 ≤ ex r j ∧ ex r j ≤ r ^ 2 := by
   unfold ex; split_ifs with h
   · exact ⟨hr, Nat.le_self_pow two_ne_zero r⟩
   · exact ⟨Nat.one_le_iff_ne_zero.2 (Fin.val_ne_zero_iff.2 h), Nat.lt_succ_iff.1 j.2⟩
 private theorem ex_and_multiplier_of_small {v : ℕ} (hWitness : 0 < v) (h : v ≤ r ^ 2) :
-    ex r (weightLevelSet r v) = v ∧ exists_root_of_pow_eq r v = 1 := by
-  simp [ex, weightLevelSet, exists_root_of_pow_eq, h, Fin.ext_iff, hWitness.ne']
-private theorem ex_and_multiplier_of_large {v : ℕ} (h : r ^ 2 < v) : ex r (weightLevelSet r v) = r ∧ exists_root_of_pow_eq r v = v / r := by
-  simp [ex, weightLevelSet, exists_root_of_pow_eq, Nat.not_le.2 h]
-private theorem ex_mul_multiplier_le {v : ℕ} (hWitness : 0 < v) : ex r (weightLevelSet r v) * exists_root_of_pow_eq r v ≤ v := by
+    ex r (weightLevelSet r v) = v ∧ innerExponent r v = 1 := by
+  simp [ex, weightLevelSet, innerExponent, h, Fin.ext_iff, hWitness.ne']
+private theorem ex_and_multiplier_of_large {v : ℕ} (h : r ^ 2 < v) : ex r (weightLevelSet r v) = r ∧ innerExponent r v = v / r := by
+  simp [ex, weightLevelSet, innerExponent, Nat.not_le.2 h]
+private theorem ex_mul_multiplier_le {v : ℕ} (hWitness : 0 < v) : ex r (weightLevelSet r v) * innerExponent r v ≤ v := by
   rcases le_or_gt v (r ^ 2) with h | h
   · simp [ex_and_multiplier_of_small hWitness h]
   · rw [(ex_and_multiplier_of_large h).1, (ex_and_multiplier_of_large h).2]; exact Nat.mul_div_le v r
 private theorem excess_multiplicity_lower_bound (hr : 1 ≤ r) {v : ℕ} (hWitness : 0 < v) :
-    (v : ℝ) - 1 - 2 / r * v ≤ ((ex r (weightLevelSet r v) : ℝ) - 1) * exists_root_of_pow_eq r v := by
+    (v : ℝ) - 1 - 2 / r * v ≤ ((ex r (weightLevelSet r v) : ℝ) - 1) * innerExponent r v := by
   have hx : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have hx0 : (r : ℝ) ≠ 0 := (zero_lt_one.trans_le hx).ne'
   rcases le_or_gt v (r ^ 2) with h | h
@@ -74,7 +74,7 @@ theorem factor_groups_coprime {j j' : Fin (r ^ 2 + 1)} (h : j ≠ j') :
   rintro rfl; exact h rfl
 private theorem sum_log_groups_eq_sum_primes (g : Fin (r ^ 2 + 1) → ℝ) : ∑ j, Real.log (coordinateSubmodule r m j) * g j =
     ∑ l ∈ m.primeFactors,
-      g (weightLevelSet r (m.factorization l)) * exists_root_of_pow_eq r (m.factorization l) * Real.log l := by
+      g (weightLevelSet r (m.factorization l)) * innerExponent r (m.factorization l) * Real.log l := by
   rw [← Finset.sum_fiberwise m.primeFactors fun l => weightLevelSet r (m.factorization l)]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [coordinateSubmodule, Nat.cast_prod, Real.log_prod, Finset.sum_mul]

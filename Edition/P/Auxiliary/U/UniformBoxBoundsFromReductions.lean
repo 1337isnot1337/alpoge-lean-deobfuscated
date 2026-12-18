@@ -82,7 +82,7 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
     calc _ = P * (x ^ (l + 1) * w) := by rw [hNatDegEq]; ring
       _ ≤ 2 ^ P * 2 ^ (g * l) := Nat.mul_le_mul (Nat.lt_pow_self (by norm_num)).le hb
       _ ≤ _ := by rw [← pow_add]; exact Nat.pow_le_pow_right two_pos hP
-  have hMainBound := importedProjectiveLevelBound (l := l + 1) (w₀ := w) (κ := γ * (n + l ^ 2)) (k₀ := k₀)
+  have hMainBound := recursiveStep_of_box_reductions (l := l + 1) (w₀ := w) (κ := γ * (n + l ^ 2)) (k₀ := k₀)
     (W₀ := 2 ^ (T / 2 + k₀)) H H' E (by omega) hcLeX h4 (by omega)
     hMuSpec (by omega) hX (by omega) (Dvd.intro _ rfl)
     ((Nat.mul_le_mul_right _ (Nat.le_succ C')).trans hw1)

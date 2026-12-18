@@ -11,7 +11,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open AuxiliaryTheory.CoordinateModels.PairedCoordinateShears2 (tendsto_log_size_div_scale tendsto_const_log_size_div_scale eventually_scaled_size_le_exp log_squared_admissible_budget_zero mul_scale_admissible_budget
   pair_smul_independence_error small_const_smul_of_log_squared_box)
 
@@ -47,7 +47,7 @@ theorem constant_integer_sequences_admissible (y : ι → ℤ) : HasZeroLogGrowt
   fun l => ⟨GrowthScale.exponential_bound_const _, GrowthScale.ultralimit_eq_of_tendsto (tendsto_const_log_size_div_scale (y l))⟩
 
 theorem joint_box_law_shear2 (hy : Admissible3 R τ y) {V : IsPlaneNorm dep → IntegerProcess} (h : R.JointBoxLaw V (pairedGrowthScales dep R τ)) (β : SignedDigitExpansion dep) :
-    R.JointBoxLaw (TransvectionCancel.shearMatrix (β, false) (β, true) (y (SignedDigitExpansion.slot β)) V) (pairedGrowthScales dep R τ) :=
+    R.JointBoxLaw (TransvectionCancel.addMultiple (β, false) (β, true) (y (SignedDigitExpansion.slot β)) V) (pairedGrowthScales dep R τ) :=
   TransvectionCancel.nondeg_transvect h (by simp) (eventually_scaled_size_le_exp (tendsto_log_size_div_scale (hy (SignedDigitExpansion.slot β)).1) (hy (SignedDigitExpansion.slot β)).2)
 
 theorem joint_box_law_shear (h : R.JointBoxLaw Z (pairedGrowthScales dep R τ)) (hy : Admissible3 R τ y) : R.JointBoxLaw (survives dep y Z) (pairedGrowthScales dep R τ) :=
@@ -55,7 +55,7 @@ theorem joint_box_law_shear (h : R.JointBoxLaw Z (pairedGrowthScales dep R τ)) 
 
 theorem prime_power_approx_shear {E} (h : R.PrimePowerApproximation Z E) :
     R.PrimePowerApproximation (survives dep y Z) fun p => survives dep (reduceAt p.1 ((p.2 : ℕ) ^ R.n) y) (E p) := by
-  have := ModularEquidistribution.tags_map_surjective h (Z' := survives dep y Z) (fun p => shearAddHom2 (reduceAt p.1 ((p.2 : ℕ) ^ R.n) y))
+  have := ModularEquidistribution.primePowerApprox_map_surjective h (Z' := survives dep y Z) (fun p => shearAddHom2 (reduceAt p.1 ((p.2 : ℕ) ^ R.n) y))
     (Eventually.of_forall fun _ => shear_add_hom_surjective _) fun p ω => by
       funext ⟨β, b⟩
       cases b <;> simp [shearAddHom2, survives, reduceAt]
@@ -95,11 +95,11 @@ theorem weighted_point_eq_zero_family {s t : SignedDigitExpansion dep → ℝ≥
   rw [survivingWeightValue, survivingWeightValue, zero_shear_eq_self]
   refine (shear_induction (P := fun V => R.JointBoxLaw V (pairedGrowthScales dep R τ) ∧ W.K V (wt dep s t) = W.K Z (wt dep s t)) ⟨h, rfl⟩
     fun V β ⟨hV, e⟩ => ⟨joint_box_law_shear2 hy hV β, ?_⟩).2
-  rw [← e, TransvectionCancel.shearMatrix]
+  rw [← e, TransvectionCancel.addMultiple]
   rcases hst β with le | zero
   · have size := (joint_box_law_shear2 hy hV β).coordinate2 (β, false)
-    rw [TransvectionCancel.shearMatrix, Function.update_self] at size
-    have := W.combination_update_elementary V (β, false) (β, true) 1 (y (SignedDigitExpansion.slot β)) (wt dep s t) (by simp) (HeightModel.StructuralData.of_joint_box_law hV).1
+    rw [TransvectionCancel.addMultiple, Function.update_self] at size
+    have := W.combination_update_elementary V (β, false) (β, true) 1 (y (SignedDigitExpansion.slot β)) (wt dep s t) (by simp) (HeightModel.BoxLawsWithUniformResidues.of_joint_box_law hV).1
       hV.prime_power_equidistribution (GrowthScale.exponential_bound_const 1) (hy (SignedDigitExpansion.slot β)).1 (by simp) ⟨_, by rwa [one_smul]⟩ fun l => by
         simpa only [wt_apply_false hd, wt_apply_true hd] using tailSum_single_mono _ le l
     rwa [one_smul] at this
@@ -116,9 +116,9 @@ theorem gram_opposite_weights_eq_zero (s t : SignedDigitExpansion dep → ℝ≥
   refine Finset.sum_eq_zero fun ⟨β, b⟩ _ => ?_
   cases b <;> simp [wt]
 
-theorem witt_filtration_top {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) (hDimPos : 𝔭.depth R = 1) : W.toHeightModel.Top 𝔭 (movingGrowthVector dep W τ Z y) := by
+theorem witt_filtration_top {𝔭 : Place2} (hWithinBounds3 : 𝔭.IsAdmissiblePlace R) (hDimPos : 𝔭.depth R = 1) : W.toHeightModel.Top 𝔭 (movingGrowthVector dep W τ Z y) := by
   let e : SignedDigitExpansion dep ↪ IsPlaneNorm dep := ⟨fun β => (β, false), fun _ _ e => congrArg Prod.fst e⟩
-  have hBound := HeightModel.StructuralData.of_joint_box_law (joint_box_law_shear h hy)
+  have hBound := HeightModel.BoxLawsWithUniformResidues.of_joint_box_law (joint_box_law_shear h hy)
   have off : ∀ p : IsPlaneNorm dep × Fin R.n, p.1 ∉ Set.range e → wt dep (fun β => τ (SignedDigitExpansion.slot β)) 0 p = 0 := by
     rintro ⟨⟨β, _ | _⟩, j⟩ hp
     · exact absurd ⟨β, rfl⟩ hp
@@ -128,13 +128,13 @@ theorem witt_filtration_top {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds 
     fun β => ⟨(hτ (SignedDigitExpansion.slot β)).1, (admissible_log_width_and_budget_eq hτ (β, false)).2.symm⟩
 
 omit hτ in
-theorem weighted_points_pairing_box_lower {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) (hDimPos : 0 < 𝔭.depth R) (s s' t t' : SignedDigitExpansion dep → ℝ≥0) :
+theorem weighted_points_pairing_box_lower {𝔭 : Place2} (hWithinBounds3 : 𝔭.IsAdmissiblePlace R) (hDimPos : 0 < 𝔭.depth R) (s s' t t' : SignedDigitExpansion dep → ℝ≥0) :
     W.toHeightModel.PairingBoxLowerBound 𝔭 (survivingWeightValue dep W Z y s t) (survivingWeightValue dep W Z y s' t') :=
   W.toHeightModel.ray_compatible_of_defect_vanishes hWithinBounds3 (.of_joint_box_law (joint_box_law_shear h hy))
-    (W.flat_univ_of_depth_pos hn hWithinBounds3 hDimPos _ _ (joint_box_law_shear h hy) fun _ => trivial) _ _
+    (W.defectFreeFamilies_univ_of_depth_pos hn hWithinBounds3 hDimPos _ _ (joint_box_law_shear h hy) fun _ => trivial) _ _
 
-theorem finite_valuation_slot_six_eq_zero_family {ϖ : ι} (h1 : dep ϖ = 1) {u : ℕ → ℕ} (hu : (Place2.fin u).withinBounds R) (hdu : 0 < (Place2.fin u).depth R)
-    (h2 : 2 * (Place2.fin u).depth R < τ ϖ) (e : y ϖ = constantLift u) {s : SignedDigitExpansion dep → ℝ≥0}
+theorem finite_valuation_slot_six_eq_zero_family {ϖ : ι} (h1 : dep ϖ = 1) {u : ℕ → ℕ} (hu : (Place2.fin u).IsAdmissiblePlace R) (hdu : 0 < (Place2.fin u).depth R)
+    (h2 : 2 * (Place2.fin u).depth R < τ ϖ) (e : y ϖ = asIntegerSequence u) {s : SignedDigitExpansion dep → ℝ≥0}
     (hs : ∀ β, s β = if SignedDigitExpansion.slot β = ϖ then 1 else 0) :
     W.ν (.fin u) (survivingWeightValue dep W Z y s 0) = W.ν (.fin u) (survivingWeightValue dep W Z 0 s 0) := by
   have small : R.Small2 (Z (depthOneCoord ϖ h1, true)) := by simpa using small_const_smul_of_log_squared_box (h.coordinate2 (depthOneCoord ϖ h1, true)) 1
@@ -149,7 +149,7 @@ theorem finite_valuation_slot_six_eq_zero_family {ϖ : ι} (h1 : dep ϖ = 1) {u 
 
 end
 
-theorem nu_inf_levelPoint_add_eq (hs : W.toHeightModel.InfiniteDepthScaling) {u : ℕ → ℕ} (hu : (Place2.inf u).withinBounds R) (hdu : (Place2.inf u).depth R = 1)
+theorem nu_inf_levelPoint_add_eq (hs : W.toHeightModel.InfiniteDepthScaling) {u : ℕ → ℕ} (hu : (Place2.inf u).IsAdmissiblePlace R) (hdu : (Place2.inf u).depth R = 1)
     (hy : HasZeroLogGrowth R y) : W.ν (.inf u) (movingGrowthVector dep W τ Z y) = W.ν (.inf u) (movingGrowthVector dep W τ Z 0) := by
   have hy' : Admissible3 R τ y := bounded_of_zero_log_growth (fun l => (hτ l).1) hy
   rw [movingGrowthVector, movingGrowthVector, survivingWeightValue, survivingWeightValue, zero_shear_eq_self]
@@ -160,9 +160,9 @@ theorem nu_inf_levelPoint_add_eq (hs : W.toHeightModel.InfiniteDepthScaling) {u 
     (admissible_log_width_and_budget_eq hτ (β, false)).2.ge (fun i => (hV.1 (β, true) i).comp (y (SignedDigitExpansion.slot β) i * ·))
     (pair_smul_independence_error hV (γ := (β, true)) (by simp) (y (SignedDigitExpansion.slot β)))
     (small_smul_of_log_budget_eq_zero (hV.coordinate2 (β, true)) (hy (SignedDigitExpansion.slot β)).1 (hy (SignedDigitExpansion.slot β)).2)
-  have all := W.toHeightModel.dist_proj_update_sq_le hu (W.flat_univ_of_depth_pos hn hu (hdu ▸ one_pos)) (fun _ => trivial) (β, false) hV
+  have all := W.toHeightModel.dist_proj_update_sq_le hu (W.defectFreeFamilies_univ_of_depth_pos hn hu (hdu ▸ one_pos)) (fun _ => trivial) (β, false) hV
     (joint_box_law_shear2 hy' hV β) w (wt_apply_false hd _ _ β) (dist_eq_zero.2 one.symm).le
-  rw [← e, eq_comm, TransvectionCancel.shearMatrix]
+  rw [← e, eq_comm, TransvectionCancel.addMultiple]
   simpa using all
 
 end ArithmeticCore.G

@@ -12,7 +12,7 @@ namespace PureShimura2.LatticeModel.Reduction16
 open Matrix Polynomial
 open L (harm)
 open Transfer4 (logT queryKey Lower2)
-open hasTranslationInvariantSize (mem_roots_map_of_eval_eq_zero roots_finite2)
+open hasTranslationInvariantSize (minpolyRootSet roots_finite2)
 open PureShimuraBounds2.PadicQuantitativeReduction (mul_supported coordinateSubspace)
 theorem deltaBound_from_counting (approximate_nilpotent_ad_exp : E.ArithmeticElementsLiftToSiegel) (aut : hasTranslationInvariantSize.FixingEndomorphismProperties) : PureShimuraBounds2.PadicQuantitativeReduction.DeltaBoundFromSubgroupCounting := fun D C p hp e h3 slotLabels c2 finiteness_branch_of_auxiliary_results r₀ c₁ c' admissibleComp leftIndependent red innerFrameEq relZero hc
     P b γ u E f x W 𝔱 δ₀ δ bs mk hTagLimit hIgnore => by
@@ -63,7 +63,7 @@ theorem deltaBound_from_counting (approximate_nilpotent_ad_exp : E.ArithmeticEle
     Units.ext (hExpFactor s finiteness_branch_of_auxiliary_results hIsometryId (by
       rw [← w.inv_mul_cancel_left (_ ^ f), fr, ← mul_assoc]
       exact Commute.units_val (((c.elim (· ▸ .one_left _) (·.2.1)).pow_right (c₁ * f)).map (MulAut.conj w⁻¹))) m)
-  have hOneMem : (1 : U D.n p).1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.height_properties_of_number_field_eq (1 : U D.n p).1) ∧ Commute γ 1 := by
+  have hOneMem : (1 : U D.n p).1 ∈ LinearGroup D p ∧ IntegralChangeOfBasis P (P.rightMulA (1 : U D.n p).1) ∧ Commute γ 1 := by
     obtain ⟨-, ⟨_, -, -, -, -, _, _, ⟨-, ok, -⟩, -⟩, -⟩ := bs
     exact ⟨K.mem_gen_of_mem_closure K.one_mem6, (mulRight_one (P := P)).symm ▸ (red.1 P ok).1, .one_right _⟩
   have hPowMono : ∀ {i j}, i ≤ j → p ^ i ≤ p ^ j := Nat.pow_le_pow_right hp.out.pos

@@ -1,7 +1,7 @@
 /- Reading edition
-Collects small lemmas on singleton embeddings, Gram form scaling, unit nondegeneracy, zero
-and single-coordinate tagged elements, and truncation distance bounds controlled by norm
-squared over A.
+Proves block Gram scaling, uniformity of a singleton projection and a truncation
+comparison. Under the prime-power laws and uniformity, computes ζ on zero and singleton
+inputs and bounds truncation error at A t by 2 c² t / A for A,t > 0 and norm ≤ c t.
 -/
 
 module
@@ -12,7 +12,7 @@ public import P.Auxiliary.P.PrimePowerFiltrationCombinationLaws
 
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.TaggedLimits
+namespace AuxiliaryTheory.GrowthScaleModels.TaggedLimits
 open MetricCone
 
 def only {σ : Type} (α : σ) : Unit ↪ σ := ⟨fun _ => α, fun _ _ _ => rfl⟩
@@ -23,8 +23,8 @@ theorem gram_scale (σ : Type) [DecidableEq σ] (n : ℕ) (κ : ℝ) (x y : σ �
   simp only [blockMinGram]
   split_ifs <;> simp
 
-theorem nondegenerate_unit {Γ : Type} [Fintype Γ] {E : Unit → SampleDomain → Γ} (h : Uniform2 fun ω α => E α ω) : Uniform2 (E ()) :=
-  (PrimeCoordinates.nondegenerate_family_iff.1 h).1 ()
+theorem uniform_unit {Γ : Type} [Fintype Γ] {E : Unit → SampleDomain → Γ} (h : Uniform2 fun ω α => E α ω) : Uniform2 (E ()) :=
+  (PrimeCoordinates.uniform_family_iff.1 h).1 ()
 
 theorem dist_truncate_le {L : Type*} [CompleteValuedLattice L] (x y : Filtration2 L) (A : ℝ≥0) :
     dist x (x.truncate2 A) ≤ 2 * dist x y + dist y (y.truncate2 A) := by
@@ -61,4 +61,4 @@ theorem dist_truncate_zeta_le (a : σ × Fin n → ℝ≥0) {c : ℝ} {A t : ℝ
   push_cast at root
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.TaggedLimits
+end AuxiliaryTheory.GrowthScaleModels.TaggedLimits

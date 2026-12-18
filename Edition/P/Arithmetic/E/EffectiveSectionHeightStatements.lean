@@ -21,7 +21,7 @@ def Regular2 (X : ImportedHeightTransferSite M) (m : ℕ) (f : X.K) : Prop := �
 
 def HasCommonRegularMultiplier (X : ImportedHeightTransferSite M) (m : ℕ) : Prop := ∃ q : X.K, q ≠ 0 ∧ ∀ i, Regular2 X m (X.x i * q)
 
-def degree_le_finrank_of_vanishing (E : Set (MvPolynomial (Fin (M + 1)) ℤ)) (ρ : MvPolynomial (Fin (M + 1)) ℤ) (F : Type) [Field F] :
+def affineSolutionSet (E : Set (MvPolynomial (Fin (M + 1)) ℤ)) (ρ : MvPolynomial (Fin (M + 1)) ℤ) (F : Type) [Field F] :
     Set (Fin (M + 1) → F) := {z | z 0 = 1 ∧ (∀ P ∈ E, aeval z P = 0) ∧ aeval z ρ ≠ 0}
 
 variable (G : ℕ → ℕ)
@@ -34,9 +34,9 @@ def SectionHeightBound : Prop := ∀ (g M r N m k : ℕ) (B : Fin r → MvPolyno
       (k + 1 / (g + 1) : ℝ) * logHeight y + G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def FiniteSetHeightBound : Prop := ∀ (g M : ℕ) (E : Set (MvPolynomial (Fin (M + 1)) ℤ)) (ρ : MvPolynomial (Fin (M + 1)) ℤ),
-  M ≤ g → (∀ P ∈ E, Bounded2 g P) → (∀ (F : Type) [Field F] [NumberField F], (degree_le_finrank_of_vanishing E ρ F).Finite) →
-  (∀ X : ImportedHeightTransferSite M, 2 ≤ X.n → X.x ∈ degree_le_finrank_of_vanishing E ρ X.K → ∃ m ≤ g, HasCommonRegularMultiplier X m) →
-  ∀ (F : Type) [Field F] [NumberField F], ∀ y ∈ degree_le_finrank_of_vanishing E ρ F,
+  M ≤ g → (∀ P ∈ E, Bounded2 g P) → (∀ (F : Type) [Field F] [NumberField F], (affineSolutionSet E ρ F).Finite) →
+  (∀ X : ImportedHeightTransferSite M, 2 ≤ X.n → X.x ∈ affineSolutionSet E ρ X.K → ∃ m ≤ g, HasCommonRegularMultiplier X m) →
+  ∀ (F : Type) [Field F] [NumberField F], ∀ y ∈ affineSolutionSet E ρ F,
     logHeight y ≤ G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def ExplicitInequalities2 : Prop := (SectionHeightBound fun g => ack 18 (g + 5)) ∧ FiniteSetHeightBound fun g => ack 20 (g + 5)

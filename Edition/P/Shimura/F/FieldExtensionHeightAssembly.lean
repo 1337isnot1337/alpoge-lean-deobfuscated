@@ -36,7 +36,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.MatrixPresentation
 open Matrix Module PureShimura2 PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht
   logRootDiscriminant2 LaurentPoly isInertConjugate WeightedTensor GlobalSections2)
 open CoordinateAgreement (add_le_pow_of_le_pows pow_le_pow_mul6)
 
@@ -67,8 +67,8 @@ theorem height_step_of_inputs (wt : WeightedTensor) (h0 : GlobalSections2)
       (S.C D).Support2 k₀ y → k₀ ≤ k → (S.C D).Support2 k y' → ∀ b (N : ℕ),
       D.IsMinimalLie b y → b ≤ D.partner y → D.PrimePowerOrbitLocalSpec b N → (N : ℝ) ≤ A ^ a →
       finrank ℚ (Vec2 D.n ℚ) < finrank ℚ b + j → levelPowerOperator D (A ^ c) y y' ∨
-        LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y))
-          (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y')))
+        LaurentPoly k (isInertConjugate (coordinateRatio ((S.C D).θ 3 y))
+          (coordinateRatio ((S.C D).θ 3 y')))
           (logRootDiscriminant2 k₀ / A + (A + finrank ℚ k) ^ c) := by
     intro j
     induction j with
@@ -88,7 +88,7 @@ theorem height_step_of_inputs (wt : WeightedTensor) (h0 : GlobalSections2)
       by_cases hSmall : H.Small2 D x ((A ^ e) ^ c₁)
       · obtain ⟨U, N', ne, hMinimalU, hULePartner, hOrbitU, hN'⟩ := hSmall
         obtain ⟨s1, s2, hStrictJoin, hOrbitJoin⟩ :=
-          exists_power_series_correction specialLie minLie symplecticDiagonalization
+          isMinimalLie_sup_of_rationalSlTwoFrame specialLie minLie symplecticDiagonalization
             tb lb w p hMinimalU hULePartner ne hOrbitB hOrbitU
         refine (ih A A2 y hy y' k₀ k i₀ hkLe i' _ _ s1 s2 hOrbitJoin ?_
           (by have := Submodule.finrank_lt_finrank_of_lt hStrictJoin; omega)).imp

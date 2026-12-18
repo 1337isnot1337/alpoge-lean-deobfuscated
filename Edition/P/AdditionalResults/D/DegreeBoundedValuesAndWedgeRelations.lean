@@ -16,7 +16,7 @@ theorem homogeneousEvaluation {A : Type} [CommRing A] [Algebra K A] {P : MvPolyn
     aeval (fun j => z j * t) P = aeval z P * t ^ d := by
   simp only [aeval_def, eval₂_eq, Finset.sum_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, mul_assoc]
   exact Finset.sum_congr rfl fun u m => by rw [← h (mem_support_iff.1 m)]; simp [Finsupp.weight_apply, Finsupp.sum]
-theorem left_supplement_of_base [Fintype σ] [DecidableEq σ] {P : MvPolynomial σ K} {d : ℕ} (h : P.IsHomogeneous d) : ∃ α : (σ → Fin (d + 1)) → σ →₀ ℕ,
+theorem exists_fin_expansion_of_isHomogeneous [Fintype σ] [DecidableEq σ] {P : MvPolynomial σ K} {d : ℕ} (h : P.IsHomogeneous d) : ∃ α : (σ → Fin (d + 1)) → σ →₀ ℕ,
     ∑ μ, P.coeff (α μ) • (if ∑ i, (μ i : ℕ) = d then ∏ i, X i ^ (μ i : ℕ) else 0) = P := by
   let α : (σ → Fin (d + 1)) → σ →₀ ℕ := fun μ => Finsupp.equivFunOnFinite.symm fun i => μ i
   refine ⟨α, Eq.trans (Finset.sum_congr rfl fun μ _ => ?_) ((Finset.sum_of_injOn (f := fun μ => monomial (α μ) (P.coeff (α μ))) (g := fun ν =>

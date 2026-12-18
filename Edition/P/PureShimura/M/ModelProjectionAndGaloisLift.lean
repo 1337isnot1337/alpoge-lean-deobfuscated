@@ -196,7 +196,7 @@ theorem hkBound5 (D : Datum2) : ∃ d, IsBoundedIsogeny D D d 1 := by simpa only
 theorem expTower (hDim10 : ExistsJointDomainModels) {D : Datum2} (C : D.ThetaFamilyData) : ∃ (T : AuxiliaryBounds) (o : TorsionExponents T D) (m : T.termModel), Is o 1 C 3 m :=
   let ⟨T, o, h⟩ := hDim10 D 1 (fun _ => D) (fun _ => C) (fun _ => 1) (fun _ => 3) one_pos fun _ => ⟨hkBound5 D, three_pos, dvd_rfl⟩
   ⟨T, o, h 0⟩
-theorem theta_sum_eq_normalized {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (𝒯 : Finset (Finset κ)) {y y' : Vec2 D.n ℝ} (h : Siegel2.Orthogonal2 (θ y') (θ y)) {j : κ}
+theorem theta_sum_eq_normalized {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (𝒯 : Finset (Finset κ)) {y y' : Vec2 D.n ℝ} (h : Siegel2.NonzeroScalarProportional (θ y') (θ y)) {j : κ}
     (n : θ y' j ≠ 0) (u : ∀ l, nnnormHom (θ y' l / θ y' j) ≤ 1) : H.thetaMonomialSum D θ 𝒯 y = ∑ A ∈ 𝒯, ‖∏ l ∈ A, θ y' l / θ y' j‖ := by
   obtain ⟨s, s0, e⟩ := h
   have : ‖θ y'‖ = ‖θ y' j‖ := le_antisymm ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun l =>

@@ -71,7 +71,7 @@ theorem parameterCoord : UniformConstantsImplication := by
     obtain ⟨le, intervalProjection2⟩ := a1.etale_chart_of_tame_assumption
     obtain ⟨n, e⟩ := pow_smul_derivation_eq_zero_of_etale le ⟨_, m.monomial_mem2 ⊤ c⟩ (intervalProjection2 c hc _ rfl).1 δ' l' k (termModel.mem_B_top_of_invariant (a2 ()))
     refine ⟨n + ∑ i, N i, ?_⟩
-    rw [pow_add, mul_smul, show logHeight2 m c I ^ n = (m.z (I 0) * m.J I) ^ n * m.degree_le_of_bounded_shear c ^ n by rw [logHeight2, mul_pow, mul_comm], mul_smul]
+    rw [pow_add, mul_smul, show logHeight2 m c I ^ n = (m.z (I 0) * m.J I) ^ n * m.generatorMonomial c ^ n by rw [logHeight2, mul_pow, mul_comm], mul_smul]
     exact smul_eq_zero_of_right _ e
   · change _ ∈ derivationKernelSubring δ l
     induction P using MvPolynomial.induction_on with

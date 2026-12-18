@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the abc exponent exponentially and its coefficients by towers, then derives
-explicit height and discriminant inequalities assuming almost superadditivity.
+Bounds the abc exponent exponentially and the constants by a tower of height two. Uses the lattice
+realization hypotheses to deduce explicit height bounds with radical and discriminant terms.
 -/
 
 import P.NumberFields.E.ExplicitAbcFromCubicRadicalBounds

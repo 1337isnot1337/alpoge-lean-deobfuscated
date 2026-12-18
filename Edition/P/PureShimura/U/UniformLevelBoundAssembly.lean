@@ -49,9 +49,9 @@ import P.PureShimura.T.TorusConjugationProjectorBounds
 
 set_option autoImplicit false
 namespace PureShimura2.GeometricPointStabilizers.everyAtom
-open hEAux7
-theorem normalize_with_positions (_ : Siegel2.F.domainAutomorphismProperties) (_ : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (_ : F.MinimalLieDomainProperties) (_ : E.ArithmeticElementsLiftToSiegel) (_ : TorusDecompositionFacts) (_ : uniformPointStabilizerBound) (_ : FixedPointDegreeSumBound) (_ : ChartPointLiftsAlongMorphism) (_ : ModularFormSpaceAxioms) (_ : BoundedDenominatorStatement) {S : Scheme2}
-    (_ : hPowDiv2.ModelProjectiveEmbeddingBounds S) : uniformLevelBound := by
+open PadicLevelBounds
+theorem arithmetic_point_bound_of_theta_and_lie_inputs (_ : Siegel2.F.domainAutomorphismProperties) (_ : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (_ : F.MinimalLieDomainProperties) (_ : E.ArithmeticElementsLiftToSiegel) (_ : TorusDecompositionFacts) (_ : uniformPointStabilizerBound) (_ : FixedPointDegreeSumBound) (_ : ChartPointLiftsAlongMorphism) (_ : ModularFormSpaceAxioms) (_ : BoundedDenominatorStatement) {S : Scheme2}
+    (_ : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S) : uniformLevelBound := by
   have := good_reduction_bound_holds2; have := unipotent_exponential_bounds; have := unipotent_word_reach; have := hasModularRealizations_holds; have := finiteness_branch_holds3; have := commuting_set_card_bound; have := congruence_cover_count
   have := torus_conj_bound; have := conjugation_bound_holds; have := structure_properties; have := main_reduction6; have := reduction_extension_holds; have := transcendental_ratio_disc_variation
   have := HasBoundedProjectiveCoords.main_statement_of_inputs4; have := HasBoundedProjectiveCoords.rational_norm_bound_holds; have := HasBoundedProjectiveCoords.divisor_bound_holds; have := HasBoundedProjectiveCoords.unit_modulus_count_bound_holds; have := HasBoundedProjectiveCoords.evalRight; have := HasBoundedProjectiveCoords.weightLevelSet; have := HasBoundedProjectiveCoords.hqMem3
@@ -61,7 +61,7 @@ theorem normalize_with_positions (_ : Siegel2.F.domainAutomorphismProperties) (_
   have : WeightOneCaseOrbitCount := by apply NilpotentWeightDecomposition.weight_one_orbit_count_of_family <;> with_reducible assumption
   have : Sl2CaseOrbitCount := by apply index_bound <;> with_reducible assumption
   have : Sl2CaseConjugateInverse := by apply sl2_case_conj_inverse <;> with_reducible assumption
-  have : hEAux7.BoundedSymplecticDiagonalization := by apply bounded_diagonalization_of_projectors <;> with_reducible assumption
+  have : PadicLevelBounds.BoundedSymplecticDiagonalization := by apply bounded_diagonalization_of_projectors <;> with_reducible assumption
   have : embeddingDomainCorrespondence := by apply IntegralBoundedRelation.hermitianDomain2 <;> with_reducible assumption
   have : largeEntryWitnessStatement := by apply IntegralBoundedRelation.main_of_structure_reduction <;> with_reducible assumption
   have : polynomialClosureProperties := by apply IntegralBoundedRelation.right_base_of_compatible_forms <;> with_reducible assumption
@@ -80,7 +80,7 @@ theorem normalize_with_positions (_ : Siegel2.F.domainAutomorphismProperties) (_
   have : DeepCongruenceInPGroup := by apply CellAssignment.step_of_residuePowerLifting <;> with_reducible assumption
   have : ModularImageFiniteIndex := by apply ModularImageIndex.modularImageFiniteIndex_of_inputs <;> with_reducible assumption
   have : TraceProjectionValuationBound := by apply Instances3.traceProjectionBound_of_inputs <;> with_reducible assumption
-  have : ua_mem_univ := by apply Instances3.haStep <;> with_reducible assumption
+  have : BlockAnnihilationCriterion := by apply Instances3.haStep <;> with_reducible assumption
   have : BoundedSubdatumReduction := by apply ShiftedBaseIndex.hbStep <;> with_reducible assumption
   have : FrobeniusProjectiveFiltration := by apply ShiftedBaseIndex.projective_filtration_of_diagonalization <;> with_reducible assumption
   have : ModelTransitionBounds := by apply ModelTransition.exists_bounded_algebraic_lift <;> with_reducible assumption

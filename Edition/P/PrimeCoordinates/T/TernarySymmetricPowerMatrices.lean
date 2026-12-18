@@ -21,7 +21,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {n : ℕ}
 abbrev TernaryPolynomial (K : Type) [Field K] : Type := MvPolynomial (Fin 3) K
 def ratio_scalar_descends (l : Fin 3 → K) : TernaryPolynomial K := ∑ i, MvPolynomial.C (l i) * MvPolynomial.X i
 def rowFormProduct (g : Matrix (Fin 3) (Fin 3) K) (m : Fin 3 → ℕ) : TernaryPolynomial K := ∏ r, ratio_scalar_descends (g r) ^ m r
-def degree_le_of_bounded_shear (K : Type) [Field K] (m : Fin 3 → ℕ) : TernaryPolynomial K := ∏ r, MvPolynomial.X r ^ m r
+def ternaryMonomial (K : Type) [Field K] (m : Fin 3 → ℕ) : TernaryPolynomial K := ∏ r, MvPolynomial.X r ^ m r
 def coefficientMatrix {ι : Type} (f : ι → TernaryPolynomial K) (n : ℕ) : Matrix (WittMultiIndex n) ι K := fun m j =>
   (f j).coeff (Finsupp.equivFunOnFinite.symm m.1)
 
@@ -30,8 +30,8 @@ theorem symPow_eq_coefficientMatrix (g : Matrix (Fin 3) (Fin 3) K) (n : ℕ) : h
 theorem sum_exponents_eq (m : WittMultiIndex n) : m.1 0 + m.1 1 + m.1 2 = n := by
   simpa [Fin.sum_univ_three] using (Finset.mem_piAntidiag.1 m.2).1
 
-theorem prod_X_pow_eq_monomial2 (m : Fin 3 → ℕ) : degree_le_of_bounded_shear K m = MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm m) 1 := by
-  simp [degree_le_of_bounded_shear, MvPolynomial.monomial_eq, Finsupp.prod_fintype]
+theorem prod_X_pow_eq_monomial2 (m : Fin 3 → ℕ) : ternaryMonomial K m = MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm m) 1 := by
+  simp [ternaryMonomial, MvPolynomial.monomial_eq, Finsupp.prod_fintype]
 
 theorem linearForm_homogeneous (l : Fin 3 → K) : (ratio_scalar_descends l).IsHomogeneous 1 :=
   MvPolynomial.IsHomogeneous.sum _ _ _ fun i _ => MvPolynomial.isHomogeneous_C_mul_X (l i) i
@@ -46,7 +46,7 @@ private def toWittMultiIndex2 (d : Fin 3 →₀ ℕ) (hd : d.degree = n) : WittM
   ⟨fun i => d i, Finset.mem_piAntidiag.2 ⟨by rw [← hd, Finsupp.degree_eq_sum], fun _ _ => Finset.mem_univ _⟩⟩
 
 theorem homogeneous_expansion {F : TernaryPolynomial K} (hF : F.IsHomogeneous n) :
-    F = ∑ m : WittMultiIndex n, F.coeff (Finsupp.equivFunOnFinite.symm m.1) • degree_le_of_bounded_shear K m.1 := by
+    F = ∑ m : WittMultiIndex n, F.coeff (Finsupp.equivFunOnFinite.symm m.1) • ternaryMonomial K m.1 := by
   ext d
   simp only [prod_X_pow_eq_monomial2, MvPolynomial.smul_monomial, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]
   by_cases hd : d.degree = n
@@ -59,12 +59,12 @@ theorem homogeneous_expansion {F : TernaryPolynomial K} (hF : F.IsHomogeneous n)
     exact hd (by simpa [Finsupp.degree_eq_sum] using (Finset.mem_piAntidiag.1 m.2).1)
 
 theorem sum_linearMap_monomial_coeff (T : TernaryPolynomial K →ₗ[K] K) {F : TernaryPolynomial K} (hF : F.IsHomogeneous n) :
-    ∑ m : WittMultiIndex n, T (degree_le_of_bounded_shear K m.1) * F.coeff (Finsupp.equivFunOnFinite.symm m.1) = T F := by
+    ∑ m : WittMultiIndex n, T (ternaryMonomial K m.1) * F.coeff (Finsupp.equivFunOnFinite.symm m.1) = T F := by
   conv_rhs => rw [homogeneous_expansion hF]
   simp [map_sum, mul_comm]
 
 theorem aeval_prod_X_pow {A : Type} [CommRing A] [Algebra K A] (f : Fin 3 → A) (m : Fin 3 → ℕ) :
-    MvPolynomial.aeval f (degree_le_of_bounded_shear K m) = ∏ r, f r ^ m r := by simp [degree_le_of_bounded_shear, map_prod, _root_.map_pow]
+    MvPolynomial.aeval f (ternaryMonomial K m) = ∏ r, f r ^ m r := by simp [ternaryMonomial, map_prod, _root_.map_pow]
 
 theorem aeval_linearForm_eq_vecMul (γ : Matrix (Fin 3) (Fin 3) K) (l : Fin 3 → K) :
     MvPolynomial.aeval (fun r => ratio_scalar_descends (γ r)) (ratio_scalar_descends l) = ratio_scalar_descends (Matrix.vecMul l γ) := by
@@ -85,7 +85,7 @@ theorem symPow_mul_rev (g γ : Matrix (Fin 3) (Fin 3) K) (n : ℕ) : homogeneous
 
 theorem symPow_one (n : ℕ) : homogeneousSubstitutionMatrix (1 : Matrix (Fin 3) (Fin 3) K) n = 1 := by
   ext m m'
-  rw [symPow_eq_coefficientMatrix, coefficientMatrix, show rowFormProduct 1 m'.1 = degree_le_of_bounded_shear K m'.1 by simp [rowFormProduct, degree_le_of_bounded_shear, ratio_scalar_descends, Matrix.one_apply],
+  rw [symPow_eq_coefficientMatrix, coefficientMatrix, show rowFormProduct 1 m'.1 = ternaryMonomial K m'.1 by simp [rowFormProduct, ternaryMonomial, ratio_scalar_descends, Matrix.one_apply],
     prod_X_pow_eq_monomial2, MvPolynomial.coeff_monomial, Matrix.one_apply]
   simp only [EmbeddingLike.apply_eq_iff_eq, Subtype.ext_iff, eq_comm]
 

@@ -1,6 +1,6 @@
 /- Reading edition
-Develops finite box sum identities in flat subcones and proves Gram product formulas and
-controlled approximation bounds for independent stabilizer components.
+Proves FlatSubcone coneSum rules. Under W.IsDense, sums orthogonal polar opposites
+and for Indep Z Z' proves Gram rules and preserves ControlledApprox with polar F.
 -/
 
 module
@@ -17,7 +17,7 @@ open MetricCone CompleteCATZeroSpace
 section Cone
 variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {σ : Type} {𝒦 : Set X} {s : Finset σ} {u v : σ → X}
 
-theorem toClosedCone (h : FlatSubcone 𝒦) : IsBoxCone 𝒦 := ⟨h.zero, h.smul, h.box⟩
+theorem toIsBoxCone (h : FlatSubcone 𝒦) : IsBoxCone 𝒦 := ⟨h.zero, h.smul, h.box⟩
 @[simp] theorem finsetBoxSum_empty (u : σ → X) : coneSum ∅ u = 0 := by simp [coneSum]
 theorem finsetBoxSum_congr (h : ∀ i ∈ s, u i = v i) : coneSum s u = coneSum s v := by
   rw [coneSum, coneSum, List.map_congr_left fun i hi => h i (Finset.mem_toList.1 hi)]
@@ -32,16 +32,16 @@ theorem box_translation_interchange (h : FlatSubcone 𝒦) {x y z w : X} (hx : x
   rw [h.box_assoc2 hx hy (h.box _ hz _ hw), ← h.box_assoc2 hy hz hw, box_comm y z, h.box_assoc2 hz hy hw,
     ← h.box_assoc2 hx hz (h.box _ hy _ hw)]
 
-theorem finsetBoxSum_box (h : FlatSubcone 𝒦) (hu : ∀ i ∈ s, u i ∈ 𝒦) (hWitness : ∀ i ∈ s, v i ∈ 𝒦) :
+theorem finsetBoxSum_box (h : FlatSubcone 𝒦) (hu : ∀ i ∈ s, u i ∈ 𝒦) (hvMem : ∀ i ∈ s, v i ∈ 𝒦) :
     (coneSum s fun i => u i ⊞₂ v i) = coneSum s u ⊞₂ coneSum s v := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
     have hu' := fun i hi => hu i (Finset.mem_insert_of_mem hi)
-    have hv' := fun i hi => hWitness i (Finset.mem_insert_of_mem hi)
-    rw [finset_box_sum_insert_of_flat h ha fun i hi => h.box _ (hu i hi) _ (hWitness i hi), finset_box_sum_insert_of_flat h ha hu, finset_box_sum_insert_of_flat h ha hWitness,
-      ih hu' hv', box_translation_interchange h (hu a (by simp)) (hWitness a (by simp)) ((toClosedCone h).coneSum hu') ((toClosedCone h).coneSum hv')]
+    have hv' := fun i hi => hvMem i (Finset.mem_insert_of_mem hi)
+    rw [finset_box_sum_insert_of_flat h ha fun i hi => h.box _ (hu i hi) _ (hvMem i hi), finset_box_sum_insert_of_flat h ha hu, finset_box_sum_insert_of_flat h ha hvMem,
+      ih hu' hv', box_translation_interchange h (hu a (by simp)) (hvMem a (by simp)) ((toIsBoxCone h).coneSum hu') ((toIsBoxCone h).coneSum hv')]
 
 theorem cone_sum_const (h : FlatSubcone 𝒦) {x : X} (hx : x ∈ 𝒦) (s : Finset σ) :
     (coneSum s fun _ => x) = (s.card : ℝ≥0) • x := by
@@ -59,7 +59,7 @@ theorem gram_finset_box_sum (h : FlatSubcone 𝒦) {z : X} (hz : z ∈ 𝒦) (hu
   | empty => simp
   | insert a s ha ih =>
     have hu' := fun i hi => hu i (Finset.mem_insert_of_mem hi)
-    rw [finset_box_sum_insert_of_flat h ha hu, h.add _ (hu a (by simp)) _ ((toClosedCone h).coneSum hu') _ hz, ih hu', Finset.sum_insert ha]
+    rw [finset_box_sum_insert_of_flat h ha hu, h.add _ (hu a (by simp)) _ ((toIsBoxCone h).coneSum hu') _ hz, ih hu', Finset.sum_insert ha]
 
 theorem cone_sum_map (h : FlatSubcone 𝒦) {τ : Type} (f : τ ↪ σ) {t : Finset τ} (hu : ∀ i ∈ t, u (f i) ∈ 𝒦) :
     coneSum (t.map f) u = coneSum t fun i => u (f i) := by
@@ -93,40 +93,40 @@ theorem box_sum_range_of_tail_zero (h : FlatSubcone 𝒦) {j : ℕ} (hj : j ≤ 
       (lt_or_ge i j).elim (hu i) fun hji => (h0 i hji hi).symm ▸ h.zero
     rw [box_sum_range_succ h mem, h0 n hj n.lt_succ_self, box_zero, ih fun i hi hi' => h0 i hi (hi'.trans n.lt_succ_self)]
 
-theorem orthogonal_set_subcone {n n' : X} (h : n ⊞₂ n' = 0) : IsBoxCone {z | Orthogonal2 n n' z} :=
-  ⟨compatible_zero n n', fun c _ hx => Orthogonal2.smul hx c, fun _ hx _ hy => Orthogonal2.box h hx hy⟩
+theorem orthogonal_set_subcone {n n' : X} (h : n ⊞₂ n' = 0) : IsBoxCone {z | PairingSumZero n n' z} :=
+  ⟨compatible_zero n n', fun c _ hx => PairingSumZero.smul hx c, fun _ hx _ hy => PairingSumZero.box h hx hy⟩
 end Cone
 
 variable {K : Type} [Field K] {W : EquivariantModel K} [W.IsDense]
-theorem box_sum_orthogonal_opposites {σ : Type} (s : Finset σ) {n n' : σ → W.M.F} (of_equiv2 : ∀ i ∈ s, n i ⊞₂ n' i = 0)
-    (comm : ∀ i ∈ s, ∀ l ∈ s, Orthogonal2 (n i) (n' i) (n l) ∧ Orthogonal2 (n i) (n' i) (n' l))
+theorem box_sum_orthogonal_opposites {σ : Type} (s : Finset σ) {n n' : σ → W.M.F} (hOpp : ∀ i ∈ s, n i ⊞₂ n' i = 0)
+    (comm : ∀ i ∈ s, ∀ l ∈ s, PairingSumZero (n i) (n' i) (n l) ∧ PairingSumZero (n i) (n' i) (n' l))
     (hn : ∀ i ∈ s, InFixedPolar (n i) ∧ FinitelySupported (n i)) (hn' : ∀ i ∈ s, InFixedPolar (n' i) ∧ FinitelySupported (n' i)) :
     coneSum s n ⊞₂ coneSum s n' = 0 ∧ InFixedPolar (coneSum s n) ∧ InFixedPolar (coneSum s n') ∧
-      ∀ z, (∀ i ∈ s, Orthogonal2 (n i) (n' i) z) → Orthogonal2 (coneSum s n) (coneSum s n') z := by
-  simp only [← Finset.mem_toList] at of_equiv2 comm hn hn' ⊢
+      ∀ z, (∀ i ∈ s, PairingSumZero (n i) (n' i) z) → PairingSumZero (coneSum s n) (coneSum s n') z := by
+  simp only [← Finset.mem_toList] at hOpp comm hn hn' ⊢
   unfold coneSum
   suffices ∀ l : List σ, (∀ i ∈ l, i ∈ s.toList) →
-      (∀ i ∈ s.toList, Orthogonal2 (n i) (n' i) ((l.map n).foldr (· ⊞₂ ·) 0) ∧
-        Orthogonal2 (n i) (n' i) ((l.map n').foldr (· ⊞₂ ·) 0)) ∧
+      (∀ i ∈ s.toList, PairingSumZero (n i) (n' i) ((l.map n).foldr (· ⊞₂ ·) 0) ∧
+        PairingSumZero (n i) (n' i) ((l.map n').foldr (· ⊞₂ ·) 0)) ∧
       (l.map n).foldr (· ⊞₂ ·) 0 ⊞₂ (l.map n').foldr (· ⊞₂ ·) 0 = 0 ∧ InFixedPolar ((l.map n).foldr (· ⊞₂ ·) 0) ∧
-      InFixedPolar ((l.map n').foldr (· ⊞₂ ·) 0) ∧ ∀ z, (∀ i ∈ s.toList, Orthogonal2 (n i) (n' i) z) →
-        Orthogonal2 ((l.map n).foldr (· ⊞₂ ·) 0) ((l.map n').foldr (· ⊞₂ ·) 0) z from (this _ fun _ hi => hi).2
+      InFixedPolar ((l.map n').foldr (· ⊞₂ ·) 0) ∧ ∀ z, (∀ i ∈ s.toList, PairingSumZero (n i) (n' i) z) →
+        PairingSumZero ((l.map n).foldr (· ⊞₂ ·) 0) ((l.map n').foldr (· ⊞₂ ·) 0) z from (this _ fun _ hi => hi).2
   intro l hl
   induction l with
   | nil => exact ⟨fun _ _ => ⟨compatible_zero _ _, compatible_zero _ _⟩, box_zero _, fun q _ => (inner_zero_left2 q).le,
-      fun q _ => (inner_zero_left2 q).le, fun z _ => by simp [Orthogonal2]⟩
+      fun q _ => (inner_zero_left2 q).le, fun z _ => by simp [PairingSumZero]⟩
   | cons a l ih =>
-    obtain ⟨tailFamilies, hTailMapZero, tailOutput, hTailX, hTailCancellation⟩ := ih fun i hi => hl i (List.mem_cons_of_mem a hi)
+    obtain ⟨hTailOrth, hTailOpp, hTailPolar, hTailPolar2, hTailCancellation⟩ := ih fun i hi => hl i (List.mem_cons_of_mem a hi)
     have ha := hl a List.mem_cons_self
-    obtain ⟨sum, both⟩ := box_opposite_pairs_compatible (of_equiv2 a ha) hTailMapZero (tailFamilies a ha).1 (tailFamilies a ha).2
-    have shift := fun {x : W.M.F} (hx : InFixedPolar x) (k : Orthogonal2 (n a) (n' a) x) =>
-      polar_box_smul_opposites (of_equiv2 a ha) (hn a ha) (hn' a ha) hx ((Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero (of_equiv2 a ha) x).2 k) 1
+    obtain ⟨sum, both⟩ := box_opposite_pairs_compatible (hOpp a ha) hTailOpp (hTailOrth a ha).1 (hTailOrth a ha).2
+    have shift := fun {x : W.M.F} (hx : InFixedPolar x) (k : PairingSumZero (n a) (n' a) x) =>
+      polar_box_smul_opposites (hOpp a ha) (hn a ha) (hn' a ha) hx ((Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero (hOpp a ha) x).2 k) 1
     simp only [one_smul] at shift
     simp only [List.map_cons, List.foldr_cons]
-    refine ⟨fun i hi => ⟨Orthogonal2.box (of_equiv2 i hi) (comm i hi a ha).1 (tailFamilies i hi).1,
-      Orthogonal2.box (of_equiv2 i hi) (comm i hi a ha).2 (tailFamilies i hi).2⟩, ?_⟩
+    refine ⟨fun i hi => ⟨PairingSumZero.box (hOpp i hi) (comm i hi a ha).1 (hTailOrth i hi).1,
+      PairingSumZero.box (hOpp i hi) (comm i hi a ha).2 (hTailOrth i hi).2⟩, ?_⟩
     rw [box_comm (n a), box_comm (n' a)]
-    exact ⟨sum, (shift tailOutput (tailFamilies a ha).1).1, (shift hTailX (tailFamilies a ha).2).2, fun z hz => both z (hz a ha) (hTailCancellation z hz)⟩
+    exact ⟨sum, (shift hTailPolar (hTailOrth a ha).1).1, (shift hTailPolar2 (hTailOrth a ha).2).2, fun z hz => both z (hz a ha) (hTailCancellation z hz)⟩
 
 variable {Γ Δ : Type} {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ}
 omit [W.IsDense] in
@@ -140,16 +140,16 @@ theorem gram_and_box_add_smul_of_indep (h : Indep Z Z') {x y y' : W.M.F} (hN : I
   have := (indep_product_formulas h (hN.smul a) (hN.smul b) (smul_box_smul_same a b x ▸ hN.smul _) ((stabilizer_fixed_closed_subcone Z).1.smul a _ hx)
     ((stabilizer_fixed_closed_subcone Z).1.smul b _ hx) hy hy').2
   rwa [inner_smul_smul, inner_self, smul_box_smul_same] at this
-theorem controlled_approx_box_add_of_indep (h : Indep Z Z') {F Ξ x y : W.M.F} (hN : InFixedPolar F) (hF : Invariant2 Z F) (hFiltrationRelation : Invariant2 Z' Ξ) (hx : Invariant2 Z' x)
+theorem controlled_approx_box_add_of_indep (h : Indep Z Z') {F Ξ x y : W.M.F} (hN : InFixedPolar F) (hF : Invariant2 Z F) (hXi : Invariant2 Z' Ξ) (hx : Invariant2 Z' x)
     (hy : Invariant2 Z' y) (c : ℝ≥0) (hn : ControlledApprox Ξ x y) : ControlledApprox (c • F ⊞₂ Ξ) (F ⊞₂ x) (F ⊞₂ y) := by
   have cone := (stabilizer_fixed_closed_subcone (X := W.M.F) Z').1
   have split : ∀ (t : ℝ≥0) {z : W.M.F}, Invariant2 Z' z →
       (F ⊞₂ z) ⊞₂ t • (c • F ⊞₂ Ξ) = (1 + t * c) • F ⊞₂ (z ⊞₂ t • Ξ) := fun t z hz => by
-    rw [smul_box, ← mul_smul, ← (gram_and_box_add_smul_of_indep h hN hF hz (cone.smul t _ hFiltrationRelation) 1 (t * c)).2, one_smul]
+    rw [smul_box, ← mul_smul, ← (gram_and_box_add_smul_of_indep h hN hF hz (cone.smul t _ hXi) 1 (t * c)).2, one_smul]
   rw [ControlledApprox, asymptoticDist, ← hn, asymptoticDist]
   refine congrArg iInf (funext fun t => ?_)
   rw [split t hx, split t hy]
-  exact (dist_box_and_assoc_of_indep h (hN.smul _) ((stabilizer_fixed_closed_subcone Z).1.smul _ _ hF) (cone.box _ hx _ (cone.smul t _ hFiltrationRelation))
-    (cone.box _ hy _ (cone.smul t _ hFiltrationRelation))).1
+  exact (dist_box_and_assoc_of_indep h (hN.smul _) ((stabilizer_fixed_closed_subcone Z).1.smul _ _ hF) (cone.box _ hx _ (cone.smul t _ hXi))
+    (cone.box _ hy _ (cone.smul t _ hXi))).1
 
 end AuxiliaryTheory.PrimeCoordinates.DigitPartitionGeometry

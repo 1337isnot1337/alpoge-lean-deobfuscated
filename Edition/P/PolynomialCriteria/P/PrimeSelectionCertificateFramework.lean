@@ -38,7 +38,7 @@ section Prime
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ)
 def certificateSpace (D N : ℕ) : Submodule K (CoordPolynomial K (constantDepth 2 (m + 1))) :=
   weightAtMost p _ K 1 N ⊓ (⨅ i : Fin 2, weightAtMost p _ K (indicatorWeight2 {i}) ((N : ℝ) - D)) ⊓
-    ⨅ (v : Fin 3) (e : ℕ) (_ : 1 ≤ e) (_ : e ≤ r), vanishingConditions p K m v e (((e : ℝ) - 1) * D - (e + m + 1) * (4 * m + 3))
+    ⨅ (v : Fin 3) (e : ℕ) (_ : 1 ≤ e) (_ : e ≤ r), localVanishingSpace p K m v e (((e : ℝ) - 1) * D - (e + m + 1) * (4 * m + 3))
 def embedTwoVariables : CoordPolynomial K (constantDepth 2 (m + 1)) →ₐ[K] CoordPolynomial K fun _ : PointIndex r => m + 1 :=
   ev K _ fun i => wittVariables p (fun _ : PointIndex r => m + 1) K (.inl i)
 def evaluatedWittTriple : CoordinateFamily p (Fin 3) (CoordPolynomial K fun _ : PointIndex r => m + 1) :=
@@ -79,7 +79,7 @@ def SubstitutionWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [
 
 def FactorMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m N G k : ℕ) (v : Fin 3) (e : Fin r) (g : ℝ)
   (P : CoordPolynomial K (constantDepth 2 (m + 1))), (r + 2) ^ 3 * (N + 1) ≤ k → P ∈ weightAtMost p _ K 1 N →
-      P ∈ vanishingConditions p K m v (e + 1) g →
+      P ∈ localVanishingSpace p K m v (e + 1) g →
   (G : ℝ) + (e + m + 2) ≤ g → embedTwoVariables p K r m P ∈
     (Submodule.span K {wittFrobeniusSubstitution p _ K (X (.inr (.inr (v, e)))) ^ G} ⊔ relationSpace p K (m +
         1) k (evaluatedWittTriple p K r m)) *

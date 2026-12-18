@@ -43,7 +43,7 @@ theorem bound_sum {Γ : EncodedContext} {ι : Γ.α → Type} [∀ a, NatCoded (
   obtain ⟨i, r⟩ := ((e a).2 n).1 (Finset.mem_filter.1 q).2
   exact ⟨i, Finset.mem_univ i, r⟩
 
-theorem discriminant_estimates_le_bound : PrimrecClosureProperties := by
+theorem primrec_closure_properties : PrimrecClosureProperties := by
   refine ⟨fun Γ u v ⟨f, hf, a⟩ ⟨g, hg, b⟩ => ?_, fun Γ z ⟨f, hf, a⟩ => ?_, fun Γ p q h => ⟨pairConsistencyIndicator_not h, fun ⟨g, hg, b⟩ => ?_, bound_indicator h⟩,
     fun Γ => ⟨id, Primrec.id, fun _ => rfl⟩, fun Γ ι _ _ t => ⟨bound_sum t, fun p h => ?_⟩⟩
   · have a : ∀ x, u x = f (Γ.enc x) := a

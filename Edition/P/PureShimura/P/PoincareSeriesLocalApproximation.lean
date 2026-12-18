@@ -177,7 +177,7 @@ theorem tensorEval (h3 : 3 ∣ M) : ∃ O ∈ 𝓝[D.X] y₁, ∀ F : D.level2 M
   exact (mul_le_mul_of_nonneg_right a (pow_nonneg z k)).trans_eq (by rw [mul_pow, pow_add, pow_mul]; ring)
 
 theorem exists_poincare_approximants (h3 : 3 ∣ M) : ∃ O ∈ 𝓝[D.X] y₁, ∀ f ∈ D.polynomialGrowthFunctions, ∃ E : ℕ → Vec2 D.n ℝ → ℂ,
-    (∀ᶠ k in atTop, D.hFLe3 M k (E k) ∧ Control D k (E k) ∧ ∀ y ∈ D.X,
+    (∀ᶠ k in atTop, D.IsAutomorphicForm M k (E k) ∧ Control D k (E k) ∧ ∀ y ∈ D.X,
       HasSum (fun γ : D.level2 M => f (act2 γ.1 y) / D.idx5 (tensor2 D y₁ * domainActionMatrix D γ.1) y ^ k) (E k y)) ∧
     TendstoUniformlyOn (fun k y => E k y * D.idx5 (tensor2 D y₁) y ^ k) f atTop O ∧ ∀ y ∈ D.X, (∀ γ ∈ D.level2 M, act2 γ y ≠ y₁) →
       Tendsto (fun k => ‖E k y‖ ^ 2 * (blockMinGram D y * blockMinGram D y₁) ^ k) atTop (𝓝 0) := by
@@ -210,7 +210,7 @@ omit h₁
 
 theorem compatibility_holds : HasPermutationExpansion := fun _ _ _ h3 _ h₁ => let ⟨O, o, h⟩ := exists_poincare_approximants H h₁ h3; ⟨_, O, o, fun _ => matrixPointMap_tensor_ne_zero H h₁, h⟩
 theorem exists_local_poincare_approx : ∀ (D : Datum2) (M : ℕ), 0 < M → 3 ∣ M → ∀ y₁ ∈ D.X, ∃ (g : SquareMatrix D.n ℂ), ∃ O ∈ 𝓝[D.X] y₁,
-    ‖D.idx5 g y₁‖ = blockMinGram D y₁ ∧ ∀ f ∈ D.polynomialGrowthFunctions, ∃ E : ℕ → Vec2 D.n ℝ → ℂ, (∀ᶠ k in atTop, D.hFLe3 M k (E k) ∧ Control D k (E k)) ∧
+    ‖D.idx5 g y₁‖ = blockMinGram D y₁ ∧ ∀ f ∈ D.polynomialGrowthFunctions, ∃ E : ℕ → Vec2 D.n ℝ → ℂ, (∀ᶠ k in atTop, D.IsAutomorphicForm M k (E k) ∧ Control D k (E k)) ∧
       TendstoUniformlyOn (fun k y => E k y * D.idx5 g y ^ k) f atTop O ∧ ∀ y ∈ D.X, (∀ γ ∈ D.level2 M, act2 γ y ≠ y₁) →
         Tendsto (fun k => ‖E k y‖ ^ 2 * (blockMinGram D y * blockMinGram D y₁) ^ k) atTop (𝓝 0) := fun _ _ _ h3 _ h₁ =>
   let ⟨O, o, h⟩ := exists_poincare_approximants H h₁ h3

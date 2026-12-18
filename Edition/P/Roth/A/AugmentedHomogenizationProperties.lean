@@ -1,7 +1,11 @@
 /- Reading edition
-Evaluates homogenized integer polynomials at coordinate axes, shows irreducible
-polynomials of degree at least two have nonzero constant term, and proves augmented
-homogenization properties.
+Evaluates a homogenized integer polynomial at (1, 0) and (0, 1), giving the
+coefficient in degree d and the constant coefficient. An integer polynomial of degree d
+at least two that is irreducible over the rationals has nonzero constant term. Its
+homogenization times both coordinate variables is homogeneous of degree d + 2 and
+squarefree after mapping to the rationals. Its binary coefficient norm equals the
+coefficient L1 norm of the original polynomial. The name `hWitness` holds a coordinate
+vanishing hypothesis, not a witness.
 -/
 
 module

@@ -117,7 +117,7 @@ private def transportModel2 (hΓ : ∀ a, Γ (algebraMap L E' a) = algebraMap L 
     (m : ImportedTopFormModel L E' g) : ImportedTopFormModel L E' g :=
   haveI := m.isFractionRing
   { ring := transportSubalg hΓ m.ring
-    toAlgebra2 := transportSubalg_fg hΓ m.toAlgebra2
+    ringFinitelyGenerated := transportSubalg_fg hΓ m.ringFinitelyGenerated
     isFractionRing := transportSubalg_isFractionRing hΓ m.ring
     coord := fun j => transportEquiv hΓ m.ring (m.coord j)
     isTranscendenceBasis := isTranscendenceBasis_comp hΓ m.isTranscendenceBasis

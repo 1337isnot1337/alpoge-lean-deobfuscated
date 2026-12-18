@@ -85,10 +85,10 @@ theorem pair_up_value_eq_add (s c : ℝ) (τ u : Compatibility A) :
   ring
 
 theorem self_value_scale_eq_mul (hF : F.PositivelyHomogeneous) {t : ℝ} (ht : 0 ≤ t) (τ : Compatibility A) :
-    (τ.scale_transfer_props t).auxiliary_structure_of_components F = t * τ.auxiliary_structure_of_components F := by
-  simpa only [Compatibility.auxiliary_structure_of_components, mul_zero, scale_base_eq_base] using pair_scale_value_eq_mul F hF 0 ht τ (Compatibility.basis2 A)
+    (τ.scale_transfer_props t).basisPairingEval F = t * τ.basisPairingEval F := by
+  simpa only [Compatibility.basisPairingEval, mul_zero, scale_base_eq_base] using pair_scale_value_eq_mul F hF 0 ht τ (Compatibility.basis2 A)
 
-theorem self_value_up_eq_add (c : ℝ) (τ : Compatibility A) : (τ.up c).auxiliary_structure_of_components F = τ.auxiliary_structure_of_components F + c :=
+theorem self_value_up_eq_add (c : ℝ) (τ : Compatibility A) : (τ.up c).basisPairingEval F = τ.basisPairingEval F + c :=
   pair_up_value_eq_add F 0 c τ (Compatibility.basis2 A)
 
 theorem ex_eq_exp_value {a : WeightedTensor} (h : a.T ≠ 0) (G : ℝ) : a.ex F G = Real.exp (a.eval3 F / G) :=
@@ -101,7 +101,7 @@ theorem pair_base_base_value_zero [Nonempty A] {s : ℝ} (hs : 0 ≤ s) :
 
 theorem pair_value_le_base_add_self (s : ℝ) {τ u : Compatibility A} (h : (pair2 s τ u).T ≠ 0) (hu : ∃ ω, u.T ω ≠ 0)
     (hτ : (pair2 0 τ (Compatibility.basis2 A)).T ≠ 0) :
-    (pair2 s τ u).eval3 F ≤ (pair2 s (Compatibility.basis2 A) u).eval3 F + τ.auxiliary_structure_of_components F := by
+    (pair2 s τ u).eval3 F ≤ (pair2 s (Compatibility.basis2 A) u).eval3 F + τ.basisPairingEval F := by
   refine (WeightedTensor.Reaches.value_le F (pair_reaches_product_zero_shift s τ u) h).trans_eq ?_
   rw [WeightedTensor.value_mul F (b := (pair2 0 τ _).shift !₂[0, s]) (pair_base_T_ne_zero s hu) hτ,
     WeightedTensor.value_shift F _ hτ]

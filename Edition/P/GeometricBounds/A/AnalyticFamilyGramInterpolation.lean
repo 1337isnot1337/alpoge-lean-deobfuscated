@@ -23,7 +23,7 @@ theorem exists_analytic_deformation_identity (cl : StandardFiltrationSpan) (hGro
         ∀ (φ f : (C s).ring) (h' : Fin k → (C s).ring) (u : WeightedPlaneAndMonicCoefficients k d), φ.1 = shift (C s) k a →
           f.1 = (C s).f (k + 1) → (∀ i, (h' i).1 = H s i) → IsPlaneModel2 φ f u → ∀ T, (u.F T).Separable →
             traceGramDet φ h' T = (monicPolyOfCoeffs u.2).eval T * χ (s, T) ^ 2 ∧ E (s, T) ≠ 0 ∧
-              ∀ x ∈ periodPoints2 φ T, ∀ i, E (s, T) * x (h' i) = ∑ j, P i j (s, T) * x f ^ (j : ℕ) := by
+              ∀ x ∈ algHomFiber φ T, ∀ i, E (s, T) * x (h' i) = ∑ j, P i j (s, T) * x f ^ (j : ℕ) := by
   classical
   obtain ⟨C₀, φ₀, f₀, h₀, hC₀, hφ, hf, hLinearAux, hmf, hh, hHeight, hHouseZero⟩ := exists_analytic_lift_family cl fa hr hd hWitness hk a h
   obtain ⟨c, -, hc⟩ := hGrowth51 g k d hk₀

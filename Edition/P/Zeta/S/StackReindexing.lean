@@ -1,6 +1,8 @@
 /- Reading edition
-Shows evaluating a stacked graded family is unchanged when the index type is reindexed
-along an equivalence and the nondegenerate input is reindexed accordingly.
+Shows evaluating a stacked structural family is unchanged when the index type is
+reindexed along an equivalence and the nondegenerate input is reindexed accordingly.
+Warning: the namespace name towerOutputBound states no bound. The theorem is an
+equality of evaluations.
 -/
 
 module

@@ -112,7 +112,7 @@ theorem dividesDedekindZeta_of_lift (hr : galoisCharacterRealization) (hhk : hec
       A' s * f' s = ∏ χ ∈ Chebotarev.galoisCharacters K K', (A χ s * F χ s) := by
     intro s hs
     have h1 : ∀ χ ∈ Chebotarev.galoisCharacters K K', A χ s * F χ s =
-        (if (d χ).isPrincipal2 then s - 1 else 1) * exp (LSeries (coprimeLogCoeff (d χ) T) s) := by
+        (if (d χ).IsPrincipalCharacter then s - 1 else 1) * exp (LSeries (coprimeLogCoeff (d χ) T) s) := by
       intro χ _
       have e : A χ s * (d χ).lSeries s = exp (LSeries (coprimeLogCoeff (d χ) T) s) := hExpEq5 χ s hs
       rw [hFEq χ s hs, ← e]

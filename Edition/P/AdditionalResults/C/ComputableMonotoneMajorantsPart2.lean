@@ -11,7 +11,7 @@ import P.AdditionalResults.T.ThetaGrowthAndLatticeConditions
 namespace Model4.H
 
 open NumberField AbelianVarietyArithmetic Hypotheses Matrix Complex
-open Transcendence.K (V LayeredIndex CellAssignment thetaChar translateWitt point2 localShiftPoint sym remaining_condition mul_vec_eq_of_cm_fixed_torsion ex IsHolomorphicAtIdentity)
+open Transcendence.K (V LayeredIndex CellAssignment thetaChar translateWitt point2 localShiftPoint sym remaining_condition scaledTranslatedThetaChar ex IsHolomorphicAtIdentity)
 
 theorem exists_computable_monotone_majorant {Φ : ℕ → ℕ} (h : Computable Φ) : ∃ Ψ, IsComputableIncreasingBound Ψ ∧ ∀ m n, m ≤ n → Φ m ≤ Ψ n := by
   let Ψ (n : ℕ) : ℕ := Nat.rec (Φ 0 + 1) (fun n x => x + Φ (n + 1) + 1) n

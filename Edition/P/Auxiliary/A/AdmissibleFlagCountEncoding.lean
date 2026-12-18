@@ -1,7 +1,7 @@
 /- Reading edition
-Encodes expansion-term states injectively as field vectors with flag coordinates,
-characterizes admissible flag counts via lower and upper bounds, and shows their
-indicators have small auxiliary representations.
+Encodes expansion terms with five flags and tests admissibility by counting
+them. For nonempty T and A with |T| + |A| ≤ a, one-hot encoding lets a single
+selector on F^a represent all the functions indexed by T.
 -/
 
 module
@@ -22,45 +22,45 @@ set_option linter.unusedVariables false
 noncomputable section
 
 abbrev TriBits := Fin 3 ⊕ Bool
-abbrev fail {IsPlaneNorm : Type} : TriBits ⊕ IsPlaneNorm := .inl (.inr true)
+abbrev fail {StateCoord : Type} : TriBits ⊕ StateCoord := .inl (.inr true)
 
-variable {J z κ : ℕ} {StepIndex IsPlaneNorm : Type} [Fintype StepIndex] [Fintype IsPlaneNorm]
+variable {J z κ : ℕ} {StepIndex StateCoord : Type} [Fintype StepIndex] [Fintype StateCoord]
 
 def MatchesTermFlag (st : ExpansionTermIndex J z) (f : TriBits) : Prop :=
   f.elim (fun c => ∃ k, st = .inr (some (c, k))) fun b => cond b (∀ j, st ≠ .inl j) (st = .inr none)
-def encodeState (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (st : ExpansionTermIndex J z) : TriBits ⊕ IsPlaneNorm → F := Sum.elim (fun f => indicator2 (MatchesTermFlag st f)) (nm st)
+def encodeState (nm : ExpansionTermIndex J z ↪ (StateCoord → F)) (st : ExpansionTermIndex J z) : TriBits ⊕ StateCoord → F := Sum.elim (fun f => indicator2 (MatchesTermFlag st f)) (nm st)
 
-lemma encode_state_injective (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) : (encodeState nm).Injective := fun a b h =>
+lemma encode_state_injective (nm : ExpansionTermIndex J z ↪ (StateCoord → F)) : (encodeState nm).Injective := fun a b h =>
   nm.injective (funext fun i => congrFun h (.inr i))
-lemma encode_state_flag_eq_one_iff (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (st : ExpansionTermIndex J z) (f : TriBits) : encodeState nm st (.inl f) = 1 ↔ MatchesTermFlag st f :=
+lemma encode_state_flag_eq_one_iff (nm : ExpansionTermIndex J z ↪ (StateCoord → F)) (st : ExpansionTermIndex J z) (f : TriBits) : encodeState nm st (.inl f) = 1 ↔ MatchesTermFlag st f :=
   @indicator_eq_one_iff Val.empty2 _
 
-def dist_sq_le_of_segment (c : StepIndex → TriBits ⊕ IsPlaneNorm → F) (f : TriBits) : ℕ := #{b | c b (.inl f) = 1}
+def flagCount (c : StepIndex → TriBits ⊕ StateCoord → F) (f : TriBits) : ℕ := #{b | c b (.inl f) = 1}
 def flagLowerBound (κ m : ℕ) (s : TriState) (f : TriBits) : ℕ :=
   s.elim 0 fun c => cond c (f.elim ![0, κ + 1, 0] 0) (f.elim ![κ + 1, 0, 0] fun b => cond b m 0)
 def flagUpperBound (κ m : ℕ) (s : TriState) (f : TriBits) : ℕ :=
   s.elim (f.elim ![κ, κ, 0] fun b => cond b (2 * κ) 0) fun c =>
     cond c (f.elim ![κ, m, 0] fun b => cond b m 0) (f.elim ![m, 0, m] fun _ => m)
-def AdmissibleFlags (κ : ℕ) (s : TriState) (c : StepIndex → TriBits ⊕ IsPlaneNorm → F) : Prop :=
-  ∀ f, flagLowerBound κ (card StepIndex) s f ≤ dist_sq_le_of_segment c f ∧ dist_sq_le_of_segment c f ≤ flagUpperBound κ (card StepIndex) s f
+def AdmissibleFlags (κ : ℕ) (s : TriState) (c : StepIndex → TriBits ⊕ StateCoord → F) : Prop :=
+  ∀ f, flagLowerBound κ (card StepIndex) s f ≤ flagCount c f ∧ flagCount c f ≤ flagUpperBound κ (card StepIndex) s f
 
-lemma AdmissibleFlags.fail_count_le {c : StepIndex → TriBits ⊕ IsPlaneNorm → F} (h : AdmissibleFlags κ none c) : #{b | c b fail = 1} ≤ 2 * κ := (h (.inr true)).2
+lemma AdmissibleFlags.fail_count_le {c : StepIndex → TriBits ⊕ StateCoord → F} (h : AdmissibleFlags κ none c) : #{b | c b fail = 1} ≤ 2 * κ := (h (.inr true)).2
 
-lemma flag_count_le_card (c : StepIndex → TriBits ⊕ IsPlaneNorm → F) (f : TriBits) : dist_sq_le_of_segment c f ≤ card StepIndex := card_le_univ _
+lemma flag_count_le_card (c : StepIndex → TriBits ⊕ StateCoord → F) (f : TriBits) : flagCount c f ≤ card StepIndex := card_le_univ _
 
-lemma admissible_flags_encode_iff (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (s : TriState) (st : StepIndex → ExpansionTermIndex J z) :
+lemma admissible_flags_encode_iff (nm : ExpansionTermIndex J z ↪ (StateCoord → F)) (s : TriState) (st : StepIndex → ExpansionTermIndex J z) :
     AdmissibleFlags κ s (fun b => encodeState nm (st b)) ↔ admissibleTermAssignment κ s st := by
-  have e1 : ∀ c, dist_sq_le_of_segment (fun b => encodeState nm (st b)) (.inl c) = auxNode st c := fun c => by
-    simp only [dist_sq_le_of_segment, auxNode, encode_state_flag_eq_one_iff]; convert rfl; rfl
-  have e2 : dist_sq_le_of_segment (fun b => encodeState nm (st b)) (.inr false) ≤ 0 ↔ ∀ b, st b ≠ .inr none := by
-    simp [dist_sq_le_of_segment, encode_state_flag_eq_one_iff, MatchesTermFlag]
-  have hCardLeIffNoLeft : card StepIndex ≤ dist_sq_le_of_segment (fun b => encodeState nm (st b)) (.inr true) ↔ ∀ b j, st b ≠ .inl j := by
-    rw [(flag_count_le_card _ _).ge_iff_eq, dist_sq_le_of_segment, ← card_univ, card_filter_eq_iff]
+  have e1 : ∀ c, flagCount (fun b => encodeState nm (st b)) (.inl c) = digitCount st c := fun c => by
+    simp only [flagCount, digitCount, encode_state_flag_eq_one_iff]; convert rfl; rfl
+  have e2 : flagCount (fun b => encodeState nm (st b)) (.inr false) ≤ 0 ↔ ∀ b, st b ≠ .inr none := by
+    simp [flagCount, encode_state_flag_eq_one_iff, MatchesTermFlag]
+  have hCardLeIffNoLeft : card StepIndex ≤ flagCount (fun b => encodeState nm (st b)) (.inr true) ↔ ∀ b j, st b ≠ .inl j := by
+    rw [(flag_count_le_card _ _).ge_iff_eq, flagCount, ← card_univ, card_filter_eq_iff]
     simp [encode_state_flag_eq_one_iff, MatchesTermFlag]
-  have hStateImp : (∀ b, st b ≠ .inr none) → auxNode st 2 = 0 →
-      dist_sq_le_of_segment (fun b => encodeState nm (st b)) (.inr true) ≤ auxNode st 0 + auxNode st 1 := fun h h2 => by
+  have hStateImp : (∀ b, st b ≠ .inr none) → digitCount st 2 = 0 →
+      flagCount (fun b => encodeState nm (st b)) (.inr true) ≤ digitCount st 0 + digitCount st 1 := fun h h2 => by
     refine (card_le_card fun b hb => ?_).trans (card_union_le _ _)
-    simp only [auxNode, card_eq_zero, filter_eq_empty_iff, mem_univ, true_imp_iff, not_exists] at h2
+    simp only [digitCount, card_eq_zero, filter_eq_empty_iff, mem_univ, true_imp_iff, not_exists] at h2
     simp only [encode_state_flag_eq_one_iff, mem_filter, mem_univ, true_and, MatchesTermFlag, Sum.elim_inr, cond, mem_union] at hb ⊢
     rcases e : st b with j | _ | ⟨c, k⟩
     · exact absurd e (hb j)
@@ -81,9 +81,9 @@ lemma admissible_flags_encode_iff (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm 
   · exact ⟨fun h => ⟨h.2.2.1, by omega⟩, fun h => ⟨by omega, hRightFalse, h.1, hRightTrue⟩⟩
   · exact ⟨fun h => ⟨h.2.1, by omega⟩, fun h => ⟨by omega, h.1, hRightTrue⟩⟩
 
-lemma sum_admissible_flags_eq (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (s : TriState) (T : StepIndex → (TriBits ⊕ IsPlaneNorm → F) → LaurentPoly)
+lemma sum_admissible_flags_eq (nm : ExpansionTermIndex J z ↪ (StateCoord → F)) (s : TriState) (T : StepIndex → (TriBits ⊕ StateCoord → F) → LaurentPoly)
     (hT : ∀ b c, (¬ ∃ st, encodeState nm st = c) → T b c = 0) :
-    ∑ c : StepIndex → TriBits ⊕ IsPlaneNorm → F, indicator2 (AdmissibleFlags κ s c) * ∏ b, T b (c b) =
+    ∑ c : StepIndex → TriBits ⊕ StateCoord → F, indicator2 (AdmissibleFlags κ s c) * ∏ b, T b (c b) =
       ∑ st : StepIndex → ExpansionTermIndex J z, indicator2 (admissibleTermAssignment κ s st) * ∏ b, T b (encodeState nm (st b)) := by
   refine (Fintype.sum_of_injective (fun (st : StepIndex → ExpansionTermIndex J z) b => encodeState nm (st b))
     (fun a b h => funext fun i => encode_state_injective nm (congrFun h i)) _ _ (fun c hc => ?_) fun st => ?_).symm
@@ -106,7 +106,7 @@ lemma count_range_indicator_small {w : ℕ} {act : (ι → F) → StepIndex → 
     have h1 := card_filter_add_card_filter_not (s := univ) fun b => act x b = 1
     have h2 : #{b | act x b + 1 = 1} = #{b | ¬ act x b = 1} := by
       congr 1; ext b; rcases zmod2_eq_zero_or_one (act x b) with h | h <;> simp [h]
-    have h3 : ∀ a : StepIndex → F, height_bound_of_offdiag (a · = 1) (card StepIndex) = #{b | a b = 1} := fun a => by rw [prefixCount_card]; convert rfl
+    have h3 : ∀ a : StepIndex → F, prefixCount (a · = 1) (card StepIndex) = #{b | a b = 1} := fun a => by rw [prefixCount_card]; convert rfl
     rw [h3, h3, h2]
     rw [card_univ] at h1
     omega
@@ -114,7 +114,7 @@ lemma count_range_indicator_small {w : ℕ} {act : (ι → F) → StepIndex → 
       (Nat.mul_pos (by omega) (by omega)) fun x => bool_indicator_congr ⟨False.elim, fun h => ?_⟩
     exact hlo (h.1.trans (card_le_univ _))
 
-lemma admissible_flags_indicator_small {w : ℕ} {c : (ι → F) → StepIndex → TriBits ⊕ IsPlaneNorm → F} (hc : ∀ j k, DependsOnOneCoord (c · j k)) (hw : card StepIndex < 2 ^ (w + 1))
+lemma admissible_flags_indicator_small {w : ℕ} {c : (ι → F) → StepIndex → TriBits ⊕ StateCoord → F} (hc : ∀ j k, DependsOnOneCoord (c · j k)) (hw : card StepIndex < 2 ^ (w + 1))
     (s : TriState) : hasSizeBound (200 * (card StepIndex + 1) * (w + 1)) fun x => indicator2 (AdmissibleFlags κ s (c x)) :=
   of_size_le (indicator_forall fun f : TriBits => count_range_indicator_small (fun j => hc j (.inl f)) hw _ _) (le_of_eq (by simp; ring))
 
@@ -125,12 +125,12 @@ lemma exists_universal_selector {T A : Type} [Fintype T] [Fintype A] [Nonempty T
   obtain ⟨e⟩ : Nonempty (T ⊕ A ↪ Fin a) := Function.Embedding.nonempty_of_card_le (by simpa using ha)
   let singleOne : T → T → F := fun t => Pi.single t 1
   have hs : singleOne.Injective := fun t t' h => by
-    by_contra hNonzero
-    simpa [singleOne, hNonzero] using congrFun h t
+    by_contra hne
+    simpa [singleOne, hne] using congrFun h t
   let ψ' : (T ⊕ A → F) → SignType × ℤ := fun v => ψ (Function.invFun singleOne fun t => v (.inl t)) fun k => v (.inr k)
   refine ⟨fun v => ψ' fun k => v (e k), fun v => ⟨_, _, rfl⟩, fun V j ⟨t₀, e', h1, h2⟩ t => ?_⟩
   have hV : V.Has2 j ψ' := ⟨t₀, e.trans e', h1, h2⟩
-  refine congr_fun2 (hasSizeBound.of_has_mono hV (g := fun u => Sum.elim (singleOne t) u) ?_) fun u => ?_
+  refine hasSizeBound_of_pointwise_eq (hasSizeBound.of_has_mono hV (g := fun u => Sum.elim (singleOne t) u) ?_) fun u => ?_
   · rintro (k | k); exacts [DependsOnOneCoord.const _, DependsOnOneCoord.coord3 _]
   · simp only [ψ', Sum.elim_inl, Sum.elim_inr]
     rw [Function.leftInverse_invFun hs t]

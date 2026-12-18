@@ -12,9 +12,9 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
-open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial PureShimura2.hLtMulDivSucc.K PureShimura2.hDivMulLe.GradedRelations
-open hPowDiv2 (coefficientSpace)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds
+open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial PureShimura2.ModelValuationsAndHeights.K PureShimura2.ModularFunctionBounds.GradedRelations
+open SubdataAndModularForms (coefficientSpace)
 
 theorem eval_smul_of_homogeneous10 {κ : Type} {P : MvPolynomial κ ℂ} {j : ℕ} (h : P.IsHomogeneous j) (t : ℂ) (x : κ → ℂ) : eval (t • x) P = t ^ j * eval x P :=
   W.estimates6.eval_scale_homogeneous (RingHom.id ℂ) h t x
@@ -48,13 +48,13 @@ theorem homogeneous_eval_mem_form_space (h : ∀ i, coefficientSpace D Γ 1 k (s
     | add p q hp hq => simp only [map_add]; exact (EntrywiseAnalyticAt.P.relMatrix D).add_mem hp hq
     | mul_X p o hp => simp only [map_mul, eval_X]; exact (EntrywiseAnalyticAt.P.relMatrix D).mul_mem hp (mem_coefficientSpace_iff2.1 (h o)).1
   · rw [show s (act2 γ y) = D.idx5 (EntrywiseAnalyticAt.domainActionMatrix D γ) y ^ k • s y from funext fun i => (mem_coefficientSpace_iff2.1 (h i)).2 γ hγ y hy, eval_smul_of_homogeneous10 hP, pow_mul]
-theorem eq_zero_of_eventually_zero_convex (monoElt : hLtMulDivSucc.ModelChartReductionBridge) {f g : Vec2 D.n ℝ → ℂ} (h : D.IsHolomorphicAtIdentity f) (h' : D.IsHolomorphicAtIdentity g) (e : ∀ y ∈ D.X, f y * g y = 0) :
+theorem eq_zero_of_eventually_zero_convex (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) {f g : Vec2 D.n ℝ → ℂ} (h : D.IsHolomorphicAtIdentity f) (h' : D.IsHolomorphicAtIdentity g) (e : ∀ y ∈ D.X, f y * g y = 0) :
     (∀ y ∈ D.X, f y = 0) ∨ ∀ y ∈ D.X, g y = 0 := by
   obtain ⟨β, hβ⟩ := (monoElt D).1
-  obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex monoElt hβ
+  obtain ⟨cd, c⟩ := ModelValuationsAndHeights.K.ex monoElt hβ
   exact c.eq_zero_of_eventually_zero_convex h h' e
 theorem bounded_projective_closure_reduction : ProjectiveClosureReduction := fun monoElt hReduce D Γ k κ _ s Δ d R S hSpec b n l hd fs hIndep ind ap hApply => by
-  have H := hReduce (W.expTwoPiIDeriv D) (Δ * (k + 1) ^ W.expTwoPiIDeriv D) _ κ D.X s
+  have H := hReduce (W.domainComplexDimension D) (Δ * (k + 1) ^ W.domainComplexDimension D) _ κ D.X s
     (fun j j' P P' a a' e => eq_zero_of_eventually_zero_convex monoElt (homogeneous_eval_mem_form_space fs a).1.1 (homogeneous_eval_mem_form_space fs a').1.1 fun y hy => (map_mul _ _ _).symm.trans (e y hy))
     (fun j m P a i => (hIndep (k * j) m (fun y i => eval (s y) (P i)) (fun i => homogeneous_eval_mem_form_space fs (a i)) i).trans (by
       rw [mul_assoc, ← mul_pow]
@@ -63,4 +63,4 @@ theorem bounded_projective_closure_reduction : ProjectiveClosureReduction := fun
   exact H p' fun j hj P hP v => weightLevelSet _ κ S s d R b n l ap () p () p' e
     (fun j hj P hP v => z j P hP (hApply j hj _ (homogeneous_eval_mem_form_space fs hP) v)) j (hj.trans hd) P hP fun y hy => v y (hSpec hy)
 
-end PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds

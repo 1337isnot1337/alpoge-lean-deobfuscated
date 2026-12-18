@@ -11,6 +11,6 @@ import P.Vojta.E.ExplicitAtlasBoundConclusions
 namespace ArithmeticCore.MilnorWood2.Cone
 
 theorem uniform_cone_height_bound_ack : UniformConeHeightBound fun s => ack 18 (s + 5) :=
-  cone_height_bound_of_explicit_inputs CombinedExplicitBoundsForm.slope_one_ingredients slope_one_ingredients V.AtlasAssembly.explicit_tangent_and_radical_bounds
+  cone_height_bound_of_explicit_inputs CombinedExplicitBoundsForm.log_jacobian_and_span_steps cone_height_reduction_steps V.AtlasAssembly.explicit_tangent_and_radical_bounds
 
 end ArithmeticCore.MilnorWood2.Cone

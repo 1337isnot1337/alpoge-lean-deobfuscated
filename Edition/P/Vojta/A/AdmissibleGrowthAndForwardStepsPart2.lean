@@ -1,6 +1,7 @@
 /- Reading edition
-Defines a base growth function, admissible majorants, forward steps controlled by nine
-iterations, and the required inequalities for iterated growth.
+Defines a base growth function, growth functions above it, and forward steps that dominate nine
+iterates. GrowthIterationProperties states the iteration inequalities as a property to be proved
+elsewhere; nothing is proved here. The namespace name FourPointHypotheses involves no four points.
 -/
 
 import P.Vojta.E.EffectivePolynomialSizePredicates

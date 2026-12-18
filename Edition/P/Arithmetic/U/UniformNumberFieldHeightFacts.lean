@@ -21,7 +21,7 @@ public import P.Arithmetic.F.FrameBoundsFromSplittingFields
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.PlaneModels
+namespace ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels
 open NumberField Module IntermediateField StatementData Height
 
 namespace NumberFieldHeightFacts
@@ -94,4 +94,4 @@ end NumberFieldHeightFacts
 theorem number_field_height_facts : NumberFieldHeightFacts :=
   ⟨NumberFieldHeightFacts.log_discr_le_of_generators_height_le, NumberFieldHeightFacts.exists_uniform_encard_height_le, NumberFieldHeightFacts.ht_map4⟩
 
-end ArithmeticCore.hData34.PlaneModels
+end ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels

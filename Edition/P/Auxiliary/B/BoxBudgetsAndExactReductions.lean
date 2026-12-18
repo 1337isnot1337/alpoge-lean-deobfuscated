@@ -27,22 +27,22 @@ noncomputable section
 variable {ι κ κ' : Type} {T : ℕ}
 
 structure BoxBudget where
-  f670928 : ℕ
+  span : ℕ
   cm : ℕ
   s : ℕ
   α : ℕ
   S : ℕ
-instance : Add BoxBudget := ⟨fun p q => ⟨p.f670928 + q.f670928, p.cm + q.cm, p.s + q.s, p.α + q.α, p.S + q.S⟩⟩
-def BoxBudget.Le (p q : BoxBudget) : Prop := p.f670928 ≤ q.f670928 ∧ p.cm ≤ q.cm ∧ p.s ≤ q.s ∧ p.α ≤ q.α ∧ p.S ≤ q.S
+instance : Add BoxBudget := ⟨fun p q => ⟨p.span + q.span, p.cm + q.cm, p.s + q.s, p.α + q.α, p.S + q.S⟩⟩
+def BoxBudget.Le (p q : BoxBudget) : Prop := p.span ≤ q.span ∧ p.cm ≤ q.cm ∧ p.s ≤ q.s ∧ p.α ≤ q.α ∧ p.S ≤ q.S
 
 def join2 {S : Type} (z : BinaryVector T → ι → F) (a b : BinaryVector T → S → F) : BinaryVector T → ι ⊕ Bool × S → F :=
   fun g => Sum.elim (z g) fun p => cond p.1 (b g p.2) (a g p.2)
 
 def Box [Val] (Frame2 : Frame) (h i : ℕ) (p : BoxBudget) [Fintype ι] (f : (BinaryVector T → ι → F) → LaurentPoly) : Prop :=
   ∃ (S : Type) (_ : Fintype S) (B : (BinaryVector T → ι ⊕ Bool × S → F) → LaurentPoly), card S ≤ p.S ∧ hasSizeWithAdvice p.s p.α B ∧
-    (∀ x, norm2 Frame2.D (B x) ≤ 2 ^ (p.cm * 2 ^ T) ∧ VarsInRange 0 (i + p.f670928) (B x)) ∧
+    (∀ x, weightedCoeffNorm Frame2.D (B x) ≤ 2 ^ (p.cm * 2 ^ T) ∧ VarsInRange 0 (i + p.span) (B x)) ∧
     ∀ c, c + p.cm * 2 ^ T + Frame2.s ≤ h →
-      kernelApprox Frame2 h i p.f670928 c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a = b)) fun z a b => B (join2 z a b)
+      kernelApprox Frame2 h i p.span c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a = b)) fun z a b => B (join2 z a b)
 
 def ExactReduction (s α a : ℕ) (f : (BinaryVector T → ι → F) → LaurentPoly) (g : (BinaryVector T → κ → F) → LaurentPoly) : Prop :=
   ∃ (A : Type) (_ : Fintype A) (L : (BinaryVector T → ι ⊕ A → F) → LaurentPoly) (r : (ι ⊕ A → F) → κ → F), card A ≤ a ∧
@@ -53,7 +53,7 @@ def flaggedConsistencyProduct {Q J CodeBit Kv : Type} [Fintype Q] (x : BinaryVec
     F) : LaurentPoly :=
   ∏ g, ∏ q, pairConsistencyIndicator fun p => x g (q, p)
 def deductionProduct {Q J CodeBit Kv : Type} [Fintype Q] (x : BinaryVector T → Q × J × (CodeBit ⊕ Kv) → F) : LaurentPoly :=
-  ∏ g, ∏ q, Deduction2 fun p => x g (q, p)
+  ∏ g, ∏ q, keyValueConsistencyIndicator fun p => x g (q, p)
 def globalFlaggedConsistency {J CodeBit Kv : Type} (x : BinaryVector T → J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : LaurentPoly :=
   pairConsistencyIndicator (J := BinaryVector T × J) fun p => x p.1.1 (p.1.2, p.2)
 def both (f : (BinaryVector T → ι → F) → LaurentPoly) (g : (BinaryVector T → κ → F) → LaurentPoly) (x : BinaryVector T →
@@ -105,28 +105,28 @@ lemma ExactReduction.comp (r : (ι → F) → κ → F) (hr : ∀ j, DependsOnOn
     g fun h => r (x h)) g := by
   let := Val.empty2
   refine ⟨Empty, inferInstance, fun _ => 1, fun x => r fun j => x (.inl j), by simp,
-    (hasFamilySizeWithAdvice.compare_of_coordinate_dependence representable_one).mono le_rfl le_rfl fun _ _ =>
+    (hasFamilySizeWithAdvice.prod_of_hasSizeBound representable_one).mono le_rfl le_rfl fun _ _ =>
         prod_const_one, fun _ => .one2, fun j => (hr j).reindex2 _, fun x => ?_⟩
   simp
 variable [V : Val] [Fintype ι] [Fintype κ] {Frame2 : Frame} {h i i₁ : ℕ} {p q : BoxBudget}
-private lemma Box.mono_of_span_eq (H : Box Frame2 h i p f) (e : p.Le q) (he : q.f670928 = p.f670928) : Box Frame2 h i q f := by
+private lemma Box.mono_of_span_eq (H : Box Frame2 h i p f) (e : p.Le q) (he : q.span = p.span) : Box Frame2 h i q f := by
   obtain ⟨S, _, B, hS, hB, hn, hR⟩ := H
-  obtain ⟨-, e1, e2, hAuxBound, hFinalBound⟩ := e
+  obtain ⟨-, e1, e2, hAlphaLe, hAuxSizeLe⟩ := e
   have := Nat.mul_le_mul_right (2 ^ T) e1
   rw [Box, he]
-  exact ⟨S, _, B, hS.trans hFinalBound, hB.mono e2 hAuxBound fun _ _ => rfl,
+  exact ⟨S, _, B, hS.trans hAuxSizeLe, hB.mono e2 hAlphaLe fun _ _ => rfl,
     fun x => ⟨(hn x).1.trans (pow_le_pow_right₀ one_le_two this), (hn x).2⟩, fun c hc => hR c (by omega)⟩
-lemma Box.mono (H : Box Frame2 h i p f) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) : Box Frame2 h i q f := by
-  refine Box.mono_of_span_eq (p := { p with f670928 := q.f670928 }) ?_ ⟨le_rfl, e.2⟩ rfl
+lemma Box.mono (H : Box Frame2 h i p f) (e : p.Le q) (hF : Frame2.Flat i (i + q.span) h) : Box Frame2 h i q f := by
+  refine Box.mono_of_span_eq (p := { p with span := q.span }) ?_ ⟨le_rfl, e.2⟩ rfl
   obtain ⟨S, _, B, hS, hB, hn, hR⟩ := H
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le e.1
   refine ⟨S, _, B, hS, hB, fun x => ⟨(hn x).1, (hn x).2.mono le_rfl (by simp only; omega)⟩, fun c hc => ?_⟩
   simp only [hk]
   exact (hR c hc).trans (.trivial_extension (hF.sub2 (by omega) (by omega) (by omega)) fun _ _ _ => (hn _).2)
 lemma Box.congr {f'} (H : Box Frame2 h i p f) (e : ∀ x, f' x = f x) : Box Frame2 h i p f' := by rwa [funext e]
-lemma Box.of_dist_le2 (H : @hasSizeWithAdvice Val.empty2 _ _ s α f) (hf : ∀ x, IsSign (f x)) : Box Frame2 h i ⟨0, 0, s, α, 0⟩ f :=
+lemma Box.of_isSign_hasSizeWithAdvice (H : @hasSizeWithAdvice Val.empty2 _ _ s α f) (hf : ∀ x, IsSign (f x)) : Box Frame2 h i ⟨0, 0, s, α, 0⟩ f :=
   ⟨Empty, inferInstance, fun x => f fun g j => x g (.inl j), by simp, (hasFamilySizeWithAdvice.of_trivial_valuation H).reindex2 _,
-    fun x => ⟨by simpa using (hf _).norm_from_zero_le, (hf _).f670928⟩, fun c _ =>
+    fun x => ⟨by simpa using (hf _).norm_le_one, (hf _).varsInRange⟩, fun c _ =>
       (kernelApprox.refl2 _).congr (fun _ _ _ => rfl) fun z a b => by simp [join2, Subsingleton.elim a b]⟩
 
 section
@@ -145,7 +145,7 @@ end
 
 lemma Box.of_auxiliary_sum {S A : Type} [Fintype S] [Fintype A] {e m : ℕ} (L : (BinaryVector T → (ι ⊕ Bool × S) ⊕ A → F) → LaurentPoly)
     (r : ((ι ⊕ Bool × S) ⊕ A → F) → κ → F) (hr : ∀ j, DependsOnOneCoord (r · j)) (hL : hasSizeWithAdvice s α L)
-    (hn : ∀ x, norm2 Frame2.D (L x) ≤ 2 ^ (m * 2 ^ T) ∧ VarsInRange 0 (i + e) (L x))
+    (hn : ∀ x, weightedCoeffNorm Frame2.D (L x) ≤ 2 ^ (m * 2 ^ T) ∧ VarsInRange 0 (i + e) (L x))
     (H : ∀ c, c + m * 2 ^ T + Frame2.s ≤ h → kernelApprox Frame2 h i e c (fun z (a b : BinaryVector T → S →
         F) => f z * indicator2 (a = b))
       fun z a b => ∑ u : BinaryVector T → A → F, L (fun g => Sum.elim (join2 z a b g) (u g)) *
@@ -173,12 +173,12 @@ lemma Box.of_auxiliary_sum {S A : Type} [Fintype S] [Fintype A] {e m : ℕ} (L :
       exact norm_mul_le_pow_add (hn _).1 (hn2 _).1
     · rw [add_right_comm]
       rfl
-  · change VarsInRange 0 (i + (e + p.f670928)) _
+  · change VarsInRange 0 (i + (e + p.span)) _
     rw [← add_assoc]
     exact VarsInRange.sum2 fun u _ => ((hn _).2.mono le_rfl (Nat.le_add_right ..)).mul (hn2 _).2
   change c + (m + card A + p.cm) * 2 ^ T + Frame2.s ≤ h at hc
   rw [add_mul] at hc
-  have first := ((H c (by rw [add_mul] at hc; omega)).tensorPow_regroup (BinaryVector T → S' →
+  have first := ((H c (by rw [add_mul] at hc; omega)).tensor_id (BinaryVector T → S' →
       F)).reindex_endpoints (splitArrayEquiv _ S S')
   have second := ((hR (c + (m + card A) * 2 ^ T) (by omega)).weighted_sum2
     (fun z (a b : BinaryVector T → S → F) (u : BinaryVector T → A → F) => L fun g => Sum.elim (join2 z a b g) (u g))
@@ -196,15 +196,15 @@ lemma Box.use (H : ExactReduction s α a f g) (H' : Box Frame2 h i p g) : Box Fr
     ext (j | j) <;> rfl
   refine (Box.of_auxiliary_sum (e := 0) (m := 0) (fun x => L fun g => x g ∘ ρ) (fun x => r (x ∘ ρ))
     (fun j => (hr j).reindex2 ρ) ((hasFamilySizeWithAdvice.of_trivial_valuation hL).reindex2 ρ)
-    (fun x => ⟨by simpa using (hs _).norm_from_zero_le, (hs _).f670928⟩)
+    (fun x => ⟨by simpa using (hs _).norm_le_one, (hs _).varsInRange⟩)
     (fun c _ => (kernelApprox.refl2 _).congr (fun _ _ _ => rfl) fun z a b => ?_) H').mono_of_span_eq ?_ (add_comm _ _)
   · simp only [hComp20, e z, Subsingleton.elim a b, boolIndicator_true, mul_one]
-  · change 0 + p.f670928 ≤ p.f670928 + 0 ∧ 0 + card A + p.cm ≤ p.cm + a ∧ s + card A + p.s ≤ p.s + (s + a) ∧
+  · change 0 + p.span ≤ p.span + 0 ∧ 0 + card A + p.cm ≤ p.cm + a ∧ s + card A + p.s ≤ p.s + (s + a) ∧
       α + p.α ≤ p.α + α ∧ card Empty + p.S ≤ p.S + 0
     rw [Fintype.card_empty]
     omega
-lemma Box.both (H : Box Frame2 h i p f) (H' : Box Frame2 h (i + p.f670928) q g) (hf : ∀ x, IsSign (f x)) (hg : ∀ x, IsSign (g x))
-    (hF : Frame2.Flat i (i + (p.f670928 + q.f670928)) h) : Box Frame2 h i (p + q) (both f g) := by
+lemma Box.both (H : Box Frame2 h i p f) (H' : Box Frame2 h (i + p.span) q g) (hf : ∀ x, IsSign (f x)) (hg : ∀ x, IsSign (g x))
+    (hF : Frame2.Flat i (i + (p.span + q.span)) h) : Box Frame2 h i (p + q) (both f g) := by
   obtain ⟨S, _, B, hS, hB, hn, hR⟩ := H
   let ρ : ι ⊕ Bool × S → ((ι ⊕ κ) ⊕ Bool × S) ⊕ Empty := fun j => .inl (j.map .inl id)
   have hComp20 (z : BinaryVector T → ι ⊕ κ → F) (a b : BinaryVector T → S → F) (u : BinaryVector T → Empty → F) :
@@ -216,15 +216,15 @@ lemma Box.both (H : Box Frame2 h i p f) (H' : Box Frame2 h (i + p.f670928) q g) 
   · exact mul_right_comm _ _ _
   · simp only [hComp20, Fintype.sum_unique]
     rfl
-  · change p.f670928 + q.f670928 ≤ p.f670928 + q.f670928 ∧ p.cm + card Empty + q.cm ≤ p.cm + q.cm ∧
+  · change p.span + q.span ≤ p.span + q.span ∧ p.cm + card Empty + q.cm ≤ p.cm + q.cm ∧
       p.s + card Empty + q.s ≤ p.s + q.s ∧ p.α + q.α ≤ p.α + q.α ∧ card S + q.S ≤ p.S + q.S
     rw [Fintype.card_empty]
     omega
-lemma Box.tensorPow_regroup (H : Box Frame2 h i p f) (S : Type) [Fintype S] (hS : p.S ≤ card S) :
+lemma Box.pad_aux_type (H : Box Frame2 h i p f) (S : Type) [Fintype S] (hS : p.S ≤ card S) :
     ∃ B : (BinaryVector T → ι ⊕ Bool × S → F) → LaurentPoly, hasSizeWithAdvice (p.s + card S) p.α B ∧
-    (∀ x, norm2 Frame2.D (B x) ≤ 2 ^ (p.cm * 2 ^ T) ∧ VarsInRange 0 (i + p.f670928) (B x)) ∧
+    (∀ x, weightedCoeffNorm Frame2.D (B x) ≤ 2 ^ (p.cm * 2 ^ T) ∧ VarsInRange 0 (i + p.span) (B x)) ∧
     ∀ c, c + p.cm * 2 ^ T + Frame2.s ≤ h →
-      kernelApprox Frame2 h i p.f670928 c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a =
+      kernelApprox Frame2 h i p.span c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a =
           b)) fun z a b => B (join2 z a b) := by
   obtain ⟨S₀, _, B, hCardS, hB, hn, hR⟩ := H
   obtain ⟨emb⟩ : Nonempty (S₀ ↪ S) := Function.Embedding.nonempty_of_card_le (hCardS.trans hS)
@@ -237,11 +237,11 @@ lemma Box.tensorPow_regroup (H : Box Frame2 h i p f) (S : Type) [Fintype S] (hS 
       (fun g j => join2 z a b g (ρ j)) = join2 z (E a).1 (E b).1 := by
     ext g (j | ⟨_ | _, s⟩) <;> rfl
   refine ⟨fun x => B (fun g j => x g (ρ j)) * indicator2 ((fun g (s : R) => x g (.inr (false, e (.inr s)))) =
-    fun g s => x g (.inr (true, e (.inr s)))), ?_, fun x => ⟨?_, (hn _).2.mul (IsSign.indicator2 _).f670928⟩, fun c hc => ?_⟩
-  · exact ((hB.reindex2 ρ).mul (shifted_coordinate_equality _ _)).mono (Nat.add_le_add_left (Fintype.card_subtype_le _) _) le_rfl
+    fun g s => x g (.inr (true, e (.inr s)))), ?_, fun x => ⟨?_, (hn _).2.mul (IsSign.indicator2 _).varsInRange⟩, fun c hc => ?_⟩
+  · exact ((hB.reindex2 ρ).mul (hasSizeWithAdvice_coord_eq _ _)).mono (Nat.add_le_add_left (Fintype.card_subtype_le _) _) le_rfl
       fun _ _ => rfl
   · exact norm_mul_le_pow_add (m := 0) (hn _).1 (by simpa using norm_indicator_le_one _)
-  · refine (((hR c hc).tensorPow_regroup (BinaryVector T → R → F)).reindex_endpoints E).congr (fun z a b => ?_) fun z a b => ?_
+  · refine (((hR c hc).tensor_id (BinaryVector T → R → F)).reindex_endpoints E).congr (fun z a b => ?_) fun z a b => ?_
     · rw [mul_assoc, indicator_mul, ← Prod.ext_iff, E.apply_eq_iff_eq]
     · simp only [hComp20]
       rfl

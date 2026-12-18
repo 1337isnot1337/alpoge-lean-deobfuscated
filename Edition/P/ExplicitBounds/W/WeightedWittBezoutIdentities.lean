@@ -1,6 +1,9 @@
 /- Reading edition
-Uses bounded binomial expansions and Frobenius powers of zeroth Witt coordinates to
-express one as a combination of two powers and an auxiliary relation.
+Proves weighted Bezout style identities by induction, with no binomial expansion
+and no gcd hypothesis. From four polynomials of weight bound one, it builds three
+coefficients with stated weight bounds whose combination equals one. It identifies
+a zeroth coefficient Frobenius power with the Witt Frobenius substitution and
+bounds it in the relation space. Warning: Bezout here means only that identity.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData
@@ -9,7 +12,7 @@ noncomputable section
 namespace ArithBounds.WeightedHomogenization
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-section ForGenericSequence
+section WeightedBezoutAndFrobenius
 
 variable {σ : Type} {p : ℕ} [Fact p.Prime] {dep : σ → ℕ} {K : Type} [CommRing K]
 
@@ -95,10 +98,10 @@ private theorem coeff_zero_pow_eq_frobeniusLift (K : Type) [Field K] [CharP K p]
   exact (RingHom.congr_fun h P).symm
 
 private theorem zeroCoord_pow_indexWeight {n : ℕ} (hn : 0 < n) (v : CoordIndex fun _ : σ => n)
-    (hWitness : v.1.2 = 0) : indexWeight p 1 (Finsupp.single v (p ^ (n - 1))) = 1 := by
+    (hvZero : v.1.2 = 0) : indexWeight p 1 (Finsupp.single v (p ^ (n - 1))) = 1 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
-  simp only [indexWeight, Finsupp.weight_single, Pi.one_apply, one_mul, coordWeight, hWitness, nsmul_eq_mul]
+  simp only [indexWeight, Finsupp.weight_single, Pi.one_apply, one_mul, coordWeight, hvZero, nsmul_eq_mul]
   push_cast
   field_simp
   ring
@@ -110,13 +113,13 @@ private theorem support_X_frobenius_pow [Nontrivial K] {n : ℕ} (v : CoordIndex
   simp [X_pow_eq_monomial, support_monomial]
 
 private theorem zeroCoord_pow_weight_le_one [Nontrivial K] {n : ℕ} (hn : 0 < n)
-    (v : CoordIndex fun _ : σ => n) (hWitness : v.1.2 = 0) :
+    (v : CoordIndex fun _ : σ => n) (hvZero : v.1.2 = 0) :
     (X v ^ p ^ (n - 1) : CoordPolynomial K fun _ : σ => n) ∈ weightAtMost p (fun _ : σ => n) K 1 1 :=
   (mem_weightAtMost_iff (p := p)).2 fun b hb => by
     rw [support_X_frobenius_pow, Finset.mem_singleton] at hb
-    rw [hb, zeroCoord_pow_indexWeight hn v hWitness]
+    rw [hb, zeroCoord_pow_indexWeight hn v hvZero]
 
-end ForGenericSequence
+end WeightedBezoutAndFrobenius
 
 variable {ι κ φ : Type} {n s k : ℕ}
 
@@ -127,7 +130,7 @@ theorem extended_relation_coeff_zero_power (hn : 0 < n) (τ : ι → ℝ) (ρ : 
         (loweredSystem n k τ ρ u i)) :=
   coeff_zero_pow_eq_frobeniusLift _ n _
 
-theorem extended_relation_coeff_power_bound (hn : 0 < n) (hk : 1 ≤ k) (τ : ι → ℝ)
+theorem extended_relation_coeff_zero_pow_mem_relationSpace (hn : 0 < n) (hk : 1 ≤ k) (τ : ι → ℝ)
     (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime]
     (i : LiftedEqIdx κ φ s) :
     ((extendedRelationFamily (s := s) p n k τ ρ u i).coeff 0) ^ p ^ (n - 1) ∈
@@ -140,7 +143,7 @@ theorem extended_relation_coeff_power_bound (hn : 0 < n) (hk : 1 ≤ k) (τ : ι
   have hk' : (1 : ℝ) ≤ sizeBound k := by
     unfold sizeBound
     exact_mod_cast Nat.mul_pos (by norm_num) (pow_pos hk 8)
-  refine Submodule.mem_map.2 ⟨X v ^ p ^ (n - 1), Submodule.mem_inf.2 ⟨(mem_weightedDegGeOne (p := p)).2 ?_,
+  refine Submodule.mem_map.2 ⟨X v ^ p ^ (n - 1), Submodule.mem_inf.2 ⟨(mem_weightAtLeast_iff (p := p)).2 ?_,
     (mem_weightAtMost_iff (p := p)).2 ?_⟩, ?_⟩
   · simp [hsupp, hVSpec]
   · simpa [hsupp, hVSpec] using hk'

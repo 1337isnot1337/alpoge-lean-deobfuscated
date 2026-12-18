@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex PureShimura2.L
-open hPowDiv2 (hPolar derivation_div_self_sub rho2 ModelDimensionFormula)
+open SubdataAndModularForms (hPolar domainSeparation rho2 ModelDimensionFormula)
 
 theorem local_approximation_linear_bound (hkLe3 : ModelDimensionFormula) (n : ℕ) (D : Datum2) (hn : D.n ≤ n) : PureShimuraBounds2.TorusRealizesGoodSet.hDivMul2 (8 * n + 4) D := fun x hx y hy => by
   obtain ⟨⟨a1, a2, a3⟩, -⟩ := rho_bounds hx hy (c := 8 * n + 4) (by omega)
@@ -23,17 +23,17 @@ theorem local_approximation_linear_bound (hkLe3 : ModelDimensionFormula) (n : �
   have n0 : (0 : ℝ) ≤ n := n.cast_nonneg
   have t := (m.top y m.J).trans l
   refine ⟨a1, a2, a3, fun v => (m.composeLeft x v).trans ?_, fun T p hTCondition => ?_, ?_, by rw [e]; push_cast; linarith, fun v w => ?_⟩
-  · rw [derivation_div_self_sub, e, e, Real.sqrt_sq (apply_nonneg _ _)]
+  · rw [domainSeparation, e, e, Real.sqrt_sq (apply_nonneg _ _)]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (le_add_of_nonneg_right (apply_nonneg _ _)) (by omega)) (sq_nonneg _)
   · have := p y
     rw [e, e'] at this
-    rw [((hkLe3 D y hy).2.2.1 x hx).2.2.1, derivation_div_self_sub, e']
+    rw [((hkLe3 D y hy).2.2.1 x hx).2.2.1, domainSeparation, e']
     push_cast
     nlinarith [(m'.top x m'.J).trans l, pow_le_pow_left₀ (apply_nonneg _ _) (map_sub_le_add N' y x) 2, sq_nonneg (N' y - N' x),
       mul_le_mul_of_nonneg_left t hTCondition, mul_nonneg n0 hTCondition]
   · obtain ⟨b, k, rfl⟩ := exists_shift_eq hx hy
     obtain ⟨A, B⟩ := m.rowSchedule h k
-    rw [coord_cayley_eq_residue h k, mul_min_of_nonneg _ _ (Nat.cast_nonneg _), derivation_div_self_sub, e]
+    rw [coord_cayley_eq_residue h k, mul_min_of_nonneg _ _ (Nat.cast_nonneg _), domainSeparation, e]
     refine (m.residue_partition_sum_mem h k.1).trans_le (le_min (by push_cast; linarith) (mul_le_mul (by push_cast; linarith)
       (pow_le_pow_left₀ (apply_nonneg _ _) B 2) (sq_nonneg _) (Nat.cast_nonneg _)))
   · rw [e, e, e, ← mul_pow, ← sq_abs (v ⬝ᵥ _)]
@@ -88,11 +88,11 @@ theorem local_approximation_quadratic_bound (hkLe3 : ModelDimensionFormula) (n :
       (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) (show _ ≤ (2 : ℝ) by linarith) 4) (sq_nonneg _))))
     rw [← map_sub] at u v
     rw [← m'.sq] at u
-    rw [c0, norm_sub_rev, show derivation_div_self_sub D _ _ = _ from (m'.sq _).symm]
+    rw [c0, norm_sub_rev, show domainSeparation D _ _ = _ from (m'.sq _).symm]
     exact ⟨by nlinarith [mul_le_mul_of_nonneg_left v (sq_nonneg K)],
       by nlinarith [pow_le_pow_left₀ (by positivity) hScaledNRDiffLe 2]⟩
   · obtain ⟨b, k, rfl⟩ := exists_shift_eq hx.1 hy
-    rw [c0, show derivation_div_self_sub D _ _ = _ from (m.sq _).symm] at l
+    rw [c0, show domainSeparation D _ _ = _ from (m.sq _).symm] at l
     have d0 := apply_nonneg N (twistedBlock D.L y b - y)
     have d1 : N (twistedBlock D.L y b - y) ≤ 1 := le_of_sq_le_sq_nonneg4 (by nlinarith [mul_le_mul_of_nonneg_right (show 1 ≤ K ^ 2 by nlinarith) (sq_nonneg
       (N (twistedBlock D.L y b - y)))])
@@ -120,6 +120,6 @@ theorem local_approximation_quadratic_bound (hkLe3 : ModelDimensionFormula) (n :
 
 end PureShimura2.GrowthHypothesis
 
-theorem PureShimuraBounds2.TorusRealizesGoodSet.Reduction27.hNormHeight2 (hkLe3 : PureShimura2.hPowDiv2.ModelDimensionFormula) : PureShimuraBounds2.TorusRealizesGoodSet.DimensionBoundOfQuadraticLowerBound := fun n R h =>
+theorem PureShimuraBounds2.TorusRealizesGoodSet.Reduction27.hNormHeight2 (hkLe3 : PureShimura2.SubdataAndModularForms.ModelDimensionFormula) : PureShimuraBounds2.TorusRealizesGoodSet.DimensionBoundOfQuadraticLowerBound := fun n R h =>
   ⟨le_trans (Nat.le_mul_of_pos_right _ (by positivity)) h, by nlinarith, 8 * n + 4, by nlinarith, 32 * (16 * (n + 1)) ^ 2, by nlinarith, by omega,
     fun D l => ⟨PureShimura2.GrowthHypothesis.local_approximation_linear_bound hkLe3 n D l, PureShimura2.GrowthHypothesis.local_approximation_quadratic_bound hkLe3 n D l⟩⟩

@@ -93,13 +93,13 @@ theorem sheared_cone_interp_estimate (hW : StandardWindowConventions) (hT : 1 �
   rw [CoordinateMasking.norm_fibreInterp_eq_filtration] at hex ⊢
   rw [CoordinateMasking.norm_fibreInterp_eq_filtration] at hex ⊢
   have hMatrixScaleNonneg : 0 ≤ scale12 := by linarith
-  have hφ : 0 ≤ conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) := Real.sqrt_nonneg _
+  have hφ : 0 ≤ entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) := Real.sqrt_nonneg _
   have hTSqLeTPowFour : T ^ 2 ≤ T ^ 4 := pow_le_pow_right₀ hT (by norm_num)
-  have hScaleErrorBoundNonneg : 0 ≤ scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2)) := by
+  have hScaleErrorBoundNonneg : 0 ≤ scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2)) := by
     positivity
-  have hScaleSqTSqLeErrorBound : scale12 ^ 2 * T ^ 2 ≤ scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2)) := by
-    have : (1 : ℝ) ≤ 1 + N.card ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) := by
-      have : 0 ≤ (N.card : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) := by positivity
+  have hScaleSqTSqLeErrorBound : scale12 ^ 2 * T ^ 2 ≤ scale12 ^ 2 * T ^ 4 * (1 + N.card ^ 2 * entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2)) := by
+    have : (1 : ℝ) ≤ 1 + N.card ^ 2 * entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) := by
+      have : 0 ≤ (N.card : ℝ) ^ 2 * entropyScale (8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * τ) (3 * T ^ 2) := by positivity
       linarith
     calc scale12 ^ 2 * T ^ 2 ≤ scale12 ^ 2 * T ^ 4 := by gcongr
       _ = scale12 ^ 2 * T ^ 4 * 1 := by ring

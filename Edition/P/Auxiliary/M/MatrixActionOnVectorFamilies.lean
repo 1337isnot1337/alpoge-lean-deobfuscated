@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the linear action of a matrix on finite families of module elements and proves its
-algebraic rules for products, sums, scalars, blocks, submatrices and selection matrices.
+The kth output of matrixAction W t on x is the sum of t k i • x i over the finite column
+index. Proves rules for products, scalars, blocks, submatrices and selection matrices.
 -/
 
 module
@@ -15,7 +15,7 @@ noncomputable section
 namespace AuxiliaryTheory
 universe u
 
-def act2 {R : Type} [CommRing R] (W : Type u) [AddCommGroup W] [Module R W] {ι κ : Type} [Fintype ι]
+def matrixAction {R : Type} [CommRing R] (W : Type u) [AddCommGroup W] [Module R W] {ι κ : Type} [Fintype ι]
     (t : Matrix κ ι R) : (ι → W) →ₗ[R] (κ → W) where
   toFun x k := ∑ i, t k i • x i
   map_add' x y := by ext k; simp [Finset.sum_add_distrib]
@@ -27,69 +27,69 @@ def blockSum {R : Type} [CommRing R] {W : Type u} [AddCommGroup W] [Module R W] 
 section Calculus
 variable {R : Type} [CommRing R] {W : Type u} [AddCommGroup W] [Module R W] {ι κ μ ι' κ' : Type}
 
-theorem arithmeticAction_apply [Fintype ι] (t : Matrix κ ι R) (x : ι → W) (k : κ) : act2 W t x k = ∑ i, t k i • x i := rfl
-theorem arithmeticAction_mul [Fintype ι] [Fintype κ] (s : Matrix μ κ R) (t : Matrix κ ι R) :
-    act2 W (s * t) = act2 W s ∘ₗ act2 W t := by
+theorem matrixAction_apply [Fintype ι] (t : Matrix κ ι R) (x : ι → W) (k : κ) : matrixAction W t x k = ∑ i, t k i • x i := rfl
+theorem matrixAction_mul [Fintype ι] [Fintype κ] (s : Matrix μ κ R) (t : Matrix κ ι R) :
+    matrixAction W (s * t) = matrixAction W s ∘ₗ matrixAction W t := by
   ext1 x; funext m
-  simp only [arithmeticAction_apply, LinearMap.comp_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]
+  simp only [matrixAction_apply, LinearMap.comp_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]
   exact Finset.sum_comm
-theorem arithmeticAction_comp_apply [Fintype ι] [Fintype κ] (s : Matrix μ κ R) (t : Matrix κ ι R) (x : ι → W) :
-    act2 W s (act2 W t x) = act2 W (s * t) x := by rw [arithmeticAction_mul]; rfl
-@[simp] theorem arithmeticAction_one [Fintype ι] [DecidableEq ι] : act2 W (1 : Matrix ι ι R) = LinearMap.id := by
+theorem matrixAction_comp_apply [Fintype ι] [Fintype κ] (s : Matrix μ κ R) (t : Matrix κ ι R) (x : ι → W) :
+    matrixAction W s (matrixAction W t x) = matrixAction W (s * t) x := by rw [matrixAction_mul]; rfl
+@[simp] theorem matrixAction_one [Fintype ι] [DecidableEq ι] : matrixAction W (1 : Matrix ι ι R) = LinearMap.id := by
   refine LinearMap.ext fun x => funext fun k => ?_
-  simp [arithmeticAction_apply, Matrix.one_apply]
-@[simp] theorem arithmeticAction_zero [Fintype ι] : act2 W (0 : Matrix κ ι R) = 0 := by
+  simp [matrixAction_apply, Matrix.one_apply]
+@[simp] theorem matrixAction_zero [Fintype ι] : matrixAction W (0 : Matrix κ ι R) = 0 := by
   refine LinearMap.ext fun x => funext fun k => ?_
-  simp [arithmeticAction_apply]
-theorem arithmeticAction_add [Fintype ι] (s t : Matrix κ ι R) : act2 W (s + t) = act2 W s + act2 W t := by
+  simp [matrixAction_apply]
+theorem matrixAction_add [Fintype ι] (s t : Matrix κ ι R) : matrixAction W (s + t) = matrixAction W s + matrixAction W t := by
   refine LinearMap.ext fun x => funext fun k => ?_
-  simp [arithmeticAction_apply, add_smul, Finset.sum_add_distrib]
-theorem arithmeticAction_neg [Fintype ι] (t : Matrix κ ι R) : act2 W (-t) = -act2 W t := by
+  simp [matrixAction_apply, add_smul, Finset.sum_add_distrib]
+theorem matrixAction_neg [Fintype ι] (t : Matrix κ ι R) : matrixAction W (-t) = -matrixAction W t := by
   refine LinearMap.ext fun x => funext fun k => ?_
-  simp [arithmeticAction_apply]
-theorem arithmeticAction_sub [Fintype ι] (s t : Matrix κ ι R) : act2 W (s - t) = act2 W s - act2 W t := by
-  rw [sub_eq_add_neg, arithmeticAction_add, arithmeticAction_neg, sub_eq_add_neg]
-theorem arithmeticAction_smul [Fintype ι] (c : R) (t : Matrix κ ι R) : act2 W (c • t) = c • act2 W t := by
+  simp [matrixAction_apply]
+theorem matrixAction_sub [Fintype ι] (s t : Matrix κ ι R) : matrixAction W (s - t) = matrixAction W s - matrixAction W t := by
+  rw [sub_eq_add_neg, matrixAction_add, matrixAction_neg, sub_eq_add_neg]
+theorem matrixAction_smul [Fintype ι] (c : R) (t : Matrix κ ι R) : matrixAction W (c • t) = c • matrixAction W t := by
   refine LinearMap.ext fun x => funext fun k => ?_
-  simp [arithmeticAction_apply, Finset.smul_sum, mul_smul]
-theorem arithmeticAction_zero_apply [Fintype ι] (x : ι → W) : act2 W (0 : Matrix κ ι R) x = 0 := by rw [arithmeticAction_zero]; rfl
-theorem arithmeticAction_add_apply [Fintype ι] (s t : Matrix κ ι R) (x : ι → W) : act2 W (s + t) x = act2 W s x + act2 W t x := by
-  rw [arithmeticAction_add]; rfl
-theorem arithmeticAction_neg_apply [Fintype ι] (t : Matrix κ ι R) (x : ι → W) : act2 W (-t) x =
-    -act2 W t x := by rw [arithmeticAction_neg]; rfl
-theorem arithmeticAction_sub_apply [Fintype ι] (s t : Matrix κ ι R) (x : ι → W) : act2 W (s - t) x = act2 W s x - act2 W t x := by
-  rw [arithmeticAction_sub]; rfl
-theorem arithmeticAction_smul_apply [Fintype ι] (c : R) (t : Matrix κ ι R) (x : ι → W) : act2 W (c • t) x = c • act2 W t x := by
-  rw [arithmeticAction_smul]; rfl
-theorem arithmeticAction_one_apply [Fintype ι] [DecidableEq ι] (x : ι → W) : act2 W (1 : Matrix ι ι R) x =
-    x := by rw [arithmeticAction_one]; rfl
-theorem arithmeticAction_mul_apply [Fintype ι] [Fintype κ] (s : Matrix μ κ R) (t : Matrix κ ι R) (x : ι → W) :
-    act2 W (s * t) x = act2 W s (act2 W t x) := (arithmeticAction_comp_apply s t x).symm
-theorem arithmeticAction_fromRows [Fintype ι] (s : Matrix κ ι R) (t : Matrix κ' ι R) (x : ι → W) :
-    act2 W (Matrix.fromRows s t) x = Sum.elim (act2 W s x) (act2 W t x) := by
-  funext k; cases k <;> simp [arithmeticAction_apply]
-theorem arithmeticAction_fromCols [Fintype ι] [Fintype ι'] (s : Matrix κ ι R) (t : Matrix κ ι' R) (x : ι ⊕ ι' → W) :
-    act2 W (Matrix.fromCols s t) x = act2 W s (fun i => x (.inl i)) + act2 W t fun k => x (.inr k) := by
-  funext k; simp [arithmeticAction_apply, Fintype.sum_sum_type]
-theorem arithmeticAction_fromBlocks [Fintype ι] [Fintype ι'] (a : Matrix κ ι R) (b : Matrix κ ι' R) (c : Matrix κ' ι R)
-    (d : Matrix κ' ι' R) (x : ι ⊕ ι' → W) : act2 W (Matrix.fromBlocks a b c d) x =
-      Sum.elim (act2 W a (fun i => x (.inl i)) + act2 W b fun k => x (.inr k))
-        (act2 W c (fun i => x (.inl i)) + act2 W d fun k => x (.inr k)) := by
-  funext k; cases k <;> simp [arithmeticAction_apply, Fintype.sum_sum_type]
-theorem arithmeticAction_submatrix [Fintype ι] [Fintype ι'] (t : Matrix κ ι R) (f : κ' → κ) (e : ι' ≃ ι) (x : ι' → W) :
-    act2 W (t.submatrix f e) x = act2 W t (x ∘ e.symm) ∘ f := by
+  simp [matrixAction_apply, Finset.smul_sum, mul_smul]
+theorem matrixAction_zero_apply [Fintype ι] (x : ι → W) : matrixAction W (0 : Matrix κ ι R) x = 0 := by rw [matrixAction_zero]; rfl
+theorem matrixAction_add_apply [Fintype ι] (s t : Matrix κ ι R) (x : ι → W) : matrixAction W (s + t) x = matrixAction W s x + matrixAction W t x := by
+  rw [matrixAction_add]; rfl
+theorem matrixAction_neg_apply [Fintype ι] (t : Matrix κ ι R) (x : ι → W) : matrixAction W (-t) x =
+    -matrixAction W t x := by rw [matrixAction_neg]; rfl
+theorem matrixAction_sub_apply [Fintype ι] (s t : Matrix κ ι R) (x : ι → W) : matrixAction W (s - t) x = matrixAction W s x - matrixAction W t x := by
+  rw [matrixAction_sub]; rfl
+theorem matrixAction_smul_apply [Fintype ι] (c : R) (t : Matrix κ ι R) (x : ι → W) : matrixAction W (c • t) x = c • matrixAction W t x := by
+  rw [matrixAction_smul]; rfl
+theorem matrixAction_one_apply [Fintype ι] [DecidableEq ι] (x : ι → W) : matrixAction W (1 : Matrix ι ι R) x =
+    x := by rw [matrixAction_one]; rfl
+theorem matrixAction_mul_apply [Fintype ι] [Fintype κ] (s : Matrix μ κ R) (t : Matrix κ ι R) (x : ι → W) :
+    matrixAction W (s * t) x = matrixAction W s (matrixAction W t x) := (matrixAction_comp_apply s t x).symm
+theorem matrixAction_fromRows [Fintype ι] (s : Matrix κ ι R) (t : Matrix κ' ι R) (x : ι → W) :
+    matrixAction W (Matrix.fromRows s t) x = Sum.elim (matrixAction W s x) (matrixAction W t x) := by
+  funext k; cases k <;> simp [matrixAction_apply]
+theorem matrixAction_fromCols [Fintype ι] [Fintype ι'] (s : Matrix κ ι R) (t : Matrix κ ι' R) (x : ι ⊕ ι' → W) :
+    matrixAction W (Matrix.fromCols s t) x = matrixAction W s (fun i => x (.inl i)) + matrixAction W t fun k => x (.inr k) := by
+  funext k; simp [matrixAction_apply, Fintype.sum_sum_type]
+theorem matrixAction_fromBlocks [Fintype ι] [Fintype ι'] (a : Matrix κ ι R) (b : Matrix κ ι' R) (c : Matrix κ' ι R)
+    (d : Matrix κ' ι' R) (x : ι ⊕ ι' → W) : matrixAction W (Matrix.fromBlocks a b c d) x =
+      Sum.elim (matrixAction W a (fun i => x (.inl i)) + matrixAction W b fun k => x (.inr k))
+        (matrixAction W c (fun i => x (.inl i)) + matrixAction W d fun k => x (.inr k)) := by
+  funext k; cases k <;> simp [matrixAction_apply, Fintype.sum_sum_type]
+theorem matrixAction_submatrix [Fintype ι] [Fintype ι'] (t : Matrix κ ι R) (f : κ' → κ) (e : ι' ≃ ι) (x : ι' → W) :
+    matrixAction W (t.submatrix f e) x = matrixAction W t (x ∘ e.symm) ∘ f := by
   funext k
-  simp only [arithmeticAction_apply, Matrix.submatrix_apply, Function.comp_apply]
+  simp only [matrixAction_apply, Matrix.submatrix_apply, Function.comp_apply]
   exact Fintype.sum_equiv e _ _ fun i => by simp
 
 open Classical in
 def selectionMatrix (R : Type) [CommRing R] (f : κ → ι) : Matrix κ ι R := fun k i => if i = f k then 1 else 0
-@[simp] theorem arithmeticAction_selection [Fintype ι] (f : κ → ι) : act2 W (selectionMatrix R f) = LinearMap.funLeft R W f := by
+@[simp] theorem matrixAction_selection [Fintype ι] (f : κ → ι) : matrixAction W (selectionMatrix R f) = LinearMap.funLeft R W f := by
   refine LinearMap.ext fun x => funext fun k => ?_
-  rw [arithmeticAction_apply, Finset.sum_eq_single (f k) (fun i _ h => by simp [selectionMatrix, h]) (by simp)]
+  rw [matrixAction_apply, Finset.sum_eq_single (f k) (fun i _ h => by simp [selectionMatrix, h]) (by simp)]
   simp [selectionMatrix, LinearMap.funLeft_apply]
-theorem arithmeticAction_selection_apply [Fintype ι] (f : κ → ι) (x : ι → W) : act2 W (selectionMatrix R f) x = x ∘ f := by
-  rw [arithmeticAction_selection]; rfl
+theorem matrixAction_selection_apply [Fintype ι] (f : κ → ι) (x : ι → W) : matrixAction W (selectionMatrix R f) x = x ∘ f := by
+  rw [matrixAction_selection]; rfl
 theorem selection_mul_selection [Fintype κ] (g : μ → κ) (f : κ → ι) : selectionMatrix R g * selectionMatrix R f =
     selectionMatrix R (f ∘ g) := by
   ext m i

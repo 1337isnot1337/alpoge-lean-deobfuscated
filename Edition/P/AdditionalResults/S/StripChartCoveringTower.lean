@@ -22,7 +22,7 @@ theorem exists_interval_index (r x L : ℝ) (A : ℕ) (hr : 0 < r) (hx : 0 ≤ x
   show x < (⌊x / r⌋₊ : ℝ) * r + r
   linarith
 
-theorem exists_finite_domain_cover (h2 : hLambdaBounds) (h3 : hJCube) : ∃ (n : ℕ) (D : Fin n → LocalAlgebraicChart ℂ), n ≤ 65536 ^ 100 ∧ (∀ i, unitMonomialSupport (D i)) ∧
+theorem exists_finite_domain_cover (h2 : CompactStripChartCover) (h3 : CuspStripChartCover) : ∃ (n : ℕ) (D : Fin n → LocalAlgebraicChart ℂ), n ≤ 65536 ^ 100 ∧ (∀ i, unitMonomialSupport (D i)) ∧
     ∀ z : ℂ, |z.re| < 1 → 3 / 4 < z.im → ∃ i, z ∈ (D i).U := by
   obtain ⟨A, hA⟩ : ∃ A : ℕ, A = 10 ^ 226 := ⟨_, rfl⟩
   obtain ⟨r, hr⟩ : ∃ r : ℝ, r = 1 / 10 ^ 224 / 2 := ⟨_, rfl⟩
@@ -103,7 +103,7 @@ theorem pow_mul_presentationDegree_le (c n N M : ℕ) (hc : 1 ≤ c) (hc' : c + 
   obtain ⟨M', hM'⟩ : ∃ M', M' = 2 ^ (M + 16) := ⟨_, rfl⟩
   have hLtTwoPow : M < 2 ^ M := Nat.lt_two_pow_self
   have e1 : M' = 2 ^ M * 65536 := by rw [hM', pow_add]; norm_num
-  have hB : ContainsSpecialLinear2 M' := by show 65536 ≤ M'; omega
+  have hB : ScaleAtLeast65536 M' := by show 65536 ≤ M'; omega
   have hSlotEq : slotDegree 6 (M + 16) = slotDegree 5 M' := by rw [hM']; exact (tower_comp 5 1 _).symm
   have hNM : N ≤ M' := by omega
   have hy : (6 * M + 100) ^ (c + 1) ^ N ≤ slotDegree 2 M' := by
@@ -172,7 +172,7 @@ namespace EffectiveZilberPink.K
 
 open Set Module ChartCalculus AckermannDomination AdjointBasics FrameStability StripCovering
 
-theorem modular_strip_counting_bound_proof (h3 : ProductExpansionNormBounds) (hFirstCond : JInvariantProperties) (hSum8 : hLambdaBounds) (hCover43 : hJCube) : ModularStripCountingBound := by
+theorem modular_strip_counting_bound_proof (h3 : ProductExpansionNormBounds) (hFirstCond : JInvariantProperties) (hSum8 : CompactStripChartCover) (hCover43 : CuspStripChartCover) : ModularStripCountingBound := by
   intro N
   obtain ⟨n, D, hn, hD, hcov⟩ := exists_finite_domain_cover hSum8 hCover43
   choose D' hU hN p1 p2 hStep16 hSucc hAux12 hst using fun i => hFirstCond (D i) (hD i)

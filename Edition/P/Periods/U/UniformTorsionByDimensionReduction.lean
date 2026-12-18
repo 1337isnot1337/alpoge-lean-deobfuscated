@@ -87,13 +87,13 @@ private theorem rational_torsion_le_fixed_torsion {K : ComplexSubfield} (A : Abe
     {P : GeometricPoint2 A | IsOfFinAddOrder P ∧ ∀ s : absoluteGaloisGroup K, s • P = P}.encard := by
   refine Set.encard_le_encard_of_injOn (f := CoordinateFamily.map A (algebraMap K AlgNumbers) rfl)
     (fun P hP => ⟨AddMonoidHom.isOfFinAddOrder _ hP, fun s => CoordinateFamily.ext ?_⟩) fun P _ Q _ e => CoordinateFamily.ext ?_
-  · change specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ specMap2 (algebraMap K AlgNumbers) ≫ P.exists_morphism_of_point_map = specMap2 (algebraMap K AlgNumbers) ≫ P.exists_morphism_of_point_map
+  · change specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ specMap2 (algebraMap K AlgNumbers) ≫ P.schemeHom = specMap2 (algebraMap K AlgNumbers) ≫ P.schemeHom
     rw [← Category.assoc, specMap2, specMap2, ← Spec.map_comp, ← CommRingCat.ofHom_comp, galois_comp_algebra_map]
   · have : Flat (specMap2 (algebraMap K AlgNumbers)) :=
       Flat.SpecMap_iff.2 (RingHom.flat_algebraMap_iff.2 inferInstance)
     have : Surjective (specMap2 (algebraMap K AlgNumbers)) := ⟨Function.surjective_to_subsingleton _⟩
     have := Flat.epi_of_flat_of_surjective (specMap2 (algebraMap K AlgNumbers))
-    exact (cancel_epi (specMap2 (algebraMap K AlgNumbers))).1 (congrArg CoordinateFamily.exists_morphism_of_point_map e)
+    exact (cancel_epi (specMap2 (algebraMap K AlgNumbers))).1 (congrArg CoordinateFamily.schemeHom e)
 
 theorem exists_uniform_torsion_bound (start : TorsionReductionToThetaSystems) (induced : FullGroupFixedClassReduction) (zero : IsogenyTorsionBound)
     (restrict : ProjectionDimensionReduction) {r B : ℕ → ℕ} (dense : ∀ t, r t ≠ 0 ∧ Even (r t) ∧

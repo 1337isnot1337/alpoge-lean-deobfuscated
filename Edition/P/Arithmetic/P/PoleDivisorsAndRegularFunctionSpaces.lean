@@ -63,10 +63,10 @@ private theorem neg_mul_max_iff (m : ℕ) (a b : ℤ) :
       linarith
 
 theorem exists_section_attaining_orders {D : Divisor3 k L} (hD : 2 * (genus2 k L : ℤ) ≤ D.degree) (S : Finset (Place2 k L)) :
-    ∃ f ∈ combinedStageValue D, f ≠ 0 ∧ ∀ P ∈ S, P.ord2 f = -D P := by
+    ∃ f ∈ riemannRochSpace D, f ≠ 0 ∧ ∀ P ∈ S, P.ord2 f = -D P := by
   classical
   obtain ⟨P₀⟩ := (inferInstance : Nonempty (Place2 k L))
-  have hStageDrop (P : Place2 k L) : ¬combinedStageValue D ≤ combinedStageValue (D - point2 P) := fun hle => by
+  have hStageDrop (P : Place2 k L) : ¬riemannRochSpace D ≤ riemannRochSpace (D - point2 P) := fun hle => by
     have e := riemann_roch_eq_of_degree_ge (D := D) (by omega)
     have e' := riemann_roch_eq_of_degree_ge (D := D - point2 P) (by rw [map_sub, Finsupp.degree_single]; omega)
     have hm : divisorSpaceDimension D ≤ divisorSpaceDimension (D - point2 P) := Submodule.finrank_mono hle
@@ -86,7 +86,7 @@ theorem pole_divisor_degree_pos {t : L} (ht : Transcendental k t) : 0 < (princip
 theorem pole_divisor_eq_zero_iff {t : L} {P : Place2 k L} : (principalDivisorOfFunction k t)⁻ P = 0 ↔ P.1 t ≤ 1 := by
   rw [pole_divisor_apply, max_eq_right_iff, neg_nonpos, P.order_nonneg_iff_valuation_le_one2]
 
-theorem mem_riemannRoch_pole_divisor (t : L) : t ∈ combinedStageValue (principalDivisorOfFunction k t)⁻ := by
+theorem mem_riemannRoch_pole_divisor (t : L) : t ∈ riemannRochSpace (principalDivisorOfFunction k t)⁻ := by
   rcases eq_or_ne t 0 with rfl | t0
   · exact zero_mem _
   refine (mem_riemann_roch_iff_effective t0).2 ?_
@@ -94,7 +94,7 @@ theorem mem_riemannRoch_pole_divisor (t : L) : t ∈ combinedStageValue (princip
   exact posPart_nonneg _
 
 theorem regular_iff_eventually_mem_pole_space {t f : L} :
-    f ∈ affineRegularRing k t ↔ ∃ m₀ : ℕ, ∀ m ≥ m₀, f ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻) := by
+    f ∈ affineRegularRing k t ↔ ∃ m₀ : ℕ, ∀ m ≥ m₀, f ∈ riemannRochSpace (m • (principalDivisorOfFunction k t)⁻) := by
   constructor
   · intro hf
     rcases eq_or_ne f 0 with rfl | hfNeZero3
@@ -121,7 +121,7 @@ theorem regular_iff_eventually_mem_pole_space {t f : L} :
     rwa [Finsupp.smul_apply, pole_divisor_eq_zero_iff.2 hP, smul_zero, WithZero.exp_zero] at this
 
 theorem mem_pole_space_iff_regular_both {t f : L} (ht : t ≠ 0) (m : ℕ) :
-    f ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻) ↔ f ∈ affineRegularRing k t ∧ f * t⁻¹ ^ m ∈ affineRegularRing k t⁻¹ := by
+    f ∈ riemannRochSpace (m • (principalDivisorOfFunction k t)⁻) ↔ f ∈ affineRegularRing k t ∧ f * t⁻¹ ^ m ∈ affineRegularRing k t⁻¹ := by
   rcases eq_or_ne f 0 with rfl | hfNeZero3
   · simp only [zero_mem, zero_mul, and_self]
   have hu : t⁻¹ ^ m ≠ 0 := pow_ne_zero _ (inv_ne_zero ht)
@@ -133,7 +133,7 @@ theorem mem_pole_space_iff_regular_both {t f : L} (ht : t ≠ 0) (m : ℕ) :
   exact forall_congr' fun P => neg_mul_max_iff m _ _
 
 theorem eventually_exists_simple_zero_section {t : L} (ht : Transcendental k t) {Q : Place2 k L} (hQ : Q.1 t ≤ 1) :
-    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ S : Finset (Place2 k L), ∃ b ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻), b ≠ 0 ∧ Q.ord2 b = 1 ∧
+    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ S : Finset (Place2 k L), ∃ b ∈ riemannRochSpace (m • (principalDivisorOfFunction k t)⁻), b ≠ 0 ∧ Q.ord2 b = 1 ∧
       ∀ Q' ∈ S, Q' ≠ Q → Q'.ord2 b = -(m • (principalDivisorOfFunction k t)⁻) Q' := by
   classical
   refine ⟨2 * genus2 k L + 1, fun m hm S => ?_⟩

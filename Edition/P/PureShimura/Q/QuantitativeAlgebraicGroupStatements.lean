@@ -10,7 +10,7 @@ import P.SpecialPoints.L.LieDataAndFieldSizeBounds
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex MvPolynomial
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix)
@@ -21,7 +21,7 @@ def T.ModelProjectiveEmbeddingBounds [PureShimuraBounds2.T.Sc] [PureShimuraBound
   ∀ D' ι' M', isIrreducibleDatum D' → AdmissibleExtension D₀ D' ι' X X → 0 < M' → 3 ∣ M' → M' ≤ X → ∃ w w' : ℕ, 0 < w ∧ 0 < w' ∧ w + w' ≤ (X + 2) ^ c ∧
     ∀ N : ℕ, 0 < N → ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((X + Real.log N + 2) ^ c) d ∧ ∀ α, AdmissibleExtension D' D α N X → (∀ i k, (α i k).den ∣ N) →
       ∃ j, D'.IsHolomorphicAtIdentity j ∧ ExplicitAbc D'.X ((X + Real.log N + 2) ^ c) d w w' (fun y => j y • z D M (reindexRat α y)) (z D' M')
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms
 end
 set_option autoImplicit false
 noncomputable section
@@ -29,7 +29,7 @@ namespace PureShimura2.GeometricPointStabilizers
 open Matrix Complex NumberField Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 Eqv logT IsAdaptedPoint ForwardStep)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum)
-open hPowDiv2 (hasBoundedRepresentationData hMem8)
+open SubdataAndModularForms (hasBoundedRepresentationData hMem8)
 open E hiding EffectiveConductorInertiaBound ValuationCenterCountBound LinearDescentOfTrivialTorsionFiber combinedStabilizerBound boundedAffineSubspaceLift Ext ValuationCenterFromZeroFree DescendedFunctionFromExt LiftingFromDescendedFunction StabilizerBoundFromExt PeriodWitnessFromExt hLambdaR FrobeniusApproximation consequencesOfThetaComparison LatticeExpression SeparatedByPoints
 open Top (IsVariableOrZero boundedSubspaceWithPrime)
 def T.uniformLevelBound [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] : Prop := ∀ D D' : Datum2, hasBoundedRepresentationData D → PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition D) (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.affineLineGrading 8) PureShimuraBounds2.T.Condition fun n : ℕ => ∀ j : ℕ, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition D) (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.Condition j)) (PureShimuraBounds2.T.affineLineGrading 8) PureShimuraBounds2.T.Condition fun c : ℕ => ∀ y y' U U' t (B : ℕ) β e e' ψ (P : Polynomial ℚ),
@@ -51,12 +51,12 @@ namespace PureShimura2.GeometricPointStabilizers
 open Matrix Complex MvPolynomial
 open Transfer4 (queryKey Lower2 Eqv)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum CoordinateRankEmbedding IsBoundedAlgebraic HasBoundedRepresentative)
-open hPowDiv2 (hasBoundedRepresentationData hMem8)
+open SubdataAndModularForms (hasBoundedRepresentationData hMem8)
 open E (ComplexSubfield IsConjugateAtLevel RationalSlTwoFrame ColumnTransferFromRankEmbeddings)
 open LinearGroup (SpannedByBounded)
 def T.FixedPointDegreeSumBound [PureShimuraBounds2.T.Sc] : Prop := ∀ n s, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition n) (PureShimuraBounds2.T.Condition s)) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun c : ℕ => ∀ (D : Datum2) w r (z : _ → Fin r → ℂ) (Δ N M m : ℕ) (x : Fin m → _) (δ : Fin m → Fin s → SquareMatrix D.n ℚ),
   D.n ≤ n → CoordinateRankEmbedding D 3 w z Δ → 0 < M → 3 * N ^ 2 ∣ M → (∀ i, x i ∈ D.X ∧ ∀ j, D.Hom D (δ i j) ∧ Lower2 N (δ i j) ∧ reindexRat (δ i j) (x i) = x i) →
-  (Function.Injective fun i => relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (δ i)) (x i))) →
+  (Function.Injective fun i => orbitSet (D.level2 M) (D.subspaceSlice (fixedSubspace (δ i)) (x i))) →
   ∃ d : Fin m → ℕ, ∑ i, d i ≤ (Δ + M + 2) ^ c ∧ ∀ i, D.IsAdmissibleExtension (fixedSubspace (δ i)) (x i) ∧ leftKer D (D.level2 M) (fixedSubspace (δ i)) (x i) (d i)
 def T.uniformPointStabilizerBound [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] : Prop := ∀ D : Datum2, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition D) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun c : ℕ => ∀ x ∈ D.X, ∀ (a : Vec2 D.n ℤ) (B : ℕ), LinearGroup.IsKilledByAd D x (matrixCentralizer a) →
   ((∀ i, |a i| ≤ B) → ∃ G q m, PolynomialCertificate D a ((B + 2) ^ c) G q m) ∧ (|a ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ a| ≤ B → ∃ δ N, N ≤ (B + 2) ^ c ∧ D.Hom D δ ∧ Lower2 N δ ∧
@@ -65,7 +65,7 @@ end PureShimura2.GeometricPointStabilizers
 end
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 def T.ForAllMinimalIdeals [PureShimuraBounds2.T.Sc] (𝔨 : ℕ) (P : ℕ → ℕ → ∀ {n : ℕ} (_ : LieLattice2 n) {K : Type} [Field K] [CharZero K], Val K → ℝ → Prop) : Prop :=
@@ -108,17 +108,17 @@ def T.BoundedSymplecticDiagonalization [PureShimuraBounds2.T.Sc] : Prop := T.Uni
     Control (padicVal l) (l ^ (4 * a + C' * β)) g ∧ RationalPeriodMap (padicVal l) (l ^ (C' * β)) (g.1 * (1 - d.e₁)) ∧ ∀ y ∈ lo L d.h' 0, logT (padicVal l) 1 y →
       ∃ y' ∈ lo L d.h' 0, logT (padicVal l) (l ^ (C' * β) / l ^ a) (g.1 *ᵥ y - y')) ∧
   ∀ y, ad L ℚ_[l] y * d.e = 0 → logT (padicVal l) 1 ((k * t)⁻¹.1 *ᵥ y) → logT (padicVal l) (l ^ (C' * β)) (d.t₀⁻¹.1 *ᵥ y)
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds
 end
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm)
 open Transfer4 (Lower2)
 open E (ComplexSubfield IsMinimalFlat)
 open GeometricPointStabilizers (AllIntegral FrameworkConditions IsEquivariantEmbedding DiagonalTorsion ExplicitAbc respectsWeights toFamily2 hScaledBound)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open W (isIrreducibleDatum)
 def T.ForAllThetaCoordinateModels [PureShimuraBounds2.T.Sc] (𝔨 : ℕ) (P : ℕ → ℕ → ∀ {n n' : ℕ} {L : LieLattice2 n} (_ : LieLattice2 n') {K : Type} [Field K] [CharZero K] {T T' : Submodule K (Vec2 n K)},
     RootDecomposition L T → RootDecomposition L T' → Val K → ℝ → SquareMatrix n K → Matrix (Fin n') (Fin n) K → Prop) : Prop := ∀ n n', PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition n) (PureShimuraBounds2.T.Condition n')) 𝔨 PureShimuraBounds2.T.Condition fun c₀ : ℕ => ∀ c, c₀ ≤ c → PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition n) (PureShimuraBounds2.T.Condition n')) (PureShimuraBounds2.T.Condition c)) 𝔨 PureShimuraBounds2.T.Condition fun C : ℕ =>
@@ -157,17 +157,17 @@ def T.RetractionForLocalCharts [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.H
   ∀ y y' U U' β e e' ψ (N N' : ℕ), D.IsMinimalLie U y → D'.IsMinimalLie U' y' → ExplicitAbc ψ U U' β e e' → D.PrimePowerOrbitLocalSpec (toFamily2 D U) N → D'.PrimePowerOrbitLocalSpec (toFamily2 D' U') N' →
     productCoeff D.L D'.L e e' ψ ∧ (∀ σ : ℂ ≃+* ℂ, IsRelated2 F₀ σ (.refl ℂ) → e.map σ = e → ψ.map σ = ψ) ∧ ∀ T (R : RootDecomposition D.L T), R.BoxRow e →
       0 < c ∧ IsIntegralWithDenom (c * N ^ 2) e ∧ IsIntegralWithDenom (c * N' ^ 2) e'
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds
 end
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm twistMatrix)
 open Transfer4 (Lower2)
 open E (ComplexSubfield IsMinimalFlat)
 open GeometricPointStabilizers (AllIntegral FrameworkConditions IsEquivariantEmbedding DiagonalTorsion ExplicitAbc respectsWeights toFamily2 hScaledBound HasIntegralScaling IsAnalyticallyIrreducible DegreeCompatible IsTrivialModOnSubspace GradingRep absoluteConstsBounded DerivationTools CommensuratesWithLevel IsAdmissibleIsogenyFamily SymplecticGrowth)
-open hPowDiv2 (hMem8 hPolar hasBoundedRepresentationData)
+open SubdataAndModularForms (hMem8 hPolar hasBoundedRepresentationData)
 open W (isIrreducibleDatum AdmissibleExtension reindexRat CoordinateRankEmbedding realSquareMatrix)
 def T.fixedPointOrbitBound [PureShimuraBounds2.T.Sc] : Prop := ∀ n, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition n) (PureShimuraBounds2.T.affineLineGrading 2) PureShimuraBounds2.T.Condition fun c : ℕ => ∀ (D : Datum2) k r (z : _ → Fin r → ℂ) (Δ N M I : ℕ) Γ (𝒢 : FiniteGrowthAlgebra D.n × FiniteGrowthAlgebra D.n → Set (FiniteGrowthAlgebra D.n)), D.n ≤ n →
   CoordinateRankEmbedding D 3 k z Δ → GradingRep D Γ M → (∀ δ, (∀ g ∈ 𝒢 δ, g ∈ Q D ∧ δ.1 ≠ 1 ∧ (∀ a ∈ [δ.1, δ.2], a ∈ Q D ∧ Lower2 N a.1) ∧
@@ -177,7 +177,7 @@ def T.fixedPointOrbitBound [PureShimuraBounds2.T.Sc] : Prop := ∀ n, PureShimur
 def T.cellOrbitBoundStatement [PureShimuraBounds2.T.Sc] : Prop := ∀ n, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition n) (PureShimuraBounds2.T.affineLineGrading 3) PureShimuraBounds2.T.Condition fun c : ℕ => ∀ (D : Datum2) k r (z : _ → Fin r → ℂ) (Δ N M : ℕ) δ w (g : DominatesLogIterates D M δ w), D.n ≤ n → CoordinateRankEmbedding D 3 k z Δ →
   δ ≠ 1 → ∀ x ∈ D.X, (∀ a ∈ [δ, w], a ∈ Q D ∧ Lower2 N a.1 ∧ reindexRat a.1 x = x) →
   absoluteConstsBounded D g.Γ {y | ∃ q ∈ g.CellAssignment, y = reindexRat q⁻¹.1 x} ((∏ l ∈ g.T, g.I l) * (Δ + N + 2) ^ c)
-def T.reductionExistsStatement [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] : Prop := ∀ D : Datum2, isIrreducibleDatum D → ∀ f, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition D) (PureShimuraBounds2.T.Condition f)) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun c : ℕ => ∀ (F : ComplexSubfield) [NumberField F] (ε : SquareMatrix D.n ℂ), shift_invariant_of_le F → Module.finrank ℚ F ≤ f → entriesInField F ε →
+def T.reductionExistsStatement [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] : Prop := ∀ D : Datum2, isIrreducibleDatum D → ∀ f, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition D) (PureShimuraBounds2.T.Condition f)) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun c : ℕ => ∀ (F : ComplexSubfield) [NumberField F] (ε : SquareMatrix D.n ℂ), IsTotallyRealGaloisNumberField F → Module.finrank ℚ F ≤ f → entriesInField F ε →
   ε * ε = ε → ε ≠ 0 → ε ∈ lieCenter D.L ℂ → (∀ ω ∈ lieCenter D.L ℂ, ∃ z : ℂ, ε * ω = z • ε) → ∃ (D₁ : Datum2) (q : ℕ), D₁.n ≤ c ∧
     q ≤ ((discr F).natAbs + 2) ^ c ∧ Nonempty (GaloisTransferData D D₁ F ε q)
 def T.boundedAbelianFrameLift [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] : Prop := ∀ D D' : Datum2, isIrreducibleDatum D → PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition D) (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.affineLineGrading 3) PureShimuraBounds2.T.Condition fun c₀ : ℕ => ∀ c, c₀ ≤ c → ∀ f, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition D) (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.Condition c)) (PureShimuraBounds2.T.Condition f)) (PureShimuraBounds2.T.affineLineGrading 3) PureShimuraBounds2.T.Condition fun n : ℕ => PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.Condition D) (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.Condition c)) (PureShimuraBounds2.T.Condition f)) (PureShimuraBounds2.T.affineLineGrading 3) PureShimuraBounds2.T.Condition fun C : ℕ => ∀ P : Polynomial ℚ, ∃ (K : ComplexSubfield) (_ : NumberField K),
@@ -204,17 +204,17 @@ def T.liftedCellExistsStatement [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.
   Module.finrank ℚ i.F ≤ f → ∃ (τ' : SeparationBoundData s) (q₁ : ℕ), q₁ ≤ (q + 2) ^ C' ∧ τ.N ≤ q₁ ^ C' * τ'.N ∧ Nonempty (LiftedCellData τ' c₁ C C' q₁)
 def T.forAllGenerators [PureShimuraBounds2.T.Sc] (𝔨 : ℕ) (x : PureShimuraBounds2.T.KernelTestBounds) (P : ℕ → ∀ {D D' : Datum2} {i : Support2 D D'} {c q : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s} {c₁ C C' q₁ : ℕ}, LiftedCellData τ c₁ C C' q₁ → Prop) : Prop :=
   ∀ c c₁, PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 x (PureShimuraBounds2.T.Condition c)) (PureShimuraBounds2.T.Condition c₁)) 𝔨 PureShimuraBounds2.T.Condition fun C₀ : ℕ => ∀ C C', C₀ ≤ C → PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 (PureShimuraBounds2.T.KernelTestBounds.conj2 x (PureShimuraBounds2.T.Condition c)) (PureShimuraBounds2.T.Condition c₁)) (PureShimuraBounds2.T.Condition C)) (PureShimuraBounds2.T.Condition C')) 𝔨 PureShimuraBounds2.T.Condition fun k : ℕ => ∀ (D D' : Datum2) (i : Support2 D D') q (s : BoundedReductionData i c q) (τ : SeparationBoundData s) q₁ (κ : LiftedCellData τ c₁ C C' q₁), P k κ
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds
 end
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm twistMatrix)
 open Transfer4 (Lower2)
 open E (ComplexSubfield)
 open GeometricPointStabilizers (hScaledBound DegreeCompatible IsTrivialModOnSubspace GradingRep absoluteConstsBounded DerivationTools CommensuratesWithLevel IsAdmissibleIsogenyFamily IsSeparatedSet uniformLevelBound)
-open hPowDiv2 (hMem8 hPolar)
+open SubdataAndModularForms (hMem8 hPolar)
 open W (reindexRat realSquareMatrix)
 def T.BoundedIndexPreimageSubgroup [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] : Prop := T.ForAllPeriodSetups (PureShimuraBounds2.T.affineLineGrading 1) fun C D _ i _ _ s => ∀ τ : SeparationBoundData s, ∀ l ∈ τ.𝓛, ∀ (Γ : Type) [Group Γ] ρ ρ' (ϱ : Γ →* padicGL D.n l), absoluteGaloisGroup i ρ ρ' →
   IsCompatibleLadic ρ ϱ → let Γ₁ := (galoisStabilizer τ l).comap ((padicGLToComplex (τ.v l)).comp ϱ); Γ₁.index ≠ 0 ∧ Γ₁.index ≤ C
@@ -229,19 +229,19 @@ def T.ThetaAnalyticContinuation [PureShimuraBounds2.T.Sc] : Prop := ∀ n, PureS
   (hPolar D y (reindexRat g.1 y - y) ≤ 1 → ∀ j ≤ n, weightedProductSum D y (g ^ j) ≤ c) ∧ ∀ Z : ℕ, g ∈ (D.level2 3).map std_properties →
     (Z + (killingMatrix2 D.L ℤ).det.natAbs + 2) ^ c * hPolar D y (reindexRat g.1 y - y) < 1 → ∃ a, IsNilpotent (ad D.L ℚ (matrixCentralizer a)) ∧
       ad D.L ℚ (matrixCentralizer a) ∈ Submodule.span ℚ {A | ∃ j ≤ n, A = (g ^ j).1} ∧ Z * hPolar D y (countable_algebraicClosure_rat (matrixCentralizer a)) < 1 ∧ (a = 0 → g = 1)
-def T.TraceProjectionValuationBound [PureShimuraBounds2.T.Sc] : Prop := T.forAllGenerators (PureShimuraBounds2.T.affineLineGrading 3) .top fun k D _ i _ _ s τ _ _ _ q₁ κ => ∀ q₂ a a', κ.shift_invariant_of_le q₂ a → κ.shift_invariant_of_le q₂ a' → ∀ j, s.R'.z j ∈ lo D.L (-τ.hw) (-1) →
+def T.TraceProjectionValuationBound [PureShimuraBounds2.T.Sc] : Prop := T.forAllGenerators (PureShimuraBounds2.T.affineLineGrading 3) .top fun k D _ i _ _ s τ _ _ _ q₁ κ => ∀ q₂ a a', κ.HasLocalCellControl q₂ a → κ.HasLocalCellControl q₂ a' → ∀ j, s.R'.z j ∈ lo D.L (-τ.hw) (-1) →
   ∀ l ∈ τ.𝓛, ∀ σ : ℂ ≃+* ℂ, let ξ := (τ.v l).ν (σ (s.R'.π j * κ.b.J' * hMem8 (a * a'⁻¹).1 * κ.b.J * (1 - ∑ j, s.R'.π j) * κ.b.J' *
       hMem8 (a * a'⁻¹)⁻¹.1 * κ.b.J).trace * q₁ ^ k)
     ξ ≤ l.1 ^ (8 * τ.a l) ∧ ((¬ ∃ ρ, (τ.v l).IsProductDecomp ρ ∧ IsRelated2 i.F σ ρ) → ξ ≤ 1 ∧
       (IsRelated2 (s.L ⊔ s.L') σ (.refl ℂ) → ξ ≤ max (τ.r l) (l.1 ^ τ.a l)⁻¹))
-def T.ua_mem_univ [PureShimuraBounds2.T.Sc] : Prop := T.forAllGenerators (PureShimuraBounds2.T.affineLineGrading 4) .top fun k _ _ i c _ _ τ _ _ _ q₁ κ => 20 * c ^ 6 ≤ Module.finrank ℚ i.F → ∀ (q₂ H : ℕ) a a', κ.shift_invariant_of_le q₂ a → κ.shift_invariant_of_le q₂ a' →
+def T.BlockAnnihilationCriterion [PureShimuraBounds2.T.Sc] : Prop := T.forAllGenerators (PureShimuraBounds2.T.affineLineGrading 4) .top fun k _ _ i c _ _ τ _ _ _ q₁ κ => 20 * c ^ 6 ≤ Module.finrank ℚ i.F → ∀ (q₂ H : ℕ) a a', κ.HasLocalCellControl q₂ a → κ.HasLocalCellControl q₂ a' →
   weightedProductSum κ.D₁ κ.x' (a * a'⁻¹) ≤ H → (q₁ + q₂ + H) ^ k < τ.N → κ.AnnihilatesBlocks (a * a'⁻¹).1
 def T.BoundedSubdatumReduction [PureShimuraBounds2.T.Sc] : Prop := T.forAllGenerators (PureShimuraBounds2.T.affineLineGrading 2) .top fun k _ _ i _ _ _ _ _ _ _ _ κ => ∀ N : ℕ, 0 < N →
   {A | ∃ d ∈ Q κ.D₁, Lower2 N d.1 ∧ κ.AnnihilatesBlocks d.1 ∧ A = hMem8 d⁻¹.1 * κ.b.J * i.e}.encard ≤ ((2 * N.divisors.card) ^ k : ℕ)
-def T.FrobeniusProjectiveFiltration [PureShimuraBounds2.T.Sc] : Prop := T.forAllGenerators (PureShimuraBounds2.T.affineLineGrading 3) .top fun k _ _ _ _ _ _ _ _ _ _ q₁ κ => ∀ (q₂ : ℕ) a y y', κ.shift_invariant_of_le q₂ a → y' = a.1 *ᵥ matrixCentralizer y →
+def T.FrobeniusProjectiveFiltration [PureShimuraBounds2.T.Sc] : Prop := T.forAllGenerators (PureShimuraBounds2.T.affineLineGrading 3) .top fun k _ _ _ _ _ _ _ _ _ _ q₁ κ => ∀ (q₂ : ℕ) a y y', κ.HasLocalCellControl q₂ a → y' = a.1 *ᵥ matrixCentralizer y →
   IsNilpotent (ad κ.D₁.L ℚ y') → κ.AnnihilatesBlocks (ad κ.D₁.L ℚ y') → (q₁ + q₂) ^ k * hPolar κ.D₁ κ.x' (countable_algebraicClosure_rat y') < 1 → y = 0
 def T.ModelTransitionBounds [PureShimuraBounds2.T.Sc] : Prop := T.forAllGenerators (PureShimuraBounds2.T.affineLineGrading 5) .top fun k _ _ i c _ _ τ _ _ _ q₁ κ => 20 * c ^ 6 ≤ Module.finrank ℚ i.F → ∀ (E Z r : ℕ) (R R' : Finset _), R' ⊆ R →
   κ.g.SeparatedByPoints R' → (q₁ + E) ^ k < τ.N → (q₁ + E) ^ k ≤ Z → r * ((q₁ + E) * i.N.divisors.card) ^ k ≤ R'.card →
   DerivationTools κ.g.Γ κ.M (κ.b.translateWitt R) i.p i.p' E Z r i.x'
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds
 end

@@ -142,7 +142,7 @@ private theorem continuous_monicPoly_eval : Continuous fun p : (Fin d → ℂ) �
 private theorem exists_compact_uniform_root_bounds (hCellsAtInfinity : RootCoveringProps) (hk : 0 < k) (u : ℂ → WeightedPlaneAndMonicCoefficients k d) (hu : ContinuousAt u 0)
     (b : ℂ × ℂ × ℂ → Fin k → ℂ) (K : Set ℂ) (hK : IsCompact K)
     (hSepNonroot : ∀ T ∈ K, ((u 0).F T).Separable ∧ (monicPolyOfCoeffs (u 0).2).eval T ≠ 0)
-    (hb : ∀ z ∈ (u 0).saturated_of_lift_base univ, ContinuousAt b (0, z)) :
+    (hb : ∀ z ∈ (u 0).separableRootLocus univ, ContinuousAt b (0, z)) :
     ∃ M, ∃ m > (0 : ℝ), ∀ᶠ s in 𝓝 (0 : ℂ), ∀ T ∈ K, ((u s).F T).Separable ∧
       m ≤ ‖(monicPolyOfCoeffs (u s).2).eval T‖ ∧ ∀ Y, ((u s).F T).IsRoot Y → ‖b (s, T, Y)‖ ≤ M := by
   refine hK.induction_on (p := fun S => ∃ M, ∃ m > (0 : ℝ), ∀ᶠ s in 𝓝 (0 : ℂ), ∀ T ∈ S,
@@ -193,8 +193,8 @@ theorem exists_uniform_frame_lipschitz_bound (hCellsAtInfinity : RootCoveringPro
     (hiso : ∀ T ∈ closedBall B ρ₀, T ≠ B → ((u 0).F T).Separable ∧ (monicPolyOfCoeffs (u 0).2).eval T ≠ 0)
     (O : Set ℂ) (hO : IsOpen O) (hBMem17 : B ∈ O) :
     ∃ ρ > (0 : ℝ), ∃ C > (0 : ℝ), ball B ρ ⊆ O ∧ ∀ᶠ s in 𝓝 (0 : ℂ), ∀ e : ℂ × ℂ → ℂ, (u s).Good →
-      (∀ z ∈ (u s).saturated_of_lift_base O, ‖e z‖ ≤ 1 ∧ ∀ᶠ z' in 𝓝[(u s).saturated_of_lift_base univ] z, e z' = e z) →
-      ∀ z ∈ (u s).saturated_of_lift_base (ball B ρ), ∀ z' ∈ (u s).saturated_of_lift_base (ball B ρ), z'.1 = z.1 →
+      (∀ z ∈ (u s).separableRootLocus O, ‖e z‖ ≤ 1 ∧ ∀ᶠ z' in 𝓝[(u s).separableRootLocus univ] z, e z' = e z) →
+      ∀ z ∈ (u s).separableRootLocus (ball B ρ), ∀ z' ∈ (u s).separableRootLocus (ball B ρ), z'.1 = z.1 →
         ‖e z' - e z‖ ≤ C * ‖b (s, z') - b (s, z)‖ := by
   obtain ⟨χ, hChiRegular, hChiNeZero, hEval⟩ := hframe
   set c₀ := ‖χ (0, B)‖ / 2 with hc₀
@@ -214,7 +214,7 @@ theorem exists_uniform_frame_lipschitz_bound (hCellsAtInfinity : RootCoveringPro
   set ρ := r / 4 with hρ
   have hRhoPos : 0 < ρ := by positivity
   have hHalfBallSub : ball B (r / 2) ⊆ O := (ball_subset_ball (by linarith)).trans hBallSub5
-  have hb₀ : ∀ z ∈ (u 0).saturated_of_lift_base univ, ContinuousAt b (0, z) := fun z hz => (hEval.self_of_nhds.1 z hz).continuousAt
+  have hb₀ : ∀ z ∈ (u 0).separableRootLocus univ, ContinuousAt b (0, z) := fun z hz => (hEval.self_of_nhds.1 z hz).continuousAt
   have hSphereSep : ∀ T ∈ sphere B ρ, ((u 0).F T).Separable ∧ (monicPolyOfCoeffs (u 0).2).eval T ≠ 0 := by
     intro T hT
     refine hiso T (sphere_subset_closedBall.trans (closedBall_subset_closedBall (by linarith)) hT) ?_
@@ -248,8 +248,8 @@ theorem exists_uniform_frame_lipschitz_bound (hCellsAtInfinity : RootCoveringPro
       (le_max_right _ _) hD (fun Y hY => (hBetaT Y (isRoot_of_mem_roots hY)).trans (le_max_left _ _)) ?_ ?_
     · intro Y hY
       have hY' : ((u s).F T).IsRoot Y := isRoot_of_mem_roots hY
-      have hz : ((T, Y) : ℂ × ℂ) ∈ (u s).saturated_of_lift_base (ball B (r / 2)) := ⟨hTMemBall, hSepZero, hY'⟩
-      have hMemDomain : ((T, Y) : ℂ × ℂ) ∈ (u s).saturated_of_lift_base O := ⟨hHalfBallSub hTMemBall, hSepZero, hY'⟩
+      have hz : ((T, Y) : ℂ × ℂ) ∈ (u s).separableRootLocus (ball B (r / 2)) := ⟨hTMemBall, hSepZero, hY'⟩
+      have hMemDomain : ((T, Y) : ℂ × ℂ) ∈ (u s).separableRootLocus O := ⟨hHalfBallSub hTMemBall, hSepZero, hY'⟩
       have h1 := hfe (T, Y) hz
       have h2 := (he _ hMemDomain).1
       rw [h1] at h2

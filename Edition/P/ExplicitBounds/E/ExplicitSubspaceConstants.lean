@@ -1,7 +1,8 @@
 /- Reading edition
 Defines explicit natural-number constants feeding the subspace theorem, namely integer
-approximation, reduced basis, Minkowski second theorem, large gap, integral rescaling and
-Galois closure constants, as polynomial or factorial expressions in the parameters.
+approximation, reduced basis, Minkowski second theorem, wedge rigidity, integral point
+scaling and Galois closure constants, as polynomial or factorial expressions in the
+parameters.
 -/
 
 import Mathlib.Data.Nat.Factorial.Basic

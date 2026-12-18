@@ -15,7 +15,7 @@ namespace EffectiveZilberPink.K
 
 open UpperHalfPlane ModularForm EisensteinSeries
 
-namespace hJ8
+namespace EtaAndEisensteinEstimates
 
 noncomputable section
 
@@ -165,10 +165,10 @@ theorem x_of_ground_relation_and_m (h : ModularFiniteness.Z.ramanujanIdentities)
 
 end
 
-end hJ8
+end EtaAndEisensteinEstimates
 
-open hJ8 in
-theorem modular_identities_holds (h : ModularFiniteness.Z.ramanujanIdentities) : hJ8 := by
+open EtaAndEisensteinEstimates in
+theorem modular_identities_holds (h : ModularFiniteness.Z.ramanujanIdentities) : ModularDifferentialIdentities := by
   refine ⟨fun z hz => ?_, fun z hz => ?_⟩
   · obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := x_of_ground_relation_and_m h z hz
     have n := eta_ne_zero hz

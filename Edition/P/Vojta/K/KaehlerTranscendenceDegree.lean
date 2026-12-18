@@ -108,16 +108,16 @@ theorem isAlgebraic_over_algebraicIndependent : TranscendenceBasisAlgebraic := b
   classical
   intro P r hr
   have : Algebra.EssFiniteType ℚ P.K := by
-    rw [← IntermediateField.fg_top_iff, ← P.auxProof]
+    rw [← IntermediateField.fg_top_iff, ← P.coordinatesGenerateField]
     exact ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]⟩
-  have : Module.Finite P.K (Derivation ℚ P.K P.K) := .of_basis P.shiftDerivation
+  have : Module.Finite P.K (Derivation ℚ P.K P.K) := .of_basis P.basisOfQDerivations
   constructor
   intro a
   by_contra ha
   have ht : Transcendental (Algebra.adjoin ℚ (Set.range r)) a := fun halg =>
     ha (halg.extendScalars (FaithfulSMul.algebraMap_injective _ _))
   have h := card_le_finrank_derivation ((hr.option_iff_transcendental a).mpr ht)
-  rw [Module.finrank_eq_card_basis P.shiftDerivation] at h
+  rw [Module.finrank_eq_card_basis P.basisOfQDerivations] at h
   simp at h
 
 end ArithmeticCore.V.Bounded2

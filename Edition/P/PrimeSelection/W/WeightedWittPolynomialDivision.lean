@@ -54,10 +54,10 @@ private theorem translate_neg_cancel (y : CoordinateFamily p ι K) (Q : CoordPol
 
 private theorem mem_weight_above_of_at_least {Q : CoordPolynomial K dep} {θ γ : ℝ} (hθ : θ < γ)
     (h : Q ∈ weightAtLeast p dep K 1 γ) : Q ∈ weightAbove p dep K 1 θ :=
-  mem_weight_gt_iff.2 fun a ha => hθ.trans_le (mem_weightedDegGeOne.1 h a ha)
+  mem_weight_gt_iff.2 fun a ha => hθ.trans_le (mem_weightAtLeast_iff.1 h a ha)
 
 private theorem mem_weight_bound_one_zero (Q : CoordPolynomial K dep) : Q ∈ weightAtLeast p dep K 1 0 :=
-  mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg (fun _ => zero_le_one) a
+  mem_weightAtLeast_iff.2 fun a _ => indexWeight_nonneg (fun _ => zero_le_one) a
 
 theorem localDivision : unitDivisionExists := by
   intro p _ ι _ _ dep z F G x hF
@@ -77,7 +77,7 @@ theorem localDivision : unitDivisionExists := by
     ⟨Finset.univ.sup dep, fun l => Finset.le_sup (Finset.mem_univ l)⟩
   obtain ⟨δ, hDelta⟩ : ∃ δ : ℝ, δ = 1 / (p : ℝ) ^ n := ⟨_, rfl⟩
   have hδ : 0 < δ := hDelta ▸ one_div_pos.2 (pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) n)
-  have hUMem : u ∈ weightAtLeast p dep (PrimeFieldClosure2 p) 1 δ := mem_weightedDegGeOne.2 fun a ha =>
+  have hUMem : u ∈ weightAtLeast p dep (PrimeFieldClosure2 p) 1 δ := mem_weightAtLeast_iff.2 fun a ha =>
       hDelta ▸ index_weight_ge_inv_pow_of_ne_zero hn (by
     rintro rfl
     exact (mem_support_iff.1 ha) (by rw [← constantCoeff_eq, hu0]))
@@ -95,27 +95,27 @@ theorem localDivision : unitDivisionExists := by
       F' * hQuotEq
   obtain ⟨H', hHDef⟩ : ∃ H' : CoordPolynomial (PrimeFieldClosure2 p) dep,
       H' = ∑ a ∈ quotPoly.support.filter (fun a => indexWeight p 1 a ≤ x), monomial a (quotPoly.coeff a) := ⟨_, rfl⟩
-  obtain ⟨combinedPoly, hCombinedDef⟩ : ∃ combinedPoly : CoordPolynomial (PrimeFieldClosure2 p) dep,
-      combinedPoly = ∑ a ∈ quotPoly.support.filter (fun a => ¬indexWeight p 1 a ≤ x), monomial a (quotPoly.coeff a) :=
+  obtain ⟨highWeightTail, hTailDef⟩ : ∃ highWeightTail : CoordPolynomial (PrimeFieldClosure2 p) dep,
+      highWeightTail = ∑ a ∈ quotPoly.support.filter (fun a => ¬indexWeight p 1 a ≤ x), monomial a (quotPoly.coeff a) :=
     ⟨_, rfl⟩
-  have hsplit : quotPoly = H' + combinedPoly := by
-    rw [hHDef, hCombinedDef, Finset.sum_filter_add_sum_filter_not]
+  have hsplit : quotPoly = H' + highWeightTail := by
+    rw [hHDef, hTailDef, Finset.sum_filter_add_sum_filter_not]
     exact quotPoly.as_sum
   have hHMem : H' ∈ weightAtMost p dep (PrimeFieldClosure2 p) 1 x := hHDef ▸ Submodule.sum_mem _ fun a ha =>
     mem_weightAtMost_iff.2 fun b hb => by
       rw [Finset.mem_singleton.1 (support_monomial_subset hb)]
       exact (Finset.mem_filter.1 ha).2
-  have hCombMem : combinedPoly ∈ weightAbove p dep (PrimeFieldClosure2 p) 1 x := hCombinedDef ▸ Submodule.sum_mem _ fun a ha =>
+  have hTailMem : highWeightTail ∈ weightAbove p dep (PrimeFieldClosure2 p) 1 x := hTailDef ▸ Submodule.sum_mem _ fun a ha =>
     mem_weight_gt_iff.2 fun b hb => by
       rw [Finset.mem_singleton.1 (support_monomial_subset hb)]
       exact not_le.1 (Finset.mem_filter.1 ha).2
-  have e : G' - F' * H' = u ^ k * G' + combinedPoly * F' := by
+  have e : G' - F' * H' = u ^ k * G' + highWeightTail * F' := by
     linear_combination (-1 : CoordPolynomial (PrimeFieldClosure2 p) dep) * key + F' * hsplit
   refine ⟨translateWitt dep (PrimeFieldClosure2 p) (-y) H', translate_mem_weight_at_most (-y) hHMem, ?_⟩
   refine Submodule.mem_comap.2 ?_
   rw [AlgHom.toLinearMap_apply, map_sub, map_mul, translate_neg_cancel, ← hF', ← hG', e]
   refine Submodule.add_mem _ (mem_weight_above_of_at_least (hxk.trans_eq (add_zero _).symm)
     (mul_mem_weight_ge (pow_mem_weight_ge hUMem k) (mem_weight_bound_one_zero G'))) ?_
-  simpa using mul_mem_weight_gt_of_gt_ge hCombMem (mem_weight_bound_one_zero F')
+  simpa using mul_mem_weight_gt_of_gt_ge hTailMem (mem_weight_bound_one_zero F')
 
 end ArithmeticCore.PrimeBounds

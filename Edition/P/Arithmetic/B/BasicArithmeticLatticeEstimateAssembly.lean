@@ -16,7 +16,7 @@ namespace ArithmeticCore.E.Preliminaries
 def basicArithmeticLatticeEstimates : Prop :=
   hKPow ∧ WeightedShiftedRelationTriangle ∧ degreeAndJoinDefectBounds ∧ hWLe3 ∧ extendLie ∧ PrimeSubsetSelection ∧ ExistsLocalChart ∧ ReductionSupInfDistBound ∧ hVolumeBound ∧ UnipotentCriterion ∧ totalVGram ∧ HasBoundedEqualityExpansion ∧ reducedFiltrationStepEstimate
 
-theorem estimate_of_reduced_filtration : reducedStepFromStepEstimate := fun h A P y w v e r b hBase hr hl hd => h _ (A.restrictValue P y) w v e r b hBase hr hl hd
+theorem estimate_of_reduced_filtration : reducedStepFromStepEstimate := fun h A P y w v e r b hBase hr hl hd => h _ (A.reduceFiltration P y) w v e r b hBase hr hl hd
 
 theorem assemble_basic_lattice_estimates (e1 : hKPow) (e2 : WeightedShiftedRelationTriangle) (one_le_I_two : degreeAndJoinDefectBounds) (hWLowerBound : evalDegreeFromPairBounds) (mk : extendLie) (exists_homogeneous_form2 : PrimeSubsetSelection) (hMeasureEq2 : conjugationReduction) (r1 : ReductionSupInfDistBound)
     (r2 : evalReductionFromSupInf) (unipotentCriterion_holds : UnipotentCriterion) (binaryEncode : totalVGram) (exists_bezout_on_zero_locus : stepEstimateFromGaussianTailBounds) : basicArithmeticLatticeEstimates :=

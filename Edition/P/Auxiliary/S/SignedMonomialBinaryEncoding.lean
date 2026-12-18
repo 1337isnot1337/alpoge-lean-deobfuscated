@@ -44,28 +44,28 @@ lemma prod_mono_eq_monomialOf {R : Type} [Fintype R] (v : R → ℕ) (a : R → 
 lemma mono_sign_eq_mul (i : ℕ) (s : SignType) (a : ℤ) : mono i (s, a) = mono i (1, a) * (s : LaurentPoly) := by
   cases s <;> simp [mono]
 
-def discriminant_estimates_le_bound (d c : ℕ) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) : Fin (i + 1) → ℕ :=
+def digitAssignment (d c : ℕ) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) : Fin (i + 1) → ℕ :=
   Fin.snoc (α := fun _ => ℕ) (fun j => p.1 j + (2 ^ d - c)) (2 ^ d - p.2)
 
-def encodeState (d c : ℕ) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) (a : ComplexSubfield i d) : F := binaryDecode (d + 1) (discriminant_estimates_le_bound d c p a.1) a.2
+def encodeState (d c : ℕ) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) (a : ComplexSubfield i d) : F := binaryDecode (d + 1) (digitAssignment d c p a.1) a.2
 
 lemma binaryEncode_digitAssignment (h : c + m < 2 ^ d) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) (j : Fin (i + 1)) :
-    binaryEncode (fun t => encodeState d c p (j, t)) = discriminant_estimates_le_bound d c p j := by
-  show binaryEncode (binaryDecode (d + 1) (discriminant_estimates_le_bound d c p j)) = _
+    binaryEncode (fun t => encodeState d c p (j, t)) = digitAssignment d c p j := by
+  show binaryEncode (binaryDecode (d + 1) (digitAssignment d c p j)) = _
   refine binaryEncode_binaryDecode ?_
   rw [pow_succ]
   have := p.2.isLt
   induction j using Fin.lastCases with
-  | last => simp only [discriminant_estimates_le_bound, Fin.snoc_last]; omega
-  | cast j => have := (p.1 j).isLt; simp only [discriminant_estimates_le_bound, Fin.snoc_castSucc]; omega
+  | last => simp only [digitAssignment, Fin.snoc_last]; omega
+  | cast j => have := (p.1 j).isLt; simp only [digitAssignment, Fin.snoc_castSucc]; omega
 
 lemma encode_state_injective (h : c + m < 2 ^ d) : (encodeState (i := i) (m := m) d c).Injective := by
   intro p q hpq
-  have key (j : Fin (i + 1)) : discriminant_estimates_le_bound d c p j = discriminant_estimates_le_bound d c q j := by
+  have key (j : Fin (i + 1)) : digitAssignment d c p j = digitAssignment d c q j := by
     rw [← binaryEncode_digitAssignment h p j, ← binaryEncode_digitAssignment h q j, hpq]
   have h1 (j : Fin i) := key j.castSucc
   have h2 := key (Fin.last i)
-  simp only [discriminant_estimates_le_bound, Fin.snoc_castSucc, Fin.snoc_last] at h1 h2
+  simp only [digitAssignment, Fin.snoc_castSucc, Fin.snoc_last] at h1 h2
   have := p.2.isLt
   have := q.2.isLt
   exact Prod.ext (funext fun j => Fin.ext (by have := h1 j; omega)) (Fin.ext (by omega))
@@ -74,7 +74,7 @@ lemma encodedMonomial_digitAssignment (h : c + m < 2 ^ d) (p : (Fin i → Fin (2
     encodedMonomial (encodeState d c p) = monomialOf (exponentVector Fin.val c fun r => p.1 r) * mono i (1, -(p.2.1 : ℤ)) := by
   have hc : c ≤ 2 ^ d := by omega
   have hm : p.2.1 ≤ 2 ^ d := by have := p.2.isLt; omega
-  simp only [encodedMonomial, centeredExponent, binaryEncode_digitAssignment h, Fin.prod_univ_castSucc, discriminant_estimates_le_bound, Fin.snoc_castSucc, Fin.snoc_last,
+  simp only [encodedMonomial, centeredExponent, binaryEncode_digitAssignment h, Fin.prod_univ_castSucc, digitAssignment, Fin.snoc_castSucc, Fin.snoc_last,
     Fin.val_castSucc, Fin.val_last]
   rw [prod_mono_eq_monomialOf, exponentVector]
   congr 3

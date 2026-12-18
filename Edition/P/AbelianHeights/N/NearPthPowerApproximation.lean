@@ -97,7 +97,7 @@ theorem exists_pth_power_approx_in_subfield {v : Valuation F ℝ≥0} {g : ℕ} 
   have hwu : res wLift ^ p = res uLift := by
     rw [← map_pow, ← sub_eq_zero, ← map_sub, hres]
     simpa [wLift, uLift] using hSubValLtOne
-  obtain ⟨q, hqc, hQProp, hRatioLt2⟩ := hT w hw1
+  obtain ⟨q, hqc, hQProp, hDerivValEqOne⟩ := hT w hw1
   have hLifts3 : q ∈ Polynomial.lifts A.subtype :=
     (lifts_iff_coeff_lifts q).2 fun n => ⟨⟨q.coeff n, (hqc n).2⟩, rfl⟩
   obtain ⟨liftPoly, hLifts3⟩ := (mem_lifts q).1 hLifts3
@@ -108,7 +108,7 @@ theorem exists_pth_power_approx_in_subfield {v : Valuation F ℝ≥0} {g : ℕ} 
   have hResRoot : res (liftPoly.eval wLift) = 0 := (hres _).2 (by rw [hEval, hLifts3]; exact hQProp)
   have hResDeriv : res (liftPoly.derivative.eval wLift) ≠ 0 := fun h => by
     have h' := (hres _).1 h
-    rw [hEval, ← derivative_map, hLifts3, hRatioLt2] at h'
+    rw [hEval, ← derivative_map, hLifts3, hDerivValEqOne] at h'
     exact lt_irrefl _ h'
   have hlift : liftPoly.map res ∈ Polynomial.lifts (algebraMap k (IsLocalRing.ResidueField A)) := by
     refine (lifts_iff_coeff_lifts _).2 fun n => ⟨⟨res (liftPoly.coeff n), liftPoly.coeff n, ?_, rfl⟩, by rw [coeff_map]; rfl⟩
@@ -124,10 +124,10 @@ theorem exists_pth_power_approx_in_subfield {v : Valuation F ℝ≥0} {g : ℕ} 
   obtain ⟨b, hb⟩ := exists_pth_root_of_separable k hp hpk (w := res wLift) (a := ⟨res uLift, uLift, hu, rfl⟩) hwu
     (q := liftPoly2) (by rw [aeval_def, ← eval_map, hLiftEq, ← hResEval, hResRoot])
     (by rw [aeval_def, ← eval_map, ← derivative_map, hLiftEq, derivative_map, ← hResEval]; exact hResDeriv)
-  obtain ⟨witness, htMem11, hBudget⟩ := b.2
+  obtain ⟨witness, htMem11, hResWitness⟩ := b.2
   refine ⟨witness, htMem11, ?_⟩
   have hb' : (b : IsLocalRing.ResidueField A) ^ p = res uLift := by simpa using congrArg Subtype.val hb
-  have h1 : res (uLift - witness ^ p) = 0 := by rw [map_sub, map_pow, hBudget, hb', sub_self]
+  have h1 : res (uLift - witness ^ p) = 0 := by rw [map_sub, map_pow, hResWitness, hb', sub_self]
   simpa [uLift] using (hres _).1 h1
 
 end AlgebraicIntegers3
@@ -217,7 +217,7 @@ theorem isNearPthPower_of_approx {f G S : F} {θ : ℝ≥0} (hpGLe : v (s.p : F)
   rw [div_sub_one (pow_ne_zero _ hGNe15), map_div₀, map_pow, hh, one_pow, div_one]
   exact hE
 
-theorem isNearPthPower_of_obstruction {f G S u : F} {c : AlgebraicNumbers3} {θ : ℝ≥0} (hpGLe : v (s.p : F) * v G ≤ θ) (hG : v G < 1)
+theorem isReachable_of_obstruction {f G S u : F} {c : AlgebraicNumbers3} {θ : ℝ≥0} (hpGLe : v (s.p : F) * v G ≤ θ) (hG : v G < 1)
     (hGPowLe2 : v (G ^ s.p - S) ≤ θ) (hAuxBound10 : θ < v (f - 1 - S)) (hy1 : v (f - 1 - S) < 1)
     (hcu : f - 1 - S = algebraMap AlgebraicNumbers3 F c ^ s.p * u) (hc : v (algebraMap AlgebraicNumbers3 F c) = s.v c) (hu : v u = 1)
     (hno : ∀ t, 1 ≤ v (u - t ^ s.p)) (hThetaGe : s.v (ζ - 1) ^ s.p ≤ θ) : isReachable s v ζ θ f := by
@@ -276,7 +276,7 @@ theorem discretize {g : ℕ} {T : Fin g → F} (hs : IsLocallyDiscreteExtension 
     (hθ : v (s.p : F) ^ s.p * v (f - 1) ≤ θ ^ s.p) : isReachable s v ζ θ f := by
   classical
   have hp := s.prime
-  obtain ⟨K, π, hSK, hPiEq, hPiNeZero, hPiValue, hComp⟩ := hs.level (insert f (Finset.univ.image T))
+  obtain ⟨K, π, hSK, hPiMem, hPiNeZero, hPiValue, hComp⟩ := hs.level (insert f (Finset.univ.image T))
   have hfK : f ∈ K := hSK (Finset.mem_coe.2 (Finset.mem_insert_self _ _))
   have hTK : ∀ i, T i ∈ K := fun i =>
     hSK (Finset.mem_coe.2 (Finset.mem_insert_of_mem (Finset.mem_image_of_mem T (Finset.mem_univ i))))
@@ -327,7 +327,7 @@ theorem discretize {g : ℕ} {T : Fin g → F} (hs : IsLocallyDiscreteExtension 
         rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hρ]
       have hAlgRhoPow : algebraMap AlgebraicNumbers3 F (ρ ^ n) ^ s.p = algebraMap AlgebraicNumbers3 F π ^ n := by
         rw [← map_pow, hRhoPow, map_zpow₀]
-      have hCK : algebraMap AlgebraicNumbers3 F (ρ ^ n) ^ s.p ∈ K := by rw [hAlgRhoPow]; exact K.zpow_mem hPiEq n
+      have hCK : algebraMap AlgebraicNumbers3 F (ρ ^ n) ^ s.p ∈ K := by rw [hAlgRhoPow]; exact K.zpow_mem hPiMem n
       have hValEq : v (algebraMap AlgebraicNumbers3 F (ρ ^ n) ^ s.p) = v (f - 1 - S) := by
         rw [hAlgRhoPow, map_zpow₀, hs.const, hn]
       have hCPowNe : algebraMap AlgebraicNumbers3 F (ρ ^ n) ^ s.p ≠ 0 := fun h0 => by
@@ -366,7 +366,7 @@ theorem discretize {g : ℕ} {T : Fin g → F} (hs : IsLocallyDiscreteExtension 
             _ = v (f - 1 - S) * s.v π ^ (j + 1) := by rw [pow_succ]; ring
             _ ≤ θ := hj
       · push_neg at hw
-        exact isNearPthPower_of_obstruction (hpGLe G hG) (hValLtOne G hG) hGPowLe2 hAuxBound10 (hy.trans_lt hf) hcu (hs.const _) hu1 hw hThetaGe
+        exact isReachable_of_obstruction (hpGLe G hG) (hValLtOne G hG) hGPowLe2 hAuxBound10 (hy.trans_lt hf) hcu (hs.const _) hu1 hw hThetaGe
   obtain ⟨j, hj⟩ := exists_pow_lt_of_lt_one hThetaPos15 hPiValue
   refine hStepApprox j 0 0 K.zero_mem ?_ ?_ ?_ ?_
   · rw [zero_pow hp.ne_zero, sub_zero, map_zero]; exact zero_le

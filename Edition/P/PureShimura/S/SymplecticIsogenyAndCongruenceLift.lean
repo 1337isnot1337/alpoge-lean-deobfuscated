@@ -9,17 +9,17 @@ import P.PureShimura.G.GradedAutomorphicFunctionAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix Siegel2 SubmoduleModel
 open W (reindexRat realSquareMatrix FrameworkConditions IsTrivialOn Pair hasBoundedDenominator)
-open hPowDiv2 (symplecticTrace Db hPolar neatCompatibleMonoid ApproximableFamily taggedConsistencyRows IsBoundedIsogeny2 SeparatedByPoints queryKey)
+open SubdataAndModularForms (symplecticTrace Db hPolar neatCompatibleMonoid ApproximableFamily taggedConsistencyRows IsBoundedIsogeny2 SeparatedByPoints queryKey)
 variable {m g g' X Y B : ℕ} {D : Datum2} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a e' e₂ : SquareMatrix m ℚ} {z : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {x x' y : Vec2 D.n ℝ} {q : ℚ} {i : Fin 2} {l l' : SquareMatrix D.n ℚ} {S T : Matrix (SymplecticIndex g) (Fin m ⊕ SymplecticIndex g') ℚ}
   {S' T' : Matrix (Fin m ⊕ SymplecticIndex g') (SymplecticIndex g) ℚ} {σ : CoordinateFamily g'} {h k : SquareMatrix D.n ℝ}
 variable (R : HasLocalFactorNetwork ρ ψ a z y t e X q) (V : logT ρ ψ a e' z e y q i l) (F : IsLiftCompatible ψ e' S S') (hσ : σ ∈ siegelProof g')
 include R
-theorem commute_averaged_sum {A : SquareMatrix m ℝ} (u : A * realSquareMatrix a = realSquareMatrix a * A) (v : ∀ x, A * rhoCombination ρ x = rhoCombination ρ (k *ᵥ x) * A) (w : shift_invariant_of_le ρ ψ a h (e i) e')
-    (w' : shift_invariant_of_le ρ ψ a (k * h) (e i) e₂) : realSquareMatrix e₂ * A = A * realSquareMatrix e' := by
+theorem commute_averaged_sum {A : SquareMatrix m ℝ} (u : A * realSquareMatrix a = realSquareMatrix a * A) (v : ∀ x, A * rhoCombination ρ x = rhoCombination ρ (k *ᵥ x) * A) (w : HasIntertwiningLift ρ ψ a h (e i) e')
+    (w' : HasIntertwiningLift ρ ψ a (k * h) (e i) e₂) : realSquareMatrix e₂ * A = A * realSquareMatrix e' := by
   have p := R.pair.1
   obtain ⟨A₁, a1, hA1Prop⟩ := w
   obtain ⟨A₂, a2, hA2Prop⟩ := w'
@@ -35,8 +35,8 @@ theorem commute_averaged_sum {A : SquareMatrix m ℝ} (u : A * realSquareMatrix 
 include V F hσ
 theorem indicatorWeight (V' : logT ρ ψ a e₂ z e y q i l') (F' : IsLiftCompatible ψ e₂ T T') (hx : x ∈ IsTrivialOn D (realSquareMatrix l)) (hx' : k *ᵥ x ∈ IsTrivialOn D (realSquareMatrix l')) (d : Db Y T)
     (d' : Db Y S') (b : Db Y e') {A : SquareMatrix m ℤ} (o : A.det ≠ 0) (s : (ψ⁻¹ * (matrixCentralizer A)ᵀ * ψ * matrixCentralizer A).trace + (g' + g' : ℕ) ≤ Y)
-    (u : matrixCentralizer A * a = a * matrixCentralizer A) (v : ∀ x, realSquareMatrix (matrixCentralizer A) * rhoCombination ρ x = rhoCombination ρ (k *ᵥ x) * realSquareMatrix (matrixCentralizer A)) (w : shift_invariant_of_le ρ ψ a h (e i) e')
-    (w' : shift_invariant_of_le ρ ψ a (k * h) (e i) e₂) (hB : (Y + 2) ^ 3 ≤ B) : ∃ φ, IsBoundedIsogeny2 B (periodPoint2 ρ z S S' σ x) (periodPoint2 ρ z T T' σ (k *ᵥ x)) φ := by
+    (u : matrixCentralizer A * a = a * matrixCentralizer A) (v : ∀ x, realSquareMatrix (matrixCentralizer A) * rhoCombination ρ x = rhoCombination ρ (k *ᵥ x) * realSquareMatrix (matrixCentralizer A)) (w : HasIntertwiningLift ρ ψ a h (e i) e')
+    (w' : HasIntertwiningLift ρ ψ a (k * h) (e i) e₂) (hB : (Y + 2) ^ 3 ≤ B) : ∃ φ, IsBoundedIsogeny2 B (periodPoint2 ρ z S S' σ x) (periodPoint2 ρ z T T' σ (k *ᵥ x)) φ := by
   have p := R.pair.1
   have hOneMem : Db 1 (matrixCentralizer A) := heightDominated_iff2.2 ⟨1, one_pos, le_rfl, by rw [Nat.cast_one, one_smul]; exact traceOrthogonalCenter A⟩
   replace o : IsUnit (matrixCentralizer A).det := ((Int.cast_det A).symm.trans_ne (Int.cast_ne_zero.2 o)).isUnit
@@ -156,4 +156,4 @@ theorem sector_and_auxiliary_inputs (d : Db Y S) (d' : Db Y S') {A : Set (Vec2 D
   exact (complex_structure_properties g).2.1 (ok v).1 (ac _ (ok u).1).1 (((IsUnit.of_mul_eq_one _ hMulInv).map (Rat.castHom ℝ).mapMatrix).mul_right_cancel
     (((eq y u _ v).2 (hMapEq ▸ hGammaBound y u.2)).symm.trans (ac _ (ok u).1).2))
 
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

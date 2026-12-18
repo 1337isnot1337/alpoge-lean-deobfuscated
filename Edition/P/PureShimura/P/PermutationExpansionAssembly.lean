@@ -29,7 +29,7 @@ theorem restrictedStabilizer (hCombined3 : IntegralScalingHeightBound) (overflow
   rw [← mem_graph_extend_iff g, ← block_diagonal_mulVec_pair]
   exact c _ ((mem_graph_extend_iff g).2 ⟨a, rfl⟩)
 
-theorem compatible_of_reduction (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (m0 : FrobeniusNorm) (k : K) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (sp : SiegelModelExists) (scaleChain : GaloisConjugationStatement) (hOrderAux : HasPermutationExpansion) : HasPermutationExpansion.galoisCompatibilityStatement := by
+theorem compatible_of_reduction (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (m0 : FrobeniusNorm) (k : K) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (sp : SiegelModelExists) (scaleChain : GaloisConjugationStatement) (hOrderAux : HasPermutationExpansion) : HasPermutationExpansion.CongruenceOfGaloisCompatibility := by
   rintro S D g U ρ σ y u τ v ⟨r1, r2, hImageEq, evalFour, r, hRAux, hGrowth⟩ m m' c
   obtain ⟨E, _, π, s⟩ := sp g
   obtain ⟨b, rfl, h⟩ := exists_basis_of_siegelModel s
@@ -50,8 +50,8 @@ theorem compatible_of_reduction (hCombined3 : IntegralScalingHeightBound) (overf
         rw [e' _ (r1.1.2.2 x p), ← hGrowth _ o, h.monoElt, rat_cast_mulVec_real, e' _ o, h.hcLe2 τ r2, smul_sub, smul_mul_assoc, mul_smul_comm]))⟩⟩ m hwSpec
   obtain ⟨u', wf, -⟩ := (m0 D (correspondenceOfDatum (S.C D)) σ y y u m).1
   refine ⟨d, d0, fun N o x x' A B p p' z hA hB => ?_⟩
-  · refine Siegel2.hMulBound6.matrix_congr_trans (a N o (A₀ *ᵥ x) A _ (by rw [hA, intCast_mulVec_eq_smul_mulVec eA, map_smul, e _ p]) (castRat_basisCombination _))
-      (Siegel2.hMulBound6.congrMod_mul ?_ (Siegel2.hMulBound6.matrix_congr_refl _ _))
+  · refine Siegel2.CongruenceAndGaloisLifting.matrix_congr_trans (a N o (A₀ *ᵥ x) A _ (by rw [hA, intCast_mulVec_eq_smul_mulVec eA, map_smul, e _ p]) (castRat_basisCombination _))
+      (Siegel2.CongruenceAndGaloisLifting.congrMod_mul ?_ (Siegel2.CongruenceAndGaloisLifting.matrix_congr_refl _ _))
     obtain rfl : B = taggedConsistencyRows ℤ b (B₀ *ᵥ x') := intToRat_injective (by rw [hB, castRat_basisCombination, intCast_mulVec_eq_smul_mulVec eB, map_smul, e _ p'])
     have j : ∀ i, (N : ℤ) ∣ (w N *ᵥ A₀ *ᵥ x - B₀ *ᵥ x') i := fun i => by
       rw [show w N *ᵥ A₀ *ᵥ x - B₀ *ᵥ x' = (w N * A₀ - B₀ * u N) *ᵥ x + B₀ *ᵥ ((u N - u (d * N)) *ᵥ x + (u (d * N) *ᵥ x - x')) by

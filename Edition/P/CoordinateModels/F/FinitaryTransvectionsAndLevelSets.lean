@@ -55,22 +55,22 @@ theorem shear_preserves_grading {a : ℕ} {u : LevelVector p m} (h : u.erase a �
       add_zero] at this
     simpa [this] using hWitness
 
-def uniform_bound_of_inputs (b : ℕ) (u : (ZMod (p ^ (m + 1)))ˣ) : LinearGroup p m :=
+def scaleCoordinate (b : ℕ) (u : (ZMod (p ^ (m + 1)))ˣ) : LinearGroup p m :=
   MixedLift.finitaryDilatransvection (Finsupp.lapply b) ((u.1 - 1) • basisVector b) (by simp)
     ((eventually_gt_atTop b).mono fun l hl => by simp [Finsupp.single_eq_of_ne hl.ne])
 variable {a b l : ℕ} (u : (ZMod (p ^ (m + 1)))ˣ)
-theorem scaleCoordinate_apply (v : LevelVector p m) : (uniform_bound_of_inputs b u).1 v = v + v b • (u.1 - 1) • basisVector b :=
+theorem scaleCoordinate_apply (v : LevelVector p m) : (scaleCoordinate b u).1 v = v + v b • (u.1 - 1) • basisVector b :=
   MixedLift.finitaryDilatransvection_apply _ _ v
-theorem scaleCoordinate_basis_self : (uniform_bound_of_inputs b u).1 (basisVector b) = u.1 • basisVector b := by
+theorem scaleCoordinate_basis_self : (scaleCoordinate b u).1 (basisVector b) = u.1 • basisVector b := by
   rw [scaleCoordinate_apply]; simp [sub_smul]
-theorem scaleCoordinate_basis_of_ne (h : l ≠ b) : (uniform_bound_of_inputs b u).1 (basisVector l) = basisVector l := by
+theorem scaleCoordinate_basis_of_ne (h : l ≠ b) : (scaleCoordinate b u).1 (basisVector l) = basisVector l := by
   rw [scaleCoordinate_apply]; simp [h, h.symm]
-theorem scaleCoordinate_eq_zero_iff (v : LevelVector p m) (l : ℕ) : (uniform_bound_of_inputs b u).1 v l = 0 ↔ v l = 0 := by
+theorem scaleCoordinate_eq_zero_iff (v : LevelVector p m) (l : ℕ) : (scaleCoordinate b u).1 v l = 0 ↔ v l = 0 := by
   rw [scaleCoordinate_apply]
   rcases eq_or_ne l b with rfl | h
   · simp [mul_sub, Units.mul_right_eq_zero]
   · simp [h, h.symm]
-theorem scaleCoordinate_preserves_grading (b : ℕ) (k : ℕ →₀ ℤ) : mapsLevels (uniform_bound_of_inputs b u) k k :=
+theorem scaleCoordinate_preserves_grading (b : ℕ) (k : ℕ →₀ ℤ) : mapsLevels (scaleCoordinate b u) k k :=
   fun _ => modularAction_eq_of_mem_iff fun _ => by simp only [mem_grade_iff, scaleCoordinate_eq_zero_iff]
 
 def swapBasis (p m a b : ℕ) : LinearGroup p m :=

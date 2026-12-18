@@ -12,9 +12,9 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.MatrixPresentation
 open Matrix Module PureShimura2 PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup
-open MixedShimura2.Special2 (mem_roots_map_of_eval_eq_zero)
+open MixedShimura2.Special2 (coordinateRatio)
 
-variable {D : Datum2} {x y x' y' : Vec2 D.n ℝ} {U b : ShiftedBaseIndex D.n}
+variable {D : Datum2} {x y x' y' : Vec2 D.n ℝ} {U b : RationalSubspace D.n}
 
 theorem sup_sub_of_le_center (hb : D.Sub b) (hU : D.Sub U) (c : U ≤ D.lieCenter b) : D.Sub (b ⊔ U) := fun p hp q hq => by
   obtain ⟨a, ha, z, hz, rfl⟩ := Submodule.mem_sup.1 hp
@@ -43,8 +43,8 @@ theorem shift_derivation_le_lie_center (overflow_le_bucket_capacity : F.SpecialL
   rw [← e', mulVec_add, mem_centralizer_iff2.1 ha'.2 m (hU hm), zero_add, ← e, ad_add, add_mulVec, mem_centralizer_iff2.1 hz' a ha.1, zero_add]
   exact hAuxSpec.2.1 z hz z' hz'
 
-theorem exists_power_series_correction (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (exists_iterated_contraction : BoundedSymplecticDiagonalization) {t : Vec2 D.n ℤ} {N N' : ℕ} (tb : D.IsMinimalLie b y) (lb : b ≤ D.partner y)
-    (w : x ∈ D.scheme_bound_of_auxiliary_inputs b y) (p : RationalSlTwoFrame D b t x) (hFlatX3 : D.IsMinimalLie U x) (hULePartner : U ≤ D.partner x) (ne : U ≠ ⊥) (hOrbitB : D.PrimePowerOrbitLocalSpec b N) (hOrbitU : D.PrimePowerOrbitLocalSpec U N') :
+theorem isMinimalLie_sup_of_rationalSlTwoFrame (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (exists_iterated_contraction : BoundedSymplecticDiagonalization) {t : Vec2 D.n ℤ} {N N' : ℕ} (tb : D.IsMinimalLie b y) (lb : b ≤ D.partner y)
+    (w : x ∈ D.subspaceSlice b y) (p : RationalSlTwoFrame D b t x) (hFlatX3 : D.IsMinimalLie U x) (hULePartner : U ≤ D.partner x) (ne : U ≠ ⊥) (hOrbitB : D.PrimePowerOrbitLocalSpec b N) (hOrbitU : D.PrimePowerOrbitLocalSpec U N') :
     D.IsMinimalLie (b ⊔ U) y ∧ b ⊔ U ≤ D.partner y ∧ b < b ⊔ U ∧ D.PrimePowerOrbitLocalSpec (b ⊔ U) (N * N') := by
   obtain ⟨hFlatB, hYSpec, -⟩ := (minLie D b y).2 tb
   replace hFlatB := hFlatB x w
@@ -78,7 +78,7 @@ theorem exists_power_series_correction (overflow_le_bucket_capacity : F.SpecialL
 
 theorem fix_advice (re : AdaptedPolynomialBasis) (hExtend7 : QuadraticProjectionBound) (m0 : FrobeniusNorm) (pt : DominatingRationalVectorExists) (t1 : HeightSizeComparisons) (t2 : hMulLe17) (hEstimate13 : hBetaLe5) (C : D.ThetaFamilyData) :
     ∃ (κ : ℕ) (R : Set (Vec2 D.n ℝ)), (∀ y ∈ D.X, ∃ γ ∈ D.level2 3, act2 γ y ∈ R) ∧ ∀ y ∈ R, ∀ U X, D.IsMinimalLie U y → D.PrimePowerOrbitLocalSpec U X →
-      ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ t, RationalSlTwoFrame D U t x ∧ ∃ Q : Finset (Vec2 D.n ℝ), Q.card ≤ (X + 2) ^ κ ∧
+      ∃ x ∈ D.subspaceSlice U y, ∃ t, RationalSlTwoFrame D U t x ∧ ∃ Q : Finset (Vec2 D.n ℝ), Q.card ≤ (X + 2) ^ κ ∧
         ∀ σ u, C.GaloisCompatibleData σ y y u → ∃ x' ∈ Q, ∃ v, C.GaloisCompatibleData σ x x' v := by
   classical
   obtain ⟨c, PP, c0, re⟩ := re D
@@ -111,11 +111,11 @@ theorem level_power_operator_arithmetic_action_left (lv : F.CanonicalHeights2) (
     im.le ⟨w, hw, rfl⟩, by rw [← PrimeFiltrationFamily.arithmeticAction_mul_apply, inv_mul_cancel_right]⟩
 
 variable {C : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ}
-theorem galois_theta_value_transport (h : σ (C.ζ 3) = C.ζ 3) (m : C.GaloisCompatibleData σ x x' u) : mem_roots_map_of_eval_eq_zero (C.θ 3 x') = fun i => σ (mem_roots_map_of_eval_eq_zero (C.θ 3 x) i) :=
+theorem galois_theta_value_transport (h : σ (C.ζ 3) = C.ζ 3) (m : C.GaloisCompatibleData σ x x' u) : coordinateRatio (C.θ 3 x') = fun i => σ (coordinateRatio (C.θ 3 x) i) :=
   funext fun _ => (CoordinateAgreement.ratio_eq_of_proportional2 ((C.ex 3 σ three_pos dvd_rfl h).2 x x' u m (C.wf _ _ _ _ m).2.2.1).2.2 _ _).trans
     (map_div₀ σ _ _).symm
 
-theorem theta_eq_iff_mem_congruence_orbit (hx : x ∈ D.X) (hy : y ∈ D.X) : mem_roots_map_of_eval_eq_zero (C.θ 3 y) = mem_roots_map_of_eval_eq_zero (C.θ 3 x) ↔ y ∈ relfinrank_bounds_of_orbit_card (D.level2 3) {x} := by
+theorem theta_eq_iff_mem_congruence_orbit (hx : x ∈ D.X) (hy : y ∈ D.X) : coordinateRatio (C.θ 3 y) = coordinateRatio (C.θ 3 x) ↔ y ∈ orbitSet (D.level2 3) {x} := by
   have B := (C.base 3 three_pos dvd_rfl).1
   refine ⟨fun h => ?_, fun ⟨γ, hγ, _, e, e'⟩ => funext fun i => CoordinateAgreement.ratio_eq_of_proportional2 ((B.sep x hx y hy).2 ⟨γ, hγ, e ▸ e'⟩) _ _⟩
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (B.model.ne x hx)
@@ -129,15 +129,15 @@ theorem theta_eq_iff_mem_congruence_orbit (hx : x ∈ D.X) (hy : y ∈ D.X) : me
     rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, e, div_mul_cancel₀ _ hThetaNeZero]⟩
   exact ⟨γ, hγ, x, rfl, e'⟩
 
-theorem exists_galois_lift_of_theta_eq (m0 : FrobeniusNorm) (h : σ (C.ζ 3) = C.ζ 3) (hx : x ∈ D.X) (hy : y ∈ D.X) (e : mem_roots_map_of_eval_eq_zero (C.θ 3 y) = fun i => σ (mem_roots_map_of_eval_eq_zero (C.θ 3 x) i)) :
+theorem exists_galois_lift_of_theta_eq (m0 : FrobeniusNorm) (h : σ (C.ζ 3) = C.ζ 3) (hx : x ∈ D.X) (hy : y ∈ D.X) (e : coordinateRatio (C.θ 3 y) = fun i => σ (coordinateRatio (C.θ 3 x) i)) :
     ∃ u, C.GaloisCompatibleData σ x y u := by
   obtain ⟨z, u, m, -⟩ := (C.ex 3 σ three_pos dvd_rfl h).1 x hx
   obtain ⟨γ, hγ, _, rfl, rfl⟩ := (theta_eq_iff_mem_congruence_orbit (C.wf _ _ _ _ m).2.1 hy).1 (e.trans (galois_theta_value_transport h m).symm)
   exact ⟨_, ((m0 D (correspondenceOfDatum C) σ _ _ u m).2.2.1 γ hγ).1⟩
 
-theorem restrictedStabilizer (powAct : GaloisTransportOfLieDomains) (m0 : FrobeniusNorm) (hK : K) (commutatorPreimage_eq : SelfCorrespondencePreservesLeafSpace) {S : Scheme2} (hFlatB : D.IsMinimalLie b x) (hy : y ∈ D.scheme_bound_of_auxiliary_inputs b x)
+theorem restrictedStabilizer (powAct : GaloisTransportOfLieDomains) (m0 : FrobeniusNorm) (hK : K) (commutatorPreimage_eq : SelfCorrespondencePreservesLeafSpace) {S : Scheme2} (hFlatB : D.IsMinimalLie b x) (hy : y ∈ D.subspaceSlice b x)
     (h : σ ((S.C D).ζ 3) = (S.C D).ζ 3) (m : (S.C D).GaloisCompatibleData σ x x u) (hy' : y' ∈ D.X)
-    (e : mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y') = fun i => σ (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y) i)) : y' ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs b x) := by
+    (e : coordinateRatio ((S.C D).θ 3 y') = fun i => σ (coordinateRatio ((S.C D).θ 3 y) i)) : y' ∈ orbitSet (D.level2 3) (D.subspaceSlice b x) := by
   obtain ⟨V, -, hVCondition, fr, -, H⟩ := (powAct S D σ x x u m).2.2 b hFlatB
   obtain ⟨u', wf, -⟩ := (m0 D (correspondenceOfDatum (S.C D)) σ x x u m).1
   have c := ((hK D u u' wf b b (commutatorPreimage_eq D _ σ x u b m hFlatB)).2.1 b V hVCondition).1

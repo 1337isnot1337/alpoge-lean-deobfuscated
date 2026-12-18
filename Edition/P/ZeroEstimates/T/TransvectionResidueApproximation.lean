@@ -44,11 +44,11 @@ theorem exists_nondegenerate_loc_pair (w : Setup2 L) (q₁ modBound : ℕ) [NeZe
 theorem nondegenerate_shear {w : Setup2 L} {β : L ≃ₐ[ℚ] L} {q₁ modBound : ℕ} [NeZero q₁] [NeZero modBound] {X : SampleDomain → ResidueVector w.D q₁}
     {Y : SampleDomain → ResidueVector w.D modBound} (h : Uniform2 (pair2 X Y)) (k : ℤ) :
     Uniform2 (w.shiftByIntegralVector β X fun o => (k : 𝓞 L) * w.galoisIntegerLift β Y o) := by
-  exact nondegenerate_shift_mul (w.right_independent_of_basis_change β) h (k : 𝓞 L)
+  exact nondegenerate_shift_mul (w.galoisConjugateBasis β) h (k : 𝓞 L)
 
 theorem loc_integer_lift_shear {w : Setup2 L} {β : L ≃ₐ[ℚ] L} {q₁ modBound : ℕ} {X : SampleDomain → ResidueVector w.D q₁} {Y : SampleDomain → ResidueVector w.D modBound}
     (h : Loc (pair2 X Y)) (k : ℤ) : Loc (w.galoisIntegerLift β (w.shiftByIntegralVector β X fun o => (k : 𝓞 L) * w.galoisIntegerLift β Y o)) := by
-  exact loc_lift_shift_mul (w.right_independent_of_basis_change β) h (k : 𝓞 L)
+  exact loc_lift_shift_mul (w.galoisConjugateBasis β) h (k : 𝓞 L)
 
 theorem shear_bounds_of_six {w : Setup2 L} {β : L ≃ₐ[ℚ] L} {q₁ modBound : ℕ} [NeZero q₁] [NeZero modBound] {X : SampleDomain → ResidueVector w.D q₁}
     {Y : SampleDomain → ResidueVector w.D modBound} (hXY : Uniform2 (pair2 X Y)) {P : Nat.Primes} (hP : P ∈ w.SubFamily) {n : ℕ}
@@ -59,7 +59,7 @@ theorem shear_bounds_of_six {w : Setup2 L} {β : L ≃ₐ[ℚ] L} {q₁ modBound
     w.Bounds5 P n τ (fun (_ : Unit) ω => E₆ ω - ((6 - v : ℕ) : ZMod ((P : ℕ) ^ n)) * E' ω)
       (fun _ => w.galoisIntegerLift β (w.shiftByIntegralVector β X fun o => ((v : ℤ) : 𝓞 L) * w.galoisIntegerLift β Y o)) := by
   have hrd := gather_at_eq_reduction hP n
-  have h := residueApprox_shift_of_le (w.right_independent_of_basis_change β) hXY (w.reduction_exists P hP n) hE (τ := τ) (by simpa only [hrd] using hτ) v hWitness
+  have h := residueApprox_shift_of_le (w.galoisConjugateBasis β) hXY (w.reduction_exists P hP n) hE (τ := τ) (by simpa only [hrd] using hτ) v hWitness
   unfold Setup2.Bounds5
   simp only [hrd]
   exact h
@@ -77,7 +77,7 @@ theorem shear_two_bounds_and_indep {w : Setup2 L} {β : L ≃ₐ[ℚ] L} {q₁ m
         (pair2 (fun o (_ : Unit) => w.galoisIntegerLift β (w.shiftByIntegralVector β X fun o => 6 * w.galoisIntegerLift β Y o) o)
           (fun o (_ : Unit) => E₆ o)) := by
   have hrd := gather_at_eq_reduction hSp 1
-  have h := residueApprox_two_with_indep (w.right_independent_of_basis_change β) hXY hP (w.reduction_exists P hSp 1) hE hind (τ := τ) (by simpa only [hrd] using hτ)
+  have h := residueApprox_two_with_indep (w.galoisConjugateBasis β) hXY hP (w.reduction_exists P hSp 1) hE hind (τ := τ) (by simpa only [hrd] using hτ)
   refine ⟨?_, h.2⟩
   unfold Setup2.Bounds5
   simp only [hrd]

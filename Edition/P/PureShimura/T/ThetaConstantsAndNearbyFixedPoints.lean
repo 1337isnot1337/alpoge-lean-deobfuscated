@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex Finset PureShimura2.L
-open hPowDiv2 (hPolar derivation_div_self_sub rho2 ModelDimensionFormula NumericalBounds NumericalDomainBounds)
+open SubdataAndModularForms (hPolar domainSeparation rho2 ModelDimensionFormula NumericalBounds NumericalDomainBounds)
 open EntrywiseAnalyticAt (tensor2)
 open NormedSpace (exp)
 section
@@ -33,25 +33,25 @@ theorem theta_linear_bound_holds (hkLe3 : ModelDimensionFormula) : NumericalDoma
   have n0 : (0 : ℝ) ≤ n := n.cast_nonneg
   have t := (m.top y m.J).trans l
   refine ⟨a1, a2, a3, fun v => (m.composeLeft x v).trans ?_, fun T p hTCondition => ?_, ?_, by rw [e]; push_cast; linarith, fun v w => ?_⟩
-  · rw [derivation_div_self_sub, e, e, Real.sqrt_sq (apply_nonneg _ _)]
+  · rw [domainSeparation, e, e, Real.sqrt_sq (apply_nonneg _ _)]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (le_add_of_nonneg_right (apply_nonneg _ _)) (by omega)) (sq_nonneg _)
   · have := p y
     rw [e, e'] at this
-    rw [((hkLe3 D y hy).2.2.1 x hx).2.2.1, derivation_div_self_sub, e']
+    rw [((hkLe3 D y hy).2.2.1 x hx).2.2.1, domainSeparation, e']
     push_cast
     nlinarith [(m'.top x m'.J).trans l, pow_le_pow_left₀ (apply_nonneg _ _) (map_sub_le_add N' y x) 2, sq_nonneg (N' y - N' x),
       mul_le_mul_of_nonneg_left t hTCondition, mul_nonneg n0 hTCondition]
   · obtain ⟨b, k, rfl⟩ := exists_shift_eq hx hy
     obtain ⟨A, B⟩ := m.rowSchedule h k
-    rw [coord_cayley_eq_residue h k, mul_min_of_nonneg _ _ (Nat.cast_nonneg _), derivation_div_self_sub, e]
+    rw [coord_cayley_eq_residue h k, mul_min_of_nonneg _ _ (Nat.cast_nonneg _), domainSeparation, e]
     refine (m.residue_partition_sum_mem h k.1).trans_le (le_min (by push_cast; linarith) (mul_le_mul (by push_cast; linarith)
       (pow_le_pow_left₀ (apply_nonneg _ _) B 2) (sq_nonneg _) (Nat.cast_nonneg _)))
   · rw [e, e, e, ← mul_pow, ← sq_abs (v ⬝ᵥ _)]
     exact ⟨pow_le_pow_left₀ (apply_nonneg _ _) (m.monoElt v w) 2, pow_le_pow_left₀ (abs_nonneg _) (m.kl v w) 2⟩⟩
-theorem nearby_fixed_point_constant : hPowDiv2.UniqueFixedPointNearby := fun _ => ⟨400, by norm_num, fun D _ x hx v hVSpec => by
+theorem nearby_fixed_point_constant : SubdataAndModularForms.UniqueFixedPointNearby := fun _ => ⟨400, by norm_num, fun D _ x hx v hVSpec => by
   have h := mem_periods_of_mem_domain hx
   obtain ⟨N, m⟩ := exists_plane_norm h
-  have e : ∀ v, derivation_div_self_sub D x v = N (v - x) ^ 2 := fun v => (m.sq _).symm
+  have e : ∀ v, domainSeparation D x v = N (v - x) ^ 2 := fun v => (m.sq _).symm
   have hNormSubNonneg := apply_nonneg N (v - x)
   have η : N (v - x) ≤ 1 / 20 := le_of_sq_le_sq_nonneg4 (by rw [e] at hVSpec; push_cast at hVSpec; linarith)
   have H : ∀ z ∈ D.X, -(z ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v) ≤ -(x ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v) → N (z - x) ≤ 3 * N (v - x) := fun z hz l => by

@@ -11,7 +11,7 @@ def rowSchedule {X : Prop} {α : Type} {P : α → Prop} (_ : X → ∃ a, P a) 
 def PolynomialGrowth2 (c : ℕ) (f : ℝ → ℝ) : Prop := ∀ x ≥ 0, |f x| ≤ (x + 2) ^ c
 variable {R j a c c' : ℕ} {f g : ℝ → ℝ}
 theorem PolynomialGrowth2.mono (h : PolynomialGrowth2 c f) (l : c ≤ c') : PolynomialGrowth2 c' f := fun x p => (h x p).trans (pow_le_pow_right₀ (by linarith) l)
-variable (B : ContainsSpecialLinear2 R)
+variable (B : ScaleAtLeast65536 R)
 include B
 theorem growth_id : PolynomialGrowth2 (A j R) fun x => x := PolynomialGrowth2.mono (c := 1) (fun x p => by rw [abs_of_nonneg p]; linarith) (Setup6.constantLift B (by decide))
 theorem growth_const2 (h : a ≤ A j R) : PolynomialGrowth2 (A j R) fun _ => a := PolynomialGrowth2.mono (fun x p => (Nat.abs_cast a).trans_le

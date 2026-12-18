@@ -185,21 +185,21 @@ theorem realPart_isInfSymplectic {τ : CoordinateFamily g} (h : τ.IsSymm) : IsI
   simp [transpose_nonsing_inv, h1, h2, h3]
 
 theorem periodQuotient_mul_inclusion {G : ℕ} (T : CoordinateFamily G) : periodGraphQuotient T * periodGraphInclusion T = 0 := by simp [periodGraphQuotient, periodGraphInclusion, fromCols_mul_fromRows]
-theorem ev_eq_zero_iff_sub_I_mul_mul_add_I {T : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) (y : MatrixFamily (g + r) ℂ) :
+theorem ev_eq_zero_iff_sub_I_mul_mul_add_I {T : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) (y : MatrixFamily (g + r) ℂ) :
     ev T y = 0 ↔ (inducedMap T - I • 1) * y * (inducedMap T + I • 1) = 0 := by
-  have u : IsUnit (left_supplement_of_base T).det := isUnit_iff_ne_zero.2 h
+  have u : IsUnit (periodBasisMatrix T).det := isUnit_iff_ne_zero.2 h
   have f1 := Matrix.mul_nonsing_inv _ u
   have f2 := Matrix.nonsing_inv_mul _ u
-  have hR : ∀ k : CoordinateFamily (g + r), left_supplement_of_base T * fromRows k (0 : CoordinateFamily (g + r)) = periodGraphInclusion T * k := fun k => by
-    rw [left_supplement_of_base, fromCols_mul_fromRows, Matrix.mul_zero, add_zero]
-  have e : ∀ (t : ℂ) (a b : CoordinateFamily (g + r)), (inducedMap T + t • (1 : MatrixFamily (g + r) ℂ)) * (left_supplement_of_base T * fromRows a b) =
-      left_supplement_of_base T * fromRows ((I + t) • a) ((-I + t) • b) := fun t a b => by
+  have hR : ∀ k : CoordinateFamily (g + r), periodBasisMatrix T * fromRows k (0 : CoordinateFamily (g + r)) = periodGraphInclusion T * k := fun k => by
+    rw [periodBasisMatrix, fromCols_mul_fromRows, Matrix.mul_zero, add_zero]
+  have e : ∀ (t : ℂ) (a b : CoordinateFamily (g + r)), (inducedMap T + t • (1 : MatrixFamily (g + r) ℂ)) * (periodBasisMatrix T * fromRows a b) =
+      periodBasisMatrix T * fromRows ((I + t) • a) ((-I + t) • b) := fun t a b => by
     rw [Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul, ← Matrix.mul_smul, inducedMap, Matrix.mul_assoc,
-      ← Matrix.mul_assoc (left_supplement_of_base T)⁻¹, f2, Matrix.one_mul, Matrix.mul_assoc, fromBlocks_mul_fromRows, ← Matrix.mul_add]
+      ← Matrix.mul_assoc (periodBasisMatrix T)⁻¹, f2, Matrix.one_mul, Matrix.mul_assoc, fromBlocks_mul_fromRows, ← Matrix.mul_add]
     congr 1
     ext (i | i) j <;> simp [add_mul]
   have d : ∀ M : Matrix (SymplecticIndex (g + r)) (Fin (g + r)) ℂ,
-      M = left_supplement_of_base T * fromRows ((left_supplement_of_base T)⁻¹ * M).toRows₁ ((left_supplement_of_base T)⁻¹ * M).toRows₂ := fun M => by
+      M = periodBasisMatrix T * fromRows ((periodBasisMatrix T)⁻¹ * M).toRows₁ ((periodBasisMatrix T)⁻¹ * M).toRows₂ := fun M => by
     rw [fromRows_toRows, ← Matrix.mul_assoc, f1, Matrix.one_mul]
   have hIAddINeZero : I + I ≠ 0 := by rw [← two_mul]; exact mul_ne_zero two_ne_zero I_ne_zero
   rw [sub_eq_add_neg, ← neg_smul]
@@ -221,15 +221,15 @@ theorem ev_eq_zero_iff_sub_I_mul_mul_add_I {T : CoordinateFamily (g + r)} (h : (
     generalize (inducedMap T + -I • 1) * y * (inducedMap T + I • 1) = X at h3 ⊢
     rw [← Matrix.mul_one X, ← fromCols_toCols (1 : MatrixFamily (g + r) ℂ), mul_fromCols, h3, h3, fromCols_zero]
   · intro h0
-    have h1 := congrArg (fun X : MatrixFamily (g + r) ℂ => X * (left_supplement_of_base T * fromRows (1 : CoordinateFamily (g + r)) (0 : CoordinateFamily (g + r)))) h0
+    have h1 := congrArg (fun X : MatrixFamily (g + r) ℂ => X * (periodBasisMatrix T * fromRows (1 : CoordinateFamily (g + r)) (0 : CoordinateFamily (g + r)))) h0
     simp only [Matrix.mul_assoc, e, smul_zero, Matrix.zero_mul] at h1
     rw [hR, Matrix.mul_smul, Matrix.mul_one, Matrix.mul_smul, Matrix.mul_smul, smul_eq_zero_iff_right hIAddINeZero,
       d (y * periodGraphInclusion T), e] at h1
-    have h2 := congrArg (fun X : Matrix (SymplecticIndex (g + r)) (Fin (g + r)) ℂ => (left_supplement_of_base T)⁻¹ * X) h1
-    simp only [← Matrix.mul_assoc (left_supplement_of_base T)⁻¹ (left_supplement_of_base T), f2, Matrix.one_mul, Matrix.mul_zero] at h2
+    have h2 := congrArg (fun X : Matrix (SymplecticIndex (g + r)) (Fin (g + r)) ℂ => (periodBasisMatrix T)⁻¹ * X) h1
+    simp only [← Matrix.mul_assoc (periodBasisMatrix T)⁻¹ (periodBasisMatrix T), f2, Matrix.one_mul, Matrix.mul_zero] at h2
     rw [← fromRows_zero, fromRows_ext_iff, ← neg_add, smul_eq_zero_iff_right (neg_ne_zero.2 hIAddINeZero)] at h2
     rw [Matrix.mul_assoc, d (y * periodGraphInclusion T), h2.2, hR, ← Matrix.mul_assoc, periodQuotient_mul_inclusion, Matrix.zero_mul]
-theorem sub_I_mul_add_I_eq_zero {T : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) : (inducedMap T - I • 1) * (inducedMap T + I • 1) = 0 := by
+theorem sub_I_mul_add_I_eq_zero {T : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) : (inducedMap T - I • 1) * (inducedMap T + I • 1) = 0 := by
   have h1 := (ev_eq_zero_iff_sub_I_mul_mul_add_I h 1).1 (by rw [ev, Matrix.mul_one]; exact periodQuotient_mul_inclusion T)
   rwa [Matrix.mul_one] at h1
 

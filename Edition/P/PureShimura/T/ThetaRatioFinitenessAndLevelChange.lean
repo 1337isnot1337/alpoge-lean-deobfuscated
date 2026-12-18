@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T.H
+namespace PureShimura2.SubdataAndModularForms.T.H
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open FurtherProperties FurtherProperties.P
@@ -32,7 +32,7 @@ theorem theta_ratio_conjugate_finiteness_proof (base : PureShimuraBounds2.Weight
   have q0 : (Q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hMNPos.ne'
   have hQNeZero : (Q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hMNPos.ne'
   refine ⟨((Polynomial.nthRoots (8 * Q ^ 2) (1 : ℂ)).toFinset ×ˢ (.univ : Finset (LayeredIndex g Q × LayeredIndex g Q))).image fun p =>
-    p.1 * (bound_of_combined_polynomial_families Q τ p.2.1 / bound_of_combined_polynomial_families Q τ p.2.2), Finset.card_image_le.trans ?_, fun σ f ⟨c, c0, e⟩ i i' => ?_⟩
+    p.1 * (thetaConstantAtLevel Q τ p.2.1 / thetaConstantAtLevel Q τ p.2.2), Finset.card_image_le.trans ?_, fun σ f ⟨c, c0, e⟩ i i' => ?_⟩
   · rw [Finset.card_product, show 8 * Q ^ (4 * g + 2) = 8 * Q ^ 2 * (Q ^ (g + g) * Q ^ (g + g)) by ring]
     exact Nat.mul_le_mul ((Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots _ _)) (by simp)
   obtain ⟨τ', u, mk, k, hu, hk⟩ := g1 σ τ hτ
@@ -41,11 +41,11 @@ theorem theta_ratio_conjugate_finiteness_proof (base : PureShimuraBounds2.Weight
     field_simp at ht
     exact_mod_cast ht
   obtain ⟨a, a0, v⟩ := mk.val
-  replace v : ∀ i, σ (bound_of_combined_polynomial_families Q τ i) = a * bound_of_combined_polynomial_families Q τ' i := fun i => (v Q _ (by positivity) dvd_rfl fun l => (i l : ℕ)).trans (by
+  replace v : ∀ i, σ (thetaConstantAtLevel Q τ i) = a * thetaConstantAtLevel Q τ' i := fun i => (v Q _ (by positivity) dvd_rfl fun l => (i l : ℕ)).trans (by
     rw [hu, show (fun l => (((fromBlocks (k • 1) 0 0 1 *ᵥ fun l => ((i l : ℕ) : ℤ)) l : ℤ) : ℚ) / Q) = fun l => ((i l : ℕ) : ℚ) / Q +
       (Sum.elim (fun j => 2 * Q * t * (i (.inl j) : ℕ)) 0 l : ℤ) from funext (block_mulVec_div q0 ht _), thetaValue_add_int, ex_add_int2 (b := 0) (∑ j, -(t * (i (.inr j) : ℕ) * (i (.inl j) : ℕ))) (by
           simp only [Finset.sum_div, Int.cast_sum, zero_add]
-          exact Finset.sum_congr rfl fun j _ => by simp; field_simp), ex_zero, one_mul, bound_of_combined_polynomial_families])
+          exact Finset.sum_congr rfl fun j _ => by simp; field_simp), ex_zero, one_mul, thetaConstantAtLevel])
   obtain ⟨γ, -, rfl⟩ := b.sep τ hτ τ' mk.tgt ⟨c / a, div_ne_zero c0 a0, funext fun i => by
     have := congrFun e i
     rw [Function.comp_apply, ← hj, v, hj] at this
@@ -69,7 +69,7 @@ theorem theta_level_change_from_finiteness (base : PureShimuraBounds2.WeightedTe
   obtain ⟨m', hDivides4, b'⟩ := H (M * N) (by positivity) (hd.mul_right N)
   have a : everyAtom (2 ^ g * s) (6 * g + B) τ := by
     obtain rfl : M = 2 * (2 * m) := by omega
-    exact all (hErrorNonneg2.theta_standard_rational complex_structure_properties base (hErrorNonneg2.dist2 complex_structure_properties)) hτ (by omega) s0 fun i => (hs i).to_combined_input
+    exact all (ThetaAndLieBounds.theta_standard_rational complex_structure_properties base (ThetaAndLieBounds.dist2 complex_structure_properties)) hτ (by omega) s0 fun i => (hs i).to_combined_input
   have s1 : 2 ^ g * s ≠ 0 := by simp [s0]
   have hTwoLeBase : 2 ≤ B + N + 2 := by have : (0 : ℝ) ≤ N := N.cast_nonneg; linarith
   have hExpBound : 3 * g * N + 4 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + 2 * (6 * g + B) ≤ (B + N + 2) ^ (15 * g + 8 * g * M ^ 2 + 2 + 4) := by
@@ -103,4 +103,4 @@ theorem theta_level_change_from_finiteness (base : PureShimuraBounds2.WeightedTe
   · obtain ⟨s', h0, h1⟩ := K.embed2 b hM hN hτ s1 a hQ hα hn
     obtain ⟨i, hi⟩ := exists_theta_ne_zero3 b (periodComplexStructure_action gram_bounds hα hτ).1
     exact ⟨Function.ne_iff.2 ⟨.inl i, pow_ne_zero 2 hi⟩, s', h0, fun i => mono (h1 i) hExpBound⟩
-end PureShimura2.hPowDiv2.T.H
+end PureShimura2.SubdataAndModularForms.T.H

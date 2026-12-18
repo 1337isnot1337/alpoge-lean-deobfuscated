@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace SaturatedPairRestrictionLaw
 
@@ -86,7 +86,7 @@ theorem gram_eq_zero_of_disjoint_row_support [DecidableEq σ] (hr : WittFrameCom
   · by_cases hxy : x.1 = y.1
     · rw [ha x (hxy ▸ hy)]
       simp
-    · simp [EffectiveMixedShimuraModelForm.blockMinGram, hxy]
+    · simp [GrowthScaleModels.blockMinGram, hxy]
   · simp [hb y hy]
 
 theorem gram_restrict_eq_norm_sq [DecidableEq σ] (hr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) (S : σ → Prop)
@@ -99,7 +99,7 @@ theorem gram_restrict_eq_norm_sq [DecidableEq σ] (hr : WittFrameCombinationLaws
   by_cases hy : S y.1
   · by_cases hxy : x.1 = y.1
     · rw [hAgree11 x (hxy ▸ hy)]
-    · simp [EffectiveMixedShimuraModelForm.blockMinGram, hxy]
+    · simp [GrowthScaleModels.blockMinGram, hxy]
   · simp [he y hy]
 
 end SaturatedPairRestrictionLaw
@@ -136,7 +136,7 @@ theorem row_pair_support_reduction : SaturatedPairRestrictionLaw := by
         rintro (h | h)
         · exact hsep β β' h.symm
         · exact hNonzero (Sum.inr_injective (@hinj (.inr β') (.inr β) h)))
-      simp [EffectiveMixedShimuraModelForm.mass2, h1, h2]
+      simp [GrowthScaleModels.weightedLevelMass, h1, h2]
     · simp
   have hValLe : ∀ v, pairing2 (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) e) ≤
       c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) := by
@@ -156,8 +156,8 @@ theorem row_pair_support_reduction : SaturatedPairRestrictionLaw := by
     have hcon : norm2 (ξ Z w e) ^ 2 ≤ c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z (inverseBasisMatrix top bot u w) e) := by
       rw [hReductionEqCoeff, hXiEqSingleUpdate]
       exact (hB _ huB u rfl).2
-    have hcst : pairing2 (LocalModels.ProjectiveFiltration.constantLift (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) (ξ Z (inverseBasisMatrix top bot u w) r)) c = 0 := by
-      refine tendsto_nhds_unique (LocalModels.ProjectiveFiltration.tendsto_gram_genericFiber _ c) (tendsto_const_nhds.congr' ?_)
+    have hcst : pairing2 (LocalModels.ProjectiveFiltration.constantLift (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) (ξ Z (inverseBasisMatrix top bot u w) r)) c = 0 := by
+      refine tendsto_nhds_unique (LocalModels.ProjectiveFiltration.tendsto_gram_eval _ c) (tendsto_const_nhds.congr' ?_)
       refine Filter.eventually_cofinite.2
         ((Set.Finite.insert OnePoint.infty (B₀.finite_toSet.image fun t : PrimeCoordinates.PrimeFieldClosure p => (t : OnePoint (PrimeCoordinates.PrimeFieldClosure p)))).subset ?_)
       intro x hx
@@ -174,7 +174,7 @@ theorem row_pair_support_reduction : SaturatedPairRestrictionLaw := by
         have h2 := SaturatedPairRestrictionLaw.combination_eq_of_agree_on_support hr hDataZ S hw' (hUpdatePreserves t' hw)
           (SaturatedPairRestrictionLaw.shear_sub_after_add_scaled_rows hinj β t' u w) he0
         beta_reduce
-        rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, (hB t hTNotMem t' (WittVector.teichmuller_coeff_zero p t)).1, ← h1, ← h2]
+        rw [LocalModels.ProjectiveFiltration.eval_constantLift, (hB t hTNotMem t' (WittVector.teichmuller_coeff_zero p t)).1, ← h1, ← h2]
         exact (SaturatedPairRestrictionLaw.gram_eq_zero_of_disjoint_row_support hr hDataZ S hw' (fun x hx => ite_eq_left hx) he0).symm
     have hza : ξ Z (inverseBasisMatrix top bot u w) a = ξ Z (inverseBasisMatrix top bot u w) e ⊞₂ ξ Z (inverseBasisMatrix top bot u w) r := by
       conv_lhs => rw [hsplit]

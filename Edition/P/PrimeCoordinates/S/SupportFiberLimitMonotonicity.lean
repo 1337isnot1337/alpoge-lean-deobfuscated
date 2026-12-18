@@ -40,7 +40,7 @@ theorem map_rescaledSupportFiber_step_le {M' : FiniteRankModel.{0} K} (π : Cont
     π.app Unit ((rescaledSupportFiber Λ N z s f).step a) ≤ (rescaledSupportFiber Λ N z' s f).step a := by
   refine contractive_step_le_smul π (fun b => π.app_eval_step_le _ _ rfl (fun v c => ?_) (pointToModel_ne_zero _) b) _ a
   classical
-  obtain ⟨w, hw, hwv⟩ := Finset.mem_image.1 ((N.image (Λ.exists_root_of_pow_eq f)).equivFin.symm v).2
+  obtain ⟨w, hw, hwv⟩ := Finset.mem_image.1 ((N.image (Λ.onePointInverseIterate f)).equivFin.symm v).2
   refine map_normalizeTrunc_step_le π (contractive_step_le_smul π (hz _ ?_) _) _ c
   rwa [← hwv, FrobeniusData.up_down2]
 

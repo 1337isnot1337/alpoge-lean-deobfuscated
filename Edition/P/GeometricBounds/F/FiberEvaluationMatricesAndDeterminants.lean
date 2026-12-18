@@ -15,7 +15,7 @@ open Genus2
 
 variable {A : Subalgebra ℂ ℂ⸨X⸩} {k : ℕ} {φ : A} {b : Fin k → A}
 
-theorem eval_polynomial_sum_on_fiber {T : ℂ} {x : A →ₐ[ℂ] ℂ} (hx : x ∈ periodPoints2 φ T) (q : Fin k → ℂ[X]) (h : Fin k → A) :
+theorem eval_polynomial_sum_on_fiber {T : ℂ} {x : A →ₐ[ℂ] ℂ} (hx : x ∈ algHomFiber φ T) (q : Fin k → ℂ[X]) (h : Fin k → A) :
     x (∑ a, aeval φ (q a) * h a) = ∑ a, (q a).eval T * x (h a) := by
   rw [map_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
@@ -30,16 +30,16 @@ theorem IsPolyBasis.exists_matrix_expansion (hb : IsPolyBasis φ b) (h : Fin k �
   choose M hM using fun a => (hb (h a)).exists
   exact ⟨Matrix.of M, hM⟩
 
-theorem exists_injective_fiber_enumeration {T : ℂ} (hk : 0 < k) (hT : (periodPoints2 φ T).ncard = k) :
-    ∃ w : Fin k → A →ₐ[ℂ] ℂ, Function.Injective w ∧ range w = periodPoints2 φ T := by
-  have hfin : (periodPoints2 φ T).Finite := Set.finite_of_ncard_ne_zero (by omega)
-  have : Finite (periodPoints2 φ T) := hfin
-  let e : periodPoints2 φ T ≃ Fin k := Finite.equivFinOfCardEq hT
+theorem exists_injective_fiber_enumeration {T : ℂ} (hk : 0 < k) (hT : (algHomFiber φ T).ncard = k) :
+    ∃ w : Fin k → A →ₐ[ℂ] ℂ, Function.Injective w ∧ range w = algHomFiber φ T := by
+  have hfin : (algHomFiber φ T).Finite := Set.finite_of_ncard_ne_zero (by omega)
+  have : Finite (algHomFiber φ T) := hfin
+  let e : algHomFiber φ T ≃ Fin k := Finite.equivFinOfCardEq hT
   refine ⟨fun i => e.symm i, Subtype.val_injective.comp e.symm.injective, ?_⟩
   rw [show (fun i => (e.symm i).1) = Subtype.val ∘ e.symm from rfl, e.symm.surjective.range_comp, Subtype.range_coe]
 
 theorem IsPolyBasis.det_eval_basis_ne_zero (hb : IsPolyBasis φ b) {T : ℂ} {w : Fin k → A →ₐ[ℂ] ℂ} (hw : Function.Injective w)
-    (hT : ∀ i, w i ∈ periodPoints2 φ T) : (Matrix.of fun i a => w i (b a)).det ≠ 0 := by
+    (hT : ∀ i, w i ∈ algHomFiber φ T) : (Matrix.of fun i a => w i (b a)).det ≠ 0 := by
   intro h0
   obtain ⟨l, hl, hV⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
   have hli := (linearIndependent_algHom_toLinearMap ℂ A ℂ).comp w hw
@@ -54,14 +54,14 @@ theorem IsPolyBasis.det_eval_basis_ne_zero (hb : IsPolyBasis φ b) {T : ℂ} {w 
   simp only [mul_left_comm _ ((q a).eval T)]
   rw [← Finset.mul_sum, h1, mul_zero]
 
-theorem IsPolyBasis.coeff_eq_zero_of_vanish_on_fiber (hb : IsPolyBasis φ b) {T : ℂ} (hk : 0 < k) (hT : (periodPoints2 φ T).ncard = k) {c : Fin k → ℂ}
-    (h : ∀ x ∈ periodPoints2 φ T, ∑ a, c a * x (b a) = 0) : c = 0 := by
+theorem IsPolyBasis.coeff_eq_zero_of_vanish_on_fiber (hb : IsPolyBasis φ b) {T : ℂ} (hk : 0 < k) (hT : (algHomFiber φ T).ncard = k) {c : Fin k → ℂ}
+    (h : ∀ x ∈ algHomFiber φ T, ∑ a, c a * x (b a) = 0) : c = 0 := by
   obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration hk hT
-  have hm : ∀ i, w i ∈ periodPoints2 φ T := fun i => hr ▸ mem_range_self i
+  have hm : ∀ i, w i ∈ algHomFiber φ T := fun i => hr ▸ mem_range_self i
   refine Matrix.eq_zero_of_mulVec_eq_zero (hb.det_eval_basis_ne_zero hw hm) (funext fun i => ?_)
   simpa only [Matrix.mulVec, dotProduct, Matrix.of_apply, mul_comm, Pi.zero_apply] using h _ (hm i)
 
-theorem eval_det_eq_det_eval_mul {T : ℂ} {w : Fin k → A →ₐ[ℂ] ℂ} (hT : ∀ i, w i ∈ periodPoints2 φ T) {h : Fin k → A}
+theorem eval_det_eq_det_eval_mul {T : ℂ} {w : Fin k → A →ₐ[ℂ] ℂ} (hT : ∀ i, w i ∈ algHomFiber φ T) {h : Fin k → A}
     {N : Matrix (Fin k) (Fin k) ℂ[X]} (hN : ∀ a, h a = ∑ a', aeval φ (N a a') * b a') :
     (Matrix.of fun i a => w i (h a)).det = N.det.eval T * (Matrix.of fun i a => w i (b a)).det := by
   have h1 : (Matrix.of fun i a => w i (h a)) =
@@ -71,16 +71,16 @@ theorem eval_det_eq_det_eval_mul {T : ℂ} {w : Fin k → A →ₐ[ℂ] ℂ} (hT
     exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
   rw [h1, Matrix.det_mul, Matrix.det_transpose, ← RingHom.map_det, mul_comm, coe_evalRingHom]
 
-theorem fiber_gram_eq_eval_det_sq {T : ℂ} {w : Fin k → A →ₐ[ℂ] ℂ} (hw : Function.Injective w) (hT : range w = periodPoints2 φ T)
+theorem fiber_gram_eq_eval_det_sq {T : ℂ} {w : Fin k → A →ₐ[ℂ] ℂ} (hw : Function.Injective w) (hT : range w = algHomFiber φ T)
     (h : Fin k → A) : traceGramDet φ h T = (Matrix.of fun i a => w i (h a)).det ^ 2 := by
-  have h1 : (Matrix.of fun a a' => ∑ᶠ x ∈ periodPoints2 φ T, x (h a) * x (h a')) =
+  have h1 : (Matrix.of fun a a' => ∑ᶠ x ∈ algHomFiber φ T, x (h a) * x (h a')) =
       (Matrix.of fun i a => w i (h a)).transpose * Matrix.of fun i a => w i (h a) := by
     ext a a'
     rw [Matrix.of_apply, ← hT, finsum_mem_range hw, finsum_eq_sum_of_fintype, Matrix.mul_apply]
     rfl
   rw [traceGramDet, h1, Matrix.det_mul, Matrix.det_transpose, pow_two]
 
-theorem IsPolyBasis.fiber_gram_ne_zero (hb : IsPolyBasis φ b) {T : ℂ} (hk : 0 < k) (hT : (periodPoints2 φ T).ncard = k) :
+theorem IsPolyBasis.fiber_gram_ne_zero (hb : IsPolyBasis φ b) {T : ℂ} (hk : 0 < k) (hT : (algHomFiber φ T).ncard = k) :
     traceGramDet φ b T ≠ 0 := by
   obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration hk hT
   rw [fiber_gram_eq_eval_det_sq hw hr]

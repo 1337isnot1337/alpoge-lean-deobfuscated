@@ -14,7 +14,7 @@ namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : WeightedSupportSystem W} {η l η' l' : ℝ} {G : LevelFunction W j} [W.IsDense]
 
-theorem exists_lift_cut_shifted_step (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G) (h' : PrimeCoordinates.Orthogonal2 p η' l') {S : Set ℝ}
+theorem exists_lift_cut_shifted_step (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.WindowParameterBounds p η l) (hG : Good D η l j G) (h' : PrimeCoordinates.WindowParameterBounds p η' l') {S : Set ℝ}
     (hS : MeasurableSet S) {x : LevelFunction W (j + 1)}
     (hx : O.Lift l'.toNNReal (S.indicator fun _ => l'.toNNReal) x) :
     ∃ q, O.Lift (upperThreshold η' l') (S.indicator (energy η' l')) q ∧ ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) →

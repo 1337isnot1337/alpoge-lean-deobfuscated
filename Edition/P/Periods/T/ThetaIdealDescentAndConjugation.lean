@@ -38,7 +38,7 @@ private theorem matches_theta_null_of_coordinates (M₀ : M ≠ 0) (h₄ : 4 ∣
   have value : thetaCharacteristicPhase b * thetaChar Ω (point2 b) = 0 :=
     (theta_constant_eq_phase_mul_char h.1 b).symm.trans ((congrFun hκ b).trans (zero_mul _))
   have e : thetaChar Ω (point2 b) = 0 := (mul_eq_zero.1 value).resolve_left (Complex.exp_ne_zero _)
-  rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, smul_zero, zero_add, e, mul_zero, Pi.zero_apply]
+  rw [Transcendence.K.scaledTranslatedThetaChar, translateWitt, smul_zero, zero_add, e, mul_zero, Pi.zero_apply]
 
 private theorem exists_thetaConstant_values (z : AlgebraicThetaPoint g M K) (M₀ : M ≠ 0) :
     ∃ y : ThetaCharacteristic g M → K, LatticeDescription z.i y (thetaConstant M z.Ω) := by

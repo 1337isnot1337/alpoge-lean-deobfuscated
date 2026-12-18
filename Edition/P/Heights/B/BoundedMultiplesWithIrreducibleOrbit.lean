@@ -1,6 +1,8 @@
 /- Reading edition
 Combines subgroup closure, bounded period projections and rational torsion estimates to
 find a bounded positive multiple whose cyclic orbit has a prime vanishing ideal.
+Warning: the local name `hPrimeVanishing` denotes the prime
+vanishing disjunction for the orbit, not a nonvanishing evaluation.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds
@@ -31,7 +33,7 @@ theorem ThetaVanishingIdeal.comp3 {g h C C' : ℕ} {Ω : Matrix (Fin g) (Fin g) 
 theorem ThetaVanishingIdeal.twice_eight_mul_le_ack_five (slot_degree_growth_bounds : TowerGrowthBounds) (g : ℕ) (h : 0 < g) : 2 * (8 * g) ≤ ack 5 g :=
   ((ThetaVanishingIdeal.twice_eight_mul_le_tower_factorial g _ rfl).trans (slot_degree_growth_bounds.2.2.1 0 g (g + 16) ((Nat.add_le_add_left (by norm_num) g).trans (slot_degree_growth_bounds.2.1 0 g)))).trans (slot_degree_growth_bounds.2.2.2.2.1 (0 + 1) (by norm_num) g h)
 
-theorem ThetaVanishingIdeal.exists_torsion_mul_eval_ne_zero (hul : SubgroupClosurePeriodSubspace) {g : ℕ} {I G : Type} [Fintype I] [AddCommGroup G] {e : Q →+* ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {u : AddSubgroup ((Fin g → ℂ) × G)}
+theorem ThetaVanishingIdeal.exists_period_subspace_prime_vanishing (hul : SubgroupClosurePeriodSubspace) {g : ℕ} {I G : Type} [Fintype I] [AddCommGroup G] {e : Q →+* ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {u : AddSubgroup ((Fin g → ℂ) × G)}
     {H : Matrix (Fin g) (Fin g) ℂ} {ϑ : (Fin g → ℂ) → I → ℂ} {x : G → I → Q} (F : FaithfulThetaEmbedding e Λ u H ϑ x) {z : Fin g → ℂ} {a : G} (h : (z, a) ∈ u) :
     ∃ U : Submodule ℂ (Fin g → ℂ), (∀ z ∈ U, z ∈ Submodule.span ℝ (U ∩ Λ : Set _)) ∧ (∃ m : ℕ, m ≠ 0 ∧ ∃ l ∈ Λ, m • z - l ∈ U) ∧ ∀ n : ℕ, n ≠ 0 → ∀ l ∈ Λ, n • z - l ∈ U →
       ∀ p q, VanishesToOrder (fun m : ℤ => x (m • n • a)) (p * q) → VanishesToOrder (fun m : ℤ => x (m • n • a)) p ∨ VanishesToOrder (fun m : ℤ => x (m • n • a)) q := by
@@ -66,25 +68,25 @@ theorem bounded_multiple_with_prime_vanishing (slot_degree_growth_bounds : Canon
     obtain ⟨b, hb⟩ := ThetaVanishingIdeal.on hFProp.sg (N *ᵥ z₀)
     rw [← hb]
     exact (hFProp.inducedMap b _).2 (i N h z₀ _ b h₀ hb)
-  obtain ⟨U, u1, ⟨k, hK6, l, hl, hk⟩, exists_torsion_mul_eval_ne_zero⟩ := ThetaVanishingIdeal.exists_torsion_mul_eval_ne_zero hul F (hTransfer ψ f N₁ hf n1)
+  obtain ⟨U, u1, ⟨k, hK6, l, hl, hk⟩, hPrimeVanishing⟩ := ThetaVanishingIdeal.exists_period_subspace_prime_vanishing hul F (hTransfer ψ f N₁ hf n1)
   have hImageEq : remaining_condition s.W '' standardLattice2 (8 * A.dim) = Λ := Set.ext fun z => ⟨by rintro ⟨b, hb, rfl⟩; exact (hFProp.localShiftPoint b).2 hb, fun h => by
     obtain ⟨b, rfl⟩ := ThetaVanishingIdeal.on hFProp.sg z
     exact ⟨b, (hFProp.localShiftPoint b).1 h, rfl⟩⟩
-  obtain ⟨n, C', y, N, n0, nb, ratSymp, hYCoord, radiusBound, adjointPairs, hkAddTwo⟩ := torsion_bound_of_projection_inputs _ s.e s.W s.κ s.ε s.θ s.hFinMod s.k s.fd.1
+  obtain ⟨n, C', y, N, n0, nb, hIsogenyBounded, hYCoord, hRemainingEq, adjointPairs, hkAddTwo⟩ := torsion_bound_of_projection_inputs _ s.e s.W s.κ s.ε s.θ s.hFinMod s.k s.fd.1
     (fun γ M M0 => (s.law γ M M0).imp fun _ h => ⟨h.1, h.2.1, trivial⟩) U (by rw [hImageEq]; exact u1)
   have hNLam : N *ᵥ l ∈ Λ := by
     obtain ⟨b, rfl⟩ := ThetaVanishingIdeal.on hFProp.sg l
     have hb := (hFProp.localShiftPoint b).1 hl
     obtain ⟨a, rfl⟩ := ThetaArithmetic.T.exists_rational_of_nsmul_mem_lattice (x := b) one_ne_zero (by rw [one_smul]; exact hb)
-    rw [← radiusBound]
+    rw [← hRemainingEq]
     exact (hFProp.localShiftPoint _).2 (ThetaArithmetic.T.cast_mem_lattice_iff.2 (hYCoord a (ThetaArithmetic.T.cast_mem_lattice_iff.1 hb)))
-  have e2 : ∀ a, remaining_condition s.W (withTensor ((y ∘ₗ ψ) a)) = (N * N₁) *ᵥ remaining_condition s.X.Ω (withTensor a) := fun a => by rw [← mulVec_mulVec, ← n1]; exact radiusBound _
+  have e2 : ∀ a, remaining_condition s.W (withTensor ((y ∘ₗ ψ) a)) = (N * N₁) *ᵥ remaining_condition s.X.Ω (withTensor a) := fun a => by rw [← mulVec_mulVec, ← n1]; exact hRemainingEq _
   have h2 : y ∘ₗ ψ ∈ s.Hom := ⟨⟨_, e2⟩, fun a h => hYCoord _ (hψ.2 a h)⟩
   obtain ⟨G, hG⟩ := ind K A m c s T x τ ρ periodPoints
   obtain ⟨f', i'⟩ : ∃ f', InducedByPeriodMap s ρ (y ∘ₗ ψ) f' := ⟨_, (hG _ h2).1⟩
   have a' := hTransfer _ f' _ i' e2
   rw [← mulVec_mulVec] at a'
-  generalize N₁ *ᵥ z₀ = z at a' hk exists_torsion_mul_eval_ne_zero
+  generalize N₁ *ᵥ z₀ = z at a' hk hPrimeVanishing
   have hFinOrder : IsOfFinAddOrder (f' (up A P)) := isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨k, Nat.pos_of_ne_zero hK6, F.base.ker.2 _ (by
     have q := adjointPairs _ hk
     rw [mulVec_sub, mulVec_smul] at q
@@ -94,11 +96,11 @@ theorem bounded_multiple_with_prime_vanishing (slot_degree_growth_bounds : Canon
   have hB := tor conjReindex _ T _ s.k _ _ x _ _ (model_bound_of_growth_and_coordinates K A m c s T x τ ρ periodPoints regularOfDiff) ((fin _ _ T s.e Λ u H ϑ x F).1 _ (ThetaVanishingIdeal.twice_eight_mul_le_ack_five slot_degree_growth_bounds _ g1))
   have ho := ThetaVanishingIdeal.addOrderOf_le_of_nsmul_mem (S := {a | Corresponds s.k (x a) ∧ IsOfFinAddOrder a}) (a := f' (up A P)) (fun j => ⟨by
     rw [← map_nsmul, ← map_nsmul]
-    exact (rat K A m c s T x τ ρ periodPoints _ h2 f' _ i' (ThetaVanishingIdeal.comp3 hFProp.sg scaleChain ratSymp) _).1, hFinOrder.nsmul⟩) hB
+    exact (rat K A m c s T x τ ρ periodPoints _ h2 f' _ i' (ThetaVanishingIdeal.comp3 hFProp.sg scaleChain hIsogenyBounded) _).1, hFinOrder.nsmul⟩) hB
   have hOrderPos := Nat.mul_pos hFinOrder.addOrderOf_pos n0
   have hNsmul := u.nsmul_mem a' (addOrderOf (f' (up A P)))
   rw [Prod.smul_mk, addOrderOf_nsmul_eq_zero] at hNsmul
-  refine ⟨_, hOrderPos, ThetaVanishingIdeal.mul_le_pow_of_pow_bounds finrank_pos s.fd.2 ho nb (ack_le_ack (by norm_num : 7 ≤ 8) le_rfl) ((ack_discriminant_bounds_of_growth _).1 g1).1, exists_torsion_mul_eval_ne_zero _ hOrderPos.ne' _ ((F.base.ker.1 _).1 hNsmul) ?_⟩
+  refine ⟨_, hOrderPos, ThetaVanishingIdeal.mul_le_pow_of_pow_bounds finrank_pos s.fd.2 ho nb (ack_le_ack (by norm_num : 7 ≤ 8) le_rfl) ((ack_discriminant_bounds_of_growth _).1 g1).1, hPrimeVanishing _ hOrderPos.ne' _ ((F.base.ker.1 _).1 hNsmul) ?_⟩
   rw [mul_smul, ← smul_sub, ← neg_sub]
   exact nsmul_mem (neg_mem (hkAddTwo z)) _
 end CanonicalHeights2.P

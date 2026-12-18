@@ -63,7 +63,7 @@ variable {σ γ' : Type} [Fintype σ] [DecidableEq σ] {s r r' g : ℕ} (𝓛 : 
   (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin r) F) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F)
   (ν : Matrix (Fin r') (σ ⊕ Fin r) F)
 
-theorem quotOfSize_boxCoord_normalizedColumns (hB : PolynomialBoundProperties) (hT : ImplicitDerivativeQuotientBound) (hS : 𝓛.Size2 g) (hBound27 : FieldInequalityAt 𝓛 c₀ x V A)
+theorem quotOfSize_boxCoord_normalizedColumns (hB : PolynomialBoundProperties) (hT : ImplicitDerivativeQuotientBound) (hS : 𝓛.Size2 g) (hBound27 : IsTangentFrameAt 𝓛 c₀ x V A)
     (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (k : Incidence (σ ⊕ Fin r) s 𝓛.s r') :
     QuotOfSize2 (liftedSizeBound2 (card σ + r) g + g + 1) (Sum.elim (Sum.elim c₀ c') x)
       (boxCoord (normalizedColumnExchange ε x V A ν) k) := by
@@ -101,7 +101,7 @@ theorem card_adaptedRescalingIndex_le (hr' : r' ≤ card σ) :
   nlinarith
 
 theorem quotOfSize_ratio_eval (hB : PolynomialBoundProperties) (hT : ImplicitDerivativeQuotientBound) (hQ : QuotientOfSizeTransfer) (hS : 𝓛.Size2 g)
-    (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ) (W D l' b : ℕ)
+    (hBound27 : IsTangentFrameAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ) (W D l' b : ℕ)
     {y : F} (P Q : MvPolynomial (Incidence (σ ⊕ Fin r) s 𝓛.s r') ℤ) (hP : Bounded2 b P) (hQb : Bounded2 b Q)
     (hb : b ≤ boxPolynomialSizeBound (card σ + r) W D l' + liftedSizeBound2 (card σ + r) g)
     (hYEq12 : y = aeval (boxCoord (normalizedColumnExchange ε x V A ν)) P / aeval (boxCoord (normalizedColumnExchange ε x V A ν)) Q) (hy : y ≠ 0) :
@@ -132,11 +132,11 @@ theorem quotOfSize_ratio_eval (hB : PolynomialBoundProperties) (hT : ImplicitDer
     _ = 100 * (C + t + 3) * (N + 1) ^ 2 * (t + g + 2) := by ring
 
 theorem quotOfSize_chart_value (hB : PolynomialBoundProperties) (hT : ImplicitDerivativeQuotientBound) (hQ : QuotientOfSizeTransfer) (hN : CertificateMapCompatibility)
-    (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l))
+    (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hBound27 : IsTangentFrameAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l))
     (hr' : r' ≤ card σ) (D W l' : ℕ) (κ : GaussianRayAgreement σ s 𝓛.s r) (hκ : κ.Regular2 (normalizedColumnExchange ε x V A ν) W) {y : F}
     (hy0 : y ≠ 0) (hy : y = κ.base_proof (normalizedColumnExchange ε x V A ν) ∨ (∃ i, y = κ.leadingMinor (normalizedColumnExchange ε x V A ν) i) ∨
-      y = (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l').1 / (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l').2.1 ∨
-      ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange ε x V A ν) i).1 / (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange ε x V A ν) i).2.1) :
+      y = (κ.coordinateProductMinorRatioTuple (normalizedColumnExchange ε x V A ν) D W l').1 / (κ.coordinateProductMinorRatioTuple (normalizedColumnExchange ε x V A ν) D W l').2.1 ∨
+      ∃ i, y = (κ.systemVarData (normalizedColumnExchange ε x V A ν) i).1 / (κ.systemVarData (normalizedColumnExchange ε x V A ν) i).2.1) :
     QuotOfSize2 (certificateHeightBound (card σ + r) g W D l') (Sum.elim (Sum.elim c₀ c') x) y := by
   set z := normalizedColumnExchange ε x V A ν
   set gen := universalBox (σ ⊕ Fin r) s 𝓛.s r'
@@ -177,8 +177,8 @@ theorem point_size_bound_reduction_holds : RequiredCoordinateBoundsReduction := 
   classical
   obtain ⟨hfin, hSpec⟩ := hL σ s 𝓛.s r W
   let T : GaussianRayAgreement σ s 𝓛.s r → Finset F := fun κ => insert (κ.base_proof z)
-    (insert ((κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1)
-      (Finset.univ.image (κ.leadingMinor z) ∪ Finset.univ.image fun i => (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1))
+    (insert ((κ.coordinateProductMinorRatioTuple z D W l').1 / (κ.coordinateProductMinorRatioTuple z D W l').2.1)
+      (Finset.univ.image (κ.leadingMinor z) ∪ Finset.univ.image fun i => (κ.systemVarData z i).1 / (κ.systemVarData z i).2.1))
   let U : Finset F := (Finset.univ.image (boxCoord z) ∪ {aeval x (jacobian5 fun i => subst c₀ (𝓛.ρ i)),
       (Matrix.of fun i j => if i ∈ Finset.univ.map 𝓛.e then (if i = j then 1 else 0)
         else evaluationHom2 c₀ (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det,
@@ -197,7 +197,7 @@ theorem point_size_bound_reduction_holds : RequiredCoordinateBoundsReduction := 
           (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))))
       · exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
       · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
-          (Finset.mem_union_right _ (Finset.mem_image_of_mem (fun i => (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1)
+          (Finset.mem_union_right _ (Finset.mem_image_of_mem (fun i => (κ.systemVarData z i).1 / (κ.systemVarData z i).2.1)
             (Finset.mem_univ i))))
   have hTCard : ∀ κ, (T κ).card ≤ card σ + r + 3 + card (SystemVarIndex (σ ⊕ Fin r) r' r) := by
     intro κ

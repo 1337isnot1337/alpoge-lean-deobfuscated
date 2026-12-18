@@ -21,7 +21,7 @@ theorem optimal_count_bound_rational (f : IsTrivialOn) {𝒯} {𝔉 : Coordinate
   intro V hV
   have hMatrixHeight3 := f.bounded8 g M 𝒯 hl
   have hFAux := f.hSiegelLift g M 𝒯 hl hG
-  have hGood18 : IsCutOutByHomogeneousEquations (siegelProof g) (bound_of_combined_polynomial_families M) (⊥ : Subfield ℂ) δ V := hV.imp fun 𝒢 h => ⟨fun P hP => ⟨(h.1 P hP).1, fun m => by
+  have hGood18 : IsCutOutByHomogeneousEquations (siegelProof g) (thetaConstantAtLevel M) (⊥ : Subfield ℂ) δ V := hV.imp fun 𝒢 h => ⟨fun P hP => ⟨(h.1 P hP).1, fun m => by
     obtain ⟨q, hq⟩ := (h.1 P hP).2 m
     exact hq ▸ SubfieldClass.ratCast_mem (⊥ : Subfield ℂ) q⟩, h.2⟩
   have hK : negStep.HasBoundedFieldPresentation 1 ⊥ := ⟨0, Fin.elim0, algebraicIndependent_empty_type, fun i => i.elim0, ⊥, inferInstance,
@@ -34,7 +34,7 @@ theorem optimal_count_bound_rational (f : IsTrivialOn) {𝒯} {𝔉 : Coordinate
     refine Eq.trans (congrArg _ ?_) Complex.exp_two_pi_mul_I
     push_cast
     field_simp
-  have hX' : ∀ d, ∀ p ∈ siegelProof g, F.BoundedAlgebraicDegree ⊥ d (bound_of_combined_polynomial_families M p) → ∃ N ≤ b * d ^ b, HasSpecialLevel M (pointSpecialClosure M p) N := fun d p hp hd => by
+  have hX' : ∀ d, ∀ p ∈ siegelProof g, F.BoundedAlgebraicDegree ⊥ d (thetaConstantAtLevel M p) → ∃ N ≤ b * d ^ b, HasSpecialLevel M (pointSpecialClosure M p) N := fun d p hp hd => by
     obtain ⟨𝔥, n, h1, h2, h3, h4⟩ := hX d p hp hd
     exact ⟨n, h4, (((f.reduction_spec g _ 𝒯 hl).2.2 p hp).2.2 n).2 ⟨𝔥, h1, h2, h3⟩⟩
   have hcard : Fintype.card (LayeredIndex g M) = M ^ (2 * g) := by simp [two_mul]
@@ -75,7 +75,7 @@ theorem componentBounds_of_count (f : IsTrivialOn) {C : ℕ → ℕ} (hl : logT 
     (fun W hW => ⟨translates_finite f.hLTwo hidx hinv Γ hW, fun γ _ => hAuxProp γ W hW⟩)
     (fun S hS γ _ => (f.reduction_spec g M _ hl).2.1 S hS γ) (special_iff_exists_level_special f.hLTwo hl hΓ)
     (f.hDyadicTheta _ _ _ _ _ _ _ _ _ hMatrixHeight3 (f.hSiegelLift g M _ hl hG)).1 hV
-  have hsub : {W | Optimal2 (forms2 Γ) Γ V W} ⊆ relfinrank_bounds_of_orbit_card Γ '' {W | OptimalWithin2 M V W} :=
+  have hsub : {W | Optimal2 (forms2 Γ) Γ V W} ⊆ orbitSet Γ '' {W | OptimalWithin2 M V W} :=
     fun W' hW' => let ⟨W, h1, h2, _⟩ := (hq W' hW').1; ⟨W, h1, h2⟩
   refine ⟨(hfin.image _).subset hsub, (((Set.ncard_le_ncard hsub (hfin.image _)).trans (Set.ncard_image_le hfin)).trans
     hn).trans (Nat.le_self_pow two_ne_zero _), fun W' hW' j => ?_⟩

@@ -33,7 +33,7 @@ theorem IsProjectiveTorusParametrization.dense_torsion_representatives (h : IsPr
   · rw [dist_self_sub_right, norm_smul, norm_inv, Real.norm_natCast, inv_mul_lt_iff₀ n0]
     exact (hR w hMem115).trans_lt ((div_lt_iff₀ hε).1 ((le_max_right _ _).trans_lt hn))
 
-theorem IsProjectiveTorusParametrization.additionLawsExistIff (h : IsProjectiveTorusParametrization e Λ X) {J : Type} [Fintype J] (T : (J → E) →L[ℂ] E)
+theorem IsProjectiveTorusParametrization.hasMultihomogeneousRepresentation_comp_linear (h : IsProjectiveTorusParametrization e Λ X) {J : Type} [Fintype J] (T : (J → E) →L[ℂ] E)
     (hT : ∀ z, (∀ j, z j ∈ Λ) → T z ∈ Λ) :
     HasMultihomogeneousRepresentation e (fun (z : J → E) j => X (z j)) fun z => X (T z) := by
   have a1 : ∀ j, AnalyticOnNhd ℂ (fun z : J → E => X (z j)) Set.univ := fun j =>
@@ -60,11 +60,11 @@ theorem IsProjectiveTorusParametrization.additionLawsExistIff (h : IsProjectiveT
       exact hT _ fun j => (h.inj _ _).1 (k j))
   intro a₀
   obtain ⟨p, d, p1, p2, hPSpec⟩ := R ⟨a₀, trivial⟩
-  obtain ⟨B, l, π, l1, routing_lower_bound, hSlot5, hDecomp42⟩ := exists_coefficient_projections (σ := Σ _ : J, ι) e
+  obtain ⟨B, l, π, l1, hCoeffProj, hSlot5, hDecomp42⟩ := exists_coefficient_projections (σ := Σ _ : J, ι) e
   obtain ⟨k₀, h₀⟩ := Function.ne_iff.1 p2
   obtain ⟨b, hb⟩ := not_forall.1 (mt (hDecomp42 (p k₀) _) h₀)
   have hHomogeneous15 : ∀ k, IsWeightedHomogeneous (fun s : Σ _ : J, ι => Finsupp.single s.1 1) (π b (p k)) d :=
-    fun k m hm => p1 k fun c => hm (by rw [routing_lower_bound, c, map_zero])
+    fun k m hm => p1 k fun c => hm (by rw [hCoeffProj, c, map_zero])
   refine ⟨fun k => π b (p k), d, hHomogeneous15, Function.ne_iff.2 ⟨k₀, hb⟩, fun a => ?_⟩
   have key : ∀ k k', eval₂ e (fun s => X (a s.1) s.2) (π b (p k)) * X (T a) k' =
       eval₂ e (fun s => X (a s.1) s.2) (π b (p k')) * X (T a) k := fun k k' => by

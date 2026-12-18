@@ -22,30 +22,30 @@ namespace Filtration2
 variable {L : Type*} [CompleteValuedLattice L]
 
 theorem valid_const (c : ℝ) : IsFiltration (L := L) fun a => if a ≤ c then ⊤ else ⊥ :=
-  hFiltration5.valid_const c
+  RealFiltrations.valid_const c
 def const (c : ℝ) : Filtration2 L := of_dist_le2 (fun a => if a ≤ c then ⊤ else ⊥) (valid_const c)
 theorem valid_indicator (S : L) : IsFiltration fun a : ℝ => if a ≤ 0 then ⊤ else if a ≤ 1 then S else ⊥ :=
-  hFiltration5.valid_indicator S
+  RealFiltrations.valid_indicator S
 def indicator2 (S : L) : Filtration2 L := of_dist_le2 (fun a => if a ≤ 0 then ⊤ else if a ≤ 1 then S else ⊥) (valid_indicator S)
 theorem valid_translate (x : Filtration2 L) (c : ℝ) : IsFiltration fun a => x.step (a - c) :=
-  hFiltration5.valid_translate x c
+  RealFiltrations.valid_translate x c
 def translate2 (x : Filtration2 L) (c : ℝ) : Filtration2 L := of_dist_le2 (fun a => x.step (a - c)) (valid_translate x c)
 theorem valid_scale (t : ℝ≥0) (x : Filtration2 L) :
     IsFiltration fun a => if t = 0 then (const 0 : Filtration2 L).step a else x.step (a / t) := by
   by_cases h : t = 0
   · simpa only [if_pos h] using (const 0 : Filtration2 L).isFiltration_step
   · simpa only [if_neg h] using
-      hFiltration5.valid_dilate x (NNReal.coe_pos.2 (pos_iff_ne_zero.2 h))
+      RealFiltrations.valid_dilate x (NNReal.coe_pos.2 (pos_iff_ne_zero.2 h))
 def scale_transfer_props (t : ℝ≥0) (x : Filtration2 L) : Filtration2 L :=
   of_dist_le2 (fun a => if t = 0 then (const 0 : Filtration2 L).step a else x.step (a / t)) (valid_scale t x)
 theorem valid_truncate (A : ℝ≥0) (x : Filtration2 L) :
     IsFiltration fun a => if a ≤ -A then ⊤ else if a ≤ A then x.step a else ⊥ :=
-  hFiltration5.valid_truncate A x
+  RealFiltrations.valid_truncate A x
 def truncate2 (A : ℝ≥0) (x : Filtration2 L) : Filtration2 L :=
   of_dist_le2 (fun a => if a ≤ -A then ⊤ else if a ≤ A then x.step a else ⊥) (valid_truncate A x)
 theorem valid_discretize (δ θ : ℝ) (hδ : 0 < δ) (x : Filtration2 L) :
     IsFiltration fun a => x.step (θ + δ * ⌈(a - θ) / δ⌉) :=
-  hFiltration5.valid_discretize θ hδ x
+  RealFiltrations.valid_discretize θ hδ x
 def discretize (δ θ : ℝ) (hδ : 0 < δ) (x : Filtration2 L) : Filtration2 L :=
   of_dist_le2 (fun a => x.step (θ + δ * ⌈(a - θ) / δ⌉)) (valid_discretize δ θ hδ x)
 private theorem map_bot_eq_bot_of_val_eq {L' : Type*} [CompleteValuedLattice L'] {f : L →o L'} (hWitness : ∀ a, val (f a) = val a) :
@@ -53,7 +53,7 @@ private theorem map_bot_eq_bot_of_val_eq {L' : Type*} [CompleteValuedLattice L']
   CompleteValuedLattice.eq_bot_of_val_nonpos ((hWitness ⊥).trans_le CompleteValuedLattice.val_bot.le)
 theorem valid_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a)
     (ht : f ⊤ = ⊤) (x : Filtration2 L) : IsFiltration fun a => f (x.step a) :=
-  hFiltration5.valid_map_bounded f.monotone (C := 1) (fun a b _ => by simp [hWitness]) ht
+  RealFiltrations.valid_map_bounded f.monotone (C := 1) (fun a b _ => by simp [hWitness]) ht
     (map_bot_eq_bot_of_val_eq hWitness) x
 def map2 {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
     (x : Filtration2 L) : Filtration2 L' := of_dist_le2 (fun a => f (x.step a)) (valid_map f hWitness ht x)
@@ -61,33 +61,33 @@ theorem valid_map_bounded {L' : Type*} [CompleteValuedLattice L'] (f : L →o L'
     (hWitness : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ C * (val a - val b)) (ht : f ⊤ = ⊤)
     (hb : f ⊥ = ⊥) (x : Filtration2 L) :
     IsFiltration fun a => f (x.step a) :=
-  hFiltration5.valid_map_bounded f.monotone hWitness ht hb x
+  RealFiltrations.valid_map_bounded f.monotone hWitness ht hb x
 def mapBounded {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C : ℝ)
     (hWitness : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ C * (val a - val b)) (ht : f ⊤ = ⊤)
     (hb : f ⊥ = ⊥) (x : Filtration2 L) :
     Filtration2 L' := of_dist_le2 (fun a => f (x.step a)) (valid_map_bounded f C hWitness ht hb x)
 theorem valid_sum (x y : Filtration2 L) :
     IsFiltration fun c => ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a) :=
-  hFiltration5.valid_sum x y
+  RealFiltrations.valid_sum x y
 def sum2 (x y : Filtration2 L) : Filtration2 L :=
   of_dist_le2 (fun c => ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a)) (valid_sum x y)
-structure FrobeniusData (φ : ℝ → ℝ) : Prop where
+structure MonotoneWithLinearGrowth (φ : ℝ → ℝ) : Prop where
   mono : Monotone φ
-  card_weightLevel_sqrt_growth : ∃ C, ∀ a, |φ a| ≤ C * (1 + |a|)
-theorem levelSets_lp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) :
+  linear_growth : ∃ C, ∀ a, |φ a| ≤ C * (1 + |a|)
+theorem levelSets_lp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) :
     IsFiltration fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b :=
-  h.card_weightLevel_sqrt_growth.elim fun _ hC => hFiltration5.levelSets_lp h.mono hC x
-def comp (φ : ℝ → ℝ) (h : FrobeniusData φ) (x : Filtration2 L) : Filtration2 L :=
+  h.linear_growth.elim fun _ hC => RealFiltrations.levelSets_lp h.mono hC x
+def comp (φ : ℝ → ℝ) (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : Filtration2 L :=
   of_dist_le2 (fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b) (levelSets_lp h x)
 theorem valid_finite_sup {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h : ⨆ i ∈ s, S i = ⊤) :
     IsFiltration fun a => ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i :=
-  hFiltration5.valid_finite_sup s S β h
+  RealFiltrations.valid_finite_sup s S β h
 def join2 {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h : ⨆ i ∈ s, S i = ⊤) : Filtration2 L :=
   of_dist_le2 (fun a => ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i) (valid_finite_sup s S β h)
 theorem valid_sup (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊔ y.step a :=
-  hFiltration5.valid_sup x y
+  RealFiltrations.valid_sup x y
 theorem valid_inf (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊓ y.step a :=
-  hFiltration5.valid_inf x y
+  RealFiltrations.valid_inf x y
 instance : Lattice (Filtration2 L) where
   le x y := ∀ a, x.step a ≤ y.step a
   le_refl _ _ := le_rfl
@@ -149,7 +149,7 @@ theorem translate2_translate2 (x : Filtration2 L) (c d : ℝ) :
     (mapBounded f C hWitness ht hb x).step a = f (x.step a) := rfl
 theorem step_sum (x y : Filtration2 L) (c : ℝ) :
     (sum2 x y).step c = ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a) := rfl
-theorem step_comp (φ : ℝ → ℝ) (h : FrobeniusData φ) (x : Filtration2 L) (a : ℝ) :
+theorem step_comp (φ : ℝ → ℝ) (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) (a : ℝ) :
     (comp φ h x).step a = ⨆ b ∈ {b | a ≤ φ b}, x.step b := rfl
 theorem step_finite_sup {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h) (a : ℝ) :
     (join2 s S β h).step a = ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i := rfl
@@ -159,15 +159,15 @@ theorem coe_step_restrict (b a : L) [Fact (b ≤ a)] (x : Filtration2 L) (c : �
     ((upper_companion b a x).step c).1 = x.step c ⊓ a ⊔ b := rfl
 theorem ext_of_dense {x y : Filtration2 L} {D : Set ℝ} (hD : Dense D) (h : ∀ a ∈ D, x.step a = y.step a) :
     x = y :=
-  le_antisymm (hFiltration5.step_le_of_dense hD fun b hb => (h b hb).le)
-    (hFiltration5.step_le_of_dense hD fun b hb => (h b hb).ge)
+  le_antisymm (RealFiltrations.step_le_of_dense hD fun b hb => (h b hb).le)
+    (RealFiltrations.step_le_of_dense hD fun b hb => (h b hb).ge)
 theorem le_of_dense {x y : Filtration2 L} {D : Set ℝ} (hD : Dense D) (h : ∀ a ∈ D, x.step a ≤ y.step a) :
     x ≤ y :=
-  hFiltration5.step_le_of_dense hD h
+  RealFiltrations.step_le_of_dense hD h
 theorem exists_finite_step_representation {x : Filtration2 L} (hx : (Set.range x.step).Finite) :
     ∃ (n : ℕ) (β : Fin (n + 1) → ℝ),
     StrictMono β ∧ x.step (β 0) = ⊤ ∧ ∀ a, x.step a = ⨆ i, ⨆ _ : a ≤ β i, x.step (β i) :=
-  hFiltration5.exists_finite_step_representation hx
+  RealFiltrations.exists_finite_step_representation hx
 section ValuationPreservingMaps
 variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
 include hWitness in

@@ -128,7 +128,7 @@ theorem chart_form_transformation_assembly : ProjectiveGeometryInputs → Determ
   refine ⟨?_, fun t x m β w hw => ?_, fun p y β => analytic_and_tripleForm_formula⟩
   · have k := fun x => hP.periodPoints2 ℂ (RingHom.id ℂ) _ ((cl _).1.2 (hQ x).2.self_of_nhds.2.1)
     choose B hB using fun x => (k x).1
-    have key : ∀ (c : ComplexChart (σ.r * σ.n) Z.M) p x β, Orthogonal2 G' ε c p x → eval (p (c x)) (P.h β) ≠ 0 →
+    have key : ∀ (c : ComplexChart (σ.r * σ.n) Z.M) p x β, IsRegularProjectiveLiftAt G' ε c p x → eval (p (c x)) (P.h β) ≠ 0 →
         chartDensity (fun x => P.liftValue (RingHom.id ℂ) (B x) (Q x (chartAt (E (σ.r * σ.n)) x x))
           (pairPartialDeriv (Q x) (chartAt (E (σ.r * σ.n)) x x))) c (c x) = P.liftValue (RingHom.id ℂ) β (p (c x)) (pairPartialDeriv p (c x)) := by
       intro c p x β hp h0

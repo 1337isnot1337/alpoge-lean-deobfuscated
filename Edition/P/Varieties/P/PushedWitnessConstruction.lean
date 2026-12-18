@@ -36,7 +36,7 @@ theorem exists_deformation_difference (cl : ProjectiveConeFacts) (h : ∀ j, (G 
   rw [← smul_inv_smul₀ a0 η', eq_add_of_sub_eq (eq_neg_of_add_eq_zero_right hc), smul_add, smul_neg, smul_smul, neg_smul, add_comm]
 
 theorem chart_change_tangent_span (o : ProjectiveGeometryInputs) {X : KahlerManifold n} {ε : X.M → SquareMatrix N} {c c' : ComplexChart n X.M} {p p' : E n → E N} {z : X.M} (hc : IsHolomorphicChart c) (hc' : IsHolomorphicChart c')
-    (q : Orthogonal2 G ε c p z) (q' : Orthogonal2 G ε c' p' z) {s s' a b : ℂ} {D D' : E N} (s0 : s ≠ 0) (hSPrimeNe : s' ≠ 0)
+    (q : IsRegularProjectiveLiftAt G ε c p z) (q' : IsRegularProjectiveLiftAt G ε c' p' z) {s s' a b : ℂ} {D D' : E N} (s0 : s ≠ 0) (hSPrimeNe : s' ≠ 0)
     (e : s' • p' (c' z) = a • s • p (c z)) (e' : D' = a • D + b • s • p (c z)) :
     fromChartDeriv c' (c' z) (toP c (c z) (tangentProjection2 p (fun _ => s⁻¹ • D) (c z))) = tangentProjection2 p' (fun _ => s'⁻¹ • D') (c' z) := by
   obtain ⟨a1, -, a3, hDerivBound8, -⟩ := o.D1 n X
@@ -63,7 +63,7 @@ theorem pushed_witness_exists_of_inputs : ProjectiveGeometryInputs → pushedPoi
   intro o pa σ J J' _ _ p U G G' P hP G₁ g f₁ ga hg y m Z ε X ε₁ ψ v μ ν i₀ _ _ _ v₀ _
   have A := pa σ J J' p U G G' P hP G₁ g f₁ ga hg y m
   suffices h : ∀ (i : Fin σ.r) (z : Z.M), ∃ w : E σ.n, ∀ x η β (c' : ComplexChart σ.n X.M) p₁ (s : ℂ), ε z = projectorMatrix x →
-      isOrthogonalDeformationLift (G' y) (isVector_sum_elim σ.d' G' y v) x η → eval x ((P y).h β) ≠ 0 → IsHolomorphicChart c' → Orthogonal2 (G₁ y) ε₁ c' p₁ (ψ i z) →
+      isOrthogonalDeformationLift (G' y) (isVector_sum_elim σ.d' G' y v) x η → eval x ((P y).h β) ≠ 0 → IsHolomorphicChart c' → IsRegularProjectiveLiftAt (G₁ y) ε₁ c' p₁ (ψ i z) →
       push P g β i (x, y) = s • p₁ (c' (ψ i z)) → fromChartDeriv c' (c' (ψ i z)) w =
         tangentProjection2 p₁ (fun _ => s⁻¹ • fderiv ℂ (push P g β i) (x, y) (η, v)) (c' (ψ i z)) by
     choose w hw using h

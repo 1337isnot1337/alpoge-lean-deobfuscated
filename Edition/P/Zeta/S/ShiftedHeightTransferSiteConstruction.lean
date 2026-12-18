@@ -102,7 +102,7 @@ theorem shifted_b_eq_translateWitt_sub (y : h.W.M.F) {n : s.matrixBlock.stageFac
 
 end ShiftedSiteHelpers
 
-theorem joinedRays : ∀ x x' : PartitionPath CoordSlot, x.IsAdapted2 → x'.IsAdapted2 → Filtration2.IsOpposite (h.W.F x) (h.W.F x') →
+theorem joinedRays : ∀ x x' : PartitionPath CoordSlot, x.IsFinitelyAdapted → x'.IsFinitelyAdapted → Filtration2.IsOpposite (h.W.F x) (h.W.F x') →
     ∀ n : s.matrixBlock.stageFactor.T.toMeasuredLattice.X, s.matrixBlock.stageFactor.volume3 n = 0 →
       s.matrixBlock.stageFactor.b (h.W.F x) n + s.matrixBlock.stageFactor.b (h.W.F x') n ≤ 0 := by
   intro x x' hx hx' hAgree n hn
@@ -203,7 +203,7 @@ theorem translateWitt_shifted_nu (z : h.W.M.F) :
     (chosenEndomorphism (ext_generatedDense h.toExt)) (copyEndo_preservesDim (ext_generatedDense h.toExt)) z)
 
 theorem selectedShiftedBase_b_eq (y : h.W.M.F) {m : s.toReductionData7.X} (hm : s.toReductionData7.volume3 m = 0) :
-    s.toReductionData7.b y m = (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components s.point2 ((permutingSymmetry h.toExt).φ y) (translateWitt s.point_to_model_spec.2 m) := by
+    s.toReductionData7.b y m = (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference s.point2 ((permutingSymmetry h.toExt).φ y) (translateWitt s.point_to_model_spec.2 m) := by
   exact ShiftedSiteHelpers.shifted_b_eq_translateWitt_sub s y hm
 
 end SumProductState

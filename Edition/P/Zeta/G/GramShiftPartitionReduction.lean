@@ -1,7 +1,10 @@
 /- Reading edition
-Bounds a Gram pairing against a family gather by replacing the left-hand family with its
-low-digit-shifted gather combined with the low-digit partition element up to an inverse
-power error.
+Proves gram_le_shifted_gather_partition: for every κ and k there is a threshold c such
+that, under size and admissibility bounds on the families b and c and joint Uniform2
+uniformity of X, D and H, the pairing2 of the reduced combined outputs of b and c is at
+most the pairing2 of the reduction of the digit-subtracted b output (X with the values
+of D subtracted) combined with partitionValue of D, against the reduced c output, plus
+(E.Z ^ k)⁻¹.
 -/
 
 module
@@ -44,11 +47,11 @@ theorem gram_le_shifted_gather_partition : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : 
   intro E hE ι _ _ m r b c q _ X D H hι hr hb hc hq htop hU
   have e₁ := h₁ E (hE.mono (le_max_left _ _)) m r b q X D H hι hr hb hq htop hU
   have e₂ := h₂ E (hE.mono (le_trans (le_max_left _ _) (le_max_right _ _))) m r b q X D H hι hr hb hq htop hU
-  have hXNondeg : Uniform2 (fun ω (i : ι) => X i ω) :=
+  have hXUniform2 : Uniform2 (fun ω (i : ι) => X i ω) :=
     (show Uniform2 (pair2 (fun ω (i : ι) => X i ω) (pair2 (fun ω (i : ι) => D i ω) (fun ω (i : ι) => H i ω)))
       from hU).toPaired
-  have hNondegX : ∀ i, Uniform2 (X i) := fun i => ((AuxiliaryTheory.PrimeCoordinates.nondegenerate_family_iff (E := X)).1 hXNondeg).1 i
-  have e₃ := h₃ E (hE.mono (le_trans (le_max_right _ _) (le_max_right _ _))) m c q X hι hc hNondegX
+  have hEachXUniform2 : ∀ i, Uniform2 (X i) := fun i => ((AuxiliaryTheory.PrimeCoordinates.nondegenerate_family_iff (E := X)).1 hXUniform2).1 i
+  have e₃ := h₃ E (hE.mono (le_trans (le_max_right _ _) (le_max_right _ _))) m c q X hι hc hEachXUniform2
   have hShiftChainOfSpec : ∀ {a : GaloisWeightFamily L} {qq : ℕ}, E.SizeParams m a qq → ShiftChainCondition E.w E.sc E.depth6 E.B m a :=
     fun hf => ⟨hf.1, hf.2.1, E.g, E.width_params_exist, E.hAdmit, hf.2.2.2.1⟩
   haveI := E.w.toExt.isDense
@@ -57,15 +60,15 @@ theorem gram_le_shifted_gather_partition : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : 
       (AuxiliaryTheory.PrimeCoordinates.Locality.fst_factors_through_pair _ _)
   have hfy : AuxiliaryTheory.PrimeCoordinates.Invariant2 (fun ω (i : ι) => X i ω) (E.combinedOutput b q X) :=
     ZeroEstimates.Field.Quantitative2.LowerBound.PolarMembership.fixedByStabilizer_finsetBoxSum2 E.w _ fun i _ =>
-      (E.ℛ.fix (X i) (hShiftChainOfSpec (hb i)) (hb i).2.2.2.2 (hNondegX i)).mono (fun o o' h => congrFun h i)
+      (E.ℛ.fix (X i) (hShiftChainOfSpec (hb i)) (hb i).2.2.2.2 (hEachXUniform2 i)).mono (fun o o' h => congrFun h i)
   have hfx : AuxiliaryTheory.PrimeCoordinates.Invariant2 (fun ω (i : ι) => X i ω) (E.combinedOutput c q X) :=
     ZeroEstimates.Field.Quantitative2.LowerBound.PolarMembership.fixedByStabilizer_finsetBoxSum2 E.w _ fun i _ =>
-      (E.ℛ.fix (X i) (hShiftChainOfSpec (hc i)) (hc i).2.2.2.2 (hNondegX i)).mono (fun o o' h => congrFun h i)
+      (E.ℛ.fix (X i) (hShiftChainOfSpec (hc i)) (hc i).2.2.2.2 (hEachXUniform2 i)).mono (fun o o' h => congrFun h i)
   have hy0 : pairing2 (E.combinedOutput b q X) (partitionValue E.w.W (fun ω (i : ι) => D i ω)) = 0 := (gram_pair_of_indep_fixed hIndepXD hfy).2
   have hx0 : pairing2 (E.combinedOutput c q X) (partitionValue E.w.W (fun ω (i : ι) => D i ω)) = 0 := (gram_pair_of_indep_fixed hIndepXD hfx).2
   set y := E.combinedOutput b q X with hyDef2
   set x := E.combinedOutput c q X with hxDef
-  set F := partitionValue E.w.W (fun ω (i : ι) => D i ω) with hFEq5
+  set F := partitionValue E.w.W (fun ω (i : ι) => D i ω) with hFEq
   have hPairYF := ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.dist_sq_reduce_box_le_gram_gap E.S y F
   have hPairFX := ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.dist_sq_reduce_box_le_gram_gap E.S F x
   rw [hy0] at hPairYF

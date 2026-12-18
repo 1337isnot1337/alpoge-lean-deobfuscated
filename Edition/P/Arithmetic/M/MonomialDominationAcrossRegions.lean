@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes that monomial domination passes to subsets and finite unions, then applies an
-estimate away from edge roots to maximal weight regions.
+Show that monomial domination passes to subsets and binary unions. Away from edge roots the Newton step either
+gives domination on a sector or decreases both the positive slope and the trailing degree of its edge polynomial.
 -/
 
 module
@@ -118,10 +118,10 @@ theorem domination_of_away_root_bound : OffRootImpliesNewtonStep := by
       refine monomial_dominant_of_subset ?_ (monomial_domination_union (hdom C (max C c₀) le_rfl (le_max_left _ _)) hD)
       intro z hz
       simp only [powerSector, rootStrips, curveNeighborhood, sectorRegion, Set.mem_sdiff, Set.mem_union, Set.mem_ofPred_eq] at hz ⊢
-      obtain ⟨⟨hzInS, hHNeZero18, hcLtZ2⟩, hnot⟩ := hz
+      obtain ⟨⟨hzInS, hzPowerUpper, hcLtZ2⟩, hnot⟩ := hz
       have hcZeroLtSnd : c₀ < (z.2 : ℝ) := lt_of_le_of_lt (le_max_right _ _) hcLtZ2
       by_cases hA : C * (z.2 : ℝ) ^ (slope : ℝ) ≤ z.1
-      · exact Or.inl ⟨hzInS, hHNeZero18, hcLtZ2, hA⟩
+      · exact Or.inl ⟨hzInS, hzPowerUpper, hcLtZ2, hA⟩
       · refine Or.inr ⟨⟨hzInS, (not_le.1 hA).le, hcZeroLtSnd⟩, ?_⟩
         rintro (⟨-, h2, -⟩ | ⟨a, ha, hm, h1, -⟩)
         · exact hnot (Or.inl ⟨hzInS, h2, hcLtZ2⟩)
@@ -136,8 +136,8 @@ theorem domination_of_away_root_bound : OffRootImpliesNewtonStep := by
     refine monomial_dominant_of_subset ?_ (hdom ((⌈C⌉₊ : ℕ) : ℚ) C ?_ le_rfl)
     · intro z hz
       simp only [powerSector, sectorRegion, Set.mem_inter_iff, Set.mem_ofPred_eq] at hz ⊢
-      obtain ⟨⟨hzInS, hHNeZero18, hcLtZ2⟩, hzRest⟩ := hz
-      refine ⟨hzInS, hHNeZero18, hcLtZ2, ?_⟩
+      obtain ⟨⟨hzInS, hzPowerUpper, hcLtZ2⟩, hzRest⟩ := hz
+      refine ⟨hzInS, hzPowerUpper, hcLtZ2, ?_⟩
       have hCeilLt : (((⌈C⌉₊ : ℕ) : ℚ) : ℝ) < (z.1 : ℝ) := by exact_mod_cast hzRest
       simp only [Rat.cast_zero, Real.rpow_zero, mul_one]
       exact hCeilLt.le

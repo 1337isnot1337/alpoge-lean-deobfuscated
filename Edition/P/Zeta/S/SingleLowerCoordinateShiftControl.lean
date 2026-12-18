@@ -165,7 +165,7 @@ theorem shift_single_low_dist_le {st' : σ → ℕ → ℝ → ℝ≥0} (J' : �
     dist ((reweight 1 e.nonLowerPart (StructuralData.stack fun α => (J' α).toRationalApproximantFamily.toStructuralData)).Y B ⊞₂ (reweight 1 e.nonLowerPart y₀).Y X)
       ((reweight 1 e.nonLowerPart (StructuralData.stack fun α => (J' α).toRationalApproximantFamily.toStructuralData)).Y (fun o => shiftSingleLow e π integerShift (B o) (X o)) ⊞₂
         (reweight 1 e.nonLowerPart y₀).Y X) ≤
-      50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (1 / (M (e.lo π) : ℝ)) + 2 * sc.τ) sc.T := by
+      50 * sc.e + 20 * entropyScale (2 * (1 / (M (e.lo π) : ℝ)) + 2 * sc.τ) sc.T := by
   classical
   set β := e.lo π with hβ
   set B' : SampleDomain → Box M := fun o => shiftSingleLow e π integerShift (B o) (X o) with hB'

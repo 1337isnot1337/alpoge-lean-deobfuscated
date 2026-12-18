@@ -120,8 +120,8 @@ theorem jacobian_scaled_coords_eq_pow {d : σ → Derivation k S S} {z : σ → 
     field_simp
 
 variable [CharZero k] [Algebra k F] [Algebra k K] [Algebra K S] [Algebra F S] [IsScalarTower k F K] [IsScalarTower k K S] [IsScalarTower F K S]
-  {s : β → F} {ξ : σ → S} {y : κ → K} {D : κ → Derivation F K K} {Δ : β ⊕ σ ⊕ κ → Derivation k S S} (tb : IsTranscendenceBasis k s) (f : hFLe3 y D)
-  (g : hFLe3 (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap K S ∘ y))) Δ)
+  {s : β → F} {ξ : σ → S} {y : κ → K} {D : κ → Derivation F K K} {Δ : β ⊕ σ ⊕ κ → Derivation k S S} (tb : IsTranscendenceBasis k s) (f : TranscendenceBasisWithDualDerivations y D)
+  (g : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap K S ∘ y))) Δ)
 
 theorem cancel_factor_in_power_quotient {m A A' : ℕ} (hA : A = m + A' + 1) {z : S} (z0 : z ≠ 0) (s₀ s₁ ρ ρ' E a u u' X₁ X₂ X₃ v Ξ Y P H J : S) :
     s₀ * (ρ ^ m * ρ' * (E * (a ^ A * (u * u'))) * (X₁ * X₂ * X₃) * v * (Ξ * z * Y ^ A)) * P / (s₁ * (z * H)) * J =

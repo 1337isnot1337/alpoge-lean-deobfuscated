@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that integers indivisible by p are units in the Witt vector ring and establishes
-characteristic zero by factoring out powers of p.
+Over a field K of prime characteristic p, shows integers indivisible by p are units
+in WittVector p K and deduces characteristic zero by factoring out powers of p.
 -/
 
 import Mathlib

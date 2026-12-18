@@ -59,7 +59,7 @@ theorem eval_monomial_mem_weightAtMost (ρ : κ → MvPolynomial ι ℤ) {k : �
   have hA : (monomial B (1 : PrimeCoordinates.PrimeFieldClosure p)) ∈ weightAtMost p (fun _ : κ => m + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 (indexWeight p 1 B) := by
     refine mem_weightAtMost_iff.2 fun a ha => ?_
     rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
-  exact SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz hA
+  exact SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hz hA
 
 end Weighted2
 

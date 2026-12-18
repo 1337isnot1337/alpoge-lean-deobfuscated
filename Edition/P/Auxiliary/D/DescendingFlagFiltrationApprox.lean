@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes Gram invariance and an infimum distance bound for graded filtrations along a
-descending flag, and approximates filtrations by coordinate filtrations built from their
-steps.
+For a descending flag C of ⊤, ⊥, and V-steps, proves pairing2 invariance with V and
+bounds ⨅ t, dist (x ⊞₂ t • V) (y ⊞₂ t • V) by graded distance. Represents finite-step
+gradings and ε-approximates C.gradedFiltration V by coordinate filtrations.
 -/
 
 module
@@ -44,17 +44,17 @@ private theorem iInf_dist_add_smul_le_graded_of_bound {x : M.F} {A : ℝ≥0} (h
   choose g hg using fun j => show ∃ a, C.c j = ⊤ ∨ C.c j = ⊥ ∨ C.c j = V.step a by
     simpa only [exists_or, exists_const] using hC j
   refine (Filtration2.iInf_dist_le_dist_comp_stepSum (Finset.univ.image g) (2 * A) V x y).trans ?_
-  have hFiltrationBound := fun j a => comparable_of_eq_top_or_bot_or_eq (hg j)
+  have hZComparable := fun j a => comparable_of_eq_top_or_bot_or_eq (hg j)
     (Filtration2.step_comparable (Filtration2.admissible_stepSum (Finset.univ.image g) (2 * A)) V (g j) a)
   have hX := fun j a => comparable_of_eq_top_or_bot_or_eq (hg j)
     (Filtration2.step_comparable_box_stepSum _ hx V (Finset.mem_image_of_mem g (Finset.mem_univ j)) a)
-  generalize Filtration2.comp _ (Filtration2.admissible_stepSum (Finset.univ.image g) (2 * A)) V = Z at hFiltrationBound hX ⊢
+  generalize Filtration2.comp _ (Filtration2.admissible_stepSum (Finset.univ.image g) (2 * A)) V = Z at hZComparable hX ⊢
   have iso : dist (C.gradedFiltration (y ⊞₂ Z)) (C.gradedFiltration (x ⊞₂ Z)) = dist (y ⊞₂ Z) (x ⊞₂ Z) :=
     Filtration2.dist_map_eq_of_inner_eq _ _ _ (C.inner_graded_of_comparable _ hX)
   have box : ∀ z, C.gradedFiltration (z ⊞₂ Z) = C.gradedFiltration z ⊞₂ C.gradedFiltration Z := fun z =>
-    C.pushforward2.transfer_add_of_inner_eq (C.inner_graded_of_comparable z hFiltrationBound)
+    C.pushforward2.transfer_add_of_inner_eq (C.inner_graded_of_comparable z hZComparable)
   rw [dist_comm, ← iso, box, box, dist_comm]
-  simpa only [dist_self, add_zero] using dist_box_eq_of_compatible _ (C.gradedFiltration Z) _ (C.gradedFiltration Z)
+  simpa only [dist_self, add_zero] using dist_box_le_add_dist _ (C.gradedFiltration Z) _ (C.gradedFiltration Z)
 
 theorem iInf_dist_add_smul_le_dist_graded (x y : M.F) :
     ⨅ t : ℝ≥0, dist (x ⊞₂ t • V) (y ⊞₂ t • V) ≤ dist (C.gradedFiltration x) (C.gradedFiltration y) := by
@@ -65,7 +65,7 @@ theorem iInf_dist_add_smul_le_dist_graded (x y : M.F) :
   have h₁ := iInf_dist_add_smul_le_graded_of_bound C hC (Filtration2.truncate_supportedIn x n) y
   have h₂ : (⨅ t : ℝ≥0, dist (x ⊞₂ t • V) (y ⊞₂ t • V)) - dist x (x.truncate2 n) ≤
       ⨅ t : ℝ≥0, dist (x.truncate2 n ⊞₂ t • V) (y ⊞₂ t • V) := le_ciInf fun t => by
-    have := dist_box_eq_of_compatible x (t • V) (x.truncate2 n) (t • V)
+    have := dist_box_le_add_dist x (t • V) (x.truncate2 n) (t • V)
     rw [dist_self, add_zero] at this
     linarith [ciInf_le (bddBelow_dist_add_smul V x y) t, dist_triangle (x ⊞₂ t • V) (x.truncate2 n ⊞₂ t • V) (y ⊞₂ t • V)]
   have h₃ : dist (C.gradedFiltration x) (C.gradedFiltration (x.truncate2 n)) ≤ dist x (x.truncate2 n) := by

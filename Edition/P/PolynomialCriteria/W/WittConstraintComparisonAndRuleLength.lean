@@ -9,7 +9,7 @@ import P.Arithmetic.F.FrobeniusScaleAndRuleRealization
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.AbcCriteria
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial E E.InfiniteDepthScaling
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial E E.InfiniteDepthScaling
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 open UniformDimensionBounds in
@@ -31,8 +31,8 @@ theorem exists_uniform_constraint_comparison {ι : Type} [Fintype ι] [Decidable
   haveI : Nonempty (CoordinateModels.WittPolynomials.CoordIndex dep) := by
     obtain ⟨l⟩ := hNonzero
     exact ⟨⟨(l, 0), (hCoordinateDependence l).1⟩⟩
-  have hb1 : 1 ≤ o097893 dep := Fintype.card_pos
-  have hDepLe : o097893 dep ≤ b := by
+  have hb1 : 1 ≤ coordIndexCard dep := Fintype.card_pos
+  have hDepLe : coordIndexCard dep ≤ b := by
     have h := Fintype.card_le_of_injective
       (fun β : CoordinateModels.WittPolynomials.CoordIndex dep => (β.1.1, (⟨β.1.2, lt_of_lt_of_le β.2 (hCoordinateDependence β.1.1).2⟩ : Fin n)))
       (by
@@ -44,28 +44,28 @@ theorem exists_uniform_constraint_comparison {ι : Type} [Fintype ι] [Decidable
     exact h.trans hι
   have hIndexSuccLeN : ∀ β : CoordinateModels.WittPolynomials.CoordIndex dep, CoordinateModels.AuxiliaryEstimate.coordLevel dep β + 1 ≤ n :=
     fun β => lt_of_lt_of_le β.2 (hCoordinateDependence β.1.1).2
-  obtain ⟨hε0, hEpsBound, hDeltaBound, hTolBound⟩ := error_constant_and_tolerance_bounds.2 (o097893 dep) k hk
-  obtain ⟨hDefaultNonneg, -⟩ := error_constant_and_tolerance_bounds.1 (o097893 dep) hb1
-  obtain ⟨-, hN, hAF, hNumBound, hNumSpec⟩ := hnum (o097893 dep) n k hb1 hn1 hk
-  have hA1 : 1 ≤ comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k) := (hnum (o097893 dep) n k hb1 hn1 hk).1
+  obtain ⟨hε0, hEpsBound, hDeltaBound, hTolBound⟩ := error_constant_and_tolerance_bounds.2 (coordIndexCard dep) k hk
+  obtain ⟨hDefaultNonneg, -⟩ := error_constant_and_tolerance_bounds.1 (coordIndexCard dep) hb1
+  obtain ⟨-, hN, hAF, hNumBound, hNumSpec⟩ := hnum (coordIndexCard dep) n k hb1 hn1 hk
+  have hA1 : 1 ≤ comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k) := (hnum (coordIndexCard dep) n k hb1 hn1 hk).1
   obtain ⟨hA, hBlockStructure, par⟩ := hFix6 (CoordinateModels.WittPolynomials.CoordIndex dep) (CoordinateModels.AuxiliaryEstimate.coordLevel dep) n
-    (comparisonTolerance (o097893 dep) k) hε0 hDeltaBound hn1 hIndexSuccLeN
-  have core := stage_approximation_of_orthogonal G.scale_eval_compat_holds dep n k hNonzero hCoordinateDependence hk (errorConstant (o097893 dep)) (comparisonTolerance (o097893 dep) k) hε0 hDefaultNonneg (hAllBounds dep) hEpsBound hDeltaBound hTolBound
-    (comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k)) (comparisonRadius (o097893 dep) n (comparisonTolerance (o097893 dep) k))
-    (volumeLowerBound (o097893 dep) n (comparisonTolerance (o097893 dep) k)) (scaleThreshold (o097893 dep) n (comparisonTolerance (o097893 dep) k)) hA hBlockStructure par
-  have hmono : (importedComparisonConstant (o097893 dep) n k : ℝ) ≤ importedComparisonConstant b n k := by
+    (comparisonTolerance (coordIndexCard dep) k) hε0 hDeltaBound hn1 hIndexSuccLeN
+  have core := stage_approximation_of_orthogonal G.scale_eval_compat_holds dep n k hNonzero hCoordinateDependence hk (errorConstant (coordIndexCard dep)) (comparisonTolerance (coordIndexCard dep) k) hε0 hDefaultNonneg (hAllBounds dep) hEpsBound hDeltaBound hTolBound
+    (comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k)) (comparisonRadius (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k))
+    (volumeLowerBound (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k)) (scaleThreshold (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k)) hA hBlockStructure par
+  have hmono : (importedComparisonConstant (coordIndexCard dep) n k : ℝ) ≤ importedComparisonConstant b n k := by
     exact_mod_cast comparisonBound_mono _ _ _ _ _ _ hDepLe le_rfl le_rfl
-  refine ⟨⟨comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k), comparisonTolerance (o097893 dep) k, hA, hε0⟩, hAF.trans hmono, hEpsBound, ?_, ?_, ?_⟩
-  · show comparisonTolerance (o097893 dep) k / comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k) ≤ 1
+  refine ⟨⟨comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k), comparisonTolerance (coordIndexCard dep) k, hA, hε0⟩, hAF.trans hmono, hEpsBound, ?_, ?_, ?_⟩
+  · show comparisonTolerance (coordIndexCard dep) k / comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k) ≤ 1
     rw [div_le_one hA]
     linarith
-  · show 1 ≤ (importedComparisonConstant b n k : ℝ) * (comparisonTolerance (o097893 dep) k / comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k))
+  · show 1 ≤ (importedComparisonConstant b n k : ℝ) * (comparisonTolerance (coordIndexCard dep) k / comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k))
     exact hN.trans (mul_le_mul_of_nonneg_right hmono (div_pos hε0 hA).le)
   · intro p _ _ W ζ σ E V y ex un hσ hp
     have hσ' := (hNumSpec.trans hmono).trans hσ
     obtain ⟨hl, hCoreRight⟩ := core p W ζ σ E y ex un hσ' hp
     refine ⟨?_, hCoreRight⟩
-    calc (1 : ℝ) ≤ importedComparisonConstant (o097893 dep) n k * (volumeLowerBound (o097893 dep) n (comparisonTolerance (o097893 dep) k) / 2) := hNumBound
+    calc (1 : ℝ) ≤ importedComparisonConstant (coordIndexCard dep) n k * (volumeLowerBound (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k) / 2) := hNumBound
       _ ≤ importedComparisonConstant b n k * _ := mul_le_mul hmono hl (by positivity) (Nat.cast_nonneg _)
 
 open LiftedConstraints in

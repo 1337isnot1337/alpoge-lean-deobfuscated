@@ -65,14 +65,14 @@ theorem fiber_differential_growth : WeightedReductionStep := by
   set κ := v ⟨_, hunit.2.1⟩ with hκ
   have hKappaNe : κ ≠ 0 := (hvZeroIff _).2 hunit
   have hRel : HasValueAt φ.q (Φ.c (φ.i z) / Φ.c (pointImage φ.q)) κ := (hv _ _).2 ⟨_, rfl⟩
-  have step : ∀ F e, Φ.WittWeightAtLeast (Φ.c (φ.i z)) F e → e ∈ SmoothCurveData.localRing2 (φ.i z) → ∀ f',
+  have step : ∀ F e, Φ.HasDifferentialCoefficient (Φ.c (φ.i z)) F e → e ∈ SmoothCurveData.localRing2 (φ.i z) → ∀ f',
       HasValueAt φ.q F f' → ∃ e' ∈ SmoothCurveData.localRing2 z, (IsUnitAt2 z e' ↔ IsUnitAt2 (φ.i z) e) ∧
         KaehlerDifferential.D E φ.C.field f' = (e' * κ) • ϑ := by
     intro F e heNe2 he f' hf'
     obtain ⟨e', hEPrimeBound, hEMem8, hEStep2, -⟩ := (hR φ.C.X Φ.X φ.i).2 z e he
     refine ⟨e', hEMem8, hEStep2, hTheta.2 F (e * (Φ.c (φ.i z) / Φ.c (pointImage φ.q))) f' (e' * κ) ?_ hf'
       (mul_mem_V_add _ _ _ _ hEPrimeBound hRel)⟩
-    unfold NodalFamily2.WittWeightAtLeast at heNe2 ⊢
+    unfold NodalFamily2.HasDifferentialCoefficient at heNe2 ⊢
     rw [heNe2]
     congr 1
     field_simp

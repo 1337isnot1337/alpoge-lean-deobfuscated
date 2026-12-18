@@ -125,7 +125,7 @@ theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hWit
     have : (0 : ℝ) ≤ Q * (H + (1 + Real.log (Module.finrank ℚ F) + logRootDiscriminant F)) :=
       mul_nonneg hQNonneg (by linarith)
     linarith
-  have hHeightLe : importedProjectiveLevelBound e₀ Q F ≤ hgt := by
+  have hHeightLe : fieldErrorTerm e₀ Q F ≤ hgt := by
     have h1 := hmono Q Φ (Nat.le_add_left _ _)
     have h2 : (0 : ℝ) ≤ Φ * H := mul_nonneg (Nat.cast_nonneg _) hH
     linarith

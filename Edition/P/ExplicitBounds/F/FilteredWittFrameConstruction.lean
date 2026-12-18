@@ -106,8 +106,8 @@ def wittFramePolynomialExists : Prop :=
     ∃ (Q : CoordPolynomial K fun _ : Fin s => m + 1) (q : B → WittChartPoly R s m), Q ≠ 0 ∧
       Q ∈ weightAtMost p _ K 1 (s * (l + c + 1) : ℕ) ∧
       (∀ β, (∀ b, (q β).coeff b ∈ Φ.space (27 * g * s ^ 2 * c * p ^ m)) ∧
-        WeightedDegeneration (chartLevelWeight p) ((m * s * (l + c) + c) * p ^ m) (q β) ∧
-        ∀ e i₀, WeightedDegeneration (wittBlockWeight p i₀) ((l + c + ∑ i, (e i).natAbs) * p ^ m)
+        WeightedDegreeAtMost (chartLevelWeight p) ((m * s * (l + c) + c) * p ^ m) (q β) ∧
+        ∀ e i₀, WeightedDegreeAtMost (wittBlockWeight p i₀) ((l + c + ∑ i, (e i).natAbs) * p ^ m)
           (wittMonomialSubstitution p R m e i₀ (q β))) ∧
       ∀ (A : Type) [CommRing A] [Algebra K A] (z : 𝒯.isWittFrameRealization p K m A) (β : B),
         AuxiliaryTheory.CoordinateModels.WittPolynomials.ev K _ (z.x 𝒯.root) Q =

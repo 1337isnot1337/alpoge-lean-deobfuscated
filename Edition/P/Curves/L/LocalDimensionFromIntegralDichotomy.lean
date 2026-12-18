@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the integral dichotomy with local kernel data and curve pairing hypotheses to
-establish the local dimension result.
+Applies Dedekind approximation and finite dimensionality to construct a function with a single pole at a
+specified proper valuation ring Q. The function lies in every other valuation ring over the constant field.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly
@@ -11,7 +11,7 @@ namespace ArithmeticCore.SmoothCurveData
 
 open MilnorWood2
 
-theorem local_dimension_of_integral_dichotomy : LocalDimensionOfIntegralDichotomy := by
+theorem exists_function_with_single_pole : SinglePoleFunctionStep := by
   intro standard valuationCriterion2 parts hSlotCard pairing_curve_input k K _ _ _ _ hAux hF Q hQ hQNeTop
   classical
   obtain ⟨u, hu⟩ : ∃ u : K, u ∉ Q := by

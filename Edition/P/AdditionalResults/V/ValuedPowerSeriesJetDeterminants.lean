@@ -9,7 +9,7 @@ import P.AdditionalResults.V.ValuationDeterminantAndMonomialCounts
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas
 open SupplementaryConditions
 variable {ν : ℕ}
 open MvPolynomial Module BoundContext
@@ -1023,4 +1023,4 @@ theorem valuation_det_pow_le_prod_eval_bounds (hν : 1 ≤ ν) (hO : ∀ q : ℚ
 end
 
 end
-end SupportingContext.ContainsSpecialLinear2
+end SupportingContext.HeightAndValuationLemmas

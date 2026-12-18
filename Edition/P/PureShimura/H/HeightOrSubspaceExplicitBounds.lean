@@ -97,7 +97,7 @@ open Siegel2.uniformHeightOrSubspace (Control RelChain IsWellSeparated hPrimeCas
 open Siegel2.AnalyticUniformization (upperHalf)
 open PureShimura2.FunctionalTranscendence (ActionDatum ParameterFiberPair StepFiber IsEquivariantSheetCover actFiber act5 SubFamily Point3)
 attribute [local irreducible] PureShimuraBounds2.A
-theorem exists_bound_combined {level11 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 level11) (S : Scheme2) (D : Datum2) (sz : ∃ c ≤ level11, PureShimuraBounds2.H.subringCountConst S D c) (radius2 : ∃ c ≤ level11, PureShimuraBounds2.H.NonsplitPlaceCountStatement S D c) :
+theorem exists_bound_combined {level11 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level11) (S : Scheme2) (D : Datum2) (sz : ∃ c ≤ level11, PureShimuraBounds2.H.subringCountConst S D c) (radius2 : ∃ c ≤ level11, PureShimuraBounds2.H.NonsplitPlaceCountStatement S D c) :
     ∃ c ≤ PureShimuraBounds2.A 9 level11, PureShimuraBounds2.heightOrSubspaceAlt (S.C D) c := by
   obtain ⟨c, q, sz⟩ := sz
   obtain ⟨c', q', radius2⟩ := radius2

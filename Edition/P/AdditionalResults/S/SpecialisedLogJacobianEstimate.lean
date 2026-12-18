@@ -10,7 +10,7 @@ import P.AdditionalResults.D.DerivationJacobianExpansions
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas
 open SupplementaryConditions MvPolynomial Module BoundContext
 noncomputable section
 variable {κ K : Type} [Field κ] [CharZero κ] [Field K] [Algebra κ K] {ν : ℕ} {y : Fin ν → K} {D : Fin ν → Derivation κ K K}
@@ -24,4 +24,4 @@ theorem exists_finset_log_jacobian_valuation_bound (hy : IsTranscendenceBasis κ
   GenericEvaluationAux.exists_finset_log_jacobian_valuation_bound hy hD S₀ hS N j hj x hx
 
 end
-end SupportingContext.ContainsSpecialLinear2
+end SupportingContext.HeightAndValuationLemmas

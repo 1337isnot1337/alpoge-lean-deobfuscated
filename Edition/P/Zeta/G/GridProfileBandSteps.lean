@@ -1,7 +1,8 @@
 /- Reading edition
-Locates positive reals in exponential bands via a ceiling of log(μ/h)/η, and deduces that
-grid-profile steps are band constant, decreasing, bounded by one, and interlaced for
-scaled indicator weights.
+Shows the lower scale bound does not exceed the upper scale bound. Locates positive
+reals in exponential bands via a ceiling of log(μ/h)/η. Deduces that grid-profile steps
+are band constant, decreasing, bounded by one, and interlaced for scaled indicator
+weights.
 -/
 
 module
@@ -41,11 +42,11 @@ theorem log_ceil_index_eq {h η μ : ℝ} (hh : 0 < h) (hη : 0 < η) {i : ℕ}
   have l1 : (i : ℝ) * η < Real.log (μ / h) := by
     rw [Real.lt_log_iff_exp_lt hq, lt_div_iff₀ hh]
     linarith [mul_comm h (Real.exp (i * η))]
-  have hLogRatioLe6 : Real.log (μ / h) ≤ ((i : ℝ) + 1) * η := by
+  have hLogRatioLe : Real.log (μ / h) ≤ ((i : ℝ) + 1) * η := by
     rw [Real.log_le_iff_le_exp hq, div_le_iff₀ hh]
     linarith [mul_comm h (Real.exp ((i + 1) * η))]
   have a1 : (i : ℝ) < Real.log (μ / h) / η := by rw [lt_div_iff₀ hη]; exact l1
-  have a2 : Real.log (μ / h) / η ≤ (i : ℝ) + 1 := by rw [div_le_iff₀ hη]; exact hLogRatioLe6
+  have a2 : Real.log (μ / h) / η ≤ (i : ℝ) + 1 := by rw [div_le_iff₀ hη]; exact hLogRatioLe
   have hc : ⌈Real.log (μ / h) / η⌉ = (i : ℤ) + 1 := by
     rw [Int.ceil_eq_iff]
     push_cast
@@ -67,22 +68,22 @@ theorem mem_band_of_ceil_index {h η μ : ℝ} (hh : 0 < h) (hη : 0 < η) (hμ 
   have l1 : ((⌈Real.log (μ / h) / η⌉ : ℝ) - 1) * η < Real.log (μ / h) := by
     have h3 : ((⌈Real.log (μ / h) / η⌉ : ℝ) - 1) < Real.log (μ / h) / η := by linarith
     rwa [lt_div_iff₀ hη] at h3
-  have hLogRatioLe6 : Real.log (μ / h) ≤ ((⌈Real.log (μ / h) / η⌉ : ℝ) - 1 + 1) * η := by
+  have hLogRatioLe : Real.log (μ / h) ≤ ((⌈Real.log (μ / h) / η⌉ : ℝ) - 1 + 1) * η := by
     have h3 : Real.log (μ / h) / η ≤ ((⌈Real.log (μ / h) / η⌉ : ℝ) - 1 + 1) := by linarith
     rwa [div_le_iff₀ hη] at h3
   constructor
   · have h4 := (Real.lt_log_iff_exp_lt hq).1 l1
     rw [lt_div_iff₀ hh] at h4
     linarith [mul_comm h (Real.exp (((⌈Real.log (μ / h) / η⌉ : ℝ) - 1) * η))]
-  · have h4 := (Real.log_le_iff_le_exp hq).1 hLogRatioLe6
+  · have h4 := (Real.log_le_iff_le_exp hq).1 hLogRatioLe
     rw [div_le_iff₀ hh] at h4
     linarith [mul_comm h (Real.exp (((⌈Real.log (μ / h) / η⌉ : ℝ) - 1 + 1) * η))]
 
 theorem exists_band_of_step_ne_zero {h η : ℝ} {P : WeightSystem} {m : ℕ} {k₀ k₁ : ℤ} (hP : P.withinBounds m k₀ k₁) (hk₀ : 0 ≤ k₀)
-    (g : ExtendedGridPoint) (hBetaEq6 : g.β = h) (hEtaEq9 : g.η = η) {j : ℕ} {μ : ℝ} (hNonzero : P.toBoundedStep h η j μ ≠ 0) :
+    (g : ExtendedGridPoint) (hBetaEq : g.β = h) (hEtaEq : g.η = η) {j : ℕ} {μ : ℝ} (hNonzero : P.toBoundedStep h η j μ ≠ 0) :
     ∃ i ∈ Finset.Ico 0 (0 + k₁.toNat), μ ∈ g.schemeTensor i := by
-  have hh : 0 < h := hBetaEq6 ▸ g.betaPos
-  have hη : 0 < η := hEtaEq9 ▸ g.etaPos
+  have hh : 0 < h := hBetaEq ▸ g.betaPos
+  have hη : 0 < η := hEtaEq ▸ g.etaPos
   unfold WeightSystem.toBoundedStep at hNonzero
   split_ifs at hNonzero with hμ
   · obtain ⟨h1, h2⟩ := hP.2.2.2 _ _ hNonzero
@@ -90,25 +91,25 @@ theorem exists_band_of_step_ne_zero {h η : ℝ} {P : WeightSystem} {m : ℕ} {k
     · simp only [Finset.mem_Ico, zero_add]
       omega
     · unfold ExtendedGridPoint.schemeTensor
-      rw [hBetaEq6, hEtaEq9]
+      rw [hBetaEq, hEtaEq]
       exact mem_band_of_ceil_index hh hη hμ (by omega)
   · exact absurd rfl hNonzero
 
 theorem step_isBandConstant {h η : ℝ} {P : WeightSystem} {m : ℕ} {k₀ k₁ : ℤ} (hP : P.withinBounds m k₀ k₁) (hk₀ : 0 ≤ k₀)
-    (g : ExtendedGridPoint) (hBetaEq6 : g.β = h) (hEtaEq9 : g.η = η) (hKEq3 : g.K = k₁.toNat) : g.IsBandConstant (P.toBoundedStep h η) := by
-  have hh : 0 < h := hBetaEq6 ▸ g.betaPos
-  have hη : 0 < η := hEtaEq9 ▸ g.etaPos
+    (g : ExtendedGridPoint) (hBetaEq : g.β = h) (hEtaEq : g.η = η) (hKEq : g.K = k₁.toNat) : g.IsBandConstant (P.toBoundedStep h η) := by
+  have hh : 0 < h := hBetaEq ▸ g.betaPos
+  have hη : 0 < η := hEtaEq ▸ g.etaPos
   refine ⟨fun j i _ μ hμ μ' hμ' => ?_, fun j μ hoff => ?_⟩
   · unfold ExtendedGridPoint.schemeTensor at hμ hμ'
-    rw [hBetaEq6, hEtaEq9] at hμ hμ'
+    rw [hBetaEq, hEtaEq] at hμ hμ'
     obtain ⟨p1, e1⟩ := log_ceil_index_eq hh hη hμ
     obtain ⟨p2, e2⟩ := log_ceil_index_eq hh hη hμ'
     unfold WeightSystem.toBoundedStep
     simp only [p1, p2, ↓reduceIte, e1, e2]
   · by_contra hNonzero
-    obtain ⟨i, hi, hmem⟩ := exists_band_of_step_ne_zero hP hk₀ g hBetaEq6 hEtaEq9 hNonzero
+    obtain ⟨i, hi, hmem⟩ := exists_band_of_step_ne_zero hP hk₀ g hBetaEq hEtaEq hNonzero
     simp only [Finset.mem_Ico, zero_add] at hi
-    exact hoff i (hKEq3 ▸ hi.2) hmem
+    exact hoff i (hKEq ▸ hi.2) hmem
 
 theorem step_decreasing_and_le_one {h η : ℝ} {P : WeightSystem} {m : ℕ} {k₀ k₁ : ℤ} (hP : P.withinBounds m k₀ k₁) :
     IsDecreasingProfile m (P.toBoundedStep h η) ∧ ∀ j μ, P.toBoundedStep h η j μ ≤ 1 := by
@@ -139,7 +140,7 @@ theorem scaled_indicator_interlaced {σ Pl Rest : Type} [Fintype σ] [DecidableE
     IsAdmissibleZeta.isInterlacedProfile e (boundedStepFamily h η (scaledIndicatorWeights A f)) := by
   have hHalfLeA : (1 / 2 : ℝ) ≤ A := by exact_mod_cast hA1
   intro π j μ
-  simp only [boundedStepFamily, scaledIndicatorWeights, scaleWeights2, WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate]
+  simp only [boundedStepFamily, scaledIndicatorWeights, scaleWeights2, WeightSystem.toBoundedStep, WeightSystem.indicatorBelow]
   by_cases h0 : 0 < μ
   · simp only [h0, ↓reduceIte]
     obtain ⟨p1, p2⟩ := hLoUp π (⌈Real.log (μ / h) / η⌉ - 1)

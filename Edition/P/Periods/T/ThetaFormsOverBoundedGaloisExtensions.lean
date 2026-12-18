@@ -64,7 +64,7 @@ private def toProjectiveCoordCover7 : Torsion5.ProjectiveCoordCover A.X (Fin m) 
 
 omit [NumberField K] in
 private theorem exists_unit_coords {R : Type} [Field R] (ψ : R →+* ℂ) {P} {y : Fin m → R} (h : X.toChartAtlas.IsChartCoordinates P y) {x}
-    (e : (X.exp (X.linear *ᵥ remaining_condition X.Ω x)).exists_morphism_of_point_map = specMap2 ψ ≫ P) : ∃ u : ℂ, u ≠ 0 ∧ (X.form · x) = u • ψ ∘ y := by
+    (e : (X.exp (X.linear *ᵥ remaining_condition X.Ω x)).schemeHom = specMap2 ψ ≫ P) : ∃ u : ℂ, u ≠ 0 ∧ (X.form · x) = u • ψ ∘ y := by
   obtain ⟨u, hu⟩ := (Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul X.toProjectiveCoordCover7 (Torsion5.ProjectiveCoordCover.FieldInequalityAt.map X.toProjectiveCoordCover7 ψ h)).1 (e ▸ X.unitFactor2 x)
   exact ⟨u, u.ne_zero, hu⟩
 
@@ -94,14 +94,14 @@ private theorem exists_period_preimage (Q : CoordinateFamily A σ) : ∃ x, X.ex
   exact ⟨x, by rw [hR]⟩
 
 private theorem eval_eq_zero_of_multiples {P : CoordinateFamily A (RingHom.id K)} (dense : HasDenseMultiples P) {a : V (Fin g)}
-    (mor : ∀ n : ℕ, (X.exp (X.linear *ᵥ remaining_condition X.Ω (n • a))).exists_morphism_of_point_map = specMap2 σ ≫ (n • P).exists_morphism_of_point_map) {Q : MvPolynomial (Fin m) ℂ} {n : ℕ}
+    (mor : ∀ n : ℕ, (X.exp (X.linear *ᵥ remaining_condition X.Ω (n • a))).schemeHom = specMap2 σ ≫ (n • P).schemeHom) {Q : MvPolynomial (Fin m) ℂ} {n : ℕ}
     (hQ : Q.IsHomogeneous n) (zero : ∀ j : ℕ, eval (X.form · (j • a)) Q = 0) (x) : eval (X.form · x) Q = 0 := by
   choose f hf e using X.isSection4
   obtain ⟨R, hR⟩ := X.siegelProof.exists_differential_equiv_rat
   let W := (X.linear.toLinearEquiv' (X.linear.invertibleOfIsUnitDet X.det_ne_zero.isUnit)).toContinuousLinearEquiv
   have value (x) : ∃ κ : ℂ, κ ≠ 0 ∧ (X.form · x) = κ • fun l => f l (W.symm (W (remaining_condition X.Ω x))) :=
     ⟨_, ex_ne_zero2 _, funext fun l => by rw [W.symm_apply_apply]; exact e l x⟩
-  have co (v) : X.toChartAtlas.IsChartCoordinates (X.exp v).exists_morphism_of_point_map fun l => f l (W.symm v) := by
+  have co (v) : X.toChartAtlas.IsChartCoordinates (X.exp v).schemeHom fun l => f l (W.symm v) := by
     obtain ⟨v, rfl⟩ := W.surjective v
     obtain ⟨x, rfl⟩ := hR ▸ R.surjective v
     obtain ⟨κ, hKappaNe6, q⟩ := value x
@@ -126,7 +126,7 @@ end ThetaUniformization3
 
 theorem ThetaUniformization3.exists_bounded_galois_realization (X : ThetaUniformization3 A σ g k N m) (N₀ : N ≠ 0) (hNormOne10 : 8 ∣ N) (hK : finrank ℚ K ≤ d)
     {P : CoordinateFamily A (RingHom.id K)} (dense : HasDenseMultiples P) {z : ℕ → Fin m → K}
-    (hz : ∀ j, X.toChartAtlas.IsChartCoordinates (j • P).exists_morphism_of_point_map (z j)) :
+    (hz : ∀ j, X.toChartAtlas.IsChartCoordinates (j • P).schemeHom (z j)) :
     ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra K L) (_ : IsGalois K L) (Y : ThetaTraceModel K L g k N m),
       finrank ℚ L ≤ traceModelDegreeBound g k N d ∧ Y.Ω = X.Ω ∧ Y.form = X.form ∧ Y.z = z := by
   obtain ⟨e, rfl⟩ : ∃ e : AlgNumbers →+* ℂ, e.comp (algebraMap K AlgNumbers) = σ := by
@@ -149,9 +149,9 @@ theorem ThetaUniformization3.exists_bounded_galois_realization (X : ThetaUniform
   have : IsGalois K L := IsGalois.tower_top_of_isGalois ℚ K L
   let i := e.comp (algebraMap L AlgNumbers)
   obtain ⟨a, ha⟩ := X.exists_period_preimage (CoordinateFamily.map A _ (RingHom.comp_id _) P)
-  have mor (n : ℕ) : (X.exp (X.linear *ᵥ remaining_condition X.Ω (n • a))).exists_morphism_of_point_map = specMap2 (e.comp (algebraMap K AlgNumbers)) ≫ (n • P).exists_morphism_of_point_map := by
+  have mor (n : ℕ) : (X.exp (X.linear *ᵥ remaining_condition X.Ω (n • a))).schemeHom = specMap2 (e.comp (algebraMap K AlgNumbers)) ≫ (n • P).schemeHom := by
     rw [← hj, map_nsmul, hj]
-    exact congrArg AbelianVarietyGalois.CoordinateFamily.exists_morphism_of_point_map ((congrArg (n • ·) ha).trans (map_nsmul _ n P).symm)
+    exact congrArg AbelianVarietyGalois.CoordinateFamily.schemeHom ((congrArg (n • ·) ha).trans (map_nsmul _ n P).symm)
   choose κ hKappaNe6 hκ using fun n => X.exists_unit_coords _ (hz n) (mor n)
   replace hκ (n) : (X.form · (n • a)) = κ n • i ∘ algebraMap K L ∘ z n := hκ n
   choose C hC using fun b => (Submodule.mem_span_range_iff_exists_fun ℂ).1 (X.hSpan35 b)
@@ -168,7 +168,7 @@ theorem ThetaUniformization3.exists_bounded_galois_realization (X : ThetaUniform
           obtain ⟨y, hy⟩ := X.exists_period_preimage (diagonalEqualizer.stepFiber.conjugateMap (diagonalEqualizer.stepFiber.model5 A) hσ (j x))
           obtain ⟨t, ht⟩ := fix τ.symm hσ hL x y hx (hy.symm.trans (hj y).symm)
           obtain ⟨u, u₀, hu⟩ := X.exists_unit_coords (τ.symm : ℂ →+* ℂ) (X.unitFactor2 x) (x := y)
-            ((congrArg AbelianVarietyGalois.CoordinateFamily.exists_morphism_of_point_map hy).trans (by rw [hj]; rfl))
+            ((congrArg AbelianVarietyGalois.CoordinateFamily.schemeHom hy).trans (by rw [hj]; rfl))
           rw [← hC, ← hC, hu] at ht
           have e (b) : C b ⬝ᵥ (X.form · x) = τ t * τ u * (τ ∘ C b) ⬝ᵥ (X.form · x) := by
             simpa [mulVec, dotProduct, Finset.mul_sum, mul_assoc, mul_left_comm] using congrArg τ (congrFun ht b)

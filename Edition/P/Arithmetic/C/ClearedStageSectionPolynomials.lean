@@ -24,7 +24,7 @@ variable {s r : ℕ} {φ γ : Type}
 
 def coord2 (l : Fin s ⊕ Fin r) : Poly γ s r φ := X (.inr (.inl l))
 def tangentVariable (l : Fin s ⊕ Fin r) (k : Fin s) : Poly γ s r φ := X (.inr (.inr (.inl (l, k))))
-def exists_uniform_multiplier_of_lifts (a : Bool) : Poly γ s r φ := X (.inr (.inr (.inr (.inl a))))
+def unitFactorVariable (a : Bool) : Poly γ s r φ := X (.inr (.inr (.inr (.inl a))))
 def size (a : Bool) : Poly γ s r φ := if a then X (.inr (.inr (.inr (.inr (.inl ()))))) else 1
 def triangular (j : Fin (s + 1)) (f : φ) (q : Fin (s + r) × Fin (s + r)) : Poly γ s r φ :=
   if q.1 ≤ q.2 then X (.inr (.inr (.inr (.inr (.inr (.inl (j, f, q))))))) else 0
@@ -32,7 +32,7 @@ def kindOneTerm (P : Wiring s r φ) (j : Fin (s + 1)) (f : φ) (i : Fin (s + r))
   if (P.shape f).kind = 1 then X (.inr (.inr (.inr (.inr (.inr (.inr (j, f, i))))))) else 0
 
 def genericRepresentatives : SystemData2 s r φ (Poly γ s r φ) :=
-  ⟨coord2, tangentVariable, exists_uniform_multiplier_of_lifts, size, 0, 0, 0, triangular, 0⟩
+  ⟨coord2, tangentVariable, unitFactorVariable, size, 0, 0, 0, triangular, 0⟩
 
 def stageMinorDet (P : Wiring s r φ) (j : ℕ) : Poly γ s r φ :=
   ((P.eventual_base_mem (genericRepresentatives (γ := γ)) j).submatrix finSumFinEquiv.symm id).det
@@ -42,7 +42,7 @@ def jacobianDetPoly (𝓛 : RationalPolynomialData (Fin s) r) : Poly 𝓛.γ s r
     (jacobianDet9 fun i => rename (Equiv.sumAssoc _ _ _).symm (𝓛.ρ i))
 
 def stageFactorPoly (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r) : FactorIndex s r φ → Poly 𝓛.γ s r φ :=
-  Sum.elim coord2 <| Sum.elim exists_uniform_multiplier_of_lifts <| Sum.elim (fun _ => size true) <|
+  Sum.elim coord2 <| Sum.elim unitFactorVariable <| Sum.elim (fun _ => size true) <|
     Sum.elim (fun j => stageMinorDet P j) <| Sum.elim (fun q => triangular q.1 q.2.1 (q.2.2, q.2.2))
       fun _ => jacobianDetPoly 𝓛
 
@@ -78,11 +78,11 @@ section Values
 variable [Fintype φ] [DecidableEq φ] (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r) (D W T e t g : ℕ)
 
 def shiftedCoordPoly (f : φ) (l : Fin s ⊕ Fin r) : Poly 𝓛.γ s r φ :=
-  coord2 l * exists_uniform_multiplier_of_lifts (P.shape f).real ^ (-(P.shape f).e l).toNat
+  coord2 l * unitFactorVariable (P.shape f).real ^ (-(P.shape f).e l).toNat
 def inverseUnitPoly (f : φ) (l : Fin s ⊕ Fin r) : Poly 𝓛.γ s r φ :=
-  exists_uniform_multiplier_of_lifts (P.shape f).real ^ ((if (P.shape f).kind = 2 then 1 else 0) + ((P.shape f).e l).toNat)
+  unitFactorVariable (P.shape f).real ^ ((if (P.shape f).kind = 2 then 1 else 0) + ((P.shape f).e l).toNat)
 def scaledWiringMatrix (j : Fin (s + 1)) (f : φ) : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) (Poly 𝓛.γ s r φ) :=
-  fun l k => exists_uniform_multiplier_of_lifts (P.shape f).real * size (P.shape f).real ^ P.σ j k *
+  fun l k => unitFactorVariable (P.shape f).real * size (P.shape f).real ^ P.σ j k *
     P.eventual_base_mem (genericRepresentatives (γ := 𝓛.γ)) j l k
 def triangularMatrix (j : Fin (s + 1)) (f : φ) : Matrix (Fin (s + r)) (Fin (s + r)) (Poly 𝓛.γ s r φ) :=
   Matrix.of fun i k => triangular j f (i, k)
@@ -104,7 +104,7 @@ def entryNumeratorPoly (j : Fin (s + 1)) (f : φ) : SystemVarIndex s r → Poly 
   let fr := scaledPoly P 𝓛 g
   let κ := P.shape f
   Sum.elim (Sum.elim (Sum.elim
-    (fun o => o.elim (fr 0 (exists_uniform_multiplier_of_lifts κ.real)) fun l => fr (of_single (unitFactorIndex κ.real) (κ.e l).toNat)
+    (fun o => o.elim (fr 0 (unitFactorVariable κ.real)) fun l => fr (of_single (unitFactorIndex κ.real) (κ.e l).toNat)
       (shiftedCoordPoly P 𝓛 f l))
     (fun l => fr (of_single (coordFactorIndex l) 1 + of_single (unitFactorIndex κ.real) (-κ.e l).toNat)
         (inverseUnitPoly P 𝓛 f l)))
@@ -130,7 +130,7 @@ def basis2 : IsBasis2 𝓛.γ (SectionInputIndex s r φ) (SystemVarIndex s r) φ
 def clearedRepresentatives {R : Type} [CommRing R] (c : 𝓛.γ → R) (x : SectionInputIndex s r φ → R) (E : R) :
     SystemData2 s r φ R :=
   let ev := evalParamsVars c x
-  ⟨fun l => ev (coord2 l), fun l k => ev (tangentVariable l k), fun a => ev (exists_uniform_multiplier_of_lifts a), fun a => ev (size a),
+  ⟨fun l => ev (coord2 l), fun l k => ev (tangentVariable l k), fun a => ev (unitFactorVariable a), fun a => ev (size a),
     fun f l => E * ev (entryNumeratorPoly P 𝓛 g 0 f (.inl (.inl (.inl (some l))))),
     fun f l => E * ev (entryNumeratorPoly P 𝓛 g 0 f (.inl (.inl (.inr l)))),
     fun j f q => E * ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inr q))),
@@ -175,7 +175,7 @@ def ShapeMonomialBound : Prop := PolynomialBoundProperties → ∀ (s r D W T θ
   [DecidableEq φ] (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r), StageParameterHypotheses D W T θ e t g P 𝓛 →
     (∀ l : Fin s ⊕ Fin r, Bounded2 ((g + 2) ^ 4) (coord2 (γ := 𝓛.γ) (φ := φ) l)) ∧
     (∀ (l : Fin s ⊕ Fin r) (k : Fin s), Bounded2 ((g + 2) ^ 4) (tangentVariable (γ := 𝓛.γ) (φ := φ) l k)) ∧
-    (∀ a, Bounded2 ((g + 2) ^ 4) (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
+    (∀ a, Bounded2 ((g + 2) ^ 4) (unitFactorVariable (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
     (∀ a, Bounded2 ((g + 2) ^ 4) (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) ∧
     (∀ (j : Fin (s + 1)) (f : φ) (q : Fin (s + r) × Fin (s + r)),
         Bounded2 ((g + 2) ^ 4) (triangular (γ := 𝓛.γ) j f q)) ∧
@@ -199,7 +199,7 @@ def UnivariateRelationBound : Prop := PolynomialBoundProperties → ∀ (s r D W
 def ClearedStageNumeratorBounds : Prop := ∀ (s r D W T θ e t g : ℕ) (φ : Type) [Fintype φ] [DecidableEq φ]
   (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r),
     (∀ k a, Bounded2 ((g + 2) ^ 4) a → Bounded2 ((g + 2) ^ 20) (scaledPoly P 𝓛 g k a)) →
-    (∀ a, Bounded2 ((g + 2) ^ 4) (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
+    (∀ a, Bounded2 ((g + 2) ^ 4) (unitFactorVariable (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
     (∀ a, Bounded2 ((g + 2) ^ 4) (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) a)) →
     (∀ (j : Fin (s + 1)) (f : φ) (q : Fin (s + r) × Fin (s + r)),
         Bounded2 ((g + 2) ^ 4) (triangular (γ := 𝓛.γ) j f q)) →
@@ -286,7 +286,7 @@ def StageInputReconstruction : Prop := ComplementaryPowerCancellation → ∀ (s
   ∀ (R : Type) [CommRing R] (c : 𝓛.γ → R) (x : SectionInputIndex s r φ → R) (E : R),
     evalParamsVars c x (boundaryFactor P 𝓛 g) * E = 1 → let z := clearedRepresentatives P 𝓛 D W T e t g c x E
     ∀ (j : Option (Fin (s + 1))) f, z.β j f = E * evalParamsVars c x (betaNumeratorPoly P 𝓛 D W T e t g j f) ∧
-      ∀ i, P.int_matrix_ext_of_mod_mul_vec z j f i = E * evalParamsVars c x (entryNumeratorPoly P 𝓛 g (j.getD 0) f i)
+      ∀ i, P.variableAssignment z j f i = E * evalParamsVars c x (entryNumeratorPoly P 𝓛 g (j.getD 0) f i)
 
 def SectionInputsOfAllEntries : Prop := ∀ (s r : ℕ) (φ F : Type) [Field F] (P : Wiring s r φ) (z : SystemData2 s r φ F)
   (q : F → Prop), P.allEntriesSatisfy z q → ∀ l, q (tailCoords z l)
@@ -307,12 +307,12 @@ def ClearedEvaluationBound : Prop := ComplementaryPowerCancellation → StageFac
     let ev := evalParamsVars c (tailCoords z); let δ := ev (boundaryFactor P 𝓛 g)
     ∀ (j : Fin (s + 1)) f,
       (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inl (.inl o)))) / δ =
-          P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inl (.inl o)))) ∧
+          P.variableAssignment z j f (.inl (.inl (.inl o)))) ∧
       (∀ l, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inl (.inr l)))) / δ =
-          P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inl (.inr l)))) ∧
+          P.variableAssignment z j f (.inl (.inl (.inr l)))) ∧
       (∀ i, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inr (none, i)))) / δ =
-          P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inr (none, i)))) ∧
-      (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inr o)) / δ = P.int_matrix_ext_of_mod_mul_vec z j f (.inr o)) ∧
+          P.variableAssignment z j f (.inl (.inr (none, i)))) ∧
+      (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inr o)) / δ = P.variableAssignment z j f (.inr o)) ∧
       ∀ o, ev (betaNumeratorPoly P 𝓛 D W T e t g o f) / δ = z.β o f
 
 def CoordinateQuotientBound : Prop := ComplementaryPowerCancellation → StageFactorEvaluation → DependentJacobianSpecialization → StageDenominatorNonvanishing →

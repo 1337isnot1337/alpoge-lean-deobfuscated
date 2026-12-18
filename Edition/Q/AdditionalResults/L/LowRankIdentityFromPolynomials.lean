@@ -1,7 +1,7 @@
 /- Reading edition
-Extracts monomial coefficients of products of linear forms, builds auxiliary polynomials H
-with degree and divisibility control, and decomposes the identity on weighted index sets
-into terms with low-rank bilinear splittings.
+Over a field, polynomial coefficients split the identity on products of fixed-weight, fixed-sum
+tuple sets. Evaluation at 1 recovers the identity. Reflection explains why coefficient j
+satisfies LowRankAt j and, after swapping the second factors, LowRankAt (4(m + m′) − j).
 -/
 
 module
@@ -24,8 +24,8 @@ noncomputable section
 variable {R C D G K : Type} [CommRing R] [Fintype C] [Fintype D] [AddCommMonoid G] [Field K]
 def toFinsupp2 (J : C → ℕ) : C →₀ ℕ := Finsupp.equivFunOnFinite.symm J
 @[simp] lemma toFinsupp_apply2 (J : C → ℕ) (c) : toFinsupp2 J c = J c := rfl
-def ratio_scalar_descends (v : C → R) : MvPolynomial C R := ∑ c, monomial (Finsupp.single c 1) (v c)
-def productCoeff (M : C → C → R) (I J : C → ℕ) : R := cf% (toFinsupp2 J) (∏ c, ratio_scalar_descends (M c) ^ I c)
+def linearForm (v : C → R) : MvPolynomial C R := ∑ c, monomial (Finsupp.single c 1) (v c)
+def productCoeff (M : C → C → R) (I J : C → ℕ) : R := cf% (toFinsupp2 J) (∏ c, linearForm (M c) ^ I c)
 
 lemma productCoeff.rel {ρ : G → R → R → Prop} (h0 : ∀ d, ρ d 0 0) (h1 : ρ 0 1 1)
     (ha : ∀ d p p' q q', ρ d p p' → ρ d q q' → ρ d (p + q) (p' + q'))
@@ -48,32 +48,32 @@ lemma productCoeff.rel {ρ : G → R → R → Prop} (h0 : ∀ d, ρ d 0 0) (h1 
     refine hs _ _ _ _ fun p hp => ?_
     convert hm _ _ _ _ _ _ (a p.1) (b p.2) using 1
     simp only [← mem_antidiagonal.1 hp, Finsupp.add_apply, add_smul, sum_add_distrib]; abel
-  have sl : ∀ c n, σ (n • u c) (ratio_scalar_descends (M c) ^ n) (ratio_scalar_descends (M' c) ^ n) := fun c n => by
+  have sl : ∀ c n, σ (n • u c) (linearForm (M c) ^ n) (linearForm (M' c) ^ n) := fun c n => by
     induction n with
     | zero => simpa using s1
     | succ n ih =>
       rw [pow_succ, pow_succ, succ_nsmul]
       refine hSigmaMul ih fun J => ?_
-      simp only [ratio_scalar_descends, coeff_sum, coeff_monomial]
+      simp only [linearForm, coeff_sum, coeff_monomial]
       refine hs _ _ _ _ fun p _ => ?_
       split_ifs with q
       exacts [by subst q; simpa [Finsupp.single_apply] using h c p, h0 _]
-  have : ∀ s : Finset C, σ (∑ c ∈ s, I c • u c) (∏ c ∈ s, ratio_scalar_descends (M c) ^ I c) (∏ c ∈ s, ratio_scalar_descends (M' c) ^ I c) :=
+  have : ∀ s : Finset C, σ (∑ c ∈ s, I c • u c) (∏ c ∈ s, linearForm (M c) ^ I c) (∏ c ∈ s, linearForm (M' c) ^ I c) :=
     fun s => by
       induction s using Finset.induction_on with
       | empty => exact s1
       | insert a s q ih => rw [sum_insert q, prod_insert q, prod_insert q]; exact hSigmaMul (sl a _) ih
   exact this univ (toFinsupp2 J)
 lemma rename_linearForm {E : Type} (e : C → E) (v : C → R) :
-    rename e (ratio_scalar_descends v) = ∑ c, monomial (Finsupp.single (e c) 1) (v c) := by simp [ratio_scalar_descends, rename_monomial]
+    rename e (linearForm v) = ∑ c, monomial (Finsupp.single (e c) 1) (v c) := by simp [linearForm, rename_monomial]
 lemma productCoeff.equiv_reindex (e : C ≃ C) (M : C → C → R) (I J) :
     productCoeff (fun c c' => M (e c) (e c')) (I ∘ e) (J ∘ e) = productCoeff M I J := by
-  rw [productCoeff, ← coeff_rename_mapDomain e e.injective, productCoeff, map_prod, ← e.prod_comp fun c => ratio_scalar_descends (M c) ^ I c]
+  rw [productCoeff, ← coeff_rename_mapDomain e e.injective, productCoeff, map_prod, ← e.prod_comp fun c => linearForm (M c) ^ I c]
   refine congrArg₂ (fun (p : MvPolynomial C R) m => p.coeff m) ?_ ?_
-  · exact prod_congr rfl fun c _ => by rw [map_pow, rename_linearForm, ratio_scalar_descends, ← e.sum_comp fun c' => monomial _ (M _ c')]; rfl
+  · exact prod_congr rfl fun c _ => by rw [map_pow, rename_linearForm, linearForm, ← e.sum_comp fun c' => monomial _ (M _ c')]; rfl
   · ext c; simp
 lemma productCoeff.perm_matrix [DecidableEq C] (e : C ≃ C) (I J) : productCoeff (fun c c' => if c' = e c then (1:R) else 0) I J = if I = J ∘ e then 1 else 0 := by
-  simp only [productCoeff, ratio_scalar_descends, apply_ite (monomial _), map_zero, sum_ite_eq', mem_univ, if_true, monomial_pow, one_pow,
+  simp only [productCoeff, linearForm, apply_ite (monomial _), map_zero, sum_ite_eq', mem_univ, if_true, monomial_pow, one_pow,
     ← monomial_sum_one, coeff_monomial]
   congr 1
   rw [Finsupp.ext_iff, e.surjective.forall]
@@ -107,22 +107,22 @@ lemma coeff_block_bilinear_split {n : ℕ} (N : C → C → K[X]) (A B : C → F
       I J).coeff j = ∑ i, α (fun c => I (false, c)) (fun c => J (false, c)) i *
         β (fun c => I (true, c)) (fun c => J (true, c)) i := by
   let F : (C → ℕ) → MvPolynomial (Fin n) (MvPolynomial C K[X]) := fun I =>
-    ∏ c, (.C (ratio_scalar_descends (N c)) + ∑ r, .C (.C (A c r)) * X r) ^ I c
-  let u : (Fin n → ℕ) → MvPolynomial C K[X] := fun S => ∏ r, ratio_scalar_descends (B · r) ^ S r
+    ∏ c, (.C (linearForm (N c)) + ∑ r, .C (.C (A c r)) * X r) ^ I c
+  let u : (Fin n → ℕ) → MvPolynomial C K[X] := fun S => ∏ r, linearForm (B · r) ^ S r
   let Φ := fun I J S S' => cf% (toFinsupp2 J) (cf% (toFinsupp2 S) (F I) * u S')
   refine ⟨fun I J i => (.X ^ (wt i.1.1.1 + wt i.1.1.2) * Φ I J i.1.1.1 i.1.1.2).coeff i.2,
     fun I J i => (Φ I J i.1.1.2 i.1.1.1).coeff (j - i.2), fun I J => ?_⟩
-  have e : ∀ s, ∏ c, ratio_scalar_descends (fun c' : Bool × C => if s = c'.1 then N c c'.2 else
+  have e : ∀ s, ∏ c, linearForm (fun c' : Bool × C => if s = c'.1 then N c c'.2 else
       ∑ r, A c r * .X ^ (2 * r.1 + 1) * B c'.2 r) ^ I (s, c) = ∑ S ∈ (F fun c => I (s, c)).support.map
       Finsupp.equivFunOnFinite.toEmbedding,
       rename (s, ·) (cf% (toFinsupp2 S) (F fun c => I (s, c))) * (.C (.X ^ wt S) * rename (!s, ·) (u S)) := fun s => by
     have := eval₂_eq' (rename (s, ·) : _ →ₐ[K[X]] _).toRingHom
-      (fun r : Fin n => .C (.X ^ (2 * r.1 + 1)) * rename (!s, ·) (ratio_scalar_descends (B · r))) (F fun c => I (s, c))
+      (fun r : Fin n => .C (.X ^ (2 * r.1 + 1)) * rename (!s, ·) (linearForm (B · r))) (F fun c => I (s, c))
     refine Eq.trans ?_ (this.trans ?_)
     · simp only [F, eval₂_prod, eval₂_pow, eval₂_add, eval₂_sum, eval₂_mul, eval₂_C, eval₂_X]
       refine prod_congr rfl fun c _ => congrArg (· ^ _) ?_
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, rename_linearForm, rename_C, mul_sum, C_mul_monomial]
-      rw [sum_comm, ratio_scalar_descends, Fintype.sum_prod_type]
+      rw [sum_comm, linearForm, Fintype.sum_prod_type]
       cases s <;> simp [mul_assoc, add_comm]
     · rw [sum_map]
       refine sum_congr rfl fun S _ => ?_
@@ -224,7 +224,7 @@ theorem exists_low_rank_identity_split (K : Type) [Field K] (n m l n' m' l' : �
   let e : Bool × (Fin n ⊕ Fin n') ≃ _ := Function.Involutive.toPerm (fun c => (xor c.1 c.2.isRight, c.2))
     fun c => by simp
   have he : ∀ c, e c = (xor c.1 c.2.isRight, c.2) := fun _ => rfl
-  have hDegreeBounds : ∀ x y, (productCoeff M (I false x y) (I true x y)).natDegree ≤ 4 * (m + m') ∧
+  have hDegreeAndReflect : ∀ x y, (productCoeff M (I false x y) (I true x y)).natDegree ≤ 4 * (m + m') ∧
       productCoeff M (I false x y ∘ e) (I true x y ∘ e) = (productCoeff M (I false x y) (I true x y)).reflect (4 * (m + m')) :=
     fun x y => by
       have := productCoeff.rel (ρ := fun d (p q : K[X]) => p.natDegree ≤ d ∧ q = p.reflect d) (by simp) (by simp)
@@ -261,7 +261,7 @@ theorem exists_low_rank_identity_split (K : Type) [Field K] (n m l n' m' l' : �
         rintro ⟨_ | _, p | p⟩ ⟨_ | _, q | q⟩ <;> simp [M, hf, this] <;> simp [blockMatrix] <;> by_cases h : p = q <;>
           simp [h, eq_comm (a := q)]) (I false x y) (I true x y)).2 (by
         simp [Fintype.sum_prod_type, I, ← Nat.cast_sum, (hc _).2])
-    rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (hDegreeBounds x y).1), productCoeff.perm_matrix, apply_ite (Polynomial.eval 1)] at this
+    rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (hDegreeAndReflect x y).1), productCoeff.perm_matrix, apply_ite (Polynomial.eval 1)] at this
     simp only [one_pow, mul_one, Polynomial.eval_one, Polynomial.eval_zero] at this
     rw [this]; congr 1
     refine propext ⟨fun e => ?_, by rintro rfl; ext ⟨_ | _, _⟩ <;> rfl⟩
@@ -275,7 +275,7 @@ theorem exists_low_rank_identity_split (K : Type) [Field K] (n m l n' m' l' : �
     refine ⟨k, fun x => α (fun c => I false x x (e (false, c))) fun c => I true x x (e (false, c)),
       fun x => β (fun c => I false x x (e (true, c))) fun c => I true x x (e (true, c)), fun x y => ?_⟩
     have := h (I false (x.1, y.2) (y.1, x.2) ∘ e) (I true (x.1, y.2) (y.1, x.2) ∘ e)
-    rw [(hDegreeBounds ..).2, Polynomial.coeff_reflect, Polynomial.revAt_le (by omega), Nat.sub_sub_self hj] at this
+    rw [(hDegreeAndReflect ..).2, Polynomial.coeff_reflect, Polynomial.revAt_le (by omega), Nat.sub_sub_self hj] at this
     refine this.trans (sum_congr rfl fun i _ => ?_)
     congr 2 <;> ext (c | c) <;> rfl
 end

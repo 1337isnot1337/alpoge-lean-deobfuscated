@@ -12,7 +12,7 @@ public import P.Auxiliary.A.AdjustedDegreeDefectEstimates
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+namespace AuxiliaryTheory.GrowthScaleModels.BoundedRoots
 open MetricCone
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {k : ℕ}
@@ -25,11 +25,11 @@ structure UniformShearSupport (d : DegreeTheory A) (E : ArithmeticModel.Integral
 
 variable {E : ArithmeticModel.IntegralSupportData A (k + 1)} {ρ : ℕ} {D₀ n₀ : ℝ}
 
-private theorem aux_pairing_at_one_eq_zero (y z : A.M.F) : A.auxiliary_structure_of_components 1 y z = 0 := by
+private theorem aux_pairing_at_one_eq_zero (y z : A.M.F) : A.valuationPairingSum 1 y z = 0 := by
   have h0 : ∀ ℓ : Nat.Primes, A.localValuationPairing ℓ 1 y z = 0 := fun ℓ => by
     simp only [ArithmeticModel.localValuationPairing, padicValInt.one, Nat.cast_zero, MetricCone.zero_smul2, IndexSet.center_zero, IndexSet.busemann_origin,
       mul_zero]
-  simp only [ArithmeticModel.auxiliary_structure_of_components, h0, finsum_zero]
+  simp only [ArithmeticModel.valuationPairingSum, h0, finsum_zero]
 
 namespace UniformShearSupport
 
@@ -45,8 +45,8 @@ theorem agreeOff (h : UniformShearSupport d E ρ D₀ n₀) {p : ℤ × ℤ} (h�
     simpa [LocalModels.Data2.ratio_scalar_descends, E.cast v, h.mappedLift v, intPairToRat] using hq.ne'
 
 theorem sum_local_evaluations_le (h : UniformShearSupport d E ρ D₀ n₀) (hF : d.LocalEvaluationBounds C) {p : ℤ × ℤ} (h₁ : 0 < p.1) (h₂ : 0 < p.2)
-    (hCoprime21 : IsCoprime p.1 p.2) : ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-      A.auxiliary_structure_of_components p.1 (E.eval2 (intPairToRat p)) (E.z 0) +
+    (hCoprime21 : IsCoprime p.1 p.2) : ∑ v, A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
+      A.valuationPairingSum p.1 (E.eval2 (intPairToRat p)) (E.z 0) +
         k * (ht p * n₀ * norm2 (E.eval2 (intPairToRat p)).center2 + evaluationError C (k + 1) ρ E.H) := by
   obtain ⟨-, hPointCondition, -⟩ := hF E ρ p (.triv A) h.range hCoprime21 (h.agreeOff h₁ h₂) (by simp [ArithmeticModel.LocalPointData.triv])
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ 0), h.eval_eq_fst_add_mul_snd 0 p]
@@ -73,7 +73,7 @@ theorem max_log_sub_log_abs_eq_zero {u : ℕ} (hu : 1 ≤ u) {m : ℤ} (hm : (u 
 theorem UniformShearSupport.fin (h : UniformShearSupport d E ρ D₀ n₀) (hF : d.LocalEvaluationBounds C) {u : ℕ} (hu : 2 ≤ u) :
     Real.log u * norm2 (E.eval2 (intPairToRat (u, 1))).center2 ^ 2 - k * (Real.log u * n₀ * norm2 (E.eval2 (intPairToRat (u, 1))).center2) +
       d.D (E.eval2 (intPairToRat (u, 1))) - (k + 1) * D₀ - (k + 1) * evaluationError C (k + 1) ρ E.H ≤
-    A.auxiliary_structure_of_components u (E.eval2 (intPairToRat (u, 1))) (E.z 0) := by
+    A.valuationPairingSum u (E.eval2 (intPairToRat (u, 1))) (E.z 0) := by
   have hu1 : 1 ≤ u := by omega
   have h₁ : (0 : ℤ) < ((u : ℤ), (1 : ℤ)).1 := by
     simp only
@@ -116,4 +116,4 @@ theorem UniformShearSupport.inf2 (h : UniformShearSupport d E ρ D₀ n₀) (hF 
   rw [ht_one_nat hu1, aux_pairing_at_one_eq_zero] at up
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+end AuxiliaryTheory.GrowthScaleModels.BoundedRoots

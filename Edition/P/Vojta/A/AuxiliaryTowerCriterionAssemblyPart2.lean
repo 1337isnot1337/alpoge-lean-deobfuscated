@@ -35,7 +35,7 @@ def towerBoundedRelationCriterion : Prop :=
           (∀ f, ht (v f) ≤ C * J) → (∀ j, ht (u j : F) ≤ C' * J) → evaluationHom2 c t 𝓜.dl ≠ 0 → evalCoeffPoly c t ϑ 𝓜.W = 0 →
           (∀ f, evaluationHom2 c t 𝓜.dl * v f = evalCoeffPoly c t ϑ (𝓜.el f)) →
           (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) → (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
-          d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
+          d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
 
 def towerWittPolynomialReduction : Prop := modelRealizationStatement → frameConstructionStatement →
   (∀ (p : ℕ) [Fact p.Prime], ArithmeticCore.UniformSelection.Approximation3.ChartTreeReductionBound p (PrimeCoordinates.PrimeFieldClosure p)) → uniformTowerWittPolynomialStatement

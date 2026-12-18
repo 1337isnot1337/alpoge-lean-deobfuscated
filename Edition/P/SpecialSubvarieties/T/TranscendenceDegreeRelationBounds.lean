@@ -13,10 +13,10 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.K
 open MvPolynomial Finset Siegel2 Siegel2.FrobeniusProjectiveFiltration ModularZilberPink.ValuationLowerBound2
-open GrowthBounds (ContainsSpecialLinear2 E)
+open GrowthBounds (ScaleAtLeast65536 E)
 open MixedShimura2 (UpperIndex)
 open Siegel2.AnalyticUniformization (archimedeanSum)
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 variable {κ σ ι L : Type} [Field L] [CharZero L]
 
@@ -31,11 +31,11 @@ theorem alg_indep_of_specialization {v : σ → L} {w : σ → ℂ} (h : ∀ f :
 theorem ratio_scalar_descends {R : ℕ} (h : 1 ≤ R) (i j : σ) : HasPermutationExpansion (X i - X j) R (2 ^ R) :=
   ((HasPermutationExpansion.X _).sub2 (HasPermutationExpansion.X _)).mono h (by rw [one_add_one_eq_two]; exact le_self_pow₀ one_le_two (by omega))
 
-theorem card_le_trdeg_of_alg_indep [Fintype σ] {v : σ → L} (h : AlgebraicIndependent ℚ v) : Fintype.card σ ≤ total_degree_aeval_le_sq ℚ v := card_le_trdeg_of_indep v id h
+theorem card_le_trdeg_of_alg_indep [Fintype σ] {v : σ → L} (h : AlgebraicIndependent ℚ v) : Fintype.card σ ≤ rangeTrDeg ℚ v := card_le_trdeg_of_indep v id h
 
 theorem constantLift [Algebra ℂ L] [Fintype κ] {S : κ → ℂ} {R : ℕ} (hR : 1 ≤ R) {I : Finset κ}
     (hIndep67 : AlgebraicIndependent ℚ fun l : I => S l) {y : κ → L}
-    (t : thetaChar R (Sum.elim (fun l : I => S l) S) (Sum.elim (fun l : I => algebraMap ℂ L (S l)) y)) (h : total_degree_aeval_le_sq ℚ y ≤ I.card)
+    (t : thetaChar R (Sum.elim (fun l : I => S l) S) (Sum.elim (fun l : I => algebraMap ℂ L (S l)) y)) (h : rangeTrDeg ℚ y ≤ I.card)
     (i : κ) : y i = algebraMap ℂ L (S i) := by
   have d : ¬ AlgebraicIndependent ℚ fun o : Option I => o.elim (y i) fun l => algebraMap ℂ L (S l) := fun u => by
     have := (card_le_trdeg_of_alg_indep u).trans ((EffectiveModularRelations.R.trdeg_le_of_mem_closure (g := y) (by
@@ -61,8 +61,8 @@ theorem constantLift [Algebra ℂ L] [Fintype κ] {S : κ → ℂ} {R : ℕ} (hR
   rw [map_sub, aeval_X, aeval_C, sub_eq_zero] at this
   exact hc.symm.trans (congrArg _ this.symm)
 
-theorem exists_finite_defining_relations (cut : GrowthBounds.Q.BoundedDefiningEquations) [Fintype κ] (S : κ → ℂ) {R : ℕ} (hR : ContainsSpecialLinear2 R) (hκ : Fintype.card κ ≤ R)
-    (h : ∀ (L : Type) [Field L] [CharZero L] [Algebra ℂ L] (y : κ → L), thetaChar R S y → total_degree_aeval_le_sq ℚ y ≤ total_degree_aeval_le_sq ℚ S) :
+theorem exists_finite_defining_relations (cut : GrowthBounds.Q.BoundedDefiningEquations) [Fintype κ] (S : κ → ℂ) {R : ℕ} (hR : ScaleAtLeast65536 R) (hκ : Fintype.card κ ≤ R)
+    (h : ∀ (L : Type) [Field L] [CharZero L] [Algebra ℂ L] (y : κ → L), thetaChar R S y → rangeTrDeg ℚ y ≤ rangeTrDeg ℚ S) :
     ∃ 𝓔 : Finset (MvPolynomial κ ℤ), (∀ f ∈ 𝓔, HasPermutationExpansion f (E 5 (E 2 R)) (2 ^ E 5 (E 2 R)) ∧ aeval S f = 0) ∧
       ∀ x : κ → ℂ, (∀ f ∈ 𝓔, aeval x f = 0) → ∀ f : MvPolynomial κ ℤ, aeval S f = 0 → aeval x f = 0 := by
   obtain ⟨I, hIInj, hIndep67, -⟩ := EffectiveModularRelations.R.x_transcendence_basis_of_generators (k := ℚ) S
@@ -98,7 +98,7 @@ theorem trdeg_le_of_relation_bounds [Algebra ℂ L] [Fintype ι] [Fintype σ] {g
     (h3 : ∀ p : archimedeanSum r, p.1.1 ≠ p.1.2 → (∃ c, S (some (some p, c)) ≠ 0) ∧ ∃ t ≠ 0, ∀ c,
       ∃ A Q : MvPolynomial (Option (Fin 3 × ι)) ℤ, HasPermutationExpansion A d (2 ^ d) ∧ HasPermutationExpansion Q d (2 ^ d) ∧ aeval (S ∘ degree_blockSum_ge p) A ≠ 0 ∧
         t * (S (some (some p, c)) * aeval (S ∘ degree_blockSum_ge p) A) = aeval (S ∘ degree_blockSum_ge p) Q)
-    {y : Option (UpperIndex r × ι) → L} (h : thetaChar R S y) : total_degree_aeval_le_sq ℚ y ≤ Fintype.card σ + (r * g + Fintype.card (archimedeanSum r)) := by
+    {y : Option (UpperIndex r × ι) → L} (h : thetaChar R S y) : rangeTrDeg ℚ y ≤ Fintype.card σ + (r * g + Fintype.card (archimedeanSum r)) := by
   classical
   have hu : AlgebraicIndependent ℚ fun i => y (some (none, f i)) :=
     alg_indep_of_specialization (fun _ => (h.comp le_rfl fun i => some (none, f i)).int) h0
@@ -181,7 +181,7 @@ theorem aeval_aeval_option_elim {k : Type} [Field k] [Algebra k ℂ] (z : k) (x 
   (comp_aeval_apply _ (aeval x : MvPolynomial κ k →ₐ[k] ℂ).toRingHom.toIntAlgHom f).trans
     (congrArg (aeval · f) (_root_.funext fun o => by cases o <;> simp))
 
-theorem exists_scale_transfer_relations [Finite κ] {A : Type} {Y : Set A} {θ : A → κ → ℂ} {p : A} (gen : Y ⊆ F.compare_of_coordinate_dependence Y θ F.AlgNumbers p) {ζ : ℂ}
+theorem exists_scale_transfer_relations [Finite κ] {A : Type} {Y : Set A} {θ : A → κ → ℂ} {p : A} (gen : Y ⊆ F.pointClosureOver Y θ F.AlgNumbers p) {ζ : ℂ}
     (hz : ζ ∈ F.AlgNumbers) : ∃ s ≠ 0, ∀ f : MvPolynomial (Option κ) ℤ, aeval (fun o => o.elim ζ fun k => s * θ p k) f = 0 →
       ∀ T ∈ Y, ∀ t, aeval (fun o => o.elim ζ fun k => t * θ T k) f = 0 := by
   classical

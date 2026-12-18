@@ -122,7 +122,7 @@ theorem base_proof (output : boundedFiberWitnesses) (frobeniusLift_package_of_in
     obtain ⟨γ₀, hGammaZero, e0⟩ := (B.sep y₁ hAdjPairs.1.1 y hy).1 ⟨_, div_ne_zero k.1.2.1 hAdjPairs.1.2.1, funext fun j => by
       have : C.θ 3 y₁ j / C.θ 3 y₁ i₀ = C.θ 3 y j / C.θ 3 y i₀ := by rw [← hAdjPairs.2, ← fx, ← k.2]; rfl
       rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, mul_div_assoc, this, mul_div_cancel₀ _ k.1.2.1]⟩
-    refine ((a.additional_joint_input_proof x y E on y).1 ⟨i, ch, ch, fun _ _ _ => by simp⟩).unique ⟨⟨E₁ * normProduct.criterion_of_coordinate_denominators (castMap2 γ₀)⁻¹, ((a.fr _ _ _ hOneLeI).2.2 _ _).2
+    refine ((a.additional_joint_input_proof x y E on y).1 ⟨i, ch, ch, fun _ _ _ => by simp⟩).unique ⟨⟨E₁ * normProduct.ratMatrixToComplex (castMap2 γ₀)⁻¹, ((a.fr _ _ _ hOneLeI).2.2 _ _).2
       ⟨γ₀, hGammaZero, e0, by rw [← K.complexCast_castInt, Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, K.admissible_inv_mul (K.height_of_mem_congruence hGammaZero), rat_cast_single_one, Matrix.mul_one]⟩⟩, fun r => ?_⟩
       ⟨⟨E, on⟩, fun _ => by simp⟩
     have := Valuation.map_add_lt _ (fr r) (e.lowerTail.2 ((e.v.fr _).2 ((e.hMemIff14 _).1 (x r).2)))

@@ -121,7 +121,7 @@ variable {R U X' H : Type} [Fintype R] [Fintype U] [Fintype X'] [Fintype H] {com
 abbrev extendedSlots (component2 : R → Option (ℕ × Bool)) (U : Type) (i : ℕ) : R ⊕ U × (Bool ⊕ Unit) → Option (ℕ × Bool) :=
   Sum.elim component2 fun r => r.2.elim (fun c => some (i, c)) fun _ => none
 
-lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : Bool) : o097893 (fun u : U => ω (.inr (u, .inl c)) = 1) ≤ σ := by
+lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : Bool) : countSatisfying (fun u : U => ω (.inr (u, .inl c)) = 1) ≤ σ := by
   refine le_trans ?_ (h (i, c))
   refine Finset.card_le_card_of_injOn (fun u => .inr (u, .inl c)) (fun u hu => ?_) fun u _ v _ e => ?_
   · simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hu ⊢
@@ -238,7 +238,7 @@ theorem shift_step (fl : G → Equiv.Perm H) (β ld c : ℕ) : ∃ c', c ≤ c' 
     rw [hX, Fintype.card_prod, Fintype.card_prod, Fintype.card_fin]
     calc card X' * (𝒜.z * card H) = card X' * card H * 𝒜.z := by ring
       _ ≤ _ := Nat.mul_le_mul_left _ hZLeGamma
-  obtain ⟨V', hVPrimeSpec, hVPrimeSpec2⟩ := HasLocalProductExpansion.exists_power_series_correction (U := X' × Fin 𝒜.z × H) (B := Unit) hValid hk hCoeffMem q _ _
+  obtain ⟨V', hVPrimeSpec, hVPrimeSpec2⟩ := HasLocalProductExpansion.exists_next_of_splitGadget (U := X' × Fin 𝒜.z × H) (B := Unit) hValid hk hCoeffMem q _ _
     (fun κ a u b => centeredMatrixOfCode ((u.2.1 : ℕ) < r u.1 κ)
       (permutationContraction (𝓦 := 𝒜.currentFamily) fl (A u.2.2) (fun v t => a (ε (u.1, v)) (slotLabel v u.2 t))) b)
     hg (fun κ a u s => by convert conditional_eq_sum_encoded_factors _ _ s) (fun κ a u b h0 h1 => encoded_factor_zero_of_both_bits _ _ h0 h1) h1

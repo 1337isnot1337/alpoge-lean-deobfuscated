@@ -8,7 +8,7 @@ import P.NumberFields.R.RelabelingAndModularDistance
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace EquivariantRenamingTransfer
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace EquivariantRenamingTransfer
 open AuxiliaryTheory.PrimeCoordinates (pair2 restrictTo)
 open AuxiliaryTheory.PrimeCoordinates.Locality (fst_factors_through_pair snd_factors_through_pair factors_through_self)
 
@@ -46,7 +46,7 @@ theorem equivariant_renaming_of_exchange : boxInvarianceStep := by
     have hDistMul : dist (g • x) ((g' * g) • x) ≤ δ := hIndep _ g (hSameOrbit.mul hExchange2) hExchange2 (h'.mono (fst_factors_through_pair _ _) fun _ _ e =>
       Prod.ext (congrArg (·.1.1) e :) (congrArg (·.2) e :))
     have two : Indep (rename2 g E) E := h₂₁.mono (factors_through_self _) (fst_factors_through_pair _ _)
-    have four := (h'.box_assoc2 (h₂₁.box_assoc2 ind).1).1
+    have four := (h'.pair_reassoc (h₂₁.pair_reassoc ind).1).1
     have pow_four_mul : Indep (pair2 (pair2 (rename2 (g' * g) E) E) (pair2 (rename2 g E) (rename2 g' E))) (restrictTo I₀) :=
       four.mono (fun _ _ e => Prod.ext (Prod.ext (congrArg (·.1.1) e) (congrArg (·.2.2) e))
         (Prod.ext (congrArg (·.2.1) e) (congrArg (·.1.2) e))) (factors_through_self _)
@@ -65,11 +65,11 @@ theorem equivariant_renaming_of_exchange : boxInvarianceStep := by
     have diag : dist (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) = dist (x ⊞₂ g • x) (g' • x ⊞₂ (g' * g) • x) := by
       rw [← _root_.dist_smul γ (x ⊞₂ g • x), box, box, e₁, e₂, e₃, e₄]
     have left : ∀ z : W.M.F, dist (x ⊞₂ z) (g' • x ⊞₂ z) ≤ δ := fun z =>
-      (dist_box_eq_of_compatible _ _ _ _).trans (by rwa [dist_self, add_zero])
+      (dist_box_le_add_dist _ _ _ _).trans (by rwa [dist_self, add_zero])
     have right : ∀ y : W.M.F, dist (y ⊞₂ g • x) (y ⊞₂ (g' * g) • x) ^ 2 ≤ δ ^ 2 := fun y =>
-      pow_le_pow_left₀ dist_nonneg ((dist_box_eq_of_compatible _ _ _ _).trans (by rwa [dist_self, zero_add])) 2
+      pow_le_pow_left₀ dist_nonneg ((dist_box_le_add_dist _ _ _ _).trans (by rwa [dist_self, zero_add])) 2
     have δ0 : 0 ≤ δ := dist_nonneg.trans hDistLe
-    have q := normalize_to_quadric (x ⊞₂ g • x) (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) (g' • x ⊞₂ (g' * g) • x)
+    have q := four_point_cauchy_schwarz_inequality (x ⊞₂ g • x) (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) (g' • x ⊞₂ (g' * g) • x)
     have prod := mul_le_mul (left (g • x)) (left ((g' * g) • x)) dist_nonneg δ0
     rw [box, ← mul_smul]
     refine (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 ?_

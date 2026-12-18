@@ -6,7 +6,7 @@ larger bounds, and characterizes membership in relative algebraic closures.
 import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.E.EffectiveAlgebraicBoundStatements
 set_option autoImplicit false
-open IntermediateField E291425 SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
+open IntermediateField ArithmeticBackground SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
 open Fintype (card)
 open MvPolynomial (aeval)
 open scoped Classical

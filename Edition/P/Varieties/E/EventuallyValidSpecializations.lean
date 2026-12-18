@@ -50,11 +50,11 @@ theorem mem_hom_iff_intertwines [Fintype J] {H : J → Poly2 N K} {f : Poly2 N K
 
 theorem exists_pow_sub_minor_combination_mem (saturation7 : SaturationLaws) [Fintype J] {c : ℕ} {G : J → Poly2 N K} (h : IsLocalCompleteIntersection c G) (l : Fin N) :
     ∃ (h : (Fin c → J) × (Fin c → Fin N) → Poly2 N K) (k : ℕ), (∀ u j, h u * G j ∈ gen (G ∘ u.1)) ∧
-      X l ^ k - ∑ u, h u * exists_eval_det_ne_zero_of_indep G u.1 u.2 ∈ gen G := by
+      X l ^ k - ∑ u, h u * jacobianMinor G u.1 u.2 ∈ gen G := by
   classical
   let I : Ideal (Poly2 N K) :=
     { carrier := {f | ∃ h : (Fin c → J) × (Fin c → Fin N) → Poly2 N K, (∀ u j, h u * G j ∈ gen (G ∘ u.1)) ∧
-        f - ∑ u, h u * exists_eval_det_ne_zero_of_indep G u.1 u.2 ∈ gen G}
+        f - ∑ u, h u * jacobianMinor G u.1 u.2 ∈ gen G}
       add_mem' := fun ⟨h, a, b⟩ ⟨h', a', b'⟩ => ⟨h + h', fun u j => by simpa [add_mul] using add_mem (a u j) (a' u j), by
         simpa [add_mul, Finset.sum_add_distrib, add_sub_add_comm] using add_mem b b'⟩
       zero_mem' := ⟨0, by simp, by simp⟩

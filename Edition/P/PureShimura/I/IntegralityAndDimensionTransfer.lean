@@ -79,7 +79,7 @@ theorem monic_relation_dim_transfer : IntegralExtensionPreservesRank := fun κ _
     rw [comp_aeval_apply] at this
     simpa using this⟩
 theorem vanishingIdeal_isPrime2 {κ : Type} (b : κ → ℕ) {u : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.IsHolomorphicAtIdentity fun y => u y i) {S : Set (Vec2 D.n ℝ)}
-    (i : D.IsAnalyticallyIrreducible S) (n : S.Nonempty) : (vanishingIdeal ℂ (dist_sq_le_of_segment b u S)).IsPrime := by
+    (i : D.IsAnalyticallyIrreducible S) (n : S.Nonempty) : (vanishingIdeal ℂ (weightedScalingOrbit b u S)).IsPrime := by
   let R := (holomorphic D).map (Pi.ringHom fun y : S => Pi.evalRingHom (fun _ => ℂ) y.1)
   have := n.to_subtype
   have : NoZeroDivisors R := ⟨by
@@ -107,7 +107,7 @@ theorem vanishingIdeal_isPrime2 {κ : Type} (b : κ → ℕ) {u : Vec2 D.n ℝ �
         (e y s P).trans (a _ ⟨s, v, y.1, y.2, fun _ => rfl⟩))))
   · rintro x ⟨s, -, y, v, w⟩
     rw [funext w, ← e ⟨y, v⟩, RingHom.mem_ker.1 a, Polynomial.map_zero, Polynomial.eval_zero]
-theorem mem_own_lie_domain {U y} (h : D.TorsionMatrixCompatibility U y) : y ∈ D.scheme_bound_of_auxiliary_inputs U y := ⟨h.1, (sub_self y).symm ▸ zero_mem _⟩
+theorem mem_own_lie_domain {U y} (h : D.TorsionMatrixCompatibility U y) : y ∈ D.subspaceSlice U y := ⟨h.1, (sub_self y).symm ▸ zero_mem _⟩
 theorem exists_homogenized_poly {m : ℕ} (R : MvPolynomial (Fin m) ℂ) : ∃ (Q : MvPolynomial (Fin (m + 1)) ℂ) (d : ℕ), ∀ (c : ℂ) (x : Fin m → ℂ),
     eval (Fin.cons c (c • x) : Fin (m + 1) → ℂ) Q = c ^ d * eval x R := by
   refine ⟨∑ k ∈ Finset.range (R.totalDegree + 1), X 0 ^ (R.totalDegree - k) * rename Fin.succ (homogeneousComponent k R),
@@ -131,7 +131,7 @@ theorem rel (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.OperatorAnticommutat
   omega
 theorem prod_mul_pow_eq_prod_updates {A κ : Type} {S : Set A} {θ : A → κ → ℂ} {r : ℕ} (j : Fin (r + 1) → κ) (h : (∃ x ∈ S, θ x (j 0) ≠ 0) →
     ∃ R : MvPolynomial (Fin r) ℂ, R ≠ 0 ∧ ∀ x ∈ S, θ x (j 0) ≠ 0 → eval (fun i => Siegel2.F.embed2 θ (j 0) x (j i.succ)) R = 0) :
-    ∃ R : MvPolynomial (Fin (r + 1)) ℂ, R ≠ 0 ∧ ∀ x ∈ dist_sq_le_of_segment (fun _ => 1) θ S, eval (fun i => x (j i)) R = 0 := by
+    ∃ R : MvPolynomial (Fin (r + 1)) ℂ, R ≠ 0 ∧ ∀ x ∈ weightedScalingOrbit (fun _ => 1) θ S, eval (fun i => x (j i)) R = 0 := by
   by_cases z : ∃ x ∈ S, θ x (j 0) ≠ 0
   swap
   · exact ⟨X 0, X_ne_zero 0, fun x ⟨s, _, p, u, e⟩ => (eval_X _).trans ((e _).trans
@@ -150,7 +150,7 @@ theorem prod_mul_pow_eq_prod_updates {A κ : Type} {S : Set A} {θ : A → κ �
   rw [h2, e, r1 p u n', mul_zero]
 theorem exists_lift_embedding : TranscendenceBoundImplication := fun k1_2 k2 tensor2 overflow_le_bucket_capacity al D M κ _ θ 𝒯 m0 base_ad_cube_mul_vec b U y N => by
   obtain ⟨v, d⟩ := al D M κ θ 𝒯 m0 base_ad_cube_mul_vec b U y N
-  have hSubOrbit : D.scheme_bound_of_auxiliary_inputs U y ⊆ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) := fun x u => ⟨1, one_mem _, x, u, (arithmeticAction_one_apply x).symm⟩
+  have hSubOrbit : D.subspaceSlice U y ⊆ orbitSet (D.level2 M) (D.subspaceSlice U y) := fun x u => ⟨1, one_mem _, x, u, (arithmeticAction_one_apply x).symm⟩
   have p := vanishingIdeal_isPrime2 (fun _ => 1) (fun i => (b.holomorphic i).1) (overflow_le_bucket_capacity D U y N).2.2.2.2.2.2.2.1 ⟨y, mem_own_lie_domain N⟩
   generalize D.hFinMod U y = m at d ⊢
   exact dimLe_of_integral p (fun i => i) (fun i => isIntegral_adjoin_self (fun i => Ideal.Quotient.mkₐ ℂ _ (X i)) i) fun j => prod_mul_pow_eq_prod_updates j fun ⟨x, u, z⟩ =>
@@ -210,9 +210,9 @@ theorem int : IntegralityOverThetaRing := fun lv ho nu D M κ _ θ 𝒯 _ _ _ k 
 
 theorem continuous_arithmeticAction {n : ℕ} (γ : IntGL n) : Continuous (act2 γ) := continuous_const.matrix_mulVec continuous_id
 theorem eq_of_comp_equiv_symm_eq (lv : F.CanonicalHeights2) (hRegular36 : F.LocalFinitenessAndTranslateLifting) (cl : IsClosed D.X) {M : ℕ} {Λ U y} (f : IntegralOverCoordinates D M Λ) (N : D.TorsionMatrixCompatibility U y) {C : Set (Vec2 D.n ℝ)}
-    (c1 : C ⊆ D.X) (c2 : IsCompact C) : ∃ K ⊆ D.scheme_bound_of_auxiliary_inputs U y, IsCompact K ∧ ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) C → x ∈ relfinrank_bounds_of_orbit_card Λ K := by
+    (c1 : C ⊆ D.X) (c2 : IsCompact C) : ∃ K ⊆ D.subspaceSlice U y, IsCompact K ∧ ∀ x ∈ D.subspaceSlice U y, x ∈ orbitSet (D.level2 M) C → x ∈ orbitSet Λ K := by
   have := f.2
-  let φ := fun γ : D.level2 M => (act2 γ.1 '' D.scheme_bound_of_auxiliary_inputs U y, (γ : _ ⧸ Λ.subgroupOf (D.level2 M)))
+  let φ := fun γ : D.level2 M => (act2 γ.1 '' D.subspaceSlice U y, (γ : _ ⧸ Λ.subgroupOf (D.level2 M)))
   have h := (((hRegular36 D U y N).1 C c1 c2).prod finite_univ).image (Function.invFun φ)
   refine ⟨_, inter_subset_right, (h.isCompact_biUnion fun γ _ => c2.image (continuous_arithmeticAction γ.1⁻¹)).inter_right
     (cl.inter ((project2 U).closed_of_finiteDimensional.preimage (continuous_sub_right y))), ?_⟩

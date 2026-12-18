@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.M
 open PureShimura2 Matrix
 
-theorem galois_theta_compat_of_mono {F G : ℕ → ℕ} {S : Scheme2} (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : ComplementaryIndex F S) (hG : ∀ R, F R ≤ G R) : SpecialPointGaloisTriviality G S := by
+theorem galois_theta_compat_of_mono {F G : ℕ → ℕ} {S : Scheme2} (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : BoundedDomainPlaneNorm F S) (hG : ∀ R, F R ≤ G R) : SpecialPointGaloisTriviality G S := by
   intro D c M R s l cm k σ h
   have hThreeAdmissible : logT 3 R := ⟨by norm_num, dvd_rfl, le_trans (by norm_num) s.1⟩
   have fix : ∀ a : ℂ, flagWeightsSatisfy (F R) a → σ a = a := fun a ha => h a (boundedField_mono (hG R) (mem_boundedField ha))
@@ -23,10 +23,10 @@ theorem galois_theta_compat_of_mono {F G : ℕ → ℕ} {S : Scheme2} (c2 : Pure
   obtain ⟨β, a, b, e⟩ := PureShimura2.Lattice3.GoodParams.exists_congr_relating_targets m m'
   simpa [PureShimura2.scaleFactor5.ChartAssembly.linear_combination_not_torsion c2 a cm.1 b.symm] using e M l.1
 
-theorem galois_theta_compat {F : ℕ → ℕ} {S : Scheme2} (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : ComplementaryIndex F S) : SpecialPointGaloisTriviality F S :=
+theorem galois_theta_compat {F : ℕ → ℕ} {S : Scheme2} (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : BoundedDomainPlaneNorm F S) : SpecialPointGaloisTriviality F S :=
   galois_theta_compat_of_mono c2 hcLe2 nm fun _ => le_rfl
 
-theorem galois_theta_compat_of_ground {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F) (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : ComplementaryIndex F S) : SpecialPointGaloisTriviality (hxPolar F) S :=
+theorem galois_theta_compat_of_ground {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : BoundedDomainPlaneNorm F S) : SpecialPointGaloisTriviality (hxPolar F) S :=
   galois_theta_compat_of_mono c2 hcLe2 nm fun R => g.hMax2 1
 
 end PureShimuraBounds2.M

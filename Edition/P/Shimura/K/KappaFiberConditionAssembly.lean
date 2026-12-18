@@ -12,11 +12,11 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 theorem _root_.MixedCoordinateModels.level_locus_subvariety_and_dim {level8 : ℕ} (lb : MixedCoordinateModels.OptimalSubvarietyHypotheses2 level8) (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCharacterization) (quadratic_limit_of_bounded_defect : MixedCoordinateModels.CoordinateComparisonAndActionGraphs level8) (al : MixedCoordinateModels.SliceSubvarietyAndDimension level8) : MixedCoordinateModels.ForAllBaseCoordinates level8 fun _ r M _ _ B _ _ θ => ∀ (l : B.L r) x, TorsionMatrixCompatibility l x →
-    Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧ dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) = hFinMod l x := fun g =>
+    Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (levelOrbit M (pairedLocus l x)) ∧ dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (levelOrbit M (pairedLocus l x)) = hFinMod l x := fun g =>
   ZilberPink3.holdsAtLevel.mono (ZilberPink3.holdsAtLevel.conj2 (ZilberPink3.holdsAtLevel.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (lb.hKappaInput g)) fun M _ ⟨⟨quadratic_limit_of_bounded_defect, al⟩, mu⟩ r _ _ h3 B κ _ θ 𝒯 b l x n => by
     obtain ⟨𝒟⟩ := mu r ⊥ fun S u => by rw [show S = 0 from u]; exact isSymm_zero
     have e : Closed2 (B.X r) (coordForm (stateAt 𝒟.θ θ)) = Closed2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) := funext fun W => propext
@@ -62,10 +62,10 @@ theorem _root_.MixedCoordinateModels.fiber_condition_of_inputs {level8 : ℕ} (l
   rw [← e0] at a1 a2 hCurveBound
   have hBasePointProp : B.E.TorsionMatrixCompatibility (scaledBoxBudget (B.e ∘ .inr) ⊥) (B.flipFirstBlock (T₁ 0, y)) := (right_projection_preserves_bracket B.levelPowerOperator_prod).left_combined_of_linear_input (paired_point_mem_domain hp) (by rw [flipFirstBlock_inr]; exact bot_compatible hp.2)
   have n : TorsionMatrixCompatibility (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y) := ⟨a1, hBasePointProp⟩
-  have hBotCase := (locUnif g r B _ _ ⊥ n fun v => Iff.of_eq (congrArg (· ∈ (⊥ : ShiftedBaseIndex B.D.n)) (funext fun i => (paired_vector_apply_right i).symm))).2
+  have hBotCase := (locUnif g r B _ _ ⊥ n fun v => Iff.of_eq (congrArg (· ∈ (⊥ : RationalSubspace B.D.n)) (funext fun i => (paired_vector_apply_right i).symm))).2
   rw [locus_dim_bot] at hBotCase
   obtain ⟨hBaseLeft, hBaseRight⟩ := a0 _ _ n
-  have hWEq : W = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y)) := by_contra fun ne => by
+  have hWEq : W = levelOrbit M (pairedLocus (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y)) := by_contra fun ne => by
     have := ((a.G.f.hNSucc _ _ _ (a.G.f.hFieldInput _ _ _ _ _ m₀).1).2.2.2.2 W hWSpec).2 _ hBaseLeft
       ((hWMinimal _ hBaseLeft.1 fun t h => mem_orbit_hull ((mem_product_slice_iff hp).2 ⟨a2 t h, rfl⟩)).ssubset_of_ne ne)
     dsimp only at hBotCase

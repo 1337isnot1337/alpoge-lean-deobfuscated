@@ -46,7 +46,7 @@ def toPair (P : BombieriLangHeights.AbcStatement.Pair) : ImportedPair :=
   @makeImportedPair P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.adjoin_x P.n P.der P.r P.g P.deg P.homogeneous P.proper
 
 def ofPair (P : ImportedPair) : BombieriLangHeights.AbcStatement.Pair :=
-  @BombieriLangHeights.AbcStatement.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.auxProof P.n P.shiftDerivation P.r P.g P.deg P.homogeneous P.proper
+  @BombieriLangHeights.AbcStatement.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.coordinatesGenerateField P.n P.basisOfQDerivations P.r P.g P.deg P.homogeneous P.proper
 
 -- Both round trips reduce to the original pair by definitional equality.
 theorem inverse : (∀ P, ofPair (toPair P) = P) ∧ ∀ P, toPair (ofPair P) = P :=

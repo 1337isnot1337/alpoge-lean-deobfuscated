@@ -121,8 +121,8 @@ theorem order_ideal_axioms_of_inputs (hc : Lie.Comparison2) (ce : Lie.PeriodDoma
   have hHolomorphic : D.IsHolomorphicAtIdentity hh := hFormSpec.1.1
   have hs : ∀ i, D.IsHolomorphicAtIdentity (s · i) := fun i => holomorphic_congr_on2 (polynomialGrowthFunctions (x i)).1 fun z hz => by
     rw [subst_computed_apply (x i) ⟨z, hz⟩, (hAuxBound i).1]; simp [hat]
-  let matrixAt : Vec2 D.n ℝ → Matrix (Fin (W.expTwoPiIDeriv D + 1)) (Fin (W.expTwoPiIDeriv D + 1)) ℂ := fun z =>
-    of fun j => Fin.cons (s z j) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (s · j) z
+  let matrixAt : Vec2 D.n ℝ → Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) ℂ := fun z =>
+    of fun j => Fin.cons (s z j) fun a => W.directionalDeriv D (β a) (s · j) z
   have hW : ∀ y ∈ D.X, ContinuousWithinAt matrixAt D.X y := fun y hy => by
     refine continuousWithinAt_pi.2 fun j => continuousWithinAt_pi.2 fun l => ?_
     refine Fin.cases ?_ (fun a => ?_) l
@@ -140,7 +140,7 @@ theorem order_ideal_axioms_of_inputs (hc : Lie.Comparison2) (ce : Lie.PeriodDoma
   · have hrM : r ∈ Point3 M w (D.level2 M) k := (hMemIff8 k r).2
       ⟨⟨((hMemIff k r).1 hr).1.1, fun γ hγ => ((hMemIff k r).1 hr).1.2 γ (hSubgroupSpec hγ)⟩, ((hMemIff k r).1 hr).2⟩
     have hD : ∀ i, ∀ z ∈ D.X, evalAtOne3 (δ i r) z = hh z * ((matrixAt z).updateRow i
-        (Fin.cons (k * evalAtOne3 r z) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (evalAtOne3 r) z)).det := fun i z hz => (hAuxBound i).2 k r hrM z hz
+        (Fin.cons (k * evalAtOne3 r z) fun a => W.directionalDeriv D (β a) (evalAtOne3 r) z)).det := fun i z hz => (hAuxBound i).2 k r hrM z hz
     have hg := (polynomialGrowthFunctions r).1
     have hEvalAtY := ((hLocal44 D).1 β (evalAtOne3 r) hβ hg y y.2).2 j
     have hadj : ContinuousWithinAt (fun z => adjugate (matrixAt z)ᵀ) D.X y :=
@@ -153,7 +153,7 @@ theorem order_ideal_axioms_of_inputs (hc : Lie.Comparison2) (ce : Lie.PeriodDoma
       rw [order_congr_on (fun z _ => det_updateRow_eq_adjugate_sum (matrixAt z) _ i)]
       refine order_sum fun l => order_mul_continuous ?_
         (((continuous_apply l).comp (continuous_apply i) :
-          Continuous fun A : Matrix (Fin (W.expTwoPiIDeriv D + 1)) (Fin (W.expTwoPiIDeriv D + 1)) ℂ => A i l).continuousAt.comp_continuousWithinAt hadj)
+          Continuous fun A : Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) ℂ => A i l).continuousAt.comp_continuousWithinAt hadj)
       refine Fin.cases ?_ (fun a => ?_) l
       · simp only [Fin.cons_zero]
         exact order_mul_continuous (order_of_order_succ ((key y (j + 1) r).1 hr1)) continuousWithinAt_const
@@ -168,7 +168,7 @@ theorem order_ideal_axioms_of_inputs (hc : Lie.Comparison2) (ce : Lie.PeriodDoma
       obtain ⟨hLeftNeZero, hw0⟩ := mul_ne_zero_iff.1 hD0
       have hEvalYZero : evalAtOne3 r y = 0 := by rw [subst_computed_apply]; exact hr0
       have hUpdateRowRegular : ∀ i, Transfer4.IsAdaptedPoint D (fun z => ((matrixAt z).updateRow i
-          (Fin.cons (k * evalAtOne3 r z) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (evalAtOne3 r) z)).det) y j := fun i => by
+          (Fin.cons (k * evalAtOne3 r z) fun a => W.directionalDeriv D (β a) (evalAtOne3 r) z)).det) y j := fun i => by
         have := (key y j _).1 (hδ i)
         rw [order_congr_on (hD i)] at this
         exact order_of_mul_nonvanishing this (continuousWithinAt_of_holomorphic ch analyticity_and_normal_sums hHolomorphic y.2) hLeftNeZero
@@ -177,15 +177,15 @@ theorem order_ideal_axioms_of_inputs (hc : Lie.Comparison2) (ce : Lie.PeriodDoma
       have hDetYNeZero : (matrixAt y).det ≠ 0 := hw0
       rw [key]
       refine hEvalAtY.2 ⟨hEvalYZero, fun a => ?_⟩
-      have ev : (fun z => W.posDef_succ_smul_sub_of_form_le D (β a) (evalAtOne3 r) z) =ᶠ[𝓝[D.X] (y : Vec2 D.n ℝ)] fun z => ((matrixAt z).det)⁻¹ *
-          ∑ i, matrixAt z i a.succ * ((matrixAt z).updateRow i (Fin.cons (k * evalAtOne3 r z) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (evalAtOne3 r) z)).det :=
+      have ev : (fun z => W.directionalDeriv D (β a) (evalAtOne3 r) z) =ᶠ[𝓝[D.X] (y : Vec2 D.n ℝ)] fun z => ((matrixAt z).det)⁻¹ *
+          ∑ i, matrixAt z i a.succ * ((matrixAt z).updateRow i (Fin.cons (k * evalAtOne3 r z) fun a => W.directionalDeriv D (β a) (evalAtOne3 r) z)).det :=
         (hDetContinuousWithin.eventually_ne hDetYNeZero).mono fun z hz => by
-          have := eq_inv_det_mul_sum_updateRow (matrixAt z) (Fin.cons (k * evalAtOne3 r z) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (evalAtOne3 r) z) hz a.succ
+          have := eq_inv_det_mul_sum_updateRow (matrixAt z) (Fin.cons (k * evalAtOne3 r z) fun a => W.directionalDeriv D (β a) (evalAtOne3 r) z) hz a.succ
           simpa using this
       rw [order_congr_nhdsWithin ev]
       refine order_mul_continuous (order_sum fun i => order_mul_continuous (hUpdateRowRegular i) ?_) (hDetContinuousWithin.inv₀ hDetYNeZero)
       exact ((continuous_apply a.succ).comp (continuous_apply i) :
-        Continuous fun A : Matrix (Fin (W.expTwoPiIDeriv D + 1)) (Fin (W.expTwoPiIDeriv D + 1)) ℂ => A i a.succ).continuousAt.comp_continuousWithinAt (hW y y.2)
+        Continuous fun A : Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) ℂ => A i a.succ).continuousAt.comp_continuousWithinAt (hW y y.2)
 
 theorem order_ideal_axioms_hold (S : Scheme2) : vanishingIdealCompatibility S :=
   order_ideal_axioms_of_inputs PureShimura2.L.cayley_param_bijection PureShimura2.L.lie_domain_chart_structure MixedShimura2.AnalyticUniformization.Q.analyticity_and_normal_sums

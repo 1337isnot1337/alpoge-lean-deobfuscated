@@ -2,6 +2,8 @@
 Introduces scaled embeddings given by a monic polynomial with coordinate ratios, defines
 regularity, tangent and spanning conditions, and states existence, definability,
 denominator-bound and implication steps linking them through forward growth bounds.
+Name left unchanged: logDerivMinor is a determinant value, not an
+existence statement.
 -/
 
 module
@@ -44,7 +46,7 @@ def residueRatio (t : Fin s → S) (ϑ : S) (z : γ ⊕ Fin s → S) (f : Polyno
 def logDeriv4 (t : Fin s → S) (ϑ : S) (z : γ ⊕ Fin s → S) (l : σ ⊕ Fin r) : S :=
   𝒮.residueRatio c t ϑ z (𝒮.A l) / evalCoeffPoly c t ϑ (𝒮.A l) - 𝒮.residueRatio c t ϑ z 𝒮.B / evalCoeffPoly c t ϑ 𝒮.B
 
-def exists_eval_det_ne_zero_of_indep (t : Fin s → S) (ϑ : S) (I : Fin s → σ ⊕ Fin r) : S :=
+def logDerivMinor (t : Fin s → S) (ϑ : S) (I : Fin s → σ ⊕ Fin r) : S :=
   (Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) (I i)).det
 
 def IsStandard (e : Fin s ↪ σ) : Prop := ∀ (S' : Type) [Field S'] [Algebra S S'] (t : Fin s → S') (ϑ : S'),
@@ -58,13 +60,13 @@ def TangentDirectionsSpan (t : Fin s → S) (ϑ : S) (z : Fin r' → γ → S) :
   ∀ i, v i = 𝒮.logDeriv4 c t ϑ (Sum.elim (∑ b, y' b • z b) y) (.inl i)
 
 def HasIntegralTangentRelations (n : ℕ) (z : Fin r' → γ → S)
-    (q : Fin r' → (Fin s → σ ⊕ Fin r) → σ ⊕ Fin r → Fin n → MvPolynomial (Fin s → σ ⊕ Fin r) S) (t₀ : Fin s → S) (hRatePos : S) :
-    Prop := (∀ b I l k, (q b I l k).totalDegree ≤ n) ∧ 𝒮.Regular2 c t₀ hRatePos ∧ 𝒮.TangentDirectionsSpan c t₀ hRatePos z ∧
+    (q : Fin r' → (Fin s → σ ⊕ Fin r) → σ ⊕ Fin r → Fin n → MvPolynomial (Fin s → σ ⊕ Fin r) S) (t₀ : Fin s → S) (theta0 : S) :
+    Prop := (∀ b I l k, (q b I l k).totalDegree ≤ n) ∧ 𝒮.Regular2 c t₀ theta0 ∧ 𝒮.TangentDirectionsSpan c t₀ theta0 z ∧
   ∀ (S' : Type) [Field S'] [Algebra S S'] (t : Fin s → S') (ϑ : S'), let c' := algebraMap S S' ∘ c
-    𝒮.Regular2 c' t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c' t ϑ (algebraMap S S' ∘ z b) ∧ ∀ I y, 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I ≠ 0 →
+    𝒮.Regular2 c' t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c' t ϑ (algebraMap S S' ∘ z b) ∧ ∀ I y, 𝒮.logDerivMinor c' t ϑ I ≠ 0 →
       let v := 𝒮.logDeriv4 c' t ϑ (Sum.elim (algebraMap S S' ∘ z b) y)
       (∀ j, v (I j) = 0) → ∀ l, v l ^ n +
-        ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I) (q b I l k) * v l ^ (k : ℕ) = 0
+        ∑ k, aeval (fun I' => 𝒮.logDerivMinor c' t ϑ I' / 𝒮.logDerivMinor c' t ϑ I) (q b I l k) * v l ^ (k : ℕ) = 0
 end ScaledEmbedding
 
 variable (a : ℕ) (G : ℕ → ℕ)
@@ -79,15 +81,15 @@ def RationalExpressionDegreeBound : Prop := ∀ (g s : ℕ) (κ K ι : Type) [Fi
 def genericTangentGeneratorExistence : Prop := ∀ (γ σ Ω : Type) [Fintype γ] [Fintype σ] [DecidableEq σ] [Field Ω] [CharZero Ω] [IsAlgClosed Ω]
   (s r g : ℕ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) ρ (e : Fin s ↪ σ) (c : γ → Ω) (t : Fin s → Ω) (ϑ : Ω), card σ + r ≤ a →
   𝒮.Size2 ρ g → 𝒮.IsStandard ρ c e → 𝒮.Regular2 c t ϑ → AlgebraicIndependent ℚ (𝒮.coord2 c t ϑ ∘ .inl) →
-    ∃ (z : Fin (card σ) → γ → Ω), ∃ q t₀ hRatePos, 𝒮.HasIntegralTangentRelations ρ c (G g) z q t₀ hRatePos
+    ∃ (z : Fin (card σ) → γ → Ω), ∃ q t₀ theta0, 𝒮.HasIntegralTangentRelations ρ c (G g) z q t₀ theta0
 
 def generatorDataDefinable : Prop := ∀ (γ σ : Type) [Fintype γ] [Fintype σ] [DecidableEq σ] (s r n g : ℕ)
   (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) ρ, s ≤ card σ → (card σ + r + 1) ^ (card σ + 1) ≤ a → n ≤ g → 𝒮.Size2 ρ g →
   ∃ (ι κ : Type) (_ : Fintype ι) (_ : Fintype κ) (Y : κ → MvPolynomial (γ ⊕ ι) ℤ), card ι ≤ G g ∧ (∀ i, Bounded2 (G g) (Y i)) ∧
     ∀ (S : Type) [Field S] [CharZero S] (c : γ → S),
-      (∀ (z : Fin (card σ) → γ → S) q t₀ hRatePos, 𝒮.HasIntegralTangentRelations ρ c n z q t₀ hRatePos → HeightGrowth.HasCommonZeroAt Y c) ∧
-      ∀ y : ι → S, (∀ i, aeval (Sum.elim c y) (Y i) = 0) → ∃ (z : Fin (card σ) → γ → S), ∃ q t₀ hRatePos,
-        𝒮.HasIntegralTangentRelations ρ c n z q t₀ hRatePos ∧ (∀ b k, z b k ∈ Set.range y) ∧ ∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (Set.range y)
+      (∀ (z : Fin (card σ) → γ → S) q t₀ theta0, 𝒮.HasIntegralTangentRelations ρ c n z q t₀ theta0 → HeightGrowth.HasCommonZeroAt Y c) ∧
+      ∀ y : ι → S, (∀ i, aeval (Sum.elim c y) (Y i) = 0) → ∃ (z : Fin (card σ) → γ → S), ∃ q t₀ theta0,
+        𝒮.HasIntegralTangentRelations ρ c n z q t₀ theta0 ∧ (∀ b k, z b k ∈ Set.range y) ∧ ∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (Set.range y)
 
 def standardRegularLocusDefinable : Prop := ∀ (γ σ : Type) [Fintype γ] [Fintype σ] [DecidableEq σ] (s r g : ℕ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) ρ
   (e : Fin s ↪ σ), card σ + r ≤ a → 𝒮.Size2 ρ g → ∃ (κ : Type) (_ : Fintype κ) (V : κ → MvPolynomial (σ ⊕ γ ⊕ Bool) ℤ),
@@ -96,13 +98,13 @@ def standardRegularLocusDefinable : Prop := ∀ (γ σ : Type) [Fintype γ] [Fin
         𝒮.IsStandard ρ c e ∧ 𝒮.Regular2 c (x ∘ e) ϑ ∧ 𝒮.coord2 c (x ∘ e) ϑ ∘ .inl = x
 
 def integralGeneratorDenominatorBound : Prop := ∀ (γ σ E : Type) [Fintype γ] [Fintype σ] [DecidableEq σ] [Field E] [NumberField E]
-  (s r n N : ℕ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) ρ (c : γ → ℚ) (h : ℝ) (y : Finset E) (z : Fin (card σ) → γ → E) q t₀ hRatePos,
-  𝒮.HasIntegralTangentRelations ρ (algebraMap ℚ E ∘ c) n z q t₀ hRatePos → Module.finrank ℚ E ≤ N → y.card ≤ N → (n + 1) ^ ((card σ + r) ^ s + 1) ≤ N →
+  (s r n N : ℕ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) ρ (c : γ → ℚ) (h : ℝ) (y : Finset E) (z : Fin (card σ) → γ → E) q t₀ theta0,
+  𝒮.HasIntegralTangentRelations ρ (algebraMap ℚ E ∘ c) n z q t₀ theta0 → Module.finrank ℚ E ≤ N → y.card ≤ N → (n + 1) ^ ((card σ + r) ^ s + 1) ≤ N →
   1 ≤ h → (∀ x ∈ y, ht x ≤ h) → (∀ b k, z b k ∈ y) → (∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (y : Set E)) →
     ∃ (z' : Fin (card σ) → γ → ℤ) (m₀ m₁ : ℕ), 0 < m₀ ∧ 0 < m₁ ∧ Real.log (m₀ * m₁) ≤ (N + 2) ^ 6 * h ∧
-      (∀ b k, ht (z' b k : ℚ) ≤ (N + 2) ^ 6 * h) ∧ 𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ hRatePos (fun b k => (z' b k : E)) ∧
+      (∀ b k, ht (z' b k : ℚ) ≤ (N + 2) ^ 6 * h) ∧ 𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ theta0 (fun b k => (z' b k : E)) ∧
       ∀ (t : Fin s → ℚ) (ϑ : ℚ), 𝒮.Regular2 c t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (fun k => z' b k) ∧ ∀ w I v,
-        𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 → (∀ I', placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+        𝒮.logDerivMinor c t ϑ I ≠ 0 → (∀ I', placeNorm w (𝒮.logDerivMinor c t ϑ I') ≤ placeNorm w (𝒮.logDerivMinor c t ϑ I)) →
         (∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim (fun k => z' b k) v) (I j) = 0) → ∀ l,
           placeNorm w (m₀ * 𝒮.logDeriv4 c t ϑ (Sum.elim (fun k => z' b k) v) l) ≤ w.elim (m₀ * m₁ : ℝ) fun _ => 1
 
@@ -112,9 +114,9 @@ def KernelGeneratorAlternative : Prop := ∀ (σ : Type) [Fintype σ] [Decidable
   HasBoundedRelation (G g) (G g * 𝓛.height2) t ∨ ∃ (γ : Type) (_ : Fintype γ) (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r)) (c : γ → ℚ) (ϑ : ℚ),
     𝒮.Size2 ρ (G g) ∧ (∀ k, ht (c k) ≤ G g * 𝓛.height2) ∧ 𝒮.IsStandard ρ c 𝓛.e ∧ 𝒮.Regular2 c t ϑ ∧ 𝒮.coord2 c t ϑ = x ∧
     QuotOfSize2 (G g) (Sum.elim c x) ϑ ∧ (∀ j l, 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) l = A j l / x l) ∧
-    ∀ (E : Type) [Field E] [CharZero E] (z : Fin (card σ) → γ → ℤ) (t₀ : Fin 𝓛.s → E) (hRatePos : E) (h : ℝ),
-      (∀ b k, ht (z b k : ℚ) ≤ h) → 𝒮.Regular2 (algebraMap ℚ E ∘ c) t₀ hRatePos →
-      𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ hRatePos (fun b k => (z b k : E)) →
+    ∀ (E : Type) [Field E] [CharZero E] (z : Fin (card σ) → γ → ℤ) (t₀ : Fin 𝓛.s → E) (theta0 : E) (h : ℝ),
+      (∀ b k, ht (z b k : ℚ) ≤ h) → 𝒮.Regular2 (algebraMap ℚ E ∘ c) t₀ theta0 →
+      𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ theta0 (fun b k => (z b k : E)) →
         HasBoundedRelation (G g) (G g * (𝓛.height2 + |h|)) t ∨ 𝒮.TangentDirectionsSpan c t ϑ fun b k => (z b k : ℚ)
 
 def integralEquationFromNormalization : Prop := HeightGrowth.NoetherNormalization2 → Size2.MonicRelationDegreeBound →

@@ -12,21 +12,21 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F SpecialPointSystem MvPolynomial Module Matrix
-open Siegel2 (Orthogonal2)
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2)
+open Siegel2 (NonzeroScalarProportional)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def norm2 (D : Datum2) (U W : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n where
+def norm2 (D : Datum2) (U W : RationalSubspace D.n) : RationalSubspace D.n where
   carrier := {a | ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ W}
   add_mem' := fun a b x u => by rw [ad_add, add_mulVec]; exact add_mem (a x u) (b x u)
   zero_mem' := fun x _ => by rw [ad_zero, zero_mulVec]; exact zero_mem _
   smul_mem' := fun c _ a x u => by rw [ad_smul, smul_mulVec]; exact W.smul_mem c (a x u)
-theorem mem_realSpan_transporter_iff {D : Datum2} {U W : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} : y ∈ project2 (norm2 D U W) ↔ ∀ x ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x ∈ project2 W := by
+theorem mem_realSpan_transporter_iff {D : Datum2} {U W : RationalSubspace D.n} {y : Vec2 D.n ℝ} : y ∈ project2 (norm2 D U W) ↔ ∀ x ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x ∈ project2 W := by
   simp only [mem_real_span_iff_rho_add_central, functional_comp_ad_mulVec]
   exact ⟨fun h x u φ => h φ x u, fun h φ x u => h x u φ⟩
-theorem transporter_sub_of_le {D : Datum2} {U W : ShiftedBaseIndex D.n} (h : W ≤ U) : D.Sub (norm2 D U W) := fun a u b v x w => by
+theorem transporter_sub_of_le {D : Datum2} {U W : RationalSubspace D.n} (h : W ≤ U) : D.Sub (norm2 D U W) := fun a u b v x w => by
   rw [ad_bracket_eq_commutator, sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]; exact sub_mem (u _ (h (v x w))) (v _ (h (u x w)))
-theorem exists_sub_pullback_condition {E E₂ : Datum2} {f f' : Fin E.n → Fin E₂.n} (i : L.LayeredIndex E₂ E f) (i' : L.LayeredIndex E₂ E f') {U : ShiftedBaseIndex E.n} (s : E.Sub U) (t : Vec2 E.n ℤ) :
+theorem exists_sub_pullback_condition {E E₂ : Datum2} {f f' : Fin E.n → Fin E₂.n} (i : L.LayeredIndex E₂ E f) (i' : L.LayeredIndex E₂ E f') {U : RationalSubspace E.n} (s : E.Sub U) (t : Vec2 E.n ℤ) :
     ∃ G, E₂.Sub G ∧ ∀ z, z ∈ project2 G ↔ (∀ x ∈ U, ad E.L ℝ (z ∘ f) *ᵥ countable_algebraicClosure_rat x ∈ project2 U) ∧ z ∘ f' - z ∘ f ∈ project2 U ∧
       ∀ a ∈ U, ad E.L ℚ a *ᵥ matrixCentralizer t = 0 → LinearGroup.IsKilledByAd E (z ∘ f') a := by
   let C := U ⊓ norm2 E (Submodule.span ℚ {matrixCentralizer t}) ⊥
@@ -52,7 +52,7 @@ theorem exists_sub_pullback_condition {E E₂ : Datum2} {f f' : Fin E.n → Fin 
 theorem pair_injective {g r : ℕ} {a b c d : Siegel2.CoordinateFamily (g + r)} (h : MixedShimura2.reindexedBlockDiagonal a b = MixedShimura2.reindexedBlockDiagonal c d) : a = c ∧ b = d := by
   have := fromBlocks_inj.1 ((reindex _ _).injective h)
   exact ⟨this.1, this.2.2.2⟩
-theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 x z) (i j : κ) : y i / y j = z i / z j := by
+theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional x z) (i j : κ) : y i / y j = z i / z j := by
   obtain ⟨s, a, rfl⟩ := h
   obtain ⟨s', a', rfl⟩ := h'
   simp only [Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ a, mul_div_mul_left _ _ a']
@@ -64,7 +64,7 @@ theorem countable_kerFixedField {κ : Type} [Fintype κ] (x : κ → ℂ) : Coun
 theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (y₀ : AuxiliaryConstructionInputs) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (minorDet3 : LiftDimensionFormula) (sg : ProductModelCriterion) (normExponent : ProductModelAndOrbitCriterion) (isAlgebraic_of_galois_equivariant : SpecialThetaRatiosAlgebraic) (rel : ProductCorrespondenceClosedOverField)
     (w0 : FamilyCriterionAndCountableCover) (al : SliceSubvarietyAndDimension) : SliceCorrespondenceWithDimension := by
   intro S g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (al g) (w0 g)) (FrobeniusData.conj2 (normExponent g) (FrobeniusData.conj2 (rel g) (a.b.stabilizer2 g)))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (al g) (w0 g)) (EventuallyOnPositiveMultiples.conj2 (normExponent g) (EventuallyOnPositiveMultiples.conj2 (rel g) (a.b.stabilizer2 g)))) ?_
   rintro M M0 ⟨⟨al, w0⟩, normExponent, rel, mu⟩ h3 f b l x₁ n₁ u
   have bs := fun D => ((S.C D).base M M0 h3).1
   have L := (l1 g b.r b.B).2
@@ -99,7 +99,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     rw [MixedShimura3.L.mixed_dim_eq_kernel_add_projected a n.1.2.1, MixedShimura3.L.mixed_dim_eq_kernel_add_projected a n.1.2.1]; omega
   let b' : LayeredIndex g M := ⟨b.r, hAmbient, hNonempty, b.B.up h⟩
   let R := fun (p : b.B.P b.r) (p' : (b.B.up h).P b.r) => p ∈ b.B.X b.r ∧ p' ∈ (b.B.up h).X b.r ∧
-    ∃ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, BoxRow l subalgebra (v *ᵥ t₀) x x'
+    ∃ x ∈ levelOrbit M {p}, ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'}, BoxRow l subalgebra (v *ᵥ t₀) x x'
   have cl : Closed2 (b.B.X b.r ×ˢ (b.B.up h).X b.r) (formsOver (fun x (i : _ × _) => b.θ S x.1 i.1 * b'.θ S x.2 i.2) AlgNumbers) {p | R p.1 p.2} := by
     obtain ⟨𝔥, hCartan⟩ := (a.l.orbitEquiv g b.r g b.r).2.2.2 (𝔭 ⊓ l.1.normalizer) l.1 subalgebra (fun A h => (p1 A).1 h.1) s.le.1 s.le.2.1 s.le.2.2.1
     obtain ⟨G, g1, g2⟩ := exists_sub_pullback_condition (f' := (e₂ ∘ .inr) ∘ (e' ∘ .inr)) (left_projection_preserves_bracket h₂)
@@ -127,12 +127,12 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     exact Set.ext fun p => and_assoc.symm
   have hClosed := ((sg _ _ _ _ _ _ _ _ _ _ (f b).model (f b').model).2 AlgNumbers _ fun p q => ⟨q.1, q.2.1⟩).1 cl
   have ad := fun (b : LayeredIndex g M) x hx => ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm x hx).1
-  have hFiber : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, x ∈ b.B.X b.r ∧ (f b).toFamily2.sd p + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := by
+  have hFiber : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, x ∈ b.B.X b.r ∧ (f b).toFamily2.sd p + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := by
     rintro b p hp _ ⟨γ, c, δ, d, p₀, e, rfl⟩
     rw [show p₀ = p from e]
     obtain ⟨t1, -, t2⟩ := modular_action_preserves_canonical trace_mul_neg l1 b.𝒟.symm (MixedShimura2.fixes_low_of_mem_level_group a.l c) (roundedWeight_le_scaled x₀.lv _ h3 d) hp
     exact ⟨t1, (al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _) _ p (((l1 g b.r b.B).2 _ p).1 (ad b p hp)).1 le_sup_right).2.trans t2.symm⟩
-  have m768693 : ∀ p ∈ b.B.X b.r, ∀ p' ∈ (b.B.up h).X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∀ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, BoxRow l subalgebra (v *ᵥ t₀) x x' →
+  have hBoxRowSdEq : ∀ p ∈ b.B.X b.r, ∀ p' ∈ (b.B.up h).X b.r, ∀ x ∈ levelOrbit M {p}, ∀ x' ∈ levelOrbit (B := b.B.up h) M {p'}, BoxRow l subalgebra (v *ᵥ t₀) x x' →
       (f b').toFamily2.sd p' + hFinMod (l ⊓ specialHull b.𝔲 x) x = (f b).toFamily2.sd p + finrank ℚ b.𝔲 := fun p hp p' hp' x c x' d w => by
     have theta_mem_projective_cone := (minorDet3 g b.r b.B _ _ h l _ _ b.𝔲 _ _ x x' s u ((hIff _).1 w.1.1) w).1
     have y2 := (hFiber b p hp x c).2
@@ -182,7 +182,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     rw [map_div₀]
     exact projectively_equivalent_trans c1.2.2 ⟨1, one_ne_zero, (one_smul _ _).symm⟩ c c₀
   · obtain ⟨hp, hp', x, c, x', d, w⟩ := r
-    have theta_mem_projective_cone := m768693 p hp p' hp' x c x' d w
+    have theta_mem_projective_cone := hBoxRowSdEq p hp p' hp' x c x' d w
     have y2 := (((L l x).2 w.1).2.2.2 _ ((L _ x).1 (ad b x (hFiber b p hp x c).1)).1).2.2.1
     have hDimSplit := hConst x w.1
     exact (by omega : ∀ s s' k u m m', s' + k = s + u → k ≤ m → m = m' → u ≤ m' → s ≤ s' + (m' - u)) _ _ _ _ _ _ theta_mem_projective_cone y2 hDimSplit hFinrankLe
@@ -209,11 +209,11 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
       exact (mul_eq_zero.1 ((ev w).symm.trans this)).resolve_left (pow_ne_zero _ (inv_ne_zero hk))
     have hAl := al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _)
     have hCastVal := (w0 b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _)).2
-    have hSameFiber : ∀ x z x', BoxRow l subalgebra (v *ᵥ t₀) x x' → BoxRow l subalgebra (v *ᵥ t₀) z x' → z ∈ scheme_bound_of_auxiliary_inputs l x := fun x z x' c d =>
+    have hSameFiber : ∀ x z x', BoxRow l subalgebra (v *ᵥ t₀) x x' → BoxRow l subalgebra (v *ᵥ t₀) z x' → z ∈ pairedLocus l x := fun x z x' c d =>
       ⟨⟨d.1.1.1, by simpa using sub_mem c.2.1.2 d.2.1.2⟩, d.1.2.1, by simpa using sub_mem c.2.2.2.1.2 d.2.2.2.1.2⟩
-    obtain ⟨_, ⟨x', d, x, w, rfl⟩, hMem⟩ := hCastVal _ {Z | ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, ∃ x, BoxRow l subalgebra (v *ᵥ t₀) x x' ∧ Z = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)} s0
+    obtain ⟨_, ⟨x', d, x, w, rfl⟩, hMem⟩ := hCastVal _ {Z | ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'}, ∃ x, BoxRow l subalgebra (v *ᵥ t₀) x x' ∧ Z = levelOrbit M (pairedLocus l x)} s0
       ((Set.countable_range fun q : Siegel2.SubFamily (g + b.r) × IntGL b.B.E.n =>
-        relfinrank_bounds_of_orbit_card M {x | BoxRow l subalgebra (v *ᵥ t₀) x (modularAction (B := b.B.up h) q.1 q.2 p')}).mono (by
+        levelOrbit M {x | BoxRow l subalgebra (v *ᵥ t₀) x (modularAction (B := b.B.up h) q.1 q.2 p')}).mono (by
           rintro _ ⟨_, ⟨γ, -, δ, -, p₀, e, rfl⟩, x, w, rfl⟩
           rw [show p₀ = p' from e] at w
           exact ⟨(γ, δ), congrArg _ (Set.ext fun z => ⟨hSameFiber x z _ w, w.move l1⟩)⟩))
@@ -224,7 +224,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
         exact ⟨_, ⟨x', d, x, q, rfl⟩, orbit_hull_mono (Set.singleton_subset_iff.2 ((L l x).2 q.1).1) o⟩
     obtain ⟨z, hOneLeZ2, dvd_of_hat_eq_zero, -, hScaled, hSpec⟩ := leftLeaf a x₀.lv trace_mul_neg l1 b.𝒟.symm h3 (fun l x u v => (hAl l x u v).1.1) (closed_set_dimension_axioms a.G (f b).toFamily2).empty hCastVal
       w.1 u r.1 s0 (MixedShimura2.mem_own_locus _ _ r.1) hMem (MixedShimura2.point_closure_subset_of_mem_closed (MixedShimura2.closed_of_coeff_set_subset hLeK (special_closure_closed (S := (f b).toFamily2) a.G r.1)) ((f b).spec.least p r.1).1.2)
-    have theta_mem_projective_cone := m768693 p r.1 p' r.2.1 z dvd_of_hat_eq_zero x' d (w.move l1 hOneLeZ2)
+    have theta_mem_projective_cone := hBoxRowSdEq p r.1 p' r.2.1 z dvd_of_hat_eq_zero x' d (w.move l1 hOneLeZ2)
     have y2 := (hAl _ z hScaled (le_inf u le_sup_right)).2
     have hDimSplit := mono (S := (f b).toFamily2) a.G hSpec
     have hTrans := (dim_locus_eq_trdeg (S := (f b).toFamily2) (K := K) a.G a.k r.1).trans (((a.k.hRK _ _ _ _ _ n0 n0).2.2.2 K K2).2 hAlgebraic)

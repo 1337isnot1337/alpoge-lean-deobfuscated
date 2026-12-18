@@ -14,7 +14,7 @@ public import P.Auxiliary.S.ShearMatricesAndValuationCancellation
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleChainCancellation
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleChainCancellation
 open GrowthScale HeightModel TransvectionCancel L2
 
 variable {R : GrowthScale} {W : HeightModel R} {w : ℕ → Fin R.n → ℝ≥0}
@@ -197,4 +197,4 @@ theorem jointBoxLaw_pair_of_independent {X Y : IntegerProcess} {x y} (hX : R.Box
     intro a b hab; fin_cases a <;> fin_cases b <;> simp_all⟩
   convert hC.comp e using 1 <;> funext i <;> fin_cases i <;> rfl
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleChainCancellation
+end AuxiliaryTheory.GrowthScaleModels.ScaleChainCancellation

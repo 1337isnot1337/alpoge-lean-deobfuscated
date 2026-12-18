@@ -1,6 +1,6 @@
 /- Reading edition
-Develops image calculus for endomorphisms, describes intersections and complements of
-idempotent images, and bounds dimension changes under images and joins.
+Proves mapEnd rules, commuting idempotent intersections, e and 1 - e complements, and
+relativeDimension bounds yielding A ≤ B when eventually A ≤ B ⊔ T n with relativeDimension (T n) → 0.
 -/
 
 module
@@ -69,18 +69,18 @@ theorem endoMap_top_le_iff_mul_eq {e f : M.endomorphismAlgebra} (he : e * e = e)
   refine ⟨fun h => Subtype.ext (LinearMap.ext fun w => ?_), fun h => h ▸ endoMap_mul_top_le e f⟩
   exact (mem_endoMap_top_iff_fixed he).1 (h ⟨fun _ => w, trivial, rfl⟩) ()
 
-theorem inf_endoMap_top_eq_mul {e e' : M.endomorphismAlgebra} (he : e * e = e) (hOneLeE4 : e' * e' = e') (h : e * e' = e' * e) :
+theorem inf_endoMap_top_eq_mul {e e' : M.endomorphismAlgebra} (he : e * e = e) (hePrime : e' * e' = e') (h : e * e' = e' * e) :
     (⊤ : M.Sub ι).mapEnd e ⊓ (⊤ : M.Sub ι).mapEnd e' = (⊤ : M.Sub ι).mapEnd (e * e') := by
   refine le_antisymm (fun x hx => ⟨x, trivial, funext fun i => ?_⟩)
     (le_inf (endoMap_mul_top_le e e') (h ▸ endoMap_mul_top_le e' e))
   change e.1 (e'.1 (x i)) = x i
-  rw [(mem_endoMap_top_iff_fixed hOneLeE4).1 hx.2, (mem_endoMap_top_iff_fixed he).1 hx.1]
+  rw [(mem_endoMap_top_iff_fixed hePrime).1 hx.2, (mem_endoMap_top_iff_fixed he).1 hx.1]
 
 theorem isCompl_endoMap_one_sub {e : M.endomorphismAlgebra} (he : e * e = e) :
     IsCompl ((⊤ : M.Sub ι).mapEnd e) ((⊤ : M.Sub ι).mapEnd (1 - e)) := by
-  have hOneLeE4 : IsIdempotentElem e := he
+  have hIdem : IsIdempotentElem e := he
   refine ⟨disjoint_iff.2 ?_, codisjoint_iff.2 (top_le_iff.1 ?_)⟩
-  · rw [inf_endoMap_top_eq_mul he hOneLeE4.one_sub (by noncomm_ring), hOneLeE4.mul_one_sub_self, mapEnd_zero]
+  · rw [inf_endoMap_top_eq_mul he hIdem.one_sub (by noncomm_ring), hIdem.mul_one_sub_self, mapEnd_zero]
   · simpa only [add_sub_cancel, mapEnd_one] using mapEnd_add_le e (1 - e) (⊤ : M.Sub ι)
 
 end Sub
@@ -90,27 +90,27 @@ namespace FiniteRankModel
 open SubmoduleModel
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ι : Type} [Fintype ι]
 
-theorem dim_endoMap_le (f : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub ι) : size2 (M := M) (S.mapEnd f) ≤ size2 S := by
+theorem dim_endoMap_le (f : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub ι) : relativeDimension (M := M) (S.mapEnd f) ≤ relativeDimension S := by
   linarith [dim_eq_endo_add_ker f S, dim_nonneg (M := M) (S ⊓ Sub.comapEnd f ⊥)]
 
 theorem dim_endoMap_sub_le (f : M.toSubmoduleModel.endomorphismAlgebra) {S T : M.Sub ι} (h : T ≤ S) :
-    size2 (M := M) (S.mapEnd f) - size2 (M := M) (T.mapEnd f) ≤ size2 S - size2 T := by
+    relativeDimension (M := M) (S.mapEnd f) - relativeDimension (M := M) (T.mapEnd f) ≤ relativeDimension S - relativeDimension T := by
   linarith [dim_eq_endo_add_ker f S, dim_eq_endo_add_ker f T, dim_mono (M := M) (inf_le_inf_right (Sub.comapEnd f ⊥) h)]
 
 theorem endoMap_iSup {J : Sort*} (f : M.toSubmoduleModel.endomorphismAlgebra) (A : J → M.Sub ι) :
     (⨆ j, A j : M.Sub ι).mapEnd f = ⨆ j, (A j).mapEnd f :=
   GaloisConnection.l_iSup (α := M.Sub ι) (β := M.Sub ι) (Sub.gc_mapEnd_comapEnd f)
 
-theorem dim_sup_le_add (A B : M.Sub ι) : size2 (A ⊔ B) ≤ size2 A + size2 B := by
+theorem dim_sup_le_add (A B : M.Sub ι) : relativeDimension (A ⊔ B) ≤ relativeDimension A + relativeDimension B := by
   linarith [dim_sup_add_dim_inf A B, dim_nonneg (A ⊓ B)]
 
-theorem dim_add_eq_mass_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) : size2 A + size2 B = M.mass2 := by
+theorem dim_add_eq_mass_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) : relativeDimension A + relativeDimension B = M.mass2 := by
   rw [← dim_sup_add_dim_inf, h.sup_eq_top, h.inf_eq_bot, dim_bot, add_zero, mass2]
 
 theorem le_of_eventually_le_sup_dim_tendsto {α : Type*} {l : Filter α} [l.NeBot] {A B : M.Sub ι} {T : α → M.Sub ι}
-    (hT : Tendsto (fun n => size2 (T n)) l (𝓝 0)) (h : ∀ᶠ n in l, A ≤ B ⊔ T n) : A ≤ B := by
+    (hT : Tendsto (fun n => relativeDimension (T n)) l (𝓝 0)) (h : ∀ᶠ n in l, A ≤ B ⊔ T n) : A ≤ B := by
   refine sup_eq_right.1 (eq_of_le_of_dim_le le_sup_right ?_).symm
-  refine ge_of_tendsto (by simpa using hT.const_add (size2 B)) (h.mono fun n hn => ?_)
+  refine ge_of_tendsto (by simpa using hT.const_add (relativeDimension B)) (h.mono fun n hn => ?_)
   exact (dim_mono (sup_le hn le_sup_left)).trans (dim_sup_le_add B (T n))
 end FiniteRankModel
 

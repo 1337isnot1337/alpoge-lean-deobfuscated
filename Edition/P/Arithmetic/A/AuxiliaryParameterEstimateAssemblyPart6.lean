@@ -38,7 +38,7 @@ def AuxiliaryPointBoundsFromInputs : Prop :=
   HouseBoundsStatement → smallIndependentCongruentRows → specializationSizeBounds → AuxiliaryMultiplierBound → SpecializationEvaluationNaturality → AuxiliaryPointBounds
 
 def AuxiliaryEstimatesFromComponents : Prop := HouseBoundsStatement → coordinateTransferBound → AuxiliaryNormDivisibility → specializationSizeBounds →
-  AuxiliaryPointBounds → HomogeneousRelationOfMonomialSum → DenominatorFrobeniusPowerNonzero → WittConstantCoeffOfNormCoprime → SpecializationEvaluationNaturality → AuxiliaryParameterEstimates
+  AuxiliaryPointBounds → HomogeneousRelationOfMonomialSum → DenominatorFrobeniusPowerNonzero → WittConstantCoeffOfNormCoprime → SpecializationEvaluationNaturality → RationalSpecializationLiftCriterion
 
 theorem auxiliary_parameter_reduction (form : HomogeneousRelationOfMonomialSum) (coeff : WittConstantCoeffOfNormCoprime) (hFormAux4 : AuxiliaryPolynomialNaturality)
     (hPlaceApprox2 : NormBalancingMultiplierReduction) (hReduction14 : SpecializationEvaluationNaturality) (denominatorFrobeniusPower : DenominatorFrobeniusPowerNonzero)

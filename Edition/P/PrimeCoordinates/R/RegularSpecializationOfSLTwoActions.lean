@@ -1,6 +1,6 @@
 /- Reading edition
-Extends polynomially specified SL2 actions over infinite fields to rational functions and
-proves compatibility with specialization at points where the matrix entries are regular.
+Extends GradedSLTwoRepresentation over infinite K to SL2(RatFunc K). Regular matrices
+preserve regularTensorSubmodule for U,V-invariant S and commute with SpecializesTo.
 -/
 
 module
@@ -35,7 +35,7 @@ private theorem regular_at_iff_mem {s : OnePoint K} {r : RatFunc K} : RegularAt3
 private theorem tmul_mem_regular_tensor {s : OnePoint K} {S : Submodule K W} {r : RatFunc K} {x : W} (hr : r ∈ GenericSL2Extension.reg2 s)
     (hx : x ∈ S) : r ⊗ₜ x ∈ regularTensorSubmodule s S := Submodule.subset_span ⟨r, x, regular_at_iff_mem.2 hr, hx, rfl⟩
 private theorem contraction_mem_regular {s : OnePoint K} {S : Submodule K W} (f : Module.Dual K W) {w : RatFunc K ⊗[K] W}
-    (hw : w ∈ regularTensorSubmodule s S) : GenericSL2Extension.cycleContraction (RatFunc K) f w ∈ GenericSL2Extension.reg2 s := by
+    (hw : w ∈ regularTensorSubmodule s S) : GenericSL2Extension.baseChangeDual (RatFunc K) f w ∈ GenericSL2Extension.reg2 s := by
   induction hw using Submodule.span_induction with
   | mem w hw =>
     obtain ⟨r, x, hr, -, rfl⟩ := hw
@@ -50,12 +50,12 @@ theorem SpecializesTo.unique2 {c : K} {w : RatFunc K ⊗[K] W} {x x' : W} (h : S
   obtain ⟨u', hu', e⟩ := h'
   rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff K]
   intro f
-  have e' := congrArg (GenericSL2Extension.cycleContraction (RatFunc K) f) e
+  have e' := congrArg (GenericSL2Extension.baseChangeDual (RatFunc K) f) e
   simp only [map_add, map_smul, GenericSL2Extension.contract_tmul, smul_eq_mul, RatFunc.smul_eq_C_mul, mul_one] at e'
   refine GenericSL2Extension.const_eq_zero_of_eq_linear_mul (c := c) (sub_mem (contraction_mem_regular f hu') (contraction_mem_regular f hu)) ?_
   rw [map_sub, map_sub]
   linear_combination e'
-def GradedSLTwoRepresentation.BoundedTensorSublattice {n : ℕ} (R : GradedSLTwoRepresentation K W n) (S : Submodule K W) : Prop :=
+def GradedSLTwoRepresentation.IsUnipotentInvariant {n : ℕ} (R : GradedSLTwoRepresentation K W n) (S : Submodule K W) : Prop :=
   ∀ l, (∀ x ∈ S, R.U l x ∈ S) ∧ ∀ x ∈ S, R.V l x ∈ S
 private theorem smul_base_change_mem_regular_tensor {s : OnePoint K} {S : Submodule K W} {r : RatFunc K} (hr : r ∈ GenericSL2Extension.reg2 s)
     {T : Module.End K W} (hT : ∀ x ∈ S, T x ∈ S) {w : RatFunc K ⊗[K] W} (hw : w ∈ regularTensorSubmodule s S) :
@@ -125,7 +125,7 @@ private theorem exists_lift_to_regular {s : OnePoint K} (g : SpecialLinearGroup 
   apply (GenericSL2Extension.reg2 s).subtype_injective
   rw [RingHom.map_det, map_one]
   exact g.det_coe
-private def GradedSLTwoRepresentation.rep {n : ℕ} (R : GradedSLTwoRepresentation K W n) : GenericSL2Extension.DegreeCompatible K (Module.End K W) where
+private def GradedSLTwoRepresentation.rep {n : ℕ} (R : GradedSLTwoRepresentation K W n) : GenericSL2Extension.PolynomialSL2Rep K (Module.End K W) where
   ρ := R.ρ
   u := ⟨2 * n + 1, R.U, fun a => R.ρ (lowerUnipotent a), fun a b => by rw [GenericSL2Extension.lowerUnipotent_add, map_mul], R.rho_lower_unipotent⟩
   v := ⟨2 * n + 1, R.V, fun a => R.ρ (upperUnipotent a), fun a b => by rw [GenericSL2Extension.upperUnipotent_add, map_mul], R.rho_upper_unipotent⟩
@@ -138,32 +138,32 @@ private theorem GradedSLTwoRepresentation.exists_scalar_extension [Infinite K] {
       (∀ α, (ϱ (lowerUnipotent α)).1 = ∑ l ∈ Finset.range (2 * n + 1), α ^ l • (R.U l).baseChange F) ∧
       (∀ β, (ϱ (upperUnipotent β)).1 = ∑ l ∈ Finset.range (2 * n + 1), β ^ l • (R.V l).baseChange F) ∧
       ∀ t : Fˣ, (ϱ (diagonalTorus t)).1 = ∑ i ∈ Finset.Ico (-(n : ℤ)) n, (t : F) ^ (-2 * i - 1) • (R.π i).baseChange F := by
-  obtain ⟨ϱ, hu, hWitness, hd, hc⟩ := R.rep.exists_graded_extension_with_bounds F
+  obtain ⟨ϱ, hu, hUpperUnipotent, hd, hc⟩ := R.rep.exists_baseChange_hom F
   let Θ := LinearMap.tensorProductEnd K F W
   have hΘ : ∀ (r : F) (T : Module.End K W), Θ (r ⊗ₜ T) = r • T.baseChange F := fun _ _ => rfl
   have hMapRep : ∀ g, (((Units.map (Θ : _ →* Module.End F (F ⊗[K] W))).comp ϱ) g).1 = Θ (ϱ g).1 := fun _ => rfl
   refine ⟨(Units.map (Θ : _ →* Module.End F (F ⊗[K] W))).comp ϱ, fun g => ?_, fun a => ?_, fun b => ?_, fun t => ?_⟩
   · rw [hMapRep, hc, GenericSL2Extension.const_val, hΘ, one_smul]; rfl
-  · rw [hMapRep, hu, GenericSL2Extension.PolynomialOneParamFamily.scaleParameter_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
+  · rw [hMapRep, hu, GenericSL2Extension.PolynomialOneParamFamily.tensorEvalUnit_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
     exact Finset.sum_congr rfl fun l _ => hΘ _ _
-  · rw [hMapRep, hWitness, GenericSL2Extension.PolynomialOneParamFamily.scaleParameter_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
+  · rw [hMapRep, hUpperUnipotent, GenericSL2Extension.PolynomialOneParamFamily.tensorEvalUnit_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
     exact Finset.sum_congr rfl fun l _ => hΘ _ _
   · rw [hMapRep, hd, R.rep.torusUnit_val_of_weights _ (fun i => -2 * i - 1) R.π R.rho_diagonal_torus, map_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [hΘ, Units.val_zpow_eq_zpow_val]
-theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite K] {n : ℕ} (R : GradedSLTwoRepresentation K W n) :
+theorem GradedSLTwoRepresentation.exists_baseChange_hom [Infinite K] {n : ℕ} (R : GradedSLTwoRepresentation K W n) :
     ∃ ϱ : SpecialLinearGroup (Fin 2) (RatFunc K) →* (Module.End (RatFunc K) (RatFunc K ⊗[K] W))ˣ,
       (∀ g : SpecialLinearGroup (Fin 2) K,
         (ϱ (SpecialLinearGroup.map (algebraMap K (RatFunc K)) g)).1 = (R.ρ g).1.baseChange (RatFunc K)) ∧
       (∀ β, (ϱ (upperUnipotent β)).1 = ∑ l ∈ Finset.range (2 * n + 1), β ^ l • (R.V l).baseChange (RatFunc K)) ∧
       (∀ t : (RatFunc K)ˣ, (ϱ (diagonalTorus t)).1 =
         ∑ i ∈ Finset.Ico (-(n : ℤ)) n, (t : RatFunc K) ^ (-2 * i - 1) • (R.π i).baseChange (RatFunc K)) ∧
-      (∀ s (g : SpecialLinearGroup (Fin 2) (RatFunc K)), (∀ i j, RegularAt3 s (g i j)) → ∀ S, R.BoundedTensorSublattice S →
+      (∀ s (g : SpecialLinearGroup (Fin 2) (RatFunc K)), (∀ i j, RegularAt3 s (g i j)) → ∀ S, R.IsUnipotentInvariant S →
         ∀ w ∈ regularTensorSubmodule s S, (ϱ g).1 w ∈ regularTensorSubmodule s S) ∧
       ∀ (c : K) (g : SpecialLinearGroup (Fin 2) (RatFunc K)) (g₀ : SpecialLinearGroup (Fin 2) K),
         (∀ i j, RegularAt3 (c : OnePoint K) (g i j) ∧ g₀ i j = RatFunc.eval (RingHom.id K) c (g i j)) →
         ∀ w x, SpecializesTo c w x → SpecializesTo c ((ϱ g).1 w) ((R.ρ g₀).1 x) := by
-  obtain ⟨ϱ, hc, hu, hWitness, hd⟩ := R.exists_scalar_extension (RatFunc K)
-  refine ⟨ϱ, hc, hWitness, hd, fun s g hg S hS => ?_, fun c g g₀ hg => ?_⟩
+  obtain ⟨ϱ, hc, hu, hUpperUnipotent, hd⟩ := R.exists_scalar_extension (RatFunc K)
+  refine ⟨ϱ, hc, hUpperUnipotent, hd, fun s g hg S hS => ?_, fun c g g₀ hg => ?_⟩
   · obtain ⟨g, rfl⟩ := exists_lift_to_regular g hg
     clear hg
     induction g using sl_two_induction_local_ring with
@@ -173,7 +173,7 @@ theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite 
       exact polynomial_action_mem_regular_tensor a.2 _ (fun l => (hS l).1) hw
     | hu a =>
       intro w hw
-      rw [GenericSL2Extension.map_upperUnipotent, hWitness]
+      rw [GenericSL2Extension.map_upperUnipotent, hUpperUnipotent]
       exact polynomial_action_mem_regular_tensor a.2 _ (fun l => (hS l).2) hw
     | hm g h hg hh =>
       intro w hw
@@ -191,7 +191,7 @@ theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite 
       exact hw.polynomial_action a _ _
     | hu a =>
       intro w x hw
-      rw [GenericSL2Extension.map_upperUnipotent, GenericSL2Extension.map_upperUnipotent, hWitness, R.rho_upper_unipotent]
+      rw [GenericSL2Extension.map_upperUnipotent, GenericSL2Extension.map_upperUnipotent, hUpperUnipotent, R.rho_upper_unipotent]
       exact hw.polynomial_action a _ _
     | hm g h hg hh =>
       intro w x hw

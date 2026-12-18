@@ -13,12 +13,12 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
-open E291425 (indexWeight IndexSet)
+open ArithmeticBackground (indexWeight IndexSet)
 variable {δ : ℕ} (S : DescentSequence δ)
-def ev (j : ℤ) (A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2) (n : ℕ) : Φ := aeval encoding_of_combined_input (bind₁ (S.ι n j) (S.specializePoly n A))
+def ev (j : ℤ) (A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2) (n : ℕ) : Φ := aeval basePoint (bind₁ (S.ι n j) (S.specializePoly n A))
 theorem castIntegral_ev_C (j : ℤ) (c : S.LimitAlgebraicClosure) : germRingHom4 Φ (ev S j (C c)) = germRingHom4 Φ fun n => algebraMap Qbar Φ (germRep (c : Q) n) :=
   Germ.coe_eq.2 ((S.specialize_C2 (τ := Fin 3) c).mono fun n h => by rw [ev, h, bind₁_C_right, aeval_C])
 def evalGermHom (j : ℤ) : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2 →+* Germ hyperfilterNat Φ := RingHom.mk' ⟨⟨fun A => germRingHom4 Φ (ev S j A), (castIntegral_ev_C S j 1).trans (Germ.coe_eq.2
@@ -26,7 +26,7 @@ def evalGermHom (j : ℤ) : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2 
       ((S.eventually_specialize_mul A B).mono fun n h => by rw [ev, h, map_mul, map_mul]; rfl)⟩
   fun A B => Germ.coe_eq.2 ((S.specialize_add2 A B).mono fun n h => by rw [ev, h, map_add, map_add]; rfl)
 theorem eventually_homogeneous_eq_zero_of_aeval_bind (ratio_mem_adjoin : CurveParamFacts) {f} (hf : S.isLimitMap f) (u : S.TendsToInfinity) (j : ℤ) (d : ℕ) : ∀ᶠ n in hyperfilterNat, ∀ G : ArithmeticCompatibleForms Qbar 2, G.IsHomogeneous d →
-    aeval encoding_of_combined_input (bind₁ (S.ι n j) G) = 0 → G = 0 := (hundred_le_lam S hf u j (d + 1)).mono fun n l G h z => by_contra fun n0 => by
+    aeval basePoint (bind₁ (S.ι n j) G) = 0 → G = 0 := (hundred_le_lam S hf u j (d + 1)).mono fun n l G h z => by_contra fun n0 => by
   have := totalDegree_le_of_dvd_of_isDomain (((ratio_mem_adjoin Qbar _ _ _ (S.prob n j)).1 G (CoordDual.of_homogeneous_ne_zero h n0).1).1
     (eq_zero_of_aeval_basePoint (h.aeval _ (S.prob n j).hom.1) z)) n0
   rw [h.totalDegree n0, (S.prob n j).hom.2.totalDegree (S.prob n j).prime.ne_zero] at this

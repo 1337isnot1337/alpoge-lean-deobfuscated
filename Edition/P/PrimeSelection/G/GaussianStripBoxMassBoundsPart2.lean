@@ -10,7 +10,7 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (Orthogonal2 coordinateFamily coordLevel)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (StripData gaussianProductMeasure coordLevel)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
 section Bounds3
@@ -225,18 +225,18 @@ private theorem strip_density_scaled_lower {A Δ σ m d i : ℝ} (hσ : 0 < σ) 
 end Bounds3
 
 private theorem gaussian_box_measure_eq_prod {B : Type} [Fintype B] (j : B → ℕ) (κ : ℝ) (S : B → Set (ℝ × ℝ)) :
-    (coordinateFamily j κ).real (Set.univ.pi S) = ∏ β, ((gaussianReal 0 ((j β + 1) * κ).toNNReal).prod
+    (gaussianProductMeasure j κ).real (Set.univ.pi S) = ∏ β, ((gaussianReal 0 ((j β + 1) * κ).toNNReal).prod
       (gaussianReal 0 ((j β + 1) * κ).toNNReal)).real (S β) := by
-  rw [measureReal_def, coordinateFamily, Measure.pi_pi, ENNReal.toReal_prod]
+  rw [measureReal_def, gaussianProductMeasure, Measure.pi_pi, ENNReal.toReal_prod]
   rfl
 
-private theorem strip_inter_forall_eq_pi (P : Orthogonal2) {B : Type} (Q : B → ℝ → Prop) :
-    P.boundedStrip ∩ {ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B | ∀ β, Q β (P.y ω β)} =
+private theorem strip_inter_forall_eq_pi (P : StripData) {B : Type} (Q : B → ℝ → Prop) :
+    P.boundedStrip ∩ {ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.SampleSpace B | ∀ β, Q β (P.y ω β)} =
       Set.univ.pi fun β => {q : ℝ × ℝ | P.A ≤ q.1 + q.2 ∧ q.1 + q.2 < P.A + P.Δ ∧ 0 ≤ q.2 ∧
         q.2 < P.R ∧ Q β (P.A + P.Δ - q.1)} := by
   ext ω
-  simp only [Orthogonal2.boundedStrip, Orthogonal2.sumStrip, AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.lowerUnit,
-      Orthogonal2.y, Set.mem_inter_iff,
+  simp only [StripData.boundedStrip, StripData.sumStrip, AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.coordSum,
+      StripData.y, Set.mem_inter_iff,
     Set.mem_ofPred_eq, Set.mem_univ_pi]
   constructor
   · rintro ⟨⟨h₁, h₂⟩, h₃⟩ β
@@ -252,7 +252,7 @@ theorem boxMeasureBounds : scaleToStripMass := by
   have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast hPolyWitness.blocks
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hPolyWitness.order
   have ha : 3 ≤ a := hPolyWitness.tail.1
-  have he : 0 < e := hPolyWitness.importedHeightGapProof.1
+  have he : 0 < e := hPolyWitness.eBounds.1
   have hσ : 0 < σ := by
     have hbPos : (0 : ℝ) < b := by linarith
     have hnPos : (0 : ℝ) < n := by linarith
@@ -286,7 +286,7 @@ theorem boxMeasureBounds : scaleToStripMass := by
           P.Δ + 6 ≤ P.A + P.Δ - q.1 ∧ P.A + P.Δ - q.1 < 2 * P.Δ} := fun β =>
     (ENNReal.ofReal_le_iff_le_toReal (measure_ne_top _ _)).1
       (gaussian_strip_mass_lower (hCoordVarianceNeZero β) (by linarith) hDeltaLeA hTwoDeltaLe)
-  refine ⟨(coordinateFamily (coordLevel dep) (σ ^ 2)).real
+  refine ⟨(gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real
     (P.boundedStrip ∩ {ω | ∀ β, P.Δ + 6 ≤ P.y ω β ∧ P.y ω β < 2 * P.Δ}), ?_, le_rfl, fun I => ?_, ?_⟩
   · rw [strip_inter_forall_eq_pi P (fun _ y => P.Δ + 6 ≤ y ∧ y < 2 * P.Δ), gaussian_box_measure_eq_prod]
     have h2 : 2 * gaussianMassConstant dep n a e = ∏ β : CoordIndex dep,

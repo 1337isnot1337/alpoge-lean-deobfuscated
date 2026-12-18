@@ -84,7 +84,7 @@ theorem card_weighted_simplex_le_card_Icc_pow {κ m N : ℕ} [NeZero N] (𝓔 : 
         rw [Fintype.card_fun, Fintype.card_coe, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
 theorem partitionEntropy : ∃ c : ℕ, ∀ (C : ℕ) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0)
-    (i₀ kl logTwoSteps : ℕ), TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+    (i₀ kl logTwoSteps : ℕ), FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), Function.Injective (gridLiftInt 𝓔 N) →
     ∀ radius9 : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) → Real.log radius9 ≤ Θ ^ 2 →
     ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)], (∀ i, Real.log (Q i) ≤ sc.T ^ (1 / 1000 : ℝ) / 2) →

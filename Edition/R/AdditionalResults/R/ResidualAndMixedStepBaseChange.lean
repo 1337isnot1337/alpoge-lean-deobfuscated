@@ -90,7 +90,7 @@ theorem order_locus_comap_empty_of_empty (hinv : IsoTransportAxioms.{u})
   simp only [Set.mem_empty_iff_false] at hmem
 
 private theorem resolution_stage_problem_eq (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) :
-    T.importedProjectiveLevelBound s i =
+    T.stageProblem s i =
       ResolutionProblem.mk T.base (s.obj2 i) (s.structureMap2 i ≫ T.structureMap2) (s.ideal i) T.mult
         (s.boundary i) := rfl
 
@@ -538,7 +538,7 @@ private theorem stage_order_locus_maps_to_initial (hG : ResolutionBlowupHypothes
     (j : ℕ) (hj : j ≤ σ.toBlowupSequence2.length) (z : ↥(σ.toBlowupSequence2.obj2 j))
     (hz : z ∈ orderLocus (σ.ideal j) μ) :
     (σ.toBlowupSequence2.structureMap2 j).base z ∈ orderLocus J μ := by
-  have hStandard9 : ∀ l ≤ σ.toBlowupSequence2.length, ((terminalResolutionProblem T s J μ).importedProjectiveLevelBound σ l).Valid3 := by
+  have hStandard9 : ∀ l ≤ σ.toBlowupSequence2.length, ((terminalResolutionProblem T s J μ).stageProblem σ l).Valid3 := by
     intro l hl
     exact hG.monomialData.stageStandard (terminalResolutionProblem T s J μ) hIndexJ σ l hl
   have hsub := MarkedBlowupSequence.order_locus_subset_preimage_stage

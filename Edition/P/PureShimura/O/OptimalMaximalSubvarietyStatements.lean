@@ -30,7 +30,7 @@ def QuotientOptimalTransfer : Prop := ∀ (A G : Type) [Group G] (a : G → A �
 def QuotientTransferReduction : Prop := Siegel2.F.hNPos4 → QuotientOptimalTransfer
 def TranslateIntersectionComplexity : Prop := ∀ (D : Datum2) Γ (κ : Type) [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) 𝒯, IsArithmeticSubgroup D.L D.y₀ Γ → D.Base 3 θ 𝒯 →
   ∀ (N : ℕ) (ι : Type) [Finite ι] (γ : ι → Γ) (s : Set ι), ∃ C, ∀ Z, CutOutInWeight2 D.X θ N Z →
-    DefinedByLowDegreeForms D.L D.y₀ Γ C (relfinrank_bounds_of_orbit_card Γ (Z ∩ ⋂ q ∈ s, act2 (γ q).1 '' Z))
+    DefinedByLowDegreeForms D.L D.y₀ Γ C (orbitSet Γ (Z ∩ ⋂ q ∈ s, act2 (γ q).1 '' Z))
 def TranslateComplexityReduction : Prop := Environment → HasFrameModularForms → TranslateIntersectionComplexity
 
 end PureShimura2.FiniteCoords

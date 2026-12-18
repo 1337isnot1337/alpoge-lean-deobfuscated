@@ -10,9 +10,9 @@ noncomputable section
 namespace PureShimura2.H.SubvarietyAssembly
 open Matrix Complex Filter Topology Metric Siegel2.AnalyticUniformization MixedShimura2.AnalyticUniformization PureShimura2.FunctionalTranscendence PureShimura2.L NormedSpace
 def SubvarietyIrreducibleCore : Prop := ForAllThetaBases fun D M _ _ θ => ∀ W, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W →
-  ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : ShiftedBaseIndex D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧ (∃ y ∈ W, h y ≠ 0) ∧
-    (∀ y ∈ W, h y ≠ 0 → y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) B) ∧ D.IsAnalyticallyIrreducible B ∧
-    (∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ ∀ f, D.IsHolomorphicAtIdentity f → (∀ᶠ x in 𝓝[B] y, f x = 0) → ∀ x ∈ B, f x = 0) ∧
+  ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : RationalSubspace D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧ (∃ y ∈ W, h y ≠ 0) ∧
+    (∀ y ∈ W, h y ≠ 0 → y ∈ orbitSet (D.level2 M) B) ∧ D.IsAnalyticallyIrreducible B ∧
+    (∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.subspaceSlice U y ∧ ∀ f, D.IsHolomorphicAtIdentity f → (∀ᶠ x in 𝓝[B] y, f x = 0) → ∀ x ∈ B, f x = 0) ∧
     ∃ Γ ≤ D.level2 M, ∃ 𝓡 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ), (∀ γ ∈ Γ, ∀ y ∈ B, act2 γ y ∈ B) ∧ N.ComplexStructureProjections.HasPolynomialCoordinates 𝓡 permutationTags ∧
       ∀ F ∈ 𝓡, ∀ x, (∀ γ ∈ Γ, F (act2 γ x) = 0) → ∀ y ∈ B, ∀ z ∈ project2 U, ∀ γ ∈ Γ,
         F (act2 γ (exp (ad D.L ℝ (ad D.L ℝ y *ᵥ z)) *ᵥ x)) = 0
@@ -110,10 +110,10 @@ theorem main_of_subvariety_core (ch : N.BoundedFrobeniusPrime) (energyBounds : F
         (fun k => (h2 x m k).imp fun _ k => ⟨k.1, k.2.imp fun _ k => ⟨sub k.1, k.2⟩⟩)
         fun k => ⟨hW.1.elim fun _ e => (e.2.le m).1, fun f e => e ▸ k⟩).resolve_right fun k => n1 ((k m1).2 h rfl)
     obtain ⟨γ, hγ, hGammaWitness⟩ := (fieldInput2 D U y t.1).2 M _ _ n0 fun x m => h5 ⟨1, one_mem _, x, m, (a1 x).symm⟩
-    have h7 : D.X ⊆ D.scheme_bound_of_auxiliary_inputs U y := by
+    have h7 : D.X ⊆ D.subspaceSlice U y := by
       have := Set.image_mono (f := act2 γ⁻¹) (show D.X ⊆ _ from fun x m => hGammaWitness ⟨m, mem_realSpan_top⟩)
       rwa [(HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (inv_mem hγ)).2, ← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply] at this
-    obtain ⟨F, hF, e⟩ := discriminant_estimates_le_bound ch hSub13 P
+    obtain ⟨F, hF, e⟩ := exists_mem_eval_eq_zero_iff ch hSub13 P
     obtain ⟨z₁, hFirstZMem, e1⟩ := exists_exp_ad_eq energyBounds t.1 (h7 hx)
     obtain ⟨z₂, hSecondZMem, e2⟩ := exists_exp_ad_eq energyBounds t.1 (h7 hy')
     have := k F hF _ (k F hF x (fun γ m => (e _ (HasBoundedAnnihilatingPolynomial.arithmeticAction_mem_of_terms (HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (le m)) hx)).1 (z γ (le m))) y hy _ (neg_mem hFirstZMem))
@@ -122,7 +122,7 @@ theorem main_of_subvariety_core (ch : N.BoundedFrobeniusPrime) (energyBounds : F
     exact (e _ hy').2 this
   obtain ⟨B, h, U, b1, b2, hIndexCardBound, hConstructionCost, hSizeBound, hFirstBound, Γ, -, 𝓡, st, hSub13, k⟩ := hInput30 D M _ θ 𝒯 M0 hCommutators hB _ hW
   refine ⟨B, h, U, b1, b2, hIndexCardBound, hConstructionCost, hSizeBound, fun y hy => ⟨(hFirstBound y hy).1, (hFirstBound y hy).2.1, (hFirstBound y hy).2.2, fun P z x hx => ?_⟩⟩
-  obtain ⟨F, hF, e⟩ := discriminant_estimates_le_bound ch hSub13 P
+  obtain ⟨F, hF, e⟩ := exists_mem_eval_eq_zero_iff ch hSub13 P
   obtain ⟨w, i, e1⟩ := exists_exp_ad_eq energyBounds (hFirstBound y hy).1.1 hx
   have := k F hF y (fun γ m => (e _ ((hFirstBound y hy).2.1 (st γ m y hy)).1).1 (z _ (st γ m y hy))) y hy w i 1 (one_mem _)
   rw [a1, ← e1] at this

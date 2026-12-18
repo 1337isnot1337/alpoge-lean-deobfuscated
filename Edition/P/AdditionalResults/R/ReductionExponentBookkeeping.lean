@@ -13,10 +13,10 @@ open Submodule Set Filter
 open DerivationHeights.Frame2 (Frame2 IsCartierOperator2 primesAtTop upperThreshold residueImage2 Corresponds residueImageSpan CompatibleReduction exists_cartier_operator)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis reductionAxioms_holds residue_degree_trace_compat)
 open DerivationHeights.ModPReduction.Preliminaries12 (mem_reduceSpan_iff reduce_prod2)
-open DerivationHeights.ModPReduction.hPos13 (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_prime2 fg_finset_prod reduce_one3)
+open DerivationHeights.ModPReduction.GradedModuleValuations (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_prime2 fg_finset_prod reduce_one3)
 open Coordinates4 (Qbar)
 theorem splitting_map {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {D : σ → Derivation k K K} {O : ValuationSubring K} {m m' : ℕ} {g : K}
-    {γ γ' : O.ValueGroup} (a : FieldInequalityAt D O m g γ) (e : m = m') (l : γ ≤ γ') : FieldInequalityAt D O m' g γ' := e ▸ a.mono l
+    {γ γ' : O.ValueGroup} (a : HasLogJacobianValuationBound D O m g γ) (e : m = m') (l : γ ≤ γ') : HasLogJacobianValuationBound D O m' g γ' := e ▸ a.mono l
 theorem mul_add_mul_lt_mul {c c' q m : ℕ} (a : c ≤ c' + 1) (b : (q + 1) * (m + 2) ≤ c') : c * (m + 1) + q * (m + 2) < c' * (m + 2) := by
   nlinarith [Nat.mul_le_mul_right (m + 1) a]
 section
@@ -39,8 +39,8 @@ theorem change_support_weight_bound (hW : IntegralChangeOfBasis W) (t : τ → �
     exact congrArg (fun u => span _ (insert 1 (range u))) (funext fun a => (algebraMap_reduce _ _).symm)
   rw [e1, e2, a1.1, a2.1, a3.1, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, hSpanEq]
   exact curve_valuation_ratio_cases _ _ _ _ _ _ _
-theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {t : τ → Ω} {y : κ → R} {D₀ D₁ D₂} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (f₂ : hFLe3 (k := Qbar) (Z t y ι) D₂) (un : ∀ D, hFLe3 (k := Qbar) (Z t y ι) D → D = D₂) {V K : Submodule Ω R} {M 𝒦 : Submodule Qbar L} (hSpanLe17 : V.FG) (hKFG3 : K.FG) (hMFG2 : M.FG)
+theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {t : τ → Ω} {y : κ → R} {D₀ D₁ D₂} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
+    (f₂ : TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D₂) (un : ∀ D, TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D → D = D₂) {V K : Submodule Ω R} {M 𝒦 : Submodule Qbar L} (hSpanLe17 : V.FG) (hKFG3 : K.FG) (hMFG2 : M.FG)
     (hKFG2 : 𝒦.FG) {m N i c c' l : ℕ} {b : Fin l → Ω} (hb : range t ⊆ range b)
     (hBlockSum2 : consistentBlockSum W t y (m + 2) N fun p _ C J => ∀ g ∈ residueImageSpan (W Ω p) (W R p) V ^ (J - i) * residueImageSpan _ _ K, C g ∈ residueImageSpan (W Ω p) (W R p) V) (hSpanK : span Ω (𝒦 : Set L) = pm ι K)
     (hGrowthK : ∀ g ∈ 𝒦, Good Qbar t y ι ((m + 2) * (N + i)) c' b g) (hM : ∀ g ∈ M, Good Qbar t y ι (m + 2) c b g ∧ g ∈ pm ι V) : ∃ M' : Submodule Qbar L, M'.FG ∧
@@ -63,7 +63,7 @@ theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim
     obtain ⟨⟨C, hC⟩, -, sec⟩ := cr
     have := slotDegree (W Qbar p) (W Ω p) (W L p)
     have hIndexJ : (m + 1) * j + (1 + (N + i) * m) + i + N = (m + 1) * (j + (N + i)) + 1 := by ring
-    have a := (sec ι' h C C' hC hC' _ _ (hBlockSum2 C (j + (N + i)) _ hC (hp.trans (by ring)) hIndexJ)).1 g (normalize_with_positions ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
+    have a := (sec ι' h C C' hC hC' _ _ (hBlockSum2 C (j + (N + i)) _ hC (hp.trans (by ring)) hIndexJ)).1 g (mem_pm_pow_mul_of_mem_span_pow_mul ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
       ((span_le.2 fun a x => by
         obtain ⟨g, a1, a2, a3⟩ := mem_reduceSpan_iff.1 x
         exact mem_reduceSpan_iff.2 ⟨g, (hM g a1).2, a2, a3⟩).trans (bV ι' h).le) (Eq.trans hSpanEq36 (by rw [hSpanK]; exact hBaseEq10 ι' h)) ((hAux j _ hp hIndexJ).le hg))
@@ -85,7 +85,7 @@ theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim
     have aG := mul_le_boundedSubmodule (pow_le_boundedSubmodule hMLe (m + 1)) (pow_le_boundedSubmodule hBLe (Fintype.card τ * (m + 2)))
     have aH := mul_le_boundedSubmodule (mul_le_boundedSubmodule (pow_le_boundedSubmodule hMLe (1 + (N + i) * m)) hKLe) (pow_le_boundedSubmodule hBLe (Fintype.card τ * (m + 2) * (N + i)))
     have nm := mul_add_mul_lt_mul (c := c) (q := Fintype.card τ) (m := m) (c' := max (c - 1) ((Fintype.card τ + 1) * (m + 2))) (Nat.le_add_of_sub_le (le_max_left _ _)) (le_max_right _ _)
-    show FieldInequalityAt D₂ O (m + 2) g (ht (algebraMap Ω L ∘ b) O ^ max (c - 1) ((Fintype.card τ + 1) * (m + 2)))
+    show HasLogJacobianValuationBound D₂ O (m + 2) g (ht (algebraMap Ω L ∘ b) O ^ max (c - 1) ((Fintype.card τ + 1) * (m + 2)))
     generalize max (c - 1) ((Fintype.card τ + 1) * (m + 2)) = e at nm ⊢
     generalize ht (algebraMap Ω L ∘ b) O = h at aG aH h1 hβ ⊢
     have hValPow : O.valuation (β ^ e) = h ^ e := by rw [map_pow, hβ]
@@ -115,7 +115,7 @@ theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim
     exact ⟨e1.le (subset_span ⟨g, hg, rfl⟩), hgMem8 C' hC' j _ (Finset.mem_singleton_self _) hp' g
       ((hAux j J hp' hIndexJ).ge (mul_le_mul' le_rfl (mul_le_mul' (pow_le_pow_left' l₀ _) le_rfl) hg))⟩
 end
-theorem assemble_reduction_bound (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (cartier_span_product_statement : UniformBounds2.CartierProductCompatibility) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.ReductionSpanPropagation := by
+theorem assemble_reduction_bound (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (pow : UniformBounds2.GenericCompositumExists) (cartier_span_product_statement : UniformBounds2.CartierProductCompatibility) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.ReductionSpanPropagation := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hBaseInput tb coordForm interp _ W hW I _ _ L _ _ _ _ ι tensorPow V M hSpanLe17 hMFG2
   have := charZero_of_algebra Qbar Ω
   obtain ⟨fL, -, -, hFinite, -⟩ := pow.2 Ω R coordForm.fg interp L I ι tensorPow
@@ -124,9 +124,9 @@ theorem assemble_reduction_bound (left_supplement_of_base : UniformBounds2.Analy
   have := hFlatRep hBaseInput
   have := hFlatRep hFinGen
   have := hFlatRep fL
-  obtain ⟨⟨D₀, f₀, -⟩, -⟩ := left_supplement_of_base Qbar Ω hBaseInput τ t tb
-  obtain ⟨⟨D₁, f₁, -⟩, -⟩ := left_supplement_of_base Qbar R hFinGen _ _ (isTranscendenceBasis_sum_elim tb coordForm.tb)
-  obtain ⟨⟨D₂, f₂, un⟩, -⟩ := left_supplement_of_base Qbar L fL _ (Z t y ι) (isTranscendenceBasis_sum_elim tb (hFinite κ y coordForm.tb))
+  obtain ⟨⟨D₀, f₀, -⟩, -⟩ := hDualDerivations Qbar Ω hBaseInput τ t tb
+  obtain ⟨⟨D₁, f₁, -⟩, -⟩ := hDualDerivations Qbar R hFinGen _ _ (isTranscendenceBasis_sum_elim tb coordForm.tb)
+  obtain ⟨⟨D₂, f₂, un⟩, -⟩ := hDualDerivations Qbar L fL _ (Z t y ι) (isTranscendenceBasis_sum_elim tb (hFinite κ y coordForm.tb))
   refine ⟨fun E lE hE => ?_, fun m hm N ρ c l b K 𝒦 hb hBlockSum2 hK hM => ?_⟩
   · obtain ⟨s, rfl⟩ := hMFG2
     rw [span_span_of_tower] at hE

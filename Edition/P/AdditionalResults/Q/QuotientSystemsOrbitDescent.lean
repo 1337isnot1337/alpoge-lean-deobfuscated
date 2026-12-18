@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425
+open MvPolynomial IntermediateField Filter ArithmeticBackground
 noncomputable section
 variable {k Ψ Ω L ι : Type} [Field k] [Field Ψ] [Field Ω] [Field L] [Fintype ι]
 

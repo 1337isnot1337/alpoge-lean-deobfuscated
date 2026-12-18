@@ -1,6 +1,6 @@
 /- Reading edition
-Extracts an earlier stage with nonzero evaluation from the recursive null submodule and
-establishes evaluation compatibility and weight bounds for enlarged coordinates.
+If evaluation is nonzero on the accumulated space at j, some stage i < j has a nonzero
+evaluation. Congruence modulo pⁿ preserves evaluation after embedding the base variables.
 -/
 
 import P.ExplicitBounds.D.DiscreteRuleProofObligations
@@ -16,7 +16,7 @@ open ArithmeticCore ArithmeticCore.ConstantTuple2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 
-variable [Size2]
+variable [DiscreteGridParameters]
 
 section chain
 variable {ι κ φ : Type} {n s k : ℕ}
@@ -51,7 +51,7 @@ theorem exists_nonvanishing_stage_of_null (p : ℕ) [Fact p.Prime] (r : Coordina
       exact ⟨i, Nat.lt_succ_of_lt hi, G, hG, hGSpec⟩
     · exact ⟨j, Nat.lt_succ_self j, b, hb, hEvalBZero⟩
 
-theorem eval_rename_of_modEq (p : ℕ) [Fact p.Prime] (y : PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ) (z : ι → ℤ)
+theorem eval_rename_of_modEq (p : ℕ) [Fact p.Prime] (y : PrimeDefectBounds.DefectCoordSlot ι κ φ s → ℤ) (z : ι → ℤ)
     (h : ∀ m, y (.inl m) ≡ z m [ZMOD (p : ℤ) ^ n]) (F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :
     ev (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s) (integerWittPoint p
         (PrimeCoordinates.PrimeFieldClosure p) y)
@@ -77,13 +77,13 @@ private theorem stage_scale_nonneg (k s j : ℕ) : 0 ≤ PrimeDefectBounds.stage
   · exact le_rfl
   · positivity
 
-theorem theta_le_stageMargin {k s : ℕ} (hθ : 0 < PrimeDefectBounds.baseMargin k s) (j : ℕ) : PrimeDefectBounds.baseMargin k s ≤
+theorem baseMargin_le_stageMargin {k s : ℕ} (hθ : 0 < PrimeDefectBounds.baseMargin k s) (j : ℕ) : PrimeDefectBounds.baseMargin k s ≤
     PrimeDefectBounds.stageMargin k s j := by
   unfold PrimeDefectBounds.stageMargin
   have : (0 : ℝ) ≤ ((s - j : ℕ) : ℝ) := Nat.cast_nonneg _
   exact le_mul_of_one_le_left hθ.le (by linarith)
 
-theorem theta_le_tailThreshold (k s j : ℕ) : PrimeDefectBounds.baseMargin k s ≤ PrimeDefectBounds.tailBudget k s j := by
+theorem baseMargin_le_tailBudget (k s j : ℕ) : PrimeDefectBounds.baseMargin k s ≤ PrimeDefectBounds.tailBudget k s j := by
   unfold PrimeDefectBounds.tailBudget
   refine le_add_of_nonneg_right (mul_nonneg ?_ (Finset.sum_nonneg fun i _ => stage_scale_nonneg k s i))
   unfold PrimeDefectBounds.degreeFactor; positivity

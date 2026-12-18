@@ -108,7 +108,7 @@ lemma move (s' : ℕ) : StepBudget 𝒜 c nR K level4 (s + s') ((c + 8) * B) x w
   activeBoolBitCount := le_trans (by exact_mod_cast Nat.mul_le_mul_right _ ((Nat.le_add_right c 8).trans
     (hc.add_eight_le.trans (Nat.le_mul_of_pos_right _ (by positivity))))) sd.activeBoolBitCount
 
-lemma exists_power_series_correction : IterationBounds ((𝒜.next e).up q) C e I (nR + c * ((c + 8) * B) * 𝒜.z) (c * (K + 1))
+lemma next_up : IterationBounds ((𝒜.next e).up q) C e I (nR + c * ((c + 8) * B) * 𝒜.z) (c * (K + 1))
     (c * level4) s B (x / 2) where
   kBound2 := by have := sd.kBound2; rw [mul_add_one] at this; show 𝒜.k + e + e * I ≤ 𝒜.km; omega
   load := (next_load_le hc sd).trans le_rfl
@@ -165,7 +165,7 @@ lemma transferStep.iterate2 {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp 
     intro 𝒜 nR N K level4 s B k' x ok hy hk sd H
     rw [mul_add_one, ← add_assoc] at H
     obtain ⟨Γ, hΓ, H2⟩ := ih ((𝒜.next e).up q) _ _ _ _ s B k' _ ok hy
-      (by rw [hk, mul_add_one]; show _ = 𝒜.k + e + e * I; omega) (sd.exists_power_series_correction hc)
+      (by rw [hk, mul_add_one]; show _ = 𝒜.k + e + e * I; omega) (sd.next_up hc)
       (transferStep.next_permutation_expansion h hl hw hc ok hy sd H)
     have hN := IterationBounds.index_budget_step (nR := N) (B := B) (I := I) hc 1
     simp only [mul_one] at hN

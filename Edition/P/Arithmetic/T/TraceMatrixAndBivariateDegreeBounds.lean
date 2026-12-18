@@ -11,7 +11,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField Module
 open ArithmeticResults.Curves2 (IntegralBasisData IsRegularDifferentialCoeff)
 
@@ -347,4 +347,4 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
         rw [add_assoc (𝓑.m + 1)]
         exact Nat.le_add_left _ _
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

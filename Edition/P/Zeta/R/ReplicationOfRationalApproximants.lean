@@ -67,7 +67,7 @@ theorem box_sum_replication_estimates {Γ : Type} [Fintype Γ] {y : StructuralDa
     (hX : Uniform2 X) {J : Fin N → Finset CoordSlot} (hIndexJ : Pairwise fun i j => Disjoint (J i) (J j))
     (hDepends8 : ∀ i, DependsOn (fun ω => X ω i) (J i : Set CoordSlot)) {u : Fin N → w.A.M.F}
     (hu : ∀ i, IsRat w.d (u i) R D)
-    (hw : ∀ i a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F (J i)) Unit ((u i).step a))
+    (hw : ∀ i a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F (J i)) Unit ((u i).step a))
     (hd : ∀ i, dist (u i) (y.Y fun ω => X ω i) ≤ o) :
     IsBoundedBy (coneSum Finset.univ u) (N * R) ∧ (coneSum Finset.univ u).mean2 = 0 ∧
       dist (coneSum Finset.univ u) ((StructuralData.stack fun _ : Fin N => y).Y X) ≤ Real.sqrt N * o ∧

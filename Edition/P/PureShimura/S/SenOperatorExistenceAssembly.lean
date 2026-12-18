@@ -76,7 +76,7 @@ theorem exists_solution : LiftStepFromInputs := by
         spliceComm B₁ γ hGammaFromLevel _ (hInfKerConjMem γ g hg).1, hBOneSpec _ (hInfKerConjMem γ g hg)]
     exact congrFun (congrFun this i) j
   have hTwistedNearIdentity : EntriesBoundedBy2 ((p : ℝ)⁻¹ ^ 19) (B₁' * (S.up (ρ γ) * B₁.map (S.a γ)) - 1) :=
-    hConjugationBound _ _ _ _ (by positivity) one_le_I_two (controlled_approx_of_same_point (ql 18).le hBOneNearIdentity) hBOneInvNorm (mono (hr γ hGammaFromLevel) (pow_le_pow_of_le_one q0.le hPrimeAux.le (by norm_num))) (by
+    hConjugationBound _ _ _ _ (by positivity) one_le_I_two (entriesBounded_one_of_sub_one (ql 18).le hBOneNearIdentity) hBOneInvNorm (mono (hr γ hGammaFromLevel) (pow_le_pow_of_le_one q0.le hPrimeAux.le (by norm_num))) (by
       have := sub2 (bound_map_action T γ hBOneNearIdentity) hBOneNearIdentity
       rwa [sub_map_action, one_map_action, sub_sub_sub_cancel_right] at this)
   have m1 : ∀ X : Matrix κ κ F, (X - 1).map F.subtype = X.map F.subtype - 1 := fun X => by
@@ -103,7 +103,7 @@ theorem exists_solution : LiftStepFromInputs := by
   generalize B₂.map F.subtype = D at *
   generalize U'.map F.subtype = U at *
   obtain ⟨D', hDMulInv, hDInvNorm⟩ := inv2 (by positivity) (ql 13) hBTwoNearIdentity
-  have hBOneMulDNorm : EntriesBoundedBy2 1 (B₁ * D) := bound_one_mul zero_le_one (controlled_approx_of_same_point (ql 18).le hBOneNearIdentity) (controlled_approx_of_same_point (ql 13).le hBTwoNearIdentity)
+  have hBOneMulDNorm : EntriesBoundedBy2 1 (B₁ * D) := bound_one_mul zero_le_one (entriesBounded_one_of_sub_one (ql 18).le hBOneNearIdentity) (entriesBounded_one_of_sub_one (ql 13).le hBTwoNearIdentity)
   have hDInvMulBInvNorm : EntriesBoundedBy2 1 (D' * B₁') := bound_one_mul zero_le_one hDInvNorm hBOneInvNorm
   have hProductMulInv : B₁ * D * (D' * B₁') = 1 := by rw [Matrix.mul_assoc, ← Matrix.mul_assoc D, hDMulInv, Matrix.one_mul, one_le_I_two]
   have hProductFixed : ∀ g ∈ N ⊓ S.χ.ker, S.up (ρ g) * (B₁ * D).map (S.a g) = B₁ * D := fun g hg => by
@@ -122,7 +122,7 @@ theorem exists_solution : LiftStepFromInputs := by
     | zero => rw [pow_zero, pow_zero, hm.1, up_one, map_action_one, Matrix.one_mul, Matrix.mul_one]; exact ⟨rfl, entriesBounded_one⟩
     | succ k ih =>
       rw [pow_succ', spliceComm B γ hGammaFromLevel _ (N.pow_mem hGammaFromLevel k), ih.1, map_action_mul, hUPowFixed γ hGammaFromLevel le_rfl, ← Matrix.mul_assoc, hGammaProduct, pow_succ', Matrix.mul_assoc]
-      exact ⟨rfl, bound_one_mul zero_le_one (controlled_approx_of_same_point (ql 13).le hUNearIdentity) ih.2⟩
+      exact ⟨rfl, bound_one_mul zero_le_one (entriesBounded_one_of_sub_one (ql 13).le hUNearIdentity) ih.2⟩
   obtain ⟨⟨Θ, t1, t2⟩, hThetaSpec⟩ := deep2 p S κ U ((S.χ γ : ℤ_[p]) : ℚ_[p]) c T.odd
     (mono hUNearIdentity (by simpa using pow_le_pow_of_le_one q0.le hPrimeAux.le (by norm_num : 1 ≤ 14))) (hGammaSpec.trans_lt (by norm_num))
     (sub_ne_zero.1 (norm_pos_iff.1 z0))

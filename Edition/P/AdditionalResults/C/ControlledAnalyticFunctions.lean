@@ -10,15 +10,15 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.E
 open Siegel2 Matrix Complex Filter Topology GrowthBounds.P
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g : ℕ} {v : Point3 g} {w w' : ℝ} {f f' : Point3 g → ℂ}
 
 def WeightControlled (v : Point3 g) (w : ℝ) (f : Point3 g → ℂ) : Prop := AnalyticAt ℂ f v ∧ ‖f v‖ ≤ w ∧ ∀ Δ, ‖fderiv ℂ f v Δ‖ ≤ w * normalizedDeviationSum v Δ
 
 theorem weight_norm_nonneg (v Δ : Point3 g) : 0 ≤ normalizedDeviationSum v Δ := Finset.sum_nonneg fun _ _ => by positivity
 
-theorem level_constant_bounds (g : ℕ) : 65536 ≤ o153732 g ∧ 4 ^ g ≤ o153732 g ∧ 2 * g ≤ o153732 g ∧ o153732 g ^ 16 ≤ slotDegree 2 (g + 8) := by
-  have a : 4 ^ g ≤ o153732 g := (pow_mul 2 2 g).ge.trans (Nat.pow_le_pow_right two_pos (by nlinarith))
+theorem level_constant_bounds (g : ℕ) : 65536 ≤ levelBoundConstant g ∧ 4 ^ g ≤ levelBoundConstant g ∧ 2 * g ≤ levelBoundConstant g ∧ levelBoundConstant g ^ 16 ≤ slotDegree 2 (g + 8) := by
+  have a : 4 ^ g ≤ levelBoundConstant g := (pow_mul 2 2 g).ge.trans (Nat.pow_le_pow_right two_pos (by nlinarith))
   refine ⟨Nat.pow_le_pow_right (n := 2) (i := 4 ^ 2) two_pos (Nat.pow_le_pow_left (Nat.le_add_left 4 g) 2), a,
     (Nat.lt_two_pow_self.le.trans (pow_mul 2 2 g).le).trans a, (pow_mul 2 _ 16).ge.trans (Nat.pow_le_pow_right two_pos ?_)⟩
   show _ ≤ 2 ^ (g + 8)
@@ -27,7 +27,7 @@ theorem level_constant_bounds (g : ℕ) : 65536 ≤ o153732 g ∧ 4 ^ g ≤ o153
   | zero => norm_num
   | succ g ih => rw [show g + 1 + 8 = g + 8 + 1 by ring, pow_succ 2]; nlinarith [g.zero_le, sq_nonneg g]
 
-theorem level_constant_real_bounds (g : ℕ) : (65536 : ℝ) ≤ o153732 g ∧ (2 * g : ℝ) ≤ o153732 g :=
+theorem level_constant_real_bounds (g : ℕ) : (65536 : ℝ) ≤ levelBoundConstant g ∧ (2 * g : ℝ) ≤ levelBoundConstant g :=
   ⟨by exact_mod_cast (level_constant_bounds g).1, by exact_mod_cast (level_constant_bounds g).2.2.1⟩
 
 theorem diag_im_pos (hWitness : v ∈ LevelFunction g) (i : Fin g) : 0 < coordFunction v i i :=
@@ -99,7 +99,7 @@ theorem valuation_derivation_le_of_over (h : WeightControlled v w f) (e : w ≤ 
       (by linarith [h.2.1, h.bound_nonneg6])) (mul_le_mul_of_nonneg_right (h.cellsFromWires e).2 h.bound_nonneg6)
 end WeightControlled
 
-theorem sym_controlled (hWitness : v ∈ LevelFunction g) (i j : Fin g) : WeightControlled v (3 * o153732 g ^ 2 * coordFunction v j j ^ 2) fun u => sym u i j := by
+theorem sym_controlled (hWitness : v ∈ LevelFunction g) (i j : Fin g) : WeightControlled v (3 * levelBoundConstant g ^ 2 * coordFunction v j j ^ 2) fun u => sym u i j := by
   obtain ⟨p, h, -⟩ := exists_sym_index i j
   have e : (fun u : Point3 g => sym u i j) = ContinuousLinearMap.proj (R := ℂ) (φ := fun _ => ℂ) p := funext fun u => (h u).1
   have a := hWitness.1 j
@@ -114,13 +114,13 @@ theorem sym_controlled (hWitness : v ∈ LevelFunction g) (i j : Fin g) : Weight
       (lt_min (diag_im_pos hWitness _) (diag_im_pos hWitness _)).le (min_le_right _ _) 2).trans ?_) (weight_norm_nonneg v Δ))
     exact le_mul_of_one_le_left (sq_nonneg _) (by nlinarith [(level_constant_real_bounds g).1])
 
-theorem norm_le_two_mul_of_perturbation {D : CoordinateFamily g} (hD : ∀ i j, ‖D i j‖ ≤ 1 / o153732 g) {x e : Fin g → ℂ} {t : ℝ} (h : ∀ j, x j = e j - ∑ k, x k * D k j)
+theorem norm_le_two_mul_of_perturbation {D : CoordinateFamily g} (hD : ∀ i j, ‖D i j‖ ≤ 1 / levelBoundConstant g) {x e : Fin g → ℂ} {t : ℝ} (h : ∀ j, x j = e j - ∑ k, x k * D k j)
     (he : ∀ j, ‖e j‖ ≤ t) (j : Fin g) : ‖x j‖ ≤ 2 * t := by
   have : Nonempty (Fin g) := ⟨j⟩
   obtain ⟨m, hm⟩ := Finite.exists_max fun j => ‖x j‖
   have a := (congrArg norm (h m)).le.trans (norm_sub_le_of_le (he m)
     (norm_sum_le_of_le _ fun k _ => norm_mul_le_of_le (hm k) (hD k m)))
-  have b : g * (1 / o153732 g : ℝ) ≤ 1 / 2 := by
+  have b : g * (1 / levelBoundConstant g : ℝ) ≤ 1 / 2 := by
     rw [mul_one_div, div_le_iff₀ (by linarith [(level_constant_real_bounds g).1])]; linarith [(level_constant_real_bounds g).2]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at a
   nlinarith [hm j, norm_nonneg (x m)]
@@ -129,7 +129,7 @@ theorem analyticAt_det2 {A : Point3 g → CoordinateFamily g} (h : ∀ i j, Anal
   simp only [det_apply']
   exact Finset.analyticAt_fun_sum _ fun σ _ => analyticAt_const.mul (Finset.analyticAt_fun_prod _ fun i _ => h _ _)
 
-theorem one_add_inv_controlled {D : Point3 g → CoordinateFamily g} (h : ∀ i j, WeightControlled v (1 / o153732 g) fun u => D u i j) :
+theorem one_add_inv_controlled {D : Point3 g → CoordinateFamily g} (h : ∀ i j, WeightControlled v (1 / levelBoundConstant g) fun u => D u i j) :
     (1 + D v).det ≠ 0 ∧ ∀ i j, WeightControlled v 2 fun u => (1 + D u)⁻¹ i j := by
   have hD := fun i j => (h i j).2.1
   have d0 : (1 + D v).det ≠ 0 := fun e => by

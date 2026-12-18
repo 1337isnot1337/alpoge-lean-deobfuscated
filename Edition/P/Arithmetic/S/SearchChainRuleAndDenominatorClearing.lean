@@ -15,9 +15,9 @@ open MvPolynomial V.SchemeSetting2
 
 @[simp] theorem prepend_succ {R : Type} (a : R) (x : ℕ → R) (i : ℕ) : prepend a x (i + 1) = x i := rfl
 
-theorem ringHom_map_val {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (x : ℕ → R) (p : SearchProcedure2) :
+theorem ringHom_map_val {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (x : ℕ → R) (p : SignedPolynomialCode) :
     f (p.val x) = p.val (f ∘ x) := by
-  simp only [SearchProcedure2.val, map_list_sum, List.map_map]
+  simp only [SignedPolynomialCode.val, map_list_sum, List.map_map]
   congr 1
   refine List.map_congr_left fun m _ => ?_
   simp [map_list_prod, List.map_map, apply_ite f]
@@ -49,7 +49,7 @@ theorem derivation_aeval_eq_sum_pderiv39 {R A : Type} [CommRing R] [CommRing A] 
       exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem derivation_val_sum (hL : SignedPolynomialCorrectness) {R A : Type} [CommRing R] [CommRing A] [Algebra R A]
-    (D : Derivation R A A) (x : ℕ → A) (s : Finset ℕ) (hs : ∀ i ∉ s, D (x i) = 0) (p : SearchProcedure2) :
+    (D : Derivation R A A) (x : ℕ → A) (s : Finset ℕ) (hs : ∀ i ∉ s, D (x i) = 0) (p : SignedPolynomialCode) :
     D (p.val x) = ∑ i ∈ s, (p.partialDerivative i).val x * D (x i) := by
   obtain ⟨-, -, -, hd, -, hLEq, -⟩ := hL p p
   rw [hLEq A x, derivation_aeval_eq_sum_pderiv39 D x s hs]
@@ -57,7 +57,7 @@ theorem derivation_val_sum (hL : SignedPolynomialCorrectness) {R A : Type} [Comm
   obtain ⟨-, -, -, -, -, hv', -⟩ := hL (p.partialDerivative i) p
   rw [hv' A x, hd i]
 
-theorem is_algebraic_of_simple_relation (hL : SignedPolynomialCorrectness) {K : Type} [Field K] [CharZero K] (S : Subalgebra ℚ K) (Q : SearchProcedure2) (a : K)
+theorem is_algebraic_of_simple_relation (hL : SignedPolynomialCorrectness) {K : Type} [Field K] [CharZero K] (S : Subalgebra ℚ K) (Q : SignedPolynomialCode) (a : K)
     (y : ℕ → K) (hy : ∀ i, y i ∈ S) (h0 : Q.val (prepend a y) = 0) (h1 : (Q.partialDerivative 0).val (prepend a y) ≠ 0) :
     IsAlgebraic S a := by
   let w : ℕ → Polynomial S := prepend Polynomial.X fun i => Polynomial.C ⟨y i, hy i⟩

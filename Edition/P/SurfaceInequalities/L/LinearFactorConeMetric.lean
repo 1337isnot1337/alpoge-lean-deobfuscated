@@ -22,7 +22,7 @@ theorem coneMetric_prod_linear_factors {β : Valuation k ℝ≥0} {c : k} {ρ : 
   | insert a S ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, h.mul, h.lin, ih]
 
 theorem rescale_unit_mul_sub_of_sum_eq_zero {s : ℕ} (b r : Fin s → k) (c : k) (h : ∑ i, r i = 0) :
-    is_fraction_ring_of_adjoin_eq_top2 b (fun i => r i * (b i - c)) = (Polynomial.X - C c) * is_fraction_ring_of_adjoin_eq_top2 b r := by
+    partialFractionNumerator b (fun i => r i * (b i - c)) = (Polynomial.X - C c) * partialFractionNumerator b r := by
   have key : ∀ i, (Polynomial.X - C c) *
       (C (r i) * ∏ j ∈ Finset.univ.erase i, (Polynomial.X - C (b j))) =
       C (r i) * ∏ j, (Polynomial.X - C (b j)) +
@@ -31,7 +31,7 @@ theorem rescale_unit_mul_sub_of_sum_eq_zero {s : ℕ} (b r : Fin s → k) (c : k
     rw [← Finset.mul_prod_erase Finset.univ (fun j => Polynomial.X - C (b j)) (Finset.mem_univ i)]
     simp only [map_mul, map_sub]
     ring
-  rw [is_fraction_ring_of_adjoin_eq_top2, is_fraction_ring_of_adjoin_eq_top2, Finset.mul_sum]
+  rw [partialFractionNumerator, partialFractionNumerator, Finset.mul_sum]
   simp_rw [key]
   rw [Finset.sum_add_distrib, ← Finset.sum_mul,
     show ∑ i, C (r i) = C (∑ i, r i) from (map_sum C _ _).symm,
@@ -53,7 +53,7 @@ theorem linear_factor_bound_holds : ResidueNormBoundStep := by
   obtain ⟨-, -, hRedRes, -⟩ := hReduce k K X s b hb η hη
   set r : Fin s → k := fun i => fiberResidueSum X (b i) η with hr
   set P : ℝ := ∏ j, max ρ (valuationReal β (c - b j)) with hPEq
-  set G : ℝ := taylorGaussNorm (valuationReal β) (is_fraction_ring_of_adjoin_eq_top2 b r) c ρ with hG
+  set G : ℝ := taylorGaussNorm (valuationReal β) (partialFractionNumerator b r) c ρ with hG
   have hP : 0 < P := Finset.prod_pos fun j _ => lt_max_of_lt_left hρ
   have h0 : G * P ≤ ⨆ i : Fin (indexWeight X), taylorGaussNorm (valuationReal β) (translateWitt X ((η * exists_conjugating X b ^ 2) ^ (i.1 + 1))) c ρ ^
       (1 / (i.1 + 1 : ℝ)) := by

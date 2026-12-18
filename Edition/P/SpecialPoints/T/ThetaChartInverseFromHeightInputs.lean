@@ -11,11 +11,11 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Closure3.Transport3
 open PureShimura2 MvPolynomial Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 theorem finiteness6 (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (ignoreExtra : PureShimura2.Z.BoundedResidueBasisDegree) (lv : PureShimura2.F.CanonicalHeights2) : thetaChartInverseConditions := fun D M κ _ θ 𝒯 M0 hMBound b c => by
   have q := c.bij.1
-  refine ⟨fun v m => (q v m).2 ▸ hBetaLe5.PolynomialChartFunctions.hAnalytic2 normExponent c b (q v m).1, fun v m q₀ r => ?_, fun v m v' m' r => ?_⟩
-  · obtain ⟨S, Ψ, e, k⟩ := hBetaLe5.PolynomialChartFunctions.inv2 normExponent ignoreExtra c M0 hMBound b (q v m).1
+  refine ⟨fun v m => (q v m).2 ▸ ThetaCoordinateBounds.PolynomialChartFunctions.hAnalytic2 normExponent c b (q v m).1, fun v m q₀ r => ?_, fun v m v' m' r => ?_⟩
+  · obtain ⟨S, Ψ, e, k⟩ := ThetaCoordinateBounds.PolynomialChartFunctions.inv2 normExponent ignoreExtra c M0 hMBound b (q v m).1
     obtain ⟨a1, a2, a3, -, hLast⟩ := k q₀ r
     rw [(q v m).2] at e
     refine ⟨Ψ, a2, ?_, ((continuousAt_fst (p := (v, q₀))).eventually e).mono fun z h ⟨s, s0, u⟩ => u ▸ (h s s0).2⟩

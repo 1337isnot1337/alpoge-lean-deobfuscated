@@ -108,8 +108,8 @@ theorem exists_model_for_weighted_support (x y : k[X]) : ∃ f g : k[X], IsCopri
   conv_rhs => rw [hx]
   ring
 
-theorem ratio_mul_left_of_ne_zero {u : k} (hu : u ≠ 0) (s t : k) : ratio_const_of_sq_eq (u * s) (u * t) = ratio_const_of_sq_eq s t := by
-  unfold ratio_const_of_sq_eq
+theorem ratio_mul_left_of_ne_zero {u : k} (hu : u ≠ 0) (s t : k) : projectiveRatio (u * s) (u * t) = projectiveRatio s t := by
+  unfold projectiveRatio
   rw [mul_div_mul_left _ _ hu]
   split_ifs <;> simp_all
 

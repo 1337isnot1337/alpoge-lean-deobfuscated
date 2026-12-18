@@ -37,7 +37,7 @@ theorem genus_eq_of_has_genus (hTranscRank : IntegralClosureChartProperties) {k 
     · have : 1 ≤ P.1 φ := by rw [P.v_eq_sum_V ne, ← WithZero.exp_zero, WithZero.exp_le_exp]; exact neg_nonneg.2 o
       rw [max_eq_right (e.one_le_iff_one_le.1 this), max_eq_left (neg_nonneg.2 o), ← map_pow, ← e, map_pow, P.v_eq_sum_V ne,
         WithZero.exp_nsmul]
-  have eq : polePowerSpace k φ m = combinedStageValue (m • (principalDivisorOfFunction k φ)⁻) := by
+  have eq : polePowerSpace k φ m = riemannRochSpace (m • (principalDivisorOfFunction k φ)⁻) := by
     ext f
     rw [(hTranscRank k L ⟨φ, tr, fin⟩ φ tr).2.2.2.1, mem_riemann_roch_iff_valuation_le]
     refine ⟨fun a P => (key P f).1 (a _ fun c => (P.order_nonneg_iff_valuation_le_one2 _).1 (P.order_algebraMap c).ge), fun a W hW => ?_⟩
@@ -77,7 +77,7 @@ theorem shafarevich_bound_of_uniform (T : ExplicitBoundsAndTwoVarietyInputs) {A 
   obtain ⟨L, _, _, _, _, _, _, push, fn, gen, red⟩ := T.exists_geometric_base_change C
   exact h _ _ two F rfl _ L push fn gen S fun l hl => red l (good l hl)
 
-theorem companion_bound_of_input (T : ExplicitBoundsAndTwoVarietyInputs) (h : FinitePlaneModelList) : ShafarevichFiniteness := by
+theorem shafarevich_finiteness_of_finite_plane_models (T : ExplicitBoundsAndTwoVarietyInputs) (h : FinitePlaneModelList) : ShafarevichFiniteness := by
   intro F _ _ S g two
   obtain ⟨B, hB⟩ := h F g S two
   obtain ⟨n, C, -, hC⟩ := T.classes F B fun G => FractionRing (MvPolynomial (Fin 2) F ⧸ Ideal.span {G.1})

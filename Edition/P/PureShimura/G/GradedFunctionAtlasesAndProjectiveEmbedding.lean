@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt
 open Matrix Complex Filter Topology Metric
-open Siegel2 (Orthogonal2 ex)
+open Siegel2 (NonzeroScalarProportional ex)
 open Siegel2.AnalyticUniformization (upperHalf ackermannBound2 matrixAnalyticOn hNoPrimeFactor isAlgebraicOver)
 open MvPolynomial
 
@@ -65,9 +65,9 @@ def projectiveEmbeddingExists : Prop := ∀ X N (A : HasBoundedFrameCover X N), 
   (∀ j f, f ∈ A.R (e * j) ↔ ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧ ∀ x, f x = eval (θ x) P) ∧
   Siegel2.F.ImportedModel Set.univ θ 𝒯 ∧ (∀ T ∈ 𝒯, ∃ i, T = {i} ∧ (fun x => θ x i) ∈ A.J e) ∧ ∀ x, isNondegenerate (A.φ x) fun i y => θ y i
 def projectiveEmbeddingFromInputs : Prop := finiteDimensionalGradedPieces → coneVanishingIdealPrime → stabilizes → projectiveEmbeddingExists
-def GradedAlgebraRealization : Prop := ∀ (D : Datum2) (M : ℕ) U y, 0 < M → 3 ∣ M → D.TorsionMatrixCompatibility U y → ∃ (k : ℕ) (A : GradedFunctionAtlas (D.scheme_bound_of_auxiliary_inputs U y) (D.hFinMod U y)), 0 < k ∧
-  ∀ j φ, (φ ∈ A.R j ↔ ∃ f, D.hFLe3 M (k * j) f ∧ φ = fun x => f x.1) ∧
-    (φ ∈ A.J j ↔ ∃ f, D.hFLe3 M (k * j) f ∧ (∀ γ, IsAut2 D.L D.y₀ γ → BoundedEquationFamily D (k * j) (certificateBoxes D γ (k * j) f)) ∧ φ = fun x => f x.1)
+def GradedAlgebraRealization : Prop := ∀ (D : Datum2) (M : ℕ) U y, 0 < M → 3 ∣ M → D.TorsionMatrixCompatibility U y → ∃ (k : ℕ) (A : GradedFunctionAtlas (D.subspaceSlice U y) (D.hFinMod U y)), 0 < k ∧
+  ∀ j φ, (φ ∈ A.R j ↔ ∃ f, D.IsAutomorphicForm M (k * j) f ∧ φ = fun x => f x.1) ∧
+    (φ ∈ A.J j ↔ ∃ f, D.IsAutomorphicForm M (k * j) f ∧ (∀ γ, IsAut2 D.L D.y₀ γ → BoundedEquationFamily D (k * j) (certificateBoxes D γ (k * j) f)) ∧ φ = fun x => f x.1)
 def frameCoverFromInputs : Prop := AdaptedPolynomialBasis → N.BoundedFrobeniusPrime → N.domainAutomorphismProperties → N.AdaptedValuationEstimates → localSliceParametrization → F.CanonicalHeights2 → F.SpecialLieStructure → F.SubvarietyBasicProperties → F.LieDomainTransportByIsomorphism → F.FiniteTranslatesMeetingReducedSet → ProjectiveThetaImageInvariance → automorphicFormsClosure → finiteCover → SideFactorFamily → GradedAlgebraRealization
 def finitenessFromInputs : Prop := F.SpecialLieStructure → automorphicFormsClosure → HasPermutationExpansion → GradedAlgebraRealization → finiteDimensionalGradedPieces → F.IndependentFormCountBound
 def mainAlgebraicityFromInputs : Prop := AdaptedPolynomialBasis → N.BoundedFrobeniusPrime → N.domainAutomorphismProperties → F.CanonicalHeights2 → F.SpecialLieStructure → FunctionalTranscendence.PeriodCoordinateTopology → FunctionalTranscendence.DefiningMatrixHeightBound → FunctionalTranscendence.BoundedWronskianPowerExpansion → ProjectiveThetaImageInvariance → automorphicFormsClosure → HasPermutationExpansion → finiteCover → SideFactorFamily → boundedFormsVanishAtCusps → GradedAlgebraRealization →

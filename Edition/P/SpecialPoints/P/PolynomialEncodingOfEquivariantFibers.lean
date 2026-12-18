@@ -49,7 +49,7 @@ end
 theorem sym : AuxiliaryPolynomialExistence4 := fun D M k κ μ _ θ j N u wt sh => by
   let U : Fin N → μ → relMatrix D := fun q a => ⟨fun y => u y q a, sh.1 q a⟩
   let g : Vec2 D.n ℝ → relMatrix D →+* ℂ := fun y => (Pi.evalRingHom _ y).comp (relMatrix D).val.toRingHom
-  have hCoeffBound : ∀ ν : Option μ →₀ ℕ, D.hFLe3 M (k * (j * ∑ a, ν (some a))) ((pp U).coeff ν).1 := fun ν => ⟨((pp U).coeff ν).2, fun γ hγ y hy => by
+  have hCoeffBound : ∀ ν : Option μ →₀ ℕ, D.IsAutomorphicForm M (k * (j * ∑ a, ν (some a))) ((pp U).coeff ν).1 := fun ν => ⟨((pp U).coeff ν).2, fun γ hγ y hy => by
     obtain ⟨e, he⟩ := sh.2 γ hγ
     have := coeff_of_eval_diagonal_scaling (fun o : Option μ => o.elim 1 fun _ => D.idx5 (domainActionMatrix D γ) y ^ (k * j)) (P := map (g y) (pp U)) (Q := map (g (act2 γ y)) (pp U))
       (fun x => by

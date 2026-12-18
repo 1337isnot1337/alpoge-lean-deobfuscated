@@ -340,7 +340,7 @@ lemma nonarch_inverse_eval_bound (hPG : AbsoluteValueRestrictionExistence) (hWei
               ((∏ b, μ (j b) ^ e a b) * μ i ^ m a * ν ^ ((m a : ℝ) / (k + 1)))) ∧
         (IsNonarchimedean w →
           (∀ e' ≤ Fintype.card 𝓑.Index2, ∀ D β, D ≤ D₁ → w ((projectiveForm2 point12 (taylorHankelDet action4 e' D)).coeff β) ≤ 1) →
-          (∀ i a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ μ i) →
+          (∀ i a, w (z.val (coordinateValue P (.inr i) a)) ≤ μ i) →
           ∀ a b, w (c a * z.val (inverseEvaluationEntry P j a b) ^ m a) ≤ ∏ b', μ (j b') ^ e a b') := by
   classical
   obtain ⟨v, hWitness, hvc, hVSpec⟩ := hPlaceExists hResidue22 F K 𝓑 y H q M P j x z hx hz hDet27
@@ -377,7 +377,7 @@ lemma nonarch_inverse_eval_bound (hPG : AbsoluteValueRestrictionExistence) (hWei
     let wt : M ⊕ 𝓑.Index2 → M → ℤ := Sum.elim (fun i => Pi.single i 1) (fun _ => 0)
     let u : M ⊕ 𝓑.Index2 → 𝓑.Index2 → F := Sum.elim (fun i a => residueValue (x i) (𝓑.s a)) (fun b => Pi.single b 1)
     have hValueLeMu : ∀ i a, w (residueValue (x i) (𝓑.s a)) ≤ μ i := fun i a => by
-      have h2 : z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) = residueValue (x i) (𝓑.s a) := (hz.mem (.inr i) _ (hsx i a)).2
+      have h2 : z.val (coordinateValue P (.inr i) a) = residueValue (x i) (𝓑.s a) := (hz.mem (.inr i) _ (hsx i a)).2
       rw [← h2]; exact hPlace i a
     have hCoeffLeOne : ∀ homogPoly2 ∈ hankelPowerFamily action4 point12 D₀ D₁, ∀ β, w (homogPoly2.coeff β) ≤ 1 := by
       intro homogPoly2 hMem208 β

@@ -56,7 +56,7 @@ private theorem reduction_cost_le_multiplier_bound (N q d t : ℕ) :
   set degreeParam := baseWeightBound N q d t
   set scaleParam := scalarExponent N q t
   set x := typeCount N q t
-  set e := hDEq2 N q d t
+  set e := weightDenominator N q d t
   set B := T * (e + 1) + degreeParam + scaleParam + x + 4 with hB
   have hTLeB : T ≤ B := by nlinarith [Nat.zero_le (T * e)]
   have hxB : x + 1 ≤ B := by omega
@@ -94,7 +94,7 @@ end num
 
 def frobeniusUProduct (p : ℕ) [Fact p.Prime] (N q d t : ℕ) (i : Fin d) (g : Fin q) :
     CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
-  ∏ k, wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.u g k, i)) ^ hRenameD N q t
+  ∏ k, wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.u g k, i)) ^ complementProductExponent N q t
 
 section rel
 variable (p : ℕ) [Fact p.Prime] (N q d t u : ℕ) {R : Type} [CommRing R]
@@ -298,7 +298,7 @@ private theorem substitution_mem_product_sup_relations (chart2 : WittSubstitutio
       (D p (PrimeCoordinates.PrimeFieldClosure p) I P) =
       frobeniusUProduct p N q d t i g ^ initialExponent N q d t * Q' := by
     rw [ev_substitution_eq_iterated_ev, hQ', frobeniusUProduct, ← Finset.prod_pow]
-    simp only [← pow_mul, hRenameD, mul_assoc]
+    simp only [← pow_mul, complementProductExponent, mul_assoc]
   have hEvalMonomialMem : ev (PrimeCoordinates.PrimeFieldClosure p) _ (finitePlaceResidualFamily p N q d t σ
       B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a) (monomial I 1) ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (substitutionPower N q t + 1) := by

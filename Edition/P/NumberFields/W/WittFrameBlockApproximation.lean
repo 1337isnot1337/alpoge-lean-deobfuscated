@@ -8,7 +8,7 @@ import P.NumberFields.W.WittFrameAuxiliaryEstimateAssembly
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 variable {p : ℕ} [Fact p.Prime]
@@ -207,9 +207,9 @@ private theorem weightsAtLevel_one_eq_sum_single {σ : Type} [Fintype σ] [Decid
 
 private theorem blockMinGram_weightsAtLevel {σ : Type} [Fintype σ] [DecidableEq σ] (j₀ : Fin n)
     (e e' : σ → ℝ≥0) :
-    ∑ x, ∑ y, (weightsAtLevel j₀ e x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * (weightsAtLevel j₀ e' y : ℝ) =
+    ∑ x, ∑ y, (weightsAtLevel j₀ e x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * (weightsAtLevel j₀ e' y : ℝ) =
       ((j₀ : ℕ) + 1) * κ * ∑ α, (e α : ℝ) * e' α := by
-  simp only [weightsAtLevel, EffectiveMixedShimuraModelForm.blockMinGram, Fintype.sum_prod_type]
+  simp only [weightsAtLevel, GrowthScaleModels.blockMinGram, Fintype.sum_prod_type]
   simp [apply_ite, ite_mul, Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α _ => by ring
 
@@ -390,7 +390,7 @@ end ResidualRepresentation
 
 theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
   intro p _ _ W _ D S U lam m hU hI ok hOk o ho ξ hCombined hξ hXiAux A _ _ Z w hDataZ hw _
-  have hZ' : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Z α ω) := nondegenerate_coord_reduction hDataZ fun _ => by omega
+  have hZ' : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Z α ω) := uniform_coord_reduction hDataZ fun _ => by omega
   obtain ⟨a, ha⟩ : ∃ a, (w () a).coeff 0 ≠ 0 := by
     by_contra h
     simp only [not_exists, not_not] at h
@@ -434,11 +434,11 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
       (Matrix.of fun _ : Unit => normalizedWittRow a k s)
       (Pi.single ((), Fin.last o) 1)) (ξ Z (Matrix.of fun _ : Unit => normalizedWittRow a k s)
           (Pi.single ((), ⟨o, ho⟩) 1)) ^ 2 ≤
-      4 * (((o : ℝ) + 1) * logInner p (indicatorWeight U) (indicatorWeight U) * (Fintype.card (A × Fin (m + 1)) / (N + 1))) :=
+      4 * (((o : ℝ) + 1) * logInner p (identityIndicatorWeight U) (identityIndicatorWeight U) * (Fintype.card (A × Fin (m + 1)) / (N + 1))) :=
           fun N => by
     obtain ⟨V, hY, -, -⟩ := hξ.1.1.remove_basic_tensor (B := Fin (N + 1) × (A × Fin (m + 1))) Z Z hDataZ hDataZ
     have hY' : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω) :=
-        nondegenerate_coord_reduction hY fun _ => by omega
+        uniform_coord_reduction hY fun _ => by omega
     have hKa := expandedWittFrame_isFrame (N := N + 1) hka
     have d₁ := averaged_frame_dist_sq hξ.2 Z (Sum.elim Z V) (fun _ => rfl) hDataZ hY hka ⟨o, ho⟩
     have d₂ := averaged_frame_dist_sq hXiAux.2 (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
@@ -491,7 +491,7 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
         rw [i₁.2, i₂.2, S.weightedGeneratorSum_single ok.pf i₁.1 () ⟨o, ho⟩,
             S.weightedGeneratorSum_single ok.pf i₂.1 () (Fin.last o),
           Fin.val_last, ← S.generator_up (le_refl (o + 1)) (by omega : o + 1 ≤ m + 1)]
-        exact congrArg (S.G (indicatorWeight U) (o + 1) (o + 1)) (funext fun ω => by
+        exact congrArg (S.G (identityIndicatorWeight U) (o + 1) (o + 1)) (funext fun ω => by
           simp only [Function.comp_apply, PrimeCoordinates.reduce_eq_castHom (by omega : o + 1 ≤ m + 1), map_sum,
               map_mul,
             map_intCast])
@@ -530,15 +530,15 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
           (Pi.single ((), ⟨o, ho⟩) 1)) ^ 2 :=
     pow_pos (dist_pos.2 hNonzero) 2
   obtain ⟨N, hN⟩ := exists_nat_gt
-    (4 * (((o : ℝ) + 1) * logInner p (indicatorWeight U) (indicatorWeight U) * Fintype.card (A × Fin (m + 1))) /
+    (4 * (((o : ℝ) + 1) * logInner p (identityIndicatorWeight U) (identityIndicatorWeight U) * Fintype.card (A × Fin (m + 1))) /
       dist (hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
           (Matrix.of fun _ : Unit => normalizedWittRow a k s)
         (Pi.single ((), Fin.last o) 1)) (ξ Z (Matrix.of fun _ : Unit => normalizedWittRow a k s)
             (Pi.single ((), ⟨o, ho⟩) 1)) ^ 2)
   rw [div_lt_iff₀ hd] at hN
   have e := key N
-  rw [show ∀ c : ℝ, 4 * (((o : ℝ) + 1) * logInner p (indicatorWeight U) (indicatorWeight U) * (c / (N + 1))) =
-      4 * (((o : ℝ) + 1) * logInner p (indicatorWeight U) (indicatorWeight U) * c) / (N + 1) from fun c => by ring,
+  rw [show ∀ c : ℝ, 4 * (((o : ℝ) + 1) * logInner p (identityIndicatorWeight U) (identityIndicatorWeight U) * (c / (N + 1))) =
+      4 * (((o : ℝ) + 1) * logInner p (identityIndicatorWeight U) (identityIndicatorWeight U) * c) / (N + 1) from fun c => by ring,
     le_div_iff₀ (by positivity)] at e
   nlinarith
 

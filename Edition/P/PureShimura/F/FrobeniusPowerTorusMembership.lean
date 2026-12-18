@@ -55,7 +55,7 @@ theorem mem_of_frobenius_fixed_unit {u : Fˣ} (h : u ∈ E.O.toSubring.toSubmono
   rwa [(frobenius_pow_compat E j).2.2.2, ← a]
 theorem sigma_pow_twist_mem_integral (γ : degreeFactor3 H E.W.toSubring) {g y b : SquareMatrix n K} {m : ℕ → Fin l → ℤ} (h : ϱ ∈ G H Λ ⊤) (hGMem17 : g ∈ G H Λ ⊤)
     (a : ϱ⁻¹ * ϱ.map E.s ∈ N H Λ E.O.toSubring) (bs : b.map E.σ = b) (theta_mem_projective_cone : g⁻¹ * (y * g).map E.σ ∈ G H Λ E.W.toSubring)
-    (y2 : ϱ⁻¹ * y.map E.ι * ϱ ∈ T H E.O.toSubring) (hDimSplit : ϱ⁻¹ * y.map E.ι * ϱ * torusElement2 H (encoding_of_combined_input E m) = ϱ⁻¹ * b.map E.ι * ϱ)
+    (y2 : ϱ⁻¹ * y.map E.ι * ϱ ∈ T H E.O.toSubring) (hDimSplit : ϱ⁻¹ * y.map E.ι * ϱ * torusElement2 H (unitPowProd E m) = ϱ⁻¹ * b.map E.ι * ϱ)
     (pl : ∀ j ∈ G H Λ (⊤ : Subring K), ApproximableFamily E.O.toSubring E.v (ϱ⁻¹ * j.map E.ι * ϱ) 1 → g⁻¹ * j * g ∈ G H Λ E.W.toSubring)
     {c : ℕ} (hc : c = n.factorial * ε.factorial) : g⁻¹ * g.map (E.σ ^ (c * (p ^ c - 1)) : K ≃+* K) ∈ G H Λ E.W.toSubring := by
   have hTagged2 := (degreeFactor_restrict E γ).d.toTaggedIndex
@@ -84,7 +84,7 @@ theorem sigma_pow_twist_mem_integral (γ : degreeFactor3 H E.W.toSubring) {g y b
     beta_reduce at this
     rw [Matrix.map_mul, fx y (torus_mem_top y2), fx b (hDimSplit ▸ mul_mem (torus_mem_top y2) (torusElement_mem_torus _)),
       show b.map (E.σ ^ c : K ≃+* K) = b from Matrix.ext fun i j => (frobenius_pow_compat E c).2.2.1 _ (partitionEntropy bs i j), ← hDimSplit,
-      show (torusElement2 H (encoding_of_combined_input E m)).map (E.s ^ c : F ≃+* F) = torusElement2 H (encoding_of_combined_input E m) by
+      show (torusElement2 H (unitPowProd E m)).map (E.s ^ c : F ≃+* F) = torusElement2 H (unitPowProd E m) by
         rw [torusElement2, diagonal_map (map_zero _)]
         simp only [unit_pow_twisted_product, traceOrthogonalCenter, Units.coe_prod, Units.val_zpow_eq_zpow_val, map_prod, map_zpow₀, Units.val_neg, map_neg,
           Units.val_mul, Units.val_pow_eq_pow_val, map_mul, map_pow, z, (frobenius_pow_compat E c).2.1]] at this
@@ -137,7 +137,7 @@ theorem sigma_pow_twist_mem_integral (γ : degreeFactor3 H E.W.toSubring) {g y b
       · exact zero_mem _))
   have := mul_mem cartanForm_map_one (k2 (p ^ c - 1)).1
   rwa [← mul_mul_cancel_left g2 (g.map _), ← mul_assoc _ g, mul_mul_cancel_left complement_mul_add] at this
-theorem normalize_with_positions : LatticeModel.levelBoundFromInputs := fun la ta n l H σ => by
+theorem exists_lattice_representative_of_frobenius_and_kummer : LatticeModel.levelBoundFromInputs := fun la ta n l H σ => by
   obtain ⟨c0, p0, h0⟩ := σ.std_properties
   obtain ⟨c1, -, h1⟩ := la n l H σ
   obtain ⟨c2, -, h2⟩ := ta n l H σ
@@ -157,7 +157,7 @@ theorem normalize_with_positions : LatticeModel.levelBoundFromInputs := fun la t
   obtain ⟨k2, hLower, hWeightedLe⟩ := inv_mem_and_mul_inv_eq_one hRightData hAdjointPairs
   have hMap := mul_inv_pair (tensorPow_mul_neg (H := H) ν E.v) hLower
   have r' : ϱ⁻¹ = k⁻¹ * H.scale2 (-ν) E.v * g⁻¹.map E.ι := inv_eq_right_inv (r ▸ mul_inv_pair (map_mul_eq_one_of_mul_eq_one E.ι g2) hMap)
-  obtain ⟨t, t1, t2, k₀, hAdSumZero, hNextBound, z, hTraceBound, topGram, hRatioBound⟩ := o097893 E hMap (w := w) (by
+  obtain ⟨t, t1, t2, k₀, hAdSumZero, hNextBound, z, hTraceBound, topGram, hRatioBound⟩ := exists_torus_lift_decomposition E hMap (w := w) (by
     rwa [r', r, Matrix.map_mul, map_tau_map_iota, mul_assoc, mul_mul_cancel_left (map_mul_eq_one_of_mul_eq_one E.ι hComp10)] at hw) γ hν hAdjointPairs rfl m1 hRhoInvMul hSecondBound (fun i f => f.2) (by omega)
   replace hAdSumZero := G_mono inf_le_left hAdSumZero
   obtain ⟨cartanForm_map_one, complement_mul_add, hEvalAdNeg⟩ := inv_mem_and_mul_inv_eq_one hTagged2 (mul_mem hAdSumZero s1)

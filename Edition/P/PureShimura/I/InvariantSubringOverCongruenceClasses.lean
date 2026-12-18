@@ -43,7 +43,7 @@ theorem derivation_coord {r : Vec2 D.n ℚ} (h : D.complexAdjoint y *ᵥ (Rat.ca
 
 variable {l N : ℕ} {H : Transfer4.WeightedLieData s.N l} (A : W.FieldOfDefinition H N)
 include A
-theorem apply_eq_of_duplicationModel (t : W.GroupAction2 σ u Ψ) (m : C.GaloisCompatibleData σ y y' u) (k : FrobeniusData M) (h : W.HasBoundedDuplicationModel σ M (u M) a a') : Ψ a = a' := by
+theorem apply_eq_of_duplicationModel (t : W.GroupAction2 σ u Ψ) (m : C.GaloisCompatibleData σ y y' u) (k : IsPositiveMultipleOfThree M) (h : W.HasBoundedDuplicationModel σ M (u M) a a') : Ψ a = a' := by
   obtain ⟨b, rfl⟩ := Ψ.surjective a'
   obtain ⟨M', k', n⟩ := A.grading_rep b
   refine congrArg Ψ (A.ext' ∅ fun x z z' _ e e' => σ.injective ?_)
@@ -203,7 +203,7 @@ theorem sameValue_of_restricted_mem (m : y ∈ D.X) (l : W.S j ≤ W.L y) (h : �
     (consistentBlockSum_sum m Finset.univ fun r _ => (consistentBlockSum_ev m ⟨_, i a r⟩).mul (c1 r b)) (by
     rw [← mul_apply, nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).1 (A.hk j j' _ _ k).1.lie.1), one_apply, one_apply]
     split_ifs; exacts [consistentBlockSum_one m, consistentBlockSum_zero m])
-  have E : W.E j y * criterion_of_coordinate_denominators (β.1⁻¹ * β'.1) = W.E j y := by
+  have E : W.E j y * ratMatrixToComplex (β.1⁻¹ * β'.1) = W.E j y := by
     rw [← Matrix.one_mul (W.E j y), ← i', Matrix.mul_assoc _ c, Matrix.mul_assoc, ← c2, Matrix.mul_assoc, ← complexCast_mul, ← mul_assoc, rationalAut_mul_inv k,
       one_mul, c2, e, hcSpec]
   obtain ⟨⟨g, o⟩, f, -⟩ := A.fr j y _ (exists_point4 m l)

@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.Auxiliary56
 open MvPolynomial Classical
 open GeometricPointStabilizers (isAutomorphicOfWeight GradingRep)
-open W (GaussianRayAgreement ExpansionTermIndex local_constancy_of_analytic_ring posDef_succ_smul_sub_of_form_le expTwoPiIDeriv IntegralBoundedRelation CoordinateRankEmbedding IsBoundedAlgebraic scaledOrbitSet HasBoundedRepresentative)
+open W (GaussianRayAgreement ExpansionTermIndex directionalJetDet directionalDeriv domainComplexDimension IntegralBoundedRelation CoordinateRankEmbedding IsBoundedAlgebraic scaledOrbitSet HasBoundedRepresentative)
 
 section Heights3
 variable {D : Datum2}
@@ -39,44 +39,44 @@ theorem eval_smul_of_isHomogeneous34 {ι : Type} [Fintype ι] {P : MvPolynomial 
   simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hSumDeg]
   ring
 
-def wronskianMatrix (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (y : Vec2 D.n ℝ) : Matrix (heightFactor D) (heightFactor D) ℂ :=
-  Matrix.of fun j => (Fin.cons (s y j) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · j) y : heightFactor D → ℂ)
+def wronskianMatrix (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (y : Vec2 D.n ℝ) : Matrix (heightFactor D) (heightFactor D) ℂ :=
+  Matrix.of fun j => (Fin.cons (s y j) fun a => directionalDeriv D (β a) (s · j) y : heightFactor D → ℂ)
 
-theorem wronskian_elt_eq_updateRow_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (i : heightFactor D) (k : ℕ) (f : Vec2 D.n ℝ → ℂ)
-    (y : Vec2 D.n ℝ) : monoElt β s i k f y = ((wronskianMatrix s β y).updateRow i (Fin.cons (k * f y) fun a => posDef_succ_smul_sub_of_form_le D (β a) f y)).det :=
+theorem wronskian_elt_eq_updateRow_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (i : heightFactor D) (k : ℕ) (f : Vec2 D.n ℝ → ℂ)
+    (y : Vec2 D.n ℝ) : monoElt β s i k f y = ((wronskianMatrix s β y).updateRow i (Fin.cons (k * f y) fun a => directionalDeriv D (β a) f y)).det :=
   rfl
 
-theorem wronskian_elt_self_eq_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (i : heightFactor D) (y : Vec2 D.n ℝ) :
-    monoElt β s i 1 (s · i) y = local_constancy_of_analytic_ring D β s y := by
+theorem wronskian_elt_self_eq_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (i : heightFactor D) (y : Vec2 D.n ℝ) :
+    monoElt β s i 1 (s · i) y = directionalJetDet D β s y := by
   rw [wronskian_elt_eq_updateRow_det]
-  have : (Fin.cons (((1 : ℕ) : ℂ) * s y i) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · i) y : heightFactor D → ℂ) = wronskianMatrix s β y i := by
+  have : (Fin.cons (((1 : ℕ) : ℂ) * s y i) fun a => directionalDeriv D (β a) (s · i) y : heightFactor D → ℂ) = wronskianMatrix s β y i := by
     simp only [Nat.cast_one, one_mul]; rfl
   rw [this, Matrix.updateRow_eq_self]; rfl
 
-theorem wronskian_elt_other_eq_zero (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) {i l : heightFactor D} (hl : l ≠ i)
+theorem wronskian_elt_other_eq_zero (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) {i l : heightFactor D} (hl : l ≠ i)
     (y : Vec2 D.n ℝ) : monoElt β s i 1 (s · l) y = 0 := by
   rw [wronskian_elt_eq_updateRow_det]
-  have : (Fin.cons (((1 : ℕ) : ℂ) * s y l) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · l) y : heightFactor D → ℂ) = wronskianMatrix s β y l := by
+  have : (Fin.cons (((1 : ℕ) : ℂ) * s y l) fun a => directionalDeriv D (β a) (s · l) y : heightFactor D → ℂ) = wronskianMatrix s β y l := by
     simp only [Nat.cast_one, one_mul]; rfl
   rw [this]; exact Matrix.det_updateRow_eq_zero hl
 
-def liftedDerivRow (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (F : D.X × ℂ → ℂ) (p : D.X × ℂ) : heightFactor D → ℂ :=
-  Fin.cons (p.2 * deriv (fun u => F (p.1, u)) p.2) fun a => posDef_succ_smul_sub_of_form_le D (β a) (sliceAt F p.2) p.1
+def liftedDerivRow (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (F : D.X × ℂ → ℂ) (p : D.X × ℂ) : heightFactor D → ℂ :=
+  Fin.cons (p.2 * deriv (fun u => F (p.1, u)) p.2) fun a => directionalDeriv D (β a) (sliceAt F p.2) p.1
 
-def liftedDerivOp (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (h : Vec2 D.n ℝ → ℂ) (d : ℕ) (i : heightFactor D)
+def liftedDerivOp (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (h : Vec2 D.n ℝ → ℂ) (d : ℕ) (i : heightFactor D)
     (F : D.X × ℂ → ℂ) : D.X × ℂ → ℂ :=
   fun p => p.2 ^ d * h p.1 * ((wronskianMatrix s β p.1).updateRow i (liftedDerivRow β F p)).det
 
-def IsLeibnizFamily (D : Datum2) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) : Prop := ∀ a f g (c : ℂ), D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity g → ∀ y ∈ D.X,
-  posDef_succ_smul_sub_of_form_le D (β a) (f * g) y = f y * posDef_succ_smul_sub_of_form_le D (β a) g y + g y * posDef_succ_smul_sub_of_form_le D (β a) f y ∧
-    ∀ u, Set.EqOn u (c • f + g) D.X → posDef_succ_smul_sub_of_form_le D (β a) u y = c * posDef_succ_smul_sub_of_form_le D (β a) f y + posDef_succ_smul_sub_of_form_le D (β a) g y
+def IsLeibnizFamily (D : Datum2) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) : Prop := ∀ a f g (c : ℂ), D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity g → ∀ y ∈ D.X,
+  directionalDeriv D (β a) (f * g) y = f y * directionalDeriv D (β a) g y + g y * directionalDeriv D (β a) f y ∧
+    ∀ u, Set.EqOn u (c • f + g) D.X → directionalDeriv D (β a) u y = c * directionalDeriv D (β a) f y + directionalDeriv D (β a) g y
 
-theorem leibniz_family_linear {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} (hc : IsLeibnizFamily D β) {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsHolomorphicAtIdentity f)
-    (hg : D.IsHolomorphicAtIdentity g) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (a : Fin (expTwoPiIDeriv D)) (c : ℂ) (u : Vec2 D.n ℝ → ℂ)
-    (hu : Set.EqOn u (c • f + g) D.X) : posDef_succ_smul_sub_of_form_le D (β a) u y = c * posDef_succ_smul_sub_of_form_le D (β a) f y + posDef_succ_smul_sub_of_form_le D (β a) g y :=
+theorem leibniz_family_linear {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} (hc : IsLeibnizFamily D β) {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsHolomorphicAtIdentity f)
+    (hg : D.IsHolomorphicAtIdentity g) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (a : Fin (domainComplexDimension D)) (c : ℂ) (u : Vec2 D.n ℝ → ℂ)
+    (hu : Set.EqOn u (c • f + g) D.X) : directionalDeriv D (β a) u y = c * directionalDeriv D (β a) f y + directionalDeriv D (β a) g y :=
   (hc a f g c hf hg y hy).2 u hu
 
-theorem directional_deriv_const_eq_zero (v : Vec2 D.n ℂ) (c : ℂ) (y : Vec2 D.n ℝ) : posDef_succ_smul_sub_of_form_le D v (fun _ => c) y = 0 := by simp [posDef_succ_smul_sub_of_form_le]
+theorem directional_deriv_const_eq_zero (v : Vec2 D.n ℂ) (c : ℂ) (y : Vec2 D.n ℝ) : directionalDeriv D v (fun _ => c) y = 0 := by simp [directionalDeriv]
 
 theorem slice_add2 (F G : D.X × ℂ → ℂ) (t : ℂ) : sliceAt (F + G) t = sliceAt F t + sliceAt G t := by
   funext y; by_cases hy : y ∈ D.X <;> simp [sliceAt, hy]
@@ -101,7 +101,7 @@ theorem differentiable_fiber_of_polyGraded {F : D.X × ℂ → ℂ} (hF : isFini
 
 theorem slice_isHolomorphic {F : D.X × ℂ → ℂ} (hF : isFiniteGradedSum D F) (t : ℂ) : D.IsHolomorphicAtIdentity (sliceAt F t) := (sliceAt_mem_polynomialGrowth hF t).1
 
-variable (s : Vec2 D.n ℝ → heightFactor D → ℂ) {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} (h : Vec2 D.n ℝ → ℂ) (d : ℕ)
+variable (s : Vec2 D.n ℝ → heightFactor D → ℂ) {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} (h : Vec2 D.n ℝ → ℂ) (d : ℕ)
 
 theorem liftedDerivOp_add (hc : IsLeibnizFamily D β) {F G : D.X × ℂ → ℂ} (hF : isFiniteGradedSum D F) (hG : isFiniteGradedSum D G) (i : heightFactor D) :
     liftedDerivOp s β h d i (F + G) = liftedDerivOp s β h d i F + liftedDerivOp s β h d i G := by
@@ -125,7 +125,7 @@ theorem liftedDerivOp_add (hc : IsLeibnizFamily D β) {F G : D.X × ℂ → ℂ}
 end Heights3
 
 section Main5
-variable {D : Datum2} {M w : ℕ} (s : Vec2 D.n ℝ → heightFactor D → ℂ) {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} (h : Vec2 D.n ℝ → ℂ) (d : ℕ)
+variable {D : Datum2} {M w : ℕ} (s : Vec2 D.n ℝ → heightFactor D → ℂ) {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} (h : Vec2 D.n ℝ → ℂ) (d : ℕ)
 
 theorem liftedDerivOp_smul (hc : IsLeibnizFamily D β) {F : D.X × ℂ → ℂ} (hF : isFiniteGradedSum D F) (c : ℂ) (i : heightFactor D) :
     liftedDerivOp s β h d i (c • F) = c • liftedDerivOp s β h d i F := by
@@ -179,7 +179,7 @@ theorem liftedDerivOp_const (hc : IsLeibnizFamily D β) (c : ℂ) (i : heightFac
 theorem liftedDerivOp_hat (hc : IsLeibnizFamily D β) {k : ℕ} {g : Vec2 D.n ℝ → ℂ} (hg : D.IsHolomorphicAtIdentity g) (i : heightFactor D) :
     liftedDerivOp s β h d i (hat D k g) = hat D (k + d) (fun y => h y * monoElt β s i k g y) := by
   funext ⟨y, t⟩
-  have hWitness : liftedDerivRow β (hat D k g) (y, t) = t ^ k • (Fin.cons (k * g y) fun a => posDef_succ_smul_sub_of_form_le D (β a) g y : heightFactor D → ℂ) := by
+  have hWitness : liftedDerivRow β (hat D k g) (y, t) = t ^ k • (Fin.cons (k * g y) fun a => directionalDeriv D (β a) g y : heightFactor D → ℂ) := by
     funext j
     refine Fin.cases ?_ (fun a => ?_) j
     · simp only [liftedDerivRow, Fin.cons_zero, Pi.smul_apply, smul_eq_mul, hat]
@@ -195,7 +195,7 @@ theorem liftedDerivOp_hat (hc : IsLeibnizFamily D β) {k : ℕ} {g : Vec2 D.n �
   ring
 
 theorem liftedDerivOp_mem_algebra (hc : IsLeibnizFamily D β) (i : heightFactor D)
-    (hShift21 : ∀ k f, D.hFLe3 M (w * k) f → D.hFLe3 M (w * (k + d)) (fun y => h y * monoElt β s i k f y))
+    (hShift21 : ∀ k f, D.IsAutomorphicForm M (w * k) f → D.IsAutomorphicForm M (w * (k + d)) (fun y => h y * monoElt β s i k f y))
     {F : D.X × ℂ → ℂ} (hF : F ∈ ModularFunctionAlgebra D M w) : liftedDerivOp s β h d i F ∈ ModularFunctionAlgebra D M w := by
   unfold ModularFunctionAlgebra at hF
   induction hF using Algebra.adjoin_induction with
@@ -214,7 +214,7 @@ theorem liftedDerivOp_mem_algebra (hc : IsLeibnizFamily D β) (i : heightFactor 
     exact add_mem (mul_mem hx ihy) (mul_mem hy ihx)
 
 def liftedDerivation (hc : IsLeibnizFamily D β) (i : heightFactor D)
-    (hShift21 : ∀ k f, D.hFLe3 M (w * k) f → D.hFLe3 M (w * (k + d)) (fun y => h y * monoElt β s i k f y)) :
+    (hShift21 : ∀ k f, D.IsAutomorphicForm M (w * k) f → D.IsAutomorphicForm M (w * (k + d)) (fun y => h y * monoElt β s i k f y)) :
     Derivation ℂ (ModularFunctionAlgebra D M w) (ModularFunctionAlgebra D M w) :=
   Derivation.mk'
     { toFun := fun r => ⟨liftedDerivOp s β h d i r.1, liftedDerivOp_mem_algebra s h d hc i hShift21 r.2⟩
@@ -223,7 +223,7 @@ def liftedDerivation (hc : IsLeibnizFamily D β) (i : heightFactor D)
     fun a b => Subtype.ext (liftedDerivOp_mul s h d hc (isFiniteGradedSum_of_mem a.2) (isFiniteGradedSum_of_mem b.2) i)
 
 theorem liftedDerivation_apply (hc : IsLeibnizFamily D β) (i : heightFactor D)
-    (hShift21 : ∀ k f, D.hFLe3 M (w * k) f → D.hFLe3 M (w * (k + d)) (fun y => h y * monoElt β s i k f y)) (r : ModularFunctionAlgebra D M w) :
+    (hShift21 : ∀ k f, D.IsAutomorphicForm M (w * k) f → D.IsAutomorphicForm M (w * (k + d)) (fun y => h y * monoElt β s i k f y)) (r : ModularFunctionAlgebra D M w) :
     (liftedDerivation s h d hc i hShift21 r).1 = liftedDerivOp s β h d i r.1 := rfl
 
 theorem aeval_apply_eq_eval6 {σ : Type} (x : σ → ModularFunctionAlgebra D M w) (P : MvPolynomial σ ℂ) (p : D.X × ℂ) :
@@ -257,7 +257,7 @@ theorem derivation_package_of_integrality (h5 : F.SpecialLieStructure) (hB : Mod
       funext y; rw [hsA y]; simp [Matrix.mulVec, dotProduct]
     rw [e]; exact automorphic_finset_sum (D.level2 3) Finset.univ (fun i => ((A j i : ℤ) : ℂ)) (fun i y => z y i) hDeltaSpec12.coordForm
   have hMMem : isAutomorphicOfWeight D (D.level2 3) m h := hMProp
-  have hw : ∀ k, m + (w * (k + expTwoPiIDeriv D) + 1) = w * (k + d) := by
+  have hw : ∀ k, m + (w * (k + domainComplexDimension D) + 1) = w * (k + d) := by
     intro k; rw [T1] at hm; simp only [mul_add, mul_one] at hm ⊢; first | omega | linarith
   have hShift21 : ∀ (Γ' : Subgroup (IntGL D.n)), Γ' ≤ D.level2 3 → ∀ i k f, isAutomorphicOfWeight D Γ' (w * k) f →
       isAutomorphicOfWeight D Γ' (w * (k + d)) (fun y => h y * monoElt β s i k f y) := by
@@ -379,7 +379,7 @@ theorem model_coordinates_integral : ∀ (D : Datum2) Γ M w Ξ Y s 𝔇 β h, L
     | C c => rw [MvPolynomial.aeval_C, hC]; exact Subalgebra.algebraMap_mem _ _
     | add p q hp hq => rw [map_add]; exact add_mem hp hq
     | mul_X p j hp => rw [map_mul, MvPolynomial.aeval_X]; exact mul_mem hp (Algebra.subset_adjoin ⟨j, rfl⟩)
-  have hgen : ∀ k f (hf : D.hFLe3 M (w * k) f),
+  have hgen : ∀ k f (hf : D.IsAutomorphicForm M (w * k) f),
       IsIntegral (MvPolynomial (heightFactor D) (⊤ : Subring ℂ)) (⟨hat D k f, hat_mem_boundedStrip hf⟩ : ModularFunctionAlgebra D M w) := by
     intro k f hf
     obtain ⟨P, hPInt, hPEval, hPBound⟩ := hDeltaSpec12.int M k f M0 hf

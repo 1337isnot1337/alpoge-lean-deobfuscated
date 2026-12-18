@@ -7,7 +7,7 @@ making a matrix bracket-preserving.
 import Mathlib
 
 set_option autoImplicit false
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix
 variable {n : ℕ} {A : Type} [CommRing A]
 theorem sum_bilinear_mul_transpose {W : Type} [AddCommGroup W] [Module A W] (β : (Fin n → A) →ₗ[A] (Fin n → A) →ₗ[A] W) (N M : Matrix (Fin n) (Fin n) A) :
@@ -81,4 +81,4 @@ theorem ad_equivariant_correction (a : (Fin n → A) →ₗ[A] Matrix (Fin n) (F
   simp only [← mulVec_mulVec, sub_mulVec, map_sub, mulVec_sub]
   linear_combination alt (ψ *ᵥ x) (g *ᵥ Pi.single j 1) - az (hMulVecMem x) (hMulVecMem (Pi.single j 1)) - h
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

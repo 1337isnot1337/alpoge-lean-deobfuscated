@@ -1,13 +1,13 @@
 /- Reading edition
-Derives integrality of connected smooth schemes over fields from local irreducibility and
-proves surjectivity of spectrum maps induced by field homomorphisms.
+Uses connected fibers and reduced local rings to deduce geometric integrality
+and semiabelian reduction for a smooth proper model with compatible group law.
 -/
 
 import P.AbelianHeights.P.ProperModelIntegrality
 import P.AbelianHeights.S.SmoothExtensionPropertyCharts
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry Limits NumberField Neron2
 
 namespace SmoothModelIntegrality
@@ -47,11 +47,11 @@ end SmoothModelIntegrality
 
 open SmoothModelIntegrality in
 theorem smooth_model_group_law_consequence : ModelIntegralityReduction := by
-  intro hKey _ hData hLiftSol K _ A 𝒩 law hProp hDistEq
+  intro hKey _ hData hLiftSol K _ A 𝒩 law hProp hGenericGrpCompat
   have := 𝒩.smooth
   let G : GroupScheme2 (𝓞 K) := .mk (Over.mk 𝒩.hom)
   have e0 : Nonempty (Grp.mk A.toOver ≅ baseChange2 (algebraMap (𝓞 K) K) G) := by
-    obtain ⟨φ, hφ⟩ := hDistEq
+    obtain ⟨φ, hφ⟩ := hGenericGrpCompat
     have hl : φ.hom.hom.left = 𝒩.isPullback.isoPullback.hom := by
       apply pullback.hom_ext
       · exact hφ.trans (IsPullback.isoPullback_hom_fst _).symm
@@ -99,11 +99,11 @@ theorem smooth_model_group_law_consequence : ModelIntegralityReduction := by
     have : ConnectedSpace Y :=
       Function.Surjective.connectedSpace h.isoPullback.inv.surjective h.isoPullback.inv.continuous
     exact isIntegral_of_smooth_connected snd
-  refine ⟨hint, law, hDistEq, fun κ _ e _ => ⟨baseChange2 e G, 𝟙 _, by dsimp; infer_instance, ?_⟩⟩
+  refine ⟨hint, law, hGenericGrpCompat, fun κ _ e _ => ⟨baseChange2 e G, 𝟙 _, by dsimp; infer_instance, ?_⟩⟩
   have hi : GeometricallyIntegral (baseChange2 e G).X.hom := by
     change GeometricallyIntegral (pullback.snd 𝒩.hom _); infer_instance
   have hp : IsProper (baseChange2 e G).X.hom := by
     change IsProper (pullback.snd 𝒩.hom _); infer_instance
   exact (hData κ).2 ⟨(baseChange2 e G).X, inferInstance, hp, hi⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

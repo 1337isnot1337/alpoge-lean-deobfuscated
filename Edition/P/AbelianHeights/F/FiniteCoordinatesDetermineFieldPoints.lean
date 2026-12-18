@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -102,4 +102,4 @@ theorem finite_coordinates_determine_point : Coordinates2 := by
     rw [h5]
     simp
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

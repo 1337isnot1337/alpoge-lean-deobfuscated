@@ -12,8 +12,8 @@ import P.PureShimura.S.ScalarExtensionToSequenceQuotientRing
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.IntegralityLevel2
-open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.IntegralityLevel2
+open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator)
 
 theorem isIntegral_trace4 {n : ℕ} {A : SquareMatrix n ℝ} (h : IsIntegral ℤ A) : IsIntegral ℤ A.trace := by
@@ -55,7 +55,7 @@ theorem killing_intertwine_transpose {π s} (a : adjointProjector D e) (S : Sc D
     simp only [← Matrix.mul_assoc]
     rw [← S.pm.1 u, Matrix.mul_assoc _ s π, Matrix.mul_assoc _ s π, mul_assoc _ (s * π) (s * π), S.pm.2.1]
   rw [← S.isFormula_set_eq, ← S.hOrderAux, ← Matrix.mul_assoc s, ← Matrix.mul_assoc, k, Matrix.mul_assoc, S.hOrderAux, Matrix.mul_assoc, ← a.1.killingMatrix2, ← Matrix.mul_assoc,
-    ← transpose_mul, S.f670928]
+    ← transpose_mul, S.idem_mul_proj]
 theorem den (s : isIrreducibleDatum D) (s' : isIrreducibleDatum D') (b : AdmissibleExtension D' D p N X) {q : ℕ} {P : Matrix _ _ ℤ} (hParam3 : P.map (Int.cast : ℤ → ℝ) = (q : ℝ) • realMatrix p) {T : SquareMatrix D.n ℚ} {Z : SquareMatrix D'.n ℤ}
     (h : T * p = p * LinearGroup.queryKey Z) (c : ∀ ω ∈ boundedIntegralGeneratorData D, ω * T = T * ω) : ∃ B, LinearGroup.queryKey B = ((killingMatrix2 D.L ℤ).det * (killingMatrix2 D'.L ℤ).det * q ^ 2 : ℤ) • T := by
   obtain ⟨r, e, σ, a, e1, -, S, -⟩ := transportModel s' s b
@@ -168,4 +168,4 @@ theorem congruence_level_transfer : LevelCongruenceCompatibility := fun n => ⟨
     conv_lhs => rw [← arithmeticAction_one_apply D.X, ← mul_inv_cancel γ, arithmeticAction_mul_apply]
     exact Set.image_mono (mv γ⁻¹ _ (hz.inv2 i) f2 (inv_mem h)))⟩, g1⟩, g2⟩⟩
 
-end PureShimura2.hDivMulLe.IntegralityLevel2
+end PureShimura2.ModularFunctionBounds.IntegralityLevel2

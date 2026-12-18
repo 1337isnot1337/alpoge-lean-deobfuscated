@@ -1,7 +1,7 @@
 /- Reading edition
-Defines dyadic approximations by sums of local sign products and states approximation
-hypotheses for a four-vertex diagonal indicator and permutation constraints on binary
-vector spaces.
+Defines HasDyadicApproximation with bounded error and integer carry, local sign-product
+functions IsSignNetwork, and approximation hypotheses for diagonalIndicator2 on a
+four-cycle and permutation indicators on Cayley graphs over ZMod 2.
 -/
 
 module
@@ -21,19 +21,19 @@ def HasDyadicApproximation {X : Type} (a : X → ℤ) (Good : (X → ℤ) → Pr
     ∀ x, (a x : ℚ) = ∑ j, (2 : ℚ) ^ h j * t j x + E x / (2 : ℚ) ^ lo + (2 : ℚ) ^ hi * Z x ∧
       |(E x : ℚ) / (2 : ℚ) ^ lo| ≤ 1 / 2 ^ acc ∧ |Z x| ≤ 2 ^ z
 
-def IsSignNetwork {V P : Type} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] {CellSide : V → Type}
-    (en : P → Bool → V) (ld : P → ℕ) (t : (∀ v, CellSide v) → ℤ) : Prop :=
-  ∃ A : ∀ v, CellSide v → ((p : P) → Fin (2 ^ ld p)) → SignType,
+def IsSignNetwork {V P : Type} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] {VertexInput : V → Type}
+    (en : P → Bool → V) (ld : P → ℕ) (t : (∀ v, VertexInput v) → ℤ) : Prop :=
+  ∃ A : ∀ v, VertexInput v → ((p : P) → Fin (2 ^ ld p)) → SignType,
     (∀ v x y y', (∀ p, (∃ b, en p b = v) → y p = y' p) → A v x y = A v x y') ∧
     ∀ x, t x = ∑ y : (p : P) → Fin (2 ^ ld p), ∏ v, (A v (x v) y : ℤ)
 
-def homogeneous_vanish_of_generic : Fin 4 → Bool → Fin 4 :=
+def fourCycleEndpoints : Fin 4 → Bool → Fin 4 :=
   ![fun b => cond b 1 0, fun b => cond b 3 2, fun b => cond b 3 0, fun b => cond b 2 1]
 
 def DiagonalApproximationHypothesis : Prop :=
   ∀ ρ : ℕ, 0 < ρ → ∃ n₀ β : ℕ, ∀ C C' n : ℕ, 1 ≤ C → 1 ≤ C' → n₀ * (C + C') ^ 3 ≤ n →
-    HasDyadicApproximation (diagonalIndicator2 n) (fun t => ∃ p ≤ n, IsSignNetwork (CellSide := fun _ =>
-        Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] t)
+    HasDyadicApproximation (diagonalIndicator2 n) (fun t => ∃ p ≤ n, IsSignNetwork (VertexInput := fun _ =>
+        Fin (2 ^ n)) fourCycleEndpoints ![p, p, n - p, n - p] t)
       (2 ^ (n / ρ)) ((C + β) * n) (C' * n) (C * n) (β * n)
 
 def PermutationApproximationHypothesis : Prop :=

@@ -64,7 +64,7 @@ theorem uniform_count_consequences_hold : HeightBoundStatement2 ackTwelveBound (
   have j := jump_iterate_properties (G := fun b => (b + 2) ^ (b + 2)) ⟨fun a b h =>
     (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega)), fun _ => le_rfl⟩
   uniform_count_consequences_of_bounds _ _ _ _ _ (of_effective_form ack_twelve_bounds_bundle.2.2.1) (linear_discriminant_bound_of_corollary (linear_disc_poly_bound_of_abc explicit_height_conductor_bound)) j.1 j.2 height_invariant_under_embedding
-    ratio_place_height_bound bounded_frame_of_polynomial_relation frame_reduction split_frame_into_complex_charts (uniform_power_four_mass_gap2 sectionMassDefect integral_basis_criterion function_field_main_theorem) diophantine_conclusion_of_few_options
+    ratio_place_height_bound bounded_frame_of_polynomial_relation frame_reduction split_frame_into_complex_charts (approximation_dichotomy_of_curve_inputs four_polynomial_degree_bound_char_zero low_genus_model_exists function_field_main_theorem) diophantine_conclusion_of_few_options
     generic_relation_specialization frame_descends_to_number_field growth_parameters_map normalized_count_le_under_embedding frame_bound_of_auxiliary_relations frame_and_root_height_bounds
 
 theorem ackBound_three_eq : ackTwelveBound 3 = ack 12 8 := congrArg (ack 12) (rfl : 3 + 5 = 8)
@@ -105,7 +105,7 @@ theorem le_three_mul_pow_of_le {A B R n : ℕ} (hA : A ≤ B) (hR : R ≠ 0) (h 
   h.trans ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (Nat.pos_of_ne_zero hR) hA)).trans_eq (mul_pow 3 R B).symm)
 
 theorem abs_le_of_primitive_solution (s : Fin 4 → ℤ) (h : NondegenerateZeroSum s) (hg : Finset.univ.gcd s = 1) (i : Fin 4) :
-    (s i).natAbs ≤ (3 * ExplicitInequalities2.deriv_le_of_monomial_bound s) ^ ack 13 29 :=
+    (s i).natAbs ≤ (3 * ExplicitInequalities2.radicalOfValuationsBelowSeven s) ^ ack 13 29 :=
   le_three_mul_pow_of_le (ack_mono_right 13 (Nat.le_succ 28)) (Finset.prod_ne_zero_iff.2 fun l hl =>
     (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter l hl)).ne_zero)
     (natAbs_le_of_smooth_orbit (fun s p => rational_height_bound (B := ack 13) p (height_bound_number_field ℚ s p)) s h hg i)

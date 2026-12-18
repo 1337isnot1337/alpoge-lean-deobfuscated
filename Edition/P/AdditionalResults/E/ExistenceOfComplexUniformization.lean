@@ -29,7 +29,7 @@ variable {K F M M' : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariet
 
 theorem ExplicitRepresentation.holomorphic (h : ExplicitRepresentation A Ω j) {σ : RingAut ℂ} (hσ : ∀ z ∈ K, σ (e z) = e z) (x : Fin g → ℂ) :
     ∃ q : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ, ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z ∧ ∀ a a', GaloisMapsTo j σ a a' →
-      remaining_condition Ω a' = z → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • q z := by
+      remaining_condition Ω a' = z → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = c • q z := by
   classical
   have sg := h.sg
   obtain ⟨U, t, u, N, hu, hNNeZero7, hj⟩ := h.exp
@@ -46,12 +46,12 @@ theorem ExplicitRepresentation.holomorphic (h : ExplicitRepresentation A Ω j) {
   let S := Hypotheses.CoordinateFamily.map A (σ : ℂ →+* ℂ) (comp_embedding_eq_of_fixes hσ)
   let S' := Hypotheses.CoordinateFamily.map A (σ.symm : ℂ →+* ℂ)
     (comp_embedding_eq_of_fixes (σ := σ.symm) fun z hz => σ.symm_apply_eq.2 (hσ z hz).symm)
-  have hS : ∀ y, (S y).exists_morphism_of_point_map = Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ y.exists_morphism_of_point_map := fun _ => rfl
-  have hS' : ∀ y, (S' y).exists_morphism_of_point_map = Hypotheses.specMap2 (σ.symm : ℂ →+* ℂ) ≫ y.exists_morphism_of_point_map := fun _ => rfl
+  have hS : ∀ y, (S y).schemeHom = Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ y.schemeHom := fun _ => rfl
+  have hS' : ∀ y, (S' y).schemeHom = Hypotheses.specMap2 (σ.symm : ℂ →+* ℂ) ≫ y.schemeHom := fun _ => rfl
   have hSInv : ∀ y, S (S' y) = y := fun y => Hypotheses.CoordinateFamily.ext (by
     rw [hS, hS', ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     simp)
-  have hThetaScalar : ∀ a, ∃ c : ℂ, c ≠ 0 ∧ mul_vec_eq_of_cm_fixed_torsion 4 Ω a = c • thetaLevel 4 Ω (P a) := fun a =>
+  have hThetaScalar : ∀ a, ∃ c : ℂ, c ≠ 0 ∧ scaledTranslatedThetaChar 4 Ω a = c • thetaLevel 4 Ω (P a) := fun a =>
     ⟨_, ex_ne_zero2 _, hP ▸ sg.shifted_eq_exp_smul 4 a⟩
   have hMulVecDiff : ∀ N : Matrix (Fin g) (Fin g) ℂ, Differentiable ℂ fun x : Fin g → ℂ => N *ᵥ x := fun N =>
     (LinearMap.toContinuousLinearMap N.mulVecLin).differentiable
@@ -81,15 +81,15 @@ theorem ExplicitRepresentation.holomorphic (h : ExplicitRepresentation A Ω j) {
     rw [map_ne_zero_iff _ (AlgEquiv.injective _),
       map_ne_zero_iff _ (MvPolynomial.map_injective _ σ.injective)]
     exact hQZero2 i k
-  let τ : (Fin g → ℂ) → Fin g → ℂ := fun x i => Hypotheses.ev (u x).exists_morphism_of_point_map U (t i)
+  let τ : (Fin g → ℂ) → Fin g → ℂ := fun x i => Hypotheses.ev (u x).schemeHom U (t i)
   let C := ∏ i : _ × _, (p i.1 i.2).leadingCoeff
   have C0 : C ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => Polynomial.leadingCoeff_ne_zero.2 (p0 _ _)
   have hDiffZero := (hu.holomorphic U 0).1
   have hDiffComp := analyticOnNhd_of_differentiableOn2 hDiffZero (differentiableOn_pi.2 fun i => (hu.holomorphic U (t i)).2)
   have hEvalDiff : ∀ c : MvPolynomial (Fin g) ℂ, DifferentiableOn ℂ (fun x => MvPolynomial.eval (τ x) c)
-      {x | ⊤ ≤ (u x).exists_morphism_of_point_map ⁻¹ᵁ U} := fun c x hx => (AnalyticAt.aeval_mvPolynomial
+      {x | ⊤ ≤ (u x).schemeHom ⁻¹ᵁ U} := fun c x hx => (AnalyticAt.aeval_mvPolynomial
         (fun i => analyticAt_pi_iff.1 (hDiffComp x hx) i) c).differentiableAt.differentiableWithinAt
-  let W₀ := {x | ⊤ ≤ (u x).exists_morphism_of_point_map ⁻¹ᵁ U} ∩ (fun x => MvPolynomial.eval (τ x) C) ⁻¹' {0}ᶜ
+  let W₀ := {x | ⊤ ≤ (u x).schemeHom ⁻¹ᵁ U} ∩ (fun x => MvPolynomial.eval (τ x) C) ⁻¹' {0}ᶜ
   have o₁ : IsOpen W₀ := (hEvalDiff C).continuousOn.isOpen_inter_preimage hDiffZero isOpen_compl_singleton
   obtain ⟨x₀, hx₀⟩ : W₀.Nonempty := by
     have a1 := (hDiffComp 0 hu.mem).hasStrictFDerivAt
@@ -162,9 +162,9 @@ theorem ExplicitRepresentation.holomorphic (h : ExplicitRepresentation A Ω j) {
       exact Finset.prod_eq_zero (Finset.mem_univ (i, k)) this))
     (fun i k z a hz (ha : _ = _) hi => by
       obtain ⟨c, c0, hc⟩ := hThetaScalar a
-      have m1 : (u (N *ᵥ z)).exists_morphism_of_point_map = Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ (u (N *ᵥ remaining_condition Ω a)).exists_morphism_of_point_map := by
+      have m1 : (u (N *ᵥ z)).schemeHom = Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ (u (N *ᵥ remaining_condition Ω a)).schemeHom := by
         rw [← hj, ← hS, ha, hj, ← hP, P.apply_symm_apply]
-      obtain ⟨v1, v2⟩ := ComplexPointBaseChange.eval_commutes_with_ring_hom (σ : ℂ →+* ℂ) (u (N *ᵥ remaining_condition Ω a)).exists_morphism_of_point_map U (m1 ▸ hz.1)
+      obtain ⟨v1, v2⟩ := ComplexPointBaseChange.eval_commutes_with_ring_hom (σ : ℂ →+* ℂ) (u (N *ᵥ remaining_condition Ω a)).schemeHom U (m1 ▸ hz.1)
       rw [hc, hP] at hi
       have b := congrArg σ (hQ i k _ v1 (by
         rw [hInvMul]; exact right_ne_zero_of_mul ((map_ne_zero σ).1 hi)))

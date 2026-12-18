@@ -61,11 +61,11 @@ theorem base_field_compatibility (halg : ∀ f : K, (∀ W : ValuationSubring K,
     Subtype.ext (congrArg (fun z : algebraicClosure k K => (z : K)) h)
   exact ⟨Module.Finite.of_injective g hg, LinearMap.finrank_le_finrank_of_injective hg⟩
 
-theorem exists_power_series_correction
+theorem finiteDimensional_and_finrank_divisorSpace_succ_le
     (hball : ∀ W : ValuationSubring K, Over k W → ∀ t f : K,
-      f ∈ forall_mem_countable k W t ↔ W.valuation f ≤ W.valuation t)
+      f ∈ valuationBallSubmodule k W t ↔ W.valuation f ≤ W.valuation t)
     (hfd : ∀ W : ValuationSubring K, Over k W → ∀ t : K, t ≠ 0 →
-      FiniteDimensional k (Quot (forall_mem_countable k W 1) (forall_mem_countable k W t)))
+      FiniteDimensional k (Quot (valuationBallSubmodule k W 1) (valuationBallSubmodule k W t)))
     (τ : ValuationSubring K → K) (S : Finset (ValuationSubring K)) (hτ : IsLocalParameterChoice k τ S)
     (m : ℕ) [FiniteDimensional k (divisorSpace2 (k := k) τ m)] :
     FiniteDimensional k (divisorSpace2 (k := k) τ (m + 1)) ∧
@@ -74,17 +74,17 @@ theorem exists_power_series_correction
   classical
   have hS : ∀ Q ∈ S, Over k Q := hτ.1
   have hOverStep : ∀ Q : ValuationSubring K, Over k Q → ∀ y ∈ divisorSpace2 (k := k) τ (m + 1),
-      τ Q ^ (m + 1) * y ∈ forall_mem_countable k Q 1 := by
+      τ Q ^ (m + 1) * y ∈ valuationBallSubmodule k Q 1 := by
     intro Q hQ y hy
     rw [hball Q hQ, map_one, Q.valuation_le_one_iff]
     exact mem_divisor_space_iff.1 hy Q hQ
-  let g : ∀ Q : S, divisorSpace2 (k := k) τ (m + 1) →ₗ[k] Quot (forall_mem_countable k Q.1 1) (forall_mem_countable k Q.1 (τ Q.1)) :=
-    fun Q => ((forall_mem_countable k Q.1 (τ Q.1)).submoduleOf (forall_mem_countable k Q.1 1)).mkQ ∘ₗ
-      LinearMap.codRestrict (forall_mem_countable k Q.1 1)
+  let g : ∀ Q : S, divisorSpace2 (k := k) τ (m + 1) →ₗ[k] Quot (valuationBallSubmodule k Q.1 1) (valuationBallSubmodule k Q.1 (τ Q.1)) :=
+    fun Q => ((valuationBallSubmodule k Q.1 (τ Q.1)).submoduleOf (valuationBallSubmodule k Q.1 1)).mkQ ∘ₗ
+      LinearMap.codRestrict (valuationBallSubmodule k Q.1 1)
         (LinearMap.mulLeft k (τ Q.1 ^ (m + 1)) ∘ₗ (divisorSpace2 (k := k) τ (m + 1)).subtype)
         (fun y => hOverStep Q.1 (hS Q.1 Q.2) y.1 y.2)
   let f := LinearMap.pi g
-  have : ∀ Q : S, FiniteDimensional k (Quot (forall_mem_countable k Q.1 1) (forall_mem_countable k Q.1 (τ Q.1))) :=
+  have : ∀ Q : S, FiniteDimensional k (Quot (valuationBallSubmodule k Q.1 1) (valuationBallSubmodule k Q.1 (τ Q.1))) :=
     fun Q => hfd Q.1 (hS Q.1 Q.2) _ (hτ.2 Q.1 (hS Q.1 Q.2)).1
   have hKerMem : ∀ y ∈ LinearMap.ker f, (y : K) ∈ divisorSpace2 (k := k) τ m := by
     intro y hy
@@ -92,7 +92,7 @@ theorem exists_power_series_correction
     intro Q hQ
     by_cases hQNot : Q ∈ S
     · have h1 : g ⟨Q, hQNot⟩ y = 0 := congrFun (LinearMap.mem_ker.1 hy) ⟨Q, hQNot⟩
-      have h2 : τ Q ^ (m + 1) * (y : K) ∈ forall_mem_countable k Q (τ Q) := by
+      have h2 : τ Q ^ (m + 1) * (y : K) ∈ valuationBallSubmodule k Q (τ Q) := by
         simp only [g, LinearMap.comp_apply, Submodule.mkQ_apply,
           Submodule.Quotient.mk_eq_zero] at h1
         exact h1
@@ -115,9 +115,9 @@ theorem exists_power_series_correction
   have hr := LinearMap.finrank_range_add_finrank_ker f
   have h1 : finrank k (LinearMap.range f) ≤ ∑ Q ∈ S, valuationQuotientDimension k Q (τ Q) := by
     calc finrank k (LinearMap.range f)
-        ≤ finrank k (∀ Q : S, Quot (forall_mem_countable k Q.1 1) (forall_mem_countable k Q.1 (τ Q.1))) :=
+        ≤ finrank k (∀ Q : S, Quot (valuationBallSubmodule k Q.1 1) (valuationBallSubmodule k Q.1 (τ Q.1))) :=
           Submodule.finrank_le _
-      _ = ∑ Q : S, finrank k (Quot (forall_mem_countable k Q.1 1) (forall_mem_countable k Q.1 (τ Q.1))) :=
+      _ = ∑ Q : S, finrank k (Quot (valuationBallSubmodule k Q.1 1) (valuationBallSubmodule k Q.1 (τ Q.1))) :=
           Module.finrank_pi_fintype k
       _ = ∑ Q ∈ S, valuationQuotientDimension k Q (τ Q) := Finset.sum_coe_sort S (fun Q => valuationQuotientDimension k Q (τ Q))
   have h2 : finrank k (LinearMap.ker f) ≤ finrank k (divisorSpace2 (k := k) τ m) :=
@@ -133,9 +133,9 @@ theorem divisor_dimension_bounds : PoleSpaceBoundsOfKernelData := by
   refine ⟨Module.finrank k (algebraicClosure k K), fun τ S m hτ => ?_⟩
   rw [divisor_dimension_bounds.divisor_space_eq_valuation_submodule]
   have hball : ∀ W : ValuationSubring K, Over k W → ∀ t f : K,
-      f ∈ forall_mem_countable k W t ↔ W.valuation f ≤ W.valuation t := fun W hW' t f => ((hW W hW').2 t).1 f
+      f ∈ valuationBallSubmodule k W t ↔ W.valuation f ≤ W.valuation t := fun W hW' t f => ((hW W hW').2 t).1 f
   have hfd : ∀ W : ValuationSubring K, Over k W → ∀ t : K, t ≠ 0 →
-      FiniteDimensional k (Quot (forall_mem_countable k W 1) (forall_mem_countable k W t)) := fun W hW' t ht =>
+      FiniteDimensional k (Quot (valuationBallSubmodule k W 1) (valuationBallSubmodule k W t)) := fun W hW' t ht =>
     ((hW W hW').2 t).2 ht
   induction m with
   | zero =>
@@ -143,7 +143,7 @@ theorem divisor_dimension_bounds : PoleSpaceBoundsOfKernelData := by
     exact ⟨h0.1, by simpa using h0.2⟩
   | succ n ih =>
     have := ih.1
-    obtain ⟨h1, h2⟩ := divisor_dimension_bounds.exists_power_series_correction hball hfd τ S hτ n
+    obtain ⟨h1, h2⟩ := divisor_dimension_bounds.finiteDimensional_and_finrank_divisorSpace_succ_le hball hfd τ S hτ n
     refine ⟨h1, ?_⟩
     rw [add_mul, one_mul]
     have := ih.2

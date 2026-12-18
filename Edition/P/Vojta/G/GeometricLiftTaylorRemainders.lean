@@ -13,14 +13,14 @@ noncomputable section
 namespace ArithmeticCore.V.WittConstruction.GeomLift
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.AuxiliaryTower
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial QuantitativeInputs)
 
 section PrimeSection2
 variable {p : ℕ} [Fact p.Prime]
 
 def shiftedFiltration2 {S : Type} [CommRing S] (Φ : WittAuxiliary.Filtration2 S) (m : ℕ) : WittAuxiliary.Filtration2 (WittVector p S) where
   F γ := { carrier := {a | WittAuxiliary.HasWittDegreeBound Φ γ m a}
-           zero_mem' := WittAuxiliary.HasWittDegreeBound.topPath
+           zero_mem' := WittAuxiliary.HasWittDegreeBound.zero_wittVector
            add_mem' := fun ha hb => WittAuxiliary.HasWittDegreeBound.add ha hb
            neg_mem' := fun ha => WittAuxiliary.HasWittDegreeBound.neg2 ha }
   one := WittAuxiliary.HasWittDegreeBound.one2
@@ -69,7 +69,7 @@ theorem specialize_mem_filtration (𝔉 : WittAuxiliary.Filtration2 B) (hMono25 
   refine sum_mem fun a ha => ?_
   have hWitness : ∀ v, Sum.elim c x v ∈ 𝔉.F 1 := fun v => by cases v <;> simp [hc, hx]
   have h1 : (∏ i ∈ a.support, Sum.elim c x i ^ a i) ∈ 𝔉.F (∑ i ∈ a.support, (a i : ℤ)) :=
-    WittAuxiliary.Filtration2.abelianProd 𝔉 fun i _ => by simpa using WittAuxiliary.Filtration2.pow 𝔉 (hWitness i) (a i)
+    WittAuxiliary.Filtration2.prod_mem 𝔉 fun i _ => by simpa using WittAuxiliary.Filtration2.pow 𝔉 (hWitness i) (a i)
   have h2 := 𝔉.mul (WittAuxiliary.Filtration2.intCast2 𝔉 (Q.coeff a)) h1
   refine hMono25 ?_ (by simpa using h2)
   have := le_totalDegree ha

@@ -15,16 +15,16 @@ namespace AuxiliaryTheory.InvariantForms
 
 variable {A B : Type*}
 
-noncomputable def trivial_of_quartic_vanish (c : A → B →₀ ℤ) (n : A →₀ ℕ) : B →₀ ℤ := n.sum fun a k => k • c a
+noncomputable def natLinearCombination (c : A → B →₀ ℤ) (n : A →₀ ℕ) : B →₀ ℤ := n.sum fun a k => k • c a
 
 private noncomputable def weightSum (γ : A → ℝ) (n : A →₀ ℕ) : ℝ := n.sum fun a k => (k : ℝ) * γ a
 
 private theorem trivial_add2 (c : A → B →₀ ℤ) (n n' : A →₀ ℕ) :
-    trivial_of_quartic_vanish c (n + n') = trivial_of_quartic_vanish c n + trivial_of_quartic_vanish c n' :=
+    natLinearCombination c (n + n') = natLinearCombination c n + natLinearCombination c n' :=
   Finsupp.sum_add_index' (fun _ => zero_smul _ _) fun _ _ _ => add_smul _ _ _
 
 private theorem trivial_single (c : A → B →₀ ℤ) (a : A) (k : ℕ) :
-    trivial_of_quartic_vanish c (Finsupp.single a k) = k • c a :=
+    natLinearCombination c (Finsupp.single a k) = k • c a :=
   Finsupp.sum_single_index (zero_smul _ _)
 
 private theorem weightedValueSum_add (γ : A → ℝ) (n n' : A →₀ ℕ) : weightSum γ (n + n') = weightSum γ n + weightSum γ n' :=
@@ -38,10 +38,10 @@ private noncomputable def combinationAddHom (c : A → B →₀ ℤ) : (A →₀
 
 private noncomputable def weightAddHom (γ : A → ℝ) : (A →₀ ℕ) →+ ℝ := .mk' _ (weightedValueSum_add γ)
 
-private theorem linear_combination_zero (c : A → B →₀ ℤ) : trivial_of_quartic_vanish c 0 = 0 := Finsupp.sum_zero_index
+private theorem linear_combination_zero (c : A → B →₀ ℤ) : natLinearCombination c 0 = 0 := Finsupp.sum_zero_index
 
-private theorem surjective_of_signed_basis {c : A → B →₀ ℤ} (pos : ∀ b, ∃ n, trivial_of_quartic_vanish c n = Finsupp.single b 1)
-    (neg : ∀ b, ∃ n, trivial_of_quartic_vanish c n = -Finsupp.single b 1) (v : B →₀ ℤ) : ∃ n, trivial_of_quartic_vanish c n = v := by
+private theorem surjective_of_signed_basis {c : A → B →₀ ℤ} (pos : ∀ b, ∃ n, natLinearCombination c n = Finsupp.single b 1)
+    (neg : ∀ b, ∃ n, natLinearCombination c n = -Finsupp.single b 1) (v : B →₀ ℤ) : ∃ n, natLinearCombination c n = v := by
   change v ∈ AddMonoidHom.mrange (combinationAddHom c)
   induction v using Finsupp.induction_linear with
   | zero => exact zero_mem _
@@ -90,7 +90,7 @@ private theorem move_generator {c : A → B →₀ ℤ} (hc : ∀ (g : G) a b, c
   exact Finsupp.mapDomain_apply_of_injective (MulAction.injective g) _ _
 
 private theorem generatorSum_move {c : A → B →₀ ℤ} (hc : ∀ (g : G) a b, c (g • a) (g • b) = c a b)
-    (g : G) (n : A →₀ ℕ) : trivial_of_quartic_vanish c (move g n) = move g (trivial_of_quartic_vanish c n) := by
+    (g : G) (n : A →₀ ℕ) : natLinearCombination c (move g n) = move g (natLinearCombination c n) := by
   induction n using Finsupp.induction_linear <;>
     simp_all [linear_combination_zero, trivial_add2, trivial_single, move_single2, move_generator hc]
 
@@ -101,9 +101,9 @@ private theorem valueSum_move {γ : A → ℝ} (hγ : ∀ (g : G) a, γ (g • a
 
 private theorem valueSum_nonpos_of_orbitDifferences {c : A → B →₀ ℤ} {γ : A → ℝ}
     (hc : ∀ (g : G) a b, c (g • a) (g • b) = c a b) (hγ : ∀ (g : G) a, γ (g • a) = γ a)
-    (hNonposOfVanish : ∀ n : A →₀ ℕ, trivial_of_quartic_vanish c n = 0 → weightSum γ n ≤ 0)
+    (hNonposOfVanish : ∀ n : A →₀ ℕ, natLinearCombination c n = 0 → weightSum γ n ≤ 0)
     {s : Set G} {H : Subgroup G} [Fintype H] (hs : s ⊆ H) {n : A →₀ ℕ}
-    (hn : trivial_of_quartic_vanish c n ∈ orbitDifferences B s) : weightSum γ n ≤ 0 := by
+    (hn : natLinearCombination c n ∈ orbitDifferences B s) : weightSum γ n ≤ 0 := by
   have hk : orbitDifferences B s ≤ (∑ h : H, move (h : G) : (B →₀ ℤ) →+ (B →₀ ℤ)).ker := by
     refine (AddSubgroup.closure_le _).2 ?_
     rintro _ ⟨g, hg, b, rfl⟩
@@ -120,7 +120,7 @@ private theorem valueSum_nonpos_of_orbitDifferences {c : A → B →₀ ℤ} {γ
 omit [MulAction G A] in
 private noncomputable def weightedRelationSubmonoid (G : Type*) [Group G] [MulAction G B] (c : A → B →₀ ℤ)
     (γ : A → ℝ) : AddSubmonoid ((B →₀ ℤ) × ℝ) where
-  carrier := {x | ∃ (s : Finset G) (n : A →₀ ℕ), trivial_of_quartic_vanish c n - x.1 ∈ orbitDifferences B (s : Set G) ∧
+  carrier := {x | ∃ (s : Finset G) (n : A →₀ ℕ), natLinearCombination c n - x.1 ∈ orbitDifferences B (s : Set G) ∧
     weightSum γ n = x.2}
   zero_mem' := ⟨∅, 0, by simp [linear_combination_zero], Finsupp.sum_zero_index⟩
   add_mem' := by
@@ -133,7 +133,7 @@ private noncomputable def weightedRelationSubmonoid (G : Type*) [Group G] [MulAc
 
 omit [MulAction G A] in
 private theorem generator_pair_mem (c : A → B →₀ ℤ) (γ : A → ℝ) (n : A →₀ ℕ) :
-    (trivial_of_quartic_vanish c n, weightSum γ n) ∈ weightedRelationSubmonoid G c γ :=
+    (natLinearCombination c n, weightSum γ n) ∈ weightedRelationSubmonoid G c γ :=
   ⟨∅, n, by simp, rfl⟩
 
 omit [MulAction G A] in
@@ -149,9 +149,9 @@ theorem exists_invariant_majorant {G : Type*} [Group G] [MulAction G A] [MulActi
     (hG : ∀ s : Finset G, Finite (Subgroup.closure (s : Set G)))
     (c : A → B →₀ ℤ) (γ : A → ℝ)
     (hc : ∀ (g : G) a b, c (g • a) (g • b) = c a b) (hγ : ∀ (g : G) a, γ (g • a) = γ a)
-    (hNonposOfVanish : ∀ n : A →₀ ℕ, trivial_of_quartic_vanish c n = 0 → (n.sum fun a k => (k : ℝ) * γ a) ≤ 0)
-    (pos : ∀ b, ∃ n, trivial_of_quartic_vanish c n = Finsupp.single b 1)
-    (neg : ∀ b, ∃ n, trivial_of_quartic_vanish c n = -Finsupp.single b 1) :
+    (hNonposOfVanish : ∀ n : A →₀ ℕ, natLinearCombination c n = 0 → (n.sum fun a k => (k : ℝ) * γ a) ≤ 0)
+    (pos : ∀ b, ∃ n, natLinearCombination c n = Finsupp.single b 1)
+    (neg : ∀ b, ∃ n, natLinearCombination c n = -Finsupp.single b 1) :
     ∃ f : B → ℝ, (∀ a, γ a ≤ (c a).sum fun b k => (k : ℝ) * f b) ∧
       ∀ (g : G) b, f (g • b) = f b := by
   classical

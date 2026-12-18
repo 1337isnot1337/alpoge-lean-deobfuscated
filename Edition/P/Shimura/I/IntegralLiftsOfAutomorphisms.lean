@@ -11,8 +11,8 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace MixedShimura3.ProjectiveVarieties2
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S
-open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily FrobeniusData)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock group_compatibility_of_lifts e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
+open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily EventuallyOnPositiveMultiples)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock jacobiBlockMatrix e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
 variable {n g r : ℕ} {D : ActionCompatibilityData n} {μ₀ μ μ' : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
 
 theorem int_matrix_cast_injective2 {a b : Type} {A A' : Matrix a b ℤ} (h : A.map (Int.castRingHom ℚ) = A'.map (Int.castRingHom ℚ)) : A = A' :=
@@ -148,8 +148,8 @@ include i
 theorem IsColumnSplitting.gaussianDeriv (x) : inducedAction2 e F u * symplecticBlock e x = symplecticBlock e (u *ᵥ x) * inducedAction2 e F u := hF.ext fun y o => by
   rw [Matrix.mul_assoc, Matrix.mul_assoc, transformedAction e a h₀ x o, (hF.induced_action_mul_translation_block a q y).2 o, transformedAction e a h₀ _ (q.hi _ o), q.slotDegree i, ← q.hm.monoElt, ← mulVec_smul, ← mulVec_sub,
     (hF.induced_action_mul_translation_block a q _).2 (by rw [mulVec_sub, mulVec_smul, (minimalBreakpoints x y).1, o]; simp)]
-theorem IsColumnSplitting.rel (s : inducedAction2 e F u ∈ symplecticGroup (Fin g) ℚ) (x) : e.ρ (u *ᵥ x) * group_compatibility_of_lifts (inducedAction2 e F u) (-translationBlock e (u *ᵥ D.w)) (-(2 : ℚ)⁻¹ • hOrderAux e (u *ᵥ D.w)) =
-    group_compatibility_of_lifts (inducedAction2 e F u) (-translationBlock e (u *ᵥ D.w)) (-(2 : ℚ)⁻¹ • hOrderAux e (u *ᵥ D.w)) * e.ρ x := by
+theorem IsColumnSplitting.rel (s : inducedAction2 e F u ∈ symplecticGroup (Fin g) ℚ) (x) : e.ρ (u *ᵥ x) * jacobiBlockMatrix (inducedAction2 e F u) (-translationBlock e (u *ᵥ D.w)) (-(2 : ℚ)⁻¹ • hOrderAux e (u *ᵥ D.w)) =
+    jacobiBlockMatrix (inducedAction2 e F u) (-translationBlock e (u *ᵥ D.w)) (-(2 : ℚ)⁻¹ • hOrderAux e (u *ᵥ D.w)) * e.ρ x := by
   have w := (rho_eq_block_matrix e a h₀ (u *ᵥ D.w)).trans (((a.l.hML2 g r).1 ℚ _ (-1) 0 _ _ _ _ _ _).2.1.2 ⟨by
     rw [q.slotDegree i]; exact (((a.l.hML2 g r).1 ℚ _ _ 0 _ _ _ _ _ _).2.1.1 ((rho_eq_block_matrix e a h₀ _).symm.trans (rho_weight_vector e a))).1, rfl, rfl, rfl⟩)
   have k := fun x => (blocks_eq_of_rho_eq e a (rho_bracket_blocks e a w (rho_eq_block_matrix e a h₀ (u *ᵥ x)))).2

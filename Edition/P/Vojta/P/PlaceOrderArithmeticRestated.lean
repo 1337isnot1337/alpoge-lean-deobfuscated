@@ -1,7 +1,13 @@
 /- Reading edition
-Restates basic order arithmetic at a place, covering zero, unit, products, inverses,
-quotients, powers, constants, negation, and closure of the order-at-least-n predicate
-under sums and differences.
+Restates order arithmetic at a place. Multiplicativity of Place5.order3, vanishing on
+nonzero constants, and closure of Place5.OrderAtLeast3 under addition are assumed
+through the FunctionFieldInputs fields existence3, valZero, and dualSpan; the remaining
+results (zero, inverses, quotients, powers, negation, subtraction, monotonicity in the
+threshold, and exclusion of nonzero constants from order at least one) are derived from
+those inputs and the definitions.
+Warning: existence3 is not an existence statement; it is multiplicativity of the order
+on nonzero elements. dualSpan is not a dual span; it is closure of OrderAtLeast3 under
+addition. Both are imported record fields and are left unchanged.
 -/
 
 import P.Vojta.C.CurveFunctionFieldDefinabilityInterface

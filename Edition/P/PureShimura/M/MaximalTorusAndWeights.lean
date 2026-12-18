@@ -16,16 +16,16 @@ open LatticeModel (isAdmissibleTorusPoint isFixedTorusConjugate)
 open LatticeModel.H (exists_finite_fiber_values matrixCastHom)
 open Transfer4 (RulePiece Eqv)
 
-variable {n : ℕ} {U : ShiftedBaseIndex n}
-theorem galois_comp_mem (σ : IsIntegralAutomorph) {v : Vec2 n ℂ} (h : v ∈ degreeBlock U) : σ ∘ v ∈ degreeBlock U := mem_rationalSpan_iff_forall_functional.2 fun φ => mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ (paired_bounds_of_height_and_growth σ).toLinearMap)
+variable {n : ℕ} {U : RationalSubspace n}
+theorem galois_comp_mem (σ : IsIntegralAutomorph) {v : Vec2 n ℂ} (h : v ∈ degreeBlock U) : σ ∘ v ∈ degreeBlock U := mem_rationalSpan_iff_forall_functional.2 fun φ => mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ (asRatAlgebraEnd σ).toLinearMap)
 theorem complexify_mem_iff_mem_real {x : Vec2 n ℝ} : permutationTags x ∈ degreeBlock U ↔ x ∈ project2 U := ⟨fun h => mem_real_span_iff_rho_add_central.2 fun φ => mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ reLm.restrictScalars ℚ),
   fun h => mem_rationalSpan_iff_forall_functional.2 fun φ => mem_real_span_iff_rho_add_central.1 h (φ ∘ₗ ofRealHom.toRatAlgHom.toLinearMap)⟩
 theorem span_le_of_real_mem {W : Condition n ℂ} (h : ∀ a ∈ U, ratCastVec ℂ a ∈ W) : degreeBlock U ≤ W := Submodule.span_le.2 (Set.forall_mem_image.2 h)
-theorem mem_finiteFiberValues_iff {δ : SquareMatrix n ℚ} {b : ℂ} : b ∈ exists_finite_fiber_values δ ↔ b ∈ mem_roots_map_of_eval_eq_zero δ := LatticeModel.H.mem_minpolyRoots_iff.trans (mem_rootSet_of_ne (LatticeModel.H.minpoly_ne_zero δ)).symm
+theorem mem_finiteFiberValues_iff {δ : SquareMatrix n ℚ} {b : ℂ} : b ∈ exists_finite_fiber_values δ ↔ b ∈ minpolyRootSet δ := LatticeModel.H.mem_minpolyRoots_iff.trans (mem_rootSet_of_ne (LatticeModel.H.minpoly_ne_zero δ)).symm
 theorem rel {ι : Type} [Fintype ι] {δ : SquareMatrix n ℚ} {k : Top.TriBits} {wt : ℂ → ℤ} {q : ℕ} {w : RulePiece q} {Q : ℚ[X]} {u : ℕ → SquareMatrix n ℤ}
-    (hr : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, b ∈ k ∧ ‖b‖ = 1) (f : Invariant2 k w.σ) (hNotDvdThree : ¬ q ∣ 3) (h3 : sameValueAt 3 (u 3) 1)
-    (h1 : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖aeval b Q‖ = 1 ∧ w.ν (aeval b Q) = w.ν q ^ wt b)
-    (h2 : ∀ M, 0 < M → M.Coprime q → Eqv q M (aeval δ Q) (Transfer4.queryKey (u M))) (b : ι → ℂ) (hb : ∀ i, b i ∈ mem_roots_map_of_eval_eq_zero δ) (m : ι → ℤ) :
+    (hr : ∀ b ∈ minpolyRootSet δ, b ∈ k ∧ ‖b‖ = 1) (f : Invariant2 k w.σ) (hNotDvdThree : ¬ q ∣ 3) (h3 : sameValueAt 3 (u 3) 1)
+    (h1 : ∀ b ∈ minpolyRootSet δ, ‖aeval b Q‖ = 1 ∧ w.ν (aeval b Q) = w.ν q ^ wt b)
+    (h2 : ∀ M, 0 < M → M.Coprime q → Eqv q M (aeval δ Q) (Transfer4.queryKey (u M))) (b : ι → ℂ) (hb : ∀ i, b i ∈ minpolyRootSet δ) (m : ι → ℤ) :
     ((∀ σ : IsIntegralAutomorph, ∑ i, m i * wt (σ (b i)) = 0) → ∏ i, aeval (b i) Q ^ m i = 1) ∧
       ∀ t, 0 < t → (∏ i, aeval (b i) Q ^ m i) ^ t = 1 → ∀ σ : IsIntegralAutomorph, ∑ i, m i * wt (σ (b i)) = 0 := by
   classical
@@ -47,9 +47,9 @@ theorem rel {ι : Type} [Fintype ι] {δ : SquareMatrix n ℚ} {k : Top.TriBits}
   · exact ⟨w, fun σ => by rw [v, h, zpow_zero]⟩
   · exact (exists_padic_place p).imp fun z _ σ => by rw [e]; simp [map_prod, fun i => ((y r z x).2 _ (mem_rootSet_of_galois σ (hb i))).1]
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} {δ : SquareMatrix D.n ℚ}
-theorem exists_torus_containing {U : ShiftedBaseIndex D.n} (h : x ∈ D.X) (m : x ∈ project2 U) (a : U ≤ D.lieCenter U) : ∃ 𝔱, isAdmissibleTorusPoint D 𝔱 x ∧ U ≤ 𝔱 := by
-  obtain ⟨M, ⟨l, c⟩, z⟩ := set_has_maximal_iff_noetherian.2 inferInstance {W : ShiftedBaseIndex D.n | U ≤ W ∧ W ≤ D.lieCenter W} ⟨U, le_rfl, a⟩
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} {δ : SquareMatrix D.n ℚ}
+theorem exists_torus_containing {U : RationalSubspace D.n} (h : x ∈ D.X) (m : x ∈ project2 U) (a : U ≤ D.lieCenter U) : ∃ 𝔱, isAdmissibleTorusPoint D 𝔱 x ∧ U ≤ 𝔱 := by
+  obtain ⟨M, ⟨l, c⟩, z⟩ := set_has_maximal_iff_noetherian.2 inferInstance {W : RationalSubspace D.n | U ≤ W ∧ W ≤ D.lieCenter W} ⟨U, le_rfl, a⟩
   refine ⟨M, ⟨⟨h, fun a p b q => mem_centralizer_iff2.1 (c q) a p ▸ zero_mem _, realSpan_le_realSpan_iff.2 l m⟩, fun b => ⟨fun p => mem_centralizer_iff2.1 (c p), fun p =>
     (le_sup_left.eq_of_not_lt (z (M ⊔ ℚ ∙ b) ⟨l.trans le_sup_left, fun s hs => mem_centralizer_iff2.2 fun t ht => ?_⟩)).ge
       (Submodule.mem_sup_right (Submodule.mem_span_singleton_self b))⟩⟩, l⟩
@@ -189,15 +189,15 @@ theorem twisted_minor_bound_holds (size2 : LogarithmExistence) (pl : CoordinateD
   obtain ⟨ω, wt, hω⟩ := tor mt sp
   obtain ⟨E₀, _, hBaseFieldCond, dp⟩ := deep size2 P zilber_pink_of_orthogonal_to_both fin hPCond
   have := (roots_finite2 δ).to_subtype
-  have := IntermediateField.finiteDimensional_adjoin (K := ℚ) (S := mem_roots_map_of_eval_eq_zero δ) fun b h => IsAlgebraic.isIntegral ⟨_, mem_rootSet.1 h⟩
-  obtain ⟨E, _, hBaseFieldLe, l1⟩ : ∃ E : Top.TriBits, FiniteDimensional ℚ E ∧ E₀ ≤ E ∧ k₁ ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ) ≤ E :=
+  have := IntermediateField.finiteDimensional_adjoin (K := ℚ) (S := minpolyRootSet δ) fun b h => IsAlgebraic.isIntegral ⟨_, mem_rootSet.1 h⟩
+  obtain ⟨E, _, hBaseFieldLe, l1⟩ : ∃ E : Top.TriBits, FiniteDimensional ℚ E ∧ E₀ ≤ E ∧ k₁ ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ) ≤ E :=
     ⟨E₀ ⊔ _, inferInstance, le_sup_left, le_sup_right⟩
   rw [← adicSpan_eq_of_le size2 P (hBaseFieldCond.trans hBaseFieldLe), DetectsCenterCharacters, traceOrthogonalCenter, inf_eq_left.2 hSubmoduleLe]
-  have nm : ∀ ψ, isFixedTorusConjugate D 𝔱 ψ → ∀ b ∈ mem_roots_map_of_eval_eq_zero ψ, ‖b‖ = 1 := fun ψ h => (idealUnit D x mt.1.1 ψ h.1.1 h.2.1 (realSpan_le_iff (W := LinearMap.eqLocus
+  have nm : ∀ ψ, isFixedTorusConjugate D 𝔱 ψ → ∀ b ∈ minpolyRootSet ψ, ‖b‖ = 1 := fun ψ h => (idealUnit D x mt.1.1 ψ h.1.1 h.2.1 (realSpan_le_iff (W := LinearMap.eqLocus
     (realMatrix ψ).mulVecLin LinearMap.id).2 (fun a m => (realMatrix_mulVec_cast ψ a).trans (congrArg countable_algebraicClosure_rat (h.2.2 a m))) mt.1.2.2)).2.2.1
   have H : ∀ q (w : RulePiece q) u, ¬ q ∣ 3 * N * l → One w E → (S.C D).GaloisCompatibleData w.σ x x u → ∃ Q : ℚ[X], isFixedTorusConjugate D 𝔱 (aeval δ Q) ∧
       (∀ s, ∃ q, l.Coprime q ∧ Eqv q (l ^ s) (aeval δ Q) (Transfer4.queryKey (u (l ^ s)))) ∧ ∀ (ι : Type) [Fintype ι] (b : ι → ℂ),
-        (∀ i, b i ∈ mem_roots_map_of_eval_eq_zero δ) → ∀ m : ι → ℤ, ((∀ σ : IsIntegralAutomorph, ∑ i, m i * wt (σ (b i)) = 0) → ∏ i, aeval (b i) Q ^ m i = 1) ∧
+        (∀ i, b i ∈ minpolyRootSet δ) → ∀ m : ι → ℤ, ((∀ σ : IsIntegralAutomorph, ∑ i, m i * wt (σ (b i)) = 0) → ∏ i, aeval (b i) Q ^ m i = 1) ∧
           ∀ t, 0 < t → (∏ i, aeval (b i) Q ^ m i) ^ t = 1 → ∀ σ : IsIntegralAutomorph, ∑ i, m i * wt (σ (b i)) = 0 := fun q w u nd o m => by
     obtain ⟨ψ, i, e, s⟩ := ord q w u (fun z => nd ((z.mul_left 3).mul_right l)) (o.mono l1) m
     obtain ⟨Q, rfl⟩ := hDeltaCond ψ i

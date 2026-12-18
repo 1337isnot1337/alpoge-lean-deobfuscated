@@ -8,7 +8,7 @@ import P.PureShimura.E.EffectivePrimeAndDegreeBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open PureShimuraBounds2 PureShimuraBounds2.WeightedTensor
 variable [Sc]
 section
@@ -36,4 +36,4 @@ theorem explicit_nested_bound_le_pow (n r d c1 c2 finiteness_branch_of_auxiliary
     (LinearApproach.selectByKeyOrder (LinearApproach.bracket2 1))) (x hn)) (x hn))) (LinearApproach.pp i (x h4))
   exact (LinearApproach.linearApproach_polynomial_bound (LinearApproach.pm (LinearApproach.linearApproach_add (LinearApproach.pm (LinearApproach.pp (LinearApproach.pm (LinearApproach.selectByKeyOrder (LinearApproach.bracket2 4)) Y) (@Control.mul _ _ _ _ _ _ (x h3) (LinearApproach.bracket2 4))) (LinearApproach.pp i (x h3))) (LinearApproach.selectByKeyOrder (LinearApproach.bracket2 1))) (LinearApproach.selectByKeyOrder (x hr)))).le R le_rfl _
     (monotone_A (by decide) le_rfl)
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

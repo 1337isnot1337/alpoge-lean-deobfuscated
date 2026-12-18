@@ -14,8 +14,8 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.Closure3.right2
-open MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.K.P Metric PureShimuraBounds2.hBetaLe5
-open Siegel2 (Orthogonal2)
+open MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.K.P Metric PureShimuraBounds2.ThetaCoordinateBounds
+open Siegel2 (NonzeroScalarProportional)
 variable {κ μ : Type} [Fintype κ] [Fintype μ] [DecidableEq κ] {k d R : ℕ} {Y : Set (κ → ℂ)} {Y' : Set (μ → ℂ)}
 
 def polynomialOfCoeffFamily (c : μ × polynomialGrowthLiftSubring κ k → ℂ) (m : μ) : MvPolynomial κ ℂ := normalize_permutation_endpoints fun w => c (m, w)
@@ -42,15 +42,15 @@ theorem tangent_mem_iff (h : vanishingIdeal ℂ Y = Ideal.span {f ∈ vanishingI
   | smul f g _ a => simp only [smul_eq_mul, Derivation.leibniz, map_add, map_mul, a.1, mul_zero, zero_mul, add_zero, mul_assoc,
       ← Finset.mul_sum, a.2, and_self]
 
-theorem growth_coeff_set_complexity (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y)) (y' : coeffBound2 R (· ∈ Y')) :
+theorem growth_coeff_set_complexity (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y)) (y' : coeffBound2 R (· ∈ Y')) :
     coeffBound2 (A 6 R) fun c : μ × polynomialGrowthLiftSubring κ k → ℂ => Good Y Y' k (polynomialOfCoeffFamily c) := by
-  have hGrowthOne : ContainsSpecialLinear2 (A 1 R) := b.trans (P.le_ack_iterate2 1 R)
+  have hGrowthOne : ScaleAtLeast65536 (A 1 R) := b.trans (P.le_ack_iterate2 1 R)
   have I := by
     have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
     have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 b) y).comp
     exact ((everyAtom.defectIdeal Unit κ (A 1 R) (fun p => p.2 ∈ Y) () hGrowthOne (Nat.zero_le _) (n.trans (P.le_ack_iterate2 1 R)) (predicate_bound_ack_six b)).2 _ (Set.mem_insert _ _)).1
   rw [ack_iterate_comp] at I
-  have hGrowthFive : ContainsSpecialLinear2 (A 5 R) := b.trans (P.le_ack_iterate2 5 R)
+  have hGrowthFive : ScaleAtLeast65536 (A 5 R) := b.trans (P.le_ack_iterate2 5 R)
   have : levelPowerOperator (hFrame7 hGrowthFive) R 0 := ⟨P.le_ack_iterate2 5 R⟩
   have : levelPowerOperator (hFrame7 hGrowthFive) (Fintype.card κ) 0 := ⟨n.trans (P.le_ack_iterate2 5 R)⟩
   have : levelPowerOperator (hFrame7 hGrowthFive) (Fintype.card μ) 0 := ⟨n'.trans (P.le_ack_iterate2 5 R)⟩
@@ -58,21 +58,21 @@ theorem growth_coeff_set_complexity (b : ContainsSpecialLinear2 R) (n : Fintype.
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 hGrowthFive) y).comp
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 hGrowthFive) y').comp
   have h1 : Place2 ℂ (hFrame7 hGrowthFive) (fun p : (μ × polynomialGrowthLiftSubring κ k → ℂ) × (κ → ℂ) => evalFamily4 (polynomialOfCoeffFamily p.1) p.2) 30 :=
-    Place2.isFormula_congr (f := fun p m => eval p.2 (normalize_permutation_endpoints fun w => p.1 (m, w))) ⟨o097893 _ _ _, bracket2 _ _⟩ fun _ => rfl
+    Place2.isFormula_congr (f := fun p m => eval p.2 (normalize_permutation_endpoints fun w => p.1 (m, w))) ⟨le_affineLineGrading_of_le _ _ _, bracket2 _ _⟩ fun _ => rfl
   have h2 : ∀ d [levelPowerOperator (hFrame7 hGrowthFive) d 0], Place2 ℂ (hFrame7 hGrowthFive) (fun p : (polynomialGrowthLiftSubring κ d → ℂ) × (κ → ℂ) × (κ → ℂ) => coordWeight p.1 p.2) 30 := fun d _ =>
-    ⟨o097893 _ _ _, by unfold coordWeight; exact bracket2 _ _⟩
+    ⟨le_affineLineGrading_of_le _ _ _, by unfold coordWeight; exact bracket2 _ _⟩
   have := Place2.comp₂ (g := fun (c : μ × polynomialGrowthLiftSubring κ k → ℂ) x => evalFamily4 (polynomialOfCoeffFamily c) x) h1
   have := Place2.comp₂ (g := fun g (q : (κ → ℂ) × (κ → ℂ)) => coordWeight g q) (h2 k)
   have := Place2.comp₂ (g := fun g (q : (κ → ℂ) × (κ → ℂ)) => coordWeight g q) (h2 (A 5 R))
   have h3 : IsBoundedDefinable complexEquality (hFrame7 hGrowthFive) (fun _ (q : (κ → ℂ) × (κ → ℂ)) => ∀ g : polynomialGrowthLiftSubring κ (A 5 R) → ℂ, (∀ y, y ∈ Y → eval y (normalize_permutation_endpoints g) = 0) →
-      coordWeight g q = 0) 60 := ⟨o097893 _ _ _, predicate_bound_at_level _ _⟩
+      coordWeight g q = 0) 60 := ⟨le_affineLineGrading_of_le _ _ _, predicate_bound_at_level _ _⟩
   obtain ⟨T, hT⟩ : ∃ T : (κ → ℂ) × (κ → ℂ) → Prop, ∀ q, T q ↔ ∀ g : polynomialGrowthLiftSubring κ (A 5 R) → ℂ, (∀ y, y ∈ Y → eval y (normalize_permutation_endpoints g) = 0) →
       coordWeight g q = 0 := ⟨_, fun _ => .rfl⟩
   have := (h3.isFormula_congr (S' := fun _ q => T q) fun _ => hT).comp
   have h4 : IsBoundedDefinable complexEquality (hFrame7 hGrowthFive) (fun _ (c : μ × polynomialGrowthLiftSubring κ k → ℂ) => (∀ m w, (normExponent w).degree ≠ k → c (m, w) = 0) ∧
       ((∀ x, x ∈ Y → evalFamily4 (polynomialOfCoeffFamily c) x ∈ Y') ∧ ∀ q, q ∈ Y' → ∃ x, x ∈ Y ∧ evalFamily4 (polynomialOfCoeffFamily c) x = q) ∧
       (∀ x, x ∈ Y → ∀ x', x' ∈ Y → (∃ s : ℂ, ¬s = 0 ∧ evalFamily4 (polynomialOfCoeffFamily c) x' = s • evalFamily4 (polynomialOfCoeffFamily c) x) → ∃ s : ℂ, ¬s = 0 ∧ x' = s • x) ∧
-      ∀ q : (κ → ℂ) × (κ → ℂ), q.1 ∈ Y → T q → (∀ m, coordWeight (fun w => c (m, w)) q = 0) → q.2 = 0) 99 := ⟨o097893 _ _ _, predicate_bound_of_prod_unit _ _⟩
+      ∀ q : (κ → ℂ) × (κ → ℂ), q.1 ∈ Y → T q → (∀ m, coordWeight (fun w => c (m, w)) q = 0) → q.2 = 0) 99 := ⟨le_affineLineGrading_of_le _ _ _, predicate_bound_of_prod_unit _ _⟩
   refine predicate_bound_mono (h4.isFormula_congr (S' := fun _ c => Good Y Y' k (polynomialOfCoeffFamily c)) fun _ c => ⟨fun g => ⟨fun m => (homogeneous_iff_coeff_zero_off_degree _).1 (g.hom m), ⟨fun x m => g.im ▸ ⟨x, m, rfl⟩, fun q m => by rwa [← g.im] at m⟩,
     g.inj, fun q m t z => g.theta_tangent_eq_zero_of_proportional _ m _ ((tangent_mem_iff I m _).2 ((hT q).1 t)) fun j => (sum_eval_pderiv_mul_eq_weight _ _ _).trans (z j)⟩, fun ⟨g1, g2, hGIneq, hGSpec⟩ =>
     ⟨fun m => (homogeneous_iff_coeff_zero_off_degree _).2 (g1 m), Set.Subset.antisymm (Set.image_subset_iff.2 g2.1) g2.2, hGIneq, fun x m w t z =>
@@ -81,22 +81,22 @@ theorem growth_coeff_set_complexity (b : ContainsSpecialLinear2 R) (n : Fintype.
 theorem ratio_scalar_descends (x : κ → ℂ) (m : μ) : ∃ P : MvPolynomial (μ × polynomialGrowthLiftSubring κ k) ℂ, ∀ c, eval c P = evalFamily4 (polynomialOfCoeffFamily c) x m :=
   ⟨∑ w, X (m, w) * C (∏ i, x i ^ (w i).1), fun c => by simp [evalFamily4, polynomialOfCoeffFamily, eval_polynomial_of_coeffs]⟩
 
-theorem small (arithmetic_action_preserves_curve : nonconstantRatioHasCurve) (growthBound_scale : boundedPointVanishingCriterion) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y))
+theorem small (arithmetic_action_preserves_curve : nonconstantRatioHasCurve) (growthBound_scale : boundedPointVanishingCriterion) (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y))
     (y' : coeffBound2 R (· ∈ Y')) (z : 0 ∉ Y') {a₀} (g₀ : Good Y Y' k a₀) (hFlatRep : ∀ c : ℂ → μ × polynomialGrowthLiftSubring κ k → ℂ, DifferentiableOn ℂ c (ball 0 1) →
       (∀ t ∈ ball (0 : ℂ) 1, Good Y Y' k (polynomialOfCoeffFamily (c t))) → ∀ x ∈ Y, ∃ e : ℂ, HasDerivAt (fun t => evalFamily4 (polynomialOfCoeffFamily (c t)) x) (e • evalFamily4 (polynomialOfCoeffFamily (c 0)) x) 0) :
-    ∃ a : μ → MvPolynomial κ ℂ, (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ x ∈ Y, Orthogonal2 (evalFamily4 a₀ x) (evalFamily4 a x) := by
+    ∃ a : μ → MvPolynomial κ ℂ, (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ x ∈ Y, NonzeroScalarProportional (evalFamily4 a₀ x) (evalFamily4 a x) := by
   have G := growth_coeff_set_complexity b n n' l y y'
   obtain ⟨c₀, rfl⟩ : ∃ c₀ : μ × polynomialGrowthLiftSubring κ k → ℂ, a₀ = polynomialOfCoeffFamily c₀ :=
     ⟨fun p => (a₀ p.1).coeff (normExponent p.2), funext fun m => (polynomial_of_coeffs_eq_self2 (g₀.hom m).totalDegree_le).symm⟩
-  have B : ∀ j, ContainsSpecialLinear2 (A j R) := fun j => b.trans (P.le_ack_iterate2 j R)
+  have B : ∀ j, ScaleAtLeast65536 (A j R) := fun j => b.trans (P.le_ack_iterate2 j R)
   have hTail : ∀ j, 6 ≤ j → IsBoundedDefinable complexEquality (hFrame7 (B j)) (fun _ (c : μ × polynomialGrowthLiftSubring κ k → ℂ) => Good Y Y' k (polynomialOfCoeffFamily c)) 9 ∧ (∀ m, Place2 ℂ (hFrame7 (B j))
       (fun p : (μ × polynomialGrowthLiftSubring κ k → ℂ) × (κ → ℂ) => evalFamily4 (polynomialOfCoeffFamily p.1) p.2 m) 30) ∧ levelPowerOperator (hFrame7 (B j)) (lexKey ℂ (μ × polynomialGrowthLiftSubring κ k → ℂ)) 9 ∧
       levelPowerOperator (hFrame7 (B j)) (Fintype.card κ) 0 ∧ levelPowerOperator (hFrame7 (B j)) k 0 := fun j o => by
     have : levelPowerOperator (hFrame7 (B j)) (Fintype.card κ) 0 := ⟨n.trans (P.le_ack_iterate2 j R)⟩
     have : levelPowerOperator (hFrame7 (B j)) (Fintype.card μ) 0 := ⟨n'.trans (P.le_ack_iterate2 j R)⟩
     have : levelPowerOperator (hFrame7 (B j)) k 0 := ⟨l.trans (P.le_ack_iterate2 j R)⟩
-    exact ⟨⟨o097893 _ _ _, predicate_bound_mono G ((ack_iterate_mono_index2 o R).trans ((hFrame7 (B j)).up (Nat.zero_le 9)))⟩, fun m =>
-      Place2.isFormula_congr (f := fun p : (μ × polynomialGrowthLiftSubring κ k → ℂ) × (κ → ℂ) => eval p.2 (normalize_permutation_endpoints fun w => p.1 (m, w))) ⟨o097893 _ _ _, bracket2 _ _⟩ fun _ => rfl, ⟨o097893 _ _ _⟩, inferInstance, inferInstance⟩
+    exact ⟨⟨le_affineLineGrading_of_le _ _ _, predicate_bound_mono G ((ack_iterate_mono_index2 o R).trans ((hFrame7 (B j)).up (Nat.zero_le 9)))⟩, fun m =>
+      Place2.isFormula_congr (f := fun p : (μ × polynomialGrowthLiftSubring κ k → ℂ) × (κ → ℂ) => eval p.2 (normalize_permutation_endpoints fun w => p.1 (m, w))) ⟨le_affineLineGrading_of_le _ _ _, bracket2 _ _⟩ fun _ => rfl, ⟨le_affineLineGrading_of_le _ _ _⟩, inferInstance, inferInstance⟩
   have val : ∀ x ∈ Y, hasBoundedCoords ℂ (A 16 R) x → ∀ i j, evalFamily4 (polynomialOfCoeffFamily c₀) x j ≠ 0 → flagWeightsSatisfy (A 20 R) (evalFamily4 (polynomialOfCoeffFamily c₀) x i / evalFamily4 (polynomialOfCoeffFamily c₀) x j) := fun x m s i j e => by
     obtain ⟨k1_2, k2, _, _, _⟩ := hTail 16 (by omega)
     have := k1_2.comp
@@ -127,7 +127,7 @@ theorem small (arithmetic_action_preserves_curve : nonconstantRatioHasCurve) (gr
     have : smallCols ℂ (hFrame7 (B 20)) w 0 := ⟨fun _ => s2⟩
     have := Place2.comp₂ (g := fun (c : μ × polynomialGrowthLiftSubring κ k → ℂ) x => evalFamily4 (polynomialOfCoeffFamily c) x i) (k2 i)
     have := Place2.comp₂ (g := fun (c : μ × polynomialGrowthLiftSubring κ k → ℂ) x => evalFamily4 (polynomialOfCoeffFamily c) x j) (k2 j)
-    exact ⟨o097893 _ _ _, predicate_bound_at_level _ _⟩
+    exact ⟨le_affineLineGrading_of_le _ _ _, predicate_bound_at_level _ _⟩
   have D := predicate_bound_ack_six (B 20) (h := IsBoundedDefinable.conj2 (S := fun _ (c : Unit × (μ × polynomialGrowthLiftSubring κ k → ℂ)) => Good Y Y' k (polynomialOfCoeffFamily c.2)) (h' := IsBoundedDefinable.hIntegralAux5 (h := this)))
   have c1 : lexKey ℂ (μ × polynomialGrowthLiftSubring κ k → ℂ) ≤ A 1 (A 20 R) := le_ack_six_of_scale_bound (B 20) _
   have c2 : Fintype.card κ * k ≤ A 1 (A 20 R) := le_ack_six_of_scale_bound (B 20) _

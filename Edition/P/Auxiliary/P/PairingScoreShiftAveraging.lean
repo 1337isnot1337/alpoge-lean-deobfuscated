@@ -127,7 +127,7 @@ omit [Infinite K] in
 theorem Q_succ (f : ℕ) : Λ.Q (f + 1) = Λ.q * Λ.Q f := by
   simp [FrobeniusData.Q, pow_succ, mul_comm]
 omit [Infinite K] in
-theorem frobeniusRoot_injective (f : ℕ) : Function.Injective (Λ.exists_root_of_pow_eq f) :=
+theorem frobeniusRoot_injective (f : ℕ) : Function.Injective (Λ.onePointInverseIterate f) :=
   Option.map_injective (Λ.φ.symm.injective.iterate f)
 
 def normalizedDegreeScore (N : Finset (OnePoint K)) (z : OnePoint K → M.F) (f : ℕ) (𝔟 : SaturatedFamily M) : ℝ :=
@@ -137,7 +137,7 @@ variable {N : Finset (OnePoint K)} {z : OnePoint K → M.F}
 
 omit [Infinite K] in
 theorem PointEnumeration.frobeniusFamilyScore_eq_div (hN : PointEnumeration N nd) (z : OnePoint K → M.F) (f : ℕ) (𝔟 : SaturatedFamily M) :
-    normalizedDegreeScore Λ N z f 𝔟 = familyScore (Λ.exists_root_of_pow_eq f ∘ nd) (fun i => Λ.Q f • z (nd i)) 𝔟 / Λ.Q f := by
+    normalizedDegreeScore Λ N z f 𝔟 = familyScore (Λ.onePointInverseIterate f ∘ nd) (fun i => Λ.Q f • z (nd i)) 𝔟 / Λ.Q f := by
   simp only [normalizedDegreeScore, familyScore, SaturatedFamily.normalizedEvalAt, sub_div, Finset.sum_div, hN.sum_eq_sum_enum]
   rfl
 

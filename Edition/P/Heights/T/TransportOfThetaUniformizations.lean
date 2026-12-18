@@ -1,6 +1,9 @@
 /- Reading edition
 Transports theta uniformizations through group and coordinate equivalences and constructs
 an abelian variety realizing the supplied coordinate model under the stated hypotheses.
+The lemma `move` transports a theta embedding along group and coordinate equivalences.
+The lemma `coord3` builds the abelian variety and its theta embedding. The fields
+`hTheta30` and `hHerm2` carry the theta and Hermitian data.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds
@@ -12,7 +15,7 @@ open CanonicalHeights2.P.ThetaCoordinateProperties
 
 theorem move {g : ℕ} {I J G T : Type} [Fintype I] [Fintype J] [AddCommGroup G] [AddCommGroup T] {e : Q →+* ℂ} {Λ : AddSubgroup (Fin g → ℂ)}
     {u : AddSubgroup ((Fin g → ℂ) × G)} {H : Matrix (Fin g) (Fin g) ℂ} {ϑ : (Fin g → ℂ) → I → ℂ} {y : G → I → Q} (f : FaithfulThetaEmbedding e Λ u H ϑ y)
-    (θ : G ≃+ T) (σ : I ≃ J) (x : T → J → Q) (p : ∀ P, Orthogonal2 (y P) (x (θ P) ∘ σ)) :
+    (θ : G ≃+ T) (σ : I ≃ J) (x : T → J → Q) (p : ∀ P, NonzeroScalarProportional (y P) (x (θ P) ∘ σ)) :
     ∃ u', FaithfulThetaEmbedding e Λ u' H (fun z => ϑ z ∘ σ.symm) x := by
   obtain ⟨u', m⟩ : ∃ u' : AddSubgroup ((Fin g → ℂ) × T), ∀ z a, (z, a) ∈ u' ↔ (z, θ.symm a) ∈ u :=
     ⟨u.comap ((AddMonoidHom.id _).prodMap θ.symm.toAddMonoidHom), fun _ _ => Iff.rfl⟩

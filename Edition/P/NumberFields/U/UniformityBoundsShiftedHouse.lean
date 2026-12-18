@@ -13,7 +13,7 @@ import P.NumberFields.C.CoordinateOffsetsAndSmallIntegerVanishing
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints scaledCoordWeight hasNormalizedWeights)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -322,7 +322,7 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
     simp only [augmentedCoords, weightedSections, Pi.add_apply, Pi.single_eq_same]
     rw [UniformityBounds.val_add17, UniformityBounds.val_single_empty]
   have hAugFrame : ∀ v, IsAdapted (renameFamily2 (a.mv (augmentedCoords v)) a.F) (map_mem2 (pairedCoordinateShear K dep (augmentedCoords v)) a.F) K.π ∧
-      IsRowFormPullback (pairedCoordinateShear K dep (augmentedCoords v)) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+      IsRowFormPullback (pairedCoordinateShear K dep (augmentedCoords v)) (K.indexedBlockRow (IsPlaneNorm dep))
         (addRowsWithCoefficients (fun _ : Unit => ((b₀, false) : IsPlaneNorm dep)) (fun _ => (b₀, true))
           (fun _ => ((weightedSections v : ℤ) : A.CoordPolynomial)) (shearedCoordinateRows K dep z)) := by
     intro v
@@ -344,7 +344,7 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
       simp [G.wt, scaledCoordWeight, hDigitBound]
     rw [e₁, e₀, UniformityBounds.scaled_coord_weight_eq_prefix_weight ho, UniformityBounds.scaled_coord_weight_eq_prefix_weight ho]
     exact staircase_succ_dominated _ 0
-  obtain ⟨C, hCD, hCSpec⟩ := hIntermediate K hN a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (shearedCoordinateRows K dep z) (b₀, false)
+  obtain ⟨C, hCD, hCSpec⟩ := hIntermediate K hN a.F (K.indexedBlockRow (IsPlaneNorm dep)) (shearedCoordinateRows K dep z) (b₀, false)
     (b₀, true) (G.wt dep s 0) (V.x s 0) weightedSections (fun v => a.mv (augmentedCoords v)) (fun v => pairedCoordinateShear K dep (augmentedCoords v))
     hloc (by simp) hWeightSum (fun v w h => by simpa [weightedSections, Fin.ext_iff] using h)
     (fun v => by
@@ -407,11 +407,11 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
       simp [hβ]
   have hStep := hStepCons K hN a.F (Function.update z l 0) 0 s 0 _ _ _ _ _ hSplit hNegCase
   have rk := hFirstCons K hN a.F (shearedCoordinateRows K dep z)
-  have hFirstFrame := hFirstCons K hN a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  have hFirstFrame := hFirstCons K hN a.F (K.indexedBlockRow (IsPlaneNorm dep))
   have hZeroFrame := hFirstCons K hN a.F (shearedCoordinateRows K dep 0)
   have hNegFrame := (hframe dep (-z) z).2.2.2.1
   rw [add_neg_cancel, (hframe dep 0 0).1] at hNegFrame
-  have hBack := rk.back (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (a.mv z) _ _ _ 98 _ hloc
+  have hBack := rk.back (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (K.indexedBlockRow (IsPlaneNorm dep)) (a.mv z) _ _ _ 98 _ hloc
     (a.hAdapted9 z (hBoundTwo z hz)) ((hframe dep z z).2.2.1) hNegFrame hZeroCase
   have hDoubleLeInvLogPowFifty : (K.k : ℝ) * (2 * K.invLogPow 60) ≤ K.k * K.invLogPow 50 := by
     have h₁ := hN.hundred_mul_invLogPow_le (i := 50) (j := 60) (by norm_num)

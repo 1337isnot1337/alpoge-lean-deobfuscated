@@ -1,7 +1,17 @@
 /- Reading edition
-Combines subspace, local place, height and counting hypotheses to establish step bound
-statements, proves computability of the step bound via bounded suprema, and derives
-computable final bounds.
+Assembles imported subspace, place frame, height, and term selection
+hypotheses into exponential sum step bounds. The `place_bound` results are
+at infinite places. The `alt_place_bound` results are at finite places.
+Both use the threshold `exponentialSumThreshold`. Discharging the
+recurrence and height gap inputs gives the final bounds. The threshold is
+proved computable from computable bound functions, by bounded suprema.
+Computable final bounds also use imported computability results.
+
+Name warnings: `hhNonneg2` is a real quantity, equal to
+`1 + Real.log |(discr K : ℝ)|` after the discriminant identity. It is not
+a nonnegativity proof. `hLambda6` names opposite inequalities in the two
+case branches. `dimBound_computable` supplies computability of the
+discriminant bound.
 -/
 
 module
@@ -140,7 +150,7 @@ theorem step_bound_of_alt_place_bound {A R : ℕ → ℕ → ℕ → ℕ} {discB
     linarith
   obtain ⟨m, ι, hinj, hRange38, hsupp, hsum, hy0, hu0, hSubsumNeZero2⟩ := hSub R hR K n e d hd α P hnd hIndexWeightEq k hkLarge2 ⟨i, hi⟩
   obtain ⟨idx41, rfl⟩ := hsupp i hi
-  obtain ⟨hyData2, hhy, hProp19, ⟨T, hT, hTProp6⟩, -, hENonneg2, hBoundX3, hRest28⟩ :=
+  obtain ⟨hyData2, hhy, hProp19, ⟨T, hT, hTProp6⟩, -, hFiniteEvalBound, hBoundX3, hRest28⟩ :=
     hH discBound2 hL K n e d hd hn α P hnd hIndexWeightEq k m ι hinj hRange38
   set y := selectedExponentialTerms α P ι k with hy
   set E := polynomialEvalHeightBound e α P k with hE
@@ -225,7 +235,7 @@ theorem step_bound_of_alt_place_bound {A R : ℕ → ℕ → ℕ → ℕ} {discB
     have h1 : v (y idx41) = v ((P (ι idx41)).eval (k : K)) * v (α (ι idx41)) ^ k := by
       simp only [hy, selectedExponentialTerms, map_mul, map_pow]
     calc v (α (ι idx41)) ^ k * Real.exp (-(d * E)) ≤ v (α (ι idx41)) ^ k * v ((P (ι idx41)).eval (k : K)) :=
-          mul_le_mul_of_nonneg_left (hENonneg2 v idx41) (pow_nonneg (apply_nonneg _ _) _)
+          mul_le_mul_of_nonneg_left (hFiniteEvalBound v idx41) (pow_nonneg (apply_nonneg _ _) _)
       _ = v (y idx41) := by rw [h1]; ring
       _ ≤ finiteNorm2 v y := hLeNorm
   have hvu : v (∑ l, y l) = finiteNorm2 v y * Real.exp (-Λ) := by

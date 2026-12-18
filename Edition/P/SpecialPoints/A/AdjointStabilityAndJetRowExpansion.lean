@@ -11,7 +11,7 @@ namespace PureShimuraBounds2.C.U
 open Matrix Finset Complex Filter Topology PureShimura2 PureShimura2.L PureShimura2.matrixSubring2 PureShimura2.matrixSubring2.P
 open scaleFactor5 (LocalAlgebraicChart)
 open scaleFactor5.Ab (chart_analytic_iff_analyticAt_pt eventually_nhdsWithin_iff_chart)
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 
 theorem exists_nilpotent_lift_of_mem_ker {V W : Type} [AddCommGroup V] [Module ℂ V] [Module.Finite ℂ V] [AddCommGroup W] [Module ℂ W] [Module.Finite ℂ W]
     (A : Module.End ℂ V) (B : Module.End ℂ W) (f : V →ₗ[ℂ] W) (s : Function.Surjective f) (c : ∀ v, f (A v) = B (f v)) {w : W}
@@ -76,28 +76,28 @@ theorem eq_top_of_ad_stable_and_pm_range (ch : N.BoundedFrobeniusPrime) (idealUn
 section
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Γ : Fin n → Matrix σ σ μ.M} {A : Matrix σ σ μ.M} {l : Fin n → σ → μ.M}
 variable (c Γ) in
-def o097893 (i : Fin n) : (σ → μ.M) →ₗ[ℂ] σ → μ.M := (c.δ i).toLinearMap.compLeft σ + (Γ i).vecMulLinear.restrictScalars ℂ
+def covariantDerivative (i : Fin n) : (σ → μ.M) →ₗ[ℂ] σ → μ.M := (c.δ i).toLinearMap.compLeft σ + (Γ i).vecMulLinear.restrictScalars ℂ
 omit [DecidableEq σ] in
-theorem covariant_derivative_apply (i s) : o097893 c Γ i s = c.δ i ∘ s + s ᵥ* Γ i := rfl
+theorem covariant_derivative_apply (i s) : covariantDerivative c Γ i s = c.δ i ∘ s + s ᵥ* Γ i := rfl
 omit [DecidableEq σ] in
-theorem covariant_derivative_smul (i) (f : μ.M) (s) : o097893 c Γ i (f • s) = c.δ i f • s + f • o097893 c Γ i s := funext fun k => by
+theorem covariant_derivative_smul (i) (f : μ.M) (s) : covariantDerivative c Γ i (f • s) = c.δ i f • s + f • covariantDerivative c Γ i s := funext fun k => by
   simp [covariant_derivative_apply, smul_vecMul]; ring
 theorem value_of_action_at_fixed_point (p : μ.IsPullback2 α π) (f : realMatrix α *ᵥ y = y) (hy : y ∈ D.X) {a} (h : a ∈ μ.O y) : consistentBlockSum μ y (π a) (μ.val y a) :=
   have := ((p a).2 y hy).1.2 (f.symm ▸ h); ⟨this, (((p a).2 y hy).2 this).trans (congrArg (μ.val · a) f)⟩
-theorem normalize_with_positions (r : c.weightedSimplex y) (p : μ.IsPullback2 α π) (f : realMatrix α *ᵥ y = y) (o : ∀ i j, l i j ∈ μ.O y ∧ ∀ k, Γ i j k ∈ μ.O y) {A₀} (hAdapted17 : entrywiseSpecializes μ y A A₀)
+theorem exists_covariantDerivative_stable_submodule (r : c.weightedSimplex y) (p : μ.IsPullback2 α π) (f : realMatrix α *ᵥ y = y) (o : ∀ i j, l i j ∈ μ.O y ∧ ∀ k, Γ i j k ∈ μ.O y) {A₀} (hAdapted17 : entrywiseSpecializes μ y A A₀)
     (fl : ∀ i, A.map (c.δ i) + A * Γ i = (∑ j, c.δ i (π (c.t j)) • (Γ j).map π) * A)
     (hLMul : ∀ b, (π ∘ l b) ᵥ* A = ∑ i, c.δ i (π (c.t b)) • l i) {V : ValuationSubring ℂ} {e : ℂ} (e0 : e ≠ 0) (e1 : V.valuation e < 1)
-    {x : Fin n → Vec2 D.n ℂ} {z : Fin n → ℂ} (hEigen10 : ∀ a, V.valuation (z a) = V.valuation e ∧ criterion_of_coordinate_denominators α *ᵥ x a = z a • x a)
+    {x : Fin n → Vec2 D.n ℂ} {z : Fin n → ℂ} (hEigen10 : ∀ a, V.valuation (z a) = V.valuation e ∧ ratMatrixToComplex α *ᵥ x a = z a • x a)
     (d : (of fun b a => μ.val y (μ.ξ (x a) (c.t b))).det ≠ 0) {u : σ → ℂ} {z₀ : ℂ} {m : ℕ} (v : V.valuation z₀ = V.valuation e)
     (g : (A₀ - z₀ • 1) ^ m *ᵥ u = 0) (u0 : ∀ b, (μ.val y ∘ l b) ⬝ᵥ u = 0) : ∃ S : Submodule (μ.O y) (σ → μ.M),
-      (∀ b, l b ∈ S) ∧ ∀ s ∈ S, (∀ i, o097893 c Γ i s ∈ S) ∧ consistentBlockSum μ y (s ⬝ᵥ (complexScalarMap ∘ u)) 0 := by
+      (∀ b, l b ∈ S) ∧ ∀ s ∈ S, (∀ i, covariantDerivative c Γ i s ∈ S) ∧ consistentBlockSum μ y (s ⬝ᵥ (complexScalarMap ∘ u)) 0 := by
   have hy := r.1
   have hXiMem := fun b a => xi_mem_local_ring hy (r.2 b).1 (x a)
   obtain ⟨du, hInvLocal⟩ := entrywiseSpecializes.inv2 hy (S := of fun b a => μ.ξ (x a) (c.t b)) (fun b a => ⟨hXiMem b a, rfl⟩) d
   have hMulInv := mul_nonsing_inv _ du
   have hInvMul := nonsing_inv_mul _ du
   generalize (of fun b a => μ.ξ (x a) (c.t b))⁻¹ = G at hInvLocal hMulInv hInvMul
-  let weightedOperators : Fin n → (σ → μ.M) →ₗ[ℂ] σ → μ.M := fun a => ∑ i, μ.ξ (x a) (c.t i) • o097893 c Γ i
+  let weightedOperators : Fin n → (σ → μ.M) →ₗ[ℂ] σ → μ.M := fun a => ∑ i, μ.ξ (x a) (c.t i) • covariantDerivative c Γ i
   let Q : (σ → μ.M) →ₗ[ℂ] σ → μ.M := A.vecMulLinear.restrictScalars ℂ ∘ₗ π.toLinearMap.compLeft σ
   have hQ : ∀ s, Q s = (π ∘ s) ᵥ* A := fun _ => rfl
   have Qs : ∀ (f : μ.M) s, Q (f • s) = π f • Q s := fun f s => by
@@ -105,7 +105,7 @@ theorem normalize_with_positions (r : c.weightedSimplex y) (p : μ.IsPullback2 �
   have hSumDelta : ∀ a f, ∑ i, μ.ξ (x a) (c.t i) * c.δ i (π f) = z a • π (μ.ξ (x a) f) := fun a f => by
     rw [← c.ch, (p f).1, (hEigen10 a).2, map_smul, Derivation.smul_apply, map_smul]
   have cm : ∀ a s, weightedOperators a (Q s) = z a • Q (weightedOperators a s) := fun a s => by
-    have : ∀ i, o097893 c Γ i (Q s) = (c.δ i ∘ π ∘ s) ᵥ* A + ∑ j, c.δ i (π (c.t j)) • Q (s ᵥ* Γ j) := fun i => by
+    have : ∀ i, covariantDerivative c Γ i (Q s) = (c.δ i ∘ π ∘ s) ᵥ* A + ∑ j, c.δ i (π (c.t j)) • Q (s ᵥ* Γ j) := fun i => by
       rw [covariant_derivative_apply, hQ, show c.δ i ∘ ((π ∘ s) ᵥ* A) = (c.δ i ∘ π ∘ s) ᵥ* A + (π ∘ s) ᵥ* A.map (c.δ i) from funext fun k => by
         simp [vecMul, dotProduct, ← sum_add_distrib, add_comm, mul_comm], vecMul_vecMul, add_assoc, ← vecMul_add, fl, ← vecMul_vecMul,
         vecMul_sum, sum_vecMul]
@@ -145,8 +145,8 @@ theorem normalize_with_positions (r : c.weightedSimplex y) (p : μ.IsPullback2 �
     rw [sum_comm]
     simp [← sum_smul, fun i => (show ∑ a, μ.ξ (x a) (c.t b) * G a i = _ from congrFun₂ hMulInv b i), one_apply]
   induction h using Submodule.span_induction with
-  | zero => exact ⟨fun i => (map_zero (o097893 c Γ i)).symm ▸ zero_mem _, (zero_dotProduct (complexScalarMap ∘ u)).symm ▸ consistentBlockSum.topPath hy⟩
-  | add _ _ _ _ a b => exact ⟨fun i => (map_add (o097893 c Γ i) _ _).symm ▸ add_mem (a.1 i) (b.1 i), by simpa using a.2.add hy b.2⟩
+  | zero => exact ⟨fun i => (map_zero (covariantDerivative c Γ i)).symm ▸ zero_mem _, (zero_dotProduct (complexScalarMap ∘ u)).symm ▸ consistentBlockSum.topPath hy⟩
+  | add _ _ _ _ a b => exact ⟨fun i => (map_add (covariantDerivative c Γ i) _ _).symm ▸ add_mem (a.1 i) (b.1 i), by simpa using a.2.add hy b.2⟩
   | smul f t m a => exact ⟨fun i => (covariant_derivative_smul i f.1 t).symm ▸ add_mem (Submodule.smul_mem _ ⟨_, (r.2 i).2 _ f.2⟩ m)
       (Submodule.smul_mem _ f (a.1 i)), (smul_dotProduct f.1 t _).symm ▸ mul_zero (μ.val y f) ▸ consistentBlockSum.mul hy ⟨f.2, rfl⟩ a.2⟩
   | mem t m =>
@@ -185,10 +185,10 @@ theorem normalize_with_positions (r : c.weightedSimplex y) (p : μ.IsPullback2 �
 end
 def IsTrivialOn (a : μ.M) : Prop := ∀ γ ∈ D.level2 3, ∀ π, μ.IsPullback2 (castMap2 γ) π → π a = a
 theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (lv : F.CanonicalHeights2) (aevalTower_aeval_scaled : DerivationFromBoundedRelations) (hInvariant17 : ∀ W : Submodule ℂ (Vec2 D.n ℂ), (∀ x, stripRegion D x → x ∈ W) →
-      (∀ γ ∈ D.level2 3, ∀ x ∈ W, criterion_of_coordinate_denominators (castMap2 γ) *ᵥ x ∈ W) → ∀ z, ∀ x ∈ W, ad D.L ℂ z *ᵥ x ∈ W) {N : ℕ} {P : isChartPlace μ.M N n} {e Z : SquareMatrix N μ.M}
+      (∀ γ ∈ D.level2 3, ∀ x ∈ W, ratMatrixToComplex (castMap2 γ) *ᵥ x ∈ W) → ∀ z, ∀ x ∈ W, ad D.L ℂ z *ᵥ x ∈ W) {N : ℕ} {P : isChartPlace μ.M N n} {e Z : SquareMatrix N μ.M}
     {w : Fin N → List (Fin n)} {b : Fin N → Fin n} (is : D.EquivariantBasisChanges D α) (f : realMatrix α *ᵥ y = y) {V : ValuationSubring ℂ} {ε : ℂ}
     (e0 : ε ≠ 0) (e1 : V.valuation ε < 1)
-    (le : LinearMap.range (D.pm y).mulVecLin ≤ ⨆ l, ⨆ _ : V.valuation l = V.valuation ε, Module.End.eigenspace (criterion_of_coordinate_denominators α).mulVecLin l)
+    (le : LinearMap.range (D.pm y).mulVecLin ≤ ⨆ l, ⨆ _ : V.valuation l = V.valuation ε, Module.End.eigenspace (ratMatrixToComplex α).mulVecLin l)
     (p : μ.IsPullback2 α π) (r : c.weightedSimplex y) (h1 : ∀ i, P.t i = c.t i ∧ IsTrivialOn (c.t i) ∧ ∀ a, P.d i a = c.δ i a)
     (h2 : ∀ i j, (P.l i j ∈ μ.O y ∧ IsTrivialOn (P.l i j)) ∧ ∀ k, P.Γ i j k ∈ μ.O y ∧ IsTrivialOn (P.Γ i j k) ∧ e j k ∈ μ.O y ∧ Z j k ∈ μ.O y ∧ IsTrivialOn (Z j k))
     (h3 : Z * (of fun i => P.jets (w i) (b i)) = 1) (rk : (P.l.map (μ.val y)).rank = n)
@@ -199,7 +199,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
   have hDerivEqDelta : ∀ i, ⇑(P.d i) = c.δ i := fun i => funext (h1 i).2.2
   simp only [isChartPlace.localPairing, hDerivEqDelta, fun i => (h1 i).1] at fl hLMul
   let R₀ := of fun b => μ.val y ∘ c.row [] b
-  let E := {x | ∃ z, V.valuation z = V.valuation ε ∧ criterion_of_coordinate_denominators α *ᵥ x = z • x}
+  let E := {x | ∃ z, V.valuation z = V.valuation ε ∧ ratMatrixToComplex α *ᵥ x = z • x}
   have sp : ∀ W : Submodule ℂ _, E ⊆ W → ∀ x, D.pm y *ᵥ x ∈ W := fun W h x =>
     (le.trans (iSup₂_le fun z v x m => h ⟨z, v, Module.End.mem_eigenspace_iff.1 m⟩)) ⟨x, rfl⟩
   have top : Submodule.span ℂ (R₀.mulVecLin '' E) = ⊤ := top_unique fun v _ => by
@@ -215,7 +215,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
   choose z hz using fun a => (hx a).1
   have dt : (of fun b a => μ.val y (μ.ξ (x a) (c.t b))).det ≠ 0 := ((isUnit_iff_isUnit_det _).1 (linearIndependent_cols_iff_isUnit.1 (by
     convert g2 using 1; ext a b; exact (iterated_derivation_specializes r [] b (x a)).2.trans (congrFun (hx a).2 b)))).ne_zero
-  have hRowVecMul : ∀ b, (π ∘ c.row [] b) ᵥ* (criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M) = ∑ i, c.δ i (π (c.t b)) • c.row [] i := fun b =>
+  have hRowVecMul : ∀ b, (π ∘ c.row [] b) ᵥ* (ratMatrixToComplex α).map (algebraMap ℂ μ.M) = ∑ i, c.δ i (π (c.t b)) • c.row [] i := fun b =>
     (pull_row_eq c hDerivData p [] b).symm.trans (funext fun k => (c.ch _ _).trans (by simp [matrixSubring2.FiniteCoords.row, pull, mul_comm]))
   have hDeltaMatrixLocal : entrywiseSpecializes μ y (of fun b i => c.δ i (π (c.t b))) _ := fun b i => ⟨(r.2 i).2 _ (value_of_action_at_fixed_point p f hy (r.2 b).1).1, rfl⟩
   have ev : ∀ {κ : Type} [Fintype κ] {L : Matrix (Fin n) κ μ.M} {A : Matrix κ κ μ.M} {A₀}, (∀ i j, L i j ∈ μ.O y) → entrywiseSpecializes μ y A A₀ →
@@ -224,7 +224,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
     (entrywiseSpecializes.mul hy (fun i j => value_of_action_at_fixed_point p f hy (o i j)) hAdapted17 i j).2.symm.trans ((congrArg (μ.val y) (congrFun₂ q i j)).trans
       (entrywiseSpecializes.mul hy hDeltaMatrixLocal (fun i j => ⟨o i j, rfl⟩) i j).2)
   have hEMatrixLocal : entrywiseSpecializes μ y e (e.map (μ.val y)) := fun j k => ⟨((h2 a j).2 k).2.2.1, rfl⟩
-  have v1 := ev (L := of (c.row [])) (row_mem2 r []) (entrywiseSpecializes.const hy (criterion_of_coordinate_denominators α)) (Matrix.ext fun b k => (congrFun (hRowVecMul b) k).trans (Finset.sum_apply _ _ _))
+  have v1 := ev (L := of (c.row [])) (row_mem2 r []) (entrywiseSpecializes.const hy (ratMatrixToComplex α)) (Matrix.ext fun b k => (congrFun (hRowVecMul b) k).trans (Finset.sum_apply _ _ _))
   have v2 := ev (fun i j => (h2 i j).1.1) hEMatrixLocal hLMul
   obtain ⟨X, hX⟩ := exists_right_inverse_of_full_rank rk
   have hJetsLocalTrivial : ∀ u a k, P.jets u a k ∈ μ.O y ∧ IsTrivialOn (P.jets u a k) := fun u a => by
@@ -256,7 +256,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
     obtain ⟨π, p⟩ := μ.pull _ (hZero5 hPullData)
     rw [map_ofReal_realMatrix] at p
     have fx := row_invariant_of_fixed_coords (isAutomorphism_ratCast_of_admissible hPullData).1 p fun b => (h1 b).2.1 γ m π p
-    have : (π ∘ ρ) ᵥ* (criterion_of_coordinate_denominators (castMap2 γ)).map (algebraMap ℂ μ.M) = ρ := by
+    have : (π ∘ ρ) ᵥ* (ratMatrixToComplex (castMap2 γ)).map (algebraMap ℂ μ.M) = ρ := by
       rw [show π ∘ ρ = π ∘ c.row u a - ∑ i, η i • (π ∘ c.row (w i) (b i)) from funext fun k => by
         simp [ρ, fun i => (hJetVecMulLocalTrivial i).2 γ m π p], sub_vecMul, sum_vecMul]
       simp only [smul_vecMul, fx, ρ]
@@ -268,10 +268,10 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
     (w := -(R₀ *ᵥ x₀)) (by
       rw [map_neg, neg_eq_zero, toLin'_apply, sub_mulVec, smul_mulVec, one_mulVec, ← mulVec_smul, ← q, mulVec_mulVec, mulVec_mulVec]
       exact sub_eq_zero.2 (congrArg (· *ᵥ x₀) v1.symm))
-  have co := fun (A : SquareMatrix D.n ℂ) o hAdapted17 fl hLMul => normalize_with_positions (Γ := fun i => fromBlocks 0 0 0 (P.Γ i)) (A := fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e)
+  have co := fun (A : SquareMatrix D.n ℂ) o hAdapted17 fl hLMul => exists_covariantDerivative_stable_submodule (Γ := fun i => fromBlocks 0 0 0 (P.Γ i)) (A := fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e)
     (l := fun b => Sum.elim (c.row [] b) (P.l b)) r p f o (A₀ := fromBlocks A 0 0 (e.map (μ.val y))) hAdapted17 fl hLMul e0 e1 hz dt
     (u := Sum.elim x₀ x') (m := m + 1) v
-  generalize criterion_of_coordinate_denominators α = A at hRowVecMul q
+  generalize ratMatrixToComplex α = A at hRowVecMul q
   have c1 : ∀ i, (fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e).map (c.δ i) + fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e * fromBlocks 0 0 0 (P.Γ i) =
       (∑ j, c.δ i (π (c.t j)) • (fromBlocks 0 0 0 (P.Γ j)).map π) * fromBlocks (A.map (algebraMap ℂ μ.M)) 0 0 e := fun i => by
     ext (j | j) (k | k)
@@ -291,7 +291,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
       cases j <;> cases k; exacts [zero_mem _, zero_mem _, zero_mem _, ((h2 _ _).2 _).1]⟩)
     (fun j k => by cases j <;> cases k; exacts [consistentBlockSum.const hy _, consistentBlockSum.topPath hy, consistentBlockSum.topPath hy, hEMatrixLocal _ _]) c1 c2 hBlockPowMulVecZero fun b => by
       rw [Sum.comp_elim, sumElim_dotProduct_sumElim]; exact add_eq_zero_iff_neg_eq.2 (congrFun a1 b).symm
-  have hBlockOperatorApply : ∀ i (s : Vec2 D.n μ.M) (t : Vec2 N μ.M), o097893 c (fun i => fromBlocks 0 0 0 (P.Γ i)) i (Sum.elim s t) =
+  have hBlockOperatorApply : ∀ i (s : Vec2 D.n μ.M) (t : Vec2 N μ.M), covariantDerivative c (fun i => fromBlocks 0 0 0 (P.Γ i)) i (Sum.elim s t) =
       Sum.elim (c.δ i ∘ s) (c.δ i ∘ t + t ᵥ* P.Γ i) := fun i s t => by ext (k | k) <;> simp [covariant_derivative_apply, vecMul_fromBlocks]
   have hRowJetMem : ∀ u a, Sum.elim (c.row u a) (P.jets u a) ∈ S := fun u a => by
     induction u with

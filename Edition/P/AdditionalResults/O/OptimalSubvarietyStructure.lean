@@ -159,7 +159,7 @@ theorem finiteOptimalCover_of (h : FinitenessConditions (forms2 Γ) Γ) (f : Few
   · obtain ⟨Q, hSubsetQ, hQMaximal⟩ := exists_maximal_superset h (P := fun Y => IsSpecialSet Γ Y ∧ Y ⊆ V) (fun Y p => h.2.1 Y p.1) ⟨a, b⟩
     exact ⟨Q, (Set.Finite.mem_toFinset _).2 hQMaximal, hSubsetQ⟩
 
-theorem few_optimal_variant (h : FinitenessConditions (forms2 Γ) Γ) (hn : ∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ ≠ 0) (f : FewOptimal2 Γ K M ω ω' V) :
+theorem few_optimal_variant (h : FinitenessConditions (forms2 Γ) Γ) (hn : ∀ τ ∈ siegelProof g, thetaConstantAtLevel M τ ≠ 0) (f : FewOptimal2 Γ K M ω ω' V) :
     CurveOrbitFiniteness Γ K M ω ω' V := fun hV d S l => by
   classical
   choose! p hp using fun (W : Set (CoordinateFamily g)) (hW : Optimal2 (forms2 Γ) Γ V W) => hW.1.2.1
@@ -175,17 +175,17 @@ theorem few_optimal_variant (h : FinitenessConditions (forms2 Γ) Γ) (hn : ∀ 
   refine ⟨⟨p W, Finset.mem_image_of_mem p ((Set.Finite.mem_toFinset _).2 o), e _ (hp W o) m⟩, ?_, T₀,
     ⟨⟨l₀.1.1, l₀.1.2 m⟩, fun T' t' => l₀.2 ⟨t'.1, (e τ m).trans (orbit_subset_of_closed h (h.2.1 T' t'.1).1 t'.2)⟩⟩, c⟩
   obtain ⟨c₀, h0⟩ := Function.ne_iff.1 (hn τ (sub2 hV.1 hτ.1))
-  obtain ⟨L, l1, hFinrank11, hContains6⟩ := image_finitely_generated_pow K.toSubfield Finset.univ (ratio_const_of_sq_eq M c₀ τ) (n := ⌊ω⌋₊) fun i => by
+  obtain ⟨L, l1, hFinrank11, hContains6⟩ := image_finitely_generated_pow K.toSubfield Finset.univ (valueRatio M c₀ τ) (n := ⌊ω⌋₊) fun i => by
     obtain ⟨k, P, k1_2, k2, hLower8, hPowEq19⟩ := hDimProp ![c₀, i]
-    obtain ⟨L, a, b, c⟩ := ratio_finitely_generated K.toSubfield k2 hLower8 (x := bound_of_combined_polynomial_families M τ ∘ ![c₀, i]) h0 (hPowEq19 τ m)
+    obtain ⟨L, a, b, c⟩ := ratio_finitely_generated K.toSubfield k2 hLower8 (x := thetaConstantAtLevel M τ ∘ ![c₀, i]) h0 (hPowEq19 τ m)
     exact ⟨L, a, b.trans (Nat.le_floor k1_2), c⟩
   refine ⟨L, l1, by simpa [two_mul] using hFinrank11, fun c₁ c => ?_⟩
   have := div_mem (hContains6 ⟨c, Finset.mem_univ c, rfl⟩) (hContains6 ⟨c₁, Finset.mem_univ c₁, rfl⟩)
-  rwa [ratio_const_of_sq_eq, ratio_const_of_sq_eq, div_div_div_cancel_right₀ h0] at this
+  rwa [valueRatio, valueRatio, div_div_div_cancel_right₀ h0] at this
 
 theorem exists_independent_coordinates (f : IsTrivialOn) (hl : GradingRep g M 𝒯) (hG : NormalizedThetaGaloisAtLevel g M) (hΓ : Over Γ M) (hV : Subvariety2 (forms2 Γ) V) :
     ∃ c : Fin (dim (forms2 Γ) V + 1) → LayeredIndex g M, ∀ (k : ℕ) (P : MvPolynomial (Fin (dim (forms2 Γ) V + 1)) ℂ), P.IsHomogeneous k →
-      (∀ τ ∈ V, eval (bound_of_combined_polynomial_families M τ ∘ c) P = 0) → P = 0 := by
+      (∀ τ ∈ V, eval (thetaConstantAtLevel M τ ∘ c) P = 0) → P = 0 := by
   have hInput := f.bounded8 g M 𝒯 hl
   obtain ⟨hno, hAux⟩ := f.hFieldInput _ _ _ _ _ hInput
   obtain ⟨-, -, hidx, -, hTransform, hinv, -, -⟩ := f.hSecondAux2 g M 𝒯 hl
@@ -206,7 +206,7 @@ theorem exists_independent_coordinates (f : IsTrivialOn) (hl : GradingRep g M �
   rw [← ev, hj (bind₁ (Fin.cons 1 X) P) ?_, map_zero]
   rintro _ ⟨τ, ⟨t1, t2⟩, rfl⟩
   rw [aeval_rename, ev]
-  exact (mul_eq_zero.1 ((eval_dehomogenize hP (x := bound_of_combined_polynomial_families M τ ∘ Fin.cons c₀ j) t2).symm.trans (h τ (o.2.1 t1)))).resolve_left
+  exact (mul_eq_zero.1 ((eval_dehomogenize hP (x := thetaConstantAtLevel M τ ∘ Fin.cons c₀ j) t2).symm.trans (h τ (o.2.1 t1)))).resolve_left
     (pow_ne_zero _ t2)
 
 theorem optimal_bound_of_few_optimal (x : IsTrivialOn) (hl : GradingRep g M 𝒯) (hG : NormalizedThetaGaloisAtLevel g M) (hΓ : Over Γ M) (h : FinitenessConditions (forms2 Γ) Γ)
@@ -215,7 +215,7 @@ theorem optimal_bound_of_few_optimal (x : IsTrivialOn) (hl : GradingRep g M 𝒯
   obtain ⟨c, hc⟩ := exists_independent_coordinates x hl hG hΓ hV
   let s := f.1.toFinset.filter fun W => dim (forms2 Γ) W < dim (forms2 Γ) V
   have key : ∀ W ∈ s, ∃ (k : ℕ) (P : MvPolynomial (Fin (dim (forms2 Γ) V + 1)) ℂ), (k : ℝ) ≤ ω ∧ P ≠ 0 ∧ P.IsHomogeneous k ∧
-      (∀ m, P.coeff m ∈ K.toSubfield) ∧ ∀ τ ∈ W, eval (bound_of_combined_polynomial_families M τ ∘ c) P = 0 := fun W hW => by
+      (∀ m, P.coeff m ∈ K.toSubfield) ∧ ∀ τ ∈ W, eval (thetaConstantAtLevel M τ ∘ c) P = 0 := fun W hW => by
     obtain ⟨a, b⟩ := Finset.mem_filter.1 hW
     have le : dim (forms2 Γ) W + 2 ≤ dim (forms2 Γ) V + 1 := by omega
     obtain ⟨e, P, k1_2, k2, ⟨⟨k, hLower8, hPowEq19⟩, hMulLe⟩, hPFinal⟩ := (f.2.2 W (f.1.mem_toFinset.1 a)).1 (c ∘ Fin.castLE le)
@@ -254,7 +254,7 @@ theorem combine_explicit_coordinate_bounds (x : IsTrivialOn) (zp : ZilberPink2) 
   coordinate_bounds_upgrade x zp (good g M hM hd).grading_rep (good g M hM hd).is_galois_of_algebraic_alg_closed (e g M hM hd)
 
 theorem two_variety_result_of_hypotheses (x : IsTrivialOn) (hq : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T) (good : unipotentGrowth) (hTheta26 : ExplicitProjectionEntryBound) (exists_scheme_bound_of_orthogonality : KernelAndDescentFromGrowthBounds)
-    (eqn : ThetaRatioEquationsFromGrowthBounds) (ht : algebraicRelationHeightBound) (hcLe2 : torsionLevelFromDescentBounds) : importedTwoVarietyStatement := by
+    (eqn : ThetaRatioEquationsFromGrowthBounds) (ht : algebraicRelationHeightBound) (hcLe2 : torsionLevelFromDescentBounds) : MinimalSpecialSetComplexityBound := by
   intro g M hM hd Γ hΓ d τ hτ hTauAux
   have hGoodAtM := good g M hM hd
   generalize hb : E 20 M = b at hGoodAtM
@@ -269,7 +269,7 @@ theorem two_variety_result_of_hypotheses (x : IsTrivialOn) (hq : ∀ g M, 0 < M 
   have hEstimate : projectionEntryBound g (1 / N.reduce2 g) (E (3 + (40 + 30)) b) := (hTheta26 g _ b hGoodComponent hGoodAtM.le_bound (one_div_pos.2 hNValuePos)
     (by rw [one_div, inv_inv]; exact_mod_cast hGoodAtM.red.2.2)).mono (real_le_E_of_le_E le_rfl)
   have k : 2 * E (3 + (40 + 30)) b + 3 ≤ ackermannBound2 M := by
-    refine le_trans (exists_power_series_correction hGoodComponent (Le.add (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)) Le.discriminant_estimates_le_bound)) ?_
+    refine le_trans (le_E_succ_of_Le hGoodComponent (Le.add (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)) Le.discriminant_estimates_le_bound)) ?_
     rw [← hb, E_comp]
     exact (iterate_le_ack_five (lt_ack_right 5 M).le _).trans (ack_le_ack le_rfl (by norm_num))
   clear h e1 e2 hb
@@ -281,7 +281,7 @@ theorem two_variety_result_of_hypotheses (x : IsTrivialOn) (hq : ∀ g M, 0 < M 
   have d1 : 1 ≤ d := by
     obtain ⟨L, _, hFinrankLe, -⟩ := hTauAux
     exact Module.finrank_pos.trans_le hFinrankLe
-  refine ⟨relfinrank_bounds_of_orbit_card Γ (pointSpecialClosure M τ), ⟨⟨(special_iff_exists_level_special x.hLTwo hGoodAtM.grading_rep hΓ _).2 ⟨_, l.1.1, rfl⟩, 1, Γ.one_mem, τ, l.1.2, (action_one3 τ).symm⟩,
+  refine ⟨orbitSet Γ (pointSpecialClosure M τ), ⟨⟨(special_iff_exists_level_special x.hLTwo hGoodAtM.grading_rep hΓ _).2 ⟨_, l.1.1, rfl⟩, 1, Γ.one_mem, τ, l.1.2, (action_one3 τ).symm⟩,
     fun S' hS' => ?_⟩, complexity_bound_of_orbit_count x hGoodAtM.grading_rep hΓ (fun τ hτ => (hGoodAtM.red.1 τ hτ).imp fun _ => hGoodAtM.red.2.1 _) hEstimate
       ((hlProp n).2 ⟨𝔥, h1, h2, h3⟩) ?_⟩
   · obtain ⟨S₀, s0, rfl⟩ := (special_iff_exists_level_special x.hLTwo hGoodAtM.grading_rep hΓ _).1 hS'.1

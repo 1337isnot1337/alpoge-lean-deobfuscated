@@ -30,13 +30,13 @@ theorem tower_mono_base (k : ℕ) {x y : ℕ} (h : x ≤ y) : slotDegree k x ≤
   | zero => exact h
   | succ k ih => rw [tower_succ2, tower_succ2]; exact Nat.pow_le_pow_right (by norm_num) ih
 
-theorem ContainsSpecialLinear2.mono {M M' : ℕ} (h : ContainsSpecialLinear2 M) (h' : M ≤ M') : ContainsSpecialLinear2 M' := le_trans h h'
+theorem ScaleAtLeast65536.mono {M M' : ℕ} (h : ScaleAtLeast65536 M) (h' : M ≤ M') : ScaleAtLeast65536 M' := le_trans h h'
 
-theorem ContainsSpecialLinear2.slotDegree {M : ℕ} (h : ContainsSpecialLinear2 M) (k : ℕ) : ContainsSpecialLinear2 (slotDegree k M) := h.mono (exponent_le_slotDegree k M)
+theorem ScaleAtLeast65536.slotDegree {M : ℕ} (h : ScaleAtLeast65536 M) (k : ℕ) : ScaleAtLeast65536 (slotDegree k M) := h.mono (exponent_le_slotDegree k M)
 
-theorem ContainsSpecialLinear2.real_ceiling_bound {M : ℕ} (h : ContainsSpecialLinear2 M) : (65536 : ℝ) ≤ M := by exact_mod_cast (show 65536 ≤ M from h)
+theorem ScaleAtLeast65536.real_ceiling_bound {M : ℕ} (h : ScaleAtLeast65536 M) : (65536 : ℝ) ≤ M := by exact_mod_cast (show 65536 ≤ M from h)
 
-theorem ContainsSpecialLinear2.twice_pow_le {M : ℕ} (h : ContainsSpecialLinear2 M) {c : ℕ} (hc : c ≤ 1000) : M ^ c ≤ 2 ^ M := by
+theorem ScaleAtLeast65536.twice_pow_le {M : ℕ} (h : ScaleAtLeast65536 M) {c : ℕ} (hc : c ≤ 1000) : M ^ c ≤ 2 ^ M := by
   have h' : 65536 ≤ M := h
   obtain ⟨q, hq⟩ : ∃ q, q = M / 1000 := ⟨_, rfl⟩
   have hqLower3 : 65 ≤ q := by omega
@@ -50,10 +50,10 @@ theorem ContainsSpecialLinear2.twice_pow_le {M : ℕ} (h : ContainsSpecialLinear
     _ = 2 ^ (q * c) := by rw [← pow_mul]
     _ ≤ 2 ^ M := Nat.pow_le_pow_right (by norm_num) (by nlinarith [Nat.div_mul_le_self M 1000])
 
-theorem up {M k c a : ℕ} (h : ContainsSpecialLinear2 M) (hc : c ≤ 1000) (ha : a ≤ slotDegree k M ^ c) : a ≤ slotDegree (k + 1) M :=
+theorem up {M k c a : ℕ} (h : ScaleAtLeast65536 M) (hc : c ≤ 1000) (ha : a ≤ slotDegree k M ^ c) : a ≤ slotDegree (k + 1) M :=
   le_trans ha (by rw [tower_succ2]; exact (h.slotDegree k).twice_pow_le hc)
 
-theorem pow_le_tower_add_two {M k c a b : ℕ} (h : ContainsSpecialLinear2 M) (hc : c ≤ 999) (ha : a ≤ slotDegree (k + 1) M)
+theorem pow_le_tower_add_two {M k c a b : ℕ} (h : ScaleAtLeast65536 M) (hc : c ≤ 999) (ha : a ≤ slotDegree (k + 1) M)
     (hb : b ≤ slotDegree k M ^ c) : a ^ b ≤ slotDegree (k + 2) M := by
   rw [tower_succ2] at ha
   calc a ^ b ≤ (2 ^ slotDegree k M) ^ b := Nat.pow_le_pow_left ha b
@@ -65,15 +65,15 @@ theorem pow_le_tower_add_two {M k c a b : ℕ} (h : ContainsSpecialLinear2 M) (h
 theorem tower_zero (M : ℕ) : T 0 M = M := rfl
 theorem T_slotDegree (a b M : ℕ) : T a (slotDegree b M) = T (a + b) M := by unfold T; rw [tower_comp]
 theorem T_succ (k M : ℕ) : T (k + 1) M = 2 ^ slotDegree k M := by unfold T; rw [tower_succ2]; push_cast; rfl
-theorem lower_bound_le_tower {M : ℕ} (h : ContainsSpecialLinear2 M) (k : ℕ) : (65536 : ℝ) ≤ T k M := (h.slotDegree k).real_ceiling_bound
+theorem lower_bound_le_tower {M : ℕ} (h : ScaleAtLeast65536 M) (k : ℕ) : (65536 : ℝ) ≤ T k M := (h.slotDegree k).real_ceiling_bound
 theorem T_mono_height {a b : ℕ} (h : a ≤ b) (M : ℕ) : T a M ≤ T b M := by
   unfold T; exact_mod_cast tower_mono_height h M
 theorem tower_mono_base2 (k : ℕ) {x y : ℕ} (h : x ≤ y) : T k x ≤ T k y := by
   unfold T; exact_mod_cast tower_mono_base k h
-theorem T_pow_le_succ {M k c : ℕ} (h : ContainsSpecialLinear2 M) (hc : c ≤ 1000) : T k M ^ c ≤ T (k + 1) M := by
+theorem T_pow_le_succ {M k c : ℕ} (h : ScaleAtLeast65536 M) (hc : c ≤ 1000) : T k M ^ c ≤ T (k + 1) M := by
   unfold T; exact_mod_cast up h hc le_rfl
 
-theorem exp_le_T_add_two {M k c : ℕ} {x : ℝ} (h : ContainsSpecialLinear2 M) (hc : c ≤ 999) (hx : x ≤ T k M ^ c) :
+theorem exp_le_T_add_two {M k c : ℕ} {x : ℝ} (h : ScaleAtLeast65536 M) (hc : c ≤ 999) (hx : x ≤ T k M ^ c) :
     Real.exp x ≤ T (k + 2) M := by
   have h3 : (3 : ℕ) ≤ slotDegree (k + 1) M := le_trans (by norm_num) (show 65536 ≤ _ from h.slotDegree (k + 1))
   have h1 : 3 ^ (slotDegree k M ^ c) ≤ slotDegree (k + 2) M := pow_le_tower_add_two h hc h3 le_rfl

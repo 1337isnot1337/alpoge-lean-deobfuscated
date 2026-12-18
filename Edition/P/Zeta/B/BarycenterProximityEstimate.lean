@@ -87,22 +87,22 @@ theorem dist_barycenter_le_and_volume_zero (hH : Quantitative2.BandApproximantEx
   obtain ⟨-, -, lie_statement_of_inputs, hGrowthAux6, hFrobSpec⟩ := hGrowth E (hO growthThreshold (by omega)) F
   have hNormX : norm2 (E.ℛ.evalOrZero F.exceptionRateNNReal F.q F.X) ≤ E.Z :=
     le_of_sq_bound (normOf_nonneg _) hZPos.le (hStageGain E (hO stageConst (by omega)) F.m F.q F.exceptionRateNNReal F.X lie_statement_of_inputs hX)
-  have hDistSqLeZSq : F.dist_sq_le_of_segment ^ 2 ≤ E.Z ^ 2 := hStageGain E (hO stageConst (by omega)) F.m F.q F.c F.X hFrobSpec hX
+  have hDistSqLeZSq : F.evalNorm ^ 2 ≤ E.Z ^ 2 := hStageGain E (hO stageConst (by omega)) F.m F.q F.c F.X hFrobSpec hX
   have hsS : norm2 (coneSum Finset.univ fun j => E.ℛ.evalOrZero F.s F.q₁ (F.coords3 j)) ≤ E.Z ^ (κ + 1) :=
     hEleven E (hO constStage (by omega)) (ν := Fin F.M) F.m (fun _ => F.s) (fun _ => F.q₁) F.coords3
       (by simpa using hMEstimate) (fun _ => hGrowthAux6) hXsMem
   have hδ : 0 < (E.Z ^ (2 * K + 3))⁻¹ := inv_pos.2 (hZPowPos _)
   have hδ1 : (E.Z ^ (2 * K + 3))⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeZ)
-  have hρ : F.varianceTerm ≤ F.dist_sq_le_of_segment ^ 2 := by
+  have hρ : F.varianceTerm ≤ F.evalNorm ^ 2 := by
     have h0 : 0 ≤ (F.M : ℝ)⁻¹ := by positivity
-    show F.dist_sq_le_of_segment ^ 2 * (1 - (F.M : ℝ)⁻¹) ≤ F.dist_sq_le_of_segment ^ 2
-    nlinarith [mul_nonneg (sq_nonneg F.dist_sq_le_of_segment) h0]
+    show F.evalNorm ^ 2 * (1 - (F.M : ℝ)⁻¹) ≤ F.evalNorm ^ 2
+    nlinarith [mul_nonneg (sq_nonneg F.evalNorm) h0]
   have hDistSqBound2 : ∀ j, dist (F.gatheredCopy j) F.averageCopy ^ 2 ≤ F.varianceTerm + (E.Z ^ (2 * K + 3))⁻¹ :=
     fun j => h7 E (hO lowerConst (by omega)) F hMEstimate j
   have hc : ∀ j, dist (F.gatheredCopy j) F.averageCopy ≤ Real.sqrt (F.varianceTerm + (E.Z ^ (2 * K + 3))⁻¹) :=
     fun j => (le_abs_self _).trans (Real.abs_le_sqrt (hDistSqBound2 j))
-  have hNormCentral : norm2 F.averageCopy ^ 2 ≤ F.dist_sq_le_of_segment ^ 2 / F.M + (E.Z ^ (2 * K + 3))⁻¹ := hAuxBound E (hO cEight (by omega)) F hMEstimate
-  have hDivLe : F.dist_sq_le_of_segment ^ 2 / F.M ≤ E.Z ^ 2 := (div_le_self (sq_nonneg _) hMOne).trans hDistSqLeZSq
+  have hNormCentral : norm2 F.averageCopy ^ 2 ≤ F.evalNorm ^ 2 / F.M + (E.Z ^ (2 * K + 3))⁻¹ := hAuxBound E (hO cEight (by omega)) F hMEstimate
+  have hDivLe : F.evalNorm ^ 2 / F.M ≤ E.Z ^ 2 := (div_le_self (sq_nonneg _) hMOne).trans hDistSqLeZSq
   have hNormLeZAddOne : norm2 F.averageCopy ≤ E.Z + 1 := le_of_sq_bound (normOf_nonneg _) (by linarith) (by nlinarith)
   have hDistLeZAddOne : ∀ j, dist (F.gatheredCopy j) F.averageCopy ≤ E.Z + 1 := fun j =>
     le_of_sq_bound dist_nonneg (by linarith) (by nlinarith [hDistSqBound2 j])

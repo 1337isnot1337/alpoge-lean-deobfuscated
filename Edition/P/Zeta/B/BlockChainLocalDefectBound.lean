@@ -75,7 +75,7 @@ theorem block_index_from_range {b t : ℕ} (hb : 1 ≤ b) (hBDvd : b ∣ 2 * F.r
 theorem jet_image_le_chain (ℓ : Nat.Primes) {b : ℕ} (hb : 1 ≤ b) (hBDvd : b ∣ 2 * F.radius8)
     (B : ℕ → SaturatedFamily A.M) {t : ℕ} (ht : t < 2 * F.radius8 / b) (e : ℕ) :
     (A.placeImage ℓ ((B (2 * F.radius8 - t * b)).b e)).map (F.taylorCoeffMatrix2 b e) ≤
-      (chain_of_normal (A.pl ℓ).T (A.placeImage ℓ ((F.stackedSampledJets b B).map (intMatrixCast ℚ F.nodeInterpolationMatrix))) (fun s => divCoeffMatrix F b (s * b)) t).map
+      (comapChain (A.pl ℓ).T (A.placeImage ℓ ((F.stackedSampledJets b B).map (intMatrixCast ℚ F.nodeInterpolationMatrix))) (fun s => divCoeffMatrix F b (s * b)) t).map
         (divCoeffMatrix F b (t * b)) := by
   obtain ⟨hR, hi⟩ := block_index_from_range F hb hBDvd ht
   rw [← divCoeffMatrix_mul_lift F (m := t * b) hR e, ← SubmoduleModel.Sub.map_map2]
@@ -86,7 +86,7 @@ theorem jet_image_le_chain (ℓ : Nat.Primes) {b : ℕ} (hb : 1 ≤ b) (hBDvd : 
   have hq := map_lift_le_map_projector F hb hBDvd B hi e
   rw [hsub] at hq
   suffices h : ∀ s ≤ t, (A.placeImage ℓ ((B (2 * F.radius8 - t * b)).b e)).map (lift F (t * b) e) ≤
-      chain_of_normal (A.pl ℓ).T (A.placeImage ℓ ((F.stackedSampledJets b B).map (intMatrixCast ℚ F.nodeInterpolationMatrix))) (fun s => divCoeffMatrix F b (s * b)) s from
+      comapChain (A.pl ℓ).T (A.placeImage ℓ ((F.stackedSampledJets b B).map (intMatrixCast ℚ F.nodeInterpolationMatrix))) (fun s => divCoeffMatrix F b (s * b)) s from
     h t le_rfl
   intro s
   induction s with
@@ -158,9 +158,9 @@ theorem local_defect_lower_bound3 (ℓ : Nat.Primes) {b : ℕ} (hb : 1 ≤ b) (h
     rw [hN2, hWeightedNodeSumEq, ENNReal.ofReal_sum_of_nonneg hy]
     refine (ofReal_sum_le_sum_ofReal _ _).trans ?_
     refine (Finset.sum_le_sum (g := fun t => (A.pl ℓ).T.rel
-        ((chain_of_normal (A.pl ℓ).T (A.placeImage ℓ ((F.stackedSampledJets b B).map (intMatrixCast ℚ F.nodeInterpolationMatrix))) (fun s => divCoeffMatrix F b (s * b)) t).map
+        ((comapChain (A.pl ℓ).T (A.placeImage ℓ ((F.stackedSampledJets b B).map (intMatrixCast ℚ F.nodeInterpolationMatrix))) (fun s => divCoeffMatrix F b (s * b)) t).map
           (divCoeffMatrix F b (t * b)))
-        ((chain_of_normal (A.pl ℓ).T ((A.placeImage ℓ (F.stackedSampledJets b B)).map F.nodeInterpolationMatrix) (fun s => divCoeffMatrix F b (s * b)) t).map
+        ((comapChain (A.pl ℓ).T ((A.placeImage ℓ (F.stackedSampledJets b B)).map F.nodeInterpolationMatrix) (fun s => divCoeffMatrix F b (s * b)) t).map
           (divCoeffMatrix F b (t * b))) +
         ENNReal.ofReal (∑ v, F.localValuationWeight ℓ v * ZeroEstimates.localDefect2 ℓ (B (2 * F.radius8 - t * b)) (F.node v : ZMod ℓ) b) +
         ENNReal.ofReal ε) fun t ht => ?_).trans ?_

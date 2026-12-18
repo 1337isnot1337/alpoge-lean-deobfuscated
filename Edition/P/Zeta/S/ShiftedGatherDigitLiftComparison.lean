@@ -132,7 +132,7 @@ theorem gram_shifted_le_digit_lift : ∀ κ k : ℕ, ∃ k' c : ℕ, ∀ E : Zer
   have hLiftedDWComparison := ZetaTheory.RealizationSystem.dist_gather_box_sum_affine_le E.ℛ (a := c) (X := D'') (X' := W) (Z := zFamily) hν (by omega)
     (fun i => hShiftChainOfSpec (hCAtTop i)) (fun i => (hCAtTop i).2.2.2.2) (fun i => (hCAtTop i).2.2.2.2) hUc hWCoordNondeg
     (by rw [AuxiliaryTheory.PrimeCoordinates.Uniform2.H hZNondeg]; exact hHZ) (fun _ => 1) (fun _ => Or.inl rfl)
-    (fun i z => lift2 (E.w.right_independent_of_basis_change 1) (z i)) hiv
+    (fun i z => lift2 (E.w.galoisConjugateBasis 1) (z i)) hiv
   have hHeightTransfer := ZetaTheory.ImportedHeightTransferSite.gram_reduce_le_add_norm_mul_dist E.S hPartitionZSpec hu' hu'' ho' hOBound hKA hLiftedDCancelsOnSteps hWCancelsOnSteps hLiftedDWComparison
   have hZIndepD : AuxiliaryTheory.PrimeCoordinates.Indep zFamily dFamily2 :=
     (AuxiliaryTheory.PrimeCoordinates.Uniform2.linear_independent_of_cover hZDHNondeg).mono (AuxiliaryTheory.PrimeCoordinates.Locality.factors_through_self _)

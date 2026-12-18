@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the graph sizes of a lookup shifted by selected input bits and a test comparing
-selected coordinates with a fixed vector.
+Bounds graph size by 2000·2^l·(l+2)^3 for the shifted lookup x(u(p + x ∘ sh))
+and by 5k + 1 for the indicator of equality with a fixed k-bit string.
 -/
 
 module
@@ -22,10 +22,10 @@ variable {ι : Type} {l bitCount : ℕ}
 
 lemma shifted_lookup_graph_size (sh : Fin l → ι) (u : BinaryVector l → ι) :
     hasGraphSizeBound (1000 * (2 ^ l + 2 ^ l) * (l + 1 + 1) * (l + 1 + 1) ^ 2) fun x p => x (u (p + fun i => x (sh i))) := by
-  have hSumIndexAux := circuit_lookup_eq (ι := ι ⊕ BinaryVector l) (σ := l + 1) (J := BinaryVector l) (K1 := Fin l) (K2 := Unit)
+  have hLookupBound := circuit_lookup_eq (ι := ι ⊕ BinaryVector l) (σ := l + 1) (J := BinaryVector l) (K1 := Fin l) (K2 := Unit)
     (by simp [pow_succ]; omega) (fun p i => (DependsOnOneCoord.coord3 (Sum.inl (sh i))).map (p i + ·))
     (fun p _ => DependsOnOneCoord.coord3 (.inr p)) fun p _ => DependsOnOneCoord.coord3 (.inl (u p))
-  refine hSumIndexAux.mono (by simp) fun x => bool_indicator_congr ?_
+  refine hLookupBound.mono (by simp) fun x => bool_indicator_congr ?_
   simp only [funext_iff, forall_const]
   rfl
 
@@ -35,7 +35,7 @@ lemma coordinate_equality_graph_size (baseSelection : Fin bitCount → ι) (c : 
       x (.inl (baseSelection i)) - c i) (b := fun _ => 0)
     (fun i => (DependsOnOneCoord.coord3 (Sum.inl (baseSelection i))).map (· - c i)) (fun _ =>
         DependsOnOneCoord.const _) (DependsOnOneCoord.const 1) (DependsOnOneCoord.coord3 (.inr ()))
-  refine congr_fun2 cmp fun x => bool_indicator_congr ?_
+  refine hasSizeBound_of_pointwise_eq cmp fun x => bool_indicator_congr ?_
   have zero : binaryEncode (0 : Fin bitCount → F) = 0 := by simp [binaryEncode_eq_sum]
   have gate : binaryEncode (fun i => x (.inl (baseSelection i)) - c i) = binaryEncode (0 : Fin bitCount → F) ↔
       (fun i => x (.inl (baseSelection i))) = c := by

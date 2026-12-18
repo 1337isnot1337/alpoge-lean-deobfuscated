@@ -96,10 +96,10 @@ theorem card [FiniteDimensional ℂ 𝔤] : #{j | w j = 0} = Fintype.card ι := 
   exact congrArg (fun W : Submodule ℂ 𝔤 => Module.finrank ℂ W) (le_antisymm (Submodule.span_le.2 (Set.range_subset_iff.2 fun j =>
     h.tor _ j.2)) fun y m => mem_of_basis_support_mem B fun j n => Submodule.subset_span ⟨⟨j, h.wt (fun x => by
       simpa using congrArg Subtype.val (trivial_lie_zero H H x ⟨y, m⟩)) n⟩, rfl⟩)
-theorem perm_apply_eq_of_fixes_torsion (m : y ∈ Lie.perm_apply_eq_of_fixes_torsion x.1) (n : B.repr y j ≠ 0) : ∃ t : ℤ, ∑ k, w j k * b.baseSupp k x = t := by_contra fun z =>
+theorem perm_apply_eq_of_fixes_torsion (m : y ∈ Lie.adIntEigenspaceSum x.1) (n : B.repr y j ≠ 0) : ∃ t : ℤ, ∑ k, w j k * b.baseSupp k x = t := by_contra fun z =>
   n (LinearMap.mem_ker.1 ((iSup_le fun t y e => LinearMap.mem_ker.2 (by_contra fun n => z ⟨t, h.sup2 (y := y)
-    (Module.End.mem_eigenspace_iff.1 e :) n⟩) : Lie.perm_apply_eq_of_fixes_torsion x.1 ≤ LinearMap.ker (B.coord j)) m) :)
-theorem eigenspaces_sup_eq_top (a : HasBaseSupport b x p) : Lie.perm_apply_eq_of_fixes_torsion x.1 = ⊤ := eq_top_iff.2 fun _ _ => mem_of_basis_support_mem B fun j _ =>
+    (Module.End.mem_eigenspace_iff.1 e :) n⟩) : Lie.adIntEigenspaceSum x.1 ≤ LinearMap.ker (B.coord j)) m) :)
+theorem eigenspaces_sup_eq_top (a : HasBaseSupport b x p) : Lie.adIntEigenspaceSum x.1 = ⊤ := eq_top_iff.2 fun _ _ => mem_of_basis_support_mem B fun j _ =>
   Submodule.mem_iSup_of_mem _ (Module.End.mem_eigenspace_iff.2 (a.sum2 _ ▸ h.norm_charpoly_root_le x j))
 theorem joinedRays {N} (g : CartanDualPairing b.A N) (r : LocalChartData3 b.A v) (a : HasBaseSupport b x (b.A *ᵥ v)) (e : ⁅x.1, y⁆ = (2 : ℂ) • y) (n : B.repr y j ≠ 0) :
     w j = v := by

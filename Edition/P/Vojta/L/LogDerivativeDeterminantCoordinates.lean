@@ -1,6 +1,12 @@
 /- Reading edition
-Expresses logarithmic derivatives through determinant ratios, proves injectivity of the
-chosen coordinates, and transports transcendence bases through algebraic field extensions.
+Expresses logarithmic derivatives through determinant ratios, proves injectivity and
+nonvanishing of coordinates with nonzero log Jacobian determinant, transports
+transcendence bases through algebraic field extensions, and assembles these into
+tower_estimate_of_det_coordinates. It also proves rational point valuation formulas,
+including values on rational casts and a nonarchimedean bound when the denominator
+divides the multiplier.
+Warning: the section name BoundedLinearSystemSolution contains determinant coordinate
+lemmas, not a bounded linear system solution.
 -/
 
 module

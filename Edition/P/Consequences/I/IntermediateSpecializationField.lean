@@ -67,7 +67,7 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
         aeval (Sum.elim (fun u : U => C (c u)) (X : T → MvPolynomial T E)) r = 0) := by
   classical
   choose relPolys hPL hMapLeadingCoeffNe using hinl
-  choose relPoly2 hPR hAbsEstimate using hinr
+  choose relPoly2 hPR hEvalLeadingCoeffNe using hinr
   have hCompEq23 : W ∘ Sum.map Subtype.val Subtype.val =
       Sum.elim (fun u : U => W (.inl u)) fun t : T => W (.inr t) := by
     funext k; cases k <;> rfl
@@ -82,7 +82,7 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
       fun i => dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ (Finset.mem_univ i)) _⟩
     rw [map_mul, map_prod, map_prod]
     refine mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun j _ => ?_)
-      (Finset.prod_ne_zero_iff.mpr fun i _ => hAbsEstimate i)
+      (Finset.prod_ne_zero_iff.mpr fun i _ => hEvalLeadingCoeffNe i)
     rw [aeval_rename]
     exact hMapLeadingCoeffNe j
   have ha : a ≠ 0 := by rintro rfl; exact hacx (map_zero _)
@@ -153,7 +153,7 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
   have hLeadNe : ∀ j, (relPolys j).leadingCoeff ≠ 0 := fun j h => hMapLeadingCoeffNe j (by rw [h, map_zero])
   have hunit : ∀ r : MvPolynomial (U ⊕ T) E, r ∣ a → IsUnit (algebraMap _ (Localization.Away a) r) :=
     fun r hr => isUnit_of_dvd_unit (map_dvd _ hr) (IsLocalization.Away.algebraMap_isUnit a)
-  have hPolynomialEval2 : ∀ (p : Polynomial (MvPolynomial (U ⊕ T) E)) (k : γ ⊕ ι),
+  have hGenIntegral : ∀ (p : Polynomial (MvPolynomial (U ⊕ T) E)) (k : γ ⊕ ι),
       p.eval₂ (selectedVariablesToQuotient E W U T) (Ideal.Quotient.mk _ (X k)) = 0 → p.leadingCoeff ∣ a →
       IsIntegral (Localization.Away a)
         (algebraMap (EvaluationQuotient E W) (Loc E W U T a) (Ideal.Quotient.mk _ (X k))) := by
@@ -181,11 +181,11 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
       refine hp.mul ?_
       cases k with
       | inl j =>
-        refine hPolynomialEval2 _ _ (hFamilyEval j) ?_
+        refine hGenIntegral _ _ (hFamilyEval j) ?_
         rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero]
         · exact haSpec j
         · exact (map_ne_zero_iff _ (rename_injective _ Sum.inl_injective)).mpr (hLeadNe j)
-      | inr i => exact hPolynomialEval2 _ _ (hRelEval i) (hdR i)
+      | inr i => exact hGenIntegral _ _ (hRelEval i) (hdR i)
   haveI : Algebra.IsIntegral (Localization.Away a) (Loc E W U T a) := ⟨fun w => by
     obtain ⟨⟨b, s, n, rfl⟩, rfl⟩ :=
       IsLocalization.mk'_surjective (Submonoid.powers (selectedVariablesToQuotient E W U T a)) w
@@ -226,7 +226,7 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
   haveI : (RingHom.ker ψ).IsPrime := RingHom.ker_isPrime ψ
   let ev : MvPolynomial (U ⊕ T) E →ₐ[E] MvPolynomial T E :=
     aeval (Sum.elim (fun u : U => C (c u)) X)
-  have homogeneousEvaluation : ∀ r, aeval (fun t : T => x t) (ev r) =
+  have hEvalComp : ∀ r, aeval (fun t : T => x t) (ev r) =
       aeval (Sum.elim (fun u : U => c u) fun t : T => x t) r := by
     intro r
     rw [← AlgHom.comp_apply, comp_aeval]
@@ -241,7 +241,7 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
     rw [isUnit_iff_ne_zero, Ne, hEvalZeroIff]
     intro h
     apply hacx
-    rw [← homogeneousEvaluation, h, map_zero]
+    rw [← hEvalComp, h, map_zero]
   let χ : Localization.Away a →+* FractionRing (MvPolynomial T E) := IsLocalization.Away.lift a hEvalUnit
   have hχ : ∀ r : MvPolynomial (U ⊕ T) E, χ (algebraMap _ _ r) = evalHom r := fun r => IsLocalization.Away.lift_eq _ hEvalUnit r
   haveI : (RingHom.ker χ).IsPrime := RingHom.ker_isPrime χ
@@ -257,7 +257,7 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
       rw [map_mul, hz, zero_mul, hχ] at h
       exact h.symm
     have h3 : aeval (Sum.elim (fun u : U => c u) fun t : T => x t) y = 0 := by
-      rw [← homogeneousEvaluation, (hEvalZeroIff y).mp h2, map_zero]
+      rw [← hEvalComp, (hEvalZeroIff y).mp h2, map_zero]
     have h4 := congrArg (fun w => ψ (algebraMap (Localization.Away a) (Loc E W U T a) w)) h1
     simp only [map_mul, hPsiAlgebraMap, h3, map_pow] at h4
     exact (mul_eq_zero.mp h4).resolve_right (pow_ne_zero _ hacx)
@@ -277,7 +277,7 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
     change algebraMap (EvaluationQuotient E W) (Loc E W U T a) (selectedVariablesToQuotient E W U T r) ∈ P ↔ _
     rw [← hcomm, ← hEvalZeroIff, ← hχ r, ← RingHom.mem_ker, hLiesOver.over]
     rfl
-  have hKernelEq : ∀ t, aeval W t = 0 → Θ t = 0 := by
+  have hKerLe : ∀ t, aeval W t = 0 → Θ t = 0 := by
     intro t ht
     rw [hΘ, Ideal.Quotient.eq_zero_iff_mem.mpr (RingHom.mem_ker.mpr ht), map_zero]
     exact P.zero_mem
@@ -307,7 +307,7 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
     dsimp only
     rw [h3]
     exact h2
-  exact ⟨_, inferInstance, inferInstance, inferInstance, Θ, _, hs, hgen, hKernelEq, hspec, hUnitAux2⟩
+  exact ⟨_, inferInstance, inferInstance, inferInstance, Θ, _, hs, hgen, hKerLe, hspec, hUnitAux2⟩
 
 private lemma exists_fraction_field_specialisation {E Ω γ ι D : Type} [Field E] [IsAlgClosed E] [Field Ω] [Algebra E Ω]
     [CommRing D] [IsDomain D] [Algebra E D] (W : γ ⊕ ι → Ω) (c : γ → E) (x : ι → E) (U : Finset γ)

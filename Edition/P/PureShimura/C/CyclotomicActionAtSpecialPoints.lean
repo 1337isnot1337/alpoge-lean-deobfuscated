@@ -15,7 +15,7 @@ namespace PureShimura2.AdicBranch.G
 open Matrix Complex Polynomial Finset PureShimura2.L PureShimura2.hasTranslationInvariantSize
 open Transfer4 (RulePiece queryKey Eqv)
 open LatticeModel (isAdmissibleTorusPoint isFixedTorusConjugate)
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 open Top (TriBits)
 
 def cyclotomicActionAtSpecialPoints (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D → ∀ 𝔱 x, isAdmissibleTorusPoint D 𝔱 x → ∃ (k : TriBits) (N : ℕ), FiniteDimensional ℚ k ∧ 0 < N ∧
@@ -23,12 +23,12 @@ def cyclotomicActionAtSpecialPoints (S : Scheme2) : Prop := ∀ D, Top.IsVariabl
     CombinedMaskIndex (S.C D) σ x x a → (cartan_form_lie_y a).map u.j = 1 + ((u.j z.1.1)⁻¹ - 1) • D.bracket2 x + (u.j z.1.1 - 1) • D.pm x
 
 variable {n : ℕ} {δ : SquareMatrix n ℚ} {b : ℂ} {z : Vec2 n ℂ}
-theorem cast_aeval_matrix (P : ℚ[X]) : criterion_of_coordinate_denominators (aeval δ P) = aeval (criterion_of_coordinate_denominators δ) (P.map (algebraMap ℚ ℂ)) :=
+theorem cast_aeval_matrix (P : ℚ[X]) : ratMatrixToComplex (aeval δ P) = aeval (ratMatrixToComplex δ) (P.map (algebraMap ℚ ℂ)) :=
   ((aeval_map_algebraMap ℂ _ _).trans (aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix δ P)).symm
-theorem ev (h : criterion_of_coordinate_denominators δ *ᵥ z = b • z) (P : ℚ[X]) : criterion_of_coordinate_denominators (aeval δ P) *ᵥ z = aeval b P • z := by rw [cast_aeval_matrix, aeval_mulVec_eigenvector4 h, eval_map_algebraMap]
-theorem cast_zero5 : criterion_of_coordinate_denominators (0 : SquareMatrix n ℚ) = 0 := Matrix.map_zero _ Rat.cast_zero
-theorem mem_roots_iff_eigenvalue : b ∈ mem_roots_map_of_eval_eq_zero δ ↔ ∃ z ≠ 0, criterion_of_coordinate_denominators δ *ᵥ z = b • z := ⟨fun h => by
-  obtain ⟨z, z0, e⟩ := exists_mulVec_eq_zero_iff.2 ((eval_charpoly (criterion_of_coordinate_denominators δ) b).symm.trans
+theorem ev (h : ratMatrixToComplex δ *ᵥ z = b • z) (P : ℚ[X]) : ratMatrixToComplex (aeval δ P) *ᵥ z = aeval b P • z := by rw [cast_aeval_matrix, aeval_mulVec_eigenvector4 h, eval_map_algebraMap]
+theorem cast_zero5 : ratMatrixToComplex (0 : SquareMatrix n ℚ) = 0 := Matrix.map_zero _ Rat.cast_zero
+theorem mem_roots_iff_eigenvalue : b ∈ minpolyRootSet δ ↔ ∃ z ≠ 0, ratMatrixToComplex δ *ᵥ z = b • z := ⟨fun h => by
+  obtain ⟨z, z0, e⟩ := exists_mulVec_eq_zero_iff.2 ((eval_charpoly (ratMatrixToComplex δ) b).symm.trans
     ((congrArg (Polynomial.eval b) (charpoly_map δ (algebraMap ℚ ℂ))).trans ((eval_map_algebraMap _ b).trans
       (aeval_eq_zero_of_dvd_aeval_eq_zero (minpoly_dvd_charpoly δ) (mem_rootSet.1 h).2))))
   exact ⟨z, z0, by rw [sub_mulVec, sub_eq_zero] at e; rw [← e]; exact _root_.funext fun i => by simp [mulVec_diagonal]⟩,
@@ -51,16 +51,16 @@ theorem cyclotomic_action_of_inputs (zilber_pink_of_orthogonal_to_both : LinearG
     rintro _ ⟨a, ha, b, hb, rfl⟩; exact (mt.2 b).1 (le hb) a (le ha))⟩
   have := h₀.2.1
   have := (roots_finite2 δ).to_subtype
-  have := IntermediateField.finiteDimensional_adjoin (K := ℚ) (S := mem_roots_map_of_eval_eq_zero δ) fun b h => IsAlgebraic.isIntegral ⟨_, mem_rootSet.1 h⟩
-  obtain ⟨k, _, hkC, l⟩ : ∃ k : TriBits, FiniteDimensional ℚ k ∧ (S.C D).Support2 k x ∧ k₁ ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ) ≤ k :=
+  have := IntermediateField.finiteDimensional_adjoin (K := ℚ) (S := minpolyRootSet δ) fun b h => IsAlgebraic.isIntegral ⟨_, mem_rootSet.1 h⟩
+  obtain ⟨k, _, hkC, l⟩ : ∃ k : TriBits, FiniteDimensional ℚ k ∧ (S.C D).Support2 k x ∧ k₁ ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ) ≤ k :=
     ⟨k₀ ⊔ _, inferInstance, ⟨h₀.1, inferInstance, le_sup_left (a := k₀) h₀.2.2.1, fun i j => le_sup_left (a := k₀) (h₀.2.2.2 i j)⟩,
       le_sup_right⟩
   choose! u mk using (zilber_pink_of_orthogonal_to_both D _ k x hkC).2.1
-  have nm : ∀ ψ, isFixedTorusConjugate D 𝔱 ψ → ∀ b ∈ mem_roots_map_of_eval_eq_zero ψ, ‖b‖ = 1 := fun ψ h => (idealUnit D x mt.1.1 ψ h.1.1 h.2.1 (realSpan_le_iff (W := LinearMap.eqLocus
+  have nm : ∀ ψ, isFixedTorusConjugate D 𝔱 ψ → ∀ b ∈ minpolyRootSet ψ, ‖b‖ = 1 := fun ψ h => (idealUnit D x mt.1.1 ψ h.1.1 h.2.1 (realSpan_le_iff (W := LinearMap.eqLocus
     (realMatrix ψ).mulVecLin LinearMap.id).2 (fun a m => (realMatrix_mulVec_cast ψ a).trans (congrArg countable_algebraicClosure_rat (h.2.2 a m))) mt.1.2.2)).2.2.1
-  have eA : ∀ {z b}, criterion_of_coordinate_denominators δ *ᵥ z = b • z → D.complexAdjoint x *ᵥ z = P.eval b • z := fun h => hP ▸ aeval_mulVec_eigenvector4 h P
-  have : ∀ b, ∃ w : ℤ, (w = 0 ∨ w = 1 ∨ w = -1) ∧ (b ∈ mem_roots_map_of_eval_eq_zero δ → P.eval b = -I * w) := fun b => by
-    by_cases m : b ∈ mem_roots_map_of_eval_eq_zero δ; swap
+  have eA : ∀ {z b}, ratMatrixToComplex δ *ᵥ z = b • z → D.complexAdjoint x *ᵥ z = P.eval b • z := fun h => hP ▸ aeval_mulVec_eigenvector4 h P
+  have : ∀ b, ∃ w : ℤ, (w = 0 ∨ w = 1 ∨ w = -1) ∧ (b ∈ minpolyRootSet δ → P.eval b = -I * w) := fun b => by
+    by_cases m : b ∈ minpolyRootSet δ; swap
     · exact ⟨0, .inl rfl, fun x => (m x).elim⟩
     obtain ⟨z, z0, e⟩ := mem_roots_iff_eigenvalue.1 m
     have c := congrArg (· *ᵥ z) (show D.complexAdjoint x ^ 3 = -D.complexAdjoint x from ad_complex_cube (PrimeFiltrationFamily.mem_period_points_of_mem_domain mt.1.1))
@@ -75,7 +75,7 @@ theorem cyclotomic_action_of_inputs (zilber_pink_of_orthogonal_to_both : LinearG
   choose wt hWeightCases hw using this
   have cg := fun M m => (fin D _ k x hkC M m).1
   have mu : ∀ M, 0 < M → ∀ σ σ', Invariant2 k σ → Invariant2 k σ' → sameValueAt M (u (σ * σ') M) (u σ M * u σ' M) := fun M m σ σ' h h' =>
-    cg M m _ _ _ (mk _ ((smul_up_eq_self k).mul_mem h h')) ((S.C D).mul _ _ _ _ _ _ _ (mk _ h') (mk _ h))
+    cg M m _ _ _ (mk _ ((fixingSubgroup k).mul_mem h h')) ((S.C D).mul _ _ _ _ _ _ _ (mk _ h') (mk _ h))
   obtain ⟨N', hNBound, H⟩ := frobenius_action_congr_mod_prime_pow (δ := δ) (wt := wt) (k := k) (u := u) hNPos (fun b m => ⟨l (le_sup_right (a := k₁)
       (IntermediateField.subset_adjoin _ _ m)), nm δ sp.1 b m, by
       obtain ⟨z, z0, e⟩ := mem_roots_iff_eigenvalue.1 m
@@ -108,7 +108,7 @@ theorem cyclotomic_action_of_inputs (zilber_pink_of_orthogonal_to_both : LinearG
       mul_neg, neg_mul, mul_one, mul_zero, neg_neg, I_mul_I] <;> module)
   obtain ⟨c, i, c1, hEq⟩ := exists_scalar_mul_integral_poly U.v z0
   refine smul_right_injective _ (left_ne_zero_of_mul_eq_one c1) ?_
-  replace h : criterion_of_coordinate_denominators δ *ᵥ (c • z) = b • c • z := by rw [mulVec_smul, h, smul_comm]
+  replace h : ratMatrixToComplex δ *ᵥ (c • z) = b • c • z := by rw [mulVec_smul, h, smul_comm]
   simp only [← mulVec_smul, smul_comm c]
   generalize c • z = z at h hEq
   refine _root_.funext fun i => sub_eq_zero.1 (U.v.ν.eq_zero.1 ((U.v.ν.nonneg _).eq_of_not_lt' fun t => ?_))
@@ -129,7 +129,7 @@ theorem cyclotomic_action_of_inputs (zilber_pink_of_orthogonal_to_both : LinearG
     rw [div_sub_one (U.v.ν.ne_zero_iff.1 (hUnitNorm.trans_ne one_ne_zero)), map_div₀, hUnitNorm, div_one, U.v.ν.map_sub, ← map_natCast κ, ← map_sub]
     exact hNormDvd (Ideal.mem_span_singleton.1 (PadicInt.appr_spec _ _))
   obtain ⟨l1, H1⟩ := H U.v.σ J _ o.perm_apply_eq_of_fixes_torsion ⟨one_pos, fun y _ h => (pow_one p).symm ▸ (U.v.fr y).2 h⟩ (A.cyclotomic_character_spec _ _) b m
-  obtain ⟨-, H2⟩ := H (σ * U.v.σ) J (ζ.1.appr (J + 1) * (A.ratIndicator p U.v.σ).1.appr (J + 1)) ((smul_up_eq_self k).mul_mem hSigma2 o.perm_apply_eq_of_fixes_torsion)
+  obtain ⟨-, H2⟩ := H (σ * U.v.σ) J (ζ.1.appr (J + 1) * (A.ratIndicator p U.v.σ).1.appr (J + 1)) ((fixingSubgroup k).mul_mem hSigma2 o.perm_apply_eq_of_fixes_torsion)
     ⟨one_pos, fun y _ h => by
       obtain ⟨c, m, e⟩ := U.exists_poly_derivation_extends.2 _ ((U.v.fr y).1.trans_le h)
       have := Top.RealRootApproximation.add_lt_of_lt_of_lt U.v.add7 (Top.RealRootApproximation.sub_lt_of_lt_of_lt U.v.add7 ((g.1 _).trans_lt e) e) ((U.v.fr y).2 h)

@@ -13,10 +13,10 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ThetaNormalization2
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ThetaNormalization2
 open PureShimura2 PureShimuraBounds2.K Matrix Filter Topology
 variable {D : Datum2} {R : ℕ}
-theorem left_independent_input_proof : {p : SquareMatrix D.n ℂ | p * p = p ∧ ∀ x, ad D.L ℂ x * p = p * ad D.L ℂ x}.Countable := by
+theorem countable_ad_commuting_idempotents : {p : SquareMatrix D.n ℂ | p * p = p ∧ ∀ x, ad D.L ℂ x * p = p * ad D.L ℂ x}.Countable := by
   have : SecondCountableTopology (SquareMatrix D.n ℂ) := inferInstanceAs (SecondCountableTopology (Fin D.n → Fin D.n → ℂ))
   have := (discreteTopology_subtype_iff (S := {p : SquareMatrix D.n ℂ | p * p = p ∧ ∀ x, ad D.L ℂ x * p = p * ad D.L ℂ x})).2 fun p ⟨a, b⟩ => by
     have k : Continuous fun x : SquareMatrix D.n ℂ => (1 - (x - p) * (x - p)).det :=
@@ -33,7 +33,7 @@ theorem commuting_idempotent_entry_bound (h : isBoundedDatum D R) {p : SquareMat
   have : BoxRow (hFrame7 h.1) D.L 0 := ⟨h.2.1⟩
   have d : coeffBound2 (A 1 R) fun q : Unit × SquareMatrix D.n ℂ => q.2 * q.2 = q.2 ∧ ∀ x, ad D.L ℂ x * q.2 = q.2 * ad D.L ℂ x := predicate_bound_ack_six h.1
   have c : lexKey ℂ (SquareMatrix D.n ℂ) ≤ A 1 R := le_ack_six_of_scale_bound h.1 _
-  have r : firstRadius ℂ (A 2 (A 1 R)) () p := ((everyAtom.complex_fiber_witnesses Unit _ _ ((hcLe3 h.1).exists_model_with_given_periods 1) (Nat.zero_le _) c _ d () () p ⟨a, b⟩).2 left_independent_input_proof).1
+  have r : firstRadius ℂ (A 2 (A 1 R)) () p := ((everyAtom.complex_fiber_witnesses Unit _ _ ((hcLe3 h.1).exists_model_with_given_periods 1) (Nat.zero_le _) c _ d () () p ⟨a, b⟩).2 countable_ad_commuting_idempotents).1
   rw [ack_iterate_comp] at r
   have t : hasBoundedCoords ℂ (A 1 (A 3 R)) p := everyAtom.coordinate_height_transfer.1 Unit _ _ ((hcLe3 h.1).exists_model_with_given_periods 3) (Nat.zero_le _) (c.trans (ack_iterate_mono_index2 (by omega) R)) _ _ (·.elim) r
   rw [ack_iterate_comp] at t
@@ -42,7 +42,7 @@ theorem projector_entry_bound_over_field (h : isBoundedDatum D R) {k : Type} [Fi
   P.bound_of_injective_map f (commuting_idempotent_entry_bound h (c.map f).id (fun x => ((c.map f).r x).trans ((c.map f).l x).symm) i j)
 theorem domain_projection_entry_bounds (flip_conjugate_holds : scaleFactor5.CompactProjectionLaws) : DomainProjectionEntryBounds (A 20) := fun _ R _ h e i j => weight_mono4 (projector_entry_bound_over_field h Complex.ofRealHom (scaleFactor5.ProjectionLimits.slotOf flip_conjugate_holds e) i j) (ack_iterate_mono_index2 (by omega) R)
 
-theorem rel {ι τ : Type} [Fintype ι] (b : ContainsSpecialLinear2 R) (l : Fintype.card (Option ι) ≤ R) (w : Option ι → τ → ℚ) (hw : ∀ o t, flagWeightsSatisfy R (w o t))
+theorem rel {ι τ : Type} [Fintype ι] (b : ScaleAtLeast65536 R) (l : Fintype.card (Option ι) ≤ R) (w : Option ι → τ → ℚ) (hw : ∀ o t, flagWeightsSatisfy R (w o t))
     {c : ι → ℚ} (e : ∀ t, ∑ j, c j * w (some j) t = w none t) :
     ∃ c : ι → ℚ, (∀ t, ∑ j, c j * w (some j) t = w none t) ∧ ∀ j, ∃ z : ℤ, ((A 1 R).factorial : ℚ) * c j = z := by
   have u : ∀ x : Option ι → ℚ, (∀ l ∈ Set.range fun t o => (w o t : ℂ), l ⬝ᵥ (fun i => (x i : ℂ)) = 0) ↔
@@ -108,10 +108,10 @@ theorem matrix_diff_span_le_bounded_span {n b : ℕ} {Γ : Subgroup (IntGL n)} (
   rw [show castMap2 (1 : IntGL n) = 1 from L.cast_integral_matrix_one, sub_self]
   exact zero_mem _
 open scaleFactor5 in
-theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity)
+theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity)
     (h : isBoundedDatum D R) (gen : congruenceGeneration D 3 R) {e} (he : IsCompactFactorProjection D e) : ∃ N₀, 0 < N₀ ∧ N₀ ≤ A 7 R ∧ KillingDualReconstruction.Assembly8.hasCoherentConjugatorFamily D e N₀ := by
   obtain ⟨V, t, s, sp⟩ := rowSchedule D 3 three_pos dvd_rfl
-  obtain ⟨π, p, hEq⟩ := KillingDualReconstruction.blockProjectionMatrix overflow_le_bucket_capacity f670928 flip_conjugate_holds he t s
+  obtain ⟨π, p, hEq⟩ := KillingDualReconstruction.blockProjectionMatrix overflow_le_bucket_capacity hIdempotentExists flip_conjugate_holds he t s
   have r1 : 1 ≤ R := le_trans (by norm_num) h.1
   obtain ⟨g, g1, g2, -⟩ := Submodule.exists_fun_fin_finrank_span_eq ℚ
     ((fun γ => castMap2 γ - 1) '' {γ ∈ D.level2 3 | ∀ i j, |γ.1 i j| ≤ ((R * R) ^ (D.n * D.n + 1) : ℕ)})
@@ -126,13 +126,13 @@ theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStru
   have hDetCast : ∀ (S : Type) [CommRing S], (killingMatrix2 D.L S).det = ((killingMatrix2 D.L ℤ).det : ℤ) := fun S _ => (Int.cast_det (killingMatrix2 D.L ℤ)).symm
   have hDetInt := ((everyAtom.algebraic_height_properties _ _ hDetWeight).2.2.2.2.2.2 ((killingMatrix2 D.L ℤ).det : ℤ) ((hDetCast ℂ).trans (Rat.cast_intCast _).symm)).2
   rw [Rat.num_intCast] at hDetInt
-  have hSpecial4 : ContainsSpecialLinear2 (A 4 R) := (hcLe3 h.1).exists_model_with_given_periods 4
+  have hSpecial4 : ScaleAtLeast65536 (A 4 R) := (hcLe3 h.1).exists_model_with_given_periods 4
   have hAdWeight : ∀ i a b, flagWeightsSatisfy (A 5 R) (ad D.L ℚ (π *ᵥ Pi.single i 1) a b) := fun i a b => by
     have : BoxRow (hFrame7 hSpecial4) D.L 0 := ⟨(isBoundedDatum_mono3 h (le_ack_iterate2 4 R)).2.1⟩
     have : smallCols ℚ (hFrame7 hSpecial4) π 0 := .exists_lattice_matrix_factorization (projector_entry_bound_over_field h (Rat.castHom ℂ) p.ce)
     exact weight_mono4 (K.degreeBlock (K := ℚ) (hFrame7 hSpecial4) 99 (b := ad D.L ℚ (π *ᵥ Pi.single i 1)) (by decide) (a, b, ())) ((double_ack_level_le_ack_six hSpecial4 99).trans_eq (ack_iterate_comp 1 4 R))
   have hgWeight : ∀ j a b, flagWeightsSatisfy (A 5 R) (g j a b) := fun j a b => by
-    have hSpecial1 : ContainsSpecialLinear2 (A 1 R) := (hcLe3 h.1).exists_model_with_given_periods 1
+    have hSpecial1 : ScaleAtLeast65536 (A 1 R) := (hcLe3 h.1).exists_model_with_given_periods 1
     have : ∀ x y, levelPowerOperator (hFrame7 hSpecial1) ((γ j).1 x y).natAbs 0 := fun x y => .abs2 (((gammaMatrix j).2 x y).trans (Int.ofNat_le.2 hRSqPow))
     have : levelPowerOperator (hFrame7 hSpecial1) D.n 0 := ⟨h.2.1.1.trans (le_ack_iterate2 1 R)⟩
     rw [← embed12]
@@ -150,9 +150,9 @@ theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStru
   have d0 : (killingMatrix2 D.L ℚ).det ≠ 0 := L.killing_det_ne_zero D.mem
   have hFactPos : 0 < (A 6 R).factorial * ((killingMatrix2 D.L ℤ).det.natAbs * (killingMatrix2 D.L ℤ).det.natAbs) :=
     Nat.mul_pos (Nat.factorial_pos _) (mul_self_pos.2 (Int.natAbs_ne_zero.2 (Int.cast_ne_zero.1 (hDetCast ℚ ▸ d0))))
-  refine ⟨_, hFactPos, ?_, KillingDualReconstruction.Assembly8.coherent_conjugators_of_projection f670928 flip_conjugate_holds el fx slotDegree minLie frameworkInput t s p hEq (g := fun _ => g) (γ := fun _ => γ) c1 (fun _ j => (gammaMatrix j).1)
+  refine ⟨_, hFactPos, ?_, KillingDualReconstruction.Assembly8.coherent_conjugators_of_projection hIdempotentExists flip_conjugate_holds el fx slotDegree minLie frameworkInput t s p hEq (g := fun _ => g) (γ := fun _ => γ) c1 (fun _ j => (gammaMatrix j).1)
     (fun _ => embed12) hFactPos (C := fun i j => (z i j * (killingMatrix2 D.L ℤ).det) • (killingMatrix2 D.L ℤ).adjugate) fun i j => ?_⟩
-  · have hSpecial6 : ContainsSpecialLinear2 (A 6 R) := (hcLe3 h.1).exists_model_with_given_periods 6
+  · have hSpecial6 : ScaleAtLeast65536 (A 6 R) := (hcLe3 h.1).exists_model_with_given_periods 6
     have : levelPowerOperator (hFrame7 hSpecial6) (killingMatrix2 D.L ℤ).det.natAbs 0 := .abs2 (hDetInt.trans (Int.ofNat_le.2 (ack_iterate_mono_index2 (j := 1) (k := 6) (by omega) R)))
     exact (le_ack_six_of_scale_bound hSpecial6 _).trans_eq (ack_iterate_comp 1 6 R)
   · rw [map_zsmul, RingHom.map_adjugate, show (Int.castRingHom ℚ).mapMatrix (killingMatrix2 D.L ℤ) = killingMatrix2 D.L ℚ from rfl, inv_def, Ring.inverse_eq_inv',
@@ -161,4 +161,4 @@ theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStru
     congr 1
     field_simp
 
-end PureShimuraBounds2.hBetaLe5.ThetaNormalization2
+end PureShimuraBounds2.ThetaCoordinateBounds.ThetaNormalization2

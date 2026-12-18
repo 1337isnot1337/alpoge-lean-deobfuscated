@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 open ArithmeticCore.V.Vojta.PolynomialBoundProperties
-open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5)
+open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 val_mul_of_mem aeval_mem_and_val_eq5)
 
 namespace IndependentSpecializationStep
 
@@ -141,7 +141,7 @@ theorem independent_specialization_step : EffectiveTranscendence.IndependentSpec
       have hInvMem : (f 0)⁻¹ ∈ z.A := hmem 1 (by norm_num) _ hInvSize
       have hq : w l = z.val (f l.succ) / z.val (f 0) := by
         simp only [hwDef, hrDef2, Function.comp_apply, div_eq_mul_inv]
-        rw [mem_and_val_mul z (hfA l.succ) hInvMem, eq_inv_of_mul_eq_one_right hFirst]
+        rw [val_mul_of_mem z (hfA l.succ) hInvMem, eq_inv_of_mul_eq_one_right hFirst]
       rw [hq, logHeight₁_div_eq_logHeight]
       have he : ![z.val (f l.succ), z.val (f 0)] = (z.val ∘ f) ∘ ![l.succ, 0] := by
         funext k

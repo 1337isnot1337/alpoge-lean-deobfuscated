@@ -10,11 +10,11 @@ namespace ArithmeticCore.Hyperbolic2.Log2
 
 def FrameExistenceStep : Prop := GramExistenceAndDeterminantChange → ConeGeometry3 → PairFrameProperties
 
-def MetricMatrixExistsOfBaseAndIdempotence : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → PairFrameProperties → MetricMatrixExists
+def MetricMatrixExistsStep : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → PairFrameProperties → MetricMatrixExists
 
-def FormInputOfBaseAndIdempotence2 : Prop := leviFormCalculus → diskGreenFormulas → GramExistenceAndDeterminantChange → ConeGeometry3 → FormRepresentationInput
+def FormRepresentationInputStep : Prop := leviFormCalculus → diskGreenFormulas → GramExistenceAndDeterminantChange → ConeGeometry3 → FormRepresentationInput
 
-def ConsequenceOfInitialAndForms : Prop := GramExistenceAndDeterminantChange → FormRepresentationInput → DiscRescalingEstimates
+def DiscRescalingEstimatesStep : Prop := GramExistenceAndDeterminantChange → FormRepresentationInput → DiscRescalingEstimates
 
 def DiscValueFrameStep : Prop := DiscBezoutIdentity → DiscIdempotentTrivialization → UniformRescaledDiskFrames
 
@@ -23,9 +23,9 @@ def LimitClosureStep : Prop := ConeGeometry3 → PairFrameProperties → Regular
 def SmallPenaltyMaximizerExistenceStep : Prop := holomorphicMeanValueAndMontel → GramExistenceAndDeterminantChange → ConeGeometry3 → DiscEnergyMeanValueBound → PairFrameProperties → FormRepresentationInput → DiscRescalingEstimates →
     UniformRescaledDiskFrames → RegularDiskLimitClosure → SmallPenaltyMaximizerExistence
 
-def RegularOfInitialAndIndependent : Prop := GramExistenceAndDeterminantChange → DiscEnergyMeanValueBound → DiscRescalingEstimates → Regular2
+def RegularityStep : Prop := GramExistenceAndDeterminantChange → DiscEnergyMeanValueBound → DiscRescalingEstimates → Regular2
 
-def CertificateOfIdempotenceAndForms : Prop := GramExistenceAndDeterminantChange → ConeGeometry3 → PairFrameProperties → FormRepresentationInput → Certificate
+def CertificateStep : Prop := GramExistenceAndDeterminantChange → ConeGeometry3 → PairFrameProperties → FormRepresentationInput → Certificate
 
 def CorrectionBoundStep : Prop := leviFormCalculus → diskGreenFormulas → GramExistenceAndDeterminantChange → ConeGeometry3 → PositiveMatrixSpectralFactorization → LogHermitianFormLeviLowerBound → PairFrameProperties → FormRepresentationInput →
     Certificate → AdmissibleWeightDiskFrameBounds
@@ -45,18 +45,18 @@ def PotentialLowerBoundOfRegular : Prop := GramExistenceAndDeterminantChange →
 
 def AdmissibleWeightStabilityStep : Prop := GramExistenceAndDeterminantChange → ConeGeometry3 → PairFrameProperties → FormRepresentationInput → AdmissibleWeightStability
 
-def ConsequenceOfInitialIdempotenceAndForms : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → SmallTransversePerturbation → FormRepresentationInput → AdmissibleWeightStability → AdmissibleWeightMinorant
+def AdmissibleWeightMinorantStep : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → SmallTransversePerturbation → FormRepresentationInput → AdmissibleWeightStability → AdmissibleWeightMinorant
 
-def BoundOfBaseIdempotenceAndForms : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → FormRepresentationInput → AdmissibleWeightStability → AdmissibleWeightMinorant → StrictMinorantOfLocalApproximation
+def StrictMinorantStep : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → FormRepresentationInput → AdmissibleWeightStability → AdmissibleWeightMinorant → StrictMinorantOfLocalApproximation
 
-def ConsequenceOfTensorExtensionAndBound : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → TensorValuationExtension → FormRepresentationInput → AdmissibleWeightStability → StrictMinorantOfLocalApproximation →
+def ChartEnvelopeViscosityStep : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → TensorValuationExtension → FormRepresentationInput → AdmissibleWeightStability → StrictMinorantOfLocalApproximation →
     ChartEnvelopeViscosityCondition
 
-def ConsequenceOfInitialAndIdempotence : Prop := GramExistenceAndDeterminantChange → ConeGeometry3 → LocalBoundOfConstantEntireCurves
+def LocalBoundFromConstantEntireCurvesStep : Prop := GramExistenceAndDeterminantChange → ConeGeometry3 → LocalBoundOfConstantEntireCurves
 
 def PolynomialGrowthLowerLengthStep : Prop := leviFormCalculus → diskGreenFormulas → GramExistenceAndDeterminantChange → PairFrameProperties → LowerLengthBoundOfPolynomialGrowth
 
-def ConclusionOfPointwiseAndPotentialBounds : Prop := holomorphicMeanValueAndMontel → GramExistenceAndDeterminantChange → RootMonodromy → PairFrameProperties → MetricMatrixExists → AdmissibleWeightStability →
+def PeriodWeightExistenceStep : Prop := holomorphicMeanValueAndMontel → GramExistenceAndDeterminantChange → RootMonodromy → PairFrameProperties → MetricMatrixExists → AdmissibleWeightStability →
     AdmissiblePotentialLowerBound → ChartEnvelopeViscosityCondition → PeriodWeightExistence
 
 end ArithmeticCore.Hyperbolic2.Log2

@@ -19,9 +19,9 @@ theorem FinitelyGeneratedExtension.hFlatRep {K : Type} [Field K] [Algebra Qbar K
   { charZero_of_algebra Qbar K with
     fg := h
     reg := fun a p => mem_bot.2 (minpoly.degree_eq_one_iff.1 (IsAlgClosed.degree_eq_one_of_irreducible _ (minpoly.irreducible p.isIntegral))) }
-theorem hFLe3.survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (h : hFLe3 z D) : Frame2 z D :=
+theorem TranscendenceBasisWithDualDerivations.survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (h : TranscendenceBasisWithDualDerivations z D) : Frame2 z D :=
   ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
-theorem dual_deriv_option_one_eq_one {Ω R κ : Type} [Field Ω] [Field R] [Algebra Ω R] [Fintype κ] [DecidableEq κ] {y : κ → R} {D : κ → Derivation Ω R R} (h : hFLe3 y D) :
+theorem dual_deriv_option_one_eq_one {Ω R κ : Type} [Field Ω] [Field R] [Algebra Ω R] [Fintype κ] [DecidableEq κ] {y : κ → R} {D : κ → Derivation Ω R R} (h : TranscendenceBasisWithDualDerivations y D) :
     wronskian9 (D ·) (Option.elim · 1 y) = 1 := by
   rw [wronskian9, ← Matrix.det_submatrix_equiv_self (Equiv.optionEquivSumPUnit.{0} κ).symm]
   refine Eq.trans (congrArg Matrix.det (show _ = Matrix.fromBlocks 1 0 (.of fun _ => y) 1 from ?_)) (by rw [Matrix.det_fromBlocks_zero₁₂]; simp)
@@ -101,7 +101,7 @@ theorem reduction_filtration_assembly : ReductionSpanAssembly := by
     · exact ⟨{g | g ∈ E ∧ g ∈ W R p}, fun g => ⟨And.intro, fun a => ⟨hSubLeV a.1, a.2⟩⟩, fun a => (h a).elim⟩
   choose G hG slotDegree using key
   have ex : ∀ᶠ p in primesAtTop, p % m = 1 → AuxiliaryBounds W t y m (e * l) ρ E V K p (G p) := by
-    filter_upwards [ev, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Ω R).1, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Qbar R).1, (DerivationHeights.ModPReduction.residue_degree_trace_compat W hW R R).2 _ _ D' f'.survives, DerivationHeights.ModPReduction.hPos13.eventually_prime2,
+    filter_upwards [ev, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Ω R).1, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Qbar R).1, (DerivationHeights.ModPReduction.residue_degree_trace_compat W hW R R).2 _ _ D' f'.survives, DerivationHeights.ModPReduction.GradedModuleValuations.eventually_prime2,
       (eventually_ge_atTop (m * (e * l) + 1)).filter_mono (inf_le_left : primesAtTop ≤ atTop)] with p a ⟨⟨_⟩, _⟩ ⟨⟨_⟩, _, _⟩ c pp size2 h
     obtain ⟨D₁, fr, -⟩ := c
     obtain ⟨C, hC⟩ := DerivationHeights.Frame2.exists_cartier_operator p (upperThreshold (W Qbar p)) _ _ _ D₁ pp fr

@@ -12,39 +12,39 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.ProjectiveTransfer
 open Siegel2 Matrix Complex MvPolynomial ZilberPink3 ZilberPink3.ProjectiveTransfer
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le cross_layer_cons_zero)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 variable {g n M : ℕ}
 
-def firstDiagonalIndex (o : UpperIndex (n + 1)) : UpperIndex (n + 1) := if mul_vec_eq_of_cm_fixed_torsion o 0 = 1 then some ⟨(0, 0), le_rfl⟩ else none
-def succDiagonalIndex (o : UpperIndex (n + 1)) (j : Fin n) : UpperIndex (n + 1) := if mul_vec_eq_of_cm_fixed_torsion o j.succ = 1 then some ⟨(j.succ, j.succ), le_rfl⟩ else none
-theorem baseSlot_vector (o : UpperIndex (n + 1)) : mul_vec_eq_of_cm_fixed_torsion (firstDiagonalIndex o) 0 = mul_vec_eq_of_cm_fixed_torsion o 0 ∧ ∀ j : Fin n, mul_vec_eq_of_cm_fixed_torsion (firstDiagonalIndex o) j.succ = 0 := by
+def firstDiagonalIndex (o : UpperIndex (n + 1)) : UpperIndex (n + 1) := if pairIndicator o 0 = 1 then some ⟨(0, 0), le_rfl⟩ else none
+def succDiagonalIndex (o : UpperIndex (n + 1)) (j : Fin n) : UpperIndex (n + 1) := if pairIndicator o j.succ = 1 then some ⟨(j.succ, j.succ), le_rfl⟩ else none
+theorem baseSlot_vector (o : UpperIndex (n + 1)) : pairIndicator (firstDiagonalIndex o) 0 = pairIndicator o 0 ∧ ∀ j : Fin n, pairIndicator (firstDiagonalIndex o) j.succ = 0 := by
   unfold firstDiagonalIndex
   split_ifs with h
-  · exact ⟨by rw [h]; simp [mul_vec_eq_of_cm_fixed_torsion], fun j => by simp [mul_vec_eq_of_cm_fixed_torsion]⟩
+  · exact ⟨by rw [h]; simp [pairIndicator], fun j => by simp [pairIndicator]⟩
   · exact ⟨((indexVector_zero_or_one o 0).resolve_right h).symm, fun _ => rfl⟩
 theorem coord_baseSlot_eq (b1 : hBOne) {T : CoordinateFamily (g + (n + 1))} (h : T ∈ siegelBlockMatrices g (n + 1)) (o : UpperIndex (n + 1)) (c : LayeredIndex g M) :
-    co M T (firstDiagonalIndex o, c) = eval2 M (tau2 T) (fun i => lowerUnit T i 0 * mul_vec_eq_of_cm_fixed_torsion o 0) c * hIdem4 (ProjectiveTransfer.segmentProfile o 0 0 * hSignSq T 0 0) := by
+    co M T (firstDiagonalIndex o, c) = eval2 M (tau2 T) (fun i => lowerUnit T i 0 * pairIndicator o 0) c * hIdem4 (ProjectiveTransfer.segmentProfile o 0 0 * hSignSq T 0 0) := by
   rw [co_eq_theta_mul_trace_character b1 h]
   congr 2
   · funext i; simp [mulVec, dotProduct, Fin.sum_univ_succ, (baseSlot_vector o).1, (baseSlot_vector o).2]
   · simp [traceCharacter, ProjectiveTransfer.segmentProfile, trace, mul_apply, Fin.sum_univ_succ, (baseSlot_vector o).1, (baseSlot_vector o).2]
 theorem coord_mixedModel_eq_prod (H : FiniteCoords) (b1 : hBOne) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (v : SymplecticIndex g → ℝ) {y : Fin n → ℂ} (hy : ∀ j, y j ≠ 0) (t : ℂ)
     (o : UpperIndex (n + 1)) (c : LayeredIndex g M) : co M (point2 τ (firstColumnMatrix n v) (size2 y + t • single 0 0 1)) (o, c) =
-      eval2 M τ (fun i => v i * mul_vec_eq_of_cm_fixed_torsion o 0) c * hIdem4 (ProjectiveTransfer.segmentProfile o 0 0 * t) * ∏ j, if mul_vec_eq_of_cm_fixed_torsion o j.succ = 1 then y j else 1 := by
+      eval2 M τ (fun i => v i * pairIndicator o 0) c * hIdem4 (ProjectiveTransfer.segmentProfile o 0 0 * t) * ∏ j, if pairIndicator o j.succ = 1 then y j else 1 := by
   rw [co_eq_theta_mul_trace_character b1 (H.mem_hom_iff_intertwines hτ _ (logDiag_add_corner_isSymm y t)), H.tau_point_to_model hτ _ (logDiag_add_corner_isSymm y t), H.lowerUnit_pointToModel hτ _ (logDiag_add_corner_isSymm y t),
-    H.subspaceBlock_pointToModel hτ _ (logDiag_add_corner_isSymm y t), character_logDiag_add_corner (α := fun j => if mul_vec_eq_of_cm_fixed_torsion o j.succ = 1 then 1 else 0) (fun j => by
+    H.subspaceBlock_pointToModel hτ _ (logDiag_add_corner_isSymm y t), character_logDiag_add_corner (α := fun j => if pairIndicator o j.succ = 1 then 1 else 0) (fun j => by
       rcases indexVector_zero_or_one o j.succ with h | h <;> simp [ProjectiveTransfer.segmentProfile, h]) hy, mul_assoc]
   congr 2
   · funext i; simp [mulVec, dotProduct, firstColumnMatrix, Fin.sum_univ_succ]
   · simp only [pow_ite, pow_one, pow_zero]
-theorem logLift_eq_lift_add_slot (p : SiegelFiberTorusPoint g n) (t : ℂ) : jacobiBlockMatrix p t = signMatrix p + firstDiagonalShift g n t := by
+theorem logLift_eq_lift_add_slot (p : SiegelFiberTorusPoint g n) (t : ℂ) : ZilberPink3.jacobiBlockMatrix p t = signMatrix p + firstDiagonalShift g n t := by
   have : (diagonal (Fin.cons t fun j => log (p.2.2 j) / (Real.pi * I)) : CoordinateFamily (n + 1)) = size2 p.2.2 + t • single 0 0 1 := by
     ext i j
     refine Fin.cases ?_ (fun i => ?_) i <;> refine Fin.cases ?_ (fun j => ?_) j <;>
       simp [size2, diagonal_apply, single_apply, (Fin.succ_ne_zero _).symm]
-  simp only [jacobiBlockMatrix, this]
+  simp only [ZilberPink3.jacobiBlockMatrix, this]
   ext i j
   obtain ⟨i, rfl⟩ := finSumFinEquiv.surjective i
   obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective j
@@ -61,7 +61,7 @@ theorem exists_lift_of_monomial_relations (H : FiniteCoords) (hRegimeBound : Jac
     (hb : ∀ β β', monomialsAgreeOnLifts g n M β β' → monomialEval2 (co M T) β = monomialEval2 (co M T) β') :
     ∃ p ∈ univ2 g n, ∃ t, co M T = co M (signMatrix p + firstDiagonalShift g n t) := by
   obtain ⟨c₀, h₀⟩ := off none
-  have key : ∀ o c, co M T (o, c) = co M T (firstDiagonalIndex o, c) * ∏ j : Fin n, if mul_vec_eq_of_cm_fixed_torsion o j.succ = 1 then
+  have key : ∀ o c, co M T (o, c) = co M T (firstDiagonalIndex o, c) * ∏ j : Fin n, if pairIndicator o j.succ = 1 then
       co M T (some ⟨(j.succ, j.succ), le_rfl⟩, c₀) / co M T (none, c₀) else 1 := fun o c => by
     have := hb (Finsupp.single (o, c) 1 + ∑ _j : Fin n, Finsupp.single (none, c₀) 1)
       (Finsupp.single (firstDiagonalIndex o, c) 1 + ∑ j, Finsupp.single (succDiagonalIndex o j, c₀) 1) ⟨by simp [add_comm], by simp [add_comm],
@@ -83,7 +83,7 @@ theorem exists_lift_of_monomial_relations (H : FiniteCoords) (hRegimeBound : Jac
     exacts [rfl, div_self h₀]
   have hy : ∀ j : Fin n, co M T (some ⟨(j.succ, j.succ), le_rfl⟩, c₀) / co M T (none, c₀) ≠ 0 := fun j z => by
     obtain ⟨c, hc⟩ := off (some ⟨(j.succ, j.succ), le_rfl⟩)
-    exact hc (by rw [key, Finset.prod_eq_zero (Finset.mem_univ j) (by rw [z]; simp [mul_vec_eq_of_cm_fixed_torsion]), mul_zero])
+    exact hc (by rw [key, Finset.prod_eq_zero (Finset.mem_univ j) (by rw [z]; simp [pairIndicator]), mul_zero])
   refine ⟨(tau2 T, remaining_condition (tau2 T) fun i => lowerUnit T i 0, _), ⟨h.2, hy⟩, hSignSq T 0 0 - jacobiPhase (tau2 T) fun i => lowerUnit T i 0,
     funext fun x => ?_⟩
   rw [lift_add_slot_eq_model H (τ := tau2 T) h.2, add_sub_cancel, coord_mixedModel_eq_prod H b1 (τ := tau2 T) h.2 _ hy _ x.1 x.2, ← coord_baseSlot_eq b1 h, ← key]

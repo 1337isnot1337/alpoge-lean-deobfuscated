@@ -22,7 +22,7 @@ theorem hFlatRep {K : Type} [Field K] [Algebra Qbar K] (h : FinitelyGeneratedExt
   { charZero_of_algebra Qbar K with
     fg := h
     reg := fun a p => mem_bot.2 (minpoly.degree_eq_one_iff.1 (IsAlgClosed.degree_eq_one_of_irreducible _ (minpoly.irreducible p.isIntegral))) }
-theorem survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (h : hFLe3 z D) : Frame2 z D :=
+theorem survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (h : TranscendenceBasisWithDualDerivations z D) : Frame2 z D :=
   ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
 theorem lead_mono {Ω R κ : Type} [Field Ω] [Field R] [Algebra Ω R] [Fintype κ] {p : ℕ} {y : κ → R} {C : R →+ R} {Θ biggerSpace F : Submodule Ω R} (h : CartierImageCondition p y C Θ F)
     (l : Θ ≤ biggerSpace) : CartierImageCondition p y C biggerSpace F := fun a m => (h a m).imp fun _ q => ⟨l q.1, q.2⟩
@@ -78,7 +78,7 @@ theorem b2 (a : K') : ∀ᶠ p in primesAtTop, ∀ [Corresponds (W K p) (W K' p)
 variable [Finite ι]
 variable (K) in
 theorem base_specialization (x : ι → K') (j : ℕ) : ∀ᶠ p in primesAtTop, ∀ [Corresponds (W K p) (W K' p)], residueImageSpan (W K p) (W K' p) (toFamily2 K x ^ j) = toFamily2 _ (residueImage2 (W K' p) ∘ x) ^ j := by
-  filter_upwards [DerivationHeights.ModPReduction.hPos13.eventually_reduceSpan_span_pow reductionAxioms_holds hW K (finite_range x) j] with p a _
+  filter_upwards [DerivationHeights.ModPReduction.GradedModuleValuations.eventually_reduceSpan_span_pow reductionAxioms_holds hW K (finite_range x) j] with p a _
   rw [toFamily2, toFamily2, range_comp, a]
 theorem b1 {U : Submodule K K'} (f : U.FG) (x : ι → K') (j : ℕ) : ∀ᶠ p in primesAtTop, ∀ [Corresponds (W K p) (W K' p)],
     residueImageSpan (W K p) (W K' p) (U * toFamily2 K x ^ j) = residueImageSpan (W K p) (W K' p) U * toFamily2 _ (residueImage2 (W K' p) ∘ x) ^ j := by
@@ -99,13 +99,13 @@ theorem right_base_of_compatible_forms {σ : Type} (x : ι → K') (I : σ → �
   · rw [← b]; exact hMeasB m
   · rw [← reduce_mul4 m1 hgMem10, e, ← hOddPart]; rfl
 end
-theorem derive_from_key_vanishing (key : UniformBounds2.PrimeReductionKey) (multiplierStatement_holds : UniformBounds2.HomogeneousCompletionOfMinor) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.CertificateSameWeightHeight := by
+theorem derive_from_key_vanishing (key : UniformBounds2.PrimeReductionKey) (multiplierStatement_holds : UniformBounds2.HomogeneousCompletionOfMinor) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.CertificateSameWeightHeight := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hDSpec ht hD _ _ W hW M x θ e N l K hKSpec m hm d hd d0 hK
   have hR : FinitelyGeneratedExtension Qbar R := FinitelyGeneratedExtension.trans hDSpec hD.fg
   haveI := hFlatRep hDSpec
   haveI := hFlatRep hR
-  obtain ⟨D₀, h₀⟩ := (left_supplement_of_base Qbar Ω hDSpec τ t ht).1.exists
-  obtain ⟨D', h'⟩ := (left_supplement_of_base Qbar R hR (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim ht hD.tb)).1.exists
+  obtain ⟨D₀, h₀⟩ := (hDualDerivations Qbar Ω hDSpec τ t ht).1.exists
+  obtain ⟨D', h'⟩ := (hDualDerivations Qbar R hR (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim ht hD.tb)).1.exists
   have hDRestrict : ∀ i a, D' (.inr i) a = D i a := (rel Qbar Ω R (τ ⊕ κ) κ _ D' D .inr h' hD fun i hi => by
     rcases i with i | i
     · exact ⟨t i, rfl⟩
@@ -120,7 +120,7 @@ theorem derive_from_key_vanishing (key : UniformBounds2.PrimeReductionKey) (mult
       exact ⟨l', h⟩
   have hFG : (HasUniformBound Ω (D ·) x).FG := span_range_fg _
   unfold CartierCompatible consistentBlockSum
-  filter_upwards [eventually_all.2 hI, (reductionAxioms_holds W hW Qbar Ω).1, (reductionAxioms_holds W hW Qbar R).1, DerivationHeights.ModPReduction.hPos13.eventually_prime2, (residue_degree_trace_compat W hW Ω R).2 τ t D₀ (survives h₀), (residue_degree_trace_compat W hW R R).2 _ _ D' (survives h'),
+  filter_upwards [eventually_all.2 hI, (reductionAxioms_holds W hW Qbar Ω).1, (reductionAxioms_holds W hW Qbar R).1, DerivationHeights.ModPReduction.GradedModuleValuations.eventually_prime2, (residue_degree_trace_compat W hW Ω R).2 τ t D₀ (survives h₀), (residue_degree_trace_compat W hW R R).2 _ _ D' (survives h'),
     (eventually_gt_atTop (m * (N + e * l + l + 1) + 1)).filter_mono (inf_le_left : primesAtTop ≤ atTop), eventually_all.2 fun i => hW.mem R (x i), hW.mem R θ, hW.mem R d,
     nz hW hKSpec.ne, (reductionAxioms_holds W hW Ω R).2.2.1 _ (finite_range x), b1 hW (fg_span_singleton (R := Ω) θ) x (N + e * (Fintype.card κ + 1) + 1), b2 hW Ω θ, b1 hW (hFG.pow e) x N,
     base_specialization hW Ω (fun I : Option κ → Fin M => wronskian9 (D ·) (x ∘ I)) e,
@@ -132,7 +132,7 @@ theorem derive_from_key_vanishing (key : UniformBounds2.PrimeReductionKey) (mult
   obtain ⟨E₀, f₀, -⟩ := hStable14
   obtain ⟨E, f, hE⟩ := hStableAux2
   haveI : IsScalarTower (upperThreshold (W Qbar p)) (upperThreshold (W Ω p)) (upperThreshold (W R p)) := .of_algebraMap_eq fun c => by
-    obtain ⟨c, rfl⟩ := DerivationHeights.ModPReduction.hPos13.reduce_surjective2 _ c
+    obtain ⟨c, rfl⟩ := DerivationHeights.ModPReduction.GradedModuleValuations.reduce_surjective2 _ c
     rw [← reduce_algebraMap2, ← reduce_algebraMap2, ← reduce_algebraMap2, ← IsScalarTower.algebraMap_apply]
   have hReduceComp : residueImage2 (W R p) ∘ Sum.elim (algebraMap Ω R ∘ t) y = Sum.elim (algebraMap (upperThreshold (W Ω p)) (upperThreshold (W R p)) ∘ residueImage2 (W Ω p) ∘ t) (residueImage2 (W R p) ∘ y) := funext fun i => by
     rcases i with i | i

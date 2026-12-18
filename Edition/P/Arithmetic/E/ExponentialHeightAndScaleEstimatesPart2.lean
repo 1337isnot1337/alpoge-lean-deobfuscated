@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible
 
 theorem mul_exp_le_inv_sqrt {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht : 3 ≤ t) (hk : k ≤ t)
     (hExpLe25 : Real.exp (-t) ≤ J⁻¹) (hx : x ≤ -t ^ 2) : k * Real.exp x ≤ J ^ (-1 / 2 : ℝ) := by
@@ -160,7 +160,7 @@ theorem scale_estimates_of_preconditions : shiftedTransvectionReduction := by
     ⟨isCoprime_one_right, one_ne_zero, fun v => by dsimp only; omega⟩
   refine ⟨fun s => F.eval2 (-(s : ℤ), 1), fun s hs => ?_, fun s u G L a₀ hs hu hL => ?_⟩
   · have hπ : (K.k : ℝ) * Real.exp (z γ - z α) ≤ K.π := by
-      have hZGammaAddSqLeZAlpha : z γ + t ^ 2 ≤ z α := hYConditions.importedHeightGapProof
+      have hZGammaAddSqLeZAlpha : z γ + t ^ 2 ≤ z α := hYConditions.widthGap
       exact mul_exp_le_inv_sqrt hJ1 (by linarith) hKkLeT hExpLe25 (by linarith)
     have hPairHeightLe : ht (-(s : ℤ), 1) ≤ J ^ (3 / 2 : ℝ) := height_neg_nat_le hNineLeJ s hs
     have hsum : ∑ x, (a x : ℝ) ≤ t ^ 3 :=

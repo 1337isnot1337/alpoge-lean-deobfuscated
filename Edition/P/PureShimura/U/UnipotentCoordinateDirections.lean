@@ -12,7 +12,7 @@ import P.PureShimura.W.WeightedUnitProjectionSums
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix Complex Filter Topology Metric PureShimura2.L PureShimura2.EntrywiseAnalyticAt.Y PureShimura2.Z.Lattice5
 open PureShimura2.N (isAutomorphismMatrix movesTo)
 open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates analyticAtSubalgebra mul_mem12 isAutomorphismMatrix_inv vector_mem_analyticAt_iff)
@@ -95,7 +95,7 @@ theorem exists_periodic_growth_bound (j : Fin a.m) : ∃ C : ℝ, 0 ≤ C ∧ Pe
     refine ⟨C, b, C0, ?_⟩
     filter_upwards [c.op.1.mem_nhds hWitness, (c.hAnalytic2.1 v hWitness).continuousAt.tendsto.norm.eventually_le_const (lt_add_one _)] with v' m1 rho_inv_mul_rho ζ z
     have := hC _ (c.bij.1 v' m1).1 rho_inv_mul_rho _ _ (im_single_nonneg a j z) (by rw [hOneLeZ2]; exact movesTo_movedPoint (within_bounds_smul_coordinate a j (c.bij.1 v' m1).1 z) :
-      D.shift_invariant_of_le _ _ (chosenPoint (c.pt v') (D.e2 (ζ • hNormHeight2 a j))))
+      D.IsAdjointDomainShift _ _ (chosenPoint (c.pt v') (D.e2 (ζ • hNormHeight2 a j))))
     rwa [hOneLeZ2, Pi.norm_single] at this
   obtain ⟨y, hy, n1⟩ := n0
   obtain ⟨C, C0, hC⟩ := exists_exp_growth_bound_of_quotient (mul_pos three_pos P0) c.op.1 c.op.2.1.isPreconnected (up ψ k hψ hIndependent3) (up f _ hf.1 ignoreExtra) (up g _ hg.1 size2)
@@ -112,7 +112,7 @@ theorem exists_periodic_growth_bound (j : Fin a.m) : ∃ C : ℝ, 0 ≤ C ∧ Pe
     simp only [(c.bij.2 x hx).2.1] at this
     exact this
 
-theorem exists_uniform_bound8 (s : isIrreducibleDatum D) (b : ContainsSpecialLinear2 D) (inducedMap : H.HasGradingProjectors a) : ∃ S : ℝ, ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) →
+theorem exists_uniform_bound8 (s : isIrreducibleDatum D) (b : HasNonscalarAdjointCommutant D) (inducedMap : H.HasGradingProjectors a) : ∃ S : ℝ, ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) →
     ‖val ψ k x (a.coordVal fun j => I * t j)‖ ≤ S := by
   choose C C0 d using exists_periodic_growth_bound a cn c P0 hψ hf hg hIndependent3 ignoreExtra size2 e n0
   replace d := fun j => (d j).mono (Finset.single_le_sum (fun j _ => C0 j) (Finset.mem_univ j))
@@ -170,4 +170,4 @@ theorem exists_uniform_bound8 (s : isIrreducibleDatum D) (b : ContainsSpecialLin
   exact this.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hTauSpec C1))
     ((norm_nonneg _).trans (hS x hx 0 (zero_mem _)).2))
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

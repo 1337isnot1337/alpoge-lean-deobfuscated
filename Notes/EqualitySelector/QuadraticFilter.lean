@@ -8,7 +8,7 @@ Its degree in X exceeds the cutoff by exactly the square of the label difference
 -/
 
 open Finset Polynomial
-open AuxiliaryTheory.TensorDegeneration (branchSpace lagrangeBasis sum_basis_coeff_mul_node_pow)
+open AuxiliaryTheory.TensorDegeneration (rationalNode lagrangeBasis sum_basis_coeff_mul_node_pow)
 
 namespace EqualitySelector
 
@@ -25,7 +25,7 @@ theorem degree_gap {M D τ h w : ℕ} (hτ : τ ≤ M) (hh : h ≤ M) (hw : h + 
 /-- For fixed w the dependence on the node is just its (τ + w)-th power. -/
 theorem filter_powers {N τ : ℕ} (k a b m : ℕ) (Q : ℚ[X]) (hQ : τ + Q.natDegree < N) :
     ∑ j : Fin N, C ((lagrangeBasis j).coeff k) * X ^ a *
-        (C (branchSpace j ^ τ) * X ^ b * Q.comp (C (branchSpace j) * X ^ m)) =
+        (C (rationalNode j ^ τ) * X ^ b * Q.comp (C (rationalNode j) * X ^ m)) =
       ∑ w ∈ range (Q.natDegree + 1),
         if k = τ + w then C (Q.coeff w) * X ^ (a + b + m * w) else 0 := by
   simp only [comp_eq_sum_left, sum_over_range Q (f := fun e c => C c * _ ^ e) (by simp), mul_sum]
@@ -34,7 +34,7 @@ theorem filter_powers {N τ : ℕ} (k a b m : ℕ) (Q : ℚ[X]) (hQ : τ + Q.nat
   have hnode : τ + w < N := by have := mem_range.mp hw; omega
   -- Sum the scalar weights before multiplying by the common polynomial.
   calc
-    _ = C (∑ j : Fin N, (lagrangeBasis j).coeff k * branchSpace j ^ (τ + w)) *
+    _ = C (∑ j : Fin N, (lagrangeBasis j).coeff k * rationalNode j ^ (τ + w)) *
         (C (Q.coeff w) * X ^ (a + b + m * w)) := by
       rw [map_sum, sum_mul]
       refine sum_congr rfl fun j _ => ?_
@@ -48,7 +48,7 @@ theorem filter_powers {N τ : ℕ} (k a b m : ℕ) (Q : ℚ[X]) (hQ : τ + Q.nat
 theorem selected_monomial {N τ k w : ℕ} (a b m : ℕ) (Q : ℚ[X])
     (hQ : τ + Q.natDegree < N) (hw : k = τ + w) :
     ∑ j : Fin N, C ((lagrangeBasis j).coeff k) * X ^ a *
-        (C (branchSpace j ^ τ) * X ^ b * Q.comp (C (branchSpace j) * X ^ m)) =
+        (C (rationalNode j ^ τ) * X ^ b * Q.comp (C (rationalNode j) * X ^ m)) =
       C (Q.coeff w) * X ^ (a + b + m * w) := by
   rw [filter_powers _ _ _ _ Q hQ, sum_eq_single w, ite_eq_left hw]
   · intro v _ hv
@@ -61,8 +61,8 @@ theorem selected_monomial {N τ k w : ℕ} (a b m : ℕ) (Q : ℚ[X])
 theorem quadratic_filter {N M D τ h : ℕ} (hτ : τ ≤ M) (hh : h ≤ M) (Q : ℚ[X])
     (hQ : τ + Q.natDegree < N) {i : ℕ} (hi : i ≤ 2 * M * D + M ^ 2) :
     (∑ j : Fin N, C ((lagrangeBasis j).coeff (h + D)) * X ^ (M - h) ^ 2 *
-        (C (branchSpace j ^ τ) * X ^ (τ * (M + 2 * D + (M - τ))) *
-          Q.comp (C (branchSpace j) * X ^ (2 * (M - τ))))).coeff i =
+        (C (rationalNode j ^ τ) * X ^ (τ * (M + 2 * D + (M - τ))) *
+          Q.comp (C (rationalNode j) * X ^ (2 * (M - τ))))).coeff i =
       if i = 2 * M * D + M ^ 2 then if τ = h then Q.coeff D else 0 else 0 := by
   by_cases hmatch : τ = h
   · subst h

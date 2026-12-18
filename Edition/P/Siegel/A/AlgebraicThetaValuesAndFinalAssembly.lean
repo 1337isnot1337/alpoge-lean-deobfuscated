@@ -58,10 +58,10 @@ private lemma mem_of_isAlgebraic_over_algebraic {x : ℂ} (hx : IsAlgebraic F.Al
 
 end Siegel2
 
-theorem Siegel2.AnalyticInputs2.main_bound_of_component_statements : Siegel2.SpecialPointsCountableRigid → Siegel2.ThetaTranslationAndLevelMonotonicity → Siegel2.InertiaFiniteness → Siegel2.F.GaloisTransitivity → Siegel2.ten_pow_eight_le_T := by
+theorem Siegel2.AnalyticInputs2.main_bound_of_component_statements : Siegel2.SpecialPointsCountableRigid → Siegel2.ThetaTranslationAndLevelMonotonicity → Siegel2.InertiaFiniteness → Siegel2.F.GaloisTransitivity → Siegel2.ThetaGaloisTransportAndAlgebraicity := by
   intro hLogSixteenPos hDegree hInertia hDomainAut g M hM exists_point_lift
   have key : ∀ σ : ℂ ≃+* ℂ, σ (Siegel2.seq2 M) = Siegel2.seq2 M → ∀ p ∈ Siegel2.siegelProof g, ∃ p' u, Siegel2.GaloisCompatibleData σ p p' u ∧
-      ∃ κ : ℂ, κ ≠ 0 ∧ ∀ c, σ (Siegel2.bound_of_combined_polynomial_families M p c) = κ * Siegel2.bound_of_combined_polynomial_families M p' c := by
+      ∃ κ : ℂ, κ ≠ 0 ∧ ∀ c, σ (Siegel2.thetaConstantAtLevel M p c) = κ * Siegel2.thetaConstantAtLevel M p' c := by
     intro σ hσ p hp
     obtain ⟨p', u, hNewPrime, k, hu, hk⟩ := exists_point_lift σ p hp
     refine ⟨p', u, hNewPrime, ?_⟩
@@ -98,7 +98,7 @@ theorem Siegel2.AnalyticInputs2.main_bound_of_component_statements : Siegel2.Spe
       ring
     rw [h3, Siegel2.exp_int_eq_one, one_mul] at h2
     rw [hy, hw] at h1
-    unfold Siegel2.bound_of_combined_polynomial_families
+    unfold Siegel2.thetaConstantAtLevel
     rw [h1, h2]
   refine ⟨fun σ hσ p hp => ?_, fun p hp c₀ c => ?_⟩
   · obtain ⟨p', u, hNewPrime, κ, hκ, hWitness⟩ := key σ hσ p hp
@@ -107,9 +107,9 @@ theorem Siegel2.AnalyticInputs2.main_bound_of_component_statements : Siegel2.Spe
     simp [hWitness c, hκ]
   · have hE := Siegel2.algebraic_numbers_countable2
     refine Siegel2.mem_of_isAlgebraic_over_algebraic ((hDomainAut Siegel2.F.AlgNumbers hE).2.1 _ ?_)
-    refine ((hLogSixteenPos g).1.image fun q => Siegel2.ratio_const_of_sq_eq M c₀ q c).mono ?_
+    refine ((hLogSixteenPos g).1.image fun q => Siegel2.valueRatio M c₀ q c).mono ?_
     rintro y ⟨σ, hσ, rfl⟩
     obtain ⟨p', u, hNewPrime, κ, hκ, hWitness⟩ := key σ (hσ _ (Siegel2.theta_value_algebraic hM)) p hp.1
     refine ⟨p', hInertia g σ p p' u hNewPrime hp, ?_⟩
-    simp only [Siegel2.ratio_const_of_sq_eq, map_div₀, hWitness]
+    simp only [Siegel2.valueRatio, map_div₀, hWitness]
     rw [mul_div_mul_left _ _ hκ]

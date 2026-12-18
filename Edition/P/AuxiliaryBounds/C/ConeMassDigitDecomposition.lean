@@ -111,7 +111,7 @@ theorem Setup2.gram_partition_cone_eq_mass (P : Nat.Primes) [Fact (P : ℕ).Prim
   exact ZeroEstimates.Cone.gram_indep_pair_layered_sum_eq_mass (w.sys P hP) ha hE hIndepPairZ
 
 theorem errorBound_le_two_e_div_T {τ₀ T e : ℝ} (hT : 100 ≤ T) (he : 0 < e) (he1 : e ≤ 1 / T) (h0 : 0 ≤ τ₀)
-    (hτ : τ₀ ≤ (e / T) ^ 4) : conditionalEntropy_le_error_bound τ₀ T ≤ 2 * e / T := by
+    (hτ : τ₀ ≤ (e / T) ^ 4) : entropyScale τ₀ T ≤ 2 * e / T := by
   have hTPos4 : 0 < T := by linarith
   have hETLeOne2 : e * T ≤ 1 := by rwa [le_div_iff₀ hTPos4] at he1
   have hr0 : 0 ≤ e / T := by positivity
@@ -135,7 +135,7 @@ theorem errorBound_le_two_e_div_T {τ₀ T e : ℝ} (hT : 100 ≤ T) (he : 0 < e
       have : 0 ≤ (e / T) ^ 2 := by positivity
       nlinarith
     linarith
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   rw [show 2 * e / T = √((2 * e / T) ^ 2) by rw [Real.sqrt_sq (by positivity)]]
   apply Real.sqrt_le_sqrt
   have : (2 * e / T) ^ 2 = 4 * (e / T) ^ 2 := by ring
@@ -203,7 +203,7 @@ theorem Setup2.VanishingWeights.exists_digit_gram_close {sc : InfiniteDepthScali
   rw [inner_comm (w.cone2 P sc.n a E), inner_comm (w.cone2 P sc.n a E), hProjProp] at habs
   have hd : dist (partitionValue (w.A.res P) X)
       (partitionValue (w.A.res P) fun ω => (((E ω).val + (P : ℕ) ^ sc.n * (liftIndex ω : ℕ) : ℕ) : ZMod q)) ≤ 4 * sc.e / sc.T := by
-    have : 2 * conditionalEntropy_le_error_bound ((((P : ℕ) ^ sc.n : ℕ) : ℝ) / q) sc.T ≤ 2 * (2 * sc.e / sc.T) := by linarith
+    have : 2 * entropyScale ((((P : ℕ) ^ sc.n : ℕ) : ℝ) / q) sc.T ≤ 2 * (2 * sc.e / sc.T) := by linarith
     calc _ ≤ _ := hResBound
       _ ≤ 2 * (2 * sc.e / sc.T) := this
       _ = 4 * sc.e / sc.T := by ring

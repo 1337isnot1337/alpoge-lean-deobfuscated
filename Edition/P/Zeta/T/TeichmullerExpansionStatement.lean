@@ -15,7 +15,7 @@ public import P.PrimeCoordinates.A.AsymptoticEquivalenceProperties
 
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 def teichmullerExpansionModPow : Prop := ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (x : WittRing2 p), ∃ t : ℕ → PrimeFieldClosure p,

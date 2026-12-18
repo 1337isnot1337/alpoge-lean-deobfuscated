@@ -25,7 +25,7 @@ theorem exists_translate_inv_mem (q : PrimeSpectrum A) {z : E} (h : z ∈ hModLo
   · exact ⟨0, by rw [map_zero, add_zero]; exact i z m n⟩
 def IsDerivationChart2 (δ : Fin p → Derivation k E E) (γ : ι → E) (A : Subalgebra k E) (σ : E) : Prop := ∃ (z : Fin p → E) (D : Fin p → Derivation k E E), (Matrix.of fun a b => δ a (z b)).det ≠ 0 ∧
   (∀ a b, D a (z b) = if a = b then 1 else 0) ∧ ∀ i, σ * z i ∈ A ∧ σ * (z i)⁻¹ ∈ A ∧ ∀ l, σ * D i (γ l) ∈ A
-theorem controlled_approx_of_same_point [Finite ι] {γ : ι → E} (hA : ∀ l, γ l ∈ A) (fr : ∀ D : Derivation k E E, (∀ l, D (γ l) = 0) → ∀ w, D w = 0) {τ z : Fin p → E}
+theorem exists_notMem_isDerivationChart [Finite ι] {γ : ι → E} (hA : ∀ l, γ l ∈ A) (fr : ∀ D : Derivation k E E, (∀ l, D (γ l) = 0) → ∀ w, D w = 0) {τ z : Fin p → E}
     {δ : Fin p → Derivation k E E} (hδ : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (q : PrimeSpectrum A) (hz : ∀ i, z i ∈ hModLoc q)
     (sp : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ KaehlerDifferential.D k E w = ∑ i, c i • KaehlerDifferential.D k E (z i)) : ∃ σ : A, σ ∉ q.asIdeal ∧ IsDerivationChart2 δ γ A σ := by
   have hSpanDeriv : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ ∀ D : Derivation k E E, D w = ∑ i, c i * D (z i) := fun w m => (sp w m).imp fun c h => ⟨h.1, fun D => by

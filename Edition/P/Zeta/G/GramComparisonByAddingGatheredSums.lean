@@ -56,7 +56,7 @@ theorem gram_le_of_joint_nondegeneracy : ∀ κ k : ℕ, ∃ k' c : ℕ, ∀ E :
   intro E hE ι _ _ m r a s haData hsData _ _ X D hcard _ hFa hFs _ _ hX _ hXD
   have h1 := hI E (hE.mono (le_max_left _ _)) m (fun _ => s) hsData D (fun ω i => X i ω)
     (E.S.reduce2 (E.combinedOutput a haData X)) hcard hFs hXD (mapped_sum_fixed_by_stabilizer E m a haData X hFa hX)
-  have n746359 := hM E (hE.mono (le_max_right _ _)) m a haData X hcard hFa (nondegenerate_of_joint E X hX)
+  have hXNormBound := hM E (hE.mono (le_max_right _ _)) m a haData X hcard hFa (nondegenerate_of_joint E X hX)
   have hr : norm2 (E.S.reduce2 (E.combinedOutput a haData X)) = norm2 (E.combinedOutput a haData X) :=
     ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict E.S (E.combinedOutput a haData X)
   have hDataZ : (100 : ℝ) ≤ E.Z := E.hundred_le
@@ -92,7 +92,7 @@ theorem gram_le_after_box_add_common_sum : ∀ κ k : ℕ, ∃ k' c : ℕ, ∀ E
   have hR' := hR E (hE.mono (le_trans (le_max_left _ _) (le_max_right _ _))) m (fun _ => s) c hsData hQuotSize2 D W hcard
     hcard hFs hFc hD hW
   have hERight := hE.mono (le_trans (le_max_right _ _) (le_max_right _ _))
-  have n746359 := hM E hERight m a haData X hcard hFa (nondegenerate_of_joint E X hX)
+  have hXNormBound := hM E hERight m a haData X hcard hFa (nondegenerate_of_joint E X hX)
   have hDEstimate := hM E hERight m (fun _ => s) hsData D hcard hFs (nondegenerate_of_joint E D hD)
   have hWEstimate := hM E hERight m c hQuotSize2 W hcard hFc (nondegenerate_of_joint E W hW)
   set A := E.combinedOutput a haData X with hAEq5

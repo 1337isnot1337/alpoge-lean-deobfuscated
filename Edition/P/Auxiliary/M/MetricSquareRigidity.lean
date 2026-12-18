@@ -1,6 +1,6 @@
 /- Reading edition
-Derives square side and diagonal equalities from extremal distance bounds and proves lower
-bounds for distances between points on diagonals and opposite sides.
+Proves IsMetricSquare from sides ≤ L and diagonal sum ≥ 2√2 L in tensor valuations,
+then derives corner and opposite-side distance lower bounds in geodesic valuations.
 -/
 
 module
@@ -35,21 +35,21 @@ theorem dist_sq_convex_of_dist_add (F : TensorValuation P) {x c v : P} {p q : �
   ring
 
 structure IsMetricSquare (F : TensorValuation P) (L : ℝ) (A B C D : P) : Prop where
-  selectedCoordinates : F.d A B = L
-  hBCLe : F.d B C = L
+  ab : F.d A B = L
+  bc : F.d B C = L
   cd : F.d C D = L
-  hDALe : F.d D A = L
+  da : F.d D A = L
   ac : F.d A C ^ 2 = 2 * L ^ 2
-  rowSchedule : F.d B D ^ 2 = 2 * L ^ 2
+  bd : F.d B D ^ 2 = 2 * L ^ 2
 
-theorem square_of_diagonal_sum_ge (F : TensorValuation P) {L : ℝ} {A B C D : P} (selectedCoordinates : F.d A B ≤ L) (hBCLe : F.d B C ≤ L)
+theorem square_of_diagonal_sum_ge (F : TensorValuation P) {L : ℝ} {A B C D : P} (hABLe : F.d A B ≤ L) (hBCLe : F.d B C ≤ L)
     (cd : F.d C D ≤ L) (hDALe : F.d D A ≤ L) (h : 2 * √2 * L ≤ F.d A C + F.d B D) : IsMetricSquare F L A B C D := by
-  have hL : 0 ≤ L := (F.d_nonneg _ _).trans selectedCoordinates
-  have hq := F.distance_bounds A B C D
+  have hL : 0 ≤ L := (F.d_nonneg _ _).trans hABLe
+  have hq := F.dist_four_point_sq_le A B C D
   have hs : 8 * L ^ 2 ≤ (F.d A C + F.d B D) ^ 2 := by
     have := pow_le_pow_left₀ (by positivity) h 2
     rwa [mul_pow, mul_pow, Real.sq_sqrt zero_le_two, show (2 : ℝ) ^ 2 * 2 = 8 by norm_num] at this
-  have h1 := pow_le_pow_left₀ (F.d_nonneg _ _) selectedCoordinates 2
+  have h1 := pow_le_pow_left₀ (F.d_nonneg _ _) hABLe 2
   have h2 := pow_le_pow_left₀ (F.d_nonneg _ _) hBCLe 2
   have h3 := pow_le_pow_left₀ (F.d_nonneg _ _) cd 2
   have h4 := pow_le_pow_left₀ (F.d_nonneg _ _) hDALe 2
@@ -58,7 +58,7 @@ theorem square_of_diagonal_sum_ge (F : TensorValuation P) {L : ℝ} {A B C D : P
   rw [he] at hq hs
   have side : ∀ {s : ℝ}, 0 ≤ s → s ≤ L → L ^ 2 ≤ s ^ 2 → s = L := fun h0 h1 h2 =>
     le_antisymm h1 (le_of_sq_le_sq h2 h0)
-  refine ⟨side (F.d_nonneg _ _) selectedCoordinates ?_, side (F.d_nonneg _ _) hBCLe ?_, side (F.d_nonneg _ _) cd ?_,
+  refine ⟨side (F.d_nonneg _ _) hABLe ?_, side (F.d_nonneg _ _) hBCLe ?_, side (F.d_nonneg _ _) cd ?_,
     side (F.d_nonneg _ _) hDALe ?_, ?_, ?_⟩
   all_goals try rw [he]
   all_goals nlinarith
@@ -66,13 +66,13 @@ theorem square_of_diagonal_sum_ge (F : TensorValuation P) {L : ℝ} {A B C D : P
 namespace IsMetricSquare
 variable {F : TensorValuation P} {G : GeodesicValuation P} {L : ℝ} {A B C D : P}
 
-theorem nonneg2 (h : IsMetricSquare F L A B C D) : 0 ≤ L := h.selectedCoordinates ▸ F.d_nonneg _ _
+theorem nonneg2 (h : IsMetricSquare F L A B C D) : 0 ≤ L := h.ab ▸ F.d_nonneg _ _
 
 theorem rotate2 (h : IsMetricSquare F L A B C D) : IsMetricSquare F L B C D A :=
-  ⟨h.hBCLe, h.cd, h.hDALe, h.selectedCoordinates, h.rowSchedule, F.d_comm A C ▸ h.ac⟩
+  ⟨h.bc, h.cd, h.da, h.ab, h.bd, F.d_comm A C ▸ h.ac⟩
 
 theorem reflect3 (h : IsMetricSquare F L A B C D) : IsMetricSquare F L B A D C :=
-  ⟨F.d_comm A B ▸ h.selectedCoordinates, F.d_comm D A ▸ h.hDALe, F.d_comm C D ▸ h.cd, F.d_comm B C ▸ h.hBCLe, h.rowSchedule, h.ac⟩
+  ⟨F.d_comm A B ▸ h.ab, F.d_comm D A ▸ h.da, F.d_comm C D ▸ h.cd, F.d_comm B C ▸ h.bc, h.bd, h.ac⟩
 
 theorem half_side_sq_le_midpoint_dist_sq (h : IsMetricSquare G.toTensorValuation L A B C D) : L ^ 2 / 2 ≤
     G.d (G.interp A C (1 / 2)) B ^ 2 := by
@@ -80,10 +80,10 @@ theorem half_side_sq_le_midpoint_dist_sq (h : IsMetricSquare G.toTensorValuation
   obtain ⟨h₁, h₂⟩ := G.interp_distances A C _ hr
   have hD := G.dist_sq_le_of_segment hr h₁ h₂ D
   have ht := G.d_triangle B (G.interp A C (1 / 2)) D
-  rw [G.d_comm A D, h.hDALe, h.cd, h.ac] at hD
+  rw [G.d_comm A D, h.da, h.cd, h.ac] at hD
   rw [G.d_comm B (G.interp A C (1 / 2))] at ht
   have := pow_le_pow_left₀ (G.d_nonneg _ _) ht 2
-  rw [h.rowSchedule] at this
+  rw [h.bd] at this
   nlinarith [sq_nonneg (G.d (G.interp A C (1 / 2)) B - G.d (G.interp A C (1 / 2)) D)]
 
 theorem diagonal_dist_to_corner_lower (h : IsMetricSquare G.toTensorValuation L A B C D) {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1 / 2) :
@@ -102,7 +102,7 @@ theorem diagonal_dist_to_corner_lower (h : IsMetricSquare G.toTensorValuation L 
     rw [G.d_geodesic_geodesic A C ht hr, abs_of_nonpos (by linarith), neg_sub]
   have key := dist_sq_convex_of_dist_add G.toTensorValuation e₁ (G.interp_distances A C _ hr).2
       (by rw [(G.interp_distances A C t ht).2]; ring) B
-  rw [G.d_comm C B, h.hBCLe] at key
+  rw [G.d_comm C B, h.bc] at key
   have hm := mul_le_mul_of_nonneg_left h.half_side_sq_le_midpoint_dist_sq (show 0 ≤ 1 - t by linarith)
   have hMidpointDistBound : (1 - t) * G.d (G.interp A C (1 / 2)) B ^ 2 ≤ G.d (G.interp A C t) B ^ 2 / 2 + (1 / 2 - t) * L ^ 2 -
       (1 / 2 - t) * (1 - t) * G.d A C ^ 2 / 2 := le_of_mul_le_mul_left (by linarith) he
@@ -132,13 +132,13 @@ theorem side_point_dist_sq_lower (h : IsMetricSquare G.toTensorValuation L A B C
 
 theorem side_le_opposite_points_dist (h : IsMetricSquare G.toTensorValuation L A B C D) {z u : P} {r : ℝ} (hr :
     r ≤ 1) (z₁ : G.d A z = r * L)
-    (z₂ : G.d z B = (1 - r) * L) (u₁ : G.d D u = r * L) (secondVolume : G.d u C = (1 - r) * L) : L ≤ G.d z u := by
+    (z₂ : G.d z B = (1 - r) * L) (u₁ : G.d D u = r * L) (hDistUC : G.d u C = (1 - r) * L) : L ≤ G.d z u := by
   have hz := h.reflect3.side_point_dist_sq_lower (u := z) (r := 1 - r) (by linarith) (G.d_comm z B ▸ z₂)
     (by rw [G.d_comm, z₁]; ring)
-  have hu := h.rotate2.rotate2.side_point_dist_sq_lower (u := u) (r := 1 - r) (by linarith) (G.d_comm u C ▸ secondVolume)
+  have hu := h.rotate2.rotate2.side_point_dist_sq_lower (u := u) (r := 1 - r) (by linarith) (G.d_comm u C ▸ hDistUC)
     (by rw [G.d_comm, u₁]; ring)
-  have hq := G.distance_bounds A z u D
-  rw [z₁, G.d_comm u D, u₁, h.hDALe, G.d_comm A u] at hq
+  have hq := G.dist_four_point_sq_le A z u D
+  rw [z₁, G.d_comm u D, u₁, h.da, G.d_comm A u] at hq
   refine le_of_sq_le_sq ?_ (G.d_nonneg _ _)
   nlinarith
 

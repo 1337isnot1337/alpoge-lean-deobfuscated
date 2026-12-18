@@ -15,7 +15,7 @@ open Siegel2 Matrix Complex MvPolynomial Polynomial5
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-theorem eventual_base_mem (f : IsTrivialOn) : frameExistence2 := by
+theorem frameExistence2_of_isTrivialOn (f : IsTrivialOn) : frameExistence2 := by
   intro g M 𝒯 𝔉 c b C hl hG hA hb hM hm hc hParam hFiltrationMono hS hX hC Γ hΓ V hV
   classical
   have hMinConjHeight := f.bounded8 g M 𝒯 hl
@@ -33,7 +33,7 @@ theorem eventual_base_mem (f : IsTrivialOn) : frameExistence2 := by
     refine Eq.trans (congrArg _ ?_) Complex.exp_two_pi_mul_I
     push_cast
     field_simp
-  have hX' : ∀ d, ∀ p ∈ siegelProof g, F.BoundedAlgebraicDegree ⊥ d (bound_of_combined_polynomial_families M p) → ∃ N ≤ b * d ^ b, HasSpecialLevel M (pointSpecialClosure M p) N := fun d p hp hd => by
+  have hX' : ∀ d, ∀ p ∈ siegelProof g, F.BoundedAlgebraicDegree ⊥ d (thetaConstantAtLevel M p) → ∃ N ≤ b * d ^ b, HasSpecialLevel M (pointSpecialClosure M p) N := fun d p hp hd => by
     obtain ⟨𝔥, n, h1, h2, h3, h4⟩ := hX d p hp hd
     exact ⟨n, h4, (((f.reduction_spec g _ 𝒯 hl).2.2 p hp).2.2 n).2 ⟨𝔥, h1, h2, h3⟩⟩
   have hcard : Fintype.card (LayeredIndex g M) = M ^ (2 * g) := by simp [two_mul]
@@ -49,7 +49,7 @@ theorem eventual_base_mem (f : IsTrivialOn) : frameExistence2 := by
   have hBound := negStep.optimal_family_card_le f hMinConjHeight hHomogeneousSpan hz hζ hK' hDelta hbPos hX' (hO e he) a3 a1 hIterAckFour
   rw [hcard] at hBound
   have hω := HeightBounds13.real_le_of_pow_le he (hAckFiveSucc.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (HeightBounds13.pow_sixteen_mul_pow_five_le hSix (Nat.succ_pos _)) _)))
-  have hfin : {W | F.Optimal2 (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) (IsSpecialSet (diagonal_equalizer_stable g M)) V W}.Finite := by
+  have hfin : {W | F.Optimal2 (siegelProof g) (F.coordForm (thetaConstantAtLevel M)) (IsSpecialSet (diagonal_equalizer_stable g M)) V W}.Finite := by
     by_contra h
     obtain ⟨s, h1, h2⟩ := Set.Infinite.exists_subset_card_eq h (n₀ * (M ^ (2 * g) + 1) ^ (M ^ (2 * g) + 3) + 1)
     have := hBound s fun W hW => h1 hW
@@ -60,15 +60,15 @@ theorem eventual_base_mem (f : IsTrivialOn) : frameExistence2 := by
     (fun W hW => ⟨translates_finite f.hLTwo hidx hinv Γ hW, fun γ _ => hTransform γ W hW⟩)
     (fun S hS γ _ => (f.reduction_spec g M 𝒯 hl).2.1 S hS γ) (special_iff_exists_level_special f.hLTwo hl hΓ)
     (f.hDyadicTheta _ _ _ _ _ _ _ _ _ hMinConjHeight hHomogeneousSpan).1 hV
-  have hsub : {W | Optimal2 (forms2 Γ) Γ V W} ⊆ relfinrank_bounds_of_orbit_card Γ '' {W | F.Optimal2 (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) (IsSpecialSet (diagonal_equalizer_stable g M)) V W} :=
+  have hsub : {W | Optimal2 (forms2 Γ) Γ V W} ⊆ orbitSet Γ '' {W | F.Optimal2 (siegelProof g) (F.coordForm (thetaConstantAtLevel M)) (IsSpecialSet (diagonal_equalizer_stable g M)) V W} :=
     fun W' hW' => let ⟨W, h1, h2, _⟩ := (hq W' hW').1; ⟨W, h1, h2⟩
   refine ⟨(hfin.image _).subset hsub, le_trans (Nat.cast_le.2 ?_) hω, fun W' hW' => ⟨fun j => ?_, ?_⟩⟩
   · refine ((Set.ncard_le_ncard hsub (hfin.image _)).trans (Set.ncard_image_le hfin)).trans ?_
     rw [Set.ncard_eq_toFinset_card _ hfin]
     exact (hBound _ fun W hW => hfin.mem_toFinset.1 hW).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
-  · obtain ⟨s, hs⟩ : ∃ s : Finset (Set (CoordinateFamily g)), ∀ W, W ∈ s ↔ F.Optimal2 (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) (IsSpecialSet (diagonal_equalizer_stable g M)) V W ∧
-        F.dim (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) W = dim (forms2 Γ) W' :=
-      ⟨hfin.toFinset.filter fun W => F.dim (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) W = dim (forms2 Γ) W', fun W =>
+  · obtain ⟨s, hs⟩ : ∃ s : Finset (Set (CoordinateFamily g)), ∀ W, W ∈ s ↔ F.Optimal2 (siegelProof g) (F.coordForm (thetaConstantAtLevel M)) (IsSpecialSet (diagonal_equalizer_stable g M)) V W ∧
+        F.dim (siegelProof g) (F.coordForm (thetaConstantAtLevel M)) W = dim (forms2 Γ) W' :=
+      ⟨hfin.toFinset.filter fun W => F.dim (siegelProof g) (F.coordForm (thetaConstantAtLevel M)) W = dim (forms2 Γ) W', fun W =>
         Finset.mem_filter.trans (and_congr_left' hfin.mem_toFinset)⟩
     choose! P p1 p2 hStep16 using fun W hW =>
       (negStep.optimal_relations_and_special_bound f hMinConjHeight hHomogeneousSpan hz hζ hK' hDelta hbPos hX' (hO e he) a3 ((hs W).1 hW).1 ((hs W).1 hW).2).1 j

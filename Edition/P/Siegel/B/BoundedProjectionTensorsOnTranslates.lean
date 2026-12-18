@@ -38,7 +38,7 @@ private theorem action_inv_action5 (hL2 : GramDeterminantBounds) (γ : SubFamily
   rw [← (action_mul_and_mem hL2 _ _ hτ).1, inv_mul_cancel, action_one6 hL2]
 
 private theorem image_action_mul_stable (hL2 : GramDeterminantBounds) {M : ℕ} {V : Set (CoordinateFamily g)} (hV : Closed2 (thetaForms M) V)
-    (hinv : relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V = V) (γ h : SubFamily g) (hh : h ∈ diagonal_equalizer_stable g M) :
+    (hinv : orbitSet (diagonal_equalizer_stable g M) V = V) (γ h : SubFamily g) (hh : h ∈ diagonal_equalizer_stable g M) :
     act2 (γ * h).1 '' V = act2 γ.1 '' V := by
   have hVs : V ⊆ siegelProof g := by
     obtain ⟨T, -, rfl⟩ := hV

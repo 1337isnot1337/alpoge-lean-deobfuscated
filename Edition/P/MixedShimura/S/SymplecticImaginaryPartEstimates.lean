@@ -45,9 +45,9 @@ theorem growth_estimate_of_matrix_bounds : CurveHeightBoundImplication := by
     nlinarith [mul_nonneg hLogNonneg h0.le, abs_nonneg C₂]
   obtain ⟨N, w, a1, a2⟩ := shift hBound2 hβ hm hC
   obtain ⟨C', hC'⟩ := hLower _ _ a1 fun u hu => (a2 u hu).1
-  have hs : ∀ u ∈ upperHalf, projective_chart_result_of_embedding (tau2 (sym (β u))) ∈ heightSubmodule g := fun u hu =>
+  have hs : ∀ u ∈ upperHalf, upperTriangularCoords (tau2 (sym (β u))) ∈ heightSubmodule g := fun u hu =>
     show sym _ ∈ siegelProof g from (sym_unsym_of_transpose_eq (upper_block_isSymm _)).symm ▸ (hm u hu).2
-  obtain ⟨C'', hC''⟩ := hLower g (fun u => projective_chart_result_of_embedding (tau2 (sym (β u)))) (fun u hu => (upper_block_coords_analytic _).comp (hβ u hu)) hs
+  obtain ⟨C'', hC''⟩ := hLower g (fun u => upperTriangularCoords (tau2 (sym (β u)))) (fun u hu => (upper_block_coords_analytic _).comp (hβ u hu)) hs
   obtain ⟨K, hOneLeK, hTwoCLeK, hLinearLeK, hCppLeK, hRestLeK⟩ : ∃ K : ℝ, 1 ≤ K ∧ 2 * C ≤ K ∧ |C'| * 5 + |N| * 3 * ‖w‖ ≤ K ∧ |C''| * 5 ≤ K ∧
       g * (|C''| * 5) < K := by
     have b1 : 0 ≤ |C'| * 5 + |N| * 3 * ‖w‖ := by positivity
@@ -143,11 +143,11 @@ theorem estimate_of_level_and_lift_inputs : ThetaInverseGrowthImplication := by
   have hScaledBound15 := pow_le_pow_left₀ hδ.le (hi.trans (norm_le_pi_norm _ i)) 2
   rw [hDistEq γ _ hvNeZero] at hScaledBound15
   have hNormPos := norm_pos_iff.2 (hPowNeZero _ hvNeZero)
-  have hInvSqLe : ‖bound_of_combined_polynomial_families M (sym v)‖⁻¹ ^ 2 ≤ g.factorial * c⁻¹ ^ g / δ ^ 2 * X ^ g := by
+  have hInvSqLe : ‖thetaConstantAtLevel M (sym v)‖⁻¹ ^ 2 ≤ g.factorial * c⁻¹ ^ g / δ ^ 2 * X ^ g := by
     rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity), inv_pow, inv_mul_le_iff₀' (by positivity), mul_assoc _ _ (X ^ g),
       ← mul_pow]
     exact hScaledBound15.trans (mul_le_mul_of_nonneg_right hTermNonneg29 (by positivity))
   have hOneLePow := one_le_pow₀ hX (n := g)
-  nlinarith [sq_nonneg (‖bound_of_combined_polynomial_families M (sym v)‖⁻¹ - 1), inv_pos.2 hNormPos]
+  nlinarith [sq_nonneg (‖thetaConstantAtLevel M (sym v)‖⁻¹ - 1), inv_pos.2 hNormPos]
 
 end MixedShimura2.AnalyticUniformization.SymplecticGrowth

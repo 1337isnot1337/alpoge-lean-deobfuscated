@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 noncomputable section
 
 theorem schemeReduction_eq_reducedIdeal (S : Scheme2 Qbar) (V : ValuationSubring Qbar) : reducedDefiningIdeal S V = reducedIdeal V S.I := rfl

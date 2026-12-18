@@ -9,8 +9,8 @@ import P.PureShimura.L.LieIntertwinerTransport
 import P.PureShimura.S.SpanProjectionOfDomain
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GaloisTransferData
-open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.GaloisTransferData
+open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily)
 
 section
@@ -46,7 +46,7 @@ end
 variable {D₀ D : Datum2} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ} {N X : ℕ}
 theorem slotOf {ω : SquareMatrix D.n ℚ} (h : ω ∈ boundedIntegralGeneratorData D) : IsAdCompatible D ω := fun z => (h z).symm
 theorem sq_le_mul_self (D : Datum2) : killingMatrix2 D.L ℚ = (killingMatrix2 D.L ℤ).map (Int.cast : ℤ → ℚ) := rfl
-theorem gen (b : AdmissibleExtension D₀ D ι N X) {P : ShiftedBaseIndex D.n} (h : ∀ ω ∈ boundedIntegralGeneratorData D, ∀ x, ω *ᵥ ι *ᵥ x ∈ P) (v : Vec2 D.n ℚ) : v ∈ P :=
+theorem gen (b : AdmissibleExtension D₀ D ι N X) {P : RationalSubspace D.n} (h : ∀ ω ∈ boundedIntegralGeneratorData D, ∀ x, ω *ᵥ ι *ᵥ x ∈ P) (v : Vec2 D.n ℚ) : v ∈ P :=
   (b.2.2.2.2.2.trans (Submodule.span_le.2 (by rintro _ ⟨ω, x, w, rfl⟩; exact h ω w x))) trivial
 theorem unique_of_compatible (b : AdmissibleExtension D₀ D ι N X) {s t : SquareMatrix D.n ℚ} (hs : ∀ ω ∈ boundedIntegralGeneratorData D, ω * s = s * ω) (ht : ∀ ω ∈ boundedIntegralGeneratorData D, ω * t = t * ω)
     (e : s * ι = t * ι) : s = t := mulVec_injective (funext (gen b (P := LinearMap.eqLocus s.mulVecLin t.mulVecLin) fun ω w x => by
@@ -192,4 +192,4 @@ theorem hEqOn : DomainModelTransitionAndLift := fun _ => ⟨6, fun D X _ _ k B �
     fun t => spreadGain_mono (spreadGain_transport a i t) ((Nat.le_mul_of_pos_right _ hBPos).trans l), fun t => mono27 (subFamily_transport a h i t) l,
     fun e j => ⟨fun t => by simpa using spreadGain_transport a j t, fun t => by simpa [e] using subFamily_transport a h j t⟩⟩
   exact (Nat.mul_le_mul (by omega) (by omega)).trans ((pow_two (X + B + 2)).ge.trans (Nat.pow_le_pow_right (by omega) (by omega)))⟩
-end PureShimura2.hDivMulLe.GaloisTransferData
+end PureShimura2.ModularFunctionBounds.GaloisTransferData

@@ -14,7 +14,7 @@ open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy)
 
 variable {D : Datum2} {x y : Vec2 D.n ℝ} {u ξ η Δ q : Vec2 D.n ℂ} {c : SquareMatrix D.n ℂ}
 
-theorem laurent_transfer_of_shift (hx : x ∈ D.X) (h : LaurentPoly x (-I) η) (a : N.isAutomorphismMatrix D (D.e2 η)) (t : D.shift_invariant_of_le η x y) :
+theorem laurent_transfer_of_shift (hx : x ∈ D.X) (h : LaurentPoly x (-I) η) (a : N.isAutomorphismMatrix D (D.e2 η)) (t : D.IsAdjointDomainShift η x y) :
     (∀ u, LaurentPoly y I u → LaurentPoly x I (D.e2 (-η) *ᵥ u)) ∧ ∀ u, D.pm x *ᵥ (D.e2 (-η) *ᵥ u) = 0 → D.pm y *ᵥ u = 0 := by
   obtain ⟨hPointCondition, hPointAux⟩ := e2_neg_mul_self hx h
   have n1 := t.2 ▸ proj_mulVec_eigen_I t.1 (permutationTags y - D.e2 η *ᵥ permutationTags x)
@@ -44,7 +44,7 @@ theorem laurent_transfer_of_shift (hx : x ∈ D.X) (h : LaurentPoly x (-I) η) (
 
 def projectedShift3 (x : Vec2 D.n ℝ) (c : SquareMatrix D.n ℂ) (q η : Vec2 D.n ℂ) : Vec2 D.n ℂ := D.pm x *ᵥ (D.e2 (-η) *ᵥ (c *ᵥ (permutationTags x - q + I • η)))
 
-theorem top (h : LaurentPoly x (-I) η) (t : D.shift_invariant_of_le η x y) (h1 : c * D.complexAdjoint y = D.complexAdjoint y * c) (h2 : c *ᵥ (permutationTags y - q) = 0) :
+theorem top (h : LaurentPoly x (-I) η) (t : D.IsAdjointDomainShift η x y) (h1 : c * D.complexAdjoint y = D.complexAdjoint y * c) (h2 : c *ᵥ (permutationTags y - q) = 0) :
     LaurentPoly y I (c *ᵥ (permutationTags x - q + I • η)) := by
   have n1 := t.2 ▸ proj_mulVec_eigen_I t.1 (permutationTags y - D.e2 η *ᵥ permutationTags x)
   rw [show permutationTags x - q + I • η = permutationTags y - q - (permutationTags y - D.e2 η *ᵥ permutationTags x) by rw [exp_mulVec_self h]; abel, mulVec_sub c (permutationTags y - q), h2,
@@ -59,7 +59,7 @@ theorem linear_coeff_zero_of_deriv_zero {n : ℕ} {f : ℂ → Vec2 n ℂ} (a b 
       ((hasDerivAt_pow 3 0).mul_const _)
   simpa using this.deriv.symm.trans (Eq.trans (by simp only [h]; rfl) (h' i))
 
-theorem shiftDerivation (hx : x ∈ D.X) (h : LaurentPoly x (-I) η) (a : N.isAutomorphismMatrix D (D.e2 η)) (t : D.shift_invariant_of_le η x y) (h1 : c * D.complexAdjoint y = D.complexAdjoint y * c)
+theorem shiftDerivation (hx : x ∈ D.X) (h : LaurentPoly x (-I) η) (a : N.isAutomorphismMatrix D (D.e2 η)) (t : D.IsAdjointDomainShift η x y) (h1 : c * D.complexAdjoint y = D.complexAdjoint y * c)
     (h2 : c *ᵥ (permutationTags y - q) = 0) (hΔ : LaurentPoly x (-I) Δ) (h3 : ∀ i, deriv (fun e : ℂ => projectedShift3 x c q (η + e • Δ) i) 0 = 0) :
     c *ᵥ (D.pm y *ᵥ Δ) = 0 := by
   obtain ⟨f1, f2⟩ := laurent_transfer_of_shift hx h a t
@@ -107,7 +107,7 @@ theorem perturbation_polynomial_coords {σ : Type} {M : (σ → ℂ) → SquareM
   exact HasPolynomialCoordinates.mul (fun _ => .const _) ((a.add (HasPolynomialCoordinates.mul b a)).add ((HasPolynomialCoordinates.mul b (HasPolynomialCoordinates.mul b a)).smul _))
 
 theorem chart2 (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (hx : x ∈ D.X) (hy : y ∈ D.X) :
-    LaurentPoly x (-I) (D.co x y) ∧ N.isAutomorphismMatrix D (D.e2 (D.co x y)) ∧ D.shift_invariant_of_le (D.co x y) x y :=
+    LaurentPoly x (-I) (D.co x y) ∧ N.isAutomorphismMatrix D (D.e2 (D.co x y)) ∧ D.IsAdjointDomainShift (D.co x y) x y :=
   have h := ((ch D).1 x hx).2 y hy
   ⟨h.1 ▸ pm_mulVec_eigen_neg_I hx _, (idealUnit D).1 _ (((idealUnit D).2.2 x hx).2.1 _ h.1), h.2.1⟩
 

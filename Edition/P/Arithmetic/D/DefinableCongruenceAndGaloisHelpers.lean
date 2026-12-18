@@ -38,15 +38,15 @@ theorem computablePred_lt {f g : α → ℕ} (hf : Computable f) (hg : Computabl
 
 end Laws
 
-theorem ringHom_map_val3 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : ℕ → R) (p : SearchProcedure2) :
+theorem ringHom_map_val3 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : ℕ → R) (p : SignedPolynomialCode) :
     φ (p.val x) = p.val (φ ∘ x) := by
-  simp only [SearchProcedure2.val, map_list_sum, List.map_map]
+  simp only [SignedPolynomialCode.val, map_list_sum, List.map_map]
   congr 1
   refine List.map_congr_left fun m _ => ?_
   obtain ⟨b, l⟩ := m
   cases b <;> simp [map_list_prod, List.map_map]
 
-theorem aeval_const_poly_code {K : Type} [CommRing K] [Algebra ℚ K] (w : SearchProcedure2) (u : K) :
+theorem aeval_const_poly_code {K : Type} [CommRing K] [Algebra ℚ K] (w : SignedPolynomialCode) (u : K) :
     Polynomial.aeval u (w.val fun _ => (Polynomial.X : Polynomial ℚ)) = w.val fun _ => u := by
   have := ringHom_map_val3 (R := Polynomial ℚ) (Polynomial.aeval (R := ℚ) u).toRingHom (fun _ => Polynomial.X) w
   simpa [Function.comp_def] using this

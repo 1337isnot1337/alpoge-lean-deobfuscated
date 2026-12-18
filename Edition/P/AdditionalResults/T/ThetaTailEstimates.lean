@@ -11,24 +11,24 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.E
 open Siegel2 Matrix Complex Filter Topology GrowthBounds.P Finset
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g : ℕ} {v : Point3 g}
 
 def quadraticShiftTerm (L : ℝ) (a : Fin g → ℝ) (n : Fin g → ℤ) (i j : Fin g) : ℝ := (a i + L * n i) * (a j + L * n j) - a i * a j
 
-theorem change_support_weight_bound (hWitness : v ∈ LevelFunction g) {L : ℝ} (hL : (o153732 g : ℝ) ^ 4 ≤ L) {a : Fin g → ℝ} (ha : ∀ j, |a j| ≤ 3) (n : Fin g → ℤ) :
+theorem change_support_weight_bound (hWitness : v ∈ LevelFunction g) {L : ℝ} (hL : (levelBoundConstant g : ℝ) ^ 4 ≤ L) {a : Fin g → ℝ} (ha : ∀ j, |a j| ≤ 3) (n : Fin g → ℤ) :
     ∃ Z : ℝ, (n ≠ 0 → L ≤ Z) ∧ ∑ i, |(n i : ℝ)| ≤ Z ∧ (∀ j, L * |(n j : ℝ)| * coordFunction v j j ^ 2 ≤ Z ^ 3) ∧
-      13 * Z ≤ ∑ i, ∑ j, quadraticShiftTerm L a n i j * coordFunction v i j ∧ ∀ i j, o153732 g ^ 2 * |quadraticShiftTerm L a n i j| ≤ L ^ 2 * Z ∧
-        o153732 g ^ 2 * (|quadraticShiftTerm L a n i j| * min (coordFunction v i i) (coordFunction v j j) ^ 2) ≤ Z ^ 5 := by
+      13 * Z ≤ ∑ i, ∑ j, quadraticShiftTerm L a n i j * coordFunction v i j ∧ ∀ i j, levelBoundConstant g ^ 2 * |quadraticShiftTerm L a n i j| ≤ L ^ 2 * Z ∧
+        levelBoundConstant g ^ 2 * (|quadraticShiftTerm L a n i j| * min (coordFunction v i i) (coordFunction v j j) ^ 2) ≤ Z ^ 5 := by
   obtain ⟨hLevelLower3, hLevelUpper3⟩ := level_constant_real_bounds g
   have yp := diag_im_pos hWitness
   have hSymm : ∀ i j, coordFunction v i j = coordFunction v j i := fun i j => congrArg im (sym_symm v i j)
-  have hq : ∑ i, coordFunction v i i * (n i : ℝ) ^ 2 ≤ o153732 g * ∑ i, (n i : ℝ) * ∑ j, coordFunction v i j * n j := by
+  have hq : ∑ i, coordFunction v i i * (n i : ℝ) ^ 2 ≤ levelBoundConstant g * ∑ i, (n i : ℝ) * ∑ j, coordFunction v i j * n j := by
     by_cases h : (fun i => (n i : ℝ)) = 0
     · simp [show ∀ i, (n i : ℝ) = 0 from congrFun h]
     · exact (hWitness.2.2.1 _ h).le
   obtain ⟨h1, h2, -⟩ := hWitness
-  generalize (o153732 g : ℝ) = ν at *
+  generalize (levelBoundConstant g : ℝ) = ν at *
   generalize coordFunction v = y at *
   have hNuSqBig : 65536 * ν ≤ ν ^ 2 := by nlinarith
   have hNuSqLe : 7 * ν ^ 2 ≤ L := le_trans (by nlinarith) hL
@@ -130,9 +130,9 @@ theorem theta_tail_estimate_proof : ThetaTruncationEstimates := by
   intro g Λ a b l hΛ ha hl v hWitness
   classical
   obtain ⟨hLevelLower3, hLevelUpper3⟩ := level_constant_real_bounds g
-  have hL : (o153732 g : ℝ) ^ 4 ≤ Λ := (pow_le_pow_right₀ (by linarith) (by norm_num)).trans
-    (show (o153732 g : ℝ) ^ 16 ≤ Λ by exact_mod_cast (level_constant_bounds g).2.2.2.trans hΛ)
-  have L2 : 2 * (o153732 g : ℝ) ≤ Λ := le_trans (by nlinarith) ((pow_le_pow_right₀ (by linarith) (show 2 ≤ 4 by norm_num)).trans hL)
+  have hL : (levelBoundConstant g : ℝ) ^ 4 ≤ Λ := (pow_le_pow_right₀ (by linarith) (by norm_num)).trans
+    (show (levelBoundConstant g : ℝ) ^ 16 ≤ Λ by exact_mod_cast (level_constant_bounds g).2.2.2.trans hΛ)
+  have L2 : 2 * (levelBoundConstant g : ℝ) ≤ Λ := le_trans (by nlinarith) ((pow_le_pow_right₀ (by linarith) (show 2 ≤ 4 by norm_num)).trans hL)
   have hLambdaPos : (0 : ℝ) < Λ := by linarith
   choose p hp _ using exists_sym_index (g := g)
   obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : (Fin g → ℤ) → Point3 g →L[ℂ] ℂ, ∀ n u, ℓ n u = Real.pi * I * ∑ i, ∑ j, quadraticShiftTerm Λ a n i j * sym u i j :=
@@ -159,9 +159,9 @@ theorem theta_tail_estimate_proof : ThetaTruncationEstimates := by
   have hProdNonneg : 0 ≤ (l.map fun j => (coordFunction v j j ^ 2)⁻¹).prod := List.prod_nonneg (by
     simp only [List.forall_mem_map]; intros; positivity)
   obtain ⟨Φ, s, hΦ, hs, hn⟩ := exists_summable_majorant_exp g
-  have hEllNormLe : ∀ n u (t : ℝ), 0 ≤ t → (∀ i j, o153732 g ^ 2 * (|quadraticShiftTerm Λ a n i j| * ‖sym u i j‖) ≤ t) → ‖ℓ n u‖ ≤ t := fun n u t t0 h => by
+  have hEllNormLe : ∀ n u (t : ℝ), 0 ≤ t → (∀ i j, levelBoundConstant g ^ 2 * (|quadraticShiftTerm Λ a n i j| * ‖sym u i j‖) ≤ t) → ‖ℓ n u‖ ≤ t := fun n u t t0 h => by
     rw [hℓ, norm_mul, norm_mul, norm_I, mul_one, norm_real, Real.norm_of_nonneg Real.pi_pos.le]
-    refine (mul_le_mul Real.pi_le_four (norm_sum_le_of_le _ fun i _ => norm_sum_le_of_le (n := fun _ => t / o153732 g ^ 2) _
+    refine (mul_le_mul Real.pi_le_four (norm_sum_le_of_le _ fun i _ => norm_sum_le_of_le (n := fun _ => t / levelBoundConstant g ^ 2) _
       fun j _ => (le_div_iff₀' (by positivity)).2 (by rw [norm_mul, norm_real]; exact h i j)) (norm_nonneg _)
       (by norm_num)).trans ?_
     simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -206,7 +206,7 @@ theorem theta_tail_estimate_proof : ThetaTruncationEstimates := by
   have fin : W * (Real.exp Λ)⁻¹ * s ≤ W / Λ := by
     rw [mul_assoc, div_eq_mul_inv]
     refine mul_le_mul_of_nonneg_left ((inv_mul_le_iff₀ (Real.exp_pos _)).2 ((le_mul_inv_iff₀ hLambdaPos).2 ?_)) hProdNonneg
-    have : (4 : ℝ) ^ g ≤ o153732 g := by exact_mod_cast (level_constant_bounds g).2.1
+    have : (4 : ℝ) ^ g ≤ levelBoundConstant g := by exact_mod_cast (level_constant_bounds g).2.1
     nlinarith [Real.quadratic_le_exp_of_nonneg hLambdaPos.le, mul_le_mul_of_nonneg_right (hs.trans this) hLambdaPos.le,
       mul_le_mul_of_nonneg_right L2 hLambdaPos.le]
   have P0 : ∀ n, 0 ≤ W * (Real.exp Λ)⁻¹ * Φ n := fun n => mul_nonneg (by positivity) (le_trans (by positivity) (hn n))

@@ -63,11 +63,11 @@ theorem transformed_norm_le_comparison_norm {w : ZeroEstimates.Setup2} {σ Pl Re
     (hϖ : ϖ ^ 2 = 10 * Real.log J / J) (hVarpiNonneg2 : 0 ≤ ϖ) {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν)
     (t : ℝ≥0) (R : ℕ) (y : StructuralData w (Box q)) (X : SampleDomain → Box (e.scaledModuli a q)) (hX : Uniform2 X) :
     norm2 ((e.transformedShearFamily hν wi t R ha y).Y X) ≤
-      norm2 ((saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => e.transformedFamily2 (ν v) y).Y fun o => e.ex a wi (X o)) +
+      norm2 ((averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => e.transformedFamily2 (ν v) y).Y fun o => e.ex a wi (X o)) +
         Real.sqrt (2 * Fintype.card Pl) * ϖ := by
   have h1 := norm_regularize_le (w := w) 1 e.nonLowerPart e.maskedBox (box_parts_injective e)
     (reweight 1 (e.rescalingCarryClass a wi) (comap2 (e.ex a wi) (e.ex_balanced ha wi)
-      (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => e.transformedFamily2 (ν v) y))) X hX
+      (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => e.transformedFamily2 (ν v) y))) X hX
     (box_parts_independent e X hX)
   have hF : norm2 (partitionValue w.A.toEquivariantModel fun o => e.rescalingCarryClass a wi (X o)) ≤
       Real.sqrt (2 * Fintype.card Pl) * ϖ := by
@@ -81,7 +81,7 @@ theorem transformed_norm_le_comparison_norm {w : ZeroEstimates.Setup2} {σ Pl Re
     apply Real.sqrt_le_sqrt
     nlinarith [sq_nonneg ϖ]
   refine h1.trans ?_
-  change norm2 ((saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => e.transformedFamily2 (ν v) y).Y
+  change norm2 ((averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => e.transformedFamily2 (ν v) y).Y
       (fun o => e.ex a wi (X o)) ⊞₂ (1 : ℝ≥0) • partitionValue w.A.toEquivariantModel fun o => e.rescalingCarryClass a wi (X o)) ≤ _
   refine (EventMeasure.norm_box_le_add _ _).trans ?_
   rw [normOf_smul]

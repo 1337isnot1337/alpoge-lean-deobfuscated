@@ -9,7 +9,7 @@ import P.Periods.E.EntireFunctionZeroSets
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix Complex ArithmeticCore.AbelianHeights2
+open Transcendence.K Transcendence.K.PiIExponential Matrix Complex ArithmeticCore.AbelianHeights2
 
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -44,14 +44,14 @@ theorem theta_series_ne_zero (h : CellAssignment Ω) (b : LayeredIndex (Fin g) M
 
 private theorem translate_eq_of_proportional_values (h : CellAssignment Ω) (hM : M ≠ 0) {a a' : V (Fin g)} {c : ℂ}
     (e : trivialAbelianVariety M Ω a = c • trivialAbelianVariety M Ω a') (u : (Fin g → ℤ) × (Fin g → ℤ)) :
-    translateWitt 1 (torsion_of_smooth_case M u) (thetaChar Ω) a = c * translateWitt 1 (torsion_of_smooth_case M u) (thetaChar Ω) a' := by
+    translateWitt 1 (scaledShiftPoint M u) (thetaChar Ω) a = c * translateWitt 1 (scaledShiftPoint M u) (thetaChar Ω) a' := by
   have : NeZero M := ⟨hM⟩
   obtain ⟨r, hr⟩ := reduce2 (m := M) u
   obtain ⟨v, hv⟩ := hr 0
   have e₀ : up (0 : LayeredIndex (Fin g) M) = 0 := by ext <;> simp [up]
   rw [e₀, zero_add, zero_add] at hv
-  have e₁ : torsion_of_smooth_case M u = point2 r + localShiftPoint v := by
-    rw [torsion_of_smooth_case, hv, latticePoint_add, latticePoint_zsmul, smul_add, torsionPoint_eq_inv_smul, Int.cast_natCast,
+  have e₁ : scaledShiftPoint M u = point2 r + localShiftPoint v := by
+    rw [scaledShiftPoint, hv, latticePoint_add, latticePoint_zsmul, smul_add, torsionPoint_eq_inv_smul, Int.cast_natCast,
       inv_smul_smul₀ (Nat.cast_ne_zero.2 hM)]
   have e₂ := translate_translate2 1 (point2 r) (localShiftPoint v) (thetaChar Ω)
   rw [h.translate_lattice_thetaChar, translate_smul] at e₂
@@ -68,27 +68,27 @@ theorem sub_eq_level_smul_of_proportional (h : CellAssignment Ω) (hM : M ≠ 0)
     (e : trivialAbelianVariety M Ω a = c • trivialAbelianVariety M Ω a') : ∃ l, a - a' = (M : ℝ) • localShiftPoint l := by
   have M₀ : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM
   obtain ⟨j, hj⟩ := h₂
-  have hShift (u) (t : LayeredIndex (Fin g) 2) : torsion_of_smooth_case M (u + (j : ℤ) • up t) = torsion_of_smooth_case M u + point2 t := by
-    rw [torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_add, latticePoint_zsmul, smul_add, torsionPoint_eq_inv_smul, smul_smul]
+  have hShift (u) (t : LayeredIndex (Fin g) 2) : scaledShiftPoint M (u + (j : ℤ) • up t) = scaledShiftPoint M u + point2 t := by
+    rw [scaledShiftPoint, scaledShiftPoint, latticePoint_add, latticePoint_zsmul, smul_add, torsionPoint_eq_inv_smul, smul_smul]
     congr 2
     rw [inv_mul_eq_iff_eq_mul₀ M₀, hj]
     push_cast
     ring
-  have zero : torsion_of_smooth_case M (0 : (Fin g → ℤ) × (Fin g → ℤ)) = 0 := by rw [torsion_of_smooth_case, latticePoint_zero, smul_zero]
+  have zero : scaledShiftPoint M (0 : (Fin g → ℤ) × (Fin g → ℤ)) = 0 := by rw [scaledShiftPoint, latticePoint_zero, smul_zero]
   obtain ⟨m, hm⟩ := h.exists_lattice_of_levelTwo_proportional (a := (2 : ℝ)⁻¹ • a) (a' := (2 : ℝ)⁻¹ • a') (c := c) (funext fun t => by
     have e₁ := translate_eq_of_proportional_values h hM e (0 + (j : ℤ) • up t)
     rw [hShift, zero, zero_add] at e₁
-    simpa only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Nat.cast_ofNat, smul_inv_smul₀ (two_ne_zero' ℝ), Pi.smul_apply, smul_eq_mul] using e₁)
+    simpa only [Transcendence.K.scaledTranslatedThetaChar, Nat.cast_ofNat, smul_inv_smul₀ (two_ne_zero' ℝ), Pi.smul_apply, smul_eq_mul] using e₁)
   have ha : a = a' + localShiftPoint ((2 : ℤ) • m) := by
     rw [inv_smul_eq_iff₀ two_ne_zero, smul_add, smul_inv_smul₀ two_ne_zero] at hm
     rw [hm, latticePoint_zsmul, Int.cast_ofNat]
   set l := (2 : ℤ) • m with hl
   have phase (u) : (-1 : ℂ) ^ (l.1 ⬝ᵥ l.2) * ex (-(sym (localShiftPoint l) a' : ℝ)) *
-      ex ((2 * sym (torsion_of_smooth_case M u) (localShiftPoint l) : ℝ) : ℂ) = c := by
-    obtain ⟨t, ht⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero h even_two two_ne_zero (a' + torsion_of_smooth_case M u))
+      ex ((2 * sym (scaledShiftPoint M u) (localShiftPoint l) : ℝ) : ℂ) = c := by
+    obtain ⟨t, ht⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero h even_two two_ne_zero (a' + scaledShiftPoint M u))
     have e₁ := translate_eq_of_proportional_values h hM e (u + (j : ℤ) • up t)
     rw [hShift, ha, translateTheta_add_lattice h] at e₁
-    have n₁ : translateWitt 1 (torsion_of_smooth_case M u + point2 t) (thetaChar Ω) a' ≠ 0 := by
+    have n₁ : translateWitt 1 (scaledShiftPoint M u + point2 t) (thetaChar Ω) a' ≠ 0 := by
       rw [theta_const_eq_translate h, translateWitt, add_assoc] at ht
       exact mul_ne_zero (ex_ne_zero _) (right_ne_zero_of_mul ht)
     have e₂ : sym (point2 t) (localShiftPoint l) = sym (localShiftPoint (up t)) (localShiftPoint m) := by
@@ -105,7 +105,7 @@ theorem sub_eq_level_smul_of_proportional (h : CellAssignment Ω) (hM : M ≠ 0)
     rw [zero, sym_swap (localShiftPoint l) 0, sym_zero_right, neg_zero, mul_zero, ofReal_zero, ex_zero,
       mul_right_inj' (mul_ne_zero (zpow_ne_zero _ (neg_ne_zero.2 one_ne_zero)) (ex_ne_zero _))] at e₁
     obtain ⟨k, hk⟩ := exists_int_of_ex_two_mul e₁
-    rw [torsion_of_smooth_case, sym_smul_left, inv_mul_eq_iff_eq_mul₀ M₀] at hk
+    rw [scaledShiftPoint, sym_smul_left, inv_mul_eq_iff_eq_mul₀ M₀] at hk
     exact ⟨k, hk⟩
   choose k₂ hk₂ using fun i => int (Pi.single i 1, 0)
   choose k₁ hk₁ using fun i => int (0, Pi.single i 1)

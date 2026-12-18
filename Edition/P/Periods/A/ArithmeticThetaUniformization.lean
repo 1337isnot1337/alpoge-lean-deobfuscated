@@ -40,7 +40,7 @@ private theorem map_map2 {R R' R'' : Type} [CommRing R] [CommRing R'] [CommRing 
     CoordinateFamily.map A ψ' h' (CoordinateFamily.map A ψ h P) = CoordinateFamily.map A χ h'' P := diagonalEqualizer.FixingAutomorphisms.map_map_of_comp_eq2 (A := diagonalEqualizer.stepFiber.model5 A) w h h' h'' P
 
 private theorem map_id2 (P : CoordinateFamily A σ) : CoordinateFamily.map A (RingHom.id ℂ) σ.id_comp P = P := CoordinateFamily.ext (by
-  change specMap2 (RingHom.id ℂ) ≫ P.exists_morphism_of_point_map = _
+  change specMap2 (RingHom.id ℂ) ≫ P.schemeHom = _
   simp [specMap2])
 
 private theorem ThetaUniformization3.eval_map_eq_zero_iff (X : ThetaUniformization3 A σ g k N m) {τ : ℂ →+* ℂ} {h : τ.comp σ = σ} {x x'}

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LT.A.K
 open Matrix PureShimura2.L Module Polynomial
-open PureShimura2.GeometricPointStabilizers (centralizerSet wt smul_up_eq_self left_combined_of_linear_input SupportingConsequences center2)
+open PureShimura2.GeometricPointStabilizers (centralizerSet wt integerAdjointEigenspaceSum lieNormalizer SupportingConsequences center2)
 open Algebra (adjoin)
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {A M N : SquareMatrix n K} {ψ : K → K} {V W I : centralizerSet n K} {a b c s h u v w x y z : Vec2 n K}
   {μ : K} {p q r : ℤ → Prop}
@@ -109,9 +109,9 @@ theorem mem_weightSum_of_eigen {i : ℤ} (k : p i) (e : ad L K h *ᵥ v = (i : K
 theorem weightSum_le_of_eigen (W : centralizerSet n K) (e : ∀ i, p i → ∀ v, ad L K h *ᵥ v = (i : K) • v → v ∈ W) (m : v ∈ FrameworkConditions L h p) : v ∈ W :=
   (show FrameworkConditions L h p ≤ W from iSup_le fun i => iSup_le fun k v f => e i k v (End.mem_eigenspace_iff.1 f)) m
 theorem weightSum_mono (e : ∀ i, p i → q i) (m : v ∈ FrameworkConditions L h p) : v ∈ FrameworkConditions L h q := weightSum_le_of_eigen (FrameworkConditions L h q) (fun i k _ f => mem_weightSum_of_eigen (e i k) f) m
-theorem mem_fullWeight_iff : v ∈ smul_up_eq_self L h ↔ v ∈ FrameworkConditions L h fun _ => True := by
-  rw [show smul_up_eq_self L h = FrameworkConditions L h fun _ => True from iSup_congr fun i => (iSup_pos (f := fun _ : True => wt L h i) trivial).symm]
-theorem mem_weightSum_true (f : smul_up_eq_self L h = ⊤) (v : Vec2 n K) : v ∈ FrameworkConditions L h fun _ => True := mem_fullWeight_iff.1 (by rw [f]; trivial)
+theorem mem_fullWeight_iff : v ∈ integerAdjointEigenspaceSum L h ↔ v ∈ FrameworkConditions L h fun _ => True := by
+  rw [show integerAdjointEigenspaceSum L h = FrameworkConditions L h fun _ => True from iSup_congr fun i => (iSup_pos (f := fun _ : True => wt L h i) trivial).symm]
+theorem mem_weightSum_true (f : integerAdjointEigenspaceSum L h = ⊤) (v : Vec2 n K) : v ∈ FrameworkConditions L h fun _ => True := mem_fullWeight_iff.1 (by rw [f]; trivial)
 theorem ad_eq_of_single_weight {k : ℤ} (e : ∀ i, p i → i = k) (m : v ∈ FrameworkConditions L h p) : ad L K h *ᵥ v = (k : K) • v :=
   End.mem_eigenspace_iff.1 (weightSum_le_of_eigen (wt L h k) (fun i t _ f => End.mem_eigenspace_iff.2 (by rw [← e i t]; exact f)) m)
 theorem ad_eq_zero_of_zero_weight (e : ∀ i, p i → i = 0) (m : v ∈ FrameworkConditions L h p) : ad L K h *ᵥ v = 0 := by simpa using ad_eq_of_single_weight e m
@@ -142,7 +142,7 @@ theorem consequence_of_common_and_shared : ∃ M ∈ adjoin K {ad L K h}, ∀ q,
     exact ⟨mem_weightSum_of_eigen ⟨k, t⟩ e, zero_mem _⟩
   · simp only [if_neg fun (⟨j, g, g'⟩ : ∃ j : ℤ, p j ∧ (i : K) = j) => t (Int.cast_injective g' ▸ g), zero_smul, sub_zero]
     exact ⟨zero_mem _, mem_weightSum_of_eigen ⟨k, t⟩ e⟩
-theorem traceOrthogonal (f : smul_up_eq_self L h = ⊤) (nd : ∀ x ∈ V, (∀ y ∈ V, killingForm2 L x y = 0) → x = 0) (e : ∀ v ∈ V, ad L K h *ᵥ v ∈ V) (m : z ∈ V)
+theorem traceOrthogonal (f : integerAdjointEigenspaceSum L h = ⊤) (nd : ∀ x ∈ V, (∀ y ∈ V, killingForm2 L x y = 0) → x = 0) (e : ∀ v ∈ V, ad L K h *ᵥ v ∈ V) (m : z ∈ V)
     (k : ∀ y ∈ V, y ∈ FrameworkConditions L h (fun i => ¬ p (-i)) → killingForm2 L z y = 0) : z ∈ FrameworkConditions L h p := by
   obtain ⟨M, m1, hCommon⟩ := consequence_of_common_and_shared L h p
   obtain ⟨N, n1, hComponent11⟩ := consequence_of_common_and_shared L h fun i => ¬ p (-i)
@@ -208,7 +208,7 @@ theorem eq_zero_of_killing_eq_zero (e : ∀ y, killingForm2 L x y = 0) : x = 0 :
   rwa [show killingForm2 L _ x = _ from single_dotProduct _ _ i, one_mul] at this)
 theorem ad_eq_zero_of_mem_adjoin (m : ad L K s ∈ adjoin K {ad L K b}) (e : ad L K b *ᵥ y = 0) : ad L K s *ᵥ y = 0 := eq_zero_of_ad_eq_zero hIndexJ (by
   rw [ad_bracket_eq_commutator, (Algebra.commute_of_mem_adjoin_singleton_of_commute m (commute_ad_of_ad_eq_zero e).symm).eq, sub_self])
-theorem exists_grading_element (s : Lie.Sub L V) (u : ∀ x ∈ V, IsNilpotent (ad L K x)) : ∃ h, smul_up_eq_self L h = ⊤ ∧ V ≤ FrameworkConditions L h (· > 0) ∧
+theorem exists_grading_element (s : Lie.Sub L V) (u : ∀ x ∈ V, IsNilpotent (ad L K x)) : ∃ h, integerAdjointEigenspaceSum L h = ⊤ ∧ V ≤ FrameworkConditions L h (· > 0) ∧
     ∀ z, (∀ x ∈ V, ad L K z *ᵥ x ∈ V) → z ∈ FrameworkConditions L h (0 ≤ ·) := by
   obtain ⟨N, ⟨n1, hComponent11, hContains, hSubalgebra⟩, hMinimal⟩ := (wellFounded_gt (α := centralizerSet n K)).has_min {N | V ≤ N ∧ Lie.Sub L N ∧
     (∀ x ∈ N, IsNilpotent (ad L K x)) ∧ ∀ z, (∀ x ∈ V, ad L K z *ᵥ x ∈ V) → ∀ x ∈ N, ad L K z *ᵥ x ∈ N}

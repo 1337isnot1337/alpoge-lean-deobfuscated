@@ -53,7 +53,7 @@ structure PrimeIdealDynamics (R : Type) [CommRing R] where
 namespace PolarizedDynamicalSystem
 variable (S : PolarizedDynamicalSystem k)
 def IsAlgebraicallyClosedUnderAction (Ω : Type) [Field Ω] [Algebra k Ω] : Prop := ∀ x : S.ι → Ω, S.GeneralPosition2 x → Algebra.IsAlgebraic (S.kerFixedField x) Ω
-def compare_of_coordinate_dependence (l : ℕ) (D : Ideal S.R) : ℕ := sInf {e | S.Loc l D e}
+def minLocalExponent (l : ℕ) (D : Ideal S.R) : ℕ := sInf {e | S.Loc l D e}
 def branchDivisors : Set (Ideal S.R) := S.push '' {c | S.IsPrimeDivisor c ∧ S.IsRamified2 c}
 def admissibleAutomorphismSubgroup (y : ℤ → S.ι → Ω) : Subgroup (Ω ≃ₐ[k] Ω) := Subgroup.closure {σ | S.IsAdmissibleZeta y fun b => σ ∘ y b}
 def associatedRealization (y : ℤ → S.ι → Ω) : IntermediateField k Ω := fixedField (S.admissibleAutomorphismSubgroup y)
@@ -66,7 +66,7 @@ structure IsDefiningPolynomialFamily (y : ℤ → S.ι → Ω) (G : Finset (MvPo
   div : GeneratesOverCoefficientSubrings G {P | HasCoeffsIn P (S.associatedRealization y) ∧ eval (y 0) P = 0}
 def HasCenterContainingTheta (y : ℤ → S.ι → Ω) (D : Ideal S.R) : Prop := ∃ O : ValuationSubring Ω, IsValuationCenter O (y 0) D ∧ ∀ a ∈ S.automorphicFunctionSpace y, a ∈ O
 def sameIdealApproxPoints (E : IntermediateField k Ω) (O : ValuationSubring Ω) (x : S.ι → Ω) : Set (S.ι → Ω) :=
-  {x' | defectIdeal E x' = defectIdeal E x ∧ ∃ l, x' ∈ S.controlled_approx_of_same_point O l x}
+  {x' | defectIdeal E x' = defectIdeal E x ∧ ∃ l, x' ∈ S.localIterateFiber O l x}
 end PolarizedDynamicalSystem
 
 end

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing MvPowerSeries
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over)
 section
 variable {n l p : ℕ} {H : Transfer4.WeightedLieData n l} {μ : Fin l → ℤ} {A B : Type} [CommRing A] [CommRing B] {X' Y G G₁ k : SquareMatrix n A}
 theorem X_dvd_sub_const (f : FormalCoordinateData 1 A) : X 0 ∣ f - C (constantCoeff f) := X_dvd_iff.2 fun m h => by
@@ -115,8 +115,8 @@ end
 variable {a a' c : GaussianRayAgreement e.w 𝒞 e.s (3 * L)} {x : a.R →+* e.W} {x' : a'.R →+* e.W}
 theorem forward_step_transport (s : 𝔞.ForwardStep a a' x x' P Q) {b b' : GaussianRayAgreement e.w 𝒞 e.s (3 * L')} (hb : b ∈ e.𝒜 _) (hb' : b' ∈ e.𝒜 _) {η g α η' g' α' θ}
     (c : d.Coprime p) (l : L' * d ^ 2 ∣ L) (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIsogeny D D d α') (o : Over a b η g α) (o' : Over a' b' η' g' α')
-    (m : P'.a ∈ levelCongruenceSet D p 3) (m' : Q'.a ∈ levelCongruenceSet D p 3) (u : P'.y = translateWitt α P.y ∧ P'.a = auxWidth p α * P.a * θ ∧ P'.E * criterion_of_coordinate_denominators α = P.E)
-    (v : Q'.y = translateWitt α' Q.y ∧ Q'.a = auxWidth p α' * Q.a * θ ∧ Q'.E * criterion_of_coordinate_denominators α' = Q.E) : 𝔞.ForwardStep b b' (x.comp η) (x'.comp η') P' Q' := by
+    (m : P'.a ∈ levelCongruenceSet D p 3) (m' : Q'.a ∈ levelCongruenceSet D p 3) (u : P'.y = translateWitt α P.y ∧ P'.a = auxWidth p α * P.a * θ ∧ P'.E * ratMatrixToComplex α = P.E)
+    (v : Q'.y = translateWitt α' Q.y ∧ Q'.a = auxWidth p α' * Q.a * θ ∧ Q'.E * ratMatrixToComplex α' = Q.E) : 𝔞.ForwardStep b b' (x.comp η) (x'.comp η') P' Q' := by
   obtain ⟨ha, ha', hMod4, mQ, f, k, f', k', rfl, rfl, ⟨F, W⟩, ⟨F', W'⟩, z, Y, t, ψ⟩ := s
   have three_dvd_three_mul := dvd_mul_right 3 L
   refine ⟨hb, hb', m, m', f.comp η, _, f'.comp η', _, rfl, rfl, ⟨κ.frobeniusGauge_pullback ha κ.pS (κ.hLift25 r) hb c h o F,
@@ -132,7 +132,7 @@ theorem forward_step_transport (s : 𝔞.ForwardStep a a' x x' P Q) {b b' : Gaus
   have i := map_inv_mul_eq_one (g := g') (r.ι.comp f')
   simp only [Matrix.mul_inv_rev, inv_eq_left_inv (map_mul_inv_eq_one2 (g := g') f'), Matrix.map_mul, mul_assoc]
   exact congrArg (fun M => g'.1.map z * (Y * M)) ((mul_assoc _ _ _).symm.trans ((congrArg (· * _) i).trans (one_mul _)))
-theorem forward_step_scale_level_three (s : 𝔞.ForwardStep a a' x x' P Q) {k} (m : k ∈ levelCongruenceSet D p (3 * L)) : 𝔞.ForwardStep a a' x x' P (Q.height_properties_of_number_field_eq k) :=
+theorem forward_step_scale_level_three (s : 𝔞.ForwardStep a a' x x' P Q) {k} (m : k ∈ levelCongruenceSet D p (3 * L)) : 𝔞.ForwardStep a a' x x' P (Q.rightMulA k) :=
   let ⟨ha, ha', hMod4, mQ, f, k, f', k', h1, h2, T, T', z, Y, t, ψ⟩ := s
   ⟨ha, ha', hMod4, levelSet_mul_mem mQ (mono41 m (dvd_mul_right 3 L)), f, k, f', k', h1, h2, T, T', z, Y, t, adjusted_degree_congr (congruentMod_iff_entry_bounds.2 fun q =>
     (mul_one Q.a ▸ (entry_bound_sub_self (a := Q.a) (norm_nonneg _)).computable_nat_mul (congruentMod_iff_entry_bounds.1 m.2.1 q).symm (norm_nonneg _) (entry_bound_one_of_mem_levelSet mQ) (entry_bound_one_of_mem_levelSet m)).computable_nat_mul

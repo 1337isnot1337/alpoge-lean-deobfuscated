@@ -9,7 +9,7 @@ import P.PureShimura.F.FrobeniusLiftingTransportFacts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.N
+namespace PureShimura2.FrobeniusChartsAndTransfer.N
 open Matrix LatticeModel LatticeModel.TriBits IsLocalRing
 open Ideal (mem_span_singleton)
 open Ideal.Quotient (mk)
@@ -77,7 +77,7 @@ theorem inner_frame_apply_eq_matrix_sum (κ : X.KeyAssumptions e) (e1 : ThetaTru
     (Ideal.Quotient.lift _ ((residue _).comp z) fun _ v => (residue_eq_zero_iff _).2 (κ.maximalIdeal_eq_span_p2.ge (hKerLe v))) (hInc.2 _ (residue _))).2 F f.kerLift
 omit ha
 
-theorem o097893 (output : boundedFiberWitnesses) (el : liftingProperty) (quarterMin : AdmissibleExtension) (eps : EtaleDiagonalIdempotent) (e1 : ThetaTruncationEstimates) (e2 : NormalizedThetaEstimates) (e3 : ChartDerivationBasis) (inc : GroupMembershipDescent) (chart_frobenius_lift_theorem : FrobeniusStructureExistence) (congruence_lifting_assembly : LevelRaisingCoverExists) : RepSubgroupConjAndIndex :=
+theorem repSubgroupConjAndIndex_of_liftingProperty (output : boundedFiberWitnesses) (el : liftingProperty) (quarterMin : AdmissibleExtension) (eps : EtaleDiagonalIdempotent) (e1 : ThetaTruncationEstimates) (e2 : NormalizedThetaEstimates) (e3 : ChartDerivationBasis) (inc : GroupMembershipDescent) (chart_frobenius_lift_theorem : FrobeniusStructureExistence) (congruence_lifting_assembly : LevelRaisingCoverExists) : RepSubgroupConjAndIndex :=
   ((codeBit_closed output).conj2 ((X.consistent_of_bound inc).conj2 ((X.consistent_of_bound chart_frobenius_lift_theorem).conj2 (X.consistent_of_bound congruence_lifting_assembly)))).mono fun {D _ p _} e ⟨κ, ⟨_, inc⟩, ⟨_, chart_frobenius_lift_theorem⟩, _, congruence_lifting_assembly⟩ M hCoprime19 a ha => by
   classical
   have w := exists_rat_point_near output e.toLoc
@@ -139,4 +139,4 @@ theorem o097893 (output : boundedFiberWitnesses) (el : liftingProperty) (quarter
     obtain ⟨I, rfl⟩ := (chart_frobenius_lift_theorem _ _ _ ok _ rfl _ U w κ.lift13).1 x nb.1 hu
     exact congruence_lifting_assembly _ _ _ ok _ rfl _ U w κ.lift13 I k (inner_frame_apply_eq_matrix_sum ha κ e1 inc l I)
 
-end PureShimura2.hCoordBounds.N
+end PureShimura2.FrobeniusChartsAndTransfer.N

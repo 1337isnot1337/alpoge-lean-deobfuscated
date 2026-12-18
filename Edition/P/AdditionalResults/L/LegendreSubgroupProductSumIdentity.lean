@@ -27,7 +27,7 @@ def dist2 (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point
     SampleDomain[X] :=
   ∏ T' ∈ (nonzeroSubgroupPoints_finite l C).toFinset.erase T, (X - Polynomial.C (pointX2 T'))
 
-def two_pow_d_le_D (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] (T : (legendreCurveAt l).toAffine.Point) :
+def subgroupXProductWithoutPointAndNeg (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] (T : (legendreCurveAt l).toAffine.Point) :
     SampleDomain[X] :=
   ∏ T' ∈ ((nonzeroSubgroupPoints_finite l C).toFinset.erase T).erase (-T), (X - Polynomial.C (pointX2 T'))
 
@@ -43,7 +43,7 @@ def dominanceTransferBound (l : SampleDomain) (C : AddSubgroup (legendreCurveAt 
   (X - Polynomial.C (lowerUnit l C 0)) * subgroupXProduct l C +
     ∑ T ∈ (nonzeroSubgroupPoints_finite l C).toFinset,
       (Polynomial.C ((derivative (f l)).eval (pointX2 T)) * dist2 l C T +
-        Polynomial.C (2 * (f l).eval (pointX2 T)) * two_pow_d_le_D l C T)
+        Polynomial.C (2 * (f l).eval (pointX2 T)) * subgroupXProductWithoutPointAndNeg l C T)
 
 theorem eval_cubic_zero_of_neg_eq_self (l : SampleDomain) (T : (legendreCurveAt l).toAffine.Point) (h : -T = T) : (f l).eval (pointX2 T) = 0 := by
   rcases T with _ | ⟨x, y, hxy⟩
@@ -62,14 +62,14 @@ theorem linear_mul_erase_eq_subgroup_poly (l : SampleDomain) (C : AddSubgroup (l
 
 theorem sq_mul_erase_pair_eq_subgroup_poly (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C]
     (T : (legendreCurveAt l).toAffine.Point) (hT : T ∈ (nonzeroSubgroupPoints_finite l C).toFinset) (hn : -T ≠ T) :
-    (X - Polynomial.C (pointX2 T)) ^ 2 * two_pow_d_le_D l C T = subgroupXProduct l C := by
+    (X - Polynomial.C (pointX2 T)) ^ 2 * subgroupXProductWithoutPointAndNeg l C T = subgroupXProduct l C := by
   have hm : -T ∈ (nonzeroSubgroupPoints_finite l C).toFinset.erase T := by
     rw [Finset.mem_erase]
     refine ⟨hn, ?_⟩
     rw [mem_nonzero_toFinset] at hT ⊢
     exact ⟨C.neg_mem hT.1, neg_ne_zero.mpr hT.2⟩
   have e := Finset.mul_prod_erase _ (fun T' => (X - Polynomial.C (pointX2 T'))) hm
-  rw [← linear_mul_erase_eq_subgroup_poly l C T hT, dist2, ← e, two_pow_d_le_D, xCoord_neg]
+  rw [← linear_mul_erase_eq_subgroup_poly l C T hT, dist2, ← e, subgroupXProductWithoutPointAndNeg, xCoord_neg]
   ring
 
 theorem clear_poles_and_derivatives (D D' u p1 cartanForm_map_one p2 complement_mul_add d e : SampleDomain) (hu : u ≠ 0) (h1 : u * p1 = D) (h2 : p1 + u * cartanForm_map_one = D')
@@ -99,12 +99,12 @@ theorem subgroup_poly_monic_natDegree (l : SampleDomain) (C : AddSubgroup (legen
 theorem erased_products_natDegree_le (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C]
     (T : (legendreCurveAt l).toAffine.Point) :
     (dist2 l C T).natDegree ≤ (nonzeroSubgroupPoints_finite l C).toFinset.card ∧
-      (two_pow_d_le_D l C T).natDegree ≤ (nonzeroSubgroupPoints_finite l C).toFinset.card := by
+      (subgroupXProductWithoutPointAndNeg l C T).natDegree ≤ (nonzeroSubgroupPoints_finite l C).toFinset.card := by
   constructor
   · rw [dist2, natDegree_prod_of_monic _ _ fun T _ => monic_X_sub_C _]
     simp only [natDegree_X_sub_C, Finset.sum_const, smul_eq_mul, mul_one]
     exact Finset.card_erase_le
-  · rw [two_pow_d_le_D, natDegree_prod_of_monic _ _ fun T _ => monic_X_sub_C _]
+  · rw [subgroupXProductWithoutPointAndNeg, natDegree_prod_of_monic _ _ fun T _ => monic_X_sub_C _]
     simp only [natDegree_X_sub_C, Finset.sum_const, smul_eq_mul, mul_one]
     exact (Finset.card_erase_le).trans Finset.card_erase_le
 
@@ -117,7 +117,7 @@ theorem numerator_monic_natDegree (l : SampleDomain) (C : AddSubgroup (legendreC
     rw [(monic_X_sub_C _).natDegree_mul hm, natDegree_X_sub_C, hd, add_comm]
   have hs : (∑ T ∈ (nonzeroSubgroupPoints_finite l C).toFinset,
       (Polynomial.C ((derivative (f l)).eval (pointX2 T)) * dist2 l C T +
-        Polynomial.C (2 * (f l).eval (pointX2 T)) * two_pow_d_le_D l C T)).natDegree ≤
+        Polynomial.C (2 * (f l).eval (pointX2 T)) * subgroupXProductWithoutPointAndNeg l C T)).natDegree ≤
         (nonzeroSubgroupPoints_finite l C).toFinset.card := by
     apply natDegree_sum_le_of_forall_le
     intro T _
@@ -126,7 +126,7 @@ theorem numerator_monic_natDegree (l : SampleDomain) (C : AddSubgroup (legendreC
       ((natDegree_C_mul_le _ _).trans h2)
   have hlt : (∑ T ∈ (nonzeroSubgroupPoints_finite l C).toFinset,
       (Polynomial.C ((derivative (f l)).eval (pointX2 T)) * dist2 l C T +
-        Polynomial.C (2 * (f l).eval (pointX2 T)) * two_pow_d_le_D l C T)).degree <
+        Polynomial.C (2 * (f l).eval (pointX2 T)) * subgroupXProductWithoutPointAndNeg l C T)).degree <
         ((X - Polynomial.C (lowerUnit l C 0)) * subgroupXProduct l C).degree := by
     apply degree_lt_degree
     rw [hDegree]; omega
@@ -141,11 +141,11 @@ theorem eval_subgroup_poly_eq_prod (l : SampleDomain) (C : AddSubgroup (legendre
 theorem eval_summand_and_derivative (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] (a : SampleDomain)
     (T : (legendreCurveAt l).toAffine.Point) (hT : T ∈ (nonzeroSubgroupPoints_finite l C).toFinset) (hu : a - pointX2 T ≠ 0) :
     (Polynomial.C ((derivative (f l)).eval (pointX2 T)) * dist2 l C T +
-        Polynomial.C (2 * (f l).eval (pointX2 T)) * two_pow_d_le_D l C T).eval a =
+        Polynomial.C (2 * (f l).eval (pointX2 T)) * subgroupXProductWithoutPointAndNeg l C T).eval a =
       (subgroupXProduct l C).eval a * ((derivative (f l)).eval (pointX2 T) / (a - pointX2 T) +
         2 * (f l).eval (pointX2 T) / (a - pointX2 T) ^ 2) ∧
     (derivative (Polynomial.C ((derivative (f l)).eval (pointX2 T)) * dist2 l C T +
-        Polynomial.C (2 * (f l).eval (pointX2 T)) * two_pow_d_le_D l C T)).eval a =
+        Polynomial.C (2 * (f l).eval (pointX2 T)) * subgroupXProductWithoutPointAndNeg l C T)).eval a =
       (derivative (subgroupXProduct l C)).eval a * ((derivative (f l)).eval (pointX2 T) / (a - pointX2 T) +
         2 * (f l).eval (pointX2 T) / (a - pointX2 T) ^ 2) +
       (subgroupXProduct l C).eval a * (-((derivative (f l)).eval (pointX2 T) / (a - pointX2 T) ^ 2) -
@@ -155,8 +155,8 @@ theorem eval_summand_and_derivative (l : SampleDomain) (C : AddSubgroup (legendr
   have h2 := congrArg (fun p => (derivative p).eval a) e1
   simp only [eval_mul, eval_sub, eval_X, eval_C, derivative_mul, derivative_sub, derivative_X,
     derivative_C, eval_add, sub_zero, one_mul] at h1 h2
-  have hCoeffCases : ((a - pointX2 T) ^ 2 * (two_pow_d_le_D l C T).eval a = (subgroupXProduct l C).eval a ∧
-      2 * (a - pointX2 T) * (two_pow_d_le_D l C T).eval a + (a - pointX2 T) ^ 2 * (derivative (two_pow_d_le_D l C T)).eval a =
+  have hCoeffCases : ((a - pointX2 T) ^ 2 * (subgroupXProductWithoutPointAndNeg l C T).eval a = (subgroupXProduct l C).eval a ∧
+      2 * (a - pointX2 T) * (subgroupXProductWithoutPointAndNeg l C T).eval a + (a - pointX2 T) ^ 2 * (derivative (subgroupXProductWithoutPointAndNeg l C T)).eval a =
         (derivative (subgroupXProduct l C)).eval a) ∨ (f l).eval (pointX2 T) = 0 := by
     by_cases hn : -T = T
     · exact Or.inr (eval_cubic_zero_of_neg_eq_self l T hn)

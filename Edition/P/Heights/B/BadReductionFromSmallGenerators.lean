@@ -1,6 +1,8 @@
 /- Reading edition
 Combines Galois invariance of rational points, torsion generation and coordinate height
 estimates to bound the sum of logarithmic norms of exceptional primes.
+Warning: `perm_apply_eq_of_fixes_torsion` fixes every rational point under the Galois
+action, not only torsion points.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements
@@ -26,7 +28,7 @@ theorem badLocus (slot_degree_growth_bounds : CanonicalHeights2.TowerGrowthBound
   obtain ⟨F, hF⟩ := ind K A m c s T x τ ρ pt
   obtain ⟨hOneLeITwo, hAlphaAddLe, -, hScaledConstLe, -⟩ := hF (ψ 4) (e1 4).1
   obtain ⟨c1, c2, hEmbedChart, -⟩ := (projective_chart_result_of_embedding K A m c).2.2 s.y s.emb.projective_chart_result_of_embedding
-  obtain ⟨N, hNProp, hNSpec, hN⟩ := addition_law_arithmetic_assembly _ T _ s.k _ _ x _ τ hFinMod K (GeometricPoint2 A) (fun γ => DistribMulAction.toAddEquiv (GeometricPoint2 A) (is_galois_of_algebraic_alg_closed le_rfl γ)) (F (ψ 4))
+  obtain ⟨N, hNProp, hNSpec, hN⟩ := addition_law_arithmetic_assembly _ T _ s.k _ _ x _ τ hFinMod K (GeometricPoint2 A) (fun γ => DistribMulAction.toAddEquiv (GeometricPoint2 A) (toAbsoluteGaloisGroup le_rfl γ)) (F (ψ 4))
     (up A '' {P | c.canonicalHeight8 P ≤ t}) (17 * t) H (hScaledConstLe hPsiProp) (mul_nonneg (by norm_num) t0) hBound (by
       rintro _ ⟨P, hP, rfl⟩
       obtain ⟨r1, r2⟩ := rat K A m c s T x τ ρ pt (ψ 4) (e1 4).1 _ 1 hOneLeITwo (e1 4).2 P
@@ -39,13 +41,13 @@ theorem badLocus (slot_degree_growth_bounds : CanonicalHeights2.TowerGrowthBound
     have nd : ∀ n : ℕ, (n : 𝓞 K) ∉ w.asIdeal → ¬ p ∣ n := fun n a d => a ((h1 _).2 (by simpa using (v3 n).1 d))
     obtain ⟨σ, hσ⟩ : ∃ σ : Q ≃ₐ[K] Q, σ = AlgEquiv.ofRingEquiv (f := γ.toRingEquiv) hγ := ⟨_, rfl⟩
     have key : ∀ P' ∈ AddSubgroup.closure {P' | ∃ (f : endAlgebra A) (b : GeometricPoint2 A) (n' : ℕ), IsMonHom f ∧ b ∈ valClosure s.y (AddSubgroup.closure (up A '' {P | c.canonicalHeight8 P ≤ t})) ∧
-        ¬ p ∣ n' ∧ n' • b = 0 ∧ P' = push f b}, is_galois_of_algebraic_alg_closed le_rfl σ • P' = P' := fun P' h => by
+        ¬ p ∣ n' ∧ n' • b = 0 ∧ P' = push f b}, toAbsoluteGaloisGroup le_rfl σ • P' = P' := fun P' h => by
       induction h using AddSubgroup.closure_induction with
       | mem _ h =>
-        obtain ⟨f, b, n', f1, hFixed, hTagCapacity, hIndexCardLe, rfl⟩ := h
-        have hFixB : is_galois_of_algebraic_alg_closed le_rfl σ • b = b := hN v v1 ((v3 N).2 (nd N (s1 w hw))) σ n' b (fun z a => by rw [v2] at a ⊢; rw [hσ]; exact h2 z a) ((v3 n').2 hTagCapacity) hIndexCardLe
-          (((projective_equivariance_of_torsion (GeometricPoint2 A) _ _ s.y (x ∘ F (ψ 4)) σ.toRingEquiv (DistribMulAction.toAddEquiv (GeometricPoint2 A) (is_galois_of_algebraic_alg_closed le_rfl σ)) (fun a => ⟨c1 a, (hFinMod.ext L hL).ne _⟩) c2 hAlphaAddLe
-            (hEmbedChart (is_galois_of_algebraic_alg_closed le_rfl σ))).1 _).2 hFixed)
+        obtain ⟨f, b, n', f1, hFixed, hNotDvd, hTorsion, rfl⟩ := h
+        have hFixB : toAbsoluteGaloisGroup le_rfl σ • b = b := hN v v1 ((v3 N).2 (nd N (s1 w hw))) σ n' b (fun z a => by rw [v2] at a ⊢; rw [hσ]; exact h2 z a) ((v3 n').2 hNotDvd) hTorsion
+          (((projective_equivariance_of_torsion (GeometricPoint2 A) _ _ s.y (x ∘ F (ψ 4)) σ.toRingEquiv (DistribMulAction.toAddEquiv (GeometricPoint2 A) (toAbsoluteGaloisGroup le_rfl σ)) (fun a => ⟨c1 a, (hFinMod.ext L hL).ne _⟩) c2 hAlphaAddLe
+            (hEmbedChart (toAbsoluteGaloisGroup le_rfl σ))).1 _).2 hFixed)
         rw [← (endomorphism_push_properties K A m c s f f1).2.1, hFixB]
       | zero => exact smul_zero _
       | add _ _ _ _ a b => rw [smul_add, a, b]

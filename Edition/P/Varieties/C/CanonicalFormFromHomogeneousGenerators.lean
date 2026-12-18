@@ -146,9 +146,9 @@ theorem exists_canonical_comap_valuationSubring (hGraded13 : SaturationLaws) (gb
     obtain ⟨μ, μ1, μ2⟩ := exists_injective_avoiding_range nN κ
     obtain ⟨l, xl⟩ := Function.ne_iff.1 o.1
     replace xl : x l ≠ 0 := xl
-    have hCombMem : ∀ l' S', ∃ D, X l ^ (E + e₀) * (exists_eval_det_ne_zero_of_indep G ι κ ^ (n + 1)) ^ a * γ l' S' - D * γ l (fun _ => μ) ∈ J := fun l' S' => ⟨_, by
+    have hCombMem : ∀ l' S', ∃ D, X l ^ (E + e₀) * (jacobianMinor G ι κ ^ (n + 1)) ^ a * γ l' S' - D * γ l (fun _ => μ) ∈ J := fun l' S' => ⟨_, by
       have := r2 ι κ μ l' l S' fun _ => μ
-      have dg : (Matrix.of fun i j => jacobianDerivation3 (G ∘ ι) κ (μ i) (X (μ j))) = Matrix.diagonal fun _ => exists_eval_det_ne_zero_of_indep G ι κ := Matrix.ext fun i j => by
+      have dg : (Matrix.of fun i j => jacobianDerivation3 (G ∘ ι) κ (μ i) (X (μ j))) = Matrix.diagonal fun _ => jacobianMinor G ι κ := Matrix.ext fun i j => by
         rw [Matrix.of_apply, (cr N _ O _ κ _).2.2.1 _ (μ2 j), Matrix.diagonal_apply]
         exact if_congr (μ1.eq_iff.trans eq_comm) rfl rfl
       unfold rel at this
@@ -162,7 +162,7 @@ theorem exists_canonical_comap_valuationSubring (hGraded13 : SaturationLaws) (gb
       rw [sub_add_cancel] at this
       exact (p0.mem_or_mem this).elim (fun c => (p0.mem_or_mem c).elim (fun c => hXNotMem l (p0.mem_of_pow_mem _ c))
         fun c => ne (hSpec.2 _ (p0.mem_of_pow_mem _ (p0.mem_of_pow_mem _ c)))) (hGammaSelf _ _ rfl)
-    obtain ⟨r, hr⟩ := (hGraded13 N K (I ⊔ Ideal.span {map O.subtype u})).2.2.2.2.1 (map O.subtype (X l * exists_eval_det_ne_zero_of_indep G ι κ))
+    obtain ⟨r, hr⟩ := (hGraded13 N K (I ⊔ Ideal.span {map O.subtype u})).2.2.2.2.1 (map O.subtype (X l * jacobianMinor G ι κ))
       (fun F' _ ψ y o' => by_contra fun c => by
         rw [eval₂_map, eval₂_mul, eval₂_X] at c
         obtain ⟨l', S', ne'⟩ := g2 F' ψ y ⟨o'.1, fun f h => o'.2 f (Ideal.mem_sup_left h)⟩

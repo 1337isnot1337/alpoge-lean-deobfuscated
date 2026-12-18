@@ -16,11 +16,11 @@ open Matrix Complex PureShimura2 PureShimura2.H PureShimura2.H.U Siegel2.Frobeni
 open MvPolynomial (aeval eval monomial)
 open Siegel2.F (embed2)
 open Siegel2.uniformHeightOrSubspace (IsValuationCompatible bracket2)
-open MixedShimura2.Special2 (mem_roots_map_of_eval_eq_zero ht LaurentPoly isInertConjugate WeightedTensor ValuationDominationCountStatement)
+open MixedShimura2.Special2 (coordinateRatio ht LaurentPoly isInertConjugate WeightedTensor ValuationDominationCountStatement)
 open scoped IntermediateField
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 variable {D : Datum2} (C : D.ThetaFamilyData) {ζ : ℂ}
-theorem small_or_valuation_bound {level18 : ℕ} (hCore16 : PureShimuraBounds2.ContainsSpecialLinear2 level18) (hPrimary : ExplicitSmallValuationElement) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hW : WeightedTensor) (hReduction39 : ValuationDominationCountStatement) (powAct : ExtendAutomorphismMatchingValuation) (theta_values_galois_transform : GaloisConjugationStatement)
+theorem small_or_valuation_bound {level18 : ℕ} (hCore16 : PureShimuraBounds2.ScaleAtLeast65536 level18) (hPrimary : ExplicitSmallValuationElement) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hW : WeightedTensor) (hReduction39 : ValuationDominationCountStatement) (powAct : ExtendAutomorphismMatchingValuation) (theta_values_galois_transform : GaloisConjugationStatement)
     (aut : Siegel2.F.domainAutomorphismProperties) (hcLe2 : CartanTransferAlongBracket) (isActiveSlot : PowerValuesCommuteWithCells C) (z : zFamily C ζ) (m₀ m c₁ n : ℕ) (exists_injective_family_of_distinct_fibers : m₀ ≤ level18) (b1 : m ≤ level18) (b2 : c₁ ≤ level18) (first_index_card_le_two_pow_T : n ≤ level18)
     (hCanonical : ∃ c ≤ PureShimuraBounds2.A 260 level18, ShimuraComponentBounds.R.pointRepresentationConst C ζ m n c) (scaleChain : ∃ c ≤ level18, PureShimuraBounds2.H.thetaLevelConst C ζ m₀ c) : ∃ c ≤ PureShimuraBounds2.A 261 level18,
     ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L]
@@ -215,8 +215,8 @@ theorem combine_classification_and_both_cases (hW : WeightedTensor) (cls : Shimu
   have top : ∀ t, (P : ℝ) ^ d t ≤ A ^ (4 * (d false + d true)) := fun t => (pow_le_pow_left₀ P0.le p2 _).trans (by
     rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (by cases t <;> omega))
   have t0 := pow_nonneg (show 0 ≤ A by linarith) (4 * (d false + d true))
-  have key : ∀ t : Bool, LaurentPoly k (fun O => (errorSubspace (S.C D) y O ↔ ¬ t) ∧ (t → isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y')) O ∧
-      y' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {y})) (2 * (ht ξ / P) + A ^ (4 * (d false + d true))) := fun t => by
+  have key : ∀ t : Bool, LaurentPoly k (fun O => (errorSubspace (S.C D) y O ↔ ¬ t) ∧ (t → isInertConjugate (coordinateRatio ((S.C D).θ 3 y)) (coordinateRatio ((S.C D).θ 3 y')) O ∧
+      y' ∉ orbitSet (D.level2 3) {y})) (2 * (ht ξ / P) + A ^ (4 * (d false + d true))) := fun t => by
     obtain ⟨ℱ, f1, f2, hFamilyProp⟩ := sp t y y' k ξ P pt hy' BinaryPolynomial2
     have hd := hd t P BinaryPolynomial2
     have hOneLePPow : 1 ≤ P ^ c t := Nat.one_le_pow _ _ (by omega)

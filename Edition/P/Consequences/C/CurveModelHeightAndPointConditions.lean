@@ -157,9 +157,9 @@ def AuxiliaryRatioHeightBounds : Prop := ∀ (F K : Type) [Field F] [NumberField
           (∀ i, ht (residueValue (x i) 𝓑.t) ≤ G g * (1 + H₀ + E + H / (k + 1)) + G (g + k)) ∧
           (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0 ∧ (∀ a, z.val (normalizedEvaluation P j a o) ≠ 0) ∧
           ∀ i ∉ insert o (Set.range j), z.val (normalizedEvaluation P j a₀ i) ≠ 0 ∧ z.val (normalizedFactor2 P j o a₀ a₁ i) ≠ 0 ∧
-            (∀ a, ht (z.val (ratio_const_of_sq_eq P j o a₀ a i)) ≤ G g * (E + H / (k + 1)) + G (g + k)) ∧
-            ∀ i' ∉ insert o (Set.range j), (i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠
-                z.val (ratio_const_of_sq_eq P j o a₀ a₁ i')) ∧
+            (∀ a, ht (z.val (relativeEvalRatio P j o a₀ a i)) ≤ G g * (E + H / (k + 1)) + G (g + k)) ∧
+            ∀ i' ∉ insert o (Set.range j), (i ≠ i' → z.val (relativeEvalRatio P j o a₀ a₁ i) ≠
+                z.val (relativeEvalRatio P j o a₀ a₁ i')) ∧
               ht (z.val (normalizedFactor2 P j o a₀ a₁ i) / z.val (normalizedFactor2 P j o a₀ a₁ i')) ≤ G g *
                   (E + H / (k + 1)) + G (g + k)
 
@@ -170,8 +170,8 @@ def BoundedModelFromRatios : Prop := ∀ (F K : Type) [Field F] [NumberField F] 
     CompatibleSpecialization P z (Sum.elim q x) → (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0 →
     (∀ a, z.val (normalizedEvaluation P j a o) ≠ 0) →
     (∀ i ∉ insert o (Set.range j), z.val (normalizedEvaluation P j a₀ i) ≠ 0 ∧ z.val (normalizedFactor2 P j o a₀ a₁ i) ≠ 0 ∧
-      (∀ a, ht (z.val (ratio_const_of_sq_eq P j o a₀ a i)) ≤ B) ∧ ∀ i' ∉ insert o (Set.range j),
-        (i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠ z.val (ratio_const_of_sq_eq P j o a₀ a₁ i')) ∧
+      (∀ a, ht (z.val (relativeEvalRatio P j o a₀ a i)) ≤ B) ∧ ∀ i' ∉ insert o (Set.range j),
+        (i ≠ i' → z.val (relativeEvalRatio P j o a₀ a₁ i) ≠ z.val (relativeEvalRatio P j o a₀ a₁ i')) ∧
           ht (z.val (normalizedFactor2 P j o a₀ a₁ i) / z.val (normalizedFactor2 P j o a₀ a₁ i')) ≤ B) →
       ∃ (P' : F[X][X]) (t' y' : K), importedIsModel P' t' y' ∧ DegreeLe2 P' (modelDegreeBound (genus2 F K)) ∧
         height2 P' ≤ G (genus2 F K) * (1 + B)

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le exists_power_series_correction cross_layer_cons_zero le_E E_mono_index E_comp)
+open GrowthBounds (ScaleAtLeast65536 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -36,13 +36,13 @@ theorem keyVanishing (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms)
     ext o; cases o <;> rfl, fun i => y₀ c (some i), by convert f2 c using 2; ext o; cases o <;> rfl⟩
   obtain ⟨T₀, t₀⟩ := sV.2.1
   have sub := MixedShimura2.ProjectiveTransfer.closed_subset_ambient sV.1
-  have ex : ∃ n, ∃ 𝔩 τ, TorsionMatrixCompatibility 𝔩 τ ∧ V ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔩 τ) ∧ hFinMod 𝔩 τ = n := by
+  have ex : ∃ n, ∃ 𝔩 τ, TorsionMatrixCompatibility 𝔩 τ ∧ V ⊆ orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 τ) ∧ hFinMod 𝔩 τ = n := by
     obtain ⟨𝔭, -, hp⟩ := (l.hMatrixInput g r).2.1
     exact ⟨_, 𝔭, T₀, (hp _ (sub t₀)).1.left_combined_of_linear_input l, fun y hy => mem_orbit_hull _ ((hp _ (sub t₀)).2.1.ge (sub hy)), rfl⟩
   obtain ⟨𝔩, τ₀, n1, hFindSpec, sampleDegrees⟩ := Nat.find_spec ex
   obtain ⟨s, hs⟩ := ((G.f.hBinaryInput _ _ _ _).1 V sV.1).1
   obtain ⟨_, _, K, -, hkAddTwo, hKSpec, -, -, hKBound⟩ := exists_countable_closed_field s
-  obtain ⟨A1, A2, hFirstBound, hSecondBound, hThirdBound⟩ := n746359 hRAuxiliary (μ := segmentProfile (Fintype.card (PreservesUpper g r M)) e) (by omega) a1 (family.trans hIterAck4) hIterAck5 a2 a3
+  obtain ⟨A1, A2, hFirstBound, hSecondBound, hThirdBound⟩ := auxiliary_bounds_le_tower hRAuxiliary (μ := segmentProfile (Fintype.card (PreservesUpper g r M)) e) (by omega) a1 (family.trans hIterAck4) hIterAck5 a2 a3
   obtain ⟨layerSet, orthoSet, topGram, hLayerSpec⟩ := hPartition (segmentProfile (Fintype.card (PreservesUpper g r M)) e + j * complexDimension2 M V) (((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)).trans A2)
   have hRMono := hRAuxiliary.mono a7
   have u : ∀ {x} (i : ℕ), x ≤ R → x ≤ E i ω := fun i h => (h.trans a7).trans (le_E i ω)
@@ -87,7 +87,7 @@ theorem keyVanishing (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms)
         by_contra fun z => hc ⟨W, hWidthBound, periodVector3, cube_apply_eq_zero, Θ, _, t1, ⟨T', hScaleLe4, z⟩, fun T z => ?_⟩⟩
       obtain ⟨hPremise, hNotConcl⟩ := Classical.not_imp.1 ((t2 _).not.1 z)
       exact ⟨⟨hPremise, left_ne_zero_of_mul hNotConcl⟩, right_ne_zero_of_mul hNotConcl⟩) j le_rfl _ hFilterSpec hFilterBound
-  have hStep := admissible_of_choice hRelation3 G.f.hAdmissibleChoice p1 (hRAuxiliary.E 1) hM hBlock (eq.mono (le_E 1 R)) A1 hπ hι (al.1 g r M M' L L' coordWeight) f1 (fun c => y₀ c none)
+  have hStep := shiftedVertexProduct_mem_blockTest hRelation3 G.f.hAdmissibleChoice p1 (hRAuxiliary.E 1) hM hBlock (eq.mono (le_E 1 R)) A1 hπ hι (al.1 g r M M' L L' coordWeight) f1 (fun c => y₀ c none)
     (Nat.add_le_add_right (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) (Nat.succ_le_succ family))) _) A2 hFirstBound hSecondBound hThirdBound
     fun i => ⟨sub (x1 i).1, (x1 i).2.2.1, fun c => ⟨hEval32 c _ (x1 i).1 (x1 i).2.2.1,
       Finset.prod_ne_zero_iff.1 (x1 i).2.2.2 c (Finset.mem_univ c)⟩⟩

@@ -10,7 +10,7 @@ open Filter MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (ResidueClosureModel)
 
 section Frame
@@ -22,7 +22,7 @@ variable {dep p} [NeZero p] {W : ResidueClosureModel p} {n : ℕ}
 
 def translatedStage (ξ : WittFrameCombination W n) (E : G.IsPlaneNorm dep → SampleDomain → ZMod (p ^ n)) (z : ι → ResidueClosureWittVectors p) (T : Finset ι) (a : ℝ) :
     W.M.Sub Unit :=
-  stageSubmodule2 ξ E (standardFrame dep p) 1 ⟨z, ratIndicator (coordinatesOverSlots dep T), 0, a⟩
+  stageSubmodule2 ξ E (standardFrame dep p) 1 ⟨z, finsetIndicator (coordinatesOverSlots dep T), 0, a⟩
 end Frame
 
 section Constants
@@ -52,17 +52,17 @@ end Constants
 
 def frameComparisonOfOrthogonalData : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n k : ℕ), Nonempty ι →
   (∀ l, 0 < dep l ∧ dep l ≤ n) → 1 ≤ k →
-  ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.o097893 dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.o097893 dep) * k * ε ≤ 1 / k →
+  ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.coordIndexCard dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.coordIndexCard dep) * k * ε ≤ 1 / k →
   ∀ (A ρ v₀ σ₀ : ℝ) (hA : 0 < A), 0 < v₀ →
-  (∀ σ, σ₀ ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
+  (∀ σ, σ₀ ≤ σ → ∃ P : StripData, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
     v₀ ≤ P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) P.N)) →
   scaledFrameComparison dep n k ⟨A, ε, hA, hε⟩ (v₀ / 2) (max σ₀ (max 2 (|ρ + ε * (ε / A)| + 2)))
 
 def standardComparisonOfOrthogonalData : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n k : ℕ), Nonempty ι →
   (∀ l, 0 < dep l ∧ dep l ≤ n) → 1 ≤ k →
-  ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.o097893 dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.o097893 dep) * k * ε ≤ 1 / k →
+  ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.coordIndexCard dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.coordIndexCard dep) * k * ε ≤ 1 / k →
   ∀ (A ρ v₀ σ₀ : ℝ) (hA : 0 < A), 0 < v₀ →
-  (∀ σ, σ₀ ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
+  (∀ σ, σ₀ ≤ σ → ∃ P : StripData, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
     v₀ ≤ P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) P.N)) →
   scaledStandardFrameComparison dep n k ⟨A, ε, hA, hε⟩ (v₀ / 2) (max σ₀ (max 2 (|ρ + ε * (ε / A)| + 2)))
 

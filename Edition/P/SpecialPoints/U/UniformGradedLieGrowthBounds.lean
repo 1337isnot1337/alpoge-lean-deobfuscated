@@ -14,13 +14,13 @@ open Transfer4 (WeightedLieData)
 variable {F F' : ℕ → ℕ} {R k n : ℕ} {P : ∀ {n l : ℕ}, WeightedLieData n l → ℕ → AuxVar2 l → Prop} {X : Prop} {e : X = PureShimura2.FiniteGrowthAlgebra.everyAtom P}
 
 variable (F P) in
-def HasUniformGradedLieBound : Prop := ∀ n l (H : WeightedLieData n l), Std H → ∀ R, ContainsSpecialLinear2 R → Sc R H.L → ∃ c ≤ F R, 0 < c ∧ ∀ Λ, P H c Λ
+def HasUniformGradedLieBound : Prop := ∀ n l (H : WeightedLieData n l), Std H → ∀ R, ScaleAtLeast65536 R → Sc R H.L → ∃ c ≤ F R, 0 < c ∧ ∀ Λ, P H c Λ
 variable (F X) in
 def HoldsAt (_ : X = PureShimura2.FiniteGrowthAlgebra.everyAtom P) : Prop := HasUniformGradedLieBound F P
-theorem HasUniformGradedLieBound.mono (h : HasUniformGradedLieBound F P) (a : ∀ R, ContainsSpecialLinear2 R → F R ≤ F' R) : HasUniformGradedLieBound F' P := fun n l H σ R b s =>
+theorem HasUniformGradedLieBound.mono (h : HasUniformGradedLieBound F P) (a : ∀ R, ScaleAtLeast65536 R → F R ≤ F' R) : HasUniformGradedLieBound F' P := fun n l H σ R b s =>
   (h n l H σ R b s).imp fun _ c => ⟨c.1.trans (a R b), c.2⟩
-theorem ninety_nine_le_of_large (h : ContainsSpecialLinear2 R) : 99 ≤ R := le_trans (by norm_num) h
-theorem power_scale_le_ack (h : ContainsSpecialLinear2 R) (a : k < R) : AuxiliaryBounds R k ≤ A 1 R := by
+theorem ninety_nine_le_of_large (h : ScaleAtLeast65536 R) : 99 ≤ R := le_trans (by norm_num) h
+theorem power_scale_le_ack (h : ScaleAtLeast65536 R) (a : k < R) : AuxiliaryBounds R k ≤ A 1 R := by
   have p : ∀ x, 2 ^ x ≤ ack 3 x := fun x => by have := Nat.one_le_two_pow (n := x); rw [ack_three, pow_add]; omega
   have q : ∀ {x y}, x ≤ y → 2 ^ x ≤ ack 3 y := fun b => (p _).trans (ack_mono_right 3 b)
   have r := Nat.lt_two_pow_self (n := R)
@@ -36,10 +36,10 @@ theorem power_scale_le_ack (h : ContainsSpecialLinear2 R) (a : k < R) : Auxiliar
       (q (((Nat.mul_le_mul_left R a).trans s).trans ((p R).trans (ack_mono_left R (by omega : 3 ≤ 4))))))
     _ = ack 4 (R + 1 + 1) := by rw [ack_succ_succ, ack_succ_succ]
     _ ≤ ack 6 R := (ack_succ_right_le_ack_succ_left _ _).trans (ack_succ_right_le_ack_succ_left _ _)
-theorem power_scale_le_growth (g : GroundRelation F) (h : ContainsSpecialLinear2 R) (a : k ≤ 98 := by omega) : AuxiliaryBounds R k ≤ F R := (power_scale_le_ack h (by have := ninety_nine_le_of_large h; omega)).trans
+theorem power_scale_le_growth (g : MonotoneWithAckermannLowerBound F) (h : ScaleAtLeast65536 R) (a : k ≤ 98 := by omega) : AuxiliaryBounds R k ≤ F R := (power_scale_le_ack h (by have := ninety_nine_le_of_large h; omega)).trans
   ((Function.monotone_iterate_of_id_le (f := ack 6) (fun x => (lt_ack_right 6 x).le) (by omega : 1 ≤ 9) R).trans (g.le R))
-theorem HoldsAt.to (h : HoldsAt (AuxiliaryBounds · k) X e) (g : GroundRelation F) (a : k ≤ 98 := by omega) : HoldsAt F X e := HasUniformGradedLieBound.mono h fun _ b => power_scale_le_growth g b a
-theorem lie_dimension_and_power_scale_bounds {L : LieLattice2 n} (h : ContainsSpecialLinear2 R) (s : Sc R L) : 99 ≤ R ∧ n ≤ R ∧ R ≤ AuxiliaryBounds R 3 ∧ (n + 1) ^ n ≤ AuxiliaryBounds R 3 ∧ n ^ n ≤ AuxiliaryBounds R 3 ∧ n ^ n * n ≤ AuxiliaryBounds R 3 ∧
+theorem HoldsAt.to (h : HoldsAt (AuxiliaryBounds · k) X e) (g : MonotoneWithAckermannLowerBound F) (a : k ≤ 98 := by omega) : HoldsAt F X e := HasUniformGradedLieBound.mono h fun _ b => power_scale_le_growth g b a
+theorem lie_dimension_and_power_scale_bounds {L : LieLattice2 n} (h : ScaleAtLeast65536 R) (s : Sc R L) : 99 ≤ R ∧ n ≤ R ∧ R ≤ AuxiliaryBounds R 3 ∧ (n + 1) ^ n ≤ AuxiliaryBounds R 3 ∧ n ^ n ≤ AuxiliaryBounds R 3 ∧ n ^ n * n ≤ AuxiliaryBounds R 3 ∧
     99 * AuxiliaryBounds R 3 ≤ AuxiliaryBounds R 4 ∧ 99 * AuxiliaryBounds R 4 ≤ AuxiliaryBounds R 5 ∧ 99 * AuxiliaryBounds R 5 ≤ AuxiliaryBounds R 6 ∧ 99 * AuxiliaryBounds R 6 ≤ AuxiliaryBounds R 7 := by
   have a := ninety_nine_le_of_large h
   have b := s.1

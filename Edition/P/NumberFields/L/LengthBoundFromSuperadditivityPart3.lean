@@ -10,7 +10,7 @@ import P.NumberFields.E.ExplicitStageLatticeRealizationPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.ExplicitAbc
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField ArithmeticCore.E ArithmeticCore.E.LiftedConstraints
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField ArithmeticCore.E ArithmeticCore.E.LiftedConstraints
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 

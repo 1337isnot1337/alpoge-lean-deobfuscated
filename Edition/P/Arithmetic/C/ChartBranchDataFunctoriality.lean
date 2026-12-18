@@ -44,8 +44,8 @@ theorem coordinate_numerator_map (c : s.σ.Γ) (t : s.σ.coefficientSpace) : (b.
 
 theorem value_map (i : Fin s.β.r) : (b.filtrationRingMap f).value2 i = f (b.value2 i) := rfl
 
-theorem quadruple_expression_map (q : IndexQuadruple (Fin s.β.r)) : (b.filtrationRingMap f).ratio_const_of_sq_eq q = f (b.ratio_const_of_sq_eq q) := by
-  simp only [ratio_const_of_sq_eq, value_map, map_mul, map_sub]
+theorem quadruple_expression_map (q : IndexQuadruple (Fin s.β.r)) : (b.filtrationRingMap f).branchDiffRatio q = f (b.branchDiffRatio q) := by
+  simp only [branchDiffRatio, value_map, map_mul, map_sub]
   rfl
 
 theorem restrict_to_line_map (η : s.LineIndex) : (b.filtrationRingMap f).linePolynomial2 η = (b.linePolynomial2 η).map f := by
@@ -77,7 +77,7 @@ theorem auxiliary_numerator_map (η : s.LineIndex) :
     (b.filtrationRingMap f).auxiliaryNumerator2 η = (b.auxiliaryNumerator2 η).map (mapRingHom f) := by
   rcases η with c | v
   · simp only [auxiliaryNumerator2, equation_map, derivative_map, Polynomial.map_pow]
-  · have hr : (b.filtrationRingMap f).ratio_const_of_sq_eq = fun q => f (b.ratio_const_of_sq_eq q) := funext (quadruple_expression_map b f)
+  · have hr : (b.filtrationRingMap f).branchDiffRatio = fun q => f (b.branchDiffRatio q) := funext (quadruple_expression_map b f)
     simp only [auxiliaryNumerator2, hr, map_markedSetPolynomial, coordinate_substitution_map, Polynomial.map_C, coe_mapRingHom,
       Polynomial.map_comp]
 

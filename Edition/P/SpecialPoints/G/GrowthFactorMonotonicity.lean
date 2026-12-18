@@ -25,13 +25,13 @@ theorem boundedSet_mono (l : a ≤ b) : boundedLocus D a ⊆ boundedLocus D b :=
 theorem boundedCoordinates_mono {c : D.NilpotentConeData} (h : smallCols a c) (l : a ≤ b) : smallCols b c := ⟨fun j i => (h.N j i).trans (Nat.cast_le.2 l),
   h.K.imp fun _ k => ⟨k.1.trans l, k.2⟩, h.inducedMap.imp fun _ k => ⟨fun i => rational_matrix_bound_mono2 (k.1 i) l, k.2⟩⟩
 
-theorem bounded_datum_iterate (g : GroundRelation F) (h : isBoundedDatum D R) (j : ℕ) : isBoundedDatum D (F^[j] R) := bounded_datum_mono2 h (J.ground_iterate_mono_count g j.zero_le R)
-theorem A_iterate_le_iterate (g : GroundRelation F) (R : ℕ) (h : j + 9 * i ≤ 9 * k := by omega) : A j (F^[i] R) ≤ F^[k] R := by
+theorem bounded_datum_iterate (g : MonotoneWithAckermannLowerBound F) (h : isBoundedDatum D R) (j : ℕ) : isBoundedDatum D (F^[j] R) := bounded_datum_mono2 h (J.ground_iterate_mono_count g j.zero_le R)
+theorem A_iterate_le_iterate (g : MonotoneWithAckermannLowerBound F) (R : ℕ) (h : j + 9 * i ≤ 9 * k := by omega) : A j (F^[i] R) ≤ F^[k] R := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : i ≤ k)
   rw [Function.iterate_add_apply]
   exact aLeM g (by omega) _
-theorem iterate_le_of_scale_le (g : GroundRelation F) (l : hxPolar F R ≤ b) (h : j ≤ 99 := by omega) : F^[j] R ≤ b := (J.ground_iterate_mono_count g h R).trans l
-theorem forAllPeriodPoints.at {P} (h : forAllPeriodPoints F P) (g : GroundRelation F) (s : isBoundedDatum D R) (i j : ℕ) (l : i < j := by omega) : P D (F^[i] R) (F^[j] R) :=
+theorem iterate_le_of_scale_le (g : MonotoneWithAckermannLowerBound F) (l : hxPolar F R ≤ b) (h : j ≤ 99 := by omega) : F^[j] R ≤ b := (J.ground_iterate_mono_count g h R).trans l
+theorem forAllPeriodPoints.at {P} (h : forAllPeriodPoints F P) (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum D R) (i j : ℕ) (l : i < j := by omega) : P D (F^[i] R) (F^[j] R) :=
   h D _ _ (bounded_datum_iterate g s i) ((Function.iterate_succ_apply' F i R).ge.trans (J.ground_iterate_mono_count g l R))
 
 section
@@ -60,7 +60,7 @@ theorem growth_le_of_norm_le (h : ‖y‖ ≤ a) (l : (a' * (1 + a)) ^ a' ≤ b)
   le_trans (by unfold bracket2; push_cast; gcongr) (Nat.cast_le.2 l)
 end
 
-variable (B : ContainsSpecialLinear2 R)
+variable (B : ScaleAtLeast65536 R)
 include B
 theorem real_eventual_of_bound {S : ℝ → Prop} (h : PointedDifferentialAlgebra R S) (e : ∀ᶠ u in atTop, S u) (l : A 1 R ≤ b) {u : ℝ} (k : b ≤ u := by rfl) : S u :=
   (everyAtom.upperRay R B).1 S h e.frequently u ((Nat.cast_le.2 l).trans k)
@@ -73,14 +73,14 @@ theorem bounded_witness_of_definable {K β : Type} [Field K] [FiniteCoords K β]
     (r : ∀ x : β, firstRadius K (A 4 R) () x → hasBoundedCoords K (A 5 R) x) {x : β} (m : S x) :
     (∃ x', S x' ∧ hasBoundedCoords K (A 5 R) x') ∧ ({x | S x}.Countable → hasBoundedCoords K (A 5 R) x ∧ {x | S x}.ncard ≤ A 5 R) := by
   have : levelPowerOperator (hcLe3 B) (lexKey K β) 0 := ⟨c⟩
-  obtain ⟨⟨x', p, q⟩, u⟩ := w Unit β _ (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 2) (o097893 (hcLe3 B) _ 2) (fun _ p => S p.2)
+  obtain ⟨⟨x', p, q⟩, u⟩ := w Unit β _ (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 2) (le_affineLineGrading_of_le (hcLe3 B) _ 2) (fun _ p => S p.2)
     ((IsBoundedDefinable.of_dist_le2 (s := hcLe3 B) h).comp (Unit × β) Prod.snd _).up.h v () x m
   exact ⟨⟨x', p, r _ q⟩, fun k => ⟨r _ (u k).1, Setup6.up (j := 4) (u k).2⟩⟩
 theorem real_bounded_witness {β : Type} [FiniteCoords ℝ β] (c : lexKey ℝ β ≤ R) {S : β → Prop} (h : PointedDifferentialAlgebra R S) {x : β} (m : S x) :
     (∃ x', S x' ∧ hasBoundedCoords ℝ (A 5 R) x') ∧ ({x | S x}.Countable → hasBoundedCoords ℝ (A 5 R) x ∧ {x | S x}.ncard ≤ A 5 R) :=
-  bounded_witness_of_definable B everyAtom.real_fiber_witnesses () c h (fun x => everyAtom.coordinate_height_transfer.2.1 Unit β _ (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 4) (Setup6.standardProductBasis c) () x (·.elim)) m
+  bounded_witness_of_definable B everyAtom.real_fiber_witnesses () c h (fun x => everyAtom.coordinate_height_transfer.2.1 Unit β _ (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 4) (Setup6.standardProductBasis c) () x (·.elim)) m
 theorem complex_bounded_witness {β : Type} [FiniteCoords ℂ β] (c : lexKey ℂ β ≤ R) {S : β → Prop} (h : coeffBound2 R S) {x : β} (m : S x) :
     (∃ x', S x' ∧ hasBoundedCoords ℂ (A 5 R) x') ∧ ({x | S x}.Countable → hasBoundedCoords ℂ (A 5 R) x ∧ {x | S x}.ncard ≤ A 5 R) :=
-  bounded_witness_of_definable B everyAtom.complex_fiber_witnesses () c h (fun x => everyAtom.coordinate_height_transfer.1 Unit β _ (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 4) (Setup6.standardProductBasis c) () x (·.elim)) m
+  bounded_witness_of_definable B everyAtom.complex_fiber_witnesses () c h (fun x => everyAtom.coordinate_height_transfer.1 Unit β _ (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 4) (Setup6.standardProductBasis c) () x (·.elim)) m
 
 end PureShimuraBounds2.ValuationMatrixBounds

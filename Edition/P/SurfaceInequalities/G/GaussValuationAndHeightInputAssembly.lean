@@ -84,7 +84,7 @@ theorem norm_divisor_root_count : GluingAndGenusBound.NormDivisorMultiplicity :=
   GluingAndGenusBound.pole_degree_of_transcendental core_hypotheses_hold
 theorem root_multiplicity_reduction : GluingAndGenusBound.ResidueDiskRootCount :=
   GluingAndGenusBound.diskRootCount_eq_rootMultiplicity gauss_norm_properties
-theorem relative_height_bounds : GluingAndGenusBound.RelativeHeightBounds :=
+theorem relative_height_bounds : GluingAndGenusBound.ResidueDiskOrderSum :=
   GluingAndGenusBound.relative_height_bounds_hold core_hypotheses_hold gauss_norm_properties gauss_point_characterization valuation_model_holds norm_reduction_relation norm_divisor_root_count root_multiplicity_reduction
 theorem divisor_degree_additive : GluingAndGenusBound.PoleDegreeAdditive :=
   GluingAndGenusBound.pole_degree_statement_holds core_hypotheses_hold gauss_point_characterization valuation_model_holds relative_height_bounds

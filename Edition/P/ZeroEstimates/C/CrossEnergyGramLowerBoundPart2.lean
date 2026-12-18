@@ -22,15 +22,15 @@ theorem scaled_pairing_sub_error_le_gram {sc : InfiniteDepthScaling} {β : L ≃
     (J : w.VanishingWeights sc β q b) (hc : w.supportedSet ≤ sc.T) (ballData : w.VanishingWeights sc β hU2 a) (s : ℝ≥0) {Z X : SampleDomain → ResidueVector w.D q}
     {U₀ : SampleDomain → ResidueVector w.D hU2} (hZU : Uniform2 (pair2 Z U₀)) (hX : Uniform2 X) {τ₀ : ℝ} (hSmallTermBound : τ₀ ≤ 1 / 4)
     (hAddErrorLe : prob (fun o => w.galoisIntegerLift β X o ≠ w.galoisIntegerLift β Z o + w.galoisIntegerLift β U₀ o) ≤ τ₀) :
-    s * crossEnergy sc.n b a - 10000 * s * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) ≤
+    s * crossEnergy sc.n b a - 10000 * s * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) ≤
       pairing2 (J.Y X) (s • ballData.Y U₀ ⊞₂ s • partitionValue w.W Z) := by
   rw [← MetricCone2.smul_box, MetricCone2.inner_smul_right2]
   have key := w.crossEnergy_sub_le_gram J hc ballData hZU hX hSmallTermBound hAddErrorLe
-  have hφ : 0 ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
-  have hpos : 0 ≤ (s : ℝ) * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) :=
+  have hφ : 0 ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+  have hpos : 0 ≤ (s : ℝ) * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) :=
     mul_nonneg (mul_nonneg s.2 (Real.sqrt_nonneg _)) (add_nonneg sc.tPowInvPos.le hφ)
-  calc (s : ℝ) * crossEnergy sc.n b a - 10000 * s * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)
-      ≤ s * (crossEnergy sc.n b a - 1000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)) := by nlinarith
+  calc (s : ℝ) * crossEnergy sc.n b a - 10000 * s * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)
+      ≤ s * (crossEnergy sc.n b a - 1000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)) := by nlinarith
     _ ≤ s * pairing2 (J.Y X) (ballData.Y U₀ ⊞₂ partitionValue w.W Z) := mul_le_mul_of_nonneg_left key s.2
 
 end ZeroEstimates.Field.Quantitative2

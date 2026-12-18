@@ -9,13 +9,13 @@ import P.NumberFields.A.AdmissibleValueContextInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace BoundedExpressionReduction
 
-theorem norm_centered_bool_indicator_le_one2 (A : LocalExpansionData) (T : A.M.Sub Unit) : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
+theorem norm_centered_bool_indicator_le_one2 (A : LocalExpansionData) (T : A.M.Sub Unit) : norm2 (Filtration2.indicator2 T).centerByFirstMoment ≤ 1 := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
-  have h₁ := Filtration2.norm_truncation_le hm (Filtration2.indicator2 T)
+  have h₁ := Filtration2.norm_centerByFirstMoment_le hm (Filtration2.indicator2 T)
   have h₂ : norm2 (Filtration2.indicator2 T) ^ 2 ≤ 1 := (Filtration2.norm_indicator_sq T).trans_le ((Filtration2.val_le_total T).trans_eq hm)
   exact h₁.trans ((sq_le_one_iff₀ (normOf_nonneg _)).1 h₂)
 
@@ -46,7 +46,7 @@ theorem bounded_expression_reduction : uniformityInputReduction := by
   have hMoveTransfer := hBase.move (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (a.mv z) _ _ _ _ _ a.hCoordFamily.1
     (a.hAdapted9 z (coordinate_bound_two_of_admissible a hz)) hNegStage hinv hIndicatorFiltration
   have htop := a.top _ _ hmid (by positivity) hMoveTransfer
-  have hvol : (A.bracket2 a.q).volume3 (a.mv z • a.Λ) = 0 := (A.height_smul_origin_fixed a.q (a.mv z) a.Λ).1.trans a.volume3
+  have hvol : (A.bracket2 a.q).relativeVolume (a.mv z • a.Λ) = 0 := (A.height_smul_origin_fixed a.q (a.mv z) a.Λ).1.trans a.volume3
   have h₃ := K.S.additionLawsExistIff.twist.ind a.q (a.mv z • a.Λ) (x.eval V.val) ((1 : ℕ) : ℝ≥0) hvol
   have h₁ := (K.S.additionLawsExistIff.twist.inv a.q (a.mv z) a.Λ).2 _ hmid.1
   rw [smul_inv_smul, h₃] at h₁
@@ -54,11 +54,11 @@ theorem bounded_expression_reduction : uniformityInputReduction := by
       -A.localFiltrationValue a.q a.Λ ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)) := by
     rw [← h₁]
     simp [LocalGeodesicModel.latticeValue]
-  have hn : norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).center2 ≤ 1 := by
-    rw [hMoved.2.1, Filtration2.truncation_smul, normOf_smul]
+  have hn : norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).centerByFirstMoment ≤ 1 := by
+    rw [hMoved.2.1, Filtration2.centerByFirstMoment_smul, normOf_smul]
     simpa using norm_centered_bool_indicator_le_one2 A (x.eval V.val)
   have hKBound := hK.j_pos
-  have e₁ : K.invLogPow 10 * K.J * norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).center2 ≤
+  have e₁ : K.invLogPow 10 * K.J * norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).centerByFirstMoment ≤
       K.invLogPow 10 * K.J := mul_le_of_le_one_right (mul_nonneg (hK.errorBound_pos 10).le hKBound.le) hn
   have e₂ : (K.Q : ℝ) ^ 11 * K.lam * K.J * (((1 : ℕ) : ℝ) / (K.Q : ℝ) ^ 15) = K.invLogPow 4 * K.J := by
     have := hK.prime_pow_real_pos 15

@@ -10,21 +10,21 @@ import P.PureShimura.A.AutomorphyFactorTransfer
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
-open PureShimura2 PureShimura2.L Matrix PureShimura2.hLtMulDivSucc.K PureShimura2.hDivMulLe.GradedRelations Filter Topology
-open Siegel2 (Orthogonal2)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds
+open PureShimura2 PureShimura2.L Matrix PureShimura2.ModelValuationsAndHeights.K PureShimura2.ModularFunctionBounds.GradedRelations Filter Topology
+open Siegel2 (NonzeroScalarProportional)
 open W (reindexRat realSquareMatrix CoordinateRankEmbedding)
 section
 variable {κ κ' : Type} {a a' a'' : κ → ℂ} {b b' c c' : κ' → ℂ}
-theorem hOrderAux : Orthogonal2 a a' → Orthogonal2 a' a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
-theorem point2 : Orthogonal2 a a' → Orthogonal2 a' a'' → Orthogonal2 a a'' := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ => ⟨t * s, mul_ne_zero h' h, by rw [e', e, smul_smul]⟩
-theorem dominanceTransferBound (h : Orthogonal2 a a') (n : a ≠ 0) : a' ≠ 0 := let ⟨_, h, e⟩ := h; e ▸ smul_ne_zero h n
-theorem proportional_of_cross_eq (n : a ≠ 0) (n' : a' ≠ 0) (h : ∀ i j, a i * a' j = a j * a' i) : Orthogonal2 a a' := by
+theorem hOrderAux : NonzeroScalarProportional a a' → NonzeroScalarProportional a' a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
+theorem point2 : NonzeroScalarProportional a a' → NonzeroScalarProportional a' a'' → NonzeroScalarProportional a a'' := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ => ⟨t * s, mul_ne_zero h' h, by rw [e', e, smul_smul]⟩
+theorem dominanceTransferBound (h : NonzeroScalarProportional a a') (n : a ≠ 0) : a' ≠ 0 := let ⟨_, h, e⟩ := h; e ▸ smul_ne_zero h n
+theorem proportional_of_cross_eq (n : a ≠ 0) (n' : a' ≠ 0) (h : ∀ i j, a i * a' j = a j * a' i) : NonzeroScalarProportional a a' := by
   obtain ⟨i, hi : a i ≠ 0⟩ := Function.ne_iff.1 n
   have e : a' = (a' i / a i) • a := funext fun j => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hi]; linear_combination h i j
   exact ⟨_, fun z => n' (by rw [e, z, zero_smul]), e⟩
-theorem proportional_components_of_signMatrix (n : signMatrix a b c ≠ 0) (h : Orthogonal2 (signMatrix a b c) (signMatrix a' b' c')) : Orthogonal2 a a' ∧ Orthogonal2 b b' ∧ Orthogonal2 c c' := by
+theorem proportional_components_of_signMatrix (n : signMatrix a b c ≠ 0) (h : NonzeroScalarProportional (signMatrix a b c) (signMatrix a' b' c')) : NonzeroScalarProportional a a' ∧ NonzeroScalarProportional b b' ∧ NonzeroScalarProportional c c' := by
   obtain ⟨⟨i, j, k⟩, u : a i * (b j * c k) ≠ 0⟩ := Function.ne_iff.1 n
   obtain ⟨t, t0, e⟩ := h
   replace e : ∀ i j k, a' i * (b' j * c' k) = t * (a i * (b j * c k)) := fun i j k => congrFun e (i, j, k)
@@ -54,7 +54,7 @@ theorem signMatrix_single_dot [DecidableEq κ'] (i : κ') : signMatrix a (Pi.sin
 end
 variable {D : Datum2} {x y : Vec2 D.n ℝ} {α : SquareMatrix D.n ℚ} {M M' w w' r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ}
 theorem projectorPairDet_of_dvd (E : CoordinateRankEmbedding D M w z Δ) (p : 0 < M') (d : M ∣ M') : leftKer D M' w z :=
-  ⟨fun i => homogeneous_of_dvd_level (E.coordForm i) d, fun k f h => hDivMulLe.logDisc.exists_const_bound_of_integral (E.int M' k f p h)⟩
+  ⟨fun i => homogeneous_of_dvd_level (E.coordForm i) d, fun k f h => ModularFunctionBounds.logDisc.exists_const_bound_of_integral (E.int M' k f p h)⟩
 theorem projectorPairDet_signMatrix {κ κ' : Type} [Fintype κ] [Fintype κ'] {a : Vec2 D.n ℝ → κ → ℂ} {b c : Vec2 D.n ℝ → κ' → ℂ} (p : 0 < w) (ha : leftKer D M w a)
     (hb : leftKer D M w' b) (hc : leftKer D M w' c) : leftKer D M (w + (w' + w')) fun x => signMatrix (a x) (b x) (c x) := by
   refine ⟨fun i => homogeneous_mul (ha.1 _) (homogeneous_mul (hb.1 _) (hc.1 _)), fun k f h => ?_⟩
@@ -78,7 +78,7 @@ theorem fixed_vector_in_eigenspaces_zero {V : Type} [AddCommGroup V] [Module ℂ
 theorem projection_mulVec {v : Vec2 D.n ℝ} (hy : y ∈ D.X) (vp : v ∈ D.pp y) : D.pm y *ᵥ permutationTags v = (2 : ℂ)⁻¹ • (Complex.I • permutationTags (ad D.L ℝ y *ᵥ v) + permutationTags v) := by
   have e : permutationTags (-v) = -permutationTags v := funext fun _ => Complex.ofReal_neg _
   rw [Datum2.pm, Datum2.complexAdjoint, ad_complexify, smul_mulVec, sub_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec, ← complexify_mulVec2, ← complexify_mulVec2, ad_sq_on_pp_eq_neg hy vp, e, sub_neg_eq_add]
-theorem eq_of_fixed (gp : hPowDiv2.QuadraticFieldExtensionBound) (N : FormAlgebra D y α) (hy : y ∈ D.X) (hx : x ∈ D.X) (e : reindexRat α x = x) : x = y := by
+theorem eq_of_fixed (gp : SubdataAndModularForms.QuadraticFieldExtensionBound) (N : FormAlgebra D y α) (hy : y ∈ D.X) (hx : x ∈ D.X) (e : reindexRat α x = x) : x = y := by
   obtain ⟨g1, g2, hGroupCondition, O, π, -, p1, le⟩ := N
   obtain ⟨v, vp, ex, h⟩ := ((gp D).2.2.2.2 y hy).2.2.1 x hx
   replace h : realMatrix α *ᵥ v = v := h (realMatrix α) ((gp D).2.2.1 (realMatrix α) g2).1 e hGroupCondition
@@ -87,7 +87,7 @@ theorem eq_of_fixed (gp : hPowDiv2.QuadraticFieldExtensionBound) (N : FormAlgebr
   have m := le (LinearMap.mem_range_self _ (permutationTags v))
   rw [mulVecLin_apply, projection_mulVec hy vp] at m
   generalize ad D.L ℝ y *ᵥ v = u at h2 m
-  have k : ∀ a, realMatrix α *ᵥ a = a → (scaleFactor5.criterion_of_coordinate_denominators D α).mulVecLin (permutationTags a) = permutationTags a := fun a h => (complexify_mulVec2 (realMatrix α) a).symm.trans (congrArg permutationTags h)
+  have k : ∀ a, realMatrix α *ᵥ a = a → (scaleFactor5.ratMatrixToComplex D α).mulVecLin (permutationTags a) = permutationTags a := fun a h => (complexify_mulVec2 (realMatrix α) a).symm.trans (congrArg permutationTags h)
   have z := fixed_vector_in_eigenspaces_zero (fun a => p1.ne (a.symm.trans (map_one _))) (by rw [map_smul, map_add, map_smul, k u h2, k v h]) m
   have v0 : v = 0 := funext fun i => by
     have : Complex.I * (u i : ℂ) + (v i : ℂ) = 0 := congrFun ((smul_eq_zero.1 z).resolve_left (by norm_num)) i
@@ -100,7 +100,7 @@ theorem projective_image_core_assembly : DiagonalIsolationReduction := fun hMono
   have hCoordDependence := projectorPairDet_signMatrix hPosCondition (projectorPairDet_of_dvd E₁ M0 dvd_rfl) (projectorPairDet_of_dvd E M0 hMDvd) dl
   obtain ⟨nz, -, hTensorConclusion⟩ := hControlledTensor D M₁ _ _ _ M0 d3 (by omega) hCoordDependence
   obtain ⟨β, hβ⟩ := (hMonoElt D).1
-  obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex hMonoElt hβ
+  obtain ⟨cd, c⟩ := ModelValuationsAndHeights.K.ex hMonoElt hβ
   have hCongruenceLeThree : ∀ {M}, 3 ∣ M → D.level2 M ≤ D.level2 3 := fun d =>
     Subgroup.closure_mono fun _ h => ⟨h.1, fun i j => (Int.natCast_dvd_natCast.2 d).trans (h.2 i j)⟩
   refine ⟨hCoordDependence, fun p₁ p hPairCondition q => ?_⟩
@@ -113,9 +113,9 @@ theorem projective_image_core_assembly : DiagonalIsolationReduction := fun hMono
   obtain ⟨K, k1_2, k2, hLower8⟩ := hASpec ε ε0
   have U : ∀ᶠ x in 𝓝 y, x ∈ D.X → ∀ γ ∈ D.level2 3, reindexRat α x = act2 γ x → γ = 1 := ((continuous_id.prodMk
     (continuous_const.matrix_mulVec continuous_id : Continuous (reindexRat α))).tendsto' y (y, y) (Prod.ext rfl N.2.2.1)).eventually (derivation_eq_fderiv_chart D y hy)
-  have V := k2.eventually_forall_of_forall_eventually (x₀ := (p₁, p)) (P := fun q x => x ∈ D.X → Orthogonal2 (z₁ x) q.1 → ∃ γ ∈ D.level2 M₁,
+  have V := k2.eventually_forall_of_forall_eventually (x₀ := (p₁, p)) (P := fun q x => x ∈ D.X → NonzeroScalarProportional (z₁ x) q.1 → ∃ γ ∈ D.level2 M₁,
       act2 γ x ∈ D.X → ∀ γ' ∈ D.level2 3, reindexRat α (act2 γ x) = act2 γ' (act2 γ x) → γ' = 1) fun x hx => by
-    by_cases h : Orthogonal2 (z₁ x) p₁
+    by_cases h : NonzeroScalarProportional (z₁ x) p₁
     · obtain ⟨γ, g, e⟩ := E₁.sep x (k1_2 hx) y hy (point2 h (hOrderAux hPairCondition))
       exact (((continuous_const.matrix_mulVec continuous_snd : Continuous fun t : _ × _ => act2 γ t.2).tendsto' ((p₁, p), x) y e.symm).eventually U).mono
         fun t u _ _ => ⟨γ, g, u⟩
@@ -146,4 +146,4 @@ theorem projective_image_core_assembly : DiagonalIsolationReduction := fun hMono
   have := eq_of_fixed gp N hy m (by rw [show reindexRat α _ = _ from e', v m γ' (hCongruenceLeThree E.pos.2.2.1 g') e']; exact (congrArg (· *ᵥ _) cast_integral_matrix_one).trans (one_mulVec _))
   exact this ▸ ⟨hScalarRelation, hScalarBound⟩
 
-end PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds

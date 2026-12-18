@@ -39,16 +39,16 @@ def ImplicitDerivativeQuotientBound : Prop := ∀ (σ : Type) [Fintype σ] [Deci
 def CertificateMapCompatibility : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (s s' r r' D W l' : ℕ) (κ : GaussianRayAgreement σ s s' r)
   (S S' : Type) [CommRing S] [CommRing S'] (f : S →+* S') (z : GaussianRayData (σ ⊕ Fin r) s s' r' S),
   (∀ i, κ.leadingMinor (z.map f) i = f (κ.leadingMinor z i)) ∧ κ.base_proof (z.map f) = f (κ.base_proof z) ∧
-    (∀ i, κ.int_matrix_ext_of_mod_mul_vec (z.map f) i = Prod.map f (Prod.map f id) (κ.int_matrix_ext_of_mod_mul_vec z i)) ∧
-    κ.auxiliary_structure_of_components (z.map f) D W l' = Prod.map f (Prod.map f id) (κ.auxiliary_structure_of_components z D W l')
+    (∀ i, κ.differenceQuotientData (z.map f) i = Prod.map f (Prod.map f id) (κ.differenceQuotientData z i)) ∧
+    κ.scaledQuotientTuple (z.map f) D W l' = Prod.map f (Prod.map f id) (κ.scaledQuotientTuple z D W l')
 
 def CertificateSizeBounds : Prop := PolynomialBoundProperties → ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (s s' r r' D W l' : ℕ)
   (κ : GaussianRayAgreement σ s s' r), s' ≤ card σ → κ.IsAdmissible12 W →
   let z := universalBox (σ ⊕ Fin r) s s' r'
   let b := boxPolynomialSizeBound (card σ + r) W D l'
   (∀ i, Bounded2 b (κ.leadingMinor z i)) ∧ Bounded2 b (κ.base_proof z) ∧
-    (∀ i, Bounded2 b (κ.int_matrix_ext_of_mod_mul_vec z i).1 ∧ Bounded2 b (κ.int_matrix_ext_of_mod_mul_vec z i).2.1) ∧
-    Bounded2 b (κ.auxiliary_structure_of_components z D W l').1 ∧ Bounded2 b (κ.auxiliary_structure_of_components z D W l').2.1
+    (∀ i, Bounded2 b (κ.differenceQuotientData z i).1 ∧ Bounded2 b (κ.differenceQuotientData z i).2.1) ∧
+    Bounded2 b (κ.scaledQuotientTuple z D W l').1 ∧ Bounded2 b (κ.scaledQuotientTuple z D W l').2.1
 
 def AdmissibleFiniteness : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (s s' r W : ℕ),
   {κ : GaussianRayAgreement σ s s' r | κ.IsAdmissible12 W}.Finite ∧

@@ -58,17 +58,17 @@ theorem galois_equiv_theta_ratios : Lie.GaloisEquivThetaRatios := by
     generalize ad L ℝ (c a) *ᵥ ad L ℝ y *ᵥ c a = k
     simp [ad_complexify, trace, mul_apply]
   have g := (HermitianTransfer.FrameCompactness.blockMinGram hB).isUnit
-  obtain ⟨k, k1_2, hkSpec⟩ := det_compressed_truncExp_product (H := scaling_zero_iff_components L (permutationTags y)) (X := fun a => ad L ℂ (permutationTags (c a)) - I • ad L ℂ (permutationTags (ad L ℝ y *ᵥ c a)))
+  obtain ⟨k, k1_2, hkSpec⟩ := det_compressed_truncExp_product (H := iSmulAd L (permutationTags y)) (X := fun a => ad L ℂ (permutationTags (c a)) - I • ad L ℂ (permutationTags (ad L ℝ y *ᵥ c a)))
     (Y := fun a => ad L ℂ (permutationTags (c a)) + I • ad L ℂ (permutationTags (ad L ℝ y *ᵥ c a)))
     (h := fun a => (2 * I) • ad L ℂ (permutationTags (ad L ℝ (c a) *ᵥ ad L ℝ y *ᵥ c a))) (tripotent_of_mem_period h)
-    ((HermitianTransfer.FrameCompactness.projector_eq_frame_formula hB).symm.trans (by rw [negProj, iad_sq_eq_neg_ad_sq, scaling_zero_iff_components, ad_complexify, pow_two]; rfl))
+    ((HermitianTransfer.FrameCompactness.projector_eq_frame_formula hB).symm.trans (by rw [negProj, iad_sq_eq_neg_ad_sq, iSmulAd, ad_complexify, pow_two]; rfl))
     (by rw [Matrix.mul_assoc, nonsing_inv_mul _ g])
     (fun a => mem_lowerEigenspace_iff.2 (by
-      rw [scaling_zero_iff_components]
+      rw [iSmulAd]
       linear_combination (norm := (simp only [posProj, negProj, mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, mul_neg, neg_mul, mul_zero, zero_mul, pow_succ, pow_zero]; module))
         I • ad_commutator_of_bracket (L := L) (u := y) (v := c a) rfl - (I * I) • ad_commutator_of_bracket_neg (hAdYSqNeg a) + I_mul_I • ad L ℂ (permutationTags (c a))))
     (fun a => mem_lowerEigenspace_iff.2 (by
-      rw [scaling_zero_iff_components]
+      rw [iSmulAd]
       linear_combination (norm := (simp only [posProj, negProj, mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, mul_neg, neg_mul, mul_zero, zero_mul, pow_succ, pow_zero]; module))
         -(I • ad_commutator_of_bracket (L := L) (u := y) (v := c a) rfl) - (I * I) • ad_commutator_of_bracket_neg (hAdYSqNeg a) + I_mul_I • ad L ℂ (permutationTags (c a))))
     (fun a => by
@@ -86,7 +86,7 @@ theorem galois_equiv_theta_ratios : Lie.GaloisEquivThetaRatios := by
         (hAdCCommute.sub_left hAdYSmulLeft).add_right (hAdYSmulRight.sub_left hAdYSmulBoth)⟩
   have hQuadraticFormEqK : ∀ a, c a ⬝ᵥ killingMatrix2 L ℝ *ᵥ c a = k a := fun a => ofReal_injective (by
     rw [ofReal_natCast, ← k1_2, ← tr]
-    simp only [negProj, scaling_zero_iff_components, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, trace_smul, trace_sub, trace_ad_sq_mul_eq_zero h, smul_eq_mul]
+    simp only [negProj, iSmulAd, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, trace_smul, trace_sub, trace_ad_sq_mul_eq_zero h, smul_eq_mul]
     linear_combination (ad L ℂ (permutationTags y) * ad L ℂ (permutationTags (ad L ℝ (c a) *ᵥ ad L ℝ y *ᵥ c a))).trace * I_mul_I)
   have cs : ∀ f : Fin s → Fin n → ℝ, ∑ a, (t a : ℂ) • ad L ℂ (permutationTags (f a)) = ad L ℂ (permutationTags (∑ a, t a • f a)) := fun f => by
     simp only [← ad_smul, ← ad_sum]

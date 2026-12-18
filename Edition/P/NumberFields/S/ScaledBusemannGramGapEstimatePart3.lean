@@ -9,7 +9,7 @@ import P.Arithmetic.S.ScaledBusemannDiscrepancyBoundPart3
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates ArithmeticCore.E.IsAdmissibleZeta
 
 theorem scaled_gram_gap_le_of_busemann_bound (hVolumeBound3 : BoxBounds.ZeroVolumeConvolutionBound) : ScaledBusemannGramGapBound := by
   intro A q w Θ R N m hAdmissible hAuxiliary hw hΘ hN

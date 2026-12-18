@@ -162,8 +162,8 @@ private theorem finite_card_le_transformations (hN : N ≠ 0) (p : ThetaJetTrans
 
 private theorem norm_iteratedJump_eq_theta (hM : N ≠ 0) (s : ThetaJetTransformation g N) (P : ThetaEvaluationPoint g)
     (r : ThetaRowIndex g N)
-    (t : ThetaColumnIndex g) : ‖s.importedIteratedJumpAckermannBound P r t‖ = ‖thetaJetEntry N P (r.map s.left s.right) t‖ := by
-  rw [ThetaJetTransformation.importedIteratedJumpAckermannBound, Pi.smul_apply, norm_smul,
+    (t : ThetaColumnIndex g) : ‖s.transformedJetRow P r t‖ = ‖thetaJetEntry N P (r.map s.left s.right) t‖ := by
+  rw [ThetaJetTransformation.transformedJetRow, Pi.smul_apply, norm_smul,
     norm_eq_one_of_pow_eq_one (s.phasePow r) (by positivity),
     one_mul]
 
@@ -177,7 +177,7 @@ private theorem norm_thetaConstant_eq (hM : N ≠ 0) {Ω : Matrix (Fin g) (Fin g
 private theorem norm_jet_left_eq_norm_theta (hM : N ≠ 0) (s : ThetaJetTransformation g N) {P : ThetaEvaluationPoint g}
     (h : IsPeriodMatrix P.1)
     (a : BoundedCoordinatePair (Fin g) N) :
-      ‖s.importedIteratedJumpAckermannBound P (.inl a) (.inl (.inl false))‖ = ‖theta7 P.1 (boundedToRealPair (s.left a))‖ :=
+      ‖s.transformedJetRow P (.inl a) (.inl (.inl false))‖ = ‖theta7 P.1 (boundedToRealPair (s.left a))‖ :=
   (norm_iteratedJump_eq_theta hM s P (.inl a) (.inl (.inl false))).trans (norm_thetaConstant_eq hM h (s.left a))
 
 private theorem hasDerivAt_of_root_of_unity_mul {F : ℂ → ℂ} {η c x : ℂ} {n : ℕ} (hn : n ≠ 0) (hη : η ^ n = 1)
@@ -205,7 +205,7 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
   obtain ⟨n, hn⟩ : ∃ n, n = N ^ (8 * Fintype.card (Option (Fin g))) := ⟨_, rfl⟩
   let W (s : ThetaJetTransformation g N) (P : ThetaEvaluationPoint g) (f : Option (Fin g) →
     BoundedCoordinatePair (Fin g) N) : ℂ :=
-    (of fun i t : Option (Fin g) => s.importedIteratedJumpAckermannBound P (.inr (f i)) (.inl (t.elim (.inl true) .inr))).det
+    (of fun i t : Option (Fin g) => s.transformedJetRow P (.inr (f i)) (.inl (t.elim (.inl true) .inr))).det
   have c₁ : Fintype.card (Sym2 (Fin g) ⊕ Fin g) ≤ (g + 2) ^ 2 := by
     have := Fintype.card_le_of_surjective _ (Sym2.mk_surjective (α := Fin g))
     rw [Fintype.card_prod, Fintype.card_fin] at this
@@ -226,7 +226,7 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
       unfold combinedDimensionLevelBound; omega))
     nlinarith [Nat.mul_le_mul_left (g + 1) c₁]
   have up : ∀ (s : ThetaJetTransformation g N) ξ, ThetaPointLowerBound N (2 * factorialPowerBound g) (thetaPointOfCoords N ξ) →
-      (∀ r t, ‖s.importedIteratedJumpAckermannBound (thetaPointOfCoords N ξ) r t‖ ≤ combinedDimensionLevelBound g N) ∧
+      (∀ r t, ‖s.transformedJetRow (thetaPointOfCoords N ξ) r t‖ ≤ combinedDimensionLevelBound g N) ∧
         ∀ f, ‖n * W s (thetaPointOfCoords N ξ) f ^ 4‖ ≤ combinedDimensionLevelBound g N := fun s ξ hξ => by
     have k := fun r t =>
       (norm_iteratedJump_eq_theta hM s _ r t).trans_le (hC _ (ThetaPointLowerBound.isPeriodMatrix2 (mul_ne_zero two_ne_zero hNe) hξ) hξ _ _)
@@ -247,10 +247,10 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
       exact (det_le (abv := NormedField.toAbsoluteValue ℂ) fun i j => k _ _).trans_eq (by simp)
   have both : ∀ {s t : ThetaJetTransformation g N} {P Q Z}, s.AffineCompatible P Q → t.AffineCompatible P Z → ∃ c d : ℂ,
     c ≠ 0 ∧ d ≠ 0 ∧
-      (fun a => s.importedIteratedJumpAckermannBound Q (.inl a) (.inl (.inl false))) = c • (fun a =>
-        t.importedIteratedJumpAckermannBound Z (.inl a) (.inl (.inl false))) ∧
-      (fun b => s.importedIteratedJumpAckermannBound Q (.inr b) (.inl (.inl true))) = d • (fun b =>
-        t.importedIteratedJumpAckermannBound Z (.inr b) (.inl (.inl true))) ∧
+      (fun a => s.transformedJetRow Q (.inl a) (.inl (.inl false))) = c • (fun a =>
+        t.transformedJetRow Z (.inl a) (.inl (.inl false))) ∧
+      (fun b => s.transformedJetRow Q (.inr b) (.inl (.inl true))) = d • (fun b =>
+        t.transformedJetRow Z (.inr b) (.inl (.inl true))) ∧
       (fun f => n * W s Q f ^ 4) = (c ^ 8 * d ^ (4 * (g + 1))) • fun f => n * W t Z f ^ 4 := by
     rintro s t P Q Z ⟨c, d, hc, hd, h₁⟩ ⟨c', d', hc', hd', h₃⟩
     refine ⟨c' / c, d' / d, div_ne_zero hc' hc, div_ne_zero hd' hd, funext fun a => ?_,
@@ -269,8 +269,8 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
       {s : ThetaJetTransformation g N // s.IsBijectiveOnPeriods} 8 (4 * (g + 1)) :=
     { domain := {ξ | IsPeriodMatrix (thetaPointOfCoords N ξ).1}
       reduced := {ξ | IsReducedThetaPoint N (thetaPointOfCoords N ξ)}
-      base := fun s ξ a => s.1.importedIteratedJumpAckermannBound (thetaPointOfCoords N ξ) (.inl a) (.inl (.inl false))
-      fibre := fun s ξ b => s.1.importedIteratedJumpAckermannBound (thetaPointOfCoords N ξ) (.inr b) (.inl (.inl true))
+      base := fun s ξ a => s.1.transformedJetRow (thetaPointOfCoords N ξ) (.inl a) (.inl (.inl false))
+      fibre := fun s ξ b => s.1.transformedJetRow (thetaPointOfCoords N ξ) (.inr b) (.inl (.inl true))
       form := fun s ξ f => n * W s.1 (thetaPointOfCoords N ξ) f ^ 4
       denominator := thetaCoordinateShiftExponent g N
       size := fun ξ => imaginaryTrace2 (thetaPointOfCoords N ξ).1

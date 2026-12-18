@@ -48,7 +48,7 @@ theorem is_adapted_of_reduction (h : E.IsReduction P E') {p : ℤ × ℤ} (hp : 
     simp only [LocalModels.Data2.ratio_scalar_descends, h.1 v, intMatrixCast, Matrix.map_apply]
     exact_mod_cast congrArg (Int.cast : ℤ → algClosureZMod P) hu
 
-def sectionMassDefect (E' : Data2 (A.res P).M k) (e : ℕ) : ℝ := FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)
+def sectionMassDefect (E' : Data2 (A.res P).M k) (e : ℕ) : ℝ := FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)
 
 theorem section_mass_defect_nonneg (h : E.IsReduction P E') (e : ℕ) : 0 ≤ sectionMassDefect E E' e :=
   sub_nonneg.2 (by simpa [A.dim_red] using FiniteRankModel.dim_mono (red_sections_le E h e))
@@ -83,8 +83,8 @@ theorem norm_sq_eval_reduction (h : E.IsReduction P E') {p : ℚ × ℚ} {p' : a
   linarith
 
 theorem eval_rel_le_sectionMassDefect (h : E.IsReduction P E') (p : ℤ × ℤ) (e : ℕ) :
-    ValuedLattice.rel ((E'.product_le_sections e).map (evalRow ((p.1 : algClosureZMod P), (p.2 : algClosureZMod P)) e) : (A.res P).M.Sub Unit)
-      (A.red P ((E.product_le_sections e).map (evalRow (intPairToRat p) e))) ≤ sectionMassDefect E E' e := by
+    ValuedLattice.rel ((E'.sectionSubmodule e).map (evalRow ((p.1 : algClosureZMod P), (p.2 : algClosureZMod P)) e) : (A.res P).M.Sub Unit)
+      (A.red P ((E.sectionSubmodule e).map (evalRow (intPairToRat p) e))) ≤ sectionMassDefect E E' e := by
   have hq : intMatrixCast ℚ (evalRow p e) = evalRow (intPairToRat p) e := map_evalRow (Int.castRingHom ℚ) p e
   have hK : intMatrixCast (algClosureZMod P) (evalRow p e) = evalRow ((p.1 : algClosureZMod P), (p.2 : algClosureZMod P)) e :=
     map_evalRow (Int.castRingHom (algClosureZMod P)) p e
@@ -96,7 +96,7 @@ theorem eval_rel_le_sectionMassDefect (h : E.IsReduction P E') (p : ℤ × ℤ) 
   rfl
 
 theorem eval_step_eq_map_evalRow {K : Type} [Field K] {M : FiniteRankModel.{0} K} (D : Data2 M k) {p : K × K} (hp : D.IsAdapted p) (j : ℕ) :
-    (D.eval2 p).step (D.degree2 - j) = (D.product_le_sections (j + 1)).map (evalRow p (j + 1)) := by
+    (D.eval2 p).step (D.degree2 - j) = (D.sectionSubmodule (j + 1)).map (evalRow p (j + 1)) := by
   have hc : ⌈((D.degree2 : ℝ) - j)⌉ = (D.degree2 : ℤ) - j := by
     exact_mod_cast Int.ceil_intCast ((D.degree2 : ℤ) - j)
   rw [LocalModels.Data2.eval_step_eq_map D hp, show D.stepIndex (D.degree2 - j) = j + 1 by simp only [LocalModels.Data2.stepIndex, hc]; omega]

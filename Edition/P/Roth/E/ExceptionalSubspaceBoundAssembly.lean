@@ -75,7 +75,7 @@ theorem subspace_theorem_computable {boundFun : ℕ → ℕ → ℕ → ℕ → 
     {exponentFn : ℕ → ℕ}
     (hGrowthComp : Computable fun p : ℕ × ℕ × ℕ × ℕ × ℕ => boundFun p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)
     (c₃ : Computable fun p : ℕ × ℕ × ℕ => C₃ p.1 p.2.1 p.2.2)
-    (hC3Comp : Computable fun p : ℕ × ℕ × ℕ => degreeBound9 p.1 p.2.1 p.2.2)
+    (hDegreeBoundComp : Computable fun p : ℕ × ℕ × ℕ => degreeBound9 p.1 p.2.1 p.2.2)
     (hC7Comp : Computable fun p : ℕ × ℕ × ℕ => C₇ p.1 p.2.1 p.2.2)
     (hCsComp : Computable fun p : ℕ × ℕ × ℕ => Cₛ p.1 p.2.1 p.2.2) (hExpComp : Computable exponentFn)
     (hH : OrthogonalHeightBoundWith boundFun) (hWedgeRed : WedgeHeightBoundReduction) (hSubspaceMinima : ExceptionalSubspaceFromMinima) (h₁ : SuccessiveMinimaExist)
@@ -84,7 +84,7 @@ theorem subspace_theorem_computable {boundFun : ℕ → ℕ → ℕ → ℕ → 
     (hN : SmallNormalToProperSubspace) (hS : IntegralFormScalingBound Cₛ) (hP : IntegralVectorScalingBound exponentFn) (hHeightFacts2 : HeightAndSuccessiveMinimaProperties) :
     SubspaceGapSplitEffective :=
   ⟨fun p => assembledSubspaceThreshold boundFun C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2, subspaceCountBound,
-    computable_subspace_constant hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
+    computable_subspace_constant hGrowthComp c₃ hDegreeBoundComp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),
     (computable_nat_mul (computable_nat_pow (computable_nat_const 4) Computable.id) (computable_nat_pow (computable_nat_add Computable.id (computable_nat_const 1)) (computable_nat_const 2))).of_eq

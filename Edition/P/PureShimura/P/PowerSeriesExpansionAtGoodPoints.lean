@@ -9,7 +9,7 @@ import P.PureShimura.R.RingExtensionsAndIntegralPowerSeries
 set_option autoImplicit false
 set_option pp.maxSteps 30
 noncomputable section
-namespace PureShimura2.Lattice3.hInitialBound3
+namespace PureShimura2.Lattice3.PowerSeriesExpansions
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p : ℕ} {x : T.X} {I : LayeredIndex m} {τ : ExponentVector T}
 
@@ -115,4 +115,4 @@ theorem mem_of_valuation_lt_one2 {a : ℂ} (h : V.valuation a < 1) : a ∈ V := 
 theorem valuation_mul_lt_one_of_lt_of_mem {a b : ℂ} (h : V.valuation a < 1) (k : b ∈ V) : V.valuation (a * b) < 1 := by
   rw [map_mul]; exact mul_lt_one_of_lt_of_le h ((V.valuation_le_one_iff b).2 k)
 
-end PureShimura2.Lattice3.hInitialBound3
+end PureShimura2.Lattice3.PowerSeriesExpansions

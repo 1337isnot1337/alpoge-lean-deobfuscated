@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs a common field supporting independent automorphisms and uses derivation
-expansions to prove that certain translations fix points whose coordinates satisfy
-annihilation conditions.
+An automorphism sends a generating point Z to a translate of Z. Prove it fixes
+Ψ when the specified derivations annihilate the normalized coordinates of Ψ.
+Extend the automorphisms to a common field and expand derivations in a basis.
 -/
 
 module
@@ -142,7 +142,7 @@ theorem map_const_of_alg_hom {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L
     AlgHom.ext fun t => f.commutes t
   rw [S.G.map_map2, e]
 
-theorem dual_eq_zero_of_support (Y : S.G.RationalPoint2 K) (hYLe3 : S.UsesStepsOf Y Y) (Z : S.G.RationalPoint2 K₀) (hDataZ : S.Generates2 Z) {c : K₀}
+theorem dual_eq_zero_of_support (Y : S.G.RationalPoint2 K) (hYSteps : S.UsesStepsOf Y Y) (Z : S.G.RationalPoint2 K₀) (hDataZ : S.Generates2 Z) {c : K₀}
     (hc : ∀ D : Derivation S.E K₀ K₀, UsesStepsAt S Y D Z → D c = 0) (i : K₀ →ₐ[S.E] K₂) (i' : K →ₐ[S.E] K₂)
     (D : Derivation S.E K₂ K₂)
     (hD : S.logDerivative D (S.G.map S.homogeneous (i.restrictScalars S.k) Z) =
@@ -171,7 +171,7 @@ theorem dual_eq_zero_of_support (Y : S.G.RationalPoint2 K) (hYLe3 : S.UsesStepsO
     refine annihilates_span_of_annihilates coeffs28 _ (fun D' => ?_) hProjMem
     simp only [Function.comp_apply, LinearMap.proj_apply]
     rw [show ∑ a, coeffs28 a • i' (S.logDerivative D' Y a) = i' (∑ a, coeffs28 a • S.logDerivative D' Y a) by
-      simp [map_sum, map_smul], hYLe3 coeffs28 hDerivZero18 D', map_zero]
+      simp [map_sum, map_smul], hYSteps coeffs28 hDerivZero18 D', map_zero]
   have hZ' : ∀ k, ∑ a, lam k a • S.logDerivative D (S.G.map S.homogeneous (i.restrictScalars S.k) Z) a = 0 :=
     fun k => by rw [hD]; exact hY' (lam k) (hLamSum k)
   have hLinear : ∀ (β : Fin n → K₀) a, S.logDerivative (∑ m, β m • bv m) Z a = ∑ m, β m * S.logDerivative (bv m) Z a := by
@@ -239,7 +239,7 @@ theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S
     intro p hp
     rw [hSubgroupEq] at hp ⊢
     exact S₀.add_mem hp hs'
-  obtain ⟨stabilizerAction, hFixed⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hDataZ
+  obtain ⟨stabilizerAction, hZTranslate⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hDataZ
   obtain ⟨actionOnY, hYSpec⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hY
   obtain ⟨K₂, _, _, _, _, i, i', hσ⟩ := TranslationInvariance.exists_common_field_extending_auts S.k S.E K₀ K
   set W := S.G.map S.homogeneous (i.restrictScalars S.k) Z - S.G.map S.homogeneous (i'.restrictScalars S.k) Y
@@ -260,7 +260,7 @@ theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S
       have e2 : (σ.restrictScalars S.k).comp (i'.restrictScalars S.k) = (i'.restrictScalars S.k).comp
           (((actionOnY (.ofAdd ⟨s', hsY s' hs'⟩) : K ≃ₐ[S.E] K) : K →ₐ[S.E] K).restrictScalars S.k) :=
         AlgHom.ext hSigmaAction6
-      rw [hW, map_sub, S.G.map_map2, S.G.map_map2, e1, e2, ← S.G.map_map2, ← S.G.map_map2, hFixed, hYSpec, map_add, map_add,
+      rw [hW, map_sub, S.G.map_map2, S.G.map_map2, e1, e2, ← S.G.map_map2, ← S.G.map_map2, hZTranslate, hYSpec, map_add, map_add,
         TranslationInvariance.map_const_of_alg_hom, TranslationInvariance.map_const_of_alg_hom]
       abel
     have hfix : ∀ l, σ (w l) = w l := by
@@ -319,7 +319,7 @@ theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S
     intro s' hs'
     exact isDivisibleSubgroup.fixed_of_finite_orbit hDivisible11 τ' hfin (.ofAdd ⟨s', hs'⟩)
   have hfτ : (f : K₀ →ₐ[S.E] K₀) = (stabilizerAction (.ofAdd ⟨s, hSubStab hs⟩) : K₀ →ₐ[S.E] K₀) :=
-    ProductCompatibility.SpecialisationLemmas.Generates2.algHom_ext_of_map_eq S hDataZ (by rw [hf, hFixed])
+    ProductCompatibility.SpecialisationLemmas.Generates2.algHom_ext_of_map_eq S hDataZ (by rw [hf, hZTranslate])
   have hfy : (fun l => ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k) (y l)) = y := by
     funext l
     rw [AlgHom.restrictScalars_apply, hfτ]

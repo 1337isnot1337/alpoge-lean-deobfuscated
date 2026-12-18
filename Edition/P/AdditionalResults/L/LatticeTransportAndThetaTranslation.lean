@@ -19,11 +19,11 @@ variable {g : ℕ} {I : Type} [Fintype I] {Λ : AddSubgroup (Fin g → ℂ)}
 theorem exists_shift_of_mem_lattice {a : V (Fin g)} (h : a ∈ standardLattice2 g) : ∃ l, localShiftPoint l = a := by
   induction h using AddSubgroup.closure_induction with
   | mem x hx => exact hx
-  | zero => exact ⟨0, hBetaLe5.latticePoint_zero⟩
+  | zero => exact ⟨0, PiIExponential.latticePoint_zero⟩
   | add x y _ _ a b =>
     obtain ⟨l, rfl⟩ := a
     obtain ⟨l', rfl⟩ := b
-    exact ⟨_, hBetaLe5.latticePoint_add l l'⟩
+    exact ⟨_, PiIExponential.latticePoint_add l l'⟩
   | neg x _ a =>
     obtain ⟨l, rfl⟩ := a
     exact ⟨-l, by ext <;> simp [localShiftPoint]⟩

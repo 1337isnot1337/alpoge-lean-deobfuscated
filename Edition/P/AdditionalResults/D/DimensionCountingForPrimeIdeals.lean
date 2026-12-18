@@ -135,6 +135,6 @@ theorem bounded_relations_and_elimination_mod_ideal (spanGrowth : GradedSpanGrow
     exact ⟨B, hBMem13, hBSpec19, Q, Ideal.Quotient.eq.1 q⟩
 
 omit [Fintype ι] in
-theorem transfer_coefficient_sum_vanishing {κ : Type} (π : κ → Place2 ι) (B : Place2 κ) (x : ι → ℂ) : eval x (aeval π B) = eval (ev π x) B := comp_aeval_apply π (aeval x) B
+theorem eval_aeval {κ : Type} (π : κ → Place2 ι) (B : Place2 κ) (x : ι → ℂ) : eval x (aeval π B) = eval (ev π x) B := comp_aeval_apply π (aeval x) B
 
 end Complexes.GenericBoundAssembly

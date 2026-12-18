@@ -81,7 +81,7 @@ theorem log_abs_scaled_ratio_le {F : Type} [Field F] (w : AbsoluteValue F ℝ) {
   linarith
 
 theorem log_abs_scaled_determinant_le {F : Type} [Field F] (w : AbsoluteValue F ℝ)
-    (hValBound10 : ArithmeticCore.hData34.heightBound29.NonarchimedeanDeterminantBound) (hw : IsNonarchimedean w) {A : Type} [Fintype A]
+    (hValBound10 : ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NonarchimedeanDeterminantBound) (hw : IsNonarchimedean w) {A : Type} [Fintype A]
     (σ σ' α β : A → F) {s integerShift κ₁ d : F} {lam ε₀ ε₁ : ℝ}
     (hs : s = integerShift / κ₁ * ((∑ a, α a * σ a) * (∑ b, β b * σ' b) - (∑ b, β b * σ b) * (∑ a, α a * σ' a)) / d ^ 3)
     (hs0 : s ≠ 0) (hNumNeZero4 : integerShift ≠ 0) (hκ₁ : κ₁ ≠ 0) (hd : d ≠ 0)
@@ -182,43 +182,43 @@ theorem combined_error_bounds {mCard g₂ E rhoMax lo ρ etaV U Q : ℝ} (hCardN
     rw [hQ]; nlinarith
   exact ⟨by linarith, hSumLe⟩
 
-open ArithmeticCore.hData34.heightBound29.NumberFieldPlaces in
+open ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces in
 theorem ratio_derivative_via_log_derivative {F K : Type} [Field F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {M : Type}
     [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2) (i : M)
-    (z : RationalPoint2 P.L F) (hr0 : ratio_const_of_sq_eq P j o a₀ a₁ i ≠ 0)
-    (m1 : P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) / ratio_const_of_sq_eq P j o a₀ a₁ i ∈ z.A) (hRatioMem12 : ratio_const_of_sq_eq P j o a₀ a₁ i ∈ z.A)
+    (z : RationalPoint2 P.L F) (hr0 : relativeEvalRatio P j o a₀ a₁ i ≠ 0)
+    (m1 : P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) / relativeEvalRatio P j o a₀ a₁ i ∈ z.A) (hRatioMem12 : relativeEvalRatio P j o a₀ a₁ i ∈ z.A)
     (d0 : normalizedEvaluation P j a₀ i ∈ z.A) (hInvMem55 : (normalizedEvaluation P j a₀ i)⁻¹ ∈ z.A)
-    (hValRatio2 : z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) = z.val (normalizedEvaluation P j a₁ i) * (z.val (normalizedEvaluation P j a₁ o))⁻¹ *
+    (hValRatio2 : z.val (relativeEvalRatio P j o a₀ a₁ i) = z.val (normalizedEvaluation P j a₁ i) * (z.val (normalizedEvaluation P j a₁ o))⁻¹ *
       (z.val (normalizedEvaluation P j a₀ i))⁻¹ * z.val (normalizedEvaluation P j a₀ o)) :
     z.val (normalizedFactor2 P j o a₀ a₁ i) =
-      z.val (P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) / ratio_const_of_sq_eq P j o a₀ a₁ i) *
+      z.val (P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) / relativeEvalRatio P j o a₀ a₁ i) *
         (z.val (normalizedEvaluation P j a₁ i) / z.val (normalizedEvaluation P j a₁ o) /
           (z.val (normalizedEvaluation P j a₀ i) / z.val (normalizedEvaluation P j a₀ o))) / z.val (normalizedEvaluation P j a₀ i) := by
-  have hsl' : normalizedFactor2 P j o a₀ a₁ i = P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) / ratio_const_of_sq_eq P j o a₀ a₁ i *
-      ratio_const_of_sq_eq P j o a₀ a₁ i * (normalizedEvaluation P j a₀ i)⁻¹ := by
+  have hsl' : normalizedFactor2 P j o a₀ a₁ i = P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) / relativeEvalRatio P j o a₀ a₁ i *
+      relativeEvalRatio P j o a₀ a₁ i * (normalizedEvaluation P j a₀ i)⁻¹ := by
     rw [div_mul_cancel₀ _ hr0, ← div_eq_mul_inv]
     rfl
   rw [hsl', mem_and_val_mul z (z.A.mul_mem m1 hRatioMem12) hInvMem55, mem_and_val_mul z m1 hRatioMem12, val_inv21 z d0 hInvMem55, hValRatio2]
   simp only [div_eq_mul_inv, mul_inv, inv_inv]
   ring
 
-open ArithmeticCore.hData34.heightBound29.NumberFieldPlaces ArithmeticCore.hData34.heightBound29.EvaluationDerivatives in
+open ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives in
 theorem ratio_derivative_determinant_formula {F K : Type} [Field F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {M : Type}
     [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) {o i : M} (a₀ a₁ : 𝓑.Index2)
     (z : RationalPoint2 P.L F) (hi : i ∉ Set.range j) (hiNeO : o ≠ i)
     (d0 : normalizedEvaluation P j a₀ i ∈ z.A) (hInvMem53 : (normalizedEvaluation P j a₀ i)⁻¹ ∈ z.A) (d1 : normalizedEvaluation P j a₁ i ∈ z.A)
     (e0 : normalizedEvaluation P j a₀ o ∈ z.A) (e1 : normalizedEvaluation P j a₁ o ∈ z.A) (hInvMem54 : (normalizedEvaluation P j a₁ o)⁻¹ ∈ z.A)
     (hdc : ∀ a b, inverseEvaluationEntry P j a b ∈ z.A)
-    (hEntries7 : ∀ b, mul_vec_eq_of_cm_fixed_torsion P (.inr i) b ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s b)) ∈ z.A)
+    (hEntries7 : ∀ b, coordinateValue P (.inr i) b ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s b)) ∈ z.A)
     (hZeroBound2 : normalizedEvaluation P j a₀ i ≠ 0) (hWeightA0 : normalizedEvaluation P j a₀ o ≠ 0) (hOrder9 : normalizedEvaluation P j a₁ o ≠ 0) :
     z.val (normalizedFactor2 P j o a₀ a₁ i) = z.val (normalizedEvaluation P j a₀ o) / z.val (normalizedEvaluation P j a₁ o) *
-      ((∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) *
+      ((∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (coordinateValue P (.inr i) b)) *
           (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b)))) -
-        (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) *
+        (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (coordinateValue P (.inr i) b)) *
           (∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))))) /
       z.val (normalizedEvaluation P j a₀ i) ^ 3 := by
   have hEvalSum : ∀ a, z.val (normalizedEvaluation P j a i) =
-      ∑ b, z.val (inverseEvaluationEntry P j a b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) := fun a => by
+      ∑ b, z.val (inverseEvaluationEntry P j a b) * z.val (coordinateValue P (.inr i) b) := fun a => by
     unfold normalizedEvaluation
     rw [val_sum9 z _ _ (fun b _ => z.A.mul_mem (hdc a b) (hEntries7 b).1)]
     exact Finset.sum_congr rfl fun b _ => mem_and_val_mul z (hdc a b) (hEntries7 b).1
@@ -233,9 +233,9 @@ theorem ratio_derivative_determinant_formula {F K : Type} [Field F] [Field K] [A
   set W : P.L := normalizedEvaluation P j a₀ i * (∑ b, inverseEvaluationEntry P j a₁ b * P.x (.inr i) (𝓑.D (𝓑.s b))) -
     normalizedEvaluation P j a₁ i * (∑ b, inverseEvaluationEntry P j a₀ b * P.x (.inr i) (𝓑.D (𝓑.s b))) with hCast2
   have hWMem : W ∈ z.A := z.A.sub_mem (z.A.mul_mem d0 (hSumMem12 a₁)) (z.A.mul_mem d1 (hSumMem12 a₀))
-  have hWVal : z.val W = (∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) *
+  have hWVal : z.val W = (∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (coordinateValue P (.inr i) b)) *
         (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b)))) -
-      (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) *
+      (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (coordinateValue P (.inr i) b)) *
         (∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b)))) := by
     rw [hCast2, val_sub17 z (z.A.mul_mem d0 (hSumMem12 a₁)) (z.A.mul_mem d1 (hSumMem12 a₀)),
       mem_and_val_mul z d0 (hSumMem12 a₁), mem_and_val_mul z d1 (hSumMem12 a₀), hEvalSum, hEvalSum, hValSum3, hValSum3]

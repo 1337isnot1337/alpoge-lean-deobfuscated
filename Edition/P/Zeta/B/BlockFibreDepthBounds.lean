@@ -94,7 +94,7 @@ theorem model_integral_le_pow (hH : Quantitative2.BandApproximantExists L) : ∀
   set Y' := E.fibreGatherSum matrixBlock f q' blockPoints ⊞₂ E.shiftedPartition2 matrixBlock X blockPoints with hYPrimeDef
   set u' := E.combinedOutput Θ (fun _ => q') blockPoints ⊞₂ s' • E.shiftedPartition2 matrixBlock X blockPoints with hUPrime3
   have hM : dist Y Y' ≤ (E.Z ^ (k + integerShift + 5))⁻¹ := h₁ E hECOne matrixBlock m q q' X blockPoints hF f hf hd
-  have hlip := E.S.stageFactor.abs_pairing_sub_le_dist Y Y' (ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor (E.A • u'))
+  have hlip := E.S.stageFactor.abs_pairing_sub_le_dist Y Y' (ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor (E.A • u'))
   have hBDiffLe : E.S.b Y (E.S.nu2 (E.A • u')) - E.S.b Y' (E.S.nu2 (E.A • u')) ≤
       2 * dist Y Y' * dist (E.S.nu2 (E.A • u')) ImportedChain.o := (abs_le.mp hlip).2
   have hSmulCompZero : (E.A • u').mean2 = 0 := by

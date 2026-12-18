@@ -9,11 +9,11 @@ open MeasureTheory
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution ArithmeticCore.E
 
 theorem exists_uniform_modular_coupling : modApproxExistence := by
   intro σ _ _ q _ Z π hl hR
-  obtain ⟨E, hU, hp⟩ := AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution.exists_uniform_coupling (q := q) hl
+  obtain ⟨E, hU, hp⟩ := AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution.exists_uniform_coupling (q := q) hl
   exact ⟨E, hU, hp.trans hR⟩
 
 theorem exists_disjoint_modular_coupling : modApproxWithFreshSupport := by
@@ -29,10 +29,10 @@ theorem exists_disjoint_modular_coupling : modApproxWithFreshSupport := by
   have hModLoc : Loc fun ω α => Z α ω % (q : ℤ) := (AuxiliaryTheory.PrimeCoordinates.Loc.stack l).comp fun x α => x α % (q : ℤ)
   have lv : Loc fun ω α => ((E₀ ω α).val : ℤ) := hUnif.1.comp fun x α => ((x α).val : ℤ)
   obtain ⟨g, hg, hgp⟩ := AuxiliaryTheory.PrimeCoordinates.exists_renaming_mismatch_le hDependsOnUnion hZc
-    (ε := totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) (Measure.pi fun _ => uniformMod q)) fun A => by
+    (ε := totalVariationDistance (uniformProductMeasure.map fun ω α => Z α ω % (q : ℤ)) (Measure.pi fun _ => uniformMod q)) fun A => by
       rw [← map_val_eq_uniform hUnif, total_variation_symm]
-      have h := (abs_sub_le_iff.1 (abs_sub_le_total_variation (pairConsistencyIndicator.map fun ω α => ((E₀ ω α).val : ℤ))
-        (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) {c | (fun α => (c α : ZMod q)) ∈ A})).1
+      have h := (abs_sub_le_iff.1 (abs_sub_le_total_variation (uniformProductMeasure.map fun ω α => ((E₀ ω α).val : ℤ))
+        (uniformProductMeasure.map fun ω α => Z α ω % (q : ℤ)) {c | (fun α => (c α : ZMod q)) ∈ A})).1
       rw [map_measureReal_apply (measurable_of_local lv) MeasurableSet.of_discrete,
         map_measureReal_apply (measurable_of_local hModLoc) MeasurableSet.of_discrete] at h
       simpa [prob] using h

@@ -27,9 +27,9 @@ namespace ArithmeticCore.Complete2
 open ArithmeticCore.V.SchemeSetting2 Variety2
 
 theorem finite_atlas_existence : FiniteAtlasExistence :=
-  basicSubs.atlas readCoordinate.primal basicSubs.embedCoordVars basicSubs.first3 (basicSubs.transcendenceBasis basicSubs.first3)
+  basicSubs.atlas counting_prerequisites.primal basicSubs.embedCoordVars basicSubs.first3 (basicSubs.transcendenceBasis basicSubs.first3)
 
-theorem dual_bound_exists : DualBasisAndAlgebraicRelations := basicSubs.dualBasis basicSubs.rank readCoordinate.basis readCoordinate.dual
+theorem dual_bound_exists : DualBasisAndAlgebraicRelations := basicSubs.dualBasis basicSubs.rank counting_prerequisites.basis counting_prerequisites.dual
 
 theorem adjoin_bounded_values : AdjoinBoundedValues := basicSubs.adjoin_bounded_values basicSubs.slot_optional_label_card_le
 
@@ -40,7 +40,7 @@ theorem weil_function_of_atlas : WeilFunctionFromLocalEquations := atlas_weil_fu
 theorem weil_function_exists : WeilFunctionsExist := weil_function_exists_reduction finite_atlas_existence weil_function_of_atlas
 
 theorem canonical_divisor_exists : CanonicalDivisorExistence :=
-  top_form_divisor_existence basicSubs.embedCoordVars basicSubs.first3 (basicSubs.transcendenceBasis basicSubs.first3) basicSubs.rank readCoordinate.wedge
+  top_form_divisor_existence basicSubs.embedCoordVars basicSubs.first3 (basicSubs.transcendenceBasis basicSubs.first3) basicSubs.rank counting_prerequisites.wedge
 
 theorem fourfoldJump : RationalFunctionHeightBound :=
   regular_divisor_height_bound basicSubs.slot_optional_label_card_le finite_atlas_existence dual_bound_exists adjoin_bounded_values local_weil_equation_bound basicSubs.placeExtension _ explicit_inequalities_hold.2.2.2
@@ -70,7 +70,7 @@ theorem uniform_abc_of_main_inequality (h : boundedDegreeLocalHeightBound) : Sta
 
 theorem uniform_abc_of_sharp_atlas (G : ℕ → ℕ) (h : SharpAtlasInequality G) : StatementData.UniformNumberFieldAbc :=
   uniform_abc_of_main_inequality ((basicSubs.residueData3 basicSubs.slot_optional_label_card_le finite_atlas_existence (fun _ _ _ _ A => (isBig_iff_isBigBy A).1) dual_bound_exists
-    basicSubs.rank readCoordinate.evaluation adjoin_bounded_values local_weil_equation_bound basicSubs.placeExtension _ explicit_inequalities_hold.2.2.2 G).1 h)
+    basicSubs.rank counting_prerequisites.evaluation adjoin_bounded_values local_weil_equation_bound basicSubs.placeExtension _ explicit_inequalities_hold.2.2.2 G).1 h)
 
 theorem exists_canonical_ncd_ample_weil : ∃ (K D A : (toVariety3 projectiveLineModel).Divisor2)
     (lK2 onePlusLogAbsDiscriminant hLocPair8 : (toVariety3 projectiveLineModel).LocalHeight2), K.IsCanonical2 ∧ D.IsNormalCrossings2 ∧ A.IsBig2 ∧

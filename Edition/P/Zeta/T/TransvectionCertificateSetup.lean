@@ -107,7 +107,7 @@ def transvectionCertificate (w : Quantitative2.Setup2 L) (sc : InfiniteDepthScal
   betaLower := hScaleLower14
   betaUpper := hActUpper
   int := hint
-  importedHeightGapProof := hEval13
+  scaledGapBounds := hEval13
   eq := heq
   X := X x
   T₀ := fun o γ => X γ.1 o

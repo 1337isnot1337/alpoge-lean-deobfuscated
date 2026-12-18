@@ -1,7 +1,7 @@
 /- Reading edition
-Builds algebra homomorphisms from multivariate polynomials into an algebra given commuting
-images, shows graded pieces commute, expresses monomial images as products, and decomposes
-weighted degrees coordinatewise.
+Builds MvPolynomial algebra maps from commuting images and monomial bases from
+surjections with kernel restrictSupport K sᶜ. Proves IsWittRepresentation graded pieces
+commute, expands monomial images as products, and splits dualIndexWeight by slot.
 -/
 
 module
@@ -28,7 +28,7 @@ theorem exists_alg_hom_of_commute {K A σ : Type} [CommRing K] [Ring A] [Algebra
   rw [AlgHom.comp_apply, aeval_X]
   rfl
 
-theorem exists_pair_det_eq_vanishingProduct {K V σ : Type} [Field K] [AddCommGroup V] [Module K V] (π : MvPolynomial σ K →ₗ[K] V)
+theorem exists_monomial_basis {K V σ : Type} [Field K] [AddCommGroup V] [Module K V] (π : MvPolynomial σ K →ₗ[K] V)
     (s : Set (σ →₀ ℕ)) (surj : Function.Surjective π) (ker : LinearMap.ker π = restrictSupport K sᶜ) :
     ∃ b : Module.Basis s K V, ∀ a, b a = π (monomial a.1 1) := by
   have span : Submodule.span K (Set.range fun a : s => (monomial a.1 1 : MvPolynomial σ K)) = restrictSupport K s := by
@@ -56,7 +56,7 @@ theorem graded_pieces_commute (h : WittPolynomials.IsWittRepresentation p K t) {
   rintro _ ⟨J, -, rfl⟩
   refine Commute.span_left ?_ x hx
   rintro _ ⟨I, -, rfl⟩
-  exact h.commute_of_cross_cancellation I J
+  exact h.commute_coefficients I J
 
 omit [DecidableEq ι] [Infinite K] in
 theorem alg_hom_monomial_eq_prod (μ : WittPolynomials.CoordPolynomial K dep →ₐ[K] E) (a : WittPolynomials.WittMultiIndex dep) :

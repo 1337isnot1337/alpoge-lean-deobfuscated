@@ -47,15 +47,15 @@ theorem up (hLocalUnif3 : LocalUniformization) (hGradient2 : TangentSymplecticCo
   have le : partner (shiftedVertexProduct p) ≤ 𝔥 := sInf_le (show hcLe2 (shiftedVertexProduct p) ∈ project2 𝔥 by
     rw [block_real_part_eq hs, key]
     exact ⟨fun i => (ad i).2.2, fun i k => by simpa using sub_mem (hp i).2 (hp k).2⟩)
-  let T := (project2 𝔥 ⊓ lower_left_trace_eq_zero (shiftedVertexProduct p)).comap (φ ℝ).toLinearMap
-  have h₁ : finrank ℝ ↥(project2 (partner (shiftedVertexProduct p)) ⊓ lower_left_trace_eq_zero (shiftedVertexProduct p)) ≤ finrank ℝ T := by
+  let T := (project2 𝔥 ⊓ anticommutingSubmodule (shiftedVertexProduct p)).comap (φ ℝ).toLinearMap
+  have h₁ : finrank ℝ ↥(project2 (partner (shiftedVertexProduct p)) ⊓ anticommutingSubmodule (shiftedVertexProduct p)) ≤ finrank ℝ T := by
     refine (Submodule.finrank_mono fun X hX => ?_).trans (T.finrank_map_le (φ ℝ).toLinearMap)
     obtain ⟨Y, rfl⟩ : X ∈ LinearMap.range (φ ℝ).toLinearMap := Submodule.span_le.2 (by
       rintro _ ⟨_, ⟨A, -, rfl⟩, rfl⟩; exact ⟨_, (block_cast_real A).symm⟩) (reduceInteger_mono le hX.1)
     exact ⟨Y, ⟨reduceInteger_mono le hX.1, hX.2⟩, rfl⟩
   have inf : ∀ i Y, Y ∈ project2 𝔩 → Y ∈ project2 (partner (p i)) → Y ∈ project2 (𝔩 ⊓ partner (p i)) := fun i Y a b =>
     (mem_reduceInteger_iff _ _).2 fun l => ⟨(mem_reduceInteger_iff _ _).1 a l, (mem_reduceInteger_iff _ _).1 b l⟩
-  have h₂ : ∀ i, finrank ℝ ↥(project2 (𝔩 ⊓ partner (p i)) ⊓ lower_left_trace_eq_zero (p i)) ≤
+  have h₂ : ∀ i, finrank ℝ ↥(project2 (𝔩 ⊓ partner (p i)) ⊓ anticommutingSubmodule (p i)) ≤
       2 * finrank ℂ ↥(slice 𝔩 (p i) ⊓ slice (partner (p i)) (p i)) := fun i => by
     obtain ⟨-, -, a, b⟩ := (hGradient2 g _ (hs i)).2.2.2 (𝔩 ⊓ partner (p i)) ⟨hs i, fun A hA => hn.2.1 A hA.1, fun A hA =>
       inf i _ ((n₁ i).2.2 A hA.1) (((hBlockLie3 g _).2.1 _ (ad i)).1.2.2 A hA.2)⟩
@@ -63,7 +63,7 @@ theorem up (hLocalUnif3 : LocalUniformization) (hGradient2 : TangentSymplecticCo
       Submodule.span_mono fun s hs => ⟨hs.1, Submodule.span_mono (Set.image_mono h) hs.2⟩
     rw [b, ← a]
     exact Nat.mul_le_mul_left 2 (Submodule.finrank_mono (le_inf (m _ inf_le_left) (m _ inf_le_right)))
-  have h₃ : finrank ℝ T ≤ 4 * g ^ 2 + ∑ i, finrank ℝ ↥(project2 (𝔩 ⊓ partner (p i)) ⊓ lower_left_trace_eq_zero (p i)) := by
+  have h₃ : finrank ℝ T ≤ 4 * g ^ 2 + ∑ i, finrank ℝ ↥(project2 (𝔩 ⊓ partner (p i)) ⊓ anticommutingSubmodule (p i)) := by
     rcases j with _ | j
     · exact finrank_zero_of_subsingleton.trans_le (Nat.zero_le _)
     let π : T →ₗ[ℝ] MatrixFamily g ℝ := (LinearMap.proj 0).comp T.subtype

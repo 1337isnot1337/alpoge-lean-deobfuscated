@@ -9,7 +9,7 @@ import P.PureShimura.C.ChartTranslationJacobianIdentity
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix Complex Filter Topology Metric PureShimura2.L PureShimura2.EntrywiseAnalyticAt.Y PureShimura2.Z.Lattice5
 open PureShimura2.N (isAutomorphismMatrix movesTo)
 open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates analyticAtSubalgebra mul_mem12 isAutomorphismMatrix_inv vector_mem_analyticAt_iff)
@@ -103,4 +103,4 @@ theorem val_analyticAt_chart_parameters (hψ : D.IsHolomorphicAtIdentity ψ) (c 
   rw [val, chosenPoint_eq idealUnit (c.bij.1 _ b).1 (ga _) ((hTransportIff q b _).2 a), matrixPointMap_eq_det_lift _ (c.pt q.2), FunctionalTranscendence.BoundedDomainChart.coord_pt_eq_mulVec c b]
   rfl
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

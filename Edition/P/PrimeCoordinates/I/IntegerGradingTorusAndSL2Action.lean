@@ -30,7 +30,7 @@ namespace IntegerGrading
 variable (G : IntegerGrading M)
 
 def w₀ : GradedFlag M := G.upperTail
-def oppositeFlag : GradedFlag M := fun i => G.positive_part_diff_le_log_diff (-i)
+def oppositeFlag : GradedFlag M := fun i => G.lowerTail (-i)
 
 def tor (c : ℤ → ℤ) (t : Kˣ) : M.toSubmoduleModel.endomorphismAlgebraˣ where
   val := G.subst_computed_inputs fun i => (t : K) ^ c i
@@ -60,7 +60,7 @@ theorem tor_smul_upper_flag (c : ℤ → ℤ) (t : Kˣ) : G.tor c t • G.w₀ =
 
 theorem tor_smul_opposite_flag (c : ℤ → ℤ) (t : Kˣ) : G.tor c t • G.oppositeFlag = G.oppositeFlag :=
   GradedFlag.smul_eq_self fun i => by
-    show Stab (G.subst_computed_inputs _) (G.positive_part_diff_le_log_diff (-i))
+    show Stab (G.subst_computed_inputs _) (G.lowerTail (-i))
     rw [G.lower_tail_eq_graded_span]
     exact G.diagonal_stab_graded_span _ _
 
@@ -108,7 +108,7 @@ theorem lower_unit_is_unitriangular (β : K) : S.toIntegerGrading.IsLowerUnitria
 
 theorem upper_unit_smul_opposite_flag (α : K) : S.upperUnit α • S.toIntegerGrading.oppositeFlag = S.toIntegerGrading.oppositeFlag :=
   GradedFlag.smul_eq_self fun i => by
-    show (S.toIntegerGrading.positive_part_diff_le_log_diff (-i)).mapEnd (S.u α) ≤ S.toIntegerGrading.positive_part_diff_le_log_diff (-i)
+    show (S.toIntegerGrading.lowerTail (-i)).mapEnd (S.u α) ≤ S.toIntegerGrading.lowerTail (-i)
     rw [S.toIntegerGrading.lower_tail_eq_graded_span, S.toIntegerGrading.map_graded_span_le_iff]
     exact fun a ha b hb => S.u_block_zero_of_gt α a b (by simp only [Set.mem_Iio, not_lt] at ha hb; omega)
 
@@ -202,7 +202,7 @@ theorem weyl_mul_upper_unit {t : K} (ht : t ≠ 0) (a : K) :
   refine Units.ext <| IntegerGrading.IsLowerUnitriangular.eq_one_of_stabilizes_grading ((S.lower_unit_is_unitriangular (-(-a / t ^ 2))).mul (S.conj_upper_unit_is_unitriangular h₀ (S.weyl_smul_opposite_flag ht) a))
     fun k => ?_
   have e := congrFun fix (-k)
-  change (S.toIntegerGrading.positive_part_diff_le_log_diff (-(-k))).mapEnd _ = S.toIntegerGrading.positive_part_diff_le_log_diff (-(-k)) at e
+  change (S.toIntegerGrading.lowerTail (-(-k))).mapEnd _ = S.toIntegerGrading.lowerTail (-(-k)) at e
   rw [neg_neg] at e
   exact e.le
 

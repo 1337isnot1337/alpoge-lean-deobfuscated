@@ -13,13 +13,13 @@ set_option exponentiation.threshold 999
 set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instWeightedTensor {Sₜ outBound} {indexType3 : Type} {weights16 : indexType3 → ℝ} {w : indexType3 → ℕ} {h : indexType3 → ℕ} {a : indexType3 → ℕ} {κ : indexType3 → ℕ} [instLinear : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weights16 fun idx9 => delta% PureShimura2.hDivMulLe.GradedRelations.hDegBound7 (w idx9) (h idx9) (a idx9) (κ idx9)) outBound] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weights16 fun idx9 => PureShimura2.hDivMulLe.GradedRelations.hDegBound7 (w idx9) (h idx9) (a idx9) (κ idx9)) outBound := instLinear
-local instance PureShimuraBounds2.WeightedTensor.instLinearApproachDegreeBudget {Sₜ outBound} {w : ℕ} {h : ℕ} {a : ℕ} {κ : ℕ} [instLinear : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hDivMulLe.GradedRelations.hDegBound7 w h a κ)) outBound] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hDivMulLe.GradedRelations.hDegBound7 w h a κ)) outBound := instLinear
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instWeightedTensor {Sₜ outBound} {indexType3 : Type} {weights16 : indexType3 → ℝ} {w : indexType3 → ℕ} {h : indexType3 → ℕ} {a : indexType3 → ℕ} {κ : indexType3 → ℕ} [instLinear : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weights16 fun idx9 => delta% PureShimura2.ModularFunctionBounds.GradedRelations.hDegBound7 (w idx9) (h idx9) (a idx9) (κ idx9)) outBound] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weights16 fun idx9 => PureShimura2.ModularFunctionBounds.GradedRelations.hDegBound7 (w idx9) (h idx9) (a idx9) (κ idx9)) outBound := instLinear
+local instance PureShimuraBounds2.WeightedTensor.instLinearApproachDegreeBudget {Sₜ outBound} {w : ℕ} {h : ℕ} {a : ℕ} {κ : ℕ} [instLinear : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.ModularFunctionBounds.GradedRelations.hDegBound7 w h a κ)) outBound] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.ModularFunctionBounds.GradedRelations.hDegBound7 w h a κ)) outBound := instLinear
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GradedRelations
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+namespace PureShimura2.ModularFunctionBounds.GradedRelations
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {k : ℕ}
 section
@@ -49,7 +49,7 @@ theorem graded_relations_assembly (cn : ProjectiveThetaImageInvariance) (height_
   haveI := hermitianDomain2 ir
   obtain ⟨w, r, hBaseIndicator, hWidthBound, z, hOneLeZ2, hTopGram⟩ := h1 D X hn s b.2.2.2.2.1 3 three_pos dvd_rfl
   replace hWidthBound : w ≤ (S + 3) ^ c₁ := hWidthBound.trans (Nat.pow_le_pow_left (by omega) _)
-  have G : ∃ (σ : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ) (h : ∀ i, coefficientSpace D Γ 1 w (σ · i)), GradedGenerationData (automorphicSpace D Γ) (fun i => mk (h i)) w (S ^ c₂ * S) := by
+  have G : ∃ (σ : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ) (h : ∀ i, coefficientSpace D Γ 1 w (σ · i)), GradedGenerationData (automorphicSpace D Γ) (fun i => mk (h i)) w (S ^ c₂ * S) := by
     obtain ⟨A, a1, a2⟩ := fs D 3 w r z three_pos dvd_rfl hBaseIndicator hOneLeZ2 hTopGram
     refine ⟨fun x => A *ᵥ z x, fun i => mem_coefficientSpace_iff2.2 ⟨adjustedPlaceLogSum Finset.univ fun j => (relMatrix D).smul_mem (hOneLeZ2 j).1 (A i j), fun γ q y m => ?_⟩,
       hRelation3 L.1 hBaseIndicator _ a1 (fun k f => a2 Γ Y k f L) fun k j f u v => (h2 D ι X Γ Y k j f s hn b L u v).trans (by gcongr <;> omega)⟩
@@ -64,7 +64,7 @@ theorem graded_relations_assembly (cn : ProjectiveThetaImageInvariance) (height_
   obtain ⟨u₀, ⟨u1, y₁, hy1Eq, y2⟩, -, hU0Spec⟩ := h4 D ι X t s hn b E B _ (hPowLeScaled _ _ (by omega) (by omega))
   replace u1 : coefficientSpace D Γ 1 _ u₀ := ⟨u1.1, fun γ g => u1.2 γ (L.1 g)⟩
   obtain ⟨𝓛, -, o⟩ := h0 D ι X t s hn b E Γ Y B L
-  have H : hFLe3 (automorphicSpace D Γ) (baseMultiplicity D Γ (reindexRat ι y₀) t η B (B ^ (a₄ + hFiveBound))) (evalAtPoints D t B) (mk u1) (w * S ^ (c₄ + hFiveBound)) (S ^ a₃) := {
+  have H : GradedComparisonData (automorphicSpace D Γ) (baseMultiplicity D Γ (reindexRat ι y₀) t η B (B ^ (a₄ + hFiveBound))) (evalAtPoints D t B) (mk u1) (w * S ^ (c₄ + hFiveBound)) (S ^ a₃) := {
     mul := mul_mem_localFormSubmodule
     res := restrict_mem_localFormSubmodule L.1
     mem := ⟨mk_mem_automorphicSpace u1, fun z => y2 (congrArg (eval_comp_aeval ⟨y₁, hy1Eq⟩) z)⟩
@@ -123,4 +123,4 @@ theorem graded_relations_assembly (cn : ProjectiveThetaImageInvariance) (height_
   have hResidZero : u₀ y * (p y * f i l y - φ y) = 0 := congrFun (hPairEq ▸ hRAux) ⟨(i, l, y), m, a⟩
   rw [← hProdEq]
   linear_combination -hResidZero - u₀ y * huSpec y a.1
-end PureShimura2.hDivMulLe.GradedRelations
+end PureShimura2.ModularFunctionBounds.GradedRelations

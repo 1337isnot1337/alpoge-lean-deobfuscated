@@ -1,6 +1,6 @@
 /- Reading edition
-Defines equality of weights over fibers and indicator expansions indexed by branch counts,
-then proves closure under reindexing, padding, finite products and weighted sums.
+Defines equalFiberWeights, branchCounts, and split-gadget hasCountedExpansion on
+LaurentPoly, proving closure under reindexing, padding, products, and weighted sums.
 -/
 
 module
@@ -52,7 +52,7 @@ def branchCounts {U : Type} [Fintype U] (st : U → TriState) (c : Bool) : ℕ :
 def hasCountedExpansion (D i : ℕ) (p : GadgetParams) (U : Type) [Fintype U] (m : ℕ) {A : Type} [Fintype A] (w : LaurentPoly) (w' : A → LaurentPoly)
     (n : A → Bool → ℕ) : Prop :=
   ∃ (Y : Type) (_ : Fintype Y) (L : Y → LaurentPoly) (I : Y → U → Prop) (g : Y → U → TriState → LaurentPoly),
-    (∀ y, VarsInRange 0 i (L y)) ∧ ∑ y, norm2 D (L y) ≤ 2 ^ m ∧ (∀ y v, IsSplitGadget D i p (I y v) (g y v)) ∧
+    (∀ y, VarsInRange 0 i (L y)) ∧ ∑ y, weightedCoeffNorm D (L y) ≤ 2 ^ m ∧ (∀ y v, IsSplitGadget D i p (I y v) (g y v)) ∧
     w = ∑ y, L y * ∏ v, indicator2 (I y v) ∧
     ∀ G : (Bool → ℕ) → LaurentPoly, ∑ y, L y * ∑ st : U → TriState, G (branchCounts st) * ∏ v, g y v (st v) = ∑ a, G (n a) * w' a
 
@@ -91,7 +91,7 @@ lemma rename (h : hasCountedExpansion D i p U m w w' n) (e : U' ≃ U) : hasCoun
     rw [← branch_counts_reindex e, ← e.prod_comp]
     simp
 
-lemma tensorPow_regroup (h : hasCountedExpansion D i p U m w w' n) (U' : Type) [Fintype U'] : hasCountedExpansion D i p (U ⊕ U') m w w' n := by
+lemma pad (h : hasCountedExpansion D i p U m w w' n) (U' : Type) [Fintype U'] : hasCountedExpansion D i p (U ⊕ U') m w w' n := by
   obtain ⟨Y, iY, L, I, g, hL, hn, hg, hw, hG⟩ := h
   refine ⟨Y, iY, L, fun y => Sum.elim (I y) fun _ => True, fun y => Sum.elim (g y) fun _ s => indicator2 (s = none), hL, hn,
     ?_, ?_, fun G => ?_⟩
@@ -109,15 +109,15 @@ lemma tensorPow_regroup (h : hasCountedExpansion D i p U m w w' n) (U' : Type) [
       branch_counts_pad_none]
 
 lemma fin (h : hasCountedExpansion D i p U m w w' n) (hu : card U ≤ u) : hasCountedExpansion D i p (Fin u) m w w' n :=
-  (h.tensorPow_regroup (Fin (u - card U))).rename (Fintype.equivOfCardEq (by simp; omega))
+  (h.pad (Fin (u - card U))).rename (Fintype.equivOfCardEq (by simp; omega))
 
-lemma abelianProd {w : J → LaurentPoly} {w' : J → A → LaurentPoly} {n : J → A → Bool → ℕ} (h : ∀ j, hasCountedExpansion D i p U m (w j) (w' j) (n j)) :
+lemma indexed_product {w : J → LaurentPoly} {w' : J → A → LaurentPoly} {n : J → A → Bool → ℕ} (h : ∀ j, hasCountedExpansion D i p U m (w j) (w' j) (n j)) :
     hasCountedExpansion D i p (J × U) (card J * m) (∏ j, w j) (fun a : J → A => ∏ j, w' j (a j)) fun a => ∑ j, n j (a j) := by
   choose Y iY L I g hL hn hg hw hG using h
   refine ⟨∀ j, Y j, inferInstance, fun y => ∏ j, L j (y j), fun y v => I v.1 (y v.1) v.2,
-    fun y v => g v.1 (y v.1) v.2, fun y => VarsInRange.abelianProd fun j _ => hL j _, ?_, fun y v => hg _ _ _, ?_, fun G => ?_⟩
-  · calc _ ≤ ∑ y : ∀ j, Y j, ∏ j, norm2 D (L j (y j)) := sum_le_sum fun y _ => norm_prod_le _ _
-      _ = ∏ j, ∑ y, norm2 D (L j y) := sum_prod_pi fun j y => norm2 D (L j y)
+    fun y v => g v.1 (y v.1) v.2, fun y => VarsInRange.finset_prod fun j _ => hL j _, ?_, fun y v => hg _ _ _, ?_, fun G => ?_⟩
+  · calc _ ≤ ∑ y : ∀ j, Y j, ∏ j, weightedCoeffNorm D (L j (y j)) := sum_le_sum fun y _ => norm_prod_le _ _
+      _ = ∏ j, ∑ y, weightedCoeffNorm D (L j y) := sum_prod_pi fun j y => weightedCoeffNorm D (L j y)
       _ ≤ ∏ _j : J, (2 : ℝ) ^ m := prod_le_prod₀ (fun j _ => sum_nonneg fun y _ => normOf_nonneg _ _) fun j _ => hn j
       _ = _ := by rw [prod_const, card_univ, ← pow_mul, mul_comm]
   · simp only [hw, ← sum_prod_pi, prod_mul_distrib, Fintype.prod_prod_type]
@@ -130,14 +130,14 @@ lemma abelianProd {w : J → LaurentPoly} {w' : J → A → LaurentPoly} {n : J 
     simp only [Equiv.coe_fn_mk, branch_counts_prod_type t.2, Fintype.prod_prod_type, prod_mul_distrib]
 
 lemma weighted_sum2 {w : B → LaurentPoly} {w' : B → A → LaurentPoly} {n : B → A → Bool → ℕ} (h : ∀ b, hasCountedExpansion D i p U m (w b) (w' b) (n b))
-    (M : B → LaurentPoly) (he : ∀ b, VarsInRange 0 i (M b)) (hM : ∑ b, norm2 D (M b) ≤ 2 ^ m') :
+    (M : B → LaurentPoly) (he : ∀ b, VarsInRange 0 i (M b)) (hM : ∑ b, weightedCoeffNorm D (M b) ≤ 2 ^ m') :
     hasCountedExpansion D i p U (m' + m) (∑ b, M b * w b) (fun a : B × A => M a.1 * w' a.1 a.2) fun a => n a.1 a.2 := by
   choose Y iY L I g hL hn hg hw hG using h
   refine ⟨Σ b, Y b, inferInstance, fun y => M y.1 * L y.1 y.2, fun y => I y.1 y.2, fun y => g y.1 y.2,
     fun y => (he _).mul (hL _ _), ?_, fun y v => hg _ _ _, ?_, fun G => ?_⟩
-  · calc _ ≤ ∑ y : Σ b, Y b, norm2 D (M y.1) * norm2 D (L y.1 y.2) := sum_le_sum fun y _ => norm_mul_le2
-      _ = ∑ b, norm2 D (M b) * ∑ y, norm2 D (L b y) := by simp only [Fintype.sum_sigma, mul_sum]
-      _ ≤ ∑ b, norm2 D (M b) * 2 ^ m := sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hn b) (normOf_nonneg _ _)
+  · calc _ ≤ ∑ y : Σ b, Y b, weightedCoeffNorm D (M y.1) * weightedCoeffNorm D (L y.1 y.2) := sum_le_sum fun y _ => norm_mul_le2
+      _ = ∑ b, weightedCoeffNorm D (M b) * ∑ y, weightedCoeffNorm D (L b y) := by simp only [Fintype.sum_sigma, mul_sum]
+      _ ≤ ∑ b, weightedCoeffNorm D (M b) * 2 ^ m := sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hn b) (normOf_nonneg _ _)
       _ ≤ _ := by
           rw [← sum_mul, pow_add]
           exact mul_le_mul_of_nonneg_right hM (by positivity)

@@ -29,7 +29,7 @@ include hG hs h
 
 theorem ChartExpressionBounds.numerator_mod_equation_size_le {f : WeightedBasisIndex s.σ.g → X.K} {t : ChartBranchData s X.F} (ht : C.CompatibleBranchData f t)
     (hf : ∀ a, X.BoundedSectionRepresentation J e (la s.σ.baseChart) a.1.1 b (f a)) (A : s.σ.Γ) (a : WeightedBasisIndex s.σ.g) :
-    (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (t.chartNumerator A (s.basis a) %ₘ t.equation2 A) ≤ jump2^[4] G b := by
+    (scaledHeightSize X.F J).bivariatePolySize.size (t.chartNumerator A (s.basis a) %ₘ t.equation2 A) ≤ jump2^[4] G b := by
   rw [ht.equation2 A]
   set N := t.chartNumerator A (s.basis a)
   have hu : aevalAeval (C.chartX3 A) (C.chartY3 A) N = (C.eventual_base_mem (.inl A)).triv a.1.1 (f a) := by
@@ -60,17 +60,17 @@ theorem ChartExpressionBounds.numerator_mod_equation_size_le {f : WeightedBasisI
 
 include hP
 
-theorem ChartExpressionBounds.auxiliary_poly_size_le : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size P.rightPoly3 ≤ jump2^[5] G b := by
+theorem ChartExpressionBounds.auxiliary_poly_size_le : (scaledHeightSize X.F J).bivariatePolySize.size P.rightPoly3 ≤ jump2^[5] G b := by
   have hH := hG.jump_iterate_step_bounded 4
   have hn : (scaledHeightSize X.F J).doubleCoverPoly.size P.n ≤ (jump2^[4] G)^[1] b :=
     hG.le_jump_iterate_of_le_count (k := 1) (ChartExpressionBounds.size_n_le_jump hG hs h hP) (by norm_num)
   have hpn : (scaledHeightSize X.F J).doubleCoverPoly.size (P.normalizedConstantCoeff ^ s.coverExponent) ≤ (jump2^[4] G)^[1] b :=
     ChartExpressionBounds.size_constCoeff_pow_le_jump_four hG hs h hP
-  have hden : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size P.den ≤ (jump2^[4] G)^[1] b :=
+  have hden : (scaledHeightSize X.F J).bivariatePolySize.size P.den ≤ (jump2^[4] G)^[1] b :=
     hG.le_jump_iterate_of_le_count (k := 2) (ChartExpressionBounds.size_den_le_jump_two hG h hP) (by norm_num)
-  have hnum : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size P.num ≤ (jump2^[4] G)^[1] b :=
+  have hnum : (scaledHeightSize X.F J).bivariatePolySize.size P.num ≤ (jump2^[4] G)^[1] b :=
     hG.le_jump_iterate_of_le_count (k := 2) (ChartExpressionBounds.size_num_le_jump_two hG h hP) (by norm_num)
-  have hE : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (C.G A) ≤ (jump2^[4] G)^[1] b := hG.le_iterated_jump_of_le 4 (h.equation2 A)
+  have hE : (scaledHeightSize X.F J).bivariatePolySize.size (C.G A) ≤ (jump2^[4] G)^[1] b := hG.le_iterated_jump_of_le 4 (h.equation2 A)
   have hW := (scaledHeightSize X.F J).weighted_curve_operator_size_le hH hE hden hnum
   have hp := (scaledHeightSize X.F J).doubleCoverPoly.val_prod_le_add hH hn hpn
   have hx : HasBoundedRationalExpression2 X.F J (C.chartX3 A) (C.chartY3 A) ((jump2^[4] G)^[1 + 1] b) (C.chartX3 A) :=

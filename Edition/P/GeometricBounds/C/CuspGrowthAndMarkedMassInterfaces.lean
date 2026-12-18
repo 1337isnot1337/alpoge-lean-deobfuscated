@@ -12,7 +12,7 @@ open Set Filter Topology Metric
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.Size2
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 
 def HasWeightedCuspGrowthBudget {X ι : Type} [TopologicalSpace X] (U : BranchedDomain X 1) (ψ : X → ℝ) (c : ι → X → ℂ) (wt : ι → ℕ) (E : ℕ) :
     Prop := ∀ (k : ℕ) (β : Fin k → Option ℂ) (e : Fin k → ℕ) (σ : Fin k → ℂ → X) (r : ℝ), U.HasCuspCharts β e σ r →
@@ -29,7 +29,7 @@ def LocalCoordinateAndGramGrowth : Prop := ∀ (g n N : ℕ) (e : ℤ) (M M' : �
   (∀ s, (M s).IsForm2 (M 0).order_nonpos_and_gap_encard_eq ∧ IsIntegrallyClosed (M s).ring) → ∃ v ≥ (0 : ℝ),
     (∀ p : PointedFiltrationCoord n, ∃ B, ∀ᶠ s in 𝓝[≠] (0 : ℂ), ‖(M s).coordinate9 p‖ * ‖s‖ ^ (p.lossWeight.toNat * (e / N + v)) ≤ B) ∧
     ∃ c > (0 : ℝ), ∀ᶠ s in 𝓝[≠] (0 : ℂ), ∀ H, IsDifferentialGramMatrix (M s).toSaturatedFiltration H →
-      c * ‖s‖ ^ (2 * ((∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a : ℕ) * (e / N) - v)) ≤ H.det.re
+      c * ‖s‖ ^ (2 * ((∑ a, nthGap (M 0).toSaturatedFiltration a : ℕ) * (e / N) - v)) ≤ H.det.re
 
 def CuspCoefficientGrowthBudget : Prop := ∀ (g n : ℕ) (S₀ : Finset ℕ) (X : Type) [TopologicalSpace X] (U : BranchedDomain X 1)
   (M : X → PointedFiltration ℂ g n) (ψ : X → ℝ), 0 < g → U.IsFiniteCover → (∀ p, U.IsRegularFunction fun x => (M x).coordinate9 p) →
@@ -71,7 +71,7 @@ def CuspConstancyFromBoxEstimates : Prop := BoxEstimates → ConstancyFromCuspGr
 
 def MarkedMassConclusionFromCuspBounds : Prop := BoxEstimates → FieldArithmeticInputs → CuspCoefficientGrowthBudget → UniformWeightedBound → ConstancyFromCuspGrowthBudget → MarkedMassEffectivityAndRigidity
 
-structure AuxiliaryParameterEstimates : Prop where
+structure MarkedMassReductionSteps : Prop where
   base21 : DetScaledPointBoundFromInputs
   transition4 : LocalGrowthOfGramAndCoordinates
   lowerBound9 : CuspGrowthOfDeterminantEstimates
@@ -79,7 +79,7 @@ structure AuxiliaryParameterEstimates : Prop where
   constant : CuspConstancyFromBoxEstimates
   genus_bound_theorem : MarkedMassConclusionFromCuspBounds
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (e : FieldArithmeticInputs) :
+theorem MarkedMassReductionSteps.top (s : MarkedMassReductionSteps) (l : BoxEstimates) (e : FieldArithmeticInputs) :
     MarkedMassEffectivityAndRigidity := by
   have base21 := s.base21 e
   have transition4 := s.transition4 e base21

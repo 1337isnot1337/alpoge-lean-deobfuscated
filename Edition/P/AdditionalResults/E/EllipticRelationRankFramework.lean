@@ -17,7 +17,7 @@ namespace EllipticZilberPink
 
 open Filter NumberField IsDedekindDomain ModularUnlikelyIntersections CyclicIsogenyBounds
 open ModularFiniteness.Z (hyp)
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq intStep germTrDeg2 degree4 totalAffineHeight)
+open TorusUnlikelyIntersections (rangeTrDeg intStep germTrDeg2 degree4 totalAffineHeight)
 
 noncomputable section
 
@@ -67,7 +67,7 @@ def latticeSpan (C : IntermediateField AlgNumbers ℂ) {ι : Type} (L : Submodul
 def CoeffsBounded {ι : Type} (a : ι → endomorphismRing2 E) (S : ℝ) : Prop := ∀ i, ‖(a i : ℂ)‖ ≤ S
 def noSmallOrthogonalVector {ι : Type} [Fintype ι] (P : ι → baseMultiplicity E) (S : ℝ) : Prop :=
   ∀ e : ι → endomorphismRing2 E, CoeffsBounded e S → (∀ a ∈ pointRelationSpan P, a ⬝ᵥ e = 0) → e = 0
-def germTrDeg {ι : Type} (P : ℕ → ι → baseMultiplicity E) : ℕ := total_degree_aeval_le_sq ℚ (intStep fun m => co (P m))
+def germTrDeg {ι : Type} (P : ℕ → ι → baseMultiplicity E) : ℕ := rangeTrDeg ℚ (intStep fun m => co (P m))
 def logDeriv2 (δ : ℂ → ℂ) (P : baseMultiplicity E) : ℂ := δ (xCoord3 P) / yCoord2 P
 def norm2 (P : baseMultiplicity E) : ℝ := Real.sqrt (limUnder atTop fun k : ℕ => affineHeight2 (xCoord3 ((2 ^ k : ℕ) • P)) / 4 ^ k)
 def totalHeight {ι : Type} [Fintype ι] (P : ι → baseMultiplicity E) : ℝ := ∑ i, norm2 (P i)
@@ -228,11 +228,11 @@ def AxTranscendenceBound : Prop :=
     (∀ lam : L → C, (∑ l, lam l • fun i => (c l i : ℂ)) ∈ latticeSpan C (fieldRelations C P) → lam = 0) →
     (∀ δ ∈ Δ, ∀ l, δ (w l) = ∑ i, (c l i : ℂ) * logDeriv2 δ (P i)) →
     (∀ k, D k ∈ Δ) → (∀ k k', D k (xCoord3 (P (finiteIndex k'))) = 0 ↔ k ≠ k') →
-      Fintype.card L + Fintype.card Z ≤ total_degree_aeval_le_sq C (Sum.elim (co P) w)
+      Fintype.card L + Fintype.card Z ≤ rangeTrDeg C (Sum.elim (co P) w)
 
 def GermRankTrDegBound : Prop :=
   ∀ (ι : Type) [Fintype ι] (P : ℕ → ι → baseMultiplicity E),
-    ∀ᶠ m in hyp, hBoundAux6 (algebraicRelations (P m)) + total_degree_aeval_le_sq AlgNumbers (co (P m)) ≤ hBoundAux6 (eventualConstantRelationLattice P) + germTrDeg2 AlgNumbers fun m => co (P m)
+    ∀ᶠ m in hyp, hBoundAux6 (algebraicRelations (P m)) + rangeTrDeg AlgNumbers (co (P m)) ≤ hBoundAux6 (eventualConstantRelationLattice P) + germTrDeg2 AlgNumbers fun m => co (P m)
 
 def UnlikelyIntersectionBound (n : ℕ) : Prop :=
   ∀ P : ℕ → Fin n → baseMultiplicity E, (∀ m i, IsAlgebraicPoint (P m i)) → eventualRelationLattice P = ⊥ → ∀ᶠ m in hyp, hBoundAux6 (pointRelationSpan (P m)) ≤ germTrDeg P
@@ -247,7 +247,7 @@ def errorSubspace {n : ℕ} (P : ℕ → Fin n → baseMultiplicity E) : Prop :=
 def HasBoundedAlgCoords {s n : ℕ} (κ : Fin s → ℂ) (P : ℕ → Fin n → baseMultiplicity E) (m : ℕ) : ℕ := fieldDegree κ (P m) + 2
 
 def IsSpecialApproximant {n : ℕ} (P η : Fin n → baseMultiplicity E) : Prop :=
-  hBoundAux6 (algebraicRelations η) < n ∧ hBoundAux6 (algebraicRelations η ⊔ pointRelationSpan P) ≤ hBoundAux6 (algebraicRelations η) + total_degree_aeval_le_sq AlgNumbers (co η) ∧ ∀ b ∈ algebraicRelations η, linearCombination7 b η = linearCombination7 b P
+  hBoundAux6 (algebraicRelations η) < n ∧ hBoundAux6 (algebraicRelations η ⊔ pointRelationSpan P) ≤ hBoundAux6 (algebraicRelations η) + rangeTrDeg AlgNumbers (co η) ∧ ∀ b ∈ algebraicRelations η, linearCombination7 b η = linearCombination7 b P
 
 def HasConjugateSpecialization2 {s n : ℕ} (κ : Fin s → ℂ) (P : ℕ → Fin n → baseMultiplicity E) : Prop :=
   ∃ (σ : ℕ → hG7 κ) (η : ℕ → Fin n → baseMultiplicity E),
@@ -349,7 +349,7 @@ def hRate2 {s : ℕ} (κ : Fin s → ℂ) : Prop :=
     0 ≤ Y → ConjugateSeparated κ P hThetaProp → (∀ τ : hG7 κ, ConjugateSeparated κ (mapPoints2 τ (combineRows A P)) shiftBound3) → (IsInvariantFamily κ P (combineRows A P) Y).ncard ≤ μ →
       ComplexSubfield κ P (((fieldDegree κ P : ℝ) + 2) ^ c * (Y ^ 2 + shiftBound3 ^ 2 + 1) + c * hThetaProp ^ 2)
 
-def hKRate : Prop :=
+def ExistsProjectionWithoutSmallOrthogonalVectors : Prop :=
   ∀ (n : ℕ) (P : ℕ → Fin n → baseMultiplicity E) (X : ℕ → ℕ), (∀ m, 2 ≤ X m) → ∃ A : ℕ → Fin n → Fin n → endomorphismRing2 E,
     Proj P X A ∧ ∀ j : ℕ, ∀ᶠ m in hyp, noSmallOrthogonalVector (combineRows (A m) (P m)) ((X m : ℝ) ^ j)
 
@@ -476,7 +476,7 @@ def hBetaLe5 : Prop :=
 def RelationRankBoundWithParams : Prop :=
   ∀ (ι τ : Type) [Fintype ι] [Fintype τ] (P : ℕ → ι → baseMultiplicity E) (t : ℕ → τ → ℂ),
     (∀ᶠ m in hyp, AlgebraicIndependent ℚ (t m)) → ∀ᶠ m in hyp,
-      hBoundAux6 (pointRelationSpan (P m)) + Fintype.card τ ≤ hBoundAux6 (eventualRelationLattice P) + total_degree_aeval_le_sq ℚ (Sum.elim (intStep fun m => co (P m)) (intStep t))
+      hBoundAux6 (pointRelationSpan (P m)) + Fintype.card τ ≤ hBoundAux6 (eventualRelationLattice P) + rangeTrDeg ℚ (Sum.elim (intStep fun m => co (P m)) (intStep t))
 
 def hOneLe11 : Prop :=
   ∀ (n : ℕ) (q : Ideal (MvPolynomial (Fin (n + n)) ℂ)), Sub E n q → ∀ P : Fin n → baseMultiplicity E, (∀ i, P i ≠ 0) →
@@ -521,13 +521,13 @@ structure PreliminaryHeightHypotheses : Prop where
   hStep16 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → AdaptedPolynomialBasis E → hErrorNonneg2 E κ
   hScaledG : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ModularZilberPink.DiscriminantFromInertia → hErrorNonneg2 E κ → hRate2 E κ
   ambientInput : ModularZilberPink.DiscriminantFromInertia
-  hBaseInput13 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → hKRate E
+  hBaseInput13 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ExistsProjectionWithoutSmallOrthogonalVectors E
   deriveFromBase : ∀ E {s} (κ : Fin s → ℂ), Base E κ → AlgebraicApproximationSeq → ComplexModelWithHeights E κ
   hChartAdmits : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ConjugationEstimates E κ → GermRankTrDegBound E → ComplexModelWithHeights E κ → StabilizerIndexStatement E κ
   hChartSections : ∀ E {s} (κ : Fin s → ℂ), Base E κ → StabilizerIndexStatement E κ → BoundedRatioClasses E κ
   fin : ∀ E {s} (κ : Fin s → ℂ), Base E κ → AxLogarithmicRelation E → ThetaTorsionAndClosedSubgroupBounds E κ
   hTorsionBounds : ∀ E {s} (κ : Fin s → ℂ), Base E κ → BoundedRatioClasses E κ → ThetaTorsionAndClosedSubgroupBounds E κ → BoundedInvariantCount E κ
-  e1 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ConjugationEstimates E κ → hMulBound6 E κ → hRate2 E κ → hKRate E → BoundedInvariantCount E κ → hKPow E κ
+  e1 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ConjugationEstimates E κ → hMulBound6 E κ → hRate2 E κ → ExistsProjectionWithoutSmallOrthogonalVectors E → BoundedInvariantCount E κ → hKPow E κ
   hWidthBound : ∀ E {s} (κ : Fin s → ℂ), Base E κ → HeightGapPrinciple E κ
   reduceFromBase : ∀ E {s} (κ : Fin s → ℂ), Base E κ → AxLogarithmicRelation E → RatioAlgebraicDependence E
   periodVector3 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → HeightAlgebraicGerms → RatioAlgebraicDependence E → hPowDiv2 E

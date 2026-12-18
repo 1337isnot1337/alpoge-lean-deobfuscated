@@ -30,11 +30,11 @@ lemma LocalRelation.norm_from_zero_le (f : LocalRelation) (hV : V.withinBounds D
   · exact (IsSign.coe _).norm_from_zero_le.trans one_le_two
   · split_ifs
     exacts [norm_mono_le_two ((hV c.1).2.2 _), by norm_num]
-lemma LocalRelation.f670928 (f : LocalRelation) (hV : V.withinBounds D lo hi) (v) : VarsInRange lo hi (f.ev v) := by
+lemma LocalRelation.varsInRange (f : LocalRelation) (hV : V.withinBounds D lo hi) (v) : VarsInRange lo hi (f.ev v) := by
   rcases f with f | c <;> simp only [LocalRelation.ev, Sum.elim_inl, Sum.elim_inr]
-  · exact (IsSign.coe _).f670928
+  · exact (IsSign.coe _).varsInRange
   · split_ifs
-    exacts [supportedIn_mono _ (hV c.1).1 (hV c.1).2.1, IsSign.one2.f670928]
+    exacts [supportedIn_mono _ (hV c.1).1 (hV c.1).2.1, IsSign.one2.varsInRange]
 
 lemma hasSizeBound.norm_from_zero_le {Φ : (ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (hV : V.withinBounds D lo hi) (x) :
     norm2 D (Φ x) ≤ 2 ^ (2 * s) := by
@@ -45,10 +45,10 @@ lemma hasSizeBound.norm_from_zero_le {Φ : (ι → F) → LaurentPoly} (h : hasS
           prod_le_prod₀ (fun c _ => normOf_nonneg _ _) fun c _ => (rel c).norm_from_zero_le hV _
     _ = 2 ^ (card A + card C) := by simp [Fintype.card_fun, ZMod.card, pow_add]
     _ ≤ 2 ^ (2 * s) := pow_le_pow_right₀ one_le_two (by omega)
-lemma hasSizeBound.f670928 {Φ : (ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (hV : V.withinBounds D lo hi) (x) : VarsInRange lo hi (Φ x) := by
+lemma hasSizeBound.varsInRange {Φ : (ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (hV : V.withinBounds D lo hi) (x) : VarsInRange lo hi (Φ x) := by
   obtain ⟨A, C, _, _, arg, rel, -, -, e⟩ := h
   rw [e]
-  exact VarsInRange.sum2 fun a _ => VarsInRange.abelianProd fun c _ => (rel c).f670928 hV _
+  exact VarsInRange.sum2 fun a _ => VarsInRange.abelianProd fun c _ => (rel c).varsInRange hV _
 omit V in
 lemma Val.empty_withinBounds : Val.empty2.withinBounds D lo hi :=
   fun t => t.elim
@@ -76,7 +76,7 @@ variable {Φ Ψ : I → (BinaryVector T → ι → F) → LaurentPoly}
 lemma of_dist_le2 {Θ : (BinaryVector T → ι → F) → LaurentPoly} (h : hasTranslationInvariantSize s Θ) : hasFamilySizeWithAdvice s 0 fun _ : I => Θ :=
   ⟨Empty, inferInstance, _, fun _ _ => Empty.elim, by simp,
     translated_comp_coordwise (f := (· ∘ Sum.inr)) h fun i => DependsOnOneCoord.coord3 (Sum.inr i), fun _ _ => rfl⟩
-lemma compare_of_coordinate_dependence {f : (ι → F) → LaurentPoly} (h : hasSizeBound s f) :
+lemma prod_of_hasSizeBound {f : (ι → F) → LaurentPoly} (h : hasSizeBound s f) :
     hasFamilySizeWithAdvice s 0 fun (_ : I) (x : BinaryVector T → ι → F) => ∏ g, f (x g) :=
   of_dist_le2 (translated_mono_congr (translated_product_of_local (reindex_vars h fun i => ((0 : BinaryVector T), i))) le_rfl fun x => by simp)
 lemma mono (h : hasFamilySizeWithAdvice s α Φ) (a : s ≤ s') (b : α ≤ α') (e : ∀ i x, Φ i x = Ψ i x) : hasFamilySizeWithAdvice s' α' Ψ := by
@@ -106,7 +106,7 @@ lemma abelianProd {J : Type} [Fintype J] {Φ : J → I → (BinaryVector T → �
     hasFamilySizeWithAdvice (card J * s) (card J * α) fun i x => ∏ j, Φ j i x := by
   have key (S : Finset J) : hasFamilySizeWithAdvice (#S * s) (#S * α) fun i x => ∏ j ∈ S, Φ j i x := by
     induction S using Finset.induction_on with
-    | empty => exact (compare_of_coordinate_dependence (representable_one (s := 0))).mono (by simp) (by simp) fun _ _ => by simp
+    | empty => exact (prod_of_hasSizeBound (representable_one (s := 0))).mono (by simp) (by simp) fun _ _ => by simp
     | @insert a S ha ih =>
       exact ((h a).mul ih).mono (by simp [ha, add_mul, add_comm]) (by simp [ha, add_mul, add_comm])
         fun i x => (prod_insert (f := (Φ · i x)) ha).symm

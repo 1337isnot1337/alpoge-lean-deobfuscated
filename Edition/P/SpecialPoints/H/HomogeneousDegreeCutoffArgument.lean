@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimuraBounds2.Closure3.DegreeCutoffArgument
 open MvPolynomial
 open scoped Classical
-theorem left_independent_input_proof {κ : Type} [Fintype κ] (w ω M : ℕ) : ∃ S : Finset (κ →₀ ℕ), S.card ≤ (ω + 1) ^ Fintype.card κ * (M + 1) ^ w ∧
+theorem exists_finset_finsupp_degree_eq_card_le {κ : Type} [Fintype κ] (w ω M : ℕ) : ∃ S : Finset (κ →₀ ℕ), S.card ≤ (ω + 1) ^ Fintype.card κ * (M + 1) ^ w ∧
     ∀ μ : κ →₀ ℕ, μ.degree = M → Fintype.card {i // ω ≤ μ i} ≤ w + 1 → μ ∈ S := by
   have : ∀ L : κ → Prop, ∃ e : Fin (w + 1) → Option κ, Fintype.card {i // L i} ≤ w + 1 → ∀ i, L i → ∃ t, e t = some i := fun L => by
     by_cases h : Fintype.card {i // L i} ≤ w + 1
@@ -97,7 +97,7 @@ theorem reduce2 {κ L V : Type} [Fintype κ] [Field L] [Algebra L ℂ] [CommRing
   have := ex 0 G
   rw [monomial_zero', C_1, one_mul] at this
   exact this ▸ sum_mem fun μ u => hSmulMem _ (c μ) _ (key _ _ rfl (by rw [zero_add, dg g μ u]))
-theorem discriminant_estimates_le_bound {b : ℕ} (h : 16 ≤ b) : (b + 1) * (b * b * (b * (b + 1) + 1) ^ b + 1) ≤ 2 ^ 2 ^ b := by
+theorem poly_pow_le_two_pow_two_pow {b : ℕ} (h : 16 ≤ b) : (b + 1) * (b * b * (b * (b + 1) + 1) ^ b + 1) ≤ 2 ^ 2 ^ b := by
   have a : b * (2 * b + 3) ≤ 2 ^ b := by
     induction b, h using Nat.le_induction with
     | base => norm_num
@@ -125,7 +125,7 @@ theorem hIL : UniformHomogeneousDependence := fun B κ ν _ _ θ K K' w ω k b W
   obtain ⟨T, hT⟩ : ∃ T, T = b * b * (b * (b + 1) + 1) ^ b * (ω + 1) ^ b + 1 := ⟨_, rfl⟩
   let ε : MvPolynomial κ ℂ →ₐ[ℂ] W → ℂ := aeval fun i y => θ y i
   have ev : ∀ P (y : W), ε P y = aeval (θ y) P := fun P y => comp_aeval_apply _ (Pi.evalAlgHom ℂ (fun _ : W => ℂ) y) P
-  obtain ⟨S, s1, s2⟩ := left_independent_input_proof (κ := κ) w ω (k * ((w + 1) * T))
+  obtain ⟨S, s1, s2⟩ := exists_finset_finsupp_degree_eq_card_le (κ := κ) w ω (k * ((w + 1) * T))
   let U := Submodule.span L (S.image fun μ => ε (monomial μ 1) : Set (W → ℂ))
   let ex : (Fin (w + 1) → Fin T) → Fin (w + 2) →₀ ℕ := fun α =>
     Finsupp.equivFunOnFinite.symm (Fin.cons ((w + 1) * T - ∑ i, (α i : ℕ)) fun i => α i)
@@ -155,7 +155,7 @@ theorem hIL : UniformHomogeneousDependence := fun B κ ν _ _ θ K K' w ω k b W
   refine ⟨∑ α, monomial (ex α) (c α : ℂ), fun z => c2 (Subtype.ext ?_), ⟨⟨_, ?_, .sum _ _ _ fun α _ => isHomogeneous_monomial _ (e1 α)⟩,
     fun m => ?_⟩, fun y u j => ?_⟩
   · simpa [coeff_sum, coeff_monomial, e2.eq_iff] using congrArg (·.coeff (ex α)) z
-  · refine le_trans ?_ (Nat.mul_le_mul_right _ (discriminant_estimates_le_bound (b := b) hScaleBound))
+  · refine le_trans ?_ (Nat.mul_le_mul_right _ (poly_pow_le_two_pow_two_pow (b := b) hScaleBound))
     rw [hT, mul_assoc (b + 1), add_one_mul _ ((ω + 1) ^ b)]
     exact Nat.mul_le_mul (by omega) (Nat.add_le_add_left (Nat.one_le_pow' _ _) _)
   · rw [coeff_sum]

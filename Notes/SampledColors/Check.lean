@@ -62,7 +62,7 @@ run_cmd do
       (``archivedCopy, [``copyWith]), (``archivedIndicator, [``SampledColors.indicator]),
       (``copyWith, [``SampledColors.indicator, ``sum_extendedWeight_tensor_diagonal]),
       (``SampledColors.indicator, [``filterAt, ``coeff_prod_selector_eq_indicator]),
-      (``filterAt, [``visibleMoments, ``visibleBelow, ``conductorExponent_eq])] do
+      (``filterAt, [``visibleMoments, ``visibleBelow, ``quadratic_exponent_eq])] do
     let deps := (← getConstInfo name).getUsedConstantsAsSet
     for step in steps do
       unless deps.contains step do throwError "Missing step {step} in {name}"

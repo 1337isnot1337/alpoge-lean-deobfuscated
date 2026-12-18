@@ -16,12 +16,12 @@ namespace frobeniusLiftCompat
 variable (A : LocalExpansionData) (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ]
 
 theorem lift_top2 : A.B.placeImage ℓ (⊤ : A.M.Sub ι) = (A.bracket2 ℓ).T.o.pow ι :=
-  SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq (A.B.pure2 ℓ ⊤).1 SubmoduleGrowthTheory.saturated_origin_pow_growth_rate (A.B.pure2 ℓ ⊤).1.2.1 (by
+  SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq (A.B.pure2 ℓ ⊤).1 SubmoduleGrowthTheory.isIntegralSaturated_base_pow (A.B.pure2 ℓ ⊤).1.2.1 (by
     rw [(A.B.pure2 ℓ ⊤).2, SubmoduleGrowthTheory.growth_rate_base_pow, FiniteRankModel.dim_top, A.mass2, mul_one])
 
 theorem lift_bot : A.B.placeImage ℓ (⊥ : A.M.Sub ι) = ⊥ :=
-  (SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq SubmoduleGrowthTheory.saturated_bot_growth_rate (A.B.pure2 ℓ ⊥).1 bot_le
-    (by rw [(A.B.pure2 ℓ ⊥).2, SubmoduleGrowthTheory.val_bot3, FiniteRankModel.dim_bot])).symm
+  (SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq SubmoduleGrowthTheory.isIntegralSaturated_bot (A.B.pure2 ℓ ⊥).1 bot_le
+    (by rw [(A.B.pure2 ℓ ⊥).2, SubmoduleGrowthTheory.growth_rate_bot, FiniteRankModel.dim_bot])).symm
 
 theorem lift_kernel (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
     A.B.placeImage ℓ (S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F t) (⊥ : A.M.Sub κ)) =

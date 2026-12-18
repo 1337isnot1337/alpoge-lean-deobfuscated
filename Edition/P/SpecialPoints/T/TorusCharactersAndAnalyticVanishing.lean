@@ -75,7 +75,7 @@ theorem norm_le_one_of_mapsTo_mul {Ω : Set (d → ℂ)} (rowSchedule : Bornolog
   rw [Pi.mul_apply, Pi.pow_apply, norm_mul, norm_pow] at this
   exact this.not_gt ((div_lt_iff₀ (norm_pos_iff.2 n)).1 hk)
 
-theorem normalize_with_positions {Ω Z : Set (d → ℂ)} {F : (d → ℂ) → ℂ} (l : d → d → ℂ) (o : IsOpen Ω) (hcLe2 : Convex ℝ Ω) (rowSchedule : Bornology.IsBounded Ω)
+theorem eq_zero_of_analyticOnNhd_of_eq_zero_on_mul_invariant {Ω Z : Set (d → ℂ)} {F : (d → ℂ) → ℂ} (l : d → d → ℂ) (o : IsOpen Ω) (hcLe2 : Convex ℝ Ω) (rowSchedule : Bornology.IsBounded Ω)
     (z : 0 ∈ Ω) (hAnalytic2 : AnalyticOnNhd ℂ F Ω) (m : ∀ σ, (l σ * ·) '' Ω = Ω) (ind : ∀ k : d → ℤ, (∀ σ, ∏ j, l σ j ^ k j = 1) → k = 0)
     (hDataZ : ∀ σ, MapsTo (l σ * ·) Z Z) (hAtZero3 : ∀ x ∈ Z, F x = 0) {u : d → ℂ} (hNondegProj : u ∈ Z) (h : u ∈ Ω) (n : ∀ j, u j ≠ 0) :
     ∀ x ∈ Ω, F x = 0 := by
@@ -143,7 +143,7 @@ theorem normalize_with_positions {Ω Z : Set (d → ℂ)} {F : (d → ℂ) → �
 end
 
 open PureShimura2 PureShimura2.ModPFrobenius PureShimura2.ModPFrobenius.CayleyParametrization PureShimura2.L PureShimura2.negStep Matrix
-open normProduct (criterion_of_coordinate_denominators translateWitt)
+open normProduct (ratMatrixToComplex translateWitt)
 theorem analytic_consequence_of_theta_data (hDistLe6 : ThetaBaseExistence) (hInput30 : H.OrbitDensityOnSubvarieties) (height_bound_of_offdiag : HasLocalProductExpansion.PeriodCoordinateTopology) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (ch : FunctionalTranscendence.PeriodCoordinateTopology) : HolomorphicOrbitIdentity := by
   intro D 𝔱 ρ M r w δ f _ M0 hCommCondition hRootBound hTendsto hf h0
   obtain ⟨-, rowSchedule, -, ⟨O, hOSpec, hOCondition⟩, ψ, -, p⟩ := height_bound_of_offdiag D
@@ -168,19 +168,19 @@ theorem analytic_consequence_of_theta_data (hDistLe6 : ThetaBaseExistence) (hInp
       · exact ⟨Pi.single j 1, by simp [c0, hPmFixesBasis, hIotaFormula, Pi.single_apply]⟩
       · rw [(base_point_eigenvector ρ _).pm (by rw [weight_sum_eq]; fin_cases c <;> simp at c0 ⊢; norm_num)]; exact zero_mem _
     · rw [(base_point_eigenvector ρ _).pm (by rw [Finset.sum_eq_zero fun j _ => IsIntegralAutomorph.weight_eq_zero_of_ne fun r => z ⟨j, r⟩]; simp)]; exact zero_mem _
-  have cg : ∀ (α : SquareMatrix D.n ℚ) y, criterion_of_coordinate_denominators α *ᵥ permutationTags y = permutationTags (translateWitt α y) := fun α y => ((complexify_mulVec2 _ y).trans (congrArg (· *ᵥ permutationTags y)
+  have cg : ∀ (α : SquareMatrix D.n ℚ) y, ratMatrixToComplex α *ᵥ permutationTags y = permutationTags (translateWitt α y) := fun α y => ((complexify_mulVec2 _ y).trans (congrArg (· *ᵥ permutationTags y)
     (Matrix.ext fun i j => ofReal_ratCast _))).symm
   have tm : ∀ (α β : SquareMatrix D.n ℚ) y, translateWitt (D := D) (D' := D) (α * β) y = translateWitt α (translateWitt β y) := fun α β y =>
     (congrArg (· *ᵥ y) (ratMatrixToReal_mul α β)).trans (mulVec_mulVec _ _ _).symm
   choose k hk using fun σ => (hTendsto σ).1
   choose β b1 b2 first_index_card_le_two_pow_T _ using fun σ => (hk σ).2.2
-  have g : ∀ σ, L.harm D.L (criterion_of_coordinate_denominators (δ σ)) := fun σ => Top.U.IsAdjointIntertwiner.splitting_map ℂ (hk σ).2.1.1
-  have fx : ∀ σ τ, criterion_of_coordinate_denominators (δ σ) *ᵥ ρ.e (τ, 1) = ρ.e (τ, 1) := fun σ τ => Submodule.span_le
-    (p := LinearMap.eqLocus (criterion_of_coordinate_denominators (δ σ)).mulVecLin .id).2 (image_subset_iff.2 fun a m =>
+  have g : ∀ σ, L.harm D.L (ratMatrixToComplex (δ σ)) := fun σ => Top.U.IsAdjointIntertwiner.splitting_map ℂ (hk σ).2.1.1
+  have fx : ∀ σ τ, ratMatrixToComplex (δ σ) *ᵥ ρ.e (τ, 1) = ρ.e (τ, 1) := fun σ τ => Submodule.span_le
+    (p := LinearMap.eqLocus (ratMatrixToComplex (δ σ)).mulVecLin .id).2 (image_subset_iff.2 fun a m =>
       (Top.U.ratCastMatrix_mulVec (R := ℂ) _ a).trans (congrArg _ ((hTendsto σ).2.1 a m))) (ρ.tor τ)
   choose l hl using fun σ => IsIntegralAutomorph.automorph_fixing_middle_diagonal ρ.wt (g σ) (fx σ)
   have mv : ∀ σ y u, ι u = D.co D.y₀ y → ι ((fun j => l σ (ρ.J j, 0)) * u) = D.co D.y₀ (translateWitt (δ σ) y) := fun σ y u e => by
-    rw [coordinate_equivariance (g σ) (G' := criterion_of_coordinate_denominators (β σ)) ((Top.U.castMatrix_mul6 _ _).symm.trans (by rw [first_index_card_le_two_pow_T]; exact Top.U.castMatrix_one4))
+    rw [coordinate_equivariance (g σ) (G' := ratMatrixToComplex (β σ)) ((Top.U.castMatrix_mul6 _ _).symm.trans (by rw [first_index_card_le_two_pow_T]; exact Top.U.castMatrix_one4))
       (smul_right_injective _ I_ne_zero (by simp only [← mulVec_smul, ρ.reduction_main2, mulVec_sum, fx])) (cg _ y), ← e]
     simp only [hIotaFormula, mulVec_sum, mulVec_smul, hl, smul_smul, Pi.mul_apply, mul_comm]
   obtain ⟨γ, g1, g2⟩ : ∃ γ ∈ D.level2 M, ∏ j, ρ.e.coord (ρ.J j, 0) (D.co D.y₀ (act2 γ D.y₀)) ≠ 0 := by
@@ -197,7 +197,7 @@ theorem analytic_consequence_of_theta_data (hDistLe6 : ThetaBaseExistence) (hInp
   have x0 : act2 γ D.y₀ ∈ D.X := (((canonical_heights_holds3 D M).1 γ).1 g1).1.2.le ⟨_, hBaseMemX, rfl⟩
   obtain ⟨u, hu⟩ := hCoordInRange _ x0
   have hIotaAnalytic := (LinearMap.toContinuousLinearMap ι).analyticAt
-  have := normalize_with_positions (Ω := ι ⁻¹' (D.co D.y₀ '' D.X)) (F := φ ∘ ι) (u := u) (Z := {u | ∃ t ∈ Submonoid.closure (range δ),
+  have := eq_zero_of_analyticOnNhd_of_eq_zero_on_mul_invariant (Ω := ι ⁻¹' (D.co D.y₀ '' D.X)) (F := φ ∘ ι) (u := u) (Z := {u | ∃ t ∈ Submonoid.closure (range δ),
       translateWitt t (act2 γ D.y₀) ∈ D.X ∧ ι u = D.co D.y₀ (translateWitt t (act2 γ D.y₀))}) (fun σ j => l (ρ.J σ) (ρ.J j, 0))
     ((Set.ext fun u => ⟨fun m => hOCondition.ge ⟨m, ι u, hPmFixesIota u⟩, fun m => (hOCondition.le m).1⟩ : ι ⁻¹' O = ι ⁻¹' (D.co D.y₀ '' D.X)) ▸
       hOSpec.preimage ι.continuous_of_finiteDimensional)

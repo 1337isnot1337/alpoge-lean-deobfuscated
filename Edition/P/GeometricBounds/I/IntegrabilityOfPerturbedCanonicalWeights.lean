@@ -19,12 +19,12 @@ private lemma sum_norm_sq_smul3 {m : ℕ} (t : ℂ) (Y : Fin m → ℂ) : normSq
 private lemma exp_neg_sum_le_scaled_discriminant_sq {m : ℕ} (w Y : Fin m → ℂ) (t : ℂ) (ht : t ≠ 0)
     (hw : Function.Injective w) (h : ∀ i, w i = t * Y i) (hY : 1 ≤ normSq2 Y) :
     Real.exp (-∑ i, ∑ j ∈ Finset.univ.erase i, (Real.log (normSq2 w) - Real.log (‖w i - w j‖ ^ 2))) ≤
-      ‖importedHeightGapProof Y‖ ^ 2 := by
+      ‖pairwiseDiffProduct Y‖ ^ 2 := by
   have hwSmul : w = t • Y := funext fun i => h i
   have hNormEq : normSq2 w = ‖t‖ ^ 2 * normSq2 Y := (congrArg normSq2 hwSmul).trans (sum_norm_sq_smul3 t Y)
   have htp : 0 < ‖t‖ ^ 2 := by positivity
-  have hDiscrNormSq : ‖importedHeightGapProof Y‖ ^ 2 = ∏ i, ∏ j ∈ Finset.univ.erase i, ‖Y i - Y j‖ ^ 2 := by
-    simp only [importedHeightGapProof, norm_prod, Finset.prod_pow]
+  have hDiscrNormSq : ‖pairwiseDiffProduct Y‖ ^ 2 = ∏ i, ∏ j ∈ Finset.univ.erase i, ‖Y i - Y j‖ ^ 2 := by
+    simp only [pairwiseDiffProduct, norm_prod, Finset.prod_pow]
   rw [hDiscrNormSq, ← Finset.sum_neg_distrib, Real.exp_sum]
   refine Finset.prod_le_prod₀ (fun i _ => (Real.exp_pos _).le) fun i _ => ?_
   rw [← Finset.sum_neg_distrib, Real.exp_sum]
@@ -40,7 +40,7 @@ private lemma exp_neg_sum_le_scaled_discriminant_sq {m : ℕ} (w Y : Fin m → �
 private lemma exp_neg_sum_le_discriminant_sq {d : ℕ} (w Y : Fin (d + 2) → ℂ) (l : Fin (d + 2))
     (hw : Function.Injective w) (h : w = w l • Y) :
     Real.exp (-∑ i, ∑ j ∈ Finset.univ.erase i, (Real.log (normSq2 w) - Real.log (‖w i - w j‖ ^ 2))) ≤
-      ‖importedHeightGapProof Y‖ ^ 2 := by
+      ‖pairwiseDiffProduct Y‖ ^ 2 := by
   have hmul : ∀ i, w i = w l * Y i := fun i => congrFun h i
   have hl : w l ≠ 0 := by
     intro h0
@@ -60,7 +60,7 @@ theorem finite_mass_of_monomial_integrability : CanonicalMassReduction := by
     have hc := (comb n d N c X U y κ T σ a hU hy hA (0, 0, 1)).2.1
     convert hc using 1
     funext x
-    simp [BranchedDomain.trivial_of_quartic_vanish]
+    simp [BranchedDomain.integerWeightCombination]
   have hNormSqPosAll : ∀ x, 0 < normSq2 (y x) := fun x => by
     have := Finset.single_le_sum (f := fun i => ‖y x i‖ ^ 2) (fun i _ => sq_nonneg _) (Finset.mem_univ 1)
     have h1 : ‖y x 1‖ ^ 2 = 1 := by simp [(hy.2.1 x).2.2]
@@ -95,9 +95,9 @@ theorem finite_mass_of_monomial_integrability : CanonicalMassReduction := by
         Real.exp C₁ * ‖(T γ).J ((T γ).ι ζ) / supportProduct (a γ) ζ‖ ^ 2 := by
       rw [← Real.exp_log (show 0 < ‖(T γ).J ((T γ).ι ζ) / supportProduct (a γ) ζ‖ ^ 2 by positivity), ← Real.exp_add]
       exact Real.exp_le_exp.mpr (by linarith [(abs_le.mp hb).2])
-    have hExpLeNormSq : Real.exp (-logSeparationSum y ((T γ).ι ζ)) ≤ ‖importedHeightGapProof (Y ζ)‖ ^ 2 :=
+    have hExpLeNormSq : Real.exp (-logSeparationSum y ((T γ).ι ζ)) ≤ ‖pairwiseDiffProduct (Y ζ)‖ ^ 2 :=
       exp_neg_sum_le_discriminant_sq _ (Y ζ) l (hy.2.1 _).1 (hYProp ζ hζ)
-    have hPowEpsLe : (‖importedHeightGapProof (Y ζ)‖ ^ 2) ^ ε ≤ (C₂ ^ 2) ^ ε * (‖∏ i, ζ i ^ a γ i‖ ^ 2) ^ ε := by
+    have hPowEpsLe : (‖pairwiseDiffProduct (Y ζ)‖ ^ 2) ^ ε ≤ (C₂ ^ 2) ^ ε * (‖∏ i, ζ i ^ a γ i‖ ^ 2) ^ ε := by
       rw [← Real.mul_rpow (sq_nonneg _) (sq_nonneg _), ← mul_pow]
       exact Real.rpow_le_rpow (sq_nonneg _) (pow_le_pow_left₀ (norm_nonneg _) hYBound 2) hε.le
     have hExpLe : Real.exp (κ ((T γ).ι ζ) - ε * logSeparationSum y ((T γ).ι ζ)) ≤

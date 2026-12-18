@@ -10,8 +10,8 @@ import P.PureShimura.L.LatticeActionImages
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (FrameworkConditions)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance domainActionMatrix)
 open EntrywiseAnalyticAt.P (liftToGenericFiber E base_point_mem_domain)
@@ -160,4 +160,4 @@ theorem tailWittPolynomial {φ : Matrix (Fin D.n) (Fin H.n) ℚ} (h : IsEquivari
       have := (EntrywiseAnalyticAt.P.chart2 bounded_frobenius_prime_holds domain_automorphism_properties3 (h.mem _ hAtY)).2.2
       rw [E, congrArg D.co bs, h.co base_point_mem_domain hAtY] at this ⊢
       rw [← (self_embedding_of_automorphism r).e2, hCFixesImage, ← mul_assoc, this]), pow_mul', d3, one_pow, one_mul]
-end PureShimura2.hDivMulLe.logDisc
+end PureShimura2.ModularFunctionBounds.logDisc

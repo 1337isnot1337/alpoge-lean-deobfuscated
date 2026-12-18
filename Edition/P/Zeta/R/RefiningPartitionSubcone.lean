@@ -26,10 +26,10 @@ theorem exists_flat_subcone_of_refining {Γ : Type} [Fintype Γ] {Θ : Type} (X 
     (hg : ∀ i j, i ≤ j → ∀ a b, g j a = g j b → g i a = g i b) :
     ∃ 𝒦 : Set w.A.M.F, FlatSubcone 𝒦 ∧ ∀ i, partitionValue w.A.toEquivariantModel (fun o => g i (X o)) ∈ 𝒦 := by
   obtain ⟨I, hI⟩ := hX.1
-  set Y : ℕ → CoordIndex CoordSlot := fun i => Setoid.ker fun o => g i (X o) with hY
-  have hon : ∀ i, (Y i).On2 I := by
+  set Y : ℕ → ConfigPartition CoordSlot := fun i => Setoid.ker fun o => g i (X o) with hY
+  have hon : ∀ i, (Y i).DependsOnlyOn I := by
     intro i
-    rw [CoordIndex.On2, Setoid.le_def]
+    rw [ConfigPartition.DependsOnlyOn, Setoid.le_def]
     intro ω ω' h
     show g i (X ω) = g i (X ω')
     congr 1

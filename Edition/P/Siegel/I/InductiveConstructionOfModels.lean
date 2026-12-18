@@ -10,7 +10,7 @@ noncomputable section
 namespace Siegel2.FrobeniusProjectiveFiltration.Height3
 open MvPolynomial
 
-theorem shearMatrix (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) {τ : Type} [Fintype τ] {f : MvPolynomial τ ℤ} {Y : ℕ} (hAtZero3 : f ≠ 0) (hf : productCoeff f Y) :
+theorem exists_bounded_shear_poly (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) {τ : Type} [Fintype τ] {f : MvPolynomial τ ℤ} {Y : ℕ} (hAtZero3 : f ≠ 0) (hf : productCoeff f Y) :
     ∃ (c : τ → ℕ) (N : ℤ) (Q : Polynomial (MvPolynomial τ ℤ)), N ≠ 0 ∧ (∀ i, 0 < c i ∧ c i ≤ 2 ^ Y) ∧
       Q.natDegree = f.totalDegree ∧ f.totalDegree ≤ Y ∧ Q.coeff f.totalDegree = C N ∧
       (∀ k, productCoeff (Q.coeff k) ((Y + 2) * Y + Y)) ∧ ∀ (L : Type) [Field L] (w : τ → L) (t : L),
@@ -74,7 +74,7 @@ theorem generic2 (h0 : GlobalSections2) {m : ℕ} {F : Type} [Field F] [CharZero
     rw [range_algebraMap_eq]
     exact adjoin_subset_of_subfield (E := (baseKernel T).toSubfield) (fun a => a.2) (Set.range_subset_iff.2 (var_mem_adjoin T)) hx
 
-theorem polyGrowth_combinedBound {f : ℕ → ℕ} (h : encodedChartWitness f) : encodedChartWitness fun X => mem_roots_map_of_eval_eq_zero (f X) :=
+theorem polyGrowth_combinedBound {f : ℕ → ℕ} (h : encodedChartWitness f) : encodedChartWitness fun X => scaledRootBound (f X) :=
   ((((((encodedChartWitness.const 2).mul h).mul h).add h).add (encodedChartWitness.const 1)).add (h.mul ((h.mul h).add h))).add h
 
 theorem pow_mul_le_two_pow {ν n Y : ℕ} (h : ν ≤ 2 ^ Y) (h' : n ≤ 2 ^ Y) : ν ^ Y * n ≤ 2 ^ (Y * Y + Y) := by
@@ -83,7 +83,7 @@ theorem mul_le_of_factor_bounds2 {a b Y Y' : ℕ} (h : a ≤ 2 ^ Y) (h' : b ≤ 
   rw [pow_add]; exact Nat.mul_le_mul h h'
 theorem le_two_pow_of_le_of_exponent_le {a Y Y' : ℕ} (h : a ≤ 2 ^ Y) (h' : Y ≤ Y') : a ≤ 2 ^ Y' := h.trans (Nat.pow_le_pow_right two_pos h')
 
-theorem exists_power_series_correction (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) (h0 : GlobalSections2) (h4 : HeightBoundStatement4) : ∃ e : ℕ, ∀ (m : ℕ) (F : Type) [Field F] [CharZero F]
+theorem exists_exponent_lift_importedModel (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) (h0 : GlobalSections2) (h4 : HeightBoundStatement4) : ∃ e : ℕ, ∀ (m : ℕ) (F : Type) [Field F] [CharZero F]
     [IsAlgClosed F] (S : Fin (m + 1) → F) (f : MvPolynomial (Fin (m + 1)) ℤ) (Y : ℕ), f ≠ 0 → productCoeff f Y → aeval S f = 0 →
     ∃ S' : Fin m → F, ∀ (σ L : Type) [Fintype σ] [Field L] [CharZero L] [IsAlgClosed L] (T : σ → L) (baseHom2 : Fin m → L)
       (ev : integralClosureSubring T →+* F) (N X Z : ℕ), 2 ≤ X → (Y + 2) * Y + Y ≤ X → ImportedModel S' X Z T baseHom2 ev N →
@@ -91,9 +91,9 @@ theorem exists_power_series_correction (h1 : hMulBound6) (hS : ShearToMonicLeadi
   have p2 := encodedChartWitness.id2.add encodedChartWitness.id2
   obtain ⟨e, he⟩ := ((polyGrowth_combinedBound p2).add (p2.mul p2)).add ((encodedChartWitness.const 8).mul encodedChartWitness.id2)
   refine ⟨e, fun m F _ _ _ S f Y hAtZero3 hf hS0 => ?_⟩
-  obtain ⟨c, N₁, Q, hPos13, hc, nd, hNatDeg, lc, hQ, hQLast⟩ := shearMatrix h1 hS hAtZero3 hf
+  obtain ⟨c, N₁, Q, hPos13, hc, nd, hNatDeg, lc, hQ, hQLast⟩ := exists_bounded_shear_poly h1 hS hAtZero3 hf
   refine ⟨fun j => c 0 * S j.succ - c j.succ * S 0, fun σ L _ _ _ _ T baseHom2 ev N X Z hXProp hZProp M => ?_⟩
-  have he : mem_roots_map_of_eval_eq_zero (X + X) + (X + X) * (X + X) + 8 * X ≤ X ^ e := he X hXProp
+  have he : scaledRootBound (X + X) + (X + X) * (X + X) + 8 * X ≤ X ^ e := he X hXProp
   refine ⟨by omega, ?_⟩
   have hCoeffLe : ∀ i, c i ≤ 2 ^ X := fun i => le_two_pow_of_le_of_exponent_le (hc i).2 (by omega)
   have c0 : (c 0 : L) ≠ 0 := Nat.cast_ne_zero.2 (hc 0).1.ne'
@@ -133,7 +133,7 @@ theorem exists_power_series_correction (h1 : hMulBound6) (hS : ShearToMonicLeadi
   · have e1 : ((N * c 0 * A : ℕ) : L) * (w i + c i * t) =
         A * ((N * c 0 : ℕ) * w i) + (N * c 0 * c i : ℕ) * (A * t) := by push_cast; ring
     rw [e1]
-    exact boundedAlgebraic_mono (isBoundedAlgebraic_add2 (Y := mem_roots_map_of_eval_eq_zero (X + X) + (X + X) * (X + X) + 4 * X) (boundedAlgebraic_mono (isBoundedAlgebraic_mul2 (natCast_boundedAlgebraic hA) (hw i)) (by omega))
+    exact boundedAlgebraic_mono (isBoundedAlgebraic_add2 (Y := scaledRootBound (X + X) + (X + X) * (X + X) + 4 * X) (boundedAlgebraic_mono (isBoundedAlgebraic_mul2 (natCast_boundedAlgebraic hA) (hw i)) (by omega))
       (boundedAlgebraic_mono (isBoundedAlgebraic_mul2 (natCast_boundedAlgebraic (mul_le_of_factor_bounds2 hν (hCoeffLe i))) hr) (by omega))) (by omega)
   · rw [val_add20 ev (hWMem i) (mul_mem (natCast_mem _ _) htFirst), val_mul52 ev (natCast_mem _ _) htFirst, val_natCast2, htLast, hValW]
   · obtain ⟨G, hG, hGPoly⟩ := M.poly j
@@ -161,7 +161,7 @@ theorem exists_power_series_correction (h1 : hMulBound6) (hS : ShearToMonicLeadi
       ((Nat.mul_le_mul (show p.natDegree ≤ X by omega) M.rank).trans (by omega))
 
 theorem main_theorem_of_components4 (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) (h0 : GlobalSections2) (h4 : HeightBoundStatement4) : ModelExistence2 := by
-  obtain ⟨e, st⟩ := exists_power_series_correction h1 hS h0 h4
+  obtain ⟨e, st⟩ := exists_exponent_lift_importedModel h1 hS h0 h4
   intro m
   induction m with
   | zero =>

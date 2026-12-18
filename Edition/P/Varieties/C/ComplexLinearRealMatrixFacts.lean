@@ -13,7 +13,7 @@ open Matrix hiding vec
 open scoped ComplexOrder
 
 namespace ProjectiveVarieties2.OperatorModel
-namespace hGNonneg8
+namespace ComplexLinearMatrix
 variable {n : ℕ}
 
 theorem antilinearPart_apply (X : E n →L[ℝ] E n) (w : E n) : complexLinearPart3 X w = (1 / 2 : ℝ) • (X w + I • X (I • w)) := rfl
@@ -58,8 +58,8 @@ theorem toRealCLM_comp_of_mul_eq_one {J K : SquareMatrix n} (h : J * K = 1) : to
 open scoped MatrixOrder in
 theorem exists_eq_conjTranspose_mul {g : SquareMatrix n} (h : g.PosDef) : ∃ B : SquareMatrix n, g = Bᴴ * B := CStarAlgebra.nonneg_iff_eq_star_mul_self.1 h.posSemidef.nonneg
 
-end hGNonneg8
-open hGNonneg8
+end ComplexLinearMatrix
+open ComplexLinearMatrix
 
 theorem complex_linear_facts_assembly : ComplexLinearPullFacts := by
   intro n

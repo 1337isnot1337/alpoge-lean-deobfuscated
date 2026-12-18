@@ -78,13 +78,13 @@ theorem int_matrix_cast_nsmul {R : Type} [Ring R] (m : ℕ) (a : Matrix κ ι �
 theorem intCast_fromBlocks {R : Type} [Ring R] (a : Matrix ι ι ℤ) (b : Matrix ι κ ℤ) (c : Matrix κ ι ℤ) (d : Matrix κ κ ℤ) :
     intMatrixCast4 R (fromBlocks a b c d) = fromBlocks (intMatrixCast4 R a) (intMatrixCast4 R b) (intMatrixCast4 R c) (intMatrixCast4 R d) := fromBlocks_map _ _ _ _ _
 
-def modularHomSubgroup (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (n : ℕ+) : AddSubgroup (Matrix κ ι ℤ) where
+def modularHomSubgroup (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (n : ℕ+) : AddSubgroup (Matrix κ ι ℤ) where
   carrier := {f | ∀ s, intMatrixCast4 (ZMod n) f * reduceMod4 n (L.ρ s) = reduceMod4 n (L'.ρ s) * intMatrixCast4 (ZMod n) f}
   zero_mem' := by simp [intMatrixCast4]
   add_mem' h k s := by rw [domainActionMatrix_add, Matrix.add_mul, Matrix.mul_add, h s, k s]
   neg_mem' h s := by rw [domainActionMatrix_neg, Matrix.neg_mul, Matrix.mul_neg, h s]
 
-theorem lift (hDataZ : ApproximationStatement) (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (n m : ℕ+) (f : Matrix κ ι ℤ) (h : f ∈ modularHomSubgroup L L' n) :
+theorem lift (hDataZ : ProfiniteIntegerLaws) (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (n m : ℕ+) (f : Matrix κ ι ℤ) (h : f ∈ modularHomSubgroup L L' n) :
     (m : ℕ) • f ∈ modularHomSubgroup L L' (n * m) := fun s => by
   rw [intertwines_iff_residue_sub_zero]
   intro i j
@@ -92,33 +92,33 @@ theorem lift (hDataZ : ApproximationStatement) (L : Scheme2 Γ ι) (L' : Scheme2
   refine (hDataZ.2.2.1 (n * m) _).2 ⟨y, ?_⟩
   rw [int_matrix_cast_nsmul, Matrix.smul_mul, Matrix.mul_smul, ← smul_sub, Matrix.smul_apply, hy, PNat.mul_coe, mul_comm, mul_smul]
 
-theorem mul_mem_endomorphisms (L : Scheme2 Γ ι) {a b : Matrix ι ι ℤ} (h : a ∈ Hom L L ⊤) (k : b ∈ Hom L L ⊤) : a * b ∈ Hom L L ⊤ :=
+theorem mul_mem_endomorphisms (L : LatticeRepresentationData Γ ι) {a b : Matrix ι ι ℤ} (h : a ∈ Hom L L ⊤) (k : b ∈ Hom L L ⊤) : a * b ∈ Hom L L ⊤ :=
   ⟨by rw [int_matrix_cast_mul, Matrix.mul_assoc, k.1, ← Matrix.mul_assoc, h.1, Matrix.mul_assoc], fun s m => by
     rw [int_matrix_cast_mul, Matrix.mul_assoc, k.2 s m, ← Matrix.mul_assoc, h.2 s m, Matrix.mul_assoc]⟩
 
-theorem fromBlocks_one_mem_hom (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) : fromBlocks 1 0 0 0 ∈ Hom (L.sum2 L') (L.sum2 L') ⊤ :=
-  ⟨by simp [intCast_fromBlocks, Scheme2.sum2, fromBlocks_multiply, intMatrixCast4], fun s _ => by
-    simp [intCast_fromBlocks, Scheme2.sum2, fromBlocks_multiply, intMatrixCast4]⟩
+theorem fromBlocks_one_mem_hom (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) : fromBlocks 1 0 0 0 ∈ Hom (L.sum2 L') (L.sum2 L') ⊤ :=
+  ⟨by simp [intCast_fromBlocks, LatticeRepresentationData.sum2, fromBlocks_multiply, intMatrixCast4], fun s _ => by
+    simp [intCast_fromBlocks, LatticeRepresentationData.sum2, fromBlocks_multiply, intMatrixCast4]⟩
 
-theorem snd_projection_mem_endomorphisms (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) : fromBlocks 0 0 0 1 ∈ Hom (L.sum2 L') (L.sum2 L') ⊤ :=
-  ⟨by simp [intCast_fromBlocks, Scheme2.sum2, fromBlocks_multiply, intMatrixCast4], fun s _ => by
-    simp [intCast_fromBlocks, Scheme2.sum2, fromBlocks_multiply, intMatrixCast4]⟩
+theorem snd_projection_mem_endomorphisms (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) : fromBlocks 0 0 0 1 ∈ Hom (L.sum2 L') (L.sum2 L') ⊤ :=
+  ⟨by simp [intCast_fromBlocks, LatticeRepresentationData.sum2, fromBlocks_multiply, intMatrixCast4], fun s _ => by
+    simp [intCast_fromBlocks, LatticeRepresentationData.sum2, fromBlocks_multiply, intMatrixCast4]⟩
 
-theorem lower_left_block_mem_hom (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) {a : Matrix ι ι ℤ} {b : Matrix ι κ ℤ} {c : Matrix κ ι ℤ}
+theorem lower_left_block_mem_hom (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) {a : Matrix ι ι ℤ} {b : Matrix ι κ ℤ} {c : Matrix κ ι ℤ}
     {d : Matrix κ κ ℤ} (h : fromBlocks a b c d ∈ Hom (L.sum2 L') (L.sum2 L') ⊤) : c ∈ Hom L L' ⊤ := by
   refine ⟨?_, fun s m => ?_⟩
   · have := h.1
     rw [intCast_fromBlocks] at this
-    simp only [Scheme2.sum2, fromBlocks_multiply, fromBlocks_inj, Matrix.mul_zero, Matrix.zero_mul, add_zero,
+    simp only [LatticeRepresentationData.sum2, fromBlocks_multiply, fromBlocks_inj, Matrix.mul_zero, Matrix.zero_mul, add_zero,
       zero_add] at this
     exact this.2.2.1
   · have := h.2 s m
     rw [intCast_fromBlocks] at this
-    simp only [Scheme2.sum2, fromBlocks_multiply, fromBlocks_inj, Matrix.mul_zero, Matrix.zero_mul, add_zero,
+    simp only [LatticeRepresentationData.sum2, fromBlocks_multiply, fromBlocks_inj, Matrix.mul_zero, Matrix.zero_mul, add_zero,
       zero_add, MonoidHom.coe_mk, OneHom.coe_mk] at this
     exact this.2.2.1
 
-def inducedMap {n : ℕ+} (φ : Matrix κ ι (ZMod n)) : AddSubgroup (ι ⊕ κ → ZMod n) where
+def graphSubgroup {n : ℕ+} (φ : Matrix κ ι (ZMod n)) : AddSubgroup (ι ⊕ κ → ZMod n) where
   carrier := {p | p ∘ Sum.inr = φ *ᵥ (p ∘ Sum.inl)}
   zero_mem' := by
     show (0 : κ → ZMod n) = φ *ᵥ 0
@@ -131,16 +131,16 @@ def inducedMap {n : ℕ+} (φ : Matrix κ ι (ZMod n)) : AddSubgroup (ι ⊕ κ 
     rw [mulVec_neg]; exact congrArg _ h
 
 theorem cast_pair_mem_graph (n : ℕ+) (f : Matrix κ ι ℤ) (v : ι → ℤ) :
-    (fun i => ((Sum.elim v (f *ᵥ v) i : ℤ) : ZMod n)) ∈ inducedMap (intMatrixCast4 (ZMod n) f) := by
+    (fun i => ((Sum.elim v (f *ᵥ v) i : ℤ) : ZMod n)) ∈ graphSubgroup (intMatrixCast4 (ZMod n) f) := by
   show _ = _
   ext i
   simp [mulVec, dotProduct]
 
-theorem importedProjectiveLevelBound (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (X : ℕ) (sat : IsSaturated2 (Hom L L' ⊤))
+theorem exists_bounded_intertwiner_lift (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (X : ℕ) (sat : IsSaturated2 (Hom L L' ⊤))
     (nd : ∀ y ∈ Hom (L.sum2 L') (L.sum2 L') ⊤, (∀ z ∈ Hom (L.sum2 L') (L.sum2 L') ⊤, (y * z).trace = 0) → y = 0)
     (hApprox56 : LevelFourRigidity (L.sum2 L') ⊤ X) (n : ℕ+) (f : Matrix κ ι ℤ) (hf : f ∈ modularHomSubgroup L L' n) :
     ∃ N, 0 < N ∧ N ≤ X ∧ ∃ c, N • f - (n : ℕ) • c ∈ Hom L L' ⊤ := by
-  have st : Stab (L.sum2 L') n (inducedMap (intMatrixCast4 (ZMod n) f)) := by
+  have st : Stab (L.sum2 L') n (graphSubgroup (intMatrixCast4 (ZMod n) f)) := by
     intro s p hp
     have e : reduceMod4 n ((L.sum2 L').ρ s) = fromBlocks (reduceMod4 n (L.ρ s)) 0 0 (reduceMod4 n (L'.ρ s)) := by
       ext (i | i) (j | j) <;> rfl
@@ -206,11 +206,11 @@ theorem importedProjectiveLevelBound (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ) (X
 end TorsionPoints2.P.UniformIntertwinerLifting
 
 open TorsionPoints2.P.UniformIntertwinerLifting Matrix in
-theorem TorsionPoints2.P.right_common_condition_of_base_and_zero_bound (hDataZ : TorsionPoints2.ApproximationStatement) (hI : TorsionPoints2.CyclicIsogenyBounds) (hA : TorsionPoints2.AlgebraicExtensionZeroBound) : TorsionPoints2.HomLiftingFromSum := by
+theorem TorsionPoints2.P.hom_lifting_from_sum_of_adjoints (hDataZ : TorsionPoints2.ProfiniteIntegerLaws) (hI : TorsionPoints2.HomSaturationAndIsometricMatchLaws) (hA : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) : TorsionPoints2.HomLiftingFromSum := by
   intro Γ ι κ _ _ _ _ _ L L' χ X ⟨E, hE⟩ ⟨E', hEPrime⟩ hApprox56
   have I := hI Γ ι κ L L'
   obtain ⟨N, p, l, k⟩ := exists_uniform_multiplier_of_lifts (TorsionPoints2.Hom L L' ⊤) (I.1 ⊤) (modularHomSubgroup L L') (lift hDataZ L L') X
-    (importedProjectiveLevelBound L L' X (I.1 ⊤) (hA _ _ (L.sum2 L') χ _ ⊤ (I.2.2.2.2 χ E E' hE hEPrime)).2 hApprox56)
+    (exists_bounded_intertwiner_lift L L' X (I.1 ⊤) (hA _ _ (L.sum2 L') χ _ ⊤ (I.2.2.2.2 χ E E' hE hEPrime)).2 hApprox56)
   refine ⟨N, p, l, fun n φ h => ?_⟩
   have e : TorsionPoints2.intMatrixCast4 (ZMod n) (φ.map fun x => (x.val : ℤ)) = φ := by ext; simp
   obtain ⟨c, hc⟩ := k n (φ.map fun x => (x.val : ℤ)) fun s => by rw [e]; exact h s

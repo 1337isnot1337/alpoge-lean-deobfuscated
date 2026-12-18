@@ -1,7 +1,7 @@
 /- Reading edition
-Compares ranks of Kähler differentials under formally unramified maps, fraction fields and
-ring isomorphisms. Standard smooth affine charts then show that the function field of a
-model has the expected differential rank.
+Uses smooth affine charts to compute the rank of Kähler
+differentials at the function field. Rank one then gives
+smoothness of the model morphism in relative dimension one.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly
@@ -140,7 +140,7 @@ theorem rank_kaehler_model_eq {F : Type} [Field F] (C : SmoothCurveData F) (O : 
 
 end kaehler_rank_of_model
 
-theorem kaehler_rank_of_model : SchemeInputConsequence := by
+theorem kaehler_rank_of_model : ModelDimensionOneStep := by
   intro hChart F _ C O _ 𝒳 t i ht hpb
   obtain ⟨-, hCover, e, he⟩ := hChart F C O 𝒳 t i ht hpb
   have hr := _root_.ArithmeticCore.SmoothCurveData.kaehler_rank_of_model.rank_kaehler_model_eq C O 𝒳 t e he

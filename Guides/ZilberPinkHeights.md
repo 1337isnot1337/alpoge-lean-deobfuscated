@@ -81,10 +81,10 @@ For any arithmetic $\Gamma$ and subset $S$ of bounded complexity it controls int
 When $S$ is the least $\Gamma$-special set containing an optimal $W\subseteq V$, it also makes $W$ a maximal $\Gamma$-subvariety (`Comp`) of $V\cap Z$.
 
 To avoid colliding with $A(s)=\operatorname{ack}(20,s+9)$, write $\alpha_k(x):=\operatorname{ack}(6,\cdot)^{\circ k}(x)$ for the two-argument helper `A k x` in [`P.M31363 9`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L15).
-The same module fixes the numeric threshold $65536\le x$ (`w524132`, [`P.M31363 8`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L14)), `GroundRelation F` (`F` monotone with $\alpha_9(x)\le F(x)$, [`P.M31363 10–12`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L16-L18)), univariate algebraic size `w123946 x z` (some $P\in\mathbb Z[X]\setminus\{0\}$ with $P(z)=0$, degree and absolute values of coefficients at most $x$, [`P.M31363 16–17`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L22-L23)), bounded polynomial size `v071449` (total degree $\le x$ and every coefficient satisfying `w123946 x`, [`P.M31363 18`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L24)), and preservation of membership when two points [agree on every bounded polynomial equality](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L44-L53) at scale $x$ (`w671894`, [`P.M31363 54`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L60)).
+The same module fixes the numeric threshold $65536\le x$ (`w524132`, [`P.M31363 8`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L14)), `MonotoneWithAckermannLowerBound F` (`F` monotone with $\alpha_9(x)\le F(x)$, [`P.M31363 10–12`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L16-L18)), univariate algebraic size `w123946 x z` (some $P\in\mathbb Z[X]\setminus\{0\}$ with $P(z)=0$, degree and absolute values of coefficients at most $x$, [`P.M31363 16–17`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L22-L23)), bounded polynomial size `v071449` (total degree $\le x$ and every coefficient satisfying `w123946 x`, [`P.M31363 18`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L24)), and preservation of membership when two points [agree on every bounded polynomial equality](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L44-L53) at scale $x$ (`w671894`, [`P.M31363 54`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L60)).
 
 [`P.M44773 24–25`](../Edition/P/SpecialPoints/P/ProjectiveModelConstructionInputs.lean#L29-L30) calls `w799047` in [`P.M09161 176–178`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L181-L183), which adds `OptimalHeights` by applying `w461931` ([`P.M09161 50–175`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L55-L180)).
-Defined just above `w461931` and invoked at [`P.M09161 55`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L60), [`P.M09161 15–48`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L20-L53) (`w462415`) builds `DescentData` (`w297251`, [`P.M81612 22–35`](../Edition/P/SpecialPoints/O/OptimalityUnderFiniteIndexDescent.lean#L28-L41)) between $\Gamma\cap\Gamma(M)$ and $\Gamma$: it proves $\Gamma\cap\Gamma(M)\trianglelefteq\Gamma$ from normality of $\Gamma(M)$ in level $1$, extracts a finite index $i$ against level $1$ via `normalize_with_positions`, filters a coset table to elements of $\Gamma$ with weight factor $i^2$, restricts form invariance from $\Gamma$ to $\Gamma\cap\Gamma(M)$, closes nonempty intersections of bounded-weight loci by taking unions of defining form sets, and verifies $\Gamma$-invariance of the $\Gamma\cap\Gamma(M)$-special family by conjugation.
+Defined just above `w461931` and invoked at [`P.M09161 55`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L60), [`P.M09161 15–48`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L20-L53) (`w462415`) builds `DescentData` (`w297251`, [`P.M81612 22–35`](../Edition/P/SpecialPoints/O/OptimalityUnderFiniteIndexDescent.lean#L28-L41)) between $\Gamma\cap\Gamma(M)$ and $\Gamma$: it proves $\Gamma\cap\Gamma(M)\trianglelefteq\Gamma$ from normality of $\Gamma(M)$ in level $1$, extracts a finite index $i$ against level $1$ via `exists_subgroup_normalized_le_inf_coset_reps`, filters a coset table to elements of $\Gamma$ with weight factor $i^2$, restricts form invariance from $\Gamma$ to $\Gamma\cap\Gamma(M)$, closes nonempty intersections of bounded-weight loci by taking unions of defining form sets, and verifies $\Gamma$-invariance of the $\Gamma\cap\Gamma(M)$-special family by conjugation.
 The theorem `w461931` takes six section-level framework parameters ([`P.M09161 12–13`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L17-L18) and [`P.M09161 49`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L54)), `EquationHeightBound` (`w602770`, [`P.M64320 81–82`](../Edition/P/SpecialPoints/H/HomogeneousFiberModelStatements.lean#L87-L88)), a datum bundling $J_0$ as a period point with $n\le s$, $0<M$, `Index` at $s$, the `ProjectiveModel` for $\Gamma\cap\Gamma(M)$ at size $A(s)$ with parameter $\zeta$, `ModelBound` for $\Gamma$ at $\zeta$, and `w073293` at $\omega\mapsto A(\omega+A(s))$ (it does not use $3\mid M$, $M\le s$ or the lattice structure-constant bound `w942729.2` directly; `w799047` only needs them to invoke `w420992`). All six framework parameters and `EquationHeightBound` are discharged by proved theorems in `P.M44773 24–25`, [`P.M50948 6`](../Edition/P/SpecialSubvarieties/P/PureModelHeightAssembly.lean#L11) and [`P.M90928 9`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L14).
 
 Given a $\Gamma$-closed $V$ with a size-$b$ integral presentation, `w461931` runs in three steps.
@@ -92,7 +92,7 @@ Given a $\Gamma$-closed $V$ with a size-$b$ integral presentation, `w461931` run
 1. **Frame-to-point bridge, scale setup and saturation union ([`P.M09161 56–118`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L61-L123)).** Applying `w622782` ([`P.M29533 10–59`](../Edition/P/PureShimura/F/FramedFormsAndHolomorphicFunctions.lean#L16-L65)) produces a frame factor $d$ with $d(F)\ne 0$ on every adapted frame and at least one adapted frame per domain point, turning the common-weight-$k$ forms $\theta_i$ into a point map $\varphi$ with $\varphi(y)=d(F)^k(\theta_i(F))_i$ and identifying point cones with `w915899` ([`P.M20114 12`](../Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean#L18)) and equation loci with `w381933` ([`P.M20114 11`](../Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean#L17)) (`P.M09161 56–69`).
    At `P.M09161 70–80`, `cl` shows every cone zero locus is $\Gamma\cap\Gamma(M)$-closed by replacing each $P\in\mathcal G$ with its homogeneous components of degree $m\le\deg P$: `w211252` ([`P.M22991 15–22`](../Edition/P/SpecialPoints/H/HomogeneousFormsAndCoordinateEstimates.lean#L21-L28)) produces forms of weight $km$, and `v532100` ([`P.M45754 67–79`](../Edition/P/SpecialPoints/A/AlgebraicPolynomialEquationDescent.lean#L73-L85)) trades vanishing on all nonzero scalings for vanishing of each homogeneous part, canceling $(d(F)^k)^m\ne 0$.
    Conversely, `EquationHeightBound` writes every $\Gamma\cap\Gamma(M)$-closed set as a cone zero locus (`P.M09161 81–82`), and `zc` (`P.M09161 83–86`) specializes any `CutOutOverIntegers` locus of size $a\le x$ (with $65536\le x$ and $r\le x$) into a family of complex polynomials satisfying `v071449` at $\alpha_3(x)$ via `w313822` ([`P.M15253 45–49`](../Edition/P/SpecialPoints/I/ImportedThetaModelComparison.lean#L51-L55), scale $\alpha_2(x)$) and `v600458` ([`P.M22991 48–51`](../Edition/P/SpecialPoints/H/HomogeneousFormsAndCoordinateEstimates.lean#L54-L57)).
-   `P.M09161 87–101` sets $R=A(A(b+s))\ge 65536$, $N=A^{\circ 3}(R)=A^{\circ 5}(b+s)$ and $E=A^{\circ 12}(b+s)$. Because $A$ satisfies `GroundRelation`, `w349825` ([`P.M67588 27–29`](../Edition/P/SpecialPoints/I/IteratedScalesAndCoordinateBounds.lean#L32-L34), $\alpha_j(x)\le F^{\circ m}(x)$ for $j\le 9m$) gives $A(\alpha_j(R))\le N$ for $j\le 18$ and $\alpha_j(N)\le A^{\circ 7}(N)=E$ for $j\le 63$.
+   `P.M09161 87–101` sets $R=A(A(b+s))\ge 65536$, $N=A^{\circ 3}(R)=A^{\circ 5}(b+s)$ and $E=A^{\circ 12}(b+s)$. Because $A$ satisfies `MonotoneWithAckermannLowerBound`, `w349825` ([`P.M67588 27–29`](../Edition/P/SpecialPoints/I/IteratedScalesAndCoordinateBounds.lean#L32-L34), $\alpha_j(x)\le F^{\circ m}(x)$ for $j\le 9m$) gives $A(\alpha_j(R))\le N$ for $j\le 18$ and $\alpha_j(N)\le A^{\circ 7}(N)=E$ for $j\le 63$.
    [`P.M09161 102–118`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L107-L123) specializes $V$ at $R$ to $\mathcal V$ (bound $\alpha_3(R)$) and calls `w801345` ([`P.M01072 69–80`](../Edition/P/SpecialPoints/D/DefinabilityOverCountableFields.lean#L75-L86)) with the proved primitive-element theorem `w397363` ([`P.M90223 19`](../Edition/P/SpecialPoints/C/CoreQuantitativeTheoremAssembly.lean#L24)) to obtain a countable number field $K$ (zero transcendental generators, degree $\le\alpha_4(R)$) containing every algebraic number of size $\le\alpha_3(R)$, including $\zeta$ (size $\le\alpha_2(R)$) and all coefficients of $\mathcal V$.
    Applying `ModelBound` at $(\delta=\alpha_3(R),\,D=\alpha_4(R),\,e=1)$ (using $0<1$ and $D^{1/1}=D$), `v407895` ([`P.M22991 52–54`](../Edition/P/SpecialPoints/H/HomogeneousFormsAndCoordinateEstimates.lean#L58-L60)) gives $C(\alpha_3(R),1)\,\alpha_4(R)\le\alpha_9(R)$, bounding the optimal count by $\alpha_9(R)\le N\le E$.
    For each optimal $W$, its least containing special set $S$ has complexity at most $\omega_0:=(C(\alpha_3(R),1)\,\alpha_4(R))^{A(A(s))}\in\mathbb N$; since $A(A(s))\le R$, two growth steps give $\omega_0+A(s)\le\alpha_{11}(R)$ and hence $A(\omega_0+A(s))\le N$ ($11\le 18$). Applying `w073293` to $S$ and `zc` at $N$ encodes $Z=\Gamma(M)\cdot S$ by $\mathcal S$ at bound $\alpha_3(N)$, and lines 117–118 realize $V\cap Z$ via $\mathcal V\cup\mathcal S$.
@@ -149,11 +149,11 @@ These choices precede the quantifiers over $\Gamma,V,b$.
 * **Equations** ([**H** 376–378](../Edition/Statements/ZilberPinkHeights.lean#L376-L378)). For every bracket-stable rational subspace $U$ spanned by vectors of height at most $\omega$, the $\Lambda$-saturation of its domain has equations of size $B(\omega+s)$. This clause does not require $D.u\subseteq U$ or even a nonempty domain.
 * **Heights** ([**H** 380–381](../Edition/Statements/ZilberPinkHeights.lean#L380-L381)). For every arithmetic $\Gamma\supseteq\Lambda$ and every $\Gamma$-closed $V$ with a size-$b$ presentation, the optimal subvarieties are finite in number, at most $B(b+s)$, and each has a presentation of that size. This clause includes no separate bound for coordinate ratios.
 
-[`P.M96381 20–31`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L25-L36) (`w963095` and `w580392`) applies `w791585` ([`P.M98842 147–267`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L273)), discharging all eight framework inputs and all nine inputs parameterized by a growth function $F:\mathbb N\to\mathbb N$ (satisfying `GroundRelation F` and $F(x)\le\operatorname{ack}(23,x)$ for $x\ge 65536$) and scheme $S$, with the analytic input supplied by `w001137.both` in [`P.M90928 11`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L16).
+[`P.M96381 20–31`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L25-L36) (`w963095` and `w580392`) applies `w791585` ([`P.M98842 147–267`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L273)), discharging all eight framework inputs and all nine inputs parameterized by a growth function $F:\mathbb N\to\mathbb N$ (satisfying `MonotoneWithAckermannLowerBound F` and $F(x)\le\operatorname{ack}(23,x)$ for $x\ge 65536$) and scheme $S$, with the analytic input supplied by `w001137.both` in [`P.M90928 11`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L16).
 
-* **Auxiliary level $M$ and scale budget $Q$ ([`P.M98842 150–178`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L156-L184) and [`P.M98842 133–143`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L139-L149)).** `w861712` ([`P.M98842 145–146`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L151-L152)) applied at $(s+65536,N)$ (using $0<N\le s$) sets $R=F(s+65536)$ and produces natural numbers $g,r$, an ambient datum $\mathcal B$ (written `B` in the source, distinct from $B(s)$ above) and an embedding $e$ with map $e.\sigma$. Writing $E_0(x)=x$ and $E_{k+1}(x)$ for the $E_k(x)$-fold exponential tower $u\mapsto 2^u$ starting at $E_k(x)$ (`w731930` / `slotDegree` successor step at [`P.M58304 10`](../Edition/P/AdditionalResults/I/IteratedExponentialTowerCalculus.lean#L15), with `E_succ`/`E_zero` at [`P.M58304 22–23`](../Edition/P/AdditionalResults/I/IteratedExponentialTowerCalculus.lean#L27-L28)), `P.M98842 154` sets $M=N\cdot(E_9(g+65536)+F(R))!$. This gives $0<M$, the divisibility condition `v080436` ($0<M$ and $E_k(g+65536)!\mid M$, [`P.M28939 15`](../Edition/P/AdditionalResults/E/EffectiveOptimalSubvarietyInputs.lean#L20)) for every $k\le 9$, $3\mid M$ (since $3\le E_9(g+65536)$), and $N\cdot F(R)!\mid M$. `P.M98842 161` produces a compatible subgroup $\Lambda$ of index at most $F(R+M)$; combining `v080436 9 g M`, level compatibility of $\Lambda$, and $R!\mid F(R)!\mid M$ (from $R<F(R)$) shows every $\gamma\in\Lambda$ satisfies $\gamma\equiv I\pmod N$ (`P.M98842 220`). With coordinate type $\kappa=\mathrm{PreservesUpper}\;g\;r\;M\times\mathrm{Fin}\;((S.C\;\mathcal B.D).r\;M)$ and auxiliary coordinate map $\Theta$, `P.M98842 163` sets $Q=|\kappa|+1+(E_{95}(M)+R)$ and `P.M98842 164–177` prove $Q\le F^{\circ 12}(s+65536)$. For every $\delta\in\mathbb N$, `w330328` (`P.M98842 133–143`) combines $\delta+Q\le F^{\circ 13}(\delta+s+65536)$ with $F^{\circ 22}(\delta+s+65536)\le\operatorname{ack}(24,\delta+s+65536+22)$ ([`P.M27493 33–39`](../Edition/P/SpecialSubvarieties/A/AckermannIterateBounds.lean#L39-L45)) and $\delta+s+65558\le\operatorname{ack}(26,\delta+s)$ to prove the fixed-$9$ bound $F^{\circ 9}(\delta+Q)\le B(\delta+s)$; `hChain` (`w379032`, [`P.M98842 178`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L184)) then lowers $9$ to any $i\le 9$ via `iterate_mono_count`, giving $F^{\circ i}(\delta+Q)\le B(\delta+s)$. Since $20\le 27=9\cdot 3$, `GroundRelation` also gives $\alpha_{20}(F^{\circ i}(y))\le F^{\circ(3+i)}(y)$ (`P.M98842 194–195`).
+* **Auxiliary level $M$ and scale budget $Q$ ([`P.M98842 150–178`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L156-L184) and [`P.M98842 133–143`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L139-L149)).** `w861712` ([`P.M98842 145–146`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L151-L152)) applied at $(s+65536,N)$ (using $0<N\le s$) sets $R=F(s+65536)$ and produces natural numbers $g,r$, an ambient datum $\mathcal B$ (written `B` in the source, distinct from $B(s)$ above) and an embedding $e$ with map $e.\sigma$. Writing $E_0(x)=x$ and $E_{k+1}(x)$ for the $E_k(x)$-fold exponential tower $u\mapsto 2^u$ starting at $E_k(x)$ (`w731930` / `slotDegree` successor step at [`P.M58304 10`](../Edition/P/AdditionalResults/I/IteratedExponentialTowerCalculus.lean#L15), with `E_succ`/`E_zero` at [`P.M58304 22–23`](../Edition/P/AdditionalResults/I/IteratedExponentialTowerCalculus.lean#L27-L28)), `P.M98842 154` sets $M=N\cdot(E_9(g+65536)+F(R))!$. This gives $0<M$, the divisibility condition `v080436` ($0<M$ and $E_k(g+65536)!\mid M$, [`P.M28939 15`](../Edition/P/AdditionalResults/E/EffectiveOptimalSubvarietyInputs.lean#L20)) for every $k\le 9$, $3\mid M$ (since $3\le E_9(g+65536)$), and $N\cdot F(R)!\mid M$. `P.M98842 161` produces a compatible subgroup $\Lambda$ of index at most $F(R+M)$; combining `v080436 9 g M`, level compatibility of $\Lambda$, and $R!\mid F(R)!\mid M$ (from $R<F(R)$) shows every $\gamma\in\Lambda$ satisfies $\gamma\equiv I\pmod N$ (`P.M98842 220`). With coordinate type $\kappa=\mathrm{PreservesUpper}\;g\;r\;M\times\mathrm{Fin}\;((S.C\;\mathcal B.D).r\;M)$ and auxiliary coordinate map $\Theta$, `P.M98842 163` sets $Q=|\kappa|+1+(E_{95}(M)+R)$ and `P.M98842 164–177` prove $Q\le F^{\circ 12}(s+65536)$. For every $\delta\in\mathbb N$, `w330328` (`P.M98842 133–143`) combines $\delta+Q\le F^{\circ 13}(\delta+s+65536)$ with $F^{\circ 22}(\delta+s+65536)\le\operatorname{ack}(24,\delta+s+65536+22)$ ([`P.M27493 33–39`](../Edition/P/SpecialSubvarieties/A/AckermannIterateBounds.lean#L39-L45)) and $\delta+s+65558\le\operatorname{ack}(26,\delta+s)$ to prove the fixed-$9$ bound $F^{\circ 9}(\delta+Q)\le B(\delta+s)$; `hChain` (`w379032`, [`P.M98842 178`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L184)) then lowers $9$ to any $i\le 9$ via `iterate_mono_count`, giving $F^{\circ i}(\delta+Q)\le B(\delta+s)$. Since $20\le 27=9\cdot 3$, `MonotoneWithAckermannLowerBound` also gives $\alpha_{20}(F^{\circ i}(y))\le F^{\circ(3+i)}(y)$ (`P.M98842 194–195`).
 
-* **Saturated images, empty domains and the model ([`P.M98842 196–241`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L202-L247)).** Letting $X_D$ denote the hermitian domain of $D$, write $\widehat W:=\{p\in\mathcal B.X\;r\mid\exists\mu\in W,\,\Theta(p)=t\,\Theta(e.\sigma(\mu))\text{ for some }t\in\mathbb C^\times\}$ (`v609327`, [`P.M34877 15`](../Edition/P/SpecialSubvarieties/S/SymplecticGrowthComponentBounds.lean#L21); note the reading edition’s [`Orthogonal2`](../Edition/P/Siegel/S/SiegelThetaAndLieDomainFoundations.lean#L30) (`P.M64548 25`) denotes nonzero scalar proportionality, with transitivity proved in [`P.M98842 73–76`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L79-L82)), and let $\pi^{-1}(Z):=\{\mu\in X_D\mid e.\sigma(\mu)\in Z\}$ (`v024928`, [`P.M73714 37`](../Edition/P/SpecialPoints/O/OptimalSubvarietyPullbackTransfer.lean#L42)).
+* **Saturated images, empty domains and the model ([`P.M98842 196–241`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L202-L247)).** Letting $X_D$ denote the hermitian domain of $D$, write $\widehat W:=\{p\in\mathcal B.X\;r\mid\exists\mu\in W,\,\Theta(p)=t\,\Theta(e.\sigma(\mu))\text{ for some }t\in\mathbb C^\times\}$ (`v609327`, [`P.M34877 15`](../Edition/P/SpecialSubvarieties/S/SymplecticGrowthComponentBounds.lean#L21); note the reading edition’s [`NonzeroScalarProportional`](../Edition/P/Siegel/S/SiegelThetaAndLieDomainFoundations.lean#L30) (`P.M64548 25`) denotes nonzero scalar proportionality, with transitivity proved in [`P.M98842 73–76`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L79-L82)), and let $\pi^{-1}(Z):=\{\mu\in X_D\mid e.\sigma(\mu)\in Z\}$ (`v024928`, [`P.M73714 37`](../Edition/P/SpecialPoints/O/OptimalSubvarietyPullbackTransfer.lean#L42)).
   By `w465404` ([`P.M98842 21–66`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L27-L72), invoking `v939934` in [`P.M73714 39–80`](../Edition/P/SpecialPoints/O/OptimalSubvarietyPullbackTransfer.lean#L44-L85)), whenever $V$ is closed for the trivial-unipotent datum $D.\mathrm{trivialValue2}$ and $\Lambda$, $\widehat V$ is closed in $\mathcal B.X\;r$, $\pi^{-1}(\widehat V)=V$, and every $(D.\mathrm{trivialValue2},\Lambda)$-optimal $W_0\subseteq V$ equals $\pi^{-1}(W')$ for some optimal $W'\subseteq\widehat V$.
   For every $y\ge Q$ and bracket-stable rational subspace $U$ spanned by vectors of height $\le y$, `hU` (lines 196–209) proves that $\widehat{\operatorname{dom}(U)}$ is closed in $\mathcal B.X\;r$ and has `w671894`-definable cone at scale $F^{\circ 2}(y)$ (`w688233`, [`P.M24587 11`](../Edition/P/SpecialSubvarieties/F/FinitenessStatementInterfaces.lean#L17)): when $\operatorname{dom}(U)=\emptyset$ (lines 198–200), $\widehat{\emptyset}=\emptyset$ is closed by Noetherianity and vacuously definable; when $\mu\in\operatorname{dom}(U)$ exists (lines 201–209), the embedding produces an admissible subspace whose level-$M$ orbit saturation equals $\widehat{\operatorname{dom}(U)}$ (hence closed), bounded in size by $F(y)$, and `w679305.1` ([`P.M24587 21–24`](../Edition/P/SpecialSubvarieties/F/FinitenessStatementInterfaces.lean#L27-L30)) yields definability at $F(F(y))=F^{\circ 2}(y)$.
   Applying `hU` to $U=\top$ (spanned by standard basis vectors of height $1\le Q$, giving $\operatorname{dom}(\top)=X_D$) establishes the same two properties for $\widehat{X_D}$ at scale $F^{\circ 2}(y)$ (`hT`, lines 210–215).
@@ -385,7 +385,7 @@ its construction, and how `HeightsBridge.of` turns the three internal results
 into the conjunction in `Statements.ZilberPinkHeights` (H 392–393, cited at the
 top of this guide).
 
-**The proposition.** `AnalyticNumberTheoryHypotheses.OrthogonalToBoth`
+**The proposition.** `AnalyticNumberTheoryHypotheses.ExplicitZetaAndFrobeniusBounds`
 ([`P.M50461 14–16`](../Edition/P/SpecialSubvarieties/U/UniformZetaAndFrobeniusHypotheses.lean#L19-L21))
 is a structure with two fields, and nothing else:
 
@@ -405,35 +405,35 @@ is a structure with two fields, and nothing else:
   with $\log$ real (`Real.log`) and exponent exactly $24$
   ([`P.M50461 10–13`](../Edition/P/SpecialSubvarieties/U/UniformZetaAndFrobeniusHypotheses.lean#L15-L18)).
 
-There is no relation between the two fields: the first field name
-(`finite_coord_valuations_below_one` in the reading edition) does not describe
-the region, and the exponent $24$ is independent of $\delta$.
+The field `zeroFreeRegion` controls zeros, and `ch` gives the Frobenius prime. The exponent $24$ is independent of $\delta$.
+The [conversion](../Edition/P/SpecialSubvarieties/C/CombinedInputWithConstant.lean#L9-L11) to `AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds`
+keeps the region and supplies $24$ as the [witness for the exponent](../Edition/P/SpecialSubvarieties/Z/ZeroFreeRegionFrobeniusInputs.lean#L16-L23).
 
 **Construction of the closed term.** `EffectiveChebotarev.both_of_compatible`
 ([`P.M06673 5–7`](../Edition/P/SpecialSubvarieties/C/CompatibleAnalyticInputAssembly.lean#L10-L12))
-builds the structure from stage hypotheses $H$ with $\delta$ fixed to the
+builds the structure from `H : ChebotarevAnalyticInputs` with $\delta$ fixed to the
 literal $1/2$ (so the region is $\operatorname{Re}s>1-\tfrac12$): for each $K$ it
-takes the quadruple $\langle Z,a,b,c\rangle$ supplied by $H$'s internal bound at
+takes the quadruple $\langle Z,a,b,c\rangle$ supplied by `H.dedekindZeros` at
 $K$ and returns $\langle Z, a.\mathrm{differentiableOn}, b, \ldots\rangle$, the
 last component re-applying $c$ with its region hypothesis closed by `linarith`.
 The second field is the effective-Chebotarev conclusion applied to
 `frobenius_count_bound_of_stages H`. Then `both` ([`P.M06673 8`](../Edition/P/SpecialSubvarieties/C/CompatibleAnalyticInputAssembly.lean#L13))
-is `both_of_compatible` at the already-established stage hypotheses: a proof
-term with **no arguments**. Every use below passes this one term; no height
-theorem re-opens the analytic input.
+is `both_of_compatible` applied to [`chebotarev_analytic_inputs`](../Edition/P/AuxiliaryBounds/S/StageHypothesesFromFieldCriterion.lean#L15).
+The resulting term takes **no arguments**. Each height theorem below uses
+this term directly.
 
 **The Frobenius count bound.** `frobenius_count_bound_of_stages`
 ([`P.M90265 12–16`](../Edition/P/SpecialSubvarieties/E/ExplicitFrobeniusCountFromStages.lean#L17-L21))
 proves `chebotarevCountingBound 2` from the stage hypotheses $H$.
 For a Galois extension $L/K$ of number fields, a fixed $\sigma\in\operatorname{Gal}(L/K)$ and $x\ge2$, the [count](../Edition/P/Analytic/F/FrobeniusPrimeSetsAndHeckeGRH.lean#L17-L23) includes prime ideals of $K$ of norm at most $x$ with a prime above them in $L$ having trivial inertia and arithmetic Frobenius $\sigma$. If $\delta$ is the conjugacy-class density, the absolute difference between this count and $\delta\operatorname{Li}(x)$ is at most $2\delta\sqrt{x}(\log|\mathrm{disc}\,L|+[L:\mathbb Q]\log x)$
 ([`P.M62015 22–26`](../Edition/P/SpecialSubvarieties/E/EffectiveNumberTheoryStatements.lean#L28-L32)).
-The proof applies `abelian_chebotarev_three_halves` to five [fields of $H$](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L86-L92), namely `base_analytic_result`, `internalBound`, `secondInput2`, `order` and `hCoprime3`.
+The proof applies `abelian_chebotarev_three_halves` to five [fields of $H$](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L86-L92), namely `zetaFunctionalEquation`, `dedekindZeros`, `heckeContinuation`, `order` and `galoisRealization`.
 For commutative $\operatorname{Gal}(L/K)$ this gives the [abelian counting bound](../Edition/P/SpecialSubvarieties/A/AbelianChebotarevBoundStatements.lean#L16-L20) with constant $3/2$
 ([`P.M20001 20–21`](../Edition/P/SpecialSubvarieties/A/AbelianChebotarevThreeHalvesBound.lean#L26-L27)).
 It then applies `chebotarev_bound_of_abelian`, which turns an abelian bound with constant $C\ge3/2$ into the general bound with constant $C+1/2$
 ([`P.M50899 199–200`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L204-L205)).
 The side condition $3/2\le C$ is closed by `le_refl (3/2)`, so $C$ is exactly $3/2$, and `norm_num` rewrites $3/2+1/2$ to the stated $2$.
-The remaining field of $H$, `baseInput9` (the Dirichlet GRH hypothesis), does not enter this proof.
+The remaining field of $H$, `dirichletZeros` (the Dirichlet GRH hypothesis), does not enter this proof.
 
 **The analytic factors for the abelian bound.** In [`exists_abelian_character_factors`](../Edition/P/SpecialSubvarieties/A/AbelianCharacterAnalyticFactors.lean#L34-L40) (`P.M54436 29–35`, archive `v278763`), write $G=\operatorname{Gal}(L/K)$ and let $\Xi_K,\Xi_L$ be the chosen completed Dedekind witnesses. For each nontrivial character $\psi$ of $G$, the realizing Hecke character is nonprincipal, so the proof chooses its entire completion. For the trivial character, it instead takes $\Xi_K(s)(|d_L|/|d_K|)^{s/2}$, where $d_F=\operatorname{disc} F$. The product of these factors is $\Xi_L(s)$ ([`P.M54436 37–48`](../Edition/P/SpecialSubvarieties/A/AbelianCharacterAnalyticFactors.lean#L42-L53)).
 
@@ -558,10 +558,10 @@ The lower side of the Chebotarev estimate gives $\delta(\operatorname{Li}(x)-\ma
 For $m=[L:K]=|\operatorname{Gal}(L/K)|$, [`one_le_conjDensity_mul_card`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L81-L86) (`P.M45190 76–81`) gives $\delta m\ge1$ because the conjugacy class contains $\sigma$.
 Since $W\ge0$, the strict cutoff inequality gives $I-\mathcal E>0$ for $I=\operatorname{Li}(x)$. Multiplying the count inequalities by $m$ puts $I-\mathcal E\le\delta m(I-\mathcal E)\le mc\le2nW$, where $n=m[K:\mathbb Q]$. This contradicts $2nW<I-\mathcal E$, so the requested prime $p\le T^{24}$ exists ([`P.M45190 187–208`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L192-L213)).
 
-**Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
+**Where the zeros lie.** The field `dedekindZeros` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
-the type of one of the six fields of `satisfiesStageHypotheses`
+the type of one of the six fields of `ChebotarevAnalyticInputs`
 ([fields](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L86-L92)).
 For every number field $K$ it supplies $Z:\mathbb C\to\mathbb C$ with the following properties.
 
@@ -584,9 +584,9 @@ The critical line therefore supplies $\delta=1/2$ directly.
 The same field is one of the five inputs to
 `abelian_chebotarev_three_halves` above.
 
-**How the stage hypotheses are built.** `stage_hypotheses_hold`
+**How the Chebotarev inputs are built.** `chebotarev_analytic_inputs`
 ([`P.M85766`](../Edition/P/AuxiliaryBounds/S/StageHypothesesFromFieldCriterion.lean#L15))
-applies `stage_hypotheses_of_field_criterion` to
+applies `chebotarev_inputs_of_dedekind_zero_free_region` to
 `ZeroEstimates.main_statement_proof`. The second term
 ([`P.M26845`](../Edition/P/AuxiliaryBounds/Q/QuantitativeFieldCriterionAssembly.lean#L26-L27))
 has type `dedekindZeroFreeRightOfHalf`
@@ -595,10 +595,10 @@ for every number field $K$, some continuation of $(s-1)\zeta_K(s)$ to
 $\operatorname{Re}s>1/2$ is nonzero there.
 Its proof, through the field criterion, is used by statement.
 
-`stage_hypotheses_of_field_criterion`
+`chebotarev_inputs_of_dedekind_zero_free_region`
 ([`P.M87109`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromFieldCriterion.lean#L13-L17))
 first turns that input into `internalERH`.
-It passes the established functional equation `base_analytic_result` and the
+It passes the established functional equation `dedekind_zeta_functional_equation` and the
 zero-free input to `PairBounds2.internal_erh_of_field_criterion`
 ([`P.M39250`](../Edition/P/SpecialSubvarieties/D/DedekindERHFromFieldCriterion.lean#L19-L51)).
 For a field $K$, that proof takes the witness $W$ from the zero-free input.
@@ -639,14 +639,14 @@ The two functions agree on the open set $\operatorname{Re}s>1$, which contains t
 The symmetry used to move a zero from $s$ to $1-s$ is the second clause of the chosen witness
 ([`completedZeta_one_sub`](../Edition/P/Analytic/H/HeckeMangoldtAndCompletedZeta.lean#L53-L54), `P.M58045 48–49`).
 
-The result then goes to `stage_hypotheses_of_internal_erh`
+The result then goes to `chebotarev_inputs_of_dedekind_erh`
 ([`P.M31378`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L12-L16)),
 which derives the Dirichlet GRH field from `internalERH` and calls
-`stage_hypotheses_of_grh_erh`
+`chebotarev_inputs_of_dirichlet_grh_and_erh`
 ([`P.M97855`](../Edition/P/SpecialSubvarieties/S/StageHypothesesAssembly.lean#L15-L16)).
 That last step is a six-part tuple.
 It fills the six fields in order with the two derived inputs, then
-`base_analytic_result`, `character_result`,
+`dedekind_zeta_functional_equation`, `character_result`,
 `completed_hecke_growth_bound_holds` and `exists_character_of_extension`.
 Those four established inputs are used by statement.
 
@@ -1026,7 +1026,7 @@ neither pure proof repeats.
 ([`P.M69385 6–10`](../Edition/P/SpecialSubvarieties/D/DoubleExponentialReductionChoice.lean#L12-L16))
 has the form: for any proposition $P$ and any $k$ producing $P$ from a growth
 function $F$ with `ReductionInputs F` and `BoundedFormProperty F` (reading name
-`hBetaLe5.BoundedFormProperty`), the conclusion $P$ holds. It sets
+`ThetaCoordinateBounds.BoundedFormProperty`), the conclusion $P$ holds. It sets
 $o:=\langle h\rangle$, eliminates the source choice to obtain $S$ and $n$, writes
 `use 14`, and applies $k$ at $F':=\mathrm{hxPolar}^{[900]}F$: the resulting
 `ReductionInputs F'` has most components transported by `.at g l 900` (the second
@@ -1036,7 +1036,7 @@ different $P$; the iterate count $900$ and the literal $14$ belong to this choic
 
 **Existence caller.** [`P.M50948 5–6`](../Edition/P/SpecialSubvarieties/P/PureModelHeightAssembly.lean#L10-L11)
 defines the two internal pure existence theorems as one-line functions of
-$h:\mathrm{OrthogonalToBoth}$: `joint_input_consequence h` calls the pair
+`h : ExplicitZetaAndFrobeniusBounds`. Here `joint_input_consequence h` calls the pair
 construction (next paragraph) at the fixed pair proof `pair2`, and
 `importedPureModelHeightsProof h` calls `ThetaEval.everyAtom.htSpec` at
 `to_combined_input h` on `joint_input_consequence h`. The pair proof has type
@@ -1137,8 +1137,8 @@ supplied-model transfer above uses twice.
 The mixed proof body traced above is `final_assembly6`/`w791585`
 ([`P.M98842 147–149`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L155)):
 eight plain inputs, then nine inputs parameterized by a growth function
-$F$ (with `GroundRelation F` and $F(R)\le\mathrm{ack}(23,R)$ whenever
-`ContainsSpecialLinear2 R`) and a scheme $S$: seventeen explicit arguments. This
+$F$ (with `MonotoneWithAckermannLowerBound F` and $F(R)\le\mathrm{ack}(23,R)$ whenever
+`ScaleAtLeast65536 R`) and a scheme $S$: seventeen explicit arguments. This
 section traces only where that caller in `P.M96381` gets each one; it does not
 repeat the $P.M98842$ argument.
 
@@ -1151,7 +1151,7 @@ core hypotheses $x$). Everything after that is $x$-dependent wiring.
 Inside `statement_of_height_inputs` ([`P.M96381 20–30`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L25-L35))
 the preparation is completely explicit:
 
-* `hx` is `hJT (exp_mul_exp_heisenberg …) (up (projectiveNumerator x) 19 930) (frameMatrix_branch_conditions x).1`,
+* `hx` is `hJT (exp_mul_exp_heisenberg …) (up (projectiveNumerator x) 19 930) (frame_bounds_of_core_hypotheses x).1`,
   where `exp_mul_exp_heisenberg` takes six named inputs — note $930$ here, not $940$ below.
 * `hAux` is an `intStep` (tensor/polynomial and rational-image/canonical-height
   parameters) at `firstRadius.embed2 … F S g p.nm`, applied to `projectiveNumerator x`.
@@ -1165,7 +1165,7 @@ The packaging step is the six-deep `hAnalytic2` nesting
 `hAnalytic2 (up … 19 940) (hAnalytic2 (up … 19 940) … ) _ g le_rfl`, packaging
 the seven `up`-wrapped inputs in order: `projectiveNumerator x`,
 `six_level_three_step_bound`, `group_compatibility_of_lifts`,
-`(frameMatrix_branch_conditions x).2`, `hx`, `hAux`, `sz`. It destructures to a
+`(frame_bounds_of_core_hypotheses x).2`, `hx`, `hAux`, `sz`. It destructures to a
 package $p$ plus six further components. The second of the seven (first named step theorem after `projectiveNumerator x`),
 `six_level_three_step_bound` ([`P.M96381 15–19`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L20-L24)),
 is itself an `intStep` whose function, given the embedding data
@@ -1181,13 +1181,13 @@ The final application passes, in order: `smul_up_eq_self`,
 (the descent theorem at sixteen explicit inputs: the geometric/arithmetic inputs,
 two named theorems, and `⟨⟩` applications), `theta_base_compat`, and
 `closedness_statement` — the eight plain inputs — then
-$p.\mathrm{inducedMap.toGroundRelation}$ (`GroundRelation F`), the function
+$p.\mathrm{inducedMap.toMonotoneWithAckermannLowerBound}$ (`MonotoneWithAckermannLowerBound F`), the function
 `fun R r => (fin … R r).trans (ack_mono_left R …)` as the $\mathrm{ack}(23,\cdot)$
 bound (three `by decide` side conditions as written), $p.\mathrm{nm}$, and finally
 the six packaged components in the order obtained above, occupying the six
 remaining $F,S$-parameterized slots in the signature's order.
 
-Not traced here: the proofs of `hJT`, `firstRadius.embed2`, `SupClosureSizeProof`, the packaging machinery, or `opt` — proved inputs wired at the cited positions. Verified is the complete positional discharge (eight plain arguments, $\mathrm{GroundRelation}$, the displayed `fin`-transitivity bound, $p$ and its six components), after which `final_assembly6` needs no further hypothesis, matching the choices-before-$\forall\Gamma,V,b$ structure above.
+Not traced here: the proofs of `hJT`, `firstRadius.embed2`, `SupClosureSizeProof`, the packaging machinery, or `opt` — proved inputs wired at the cited positions. Verified is the complete positional discharge (eight plain arguments, $\mathrm{MonotoneWithAckermannLowerBound}$, the displayed `fin`-transitivity bound, $p$ and its six components), after which `final_assembly6` needs no further hypothesis, matching the choices-before-$\forall\Gamma,V,b$ structure above.
 
 ## Read the original
 

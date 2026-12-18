@@ -82,7 +82,7 @@ theorem valuation_eval_one_of_dvd {O : ValuationSubring K} {g G : K[X]} {x : K} 
   rwa [e₀, eval_mul, eval_C, map_mul, li, mul_one] at b
 end
 
-theorem discriminant_estimates_le_bound (x : ℕ) (h : 2 ≤ x) : x ≤ x ^ 4 ∧ (x ^ 4 + 1) ^ (3 * x ^ 4 + 2) ≤ x ^ x ^ 9 := by
+theorem le_pow_four_and_pow_le_pow_pow (x : ℕ) (h : 2 ≤ x) : x ≤ x ^ 4 ∧ (x ^ 4 + 1) ^ (3 * x ^ 4 + 2) ≤ x ^ x ^ 9 := by
   have a : x ≤ x ^ 4 := Nat.le_self_pow (by omega) x
   have b : x ^ 4 + 1 ≤ x ^ 5 := by rw [pow_succ x 4]; nlinarith
   have c : 2 ^ 5 ≤ x ^ 5 := Nat.pow_le_pow_left h 5
@@ -100,7 +100,7 @@ theorem singleton_height_iff_multiplier {k K ι : Type} [Field k] [Field K] [Alg
     · rw [← e, ← map_mul, Subsingleton.elim i 0]
       exact b O o
 
-theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (effective_charts_of_local_approximation : UniformPoints2.W.blockCoordinatesCharacterize) (cast_val_of_dvd : UniformPoints2.W.PeriodRepresentationOfChartBounds) (imported_height_bound_criterion2 : UniformPoints2.W.MonicResolventBound) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) {k F K : Type} [Field k] [CharZero k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K]
+theorem exists_bounded_approximable_family (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (hRationalExtension : UniformPoints2.W.ApproximableFamilyRationalExtension) (hFiniteExtension : UniformPoints2.W.ApproximableFamilyFiniteExtension) (imported_height_bound_criterion2 : UniformPoints2.W.MonicResolventBound) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) {k F K : Type} [Field k] [CharZero k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K]
     [IsScalarTower k F K] {n d S B : ℕ} (al : ApproximableBySmallSet n S B) (d2 : 2 ≤ d) (nd : n ≤ d) (hS : (d + 1) ^ (3 * d + 2) ≤ S) {z : Fin (n + 1) → K} {y : Fin n → F}
     (e : ∀ i, algebraMap F K (y i) = z i.succ) (tb : IsTranscendenceBasis k z) (fg : FinitelyGeneratedExtension k K) (top : adjoin k (range y) = ⊤) (tr : Transcendental F (z 0)) {T : Set K}
     {p : MvPolynomial (Fin (n + 1)) k} (p0 : p ≠ 0) (pd : p.totalDegree ≤ d) (hp : ∀ O, Over k O → (∀ i, z i ∈ O) → O.valuation (MvPolynomial.aeval z p) = 1 →
@@ -125,7 +125,7 @@ theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.
   obtain ⟨c, hLeadCoeff⟩ : ∃ c, P.leadingCoeff = c := ⟨_, rfl⟩
   have c0 : c ≠ 0 := hLeadCoeff ▸ leadingCoeff_ne_zero.2 P0
   have hCVal : DegreeBound2 k y d c := hLeadCoeff ▸ hCoeffVal _
-  obtain ⟨f, A, N, hCoordForm, hDenom, fd, ne, hOffset, hCoordWeight, hb⟩ := imported_height_bound_criterion2 k F d (P * C c⁻¹) (hLeadCoeff ▸ monic_mul_leadingCoeff_inv P0) ((natDegree_mul_C_le _ _).trans hDegreeLe)
+  obtain ⟨f, A, N, hCoordForm, hfNatDegreePos, fd, ne, hACardLe, hDivProdPow, hb⟩ := imported_height_bound_criterion2 k F d (P * C c⁻¹) (hLeadCoeff ▸ monic_mul_leadingCoeff_inv P0) ((natDegree_mul_C_le _ _).trans hDegreeLe)
   obtain ⟨u, hUEq⟩ : ∃ u, (d + 1) ^ (3 * d) = u := ⟨_, rfl⟩
   have u1 : d.factorial ≤ u := (Nat.factorial_le_pow d).trans ((Nat.pow_le_pow_left (Nat.le_succ d) d).trans (hUEq ▸ Nat.pow_le_pow_right (by omega) (by omega)))
   have hDLeU : d ≤ u := (Nat.self_le_factorial d).trans u1
@@ -154,7 +154,7 @@ theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.
       refine (Finset.card_insert_le _ _).trans (le_trans (Nat.add_le_add_right ((Finset.card_union_le _ _).trans (add_le_add (Finset.card_image_le.trans ?_)
         (Finset.card_image_le.trans ?_))) 1) (hCubeBound.trans hPowThreeLeS))
       · rw [Finset.card_univ, Fintype.card_fin]; omega
-      · rw [Finset.offDiag_card]; exact (Nat.sub_le _ _).trans (Nat.mul_le_mul hOffset hOffset), by
+      · rw [Finset.offDiag_card]; exact (Nat.sub_le _ _).trans (Nat.mul_le_mul hACardLe hACardLe), by
       simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image, Finset.mem_offDiag]
       rintro (h | ⟨i, -, h⟩ | ⟨q, h, h'⟩)
       · exact c0 h.symm
@@ -167,17 +167,17 @@ theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.
       · exact (hPow.mul (height_bound_coordinate i)).mono (by omega)
       · exact ((hScaledVal _ (.inl h.1)).sub2 (hScaledVal _ (.inl h.2.1))).mono (by omega))⟩
   obtain ⟨t, hAevalEq2⟩ : ∃ t, aeval (z 0) f = t := ⟨_, rfl⟩
-  have tt : Transcendental F t := hAevalEq2 ▸ tr.aeval f hDenom.ne' (by rw [hCoordForm.leadingCoeff]; exact one_mem _)
+  have tt : Transcendental F t := hAevalEq2 ▸ tr.aeval f hfNatDegreePos.ne' (by rw [hCoordForm.leadingCoeff]; exact one_mem _)
   have := UniformBounds2.charZero_of_algebra F F⟮t⟯
   have : IsScalarTower k F⟮t⟯ K := .of_algebraMap_eq fun _ => rfl
-  have c1 := effective_charts_of_local_approximation k F F⟮t⟯ n (AdjoinSimple.gen F t) A _ _ ((transcendental_algebraMap_iff (algebraMap F⟮t⟯ K).injective).1 tt)
+  have c1 := hRationalExtension k F F⟮t⟯ n (AdjoinSimple.gen F t) A _ _ ((transcendental_algebraMap_iff (algebraMap F⟮t⟯ K).injective).1 tt)
     (lift_injective _ (by rw [lift_adjoin_simple, lift_top]; rfl)) ne
     (fun a ha a' ha' h => by
       simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_union, Finset.mem_image, Finset.mem_offDiag]
       exact .inr (.inr ⟨(a, a'), ⟨ha, ha', h⟩, rfl⟩)) hXiIntCast
   have hShiftMonic : (f.map (algebraMap F F⟮t⟯) - C (AdjoinSimple.gen F t)).Monic := (hCoordForm.map _).sub_of_left (degree_C_le.trans_lt (by
     rw [hCoordForm.degree_map]
-    exact natDegree_pos_iff_degree_pos.1 hDenom))
+    exact natDegree_pos_iff_degree_pos.1 hfNatDegreePos))
   have hShiftRoot : aeval (z 0) (f.map (algebraMap F F⟮t⟯) - C (AdjoinSimple.gen F t)) = 0 := by
     rw [map_sub, aeval_map_algebraMap, aeval_C, hAevalEq2, AdjoinSimple.algebraMap_gen, sub_self]
   have mapSub : (f.map (algebraMap F F⟮t⟯) - C (AdjoinSimple.gen F t)).map (algebraMap F⟮t⟯ K) = f.map (algebraMap F K) - C t := by
@@ -191,7 +191,7 @@ theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.
       (B := (((algebraicClosure F⟮t⟯ K).restrictScalars F).restrictScalars k).toSubalgebra) (hAdjoinLe _ (mem_algebraicClosure_iff'.2 ⟨_, hShiftMonic, hShiftRoot⟩))
     have h2 : IsAlgebraic (algebraicClosure F⟮t⟯ K) a := h1
     exact h2.restrictScalars _⟩
-  have c2 := cast_val_of_dvd k F⟮t⟯ K (UniformBounds2.FinitelyGeneratedExtension.fin (UniformBounds2.FinitelyGeneratedExtension.top (k := k) (Ω := F⟮t⟯) (K := K) fg)) _ _ _ T c1 fun O o hu => by
+  have c2 := hFiniteExtension k F⟮t⟯ K (UniformBounds2.FinitelyGeneratedExtension.fin (UniformBounds2.FinitelyGeneratedExtension.top (k := k) (Ω := F⟮t⟯) (K := K) fg)) _ _ _ T c1 fun O o hu => by
     have h1 : ∀ τ ∈ insert c (Finset.univ.image y ∪ A.offDiag.image fun q => q.1 - q.2), O.valuation (algebraMap F K τ) = 1 := fun τ h => hu _ (.inl ⟨τ, h, rfl⟩)
     have h2 : ∀ a ∈ A, O.valuation (t - algebraMap F K a) = 1 := fun a h => hu _ (.inr ⟨a, h, rfl⟩)
     have h3 : ∀ i, algebraMap F K (y i) ∈ O := fun i => (O.valuation_le_one_iff _).1 (h1 _ (by simp)).le
@@ -216,7 +216,7 @@ theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.
         O.valuation (aeval (z 0) g) = 1 := fun g a b h => by
       rw [← eval_map_algebraMap]
       refine valuation_eval_one_of_dvd z0 (mem_lifts_ring_iff_coeff_mem.2 fun i => by rw [coeff_map]; exact a i) hProdPowMem
-        (by rwa [leadingCoeff_map]) (Polynomial.map_dvd _ (h.trans hCoordWeight)) ?_
+        (by rwa [leadingCoeff_map]) (Polynomial.map_dvd _ (h.trans hDivProdPow)) ?_
       rw [hMapProdPow, eval_pow, eval_prod, map_pow, map_prod, Finset.prod_eq_one, one_pow]
       intro a ha
       rw [eval_sub, eval_C, eval_map_algebraMap, hAevalEq2, h2 a ha]
@@ -232,11 +232,11 @@ theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.
       exact O.add_mem _ _ (natCast_mem O i) O.one_mem
     · rw [leadingCoeff_derivative, hCoordForm.leadingCoeff, one_mul, map_natCast]
       have a := (O.valuation_le_one_iff _).2 (o (f.natDegree : k)⁻¹)
-      rw [map_inv₀, map_natCast, map_inv₀, inv_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 hDenom.ne')))] at a
+      rw [map_inv₀, map_natCast, map_inv₀, inv_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 hfNatDegreePos.ne')))] at a
       exact le_antisymm ((O.valuation_le_one_iff _).2 (natCast_mem O _)) a
   obtain ⟨G, hG⟩ : ∃ G : Finset K, G = insert 1 (A.image (fun a => t - algebraMap F K a) ∪ Finset.image₂ (fun a a' => algebraMap F K (a - a')) A A) := ⟨_, rfl⟩
   have cG : G.card ≤ (d + 1) ^ 3 := ((congrArg Finset.card hG).trans_le (Finset.card_insert_le _ _)).trans ((Nat.add_le_add_right ((Finset.card_union_le _ _).trans
-    (add_le_add (Finset.card_image_le.trans hOffset) ((Finset.card_image₂_le _ _ _).trans (Nat.mul_le_mul hOffset hOffset)))) 1).trans hCubeBound)
+    (add_le_add (Finset.card_image_le.trans hACardLe) ((Finset.card_image₂_le _ _ _).trans (Nat.mul_le_mul hACardLe hACardLe)))) 1).trans hCubeBound)
   have sz : ∀ i, algebraMap F K (y i) ∈ range z := fun i => ⟨_, (e i).symm⟩
   have hCoeffValLe : ∀ a ∈ ↑A ∪ range f.coeff, DegreeBound2 k z (d * u) (algebraMap F K (c ^ u) * algebraMap F K a) := fun a ha => by rw [← map_mul]; exact (hScaledVal a ha).up sz
   have hScaledTValLe : DegreeBound2 k z (d * u + u) (algebraMap F K (c ^ u) * t) := fun O o => by
@@ -280,12 +280,12 @@ theorem normalize_with_positions (uniform_height_bound_rules : UniformPoints2.W.
     rw [map_div₀, map_mul]
     rfl
 
-theorem approximation_of_height_criteria (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (effective_charts_of_local_approximation : UniformPoints2.W.blockCoordinatesCharacterize) (cast_val_of_dvd : UniformPoints2.W.PeriodRepresentationOfChartBounds) (imported_height_bound_criterion2 : UniformPoints2.W.MonicResolventBound) (linear_relation_descent : UniformPoints2.W.BoundedExceptionalPolynomial) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) : UniformPoints2.W.ApproximationBoundSuccessor := by
+theorem approximation_of_height_criteria (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (hRationalExtension : UniformPoints2.W.ApproximableFamilyRationalExtension) (hFiniteExtension : UniformPoints2.W.ApproximableFamilyFiniteExtension) (imported_height_bound_criterion2 : UniformPoints2.W.MonicResolventBound) (hExceptionalPolynomial : UniformPoints2.W.BoundedExceptionalPolynomial) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) : UniformPoints2.W.ApproximationBoundSuccessor := by
   intro n s B al k K _ _ _ _ z θ T hTSpec
-  obtain ⟨p, p0, pd, hp⟩ := linear_relation_descent k K n s z θ T hTSpec
+  obtain ⟨p, p0, pd, hp⟩ := hExceptionalPolynomial k K n s z θ T hTSpec
   obtain ⟨baseBound, tb, top, -⟩ := hTSpec
-  obtain ⟨a, b⟩ := discriminant_estimates_le_bound (s + 2) (Nat.le_add_left _ _)
-  refine normalize_with_positions uniform_height_bound_rules effective_charts_of_local_approximation cast_val_of_dvd imported_height_bound_criterion2 eta (F := adjoin k (range (z ∘ Fin.succ))) al (by omega) (by omega) b (y := fun i => ⟨z i.succ, subset_adjoin _ _ ⟨i, rfl⟩⟩) (fun _ => rfl) tb
+  obtain ⟨a, b⟩ := le_pow_four_and_pow_le_pow_pow (s + 2) (Nat.le_add_left _ _)
+  refine exists_bounded_approximable_family uniform_height_bound_rules hRationalExtension hFiniteExtension imported_height_bound_criterion2 eta (F := adjoin k (range (z ∘ Fin.succ))) al (by omega) (by omega) b (y := fun i => ⟨z i.succ, subset_adjoin _ _ ⟨i, rfl⟩⟩) (fun _ => rfl) tb
     (fg_def.2 ⟨_, (finite_range z).insert θ, top⟩) (lift_injective _ (by rw [lift_adjoin, lift_top, ← range_comp]; rfl)) (transcendental_adjoin_iff.2 ?_) p0 pd hp
   rw [range_comp]
   exact tb.1.transcendental_adjoin fun ⟨i, h⟩ => Fin.succ_ne_zero i h

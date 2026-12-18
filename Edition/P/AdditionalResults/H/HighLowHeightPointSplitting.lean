@@ -20,17 +20,17 @@ namespace Interpolation6
 
 theorem coeff_height_le_of_graph_height_bound {K : Type} [Field K] [NumberField K] {de : ℕ} (g : HomogeneousMap2 K de) (T : Finset (Option K)) (J : ℝ)
     (hT : 2 * de < T.card) (hIndexJ : 0 ≤ J)
-    (h : ∀ x ∈ T, logHeight (projCoords x) ≤ J ∧ logHeight (projCoords (commutant_bound_of_pow_sub g x)) ≤ J) :
+    (h : ∀ x ∈ T, logHeight (projCoords x) ≤ J ∧ logHeight (projCoords (evalProjective g x)) ≤ J) :
     coeffLogHeight de ![g.F, g.G] ≤ (2 * de + 2) * (de + 1) * J + finrank ℚ K * (2 * de + 2) ^ 2 := by
   obtain ⟨-, -, -, -, -, hact, -, ne, -⟩ := M.homogeneous_map_basic_facts K de g
   let row : T → Fin 2 × Fin (de + 1) → K := fun x p =>
-    ![projCoords (commutant_bound_of_pow_sub g x) 1, -projCoords (commutant_bound_of_pow_sub g x) 0] p.1 * M.monomialVector de (projCoords x.1) p.2
-  have hRowIff : ∀ (x : T) c, row x ⬝ᵥ c = 0 ↔ M.IsProjectiveImage de c (projCoords x.1) (projCoords (commutant_bound_of_pow_sub g x)) := fun x c => by
+    ![projCoords (evalProjective g x) 1, -projCoords (evalProjective g x) 0] p.1 * M.monomialVector de (projCoords x.1) p.2
+  have hRowIff : ∀ (x : T) c, row x ⬝ᵥ c = 0 ↔ M.IsProjectiveImage de c (projCoords x.1) (projCoords (evalProjective g x)) := fun x c => by
     refine Iff.trans (Eq.congr_left ?_) sub_eq_zero
     rw [sum_mul, sum_mul, sub_eq_add_neg, ← sum_neg_distrib, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two]
     refine congrArg₂ _ (sum_congr rfl fun k _ => ?_) (sum_congr rfl fun k _ => ?_) <;>
       simp only [row, M.monomialVector, Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring
-  have own : ∀ x ∈ T, M.IsProjectiveImage de (coefficientVector de ![g.F, g.G]) (projCoords x) (projCoords (commutant_bound_of_pow_sub g x)) := fun x _ => by
+  have own : ∀ x ∈ T, M.IsProjectiveImage de (coefficientVector de ![g.F, g.G]) (projCoords x) (projCoords (evalProjective g x)) := fun x _ => by
     rw [M.IsProjectiveImage, ← hact, ← hact]; exact M.ratio_cross_mul_eq _ _ rfl
   have hHeightSwap : ∀ y : Option K, logHeight ![projCoords y 1, -projCoords y 0] = logHeight (projCoords y) := fun y => by
     rw [logHeight_swap]
@@ -39,7 +39,7 @@ theorem coeff_height_le_of_graph_height_bound {K : Type} [Field K] [NumberField 
     | some s => simp [projCoords, ← Height.logHeight₁_eq_logHeight]
   obtain ⟨c, c0, hc, hh⟩ := C.siegel_small_kernel_vector K T _ row ((de + 1) * J) (coefficientVector de ![g.F, g.G]) (by positivity)
     (fun x => by
-      have a := logHeight_mul_le (fun p : Fin 2 × Fin (de + 1) => ![projCoords (commutant_bound_of_pow_sub g x) 1, -projCoords (commutant_bound_of_pow_sub g x) 0] p.1)
+      have a := logHeight_mul_le (fun p : Fin 2 × Fin (de + 1) => ![projCoords (evalProjective g x) 1, -projCoords (evalProjective g x) 0] p.1)
         fun p => M.monomialVector de (projCoords x.1) p.2
       have a₁ := (logHeight_comp_le (Prod.fst : Fin 2 × Fin (de + 1) → Fin 2) _).trans ((hHeightSwap _).le.trans (h x x.2).2)
       have a₂ := (logHeight_comp_le (Prod.snd : Fin 2 × Fin (de + 1) → _) _).trans ((M.log_height_monomials_le de (CoordinateFamily.projective_rep_ne_zero x.1)).trans
@@ -47,7 +47,7 @@ theorem coeff_height_le_of_graph_height_bound {K : Type} [Field K] [NumberField 
       exact a.trans ((add_le_add a₁ a₂).trans (le_of_eq (by ring))))
     (fun h0 => ne _ (CoordinateFamily.projective_rep_ne_zero none) (funext fun i => by rw [hact, h0]; simp))
     fun x => (hRowIff x _).2 (own x x.2)
-  obtain ⟨μ, rfl⟩ := M.coeffs_proportional_of_many_matches M.homogeneous_map_basic_facts g T id Function.injective_id (fun x => projCoords (commutant_bound_of_pow_sub g x))
+  obtain ⟨μ, rfl⟩ := M.coeffs_proportional_of_many_matches M.homogeneous_map_basic_facts g T id Function.injective_id (fun x => projCoords (evalProjective g x))
     (fun x _ => CoordinateFamily.projective_rep_ne_zero _) hT own c fun x hx => (hRowIff ⟨x, hx⟩ c).1 (hc _)
   rw [logHeight_smul_eq_logHeight _ (left_ne_zero_of_smul c0)] at hh
   refine hh.trans (le_of_eq ?_)
@@ -59,7 +59,7 @@ theorem high (commutatorBound2 : ConjugationPreservesSizeAndHeight) {K : Type} [
     (hPNeQ2 : p ≠ q) (pr : p ≠ r) (hQNeR : q ≠ r) (T : Finset (Option K)) (J : ℝ) (hIndexJ : 0 ≤ J)
     (hs : finrank ℚ K + ((2 * de + 2) * (de + 1) * J + finrank ℚ K * (2 * de + 2) ^ 2) < size f) :
     T.card ≤ 2 * de +
-      (((T ∪ T.image (commutant_bound_of_pow_sub f)).eraseNone.filter fun z => J ≤ logHeight₁ (realPeriodCoords p q r z)).card + 1) * (de + 1) := by
+      (((T ∪ T.image (evalProjective f)).eraseNone.filter fun z => J ≤ logHeight₁ (realPeriodCoords p q r z)).card + 1) * (de + 1) := by
   have d : (!![q - r, -p * (q - r); q - p, -r * (q - p)] : Matrix (Fin 2) (Fin 2) K).det ≠ 0 := by
     rw [Matrix.det_fin_two_of, show (q - r) * (-r * (q - p)) - -p * (q - r) * (q - p) = (q - r) * (q - p) * (p - r) by
       ring]
@@ -75,21 +75,21 @@ theorem high (commutatorBound2 : ConjugationPreservesSizeAndHeight) {K : Type} [
     · rw [h0, div_zero, logHeight_swap]; rfl
     · rfl
   obtain ⟨g, g₁, -, g₃⟩ := commutatorBound2 de hde K f u
-  have comm : ∀ x, commutant_bound_of_pow_sub g (CoordinateFamily.map26 u x) = CoordinateFamily.map26 u (commutant_bound_of_pow_sub f x) := fun x => by
+  have comm : ∀ x, evalProjective g (CoordinateFamily.map26 u x) = CoordinateFamily.map26 u (evalProjective f x) := fun x => by
     obtain ⟨c, hc, h⟩ := CoordinateFamily.exists_smul_projective_rep (CoordinateFamily.mul_vec_nonzero u (CoordinateFamily.projective_rep_ne_zero x))
-    rw [commutant_bound_of_pow_sub, commutant_bound_of_pow_sub, CoordinateFamily.modularAction_projRatio u ((M.homogeneous_map_basic_facts K de f).2.2.2.2.2.2.2.1 _ (CoordinateFamily.projective_rep_ne_zero x)), CoordinateFamily.map26, h,
+    rw [evalProjective, evalProjective, CoordinateFamily.modularAction_projRatio u ((M.homogeneous_map_basic_facts K de f).2.2.2.2.2.2.2.1 _ (CoordinateFamily.projective_rep_ne_zero x)), CoordinateFamily.map26, h,
       (M.homogeneous_map_basic_facts K de g).2.2.2.2.2.2.2.2, CoordinateFamily.projRatio_smul (pow_ne_zero _ hc), (g₃ _).1]
-  set H := (T ∪ T.image (commutant_bound_of_pow_sub f)).eraseNone.filter fun z => J ≤ logHeight₁ (realPeriodCoords p q r z) with hH
+  set H := (T ∪ T.image (evalProjective f)).eraseNone.filter fun z => J ≤ logHeight₁ (realPeriodCoords p q r z) with hH
   set exceptSet := insert none (H.image some) with hBAux
-  have low : ∀ y ∈ T ∪ T.image (commutant_bound_of_pow_sub f), y ∉ exceptSet → logHeight (projCoords (CoordinateFamily.map26 u y)) ≤ J := fun y hy hn => by
+  have low : ∀ y ∈ T ∪ T.image (evalProjective f), y ∉ exceptSet → logHeight (projCoords (CoordinateFamily.map26 u y)) ≤ J := fun y hy hn => by
     cases y with
     | none => exact absurd (mem_insert_self _ _) hn
     | some z =>
       rw [hu]
       exact (not_le.1 fun h => hn (mem_insert_of_mem (mem_image_of_mem _ (mem_filter.2 ⟨mem_eraseNone.2 hy, h⟩)))).le
-  have a₀ : (T.filter fun x => x ∉ exceptSet ∧ commutant_bound_of_pow_sub f x ∉ exceptSet).card ≤ 2 * de := by
+  have a₀ : (T.filter fun x => x ∉ exceptSet ∧ evalProjective f x ∉ exceptSet).card ≤ 2 * de := by
     by_contra hc
-    have := coeff_height_le_of_graph_height_bound g ((T.filter fun x => x ∉ exceptSet ∧ commutant_bound_of_pow_sub f x ∉ exceptSet).image (CoordinateFamily.map26 u)) J
+    have := coeff_height_le_of_graph_height_bound g ((T.filter fun x => x ∉ exceptSet ∧ evalProjective f x ∉ exceptSet).image (CoordinateFamily.map26 u)) J
       (by rw [card_image_of_injective _ (CoordinateFamily.modularAction_injective u)]; omega) hIndexJ fun y hy => by
         obtain ⟨x, hx, rfl⟩ := mem_image.1 hy
         obtain ⟨h₁, h₂, h₃⟩ := mem_filter.1 hx
@@ -100,15 +100,15 @@ theorem high (commutatorBound2 : ConjugationPreservesSizeAndHeight) {K : Type} [
     rw [budget] at g₁
     rw [size] at hs
     linarith
-  have a₁ : T ⊆ (T.filter fun x => x ∉ exceptSet ∧ commutant_bound_of_pow_sub f x ∉ exceptSet) ∪
-      (exceptSet ∪ exceptSet.biUnion fun y => T.filter fun x => commutant_bound_of_pow_sub f x = y) := fun x hx => by
+  have a₁ : T ⊆ (T.filter fun x => x ∉ exceptSet ∧ evalProjective f x ∉ exceptSet) ∪
+      (exceptSet ∪ exceptSet.biUnion fun y => T.filter fun x => evalProjective f x = y) := fun x hx => by
     by_cases h₁ : x ∈ exceptSet
     · exact mem_union_right _ (mem_union_left _ h₁)
-    · by_cases h₂ : commutant_bound_of_pow_sub f x ∈ exceptSet
+    · by_cases h₂ : evalProjective f x ∈ exceptSet
       · exact mem_union_right _ (mem_union_right _ (mem_biUnion.2 ⟨_, h₂, mem_filter.2 ⟨hx, rfl⟩⟩))
       · exact mem_union_left _ (mem_filter.2 ⟨hx, h₁, h₂⟩)
   have hExceptCard : exceptSet.card ≤ H.card + 1 := (card_insert_le _ _).trans (Nat.add_le_add_right card_image_le _)
-  have a₂ := (card_biUnion_le_card_mul exceptSet _ de fun y _ => M.fibre_card_le_degree K de f y (T.filter fun x => commutant_bound_of_pow_sub f x = y) (by omega)
+  have a₂ := (card_biUnion_le_card_mul exceptSet _ de fun y _ => M.fibre_card_le_degree K de f y (T.filter fun x => evalProjective f x = y) (by omega)
     fun x hx => (mem_filter.1 hx).2).trans (Nat.mul_le_mul_right _ hExceptCard)
   have a₃ := (card_le_card a₁).trans ((card_union_le _ _).trans (Nat.add_le_add a₀ (card_union_le _ _)))
   rw [mul_add, mul_one]
@@ -181,7 +181,7 @@ theorem choice {r : ℕ} (Θ : MvPolynomial (Fin r ⊕ Fin r) ℤ) (hΘ : Θ ≠
 
 theorem small (hBound2_2 : CanonicalHeightProperties) {K : Type} [Field K] [NumberField K] {de : ℕ} (hde : 2 ≤ de) (f : HomogeneousMap2 K de)
     (T : Finset (Option K)) {a : ℝ} (h : ∀ x ∈ T, de * canonicalHeight4 f x ≤ a) :
-    ∀ z ∈ (T ∪ T.image (commutant_bound_of_pow_sub f)).eraseNone, hWitness f ![z, 1] ≤ a := by
+    ∀ z ∈ (T ∪ T.image (evalProjective f)).eraseNone, hWitness f ![z, 1] ≤ a := by
   obtain ⟨C, -, hBound2_2⟩ := hBound2_2 de hde
   intro z hz
   rw [show ![z, 1] = projCoords (some z) from rfl]
@@ -189,7 +189,7 @@ theorem small (hBound2_2 : CanonicalHeightProperties) {K : Type} [Field K] [Numb
   · exact (le_mul_of_one_le_left (hBound2_2 K f _ (CoordinateFamily.projective_rep_ne_zero (some z))).2.1 (by exact_mod_cast (by omega : 1 ≤ de))).trans
       (h (some z) h')
   · obtain ⟨x, hx, h'⟩ := mem_image.1 h'
-    rw [← h', commutant_bound_of_pow_sub, (hBound2_2 K f _ ((M.homogeneous_map_basic_facts K de f).2.2.2.2.2.2.2.1 _ (CoordinateFamily.projective_rep_ne_zero x))).2.2.2.2.2,
+    rw [← h', evalProjective, (hBound2_2 K f _ ((M.homogeneous_map_basic_facts K de f).2.2.2.2.2.2.2.1 _ (CoordinateFamily.projective_rep_ne_zero x))).2.2.2.2.2,
       (hBound2_2 K f _ (CoordinateFamily.projective_rep_ne_zero x)).2.2.2.1]
     exact h x hx
 
@@ -245,7 +245,7 @@ theorem hundred_le_lam (de : ℕ) : impliesSpecialLinearContainment de := by
     rw [← h, one_div, ← div_eq_inv_mul, le_div_iff₀' (by positivity)] at this
     rw [le_div_iff₀ e0]
     linarith only [this]
-  obtain ⟨y, y₁, y₂, y₃, lo⟩ := hn K (T ∪ T.image (commutant_bound_of_pow_sub f)).eraseNone (size f / (2 * κ)) fun a b c hAB ac hBC => by
+  obtain ⟨y, y₁, y₂, y₃, lo⟩ := hn K (T ∪ T.image (evalProjective f)).eraseNone (size f / (2 * κ)) fun a b c hAB ac hBC => by
     have := high commutatorBound2 hde f hAB ac hBC T (size f / (2 * κ)) (div_nonneg s0 (by linarith only [hKappaPos])) (by
       rw [← hκ, ← hA, ← mul_div_assoc, mul_comm 2 κ, mul_div_mul_left _ _ hKappaPos.ne']
       linarith only [not_le.1 hb])

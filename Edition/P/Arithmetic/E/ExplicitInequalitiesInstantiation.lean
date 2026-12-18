@@ -14,11 +14,11 @@ namespace ArithmeticCore.TangentBounds
 
 open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
 
-theorem inequalities_hold_above_const (s : AuxiliaryParameterEstimates) : HoldsAbove const fun H =>
+theorem inequalities_hold_above_const (s : TangentBoundReductionSteps) : HoldsAbove const fun H =>
     SmallTangentFrameBound H ∧ SingleTangentLogSumBound H ∧ ProjectiveTangentHeightBound H ∧ MultilinearTangentBound H :=
-  arithmetic_estimates_after_four_jumps s HeightBoundAssembly.readCoordinate HeightBoundAssembly.rational_extension_prerequisites HeightBoundAssembly.rational_place_prerequisites ExplicitGrowthBounds.combined_computable_growth_bound.1 ExplicitGrowthBounds.combined_computable_growth_bound.2.2
+  arithmetic_estimates_after_four_jumps s HeightBoundAssembly.counting_prerequisites HeightBoundAssembly.rational_extension_prerequisites HeightBoundAssembly.rational_place_prerequisites ExplicitGrowthBounds.combined_computable_growth_bound.1 ExplicitGrowthBounds.combined_computable_growth_bound.2.2
 
-theorem explicit_inequalities_of_auxiliary_estimates (s : AuxiliaryParameterEstimates) : ExplicitInequalities2 :=
-  explicit_inequalities_of_prerequisites s HeightBoundAssembly.readCoordinate HeightBoundAssembly.rational_extension_prerequisites HeightBoundAssembly.rational_place_prerequisites computable_amplify_growth ExplicitGrowthBounds.combined_computable_growth_bound
+theorem explicit_inequalities_of_auxiliary_estimates (s : TangentBoundReductionSteps) : ExplicitInequalities2 :=
+  explicit_inequalities_of_prerequisites s HeightBoundAssembly.counting_prerequisites HeightBoundAssembly.rational_extension_prerequisites HeightBoundAssembly.rational_place_prerequisites computable_amplify_growth ExplicitGrowthBounds.combined_computable_growth_bound
 
 end ArithmeticCore.TangentBounds

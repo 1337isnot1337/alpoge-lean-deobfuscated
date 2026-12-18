@@ -25,8 +25,8 @@ theorem killing_genEigen_orthogonal {x : 𝔤} {a b : ℂ} (d : a + b ≠ 0) (i 
       have q := q z ((toEnd ℂ 𝔤 𝔤 x - b • (1 : End ℂ 𝔤)) z') u v
       simp [killing_lie_left_skew] at p q
       exact (mul_eq_zero.1 (by linear_combination -p - q)).resolve_left d
-theorem indicatorSum_eq_card_subtype (p : κ → Prop) [DecidablePred p] : left_independent_input_proof p = Fintype.card {k // p k} := by
-  rw [left_independent_input_proof, Fintype.card_subtype, Finset.card_filter, Nat.cast_sum]
+theorem indicatorSum_eq_card_subtype (p : κ → Prop) [DecidablePred p] : indicatorSum p = Fintype.card {k // p k} := by
+  rw [indicatorSum, Fintype.card_subtype, Finset.card_filter, Nat.cast_sum]
   exact Finset.sum_congr rfl fun k _ => by by_cases h : p k <;> simp [indicator2, h]
 variable [FiniteDimensional ℂ 𝔤] [IsKilling ℂ 𝔤]
 omit [FiniteDimensional ℂ 𝔤] in
@@ -34,14 +34,14 @@ theorem top_killing_nondegenerate : KillingNondegenerateOn (⊤ : LieSubalgebra 
 omit [FiniteDimensional ℂ 𝔤] in
 theorem eq_zero_of_mem_cartan_of_central (x : 𝔤) (_ : x ∈ ⊤ ⊓ H) (a : ∀ z ∈ (⊤ : LieSubalgebra ℂ 𝔤), ⁅x, z⁆ = 0) : x = 0 := top_killing_nondegenerate x trivial fun y _ => by
   rw [killingForm_apply_apply, show ad ℂ 𝔤 x = 0 from LinearMap.ext fun z => a z trivial]; simp
-def degree_le_of_bounded_shear (x : 𝔤) (c : ℂ) : LieSubalgebra ℂ 𝔤 := ⟨⨆ i : ℕ, (toEnd ℂ 𝔤 𝔤 x).maxGenEigenspace (i * c), fun {p q} a b => by
+def natMulGenEigenspaceSubalgebra (x : 𝔤) (c : ℂ) : LieSubalgebra ℂ 𝔤 := ⟨⨆ i : ℕ, (toEnd ℂ 𝔤 𝔤 x).maxGenEigenspace (i * c), fun {p q} a b => by
   induction a using Submodule.iSup_induction' with
   | zero => rw [zero_lie]; exact Submodule.zero_mem _
   | add _ _ _ _ u v => rw [add_lie]; exact Submodule.add_mem _ u v
   | mem i p a => exact (iSup_le fun j q b => Submodule.mem_comap.2 <| Submodule.mem_iSup_of_mem (i + j) (by
       rw [Nat.cast_add, add_mul]; exact lie_mem_maxGenEigenspace_toEnd a b) :
       _ ≤ Submodule.comap (ad ℂ 𝔤 p) (⨆ i : ℕ, (toEnd ℂ 𝔤 𝔤 x).maxGenEigenspace (i * c))) b⟩
-theorem killingForm_eq_zero_of_commute {x y : 𝔤} {c : ℂ} (K : ⊤ ≤ degree_le_of_bounded_shear x c) (h : ⁅x, y⁆ = 0) : κ⟮x, y⟯ = 0 := by
+theorem killingForm_eq_zero_of_commute {x y : 𝔤} {c : ℂ} (K : ⊤ ≤ natMulGenEigenspaceSubalgebra x c) (h : ⁅x, y⁆ = 0) : κ⟮x, y⟯ = 0 := by
   refine (LinearMap.isNilpotent_trace_of_isNilpotent (Commute.isNilpotent_mul_right (x := toEnd ℂ 𝔤 𝔤 x) (y := toEnd ℂ 𝔤 𝔤 y)
     (LinearMap.ext fun z => (leibniz_lie x y z).trans (by rw [h, zero_lie, zero_add]; rfl))
     (End.isNilpotent_iff_of_finite.2 fun z => ?_))).eq_zero
@@ -137,7 +137,7 @@ variable (sc : ∀ z ∈ 𝔥, (∀ x ∈ 𝔥 ⊓ H, ⁅x, z⁆ = 0) → z ∈ 
 include nd sc sg E
 include adj in
 theorem cartan_le_of_root_norm_eq (m : x ∈ 𝔥 ⊓ H) (n : x ≠ 0) (h : ∀ v y, R.HasSl2Triple 𝔥 v y → Q R.ω y y = 2 * g) : H ≤ 𝔥 := fun z a => by
-  refine (exists_torsion_mul_eval_ne_zero (R := R) top_killing_nondegenerate R.mem_cartan_of_centralizes sg eq_zero_of_mem_cartan_of_central (U := (𝔥 ⊓ H).toSubmodule) (fun _ a => ⟨trivial, a.2⟩) m n ?_ ⟨trivial, a⟩).1
+  refine (inf_toSubmodule_le_of_cartanEmbedding_mem (R := R) top_killing_nondegenerate R.mem_cartan_of_centralizes sg eq_zero_of_mem_cartan_of_central (U := (𝔥 ⊓ H).toSubmodule) (fun _ a => ⟨trivial, a.2⟩) m n ?_ ⟨trivial, a⟩).1
   rintro v y ⟨e, f, t⟩ c
   obtain ⟨k, q⟩ := t.heWeight.ex t.t.e_ne_zero
   obtain rfl := R.eq_of_weight_eq q
@@ -281,9 +281,9 @@ theorem eq_zero_of_zsmul_eq_zero (s : IsAdIrreducible 𝔥) (c : ∀ x ∈ 𝔥 
   change _ ≠ 0 at a2
   simp only [LinearMap.comp_apply, Function.comp_def] at a1 a2
   generalize Fintype.linearCombination ℂ (fun k : {k // ∀ y ∈ J, R.ω k ⬝ᵥ y = 0} => R.B k) a = x at a1 a2 hKe
-  have hWeightMem : ∀ (χ : C → ℂ) (i : ℕ), χ ⟨x, hKe⟩ = i * φ χ₁ x → ∀ z ∈ genWeightSpace 𝔤 χ, z ∈ degree_le_of_bounded_shear x (φ χ₁ x) := fun χ i q z a =>
+  have hWeightMem : ∀ (χ : C → ℂ) (i : ℕ), χ ⟨x, hKe⟩ = i * φ χ₁ x → ∀ z ∈ genWeightSpace 𝔤 χ, z ∈ natMulGenEigenspaceSubalgebra x (φ χ₁ x) := fun χ i q z a =>
     Submodule.mem_iSup_of_mem i ((End.mem_maxGenEigenspace _ _ _).2 (q ▸ (mem_genWeightSpace _ _ _).1 a ⟨x, hKe⟩))
-  have K := gen (R := R) (K := degree_le_of_bounded_shear x (φ χ₁ x)) sg eq_zero_of_mem_cartan_of_central ⟨trivial, m.2⟩ n fun k z _ _ w a => by
+  have K := gen (R := R) (K := natMulGenEigenspaceSubalgebra x (φ χ₁ x)) sg eq_zero_of_mem_cartan_of_central ⟨trivial, m.2⟩ n fun k z _ _ w a => by
     obtain ⟨y, q, w⟩ | w := ty k z (fun x m => w x ⟨trivial, m.2⟩) a
     swap
     · exact hWeightMem 0 0 (by simp) z (z0 z fun x => w x (fun s b => by simpa using x.2 s b.1) fun y q => hOneLeZ2 _ (t y q).heMem4 x)
@@ -296,7 +296,7 @@ theorem eq_zero_of_zsmul_eq_zero (s : IsAdIrreducible 𝔥) (c : ∀ x ∈ 𝔥 
         lie_mem := fun {x _} a => zero_add u ▸ IsRootVector.lie_add2 a fun s b => by simpa using x.2 s b.1 }
     have := (LieSubmodule.mem_toSubmodule _).2 ((eq_iSup_inf_genWeightSpace ℂ C 𝔤 V).le w)
     rw [LieSubmodule.iSup_toSubmodule] at this
-    refine (iSup_le fun χ z a => by_contra fun b => b ?_ : _ ≤ (degree_le_of_bounded_shear x (φ χ₁ x)).toSubmodule) this
+    refine (iSup_le fun χ z a => by_contra fun b => b ?_ : _ ≤ (natMulGenEigenspaceSubalgebra x (φ χ₁ x)).toSubmodule) this
     have hReflect : ∀ y ∈ J, ∀ u u', u' = u - (u ⬝ᵥ y) • v y → (∃ z ∈ genWeightSpace 𝔤 χ, z ≠ 0 ∧ R.IsRootVector 𝔥 u z) →
         ∃ z ∈ genWeightSpace 𝔤 χ, z ≠ 0 ∧ R.IsRootVector 𝔥 u' z := fun y q u u' r ⟨z, a, b, w⟩ => r ▸ (t y q).reflection2
       (N := (genWeightSpace 𝔤 χ).toSubmodule) (fun x m z a => by
@@ -363,7 +363,7 @@ theorem hundred_le_lam [IsSimple ℂ 𝔥] (m : μ ∈ R.T 𝔥 ∧ IsBoundedVec
   rw [Finset.sum_coe_sort J fun y => Fintype.card {k // CoordinateFamily J y (R.ω k)}] at q
   exact le_trans (by omega) r
 omit E in
-theorem normalize_with_positions (n : 𝔥 ≠ ⊤) (m : μ ∈ R.T 𝔥 ∧ IsBoundedVector R.ω μ ∧ μ ≠ 0) (hK6 : R.ω k ≠ 0 ∧ R.ω k ⬝ᵥ μ = 0)
+theorem hasSemisimpleEigenWitness_of_bounded_orthogonal (n : 𝔥 ≠ ⊤) (m : μ ∈ R.T 𝔥 ∧ IsBoundedVector R.ω μ ∧ μ ≠ 0) (hK6 : R.ω k ≠ 0 ∧ R.ω k ⬝ᵥ μ = 0)
     (h : (∃ g d, ExponentVector R.ω g d) ∨ ∃ Y : Set (ι → ℤ), Y ⊆ R.T 𝔥 ∧ (∃ y ∈ Y, y ≠ 0) ∧ (∀ x ∈ Y, IsBoundedVector R.ω x) ∧
       (∀ v y, R.HasSl2Triple 𝔥 v y → ∀ x ∈ Y, IsBoundedVector R.ω (x - (v ⬝ᵥ x) • y) → x - (v ⬝ᵥ x) • y ∈ Y) ∧
       ((𝔥 ⊓ H).toSubmodule ≤ Submodule.span ℂ (R.cartanEmbedding '' Y) → H ≤ 𝔥)) : HasSemisimpleEigenWitness H 𝔥 := by

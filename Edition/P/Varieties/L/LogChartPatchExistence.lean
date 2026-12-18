@@ -45,7 +45,7 @@ theorem log_chart_patch_of_smooth_charts : DirectionsIncluded → SmoothImpliesN
     simp
   obtain ⟨d', q', G', weightedColumnBlocks, hBlocksSpec⟩ := co N' (r * n) E L z tr fun c => ⟨(hz c).1, (hz c).2.1, (hz c).2.2.1⟩
   choose l hLNe3 hl using fun c => (hz c).2.2.2
-  choose e₀ hFLe3 hF hχ using fun c => AffineChartCoordinates.exists_chart_specialization_hom (gen G') z (fun f k h => (hBlocksSpec.2 f k h).2) c (hz c).1 (affineChartAlgebra E z c) rfl
+  choose e₀ TranscendenceBasisWithDualDerivations hF hχ using fun c => AffineChartCoordinates.exists_chart_specialization_hom (gen G') z (fun f k h => (hBlocksSpec.2 f k h).2) c (hz c).1 (affineChartAlgebra E z c) rfl
   obtain ⟨x', hx'⟩ : ∃ x' : Fin (N' + 1) → Fin r → Fin N → L, ∀ c i, x' c i = (x i (l c i))⁻¹ • x i := ⟨_, fun _ _ => rfl⟩
   have hxNormalized : ∀ c i j, x' c i j = x i j / x i (l c i) := fun c i j => by
     rw [hx', Pi.smul_apply, smul_eq_mul, div_eq_inv_mul]
@@ -91,8 +91,8 @@ theorem log_chart_patch_of_smooth_charts : DirectionsIncluded → SmoothImpliesN
     ((eventually_gt_atTop 0).and (eventually_all.2 fun β => (eventually_ge_atTop _).and ((eventually_ge_atTop _).and
       (eventually_all.2 fun i => eventually_all.2 fun j => eventually_ge_atTop _)))).exists
   obtain ⟨P, hPSpec, hPAux, pointData⟩ : ∃ P : PatchPolynomials ⟨N, n, d, N' + 1, d', r, q, e', fun β => l (c β), S⟩ E,
-      (∀ β : Fin q, P.h β = hFLe3 (c β) (Γ (c β) (S β)) e') ∧ (∀ β : Fin q, P.u β = hFLe3 (c β) (ω / Δ (c β) (S β) * Γ (c β) (S β)) e') ∧
-        ∀ (β : Fin q) (i : Fin r) (j : Fin N), P.ψ β i j = hFLe3 (c β) (x' (c β) i j * Γ (c β) (S β)) e' :=
+      (∀ β : Fin q, P.h β = TranscendenceBasisWithDualDerivations (c β) (Γ (c β) (S β)) e') ∧ (∀ β : Fin q, P.u β = TranscendenceBasisWithDualDerivations (c β) (ω / Δ (c β) (S β) * Γ (c β) (S β)) e') ∧
+        ∀ (β : Fin q) (i : Fin r) (j : Fin N), P.ψ β i j = TranscendenceBasisWithDualDerivations (c β) (x' (c β) i j * Γ (c β) (S β)) e' :=
     ⟨⟨_, _, _⟩, fun _ => rfl, fun _ => rfl, fun _ _ _ => rfl⟩
   have hh : ∀ β : Fin q, (P.h β).IsHomogeneous e' ∧ aeval z (P.h β) = z (c β) ^ e' * Γ (c β) (S β) := fun β =>
     (hPSpec β).symm ▸ hF _ _ (hGammaMem4 _ _) e' (he β).1

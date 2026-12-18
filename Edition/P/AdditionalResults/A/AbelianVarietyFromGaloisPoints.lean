@@ -35,7 +35,7 @@ theorem exists_rational_zero_point (h0 : x 0 ≠ 0)
     ∃ z : 𝟙_ (Over (Spec (.of k))) ⟶ X, θ (toUnit _ ≫ z) = 0 := by
   obtain ⟨j, hj⟩ := Function.ne_iff.1 h0
   have m : ∀ i, x 0 i / x 0 j ∈ k := fun i => by
-    have := hTwoLeC.twoVarietyResultProof ℚ
+    have := GaloisActionOnAlgIntegers.twoVarietyResultProof ℚ
     rw [← InfiniteGalois.fixedField_fixingSubgroup k, IntermediateField.mem_fixedField_iff]
     intro γ hγ
     obtain ⟨u, u0, hu⟩ := toMatrix3 ⟨γ.toRingEquiv, (IntermediateField.mem_fixingSubgroup_iff _ _).1 hγ⟩
@@ -57,9 +57,9 @@ theorem GaloisProjVariety.exists_abelian_variety_of_sub_law {k : ComplexSubfield
     {x : G → ι → AlgNumbers} (h : GaloisProjVariety k x)
     (law : HasMultihomogeneousRepresentation (RingHom.id AlgNumbers) (fun (a : G × G) (j : Fin 2) => x (![a.1, a.2] j))
       fun a => x (a.1 - a.2)) : ∃ (A : AbelianVariety3 k) (c : ProjectiveCoordCover A.X ι) (θ : GeometricPoint2 A ≃+ G),
-      (∀ (g : absoluteGaloisGroup k) P, θ (g • P) = g • θ P) ∧ (∀ P, c.FieldInequalityAt P.exists_morphism_of_point_map (x (θ P))) ∧
+      (∀ (g : absoluteGaloisGroup k) P, θ (g • P) = g • θ P) ∧ (∀ P, c.FieldInequalityAt P.schemeHom (x (θ P))) ∧
       ∀ (R : Type) [CommRing R] (e : k →+* R) (y : ι → R),
-        (∃ j, IsUnit (y j)) → ((∃ P : CoordinateFamily A e, c.FieldInequalityAt P.exists_morphism_of_point_map y) ↔ ∀ (p : MvPolynomial ι k) d,
+        (∃ j, IsUnit (y j)) → ((∃ P : CoordinateFamily A e, c.FieldInequalityAt P.schemeHom y) ↔ ∀ (p : MvPolynomial ι k) d,
           p.IsHomogeneous d → (∀ a, eval₂ (algebraMap k AlgNumbers) (x a) p = 0) → eval₂ e y p = 0) := by
   obtain ⟨X, _, _, c, θ, h₁, h₂⟩ := h.exists_proper_geometrically_integral_model
   have key : ∀ (P : spec (algebraMap k AlgNumbers) ⟶ X) a, c.FieldInequalityAt P.left (x a) → θ P = a := fun P a ha => by

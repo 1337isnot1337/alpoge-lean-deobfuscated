@@ -96,7 +96,7 @@ private lemma exists_replication_embedding {k : ℕ} (hD : 0 < card D) (hk : 2 *
     simp only [Fintype.card_prod, Fintype.card_sigma, Fintype.card_fin, Finset.sum_const,
       Finset.card_univ, smul_eq_mul, Fintype.card_bool, Fintype.card_fun, ZMod.card] <;> nlinarith
 
-theorem iterate2 (hC : ApproxClosureExistence) : PermutationContractionExistence := by
+theorem iterate2 (hC : TranslationRoutingExistence) : PermutationContractionExistence := by
   intro C
   obtain ⟨lam, hLam⟩ := hC C
   have hR : (0 : ℝ) < 192 * lam + 24 := by positivity

@@ -52,7 +52,7 @@ theorem exists_lowerTriangular_left_inv {n : ℕ} (M : Matrix (Fin n) (Fin n) �
   exact Matrix.blockTriangular_inv_of_blockTriangular hB (OrderDual.toDual_lt_toDual.mpr hij)
 
 theorem map_projector_S_eq (F : UniformNodeData A k) :
-    (F.S.map (intMatrixCast ℚ F.nodeInterpolationMatrix) : A.M.Sub (Fin (k * (2 * F.radius8)))) = F.E.product_le_sections (k * (2 * F.radius8)) := by
+    (F.S.map (intMatrixCast ℚ F.nodeInterpolationMatrix) : A.M.Sub (Fin (k * (2 * F.radius8)))) = F.E.sectionSubmodule (k * (2 * F.radius8)) := by
   have castMatrix_mul : ∀ {m n o : Type} [Fintype n] (P : Matrix m n ℤ) (Q : Matrix n o ℤ),
       intMatrixCast ℚ (P * Q) = intMatrixCast ℚ P * intMatrixCast ℚ Q := fun P Q => by
     ext i j
@@ -67,7 +67,7 @@ theorem map_projector_S_eq (F : UniformNodeData A k) :
     intro c
     ext i j
     fin_cases i <;> fin_cases j <;> simp [ZetaTheory.Probabilistic.shear6, intMatrixCast]
-  have hG : F.E.product_le_sections (k * (2 * F.radius8)) = ⨅ v, (jetStepSpace (F.E.z v) F.radius8).comap2
+  have hG : F.E.sectionSubmodule (k * (2 * F.radius8)) = ⨅ v, (jetStepSpace (F.E.z v) F.radius8).comap2
       (intMatrixCast ℚ (ZetaTheory.Probabilistic.StackedRelative.binomShiftMatrix (F.node v) (2 * F.radius8) (k * (2 * F.radius8)))) := by
     rw [LocalModels.Data2.sections_eq_iInf_jet_comap]
     refine iInf_congr fun v => ?_

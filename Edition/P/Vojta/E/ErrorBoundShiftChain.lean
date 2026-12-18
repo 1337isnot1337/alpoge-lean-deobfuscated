@@ -24,12 +24,12 @@ theorem error_bound_statement_holds : GaloisFrameReduction := by
   have hε' : 0 < ε / (s * D + 1) := by positivity
   obtain ⟨Z, hZProp, hZc, hInterp⟩ := hE D s A (ε / (s * D + 1)) hε' a₀ hA
   refine ⟨Z, hZProp, by subst hDProp; exact hZc, fun F _ _ _ hF b hb => ?_⟩
-  obtain ⟨E, _, _, _, hConditions, hFE, hFESub, hγ⟩ := hD F hF b hb
-  choose b' hb' using hFESub
+  obtain ⟨E, _, _, _, hConditions, hFE, hUpPreimage, hγ⟩ := hD F hF b hb
+  choose b' hb' using hUpPreimage
   obtain rfl : b = fun i => up (b' i) := funext fun i => (hb' i).symm
   have hinj : Function.Injective b' := fun i j h => hb.inj (by simp [h])
   have hbNeZero : ∀ i, b' i ≠ 0 := fun i h => hb.ne i (by simp [h])
-  obtain ⟨r, u, ⟨hAux, hMulLe⟩, hExpandEq, hQuadLower, hCardBounds⟩ := hInterp E b' hConditions hinj hbNeZero
+  obtain ⟨r, u, ⟨hDerivSumZero, hExistsOrIndep⟩, hExpandEq, hQuadLower, hCardBounds⟩ := hInterp E b' hConditions hinj hbNeZero
   have hHeightNonneg : 0 ≤ ht (fun i => up (b' i)) :=
     (hClosure.part.1 (Fin s) (Fin s) _ _ fun j => Or.inr (Or.inr ⟨j, rfl⟩)).1
   have hsum : (∑ i, Height.logHeight₁ (b' i)) ≤ s * (D * ht (fun i => up (b' i))) := by
@@ -47,13 +47,13 @@ theorem error_bound_statement_holds : GaloisFrameReduction := by
   refine ⟨r, fun a i => up (u a i), ⟨fun a p hp h0 => ?_, fun n hn T => ?_⟩,
     ⟨fun γ i j hij a => ?_, fun σ => ?_, fun v hv p hp hvp => ?_⟩⟩
   · have hAevalZero : aeval b' p = 0 := (algebraMap E Qbar).injective (by rw [map_zero, ← h0]; exact (aeval_up b' p).symm)
-    have := hAux a p hp hAevalZero
+    have := hDerivSumZero a p hp hAevalZero
     have hg : ∀ i, evalPartialDeriv2 (fun i => up (b' i)) p i = up (evalPartialDeriv2 b' p i) := fun i => aeval_up b' (pderiv i p)
     calc ∑ i, up (u a i) * evalPartialDeriv2 (fun i => up (b' i)) p i = ∑ i, up (u a i * evalPartialDeriv2 b' p i) := by
           simp only [hg, map_mul]
       _ = up (∑ i, u a i * evalPartialDeriv2 b' p i) := (map_sum _ _ _).symm
       _ = 0 := by rw [this]; exact map_zero (algebraMap E Qbar)
-  · rcases hMulLe n hn T with ⟨q, hq, h⟩ | h
+  · rcases hExistsOrIndep n hn T with ⟨q, hq, h⟩ | h
     · refine Or.inl ⟨q, hq, ?_⟩
       have := aeval_up (b' ∘ T) q
       rw [h] at this

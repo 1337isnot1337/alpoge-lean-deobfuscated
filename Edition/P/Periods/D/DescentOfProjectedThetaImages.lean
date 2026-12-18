@@ -68,7 +68,7 @@ private theorem ThetaUniformization3.exists_forms_of_symplectic_embedding {σ : 
 end
 
 private theorem ThetaUniformization3.exists_point_of_matchesClassValue (X : ThetaUniformization3 A (e.comp (algebraMap K AlgNumbers)) g k N m) {y : Fin m → AlgNumbers} {x}
-    (h : LatticeDescription e y (X.form · x)) : ∃ P : GeometricPoint2 A, X.toChartAtlas.IsChartCoordinates P.exists_morphism_of_point_map y := by
+    (h : LatticeDescription e y (X.form · x)) : ∃ P : GeometricPoint2 A, X.toChartAtlas.IsChartCoordinates P.schemeHom y := by
   obtain ⟨u, u₀, q⟩ := h
   let c := X.toChartAtlas
   let d : Torsion5.ProjectiveCoordCover A.X (Fin m) := ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩
@@ -110,7 +110,7 @@ theorem ThetaUniformization3.exists_lower_dim_of_stable_projection [NumberField 
   obtain ⟨B, F, ch, S, ker, hKerSpec, coord, -⟩ := galois_action_criterion K (e := e) embeds (fun n z n₀ q => by
       obtain ⟨a, rfl⟩ := W.surjective z
       rw [← map_nsmul, mem, map_nsmul, map_nsmul] at q
-      obtain ⟨P, hP⟩ := Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl n₀ q
+      obtain ⟨P, hP⟩ := Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl n₀ q
       exact point P a hP) fun σ => by
     have h : (σ.1 : ℂ →+* ℂ).comp (e.comp (algebraMap K AlgNumbers)) = e.comp (algebraMap K AlgNumbers) :=
       RingHom.ext fun z => σ.2 _ ⟨z, z.2, rfl⟩
@@ -128,8 +128,8 @@ theorem ThetaUniformization3.exists_lower_dim_of_stable_projection [NumberField 
     X.exists_point_of_matchesClassValue ((rep a).2 ((coord R y _ ha).1 k))
   let φ (R : GeometricPoint2 B) : GeometricPoint2 A := Additive.ofMul (R.hom ≫ u)
   have key {R : GeometricPoint2 B} {a} (h : CoordinateFamily.map B e rfl R = F.exp (S (W a))) : CoordinateFamily.map A e rfl (φ R) = X.uniformizationHom (T a) := by
-    obtain ⟨y, k⟩ : ∃ y, ch.IsChartCoordinates R.exists_morphism_of_point_map y :=
-      Torsion5.ProjectiveCoordCover.exists_coords_of_local_ring ⟨ch.1, ch.2, ch.3, ch.4, ch.5, ch.6, ch.7, ch.8⟩ R.exists_morphism_of_point_map
+    obtain ⟨y, k⟩ : ∃ y, ch.IsChartCoordinates R.schemeHom y :=
+      Torsion5.ProjectiveCoordCover.exists_coords_of_local_ring ⟨ch.1, ch.2, ch.3, ch.4, ch.5, ch.6, ch.7, ch.8⟩ R.schemeHom
     have r := (rep a).2 ((coord R y _ h).1 k)
     obtain ⟨P, k'⟩ := X.exists_point_of_matchesClassValue r
     rw [show φ R = P from hu y R P k k']

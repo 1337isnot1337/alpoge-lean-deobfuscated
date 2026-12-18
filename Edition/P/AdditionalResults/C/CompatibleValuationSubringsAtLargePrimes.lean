@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace DerivationHeights.Frame2
-open MvPolynomial Filter IsLocalRing BoundContext E291425 M
+open MvPolynomial Filter IsLocalRing BoundContext ArithmeticBackground M
 theorem M.irreducible_mod_p : IrreducibleModPrime := eventual_irred_of_residue_irred fun σ _ P i => by
   have := Fintype.ofFinite σ
   refine (almost_all_irreducible_reduction i).imp fun n h => ⟨h.1, fun p q l V v => (congrArg Irreducible ?_).mp (h.2 p q l V v)⟩

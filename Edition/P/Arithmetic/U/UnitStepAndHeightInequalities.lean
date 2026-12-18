@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the step statements of the height argument, covering unit improvement at
-valuations, local unit and form height inequalities, specialisation lifting and global
-height bounds, plus implications transporting them along bound lifts.
+State the local valuation, unit and form height estimates and the
+specialization step. Chain the resulting pair height, Lang–Vojta and
+Bombieri–Lang bounds while enlarging the control function from G to G′.
 -/
 
 module

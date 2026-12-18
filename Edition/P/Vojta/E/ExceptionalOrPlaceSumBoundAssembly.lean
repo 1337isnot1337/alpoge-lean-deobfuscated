@@ -201,7 +201,7 @@ theorem exceptional_or_place_sum_bound : ExceptionalDichotomyAssembly := by
       rw [rank_mul_eq_right_of_isUnit_det E rankMatrix (isUnit_iff_ne_zero.mpr hEControl), hrank]
     obtain ⟨I, hI⟩ := exists_minor_det_ne_zero_of_rank_eq_cols (E * rankMatrix) hRankEq
     obtain ⟨N, hNSpec, hNRank, hNEq⟩ := hE s I
-    have hCA : E.submatrix I id * 𝒢'.importedIteratedJumpAckermannBound 𝒢'.D ξ = (E * rankMatrix).submatrix I id * coeffMatrix := by
+    have hCA : E.submatrix I id * 𝒢'.derivationEvalMatrix 𝒢'.D ξ = (E * rankMatrix).submatrix I id * coeffMatrix := by
       rw [hrows, ← Matrix.mul_assoc]
       congr 1
     rw [hCA] at hNEq

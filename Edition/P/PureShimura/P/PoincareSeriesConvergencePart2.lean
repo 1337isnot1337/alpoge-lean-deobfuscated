@@ -12,7 +12,7 @@ import P.PureShimura.C.CayleyChartComplexProjectors
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.BoundedReductionData
+namespace PureShimura2.SubdataAndModularForms.BoundedReductionData
 open Matrix Filter Topology Metric Siegel4.HasPermutationExpansion
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (arithmeticAction_mem_of_terms arithmeticAction_one_apply arithmeticAction_mul_apply action_mul6 finite_coord_valuations_below_one one_le_one_add_norm3)
@@ -52,7 +52,7 @@ theorem boundedStepPoints {G A : Type} [Group G] {X : Set A} {a : G → A → A}
   exact le_of_eq_of_le (by ring) h3
 theorem hasSum_apply_of_summable_bound {D : Datum2} (c : FunctionalTranscendence.ThetaCoordinateChange D) {ι : Type} {F : ι → Vec2 D.n ℝ → ℂ} (h : ∀ i, D.IsHolomorphicAtIdentity (F i)) {u : ι → ℝ} (hu : Summable u) {q : ℕ}
     (b : ∀ i, 0 ≤ u i ∧ ∀ y ∈ D.X, ‖F i y‖ ≤ u i * (1 + ‖y‖) ^ q) {y} (hy : y ∈ D.X) {v} (e : D.pm D.y₀ *ᵥ v = v) :
-    HasSum (fun i => W.posDef_succ_smul_sub_of_form_le D v (F i) y) (W.posDef_succ_smul_sub_of_form_le D v (fun y => ∑' i, F i y) y) := by
+    HasSum (fun i => W.directionalDeriv D v (F i) y) (W.directionalDeriv D v (fun y => ∑' i, F i y) y) := by
   obtain ⟨w, rfl⟩ : ∃ w, c.B *ᵥ w = v := e ▸ FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top c L.cayley_param_bijection L.lie_domain_chart_structure v
   obtain ⟨r, hRadiusCondition, s, K, k1_2, hApproxBound, hApproxSpec⟩ := EntrywiseAnalyticAt.P.controlled_approx_of_same_point c (c.bij.2 y hy).1
   obtain ⟨R, hR⟩ := hApproxBound.isBounded.exists_norm_le
@@ -121,4 +121,4 @@ theorem poincare_series_statement_holds (cn : ProjectiveThetaImageInvariance) (h
     rw [← Real.sq_sqrt (g y hy).1.le, pow_right_comm, ← mul_pow]
     exact pow_le_pow_left₀ (by positivity) (hB y hy) 2⟩, fun y hy v e => hasSum_apply_of_summable_bound c ho (hu.mul_left _) hTransformBounds hy e⟩
 
-end PureShimura2.hPowDiv2.BoundedReductionData
+end PureShimura2.SubdataAndModularForms.BoundedReductionData

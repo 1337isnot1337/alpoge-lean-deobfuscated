@@ -12,7 +12,7 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
 theorem eventually_out_eq_of_eq {X : Type} {a : Germ hyperfilterNat X} {f : ℕ → X} (h : a = f) : ∀ᶠ n in hyperfilterNat, germRep a n = f n := h ▸ eventually_out_coe f
@@ -28,7 +28,7 @@ theorem ncard_of_eventually_card {X : Type} [Nonempty X] {T : ℕ → Finset X} 
     exact ⟨fun a => ((out_coe_eq x).symm.trans (Germ.coe_eq.2 a)).symm, fun a => eventually_out_eq_of_eq a.symm⟩
   rw [this, Set.ncard_range_of_injective fun i j k => ((Germ.coe_eq.1 k).and hg).exists.elim fun n a => a.2.1 a.1]
   simp
-theorem coeff_vector_smul {x y : Fin 3 → Q} : (∃ c : Q, x = c • y) ↔ ∀ᶠ n in hyperfilterNat, ∃ c : Qbar, mul_vec_eq_of_cm_fixed_torsion n x = c • mul_vec_eq_of_cm_fixed_torsion n y := by
+theorem coeff_vector_smul {x y : Fin 3 → Q} : (∃ c : Q, x = c • y) ↔ ∀ᶠ n in hyperfilterNat, ∃ c : Qbar, germFamilyRep n x = c • germFamilyRep n y := by
   refine ⟨fun ⟨c, e⟩ => (eventually_all.2 fun i => eventually_out_mul c (y i)).mono fun n h => ⟨germRep c n, e ▸ funext h⟩, fun h => ?_⟩
   obtain ⟨c, h⟩ := h.choice
   refine ⟨(c : Germ hyperfilterNat Qbar), funext fun i => germ_eq_iff_eventually.2 ?_⟩
@@ -40,7 +40,7 @@ theorem ratio_mem_ratioField2 {κ : Type} [Field κ] {A B : ArithmeticCompatible
     fun A h => ⟨aeval (fun i => survives (X i) (X 0)) A, Algebra.adjoin_le (S := (ratioField κ).toSubalgebra) (Set.range_subset_iff.2
       fun i => IntermediateField.subset_adjoin _ _ ⟨(i, 0), rfl⟩) ((Algebra.adjoin_range_eq_range_aeval _ _).ge ⟨A, rfl⟩),
       (DFunLike.congr_fun (aeval_unique (IsScalarTower.toAlgHom κ _ (Frame2 κ))) A).trans ((congrArg (aeval · A)
-        (funext fun i => (mul_div_cancel₀ _ x0).symm)).trans (E291425.aeval_smul_of_is_homogeneous h _ _))⟩
+        (funext fun i => (mul_div_cancel₀ _ x0).symm)).trans (ArithmeticBackground.aeval_smul_of_is_homogeneous h _ _))⟩
   obtain ⟨y, hYMem, y2⟩ := k A a
   obtain ⟨z, hZMem, hZEq⟩ := k B b
   rw [survives, y2, hZEq, mul_div_mul_left _ _ (pow_ne_zero _ x0)]
@@ -49,11 +49,11 @@ theorem doubleLowerThreshold {κ W : Type} [Field κ] [Field W] (Θ : Arithmetic
     ∃ θ : Frame2 κ →+* RatFunc W, ∀ A B d, A.IsHomogeneous d → B.IsHomogeneous d → θ (survives A B) = RatFunc.C (Θ A / Θ B) := by
   obtain ⟨g, g1, g2⟩ : ∃ g : ArithmeticCompatibleForms κ 2 →+* RatFunc W, Function.Injective g ∧ ∀ A d, A.IsHomogeneous d →
       g A = RatFunc.C (Θ A) * RatFunc.X ^ d := by
-    refine ⟨(algebraMap _ _).comp ((Polynomial.mapRingHom Θ).comp E291425.homogeneousComponentSeries.toRingHom), (IsFractionRing.injective _ _).comp
-      ((injective_iff_map_eq_zero _).2 fun A z => ?_), fun A d a => by simp [E291425.component_series_of_homogeneous a]⟩
+    refine ⟨(algebraMap _ _).comp ((Polynomial.mapRingHom Θ).comp ArithmeticBackground.homogeneousComponentSeries.toRingHom), (IsFractionRing.injective _ _).comp
+      ((injective_iff_map_eq_zero _).2 fun A z => ?_), fun A d a => by simp [ArithmeticBackground.component_series_of_homogeneous a]⟩
     rw [← sum_homogeneousComponent A]
     exact Finset.sum_eq_zero fun d _ => h _ d (homogeneousComponent_isHomogeneous _ _) (by
-      simpa [E291425.coeff_component_series] using congrArg (·.coeff d) z)
+      simpa [ArithmeticBackground.coeff_component_series] using congrArg (·.coeff d) z)
   refine ⟨IsFractionRing.lift g1, fun A B d a b => ?_⟩
   rw [survives, map_div₀, IsFractionRing.lift_algebraMap, IsFractionRing.lift_algebraMap, g2 A d a, g2 B d b,
     mul_div_mul_right _ _ (pow_ne_zero _ RatFunc.X_ne_zero), map_div₀]

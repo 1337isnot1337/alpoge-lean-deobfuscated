@@ -16,8 +16,8 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.H.RationalSlTwoWeights
 open Matrix PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.K.P
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar coeffBound2 isBoundedDatum ExplicitInequalities2 scaledThetaPairs complexEquality FiniteCoords)
-open Siegel2 (Orthogonal2 bound_of_combined_polynomial_families)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 isBoundedDatum ExplicitInequalities2 scaledThetaPairs complexEquality FiniteCoords)
+open Siegel2 (NonzeroScalarProportional thetaConstantAtLevel)
 open Siegel2.F (coordForm dim)
 
 theorem one2 {P κ ι : Type} [Fintype κ] [Countable ι] {X W : Set P} {θ : P → κ → ℂ} {𝒯} (p2 : Siegel2.F.BinaryPolynomial2) (hLower8 : Siegel2.F.ProductExpansionNormBounds)
@@ -57,11 +57,11 @@ theorem cone2 {s : PureShimuraBounds2.K.Sc} [CompatibleData complexEquality s] {
     {G : (level8 → ℂ) × (ν' → ℂ) → Prop} (ι : level8 → κ) (c : coeffBound2 (s.affineLineGrading 4) C) (q : coeffBound2 (s.affineLineGrading 4) Q) (g₁ : coeffBound2 (s.affineLineGrading 4) G₁) (g₂ : coeffBound2 (s.affineLineGrading 4) G₂)
     (g : coeffBound2 (s.affineLineGrading 4) G) : coeffBound2 (s.affineLineGrading 40) fun z : κ × μ → ℂ =>
       ∃ u v w b, C u ∧ Q w ∧ G₁ (w, b) ∧ G₂ (w, v) ∧ G (u ∘ ι, b) ∧ ∀ i, z i = u i.1 * v i.2 := by
-  have c := lift c (o097893 s _ _)
-  have q := lift q (o097893 s _ _)
-  have g₁ := lift g₁ (o097893 s _ _)
-  have g₂ := lift g₂ (o097893 s _ _)
-  have g := lift g (o097893 s _ _)
+  have c := lift c (le_affineLineGrading_of_le s _ _)
+  have q := lift q (le_affineLineGrading_of_le s _ _)
+  have g₁ := lift g₁ (le_affineLineGrading_of_le s _ _)
+  have g₂ := lift g₂ (le_affineLineGrading_of_le s _ _)
+  have g := lift g (le_affineLineGrading_of_le s _ _)
   exact predicate_bound_at_level s 40
 
 open MixedShimura3 MixedShimura3.MixedDatum PureShimura2.LinearGroup.SubmoduleModel
@@ -80,19 +80,19 @@ theorem special_image_bound_assembly (a : OptimalSubvarietyInputs) (xs : LieAndA
   obtain ⟨𝒯, hTMod⟩ := lm.mod
   have n1 := a.G.f.hNSucc _ _ _ (a.G.f.hFieldInput _ _ _ _ _ hTMod).1
   have hImplies : ∀ {k}, IsAdmissibleExtension k x → TorsionMatrixCompatibility k x := fun h => ⟨(((a.l.hMatrixInput g r).2.2 _ h.1.1).2.2.1 _ h.1).1, PureShimura2.L.compatible_of_admissible h.2⟩
-  have hEThree : LinearGroup.approxClosure B.E 3 (PureShimura2.relfinrank_bounds_of_orbit_card (B.E.level2 3) (B.E.scheme_bound_of_auxiliary_inputs U (B.flipFirstBlock x))) := (xs.hPrimeCase _ _ _ _ _ three_pos dvd_rfl hBaseE _).1
+  have hEThree : LinearGroup.approxClosure B.E 3 (PureShimura2.orbitSet (B.E.level2 3) (B.E.subspaceSlice U (B.flipFirstBlock x))) := (xs.hPrimeCase _ _ _ _ _ three_pos dvd_rfl hBaseE _).1
     (xs.alg _ _ _ _ _ three_pos dvd_rfl hBaseE U _ (PureShimura2.L.compatible_of_admissible hUMem.2)).1.1
   have hSubset : ∀ {P : Type} {X W : Set P} {𝓕}, Siegel2.F.Closed2 X 𝓕 W → W ⊆ X := fun ⟨_, _, e⟩ => e ▸ Set.sep_subset _ _
   have πX : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, B.π (MixedShimura2.tau2 T) ∈ B.IsDirectSumDecomposition.X := fun T h => B.sum_single_mul_eq.2.2.2.2.1.1 h.2
   have hProjMem : ∀ z ∈ B.X r, B.flipFirstBlock z ∈ B.E.X := fun z h => (B.levelPowerOperator_prod.2.1 _ _).2 ⟨πX _ h.1, h.2⟩
-  have hFiberSub : scheme_bound_of_auxiliary_inputs l x ⊆ B.X r := fun z h => ⟨h.1.1, ((B.levelPowerOperator_prod.2.1 _ _).1 h.2.1).2⟩
-  have hMemIff : ∀ z ∈ B.X r, z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (l.1, ⊤) x) ↔ z.1 ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1) := fun z h =>
+  have hFiberSub : pairedLocus l x ⊆ B.X r := fun z h => ⟨h.1.1, ((B.levelPowerOperator_prod.2.1 _ _).1 h.2.1).2⟩
+  have hMemIff : ∀ z ∈ B.X r, z ∈ MixedDatum.levelOrbit M (pairedLocus (l.1, ⊤) x) ↔ z.1 ∈ Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus l.1 x.1) := fun z h =>
     ⟨fun ⟨γ, u, _, _, w, v, e⟩ => ⟨γ, u, w.1, v.1, congrArg Prod.fst e⟩, fun ⟨γ, u, T, v, e⟩ =>
       ⟨γ, u, 1, one_mem _, (T, z.2), ⟨v, hProjMem (T, z.2) ⟨v.1, h.2⟩, PureShimura2.L.mem_realSpan_top⟩, Prod.ext e (arithmetic_action_one4 _).symm⟩⟩
   have hAlgTop := n1.1 _ _ (lm.alg (l.1, ⊤) x (hImplies ⟨ad.1, ad.2.1, fun _ _ _ _ => trivial, PureShimura2.L.mem_realSpan_top⟩)).1.1
     ((((coordinate_comparison_holds g M lv r 𝔲 𝒟 hThreeDvdM B _ _ _ hBaseD).2.1 ⊤).1 _).1 (closedPullback_of_inputs g M lv r 𝔲 𝒟 hThreeDvdM B _ _ _ hBaseD _ hEThree)).1
   have hAlg := lm.alg l x (hImplies ad)
-  have cn : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ t : ℂ, t ≠ 0 → Orthogonal2 (bound_of_combined_polynomial_families M (MixedShimura2.tau2 T)) ((t • MixedShimura2.co M T) ∘ fun c => (none, c)) := fun T h t t0 =>
+  have cn : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ t : ℂ, t ≠ 0 → NonzeroScalarProportional (thetaConstantAtLevel M (MixedShimura2.tau2 T)) ((t • MixedShimura2.co M T) ∘ fun c => (none, c)) := fun T h t t0 =>
     ⟨t, t0, funext fun c => congrArg (t * ·) (((a.b.hB1 g r).1 T h).2.2.2 M (none, c)).2⟩
   let s := scaleOfGrowthBound regularOfDiff hSizeData.1.1
   have u0 : R ≤ F R := s.up (i := 0) (j := 1)
@@ -101,8 +101,8 @@ theorem special_image_bound_assembly (a : OptimalSubvarietyInputs) (xs : LieAndA
   have : PureShimuraBounds2.K.levelPowerOperator s g 0 := ⟨hGLeR⟩
   have : PureShimuraBounds2.K.levelPowerOperator s r 0 := ⟨le_add_self.trans hMRBounds.2⟩
   have : PureShimuraBounds2.K.levelPowerOperator s M 0 := ⟨hMLeR⟩
-  have hCardBound : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (MixedShimura2.PreservesUpper g r M)) 4 := ⟨o097893 s _ _⟩
-  have hCardBoundM : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (Siegel2.LayeredIndex g M)) 4 := ⟨o097893 s _ _⟩
+  have hCardBound : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (MixedShimura2.PreservesUpper g r M)) 4 := ⟨le_affineLineGrading_of_le s _ _⟩
+  have hCardBoundM : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (Siegel2.LayeredIndex g M)) 4 := ⟨le_affineLineGrading_of_le s _ _⟩
   have hLower8 := fun D M' (d : isBoundedDatum D R) (v : PureShimuraBounds2.logT M' R) =>
     (⟨(Fintype.card_fin _).trans_le ((N.nm D M' R d v).r.trans u1)⟩ : PureShimuraBounds2.K.levelPowerOperator s (Fintype.card (Fin ((S.C D).r M'))) 4)
   have := hLower8 _ _ hSizeData.1 hCoreMR
@@ -123,7 +123,7 @@ theorem special_image_bound_assembly (a : OptimalSubvarietyInputs) (xs : LieAndA
   have hConMap := cone2 (s := s) (fun c => (none, c)) (predicate_bound_mono (con g M lv r R hMRBounds _ _ ad.1 sz.1) (aLeM regularOfDiff (n := 4) (by omega) R))
     (predicate_bound_mono (special_orbit_image_bound B.E (F R) ⟨s.exists_model_with_given_periods 1, ⟨hSizeData.2.2.1.2.1.1.trans u0, fun i j k => (hSizeData.2.2.1.2.1.2 i j k).trans (Int.ofNat_le.2 u0)⟩,
       fun j => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (hSizeData.2.2.1.2.2 j) u0⟩ U _ hUMem.2 hUBound) (s.up (i := 2))) (predicate_bound_mono g1 u1) (predicate_bound_mono g2 u1) (predicate_bound_mono hGMem u1)
-  refine predicate_bound_mono (cmp _ _ _ _ 𝒯 (s.affineLineGrading 40) _ _ hTMod (s.exists_model_with_given_periods 40) (o097893 s _ _) hAlgTop ⟨⟨hAlg.1, fun z h => ?_⟩, fun W ⟨w, hWSpec⟩ hWProp => ?_⟩
+  refine predicate_bound_mono (cmp _ _ _ _ 𝒯 (s.affineLineGrading 40) _ _ hTMod (s.exists_model_with_given_periods 40) (le_affineLineGrading_of_le s _ _) hAlgTop ⟨⟨hAlg.1, fun z h => ?_⟩, fun W ⟨w, hWSpec⟩ hWProp => ?_⟩
     ((congrArg (coeffBound2 _) (funext fun z => propext ⟨?_, ?_⟩)).mpr hConMap)) ((regularOfDiff.le _).trans ((s.succ_of_scale_by_q 40).ge.trans (s.up (j := 99))))
   · have hMemCons := hSubset hAlg.1.1 h
     obtain ⟨γ, u, δ, v, w, m, e⟩ := h
@@ -133,8 +133,8 @@ theorem special_image_bound_assembly (a : OptimalSubvarietyInputs) (xs : LieAndA
     have : Countable (Siegel2.SubFamily (g + r)) := Subtype.countable
     have : Countable (SquareMatrix B.E.n ℤ) := inferInstanceAs (Countable (_ → _ → ℤ))
     have : Countable (IntGL B.E.n) := Units.val_injective.countable
-    obtain ⟨i, hIMem, le⟩ := one2 a.G.f.binaryTag a.G.f.hBinaryInput hTMod w (fun i : Siegel2.SubFamily (g + r) × IntGL B.E.n => MixedDatum.relfinrank_bounds_of_orbit_card M {w ∈ B.X r |
-        w.1 ∈ Siegel2.act2 i.1.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1 ∧ B.flipFirstBlock w ∈ act2 i.2 '' B.E.scheme_bound_of_auxiliary_inputs U (B.flipFirstBlock x)}) (d := hFinMod l x) fun p h => by
+    obtain ⟨i, hIMem, le⟩ := one2 a.G.f.binaryTag a.G.f.hBinaryInput hTMod w (fun i : Siegel2.SubFamily (g + r) × IntGL B.E.n => MixedDatum.levelOrbit M {w ∈ B.X r |
+        w.1 ∈ Siegel2.act2 i.1.1 '' MixedShimura2.lieLocus l.1 x.1 ∧ B.flipFirstBlock w ∈ act2 i.2 '' B.E.subspaceSlice U (B.flipFirstBlock x)}) (d := hFinMod l x) fun p h => by
       obtain ⟨theta_mem_projective_cone, hPairMem11, η, hη, y, hy, e⟩ := hWSpec h
       obtain ⟨γ, hγ, T, hT, e'⟩ := (hMemIff p hPairMem11).1 theta_mem_projective_cone
       obtain ⟨k, hKMem, le, hKEq⟩ := H γ (MixedShimura2.fixes_low_of_mem_level_group a.l hγ) η hη p hPairMem11 ⟨T, hT, e'.symm⟩ ⟨y, hy, e.symm⟩

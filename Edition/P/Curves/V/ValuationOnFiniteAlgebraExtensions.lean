@@ -1,7 +1,7 @@
 /- Reading edition
-Uses a uniformizer of a discrete valuation ring to show that a proper subalgebra with
-bounded denominators admits a surjection onto a valuation ring sending the maximal ideal
-to elements of valuation below one.
+Let E be a finite algebra over the fraction field of a DVR O. If a proper O-subalgebra
+C spans E after inverting nonzero scalars, construct a field quotient with a valuation
+ring containing the image of C and positive order on the maximal ideal of O.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

@@ -20,7 +20,7 @@ namespace SubmoduleModel.Sub
 variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} {ι J : Type} [Fintype ι] [Fintype J]
 
 theorem pow_unit2 (U : M.Sub Unit) : U.pow Unit = U :=
-  Sub.ext fun _ => mem_step_iff_fixed.trans ⟨fun h => h (), fun h _ => h⟩
+  Sub.ext fun _ => mem_pow.trans ⟨fun h => h (), fun h _ => h⟩
 
 def matrixBlock (T : J → M.Sub ι) : M.Sub (ι × Unit × J) := (Sub.stack T).comap2 (selectionMatrix R fun p : ι × J => (p.1, (), p.2))
 
@@ -40,7 +40,7 @@ theorem matrix_block_sup (S T : J → M.Sub ι) : matrixBlock S ⊔ matrixBlock 
 
 theorem stack_power_eq_matrix_block (U : J → M.Sub Unit) : (Sub.stack U).rowProductSubmodule ι = matrixBlock fun j => (U j).pow ι :=
   Sub.ext fun x => by
-    simp only [mem_product_iff, mem_pi2, mem_matrix_block_iff, mem_step_iff_fixed]
+    simp only [mem_product_iff, mem_pi2, mem_matrix_block_iff, mem_pow]
     exact forall_comm
 
 theorem _root_.AuxiliaryTheory.SubmoduleModel.Hom.app_matrix_block {N : SubmoduleModel.{u} R} (φ : M.Hom N) (T : J → M.Sub ι) :
@@ -51,27 +51,27 @@ end SubmoduleModel.Sub
 namespace StrictMeasuredSystem
 variable {R : Type} [CommRing R] {M : StrictMeasuredSystem.{u} R} {κ : Type} [Fintype κ] {A B : M.toSubmoduleModel.Sub κ} {hBA : B ≤ A}
   {h : M.rel A B ≠ ∞} {ι : Type} [Fintype ι]
-theorem mem_lift_pow_iff (U : (M.exists_lattice_matrix_factorization A B hBA h).Sub Unit) (x : ι × κ → M.W) :
-    x ∈ (lift (U.pow ι : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι)).1 ↔ ∀ i, (fun p : Unit × κ => x (i, p.2)) ∈ (lift U).1 :=
-  ⟨fun ⟨e, hx⟩ i => ⟨fun _ => e i, SubmoduleModel.Sub.mem_step_iff_fixed.1 hx i⟩,
-    fun hx => ⟨fun i => (hx i).1 (), SubmoduleModel.Sub.mem_step_iff_fixed.2 fun i => (hx i).2⟩⟩
+theorem mem_lift_pow_iff (U : (M.subquotientModel A B hBA h).Sub Unit) (x : ι × κ → M.W) :
+    x ∈ (lift (U.pow ι : (M.subquotientModel A B hBA h).Sub ι)).1 ↔ ∀ i, (fun p : Unit × κ => x (i, p.2)) ∈ (lift U).1 :=
+  ⟨fun ⟨e, hx⟩ i => ⟨fun _ => e i, SubmoduleModel.Sub.mem_pow.1 hx i⟩,
+    fun hx => ⟨fun i => (hx i).1 (), SubmoduleModel.Sub.mem_pow.2 fun i => (hx i).2⟩⟩
 end StrictMeasuredSystem
 
 namespace FiniteRankModel.DescendingFlag
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} (C : M.DescendingFlag) {ι : Type} [Fintype ι]
 open SubmoduleModel.Sub MetricCone
 
-def four_point_height_bound (S : C.inducedMap.Sub ι) : M.Sub (ι × Unit × Fin C.n) := StrictMeasuredSystem.lift S
-theorem graded_lift_le_iff {S T : C.inducedMap.Sub ι} : C.four_point_height_bound S ≤ C.four_point_height_bound T ↔ S ≤ T := StrictMeasuredSystem.lift_le_lift_iff
-theorem graded_lift_injective : Function.Injective (C.four_point_height_bound (ι := ι)) := StrictMeasuredSystem.lift_injective2
-theorem above_inf (S T : C.inducedMap.Sub ι) : C.four_point_height_bound (S ⊓ T) = C.four_point_height_bound S ⊓ C.four_point_height_bound T := StrictMeasuredSystem.lift_inf3 S T
-theorem above_sup (S T : C.inducedMap.Sub ι) : C.four_point_height_bound (S ⊔ T) = C.four_point_height_bound S ⊔ C.four_point_height_bound T := StrictMeasuredSystem.lift_sup2 S T
+def gradedLift (S : C.gradedModel.Sub ι) : M.Sub (ι × Unit × Fin C.n) := StrictMeasuredSystem.lift S
+theorem graded_lift_le_iff {S T : C.gradedModel.Sub ι} : C.gradedLift S ≤ C.gradedLift T ↔ S ≤ T := StrictMeasuredSystem.lift_le_lift_iff
+theorem graded_lift_injective : Function.Injective (C.gradedLift (ι := ι)) := StrictMeasuredSystem.lift_injective2
+theorem above_inf (S T : C.gradedModel.Sub ι) : C.gradedLift (S ⊓ T) = C.gradedLift S ⊓ C.gradedLift T := StrictMeasuredSystem.lift_inf3 S T
+theorem above_sup (S T : C.gradedModel.Sub ι) : C.gradedLift (S ⊔ T) = C.gradedLift S ⊔ C.gradedLift T := StrictMeasuredSystem.lift_sup2 S T
 
 theorem lift_graded_eq_matrix_block (S : M.Sub ι) :
-    C.four_point_height_bound (C.gradedMap ι S) = matrixBlock fun j => S ⊓ (C.c j.castSucc).pow ι ⊔ (C.c j.succ).pow ι :=
+    C.gradedLift (C.gradedMap ι S) = matrixBlock fun j => S ⊓ (C.c j.castSucc).pow ι ⊔ (C.c j.succ).pow ι :=
   SubmoduleModel.Sub.ext fun x => (C.mem_lift_graded_map_iff S x).trans mem_matrix_block_iff.symm
 
-theorem succ_pow_le_castSucc_pow (j : Fin C.n) : (C.c j.succ).pow ι ≤ (C.c j.castSucc).pow ι := pow_mono (C.combined_span_mono j)
+theorem succ_pow_le_castSucc_pow (j : Fin C.n) : (C.c j.succ).pow ι ≤ (C.c j.castSucc).pow ι := pow_mono (C.succ_le_castSucc j)
 
 theorem graded_inf_of_comparable {S T : M.Sub ι} (h : ∀ j, (C.c j).pow ι ≤ T ∨ T ≤ (C.c j).pow ι) :
     C.gradedMap ι (S ⊓ T) = C.gradedMap ι S ⊓ C.gradedMap ι T := by
@@ -90,7 +90,7 @@ theorem graded_pairing_of_comparable (x : M.F) {y : M.F} (h : ∀ j a, C.c j ≤
   Filtration2.jointMeasure_unique _ _ fun a b => by
     rw [Filtration2.jointMeasure_Ici_prod_Ici]
     exact (C.pushforward2.rank_split_eq Unit _).symm.trans
-      (congrArg size2 (C.graded_inf_of_comparable fun j => by rw [pow_unit2]; exact h j b))
+      (congrArg relativeDimension (C.graded_inf_of_comparable fun j => by rw [pow_unit2]; exact h j b))
 
 theorem inner_graded_of_comparable (x : M.F) {y : M.F} (h : ∀ j a, C.c j ≤ y.step a ∨ y.step a ≤ C.c j) :
     pairing2 (C.gradedFiltration x) (C.gradedFiltration y) = pairing2 x y := by rw [Filtration2.inner_eq_integral_mul, Filtration2.inner_eq_integral_mul, C.graded_pairing_of_comparable x h]
@@ -99,29 +99,29 @@ open Classical in
 def selectedEndpoint (p : Fin C.n → Prop) (j : Fin C.n) : M.Sub Unit := if p j then C.c j.castSucc else C.c j.succ
 
 theorem succ_le_selected_endpoint (p) (j : Fin C.n) : C.c j.succ ≤ C.selectedEndpoint p j := by
-  rw [selectedEndpoint]; split_ifs; exacts [C.combined_span_mono j, le_rfl]
+  rw [selectedEndpoint]; split_ifs; exacts [C.succ_le_castSucc j, le_rfl]
 theorem selected_endpoint_le_castSucc (p) (j : Fin C.n) : C.selectedEndpoint p j ≤ C.c j.castSucc := by
-  rw [selectedEndpoint]; split_ifs; exacts [le_rfl, C.combined_span_mono j]
+  rw [selectedEndpoint]; split_ifs; exacts [le_rfl, C.succ_le_castSucc j]
 theorem selected_endpoint_of_true {p} {j : Fin C.n} (h : p j) : C.selectedEndpoint p j = C.c j.castSucc := ite_eq_left h
 theorem selected_endpoint_of_false {p} {j : Fin C.n} (h : ¬p j) : C.selectedEndpoint p j = C.c j.succ := ite_eq_right h
 
-def coordinateSubmodule (ι : Type) [Fintype ι] (p : Fin C.n → Prop) : C.inducedMap.Sub ι :=
-  StrictMeasuredSystem.upper_companion C.product_succ_le_product_castSucc (rel_ne_top _ _) (matrixBlock fun j => (C.selectedEndpoint p j).pow ι)
+def coordinateSubmodule (ι : Type) [Fintype ι] (p : Fin C.n → Prop) : C.gradedModel.Sub ι :=
+  StrictMeasuredSystem.projectToSubquotient C.product_succ_le_product_castSucc (rel_ne_top _ _) (matrixBlock fun j => (C.selectedEndpoint p j).pow ι)
 
-theorem above_top : C.four_point_height_bound (⊤ : C.inducedMap.Sub ι) = matrixBlock fun j => (C.c j.castSucc).pow ι :=
+theorem above_top : C.gradedLift (⊤ : C.gradedModel.Sub ι) = matrixBlock fun j => (C.c j.castSucc).pow ι :=
   StrictMeasuredSystem.lift_top3.trans (stack_power_eq_matrix_block _)
-theorem above_bot : C.four_point_height_bound (⊥ : C.inducedMap.Sub ι) = matrixBlock fun j => (C.c j.succ).pow ι :=
+theorem above_bot : C.gradedLift (⊥ : C.gradedModel.Sub ι) = matrixBlock fun j => (C.c j.succ).pow ι :=
   StrictMeasuredSystem.lift_bot2.trans (stack_power_eq_matrix_block _)
 
-theorem lift_coordinate_submodule (p : Fin C.n → Prop) : C.four_point_height_bound (C.coordinateSubmodule ι p) = matrixBlock fun j => (C.selectedEndpoint p j).pow ι := by
+theorem lift_coordinate_submodule (p : Fin C.n → Prop) : C.gradedLift (C.coordinateSubmodule ι p) = matrixBlock fun j => (C.selectedEndpoint p j).pow ι := by
   refine (StrictMeasuredSystem.lift_project _).trans ?_
   rw [stack_power_eq_matrix_block, stack_power_eq_matrix_block, inf_eq_left.2 (matrix_block_mono fun j => pow_mono (C.selected_endpoint_le_castSucc p j)),
     sup_eq_left.2 (matrix_block_mono fun j => pow_mono (C.succ_le_selected_endpoint p j))]
 
 theorem pow_coordinate_submodule (p : Fin C.n → Prop) : (C.coordinateSubmodule Unit p).pow ι = C.coordinateSubmodule ι p := by
   refine C.graded_lift_injective (SubmoduleModel.Sub.ext fun x => (StrictMeasuredSystem.mem_lift_pow_iff _ x).trans ?_)
-  change (∀ i, _ ∈ (C.four_point_height_bound (C.coordinateSubmodule Unit p)).1) ↔ _
-  simp only [lift_coordinate_submodule, mem_matrix_block_iff, mem_step_iff_fixed, forall_const]
+  change (∀ i, _ ∈ (C.gradedLift (C.coordinateSubmodule Unit p)).1) ↔ _
+  simp only [lift_coordinate_submodule, mem_matrix_block_iff, mem_pow, forall_const]
   exact forall_comm
 
 theorem coordinate_submodule_sup (p q : Fin C.n → Prop) : C.coordinateSubmodule ι p ⊔ C.coordinateSubmodule ι q = C.coordinateSubmodule ι fun j => p j ∨ q j := by
@@ -129,14 +129,14 @@ theorem coordinate_submodule_sup (p q : Fin C.n → Prop) : C.coordinateSubmodul
   rw [above_sup, lift_coordinate_submodule, lift_coordinate_submodule, lift_coordinate_submodule, matrix_block_sup]
   refine congrArg matrixBlock (funext fun j => ?_)
   rw [← pow_sup]
-  by_cases hp : p j <;> by_cases hq : q j <;> simp [selectedEndpoint, hp, hq, C.combined_span_mono j]
+  by_cases hp : p j <;> by_cases hq : q j <;> simp [selectedEndpoint, hp, hq, C.succ_le_castSucc j]
 
 theorem coordinate_submodule_inf (p q : Fin C.n → Prop) : C.coordinateSubmodule ι p ⊓ C.coordinateSubmodule ι q = C.coordinateSubmodule ι fun j => p j ∧ q j := by
   refine C.graded_lift_injective ?_
   rw [above_inf, lift_coordinate_submodule, lift_coordinate_submodule, lift_coordinate_submodule, matrix_block_inf]
   refine congrArg matrixBlock (funext fun j => ?_)
   rw [← pow_inf]
-  by_cases hp : p j <;> by_cases hq : q j <;> simp [selectedEndpoint, hp, hq, C.combined_span_mono j]
+  by_cases hp : p j <;> by_cases hq : q j <;> simp [selectedEndpoint, hp, hq, C.succ_le_castSucc j]
 
 theorem coordinate_submodule_eq_top {p : Fin C.n → Prop} (h : ∀ j, p j) : C.coordinateSubmodule ι p = ⊤ :=
   C.graded_lift_injective (by simp only [lift_coordinate_submodule, above_top, C.selected_endpoint_of_true (h _)])
@@ -166,7 +166,7 @@ theorem graded_split_of_coordinate_cover (S : M.Sub ι) {p q : Fin C.n → Prop}
   · exact le_sup_of_le_left (le_inf le_rfl (by rwa [C.selected_endpoint_of_true e]))
   · exact le_sup_of_le_right (le_inf le_rfl (by rwa [C.selected_endpoint_of_true e]))
 
-def coordinateFiltration2 (v : Fin C.n → ℝ) : C.inducedMap.F := Filtration2.join2 Finset.univ (fun j => C.coordinateSubmodule Unit (· = j)) v (by
+def coordinateFiltration2 (v : Fin C.n → ℝ) : C.gradedModel.F := Filtration2.join2 Finset.univ (fun j => C.coordinateSubmodule Unit (· = j)) v (by
   simpa [C.coordinate_submodule_eq_top] using C.iSup_singleton_coordinates (ι := Unit) Finset.univ fun _ => True)
 
 theorem coordinate_filtration_step (v : Fin C.n → ℝ) (a : ℝ) : (C.coordinateFiltration2 v).step a = C.coordinateSubmodule Unit fun j => a ≤ v j := by
@@ -210,16 +210,16 @@ theorem graded_eq_coordinate_filtration {V : M.F} {v : Fin C.n → ℝ} (h₁ : 
   refine (C.lift_graded_eq_matrix_block _).trans (congrArg matrixBlock (funext fun j => ?_))
   simp only [pow_unit2]
   rcases le_or_gt a (v j) with e | e
-  · rw [C.selected_endpoint_of_true e, inf_eq_right.2 ((h₁ j).trans (V.anti e)), sup_eq_left.2 (C.combined_span_mono j)]
+  · rw [C.selected_endpoint_of_true e, inf_eq_right.2 ((h₁ j).trans (V.anti e)), sup_eq_left.2 (C.succ_le_castSucc j)]
   · rw [C.selected_endpoint_of_false e.not_ge, sup_eq_right.2 (inf_le_left.trans (h₂ j a e))]
 
-theorem action_fixes_coordinate_filtration {G : Type} [Group G] {a : GroupAction2 G M} {b : GroupAction2 G C.inducedMap}
+theorem action_fixes_coordinate_filtration {G : Type} [Group G] {a : GroupAction2 G M} {b : GroupAction2 G C.gradedModel}
     (ha : ∀ g j, (a.hom g).app Unit (C.c j) = C.c j)
     (hb : ∀ g ι [Fintype ι] S, StrictMeasuredSystem.lift ((b.hom g).app ι S) = (a.hom g).app _ (StrictMeasuredSystem.lift S)) (g : G)
-    (v : Fin C.n → ℝ) : b.toFiltration3 g (C.coordinateFiltration2 v) = C.coordinateFiltration2 v := by
+    (v : Fin C.n → ℝ) : b.actOnFiltration g (C.coordinateFiltration2 v) = C.coordinateFiltration2 v := by
   refine Filtration2.ext (funext fun t => C.graded_lift_injective ?_)
   refine (hb g Unit _).trans ?_
-  change (a.hom g).app _ (C.four_point_height_bound _) = C.four_point_height_bound _
+  change (a.hom g).app _ (C.gradedLift _) = C.gradedLift _
   rw [coordinate_filtration_step, lift_coordinate_submodule, SubmoduleModel.Hom.app_matrix_block]
   refine congrArg matrixBlock (funext fun j => ?_)
   rw [SubmoduleModel.Hom.app_pow, selectedEndpoint, apply_ite ((a.hom g).app Unit), ha, ha]

@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace TransportedColumnApproximation
@@ -32,7 +32,7 @@ theorem aut_smul_finset_box_sum (e : ValPreservingAut L) {σ : Type} (s : Finset
 
 theorem controlled_approx_smul {x y : Filtration2 L} {c : ℝ} (h : ControlledApprox x y c) (t : ℝ≥0) : ControlledApprox (t • x) (t • y) (t * c) := by
   rcases eq_or_ne t 0 with rfl | ht
-  · rw [Filtration2.smul_eq_actOn, Filtration2.smul_eq_actOn, Filtration2.scale_zero, Filtration2.scale_zero, NNReal.coe_zero, zero_mul]
+  · rw [Filtration2.smul_eq_scaleFiltration, Filtration2.smul_eq_scaleFiltration, Filtration2.scale_zero, Filtration2.scale_zero, NNReal.coe_zero, zero_mul]
     exact ControlledApprox.refl2 _ le_rfl
   · have key : ∀ a : ℝ, (a - t * c) / t = a / t - c := fun a => by
       have : (t : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 ht
@@ -150,7 +150,7 @@ theorem tagged_column_torus_approximation : TransportedColumnApproximation := by
     show H • _ = h • mapFilt R.hφ (R.X.a g • B u)
     simp only [B, aut_smul_finset_box_sum, aut_smul_filtration_smul]
     show mapFilt (W.hActDim H) _ = mapFilt (W.hActDim h) (mapFilt R.hφ _)
-    simp only [PrimeCoordinates.map_filtration_box_sum, FiniteRankModel.isoTransfer_smul]
+    simp only [PrimeCoordinates.map_filtration_box_sum, FiniteRankModel.mapFiltration_smul]
     refine congrArg _ (funext fun α => congrArg _ (funext fun j => congrArg _ ?_))
     exact term u hu α j
   have pull : ∀ (Db : ℕ) (s : (PrimeFieldClosure p)ˣ) (Y : R.Ω.F),

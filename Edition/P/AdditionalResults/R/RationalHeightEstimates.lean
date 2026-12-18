@@ -11,7 +11,7 @@ attribute [local irreducible] SupplementaryConsequences.slotDegree
 
 namespace ValuationHeights3.HeightInputs
 open MvPolynomial Height Matrix
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 noncomputable section
 
 theorem logHouse_one_eq_logHeight (x : ℚ) : SupplementaryConditions.logHouse ![1, x] = logHeight₁ x := by

@@ -52,7 +52,7 @@ theorem scaled_windowIndicator_props {η l : ℝ} (hAdmissible22 : joinShiftedUn
 variable {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} (S : Scheme2 D) {n : ℕ} {N : Finset (OnePoint (ZMod p))}
   {E₁ E₂ : SampleDomain → ZMod (p ^ n)}
 
-theorem pairedCone_prefixProfile_window {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (hAdmissible22 : joinShiftedUnit η l ⊆ admissibleWindow p) (L : OrderedLevels D η l) {m : ℕ}
+theorem pairedCone_prefixProfile_window {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) (hAdmissible22 : joinShiftedUnit η l ⊆ admissibleWindow p) (L : OrderedLevels D η l) {m : ℕ}
     (hm : m < n) (hE : Uniform2 (pair2 E₁ E₂)) (v : OnePoint (ZMod p)) :
     pairedCone S n (prefixProfile (m + 1) ((lo η l).toNNReal • windowIndicator η l)) (prefixProfile m ((lo η l).toNNReal • windowIndicator η l)) E₁ E₂ v =
       (lo η l).toNNReal • component2 (L.G (m + 1)) ((L.G m).up (m + 1)) (reduce2 p (m + 1) ∘ E₁) (reduce2 p (m + 1) ∘ E₂) v := by

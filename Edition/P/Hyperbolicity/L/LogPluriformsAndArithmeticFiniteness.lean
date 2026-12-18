@@ -136,19 +136,19 @@ def PeriodFrameAvoidingZeroLocus : Prop := ∀ (k K : Type) [Field k] [Algebra k
   (C : Pair (Y.M + 1) n) (ω : _) (ε : _) (ξ : Fin n → K) (D : Fin n → Derivation k K K) (l : _) (ζ : K)
   (h : MvPolynomial (Fin (Y.M + 1)) k), representsDerivations Y.x C ω ε → IsDominatingMinorSystem Y.x ω ε ξ D l ζ → aeval Y.x h ≠ 0 →
     ∃ (t : K) (Δ : MvPolynomial (Fin n) k) (Z : PeriodRepresentation n) (u : PeriodFrame C Z), RepresentsModelCoordinates Y.x ξ t Δ u ∧
-      ∀ p ∈ Z.periodPoints2, aeval (Z.ratio_const_of_sq_eq u.num 1 p) h ≠ 0
+      ∀ p ∈ Z.periodPoints2, aeval (Z.normalizedPolynomialEval u.num 1 p) h ≠ 0
 
 def GenericLowerLengthBoundOfSection : Prop := ∀ (k K : Type) [Field k] [Algebra k ℂ] [Field K] [Algebra k K] (n : ℕ) (Y : ImportedModel k K)
   (C : Pair (Y.M + 1) n) (ξ : Fin n → K) (t : K) (Δ : MvPolynomial (Fin n) k) (Z : PeriodRepresentation n) (u : PeriodFrame C Z)
   (m j : ℕ) (w : K) (δ : ℝ), IsHomogeneousRelationLocus (k := k) Y.x C.periodPoints2 → RepresentsModelCoordinates Y.x ξ t Δ u → 0 < m → (j : ℝ) ≤ (1 + δ) * m →
     w ≠ 0 → CoordinateDomination k Y.x ξ (((n + 1) * (C.k + 1) + 1) * m) j w →
-      ∃ h : MvPolynomial (Fin n) ℂ, h ≠ 0 ∧ ∀ p ∈ Z.periodPoints2, eval p.1 h ≠ 0 → C.LowerBoundCondition δ (Z.ratio_const_of_sq_eq u.num 1 p)
+      ∃ h : MvPolynomial (Fin n) ℂ, h ≠ 0 ∧ ∀ p ∈ Z.periodPoints2, eval p.1 h ≠ 0 → C.LowerBoundCondition δ (Z.normalizedPolynomialEval u.num 1 p)
 
 def QuantitativeMatrixDescent : Prop := ∀ (k K : Type) [Field k] [Algebra k ℂ] [Field K] [Algebra k K] (n M : ℕ) (x : Fin (M + 1) → K)
   (C : Pair (M + 1) n) (ξ : Fin n → K) (t : K) (Δ : MvPolynomial (Fin n) k) (Z : PeriodRepresentation n) (u : PeriodFrame C Z)
   (E j r : ℕ) (S : Fin r → Polynomial (MvPolynomial (Fin n) ℂ)), RepresentsModelCoordinates x ξ t Δ u → LinearIndependent ℂ S →
   (∀ i, (S i).natDegree < Z.eqn.natDegree ∧ ∃ B : ℝ, ∀ p ∈ Z.periodPoints2,
-    ‖evalAt4 (S i) p‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq u.num 1 p) ^ E ≤ B * (1 + normSq2 p.1) ^ j) →
+    ‖evalAt4 (S i) p‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval u.num 1 p) ^ E ≤ B * (1 + normSq2 p.1) ^ j) →
   ∃ w : Fin r → K, LinearIndependent k w ∧ ∀ a, CoordinateDomination k x ξ E j (w a)
 
 def SectionExistenceFromTangentBounds : Prop := ∀ (k K : Type) [Field k] [Algebra k ℂ] [Field K] [Algebra k K] (n : ℕ) (Y : ImportedModel k K)

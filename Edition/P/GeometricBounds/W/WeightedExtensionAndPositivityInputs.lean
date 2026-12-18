@@ -35,16 +35,16 @@ def ExistsRecursiveGeneration : Prop := ∀ d : ℕ, ∃ E : ℕ → Configurati
 
 variable {X : Type} [TopologicalSpace X] {n d : ℕ}
 
-def BranchedDomain.trivial_of_quartic_vanish (U : BranchedDomain X n) (y : X → ComplexVec d) (κ : X → ℝ) (v : ℤ × ℤ × ℤ) : X → ℝ :=
+def BranchedDomain.integerWeightCombination (U : BranchedDomain X n) (y : X → ComplexVec d) (κ : X → ℝ) (v : ℤ × ℤ × ℤ) : X → ℝ :=
   (v.1 : ℝ) • U.α + (v.2.1 : ℝ) • energy y + (v.2.2 : ℝ) • κ
 
 structure BranchedDomain.IsAdmissibleWeight2 (U : BranchedDomain X n) (y : X → ComplexVec d) (κ : X → ℝ) : Prop where
   free : ∃ c : ℕ, U.IsLogSumOfSquares (κ + (c : ℝ) • U.α)
   finite : ∀ ε > (0 : ℝ), U.mass2 (fun x => ENNReal.ofReal (Real.exp (κ x - ε * logSeparationSum y x))) < ⊤
   bounded : ∀ (v : ℤ × ℤ × ℤ) (X' : Type) [TopologicalSpace X'] (π : X' → X) (e : ℕ), U.IsCoveringOfDegree π e → HasConfigurationCoverLift y π →
-    (U.pull π).bergmanSpaceWithPotential (U.trivial_of_quartic_vanish y κ v ∘ π) ⊆ (U.pull π).boundedStepPoints ((κ + U.trivial_of_quartic_vanish y κ v) ∘ π)
-  exact : ∃ c : ℕ, ∀ (v : ℤ × ℤ × ℤ) (k r : ℕ) (σ : Fin r → X → ℂ), 0 < k → (∀ i, σ i ∈ U.boundedStepPoints ((k : ℝ) • U.trivial_of_quartic_vanish y κ v)) →
-    ∃ C : ℝ, ∀ x₀ ∈ U.Ω, ∃ f, U.IsRegularAlong f ∧ (∀ x ∈ U.Ω, ‖f x‖ ^ 2 ≤ C * Real.exp (U.trivial_of_quartic_vanish y κ v x + c * U.α x)) ∧
+    (U.pull π).bergmanSpaceWithPotential (U.integerWeightCombination y κ v ∘ π) ⊆ (U.pull π).boundedStepPoints ((κ + U.integerWeightCombination y κ v) ∘ π)
+  exact : ∃ c : ℕ, ∀ (v : ℤ × ℤ × ℤ) (k r : ℕ) (σ : Fin r → X → ℂ), 0 < k → (∀ i, σ i ∈ U.boundedStepPoints ((k : ℝ) • U.integerWeightCombination y κ v)) →
+    ∃ C : ℝ, ∀ x₀ ∈ U.Ω, ∃ f, U.IsRegularAlong f ∧ (∀ x ∈ U.Ω, ‖f x‖ ^ 2 ≤ C * Real.exp (U.integerWeightCombination y κ v x + c * U.α x)) ∧
       exists_lattice_matrix_factorization σ x₀ ^ (k : ℝ)⁻¹ * Real.exp (c * U.α x₀) ≤ ‖f x₀‖ ^ 2
 
 def EnergyCorrectionEffective : Prop := ∀ (n d : ℕ) (X : Type) [TopologicalSpace X] (U : BranchedDomain X (n + 1)) (y : X → ComplexVec (d + 2))

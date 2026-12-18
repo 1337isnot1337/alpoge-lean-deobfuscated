@@ -14,7 +14,7 @@ namespace UniformBounds2
 open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set Filter Module MvPowerSeries
 section cmFieldPropertiesProof
 variable {k F K σ : Type} [Field k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K] [Fintype σ] [DecidableEq σ]
-structure IsTaylorExpansion (t : σ → F) (D : σ → Derivation k F F) (τ : F →ₐ[k] MvPowerSeries σ F) : Prop extends hFLe3 t D where
+structure IsTaylorExpansion (t : σ → F) (D : σ → Derivation k F F) (τ : F →ₐ[k] MvPowerSeries σ F) : Prop extends TranscendenceBasisWithDualDerivations t D where
   const : ∀ f, constantCoeff (τ f) = f
   shiftDerivation : ∀ f i α, coeff α (τ (D i f)) = (α i + 1) * coeff (α + Finsupp.single i 1) (τ f)
 variable (τ : F →ₐ[k] MvPowerSeries σ F)
@@ -33,7 +33,7 @@ variable (k) in
 def RatiosGenerate (U : Set K) : Prop := adjoin k {a | ∃ g ∈ U, ∃ g' ∈ U, a = g / g'} = ⊤
 def inWidth (D : σ → Derivation k K K) (m : ℕ) : Submodule k K := weightedDerivationSpace D m fun _ => 1
 variable (k K) in
-def HasNonzeroTaggedElement (m : ℕ) : Prop := ∃ (σ : Type) (_ : Fintype σ) (_ : DecidableEq σ) (z : σ → K) (D : _), hFLe3 (k := k) z D ∧ ∃ g ≠ 0, TaggedIndex D m (fun O => (ht z O)⁻¹) g
+def HasNonzeroTaggedElement (m : ℕ) : Prop := ∃ (σ : Type) (_ : Fintype σ) (_ : DecidableEq σ) (z : σ → K) (D : _), TranscendenceBasisWithDualDerivations (k := k) z D ∧ ∃ g ≠ 0, TaggedIndex D m (fun O => (ht z O)⁻¹) g
 end cmFieldPropertiesProof
 def ForBoundedPolynomialFamilies (p : ∀ (k F K : Type) [Field k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K] (q : ℕ), (F →ₐ[k] MvPowerSeries (Fin q) F) → Submodule k K → Prop) : Prop :=
   PrimeDefects fun k F K _ _ _ _ _ _ => FinitelyGeneratedExtension k K → FinitenessOverClosure k K → ∀ q t D τ U, IsTaylorExpansion t D τ → U.FG → p k F K q τ U
@@ -65,14 +65,14 @@ def FilteredOrderCountingBound : Prop := ForBoundedPolynomialFamilies fun k F K 
     growthRate F ((U ^ j :) : Set K) * (a * j + q - 1).choose q ≤ (leadingExponents τ ((U ^ (3 * j) :) : Set K)).ncard * growthRate F ((U ^ (3 * j) :) : Set K)
 def UniformBoxFromLargeDimension : Prop := ∀ n₀, ∃ c, ForAllFieldExtensions fun k K _ _ _ => FinitelyGeneratedExtension k K → FinitenessOverClosure k K → ∀ n ≤ n₀, Algebra.trdeg k K = (n : ℕ) → ∀ (U B : Submodule k K) b i, U.FG → B.FG → B ≠ ⊥ → RatiosGenerate k (B : Set K) →
   0 < b → 0 < i → b ^ n < finrank k U → ∃ F : IntermediateField k K, F ≠ ⊥ ∧ FinitenessOverClosure F K ∧ ∃ j > 0, ∃ N, Box k F (((U ^ i * B) ^ j :) : Set K) N ∧ b * i * j ≤ c * N
-def BoxConstructionAssembly : Prop := AnalyticFrameCoordinates → TaylorExpansionProperties → PowerDimensionGrowth → ZetaTheory → VanishingOrderBounds → HighOrderVanishingDescent → VanishingSeriesGenerateIdeal → FilteredOrderCountingBound → UniformBoxFromLargeDimension
+def BoxConstructionAssembly : Prop := DualDerivationsAndJacobianChange → TaylorExpansionProperties → PowerDimensionGrowth → ZetaTheory → VanishingOrderBounds → HighOrderVanishingDescent → VanishingSeriesGenerateIdeal → FilteredOrderCountingBound → UniformBoxFromLargeDimension
 def BoxStabilityProperties : Prop := PrimeDefects fun k F K _ _ _ _ _ _ => ∀ (U : Submodule k K) N, (U ≠ ⊥ → Box k k (U : Set K) N) ∧ (Box k F (U : Set K) N →
   (∀ j, ∀ N' ≤ j * N, Box k F ((U ^ j :) : Set K) N') ∧ (∀ c ≠ 0, ∀ U' : Set K, (∀ u ∈ U, c * u ∈ U') → Box k F U' N) ∧
   ∀ (F' : Type) [Field F'] [Algebra k F'] [Algebra F F'] [Algebra F' K] [IsScalarTower k F F'] [IsScalarTower F F' K] (U' : Submodule k K),
     Box F F' (span F (U' : Set K) : Set K) N → Box k F' ((U * U' :) : Set K) N)
-def CubicResidualBaseChange : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => FinitenessOverClosure k K → GridBoundary F j → ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D D' m,
-  hFLe3 (k := k) z D → hFLe3 (k := F) (j ∘ z) D' → inWidth D' m = span F (j '' inWidth D m)
-def DerivationSpaceProperties : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ m, (inWidth D m).FG ∧ (∀ m', inWidth D m * inWidth D m' ≤ inWidth D (m + m')) ∧ (∀ σ' [Fintype σ'] [DecidableEq σ'] (z' : σ' → K) D', hFLe3 (k := k) z' D' →
+def DerivationSpaceBaseChange : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => FinitenessOverClosure k K → GridBoundary F j → ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D D' m,
+  TranscendenceBasisWithDualDerivations (k := k) z D → TranscendenceBasisWithDualDerivations (k := F) (j ∘ z) D' → inWidth D' m = span F (j '' inWidth D m)
+def DerivationSpaceProperties : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ m, (inWidth D m).FG ∧ (∀ m', inWidth D m * inWidth D m' ≤ inWidth D (m + m')) ∧ (∀ σ' [Fintype σ'] [DecidableEq σ'] (z' : σ' → K) D', TranscendenceBasisWithDualDerivations (k := k) z' D' →
     ∃ c ≠ 0, ∀ m g, g ∈ inWidth D m ↔ c ^ m * g ∈ inWidth D' m) ∧ (HasNonzeroTaggedElement k K m ↔ inWidth D m ≠ ⊥ ∧ Algebra.IsAlgebraic (adjoin k {a | ∃ g ∈ inWidth D m, ∃ g' ∈ inWidth D m, a = g / g'}) K) ∧
   (HasNonzeroTaggedElement k K m → (∀ j > 0, HasNonzeroTaggedElement k K (j * m)) ∧ Box k K (inWidth D (Fintype.card σ * m) : Set K) 1) ∧ (GeneralType2 k K → ∃ m > 0, inWidth D m ≠ ⊥ ∧ RatiosGenerate k (inWidth D m : Set K))
 end UniformBounds2

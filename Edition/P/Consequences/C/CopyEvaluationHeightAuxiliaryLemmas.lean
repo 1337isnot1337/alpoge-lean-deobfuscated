@@ -292,10 +292,10 @@ lemma val_pow_aeval_copy (hV : PlaceResidueProperties) {K : Type} [NumberField F
     {x : M → points2 F K} (hz : CompatibleSpecialization P z (Sum.elim q x)) (i : M) (hs : ∀ a, 𝓑.s a ∈ (x i).1)
     (homogPoly2 : MvPolynomial 𝓑.Index2 F) (p : ℕ) :
     z.val (P.x (.inr i) (MvPolynomial.aeval 𝓑.s homogPoly2) ^ p) =
-      MvPolynomial.aeval (fun a => z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) homogPoly2 ^ p := by
+      MvPolynomial.aeval (fun a => z.val (coordinateValue P (.inr i) a)) homogPoly2 ^ p := by
   obtain ⟨hmem, hValBound⟩ := mv_aeval_mem_and_point_eval hV (x i) 𝓑.s hs homogPoly2
   have h1 := hz.mem (.inr i) _ hmem
-  have hWitness : ∀ a, z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) = residueValue (x i) (𝓑.s a) := fun a => (hz.mem (.inr i) _ (hs a)).2
+  have hWitness : ∀ a, z.val (coordinateValue P (.inr i) a) = residueValue (x i) (𝓑.s a) := fun a => (hz.mem (.inr i) _ (hs a)).2
   rw [val_pow2 z h1.1, h1.2]
   simp only [Sum.elim_inr] at hValBound ⊢
   rw [hValBound]
@@ -306,7 +306,7 @@ lemma abs_val_pow_aeval_le (hV : PlaceResidueProperties) {K : Type} [NumberField
     {z : RationalPoint2 P.L F} {x : M → points2 F K} (hz : CompatibleSpecialization P z (Sum.elim q x)) (i : M)
     (hs : ∀ a, 𝓑.s a ∈ (x i).1) (w : AbsoluteValue F ℝ) (hna : IsNonarchimedean w)
     {homogPoly2 : MvPolynomial 𝓑.Index2 F} {d : ℕ} (hH : homogPoly2.IsHomogeneous d) (hc : ∀ β, w (homogPoly2.coeff β) ≤ 1)
-    {μ : ℝ} (hμ : 0 ≤ μ) (hWitness : ∀ a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ μ) (p : ℕ) :
+    {μ : ℝ} (hμ : 0 ≤ μ) (hWitness : ∀ a, w (z.val (coordinateValue P (.inr i) a)) ≤ μ) (p : ℕ) :
     w (z.val (P.x (.inr i) (MvPolynomial.aeval 𝓑.s homogPoly2) ^ p)) ≤ μ ^ (d * p) := by
   rw [val_pow_aeval_copy hV hz i hs homogPoly2 p, map_pow, pow_mul]
   exact pow_le_pow_left₀ (w.nonneg _) (abs_aeval_le_pow_of_homogeneous w hna hH hc hμ hWitness) p

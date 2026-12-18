@@ -7,7 +7,7 @@ import P.AdditionalResults.P.ProjectiveDynamicsUniformityReduction
 set_option autoImplicit false
 
 namespace DerivationHeights.IsDeterministic
-open Filter BoundContext E291425 ENNReal Matrix BoundContext.InfiniteDepthScaling
+open Filter BoundContext ArithmeticBackground ENNReal Matrix BoundContext.InfiniteDepthScaling
 noncomputable section
 
 theorem det_tensor_pow_eq_prod_det_pow {R : Type} [CommRing R] {r : ℕ} : ∀ (m : ℕ) (A : Fin m → Matrix (Fin r) (Fin r) R),
@@ -46,7 +46,7 @@ theorem valuation_det_le_prod_max [DecidableEq ι] (N : Matrix ι ι Ω) : O.val
   exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (intCast_mem O _))).trans
     (Finset.prod_le_prod' fun i _ => valuation_le_sup_valuation O (N i) (s i))
 
-theorem normalize_with_positions {r m : ℕ} (C : Matrix (Fin m → Fin r) (Fin m → Fin r) Ω) (w : Fin m → Fin 2 × Fin r → Fin r → Ω) :
+theorem valuation_det_mul_prod_det_le_prod_maxValuation {r m : ℕ} (C : Matrix (Fin m → Fin r) (Fin m → Fin r) Ω) (w : Fin m → Fin 2 × Fin r → Fin r → Ω) :
     O.valuation ((C.det ^ 2 ^ m) ^ (2 * r)) * (∏ l, O.valuation (∏ h : Fin 2, (of fun i => w l (h, i)).det)) ^ (2 * r) ^ m ≤
       (∏ i : Fin m → Fin 2 × Fin r, maxValuation2 O (C *ᵥ fun J => ∏ l, w l (i l) (J l))) ^ (2 * r) := by
   have e : (∏ l, ∏ h : Fin 2, (of fun i => w l (h, i)).det) ^ (2 * r) ^ m =
@@ -105,7 +105,7 @@ theorem det : ImportedArithmeticInput := fun σ r m C w π Θ hC hw hΘ => by
         exacts [⟨1, e⟩, ⟨π l, e⟩]
       choose ρ hρ using this
       rw [Finset.prod_congr rfl fun l _ => hρ l, ← (Equiv.piCongrRight ρ).prod_comp]
-      exact normalize_with_positions O C fun l p => w l (ρ l p)
+      exact valuation_det_mul_prod_det_le_prod_maxValuation O C fun l p => w l (ρ l p)
   have n0 : (((2 * r) ^ m : ℕ) : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.2 (pow_ne_zero _ (mul_ne_zero two_ne_zero hr))
   refine (ENNReal.mul_le_mul_iff_right n0 (natCast_ne_top _)).1 (key.trans ?_)
   refine (mul_le_mul_right (Finset.sum_le_card_nsmul _ _ Θ fun i _ => hΘ i) _).trans_eq ?_

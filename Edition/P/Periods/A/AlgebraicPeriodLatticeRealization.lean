@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs number field realizations from suitable complex function families and proves
-existence in every dimension with a prescribed matrix description of the period lattice.
+Constructs an abelian variety over a number field in each dimension and exhibits a
+period lattice for it. The construction chooses the period matrix Ω and the integer N.
 -/
 
 import P.Periods.A.AlgebraicThetaPointsInGenusOne
@@ -98,15 +98,15 @@ theorem exists_period_lattice_realization : ExistsPeriodLatticeRealization := by
     obtain ⟨x, ⟨κ, -, hx⟩, -⟩ := theta_height_at_division_points g 4 _ L z (by omega) (dvd_mul_right _ _) ((16 : ℤ) • l)
     choose y hy using fun b => exists_preimage_of_isAlgebraic e
       ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (x b)).algHom z.i.toRatAlgHom)
-    have e₁ : torsion_of_smooth_case (4 * n) ((16 : ℤ) • l) = ((4 : ℕ) : ℝ) • a := by
+    have e₁ : scaledShiftPoint (4 * n) ((16 : ℤ) • l) = ((4 : ℕ) : ℝ) • a := by
       have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 n₀
-      rw [torsion_of_smooth_case, hBetaLe5.latticePoint_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
+      rw [scaledShiftPoint, PiIExponential.latticePoint_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
       congr 1
       push_cast
       field_simp
       norm_num
-    rw [hz, e₁, show trivialAbelianVariety 4 _ _ = Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 _ a from funext fun b => theta_const_eq_translate h _ b, h.shifted_eq_exp_smul,
-      ← eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), smul_smul, ← hP] at hx
+    rw [hz, e₁, show trivialAbelianVariety 4 _ _ = Transcendence.K.scaledTranslatedThetaChar 4 _ a from funext fun b => theta_const_eq_translate h _ b, h.shifted_eq_exp_smul,
+      ← eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), smul_smul, ← hP] at hx
     exact ⟨_, y, hx.trans (congrArg _ (funext fun b => (hy b).symm))⟩⟩
   obtain ⟨K, _, A, c, u, hu⟩ := exists_number_field_realization tor
   obtain rfl : AbelianVarietyGalois.dim ⟨A.X, A.grp, A.proper, A.integral⟩ = g := (hu.dim tor).trans (by simp)

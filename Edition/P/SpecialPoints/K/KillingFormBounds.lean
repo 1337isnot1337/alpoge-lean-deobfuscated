@@ -16,12 +16,12 @@ variable {F G : Sc} {R n m : ℕ} {D H : Datum2}
 
 theorem modularAction {A B : Type} [CommRing A] [CommRing B] (f : A →+* B) (M : Matrix (Fin n) (Fin m) A) (x) : f ∘ (M *ᵥ x) = M.map f *ᵥ (f ∘ x) :=
   funext (f.map_mulVec M x)
-theorem bounded_of_injective_mulVec2 (li : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) (l : m ≤ R) {M : Matrix (Fin n) (Fin m) ℚ} (i : Function.Injective M.mulVec) (s : Condition R M) {x}
+theorem bounded_of_injective_mulVec2 (li : BoundedLinearSystemSolutions F) (b : ScaleAtLeast65536 R) (l : m ≤ R) {M : Matrix (Fin n) (Fin m) ℚ} (i : Function.Injective M.mulVec) (s : Condition R M) {x}
     (t : IsIrreducibleClosed R (M *ᵥ x)) : IsIrreducibleClosed (F R) x := by
   obtain ⟨y, e, q⟩ := (li R _ _ _ _ ⊥ b ((Fintype.card_fin m).trans_le l) (s.map (Rat.castHom ℂ))
     fun j => height_bound_map (Rat.castHom ℂ) (t j)).2 x (modularAction (Rat.castHom ℂ) M x).symm
   exact i ((Rat.castHom ℂ).injective.comp_left ((modularAction (Rat.castHom ℂ) M y).trans e)) ▸ q
-theorem killing_matrix_bounded (g : GroundRelation F) {L : LieLattice2 n} (s : BoxRow R L) : Condition (F (F R)) (killingMatrix2 L ℚ) := fun i j => by
+theorem killing_matrix_bounded (g : MonotoneWithAckermannLowerBound F) {L : LieLattice2 n} (s : BoxRow R L) : Condition (F (F R)) (killingMatrix2 L ℚ) := fun i j => by
   have c := (Finset.card_fin n).trans_le s.2.1
   have := height_bound_sum g (exists_model_with_given_periods g s.1) (c.trans (self_le_ground g R)) fun x _ => height_bound_sum_mul (K := ℚ) g s.1 c (fun y => of_int_cast_abs_le (s.2.2 i x y) (b2 s.1))
     fun y => of_int_cast_abs_le (s.2.2 j y x) (b2 s.1)

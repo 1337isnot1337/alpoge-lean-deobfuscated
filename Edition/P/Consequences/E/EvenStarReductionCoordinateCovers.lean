@@ -1,6 +1,6 @@
 /- Reading edition
-Uses divisibility of the Weierstrass quadratic and its discriminant to separate possible
-x-coordinates and establish covering criteria for even starred reduction types.
+For reduction type Iₙ* with n positive and even, use divisibility of the Weierstrass
+quadratic and its discriminant to separate x-coordinates and bound the covering number.
 -/
 
 module

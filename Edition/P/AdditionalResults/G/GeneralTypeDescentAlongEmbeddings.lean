@@ -16,12 +16,12 @@ open IntermediateField Set Filter GT
 open UniformBounds2.ValuationDescent2 (exists_transcendenceBasis2 vertexProduct)
 variable {k F L K : Type} [Field k] [CharZero k] [Field F] [Field L] [Field K] [Algebra k F] [Algebra F L] [Algebra k L] [IsScalarTower k F L] [Algebra k K]
 
-theorem fin (left_supplement_of_base : AnalyticFrameCoordinates) (hundred_le_lam : boundedCommonFieldExtension) (generalType_criterion_of_inputs : GeneralTypeOfHeightBounds) [FiniteDimensional k F] [Algebra K L] [IsScalarTower k K L] (f : FinitelyGeneratedExtension k K) (h : adjoin F (range (algebraMap K L)) = ⊤)
+theorem fin (hDualDerivations : DualDerivationsAndJacobianChange) (hundred_le_lam : boundedCommonFieldExtension) (generalType_criterion_of_inputs : GeneralTypeOfHeightBounds) [FiniteDimensional k F] [Algebra K L] [IsScalarTower k K L] (f : FinitelyGeneratedExtension k K) (h : adjoin F (range (algebraMap K L)) = ⊤)
     (e : Algebra.trdeg F L = Algebra.trdeg k K) (g : GeneralType2 F L) : GeneralType2 k K := by
   classical
   have := charZero_of_injective_algebraMap (algebraMap k F).injective
   obtain ⟨t, b⟩ := exists_transcendenceBasis2 f
-  obtain ⟨D, hD, -⟩ := (left_supplement_of_base F L g.1 t _ (vertexProduct (j := IsScalarTower.toAlgHom k K L) h e b)).1
+  obtain ⟨D, hD, -⟩ := (hDualDerivations F L g.1 t _ (vertexProduct (j := IsScalarTower.toAlgHom k K L) h e b)).1
   obtain ⟨m, m0, a, a0, G⟩ := (hundred_le_lam F L g.1 t _ D hD t (algebraMap K L ∘ Subtype.val)).1 g
   obtain ⟨al, θ, χ, p, q⟩ := exists_primitive_integral_generator2 k h
   refine generalType_criterion_of_inputs k K L t Empty t (algebraMap K L ∘ Subtype.val) (fun i => (D i).restrictScalars k) Subtype.val m (fun _ => Empty.elim) a ⟨fg_top_of_finiteDimensional2 g.1, b.algebraMap_comp, hD.dual⟩
@@ -30,14 +30,14 @@ theorem fin (left_supplement_of_base : AnalyticFrameCoordinates) (hundred_le_lam
   simp only [u, Finset.prod_const_one, mul_one]
   exact G O ⟨o.1, algebraMap_mem_of_algebraic o.2⟩
 
-theorem generalType_descends_of_frame (left_supplement_of_base : AnalyticFrameCoordinates) (hundred_le_lam : boundedCommonFieldExtension) (generalType_criterion_of_inputs : GeneralTypeOfHeightBounds) (general_type_pure_transcendental_descent : generalTypePureTranscendentalDescent) (j : K →ₐ[k] L) (hFinGenF2 : FinitelyGeneratedExtension k F) (f : FinitelyGeneratedExtension k K) (fr : GridBoundary F j) (g : GeneralType2 F L) : GeneralType2 k K := by
+theorem generalType_descends_of_frame (hDualDerivations : DualDerivationsAndJacobianChange) (hundred_le_lam : boundedCommonFieldExtension) (generalType_criterion_of_inputs : GeneralTypeOfHeightBounds) (general_type_pure_transcendental_descent : generalTypePureTranscendentalDescent) (j : K →ₐ[k] L) (hFinGenF2 : FinitelyGeneratedExtension k F) (f : FinitelyGeneratedExtension k K) (fr : GridBoundary F j) (g : GeneralType2 F L) : GeneralType2 k K := by
   obtain ⟨t, b⟩ := exists_transcendenceBasis2 hFinGenF2
   obtain ⟨F₁, n, s, s1, s2, _⟩ := embed2 hFinGenF2 b
   obtain ⟨u, c⟩ := exists_transcendenceBasis2 f
   obtain ⟨W, j₀, -, a1, a2, a3⟩ := sub2 j c (vertexProduct fr.1 fr.2 c).1 F₁
   have := charZero_of_injective_algebraMap (algebraMap k F₁).injective
   have h : adjoin F (range (algebraMap W L)) = ⊤ := top_le_iff.1 (fr.1.ge.trans (adjoin.mono _ _ _ (range_subset_iff.2 fun a => ⟨j₀ a, a1 a⟩)))
-  exact general_type_pure_transcendental_descent k F₁ W K j₀ n s s1 s2 f ⟨a2, a3⟩ (fin (k := F₁) (F := F) (L := L) (K := W) left_supplement_of_base hundred_le_lam generalType_criterion_of_inputs (fg_top_of_adjoin_range_eq_top a2 f) h (fr.2.trans a3.symm) g)
+  exact general_type_pure_transcendental_descent k F₁ W K j₀ n s s1 s2 f ⟨a2, a3⟩ (fin (k := F₁) (F := F) (L := L) (K := W) hDualDerivations hundred_le_lam generalType_criterion_of_inputs (fg_top_of_adjoin_range_eq_top a2 f) h (fr.2.trans a3.symm) g)
 
 theorem descent_from_inputs_holds : UniformBounds2.GeneralTypeDescentReduction2 := by
   intro model cert left_supplement_of_base hundred_le_lam generalType_criterion_of_inputs general_type_pure_transcendental_descent k F L _ _ _ _ _ _ _ _ K _ _ j f fr g

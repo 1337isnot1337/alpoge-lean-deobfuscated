@@ -9,13 +9,13 @@ import P.PureShimura.A.AutomorphyFactorsAndProjectorDeterminants
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsBoundedAlgebraic HasBoundedRepresentative IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {y : Vec2 D.n ℝ}
 
 theorem exists_holomorphic_det_section (k : ModelDimensionFormula) (h : ApproximableFamily D l r τ B q) (hy : y ∈ IsTrivialOn D (realSquareMatrix l)) {p b : ℕ} (e : (2 * q : ℝ) * b = p) :
@@ -78,7 +78,7 @@ theorem transfer_statement (k : ModelDimensionFormula) (sp : ComplexStructureAlg
     exact ⟨fx _, hAdYZero k, (hT ⟨k, rfl⟩).trans (by simp), Set.forall_mem_range.2 (hAdPairZero k)⟩⟩ (by simp) (by simp) (by simp)
   obtain ⟨tauWitness, -, hTauWitnessSpec, -⟩ := (complex_structure_properties g).1 _ (signMatrix h hy)
   refine automorphy_factor_transform h hB P hy ?_ (integral_of_cubic_skew sp hTauWitnessSpec (by rw [pow_three, tauWitness, mul_neg_one]) hUSpec fun A a => ⟨(hUBound A a).2.2.2, ?_⟩) ⟨(γ, δ), m, c1, c2, hDeltaSpec⟩ hx
-  · rw [scaling_zero_iff_components, ad_complexify]
+  · rw [iSmulAd, ad_complexify]
     refine integral_of_cubic_skew sp (U := ad D.L ℤ '' Set.range A) (hodgeMetric_posDef2 (mem_periods_of_mem_domain hy.1)) (mem_periods_of_mem_domain hy.1).1
       (Submodule.mem_comap (f := adLinear D.L ℝ).1 (Submodule.span_le.2 ?_ hYMemSpan)) ?_
     · rintro _ ⟨a, m, rfl⟩
@@ -96,4 +96,4 @@ theorem transfer_statement (k : ModelDimensionFormula) (sp : ComplexStructureAlg
     rw [Siegel2.extendModuli]
     linear_combination (norm := ((try simp only [mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, mul_neg, neg_mul, mul_zero, zero_mul, pow_succ, pow_zero]); module)) -this * hcLe2 (τ y) - J (Fin g) ℝ * (hUBound A a).2.1
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

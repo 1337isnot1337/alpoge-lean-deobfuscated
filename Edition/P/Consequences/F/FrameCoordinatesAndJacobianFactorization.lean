@@ -24,11 +24,11 @@ abbrev Index2 (γ : Type) (r : ℕ) (Y : Type) (n : ℕ) : Type := (γ ⊕ Fin (
 def combinedValues (c : γ → k) (ξ : Fin (r + 1) → K) (y : Y → Fin n → K) : Index2 γ r Y n → K :=
   Sum.elim (Sum.elim (fun j => algebraMap k K (c j)) ξ) fun p => y p.1 p.2
 
-def linear_combination_not_torsion (U : Finset γ) (T : Finset (Fin (r + 1))) (Y : Type) (n : ℕ) : Finset (Index2 γ r Y n) :=
+def combinedIndices (U : Finset γ) (T : Finset (Fin (r + 1))) (Y : Type) (n : ℕ) : Finset (Index2 γ r Y n) :=
   (U.disjSum T).map ⟨Sum.inl, Sum.inl_injective⟩
 
-def indexEquiv3 (U : Finset γ) (T : Finset (Fin (r + 1))) (Y : Type) (n : ℕ) : U ⊕ T ≃ linear_combination_not_torsion U T Y n :=
-  Equiv.ofBijective (fun a => ⟨.inl (Sum.map Subtype.val Subtype.val a), by cases a <;> simp [linear_combination_not_torsion]⟩) (by
+def indexEquiv3 (U : Finset γ) (T : Finset (Fin (r + 1))) (Y : Type) (n : ℕ) : U ⊕ T ≃ combinedIndices U T Y n :=
+  Equiv.ofBijective (fun a => ⟨.inl (Sum.map Subtype.val Subtype.val a), by cases a <;> simp [combinedIndices]⟩) (by
     constructor
     · intro a b h
       have h' := congrArg Subtype.val h
@@ -36,7 +36,7 @@ def indexEquiv3 (U : Finset γ) (T : Finset (Fin (r + 1))) (Y : Type) (n : ℕ) 
         simp only [Sum.map_inl, Sum.map_inr, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq] at h' <;>
         first | exact absurd h' id | (congr 1; exact Subtype.ext h')
     · rintro ⟨x, hx⟩
-      simp only [linear_combination_not_torsion, Finset.mem_map, Finset.mem_disjSum, Function.Embedding.coeFn_mk] at hx
+      simp only [combinedIndices, Finset.mem_map, Finset.mem_disjSum, Function.Embedding.coeFn_mk] at hx
       obtain ⟨x, (⟨j, hj, rfl⟩ | ⟨t, ht, rfl⟩), rfl⟩ := hx
       · exact ⟨.inl ⟨j, hj⟩, rfl⟩
       · exact ⟨.inr ⟨t, ht⟩, rfl⟩)
@@ -48,7 +48,7 @@ theorem coords_at_parameter_equiv (y : Y → Fin n → K) (a : U ⊕ T) :
   cases a <;> rfl
 
 theorem restricted_coords_eq_parameters_comp (y : Y → Fin n → K) :
-    (fun t : linear_combination_not_torsion U T Y n => combinedValues c ξ y t) = combinedParameters c U ξ T ∘ (indexEquiv3 U T Y n).symm := by
+    (fun t : combinedIndices U T Y n => combinedValues c ξ y t) = combinedParameters c U ξ T ∘ (indexEquiv3 U T Y n).symm := by
   funext t
   obtain ⟨a, rfl⟩ := (indexEquiv3 U T Y n).surjective t
   simp [coords_at_parameter_equiv]
@@ -114,41 +114,41 @@ theorem exists_jointly_surjective_system {G : ℕ → ℕ} (hL : Size2.BoxEstima
         (∏ j : U, algebraMap k K (c j)) * emb (P.logJacobian2 (u f)) := by
   classical
   haveI := LocalDerivativeReduction.rat_scalar_tower_of_char_zero (k := k) (K := K)
-  have hrange : Set.range (fun t : linear_combination_not_torsion U T Y Φ.n => combinedValues c ξ y t) = Set.range (combinedParameters c U ξ T) := by
+  have hrange : Set.range (fun t : combinedIndices U T Y Φ.n => combinedValues c ξ y t) = Set.range (combinedParameters c U ξ T) := by
     rw [restricted_coords_eq_parameters_comp, Set.range_comp, Equiv.range_eq_univ, Set.image_univ]
-  have hCoordsIndependent : AlgebraicIndependent ℚ fun t : linear_combination_not_torsion U T Y Φ.n => combinedValues c ξ y t := by
+  have hCoordsIndependent : AlgebraicIndependent ℚ fun t : combinedIndices U T Y Φ.n => combinedValues c ξ y t := by
     rw [restricted_coords_eq_parameters_comp]
     exact hind.comp _ (indexEquiv3 U T Y Φ.n).symm.injective
   have hAlg : ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range (combinedParameters c U ξ T))) (combinedValues c ξ y i) :=
     fun i => isAlgebraic_of_algOfSize2 hind (hAlgOfSize i)
-  have halg : ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun t : linear_combination_not_torsion U T Y Φ.n => combinedValues c ξ y t))
+  have halg : ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun t : combinedIndices U T Y Φ.n => combinedValues c ξ y t))
       (combinedValues c ξ y i) := by
     rw [hrange]
     exact hAlg
-  obtain ⟨shiftDerivation, hShiftSpec⟩ := exists_dual_derivations (combinedValues c ξ y) (linear_combination_not_torsion U T Y Φ.n) hCoordsIndependent halg
-  have hAlgSize : ∀ i, AlgOfSize2 m (fun t : linear_combination_not_torsion U T Y Φ.n => combinedValues c ξ y t) (combinedValues c ξ y i) := fun i => by
+  obtain ⟨shiftDerivation, hShiftSpec⟩ := exists_dual_derivations (combinedValues c ξ y) (combinedIndices U T Y Φ.n) hCoordsIndependent halg
+  have hAlgSize : ∀ i, AlgOfSize2 m (fun t : combinedIndices U T Y Φ.n => combinedValues c ξ y t) (combinedValues c ξ y i) := fun i => by
     rw [restricted_coords_eq_parameters_comp]
     exact algOfSize_comp_equiv2 (indexEquiv3 U T Y Φ.n).symm (hAlgOfSize i)
-  have hBound := pair_bounded_of_coordinate_relations hL hG (combinedValues c ξ y) (linear_combination_not_torsion U T Y Φ.n) shiftDerivation m hm hCoordsIndependent hAlgSize
+  have hBound := pair_bounded_of_coordinate_relations hL hG (combinedValues c ξ y) (combinedIndices U T Y Φ.n) shiftDerivation m hm hCoordsIndependent hAlgSize
   have hCoordEq : ∀ i, combinedValues c ξ y i ≠ 0 →
       ((pairCoords (combinedValues c ξ y) ((Fintype.equivFin (Index2 γ r Y Φ.n) i).succ) : _) : K) = combinedValues c ξ y i := by
     intro i hi
     simp [pairCoords, paddedCoordinates, nonzeroEntry, hi]
-  have hCoordEquiv : ∀ s, combinedValues c ξ y ((linear_combination_not_torsion U T Y Φ.n).equivFin.symm s) =
-      combinedParameters c U ξ T ((indexEquiv3 U T Y Φ.n).symm ((linear_combination_not_torsion U T Y Φ.n).equivFin.symm s)) :=
+  have hCoordEquiv : ∀ s, combinedValues c ξ y ((combinedIndices U T Y Φ.n).equivFin.symm s) =
+      combinedParameters c U ξ T ((indexEquiv3 U T Y Φ.n).symm ((combinedIndices U T Y Φ.n).equivFin.symm s)) :=
     fun s => congrFun (restricted_coords_eq_parameters_comp y) _
-  have hCoordNe : ∀ s, combinedValues c ξ y ((linear_combination_not_torsion U T Y Φ.n).equivFin.symm s) ≠ 0 := fun s => by
+  have hCoordNe : ∀ s, combinedValues c ξ y ((combinedIndices U T Y Φ.n).equivFin.symm s) ≠ 0 := fun s => by
     rw [hCoordEquiv]; exact hind.ne_zero _
   have hExistsDeriv : ∀ s, ∃ D : Derivation ℚ K K, ∀ x : gen (combinedValues c ξ y),
       D (algebraMap (gen (combinedValues c ξ y)) K x) = algebraMap (gen (combinedValues c ξ y)) K (shiftDerivation s x) :=
     fun s => FieldDerivations.exists_derivation_extension (shiftDerivation s)
   choose Datum2 hPairEq11 using hExistsDeriv
-  have hCoordDeriv2 : ∀ s' s, Datum2 s (combinedValues c ξ y ((linear_combination_not_torsion U T Y Φ.n).equivFin.symm s')) = if s' = s then 1 else 0 := by
+  have hCoordDeriv2 : ∀ s' s, Datum2 s (combinedValues c ξ y ((combinedIndices U T Y Φ.n).equivFin.symm s')) = if s' = s then 1 else 0 := by
     intro s' s
     have h := congrArg (algebraMap (gen (combinedValues c ξ y)) K) (hShiftSpec s' s)
-    have hx : algebraMap (gen (combinedValues c ξ y)) K ((pairOfGenerators (combinedValues c ξ y) shiftDerivation).x (pairCoordIndex (linear_combination_not_torsion U T Y Φ.n) s')) =
-        combinedValues c ξ y ((linear_combination_not_torsion U T Y Φ.n).equivFin.symm s') := hCoordEq _ (hCoordNe s')
-    have h2 := (hPairEq11 s ((pairOfGenerators (combinedValues c ξ y) shiftDerivation).x (pairCoordIndex (linear_combination_not_torsion U T Y Φ.n) s'))).trans h
+    have hx : algebraMap (gen (combinedValues c ξ y)) K ((pairOfGenerators (combinedValues c ξ y) shiftDerivation).x (pairCoordIndex (combinedIndices U T Y Φ.n) s')) =
+        combinedValues c ξ y ((combinedIndices U T Y Φ.n).equivFin.symm s') := hCoordEq _ (hCoordNe s')
+    have h2 := (hPairEq11 s ((pairOfGenerators (combinedValues c ξ y) shiftDerivation).x (pairCoordIndex (combinedIndices U T Y Φ.n) s'))).trans h
     rw [hx] at h2
     rw [h2]
     by_cases hs : s' = s
@@ -156,9 +156,9 @@ theorem exists_jointly_surjective_system {G : ℕ → ℕ} (hL : Size2.BoxEstima
       exact (congrArg (algebraMap (gen (combinedValues c ξ y)) K) (if_pos hs)).trans (map_one _)
     · rw [if_neg hs]
       exact (congrArg (algebraMap (gen (combinedValues c ξ y)) K) (if_neg hs)).trans (map_zero _)
-  set e : Fin (linear_combination_not_torsion U T Y Φ.n).card ≃ U ⊕ T := (linear_combination_not_torsion U T Y Φ.n).equivFin.symm.trans (indexEquiv3 U T Y Φ.n).symm
+  set e : Fin (combinedIndices U T Y Φ.n).card ≃ U ⊕ T := (combinedIndices U T Y Φ.n).equivFin.symm.trans (indexEquiv3 U T Y Φ.n).symm
     with he
-  have hCoordsEqParams : ∀ s, combinedValues c ξ y ((linear_combination_not_torsion U T Y Φ.n).equivFin.symm s) = combinedParameters c U ξ T (e s) := hCoordEquiv
+  have hCoordsEqParams : ∀ s, combinedValues c ξ y ((combinedIndices U T Y Φ.n).equivFin.symm s) = combinedParameters c U ξ T (e s) := hCoordEquiv
   have hParamDeriv2 : ∀ a b, Datum2 (e.symm b) (combinedParameters c U ξ T a) = if a = b then 1 else 0 := by
     intro a b
     have h := hCoordDeriv2 (e.symm a) (e.symm b)
@@ -180,7 +180,7 @@ theorem exists_jointly_surjective_system {G : ℕ → ℕ} (hL : Size2.BoxEstima
     rw [sub_eq_zero.1 h, Fintype.sum_sum_type]
     simp [combinedParameters]
   obtain ⟨σ₀⟩ : Nonempty (T ≃ Fin Φ.n) := ⟨Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hT])⟩
-  obtain ⟨u, huDef⟩ : ∃ u : Y → Fin (linear_combination_not_torsion U T Y Φ.n).card → gen (combinedValues c ξ y), u = fun f s =>
+  obtain ⟨u, huDef⟩ : ∃ u : Y → Fin (combinedIndices U T Y Φ.n).card → gen (combinedValues c ξ y), u = fun f s =>
       pairCoords (combinedValues c ξ y) ((Fintype.equivFin (Index2 γ r Y Φ.n)
         (Sum.elim (fun j : U => Sum.inl (Sum.inl j.1)) (fun t : T => Sum.inr (f, σ₀ t)) (e s))).succ) := ⟨_, rfl⟩
   have hc0 : ∀ j : U, algebraMap k K (c j) ≠ 0 := fun j => hind.ne_zero (.inl j)
@@ -198,7 +198,7 @@ theorem exists_jointly_surjective_system {G : ℕ → ℕ} (hL : Size2.BoxEstima
     | inr t =>
       simp only [Sum.elim_inr, IntermediateField.algebraMap_apply]
       exact hCoordEq (Sum.inr (f, σ₀ t)) (show y f (σ₀ t) ≠ 0 from hy0 f (σ₀ t))
-  refine ⟨pairOfGenerators (combinedValues c ξ y) shiftDerivation, pairCoordIndex (linear_combination_not_torsion U T Y Φ.n), algebraMap (gen (combinedValues c ξ y)) K, e, u, σ₀,
+  refine ⟨pairOfGenerators (combinedValues c ξ y) shiftDerivation, pairCoordIndex (combinedIndices U T Y Φ.n), algebraMap (gen (combinedValues c ξ y)) K, e, u, σ₀,
     (algebraMap (gen (combinedValues c ξ y)) K).injective, hBound, hShiftSpec, fun i => (hCoordEq _ (hCoordNe i)).trans (hCoordsEqParams i),
     ?_, ?_, ?_, ?_⟩
   ·

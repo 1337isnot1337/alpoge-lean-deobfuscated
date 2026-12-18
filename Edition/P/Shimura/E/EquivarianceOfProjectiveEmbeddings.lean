@@ -11,7 +11,7 @@ noncomputable section
 namespace MixedShimura3.ProjectiveVarieties2
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S
 open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock group_compatibility_of_lifts e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock jacobiBlockMatrix e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
 variable {n g r : ℕ} {D : ActionCompatibilityData n} {μ₀ μ μ' : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
 
 theorem cast_rational_matrix_eq_int_cast {R : Type} [Field R] [CharZero R] (γ : IntGL n) : hqMem3 R (castMap2 γ) = γ.1.map Int.cast := Matrix.ext fun _ _ => Rat.cast_intCast _
@@ -87,8 +87,8 @@ end
 variable (a : OptimalSubvarietyInputs)
 include a
 theorem powAct {γ₀ : MatrixFamily g ℚ} (s : γ₀ ∈ symplecticGroup (Fin g) ℚ) (b : IsPowerProductForm g r ℚ) (c t) {A} (v S) (h : IsInfinitesimallySymplectic A) :
-    group_compatibility_of_lifts γ₀ b c * toSubmodule2 t A v S = toSubmodule2 t (γ₀ * A * γ₀⁻¹) (γ₀ * v - γ₀ * A * γ₀⁻¹ * b + t • b)
-      (S + scaledBoxBudget b (γ₀ * v) - (2 : ℚ)⁻¹ • scaledBoxBudget b (γ₀ * A * γ₀⁻¹ * b) + (2 * t) • c) * group_compatibility_of_lifts γ₀ b c :=
+    jacobiBlockMatrix γ₀ b c * toSubmodule2 t A v S = toSubmodule2 t (γ₀ * A * γ₀⁻¹) (γ₀ * v - γ₀ * A * γ₀⁻¹ * b + t • b)
+      (S + scaledBoxBudget b (γ₀ * v) - (2 : ℚ)⁻¹ • scaledBoxBudget b (γ₀ * A * γ₀⁻¹ * b) + (2 * t) • c) * jacobiBlockMatrix γ₀ b c :=
   (((a.l.hOptimalInput g r).1 ℚ).2.2 γ₀ s b c).2.2 t A v S h
 section
 variable {e} {β : SubFamily (g + r)} {δ : IntGL B.D.n} (p : FixesLowVectors β) (q : PureShimura2.IsAut2 B.D.L B.D.y₀ δ)

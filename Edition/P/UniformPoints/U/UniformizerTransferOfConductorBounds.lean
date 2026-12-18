@@ -16,8 +16,8 @@ theorem comap_valuation_le_iff2 (φ : K →+* L) (O : ValuationSubring L) (a b :
     (O.comap φ).valuation a ≤ (O.comap φ).valuation b ↔ O.valuation (φ a) ≤ O.valuation (φ b) :=
   Valuation.isEquiv_of_val_le_one (v := (O.comap φ).valuation) (v' := O.valuation.comap φ) (fun x => by
     rw [Valuation.comap_apply, O.valuation_le_one_iff, ValuationSubring.valuation_le_one_iff]; rfl) a b
-theorem uniformizer_valuation_eq (a : Uniform2 O π) (b : Uniform2 O π') : O.valuation π = O.valuation π' := (b.2.2 _ a.2.1).antisymm (a.2.2 _ b.2.1)
-theorem isDiscreteValuationRing_iff_uniformizer (d : IsDiscreteValuationRing O) : ∃ π, Uniform2 O π ∧ ∀ a ≠ 0, a ∈ O → ∃ e : ℕ, O.valuation a = O.valuation π ^ e := by
+theorem uniformizer_valuation_eq (a : IsValuationUniformizer O π) (b : IsValuationUniformizer O π') : O.valuation π = O.valuation π' := (b.2.2 _ a.2.1).antisymm (a.2.2 _ b.2.1)
+theorem isDiscreteValuationRing_iff_uniformizer (d : IsDiscreteValuationRing O) : ∃ π, IsValuationUniformizer O π ∧ ∀ a ≠ 0, a ∈ O → ∃ e : ℕ, O.valuation a = O.valuation π ^ e := by
   obtain ⟨π, i⟩ := IsDiscreteValuationRing.exists_irreducible O
   have l := (O.valuation_lt_one_iff π).1 i.not_isUnit
   have h : ∀ a ≠ 0, a ∈ O → ∃ e : ℕ, O.valuation a = O.valuation π ^ e := fun a n m => by
@@ -28,12 +28,12 @@ theorem isDiscreteValuationRing_iff_uniformizer (d : IsDiscreteValuationRing O) 
   · simp [n]
   obtain ⟨e, r⟩ := h a n ((O.valuation_le_one_iff a).1 q.le)
   exact r.trans_le (pow_le_of_le_one zero_le l.le fun z => q.ne (by rw [r, z, pow_zero]))
-theorem importedHeightGapProof (u : Uniform2 O π) {a b : K} (h : O.valuation a < O.valuation b) : O.valuation a ≤ O.valuation (π * b) := by
+theorem valuation_le_uniformizer_mul_of_lt (u : IsValuationUniformizer O π) {a b : K} (h : O.valuation a < O.valuation b) : O.valuation a ≤ O.valuation (π * b) := by
   have p := zero_le.trans_lt h
   have := u.2.2 (a / b) (by rwa [map_div₀, div_lt_one₀ p])
   rwa [map_div₀, div_le_iff₀ p, ← map_mul] at this
 end
-theorem map_uniformizer_lt_one_not_over {K L : Type} [Field K] [Field L] (φ : K →+* L) {U : ValuationSubring L} {π : K} (u : Uniform2 (U.comap φ) π) :
+theorem map_uniformizer_lt_one_not_over {K L : Type} [Field K] [Field L] (φ : K →+* L) {U : ValuationSubring L} {π : K} (u : IsValuationUniformizer (U.comap φ) π) :
     U.valuation (φ π) < 1 ∧ ¬ ∀ a, φ a ∈ U := ⟨by simpa using mt (comap_valuation_le_iff2 φ U 1 π).2 (by simpa using u.2.1), fun t => by
   have := ((U.comap φ).valuation_le_one_iff π⁻¹).2 (t _)
   rw [map_inv₀, inv_le_one₀ ((U.comap φ).valuation.pos_iff.2 u.1)] at this
@@ -48,21 +48,21 @@ theorem ceil_div_le_mul_ceil_div_succ {w r μ e c m : ℕ} (hRPos33 : 0 < r) (hM
 
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K}
   {O : ValuationSubring K} {π : K} {m : ℕ}
-theorem all (t : ∀ a, FieldInequalityAt D O 1 a 1) (m0 : 0 < m) (a : K) : FieldInequalityAt D O m a 1 := by
+theorem all (t : ∀ a, HasLogJacobianValuationBound D O 1 a 1) (m0 : 0 < m) (a : K) : HasLogJacobianValuationBound D O m a 1 := by
   obtain ⟨b, hb⟩ := O.valuation_surjective (max 1 (O.valuation a))
   obtain ⟨u, p, q⟩ := t b
   rw [hb, one_mul, pow_one, max_le_iff] at q
   exact ⟨u, p, q.2.trans ((le_self_pow q.1 m0.ne').trans_eq (one_mul _).symm)⟩
-theorem hDetPair {a b : K} (h : FieldInequalityAt D O m a 1) (l : O.valuation b ≤ O.valuation a) : FieldInequalityAt D O m b 1 := h.imp fun _ q => ⟨q.1, l.trans q.2⟩
-theorem swap {E : Type} [Field E] (φ : E →+* K) (un : Uniform2 O π) {ϖ a : E} (u : Uniform2 (O.comap φ) ϖ) {s : ℕ}
-    (h : FieldInequalityAt D O m (φ a * π ^ s) 1) : FieldInequalityAt D O m (φ (a * ϖ ^ s)) 1 := hDetPair h (by
+theorem hDetPair {a b : K} (h : HasLogJacobianValuationBound D O m a 1) (l : O.valuation b ≤ O.valuation a) : HasLogJacobianValuationBound D O m b 1 := h.imp fun _ q => ⟨q.1, l.trans q.2⟩
+theorem swap {E : Type} [Field E] (φ : E →+* K) (un : IsValuationUniformizer O π) {ϖ a : E} (u : IsValuationUniformizer (O.comap φ) ϖ) {s : ℕ}
+    (h : HasLogJacobianValuationBound D O m (φ a * π ^ s) 1) : HasLogJacobianValuationBound D O m (φ (a * ϖ ^ s)) 1 := hDetPair h (by
   simp only [map_mul, map_pow]
   exact mul_le_mul_right (pow_le_pow_left' (un.2.2 _ (map_uniformizer_lt_one_not_over φ u).1) s) _)
 
-variable [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobian : localJacobianBoundProperties) (f : hFLe3 z D)
+variable [CharZero k] (left_supplement_of_base : DualDerivationsAndJacobianChange) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobian : localJacobianBoundProperties) (f : TranscendenceBasisWithDualDerivations z D)
 include left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f
-theorem size2 (hRightO2 : RelativeDerivation k O) (un : Uniform2 O π) (m0 : 0 < m) {c : ℕ} (cm : c ≤ m) (g : K) :
-    FieldInequalityAt D O m (g * π ^ (m - c)) 1 ↔ ∃ u : σ → K, O.valuation g ≤ O.valuation (π ^ c * (map_log_jacobian_det D u / ∏ i, u i) ^ m) := by
+theorem size2 (hRightO2 : IsDiscreteValuationRingOver k O) (un : IsValuationUniformizer O π) (m0 : 0 < m) {c : ℕ} (cm : c ≤ m) (g : K) :
+    HasLogJacobianValuationBound D O m (g * π ^ (m - c)) 1 ↔ ∃ u : σ → K, O.valuation g ≤ O.valuation (π ^ c * (map_log_jacobian_det D u / ∏ i, u i) ^ m) := by
   have p0 := O.valuation.pos_iff.2 un.1
   obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le cm
   rw [Nat.add_sub_cancel_left]
@@ -90,16 +90,16 @@ theorem size2 (hRightO2 : RelativeDerivation k O) (un : Uniform2 O π) (m0 : 0 <
     rw [map_div₀, div_mul_eq_mul_div, (ch z D f).2 E g y, map_mul, mul_assoc, ← map_mul, map_prod, mul_div_assoc]
     exact mul_le_of_le_one_right' (div_le_one_of_le₀ (q E g y).1 zero_le)
 
-variable {F L : Type} [Field F] [CharZero F] [Field L] [Algebra F L] {z' : σ → L} {D' : σ → Derivation F L L} (f' : hFLe3 z' D')
-  (φ : K →+* L) (jacobianDet_map3 : ∀ u, map_log_jacobian_det D' (φ ∘ u) = φ (map_log_jacobian_det D u)) {U : ValuationSubring L} {ϖ : L} (hRightO2 : RelativeDerivation F U) (un : Uniform2 U ϖ)
+variable {F L : Type} [Field F] [CharZero F] [Field L] [Algebra F L] {z' : σ → L} {D' : σ → Derivation F L L} (f' : TranscendenceBasisWithDualDerivations z' D')
+  (φ : K →+* L) (jacobianDet_map3 : ∀ u, map_log_jacobian_det D' (φ ∘ u) = φ (map_log_jacobian_det D u)) {U : ValuationSubring L} {ϖ : L} (hRightO2 : IsDiscreteValuationRingOver F U) (un : IsValuationUniformizer U ϖ)
 include jacobianDet_map3
 omit left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian [CharZero k] [CharZero F] in
-theorem triv (t : ∀ a, φ a ∈ U) (l : U.valuation ϖ < 1) (g : K) (s : ℕ) : FieldInequalityAt D' U m (φ g * ϖ ^ s) 1 := ⟨φ ∘ z, fun _ => t _, by
+theorem triv (t : ∀ a, φ a ∈ U) (l : U.valuation ϖ < 1) (g : K) (s : ℕ) : HasLogJacobianValuationBound D' U m (φ g * ϖ ^ s) 1 := ⟨φ ∘ z, fun _ => t _, by
   rw [jacobianDet_map3, show map_log_jacobian_det D z = 1 from (congrArg Matrix.det (Matrix.ext f.dual)).trans Matrix.det_one, map_one, map_one, one_pow, one_mul]
   exact (U.valuation_le_one_iff _).2 (mul_mem (t g) (pow_mem ((U.valuation_le_one_iff _).1 l.le) s))⟩
 include f' hRightO2 un
-theorem up (hRightU : RelativeDerivation k (U.comap φ)) {g : K} {c c' : ℕ} (le : c' ≤ c) (cm : c ≤ m)
-    (h : ∀ π, Uniform2 (U.comap φ) π → FieldInequalityAt D (U.comap φ) m (g * π ^ (m - c)) 1) : FieldInequalityAt D' U m (φ g * ϖ ^ (m - c')) 1 := by
+theorem up (hRightU : IsDiscreteValuationRingOver k (U.comap φ)) {g : K} {c c' : ℕ} (le : c' ≤ c) (cm : c ≤ m)
+    (h : ∀ π, IsValuationUniformizer (U.comap φ) π → HasLogJacobianValuationBound D (U.comap φ) m (g * π ^ (m - c)) 1) : HasLogJacobianValuationBound D' U m (φ g * ϖ ^ (m - c')) 1 := by
   obtain ⟨π, u0, -⟩ := isDiscreteValuationRing_iff_uniformizer hRightU.1
   rcases m.eq_zero_or_pos with rfl | m0
   · obtain ⟨u, p, q⟩ := h π u0
@@ -111,15 +111,15 @@ theorem up (hRightU : RelativeDerivation k (U.comap φ)) {g : K} {c c' : ℕ} (l
   simp only [jacobianDet_map3, map_mul, map_pow, map_div₀ φ, map_prod φ, Function.comp_apply]
   exact mul_le_mul_left ((pow_le_pow_left' l c).trans (pow_le_pow_right_of_le_one' un.2.1.le le)) _
 
-theorem transfer_uniformizer_bound_of_failure (hRightU : RelativeDerivation k (U.comap φ)) {g b : K} {r μ w : ℕ} (hRPos33 : 0 < r) (hMuPos2 : 0 < μ) (hWPos13 : 0 < w)
-    (h : ∀ π, Uniform2 (U.comap φ) π → FieldInequalityAt D (U.comap φ) m (g * π ^ (m - m ⌈/⌉ (r + 1))) 1) (u0 : Uniform2 (U.comap φ) π)
-    (nb : ¬ FieldInequalityAt D (U.comap φ) w (b * π ^ (w - w ⌈/⌉ r)) 1) (hb : FieldInequalityAt D' U w (φ b * ϖ ^ (w - w ⌈/⌉ μ)) 1) :
-    FieldInequalityAt D' U m (φ g * ϖ ^ (m - m ⌈/⌉ μ)) 1 := by
+theorem transfer_uniformizer_bound_of_failure (hRightU : IsDiscreteValuationRingOver k (U.comap φ)) {g b : K} {r μ w : ℕ} (hRPos33 : 0 < r) (hMuPos2 : 0 < μ) (hWPos13 : 0 < w)
+    (h : ∀ π, IsValuationUniformizer (U.comap φ) π → HasLogJacobianValuationBound D (U.comap φ) m (g * π ^ (m - m ⌈/⌉ (r + 1))) 1) (u0 : IsValuationUniformizer (U.comap φ) π)
+    (nb : ¬ HasLogJacobianValuationBound D (U.comap φ) w (b * π ^ (w - w ⌈/⌉ r)) 1) (hb : HasLogJacobianValuationBound D' U w (φ b * ϖ ^ (w - w ⌈/⌉ μ)) 1) :
+    HasLogJacobianValuationBound D' U m (φ g * ϖ ^ (m - m ⌈/⌉ μ)) 1 := by
   rcases m.eq_zero_or_pos with rfl | m0
   · exact up left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f f' φ jacobianDet_map3 hRightO2 un hRightU (by simp) (ceil_div_le_self2 _ _) h
   obtain ⟨u, q⟩ := (size2 left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f hRightU u0 m0 (ceil_div_le_self2 _ _) g).1 (h π u0)
   obtain ⟨y, p⟩ := (size2 left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f' hRightO2 un hWPos13 (ceil_div_le_self2 _ _) _).1 hb
-  have n := importedHeightGapProof u0 (not_le.1 fun a => nb ((size2 left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f hRightU u0 hWPos13 (ceil_div_le_self2 _ _) b).2 ⟨u, a⟩))
+  have n := valuation_le_uniformizer_mul_of_lt u0 (not_le.1 fun a => nb ((size2 left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f hRightU u0 hWPos13 (ceil_div_le_self2 _ _) b).2 ⟨u, a⟩))
   obtain ⟨c, hc⟩ := Nat.exists_eq_succ_of_ne_zero fun a : w ⌈/⌉ r = 0 => hWPos13.not_ge ((ceilDiv_le_iff_le_mul hRPos33).1 a.le)
   obtain ⟨hDvr2, u', tensorPow⟩ := isDiscreteValuationRing_iff_uniformizer hRightO2.1
   obtain ⟨e, he⟩ := tensorPow (φ π) ((map_ne_zero φ).2 u0.1) (((U.comap φ).valuation_le_one_iff π).1 u0.2.1.le)
@@ -130,7 +130,7 @@ theorem transfer_uniformizer_bound_of_failure (hRightU : RelativeDerivation k (U
   simp only [map_mul, map_pow, he, uniformizer_valuation_eq u' un, hc] at q n p ⊢
   rcases lt_or_ge (U.valuation (φ (map_log_jacobian_det D u / ∏ i, u i))) (U.valuation (map_log_jacobian_det D' y / ∏ i, y i)) with l | l
   · refine ⟨y, q.trans ((mul_le_of_le_one_left' (pow_le_one' (pow_le_one' un.2.1.le _) _)).trans
-      ((pow_le_pow_left' (importedHeightGapProof un l) m).trans ?_))⟩
+      ((pow_le_pow_left' (valuation_le_uniformizer_mul_of_lt un l) m).trans ?_))⟩
     rw [map_mul, mul_pow]
     exact mul_le_mul_left (pow_le_pow_right_of_le_one' un.2.1.le (ceil_div_le_self2 _ _)) _
   refine ⟨φ ∘ u, q.trans ?_⟩

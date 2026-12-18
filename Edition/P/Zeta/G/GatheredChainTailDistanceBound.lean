@@ -24,7 +24,7 @@ theorem dist_gatheredChain_tail_le : ∀ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensi
       E.IsBoundedIncrementSequence m r F → ∀ (cF : ℕ) (K : GluedChainSetup E m r F cF),
       dist (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3))
           (E.S.reduce2 (E.combinedOutput (fun i : {k : Fin K.G.n // 1 ≤ k.1} => K.C.weight3 (K.G.n - i.1.1))
-            (fun i => K.G.modulus_eq_step_mul_succ2 i.1.1) fun i => K.G.X i.1.1)) ≤
+            (fun i => K.G.stepModulus i.1.1) fun i => K.G.X i.1.1)) ≤
         Real.sqrt (totalCrossEnergy m (E.weightLevelSet (F r)) (E.weightLevelSet (F r))) + (E.Z ^ k)⁻¹ := by
   intro k
   refine ⟨2 * k + 2, ?_⟩
@@ -34,13 +34,13 @@ theorem dist_gatheredChain_tail_le : ∀ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensi
   set n := G.n with hnEq2
   have hn : n = r := K.n_eq
   have hnpos : 0 < n := by omega
-  set radiusBound : ℕ → E.w.W.M.F := fun j => E.ℛ.evalOrZero (K.C.weight3 (n - j)) (G.modulus_eq_step_mul_succ2 j) (G.X j) with hPolarY2
+  set radiusBound : ℕ → E.w.W.M.F := fun j => E.ℛ.evalOrZero (K.C.weight3 (n - j)) (G.stepModulus j) (G.X j) with hPolarY2
   have hAdmissible : ∀ j, ShiftChainCondition E.w E.sc E.depth6 E.B m (K.C.weight3 (n - j)) := fun j => K.pairModel_property _ (Nat.sub_le _ _)
   have hNondegX : Uniform2 fun o (j : Fin n) => G.X j o := by
     have h0 := G.exists_uniform_multiplier_of_lifts.comp (uniform_fibers_surjective_add_hom (AddMonoidHom.fst _ _) Prod.fst_surjective)
     exact h0
   obtain ⟨hu, hI⟩ := (nondegenerate_family_iff (E := fun j : Fin n => G.X j)).1 hNondegX
-  have hAdm : ∀ j : Fin n, IsAdmissibleExtension E.w E.sc m (G.modulus_eq_step_mul_succ2 j) := fun j => (K.adm j j.2).1
+  have hAdm : ∀ j : Fin n, IsAdmissibleExtension E.w E.sc m (G.stepModulus j) := fun j => (K.adm j j.2).1
   haveI := E.w.toExt.isDense
   obtain ⟨𝒦, hK, hKBound, -⟩ := exists_flatSubcone_of_indep (W := E.w.W) hI (x := fun j : Fin n => radiusBound j)
     (fun j => ⟨E.ℛ.outputNode _ (hAdmissible j) (hAdm j) (hu j), E.ℛ.fix _ (hAdmissible j) (hAdm j) (hu j)⟩)
@@ -72,7 +72,7 @@ theorem dist_gatheredChain_tail_le : ∀ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensi
     exact AuxiliaryTheory.PrimeCoordinates.finset_box_sum_insert_of_flat hK h0s fun j hj => hMemK j (by
       rw [← hrange] at hj
       exact Finset.mem_range.1 hj)
-  have hEBound : E.combinedOutput (fun i : {j : Fin n // 1 ≤ j.1} => K.C.weight3 (n - i.1.1)) (fun i => G.modulus_eq_step_mul_succ2 i.1.1)
+  have hEBound : E.combinedOutput (fun i : {j : Fin n // 1 ≤ j.1} => K.C.weight3 (n - i.1.1)) (fun i => G.stepModulus i.1.1)
       (fun i => G.X i.1.1) = coneSum s radiusBound := by
     rw [hs, AuxiliaryTheory.PrimeCoordinates.DigitPartitionGeometry.cone_sum_map hK emb (fun i _ => hMemK _ i.1.2)]
     rfl

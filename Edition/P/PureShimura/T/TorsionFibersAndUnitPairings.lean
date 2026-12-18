@@ -8,10 +8,10 @@ import P.PureShimura.S.SaturationAndCongruencesModPPowers
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open FiniteGrowthAlgebra (G T)
 open Ideal (mem_span_singleton mem_span_singleton_self)
 open Ideal.Quotient (mk)
@@ -48,7 +48,7 @@ theorem lieCenter (δ : FiniteGrowthAlgebra.SecondAuxIndex.AdmissibleRing H A) {
 end
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L L' M : ℕ} {a : LevelStructure2 e L} {c : LevelStructure2 e L'} {θ : SquareMatrix D.n ℚ}
-  {y : Vec2 D.n ℝ} {E : hFLe3 e}
+  {y : Vec2 D.n ℝ} {E : EnvironmentMatrix e}
 theorem subsystem_of_usesSteps {S} (h : normProduct.IsAdmissibleIsogeny D e.r 3 S θ) : SubmoduleModel D p θ := let ⟨j, h⟩ := h.1
   ⟨_, (((fact_prime (p := p)).coprime_iff_not_dvd.2 fun d => e.fix.1 ((d.mul_left 3).trans e.local_spec_transfer.2.2.1)).symm).pow_left j, h⟩
 theorem exists_unit_pairing_separating_points (eps : EtaleDiagonalIdempotent) (ha : a ∈ e.𝒜 L) : ∃ (n : ℕ) (u v : Fin n → a.R), (∀ x : a.R →+* e.w.V, IsUnit (∑ l, x (u l) * x (v l))) ∧
@@ -71,9 +71,9 @@ theorem exists_unit_pairing_separating_points (eps : EtaleDiagonalIdempotent) (h
       Units.map (r x).toMonoidHom h = Units.map (r x').toMonoidHom h)) b) g.2) (mk _ g))))
 variable (a) in
 def HasLevelCompatibleMatrix (ξ : a.R →+* e.w.V) (θ : SquareMatrix D.n ℚ) : Prop := ∃ ω Γ, IsUnit (ξ ω) ∧ isLatticeAutomorphism e.H ⊤ Γ ∧ ∀ x y E, a.On2 x y E → translateWitt θ y = y → IsUnit (x ω) →
-  E * criterion_of_coordinate_denominators θ = (Γ.map x).map e.w.V.subtype * E
-theorem conj_relation_of_gl_mul (g : GL (Fin e.s.N) c.R) {x : c.R →+* e.w.V} {Γ : SquareMatrix e.s.N c.R} (h : (g.1.map x).map e.w.V.subtype * E * criterion_of_coordinate_denominators θ =
-    (Γ.map x).map e.w.V.subtype * E) : E * criterion_of_coordinate_denominators θ = ((g⁻¹.1 * Γ).map x).map e.w.V.subtype * E := by
+  E * ratMatrixToComplex θ = (Γ.map x).map e.w.V.subtype * E
+theorem conj_relation_of_gl_mul (g : GL (Fin e.s.N) c.R) {x : c.R →+* e.w.V} {Γ : SquareMatrix e.s.N c.R} (h : (g.1.map x).map e.w.V.subtype * E * ratMatrixToComplex θ =
+    (Γ.map x).map e.w.V.subtype * E) : E * ratMatrixToComplex θ = ((g⁻¹.1 * Γ).map x).map e.w.V.subtype * E := by
   rw [Matrix.map_mul, Matrix.map_mul, Matrix.mul_assoc, ← h, Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.map_mul, map_inv_mul_eq_one, map_one8,
     Matrix.one_mul]
 namespace FactorialHypotheses
@@ -105,4 +105,4 @@ theorem deep (eps : EtaleDiagonalIdempotent) (i : normProduct.inSomeLocalChart e
 theorem auxNode {w : e.W} (h : IsUnit (e.ι w)) : ¬ (p : e.W) ∣ w := fun d => p_mem_maximalIdeal e.toLoc (isUnit_of_dvd_unit (p_dvd_map_of_p_dvd e.ι d) h)
 end FactorialHypotheses
 
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

@@ -45,7 +45,7 @@ theorem normHeight_ratio_le (a b c d : k) : boundedNormalizedHeight (a * b / (c 
   exact (logHeight₁_mul_le _ _).trans (add_le_add (logHeight₁_mul_le _ _)
     ((logHeight₁_inv _).le.trans (logHeight₁_mul_le _ _)))
 theorem chartCoords_height_comparison (h0 : GlobalSections2) {X : Type} [Fintype X] {T : CoordinateFamily (g + r)} {c₀ : UpperIndex r → LayeredIndex g M} {e : X → UpperIndex r → ℤ} {k' : ComplexSubfield}
-    [NumberField k'] {y : PreservesUpper g r M × PreservesUpper g r M → k'} (hy : ∀ i, (y i : ℂ) = mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)
+    [NumberField k'] {y : PreservesUpper g r M × PreservesUpper g r M → k'} (hy : ∀ i, (y i : ℂ) = coordinateRatio (MixedShimura2.co M T) i)
     (ne : ∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) (he : ∀ χ, ∑ o, e χ o = 0) (z : PreservesUpper g r M ⊕ X → k) (hz : ∀ j, (z j : ℂ) = hNormSmul c₀ e T j) :
     (∀ j, boundedNormalizedHeight (z j) ≤ (1 + ∑ χ, ∑ o, ((e χ o).natAbs : ℝ)) * ht y) ∧
     ((∀ o, MixedShimura2.co M T (o, c₀ o) = MixedShimura2.co M T (none, c₀ none) ∨ ∃ χ, e χ o ≠ 0 ∧
@@ -86,7 +86,7 @@ theorem chartCoords_height_comparison (h0 : GlobalSections2) {X : Type} [Fintype
   refine Finset.sum_le_card_nsmul _ _ _ fun ⟨p, q⟩ _ => ?_
   have e : y (p, q) = y (p, p.1, c₀ p.1) * y ((p.1, c₀ p.1), none, c₀ none) /
       (y (q, q.1, c₀ q.1) * y ((q.1, c₀ q.1), none, c₀ none)) := (algebraMap k' ℂ).injective (by
-    simp only [map_div₀, map_mul, IntermediateField.algebraMap_apply, hy, mem_roots_map_of_eval_eq_zero, div_mul_div_cancel₀ (ne _),
+    simp only [map_div₀, map_mul, IntermediateField.algebraMap_apply, hy, coordinateRatio, div_mul_div_cancel₀ (ne _),
       div_div_div_cancel_right₀ (ne none)])
   rw [e]
   refine (normHeight_ratio_le _ _ _ _).trans ?_
@@ -94,7 +94,7 @@ theorem chartCoords_height_comparison (h0 : GlobalSections2) {X : Type} [Fintype
 end
 
 theorem chartCoords_mem_of_balanced_products {𝔲 : Sub r} {T : CoordinateFamily (g + r)} {k : ComplexSubfield} (h : ∀ e : PreservesUpper g r M → ℤ, ∑ j, e j = 0 →
-    (∀ S ∈ 𝔲, ∑ j, (e j : ℚ) * j.1.elim 0 (mul_le_shifted_ack_pow S) = 0) → ∏ j, MixedShimura2.co M T j ^ e j ∈ k) {X : Type} (c₀ : UpperIndex r → LayeredIndex g M)
+    (∀ S ∈ 𝔲, ∑ j, (e j : ℚ) * j.1.elim 0 (pairIndicatorQuadraticValue S) = 0) → ∏ j, MixedShimura2.co M T j ^ e j ∈ k) {X : Type} (c₀ : UpperIndex r → LayeredIndex g M)
     {e : X → UpperIndex r → ℤ} (he : ∀ χ, IsBalancedRelation 𝔲 (e χ)) (j) : hNormSmul c₀ e T j ∈ k := by
   classical
   rcases j with p | χ
@@ -142,11 +142,11 @@ structure isChartPlace {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (E : Comple
   mem : T ∈ V
   le : E ≤ k
   ζ : seq2 M ∈ k
-  rat : ∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k
+  rat : ∀ i, coordinateRatio (D.θ T) i ∈ k
   periodPoints2 : specializationData4 M T k₁ y
   arithmetic_action_preserves_curve : analyticCurvesStayInSpecial 𝔲 V T
   wt : LaurentPoly k (DiagonalTorsion M 𝔲 T) t
-  bij : Function.Bijective fun (S : 𝔲) (m : θ.1) => mul_le_shifted_ack_pow S.1 m.1
+  bij : Function.Bijective fun (S : 𝔲) (m : θ.1) => pairIndicatorQuadraticValue S.1 m.1
   ne : ∀ o, MixedShimura2.co M T (o, θ.2.1 o) ≠ 0
   nm : ∀ μ ∈ θ.1, MixedShimura2.co M T (some μ, θ.2.1 (some μ)) = MixedShimura2.co M T (none, θ.2.1 none)
   hPrimeCase : ∀ j, MixedShimura2.co M T j = 0 ↔ j ∈ θ.2.2

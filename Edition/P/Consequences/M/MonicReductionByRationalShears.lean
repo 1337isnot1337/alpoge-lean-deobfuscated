@@ -94,15 +94,15 @@ theorem natDegree_eq_finrank_of_irreducible {G : ℚ[X][X]} {t y : K} (ht : Tran
 
 abbrev shearedCoordinate (c : ℚ) : ℚ[X][X] := C X + C (C c) * X
 
-def shearMatrix (c : ℚ) : ℚ[X][X] →+* ℚ[X][X] := eval₂RingHom (eval₂RingHom (C.comp C) (shearedCoordinate c)) X
+def shearRingHom (c : ℚ) : ℚ[X][X] →+* ℚ[X][X] := eval₂RingHom (eval₂RingHom (C.comp C) (shearedCoordinate c)) X
 
 theorem eval2_shear {S : Type} [CommRing S] (f : ℚ[X] →+* S) (y : S) (c : ℚ) (P : ℚ[X][X]) :
-    (shearMatrix c P).eval₂ f y = P.eval₂ (eval₂RingHom (f.comp C) (f X + f (C c) * y)) y := by
-  have h : (eval₂RingHom f y).comp (shearMatrix c) = eval₂RingHom (eval₂RingHom (f.comp C) (f X + f (C c) * y)) y := by
-    ext <;> simp [shearMatrix]
+    (shearRingHom c P).eval₂ f y = P.eval₂ (eval₂RingHom (f.comp C) (f X + f (C c) * y)) y := by
+  have h : (eval₂RingHom f y).comp (shearRingHom c) = eval₂RingHom (eval₂RingHom (f.comp C) (f X + f (C c) * y)) y := by
+    ext <;> simp [shearRingHom]
   exact congrArg (fun φ : ℚ[X][X] →+* S => φ P) h
 
-theorem evalEval_shear (c u v : ℚ) (P : ℚ[X][X]) : (shearMatrix c P).evalEval u v = P.evalEval (u + c * v) v := by
+theorem evalEval_shear (c u v : ℚ) (P : ℚ[X][X]) : (shearRingHom c P).evalEval u v = P.evalEval (u + c * v) v := by
   rw [← eval₂_evalRingHom, ← eval₂_evalRingHom, eval2_shear]
   have h : eval₂RingHom ((evalRingHom u).comp C) ((evalRingHom u) X + (evalRingHom u) (C c) * v) =
       evalRingHom (u + c * v) := by
@@ -110,7 +110,7 @@ theorem evalEval_shear (c u v : ℚ) (P : ℚ[X][X]) : (shearMatrix c P).evalEva
   rw [h]
 
 theorem eval2_shear_aeval (c : ℚ) (t y : K) (P : ℚ[X][X]) :
-    (shearMatrix c P).eval₂ (aeval t : ℚ[X] →ₐ[ℚ] K).toRingHom y =
+    (shearRingHom c P).eval₂ (aeval t : ℚ[X] →ₐ[ℚ] K).toRingHom y =
       P.eval₂ (aeval (t + algebraMap ℚ K c * y) : ℚ[X] →ₐ[ℚ] K).toRingHom y := by
   rw [eval2_shear]
   have h : eval₂RingHom ((aeval t : ℚ[X] →ₐ[ℚ] K).toRingHom.comp C)
@@ -119,9 +119,9 @@ theorem eval2_shear_aeval (c : ℚ) (t y : K) (P : ℚ[X][X]) :
     ext <;> simp
   rw [h]
 
-theorem shear_neg_shear (c : ℚ) (P : ℚ[X][X]) : shearMatrix (-c) (shearMatrix c P) = P := by
-  have h : (shearMatrix (-c)).comp (shearMatrix c) = RingHom.id _ := by
-    ext <;> simp [shearMatrix]
+theorem shear_neg_shear (c : ℚ) (P : ℚ[X][X]) : shearRingHom (-c) (shearRingHom c P) = P := by
+  have h : (shearRingHom (-c)).comp (shearRingHom c) = RingHom.id _ := by
+    ext <;> simp [shearRingHom]
   exact congrArg (fun φ : ℚ[X][X] →+* ℚ[X][X] => φ P) h
 
 def TotalDegreeLe (Q : ℚ[X][X]) (m : ℕ) : Prop := ∀ i j, (Q.coeff i).coeff j ≠ 0 → i + j ≤ m
@@ -215,19 +215,19 @@ theorem coeff_natDegree_le {Q : ℚ[X][X]} {m : ℕ} (h : TotalDegreeLe Q m) (i 
 
 end TotalDegreeLe
 
-theorem shear_C (c : ℚ) (p : ℚ[X]) : shearMatrix c (C p) = p.eval₂ (C.comp C) (shearedCoordinate c) := by
-  simp [shearMatrix]
+theorem shear_C (c : ℚ) (p : ℚ[X]) : shearRingHom c (C p) = p.eval₂ (C.comp C) (shearedCoordinate c) := by
+  simp [shearRingHom]
 
-theorem shear_X (c : ℚ) : shearMatrix c X = X := by
-  simp [shearMatrix]
+theorem shear_X (c : ℚ) : shearRingHom c X = X := by
+  simp [shearRingHom]
 
-theorem shear_eq_double_sum (c : ℚ) (P : ℚ[X][X]) : shearMatrix c P = ∑ i ∈ Finset.range (P.natDegree + 1),
+theorem shear_eq_double_sum (c : ℚ) (P : ℚ[X][X]) : shearRingHom c P = ∑ i ∈ Finset.range (P.natDegree + 1),
     ∑ j ∈ Finset.range ((P.coeff i).natDegree + 1), C (C ((P.coeff i).coeff j)) * shearedCoordinate c ^ j * X ^ i := by
   conv_lhs => rw [P.as_sum_range_C_mul_X_pow]
   simp only [map_sum, map_mul, map_pow, shear_C, shear_X, eval₂_eq_sum_range, Finset.sum_mul,
     RingHom.comp_apply]
 
-theorem shear2 {P : ℚ[X][X]} {m : ℕ} (h : TotalDegreeLe P m) (c : ℚ) : TotalDegreeLe (shearMatrix c P) m := by
+theorem shear2 {P : ℚ[X][X]} {m : ℕ} (h : TotalDegreeLe P m) (c : ℚ) : TotalDegreeLe (shearRingHom c P) m := by
   rw [shear_eq_double_sum]
   refine TotalDegreeLe.sum2 _ _ fun i _ => TotalDegreeLe.sum2 _ _ fun j _ => ?_
   by_cases hq : (P.coeff i).coeff j = 0
@@ -245,7 +245,7 @@ theorem coeff_shearedCoordinate_pow (c : ℚ) (j : ℕ) : (shearedCoordinate c ^
   simp [shearedCoordinate, coeff_C]
 
 theorem coeff_shear_eq_top_form_eval {P : ℚ[X][X]} {D : ℕ} (h : TotalDegreeLe P D) (c : ℚ) :
-    (shearMatrix c P).coeff D = C ((antidiagonalPart P D).eval c) := by
+    (shearRingHom c P).coeff D = C ((antidiagonalPart P D).eval c) := by
   rw [shear_eq_double_sum, finsetSum_coeff, antidiagonalPart, eval_finsetSum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [finsetSum_coeff, Finset.sum_eq_single (D - i)]
@@ -321,7 +321,7 @@ theorem exists_small_nat_eval_ne_zero (h : ℚ[X]) (h0 : h ≠ 0) (N : ℕ) (hN 
   exact he
 
 def shearEquiv (c : ℚ) : ℚ[X][X] ≃+* ℚ[X][X] :=
-  RingEquiv.ofRingHom (shearMatrix c) (shearMatrix (-c))
+  RingEquiv.ofRingHom (shearRingHom c) (shearRingHom (-c))
     (RingHom.ext fun P => by simpa using shear_neg_shear (-c) P)
     (RingHom.ext fun P => shear_neg_shear c P)
 
@@ -367,7 +367,7 @@ theorem point_bound_of_monic_bound (G G' : ℕ → ℕ) (hG : Lift G G') (monic 
   obtain ⟨c, hc1, hcBound, hc⟩ := exists_small_nat_eval_ne_zero _ (top_form_ne_zero hP0) (2 * n)
     ((top_form_natDegree_le P _).trans hTotalDegreeLe2)
   set a := (antidiagonalPart P (bivariateTotalDegree P)).eval (c : ℚ)
-  set P' := shearMatrix c P * C (C a⁻¹) with hP'
+  set P' := shearRingHom c P * C (C a⁻¹) with hP'
   have hPDegBound : TotalDegreeLe P' (bivariateTotalDegree P) := ((shear2 hTotDeg c).mul (TotalDegreeLe.const _)).mono (by omega)
   have hcoeff : P'.coeff (bivariateTotalDegree P) = 1 := by
     rw [hP', coeff_mul_C, coeff_shear_eq_top_form_eval hTotDeg, ← C_mul, mul_inv_cancel₀ hc, C_1]
@@ -375,7 +375,7 @@ theorem point_bound_of_monic_bound (G G' : ℕ → ℕ) (hG : Lift G G') (monic 
     le_antisymm hPDegBound.natDegree_le2 (le_natDegree_of_ne_zero (by rw [hcoeff]; exact one_ne_zero))
   have hmonic : P'.Monic := by rw [Monic, leadingCoeff, hPNatDeg, hcoeff]
   have hirr : Irreducible P' := by
-    have h1 : Irreducible (shearMatrix c P) :=
+    have h1 : Irreducible (shearRingHom c P) :=
       (MulEquiv.irreducible_iff (shearEquiv c).toMulEquiv).mpr (irreducible_of_primitive_model hM hprim)
     exact (irreducible_mul_isUnit (isUnit_C.mpr (isUnit_C.mpr (inv_ne_zero hc).isUnit))).mpr h1
   set x' := x - algebraMap ℚ K c * y with hx'

@@ -1,6 +1,6 @@
 /- Reading edition
-Proves the additional joint input with the explicit function ack 19 (s + 5), using finite
-bad reduction data, and deduces the corresponding imported-style bound.
+Combines finite bad reduction, a monic genus-zero model and the height estimates to prove the discriminant version
+of the Mordell bound with G(s) = ack 19 (s + 5). Comparison with Weil heights gives the moduli height bound.
 -/
 
 import P.Curves.B.BadLocusAndHeightConductorAssembly

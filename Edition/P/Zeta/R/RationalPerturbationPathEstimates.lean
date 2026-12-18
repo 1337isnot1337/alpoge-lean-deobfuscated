@@ -128,7 +128,7 @@ theorem approx_cut_out_in_weight {S S₁ δ : ℝ} (hr : ScaleConditions2 S S₁
     have e2 := dist_self_box (0 : w.A.M.F) (B.top w.A.toEquivariantModel)
     rw [zero_box] at e2
     rw [← e, dist_comm, e2, SignedDigitExpansion.Is.top hB]
-  have hMovedProperty : ((PartitionPath.negStep ⊤ B.I).move B.g.1).IsAdapted2 := (negStep_top_adapted B.I).move B.g.2
+  have hMovedProperty : ((PartitionPath.negStep ⊤ B.I).move B.g.1).IsFinitelyAdapted := (negStep_top_adapted B.I).move B.g.2
   have hneg : B.neg2 w.A.toEquivariantModel = w.A.toEquivariantModel.F ((PartitionPath.negStep ⊤ B.I).move B.g.1) := by
     rw [SignedDigitExpansion.neg2, indexElement]
     exact smul_F_of_adapted B.g (negStep_top_adapted B.I)

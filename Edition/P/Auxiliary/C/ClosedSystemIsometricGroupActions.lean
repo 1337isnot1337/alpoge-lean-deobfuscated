@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs an isometric group action on integrable lattice chains from a compatible action
-on submodules and gives conditions for extending an action on generators.
+Turns a Closed2.GroupAction2 into an isometry action on T.X fixing the origin, and
+lifts an action on approximating generators preserving span volumes, T.o, and scale2.
 -/
 
 module
@@ -49,35 +49,35 @@ theorem app_le_app_iff (g : Γ) (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) : a.ap
 theorem inf2 (g : Γ) (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) : a.app g (S ⊓ S') = a.app g S ⊓ a.app g S' := by
   classical
   simpa only [SubmoduleModel.Sub.comap_one] using a.inf_comap g 1 S hS S' hS'
-theorem map_const_bot (g : Γ) : a.app g (⊥ : T.Sub ι) = ⊥ := by
+theorem action_app_bot (g : Γ) : a.app g (⊥ : T.Sub ι) = ⊥ := by
   simpa only [SubmoduleModel.Sub.map_zero2] using a.map g (0 : Matrix ι ι ℤ) ⊥ (T.bot_mem' ι)
 theorem rel_base_app (g : Γ) (hS : S ∈ T.C ι) : T.rel (T.o.pow ι) (a.app g S) = T.rel (T.o.pow ι) S := by
   rw [← a.rel g _ base_pow_mem_closed S hS, a.o]
 theorem rel_app_base (g : Γ) (hS : S ∈ T.C ι) : T.rel (a.app g S) (T.o.pow ι) = T.rel S (T.o.pow ι) := by
   rw [← a.rel g S hS _ base_pow_mem_closed, a.o]
 theorem action_mem_lattice (g : Γ) (hS : S ∈ T.L ι) : a.app g S ∈ T.L ι := by
-  have hC := T.closure3 ι hS
+  have hC := T.lattice_le_closed ι hS
   rw [mem_lattice_iff_rel_ne_top (a.mem g S hC), a.rel_base_app g hC]
   exact (T.fin S hS).2
-theorem volume3 (g : Γ) (hS : S ∈ T.L ι) : T.toMeasuredLattice.volume3 (a.app g S) = T.toMeasuredLattice.volume3 S := by
-  rw [MeasuredLattice.volume3, MeasuredLattice.volume3, a.rel_base_app g (T.closure3 ι hS), a.rel_app_base g (T.closure3 ι hS)]
-theorem app_tensorPow_base (g : Γ) (t : ℝ) : a.app g (T.scale2 t (T.o.pow ι)) = T.scale2 t (T.o.pow ι) := by rw [a.scale2 g t _ base_pow_mem_closed, a.o]
-theorem preserves_normalization_and_value (g : Γ) (h : T.isIntegralSaturated S) : T.isIntegralSaturated (a.app g S) ∧ T.growthRate (a.app g S) = T.growthRate S := by
+theorem relativeVolume_app (g : Γ) (hS : S ∈ T.L ι) : T.toMeasuredLattice.relativeVolume (a.app g S) = T.toMeasuredLattice.relativeVolume S := by
+  rw [MeasuredLattice.relativeVolume, MeasuredLattice.relativeVolume, a.rel_base_app g (T.lattice_le_closed ι hS), a.rel_app_base g (T.lattice_le_closed ι hS)]
+theorem app_scale_base_pow (g : Γ) (t : ℝ) : a.app g (T.scale2 t (T.o.pow ι)) = T.scale2 t (T.o.pow ι) := by rw [a.scale2 g t _ base_pow_mem_closed, a.o]
+theorem preserves_integralSaturated_and_growthRate (g : Γ) (h : T.isIntegralSaturated S) : T.isIntegralSaturated (a.app g S) ∧ T.growthRate (a.app g S) = T.growthRate S := by
   refine ⟨⟨a.mem g S h.1, ?_, fun t ht => ?_⟩, ?_⟩
   · rw [← a.o g ι]
     exact (a.app_le_app_iff g h.1 base_pow_mem_closed).2 h.2.1
-  · rw [← a.app_tensorPow_base g t, ← a.inf2 g h.1 (T.tensorPow_mem t _ base_pow_mem_closed), h.2.2 t ht, a.scale2 g t S h.1]
-  · rw [growthRate, growthRate, ← a.rel g S h.1 _ (T.tensorPow_mem 1 _ base_pow_mem_closed), a.app_tensorPow_base]
-private theorem saturation_app_le_app_saturation (g : Γ) (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : T.hom_isSaturated (a.app g S) ≤ a.app g (T.hom_isSaturated S) :=
+  · rw [← a.app_scale_base_pow g t, ← a.inf2 g h.1 (T.scale_mem t _ base_pow_mem_closed), h.2.2 t ht, a.scale2 g t S h.1]
+  · rw [growthRate, growthRate, ← a.rel g S h.1 _ (T.scale_mem 1 _ base_pow_mem_closed), a.app_scale_base_pow]
+private theorem saturation_app_le_app_saturation (g : Γ) (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : T.saturation (a.app g S) ≤ a.app g (T.saturation S) :=
   let ⟨p, le, _⟩ := saturation_and_growth_limit hS ho
-  saturation_le_of_le_saturated (a.mem g S hS) (a.preserves_normalization_and_value g p).1 ((a.app_le_app_iff g hS p.1).2 le)
-theorem hom_isSaturated (g : Γ) (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : a.app g (T.hom_isSaturated S) = T.hom_isSaturated (a.app g S) := by
+  saturation_le_of_le_saturated (a.mem g S hS) (a.preserves_integralSaturated_and_growthRate g p).1 ((a.app_le_app_iff g hS p.1).2 le)
+theorem app_saturation (g : Γ) (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : a.app g (T.saturation S) = T.saturation (a.app g S) := by
   have ho' : a.app g S ≤ T.o.pow ι := a.o g ι ▸ (a.app_le_app_iff g hS base_pow_mem_closed).2 ho
   have mem := (saturation_and_growth_limit (a.mem g S hS) ho').1.1
   have back := a.saturation_app_le_app_saturation g⁻¹ (a.mem g S hS) ho'
   rw [a.inv_app_app g hS, ← a.app_le_app_iff g (saturation_and_growth_limit hS ho).1.1 (a.mem _ _ mem), a.app_inv_app g mem] at back
   exact le_antisymm back (a.saturation_app_le_app_saturation g hS ho)
-theorem preserves_family_relation (g : Γ) {s : Set (T.Sub ι)} (hs : ∀ A ∈ s, A ∈ T.C ι) (h : T.isClosedGLB s S) :
+theorem preserves_isClosedGLB (g : Γ) {s : Set (T.Sub ι)} (hs : ∀ A ∈ s, A ∈ T.C ι) (h : T.isClosedGLB s S) :
     T.isClosedGLB (a.app g '' s) (a.app g S) := by
   refine ⟨a.mem g S h.1, Set.forall_mem_image.2 fun A hA => (a.app_le_app_iff g h.1 (hs A hA)).2 (h.2.1 A hA),
     fun B hB low => ?_⟩
@@ -89,28 +89,28 @@ theorem preserves_family_relation (g : Γ) {s : Set (T.Sub ι)} (hs : ∀ A ∈ 
 
 def actOnLattice (g : Γ) (A : T.L Unit) : T.L Unit := ⟨a.app g A.1, a.action_mem_lattice g A.2⟩
 theorem actOnLattice_inf (g : Γ) (A B : T.L Unit) : a.actOnLattice g (A ⊓ B) = a.actOnLattice g A ⊓ a.actOnLattice g B :=
-  Subtype.ext (a.inf2 g (T.closure3 _ A.2) (T.closure3 _ B.2))
-theorem val_actOnLattice (g : Γ) (A : T.L Unit) : val (a.actOnLattice g A) = val A := a.volume3 g A.2
+  Subtype.ext (a.inf2 g (T.lattice_le_closed _ A.2) (T.lattice_le_closed _ B.2))
+theorem val_actOnLattice (g : Γ) (A : T.L Unit) : val (a.actOnLattice g A) = val A := a.relativeVolume_app g A.2
 theorem actOnLattice_shift (g : Γ) (s : ℝ) (A : T.L Unit) : a.actOnLattice g (ShiftValuedLattice.shift s A) = ShiftValuedLattice.shift s (a.actOnLattice g A) := by
-  have e : ∀ B : T.L Unit, (ShiftValuedLattice.shift s B).1 = T.scale2 (-s) B.1 := fun B => by rw [T.tensorPowEqShift, neg_neg]; rfl
-  exact Subtype.ext ((congrArg (a.app g) (e A)).trans ((a.scale2 g _ _ (T.closure3 _ A.2)).trans (e (a.actOnLattice g A)).symm))
+  have e : ∀ B : T.L Unit, (ShiftValuedLattice.shift s B).1 = T.scale2 (-s) B.1 := fun B => by rw [T.scale_eq_neg_shift, neg_neg]; rfl
+  exact Subtype.ext ((congrArg (a.app g) (e A)).trans ((a.scale2 g _ _ (T.lattice_le_closed _ A.2)).trans (e (a.actOnLattice g A)).symm))
 theorem actOnLattice_base (g : Γ) : a.actOnLattice g ShiftValuedLattice.base = ShiftValuedLattice.base := Subtype.ext (a.o g Unit)
 theorem actOnLattice_le_shift (g : Γ) (n : T.X) (s : ℝ) (hs : 0 ≤ s) :
     a.actOnLattice g n.pt ≤ ShiftValuedLattice.shift s (a.actOnLattice g n.pt) :=
-  (ImportedChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).chain s hs
+  (IntegrableChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).chain s hs
 theorem integrable_app_rel_shift_base (g : Γ) (n : T.X) : IntegrableOn
     (fun r => ValuedLattice.rel (a.actOnLattice g n.pt) (ShiftValuedLattice.shift r ShiftValuedLattice.base)) (Set.Ioi 0) :=
-  (ImportedChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).integrableShift
+  (IntegrableChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).integrablePtToShiftBase
 theorem integrable_base_rel_shift_app (g : Γ) (n : T.X) : IntegrableOn
     (fun r => ValuedLattice.rel ShiftValuedLattice.base (ShiftValuedLattice.shift r (a.actOnLattice g n.pt))) (Set.Ioi 0) :=
-  (ImportedChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).integrablePt
+  (IntegrableChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).integrableBaseToShiftPt
 def actOnChains (g : Γ) (n : T.X) : T.X := ⟨a.actOnLattice g n.pt, a.actOnLattice_le_shift g n, a.integrable_app_rel_shift_base g n, a.integrable_base_rel_shift_app g n⟩
-theorem actOnChains_one (n : T.X) : a.actOnChains 1 n = n := ImportedChain.ext (Subtype.ext (a.one _ (T.closure3 _ n.pt.2)))
+theorem actOnChains_one (n : T.X) : a.actOnChains 1 n = n := IntegrableChain.ext (Subtype.ext (a.one _ (T.lattice_le_closed _ n.pt.2)))
 theorem actOnChains_mul (g h : Γ) (n : T.X) : a.actOnChains (g * h) n = a.actOnChains g (a.actOnChains h n) :=
-  ImportedChain.ext (Subtype.ext (a.mul g h _ (T.closure3 _ n.pt.2)))
+  IntegrableChain.ext (Subtype.ext (a.mul g h _ (T.lattice_le_closed _ n.pt.2)))
 theorem isometry_actOnChains (g : Γ) : Isometry (a.actOnChains g) :=
-  ImportedChain.isometry_mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g)
-theorem actOnChains_origin (g : Γ) : a.actOnChains g ImportedChain.o = ImportedChain.o := ImportedChain.ext (a.actOnLattice_base g)
+  IntegrableChain.isometry_mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g)
+theorem actOnChains_origin (g : Γ) : a.actOnChains g IntegrableChain.o = IntegrableChain.o := IntegrableChain.ext (a.actOnLattice_base g)
 def toMulAction2 : MulAction Γ T.X where
   smul := a.actOnChains
   one_smul := a.actOnChains_one
@@ -128,8 +128,8 @@ end GroupAction2
 theorem exists_lifted_group_action (T : Closed2) {A : Type} (U : A → T.Sub Unit) (gen : T.toMeasuredLattice.GeneratesByApproximation U)
     {Γ : Type} [Group Γ] (ψ : Γ → A → A) (one : ∀ α, U (ψ 1 α) = U α)
     (mul : ∀ g h α, U (ψ (g * h) α) = U (ψ g (ψ h α)))
-    (volume3 : ∀ g {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (α : κ → A), IsRightInvertible v →
-      T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (ψ g (α i))) = T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (α i)))
+    (hMatrixVolume : ∀ g {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (α : κ → A), IsRightInvertible v →
+      T.toMeasuredLattice.relativeVolume (SubmoduleModel.Sub.matrixCombination v fun i => U (ψ g (α i))) = T.toMeasuredLattice.relativeVolume (SubmoduleModel.Sub.matrixCombination v fun i => U (α i)))
     (base : ∃ α, U α = T.o ∧ ∀ g, U (ψ g α) = T.o)
     (shift : ∀ t α, ∃ α', U α' = T.scale2 t (U α) ∧ ∀ g, U (ψ g α') = T.scale2 t (U (ψ g α))) :
     ∃ a : T.GroupAction2 Γ, ∀ g α, a.app g (U α) = U (ψ g α) := by
@@ -138,7 +138,7 @@ theorem exists_lifted_group_action (T : Closed2) {A : Type} (U : A → T.Sub Uni
       mem := fun α => gen.1 _
       isom := fun ι _ e e' => by
         simpa only [ENNReal.coe_one, one_mul] using (BlockExpr.volume_eval_scale T.toMeasuredLattice T.toMeasuredLattice U (U ∘ ψ g) gen.1
-          (fun α => gen.1 _) 1 (fun v α hMem => by rw [NNReal.coe_one, one_mul]; exact volume3 g v α hMem) e e').2
+          (fun α => gen.1 _) 1 (fun v α hRightInv => by rw [NNReal.coe_one, one_mul]; exact hMatrixVolume g v α hRightInv) e e').2
       base := base.imp fun _ h => ⟨h.1, h.2 g⟩
       shift := fun t α => (shift t α).imp fun _ h => ⟨h.1, h.2 g⟩ }
   have hRefl : ∀ {ι : Type} [Fintype ι] {S : T.Sub ι}, S ∈ T.C ι → ShiftedCorrespondence.Corresponds2 U (U ∘ ψ 1) S S := fun hS => by
@@ -155,7 +155,7 @@ theorem exists_lifted_group_action (T : Closed2) {A : Type} (U : A → T.Sub Uni
     rw [mul_inv_cancel] at h
     exact ⟨_, (c 1).unique2 h (hRefl hS') ▸ h₂⟩
   exact ⟨{
-    app := fun g => (c g).map_mem2
+    app := fun g => (c g).closedImage
     mem := fun g _ _ _ hS => ((c g).corresponding_image hS).right
     one := fun _ hS => (c 1).image_eq2 (hRefl hS)
     mul := fun g h _ _ _ hS =>

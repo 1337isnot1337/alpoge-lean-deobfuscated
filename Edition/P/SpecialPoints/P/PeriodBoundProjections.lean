@@ -13,6 +13,6 @@ open PureShimura2 Matrix
 variable {F : Sc}
 theorem nonperiodic_case_of_period_bounds (h : PeriodRepresentationBounds F) : boundedEmbeddingWithoutPeriodRep F := h.1
 theorem progression2 (h : BoundedSubspaceCount F) : BoundedWeightEigenbasis F := h.1
-theorem restricts_diagonal_of_period_bounds (h : PeriodRepresentationBounds F) (D : Datum2) (R : ℕ) (s : isBoundedDatum D R) (m : W.isIrreducibleDatum D) (c : ∃ g m, Nonempty (HermitianTransfer.PeriodRepresentation D.L D.y₀ g m)) : hBetaLe5.RestrictsWithDiagonal D (F R) :=
+theorem restricts_diagonal_of_period_bounds (h : PeriodRepresentationBounds F) (D : Datum2) (R : ℕ) (s : isBoundedDatum D R) (m : W.isIrreducibleDatum D) (c : ∃ g m, Nonempty (HermitianTransfer.PeriodRepresentation D.L D.y₀ g m)) : ThetaCoordinateBounds.RestrictsWithDiagonal D (F R) :=
   h.2 D R s m c
 end PureShimuraBounds2.LatticeExpressionJoinBound

@@ -1,6 +1,6 @@
 /- Reading edition
-Doubles blocks using odd and even coordinate embeddings, proves compatibility with parity
-and lifted weights, and derives closure under a shifted difference construction.
+Defines doubleBlock via even and odd reindexing, proving for prime p LatticeExpr
+weights l % 2 (FG G) and w (l / 2), and Nat.cast closure under (shift - id) ⊔ p • id.
 -/
 
 module
@@ -32,7 +32,7 @@ theorem doubling_hom_apply (y v : LevelVector p m) : doublingHom y v = v 0 • r
     reindex2 p m (2 * ·) y := rfl
 
 theorem map_doubling_hom_eq_double_line (y : LevelVector p m) : (twistedBlock 0 0 1 (-1)).map (doublingHom y) =
-    doubleBlock (toFamily2 y) := by
+    doubleBlock (spanSingleton y) := by
   simp only [twistedBlock, doubleBlock, Submodule.map_sup, Submodule.map_span, Set.image_singleton]
   congr 3
   · simp [doubling_hom_apply, sub_eq_add_neg]
@@ -48,9 +48,9 @@ theorem doubling_hom_respects_parity (y : LevelVector p m) : respectsWeights (do
       map_reindex_le_supported (le_supported_univ ⊤) (fun l _ => show (2 : ℤ) ∣ (2 * l : ℕ) by omega) ⟨y, trivial, rfl⟩
   · simp [doubling_hom_apply]
 
-variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
-namespace TorusOrbits.LatticeExpr
+namespace EquivariantGaussianEmbedding.LatticeExpr
 
 theorem double_block_parity {G : Condition p m} (hG : G.FG) : X.LatticeExpr (fun l => (l % 2 : ℕ)) (doubleBlock G) := by
   have base : X.LatticeExpr (Finsupp.single (0 : ℕ) (1 : ℤ)) (twistedBlock 0 0 1 (-1)) :=
@@ -58,7 +58,7 @@ theorem double_block_parity {G : Condition p m} (hG : G.FG) : X.LatticeExpr (fun
       (X.graded_of_isUnit (Nat.zero_le m) zero_ne_one isUnit_one.neg)
   obtain ⟨s, rfl⟩ := hG
   induction s using Finset.induction_on with
-  | empty => simpa [double_block_bot] using map_const_bot
+  | empty => simpa [double_block_bot] using bot
   | insert y s _ ih =>
     rw [Finset.coe_insert, Submodule.span_insert, double_block_sup]
     exact (map_doubling_hom_eq_double_line y ▸ base.map (doubling_hom_respects_parity y)).sup2 ih
@@ -69,7 +69,7 @@ theorem double_block_lift_weight {w : ℕ → ℤ} {G : Condition p m} (h : X.La
   have g₁ : respectsWeights (reindex2 p m (2 * · + 1)) w fun l => w (l / 2) := respectsWeights_reindex fun l => congrArg w (by omega)
   exact (h.map (g₁.sub2 g₀)).sup2 (h.map (g₀.smul _))
 
-theorem exists_power_series_correction {G : Condition p m} (h : X.LatticeExpr Nat.cast G) :
+theorem shift_sub_id_sup_p_smul {G : Condition p m} (h : X.LatticeExpr Nat.cast G) :
     X.LatticeExpr Nat.cast (G.map (reindex2 p m (· + 1) - LinearMap.id) ⊔ G.map ((p : ZMod (p ^ (m + 1))) • LinearMap.id)) := by
   have key := (h.double_block_lift_weight.add (double_block_parity h.1)).map (w' := Nat.cast)
     (respectsWeights_reindex (r := fun l => l / 2 + l % 2) fun l => by simp)
@@ -79,5 +79,5 @@ theorem exists_power_series_correction {G : Condition p m} (h : X.LatticeExpr Na
     exact congrArg _ (funext fun l => show (2 * l + 1) / 2 + (2 * l + 1) % 2 = l + 1 by omega)
   rwa [doubleBlock, Submodule.map_sup, ← Submodule.map_comp, ← Submodule.map_comp, LinearMap.comp_sub,
     LinearMap.comp_smul, e₀, e₁] at key
-end TorusOrbits.LatticeExpr
+end EquivariantGaussianEmbedding.LatticeExpr
 end AuxiliaryTheory.CoordinateModels

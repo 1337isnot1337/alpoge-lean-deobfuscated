@@ -1,7 +1,13 @@
 /- Reading edition
 Defines logarithmic scale parameters, proves monotonicity and rescaling of the
 finite-place scale predicate, nonnegativity of the base constant, and states the uniform
-cone approximation theorem over large parameter ranges.
+cone approximation theorem over large parameter ranges. Names that state false
+mathematics and cannot be renamed in this module alone: `cutBoxAtSix` is a natural
+number exponent parameter with no six, and `hJoin` is an admissibility hypothesis
+with no join. Among the shared fields, `tPowInvPos` is used as positivity of the
+scale error, not of a power inverse, `threshold_le_half` is used as a scale
+comparison, not a threshold below a half, and `lamLower` and `lambdaLe` bound the
+same power against two different targets.
 -/
 
 module
@@ -34,16 +40,16 @@ def logHeightBound (w₀ : Setup2 L) (ϖ : 𝓞 L) : ℝ := 100 * Real.log (max 
 
 theorem ParameterSelection.of_le6 {c c' : ℕ} {B x : ℝ} {sc : InfiniteDepthScaling} {h : ℝ} (hs : FinitePlace2 c B x sc h) (hx : 1 ≤ x)
     (hc : c' ≤ c) : FinitePlace2 c' B x sc h := by
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
-  have hHLe2 : (1 : ℝ) ≤ h := (one_le_pow₀ hOneLeT5).trans hs.hPowLeH
-  have hPowLeH2 : (1 : ℝ) ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hHLe2 hOneLeT5
-  have hLower19 : (1 : ℝ) ≤ sc.G := hOneLeT5.trans sc.threshold_le_half
-  have hPowLeExp : sc.T ^ c' ≤ sc.T ^ c := pow_le_pow_right₀ hOneLeT5 hc
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
+  have hOneLeH : (1 : ℝ) ≤ h := (one_le_pow₀ hOneLeT).trans hs.hPowLeH
+  have hPowLeH2 : (1 : ℝ) ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hOneLeT
+  have hOneLeG : (1 : ℝ) ≤ sc.G := hOneLeT.trans sc.threshold_le_half
+  have hPowLeExp : sc.T ^ c' ≤ sc.T ^ c := pow_le_pow_right₀ hOneLeT hc
   have hHTLePow : (h * sc.T) ^ c' ≤ (h * sc.T) ^ c := pow_le_pow_right₀ hPowLeH2 hc
   have hinv : (sc.T ^ c)⁻¹ ≤ (sc.T ^ c')⁻¹ := inv_anti₀ (by positivity) hPowLeExp
   refine ⟨(pow_le_pow_right₀ hx hc).trans hs.hundred_le_T, hs.n_eq, hs.power_bound.trans hinv, hs.hLowScale, hs.hTauBound4,
     hPowLeExp.trans hs.hPowLeH, hHTLePow.trans hs.lamLower, hHTLePow.trans hs.lambdaLe, hs.lowerBound4, fun P hP => ?_, hs.tauLe,
-    hs.hLogBound18, hHTLePow.trans hs.scaleCondition, (pow_le_pow_right₀ hLower19 hc).trans hs.lambdaLower⟩
+    hs.hLogBound18, hHTLePow.trans hs.scaleCondition, (pow_le_pow_right₀ hOneLeG hc).trans hs.lambdaLower⟩
   exact ⟨(hs.thin P hP).1, (hs.thin P hP).2.trans
     (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _))⟩
 
@@ -51,26 +57,26 @@ theorem ParameterSelection.exists_rescaled {c cutBoxAtSix : ℕ} {B x : ℝ} {sc
     (hc : 20 * (cutBoxAtSix + 2) ≤ c) : ∃ sc' : InfiniteDepthScaling, sc'.ω = sc.ω ∧ sc'.n = sc.n ∧ sc'.T = sc.T ∧
       sc'.e = (sc.T ^ (cutBoxAtSix + 1))⁻¹ ∧ sc'.τ = sc.τ ∧ sc'.G = sc.G ∧ sc'.lo = sc.lo ∧ sc'.Y = sc.Y ∧
       FinitePlace2 cutBoxAtSix B x sc' h := by
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
-  have hTPos4 : (0 : ℝ) < sc.T := by linarith
-  have hLower19 : (1 : ℝ) ≤ sc.G := hOneLeT5.trans sc.threshold_le_half
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
+  have hTPos : (0 : ℝ) < sc.T := by linarith
+  have hOneLeG : (1 : ℝ) ≤ sc.G := hOneLeT.trans sc.threshold_le_half
   have h0 : 0 < (sc.T ^ (cutBoxAtSix + 1))⁻¹ := by positivity
   have h1 : (sc.T ^ (cutBoxAtSix + 1))⁻¹ ≤ 1 / sc.T := by
-    rw [one_div]; exact inv_anti₀ hTPos4 (le_self_pow₀ hOneLeT5 (Nat.succ_ne_zero _))
+    rw [one_div]; exact inv_anti₀ hTPos (le_self_pow₀ hOneLeT (Nat.succ_ne_zero _))
   have hee : sc.e ≤ (sc.T ^ (cutBoxAtSix + 1))⁻¹ :=
-    hs.power_bound.trans (inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT5 (by omega)))
+    hs.power_bound.trans (inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT (by omega)))
   have h2 : sc.τ ≤ ((sc.T ^ (cutBoxAtSix + 1))⁻¹ / sc.T) ^ 4 :=
-    sc.tauBound2.trans (pow_le_pow_left₀ (div_nonneg sc.tPowInvPos.le hTPos4.le) (div_le_div_of_nonneg_right hee hTPos4.le) 4)
+    sc.tauBound2.trans (pow_le_pow_left₀ (div_nonneg sc.tPowInvPos.le hTPos.le) (div_le_div_of_nonneg_right hee hTPos.le) 4)
   have h3 : (sc.G / (sc.T ^ (cutBoxAtSix + 1))⁻¹) ^ 20 ≤ sc.ω.Λ := by
     rw [div_inv_eq_mul]
     calc (sc.G * sc.T ^ (cutBoxAtSix + 1)) ^ 20 ≤ (sc.G * sc.G ^ (cutBoxAtSix + 1)) ^ 20 := by
           gcongr; exact sc.threshold_le_half
       _ = sc.G ^ (20 * (cutBoxAtSix + 2)) := by rw [← pow_succ', ← pow_mul]; ring_nf
-      _ ≤ sc.G ^ c := pow_le_pow_right₀ hLower19 hc
+      _ ≤ sc.G ^ c := pow_le_pow_right₀ hOneLeG hc
       _ ≤ sc.ω.Λ := hs.lambdaLower
   refine ⟨sc.withError _ h0 h1 h2 h3, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
     (ParameterSelection.of_le6 hs hx (by omega)).withError _ h0 h1 h2 h3 ?_⟩
-  exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT5 (Nat.le_succ _))
+  exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT (Nat.le_succ _))
 
 theorem ParameterSelection.baseAssemblyConstant_nonneg (w₀ : Setup2 L) (ϖ : 𝓞 L) : 0 ≤ baseAssemblyConstant w₀ ϖ := by
   unfold baseAssemblyConstant
@@ -98,7 +104,7 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
       x ^ 2 ≤ Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m) ∧ Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m) ≤ x ^ 3 ∧
       Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m) ≤ Real.log q + logHeightBound w₀ ϖ * n + Real.log x ^ 3 ∧
       Nonempty (∀ α : Fin N × Fin n × Fin M, w.toBase5.VanishingWeights sc' (fullModulus q (binaryPrecision A x) (x ^ c₀) m)
-        (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) h η)) ∧
+        (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) h η)) ∧
       x ^ aQ ≤ (x ^ c₀) ^ 7 ∧ 0 ≤ ν ∧ ν ^ 2 ≤ 2000 * Fintype.card (L ≃ₐ[ℚ] L) * (n : ℝ) ^ 4 ∧ sc.n = ⌈x⌉₊ ∧
       ∀ P ∈ sc.ω.S, ∀ (s : ZMod ((P : ℕ) ^ sc.n))
         (E : ((Fin N × Fin n × Fin M) × Fin (fiftyTimes n + 1)) × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ sc.n)),
@@ -109,12 +115,12 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
   obtain ⟨c₀, hC0Prop, hc₀, hc⟩ := ParameterSelection.exists_eventually_grid_parameter_bounds A a aQ baseBound3 (max (assemblyConstant w₀ ϖ) (baseAssemblyConstant w₀ ϖ))
     (baseAssemblyConstant w₀ ϖ) (Fintype.card (L ≃ₐ[ℚ] L)) (Fintype.card w₀.D) hA hAuxNonneg
   refine ⟨c₀, hC0Prop, hc₀, fun cutBoxAtSix => ?_⟩
-  obtain ⟨hCardEq, hBound⟩ := ParameterSelection.exists_exponent_vanishing_weights
-  obtain ⟨c, hLe, hCoeffBound, hTwentyLeC, hBoxAux2, hBoxCond, hx⟩ := hc cutBoxAtSix hCardEq
+  obtain ⟨vanishingWeightsExponent, hBound⟩ := ParameterSelection.exists_exponent_vanishing_weights
+  obtain ⟨c, hLe, hCoeffBound, hTwentyLeC, hBoxAux2, hBoxCond, hx⟩ := hc cutBoxAtSix vanishingWeightsExponent
   refine ⟨c, hLe, fun B => ?_⟩
   obtain ⟨x₁, hx₁⟩ := hx B
-  refine ⟨x₁, fun x hxx η hEtaLe hEtaSmall n hn1 hnx N M f hN hM hFProp hJoin w hw sc h hs q _ hqLower hTwoLe => ?_⟩
-  have K : ParameterSelection.GridParameterBounds A a aQ c₀ c cutBoxAtSix hCardEq B (max (assemblyConstant w₀ ϖ) (baseAssemblyConstant w₀ ϖ)) (baseAssemblyConstant w₀ ϖ)
+  refine ⟨x₁, fun x hxx η hEtaLe hEtaSmall n hn1 hnx N M f hN hM hProdLeXPowAQ hJoin w hw sc h hs q _ hqLower hLogQLeTwoXSq => ?_⟩
+  have K : ParameterSelection.GridParameterBounds A a aQ c₀ c cutBoxAtSix vanishingWeightsExponent B (max (assemblyConstant w₀ ϖ) (baseAssemblyConstant w₀ ϖ)) (baseAssemblyConstant w₀ ϖ)
       (Fintype.card (L ≃ₐ[ℚ] L)) (Fintype.card w₀.D) (binaryPrecision A x) x := hx₁ x hxx
   have hx2 : (2 : ℝ) ≤ x := K.two
   have hx1 : (1 : ℝ) ≤ x := by linarith
@@ -122,18 +128,18 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
   have hLogNonneg : 0 ≤ Real.log x := Real.log_nonneg hx1
   have hc1 : 1 ≤ c := by omega
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith
-  have hTPos4 : (0 : ℝ) < sc.T := by linarith
-  have hPowLeExp : sc.T ≤ sc.T ^ c := le_self_pow₀ hOneLeT5 (by omega)
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
+  have hTPos : (0 : ℝ) < sc.T := by linarith
+  have hPowLeExp : sc.T ≤ sc.T ^ c := le_self_pow₀ hOneLeT (by omega)
   have hXPowLeT3 : x ^ c ≤ sc.T := hs.hundred_le_T
   have hXLeT : x ≤ sc.T := (le_self_pow₀ hx1 (by omega)).trans hXPowLeT3
   have hPowLeH2 : sc.T ^ c ≤ h := hs.hPowLeH
-  have hHLe2 : (1 : ℝ) ≤ h := (one_le_pow₀ hOneLeT5).trans hPowLeH2
+  have hOneLeH : (1 : ℝ) ≤ h := (one_le_pow₀ hOneLeT).trans hPowLeH2
   have hhPos : (0 : ℝ) < h := by linarith
-  have hOneLeHT : (1 : ℝ) ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hHLe2 hOneLeT5
+  have hOneLeHT : (1 : ℝ) ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hOneLeT
   have hHTLePow : h * sc.T ≤ (h * sc.T) ^ c := le_self_pow₀ hOneLeHT (by omega)
   have hlo : (h * sc.T) ^ c ≤ sc.lo := hs.lamLower
-  have hTLeHT : sc.T ≤ h * sc.T := le_mul_of_one_le_left hTPos4.le hHLe2
+  have hTLeHT : sc.T ≤ h * sc.T := le_mul_of_one_le_left hTPos.le hOneLeH
   obtain ⟨P₀, hP₀⟩ : sc.ω.S.Nonempty :=
     Finset.nonempty_of_sum_ne_zero (by rw [sc.ω.weightSum3]; exact one_ne_zero)
   have hY : (h * sc.T) ^ c ≤ sc.Y := hlo.trans ((sc.bounded2 P₀ hP₀).1.trans (sc.bounded2 P₀ hP₀).2)
@@ -143,9 +149,9 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
     calc Real.log (h * sc.T) ≤ Real.log ((h * sc.T) ^ c) := Real.log_le_log (by positivity) hHTLePow
       _ ≤ Real.log sc.Y := Real.log_le_log (by positivity) hY
       _ ≤ _ := hLogYLe
-  have hLogMul := Real.log_mul hhPos.ne' hTPos4.ne'
-  have hLogTNonneg := Real.log_nonneg hOneLeT5
-  have hLogHNonneg := Real.log_nonneg hHLe2
+  have hLogMul := Real.log_mul hhPos.ne' hTPos.ne'
+  have hLogTNonneg := Real.log_nonneg hOneLeT
+  have hLogHNonneg := Real.log_nonneg hOneLeH
   have hlh : Real.log h ≤ B * Real.log x := by linarith
   have hLogTLe : Real.log sc.T ≤ B * Real.log x := by linarith
   have hPrimeLower : ∀ P ∈ sc.ω.S, sc.lo < ((P : ℕ) : ℝ) := fun P hP => by
@@ -170,17 +176,17 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
   have hPow14LeT : (x ^ c₀) ^ 14 ≤ sc.T := hPowLeT 14 (by push_cast; linarith)
   have hPow20LeT : (x ^ c₀) ^ 20 ≤ sc.T := hPowLeT 20 (by push_cast; linarith)
   have hPow50LeH : (x ^ c₀) ^ 50 ≤ h := (hPowLeT 50 (by push_cast; linarith)).trans (hPowLeExp.trans hPowLeH2)
-  have he1 : sc.e ≤ sc.T⁻¹ := hs.power_bound.trans (inv_anti₀ hTPos4 hPowLeExp)
+  have he1 : sc.e ≤ sc.T⁻¹ := hs.power_bound.trans (inv_anti₀ hTPos hPowLeExp)
   have hELe : sc.e ≤ (x ^ c₀)⁻¹ ^ 14 := by
     rw [inv_pow]; exact he1.trans (inv_anti₀ (by positivity) hPow14LeT)
   have hTauLePow : sc.τ ≤ tau2 (x ^ c₀) := by
     show sc.τ ≤ (x ^ c₀)⁻¹ ^ 20
-    have hEDivTNonneg : 0 ≤ sc.e / sc.T := div_nonneg sc.tPowInvPos.le hTPos4.le
+    have hEDivTNonneg : 0 ≤ sc.e / sc.T := div_nonneg sc.tPowInvPos.le hTPos.le
     have hEDivTLe : sc.e / sc.T ≤ 1 := by
-      rw [div_le_one hTPos4]; linarith [sc.power_bound, div_le_one_of_le₀ hOneLeT5 hTPos4.le, one_div sc.T]
+      rw [div_le_one hTPos]; linarith [sc.power_bound, div_le_one_of_le₀ hOneLeT hTPos.le, one_div sc.T]
     calc sc.τ ≤ (sc.e / sc.T) ^ 4 := sc.tauBound2
       _ ≤ sc.e / sc.T := pow_le_of_le_one hEDivTNonneg hEDivTLe (by norm_num)
-      _ ≤ sc.e := div_le_self sc.tPowInvPos.le hOneLeT5
+      _ ≤ sc.e := div_le_self sc.tPowInvPos.le hOneLeT
       _ ≤ (x ^ c₀)⁻¹ ^ 20 := by rw [inv_pow]; exact he1.trans (inv_anti₀ (by positivity) hPow20LeT)
   have hOneLeXPow : (1 : ℝ) ≤ x ^ (100 * c₀) := Real.one_le_rpow hx1 (by linarith)
   have hHLeSq : h ≤ h ^ 2 := by nlinarith
@@ -197,26 +203,26 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
         _ ≤ sc.T ^ k := pow_le_pow_left₀ hx0.le hXLeT k
     have hLeHTPow : h ^ 2 * x ^ (100 * c₀) ≤ (h * sc.T) ^ (k + 2) := by
       rw [mul_pow]
-      exact mul_le_mul (pow_le_pow_right₀ hHLe2 (by omega))
-        (hxk.trans (pow_le_pow_right₀ hOneLeT5 (by omega))) (by positivity) (by positivity)
+      exact mul_le_mul (pow_le_pow_right₀ hOneLeH (by omega))
+        (hxk.trans (pow_le_pow_right₀ hOneLeT (by omega))) (by positivity) (by positivity)
     calc (h ^ 2 * x ^ (100 * c₀)) ^ 1000 ≤ ((h * sc.T) ^ (k + 2)) ^ 1000 :=
           pow_le_pow_left₀ (by positivity) hLeHTPow 1000
       _ = (h * sc.T) ^ (1000 * (k + 2)) := by rw [← pow_mul, Nat.mul_comm (k + 2) 1000]
       _ ≤ (h * sc.T) ^ c := pow_le_pow_right₀ hOneLeHT hBoxCond
       _ ≤ sc.ω.Λ := hs.lambdaLe
   have hWLeT : w.supportedSet ≤ sc.T := by
-    by_cases hExpNonneg3 : w.supportedSet ≤ 1
+    by_cases hSupportedSetLeOne : w.supportedSet ≤ 1
     · linarith
-    · push_neg at hExpNonneg3
+    · push_neg at hSupportedSetLeOne
       have := Real.log_le_sub_one_of_pos hx0
-      linarith [le_self_pow₀ hExpNonneg3.le (by norm_num : (10 : ℕ) ≠ 0), hs.scale_le_S]
+      linarith [le_self_pow₀ hSupportedSetLeOne.le (by norm_num : (10 : ℕ) ≠ 0), hs.scale_le_S]
   have hHDivLe : h / (invSqrtGridCard N n M : ℝ) ≤ h ^ 2 * x ^ (100 * c₀) := by
     have hK0 : (0 : ℝ) ≤ ((N * n * M : ℕ) : ℝ) := Nat.cast_nonneg _
     have ha : (invSqrtGridCard N n M : ℝ) = ((N * n * M : ℕ) : ℝ) ^ (-(1 / 2 : ℝ)) :=
       Real.coe_toNNReal _ (Real.rpow_nonneg hK0 _)
     rw [ha, Real.rpow_neg hK0, div_inv_eq_mul, ← Real.sqrt_eq_rpow]
     calc h * Real.sqrt ((N * n * M : ℕ) : ℝ) ≤ h * x ^ (100 * c₀) :=
-          mul_le_mul_of_nonneg_left ((Real.sqrt_le_sqrt hFProp).trans K.sqrt_upper) hhPos.le
+          mul_le_mul_of_nonneg_left ((Real.sqrt_le_sqrt hProdLeXPowAQ).trans K.sqrt_upper) hhPos.le
       _ ≤ h ^ 2 * x ^ (100 * c₀) := mul_le_mul_of_nonneg_right hHLeSq (by positivity)
   set m : ℝ := max (baseAssemblyConstant w₀ ϖ) 4 ^ (50 * n) * (x ^ c₀) ^ 30 with hm
   have h4 : (0 : ℝ) < max (baseAssemblyConstant w₀ ϖ) 4 := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
@@ -239,12 +245,12 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
     have := Real.log_natCast_nonneg ⌈(x ^ c₀) ^ 20⌉₊
     have := Real.log_natCast_nonneg ⌈m⌉₊
     positivity
-  have hCongr := K.mod n hn1 hnx (Real.log q) hTwoLe
-  have hLogQLe : Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m : ℝ) ≤ x ^ 3 := by rw [hq3]; exact hCongr.1
+  have hModulusLogBounds := K.mod n hn1 hnx (Real.log q) hLogQLeTwoXSq
+  have hLogQLe : Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m : ℝ) ≤ x ^ 3 := by rw [hq3]; exact hModulusLogBounds.1
   have hModulusCastPos : (0 : ℝ) < (fullModulus q (binaryPrecision A x) (x ^ c₀) m : ℝ) := by
     exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
   have hLogQLeLogModulus : Real.log q ≤ Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m : ℝ) := by rw [hq3]; linarith
-  obtain ⟨sc', hOmega, hn', hT', heBound, hτ', hG', hLo, hY', hsAux⟩ :=
+  obtain ⟨sc', hOmega, hn', hT', heEq, hτ', hG', hLo, hY', hsAux⟩ :=
     ParameterSelection.exists_rescaled hs.toFinitePlace2 hx1 hTwentyLeC
   have hRoundLeT : ((levelCount2 β₀ η : ℤ) : ℝ) ≤ sc.T := by
     unfold levelCount2
@@ -255,7 +261,7 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
     have := Int.ceil_lt_add_one (β₀ / η)
     have := K.schemeTensor
     linarith
-  have hProdLeQ : sc.Y ^ sc.n * (h * sc.T ^ (cutBoxAtSix + 1)) ^ hCardEq ≤ (fullModulus q (binaryPrecision A x) (x ^ c₀) m : ℝ) := by
+  have hProdLeQ : sc.Y ^ sc.n * (h * sc.T ^ (cutBoxAtSix + 1)) ^ vanishingWeightsExponent ≤ (fullModulus q (binaryPrecision A x) (x ^ c₀) m : ℝ) := by
     rw [← Real.log_le_log_iff (by positivity) hModulusCastPos, Real.log_mul (by positivity) (by positivity),
       Real.log_pow, Real.log_pow, Real.log_mul hhPos.ne' (by positivity), Real.log_pow]
     have := K.spanningFamily _ _ _ hLogYLe hlh hLogTLe sc.n hNLeXSucc
@@ -265,10 +271,10 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
     calc (fullModulus q (binaryPrecision A x) (x ^ c₀) m : ℝ) = Real.exp (Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m : ℝ)) :=
           (Real.exp_log hModulusCastPos).symm
       _ ≤ Real.exp sc.T := Real.exp_le_exp.mpr (by linarith [K.hCubeLePow])
-  have hResult := hBound (M := M) cutBoxAtSix c hCoeffBound hTwentyLeC w.toBase5 hs.toFinitePlace2 hOmega hn' hT' heBound hτ' hG' hLo hY' f hβ₀ hFrickeTransform hEtaPos
+  have hResult := hBound (M := M) cutBoxAtSix c hCoeffBound hTwentyLeC w.toBase5 hs.toFinitePlace2 hOmega hn' hT' heEq hτ' hG' hLo hY' f hβ₀ hFrickeTransform hEtaPos
     (hEtaSmall.trans K.eta_upper) hRoundLeT hJoin hNLeScN (fullModulus q (binaryPrecision A x) (x ^ c₀) m) hProdLeQ hQLeExp
   have hStepData : UnitIntervalModel sc.ω sc.n n f β₀ h η :=
-    ⟨hhPos, hEtaPos, sc.one_le_n, hNLeScN, hJoin, hFrickeTransform, hHLe2, fun P hP => by
+    ⟨hhPos, hEtaPos, sc.one_le_n, hNLeScN, hJoin, hFrickeTransform, hOneLeH, fun P hP => by
       linarith [hPrimeLower P hP, hHTLePow, hlo, hTLeHT, hHundredLeT, mul_le_mul_of_nonneg_left hHundredLeT hhPos.le]⟩
   have hD : Fintype.card w.toLocalExpansionData.D = Fintype.card w₀.toLocalExpansionData.D := by rw [hw]
   refine ⟨h ^ 2 * x ^ (100 * c₀), m, Real.sqrt (2000 * Fintype.card (L ≃ₐ[ℚ] L) * (n : ℝ) ^ 4), sc', instModulusNeZero,
@@ -286,7 +292,7 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
         joinShiftedUnit := hStepData
         hS := (pow_le_pow_right₀ hS1 (by norm_num)).trans hPow50LeH
         hG := hHDivLe
-        card := K.card n (N * n * M) hn1 hnx (Nat.mul_pos (Nat.mul_pos hN hn1) hM) hFProp
+        card := K.card n (N * n * M) hn1 hnx (Nat.mul_pos (Nat.mul_pos hN hn1) hM) hProdLeXPowAQ
         baseBound8 := K.baseBound8
         hTenLeG := Nat.le_add_left _ _
         eta_le := hEtaSmall.trans K.eta_le
@@ -313,8 +319,8 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
         gen := hgen
         conj := hconj
         node := hAvoidSmall }
-  · rw [heBound, inv_pow]
-    exact inv_anti₀ (by positivity) (hPow14LeT.trans (le_self_pow₀ hOneLeT5 (Nat.succ_ne_zero _)))
-  · rw [hq3]; unfold logHeightBound; linarith [hCongr.2]
+  · rw [heEq, inv_pow]
+    exact inv_anti₀ (by positivity) (hPow14LeT.trans (le_self_pow₀ hOneLeT (Nat.succ_ne_zero _)))
+  · rw [hq3]; unfold logHeightBound; linarith [hModulusLogBounds.2]
 
 end ZetaTheory.GridApproximation

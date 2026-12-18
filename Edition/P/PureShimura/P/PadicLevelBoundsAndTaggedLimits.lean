@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.baseMultiplicity
 open Matrix Filter Topology PureShimura2.L PureShimura2.LinearGroup
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {n m k : ℕ} {L : LieLattice2 n}
 
 section
@@ -125,7 +125,7 @@ theorem taggedLimit_one (c : ∀ N, 0 < N → sameValueAt N (u N) 1) : HasTagged
   rw [padicCast_one] at this
   exact this
 
-theorem proportional_of_fixed_ratios {ι : Type} {x : ι → ℂ} (x0 : x ≠ 0) {σ : ℂ ≃+* ℂ} (f : ∀ i j, σ (x i / x j) = x i / x j) : Orthogonal2 x fun i => σ (x i) := by
+theorem proportional_of_fixed_ratios {ι : Type} {x : ι → ℂ} (x0 : x ≠ 0) {σ : ℂ ≃+* ℂ} (f : ∀ i j, σ (x i / x j) = x i / x j) : NonzeroScalarProportional x fun i => σ (x i) := by
   obtain ⟨j, (a : x j ≠ 0)⟩ := Function.ne_iff.1 x0
   have b := (map_ne_zero σ).2 a
   exact ⟨σ (x j) / x j, div_ne_zero b a, funext fun i => by

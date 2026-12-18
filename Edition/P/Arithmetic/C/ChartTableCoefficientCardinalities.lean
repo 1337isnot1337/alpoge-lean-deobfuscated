@@ -78,7 +78,7 @@ theorem ChartPairTables.PolynomialSizeBound.selective_stack_encard_le {t : Chart
       hG.up (WeightedBasisSetup.PolynomialSizeBound.card_vertex_quadruple_le_iterate hG hs) (by omega)
     have hCardProdLe : Nat.card (Fin s.β.r × Fin s.β.r) ≤ G^[i + 19] b := hG.up (hG.card_prod_le_iterate_succ hr hr) (by omega)
     have h₁ := hG.encard_union_le_iterate (ScaledChartTables.PolynomialSizeBound.selective_stack_encard_le hG ht.classes hs c.toLineSelection t.base f)
-      (hG.encard_image_le_iterate hq t.base.ratio_const_of_sq_eq (c.vertices f))
+      (hG.encard_image_le_iterate hq t.base.branchDiffRatio (c.vertices f))
     have h₂ := hG.encard_union_le_iterate h₁ (hG.encard_range_le_iterate hCardProdLe fun ij => t.part f ij.1 ij.2)
     have h₃ := hG.encard_union_le_iterate h₂ (hG.encard_le_iterate_mono (hG.encard_range_le_iterate hCardProdLe fun ij => t.complement2 f ij.1 ij.2) (by omega))
     exact hG.encard_le_iterate_mono (hG.encard_insert_le_iterate (t.small c f) h₃) (by omega)

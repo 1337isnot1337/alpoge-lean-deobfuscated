@@ -115,14 +115,14 @@ theorem exists_thetaTransformation_translate {S : Matrix ν ν ℤ} (hS : S.IsSy
     abel
   refine ⟨one_ne_zero, ⟨1, by simp, fun a => by rw [hper, one_mulVec]⟩, fun a => ?_⟩
   let d : ν → ℂ := fun i => (S i i : ℂ) / 2
-  have h1 : remaining_condition (Ω + S.map (↑)) (torsion_of_smooth_case 2 T.cellsFromWires) = -d := by
+  have h1 : remaining_condition (Ω + S.map (↑)) (scaledShiftPoint 2 T.cellsFromWires) = -d := by
     funext i
-    simp [remaining_condition, torsion_of_smooth_case, T, localShiftPoint, hcLe2, d, mulVec, dotProduct, div_eq_inv_mul]
-  have h2 : (T.map a + torsion_of_smooth_case 2 T.cellsFromWires).1 = a.1 := by
+    simp [remaining_condition, scaledShiftPoint, T, localShiftPoint, hcLe2, d, mulVec, dotProduct, div_eq_inv_mul]
+  have h2 : (T.map a + scaledShiftPoint 2 T.cellsFromWires).1 = a.1 := by
     funext i
-    simp [torsion_of_smooth_case, T, localShiftPoint]
-  have h3 : ((sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map a) : ℝ) : ℂ) = hcLe2 a.1 ⬝ᵥ d := by
-    simp [sym, torsion_of_smooth_case, T, localShiftPoint, hcLe2, d, dotProduct, div_eq_inv_mul, mul_comm]
+    simp [scaledShiftPoint, T, localShiftPoint]
+  have h3 : ((sym (scaledShiftPoint 2 T.cellsFromWires) (T.map a) : ℝ) : ℂ) = hcLe2 a.1 ⬝ᵥ d := by
+    simp [sym, scaledShiftPoint, T, localShiftPoint, hcLe2, d, dotProduct, div_eq_inv_mul, mul_comm]
   have h4 : doubleLowerThreshold (Ω + S.map (↑)) (remaining_condition Ω a + -d) = doubleLowerThreshold Ω (remaining_condition Ω a) := tsum_congr fun l => by
     obtain ⟨k, hk⟩ := even_quadratic_sub_diag hS l
     have h5 : (fun i => (l i : ℂ)) ⬝ᵥ S.map (↑) *ᵥ (fun i => (l i : ℂ)) - (fun i => (l i : ℂ)) ⬝ᵥ (2 • d) = 2 * k := by
@@ -168,8 +168,8 @@ theorem exists_thetaTransformation_congr {U : Matrix ν ν ℤ} (hU : IsUnit U.d
   refine ⟨one_ne_zero, ⟨(U.map (↑))ᵀ, ?_, hper⟩, fun a => ?_⟩
   · rw [det_transpose, ← Int.cast_det]
     rcases Int.isUnit_iff.1 hU with h | h <;> rw [h] <;> norm_num
-  · have h5 : torsion_of_smooth_case 2 T.cellsFromWires = 0 := by
-      ext i <;> simp [torsion_of_smooth_case, T, localShiftPoint]
+  · have h5 : scaledShiftPoint 2 T.cellsFromWires = 0 := by
+      ext i <;> simp [scaledShiftPoint, T, localShiftPoint]
     have h6 : hcLe2 (T.map a).1 ⬝ᵥ (U.map (↑))ᵀ *ᵥ remaining_condition Ω a = hcLe2 a.1 ⬝ᵥ remaining_condition Ω a := by
       change hcLe2 (R' *ᵥ a.1) ⬝ᵥ _ = _
       rw [complexify_int_matrix_mulVec, dotProduct_mulVec, vecMul_transpose, mulVec_mulVec, map_intCast_mul_eq_one h1, one_mulVec]

@@ -76,7 +76,7 @@ theorem encard_kernel_le (ht : IsTorsionParametrization t) {f : G ⟶ H} {δ : �
 end TorsionPoints2.P.KernelFiniteness
 
 open TorsionPoints2.P.KernelFiniteness in
-theorem TorsionPoints2.P.kernel_finiteness_proof : TorsionPoints2.KernelFiniteness := by
+theorem TorsionPoints2.P.kernel_finiteness_proof : TorsionPoints2.SmallKernelIsogenyFromScaledInverse := by
   intro F α κ _ _ _ _ _ i G H t t' U X Y ht ht' hD hXY hU hfin
   obtain ⟨f, hf⟩ := hfin
   obtain ⟨a, haU, haMat, -⟩ := hD.mat f

@@ -104,7 +104,7 @@ theorem isFormula_isRationalCertificate (h : UniformParameterBounds Γ E b k q c
   have a : ∀ (Δ : EncodedContext) (σ : Δ.α → Γ.α), HomogeneousSelfMap Γ Δ σ → ∀ j : ∀ e, Fin (c (σ e)), Datum2 Δ j →
       Vec2 Δ fun e (u : Option (Fin (p (σ e))) × (Fin (m (σ e)) → Fin (q (σ e)))) =>
         invOrOne (u.1.elim 1 (τ (σ e)) * multilinearContract (π (σ e)) (t (σ e) (j e) ∘ u.2)) := fun _ σ w j hj =>
-    admissible_cast_inv K M (left_supplement_of_base K (t := fun e => t (σ e) (j e)) (is_nat_comp K w h.m) (is_nat_comp K w h.p) (isVector_pullback K w h.τ :) (isVector_pullback K w hπ :) (is_vector_fixed_row K (isVector_pullback K w ht :) hj :))
+    admissible_cast_inv K M (definable_option_mul_multilinear_contract K (t := fun e => t (σ e) (j e)) (is_nat_comp K w h.m) (is_nat_comp K w h.p) (isVector_pullback K w h.τ :) (isVector_pullback K w hπ :) (is_vector_fixed_row K (isVector_pullback K w ht :) hj :))
   have hCUnit := C Γ (fun _ => Unit) (embed4 K Γ) (fun a => Option (Fin (p a)) × (Fin (m a) → Fin (q a))) b c (fun _ _ => 0)
     (fun a j u => invOrOne (u.1.elim 1 (τ a) * multilinearContract (π a) (t a j ∘ u.2))) (fun _ _ _ => 0) hTypeAux2 h.b h.c (definable_zero2 K _)
     (isVector_of_coords K fun Δ σ w _ hr => (definable_apply K (a Δ σ w _ (isIndex_prod_components K hr).1) (isIndex_prod_components K hr).2 :)) (definable_zero2 K _)

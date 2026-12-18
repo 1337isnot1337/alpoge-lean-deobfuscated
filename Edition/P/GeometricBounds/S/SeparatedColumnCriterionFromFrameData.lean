@@ -66,7 +66,7 @@ theorem separated_columns_of_frame_data : CutOutDegreeStep := by
   have hEventually := hu.eventually (hInfinityStep k (d + 2) Q.S (u 0) (a t) (a (t + 1)) h' hk hadm).2.2
   obtain ⟨χ, -, -, hfr⟩ := hframe
   have hSelf := hfr.self_of_nhds
-  have hb₀ : ∀ z ∈ (u 0).saturated_of_lift_base univ, ContinuousAt (fun z => b (0, z)) z := fun z hz =>
+  have hb₀ : ∀ z ∈ (u 0).separableRootLocus univ, ContinuousAt (fun z => b (0, z)) z := fun z hz =>
     (hSelf.1 z hz).continuousAt.comp (continuousAt_const.prodMk continuousAt_id)
   refine ⟨1 / C, by positivity, ?_⟩
   refine PuncturedDiskComponentSeparation.eventually_component_sep_of_cycle_sep hCellsAtInfinity hInfinityComparison Q.S (u 0) (a t) (a (t + 1)) (β t) (fun z => b (0, z)) hk
@@ -79,7 +79,7 @@ theorem separated_columns_of_frame_data : CutOutDegreeStep := by
   have hEventuallyAll : ∀ᶠ s in 𝓝 (0 : ℂ), ∀ y', IsSeparableAt (u s) x y' := hTendsto.eventually hLineSpec
   have hY : ∀ i, Tendsto (fun s => Q.S.Y i (u s, x, y)) (𝓝 0) (𝓝 (Q.S.Y i (u 0, x, y))) := fun i =>
     (hcont i).tendsto.comp (hu.prodMk_nhds tendsto_const_nhds)
-  have hMemUniv : ∀ i, ((⟨x, y⟩ : ℂ), Q.S.Y i (u 0, x, y)) ∈ (u 0).saturated_of_lift_base univ := by
+  have hMemUniv : ∀ i, ((⟨x, y⟩ : ℂ), Q.S.Y i (u 0, x, y)) ∈ (u 0).separableRootLocus univ := by
     intro i
     have hi := (Q.S.line (u 0) x y hSimplex3).1.mapsTo (mem_univ i)
     rw [mem_rootSet] at hi
@@ -98,7 +98,7 @@ theorem separated_columns_of_frame_data : CutOutDegreeStep := by
     rw [← hw] at hAtSpec hMatSpec hM hreg ⊢
     obtain ⟨e, he₁, he₂⟩ := StripCycleIndicator.exists_strip_cycle_indicator monodromy_package_assembled hInfinityAux Q w L a col t h' hEstimate.1 hcol hColSpec
       (hat w col hw hcol) hMatSpec j
-    have hmem : ∀ i, ((⟨x, y⟩ : ℂ), Q.S.Y i (w.1, x, y)) ∈ w.1.saturated_of_lift_base (ball (β t) ρ) := by
+    have hmem : ∀ i, ((⟨x, y⟩ : ℂ), Q.S.Y i (w.1, x, y)) ∈ w.1.separableRootLocus (ball (β t) ρ) := by
       intro i
       have hi := (Q.S.line w.1 x y hreg).1.mapsTo (mem_univ i)
       rw [mem_rootSet] at hi

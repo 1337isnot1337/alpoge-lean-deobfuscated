@@ -45,7 +45,7 @@ theorem adapted_uniform_bounds_of_inputs : ImportedFoundations → IntegralityCe
     obtain ⟨pt, -, -, up⟩ := hGlConj N d K R (Fin q) _ x fa.1 g1
     obtain ⟨⟨R', _, _, j, hjSpec⟩, up⟩ := up (AlgebraicClosure K) (algebraMap K _)
     obtain ⟨p, m, τ, π, ind, hPiNeZero, hTauSpec, fr⟩ := fb N n d K R R' (Fin q) ι y _ x j top fa pt g2 hComp hArithInv hjSpec
-    obtain ⟨u₀, w, u0, hw⟩ := hData20.den top τ
+    obtain ⟨u₀, w, u0, hw⟩ := AffineChartSpecialization.den top τ
     replace hw : ∀ a, aeval y (w a) = aeval y u₀ * τ a := fun a => (hw a).symm.trans (mul_comm _ _)
     obtain ⟨u', a', hUnitNe, h1⟩ := exceptionRate K ι e.t p m y (fun l => coeffEval2 G (e.φ l)) τ π top ind hPiNeZero (fun O v => by
       have t : ((∀ i, y i ∈ O) ∧ hasIntegralModel (N - (n + 1)) O (eval2 G y)) ↔
@@ -55,7 +55,7 @@ theorem adapted_uniform_bounds_of_inputs : ImportedFoundations → IntegralityCe
       rwa [t] at this) u₀ w r hw
     obtain ⟨u, u1, h2⟩ := sp N n d K (Fin q) ι y G top hom p τ u₀ w R' _ hw (up R' j hComp hjSpec).1 (hjSpec.2.2.trans g2) hTauSpec
     obtain ⟨b', h2⟩ := h2 r
-    obtain ⟨c, hcPos, h3⟩ := discriminant_estimates_le_bound a' one_pos b'
+    obtain ⟨c, hcPos, h3⟩ := exists_exp_log_poly_bound a' one_pos b'
     refine ⟨u * u' * u₀, c, by rw [map_mul, map_mul]; exact mul_ne_zero (mul_ne_zero u1 hUnitNe) u0, fun F _ _ y' h ne hr M M0 p' go => ?_⟩
     rw [map_mul, map_mul, mul_ne_zero_iff, mul_ne_zero_iff] at ne
     obtain ⟨H, H1, l1, hHeight⟩ := h3 M |(discr F : ℝ)| M0 (one_le F)

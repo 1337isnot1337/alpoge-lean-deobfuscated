@@ -106,7 +106,7 @@ theorem marked_valuation_le_one_and_ev_mem (h : HypImportedCharts) (W : Valuatio
   have h2 : f ∈ (ν.points9 j).ring := by simpa using add_mem h1 ((hab a).2 haMem)
   have hfc : f ∈ hScaleBound10 W.toSubring f :=
     mem_integralClosureOfGenerator_iff.2 (isIntegral_algebraMap (x := (⟨f, mem_gen_of_mem (Set.mem_singleton f)⟩ : gen W.toSubring {f})))
-  have h3 : f ∈ (ν.points9 j).compare_of_coordinate_dependence f :=
+  have h3 : f ∈ (ν.points9 j).localizedCoordinateSubring f :=
     Subring.subset_closure ⟨f, by simp, h2, 1, one_mem _, map_one _, by rwa [one_mul]⟩
   rw [ν.centre j] at h3
   exact (hQ f).2.1.1 ((h.valuationBounds K L W hW f ν.tr _ hQMem).2.2.1 h3)

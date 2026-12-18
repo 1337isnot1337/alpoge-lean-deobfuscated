@@ -34,7 +34,7 @@ theorem norm_box_le_add {R : Type*} [MetricSpace R] [MetricCone R] [CompleteCATZ
 
 theorem chain_of_normal {R : Type*} [MetricSpace R] [MetricCone R] [CompleteCATZeroSpace R] (A A'' U B B' bDoublePrime : R) (δ N : ℝ)
     (hU : dist U B ≤ δ) (hA : dist A A'' ≤ δ) (hK : pairing2 A'' B ≤ pairing2 A'' B' + δ) (hB' : dist bDoublePrime B' ≤ δ)
-    (n746359 : norm2 A ≤ N) (secondMod : norm2 B ≤ N) (hMulDiff : norm2 B' ≤ N) :
+    (hNormALe : norm2 A ≤ N) (secondMod : norm2 B ≤ N) (hMulDiff : norm2 B' ≤ N) :
     pairing2 A U ≤ pairing2 A bDoublePrime + δ * (1 + 4 * N) := by
   have f1 := (abs_le.1 (MetricCone.abs_inner_sub_le_norm_mul_dist A U B)).2
   have f2 := (abs_le.1 (MetricCone.abs_inner_sub_le_norm_mul_dist B A A'')).2
@@ -42,12 +42,12 @@ theorem chain_of_normal {R : Type*} [MetricSpace R] [MetricCone R] [CompleteCATZ
   have hInnerADiffBUpper := (abs_le.1 (MetricCone.abs_inner_sub_le_norm_mul_dist A B' bDoublePrime)).2
   rw [MetricCone.inner_comm B A, MetricCone.inner_comm B A''] at f2
   rw [MetricCone.inner_comm B' A'', MetricCone.inner_comm B' A] at hInnerBDiffAUpper
-  have g1 : norm2 A * dist U B ≤ N * δ := mul_le_mul n746359 hU dist_nonneg ((MetricCone.normOf_nonneg A).trans n746359)
+  have g1 : norm2 A * dist U B ≤ N * δ := mul_le_mul hNormALe hU dist_nonneg ((MetricCone.normOf_nonneg A).trans hNormALe)
   have g2 : norm2 B * dist A A'' ≤ N * δ := mul_le_mul secondMod hA dist_nonneg ((MetricCone.normOf_nonneg B).trans secondMod)
   have hNormBDistALeNDelta : norm2 B' * dist A'' A ≤ N * δ :=
     mul_le_mul hMulDiff (by rw [dist_comm]; exact hA) dist_nonneg ((MetricCone.normOf_nonneg B').trans hMulDiff)
   have hNormADistBLeNDelta : norm2 A * dist B' bDoublePrime ≤ N * δ :=
-    mul_le_mul n746359 (by rw [dist_comm]; exact hB') dist_nonneg ((MetricCone.normOf_nonneg A).trans n746359)
+    mul_le_mul hNormALe (by rw [dist_comm]; exact hB') dist_nonneg ((MetricCone.normOf_nonneg A).trans hNormALe)
   linarith
 
 theorem graded_piece_map_le {Z : ℝ} (hDataZ : 100 ≤ Z) (k κ : ℕ) :

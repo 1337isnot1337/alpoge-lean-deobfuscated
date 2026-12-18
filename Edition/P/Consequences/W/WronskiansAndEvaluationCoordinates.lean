@@ -209,29 +209,29 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisDat
 
 theorem mem_constants_iff {pd : Derivation k P.L P.L} {x : P.L} : x ∈ constants2 pd ↔ pd x = 0 := Iff.rfl
 
-def eventual_base_mem (e : 𝓑.Index2 → M) : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (e c)) b
+def evaluationMatrix (e : 𝓑.Index2 → M) : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => coordinateValue P (.inr (e c)) b
 
 theorem evaluation_det_ne_zero (hDetNonzero3 : IndependentEvaluationDetNonzero) (hs : LinearIndependent k 𝓑.s) (e : 𝓑.Index2 ↪ M) :
-    (eventual_base_mem P e).det ≠ 0 := by
+    (evaluationMatrix P e).det ≠ 0 := by
   have := hDetNonzero3 k K 𝓑.D (𝓑.Index2 ⊕ M) 𝓑.Index2 P (e.trans Function.Embedding.inr) 𝓑.s hs
   rw [← Matrix.det_transpose]
   exact this
 
-theorem evaluation_mem_other_constants {p q : M} (hpq : p ≠ q) (b : 𝓑.Index2) : mul_vec_eq_of_cm_fixed_torsion P (.inr q) b ∈ constants2 (P.pd (.inr p)) := by
-  rw [mem_constants_iff, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars]
+theorem evaluation_mem_other_constants {p q : M} (hpq : p ≠ q) (b : 𝓑.Index2) : coordinateValue P (.inr q) b ∈ constants2 (P.pd (.inr p)) := by
+  rw [mem_constants_iff, coordinateValue, P.pdOnVars]
   simp [hpq]
 
 variable (j : 𝓑.Index2 ↪ M)
 
 theorem coordinate_mem_other_constants {p q : M} (hp : p ∉ Set.range j) (hpq : p ≠ q) (a : 𝓑.Index2) :
     normalizedEvaluation P j a q ∈ constants2 (P.pd (.inr p)) := by
-  have hA : ∀ b c, eventual_base_mem P j b c ∈ constants2 (P.pd (.inr p)) :=
+  have hA : ∀ b c, evaluationMatrix P j b c ∈ constants2 (P.pd (.inr p)) :=
     fun b c => evaluation_mem_other_constants P (fun h => hp ⟨c, h.symm⟩) b
-  exact sum_mem fun b _ => mul_mem (inv_mem_regularSubalgebra _ (eventual_base_mem P j) hA a b) (evaluation_mem_other_constants P hpq b)
+  exact sum_mem fun b _ => mul_mem (inv_mem_regularSubalgebra _ (evaluationMatrix P j) hA a b) (evaluation_mem_other_constants P hpq b)
 
 theorem inverse_entry_mem_outside_constants {p : M} (hp : p ∉ Set.range j) (a b : 𝓑.Index2) :
     inverseEvaluationEntry P j a b ∈ constants2 (P.pd (.inr p)) :=
-  inv_mem_regularSubalgebra _ (eventual_base_mem P j) (fun b c => evaluation_mem_other_constants P (fun h => hp ⟨c, h.symm⟩) b) a b
+  inv_mem_regularSubalgebra _ (evaluationMatrix P j) (fun b c => evaluation_mem_other_constants P (fun h => hp ⟨c, h.symm⟩) b) a b
 
 theorem coordinate_ne_zero_of_outside_range (hDetNonzero3 : IndependentEvaluationDetNonzero) (hs : LinearIndependent k 𝓑.s) (a : 𝓑.Index2) {i : M}
     (hi : i ∉ Set.range j) : normalizedEvaluation P j a i ≠ 0 := by
@@ -242,18 +242,18 @@ theorem coordinate_ne_zero_of_outside_range (hDetNonzero3 : IndependentEvaluatio
     · exact absurd ⟨y, hxy.symm⟩ hi
     · exact absurd ⟨x, hxy⟩ hi
     · exact j.injective hxy
-  have hcol : (eventual_base_mem P j).updateCol a (mul_vec_eq_of_cm_fixed_torsion P (.inr i)) = eventual_base_mem P (Function.update j a i) := by
+  have hcol : (evaluationMatrix P j).updateCol a (coordinateValue P (.inr i)) = evaluationMatrix P (Function.update j a i) := by
     ext b c
     by_cases h : c = a
-    · subst h; simp [eventual_base_mem]
-    · simp [eventual_base_mem, Function.update_apply, h]
-  change Matrix.mulVec (eventual_base_mem P j)⁻¹ (mul_vec_eq_of_cm_fixed_torsion P (.inr i)) a ≠ 0
+    · subst h; simp [evaluationMatrix]
+    · simp [evaluationMatrix, Function.update_apply, h]
+  change Matrix.mulVec (evaluationMatrix P j)⁻¹ (coordinateValue P (.inr i)) a ≠ 0
   rw [inv_mul_vec_eq_det_update_col, hcol]
   exact mul_ne_zero (inv_ne_zero (evaluation_det_ne_zero P hDetNonzero3 hs j))
     (evaluation_det_ne_zero P hDetNonzero3 hs ⟨_, hinj⟩)
 
 theorem ratio_mem_constants {p o : M} (a₀ a : 𝓑.Index2) {i : M} (hp : p ∉ Set.range j) (hpo : p ≠ o) (hpi : p ≠ i) :
-    ratio_const_of_sq_eq P j o a₀ a i ∈ constants2 (P.pd (.inr p)) :=
+    relativeEvalRatio P j o a₀ a i ∈ constants2 (P.pd (.inr p)) :=
   div_mem (div_mem (coordinate_mem_other_constants P j hp hpi a) (coordinate_mem_other_constants P j hp hpo a))
     (div_mem (coordinate_mem_other_constants P j hp hpi a₀) (coordinate_mem_other_constants P j hp hpo a₀))
 
@@ -270,11 +270,11 @@ theorem coordinate_properties_of_eval_det : RatioDerivativeReduction := by
   have hiNeO : i ≠ o := fun h => hi (Or.inl h)
   have hij : i ∉ Set.range j := fun h => hi (Or.inr h)
   refine div_ne_zero (fun h0 => ?_) (hWitness a₀ i hij)
-  set ρ := ratio_const_of_sq_eq P j o a₀ a₁ i * (normalizedEvaluation P j a₁ o / normalizedEvaluation P j a₀ o) with hRhoDef
+  set ρ := relativeEvalRatio P j o a₀ a₁ i * (normalizedEvaluation P j a₁ o / normalizedEvaluation P j a₀ o) with hRhoDef
   have hρ : ρ ∈ constants2 (P.pd (.inr i)) :=
     mul_mem h0 (div_mem (coordinate_mem_other_constants P j hij hiNeO a₁) (coordinate_mem_other_constants P j hij hiNeO a₀))
   have hProp : normalizedEvaluation P j a₁ i = ρ * normalizedEvaluation P j a₀ i := by
-    rw [hRhoDef, ratio_const_of_sq_eq]
+    rw [hRhoDef, relativeEvalRatio]
     field_simp [hWitness a₀ o ho, hWitness a₁ o ho, hWitness a₀ i hij]
   have hγ := constant_coeff_eq_zero_of_linear_independent 𝓑.D (P.pd (.inr i)) (P.x (.inr i))
     (fun c hc => mem_base_of_deriv_eq_zero hK 𝓑 hc) (fun f => by simp [P.pdOnVars]) 𝓑.s hs
@@ -282,8 +282,8 @@ theorem coordinate_properties_of_eval_det : RatioDerivativeReduction := by
     (fun b => sub_mem (inverse_entry_mem_outside_constants P j hij a₁ b) (mul_mem hρ (inverse_entry_mem_outside_constants P j hij a₀ b))) (by
       simp only [sub_mul, Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum]
       exact sub_eq_zero.mpr hProp)
-  have hInvProp : ∀ b, (eventual_base_mem P j)⁻¹ a₁ b = ρ * (eventual_base_mem P j)⁻¹ a₀ b := fun b => sub_eq_zero.mp (congrFun hγ b)
-  have hI := Matrix.nonsing_inv_mul (eventual_base_mem P j) (isUnit_iff_ne_zero.mpr (evaluation_det_ne_zero P hDetNonzero3 hs j))
+  have hInvProp : ∀ b, (evaluationMatrix P j)⁻¹ a₁ b = ρ * (evaluationMatrix P j)⁻¹ a₀ b := fun b => sub_eq_zero.mp (congrFun hγ b)
+  have hI := Matrix.nonsing_inv_mul (evaluationMatrix P j) (isUnit_iff_ne_zero.mpr (evaluation_det_ne_zero P hDetNonzero3 hs j))
   have e1 := congrFun (congrFun hI a₁) a₁
   have e0 := congrFun (congrFun hI a₀) a₁
   simp only [Matrix.mul_apply, Matrix.one_apply_eq, Matrix.one_apply_ne hPair, hInvProp, mul_assoc,

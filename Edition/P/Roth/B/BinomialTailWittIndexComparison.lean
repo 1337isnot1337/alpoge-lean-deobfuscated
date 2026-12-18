@@ -1,6 +1,10 @@
 /- Reading edition
-Reindexes Witt coordinates and combines weighted lattice point estimates with a binomial
-tail bound to compare restricted and unrestricted fixed-weight multi-index counts.
+Proves binomialWittCountComparison from assumed WeightedSimplexLatticeBounds and
+WeightedSimplexVolumeFormula, reindexing binaryDepth Witt coordinates via
+wittCoordOptionEquiv. The lattice and volume estimates are hypotheses, not proved
+here. Warning: hmono first binds finiteness of exactWeightIndices, not
+monotonicity, and completeFreeExponents completes to the target weight only
+under its weight hypothesis.
 -/
 
 module
@@ -251,7 +255,7 @@ private theorem lattice_count_lt_of_binomial_bound (h1 : WeightedSimplexLatticeB
     (w : Fin (2 * n - 1) → ℝ) (X : Finset (Fin (2 * n - 1))) (hn : 1 ≤ n) (hw : ∀ j, 0 < w j)
     (hX : X.card = n) (hsum : ∑ j, w j ≤ 4) (hSumX : ∑ j ∈ X, w j ≤ 2) (he : 0 < e)
     (hν : 2 * (ν + 2) ≤ e + 4)
-    (hSmall45 : (d : ℝ) * (1 + 4 / (e : ℝ)) ^ (2 * n - 1) *
+    (hSmall : (d : ℝ) * (1 + 4 / (e : ℝ)) ^ (2 * n - 1) *
       binomialUpperTail n (((ν : ℝ) + 2) / ((e : ℝ) + 4)) < 1) :
     {m : Fin (2 * n - 1) → ℕ | ∑ j, w j * (m j : ℝ) ≤ (e : ℝ)}.Finite ∧
     (d : ℝ) * ({m : Fin (2 * n - 1) → ℕ |
@@ -305,13 +309,13 @@ private theorem lattice_count_lt_of_binomial_bound (h1 : WeightedSimplexLatticeB
         rw [key]
         ring
     _ < 1 * ((e : ℝ) ^ (2 * n - 1) / (((2 * n - 1).factorial : ℝ) * ∏ j, w j)) :=
-        mul_lt_mul_of_pos_right hSmall45 hpos
+        mul_lt_mul_of_pos_right hSmall hpos
     _ ≤ _ := by
         rw [one_mul, ← hA]
         exact hS
 
 theorem witt_count_lt_of_lattice_estimates (h1 : WeightedSimplexLatticeBounds) (h2 : WeightedSimplexVolumeFormula) : binomialWittCountComparison := by
-  intro p _ n d e ν hn he hν hSmall45
+  intro p _ n d e ν hn he hν hSmall
   have hp : (2 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).two_le
   have hWeightPos : ∀ k, 0 < coordWeight p (wittCoordOptionEquiv n hn (some k)) := fun k => by
     rw [free_coordWeight_eq_inv_pow p n hn (by linarith)]
@@ -319,7 +323,7 @@ theorem witt_count_lt_of_lattice_estimates (h1 : WeightedSimplexLatticeBounds) (
     positivity
   obtain ⟨hfin, hlt⟩ := lattice_count_lt_of_binomial_bound h1 h2 n d e ν (fun k => coordWeight p (wittCoordOptionEquiv n hn (some k)))
     (firstSlotIndices n) hn hWeightPos (card_firstSlotIndices n hn) (sum_coord_weight_some_le_four p n hn hp)
-    (sum_firstSlot_weights_le_two p n hn hp) he hν hSmall45
+    (sum_firstSlot_weights_le_two p n hn hp) he hν hSmall
   obtain ⟨hA, hB⟩ := compare_witt_and_lattice_counts p n e ν hn hfin
   have : (d : ℝ) * ((restrictedWeightIndices p n e ν).ncard : ℝ) < ((exactWeightIndices p n e).ncard : ℝ) := by
     calc (d : ℝ) * ((restrictedWeightIndices p n e ν).ncard : ℝ)

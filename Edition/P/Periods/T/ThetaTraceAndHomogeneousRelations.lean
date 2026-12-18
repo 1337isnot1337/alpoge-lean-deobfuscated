@@ -9,7 +9,7 @@ import P.Periods.T.ThetaSeriesRatiosSeparatePoints
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix ArithmeticCore.AbelianHeights2 MvPolynomial
+open Transcendence.K Transcendence.K.PiIExponential Matrix ArithmeticCore.AbelianHeights2 MvPolynomial
 
 variable {g M k : ℕ} {Ω Ω' : Matrix (Fin g) (Fin g) ℂ}
 
@@ -54,7 +54,7 @@ end
 private theorem exists_symplectic_map_of_theta_trace {L : Type} [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L) (M₀ : M ≠ 0)
     (hM : twiceFactorialPeriodBound g ∣ M) (h : CellAssignment Ω') {κ : ℂ} (e : thetaNullValue M z.Ω = κ • thetaNullValue M Ω') :
     ∃ (S : V (Fin g) ≃ₗ[ℝ] V (Fin g)) (N : Matrix (Fin g) (Fin g) ℂ), (∀ a, remaining_condition Ω' (S a) = N *ᵥ remaining_condition z.Ω a) ∧
-      (∀ a b, sym (S a) (S b) = sym a b) ∧ ∀ l, ∃ m, S (torsion_of_smooth_case M l) = torsion_of_smooth_case M l + (2 : ℝ) • localShiftPoint m := by
+      (∀ a b, sym (S a) (S b) = sym a b) ∧ ∀ l, ∃ m, S (scaledShiftPoint M l) = scaledShiftPoint M l + (2 : ℝ) • localShiftPoint m := by
   obtain ⟨T, -, hWitness⟩ := exists_lattice_equiv_of_thetaNull_proportional z M₀ hM h e
   obtain ⟨P, hP⟩ := z.siegelProof.exists_differential_equiv_rat
   obtain ⟨P', hP'⟩ := h.exists_differential_equiv_rat
@@ -62,14 +62,14 @@ private theorem exists_symplectic_map_of_theta_trace {L : Type} [Field L] [Numbe
   have hS (a) : remaining_condition Ω' (S a) = T (remaining_condition z.Ω a) := by
     rw [← hP, ← hP']
     exact P'.apply_symm_apply _
-  have cone (a) : ∃ c : ℂ, mul_vec_eq_of_cm_fixed_torsion 2 z.Ω a = c • mul_vec_eq_of_cm_fixed_torsion 2 Ω' (S a) := by
+  have cone (a) : ∃ c : ℂ, scaledTranslatedThetaChar 2 z.Ω a = c • scaledTranslatedThetaChar 2 Ω' (S a) := by
     obtain ⟨c, hc⟩ := hWitness (remaining_condition z.Ω a)
     rw [z.siegelProof.shifted_eq_exp_smul, h.shifted_eq_exp_smul, hS, hc, smul_smul]
     exact ⟨_, by rw [smul_smul, div_mul_cancel₀ _ (ex_ne_zero _)]⟩
-  have hThetaHalf {W : Matrix (Fin g) (Fin g) ℂ} (hW : CellAssignment W) (a) : mul_vec_eq_of_cm_fixed_torsion 2 W ((2 : ℝ)⁻¹ • a) = trivialAbelianVariety 2 W a := funext fun b => by
-    rw [theta_const_eq_translate hW, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero]
-  have fix (l) : ∃ m, S (torsion_of_smooth_case M l) = torsion_of_smooth_case M l + (2 : ℝ) • localShiftPoint m := by
-    obtain ⟨c, hc⟩ := cone ((2 : ℝ)⁻¹ • torsion_of_smooth_case M l)
+  have hThetaHalf {W : Matrix (Fin g) (Fin g) ℂ} (hW : CellAssignment W) (a) : scaledTranslatedThetaChar 2 W ((2 : ℝ)⁻¹ • a) = trivialAbelianVariety 2 W a := funext fun b => by
+    rw [theta_const_eq_translate hW, Transcendence.K.scaledTranslatedThetaChar, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero]
+  have fix (l) : ∃ m, S (scaledShiftPoint M l) = scaledShiftPoint M l + (2 : ℝ) • localShiftPoint m := by
+    obtain ⟨c, hc⟩ := cone ((2 : ℝ)⁻¹ • scaledShiftPoint M l)
     rw [map_smul, hThetaHalf z.siegelProof, hThetaHalf h] at hc
     have c₀ : c ≠ 0 := fun q => trivialAbelianVariety_ne_zero z.siegelProof even_two two_ne_zero _ (by rw [hc, q, zero_smul])
     rw [thetaValue_torsion_eq_smul_of_thetaNull_eq z.siegelProof h M₀ ((dvd_mul_right _ _).trans hM : 2 ∣ M) e, eq_comm, ← eq_inv_smul_iff₀ c₀,
@@ -77,7 +77,7 @@ private theorem exists_symplectic_map_of_theta_trace {L : Type} [Field L] [Numbe
     exact (sub_eq_level_smul_of_proportional h two_ne_zero even_two hc).imp fun m hm => by simpa using eq_add_of_sub_eq' hm
   have form := sym_eq_of_proportional_theta z.siegelProof h S.toLinearMap.toContinuousLinearMap (fun l => by
     obtain ⟨m, hm⟩ := fix ((M : ℤ) • l)
-    rw [torsion_of_smooth_case, latticePoint_zsmul, Int.cast_natCast, inv_smul_smul₀ (Nat.cast_ne_zero.2 M₀)] at hm
+    rw [scaledShiftPoint, latticePoint_zsmul, Int.cast_natCast, inv_smul_smul₀ (Nat.cast_ne_zero.2 M₀)] at hm
     exact ⟨l + (2 : ℤ) • m, by rw [latticePoint_add, latticePoint_zsmul, Int.cast_ofNat, ← hm]; rfl⟩) cone
   let B := LinearMap.mk₂ ℝ (fun a b => sym (S a) (S b) - sym a b)
     (fun _ _ _ => by simp only [map_add, sym_add_left]; ring) (fun _ _ _ => by simp [sym_smul_left, mul_sub])
@@ -93,21 +93,21 @@ theorem exists_equiv_of_thetaNull_proportional {L : Type} [Field L] [NumberField
   obtain ⟨j, hj⟩ := h₄
   have M₁ : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 M₀
   obtain ⟨c, -, hc, -⟩ := z.siegelProof.exists_scalar_transform h S.toLinearMap N hN hs fun l => by
-    simpa only [torsion_of_smooth_case, latticePoint_zsmul, Int.cast_natCast, inv_smul_smul₀ M₁, LinearEquiv.coe_coe] using fix ((M : ℤ) • l)
+    simpa only [scaledShiftPoint, latticePoint_zsmul, Int.cast_natCast, inv_smul_smul₀ M₁, LinearEquiv.coe_coe] using fix ((M : ℤ) • l)
   have hThetaEq16 := (z.siegelProof.thetaTorsion_zero_eq_smul_iff h M₀ κ).1 (funext fun b => by
-    simpa [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, sym, ex_zero, thetaNullValue] using congrFun e b)
-  have one (l) : κ * (c * ex (sym (S (torsion_of_smooth_case M l)) (torsion_of_smooth_case M l))) = 1 := by
-    obtain ⟨b, hb⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero z.siegelProof even_two two_ne_zero (torsion_of_smooth_case M l))
+    simpa [Transcendence.K.scaledTranslatedThetaChar, translateWitt, sym, ex_zero, thetaNullValue] using congrFun e b)
+  have one (l) : κ * (c * ex (sym (S (scaledShiftPoint M l)) (scaledShiftPoint M l))) = 1 := by
+    obtain ⟨b, hb⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero z.siegelProof even_two two_ne_zero (scaledShiftPoint M l))
     rw [theta_const_eq_translate z.siegelProof, translateWitt] at hb
     replace hb := right_ne_zero_of_mul hb
-    have hVecEq : point2 b = (2 * j : ℝ) • torsion_of_smooth_case M (up b) := by
-      rw [torsionPoint_eq_inv_smul, torsion_of_smooth_case, smul_smul]
+    have hVecEq : point2 b = (2 * j : ℝ) • scaledShiftPoint M (up b) := by
+      rw [torsionPoint_eq_inv_smul, scaledShiftPoint, smul_smul]
       congr 1
       rw [eq_mul_inv_iff_mul_eq₀ M₁, hj]
       push_cast
       ring
-    have sum : torsion_of_smooth_case M l + point2 b = torsion_of_smooth_case M (l + (2 * j : ℤ) • up b) := by
-      rw [hVecEq, torsion_of_smooth_case, torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_add, latticePoint_zsmul, smul_add, smul_comm]
+    have sum : scaledShiftPoint M l + point2 b = scaledShiftPoint M (l + (2 * j : ℤ) • up b) := by
+      rw [hVecEq, scaledShiftPoint, scaledShiftPoint, scaledShiftPoint, latticePoint_add, latticePoint_zsmul, smul_add, smul_comm]
       norm_cast
     obtain ⟨m, hm⟩ := fix l
     obtain ⟨v, hWitness⟩ := fix (up b)
@@ -116,9 +116,9 @@ theorem exists_equiv_of_thetaNull_proportional {L : Type} [Field L] [NumberField
     have e₂ := sym_phase_eq_of_half_lattice_shift (S := S.toLinearMap) hs hm (torsionPoint_eq_inv_smul b) (v := (j : ℤ) • v) (by
       rw [LinearEquiv.coe_coe, hVecEq, map_smul, hWitness, latticePoint_zsmul, Int.cast_natCast]
       module)
-    have e₃ : thetaChar z.Ω (torsion_of_smooth_case M _) = _ := hThetaEq16 (l + (2 * j : ℤ) • up b)
+    have e₃ : thetaChar z.Ω (scaledShiftPoint M _) = _ := hThetaEq16 (l + (2 * j : ℤ) • up b)
     simp only [map_zero, translateWitt, sym_zero_right, Complex.ofReal_zero, mul_zero, ex_zero, one_mul, zero_add] at e₁
-    rw [← torsion_of_smooth_case, e₁, ← sum, e₂, ← mul_assoc] at e₃
+    rw [← scaledShiftPoint, e₁, ← sum, e₂, ← mul_assoc] at e₃
     exact mul_right_cancel₀ hb (e₃.symm.trans (one_mul _).symm)
   refine ⟨S.toEquiv, fun a => funext fun b => ?_⟩
   obtain ⟨m, hm⟩ := fix (up b)

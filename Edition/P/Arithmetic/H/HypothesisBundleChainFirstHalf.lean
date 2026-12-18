@@ -14,10 +14,10 @@ structure HypBase : Prop
 structure HypCombinationSystem : Prop extends HypBase where
   hCombination4 : Pipeline.LargeDegreeDimensionAndApproximation
 
-structure HypLeftRegularity : Prop extends HypCombinationSystem where
-  sublatticeBound : Pipeline.FiberCardinalityBoundWithEventualEquality
+structure HypFiberCardinality : Prop extends HypCombinationSystem where
+  fiberCardinality : Pipeline.FiberCardinalityBoundWithEventualEquality
 
-structure HypValuationCompactness : Prop extends HypLeftRegularity where
+structure HypValuationCompactness : Prop extends HypFiberCardinality where
   structureValue : Pipeline.ValuationExtensionAndCompactness
 
 structure HypTensorCone : Prop extends HypValuationCompactness where
@@ -71,13 +71,13 @@ structure HypLift : Prop extends HypAdmissibleZeta where
 structure HypFinitePoints : Prop extends HypLift where
   finite : Pipeline.IsAdmissibleEmbedding
 
-structure HypRightInvertible : Prop extends HypFinitePoints where
-  surjective_to_field : Pipeline.ResidueGluingAndSimpleZeroLifting
+structure HypResidueGluing : Prop extends HypFinitePoints where
+  residueGluingAndLifting : Pipeline.ResidueGluingAndSimpleZeroLifting
 
-structure HypSerreUniformity : Prop extends HypRightInvertible where
+structure HypFiniteUnionOfResidualLoci : Prop extends HypResidueGluing where
   join : Pipeline.FiniteUnionOfResidualLoci
 
-structure HypSemistable : Prop extends HypSerreUniformity where
+structure HypSemistable : Prop extends HypFiniteUnionOfResidualLoci where
   semistable : Pipeline.MarkedReductionExistence
 
 structure HypChangeOfDerivations : Prop extends HypSemistable where
@@ -86,10 +86,10 @@ structure HypChangeOfDerivations : Prop extends HypSemistable where
 structure HypPrimitiveModel : Prop extends HypChangeOfDerivations where
   sublatticeExtend : Pipeline.PrescribedPoleDegreeReduction
 
-structure HypPlaneHeight : Prop extends HypPrimitiveModel where
-  planeCurveBound : Pipeline.MonicGeneratingModelAtPlace
+structure HypMonicGeneratingModel : Prop extends HypPrimitiveModel where
+  monicGeneratingModel : Pipeline.MonicGeneratingModelAtPlace
 
-structure HypImportedCharts : Prop extends HypPlaneHeight where
+structure HypImportedCharts : Prop extends HypMonicGeneratingModel where
   toImportedCharts : Pipeline.DerivationDivisorSpecializationAndCharts
 
 structure HypSupportPoint : Prop extends HypImportedCharts where

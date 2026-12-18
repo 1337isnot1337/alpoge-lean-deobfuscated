@@ -39,7 +39,7 @@ variable (D : E.ChartData)
     D.liftedCoords3 b x u (coord2 r t b'' l ε) = x l * aeval x (D.H b b'' ε) * torusFactor u ε := by
   simp [liftedCoords3]
 
-theorem aeval_H_ne_zero_of_coord_ne_zero (hT : ∀ j, T.degreeBound30 j) {L : Type} [Field L] [Algebra k L] {b₀ b : Fin (r + 1)}
+theorem aeval_H_ne_zero_of_coord_ne_zero (hT : ∀ j, T.IsChartIndex j) {L : Type} [Field L] [Algebra k L] {b₀ b : Fin (r + 1)}
     {ξ : Fin (r + 1) → L} (h1 : ξ b₀ = 1) (h0 : ∀ i, aeval ξ (ρ i) = 0) (hb : ξ b ≠ 0)
     (ε : Option (Fin t × Bool)) : aeval ξ (D.H b₀ b ε) ≠ 0 := by
   obtain ⟨Q, hQ⟩ := T.exists_point_of_chart_solution (hT b₀) h1 h0
@@ -51,7 +51,7 @@ theorem aeval_H_ne_zero_of_coord_ne_zero (hT : ∀ j, T.degreeBound30 j) {L : Ty
   rw [h, D.chartRestriction b L Q _ hQ' ε, mul_one]
   exact mul_ne_zero (pow_ne_zero _ hb) (is_unit_torus_factor _ ε).ne_zero
 
-theorem restrict_coordinates_ne_zero_iff (hT : ∀ j, T.degreeBound30 j) {L : Type} [Field L] [Algebra k L] {b₀ : Fin (r + 1)}
+theorem restrict_coordinates_ne_zero_iff (hT : ∀ j, T.IsChartIndex j) {L : Type} [Field L] [Algebra k L] {b₀ : Fin (r + 1)}
     {ξ : Fin (r + 1) → L} (u : Fin t → Lˣ) (h1 : ξ b₀ = 1) (h0 : ∀ i, aeval ξ (ρ i) = 0) (b l : Fin (r + 1))
     (ε : Option (Fin t × Bool)) : D.liftedCoords3 b₀ ξ u (coord2 r t b l ε) ≠ 0 ↔ ξ b ≠ 0 ∧ ξ l ≠ 0 := by
   rw [restrict_coordinates_coord]

@@ -139,7 +139,7 @@ theorem RefinedSetup.outputs_firstMoment_zero_and_norm_bounds :
       have hOneLeUpsilon : (1 : ℝ) ≤ ((R.L' p).Υ : ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne _)
       have hLoSqLeUpsilon : R.sc'.lo ^ 2 ≤ ((R.L' p).Υ : ℝ) := by
         have := (R.pl p.1 p.2).hLoLower
-        simpa [ZeroDensityData2.Υ, RefinedSetup.L', RefinedSetup.compare_of_coordinate_dependence, PrimeLocalData.toLocalSequenceCover2] using this
+        simpa [ZeroDensityData2.Υ, RefinedSetup.L', RefinedSetup.localZeroDensityData, PrimeLocalData.toLocalSequenceCover2] using this
       have hOneLeLoPrime : (1 : ℝ) ≤ R.sc'.lo := by rw [R.hLoPrimeEq]; exact hlo
       have hLoLeUpsilonSq : R.sc'.lo ≤ ((R.L' p).Υ : ℝ) ^ 2 := by nlinarith
       rcases le_or_gt 0 (R.sc'.Y ^ Support2.exponentBound) with hY | hY

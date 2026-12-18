@@ -8,11 +8,11 @@ import P.SpecialPoints.H.HomogeneousRelationDerivativeRows
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
-open PureShimura2 Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
-open W (expTwoPiIDeriv reindexRat posDef_succ_smul_sub_of_form_le)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
+open PureShimura2 Matrix MvPolynomial Filter Topology ModelValuationsAndHeights.K
+open W (domainComplexDimension reindexRat directionalDeriv)
 open scaleFactor5 (isChartAnalyticAt)
-variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y : Vec2 D.n ℝ}
+variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y : Vec2 D.n ℝ}
   {u : Vec2 D.n ℝ → σ → ℂ} {η : Vec2 D.n ℝ → Fin r → ℂ} {P : MvPolynomial σ ℂ} {f g : Vec2 D.n ℝ → ℂ}
 theorem linear_approach_const_mul_pow (h : EntrywiseAnalyticAt.Control D j f) (t : ℂ) (e : ∀ y ∈ D.X, g y = t * f y ^ w) : EntrywiseAnalyticAt.Control D (w * j) g :=
   let ⟨C, c⟩ := h; ⟨‖t‖ ^ 2 * C ^ w, fun y m => by
@@ -34,7 +34,7 @@ theorem exists_normalized_monomial_reindex [Fintype κ] (channelSide : Singleton
   obtain ⟨θ, hθ⟩ : ∃ θ : Vec2 D.n ℝ → Fin m → ℂ, ∀ y i, θ y i = t * eval (η y) ((e i).elim Q fun I => ∏ l, X (I l)) := ⟨_, fun _ _ => rfl⟩
   obtain ⟨h1, h2, h3, h4⟩ := h (fun y => θ y) fun y => hθ y
   have hm : ∀ a : κ ⊕ (Fin j → Fin r), (a.elim Q fun I => ∏ l, X (I l)).IsHomogeneous j := Sum.rec (fun i => (q i).1) isHomogeneous_prod_X3
-  have hTheta : ∀ i, D.hFLe3 M (w * j) (θ · i) := fun i => homogeneous_congr (homogeneous_const_mul t (homogeneous_coefficients_eval (homogeneous_coefficients_coord W) (hm (e i)))) fun y _ => hθ y i
+  have hTheta : ∀ i, D.IsAutomorphicForm M (w * j) (θ · i) := fun i => homogeneous_congr (homogeneous_const_mul t (homogeneous_coefficients_eval (homogeneous_coefficients_coord W) (hm (e i)))) fun y _ => hθ y i
   refine ⟨m, l, e, t, θ, t0, ⟨expansionIndex_of_covering_coords channelSide M0 hCubeMul ⟨h1, mul_pos W.1 hJCastNonneg, fun i f => ⟨fun a => ?_, fun ⟨P, a, b⟩ => homogeneous_congr (homogeneous_coefficients_eval hTheta a) b⟩⟩
     (p := fun i => ∃ b, e i = .inl b) (fun i ⟨b, x⟩ => ?_) fun y x => h3 ⟨y, x⟩, h2⟩, hθ⟩
   · obtain ⟨P, p1, p2⟩ := (W.2 (j * i) f).1 (by rwa [← mul_assoc])
@@ -42,4 +42,4 @@ theorem exists_normalized_monomial_reindex [Fintype κ] (channelSide : Singleton
     exact ⟨P', hPFirst, fun y x => (p2 y x).trans (hLiftMem ⟨y, x⟩)⟩
   · rw [show (θ · i) = fun y => t * eval (η y) (Q b) from funext fun y => by rw [hθ, x]; rfl]
     exact (q b).2 t
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

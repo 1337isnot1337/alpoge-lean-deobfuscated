@@ -18,7 +18,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.G
 open Matrix MvPolynomial Filter Topology Metric PureShimura2 MixedShimura3.A MixedDatum
-open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding isAlgebraicOver)
+open Siegel2.AnalyticUniformization (sym upperTriangularCoords isAlgebraicOver)
 open MixedShimura2.AnalyticUniformization (nonvanishingLocus ratioCoords2)
 open Siegel2.F (embed2 coordForm)
 
@@ -33,7 +33,7 @@ variable {g r L M : ℕ} {B : MixedDatum g} (G : UniformizingFamily B r L M)
 theorem pointToModel_mem {v} (h : v ∈ G.interp.X) : G.point2 v ∈ B.X r := ⟨h.1, (G.c.bij.1 _ h.2).1⟩
 theorem exists_chart_point_of_mem {z} (h : z ∈ B.X r) : ∃ v ∈ G.interp.X, G.point2 v = z :=
   have e := Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq h.1.1
-  ⟨Sum.elim (projective_chart_result_of_embedding z.1) (G.c.cd z.2), ⟨(congrArg (· ∈ MixedShimura2.siegelBlockMatrices g r) e).mpr h.1, (G.c.bij.2 _ h.2).1⟩, Prod.ext e (G.c.bij.2 _ h.2).2.1⟩
+  ⟨Sum.elim (upperTriangularCoords z.1) (G.c.cd z.2), ⟨(congrArg (· ∈ MixedShimura2.siegelBlockMatrices g r) e).mpr h.1, (G.c.bij.2 _ h.2).1⟩, Prod.ext e (G.c.bij.2 _ h.2).2.1⟩
 theorem analyticAt_chart_coords {v} (h : v ∈ G.interp.X) : AnalyticAt ℂ (fun v => lexKey (G.point2 v)) v :=
   analyticAt_sum_elim (.pi fun p => Siegel2.AnalyticUniformization.analyticAt_sym_apply (analyticAt_comp_right _ v) p.1 p.2) (analyticAt_comp_precomp (f := fun v => B.D.co B.D.y₀ (G.c.pt v)) _
     (((LinearMap.toContinuousLinearMap G.c.B.mulVecLin).analyticAt _).congr
@@ -44,9 +44,9 @@ instance {n : ℕ} : Countable (IntGL n) := Units.val_injective.countable
 theorem exists_path (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (j : Gate) (trace_mul_neg : frameTransportUnderBasisChange) (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) {c growthExp} (hRelation3 : MixedShimura2.Good g M c growthExp) (G : UniformizingFamily B r M M) {κ : Type} [Fintype κ]
     {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝒯 blockFamily2} (hM : 0 < M) (h3 : 3 ∣ M) (hB : B.D.Base M θ 𝒯) {Θ} (hEvalAeval : Θ = stateAt (MixedShimura2.co M) θ) (hModel18 : Siegel2.F.ImportedModel (B.X r) Θ blockFamily2)
     {W W' c₀ l y} (hW : Siegel2.F.Subvariety2 (B.X r) (coordForm Θ) W) (hW' : Siegel2.F.Closed2 (B.X r) (coordForm Θ) W') (exists_bezout_on_zero_locus : ¬ W ⊆ W')
-    (h0 : ∀ x ∈ B.X r, x ∉ W' → Θ x c₀ ≠ 0) (left_combined_of_linear_input : TorsionMatrixCompatibility l y) (cast_val_of_dvd : W ⊆ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l y)) : ∃ l' y', TorsionMatrixCompatibility l' y' ∧ hFinMod l' y' = hFinMod l y ∧
-      scheme_bound_of_auxiliary_inputs l' y' ⊆ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l y) ∧ ∃ (i : Fin (Siegel2.F.dim (B.X r) (coordForm Θ) W) → _) (s : (Fin (Siegel2.F.dim (B.X r) (coordForm Θ) W) → ℂ) → FunctionalTranscendence.Point3 G.interp),
-      AnalyticAt ℂ s 0 ∧ G.point2 (s 0) ∉ W' ∧ ∀ᶠ τ in 𝓝 0, (s τ ∈ G.interp.X ∧ G.point2 (s τ) ∈ W ∩ scheme_bound_of_auxiliary_inputs l' y') ∧
+    (h0 : ∀ x ∈ B.X r, x ∉ W' → Θ x c₀ ≠ 0) (left_combined_of_linear_input : TorsionMatrixCompatibility l y) (cast_val_of_dvd : W ⊆ levelOrbit M (pairedLocus l y)) : ∃ l' y', TorsionMatrixCompatibility l' y' ∧ hFinMod l' y' = hFinMod l y ∧
+      pairedLocus l' y' ⊆ levelOrbit M (pairedLocus l y) ∧ ∃ (i : Fin (Siegel2.F.dim (B.X r) (coordForm Θ) W) → _) (s : (Fin (Siegel2.F.dim (B.X r) (coordForm Θ) W) → ℂ) → FunctionalTranscendence.Point3 G.interp),
+      AnalyticAt ℂ s 0 ∧ G.point2 (s 0) ∉ W' ∧ ∀ᶠ τ in 𝓝 0, (s τ ∈ G.interp.X ∧ G.point2 (s τ) ∈ W ∩ pairedLocus l' y') ∧
         ∀ k, embed2 Θ c₀ (G.point2 (s τ)) (i k) = embed2 Θ c₀ (G.point2 (s 0)) (i k) + τ k := by
   obtain ⟨yOut, hy1, ny⟩ := Set.not_subset.1 exists_bezout_on_zero_locus
   obtain ⟨𝓕, f1, f2⟩ := hW.1
@@ -117,7 +117,7 @@ theorem exists_path (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (j 
   have tr := fun p : MixedShimura2.degree_closure_realization g r M × B.D.level2 M => ((trace_mul_neg g r B).1 p.1 (MixedShimura2.fixes_low_of_mem_level_group a.l p.1.2) p.2 (roundedWeight_le_scaled x.lv _ h3 p.2.2)).elim
     fun _ h => (h.2.2.2 l).imp fun _ h => h.2.2.2 y left_combined_of_linear_input
   obtain ⟨_, ⟨p, rfl⟩, c⟩ := exists_singleton_norm_lower_bound g r B _ (ball approxData ρ) (fun w => G.point2 (σ w)) (Set.range fun p : MixedShimura2.degree_closure_realization g r M × B.D.level2 M =>
-    modularAction p.1.1 p.2.1 '' scheme_bound_of_auxiliary_inputs l y) isOpen_ball ((convex_ball _ _).isConnected ⟨_, mem_ball_self hRhoPos⟩)
+    modularAction p.1.1 p.2.1 '' pairedLocus l y) isOpen_ball ((convex_ball _ _).isConnected ⟨_, mem_ball_self hRhoPos⟩)
     (fun w u => (analyticAt_chart_coords G (hBallMem w u).1).comp (b w u).1) (Set.image_subset_iff.2 fun w u => (hBallMem w u).2.1) (Set.countable_range _)
     (Set.forall_mem_range.2 fun p => (tr p).imp fun _ h => ⟨_, h.1, h.2.2.1⟩) ⟨approxData, mem_ball_self hRhoPos, mem_of_superset (ball_mem_nhds _ hRhoPos)
       fun w u => (cast_val_of_dvd (hBallProp w u)).elim fun γ ⟨c1, δ, c2, z, finiteness_branch_of_auxiliary_results, hEq⟩ => ⟨_, ⟨(⟨γ, c1⟩, ⟨δ, c2⟩), rfl⟩, z, finiteness_branch_of_auxiliary_results, hEq.symm⟩⟩

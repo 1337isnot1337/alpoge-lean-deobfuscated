@@ -51,51 +51,51 @@ def stageGrowthBound (k s j : ℕ) : ℝ :=
 end ErrorScales
 def tupleGridBound (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := gridBound (Fintype.card ι) n k s
 
-abbrev PrimeDefects (ι κ φ : Type) (s : ℕ) : Type := ι ⊕ κ ⊕ (Fin s × φ) ⊕ (Fin s × ι) ⊕ Unit
+abbrev DefectCoordSlot (ι κ φ : Type) (s : ℕ) : Type := ι ⊕ κ ⊕ (Fin s × φ) ⊕ (Fin s × ι) ⊕ Unit
 
 noncomputable instance (priority := high) instDecidableEq5 (ι κ φ : Type) (s : ℕ) :
-    DecidableEq (PrimeDefects ι κ φ s) := Classical.decEq _
+    DecidableEq (DefectCoordSlot ι κ φ s) := Classical.decEq _
 
-abbrev PointBounds2 (ι : Type) (s B : ℕ) : Type := Unit ⊕ Fin s ⊕ (Fin s × (ι → Fin (B + 1)))
+abbrev EvaluationPointIndex (ι : Type) (s B : ℕ) : Type := Unit ⊕ Fin s ⊕ (Fin s × (ι → Fin (B + 1)))
 
 section PrimeDefectParameters
 variable (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ)
-def defectDepth : PrimeDefects ι κ φ s → ℕ
+def defectDepth : DefectCoordSlot ι κ φ s → ℕ
   | .inr (.inr (.inl _)) => 1
   | _ => n
 
 variable {ι κ φ s k}
 variable (κ)
 open Classical in
-def stageSlots (i : Fin s) : Finset (PrimeDefects ι κ φ s) :=
+def stageSlots (i : Fin s) : Finset (DefectCoordSlot ι κ φ s) :=
   Finset.univ.filter fun l => match l with
     | .inr (.inr (.inr (.inl (j, _)))) => j ≤ i
     | _ => True
 
 open Classical in
-def relationSlots : Finset (PrimeDefects ι κ φ s) :=
+def relationSlots : Finset (DefectCoordSlot ι κ φ s) :=
   Finset.univ.filter fun l => match l with
     | .inr (.inl _) => True
     | .inr (.inr (.inr (.inr _))) => True
     | _ => False
 
 open Classical in
-def gridConstraint (i : Fin s) : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s)
-    (PointBounds2 ι s (tupleGridBound ι n s k))) :=
+def gridConstraint (i : Fin s) : LatticeExpression (ArithmeticCore.Constraint (DefectCoordSlot ι κ φ s)
+    (EvaluationPointIndex ι s (tupleGridBound ι n s k))) :=
   .joinExpressions (.atom (.t (.inr (.inr (i, fun _ => 0))) (stageSlots κ i) (2 * baseMargin k s)))
     ((Finset.univ : Finset (ι → Fin (tupleGridBound ι n s k + 1))).toList.map fun g =>
       .atom (.t (.inr (.inr (i, g))) (stageSlots κ i) (2 * baseMargin k s)))
 
-def relationConstraint : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s
+def relationConstraint : LatticeExpression (ArithmeticCore.Constraint (DefectCoordSlot ι κ φ s) (EvaluationPointIndex ι s
     (tupleGridBound ι n s k))) :=
     .atom (.t (.inl ()) (relationSlots κ) (baseMargin k s))
 
 end PrimeDefectParameters
-section PrimeDefectEstimates
+section EvaluationAndEmbedding
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 open Classical in
 def evaluationTuple (n : ℕ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) :
-    PointBounds2 ι s (tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℤ
+    EvaluationPointIndex ι s (tupleGridBound ι n s k) → DefectCoordSlot ι κ φ s → ℤ
   | .inl _, _ => 0
   | .inr (.inl i), l => match l with
     | .inl m => z m
@@ -119,5 +119,5 @@ def embedBase (p : ℕ) [Fact p.Prime] (n : ℕ) :
     (defectDepth ι κ φ n s) :=
   rename (baseCoord (κ := κ) (φ := φ) (s := s) n)
 
-end PrimeDefectEstimates
+end EvaluationAndEmbedding
 end ArithBounds.PrimeDefectBounds

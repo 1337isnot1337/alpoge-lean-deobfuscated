@@ -83,12 +83,12 @@ theorem local_multiplication_formula : GeneratedScalarDefectFromLogNorm := by
   have hτ := tau_integral_scalar_eq_log_norm_mul E S char hw hα0
   rw [ArithmeticModel.tau2, tsum_eq_single ℓ (fun p hp => by rw [ArithmeticModel.localDefect_eq_toReal, tα p hp, ENNReal.toReal_zero, mul_zero]),
     ArithmeticModel.localDefect_eq_toReal, hAlphaLogEq] at hτ
-  have hα' : (A.localMapDefect ℓ (integralScalarMatrix ω ι α) (E.st.e ι S)).toReal = j * FiniteRankModel.size2 S := by
+  have hα' : (A.localMapDefect ℓ (integralScalarMatrix ω ι α) (E.st.e ι S)).toReal = j * FiniteRankModel.relativeDimension S := by
     field_simp at hτ
     nlinarith [hτ]
   have hFactorEq := local_term_pow E S ℓ ha h
   rw [hab, local_defect_integral_scalar_mul E S ℓ hα0 hBetaNeZero, tβ, add_zero] at hFactorEq
-  have hScaledRealEq : (h : ℝ) * (A.localMapDefect ℓ (integralScalarMatrix ω ι a) (E.st.e ι S)).toReal = j * FiniteRankModel.size2 S := by
+  have hScaledRealEq : (h : ℝ) * (A.localMapDefect ℓ (integralScalarMatrix ω ι a) (E.st.e ι S)).toReal = j * FiniteRankModel.relativeDimension S := by
     rw [← hα', hFactorEq, ENNReal.toReal_mul, ENNReal.toReal_natCast]
   have hEllNotDvdNormBeta : ¬ ((ℓ : ℕ) : ℤ) ∣ Algebra.norm ℤ β := by
     intro hdvd
@@ -108,7 +108,7 @@ theorem local_multiplication_formula : GeneratedScalarDefectFromLogNorm := by
     rfl
   have hh' : (0 : ℝ) < h := by exact_mod_cast hh
   have key : (A.localMapDefect ℓ (integralScalarMatrix ω ι a) (E.st.e ι S)).toReal =
-      padicValInt (ℓ : ℕ) (Algebra.norm ℤ a) * FiniteRankModel.size2 S := by
+      padicValInt (ℓ : ℕ) (Algebra.norm ℤ a) * FiniteRankModel.relativeDimension S := by
     have hv' : (h : ℝ) * padicValInt (ℓ : ℕ) (Algebra.norm ℤ a) = j := by exact_mod_cast hMulNormValEq
     apply mul_left_cancel₀ hh'.ne'
     rw [hScaledRealEq, ← hv']

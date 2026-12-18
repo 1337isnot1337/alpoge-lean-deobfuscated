@@ -1,6 +1,6 @@
 /- Reading edition
-Derives upper and lower comparisons between weighted values of two relation families using
-bounds on how many indexed maps reach each point.
+For maps τ preserving and reflecting R and R' whose none-relations imply equality,
+compares log-shifted C.relationValue using image multiplicity bounds and injections.
 -/
 
 module
@@ -16,15 +16,15 @@ variable {ρ κ Ω Ω' : Type} {E : Finset ℝ}
 
 def booleanVertices (E : Finset ℝ) : Finset (SchemeVertex E) := {.inl false, .inl true}
 
-def base_proof (E : Finset ℝ) : Finset (SchemeVertex E) := univ.erase (.inl true)
+def nontrueVertices (E : Finset ℝ) : Finset (SchemeVertex E) := univ.erase (.inl true)
 
 theorem false_mem_boolean_vertices : .inl false ∈ booleanVertices E := mem_insert_self ..
 
-theorem false_mem_nontrue_vertices : .inl false ∈ base_proof E := by simp [base_proof]
+theorem false_mem_nontrue_vertices : .inl false ∈ nontrueVertices E := by simp [nontrueVertices]
 
 theorem vertex_mem_boolean_iff_none {q : Option (κ × E)} : relationVertex q ∈ booleanVertices E ↔ q = none := by cases q <;> simp [relationVertex, booleanVertices]
 
-theorem vertex_mem_nontrue_iff_ne_none {q : Option (κ × E)} : relationVertex q ∈ base_proof E ↔ q ≠ none := by cases q <;> simp [relationVertex, base_proof]
+theorem vertex_mem_nontrue_iff_ne_none {q : Option (κ × E)} : relationVertex q ∈ nontrueVertices E ↔ q ≠ none := by cases q <;> simp [relationVertex, nontrueVertices]
 
 private theorem setoid_rel_of_eq (Y : Setoid Ω) {a b : Ω} (h : a = b) : Y a b := h ▸ Y.refl' a
 
@@ -65,7 +65,7 @@ include hτ ht ht' in
 open Classical in
 theorem value_le_of_multiplicity_upper_bound [Nonempty (Fin m)] {hi : ℕ} (hhi : ∀ x, #{c | ∃ ω, τ c ω = x} ≤ hi) (β : κ → ℝ) :
     (C.relationValue R fun i => β i + C.φ.g (booleanVertices E) * Real.log m) ≤
-      C.relationValue R' fun i => β i + C.φ.g (base_proof E) * Real.log m + C.φ.g (booleanVertices E) * Real.log hi := by
+      C.relationValue R' fun i => β i + C.φ.g (nontrueVertices E) * Real.log m + C.φ.g (booleanVertices E) * Real.log hi := by
   have hnum (x : Ω') : Nonempty ({c // ∃ ω, τ c ω = x} ↪ Fin hi) :=
     Function.Embedding.nonempty_of_card_le (by rw [Fintype.card_fin, Fintype.card_subtype]; exact hhi x)
   let num (x : Ω') := (hnum x).some
@@ -73,7 +73,7 @@ theorem value_le_of_multiplicity_upper_bound [Nonempty (Fin m)] {hi : ℕ} (hhi 
     subst h
     exact congrArg Subtype.val ((num x).injective hc)
   have : Nonempty (Fin hi) := ⟨num _ ⟨Classical.arbitrary _, Classical.arbitrary _, rfl⟩⟩
-  have h := C.relation_value_le_of_injection (R' := extendRelations R (booleanVertices E) (Fin m)) (R := extendRelations (extendRelations R' (booleanVertices E) (Fin hi)) (base_proof E) (Fin m))
+  have h := C.relation_value_le_of_injection (R' := extendRelations R (booleanVertices E) (Fin m)) (R := extendRelations (extendRelations R' (booleanVertices E) (Fin hi)) (nontrueVertices E) (Fin m))
     (fun a => ((τ a.2 a.1, num _ ⟨a.2, a.1, rfl⟩), a.2)) (fun a b hab => ?_) (fun q a b h => ?_) β
   · simpa only [C.relation_value_extend _ false_mem_boolean_vertices, C.relation_value_extend _ false_mem_nontrue_vertices, Fintype.card_fin] using h
   · have hc : a.2 = b.2 := (Prod.ext_iff.1 hab).2

@@ -257,7 +257,7 @@ theorem shift_comparison_main (hH : ZeroEstimates.BandApproximantExists) : ∃ c
             (δ * Real.sqrt (Fintype.card (CoordIndex2 κ m)))) →
       (∀ (N₁ : ℕ) [NeZero N₁], (N₁ : ℝ) * (cSize2 : ℝ) ^ m * ((κ : ℝ) * m) ^ cSize2 * sc.T ^ cs ≤ N →
           ((cSize2 : ℝ) / ε) ^ m * sc.T ^ cs ≤ N₁ →
-          ∀ ζ : ∀ α : CoordIndex2 κ m, CellStableFamily w sc N₁ (tieredWeight hS.exists_bounded_coeffs_det_ne_zero kl kl logTwoSteps α), (∀ α, PrimePowerApproximation.CellApproximationBounds (ζ α)) →
+          ∀ ζ : ∀ α : CoordIndex2 κ m, CellStableFamily w sc N₁ (tieredWeight hS.baseGridPoint kl kl logTwoSteps α), (∀ α, PrimePowerApproximation.CellApproximationBounds (ζ α)) →
           Le (residualShiftAct (𝓔 := 𝓔) (N₁ := N₁)) (truncatedSimplexFamily (w := w) 𝓔 N (twoFifths h) R) (StructuralData.smul (5 * m : ℝ≥0) (StructuralData.stack fun α => (ζ α).toStructuralData)) e₁) →
       AsympMonotone (truncatedSimplexFamily (w := w) 𝓔 N (twoFifths h) R) S Λ e → HasUniformPathApproximation (truncatedSimplexFamily (w := w) 𝓔 N (twoFifths h) R) R' D o →
       AsympMonotone (projectedBaseFamily (w := w) 𝓔 N (twoFifths h) R) S (Λ + 2) (e + PrimePowerApproximation.lowDigitSum sc 9) ∧

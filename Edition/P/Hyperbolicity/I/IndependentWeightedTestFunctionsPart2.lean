@@ -121,7 +121,7 @@ private lemma exists_nonempty_period_chart (hS : RootMonodromy) (Z : PeriodRepre
   have h2 : 0 < 2 + normSq2 p.1 := by
     have : 0 ≤ normSq2 p.1 := Finset.sum_nonneg fun i _ => by positivity
     linarith
-  unfold PeriodRepresentation.importedHeightGapProof
+  unfold PeriodRepresentation.scaledEvalPower
   positivity
 
 private lemma exists_independent_of_escape_span2 {V : Type*} [AddCommGroup V] [Module ℂ V]

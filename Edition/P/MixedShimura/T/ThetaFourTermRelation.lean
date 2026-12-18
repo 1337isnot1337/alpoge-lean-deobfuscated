@@ -10,25 +10,25 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds.I
 open Matrix Complex MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives shift_invariant_of_le thetaChar riemannQuarticRelation cellsFromWires)
+open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate thetaChar riemannQuarticRelation cellsFromWires)
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {θ : (ι → ℝ) → ℂ} {g r : ℕ}
 
 theorem hNonneg35 (a1 : ThetaMatrixArithmetic.FirstAuxIndex) (hAltInput : ThetaMatrixArithmetic.AnalyticRigidity) : ThetaNonvanishing4 := fun ι _ _ E J θ g T ⟨s, _, q⟩ P => by
   by_contra! h
   obtain ⟨b, hb⟩ := Function.ne_iff.1 T.ne
-  have k : ∀ y, shift_invariant_of_le E y θ ≠ 0 := fun y e => hb (by simpa [shift_invariant_of_le, expTwoPiI_ne_zero] using congrFun e (b - y))
+  have k : ∀ y, twistedTranslate E y θ ≠ 0 := fun y e => hb (by simpa [twistedTranslate, expTwoPiI_ne_zero] using congrFun e (b - y))
   refine (hAltInput ι E J _ _ ((a1 ι E J).2.1 P θ T.holomorphic) ((a1 ι E J).2.1 (-P) θ T.holomorphic) fun x => ?_).elim (k _) (k _)
   have := q (x + P) (-(x + -P)) b (-b)
   rw [show (1 / 2 : ℝ) • (x + P + -(x + -P) + b + -b) = P by module, T.even, T.even] at this
-  simp only [shift_invariant_of_le, h, mul_zero, zero_mul, Finset.sum_const_zero] at this
-  rw [shift_invariant_of_le, shift_invariant_of_le, mul_mul_mul_comm, (mul_eq_zero.1 ((mul_eq_zero.1 ((mul_eq_zero.1 this).resolve_left
+  simp only [twistedTranslate, h, mul_zero, zero_mul, Finset.sum_const_zero] at this
+  rw [twistedTranslate, twistedTranslate, mul_mul_mul_comm, (mul_eq_zero.1 ((mul_eq_zero.1 ((mul_eq_zero.1 this).resolve_left
     (pow_ne_zero _ two_ne_zero))).resolve_right hb)).resolve_right hb, mul_zero]
 
-theorem shift_neg_neg (T : thetaChar E J θ) (y p : ι → ℝ) : shift_invariant_of_le E (-y) θ (-p) = shift_invariant_of_le E y θ p := by
-  rw [shift_invariant_of_le, shift_invariant_of_le, ← neg_add, T.even, logDeriv2, mulVec_neg, neg_dotProduct_neg, logDeriv2]
+theorem shift_neg_neg (T : thetaChar E J θ) (y p : ι → ℝ) : twistedTranslate E (-y) θ (-p) = twistedTranslate E y θ p := by
+  rw [twistedTranslate, twistedTranslate, ← neg_add, T.even, logDeriv2, mulVec_neg, neg_dotProduct_neg, logDeriv2]
 
 def twistedTheta (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (S : Matrix (Fin r) (Fin r) ℂ)
-    (x : (ι → ℝ) × (ι → ℝ) × (Fin r → ℂ)) : ℂ := shift_invariant_of_le E x.1 θ x.2.1 * exp (x.2.2 ⬝ᵥ S *ᵥ x.2.2)
+    (x : (ι → ℝ) × (ι → ℝ) × (Fin r → ℂ)) : ℂ := twistedTranslate E x.1 θ x.2.1 * exp (x.2.2 ⬝ᵥ S *ᵥ x.2.2)
 
 theorem exists_complex_compatible_form (T : thetaChar E J θ) (Q : riemannQuarticRelation g E θ) (S : Matrix (Fin r) (Fin r) ℂ) : ∃ s : (ι → Fin 2) → ℂ,
     (∀ h, s h ^ 4 = 1) ∧ ∀ a b c d y, a + b + c + d + (2 : ℤ) • y = 0 →
@@ -36,7 +36,7 @@ theorem exists_complex_compatible_form (T : thetaChar E J θ) (Q : riemannQuarti
         (twistedTheta E θ S (a + y + (cellsFromWires h, 0)) * twistedTheta E θ S (b + y + (cellsFromWires h, 0)) * twistedTheta E θ S (c + y + (cellsFromWires h, 0)) *
           twistedTheta E θ S (d + y + (cellsFromWires h, 0))) := by
   obtain ⟨s, s1, q⟩ := Q
-  have : ∀ h, ∃ z : ℂ, z ^ 4 = 1 ∧ ∀ p, shift_invariant_of_le E (cellsFromWires h) θ (-p) = z * shift_invariant_of_le E (cellsFromWires h) θ p := fun h => by
+  have : ∀ h, ∃ z : ℂ, z ^ 4 = 1 ∧ ∀ p, twistedTranslate E (cellsFromWires h) θ (-p) = z * twistedTranslate E (cellsFromWires h) θ p := fun h => by
     obtain ⟨z, hOneLeZ2, e⟩ := shift_periodic_up_to_root_of_unity T two_pos (fun i => -((h i : ℕ) : ℤ)) fun i => ((h i : ℕ) : ℤ)
     rw [show survives 2 (fun i => -((h i : ℕ) : ℤ)) = -cellsFromWires h from funext fun i => by simp [survives, cellsFromWires, neg_div],
       show survives 2 _ = cellsFromWires h from funext fun i => by simp [survives, cellsFromWires]; ring] at e
@@ -59,7 +59,7 @@ theorem exists_complex_compatible_form (T : thetaChar E J θ) (Q : riemannQuarti
     show (1 / 2 : ℝ) • (pa + fa - -(pb + fb) - -(pc + hFactLeAck) + -(pd + fd)) = -(pd + projectiveDenominator + (fd + hFinFamily)) by
       rw [h1, h2]; module] at this
   simp only [topGram] at this
-  simp only [twistedTheta, Prod.mk_add_mk, add_zero, ← h1, ← h2, shift_invariant_of_le, ThetaMatrixArithmetic.hIdem4, add_assoc (_ + projectiveDenominator),
+  simp only [twistedTheta, Prod.mk_add_mk, add_zero, ← h1, ← h2, twistedTranslate, ThetaMatrixArithmetic.hIdem4, add_assoc (_ + projectiveDenominator),
     show ∀ a b x : ℂ, exp a * x * exp b = exp (a + b) * x from fun a b x => by rw [exp_add]; ring] at this ⊢
   rw [show ∀ x a b c d a' b' c' d' : ℂ, x * (a * a' * (b * b') * (c * c') * (d * d')) =
     a * b * c * d * (x * (a' * b' * c' * d')) by intros; ring, this, Finset.mul_sum]
@@ -121,7 +121,7 @@ theorem hyPolar : thetaCoordAt := fun ι _ _ E J θ g H n r v S c₀ T Q nz H0 n
   have u4 : ∀ a, ∃ m, translatedThetaQuadraticTerm E θ (4 * H * n) v S (a + (n • AddMonoidHom.inl (ι → ℤ) (Fin r → ℤ)) ((2 * H : ℤ) • m)) ≠ 0 :=
     fun a => (nz ((em a).2.1 + (em a).1)).elim fun h hh => ⟨_, by
       rw [u1, map_add, hEmbed, hScaledIndicator]
-      simpa [twistedTheta, shift_invariant_of_le, expTwoPiI_ne_zero, add_assoc] using hh⟩
+      simpa [twistedTheta, twistedTranslate, expTwoPiI_ne_zero, add_assoc] using hh⟩
   have le : ∀ a m, ν (translatedThetaQuadraticTerm E θ (4 * H * n) v S (a + (n • AddMonoidHom.inl (ι → ℤ) (Fin r → ℤ)) m) /
       valClosure E θ (4 * H) 0 c₀) ≤ ψ a := fun a m => by
     obtain ⟨c, e⟩ := hValuation a m
@@ -129,10 +129,10 @@ theorem hyPolar : thetaCoordAt := fun ι _ _ E J θ g H n r v S c₀ T Q nz H0 n
     exact le_digitIndex ν (fun c : ι → Fin (4 * H) => translatedThetaQuadraticTerm E θ (4 * H * n) v S (a + (fun i => ((n * c i : ℕ) : ℤ), 0)) /
       valClosure E θ (4 * H) 0 c₀) c
   refine ⟨⟨⟨one_le_mul_of_one_le_of_one_le (one_le_pow_of_one_le' p.1 _) (one_le_pow_of_one_le'
-    ((map_one ν).ge.trans (le_digitIndex ν ![1, 1 / 2] 0)) _), le_trans (by simp [mem_roots_map_of_eval_eq_zero, h0]) (le_digitIndex ν _ (c₀, c₀))⟩,
+    ((map_one ν).ge.trans (le_digitIndex ν ![1, 1 / 2] 0)) _), le_trans (by simp [coordinateRatio, h0]) (le_digitIndex ν _ (c₀, c₀))⟩,
     fun a => by simp only [u1, map_neg, twistedTheta, Prod.fst_neg, Prod.snd_neg, shift_neg_neg T, mulVec_neg, neg_dotProduct_neg],
     fun a b c d y e => ?_, le, fun a => (exists_index_eq_sup ν _ : ∃ c : ι → Fin (4 * H), ψ a = _).elim fun c e => ⟨_, by rw [← hCastPair c]; exact e.symm⟩,
-    digitIndex_le fun c => hZeroAdd c ▸ le_digitIndex ν (mem_roots_map_of_eval_eq_zero _) (c, c₀), fun m => ?_⟩, fun a => (u4 a).elim fun m h =>
+    digitIndex_le fun c => hZeroAdd c ▸ le_digitIndex ν (coordinateRatio _) (c, c₀), fun m => ?_⟩, fun a => (u4 a).elim fun m h =>
       ((zero_lt_iff.2 ((map_ne_zero ν).2 (div_ne_zero h h0))).trans_le (le a _)).ne'⟩
   · have := q (em a) (em b) (em c) (em d) (em y) (by simpa only [map_add, map_zsmul, map_zero] using congrArg em e)
     obtain ⟨h, -, hm⟩ := Finset.exists_max_image Finset.univ (fun h => ν (twistedTheta E θ S (em a + em y + (cellsFromWires h, 0)) *
@@ -156,6 +156,6 @@ theorem hyPolar : thetaCoordAt := fun ι _ _ E J θ g H n r v S c₀ T Q nz H0 n
     rw [← map_add, mul_smul, ← map_ne_zero ν] at h
     rw [zero_add, hZeroAdd] at e
     refine ⟨(H : ℤ) • m', le_trans ?_ (mul_le_mul' (le_digitIndex ν _ (c₀, c)) le_rfl)⟩
-    rw [mem_roots_map_of_eval_eq_zero, map_div₀, map_div₀, ← e, div_mul_div_cancel₀ h, div_self ((map_ne_zero ν).2 h0)]
+    rw [coordinateRatio, map_div₀, map_div₀, ← e, div_mul_div_cancel₀ h, div_self ((map_ne_zero ν).2 h0)]
 
 end MixedShimura2.MixedArithmeticBounds.I

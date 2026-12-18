@@ -81,7 +81,7 @@ theorem isIntegerStep_reduceAt {y : w.W.M.F} {R : ℕ} (h : LocalModels.IsIntege
   rw [w.prime_reduction_eq_reduce_filtration hP]
   exact ReductionData6.isIntegerStep_reduce _ h
 
-theorem redStep (x : PartitionPath CoordSlot) (hx : x.IsAdapted2) : w.reduce2 P (w.W.F x) = (w.A.res P).F x := by
+theorem redStep (x : PartitionPath CoordSlot) (hx : x.IsFinitelyAdapted) : w.reduce2 P (w.W.F x) = (w.A.res P).F x := by
   rw [w.prime_reduction_eq_reduce_filtration hP]
   exact LocalExpansionData.reduce_filtration_of_adapted _ _ x hx
 

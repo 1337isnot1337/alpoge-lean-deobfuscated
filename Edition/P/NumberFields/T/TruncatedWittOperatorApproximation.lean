@@ -12,7 +12,7 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials AuxiliaryTheory.Coordinate
 theorem approximation_of_truncated_operators (h : CharacterGeneratorEvaluation) : TruncatedCharacterDuality := by
   intro p _ ι _ _ dep K _ _ _ c hc N hN
   obtain ⟨t, ht, hTruncation, hOperatorSpec⟩ := exists_truncated_operator_family (p := p) (dep := dep) (K := K) N
-  obtain ⟨A, _, _, f, T, hf, hT, hRealization, hVal⟩ := ht.exists_universal_realization
+  obtain ⟨A, _, _, f, T, hf, hT, hRealization, hVal⟩ := ht.exists_exponential_realization
   have hp1 : 1 ≤ p := (Fact.out : p.Prime).pos
   have hCoeffZero : ∀ I l i, dep l ≤ i → p ^ i ≤ slotDegree p I l → T.coeff I = 0 := fun I l i hi hI => by
     apply hf
@@ -21,14 +21,14 @@ theorem approximation_of_truncated_operators (h : CharacterGeneratorEvaluation) 
     rw [hTruncation]
     exact deriv_eq_zero_of_weight_ge (hN.trans (prime_le_indexWeight_of_overflow ((Nat.pow_le_pow_right hp1 hi).trans hI))) Q
   have hM : ∀ l, dep l ≤ Finset.univ.sup dep := fun l => Finset.le_sup (Finset.mem_univ l)
-  obtain ⟨ν, hν, -, hNuSpec⟩ := hT.exists_restricted_action hc K (Finset.univ.sup dep) fun I l => hCoeffZero I l _ (hM l)
+  obtain ⟨ν, hν, -, hNuSpec⟩ := hT.exists_character_factorization hc K (Finset.univ.sup dep) fun I l => hCoeffZero I l _ (hM l)
   have hNuZero : ∀ l i, dep l ≤ i → ν l i = 0 := fun l i hi => by
     refine (Submodule.span_eq_bot.2 ?_).le (hν l i)
     rintro _ ⟨I, hI, rfl⟩
     exact hCoeffZero I l i hi (by rw [hI, Pi.single_eq_same])
   have hp : (p : A) = 0 := by rw [← map_natCast (algebraMap K A), CharP.cast_eq_zero, map_zero]
-  have hgr : weightedCoeffBound p K ν T := hNuSpec ▸ weightedCoeffBound_prod_branchSelector hp hNuZero _
-  have hε : ∀ I, ((is_trivial_scaling p K N).comp f.toLinearMap) (T.coeff I) = conjugationEndomorphism p K N I := fun I => by
+  have hgr : weightedCoeffBound p K ν T := hNuSpec ▸ weightedCoeffBound_prod_wittCharacterFactor hp hNuZero _
+  have hε : ∀ I, ((unitFunctional p K N).comp f.toLinearMap) (T.coeff I) = coeffFunctional p K N I := fun I => by
     refine LinearMap.ext fun Q => ?_
     rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, hRealization, coeffFunctional_apply, ← constant_coeff_diff (p := p), ← hTruncation]
     rfl

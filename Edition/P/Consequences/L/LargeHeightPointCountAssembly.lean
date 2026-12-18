@@ -96,8 +96,8 @@ theorem assemble_large_height_point_count : LargeHeightPlaceCountAssembly := by
     set p := (Matrix.of fun l l' => 𝓑.table l l' 0).det with hp
     have hp0 : p ≠ 0 := basis_table_det_ne_zero 𝓑
     have hpdeg : p.natDegree ≤ (𝓑.m + 1) * (2 * g₁) := by
-      refine (ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.nat_degree_det_le_card_mul3 _ fun l l' => ?_).trans (by rw [Fintype.card_fin])
-      exact ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.natDegree_table_le 𝓑 hBasisData.hSuccDegreeLePow l l' 0
+      refine (ArithmeticCore.HankelDeterminantsAndCurves.BivariateAnnihilatorDegreeBound.nat_degree_det_le_card_mul3 _ fun l l' => ?_).trans (by rw [Fintype.card_fin])
+      exact ArithmeticCore.HankelDeterminantsAndCurves.BivariateAnnihilatorDegreeBound.natDegree_table_le 𝓑 hBasisData.hSuccDegreeLePow l l' 0
     have hroots : {O : points2 F K | p.eval (residueValue O 𝓑.t) = 0}.encard ≤ ((𝓑.m + 1) * (2 * g₁) * (2 * (𝓑.m + 1)) : ℕ) := by
       calc {O : points2 F K | p.eval (residueValue O 𝓑.t) = 0}.encard
           ≤ (⋃ c ∈ p.roots.toFinset, {O : points2 F K | residueValue O 𝓑.t = c}).encard := by

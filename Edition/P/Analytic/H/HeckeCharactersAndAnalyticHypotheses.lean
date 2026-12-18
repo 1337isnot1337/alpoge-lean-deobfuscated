@@ -1,7 +1,7 @@
 /- Reading edition
-Defines ideal characters with real-place signs, their L-series and gamma factors, and
-hypotheses concerning critical zeros, analytic continuation, growth, functional equations
-and Galois characters.
+Define Hecke characters with a finite set of real sign
+places, their L-series and archimedean factors. Specify
+the six analytic inputs used in the Chebotarev argument.
 -/
 
 import Mathlib
@@ -24,20 +24,20 @@ noncomputable def complexSign (x : ℝ) : ℂ := if 0 < x then 1 else -1
 structure HeckeCharacter (K : Type*) [Field K] [NumberField K] where
   toFun : Ideal (𝓞 K) → ℂ
   modulus : Ideal (𝓞 K)
-  supportSet2 : Finset {v : InfinitePlace K // v.IsReal}
-  mapBot : modulus ≠ ⊥
+  realSignPlaces : Finset {v : InfinitePlace K // v.IsReal}
+  modulus_ne_bot : modulus ≠ ⊥
   map_top : toFun ⊤ = 1
   map_mul : ∀ I J : Ideal (𝓞 K), toFun (I * J) = toFun I * toFun J
   norm_le_one : ∀ I : Ideal (𝓞 K), ‖toFun I‖ ≤ 1
   eq_zero_iff : ∀ I : Ideal (𝓞 K), I ≠ ⊥ → (toFun I = 0 ↔ ¬ IsCoprime I modulus)
   map_span : ∀ a : 𝓞 K, a ≠ 0 → a - 1 ∈ modulus →
-    toFun (Ideal.span {a}) = ∏ v ∈ supportSet2, complexSign (embedding_of_isReal v.2 (a : K))
+    toFun (Ideal.span {a}) = ∏ v ∈ realSignPlaces, complexSign (embedding_of_isReal v.2 (a : K))
 
 namespace HeckeCharacter
 
 variable {K : Type*} [Field K] [NumberField K]
 
-def isPrincipal2 (c : HeckeCharacter K) : Prop :=
+def IsPrincipalCharacter (c : HeckeCharacter K) : Prop :=
   ∀ I : Ideal (𝓞 K), I ≠ ⊥ → IsCoprime I c.modulus → c.toFun I = 1
 
 noncomputable def coeff (c : HeckeCharacter K) (n : ℕ) : ℂ :=
@@ -46,8 +46,8 @@ noncomputable def coeff (c : HeckeCharacter K) (n : ℕ) : ℂ :=
 noncomputable def lSeries (c : HeckeCharacter K) (s : ℂ) : ℂ :=
   LSeries c.coeff s
 
-noncomputable def gammaFactor2 (c : HeckeCharacter K) (s : ℂ) : ℂ :=
-  Gammaℝ s ^ (nrRealPlaces K - c.supportSet2.card) * Gammaℝ (s + 1) ^ c.supportSet2.card *
+noncomputable def heckeGammaFactor (c : HeckeCharacter K) (s : ℂ) : ℂ :=
+  Gammaℝ s ^ (nrRealPlaces K - c.realSignPlaces.card) * Gammaℝ (s + 1) ^ c.realSignPlaces.card *
     Gammaℂ s ^ nrComplexPlaces K
 
 end HeckeCharacter
@@ -55,8 +55,8 @@ end HeckeCharacter
 def heckeAnalyticContinuation : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (c : HeckeCharacter K),
     (∃ ξ : ℂ → ℂ, Differentiable ℂ ξ ∧
-      (∀ s : ℂ, 1 < s.re → ξ s = s * (s - 1) * c.gammaFactor2 s * c.lSeries s) ∧
-      (¬ c.isPrincipal2 → ξ 1 = 0 ∧ ξ 0 = 0)) ∧
+      (∀ s : ℂ, 1 < s.re → ξ s = s * (s - 1) * c.heckeGammaFactor s * c.lSeries s) ∧
+      (¬ c.IsPrincipalCharacter → ξ 1 = 0 ∧ ξ 0 = 0)) ∧
     (∃ f : ℂ → ℂ, Differentiable ℂ f ∧
       (∀ s : ℂ, 1 < s.re → f s = (s - 1) * c.lSeries s) ∧
       ∃ C B : ℝ, ∀ s : ℂ, -1 / 2 ≤ s.re → ‖f s‖ ≤ C * (1 + ‖s‖) ^ B)
@@ -69,7 +69,7 @@ def dedekindZetaFunctionalEquation : Prop :=
 
 def completedHeckeGrowthBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (c : HeckeCharacter K) (ξ : ℂ → ℂ), Differentiable ℂ ξ →
-    (∀ s : ℂ, 1 < s.re → ξ s = s * (s - 1) * c.gammaFactor2 s * c.lSeries s) →
+    (∀ s : ℂ, 1 < s.re → ξ s = s * (s - 1) * c.heckeGammaFactor s * c.lSeries s) →
     ∃ C : ℝ, ∀ s : ℂ, ‖ξ s‖ ≤ C * Real.exp (C * ‖s‖ ^ (3 / 2 : ℝ))
 
 open scoped Classical in
@@ -81,14 +81,14 @@ def galoisCharacterRealization : Prop :=
         if ∀ g ∈ Q.inertia Gal(L/K), ψ g = 1 then (ψ σ : ℂ) else 0) ∧
     ∀ (v : {v : InfinitePlace K // v.IsReal}) (φ : L →+* ℂ) (τ : Gal(L/K)),
       φ.comp (algebraMap K L) = v.1.embedding → ComplexEmbedding.IsConj φ τ →
-      (v ∈ c.supportSet2 ↔ ψ τ ≠ 1)
+      (v ∈ c.realSignPlaces ↔ ψ τ ≠ 1)
 
-structure satisfiesStageHypotheses : Prop where
-  baseInput9 : dirichletGRH
-  internalBound : internalERH
-  base_analytic_result : dedekindZetaFunctionalEquation
-  secondInput2 : heckeAnalyticContinuation
+structure ChebotarevAnalyticInputs : Prop where
+  dirichletZeros : dirichletGRH
+  dedekindZeros : internalERH
+  zetaFunctionalEquation : dedekindZetaFunctionalEquation
+  heckeContinuation : heckeAnalyticContinuation
   order : completedHeckeGrowthBound
-  hCoprime3 : galoisCharacterRealization
+  galoisRealization : galoisCharacterRealization
 
 end Deduction2

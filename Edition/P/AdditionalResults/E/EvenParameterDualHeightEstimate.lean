@@ -22,7 +22,7 @@ theorem CanonicalHeights2.P.dual_height_bound_of_even_parameter (he : CanonicalH
     have := eq b
     rw [q, zero_mul] at this
     have h0 : Transcendence.K.thetaChar W (Transcendence.K.point2 b) = 0 := (mul_eq_zero.1 this.symm).resolve_left (Complex.exp_ne_zero _)
-    simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Transcendence.K.translateWitt, smul_zero, zero_add, h0, mul_zero, Pi.zero_apply])
+    simp only [Transcendence.K.scaledTranslatedThetaChar, Transcendence.K.translateWitt, smul_zero, zero_add, h0, mul_zero, Pi.zero_apply])
   obtain ⟨n, ⟨σ⟩⟩ := Finite.exists_equiv_fin (Transcendence.K.LayeredIndex (Fin g) R)
   have val : ∀ b, Torsion5.levelThetaCoord 4 ε θ ((1 / 4 : ℚ) • Torsion5.hpq2 (σ.symm (σ b))) 0 = θ (Torsion5.hpq2 b) := fun b => by
     have p0 : Torsion5.hpq2 (0 : Transcendence.K.LayeredIndex (Fin g) 4) = 0 := Prod.ext (funext fun i => by simp [Torsion5.hpq2]) (funext fun i => by simp [Torsion5.hpq2])
@@ -36,7 +36,7 @@ theorem CanonicalHeights2.P.dual_height_bound_of_even_parameter (he : CanonicalH
     ((hk (Fin n × Transcendence.K.LayeredIndex (Fin g) 4) _ (fun p => Torsion5.levelThetaCoord 4 ε θ ((1 / 4 : ℚ) • Torsion5.hpq2 (σ.symm p.1)) p.2) fun b => ζ b * θ (Torsion5.hpq2 b)).2.2.2.2.2.1
       fun b => .inr ⟨(σ b, 0), ζ b, hζ b, congrArg (ζ b * ·) (val b).symm⟩).trans (hEval n fun k => (1 / 4 : ℚ) • Torsion5.hpq2 (σ.symm k))
   have hy' : CanonicalHeights2.ht (j ∘ y) ≤ H := by
-    rcases AlgebraicComplexLifts.admissible_of_choice e (y := j ∘ y) (z := fun b => ζ b * θ (Torsion5.hpq2 b)) (c := c) hKappaNe
+    rcases AlgebraicComplexLifts.eq_zero_or_exists_eq_smul e (y := j ∘ y) (z := fun b => ζ b * θ (Torsion5.hpq2 b)) (c := c) hKappaNe
       (fun b => by rw [Function.comp_apply, hj, eq, map_mul, hZetaEq8, hValueEq, hTheta.exceptionRateNNReal]; ring) with q | q
     · exact ((hk _ _ (fun b => ζ b * θ (Torsion5.hpq2 b)) (j ∘ y)).2.2.2.2.2.1 fun b => .inl (congrFun q b)).trans hz
     · exact ((hk _ _ (j ∘ y) (j ∘ y)).2.1 _ q).trans_le hz

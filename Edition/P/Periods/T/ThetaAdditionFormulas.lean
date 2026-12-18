@@ -8,7 +8,7 @@ import P.Periods.T.ThetaDoublingHeightInequality
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Height Module Torsion5
+open Transcendence.K Transcendence.K.PiIExponential Height Module Torsion5
 
 variable {g N : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -84,11 +84,11 @@ private theorem theta_level_product_expansion (h : CellAssignment Ω) (N₀ : N 
   obtain ⟨k, hk⟩ := hN
   have N₁ : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 N₀
   let S : AddSubgroup (V (Fin g)) :=
-    (AddMonoidHom.mk' (torsion_of_smooth_case N) fun l l' => by rw [torsion_of_smooth_case, latticePoint_add, smul_add, torsion_of_smooth_case, torsion_of_smooth_case]).range
+    (AddMonoidHom.mk' (scaledShiftPoint N) fun l l' => by rw [scaledShiftPoint, latticePoint_add, smul_add, scaledShiftPoint, scaledShiftPoint]).range
   have mem (b : LayeredIndex (Fin g) N) : point2 b ∈ S := ⟨up b, (torsionPoint_eq_inv_smul b).symm⟩
   have hHalfMem (p : LayeredIndex (Fin g) 2) : (2 : ℝ)⁻¹ • point2 p ∈ S := ⟨(k : ℤ) • up p, by
     have k₀ : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul (hk ▸ N₀))
-    rw [AddMonoidHom.mk'_apply, torsion_of_smooth_case, latticePoint_zsmul, torsionPoint_eq_inv_smul, smul_smul, smul_smul, hk]
+    rw [AddMonoidHom.mk'_apply, scaledShiftPoint, latticePoint_zsmul, torsionPoint_eq_inv_smul, smul_smul, smul_smul, hk]
     congr 1
     push_cast
     field_simp

@@ -43,7 +43,7 @@ private theorem principal_divisor_div_pow {s₀ s₁ : L} (h₀ : s₀ ≠ 0) (h
   rw [div_eq_mul_inv, principal_divisor_mul h₁ (inv_ne_zero (pow_ne_zero _ h₀)), ← zpow_natCast, ← zpow_neg,
     principal_divisor_zpow, neg_smul, sub_eq_add_neg]
 
-theorem pole_divisor_ratio_of_no_common_zero {s₀ s₁ : L} (h₀ : s₀ ∈ combinedStageValue A) (h₁ : s₁ ∈ combinedStageValue A) (hsZeroNe2 : s₀ ≠ 0) (hsOneNe : s₁ ≠ 0)
+theorem pole_divisor_ratio_of_no_common_zero {s₀ s₁ : L} (h₀ : s₀ ∈ riemannRochSpace A) (h₁ : s₁ ∈ riemannRochSpace A) (hsZeroNe2 : s₀ ≠ 0) (hsOneNe : s₁ ≠ 0)
     (hAttains : ∀ P, AttainsDivisorBound A s₀ P ∨ AttainsDivisorBound A s₁ P) : (principalDivisorOfFunction k (s₁ / s₀))⁻ = principalDivisorOfFunction k s₀ + A := by
   ext P
   have e := principal_divisor_div_pow (k := k) hsZeroNe2 hsOneNe 1
@@ -73,14 +73,14 @@ theorem BasePointFreeGeneratingTriple.valuation_le_one_iff_nonvanishing (h : Bas
     omega
 
 theorem BasePointFreeGeneratingTriple.mem_iff_div_pow_mem_pole_space (h : BasePointFreeGeneratingTriple A s) (m : ℕ) (w : L) :
-    w ∈ combinedStageValue ((m : ℤ) • A) ↔ w / s 0 ^ m ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k (chartX s))⁻) := by
+    w ∈ riemannRochSpace ((m : ℤ) • A) ↔ w / s 0 ^ m ∈ riemannRochSpace ((m : ℤ) • (principalDivisorOfFunction k (chartX s))⁻) := by
   rcases eq_or_ne w 0 with rfl | hw
   · simp only [zero_div, Submodule.zero_mem]
   rw [mem_riemann_roch_iff_effective hw, mem_riemann_roch_iff_effective (div_ne_zero hw (pow_ne_zero _ h.ne_zero_of_ne_zero.1)),
     principal_divisor_div_pow h.ne_zero_of_ne_zero.1 hw, h.chart_x_pole_divisor_eq, smul_add]
   abel_nf
 
-theorem BasePointFreeGeneratingTriple.chart_y_mem_pole_space (h : BasePointFreeGeneratingTriple A s) : chartY s ∈ combinedStageValue (principalDivisorOfFunction k (chartX s))⁻ := by
+theorem BasePointFreeGeneratingTriple.chart_y_mem_pole_space (h : BasePointFreeGeneratingTriple A s) : chartY s ∈ riemannRochSpace (principalDivisorOfFunction k (chartX s))⁻ := by
   simpa [chartY] using (h.mem_iff_div_pow_mem_pole_space 1 (s 2)).1 (by simpa using h.mem 2)
 
 theorem BasePointFreeGeneratingTriple.exists_chart_model (h : BasePointFreeGeneratingTriple A s) (hn : (A.degree : k) ≠ 0) :
@@ -91,28 +91,28 @@ theorem BasePointFreeGeneratingTriple.exists_chart_model (h : BasePointFreeGener
   exact ⟨G, h, hG, hd, hsep⟩
 
 theorem IsSeparatingPlaneChart.natDegree_eq3 (h : IsSeparatingPlaneChart A s G) : (G.natDegree : ℤ) = A.degree := by
-  rw [h.importedPlaneHeightTheorem.natDegree_eq, h.finrank_eq_degree]
+  rw [h.isPlaneModel.natDegree_eq, h.finrank_eq_degree]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
 theorem IsSeparatingPlaneChart.derivative_section_ne_zero (h : IsSeparatingPlaneChart A s G) : scaledPlaneDerivative s G ≠ 0 :=
-  mul_ne_zero (pow_ne_zero _ h.ne_zero_of_ne_zero.1) (h.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2)
+  mul_ne_zero (pow_ne_zero _ h.ne_zero_of_ne_zero.1) (h.isPlaneModel.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2)
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
 theorem IsSeparatingPlaneChart.derivative_section_eq_homogeneous (h : IsSeparatingPlaneChart A s G) :
     scaledPlaneDerivative s G = s 0 * homogeneousEval4 (G.natDegree - 1) (derivative G) (s 0) (s 1) (s 2) := by
   rw [h.isDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval h.ne_zero_of_ne_zero.1, scaledPlaneDerivative, ← mul_assoc, ← pow_succ',
-    Nat.sub_add_cancel h.importedPlaneHeightTheorem.nat_degree_pos]
+    Nat.sub_add_cancel h.isPlaneModel.nat_degree_pos]
   rfl
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
-private theorem pow_mem_riemann_roch {u : L} (hu : u ∈ combinedStageValue A) (i : ℕ) : u ^ i ∈ combinedStageValue ((i : ℤ) • A) := by
+private theorem pow_mem_riemann_roch {u : L} (hu : u ∈ riemannRochSpace A) (i : ℕ) : u ^ i ∈ riemannRochSpace ((i : ℤ) • A) := by
   induction i with
   | zero => simpa using mem_riemann_roch_iff_valuation_le.2 fun P => by simp
   | succ i ih => simpa [pow_succ, add_smul] using mul_mem_combinedStageValue ih hu
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
-theorem homogeneous_eval_mem_riemann_roch {w u v : L} (hw : w ∈ combinedStageValue A) (hu : u ∈ combinedStageValue A) (hWitness : v ∈ combinedStageValue A) (d : ℕ)
-    (q : k[X][Y]) : homogeneousEval4 d q w u v ∈ combinedStageValue ((d : ℤ) • A) := by
+theorem homogeneous_eval_mem_riemann_roch {w u v : L} (hw : w ∈ riemannRochSpace A) (hu : u ∈ riemannRochSpace A) (hWitness : v ∈ riemannRochSpace A) (d : ℕ)
+    (q : k[X][Y]) : homogeneousEval4 d q w u v ∈ riemannRochSpace ((d : ℤ) • A) := by
   refine Submodule.sum_mem _ fun j hj => Submodule.sum_mem _ fun i hi => ?_
   simp only [Finset.mem_range] at hi hj
   rw [mul_assoc, mul_assoc, ← Algebra.smul_def, ← mul_assoc]
@@ -125,9 +125,9 @@ theorem homogeneous_eval_mem_riemann_roch {w u v : L} (hw : w ∈ combinedStageV
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
 theorem IsSeparatingPlaneChart.derivative_section_mem_riemann_roch (h : IsSeparatingPlaneChart A s G) :
-    scaledPlaneDerivative s G ∈ combinedStageValue ((G.natDegree : ℤ) • A) := by
+    scaledPlaneDerivative s G ∈ riemannRochSpace ((G.natDegree : ℤ) • A) := by
   have e : A + ((G.natDegree - 1 : ℕ) : ℤ) • A = (G.natDegree : ℤ) • A := by
-    have := h.importedPlaneHeightTheorem.nat_degree_pos
+    have := h.isPlaneModel.nat_degree_pos
     rw [show ((G.natDegree : ℕ) : ℤ) = 1 + ((G.natDegree - 1 : ℕ) : ℤ) by omega, add_smul, one_smul]
   rw [h.derivative_section_eq_homogeneous, ← e]
   exact mul_mem_combinedStageValue (h.mem 0) (homogeneous_eval_mem_riemann_roch (h.mem 0) (h.mem 1) (h.mem 2) _ _)
@@ -136,10 +136,10 @@ theorem IsSeparatingPlaneChart.nonvanishing_iff_good_reduction (h : IsSeparating
     AttainsDivisorBound ((G.natDegree : ℤ) • A) (scaledPlaneDerivative s G) P ↔ IsRegularChartAt (chartX s) (chartY s) G P := by
   set n := G.natDegree
   set gy := aevalAeval (chartX s) (chartY s) (derivative G)
-  have hn := h.importedPlaneHeightTheorem.nat_degree_pos
+  have hn := h.isPlaneModel.nat_degree_pos
   have h0 := h.ne_zero_of_ne_zero.1
-  have hg : gy ≠ 0 := h.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2
-  have hMem : s 0 ^ (n - 1) * gy ∈ combinedStageValue (((n - 1 : ℕ) : ℤ) • A) := by
+  have hg : gy ≠ 0 := h.isPlaneModel.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2
+  have hMem : s 0 ^ (n - 1) * gy ∈ riemannRochSpace (((n - 1 : ℕ) : ℤ) • A) := by
     have := homogeneous_eval_mem_riemann_roch (h.mem 0) (h.mem 1) (h.mem 2) (n - 1) (derivative G)
     rwa [h.isDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval h0] at this
   have b₀ := (mem_riemann_roch_iff_neg_le_order h0).1 (h.mem 0) P
@@ -169,16 +169,16 @@ theorem IsSeparatingPlaneChart.nonvanishing_iff_good_reduction (h : IsSeparating
     ring
 
 theorem IsSeparatingPlaneChart.exists_homogeneous_derivative_repr (h : IsSeparatingPlaneChart A s G) {m : ℕ} {w : L}
-    (hw : w ∈ combinedStageValue ((m : ℤ) • A)) :
+    (hw : w ∈ riemannRochSpace ((m : ℤ) • A)) :
     ∃ q : k[X][Y], q.degree < G.natDegree ∧ TotalDegreeLE (m + G.natDegree - 1) q ∧
       w * homogeneousEval4 (G.natDegree - 1) (derivative G) (s 0) (s 1) (s 2) =
         homogeneousEval4 (m + G.natDegree - 1) q (s 0) (s 1) (s 2) := by
   have h0 := h.ne_zero_of_ne_zero.1
-  obtain ⟨q, hq, hd, e⟩ := h.importedPlaneHeightTheorem.exists_reduced_derivative_numerator h.isDeg h.is_separating_parameter2
+  obtain ⟨q, hq, hd, e⟩ := h.isPlaneModel.exists_reduced_derivative_numerator h.isDeg h.is_separating_parameter2
     ((h.mem_iff_div_pow_mem_pole_space m w).1 hw)
   refine ⟨q, hq, hd, ?_⟩
   rw [h.isDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval h0, hd.homogeneous_eval_eq_pow_mul_aeval_aeval h0, ← chartX, ← chartY, ← e,
-    Nat.add_sub_assoc h.importedPlaneHeightTheorem.nat_degree_pos, pow_add]
+    Nat.add_sub_assoc h.isPlaneModel.nat_degree_pos, pow_add]
   field_simp
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

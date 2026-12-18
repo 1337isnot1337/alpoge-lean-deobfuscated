@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 
 section
@@ -119,7 +119,7 @@ theorem two_pow_dvd_sub_of_pow (M : Module.End ℤ V) (φ : V →+ ℤ) (x : V) 
     exact dvd_add ih (Dvd.intro _ rfl)
 end
 
-theorem exists_torsion_mul_eval_ne_zero : CommonNonvanishingElement := by
+theorem common_nonvanishing_element : CommonNonvanishingElement := by
   classical
   intro G V _ _ y Φ hy
   induction Φ using Finset.induction_on with

@@ -16,7 +16,7 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hLambdaBounds
+namespace ModularStripCharts
 
 section basic
 variable {X : Type} {C : LocalAlgebraicChart X}
@@ -141,7 +141,7 @@ theorem two_pow_mono (U : Set ℂ) : IsPolyMap (modularChart U) 1 complex_rho_gr
 theorem hStep16 (U : Set ℂ) : IsPolyMap (modularChart U) 1 hComp10 :=
   complex_right_base_supplement.2 ⟨ArithmeticCompatibleForms.gen (by simp [modularChart]), ArithmeticCompatibleForms.gen (by simp [modularChart])⟩
 
-theorem frame_reduction_of_injective_coord (h0 : hJ8) (hd : ChartClosureRules) {U : Set ℂ} (hU : IsOpen U) (hs : U ⊆ ModularUnlikelyIntersections.upperHalf)
+theorem frame_reduction_of_injective_coord (h0 : ModularDifferentialIdentities) (hd : ChartClosureRules) {U : Set ℂ} (hU : IsOpen U) (hs : U ⊆ ModularUnlikelyIntersections.upperHalf)
     (h : (InjOn complex_rho_grade_two_blocks U ∧ ∀ z ∈ U, hComp10 z ≠ 0) ∨ (InjOn hComp10 U ∧ ∀ z ∈ U, complex_rho_grade_two_blocks z ≠ 0)) : FrameReduction (modularChart U) 5 := by
   have s0 : ∀ z ∈ U, widthBound z ≠ 0 := fun z hz => (h0.1 z (hs hz)).1
   have hCubicIdentityOnU : ∀ z ∈ U, complex_rho_grade_two_blocks z ^ 3 - hComp10 z ^ 2 = 1728 := fun z hz => (h0.1 z (hs hz)).2.2.1
@@ -177,8 +177,8 @@ theorem frame_reduction_of_injective_coord (h0 : hJ8) (hd : ChartClosureRules) {
           (isPolyMap_mono (by norm_num) (mul8 x1 x1))) (isPolyMap_const 3 _))
         fun z hz => ⟨by linear_combination hCubicIdentityOnU z hz, ((3 : ℕ) : ℂ) * complex_rho_grade_two_blocks z ^ (3 - 1),
           by simpa using hn z hz, ((hasDerivAt_pow 3 (complex_rho_grade_two_blocks z)).sub_const (hComp10 z * hComp10 z)).sub_const 1728⟩
-      have : modularChart U = (⟨U, {fun z => (hComp10 z).re, fun z => (hComp10 z).im}⟩ : LocalAlgebraicChart ℂ).adjoin_eq_ev complex_rho_grade_two_blocks := by
-        simp only [modularChart, LocalAlgebraicChart.adjoin_eq_ev]
+      have : modularChart U = (⟨U, {fun z => (hComp10 z).re, fun z => (hComp10 z).im}⟩ : LocalAlgebraicChart ℂ).adjoinComplex complex_rho_grade_two_blocks := by
+        simp only [modularChart, LocalAlgebraicChart.adjoinComplex]
         congr 1
         ext g
         simp only [mem_insert_iff, mem_singleton_iff]
@@ -192,7 +192,7 @@ theorem frame_reduction_of_injective_coord (h0 : hJ8) (hd : ChartClosureRules) {
     rintro g (rfl | rfl | rfl | rfl) e
     exacts [(a3 e).1, (a3 e).2, (a2 e).1, (a2 e).2]
 
-end hLambdaBounds
+end ModularStripCharts
 
 end
 

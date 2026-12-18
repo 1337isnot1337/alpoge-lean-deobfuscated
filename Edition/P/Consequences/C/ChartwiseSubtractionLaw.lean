@@ -18,9 +18,9 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
 theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     ∃ H : Fin (r + 1) → Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k,
       ∀ (L : Type) [Field L] [Algebra k L] (P Q : T.CoordinateFamily L) x y, T.Has2 P x → T.Has2 Q y →
-        (T.degreeBound30 b → T.degreeBound30 b' → x b ≠ 0 → y b' ≠ 0 → ∃ j l, aeval (Sum.elim x y) (H j l) ≠ 0) ∧
+        (T.IsChartIndex b → T.IsChartIndex b' → x b ≠ 0 → y b' ≠ 0 → ∃ j l, aeval (Sum.elim x y) (H j l) ≠ 0) ∧
         ∀ j l, aeval (Sum.elim x y) (H j l) ≠ 0 → T.Has2 (P - Q) fun l => aeval (Sum.elim x y) (H j l) := by
-  by_cases hc : T.degreeBound30 b ∧ T.degreeBound30 b'
+  by_cases hc : T.IsChartIndex b ∧ T.IsChartIndex b'
   swap
   · refine ⟨0, fun L _ _ P Q x y _ _ => ⟨fun h h' => absurd ⟨h, h'⟩ hc, fun j l h => ?_⟩⟩
     simp at h

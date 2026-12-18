@@ -9,10 +9,10 @@ import P.PureShimura.W.WronskianJacobianDeterminants
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.ModelChartBridge
+namespace PureShimura2.ModelValuationsAndHeights.ModelChartBridge
 open Matrix FunctionalTranscendence FunctionalTranscendence.HasBoundedAnnihilatingPolynomial FunctionalTranscendence.WronskianJacobian W
 
-theorem chart_dim_eq_coordinate_count (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {D : Datum2} (c : ThetaCoordinateChange D) : expTwoPiIDeriv D = c.N := by
+theorem chart_dim_eq_coordinate_count (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {D : Datum2} (c : ThetaCoordinateChange D) : domainComplexDimension D = c.N := by
   let R := realPartLm D.n ∘ₗ c.B.mulVecLin.restrictScalars ℝ
   have inj : Function.Injective R := fun v w e => c.op.2.2.2.1 (by
     rw [← (re_mem_pp_of_eigen (adjoint_mulVec_basis_eq_neg_I c v)).2, ← (re_mem_pp_of_eigen (adjoint_mulVec_basis_eq_neg_I c w)).2]
@@ -52,4 +52,4 @@ theorem model_chart_reduction_bridge_holds (hc : Lie.Comparison2) (ce : Lie.Peri
     exact inj.leftInvOn_invFunOn (c.bij.1 _ hWitness).1
   · rw [← hMulVecExpansion, T.apply_symm_apply, (c.bij.2 y hy).2.2]
 
-end PureShimura2.hLtMulDivSucc.ModelChartBridge
+end PureShimura2.ModelValuationsAndHeights.ModelChartBridge

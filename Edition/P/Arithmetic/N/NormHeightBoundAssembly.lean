@@ -14,13 +14,13 @@ noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
 open ArithmeticCore.V.QuotientClosure (HouseBoundsStatement IdealLogApproximation SmallHeightExistence)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial QuantitativeInputs)
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 
 def hasFrobeniusFactor {ι : Type} (S : Set (MvPolynomial ι ℤ)) (D : MvPolynomial ι ℤ) (u : ι) (k : ℕ) (τ : ι → ℝ)
     (γ : ℝ) : Prop := ∀ (p : ℕ) [Fact p.Prime], k < p → ∀ x₀ : CoordinateFamily p ι (PrimeCoordinates.PrimeFieldClosure p), isNondegenerateWittPoint S D x₀ →
-  ∃ P R : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) 2 ι, P ∈ weightAtMost p _ _ τ γ ∧ P ∈ weightAtMost p _ _ 1 k ∧ R ∈ weightAtMost p _ _ 1 k ∧
+  ∃ P R : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 2 ι, P ∈ weightAtMost p _ _ τ γ ∧ P ∈ weightAtMost p _ _ 1 k ∧ R ∈ weightAtMost p _ _ 1 k ∧
     ev (PrimeCoordinates.PrimeFieldClosure p) _ x₀ P ≠ 0 ∧ ∀ x : CoordinateFamily p ι (PrimeCoordinates.PrimeFieldClosure p), isNondegenerateWittPoint S D x →
       ev (PrimeCoordinates.PrimeFieldClosure p) _ x P = (x u).coeff 0 ^ p * ev (PrimeCoordinates.PrimeFieldClosure p) _ x R
 
@@ -55,7 +55,7 @@ def placeSumBoundStep : Prop := HouseBoundsStatement → QuantitativeInputs → 
   IsWittGluingLogBound G'
 def finalReductionStep : Prop := HouseBoundsStatement → ∀ G, Good G → IsWittGluingLogBound G → LocalLogSumBound
 
-structure AuxiliaryParameterEstimates : Prop where
+structure WittLiftAndEliminationSteps : Prop where
   additionLawsExistIff : GrowthClosureProperties
   house : HouseBoundsStatement
   jump_iterate_property : QuantitativeInputs
@@ -103,7 +103,7 @@ theorem iterated_lift_and_lift_jump_iterates (additionLawsExistIff : GrowthClosu
     exact (additionLawsExistIff _ (good i)).2.2.2.2.2.2.2.2.2.1 1 j
   exact ⟨h, ((additionLawsExistIff _ (good i)).2.2.2.2.2.2.2.2.2.2 0 _ h).1⟩
 
-theorem place_sum_bound_iterate (s : AuxiliaryParameterEstimates) {G : ℕ → ℕ} (hG : Good G) (hBase47 : EffectivePrimeSelectionBound G) :
+theorem place_sum_bound_iterate (s : WittLiftAndEliminationSteps) {G : ℕ → ℕ} (hG : Good G) (hBase47 : EffectivePrimeSelectionBound G) :
     IsWittGluingLogBound (jump2^[7] G) := by
   have L := fun i j => (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG i j).2
   have J := fun i j => (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG i j).1

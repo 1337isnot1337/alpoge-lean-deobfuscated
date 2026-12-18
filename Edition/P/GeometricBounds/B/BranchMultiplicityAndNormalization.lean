@@ -30,7 +30,7 @@ theorem genus_zero_and_conductor_of_branch_eq (hGap9 : GenusGapProperties) (dl :
     (hu : IsPlaneModel2 φ f u) {β : ℂ} {n : ℕ} (h₂ : u.HasLocalBranchCount β n)
     (h₃ : (monicPolyOfCoeffs u.2).rootMultiplicity β + n = d + 1) :
     HasGapCount B 0 ∧ ∀ y ∈ B, ((φ - algebraMap ℂ A β) ^ g : A).1 * y ∈ A := by
-  obtain ⟨i, hn, γ', hγ⟩ := hB.additionLawsExistIff hGap9 hA
+  obtain ⟨i, hn, γ', hγ⟩ := hB.le_isIntegrallyClosed_exists_gapCount hGap9 hA
   obtain ⟨hφ, hf, he, hD⟩ := hu
   obtain ⟨D', η, hD', hd', hη, hmul, hProductSpec, hmem⟩ := dl.exists_discr_square_factor_conductor hA hγ i hk hφ hf (monicPolynomial_monic _) hD
   obtain ⟨hb, hm, -⟩ := hBranchSep B γ' k d _ _ u D' β hγ hk hφ hf (plane_relation_of_inclusion i he) hn hd'

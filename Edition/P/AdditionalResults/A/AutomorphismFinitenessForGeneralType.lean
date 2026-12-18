@@ -41,7 +41,7 @@ theorem derivation_map_eq_of_basis {τ : Type} (f : W →ₐ[k] L) {u : τ → W
   have : IsScalarTower k W L := .of_algebraMap_eq fun c => (f.commutes c).symm
   have := UniformBounds2.AdaptedBasisValuations.sector_and_auxiliary_inputs b
   exact sub_eq_zero.1 (derivation_eq_zero_of_separable2 (δ.compAlgebraMap W - (Algebra.linearMap W L).compDer d) (range u) (forall_mem_range.2 fun i => sub_eq_zero.2 (h i)) a)
-theorem act2 {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → W} {D : σ → Derivation k W W} (hHomog17 : hFLe3 z D) (m : ℕ) (s : W ≃ₐ[k] W) :
+theorem act2 {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → W} {D : σ → Derivation k W W} (hHomog17 : TranscendenceBasisWithDualDerivations z D) (m : ℕ) (s : W ≃ₐ[k] W) :
     ∃ c ≠ 0, ∀ g, TaggedIndex D m (fun _ => 1) g → TaggedIndex D m (fun _ => 1) (c * s g) := by
   have := hHomog17.sector_and_auxiliary_inputs
   refine ⟨map_log_jacobian_det D (s ∘ z) ^ m, pow_ne_zero _ (UniformBounds2.AdaptedBasisValuations.jacobian_ne_zero2 (s.isTranscendenceBasis hHomog17.tb) hHomog17.dual), fun g h O o => ?_⟩
@@ -66,7 +66,7 @@ theorem ext {τ σ : Type} {t : τ → F} (hTBasis2 : IsTranscendenceBasis k t) 
   obtain ⟨D, h⟩ := UniformBounds2.AdaptedBasisValuations.exists_dual_derivations9 (isTranscendenceBasis_sum_elim hTBasis2 b)
   exact ⟨D (.inl a), derivation_map_eq_of_basis (IsScalarTower.toAlgHom k F L) hTBasis2 _ d fun i => (h _ (.inl i)).trans (by rw [du]; split_ifs <;> simp_all),
     fun w => (derivation_map_eq_of_basis j hZBasis2 _ 0 (fun i => (h _ (.inr i)).trans (by simp)) w).trans (by simp)⟩
-theorem normalize_with_positions (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (hTensor5 : UniformBounds2.BaseChangeProperties2) (vec : UniformBounds2.derivationMatrixRigidity) (cl : IsAlgClosed k) (gt : GT.GeneralType2 k W) (j₀ j₁ : W →ₐ[k] L) (fr : GridBoundary F j₀) {r : ℕ} {ψ : Fin r → W} (o : Fin r)
+theorem map_div_mem_range_of_matrix_relation (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (hTensor5 : UniformBounds2.BaseChangeProperties2) (vec : UniformBounds2.derivationMatrixRigidity) (cl : IsAlgClosed k) (gt : GT.GeneralType2 k W) (j₀ j₁ : W →ₐ[k] L) (fr : GridBoundary F j₀) {r : ℕ} {ψ : Fin r → W} (o : Fin r)
     (top : adjoin k {a | ∃ i i', a = ψ i / ψ i'} = ⊤) (li : LinearIndependent F (j₁ ∘ ψ)) (A : Matrix (Fin r) (Fin r) F) {c : L} (c0 : c ≠ 0)
     (e : ∀ i, c * j₁ (ψ i) = ∑ l, A i l • j₀ (ψ l)) (i i' : Fin r) : j₁ (ψ i / ψ i') ∈ range j₀ := by
   classical
@@ -158,14 +158,14 @@ theorem exists_preimage_ratio (sub : UniformBounds2.GeneralTypeStableUnderBaseCh
     exact T.div_mem (ms o) (m₁ _)
   have l₁ : LinearIndependent F (j₁ ∘ ψ) := .of_comp T.val.toLinearMap li
   have e' : ∀ i, (⟨c, hKey25⟩ : T) * j₁ (ψ i) = ∑ l, A i l • j₀ (ψ l) := fun i => Subtype.ext ((e i).trans (map_sum T.val (fun l => A i l • j₀ (ψ l)) Finset.univ).symm)
-  exact (normalize_with_positions sub hTensor5 vec cl gt j₀ j₁ ⟨t₀, tb.cardinalMk_eq_trdeg.symm.trans hZBasis2.cardinalMk_eq_trdeg⟩ o top l₁ A (fun h => c0 (congrArg Subtype.val h)) e' i i').imp
+  exact (map_div_mem_range_of_matrix_relation sub hTensor5 vec cl gt j₀ j₁ ⟨t₀, tb.cardinalMk_eq_trdeg.symm.trans hZBasis2.cardinalMk_eq_trdeg⟩ o top l₁ A (fun h => c0 (congrArg Subtype.val h)) e' i i').imp
     fun _ h => congrArg Subtype.val h
 
 theorem fin (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (hTensor5 : UniformBounds2.BaseChangeProperties2) (vec : UniformBounds2.derivationMatrixRigidity) (hFiniteGen2 : UniformBounds2.DerivationSpaceProperties) (cl : IsAlgClosed k) (gt : GT.GeneralType2 k W) : Finite (W ≃ₐ[k] W) := by
   by_contra inf
   rw [not_finite_iff_infinite] at inf
   obtain ⟨fg, n, z, D, -, -, hZBasis2, du, -⟩ := id gt
-  have hHomog17 : hFLe3 z D := ⟨fg, hZBasis2, fun a b => (congrFun₂ du a b).trans Matrix.one_apply⟩
+  have hHomog17 : TranscendenceBasisWithDualDerivations z D := ⟨fg, hZBasis2, fun a b => (congrFun₂ du a b).trans Matrix.one_apply⟩
   obtain ⟨m, -, nb, g1⟩ := (hFiniteGen2 k W fg _ z D hHomog17 0).2.2.2.2.2 gt
   have := Module.Finite.iff_fg.2 (hFiniteGen2 k W fg _ z D hHomog17 m).1
   have := Submodule.nontrivial_iff_ne_bot.2 nb

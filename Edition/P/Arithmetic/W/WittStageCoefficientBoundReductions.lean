@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittSubstitutionFiltrationLemmas
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -43,7 +43,7 @@ def PerturbedEquationCongruence : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ c k
   [Field K] [CharP K p] [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν]
   [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (w : η → WittVector p S)
-  (M : JetCoeffIndex K (m + 1) ν), 2 * m + 2 ≤ Γ →
+  (M : WittCoordinatePolynomial K (m + 1) ν), 2 * m + 2 ≤ Γ →
   IsBoundedTruncatedInverse p m K w ((c + k + 2) ^ 4) T (translatedWittCoordinates p ρ x) g →
     ev K _ (fun i => evalWittPolynomial p K (perturbedWittFamily p m x g) (ρ i)) M -
         ev K _ (fun i => WittVector.map C (evalWittPolynomial p K x (ρ i)) +
@@ -51,7 +51,7 @@ def PerturbedEquationCongruence : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ c k
 
 def ShiftedCoeffFilteredSpanBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m t k : ℕ) (K S σ ν : Type) [Field K]
   [CharP K p] [CommRing S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-  (r : ν → WittVector p S) (M : JetCoeffIndex K (m + 1) ν) (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1),
+  (r : ν → WittVector p S) (M : WittCoordinatePolynomial K (m + 1) ν) (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1),
   M ∈ weightAtLeast p (fun _ : ν => m + 1) K 1 t ⊓ weightAtMost p (fun _ : ν => m + 1) K 1 k →
   ∑ i, slotDegree p I (Sum.inr i) + p ^ m ≤ t * p ^ m →
     (ev K _ (fun i => WittVector.map C (r i) + wittVariables p (fun _ : σ ⊕ ν => m + 1) S (.inr i))
@@ -61,7 +61,7 @@ def PerturbedEvaluationCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ c
   [Field K] [CharP K p] [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν]
   [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (w : η → WittVector p S)
-  (B : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1), 2 * m + 2 ≤ Γ →
+  (B : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1), 2 * m + 2 ≤ Γ →
   m + Γ + card (σ ⊕ ν) ≤ k → T ≤ 2 * k * p ^ m → (∀ l, WittWeightBound p K (m + 1) w c (x l)) →
   IsBoundedTruncatedInverse p m K w ((c + k + 2) ^ 4) T (translatedWittCoordinates p ρ x) g → B ∈ weightAtMost p _ K 1 k →
   index p m Γ I ≤ T →
@@ -126,7 +126,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 def StageCriterionFromGeneratorSets : Prop := ∀ (K S φ : Type) [Field K] [CommRing S] [Algebra K S]
@@ -138,16 +138,16 @@ def StageCriterionFromGeneratorSets : Prop := ∀ (K S φ : Type) [Field K] [Com
 def WeightBoundRelaxation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K σ ν : Type) [Field K] [CharP K p]
     [Fintype ν]
   [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (θ θ' k k' : ℕ)
-      (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)),
+      (Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)),
   θ' ≤ θ → k ≤ k' → JacobianMultipleInThickening p m ρ θ k Q → JacobianMultipleInThickening p m ρ θ' k' Q
 
 def IdentitySegmentEqualsShift : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K S ι : Type) [Field K] [CommRing S]
     [Algebra K S]
-  [Fintype ι] [DecidableEq ι] (x : CoordinateFamily p ι S) (Q : JetCoeffIndex K (m + 1) ι), segmentPoint p m x 1 Q = shift p m x Q
+  [Fintype ι] [DecidableEq ι] (x : CoordinateFamily p ι S) (Q : WittCoordinatePolynomial K (m + 1) ι), segmentPoint p m x 1 Q = shift p m x Q
 
 def SegmentBlockMatrixTransfer : Prop := PeriodRepresentation.weightedSpanLawsStatement → LinearSubstitutionCoeffFormula →
     ∀ (p : ℕ) [Fact p.Prime] (m Γ θ c d : ℕ) (K S ι κ η : Type) [Field K] [CharP K p]
-  [CommRing S] [Algebra K S] [Fintype κ] [DecidableEq κ] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S)
+  [CommRing S] [Algebra K S] [Fintype κ] [DecidableEq κ] (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι S)
   (ν : Matrix ι κ (WittVector p S)) (a : Matrix κ κ (WittVector p S)) (A : Finset κ)
   (w : η → WittVector p S)
   (𝔅 : Submodule K S), 2 * m + 2 ≤ Γ → (∀ i k, WittWeightBound p K (m + 1) w c (a i k)) →
@@ -164,7 +164,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 def StageCriterionFromGenerators : Prop := ∀ (K S φ : Type) [Field K] [CommRing S] [Algebra K S]
@@ -175,21 +175,21 @@ def StageCriterionFromGenerators : Prop := ∀ (K S φ : Type) [Field K] [CommRi
 
 def WeightBoundOfSlotDegreeSum : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K ι : Type) [Field K] [Fintype ι]
     [DecidableEq ι]
-  (P : JetCoeffIndex K (m + 1) ι) (d : ℕ), (∀ b ∈ P.support, ∑ l, slotDegree p b l ≤ d * p ^ m) → P ∈ weightAtMost p _ K 1 d
+  (P : WittCoordinatePolynomial K (m + 1) ι) (d : ℕ), (∀ b ∈ P.support, ∑ l, slotDegree p b l ≤ d * p ^ m) → P ∈ weightAtMost p _ K 1 d
 
 def UnitWeightSlotDegreeFormula : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (ι : Type) [Fintype ι]
     [DecidableEq ι]
   (I : WittMultiIndex fun _ : ι => m + 1), indexWeight p 1 I = (∑ l, slotDegree p I l : ℕ) / (p : ℝ) ^ m
 
 def RescalingFormulaBoundMono : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K ι : Type) [Field K] [Fintype ι]
-  (Q : JetCoeffIndex K (m + 1) ι) (D k k' : ℕ) (e : ι → ℤ) (ε N : ℕ), k ≤ k' → HasWeightedRescaling p m K Q D k e ε N →
+  (Q : WittCoordinatePolynomial K (m + 1) ι) (D k k' : ℕ) (e : ι → ℤ) (ε N : ℕ), k ≤ k' → HasWeightedRescaling p m K Q D k e ε N →
     HasWeightedRescaling p m K Q D k' e ε N
 
 def SegmentCoefficientFiltrationBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m c d : ℕ) (K S ι κ η : Type) [Field K]
     [CharP K p] [CommRing S]
   [Algebra K S] [Fintype κ] (x : CoordinateFamily p ι S) (ν : Matrix ι κ (WittVector p S))
       (w : η → WittVector p S)
-  (Q : JetCoeffIndex K (m + 1) ι) (I : WittMultiIndex fun _ : κ => m + 1), Q ∈ weightAtMost p _ K 1 d →
+  (Q : WittCoordinatePolynomial K (m + 1) ι) (I : WittMultiIndex fun _ : κ => m + 1), Q ∈ weightAtMost p _ K 1 d →
       (∀ l, WittWeightBound p K (m + 1) w c (x l)) →
   (∀ l k, WittWeightBound p K (m + 1) w c (ν l k)) →
       (segmentPoint p m x ν Q).coeff I ∈ evalSpace p K (m + 1) w (c * d : ℕ)
@@ -201,7 +201,7 @@ def FilteredSpanReindexMono : Prop := ∀ (p : ℕ) [Fact p.Prime] (K S κ κ' :
 structure Wiring.StageHypotheses {s r : ℕ} {φ : Type} (P : Wiring s r φ) (p : ℕ) [Fact p.Prime]
     (m D W T θ B e t g : ℕ)
     (K S η : Type) [Field K] [CharP K p] [Field S] [Algebra K S]
-    (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+    (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
     (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) : Prop where
   cut_parameter_bounds : P.CutParameters W T θ g
   degree_lt : D + 1 ≤ T
@@ -232,7 +232,7 @@ end Wiring
 def stageSpace {s r : ℕ} {φ : Type} (p : ℕ) [Fact p.Prime] (m Γ T θ' j : ℕ) {K S : Type} [Field K]
     [CommRing S]
     [Algebra K S] (P : Wiring s r φ) (z : SystemData2 s r φ (WittVector p S))
-        (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r)) :
+        (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r)) :
     Set S :=
   {c | ∃ I, index p m Γ I < (θ' + 1) * p ^ m ∧ P.IsStageIndex p m T j I ∧
       (segmentPoint p m z.x (P.auxiliary z j) Q).coeff I = c}
@@ -250,7 +250,7 @@ def stageThresholdBound (m D n : ℕ) : ℕ := stageWeightParameter m D n * ((n 
 def TerminalStageCoefficientBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g Γ θ' k : ℕ) (K S η : Type)
     [Field K] [CharP K p]
   [Field S] [Algebra K S] (s r : ℕ) (φ : Type) (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S)
   (I : WittMultiIndex fun _ : Fin (s + r) => m + 1),
   P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w → 2 * m + 2 ≤ Γ → m + Γ + θ' + (g + 1) ^ 3 ≤ k →
@@ -262,7 +262,7 @@ def TerminalStageCoefficientBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W 
 def LocalChartCoefficientBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g Γ θ' k : ℕ) (K S η : Type)
     [Field K] [CharP K p]
   [Field S] [Algebra K S] (s r : ℕ) (φ : Type) (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S) (j : Fin (s + 1))
   (f : φ) (I : WittMultiIndex fun _ : Fin (s + r) => m + 1),
   P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w → 2 * m + 2 ≤ Γ → m + Γ + θ' + (g + 1) ^ 3 ≤ k →
@@ -270,13 +270,13 @@ def LocalChartCoefficientBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T �
   (z.u (P.shape f).real).coeff 0 ^ ((P.shape f).sideLength2 D W * p ^ m) *
       (segmentPoint p m z.x (P.chart2 z j f) Q).coeff I ∈
     Submodule.span K {(∏ l, (z.x l).coeff 0) ^ (D * p ^ m)} *
-      evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) ((k + 2) ^ 10 : ℕ) ⊔
+      evalSpace p K (m + 1) (P.variableAssignment z (some j) f) ((k + 2) ^ 10 : ℕ) ⊔
     𝔅 * evalSpace p K (m + 1) w ((g + k + 2) ^ 10 : ℕ)
 
 def ChartTailDegreeBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g Γ θ' k : ℕ) (K S η : Type)
     [Field K] [CharP K p]
   [Field S] [Algebra K S] (s r : ℕ) (φ : Type) (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S) (j : Fin (s + 1))
   (f : φ),
   P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w → 2 * m + 2 ≤ Γ → m + Γ + θ' + (g + 1) ^ 3 ≤ k →
@@ -290,7 +290,7 @@ def ChartTailDegreeBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e 
 def StageBetaCoefficientBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g Γ θ' k : ℕ) (K S η : Type)
     [Field K] [CharP K p]
   [Field S] [Algebra K S] (s r : ℕ) (φ : Type) (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S) (j : Fin (s + 1))
   (f : φ) (I : WittMultiIndex fun _ : Fin (s + r) => m + 1),
   P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w → 2 * m + 2 ≤ Γ → m + Γ + θ' + (g + 1) ^ 3 ≤ k →
@@ -302,13 +302,13 @@ def StageBetaCoefficientBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ
   ∑ i, P.σ j i * slotDegree p I i + Finset.univ.sup (P.σ j) * p ^ m ≤ P.G j * p ^ m →
   (segmentPoint p m z.x (P.auxiliary z j) Q).coeff I ∈
     Submodule.span K {(z.β (some j) f).coeff 0 ^ p ^ m} *
-      evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) (2 * (g + k + 2) ^ 10 : ℕ) ⊔
+      evalSpace p K (m + 1) (P.variableAssignment z (some j) f) (2 * (g + k + 2) ^ 10 : ℕ) ⊔
     𝔅 * evalSpace p K (m + 1) w (2 * (g + k + 2) ^ 10 : ℕ)
 
 def BoundedStageMatrixInverse : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g : ℕ) (K S η : Type) [Field K]
     [CharP K p]
   [Field S] [Algebra K S] (s r : ℕ) (φ : Type) (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (j : Fin (s + 1)),
       P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w →
   ∃ M : Matrix (Fin (s + r)) (Fin s ⊕ Fin r) (WittVector p S), M * P.auxiliary z j = 1 ∧
@@ -318,7 +318,7 @@ def BoundedStageMatrixInverse : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ
 def StageTailBoundFromNext : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g Γ θ' k : ℕ) (K S η : Type)
     [Field K] [CharP K p]
   [Field S] [Algebra K S] (s r : ℕ) (φ : Type) (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S) (j : ℕ),
       P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w →
   2 * m + 2 ≤ Γ → m + Γ + θ' + (g + 1) ^ 3 ≤ k → P.j₁ ≤ j → j < s →
@@ -330,7 +330,7 @@ def StageTailBoundFromNext : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B 
 def ActiveKeysFromInitialStage : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g Γ θ' k : ℕ) (K S η : Type)
     [Field K] [CharP K p]
   [Field S] [Algebra K S] (s r : ℕ) (φ : Type) (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S),
       P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w →
   Γ = stageWeightParameter m D (s + r) → θ' ≤ stageThresholdBound m D (s + r) → m + Γ + θ' + (g + 1) ^ 3 ≤ k →
@@ -340,14 +340,14 @@ def ActiveKeysFromInitialStage : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T �
 def RowInterpolation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g Γ θ' k : ℕ) (K S η : Type)
     [Field K] [CharP K p]
   [Field S] [Algebra K S] (s r : ℕ) (φ : Type) (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (𝔄 : Submodule K S) (j : Fin (s + 1))
   (f : φ), P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w →
   2 * m + 2 ≤ Γ → m + Γ + θ' + (g + 1) ^ 3 ≤ k →
       ActiveKeysBounded p m Γ θ' z.x Q (𝔄 * evalSpace p K (m + 1) w ((g + k + 2) ^ 5 : ℕ)) →
   P.j₁ ≤ j.val → (∀ j' : ℕ, j.val < j' → j' ≤ s → stageSpace p m Γ T θ' j' P z Q ⊆ (𝔄 : Set S)) →
   stageSpace p m Γ T θ' j P z Q ⊆ ((Submodule.span K {(z.β (some j) f).coeff 0 ^ p ^ m} *
-      evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) ((2 * g + k + 2) ^ 11 : ℕ) ⊔
+      evalSpace p K (m + 1) (P.variableAssignment z (some j) f) ((2 * g + k + 2) ^ 11 : ℕ) ⊔
     (𝔄 ⊔ differenceEquationSpan p m k ρ z) * evalSpace p K (m + 1) w ((2 * g + k + 2) ^ 11 : ℕ) :
         Submodule K S) : Set S)
 
@@ -355,13 +355,13 @@ def GlobalStageBound (G : ℕ → ℕ → ℕ) : Prop := ∀ m D : ℕ, ∃ e �
     ∀ (p : ℕ) [Fact p.Prime] (W T θ B t g k : ℕ)
   (K S η : Type) [Field K] [CharP K p] [Infinite K] [Field S] [Algebra K S] (s r : ℕ) (φ : Type)
   (P : Wiring s r φ)
-  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : WittCoordinatePolynomial K (m + 1) (Fin s ⊕ Fin r))
   (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S),
       P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w →
   G m (D + 1) ≤ g → (g + 2) ^ 4 ≤ k → ActiveKeysBounded p m (stageWeightParameter m D (s + r))
       (stageThresholdBound m D (s + r) + 1) z.x Q 𝔅 →
   (∀ f, (z.x P.l₁).coeff 0 ^ (e * p ^ m) ∈ Submodule.span K {(z.β none f).coeff 0 ^ p ^ m} *
-      evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f) k ⊔ 𝔅 * evalSpace p K (m + 1) w k) ∧
+      evalSpace p K (m + 1) (P.variableAssignment z none f) k ⊔ 𝔅 * evalSpace p K (m + 1) w k) ∧
     ∃ y ∈ evalSpace p K (m + 1) w k, (z.x P.l₁).coeff 0 ^ (e * p ^ m) * y = 1
 
 def TerminalStageBoundReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → TangentSubstitutionFiltration → WeightBoundRelaxation → WeightBoundOfSlotDegreeSum →

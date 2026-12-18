@@ -56,38 +56,38 @@ def SolutionCurveVanishing : Prop := ∀ (𝒰 : Ultrafilter ℕ) (K : Subfield 
       ∀ f ∈ 𝒢, ∀ᶠ s in 𝓝 (0 : ℂ), MvPolynomial.aeval (x s) f = 0
 
 variable {g : ℕ}
-def eq_zero_of_posDef_conj (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) (z : Fin g → ℂ) : ℂ := thetaChar2 τ (fun i => ((c i : ℕ) : ℚ) / M) z
-def derivation_div_self_sub (M : ℕ) (τ : CoordinateFamily g) (c₁ : LayeredIndex g M) (z v : Fin g → ℂ) (c : LayeredIndex g M) : ℂ :=
-  deriv (fun s : ℂ => eq_zero_of_posDef_conj M τ c (z + s • v) / eq_zero_of_posDef_conj M τ c₁ (z + s • v)) 0
-def two_pow_d_le_D (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) (z v : Fin g → ℂ) : ℂ := deriv (logDeriv fun s : ℂ => eq_zero_of_posDef_conj M τ c (z + s • v)) 0
+def thetaCharAtLevel (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) (z : Fin g → ℂ) : ℂ := thetaChar2 τ (fun i => ((c i : ℕ) : ℚ) / M) z
+def thetaRatioDirectionalDeriv (M : ℕ) (τ : CoordinateFamily g) (c₁ : LayeredIndex g M) (z v : Fin g → ℂ) (c : LayeredIndex g M) : ℂ :=
+  deriv (fun s : ℂ => thetaCharAtLevel M τ c (z + s • v) / thetaCharAtLevel M τ c₁ (z + s • v)) 0
+def thetaDirectionalDerivLogDeriv (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) (z v : Fin g → ℂ) : ℂ := deriv (logDeriv fun s : ℂ => thetaCharAtLevel M τ c (z + s • v)) 0
 def monomialProduct (M : ℕ) (τ : CoordinateFamily g) (c₀ : LayeredIndex g M) (p q : LayeredIndex g M → ℂ) : Option (Fin 4 × LayeredIndex g M) → ℂ :=
-  fun o => o.elim (seq2 M) fun i => ![ratio_const_of_sq_eq M c₀ τ, fun c => (ratio_const_of_sq_eq M c₀ τ c)⁻¹, p, q] i.1 i.2
+  fun o => o.elim (seq2 M) fun i => ![valueRatio M c₀ τ, fun c => (valueRatio M c₀ τ c)⁻¹, p, q] i.1 i.2
 def ThetaAdditionFormula : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M → ∀ a b c c' : LayeredIndex g M, (∀ i, 2 ∣ (a i : ℕ) + b i + c i + c' i) →
   ∃ (n : (SymplecticIndex g → Fin 2) → ℕ) (p : (SymplecticIndex g → Fin 2) → Fin 4 → LayeredIndex g M), ∀ τ ∈ siegelProof g, ∀ z w,
-    2 ^ g * (eq_zero_of_posDef_conj M τ a (z + w) * eq_zero_of_posDef_conj M τ b (z - w) * bound_of_combined_polynomial_families M τ c * bound_of_combined_polynomial_families M τ c') = ∑ η, seq2 M ^ n η *
-      (eq_zero_of_posDef_conj M τ (p η 0) z * eq_zero_of_posDef_conj M τ (p η 1) z * eq_zero_of_posDef_conj M τ (p η 2) w * eq_zero_of_posDef_conj M τ (p η 3) w)
+    2 ^ g * (thetaCharAtLevel M τ a (z + w) * thetaCharAtLevel M τ b (z - w) * thetaConstantAtLevel M τ c * thetaConstantAtLevel M τ c') = ∑ η, seq2 M ^ n η *
+      (thetaCharAtLevel M τ (p η 0) z * thetaCharAtLevel M τ (p η 1) z * thetaCharAtLevel M τ (p η 2) w * thetaCharAtLevel M τ (p η 3) w)
 def DerivationFromBoundedRelations : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M → ∀ (Z : Set (LayeredIndex g M)) (c₀ c₁ : LayeredIndex g M),
   ∃ (𝒟 : LayeredIndex g M → LayeredIndex g M → MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ) (W : MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ),
-    ∀ τ ∈ siegelProof g, {c | bound_of_combined_polynomial_families M τ c = 0} = Z → c₀ ∉ Z → ∀ z v, eq_zero_of_posDef_conj M τ c₁ z ≠ 0 →
-      (∀ c, derivation_div_self_sub M τ c₁ z v c = ∑ b, MvPolynomial.aeval (monomialProduct M τ c₀ 0 fun e => eq_zero_of_posDef_conj M τ e z / eq_zero_of_posDef_conj M τ c₁ z) (𝒟 c b) *
-        derivation_div_self_sub M τ c₀ 0 v b) ∧ two_pow_d_le_D M τ c₁ z v - two_pow_d_le_D M τ c₀ 0 v =
-        MvPolynomial.aeval (monomialProduct M τ c₀ (derivation_div_self_sub M τ c₀ 0 v) fun e => eq_zero_of_posDef_conj M τ e z / eq_zero_of_posDef_conj M τ c₁ z) W
+    ∀ τ ∈ siegelProof g, {c | thetaConstantAtLevel M τ c = 0} = Z → c₀ ∉ Z → ∀ z v, thetaCharAtLevel M τ c₁ z ≠ 0 →
+      (∀ c, thetaRatioDirectionalDeriv M τ c₁ z v c = ∑ b, MvPolynomial.aeval (monomialProduct M τ c₀ 0 fun e => thetaCharAtLevel M τ e z / thetaCharAtLevel M τ c₁ z) (𝒟 c b) *
+        thetaRatioDirectionalDeriv M τ c₀ 0 v b) ∧ thetaDirectionalDerivLogDeriv M τ c₁ z v - thetaDirectionalDerivLogDeriv M τ c₀ 0 v =
+        MvPolynomial.aeval (monomialProduct M τ c₀ (thetaRatioDirectionalDeriv M τ c₀ 0 v) fun e => thetaCharAtLevel M τ e z / thetaCharAtLevel M τ c₁ z) W
 def LocalDerivativeMatrixBound : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M → ∃ n : ℕ, ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) (c₀ c₁ : LayeredIndex g M) (z : Fin g → ℂ)
-  (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (κ : ℝ), seq2 M ∈ k → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → eq_zero_of_posDef_conj M τ c₁ z ≠ 0 →
-  (∀ c, (u c : ℂ) = ratio_const_of_sq_eq M c₀ τ c ∧ (x c : ℂ) = eq_zero_of_posDef_conj M τ c z / eq_zero_of_posDef_conj M τ c₁ z ∧ v (x c) ≤ 1) → 0 ≤ κ →
+  (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (κ : ℝ), seq2 M ∈ k → thetaConstantAtLevel M τ c₀ ≠ 0 → thetaCharAtLevel M τ c₁ z ≠ 0 →
+  (∀ c, (u c : ℂ) = valueRatio M c₀ τ c ∧ (x c : ℂ) = thetaCharAtLevel M τ c z / thetaCharAtLevel M τ c₁ z ∧ v (x c) ≤ 1) → 0 ≤ κ →
   (∀ p q, v (p + q) ≤ Real.exp κ * max (v p) (v q)) → ∃ A : Matrix (LayeredIndex g M) (LayeredIndex g M) k,
     (∀ b c, v (A b c) ≤ Real.exp (n * (κ + posLog (v 2⁻¹) + ∑ e, (posLog (v (u e)) + posLog (v (u e)⁻¹))))) ∧
-    ∀ w b, derivation_div_self_sub M τ c₀ 0 w b = ∑ c, (A b c : ℂ) * derivation_div_self_sub M τ c₁ z w c
-def GaloisEquivarianceOfCharpoly : Prop := ∀ g, FrobeniusData fun M => ∀ r (𝒰 : Ultrafilter ℕ) (T : ℕ → CoordinateFamily (g + r)) (hXi3 : ℕ → PreservesUpper g r M × PreservesUpper g r M → ℂ)
+    ∀ w b, thetaRatioDirectionalDeriv M τ c₀ 0 w b = ∑ c, (A b c : ℂ) * thetaRatioDirectionalDeriv M τ c₁ z w c
+def GaloisEquivarianceOfCharpoly : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (𝒰 : Ultrafilter ℕ) (T : ℕ → CoordinateFamily (g + r)) (hXi3 : ℕ → PreservesUpper g r M × PreservesUpper g r M → ℂ)
   (δ : Derivation ℤ (Germ (𝒰 : Filter ℕ) ℂ) (Germ (𝒰 : Filter ℕ) ℂ)), (∀ m, T m ∈ siegelBlockMatrices g r) →
-  (∀ j, δ (fun m => mem_roots_map_of_eval_eq_zero (MixedShimura2.co M (T m)) j : ℕ → ℂ) = (fun m => hXi3 m j : ℕ → ℂ)) →
+  (∀ j, δ (fun m => coordinateRatio (MixedShimura2.co M (T m)) j : ℕ → ℂ) = (fun m => hXi3 m j : ℕ → ℂ)) →
   (∀ c c' m, hXi3 m ((none, c), (none, c')) = 0) → ∀ᶠ m in (𝒰 : Filter ℕ), ∃ Δ : CoordinateFamily (g + r), Δ.IsSymm ∧ tau2 Δ = 0 ∧
-    ∀ j, MixedShimura2.co M (T m) j.2 ≠ 0 → HasDerivAt (fun s : ℂ => mem_roots_map_of_eval_eq_zero (MixedShimura2.co M (T m + s • Δ)) j) (hXi3 m j) 0
+    ∀ j, MixedShimura2.co M (T m) j.2 ≠ 0 → HasDerivAt (fun s : ℂ => coordinateRatio (MixedShimura2.co M (T m + s • Δ)) j) (hXi3 m j) 0
 def ThetaMonomialRationality : Prop := consistentBlockSum fun g r M 𝔲 D => (∀ T ∈ siegelBlockMatrices g r, ∀ (k : ComplexSubfield) (e : PreservesUpper g r M → ℤ), seq2 M ∈ k →
-    (∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k) → ∑ j, e j = 0 → (∀ S ∈ 𝔲, ∑ j, (e j : ℚ) * j.1.elim 0 (mul_le_shifted_ack_pow S) = 0) →
+    (∀ i, coordinateRatio (D.θ T) i ∈ k) → ∑ j, e j = 0 → (∀ S ∈ 𝔲, ∑ j, (e j : ℚ) * j.1.elim 0 (pairIndicatorQuadraticValue S) = 0) →
       ∏ j, MixedShimura2.co M T j ^ e j ∈ k) ∧
   ∀ i i', (∃ T ∈ siegelBlockMatrices g r, D.θ T i * D.θ T i' ≠ 0) → ∑ j, D.α i j = ∑ j, D.α i' j ∧
-    ∀ S ∈ 𝔲, ∑ j, ((D.α i j : ℚ) - D.α i' j) * j.1.elim 0 (mul_le_shifted_ack_pow S) = 0
+    ∀ S ∈ 𝔲, ∑ j, ((D.α i j : ℚ) - D.α i' j) * j.1.elim 0 (pairIndicatorQuadraticValue S) = 0
 def DeterminantRatioDichotomy : Prop := ∀ (F : Type) [Field F] (k₀ : Subfield F) (ρ a : ℕ) (α β : Type) [Fintype α] [Fintype β]
   (Ω : α → Fin ρ → F) (l : β → Fin ρ → F), (Matrix.of Ω).rank = a → (Matrix.of (Sum.elim Ω l)).rank = ρ → 0 < ρ →
   (∀ I I' : Fin ρ → α ⊕ β, (∀ j, ((I j).isLeft = true ↔ (j : ℕ) < a) ∧ ((I' j).isLeft = true ↔ (j : ℕ) < a)) →
@@ -95,11 +95,11 @@ def DeterminantRatioDichotomy : Prop := ∀ (F : Type) [Field F] (k₀ : Subfiel
   (∃ x : Fin ρ → F, x ≠ 0 ∧ (∀ b, Ω b ⬝ᵥ x = 0) ∧ ∀ b, l b ⬝ᵥ x ∈ k₀) ∨ ∃ (X : Matrix (Fin ρ) (Fin ρ) F) (I : Fin ρ → α),
     Matrix.of (fun j => Ω (I j)) * X = 1 ∧ ∀ b j, (Matrix.of Ω * X) b j ∈ k₀
 def selectByKeyOrder (N : ℕ) (τ : CoordinateFamily g) (z : Fin g → ℂ) (I : Option (Fin g) → LayeredIndex g N) : ℂ :=
-  (Matrix.of fun i j : Option (Fin g) => j.elim (eq_zero_of_posDef_conj N τ (I i) z) fun l =>
-    deriv (fun s : ℂ => eq_zero_of_posDef_conj N τ (I i) (z + s • Pi.single l 1)) 0).det
+  (Matrix.of fun i j : Option (Fin g) => j.elim (thetaCharAtLevel N τ (I i) z) fun l =>
+    deriv (fun s : ℂ => thetaCharAtLevel N τ (I i) (z + s • Pi.single l 1)) 0).det
 def WronskianNonvanishingBounds : Prop := ∀ g, ∃ N : ℕ, 0 < N ∧ 8 ∣ N ∧ (∀ τ ∈ siegelProof g, ∀ z, selectByKeyOrder N τ z ≠ 0) ∧
-  (∀ M, 0 < M → N ∣ M → ∃ c : ℝ, ∀ τ ∈ siegelProof g, ∀ l : SymplecticIndex g → ℤ, HasBoundedAnnihilatingPolynomial (bound_of_combined_polynomial_families M τ) → HasBoundedAnnihilatingPolynomial (selectByKeyOrder N τ (remaining_condition τ fun i => l i / M)) →
-    (g + 2) * projectiveHeight (bound_of_combined_polynomial_families M τ) ≤ projectiveHeight (selectByKeyOrder N τ (remaining_condition τ fun i => l i / M)) + c) ∧
+  (∀ M, 0 < M → N ∣ M → ∃ c : ℝ, ∀ τ ∈ siegelProof g, ∀ l : SymplecticIndex g → ℤ, HasBoundedAnnihilatingPolynomial (thetaConstantAtLevel M τ) → HasBoundedAnnihilatingPolynomial (selectByKeyOrder N τ (remaining_condition τ fun i => l i / M)) →
+    (g + 2) * projectiveHeight (thetaConstantAtLevel M τ) ≤ projectiveHeight (selectByKeyOrder N τ (remaining_condition τ fun i => l i / M)) + c) ∧
   ∀ (M k r : ℕ) (𝒮 : Finset (MvPolynomial (Fin r × LayeredIndex g N) ℂ)), ∀ τ ∈ siegelProof g, 0 < M → N * k.factorial ∣ M →
     ∑ H ∈ 𝒮, H.totalDegree ≤ k → (∀ H ∈ 𝒮, (∃ d : Fin r → ℕ, H.IsWeightedHomogeneous (fun v => Pi.single v.1 1) d) ∧
       ∃ p : Fin r → SymplecticIndex g → ℝ, MvPolynomial.eval (fun v => thetaAtLevel N τ (p v.1) v.2) H ≠ 0) →

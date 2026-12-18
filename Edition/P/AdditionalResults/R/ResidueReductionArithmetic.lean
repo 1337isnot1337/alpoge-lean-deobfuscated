@@ -75,7 +75,7 @@ theorem localPairing (reductionAxioms_holds : ReductionAxioms 𝕜) (residue_deg
     ⟨o.bounded_of_le9.1.ge (hScaledBound a h).1, (congrArg o.β (hScaledBound a h).2).trans (o.bounded_of_le9.2 _)⟩
   have hMemFrobSpan : ∀ {V : Submodule 𝕜 L} {x}, x ∈ V → residueImage2 _ x ∈ residueImageSpan (W 𝕜 p) (W L p) V := fun h => subset_span ⟨_, h, rfl⟩
   have hFrobSpanMono : ∀ {V : Submodule 𝕜 L}, V ≤ U → residueImageSpan (W 𝕜 p) (W L p) V ≤ residueImageSpan _ _ U := fun h => span_mono (Set.image_mono h)
-  have := normalize_with_positions (τ := o.β.toAddMonoidHom.comp (Algebra.trace (upperThreshold (W K p)) (upperThreshold (W L p))).toAddMonoidHom) (d := residueImage2 _ d) (e := e) hp hC.lin
+  have := pow_three_mul_map_mem_mul_of_mem_pow_mul (τ := o.β.toAddMonoidHom.comp (Algebra.trace (upperThreshold (W K p)) (upperThreshold (W L p))).toAddMonoidHom) (d := residueImage2 _ d) (e := e) hp hC.lin
     hC.mon hC.gen o.β.range (by
       rintro _ ⟨c, rfl⟩ x
       exact (congrArg o.β (map_smul (Algebra.trace _ _) c x)).trans (map_mul _ _ _))

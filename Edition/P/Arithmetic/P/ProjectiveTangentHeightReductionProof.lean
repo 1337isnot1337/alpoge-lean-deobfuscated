@@ -66,7 +66,7 @@ theorem quotient_derivative_height_bound (hSetup26 : FinitePlaceRamificationDisc
         by_cases hya : D.y a = 0
         · rw [D.t_apply, hya, zero_div, logHeight₁_zero]
           positivity
-        · have h := hV2 (D.ratio_const_of_sq_eq a hya)
+        · have h := hV2 (D.baseRatioIndex a hya)
           rw [← D.filtration_of_ne_zero V a hya, hNonzero a] at h
           rcases h with h | h
           · exact absurd rfl h

@@ -10,7 +10,7 @@ import P.AdditionalResults.F.FiniteLogJacobianDerivativeBounds
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas
 open MvPolynomial Module BoundContext SupplementaryConditions
 noncomputable section
 variable {L : Type} [Field L] {N : ℕ}
@@ -21,4 +21,4 @@ def isFormMonomial (Φ : Fin (N + 1) → ProjPolynomial L N) (a b : ℕ) (g : Pr
   ∃ (p : Fin a → Fin (N + 1)) (q : Fin b → Fin (N + 1)), g = (∏ i, Φ (p i)) * ∏ i, X (q i)
 
 end
-end SupportingContext.ContainsSpecialLinear2
+end SupportingContext.HeightAndValuationLemmas

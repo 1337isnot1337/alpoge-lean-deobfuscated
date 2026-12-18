@@ -12,7 +12,7 @@ import P.PureShimura.E.ExponentialOrbitDescriptions
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix NumberField PureShimura2.L PureShimura2.E.Estimates31
 open W (isIrreducibleDatum boundedIntegralGeneratorData)
 open NormedSpace (exp)
@@ -47,7 +47,7 @@ theorem weighted_projection_power_sum_mem {π : Fin 5 → SquareMatrix D.n ℝ} 
   rw [← Finset.mul_sum, s, mul_one, ← ad_mulVec_of_mem l1]
   exact exp_ad_preserves_domain D _
 
-theorem exists_small_congruence_power_combination (s : isIrreducibleDatum D) (b : ContainsSpecialLinear2 D) {a : D.NilpotentConeData} (g : H.HasGradingProjectors a) {P : ℕ} (P0 : 0 < P) {δ : ℝ} (δ0 : 0 < δ) :
+theorem exists_small_congruence_power_combination (s : isIrreducibleDatum D) (b : HasNonscalarAdjointCommutant D) {a : D.NilpotentConeData} (g : H.HasGradingProjectors a) {P : ℕ} (P0 : 0 < P) {δ : ℝ} (δ0 : 0 < δ) :
     ∃ (ι : Type) (_ : Fintype ι) (γ : ι → IntGL D.n) (η : ι → SquareMatrix D.n ℚ) (c : ι → ℚ), (∀ i, γ i ∈ D.level2 3 ∧ 0 ≤ c i ∧ η i ∈ boundedIntegralGeneratorData D ∧
       ∀ j, castMap2 (γ i ^ P) *ᵥ matrixCentralizer (a.N j) = η i *ᵥ matrixCentralizer (a.N j)) ∧ ∑ i, (c i : ℝ) ≤ δ ∧ ∑ i, c i • η i = 1 ∧
         ∀ ω ∈ boundedIntegralGeneratorData D, ∃ r : ι → ℚ, ∑ i, r i • η i = ω := by
@@ -121,4 +121,4 @@ theorem exists_small_congruence_power_combination (s : isIrreducibleDatum D) (b 
   obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).1 (hEnergyAux.ge (Submodule.mem_top : x ∈ _))
   exact ⟨r, by rw [hSumComm, hr]⟩
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

@@ -123,7 +123,7 @@ theorem recursive_cover_bound_le {c₁ c₂ : ℕ → ℕ} (b₁ : ∀ s, c₁ s
     rw [eB]
     exact Control.mono (Control.add (Control.mul (Control.mono h5 (Nat.le_succ _)) (Control.succ_of_scale_by_q h4 (by norm_num) (by norm_num)) (by norm_num)) (Control.mono (Control.add h5 h4 (by norm_num)) (Nat.le_succ _)) (by norm_num)) (by omega)
 
-theorem cast_val_of_dvd (uniform_box_bound_of_inputs : UniformPoints2.Y.UniformBoxBoundFromDominance) (decomposition_projection_bounds : UniformPoints2.Y.ComponentAndLinearImageBounds) : UniformPoints2.Y.PeriodRepresentationOfChartBounds := fun v w => by
+theorem bounded_nondominating_cover_of_ratio_generation (uniform_box_bound_of_inputs : UniformPoints2.Y.UniformBoxBoundFromDominance) (decomposition_projection_bounds : UniformPoints2.Y.ComponentAndLinearImageBounds) : UniformPoints2.Y.BoundedNondominatingIrreducibleCover := fun v w => by
   obtain ⟨c₂, b₂, h₂⟩ := uniform_box_bound_of_inputs v w
   obtain ⟨c₁, b₁, h₁⟩ := decomposition_projection_bounds
   refine ⟨fun s => DegreeBound2 c₁ c₂ (s + 1) s, fun s => ?_, fun s k _ _ _ N hN t ht X hX => ?_⟩

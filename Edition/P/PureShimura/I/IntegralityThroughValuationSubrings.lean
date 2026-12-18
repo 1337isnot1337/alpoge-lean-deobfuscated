@@ -27,7 +27,7 @@ theorem isIntegralElem_iff_forall_valuationSubring {A : Type} [CommRing A] (r : 
   ⟨fun h O => AsympMonotone.T.mem_valuation_subring_of_integral3 h O, AsympMonotone.T.isIntegral_of_valuation⟩
 theorem hMax2 {ι : Type} [Fintype ι] (O : ValuationSubring κ) (u : ι → κ) (h : ∃ i, u i ≠ 0) {y : κ} (e : O.valuation y = 1) :
     ∃ l, u l ≠ 0 ∧ O.valuation (u l * (y / u l)) = 1 ∧ ∀ i, u i * (y / u l) ∈ O :=
-  (scale_transfer_props O u h).imp fun l a => ⟨a.1, by rwa [mul_div_cancel₀ _ a.1], fun i => by
+  (exists_div_mem_valuationSubring O u h).imp fun l a => ⟨a.1, by rwa [mul_div_cancel₀ _ a.1], fun i => by
     rw [mul_div_left_comm]; exact mul_mem (valuation_eq_one_iff6.1 e).2.1 (a.2 i)⟩
 
 theorem isIntegralElem_of_pow_mul_mem (G : TaggedIndex m V p) (R : LevelFunction r) (cp : m.MonomialRadical V) {j : ℕ} {b : κ} (d : iteratedPderiv4 r j b)

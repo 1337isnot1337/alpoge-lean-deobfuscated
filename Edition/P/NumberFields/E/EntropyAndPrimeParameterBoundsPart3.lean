@@ -325,7 +325,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
   · change 1 ≤ 2 ^ (U + 2)
     exact Nat.one_le_two_pow
   · change ∀ q, 0 ≤ q → q ≤ 300 * Real.exp (-10 * t) →
-      (U : ℝ) * ((2 ^ (U + 2) : ℕ) : ℝ) * S.conditionalEntropy_le_error_bound q ≤ (S.lam : ℝ) / (U : ℝ) ^ 5 / 10
+      (U : ℝ) * ((2 ^ (U + 2) : ℕ) : ℝ) * S.entropyErrorBound q ≤ (S.lam : ℝ) / (U : ℝ) ^ 5 / 10
     intro q hqPos2 hq
     have hxt : 2 + 11 * (n : ℝ) * t ≤ t ^ 2 := by linarith
     have h2u : 2 * (U : ℝ) ≤ t := by
@@ -334,7 +334,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
     have hs := sqrt_bin_entropy_add_error_le hu hN1 hNe hn1 hnLeU (hUPowLe 20 (by norm_num)) h2u hxt hqPos2 hq
     rw [← hN.logP2, ← hAbove] at hs
     have hc0 : (0 : ℝ) < 40 * (U : ℝ) ^ 6 * ((2 ^ (U + 2) : ℕ) : ℝ) * n := by positivity
-    unfold IntervalDimensionModel.conditionalEntropy_le_error_bound
+    unfold IntervalDimensionModel.entropyErrorBound
     calc (U : ℝ) * ((2 ^ (U + 2) : ℕ) : ℝ) *
           (4 * ((S.lam : ℝ) * n) * √(Real.binEntropy q + q * (n * S.logP2)))
         ≤ (U : ℝ) * ((2 ^ (U + 2) : ℕ) : ℝ) *

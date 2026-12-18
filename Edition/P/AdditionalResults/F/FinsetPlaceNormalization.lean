@@ -8,15 +8,15 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 Pointwise Classical
+open MvPolynomial IntermediateField Filter ArithmeticBackground Pointwise Classical
 noncomputable section
 variable {κ Φ : Type} [Field κ] [Field Φ] [Algebra κ Φ]
 
 
 def HasNonzeroElement (a : Finset Φ) : Prop := ∃ x ∈ a, x ≠ 0
 def finsetRatios (a : Finset Φ) : Set Φ := embed2 fun x : a => (x : Φ)
-def exists_prime_valuation_of_not_integral (v : IndexSet κ Φ) (a : Finset Φ) : ℤ := WithZero.log (a.sup v.val)
-def normalizedRestriction (v : IndexSet κ Φ) (a : Finset Φ) : Finset (ControlData v) := a.image fun x => reduce2 v (x * v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v a)
+def logSupValuation (v : IndexSet κ Φ) (a : Finset Φ) : ℤ := WithZero.log (a.sup v.val)
+def normalizedRestriction (v : IndexSet κ Φ) (a : Finset Φ) : Finset (ControlData v) := a.image fun x => reduce2 v (x * v.uniformizer ^ logSupValuation v a)
 
 end
 end BoundContext

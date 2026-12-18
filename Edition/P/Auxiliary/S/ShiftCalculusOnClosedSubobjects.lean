@@ -100,16 +100,16 @@ private theorem shift_finset_sup (t : ℝ) {J : Type} (s : Finset J) {A : J → 
   | empty => exact shift_bot t
   | insert j s _ ih => rw [Finset.sup_insert, Finset.sup_insert, shift_sup t (h j) (finset_sup_mem_closed s h), ih]
 theorem matrixSpan_mem_closed (v : Matrix ι κ ℤ) {V : κ → T.Sub Unit} (h : ∀ i, V i ∈ T.C Unit) :
-    SubmoduleModel.Sub.span_bounded_elements_eq_top v V ∈ T.C ι :=
+    SubmoduleModel.Sub.columnImageSpan v V ∈ T.C ι :=
   finset_sup_mem_closed _ fun i => T.mapMem _ _ (h i)
 theorem shift_matrixSpan (t : ℝ) (v : Matrix ι κ ℤ) {V : κ → T.Sub Unit} (h : ∀ i, V i ∈ T.C Unit) :
-    T.scale2 t (SubmoduleModel.Sub.span_bounded_elements_eq_top v V) = SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => T.scale2 t (V i) := by
-  unfold SubmoduleModel.Sub.span_bounded_elements_eq_top
+    T.scale2 t (SubmoduleModel.Sub.columnImageSpan v V) = SubmoduleModel.Sub.columnImageSpan v fun i => T.scale2 t (V i) := by
+  unfold SubmoduleModel.Sub.columnImageSpan
   rw [shift_finset_sup t Finset.univ (A := fun i => SubmoduleModel.Sub.mapVector (fun j => v j i) (V i)) fun i =>
     T.mapMem _ _ (h i)]
   exact Finset.sup_congr rfl fun i _ => shift_map t _ (h i)
 private theorem pow_eq_ones [DecidableEq ι] (n : T.Sub Unit) :
-    n.pow ι = SubmoduleModel.Sub.span_bounded_elements_eq_top (1 : Matrix ι ι ℤ) fun _ => n := by
+    n.pow ι = SubmoduleModel.Sub.columnImageSpan (1 : Matrix ι ι ℤ) fun _ => n := by
   refine le_antisymm ?_ (Finset.sup_le fun j _ => ?_)
   · rw [SubmoduleModel.Sub.pow_eq_finset_inf_comap]
     refine SubmoduleModel.Sub.inf_comap_le_of_sum_eq_one (fun j => selectionMatrix ℤ fun _ : Unit => j)

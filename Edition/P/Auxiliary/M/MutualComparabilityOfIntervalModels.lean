@@ -1,7 +1,7 @@
 /- Reading edition
-Defines when subspaces of two interval models arising from rank realizations with equal
-ranks correspond, and proves this correspondence is preserved by lattice operations,
-spans, jumps and generation.
+Defines MutuallyComparable subspaces of two interval models via CorrespondingSubmodules.
+Shows equal ranks preserve rel, and under SharedIntervalData preserves relativeDimension,
+lattice ops, map, comap, spans, preimages, products, BasicGenerated, and ray cuts.
 -/
 
 module
@@ -38,14 +38,14 @@ theorem mass_eq (hN : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → T
   obtain ⟨X, X', hX, ⟨h₁, h₂, rfl⟩, h₁', h₂', rfl⟩ := h
   obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hYPrimeLe, rfl⟩ := h₀
   rw [W.rel_read_eq ι _ _ h₁ h₂ h₃ h₄, W'.rel_read_eq ι _ _ h₁' h₂' h₃' hYPrimeLe,
-    CorrespondingSubmodules.rel_eq_of_mem_graphClosure (c := 1) (fun b a m => by rw [hN, one_mul]) hX hY, ENNReal.coe_one, one_mul]
+    CorrespondingSubmodules.rel_eq_mul_of_rank_eq_mul (c := 1) (fun b a m => by rw [hN, one_mul]) hX hY, ENNReal.coe_one, one_mul]
 
 theorem sup2 {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') :
     MutuallyComparable k₀ W W' ι (S ⊔ T) (S' ⊔ T') := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, rfl⟩, h₁', h₂', rfl⟩ := h
   obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hYPrimeLe, rfl⟩ := h₀
-  exact ⟨X ⊔ Y, X' ⊔ Y', hX.sup hY, ⟨le_sup_of_le_left h₁, sup_le h₂ h₄, W.read_inf ι _ _ h₁ h₂ h₃ h₄⟩,
-    le_sup_of_le_left h₁', sup_le h₂' hYPrimeLe, W'.read_inf ι _ _ h₁' h₂' h₃' hYPrimeLe⟩
+  exact ⟨X ⊔ Y, X' ⊔ Y', hX.sup hY, ⟨le_sup_of_le_left h₁, sup_le h₂ h₄, W.read_sup ι _ _ h₁ h₂ h₃ h₄⟩,
+    le_sup_of_le_left h₁', sup_le h₂' hYPrimeLe, W'.read_sup ι _ _ h₁' h₂' h₃' hYPrimeLe⟩
 
 theorem inf2 {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') :
     MutuallyComparable k₀ W W' ι (S ⊓ T) (S' ⊓ T') := by
@@ -88,7 +88,7 @@ theorem top_unit : MutuallyComparable k₀ W W' Unit ⊤ ⊤ := by
   exact ⟨_, _, hc, ⟨(pow_unit B).le.trans L.le, (pow_unit A).ge, (congrArg _ (pow_unit A).symm).trans (W.read_pow_top _)⟩,
     (pow_unit B').le.trans L.le', (pow_unit A').ge, (congrArg _ (pow_unit A').symm).trans (W'.read_pow_top _)⟩
 
-theorem map_const_bot (ι : Type) [Fintype ι] : MutuallyComparable k₀ W W' ι ⊥ ⊥ := by
+theorem bot (ι : Type) [Fintype ι] : MutuallyComparable k₀ W W' ι ⊥ ⊥ := by
   have h := L.map (W := W) (W' := W') (0 : Matrix ι Unit ℚ) L.top_unit
   have e : ∀ (M : SubmoduleModel.{0} ℚ), (⊤ : M.Sub Unit).map (0 : Matrix ι Unit ℚ) = ⊥ := fun M =>
     le_bot_iff.1 (map_le_iff_le_comap3.2 (comap_zero2 _).ge)
@@ -98,7 +98,7 @@ theorem finset_sup3 {J : Type} (s : Finset J) {S : J → W.N.Sub ι} {S' : J →
     (h : ∀ j, MutuallyComparable k₀ W W' ι (S j) (S' j)) : MutuallyComparable k₀ W W' ι (s.sup S) (s.sup S') := by
   classical
   induction s using Finset.induction_on with
-  | empty => exact L.map_const_bot ι
+  | empty => exact L.bot ι
   | insert j s _ ih => rw [Finset.sup_insert, Finset.sup_insert]; exact (h j).sup2 ih
 
 theorem span2 (q : Matrix μ ι ℚ) {U : ι → W.N.Sub Unit} {U' : ι → W'.N.Sub Unit}
@@ -129,33 +129,33 @@ theorem finset_inf2 {J : Type} (s : Finset J) {S : J → W.N.Sub ι} {S' : J →
   | empty => exact L.top ι
   | insert j s _ ih => rw [Finset.inf_insert, Finset.inf_insert]; exact (h j).inf2 ih
 
-theorem importedIteratedJumpAckermannBound (p : Matrix κ μ ℚ) {K : κ → W.N.Sub Unit} {K' : κ → W'.N.Sub Unit}
+theorem mutuallyComparable_matrixPreimage (p : Matrix κ μ ℚ) {K : κ → W.N.Sub Unit} {K' : κ → W'.N.Sub Unit}
     (h : ∀ k, MutuallyComparable k₀ W W' Unit (K k) (K' k)) : MutuallyComparable k₀ W W' μ
-        (importedIteratedJumpAckermannBound p K) (importedIteratedJumpAckermannBound p K') :=
+        (matrixPreimage p K) (matrixPreimage p K') :=
   L.finset_inf2 univ fun k => L.comap2 _ (h k)
 
-theorem vectorTimesRow {S S' T T'} (hS : MutuallyComparable k₀ W W' ι S S') (hT : MutuallyComparable k₀ W W' κ T T') :
-    MutuallyComparable k₀ W W' (ι × κ) (S.vectorTimesRow T) (S'.vectorTimesRow T') := by
+theorem comparable_product {S S' T T'} (hS : MutuallyComparable k₀ W W' ι S S') (hT : MutuallyComparable k₀ W W' κ T T') :
+    MutuallyComparable k₀ W W' (ι × κ) (S.submoduleProduct T) (S'.submoduleProduct T') := by
   rw [product_eq_left_inf_right, product_eq_left_inf_right]
   exact (L.finset_inf2 univ fun _ => L.comap2 _ hS).inf2 (L.finset_inf2 univ fun _ => L.comap2 _ hT)
 
-theorem mass_eq {S S'} (h : MutuallyComparable k₀ W W' ι S S') : FiniteRankModel.size2 S = FiniteRankModel.size2 S' := by
-  rw [FiniteRankModel.size2, FiniteRankModel.size2, h.mass_eq L.hN (L.map_const_bot ι)]
+theorem mass_eq {S S'} (h : MutuallyComparable k₀ W W' ι S S') : FiniteRankModel.relativeDimension S = FiniteRankModel.relativeDimension S' := by
+  rw [FiniteRankModel.relativeDimension, FiniteRankModel.relativeDimension, h.mass_eq L.hN (L.bot ι)]
 
 theorem exists_generated_comparable {𝒰 : Set (W.N.Sub Unit)} {Q : W'.N.Sub Unit → Prop} (ht : Q ⊤) (hb : Q ⊥)
     (h𝒰 : ∀ U ∈ 𝒰, ∃ U', MutuallyComparable k₀ W W' Unit U U' ∧ Q U') {S : W.N.Sub ι} (hS : BasicGenerated 𝒰 ι S) :
     ∃ S', MutuallyComparable k₀ W W' ι S S' ∧ ∃ (κ : Type) (_ : Fintype κ) (U' : κ → W'.N.Sub Unit), (∀ k, Q (U' k)) ∧
-      ((∃ q, S' = PlanarValuation.span2 q U') ∨ ∃ p, S' = PlanarValuation.importedIteratedJumpAckermannBound p U') := by
+      ((∃ q, S' = PlanarValuation.span2 q U') ∨ ∃ p, S' = PlanarValuation.matrixPreimage p U') := by
   obtain ⟨κ, _, U, hU, hFamilyProperty⟩ := basic_generated_sum_or_preimage hS
   have : ∀ k, ∃ U', MutuallyComparable k₀ W W' Unit (U k) U' ∧ Q U' := fun k => by
     rcases hU k with h | h | h
     · exact h𝒰 _ h
     · exact ⟨⊤, h ▸ L.top_unit, ht⟩
-    · exact ⟨⊥, h ▸ L.map_const_bot Unit, hb⟩
+    · exact ⟨⊥, h ▸ L.bot Unit, hb⟩
   choose U' hU' hQ using this
   rcases hFamilyProperty with ⟨q, rfl⟩ | ⟨p, rfl⟩
   · exact ⟨_, L.span2 q hU', κ, _, U', hQ, .inl ⟨q, rfl⟩⟩
-  · exact ⟨_, L.importedIteratedJumpAckermannBound p hU', κ, _, U', hQ, .inr ⟨p, rfl⟩⟩
+  · exact ⟨_, L.mutuallyComparable_matrixPreimage p hU', κ, _, U', hQ, .inr ⟨p, rfl⟩⟩
 end SharedIntervalData
 
 theorem K_le_cut_out_le_sup (ρ : RankRealization r) (k₀ : Tag R) (γ : ℝ → C) (c b : ℝ) :

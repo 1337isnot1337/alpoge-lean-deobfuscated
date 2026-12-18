@@ -186,14 +186,14 @@ def IsPositivitySetup {X : Type} [TopologicalSpace X] {n d : ℕ} (U : BranchedD
     U.IsAdmissibleWeight2 y κ
 
 def Core : Prop := ∀ (n d M : ℕ) (X : Type) [TopologicalSpace X] (U V : BranchedDomain X (n + 1)) (y : X → ComplexVec (d + 2))
-  (κ : X → ℝ) (v : ℤ × ℤ × ℤ), IsPositivitySetup U y κ → U.ImportedBelow V (U.trivial_of_quartic_vanish y κ v) → ∀ η > (0 : ℝ), ∃ R : ℕ → ℝ,
+  (κ : X → ℝ) (v : ℤ × ℤ × ℤ), IsPositivitySetup U y κ → U.ImportedBelow V (U.integerWeightCombination y κ v) → ∀ η > (0 : ℝ), ∃ R : ℕ → ℝ,
     (∀ m : ℕ, 1 ≤ m → m * V.indexWeight + (n * V.indexWeight + (V.genericLineDegree κ - η)) / 2 ≤ (fwdDiff 1)^[n] R m) ∧
     (∀ m : ℕ, 1 ≤ m → (m : ℝ) ^ (n + 1) * V.indexWeight - (2 * n + 4) * m ^ n * ((n + 1) * V.genericLineDegree U.α) ≤ (n + 1).factorial * R m) ∧
-    ∀ m ≤ M, (n + 1).factorial * R m ≤ U.volume3 (κ + (m : ℝ) • U.trivial_of_quartic_vanish y κ v - (1 / 2 : ℝ) • energy y) + η
+    ∀ m ≤ M, (n + 1).factorial * R m ≤ U.volume3 (κ + (m : ℝ) • U.integerWeightCombination y κ v - (1 / 2 : ℝ) • energy y) + η
 
 def ScaledImportIndexBound : Prop := ∀ (n d : ℕ) (X : Type) [TopologicalSpace X] (U : BranchedDomain X (n + 1)) (y : X → ComplexVec (d + 2))
   (κ : X → ℝ), IsPositivitySetup U y κ → ∃ c : ℕ, ∀ (v : ℤ × ℤ × ℤ) (V' : BranchedDomain X (n + 1)) (l : ℕ), 0 < l →
-    U.ImportedBelow V' ((l : ℝ) • U.trivial_of_quartic_vanish y κ v) → ∃ V, U.ImportedBelow V (U.trivial_of_quartic_vanish y κ (v + ((c : ℤ), 0, 0))) ∧
+    U.ImportedBelow V' ((l : ℝ) • U.integerWeightCombination y κ v) → ∃ V, U.ImportedBelow V (U.integerWeightCombination y κ (v + ((c : ℤ), 0, 0))) ∧
       V'.indexWeight / l ^ (n + 1) + c * ((n + 1) * V'.genericLineDegree U.α / l ^ n) ≤ V.indexWeight
 
 def NonvanishingLimitCriterion : Prop := ∀ (n c : ℕ) (v : (Fin 3 → ℝ) → ℝ) (x k q : Fin 3 → ℝ) (A : ℝ), Continuous v → 0 < v x →
@@ -272,7 +272,7 @@ def DirectionalDerivativeLimitStep : Prop := ForwardDifferenceEstimates → Nonv
 def PositivityImplication : Prop := BoxEstimates → VolumeAndEffectivityProperties → DegreeLinearityAndAsymptotics → AlphaVolumeAndSlopeBound → ImportedVolumeSlopeBound → VolumeApproximationByCoverDegree → MonotonicityOfDirectionalDerivative → VolumeLipschitzAndMonotonicity →
     Dual → ConfigurationWeightAndCoverFacts → Core → ScaledImportIndexBound → NonvanishingLimitCriterion → EnergyCorrectionEffective
 
-structure AuxiliaryParameterEstimates : Prop where
+structure VolumeEstimateSteps : Prop where
   ratioData : ForwardDifferenceEstimates
   base_estimate : LocalLipschitzAndGradientClosure
   derivEstimate : MonotonicityOfDirectionalDerivative
@@ -308,7 +308,7 @@ structure AuxiliaryParameterEstimates : Prop where
   limit : DirectionalDerivativeLimitStep
   positivity : PositivityImplication
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (c : GeometricInputs2) (x : L2ExtensionFromSlice) (p : PointwiseL2Interpolation) (w : ExistsRecursiveGeneration) :
+theorem VolumeEstimateSteps.top (s : VolumeEstimateSteps) (l : BoxEstimates) (c : GeometricInputs2) (x : L2ExtensionFromSlice) (p : PointwiseL2Interpolation) (w : ExistsRecursiveGeneration) :
     EnergyCorrectionEffective := by
   have ratio_input := s.ratio_input l
   have lawExists := s.lawExists l

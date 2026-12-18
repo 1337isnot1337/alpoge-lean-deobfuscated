@@ -21,11 +21,11 @@ theorem lift_bound_for_two_point_data : DifferenceEquationsReduction := by
   have hG : Good G := hBound.1
   have hba : ∀ l, IsAlgebraic (IntermediateField.adjoin S.E (Set.range fun t : T => b t)) (b l) :=
     fun l => is_algebraic_adjoin_of_alg_of_size2 hδ.2.2.1 (hδ.2.2.2 l)
-  obtain ⟨Ω, _, _, _, _, _, i₀, i₁, xPt, t, hxh, hxo, hSpecializes, hZetaSpec, htSubset, hcard, hNormLe, hva, hyi⟩ :=
+  obtain ⟨Ω, _, _, _, _, _, i₀, i₁, xPt, t, hxh, hxo, hSpecializes, hZetaSpec, htSubset, hcard, hAlgIndepSum, hva, hyi⟩ :=
     exists_disjoint_sum_extension S Z ptZero ζ T₀ fibreInterpInt.1 fibreInterpInt.2.1 fibreInterpInt.2.2.1 fibreInterpInt.2.2.2 hZNondeg δ o b T hδ.1 hδ.2.1 hδ.2.2.1
   obtain ⟨C, _, _, _, _, _, _, _, κ, cAux, R, hκ, hOrderTauBound, hRb, hRadius, hR, hka, hDeltaLe⟩ :=
-    exists_slice_of_third_eq S hG hT hG2 hS Z ptZero ζ T₀ fibreInterpInt δ o b T hδ i₀ i₁ xPt t hxh hxo hSpecializes hZetaSpec htSubset hNormLe hva hyi
-  have hxi : AlgebraicIndependent S.E fun s : T₀ => xPt s := hNormLe.comp Sum.inl Sum.inl_injective
+    exists_slice_of_third_eq S hG hT hG2 hS Z ptZero ζ T₀ fibreInterpInt δ o b T hδ i₀ i₁ xPt t hxh hxo hSpecializes hZetaSpec htSubset hAlgIndepSum hva hyi
+  have hxi : AlgebraicIndependent S.E fun s : T₀ => xPt s := hAlgIndepSum.comp Sum.inl Sum.inl_injective
   have hCardSdiffAddLe : (T₀ \ t).card + T.card ≤ T₀.card := by
     rw [Finset.card_sdiff_of_subset htSubset]
     have := Finset.card_le_card htSubset
@@ -41,7 +41,7 @@ theorem lift_bound_for_two_point_data : DifferenceEquationsReduction := by
     fun l => ⟨⟨(hRb l).1.trans hle, fun k => ((hRb l).2 k).mono hle⟩, hRadius l⟩, ?_⟩
   intro M _ _ _ _ X x hX hx
   refine ⟨fun η y hκη hy hη hyo l => ?_, fun hM hlead => ?_⟩
-  · have hStepBound := joint_spec_of_sub_spec S δ b T hδ.2.1 hba _ ptZero xPt hxh hxo T₀ hxi κ cAux hκ hOrderTauBound t hka hCardSdiffAddLe
+  · have hJointSpec := joint_spec_of_sub_spec S δ b T hδ.2.1 hba _ ptZero xPt hxh hxo T₀ hxi κ cAux hκ hOrderTauBound t hka hCardSdiffAddLe
       hDeltaLe M X x hX hx η y hκη hy hη hyo
     obtain ⟨Q, hQ⟩ : ∃ Q, optionEquivLeft ℤ (Fin (S.r + 1)) Q = R l := ⟨_, AlgEquiv.apply_symm_apply _ _⟩
     let f : Option (Fin (S.r + 1)) → Fin (S.r + 1) ⊕ Fin (S.r + 1) := fun o => o.elim (Sum.inr l) Sum.inl
@@ -52,7 +52,7 @@ theorem lift_bound_for_two_point_data : DifferenceEquationsReduction := by
         funext o
         cases o <;> rfl
       rw [← hQ, eval_two_option_equiv_left_eq_aeval, aeval_rename, e]
-    have h0 := hStepBound (MvPolynomial.map (algebraMap ℤ S.E) (rename f Q))
+    have h0 := hJointSpec (MvPolynomial.map (algebraMap ℤ S.E) (rename f Q))
       (by rw [aeval_map_algebraMap, ← hVecProp]; exact hR l)
     rw [aeval_map_algebraMap, ← hVecProp] at h0
     exact h0

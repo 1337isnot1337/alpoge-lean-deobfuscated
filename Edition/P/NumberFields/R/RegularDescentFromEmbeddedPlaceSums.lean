@@ -173,12 +173,12 @@ private theorem small_aux_polynomial_of_embedded_place_sum (hExtension35 : heigh
     (S : SumProductState σ) (X : DerivationFrame) (c' : S.γ → X.K) (x' : σ ⊕ ν → X.K) (v' : σ → σ ⊕ ν → X.K) (embed15 : Fin X.s ≃ S.T)
     (K₀ : Type) [Field K₀] [CharZero K₀] (ι : K₀ →+* X.K) (shiftDerivation : Basis (Fin (card σ)) K₀ (Derivation ℚ K₀ K₀))
     (x₀ : σ ⊕ ν → K₀) (e : Fin (card σ) ≃ σ) (hcard : card (σ ⊕ ν) ≤ g) (hT : ∀ i, X.T i = x' (.inl (embed15 i)))
-    (hS : Sized2 (G g) X (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x')
-    (hWitness : ∀ s l, AlgOfSize2 (G^[5] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) (v' s l))
-    (hIndexJ : ∀ I, AlgOfSize2 (G^[5] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) (tangentLogMinor x' v' I))
+    (hS : Sized2 (G g) X (S.restrictedCoordinates c' (x' ∘ .inl)) c' x')
+    (hWitness : ∀ s l, AlgOfSize2 (G^[5] g) (S.restrictedCoordinates c' (x' ∘ .inl)) (v' s l))
+    (hIndexJ : ∀ I, AlgOfSize2 (G^[5] g) (S.restrictedCoordinates c' (x' ∘ .inl)) (tangentLogMinor x' v' I))
     (hfg : (⊤ : IntermediateField ℚ K₀).FG) (hx₀ : ι ∘ x₀ = x')
     (hfr : ∀ I : σ → σ ⊕ ν, ι (logJacobianDet shiftDerivation (x₀ ∘ I ∘ e)) = tangentLogMinor x' v' I) :
-    ∃ 𝒢 : Finset X.K, IsAdmissible8 (G^[30] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) 𝒢 ∧ (∀ s l, v' s l ∈ 𝒢) ∧
+    ∃ 𝒢 : Finset X.K, IsAdmissible8 (G^[30] g) (S.restrictedCoordinates c' (x' ∘ .inl)) 𝒢 ∧ (∀ s l, v' s l ∈ 𝒢) ∧
       ∀ (F : Type) [Field F] [NumberField F] (g' : ℕ) (r : ℝ), g ≤ g' → 1 ≤ g' * r →
         ∀ (z : RationalPoint2 X.K F) (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F) (c : S.γ → F), (∀ f ∈ 𝒢, f ∈ z.A) →
           (∀ l, x' l ∈ z.A ∧ z.val (x' l) = x l) → (∀ j, c' j ∈ z.A ∧ z.val (c' j) = c j) →
@@ -195,12 +195,12 @@ private theorem small_aux_polynomial_of_embedded_place_sum (hExtension35 : heigh
   have hT₀ : X.T = ι ∘ fun i => x₀ (.inl (embed15 i)) := funext fun i => by simp [hT, hx']
   have hnB : card σ + card B ≤ G^[5] g :=
     (card_add_card_le_growth2 hG B (Fintype.card_subtype_le _) hcard).trans hGLeIterFive
-  obtain ⟨famData, hFamSpec, hrel⟩ := hSR (G^[5] g) X (S.U ⊕ S.T) S.γ (σ ⊕ ν) (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x'
+  obtain ⟨famData, hFamSpec, hrel⟩ := hSR (G^[5] g) X (S.U ⊕ S.T) S.γ (σ ⊕ ν) (S.restrictedCoordinates c' (x' ∘ .inl)) c' x'
     (sized_mono4 hS hGLeIterFive) K₀ hfg ι (card σ) shiftDerivation (fun i => x₀ (.inl (embed15 i))) hT₀ B u hnB
     (fun a i => by rw [hIotaU]; exact alg_of_size_mono3 (hS.size.2.1 _) hGLeIterFive)
     (fun a => ⟨fun h0 => a.2 (by rw [← hIotaMinor, h0, map_zero]), by rw [hIotaMinor]; exact hIndexJ a.1⟩)
-  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hS.indep }
-  have hInvExceptional : ∀ l, AlgOfSize2 (G^[6] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) (x' l)⁻¹ := by
+  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.restrictedCoordinates c' (x' ∘ .inl), indep := hS.indep }
+  have hInvExceptional : ∀ l, AlgOfSize2 (G^[6] g) (S.restrictedCoordinates c' (x' ∘ .inl)) (x' l)⁻¹ := by
     intro l
     have h := (hL.1 E (G g) (x' l) (x' l) (hS.size.2.1 l) (hS.size.2.1 l)).2.2.2.1
     exact alg_of_size_mono3 h (by simpa using growth_iterate_mono17 hG (show 2 ≤ 6 by norm_num) (le_refl g))

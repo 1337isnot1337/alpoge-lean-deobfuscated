@@ -101,10 +101,10 @@ theorem dist_pushforward_line_box_le {t : ℝ≥0} (ht : t ≤ 1) (s) :
     (sub_nonneg.2 (gram_le_pushforward_gram c hK6.2 (Φ.H (projectiveVector s))))
   exact (le_abs_self _).trans (Real.abs_le_sqrt (by linarith))
 variable [IsAlgClosed K]
-theorem importedPlaneHeightTheorem (hM : M.mass2 = 1) : (p ^ 2 + p + 1) * (X.doubleLowerThreshold - p * norm2 (X.f 0) ^ 2) ≤
+theorem projectiveStarNormBound (hM : M.mass2 = 1) : (p ^ 2 + p + 1) * (X.doubleLowerThreshold - p * norm2 (X.f 0) ^ 2) ≤
     projectiveStarNorm (fun s => c.pushforward2.toFiltration3 (Φ.H (projectiveVector s)) ⊞₂ ((p : ℝ≥0) / (p + 1)) • X.h 0) ^ 2 +
       (η + 2 * ((p + 1) * √(2 * η)) * ((p + 1) * (norm2 X.vectorStarAtInfinity + η + norm2 (X.f 0)))) := by
-  have hP := Φ.importedPlaneHeightTheorem
+  have hP := Φ.projectiveStarNormBound
   set t : ℝ≥0 := (p : ℝ≥0) / (p + 1)
   have ht : t ≤ 1 := div_le_one_of_le₀ (by simp) (by positivity)
   have hNormTriangle : ∀ u v : M.F, norm2 (u ⊞₂ v) ≤ norm2 u + norm2 v := fun u v => by

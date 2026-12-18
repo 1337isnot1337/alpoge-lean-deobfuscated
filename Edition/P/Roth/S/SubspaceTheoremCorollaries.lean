@@ -1,7 +1,13 @@
 /- Reading edition
-Combines quantitative subspace-type hypotheses with component lemmas to derive explicit
-and computable bounds for recursions, rounding, polynomials, unit equations, abc-type
-sums, recurrences and binary forms.
+This module assembles assumed bounds into corollary bounds. It does not prove the
+subspace input. From an integer subspace gap it derives counting bounds with a
+recursive constant, simultaneous approximation product bounds, and root approximation
+bounds. From a uniform zero-sum proximity bound it derives a radical bound with
+constant `kappa40_2`. With the stated extra reductions it also derives unit-equation
+and abc-type bounds. It also derives recurrence zero bounds and weighted zero-sum
+height bounds. Existence versions hide the constant. Computable versions assume
+effective or computable input. A separate imported result gives the four-term exponent
+lower bound.
 -/
 
 module
@@ -164,14 +170,14 @@ theorem computable_recurrence_bound (h : ComputableZeroSumProximityBound) : Comp
   exact ⟨_, rec_bound_computable2 _ heightGapDenominator (computable_derived_ternary_bound A hA) dimBound_computable,
     recurrence_bound_of_subspace hW⟩
 
-theorem binary_form_bound_of_subspace {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) :
+theorem weighted_zero_sum_height_bound_of_subspace {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) :
     WeightedZeroSumHeightBounds (dimensionShiftedConstant (kappa40_2 A)) :=
   normal_height_bound_of_scaled_bound (explicit_constant_of_subspace hS) affine_height_coordwise_mul_bound height_basic_bounds
 
-theorem exists_binary_form_bound {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) : WeightedZeroSumBoundExistence :=
-  fun n d t hn => ⟨_, binary_form_bound_of_subspace hS n d t hn⟩
+theorem exists_weighted_zero_sum_bound {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) : WeightedZeroSumBoundExistence :=
+  fun n d t hn => ⟨_, weighted_zero_sum_height_bound_of_subspace hS n d t hn⟩
 
-theorem computable_binary_form_bound (h : ComputableZeroSumProximityBound) : ComputableWeightedZeroSumBounds := by
+theorem computable_weighted_zero_sum_bound (h : ComputableZeroSumProximityBound) : ComputableWeightedZeroSumBounds := by
   obtain ⟨A, hA, hW⟩ := h
   exact computable_bound_of_zero_sum_radical ⟨_, computable_derived_ternary_bound A hA, explicit_constant_of_subspace hW⟩
     affine_height_coordwise_mul_bound height_basic_bounds

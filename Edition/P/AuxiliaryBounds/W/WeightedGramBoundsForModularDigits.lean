@@ -163,7 +163,7 @@ theorem weighted_modular_digit_gram_bound {σ : Type} [Fintype σ] [DecidableEq 
              (coneSum Finset.univ fun α => weights8 α • partitionValue (w.A.res P)
                (pair2 (project2 (P : ℕ) (lift2 (X α))) (digitQuotient (Ω α) (v α) (X α)))) ≤
       ∑ α, (weights8 α : ℝ) * (Real.log P + n * Real.log (v α)) +
-        Fintype.card σ * (κ₂ + 2 * κ₁ + 4 * T / n + 10 * n * T * (σ₀ + 2 * conditionalEntropy_le_error_bound (2 * τ) T)) := by
+        Fintype.card σ * (κ₂ + 2 * κ₁ + 4 * T / n + 10 * n * T * (σ₀ + 2 * entropyScale (2 * τ) T)) := by
   classical
   rcases isEmpty_or_nonempty σ with hσ | ⟨⟨α₀⟩⟩
   · simp [coneSum, Finset.univ_eq_empty]
@@ -232,7 +232,7 @@ theorem weighted_modular_digit_gram_bound {σ : Type} [Fintype σ] [DecidableEq 
   set ω := coneSum Finset.univ omegaPoint with hExpDef
   set v0 := coneSum Finset.univ fun α => weights8 α • partitionValue (w.A.res P) (pair2 (project2 (P : ℕ) (lift2 (X α))) (digitQuotient (Ω α) (v α) (X α)))
     with hv0
-  set errorRadius := 2 * conditionalEntropy_le_error_bound (2 * τ) T with hErrNonneg8
+  set errorRadius := 2 * entropyScale (2 * τ) T with hErrNonneg8
   set C : ℝ := (Fintype.card σ : ℝ) with hCEq
   set δ := √C * (σ₀ + n * errorRadius) with hDeltaDef
   have hγ : pairing2 (w.A.restrictValue P y) v0 ≤ pairing2 (w.A.restrictValue P ω) v0 := by
@@ -285,7 +285,7 @@ theorem weighted_modular_digit_gram_bound {σ : Type} [Fintype σ] [DecidableEq 
   rw [Finset.card_univ, Fintype.card_fin, ArithmeticModel.norm_reduce, hJointEstimate] at hMainIneq3
   have hCNonneg : 0 ≤ C := by positivity
   have hnPos6 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hComparisonNonneg : 0 ≤ errorRadius := by rw [hErrNonneg8, conditionalEntropy_le_error_bound]; positivity
+  have hComparisonNonneg : 0 ≤ errorRadius := by rw [hErrNonneg8, entropyScale]; positivity
   have hOmegaNormSqEqSum : norm2 ω ^ 2 = ∑ α, (norm2 (S α (X α)) ^ 2 + (n : ℝ) ^ 2 * Real.log (v α) +
       2 * n * pairing2 (S α (X α)) (partitionValue w.A.toEquivariantModel (digitQuotient (Ω α) (v α) (X α))) + n * Real.log P) := hOmegaEstimate
   have hS2 : ∀ α, norm2 (S α (X α)) ^ 2 ≤ 4 * T := fun α => by

@@ -37,7 +37,7 @@ theorem exists_branch_through_point (hS : RootMonodromy) {p : ComplexVec n × �
   refine ⟨_, t, ht, mem_ball_self ?_, htp⟩
   have hd : 0 < ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ := norm_pos_iff.mpr hp.2
   have hn : 0 ≤ normSq2 p.1 := Finset.sum_nonneg fun i _ => by positivity
-  unfold PeriodRepresentation.importedHeightGapProof
+  unfold PeriodRepresentation.scaledEvalPower
   exact pow_pos (div_pos hd (pow_pos (by linarith) _)) _
 
 private theorem exists_local_section_eventually_eq (hS : RootMonodromy) (hOmegaOpen5 : IsOpen Ω) (hRootDiff : DifferentiableOn ℂ root Ω)

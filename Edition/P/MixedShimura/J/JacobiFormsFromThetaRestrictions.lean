@@ -92,7 +92,7 @@ theorem isJacobiForm_of_restriction (H : FiniteCoords) (exceptionRateNNReal : Th
     have := i γ p _ (H.mem_hom_iff_intertwines b (firstColumnMatrix n v) isSymm_zero)
     rw [H.det_den_eq_det_den_base d, H.tau_point_to_model b _ isSymm_zero, action_blockPoint_eq H d b v isSymm_zero,
       show (0 : CoordinateFamily (n + 1)) + local_rules (realMatrix (0 : ReducedFourVertexData (n + 1) ℚ)) = 0 by ext; simp [local_rules, realMatrix],
-      hSiegelProp _ (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ b)] at this
+      hSiegelProp _ (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ b)] at this
     rw [← this, ← mul_assoc, ← exp_two_pi_i_add2, mul_neg, add_neg_cancel, e0, one_mul]
   refine ((hRegimeBound g).2 Γ k m _).2 ⟨h.holomorphic.comp (f := fun (p : (Fin g → Fin g → ℂ) × (Fin g → ℂ)) i j =>
     signMatrix (Matrix.of p.1, p.2, (1 : Fin n → ℂ)) i j) (Differentiable.differentiableOn (differentiable_pi.2 fun i =>
@@ -115,23 +115,23 @@ theorem isJacobiForm_of_restriction (H : FiniteCoords) (exceptionRateNNReal : Th
   · have := law γ a 0 τ b v
     rw [show (fun i => (((0 : SymplecticIndex g → ℤ) i : ℤ) : ℝ)) = 0 by funext i; simp, add_zero, logDeriv2, zero_dotProduct, ofReal_zero,
       mul_zero, e0, one_mul] at this
-    rw [hModEq _ (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ b), hModEq τ b, this]
+    rw [hModEq _ (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ b), hModEq τ b, this]
   · have := law 1 Γ.one_mem x τ b v
     have d1 : den (1 : SubFamily g).1 τ = 1 := by
       ext i j
       simp [den, toBlocks₂₁, toBlocks₂₂, Matrix.mul_apply, one_apply]
-    rw [hMulBound6.arithmeticAction_one_apply H.routing_lower_bound, show toR (intToRat (1 : SubFamily g).1) = 1 by ext i j; simp [toR, intToRat, one_apply, apply_ite], one_mulVec, d1,
+    rw [CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound, show toR (intToRat (1 : SubFamily g).1) = 1 by ext i j; simp [toR, intToRat, one_apply, apply_ite], one_mulVec, d1,
       det_one, one_pow, one_mul] at this
     rw [hModEq τ b, hModEq τ b, this, logDeriv2]
   · obtain ⟨C, C0, b⟩ := h.rowSchedule
     choose D hD using fun x : LayeredIndex g M => exceptionRateNNReal g (fun i => ((x i : ℕ) : ℚ) / M) c c0
     obtain ⟨γ', d⟩ := H.exists_block_lift_of_integral_correction γ (0 : IsPowerProductForm g (n + 1) ℤ) isSymm_zero fun i j => ⟨0, by simp [hBoxCompat]⟩
     refine ⟨C * ‖D‖ ^ (2 * k), fun τ t hTauMem v => ?_⟩
-    have a := hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ t
+    have a := CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ t
     have t0 := H.mem_hom_iff_intertwines t (0 : IsPowerProductForm g (n + 1) ℝ) isSymm_zero
     have n0 := H.theta_norm_transform l d.gammaValid t0 k
     rw [H.tau_arithmetic_action d t0, H.det_den_eq_det_den_base d, H.tau_point_to_model t _ isSymm_zero] at n0
-    have n1 : ‖bound_of_combined_polynomial_families M τ‖ ≤ ‖D‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun x =>
+    have n1 : ‖thetaConstantAtLevel M τ‖ ≤ ‖D‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun x =>
       (hD x _ t hTauMem).trans ((le_abs_self _).trans (norm_le_pi_norm D x))
     rw [hModEq _ a]
     refine (b _ (H.mem_hom_iff_intertwines a _ isSymm_zero)).trans ?_
@@ -150,11 +150,11 @@ theorem halfIntegralWeights_closed : respectsWeights (symmetricHalfIntegralDiago
 
 theorem exists_theta_degrees (H : FiniteCoords) (b1 : hBOne) (G : Good g M c 𝒯) (blockSumEmbedding : ThetaFamilyStructure g (n + 1) M 𝒯) (D : AsympMonotone g (n + 1) M (hENondegenerate2 n)) :
     ∃ d₀ m₀ : ℕ, (∀ i, (fun T => D.θ T i) ∈ uniformAuxiliaryCoordinateData g M d₀ (symmetricHalfIntegralDiagonalSet n m₀)) ∧
-      ∀ (s : ℂ) x, degree_le_of_bounded_shear D.α (s • x) = s ^ d₀ • degree_le_of_bounded_shear D.α x := by
-  have : ∀ (o : UpperIndex (n + 1)) i, ∃ a : ℕ, mul_vec_eq_of_cm_fixed_torsion o i * mul_vec_eq_of_cm_fixed_torsion o i = a := fun o i => by
+      ∀ (s : ℂ) x, monomialMap D.α (s • x) = s ^ d₀ • monomialMap D.α x := by
+  have : ∀ (o : UpperIndex (n + 1)) i, ∃ a : ℕ, pairIndicator o i * pairIndicator o i = a := fun o i => by
     rcases o with _ | p
-    · exact ⟨0, by simp [mul_vec_eq_of_cm_fixed_torsion]⟩
-    · simp only [mul_vec_eq_of_cm_fixed_torsion, Option.elim]
+    · exact ⟨0, by simp [pairIndicator]⟩
+    · simp only [pairIndicator, Option.elim]
       split_ifs
       exacts [⟨1, by simp⟩, ⟨0, by simp⟩]
   choose degree20 hDegree22 using this
@@ -175,8 +175,8 @@ theorem exists_theta_degrees (H : FiniteCoords) (b1 : hBOne) (G : Good g M c �
     simp only [mul_one, (h i).1, (h i).2] at this
     convert this using 1
     funext T
-    simp [AsympMonotone.θ, degree_le_of_bounded_shear, Finsupp.prod]
-  · simp only [degree_le_of_bounded_shear, Finsupp.prod, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
+    simp [AsympMonotone.θ, monomialMap, Finsupp.prod]
+  · simp only [monomialMap, Finsupp.prod, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
       Finset.prod_pow_eq_pow_sum, (h i).1]
 
 theorem exists_jacobi_form_zero_locus (H : FiniteCoords) (st : ModularAndThetaFormPowerComparison) (exceptionRateNNReal : ThetaBoundAboveImaginaryFloor) (b1 : hBOne) (hRegimeBound : JacobiRealModelStatement) (G : Good g M c 𝒯) (blockSumEmbedding : ThetaFamilyStructure g (n + 1) M 𝒯)
@@ -194,9 +194,9 @@ theorem exists_jacobi_form_zero_locus (H : FiniteCoords) (st : ModularAndThetaFo
     ((hS γ (hP γ m)).2).imp fun _ x => ⟨x.1, x.2.2⟩) halfIntegralWeights_closed w fun γ m T t => by
       obtain ⟨m1, hM1Spec⟩ := (blockSumEmbedding.mem γ).1 m
       obtain ⟨s, -, hs⟩ := hM1Spec T t
-      have : eval (s ^ d₀ • degree_le_of_bounded_shear D.α (co M T)) P = (s ^ d₀) ^ k * eval (degree_le_of_bounded_shear D.α (co M T)) P :=
-        hMulBound6.evalTwo_smul_of_isHomogeneous hom (RingHom.id ℂ) (s ^ d₀) _
-      change eval (degree_le_of_bounded_shear _ _) P ^ _ = _ * eval (degree_le_of_bounded_shear _ _) P ^ _
+      have : eval (s ^ d₀ • monomialMap D.α (co M T)) P = (s ^ d₀) ^ k * eval (monomialMap D.α (co M T)) P :=
+        CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous hom (RingHom.id ℂ) (s ^ d₀) _
+      change eval (monomialMap _ _) P ^ _ = _ * eval (monomialMap _ _) P ^ _
       rw [pow_mul _ e, ← hEWitness γ m1 hM1Spec T t s hs, hs, t2, this]
       ring
   obtain ⟨s, u, x, rfl⟩ := split H hP a (fun μ h => h.1) b

@@ -88,7 +88,7 @@ theorem specialisation_height_or_exceptional {k K : Type} [Field k] [NumberField
   have hCompEq : (P.x ∘ T' : Fin P.n → P.K) = t := funext hLiftCoordinates
   have hFDiv : ∀ i, f' i / P.logJacobian2 (P.x ∘ T') ^ m = f i * (∏ l, t l) ^ m := by
     intro i
-    rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.shiftDerivation (P.x ∘ T') = jacobianDet3 shiftDerivation t from
+    rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.basisOfQDerivations (P.x ∘ T') = jacobianDet3 shiftDerivation t from
       congrArg (jacobianDet3 shiftDerivation) hCompEq]
     change f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation t / ∏ l, prependOneToSelectedCoords w w (T' l)) ^ m = _
     simp only [hLiftCoordinates]

@@ -32,7 +32,7 @@ structure EquivariantFamilyData (X : EquivariantFiltrationPair a) (ε : ℝ) whe
   mean : |(H (e p 0)).mean2| ≤ ε
   admissibleMultiplicityFamilies : ∀ i ≤ 2, sectionMassDefect (X.f i) (X.h i) (H (e p 0)) ≤ ε
   tendsto_bound2 : |pairing2 (H (e p 0)) (X.f 0) + pairing2 (H (e p 0)) (X.f 1) - (p + 1) * norm2 (X.f 0) ^ 2| ≤ ε
-  importedPlaneHeightTheorem : (p ^ 2 + p + 1) * (X.doubleLowerThreshold - p * norm2 (X.f 0) ^ 2) ≤
+  projectiveStarNormBound : (p ^ 2 + p + 1) * (X.doubleLowerThreshold - p * norm2 (X.f 0) ^ 2) ≤
     projectiveStarNorm (fun s => H (projectiveVector s) ⊞₂ ((p : ℝ≥0) / (p + 1)) • X.h 0) ^ 2 + ε
 namespace EquivariantFamilyData
 variable {X : EquivariantFiltrationPair a} {ε : ℝ} (Φ : EquivariantFamilyData X ε)
@@ -82,7 +82,7 @@ theorem exists_hom_of_kernel_preserving (i : EquivariantEmbedding a a₂) :
   · simpa only [sectionMassDefect, EquivariantFiltrationPair.f, EquivariantFiltrationPair.h, transfer_F, transfer_H, gram_toFiltration2] using Φ.admissibleMultiplicityFamilies k hk
   · simpa only [EquivariantFiltrationPair.f, transfer_F, gram_toFiltration2, normFromZero_toFiltration] using Φ.tendsto_bound2
   · simpa only [transfer_doubleLowerThreshold, EquivariantFiltrationPair.f, EquivariantFiltrationPair.h, transfer_F, transfer_H, normFromZero_toFiltration, ← toFiltration_smul2, ← map_join,
-      fiber_norm_map] using Φ.importedPlaneHeightTheorem
+      fiber_norm_map] using Φ.projectiveStarNormBound
 def map (i : EquivariantEmbedding a a₂) : EquivariantFamilyData (X.transfer3 i) ε := (Φ.exists_hom_of_kernel_preserving hM i).choose
 theorem map_H (i : EquivariantEmbedding a a₂) (j) : (Φ.map hM i).H j = i.toFiltration3 (Φ.H j) :=
   (Φ.exists_hom_of_kernel_preserving hM i).choose_spec j

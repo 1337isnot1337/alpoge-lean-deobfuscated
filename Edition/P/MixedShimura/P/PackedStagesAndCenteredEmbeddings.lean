@@ -7,7 +7,7 @@ automorphisms act on truncated theta values.
 import P.MixedShimura.C.CountingCriterionCoordinateFacts
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -91,7 +91,7 @@ theorem packed_stages_mul_left_right (h : IsCongruentUpToUnit l b x y) (A B : Ma
   exact packed_stages_iff.2 ⟨s, a1, a2, by simp only [map_mul, a3, mul_smul_comm, smul_mul_assoc]⟩
 end
 theorem height_comparison_of_packed {L : ℕ} {𝔲 : Sub r} {T T' : CoordinateFamily (g + r)} {t : CaseIndex g r M} (a b : MatrixFamily (g + r) ℤ) (h : IsCongruentUpToUnit L t.isLeft a b)
-    (p : first_height_le_second_height L 𝔲 T T' t b) : first_height_le_second_height L 𝔲 T T' t a := by
+    (p : CaseMatrixCondition L 𝔲 T T' t b) : CaseMatrixCondition L 𝔲 T T' t a := by
   obtain ⟨s, -, a2, a3⟩ := packed_stages_iff.1 h
   rcases t with t | t <;> intro A hA <;> obtain ⟨B, b1, b2⟩ := p A hA <;> replace b2 := GaloisActionOnDomainPoints.congr_iff_limMatrix_eq.1 b2
   · rw [a2 rfl, Int.cast_one, one_smul] at a3
@@ -203,4 +203,4 @@ theorem valuation_transfer_centered (hA : ModularThetaTransformStatement) (lw : 
     submodule_system_transfer ι (algebraMap (G.K l T ξ) 𝕃) (fun a => (e a).symm) hA lw ⟨_, coordinate_mem_field I.ζ⟩ ⟨_, coordinate_mem_field I.z⟩ fun x hx =>
       ⟨⟨⟨_, encoded_value_mem_field false hx⟩, h.2.2 false x hx, rfl⟩, ⟨_, encoded_value_mem_field true hx⟩, h.2.2 true x hx, rfl⟩⟩⟩
 end
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

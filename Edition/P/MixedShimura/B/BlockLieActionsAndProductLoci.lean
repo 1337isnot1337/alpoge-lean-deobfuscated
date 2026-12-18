@@ -72,8 +72,8 @@ def ev (T : CoordinateFamily G) : MatrixFamily G ℂ →ₗ[ℂ] CoordinateFamil
   toFun M := periodGraphQuotient T * M * periodGraphInclusion T
   map_add' M N := by rw [Matrix.mul_add, Matrix.add_mul]
   map_smul' c M := by rw [Matrix.mul_smul, Matrix.smul_mul]; rfl
-theorem tangentSpace_eq_map_ev (𝔩 : Lie G) (T : CoordinateFamily G) : eval_smul_of_homogeneous 𝔩 T = (degreeBlock 𝔩).map (ev T) := by
-  rw [eval_smul_of_homogeneous, degreeBlock, Submodule.map_span, ← Set.image_comp]; rfl
+theorem tangentSpace_eq_map_ev (𝔩 : Lie G) (T : CoordinateFamily G) : lieTangentSubspace 𝔩 T = (degreeBlock 𝔩).map (ev T) := by
+  rw [lieTangentSubspace, degreeBlock, Submodule.map_span, ← Set.image_comp]; rfl
 theorem ev_eq_matrix_expression (T : CoordinateFamily G) (M : MatrixFamily G ℂ) :
     ev T M = M.toBlocks₁₁ * T + M.toBlocks₁₂ + -T * (M.toBlocks₂₁ * T + M.toBlocks₂₂) := by
   show periodGraphQuotient T * M * periodGraphInclusion T = _
@@ -115,7 +115,7 @@ theorem proj {T : CoordinateFamily G} {K : MatrixFamily G ℂ} (h1 : K * periodG
       Matrix.zero_mul]
 
 theorem exists_lie_algebra_for_block_fiber (h4 : ComplexStructureEquivariance) (𝔥 : Lie ((g₁ + g) + (r₁ + r))) (s : CoordinateFamily (g₁ + r₁)) (T : CoordinateFamily (g + r)) (h : IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T)) :
-    ∃ 𝔨, TorsionMatrixCompatibility 𝔨 T ∧ scheme_bound_of_auxiliary_inputs 𝔨 T = {T' | IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T')} ∧ ∀ Δ, Δ ∈ eval_smul_of_homogeneous 𝔨 T ↔ reindexedBlockDiagonal 0 Δ ∈ eval_smul_of_homogeneous 𝔥 (reindexedBlockDiagonal s T) := by
+    ∃ 𝔨, TorsionMatrixCompatibility 𝔨 T ∧ lieLocus 𝔨 T = {T' | IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T')} ∧ ∀ Δ, Δ ∈ lieTangentSubspace 𝔨 T ↔ reindexedBlockDiagonal 0 Δ ∈ lieTangentSubspace 𝔥 (reindexedBlockDiagonal s T) := by
   let 𝔨 : Lie (g + r) :=
     { carrier := {B | left_auxiliary_condition_proof (0 : MatrixFamily (g₁ + r₁) ℚ) B ∈ 𝔥}
       zero_mem' := show left_auxiliary_condition_proof 0 0 ∈ 𝔥 by rw [blockSum_zero_zero]; exact zero_mem 𝔥
@@ -186,7 +186,7 @@ theorem matrixBlock (h4 : ComplexStructureEquivariance) {X : CoordinateFamily ((
   conv_lhs => rw [← fromBlocks_toBlocks W, h2.2.1, ← h2.2.2.1]
 
 theorem exists_lie_paired_admissible_locus (h4 : ComplexStructureEquivariance) (𝔮 𝔟 ambientLie : Lie (g + r)) (hP : ∀ A ∈ 𝔮, IsParabolicInfinitesimal A) (hn : 𝔮 ≤ 𝔟.normalizer) (hq : ambientLie ≤ 𝔮) :
-    ∃ 𝔥 : Lie ((g + g) + (r + r)), ∀ X, IsAdmissibleExtension 𝔥 X ↔ ∃ T T', X = reindexedBlockDiagonal T T' ∧ IsAdmissibleExtension 𝔮 T ∧ IsAdmissibleExtension ambientLie T' ∧ T' ∈ scheme_bound_of_auxiliary_inputs 𝔟 T := by
+    ∃ 𝔥 : Lie ((g + g) + (r + r)), ∀ X, IsAdmissibleExtension 𝔥 X ↔ ∃ T T', X = reindexedBlockDiagonal T T' ∧ IsAdmissibleExtension 𝔮 T ∧ IsAdmissibleExtension ambientLie T' ∧ T' ∈ lieLocus 𝔟 T := by
   have z : ∀ A ∈ 𝔮, ∀ B ∈ 𝔮, ∀ j, (A * B - B * A) *ᵥ low ℚ g j = 0 := fun A hA B hB j => by
     obtain ⟨-, c, a⟩ := hP A hA
     obtain ⟨-, d, b⟩ := hP B hB

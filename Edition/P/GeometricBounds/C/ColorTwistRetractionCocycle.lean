@@ -79,8 +79,8 @@ private lemma normalFormWord_spec2 (hN : UniqueNormalization) (g : Order.Involut
   Classical.epsilon_spec (p := fun l => IsReducedWord l ∧ wordProduct2 l = g) (hN _ g).exists
 
 private lemma orientSign_of_col_ne {col : Fin (d + 2) → ℕ} (hcol : Monotone col) {a b : Fin (d + 2)}
-    (h : col a ≠ col b) : exists_power_series_correction (some a) (some b) = Int.sign ((col b : ℤ) - col a) := by
-  simp only [exists_power_series_correction]
+    (h : col a ≠ col b) : stepSign (some a) (some b) = Int.sign ((col b : ℤ) - col a) := by
+  simp only [stepSign]
   rcases lt_trichotomy a b with hab | hab | hab
   · have h1 : col a < col b := lt_of_le_of_ne (hcol hab.le) h
     have h2 : (a : ℕ) < (b : ℕ) := hab
@@ -90,9 +90,9 @@ private lemma orientSign_of_col_ne {col : Fin (d + 2) → ℕ} (hcol : Monotone 
     have h2 : (b : ℕ) < (a : ℕ) := hab
     rw [Int.sign_eq_neg_one_of_neg (by omega), Int.sign_eq_neg_one_of_neg (by omega)]
 
-private lemma orientSign_none_left (y : Option (Fin (d + 2))) : exists_power_series_correction none y = 0 := rfl
+private lemma orientSign_none_left (y : Option (Fin (d + 2))) : stepSign none y = 0 := rfl
 
-private lemma orientSign_none_right (x : Option (Fin (d + 2))) : exists_power_series_correction x none = 0 := by
+private lemma orientSign_none_right (x : Option (Fin (d + 2))) : stepSign x none = 0 := by
   cases x <;> rfl
 
 private lemma wordProd_nil : wordProduct2 ([] : List (Fin (d + 2))) = 1 := by simp [wordProduct2]
@@ -179,7 +179,7 @@ private lemma cocycle_common_prefix (hB : ReducedWordWeightProperties) {col : Fi
     · rw [orientSign_none_left, orientSign_none_left]
     · have hColNe : col l ≠ col x := hp l hl
       have hColNeY : col l ≠ col y := by rw [← hxy]; exact hColNe
-      have e : exists_power_series_correction (some l) (some x) = exists_power_series_correction (some l) (some y) := by
+      have e : stepSign (some l) (some x) = stepSign (some l) (some y) := by
         rw [orientSign_of_col_ne hcol hColNe, orientSign_of_col_ne hcol hColNeY, hxy]
       rw [e]
       ring
@@ -214,7 +214,7 @@ private lemma cocycle_same_color_prefix (hB : ReducedWordWeightProperties) {col 
     rcases hxh : X.head? with _ | x
     · rw [orientSign_none_left, orientSign_none_right]
     · have hxk := hX x hxh
-      have e : exists_power_series_correction (some l) (some x) + exists_power_series_correction (some x) (some b) = 0 := by
+      have e : stepSign (some l) (some x) + stepSign (some x) (some b) = 0 := by
         rw [orientSign_of_col_ne hcol (by omega : col l ≠ col x), orientSign_of_col_ne hcol (by omega : col x ≠ col b),
           hlk, hB2, show ((k : ℤ) - col x) = -((col x : ℤ) - k) by ring, Int.sign_neg]
         ring
@@ -237,7 +237,7 @@ private lemma cocycle_same_color_prefix (hB : ReducedWordWeightProperties) {col 
     rcases hyh : Y.head? with _ | y
     · rw [orientSign_none_right, orientSign_none_right]
     · have hyk := hY y hyh
-      have e : exists_power_series_correction (some a) (some y) = exists_power_series_correction (some l) (some y) := by
+      have e : stepSign (some a) (some y) = stepSign (some l) (some y) := by
         rw [orientSign_of_col_ne hcol (by omega : col a ≠ col y), orientSign_of_col_ne hcol (by omega : col l ≠ col y),
           hlk, hak]
       rw [e]

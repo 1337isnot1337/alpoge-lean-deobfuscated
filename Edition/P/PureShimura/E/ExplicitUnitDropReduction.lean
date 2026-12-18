@@ -13,8 +13,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Ab.H
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.Ab.H
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix)
 open Siegel2 (CoordinateFamily MatrixFamily)
@@ -120,4 +120,4 @@ theorem drop_unit_explicit (hStepBound19 : subdatumConstructionExplicit) (adic_l
   rintro (i | i)
   · rw [Sum.elim_inl, Sum.elim_inl, hTransformedEval, mul_pow, ← pow_mul, one_mul]
   · exact (one_mul _).trans (hFFactorization i y m)
-end PureShimura2.hDivMulLe.Ab.H
+end PureShimura2.ModularFunctionBounds.Ab.H

@@ -10,7 +10,7 @@ import P.AdditionalResults.P.PreperiodicPointsAndCurveFamilies
 set_option autoImplicit false
 
 namespace SupportingContext.DegreeBalance
-open MvPolynomial Module E291425 SupplementaryConditions SupplementaryConditions.C
+open MvPolynomial Module ArithmeticBackground SupplementaryConditions SupplementaryConditions.C
 noncomputable section
 variable {K : Type} [Field K] [NumberField K] {δ : ℕ}
 
@@ -50,7 +50,7 @@ def CubicAdditionHeightBound : Prop := ∀ (K : Type) [Field K] [NumberField K] 
   (c - a) ^ 2 * (b - a) ^ 2 - 2 * (c - a) * (2 * (a ^ 3 + p * a ^ 2 + q * a + r) + (3 * a ^ 2 + 2 * p * a + q) * (b - a)) +
     (3 * a ^ 2 + 2 * p * a + q) ^ 2 - 4 * (a ^ 3 + p * a ^ 2 + q * a + r) * (b + p + 2 * a) = 0 →
   ht (![c, 1] : CoordSpace K 1) ≤ 40 * (ht (![a, 1] : CoordSpace K 1) + ht (![b, 1] : CoordSpace K 1)) + C
-def specialPointBound_of_estimates : Prop := UniformBoundStatement6 → DoublePoleValueHeightBound → CubicAdditionHeightBound → FixedPlaceEpsilonLowerBound2
+def fixedPlaceEpsilonLowerBound_of_estimates : Prop := UniformBoundStatement6 → DoublePoleValueHeightBound → CubicAdditionHeightBound → FixedPlaceEpsilonLowerBound2
 def PlaneCanonicalHeightLowerBoundOfInputs : Prop := UniformBoundStatement6 → MassReindexingOfOrbitNotInGeneralPosition → MassReindexingEpsilonLowerBound → FixedPlaceEpsilonLowerBound2 → LowerHeightBound
 
 end

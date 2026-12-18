@@ -53,7 +53,7 @@ theorem exists_algebraic_coordinate_model (lv : PureShimura2.F.CanonicalHeights2
     (hHomogEval y t p (mp p).1).trans_ne (mul_ne_zero (pow_ne_zero _ (mul_ne_zero t0 n)) n)
   have : ∀ s, ∃ f, IsForm2 D.L D.y₀ (D.level2 M) (k * 2) f ∧
       ∀ y F, IsAdaptedFrame2 D.L D.y₀ y F → f F = Θ y s / d F ^ (k * 2) := fun s => by
-    have hThetaHomog : D.hFLe3 M (k * 2) (Θ · s) := by
+    have hThetaHomog : D.IsAutomorphicForm M (k * 2) (Θ · s) := by
       simp only [hΘ]
       exact ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth b.holomorphic _, fun γ u y v => (congrArg (eval · (μ s)) (funext fun i => (hAtZero3 i).2 γ u y v)).trans
         ((MixedShimura2.toFiltration_smul2 (hMuHomog s) _ (θ y)).trans (congrArg (· * _) (pow_mul _ _ _).symm))⟩
@@ -153,8 +153,8 @@ theorem period_coordinates_satisfy_domain_of_growth (lv : PureShimura2.F.Canonic
   obtain ⟨r1, ⟨k, hK, bs⟩, -, hSecondBound, -⟩ := nm.nm D M R sd l
   have d := bounded_theta_pair_relation nm sd l
   have f := g.hAtZero3 R
-  have B : ContainsSpecialLinear2 (F R) := le_trans (Setup6.hundred_le_lam (j := 9) sd.1) (g.le R)
-  have N : A (15 + 1) (F R) ≤ hxPolar F R := Setup6.nat_le_iterate_of_bound g.toGroundRelation (by decide)
+  have B : ScaleAtLeast65536 (F R) := le_trans (Setup6.hundred_le_lam (j := 9) sd.1) (g.le R)
+  have N : A (15 + 1) (F R) ≤ hxPolar F R := Setup6.nat_le_iterate_of_bound g.toMonotoneWithAckermannLowerBound (by decide)
   generalize hFirstFamily R = b₀ at d f r1 hK hSecondBound
   generalize hxPolar F R = R' at N ⊢
   generalize F R = b at f B N

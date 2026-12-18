@@ -13,7 +13,7 @@ namespace ArithmeticCore.BogomolovMiyaokaYauTheory.ActiveKeysBounded
 
 open Module ValuedFunctionFields
 
-namespace WittWeightAtLeast
+namespace DivisorSlopeBounds
 
 theorem le_of_quadratic_growth {s u c : ℝ} (h : ∀ n : ℕ, s * n ^ 2 ≤ u * n ^ 2 + c * (n + 1)) : s ≤ u := by
   by_contra hs
@@ -31,7 +31,7 @@ theorem le_of_quadratic_growth {s u c : ℝ} (h : ∀ n : ℕ, s * n ^ 2 ≤ u *
 
 variable {L Ω F : Type} [Field L] [Field Ω] [Field F] [Algebra L Ω] [Algebra Ω F] {t : Ω}
 
-theorem controlled_approx_of_same_point {ν : NormalizedPlace L t → F → NNReal} {V : Submodule Ω F} (h0 : avgLogCovolume ν (⊥ : Submodule Ω F) = 0)
+theorem exists_isSlopeBounded_not_sub {ν : NormalizedPlace L t → F → NNReal} {V : Submodule Ω F} (h0 : avgLogCovolume ν (⊥ : Submodule Ω F) = 0)
     (hV : 0 < finrank Ω V) {η a₀ : ℝ} (hη : 0 < η) (h : IsSlopeBounded ν V a₀) : ∃ a ≤ a₀, IsSlopeBounded ν V a ∧ ¬IsSlopeBounded ν V (a - η) := by
   by_contra hc
   push Not at hc
@@ -213,7 +213,7 @@ theorem CanonicalGrowthHypotheses.chain_of_normal (r : ℕ) : ∀ (V : Submodule
     ⟨η / (4 * r * (r + 2) + r + 1), by positivity, by field_simp⟩
   have e1 : 0 ≤ e * r := by positivity
   have e2 : 0 ≤ e * r ^ 2 := by positivity
-  obtain ⟨a, a0, a1, a2⟩ := controlled_approx_of_same_point (h.bot 1 le_rfl)
+  obtain ⟨a, a0, a1, a2⟩ := exists_isSlopeBounded_not_sub (h.bot 1 le_rfl)
     (Nat.pos_of_ne_zero fun e => hV (Submodule.finrank_eq_zero.mp e)) e0 h₀
   unfold IsSlopeBounded at a2
   push Not at a2
@@ -279,7 +279,7 @@ theorem CanonicalGrowthHypotheses.four_mul_genus_sub_one_mul_la_le : 4 * (genus2
   have hWeightNonneg := mul_nonneg (show (0 : ℝ) ≤ D₁.indexWeight by exact_mod_cast d3) (sub_nonneg.mpr d2)
   linarith
 
-end WittWeightAtLeast
+end DivisorSlopeBounds
 
 theorem bmy_inequality_of_norm_comparable (point_bound_inputs : GaloisBasis) (hN : DimensionFormula2) : FrameSlopeInequality := by
   intro L Ω F _ _ _ _ _ _ t hB hg C
@@ -289,7 +289,7 @@ theorem bmy_inequality_of_norm_comparable (point_bound_inputs : GaloisBasis) (hN
     rw [← R]
     rcases hn.eq_or_lt with rfl | hn
     exacts [n1, (point_bound_inputs.elimination4 L Ω F t hB hg C n hn).1]
-  refine WittWeightAtLeast.CanonicalGrowthHypotheses.four_mul_genus_sub_one_mul_la_le ⟨point_bound_inputs.saturated_of_lift_base, hg, point_bound_inputs.degreeSub.degree L Ω t hB F F F, ad,
+  refine DivisorSlopeBounds.CanonicalGrowthHypotheses.four_mul_genus_sub_one_mul_la_le ⟨point_bound_inputs.saturated_of_lift_base, hg, point_bound_inputs.degreeSub.degree L Ω t hB F F F, ad,
     fun n hn => (point_bound_inputs.heights2 L Ω t hB F _ _ 0 (ad n hn)).1, fun b n hn q hq q' hq' => ?_, fun n hn => ?_⟩
   · rw [add_comm]
     exact ((Statements3.submultiplicative_weights ⟨point_bound_inputs.saturated_of_lift_base, point_bound_inputs.degreeSub, point_bound_inputs.taylorGaussNorm⟩ point_bound_inputs.loc point_bound_inputs.nodal point_bound_inputs.form.gaussSupNorm L Ω F t hB hg C b 1

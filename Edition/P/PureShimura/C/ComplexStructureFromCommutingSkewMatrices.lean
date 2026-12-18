@@ -55,9 +55,9 @@ theorem cayley_adjusted_skew_of_skew {S h i : Matrix ι ι ℝ} (a : hᵀ * S + 
   simp only [transpose_add, transpose_mul, transpose_one]
   linear_combination (norm := noncomm_ring) hSkewAdjoint + iᵀ * (jᵀ * hSkewAdjoint - hSkewAdjoint * j) + b * (1 + j * j) - S * (hPolynomialSpec * j + j * hPolynomialSpec)
 theorem right_base_of_compatible_forms {J H : Matrix ι ι ℝ} (𝒢 : Set (Matrix ι ι ℚ)) (p : H.PosDef) (hJSq2 : J * J = -1) (s : Jᵀ * H + H * J = 0)
-    (h : ∀ g ∈ 𝒢, (mul_le_shifted_ack_pow ℝ g)ᵀ * (H * J) + H * J * mul_le_shifted_ack_pow ℝ g = 0)
-    (cl : ∀ S : Matrix ι ι ℚ, (∀ g ∈ 𝒢, gᵀ * S + S * g = 0) → Jᵀ * mul_le_shifted_ack_pow ℝ S + mul_le_shifted_ack_pow ℝ S * J = 0) :
-    ∃ S S' : Matrix ι ι ℚ, Wi2 S ∧ Sᵀ = -S ∧ S' * S = 1 ∧ (∀ g ∈ 𝒢, gᵀ * S + S * g = 0) ∧ (-(mul_le_shifted_ack_pow ℝ S * J)).PosDef := by
+    (h : ∀ g ∈ 𝒢, (castRatMatrix ℝ g)ᵀ * (H * J) + H * J * castRatMatrix ℝ g = 0)
+    (cl : ∀ S : Matrix ι ι ℚ, (∀ g ∈ 𝒢, gᵀ * S + S * g = 0) → Jᵀ * castRatMatrix ℝ S + castRatMatrix ℝ S * J = 0) :
+    ∃ S S' : Matrix ι ι ℚ, Wi2 S ∧ Sᵀ = -S ∧ S' * S = 1 ∧ (∀ g ∈ 𝒢, gᵀ * S + S * g = 0) ∧ (-(castRatMatrix ℝ S * J)).PosDef := by
   have hNegMulJContinuous : Continuous fun t : ι × ι → ℝ => -(Matrix.of (fun a b => t (a, b)) * J) :=
     Continuous.neg (Continuous.matrix_mul (A := fun t : ι × ι → ℝ => Matrix.of fun a b => t (a, b))
       (continuous_pi fun a => continuous_pi fun b => continuous_apply (a, b)) continuous_const)
@@ -65,7 +65,7 @@ theorem right_base_of_compatible_forms {J H : Matrix ι ι ℝ} (𝒢 : Set (Mat
   obtain ⟨φ, k⟩ := auxiliary_bound_of_function_estimate (fun q : ι × ι => (H * J) q.1 q.2) (hNegMulJContinuous.continuousAt.eventually (eventually_posDef_of_symm (e.symm ▸ p : (-(H * J * J)).PosDef)))
   have s0 : (H * J)ᵀ = -(H * J) := by rw [transpose_mul, show Hᵀ = H from p.1, eq_neg_of_add_eq_zero_left s]
   generalize H * J = T at h k s0
-  replace k : (-(mul_le_shifted_ack_pow ℝ (T.map φ) * J))ᵀ = -(mul_le_shifted_ack_pow ℝ (T.map φ) * J) → (-(mul_le_shifted_ack_pow ℝ (T.map φ) * J)).PosDef := k
+  replace k : (-(castRatMatrix ℝ (T.map φ) * J))ᵀ = -(castRatMatrix ℝ (T.map φ) * J) → (-(castRatMatrix ℝ (T.map φ) * J)).PosDef := k
   have s1 : (T.map φ)ᵀ = -T.map φ := Matrix.ext fun a b => (congrArg φ (congrFun (congrFun s0 a) b)).trans (φ.map_neg _)
   have s2 : ∀ g ∈ 𝒢, gᵀ * T.map φ + T.map φ * g = 0 := fun g m => Matrix.ext fun a b => by
     simpa [mul_apply, mul_comm (T _ _), mul_comm (φ _), ← Rat.smul_def] using congrArg φ (congrFun (congrFun (h g m) a) b)
@@ -74,11 +74,11 @@ theorem right_base_of_compatible_forms {J H : Matrix ι ι ℝ} (𝒢 : Set (Mat
     rw [transpose_neg, transpose_mul, ← transpose_map, s1, Matrix.map_neg _ Rat.cast_neg, mul_neg, neg_neg,
       eq_neg_of_add_eq_zero_left (cl S s2)])
   obtain ⟨n, n0, z⟩ := exists_nat_smul_is_integral S
-  have k' : (-(mul_le_shifted_ack_pow ℝ ((n : ℚ) • S) * J)).PosDef := by
-    rw [show mul_le_shifted_ack_pow ℝ ((n : ℚ) • S) = (n : ℝ) • mul_le_shifted_ack_pow ℝ S by ext; simp, smul_mul_assoc, ← smul_neg]
+  have k' : (-(castRatMatrix ℝ ((n : ℚ) • S) * J)).PosDef := by
+    rw [show castRatMatrix ℝ ((n : ℚ) • S) = (n : ℝ) • castRatMatrix ℝ S by ext; simp, smul_mul_assoc, ← smul_neg]
     exact k.smul (Nat.cast_pos.2 n0)
   refine ⟨_, _, z, by rw [transpose_smul, s1, smul_neg], nonsing_inv_mul _ (Ne.isUnit fun o => k'.det_pos.ne' ?_),
     fun g m => by rw [mul_smul_comm, smul_mul_assoc, ← smul_add, s2 g m, smul_zero], k'⟩
-  rw [← mul_neg, det_mul, show (mul_le_shifted_ack_pow ℝ ((n : ℚ) • S)).det = _ from ((Rat.castHom ℝ).map_det _).symm, o, map_zero, zero_mul]
+  rw [← mul_neg, det_mul, show (castRatMatrix ℝ ((n : ℚ) • S)).det = _ from ((Rat.castHom ℝ).map_det _).symm, o, map_zero, zero_mul]
 
 end PureShimura2.HasPermutationExpansion

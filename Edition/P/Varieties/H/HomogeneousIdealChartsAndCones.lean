@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 open MvPolynomial
 
-namespace ProjectiveVarieties2.D.hMulLe17
+namespace ProjectiveVarieties2.D.HomogeneousIdealCharts
 
 variable {N n : ℕ} {A : Type} [CommRing A] {J : Ideal (Poly2 N A)}
 
@@ -57,7 +57,7 @@ theorem isCanonical_map2 (φ : A →+* k) {a b e : ℕ} {γ : ChartPolynomialFam
 theorem chart2 (hReduction51 : LocalChartUnitExists) (gb : GeneratorLaws) (φ : A →+* k) (hIndexJ : ∀ f ∈ J, ∀ m, homogeneousComponent m f ∈ J)
     {a b e : ℕ} {γ : ChartPolynomialFamily N n a A} (h : DeterminantChartData n a b e J γ) (x : Fin N → k) (l : Fin N) (h0 : x l ≠ 0)
     (hx : ∀ f ∈ J, eval₂ φ x f = 0) : ∃ (d : ℕ) (F : Fin (N - (n + 1)) → Poly2 N A) (S : Fin n → Fin N)
-      (κ : Fin (N - (n + 1)) → Fin N), (∀ j, F j ∈ J ∧ (F j).IsHomogeneous d) ∧ eval₂ φ x (exists_eval_det_ne_zero_of_indep F id κ) ≠ 0 ∧
+      (κ : Fin (N - (n + 1)) → Fin N), (∀ j, F j ∈ J ∧ (F j).IsHomogeneous d) ∧ eval₂ φ x (jacobianMinor F id κ) ≠ 0 ∧
         ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S := by
   obtain ⟨T, _, d, G, g1, g2⟩ := exists_homogeneous_generators_saturation_map φ hIndexJ
   obtain ⟨S, ι, κ, -, u, r⟩ := hReduction51 N n a b e d k k T (RingHom.id k) (quarterMin φ G) _ l ((x l)⁻¹ • x) (fun j => (g1 j).2.map φ)
@@ -71,8 +71,8 @@ theorem isLocalCompleteIntersection_of_isCanonical [CharZero k] (gb : GeneratorL
     {G : T → Poly2 N k} {γ : ChartPolynomialFamily N n a k} (hd : ∀ j, (G j).IsHomogeneous d) (h : DeterminantChartData n a b e (gen G) γ)
     {x : Fin N → R} (g : IsGenericPoint4 G x) : IsLocalCompleteIntersection (N - (n + 1)) G := by
   have fr : ∀ (L : Type) [Field L] (φ : k →+* L) y, On2 (gen G) φ y →
-      (∃ (ι : Fin (N - (n + 1)) → T) (κ : _), eval₂ φ y (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0) ∧
-        ∀ (ι : Fin (N - (n + 1) + 1) → T) (κ : _), eval₂ φ y (exists_eval_det_ne_zero_of_indep G ι κ) = 0 := fun L _ φ y hy => by
+      (∃ (ι : Fin (N - (n + 1)) → T) (κ : _), eval₂ φ y (jacobianMinor G ι κ) ≠ 0) ∧
+        ∀ (ι : Fin (N - (n + 1) + 1) → T) (κ : _), eval₂ φ y (jacobianMinor G ι κ) = 0 := fun L _ φ y hy => by
     obtain ⟨w, -, h1, h2, -⟩ := h.2 L φ y hy.1 hy.2
     exact ((((gb N k _ G).1 L φ y).2 hy).2 n w ⟨h1, h2⟩).2
   exact ge N _ k T G (fun L _ φ y hy => (fr L φ y hy).1) fun ι κ => (g.2 _ _ ((gb N k T G).2.2.1 d _ hd ι κ)).2
@@ -95,4 +95,4 @@ theorem exists_integral_nonzero_jacobian2 (D : Fin n → Derivation k R R) (h : 
       rfl
   rw [← Matrix.det_one (n := Fin n), q, Matrix.det_mul_row, e, mul_zero]
 
-end ProjectiveVarieties2.D.hMulLe17
+end ProjectiveVarieties2.D.HomogeneousIdealCharts

@@ -21,7 +21,7 @@ import P.GeometricBounds.U.UniformHeightFromEmptyMarking
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.LocalGermData
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem pointed_differential_steps : PointedDifferentialSteps where
   denominator2 := monic_pole_inverse_support
   clear := pointed_form_disk_of_compatible_data
   pullEstimate := finite_polar_bound_from_plane_model
@@ -32,7 +32,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   remainingBound := uniform_differential_of_empty_marking
 
 theorem grid_extension_and_elimination : PointedDifferentialOfMarkedHeight ∧ UniformDifferentialOfEmptyMarking :=
-  slope_one_ingredients.top Genus2.LaurentFiltrations.gradedFamily (Approximation3.plane_model_from_cells Genus2.LaurentFiltrations.gradedFamily) Approximation3.nonarch_bounded_series_ring Approximation3.convergent_laurent_algebra
+  pointed_differential_steps.top Genus2.LaurentFiltrations.gradedFamily (Approximation3.plane_model_from_cells Genus2.LaurentFiltrations.gradedFamily) Approximation3.nonarch_bounded_series_ring Approximation3.convergent_laurent_algebra
     Approximation3.plane_model_injective_near_zero Approximation3.area_mean_value_inequalities Approximation3.place_comap_properties
 
 end ArithmeticCore.MilnorWood2.StepBounds.LocalGermData

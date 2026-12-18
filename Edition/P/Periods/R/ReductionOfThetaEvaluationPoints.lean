@@ -13,12 +13,12 @@ open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2
 
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {P Q : ThetaEvaluationPoint g}
 
-theorem ThetaTransformation2.exists_identity_change : ∃ s : ThetaTransformation2 g M, s.IsBiTotal ∧ s.importedIteratedJumpAckermannBound = thetaJetEntry M := by
+theorem ThetaTransformation2.exists_identity_change : ∃ s : ThetaTransformation2 g M, s.IsBiTotal ∧ s.transformedJetRow = thetaJetEntry M := by
   let s : ThetaTransformation2 g M :=
     ⟨id, id, fun _ => 1, Function.surjective_id, Function.surjective_id, fun _ => one_pow _, fun _ h => h⟩
-  have h : s.importedIteratedJumpAckermannBound = thetaJetEntry M := by
+  have h : s.transformedJetRow = thetaJetEntry M := by
     funext P r
-    simp [ThetaTransformation2.importedIteratedJumpAckermannBound, s]
+    simp [ThetaTransformation2.transformedJetRow, s]
   have k (P) : s.AffineCompatible P P := ⟨1, 1, one_ne_zero, one_ne_zero, 1, HasBlockDeterminantShape.one2, fun r => by simp [h]⟩
   exact ⟨s, ⟨fun P hP => ⟨P, hP, k P⟩, fun P hP => ⟨P, hP, k P⟩⟩, h⟩
 
@@ -29,7 +29,7 @@ theorem ThetaTransformation2.exists_composite_change (r s : ThetaTransformation2
     fun x => by rw [mul_pow, r.hPhasePow, s.hPhasePow, one_mul], fun χ h => s.rowSupportSize _ (r.rowSupportSize χ h)⟩, ?_⟩
   rintro P Q R ⟨c, d, c0, d0, B, hB, h⟩ ⟨c', d', hcPrimePos, hdPrimePos, B', hB', h'⟩
   refine ⟨c' * c, d' * d, mul_ne_zero hcPrimePos c0, mul_ne_zero hdPrimePos d0, B' * B, hB'.mul hB, fun x => ?_⟩
-  rw [h, ThetaTransformation2.importedIteratedJumpAckermannBound, h', ThetaTransformation2.importedIteratedJumpAckermannBound, ThetaTransformation2.importedIteratedJumpAckermannBound, Sum.map_map, Sum.isRight_map]
+  rw [h, ThetaTransformation2.transformedJetRow, h', ThetaTransformation2.transformedJetRow, ThetaTransformation2.transformedJetRow, Sum.map_map, Sum.isRight_map]
   simp only [smul_vecMul, vecMul_vecMul, smul_smul]
   congr 1
   split_ifs <;> ring
@@ -90,7 +90,7 @@ theorem quadratic_weight_translate (h : Ω.IsSymm) (z : Fin g → ℂ) (a : V (F
   ring
 
 theorem IsSiegelReduced3.exists_reduced_theta_point (h : IsSiegelReduced3 Ω) (hM : M ≠ 0) (z : Fin g → ℂ) :
-    ∃ l w, IsReducedThetaPoint M (Ω, w) ∧ z = w + remaining_condition Ω (torsion_of_smooth_case M l) := by
+    ∃ l w, IsReducedThetaPoint M (Ω, w) ∧ z = w + remaining_condition Ω (scaledShiftPoint M l) := by
   obtain ⟨n, hn⟩ := exists_fractional_grid_minimizer (P := (Ω, z)) h.four_point_height_bound hM
   have M0 : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM
   let x : Fin g → ℝ := fun i => n i / M
@@ -104,8 +104,8 @@ theorem IsSiegelReduced3.exists_reduced_theta_point (h : IsSiegelReduced3 Ω) (h
     convert hn (l + n) using 2
     funext i
     simp [x, add_div]
-  · have : torsion_of_smooth_case M (-n, fun i => M * m i) = -(x, fun i => -(m i : ℝ)) := by
-      ext i <;> simp [torsion_of_smooth_case, localShiftPoint, x] <;> field_simp
+  · have : scaledShiftPoint M (-n, fun i => M * m i) = -(x, fun i => -(m i : ℝ)) := by
+      ext i <;> simp [scaledShiftPoint, localShiftPoint, x] <;> field_simp
     obtain ⟨E, hE⟩ := h.siegelProof.exists_differential_equiv_rat
     rw [this, ← hE, map_neg, add_neg_cancel_right]
 
@@ -146,9 +146,9 @@ theorem exists_reduced_theta_point (hM : M ≠ 0) (h₂ : Even M) (h : CellAssig
   obtain ⟨l, w, red, rfl⟩ := hW.exists_reduced_theta_point hM v
   obtain ⟨s, hs⟩ := exists_shift_transformation (g := g) hM l
   have mod : s.IsBiTotal := by
-    refine ⟨fun X hX => ⟨(X.1, X.2 - remaining_condition X.1 (torsion_of_smooth_case M l)), hX, ?_⟩,
-      fun X hX => ⟨(X.1, X.2 + remaining_condition X.1 (torsion_of_smooth_case M l)), hX, hs X.1 X.2 hX⟩⟩
-    simpa using hs X.1 (X.2 - remaining_condition X.1 (torsion_of_smooth_case M l)) hX
+    refine ⟨fun X hX => ⟨(X.1, X.2 - remaining_condition X.1 (scaledShiftPoint M l)), hX, ?_⟩,
+      fun X hX => ⟨(X.1, X.2 + remaining_condition X.1 (scaledShiftPoint M l)), hX, hs X.1 X.2 hX⟩⟩
+    simpa using hs X.1 (X.2 - remaining_condition X.1 (scaledShiftPoint M l)) hX
   obtain ⟨u, u₁, hu⟩ := r₁.exists_composite_change mod
   exact ⟨u, _, u₁, red, hu _ _ _ r₂ (hs W w hW.siegelProof)⟩
 

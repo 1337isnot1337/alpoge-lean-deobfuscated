@@ -1,6 +1,11 @@
 /- Reading edition
-Establishes computability of successive arithmetic constants by composition and primitive
-recursion, then combines them into a computable five-parameter bound.
+Proves computability, by composition, of the successive arithmetic bound
+constants from baseScale3 through heightCap. It then proves
+degreeSeq_succ_eq_rec, establishes computable_degreeSeq by primitive recursion,
+and proves computable_slotDegreeBound and the five-parameter
+computable_totalSize. It concludes with
+composed_kappa_computable : ComposedKappaComputable, combining
+computable_totalSize with the given computable inputs B and cF.
 -/
 
 module

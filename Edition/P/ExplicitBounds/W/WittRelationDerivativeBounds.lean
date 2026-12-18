@@ -135,7 +135,7 @@ private theorem witt_eval_sub_constant_degree_bound {m : ℕ} (hm : m < n) (P : 
       (Construction6.wittEval p K (translatedWittVariables p K n ι) P - Construction6.wittEval p K (constantWittVariables p K n ι)
           P) := by
   induction P using MvPolynomial.induction_on with
-  | C a => simp only [Construction6.wittEval, eval₂Hom_C, sub_self]; exact WittAuxiliary.HasWittDegreeBound.topPath
+  | C a => simp only [Construction6.wittEval, eval₂Hom_C, sub_self]; exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | add P Q hP hQ => rw [map_add, map_add, add_sub_add_comm]; exact hP.add hQ
   | mul_X P l hP =>
     have e : Construction6.wittEval p K (translatedWittVariables p K n ι) (P * X l) -
@@ -264,7 +264,7 @@ theorem witt_derivative_weight_bound (p : ℕ) [Fact p.Prime] (K : Type) [Field 
       rw [smul_monomial, smul_eq_mul, mul_one]
     rw [e, map_smul, smul_mul_assoc, map_smul]
     exact Submodule.smul_mem _ _ (deriv_relation_monomial_mul_mem F c hF k t b I a
-      (mem_weightedDegGeOne.1 (Submodule.mem_inf.1 hQ).1 a ha) (mem_weightAtMost_iff.1 (Submodule.mem_inf.1 hQ).2 a ha) hy)
+      (mem_weightAtLeast_iff.1 (Submodule.mem_inf.1 hQ).1 a ha) (mem_weightAtMost_iff.1 (Submodule.mem_inf.1 hQ).2 a ha) hy)
   · rw [map_add]; exact add_mem hx hy
 
 end ArithBounds.WittRegularity

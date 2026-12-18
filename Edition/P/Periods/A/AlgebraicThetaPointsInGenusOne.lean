@@ -1,7 +1,7 @@
 /- Reading edition
-Uses classical genus one theta constants, their Jacobi quartic identity, periodicity and
-analyticity, plus density of algebraic numbers, to show algebraic theta points exist for
-every level and give infinitely many ratio values.
+The genus-one Jacobi quartic identity and density of algebraic numbers
+give algebraic theta points at every nonzero even level. In positive
+genus, their coordinate ratios take infinitely many values.
 -/
 
 import P.Periods.A.AlgebraicityFromThetaFourthPowers
@@ -9,7 +9,7 @@ import P.Periods.T.ThetaJetAnalyticityAndDerivatives
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix Complex Topology
+open Transcendence.K Transcendence.K.PiIExponential Matrix Complex Topology
 
 def AlgebraicThetaPointsAbundant : Prop := ∀ g M, M ≠ 0 → 2 ∣ M →
   (∃ (L : Type) (_ : Field L) (_ : NumberField L), Nonempty (AlgebraicThetaPoint g M L)) ∧ (g ≠ 0 → Set.Infinite
@@ -158,7 +158,7 @@ theorem algebraic_theta_points_abundant : AlgebraicThetaPointsAbundant := by
   obtain ⟨j, rfl⟩ := hM
   have := NeZero.mk M₀
   have j₀ : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul M₀)
-  obtain ⟨κ, hKappaMem, hκ⟩ := z.hMatchesClass
+  obtain ⟨κ, hKappaNeZero, hκ⟩ := z.hMatchesClass
   obtain ⟨c, c₀, hc⟩ := theta_diagonal_eq_const_mul_prod (ν := Fin (g + 1)) h
   have e : ∀ s : Fin 2, κ * z.i (z.y (Fin.cons ⟨s * j, by fin_cases s <;> simp <;> omega⟩ 0, 0)) =
       c * (jacobiThetaChar s 0 τ * ∏ _ : Fin g, jacobiThetaChar 0 0 τ) := fun s => by
@@ -166,7 +166,7 @@ theorem algebraic_theta_points_abundant : AlgebraicThetaPointsAbundant := by
     rw [hz, thetaNullValue, hc, Fin.prod_univ_succ]
     simp [jacobiThetaChar, point2, cellsFromWires, mul_div_mul_right _ _ j₀]
   have e' := congrArg₂ (· / ·) (e 1) (e 0)
-  simp only [mul_div_mul_left _ _ hKappaMem, mul_div_mul_left _ _ c₀, ← map_div₀] at e'
+  simp only [mul_div_mul_left _ _ hKappaNeZero, mul_div_mul_left _ _ c₀, ← map_div₀] at e'
   rw [mul_div_mul_right _ _ (Finset.prod_ne_zero_iff.2 fun _ _ => n₀)] at e'
   exact hS ⟨L, _, ‹_›, z, _, _, e'.symm⟩
 

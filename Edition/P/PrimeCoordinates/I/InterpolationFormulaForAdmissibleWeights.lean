@@ -366,12 +366,12 @@ private theorem exists_finitary_of_independent_pair {d d' : CoordSpace p} (hRati
     rw [hs, one_smul, map_add, hh₁, map_smul, hh₀, sub_add_cancel]
 
 
-def ratIndicator (γ : ℝ → ℝ≥0) : M.F := field B (hom (base_proof N) γ) fun t => hom (importedHeightGapProof N s t) γ
+def ratIndicator (γ : ℝ → ℝ≥0) : M.F := field B (hom (base_proof N) γ) fun t => hom (fiberDensity N s t) γ
 
 def weightTarget (γ : ℝ → ℝ≥0) (μ : ℝ) : OnePoint (ZMod p) := squareInterp N (γ μ / μ.toNNReal) s
 
 theorem admissibleScale_of_agree_on_support (hγ : isAdmissibleWeight p γ) (h : ∀ μ, γ μ ≠ 0 → γ μ = γ' μ) :
-    AdmissibleScale (weightTarget N s γ') (hom (base_proof N) γ) fun t => hom (importedHeightGapProof N s t) γ := by
+    AdmissibleScale (weightTarget N s γ') (hom (base_proof N) γ) fun t => hom (fiberDensity N s t) γ := by
   refine ⟨ZeroPreservingLipschitz.admissible_hom (zeroPreservingLipschitz_baseProof N) hγ,
     fun t => ZeroPreservingLipschitz.admissible_hom (zeroPreservingLipschitz_importedGapProof N s t) hγ, fun t μ hμ => ?_⟩
   obtain ⟨h0, ht⟩ := target_eq_of_hom_pointCoeff_ne_zero N s t hμ
@@ -379,12 +379,12 @@ theorem admissibleScale_of_agree_on_support (hγ : isAdmissibleWeight p γ) (h :
   rw [← h μ h0]
   exact ht
 
-theorem admissibleScale_weightTarget (hγ : isAdmissibleWeight p γ) : AdmissibleScale (weightTarget N s γ) (hom (base_proof N) γ) fun t => hom (importedHeightGapProof N s t) γ := by
+theorem admissibleScale_weightTarget (hγ : isAdmissibleWeight p γ) : AdmissibleScale (weightTarget N s γ) (hom (base_proof N) γ) fun t => hom (fiberDensity N s t) γ := by
   exact admissibleScale_of_agree_on_support N s hγ fun _ _ => rfl
 
 theorem admissibleScales_of_disjoint (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') (h0 : ∀ μ, γ μ * γ' μ = 0) :
-    AdmissibleScale (weightTarget N s (γ + γ')) (hom (base_proof N) γ) (fun t => hom (importedHeightGapProof N s t) γ) ∧
-      AdmissibleScale (weightTarget N s (γ + γ')) (hom (base_proof N) γ') fun t => hom (importedHeightGapProof N s t) γ' := by
+    AdmissibleScale (weightTarget N s (γ + γ')) (hom (base_proof N) γ) (fun t => hom (fiberDensity N s t) γ) ∧
+      AdmissibleScale (weightTarget N s (γ + γ')) (hom (base_proof N) γ') fun t => hom (fiberDensity N s t) γ' := by
   refine ⟨admissibleScale_of_agree_on_support N s hγ fun μ hμ => ?_, admissibleScale_of_agree_on_support N s hγ' fun μ hμ => ?_⟩
   · simp [(mul_eq_zero.mp (h0 μ)).resolve_left hμ]
   · simp [(mul_eq_zero.mp (h0 μ)).resolve_right hμ]
@@ -405,15 +405,15 @@ theorem interpField_smul_indicator {I : Set ℝ} (hγ : isAdmissibleWeight p γ)
   have hhom : ∀ f : NNReal → NNReal, f 0 = 0 → hom f (ω • γ) = f ω • γ := fun f hf => by
     subst hI
     exact hom_smul_indicator f hf ω I
-  have hHomSmul : ∀ t, hom (importedHeightGapProof N s t) (ω • γ) = importedHeightGapProof N s t ω • γ := fun t =>
+  have hHomSmul : ∀ t, hom (fiberDensity N s t) (ω • γ) = fiberDensity N s t ω • γ := fun t =>
     hhom _ (zeroPreservingLipschitz_importedGapProof N s t).zero
   rw [ratIndicator, AdmissibleScale.field_eq_of_single_point_support B hConstantCase2 (s := squareInterp N ω s)
     fun u hu μ _ => ?_]
   · rw [hhom _ (zeroPreservingLipschitz_baseProof N).zero, hHomSmul,
       V_smul B hγ, ratio_smul_weight B hγ]
-    simp [importedHeightGapProof]
+    simp [fiberDensity]
   · rw [hHomSmul]
-    simp [importedHeightGapProof, Ne.symm hu]
+    simp [fiberDensity, Ne.symm hu]
 
 private theorem transportedInterp_zero (B : TransportedFamily p M) (N : Finset (OnePoint (ZMod p))) (s : OnePoint (ZMod p)) :
     ratIndicator B N s 0 = 0 := by

@@ -37,7 +37,7 @@ theorem mulVec_comp_of_left_inverse (e : ∀ x, g' *ᵥ g *ᵥ x = x) {p : E n �
   rw [show fderiv ℂ (fun y => g *ᵥ p y) y = _ from (L.hasFDerivAt.comp y h.1.differentiableAt.hasFDerivAt).fderiv] at z
   rw [mulVec_add, mulVec_smul]
   exact z
-theorem up (t : liftChartCompatibility) {Z : KahlerManifold n} {ε : Z.M → SquareMatrix N} (h : IsProjectiveEmbedding d G Z ε) (c : ComplexChart n Z.M) (p : E n → E N) (x : Z.M) : Orthogonal2 G ε c p x ↔ isProjectiveLiftAt ε c p x :=
+theorem up (t : liftChartCompatibility) {Z : KahlerManifold n} {ε : Z.M → SquareMatrix N} (h : IsProjectiveEmbedding d G Z ε) (c : ComplexChart n Z.M) (p : E n → E N) (x : Z.M) : IsRegularProjectiveLiftAt G ε c p x ↔ isProjectiveLiftAt ε c p x :=
   ⟨fun a => ((t n N d J _ G ε c c p p x).1 a).1, fun a => ((h.holomorphic _).1 (Z.holomorphic x) x (mem_chart_source _ x)).elim fun p' b =>
     ((t n N d J _ G ε c _ p p' x).2 a ((t n N d J _ G ε _ c p' p x).1 b).1).1 h.form b⟩
 end embeddingTransfer
@@ -49,7 +49,7 @@ theorem embedding_transfer_of_hypotheses : liftChartCompatibility → EmbeddingR
   obtain ⟨ψ, a', b'⟩ := exists_continuous_map_of_linear_projective h.lines h₀.lines e' fun x m => (c _).2 ((e' x).symm ▸ m)
   let Φ : Z₀.M ≃ₜ Z.M := ⟨⟨φ, ψ, fun m => (h₀.lines.2.le ⟨m, rfl⟩).elim fun x w => h₀.lines.1.injective (by rw [← b' _ _ (nz e w.1.1) (b m x w.1.1 w.2), e, w.2]),
     fun m => (h.lines.2.le ⟨m, rfl⟩).elim fun x w => h.lines.1.injective (by rw [← b _ _ (nz e' w.1.1) (b' m x w.1.1 w.2), e', w.2])⟩, a, a'⟩
-  have k : ∀ (c : ComplexChart n Z.M) p x, Orthogonal2 G₀ ε₀ (pullbackChart Φ c) p x ↔ Orthogonal2 G ε c (fun y => g *ᵥ p y) (Φ x) := fun c p x => by
+  have k : ∀ (c : ComplexChart n Z.M) p x, IsRegularProjectiveLiftAt G₀ ε₀ (pullbackChart Φ c) p x ↔ IsRegularProjectiveLiftAt G ε c (fun y => g *ᵥ p y) (Φ x) := fun c p x => by
     rw [up t h₀, up t h]
     refine ⟨fun w => ⟨w.1.2, w.2.mono fun y u => ⟨mulVec_comp_of_left_inverse e u.1, (b _ _ (ne_zero10 u.1) u.2).trans (congrArg ε (Φ.apply_symm_apply _))⟩⟩, fun w => ⟨⟨trivial, w.1⟩, w.2.mono fun y u => ?_⟩⟩
     have := And.intro (mulVec_comp_of_left_inverse e' u.1) (b' _ _ (ne_zero10 u.1) u.2)

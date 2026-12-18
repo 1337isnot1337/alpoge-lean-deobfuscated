@@ -41,13 +41,13 @@ theorem ringEquiv_comp_mulVec (σ : ℂ ≃+* ℂ) (M : SquareMatrix n ℚ) (z :
   funext i; simp [Matrix.mulVec, dotProduct, map_sum, map_mul]
 
 theorem eigenvalue_mem_roots (M : SquareMatrix n ℚ) {μ : ℂ} {z : Fin n → ℂ} (hz : z ≠ 0) (h : M.map (algebraMap ℚ ℂ) *ᵥ z = μ • z) :
-    μ ∈ mem_roots_map_of_eval_eq_zero M := by
+    μ ∈ minpolyRootSet M := by
   have m0 := minpoly.ne_zero (isIntegral_rat_matrix M)
   have e1 := aeval_mulVec_eigen3 h (minpoly ℚ M)
   rw [← aeval_map_algebraMap5, minpoly.aeval, Matrix.map_zero _ (map_zero _), Matrix.zero_mulVec] at e1
   exact mem_rootSet.2 ⟨m0, by by_contra hNonzero; exact hz ((smul_eq_zero.1 e1.symm).resolve_left hNonzero)⟩
 
-theorem exists_eigenvector2 (M : SquareMatrix n ℚ) {μ : ℂ} (hμ : μ ∈ mem_roots_map_of_eval_eq_zero M) : ∃ z : Fin n → ℂ, z ≠ 0 ∧ M.map (algebraMap ℚ ℂ) *ᵥ z = μ • z := by
+theorem exists_eigenvector2 (M : SquareMatrix n ℚ) {μ : ℂ} (hμ : μ ∈ minpolyRootSet M) : ∃ z : Fin n → ℂ, z ≠ 0 ∧ M.map (algebraMap ℚ ℂ) *ᵥ z = μ • z := by
   have hb' := (mem_rootSet.1 hμ).2
   have hch : eval μ ((M.map (algebraMap ℚ ℂ)).charpoly) = 0 := by
     rw [Matrix.charpoly_map, eval_map_algebraMap]
@@ -226,7 +226,7 @@ theorem torsion_reduction_rigidity_holds : TorsionReductionRigidity := by
   have hAdBasisEigen : ∀ j, ad D.L ℂ (PureShimura2.LT.hLowBound3 D.n a) *ᵥ B j = lam j • B j := fun j => W.norm_charpoly_root_le hA j
   have hMapAd : (ad D.L ℚ a).map (algebraMap ℚ ℂ) = ad D.L ℂ (PureShimura2.LT.hLowBound3 D.n a) := (PureShimura2.LT.ad_ratToComplex a).symm
   have hMappedAdBasisEigen : ∀ j, (ad D.L ℚ a).map (algebraMap ℚ ℂ) *ᵥ B j = lam j • B j := fun j => by rw [hMapAd]; exact hAdBasisEigen j
-  have hr : ∀ j, lam j ∈ mem_roots_map_of_eval_eq_zero (ad D.L ℚ a) := fun j => eigenvalue_mem_roots _ (B.ne_zero j) (hMappedAdBasisEigen j)
+  have hr : ∀ j, lam j ∈ minpolyRootSet (ad D.L ℚ a) := fun j => eigenvalue_mem_roots _ (B.ne_zero j) (hMappedAdBasisEigen j)
 
   set A := ad D.L ℚ a with hADef
   have hMinpolyNe := minpoly.ne_zero (isIntegral_rat_matrix A)
@@ -242,7 +242,7 @@ theorem torsion_reduction_rigidity_holds : TorsionReductionRigidity := by
       rw [hcon t ht, PureShimura2.L.ad_zero, Matrix.zero_mulVec]
     have := congrFun (hcon _ hm) i0
     simp at this
-  have hZeroMemSpectrum : (0 : ℂ) ∈ mem_roots_map_of_eval_eq_zero A := by
+  have hZeroMemSpectrum : (0 : ℂ) ∈ minpolyRootSet A := by
     refine eigenvalue_mem_roots A (z := PureShimura2.LT.hLowBound3 D.n t₀) (fun h => hTNeZero (hCastEqZero _ h)) ?_
     rw [hMapAd, ← PureShimura2.LT.ratToComplex_ad_mulVec, hab a ha t₀ ht₀, map_zero, zero_smul]
   have hP0 : aeval (0 : ℂ) P = 1 := by
@@ -288,7 +288,7 @@ theorem torsion_reduction_rigidity_holds : TorsionReductionRigidity := by
   have hwl : ∀ j j', lam j = lam j' → w j = w j' := fun j j' h => by
     by_contra hNonzero; exact hLamSeparatesWeights j j' hNonzero h
   have hPl : ∀ j j', aeval (lam j) P = aeval (lam j') P → w j = w j' := fun j j' h => hwl j j' (hPSpec (hr j) (hr j') h)
-  have hEvalMemSpectrum : ∀ j, aeval (lam j) P ∈ mem_roots_map_of_eval_eq_zero δ₀ := fun j => eigenvalue_mem_roots δ₀ (B.ne_zero j) (hDeltaBasisEigen j)
+  have hEvalMemSpectrum : ∀ j, aeval (lam j) P ∈ minpolyRootSet δ₀ := fun j => eigenvalue_mem_roots δ₀ (B.ne_zero j) (hDeltaBasisEigen j)
   have hFixedMemT : ∀ v, δ₀ *ᵥ v = v → v ∈ 𝔱 := by
     intro v hWitness
     have hvc : δ₀.map (algebraMap ℚ ℂ) *ᵥ PureShimura2.LT.hLowBound3 D.n v = (1 : ℂ) • PureShimura2.LT.hLowBound3 D.n v := by
@@ -386,7 +386,7 @@ theorem torsion_reduction_rigidity_holds : TorsionReductionRigidity := by
       by_cases h0 : w j = 0
       · rw [hc1 _ (hw.trans h0), hc1 _ h0]
       · rw [W.inj _ _ hw (by rwa [hw])]
-    have hroots : ∀ μ ∈ mem_roots_map_of_eval_eq_zero δ₀, ∃ j, aeval (lam j) P = μ := by
+    have hroots : ∀ μ ∈ minpolyRootSet δ₀, ∃ j, aeval (lam j) P = μ := by
       intro μ hμ
       obtain ⟨z, hZNeZero, hz⟩ := exists_eigenvector2 δ₀ hμ
       obtain ⟨j, hj⟩ : ∃ j, B.repr z j ≠ 0 := by
@@ -442,7 +442,7 @@ theorem torsion_reduction_rigidity_holds : TorsionReductionRigidity := by
     · rw [W.inj _ _ hw (by rwa [hw])]
   set S : Finset ℂ := Finset.univ.image fun j => aeval (lam j) P
   refine ⟨δ₀, ⟨hDeltaMem, hFixedMemT, hMinpolySeparable, hDimLeDegreeAddRank⟩, hExistsPolyRep, Lagrange.interpolate S id G, ?_⟩
-  have hqc : normProduct.criterion_of_coordinate_denominators δ₀ = δ₀.map (algebraMap ℚ ℂ) := by
+  have hqc : normProduct.ratMatrixToComplex δ₀ = δ₀.map (algebraMap ℚ ℂ) := by
     ext i j; show (((δ₀ i j : ℚ) : ℝ) : ℂ) = algebraMap ℚ ℂ (δ₀ i j); simp
   rw [hqc]
   refine matrix_eq_of_basis B fun j => ?_

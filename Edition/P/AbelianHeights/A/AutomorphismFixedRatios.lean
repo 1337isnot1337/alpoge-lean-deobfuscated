@@ -114,7 +114,7 @@ theorem period_data_galois_facts : CountingPrerequisites → CountableSubfieldGa
     obtain ⟨h, hP⟩ := 𝒞.imageCompat σ hF b₀ b ⟨κ, hκ⟩
     refine ⟨b, (σ : ℂ →+* ℂ).comp χ₀, hNe2, funext fun i => ?_, ?_⟩
     · rw [← hσ i]
-      simp only [coordinateRatio5, ratio_const_of_sq_eq, map_div₀, hκ', mul_div_mul_left _ _ hKappaNe7]
+      simp only [coordinateRatio5, chartRatio, map_div₀, hκ', mul_div_mul_left _ _ hKappaNe7]
     · rw [← hP]
       exact (hBase ℂ (σ : ℂ →+* ℂ) (base_proof K) h).2 _ χ₀ hχ₀
 

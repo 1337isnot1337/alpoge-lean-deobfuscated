@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs an arithmetic cone input with exact structure and Frobenius-invariant image
-dimension by chaining a Gaussian filtration model, a binary pair index and nonempty limit
-constructions.
+Construct an arithmetic model with a filtration that preserves
+joins and with Frobenius-invariant reduction dimension. Use the
+Gaussian filtration and the existence of the required limits.
 -/
 
 module

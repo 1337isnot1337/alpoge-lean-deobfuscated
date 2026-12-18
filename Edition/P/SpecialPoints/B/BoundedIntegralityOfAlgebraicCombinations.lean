@@ -16,20 +16,20 @@ open MvPolynomial Siegel2.FrobeniusProjectiveFiltration.Height3 PureShimura2.H P
 open GrowthBounds hiding permutation_expansion_mono
 open Siegel2.FrobeniusProjectiveFiltration hiding encodedChartWitness polyEval2 rat_poly_eval_eq_aeval polyEval_mem_of_gens_mem
 
-theorem le_bound_step_five {j X a : ℕ} (h : Le j X a) : Le (j + 5) X (mem_roots_map_of_eval_eq_zero a) :=
+theorem le_bound_step_five {j X a : ℕ} (h : Le j X a) : Le (j + 5) X (scaledRootBound a) :=
   (Le.pow (j := j + 3) ((h.add (Le.of_nat2 (a := 2) (by decide))).mono (by omega)) (Le.of_nat2 (a := 3) (by decide))).of_le2 (by
-    unfold mem_roots_map_of_eval_eq_zero; nlinarith [Nat.zero_le a, Nat.zero_le (a * a)])
-theorem tower_bound_of_le {X a : ℕ} (hX : GrowthBounds.ContainsSpecialLinear2 X) (h : Le 99 X a := by
+    unfold scaledRootBound; nlinarith [Nat.zero_le a, Nat.zero_le (a * a)])
+theorem tower_bound_of_le {X a : ℕ} (hX : GrowthBounds.ScaleAtLeast65536 X) (h : Le 99 X a := by
     repeat' first
       | exact GrowthBounds.Le.pairSub le_rfl | exact GrowthBounds.Le.pairSub (by assumption) | exact GrowthBounds.Le.of_nat2 (by decide)
       | with_reducible apply PureShimuraBounds2.EffectiveResidueSeparation.le_bound_step_five | with_reducible apply GrowthBounds.Le.pow | with_reducible apply GrowthBounds.Le.mul
       | with_reducible apply GrowthBounds.Le.add | with_reducible apply GrowthBounds.Le.factorial3 | exact GrowthBounds.Le.pairSub (by omega)) : a ≤ E 1 X :=
-  cross_layer_cons_zero hX h
+  le_E_one_of_Le hX h
 theorem iterate_le_ack_bound : iteratedExponentialAckBound := fun j R _ h => (iterate_le_ack_five (lt_ack_right 5 R).le j).trans (ack_le_ack (Nat.le_succ 5) (h.trans
   ((iterate_le_ack_five (lt_ack_right 5 R).le 1).trans ((ack_succ_right_le_ack_succ_left 5 (R + 1)).trans (ack_mono_right 6 (lt_ack_right 6 R))))))
 theorem le_ack_iterate2 (k R : ℕ) : R ≤ A k R := Function.id_le_iterate_of_id_le (fun n => (lt_ack_right 6 n).le) k R
 theorem A_comp_eq_add (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
-theorem nine_le_of_large {X : ℕ} (h : GrowthBounds.ContainsSpecialLinear2 X) : 9 ≤ X := le_trans (by norm_num) h
+theorem nine_le_of_large {X : ℕ} (h : GrowthBounds.ScaleAtLeast65536 X) : 9 ≤ X := le_trans (by norm_num) h
 
 def Place2 (j X : ℕ) (f : ℕ → ℕ) : Prop := ∃ c, Le j X c ∧ PolyBoundedBy c f
 namespace Place2
@@ -42,12 +42,12 @@ theorem add (h : Place2 j X f) (h' : Place2 j' X f') : Place2 (max j j' + 1) X f
   let ⟨_, a, b⟩ := h; let ⟨_, c, d⟩ := h'; ⟨_, ((a.mono (le_max_left _ _)).max (c.mono (le_max_right _ _))).add .discriminant_estimates_le_bound, b.add d⟩
 theorem pow (h : Place2 j X f) (n : ℕ) (l : n ≤ X := by omega) : Place2 (j + 1) X fun P => f P ^ n :=
   let ⟨_, a, b⟩ := h; ⟨_, a.mul (.pairSub l), b.pow n⟩
-theorem mem_roots_map_of_eval_eq_zero (h : Place2 j X f) : Place2 (j + 2) X fun P => Height3.mem_roots_map_of_eval_eq_zero (f P) :=
+theorem mem_roots_map_of_eval_eq_zero (h : Place2 j X f) : Place2 (j + 2) X fun P => Height3.scaledRootBound (f P) :=
   let ⟨_, a, b⟩ := h
   ⟨_, ((a.max (.of_nat2 (a := 2) (by decide))).add .discriminant_estimates_le_bound).mul (.of_nat2 (a := 3) (by decide)), fun P l => le_trans
-    (by unfold Height3.mem_roots_map_of_eval_eq_zero; nlinarith [Nat.zero_le (f P), Nat.zero_le (f P * f P)]) (((b.add (.const 2)).pow 3) P l)⟩
-theorem ex (h : Place2 j X f) (hX : GrowthBounds.ContainsSpecialLinear2 X) (l : j ≤ 99 := by decide) : ∀ P, 2 ≤ P → f P ≤ P ^ E 1 X := fun P p =>
-  let ⟨_, a, b⟩ := h; (b P p).trans (Nat.pow_le_pow_right (by omega) (cross_layer_cons_zero hX (a.mono l)))
+    (by unfold Height3.scaledRootBound; nlinarith [Nat.zero_le (f P), Nat.zero_le (f P * f P)]) (((b.add (.const 2)).pow 3) P l)⟩
+theorem ex (h : Place2 j X f) (hX : GrowthBounds.ScaleAtLeast65536 X) (l : j ≤ 99 := by decide) : ∀ P, 2 ≤ P → f P ≤ P ^ E 1 X := fun P p =>
+  let ⟨_, a, b⟩ := h; (b P p).trans (Nat.pow_le_pow_right (by omega) (le_E_one_of_Le hX (a.mono l)))
 end Place2
 
 variable {σ τ K L : Type} [Field K] [Field L] {T : σ → L} {a b : L} {X Y : ℕ} {f : MvPolynomial σ ℤ}
@@ -82,23 +82,23 @@ theorem polynomial_mul_bound {p q : Polynomial (MvPolynomial σ ℤ)} (h : IsBou
 theorem Condition.mono (h : Condition T a X) (l : X ≤ Y) : Condition T a Y := h.imp fun _ h => ⟨small_mono31 h.1 l, h.2⟩
 theorem Condition.up (h : Condition T a X) (k : ℕ) : Condition T a (E k X) := h.mono (le_E k X)
 theorem Condition.mem_of_mem_polyImage (h : Condition T a X) : a ∈ integralHull T := let ⟨p, u, e⟩ := h; mem_integral_hull_iff_integral.2 ⟨p, u.1, e⟩
-theorem integral_of_bounded_poly (hX : GrowthBounds.ContainsSpecialLinear2 X) (h : Height3.productCoeff f X) : Condition T (aeval T f) X := ⟨Polynomial.X - Polynomial.C f, ⟨Polynomial.monic_X_sub_C f,
+theorem integral_of_bounded_poly (hX : GrowthBounds.ScaleAtLeast65536 X) (h : Height3.productCoeff f X) : Condition T (aeval T f) X := ⟨Polynomial.X - Polynomial.C f, ⟨Polynomial.monic_X_sub_C f,
   (Polynomial.natDegree_X_sub_C f).le.trans (by have := nine_le_of_large hX; omega), fun k => by
     rcases k with _ | _ | k
     · intro t ρ u v; simpa using h t ρ u v
     · simpa using one_polynomial_bound (σ := σ) (Y := X)
     · simpa [Polynomial.coeff_X, Polynomial.coeff_C] using zero_polynomial_bound (σ := σ) (Y := X)⟩, by simp [intPolyEval]⟩
-theorem integral_generator (hX : GrowthBounds.ContainsSpecialLinear2 X) (i : σ) : Condition T (T i) X := by
+theorem integral_generator (hX : GrowthBounds.ScaleAtLeast65536 X) (i : σ) : Condition T (T i) X := by
   simpa using integral_of_bounded_poly (T := T) hX (permutation_expansion_mono (poly_bound_X i) (by have := nine_le_of_large hX; omega))
-theorem integral_zero2 (hX : GrowthBounds.ContainsSpecialLinear2 X) : Condition T 0 X := by simpa using integral_of_bounded_poly (T := T) hX zero_polynomial_bound
-theorem nat_cast_bound2 (hX : GrowthBounds.ContainsSpecialLinear2 X) {n : ℕ} (h : n ≤ X) : Condition T n X := by simpa using integral_of_bounded_poly (T := T) hX (polynomial_bound_of_small_coeffs (c := n) h)
+theorem integral_zero2 (hX : GrowthBounds.ScaleAtLeast65536 X) : Condition T 0 X := by simpa using integral_of_bounded_poly (T := T) hX zero_polynomial_bound
+theorem nat_cast_bound2 (hX : GrowthBounds.ScaleAtLeast65536 X) {n : ℕ} (h : n ≤ X) : Condition T n X := by simpa using integral_of_bounded_poly (T := T) hX (polynomial_bound_of_small_coeffs (c := n) h)
 theorem Condition.reindex2 {T' : τ → L} (h : Condition T a X) (e : σ → τ) (r : ∀ i, T' (e i) = T i) : Condition T' a X := by
   obtain ⟨p, u, z⟩ := h
   refine ⟨p.map (rename e).toRingHom, ⟨u.1.map _, Polynomial.natDegree_map_le.trans u.2.1, fun k => ?_⟩, ?_⟩
   · rw [Polynomial.coeff_map]; exact rename_bound e (u.2.2 k)
   · rw [Polynomial.eval₂_map, ← z]; congr 1
     exact ringHom_ext' (RingHom.ext_int _ _) fun i => by simp [intPolyEval, r]
-theorem lead (hX : GrowthBounds.ContainsSpecialLinear2 X) {q : Polynomial (MvPolynomial σ ℤ)} (d : q.natDegree ≤ X) (h : ∀ k, Height3.productCoeff (q.coeff k) X)
+theorem lead (hX : GrowthBounds.ScaleAtLeast65536 X) {q : Polynomial (MvPolynomial σ ℤ)} (d : q.natDegree ≤ X) (h : ∀ k, Height3.productCoeff (q.coeff k) X)
     (e : q.eval₂ (intPolyEval T) a = 0) : Condition T (intPolyEval T q.leadingCoeff * a) (E 1 X) := by
   obtain z | z := Nat.eq_zero_or_pos q.natDegree
   · rw [Polynomial.eq_C_of_natDegree_eq_zero z, Polynomial.eval₂_C] at e
@@ -142,7 +142,7 @@ theorem block_statements_of_torsion_inputs (hT : IsTranscendenceBasis ℚ T) (h 
     by rw [← Polynomial.eval_map, e, Polynomial.eval_map, ← Polynomial.aeval_def, minpoly.aeval]⟩
 theorem bounded_algebraic_relation : scaledIntegralityTransitivity := by
   intro σ τ L _ _ _ _ _ T w a X ν hX c hCoeffMem hν hw ⟨q, hq, e⟩
-  replace hX : GrowthBounds.ContainsSpecialLinear2 X := hX
+  replace hX : GrowthBounds.ScaleAtLeast65536 X := hX
   classical
   obtain ⟨K, _, _, _, x, hx⟩ : ∃ (K : Type) (_ : Field K) (_ : CharZero K) (_ : IsAlgClosed K) (x : σ → K),
       IsTranscendenceBasis ℚ x := by
@@ -151,8 +151,8 @@ theorem bounded_algebraic_relation : scaledIntegralityTransitivity := by
     exact ⟨K, _, this, ‹_›, _, by
       convert (isTranscendenceBasis_equiv (Fintype.equivFin σ)).2 hx using 1; exact Subsingleton.elim _ _⟩
   obtain ⟨φ, hφ⟩ := (BoxAuxIndex.projective_height_properties σ K x hx L).1 T
-  choose p hp f670928 using hw
-  choose u u1 hLeMul3 hProdLe23 using fun i => exists_lift_of_monic_root hx φ (var_mem_rational_hull x) (hp i).1 (a := ν * w i) (by rw [_root_.funext hφ]; exact f670928 i)
+  choose p hp hRootEval using hw
+  choose u u1 hLeMul3 hProdLe23 using fun i => exists_lift_of_monic_root hx φ (var_mem_rational_hull x) (hp i).1 (a := ν * w i) (by rw [_root_.funext hφ]; exact hRootEval i)
   have nu : ∀ i, (ν : K) * (u i / ν) = u i := fun i => mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hCoeffMem.ne')
   have hQuotMem : ∀ i, u i / ν ∈ integralClosureSubring x := fun i => mem_of_natCast_mul_mem2 hCoeffMem (by rw [nu]; exact u1 i)
   obtain ⟨b, hTagBound, hCapacityBound, hCardBound⟩ := exists_lift_of_monic_root hx φ hQuotMem hq.1 (a := a) (by
@@ -168,7 +168,7 @@ theorem bounded_algebraic_relation : scaledIntegralityTransitivity := by
       have := U.eval2_intPolyEval_map (g : K →+* K) (p := p i) (u := x) (a := u i)
       rwa [hLeMul3, map_zero, show (fun i => (g : K →+* K) (x i)) = x from _root_.funext fun i => g.commutes ⟨_, var_mem_adjoin x i⟩] at this)⟩,
       by simp⟩) hq
-  have d := (indexWeight_le_orbit_card hx (a := ν ^ mem_roots_map_of_eval_eq_zero X * b) (R := R.image (ν ^ mem_roots_map_of_eval_eq_zero X * ·)) fun g => Finset.mem_image.2 ⟨_, r2 g b hCapacityBound, by simp⟩).trans
+  have d := (indexWeight_le_orbit_card hx (a := ν ^ scaledRootBound X * b) (R := R.image (ν ^ scaledRootBound X * ·)) fun g => Finset.mem_image.2 ⟨_, r2 g b hCapacityBound, by simp⟩).trans
     (Finset.card_image_le.trans (r1.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Finset.card_image_le.trans
       (Finset.card_biUnion_le_card_mul _ _ X fun i _ => s1 i)) _))))
   rw [Finset.card_univ] at d
@@ -177,7 +177,7 @@ theorem bounded_algebraic_relation : scaledIntegralityTransitivity := by
   rw [_root_.funext hφ, val_mul52 φ (pow_mem (natCast_mem _ _) _) hTagBound, valuation_pow2 φ (natCast_mem _ _), val_natCast2, hCardBound] at this
   exact ⟨P, p1, this⟩
 section
-variable (hX : GrowthBounds.ContainsSpecialLinear2 X)
+variable (hX : GrowthBounds.ScaleAtLeast65536 X)
 include hX
 theorem Condition.translateWitt [Fintype τ] {w : τ → L} (h : Condition w a X) (c : Fintype.card τ ≤ X) (hw : ∀ i, Condition T (w i) X) : Condition T a (E 1 X) := by
   simpa using bounded_algebraic_relation σ τ L T w a X 1 hX c one_pos (by have := nine_le_of_large hX; omega) (by simpa using hw) h

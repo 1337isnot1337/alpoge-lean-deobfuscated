@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that negative complex conjugation preserves Siegel space and transports the
-associated matrix and coordinate data by changing signs on the first block.
+Shows that negative complex conjugation preserves Siegel space and tracks
+the sign changes in the complex structure, theta series and Galois action.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses

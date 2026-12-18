@@ -13,7 +13,7 @@ public import P.Auxiliary.J.JointBoxLawShiftAndResidues
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.compat14
+namespace AuxiliaryTheory.GrowthScaleModels.compat14
 open GrowthScale ModularEquidistribution
 
 variable {R : GrowthScale} {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -166,4 +166,4 @@ theorem exists_compatible_family_on_finset {Z Z₂ : σ → IntegerProcess} {z} 
       · subst hb; simpa using compatible_replaceResidue (refl3 (R := R) (Q β) (Z β)) T
       · simpa [hb] using hCAux β
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.compat14
+end AuxiliaryTheory.GrowthScaleModels.compat14

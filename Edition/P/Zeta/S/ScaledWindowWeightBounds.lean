@@ -1,7 +1,13 @@
 /- Reading edition
-Establishes scale invariance for window membership and piecewise profile weights together
-with support containment, antitonicity, vanishing, and upper bounds for indexed grid
-weights.
+Establishes scale invariance for peak-window membership and ramp profile weights,
+peak-window index bounds, diagonal monotonicity of the profile and nonnegativity of
+the segment offset, and antitonicity, vanishing, support containment, and the upper
+bound 1 for shifted segment weights, together with a downward-closed filter-card
+characterization. Names that state false mathematics and cannot be renamed in this
+module alone: `antitone_unit_monomial_support`, `unit_monomial_support_eq_zero_of_le`
+and `unit_monomial_support_le_one` concern the shifted segment weights, with no unit
+monomial or support, and `odd_theta_nonneg` states nonnegativity of the segment
+offset, with no oddness and no theta.
 -/
 
 module
@@ -135,7 +141,7 @@ theorem unit_monomial_support_eq_zero_of_le {h η β : ℝ} {r : ℕ} (hh : 0 < 
       linarith
   · rfl
 
-theorem unit_monomial_support_le_one {h η β : ℝ} {r : ℕ} (hh : 0 < h) (hBetaLe19 : β ≤ 3) (hr : 1 ≤ r)
+theorem unit_monomial_support_le_one {h η β : ℝ} {r : ℕ} (hh : 0 < h) (hBetaLe3 : β ≤ 3) (hr : 1 ≤ r)
     (l ν : ℕ) (k : ℤ) : shiftedSegmentWeights h η β r l ν k ≤ 1 := by
   simp only [shiftedSegmentWeights]
   split_ifs with hI
@@ -206,8 +212,8 @@ theorem iff_lt_card_filter_range_of_downward_closed {r : ℕ} {p : ℕ → Prop}
     have hsub : (Finset.range r).filter p ⊆ Finset.range ν := by
       intro ν' hν'
       rw [Finset.mem_range]
-      by_contra hSumLe23
-      exact hc (hDownClosed ν' ν (not_lt.1 hSumLe23) (Finset.mem_filter.1 hν').2)
+      by_contra hNuLe
+      exact hc (hDownClosed ν' ν (not_lt.1 hNuLe) (Finset.mem_filter.1 hν').2)
     have := Finset.card_le_card hsub
     rw [Finset.card_range] at this
     omega

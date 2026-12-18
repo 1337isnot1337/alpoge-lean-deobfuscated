@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that renaming commutes with Witt evaluation and that, for polynomials meeting the
-auxiliary vanishing predicate, evaluations at suitably perturbed sector points and their
-derivatives are divisible by explicit powers of X.
+Relates WittAuxiliary.ev and ev via rename. In CharP K p, IsAuxiliaryPolynomial evaluations
+at suitably perturbed act2 (B' b) ![u^e*u',l]+ε (¬p∣e, B' b*B=1) are divisible by
+X^(μ₁e-(μ₂+2Te)), and over infinite k Taylor expansion gives X-divisibility for D p K I Q.
 -/
 
 module
@@ -34,7 +34,7 @@ theorem exists_rename_eq_of_supported {d : ℕ} {P : MvPolynomial (WittAuxiliary
 variable {k : Type} [Field k] [Algebra K k] {β : Type} {B' : β → Matrix (Fin 2) (Fin 2) (WittVector p K)}
   {μ₁ μ₂ T : ℕ}
 
-theorem X_pow_dvd_ev_perturbed {P : MvPolynomial (WittAuxiliary.V 2) K} (hP : WittAuxiliary.AuxVar B' m μ₁ μ₂ T P) (b : β)
+theorem X_pow_dvd_ev_perturbed {P : MvPolynomial (WittAuxiliary.V 2) K} (hP : WittAuxiliary.IsAuxiliaryPolynomial B' m μ₁ μ₂ T P) (b : β)
     {B : Matrix (Fin 2) (Fin 2) (WittVector p K)} (hB : B' b * B = 1) {e : ℕ} (he : ¬ p ∣ e)
     {u u' l : WittVector p k[X]} (hu : u.coeff 0 = Polynomial.X) (hu' : (u'.coeff 0).eval 0 ≠ 0)
     (hl : (l.coeff 0).eval 0 ≠ 0) {ε : Fin 2 → WittVector p k[X]}
@@ -62,7 +62,7 @@ theorem X_pow_dvd_ev_perturbed {P : MvPolynomial (WittAuxiliary.V 2) K} (hP : Wi
     congr 2
     funext i
     fin_cases i <;> simp
-  have key := WittAuxiliary.PoleOrderEstimate.change_support_weight_bound (Z := W u) (S := ![W u', W l]) (η :=
+  have key := WittAuxiliary.PoleOrderEstimate.eval_perturbed_mem_filtration (Z := W u) (S := ![W u', W l]) (η :=
       WittAuxiliary.act2 B fun i => W (ε i)) hΦ hk hP b
     (e := ![e, 0]) (i0 := 0) he (E := e + m + 1) (fun i => by fin_cases i <;> simp) (hFiltrationZero u) (by rw [hCoeffEq, hu])
     (fun i => by fin_cases i <;> exact hFiltrationZero _)
@@ -84,7 +84,7 @@ theorem X_pow_dvd_ev_perturbed {P : MvPolynomial (WittAuxiliary.V 2) K} (hP : Wi
 def wt (p : ℕ) {ι : Type} {dep : ι → ℕ} (I : WittMultiIndex dep) : ℕ := Finsupp.weight (fun v : CoordIndex dep => p ^ v.1.2) I
 
 theorem X_pow_dvd_ev_deriv [Infinite k] {Q : CoordPolynomial K (fun _ : Fin 2 => m + 1)}
-    (hP : WittAuxiliary.AuxVar B' m μ₁ μ₂ T (rename (fun v : CoordIndex (fun _ : Fin 2 => m + 1) => v.1) Q)) (b : β)
+    (hP : WittAuxiliary.IsAuxiliaryPolynomial B' m μ₁ μ₂ T (rename (fun v : CoordIndex (fun _ : Fin 2 => m + 1) => v.1) Q)) (b : β)
     {B : Matrix (Fin 2) (Fin 2) (WittVector p K)} (hB : B' b * B = 1) {e : ℕ} (he : ¬ p ∣ e)
     {u u' l : WittVector p k[X]} (hu : u.coeff 0 = Polynomial.X) (hu' : (u'.coeff 0).eval 0 ≠ 0)
     (hl : (l.coeff 0).eval 0 ≠ 0) (I : WittMultiIndex (fun _ : Fin 2 => m + 1)) :

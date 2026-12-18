@@ -10,7 +10,7 @@ import P.Auxiliary.R.RelativeMeasureModularity
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace GrowthFunctionLatticeLaws
 variable {A : LocalExpansionData}
@@ -37,7 +37,7 @@ theorem canonical_lift_index_eq_zero (S : A.M.Sub Unit) (ℓ : Nat.Primes) : (ca
   (A.bracket2 ℓ).T.rel_eq_zero_of_le le_rfl
 
 theorem canonicalLift_isGrowthFunction {S : A.M.Sub Unit} (h : A.Generated S) : (canonicalLift S).Good :=
-  ⟨h, fun _ => le_rfl, LogSummable.topPath.mono fun ℓ => (canonical_lift_index_eq_zero S ℓ).le⟩
+  ⟨h, fun _ => le_rfl, LogSummable.zero.mono fun ℓ => (canonical_lift_index_eq_zero S ℓ).le⟩
 
 variable {a b : LocalLiftPair A}
 

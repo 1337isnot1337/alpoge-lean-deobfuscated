@@ -1,7 +1,10 @@
 /- Reading edition
 Defines the total quadratic energy of a tuple of vectors, proves nonnegativity, scaling
 and a cross-term expansion, and records combinatorial identities for weighted triangular
-sums.
+sums. It also finds a nonempty subset whose average q value is bounded by a logarithm of
+its size, the total exponential weight, and the range bound. The archive name
+IsQuadraticBound returns a value, not a predicate. The suffix in
+sum_prefix_sums_eq_weighted_sum2 is an archive suffix, not a count.
 -/
 
 module
@@ -31,13 +34,13 @@ theorem exists_cross_term (r κ : ℕ) (y u : Fin κ → Fin (r + 1) → ℝ) :
   let h : Fin κ × Fin (r + 1) → ℝ := fun p => ((weightedPowerCoeffMatrix r 0)⁻¹ *ᵥ u p.1) p.2
   have hy : sumRowQuadraticForms r κ y = ∑ p, g p ^ 2 := by rw [totalQuadForm_eq_sum_sq r κ 0, Fintype.sum_prod_type]
   have hu : sumRowQuadraticForms r κ u = ∑ p, h p ^ 2 := by rw [totalQuadForm_eq_sum_sq r κ 0, Fintype.sum_prod_type]
-  have hSumSquares : sumRowQuadraticForms r κ (y + u) = ∑ p, (g p + h p) ^ 2 := by
+  have hSumSqAdd : sumRowQuadraticForms r κ (y + u) = ∑ p, (g p + h p) ^ 2 := by
     rw [totalQuadForm_eq_sum_sq r κ 0, Fintype.sum_prod_type]
     simp [g, h, Matrix.mulVec_add]
   refine ⟨∑ p, g p * h p, ?_, ?_⟩
   · rw [hy, hu]
     exact Finset.sum_mul_sq_le_sq_mul_sq _ _ _
-  · rw [hSumSquares, hy, hu, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  · rw [hSumSqAdd, hy, hu, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun p _ => by ring
 
 theorem totalQuadForm_smul (r κ : ℕ) (c : ℝ) (y : Fin κ → Fin (r + 1) → ℝ) :
@@ -50,7 +53,7 @@ theorem totalQuadForm_smul (r κ : ℕ) (c : ℝ) (y : Fin κ → Fin (r + 1) �
   ring
 
 theorem exists_subset_avg_le_log_card {α : Type*} (U : Finset α) (q : α → ℝ) (M : ℕ) (hM : 0 < M)
-    (hQNonneg3 : ∀ a ∈ U, 0 ≤ q a) (hQLtM : ∀ a ∈ U, q a < M) (hW : 0 < ∑ a ∈ U, Real.exp (-q a)) :
+    (hQNonneg : ∀ a ∈ U, 0 ≤ q a) (hQLtM : ∀ a ∈ U, q a < M) (hW : 0 < ∑ a ∈ U, Real.exp (-q a)) :
     ∃ E ⊆ U, E.Nonempty ∧ (∑ a ∈ E, q a) / E.card ≤
       Real.log E.card - Real.log (∑ a ∈ U, Real.exp (-q a)) + Real.log M + 1 := by
   classical
@@ -59,7 +62,7 @@ theorem exists_subset_avg_le_log_card {α : Type*} (U : Finset α) (q : α → �
   have hmaps : ∀ a ∈ U, ⌊q a⌋₊ ∈ Finset.range M := by
     intro a ha
     rw [Finset.mem_range]
-    exact (Nat.floor_lt (hQNonneg3 a ha)).2 (hQLtM a ha)
+    exact (Nat.floor_lt (hQNonneg a ha)).2 (hQLtM a ha)
   have hsplit : ∑ j ∈ Finset.range M, ∑ a ∈ U with ⌊q a⌋₊ = j, Real.exp (-q a) = W :=
     Finset.sum_fiberwise_of_maps_to hmaps _
   obtain ⟨j, -, hSliceWeightLower⟩ : ∃ j ∈ Finset.range M,
@@ -74,7 +77,7 @@ theorem exists_subset_avg_le_log_card {α : Type*} (U : Finset α) (q : α → �
       intro a ha
       rw [hE, Finset.mem_filter] at ha
       apply Real.exp_le_exp.2
-      have := Nat.floor_le (hQNonneg3 a ha.1)
+      have := Nat.floor_le (hQNonneg a ha.1)
       rw [ha.2] at this
       linarith
     calc ∑ a ∈ E, Real.exp (-q a) ≤ ∑ a ∈ E, Real.exp (-(j : ℝ)) := Finset.sum_le_sum hle

@@ -10,17 +10,17 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
 
 def TorusOperatorExpansion : Prop := ∀ (p : ℕ) [Fact p.Prime] {m : ℕ} {Ω M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {κ : ℝ}
-  (X : TorusOrbits m Ω κ) {Φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ), p ≠ 2 →
+  (X : EquivariantGaussianEmbedding m Ω κ) {Φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ), p ≠ 2 →
     ∃ c : ℝ, ∀ᶠ D in atTop, ∃ u : WittOperatorExpansion (n := m + 1) (fun z => (X.slopeGrading z).map h) D c,
       ∀ ξ, u.U ξ = wittTorusProduct (fun z => (X.slopeGrading z).map h) D ξ
 
 def WittProductActionConstruction : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ) (ζ : PrimePowerCombination W n)
   (κ : ℝ) {σ : Type} [Fintype σ] [DecidableEq σ] (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) (d : GaussianFiltrationData ζ κ j E)
   (D c : ℕ) (u : ∀ β, WittOperatorExpansion (d.shearedGrading β) D c),
-    ∃ w : ApproximateWittAction d.interp D (Fintype.card σ * c), ∀ ξ, (w.U ξ).1 = orderedProd fun β => ((u β).U (ξ β)).1
+    ∃ w : ApproximateWittAction d.toGeometricPoint D (Fintype.card σ * c), ∀ ξ, (w.U ξ).1 = orderedProd fun β => ((u β).U (ξ β)).1
 
 def ShearedIdentityFrame : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
   (y : ι → ResidueClosureWittVectors p), IsFrame2 (Matrix.of (G.survives dep y fun α : G.IsPlaneNorm dep => Pi.single α (1 : ResidueClosureWittVectors p)))
@@ -37,8 +37,8 @@ def OrderedProductIndicatorEstimate : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZe
   {σ : Type} [Fintype σ] [DecidableEq σ] (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) (d : GaussianFiltrationData ζ κ j E) (D : ℕ)
   (c : ℝ) (u : ∀ β, WittOperatorExpansion (d.shearedGrading β) D c) (ξ : WittPolynomials.CoordinateFamily p σ (PrimeFieldClosure2 p)) (t : σ → W.M.F) (cone : Finset σ → W.M.F)
   (ε : ℝ), cone ∅ = 0 → (∀ β T, β ∉ T → cone (insert β T) = t β ⊞₂ cone T) →
-    (∀ β, IsEigen ((u β).U (ξ β)).1 (d.shearedGrading β 0).up (t β) ε) →
-    ∀ T, IsEigen (orderedProd fun β => ((u β).U (ξ β)).1) (shearedFiltration ζ j E 0 (ratIndicator T) 0) (cone T) (T.card * ε)
+    (∀ β, EndoShift ((u β).U (ξ β)).1 (d.shearedGrading β 0).up (t β) ε) →
+    ∀ T, EndoShift (orderedProd fun β => ((u β).U (ξ β)).1) (shearedFiltration ζ j E 0 (finsetIndicator T) 0) (cone T) (T.card * ε)
 
 def GaussianApproximationReduction : Prop :=
   TorusOperatorExpansion → WittProductActionConstruction → ShearedIdentityFrame → ShearedIndicatorConeDecomposition → OrderedProductIndicatorEstimate → gaussianWittActionApproximation

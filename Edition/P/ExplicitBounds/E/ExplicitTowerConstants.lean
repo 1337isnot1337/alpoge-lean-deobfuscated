@@ -1,7 +1,16 @@
 /- Reading edition
-Defines explicit tower-type constants for field counting and generator reduction, and
-states that the counting bounds hold with these constants and that composite constants are
-dominated by them.
+This module only defines constants and propositions; it proves no bound.
+`fiveLevelFieldCountConstant` is the five-level exponential tower used for field counts,
+and `generatorCountThreshold` is the four-level tower used as the generator threshold.
+`FiveLevelFieldAndTorsionBounds` conjoins the unramified-outside, discriminant
+multiplicity, nearly linear, and Malle field-count bounds at
+`fiveLevelFieldCountConstant` with the class-group torsion bound at the shifted degree
+`(d + 1) * l`. `ParameterizedMinimalCountReduction` is the implication from
+`MinimalPolynomialCoefficientBound`, `LinearFormDerivativeControl`,
+`MinimalPolynomialRigidity`, and `RigidIntegerPointCount` to `BoundedGeneratorCount` at
+`generatorCountThreshold`. `FiveExponentialComparisons` conjoins the two stated
+comparisons bounding `supportCountConstant` and `powerClassCountConstant` by
+`fiveLevelFieldCountConstant`, the second at the shifted degree.
 -/
 
 import P.ExplicitBounds.T.TowerCountingReductionFramework

@@ -47,7 +47,7 @@ theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBo
     refine Genus2.eq ⟨N, fun D hD => ?_⟩
     refine Eq.trans ?_ (hN D hD)
     congr 2
-    exact congrArg (fun M : Submodule AlgNumbers Ω => finrank AlgNumbers M) (Submodule.span_eq (combinedStageValue D)).symm
+    exact congrArg (fun M : Submodule AlgNumbers Ω => finrank AlgNumbers M) (Submodule.span_eq (riemannRochSpace D)).symm
   have hn2 : 2 ≤ fieldData.coveringDegree := by
     have hpos : 0 < fieldData.coveringDegree := Module.finrank_pos
     by_contra hlt

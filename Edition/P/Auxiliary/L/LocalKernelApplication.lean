@@ -94,8 +94,8 @@ theorem localApply_functional [∀ v, DecidableEq (Y v)] (a : ∀ v, X v → ℚ
   · simp only [ite_true]
   · intro y hy _
     funext v
-    by_contra hNonzero
-    exact hy v (ite_eq_right hNonzero)
+    by_contra hne
+    exact hy v (ite_eq_right hne)
 
 theorem abs_localApply_le {A : ∀ v, X v → Y v → ℚ} {T : (∀ v, Y v) → ℚ} {a : V → ℝ} {t : ℝ}
     (hA : ∀ v x y, |(A v x y : ℝ)| ≤ a v) (hT : ∀ y, |(T y : ℝ)| ≤ t) (x) :
@@ -112,6 +112,6 @@ theorem abs_localApply_le {A : ∀ v, X v → Y v → ℚ} {T : (∀ v, Y v) →
         rw [sum_const, card_univ, Fintype.card_pi, nsmul_eq_mul, Nat.cast_prod, prod_mul_distrib]
         ring
 
-theorem tensorPow_eq_bigTensor (n : ℕ) (T : (∀ v, X v) → ℚ) : scale2 n T = bigTensor (X := fun _ : Fin n => X) fun _ => T := rfl
+theorem tensorPow_eq_bigTensor (n : ℕ) (T : (∀ v, X v) → ℚ) : tensorPow n T = bigTensor (X := fun _ : Fin n => X) fun _ => T := rfl
 
 end AuxiliaryTheory

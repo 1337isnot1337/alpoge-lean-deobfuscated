@@ -24,7 +24,7 @@ namespace ZetaTheory.Probabilistic.JetComparison
 open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel AuxiliaryTheory.LocalModels Matrix Polynomial MetricCone
 open scoped NNReal
 
-theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.FrobeniusData fun a : ℝ => (t : ℝ) * a + s := by
+theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.MonotoneWithLinearGrowth fun a : ℝ => (t : ℝ) * a + s := by
   refine ⟨fun x y hxy => ?_, ⟨t + |s|, fun a => ?_⟩⟩
   · have : (t : ℝ) * x ≤ t * y := mul_le_mul_of_nonneg_left hxy t.2
     linarith
@@ -33,7 +33,7 @@ theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.FrobeniusData fun
         _ = t * |a| + |s| := by rw [abs_mul, NNReal.abs_eq]
     nlinarith [abs_nonneg a, abs_nonneg s, t.2, mul_nonneg (abs_nonneg s) (abs_nonneg a)]
 
-theorem linear_isReparam (t : ℝ≥0) : Filtration2.FrobeniusData fun a : ℝ => (t : ℝ) * a := by
+theorem linear_isReparam (t : ℝ≥0) : Filtration2.MonotoneWithLinearGrowth fun a : ℝ => (t : ℝ) * a := by
   simpa using affine_isReparam t 0
 
 theorem comp_affine_eq_smul_translate {L : Type*} [CompleteValuedLattice L] (t : ℝ≥0) (s : ℝ) (x : Filtration2 L) :

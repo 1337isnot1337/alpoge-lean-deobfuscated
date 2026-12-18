@@ -194,17 +194,17 @@ theorem move : ∀ integerShift : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, 
     rw [Real.toNNReal_le_one]
     exact (div_le_one hAPos).2 hsA
   have hErrLe : prob (fun o => E.w.galoisIntegerLift 1 (X k₁) o ≠
-      1 * E.w.galoisIntegerLift 1 (blockPoints b₀) o + (fun z : κ → ResidueVector E.w.D q => lift2 (E.w.right_independent_of_basis_change 1) (z k₁)) (evalMap o)) ≤
+      1 * E.w.galoisIntegerLift 1 (blockPoints b₀) o + (fun z : κ → ResidueVector E.w.D q => lift2 (E.w.galoisConjugateBasis 1) (z k₁)) (evalMap o)) ≤
       E.sc.τ / 8 := by
     have he : (fun o => E.w.galoisIntegerLift 1 (X k₁) o ≠
-        1 * E.w.galoisIntegerLift 1 (blockPoints b₀) o + (fun z : κ → ResidueVector E.w.D q => lift2 (E.w.right_independent_of_basis_change 1) (z k₁)) (evalMap o)) =
+        1 * E.w.galoisIntegerLift 1 (blockPoints b₀) o + (fun z : κ → ResidueVector E.w.D q => lift2 (E.w.galoisConjugateBasis 1) (z k₁)) (evalMap o)) =
         (fun o => E.w.galoisIntegerLift 1 (X k₁) o ≠ E.w.galoisIntegerLift 1 (blockPoints b₀) o + E.w.galoisIntegerLift 1 (E.shiftByLift matrixBlock X blockPoints k₁) o) := by
       funext o
       rw [one_mul]
     rw [he]
     linarith [E.sc.tauPos]
   have hMainStep := ZetaTheory.RealizationSystem.dist_gather_affine_le_three_mul_error E.ℛ hc1 (hThetaSpec b₀) hUCond hXCond hUT hXkNondeg hH hThetaLe hs1 1
-    (Or.inl rfl) (fun z : κ → ResidueVector E.w.D q => lift2 (E.w.right_independent_of_basis_change 1) (z k₁)) hErrLe
+    (Or.inl rfl) (fun z : κ → ResidueVector E.w.D q => lift2 (E.w.galoisConjugateBasis 1) (z k₁)) hErrLe
   have hFixedXT : Invariant2 T (x ⊞₂ t) := (stabilizer_fixed_closed_subcone T).1.box _ hxF _ htF
   have hFixedYT : Invariant2 T (y ⊞₂ t) := (stabilizer_fixed_closed_subcone T).1.box _ hFixY _ htF
   have hPolarXT : InFixedPolar (x ⊞₂ t) := (E.w.toExt.polar_weighted_box).2.1 _ _ hxInPolar htInPolar

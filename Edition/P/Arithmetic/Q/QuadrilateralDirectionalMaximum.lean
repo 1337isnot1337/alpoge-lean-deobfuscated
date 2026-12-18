@@ -161,23 +161,23 @@ theorem ratio_base_and_direction_comparisons {K F : Type} [Field K] [IsAlgClosed
     have h := hu.eq
     rw [Fin.sum_univ_four] at h
     exact h
-  have hle : ∀ i, S.projectedUnitValuation (u i) ≤ n746359 S.projectedUnitValuation u := fun i =>
+  have hle : ∀ i, S.projectedUnitValuation (u i) ≤ supCoordValuation S.projectedUnitValuation u := fun i =>
     Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ i)
-  have hPairSum4 : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u := hN.2.2.2.2.2.1.2.1
-  have h23 : S.projectedUnitValuation (u 2 + u 3) < n746359 S.projectedUnitValuation u := by
+  have hPairSum4 : S.projectedUnitValuation (u 0 + u 1) < supCoordValuation S.projectedUnitValuation u := hN.2.2.2.2.2.1.2.1
+  have h23 : S.projectedUnitValuation (u 2 + u 3) < supCoordValuation S.projectedUnitValuation u := by
     have e : u 2 + u 3 = -(u 0 + u 1) := by linear_combination hsum
     rw [e, Valuation.map_neg]
     exact hPairSum4
-  have hValEq61 : S.projectedUnitValuation (u 1 + u 0) < n746359 S.projectedUnitValuation u := by rw [add_comm]; exact hPairSum4
-  have h32 : S.projectedUnitValuation (u 3 + u 2) < n746359 S.projectedUnitValuation u := by rw [add_comm]; exact h23
-  have pair : ∀ a b : F, S.projectedUnitValuation (a + b) < n746359 S.projectedUnitValuation u → S.projectedUnitValuation a = n746359 S.projectedUnitValuation u → S.projectedUnitValuation b = n746359 S.projectedUnitValuation u := by
+  have hValEq61 : S.projectedUnitValuation (u 1 + u 0) < supCoordValuation S.projectedUnitValuation u := by rw [add_comm]; exact hPairSum4
+  have h32 : S.projectedUnitValuation (u 3 + u 2) < supCoordValuation S.projectedUnitValuation u := by rw [add_comm]; exact h23
+  have pair : ∀ a b : F, S.projectedUnitValuation (a + b) < supCoordValuation S.projectedUnitValuation u → S.projectedUnitValuation a = supCoordValuation S.projectedUnitValuation u → S.projectedUnitValuation b = supCoordValuation S.projectedUnitValuation u := by
     intro a b hab ha
     have h := Valuation.map_sub_eq_of_lt_right S.projectedUnitValuation (x := a + b) (y := a) (by rw [ha]; exact hab)
     rwa [add_sub_cancel_left, ha] at h
   have h13 : S.projectedUnitValuation (u 1) = S.projectedUnitValuation (u 3) := by
     by_contra hNe15
-    have H : (S.projectedUnitValuation (u 0) < n746359 S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 1) < n746359 S.projectedUnitValuation u) ∨
-        (S.projectedUnitValuation (u 2) < n746359 S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 3) < n746359 S.projectedUnitValuation u) := by
+    have H : (S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 1) < supCoordValuation S.projectedUnitValuation u) ∨
+        (S.projectedUnitValuation (u 2) < supCoordValuation S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 3) < supCoordValuation S.projectedUnitValuation u) := by
       rcases (hle 1).lt_or_eq with h1 | h1
       · left
         refine ⟨?_, h1⟩
@@ -208,28 +208,28 @@ theorem ratio_base_and_direction_comparisons {K F : Type} [Field K] [IsAlgClosed
   have hpos : ∀ i, S.projectedUnitValuation (u i) ≠ 0 := fun i => (S.projectedUnitValuation.ne_zero_iff).mpr (hu.ne i)
   have h1 : S.projectedUnitValuation (u 1 / u 3) = 1 := by
     rw [map_div₀, h13, div_self (hpos 3)]
-  have hU3Max : S.projectedUnitValuation (u 3) = n746359 S.projectedUnitValuation u := by
+  have hU3Max : S.projectedUnitValuation (u 3) = supCoordValuation S.projectedUnitValuation u := by
     rcases (hle 3).lt_or_eq with h3 | h3
     · exfalso
-      have hU1Lt2 : S.projectedUnitValuation (u 1) < n746359 S.projectedUnitValuation u := h13 ▸ h3
-      have h0 : S.projectedUnitValuation (u 0) < n746359 S.projectedUnitValuation u := by
+      have hU1Lt2 : S.projectedUnitValuation (u 1) < supCoordValuation S.projectedUnitValuation u := h13 ▸ h3
+      have h0 : S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u := by
         rcases (hle 0).lt_or_eq with h0 | h0
         · exact h0
         · exact absurd (pair _ _ hPairSum4 h0) hU1Lt2.ne
-      have h2 : S.projectedUnitValuation (u 2) < n746359 S.projectedUnitValuation u := by
+      have h2 : S.projectedUnitValuation (u 2) < supCoordValuation S.projectedUnitValuation u := by
         rcases (hle 2).lt_or_eq with h2 | h2
         · exact h2
         · exact absurd (pair _ _ h23 h2) h3.ne
       obtain ⟨k, -, hk⟩ :=
         Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => S.projectedUnitValuation (u i))
-      have hk' : n746359 S.projectedUnitValuation u = S.projectedUnitValuation (u k) := hk
+      have hk' : supCoordValuation S.projectedUnitValuation u = S.projectedUnitValuation (u k) := hk
       fin_cases k
       · exact absurd hk' (ne_of_gt h0)
       · exact absurd hk' (ne_of_gt hU1Lt2)
       · exact absurd hk' (ne_of_gt h2)
       · exact absurd hk' (ne_of_gt h3)
     · exact h3
-  have hNPos : 0 < n746359 S.projectedUnitValuation u := by
+  have hNPos : 0 < supCoordValuation S.projectedUnitValuation u := by
     rw [← hU3Max]
     exact zero_lt_iff.mpr (hpos 3)
   refine ⟨h1, ?_, ?_⟩
@@ -297,12 +297,12 @@ theorem valuation_eq_of_add_div_lt_one {F : Type} [Field F] (w : Valuation F Γ)
   rw [e, Valuation.map_add_eq_of_lt_right w (by rwa [Valuation.map_neg]), Valuation.map_neg]
 
 theorem reorder_eq_self_of_pairwise_eq {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (hPairSum4 : w (u 0) = w (u 1)) (h23 : w (u 2) = w (u 3)) : reindex_eq_ordered_or_swapped w u = u := by
-  simp [reindex_eq_ordered_or_swapped, hPairSum4, h23]
+    (hPairSum4 : w (u 0) = w (u 1)) (h23 : w (u 2) = w (u 3)) : orderWithinPairs w u = u := by
+  simp [orderWithinPairs, hPairSum4, h23]
 
 theorem max_eq_of_pairwise_eq {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (hPairSum4 : w (u 0) = w (u 1)) (h23 : w (u 2) = w (u 3)) : n746359 w u = max (w (u 1)) (w (u 3)) := by
-  simp only [n746359]
+    (hPairSum4 : w (u 0) = w (u 1)) (h23 : w (u 2) = w (u 3)) : supCoordValuation w u = max (w (u 1)) (w (u 3)) := by
+  simp only [supCoordValuation]
   rw [show (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} by rfl]
   simp [Finset.sup_insert, hPairSum4, h23]
 
@@ -322,17 +322,17 @@ theorem paired_fourth_power_identities {K F : Type} [Field K] [Field F] [Algebra
       orderedDeltaFourthPowerValue D w δ (swapPairs3 u) * max 1 (w (u 1 / u 3)) ^ 2 = w (mixedQuadraticCorrection D δ (swapPairs3 u) 0) ^ 4 := by
   have hb : w (u 3) ≠ 0 := w.ne_zero_iff.mpr h3
   have hb' : (0 : Γ) < w (u 3) := zero_lt_iff.mpr hb
-  have hn : n746359 w u = w (u 3) * max 1 (w (u 1 / u 3)) := by
+  have hn : supCoordValuation w u = w (u 3) * max 1 (w (u 1 / u 3)) := by
     rw [max_eq_of_pairwise_eq w u hPairSum4 h23, Valuation.map_div]
     rcases le_total (w (u 1)) (w (u 3)) with h | h
     · rw [max_eq_right h, max_eq_left ((div_le_one₀ hb').mpr h), mul_one]
     · rw [max_eq_left h, max_eq_right ((one_le_div₀ hb').mpr h)]
       field_simp
-  have hna : n746359 w (swapPairs3 u) = n746359 w u := by
+  have hna : supCoordValuation w (swapPairs3 u) = supCoordValuation w u := by
     rw [max_eq_of_pairwise_eq w u hPairSum4 h23,
       max_eq_of_pairwise_eq w (swapPairs3 u) (by simpa [swapPairs3] using h23) (by simpa [swapPairs3] using hPairSum4)]
     simp [swapPairs3, max_comm]
-  have hs' : reindex_eq_ordered_or_swapped w (swapPairs3 u) = swapPairs3 u :=
+  have hs' : orderWithinPairs w (swapPairs3 u) = swapPairs3 u :=
     reorder_eq_self_of_pairwise_eq w (swapPairs3 u) (by simpa [swapPairs3] using h23) (by simpa [swapPairs3] using hPairSum4)
   have hc : ¬ w (swapPairs3 u 0) < w (swapPairs3 u 1) := by simp [swapPairs3, h23]
   have ha0 : swapPairs3 u 0 = u 2 := rfl
@@ -366,25 +366,25 @@ theorem base_and_direction_fourth_identities {K F : Type} [Field K] [IsAlgClosed
     simpa [Fin.sum_univ_four] using this
   have hSum23 : u 2 + u 3 = -(u 0 + u 1) := by linear_combination h4
   have hoff : u 0 + u 1 ≠ 0 := hu.off 0 1 (by decide)
-  have hlt : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u := hN.2.2.2.2.2.1.2.1
+  have hlt : S.projectedUnitValuation (u 0 + u 1) < supCoordValuation S.projectedUnitValuation u := hN.2.2.2.2.2.1.2.1
   have h13 : S.projectedUnitValuation (u 1) = S.projectedUnitValuation (u 3) := by
     rw [Valuation.map_div, div_eq_one_iff_eq (S.projectedUnitValuation.ne_zero_iff.mpr (hNonzero 3))] at hA
     exact hA
   have hc0 : S.projectedUnitValuation (u 0 + u 1) < S.projectedUnitValuation (u 1) := by
     by_contra hc
     rw [not_lt] at hc
-    have hU1Lt : S.projectedUnitValuation (u 1) < n746359 S.projectedUnitValuation u := lt_of_le_of_lt hc hlt
-    have hUZeroLt : S.projectedUnitValuation (u 0) < n746359 S.projectedUnitValuation u := by
+    have hU1Lt : S.projectedUnitValuation (u 1) < supCoordValuation S.projectedUnitValuation u := lt_of_le_of_lt hc hlt
+    have hUZeroLt : S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u := by
       have e : u 0 = (u 0 + u 1) - u 1 := by ring
       rw [e]
       exact lt_of_le_of_lt (Valuation.map_sub S.projectedUnitValuation _ _) (max_lt hlt hU1Lt)
-    have g2 : S.projectedUnitValuation (u 2) < n746359 S.projectedUnitValuation u := by
+    have g2 : S.projectedUnitValuation (u 2) < supCoordValuation S.projectedUnitValuation u := by
       have e : u 2 = -(u 0 + u 1) - u 3 := by linear_combination h4
       rw [e]
       exact lt_of_le_of_lt (Valuation.map_sub S.projectedUnitValuation _ _)
         (max_lt (by rwa [Valuation.map_neg]) (h13 ▸ hU1Lt))
-    have hU3Lt : S.projectedUnitValuation (u 3) < n746359 S.projectedUnitValuation u := h13 ▸ hU1Lt
-    have hAllLt : ∀ i, S.projectedUnitValuation (u i) < n746359 S.projectedUnitValuation u := by
+    have hU3Lt : S.projectedUnitValuation (u 3) < supCoordValuation S.projectedUnitValuation u := h13 ▸ hU1Lt
+    have hAllLt : ∀ i, S.projectedUnitValuation (u i) < supCoordValuation S.projectedUnitValuation u := by
       intro i
       fin_cases i
       · exact hUZeroLt
@@ -489,9 +489,9 @@ theorem base_ratio_and_derivative_sq_bounds {K F : Type} [Field K] [IsAlgClosed 
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   have hThetaLtOne3 : Θ < 1 := hThetaBound20
   have hpos : 0 < Θ := zero_lt_iff.mpr hThetaNe22
-  have hle : ∀ i, S.projectedUnitValuation (u i) ≤ n746359 S.projectedUnitValuation u := fun i =>
+  have hle : ∀ i, S.projectedUnitValuation (u i) ≤ supCoordValuation S.projectedUnitValuation u := fun i =>
     Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ i)
-  have h23 : S.projectedUnitValuation (u 2 + u 3) < n746359 S.projectedUnitValuation u := by
+  have h23 : S.projectedUnitValuation (u 2 + u 3) < supCoordValuation S.projectedUnitValuation u := by
     have hs := hu.eq
     rw [Fin.sum_univ_four] at hs
     have : u 2 + u 3 = -(u 0 + u 1) := by linear_combination hs
@@ -500,23 +500,23 @@ theorem base_ratio_and_derivative_sq_bounds {K F : Type} [Field K] [IsAlgClosed 
   have hU1EqU3 : S.projectedUnitValuation (u 1) = S.projectedUnitValuation (u 3) := by
     rw [map_div₀] at hx1
     exact (div_eq_one_iff_eq ((S.projectedUnitValuation.ne_zero_iff).mpr (hNonzero 3))).mp hx1
-  have hSecondTerm2 : S.projectedUnitValuation (u 1) = n746359 S.projectedUnitValuation u := by
+  have hSecondTerm2 : S.projectedUnitValuation (u 1) = supCoordValuation S.projectedUnitValuation u := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (u i))
-    have hk' : S.projectedUnitValuation (u k) = n746359 S.projectedUnitValuation u := hk.symm
+    have hk' : S.projectedUnitValuation (u k) = supCoordValuation S.projectedUnitValuation u := hk.symm
     fin_cases k
     · exact valuation_eq_of_cancellation S.projectedUnitValuation (hle 1) hlt hk'
     · exact hk'
     · exact hU1EqU3.trans (valuation_eq_of_cancellation S.projectedUnitValuation (hle 3) h23 hk')
     · exact hU1EqU3.trans hk'
-  have hU0Max : S.projectedUnitValuation (u 0) = n746359 S.projectedUnitValuation u :=
+  have hU0Max : S.projectedUnitValuation (u 0) = supCoordValuation S.projectedUnitValuation u :=
     valuation_eq_of_cancellation S.projectedUnitValuation (hle 0) (by rwa [add_comm]) hSecondTerm2
-  have hThirdTerm : S.projectedUnitValuation (u 3) = n746359 S.projectedUnitValuation u := hU1EqU3.symm.trans hSecondTerm2
-  have hSumTerm : S.projectedUnitValuation (u 2) = n746359 S.projectedUnitValuation u :=
+  have hThirdTerm : S.projectedUnitValuation (u 3) = supCoordValuation S.projectedUnitValuation u := hU1EqU3.symm.trans hSecondTerm2
+  have hSumTerm : S.projectedUnitValuation (u 2) = supCoordValuation S.projectedUnitValuation u :=
     valuation_eq_of_cancellation S.projectedUnitValuation (hle 2) (by rwa [add_comm]) hThirdTerm
-  have hZeroCase6 : n746359 S.projectedUnitValuation u ≠ 0 := hSecondTerm2 ▸ (S.projectedUnitValuation.ne_zero_iff).mpr (hNonzero 1)
-  have hReindexEqSelf : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by
-    unfold reindex_eq_ordered_or_swapped
+  have hZeroCase6 : supCoordValuation S.projectedUnitValuation u ≠ 0 := hSecondTerm2 ▸ (S.projectedUnitValuation.ne_zero_iff).mpr (hNonzero 1)
+  have hReindexEqSelf : orderWithinPairs S.projectedUnitValuation u = u := by
+    unfold orderWithinPairs
     simp [hU0Max, hSecondTerm2, hSumTerm, hThirdTerm]
   rw [hReindexEqSelf] at hL hH
   unfold LocalRadiusBounds at hH
@@ -877,7 +877,7 @@ theorem dim_lt_of_lt_of_order_eq7 {γ γ' : Γ} (h : γ ≠ 0) (h' : γ' ≠ 0) 
 
 theorem reorder_and_max_of_small_pair_sum {F : Type} [Field F] (w : Valuation F Γ) {u : Fin 4 → F}
     (heq : ∑ i, u i = 0) (hPairSum4 : w (u 0 + u 1) < w (u 1)) (h13 : w (u 1) ≤ w (u 3)) :
-    reindex_eq_ordered_or_swapped w u = u ∧ w (u 3) = n746359 w u := by
+    orderWithinPairs w u = u ∧ w (u 3) = supCoordValuation w u := by
   have h23 : u 2 + u 3 = -(u 0 + u 1) := by
     rw [Fin.sum_univ_four] at heq
     linear_combination heq
@@ -901,7 +901,7 @@ theorem reorder_and_max_of_small_pair_sum {F : Type} [Field F] (w : Valuation F 
     exact absurd (hPairSum4.trans_le h13) (lt_irrefl _)
   refine ⟨?_, ?_⟩
   · funext i
-    simp [reindex_eq_ordered_or_swapped, hValEq61, h32]
+    simp [orderWithinPairs, hValEq61, h32]
   · refine le_antisymm (Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 3)) ?_
     refine Finset.sup_le fun i _ => ?_
     fin_cases i
@@ -911,18 +911,18 @@ theorem reorder_and_max_of_small_pair_sum {F : Type} [Field F] (w : Valuation F 
     · exact le_rfl
 
 theorem pair_sum_lt_of_equal_middle_values {F : Type} [Field F] (w : Valuation F Γ) {u : Fin 4 → F}
-    (heq : ∑ i, u i = 0) (h13 : w (u 1) = w (u 3)) (hlt : w (u 0 + u 1) < n746359 w u) :
+    (heq : ∑ i, u i = 0) (h13 : w (u 1) = w (u 3)) (hlt : w (u 0 + u 1) < supCoordValuation w u) :
     w (u 0 + u 1) < w (u 1) := by
   have h23 : u 2 + u 3 = -(u 0 + u 1) := by
     rw [Fin.sum_univ_four] at heq
     linear_combination heq
   have hSumEq64 : w (u 2 + u 3) = w (u 0 + u 1) := by rw [h23, Valuation.map_neg]
-  have hle : w (u 1) ≤ n746359 w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 1)
+  have hle : w (u 1) ≤ supCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 1)
   rcases hle.lt_or_eq with h1 | h1
   · exfalso
     obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => w (u i))
-    change n746359 w u = w (u i) at hi
+    change supCoordValuation w u = w (u i) at hi
     fin_cases i
     · simp only [Fin.zero_eta] at hi
       rw [hi] at h1 hlt
@@ -1096,32 +1096,32 @@ theorem base_first_term_approximation {K F : Type} [Field K] [IsAlgClosed K] [Ch
   have hValUThreeNe : S.projectedUnitValuation (u 3) ≠ 0 := (S.projectedUnitValuation.ne_zero_iff).mpr (hNonzero 3)
   have hU1EqU3_3 : S.projectedUnitValuation (u 1) = S.projectedUnitValuation (u 3) := by
     have h := hx1; rwa [map_div₀, div_eq_one_iff_eq hValUThreeNe] at h
-  have hle : ∀ i, S.projectedUnitValuation (u i) ≤ n746359 S.projectedUnitValuation u := fun i =>
+  have hle : ∀ i, S.projectedUnitValuation (u i) ≤ supCoordValuation S.projectedUnitValuation u := fun i =>
     Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ i)
-  have hM1 : S.projectedUnitValuation (u 1) = n746359 S.projectedUnitValuation u := by
+  have hM1 : S.projectedUnitValuation (u 1) = supCoordValuation S.projectedUnitValuation u := by
     refine le_antisymm (hle 1) (not_lt.mp fun h => ?_)
-    have h3 : S.projectedUnitValuation (u 3) < n746359 S.projectedUnitValuation u := by rw [← hU1EqU3_3]; exact h
-    have h23 : S.projectedUnitValuation (u 2 + u 3) < n746359 S.projectedUnitValuation u := by
+    have h3 : S.projectedUnitValuation (u 3) < supCoordValuation S.projectedUnitValuation u := by rw [← hU1EqU3_3]; exact h
+    have h23 : S.projectedUnitValuation (u 2 + u 3) < supCoordValuation S.projectedUnitValuation u := by
       have e : u 2 + u 3 = -(u 0 + u 1) := by linear_combination hsum
       rw [e, Valuation.map_neg]; exact hlt
-    have h0 : S.projectedUnitValuation (u 0) < n746359 S.projectedUnitValuation u := by
+    have h0 : S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u := by
       have e : u 0 = (u 0 + u 1) - u 1 := by ring
       rw [e]; exact S.projectedUnitValuation.map_sub_lt hlt h
-    have h2 : S.projectedUnitValuation (u 2) < n746359 S.projectedUnitValuation u := by
+    have h2 : S.projectedUnitValuation (u 2) < supCoordValuation S.projectedUnitValuation u := by
       have e : u 2 = (u 2 + u 3) - u 3 := by ring
       rw [e]; exact S.projectedUnitValuation.map_sub_lt h23 h3
-    have key : ∀ j, S.projectedUnitValuation (u j) < n746359 S.projectedUnitValuation u := by
+    have key : ∀ j, S.projectedUnitValuation (u j) < supCoordValuation S.projectedUnitValuation u := by
       intro j; fin_cases j
       exacts [h0, h, h2, h3]
     obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (u i))
     exact (key i).ne hi.symm
-  have hU3EqMax : S.projectedUnitValuation (u 3) = n746359 S.projectedUnitValuation u := hU1EqU3_3.symm.trans hM1
+  have hU3EqMax : S.projectedUnitValuation (u 3) = supCoordValuation S.projectedUnitValuation u := hU1EqU3_3.symm.trans hM1
   have hSmall48 : S.projectedUnitValuation (u 0 + u 1) < S.projectedUnitValuation (u 1) := hlt.trans_eq hM1.symm
-  have hReindexEqSelf : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by
+  have hReindexEqSelf : orderWithinPairs S.projectedUnitValuation u = u := by
     have n1 : ¬ S.projectedUnitValuation (u 1) < S.projectedUnitValuation (u 0) := not_lt.mpr ((hle 0).trans hM1.ge)
     have hNotU3LtU2 : ¬ S.projectedUnitValuation (u 3) < S.projectedUnitValuation (u 2) := not_lt.mpr ((hle 2).trans hU3EqMax.ge)
-    unfold reindex_eq_ordered_or_swapped; simp only [n1, hNotU3LtU2, ↓reduceIte]; rfl
+    unfold orderWithinPairs; simp only [n1, hNotU3LtU2, ↓reduceIte]; rfl
   rw [hReindexEqSelf] at hConditionalEstimate
   have hIndexJ := (hConditionalEstimate hU3EqMax).2.2.2.2
   simp only [hSmall48, ↓reduceIte] at hIndexJ
@@ -1388,7 +1388,7 @@ theorem base_swapped_term_approximation {K F : Type} [Field K] [IsAlgClosed K] [
     have e : u 2 = -u 3 + -(u 0 + u 1) := by linear_combination hsum
     rw [e, Valuation.map_add_eq_of_lt_left _
       (by rw [Valuation.map_neg, Valuation.map_neg]; exact hSumLtThird), Valuation.map_neg]
-  have hnA : n746359 S.projectedUnitValuation u = S.projectedUnitValuation (u 3) := by
+  have hnA : supCoordValuation S.projectedUnitValuation u = S.projectedUnitValuation (u 3) := by
     apply le_antisymm
     · apply Finset.sup_le
       intro i _
@@ -1398,10 +1398,10 @@ theorem base_swapped_term_approximation {K F : Type} [Field K] [IsAlgClosed K] [
       · exact hValEq79.le
       · exact le_rfl
     · exact Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ 3)
-  have hReindexEqSelf : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by
+  have hReindexEqSelf : orderWithinPairs S.projectedUnitValuation u = u := by
     have c1 : ¬ S.projectedUnitValuation (u 1) < S.projectedUnitValuation (u 0) := by rw [hw0]; exact lt_irrefl _
     have c2 : ¬ S.projectedUnitValuation (u 3) < S.projectedUnitValuation (u 2) := by rw [hValEq79]; exact lt_irrefl _
-    simp only [reindex_eq_ordered_or_swapped, if_neg c1, if_neg c2, Equiv.Perm.coe_one, Function.comp_id]
+    simp only [orderWithinPairs, if_neg c1, if_neg c2, Equiv.Perm.coe_one, Function.comp_id]
   obtain ⟨hL, -, hConditionalEstimate, -⟩ := hOneCond
   rw [hReindexEqSelf] at hL hConditionalEstimate
   have hLamEq10 : lam D u ≠ 0 := fun h => hLeadNe18 (by rw [← hL, h, map_zero])
@@ -1641,7 +1641,7 @@ theorem base_pair_sum_correction_error {K F : Type} [Field K] [IsAlgClosed K] [C
     have : u 2 = -u 3 + -(u 0 + u 1) := by linear_combination he
     rw [this, S.projectedUnitValuation.map_add_eq_of_lt_left (by rw [S.projectedUnitValuation.map_neg, S.projectedUnitValuation.map_neg]; exact hlt),
       S.projectedUnitValuation.map_neg]
-  have hReindexEqSelf : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by simp [reindex_eq_ordered_or_swapped, hPairSum4, h23]
+  have hReindexEqSelf : orderWithinPairs S.projectedUnitValuation u = u := by simp [orderWithinPairs, hPairSum4, h23]
   have hRatioDeriv : D (u 1 / u 3) ≠ 0 := by
     intro h0
     have hL := (hN.2.2.2.2.2.1).1

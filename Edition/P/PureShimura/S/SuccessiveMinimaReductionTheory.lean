@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 
 theorem exists_gram_factor2 {j : ℕ} (T : Matrix (Fin j) (Fin j) ℝ) (hT : T.PosSemidef) :
@@ -925,4 +925,4 @@ theorem reduction_minima_of_reduced (hw : ∀ n : ℕ, ∃ c : ℝ, 0 < c ∧ �
 
 theorem reduction_minima_of_basis : Siegel2.AdaptedPolynomialBasis → Siegel2.GramDeterminantBounds → HeightFiniteness := fun red hHyp => reduction_minima_of_reduced (fun n => PureShimura2.R.finite_order_congruent_four_eq_id red hHyp n)
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

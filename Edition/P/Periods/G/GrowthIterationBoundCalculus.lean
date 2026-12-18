@@ -33,7 +33,7 @@ theorem mono35 (h : IterateBound H s x i) (o : i ≤ j) : IterateBound H s x j :
 
 theorem base_proof (h : x ≤ s) : IterateBound H s x 0 := ⟨fun _ => h⟩
 
-theorem exists_power_series_correction [a : IterateBound H s x i] [b : IterateBound H s y j] (h : ∀ t, x ≤ t → y ≤ t → z ≤ (t + 2) ^ (t + 2)) :
+theorem of_le_add_two_pow [a : IterateBound H s x i] [b : IterateBound H s y j] (h : ∀ t, x ≤ t → y ≤ t → z ≤ (t + 2) ^ (t + 2)) :
     IterateBound H s z (max i j + 1) := ⟨fun g => by
   rw [Function.iterate_succ_apply']
   exact (h _ ((a.mono35 (le_max_left i j)).le g) ((b.mono35 (le_max_right i j)).le g)).trans (g.2 _)⟩
@@ -41,13 +41,13 @@ theorem exists_power_series_correction [a : IterateBound H s x i] [b : IterateBo
 theorem sq_le_self_pow (t : ℕ) : (t + 2) ^ 2 ≤ (t + 2) ^ (t + 2) := Nat.pow_le_pow_right (by omega) (by omega)
 
 instance add [IterateBound H s x i] [IterateBound H s y j] : IterateBound H s (no_index (x + y)) (max i j + 1) :=
-  exists_power_series_correction (x := x) (y := y) fun t _ _ => le_trans (by nlinarith) (sq_le_self_pow t)
+  of_le_add_two_pow (x := x) (y := y) fun t _ _ => le_trans (by nlinarith) (sq_le_self_pow t)
 
 instance mul [IterateBound H s x i] [IterateBound H s y j] : IterateBound H s (x * y) (max i j + 1) :=
-  exists_power_series_correction fun t a b => le_trans ((Nat.mul_le_mul a b).trans (by nlinarith)) (sq_le_self_pow t)
+  of_le_add_two_pow fun t a b => le_trans ((Nat.mul_le_mul a b).trans (by nlinarith)) (sq_le_self_pow t)
 
 instance pow [IterateBound H s x i] [IterateBound H s y j] : IterateBound H s (x ^ y) (max i j + 1) :=
-  exists_power_series_correction (x := x) (y := y) fun t _ _ =>
+  of_le_add_two_pow (x := x) (y := y) fun t _ _ =>
     (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
 
 instance factorial2 [IterateBound H s x i] : IterateBound H s x.factorial (max i i + 1) :=
@@ -182,7 +182,7 @@ theorem BoundedBy.bound {e : ℕ → ℕ → ℕ} [BoundedBy H e] (g : Good H) :
       inferInstance (by decide)
     have : IterateBound H (k + n) k j := (IterateBound.base_proof le_self_add).mono35 j.zero_le
     exact max_self j ▸ IterateBound.lift₂ b k fun _ => by
-      unfold Bound3.exists_power_series_correction
+      unfold Bound3.boundStep
       exact .mono35 inferInstance (by decide)⟩
 
 end PeriodLatticeRealization.Closed2

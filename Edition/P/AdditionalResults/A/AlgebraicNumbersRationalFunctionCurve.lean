@@ -8,7 +8,7 @@ import P.AdditionalResults.A.AffineHeightAndPlaceApproximation
 import P.AdditionalResults.P.ProjectiveLineOrbitIndexSets
 import P.AdditionalResults.R.ReturnTimesProgressionStatement
 set_option autoImplicit false
-open Filter IntermediateField E291425 SupportingFramework
+open Filter IntermediateField ArithmeticBackground SupportingFramework
 open scoped ENNReal Classical
 noncomputable section
 namespace SupplementaryContext

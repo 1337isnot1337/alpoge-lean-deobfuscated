@@ -7,7 +7,7 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposurePart3
 import P.Arithmetic.L.LiftedConstraintEvaluationMapsPart2
 
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E.LiftedConstraints
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E.LiftedConstraints
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
 variable {T : RuleSystem} {p : ℕ} [Fact p.Prime] {W : PrimeCoordinates.ResidueClosureModel p} {A : Type} [Fintype A]

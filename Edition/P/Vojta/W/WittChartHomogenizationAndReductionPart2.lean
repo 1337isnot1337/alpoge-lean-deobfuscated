@@ -12,7 +12,7 @@ public import P.Vojta.W.WeightedWittPerturbationHypothesesPart2
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open Fintype (card)
 
 def zeroCoordIdx5 {ι : Type} (m : ℕ) (i : ι) : CoordIndex fun _ : ι => m + 1 := ⟨(i, 0), Nat.succ_pos m⟩
@@ -21,7 +21,7 @@ def succCoordIdx {ι : Type} (m : ℕ) (v : ι × Fin m) : CoordIndex fun _ : ι
   ⟨(v.1, (v.2 : ℕ) + 1), by simp⟩
 
 def homogenizedWittLift (p : ℕ) (K : Type) [Field K] {ι : Type} {n : ℕ} (e : ι ≃ Fin n) (m D : ℕ)
-    (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) : JetCoeffIndex K (m + 1) ι :=
+    (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) : UniformCoordPolynomial K (m + 1) ι :=
   ∑ b ∈ q.support, rename (fun i => zeroCoordIdx5 m (e.symm i)) (q.coeff b) *
     (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b)) *
     ∏ v ∈ b.support, X (succCoordIdx m (e.symm v.1, v.2)) ^ b v

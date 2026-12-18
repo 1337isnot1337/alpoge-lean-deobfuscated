@@ -11,14 +11,14 @@ import P.PureShimura.L.LatticeActionImages
 import P.Siegel.P.PolynomialGrowthAndVandermondeBounds
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.V
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
+namespace PureShimura2.ModularFunctionBounds.V
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
 open W (realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions approxClosure LipschitzNormBound)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {l : SquareMatrix D.n ℚ} {x y z : Vec2 D.n ℝ} {B T k k₀ Y : ℕ} {f g u : Vec2 D.n ℝ → ℂ}
 
 theorem mem_coefficientSpace_iff2 : coefficientSpace D Γ 1 k f ↔ f ∈ D.polynomialGrowthFunctions ∧ ∀ γ ∈ Γ, ∀ y ∈ D.X, f (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k * f y := by
-  simp only [coefficientSpace, hPowDiv2.AsympMonotone, mem_fixedSet_one_iff, mul_one, one_mul, forall_const]; rfl
+  simp only [coefficientSpace, SubdataAndModularForms.AsympMonotone, mem_fixedSet_one_iff, mul_one, one_mul, forall_const]; rfl
 theorem isAut_unipotent_real (h : γ ∈ D.level2 3) : IsAut2 D.L D.y₀ γ := (((canonical_heights_holds3 D 3).1 γ).1 h).1
 theorem equivariant_of_mem_congruence2 (h : γ ∈ D.level2 3) : D.EquivariantBasisChanges D (queryKey γ) := (canonical_heights_holds3 D 3).2 γ (isAut_unipotent_real h)
 theorem intMatrix_action_eq (γ : IntGL D.n) (y : Vec2 D.n ℝ) : reindexRat (queryKey γ) y = act2 γ y := congrArg (· *ᵥ y) (Matrix.ext fun _ _ => Rat.cast_intCast _)
@@ -31,15 +31,15 @@ theorem normFromZero_congruence_eq (cn : ProjectiveThetaImageInvariance) (h : γ
   rw [norm2, norm2, e, ← (finite_coord_valuations_below_one cn (isAut_unipotent_real h) m).2.2, mul_pow, pow_right_comm, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq (by positivity),
     norm_mul, norm_pow]
   ring
-theorem exists_torsion_mul_eval_ne_zero (overflow_le_bucket_capacity : F.SpecialLieStructure) (D : Datum2) : D.IsAnalyticallyIrreducible D.X := (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
+theorem isAnalyticallyIrreducible_X (overflow_le_bucket_capacity : F.SpecialLieStructure) (D : Datum2) : D.IsAnalyticallyIrreducible D.X := (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.subspaceSlice ⊤ D.y₀ = D.X) ▸
   (overflow_le_bucket_capacity D ⊤ _ ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩).2.2.2.2.2.2.2.1
 theorem hZero5 (a : D.EquivariantBasisChanges D l) : hasFamilySizeWithAdvice D (realSquareMatrix l) :=
   ⟨⟨(isUnit_iff_isUnit_det _).1 (IsUnit.of_mul_eq_one _ (cast_isAutomorphism a).e), (cast_isAutomorphism a).h⟩, a.2.2.2⟩
 theorem realSquareMatrix_involution (e : l * l = 1) : realSquareMatrix l * realSquareMatrix l = 1 := (ratMatrixToReal_mul l l).symm.trans ((congrArg realSquareMatrix e).trans realSquareMatrix_one)
 theorem domainPairMatrix_congruence (h : γ ∈ D.level2 3) (y v : Vec2 D.n ℝ) : hPolar D (act2 γ y) (act2 γ v) = hPolar D y v := by
   rw [← intMatrix_action_eq, ← intMatrix_action_eq]; exact (cast_isAutomorphism (equivariant_of_mem_congruence2 h)).hPolar (m := D.mem) (m' := D.mem) y v
-theorem distance_congruence_invariant (h : γ ∈ D.level2 3) (y x : Vec2 D.n ℝ) : derivation_div_self_sub D (act2 γ y) (act2 γ x) = derivation_div_self_sub D y x := by
-  rw [derivation_div_self_sub, derivation_div_self_sub, ← domainPairMatrix_congruence h y]; exact congrArg _ (mulVec_sub _ _ _).symm
+theorem distance_congruence_invariant (h : γ ∈ D.level2 3) (y x : Vec2 D.n ℝ) : domainSeparation D (act2 γ y) (act2 γ x) = domainSeparation D y x := by
+  rw [domainSeparation, domainSeparation, ← domainPairMatrix_congruence h y]; exact congrArg _ (mulVec_sub _ _ _).symm
 theorem theta_transform_exists_scalar (h : γ ∈ D.level2 3) (m : IsReduced2 D B y) : IsReduced2 D B (act2 γ y) := by
   simpa only [one_pow, mul_one, intMatrix_action_eq] using
     spreadGain_transport (equivariant_of_mem_congruence2 h) ((congrArg (hasBoundedDenominator 1) (inv_eq_right_inv (intMatrix_mul_inv γ).1)).mpr (denomBound_intCast γ⁻¹.1)) m
@@ -52,8 +52,8 @@ theorem inv_conj_comm {l' : SquareMatrix D.n ℚ} (e : l' * queryKey γ = queryK
 theorem grading_rep (D : Datum2) : GradingRep D (D.level2 3) 1 := ⟨le_rfl, by simp, by simp⟩
 theorem approxClosure_refl {r : ℝ} (m : y ∈ D.X) : approxClosure D r y y := ⟨m, by simpa using sq_nonneg r⟩
 theorem mono26 (h : approxClosure D (1 / B) x y) (ten_pow_eight_le_T : 0 < T) (le : T ≤ B) : approxClosure D (1 / T) x y := ⟨h.1, h.2.trans (by gcongr)⟩
-theorem one_add_sqrt_le_two (h : approxClosure D (1 / B) x y) : 1 + √(derivation_div_self_sub D y x) ≤ 2 := by
-  have : √(derivation_div_self_sub D y x) ≤ 1 := Real.sqrt_le_one.2 (h.2.trans (pow_le_one₀ (by positivity) (by simpa using Nat.cast_inv_le_one B)))
+theorem one_add_sqrt_le_two (h : approxClosure D (1 / B) x y) : 1 + √(domainSeparation D y x) ≤ 2 := by
+  have : √(domainSeparation D y x) ≤ 1 := Real.sqrt_le_one.2 (h.2.trans (pow_le_one₀ (by positivity) (by simpa using Nat.cast_inv_le_one B)))
   linarith
 theorem coefficientSpace_smul_general (h : coefficientSpace D Γ l k f) (c : ℂ) : coefficientSpace D Γ l k (c • f) := ⟨asympMonotone_smul h.1 c, fun γ m e y p => by
   rw [Pi.smul_apply, Pi.smul_apply, h.2 γ m e y p, smul_eq_mul, smul_eq_mul, mul_left_comm]⟩
@@ -109,7 +109,7 @@ theorem exists_poly_bound_fixedSet (cn : ProjectiveThetaImageInvariance) (tensor
   have m' := congruence_maps_fixedSet (L.1 g') e m
   have n1 := (h3 D le_rfl _ hGammaAux.1 _ (arithmeticAction_mem_of_terms (isAut_unipotent_real (L.1 g)) hYOneMem.1)).2.2.2.1 (act2 γ y)
   obtain ⟨-, -, -, hPairBound, -, -, hPairAux, -⟩ := h3 D le_rfl _ hYOneMem.1 _ m.1
-  have hSqrtPairBound : √(derivation_div_self_sub D y y₁) ≤ (X + B + (Z + 2) : ℝ) ^ c₁ := by
+  have hSqrtPairBound : √(domainSeparation D y y₁) ≤ (X + B + (Z + 2) : ℝ) ^ c₁ := by
     rw [((tensor2 D y m.1).2.2.1 y₁ hYOneMem.1).2.2.1, ← add_assoc]
     have : (1 : ℝ) ≤ (X + B + Z + 2) ^ c₁ := one_le_pow₀ (by norm_cast; omega)
     exact Real.sqrt_le_iff.2 ⟨by positivity, (hYOneAux Z t).trans (by nlinarith)⟩
@@ -240,7 +240,7 @@ theorem nonvanishingNeighborhood_holds (cn : ProjectiveThetaImageInvariance) (ov
   obtain ⟨C, hC⟩ := Real.exists_isLUB ((Set.nonempty_of_mem (mem_fixedSet_one_iff.2 m)).image (norm2 D (k₀ + k) (u * v)))
     ⟨C, Set.forall_mem_image.2 hC⟩
   obtain ⟨-, -, -, -, _, _, G, -⟩ := cn D
-  have C0 : 0 < C := lt_of_not_ge fun n => (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity D u v u1.1.1 v1.1.1 fun x q => norm_le_zero_iff.1 (nonpos_of_mul_nonpos_left
+  have C0 : 0 < C := lt_of_not_ge fun n => (isAnalyticallyIrreducible_X overflow_le_bucket_capacity D u v u1.1.1 v1.1.1 fun x q => norm_le_zero_iff.1 (nonpos_of_mul_nonpos_left
     ((hC.1 ⟨x, mem_fixedSet_one_iff.2 q, rfl⟩).trans n) (Real.sqrt_pos.2 (pow_pos (G x q).1 _)))).elim
       (fun z => ne_zero_of_norm_bound (hUBound14 _ (Finset.mem_singleton_self _)) (z _ t.1)) fun z => v2 (z y m)
   obtain ⟨g1, z, hZSpec, hZAux⟩ := normalized_lub_bounds hC C0
@@ -265,7 +265,7 @@ theorem bounded_from_nonvanishing (htPos2 : NonvanishingNeighborhoodExists) (hkL
     denomBound_mono denomBound_one (Nat.one_le_pow _ _ (by omega)), (mem_fixedSet_one_iff.2 t.1).2⟩) t
   exact p x x' (approxClosure_refl t.1) complement_mul_add (z _ (mono27 cartanForm_map_one ((Nat.pow_le_pow_left (by omega) _).trans (hc _ (by omega)))))
 def ApproximatingTranslateExists : Prop := forAllGenerators fun c D X y₀ _ => ∀ (T : ℕ) y, 0 < T → IsReduced2 D T y → ∃ α, neatCompatibleMonoid D ((X + T + 2) ^ c) α ∧ approxClosure D (1 / T) (reindexRat α y₀) y
-theorem controlled_approx_of_same_point (gp : QuadraticFieldExtensionBound) (nm : NumericalBounds) (orbit_cover : pairReduction) : ApproximatingTranslateExists := fun D₀ y₀ t₀ C n => by
+theorem approximatingTranslateExists (gp : QuadraticFieldExtensionBound) (nm : NumericalBounds) (orbit_cover : pairReduction) : ApproximatingTranslateExists := fun D₀ y₀ t₀ C n => by
   obtain ⟨⟨c₁, _, -, h1⟩, c₂, c0, h2⟩ := orbit_cover D₀ y₀ t₀ C n, nm n
   obtain ⟨c, hc⟩ : encodedChartWitness fun W => (W + c₂ * W ^ 2) ^ c₁ := by
     repeat first | exact encodedChartWitness.const _ | exact encodedChartWitness.id2 | apply encodedChartWitness.add | apply encodedChartWitness.mul | apply encodedChartWitness.pow
@@ -320,7 +320,7 @@ section
 variable (cn : ProjectiveThetaImageInvariance) (overflow_le_bucket_capacity : F.SpecialLieStructure) (tensor2 : ModelDimensionFormula) (nm : NumericalBounds) (torsion_coset_definable_holds : nearbyBoundedFixedPoint) (left_independent_input_proof : SmallPointGapAndCounting) (dec : boundedQuotientFamily) (twisted_norm_sub_bounds : LipschitzNormBound) (selectByKeyOrder : LocalApproximation)
 include cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder
 theorem bounded_holds (hkLe3 : fixedPointRationalApprox) : vanishingAtSmallPointsCriterion := bounded_from_nonvanishing (nonvanishingNeighborhood_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) hkLe3
-theorem approximation_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : pairReduction) : nonvanishingAtTranslate := approximation_from_nonvanishing (nonvanishingNeighborhood_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (controlled_approx_of_same_point gp nm orbit_cover)
-theorem point_vanishing_criterion_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : pairReduction) (hkLe3 : fixedPointRationalApprox) (reduction_framework_holds : BoundedCenterConfiguration) : boundedPointVanishingCriterion := growthBound_scale (nonvanishingNeighborhood_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (controlled_approx_of_same_point gp nm orbit_cover) hkLe3 reduction_framework_holds
+theorem approximation_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : pairReduction) : nonvanishingAtTranslate := approximation_from_nonvanishing (nonvanishingNeighborhood_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (approximatingTranslateExists gp nm orbit_cover)
+theorem point_vanishing_criterion_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : pairReduction) (hkLe3 : fixedPointRationalApprox) (reduction_framework_holds : BoundedCenterConfiguration) : boundedPointVanishingCriterion := growthBound_scale (nonvanishingNeighborhood_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (approximatingTranslateExists gp nm orbit_cover) hkLe3 reduction_framework_holds
 end
-end PureShimura2.hDivMulLe.V
+end PureShimura2.ModularFunctionBounds.V

@@ -1,7 +1,11 @@
 /- Reading edition
-Sets up the auxiliary-polynomial graph relation z = Phi(x,y) and nonvanishing condition at the
-Witt lift of the graph point, states the parameter constraints and reduction to weighted value
-bounds via prime selection, and records implications to homogeneous, Dyson, Mordell, and cubic bounds.
+Defines auxiliary degree and order parameters and weighted, homogeneous and Mordell
+constants derived from them; the graph relation `X 2 - Φ(X 0, X 1)`, signed coordinate
+polynomials and the graph point; and, as `Prop` statements only with no proofs, auxiliary
+nonvanishing at the Witt lift of the graph point, existence of the auxiliary construction,
+parameter constraints and their achievability, and implications from that construction, with
+prime selection, to a weighted value bound and onward to homogeneous, Dyson, Mordell and
+cubic root and Mahler bounds, with the corresponding constant transfers.
 -/
 
 import P.Arithmetic.N.NumberFieldVanishingTransferBounds
@@ -56,14 +60,14 @@ def AuxiliaryParametersAchievable : Prop :=
 
 def AuxiliaryConstructionImpliesWeightedBound : Prop :=
   ∀ (a b δ n k K J₀ Q : ℕ) (e μ : ℝ), 0 < a → a ≤ b → a + b < δ → AuxiliaryParameterConstraints a b δ n k K e μ →
-    AuxiliaryConstructionExists a b δ k K e μ → PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q →
+    AuxiliaryConstructionExists a b δ k K e μ → PrimeSelectionVanishing (Fin 3) Unit Unit 2 1 k J₀ Q →
     ∀ Φ : MvPolynomial (Fin 2) ℤ, WeightedFormHypotheses a b δ Φ → WeightedValueLowerBound a b δ (1 / ((n : ℝ) + 1)) (J₀ + 1) (Q + 1) Φ
 
 def WeightedBoundImpliesHomogeneousBound : Prop := EffectiveWeightedValueBound → EffectiveHomogeneousFormValueBound
 def HomogeneousBoundImpliesDyson : Prop := EffectiveHomogeneousFormValueBound → EffectiveDysonApproximation
 def WeightedBoundImpliesMordellBound : Prop := EffectiveWeightedValueBound → EffectiveMordellDifferenceBound
 def CubicSyzygyImpliesRootApproximation : Prop :=
-  ∀ β H0 : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → CubicSyzygyValueBound β H0 → CubicRootApproximationBound β H0 ∧ CubicRootApproximationMahlerBound β H0
+  ∀ β heightBound : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → CubicSyzygyValueBound β heightBound → CubicRootApproximationBound β heightBound ∧ CubicRootApproximationMahlerBound β heightBound
 def WeightedConstantsGiveHomogeneousConstants : Prop := ∀ C0 C1 : ℕ → ℕ → ℕ → ℕ → ℕ, WeightedValueBoundWithConstants C0 C1 → FormAndDysonBoundsWithConstants (homogeneousConstantC0FromWeighted C0) (homogeneousConstantC1FromWeighted C1)
 def WeightedConstantsGiveMordellThresholds : Prop := ∀ C0 C1 : ℕ → ℕ → ℕ → ℕ → ℕ, WeightedValueBoundWithConstants C0 C1 → MordellDifferenceBoundWithThresholds (mordellThresholdFromWeighted C0 C1)
 

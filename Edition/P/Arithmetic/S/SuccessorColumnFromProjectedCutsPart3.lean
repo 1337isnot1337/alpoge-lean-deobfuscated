@@ -11,7 +11,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scales (logT constT etaOfScale invLogPow residueRatio)
 
 section Order
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
@@ -57,19 +57,19 @@ section InfiniteDepthScaling
 variable [logT] {n a : ℕ} {s : Sc}
 
 private theorem scale_bounds_of_assumptions (h : ScaleAssumptions n a s) :
-    (10 : ℝ) ^ 6 ≤ encoding_of_combined_input s ∧ (2 : ℝ) ^ n ≤ s.J ∧ encoding_of_combined_input s ^ 2 ≤ s.lam ∧ 1 ≤ s.lam ∧ s.lam ^ 530 ≤ s.J ∧
-      encoding_of_combined_input s ^ ((12 * a + 12) * (n + 1) + 9) ≤ s.lam := by
+    (10 : ℝ) ^ 6 ≤ constT s ∧ (2 : ℝ) ^ n ≤ s.J ∧ constT s ^ 2 ≤ s.lam ∧ 1 ≤ s.lam ∧ s.lam ^ 530 ≤ s.J ∧
+      constT s ^ ((12 * a + 12) * (n + 1) + 9) ≤ s.lam := by
   obtain ⟨hT, hScaleParam, hbe, -⟩ := h.ok
-  have ht : (10 : ℝ) ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans hT
-  have hOneLeT4 : 1 ≤ encoding_of_combined_input s := le_trans (by norm_num) ht
-  have hE : encoding_of_combined_input s ^ ((12 * a + 12) * (n + 1) + 9) ≤ s.lam :=
+  have ht : (10 : ℝ) ^ 6 ≤ constT s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans hT
+  have hOneLeT4 : 1 ≤ constT s := le_trans (by norm_num) ht
+  have hE : constT s ^ ((12 * a + 12) * (n + 1) + 9) ≤ s.lam :=
     (pow_le_pow_right₀ hOneLeT4 h.exponent).trans hScaleParam
   have hOneLe23 : 1 ≤ s.lam := (one_le_pow₀ hOneLeT4).trans hE
   have hLamPowLeJ : s.lam ^ 530 ≤ s.J := (pow_le_pow_right₀ hOneLe23 logT.be_lower_bound).trans hbe
   have hl : s.lam ≤ s.lam ^ 530 := le_self_pow₀ hOneLe23 (by norm_num)
   refine ⟨ht, ?_, (pow_le_pow_right₀ hOneLeT4 (by nlinarith)).trans hE, hOneLe23, hLamPowLeJ, hE⟩
-  calc (2 : ℝ) ^ n ≤ encoding_of_combined_input s ^ n := pow_le_pow_left₀ (by norm_num) (by linarith) n
-    _ ≤ encoding_of_combined_input s ^ ((12 * a + 12) * (n + 1) + 9) := pow_le_pow_right₀ hOneLeT4 (by nlinarith)
+  calc (2 : ℝ) ^ n ≤ constT s ^ n := pow_le_pow_left₀ (by norm_num) (by linarith) n
+    _ ≤ constT s ^ ((12 * a + 12) * (n + 1) + 9) := pow_le_pow_right₀ hOneLeT4 (by nlinarith)
     _ ≤ s.J := hE.trans (hl.trans hLamPowLeJ)
 
 private theorem sizeParams_integerLift_of_budget_le (h : ScaleAssumptions n a s) {q : ℕ} [NeZero q] {X : SampleDomain → ZMod q} (hX : Uniform2 X)
@@ -235,32 +235,32 @@ theorem successor_column (hPrimeParameterBounds2 : PrimeParameterBounds) (hScale
   have hPrimeBounds2 := hPrimeParameterBounds2 hadm
   obtain ⟨hRhoIneq, hDepthBound, h6, hsq, -, -, hAlgSize, hLogLt⟩ := hScaleBounds hadm
   obtain ⟨ht, -, hLevelScaleBound, hOneLe23, hLamPowLeJ, hLevelScaleAux⟩ := scale_bounds_of_assumptions hadm
-  have hOneLeT4 : 1 ≤ encoding_of_combined_input s := le_trans (by norm_num) ht
-  have hEncodingNonneg : 0 ≤ encoding_of_combined_input s := by linarith
+  have hOneLeT4 : 1 ≤ constT s := le_trans (by norm_num) ht
+  have hEncodingNonneg : 0 ≤ constT s := by linarith
   have hOneLeWidthDenom : (1 : ℝ) ≤ widthDenominator n a s := by exact_mod_cast hRhoIneq
   have hε : 0 < firstErrorBound n a s := pow_pos (inv_pos.2 (by linarith)) _
-  have hOneLeAux : 1 ≤ auxiliary_structure_of_components a s := by linarith
-  have hSigmaNonneg5 := Real.sqrt_nonneg (encoding_of_combined_input s * firstErrorBound n a s)
-  have hσ1 : √(encoding_of_combined_input s * firstErrorBound n a s) ≤ 1 := by nlinarith [one_le_pow₀ (n := n + 1) hOneLeAux]
-  have hSigmaSq : √(encoding_of_combined_input s * firstErrorBound n a s) ^ 2 = encoding_of_combined_input s * firstErrorBound n a s := Real.sq_sqrt (by positivity)
+  have hOneLeAux : 1 ≤ errorScaleFactor a s := by linarith
+  have hSigmaNonneg5 := Real.sqrt_nonneg (constT s * firstErrorBound n a s)
+  have hσ1 : √(constT s * firstErrorBound n a s) ≤ 1 := by nlinarith [one_le_pow₀ (n := n + 1) hOneLeAux]
+  have hSigmaSq : √(constT s * firstErrorBound n a s) ^ 2 = constT s * firstErrorBound n a s := Real.sq_sqrt (by positivity)
   have hLamCoeEq : (s.lambdaNNReal : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith)
-  have hn : (n : ℝ) ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T (n : ℝ)).trans hadm.ok.1
-  have hScaleLeLam : 40 * (widthDenominator n a s : ℝ) * auxiliary_structure_of_components a s ^ k * encoding_of_combined_input s ^ 2 ≤ s.lam := by
-    have hScaleCoeEq : (widthDenominator n a s : ℝ) = 8 * n * encoding_of_combined_input s ^ (2 * a) := Real.coe_toNNReal _ (by positivity)
-    have hk : auxiliary_structure_of_components a s ^ k ≤ encoding_of_combined_input s ^ ((2 * a + 2) * n) := by
-      rw [auxiliary_structure_of_components, ← pow_mul]
+  have hn : (n : ℝ) ≤ constT s := (ArithmeticCore.Scales.le_T (n : ℝ)).trans hadm.ok.1
+  have hScaleLeLam : 40 * (widthDenominator n a s : ℝ) * errorScaleFactor a s ^ k * constT s ^ 2 ≤ s.lam := by
+    have hScaleCoeEq : (widthDenominator n a s : ℝ) = 8 * n * constT s ^ (2 * a) := Real.coe_toNNReal _ (by positivity)
+    have hk : errorScaleFactor a s ^ k ≤ constT s ^ ((2 * a + 2) * n) := by
+      rw [errorScaleFactor, ← pow_mul]
       exact pow_le_pow_right₀ hOneLeT4 (Nat.mul_le_mul_left _ (by omega))
-    have hEncodingCubeLower : (320 : ℝ) ≤ encoding_of_combined_input s ^ 3 := le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) ht 3)
+    have hEncodingCubeLower : (320 : ℝ) ≤ constT s ^ 3 := le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) ht 3)
     rw [hScaleCoeEq]
-    calc 40 * (8 * n * encoding_of_combined_input s ^ (2 * a)) * auxiliary_structure_of_components a s ^ k * encoding_of_combined_input s ^ 2
-        ≤ 40 * (8 * encoding_of_combined_input s * encoding_of_combined_input s ^ (2 * a)) * encoding_of_combined_input s ^ ((2 * a + 2) * n) * encoding_of_combined_input s ^ 2 := by gcongr
-      _ = 320 * encoding_of_combined_input s ^ (2 * a + (2 * a + 2) * n + 3) := by ring
-      _ ≤ encoding_of_combined_input s ^ 3 * encoding_of_combined_input s ^ (2 * a + (2 * a + 2) * n + 3) := by gcongr
-      _ = encoding_of_combined_input s ^ (2 * a + (2 * a + 2) * n + 6) := by ring
-      _ ≤ encoding_of_combined_input s ^ ((12 * a + 12) * (n + 1) + 9) := pow_le_pow_right₀ hOneLeT4 (by nlinarith)
+    calc 40 * (8 * n * constT s ^ (2 * a)) * errorScaleFactor a s ^ k * constT s ^ 2
+        ≤ 40 * (8 * constT s * constT s ^ (2 * a)) * constT s ^ ((2 * a + 2) * n) * constT s ^ 2 := by gcongr
+      _ = 320 * constT s ^ (2 * a + (2 * a + 2) * n + 3) := by ring
+      _ ≤ constT s ^ 3 * constT s ^ (2 * a + (2 * a + 2) * n + 3) := by gcongr
+      _ = constT s ^ (2 * a + (2 * a + 2) * n + 6) := by ring
+      _ ≤ constT s ^ ((12 * a + 12) * (n + 1) + 9) := pow_le_pow_right₀ hOneLeT4 (by nlinarith)
       _ ≤ s.lam := hLevelScaleAux
   obtain ⟨n1, hISupFinTwoEqMax, sampleDegrees, hPeriodLeft, hPeriodRight, hMonoLeft, hSmall, hDenomNeZero, hSmallVal, hRatioZeroOne, hUniformBound, hFirstBound, hRatioOneThreeNe⟩ :=
-    combined_scale_error_bounds (e := auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam) (d := auxiliary_structure_of_components a s ^ k * √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam) ht hOneLeWidthDenom
+    combined_scale_error_bounds (e := errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam) (d := errorScaleFactor a s ^ k * √(constT s * firstErrorBound n a s) * s.lam) ht hOneLeWidthDenom
       hDepthBound hε h6 hSigmaNonneg5 hσ1 hSigmaSq (one_le_pow₀ hOneLeAux) hScaleLeLam hLamPowLeJ rfl rfl
   rw [← show s.invLambdaPow 1 = s.lam⁻¹ ^ 1 from rfl] at hDenomNeZero hSmallVal
   set θ := upperLevel (enlargedWidth n a s) s.lambdaNNReal with hThetaDef
@@ -325,14 +325,14 @@ theorem successor_column (hPrimeParameterBounds2 : PrimeParameterBounds) (hScale
     ⟨hPointAtSixNondegenerate.1, hPointAtSixNondegenerate, EquivariantPartitions.fixed_smul (hbSpec p) _, hsize p⟩
   have hPointImplication := fun p (hp : ∀ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E →
       prob (fun ω => E ω ≠ project2 _ (lift2 B.pointAtSix) ω) ≤ s.J⁻¹ ^ 4 / 2 →
-      dist (b p) ((y₄ p).up n E) ≤ 12 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam)) =>
+      dist (b p) ((y₄ p).up n E) ≤ 12 * (errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam)) =>
     hApproximationShiftBounds (widthDenominator n a s) (hPrimeBounds2 p).1 hj1 (hShiftParams p) (hProjectedCut p).1 (hpn p) hp
   choose Y hShiftLevel using fun p => hShiftLevelExistence (W := (𝒮 p).W) s.lambdaNNReal (hScaledShiftParams p)
-  have hErrorBound : ForMostGoodPrimes (2 * (9 * auxiliary_structure_of_components a s ^ k * firstErrorBound n a s) + s.invLambdaPow 1) fun p =>
+  have hErrorBound : ForMostGoodPrimes (2 * (9 * errorScaleFactor a s ^ k * firstErrorBound n a s) + s.invLambdaPow 1) fun p =>
       dist (A.restrictValue p.1 (widthDenominator n a s • u)) ((𝒮 p).shiftIncrement (widthDenominator n a s • b p)) ≤
-        widthDenominator n a s * (7 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam)) ∧
+        widthDenominator n a s * (7 * (errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam)) ∧
       ApproxPrimeShift B.pointAtSix id (widthDenominator n a s • b p) (j + 1) (2 * (s.budget n 10 (2 * n + 49 - k) : ℝ)) s.J
-        (2 * widthDenominator n a s * (12 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam))) :=
+        (2 * widthDenominator n a s * (12 * (errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam))) :=
     hAuxFamilyProp.mono le_rfl fun p hp => ⟨by
       rw [ArithmeticModel.reduce_smul, ImportedHeightTransferSite.pushforward_smul, MetricCone.dist_smul_smul]
       exact mul_le_mul_of_nonneg_left hp.1 (widthDenominator n a s).2, (hPointImplication p hp.2.2).1⟩
@@ -343,9 +343,9 @@ theorem successor_column (hPrimeParameterBounds2 : PrimeParameterBounds) (hScale
   swap
   · rw [show 2 * n + 50 - (k + 1) = 2 * n + 49 - k by omega] at hVProp
     obtain ⟨w, hw, hwBound⟩ := hGrowthUpper V hV hVProp
-    rw [pow_succ (auxiliary_structure_of_components a s) k]
+    rw [pow_succ (errorScaleFactor a s) k]
     exact ⟨w, hw.mono hMonoLeft hSmall, hwBound.mono hSmallVal hRatioOneThreeNe⟩
-  rw [pow_succ (auxiliary_structure_of_components a s) k, Nat.add_sub_add_right]
+  rw [pow_succ (errorScaleFactor a s) k, Nat.add_sub_add_right]
   refine (((hyProp.conj2 hyPrimeProp).conj2 hAuxFamilyProp).conj2 hRatApproxSpec).mono hDenomNeZero fun p ⟨⟨⟨H1, H0⟩, Hc⟩, Hp⟩ => ⟨?_, ?_, fun E hE => (Hp E hE).trans hFirstBound⟩
   ·
     obtain ⟨hLowBound, hqAux, hLowEstimate2⟩ := hShiftedParameterComparison (L := T.low p) (hPrimeBounds2 p).1 (hPrimeBounds2 p).2.2.1 (hPrimeBounds2 p).2.1 hRhoIneq rfl hjn
@@ -364,26 +364,26 @@ theorem successor_column (hPrimeParameterBounds2 : PrimeParameterBounds) (hScale
     have hHighCompare := (hProjectedCutComparison (h7 p) hSizeEstimate (hy2 p) (hyPrime p) (hProjectedCut p) hEncodingNonneg Hc.2.1).2 hHighSucc H0.2.1
     have hR : (0 : ℝ≥0) < upperScaleNN (enlargedWidth n a s) s.lambdaNNReal :=
       lt_of_lt_of_le (by rw [← NNReal.coe_pos, hLamCoeEq]; linarith) (hPrimeBounds2 p).1.le.2.1
-    have hcard : √(Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ (j + 1))))) ≤ encoding_of_combined_input s := by
+    have hcard : √(Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ (j + 1))))) ≤ constT s := by
       refine sqrt_le_of_le_sq hEncodingNonneg ?_
       rw [ZMod.card, Nat.cast_pow, Real.log_pow]
       have hp0 : 0 ≤ Real.log ((p.1 : ℕ) : ℝ) := Real.log_nonneg (by exact_mod_cast (p.1.2.one_lt).le)
       have hjSuccLeN : ((j + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hj1
       exact (mul_le_mul_of_nonneg_right hjSuccLeN hp0).trans (hPrimeBounds2 p).1.partitionEntropy.1
     have hPointSuccProp : ∀ E : SampleDomain → ZMod ((p.1 : ℕ) ^ (j + 1)), Uniform2 E →
-        norm2 (widthDenominator n a s • hU E) ≤ 2 * widthDenominator n a s * s.lambdaNNReal * encoding_of_combined_input s := fun E hE => by
+        norm2 (widthDenominator n a s • hU E) ≤ 2 * widthDenominator n a s * s.lambdaNNReal * constT s := fun E hE => by
       rw [normOf_smul, hLamCoeEq]
       have h1 := norm_le_scaled_sqrt_log_card hR hSizeEstimate.symmetric2.2.2 hSizeEstimate.le.2.2 hE
       have h2 : (upperScaleNN (enlargedWidth n a s) s.lambdaNNReal : ℝ) ≤ 2 * s.lam := by
         rw [← hLamCoeEq]; exact_mod_cast (hPrimeBounds2 p).1.le.2.2
-      have h3 : norm2 (hU E) ≤ 2 * s.lam * encoding_of_combined_input s :=
+      have h3 : norm2 (hU E) ≤ 2 * s.lam * constT s :=
         h1.trans (mul_le_mul h2 hcard (Real.sqrt_nonneg _) (by linarith))
-      calc (widthDenominator n a s : ℝ) * norm2 (hU E) ≤ widthDenominator n a s * (2 * s.lam * encoding_of_combined_input s) :=
+      calc (widthDenominator n a s : ℝ) * norm2 (hU E) ≤ widthDenominator n a s * (2 * s.lam * constT s) :=
             mul_le_mul_of_nonneg_left h3 (widthDenominator n a s).2
         _ = _ := by ring
     have hHighEstimate2 := hProjectedUpperComparison (hPrimeBounds2 p).1 hj1 (hScaledShiftParams p) (hShiftLevel p) (symmetric_smul2 hSizeEstimate.symmetric2.2.2 _) hRhoIneq hPointSuccProp hHighBound
       ((hPointImplication p Hc.2.2).2.2 hU _ hHighCompare) Hp
-    have hz : EquivariantPolarFamily (model_integral_le_pow (T.high p) (j - k) (j + 1)) := by
+    have hz : EquivariantPolarFamily (prependedLevelFunction (T.high p) (j - k) (j + 1)) := by
       rcases Nat.eq_zero_or_pos (j - k) with h | h
       · rw [h]
         exact ((T.high p).good (j + 1)).symmetric2

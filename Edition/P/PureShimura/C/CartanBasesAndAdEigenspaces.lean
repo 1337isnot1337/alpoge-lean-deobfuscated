@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Complex Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT PureShimura2.E.Estimates31
 open LieAlgebra (IsSimple)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open Submodule (map comap)
 
 section
@@ -97,7 +97,7 @@ theorem RestIndex.right_independent_of_basis_change (h : RestIndex L S e) (s : h
 variable (L) in
 abbrev adEigenspace (a : Vec2 n ℂ) (z : ℂ) := Module.End.eigenspace (ad L ℂ a).mulVecLin z
 variable (L e) in
-abbrev dist_sq_le_of_segment := ⨅ a ∈ LinearMap.range e.mulVecLin, LinearMap.ker (ad L ℂ a).mulVecLin
+abbrev rangeCentralizer := ⨅ a ∈ LinearMap.range e.mulVecLin, LinearMap.ker (ad L ℂ a).mulVecLin
 theorem mem_ad_eigenspace_iff {a y : Vec2 n ℂ} {z : ℂ} : y ∈ adEigenspace L a z ↔ monoElt L a y = z • y := Module.End.mem_eigenspace_iff
 
 theorem even_weight_space_dichotomy (ty : ClassificationStatement) (hFinMod : Lie.DefiningMatrixHeightBound) (s : hasBoundedSpanningSet L S) (h : RestIndex L S e) (h₀ : RestIndex L ⊤ ε) (hIdem4 : ε * e = e) (c : IsCartanLike L ⊤ T) (c₀ : IsCartanLike L S T₀)
@@ -105,11 +105,11 @@ theorem even_weight_space_dichotomy (ty : ClassificationStatement) (hFinMod : Li
     (add7 : ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R : Vec2 n ℂ →ₗ[ℂ] Matrix ι ι ℂ), (∀ a, R (e *ᵥ a) = R a) →
       (∀ a, (∀ b ∈ S, monoElt L a b ∈ S) → ∀ b, R (monoElt L a b) = R a * R b - R b * R a) →
       (∀ σ, ∃ X, X * X = -1 ∧ ∀ b, X * R b - R b * X = (2 * I) • R (monoElt L (m σ) b)) → R = 0) :
-    (∀ y, (∀ t ∈ T₀, e *ᵥ t = t → monoElt L t y = 0) → y ∈ LinearMap.range e.mulVecLin ⊔ dist_sq_le_of_segment L e) ∧
+    (∀ y, (∀ t ∈ T₀, e *ᵥ t = t → monoElt L t y = 0) → y ∈ LinearMap.range e.mulVecLin ⊔ rangeCentralizer L e) ∧
     4 ≤ finrank ℂ ↥(LinearMap.range e.mulVecLin ⊓ T₀) ∧ ∃ σ ν, (∀ a b c, ε *ᵥ a = a → (∀ s ∈ T, (∃ z, a ∈ adEigenspace L s z) ∧
       ∃ z, b ∈ adEigenspace L s z) → a ∉ T → c = monoElt L a b → c ∉ T → monoElt L a c = 0) ∧ ν ∈ T ∧ ε *ᵥ ν = ν ∧ ⨆ i : ℤ, adEigenspace L ν i = ⊤ ∧
-      finrank ℂ ↥(dist_sq_le_of_segment L e ⊓ adEigenspace L (ε *ᵥ m σ) 1) < finrank ℂ ↥(LinearMap.range e.mulVecLin ⊓ adEigenspace L (ε *ᵥ m σ) 1) ∧
-      ((ε *ᵥ m σ ∈ LinearMap.range e.mulVecLin ∧ ⨆ i : ℤ, adEigenspace L ν (2 * i) = LinearMap.range e.mulVecLin ⊔ dist_sq_le_of_segment L e) ∨
+      finrank ℂ ↥(rangeCentralizer L e ⊓ adEigenspace L (ε *ᵥ m σ) 1) < finrank ℂ ↥(LinearMap.range e.mulVecLin ⊓ adEigenspace L (ε *ᵥ m σ) 1) ∧
+      ((ε *ᵥ m σ ∈ LinearMap.range e.mulVecLin ∧ ⨆ i : ℤ, adEigenspace L ν (2 * i) = LinearMap.range e.mulVecLin ⊔ rangeCentralizer L e) ∨
         ((adEigenspace L ν 0).map ε.mulVecLin = LinearMap.range e.mulVecLin ⊔ T.map ε.mulVecLin ∧ finrank ℂ (T.map ε.mulVecLin) ≤ 7)) := by
   obtain ⟨𝔤, _, _, _, _, j, p, H, r, b, hFirstCond, hSum8, hStep53, hFixed53, hBracket4⟩ := h₀.right_independent_of_basis_change s.top c
   obtain ⟨𝔰, _, _, _, _, i, q, H', r', b', hISpec, hQSpec, hBasisRelation, hMapRelation, hBracketRelation⟩ := h.right_independent_of_basis_change s c₀
@@ -126,8 +126,8 @@ theorem even_weight_space_dichotomy (ty : ClassificationStatement) (hFinMod : Li
     hJInjective (by rw [hBracket4, f1, f1, hBracketRelation _ (c₀.1 _ (m1 σ).1).1])
   have hAdCubeEqSelf : ∀ σ, LieAlgebra.ad ℂ 𝔤 (p (m σ)) ^ 3 = LieAlgebra.ad ℂ 𝔤 (p (m σ)) := fun σ => LinearMap.ext fun y =>
     hJInjective (show j ⁅_, ⁅_, ⁅_, y⁆⁆⁆ = j ⁅_, y⁆ by simp only [hBracket4, (m1 σ).2])
-  have hSubmoduleEqComap : dist_sq_le_of_segment L e = (commute_intCast_ad_of_commute f).comap p := Submodule.ext fun y => by
-    simp only [commute_intCast_ad_of_commute, Submodule.mem_iInf, Submodule.mem_comap, LinearMap.mem_ker, LieAlgebra.ad_apply, ← map_eq_zero_iff j hJInjective,
+  have hSubmoduleEqComap : rangeCentralizer L e = (lieCentralizer f).comap p := Submodule.ext fun y => by
+    simp only [lieCentralizer, Submodule.mem_iInf, Submodule.mem_comap, LinearMap.mem_ker, LieAlgebra.ad_apply, ← map_eq_zero_iff j hJInjective,
       ← hCommute21, f1]
     exact ⟨fun k z => k _ ⟨_, hBasisRelation z⟩, fun k _ ⟨a, u⟩ => ((hQSpec a).trans u) ▸ k (q a)⟩
   have hMulVecRangeEqMap : LinearMap.range e.mulVecLin = f.range.toSubmodule.map j := le_antisymm (fun _ ⟨a, u⟩ =>
@@ -141,9 +141,9 @@ theorem even_weight_space_dichotomy (ty : ClassificationStatement) (hFinMod : Li
       adEigenspace L (j x) z ≤ (Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 x) z).comap p := fun x z =>
     ⟨fun _ ⟨y, u, v⟩ => v ▸ mem_ad_eigenspace_iff.2 (by rw [hCommute21, hFirstCond, ← map_smul]; exact congrArg j (Module.End.mem_eigenspace_iff.1 u)),
       fun y u => Module.End.mem_eigenspace_iff.2 (by rw [← map_smul, ← mem_ad_eigenspace_iff.1 u, hCommute21, hFirstCond]; rfl)⟩
-  have hISupEigenspaces : ∀ x, ⨆ k : ℤ, adEigenspace L (j x) k = (Lie.perm_apply_eq_of_fixes_torsion x).comap p := fun x => le_antisymm
+  have hISupEigenspaces : ∀ x, ⨆ k : ℤ, adEigenspace L (j x) k = (Lie.adIntEigenspaceSum x).comap p := fun x => le_antisymm
     (iSup_le fun k => (hEigenspaceMapBounds x k).2.trans (Submodule.comap_mono (le_iSup (fun k : ℤ => Module.End.eigenspace _ (k : ℂ)) k))) (by
-      rw [← sup_bot_eq (Lie.perm_apply_eq_of_fixes_torsion x), ← hMapSupComap, Lie.perm_apply_eq_of_fixes_torsion, Submodule.map_iSup]
+      rw [← sup_bot_eq (Lie.adIntEigenspaceSum x), ← hMapSupComap, Lie.adIntEigenspaceSum, Submodule.map_iSup]
       exact sup_le (iSup_mono fun k => (hEigenspaceMapBounds x k).1) (le_iSup_of_le 0 fun y (u : p y = 0) => mem_ad_eigenspace_iff.2 (by simp [hCommute21, u])))
   have hEigenspaceOneEqMap : ∀ x, adEigenspace L (j x) 1 = (Module.End.eigenspace (LieAlgebra.ad ℂ 𝔤 x) 1).map j := fun x => le_antisymm (fun y u =>
     ⟨_, (hEigenspaceMapBounds x 1).2 u, by rw [← one_smul ℂ y, ← mem_ad_eigenspace_iff.1 u, hCommute21, hFirstCond]⟩) (hEigenspaceMapBounds x 1).1
@@ -153,7 +153,7 @@ theorem even_weight_space_dichotomy (ty : ClassificationStatement) (hFinMod : Li
   have hFinrankMapJ : ∀ A : Submodule ℂ 𝔤, finrank ℂ (A.map j) = finrank ℂ A := fun A => (Submodule.equivMapOfInjective j hJInjective A).finrank_eq.symm
   have hMapTEqMapH : T.map ε.mulVecLin = H.toSubmodule.map j := le_antisymm (fun _ ⟨t, u, v⟩ => ⟨p t, (hFixed53 _).2 (hSum8 t ▸ h₀.tor s.top c t u),
     (hSum8 t).trans v⟩) fun _ ⟨x, u, v⟩ => ⟨j x, (hFixed53 x).1 u, (hStep53 x).trans v⟩
-  have n1 : ∃ x ∈ Set.range fun σ => p (m σ), x ∉ commute_intCast_ad_of_commute f := by
+  have n1 : ∃ x ∈ Set.range fun σ => p (m σ), x ∉ lieCentralizer f := by
     by_contra! k
     obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := h.ex
     have := LinearMap.congr_fun (add7 _ ((adLinear L ℂ).comp e.mulVecLin) (fun a => congrArg (ad L ℂ) (h.hIdem4 a)) (fun a u y =>

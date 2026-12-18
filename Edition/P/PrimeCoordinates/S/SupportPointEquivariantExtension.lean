@@ -1,6 +1,6 @@
 /- Reading edition
-Extends a support point to an equivariant filtration pair in a new graded family and
-supplies compatible affine images for pairs satisfying the defect bound.
+Extends a system Q satisfying NonposPairingOfSwapFixed to an equivariant pair P matching Q
+on nonzero vectors after transport. Each compatible pair lifts to one compatible with P.
 -/
 
 module
@@ -18,12 +18,12 @@ open MetricCone CompleteCATZeroSpace
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime]
 open EquivariantFiltrationPair
-theorem VectorFiltrationSystem.exists_extension_of_support_point (O : AdmissibleData K (finitaryGL p)) (Q :
-    VectorFiltrationSystem O.a) (hQ : Q.AvoidsZeroDirection) :
+theorem VectorFiltrationSystem.exists_filtrationPair_extension (O : AdmissibleData K (finitaryGL p)) (Q :
+    VectorFiltrationSystem O.a) (hQ : Q.NonposPairingOfSwapFixed) :
     ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (P : EquivariantFiltrationPair O'.a),
         (∀ v ≠ 0, P.F v = d.toFiltration3 (Q.F v)) ∧
-      ∀ G : EquivariantFiltrationPair O.a, Q.HasDefectBound G → ∃ G' : EquivariantFiltrationPair O'.a,
-          d.AffineCompatible G G' ∧ Compatible3 G' P :=
-  Top.exists_extension_of_support_point O Q hQ
+      ∀ G : EquivariantFiltrationPair O.a, Q.CompatibleWith G → ∃ G' : EquivariantFiltrationPair O'.a,
+          d.MapsBasePair G G' ∧ Compatible3 G' P :=
+  Top.exists_filtrationPair_extension O Q hQ
 
 end AuxiliaryTheory.PrimeCoordinates

@@ -123,7 +123,7 @@ theorem exists_relation_pderiv_ne_zero2 {n : ℕ} {t : Fin n → K} (ht : IsTran
     simpa using mul_ne_zero hN' hD
 
 theorem exists_relation_pderiv_ne_zero (hFormula14 : SignedPolynomialCorrectness) {n : ℕ} {t : Fin n → K} (ht : IsTranscendenceBasis ℚ t)
-    (a : K) : ∃ Q : SearchProcedure2, Q.val (prepend a ((List.ofFn t).getD · 0)) = 0 ∧
+    (a : K) : ∃ Q : SignedPolynomialCode, Q.val (prepend a ((List.ofFn t).getD · 0)) = 0 ∧
       (Q.partialDerivative 0).val (prepend a ((List.ofFn t).getD · 0)) ≠ 0 := by
   obtain ⟨f, hf, hf'⟩ := exists_relation_pderiv_ne_zero2 ht a
   obtain ⟨r, hr, -⟩ := (hFormula14 [] []).2.2.2.2.2.2 f

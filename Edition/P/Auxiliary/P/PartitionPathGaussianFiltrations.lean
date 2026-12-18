@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes closure properties of adapted partition chains and proves Gaussian step
-intersection formulas, invariance of column span dimensions under local renaming, and
-addition on disjoint supports.
+Re-exports IsAdmissible path closures. For a PartitionFiltrationModel r and
+RankRealization ρ, builds a StepRealization and proves every one has mass 1,
+GaussianStepIntersections, local-renaming invariance, and disjoint ⊞₂ additivity.
 -/
 
 module
@@ -20,16 +20,16 @@ namespace AuxiliaryTheory.PlanarValuation
 open MetricCone
 variable {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)}
 
-theorem adapted_chain_top_path (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.topPath := FiltrationRealization.adapted_chain_top_path I
-theorem IsAdmissible.shift3 {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) (y : ℝ) : IsAdmissible I (shift3 x y) := FiltrationRealization.admissible_shift h y
+theorem admissible_zeroPath (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.zeroPath := FiltrationRealization.admissible_zeroPath I
+theorem IsAdmissible.scaleOrTop {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) (y : ℝ) : IsAdmissible I (scaleOrTop x y) := FiltrationRealization.admissible_scale h y
 theorem IsAdmissible.add {I I' : Finset BinaryIndex} {x x' : PartitionPath BinaryIndex} (h : IsAdmissible I x) (h' : IsAdmissible I' x') : IsAdmissible (I ∪ I') (x.add x') :=
   FiltrationRealization.admissible_add_union h h'
 theorem IsAdmissible.mono {I J : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) (hIndexJ : I ⊆ J) : IsAdmissible J x := FiltrationRealization.admissible_mono h hIndexJ
 theorem IsAdmissible.move {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I) :
     IsAdmissible I (x.move g) := FiltrationRealization.admissible_move h hg
-theorem add_zero2 (x : PartitionPath BinaryIndex) : x.add PartitionPath.topPath = x ∧ PartitionPath.topPath.add x = x := FiltrationRealization.add_topPath_and_topPath_add x
-theorem shift_add2 (x x' : PartitionPath BinaryIndex) (y : ℝ) : shift3 (x.add x') y = (shift3 x y).add (shift3 x' y) := FiltrationRealization.shift_add2 x x' y
-theorem IsAdmissible.comparable_self {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) : PartitionPath.Comparable3 I x x := FiltrationRealization.compatible_self h.2
+theorem add_zero2 (x : PartitionPath BinaryIndex) : x.add PartitionPath.zeroPath = x ∧ PartitionPath.zeroPath.add x = x := FiltrationRealization.add_zeroPath_and_zeroPath_add x
+theorem scaleOrTop_add (x x' : PartitionPath BinaryIndex) (y : ℝ) : scaleOrTop (x.add x') y = (scaleOrTop x y).add (scaleOrTop x' y) := FiltrationRealization.scaleOrTop_add x x' y
+theorem IsAdmissible.comparable_self {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) : PartitionPath.ComparableOn I x x := FiltrationRealization.comparableOn_self h.2
 theorem quantile_inner_self_nonneg (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : 0 ≤ PartitionPath.quantileInner I x x :=
   FiltrationRealization.quantile_inner_self_nonneg I x
 
@@ -38,46 +38,46 @@ variable (h : PartitionFiltrationModel r) (ρ : RankRealization r)
 include h
 
 private theorem gaussian_realizable_const_shift {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) :
-    IsGaussianRealizable r (fun _ : Bool => shift3 x) (fun _ => shift3 x) fun _ _ => PartitionPath.quantileInner I x x :=
+    IsGaussianRealizable r (fun _ : Bool => scaleOrTop x) (fun _ => scaleOrTop x) fun _ _ => PartitionPath.quantileInner I x x :=
   h.chain I (fun _ => x) (fun _ => hx.1) hx.comparable_self
 
 theorem exists_filtration_model : Nonempty (StepRealization ρ) := by
   classical
   obtain ⟨W⟩ := nonempty_interval_dimension_model ρ.M _ _ le_sup_right
-    ((FiltrationRealization.rel_unit_interval_eq_one (h.gaussian_realizable_const_shift (adapted_chain_top_path ∅)) (fun _ => FiltrationRealization.scaled_path_zero _) (fun _ => FiltrationRealization.scaled_path_zero _) ρ true).trans_ne
+    ((FiltrationRealization.rel_unit_interval_eq_one (h.gaussian_realizable_const_shift (admissible_zeroPath ∅)) (fun _ => FiltrationRealization.scaled_path_zero _) (fun _ => FiltrationRealization.scaled_path_zero _) ρ true).trans_ne
       ENNReal.one_ne_top)
-  have isFiltration_step : ∀ x : PartitionPath BinaryIndex, x.ImportedChain → IsFiltration fun b => W.read Unit (cutSubspace ρ x 0 b) := fun x hx =>
+  have isFiltration_step : ∀ x : PartitionPath BinaryIndex, x.IsPosAdapted → IsFiltration fun b => W.read Unit (cutSubspace ρ x 0 b) := fun x hx =>
     let ⟨_, on⟩ := hx.1
-    FiltrationRealization.isFiltration_truncated (h.gaussian_realizable_const_shift ⟨hx, on⟩) (fun _ => FiltrationRealization.scaled_path_zero _) (fun _ => FiltrationRealization.scaled_path_zero _) W true
-  exact ⟨⟨W, fun x => if hx : x.ImportedChain then .of_dist_le2 _ (isFiltration_step x hx) else 0, fun x hx b => by rw [dite_eq_left hx]⟩⟩
+    FiltrationRealization.isFiltration_ray_cut (h.gaussian_realizable_const_shift ⟨hx, on⟩) (fun _ => FiltrationRealization.scaled_path_zero _) (fun _ => FiltrationRealization.scaled_path_zero _) W true
+  exact ⟨⟨W, fun x => if hx : x.IsPosAdapted then .ofIsFiltration _ (isFiltration_step x hx) else 0, fun x hx b => by rw [dite_eq_left hx]⟩⟩
 
 variable {ρ} (m : StepRealization ρ)
 
 theorem mass2 : m.W.N.mass2 = 1 :=
-  FiltrationRealization.coordinate_mass_eq_one (h.gaussian_realizable_const_shift (adapted_chain_top_path ∅)) (fun _ => FiltrationRealization.scaled_path_zero _) (fun _ => FiltrationRealization.scaled_path_zero _) m.W true
+  FiltrationRealization.coordinate_mass_eq_one (h.gaussian_realizable_const_shift (admissible_zeroPath ∅)) (fun _ => FiltrationRealization.scaled_path_zero _) (fun _ => FiltrationRealization.scaled_path_zero _) m.W true
 
 theorem dim_column_span_move_eq {σ κ : Type} [Fintype σ] [Fintype κ] (v : Matrix σ κ ℤ) (x : κ → PartitionPath BinaryIndex) (a : κ → ℝ)
-    (g : Equiv.Perm (Config BinaryIndex)) (hx : ∀ i, (x i).ImportedChain) (hg : IsLocalRenaming g) :
-    FiniteRankModel.size2 (columnSpan v fun i => (m.F ((x i).move g)).step (a i)) =
-      FiniteRankModel.size2 (columnSpan v fun i => (m.F (x i)).step (a i)) := by
-  have hMoveProp : ∀ i, ((x i).move g).ImportedChain := fun i => by
+    (g : Equiv.Perm (Config BinaryIndex)) (hx : ∀ i, (x i).IsPosAdapted) (hg : IsLocalRenaming g) :
+    FiniteRankModel.relativeDimension (columnSpan v fun i => (m.F ((x i).move g)).step (a i)) =
+      FiniteRankModel.relativeDimension (columnSpan v fun i => (m.F (x i)).step (a i)) := by
+  have hMoveProp : ∀ i, ((x i).move g).IsPosAdapted := fun i => by
     obtain ⟨I, on⟩ := (hx i).1
     obtain ⟨J, hg⟩ := hg
     exact ((IsAdmissible.mono ⟨hx i, on⟩ subset_union_left).move (PartitionPathRenaming.renaming_mono hg subset_union_right)).1
-  have read : ∀ y : κ → PartitionPath BinaryIndex, (∀ i, (y i).ImportedChain) → FiniteRankModel.size2 (columnSpan v fun i => (m.F (y i)).step (a i)) = _ :=
+  have read : ∀ y : κ → PartitionPath BinaryIndex, (∀ i, (y i).IsPosAdapted) → FiniteRankModel.relativeDimension (columnSpan v fun i => (m.F (y i)).step (a i)) = _ :=
     fun y hy => by
       simp only [fun i => m.step (y i) (hy i)]
       exact PartitionRankIntegral.dim_columnSpan_eq_rel m.W le_sup_right v (fun i => FiltrationRealization.le_ray_cut ρ _ _ _ _)
-        fun i => FiltrationRealization.cutOutInWeight_le ρ _ (FiltrationRealization.scaled_path_zero _) _ _
+        fun i => FiltrationRealization.ray_cut_le_U_sup_K ρ _ (FiltrationRealization.scaled_path_zero _) _ _
   rw [read _ hMoveProp, read x hx, FiltrationRealization.rel_sigma_cutSubspace_move h ρ _ hx a hg]
 
-theorem exists_gaussian_dim : GaussianStepIntersections PartitionPath.ImportedChain m.F := fun I x x' hx hx' one p q s hp hq hs a b => by
+theorem gaussian_step_intersections : GaussianStepIntersections PartitionPath.IsPosAdapted m.F := fun I x x' hx hx' one p q s hp hq hs a b => by
   rw [m.step x hx, m.step x' hx']
   exact FiltrationRealization.dim_inf_eq_gaussianQuadrant (h.chain I (fun j => cond j x' x) (Bool.rec hx hx') one) (fun _ => FiltrationRealization.scaled_path_zero _)
     (fun _ => FiltrationRealization.scaled_path_zero _) m.W (j := false) (j' := true) hp hq hs a b
 
-theorem add' (I I' : Finset BinaryIndex) (x x' : PartitionPath BinaryIndex) (hx : x.ImportedChain) (hx' : x'.ImportedChain) (hI : x.Adapted2 I)
-    (hI' : x'.Adapted2 I') (hd : Disjoint I I') : m.F (x.add x') = m.F x ⊞₂ m.F x' := by
+theorem add' (I I' : Finset BinaryIndex) (x x' : PartitionPath BinaryIndex) (hx : x.IsPosAdapted) (hx' : x'.IsPosAdapted) (hI : x.AdaptedTo I)
+    (hI' : x'.AdaptedTo I') (hd : Disjoint I I') : m.F (x.add x') = m.F x ⊞₂ m.F x' := by
   have frame := h.add I I' x x' ⟨hx, hI⟩ ⟨hx', hI'⟩ hd
   have hz := (IsAdmissible.add ⟨hx, hI⟩ ⟨hx', hI'⟩).1
   obtain ⟨σ, hσ⟩ : ∃ σ : ℝ, σ ^ 2 = PartitionPath.quantileInner I x x := ⟨_, Real.sq_sqrt (quantile_inner_self_nonneg I x)⟩

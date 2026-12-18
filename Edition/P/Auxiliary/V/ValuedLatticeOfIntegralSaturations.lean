@@ -19,16 +19,16 @@ namespace SubmodulePresentations
 open SubmoduleModel SubmoduleModel.Sub Closed2
 variable {T : Closed2} {ι κ : Type} [Fintype ι] [Fintype κ] {S S' : T.Sub ι}
 
-theorem rel_tensor_pow_ne_top (hS : S ∈ T.C ι) (φ : ℝ) : T.rel S (T.scale2 φ (T.o.pow ι)) ≠ ∞ :=
-  ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨rel_lowOne_ne_top hS, (T.fin _ (shift_mem_lattice φ (T.base_mem_closed ι))).2⟩)
+theorem rel_scale_pow_ne_top (hS : S ∈ T.C ι) (φ : ℝ) : T.rel S (T.scale2 φ (T.o.pow ι)) ≠ ∞ :=
+  ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨rel_base_pow_ne_top hS, (T.fin _ (shift_mem_lattice φ (T.base_pow_mem ι))).2⟩)
     (T.rel_triangle _ _ _)
 
 theorem shiftOverlap_mono (hS' : S' ∈ T.C ι) (h : S ≤ S') (φ : ℝ) : T.shiftOverlap S φ ≤ T.shiftOverlap S' φ :=
-  ENNReal.toReal_mono (rel_tensor_pow_ne_top hS' φ) (T.rel_mono_left h _)
+  ENNReal.toReal_mono (rel_scale_pow_ne_top hS' φ) (T.rel_mono_left h _)
 
 theorem growthRate_mono (hS' : S' ∈ T.C ι) (h : S ≤ S') : T.growthRate S ≤ T.growthRate S' := shiftOverlap_mono hS' h 1
 
-theorem saturate_eq_of_integralSaturated (hS : T.isIntegralSaturated S) : T.hom_isSaturated S = S :=
+theorem saturate_eq_of_integralSaturated (hS : T.isIntegralSaturated S) : T.saturation S = S :=
   le_antisymm (saturation_le_of_le_saturated hS.1 hS le_rfl) (saturation_and_growth_limit hS.1 hS.2.1).2.1
 
 theorem map_le_pow_of_le (t : Matrix κ ι ℤ) (h : S ≤ T.o.pow ι) : S.map t ≤ T.o.pow κ :=
@@ -39,9 +39,9 @@ theorem shiftOverlap_le_rel_add (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (φ : 
   have h := T.rel_triangle S (T.joinShiftedUnit φ S') (T.scale2 φ (T.o.pow ι))
   rw [joinShiftedUnit, T.rel_sup_left] at h
   have fin : T.rel S (T.joinShiftedUnit φ S') ≠ ∞ :=
-    ne_top_of_le_ne_top (rel_tensor_pow_ne_top hS φ) (T.rel_anti_right S le_sup_right)
-  rw [shiftOverlap, shiftOverlap, ← ENNReal.toReal_add fin (rel_tensor_pow_ne_top hS' φ)]
-  exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨fin, rel_tensor_pow_ne_top hS' φ⟩) h
+    ne_top_of_le_ne_top (rel_scale_pow_ne_top hS φ) (T.rel_anti_right S le_sup_right)
+  rw [shiftOverlap, shiftOverlap, ← ENNReal.toReal_add fin (rel_scale_pow_ne_top hS' φ)]
+  exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨fin, rel_scale_pow_ne_top hS' φ⟩) h
 
 theorem integralSaturated_of_overlap_limit {α : Type} {l : Filter α} [l.NeBot] {A : α → T.Sub ι} (hA : ∀ x, T.isIntegralSaturated (A x))
     (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) (h : ∀ φ, Tendsto (fun x => T.shiftOverlap (A x) φ) l (𝓝 (T.shiftOverlap S φ))) :
@@ -80,7 +80,7 @@ theorem exists_lower_growth_limit_of_anti {A : ℕ → T.Sub ι} (hA : ∀ n, T.
 variable (T ι) in
 def IntegralSaturatedSub : Type := {S : T.Sub ι // T.isIntegralSaturated S}
 
-def saturateSub (S : T.Sub ι) (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : IntegralSaturatedSub T ι := ⟨T.hom_isSaturated S, (saturation_and_growth_limit hS ho).1⟩
+def saturateSub (S : T.Sub ι) (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : IntegralSaturatedSub T ι := ⟨T.saturation S, (saturation_and_growth_limit hS ho).1⟩
 
 instance : SemilatticeInf (IntegralSaturatedSub T ι) := Subtype.semilatticeInf fun _ _ => isIntegralSaturated.inf2
 
@@ -114,7 +114,7 @@ theorem saturatedMap_mono (t : Matrix κ ι ℤ) : Monotone (saturatedMap (T := 
   saturation_le_of_le_saturated (T.mapMem t _ X.2.1) (saturatedMap t Y).2 ((map_mono2 t h).trans (le_saturateSub _ _))
 
 theorem growthRate_eq_image_add_kernel (hS : T.isIntegralSaturated S) (t : Matrix κ ι ℤ) :
-    T.growthRate S = T.growthRate (T.hom_isSaturated (S.map t)) + T.growthRate (S ⊓ comap2 t ⊥) := by
+    T.growthRate S = T.growthRate (T.saturation (S.map t)) + T.growthRate (S ⊓ comap2 t ⊥) := by
   have e := growth_rate_saturation_rank_nullity t hS.1 hS.2.1
   rwa [saturate_eq_of_integralSaturated hS, saturate_eq_of_integralSaturated (hS.inf_comap t saturated_bot_growth_rate.1)] at e
 
@@ -122,7 +122,7 @@ theorem dist_saturatedMap_le (t : Matrix κ ι ℤ) (X Y : IntegralSaturatedSub 
   refine ValuedLattice.dist_le_of_val_sub_le (saturatedMap_mono t) (fun X Y h => ?_) X Y
   have h' : T.growthRate (Y.1 ⊓ comap2 t ⊥) ≤ T.growthRate (X.1 ⊓ comap2 t ⊥) :=
     growthRate_mono (X.2.inf_comap t saturated_bot_growth_rate.1).1 (inf_le_inf_right _ h)
-  change T.growthRate (T.hom_isSaturated (X.1.map t)) - T.growthRate (T.hom_isSaturated (Y.1.map t)) ≤ T.growthRate X.1 - T.growthRate Y.1
+  change T.growthRate (T.saturation (X.1.map t)) - T.growthRate (T.saturation (Y.1.map t)) ≤ T.growthRate X.1 - T.growthRate Y.1
   linarith [growthRate_eq_image_add_kernel X.2 t, growthRate_eq_image_add_kernel Y.2 t]
 
 end SubmodulePresentations

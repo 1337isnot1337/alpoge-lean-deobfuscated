@@ -68,7 +68,7 @@ theorem uniform_exponent_of_derivative_bounds (H : hErrorNonneg2) (hFinal7 : Min
         (Nat.mul_le_mul_right _ (by omega : Λ.card + 1 ≤ s)).trans (le_of_eq (by ring))
       refine ⟨_, (HasDyadicPermutationExpansion.intStep H none (some i₀) hP (m := 2 * Λ.card) (e := a.1) (k := a.2) (by omega) (by omega) (by omega)
         (by omega) g1).mono (le_of_eq (by ring)) (by rw [add_mul (Λ.card + 1) 1, one_mul]; omega), ?_⟩
-      rw [← exists_power_series_correction δ x (a := none) (b := some i₀) (y := productOperator δ Λ (aeval x q)) (by simp) h1 (fun i n1 neg_one_zpow_mul_self3 => by
+      rw [← pderiv_pow_mul_deriv_sub_eq_aeval δ x (a := none) (b := some i₀) (y := productOperator δ Λ (aeval x q)) (by simp) h1 (fun i n1 neg_one_zpow_mul_self3 => by
         obtain _ | i := i
         · exact (n1 rfl).elim
         · exact h0 i fun c => neg_one_zpow_mul_self3 (congrArg some c)) e0 _ _ _ (by rw [e1]; exact g2), e1]
@@ -113,7 +113,7 @@ theorem assemble_chain_from_inputs (p1 : hMulBound6) (hStep16 : hErrorNonneg2) (
   refine ⟨c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hn₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 0) b₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -349,7 +349,7 @@ theorem degree_bound_of_relation_transfer (r : SmallRelationTransfer) : IndexRel
   refine ⟨(2 * g + 2) * c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 1 hg₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) b₁)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -412,7 +412,7 @@ theorem integral_poly_degree_exponent_bound (hStep16 : FrobeniusProjectiveFiltra
   intro n q R₀ hR _ hq₀
   refine ⟨q + 4, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hq₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible apply GrowthBounds.Le.add
@@ -571,7 +571,7 @@ theorem assemble_bounds (routing_lower_bound : GramDeterminantBounds) (a2 : Sieg
     have hPolyBound14 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 1 (le_refl R₀))
     have hDLePow := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) b₁)
     have hPowBound35 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) b₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -600,8 +600,8 @@ theorem assemble_bounds (routing_lower_bound : GramDeterminantBounds) (a2 : Sieg
     Nat.pow_le_pow_right (by omega)
   have a1 := coord_mem_integralClosure D.mod
   have hEightMSqPos : 0 < 8 * M ^ 2 := by have := lv.1; positivity
-  have hCondTauProperties : ∀ j, cond j τ' τ ∈ siegelProof g ∧ bound_of_combined_polynomial_families M (cond j τ' τ) c₀ ≠ 0 ∧
-      ratio_const_of_sq_eq M c₀ (cond j τ' τ) = fun c => S (cond j I.u' I.u c) := fun j => j.rec
+  have hCondTauProperties : ∀ j, cond j τ' τ ∈ siegelProof g ∧ thetaConstantAtLevel M (cond j τ' τ) c₀ ≠ 0 ∧
+      valueRatio M c₀ (cond j τ' τ) = fun c => S (cond j I.u' I.u c) := fun j => j.rec
     ⟨D.loc.1, D.loc.2.2.1, funext fun c => (D.loc.2.2.2.2.2 c).1.symm⟩
     ⟨D.loc.2.1, D.loc.2.2.2.1, funext fun c => (D.loc.2.2.2.2.2 c).2.symm⟩
   have hLocCondition := D.loc.2.2.2.2.1
@@ -660,9 +660,9 @@ theorem assemble_bounds (routing_lower_bound : GramDeterminantBounds) (a2 : Sieg
       rw [Fintype.card_option, Fintype.card_fin, pow_add _ (n + 2)]
       exact Nat.mul_le_mul_right _ (Nat.lt_pow_self hTwo5).le) (normExponent (Nat.le_add_right _ _))))
     ((p1 _ J _ _ complement_mul_add).1.trans (normExponent (by omega))) theta_structure_properties hQCondition2 (normExponent (by rw [Fintype.card_fin]; omega)) hQRelation b
-    (fun p hp => ⟨hp.1.trans hLocCondition, hp.2⟩) hUApplied (v₀ := fun j => projective_chart_result_of_embedding (cond j τ' τ)) (s₀ := S) fun j =>
+    (fun p hp => ⟨hp.1.trans hLocCondition, hp.2⟩) hUApplied (v₀ := fun j => upperTriangularCoords (cond j τ' τ)) (s₀ := S) fun j =>
       ⟨p1', ⟨rfl, p0⟩, chart_mem_and_coords hSum8 hTZeroMem.1 (hCondTauProperties j).1 (hCondTauProperties j).2.1 (hCondTauProperties j).2.2 (n0 _ p0 p1' j)⟩
-  have hCondTauAux := ((d2 g).2.2.2 fun j => projective_chart_result_of_embedding (cond j τ' τ)).1
+  have hCondTauAux := ((d2 g).2.2.2 fun j => upperTriangularCoords (cond j τ' τ)).1
   exact ⟨J, 𝒮, Γ, ρ, h1, _, h2, rfl, (congrArg sym (hCondTauAux false)).trans ((hSum8 g).1 τ D.loc.1),
     (congrArg sym (hCondTauAux true)).trans ((hSum8 g).1 τ' D.loc.2.1), rfl⟩
 end Siegel2.uniformHeightOrSubspace.I
@@ -671,7 +671,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 theorem exists_exponent_absorbing_bounds (m c : ℕ) (C : ℝ) : ∃ e : ℕ,
@@ -691,7 +691,7 @@ theorem exists_exponent_absorbing_bounds (m c : ℕ) (C : ℝ) : ∃ e : ℕ,
   exact ⟨GaloisActionOnDomainPoints.le_pow_of_le_pow2 hW (GaloisActionOnDomainPoints.pow_le_pow_mul4 (by positivity) (GaloisActionOnDomainPoints.add_le_pow_add_add_one hW (GaloisActionOnDomainPoints.add_le_pow_add_add_one hW hDLePow hPowBound35) hPolyBound14) c) (Nat.le_add_right _ _),
     GaloisActionOnDomainPoints.le_pow_of_le_pow2 hW (GaloisActionOnDomainPoints.mul_le_pow_add6 hW (by positivity) (hk.trans (GaloisActionOnDomainPoints.natCast_le_pow hW k))
       (GaloisActionOnDomainPoints.add_le_pow_add_add_one hW (GaloisActionOnDomainPoints.mul_le_pow_add6 hW (by positivity) (GaloisActionOnDomainPoints.add_le_pow_add_add_one hW hDLePow hOneLePowZero) hPowBound35) hOneLePowZero)) (Nat.le_add_left _ _)⟩
-theorem projective_bound (routing_lower_bound : GramDeterminantBounds) (p1 : FrobeniusProjectiveFiltration.hMulBound6) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize) : LiftedSourceBounds := by
+theorem projective_bound (routing_lower_bound : GramDeterminantBounds) (p1 : FrobeniusProjectiveFiltration.hMulBound6) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize) : LiftedSourceBounds := by
   rintro g M m n - R₀ hR ⟨hLevel, hLevelAux, -⟩ hm₀ -
   have hM := hLevel.scaled_adjoint_product_nonneg
   have hC := hSizeBound9 g M R₀ hLevel
@@ -700,7 +700,7 @@ theorem projective_bound (routing_lower_bound : GramDeterminantBounds) (p1 : Fro
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 4 hm₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 4 (le_refl R₀))
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 4) (le_refl (GrowthBounds.E 4 R₀)))
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 4) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 4) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -739,13 +739,13 @@ theorem projective_bound (routing_lower_bound : GramDeterminantBounds) (p1 : Fro
   have hPMem : ∀ i, p.2.2 i ∈ k := fun i => by
     have := mul_mem (inv_mem (mul_mem (pow_mem (natCast_mem k q) X) (natCast_mem k N))) (hKCondition i (Finset.mem_univ i))
     rwa [← mul_assoc (_ ^ X), inv_mul_cancel_left₀ s0] at this
-  have hKAdmissible : hErrorNonneg2.Support2 M k (zilber_pink_main p.2) := ⟨hτ, k1_2, hz ▸ hPMem _, fun c₁ c => by
+  have hKAdmissible : ThetaAndLieBounds.Support2 M k (zilber_pink_main p.2) := ⟨hτ, k1_2, hz ▸ hPMem _, fun c₁ c => by
     have := div_mem (hPMem (I.u c)) (hPMem (I.u c₁))
-    rwa [(hr c).1, (hr c₁).1, ratio_const_of_sq_eq, ratio_const_of_sq_eq, div_div_div_cancel_right₀ h0] at this⟩
+    rwa [(hr c).1, (hr c₁).1, valueRatio, valueRatio, div_div_div_cancel_right₀ h0] at this⟩
   have hq : (1 : ℝ) ≤ q := by exact_mod_cast q0
-  have ho : hErrorNonneg2.HasIntegralHeightBound M k (zilber_pink_main p.2) (X + 2 * (X * W)) := by
-    refine ⟨by positivity, (q : ℂ) ^ X * N / bound_of_combined_polynomial_families M (zilber_pink_main p.2) c₀, div_ne_zero s0 h0, fun c => ?_⟩
-    rw [div_mul_eq_mul_div, mul_div_assoc, ← ratio_const_of_sq_eq, ← (hr c).1, mul_assoc]
+  have ho : ThetaAndLieBounds.HasIntegralHeightBound M k (zilber_pink_main p.2) (X + 2 * (X * W)) := by
+    refine ⟨by positivity, (q : ℂ) ^ X * N / thetaConstantAtLevel M (zilber_pink_main p.2) c₀, div_ne_zero s0 h0, fun c => ?_⟩
+    rw [div_mul_eq_mul_div, mul_div_assoc, ← valueRatio, ← (hr c).1, mul_assoc]
     refine ⟨hKCondition _ (Finset.mem_univ _), (hi _).1, fun σ => ?_⟩
     have hValCompSigma : ∀ x ∈ integralClosureSubring T, val ((σ : ℂ →+* ℂ).comp φ) x = σ (val φ x) := fun x hx => by
       rw [FrobeniusProjectiveFiltration.val_of_cleared_denominator _ hx, FrobeniusProjectiveFiltration.val_of_cleared_denominator _ hx]; rfl
@@ -772,7 +772,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.R
 open Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords heightSubmodule ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5 imagPartMatrix)
 open Siegel2.FrobeniusProjectiveFiltration (IC integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel diagonalEqualizer HasPermutationExpansion)
 variable {g M m n : ℕ}
 theorem exists_exponent_for_level_bounds (g m : ℕ) : ∃ c : ℕ,
@@ -790,7 +790,7 @@ theorem theta_scheme_exponent_bound (H : AdaptedProfileScheme) : GeneralPosition
   refine ⟨c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hm₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -854,7 +854,7 @@ end
 
 section
 namespace Siegel2.FrobeniusInputs
-open Matrix Complex Siegel2.hMulBound6
+open Matrix Complex Siegel2.CongruenceAndGaloisLifting
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 open Siegel2.uniformHeightOrSubspace
@@ -864,7 +864,7 @@ theorem level_exponent_bound_of_aut (theta_values_galois_transform : GaloisConju
   refine ⟨1 + (7 + ((8 * M ^ 2 + 7 * Fintype.card (SymplecticIndex g × SymplecticIndex g)) + (8 * M ^ 2 + 7 * Fintype.card (SymplecticIndex g × SymplecticIndex g)))), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hRange22.1.le_bound)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hRange22.1.le.1)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _

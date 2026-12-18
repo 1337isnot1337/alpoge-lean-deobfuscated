@@ -41,12 +41,12 @@ private theorem homogeneous_factor_map {R R' : Type} [CommRing R] [CommRing R'] 
     (u : η → Rˣ) (f : ψ × Φ) :
     𝒞.frameScale b D (fun g => φ (v g)) (fun j => Units.map (φ : R →* R') (u j)) f =
         φ (𝒞.frameScale b D v u f) := by
-  simp only [MonomialChartData.frameScale, MonomialChartData.auxiliary_structure_of_components, eval_laurent_term_map, map_mul, map_pow]
+  simp only [MonomialChartData.frameScale, MonomialChartData.evalBeta, eval_laurent_term_map, map_mul, map_pow]
 
 private theorem homogeneous_factor_mul {R : Type} [CommRing R] (b D : ℕ) (v w : Φ → R) (u : η → Rˣ)
     (f : ψ × Φ) :
     𝒞.frameScale b D (v * w) u f = 𝒞.frameScale b D v u f * 𝒞.frameScale b D w 1 f := by
-  simp only [MonomialChartData.frameScale, MonomialChartData.auxiliary_structure_of_components, eval_laurent_term_mul, Pi.mul_apply]
+  simp only [MonomialChartData.frameScale, MonomialChartData.evalBeta, eval_laurent_term_mul, Pi.mul_apply]
   ring
 
 private theorem homogeneous_factor_add_degree {R : Type} [CommRing R] (b D D' : ℕ) (v : Φ → R) (u : η → Rˣ)
@@ -61,7 +61,7 @@ private theorem extended_coordinates_map {R R' : Type} [CommRing R] [CommRing R'
     𝒞.normalizedFrameCoords inv (fun g => φ (v g)) (fun j => Units.map (φ : R →* R') (u j)) f i =
       φ (𝒞.normalizedFrameCoords inv v u f i) := by
   rcases i with i | (_ | g)
-  · simp only [MonomialChartData.normalizedFrameCoords, Sum.elim_inl, MonomialChartData.int_matrix_ext_of_mod_mul_vec]
+  · simp only [MonomialChartData.normalizedFrameCoords, Sum.elim_inl, MonomialChartData.evalLaurentEntry]
     cases 𝒞.z f.1 i with
     | none => simp
     | some μ => simp only [Option.elim, eval_laurent_term_map]
@@ -73,7 +73,7 @@ private theorem extended_coordinates_mul {R : Type} [CommRing R] (inv : Φ → �
     (i : ζ ⊕ Option Φ) :
     𝒞.normalizedFrameCoords inv (v * w) u f i = 𝒞.normalizedFrameCoords inv v u f i * 𝒞.normalizedFrameCoords inv w 1 f i := by
   rcases i with i | (_ | g)
-  · simp only [MonomialChartData.normalizedFrameCoords, Sum.elim_inl, MonomialChartData.int_matrix_ext_of_mod_mul_vec]
+  · simp only [MonomialChartData.normalizedFrameCoords, Sum.elim_inl, MonomialChartData.evalLaurentEntry]
     cases 𝒞.z f.1 i with
     | none => simp
     | some μ => simp only [Option.elim, eval_laurent_term_mul]
@@ -87,7 +87,7 @@ private theorem extended_coordinates_has_witt_degree_bound {p : ℕ} [Fact p.Pri
     (i : ζ ⊕ Option Φ) :
     WittAuxiliary.HasWittDegreeBound Ψ 0 m (𝒞.normalizedFrameCoords inv w 1 f i) := by
   rcases i with i | (_ | g)
-  · simp only [MonomialChartData.normalizedFrameCoords, Sum.elim_inl, MonomialChartData.int_matrix_ext_of_mod_mul_vec]
+  · simp only [MonomialChartData.normalizedFrameCoords, Sum.elim_inl, MonomialChartData.evalLaurentEntry]
     cases 𝒞.z f.1 i with
     | none => exact fun j _ => by simp only [Option.elim, WittVector.zero_coeff]; exact zero_mem _
     | some μ =>
@@ -98,7 +98,7 @@ private theorem extended_coordinates_has_witt_degree_bound {p : ℕ} [Fact p.Pri
 private theorem homogeneous_factor_has_witt_degree_bound {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Ψ : WittAuxiliary.Filtration2 S} {m : ℕ}
     {w : Φ → WittVector p S} (hw : ∀ g, WittAuxiliary.HasWittDegreeBound Ψ 0 m (w g)) (b D : ℕ) (f : ψ × Φ) :
     WittAuxiliary.HasWittDegreeBound Ψ 0 m (𝒞.frameScale b D w 1 f) := by
-  simp only [MonomialChartData.frameScale, MonomialChartData.auxiliary_structure_of_components, evalLaurentMonomial, Pi.one_apply, one_zpow, Finset.prod_const_one,
+  simp only [MonomialChartData.frameScale, MonomialChartData.evalBeta, evalLaurentMonomial, Pi.one_apply, one_zpow, Finset.prod_const_one,
       Units.val_one,
     mul_one]
   exact (((hw _).pow b).mul ((hw _).pow D)).of_eq2 (by ring)

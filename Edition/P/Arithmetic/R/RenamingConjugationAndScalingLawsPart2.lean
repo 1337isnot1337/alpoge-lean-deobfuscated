@@ -10,7 +10,7 @@ import P.Arithmetic.M.ModularShearAndScalingSurjectivityPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem rename_conjugate_rename {Γ : Type} (g h : finiteRenamingGroup) (X : SampleDomain → Γ) : rename2 (g * h * g⁻¹) (rename2 g X) = rename2 g (rename2 h X) := by

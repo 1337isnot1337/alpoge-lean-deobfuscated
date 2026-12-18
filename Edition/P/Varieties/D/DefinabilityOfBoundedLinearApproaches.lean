@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that, under point count hypotheses, the existence of bounded linear approach data
-over the complex numbers is expressible by formulas uniformly in definable families,
-assembled row by row.
+Proves definability of the existence of a linear
+approach. The search hypotheses allow bounded existential
+quantification over the parameters q, c and m.
 -/
 
 import P.Varieties.E.EffectiveBoundsRoadmap
@@ -81,7 +81,7 @@ theorem rowSchedule (h : UniformParameterBounds Γ E b b q c m y τ) (hz : Vec2 
   have a : ∀ (Δ : EncodedContext) (σ : Δ.α → Γ.α), HomogeneousSelfMap Γ Δ σ → ∀ j : ∀ e, Fin (c (σ e)), Datum2 Δ j →
       Vec2 Δ fun e => combinedRowEntries (τ (σ e)) (π (σ e)) (Ξ (σ e) (j e)) (t (σ e) (j e)) := fun Δ σ w j hj => by
     have a1 : Vec2 Δ fun e (u : Option (Fin (p (σ e))) × (Fin (m (σ e)) → Fin (p (σ e)))) => invOrOne (u.1.elim 1 (τ (σ e)) * multilinearContract (π (σ e)) (t (σ e) (j e) ∘ u.2)) :=
-      admissible_cast_inv K M (left_supplement_of_base K (t := fun e => t (σ e) (j e)) (is_nat_comp K w h.m) (is_nat_comp K w h.p) (isVector_pullback K w h.τ :) (isVector_pullback K w hπ :) (is_vector_fixed_row K (isVector_pullback K w ht :) hj :))
+      admissible_cast_inv K M (definable_option_mul_multilinear_contract K (t := fun e => t (σ e) (j e)) (is_nat_comp K w h.m) (is_nat_comp K w h.p) (isVector_pullback K w h.τ :) (isVector_pullback K w hπ :) (is_vector_fixed_row K (isVector_pullback K w ht :) hj :))
     have a2 : Vec2 Δ fun e u => invOrOne (Ξ (σ e) (j e) u) := admissible_cast_inv K M (r Δ σ w j hj)
     have s := DefinabilityApi.isVector_sum_elim K (hOrth3 K w hOptProdType :) a1 a2
     exact s

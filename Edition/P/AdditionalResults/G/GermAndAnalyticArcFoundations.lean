@@ -329,21 +329,21 @@ theorem extendByZero_eventuallyEq {f : OpenUnitInterval → ℂ} {F : ℝ → �
   exact hFEq12 ⟨x, hx⟩
 
 theorem derivative_eq_deriv {f : OpenUnitInterval → ℂ} {F : ℝ → ℂ} (hFEq12 : ∀ t : OpenUnitInterval, f t = F t) (t : OpenUnitInterval) :
-    det_eq_sum_vandermonde_div f t = deriv F t := (extendByZero_eventuallyEq hFEq12 t).deriv_eq
+    intervalDeriv f t = deriv F t := (extendByZero_eventuallyEq hFEq12 t).deriv_eq
 
-theorem arcDeriv_mem {f : OpenUnitInterval → ℂ} (hf : f ∈ EntrywiseAnalyticAt) : det_eq_sum_vandermonde_div f ∈ EntrywiseAnalyticAt := by
+theorem arcDeriv_mem {f : OpenUnitInterval → ℂ} (hf : f ∈ EntrywiseAnalyticAt) : intervalDeriv f ∈ EntrywiseAnalyticAt := by
   obtain ⟨F, hF, hFEq12⟩ := mem_analytic_iff.1 hf
   exact mem_analytic_iff.2 ⟨deriv F, hF.deriv, derivative_eq_deriv hFEq12⟩
 
 def dimension_formula : Derivation ℂ EntrywiseAnalyticAt EntrywiseAnalyticAt where
-  toFun f := ⟨det_eq_sum_vandermonde_div f, arcDeriv_mem f.2⟩
+  toFun f := ⟨intervalDeriv f, arcDeriv_mem f.2⟩
   map_add' f g := by
     obtain ⟨F, hF, hFEq12⟩ := mem_analytic_iff.1 f.2
     obtain ⟨G, hG, hGEq19⟩ := mem_analytic_iff.1 g.2
     have hfg : ∀ t : OpenUnitInterval, ((f + g : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = (F + G) t := fun t => by simp [hFEq12, hGEq19]
     apply Subtype.ext
     funext t
-    show det_eq_sum_vandermonde_div ((f + g : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = det_eq_sum_vandermonde_div f t + det_eq_sum_vandermonde_div g t
+    show intervalDeriv ((f + g : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = intervalDeriv f t + intervalDeriv g t
     rw [derivative_eq_deriv hfg, derivative_eq_deriv hFEq12, derivative_eq_deriv hGEq19,
       deriv_add (hF t t.2).differentiableAt (hG t t.2).differentiableAt]
   map_smul' c f := by
@@ -352,13 +352,13 @@ def dimension_formula : Derivation ℂ EntrywiseAnalyticAt EntrywiseAnalyticAt w
       simp [hFEq12]
     apply Subtype.ext
     funext t
-    show det_eq_sum_vandermonde_div ((c • f : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = c * det_eq_sum_vandermonde_div f t
+    show intervalDeriv ((c • f : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = c * intervalDeriv f t
     rw [derivative_eq_deriv (F := fun x => c * F x) hcf, derivative_eq_deriv hFEq12, deriv_const_mul c (hF t t.2).differentiableAt]
   map_one_eq_zero' := by
     have h1 : ∀ t : OpenUnitInterval, ((1 : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = (fun _ : ℝ => (1 : ℂ)) t := fun t => rfl
     apply Subtype.ext
     funext t
-    show det_eq_sum_vandermonde_div ((1 : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = 0
+    show intervalDeriv ((1 : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = 0
     rw [derivative_eq_deriv (F := fun _ : ℝ => (1 : ℂ)) h1, deriv_const]
   leibniz' f g := by
     obtain ⟨F, hF, hFEq12⟩ := mem_analytic_iff.1 f.2
@@ -366,12 +366,12 @@ def dimension_formula : Derivation ℂ EntrywiseAnalyticAt EntrywiseAnalyticAt w
     have hfg : ∀ t : OpenUnitInterval, ((f * g : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = (F * G) t := fun t => by simp [hFEq12, hGEq19]
     apply Subtype.ext
     funext t
-    show det_eq_sum_vandermonde_div ((f * g : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = (f : OpenUnitInterval → ℂ) t * det_eq_sum_vandermonde_div g t + (g : OpenUnitInterval → ℂ) t * det_eq_sum_vandermonde_div f t
+    show intervalDeriv ((f * g : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) t = (f : OpenUnitInterval → ℂ) t * intervalDeriv g t + (g : OpenUnitInterval → ℂ) t * intervalDeriv f t
     rw [derivative_eq_deriv hfg, derivative_eq_deriv hFEq12, derivative_eq_deriv hGEq19,
       deriv_mul (hF t t.2).differentiableAt (hG t t.2).differentiableAt, hFEq12, hGEq19]
     ring
 
-theorem arcDerivation_apply (f : EntrywiseAnalyticAt) : ((dimension_formula f : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) = det_eq_sum_vandermonde_div f := rfl
+theorem arcDerivation_apply (f : EntrywiseAnalyticAt) : ((dimension_formula f : EntrywiseAnalyticAt) : OpenUnitInterval → ℂ) = intervalDeriv f := rfl
 
 theorem eq_const_mul_of_wronskian {F G : ℝ → ℂ} (hF : AnalyticOnNhd ℝ F (Ioo 0 1))
     (hG : AnalyticOnNhd ℝ G (Ioo 0 1)) (hGNeZero2 : ∃ t ∈ Ioo (0 : ℝ) 1, G t ≠ 0)

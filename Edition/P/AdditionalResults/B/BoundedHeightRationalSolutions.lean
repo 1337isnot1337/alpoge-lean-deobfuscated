@@ -10,13 +10,13 @@ set_option autoImplicit false
 
 namespace ValuationHeights3.M.Approx4
 attribute [local irreducible] SupplementaryConsequences.slotDegree
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.C.Construction16
-open SupplementaryConsequences.C (left_supplement_of_base)
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.C.Construction16
+open SupplementaryConsequences.C (polynomialFromCoefficients)
 open Fintype (card)
 noncomputable section
 def Condition (k j : ℕ) (U : ℝ) (a : ℚ) : Prop := SupplementaryConditions.logHouse ![1, a] ≤ ((T 37 k : ℕ) : ℝ) ^ j * U
-def flipFirstBlock (N d : ℕ) : (ExponentVector N d → Qbar) →ₗ[Qbar] hFLe3 N Qbar :=
-  ⟨⟨left_supplement_of_base, fun a b => by simp [left_supplement_of_base, add_smul, Finset.sum_add_distrib]⟩, fun c a => by simp [left_supplement_of_base, mul_smul, Finset.smul_sum]⟩
+def flipFirstBlock (N d : ℕ) : (ExponentVector N d → Qbar) →ₗ[Qbar] FinSuccPolynomial N Qbar :=
+  ⟨⟨polynomialFromCoefficients, fun a b => by simp [polynomialFromCoefficients, add_smul, Finset.sum_add_distrib]⟩, fun c a => by simp [polynomialFromCoefficients, mul_smul, Finset.smul_sum]⟩
 variable {k j N d M κ δ G : ℕ} {U : ℝ} {a b : ℚ} {ι : Type} [Fintype ι]
 theorem scaleChain {i n : ℕ} (h : n ≤ 65536) : n ≤ T i k := h.trans (large_T i k)
 theorem one_le_tower_cast : (1 : ℝ) ≤ (T 37 k : ℕ) := Nat.one_le_cast.2 (scaleChain (by norm_num))
@@ -25,7 +25,7 @@ theorem budget (h : N ≤ T 20 k) (h' : d ≤ T 20 k) : card (ExponentVector N d
 theorem toFamily2 (h : M ≤ k) {i : ℕ} (h' : card ι ≤ T (i + 1) k) : card (Fin (M + 1) × ι) ≤ T (i + 2) k :=
   (show _ = (M + 1) * card ι by simp).trans_le (boostedConfig 1 (i + 1) (Le.mul (.pairSub (boostedConfig 1 0 (Le.add (.pairSub (le_tower3 0)) .discriminant_estimates_le_bound))) (.pairSub h')))
 theorem eval_left_supplement_ratCast (fr : AnalyticFrameCoordinates) (w : Fin (N + 1) → ℚ) (u : ExponentVector N d → ℚ) :
-    eval (fun i => (w i : Qbar)) (left_supplement_of_base fun μ => (u μ : Qbar)) = (eval w (left_supplement_of_base u) : ℚ) :=
+    eval (fun i => (w i : Qbar)) (polynomialFromCoefficients fun μ => (u μ : Qbar)) = (eval w (polynomialFromCoefficients u) : ℚ) :=
   (congrArg (eval _) (((fr ℚ N d).1 u).2 Qbar (Rat.castHom Qbar)).symm).trans (map_eval (Rat.castHom Qbar) w _).symm
 variable (u1 : 1 ≤ U)
 include u1
@@ -54,8 +54,8 @@ theorem degree_le_of_bounded_shear {w : ι → ℚ} {μ : ι → ℕ} (l : card 
   simpa using bounded_aeval5 u1 ev (le_T_of_le_T l) (bounded_sum_and_prod2 fun i => bounded_mono184 ((mul_one _).trans_le (m i)) (bounded_pow3 (bounded_X8 i) (μ i))).2
     (boostedConfig 1 24 (Le.mul (.pairSub l) (.pairSub l'))) p
 theorem block_eval_form {w : Fin (N + 1) → ℚ} {u : ExponentVector N d → ℚ} (h : N ≤ T 20 k) (h' : d ≤ T 20 k) (p : ∀ i, Condition k j U (u i)) (q : ∀ i, Condition k j U (w i)) :
-    Condition k (j + 2) U (eval w (left_supplement_of_base u)) := by
-  simp only [left_supplement_of_base, map_sum, smul_eval]
+    Condition k (j + 2) U (eval w (polynomialFromCoefficients u)) := by
+  simp only [polynomialFromCoefficients, map_sum, smul_eval]
   refine bounded_sum_mul u1 ev (le_T_of_le_T (budget h h')) (fun i => up u1 (p i) j.le_succ) fun μ => ?_
   unfold SupplementaryConditions.combinedGeneratorSystem
   split_ifs
@@ -64,7 +64,7 @@ theorem block_eval_form {w : Fin (N + 1) → ℚ} {u : ExponentVector N d → �
 variable (li : GaloisAnnihilatorHeightBound) {D : depth4 M κ δ} {Y : Set (ProjCoords M)} (down2 : D.Lower2 G Y) (hIdealLe9 : ∀ x ∈ Y, D.I ≤ defectIdeal Qbar x)
 include li down2 hIdealLe9
 section
-variable {γ : Type} (l : card ι ≤ T 26 k) (Φ : γ → (ι → Qbar) →ₗ[Qbar] hFLe3 M Qbar) (hWeightBound14 : d ≤ G) (hh : ∀ r u, (Φ r u).IsHomogeneous d)
+variable {γ : Type} (l : card ι ≤ T 26 k) (Φ : γ → (ι → Qbar) →ₗ[Qbar] FinSuccPolynomial M Qbar) (hWeightBound14 : d ≤ G) (hh : ∀ r u, (Φ r u).IsHomogeneous d)
   (hWitness : ∀ x ∈ Y, ∃ c ≠ 0, ∀ r (u : ι → ℚ), (∀ i, Condition k 0 U (u i)) → ∃ v : ℚ, Condition k j U v ∧ c * eval x (Φ r fun i => u i) = v)
   {u : ι → Qbar} (h : ∀ r, Φ r u ∈ D.I)
 include l hWeightBound14 hh hWitness h
@@ -91,14 +91,14 @@ theorem exists_small_normalized_solution {μ : ι} (z : u μ ≠ 0) : ∃ u' : �
     simp [div_eq_inv_mul], map_smul]
   exact Submodule.smul_of_tower_mem _ _ (p2 r)
 end
-theorem boundedCoannihilator (fr : AnalyticFrameCoordinates) (l : M ≤ k) (l1 : N ≤ T 20 k) (routing_lower_bound : d ≤ T 20 k) (π : hFLe3 N Qbar →ₐ[Qbar] hFLe3 M Qbar)
-    (hπ : ∀ P, P.IsHomogeneous d → (π P).IsHomogeneous d) {Z : Fin (M + 1) → hFLe3 M Qbar} {z : ℕ} (hDataZ : ∀ i, (Z i).IsHomogeneous z)
+theorem boundedCoannihilator (fr : AnalyticFrameCoordinates) (l : M ≤ k) (l1 : N ≤ T 20 k) (routing_lower_bound : d ≤ T 20 k) (π : FinSuccPolynomial N Qbar →ₐ[Qbar] FinSuccPolynomial M Qbar)
+    (hπ : ∀ P, P.IsHomogeneous d → (π P).IsHomogeneous d) {Z : Fin (M + 1) → FinSuccPolynomial M Qbar} {z : ℕ} (hDataZ : ∀ i, (Z i).IsHomogeneous z)
     (hWeightBound14 : d + z ≤ G) (hWitness : ∀ x ∈ Y, ∃ (w : Fin (N + 1) → ℚ) (q : Fin (M + 1) → ℚ) (c : Qbar), c ≠ 0 ∧ (∀ i, Condition k 2 U (w i)) ∧
       Lower U q ∧ (∀ P, eval x (π P) = eval (fun i => (w i : Qbar)) P) ∧ ∀ i, c * eval x (Z i) = q i) {γ : Type} (r s : γ → Fin (M + 1))
-    {a : Fin (M + 1) → ExponentVector N d → Qbar} (h : ∀ g, π (left_supplement_of_base (a (r g))) * Z (s g) - π (left_supplement_of_base (a (s g))) * Z (r g) ∈ D.I) {i}
-    (o : π (left_supplement_of_base (a i)) ∉ D.I) : ∃ a' : Fin (M + 1) × ExponentVector N d → ℚ, (∀ i, Condition k 6 U (a' i)) ∧ (∀ g, π (left_supplement_of_base fun μ => a' (r g, μ)) * Z (s g) -
-      π (left_supplement_of_base fun μ => a' (s g, μ)) * Z (r g) ∈ D.I) ∧ π (left_supplement_of_base fun μ => a' (i, μ)) ∉ D.I := by
-  let L i : (Fin (M + 1) × ExponentVector N d → Qbar) →ₗ[Qbar] hFLe3 M Qbar := π.toLinearMap ∘ₗ flipFirstBlock N d ∘ₗ LinearMap.funLeft Qbar Qbar (Prod.mk i)
+    {a : Fin (M + 1) → ExponentVector N d → Qbar} (h : ∀ g, π (polynomialFromCoefficients (a (r g))) * Z (s g) - π (polynomialFromCoefficients (a (s g))) * Z (r g) ∈ D.I) {i}
+    (o : π (polynomialFromCoefficients (a i)) ∉ D.I) : ∃ a' : Fin (M + 1) × ExponentVector N d → ℚ, (∀ i, Condition k 6 U (a' i)) ∧ (∀ g, π (polynomialFromCoefficients fun μ => a' (r g, μ)) * Z (s g) -
+      π (polynomialFromCoefficients fun μ => a' (s g, μ)) * Z (r g) ∈ D.I) ∧ π (polynomialFromCoefficients fun μ => a' (i, μ)) ∉ D.I := by
+  let L i : (Fin (M + 1) × ExponentVector N d → Qbar) →ₗ[Qbar] FinSuccPolynomial M Qbar := π.toLinearMap ∘ₗ flipFirstBlock N d ∘ₗ LinearMap.funLeft Qbar Qbar (Prod.mk i)
   have hL : ∀ i u, (L i u).IsHomogeneous d := fun i u => hπ _ ((fr Qbar N d).1 _).1
   refine (rankStructure u1 ev li down2 hIdealLe9 (j := 5) (le_T_of_le_T (toFamily2 l (budget l1 routing_lower_bound))) (fun g => LinearMap.mulRight Qbar (Z (s g)) ∘ₗ L (r g) -
     LinearMap.mulRight Qbar (Z (r g)) ∘ₗ L (s g)) hWeightBound14 (fun g u => ((hL _ u).mul (hDataZ _)).sub ((hL _ u).mul (hDataZ _))) (fun x m => ?_)
@@ -107,18 +107,18 @@ theorem boundedCoannihilator (fr : AnalyticFrameCoordinates) (l : M ≤ k) (l1 :
   obtain ⟨w, q, c, c0, h1, h2, h3, h4⟩ := hWitness x m
   have t := fun (u : Fin (M + 1) × ExponentVector N d → ℚ) (p : ∀ i, Condition k 0 U (u i)) i => block_eval_form u1 ev l1 routing_lower_bound (fun μ => up u1 (p (i, μ)) zero_le_two) h1
   refine ⟨c, c0, fun g u p => ⟨_, bounded_mul_sub_mul u1 ev (t u p (r g)) (lo u1 (h2 (s g))) (t u p (s g)) (lo u1 (h2 (r g))), ?_⟩⟩
-  show c * eval x (π (left_supplement_of_base fun μ => (u (r g, μ) : Qbar)) * _ - π (left_supplement_of_base fun μ => (u (s g, μ) : Qbar)) * _) = _
+  show c * eval x (π (polynomialFromCoefficients fun μ => (u (r g, μ) : Qbar)) * _ - π (polynomialFromCoefficients fun μ => (u (s g, μ) : Qbar)) * _) = _
   rw [map_sub, map_mul, map_mul, h3, h3, eval_left_supplement_ratCast fr, eval_left_supplement_ratCast fr, Rat.cast_sub, Rat.cast_mul, Rat.cast_mul, ← h4, ← h4]
   ring
 theorem exists_small_power_cofactors (fr : AnalyticFrameCoordinates) (l : M ≤ k) (l1 : δ ≤ T 20 k) (routing_lower_bound : d ≤ T 20 k) (hWeightBound14 : d + δ ≤ G)
     (hWitness : ∀ x ∈ Y, ∃ p : Fin (M + 1) → ℚ, Lower U p ∧ x = fun i => (p i : Qbar)) {f : Fin (M + 1) × ExponentVector M δ → ℚ} (c1 : ∀ i, Condition k 6 U (f i))
-    {c : Qbar} (c0 : c ≠ 0) (hc : ∀ i, (left_supplement_of_base fun μ => (f (i, μ) : Qbar)) - C c * D.F i ∈ D.I) {i} {g : Fin (M + 1) → hFLe3 M Qbar}
+    {c : Qbar} (c0 : c ≠ 0) (hc : ∀ i, (polynomialFromCoefficients fun μ => (f (i, μ) : Qbar)) - C c * D.F i ∈ D.I) {i} {g : Fin (M + 1) → FinSuccPolynomial M Qbar}
     (h : X i ^ (d + δ) - ∑ l, g l * D.F l ∈ D.I ∧ ∀ l, (g l).IsHomogeneous d) : ∃ g' : Fin (M + 1) × ExponentVector M d → ℚ, (∀ q, Condition k 12 U (g' q)) ∧
-      X i ^ (d + δ) - ∑ l, (left_supplement_of_base fun μ => (g' (l, μ) : Qbar)) * left_supplement_of_base (fun μ => (f (l, μ) : Qbar)) ∈ D.I := by
+      X i ^ (d + δ) - ∑ l, (polynomialFromCoefficients fun μ => (g' (l, μ) : Qbar)) * polynomialFromCoefficients (fun μ => (f (l, μ) : Qbar)) ∈ D.I := by
   have hf := fun N d u => ((fr Qbar N d).1 u).1
   choose γ hγ using fun l => (fr Qbar M d).2.1 _ (h.2 l)
-  obtain ⟨Φ, e⟩ : ∃ Φ : (Option (Fin (M + 1) × ExponentVector M d) → Qbar) →ₗ[Qbar] hFLe3 M Qbar, ∀ u, Φ u = u none • X i ^ (d + δ) -
-      ∑ l, (left_supplement_of_base fun μ => u (some (l, μ))) * left_supplement_of_base (fun μ => (f (l, μ) : Qbar)) := ⟨(LinearMap.proj none).smulRight _ - ∑ l,
+  obtain ⟨Φ, e⟩ : ∃ Φ : (Option (Fin (M + 1) × ExponentVector M d) → Qbar) →ₗ[Qbar] FinSuccPolynomial M Qbar, ∀ u, Φ u = u none • X i ^ (d + δ) -
+      ∑ l, (polynomialFromCoefficients fun μ => u (some (l, μ))) * polynomialFromCoefficients (fun μ => (f (l, μ) : Qbar)) := ⟨(LinearMap.proj none).smulRight _ - ∑ l,
     LinearMap.mulRight Qbar _ ∘ₗ flipFirstBlock M d ∘ₗ LinearMap.funLeft Qbar Qbar fun μ => some (l, μ), fun u => by
       rw [LinearMap.sub_apply, LinearMap.sum_apply]; rfl⟩
   refine (exists_small_normalized_solution u1 ev li down2 hIdealLe9 (j := 10) (Fintype.card_option.trans_le (boostedConfig 1 24 (Le.add (.pairSub (toFamily2 l (budget (le_tower3 20) routing_lower_bound)))
@@ -136,11 +136,11 @@ theorem exists_small_power_cofactors (fr : AnalyticFrameCoordinates) (l : M ≤ 
     ring
 end
 theorem associated_of_dvd_dehomogenize (fr : AnalyticFrameCoordinates) {κ d : ℕ} {u u' : ExponentVector (κ + 1) d → Qbar} {μ : ExponentVector (κ + 1) d} (m : ∑ i, (μ i : ℕ) = d) (o : u' μ ≠ 0)
-    (s : ∀ i, u i = 0 → u' i = 0) (h : dehomogenize11 (left_supplement_of_base u) ∣ dehomogenize11 (left_supplement_of_base u')) : Associated (dehomogenize11 (left_supplement_of_base u)) (dehomogenize11 (left_supplement_of_base u')) := by
+    (s : ∀ i, u i = 0 → u' i = 0) (h : dehomogenize11 (polynomialFromCoefficients u) ∣ dehomogenize11 (polynomialFromCoefficients u')) : Associated (dehomogenize11 (polynomialFromCoefficients u)) (dehomogenize11 (polynomialFromCoefficients u')) := by
   obtain ⟨Q, q⟩ := h
   have f := (fr Qbar κ d).2.2.2
-  have z : dehomogenize11 (left_supplement_of_base u') ≠ 0 := fun z => o (((f u').2.1 μ m).symm.trans (by rw [z]; rfl))
-  have dg : (dehomogenize11 (left_supplement_of_base u')).totalDegree ≤ (dehomogenize11 (left_supplement_of_base u)).totalDegree := totalDegree_le_of_support_subset fun α m => by
+  have z : dehomogenize11 (polynomialFromCoefficients u') ≠ 0 := fun z => o (((f u').2.1 μ m).symm.trans (by rw [z]; rfl))
+  have dg : (dehomogenize11 (polynomialFromCoefficients u')).totalDegree ≤ (dehomogenize11 (polynomialFromCoefficients u)).totalDegree := totalDegree_le_of_support_subset fun α m => by
     obtain ⟨ν, v1, v2⟩ := (f _).2.2 α m
     obtain rfl : α = Finsupp.equivFunOnFinite.symm fun i => (ν i.succ : ℕ) := Finsupp.ext v2
     rw [mem_support_iff, (f _).2.1 ν v1] at m ⊢
@@ -149,7 +149,7 @@ theorem associated_of_dvd_dehomogenize (fr : AnalyticFrameCoordinates) {κ d : �
   rw [totalDegree_mul_of_isDomain (left_ne_zero_of_mul z) (right_ne_zero_of_mul z)] at dg
   rw [totalDegree_eq_zero_iff_eq_C.1 (by omega : Q.totalDegree = 0)] at z ⊢
   exact associated_mul_unit_right _ _ ((Ne.isUnit (C_ne_zero.1 (right_ne_zero_of_mul z))).map C)
-theorem chartData2 (par : OrthogonalFormExists) (bounded_integral_coefficient_space : EffectiveNullstellensatz5) (pt : RationalPeriodicPointsBounded) (li : GaloisAnnihilatorHeightBound) (ev : LogHeightEvaluationBounds) (fr : AnalyticFrameCoordinates) : BoundedSharedSetupExists := fun M κ δ D k G ok hParam U u1 low => by
+theorem chartData2 (par : ExistsBoundedHypersurfacePresentation) (bounded_integral_coefficient_space : EffectiveNullstellensatz5) (pt : RationalPeriodicPointsBounded) (li : GaloisAnnihilatorHeightBound) (ev : LogHeightEvaluationBounds) (fr : AnalyticFrameCoordinates) : BoundedSharedSetupExists := fun M κ δ D k G ok hParam U u1 low => by
   obtain ⟨d, chainDim, e, n, u, a, μ, nd, p, μ1, μ2, hParSpec⟩ := par M κ δ D k G ok
   obtain ⟨t, hTSpec, C₀, ce⟩ := bounded_integral_coefficient_space M κ δ D k G ok
   have down2 := pt M κ δ D k G ok ((self_le_T 40 k).trans hParam) U low
@@ -186,7 +186,7 @@ theorem chartData2 (par : OrthogonalFormExists) (bounded_integral_coefficient_sp
   obtain ⟨f', c1, c2, hFSpec⟩ := boundedCoannihilator u1 ev li down2 (fun _ => And.left) fr hMLeK hMLeT hDeltaLeT (AlgHom.id _ _) (fun _ => id) D.mapFilt (g hDeltaLeT hDeltaLeT)
     (fun x ⟨_, p, q, c, h, h', c0, r, r'⟩ => ⟨p, q, c, c0, fun i => lo u1 (h i), h', fun P => by rw [r]; rfl, congrFun r'⟩)
     Prod.fst Prod.snd (a := f) (fun g => by simp [hF, mul_comm]) (i := e 0) (by rwa [hF])
-  obtain ⟨c, hc⟩ := Compatibility.joinedRays D.prime D.hom D.mapFilt (F' := fun i => left_supplement_of_base fun μ => (f' (i, μ) : Qbar)) (fun _ => hf _ _ _) D.nd
+  obtain ⟨c, hc⟩ := Compatibility.joinedRays D.prime D.hom D.mapFilt (F' := fun i => polynomialFromCoefficients fun μ => (f' (i, μ) : Qbar)) (fun _ => hf _ _ _) D.nd
     (fun i j => c2 (i, j)) hNotMemI
   have c0 : c ≠ 0 := fun z => hFSpec (by simpa [z] using hc (e 0))
   choose g' d1 d2 using fun i => exists_small_power_cofactors u1 ev li down2 (fun _ => And.left) fr hMLeK hDeltaLeT lt (g lt hDeltaLeT)
@@ -211,7 +211,7 @@ theorem chartData2 (par : OrthogonalFormExists) (bounded_integral_coefficient_sp
   · simp [B, a3]
   · unfold TaggedSlotIndex.A
     simp only [TaggedSlotIndex.H, Function.comp_def, Equiv.symm_apply_apply, B, Sum.elim_inl, Sum.elim_inr, Rat.cast_natCast]
-    exact ⟨p.ind, as.irreducible p.exists_torsion_mul_eval_ne_zero, fun R m h => (p.key R m h).trans as.dvd_iff_dvd_left, hTagCapacity, hFirstIdxCard⟩
+    exact ⟨p.ind, as.irreducible p.dehomogenization_irreducible, fun R m h => (p.key R m h).trans as.dvd_iff_dvd_left, hTagCapacity, hFirstIdxCard⟩
   · simp only [TaggedSlotIndex.F, TaggedSlotIndex.squareSlot, Function.comp_def, Equiv.symm_apply_apply, B, Sum.elim_inl, Sum.elim_inr]
     exact ⟨hc i, d2 i⟩
 end ValuationHeights3.M.Approx4

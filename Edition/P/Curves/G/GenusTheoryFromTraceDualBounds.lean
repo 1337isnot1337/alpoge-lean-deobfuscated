@@ -1,6 +1,6 @@
 /- Reading edition
-Combines trace dual bounds to establish genus theory over perfect fields, using inversion
-of separating parameters and the corresponding differential identity.
+Identifies the genus with the dimension of the regular differentials. The proof uses
+trace duality, independence of the covering pair and the asymptotic Riemann–Roch formula.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

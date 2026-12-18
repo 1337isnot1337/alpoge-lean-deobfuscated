@@ -11,7 +11,7 @@ set_option autoImplicit false
 open IntermediateField Set UniformBounds2
 namespace ProjectiveVarieties2.K
 
-open hTwoLeShift in
+open UltrametricSumsAndDerivations in
 theorem germ_of_core_foundations : ImportedAssumptions → Germ := by
   intro o k E L _ _ _ _ _ _ _ _ cl n μ O u i v fg coordWeight un hValAux val
   have := cl.isAlgClosed

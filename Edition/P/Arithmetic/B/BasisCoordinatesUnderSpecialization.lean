@@ -9,7 +9,7 @@ public import P.Arithmetic.R.RegularDifferentialSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Module Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticCore.V
 
 namespace BasisSpecialization
@@ -460,4 +460,4 @@ theorem establish_basis_specialization : BasisSpecialization := by
   · show w.val (𝓑.t ^ (a.2 : ℕ) * 𝓑.dual a.1) = t' ^ (a.2 : ℕ) * w.val (𝓑.dual a.1)
     rw [mem_and_val_mul w (w.A.pow_mem ht _) (val_eq_sum_coeff 𝓑.ω hb (hDualSpecialise a.1)).1, val_pow2 w ht, htv]
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

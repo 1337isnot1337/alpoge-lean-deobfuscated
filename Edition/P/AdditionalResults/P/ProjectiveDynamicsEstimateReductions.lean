@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences
-open MvPolynomial Module Matrix E291425 SupplementaryConditions SupplementaryConditions.L SupplementaryConditions.C SupportingContext.DegreeBalance
+open MvPolynomial Module Matrix ArithmeticBackground SupplementaryConditions SupplementaryConditions.L SupplementaryConditions.C SupportingContext.DegreeBalance
 open SupportingContext (asymptoticallyBoundedPoints)
 noncomputable section
 
@@ -63,7 +63,7 @@ def BoundedChainOrAlternative : Prop := ∀ δ b, 2 ≤ δ → ∃ c ≤ T 58 (�
   (D n J : ℕ) (S : Finset (Projectivization K (Fin 3 → K))), ¬ GeneralPosition2 D {x : CoordSpace K 2 | x ≠ 0 ∧ f.FrameReduction x} → (∀ P ∈ S, f.FrameReduction P.rep) →
   c * ((finrank ℚ K + D + n) * δ ^ J) ^ 65536 < S.card →
     (∃ H₀ : ℝ, ∀ T, ∃ C : ImportedChain K (δ ^ 2) n T, ∀ ν ≤ T, ActiveKeysBounded H₀ (C.Y ν)) ∨ Nonempty (PreperiodicCurveChain f σ b D n J)
-def ParametrizedHeightDescent : Prop := ∃ c ≤ T 60 0, ∀ (K : Type) [Field K] [NumberField K] (σ : K →+* Qbar) (m : ℕ) (C : Orthogonal2 σ m) (X : Set (CoordSpace K 1))
+def ParametrizedHeightDescent : Prop := ∃ c ≤ T 60 0, ∀ (K : Type) [Field K] [NumberField K] (σ : K →+* Qbar) (m : ℕ) (C : ParametrizedPlaneCurve σ m) (X : Set (CoordSpace K 1))
   (g : GL (Fin 3) Qbar) (U : ℝ), 1 ≤ U → GeneralPosition2 (c * m ^ c) X → (∀ t ∈ X, BoundContext.algebraicTupleLogHeight (g.1 *ᵥ C.point2 (σ ∘ t)) ≤ U) →
     ∃ u : GL (Fin 2) K, ∀ t ∈ X, ht (u.1 *ᵥ t) ≤ c * ((finrank ℚ K : ℝ) * m) ^ c * U
 

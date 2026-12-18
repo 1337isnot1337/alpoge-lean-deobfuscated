@@ -1,7 +1,15 @@
 /- Reading edition
-Combines a numeric square-root estimate, entropy bounds for block vectors, and comparison
-lemmas between two modulus families to produce constants certifying controlled
-approximation after changing moduli.
+Comparison lemmas between two modulus families, ending in constants for controlled
+approximation after changing moduli. The numeric lemma bounds an inverse cube plus a
+square root term by `3 / T`. The entropy lemma bounds `H B` by `(κ * (m + 1) : ℝ) * T`
+when each `Real.log (Q i)` is at most `T`. The final theorem assumes a band approximant
+exists and produces threshold constants `C₀` and `c₀`; above those thresholds, two
+modulus families give controlled approximations of each other, with error
+`lowDigitSum sc 4`.
+Warning: `lowDigitSum sc 4` is a negative power of `sc.T`, not a digit sum.
+`weightedSimplex` states no simplex condition. Names containing `Nondeg` in this file
+bind `Uniform2` uniformity. `ScaleBounds7` and `FilterParameterBounds` are assumed
+hypothesis packages, not bounds proved here.
 -/
 
 module
@@ -25,11 +33,11 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 
 theorem inv_cube_add_sqrt_le {T h : ℝ} (hT : 1 ≤ T) (hh : Real.sqrt h ≤ T) :
     (T ^ 3)⁻¹ + Real.sqrt (2 * (T ^ 3)⁻¹ + 2 * (T ^ 3)⁻¹ * Real.sqrt h) ≤ 3 / T := by
-  have hTPos4 : 0 < T := by linarith
+  have hTPos : 0 < T := by linarith
   set t : ℝ := (T ^ 3)⁻¹ with ht
   have htNonneg : 0 ≤ t := by positivity
   have htT : t * T = (T ^ 2)⁻¹ := by
-    rw [ht, show T ^ 3 = T ^ 2 * T by ring, mul_inv, mul_assoc, inv_mul_cancel₀ hTPos4.ne', mul_one]
+    rw [ht, show T ^ 3 = T ^ 2 * T by ring, mul_inv, mul_assoc, inv_mul_cancel₀ hTPos.ne', mul_one]
   have h1 : t * Real.sqrt h ≤ t * T := mul_le_mul_of_nonneg_left hh htNonneg
   have h2 : t * 1 ≤ t * T := mul_le_mul_of_nonneg_left hT htNonneg
   have h4 : (2 / T) ^ 2 = 4 * (t * T) := by rw [htT]; ring
@@ -41,15 +49,15 @@ theorem inv_cube_add_sqrt_le {T h : ℝ} (hT : 1 ≤ T) (hh : Real.sqrt h ≤ T)
     rw [ht, one_div]
     have h3 : T ≤ T ^ 3 :=
       calc T = T * 1 := (mul_one T).symm
-        _ ≤ T * T ^ 2 := mul_le_mul_of_nonneg_left (one_le_pow₀ hT) hTPos4.le
+        _ ≤ T * T ^ 2 := mul_le_mul_of_nonneg_left (one_le_pow₀ hT) hTPos.le
         _ = T ^ 3 := by ring
-    exact inv_anti₀ hTPos4 h3
+    exact inv_anti₀ hTPos h3
   calc t + Real.sqrt (2 * t + 2 * t * Real.sqrt h) ≤ 1 / T + 2 / T := add_le_add htLe hs
     _ = 3 / T := by ring
 
 theorem six_div_T_le_low_digit_sum_four (sc : InfiniteDepthScaling) (hT : (100 : ℝ) ≤ sc.T) : 6 / sc.T ≤ PrimePowerApproximation.lowDigitSum sc 4 := by
-  have hTPos4 : 0 < sc.T := by linarith
-  have hOneLeT5 : 1 ≤ sc.T := by linarith
+  have hTPos : 0 < sc.T := by linarith
+  have hOneLeT : 1 ≤ sc.T := by linarith
   show 6 / sc.T ≤ sc.T ^ (-((1 / 3 : ℝ) ^ 4))
   rw [show ((1 / 3 : ℝ) ^ 4) = 1 / 81 by norm_num]
   have hSqrt100 : (100 : ℝ) ^ (1 / 2 : ℝ) = 10 := by
@@ -58,10 +66,10 @@ theorem six_div_T_le_low_digit_sum_four (sc : InfiniteDepthScaling) (hT : (100 :
     rw [← hSqrt100]
     exact Real.rpow_le_rpow (by norm_num) hT (by norm_num)
   have h80 : sc.T ^ (1 / 2 : ℝ) ≤ sc.T ^ (80 / 81 : ℝ) :=
-    Real.rpow_le_rpow_of_exponent_le hOneLeT5 (by norm_num)
+    Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
   have hsplit : sc.T ^ (80 / 81 : ℝ) = sc.T * sc.T ^ (-(1 / 81 : ℝ)) := by
-    rw [show (80 / 81 : ℝ) = 1 + -(1 / 81) by norm_num, Real.rpow_add hTPos4, Real.rpow_one]
-  rw [div_le_iff₀ hTPos4, mul_comm, ← hsplit]
+    rw [show (80 / 81 : ℝ) = 1 + -(1 / 81) by norm_num, Real.rpow_add hTPos, Real.rpow_one]
+  rw [div_le_iff₀ hTPos, mul_comm, ← hsplit]
   linarith
 
 theorem entropy_block_vector_le {κ m : ℕ} (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)] {T : ℝ}
@@ -143,33 +151,33 @@ theorem moduli_change_compare {w : ZeroEstimates.Setup2} {κ m N : ℕ} [NeZero 
 
 theorem exists_constants_modulus_change (hH : BandApproximantExists) : ∃ C₀ c₀ : ℕ, ∀ C c : ℕ, C₀ ≤ C → c₀ ≤ c →
     ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
-    ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+    ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl windowUpperWidth : ℕ),
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl windowUpperWidth →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), Function.Injective (gridLiftInt 𝓔 N) →
-    ∀ radius9 : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) → Real.log radius9 ≤ Θ ^ 2 →
-    ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)], (∀ i, radius9 * sc.T ^ c ≤ Q i) →
+    ∀ radius : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius) → Real.log radius ≤ Θ ^ 2 →
+    ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)], (∀ i, radius * sc.T ^ c ≤ Q i) →
       (∀ i, Real.log (Q i) ≤ sc.T ^ (1 / 1000 : ℝ) / 2) →
-    ∀ J : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q α.2) (windowIndicatorSum g i₀ kl logTwoSteps α),
-    ∀ (Q' : Fin (m + 1) → ℕ) [∀ i, NeZero (Q' i)], (∀ i, radius9 * sc.T ^ c ≤ Q' i) →
+    ∀ J : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q α.2) (windowIndicatorSum g i₀ kl windowUpperWidth α),
+    ∀ (Q' : Fin (m + 1) → ℕ) [∀ i, NeZero (Q' i)], (∀ i, radius * sc.T ^ c ≤ Q' i) →
       (∀ i, Real.log (Q' i) ≤ sc.T ^ (1 / 1000 : ℝ) / 2) →
-    ∀ J' : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q' α.2) (windowIndicatorSum g i₀ kl logTwoSteps α),
+    ∀ J' : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q' α.2) (windowIndicatorSum g i₀ kl windowUpperWidth α),
       TransferCertificate.ControlledApprox (pushForward (N := N) 𝓔 fun α => (J α).toRationalApproximantFamily.toStructuralData)
         (pushForward (N := N) 𝓔 fun α => (J' α).toRationalApproximantFamily.toStructuralData) (PrimePowerApproximation.lowDigitSum sc 4) := by
   classical
   obtain ⟨C₁, c₁, hC1Spec⟩ := CommonSupportRefinement.exists_window_filter_refinement hH 3
   obtain ⟨C₂, c₂, hC2Spec⟩ := CommonSupportRefinement.exists_common_support hH 3
   refine ⟨max C₁ C₂, max (max c₁ c₂) 3, ?_⟩
-  intro C c hC hc w sc g hScaleBound ε Θ r κ m N _ ϖ i₀ kl logTwoSteps hS 𝓔 hinj radius9 hAbsBound hLogBound Q _ hQ hLogQ J Q' _ hQ' hLogQLe J' X
+  intro C c hC hc w sc g hScaleBound ε Θ r κ m N _ ϖ i₀ kl windowUpperWidth hS 𝓔 hinj radius hAbsBound hLogBound Q _ hQ hLogQ J Q' _ hQ' hLogQLe J' X
     hX
   have hC₁ : C₁ ≤ C := le_trans (le_max_left _ _) hC
   have hC₂ : C₂ ≤ C := le_trans (le_max_right _ _) hC
   have hc₁ : c₁ ≤ c := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hc
   have hc₂ : c₂ ≤ c := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hc
   have hc3 : 3 ≤ c := le_trans (le_max_right _ _) hc
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
   have hHalfLeT : sc.T ^ (1 / 1000 : ℝ) / 2 ≤ sc.T := by
     have h1 : sc.T ^ (1 / 1000 : ℝ) ≤ sc.T := by
-      simpa using Real.rpow_le_rpow_of_exponent_le hOneLeT5 (show (1 / 1000 : ℝ) ≤ 1 by norm_num)
+      simpa using Real.rpow_le_rpow_of_exponent_le hOneLeT (show (1 / 1000 : ℝ) ≤ 1 by norm_num)
     have h0 : 0 ≤ sc.T ^ (1 / 1000 : ℝ) := Real.rpow_nonneg (by linarith) _
     linarith
   have hΘ : (100 : ℝ) ≤ Θ := hS.theta_ge_hundred
@@ -188,19 +196,19 @@ theorem exists_constants_modulus_change (hH : BandApproximantExists) : ∃ C₀ 
     have h2 : H B₀ ≤ sc.T ^ 2 := h.trans (by nlinarith)
     calc Real.sqrt (H B₀) ≤ Real.sqrt (sc.T ^ 2) := Real.sqrt_le_sqrt h2
       _ = sc.T := Real.sqrt_sq (by linarith)
-  obtain ⟨Q₂, hQ₂, K, hK⟩ := hC2Spec C c hC₂ hc₂ w sc g hScaleBound ε Θ r κ m N ϖ i₀ kl logTwoSteps hS 𝓔 hinj radius9 hAbsBound hLogBound
+  obtain ⟨Q₂, hQ₂, K, hK⟩ := hC2Spec C c hC₂ hc₂ w sc g hScaleBound ε Θ r κ m N ϖ i₀ kl windowUpperWidth hS 𝓔 hinj radius hAbsBound hLogBound
     (fun i => max (Q i) (Q' i)) (fun i => by
       show Real.log ((max (Q i) (Q' i) : ℕ) : ℝ) ≤ _
       rcases le_total (Q i) (Q' i) with h | h
       · rw [max_eq_right h]; exact hLogQLe i
       · rw [max_eq_left h]; exact hLogQ i)
-  obtain ⟨B, hBNondeg, hBX⟩ := exists_nondegenerate_indep (ResidueBox (κ := κ) Q) hX.1
-  have hBXNondeg : Uniform2 (pair2 B X) := nondegenerate_pair_iff.2 ⟨hBNondeg, hX, hBX⟩
-  obtain ⟨B', hBPrimeNondeg, hBPrimeIndep⟩ := exists_nondegenerate_indep (ResidueBox (κ := κ) Q') hBXNondeg.1
-  have hBPrimeBXNondeg : Uniform2 (pair2 B' (pair2 B X)) := nondegenerate_pair_iff.2 ⟨hBPrimeNondeg, hBXNondeg, hBPrimeIndep⟩
+  obtain ⟨B, hBUniform, hBX⟩ := exists_nondegenerate_indep (ResidueBox (κ := κ) Q) hX.1
+  have hBXNondeg : Uniform2 (pair2 B X) := nondegenerate_pair_iff.2 ⟨hBUniform, hX, hBX⟩
+  obtain ⟨B', hBPrimeUniform, hBPrimeIndep⟩ := exists_nondegenerate_indep (ResidueBox (κ := κ) Q') hBXNondeg.1
+  have hBPrimeBXNondeg : Uniform2 (pair2 B' (pair2 B X)) := nondegenerate_pair_iff.2 ⟨hBPrimeUniform, hBXNondeg, hBPrimeIndep⟩
   obtain ⟨V, hNondegV, hVIndep⟩ := exists_nondegenerate_indep (ResidueBox (κ := κ) Q₂) hBPrimeBXNondeg.1
   have hB'X : Indep B' X := hBPrimeIndep.mono (Locality.factors_through_self B') (Locality.snd_factors_through_pair B X)
-  have hBPrimeXNondeg : Uniform2 (pair2 B' X) := nondegenerate_pair_iff.2 ⟨hBPrimeNondeg, hX, hB'X⟩
+  have hBPrimeXNondeg : Uniform2 (pair2 B' X) := nondegenerate_pair_iff.2 ⟨hBPrimeUniform, hX, hB'X⟩
   have hVIndepBX : Indep V (pair2 B X) :=
     hVIndep.mono (Locality.factors_through_self V) (Locality.snd_factors_through_pair B' (pair2 B X))
   have hVIndepBPrimeX : Indep V (pair2 B' X) := hVIndep.mono (Locality.factors_through_self V) (fun ω ω' h => by
@@ -208,15 +216,15 @@ theorem exists_constants_modulus_change (hH : BandApproximantExists) : ∃ C₀ 
     exact ⟨h.1, h.2.2⟩)
   have hs₁ := moduli_change_compare (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData) (StructuralData.stack K) hBXNondeg hNondegV hVIndepBX
     (hK Q hQ (fun i => le_max_left _ _) J B X)
-    (hC1Spec C c hC₁ hc₁ w sc g hScaleBound ε Θ r κ m N ϖ i₀ kl logTwoSteps hS 𝓔 hinj radius9 hAbsBound hLogBound Q hQ hLogQ J B X hBXNondeg)
+    (hC1Spec C c hC₁ hc₁ w sc g hScaleBound ε Θ r κ m N ϖ i₀ kl windowUpperWidth hS 𝓔 hinj radius hAbsBound hLogBound Q hQ hLogQ J B X hBXNondeg)
   have hs₂ := moduli_change_compare (StructuralData.stack fun α => (J' α).toRationalApproximantFamily.toStructuralData) (StructuralData.stack K) hBPrimeXNondeg hNondegV hVIndepBPrimeX
     (hK Q' hQ' (fun i => le_max_right _ _) J' B' X)
-    (hC1Spec C c hC₁ hc₁ w sc g hScaleBound ε Θ r κ m N ϖ i₀ kl logTwoSteps hS 𝓔 hinj radius9 hAbsBound hLogBound Q' hQ' hLogQLe J' B' X hBPrimeXNondeg)
+    (hC1Spec C c hC₁ hc₁ w sc g hScaleBound ε Θ r κ m N ϖ i₀ kl windowUpperWidth hS 𝓔 hinj radius hAbsBound hLogBound Q' hQ' hLogQLe J' B' X hBPrimeXNondeg)
   rw [level_family_decomp 𝓔 _ B X hBXNondeg, level_family_decomp 𝓔 _ B' X hBPrimeXNondeg]
   refine (dist_triangle_right _ _ (stabilizerProj X ((StructuralData.stack K).Y (fun o => shiftModVector 1 (V o) (X o)) ⊞₂
     partitionValue w.A.toEquivariantModel V))).trans ?_
   calc _ ≤ 3 / sc.T + 3 / sc.T :=
-        add_le_add (hs₁.trans (inv_cube_add_sqrt_le hOneLeT5 (hQ0Claim hLogQ B hBNondeg.1))) (hs₂.trans (inv_cube_add_sqrt_le hOneLeT5 (hQ0Claim hLogQLe B' hBPrimeNondeg.1)))
+        add_le_add (hs₁.trans (inv_cube_add_sqrt_le hOneLeT (hQ0Claim hLogQ B hBUniform.1))) (hs₂.trans (inv_cube_add_sqrt_le hOneLeT (hQ0Claim hLogQLe B' hBPrimeUniform.1)))
     _ = 6 / sc.T := by ring
     _ ≤ PrimePowerApproximation.lowDigitSum sc 4 := six_div_T_le_low_digit_sum_four sc sc.hundred_le_T
 

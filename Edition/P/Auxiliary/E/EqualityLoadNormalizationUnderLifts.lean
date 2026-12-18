@@ -1,7 +1,7 @@
 /- Reading edition
-Normalizes repeated equality constraints by distributing loads across copies, then
-transfers bounded expansions through permutation lifts with explicit control of the sum of
-squared loads.
+For δ > 0, splitting loads among r(q) > 0 copies gives a squared-load bound (1+δ)Ψ +
+c′|LocalIndex|. Under the size bounds and |X||D|Ψ ≤ B², a proper coloring with |C| >
+2|D| helps transfer the expansion from lifted to base permutations with copy labels.
 -/
 
 module
@@ -22,10 +22,10 @@ set_option linter.unusedVariables false
 noncomputable section
 
 variable {𝒜 : ExpansionContext} {D D' X X' LocalIndex R Λ : Type} [Fintype D] [Fintype D'] [Fintype X] [Fintype X']
-  [Fintype LocalIndex] [Fintype R] [Fintype Λ] {c c' nR largerRowBound K K' N N' : ℕ} {Ψ leftMap : ℝ} {en : D → Bool → LocalIndex → X}
+  [Fintype LocalIndex] [Fintype R] [Fintype Λ] {c c' nR largerRowBound K K' N N' : ℕ} {Ψ psiUpper : ℝ} {en : D → Bool → LocalIndex → X}
 lemma HasBoundedEqualityExpansion.mono (h : HasBoundedEqualityExpansion 𝒜 c nR N en K Ψ) (hc : c ≤ c') (hR :
-    nR ≤ largerRowBound) (hN : N ≤ N') (hK : K ≤ K') (hΨ : Ψ ≤ leftMap) :
-    HasBoundedEqualityExpansion 𝒜 c' largerRowBound N' en K' leftMap := by
+    nR ≤ largerRowBound) (hN : N ≤ N') (hK : K ≤ K') (hΨ : Ψ ≤ psiUpper) :
+    HasBoundedEqualityExpansion 𝒜 c' largerRowBound N' en K' psiUpper := by
   obtain ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, h2, h3, h4, h5⟩ := h
   exact ⟨R, Λ, _, _, cl, n, component2, V, h1.trans hR, hV, h2.mono hc hN, fun k o => (h3 k o).mono hc,
     fun k o ω => (h4 k o ω).trans hK, fun ω hω => (h5 ω hω).trans hΨ⟩
@@ -36,7 +36,7 @@ lemma HasBoundedEqualityExpansion.up (h : HasBoundedEqualityExpansion 𝒜 c nR 
   exact ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, (h2.mono (by omega) le_rfl).up,
     fun k o => (h3 k o).up (fun ω => (h4 k o ω).trans hK.le) hc, h4, h5⟩
 
-lemma HasBoundedEqualityExpansion.withTensor (h : HasBoundedEqualityExpansion 𝒜 c nR N en K Ψ) (e : D' ≃ D) (ψ : D' →
+lemma HasBoundedEqualityExpansion.reindex_endpoints (h : HasBoundedEqualityExpansion 𝒜 c nR N en K Ψ) (e : D' ≃ D) (ψ : D' →
     LocalIndex ≃ LocalIndex) {en' : D' → Bool → LocalIndex → X}
     (H : ∀ k b o, en' k b o = en (e k) b (ψ k o)) : HasBoundedEqualityExpansion 𝒜 c nR N en' K Ψ := by
   obtain ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, h2, h3, h4, h5⟩ := h
@@ -49,13 +49,13 @@ lemma HasBoundedEqualityExpansion.withTensor (h : HasBoundedEqualityExpansion �
 
 lemma HasBoundedEqualityExpansion.normalize_permutation_endpoints {e : D → Bool → Equiv.Perm X} (h :
     HasBoundedEqualityExpansion 𝒜 c nR N (fun k b => e k b) K Ψ) (q : D' ≃ D) :
-    HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints fun k => e (q k) true * (e (q k) false)⁻¹) K Ψ :=
-  h.withTensor q (fun k => (e (q k) false)⁻¹) fun k b o => by cases b <;> simp [FiniteConstructions.normalize_permutation_endpoints]
+    HasBoundedEqualityExpansion 𝒜 c nR N (condPerm fun k => e (q k) true * (e (q k) false)⁻¹) K Ψ :=
+  h.reindex_endpoints q (fun k => (e (q k) false)⁻¹) fun k b o => by cases b <;> simp [FiniteConstructions.condPerm]
 lemma HasBoundedEqualityExpansion.nonneg2 (h : HasBoundedEqualityExpansion 𝒜 c nR N en K Ψ) : 0 ≤ Ψ := by
   obtain ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, h2, h3, h4, h5⟩ := h
-  exact le_trans (by positivity) (h5 0 (Good.topPath _ component2))
+  exact le_trans (by positivity) (h5 0 (Good.zero _ component2))
 
-lemma coeffAbsSum2 {n : D → LocalIndex → ℕ} {B : ℕ} (h : ∑ k, ∑ o, (n k o : ℝ) ^ 2 ≤ Ψ) (h' : card LocalIndex * card D * Ψ ≤ B ^ 2) :
+lemma sum_le_of_sum_sq_le {n : D → LocalIndex → ℕ} {B : ℕ} (h : ∑ k, ∑ o, (n k o : ℝ) ^ 2 ≤ Ψ) (h' : card LocalIndex * card D * Ψ ≤ B ^ 2) :
     ∑ k, ∑ o, n k o ≤ B := by
   rw [← Fintype.sum_prod_type'] at h ⊢
   rw [← Nat.cast_le (α := ℝ), Nat.cast_sum]
@@ -90,7 +90,7 @@ private lemma prefix_equality_network {𝓦 : LocalFunctionFamily} {z : ℕ} (β
 
 theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0 < r q) (c : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ c', ∀ (𝒜 : ExpansionContext) (X LocalIndex R Λ : Type) [Fintype X] [Fintype LocalIndex] [Fintype R] [Fintype Λ]
-    (indexMap6 : Q → Bool → LocalIndex → X) (ν : Q → B → LocalIndex → (R → F) → Control 𝒜.z Λ) (K N GateInput : ℕ) (Ψ : ℝ)
+    (indexMap6 : Q → Bool → LocalIndex → X) (ν : Q → B → LocalIndex → (R → F) → Control 𝒜.z Λ) (K N totalLoad : ℕ) (Ψ : ℝ)
     (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly),
         boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V →
     (∀ q v, (indexMap6 q v).Injective) → (∀ q b o, IsCheapDecodable 𝒜.Γ c (ν q b o)) →
@@ -99,13 +99,13 @@ theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0
       a (indexMap6 q (ν q b o ω).2.1.1 o) ((ν q b o ω).2.2 false j) =
         a (indexMap6 q (ν q b o ω).2.1.2 o) ((ν q b o ω).2.2 true j))) →
     (∀ q b o ω, (ν q b o ω).1 ≤ K) → c' * (K + 1) < 𝒜.z →
-    (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ q, ∑ o, ∑ b, (ν q b o ω).1 ≤ GateInput) →
+    (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ q, ∑ o, ∑ b, (ν q b o ω).1 ≤ totalLoad) →
     (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ q, ∑ o, (∑ b, ((ν q b o ω).effectiveLength : ℝ)) ^ 2 / r q ≤ Ψ) →
-    HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (fun k : Σ q, Fin (r q) => indexMap6 k.1) (c' * (K + 1))
+    HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * totalLoad) (fun k : Σ q, Fin (r q) => indexMap6 k.1) (c' * (K + 1))
       ((1 + δ) * Ψ + c' * card LocalIndex) := by
   obtain ⟨t, ht'⟩ := exists_nat_ge (1 + δ⁻¹)
   refine ⟨3 * card B + 1 + (c + card (Q × Bool) + (card B * (c + 2) + c) + card (Fin (∑ q, r q)) + 5) +
-    t * ∑ q, r q, fun 𝒜 X LocalIndex R Λ _ _ _ _ indexMap6 ν K N GateInput Ψ component2 V hV hVSpec hν h hK hz hW hΨ => ?_⟩
+    t * ∑ q, r q, fun 𝒜 X LocalIndex R Λ _ _ _ _ indexMap6 ν K N totalLoad Ψ component2 V hV hIndexInj hν h hK hz hW hΨ => ?_⟩
   have hz' := mul_add_one_le_of_lt (K := K) (a := 3 * card B) (Nat.lt_add_right (t * ∑ q, r q) (Nat.lt_add_right (c + card (Q × Bool) +
     (card B * (c + 2) + c) + card (Fin (∑ q, r q)) + 5) (Nat.lt_add_one _)))
   rw [mul_assoc] at hz'
@@ -113,12 +113,12 @@ theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0
   have ht : ∀ q o ω, (∑ b, (ν q b o ω).effectiveLength) / r q + 1 ≤ card B * K + 1 := fun q o ω =>
     Nat.succ_le_succ ((Nat.div_le_self ..).trans (sum_le_card_nsmul _ _ _ fun b _ => by
       have := hK q b o ω; unfold Control.effectiveLength; split_ifs <;> omega))
-  have := HasLocalProductExpansion.rw (shareChannel := fun _ _ => 1) (en := fun _ : Fin (∑ q, r q) => id) (N' :=
-      3 * GateInput) indexMap6 hVSpec
+  have := HasLocalProductExpansion.rw (residualFactor := fun _ _ => 1) (en := fun _ : Fin (∑ q, r q) => id) (N' :=
+      3 * totalLoad) indexMap6 hIndexInj
     (fun q o => IsCheapDecodable.pi_family (ν := (ν q · o)) (hν q · o))
     (fun q n x => ∏ b, indicator2 (∀ j : Fin 𝒜.z, j < (n b).1 → x (n b).2.1.1 ((n b).2.2 false j) =
       x (n b).2.1.2 ((n b).2.2 true j))) (fun q n p => if p < r q then (∑ b, (n b).effectiveLength) / r q + 1 else 0)
-    (fun q n => ∑ b, 3 * (n b).1) (fun q o ω => ⟨fun p => ?_, ?_, HasLocalFactorNetwork.split (HasLocalFactorNetwork.abelianProd
+    (fun q n => ∑ b, 3 * (n b).1) (fun q o ω => ⟨fun p => ?_, ?_, HasLocalFactorNetwork.split (HasLocalFactorNetwork.prod
       (n := fun b _ => (ν q b o ω).effectiveLength) fun b => prefix_equality_network _) ?_⟩)
       (fun ω hω => by simp only [← mul_sum]; have := hW ω hω; omega)
       (h.congr fun ω a => by simp [prod_boolIndicator])
@@ -153,31 +153,31 @@ theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0
     exact (Nat.lt_mul_div_succ _ (hr q)).le
 
 theorem transfer_expansion_along_lift (D L CopyIndex C : Type) [Fintype D] [Fintype C] (hC : 2 * card D < card C)
-    [Fintype L] [AddCommGroup L] [Fintype CopyIndex] (component2 : L ≃ CopyIndex)
+    [Fintype L] [AddCommGroup L] [Fintype CopyIndex] (copyEquiv : L ≃ CopyIndex)
     (c : ℕ) {δ : ℝ} (hδ : 0 < δ) : ∃ c', ∀ (𝒜 : ExpansionContext) (X X' : Type) [Fintype X] [Fintype X'] [Nonempty X']
     (π : D → Equiv.Perm X) (π' : D → Equiv.Perm X')
     (ε : X' × (C → L) ≃ X) v nR N K (B : ℕ) (Ψ : ℝ), Lift π π' ε v →
-    HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ → c' * (K + 1) < 𝒜.z →
-        card X * card D * Ψ ≤ B ^ 2 → ∃ leftMap : ℝ,
+    HasBoundedEqualityExpansion 𝒜 c nR N (condPerm π) K Ψ → c' * (K + 1) < 𝒜.z →
+        card X * card D * Ψ ≤ B ^ 2 → ∃ psiOut : ℝ,
     HasBoundedEqualityExpansion 𝒜 c' nR (N + 6 * B) (fun (k : D × CopyIndex × CopyIndex) b o =>
-        (normalize_permutation_endpoints π' k.1 b o, cond b k.2.2 k.2.1)) (c' * (K + 1)) leftMap ∧
-      card X' * card CopyIndex ^ 2 * leftMap ≤
+        (condPerm π' k.1 b o, cond b k.2.2 k.2.1)) (c' * (K + 1)) psiOut ∧
+      card X' * card CopyIndex ^ 2 * psiOut ≤
         (1 + δ) * card X * Ψ + c' * card X' ^ 2 := by
   obtain ⟨c', hn⟩ := norm (D × CopyIndex × CopyIndex) (C → L) (fun _ => 1) (fun _ => one_pos)
     (c + card (C → L) + 414) hδ
   refine ⟨c' + c' * card CopyIndex ^ 2,
     fun 𝒜 X X' _ _ _ π π' ε v nR N K B Ψ hL
       ⟨R, Λ, _, _, cl, n, lb, V, h1, hV, h2, h3, h4, h5⟩ hz hB => ?_⟩
-  obtain ⟨χ, hχ⟩ := exists_balanced_pair_coloring hC π'
+  obtain ⟨χ, hχ⟩ := exists_perm_proper_coloring hC π'
   have hK := Nat.mul_le_mul_right (K + 1) (c'.le_add_right (c' * card CopyIndex ^ 2))
-  have hS := h2.stageFactor (fun _ x => (((ε.symm x).1, component2 ((ε.symm x).2 (χ (ε.symm x).1))), (ε.symm x).2))
+  have hS := h2.reindex (fun _ x => (((ε.symm x).1, copyEquiv ((ε.symm x).2 (χ (ε.symm x).1))), (ε.symm x).2))
     (fun y => ε (y.1.1, y.2)) (fun _ _ => by simp) (c' := 0) fun _ => IsCheapDecodable.const _
   obtain ⟨act, hact⟩ : ∃ act : D × CopyIndex × CopyIndex → (C → L) → X' → Prop, ∀ k l f o, act (k, l) f o ↔
-    (component2 (f (χ o)), component2 ((f + v k o) (χ (π' k o)))) = l :=
-    ⟨fun q f o => (component2 (f (χ o)), component2 ((f + v q.1 o) (χ (π' q.1 o)))) = q.2, fun _ _ _ _ => Iff.rfl⟩
-  have hCycleCardPos : (0:ℝ) < card CopyIndex := by
-    rw [← Fintype.card_congr component2]; exact_mod_cast Fintype.card_pos
-  have := hn 𝒜 _ X' R _ (fun k b o => (normalize_permutation_endpoints π' k.1 b o, cond b k.2.2 k.2.1)) (fun q f o ω =>
+    (copyEquiv (f (χ o)), copyEquiv ((f + v k o) (χ (π' k o)))) = l :=
+    ⟨fun q f o => (copyEquiv (f (χ o)), copyEquiv ((f + v q.1 o) (χ (π' q.1 o)))) = q.2, fun _ _ _ _ => Iff.rfl⟩
+  have hCopyCardPos : (0:ℝ) < card CopyIndex := by
+    rw [← Fintype.card_congr copyEquiv]; exact_mod_cast Fintype.card_pos
+  have := hn 𝒜 _ X' R _ (fun k b o => (condPerm π' k.1 b o, cond b k.2.2 k.2.1)) (fun q f o ω =>
     (if act q f o then n q.1 (ε (o, f)) ω else 0, (false, decide (π' q.1 o ≠ o)),
       fun b j => (cond b (f + v q.1 o) f, cl q.1 b j))) K N B
       (card (C → L) / card CopyIndex ^ 2 * Ψ) lb V hV
@@ -188,7 +188,7 @@ theorem transfer_expansion_along_lift (D L CopyIndex C : Type) [Fintype D] [Fint
       (fun q b o ω => by dsimp only; split_ifs; exacts [h4 .., zero_le]) (by omega)
       (fun ω hω => ?_) fun ω hω => ?_
   ·
-    refine ⟨_, (this.withTensor (Equiv.sigmaUnique _ _).symm (fun _ => .refl _) fun _ _ _ => rfl).mono
+    refine ⟨_, (this.reindex_endpoints (Equiv.sigmaUnique _ _).symm (fun _ => .refl _) fun _ _ _ => rfl).mono
       (by omega) h1 le_rfl hK le_rfl, ?_⟩
     rw [← Fintype.card_congr ε, Fintype.card_prod X']
     push_cast
@@ -197,7 +197,7 @@ theorem transfer_expansion_along_lift (D L CopyIndex C : Type) [Fintype D] [Fint
     nlinarith [mul_nonneg (by positivity : (0:ℝ) ≤ c')
       (sq_nonneg (card X' : ℝ))]
   ·
-    simp only [ε.surjective.forall, Prod.forall, normalize_permutation_endpoints, Bool.cond_true, Bool.cond_false, id, hL.1,
+    simp only [ε.surjective.forall, Prod.forall, condPerm, Bool.cond_true, Bool.cond_false, id, hL.1,
       Equiv.symm_apply_apply]
     refine forall_congr' fun k => ⟨fun H o f j hj => ?_, fun H l l' o f j hj => ?_⟩
     · have := H _ _ o f j (hj.trans_eq (ite_eq_left ((hact ..).2 rfl)).symm)
@@ -212,7 +212,7 @@ theorem transfer_expansion_along_lift (D L CopyIndex C : Type) [Fintype D] [Fint
       · simpa [ho, hL.2 k o ho] using this
       · simpa [ho] using this
   ·
-    refine le_of_eq_of_le ?_ (coeffAbsSum2 (h5 ω hω) hB)
+    refine le_of_eq_of_le ?_ (sum_le_of_sum_sq_le (h5 ω hω) hB)
     rw [Fintype.sum_prod_type]
     refine sum_congr rfl fun k _ => ?_
     rw [← ε.sum_comp, Fintype.sum_prod_type (α₁ := X'), sum_comm]
@@ -234,7 +234,7 @@ theorem transfer_expansion_along_lift (D L CopyIndex C : Type) [Fintype D] [Fint
       Nat.cast_ite, Nat.cast_zero]
     refine (filtered_sum_sq_le (act (k, l) · o) fun f => n k (ε (o, f)) ω).trans
       (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ => by positivity))
-    rw [le_div_iff₀ (by positivity), ← Fintype.card_congr component2]
+    rw [le_div_iff₀ (by positivity), ← Fintype.card_congr copyEquiv]
     exact_mod_cast card_filter_two_fixed_coords (hχ k o ho) _ fun f g hf hg => by
       simpa [and_comm] using ((hact ..).1 hf).trans ((hact ..).1 hg).symm
 

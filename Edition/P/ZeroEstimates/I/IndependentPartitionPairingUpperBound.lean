@@ -55,7 +55,7 @@ theorem stageFactor_pairing_add_partition_le (p : Place2 L) {Γ₁ : Type} {W₁
   have hip : pairing2 (Λ ⊞₂ B.top w.W) (B.neg2 w.W) + pairing2 (Λ ⊞₂ B.top w.W) (B.top w.W) = 0 := by
     have := (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero hTopNegRelation _).1 hxk; linarith
   have hSumAux := busemann_add_le_of_split (w.stageFactor p) (x := Λ ⊞₂ B.top w.W) hx0 hNegFirstMomentZero hTopFirstMomentZero hsum'
-    (hNegProperty.dist_nu_smul (adapted_path_distance_identity _) p hTopProperty) hip (hEmbed10.volume_stageMap_zero (w.stageFactor p) z)
+    (hNegProperty.dist_nu_smul (adapted_path_distance_identity _) p hTopProperty) hip (GaussianTruncationApproximation.volume_stageMap_zero (w.stageFactor p) z)
   rw [Filtration2.IsOpposite.box_opposite_cancel hTopNegRelation hGraphOrthogonal.1] at hSumAux
   have hELoc : ∀ α, Loc (E α) := fun α => hW₁.of_determined (hE α)
   have hVDependsOnFamily : ∀ α, determinedBy (V α) (fun o α => V α o) := fun α o o' h => congrFun h α

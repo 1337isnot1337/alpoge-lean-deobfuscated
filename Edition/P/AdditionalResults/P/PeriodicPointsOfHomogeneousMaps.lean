@@ -28,20 +28,20 @@ theorem ringHom_eq_eval (g : MvPolynomial ι A →+* S) (P : MvPolynomial ι A) 
   RingHom.congr_fun (ringHom_ext (f := g) (g := eval₂Hom (g.comp C) fun i => g (X i)) (by simp) (by simp)) P
 def NoNontrivialZero (F : ι → MvPolynomial ι A) : Prop :=
   ∀ (κ : Type) [Field κ] (ρ : A →+* κ) (y : ι → κ), (fun i => eval₂ ρ y (F i)) = 0 → y = 0
-def iterate_le_dominating_scale (F : ι → MvPolynomial ι A) (n : ℕ) (i : ι) : MvPolynomial ι A := (bind₁ F ^ n) (X i)
+def iteratedPolynomial (F : ι → MvPolynomial ι A) (n : ℕ) (i : ι) : MvPolynomial ι A := (bind₁ F ^ n) (X i)
 theorem eval_bind_pow_eq_iterate (F : ι → MvPolynomial ι A) (ρ : A →+* S) (P : MvPolynomial ι A) (n : ℕ) : ∀ y : ι → S,
     eval₂ ρ y ((bind₁ F ^ n) P) = eval₂ ρ ((fun y i => eval₂ ρ y (F i))^[n] y) P := by
   induction n with
   | zero => exact fun _ => rfl
   | succ n ih => exact fun y => by rw [pow_succ', AlgHom.mul_apply]; exact (eval₂Hom_bind₁ ρ y F _).trans (ih _)
 theorem eval_iterate_coord (F : ι → MvPolynomial ι A) (ρ : A →+* S) (n : ℕ) (y : ι → S) (i : ι) :
-    eval₂ ρ y (iterate_le_dominating_scale F n i) = (fun y i => eval₂ ρ y (F i))^[n] y i := (eval_bind_pow_eq_iterate F ρ _ n y).trans (eval₂_X _ _ _)
+    eval₂ ρ y (iteratedPolynomial F n i) = (fun y i => eval₂ ρ y (F i))^[n] y i := (eval_bind_pow_eq_iterate F ρ _ n y).trans (eval₂_X _ _ _)
 theorem iterate_isHomogeneous {F : ι → MvPolynomial ι A} {d : ℕ} (h : ∀ i, (F i).IsHomogeneous d) (n : ℕ) (i : ι) :
-    (iterate_le_dominating_scale F n i).IsHomogeneous (d ^ n) := by
+    (iteratedPolynomial F n i).IsHomogeneous (d ^ n) := by
   induction n with
   | zero => exact isHomogeneous_X A i
-  | succ n ih => rw [iterate_le_dominating_scale, pow_succ', pow_succ']; exact ih.aeval F h
-theorem NoNontrivialZero.iterate_le_dominating_scale {F : ι → MvPolynomial ι A} (h : NoNontrivialZero F) (n : ℕ) : NoNontrivialZero (iterate_le_dominating_scale F n) := fun κ _ ρ y e => by
+  | succ n ih => rw [iteratedPolynomial, pow_succ', pow_succ']; exact ih.aeval F h
+theorem NoNontrivialZero.iterate_le_dominating_scale {F : ι → MvPolynomial ι A} (h : NoNontrivialZero F) (n : ℕ) : NoNontrivialZero (iteratedPolynomial F n) := fun κ _ ρ y e => by
   rw [funext (eval_iterate_coord F ρ n y)] at e
   induction n with
   | zero => exact e
@@ -166,7 +166,7 @@ theorem orbit_eventually_periodic {A integerShift κ ι : Type} [CommRing A] [Fi
 
 theorem periodic_point_avoids_hypersurface : PeriodicPointsDense := fun k ι _ _ _ d F hF q hq => by
   classical
-  obtain ⟨M, r, -, hr⟩ := E291425.exists_homogeneous_power_identity F d hF.hom hF.hSolutions
+  obtain ⟨M, r, -, hr⟩ := ArithmeticBackground.exists_homogeneous_power_identity F d hF.hom hF.hSolutions
   obtain ⟨α, hα⟩ := ne_zero_iff.1 hq
   let T : Option (Option ι × ι) → MvPolynomial ι k := fun o => o.elim (C (q.coeff α)⁻¹ * q) fun p => p.1.elim (F p.2) (r · p.2)
   let s : Finset k := Finset.univ.biUnion fun o => (T o).coeffs
@@ -198,10 +198,10 @@ theorem periodic_point_avoids_hypersurface : PeriodicPointsDense := fun k ι _ _
     rw [RingHom.comap_ker, ringHom_ext (f := (eval₂Hom ξ y).comp _) (g := ξ.comp constantCoeff) (by simp)
       fun i => by simp [eval_iterate_coord, e]]
     exact fun z hz => (congrArg ξ hz).trans (map_zero ξ))
-  have hQuotEq : ∀ i, Ideal.Quotient.mk P (iterate_le_dominating_scale G a i) = Ideal.Quotient.mk P (iterate_le_dominating_scale G b i) := fun i =>
+  have hQuotEq : ∀ i, Ideal.Quotient.mk P (iteratedPolynomial G a i) = Ideal.Quotient.mk P (iteratedPolynomial G b i) := fun i =>
     Ideal.Quotient.eq.2 (by simpa using hPComap.le (constantCoeff_X O i))
   obtain ⟨g, h1, h2⟩ := point2 ((Ideal.Quotient.mk P).comp C) (RingHom.IsIntegral.tower_top constantCoeff _ (by
-      rw [← ringHom_ext (f := (Ideal.Quotient.mk P).comp (bind₁ (iterate_le_dominating_scale G a - iterate_le_dominating_scale G b)).toRingHom)
+      rw [← ringHom_ext (f := (Ideal.Quotient.mk P).comp (bind₁ (iteratedPolynomial G a - iteratedPolynomial G b)).toRingHom)
         (g := ((Ideal.Quotient.mk P).comp C).comp constantCoeff) (by simp) fun i => by simp [hQuotEq]]
       exact f1.1.trans _ _ (RingHom.isIntegral_of_surjective _ Ideal.Quotient.mk_surjective)))
     ((injective_iff_map_eq_zero _).2 fun c hc => by
@@ -244,7 +244,7 @@ theorem orbitPoint {I : Ideal (MvPolynomial ι k)} (h : I.IsPrime) (a : MvPolyno
       fun m => (ih ha m).imp fun r hr => ⟨hr.1, hr.2.1, hr.2.2.mul_left _⟩
 variable [IsAlgClosed k] (h : HomogeneousSelfMap d F)
 include h
-theorem HomogeneousSelfMap.nz : NoNontrivialZero F := let ⟨_, _, _, hr⟩ := E291425.exists_homogeneous_power_identity F d h.hom h.hSolutions; nondegenerate_of_power_combination hr
+theorem HomogeneousSelfMap.nz : NoNontrivialZero F := let ⟨_, _, _, hr⟩ := ArithmeticBackground.exists_homogeneous_power_identity F d h.hom h.hSolutions; nondegenerate_of_power_combination hr
 theorem HomogeneousSelfMap.fin : (bind₁ F).toRingHom.IsIntegral ∧ Function.Injective (bind₁ F).toRingHom := by
   simpa only [sub_zero] using ThetaHeights.fin (H := 0) h.hom (fun _ => isHomogeneous_zero ι k 0) (zero_lt_two.trans_le h.two) h.nz
 theorem HomogeneousSelfMap.bind_ne_zero {P : MvPolynomial ι k} (hP : P ≠ 0) : bind₁ F P ≠ 0 := (map_ne_zero_iff _ h.fin.2).2 hP

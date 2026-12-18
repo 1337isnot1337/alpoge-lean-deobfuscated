@@ -35,14 +35,14 @@ def localHeight (ℓ : Nat.Primes) {ι : Type} [Fintype ι] (S : A.M.Sub ι) (n 
   (A.pl ℓ).T.heightAt (A.placeImage ℓ S) n.pt.1
 def localHeightDefect (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : A.M.Sub ι)
     (n : A.X ℓ) : ℝ :=
-  A.localDefect ℓ t S - A.localHeight ℓ S n + A.localHeight ℓ (nsmul_eq_zero_of_mem_kernel t S) n + A.localHeight ℓ (commutant_bound_of_pow_sub t S) n
+  A.localDefect ℓ t S - A.localHeight ℓ S n + A.localHeight ℓ (infKer t S) n + A.localHeight ℓ (mapIntMatrix t S) n
 structure LocalPointData (A : ArithmeticModel) where
   supp : Finset Nat.Primes
   n : ∀ ℓ, A.X ℓ
   volume3 : ∀ ℓ, (A.pl ℓ).volume3 (n ℓ) = 0
 def localValuationPairing (ℓ : Nat.Primes) (u : ℤ) (y z : A.M.F) : ℝ :=
   Real.log ℓ * (A.pl ℓ).b y ((A.pl ℓ).nu2 ((padicValInt ℓ u : ℝ≥0) • z))
-def auxiliary_structure_of_components (u : ℤ) (y z : A.M.F) : ℝ := ∑ᶠ ℓ : Nat.Primes, A.localValuationPairing ℓ u y z
+def valuationPairingSum (u : ℤ) (y z : A.M.F) : ℝ := ∑ᶠ ℓ : Nat.Primes, A.localValuationPairing ℓ u y z
 structure IntegralSupportData (A : ArithmeticModel) (k : ℕ) extends LocalModels.Data2 A.M k where
   mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ
   cast : ∀ v, g v = intMatrixCast ℚ (mappedLift v)
@@ -62,7 +62,7 @@ open ArithmeticModel
 variable {A : ArithmeticModel} (d : DegreeTheory A) {ι κ : Type} [Fintype ι] [Fintype κ]
 def D (y : A.M.F) : ℝ := -∫ a, d.deg (y.step a)
 def volume3 (S : A.M.Sub ι) (t : Matrix κ ι ℤ) : ℝ :=
-  d.deg S - d.deg (nsmul_eq_zero_of_mem_kernel t S) - d.deg (ArithmeticModel.commutant_bound_of_pow_sub t S) + A.tau2 t S
+  d.deg S - d.deg (infKer t S) - d.deg (ArithmeticModel.mapIntMatrix t S) + A.tau2 t S
 def rationalVolume (S : A.M.Sub ι) (t : Matrix κ ι ℚ) : ℝ :=
   d.volume3 S (clearDenominators t) - FiniteRankModel.size2 (M := A.M) (S.map t) * Real.log (denominatorProduct t)
 def restrictedVolume (S₀ : A.M.Sub ι) (t : Matrix Unit ι ℚ) (S : A.M.Sub Unit) : ℝ := d.rationalVolume (S₀ ⊓ S.comap2 t) t
@@ -79,7 +79,7 @@ def boxDegreeDefect (y z : A.M.F) : ℝ :=
 
 variable (C : ℝ)
 
-def DiscretizationBound : Prop := ∀ (x : PartitionPath CoordSlot) δ θ (h : 0 < δ) (a : ℝ≥0), x.IsAdapted2 →
+def DiscretizationBound : Prop := ∀ (x : PartitionPath CoordSlot) δ θ (h : 0 < δ) (a : ℝ≥0), x.IsFinitelyAdapted →
   A.isFiniteBasic (((A.F x).discretize δ θ h).truncate2 a) ∧ d.D (((A.F x).discretize δ θ h).truncate2 a) ≤ C * (norm2 (A.F x) + δ)
 
 def BoxDefectLowerBound : Prop := ∀ y z δ R, 0 < δ → δ ≤ R → A.isFiniteBasic y → A.isFiniteBasic z → GridBounded y δ R → GridBounded z δ R →
@@ -104,13 +104,13 @@ def LocalEvaluationBounds : Prop :=
     E.IsAdapted (intPairToRat p) → (∀ ℓ ∈ ν.supp, ∀ v, ¬ ((ℓ : ℕ) : ℤ) ∣ E.u v p) →
     (ht p * norm2 (E.eval2 (intPairToRat p)).center2 ^ 2 - ∑ v, d.adjustedD ν (E.z v) - evaluationError C k R E.H -
         4 * k * R ^ 2 * ∑ v, max (ht p - Real.log |(E.u v p : ℝ)|) 0 ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) - d.adjustedD ν (E.eval2 (intPairToRat p))) ∧
-    (∀ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
+      ∑ v, A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) - d.adjustedD ν (E.eval2 (intPairToRat p))) ∧
+    (∀ v, A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
       ht p * norm2 (E.z v).center2 * norm2 (E.eval2 (intPairToRat p)).center2 + evaluationError C k R E.H) ∧
     ∀ v₀, E.mappedLift v₀ = 1 → p.1.natAbs < p.2.natAbs →
       ht p * norm2 (E.eval2 (intPairToRat p)).center2 ^ 2 - ∑ v, d.adjustedD ν (E.z v) - evaluationError C k R E.H -
         4 * k * R ^ 2 * ∑ v with v ≠ v₀, max (ht p - Real.log |(E.u v p : ℝ)|) 0 ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
+      ∑ v, A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
         d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R (p.2 / p.1) - d.adjustedD ν (E.eval2 (intPairToRat p))
 
 def GoodReductionBound : Prop := ∀ {k} (E : IntegralSupportData A k), ∃ reductionDefect : Nat.Primes → ℝ, (∀ P, 0 ≤ reductionDefect P) ∧
@@ -144,7 +144,7 @@ def FourPointAbcBound : Prop :=
     Nat.Coprime a b → 1 ≤ R₀ → 1 ≤ R₁ → (∀ v, A.isFiniteBasic (E.z v)) → E.R = ![R₀, R₀, R₀, R₁] →
     (fun v => E.g v 0) = ![![1, 0], ![-1, 1], ![0, 1], ![(c : ℚ), -(a : ℚ)]] →
     (∀ ℓ ∈ ν.supp, ¬ (ℓ : ℕ) ∣ a * b * c * (a + c)) →
-    -d.adjustedD ν (E.z 3) + A.auxiliary_structure_of_components a (E.z 3) (E.z 0) + A.auxiliary_structure_of_components b (E.z 3) (E.z 1) + A.auxiliary_structure_of_components c (E.z 3) (E.z 2) +
+    -d.adjustedD ν (E.z 3) + A.valuationPairingSum a (E.z 3) (E.z 0) + A.valuationPairingSum b (E.z 3) (E.z 1) + A.valuationPairingSum c (E.z 3) (E.z 2) +
         d.laurentVolumeCorrection (E.z 3) (E.z 0) R₁ R₀ (c / a) ≤
       Real.log c * norm2 (E.z 3).center2 * norm2 (E.eval2 (1, -1)).center2 + 9 * R₁ ^ 2 * Real.log c +
         (d.adjustedD ν (E.z 0) + d.adjustedD ν (E.z 1) + d.adjustedD ν (E.z 2)) - d.adjustedD ν (E.eval2 (1, -1)) +

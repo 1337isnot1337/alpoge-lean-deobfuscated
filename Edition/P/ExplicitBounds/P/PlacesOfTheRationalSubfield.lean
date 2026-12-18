@@ -1,6 +1,7 @@
 /- Reading edition
 Parametrizes places of the rational subfield by constants and infinity, identifying the
 unique pole of the generator and the unique zero of each constant translate.
+Warning: `Place2`, `ord2` and the suffix in `adjoin_gen_eq_top2` are archive spellings kept for recovery. They name the place type, its order function, and the adjoin equality stated below.
 -/
 
 import P.ExplicitBounds.R.RationalSubfieldOrdersAndFiberSums

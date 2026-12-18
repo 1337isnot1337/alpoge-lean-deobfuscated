@@ -1,7 +1,23 @@
 /- Reading edition
-Represents function field elements through coefficient vectors of bivariate grid
-polynomials, proving existence of common representations with nonvanishing denominators
-and definability of constants, coordinates and equalities.
+Defines withNatAndVariables and pairCoeffContext. These extend a
+GaussianRayAgreement context by coefficient index types. It also defines
+the projections polyMapProj and pairCoeffProj back to the original context.
+Under FiltrationDegreeBounds, PlaneCurveCoordinateFacts, a
+HasBoundedRelation3 hypothesis, and degree bounds on f and g,
+exists_common_coeff_rep represents f and g from one coefficient family
+with both denominators nonzero.
+With DefinableLogic and DefinableComplexFunctions also assumed, and a
+UniformlyFilteredDefinable family of plane curve fields,
+definableFunction_fromCoeffs, definableFunction_algebraMap,
+definableFunction_coord, and definable_eq_of_definableFunctions prove
+definability of coefficient-built functions, constants, coordinates,
+and equalities.
+Warning: GaussianRayAgreement is a definability context here. The name
+does not describe a Gaussian, a ray, or an agreement.
+Warning: adjoinCoordinates extends the context by an index
+type. It is not a discriminant estimate or a bound.
+Warning: exists_common_filtration_bound bounds function degrees. It does
+not bound a filtration.
 -/
 
 import P.Vojta.D.DefinableGridPolynomialsOnCurves
@@ -11,11 +27,11 @@ namespace GradedExistence
 open MvPolynomial ValuedFunctionFields
 open scoped Classical
 
-abbrev withNatAndVariables (Γ : GaussianRayAgreement) : GaussianRayAgreement := Γ.withNat.discriminant_estimates_le_bound fun _ => B
+abbrev withNatAndVariables (Γ : GaussianRayAgreement) : GaussianRayAgreement := Γ.withNat.adjoinCoordinates fun _ => B
 
 def polyMapProj (Γ : GaussianRayAgreement) : Hom (withNatAndVariables Γ) Γ := (Hom.adjoinProj Γ.withNat _).trans (Hom.natProj Γ)
 
-abbrev pairCoeffContext (Γ : GaussianRayAgreement) : GaussianRayAgreement := (withNatAndVariables Γ).discriminant_estimates_le_bound fun _ => Bool × B
+abbrev pairCoeffContext (Γ : GaussianRayAgreement) : GaussianRayAgreement := (withNatAndVariables Γ).adjoinCoordinates fun _ => Bool × B
 
 def pairCoeffProj (Γ : GaussianRayAgreement) : Hom (pairCoeffContext Γ) Γ := (Hom.adjoinProj (withNatAndVariables Γ) _).trans (polyMapProj Γ)
 
@@ -44,11 +60,11 @@ variable (hD : DefinableLogic) (hT : DefinableComplexFunctions) (hDegreeAxioms :
 variable {Γ : GaussianRayAgreement} {C : ∀ π, Γ.X π → PlaneCurveField}
 include hD hT hP hR
 
-theorem definableFunction_fromCoeffs (hC : UniformlyFilteredDefinable Γ C) {D : Γ.P → ℕ} (hShiftChain7 : ShiftChainCondition D) {y : ∀ π, Γ.X π → B → ℂ} (hy : IsDefinableFamily Γ (fun _ => B) y) :
+theorem definableFunction_fromCoeffs (hC : UniformlyFilteredDefinable Γ C) {D : Γ.P → ℕ} (hShiftChain : ShiftChainCondition D) {y : ∀ π, Γ.X π → B → ℂ} (hy : IsDefinableFamily Γ (fun _ => B) y) :
     definableFunctionFamily Γ C fun π x => (C π x).rationalEval (D π) (y π x) := by
   obtain ⟨n, hnSpec, hn⟩ := hC.1
-  exact ⟨⟨fun π => 4 * D π * n π, ((ShiftChainCondition.const 4).mul hShiftChain7).mul hnSpec, fun π x => (hR _ _ (hn π x)).1 _ _⟩,
-    definable_fromCoeffs_eq hD hT hP (hC.pull (polyMapProj Γ)) (hShiftChain7.comp (polyMapProj Γ).components2) (ShiftChainCondition.snd ShiftChainCondition.id') (IsDefinableFamily.pull hy (polyMapProj Γ))
+  exact ⟨⟨fun π => 4 * D π * n π, ((ShiftChainCondition.const 4).mul hShiftChain).mul hnSpec, fun π x => (hR _ _ (hn π x)).1 _ _⟩,
+    definable_fromCoeffs_eq hD hT hP (hC.pull (polyMapProj Γ)) (hShiftChain.comp (polyMapProj Γ).components2) (ShiftChainCondition.snd ShiftChainCondition.id') (IsDefinableFamily.pull hy (polyMapProj Γ))
       (hD.var _)⟩
 
 theorem exists_common_filtration_bound (hC : UniformlyFilteredDefinable Γ C) {φ ψ : ∀ π x, (C π x).K} (hφ : definableFunctionFamily Γ C φ) (hψ : definableFunctionFamily Γ C ψ) :
@@ -63,9 +79,9 @@ theorem exists_common_filtration_bound (hC : UniformlyFilteredDefinable Γ C) {�
 
 theorem definable_eq_of_definableFunctions (hC : UniformlyFilteredDefinable Γ C) {φ ψ : ∀ π x, (C π x).K} (hφ : definableFunctionFamily Γ C φ) (hψ : definableFunctionFamily Γ C ψ) :
     UniformlyDefinable Γ fun π x => φ π x = ψ π x := by
-  obtain ⟨D, hShiftChain7, hDSpec, -⟩ := exists_common_filtration_bound hD hT hP hR hC hφ hψ
+  obtain ⟨D, hShiftChain, hDSpec, -⟩ := exists_common_filtration_bound hD hT hP hR hC hφ hψ
   have hn := hC.1.choose_spec.2
-  have hChainPrime := hShiftChain7.comp (Hom.adjoinProj Γ fun _ => B).components2
+  have hChainPrime := hShiftChain.comp (Hom.adjoinProj Γ fun _ => B).components2
   refine UniformlyDefinable.congr (definable_exists_ext hD (R := fun π x v => φ π x = (C π x).rationalEval (D π) v ∧ ψ π x = (C π x).rationalEval (D π) v)
     (hD.and (definable_eq_fromCoeffs hD (hφ.pull (Hom.adjoinProj Γ _)) hChainPrime (hD.var _))
       (definable_eq_fromCoeffs hD (hψ.pull (Hom.adjoinProj Γ _)) hChainPrime (hD.var _)))) fun π x => ⟨fun h => ?_, fun ⟨_, h1, h2⟩ => h1.trans h2.symm⟩

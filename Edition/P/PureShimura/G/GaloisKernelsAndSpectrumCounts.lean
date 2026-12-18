@@ -10,12 +10,12 @@ import P.PureShimura.P.PadicCongruenceNeighborhoods
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 section
 variable {X a b : ℝ} {e f : ℕ} (x : 2 ≤ X)
 include x
@@ -40,9 +40,9 @@ theorem exists_max_of_bounded {α : Type} {S : Set α} (f : α → ℕ) {n : ℕ
   have b : BddAbove (f '' S) := ⟨n, by rintro _ ⟨a, -, rfl⟩; exact h a⟩
   let ⟨a, p, e⟩ := Nat.sSup_mem (o.image f) b; ⟨a, p, fun c q => (le_csSup b ⟨c, q, rfl⟩).trans_eq e.symm⟩
 theorem sameValueAt_iff_padic {n N : ℕ} (o : 0 < N) {A B : SquareMatrix n ℤ} :
-    sameValueAt N A B ↔ ∀ (l : ℕ) [Fact l.Prime], EntriesBounded2 ‖(N : ℚ_[l])‖ (proj_mul_centralizer_eq_mul_proj (l := l) (queryKey A) - proj_mul_centralizer_eq_mul_proj (queryKey B)) := by
-  have e : ∀ (l : ℕ) [Fact l.Prime], proj_mul_centralizer_eq_mul_proj (l := l) (queryKey A) - proj_mul_centralizer_eq_mul_proj (queryKey B) = (queryKey (A - B)).map (Rat.castHom _) := fun l _ =>
-    Matrix.ext fun i j => by simp [proj_mul_centralizer_eq_mul_proj, queryKey]
+    sameValueAt N A B ↔ ∀ (l : ℕ) [Fact l.Prime], EntriesBounded2 ‖(N : ℚ_[l])‖ (toPadicSquareMatrix (l := l) (queryKey A) - toPadicSquareMatrix (queryKey B)) := by
+  have e : ∀ (l : ℕ) [Fact l.Prime], toPadicSquareMatrix (l := l) (queryKey A) - toPadicSquareMatrix (queryKey B) = (queryKey (A - B)).map (Rat.castHom _) := fun l _ =>
+    Matrix.ext fun i j => by simp [toPadicSquareMatrix, queryKey]
   have := padic_bounds_iff_int_scaled (A := queryKey (A - B)) N (by positivity) (r := fun l => ‖(N : ℚ_[l])‖) fun l => by simp
   refine ⟨fun h l p => ?_, fun h i j => ?_⟩
   · choose c h using h
@@ -104,7 +104,7 @@ theorem controlled_approx_of_same_point {n l : ℕ} [Fact l.Prime] {r : ℝ} {X 
   ⟨fun h => (by abel : -(X - A) + (X - Y) + (Y - B) = A - B) ▸ (RationalPeriodMap.add (v := padicVal l) (entry_bound_neg p) h).add q, fun h =>
     (by abel : X - A + (A - B) + -(Y - B) = X - Y) ▸ (RationalPeriodMap.add (v := padicVal l) p h).add (entry_bound_neg q)⟩
 theorem mem_kernel_iff_sameValueAt (o : 0 < N) {u} (h : C.GaloisCompatibleData σ.1 y y u) : σ ∈ K R N ↔ sameValueAt N (u N) 1 := (forall₂_congr fun (l : ℕ) (_ : Fact l.Prime) => by
-  exact controlled_approx_of_same_point ((R.lim σ u h l).2 N o) fun i j => by simp [proj_mul_centralizer_eq_mul_proj, queryKey, one_apply]).trans (sameValueAt_iff_padic o).symm
+  exact controlled_approx_of_same_point ((R.lim σ u h l).2 N o) fun i j => by simp [toPadicSquareMatrix, queryKey, one_apply]).trans (sameValueAt_iff_padic o).symm
 variable (R)
 theorem kernel_index_le (o : 0 < N) : (K R N).index ≠ 0 ∧ (K R N).index ≤ N ^ D.n ^ 2 := by
   choose u h using R.ex
@@ -131,7 +131,7 @@ theorem map_mem_adjoin {F' : Type} [Field F'] (i : F →+* F') {A x : SquareMatr
   rw [Algebra.adjoin_singleton_eq_range_aeval] at h ⊢
   obtain ⟨P, rfl⟩ := h
   exact ⟨_, (aeval_map_ringHom3 i A P).symm⟩
-theorem padic_cast_map_eq_complex {l : ℕ} [Fact l.Prime] (i : ℚ_[l] →+* ℂ) (A : SquareMatrix n ℚ) : (proj_mul_centralizer_eq_mul_proj A).map i = hMem8 A := Matrix.ext fun _ _ => map_ratCast i _
+theorem padic_cast_map_eq_complex {l : ℕ} [Fact l.Prime] (i : ℚ_[l] →+* ℂ) (A : SquareMatrix n ℚ) : (toPadicSquareMatrix A).map i = hMem8 A := Matrix.ext fun _ _ => map_ratCast i _
 variable {ε g : SquareMatrix n ℂ}
 theorem spectrum_card_le_dimension (g : SquareMatrix n ℂ) : spectrumCard g ≤ n := by
   classical
@@ -201,12 +201,12 @@ theorem commute_generators_of_uniformization {W : SquareMatrix D.n ℚ_[l]} (h :
 theorem idempotent_commute_of_uniformization (hScalarAction : CentralIdempotentDecomposition) {W : SquareMatrix D.n ℚ_[l]} (h : CommutesWithGenerators D W) (e : HasExactLevel D ε) : Commute ε (W.map i) := by
   obtain ⟨s, a, -, b, -⟩ := (hScalarAction D).2
   exact Commute.span_left (by rintro _ ⟨ω, c, rfl⟩; exact commute_generators_of_uniformization i h ω c) ε (b.le (Submodule.subset_span ((a ε).2 e)))
-theorem spectrumCount_pow_eq_conj (hScalarAction : CentralIdempotentDecomposition) {W : SquareMatrix D.n ℚ_[l]} {δ : SquareMatrix D.n ℚ} {c e : ℕ} (u : hHeightAux4 D.L W) (h : CommutesWithGenerators D W) (p : W * proj_mul_centralizer_eq_mul_proj δ ^ e = R.ϱ l σ ^ c * W)
+theorem spectrumCount_pow_eq_conj (hScalarAction : CentralIdempotentDecomposition) {W : SquareMatrix D.n ℚ_[l]} {δ : SquareMatrix D.n ℚ} {c e : ℕ} (u : hHeightAux4 D.L W) (h : CommutesWithGenerators D W) (p : W * toPadicSquareMatrix δ ^ e = R.ϱ l σ ^ c * W)
     (q : HasExactLevel D ε) (j : ℕ) : binaryEncode i ε (R.ϱ l (σ ^ (c * j))) = spectrumCard (ε * hMem8 δ ^ (e * j) + (1 - ε)) :=
   spectrumCard_conj_eq (u.1.1.map i.mapMatrix) (idempotent_commute_of_uniformization i hScalarAction h q) (by
     rw [← padic_cast_map_eq_complex i, ← Matrix.map_pow, map_pow, pow_mul, pow_mul]; exact ((SemiconjBy.pow_right p j).map i.mapMatrix).eq)
 end
-theorem exists_power_series_correction (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (D : Datum2) (l : ℕ) [Fact l.Prime] : ∃ c : ℕ,
+theorem exists_bounded_index_normal_subgroup_coset_max (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (D : Datum2) (l : ℕ) [Fact l.Prime] : ∃ c : ℕ,
     ∀ {C : D.ThetaFamilyData} {k y} (R : CompatibleLAdicSystem C k y) (i : ℚ_[l] →+* ℂ) (G G₂ : Subgroup (hgLe2 k)), ∀ g₀ ∈ G, G ≤ K R (l ^ 2) → G₂ ≤ G →
       (∀ g ∈ G, ∀ x ∈ G₂, g * x * g⁻¹ ∈ G₂) → G₂.index ≠ 0 → ∃ g₁ ∈ G₂, ∃ N ≤ G₂, ∃ j, (∀ g ∈ G, ∀ x ∈ N, g * x * g⁻¹ ∈ N) ∧
         N.index ≤ c * G₂.index ∧ G₂ ⊓ K R (l ^ j) ≤ N ∧

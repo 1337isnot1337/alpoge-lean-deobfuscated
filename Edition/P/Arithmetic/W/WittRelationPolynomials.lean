@@ -25,9 +25,9 @@ private theorem weightAtMost_mul_le (γ γ' : ℝ) :
     weightAtMost p (fun _ : ι => n) K 1 γ * weightAtMost p (fun _ : ι => n) K 1 γ' ≤ weightAtMost p (fun _ : ι => n) K 1 (γ + γ') :=
   Submodule.mul_le.2 fun _ hx _ hy => mul_mem_weightAtMost hx hy
 
-theorem squareThickening_antitone {κ : Type} {t t' : ℝ} (h : t ≤ t') (k : ℕ) (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) :
+theorem squareThickening_antitone {κ : Type} {t t' : ℝ} (h : t ≤ t') (k : ℕ) (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) :
     squareThickening p K n t' k r ≤ squareThickening p K n t k r :=
-  Submodule.map_mono (inf_le_inf_right _ fun _ hQ => mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha))
+  Submodule.map_mono (inf_le_inf_right _ fun _ hQ => mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha))
 
 theorem coeff_zero_pow10 {S : Type} [CommRing S] (x : WittVector p S) (e : ℕ) : (x ^ e).coeff 0 = x.coeff 0 ^ e := by
   induction e with

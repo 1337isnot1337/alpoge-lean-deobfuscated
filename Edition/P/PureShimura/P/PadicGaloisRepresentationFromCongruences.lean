@@ -299,7 +299,7 @@ theorem action_inv_action8 (γ : IntGL D.n) (y : Vec2 D.n ℝ) : act2 γ⁻¹ (a
   rw [Matrix.mulVec_mulVec, ← Matrix.map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.map_one] <;> simp
 
 theorem related_conj_of_ratios_fixed {κ : Type} (x : κ → ℂ) (hx : x ≠ 0) (σ : ℂ ≃+* ℂ)
-    (hσ : ∀ i j, σ (x i / x j) = x i / x j) : Siegel2.Orthogonal2 x (fun i => σ (x i)) := by
+    (hσ : ∀ i j, σ (x i / x j) = x i / x j) : Siegel2.NonzeroScalarProportional x (fun i => σ (x i)) := by
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hx
   have hSigmaNe : σ (x j) ≠ 0 := by simpa using hj
   refine ⟨σ (x j) / x j, div_ne_zero hSigmaNe hj, ?_⟩
@@ -310,7 +310,7 @@ theorem related_conj_of_ratios_fixed {κ : Type} (x : κ → ℂ) (hx : x ≠ 0)
   field_simp at h ⊢
   linear_combination h
 
-theorem related_trans3 {κ : Type} (x y z : κ → ℂ) (h1 : Siegel2.Orthogonal2 x y) (h2 : Siegel2.Orthogonal2 y z) : Siegel2.Orthogonal2 x z := by
+theorem related_trans3 {κ : Type} (x y z : κ → ℂ) (h1 : Siegel2.NonzeroScalarProportional x y) (h2 : Siegel2.NonzeroScalarProportional y z) : Siegel2.NonzeroScalarProportional x z := by
   obtain ⟨s, hs, rfl⟩ := h1; obtain ⟨t, ht, rfl⟩ := h2
   exact ⟨t * s, mul_ne_zero ht hs, by rw [smul_smul]⟩
 
@@ -340,7 +340,7 @@ theorem exists_family_congr_one_of_fixed_values (σ : ℂ ≃+* ℂ) (y : Vec2 D
   have hc := hconj y y' u hu hcg
   have hb := (C.base M hM h3).1
   have hθ : C.θ M y ≠ 0 := hb.model.ne y hy
-  have hp : Siegel2.Orthogonal2 (C.θ M y) (C.θ M y') := related_trans3 _ _ _ (related_conj_of_ratios_fixed _ hθ σ hr) hc.2.2
+  have hp : Siegel2.NonzeroScalarProportional (C.θ M y) (C.θ M y') := related_trans3 _ _ _ (related_conj_of_ratios_fixed _ hθ σ hr) hc.2.2
   obtain ⟨γ, hγ, hy'⟩ := (hb.sep y hy y' hc.2.1).mp hp
   have hInvMem : γ⁻¹ ∈ D.level2 3 := level_subgroup_le_three_of_dvd M h3 (Subgroup.inv_mem _ hγ)
   have hr' : C.GaloisCompatibleData (RingEquiv.refl ℂ) y' y (fun _ => (γ⁻¹).1) :=
@@ -536,13 +536,13 @@ theorem padic_rep_satisfies_lie_condition (l : ℕ) [Fact l.Prime] (σ : hgLe2 k
   · rw [Matrix.inv_eq_right_inv h1, padic_rep_apply, ← PadicInt.norm_def]; exact PadicInt.norm_le_one _
 
 theorem padic_rep_close_to_family (l : ℕ) [Fact l.Prime] (σ : hgLe2 k) (u : ℕ → SquareMatrix D.n ℤ) (hu : C.GaloisCompatibleData σ.1 y y u) (N : ℕ) (hN : 0 < N) :
-    EntriesBounded2 ‖(N : ℚ_[l])‖ (padicRepresentation C k y hk l σ - E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (u N))) := by
+    EntriesBounded2 ‖(N : ℚ_[l])‖ (padicRepresentation C k y hk l σ - E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (u N))) := by
   obtain ⟨e, -, hle, hnorm⟩ := exists_prime_pow_exponent_norm_le (l := l) N hN
   intro a b
-  have hEntryEq : (padicRepresentation C k y hk l σ - E.proj_mul_centralizer_eq_mul_proj (l := l) (Transfer4.queryKey (u N)) : SquareMatrix D.n ℚ_[l]) a b =
+  have hEntryEq : (padicRepresentation C k y hk l σ - E.toPadicSquareMatrix (l := l) (Transfer4.queryKey (u N)) : SquareMatrix D.n ℚ_[l]) a b =
       ((padicIntLimit C k y hk l σ a b - ((u N a b : ℤ) : ℤ_[l]) : ℤ_[l]) : ℚ_[l]) := by
     rw [Matrix.sub_apply, padic_rep_apply]
-    simp [E.proj_mul_centralizer_eq_mul_proj, Transfer4.queryKey, Matrix.map_apply]
+    simp [E.toPadicSquareMatrix, Transfer4.queryKey, Matrix.map_apply]
   rw [hEntryEq]
   apply hnorm
   have h1 : ‖padicIntLimit C k y hk l σ a b - ((u (l ^ e) a b : ℤ) : ℤ_[l])‖ ≤ (l : ℝ) ^ (-(e : ℤ)) := by

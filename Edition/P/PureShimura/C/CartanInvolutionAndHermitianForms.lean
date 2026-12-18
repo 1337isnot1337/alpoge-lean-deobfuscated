@@ -14,7 +14,7 @@ namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex PureShimura2.L PureShimura2.BinaryPolynomial2 Polynomial
 open Lie (monoElt)
 open scoped ComplexOrder
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {m : ℕ} {ρ : Vec2 D.n ℚ →ₗ[ℚ] SquareMatrix m ℚ}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {m : ℕ} {ρ : Vec2 D.n ℚ →ₗ[ℚ] SquareMatrix m ℚ}
 
 open scoped MatrixOrder in
 theorem posDef_complexify {ι : Type} [Fintype ι] [DecidableEq ι] {H : Matrix ι ι ℝ} (p : H.PosDef) : (complexifyMatrixHom H).PosDef := by

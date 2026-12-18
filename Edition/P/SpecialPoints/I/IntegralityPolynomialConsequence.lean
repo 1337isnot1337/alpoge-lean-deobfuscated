@@ -21,7 +21,7 @@ theorem frame_graph_parametrization (pow_bound_le_counting_bound : BoundedPolyno
     rw [pow_succ]
     exact Nat.mul_le_mul_right R (r.trans (Nat.le_self_pow (by norm_num) R))
   have cd : Fintype.card (Fin a ⊕ Fin a) = a + a := by simp
-  obtain ⟨L, -, hRoutingLower, hRoutingCount, hAuxBound, hAuxSpec⟩ := normalize_with_positions GrowthBounds.RegularZeroBounds.algebraic_extension_zero_bound GrowthBounds.RegularZeroBounds.galois_annihilator_height_bound GrowthBounds.RegularZeroBounds.complex_degree_closure_rules pow_bound_le_counting_bound
+  obtain ⟨L, -, hRoutingLower, hRoutingCount, hAuxBound, hAuxSpec⟩ := exists_tower_extension_with_degree_bounds GrowthBounds.RegularZeroBounds.algebraic_extension_zero_bound GrowthBounds.RegularZeroBounds.galois_annihilator_height_bound GrowthBounds.RegularZeroBounds.complex_degree_closure_rules pow_bound_le_counting_bound
     (h.up (fun _ => id) (by omega) (GrowthBounds.GraphParametrization.hasBoundedPartials_mono h.bounded_partials (by omega)))
     (GrowthBounds.RegularZeroBounds.initial_chain_zero_bound _ _ (A 3 R) (by omega) (by rw [extended_family_length, cd]; omega)
       (((PfaffianCounting.A.function_span_algebra.1 _ _ _ 0).2.2.2.2.2.2.1 (extended_family_chain_contDiff id).1).2.1 _ (by omega))) le_rfl hR hm hN hA hM hS hκ hΓ

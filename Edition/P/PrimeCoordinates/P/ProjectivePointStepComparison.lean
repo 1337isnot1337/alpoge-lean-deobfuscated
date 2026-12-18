@@ -63,7 +63,7 @@ private theorem exists_sharp_displacement (h : IsExtremalWitness X P) : ∃ (d :
     exact (S_eq_norm_projectiveLimit _).symm.trans (h.hPreservesExtremal2.S_rescaled_eq_zero hM)
   · simp only [projectiveCoordinate, invFun_projective_embedding, ← smul_projective_coordinate]
     exact EquivariantFiltrationPair.dist_coordinate_eq _ _ _ _
-  · rw [← S_eq_norm_projectiveLimit, h.eq, importedHeightGapProof, ← e, MetricCone.dist_smul_smul, card_prime_field_projective_points_real, dist_comm]
+  · rw [← S_eq_norm_projectiveLimit, h.eq, scaledInftyDist, ← e, MetricCone.dist_smul_smul, card_prime_field_projective_points_real, dist_comm]
     push_cast
     ring
 theorem neg_gram_box_le_of_extremal (h : IsExtremalWitness X P) {s t : OnePoint (ZMod p)} (hst : s ≠ t) (u) :

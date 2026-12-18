@@ -10,7 +10,7 @@ import P.PureShimura.P.PadicEmbeddingsAndNormBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound
-open hEAux7 (Place2)
+open PadicLevelBounds (Place2)
 
 theorem valuation_natCast_eq_one_of_not_dvd6 {l : ℕ} [Fact l.Prime] (v : Place2 l) (m : ℕ) (h : ¬ l ∣ m) : v.ν (m : ℂ) = 1 := by
   have e := v.nm (m : ℚ_[l])
@@ -18,7 +18,7 @@ theorem valuation_natCast_eq_one_of_not_dvd6 {l : ℕ} [Fact l.Prime] (v : Place
   rw [e]
   exact Padic.norm_natCast_eq_one_iff.2 ((Nat.Prime.coprime_iff_not_dvd Fact.out).2 h)
 
-theorem isIntegral_of_coprime_mul_isIntegral (main_statement_of_inputs4 : hEAux7.BoundedSplitPrimeForPairs) (p : ℕ) (w : ℂ)
+theorem isIntegral_of_coprime_mul_isIntegral (main_statement_of_inputs4 : PadicLevelBounds.BoundedSplitPrimeForPairs) (p : ℕ) (w : ℂ)
     (hw : ∀ (l : ℕ) [Fact l.Prime] (v : Place2 l), l ≠ p → v.ν w ≤ 1) :
     ∀ m : ℕ, 0 < m → m.Coprime p → IsIntegral ℤ ((m : ℂ) * w) → IsIntegral ℤ w := by
   intro m
@@ -65,7 +65,7 @@ theorem isIntegral_of_coprime_mul_isIntegral (main_statement_of_inputs4 : hEAux7
     nlinarith
   exact ih k exists_common_fiber_multiplier hkPos (Nat.Coprime.coprime_dvd_left (Dvd.intro_left _ rfl) hkDef) key
 
-theorem TorsionValuesFromExplicitBounds (main_statement_of_inputs4 : hEAux7.BoundedSplitPrimeForPairs) : DiscreteValueAndLogHeightBounds := by
+theorem TorsionValuesFromExplicitBounds (main_statement_of_inputs4 : PadicLevelBounds.BoundedSplitPrimeForPairs) : DiscreteValueAndLogHeightBounds := by
   intro p z hp hz hWitness
   obtain ⟨y, hyNonzero, hy⟩ := ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).2 hz).exists_integral_multiple
   have hN : IsIntegral ℤ (((y.natAbs : ℕ) : ℂ) * z) := by
@@ -85,6 +85,6 @@ theorem TorsionValuesFromExplicitBounds (main_statement_of_inputs4 : hEAux7.Boun
   · exact ((Nat.Prime.coprime_iff_not_dvd hp).2 hmp).symm
   · convert hN using 1; push_cast; ring
 
-theorem discrete_value_height_bounds_holds : DiscreteValueAndLogHeightBounds := TorsionValuesFromExplicitBounds hEAux7.HasBoundedProjectiveCoords.main_statement_of_inputs4
+theorem discrete_value_height_bounds_holds : DiscreteValueAndLogHeightBounds := TorsionValuesFromExplicitBounds PadicLevelBounds.HasBoundedProjectiveCoords.main_statement_of_inputs4
 
 end PureShimura2.EffectiveLieBound

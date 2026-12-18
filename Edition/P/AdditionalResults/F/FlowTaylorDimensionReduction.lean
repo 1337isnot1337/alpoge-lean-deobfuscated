@@ -105,25 +105,25 @@ theorem fderiv_precomp_coords {κ : Type} [Fintype κ] (e : ι → κ) (hg : Con
   ((hg 1).differentiable (by simp) (x ∘ e)).hasFDerivAt.comp x
     (ContinuousLinearMap.pi fun i => ContinuousLinearMap.proj (R := ℝ) (φ := fun _ => ℝ) (e i)).hasFDerivAt
 
-noncomputable def discriminant_estimates_le_bound (v : ι → hasGraphSizeBound ι) (s g : hasGraphSizeBound ι) : ℕ → hasGraphSizeBound ι
+noncomputable def iteratedDerivNumer (v : ι → hasGraphSizeBound ι) (s g : hasGraphSizeBound ι) : ℕ → hasGraphSizeBound ι
   | 0 => g
-  | i + 1 => s * coordWeight v (discriminant_estimates_le_bound v s g i) - (2 * i : ℝ) • (discriminant_estimates_le_bound v s g i * coordWeight v s)
+  | i + 1 => s * coordWeight v (iteratedDerivNumer v s g i) - (2 * i : ℝ) • (iteratedDerivNumer v s g i * coordWeight v s)
 
 noncomputable def signedDifferentialTestFamily {μ : Type} (v : ι → hasGraphSizeBound ι) (s : hasGraphSizeBound ι) (G : μ → hasGraphSizeBound ι) (ε : μ → Bool) (R : ℝ) (n : ℕ) :
     Option (Fin 3 × μ) → hasGraphSizeBound ι
   | none => (fun _ => R : hasGraphSizeBound ι) - ∑ i, (fun x => x i : hasGraphSizeBound ι) ^ 2
   | some (k, l) => ![(fun _ => 1 : hasGraphSizeBound ι) - G l ^ 2, (4 : ℝ) • s ^ 2 - coordWeight v (G l) ^ 2,
-      (if ε l then 1 else -1 : ℝ) • discriminant_estimates_le_bound v s (G l) n + s ^ (2 * n)] k
+      (if ε l then 1 else -1 : ℝ) • iteratedDerivNumer v s (G l) n + s ^ (2 * n)] k
 
 theorem taylor_remainder_along_curve_le (hA : ThetaAlgebraicityFromTorsion) (hL : InteriorTaylorBounds) {μ : Type} {G : μ → hasGraphSizeBound ι} {ε : μ → Bool} {R ρ η a b : ℝ} {κ : ℕ} {j : μ}
-    (hs : s = coordWeight v (G j)) (scaleChain : Condition s) (hN : ∀ l i, Condition (discriminant_estimates_le_bound v s (G l) i)) (r2 : ρ ≤ 1 / 2) {Λ : Finset ℝ}
+    (hs : s = coordWeight v (G j)) (scaleChain : Condition s) (hN : ∀ l i, Condition (iteratedDerivNumer v s (G l) i)) (r2 : ρ ≤ 1 / 2) {Λ : Finset ℝ}
     (hΛ : ∀ l ≤ 1, ∃ hRNonneg9 ∈ Λ, hRNonneg9 = 0 ∧ l ≤ ρ ^ (κ + 1) ∨ (0 < hRNonneg9 ∧ l ≤ hRNonneg9 * (1 + ρ)) ∧ hRNonneg9 ≤ l) {γ : ℝ → ι → ℝ}
-    (ha : a < 0) (hb : 0 < b) (tr : shift_invariant_of_le v s γ a b) (hη : 0 < η)
+    (ha : a < 0) (hb : 0 < b) (tr : IsIntegralCurve v s γ a b) (hη : 0 < η)
     (h1 : ∀ t ∈ Ioo a b, ∀ k, η < signedDifferentialTestFamily v s G ε R (κ + 2) k (γ t)) :
     ∃ σ ∈ ({1, -1} : Finset ℝ), ∃ hRNonneg9 ∈ Λ, ∃ (u t θ : ℝ), (u = a ∨ u = b) ∧ 0 ≤ hRNonneg9 ∧ |θ| ≤ 1 ∧ s (γ t) ≠ 0 ∧
       G j (γ t) - G j (γ u) + σ * hRNonneg9 = 0 ∧ (∀ g, Condition g → coordWeight v g = 0 → g (γ u) = g (γ 0) ∧ g (γ t) = g (γ 0)) ∧
-      ∀ l, (∀ i ≤ κ, |discriminant_estimates_le_bound v s (G l) i (γ t) / s (γ t) ^ (2 * i)| * hRNonneg9 ^ i ≤ 2 ^ (κ + 5) ^ 2) ∧
-        |G l (γ 0) - ∑ i ∈ Finset.range (κ + 1), discriminant_estimates_le_bound v s (G l) i (γ t) / s (γ t) ^ (2 * i) * (θ * hRNonneg9) ^ i /
+      ∀ l, (∀ i ≤ κ, |iteratedDerivNumer v s (G l) i (γ t) / s (γ t) ^ (2 * i)| * hRNonneg9 ^ i ≤ 2 ^ (κ + 5) ^ 2) ∧
+        |G l (γ 0) - ∑ i ∈ Finset.range (κ + 1), iteratedDerivNumer v s (G l) i (γ t) / s (γ t) ^ (2 * i) * (θ * hRNonneg9) ^ i /
           i.factorial| ≤ 2 ^ (κ + 5) ^ 2 * ρ ^ (κ + 1) := by
   obtain ⟨σ, l, s1, s2, hEndpoint, l1, routing_lower_bound, hLastProp⟩ : ∃ σ l : ℝ, σ ∈ ({1, -1} : Finset ℝ) ∧ |σ| = 1 ∧ (σ * l = a ∨ σ * l = b) ∧
       0 < l ∧ a ≤ -l ∧ l ≤ b := (le_total b (-a)).elim (fun h => ⟨1, b, by simp, by simp, by simp, hb, by linarith,
@@ -133,8 +133,8 @@ theorem taylor_remainder_along_curve_le (hA : ThetaAlgebraicityFromTorsion) (hL 
   have exists_injective_family_of_distinct_fibers : ∀ m, ∀ t ∈ Ioo (-l) l, |G m (γ t)| < 1 := fun m t ht => by simpa [signedDifferentialTestFamily] using h1 t ht (some (0, m))
   have lin : ∀ t, |t| ≤ l → G j (γ t) = G j (γ 0) + t := fun t ht => by
     have := abs_sub_le_mul_abs_of_deriv_bound (M := 0) (fun t ht => (has_deriv_at_comp_integral_curve hA (tr t ht).2 (hN j 0)).sub (hasDerivAt_id t)) (fun t ht => by
-      simp [discriminant_estimates_le_bound, ← hs, (tr t (Ioo_subset_Icc_self ht)).1]) ht
-    simp only [zero_mul, abs_nonpos_iff, Pi.sub_apply, discriminant_estimates_le_bound, id] at this
+      simp [iteratedDerivNumer, ← hs, (tr t (Ioo_subset_Icc_self ht)).1]) ht
+    simp only [zero_mul, abs_nonpos_iff, Pi.sub_apply, iteratedDerivNumer, id] at this
     linarith
   have hLLeOne : l ≤ 1 := not_lt.1 fun h => by
     linarith [lin 1 (by simpa using h.le), lin (-1) (by simpa using h.le), abs_lt.1 (exists_injective_family_of_distinct_fibers j 1 ⟨by linarith, h⟩),
@@ -153,16 +153,16 @@ theorem taylor_remainder_along_curve_le (hA : ThetaAlgebraicityFromTorsion) (hL 
     simp only [zero_mul, abs_nonpos_iff, sub_eq_zero] at this
     exact ⟨(this _ hAbsLe).symm, (this _ t2).symm⟩
   have sp := fun t (ht : t ∈ Ioo (-l) l) => (tr t (Ioo_subset_Icc_self ht)).1
-  have := scaled_taylor_bounds_at_zero hL (φ := fun i t => discriminant_estimates_le_bound v s (G m) i (γ t) / s (γ t) ^ (2 * i)) l1 hLLeOne r2 (fun i t ht => by
+  have := scaled_taylor_bounds_at_zero hL (φ := fun i t => iteratedDerivNumer v s (G m) i (γ t) / s (γ t) ^ (2 * i)) l1 hLLeOne r2 (fun i t ht => by
       have s0 := (tr t ht).1
       refine ((has_deriv_at_comp_integral_curve hA (tr t ht).2 (hN m i)).div ((has_deriv_at_comp_integral_curve hA (tr t ht).2 scaleChain).pow (2 * i))
         (pow_ne_zero _ s0)).congr_deriv ?_
-      rcases i with _ | i <;> simp [discriminant_estimates_le_bound.eq_2 v s (G m) (_ + 1), discriminant_estimates_le_bound.eq_2 v s (G m) 0, mul_add] <;> field_simp
+      rcases i with _ | i <;> simp [iteratedDerivNumer.eq_2 v s (G m) (_ + 1), iteratedDerivNumer.eq_2 v s (G m) 0, mul_add] <;> field_simp
       ring)
-    (fun t ht => by simpa [discriminant_estimates_le_bound] using (exists_injective_family_of_distinct_fibers m t ht).le) (fun t ht => by
+    (fun t ht => by simpa [iteratedDerivNumer] using (exists_injective_family_of_distinct_fibers m t ht).le) (fun t ht => by
       have h2 : coordWeight v (G m) (γ t) ^ 2 < 4 * s (γ t) ^ 2 := by simpa [signedDifferentialTestFamily] using h1 t ht (some (1, m))
       have h3 := sp t ht
-      rw [show discriminant_estimates_le_bound v s (G m) 1 (γ t) / s (γ t) ^ (2 * 1) = coordWeight v (G m) (γ t) / s (γ t) by simp [discriminant_estimates_le_bound]; field_simp]
+      rw [show iteratedDerivNumer v s (G m) 1 (γ t) / s (γ t) ^ (2 * 1) = coordWeight v (G m) (γ t) / s (γ t) by simp [iteratedDerivNumer]; field_simp]
       exact abs_le_of_sq_le_sq (by rw [div_pow, div_le_iff₀ (by positivity)]; linarith) zero_le_two) (by
       have h2 := fun t ht => h1 t ht (some (2, m))
       have h3 := fun t ht => (even_two_mul (κ + 2)).pow_pos (sp t ht)
@@ -170,7 +170,7 @@ theorem taylor_remainder_along_curve_le (hA : ThetaAlgebraicityFromTorsion) (hL 
       · exact .inr fun t ht => (div_le_one (h3 t ht)).2 (by simpa using (h2 t ht).le)
       · exact .inl fun t ht => (le_div_iff₀ (h3 t ht)).2 (by simpa [neg_le_iff_add_nonneg] using (h2 t ht).le))
     t1 (hCases16.imp_right And.left)
-  simpa only [discriminant_estimates_le_bound, mul_zero, pow_zero, div_one] using this
+  simpa only [iteratedDerivNumer, mul_zero, pow_zero, div_one] using this
 
 theorem forward_step_degree_bounds2 (hA : ThetaAlgebraicityFromTorsion) {S : ℕ} (hS : 16 ≤ S) {m κ : ℕ} (hm : m ≤ S) (hκ : κ < S) :
     (m + 1) * 2 ^ (m + 1) * (2 * ((3 * (m + 1) + 1) * (3 * (κ + 1)))) ≤ slotDegree 2 S ∧
@@ -220,14 +220,14 @@ theorem uniform_approximation_bound_of_estimates : ThetaAlgebraicityFromTorsion 
       rw [dq] at this ⊢
       simpa [fderiv_const_smul_field, M0.ne'] using this
   obtain ⟨⟨j, ε⟩, -, hExpDecay, ⟨p1, p2⟩, hTwoPowLeAck⟩ := hA.2.1 A (Option μ × (Option μ → Bool)) P Finset.univ (fun p b => ∀ l,
-    |coordWeight v (G l) (pt p)| ≤ |coordWeight v (G b.1) (pt p)| ∧ 0 ≤ (if b.2 l then 1 else -1 : ℝ) * discriminant_estimates_le_bound v (coordWeight v (G b.1)) (G l) (κ + 2)
+    |coordWeight v (G l) (pt p)| ≤ |coordWeight v (G b.1) (pt p)| ∧ 0 ≤ (if b.2 l then 1 else -1 : ℝ) * iteratedDerivNumer v (coordWeight v (G b.1)) (G l) (κ + 2)
       (pt p)) (fun p _ => (Finite.exists_max fun l => |coordWeight v (G l) (pt p)|).elim fun j hj => ⟨(j, fun l => decide
-        (0 ≤ discriminant_estimates_le_bound v (coordWeight v (G j)) (G l) (κ + 2) (pt p))), Finset.mem_univ _, fun l => ⟨hj l, by
+        (0 ≤ iteratedDerivNumer v (coordWeight v (G j)) (G l) (κ + 2) (pt p))), Finset.mem_univ _, fun l => ⟨hj l, by
           split_ifs with h <;> simp only [decide_eq_true_eq, not_le] at h <;> linarith⟩⟩) ne
   obtain ⟨s, hs⟩ : ∃ s, s = coordWeight v (G j) := ⟨_, rfl⟩
   simp only [← hs] at hTwoPowLeAck
   have s1 : s ∈ W L ^ (S + 3 * S ^ 2) := hs ▸ hDegShift (g2 j)
-  have n1 : ∀ l i, discriminant_estimates_le_bound v s (G l) i ∈ W L ^ ((i + 1) * (7 * S ^ 2)) := fun l i => by
+  have n1 : ∀ l i, iteratedDerivNumer v s (G l) i ∈ W L ^ ((i + 1) * (7 * S ^ 2)) := fun l i => by
     induction i with
     | zero => exact mono hA (g2 l) (by omega)
     | succ i ih =>
@@ -262,8 +262,8 @@ theorem uniform_approximation_bound_of_estimates : ThetaAlgebraicityFromTorsion 
     ({1, -1} ×ˢ Finset.univ ×ˢ Λ) (fun p b => ∃ (x y : ι → ℝ) (θ : ℝ), signedDifferentialTestFamily v s G ε (R + 1) (κ + 2) b.2.1 x = η ∧
       coordWeight v (signedDifferentialTestFamily v s G ε (R + 1) (κ + 2) b.2.1) x ≠ 0 ∧ 0 ≤ b.2.2 ∧ |θ| ≤ 1 ∧ s y ≠ 0 ∧
       G j y - G j x + b.1 * b.2.2 = 0 ∧ (∀ g, Condition g → coordWeight v g = 0 → g x = g (pt p) ∧ g y = g (pt p)) ∧
-      ∀ l, (∀ i ≤ κ, |discriminant_estimates_le_bound v s (G l) i y / s y ^ (2 * i)| * b.2.2 ^ i ≤ 2 ^ (κ + 5) ^ 2) ∧
-        |G l (pt p) - ∑ i ∈ Finset.range (κ + 1), discriminant_estimates_le_bound v s (G l) i y / s y ^ (2 * i) * (θ * b.2.2) ^ i /
+      ∀ l, (∀ i ≤ κ, |iteratedDerivNumer v s (G l) i y / s y ^ (2 * i)| * b.2.2 ^ i ≤ 2 ^ (κ + 5) ^ 2) ∧
+        |G l (pt p) - ∑ i ∈ Finset.range (κ + 1), iteratedDerivNumer v s (G l) i y / s y ^ (2 * i) * (θ * b.2.2) ^ i /
           i.factorial| ≤ 2 ^ (κ + 5) ^ 2 * ρ ^ (κ + 1)) (fun p hp => by
       obtain ⟨γ, a, b, c1, c2, hFiniteBranch, hSlotLabels, hWidthFactor, hPowerLower⟩ := e1 _ (Finset.mem_image_of_mem _ hp)
       obtain ⟨σ, d1, hRNonneg9, d2, u, t, θ, d3, hThetaSpec⟩ := taylor_remainder_along_curve_le hA hL hs (scaleChain _ _ s1).1 (fun l i => (scaleChain _ _ (n1 l i)).1) r2 routing_lower_bound
@@ -289,7 +289,7 @@ theorem uniform_approximation_bound_of_estimates : ThetaAlgebraicityFromTorsion 
       (fun i => pull (some ∘ .inl) (Function.update H a (h - fun _ => η) i)) fun i => pull (some ∘ .inr)
         (Function.update H a (G j) i) - pull (some ∘ .inl) (Function.update H a (G j) i) +
           fun _ => if i = a then σ * hRNonneg9 else 0), (hAux.erase a).image (some ∘ .inl),
-    fun q => (hRNonneg9 ^ (q.1 : ℕ) / (2 * C)) • (pull (some ∘ .inr) (discriminant_estimates_le_bound v s (F q.2) q.1) * (fun z => z none) ^ (2 * (q.1 : ℕ))),
+    fun q => (hRNonneg9 ^ (q.1 : ℕ) / (2 * C)) • (pull (some ∘ .inr) (iteratedDerivNumer v s (F q.2) q.1) * (fun z => z none) ^ (2 * (q.1 : ℕ))),
     fun p o => o.elim (s (y p))⁻¹ (Sum.elim (x p) (y p)), hBinaryPoly, ⟨hPredsDefinable.trans p1, p2.trans ((mul_le_mul_of_nonneg_left hScalarsFormula
       (by positivity)).trans ((mul_assoc _ _ _).ge.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))))⟩,
     ⟨(K.out hTopBounds).2.2.2.1 _ (by omega), ?_, fun p hp => ⟨?_, fun ξ hξ => ?_⟩⟩, ⟨?_, fun q => Submodule.smul_mem _ _
@@ -332,7 +332,7 @@ theorem uniform_approximation_bound_of_estimates : ThetaAlgebraicityFromTorsion 
   · rw [Fintype.card_prod, Fintype.card_fin]
     exact (Nat.mul_le_mul hκ m1).trans (by nlinarith)
   · have := (hSmallTerms p hp (some q.2)).1 q.1 (by omega)
-    show |_ * (discriminant_estimates_le_bound v s (F q.2) q.1 (y p) * (s (y p))⁻¹ ^ _)| < 1
+    show |_ * (iteratedDerivNumer v s (F q.2) q.1 (y p) * (s (y p))⁻¹ ^ _)| < 1
     rw [abs_mul, abs_of_nonneg (div_nonneg (pow_nonneg (cubic_constant_bound_le_n p hp) _) (by positivity)), inv_pow, ← div_eq_mul_inv,
       ← g1, div_mul_eq_mul_div, div_lt_one (by positivity)]
     linarith
@@ -346,7 +346,7 @@ theorem uniform_approximation_bound_of_estimates : ThetaAlgebraicityFromTorsion 
       (by nlinarith [κ.cast_nonneg (α := ℝ)]) (by positivity)))
     rw [Finset.sum_range, g1]
     refine congrArg (|_ - ·|) (Finset.sum_congr rfl fun i _ => ?_)
-    show _ * (_ * (discriminant_estimates_le_bound v s (F l) i (y p) * (s (y p))⁻¹ ^ _)) = _
+    show _ * (_ * (iteratedDerivNumer v s (F l) i (y p) * (s (y p))⁻¹ ^ _)) = _
     rw [inv_pow, ← div_eq_mul_inv, mul_pow]
     field_simp
 

@@ -9,7 +9,7 @@ import P.MixedShimura.R.RationalSpanBaseChangeLemmas
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.FieldDegreeStatement
-open Matrix Complex Siegel2 MixedShimura2.hCoordBounds Module
+open Matrix Complex Siegel2 MixedShimura2.ParabolicLieAlgebraBounds Module
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 variable {𝔩 : Lie (g + r)} {𝔥 : Lie g} {B : Submodule ℚ (IsPowerProductForm g r ℚ)} {L : Sub r} {T T' : CoordinateFamily (g + r)}
@@ -140,10 +140,10 @@ theorem admissible_split_iff (ht : IsSplitGadget 𝔥 B L) : IsAdmissibleExtensi
     sub_mem (Submodule.smul_mem _ _ d) (Submodule.smul_mem _ _ (of_real_matrix_mem_complex_span (pairing_mem_realSpan ht b c)))⟩
 
 theorem graph_sub_mem_iff (hd : HasLieBlockDecomposition 𝔩 𝔥 B L) (ht : IsSplitGadget 𝔥 B L) (h : hPos13 𝔥 B L T) (hT' : T' ∈ siegelBlockMatrices g r) : inducedMap T' - inducedMap T ∈ degreeBlock 𝔩 ↔
-    tau2 T' ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔥 (tau2 T) ∧ lowerUnit T' - lowerUnit T ∈ baseChangeSubmodule ℝ B ∧ hSignSq T' - hSignSq T ∈ baseChangeSubmodule ℂ L := by
+    tau2 T' ∈ Siegel2.lieLocus 𝔥 (tau2 T) ∧ lowerUnit T' - lowerUnit T ∈ baseChangeSubmodule ℝ B ∧ hSignSq T' - hSignSq T ∈ baseChangeSubmodule ℂ L := by
   rw [(hTransport14 g r T hT).2.2.1, (hTransport14 g r T' hT').2.2.1, to_submodule_sub_to_submodule _ _ _ _ _ _ _ _ m1, sub_self, ← of_real_matrix_sub2, hd.complex_block_mem_iff,
     sub_sub_sub_comm, ← smul_sub, ← of_real_matrix_sub2, ← of_real_matrix_sub2, I_smul_sub_mem_complex_span_iff, sub_sub_sub_comm, ← smul_sub, ← smul_sub, ← of_real_matrix_sub2,
-    show tau2 T' ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔥 (tau2 T) ↔ _ from and_iff_right hT'.2, and_assoc]
+    show tau2 T' ∈ Siegel2.lieLocus 𝔥 (tau2 T) ↔ _ from and_iff_right hT'.2, and_assoc]
   refine and_congr_right fun a => and_congr_right fun b => ?_
   have c : hcLe2 (tau2 T') * lowerUnit T' - hcLe2 (tau2 T) * lowerUnit T ∈ baseChangeSubmodule ℝ B := by
     convert add_mem (add_mem (h.v a) (h.complex_structure_mul_mem b)) (lie_mul_mem_realSpan ht a b) using 1

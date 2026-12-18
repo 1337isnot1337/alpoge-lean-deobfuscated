@@ -52,7 +52,7 @@ theorem mem_of_mul_eq {K : IntermediateField C F} {f p q : F} (hp : p ∈ K) (hq
   exact K.div_mem hp hq
 
 theorem trdeg_le_card_of_mem_closure {ι κ : Type} [Fintype κ] (x : ι → F) (g : κ → F) (h : ∀ i, x i ∈ relAlgClosure2 C (Set.range g)) :
-    total_degree_aeval_le_sq C x ≤ Fintype.card κ := by
+    rangeTrDeg C x ≤ Fintype.card κ := by
   have h1 : Set.range x ⊆ (AlgebraicIndependent.matroid C F).closure (Set.range g) := by
     rw [← relAlgClosure_eq_matroid_closure]
     exact Set.range_subset_iff.2 h
@@ -64,7 +64,7 @@ theorem trdeg_le_card_of_mem_closure {ι κ : Type} [Fintype κ] (x : ι → F) 
   exact ENat.toNat_le_of_le_natCast h2
 
 theorem card_le_trdeg_of_indep {ι κ : Type} [Fintype ι] [Fintype κ] (x : ι → F) (f : κ → ι)
-    (h : AlgebraicIndependent C fun k => x (f k)) : Fintype.card κ ≤ total_degree_aeval_le_sq C x := by
+    (h : AlgebraicIndependent C fun k => x (f k)) : Fintype.card κ ≤ rangeTrDeg C x := by
   have h1 : (AlgebraicIndependent.matroid C F).Indep (Set.range fun k => x (f k)) := h.to_subtype_range
   have h2 : (Fintype.card κ : ℕ∞) ≤ ModularFiniteness.growthRate C (Set.range x) := by
     refine le_trans (le_of_eq ?_) (h1.encard_le_eRk_of_subset (Set.range_subset_iff.2 fun k => ⟨f k, rfl⟩))
@@ -72,16 +72,16 @@ theorem card_le_trdeg_of_indep {ι κ : Type} [Fintype ι] [Fintype κ] (x : ι 
     simp
   have h3 : ModularFiniteness.growthRate C (Set.range x) ≠ ⊤ :=
     ne_top_of_le_ne_top (Set.finite_range x).encard_lt_top.ne (Matroid.eRk_le_encard _ _)
-  simpa [total_degree_aeval_le_sq] using ENat.toNat_le_toNat h2 h3
+  simpa [rangeTrDeg] using ENat.toNat_le_toNat h2 h3
 
-theorem trdeg_pos_of_transcendental {ι : Type} [Fintype ι] (x : ι → F) {i : ι} (h : ¬ IsAlgebraic C (x i)) : 0 < total_degree_aeval_le_sq C x := by
+theorem trdeg_pos_of_transcendental {ι : Type} [Fintype ι] (x : ι → F) {i : ι} (h : ¬ IsAlgebraic C (x i)) : 0 < rangeTrDeg C x := by
   have := card_le_trdeg_of_indep x (fun _ : Unit => i) ((algebraicIndependent_singleton_iff ()).2 h)
   rwa [Fintype.card_unit] at this
 
 theorem degree_le_of_specialization (h4 : SubstitutionDerivativeSystem) {C' F' ι κ : Type} [Field C'] [Field F'] [Algebra C' F'] [Fintype ι] [Fintype κ]
     (φ : C →+* C') (x : ι → F) (y : ι → F') (f : κ → ι)
     (h : ∀ G : MvPolynomial ι C, aeval x G = 0 → eval₂ ((algebraMap C' F').comp φ) y G = 0) :
-    total_degree_aeval_le_sq C' (fun k => y (f k)) ≤ total_degree_aeval_le_sq C x := by
+    rangeTrDeg C' (fun k => y (f k)) ≤ rangeTrDeg C x := by
   obtain ⟨I, hI, hind, -⟩ := h4.2.2.2 C' F' κ fun k => y (f k)
   rw [← hI, ← Fintype.card_coe]
   refine card_le_trdeg_of_indep x (fun i : I => f i) (algebraicIndependent_iff.2 fun G hG => ?_)
@@ -154,7 +154,7 @@ def constantLift (F : Type) [Field F] : F →+* ModularFiniteness.Z.Germs F := (
 
 theorem const_trdeg_le_of_specialization (h4 : SubstitutionDerivativeSystem) {ι κ : Type} [Fintype ι] [Fintype κ] (φ : C →+* C') (x : ι → F) (y : ι → F')
     (f : κ → ι) (h : ∀ G : MvPolynomial ι C, aeval x G = 0 → eval₂ ((algebraMap C' F').comp φ) y G = 0) :
-    germTrDeg2 C' (fun (_ : ℕ) k => y (f k)) ≤ total_degree_aeval_le_sq C x := by
+    germTrDeg2 C' (fun (_ : ℕ) k => y (f k)) ≤ rangeTrDeg C x := by
   let _ := germAlgebra6 C' F'
   refine degree_le_of_specialization h4 ((constantLift C').comp φ) x (fun i => constantLift F' (y i)) f fun G hG => ?_
   have h1 := congrArg (constantLift F') (h G hG)

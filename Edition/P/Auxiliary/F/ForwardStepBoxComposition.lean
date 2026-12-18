@@ -25,7 +25,7 @@ lemma weight_prod_eq_sum_weights {A B : Type} [Fintype A] [Fintype B] (a : A × 
   exact Fintype.sum_prod_type _
 
 lemma box_mono_of_depth_eq [Val] {T : ℕ} {ι : Type} [Fintype ι] {Frame2 : Frame} {h i : ℕ} {p q : BoxBudget} {f : (BinaryVector T → ι → F) → LaurentPoly}
-    (H : Box Frame2 h i p f) (e : p.f670928 = q.f670928) (h1 : p.cm ≤ q.cm) (h2 : p.s ≤ q.s) (h3 : p.α ≤ q.α) (h4 : p.S ≤ q.S) :
+    (H : Box Frame2 h i p f) (e : p.span = q.span) (h1 : p.cm ≤ q.cm) (h2 : p.s ≤ q.s) (h3 : p.α ≤ q.α) (h4 : p.S ≤ q.S) :
     Box Frame2 h i q f := by
   obtain ⟨S, _, B, hS, hB, hn, hr⟩ := H
   refine ⟨S, inferInstance, B, hS.trans h4, hasFamilySizeWithAdvice.mono hB h2 h3 fun _ _ => rfl, fun x => ⟨(hn x).1.trans
@@ -81,7 +81,7 @@ lemma bounded_flag_product_size_with_advice [Val] [Fintype Q] {TriBits : Type} [
         ∏ c : Bool × Bool, indicator2 (∑ g, wt (fun k : Q × TriBits => x g (.inr (k.1, fl c k.2))) ≤ σ) :=
     hasFamilySizeWithAdvice.abelianProd fun c => hasFamilySizeWithAdvice.of_dist_le2 (weight_sum_le_local (fun _ => ⟨_, id, fun _ => rfl⟩) σ hT)
   have hl : hasFamilySizeWithAdvice (card Q * s) 0 fun (_ : Unit) (x : BinaryVector T → Y ⊕ Q × (A₁ ⊕ A₂) → F) =>
-      ∏ g, ∏ q, paddedTensor fun v => x g (copyInputIndex e q v) := hasFamilySizeWithAdvice.compare_of_coordinate_dependence (prod_uniform fun q => reindex_vars h (copyInputIndex e q))
+      ∏ g, ∏ q, paddedTensor fun v => x g (copyInputIndex e q v) := hasFamilySizeWithAdvice.prod_of_hasSizeBound (prod_uniform fun q => reindex_vars h (copyInputIndex e q))
   refine hasFamilySizeWithAdvice.mono (hb.mul hl) (by simp) (by simp) fun _ x => ?_
   rw [Control, ← prod_boolIndicator (K := LaurentPoly)]
   congr 1

@@ -28,7 +28,7 @@ theorem full_pair_witness_of_locality (h : HypLocality) : ReductionLocusConnecte
   intro K L _ _ _ _ _ _ W hW f hf S sub ⟨V₁, h₁⟩ cl
   obtain ⟨_, _, hV, hb, hQ⟩ := h.basic K L W hW
   have fin := (h.closure K L W hW f hf).1.subset (Set.sdiff_subset (t := S))
-  have : ∀ V : ResidualTranscendentalValuation L W, ∃ P Q, compare_of_coordinate_dependence W f (compositeValuationSubring W Q) = GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f := fun V => by
+  have : ∀ V : ResidualTranscendentalValuation L W, ∃ P Q, localizedCoordinateSubring W f (compositeValuationSubring W Q) = GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f := fun V => by
     obtain ⟨_, -⟩ := hV V
     obtain ⟨t, ht, -⟩ := hasGraphSizeBound.ex (k := ResidueField W) (F := V.residueField4)
     obtain ⟨P, -⟩ := exists_mem_ne_zero_order ht
@@ -39,9 +39,9 @@ theorem full_pair_witness_of_locality (h : HypLocality) : ReductionLocusConnecte
   obtain ⟨a, a0, ⟨V, hVSpec, ev⟩, ha⟩ := exists_normalizing_constant_on_finite_set fin (Set.nonempty_iff_ne_empty.2 ne) x0 fun V => (hV V).2.1 _
   obtain ⟨_, -⟩ := hV V
   have val : ∀ R : Place2 K L, R.1 (x / algebraMap K L a) = R.1 x := fun R => by rw [map_div₀, R.2.2 a a0, div_one]
-  have off : ∀ p R, compare_of_coordinate_dependence W f (compositeValuationSubring W R) = GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f → R ≠ Q V₁ := fun p R c d =>
+  have off : ∀ p R, localizedCoordinateSubring W f (compositeValuationSubring W R) = GoodReductionData.localizedCoordinateSubring ⟨V, p⟩ f → R ≠ Q V₁ := fun p R c d =>
     hVSpec.2 (cl ⟨V₁, P V₁⟩ ⟨V, p⟩ h₁ hVSpec.1 ((e V₁).symm.trans (d ▸ c)))
-  have reg : ∀ p, x / algebraMap K L a ∈ GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f := fun p =>
+  have reg : ∀ p, x / algebraMap K L a ∈ GoodReductionData.localizedCoordinateSubring ⟨V, p⟩ f := fun p =>
     h.locality K L W hW f hf _ (hb ⟨V, p⟩).1 ((hb ⟨V, p⟩).2 f).1 _
       (fun b m c => ha _ ⟨m, fun s => hVSpec.2 (cl b ⟨V, p⟩ s hVSpec.1 c)⟩) fun R c => val R ▸ (hx R (off p R c)).1
   have z : (Q V).1 (x / algebraMap K L a) < 1 := val _ ▸ (hx _ (off _ _ (e V))).2

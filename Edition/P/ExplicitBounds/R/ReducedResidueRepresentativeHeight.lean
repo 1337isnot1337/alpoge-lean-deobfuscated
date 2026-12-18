@@ -1,6 +1,8 @@
 /- Reading edition
 Constructs an algebraic integer congruent to a given one modulo a nonzero integer and
-bounds its logarithmic house using the field discriminant.
+bounds its logarithmic house using the field discriminant. The imported name
+`one_le_log_discr_bound` states `1 ≤ onePlusLogAbsDiscriminant F`, not a lower bound
+on the logarithm of the discriminant.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
@@ -49,7 +51,7 @@ private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field 
           F := by
   obtain ⟨θ, f, Δ, co, hT⟩ := PeriodBounds.QuotientAndDeterminantSizeBounds.exists_integral_coordinate_data2 F d hd
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := PeriodBounds.QuotientAndDeterminantSizeBounds.one_le_log_discr_bound
-  have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.hLogHouseLe3
+  have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.generatorLogHouseBound
   have hΔ : ArithmeticCore.integerLogHeight Δ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d :
       ℝ) * onePlusLogAbsDiscriminant F := hT.deltaHeight
   have hMulNe : Δ * m ≠ 0 := mul_ne_zero hT.ne_zero hm

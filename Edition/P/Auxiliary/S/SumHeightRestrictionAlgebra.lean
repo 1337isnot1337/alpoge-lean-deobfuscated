@@ -1,7 +1,7 @@
 /- Reading edition
-Defines bounded-sum height restriction for rational tensors, establishes its closure under
-transitivity, substitutions, and tensor products, and derives it from rational restriction
-and nonzero targets.
+SumHeightRestricts bounds the number of summands, their heights and their entries. For
+nonempty V, T ≠ 0, m > 0 and η ≥ 0, if S^m is a rational restriction of a J-diagonal
+tensored with T^m and J ≤ exp(ηm), then powers n admit bounds K exp(ηn) and H^n.
 -/
 
 module
@@ -29,27 +29,27 @@ variable {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} {U : (∀ v, Z v)
 
 namespace SumHeightRestricts
 
-theorem of_fintype_sum {τ : Type} [Fintype τ] (R : τ → (∀ v, X v) → ℚ) (hIndexJ : (Fintype.card τ : ℝ) ≤ J)
+theorem of_fintype_sum {τ : Type} [Fintype τ] (R : τ → (∀ v, X v) → ℚ) (hCardLe : (Fintype.card τ : ℝ) ≤ J)
     (hS : S = ∑ t, R t) (hR : ∀ t, HeightRestricts H (R t) T ∧ ∀ x, |(R t x : ℝ)| ≤ H) : SumHeightRestricts J H S T :=
-  ⟨_, fun t => R ((Fintype.equivFin τ).symm t), hIndexJ, hS.trans (Equiv.sum_comp _ R).symm, fun _ => hR _⟩
+  ⟨_, fun t => R ((Fintype.equivFin τ).symm t), hCardLe, hS.trans (Equiv.sum_comp _ R).symm, fun _ => hR _⟩
 
-theorem mono (h : SumHeightRestricts J H S T) (hIndexJ : J ≤ J') (hH : H ≤ H') : SumHeightRestricts J' H' S T :=
+theorem mono (h : SumHeightRestricts J H S T) (hJLe : J ≤ J') (hH : H ≤ H') : SumHeightRestricts J' H' S T :=
   let ⟨n, R, hn, hS, hR⟩ := h
-  ⟨n, R, hn.trans hIndexJ, hS, fun t => ⟨(hR t).1.mono hH, fun x => ((hR t).2 x).trans hH⟩⟩
+  ⟨n, R, hn.trans hJLe, hS, fun t => ⟨(hR t).1.mono hH, fun x => ((hR t).2 x).trans hH⟩⟩
 
-theorem intRestricts_trans (h : SumHeightRestricts J H S T) (h' : HeightRestricts H' T U) : SumHeightRestricts J (H * H') S U :=
+theorem trans_heightRestricts (h : SumHeightRestricts J H S T) (h' : HeightRestricts H' T U) : SumHeightRestricts J (H * H') S U :=
   let ⟨n, R, hn, hS, hR⟩ := h
   ⟨n, R, hn, hS, fun t => ⟨(hR t).1.trans h', fun x => ((hR t).2 x).trans
     (le_mul_of_one_le_right (zero_le_one.trans (hR t).1.one_le_height) h'.one_le_height)⟩⟩
 
 theorem trans_intRestricts (h : SumHeightRestricts J H S T) (h' : IntRestricts T U) : SumHeightRestricts J H S U := by
-  simpa using h.intRestricts_trans (h'.toHeightRestricts2 le_rfl)
+  simpa using h.trans_heightRestricts (h'.toHeightRestricts2 le_rfl)
 
 theorem sub2 (h : SumHeightRestricts J H T U) (g : ∀ v, X v → Y v) (hS : ∀ x, S x = T fun v => g v (x v)) :
     SumHeightRestricts J H S U := by
   obtain ⟨n, R, hn, rfl, hR⟩ := h
   refine ⟨n, fun t x => R t fun v => g v (x v), hn, funext fun x => ?_, fun t =>
-    ⟨(IntRestricts.sub' g fun _ => rfl).intRestricts_trans (hR t).1, fun x => (hR t).2 _⟩⟩
+    ⟨(IntRestricts.sub' g fun _ => rfl).trans_height_restriction (hR t).1, fun x => (hR t).2 _⟩⟩
   rw [hS, Finset.sum_apply, Finset.sum_apply]
 
 protected theorem bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X Y : ι → V → Type} [∀ i v, Fintype (X i v)]
@@ -63,7 +63,7 @@ protected theorem bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X Y : ι 
   · simp only [bigTensor, Rat.cast_prod, abs_prod]
     exact prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i _ => (hR i (t i)).2 _
 
-protected theorem scale2 (h : SumHeightRestricts J H S T) (n : ℕ) : SumHeightRestricts (J ^ n) (H ^ n) (scale2 n S) (scale2 n T) := by
+protected theorem tensorPow (h : SumHeightRestricts J H S T) (n : ℕ) : SumHeightRestricts (J ^ n) (H ^ n) (tensorPow n S) (tensorPow n T) := by
   simpa [tensorPow_eq_bigTensor] using SumHeightRestricts.bigTensor (ι := Fin n) (X := fun _ => X) (Y := fun _ => Y) (J := fun _ => J)
     (H := fun _ => H) fun _ => h
 
@@ -98,29 +98,29 @@ theorem of_ratRestricts {A : Type} [Fintype A] [DecidableEq A] (h : RatRestricts
 
 theorem of_ne_zero2 (S : (∀ v, X v) → ℚ) (hT : T ≠ 0) : ∃ H, 1 ≤ H ∧ SumHeightRestricts (Fintype.card (∀ v, X v)) H S T := by
   classical
-  refine of_ratRestricts ((RatRestricts.scaleParameter S id fun x _ => ⟨x, rfl⟩).trans ?_)
+  refine of_ratRestricts ((RatRestricts.restricts_diagonal_of_support_subset_range S id fun x _ => ⟨x, rfl⟩).trans ?_)
   have h1 : RatRestricts (fun _ : V → Unit => ∏ _v : V, (1 : ℚ)) T := RatRestricts.prod_coeff_dominated (fun _ _ => 1) hT
   exact RatRestricts.trans (RatRestricts.sub' (fun _ x => (x, ())) fun x => by simp [tensor2]) ((RatRestricts.refl2 _).tensor2 h1)
 
-theorem of_ratRestricts_tensorPow (hT : T ≠ 0) {η : ℝ} (hη : 0 ≤ η) {m J : ℕ} (hm : 0 < m) (hIndexJ : (J : ℝ) ≤ Real.exp (η * m))
-    (h : RatRestricts (scale2 m S) (tensor2 (diagonalIndicator (A := Fin J) univ) (scale2 m T))) :
-    ∃ K H : ℝ, 0 < K ∧ 1 ≤ H ∧ ∀ n : ℕ, SumHeightRestricts (K * Real.exp (η * n)) (H ^ n) (scale2 n S) (scale2 n T) := by
+theorem of_ratRestricts_tensorPow (hT : T ≠ 0) {η : ℝ} (hη : 0 ≤ η) {m J : ℕ} (hm : 0 < m) (hJLeExp : (J : ℝ) ≤ Real.exp (η * m))
+    (h : RatRestricts (tensorPow m S) (tensor2 (diagonalIndicator (A := Fin J) univ) (tensorPow m T))) :
+    ∃ K H : ℝ, 0 < K ∧ 1 ≤ H ∧ ∀ n : ℕ, SumHeightRestricts (K * Real.exp (η * n)) (H ^ n) (tensorPow n S) (tensorPow n T) := by
   obtain ⟨H₁, hH₁, h₁⟩ := of_ratRestricts h
-  obtain ⟨H₀, hHeightCondition, h₀⟩ := of_ne_zero2 S hT
+  obtain ⟨H₀, hH0, h₀⟩ := of_ne_zero2 S hT
   set c : ℝ := (Fintype.card (∀ v, X v) : ℝ)
   have hc : 0 ≤ c := Nat.cast_nonneg _
-  refine ⟨(c + 1) ^ m, H₀ * H₁, by positivity, one_le_mul_of_one_le_of_one_le hHeightCondition hH₁, fun n => ?_⟩
+  refine ⟨(c + 1) ^ m, H₀ * H₁, by positivity, one_le_mul_of_one_le_of_one_le hH0 hH₁, fun n => ?_⟩
   obtain ⟨l, r, hr, rfl⟩ : ∃ l r, r < m ∧ n = l * m + r :=
     ⟨n / m, n % m, Nat.mod_lt _ hm, (Nat.div_add_mod' n m).symm⟩
   obtain ⟨g₀, g₁, hg⟩ := exists_tensorPow_mul_add_split l m r S
-  have hTensorPowComparison : IntRestricts (tensor2 (scale2 r T) (scale2 l (scale2 m T))) (scale2 (l * m + r) T) :=
+  have hTensorPowRestrict : IntRestricts (tensor2 (tensorPow r T) (tensorPow l (tensorPow m T))) (tensorPow (l * m + r) T) :=
     ((tensor_comm _ _).1.trans ((tensorPow_mul T l m).2.tensor2 (IntRestricts.refl2 _))).trans (tensorPow_add T _ _).2
-  refine ((((h₀.scale2 r).tensor2 (h₁.scale2 l)).trans_intRestricts hTensorPowComparison).sub2 (fun v x =>
+  refine ((((h₀.tensorPow r).tensor2 (h₁.tensorPow l)).trans_intRestricts hTensorPowRestrict).sub2 (fun v x =>
       (g₀ v x, g₁ v x)) hg).mono ?_ ?_
   · refine mul_le_mul ((pow_le_pow_left₀ hc (by linarith) r).trans (pow_le_pow_right₀ (by linarith) hr.le)) ?_
       (by positivity) (by positivity)
     rw [Fintype.card_fin]
-    refine (pow_le_pow_left₀ J.cast_nonneg hIndexJ l).trans ?_
+    refine (pow_le_pow_left₀ J.cast_nonneg hJLeExp l).trans ?_
     rw [← Real.exp_nat_mul, mul_left_comm]
     gcongr
     exact_mod_cast Nat.le_add_right _ _

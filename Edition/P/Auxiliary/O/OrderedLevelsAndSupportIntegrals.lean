@@ -1,6 +1,6 @@
 /- Reading edition
-Enumerates positive levels in increasing order, derives a summation by parts identity, and
-bounds half support integrals of planar point sets cut off at each level.
+Enumerates finite positive sets E as OrderedLevels with summation by parts, computes
+halfSupportIntegral below each level, and bounds HasPlanarSupportWeights values.
 -/
 
 module
@@ -21,7 +21,7 @@ structure OrderedLevels (E : Finset ℝ) (n : ℕ) (e : Fin (n + 1) → ℝ) : P
   zero : e 0 = 0
   image : (univ.image fun α : Fin n => e α.succ) = E
 
-theorem exists_lp_isometry_of_opposite_pairs (hE : ∀ a ∈ E, 0 < a) : ∃ n e, OrderedLevels E n e := by
+theorem exists_orderedLevels (hE : ∀ a ∈ E, 0 < a) : ∃ n e, OrderedLevels E n e := by
   refine ⟨#E, Fin.cons 0 (E.orderEmbOfFin rfl), Fin.strictMono_cons.2 ⟨fun _ => hE _ (by simp), ?_⟩, rfl, ?_⟩
   · exact (E.orderEmbOfFin rfl).strictMono
   · simp
@@ -34,7 +34,7 @@ theorem exists_succ_eq_of_mem {a : ℝ} (ha : a ∈ E) : ∃ α : Fin n, e α.su
 
 theorem nonneg2 (k : Fin (n + 1)) : 0 ≤ e k := h.zero ▸ h.mono.monotone (Fin.zero_le k)
 
-theorem scaled_adjoint_product_nonneg (a : ℝ) (ha : a ∈ E) : 0 < a := by
+theorem pos_of_mem (a : ℝ) (ha : a ∈ E) : 0 < a := by
   obtain ⟨α, rfl⟩ := h.exists_succ_eq_of_mem ha
   exact h.zero ▸ h.mono (Fin.succ_pos α)
 
@@ -80,7 +80,7 @@ theorem univ_eq_vertices_below {y : ℝ} (hy : ∀ a ∈ E, a ≤ y) : univ = ve
   · simp [inl_mem_vertices_below]
   · simp [inr_mem_vertices_below_iff, hy a a.2]
 
-theorem variance_nonneg2 (j : ℕ) : 0 ≤ dyadicScale j := Real.sqrt_nonneg _
+theorem dyadicScale_nonneg (j : ℕ) : 0 ≤ dyadicScale j := Real.sqrt_nonneg _
 
 private theorem scaled_point_mem_segment {a y : ℝ} (ha : 0 < a) (hy : a ≤ y) (w : ℝ) :
     (!₂[a * w, 0] : EuclideanPlane) ∈ segment ℝ 0 !₂[y * w, 0] := by
@@ -104,7 +104,7 @@ include hE
 
 theorem half_support_vertices_below (hL : 0 ≤ L) (hy : y = 0 ∨ y ∈ E) :
     halfSupportIntegral (fun v : verticesBelow E y => schemeLabels E j L v) = (L + y * dyadicScale j + √(L ^ 2 + (y * dyadicScale j) ^ 2)) / 2 := by
-  have hy0 : 0 ≤ y * dyadicScale j := mul_nonneg (hy.elim ge_of_eq fun h => (hE y h).le) (variance_nonneg2 j)
+  have hy0 : 0 ≤ y * dyadicScale j := mul_nonneg (hy.elim ge_of_eq fun h => (hE y h).le) (dyadicScale_nonneg j)
   have h1 : halfSupportIntegral (fun v : verticesBelow E y => schemeLabels E j L v) = halfSupportIntegral ![0, !₂[0, L], !₂[y * dyadicScale j, 0]] := by
     refine le_antisymm (halfSupport_mono_hull _ _ ?_) (halfSupport_mono_hull _ _ fun v => subset_convexHull _ _ ?_)
     · rintro ⟨(_ | _) | a, hWitness⟩
@@ -124,15 +124,15 @@ theorem half_support_vertices_below (hL : 0 ≤ L) (hy : y = 0 ∨ y ∈ E) :
   ring
 
 theorem half_support_nontrue_le (hy0 : 0 ≤ y) (hy : ∀ a ∈ E, a ≤ y) :
-    halfSupportIntegral (fun v : base_proof E => schemeLabels E j L v) ≤ y * dyadicScale j := by
+    halfSupportIntegral (fun v : nontrueVertices E => schemeLabels E j L v) ≤ y * dyadicScale j := by
   refine (halfSupport_mono_hull _ ![0, !₂[y * dyadicScale j, 0]] ?_).trans_eq ?_
   · rintro ⟨(_ | _) | a, hWitness⟩
     · exact subset_convexHull _ _ ⟨0, rfl⟩
-    · simp [base_proof] at hWitness
+    · simp [nontrueVertices] at hWitness
     · exact segment_subset_convexHull (Set.mem_range_self 0) (Set.mem_range_self 1)
         (scaled_point_mem_segment (hE a a.2) (hy a a.2) _)
   · rw [halfSupport_pair, plane_zero_eq, dist_plane_eq_sqrt2]
-    simpa using Real.sqrt_sq (mul_nonneg hy0 (variance_nonneg2 j))
+    simpa using Real.sqrt_sq (mul_nonneg hy0 (dyadicScale_nonneg j))
 
 omit hE
 
@@ -145,12 +145,12 @@ include h he hL
 
 theorem level_weight_bounds (k : Fin (n + 1)) : L + e k * dyadicScale j / 2 ≤ φ.g (verticesBelow E (e k)) ∧
     φ.g (verticesBelow E (e k)) ≤ L + e k * dyadicScale j / 2 + (e (Fin.last n) * dyadicScale j) ^ 2 / (4 * L) := by
-  rw [h _ (inl_mem_vertices_below _), half_support_vertices_below he.scaled_adjoint_product_nonneg j hL.le (he.eq_zero_or_mem k)]
+  rw [h _ (inl_mem_vertices_below _), half_support_vertices_below he.pos_of_mem j hL.le (he.eq_zero_or_mem k)]
   have h1 : L ≤ √(L ^ 2 + (e k * dyadicScale j) ^ 2) := Real.le_sqrt_of_sq_le (by linarith [sq_nonneg (e k * dyadicScale j)])
   have h2 := (sqrt_sq_add_bounds (x := e k * dyadicScale j) hL).2
   have h3 : (e k * dyadicScale j) ^ 2 / (2 * L) ≤ (e (Fin.last n) * dyadicScale j) ^ 2 / (2 * L) := by
     have := he.nonneg2 k
-    have := variance_nonneg2 j
+    have := dyadicScale_nonneg j
     have := he.mono.monotone (Fin.le_last k)
     gcongr
   have h4 : (e (Fin.last n) * dyadicScale j) ^ 2 / (2 * L) = 2 * ((e (Fin.last n) * dyadicScale j) ^ 2 / (4 * L)) := by
@@ -159,19 +159,19 @@ theorem level_weight_bounds (k : Fin (n + 1)) : L + e k * dyadicScale j / 2 ≤ 
   constructor <;> linarith
 
 theorem boolean_vertices : φ.g (booleanVertices E) = L := by
-  rw [PartitionTensorValues.boolean_vertices he.scaled_adjoint_product_nonneg, h _ (inl_mem_vertices_below _), half_support_vertices_below he.scaled_adjoint_product_nonneg j hL.le (.inl rfl)]
+  rw [PartitionTensorValues.boolean_vertices he.pos_of_mem, h _ (inl_mem_vertices_below _), half_support_vertices_below he.pos_of_mem j hL.le (.inl rfl)]
   simp [Real.sqrt_sq hL.le]
 
 theorem univ_weight_le : φ.g univ ≤ L + e (Fin.last n) * dyadicScale j := by
-  rw [univ_eq_vertices_below he.le_last_of_mem, h _ (inl_mem_vertices_below _), half_support_vertices_below he.scaled_adjoint_product_nonneg j hL.le (he.eq_zero_or_mem _)]
-  have h0 := mul_nonneg (he.nonneg2 (Fin.last n)) (variance_nonneg2 j)
+  rw [univ_eq_vertices_below he.le_last_of_mem, h _ (inl_mem_vertices_below _), half_support_vertices_below he.pos_of_mem j hL.le (he.eq_zero_or_mem _)]
+  have h0 := mul_nonneg (he.nonneg2 (Fin.last n)) (dyadicScale_nonneg j)
   have : √(L ^ 2 + (e (Fin.last n) * dyadicScale j) ^ 2) ≤ L + e (Fin.last n) * dyadicScale j :=
     Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith⟩
   linarith
 
 omit hL in
-theorem enlarged_size_le_seventh_power : φ.g (base_proof E) ≤ e (Fin.last n) * dyadicScale j :=
-  (h _ false_mem_nontrue_vertices).trans_le (half_support_nontrue_le he.scaled_adjoint_product_nonneg j (he.nonneg2 _) he.le_last_of_mem)
+theorem nontrue_weight_le : φ.g (nontrueVertices E) ≤ e (Fin.last n) * dyadicScale j :=
+  (h _ false_mem_nontrue_vertices).trans_le (half_support_nontrue_le he.pos_of_mem j (he.nonneg2 _) he.le_last_of_mem)
 
 end HasPlanarSupportWeights
 end AuxiliaryTheory.PlanarValuation.PartitionTensorValues

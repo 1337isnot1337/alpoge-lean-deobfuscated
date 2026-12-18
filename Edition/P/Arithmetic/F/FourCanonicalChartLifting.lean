@@ -73,7 +73,7 @@ theorem Datum3.exists_four_canonical_chart_of_reduction {g d : ℕ} {X : Datum3 
   have hsMemReduction : ∀ i, algebraMap X.K X.L (s i) ∈ (X.place l hl).reduction.W := fun i => by
     rw [hSImageEq]; exact (FrobeniusPointReduction.reduce_eval_linear_form hQuotMem _).1
   have hsL : ∀ i, algebraMap X.K X.L (s i) ∈
-      combinedStageValue (((4 : ℕ) : ℤ) • differentialDivisor X.closure2 (algebraMap X.K X.L (X.place l hl).coord)) := fun i =>
+      riemannRochSpace (((4 : ℕ) : ℤ) • differentialDivisor X.closure2 (algebraMap X.K X.L (X.place l hl).coord)) := fun i =>
     (FrobeniusPointReduction.div_deriv_pow_mem_sections_iff (k := X.closure2) (L := X.L) hx
       (FrobeniusPointReduction.IsSeparatingReduction.transcendental_of_map X.F hz) (n := 4)).2 (hCombMem i)
   have hres : (fun i => (X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (s i))) =

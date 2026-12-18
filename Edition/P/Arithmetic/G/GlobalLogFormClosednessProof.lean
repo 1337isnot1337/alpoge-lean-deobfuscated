@@ -21,10 +21,10 @@ def restrictToIntermediateField {L K : Type} [Field L] [Field K] [Algebra L K] (
   x := X.x
   x_zero := X.x_zero
   x_ne := X.x_ne
-  auxProof := by
+  coordinatesGenerateField := by
     rw [eq_top_iff]
     intro z _
-    have hz : z ∈ IntermediateField.adjoin L (Set.range X.x) := X.auxProof ▸ trivial
+    have hz : z ∈ IntermediateField.adjoin L (Set.range X.x) := X.coordinatesGenerateField ▸ trivial
     have hle : IntermediateField.adjoin L (Set.range X.x) ≤
         (IntermediateField.adjoin E (Set.range X.x)).restrictScalars L :=
       IntermediateField.adjoin_le_iff.mpr (IntermediateField.subset_adjoin E _)

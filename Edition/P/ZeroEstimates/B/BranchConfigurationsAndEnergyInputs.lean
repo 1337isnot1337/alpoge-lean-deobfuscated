@@ -26,7 +26,7 @@ structure ModularBranchData (A : ArithmeticModel) (Hn : ℕ) (t₀ lam σ : ℝ)
   pathIdentity : (k : ℝ) * t₀ = lam
   scaledPartitionFamily : Fin k → PartitionPath CoordSlot
   secondPath : Fin k → PartitionPath CoordSlot
-  plus : ∀ v, (scaledPartitionFamily v).IsAdapted2 ∧ (secondPath v).IsAdapted2
+  plus : ∀ v, (scaledPartitionFamily v).IsFinitelyAdapted ∧ (secondPath v).IsFinitelyAdapted
   norm_le_of_boundedBy : ∀ v, norm2 (A.F (scaledPartitionFamily v)) ≤ σ ∧ norm2 (A.F (secondPath v)) ≤ σ
   read : ∀ v, mappedLift v 0 1 ≠ 0
 
@@ -59,7 +59,7 @@ def lowerThreshold2 (e : ℝ) (om : ℕ → ℝ → ℝ≥0) : ℕ → ℝ → �
 def doubleLowerThreshold (γ : ℝ → ℝ) (e : ℝ) (om : ℕ → ℝ → ℝ≥0) : ℕ → ℝ → ℝ≥0 :=
   fun i μ => (ThresholdIteration.doubleLowerThreshold (γ μ) e (fun j => (om j μ : ℝ)) i).toNNReal
 
-def iterate_bound_of_nonneg_gain (γ : ℝ → ℝ) (e : ℝ) (N : ℕ) : ℕ → ℝ → ℝ≥0 := fun i μ => (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N i).toNNReal
+def thresholdProfile (γ : ℝ → ℝ) (e : ℝ) (N : ℕ) : ℕ → ℝ → ℝ≥0 := fun i μ => (ThresholdIteration.thresholdIterate (γ μ) e N i).toNNReal
 
 open Classical in
 def HasMeanWeightTransformBound (w : Setup2) (ω : PrimeWeights2) (S : ℝ) (n : ℕ) (V : Fin 2 → SampleDomain → ℤ) (γ : ℝ → ℝ) (e : ℝ) (i₀ : ℕ)

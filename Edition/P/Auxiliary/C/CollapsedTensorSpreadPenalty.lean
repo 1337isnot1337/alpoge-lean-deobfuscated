@@ -1,7 +1,7 @@
 /- Reading edition
-Defines an exponential spread penalty and a collapsed tensor, shows lifted blocks and
-collapsed tensors have comparable exponents up to this penalty, and deduces comparisons of
-lifts from exponent inequalities.
+Defines spreadPenalty R G = exp(π R log 2 / G) and collapsedTensor. For G > 0, R ≥ 0,
+‖H.d l‖ ≤ R, and (P.toTensor3 h h).T ≠ 0, lifted and collapsed ex agree within this
+factor (h ≥ 0), and P.ex F h h h ≤ P'.ex F h h h (h > 0) gives Le with its square.
 -/
 
 module
@@ -22,13 +22,13 @@ theorem spreadPenalty_pos (R G : ℝ) : 0 < spreadPenalty R G := Real.exp_pos _
 
 theorem exp_spread_excess_le {Q : Type} [Fintype Q] (q : Q → EuclideanPlane) (hG : 0 < G) (hh : 0 ≤ h) (hR : 0 ≤ R)
     (hq : ∀ p, ‖q p‖ ≤ R ∨ q p = !₂[0, h]) :
-    Real.exp ((halfSupportIntegral (Sum.elim (fun v : coreSides H.L => H.stageFactor h s v) q) - halfSupportIntegral fun v : coreSides H.L => H.stageFactor h s v) *
+    Real.exp ((halfSupportIntegral (Sum.elim (fun v : coreSides H.L => H.sidePos h s v) q) - halfSupportIntegral fun v : coreSides H.L => H.sidePos h s v) *
       Real.log (Fintype.card Bool) / G) ≤ spreadPenalty R G := by
-  have h1 : halfSupportIntegral (Sum.elim (fun v : coreSides H.L => H.stageFactor h s v) q) ≤ h + Real.pi * R := by
+  have h1 : halfSupportIntegral (Sum.elim (fun v : coreSides H.L => H.sidePos h s v) q) ≤ h + Real.pi * R := by
     refine spread_le_add_pi_mul _ hh hR ?_
-    rintro (⟨v, hWitness⟩ | p)
-    · simp only [coreSides, mem_insert, mem_singleton] at hWitness
-      rcases hWitness with rfl | rfl
+    rintro (⟨v, hCore⟩ | p)
+    · simp only [coreSides, mem_insert, mem_singleton] at hCore
+      rcases hCore with rfl | rfl
       exacts [.inl (norm_zero.trans_le hR), .inr ⟨h, ⟨hh, le_rfl⟩, rfl⟩]
     · exact (hq p).imp_right fun e => ⟨h, ⟨hh, le_rfl⟩, e⟩
   have h2 := H.h_le_spread_core hh s
@@ -63,23 +63,23 @@ theorem ex_collapsed_le_lift {P : Condition H K'} (hP : (P.toTensor3 h h).T ≠ 
   exact h1.trans (((lifted_attached_equivalent P Z h s).2.ex_le F hG).trans (h2.trans
     (mul_le_mul_of_nonneg_left (exp_spread_excess_le _ hG hh hR fun l => .inl (hd l)) (WeightedTensor.ex_nonneg F _ _))))
 
-theorem collapsed_degenerates {P : Condition H K'} {P' : Condition H K''} (hWitness : (P.toTensor3 h h).eval3 F ≤ (P'.toTensor3 h h).eval3 F) (Z : Condition H K) :
+theorem collapsed_degenerates {P : Condition H K'} {P' : Condition H K''} (hEval : (P.toTensor3 h h).eval3 F ≤ (P'.toTensor3 h h).eval3 F) (Z : Condition H K) :
     (collapsedTensor F P Z h s).Reaches (collapsedTensor F P' Z h s) := by
   refine comparison_of_local_map id (fun v _ _ e => e v rfl) (fun _ => rfl) fun x _ => ?_
   have e := fun g => weight_addVertexWeight ((rightBlankBlock H K ⊞ Z).toTensor3 h s) .o g x
   refine (e _).trans_le (le_of_le_of_eq (add_le_add le_rfl ?_) (e _).symm)
   obtain ⟨a, b, k, x, rfl⟩ := CellSide.exists_assemble_eq x
   rcases a with a | a
-  exacts [hWitness, le_rfl]
+  exacts [hEval, le_rfl]
 
-theorem le_liftIndex_of_ex_le {P : Condition H K'} {P' : Condition H K''} (hP : (P.toTensor3 h h).T ≠ 0) (hWitness : P.ex F h h h ≤ P'.ex F h h h)
+theorem le_liftIndex_of_ex_le {P : Condition H K'} {P' : Condition H K''} (hP : (P.toTensor3 h h).T ≠ 0) (hEx : P.ex F h h h ≤ P'.ex F h h h)
     (hG : 0 < G) (hh : 0 < h) (hR : 0 ≤ R) (hd : ∀ l, ‖H.d l‖ ≤ R) :
     Le F h s G (spreadPenalty R G ^ 2) (P.liftIndex K) (P'.liftIndex K) := by
   intro Z
-  have hP' : (P'.toTensor3 h h).T ≠ 0 := fun h0 => (WeightedTensor.ex_pos_of_ne_zero F h hP).not_ge (hWitness.trans_eq (ite_eq_left h0))
+  have hP' : (P'.toTensor3 h h).T ≠ 0 := fun h0 => (WeightedTensor.ex_pos_of_ne_zero F h hP).not_ge (hEx.trans_eq (ite_eq_left h0))
   have hv' : (P.toTensor3 h h).eval3 F ≤ (P'.toTensor3 h h).eval3 F := by
     rwa [ex, ex, WeightedTensor.ex, WeightedTensor.ex, ite_eq_right hP, ite_eq_right hP', Real.exp_le_exp,
-      div_le_div_iff_of_pos_right hh] at hWitness
+      div_le_div_iff_of_pos_right hh] at hEx
   have h1 := ex_lift_le_collapsed F (s := s) hP Z hG hh.le hR hd
   have h2 := ((collapsed_degenerates F (s := s) hv' Z).ex_le F hG).trans (ex_collapsed_le_lift F hP' Z hG hh.le hR hd)
   refine h1.trans ((mul_le_mul_of_nonneg_right h2 (spreadPenalty_pos R G).le).trans_eq ?_)

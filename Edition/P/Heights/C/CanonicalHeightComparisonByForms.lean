@@ -36,9 +36,9 @@ theorem canonical_height_le_of_form_relation (hk : CanonicalHeights2.ProjectiveH
     obtain ⟨z, m⟩ := B.jet_block_map_eq_top a
     obtain ⟨c, p⟩ := α.val z a m
     obtain ⟨c', p'⟩ := β.val z a m
-    have w : |ht (toTensor2 (degree_le_of_bounded_shear j (toTensor2 (y₁ a) (y₁ (-a)))) (toTensor2 (y₂ a) (y₂ (-a)))) - ht (degree_le_of_bounded_shear k (toTensor2 (y a) (y (-a))))| ≤ K := hK z _ _ c c' p p'
+    have w : |ht (toTensor2 (tensorPower j (toTensor2 (y₁ a) (y₁ (-a)))) (toTensor2 (y₂ a) (y₂ (-a)))) - ht (tensorPower k (toTensor2 (y a) (y (-a))))| ≤ K := hK z _ _ c c' p p'
     have m' : (-z, -a) ∈ u := neg_mem m
-    rw [(hk _ _ (degree_le_of_bounded_shear j (toTensor2 (y₁ a) (y₁ (-a)))) (toTensor2 (y₂ a) (y₂ (-a)))).2.2.2.1 ((f₁.val z a m).elim fun _ r => QuasiperiodicProducts.coords_ne_zero_of_lift_ne_zero (f₁.ne z) r) ((f₂.val z a m).elim fun _ r => QuasiperiodicProducts.coords_ne_zero_of_lift_ne_zero (f₂.ne z) r),
+    rw [(hk _ _ (tensorPower j (toTensor2 (y₁ a) (y₁ (-a)))) (toTensor2 (y₂ a) (y₂ (-a)))).2.2.2.1 ((f₁.val z a m).elim fun _ r => QuasiperiodicProducts.coords_ne_zero_of_lift_ne_zero (f₁.ne z) r) ((f₂.val z a m).elim fun _ r => QuasiperiodicProducts.coords_ne_zero_of_lift_ne_zero (f₂.ne z) r),
       (hk _ I (toTensor2 (y₁ a) (y₁ (-a))) 0).2.2.2.2.1, (hk _ I (toTensor2 (y a) (y (-a))) 0).2.2.2.2.1,
       (hk _ _ (y₁ a) (y₁ (-a))).2.2.2.1 ((v₁ z a m).elim fun _ r => QuasiperiodicProducts.coords_ne_zero_of_lift_ne_zero (n₁ z) r) ((v₁ _ _ m').elim fun _ r => QuasiperiodicProducts.coords_ne_zero_of_lift_ne_zero (n₁ _) r),
       (hk _ _ (y a) (y (-a))).2.2.2.1 ((v z a m).elim fun _ r => QuasiperiodicProducts.coords_ne_zero_of_lift_ne_zero (n z) r) ((v _ _ m').elim fun _ r => QuasiperiodicProducts.coords_ne_zero_of_lift_ne_zero (n _) r)] at w

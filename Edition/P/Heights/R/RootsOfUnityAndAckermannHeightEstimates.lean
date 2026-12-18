@@ -6,6 +6,10 @@ one and cannot vanish. Multiplying that sum by u − 1 gives uⁿ − 1 = 0, so 
 
 The remaining estimates bound a logarithm of a product and combine Ackermann function bounds
 into a linear height estimate.
+
+Warning: the namespace `FieldPredicate` contains no field predicate. The names
+`hLeZPowMul` and `hZPowMulLe` each carry two different meanings in the last lemma, so
+they stay unchanged.
 -/
 
 import Mathlib
@@ -77,7 +81,7 @@ lemma exists_aux_bound_of_ack_estimates {t : ℕ → ℕ → ℕ} (h1 : ∀ k k'
   have u1 := up _ (le_trans (h5 1 (by norm_num) _ (hgPos3.trans_le hgLe8g)) (ack_mono_left (8 * g) (by norm_num : 5 ≤ 11)))
   have u0 := (h1 1 1 g (8 * g) le_rfl hgLe8g).trans u1
   have hLePow : 2 * d ≤ (2 * d) ^ ack 11 (8 * g) := Nat.le_self_pow (ack_pos _ _).ne' _
-  have hFactBound := up _ (hc.trans (e0 5 (by norm_num)))
+  have hSumLeAck := up _ (hc.trans (e0 5 (by norm_num)))
   have f1 : 4 * δ.factorial ≤ (δ + 3 + 1).factorial := by
     rw [Nat.factorial_succ]
     exact Nat.mul_le_mul (by omega) (Nat.factorial_le (by omega))
@@ -91,12 +95,12 @@ lemma exists_aux_bound_of_ack_estimates {t : ℕ → ℕ → ℕ} (h1 : ∀ k k'
   have p1 := hPowMono _ (e0 11 le_rfl)
   have p2 := hPowMono _ (e0 8 (by norm_num))
   rw [zero_add]
-  generalize (2 * d) ^ ack 11 (8 * g) = Z at u1 u0 hLePow hFactBound hUpBound a1 p1 p2
+  generalize (2 * d) ^ ack 11 (8 * g) = Z at u1 u0 hLePow hSumLeAck hUpBound a1 p1 p2
   refine ⟨Z, le_trans d2 hLePow, p1, p2, le_trans ((Nat.le_add_right _ _).trans t1) u0, ?_, hUpBound, ?_, u1, le_trans (Nat.add_le_add
     (Nat.mul_le_mul_left 4 ?_) (Nat.mul_le_mul_left _ ((Nat.le_self_pow (by norm_num) Z).trans a1))) hAckBound2⟩
   · rw [sq]
     exact hD.trans (Nat.mul_le_mul u0 (le_trans (Nat.le_mul_of_pos_left d two_pos) hLePow))
-  · refine le_trans ?_ (Nat.pow_le_pow_left hFactBound 2)
+  · refine le_trans ?_ (Nat.pow_le_pow_left hSumLeAck 2)
     rw [show (c + δ + 5) ^ 2 = c * δ + 6 + (c * c + δ * δ + c * δ + 10 * c + 10 * δ + 19) by ring]
     exact Nat.le_add_right _ _
   · rw [show Z ^ 33 = (Z ^ 11) ^ 3 by ring]

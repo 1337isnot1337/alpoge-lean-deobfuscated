@@ -130,15 +130,15 @@ private theorem expect_abs_eq_sum_tail_probs (μ : FiniteDistribution Ω) (X : �
     omega
   rw [hFilterEq, Finset.card_range, abs_int_cast_eq_natAbs, mul_comm]
 
-private def binaryPointSupNorm (μ : FiniteDistribution Ω) (X : Ω → ℤ) : ℕ := μ.supp.sup fun ω => (X ω).natAbs
+private def maxSupportNatAbs (μ : FiniteDistribution Ω) (X : Ω → ℤ) : ℕ := μ.supp.sup fun ω => (X ω).natAbs
 
 private theorem natAbs_le_maxNatAbs (μ : FiniteDistribution Ω) (X : Ω → ℤ) {ω : Ω} (hω : ω ∈ μ.supp) :
-    (X ω).natAbs ≤ binaryPointSupNorm μ X :=
+    (X ω).natAbs ≤ maxSupportNatAbs μ X :=
   Finset.le_sup (f := fun ω => (X ω).natAbs) hω
 
 theorem exists_zero_combined_tail (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (Y : Ω₂ → ℤ) :
     ∃ T : ℕ, totalAbsTailProb μ₁ μ₂ X Y T = 0 := by
-  refine ⟨binaryPointSupNorm μ₁ X + binaryPointSupNorm μ₂ Y, ?_⟩
+  refine ⟨maxSupportNatAbs μ₁ X + maxSupportNatAbs μ₂ Y, ?_⟩
   unfold totalAbsTailProb
   rw [abs_tail_prob_eq_zero_of_bound μ₁ X _ fun ω hω => (natAbs_le_maxNatAbs μ₁ X hω).trans (Nat.le_add_right _ _),
     abs_tail_prob_eq_zero_of_bound μ₂ Y _ fun ω hω => (natAbs_le_maxNatAbs μ₂ Y hω).trans (Nat.le_add_left _ _), add_zero]
@@ -188,7 +188,7 @@ theorem expect_abs_add_le_of_tail_decay (μ₁ : FiniteDistribution Ω₁) (μ�
     (decay : ∀ R : ℕ, R₁ ≤ R → conditionalTailWeight μ₁ X lam (4 * R) + conditionalTailWeight μ₂ Y mu (4 * R) ≤
         (conditionalTailWeight μ₁ X lam R + conditionalTailWeight μ₂ Y mu R) / 8) :
     μ₁.expect2 (fun ω => |(X ω : ℝ)|) + μ₂.expect2 (fun ω => |(Y ω : ℝ)|) ≤ 26 * R₁ := by
-  set T := binaryPointSupNorm μ₁ X + binaryPointSupNorm μ₂ Y
+  set T := maxSupportNatAbs μ₁ X + maxSupportNatAbs μ₂ Y
   have hX : ∀ ω ∈ μ₁.supp, (X ω).natAbs ≤ T := fun ω hω =>
     (natAbs_le_maxNatAbs μ₁ X hω).trans (Nat.le_add_right _ _)
   have hY : ∀ ω ∈ μ₂.supp, (Y ω).natAbs ≤ T := fun ω hω =>

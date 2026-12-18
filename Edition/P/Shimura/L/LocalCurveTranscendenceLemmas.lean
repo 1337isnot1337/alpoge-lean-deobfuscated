@@ -13,8 +13,8 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology MvPolynomial
-open Siegel2 (Orthogonal2 IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost CoordinateFamily)
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2 modular_uniform_below_budget)
+open Siegel2 (NonzeroScalarProportional IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost CoordinateFamily)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2 modular_uniform_below_budget)
 open MixedShimura2.N (analytic_on_nhd_coord analyticOn_unit_comp mem_ball_unit_iff exists_rescaling_unit_ball_of_eventually comp_mul_left2 eventually_coord_ne_zero monomials_holomorphic subset_of_closed6)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {x : ℂ → B.P r} {l k : B.L r} {p z : B.P r}
@@ -32,7 +32,7 @@ theorem growth_theta_holomorphic (h : LocalModelGrowth x) {κ : Type} [Fintype �
   (u.comp (differentiableOn_pi.2 h.2.1) fun t m => ⟨_, h.2.2.1 t m, rfl⟩).congr fun t m => v _ (h.2.2.1 t m)
 theorem shrink_curve_to_eventual (x₀ : LieAndAnalyticInputs) (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) (h : LocalModelGrowth x) {P : B.P r → Prop} (hP : ∀ᶠ t in 𝓝 0, P (x t)) : ∃ x' : ℂ → B.P r, LocalModelGrowth x' ∧
     x 0 = x' 0 ∧ (∀ t ∈ ball (0 : ℂ) 1, P (x' t)) ∧ (∀ n, HasTranscendenceDegreeAtMost n (fun t => lexKey (x t)) → HasTranscendenceDegreeAtMost n fun t => lexKey (x' t)) ∧
-      ∀ l p, TorsionMatrixCompatibility l p → (∀ t ∈ ball (0 : ℂ) 1, x' t ∈ scheme_bound_of_auxiliary_inputs l p) → ∀ t ∈ ball (0 : ℂ) 1, x t ∈ scheme_bound_of_auxiliary_inputs l p := by
+      ∀ l p, TorsionMatrixCompatibility l p → (∀ t ∈ ball (0 : ℂ) 1, x' t ∈ pairedLocus l p) → ∀ t ∈ ball (0 : ℂ) 1, x t ∈ pairedLocus l p := by
   obtain ⟨ρ, r1, r2⟩ := exists_rescaling_unit_ball_of_eventually hP
   have z0 := mem_ball_self (x := (0 : ℂ)) one_pos
   refine ⟨fun t => x (ρ * t), ⟨⟨comp_mul_left2 h.1.1 fun t h => (r1 t h).2, fun t a => h.1.2 _ (r1 t a).2⟩, comp_mul_left2 h.2.1 fun t h => (r1 t h).2,
@@ -43,22 +43,22 @@ theorem shrink_curve_to_eventual (x₀ : LieAndAnalyticInputs) (exists_singleton
     exact t2 (eq_of_coords_eq2 x₀ (mem_X2 h t t1) (mem_X2 h 0 z0) (funext fun i => (analytic_on_nhd_coord (growth_coords_holomorphic h) i).eqOn_of_preconnected_of_eventuallyEq
       (g := fun _ => lexKey (x 0) i) analyticOnNhd_const (convex_ball _ _).isPreconnected z0
       ((r2 (x · = x 0) (by simpa using a)).mono fun s e => by simp only [e]) t1))
-  · obtain ⟨_, rfl, e⟩ := exists_singleton_norm_lower_bound g r B Unit (ball 0 1) (fun w => x (w ())) {scheme_bound_of_auxiliary_inputs l p} isOpen_ball
+  · obtain ⟨_, rfl, e⟩ := exists_singleton_norm_lower_bound g r B Unit (ball 0 1) (fun w => x (w ())) {pairedLocus l p} isOpen_ball
       ((convex_ball _ _).isConnected (nonempty_ball.2 one_pos)) (analyticOnNhd_pi_iff.2 fun i => analyticOn_unit_comp (analytic_on_nhd_coord (growth_coords_holomorphic h) i))
       (Set.image_subset_iff.2 fun _ hw => mem_X2 h _ (mem_ball_unit_iff.1 hw)) (Set.countable_singleton _) (fun _ e => ⟨l, p, a, e⟩)
       ⟨0, mem_ball_self one_pos, ((continuous_apply ()).tendsto (0 : Unit → ℂ)).eventually
-        (p := (x · ∈ ⋃₀ {scheme_bound_of_auxiliary_inputs l p})) (by simpa using r2 (x · ∈ scheme_bound_of_auxiliary_inputs l p) b)⟩
+        (p := (x · ∈ ⋃₀ {pairedLocus l p})) (by simpa using r2 (x · ∈ pairedLocus l p) b)⟩
     exact e ⟨fun _ => t, mem_ball_unit_iff.2 m, rfl⟩
-theorem transcendence_of_curve_in_slice (a : OptimalSubvarietyInputs) (routing_lower_bound : SpecialLocalParametrization) (h : LocalModelGrowth x) (n : TorsionMatrixCompatibility l (x 0)) (s : ∀ t ∈ ball (0 : ℂ) 1, x t ∈ scheme_bound_of_auxiliary_inputs l (x 0)) :
+theorem transcendence_of_curve_in_slice (a : OptimalSubvarietyInputs) (routing_lower_bound : SpecialLocalParametrization) (h : LocalModelGrowth x) (n : TorsionMatrixCompatibility l (x 0)) (s : ∀ t ∈ ball (0 : ℂ) 1, x t ∈ pairedLocus l (x 0)) :
     HasTranscendenceDegreeAtMost (0 + hFinMod l (x 0)) fun t => lexKey (x t) := by
   obtain ⟨-, e, -, 𝒬, hQSpec, hQFormula⟩ := routing_lower_bound g r B l _ n
   rw [← e]
-  exact N.transcendence_add_tangent_rank (S := {u | ∃ z ∈ scheme_bound_of_auxiliary_inputs l (x 0), u = Sum.elim Empty.elim (lexKey z)}) a.G.f.hVanishingRank (w := fun _ => Empty.elim) (·.elim)
+  exact N.transcendence_add_tangent_rank (S := {u | ∃ z ∈ pairedLocus l (x 0), u = Sum.elim Empty.elim (lexKey z)}) a.G.f.hVanishingRank (w := fun _ => Empty.elim) (·.elim)
     (growth_coords_holomorphic h) (fun j => (j 0).elim) (fun t m => ⟨_, s t m, rfl⟩) fun Δ u => hQFormula Δ fun P m => u _ (N.polynomial_comp_mem N.coords_placeCoefficient P) (by
       rintro _ ⟨z, w, rfl⟩; exact hQSpec P m z w)
-theorem dim_le_of_slice_subset (l1 : SpecialSubvarietyAxioms) (h : TorsionMatrixCompatibility l p) (h' : TorsionMatrixCompatibility k p) (s : scheme_bound_of_auxiliary_inputs l p ⊆ scheme_bound_of_auxiliary_inputs k p) : hFinMod l p ≤ hFinMod k p :=
+theorem dim_le_of_slice_subset (l1 : SpecialSubvarietyAxioms) (h : TorsionMatrixCompatibility l p) (h' : TorsionMatrixCompatibility k p) (s : pairedLocus l p ⊆ pairedLocus k p) : hFinMod l p ≤ hFinMod k p :=
   ((((((l1 g r B).2 l p).2 h).2.2.2 k h').2.2.2.1 s).trans_eq (by rw [inf_comm])).trans ((((l1 g r B).2 k p).2 h').2.2.2 l h).2.2.1
-theorem slice_mono2 (h : l ≤ k) : scheme_bound_of_auxiliary_inputs l p ⊆ scheme_bound_of_auxiliary_inputs k p := fun _ u => ⟨MixedShimura2.locus_mono h.1 _ u.1, locus_mono h.2 u.2⟩
+theorem slice_mono2 (h : l ≤ k) : pairedLocus l p ⊆ pairedLocus k p := fun _ u => ⟨MixedShimura2.locus_mono h.1 _ u.1, locus_mono h.2 u.2⟩
 theorem join_unipotent_dim (a : OptimalSubvarietyInputs) (hyPolar : MixedShimura2.Special2.depth4 𝔲) (h : TorsionMatrixCompatibility l p) : TorsionMatrixCompatibility (modular_uniform_below_budget g 𝔲 ⊔ l.1, l.2) p ∧
     hFinMod (modular_uniform_below_budget g 𝔲 ⊔ l.1, l.2) p + MixedShimura2.hFinMod (modular_uniform_below_budget g 𝔲 ⊓ l.1) p.1 = hFinMod l p + MixedShimura2.hFinMod (modular_uniform_below_budget g 𝔲) p.1 := by
   have nu := (((a.l.hMatrixInput g r).2.2 _ h.1.1).2.2.2.2.2 𝔲 hyPolar).2.1
@@ -85,7 +85,7 @@ theorem ratioAlgebraic_mul_right {κ κ' κ₂ : Type} {u : κ → ℂ} {v : κ'
 
 set_option maxHeartbeats 800000 in
 theorem curve_criterion_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization) (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) (normExponent : ProductModelAndOrbitCriterion) (as : CurveTranscendenceBound) (al : SliceSubvarietyAndDimension) : CurveCriterionForLift := fun g =>
-    FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (a.b.frobBase g) (al g)) (FrobeniusData.conj2 (as g) (normExponent g)))
+    EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (al g)) (EventuallyOnPositiveMultiples.conj2 (as g) (normExponent g)))
     fun M _ ⟨⟨⟨c, 𝒯, hg⟩, al⟩, as, normExponent⟩ r 𝔲 D h3 B κ _ θ hThetaProp hb V Z x₁ hV hx hO hOrbitAux hr => by
   obtain ⟨c₀, hc⟩ := ((a.b.hMLeB2 g r M c 𝒯 hg).off _ hO.1).2 none
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 (D.discriminant_ne_zero_of_adjoint hO.1)
@@ -93,8 +93,8 @@ theorem curve_criterion_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAn
   obtain ⟨⟨_, m⟩, -⟩ := normExponent r 𝔲 D h3 B κ θ hThetaProp hb
   replace al := al r 𝔲 D h3 B κ θ hThetaProp hb
   have c1 := MixedShimura2.N.theta_holomorphic_of_disc a.b hx.1 M
-  obtain ⟨x, hT, e0, h1, hxAux, h4⟩ := shrink_curve_to_eventual x₀ exists_singleton_norm_lower_bound hx (P := fun p => ((MixedShimura2.co M p.1 (none, c₀) ≠ 0 ∧ MixedShimura2.degree_le_of_bounded_shear D.α (MixedShimura2.co M p.1) i₀ ≠ 0) ∧
-    θ p.2 j₀ ≠ 0) ∧ (∀ i, MixedShimura2.degree_le_of_bounded_shear Z.β (MixedShimura2.co M p.1) i ≠ 0 ∧ MixedShimura2.degree_le_of_bounded_shear Z.β' (MixedShimura2.co M p.1) i ≠ 0) ∧ p ∈ V ∧ p.1 ∈ Z.Z)
+  obtain ⟨x, hT, e0, h1, hxAux, h4⟩ := shrink_curve_to_eventual x₀ exists_singleton_norm_lower_bound hx (P := fun p => ((MixedShimura2.co M p.1 (none, c₀) ≠ 0 ∧ MixedShimura2.monomialMap D.α (MixedShimura2.co M p.1) i₀ ≠ 0) ∧
+    θ p.2 j₀ ≠ 0) ∧ (∀ i, MixedShimura2.monomialMap Z.β (MixedShimura2.co M p.1) i ≠ 0 ∧ MixedShimura2.monomialMap Z.β' (MixedShimura2.co M p.1) i ≠ 0) ∧ p ∈ V ∧ p.1 ∈ Z.Z)
     ((((eventually_coord_ne_zero c1 hc).and (eventually_coord_ne_zero (monomials_holomorphic c1 D.α) hi)).and (eventually_coord_ne_zero (growth_theta_holomorphic hx hb) hj)).and
       ((eventually_all.2 fun i => (eventually_coord_ne_zero (monomials_holomorphic c1 Z.β) (hO.2 i).1).and (eventually_coord_ne_zero (monomials_holomorphic c1 Z.β') (hO.2 i).2)).and
         (eventually_of_mem (ball_mem_nhds _ one_pos) hOrbitAux)))

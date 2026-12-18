@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.LatticeModel.A PureShimura2.LatticeModel.Witness
-open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over RestrictsAlong)
+open normProduct (Place2 GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex Over RestrictsAlong)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : HasLocalProductExpansion C p} {M M' d d' : ℕ} {a : GaussianRayAgreement e.v C e.s M} {b : GaussianRayAgreement e.v C e.s M'}
   {η : b.R →+* a.R} {g : GL (Fin e.s.N) a.R} {α β : SquareMatrix D.n ℚ} {x : a.R →+* e.v.V} {k : SquareMatrix e.s.N e.v.V} {y : Vec2 D.n ℝ}
   {E E' : Matrix (Fin e.s.N) (Fin D.n) ℂ} {φ φ' : a.R →+* a.R} {G G' : SquareMatrix e.s.N a.R} {ψ : b.R →+* b.R} {Γ : SquareMatrix e.s.N b.R}
@@ -26,7 +26,7 @@ theorem posDef_succ_smul_sub_of_form_le {A : Type} [CommRing A] (h : TorsionAppr
 theorem liftData6 : TorsionApproximation p a.R := ⟨a.eq_one_of_pow_eq_one_of_reduction, a.torsion_bound_of_projection_inputs⟩
 theorem congruent_of_lifts (l : Lift p φ) (l' : Lift p φ') : AsympMonotone (.span {(p : a.R)}) φ φ' := fun r =>
   sub_sub_sub_cancel_right (φ' r) (φ r) (r ^ p) ▸ sub_mem (l' r) (l r)
-theorem controlled_approx_of_same_point (l : Lift p φ) {x' : a.R →+* e.v.V} (h : AsympMonotone (.span {(p : e.v.V)}) (x.comp φ) x') (f) : ¬ IsUnit (x' f - e.σ'.comp x f) := by
+theorem not_isUnit_sub_sigma_comp (l : Lift p φ) {x' : a.R →+* e.v.V} (h : AsympMonotone (.span {(p : e.v.V)}) (x.comp φ) x') (f) : ¬ IsUnit (x' f - e.σ'.comp x f) := by
   have q : Ideal.span {(p : e.v.V)} ≤ IsLocalRing.maximalIdeal _ := (Ideal.span_singleton_le_iff_mem _).2 hNormLeR
   have t : e.σ' (x f) - x f ^ p ∈ IsLocalRing.maximalIdeal _ := nu2.2 (by
     simpa [e.hTransfer5.2] using e.hTransfer5.1 _ (x f).2)
@@ -78,7 +78,7 @@ theorem IsFrobeniusCompatible.up (u : (selectCoordinateBlock a φ G).withinBound
     (h : IsFrobeniusCompatible b ψ Γ (x.comp η) (g.1.map x * k)) : IsFrobeniusCompatible a φ G x k := by
   obtain ⟨x', w, q⟩ := e.K.main_bound_of_auxiliary_inputs u (posDef_succ_smul_sub_of_form_le (e := e) e.pad) u' (realSquareMatrix o).1 (realSquareMatrix o).2.1 (realSquareMatrix o).2.2 (x.comp φ) (e.σ'.comp (x.comp η))
     ((congrArg x.comp c : (x.comp φ).comp η = (x.comp η).comp ψ) ▸ congMod_symm h.choose_spec.1.1)
-  obtain rfl := (lift_properties m m' o).2.2 _ _ (controlled_approx_of_same_point u.pad.2 w) q
+  obtain rfl := (lift_properties m m' o).2.2 _ _ (not_isUnit_sub_sigma_comp u.pad.2 w) q
   obtain ⟨Y, _, s, t, rfl⟩ := degree_blockSum_ge m m' o c (G := G) (k := k) (Γ := Γ) (congMod_symm w)
   rw [t, n, Matrix.map_mul, mul_assoc] at h
   exact s.2 ((map_ringHom2 (map_ringHom2 (realSquareMatrix o).1 φ) x).1.1.mul_left_cancel h)

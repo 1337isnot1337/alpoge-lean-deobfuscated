@@ -33,7 +33,7 @@ theorem generated_map (t : Matrix κ ι ℚ) {S : A.M.Sub ι} (h : A.Generated S
 theorem generated_comap (t : Matrix κ ι ℚ) {S : A.M.Sub κ} (h : A.Generated S) :
     A.Generated (S.comap2 t : A.M.Sub ι) :=
   h.comap t
-theorem generated_inf_ker (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : A.Generated S) : A.Generated (nsmul_eq_zero_of_mem_kernel t S) :=
+theorem generated_inf_ker (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : A.Generated S) : A.Generated (infKer t S) :=
   h.inf (.comap _ (.bot _))
 theorem generated_direct_sum {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : A.Generated S) (h' : A.Generated S') :
     A.Generated (blockSum2 S S') :=
@@ -55,7 +55,7 @@ theorem generated_induction {P : ∀ (ι : Type) [Fintype ι], A.M.Sub ι → Pr
     (hReindex8 : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (e : ι ≃ κ) (S : A.M.Sub ι),
       A.Generated S → P ι S → P κ (perm_matrix e S))
     (hCommutantTop : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (g : Matrix κ ι ℤ) (S : A.M.Sub ι), A.Generated S →
-      Function.Injective g.mulVec → P ι S → P κ (commutant_bound_of_pow_sub g S))
+      Function.Injective g.mulVec → P ι S → P κ (mapIntMatrix g S))
     (hCut3 : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (S : A.M.Sub (ι ⊕ κ)), A.Generated S → P (ι ⊕ κ) S →
       P κ (flat S) ∧ P ι (sharp_inequalities_and_all_degrees S))
     {S : A.M.Sub ι} (h : A.Generated S) : P ι S := by
@@ -95,7 +95,7 @@ theorem isFiniteBasic.modularAction (h : A.isFiniteBasic y) (g : finiteRenamingG
 theorem isFiniteBasic.box (h : A.isFiniteBasic y) (h' : A.isFiniteBasic z) : A.isFiniteBasic (y ⊞₂ z) := ⟨Filtration2.merge_finite_range h.1 h'.1,
   Filtration2.merge_step_mem (fun _ => FiniteRankModel.generated_sSup) (fun _ => FiniteRankModel.generated_sInf) h.1 h'.1 h.2 h'.2⟩
 theorem eventually_generated {S : A.M.Sub ι} (h : A.Generated S) :
-    ∀ᶠ I : Finset CoordSlot in atTop, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) ι S := by
+    ∀ᶠ I : Finset CoordSlot in atTop, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I) ι S := by
   induction h with
   | gen hU =>
     obtain ⟨x, a, ⟨I, on⟩, e⟩ := hU
@@ -106,8 +106,8 @@ theorem eventually_generated {S : A.M.Sub ι} (h : A.Generated S) :
   | map t _ a => exact a.mono fun _ c => c.map t
   | comap t _ a => exact a.mono fun _ c => c.comap t
 theorem isFiniteBasic.exists_on (h : A.isFiniteBasic y) :
-    ∃ I : Finset CoordSlot, ∀ I' ⊇ I, ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I') Unit (y.step a) := by
-  have key : ∀ U ∈ Set.range y.step, ∀ᶠ I in atTop, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit U := by
+    ∃ I : Finset CoordSlot, ∀ I' ⊇ I, ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I') Unit (y.step a) := by
+  have key : ∀ U ∈ Set.range y.step, ∀ᶠ I in atTop, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I) Unit U := by
     rintro _ ⟨a, rfl⟩; exact eventually_generated (h.2 a)
   obtain ⟨I, hI⟩ := eventually_atTop.1 (h.1.eventually_all.2 key)
   exact ⟨I, fun I' hI' a => hI I' hI' _ ⟨a, rfl⟩⟩
@@ -123,7 +123,7 @@ theorem reduce_discretize (y : A.M.F) {δ : ℝ} (θ : ℝ) (hδ : 0 < δ) :
 theorem reduce_action (g : finiteRenamingGroup CoordSlot) (y : A.M.F) :
     A.restrictValue P (A.toEquivariantModel.modularAction g y) = (A.res P).modularAction g (A.restrictValue P y) :=
   Filtration2.ext (funext fun a => A.map_renaming_eq_action P g Unit _)
-theorem reduce_F_of_admissible {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : A.restrictValue P (A.F x) = (A.res P).F x := A.reduce_filtration_of_adapted P h
+theorem reduce_F_of_admissible {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : A.restrictValue P (A.F x) = (A.res P).F x := A.reduce_filtration_of_adapted P h
 theorem reduce_indicator (S : A.M.Sub Unit) : A.restrictValue P (Filtration2.indicator2 S) = Filtration2.indicator2 (A.red P S) :=
   Filtration2.map_indicator _ _ _ S
 theorem measure_reduce (y : A.M.F) : (A.restrictValue P y).extendedGroupLaw = y.extendedGroupLaw := Filtration2.distribution_map _ _ _ y

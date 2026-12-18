@@ -53,25 +53,25 @@ theorem CanonicalHeights2.P.snd (period_matrices_of_integral_pairing : Canonical
   refine ⟨X, fun a => Y (hasCompatibleGaloisLift a), fun a => (congrArg s.j (hXYInverse _)).trans (hl a), fun v => ⟨Y v, hXYInverse v⟩, fun σ fx => ?_⟩
   obtain ⟨γ, hγ⟩ := upper_companion s.k s.e fx
   have k : ∀ z ∈ K, σ (s.e z) = s.e z := fun z o => fx ⟨z, s.le o⟩
-  have v1 : ∀ b b', IsConjugateProportional σ (Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W b) (Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W b') ↔ IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W b)) (thetaLevel 4 s.W (remaining_condition s.W b')) := fun b b' => by
+  have v1 : ∀ b b', IsConjugateProportional σ (Transcendence.K.scaledTranslatedThetaChar 4 s.W b) (Transcendence.K.scaledTranslatedThetaChar 4 s.W b') ↔ IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W b)) (thetaLevel 4 s.W (remaining_condition s.W b')) := fun b b' => by
     rw [hPeriodSg.shifted_eq_exp_smul, hPeriodSg.shifted_eq_exp_smul]
     exact conjProportional_smul_iff (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
-  have lv : levelFourTheta s.W = Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W := funext fun b => funext fun i => PeriodLatticeRealization.trivialAbelianVariety_eq_translate hPeriodSg.1 4 _ i
+  have lv : levelFourTheta s.W = Transcendence.K.scaledTranslatedThetaChar 4 s.W := funext fun b => funext fun i => PeriodLatticeRealization.trivialAbelianVariety_eq_translate hPeriodSg.1 4 _ i
   have v2 : ∀ b b', ValuesConjugate (levelFourTheta s.W) σ b b' ↔ IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W b)) (thetaLevel 4 s.W (remaining_condition s.W b')) := fun b b' => by
     rw [lv]
     exact v1 b b'
-  have v3 : ∀ b b', Orthogonal2 (levelThetaCoord 4 s.ε s.θ b') (γ ∘ levelThetaCoord 4 s.ε s.θ b) → IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor b'))) := fun b b' o => by
-    have e : ∀ b, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W (withTensor b) = s.κ • (s.e ∘ levelThetaCoord 4 s.ε s.θ b) := fun b => funext (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value s.hFinMod b)
+  have v3 : ∀ b b', NonzeroScalarProportional (levelThetaCoord 4 s.ε s.θ b') (γ ∘ levelThetaCoord 4 s.ε s.θ b) → IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor b'))) := fun b b' o => by
+    have e : ∀ b, Transcendence.K.scaledTranslatedThetaChar 4 s.W (withTensor b) = s.κ • (s.e ∘ levelThetaCoord 4 s.ε s.θ b) := fun b => funext (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value s.hFinMod b)
     have hKappaNeZero : s.κ ≠ 0 := left_ne_zero_of_smul ((e b).symm.trans_ne ((level_four_addition_law hPeriodSg).ne _))
     rw [← v1, e, e, conjProportional_smul_iff hKappaNeZero hKappaNeZero]
     exact curve_valuation_ratio_cases hγ o
   have tor : ∀ n : ℕ, n ≠ 0 → ∃ U : RatCharSpace (Fin (8 * A.dim)) →ₗ[ℚ] RatCharSpace (Fin (8 * A.dim)), ∀ b, n • b ∈ intLattice _ →
-      IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor (U b)))) ∧ CanonicalHeights2.is_galois_of_algebraic_alg_closed s.le γ • s.π (χ b) = s.π (χ (U b)) := fun n n0 => by
+      IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor (U b)))) ∧ CanonicalHeights2.toAbsoluteGaloisGroup s.le γ • s.π (χ b) = s.π (χ (U b)) := fun n n0 => by
     obtain ⟨U, u1, hULawFirst, hULawSecond⟩ := s.law γ n n0
     refine ⟨U, fun b o => ⟨v3 _ _ ⟨1, one_ne_zero, ((level_four_theta_of_hermitian_lifts _ _ _ _ _ _ s.hFinMod s.k fun t n n0 => (s.law t n n0).imp fun _ q => ⟨q.1, q.2.1, trivial⟩).2 γ n U _ n0 u1 hULawFirst o).symm.trans
       (one_smul _ _).symm⟩, ?_⟩⟩
     rw [hχ, hχ]
-    exact torsion_eq_iff_mod_eq s.π (AddMonoidHom.mk' (fun P : GeometricPoint2 A => CanonicalHeights2.is_galois_of_algebraic_alg_closed s.le γ • P) (smul_add _)) (a 0) (hULawSecond b o _) fun j => hULawSecond b o _
+    exact torsion_eq_iff_mod_eq s.π (AddMonoidHom.mk' (fun P : GeometricPoint2 A => CanonicalHeights2.toAbsoluteGaloisGroup s.le γ • P) (smul_add _)) (a 0) (hULawSecond b o _) fun j => hULawSecond b o _
   have g1 : IsNondegenerateTheta Λ fun z => Θ (N *ᵥ z) := ⟨hThetaBound.comp (differentiable_mulVec N), fun _ => hThetaAux14 _, fun z l o => by
     obtain ⟨z, rfl⟩ := on z
     obtain ⟨l, rfl⟩ := on l
@@ -88,7 +88,7 @@ theorem CanonicalHeights2.P.snd (period_matrices_of_integral_pairing : Canonical
     obtain ⟨U, hU⟩ := tor n n0
     refine ⟨_, (hU b o).1, ?_⟩
     show IsConjugateProportional σ (Θ (N *ᵥ remaining_condition s.W (withTensor b))) (Θ (N *ᵥ remaining_condition s.W (withTensor (U b))))
-    rw [← hXSpec, ← hXSpec, hΘ σ k, jx, jx, complex_action_map_geometric_point (mollify A) k (CanonicalHeights2.is_galois_of_algebraic_alg_closed s.le γ) hγ, (hU b o).2])
+    rw [← hXSpec, ← hXSpec, hΘ σ k, jx, jx, complex_action_map_geometric_point (mollify A) k (CanonicalHeights2.toAbsoluteGaloisGroup s.le γ) hγ, (hU b o).2])
   have hWeightBoundTwo := extend_conjugate_relation_from_dense (σ := σ) (extended_group_law_consequences hParametrization) hParametrization.diff hParametrization.ne hParametrization.inj hD g2 g2 (by
     rintro _ ⟨b, rfl⟩
     obtain ⟨n, n0, o⟩ := RationalLattice.exists_int_matrix_multiple b

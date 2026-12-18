@@ -9,30 +9,30 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scales (logT tOfScale etaOfScale invLogPow residueRatio)
 
 private theorem scale_bounds_of_depth_exp_lower [K : logT] {n a : ℕ} {s : Sc} [Scales.Control (n : ℝ)] (h : ScaleAssumptions n a s)
-    (h6 : encoding_of_combined_input s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam) :
-    10 ^ 6 * ((n : ℝ) + 1) ≤ encoding_of_combined_input s ∧ 0 < firstErrorBound n a s ∧
-        encoding_of_combined_input s * firstErrorBound n a s ≤ 1 ∧ encoding_of_combined_input s ^ 6 ≤
+    (h6 : tOfScale s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam) :
+    10 ^ 6 * ((n : ℝ) + 1) ≤ tOfScale s ∧ 0 < firstErrorBound n a s ∧
+        tOfScale s * firstErrorBound n a s ≤ 1 ∧ tOfScale s ^ 6 ≤
         firstErrorBound n a s * s.lam ∧
-      tau2 n a s * encoding_of_combined_input s = firstErrorBound n a s * s.lam ∧ 1 ≤ s.lam ∧ s.lam ^ 6 ≤ s.J := by
+      tau2 n a s * tOfScale s = firstErrorBound n a s * s.lam ∧ 1 ≤ s.lam ∧ s.lam ^ 6 ≤ s.J := by
   obtain ⟨hT, hOkAux, hbe, -⟩ := h.ok
   unfold logT.T at hT
   have hm : (n : ℝ) ≤ K.m := Scales.Control.le
   have hm0 : (0 : ℝ) ≤ K.m := Nat.cast_nonneg _
   have hMSuccLeCube : ((K.m : ℝ) + 1) ≤ ((K.m : ℝ) + 1) ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
-  have ht : 10 ^ 6 * ((n : ℝ) + 1) ≤ encoding_of_combined_input s := by nlinarith
-  have hOneLeT4 : 1 ≤ encoding_of_combined_input s := by nlinarith
-  have hScalarCondition : 0 < encoding_of_combined_input s := by linarith
-  have hinv : (encoding_of_combined_input s)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hOneLeT4
+  have ht : 10 ^ 6 * ((n : ℝ) + 1) ≤ tOfScale s := by nlinarith
+  have hOneLeT4 : 1 ≤ tOfScale s := by nlinarith
+  have hScalarCondition : 0 < tOfScale s := by linarith
+  have hinv : (tOfScale s)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hOneLeT4
   have he0 : 0 < firstErrorBound n a s := by unfold firstErrorBound invLogPow; positivity
-  have he1 : firstErrorBound n a s ≤ (encoding_of_combined_input s)⁻¹ := by
+  have he1 : firstErrorBound n a s ≤ (tOfScale s)⁻¹ := by
     unfold firstErrorBound invLogPow
     simpa using pow_le_pow_of_le_one (by positivity) hinv (show 1 ≤ (4 * a + 4) * (n + 1) + 1 by omega)
-  have hte : encoding_of_combined_input s * firstErrorBound n a s ≤ 1 := by
-    calc encoding_of_combined_input s * firstErrorBound n a s ≤ encoding_of_combined_input s *
-        (encoding_of_combined_input s)⁻¹ := mul_le_mul_of_nonneg_left he1 hScalarCondition.le
+  have hte : tOfScale s * firstErrorBound n a s ≤ 1 := by
+    calc tOfScale s * firstErrorBound n a s ≤ tOfScale s *
+        (tOfScale s)⁻¹ := mul_le_mul_of_nonneg_left he1 hScalarCondition.le
       _ = 1 := mul_inv_cancel₀ hScalarCondition.ne'
   have hFirstErrorLeOne : firstErrorBound n a s ≤ 1 := he1.trans hinv
   have hOneLe23 : 1 ≤ s.lam := (one_le_pow₀ hOneLeT4).trans hOkAux
@@ -82,7 +82,7 @@ private theorem initial_column_error_bounds {t ε l τ ρ N : ℝ} (ht : 10 ^ 6 
   · rw [inv_le_iff_one_le_mul₀ hLamPos8]
     nlinarith
 
-private theorem lambda_div_lower_scale_le_two [logT] {s : Sc} (hl : 1 ≤ s.lam) (ht : 1 ≤ encoding_of_combined_input s) :
+private theorem lambda_div_lower_scale_le_two [logT] {s : Sc} (hl : 1 ≤ s.lam) (ht : 1 ≤ tOfScale s) :
     ((s.lambdaNNReal / lowerScaleNN (etaOfScale s) s.lambdaNNReal : ℝ≥0) : ℝ) ≤ 2 := by
   have hη : etaOfScale s ≤ 1 := by unfold etaOfScale; exact pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ ht)
   have hEtaNonneg : 0 ≤ etaOfScale s := by unfold etaOfScale; positivity
@@ -100,7 +100,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
   simp only [levelApproxInvariant, pow_zero, one_mul, mul_one, Nat.sub_zero]
   obtain ⟨-, -, h6, -, -, -, hPolyWitness, hScaleAux2⟩ := hScaleBounds hadm
   obtain ⟨ht, he0, hte, hScaleAux, hτ, hOneLe23, hScaleBound⟩ := scale_bounds_of_depth_exp_lower hadm h6
-  have hOneLeT4 : 1 ≤ encoding_of_combined_input s := by nlinarith
+  have hOneLeT4 : 1 ≤ tOfScale s := by nlinarith
   have hJ1 : 1 ≤ s.J := (one_le_pow₀ hOneLe23).trans hScaleBound
   have hmono : Monotone fun k => (s.budget n 10 k : ℝ) := monotone_nat_of_le_succ fun k => by
     have := hPolyWitness k
@@ -108,19 +108,19 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     nlinarith [(Nat.cast_nonneg (s.budget n 10 k) : (0 : ℝ) ≤ _)]
   have hLamPos8 : 0 ≤ s.lam := by linarith
   rcases Nat.eq_zero_or_pos j with rfl | hj0
-  · have h0 : 0 ≤ √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam := mul_nonneg (Real.sqrt_nonneg _) hLamPos8
+  · have h0 : 0 ≤ √(tOfScale s * firstErrorBound n a s) * s.lam := mul_nonneg (Real.sqrt_nonneg _) hLamPos8
     refine ⟨fun _ _ => 0, fun _ g _ _ => action_zero g, ForMostGoodPrimes.of_forall2 (by linarith) fun p =>
       ⟨fun E E' _ => ?_, fun E E' _ => by rw [dist_self]; exact h0, fun E _ => ?_⟩,
-      fun V _ _ => ⟨0, (IsRat.topPath hA).mono (by positivity) (by positivity), ForMostGoodPrimes.of_forall2
+      fun V _ _ => ⟨0, (IsRat.zero_of_estimates hA).mono (by positivity) (by positivity), ForMostGoodPrimes.of_forall2
           (by linarith) fun p E _ => ?_⟩⟩
     · simp only [(T.low p).zero, dist_self]
       exact h0
     · rw [fixedProj, CompleteCATZeroSpace.proj_eq_self ((globally_fixed_closed_subcone (X :=
         (𝒮 p).W.M.F)).1.closed_convex_nonempty globally_fixed_closed_subcone.2) (fun g => action_zero g)]
       exact (dist_self _).trans_le (by positivity)
-    · calc dist (A.restrictValue p.1 0) ((𝒮 p).shiftIncrement ((fun _ => (0 : (𝒮 p).W.M.F)) (reduce2 p.1 0 ∘ E)))
-            = norm2 (A.restrictValue p.1 (0 : A.M.F)) := by rw [ImportedHeightTransferSite.pushforward_zero]; rfl
-        _ = norm2 (0 : A.M.F) := (degree_reduce _ 0).2
+    · calc dist (A.reduceFiltration p.1 0) ((𝒮 p).pushforward ((fun _ => (0 : (𝒮 p).W.M.F)) (reduce2 p.1 0 ∘ E)))
+            = norm2 (A.reduceFiltration p.1 (0 : A.M.F)) := by rw [TowerTransport.pushforward_zero]; rfl
+        _ = norm2 (0 : A.M.F) := (reduce_firstMoment_and_norm _ 0).2
         _ ≤ _ := (dist_self _).trans_le (by positivity)
   obtain ⟨c, I, u, uo, hst, hnI, hper⟩ := hApproxFixedPoint T hA hadm
   let i : Fin n := ⟨n - j, by omega⟩
@@ -141,7 +141,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     have hp1 : (1 : ℝ) ≤ ((p.1 : ℕ) : ℝ) := by exact_mod_cast p.1.2.one_lt.le
     refine ⟨Locality.loc_restrict _, hx ▸ FiniteProbability.nondegenerate_coord (hTwoLeSize i) _,
       (stabilizer_fixed_closed_subcone _).1.smul ρ _ ((hst.fix p).mono
-          (SupportedStabilizerProjections.pair_index_mutual_dependence (Finset.subset_insert _ _))), ?_, ?_, ?_⟩
+          (SupportedStabilizerProjections.restrict_determinedBy_of_subset (Finset.subset_insert _ _))), ?_, ?_, ?_⟩
     · have := (pow_le_pow_right₀ hp1 hj).trans (hpn.trans (hmono (show 1 ≤ 2 * n + 50 by omega)))
       simp only [m]
       linarith
@@ -155,8 +155,8 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
       have h2 : (1 : ℝ) ≤ n := by exact_mod_cast hadm.order
       calc Real.log (size n s i) ≤ Real.log (size n s 0) :=
             Real.log_le_log (by have := hTwoLeSize i; exact_mod_cast (show 0 < size n s i by omega)) (hmono (Nat.sub_le _ _))
-        _ ≤ encoding_of_combined_input s ^ 2 := by nlinarith
-        _ ≤ s.J := hnum.partitionEntropy.2.2
+        _ ≤ tOfScale s ^ 2 := by nlinarith
+        _ ≤ s.J := hnum.logModulusBounds.2.2
   choose Y hY using fun p => hShiftLevelExists s.lambdaNNReal (hsrc p)
   have hSizeStep : ∀ k < n, (size n s (k + 1) : ℝ) * s.J ^ 45 ≤ size n s k := fun k hk => by
     have e : 3 * n + 51 - k = 3 * n + 51 - (k + 1) + 1 := by omega
@@ -172,20 +172,20 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     have h4 : (0 : ℝ) ≤ s.budget n 10 (2 * n + 50) := Nat.cast_nonneg _
     simp only [m]
     nlinarith
-  have hDistControl : ForMostGoodPrimes (2 * firstErrorBound n a s) fun p => dist (A.restrictValue p.1 (ρ • u))
-      ((𝒮 p).shiftIncrement (ρ • uo p)) ≤ ρ * tau2 n a s ∧
+  have hDistControl : ForMostGoodPrimes (2 * firstErrorBound n a s) fun p => dist (A.reduceFiltration p.1 (ρ • u))
+      ((𝒮 p).pushforward (ρ • uo p)) ≤ ρ * tau2 n a s ∧
       ApproxPrimeShift (restrictTo (insert (c.name n) I)) x (ρ • uo p) j m s.J (4 * n * (6 * tau2 n a s)) ∧
       Lower (restrictTo (insert (c.name n) I)) x (ρ • uo p) (fun E => s.lambdaNNReal • (T.low p).G j E) (2 * tau2 n a s) :=
     (hst.good.conj2 hper).mono (by linarith) fun p ⟨⟨hd, hab⟩, hpp⟩ => by
       obtain ⟨hnum, growthLabelVertex, -, -⟩ := hPrimeBounds hadm p
       have hNLeJ : (n : ℝ) ≤ s.J := by
-        obtain ⟨-, h4, h2⟩ := hnum.partitionEntropy
+        obtain ⟨-, h4, h2⟩ := hnum.logModulusBounds
         nlinarith
       obtain ⟨hP, hL⟩ := hChainBounds (T.low p) c hnum growthLabelVertex hSizeStep hTwoLeSize hst.mem hnI
           (hst.fix p) hab hpp hMJPowLeSize hNLeJ i x hx
       rw [hij] at hP hL
       refine ⟨?_, hP, hL⟩
-      rw [ArithmeticModel.reduce_smul, ImportedHeightTransferSite.pushforward_smul, MetricCone.dist_smul_smul]
+      rw [ArithmeticModel.reduce_smul, TowerTransport.pushforward_smul, MetricCone.dist_smul_smul]
       exact mul_le_mul_of_nonneg_left hd ρ.2
   obtain ⟨liftWitness, hlift⟩ := hRationalApprox (k := 2 * n + 50) hA hadm (by omega) le_rfl hj
     (Nat.cast_le.1 (hmono (Nat.sub_le _ _))) (hst.rat.smul hA ρ) hR (hB.trans hScaleBound)
@@ -198,7 +198,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
       ((((T.low p).good j).le_partition growthLabelVertex).smul _) hlo
     have up := hShiftPartitionBound hnum hj (hsrc p) (hY p) hP
     refine ⟨fun E E' h => (low E E' h).trans hN2, fun E E' h => ?_, fun E hE => (h0 E hE).trans hNFourth⟩
-    have e := hDiagonalPartition (T.high p) E' (Locality.nondegenerate_snd_of_pair h)
+    have e := hDiagonalPartition (T.high p) E' (Locality.uniform_snd_of_pair h)
     beta_reduce
     rw [e]
     exact (up E E' h).trans hNCubeLe

@@ -12,7 +12,7 @@ noncomputable section
 
 open MvPolynomial
 
-namespace ProjectiveVarieties2.hSaturation3
+namespace ProjectiveVarieties2.LinearSubstitutionAndCauchyBinet
 
 variable {N : ℕ} {A : Type} [CommRing A]
 
@@ -222,12 +222,12 @@ theorem isModel_move (hS : SmoothHypersurfaces2.SubstitutionLaws) (hM : MoveLaws
     obtain ⟨e', γ', h', -⟩ := isCanonical_move hS hM I g γ hγ
     exact ⟨e', γ', h'⟩
 
-end ProjectiveVarieties2.hSaturation3
+end ProjectiveVarieties2.LinearSubstitutionAndCauchyBinet
 
 namespace ProjectiveVarieties2
 
 theorem canonicalMoveTransfer_holds : SmoothHypersurfaces2.SubstitutionLaws → SaturationLaws → MoveLaws → CanonicalMoveTransfer := by
   intro hS _ hM N n a b A _ I g
-  exact ⟨fun e γ hγ => hSaturation3.isCanonical_move hS hM I g γ hγ, fun d hI => hSaturation3.isModel_move hS hM I g hI⟩
+  exact ⟨fun e γ hγ => LinearSubstitutionAndCauchyBinet.isCanonical_move hS hM I g γ hγ, fun d hI => LinearSubstitutionAndCauchyBinet.isModel_move hS hM I g hI⟩
 
 end ProjectiveVarieties2

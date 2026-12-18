@@ -937,7 +937,7 @@ theorem finrank_torusSubalgebra (𝔱 : Submodule ℚ (Fin n → ℚ)) (hab : �
   show finrank K (torusSpan L K 𝔱) = _
   rw [← hSpanRange, finrank_span_eq_card hli, Fintype.card_fin]
 
-theorem exists_algebraic_sl2_basis (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (h : One D 𝔱) (hpos : 0 < finrank ℚ 𝔱) :
+theorem exists_algebraic_sl2_basis (D : Datum2) (𝔱 : RationalSubspace D.n) (h : One D 𝔱) (hpos : 0 < finrank ℚ 𝔱) :
     ∃ (r : ℕ) (e : Module.Basis (Fin r × Fin 3) (algebraicClosure ℚ ℂ) (StructLieAlgebra D.L (algebraicClosure ℚ ℂ)))
       (α : Fin r → StructLieAlgebra D.L (algebraicClosure ℚ ℂ) → algebraicClosure ℚ ℂ), r = finrank ℚ 𝔱 ∧
       (∀ σ, e (σ, 1) ∈ torusSpan D.L (algebraicClosure ℚ ℂ) 𝔱) ∧
@@ -1511,7 +1511,7 @@ theorem torusSpan_eq_span_basis {n : ℕ} (L : LieLattice2 n) (𝔱 : Submodule 
   · rw [finrank_span_eq_card hli, Fintype.card_fin, hr]
     exact (finrank_torusSubalgebra L 𝕜 𝔱 hab).symm
 
-theorem exists_complex_sl2_data (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (h : One D 𝔱) (hpos : 0 < finrank ℚ 𝔱) :
+theorem exists_complex_sl2_data (D : Datum2) (𝔱 : RationalSubspace D.n) (h : One D 𝔱) (hpos : 0 < finrank ℚ 𝔱) :
     ∃ (r : ℕ) (e : Module.Basis (Fin r × Fin 3) ℂ (Vec2 D.n ℂ)) (ω : SquareMatrix D.n ℤ) (a : Fin r → ℂ),
       (∀ i j, IsAlgebraic ℚ (e i j)) ∧ (∀ σ, e (σ, 1) ∈ degreeBlock 𝔱) ∧
       (∀ σ i, ad D.L ℂ (e (σ, 1)) *ᵥ e i = (if σ = i.1 then 1 - (i.2.1 : ℂ) else 0) • e i) ∧
@@ -1672,7 +1672,7 @@ theorem neg_I_ne_I : -Complex.I ≠ Complex.I := by
   · norm_num at h3
   · exact Complex.I_ne_zero h3
 
-theorem nonempty_torus_data_of_basis (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (h : One D 𝔱) {r : ℕ} (e : Module.Basis (Fin r × Fin 3) ℂ (Vec2 D.n ℂ))
+theorem nonempty_torus_data_of_basis (D : Datum2) (𝔱 : RationalSubspace D.n) (h : One D 𝔱) {r : ℕ} (e : Module.Basis (Fin r × Fin 3) ℂ (Vec2 D.n ℂ))
     (ω : SquareMatrix D.n ℤ) (a : Fin r → ℂ) (halg : ∀ i j, IsAlgebraic ℚ (e i j)) (hCartanMem : ∀ σ, e (σ, 1) ∈ degreeBlock 𝔱)
     (hwt : ∀ σ i, ad D.L ℂ (e (σ, 1)) *ᵥ e i = (if σ = i.1 then 1 - (i.2.1 : ℂ) else 0) • e i)
     (hWeightSpec7 : Function.Injective a ∧ (∀ x, ω * ad D.L ℤ x = ad D.L ℤ x * ω) ∧

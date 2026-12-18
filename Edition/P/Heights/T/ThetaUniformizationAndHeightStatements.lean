@@ -2,6 +2,11 @@
 Defines hypotheses relating lattices, theta coordinates and algebraic points, including
 canonical height comparisons, Galois actions and bounded generation of period
 endomorphisms.
+Warning: `Scheme2` is theta coordinate data for a lattice and a group, not a scheme.
+`weightedSimplex` is a closure equivalence for paired coordinates, not a simplex.
+In `Base`, `localShiftPoint` states the lattice is full and `jet_block_map_eq_top`
+states every group element has a lift. In `PointsOverEmbedding`, `tor` states the
+period map sends lattice points to their tensor coordinates.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -26,7 +31,7 @@ structure Base (Λ : AddSubgroup (Fin g → ℂ)) (u : AddSubgroup ((Fin g → �
   tor : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, (z, a) ∈ u
 def weightedSimplex {I' : Type} (y : G → I → Q) (y' : G → I' → Q) : Prop := ∀ η ≠ 0, ∀ η' ≠ 0,
   (∀ P : MvPolynomial (I ⊕ I') Q, (∀ a (n : ℕ) (c c' : Q), n ≠ 0 → n • a = 0 → P.eval (Sum.elim (c • y a) (c' • y' a)) = 0) →
-    P.eval (Sum.elim η η') = 0) ↔ ∃ a, Orthogonal2 η (y a) ∧ Orthogonal2 η' (y' a)
+    P.eval (Sum.elim η η') = 0) ↔ ∃ a, NonzeroScalarProportional η (y a) ∧ NonzeroScalarProportional η' (y' a)
 end
 def ForAllLatticeBases (P : ∀ {g : ℕ} {G : Type} [AddCommGroup G], (Q →+* ℂ) → AddSubgroup (Fin g → ℂ) → AddSubgroup ((Fin g → ℂ) × G) → Prop) :
     Prop := ∀ (g : ℕ) (G : Type) [AddCommGroup G] e Λ (u : AddSubgroup ((Fin g → ℂ) × G)), Base Λ u → P e Λ u
@@ -47,21 +52,21 @@ def PairedCoordinatesCutOutByTorsion : Prop := ForAllLatticeBases fun {_ G} _ e 
   AuxIndex2 Λ H ϑ → (∀ z, ϑ z ≠ 0) → (∀ z a, (z, a) ∈ u → ∃ c : ℂ, ϑ z = c • (e ∘ y a)) →
   (∀ z (c : ℂ) η, ϑ z = c • (e ∘ η) → ∃ a, (z, a) ∈ u) → Scheme2 e Λ u H' y' → weightedSimplex y y'
 def ClosureAndGaloisTransferFromTorsion : Prop := ∀ (G I I' : Type) [AddCommGroup G] [Fintype I] [Fintype I'] (y : G → I → Q) (z : G → I' → Q) (s : Q ≃+* Q)
-  (ρ : G ≃+ G), (∀ a, y a ≠ 0 ∧ z a ≠ 0) → (∀ a b, Orthogonal2 (y a) (y b) → a = b) → weightedSimplex y z → (∀ a, Orthogonal2 (y (ρ a)) (s ∘ y a)) →
+  (ρ : G ≃+ G), (∀ a, y a ≠ 0 ∧ z a ≠ 0) → (∀ a b, NonzeroScalarProportional (y a) (y b) → a = b) → weightedSimplex y z → (∀ a, NonzeroScalarProportional (y (ρ a)) (s ∘ y a)) →
     (∀ S, valClosure y S ⊆ valClosure z S ∧ valClosure y S ⊆ valClosure (fun a => toTensor2 (z (ρ a)) (s ∘ z a)) S) ∧
-      ((∀ a, IsOfFinAddOrder a → Orthogonal2 (z (ρ a)) (s ∘ z a)) → ∀ a, Orthogonal2 (z (ρ a)) (s ∘ z a))
+      ((∀ a, IsOfFinAddOrder a → NonzeroScalarProportional (z (ρ a)) (s ∘ z a)) → ∀ a, NonzeroScalarProportional (z (ρ a)) (s ∘ z a))
 structure PointsOverEmbedding {h : ℕ} {T : Type} [AddCommGroup T] (e : Q →+* ℂ) (W : Matrix (Fin h) (Fin h) ℂ) (x : T → LayeredIndex (Fin h) 4 → Q)
     (τ : RatCharSpace (Fin h) →+ T) (ρ : T →+ V (Fin h) ⧸ standardLattice2 h) : Prop where
   inj : Function.Injective ρ
   tor : ∀ a, ρ (τ a) = withTensor a
-  val : ∀ t (v : V (Fin h)), ρ t = v → ∃ c : ℂ, mul_vec_eq_of_cm_fixed_torsion 4 W v = c • (e ∘ x t)
-  all : ∀ (v : V (Fin h)) (c : ℂ) η, mul_vec_eq_of_cm_fixed_torsion 4 W v = c • (e ∘ η) → ∃ t, ρ t = v
+  val : ∀ t (v : V (Fin h)), ρ t = v → ∃ c : ℂ, scaledTranslatedThetaChar 4 W v = c • (e ∘ x t)
+  all : ∀ (v : V (Fin h)) (c : ℂ) η, scaledTranslatedThetaChar 4 W v = c • (e ∘ η) → ∃ t, ρ t = v
 def ForAllThetaData (P : ∀ {h : ℕ}, (Q →+* ℂ) → Matrix (Fin h) (Fin h) ℂ → (ℚ → Q) → (RatCharSpace (Fin h) → Q) → Prop) : Prop :=
   ∀ h e (W : Matrix (Fin h) (Fin h) ℂ) c ε θ, ArithmeticThetaValues e W c ε θ → P e W ε θ
 def ForAllThetaCoordinateModels (P : ∀ {h : ℕ} {T : Type} [AddCommGroup T], (T → LayeredIndex (Fin h) 4 → Q) → (RatCharSpace (Fin h) → LayeredIndex (Fin h) 4 → Q) →
     (RatCharSpace (Fin h) →+ T) → Prop) : Prop := ForAllThetaData fun e W ε θ => ∀ (T : Type) [AddCommGroup T] x τ ρ, PointsOverEmbedding (T := T) e W x τ ρ → P x (levelThetaCoord 4 ε θ) τ
 def MainStatement2 : Prop := ForAllThetaData fun e W ε θ => (∃ L, ExactAdditionLaw (levelThetaCoord 4 ε θ) L) ∧ ∃ (T : Type) (_ : AddCommGroup T) (x τ ρ : _), PointsOverEmbedding (T := T) e W x τ ρ
-def ThetaCoordinateModelProperties : Prop := ForAllThetaCoordinateModels fun x ξ τ => (∀ a b, Orthogonal2 (x a) (x b) → a = b) ∧ (∀ a, Orthogonal2 (ξ a) (x (τ a))) ∧ (∀ b, b ∈ valClosure x (Set.range τ)) ∧
+def ThetaCoordinateModelProperties : Prop := ForAllThetaCoordinateModels fun x ξ τ => (∀ a b, NonzeroScalarProportional (x a) (x b) → a = b) ∧ (∀ a, NonzeroScalarProportional (ξ a) (x (τ a))) ∧ (∀ b, b ∈ valClosure x (Set.range τ)) ∧
   ∀ L, ExactAdditionLaw ξ L → ProjectiveAdditionLaw x L
 def ThetaArithmeticCompatibleForms : Prop := ForAllThetaCoordinateModels fun x _ _ => PrimeVanishingIdeal x
 def HasCompatibleLifts {h : ℕ} (k : GroundField) (ε : ℚ → Q) (θ : RatCharSpace (Fin h) → Q) (R : (Q ≃ₐ[k] Q) → ℕ → (RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin h)) → Prop) : Prop :=
@@ -84,11 +89,11 @@ def ArithmeticPeriodModelExists : Prop := ∀ (K : GroundField) [NumberField K] 
   ∃ (M : ComplexSubfield) (_ : NumberField M) (X : Ab M e ε (Fin g)) (π : _), X.Ω = Ω ∧ TorsionUniformization A X π ∧ ∀ a, Hypotheses.CoordinateFamily.map A e rfl (π a) = j (withTensor a)
 def LevelFourThetaPullback : Prop := ∀ g h (Λ : AddSubgroup (Fin g → ℂ)) (W : Matrix (Fin h) (Fin h) ℂ) (N : Matrix (Fin h) (Fin g) ℂ), CellAssignment W →
   (∀ l ∈ Λ, ∃ b ∈ standardLattice2 h, remaining_condition W b = N *ᵥ l) → ∃ H ϑ, AuxIndex2 Λ H ϑ ∧ (∀ z w b b', remaining_condition W b = N *ᵥ z → remaining_condition W b' = N *ᵥ w →
-    (hermitianForm H z w).im = 16 * sym b b') ∧ ∀ z b, remaining_condition W b = N *ᵥ z → ∃ κ : ℂ, κ ≠ 0 ∧ ϑ z = κ • mul_vec_eq_of_cm_fixed_torsion 4 W b
-def ThetaAlgebraicityFromTorsion : Prop := ForAllLatticeBases fun {_ G} _ e Λ u => ∀ (I I' : Type) [Fintype I] [Fintype I'] H H' (ϑ : _ → I → ℂ) (thetaPrime4 : _ → I' → ℂ) (y : G → I → Q),
-  AuxIndex2 Λ H ϑ → AuxIndex2 Λ H' thetaPrime4 → (∀ z, ϑ z ≠ 0 ∧ thetaPrime4 z ≠ 0) → (∀ z a, (z, a) ∈ u → ∃ c : ℂ, ϑ z = c • (e ∘ y a)) →
-  (∀ z w (c : ℂ), ϑ z = c • ϑ w → z - w ∈ Λ) → (∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (η : _), thetaPrime4 z = c • (e ∘ η)) →
-    ∀ z a, (z, a) ∈ u → ∃ (c : ℂ) (η : _), thetaPrime4 z = c • (e ∘ η)
+    (hermitianForm H z w).im = 16 * sym b b') ∧ ∀ z b, remaining_condition W b = N *ᵥ z → ∃ κ : ℂ, κ ≠ 0 ∧ ϑ z = κ • scaledTranslatedThetaChar 4 W b
+def ThetaAlgebraicityFromTorsion : Prop := ForAllLatticeBases fun {_ G} _ e Λ u => ∀ (I I' : Type) [Fintype I] [Fintype I'] H H' (ϑ : _ → I → ℂ) (thetaSecond : _ → I' → ℂ) (y : G → I → Q),
+  AuxIndex2 Λ H ϑ → AuxIndex2 Λ H' thetaSecond → (∀ z, ϑ z ≠ 0 ∧ thetaSecond z ≠ 0) → (∀ z a, (z, a) ∈ u → ∃ c : ℂ, ϑ z = c • (e ∘ y a)) →
+  (∀ z w (c : ℂ), ϑ z = c • ϑ w → z - w ∈ Λ) → (∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (η : _), thetaSecond z = c • (e ∘ η)) →
+    ∀ z a, (z, a) ∈ u → ∃ (c : ℂ) (η : _), thetaSecond z = c • (e ∘ η)
 def SubgroupClosurePeriodSubspace : Prop := ForAllLatticeBases fun {g G} _ e Λ u => ∀ (I : Type) [Fintype I] H (y : G → I → Q) (Γ : AddSubgroup G), Scheme2 e Λ u H y →
   ∃ (U : Submodule ℂ (Fin g → ℂ)) (N : ℕ), N ≠ 0 ∧ (∀ z ∈ U, z ∈ Submodule.span ℝ (U ∩ Λ : Set _)) ∧
     ∀ z a, (z, a) ∈ u → (z ∈ U → a ∈ valClosure y Γ) ∧ (a ∈ Γ → ∃ l ∈ Λ, N • z - l ∈ U)

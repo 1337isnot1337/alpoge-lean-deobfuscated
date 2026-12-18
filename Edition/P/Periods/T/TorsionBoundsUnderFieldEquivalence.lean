@@ -40,7 +40,7 @@ private theorem torsion_encard_le_baseChange_of_epi {F K : Type} [Field F] [Fiel
   refine le_trans (torsion_encard_le_of_injective
     (CoordinateFamily.map A (i := RingHom.id F) (i' := (RingHom.id K).comp j) j (RingHom.ext fun _ => rfl))
     fun P Q e => CoordinateFamily.ext ?_) (torsion_encard_le_of_injective u.toAddMonoidHom u.injective)
-  have k : specMap2 j ≫ P.exists_morphism_of_point_map = specMap2 j ≫ Q.exists_morphism_of_point_map := congrArg CoordinateFamily.exists_morphism_of_point_map e
+  have k : specMap2 j ≫ P.schemeHom = specMap2 j ≫ Q.schemeHom := congrArg CoordinateFamily.schemeHom e
   exact (cancel_epi _).1 k
 
 private theorem torsion_encard_le_baseChange_ringEquiv {F K : Type} [Field F] [Field K] (φ : F ≃+* K) (A : AbelianVariety3 F) :

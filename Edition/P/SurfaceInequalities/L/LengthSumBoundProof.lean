@@ -56,9 +56,9 @@ end LengthSumStep
 open LengthSumStep in
 theorem length_sum_bound : LengthSumStep := by
   intro _T hML hAuxInput hMainInput L Ω F _ _ _ _ _ _ t hB X b S M hM P hP n G c κ hκ hKappaLe hc hG
-  have hball : ∀ q, q ∈ forall_mem_countable X b.1 2 ↔ ∀ β, q * M.gen X β ^ 2 ∈ M.CoordPolynomial β :=
+  have hball : ∀ q, q ∈ gaussSupNormUnitBall X b.1 2 ↔ ∀ β, q * M.gen X β ^ 2 ∈ M.CoordPolynomial β :=
     (hAuxInput L Ω F t hB X b S M hM 2).1
-  have hEtaExists : ∀ β : P, ∃ η : F, η ∈ forall_mem_countable X b.1 2 ∧ ∀ β' : P,
+  have hEtaExists : ∀ β : P, ∃ η : F, η ∈ gaussSupNormUnitBall X b.1 2 ∧ ∀ β' : P,
       M.ev β' (η * M.gen X β' ^ 2) = if β = β' then 1 else 0 := by
     intro β
     obtain ⟨η, h1, h2, h3⟩ := hP.free β β.2

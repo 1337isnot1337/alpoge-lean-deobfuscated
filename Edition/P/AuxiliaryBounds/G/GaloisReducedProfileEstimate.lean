@@ -108,7 +108,7 @@ theorem exists_reduced_profile_estimate (L : Type) [Field L] [NumberField L] [Is
     div_le_one_of_le₀ ((Real.le_toNNReal_iff_coe_le (by linarith)).2 (hfl μ)) bot_le
   set unitMap : SampleDomain → ResidueVector w.D q := L' ()
   have hUnitMapNondeg : Uniform2 unitMap := nondegenerate_comp_equiv hL' (Equiv.funUnique Unit (ResidueVector w.D q))
-  obtain ⟨X, Y, hXY, hm⟩ := exists_split_lift_residue_approx (w.right_independent_of_basis_change β) (k := k) (q₀ := q₀) (q' := q / Nat.sqrt q) hbAndQDivSqrt.1 hbq
+  obtain ⟨X, Y, hXY, hm⟩ := exists_split_lift_residue_approx (w.galoisConjugateBasis β) (k := k) (q₀ := q₀) (q' := q / Nat.sqrt q) hbAndQDivSqrt.1 hbq
     hq₀ rfl hUnitMapNondeg
   have hXUnitNondeg : Uniform2 fun o (_ : Unit) => X o := nondegenerate_comp_equiv (nondegenerate_fst_of_pair hXY) (Equiv.funUnique Unit (ResidueVector w.D q₀)).symm
   have hXUnitData := hUniform11 (fun _ => X) hXUnitNondeg
@@ -350,7 +350,7 @@ theorem exists_reduced_profile_estimate (L : Type) [Field L] [NumberField L] [Is
   have hDropped := Setup2.HasWeightedApprox.drop (a := fun (_ : Nat.Primes) (_ : Unit) => singleLayerProfile a₁)
     (a' := fun (_ : Nat.Primes) (_ : Unit) => singleLayerProfile a₂) (V := fun _ => w.galoisIntegerLift β unitMap) (V' := fun _ => w.galoisIntegerLift β Y)
     hreg hSumShiftChain hLeftShiftChain hind hIntegralSumLeFourG (by linarith) hMerged
-  have hV : (fun α o => lift2 (w.right_independent_of_basis_change β) (L' α o)) = fun (_ : Unit) => w.galoisIntegerLift β unitMap := by
+  have hV : (fun α o => lift2 (w.galoisConjugateBasis β) (L' α o)) = fun (_ : Unit) => w.galoisIntegerLift β unitMap := by
     funext α
     rfl
   rw [hV]

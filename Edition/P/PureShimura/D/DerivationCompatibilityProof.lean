@@ -29,7 +29,7 @@ theorem derivation_compatibility_of_frobenius (fb : FrobeniusStructureUnique) : 
     ad H.L _ (∑ j, d (x' (a'.t j)) • fun c => x' (a'.A j c)) * Γ
   have om : ∀ (d : right2 (FormalCoordinateData m'' A)), (∀ c, d (C c) = 0) → ∀ {k} (t : Fin k → FormalCoordinateData m'' A) (B : Fin k → Vec2 n (FormalCoordinateData m'' A)),
       ad H.L _ (∑ j, d (φ (t j)) • fun c => φ (B j c)) =
-        ∑ i, d (φ (X i)) • (ad H.L _ (∑ j, posDef_succ_smul_sub_of_form_le i (t j) • fun c => B j c)).map φ := fun d h0 k t B => by
+        ∑ i, d (φ (X i)) • (ad H.L _ (∑ j, partialDeriv i (t j) • fun c => B j c)).map φ := fun d h0 k t B => by
     simp only [← ad_map_ringHom, ← L.ad_smul, ← L.ad_sum]
     congr 1
     ext1 c
@@ -38,16 +38,16 @@ theorem derivation_compatibility_of_frobenius (fb : FrobeniusStructureUnique) : 
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [derivation_frobenius_chain h hp d h0 (t j), Finset.sum_mul]
     simp only [mul_assoc]
-  have key : ∀ d : right2 (FormalCoordinateData m'' A), (∀ c, d (C c) = 0) → G' * θ d = (∑ i, d (φ (X i)) • (θ (posDef_succ_smul_sub_of_form_le i)).map φ) * G := fun d h0 => by
+  have key : ∀ d : right2 (FormalCoordinateData m'' A), (∀ c, d (C c) = 0) → G' * θ d = (∑ i, d (φ (X i)) • (θ (partialDeriv i)).map φ) * G := fun d h0 => by
     have e1 := congrArg (·.map d) stabilizer_proj_eq_of_cond_indep
     have e2 := F d
     have hFd := F' d
     simp only [matrix_derivation_mul] at e1
     simp only [isGaugeCompatible, RingHom.comp_apply] at e2 hFd
-    have hSumMap : ∑ i, d (φ (X i)) • (θ (posDef_succ_smul_sub_of_form_le i)).map φ = (Γ.map φ).map d +
+    have hSumMap : ∑ i, d (φ (X i)) • (θ (partialDeriv i)).map φ = (Γ.map φ).map d +
         Γ.map φ * ad H.L _ (∑ j, d (φ (x (a.t j))) • fun c => φ (x (a.A j c))) -
         ad H.L _ (∑ j, d (φ (x' (a'.t j))) • fun c => φ (x' (a'.A j c))) * Γ.map φ := by
-      rw [om d h0, om d h0, show (Γ.map φ).map d = ∑ i, d (φ (X i)) • (Γ.map (posDef_succ_smul_sub_of_form_le i)).map φ from Matrix.ext fun i j => by
+      rw [om d h0, om d h0, show (Γ.map φ).map d = ∑ i, d (φ (X i)) • (Γ.map (partialDeriv i)).map φ from Matrix.ext fun i j => by
         simpa [Matrix.sum_apply] using derivation_frobenius_chain h hp d h0 (Γ i j), Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib,
         ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun i _ => ?_
@@ -63,7 +63,7 @@ theorem derivation_compatibility_of_frobenius (fb : FrobeniusStructureUnique) : 
     | zero => simp
     | succ k ih =>
       refine fun d h0 i j => mem_varIdeal_pow_of_regular_mul (h.1.1.pow 2) ?_
-      have := mul_apply_mem (I := varIdeal (Fin m'') A ^ (k + 1)) (M := ∑ i, d (φ (X i)) • (θ (posDef_succ_smul_sub_of_form_le i)).map φ) (fun i j => by
+      have := mul_apply_mem (I := varIdeal (Fin m'') A ^ (k + 1)) (M := ∑ i, d (φ (X i)) • (θ (partialDeriv i)).map φ) (fun i j => by
         rw [Matrix.sum_apply]
         refine sum_mem fun q _ => mul_mem_pow_succ ?_ (frobenius_preserves_ideal_pow h hp (ih _ (partial_deriv_C q) i j))
         rw [h.2.2.1, derivation_pow2]

@@ -63,8 +63,8 @@ def UnitDiscriminantAtlasWithChartData : Prop := Over fun p _ _ _ _ D => ∀ l �
   ‖α ^ 3 - 27‖ = 1 → ∃ A : SquareStepRayCover l D, A.HasAdmissibleFactorizations
 def LargeParameterAtlasWithChartData : Prop := Over fun p _ _ _ _ D => ∀ l α x y, isApproxLog p l → NormalizedWeierstrassModel D α x y → 1 < ‖α‖ →
   ∃ A : SquareStepRayCover l D, A.HasAdmissibleFactorizations
-def UnitDiscriminantChartDataReduction : Prop := importedCharts → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → UnitDiscriminantAtlasWithChartData
-def LargeParameterChartDataReduction : Prop := importedCharts → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → LargeParameterAtlasWithChartData
+def UnitDiscriminantChartDataReduction : Prop := AdaptedTransformationExistence → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → UnitDiscriminantAtlasWithChartData
+def LargeParameterChartDataReduction : Prop := AdaptedTransformationExistence → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → LargeParameterAtlasWithChartData
 def LabeledRadiusGraphReduction : Prop := LabeledRadiusGraphExistence → CoreExistenceOfFlowAndAtlas
 
 theorem unit_atlas_reduction_of_chart_data (h : UnitDiscriminantChartDataReduction) : UnitDiscriminantAtlasReduction := fun h1 h2 h3 h4 p _ F _ _ D l α x y a b c d =>

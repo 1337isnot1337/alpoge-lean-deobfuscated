@@ -13,16 +13,16 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 
 theorem exists_tower_bounded_line_constant (hAnalyticInput9 : AnalyticUniformization.ActionCocycleIdentities) (coveringMap_holds : AnalyticUniformization.CoverIsCoveringMap) (uniq : LiftUniqueness) (exists_int_lift_of_reduction : uniformHeightOrSubspace.AnalyticLiftStatement) (move : boundedWeightRealization) (two : DiagonalJoinBound) (scaleChain : BlockStatementFamily) (ch : BoundedFrobeniusPrime)
-    (R₀ : ℕ) (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀) : ∃ C : ℕ, C ≤ GrowthBounds.E 2 R₀ ∧ ∀ (G G' : ℕ) (d e : Type) [Fintype d] [Fintype e] (h : MvPolynomial d ℂ)
+    (R₀ : ℕ) (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀) : ∃ C : ℕ, C ≤ GrowthBounds.E 2 R₀ ∧ ∀ (G G' : ℕ) (d e : Type) [Fintype d] [Fintype e] (h : MvPolynomial d ℂ)
     (S : Set (ParameterFiberPair G d e)) (Γ : Subgroup (SubFamily G)) (b o : d → ℂ) (ρ Y R : ℝ) (f : Point3 G → Point3 G') (π : Γ →* SubFamily G'),
     IsEquivariantSheetCover h S Γ → EquivariantPeriodMap S Γ f π R → ‖b‖ + Real.exp (C * Y ^ 3) * ‖o‖ ≤ R → (hPrimeCase h b o).Finite → (hPrimeCase h b o).Nonempty →
     IsWellSeparated (hPrimeCase h b o) ρ → 1 ≤ Y → ((hPrimeCase h b o).ncard : ℝ) ≤ Y → Real.exp (-Y) ≤ ρ → IsFiniteUpToGroup Y S Γ → (∃ q, (b, q) ∈ S) →
     (∀ q q', (b, q) ∈ S → (b, q') ∈ S → JoinedIn (valuation_condition_algebraic_iff S b o Set.univ) (0, q) (0, q')) →
-    ∃ (σ : ℂ → StepFiber G e) (a : SubmoduleReindexing G') (k : ℕ), a.bounded_descent_of_flatness ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
+    ∃ (σ : ℂ → StepFiber G e) (a : SubmoduleReindexing G') (k : ℕ), a.IsAnalyticDisc ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
       (∀ t, a.β t = f (σ t).1) ∧ (∀ t ∈ ball (0 : ℂ) a.R, (b + t • o, σ t) ∈ S ∧ ‖b + t • o‖ ≤ R) ∧
       Submonoid.closure {γ : Γ | RelChain IntegralAdjoints k a (a.map (act5 (π γ)))} = ⊤ ∧
       ∀ q, (b, q) ∈ S → ∃ γ : Γ, ∃ a', RelChain IntegralAdjoints k a a' ∧ a'.β a'.c = act5 (π γ) (f q.1) := by
@@ -30,7 +30,7 @@ theorem exists_tower_bounded_line_constant (hAnalyticInput9 : AnalyticUniformiza
   obtain ⟨C, k₁, two⟩ := two R₀ hR₀
   refine ⟨6 * C + 11, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) k₁)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible apply GrowthBounds.Le.add
@@ -128,7 +128,7 @@ theorem exists_tower_bounded_line_constant (hAnalyticInput9 : AnalyticUniformiza
     have := norm_sub_norm_le t s
     simp only [N] at hs
     linarith
-  have ok : ∀ x : valuation_condition_algebraic_iff S b o Set.univ, N x.1.1 ≤ 2 ^ K * Real.exp Y → (el x).bounded_descent_of_flatness := fun x hx =>
+  have ok : ∀ x : valuation_condition_algebraic_iff S b o Set.univ, N x.1.1 ≤ 2 ^ K * Real.exp Y → (el x).IsAnalyticDisc := fun x hx =>
     ⟨infDist_pos_of_not_mem hP hn (H1 _ x.2).1.1.1, hf.hAnalytic2.comp (analyticOnNhd_fst (H1 _ x.2).2.2.2.1) (Set.mapsTo_univ _ _),
       fun t ht => hf.mem _ ((H1 _ x.2).2.1 t ht) (nb _ hx t ht)⟩
   have up : ∀ k ≤ K, (2 : ℝ) ^ k * Real.exp Y ≤ 2 ^ K * Real.exp Y := fun k hk => by gcongr; exact one_le_two
@@ -182,7 +182,7 @@ theorem lifted_period_statement_holds (hAnalyticInput9 : AnalyticUniformization.
   refine ⟨c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) k₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) k₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR₀ ?_)
     rw [k₃]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -306,11 +306,11 @@ open Siegel2.IsKeyConsistent
 open MixedShimura2.Special2.MainReduction3 (imaginaryCornerShift ArcReductionData EffectiveSpecialAlgebraStatement)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem tower_bound_doubled_dimension {g r R₀ : ℕ} (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀) : IsSufficientlyLarge (g + g + (r + r)) (GrowthBounds.E 1 R₀) :=
+theorem tower_bound_doubled_dimension {g r R₀ : ℕ} (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀) : IsSufficientlyLarge (g + g + (r + r)) (GrowthBounds.E 1 R₀) :=
   ⟨hR₀.E 1, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hr)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -329,7 +329,7 @@ theorem tower_bound_doubled_dimension {g r R₀ : ℕ} (hR₀ : GrowthBounds.Con
       | (apply GrowthBounds.AbsLe.of_nat2; norm_num; done)), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hr)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -362,7 +362,7 @@ theorem approximable_reduction_holds (en : SiegelQuadraticNormComparisons) (l1 :
   obtain ⟨c, auxExponent, hc⟩ := N.exists_exponent_dominating_expression c₀ c₁ (c₂ + c₃ + 1) c₄ C (GrowthBounds.E 31 R₀) (hR₀.E 31) (GrowthBounds.le_E_of_le 31 k₀) (GrowthBounds.up k₁) (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) (le_tower_add_of_le_tower_comp k₂))
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) (le_tower_add_of_le_tower_comp k₃))
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -391,7 +391,7 @@ theorem approximable_reduction_holds (en : SiegelQuadraticNormComparisons) (l1 :
     line_period_statement_holds _ _ d e X h S Γ (shiftImaginaryCorner (g := g + g) (r := r + r) (lam + 1)) Γ.subtype hX' intCast_mulVec_eq.size hz intCast_mulVec_eq.cast_val_of_dvd intCast_mulVec_eq.conn intCast_mulVec_eq.bound7
       ⟨fun _ _ => analyticAt_id.add analyticAt_const, fun p hp h2 => show sym _ ∈ siegelProof _ by
         rw [sym_embedVector, hLamEq]; exact up_add_one_mem (intCast_mulVec_eq.matrixBlock p hp).1 (upImagPosSemidef_of_mem (hOnS p hp h2).1), fun γ p hp => by
-        show _ = projective_chart_result_of_embedding (act2 γ.1.1 (sym (shiftImaginaryCorner (g := g + g) (r := r + r) (lam + 1) p.2.1)))
+        show _ = upperTriangularCoords (act2 γ.1.1 (sym (shiftImaginaryCorner (g := g + g) (r := r + r) (lam + 1) p.2.1)))
         rw [sym_embedVector, up, (action_mem_mixed_and_compat routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec (fixesLowVectors_of_product intCast_mulVec_eq hRegular18 γ) (intCast_mulVec_eq.matrixBlock p hp).1).2.2 _ (isSymm_smul_one _)]
         rfl⟩
   obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = _ := ⟨_, rfl⟩
@@ -424,7 +424,7 @@ theorem approximable_reduction_holds (en : SiegelQuadraticNormComparisons) (l1 :
   let F : Bool → Point3 (augmentedCoordinates g r) → Point3 (g + r) := fun j v => restrictSymmetricCoordinates (finiteIndex j) (shiftImaginaryCorner (g := g + g) (r := r + r) (lam + 1) v)
   have sF : ∀ j v, sym (F j v) = up (lam + 1) (principalSymmetricBlock j v) := fun j v => by
     simp only [F]; rw [sym_restrictCoords, sym_embedVector, up_submatrix_finiteIndex]; rfl
-  have cF : ∀ j v, F j v = projective_chart_result_of_embedding (up (lam + 1) (principalSymmetricBlock j v)) := fun j v => by rw [← sF, ((hSum8 _).2.1 _).1]
+  have cF : ∀ j v, F j v = upperTriangularCoords (up (lam + 1) (principalSymmetricBlock j v)) := fun j v => by rw [← sF, ((hSum8 _).2.1 _).1]
   have hFAnalytic : ∀ j v, AnalyticAt ℂ (F j) v := fun j v => (analyticAt_restrictCoords _ _).comp (analyticAt_id.add analyticAt_const)
   have mF : ∀ p ∈ S, ‖p.1‖ ≤ Real.exp W → ∀ j, up (lam + 1) (principalSymmetricBlock j p.2.1) ∈ siegelProof (g + r) := fun p hp h2 j =>
     up_add_one_mem (principal_block_mem_domain intCast_mulVec_eq hRegular18 hp j) (upImagPosSemidef_of_mem ((hOnS p hp h2).2 j))
@@ -437,7 +437,7 @@ theorem approximable_reduction_holds (en : SiegelQuadraticNormComparisons) (l1 :
     (fun u hu => show sym _ ∈ siegelProof _ by rw [sF]; exact mF _ (hBetaMemS i u hu) (hNormBound36 u hu) j) (P0.remaining_condition i).1 (isNearInteger_rho intCast_mulVec_eq j _)
     fun u hu => by
       rw [(P0.remaining_condition i).2.2 u hu, act5, sF, cF]
-      exact congrArg projective_chart_result_of_embedding (hUpEquivariant _ (hBetaMemS i u hu) (T i) j)
+      exact congrArg upperTriangularCoords (hUpEquivariant _ (hBetaMemS i u hu) (T i) j)
   obtain ⟨h₀, n₀⟩ := hBallSpec3 0 (mem_ball_self hCompat39.1)
   have r₀ := hSeparated4 0 1 one_pos zero_le_one
   rw [Nat.cast_zero, zero_div, Nat.cast_one, Real.log_one, add_zero] at r₀
@@ -461,7 +461,7 @@ theorem approximable_reduction_holds (en : SiegelQuadraticNormComparisons) (l1 :
   have e2 : ∀ i j b, isCuspLimit (fun u => principalSymmetricBlock j (β i u).1) b → up (lam + 1) b ∈ siegelProof (g + r) ∧
       Eqv (K * K) (up (lam + 1) (principalSymmetricBlock j (σ 0).1)) (up (lam + 1) b) := fun i j b hb => by
     obtain ⟨a1, a2⟩ := shifted_limit_mem_and_tendsto lam hb fun u hu => (hOnS _ (hBetaMemS i u hu) (hNormBound36 u hu)).2 j
-    have := (hM i j).2.2.2.2.2 (projective_chart_result_of_embedding (up (lam + 1) b)) ⟨show sym _ ∈ siegelProof _ by rwa [sym_of_isSymm a1.1], by
+    have := (hM i j).2.2.2.2.2 (upperTriangularCoords (up (lam + 1) b)) ⟨show sym _ ∈ siegelProof _ by rwa [sym_of_isSymm a1.1], by
       simpa only [cF] using a2⟩
     rw [sF, sym_of_isSymm a1.1] at this
     exact ⟨a1, eqv_trans (e1 i j) (eqv_mono this (hUpBetaMem i j) a1
@@ -519,7 +519,7 @@ theorem approximable_reduction_holds (en : SiegelQuadraticNormComparisons) (l1 :
         have a1 := congrArg tau2 (component_action_eq_rho_action intCast_mulVec_eq hAnalyticInput9 hRegular18 (T i) (hBetaMemS i u hu) j)
         rw [(action_mem_mixed_and_compat routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec ((intCast_mulVec_eq.grp _).2.2 j) (principal_block_mem_domain intCast_mulVec_eq hRegular18 (hBetaMemS i u hu) j)).2.1, h1] at a1
         rw [(P0.remaining_condition i).2.2 u hu, act5, hSymRestrict]
-        exact congrArg projective_chart_result_of_embedding a1).2.2.1 rfl
+        exact congrArg upperTriangularCoords a1).2.2.1 rfl
     exact ⟨sym b, b1, ((continuous_sym2.tendsto b).comp first_index_card_le_two_pow_T).congr fun t => hSymRestrict _⟩
   · have a1 : Eqv (K * K * (K * K)) (up (lam + 1) (principalSymmetricBlock j (σ 0).1)) (act2 (ρ j γ).1 (up (lam + 1) (principalSymmetricBlock j (σ 0).1))) := by
       rcases hγ with hγ | ⟨i, rfl⟩

@@ -87,11 +87,11 @@ theorem assemble_edge_root_alternatives : SingleRootAssembly := by
   · refine ReciprocalEdgeAlternatives.small hExceptional8 hG hCS hOddLine hEvenCase hSE hQF htop hLamPos24 hle ha hk ?_ hnum
     rintro rfl ⟨r, rfl⟩
     exact hden ⟨Rat.den_one, r, rfl⟩
-  · obtain ⟨swappedMu, hm⟩ := hSM f lam μ a htop hLamPos24 ha
+  · obtain ⟨hSwappedMaxWeight, hm⟩ := hSM f lam μ a htop hLamPos24 ha
     have hlt : 1 / lam < 1 := by rw [div_lt_one hLamPos24]; exact hgt
     refine ReciprocalEdgeAlternatives.transfer_edge_alternatives_from_swap hPowerSaving2 hT hST hLamPos24 ha ?_
     rw [← hm]
-    refine ReciprocalEdgeAlternatives.small hExceptional8 hG hCS hOddLine hEvenCase hSE hQF swappedMu (by positivity) hlt.le
+    refine ReciprocalEdgeAlternatives.small hExceptional8 hG hCS hOddLine hEvenCase hSE hQF hSwappedMaxWeight (by positivity) hlt.le
       (Real.rpow_pos_of_pos ha _) (hm ▸ hk) (fun h => absurd h hlt.ne)
       (ReciprocalEdgeAlternatives.swap_excludes_rational_power_case hLamPos24 ha hden)
 

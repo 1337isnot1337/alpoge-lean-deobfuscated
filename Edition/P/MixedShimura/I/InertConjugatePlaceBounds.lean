@@ -83,7 +83,7 @@ lemma conjugate_place_bound_of_orbit_card (A : Siegel2.ValuationGaloisDescent.is
     rw [← Set.ncard_eq_toFinset_card _ hOrbitFinite2]
     refine add_le_add le_rfl ((mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCardLe68) (by positivity)).trans_eq ?_)
     push_cast; ring
-lemma discriminant_estimates_le_bound {h L s σ δ n B C BoundedFrobeniusPrime logTerm5 heightThreshold W : ℝ} {c : ℕ} (h0 : 0 ≤ h) (hLNonneg21 : 0 ≤ L) (n0 : 0 ≤ n) (importedConstantZero : 0 < B) (hDeltaPos14 : 1 ≤ δ) (hLambdaNonneg4 : 0 ≤ heightThreshold)
+lemma le_mul_pow_of_coupled_bounds {h L s σ δ n B C BoundedFrobeniusPrime logTerm5 heightThreshold W : ℝ} {c : ℕ} (h0 : 0 ≤ h) (hLNonneg21 : 0 ≤ L) (n0 : 0 ≤ n) (hBPos : 0 < B) (hDeltaPos14 : 1 ≤ δ) (hLambdaNonneg4 : 0 ≤ heightThreshold)
     (hWNonneg16 : 0 ≤ W) (hSLeDelta2 : s ≤ δ) (hσ : σ ≤ (1 + 4 * |C|) / B) (hB : 2 * |BoundedFrobeniusPrime| * (n ^ 3 * (1 + 4 * |C|) + n) ≤ B)
     (e1 : L ≤ logTerm5 * δ ^ 2 + (s * heightThreshold + n ^ 3 * (h * σ + s * (W * δ ^ (2 * c)))))
     (e3 : h ≤ BoundedFrobeniusPrime * (L + n * (h / B + W * δ ^ (2 * c)) + δ)) :
@@ -106,14 +106,14 @@ lemma discriminant_estimates_le_bound {h L s σ δ n B C BoundedFrobeniusPrime l
     have hDivRearrange : n ^ 3 * h * ((1 + 4 * |C|) / B) = n ^ 3 * (1 + 4 * |C|) * (h / B) := by ring
     linarith
   have a1 := e3.trans (mul_le_mul (le_abs_self BoundedFrobeniusPrime) hSumUpperBound (by positivity) (abs_nonneg _))
-  have a2 := mul_le_mul_of_nonneg_right hB (div_nonneg h0 importedConstantZero.le)
-  rw [mul_div_cancel₀ _ importedConstantZero.ne'] at a2
+  have a2 := mul_le_mul_of_nonneg_right hB (div_nonneg h0 hBPos.le)
+  rw [mul_div_cancel₀ _ hBPos.ne'] at a2
   have a3 := mul_le_mul_of_nonneg_left hDeltaLeZ n0
   linarith
 
 lemma isSymmSub_bot : depth4 (⊥ : Sub r) := fun S x => by rw [(Submodule.mem_bot ℚ).1 x]; exact isSymm_zero
 lemma framework_assembly (l : auxiliaryForms) {M N : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {p T : CoordinateFamily (g + r)} (pm : p ∈ siegelBlockMatrices g r)
-    (AuxiliaryBounds : T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p) (s : SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ beta2 ⊥ T) N) : D.KernelTestBounds (D.toFamily2 p) N := by
+    (AuxiliaryBounds : T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p) (s : SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ beta2 ⊥ T) N) : D.KernelTestBounds (D.toFamily2 p) N := by
   obtain ⟨a1, a2⟩ := normalizer_admissible_and_hull_le l isSymmSub_bot AuxiliaryBounds.1
   have le : modular_uniform_below_budget g ⊥ ≤ modular_uniform_below_budget g 𝔲 := by
     unfold modular_uniform_below_budget
@@ -127,9 +127,9 @@ lemma framework_assembly (l : auxiliaryForms) {M N : ℕ} {𝔲 : Sub r} (D : As
 lemma left_independent_input_proof {M c : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {V : Set (CoordinateFamily (g + r))} {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) {X C : ℝ}
     (hTwoLe19 : 2 ≤ X) (bounded_family_statement_holds : ∀ s ∈ siegelBlockMatrices g r, ∀ (k N : ℕ) (S : Finset (CoordinateFamily (g + r))), 1 ≤ N →
       (∀ p ∈ S, p ∈ V ∧ F.dim (siegelBlockMatrices g r) D.coordForm (D.toFamily2 p) = k ∧ ∃ 𝔥, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s p) ∧ SizeAtMost2 𝔥 N ∧
-        ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) → (∀ p ∈ S, ∀ q ∈ S, Orthogonal2 (D.θ p) (D.θ q) → p = q) →
+        ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) → (∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (D.θ p) (D.θ q) → p = q) →
       C * (N : ℝ) ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < S.card → ∃ p ∈ S, D.IsOptimalAt V p) (S : Finset (Fin D.n × Fin D.n → ℂ))
-    (hS : ∀ a ∈ S, ∃ T', T' ∈ V ∧ D.complexDimension2 (D.toFamily2 T') = D.complexDimension2 (D.toFamily2 T) ∧ ¬ D.IsOptimalAt V T' ∧ mem_roots_map_of_eval_eq_zero (D.θ T') = a ∧ smallAdmissibleCorrespondence 𝔲 ((X ^ 2) ^ c) T T') :
+    (hS : ∀ a ∈ S, ∃ T', T' ∈ V ∧ D.complexDimension2 (D.toFamily2 T') = D.complexDimension2 (D.toFamily2 T) ∧ ¬ D.IsOptimalAt V T' ∧ coordinateRatio (D.θ T') = a ∧ smallAdmissibleCorrespondence 𝔲 ((X ^ 2) ^ c) T T') :
     (S.card : ℝ) ≤ |C| * X := by
   classical
   choose! f hAtZero3 f1 hConstraint f2 hChoiceSpec5 using hS
@@ -151,7 +151,7 @@ lemma left_independent_input_proof {M c : ℕ} {𝔲 : Sub r} (D : AsympMonotone
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 h
     exact hConstraint a ha jp
 lemma finrank_adjoin_ratios_le (A : Siegel2.ValuationGaloisDescent.isAutomorphismMatrix) (E : Subfield ℂ) [FiniteDimensional ℚ E] (K : ComplexSubfield) [NumberField K] (hSubfield : ∀ ⦃a⦄, a ∈ E → a ∈ K)
-    {κ : Type} [Fintype κ] {x : κ → ℂ} {d : ℕ} (dl : F.BoundedAlgebraicDegree E d x) {ξ : κ × κ → ℂ} (hξ : ξ = mem_roots_map_of_eval_eq_zero x) : 1 ≤ d ∧
+    {κ : Type} [Fintype κ] {x : κ → ℂ} {d : ℕ} (dl : F.BoundedAlgebraicDegree E d x) {ξ : κ × κ → ℂ} (hξ : ξ = coordinateRatio x) : 1 ≤ d ∧
       ∃ (k : ComplexSubfield) (_ : NumberField k), k = K ⊔ IntermediateField.adjoin ℚ (Set.range ξ) ∧
         Module.finrank ℚ k ≤ d * Module.finrank ℚ K := by
   obtain ⟨L, fL, hLBound, hL⟩ := dl
@@ -169,8 +169,8 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
     MixedShimura2.LargeGaloisOrbitStatement everyAtom := by
   classical
   intro g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (b.frobBase g) (FrobeniusData.conj2 (b.frobStep g) (FrobeniusData.conj2 (tensorInput g) (FrobeniusData.conj2 (geometricInput g)
-    (FrobeniusData.conj2 (hb g) (FrobeniusData.conj2 (radius2 g) (lc g))))))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (EventuallyOnPositiveMultiples.conj2 (b.frobStep g) (EventuallyOnPositiveMultiples.conj2 (tensorInput g) (EventuallyOnPositiveMultiples.conj2 (geometricInput g)
+    (EventuallyOnPositiveMultiples.conj2 (hb g) (EventuallyOnPositiveMultiples.conj2 (radius2 g) (lc g))))))) ?_
   rintro M M0 ⟨⟨c₀, 𝒯, hg⟩, al, hLevelEight, bounded_family_statement_holds, hb, radius2, lc⟩ r 𝔲 D E V hDCond hECond hV -
   have A := Siegel2.ValuationGaloisDescent.isAut_of G.f.fieldTag
   have hu : depth4 𝔲 := D.symm
@@ -202,17 +202,17 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
   have pm : p ∈ siegelBlockMatrices g r := by obtain ⟨_, -, rfl⟩ := hV; exact hp.1
   obtain ⟨T, AuxiliaryBounds, nm, hn⟩ := hn p pm
   have hT := AuxiliaryBounds.1
-  have hThetaSeparated : Orthogonal2 (D.θ p) (D.θ T) := (D.sep p pm T hT).2 (mem_orbit_hull _ AuxiliaryBounds)
+  have hThetaSeparated : NonzeroScalarProportional (D.θ p) (D.θ T) := (D.sep p pm T hT).2 (mem_orbit_hull _ AuxiliaryBounds)
   obtain ⟨-, hDependence3⟩ := (hModelAux (RingEquiv.refl ℂ) rfl).2 p T ⟨pm, hT, hThetaSeparated⟩
   obtain ⟨cardWitness, hCardSpec⟩ := (hDependence3 E fun _ _ => rfl).2 V hV
-  obtain ⟨ξ, hξ⟩ : ∃ ξ, ξ = mem_roots_map_of_eval_eq_zero (D.θ T) := ⟨_, rfl⟩
+  obtain ⟨ξ, hξ⟩ : ∃ ξ, ξ = coordinateRatio (D.θ T) := ⟨_, rfl⟩
   obtain ⟨d1, k, _, hk, hFieldSpec⟩ := finrank_adjoin_ratios_le A E K hSubfield dl (hξ.trans (ratios_eq_of_proportional hThetaSeparated))
   have mk : ∀ i, ξ i ∈ k := fun i => hk ▸ mem_sup_adjoin_range K ξ i
   subst hξ
   have hKLeK : K ≤ k := hk ▸ le_sup_left
   obtain ⟨hPowerAux3, hCardLe68⟩ := hn k (hKLeK hValueMemK) mk
-  let ξ := mem_roots_map_of_eval_eq_zero (D.θ T)
-  let η := mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)
+  let ξ := coordinateRatio (D.θ T)
+  let η := coordinateRatio (MixedShimura2.co M T)
   obtain ⟨k₁, _, hFieldLe, hEtaMem, hFieldExtension⟩ : ∃ (k₁ : ComplexSubfield) (_ : NumberField k₁), k ≤ k₁ ∧ (∀ i, η i ∈ k₁) ∧
       Module.finrank ℚ k₁ ≤ n * Module.finrank ℚ k := ⟨_, numberField_sup_adjoin_range k hPowerAux3, le_sup_left, mem_sup_adjoin_range k η, finrank_sup_adjoin_le_of_orbit_bound A k hPowerAux3 hCardLe68⟩
   obtain ⟨y, hy⟩ : ∃ y, specializationData4 M T k₁ y := ⟨fun i => ⟨η i, hEtaMem i⟩, hT, hFieldLe (hKLeK hValueMemK), fun _ => rfl⟩
@@ -222,7 +222,7 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
     obtain ⟨s1, s2, hShiftSpec⟩ := sup_admissible_and_rank_increase l hu n1 hIdealCondition
     refine hNotRight ⟨σ, T', _, fun a ha => hσ a (hSubfield ha), ⟨pm, powAct.2.1, proportional_of_coordinate_ratios_eq (fun z => D.discriminant_ne_zero_of_adjoint pm (funext fun i => by
       simpa using congrFun z i)) ?_⟩, s1, le_sup_left, s2, hShiftSpec hIdealProperty, budget_mono2 (hAuxConst 𝔫 radius n1.2.1 hIdealBound) (Nat.le_add_left _ _)⟩
-    rw [ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct), ratios_eq_of_proportional hThetaSeparated]; ext i; simp [mem_roots_map_of_eval_eq_zero]
+    rw [ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct), ratios_eq_of_proportional hThetaSeparated]; ext i; simp [coordinateRatio]
   obtain ⟨hOrbitFinite, hOrbitCardLeFinrank⟩ := orbit_finite_and_card_le_finrank K k mk
   let δ := Module.finrank ℚ k
   have hDeltaPos14 : 1 ≤ δ := Module.finrank_pos
@@ -234,7 +234,7 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
   have hPowLeTwoDelta : (2 : ℝ) ^ I ≤ 2 * δ := by
     rw [pow_succ']; exact_mod_cast Nat.mul_le_mul_left 2 (Nat.pow_log_le_self 2 (by omega))
   obtain ⟨j, hj, sj⟩ := exists_dyadic_scale_sum_le 𝒮 (fun i baseHom2 => ∃ T', (∃ σ : ℂ ≃+* ℂ, (∀ a ∈ K, σ a = a) ∧ F.GaloisRelated (siegelBlockMatrices g r) (MixedShimura2.co M) σ T T') ∧
-      mem_roots_map_of_eval_eq_zero (D.θ T') = baseHom2 ∧ smallAdmissibleCorrespondence 𝔲 (((B * 2 ^ i) ^ 2) ^ c) T T') |C| B I (by linarith) (abs_nonneg C) (fun i S _ hS => left_independent_input_proof D hT (A2 i).1 bounded_family_statement_holds S fun a ha => by
+      coordinateRatio (D.θ T') = baseHom2 ∧ smallAdmissibleCorrespondence 𝔲 (((B * 2 ^ i) ^ 2) ^ c) T T') |C| B I (by linarith) (abs_nonneg C) (fun i S _ hS => left_independent_input_proof D hT (A2 i).1 bounded_family_statement_holds S fun a ha => by
     obtain ⟨T', ⟨σ, hσ, powAct⟩, e, nb⟩ := hS a ha
     obtain ⟨e', hDependence3⟩ := (hModelAux σ (hFixEx σ hσ)).2 T _ (gradedTranslate_theta_of_co D powAct)
     obtain ⟨v, j⟩ := (hDependence3 E fun a ha => hσ a (hSubfield ha)).2 V hV
@@ -254,8 +254,8 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
       refine conjugate_place_bound_of_orbit_card A wt K k k' hk hPos13 exists_unramified_level hPowerAux3 hCardLe68 s0 hKLe18 hConjMem6 (by positivity) fun σ s1 s2 k₃ _ hShiftInput rho_inv_mul_rho hFieldInput => ?_
       generalize j _ = i at indexWitness hIndexSpec ⊢
       obtain ⟨T', -, -, powAct⟩ := b.hThetaSum g r M M0 hg.is_galois_of_algebraic_alg_closed _ (hFixEx _ s1) T hT
-      have e' : mem_roots_map_of_eval_eq_zero (D.θ T') = fun a => σ₀ (ξ a) := (ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct)).trans (funext s2)
-      have e'' : mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = fun a => σ (η a) := ratios_eq_of_galois_translate powAct
+      have e' : coordinateRatio (D.θ T') = fun a => σ₀ (ξ a) := (ratios_eq_of_galois_translate (gradedTranslate_theta_of_co D powAct)).trans (funext s2)
+      have e'' : coordinateRatio (MixedShimura2.co M T') = fun a => σ (η a) := ratios_eq_of_galois_translate powAct
       have p1 : specializationData4 M T k₃ fun a => ⟨η a, rho_inv_mul_rho a⟩ := ⟨hT, hShiftInput (hKLeK hValueMemK), fun _ => rfl⟩
       have p2 : specializationData4 M T' k₃ fun a => ⟨_, hFieldInput a⟩ := ⟨powAct.2.1, hShiftInput (hKLeK hValueMemK), fun a => (congrFun e'' a).symm⟩
       have le : ht (k := k₃) (fun a => ⟨η a, rho_inv_mul_rho a⟩) / (B * 2 ^ i) ^ 2 + ((B * 2 ^ i) ^ 2) ^ c ≤
@@ -268,11 +268,11 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
       · obtain ⟨_, hRadius⟩ := radius2 _ (A2 i).2
         exact ((hRadius 𝔲 T T' k₃ _ _ hu p1 p2).1.resolve_right fun x => hPolar ⟨T', ⟨_, s1, powAct⟩, e', x⟩).mono
           (fun O x => ⟨x, trivial⟩) le
-  have importedConstantZero : 0 < B := by linarith
+  have hBPos : 0 < B := by linarith
   have e2 : LaurentPoly k (DiagonalTorsion M 𝔲 T) (n * (ht y / B + Y)) := ((wt k).2.2.2 k₁ _ _ n hFieldLe).2 hFieldExtension
     (((hRadius2 𝔲 T T k₁ y y hu hy hy).2.resolve_right (hConjugateExclusion (RingEquiv.refl ℂ) T (fun _ _ => rfl) ⟨hT, hT, 1, one_ne_zero,
       (one_smul _ _).symm⟩)).mono (fun O x => ⟨⟨RingEquiv.refl ℂ, fun a _ _ => by simp, rfl⟩, trivial, .inr x⟩)
-      (add_le_add (div_le_div_of_nonneg_left hYProperty importedConstantZero (by rw [pow_zero, mul_one]; nlinarith)) (ValuationGaloisDescent 0 (Nat.zero_le _))))
+      (add_le_add (div_le_div_of_nonneg_left hYProperty hBPos (by rw [pow_zero, mul_one]; nlinarith)) (ValuationGaloisDescent 0 (Nat.zero_le _))))
   have e3 := hb T (cardWitness.1 hp) k k₁ y _ hKLeK (hKLeK hValueMemK) mk hy nm (fun Φ a1 a2 a3 hMulLeftLe => by
     by_contra! x
     have := hLevelEight r 𝔲 D V Φ hV' a1 a3 hMulLeftLe (by rwa [a2])
@@ -280,7 +280,7 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
   have hLogDiscrNonneg : 0 ≤ logRootDiscriminant2 k := div_nonneg (Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero k))) (Nat.cast_nonneg _)
   simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum] at e1
   rw [hY] at e1 e3
-  have hAuxBound := discriminant_estimates_le_bound hYProperty hLogDiscrNonneg (Nat.cast_nonneg n) importedConstantZero (Nat.one_le_cast.2 hDeltaPos14) (Real.log_natCast_nonneg N) (by positivity)
+  have hAuxBound := le_mul_pow_of_coupled_bounds hYProperty hLogDiscrNonneg (Nat.cast_nonneg n) hBPos (Nat.one_le_cast.2 hDeltaPos14) (Real.log_natCast_nonneg N) (by positivity)
     (Nat.cast_le.2 cS) sj hB e1 e3
   rw [← hH] at hAuxBound
   obtain ⟨N', s1, s2⟩ := lc T k₁ y hy

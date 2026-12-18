@@ -1,7 +1,9 @@
 /- Reading edition
 Defines projective varieties, function fields, regularity conditions and criteria for
 general type using pluricanonical forms over valuation subrings or local rings of model
-charts.
+charts. ImportedProjVariety and ImportedModel are defined here, not imported. The
+suffixed definition names carry archive indices. localRing2 is a set of fractions, not
+a ring.
 -/
 
 module
@@ -51,7 +53,7 @@ structure ImportedModel (k K : Type) [Field k] [Field K] [Algebra k K] where
   x : Fin (M + 1) → K
   x_zero : x 0 = 1
   x_ne : ∀ b, x b ≠ 0
-  auxProof : IntermediateField.adjoin k (Set.range x) = ⊤
+  coordinatesGenerateField : IntermediateField.adjoin k (Set.range x) = ⊤
 
 namespace ImportedModel
 

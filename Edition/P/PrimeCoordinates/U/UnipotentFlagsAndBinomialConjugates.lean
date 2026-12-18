@@ -1,7 +1,7 @@
 /- Reading edition
-Defines unipotent operators compatible with a graded flag and binomial conjugates by
-diagonal weights, computing their graded blocks via binomial coefficients and bounding how
-they shift upper tails.
+Uses binomialConjugate for a UnipotentFlag to prove a binomial block law for u. For
+an antitone flag P complementary to G.lowerTail and shifted by binomial operators,
+builds shift operators U and an additive family u forming a VectorFiltrationSystem.
 -/
 
 module
@@ -20,7 +20,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 structure UnipotentFlag (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (u w : M.toSubmoduleModel.endomorphismAlgebra) : Prop where
   anti : Antitone P
-  localPairScore : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) ≤ P (j - n)
+  binomial_shift : ∀ (n : ℕ) j, (P j).mapEnd (G.diagonal (binomialSequence K (-1) 0 n)) ≤ P (j - n)
   flag : ∀ i, (G.upperTail i).mapEnd u = P i
   mul_inv : u * w = 1
   inv_mul : w * u = 1
@@ -30,8 +30,8 @@ structure UnipotentFlag (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (u w : M
 
 def binomialConjugate (G : IntegerGrading M) (u : M.toSubmoduleModel.endomorphismAlgebra) (n : ℕ) :
     M.toSubmoduleModel.endomorphismAlgebra :=
-  ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, G.subst_computed_inputs (binomialSequence K (-1) 0 p.1) * u *
-      G.subst_computed_inputs (binomialSequence K 1 0 p.2)
+  ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, G.diagonal (binomialSequence K (-1) 0 p.1) * u *
+      G.diagonal (binomialSequence K 1 0 p.2)
 
 variable {G : IntegerGrading M} {P : ℤ → M.Sub Unit} {u w : M.toSubmoduleModel.endomorphismAlgebra}
 
@@ -58,7 +58,7 @@ theorem upperTail_map_binomialConjugate_le (n : ℕ) (j : ℤ) : (G.upperTail j)
     rw [SubmoduleModel.Sub.mapEnd_mul, SubmoduleModel.Sub.mapEnd_mul]
     refine (SubmoduleModel.Sub.map_end_mono _ ((SubmoduleModel.Sub.map_end_mono _ (stab_diagonal_upperTail G _ j)).trans
         (h.flag j).le)).trans ?_
-    exact (h.localPairScore p.1 j).trans (h.anti
+    exact (h.binomial_shift p.1 j).trans (h.anti
       (by have := Finset.HasAntidiagonal.mem_antidiagonal.1 hp; omega))
   rw [SubmoduleModel.Sub.mapEnd_mul]
   refine (SubmoduleModel.Sub.map_end_mono w le).trans ?_
@@ -89,15 +89,15 @@ theorem block_u_proj_u (n : ℕ) (a b : ℤ) : G.π a * u * G.π (b - n) * u * G
   rw [← block_binomialConjugate, hConjugateFactorization, mul_assoc _ (G.π (b - n)) (w * _ * _), ← lead]
   noncomm_ring
 
-theorem exists_edge_slope_lower_bound (α : K) : ∃ f : M.toSubmoduleModel.endomorphismAlgebra,
+theorem exists_scaled_graded_blocks (α : K) : ∃ f : M.toSubmoduleModel.endomorphismAlgebra,
     ∀ a b, G.π a * f * G.π b = α ^ (b - a).toNat • (G.π a * u * G.π b) := by
   rcases eq_or_ne α 0 with rfl | hα
   · refine ⟨1, fun a b => ?_⟩
     rcases lt_trichotomy a b with hab | rfl | hab
-    · rw [mul_one, G.trace_zero_on_real_span a b hab.ne, zero_pow (by omega), zero_smul]
+    · rw [mul_one, G.orthogonal_proj a b hab.ne, zero_pow (by omega), zero_smul]
     · simp [h.diag, G.idem]
-    · rw [mul_one, G.trace_zero_on_real_span a b hab.ne', h.up a b hab, smul_zero]
-  · refine ⟨G.subst_computed_inputs (fun i => α ^ (-i)) * u * G.subst_computed_inputs fun i => α ^ i, fun a b => ?_⟩
+    · rw [mul_one, G.orthogonal_proj a b hab.ne', h.up a b hab, smul_zero]
+  · refine ⟨G.diagonal (fun i => α ^ (-i)) * u * G.diagonal fun i => α ^ i, fun a b => ?_⟩
     rw [block_diag_mul_diag]
     rcases lt_or_ge b a with hb | hb
     · rw [h.up a b hb, smul_zero, smul_zero]
@@ -143,10 +143,10 @@ structure VectorFiltrationSystem (G : IntegerGrading M) (P : ℤ → M.Sub Unit)
   up : ∀ α i j, j < i → G.π i * u α * G.π j = 0
   add : ∀ α β, u (α + β) = u α * u β
   flag : ∀ i, (G.upperTail i).mapEnd (u 1) = P i
-  diagonal_equalizer_stable : ∀ T, (∀ i, Stab (G.π i) T) → (∀ i, IsSplitAlong (P i) (G.lowerTail i) T) → ∀ l, Stab (U l) T
+  stab_shift_of_split : ∀ T, (∀ i, Stab (G.π i) T) → (∀ i, IsSplitAlong (P i) (G.lowerTail i) T) → ∀ l, Stab (U l) T
 
-theorem exists_rounded_family (G : IntegerGrading M) {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.lowerTail i))
-    (k : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) ≤ P (j - n)) : ∃ U u,
+theorem exists_vectorFiltrationSystem (G : IntegerGrading M) {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.lowerTail i))
+    (k : ∀ (n : ℕ) j, (P j).mapEnd (G.diagonal (binomialSequence K (-1) 0 n)) ≤ P (j - n)) : ∃ U u,
         VectorFiltrationSystem G P U u := by
   obtain ⟨G', ge, lt⟩ := exists_grading_with_upperTails G anti c
   obtain ⟨u, hu⟩ := G.exists_compatible_realization G'.π
@@ -154,7 +154,7 @@ theorem exists_rounded_family (G : IntegerGrading M) {P : ℤ → M.Sub Unit} (a
   have h : UnipotentFlag G P u w := ⟨anti, k, fun i => (upperTail_map_eq lt hu i).trans (ge i),
     mul_eq_one_of_proj (fun i => (lt i).symm) hw hu, mul_eq_one_of_proj lt hu hw, fun _ _ => block_u_eq_zero_of_lt lt hu,
     fun _ _ => block_w_eq_zero_of_lt lt hw, block_u_diag lt hu⟩
-  choose f hf using h.exists_edge_slope_lower_bound
+  choose f hf using h.exists_scaled_graded_blocks
   choose U hU using fun l : ℕ => G.exists_compatible_realization fun j => G.π (j - l) * u
   refine ⟨U, f, G.ext_mul_proj fun j => ?_, fun i l => G.ext_mul_proj fun j => ?_, fun α i l => ?_, fun α i j hij => ?_,
     h.map_add_eq_mul_of_graded_blocks hf, fun i => ?_, fun T hT hP l => G.stab_of_stab_blocks fun i j => ?_⟩
@@ -162,7 +162,7 @@ theorem exists_rounded_family (G : IntegerGrading M) {P : ℤ → M.Sub Unit} (a
   · rw [mul_assoc, mul_assoc, hU, ← mul_assoc, ← mul_assoc]
     rcases eq_or_ne (i + l) j with rfl | hj
     · rw [G.idem (i + l), hU, add_sub_cancel_right, G.idem]
-    · rw [G.trace_zero_on_real_span _ _ hj, G.trace_zero_on_real_span i _ (by omega), zero_mul, zero_mul, mul_zero]
+    · rw [G.orthogonal_proj _ _ hj, G.orthogonal_proj i _ (by omega), zero_mul, zero_mul, mul_zero]
   · rw [hf, hU, add_sub_cancel_left, add_sub_cancel_right, Int.toNat_natCast]
   · rw [hf, h.up i j hij, smul_zero]
   · rw [← h.flag, ext_blocks G (f := f 1) (g := u) fun a b => by rw [hf, one_pow, one_smul]]

@@ -16,8 +16,8 @@ variable {g : ℕ}
 theorem map_ofReal_mul3 {l m n : Type} [Fintype m] (A : Matrix l m ℝ) (B : Matrix m n ℝ) :
     (A * B).map ofReal = A.map ofReal * B.map ofReal := Matrix.map_mul (f := ofRealHom)
 theorem map_ofReal_one {n : Type} [DecidableEq n] : (1 : Matrix n n ℝ).map ofReal = 1 := Matrix.map_one _ ofReal_zero ofReal_one
-def discriminant_estimates_le_bound (u : MatrixFamily g ℝ) (τ : CoordinateFamily g) : CoordinateFamily g := (u.map ofReal).toBlocks₁₁ * τ + (u.map ofReal).toBlocks₁₂
-theorem mul_fromRows (u : MatrixFamily g ℝ) (τ : CoordinateFamily g) : u.map ofReal * fromRows τ (1 : CoordinateFamily g) = fromRows (discriminant_estimates_le_bound u τ) (automorphyDenominator u τ) := by
+def actionNumerator (u : MatrixFamily g ℝ) (τ : CoordinateFamily g) : CoordinateFamily g := (u.map ofReal).toBlocks₁₁ * τ + (u.map ofReal).toBlocks₁₂
+theorem mul_fromRows (u : MatrixFamily g ℝ) (τ : CoordinateFamily g) : u.map ofReal * fromRows τ (1 : CoordinateFamily g) = fromRows (actionNumerator u τ) (automorphyDenominator u τ) := by
   conv_lhs => rw [← fromBlocks_toBlocks (u.map ofReal)]
   rw [fromBlocks_mul_fromRows, mul_one, mul_one]; rfl
 theorem fromCols_mul_J_mul_fromRows (A B : CoordinateFamily g) : fromCols A (1 : CoordinateFamily g) * J (Fin g) ℂ * fromRows B (1 : CoordinateFamily g) = B - A := by
@@ -41,7 +41,7 @@ theorem symplecticAction_properties (l1 : Siegel2.coefficientNorm2) {u : MatrixF
   have s := SymplecticGroup.mem_iff'.1 hu
   have hInvCancel : u⁻¹.map ofReal * (u.map ofReal * fromRows τ (1 : CoordinateFamily g)) = fromRows τ (1 : CoordinateFamily g) := by
     rw [← Matrix.mul_assoc, ← map_ofReal_mul3, nonsing_inv_mul _ d, map_ofReal_one, Matrix.one_mul]
-  have e : (u * hcLe2 τ * u⁻¹).map ofReal * fromRows (discriminant_estimates_le_bound u τ) (automorphyDenominator u τ) = I • fromRows (discriminant_estimates_le_bound u τ) (automorphyDenominator u τ) := by
+  have e : (u * hcLe2 τ * u⁻¹).map ofReal * fromRows (actionNumerator u τ) (automorphyDenominator u τ) = I • fromRows (actionNumerator u τ) (automorphyDenominator u τ) := by
     rw [← mul_fromRows, map_ofReal_mul3, map_ofReal_mul3, Matrix.mul_assoc, hInvCancel, Matrix.mul_assoc, (c _).2 rfl, Matrix.mul_smul]
   have p' : (-(J (Fin g) ℝ * (u * hcLe2 τ * u⁻¹))).PosDef := by
     convert p.conjTranspose_mul_mul_same (B := u⁻¹)
@@ -55,10 +55,10 @@ theorem symplecticAction_properties (l1 : Siegel2.coefficientNorm2) {u : MatrixF
   have hBlockPosDef : Y.toBlocks₂₁.PosDef := by
     convert p'.submatrix Sum.inl_injective using 1
     ext i j; simp [J, mul_apply, toBlocks₂₁, one_apply]
-  have e2 : Y.toBlocks₂₁.map ofReal * discriminant_estimates_le_bound u τ + Y.toBlocks₂₂.map ofReal * automorphyDenominator u τ = I • automorphyDenominator u τ := by
+  have e2 : Y.toBlocks₂₁.map ofReal * actionNumerator u τ + Y.toBlocks₂₂.map ofReal * automorphyDenominator u τ = I • automorphyDenominator u τ := by
     rw [← fromBlocks_toBlocks (Y.map ofReal), fromBlocks_mul_fromRows] at e
     exact congrArg toRows₂ e
-  obtain ⟨σ, hSigmaEq, hSigmaIm⟩ : ∃ σ : CoordinateFamily g, discriminant_estimates_le_bound u τ = σ * automorphyDenominator u τ ∧ σ.map im = Y.toBlocks₂₁⁻¹ :=
+  obtain ⟨σ, hSigmaEq, hSigmaIm⟩ : ∃ σ : CoordinateFamily g, actionNumerator u τ = σ * automorphyDenominator u τ ∧ σ.map im = Y.toBlocks₂₁⁻¹ :=
     ⟨I • Y.toBlocks₂₁⁻¹.map ofReal - (Y.toBlocks₂₁⁻¹ * Y.toBlocks₂₂).map ofReal, by
       rw [map_ofReal_mul3, sub_mul, smul_mul_assoc, ← mul_smul_comm, ← e2, mul_add, mul_assoc, add_sub_cancel_right, ← mul_assoc,
         ← map_ofReal_mul3, nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).1 hBlockPosDef.isUnit), map_ofReal_one, one_mul], by ext; simp⟩
@@ -104,7 +104,7 @@ theorem bounded_theta_action_matrices (l1 : Siegel2.coefficientNorm2) : BoundedT
     exact SymplecticGroup.mem_iff'.2 this
   · have := mul_fromRows 1 τ
     rw [map_ofReal_one, Matrix.one_mul, fromRows_ext_iff] at this
-    change discriminant_estimates_le_bound 1 τ * _ = _
+    change actionNumerator 1 τ * _ = _
     rw [← this.1, ← this.2, inv_one, mul_one]
   have a : ∀ A B : CoordinateFamily g, ∀ i j, Differentiable ℂ fun x : Fin g → Fin g → ℂ => (A * Matrix.of x + B) i j := fun A B i j => by
     simp only [Matrix.add_apply, mul_apply, of_apply]
@@ -122,11 +122,11 @@ theorem bounded_theta_action_matrices (l1 : Siegel2.coefficientNorm2) : BoundedT
   · obtain ⟨q, c1, c2, hSpec⟩ := symplecticAction_properties l1 hu h
     refine ⟨c1, c2, hSpec, fun v _ => ?_⟩
     have := mul_fromRows (v * u) τ
-    rw [map_ofReal_mul3, Matrix.mul_assoc, mul_fromRows, ← nonsing_inv_mul_cancel_right _ (discriminant_estimates_le_bound u τ) q] at this
+    rw [map_ofReal_mul3, Matrix.mul_assoc, mul_fromRows, ← nonsing_inv_mul_cancel_right _ (actionNumerator u τ) q] at this
     nth_rewrite 3 [← one_mul (automorphyDenominator u τ)] at this
     rw [← fromRows_mul, ← Matrix.mul_assoc, mul_fromRows, fromRows_mul, fromRows_ext_iff] at this
     refine ⟨?_, this.2.symm⟩
-    change discriminant_estimates_le_bound _ _ * _ = discriminant_estimates_le_bound _ _ * _
+    change actionNumerator _ _ * _ = actionNumerator _ _ * _
     rw [← this.1, ← this.2, Matrix.mul_inv_rev, mul_assoc, mul_nonsing_inv_cancel_left _ _ q]
     rfl
 

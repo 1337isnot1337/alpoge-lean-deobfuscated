@@ -12,7 +12,7 @@ open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels MetricCone
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input invLogPow)
+open ArithmeticCore.Scale3 (logT tOfScale invLogPow)
 open ArithmeticCore.E.Admissible9 (hasLevelRealization ScaleAssumptions PairedLevelSystems levelApproxInvariant)
 
 namespace initialApproxOfPreliminaries
@@ -23,9 +23,9 @@ variable [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : �
 theorem good_approx_of_preliminary_induction (num : Admissible9.PrimeParameterBounds) (zero : Admissible9.InitialColumn) (succ : Admissible9.SuccessorColumn)
     (small : Admissible9.DiagonalApproximation) (𝒮 : ArithmeticCore.Scale3.StructuralData A n 10 s) (hA : d.DegreeEstimates C)
     (adm : ScaleAssumptions n 6 s)
-    (hLevelRealization : ∀ p, hasLevelRealization (𝒮 p)) {j : ℕ} (hj : j ≤ n) (V : SampleDomain → ℤ) (hV : SizeParams s n 10 V)
+    (hLevelRealization : ∀ p, hasLevelRealization (𝒮 p)) {j : ℕ} (hj : j ≤ n) (V : SampleDomain → ℤ) (hV : HasUniformPrimePowerApproximations s n 10 V)
     (sz : ∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (ex n j)) :
-    ∃ y, IsRat d y (encoding_of_combined_input s + 1) (s.lam ^ 256) ∧
+    ∃ y, IsRat d y (tOfScale s + 1) (s.lam ^ 256) ∧
         ArithmeticCore.Scale3.GoodApprox 𝒮 (invLogPow s 6) (invLogPow s 6) y (fun p => (𝒮 p).T.G j) V := by
   have pos := ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_scale_pos s adm.ok
   have e : ((s.lambdaNNReal : ℝ≥0) : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith [pos.1, pos.2.1])
@@ -33,7 +33,7 @@ theorem good_approx_of_preliminary_induction (num : Admissible9.PrimeParameterBo
       (L.G j).up n :=
     fun p => by rw [e]; exact hLevelRealization p
   choose D L link using low
-  let T : PairedLevelSystems 6 𝒮 := ⟨D, L, fun p => (exists_lp_isometry_of_opposite_pairs (num adm p).2.2.1).some, link⟩
+  let T : PairedLevelSystems 6 𝒮 := ⟨D, L, fun p => (nonempty_orderedLevels (num adm p).2.2.1).some, link⟩
   have all : ∀ k j, k ≤ j → j ≤ n → levelApproxInvariant d T k j := fun k => by
     induction k with
     | zero => exact fun j _ hj => zero T hA adm j hj
@@ -56,16 +56,16 @@ theorem small_size_lifts : initialApproxOfPreliminaries := by
         s adm.ok
   obtain ⟨hFirst, hSecond, ⟨hΔ, -, hbase⟩, hti, ⟨pos, -⟩, hIndexJ⟩ := facts
   have hL := centeredCoord_nearly_uniform (J := s.J) (z := z) (by linarith) (by linarith) 0
-  have one : (1 : ℝ) ≤ s.base_proof n 10 := le_trans (one_le_mul_of_one_le_of_one_le
+  have one : (1 : ℝ) ≤ s.baseSizeBound n 10 := le_trans (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (by linarith [one_le_pow₀ (n := 10) hIndexJ])) (one_le_pow₀ hIndexJ)) hbase
   have size : Real.exp z ≤ s.budget n 10 (ex n j) :=
     calc Real.exp z ≤ Real.exp ((30 : ℕ) * s.logSizeBound n 10) := Real.exp_le_exp.2 (by exact_mod_cast hz')
-      _ = (s.base_proof n 10 : ℝ) ^ 30 := by rw [Real.exp_nat_mul, Sc.logSizeBound, Real.exp_log (by linarith)]
-      _ ≤ (s.base_proof n 10 : ℝ) ^ ex n j := pow_le_pow_right₀ one (by unfold ex; omega)
+      _ = (s.baseSizeBound n 10 : ℝ) ^ 30 := by rw [Real.exp_nat_mul, Sc.logSizeBound, Real.exp_log (by linarith)]
+      _ ≤ (s.baseSizeBound n 10 : ℝ) ^ ex n j := pow_le_pow_right₀ one (by unfold ex; omega)
       _ ≤ _ := by exact_mod_cast Nat.le_add_right _ 2
   obtain ⟨y, hy, hl⟩ := initialApproxOfPreliminaries.good_approx_of_preliminary_induction num zero succ small 𝒮 hA adm hLevelRealization hj _ (hSecond z _ hz hL)
     fun ω => (abs_centeredCoord_le_exp (by linarith) 0 ω).trans size
-  exact hFirst 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.up_symmetric j hj).eqv, (𝒮 p).T.generator_mono j hj⟩) hz hL hy hl
+  exact hFirst 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.G_equivariant j hj).eqv, (𝒮 p).T.G_le_partition j hj⟩) hz hL hy hl
     (by linarith [pos 6]) (by linarith)
 
 end ArithmeticCore.E.Lifting6
@@ -77,7 +77,7 @@ end
 noncomputable section
 namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input invLogPow residueRatio)
+open ArithmeticCore.Scale3 (logT tOfScale invLogPow residueRatio)
 
 private theorem five_mul_sub_four_step_le {R x u e r : ℝ} (hx : 1 ≤ x) (hu : 0 ≤ u) (he : e ≤ u) (hr : r ≤ R - 1) :
     e + r * ((5 * x - 4) * u + 4 * u) ≤ (5 * (R * x) - 4) * u := by
@@ -110,7 +110,7 @@ private theorem two_mul_le_geometric_radius {J Δ : ℝ} (hIndexJ : 1 ≤ J) (h�
 
 private theorem level_induction_scale_bounds [K : logT] {n : ℕ} [ArithmeticCore.Scale3.Control (n : ℝ)]
     [ArithmeticCore.Scale3.Control ((10 : ℕ) : ℝ)]
-    {s : Sc} (hs : logT.withinBounds s) : 16 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ≤ s.lam ∧ 20 ≤ s.logSizeBound n 10 ∧ 0 ≤ residueRatio s ∧
+    {s : Sc} (hs : logT.withinBounds s) : 16 ≤ tOfScale s ∧ tOfScale s ≤ s.lam ∧ 20 ≤ s.logSizeBound n 10 ∧ 0 ≤ residueRatio s ∧
       residueRatio s ≤ s.lam ∧ s.lam ^ 219 + residueRatio s * (n * (s.logSizeBound n 10 + 1)) ≤ s.lam ^ 256 ∧
           (n : ℝ) ≤ s.lam ∧
       s.lam ^ 530 ≤ s.J := by
@@ -181,10 +181,10 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
   have hNLeRSubOne : (N : ℝ) ≤ R - 1 := by
     have := Nat.floor_le (show 0 ≤ 2 * Real.log s.J + 3 by linarith [Real.log_nonneg hIndexJ])
     linarith
-  set u := inductionError (encoding_of_combined_input s) with hu
-  set v := √(encoding_of_combined_input s) with hWitness
+  set u := inductionError (tOfScale s) with hu
+  set v := √(tOfScale s) with hWitness
   have hFourLeV : 4 ≤ v := Real.le_sqrt_of_sq_le (by linarith)
-  have hVMulSelf : v * v = encoding_of_combined_input s := Real.mul_self_sqrt (by linarith)
+  have hVMulSelf : v * v = tOfScale s := Real.mul_self_sqrt (by linarith)
   have hVPos : 0 < v := by linarith
   have hUNonneg : 0 ≤ u := by
     rw [hu, inductionError, ← hWitness]
@@ -211,7 +211,7 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
   have hRPowBound : ∀ i ≤ n, 2 * R ^ i * L ≤ s.lam ^ 257 := fun i hi => by
     have h₁ : R ^ i ≤ R ^ n := pow_le_pow_right₀ hR1 hi
     have h₂ : 5 * R ^ n ≤ v := hR
-    have h₃ : v ≤ encoding_of_combined_input s := by nlinarith
+    have h₃ : v ≤ tOfScale s := by nlinarith
     have : 2 * R ^ i ≤ s.lam := by linarith
     calc 2 * R ^ i * L ≤ s.lam * L := by gcongr
       _ = s.lam ^ 257 := by rw [hL]; ring

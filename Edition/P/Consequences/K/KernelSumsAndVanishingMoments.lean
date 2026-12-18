@@ -19,8 +19,8 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisDat
   {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P)
 
 theorem basis_eval_sum {α : Type} (s : Finset α) (G : α → Fin (𝓑.m + 1) → P.L[X]) :
-    trivial_of_quartic_vanish 𝓑 Y.y (fun l => ∑ p ∈ s, G p l) = ∑ p ∈ s, trivial_of_quartic_vanish 𝓑 Y.y (G p) := by
-  simp only [trivial_of_quartic_vanish, map_sum, sum_mul]
+    weightedGeneratorSum 𝓑 Y.y (fun l => ∑ p ∈ s, G p l) = ∑ p ∈ s, weightedGeneratorSum 𝓑 Y.y (G p) := by
+  simp only [weightedGeneratorSum, map_sum, sum_mul]
   exact sum_comm
 
 theorem param_value_ne_zero (p : 𝓑.Index2 ⊕ ι) : Y.chartDisplacement p ≠ 0 := by
@@ -32,7 +32,7 @@ def lossWeight (r : 𝓑.Index2 ⊕ ι →₀ P.L) (l : Fin (𝓑.m + 1)) (p : �
 
 theorem denominator_mul_kernel_sum (r : 𝓑.Index2 ⊕ ι →₀ P.L) :
     aeval (Y.y 𝓑.t) (nodalPoly r.support (parameterValue (P := P))) * (r.sum fun p c => c • Y.kernel p) =
-      trivial_of_quartic_vanish 𝓑 Y.y (fun l => weightedNodalSum r.support (parameterValue (P := P)) (lossWeight r l)) := by
+      weightedGeneratorSum 𝓑 Y.y (fun l => weightedNodalSum r.support (parameterValue (P := P)) (lossWeight r l)) := by
   simp only [weightedNodalSum, basis_eval_sum, Finsupp.sum, mul_sum]
   refine sum_congr rfl fun p hp => ?_
   have e1 : (fun l => C (lossWeight r l p) * deletedNodalPoly r.support (parameterValue (P := P)) p) =
@@ -44,12 +44,12 @@ theorem denominator_mul_kernel_sum (r : 𝓑.Index2 ⊕ ι →₀ P.L) :
   field_simp [param_value_ne_zero Y p]
 
 theorem evaluation_sum_apply_eq_moment (r : 𝓑.Index2 ⊕ ι →₀ P.L) (l : Fin (𝓑.m + 1)) (j : Fin (𝓑.d l - 1)) :
-    (r.sum fun p c => c • mul_vec_eq_of_cm_fixed_torsion P p) ⟨l, j⟩ = weightedPowerSum r.support (parameterValue (P := P)) (lossWeight r l) j := by
-  simp only [Finsupp.sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, weightedPowerSum, lossWeight, parameterValue, mul_vec_eq_of_cm_fixed_torsion, IntegralBasisData.s,
+    (r.sum fun p c => c • coordinateValue P p) ⟨l, j⟩ = weightedPowerSum r.support (parameterValue (P := P)) (lossWeight r l) j := by
+  simp only [Finsupp.sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, weightedPowerSum, lossWeight, parameterValue, coordinateValue, IntegralBasisData.s,
     map_mul, map_pow]
   exact sum_congr rfl fun p _ => by ring
 
-theorem evaluation_sum_zero_iff_moments_zero (r : 𝓑.Index2 ⊕ ι →₀ P.L) : (r.sum fun p c => c • mul_vec_eq_of_cm_fixed_torsion P p) = 0 ↔
+theorem evaluation_sum_zero_iff_moments_zero (r : 𝓑.Index2 ⊕ ι →₀ P.L) : (r.sum fun p c => c • coordinateValue P p) = 0 ↔
     ∀ l j, j + 1 < 𝓑.d l → weightedPowerSum r.support (parameterValue (P := P)) (lossWeight r l) j = 0 := by
   constructor
   · intro h l j hj
@@ -64,15 +64,15 @@ theorem kernel_denominator_ne_zero (r : 𝓑.Index2 ⊕ ι →₀ P.L) : nodalPo
   (nodalPoly_monic _ _).ne_zero
 
 theorem kernel_sum_mem_iff_eval_sum_zero (r : 𝓑.Index2 ⊕ ι →₀ P.L) :
-    (r.sum fun p c => c • Y.kernel p) ∈ boundedDenominatorSubalgebra Y ↔ (r.sum fun p c => c • mul_vec_eq_of_cm_fixed_torsion P p) = 0 := by
+    (r.sum fun p c => c • Y.kernel p) ∈ boundedDenominatorSubalgebra Y ↔ (r.sum fun p c => c • coordinateValue P p) = 0 := by
   rw [evaluation_sum_zero_iff_moments_zero]
   set nodal3 := nodalPoly r.support (parameterValue (P := P))
   have hIndexWeightEq : nodal3.natDegree = r.support.card := natDegree_nodalPoly _ _
   constructor
   · rintro ⟨Q, hQ, c, hc, hQSpec42⟩ l j hj
     refine power_sum_eq_zero_of_degree_deficit _ _ _ _ ?_ j hj
-    have e : trivial_of_quartic_vanish 𝓑 Y.y (fun l => nodal3 * c l) =
-        trivial_of_quartic_vanish 𝓑 Y.y (fun l => Q * weightedNodalSum r.support (parameterValue (P := P)) (lossWeight r l)) := by
+    have e : weightedGeneratorSum 𝓑 Y.y (fun l => nodal3 * c l) =
+        weightedGeneratorSum 𝓑 Y.y (fun l => Q * weightedNodalSum r.support (parameterValue (P := P)) (lossWeight r l)) := by
       rw [eval_basis_poly_mul_left, eval_basis_poly_mul_left, ← denominator_mul_kernel_sum, ← hQSpec42]; ring
     have hl := congrFun (weightedGeneratorSum_injective Y e) l
     have hf := (hc l).mul_left2 nodal3
@@ -90,7 +90,7 @@ theorem polynomial_correction_is_constant (r : 𝓑.Index2 ⊕ ι →₀ P.L) {h
   set nodal3 := nodalPoly r.support (parameterValue (P := P))
   set F := fun l => weightedNodalSum r.support (parameterValue (P := P)) (lossWeight r l)
   have hIndexWeightEq : nodal3.natDegree = r.support.card := natDegree_nodalPoly _ _
-  have e : trivial_of_quartic_vanish 𝓑 Y.y (fun l => nodal3 * c l) = trivial_of_quartic_vanish 𝓑 Y.y (fun l => Q * (F l + nodal3 * b l)) := by
+  have e : weightedGeneratorSum 𝓑 Y.y (fun l => nodal3 * c l) = weightedGeneratorSum 𝓑 Y.y (fun l => Q * (F l + nodal3 * b l)) := by
     have e2 : (fun l => Q * (F l + nodal3 * b l)) = (fun l => Q * F l) + fun l => Q * (nodal3 * b l) := by
       funext l; simp [mul_add]
     rw [e2, weightedGeneratorSum_add, eval_basis_poly_mul_left, eval_basis_poly_mul_left, eval_basis_poly_mul_left, eval_basis_poly_mul_left, ← denominator_mul_kernel_sum,

@@ -68,10 +68,10 @@ theorem filter_eq_zero_of_mem_compl {S : Set ℕ} [DecidablePred (· ∈ S)] {v 
   split_ifs with hl
   exacts [mem_supportedOn_iff.1 h l (not_not.2 hl), rfl]
 
-theorem eraseCoordinate_apply (a : ℕ) (v : LevelVector p m) (l : ℕ) : consequence_of_common_and_shared a v l = if l = a then 0 else v l := by
+theorem eraseCoordinate_apply (a : ℕ) (v : LevelVector p m) (l : ℕ) : eraseCoord a v l = if l = a then 0 else v l := by
   rcases eq_or_ne l a with rfl | h
-  · simp [consequence_of_common_and_shared]
-  · simp [consequence_of_common_and_shared, Finsupp.single_apply, h, h.symm]
+  · simp [eraseCoord]
+  · simp [eraseCoord, Finsupp.single_apply, h, h.symm]
 
 def unipotentOfSquareZero (φ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m) (h2 : ∀ v, φ (φ v) = 0)
     (h0 : ∀ᶠ l in atTop, φ (basisVector l) = 0) : LinearGroup p m :=

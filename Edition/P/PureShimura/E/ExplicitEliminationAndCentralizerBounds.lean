@@ -16,9 +16,9 @@ open MvPolynomial hiding funext
 open Transfer4 (Lower2)
 open W (reindexRat IsBoundedAlgebraic HasBoundedRepresentative)
 open scaleFactor5.SpecialPointStructure (basisChange_iff_entrywise)
-theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraBounds2.ContainsSpecialLinear2 bound24) (hz : W.siegelKernelSpanBound) (e r w w' : ℕ) (hTLeL : PureShimuraBounds2.EffectiveStabilizerBounds.factorialStabilizerWitness e (e.factorial + 3 * e + 4)) (_ : r ≤ PureShimuraBounds2.A 1 bound24)
+theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraBounds2.ScaleAtLeast65536 bound24) (hz : W.siegelKernelSpanBound) (e r w w' : ℕ) (hTLeL : PureShimuraBounds2.EffectiveStabilizerBounds.factorialStabilizerWitness e (e.factorial + 3 * e + 4)) (_ : r ≤ PureShimuraBounds2.A 1 bound24)
     (_ : w ≤ PureShimuraBounds2.A 1 bound24) (_ : w' ≤ bound24) : ∃ c : ℕ, (e ≤ bound24 → c ≤ PureShimuraBounds2.A 30 bound24) ∧ ∀ (A κ : Type) [Fintype κ] (𝓕 : ℕ → Set (A → ℂ)) (Z Ξ : Set A)
-    (π : A → Fin (e + 1) → ℂ) (s : A → ℂ) (z u : A → κ → ℂ) (q : Fin (e + 1) → MvPolynomial κ ℤ) (T b : ℕ), Fintype.card κ = r → GroundRelation 𝓕 →
+    (π : A → Fin (e + 1) → ℂ) (s : A → ℂ) (z u : A → κ → ℂ) (q : Fin (e + 1) → MvPolynomial κ ℤ) (T b : ℕ), Fintype.card κ = r → IsGradedFunctionAlgebra 𝓕 →
     IsIntegralZeroSet 𝓕 Z → extendedDegree 𝓕 Z e T → 0 < w' → (∀ i, (π · i) ∈ 𝓕 w') → s ∈ 𝓕 w → (∀ i, (z · i) ∈ 𝓕 w) → (∀ y, s y ≠ 0 → ∀ i, z y i = s y * u y i) →
     (∀ i, (q i).totalDegree ≤ T ∧ ∀ m, |(q i).coeff m| ≤ T) → IsHomogeneouslyDense Z π → Ξ ⊆ Z → (∀ j ≤ (T + 2) ^ c, ∀ Φ : MvPolynomial _ ℂ,
       Φ.IsHomogeneous j → (∀ y ∈ Ξ, eval (π y) Φ = 0) → Φ = 0) →
@@ -43,7 +43,7 @@ theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraB
   have h1 := hc T
   have h2 := le_add_self.trans (hc (T + b))
   generalize K T = k at hk km h1
-  let R := fun (μ : Fin (e + 1) → Fin (k + 1)) (s : ℂ) (z : κ → ℂ) => ∏ i, finiteness_of_uniform_weight_bounds T (q i) s z ^ (μ i : ℕ) * (s ^ T) ^ (k - μ i)
+  let R := fun (μ : Fin (e + 1) → Fin (k + 1)) (s : ℂ) (z : κ → ℂ) => ∏ i, homogenizedEval T (q i) s z ^ (μ i : ℕ) * (s ^ T) ^ (k - μ i)
   have r1 : ∀ (v : _ → ℂ) s (z u : κ → ℂ), s ≠ 0 → (∀ i, z i = s * u i) →
       (∑ μ, v μ * R μ s z = 0 ↔ ∑ μ, v μ * ∏ i, aeval u (q i) ^ (μ i : ℕ) = 0) := fun v s z u s0 a => by
     have : ∀ μ, R μ s z = (∏ _ : Fin (e + 1), (s ^ T) ^ k) * ∏ i, aeval u (q i) ^ (μ i : ℕ) := fun μ => by
@@ -53,13 +53,13 @@ theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraB
     simp only [this, mul_left_comm (v _), ← Finset.mul_sum]
     exact mul_eq_zero_iff_left (Finset.prod_ne_zero_iff.2 fun _ _ => pow_ne_zero _ (pow_ne_zero _ s0))
   have r2 : ∀ μ, (fun y => s y * R μ (s y) (z y)) ∈ 𝓕 (w + (e + 1) * (w * T * k)) := fun μ =>
-    hFamilyBound2.mul G p2 (hFamilyBound2.abelianProd G Finset.univ (w := fun _ => w * T * k) fun i _ => hFamilyBound2.mul G (hFamilyBound2.scale2 G (homogenized_mem_weight (hParam i).1 G p2 hStep16) _)
-      (hFamilyBound2.scale2 G (hFamilyBound2.scale2 G p2 T) _) (by rw [← mul_add, Nat.add_sub_cancel' (μ i).is_le])) (by simp)
+    OrbitClosuresAndStabilizers.mul G p2 (OrbitClosuresAndStabilizers.abelianProd G Finset.univ (w := fun _ => w * T * k) fun i _ => OrbitClosuresAndStabilizers.mul G (OrbitClosuresAndStabilizers.scale2 G (homogenized_mem_weight (hParam i).1 G p2 hStep16) _)
+      (OrbitClosuresAndStabilizers.scale2 G (OrbitClosuresAndStabilizers.scale2 G p2 T) _) (by rw [← mul_add, Nat.add_sub_cancel' (μ i).is_le])) (by simp)
   have hSumZeroIff : ∀ (v : _ → ℂ) y, ∑ μ, v μ * (s y * R μ (s y) (z y)) = 0 ↔ (s y ≠ 0 → ∑ μ, v μ * ∏ i, aeval (u y) (q i) ^ (μ i : ℕ) = 0) :=
     fun v y => by
       simp only [mul_left_comm (v _), ← Finset.mul_sum, mul_eq_zero, or_iff_not_imp_left]
       exact forall_congr' fun n => r1 v _ _ _ n (transpose_mul_killingForm_comm y n)
-  obtain ⟨a, a0, a1⟩ := hFamilyBound2.exists_common_relation_of_card_gt (dg _) (fun (_ : Unit) μ => _) (fun _ => r2) (by
+  obtain ⟨a, a0, a1⟩ := OrbitClosuresAndStabilizers.exists_common_relation_of_card_gt (dg _) (fun (_ : Unit) μ => _) (fun _ => r2) (by
     rw [Fintype.card_unit, one_mul, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, pow_succ']
     refine ((Nat.mul_le_mul_left T (Nat.pow_le_pow_left (m := (w + (e + 1) * (w * T) + 1) * (k + 1)) (by
       nlinarith [Nat.zero_le (w * k), Nat.zero_le ((e + 1) * (w * T))]) e)).trans_eq (by rw [mul_pow, ← mul_assoc, ← hk])).trans_lt
@@ -81,7 +81,7 @@ theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraB
       have := Nat.le_add_left b T
       norm_cast
       gcongr), fun y m => (hPSpec _).symm ▸ (hSumZeroIff v y).1 (by_contra fun n => ?_)⟩
-  obtain ⟨j, Φ, c1, c2, finiteness_branch_of_auxiliary_results, slotLabels⟩ := hTLeL A 𝓕 Z π _ w' _ T G ir dg hTLarge p1 ind (hFamilyBound2.trivial_of_quartic_vanish G Finset.univ v fun μ _ => r2 μ) ⟨y, m, n⟩
+  obtain ⟨j, Φ, c1, c2, finiteness_branch_of_auxiliary_results, slotLabels⟩ := hTLeL A 𝓕 Z π _ w' _ T G ir dg hTLarge p1 ind (OrbitClosuresAndStabilizers.trivial_of_quartic_vanish G Finset.univ v fun μ _ => r2 μ) ⟨y, m, n⟩
   exact c2 (hSubAux j (c1.trans (le_trans (by omega) h1)) Φ finiteness_branch_of_auxiliary_results fun x o => slotLabels x (sub o) ((hSumZeroIff v x).2 fun n =>
     (r1 v _ _ _ (t0 ⟨x, o, n⟩) fun _ => rfl).1 ((dotProduct_comm _ _).trans (v1 ⟨x, o, n⟩))))
 theorem explicit_elimination_assembly (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (hz : W.siegelKernelSpanBound) (coordForm : ModularFormSpaceAxioms) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.DoubleCoverWithSmallBoundary S := by
@@ -110,13 +110,13 @@ theorem explicit_elimination_assembly (cn : EntrywiseAnalyticAt.ProjectiveThetaI
     ⟨(hThetaMem i).1, fun γ a => (hThetaMem i).2 γ (lo (dvd_mul_right _ _) a)⟩
   have g2 := fun i => hGSpec δ _ _ w _ iso (lo (one_dvd _)) (lo (one_dvd _)) (fun γ => exists_integral_conjugate cn lv iso hDegreeAux) (hThetaMem i)
   generalize (S.C D).θ 3 = θ at unipotentCriterion_holds hk g1 g2 ⊢
-  obtain ⟨P, p1, p2, hStep16, transpose_mul_killingForm_comm⟩ := hc _ _ _ (modularFormSet D (D.level2 (3 * N ^ 2))) (D.scheme_bound_of_auxiliary_inputs V y) {x ∈ D.scheme_bound_of_auxiliary_inputs V y | ∃ α N', D.Hom D α ∧ Lower2 N' α ∧
+  obtain ⟨P, p1, p2, hStep16, transpose_mul_killingForm_comm⟩ := hc _ _ _ (modularFormSet D (D.level2 (3 * N ^ 2))) (D.subspaceSlice V y) {x ∈ D.subspaceSlice V y | ∃ α N', D.Hom D α ∧ Lower2 N' α ∧
       Real.log N' ≤ ((T + (T + 2) ^ C + 2) ^ c2 : ℕ) ∧ x = reindexRat α y} (fun x => θ x ∘ I) _
-    (fun x => Sum.elim (fun i => θ x i * (θ (reindexRat δ x) i₁ / D.idx5 (hPowDiv2.hMem8 δ) x ^ w)) fun i => θ x i₀ * (θ (reindexRat δ x) i / D.idx5 (hPowDiv2.hMem8 δ) x ^ w))
+    (fun x => Sum.elim (fun i => θ x i * (θ (reindexRat δ x) i₁ / D.idx5 (SubdataAndModularForms.hMem8 δ) x ^ w)) fun i => θ x i₀ * (θ (reindexRat δ x) i / D.idx5 (SubdataAndModularForms.hMem8 δ) x ^ w))
     (fun x => Sum.elim (Siegel2.F.embed2 θ i₀ x) (Siegel2.F.embed2 θ i₁ (reindexRat δ x))) q T (2 * (T + (T + (T + (T + 2) ^ C + 2) ^ c2) + 2) ^ finiteness_branch_of_auxiliary_results) rfl (G _)
     ⟨⟨y, o.1, (sub_self y).symm ▸ zero_mem _⟩, fun _ _ f a g a' => (overflow_le_bucket_capacity D V y o).2.2.2.2.2.2.2.1 f g a.1.1 a'.1.1⟩
-    (mono17 dl dvd_rfl (by omega)) hWPos (fun i => g1 _) (hFamilyBound2.mul (G _) (g1 i₀) (g2 i₁) rfl)
-    (Sum.forall.2 ⟨fun i => hFamilyBound2.mul (G _) (g1 i) (g2 i₁) rfl, fun i => hFamilyBound2.mul (G _) (g1 i₀) (g2 i) rfl⟩) (fun x n => by
+    (mono17 dl dvd_rfl (by omega)) hWPos (fun i => g1 _) (OrbitClosuresAndStabilizers.mul (G _) (g1 i₀) (g2 i₁) rfl)
+    (Sum.forall.2 ⟨fun i => OrbitClosuresAndStabilizers.mul (G _) (g1 i) (g2 i₁) rfl, fun i => OrbitClosuresAndStabilizers.mul (G _) (g1 i₀) (g2 i) rfl⟩) (fun x n => by
       have n1 := left_ne_zero_of_mul n
       have neg_one_zpow_mul_self3 := (div_ne_zero_iff.1 (right_ne_zero_of_mul n)).1
       rintro (i | i) <;> simp only [Sum.elim_inl, Sum.elim_inr, Siegel2.F.embed2] <;> field_simp)
@@ -169,7 +169,7 @@ theorem explicit_lie_center_height_bound {bound24 : ℕ} (lv : F.CanonicalHeight
   have g := FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence hγ
   have o' := (PrimeFiltrationFamily.translateWitt lv map_arithmeticAction2 g o).1
   refine ((ha (D.lieCenter _) _ ((ha _ _ (LinearGroup.HeightBoundedSubspaces.mono (hReductionSpec P hP _ _ B hr o' (PrimeFiltrationFamily.projection_level_map_aut g de)).1 (Nat.mul_le_mul le_rfl
-    (Nat.pow_le_pow_left le 2)))).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2).1 _ (overflow_le_bucket_capacity D _ _ o').2.2.2.1).imp fun N h => ⟨h.1, ?_⟩
+    (Nat.pow_le_pow_left le 2)))).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2).1 _ (overflow_le_bucket_capacity D _ _ o').2.2.2.1).imp fun N h => ⟨h.1, ?_⟩
   have := PrimeFiltrationFamily.projection_level_map_aut (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (inv_mem hγ)) h.2
   rwa [← lie_center_map_aut g, ← Submodule.map_comp, ← mulVecLin_mul, show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, mulVecLin_one,
     Submodule.map_id] at this
@@ -215,7 +215,7 @@ theorem explicit_local_expansion_assembly (lv : F.CanonicalHeights2) (overflow_l
   rw [e, lie_domain_eq_of_admissible m] at this
   obtain ⟨I, hI⟩ := this
   have hThetaTendsto : ∀ i, Tendsto ((S.C D).θ 3 · i) (𝓝[D.X] x) _ := fun i => ((ho D).2.1 _ (b.holomorphic i).1).1 x m.1
-  have le : 𝓝[D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y] x ≤ 𝓝[D.X] x := nhdsWithin_mono _ (Set.sep_subset _ _)
+  have le : 𝓝[D.subspaceSlice (D.lieCenter U) y] x ≤ 𝓝[D.X] x := nhdsWithin_mono _ (Set.sep_subset _ _)
   have hReindexTendsto : Tendsto (reindexRat δ) (𝓝[D.X] x) (𝓝[D.X] (reindexRat δ x)) :=
     (continuous_const.matrix_mulVec continuous_id).continuousWithinAt.tendsto_nhdsWithin neg_one_zpow_mul_self3.2
   rw [fx] at hReindexTendsto

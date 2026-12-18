@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.IntersectionCountBound
-open Filter BoundContext E291425 ENNReal Polynomial
+open Filter BoundContext ArithmeticBackground ENNReal Polynomial
 noncomputable section
 
 theorem bad_place_mass_le_height {ι : Type} [Fintype ι] (σ : InfiniteDepthScaling) (s : ι → σ.Q) (h : ∀ a ∈ embed2 s, σ.Small2 a) (h0 : ∀ i, s i ≠ 0)

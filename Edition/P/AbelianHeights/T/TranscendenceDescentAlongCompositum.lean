@@ -177,8 +177,8 @@ public theorem compositum_descent_spec : compositumDescentStep := by
     constructor
     · rintro ⟨hind, hfin⟩
       exact ⟨CompositumDescent.algebraic_independent_of_compositum hc hind, CompositumDescent.finiteDimensional_adjoin_map hEmbedding9 hfin⟩
-    · rintro ⟨hLinIndep, hSpan⟩
-      have hind := CompositumDescent.algIndep_of_compositum_image hEmbedding9 hLinIndep
+    · rintro ⟨hAlgIndep, hSpan⟩
+      have hind := CompositumDescent.algIndep_of_compositum_image hEmbedding9 hAlgIndep
       exact ⟨hind, CompositumDescent.finiteDimensional_adjoin_of_map hEmbedding9 hind hSpan⟩
   refine ⟨hiff, fun hx hφ σ => ?_⟩
   obtain ⟨⟨m, hmMem, hmSpec⟩, -⟩ := (qBar L K g).2 φ x hx hφ

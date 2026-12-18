@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.baseError
 open MvPolynomial Setup6 K K.EqualityExpansion
 open AlgebraicHeight (alg_bound_mono bounded_sum4 bounded_prod3 bounded_mul6)
 open scoped Classical
-variable {R : ℕ} (b : ContainsSpecialLinear2 R)
+variable {R : ℕ} (b : ScaleAtLeast65536 R)
 include b
 theorem exists_bounded_scaled_trace {E : Type} [Field E] [NumberField E] (p : PowerBasis ℚ E) (d : Module.finrank ℚ E ≤ R) (g : flagWeightsSatisfy R p.gen) {a : E} (h : flagWeightsSatisfy R a) (i) :
     ∃ y : ℤ, |y| ≤ A 5 R ∧ (y : ℂ) = (A 3 R).factorial * Algebra.trace ℚ E (a * p.basis i) := by

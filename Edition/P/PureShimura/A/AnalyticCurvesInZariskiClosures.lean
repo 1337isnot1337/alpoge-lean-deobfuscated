@@ -13,20 +13,20 @@ noncomputable section
 open PureShimuraBounds2.F
 namespace PureShimura2.PrimeFiltrationFamily.M
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 FrobeniusData HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 open PureShimura2.L
 theorem height_statement_of_inputs (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (energyBounds : PureShimura2.F.SubvarietyBasicProperties) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (alg : ThetaAlgebraicityFromTorsion) : SpecialClosureSpec := by
   rintro D M κ _ θ 𝒯 m0 hm2 b
-  have hDomainEq : ∀ U y, D.IsAdmissibleExtension U y → domain2 D.L D.y₀ U = D.scheme_bound_of_auxiliary_inputs U y := fun U y a => Set.ext fun v => and_congr_right fun _ =>
+  have hDomainEq : ∀ U y, D.IsAdmissibleExtension U y → domain2 D.L D.y₀ U = D.subspaceSlice U y := fun U y a => Set.ext fun v => and_congr_right fun _ =>
     ⟨fun h => sub_mem h a.2.2, fun h => by have := add_mem h a.2.2; rwa [sub_add_cancel] at this⟩
-  have sp : ∀ S, isSpecialSet D M S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) := fun S =>
+  have sp : ∀ S, isSpecialSet D M S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = orbitSet (D.level2 M) (D.subspaceSlice U y) := fun S =>
     ⟨fun ⟨U, s, ⟨y, hy⟩, e⟩ => ⟨U, y, ⟨hy.1, s, hy.2⟩, by rw [← hDomainEq U y ⟨hy.1, s, hy.2⟩]; exact e⟩,
       fun ⟨U, y, a, e⟩ => ⟨U, a.2.1, ⟨y, a.1, a.2.2⟩, by rw [hDomainEq U y a]; exact e⟩⟩
   refine ⟨sp, fun p hp => ?_⟩
   have am := (overflow_le_bucket_capacity D ⊥ p (bot_compatible hp)).2.2.2.2.1
-  have le : ∀ U, D.IsAdmissibleExtension U p → D.scheme_bound_of_auxiliary_inputs (D.partner p) p ⊆ D.scheme_bound_of_auxiliary_inputs U p := fun U a v h => ⟨h.1, lie_image_span_mono (V := D.partner p) (sInf_le a.2) h.2⟩
-  have mv : ∀ U y, D.IsAdmissibleExtension U y → p ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) → ∃ γ ∈ D.level2 M, D.IsAdmissibleExtension (U.map (castMap2 γ).mulVecLin) p ∧
-      act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs (U.map (castMap2 γ).mulVecLin) p ∧ D.hFinMod (U.map (castMap2 γ).mulVecLin) p = D.hFinMod U y := by
+  have le : ∀ U, D.IsAdmissibleExtension U p → D.subspaceSlice (D.partner p) p ⊆ D.subspaceSlice U p := fun U a v h => ⟨h.1, lie_image_span_mono (V := D.partner p) (sInf_le a.2) h.2⟩
+  have mv : ∀ U y, D.IsAdmissibleExtension U y → p ∈ orbitSet (D.level2 M) (D.subspaceSlice U y) → ∃ γ ∈ D.level2 M, D.IsAdmissibleExtension (U.map (castMap2 γ).mulVecLin) p ∧
+      act2 γ '' D.subspaceSlice U y = D.subspaceSlice (U.map (castMap2 γ).mulVecLin) p ∧ D.hFinMod (U.map (castMap2 γ).mulVecLin) p = D.hFinMod U y := by
     rintro U y a ⟨γ, hγ, v, hWitness, rfl⟩
     obtain ⟨o, e⟩ := (energyBounds D U y (compatible_of_admissible a)).1 v hWitness
     obtain ⟨c, d, f⟩ := translateWitt lv map_arithmeticAction2 (((lv D M).1 γ).1 hγ).1 o
@@ -44,12 +44,12 @@ theorem height_statement_of_inputs (lv : PureShimura2.F.CanonicalHeights2) (over
     exact ⟨_, c, f.trans ((complexDimension2 U y a).symm.trans ((congrArg _ e.symm).trans (complexDimension2 _ _ am))),
       projection_level_map_aut (((lv D M).1 γ).1 hγ).1 d⟩
   · rintro ⟨U, a, e, d⟩
-    exact ⟨U, p, a, d, congrArg (relfinrank_bounds_of_orbit_card (D.level2 M)) (((energyBounds D _ p (compatible_of_admissible am)).2.1 U (compatible_of_admissible a) (le U a)).2 e.le)⟩
+    exact ⟨U, p, a, d, congrArg (orbitSet (D.level2 M)) (((energyBounds D _ p (compatible_of_admissible am)).2.1 U (compatible_of_admissible a) (le U a)).2 e.le)⟩
 end PureShimura2.PrimeFiltrationFamily.M
 namespace PureShimura2.negStep.M
 open Matrix Complex PureShimura2.Datum2 Metric Filter
 open MvPolynomial (eval)
-open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy Orthogonal2)
+open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy NonzeroScalarProportional)
 variable {D : Datum2} {M : ℕ} {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {y : ℂ → Vec2 D.n ℝ} [Fintype κ] {𝒯 : Finset (Finset κ)} {W : Set (Vec2 D.n ℝ)}
 theorem logDetDefect (B : D.Base M θ 𝒯) (hy : D.LocalModelGrowth y) (P : MvPolynomial κ ℂ) :
     DifferentiableOn ℂ (fun t => eval (θ (y t)) P) (ball 0 1) := by
@@ -115,7 +115,7 @@ theorem dim_pos_of_disk_in_subvariety (M0 : 0 < M) (hCubeMul : 3 ∣ M) (ch : N.
     · rw [(Submodule.mem_bot ℚ).1 e, mulVec_zero]; exact zero_mem _
     · rw [eq_zero_of_mem_reduce_bot (cast_mem_realSpan e), mulVec_zero]; exact zero_mem _
   obtain ⟨o, -⟩ := al D M κ θ 𝒯 M0 hCubeMul B ⊥ (y 0) nb
-  have hOrbit : ∀ x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs ⊥ (y 0)), ∃ γ ∈ D.level2 M, x = act2 γ (y 0) := by
+  have hOrbit : ∀ x ∈ orbitSet (D.level2 M) (D.subspaceSlice ⊥ (y 0)), ∃ γ ∈ D.level2 M, x = act2 γ (y 0) := by
     rintro x ⟨γ, a, z, b, c⟩
     exact ⟨γ, a, c.trans (congrArg (act2 γ) (sub_eq_zero.1 (eq_zero_of_mem_reduce_bot b.2)))⟩
   refine Nat.zero_lt_of_lt (((n1 _ _ _ no).2.2.2.2 _ o).2 W hWLe3
@@ -166,7 +166,7 @@ theorem PureShimuraBounds2.F.perm_apply_eq_of_fixes_torsion {σ : ℂ ≃+* ℂ}
     (Set.singleton_subset_iff.2 h) m
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 theorem final_assembly_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hLower8 : Siegel2.F.ProductExpansionNormBounds) (lv : PureShimura2.F.CanonicalHeights2) (hBlock5 : PureShimura2.F.BlockLieProducts) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (fd : PureShimura2.F.FiniteCompatibleSubspacesAtLevel)
     (t0 : SpecialClosureSpec) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (re : FundamentalDomainCoverExists) (al : ThetaAlgebraicityFromTorsion) (hTransport15 : GaloisTransportOfLieDomains) : SpecialStructureSpec := by
   intro S D M M0 hCubeMul ζ hz
@@ -175,7 +175,7 @@ theorem final_assembly_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hLo
   obtain ⟨B, hζ⟩ := C.base M M0 hCubeMul
   replace t0 := t0 D M _ _ _ M0 hCubeMul B
   have x0 : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
-  have hSubX : ∀ U y, relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) ⊆ D.X := by
+  have hSubX : ∀ U y, orbitSet (D.level2 M) (D.subspaceSlice U y) ⊆ D.X := by
     rintro U y _ ⟨γ, a, x, b, rfl⟩
     exact PrimeFiltrationFamily.arithmetic_action_mem_domain (((lv D M).1 γ).1 a).1 b.1
   have hGalois : ∀ σ : ℂ ≃+* ℂ, σ (C.ζ M) = C.ζ M → ∀ p ∈ D.X, ∃ p', Siegel2.F.GaloisRelated D.X (C.θ M) σ p p' ∧ D.sd p' = D.sd p :=
@@ -186,18 +186,18 @@ theorem final_assembly_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hLo
     (fun x h => PrimeFiltrationFamily.subset_arithmetic_saturation _ _ ⟨h, mem_realSpan_top⟩) (hSubX _ _)⟩, fun W h => ?_, fun p h => (t0.2 p h).1,
     fun σ h p hp => (hGalois σ (perm_apply_eq_of_fixes_torsion h hz) p hp).imp fun p' e => ⟨e.1, by rw [(t0.2 p' e.1.2.1).2.1, (t0.2 p hp).2.1, e.2]⟩, fun N => ?_⟩
   · obtain ⟨U, y, a, rfl⟩ := (t0.1 W).1 h
-    refine ⟨(al D M _ _ _ M0 hCubeMul B U y (compatible_of_admissible a)).1, (hLower8 _ _ D.X (C.θ M)).2 Siegel2.F.AlgNumbers _ {x ∈ D.scheme_bound_of_auxiliary_inputs U y | D.IsSpecialPoint x}
+    refine ⟨(al D M _ _ _ M0 hCubeMul B U y (compatible_of_admissible a)).1, (hLower8 _ _ D.X (C.θ M)).2 Siegel2.F.AlgNumbers _ {x ∈ D.subspaceSlice U y | D.IsSpecialPoint x}
       (fun x h => PrimeFiltrationFamily.subset_arithmetic_saturation _ _ h.1) (fun x h => ⟨B.model.ne x h.1.1, fun i j => mem_of_isAlgebraic2 ((idealUnit _ countable_algebraic_numbers2).2.1 _
         (((frameworkInput D).1.image fun z => C.θ M z j / C.θ M z i).mono ?_))⟩) fun f hf z => ?_⟩
     · rintro _ ⟨σ, s, rfl⟩
       obtain ⟨x', c, e⟩ := hGalois σ (s _ (mem_algebraicNumbers_iff.2 hζ)) x h.1.1
       exact ⟨x', ((frameworkInput D).2.1 x' c.2.1).2 (e.trans (((frameworkInput D).2.1 x h.1.1).1 h.2)),
         (ratio_eq_of_proportional2 c.2.2 j i).trans (map_div₀ σ _ _).symm⟩
-    · have c : ContinuousOn f (D.scheme_bound_of_auxiliary_inputs U y) := by
+    · have c : ContinuousOn f (D.subspaceSlice U y) := by
         obtain ⟨_, P, -, -, rfl⟩ := hf
         exact (MvPolynomial.continuous_eval P).comp_continuousOn (continuousOn_pi.2 fun i =>
           ((ho D).2.1 _ (B.holomorphic i).1).1.mono fun x h => h.1)
-      have z' : Set.EqOn f (fun _ => 0) (D.scheme_bound_of_auxiliary_inputs U y) := Set.EqOn.of_subset_closure z c continuousOn_const (fun x h => h.1)
+      have z' : Set.EqOn f (fun _ => 0) (D.subspaceSlice U y) := Set.EqOn.of_subset_closure z c continuousOn_const (fun x h => h.1)
         fun x h => PrimeFiltrationFamily.lie_domain_eq_of_admissible h.2 ▸ (frameworkInput D).2.2 U x (((hBlock5 D U y).1 a).1 x h)
       intro p hp
       have hX := hSubX U y hp
@@ -205,7 +205,7 @@ theorem final_assembly_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hLo
       exact (negStep.mem_of_closed_of_orthogonal (D := D) ⟨{f}, Set.singleton_subset_iff.2 hf, rfl⟩ ⟨b.1, fun _ e => e ▸ z' b⟩ hX
         ((B.sep x b.1 p hX).2 ⟨γ, g, e⟩)).2 f rfl
   · obtain ⟨c, PP, c0, re⟩ := re D M M0
-    refine ((PP.finite_toSet.biUnion fun P _ => fd D P c N c0).image fun U => relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U 0)).subset ?_
+    refine ((PP.finite_toSet.biUnion fun P _ => fd D P c N c0).image fun U => orbitSet (D.level2 M) (D.subspaceSlice U 0)).subset ?_
     rintro _ ⟨-, U, y, a, d, rfl⟩
     obtain ⟨γ, g, P, hP, r⟩ := re y a.1
     have u := (((lv D M).1 γ).1 g).1

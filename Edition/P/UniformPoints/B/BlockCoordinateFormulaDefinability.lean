@@ -15,10 +15,10 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace UniformPoints2.PointCountEncoding
 open MvPolynomial Complexes.FirstOrder3 SmoothHypersurfaces2.Vojta.Definable2
-open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input hundred_le_lam)
+open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input scaledAndReciprocalFamily)
 
 def HasImplicitDerivativeRestriction {p c : ℕ} (b m : ℕ) (τ : Fin p → ℂ) (u : Fin c → Fin p → ℂ) (f : ℂ) (v : Fin c → Fin p → Fin p → ℂ) : Prop :=
-  (∀ j, base_scale_input (u j) (v j) ≠ 0 ∧ ∀ i, HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧ RestrictsWithDiagonal b (fun _ : Unit => (0 : ℂ)) (fun j => hundred_le_lam (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1) fun _ _ => 0
+  (∀ j, base_scale_input (u j) (v j) ≠ 0 ∧ ∀ i, HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧ RestrictsWithDiagonal b (fun _ : Unit => (0 : ℂ)) (fun j => scaledAndReciprocalFamily (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1) fun _ _ => 0
 def HasBoundedTensorPresentation {ι : Type} [Fintype ι] {p c : ℕ} (E b n m : ℕ) (y : ι → ℂ) (τ : Fin p → ℂ) (u : Fin c → Fin p → ℂ) (f : ℂ) : Prop :=
   CertificateConditions E b m τ u f ∧ HasBoundedRationalExpression n y f ∧ ∀ i, HasBoundedRationalExpression n y (τ i) ∧ ∀ j, HasBoundedRationalExpression n y (u j i)
 theorem exists_coefficient_norm_iff_block {ι : Type} [Fintype ι] (E b n : ℕ) (y : ι → ℂ) :
@@ -79,7 +79,7 @@ theorem isFormula_gram_bounds {x : ∀ a, Fin (c a) → Fin (p a) × Fin (p a) �
       have p₁ := is_index_comp K μ yp
       have u₁ := isMatrix_row K (isMatrix_comp K μ hu) hj
       have x₁ := isMatrix_row K (isMatrix_comp K μ hx) hj
-      have hFieldStep := o153732 K (is_formula_eq_zero K (isScalar_apply_comp K μ J hj))
+      have hFieldStep := isFormula_negation K (is_formula_eq_zero K (isScalar_apply_comp K μ J hj))
       have hDeltaProp : IsFormula Δ fun z => ∀ i, HasBoundedImplicitDerivative (b (σ z)) (τ (σ z)) (u (σ z) (j z) i) fun l => x (σ z) (j z) (l, i) :=
         isFormula_forall_index K p₁ (Φ := fun z i => HasBoundedImplicitDerivative (b (σ z)) (τ (σ z)) (u (σ z) (j z) i) fun l => x (σ z) (j z) (l, i)) fun Θ θ μ' i hi => by
           have M := computable_comp3 K μ μ'
@@ -93,9 +93,9 @@ theorem isFormula_gram_bounds {x : ∀ a, Fin (c a) → Fin (p a) × Fin (p a) �
       exact (isFormula_and2 K hFieldStep hDeltaProp :)
   have yb := scaleChain K (isType_option2 K yp) (isType_option2 K (scaleChain K yp yp))
   have B : Vec2 Γ fun a (q : Fin (c a) × (Option (Fin (p a)) ⊕ Option (Fin (p a) ⊕ Fin (p a)))) =>
-      hundred_le_lam ((base_scale_input (u a q.1) fun l i => x a q.1 (l, i)) ^ m a / f a) (τ a) (u a q.1) 1 q.2 :=
+      scaledAndReciprocalFamily ((base_scale_input (u a q.1) fun l i => x a q.1 (l, i)) ^ m a / f a) (τ a) (u a q.1) 1 q.2 :=
     isVector_of_coords2 K (x := fun a (q : Fin (c a) × (Option (Fin (p a)) ⊕ Option (Fin (p a) ⊕ Fin (p a)))) =>
-      hundred_le_lam ((base_scale_input (u a q.1) fun l i => x a q.1 (l, i)) ^ m a / f a) (τ a) (u a q.1) 1 q.2) fun Δ σ μ q hq => by
+      scaledAndReciprocalFamily ((base_scale_input (u a q.1) fun l i => x a q.1 (l, i)) ^ m a / f a) (τ a) (u a q.1) 1 q.2) fun Δ σ μ q hq => by
       have d := (isIndex_prod_iff K).1 hq
       have p₁ := is_nat_comp K μ hp
       have m₁ := is_nat_comp K μ hm
@@ -108,13 +108,13 @@ theorem isFormula_gram_bounds {x : ∀ a, Fin (c a) → Fin (p a) × Fin (p a) �
       have a := isScalar_apply K w d.2
       exact a
   have a2 := SmoothHypersurfaces2.Vojta.diagonal_restriction_is_formula K (SmoothHypersurfaces2.Vojta.definable_closure_properties K) (hFirstProduct K) Γ (fun _ => Unit) (is_index_unit K) (fun a => Option (Fin (p a)) ⊕ Option (Fin (p a) ⊕ Fin (p a))) b c (fun _ _ => 0)
-    (fun a j => hundred_le_lam ((base_scale_input (u a j) fun l i => x a j (l, i)) ^ m a / f a) (τ a) (u a j) 1) (fun _ _ _ => 0) yb hb hc (admissible_const_zero K) B (admissible_const_zero K)
+    (fun a j => scaledAndReciprocalFamily ((base_scale_input (u a j) fun l i => x a j (l, i)) ^ m a / f a) (τ a) (u a j) 1) (fun _ _ _ => 0) yb hb hc (admissible_const_zero K) B (admissible_const_zero K)
   have a := isFormula_and2 K a1 a2
   exact a
 theorem isFormula_padded_tensor (hE : bigN Γ E) : IsFormula Γ fun a => CertificateConditions (E a) (b a) (m a) (τ a) (u a) (f a) := by
   have yp := isType_fin K hp
   have hIsType := isType_fin K hc
-  have a1 : IsFormula Γ fun a => ∀ i, τ a i ≠ 0 := isFormula_forall_index K yp (Φ := fun a i => τ a i ≠ 0) fun Δ σ μ i hi => (o153732 K (is_formula_eq_zero K (isScalar_apply_comp K μ hτ hi)) :)
+  have a1 : IsFormula Γ fun a => ∀ i, τ a i ≠ 0 := isFormula_forall_index K yp (Φ := fun a i => τ a i ≠ 0) fun Δ σ μ i hi => (isFormula_negation K (is_formula_eq_zero K (isScalar_apply_comp K μ hτ hi)) :)
   have a2 : IsFormula Γ fun a => ∃ v, HasImplicitDerivativeRestriction (b a) (m a) (τ a) (u a) (f a) v := by
     refine isFormula_congr (isFormula_exists_matrix K (isType_prod K yp yp) hIsType (Φ := fun a x => HasImplicitDerivativeRestriction (b a) (m a) (τ a) (u a) (f a) fun j l i => x j (l, i)) fun Δ σ μ x hx => ?_)
       fun _ => ⟨fun ⟨_, h⟩ => ⟨_, h⟩, fun ⟨v, h⟩ => ⟨fun j q => v j q.1 q.2, h⟩⟩
@@ -127,7 +127,7 @@ theorem isFormula_padded_tensor (hE : bigN Γ E) : IsFormula Γ fun a => Certifi
     have f₁ := is_scalar_comp K μ hf
     have a := isFormula_gram_bounds K b₁ m₁ p₁ c₁ τ₁ u₁ f₁ hx
     exact a
-  have a := isFormula_and2 K (isFormula_pos K hp) (isFormula_and2 K (le K hp hb) (isFormula_and2 K (le K hc hb) (isFormula_and2 K (le K hm hb) (isFormula_and2 K (isFormula_boundedGeneric K yp hE hτ) (isFormula_and2 K (o153732 K (is_formula_eq_zero K hf)) (isFormula_and2 K a1 a2))))))
+  have a := isFormula_and2 K (isFormula_pos K hp) (isFormula_and2 K (le K hp hb) (isFormula_and2 K (le K hc hb) (isFormula_and2 K (le K hm hb) (isFormula_and2 K (isFormula_boundedGeneric K yp hE hτ) (isFormula_and2 K (isFormula_negation K (is_formula_eq_zero K hf)) (isFormula_and2 K a1 a2))))))
   exact a
 theorem isFormula_coefficient_norm [∀ a, Fintype (ι a)] (t : IsPrimrecBoundedIndex Γ ι) (hE : bigN Γ E) (hn : bigN Γ n) {y : ∀ a, ι a → ℂ} (hy : Vec2 Γ y) :
     IsFormula Γ fun a => HasBoundedTensorPresentation (E a) (b a) (n a) (m a) (y a) (τ a) (u a) (f a) := by

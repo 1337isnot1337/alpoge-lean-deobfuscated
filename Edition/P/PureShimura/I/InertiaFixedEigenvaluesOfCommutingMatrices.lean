@@ -90,7 +90,7 @@ theorem eigenvalues_fixedByInertia_of_commuting (Z : Submodule ℚ (Matrix ι ι
       obtain ⟨a, a1, a2⟩ := a
       exact ⟨t • a, by rw [map_smul, smul_mulVec, a1, smul_assoc], by rw [map_rat_smul, a2]⟩
   rwa [smul_left_injective ℂ v0 (v1.symm.trans e)]
-theorem center2 {D : Datum2} {g : ℕ} (U : ShiftedBaseIndex D.n) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.MatrixFamily g ℚ) : ∃ r, SpectralOrderBound U ρ r := by
+theorem center2 {D : Datum2} {g : ℕ} (U : RationalSubspace D.n) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.MatrixFamily g ℚ) : ∃ r, SpectralOrderBound U ρ r := by
   obtain ⟨r, a, b⟩ := eigenvalues_fixedByInertia_of_commuting (Algebra.adjoin ℚ (ρ '' U) ⊓ Subalgebra.centralizer ℚ (ρ '' U)).toSubmodule fun A a B b =>
     Algebra.commute_of_mem_adjoin_of_forall_mem_commute b.1 fun x m => (a.2 x m).symm
   exact ⟨r, a, fun A m c => b A ⟨m, by rintro _ ⟨x, h, rfl⟩; exact (c x h).symm⟩⟩

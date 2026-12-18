@@ -1,6 +1,6 @@
 /- Reading edition
-Relates integrated relative dimensions to positive coordinate differences under the joint
-measure and bounds squared distances and norm differences for bounded filtrations.
+Proves first-moment additivity for box sums. The joint integral of max(s−t,0) equals the relative
+step integral. For support in [−R,R], 2R ∫ |s−t| bounds squared distance and squared-norm gaps.
 -/
 
 module
@@ -82,9 +82,9 @@ theorem integrable_step_of_finite_range {x : Filtration2 L} (hx : (range x.step)
     (integrableOn_const ((measure_mono inter_subset_right).trans_lt measure_Icc_lt_top).ne) ?_
   exact (ordConnected_singleton.preimage_anti x.anti).measurableSet.inter measurableSet_Icc
 
-theorem degree_box (x y : Filtration2 L) : (x ⊞₂ y).mean2 = x.mean2 + y.mean2 := by
-  rw [mean2, distribution_box, integral_map (by fun_prop) (by fun_prop),
-    integral_add (integrable_fst x y) (integrable_snd x y), ← degree_eq_integral_fst, ← degree_eq_integral_snd]
+theorem firstMoment_box (x y : Filtration2 L) : (x ⊞₂ y).firstMoment = x.firstMoment + y.firstMoment := by
+  rw [firstMoment, distribution_box, integral_map (by fun_prop) (by fun_prop),
+    integral_add (integrable_fst x y) (integrable_snd x y), ← firstMoment_eq_integral_fst, ← firstMoment_eq_integral_snd]
 
 theorem jointMeasure_Ici_prod_Iio_same (x y : Filtration2 L) (a : ℝ) :
     (jointMeasure x y).real (Ici a ×ˢ Iio a) = rel (x.step a) (y.step a) := by
@@ -118,7 +118,7 @@ theorem integral_pos_sub_eq_integral_rel (x y : Filtration2 L) :
   simp only [← e₁, ← e₂]
   rw [← h₁, ← h₂]
 
-theorem integral_abs_sub_of_degree_eq {x y : Filtration2 L} (h : x.mean2 = y.mean2) :
+theorem integral_abs_sub_of_firstMoment_eq {x y : Filtration2 L} (h : x.firstMoment = y.firstMoment) :
     ∫ p, |p.1 - p.2| ∂jointMeasure x y = 2 * ∫ a, rel (x.step a) (y.step a) := by
   have int : Integrable (fun p : ℝ × ℝ => p.1 - p.2) (jointMeasure x y) := (integrable_fst x y).sub (integrable_snd x y)
   have e : ∀ p : ℝ × ℝ, |p.1 - p.2| = 2 * max (p.1 - p.2) 0 - (p.1 - p.2) := fun p => by
@@ -127,7 +127,7 @@ theorem integral_abs_sub_of_degree_eq {x y : Filtration2 L} (h : x.mean2 = y.mea
     · rw [abs_of_nonpos h, max_eq_right h]; ring
   simp only [e]
   rw [integral_sub (int.pos_part.const_mul 2) int, integral_const_mul, integral_pos_sub_eq_integral_rel,
-    integral_sub (integrable_fst x y) (integrable_snd x y), ← degree_eq_integral_fst, ← degree_eq_integral_snd, h, sub_self, sub_zero]
+    integral_sub (integrable_fst x y) (integrable_snd x y), ← firstMoment_eq_integral_fst, ← firstMoment_eq_integral_snd, h, sub_self, sub_zero]
 
 theorem dist_sq_and_norm_sq_sub_le {x y : Filtration2 L} {R : ℝ} (hx : SupportedIn x R) (hy : SupportedIn y R) :
     dist x y ^ 2 ≤ 2 * R * ∫ p, |p.1 - p.2| ∂jointMeasure x y ∧
@@ -139,7 +139,7 @@ theorem dist_sq_and_norm_sq_sub_le {x y : Filtration2 L} {R : ℝ} (hx : Support
   have int := (((integrable_fst x y).sub (integrable_snd x y)).abs).const_mul (2 * R)
   rw [← integral_const_mul]
   constructor
-  · rw [dist_sq_eq_integral_shiftOverlap]
+  · rw [dist_sq_eq_integral_sq_sub]
     refine integral_mono_ae ((memLp_fst_jointMeasure x y).sub (memLp_snd_jointMeasure x y)).integrable_sq int ?_
     filter_upwards [r₁, r₂] with p h₁ h₂
     rw [← sq_abs, sq]

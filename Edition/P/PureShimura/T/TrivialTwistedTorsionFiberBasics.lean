@@ -12,15 +12,15 @@ import P.PureShimura.F.FrobeniusTransportMatrices
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open FiniteGrowthAlgebra (G T)
 open FiniteGrowthAlgebra.ChevalleyLocal (G_map)
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {A : Type} [CommRing A] {L L' L'' M : ℕ} {a : LevelStructure2 e L} {b : LevelStructure2 e L'}
-  {c : LevelStructure2 e L''} {α β θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : hFLe3 e} {ξ : a.R →+* e.w.V}
+  {c : LevelStructure2 e L''} {α β θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {ξ : a.R →+* e.w.V}
 variable (e) in
 structure FactorialHypotheses : Prop extends KeyAssumptions e where
   selectByKeyOrder : ∃ c, IsUnit (c.factorial : e.W) ∧ isDefinedAtLevel e.H c
@@ -76,7 +76,7 @@ theorem span_bounded_elements_eq_top {a : LevelStructure2 e (3 * M)} {ξ} (hCopr
   exact ⟨_, hCoprime18.mul_left (cd.pow_left 2), c, m, _, _, _, _, ζ, E', mul_one (1 : SquareMatrix D.n ℚ) ▸ κ.comp three_dvd_three_mul three_dvd_three_mul m₁ w₁ o₁,
     mul_one θ ▸ κ.comp three_dvd_three_mul three_dvd_three_mul m₂ w₂ o₂, v₁, v₂, w⟩
 theorem transport_twist_eq (l : 3 ∣ L) (l' : 3 ∣ L') {η g η' g'} (o : Over a b η g 1) (o' : Over a b η' g' θ) (u : a.On2 ξ y E) (f : translateWitt θ y = y)
-    (h : ξ.comp η' = ξ.comp η) (v : b.On2 (ξ.comp η) y E') : E' * criterion_of_coordinate_denominators θ = ((g'.1 * g⁻¹.1).map ξ).map e.w.V.subtype * E' := by
+    (h : ξ.comp η' = ξ.comp η) (v : b.On2 (ξ.comp η) y E') : E' * ratMatrixToComplex θ = ((g'.1 * g⁻¹.1).map ξ).map e.w.V.subtype * E' := by
   obtain ⟨E₂, s, t⟩ := on_over_transport κ.monic_relation_bound l o' u
   rw [f, h] at s
   rw [← frame_unique_of_three_dvd κ.monic_relation_bound l' v s, t, frame_unique_of_three_dvd κ.monic_relation_bound l' (on_over_trivial κ.monic_relation_bound l o u) s, ← Matrix.mul_assoc, ← Matrix.map_mul, ← Matrix.map_mul,
@@ -147,10 +147,10 @@ theorem twisted_torsion_assembly (k : consistentBlockSum KeyAssumptions) (aut : 
   have hEpsilonAux := supported_of_mem_group κ.levelProduct hε
   have γ := κ.hRelation3 κ.hasFrobenius
   have sq := γ.mul_index_eq_index_mul_shift (p := p) (isWeightTriangular_map hEpsilonCondition e.frobeniusOnValuationRing)
-  have c₁ : Intertwining2 e.frobeniusOnValuationRing (hCofWeight p e.H e.μ _ * g₀) (hCofWeight p e.H e.μ _ * (mul_mem_zeroBlock_of_symm p e.H e.μ (ε.map e.frobeniusOnValuationRing) * g₀ * ε⁻¹)) ε := by
+  have c₁ : Intertwining2 e.frobeniusOnValuationRing (hCofWeight p e.H e.μ _ * g₀) (hCofWeight p e.H e.μ _ * (scaleByWeightDiffPower p e.H e.μ (ε.map e.frobeniusOnValuationRing) * g₀ * ε⁻¹)) ε := by
     rw [Intertwining2, mul_assoc, nonsing_inv_mul_cancel_right _ _ (bounded_det2 hEpsilonAux), ← mul_assoc, ← sq, mul_assoc]
   have hTripleProductBounded := bounded_mul4 (bounded_mul4 (γ.automorphism_of_shift_conj κ.hasFrobenius.1 (map_ringHom2 hEpsilonAux _) sq) a₀) (nonsing_inv hEpsilonAux)
-  generalize mul_mem_zeroBlock_of_symm p e.H e.μ _ * g₀ * ε⁻¹ = u at c₁ hTripleProductBounded
+  generalize scaleByWeightDiffPower p e.H e.μ _ * g₀ * ε⁻¹ = u at c₁ hTripleProductBounded
   have e₈ : diagonal (e.frobeniusOnValuationRing ∘ l) * u = u * diagonal l := pScaling_mul_left_cancel (H := e.H) (μ := e.μ) κ.hasFrobenius.1 (hEpsilonAux.1.1.mul_right_cancel (by
     have := trans9 cm c₁
     rw [e₇, Intertwining2, Matrix.map_mul, mul_assoc _ _ (_ * g₀), ← c₁, diagonal_map (map_zero _)] at this
@@ -164,4 +164,4 @@ theorem twisted_torsion_assembly (k : consistentBlockSum KeyAssumptions) (aut : 
   rw [s₂, ← e.hH.2.2, this] at h₁
   rw [sub_dotProduct]; omega
 
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

@@ -12,16 +12,16 @@ set_option exponentiation.threshold 999
 set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instWeighted {Sₜ SourceSpace} {IndexType2 : Type} {weightFn4 : IndexType2 → ℝ} {n : IndexType2 → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => delta% PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) SourceSpace := instApprox
-local instance PureShimuraBounds2.WeightedTensor.expTwoPiIBlockInstance {Sₜ SourceSpace} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.hIdem4 n)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.hIdem4 n)) SourceSpace := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instWeighted {Sₜ SourceSpace} {IndexType2 : Type} {weightFn4 : IndexType2 → ℝ} {n : IndexType2 → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) SourceSpace := instApprox
+local instance PureShimuraBounds2.WeightedTensor.expTwoPiIBlockInstance {Sₜ SourceSpace} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.hIdem4 n)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.hIdem4 n)) SourceSpace := instApprox
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open Complex hiding exp
 open P (base_point_mem_domain integral_automorph_props)
 open B (DegreeBoundCondition LayeredIndex intCast_map_mul unitBound3)
@@ -74,7 +74,7 @@ theorem effective_three_term_bound (nu : NumericalDomainBounds) (n ν c : ℕ) :
       R.det ^ 2 = 1 → Function.Injective (Z.map (Int.castRingHom ℂ)).vecMul →
       Z.map (Int.castRingHom ℝ) = σ • (W * rho2 (Fin N) p * rho2 (Fin N) F * L) →
       Z.map (Int.castRingHom ℂ) = (σ : ℂ) • (R * Matrix.map (W * rho2 (Fin N) k * rho2 (Fin N) F * L) ofRealHom) →
-      j ^ 2 * hPowDiv2.rho2 D (p *ᵥ y) x = σ ^ 2 * G →
+      j ^ 2 * SubdataAndModularForms.rho2 D (p *ᵥ y) x = σ ^ 2 * G →
         T ≤ T ^ a * ℓ ^ 2 / G * j ^ 2 ∧ EntriesBounded2 (Z.map (Int.castRingHom ℝ)) ((T ^ a * ℓ ^ 2 / G * j ^ 2) ^ (e + 1)) := by
   obtain ⟨c₀, c0, nu⟩ := nu n
   obtain ⟨b, hb⟩ : ∃ b : ℕ → ℕ, b = fun i => ν + (ν + c + i * n) := ⟨_, rfl⟩
@@ -96,10 +96,10 @@ theorem effective_three_term_bound (nu : NumericalDomainBounds) (n ν c : ℕ) :
     (le_refl (T ^ b (hIdem4 n))) (by positivity)) (natCast_le_pow2 (Nat.factorial_le hRoutingCountLe) t) (by positivity)) (sq_nonneg (σ * ℓ))
   replace k2 := (k1_2.trans_eq (by ring)).trans k2
   obtain ⟨hNu, r1, -, r2, -⟩ := nu D l _ (hShiftedRoot.2 y m) x s.1
-  have q0 : 0 ≤ derivation_div_self_sub D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
+  have q0 : 0 ≤ domainSeparation D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
   have a1 : 1 ≤ T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) := one_le_pow₀ (by linarith)
   rw [pow_succ T]
-  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, hPowDiv2.rho2 D (p *ᵥ y) x = ρ, derivation_div_self_sub D x (p *ᵥ y) = δ at *
+  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, SubdataAndModularForms.rho2 D (p *ᵥ y) x = ρ, domainSeparation D x (p *ᵥ y) = δ at *
   obtain ⟨u, hu⟩ : ∃ u, u = A * T * ℓ ^ 2 / G * j ^ 2 := ⟨_, rfl⟩
   try have hHeightEq5 := PureShimuraBounds2.WeightedTensor.FieldInequalityAt.eq hu
   have hURhoEq : u * ρ = T * ((σ * ℓ) ^ 2 * A) := by rw [hu, mul_assoc, hDualPairing]; field_simp

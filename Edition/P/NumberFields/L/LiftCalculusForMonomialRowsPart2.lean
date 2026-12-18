@@ -9,7 +9,7 @@ import P.NumberFields.I.IntervalModelApproximationLawsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -38,7 +38,7 @@ structure Admissible6 : Prop where
   levelBounds3 : (L.U : ℝ) ^ 15 * L.S.levelBounds3 ≤ L.μ₁ ∧ 40 * L.S.depth5 * ((L.U : ℝ) ^ 14 * L.top) / L.S.η ≤ L.μ₁ ∧
     (L.U : ℝ) ^ 15 * L.J ^ 2 ≤ L.μ₁ ∧ (L.U : ℝ) ^ 2 * L.μ₁ < L.S.card
   piBound2 : 0 < L.π ∧ L.π ≤ 1 / 1000 ∧ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) ≤ L.π ∧ 0 ≤ L.S.logP2 ∧ 1 ≤ L.N ∧
-    ∀ p, 0 ≤ p → p ≤ 300 * L.π → L.U * L.N * L.S.conditionalEntropy_le_error_bound p ≤ L.ε / 10
+    ∀ p, 0 ≤ p → p ≤ 300 * L.π → L.U * L.N * L.S.entropyErrorBound p ≤ L.ε / 10
   size : (L.U : ℝ) ^ 36 * (L.H + L.x) ≤ L.J ∧ degreeErrorConstant A.F ≤ L.H ∧ 1 ≤ L.H ∧ L.U ≤ L.x
 
 variable {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]
@@ -52,10 +52,10 @@ structure withinBounds (z : 𝒜 → ℝ) (a : σ × Fin n → ℝ≥0) (D : ℝ
   left_independent_input_proof : c ≤ L.U
 def Base (z : ℝ) : Prop := ∀ (j : Fin n) (Z : Unit → IntegerObservable), JointLawApproximation Z (fun _ => z) 0 → ∃ (y : A.M.F) (R : ℕ),
   A.AdmissibleData R (L.h / 2) y ∧ L.S.IsWittRepresentation Z (fun _ _ : Unit => 1) (Pi.single ((), j) 1) y (L.ε / 2) (100 * L.π) (L.μ₁ / 2)
-def convolveMatrix (z : ℝ) : ℕ := ⌊Real.exp (z / 2)⌋₊
+def floorExpHalf (z : ℝ) : ℕ := ⌊Real.exp (z / 2)⌋₊
 def preliminary_hypotheses (x : ℝ) : ℕ → ℝ → Finset ℝ
   | 0, z => {z}
-  | p + 1, z => open Classical in preliminary_hypotheses x p (z / 2 + 3 * x) ∪ preliminary_hypotheses x p (z - Real.log (convolveMatrix z))
+  | p + 1, z => open Classical in preliminary_hypotheses x p (z / 2 + 3 * x) ∪ preliminary_hypotheses x p (z - Real.log (floorExpHalf z))
 end LiftParameters
 
 def blockDiagWeights {R 𝒜 𝒜' σ σ' : Type} [Zero R] (w : σ → 𝒜 → R) (w' : σ' → 𝒜' → R) : σ ⊕ σ' → 𝒜 ⊕ 𝒜' → R
@@ -72,7 +72,7 @@ def freeCoordinateCost {r : ℕ} (x : ℝ) (I : Finset (Fin r)) : ℝ := 2 * x *
 def localApproxSumStatement : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ 𝒜' σ' : Type} [Fintype 𝒜] [DecidableEq 𝒜]
   [Fintype σ] [DecidableEq σ] [Fintype 𝒜'] [DecidableEq 𝒜'] [Fintype σ'] [DecidableEq σ'] (Z : 𝒜 → IntegerObservable) (Z' : 𝒜' → IntegerObservable)
   (w : σ → 𝒜 → A.CoordPolynomial) (w' : σ' → 𝒜' → A.CoordPolynomial) a a' (y y' : A.M.F) (e e' p t : ℝ), P ∈ S.W → (∀ α, Loc (Z α)) → (∀ α, Loc (Z' α)) →
-  S.IsFrameApproximationAtPrime P Z w a y e p → S.IsFrameApproximationAtPrime P Z' w' a' y' e' p → dist (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') ≤ t →
+  S.IsFrameApproximationAtPrime P Z w a y e p → S.IsFrameApproximationAtPrime P Z' w' a' y' e' p → dist (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') ≤ t →
   S.IsFrameApproximationAtPrime P (Sum.elim Z Z') (blockDiagWeights w w') (sumWeightVector a a') (y ⊞₂ y') (e + e' + t) p
 def WittRepresentationTransfer : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] {𝒜' : Type} [Fintype 𝒜']
   [DecidableEq 𝒜'] (Z : 𝒜 → IntegerObservable) (Z' : 𝒜' → IntegerObservable) (φ : (𝒜 → ℤ) → 𝒜' → ℤ) (w : σ → 𝒜 → A.CoordPolynomial) (w' : σ → 𝒜' → A.CoordPolynomial)
@@ -133,8 +133,8 @@ def FullMonomialRowLift : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : Li
 def HalvingRecursionStep : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.Admissible6 → ∀ (G : BoundedInterpolationData A.F n (L.U ^ 13) L.H), L.CountingAndHeightBounds G 0 →
   ∀ (z : ℝ) (j : Fin n) (c c' : ℕ), 10 * L.x ≤ z → z ≤ 2 * L.J → c + c' + 5 ≤ L.U →
   L.monomialRowLift G (z / 2 + 3 * L.x) j (((j : ℕ) + 1) * L.κ₁ * (z / 2 + 3 * L.x)) c →
-  (∀ i : Fin n, (i : ℕ) + 1 = j → L.monomialRowLift G (z - Real.log (LiftParameters.convolveMatrix z)) i
-    (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.convolveMatrix z))) c') →
+  (∀ i : Fin n, (i : ℕ) + 1 = j → L.monomialRowLift G (z - Real.log (LiftParameters.floorExpHalf z)) i
+    (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.floorExpHalf z))) c') →
   L.monomialRowLift G z j (((j : ℕ) + 1) * L.κ₁ * z) (c + c' + 5)
 def IteratedHalvingLift : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.Admissible6 → ∀ (G : BoundedInterpolationData A.F n (L.U ^ 13) L.H) (p : ℕ), L.CountingAndHeightBounds G p →
   ∀ (z : ℝ) (j : Fin n), 2 ^ p * (L.H + 10 * L.x) ≤ z → z ≤ 2 * L.J →

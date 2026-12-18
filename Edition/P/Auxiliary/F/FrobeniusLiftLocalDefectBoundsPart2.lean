@@ -57,11 +57,11 @@ theorem frobeniusLift_sigmaTensor_map_le {z : A.M.F} (hz : A.isFiniteBasic z) {u
 variable {k : ℕ} (E : IntegralSupportData A k) {p : ℤ × ℤ}
 
 theorem frobeniusLift_product_map_le (hp : E.IsAdapted (intPairToRat p)) (v : Fin k) (e : ℕ) :
-    (A.placeImage ℓ (E.product_le_sections e)).map (evalRow p e) ≤ (A.pl ℓ).T.scale2 (E.R v * padicValInt ℓ (E.u v p))
+    (A.placeImage ℓ (E.sectionSubmodule e)).map (evalRow p e) ≤ (A.pl ℓ).T.scale2 (E.R v * padicValInt ℓ (E.u v p))
       ((A.pl ℓ).lubMap ((padicValInt ℓ (E.u v p) : ℝ≥0) • E.z v)).pt.1 := by
-  have hG : E.product_le_sections e ≤
-      commutant_bound_of_pow_sub (symPowMatrix (E.mappedLift v) e) (productSub fun j : Fin e => (E.z v).step (E.R v - j)) := by
-    rw [commutant_bound_of_pow_sub, IntegralEvaluation.cast_symPowMatrix_rat, ← E.cast v]
+  have hG : E.sectionSubmodule e ≤
+      mapIntMatrix (symPowMatrix (E.mappedLift v) e) (productSub fun j : Fin e => (E.z v).step (E.R v - j)) := by
+    rw [mapIntMatrix, IntegralEvaluation.cast_symPowMatrix_rat, ← E.cast v]
     exact iInf_le _ v
   refine le_trans (map_mono2 _ ((A.placeImage ℓ).monotone hG)) ?_
   rw [ArithmeticModel.lift_map_of_left_inverse ℓ (IntegralEvaluation.symPowMatrix_adjugate_mul (E.one v) e), map_map2, evalRow_mul_symPowMatrix]
@@ -69,8 +69,8 @@ theorem frobeniusLift_product_map_le (hp : E.IsAdapted (intPairToRat p)) (v : Fi
 
 theorem local_defect_lower_bound (d : DegreeTheory A) {ι : Type} [Fintype ι] {t : Matrix Unit ι ℤ} {S : A.M.Sub ι} (hS : A.Generated S)
     {n : A.X ℓ} {ϑ : ℝ} (h : (A.placeImage ℓ S).map t ≤ (A.pl ℓ).T.scale2 ϑ n.pt.1) :
-    ϑ * FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) - A.localHeight ℓ (commutant_bound_of_pow_sub t S) n ≤ A.localDefect ℓ t S := by
-  have hP := (A.pure2 ℓ (commutant_bound_of_pow_sub t S)).1
+    ϑ * FiniteRankModel.size2 (mapIntMatrix t S) - A.localHeight ℓ (mapIntMatrix t S) n ≤ A.localDefect ℓ t S := by
+  have hP := (A.pure2 ℓ (mapIntMatrix t S)).1
   have hX := A.map_frobenius_lift2 ℓ t S
   have hn := shift_mem_lattice ϑ n.pt.2
   have key := le_heightAt hP hn (φ := 0) (by rwa [Closed2.pow_unit])
@@ -80,9 +80,9 @@ theorem local_defect_lower_bound (d : DegreeTheory A) {ι : Type} [Fintype ι] {
   delta ArithmeticModel.localHeight; rw [ArithmeticModel.localDefect]; linarith
 
 theorem local_defect_lower_bound2 (d : DegreeTheory A) (hp : E.IsAdapted (intPairToRat p)) (v : Fin k) (e : ℕ) :
-    (E.R v - (E.z v).mean2) * padicValInt ℓ (E.u v p) * FiniteRankModel.size2 (commutant_bound_of_pow_sub (evalRow p e) (E.product_le_sections e)) -
-      A.localHeight ℓ (commutant_bound_of_pow_sub (evalRow p e) (E.product_le_sections e)) ((A.pl ℓ).nu2 ((padicValInt ℓ (E.u v p) : ℝ≥0) • E.z v)) ≤
-    A.localDefect ℓ (evalRow p e) (E.product_le_sections e) := by
+    (E.R v - (E.z v).mean2) * padicValInt ℓ (E.u v p) * FiniteRankModel.size2 (mapIntMatrix (evalRow p e) (E.sectionSubmodule e)) -
+      A.localHeight ℓ (mapIntMatrix (evalRow p e) (E.sectionSubmodule e)) ((A.pl ℓ).nu2 ((padicValInt ℓ (E.u v p) : ℝ≥0) • E.z v)) ≤
+    A.localDefect ℓ (evalRow p e) (E.sectionSubmodule e) := by
   refine local_defect_lower_bound ℓ d (ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin e) ?_
   rw [(A.pl ℓ).center_pt, ← shift_add5 _ _ ((A.pl ℓ).T.closure3 Unit ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul]
   convert frobeniusLift_product_map_le ℓ E hp v e using 2

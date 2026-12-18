@@ -57,16 +57,16 @@ theorem augmented_det_scaled_coordinates (μ : L) (ξ : κ → L) : wronskian9 (
     rw [← mul_assoc, div_mul_cancel_of_imp fun z => by rw [z, map_zero], mul_comm (D a μ)]
 section
 variable {m : ℕ} {g : L} {γ γ' : O.ValueGroup}
-theorem heightConductorBound_mul (h : FieldInequalityAt D O m g γ) (a : L) (l : O.valuation a * γ ≤ γ') : FieldInequalityAt D O m (a * g) γ' := h.imp fun _ u => ⟨u.1, (map_mul _ _ _).trans_le
+theorem heightConductorBound_mul (h : HasLogJacobianValuationBound D O m g γ) (a : L) (l : O.valuation a * γ ≤ γ') : HasLogJacobianValuationBound D O m (a * g) γ' := h.imp fun _ u => ⟨u.1, (map_mul _ _ _).trans_le
   ((mul_le_mul_right u.2 _).trans ((mul_assoc _ _ _).symm.trans_le (mul_le_mul_left l _)))⟩
-theorem semiconj (h : FieldInequalityAt D O m g γ) {a : L} (l : a ∈ O) : FieldInequalityAt D O m (a * g) γ := heightConductorBound_mul h a (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 l))
-theorem of_mem_span (h : FieldInequalityAt D O m g γ) (o : Over Ω O) : ∀ g' ∈ span Ω {g}, FieldInequalityAt D O m g' γ := fun _ p =>
+theorem semiconj (h : HasLogJacobianValuationBound D O m g γ) {a : L} (l : a ∈ O) : HasLogJacobianValuationBound D O m (a * g) γ := heightConductorBound_mul h a (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 l))
+theorem of_mem_span (h : HasLogJacobianValuationBound D O m g γ) (o : Over Ω O) : ∀ g' ∈ span Ω {g}, HasLogJacobianValuationBound D O m g' γ := fun _ p =>
   (mem_span_singleton.1 p).elim fun c e => e ▸ (Algebra.smul_def c g).symm ▸ semiconj h (o c)
-theorem segre_closed_of_polynomial_maps {D' : κ → Derivation Ω L L} {J : L} (c : ∀ v, map_log_jacobian_det D' v = J * map_log_jacobian_det D v) : FieldInequalityAt D' O m g γ ↔ FieldInequalityAt D O m g (γ * O.valuation J ^ m) :=
+theorem segre_closed_of_polynomial_maps {D' : κ → Derivation Ω L L} {J : L} (c : ∀ v, map_log_jacobian_det D' v = J * map_log_jacobian_det D v) : HasLogJacobianValuationBound D' O m g γ ↔ HasLogJacobianValuationBound D O m g (γ * O.valuation J ^ m) :=
   exists_congr fun v => and_congr_right fun _ => by rw [c, map_mul, mul_pow, mul_assoc]
-variable [CharZero Ω] (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {y : κ → L} (f : hFLe3 y D) (d : RelativeDerivation Ω O)
+variable [CharZero Ω] (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {y : κ → L} (f : TranscendenceBasisWithDualDerivations y D) (d : IsDiscreteValuationRingOver Ω O)
 include conductor_bounds_of_weight_zero_quotient f d
-theorem jacobian_bound_augmented_det {x : Option κ → L} (h : ∀ o, FieldInequalityAt D O m (x o) γ) : FieldInequalityAt D O ((Fintype.card κ + 1) * m + 1) (wronskian9 (D ·) x) (γ ^ (Fintype.card κ + 1)) := by
+theorem jacobian_bound_augmented_det {x : Option κ → L} (h : ∀ o, HasLogJacobianValuationBound D O m (x o) γ) : HasLogJacobianValuationBound D O ((Fintype.card κ + 1) * m + 1) (wronskian9 (D ·) x) (γ ^ (Fintype.card κ + 1)) := by
   obtain ⟨o, hMax⟩ := Finite.exists_max fun o => O.valuation (x o)
   have e : x ∘ Equiv.swap none o = fun b => x o * b.elim 1 fun a => x (Equiv.swap none o (some a)) / x o := funext fun b => by
     cases b with
@@ -85,7 +85,7 @@ theorem finiteDimensional_and_separable_over_adjoin : FiniteDimensional (adjoin 
   have := fg_top_iff.1 f.fg
   have := Algebra.EssFiniteType.of_comp Ω (adjoin Ω (range y)) L
   exact ⟨Algebra.finite_of_essFiniteType_of_isAlgebraic, inferInstance⟩
-theorem exists_prime_valuation_of_not_integral {i : κ} (v : IsValuationAdaptedBasis Ω O y i) (u : Uniform2 O (y i)) (h : FieldInequalityAt D O 1 g (O.valuation (y i)⁻¹)) : y i * g ∈ O := by
+theorem exists_prime_valuation_of_not_integral {i : κ} (v : IsValuationAdaptedBasis Ω O y i) (u : IsValuationUniformizer O (y i)) (h : HasLogJacobianValuationBound D O 1 g (O.valuation (y i)⁻¹)) : y i * g ∈ O := by
   rw [(conductor_bounds_of_weight_zero_quotient Ω L f.fg κ y D f O d).2.1 y i _ _ _ v u, show map_log_jacobian_det D y = 1 from (congrArg _ (Matrix.ext f.dual)).trans Matrix.det_one, map_inv₀,
     le_inv_mul_iff₀ ((Valuation.pos_iff _).2 u.1), map_one, one_pow, ← map_mul] at h
   exact (O.valuation_le_one_iff _).1 h
@@ -122,36 +122,36 @@ theorem commutant_bound_of_pow_sub (c : ∀ c : k, LevelFunction φ (algebraMap 
     (congrArg φ (Subtype.ext ((mul_smul_comm a π g.1).trans (Algebra.smul_def _ _)))).trans (((c a).mul ⟨h g g.2, rfl⟩).2.trans (Algebra.smul_def _ _).symm)⟩
   exact ⟨LinearMap.range ψ, Module.Finite.iff_fg.1 inferInstance, fun b => ⟨fun ⟨g, e⟩ => ⟨g, g.2, _, e⟩, fun ⟨g, m, _, e⟩ => ⟨⟨g, m⟩, e⟩⟩⟩
 variable (k φ) in
-def ResidueMultiplierCriterion (i : σ) : Prop := ∀ (u : σ → L) E (w : {j // j ≠ i} → S) Δ, hFLe3 (k := k) u E → IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w j)) → hFLe3 (k := k) w Δ →
+def ResidueMultiplierCriterion (i : σ) : Prop := ∀ (u : σ → L) E (w : {j // j ≠ i} → S) Δ, TranscendenceBasisWithDualDerivations (k := k) u E → IsValuationAdaptedBasis k O u i → IsValuationUniformizer O (u i) → (∀ j, LevelFunction φ (u j.1) (w j)) → TranscendenceBasisWithDualDerivations (k := k) w Δ →
   ∀ g η A h r, LevelFunction φ g (A * ∏ j, h j) → LevelFunction φ (u i * η) (A ^ (r + 1) * (∏ j, h j) ^ r * map_log_jacobian_det Δ h) → ∃ m, LevelFunction φ (u i * m) (A * map_log_jacobian_det Δ h) ∧
-    ∀ U, RelativeDerivation k U → ∀ a, ∀ β ≠ (0 : L), FieldInequalityAt E U a g (U.valuation β) → FieldInequalityAt E U ((r + 1) * a + 1) η (U.valuation β ^ (r + 1)) → FieldInequalityAt E U (a + 1) m (U.valuation β)
+    ∀ U, IsDiscreteValuationRingOver k U → ∀ a, ∀ β ≠ (0 : L), HasLogJacobianValuationBound E U a g (U.valuation β) → HasLogJacobianValuationBound E U ((r + 1) * a + 1) η (U.valuation β ^ (r + 1)) → HasLogJacobianValuationBound E U (a + 1) m (U.valuation β)
 
-theorem forward_step_tagged_image [CharZero k] [Algebra k Ω] [IsScalarTower k Ω L] (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) (rel : BoundedSeminormKernelGenerators) (log : JacobianOrPowerRatioBasis) {t : τ → Ω} {y : κ → L} {i : τ}
+theorem forward_step_tagged_image [CharZero k] [Algebra k Ω] [IsScalarTower k Ω L] (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (hLocalJacobian : localJacobianBoundProperties) (rel : BoundedSeminormKernelGenerators) (log : JacobianOrPowerRatioBasis) {t : τ → Ω} {y : κ → L} {i : τ}
     {s : {j // j ≠ i} → S} {y' : κ → S} {Δ : κ → Derivation (adjoin k (range s)) S S} (residue_multiplier_criterion : ResidueMultiplierCriterion k φ (.inl i : τ ⊕ κ)) (fg : FinitelyGeneratedExtension k L)
     (coordWeight : IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω L ∘ t) y) (.inl i)) (hSurj21 : Function.Surjective φ) (lo : IsLocalHom φ) (cs : ∀ c : k, LevelFunction φ (algebraMap k L c) (algebraMap k S c))
-    (hs : ∀ j, LevelFunction φ (algebraMap Ω L (t j.1)) (s j)) (hy : ∀ j, LevelFunction φ (y j) (y' j)) (f : hFLe3 y D) (f' : hFLe3 y' Δ) {γ : ∀ U : ValuationSubring L, U.ValueGroup}
+    (hs : ∀ j, LevelFunction φ (algebraMap Ω L (t j.1)) (s j)) (hy : ∀ j, LevelFunction φ (y j) (y' j)) (f : TranscendenceBasisWithDualDerivations y D) (f' : TranscendenceBasisWithDualDerivations y' Δ) {γ : ∀ U : ValuationSubring L, U.ValueGroup}
     (hGammaNe : ∀ U, γ U ≠ 0) {ι : Type} {x : ι → S} {ρ : S} {w c : ℕ} (h : ∀ b ∈ toFamily2 k x ^ (c + Fintype.card κ + 1), ρ * b ∈ φ '' {g | TaggedIndex D w γ g.1}) :
     ∀ b ∈ HasUniformBound k (Δ ·) x * toFamily2 k x ^ c, ρ * b ∈ φ '' {g | TaggedIndex D (w + 1) γ g.1} := by
   have := charZero_of_injective_algebraMap (algebraMap k Ω).injective
   have := charZero_of_injective_algebraMap (algebraMap k S).injective
   have := charZero_of_injective_algebraMap (algebraMap k L).injective
-  have hOverAll : ∀ U : ValuationSubring L, RelativeDerivation Ω U → Over k U := fun U d c => IsScalarTower.algebraMap_apply k Ω L c ▸ d.2 _
+  have hOverAll : ∀ U : ValuationSubring L, IsDiscreteValuationRingOver Ω U → Over k U := fun U d c => IsScalarTower.algebraMap_apply k Ω L c ▸ d.2 _
   refine curve_valuation_ratio_cases _ ⟨⟨⟨φ '' {g | TaggedIndex D (w + 1) γ g.1}, ?_⟩, 0, fun U _ => ⟨0, fun _ => zero_mem U, (map_zero _).trans_le zero_le⟩, map_zero φ⟩, ?_⟩ ?_ h
   · rintro _ _ ⟨a, p, rfl⟩ ⟨b, q, rfl⟩
-    exact ⟨a + b, fun U d => ((conductor_bounds_of_weight_zero_quotient Ω L f.fg κ y D f U d).2.2 _ _ _ (p U d)).1 _ (q U d), map_add φ a b⟩
+    exact ⟨a + b, fun U d => ((hLocalJacobian Ω L f.fg κ y D f U d).2.2 _ _ _ (p U d)).1 _ (q U d), map_add φ a b⟩
   · rintro a _ ⟨b, q, rfl⟩
     exact ⟨⟨_, (cs a).1⟩ * b, fun U d => semiconj (q U d) (hOverAll U d a), by rw [map_mul, (cs a).2, Algebra.smul_def]⟩
   rintro _ ⟨g₁, G₁, rfl⟩ ξ H
   choose g G hg using H
   generalize hz : Sum.elim (algebraMap Ω L ∘ t) y = z at coordWeight
   have hzInl : ∀ j, z (.inl j) = algebraMap Ω L (t j) := fun _ => hz ▸ rfl
-  obtain ⟨-, hLevel, ⟨π, un⟩, up, -, hTransfer⟩ := dvr_of_transcendence_center k L fg _ O z _ coordWeight
-  obtain ⟨D₀, f₀⟩ := (left_supplement_of_base k L fg _ z coordWeight.1).1.exists
-  obtain ⟨E, hE⟩ := (left_supplement_of_base k L fg _ _ (up π un).1).1.exists
-  obtain ⟨hNe, hAux⟩ := (left_supplement_of_base k L fg _ z coordWeight.1).2 _ E hE
+  obtain ⟨-, hLevel, ⟨π, un⟩, up, -, hTransfer⟩ := hAdaptedBasisProps k L fg _ O z _ coordWeight
+  obtain ⟨D₀, f₀⟩ := (hDualDerivations k L fg _ z coordWeight.1).1.exists
+  obtain ⟨E, hE⟩ := (hDualDerivations k L fg _ _ (up π un).1).1.exists
+  obtain ⟨hNe, hAux⟩ := (hDualDerivations k L fg _ z coordWeight.1).2 _ E hE
   obtain ⟨v, hvLevel⟩ : ∃ v : {j : τ ⊕ κ // j ≠ .inl i} → S, ∀ j, LevelFunction φ (z j.1) (v j) := ⟨_, fun j => ⟨hLevel j.1, rfl⟩⟩
   obtain ⟨hIndepV, tb⟩ := hTransfer S φ v hSurj21 lo cs hvLevel
-  obtain ⟨Γ, hGamma⟩ := (left_supplement_of_base k S hIndepV _ v tb).1.exists
+  obtain ⟨Γ, hGamma⟩ := (hDualDerivations k S hIndepV _ v tb).1.exists
   obtain ⟨⟨e, e0, ε⟩, hLog⟩ := log k L fg _ z D₀ f₀ O _ π E coordWeight un hE
   obtain ⟨r1, r2⟩ := rel k Ω L _ κ z D₀ D .inr f₀ (hz ▸ f) (Sum.forall.2 ⟨fun j _ => ⟨_, (hzInl j).symm⟩, fun a n => (n ⟨a, rfl⟩).elim⟩)
   let n : κ ↪ {j : τ ⊕ κ // j ≠ .inl i} := ⟨fun a => ⟨.inr a, Sum.inr_ne_inl⟩, fun _ _ q => Sum.inr_injective (congrArg Subtype.val q)⟩
@@ -206,7 +206,7 @@ theorem forward_step_tagged_image [CharZero k] [Algebra k Ω] [IsScalarTower k �
   have A := am U ⟨d.1, hOverAll U d⟩ w (β / map_log_jacobian_det E z ^ w) (div_ne_zero ((Valuation.ne_zero_iff _).1 (hβ.trans_ne (hGammaNe U))) (pow_ne_zero _ hNe))
   rw [segre_closed_of_polynomial_maps (hAux D₀ f₀), segre_closed_of_polynomial_maps (hAux D₀ f₀), segre_closed_of_polynomial_maps (hAux D₀ f₀), r2 U d, r2 U d, r2 U d, pow_succ _ w, pow_succ _ (_ * w), pow_mul', ← mul_assoc (U.valuation _ ^ _), ← mul_assoc (U.valuation _), ← mul_pow, eβ,
     Nat.succ_mul, add_right_comm] at A
-  refine heightConductorBound_mul (A (semiconj (G none U d) (d.2 T)) (heightConductorBound_mul (((conductor_bounds_of_weight_zero_quotient Ω L f.fg κ y D f U d).2.2 _ _ _ (jacobian_bound_augmented_det conductor_bounds_of_weight_zero_quotient f d fun o => G o U d)).2.1 _ _ _ (G₁ U d)) _ ?_)) _ ?_
+  refine heightConductorBound_mul (A (semiconj (G none U d) (d.2 T)) (heightConductorBound_mul (((hLocalJacobian Ω L f.fg κ y D f U d).2.2 _ _ _ (jacobian_bound_augmented_det hLocalJacobian f d fun o => G o U d)).2.1 _ _ _ (G₁ U d)) _ ?_)) _ ?_
   · rw [← pow_succ, mul_comm, map_mul]
     exact mul_le_mul_right (mul_le_of_le_one_right' (l _)) _
   · rw [map_mul, map_inv₀, mul_right_comm, mul_comm (γ U), inv_mul_cancel_left₀ hValNe]

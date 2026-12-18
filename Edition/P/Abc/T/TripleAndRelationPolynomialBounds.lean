@@ -1,6 +1,6 @@
 /- Reading edition
-Control the three linear relations and the factors introduced at each stage. Their total
-degrees are at most r² + 1 and the absolute values of the coefficients are at most 3.
+The three relation polynomials and stage factors have degree at most r² + 1. Each
+coefficient has absolute value at most 3, so its logarithmic height is at most 2.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports

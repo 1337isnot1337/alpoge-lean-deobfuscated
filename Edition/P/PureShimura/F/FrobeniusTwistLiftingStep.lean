@@ -9,7 +9,7 @@ import P.PureShimura.E.EtaleLiftingAcrossAdicQuotients
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -146,7 +146,7 @@ theorem exists_lift9 (w : boundedFiberWitnesses) (auxInput5 : ChartDerivationBas
   obtain ⟨V, v, b, π, y, g, -, ⟨minActivityWeight, hmAux, hm, hAlgebraicCoord, S⟩, rfl, hYAux⟩ := ch N _ M hMPos11 a m J φ₀ I l₀ nb n a₁ κ V₁ π₁ y₁ g₁ S₁ T k ρ' z₁ u₁.1 t1 t2 fun r => by
     obtain ⟨d, hd⟩ := pairing2 r
     rw [hCompEq, show ρ' ((i.comp i₀).comp x r) = f _ from (DFunLike.congr_fun hEstimate13 (x r)).trans (congrArg f hd.symm)]
-    exact (all_statements_of_orthogonal_to_both _).2 (RingHom.isIntegralElem_map (f.comp (hCoordBounds.hOrderAux k)))
+    exact (all_statements_of_orthogonal_to_both _).2 (RingHom.isIntegralElem_map (f.comp (FrobeniusChartsAndTransfer.hOrderAux k)))
   obtain ⟨f1, -, hFSpec, -⟩ := coordForm M hMPos11 a m b minActivityWeight N κ V _ _ _ S
   have hCompJEq : v.comp V.j = (i.comp i₀).comp j := by rw [← hm.comp_j_eq, ← RingHom.comp_assoc π₁, hu1Spec, RingHom.comp_assoc, ← e2]; rfl
   have a2 := bounded_mul4 (map_ringHom2 (diagEntryForm hAlgebraicCoord) v) (nonsing_inv (map_ringHom2 (diagEntryForm a₀) i))
@@ -213,4 +213,4 @@ theorem energy (w : boundedFiberWitnesses) (hOrderAux : congruenceBaseChangeInva
       exact ⟨fun i => k _ (h1 i), fun i i' => k _ (h2 i i')⟩,
     fun M hMPos11 a m a' m' N κ ξ hXi Γ => ((hc M hMPos11 a m a' m' N κ).1 ξ hXi Γ).1⟩
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

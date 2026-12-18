@@ -75,7 +75,7 @@ private theorem exists_compact_theta_representatives {Ω : Matrix (Fin g) (Fin g
     refine congrArg _ (R.injective ?_)
     rw [map_add, el, R.apply_symm_apply, add_sub_cancel]
   refine ⟨_, Set.smul_mem_smul_set ⟨w, hw, rfl⟩, (ex (q * sym ((M : ℝ) • localShiftPoint v) ((M : ℝ) • R.symm w)))⁻¹,
-    (eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _)).2 (funext fun j => ?_)⟩
+    (eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _)).2 (funext fun j => ?_)⟩
   have := congrFun ((h j).period v) ((M : ℝ) • R.symm w)
   rwa [translateWitt, ← ex', Complex.ofReal_natCast] at this
 
@@ -95,11 +95,11 @@ private theorem ThetaTraceModel.eq_zero_of_mulVec_eq_zero3 (Y : ThetaTraceModel 
     simp [e, hF, hR]
   have comp : thetaLevel N Y.Ω = W ∘ F := funext fun z => by
     obtain ⟨a, rfl⟩ := R.surjective z
-    refine smul_right_injective _ (hBetaLe5.ex_ne_zero (N ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Y.Ω a))) ?_
+    refine smul_right_injective _ (PiIExponential.ex_ne_zero (N ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Y.Ω a))) ?_
     simp only [Function.comp_apply]
     rw [← map_smul, ← value, hR, ← Y.siegelProof.shifted_eq_exp_smul, hW]
     funext b
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← theta_const_eq_translate Y.siegelProof, Y.scaled_form_eq]
+    rw [Transcendence.K.scaledTranslatedThetaChar, ← theta_const_eq_translate Y.siegelProof, Y.scaled_form_eq]
     rfl
   have ne (z) : W (F z) ≠ 0 := (congrFun comp z).symm.trans_ne (E.ne_zero z)
   have compact : ∃ C, IsCompact C ∧ C ⊆ Set.univ ∧ ∀ z ∈ Set.univ, ∃ w ∈ C, ∃ c : ℂ, F z = c • F w := by
@@ -107,7 +107,7 @@ private theorem ThetaTraceModel.eq_zero_of_mulVec_eq_zero3 (Y : ThetaTraceModel 
     refine ⟨_, hC.image R.continuous, Set.subset_univ _, fun z _ => ?_⟩
     obtain ⟨x, rfl⟩ := R.surjective z
     obtain ⟨a, ha, c, hc⟩ := cover x
-    rw [value, value, ← eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), smul_smul, smul_smul] at hc
+    rw [value, value, ← eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), smul_smul, smul_smul] at hc
     exact ⟨_, ⟨a, ha, rfl⟩, _, hc⟩
   have cone : Cone Set.univ F := ⟨isOpen_univ, isPreconnected_univ,
     analyticOnNhd_of_differentiableOn2 isOpen_univ hDiff.differentiableOn, fun z _ o => ne z (by rw [o, map_zero]), compact,
@@ -123,9 +123,9 @@ private theorem ThetaTraceModel.eq_zero_of_mulVec_eq_zero3 (Y : ThetaTraceModel 
 theorem exists_torsion_multiple_height_sequence : OrbitCoordinatesWithQuadraticGrowth := by
   intro K _ A σ g k N m X P N₀ hDvdN dense
   have hN : Even N := even_iff_two_dvd.2 (.trans (by decide) hDvdN)
-  choose z hz using fun j : ℕ => show ∃ z, X.toChartAtlas.IsChartCoordinates (j • P).exists_morphism_of_point_map z from
+  choose z hz using fun j : ℕ => show ∃ z, X.toChartAtlas.IsChartCoordinates (j • P).schemeHom z from
     Torsion5.ProjectiveCoordCover.exists_coords_of_local_ring ⟨X.toChartAtlas.1, X.toChartAtlas.2, X.toChartAtlas.3, X.toChartAtlas.4, X.toChartAtlas.5, X.toChartAtlas.6, X.toChartAtlas.7,
-      X.toChartAtlas.8⟩ (j • P).exists_morphism_of_point_map
+      X.toChartAtlas.8⟩ (j • P).schemeHom
   obtain ⟨L, _, _, _, _, Y, -, -, -, rfl⟩ := X.exists_bounded_galois_realization N₀ (.trans (by decide) hDvdN) le_rfl dense hz
   obtain ⟨o, -, -, -, hy, -⟩ := Y.exists_theta_orbit_and_conjugates N₀ hN
   obtain ⟨η, hη⟩ := o.exists_root_datum N₀ (.trans (by decide) hDvdN)

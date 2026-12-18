@@ -61,14 +61,14 @@ lemma action_comp [Fintype P] (φ : O → Option P) (ψ : P → Option Q) (v : O
     simp
 end
 
-def exists_int_lift_of_reduction (Ψ : O → Option (G × (J ⊕ P))) (o : O) : Option (G × J) :=
+def restrictLeft (Ψ : O → Option (G × (J ⊕ P))) (o : O) : Option (G × J) :=
   (Ψ o).bind fun p => p.2.elim (fun s => some (p.1, s)) fun _ => none
 
-lemma restrict_left_eq_some_iff {Ψ : O → Option (G × (J ⊕ P))} {o : O} {p : G × J} : exists_int_lift_of_reduction Ψ o = some p ↔ Ψ o = some (p.1, .inl p.2) := by
-  unfold exists_int_lift_of_reduction
+lemma restrict_left_eq_some_iff {Ψ : O → Option (G × (J ⊕ P))} {o : O} {p : G × J} : restrictLeft Ψ o = some p ↔ Ψ o = some (p.1, .inl p.2) := by
+  unfold restrictLeft
   rcases Ψ o with _ | ⟨g, s | j⟩ <;> simp [Prod.ext_iff]
 
-lemma IsPartialInjection.exists_int_lift_of_reduction {Ψ : O → Option (G × (J ⊕ P))} (h : IsPartialInjection Ψ) : IsPartialInjection (exists_int_lift_of_reduction Ψ) := by
+lemma IsPartialInjection.exists_int_lift_of_reduction {Ψ : O → Option (G × (J ⊕ P))} (h : IsPartialInjection Ψ) : IsPartialInjection (restrictLeft Ψ) := by
   intro a b p ha hb
   rw [restrict_left_eq_some_iff] at ha hb
   exact h a b _ ha hb
@@ -79,8 +79,8 @@ def composeLeft (Ψ : O → Option (G × (J ⊕ P))) (leftMap2 : G × J → Opti
 section
 variable {Ψ : O → Option (G × (J ⊕ P))} {leftMap2 : G × J → Option (G × Q)} {o : O} {g : G}
 
-lemma compose_left_inl_iff {q : Q} : composeLeft Ψ leftMap2 o = some (g, .inl q) ↔ (exists_int_lift_of_reduction Ψ o).bind leftMap2 = some (g, q) := by
-  unfold composeLeft exists_int_lift_of_reduction
+lemma compose_left_inl_iff {q : Q} : composeLeft Ψ leftMap2 o = some (g, .inl q) ↔ (restrictLeft Ψ o).bind leftMap2 = some (g, q) := by
+  unfold composeLeft restrictLeft
   rcases Ψ o with _ | ⟨g', s | j⟩ <;> simp
 
 lemma compose_left_inr_iff {j : P} : composeLeft Ψ leftMap2 o = some (g, .inr j) ↔ Ψ o = some (g, .inr j) := by
@@ -97,19 +97,19 @@ lemma IsPartialInjection.composeLeft (h : IsPartialInjection Ψ) (h' : IsPartial
   · rw [compose_left_inr_iff] at ha hb
     exact h _ _ _ ha hb
 
-lemma compose_left_ne_none (h : Ψ o ≠ none) (h' : ∀ p, exists_int_lift_of_reduction Ψ o = some p → leftMap2 p ≠ none) : composeLeft Ψ leftMap2 o ≠ none := by
+lemma compose_left_ne_none (h : Ψ o ≠ none) (h' : ∀ p, restrictLeft Ψ o = some p → leftMap2 p ≠ none) : composeLeft Ψ leftMap2 o ≠ none := by
   obtain ⟨⟨g', s | j⟩, e⟩ := Option.ne_none_iff_exists'.mp h
   · obtain ⟨r, hSomeEq⟩ := Option.ne_none_iff_exists'.mp (h' (g', s) (restrict_left_eq_some_iff.mpr e))
     simp [composeLeft, e, hSomeEq]
   · simp [composeLeft, e]
 
 variable [Fintype O] [Fintype G] [Fintype J] (v : O → F)
-lemma action_compose_left_inl (q : Q) : routedValue2 (composeLeft Ψ leftMap2) v (g, .inl q) = routedValue2 leftMap2 (routedValue2 (exists_int_lift_of_reduction Ψ) v) (g, q) := by
+lemma action_compose_left_inl (q : Q) : routedValue2 (composeLeft Ψ leftMap2) v (g, .inl q) = routedValue2 leftMap2 (routedValue2 (restrictLeft Ψ) v) (g, q) := by
   rw [action_comp]
   exact action_congr_fiber fun o => compose_left_inl_iff
 lemma action_compose_left_inr (j : P) : routedValue2 (composeLeft Ψ leftMap2) v (g, .inr j) = routedValue2 Ψ v (g, .inr j) := by
   exact action_congr_fiber fun o => compose_left_inr_iff
-lemma action_restrict_left (p : G × J) : routedValue2 (exists_int_lift_of_reduction Ψ) v p = routedValue2 Ψ v (p.1, .inl p.2) := by
+lemma action_restrict_left (p : G × J) : routedValue2 (restrictLeft Ψ) v p = routedValue2 Ψ v (p.1, .inl p.2) := by
   exact action_congr_fiber fun o => restrict_left_eq_some_iff
 end
 

@@ -9,7 +9,7 @@ import P.Vojta.W.WittShiftAndTriangularSubstitution
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -37,7 +37,7 @@ def offWeight {ι : Type} [DecidableEq ι] (l : ι) (v : CoordIndex fun _ : ι =
   if v.1.1 = l then 0 else p ^ v.1.2
 
 def slotCoefficient {K ι : Type} [Field K] [DecidableEq ι] (l : ι) (α : WittMultiIndex fun _ : ι => m + 1)
-    (Q : JetCoeffIndex K (m + 1) ι) : JetCoeffIndex K (m + 1) (Fin 1) :=
+    (Q : UniformCoordPolynomial K (m + 1) ι) : UniformCoordPolynomial K (m + 1) (Fin 1) :=
   ∑ b ∈ Q.support.filter (fun b => eraseSlot l b = α), monomial (slotMultiIndex l b) (Q.coeff b)
 
 lemma retarget_slot_add_erase_eq {ι : Type} [DecidableEq ι] (l : ι)
@@ -207,7 +207,7 @@ lemma D_monomial_of_off_slot_weight_le {K ι : Type} [Field K] [Fintype ι] [Dec
     exact hn (hSupportZero n (mem_support_iff.mpr hNonzero))
 
 lemma shift_rename_retarget {K S ι : Type} [Field K] [CommRing S] [Algebra K S] (l : ι)
-    (x : CoordinateFamily p ι S) (g : JetCoeffIndex K (m + 1) (Fin 1)) :
+    (x : CoordinateFamily p ι S) (g : UniformCoordPolynomial K (m + 1) (Fin 1)) :
     shift p m x (rename (includeWittSlot l) g) = rename (includeWittSlot l) (shift p m (fun _ => x l) g) := by
   unfold shift ev
   rw [aeval_rename]
@@ -244,7 +244,7 @@ lemma shift_rename_retarget {K S ι : Type} [Field K] [CommRing S] [Algebra K S]
     · simp
 
 lemma ev_D_rename_retarget {K S ι : Type} [Field K] [CommRing S] [Algebra K S] (l : ι)
-    (x : CoordinateFamily p ι S) (g : JetCoeffIndex K (m + 1) (Fin 1)) (I : WittMultiIndex fun _ : Fin 1 => m + 1) :
+    (x : CoordinateFamily p ι S) (g : UniformCoordPolynomial K (m + 1) (Fin 1)) (I : WittMultiIndex fun _ : Fin 1 => m + 1) :
     ev K _ x (D p K (Finsupp.mapDomain (includeWittSlot l) I) (rename (includeWittSlot l) g)) =
       ev K _ (fun _ => x l) (D p K I g) := by
   rw [← AdaptedRescalingRepresentation.coeff_shift_eq_ev_D, ← AdaptedRescalingRepresentation.coeff_shift_eq_ev_D, shift_rename_retarget,
@@ -295,7 +295,7 @@ lemma ev_D_monomial_of_off_slot_weight_le {K S ι : Type} [Field K] [CommRing S]
   split_ifs <;> simp only [C_1, C_0, map_one, map_zero, mul_one, mul_zero]
 
 lemma ev_D_of_maximal_off_slot_weight {K S ι : Type} [Field K] [CommRing S] [Algebra K S] [Fintype ι]
-    [DecidableEq ι] (l : ι) (x : CoordinateFamily p ι S) (Q : JetCoeffIndex K (m + 1) ι) (α : WittMultiIndex fun _ : ι => m + 1)
+    [DecidableEq ι] (l : ι) (x : CoordinateFamily p ι S) (Q : UniformCoordPolynomial K (m + 1) ι) (α : WittMultiIndex fun _ : ι => m + 1)
     (hα : ∀ b ∈ Q.support, Finsupp.weight (offWeight (p := p) l) b ≤
       Finsupp.weight (offWeight (p := p) l) α) (hVanish46 : ∀ v : CoordIndex (fun _ : ι => m + 1), v.1.1 = l → α v = 0)
     (I : WittMultiIndex fun _ : Fin 1 => m + 1) :
@@ -306,10 +306,10 @@ lemma ev_D_of_maximal_off_slot_weight {K S ι : Type} [Field K] [CommRing S] [Al
   exact Finset.sum_congr rfl fun b hb => (ev_D_monomial_of_off_slot_weight_le l x α b (hα b hb) hVanish46 I _).symm
 
 lemma slot_coefficient_ne_zero_of_mem {K ι : Type} [Field K] [DecidableEq ι] (l : ι)
-    (Q : JetCoeffIndex K (m + 1) ι) {b : WittMultiIndex fun _ : ι => m + 1} (hb : b ∈ Q.support) :
+    (Q : UniformCoordPolynomial K (m + 1) ι) {b : WittMultiIndex fun _ : ι => m + 1} (hb : b ∈ Q.support) :
     slotCoefficient l (eraseSlot l b) Q ≠ 0 := by
   intro h
-  have hc := congrArg (fun P : JetCoeffIndex K (m + 1) (Fin 1) => P.coeff (slotMultiIndex l b)) h
+  have hc := congrArg (fun P : UniformCoordPolynomial K (m + 1) (Fin 1) => P.coeff (slotMultiIndex l b)) h
   simp only [slotCoefficient, coeff_sum, AddMonoidAlgebra.coeff_zero] at hc
   rw [Finset.sum_eq_single b] at hc
   · simp only [coeff_monomial, ↓reduceIte] at hc
@@ -326,7 +326,7 @@ lemma slot_coefficient_ne_zero_of_mem {K ι : Type} [Field K] [DecidableEq ι] (
 
 omit [Fact p.Prime] in
 lemma slot_coefficient_degree_le {K ι : Type} [Field K] [DecidableEq ι] (l : ι) (α : WittMultiIndex fun _ : ι => m + 1)
-    (Q : JetCoeffIndex K (m + 1) ι) {d : ℕ} (hd : ∀ a ∈ Q.support, ∀ i, slotDegree p a i ≤ d * p ^ m) :
+    (Q : UniformCoordPolynomial K (m + 1) ι) {d : ℕ} (hd : ∀ a ∈ Q.support, ∀ i, slotDegree p a i ≤ d * p ^ m) :
     ∀ a ∈ (slotCoefficient l α Q).support, slotDegree p a 0 ≤ d * p ^ m := by
   classical
   intro a ha

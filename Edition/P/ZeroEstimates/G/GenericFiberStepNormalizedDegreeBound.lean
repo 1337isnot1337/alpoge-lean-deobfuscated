@@ -26,8 +26,8 @@ open AuxiliaryTheory
 namespace LocalLower
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L)
 
-theorem generated_sections_of_finite_basic {k : ℕ} (E : h.ExpansionData k) (e : ℕ) : h.W.Generated (E.product_le_sections e) := by
-  unfold LocalModels.Data2.product_le_sections
+theorem generated_sections_of_finite_basic {k : ℕ} (E : h.ExpansionData k) (e : ℕ) : h.W.Generated (E.sectionSubmodule e) := by
+  unfold LocalModels.Data2.sectionSubmodule
   exact LocalModels.Determinant2.generated_iInf fun v =>
     SubmoduleModel.Generated.map _ (LocalModels.FiltrationTheory2.generated_sigma_tensor2 fun _ => (E.fin v).2 _)
 
@@ -50,7 +50,7 @@ theorem house_evalRow_le_pow {Q : ℕ} (hQ : 1 ≤ Q) (e : ℕ) (u : Unit) (i : 
   exact pow_le_pow_right₀ (by exact_mod_cast hQ) hi
 
 theorem genericFiber_step_eq_map {k : ℕ} (E : h.ExpansionData k) {p : L × L} (hp : E.IsAdapted p) (j : ℕ) :
-    (E.eval2 p).step ((E.degree2 : ℝ) - j) = (E.product_le_sections (j + 1)).map (LocalModels.evalRow p (j + 1)) := by
+    (E.eval2 p).step ((E.degree2 : ℝ) - j) = (E.sectionSubmodule (j + 1)).map (LocalModels.evalRow p (j + 1)) := by
   rw [E.toData2.eval_step_eq_map hp, LocalOffset.stepIndex_eq_succ h E (j := j) (a := (E.degree2 : ℝ) - j) ⟨by linarith, le_refl _⟩]
 
 theorem dim_generic_fiber_step_eq_rho {k : ℕ} (E : h.ExpansionData k) {p : L × L} (hp : E.IsAdapted p) (j : ℕ) :
@@ -59,16 +59,16 @@ theorem dim_generic_fiber_step_eq_rho {k : ℕ} (E : h.ExpansionData k) {p : L �
     E.toData2.growthRate_generatedFamily]
 
 theorem dim_sections_succ_eq_add_rho {k : ℕ} (E : h.ExpansionData k) (j : ℕ) :
-    FiniteRankModel.size2 (E.product_le_sections (j + 1)) = FiniteRankModel.size2 (E.product_le_sections j) + E.rho2 (j + 1) := by
+    FiniteRankModel.size2 (E.sectionSubmodule (j + 1)) = FiniteRankModel.size2 (E.sectionSubmodule j) + E.rho2 (j + 1) := by
   simp [LocalModels.Data2.rho2]
 
 theorem mul_rho_sub_degree_le_dim_saturated_family {k : ℕ} (E : h.ExpansionData k) (e : ℕ) :
-    e * E.rho2 e - (E.toData2.generatedFamily e).degree4 ≤ FiniteRankModel.size2 (E.toData2.product_le_saturatedFamily e e) := by
+    e * E.rho2 e - (E.toData2.generatedFamily e).degree4 ≤ FiniteRankModel.size2 (E.toData2.shiftPreimageFamily e e) := by
   have hm := (E.toData2.generatedFamily e).monotone_growth_deficit
   have ht := (E.toData2.generatedFamily_hasFiniteDegree e).tendsto_pairing
   have := hm.ge_of_tendsto ht e
   rw [E.toData2.growthRate_generatedFamily] at this
-  have hb : (E.toData2.generatedFamily e).b e = E.toData2.product_le_saturatedFamily e e := rfl
+  have hb : (E.toData2.generatedFamily e).b e = E.toData2.shiftPreimageFamily e e := rfl
   rw [hb] at this
   linarith
 
@@ -78,7 +78,7 @@ theorem dim_le_one_unit (S : h.W.M.Sub Unit) : FiniteRankModel.size2 S ≤ 1 := 
 
 theorem exists_step_height_lower_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E : h.ExpansionData k) {Q : ℕ}, 1 ≤ Q →
     (∀ v, E.mappedLift v = !![1, ((v : ℕ) : 𝓞 L); 0, 1]) → ∀ {j : ℕ}, j < 2 * E.degree2 →
-    h.normalizedDegreeScore (E.product_le_sections (j + 1)) - h.normalizedDegreeScore (E.product_le_sections j) - Real.log Q * (E.toData2.generatedFamily (j + 1)).degree4 -
+    h.normalizedDegreeScore (E.sectionSubmodule (j + 1)) - h.normalizedDegreeScore (E.sectionSubmodule j) - Real.log Q * (E.toData2.generatedFamily (j + 1)).degree4 -
         c * ((E.degree2 : ℝ) + 1) * Real.log (4 * Fintype.card h.D * ((E.degree2 : ℝ) + 1)) ≤
       h.normalizedDegreeScore ((E.eval2 ((Q : L), 1)).step ((E.degree2 : ℝ) - j)) := by
   obtain ⟨compatFactor, hCompatFactorSpec, hDivEq⟩ := DivisorEstimates.frobeniusScore_shift_le h
@@ -90,9 +90,9 @@ theorem exists_step_height_lower_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} 
   have hNormConstantQPowPos : 0 < normConstant * (Q : ℝ) ^ j := mul_pos (by linarith) (pow_pos hQCastPos j)
   have hN : entriesBoundedBy (reg2 h.b (toF (LocalModels.evalRow ((Q : 𝓞 L), (1 : 𝓞 L)) (j + 1)))) (normConstant * (Q : ℝ) ^ j) :=
     hnorm _ _ (fun u i => house_evalRow_le_pow hQ j u i)
-  have hvol := h.toExt.score_kernel_image_bound (E.product_le_sections (j + 1)) (generated_sections_of_finite_basic h E (j + 1)) _ hNormConstantQPowPos hN
+  have hvol := h.toExt.score_kernel_image_bound (E.sectionSubmodule (j + 1)) (generated_sections_of_finite_basic h E (j + 1)) _ hNormConstantQPowPos hN
   rw [toF_evalRow_cast, VolumeEstimates.sections_succ_inf_comap_eq_map_shift h E hp j, ← genericFiber_step_eq_map h E hp j] at hvol
-  have hDivEqAtJ := hDivEq (E.product_le_sections j) (generated_sections_of_finite_basic h E j) hQ
+  have hDivEqAtJ := hDivEq (E.sectionSubmodule j) (generated_sections_of_finite_basic h E j) hQ
   have hSuccEstimate := HeightBounds17.log_mul_dim_drop_le_tau h E hg hQ (e := j + 1) (by omega) (by omega)
   have hlg := dim_generic_fiber_step_eq_rho h E hp j
   have h3 := mul_rho_sub_degree_le_dim_saturated_family h E (j + 1)

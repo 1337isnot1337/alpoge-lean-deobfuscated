@@ -98,13 +98,13 @@ theorem mixRows_fixedByStabilizer (hL : ∀ k, Loc (Z k)) : Invariant2 (fun o k 
 
 theorem exists_adapted_foldr_box_sum {ι : Type} [DecidableEq ι] (I : ι → Finset CoordSlot)
     (hd : Pairwise fun a b => Disjoint (I a) (I b)) (t : ι → ℝ≥0) (y : ι → PartitionPath CoordSlot)
-    (hy : ∀ a, (y a).Adapted2 (I a)) :
-    ∀ l : List ι, l.Nodup → ∃ x : PartitionPath CoordSlot, x.Adapted2 (l.toFinset.biUnion I) ∧
+    (hy : ∀ a, (y a).AdaptedTo (I a)) :
+    ∀ l : List ι, l.Nodup → ∃ x : PartitionPath CoordSlot, x.AdaptedTo (l.toFinset.biUnion I) ∧
       h.W.F x = (l.map fun a => t a • h.W.F (y a)).foldr (· ⊞₂ ·) 0 := by
   classical
   intro l hl
   induction l with
-  | nil => exact ⟨PartitionPath.topPath, PartitionPath.topPath_adapted, h.W.embed_base_eq_zero⟩
+  | nil => exact ⟨PartitionPath.zeroPath, PartitionPath.topPath_adapted, h.W.embed_base_eq_zero⟩
   | cons a l ih =>
     obtain ⟨ha, hl'⟩ := List.nodup_cons.mp hl
     obtain ⟨x, hx, hF⟩ := ih hl'
@@ -112,10 +112,10 @@ theorem exists_adapted_foldr_box_sum {ι : Type} [DecidableEq ι] (I : ι → Fi
       rw [Finset.disjoint_biUnion_right]
       intro b hb
       exact hd fun e => ha (e ▸ List.mem_toFinset.mp hb)
-    obtain ⟨xa, hxa, hFa⟩ : ∃ xa : PartitionPath CoordSlot, xa.Adapted2 (I a) ∧ h.W.F xa = t a • h.W.F (y a) := by
+    obtain ⟨xa, hxa, hFa⟩ : ∃ xa : PartitionPath CoordSlot, xa.AdaptedTo (I a) ∧ h.W.F xa = t a • h.W.F (y a) := by
       by_cases h0 : t a = 0
-      · exact ⟨PartitionPath.topPath, PartitionPath.topPath_adapted, by rw [h0, MetricCone.zero_smul2]; exact h.W.embed_base_eq_zero⟩
-      · exact ⟨(y a).scale_transfer_props (t a), (hy a).scale_transfer_props (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr h0)),
+      · exact ⟨PartitionPath.zeroPath, PartitionPath.topPath_adapted, by rw [h0, MetricCone.zero_smul2]; exact h.W.embed_base_eq_zero⟩
+      · exact ⟨(y a).rescaleTime (t a), (hy a).rescaleTime (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr h0)),
           h.W.scale (t a) (y a) h0 ⟨I a, hy a⟩⟩
     refine ⟨xa.add x, ?_, ?_⟩
     · rw [List.toFinset_cons, Finset.biUnion_insert]
@@ -126,7 +126,7 @@ theorem exists_adapted_foldr_box_sum {ι : Type} [DecidableEq ι] (I : ι → Fi
 theorem mix_rows_admissible (hDataZ : mutuallyIndep Z) (hL : ∀ k, Loc (Z k)) : InAdaptedPathRange h (mixRows h.W Z s) := by
   classical
   obtain ⟨g, I, hd, hCoordinateDependence⟩ := hDataZ.exists_injective_variable_code
-  have hy : ∀ k, (PartitionPath.F (Setoid.ker (rename2 g (Z k)))).Adapted2 (I k) :=
+  have hy : ∀ k, (PartitionPath.F (Setoid.ker (rename2 g (Z k)))).AdaptedTo (I k) :=
     fun k => PartitionPath.supported_F (dependsOn_iff_kerOn.mp (hCoordinateDependence k))
   obtain ⟨x, hx, hF⟩ := exists_adapted_foldr_box_sum h I hd s _ hy Finset.univ.toList (Finset.nodup_toList _)
   have hg : g • mixRows h.W Z s = coneSum Finset.univ fun k => s k • h.W.F (PartitionPath.F (Setoid.ker (rename2 g (Z k)))) := by
@@ -136,7 +136,7 @@ theorem mix_rows_admissible (hDataZ : mutuallyIndep Z) (hL : ∀ k, Loc (Z k)) :
     funext k
     rw [smul_comm g (s k), smul_partitionElement g (hL k)]
     rfl
-  have hP : x.IsAdapted2 := ⟨_, hx⟩
+  have hP : x.IsFinitelyAdapted := ⟨_, hx⟩
   have hx' : h.W.F x = g • mixRows h.W Z s := by
     rw [hg, hF]
     rfl

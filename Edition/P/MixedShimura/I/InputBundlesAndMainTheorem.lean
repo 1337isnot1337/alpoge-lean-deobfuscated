@@ -209,7 +209,7 @@ theorem main_theorem_of_packages (r : JetIndex) (e : Ext) : (ClosedZeroLocusOfGr
   have hHeightAux7 : InvariantSelfAdjointProjection := r.hHeightAux7 hUniform13 hHT hTripleNormLimit
   have hHeightStep : InvariantCenterExists := r.hHeightStep e.hUnitNondegenerate e.hJ1 e.hJLeCube e.hLambdaPowLeJ hPGrading hStep52 hLimitInput2 hHeightAux7
   have hCore12 : TorsionPoints2 := r.hCore12
-  have hD0 : D_one_pos := r.hD0 hCore12 hSmallHeight hOrbitBase2 hJAux8 hHeightStep
+  have hD0 : CoordinateAlgebraTraceOrthogonality := r.hD0 hCore12 hSmallHeight hOrbitBase2 hJAux8 hHeightStep
   have hAuxBase : DifferenceSpanStable := r.hAuxBase hLimitInput2 hHeightMain
   have hOneLeW4 : hWLe3 := r.hOneLeW4 hSmallHeight hAnalytic23 hOrbitBase2 hJAux8 hHeightStep hD0 hAuxBase
   have hBlockBase : HarmonicRealPartSublinear := r.hBlockBase e.hBlockInput

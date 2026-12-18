@@ -180,7 +180,7 @@ theorem deriv_coord_ratio_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} {a : Fin 4 → F} (ha : OcticBounds.NondegenerateSolution D a) {i j : Fin 4} (hij : i ≠ j) :
     D (a i / a j) ≠ 0 := by
   intro h0
-  apply ha.exists_nondegenerate_index i j hij
+  apply ha.bracket_ne_zero i j hij
   have e : a i = a i / a j * a j := (div_mul_cancel₀ _ (ha.ne j)).symm
   have hD : D (a i) = a i / a j * D (a j) := by
     conv_lhs => rw [e]
@@ -190,7 +190,7 @@ theorem deriv_coord_ratio_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem direction_ratio_le_one_of_base_max {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hNonzero : ∀ k, a k ≠ 0)
-    (hS : ¬ HasNonconstantReduction S a) {i : Fin 4} (hi : S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) (d : S.Dir) (k : Fin 4) :
+    (hS : ¬ HasNonconstantReduction S a) {i : Fin 4} (hi : S.projectedUnitValuation (a i) = supCoordValuation S.projectedUnitValuation a) (d : S.Dir) (k : Fin 4) :
     S.w d (a k / a i) ≤ 1 := by
   simp only [HasNonconstantReduction, not_exists, not_and, not_forall, not_not] at hS
   obtain ⟨c, hc⟩ := hS i k hi
@@ -202,8 +202,8 @@ theorem base_coord_max_across_edge {K F : Type} [Field K] [Field F] [Algebra K F
     {D : Derivation K F F} (a : Fin 4 → F) (ζ : F) {B : Set F}
     (C : Complex 2 K F D B fun δ => OcticBounds.pairing_radical_bound D δ a ζ) (hNonzero : ∀ k, a k ≠ 0) (x y : C.V)
     (d : (C.S x).Dir) (d' : (C.S y).Dir) (he : C.Edge ⟨x, d⟩ ⟨y, d'⟩) (hx : ¬ HasNonconstantReduction (C.S x) a)
-    {i : Fin 4} (hi : (C.S x).projectedUnitValuation (a i) = n746359 (C.S x).projectedUnitValuation a) :
-    (C.S y).projectedUnitValuation (a i) = n746359 (C.S y).projectedUnitValuation a := by
+    {i : Fin 4} (hi : (C.S x).projectedUnitValuation (a i) = supCoordValuation (C.S x).projectedUnitValuation a) :
+    (C.S y).projectedUnitValuation (a i) = supCoordValuation (C.S y).projectedUnitValuation a := by
   obtain ⟨-, len, -, hg⟩ := C.edge _ _ he
   have hk : ∀ k, (C.S y).projectedUnitValuation (a k) ≤ (C.S y).projectedUnitValuation (a i) := by
     intro k
@@ -218,12 +218,12 @@ theorem base_coord_max_across_edge {K F : Type} [Field K] [Field F] [Algebra K F
 
 theorem exists_vertex_with_label_symmetry {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (a : Fin 4 → F) (ζ : F) {B : Set F} (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a ζ)
-    (hC : Core C) (ha : NondegenerateSolution D a) (hB : base_proof D a ⊆ B) : ∃ x, HasNonconstantReduction (C.S x) a := by
+    (hC : Core C) (ha : NondegenerateSolution D a) (hB : octicBaseSet D a ⊆ B) : ∃ x, HasNonconstantReduction (C.S x) a := by
   by_contra hno
   simp only [not_exists] at hno
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4))
     Finset.univ_nonempty fun k => (C.S C.root).projectedUnitValuation (a k)
-  have hP : ∀ x, (C.S x).projectedUnitValuation (a i) = n746359 (C.S x).projectedUnitValuation a := by
+  have hP : ∀ x, (C.S x).projectedUnitValuation (a i) = supCoordValuation (C.S x).projectedUnitValuation a := by
     intro x
     have hcx := C.conn x
     induction hcx with
@@ -269,21 +269,21 @@ theorem aux_orders_zero_of_trivial_order {K F : Type} [Field K] [Field F] [Algeb
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (hw : ∀ g, secondaryOrder (w g) = 0)
     (a : Fin 4 → F) :
     secondaryOrder (primaryBoundSquared D w δ a) = 0 ∧ secondaryOrder (secondaryBound D w δ a) = 0 ∧ secondaryOrder (chartBoundSup D w δ a) = 0 ∧
-      secondaryOrder (normalizedFirstMinor D w a) = 0 ∧ secondaryOrder (f670928 D w a) = 0 ∧ secondaryOrder (normalizedCubicMinor D w δ a 2) = 0 ∧
+      secondaryOrder (normalizedFirstMinor D w a) = 0 ∧ secondaryOrder (normalizedBracketSup D w a) = 0 ∧ secondaryOrder (normalizedCubicMinor D w δ a 2) = 0 ∧
       secondaryOrder (normalizedCubicMinorSup D w δ a) = 0 := by
-  have hA : ∀ b : Fin 4 → F, secondaryOrder (n746359 w b) = 0 := fun b =>
+  have hA : ∀ b : Fin 4 → F, secondaryOrder (supCoordValuation w b) = 0 := fun b =>
     order_finset_sup_eq_zero _ _ fun i => hw _
-  have hep : ∀ b : Fin 4 → F, secondaryOrder (f670928 D w b) = 0 := fun b =>
+  have hep : ∀ b : Fin 4 → F, secondaryOrder (normalizedBracketSup D w b) = 0 := fun b =>
     order_div_eq_zero (order_finset_sup_eq_zero _ _ fun q => hw _) (order_pow_eq_zero (hA b) _)
-  have hnn : secondaryOrder (o153732 D w a) = 0 :=
+  have hnn : secondaryOrder (twoPairBracketMax D w a) = 0 :=
     order_div_eq_zero (order_max_eq_zero (hw _) (hw _)) (order_pow_eq_zero (hA a) _)
-  have hem : secondaryOrder (e721402 w a) = 0 := order_div_eq_zero (order_max_eq_zero (hw _) (hw _)) (hA a)
-  have hnb : secondaryOrder (o097893 w a) = 0 := order_div_eq_zero (hw _) (order_pow_eq_zero (hA a) _)
+  have hem : secondaryOrder (firstPairMaxRatio w a) = 0 := order_div_eq_zero (order_max_eq_zero (hw _) (hw _)) (hA a)
+  have hnb : secondaryOrder (normalizedOcticDifference w a) = 0 := order_div_eq_zero (hw _) (order_pow_eq_zero (hA a) _)
   have hmn : ∀ k, secondaryOrder (normalizedCubicMinor D w δ a k) = 0 := fun k =>
     order_div_eq_zero (hw _) (order_pow_eq_zero (hA a) _)
   have hjm : secondaryOrder (normalizedCubicMinorSup D w δ a) = 0 := order_finset_sup_eq_zero _ _ hmn
-  have hpos : secondaryOrder (p531163 D w a) = 0 := by
-    unfold p531163
+  have hpos : secondaryOrder (octicPairingBoundTerm D w a) = 0 := by
+    unfold octicPairingBoundTerm
     refine order_div_eq_zero (order_mul_eq_zero3 (order_pow_eq_zero (hep a) _)
       (order_pow_eq_zero hnb _)) (order_mul_eq_zero3 (order_pow_eq_zero hem _) (order_max_eq_zero hnb ?_))
     exact order_mul_eq_zero3 (hw _) (order_pow_eq_zero hem _)
@@ -398,7 +398,7 @@ theorem global_quantities_edge_laws (hM : EquivalentValuationsAgree) {K F : Type
 theorem global_orders_nonneg_at_boundary (hF : BoundaryValuationNonneg) (hE : BoxIntegrality) {K F : Type} [Field K] [IsAlgClosed K]
     [CharZero K] [Field F] [Algebra K F] {D : Derivation K F F} (a : Fin 4 → F) (z : K)
     {B : Set F} (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z))
-    (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (hm : HasBalancedPairMaxima K a) (hB : base_proof D a ⊆ B) (x : C.V)
+    (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (hm : HasBalancedPairMaxima K a) (hB : octicBaseSet D a ⊆ B) (x : C.V)
     (d : (C.S x).Dir) (hd : ∀ e', ¬ C.Edge ⟨x, d⟩ e') :
     0 ≤ secondaryOrder (selectedPrimaryBoundSquared D ((C.S x).w d) ((C.S x).δ d) a (algebraMap K F z)) ∧
       0 ≤ secondaryOrder (selectedSecondaryBound D ((C.S x).w d) ((C.S x).δ d) a (algebraMap K F z)) := by

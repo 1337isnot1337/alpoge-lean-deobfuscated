@@ -42,13 +42,13 @@ theorem comap_bot_eq_map_top_of_exact {s : Matrix κ ι K} {t : Matrix μ κ K} 
   classical
   obtain ⟨a, b, hab⟩ := exists_splitting_of_ker_le_range h
   refine le_antisymm (fun x hx => ?_) ?_
-  · have hx' : act2 M.W t x = 0 := hx
-    have := arithmeticAction_one_apply (R := K) x
-    rw [← hab, arithmeticAction_add_apply, arithmeticAction_mul_apply, arithmeticAction_mul_apply, hx', map_zero, add_zero] at this
+  · have hx' : matrixAction M.W t x = 0 := hx
+    have := matrixAction_one_apply (R := K) x
+    rw [← hab, matrixAction_add_apply, matrixAction_mul_apply, matrixAction_mul_apply, hx', map_zero, add_zero] at this
     exact ⟨_, trivial, this⟩
   · rintro _ ⟨y, -, rfl⟩
-    change act2 M.W t (act2 M.W s y) = 0
-    rw [arithmeticAction_comp_apply, h₀, arithmeticAction_zero_apply]
+    change matrixAction M.W t (matrixAction M.W s y) = 0
+    rw [matrixAction_comp_apply, h₀, matrixAction_zero_apply]
 
 theorem comap_bot_of_trivial_kernel {t : Matrix μ κ K} (h : ∀ x, t *ᵥ x = 0 → x = 0) : comap2 t (⊥ : M.Sub μ) = ⊥ := by
   rw [comap_bot_eq_map_top_of_exact (s := (0 : Matrix κ Unit K)) (Matrix.mul_zero t) fun x hx => ⟨0, by simp [h x hx]⟩,

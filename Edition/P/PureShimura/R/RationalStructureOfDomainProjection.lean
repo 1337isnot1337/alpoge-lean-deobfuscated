@@ -16,7 +16,7 @@ namespace PureShimura2.scaleFactor5.RationalProjection2
 open Matrix Complex PureShimura2.L NormedSpace
 open EntrywiseAnalyticAt (domainActionMatrix)
 open EntrywiseAnalyticAt.G (ad_map_ringHom hasDerivAt_bilinear_exp_smul)
-def spanCondition : Prop := ∀ (D : Datum2) M, 0 < M → 3 ∣ M → ∃ U, D.IsMinimalLie U D.y₀ ∧ D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X ∧
+def spanCondition : Prop := ∀ (D : Datum2) M, 0 < M → 3 ∣ M → ∃ U, D.IsMinimalLie U D.y₀ ∧ D.subspaceSlice U D.y₀ = D.X ∧
   ∀ x ∈ U, ad D.L ℚ x ∈ Submodule.span ℚ ((fun γ => castMap2 γ - 1) '' (D.level2 M : Set (IntGL D.n)))
 theorem rowSchedule (bs : ThetaBaseExistence) (hInput30 : PrimeFiltrationFamily) (al : ThetaAlgebraicityFromTorsion) (fieldInput2 : F.LocalFinitenessAndTranslateLifting) (minLie : F.MinimalLieDomainProperties) : spanCondition := fun D M M0 hMBound => by
   obtain ⟨r, θ, 𝒯, hB⟩ := bs D M M0 hMBound
@@ -32,7 +32,7 @@ theorem rowSchedule (bs : ThetaBaseExistence) (hInput30 : PrimeFiltrationFamily)
       fun k => ⟨hW.1.elim fun _ e => (e.2.le m).1, fun f e => e ▸ k⟩).resolve_right fun k => n1 ((k m1).2 h rfl)
   obtain ⟨γ, hγ, hGammaSpec⟩ := (fieldInput2 D U y t.1).2 M _ _ n0 fun x m => h5 ⟨1, one_mem _, x, m,
     ((congrArg (· *ᵥ x) cast_integral_matrix_one).trans (one_mulVec x)).symm⟩
-  have h7 : D.X ⊆ D.scheme_bound_of_auxiliary_inputs U y := by
+  have h7 : D.X ⊆ D.subspaceSlice U y := by
     have := Set.image_mono (f := act2 γ⁻¹) (show D.X ⊆ _ from fun x m => hGammaSpec ⟨m, mem_realSpan_top⟩)
     rwa [(((canonical_heights_holds3 D M).1 _).1 (inv_mem hγ)).1.2, ← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply] at this
   refine ⟨U, ((minLie D U y).2 t).1 _ (h7 ho), Set.ext fun x => ⟨And.left, fun m => ⟨m, ?_⟩⟩, fun x m => ?_⟩
@@ -74,7 +74,7 @@ theorem matrix_ext_on_basis {n : ℕ} {A B : SquareMatrix n ℂ} (h : ∀ j, A *
     rw [← show permutationTags (countable_algebraicClosure_rat (Pi.single j 1)) = Pi.single j 1 from funext fun k => by
       by_cases e : k = j <;> simp [permutationTags, countable_algebraicClosure_rat, e]]
     exact h j
-theorem consequence_of_common_and_shared (overflow_le_bucket_capacity : F.SpecialLieStructure) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : ShiftedBaseIndex D.n} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) :
+theorem consequence_of_common_and_shared (overflow_le_bucket_capacity : F.SpecialLieStructure) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : RationalSubspace D.n} (t : D.IsMinimalLie U D.y₀) (s : D.subspaceSlice U D.y₀ = D.X) :
     ∃ π : SquareMatrix D.n ℚ, (∀ v, π *ᵥ v ∈ U) ∧ e.map ofReal * ι π = e.map ofReal ∧ (∀ v, e *ᵥ countable_algebraicClosure_rat v = 0 → π *ᵥ v = 0) ∧
       (∀ B B', e.map ofReal * ι B = e.map ofReal * ι B' → π * B = π * B') ∧
       ∀ v, π * ad D.L ℚ v = ad D.L ℚ v * π ∧ ad D.L ℚ (π *ᵥ v) = π * ad D.L ℚ v := by

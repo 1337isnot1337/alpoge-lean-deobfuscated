@@ -15,7 +15,7 @@ private theorem comap_valuation_lt_one_iff2 {L L' : Type} [Field L] [Field L'] (
     map_inv₀, map_eq_zero]
 
 private theorem pointed_family_lift (b : CopyFamilyHypotheses) (g : UniversalSolutionRealization) (c : SmoothFiberSpecializationLaws) : ForAllPointedSystems fun Φ {n K L} _ _ _ _ W p =>
-    ∃ (φ : Φ.RelativeHeightBounds K) (e : φ.C.field ≃ₐ[K] L) (x : Fin (n + 1) → φ.C.RationalPoint2), φ.t = p 0 ≫ Φ.π ∧
+    ∃ (φ : Φ.SmoothFiber K) (e : φ.C.field ≃ₐ[K] L) (x : Fin (n + 1) → φ.C.RationalPoint2), φ.t = p 0 ≫ Φ.π ∧
       ∀ j, (x j).1 ≫ φ.i = p j ∧ ∀ f, e f ∈ W j ↔ f ∈ localRing2 (x j).centre2 := fun Φ _ K L _ _ _ _ q W p h => by
   obtain ⟨φ, e, ht, rfl⟩ := g _ K L _ q h.generic2
   obtain ⟨-, -, h3, h4⟩ := c _ K φ

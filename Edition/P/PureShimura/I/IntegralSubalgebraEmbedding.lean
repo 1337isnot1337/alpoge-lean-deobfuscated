@@ -34,7 +34,7 @@ theorem lieHom_cast {L : LieLattice2 n} {L' : LieLattice2 m} {φ : weights5 n m 
   rw [Matrix.mul_sum, Matrix.sum_mul]
   exact Finset.sum_congr rfl fun i _ => by rw [Matrix.mul_smul, Matrix.smul_mul, e]
 
-theorem localShiftPoint {D : Datum2} {U : ShiftedBaseIndex D.n} (h : D.Sub U) : ∃ (m : ℕ) (L : LieLattice2 m) (φ : weights5 D.n m ℤ), Function.Injective φ.mulVec ∧
+theorem localShiftPoint {D : Datum2} {U : RationalSubspace D.n} (h : D.Sub U) : ∃ (m : ℕ) (L : LieLattice2 m) (φ : weights5 D.n m ℤ), Function.Injective φ.mulVec ∧
     (∀ x, φ * ad L ℤ x = ad D.L ℤ (φ *ᵥ x) * φ) ∧ ∀ x, matrixCentralizer x ∈ U ↔ ∃ x₁, x = φ *ᵥ x₁ := by
   let ι : Vec2 D.n ℤ →ₗ[ℤ] Vec2 D.n ℚ := ((Int.castAddHom ℚ).compLeft (Fin D.n)).toIntLinearMap
   obtain ⟨m, b⟩ := Submodule.basisOfPid (Pi.basisFun ℤ (Fin D.n)) ((U.restrictScalars ℤ).comap ι)
@@ -82,7 +82,7 @@ theorem injective_realCast_of_ker {α : weights5 n m ℚ} (h : LinearMap.ker α.
   (injective_iff_map_eq_zero (realMatrix α).mulVecLin).2 fun x (e : realMatrix α *ᵥ x = 0) =>
     negStep.eq_zero_of_mem_reduce_bot (h ▸ (mem_realSpan_comap_iff (U' := ⊥)).2 (e ▸ zero_mem _))
 theorem realCast_intToRat (φ : weights5 n m ℤ) : realMatrix (queryKey φ) = φ.map Int.cast := Matrix.ext fun _ _ => Rat.cast_intCast _
-theorem eq_map_of_mem_iff {U : ShiftedBaseIndex n} {φ : weights5 n m ℤ} (h : ∀ x, matrixCentralizer x ∈ U ↔ ∃ x₁, x = φ *ᵥ x₁) : U = Submodule.map (queryKey φ).mulVecLin ⊤ := by
+theorem eq_map_of_mem_iff {U : RationalSubspace n} {φ : weights5 n m ℤ} (h : ∀ x, matrixCentralizer x ∈ U ↔ ∃ x₁, x = φ *ᵥ x₁) : U = Submodule.map (queryKey φ).mulVecLin ⊤ := by
   refine le_antisymm (fun x hx => ?_) ?_
   · obtain ⟨d, A, -, d0, a, -⟩ := exists_common_denominator_vec x x
     obtain ⟨B, rfl⟩ := (h A).1 (a ▸ U.smul_mem _ hx)
@@ -93,13 +93,13 @@ theorem eq_map_of_mem_iff {U : ShiftedBaseIndex n} {φ : weights5 n m ℤ} (h : 
     rw [← Submodule.smul_mem_iff _ (Nat.cast_ne_zero.2 d0.ne' : (d : ℚ) ≠ 0), ← map_smul, ← a, mulVecLin_apply, ← int_cast_mulVec_rat]
     exact (h _).2 ⟨A, rfl⟩
 
-theorem eq_zero_of_mem_and_center (sp : BoundedSymplecticDiagonalization) {D : Datum2} {U : ShiftedBaseIndex D.n} {y x : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) (d : D.shiftDerivation U = U) (a : x ∈ project2 U)
+theorem eq_zero_of_mem_and_center (sp : BoundedSymplecticDiagonalization) {D : Datum2} {U : RationalSubspace D.n} {y x : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) (d : D.shiftDerivation U = U) (a : x ∈ project2 U)
     (b : x ∈ project2 (D.lieCenter U)) : x = 0 := by_contra fun ne => by
   have p := (PrimeFiltrationFamily.twisted_killing_posDef h.1).dotProduct_mulVec_pos ne
   rw [star_trivial, PrimeFiltrationFamily.twisted_killing_pairing_eq, killing_symm, show _ ⬝ᵥ _ = _ from ((sp D).2 y h.1).2.2 U d _ (PrimeFiltrationFamily.involution_mulVec_mem_real_span h a) x b, neg_zero] at p
   exact p.false
 
-theorem exists_sub_domain_embedding (overflow_le_bucket_capacity : F.SpecialLieStructure) (sp : BoundedSymplecticDiagonalization) {D : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) (d : D.shiftDerivation U = U) :
+theorem exists_sub_domain_embedding (overflow_le_bucket_capacity : F.SpecialLieStructure) (sp : BoundedSymplecticDiagonalization) {D : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) (d : D.shiftDerivation U = U) :
     ∃ (D₁ : Datum2) (φ : weights5 D.n D₁.n ℤ), Function.Injective φ.mulVec ∧ (∀ x, φ * ad D₁.L ℤ x = ad D.L ℤ (φ *ᵥ x) * φ) ∧
       (∀ x, matrixCentralizer x ∈ U ↔ ∃ x₁, x = φ *ᵥ x₁) ∧ ad D.L ℝ (y - φ.map Int.cast *ᵥ D₁.y₀) * φ.map (Int.cast : ℤ → ℝ) = 0 := by
   obtain ⟨m, L, φ, inj, hom, la⟩ := localShiftPoint h.2.1

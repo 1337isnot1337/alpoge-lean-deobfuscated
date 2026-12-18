@@ -20,13 +20,13 @@ theorem frameCoordinateAndSubspaceBounds.le (h : ∀ W, 2 ≤ W → f W ≤ W ^ 
   fun W w => (h W w).trans (Nat.pow_le_pow_right (by omega) l)
 theorem frameCoordinateAndSubspaceBounds.up (h : frameCoordinateAndSubspaceBounds s i f) (l : i ≤ j) : frameCoordinateAndSubspaceBounds s j f := .le h (s.up l)
 theorem frameCoordinateAndSubspaceBounds.const (h : k ≤ s.affineLineGrading j) : frameCoordinateAndSubspaceBounds s j fun _ => k := .le (fun _ w => Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left w k)) h
-theorem frameCoordinateAndSubspaceBounds.id2 : frameCoordinateAndSubspaceBounds s j fun W => W := .le (fun _ _ => (pow_one _).ge) (o097893 s 1 _)
+theorem frameCoordinateAndSubspaceBounds.id2 : frameCoordinateAndSubspaceBounds s j fun W => W := .le (fun _ _ => (pow_one _).ge) (le_affineLineGrading_of_le s 1 _)
 theorem frameCoordinateAndSubspaceBounds.mul (a : frameCoordinateAndSubspaceBounds s j f) (b : frameCoordinateAndSubspaceBounds s j g) : frameCoordinateAndSubspaceBounds s (j + 1) fun W => f W * g W :=
-  .le (fun W w => (Nat.mul_le_mul (a W w) (b W w)).trans_eq (pow_add _ _ _).symm) (o097893 s _ _)
+  .le (fun W w => (Nat.mul_le_mul (a W w) (b W w)).trans_eq (pow_add _ _ _).symm) (le_affineLineGrading_of_le s _ _)
 theorem frameCoordinateAndSubspaceBounds.add (a : frameCoordinateAndSubspaceBounds s j f) (b : frameCoordinateAndSubspaceBounds s j g) : frameCoordinateAndSubspaceBounds s (j + 1) fun W => f W + g W :=
-  .le (k := s.affineLineGrading j + 1) (fun W w => ((Nat.add_le_add (a W w) (b W w)).trans_eq (mul_two _).symm).trans (Nat.mul_le_mul_left _ w)) (o097893 s _ _)
+  .le (k := s.affineLineGrading j + 1) (fun W w => ((Nat.add_le_add (a W w) (b W w)).trans_eq (mul_two _).symm).trans (Nat.mul_le_mul_left _ w)) (le_affineLineGrading_of_le s _ _)
 theorem frameCoordinateAndSubspaceBounds.pow (a : frameCoordinateAndSubspaceBounds s j f) (h : k ≤ s.affineLineGrading j) : frameCoordinateAndSubspaceBounds s (j + 1) fun W => f W ^ k :=
-  .le (fun W w => (Nat.pow_le_pow_left (a W w) k).trans_eq (pow_mul _ _ _).symm) ((Nat.mul_le_mul_left _ h).trans (o097893 s _ _))
+  .le (fun W w => (Nat.pow_le_pow_left (a W w) k).trans_eq (pow_mul _ _ _).symm) ((Nat.mul_le_mul_left _ h).trans (le_affineLineGrading_of_le s _ _))
 
 theorem bounded_generated_field_properties : boundedFieldGaloisStatement := fun R b => by
   obtain ⟨-, -, θ, t1, t2, e, -, fr⟩ := everyAtom.kerFixedField R {z | flagWeightsSatisfy R z} b fun _ h => h
@@ -36,7 +36,7 @@ theorem bounded_generated_field_properties : boundedFieldGaloisStatement := fun 
   have sd : ∀ {R D : ℕ} {z : ℂ}, flagWeightsSatisfy R z → R + 1 ≤ D → ∀ τ : ℂ ≃+* ℂ, ‖τ z‖ ≤ D := fun h l τ =>
     (everyAtom.algebraic_height_properties _ _ ((everyAtom.algebraic_height_properties _ _ h).2.2.2.1 τ)).1.trans (by exact_mod_cast l)
   have hThetaMem : PureShimura2.N.PowerSeriesHeightBounds.isBoundedDatum (ValuedField R) (A 1 R + 1) θ := ⟨e.le (mem_adjoin_simple_self ℚ θ), (isIntegral_natCast4 _).mul t2, sd t1 le_rfl⟩
-  refine ⟨⟨fd, fr.1.trans (Setup6.ack_iterate_mono_index (by decide)), (A 1 R + 1) ^ A 1 R, o097893 (hcLe3 b) (((hcLe3 b).affineLineGrading 1 + 1) ^ (hcLe3 b).affineLineGrading 1) 9, by positivity,
+  refine ⟨⟨fd, fr.1.trans (Setup6.ack_iterate_mono_index (by decide)), (A 1 R + 1) ^ A 1 R, le_affineLineGrading_of_le (hcLe3 b) (((hcLe3 b).affineLineGrading 1 + 1) ^ (hcLe3 b).affineLineGrading 1) 9, by positivity,
     fun z m => height_bound_of_growth_and_placement hThetaInt (fun i l => (hThetaMem.pow i).le (Nat.succ_pos _) (l.trans (e ▸ fr.1))) z (e.ge m)⟩, is_galois_of_algebraic_alg_closed fun z ⟨P, p0, p1, p2, hPRoot⟩ => ?_,
     fun z h => ⟨subset_adjoin ℚ _ h, ?_, sd h (Nat.self_le_factorial _)⟩, θ, t1, t2, e⟩
   · refine ⟨((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).1 ⟨P, p0, hPRoot⟩).isIntegral, fun w o => ⟨P, p0, p1, p2, ?_⟩⟩

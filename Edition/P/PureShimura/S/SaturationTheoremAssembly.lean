@@ -13,15 +13,15 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 IsLocalRing
 open Ideal (mem_span_singleton)
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W}
-  {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {E E₀ : hFLe3 e} {g g' s ε : MatrixGroup e} {𝔥 : SaturationHypotheses}
+  {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {E E₀ : EnvironmentMatrix e} {g g' s ε : MatrixGroup e} {𝔥 : SaturationHypotheses}
 namespace LargePrimeInputs
-open PureShimura2.hCoordBounds.ChartSaturation.BoundedHypotheses
+open PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation.BoundedHypotheses
 variable (κ : LargePrimeInputs e 𝔥)
 include κ
 theorem activeTorusProduct (J : LocalLiftData e k) : ∃ (V : LocalChart4 e) (I : inductionData J.a V J.φ k), ∃ π, IsUniversalChartMap I π J.I.x ∧ levelPowerOperator J.a V I.x := by
@@ -34,16 +34,16 @@ theorem activeTorusProduct (J : LocalLiftData e k) : ∃ (V : LocalChart4 e) (I 
     rw [t.hm.2.1]; exact J.nb.2 (v.comp π) ((t.hm.1.comp_j_eq v).trans j)⟩
 variable (r : firstRadius e E₀)
 include r
-theorem mem_roots_map_of_eval_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) : ∃ ε, netParams e ε * E * criterion_of_coordinate_denominators β = E₀ ∧ ExplicitAbc J z ε := by
+theorem mem_roots_map_of_eval_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) : ∃ ε, netParams e ε * E * ratMatrixToComplex β = E₀ ∧ ExplicitAbc J z ε := by
   obtain ⟨x, ε, e1, e2, hPairingBound, hProjection, hCentralizerBounds⟩ := r.2 _ J.hCoprime20 _ J.ha β _ E b on
   obtain rfl : z.comp J.I.x = x := RingHom.ext fun f => iota_injective2 e.toLoc (DFunLike.congr_fun e1 f)
   obtain ⟨G, f⟩ := (κ.ex κ.hasThetaTransport.2.1 κ.ignoreExtra (κ.bounded_descent_of_flatness J) (z.comp J.I.x)).1
   have c := hCentralizerBounds G ⟨_, J.ignoreExtra, f⟩
   exact ⟨ε, hProjection, e2, hPairingBound, G, f, c, κ.stabilizer_proj_eq_of_cond_indep κ.hasThetaTransport.2.1 κ.ignoreExtra f e2.1 hPairingBound contraction_weightScaling c⟩
-theorem eq_zero_of_zsmul_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) (u : netParams e ε * E * criterion_of_coordinate_denominators β = E₀) : ExplicitAbc J z ε := by
+theorem eq_zero_of_zsmul_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) (u : netParams e ε * E * ratMatrixToComplex β = E₀) : ExplicitAbc J z ε := by
   obtain ⟨ε', v, t⟩ := κ.mem_roots_map_of_eval_eq_zero r b on
   obtain ⟨d, -, b⟩ := b
-  have := congrArg (fun x : hFLe3 e => x * criterion_of_coordinate_denominators β⁻¹) (v.trans u.symm)
+  have := congrArg (fun x : EnvironmentMatrix e => x * ratMatrixToComplex β⁻¹) (v.trans u.symm)
   simp only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny b, Matrix.mul_one] at this
   exact eq_of_map_eq3 (left_cancel_of_onChart on this) ▸ t
 theorem transfer_mul_right (o : z ∈ matchingSectionSet J.I E₀ g) (o' : z' ∈ matchingSectionSet J'.I E₀ g') : SameWeightHeightLe J.U (matchingSectionSet J.I E₀ (g * s)) z → SameWeightHeightLe J'.U (matchingSectionSet J'.I E₀ (g' * s)) z' := by
@@ -116,7 +116,7 @@ theorem saturation_statement_of_inputs (output : boundedFiberWitnesses) (auxInpu
     have cm : netParams e (diagonal t') * diagonal t = diagonal t * netParams e (diagonal t') := by
       rw [show netParams e (diagonal t') = _ from diagonal_map (map_zero (e.w.V.subtype.comp e.ι))]
       exact commute_diagonal _ _
-    rw [complexify_mul2, rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ E, Matrix.mul_assoc _ _ (criterion_of_coordinate_denominators β), u, ← Matrix.mul_assoc, cm,
+    rw [complexify_mul2, rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ E, Matrix.mul_assoc _ _ (ratMatrixToComplex β), u, ← Matrix.mul_assoc, cm,
       Matrix.mul_assoc _ _ (netParams e F), ← complexify_mul2, ← w]
     simp only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny hb, Matrix.mul_one]
   let J : LocalLiftData e k := ⟨M, hCoprime20, a, ha, U, φ, I, ignoreExtra, n⟩
@@ -125,4 +125,4 @@ theorem saturation_statement_of_inputs (output : boundedFiberWitnesses) (auxInpu
   obtain ⟨x, -, q, L⟩ := o.exists_witness (κ.trans (J := J) (J' := J) (h := g⁻¹) (g' := 1 * g⁻¹) s s b on (t.symm ▸ on) u
     (congrMod_trans (congrMod_of_eq (by rw [mul_assoc g, nonsing_inv_mul_cancel_left _ _ i])) (congrMod_mul_left g⁻¹ h)) (congrMod_of_eq (by rw [mul_one, one_mul])) (κ.sameWeightHeightLe_of_closure r o))
   exact mem_diagonalEqualizer_iff.2 ⟨m, fun J' z' o' => mul_nonsing_inv _ i ▸ (κ.transfer_mul_right r q o' L).valClosure κ.hasThetaTransport⟩)
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

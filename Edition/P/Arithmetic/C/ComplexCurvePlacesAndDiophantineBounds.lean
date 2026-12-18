@@ -13,7 +13,7 @@ namespace ArithmeticCore.DiophantineExamples.Field
 open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
-namespace uniform_power_four_mass_gap2
+namespace approximation_dichotomy_of_curve_inputs
 
 def IsNormalizedPlace {L : Type} [Field L] [Algebra ℂ L] (v : Valuation L Γ) : Prop :=
   IsGeometricValuation ℂ v ∧ ∃ t, secondaryOrder (v t) = 1
@@ -21,7 +21,7 @@ def IsNormalizedPlace {L : Type} [Field L] [Algebra ℂ L] (v : Valuation L Γ) 
 def CurveSolutionData (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ) (Φ : MvPolynomial (Fin 2) ℂ) {L : Type} [Field L]
     [Algebra ℂ L] (x y : L) (T : Finset (Valuation L Γ)) : Prop :=
   ∃ cl : Valuation L Γ → Fin 4 × Fin 7,
-    (∀ v ∈ T, (cl v).2 = 0 ∨ secondaryOrder (v (ratio_scalar_descends c 1 x y (cl v).1)) = (cl v).2) ∧
+    (∀ v ∈ T, (cl v).2 = 0 ∨ secondaryOrder (v (fourLinearForms c 1 x y (cl v).1)) = (cl v).2) ∧
     ∑ v ∈ T, 84 / branchExponent (cl v).2 + 168 * Φ.totalDegree < ∑ v ∈ T, 84 * (secondaryOrder (v (Polynomial.aeval x f))).toNat
 
 theorem place_trivial_on_base {k L G : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L]
@@ -2740,7 +2740,7 @@ theorem eval_dehomogenized_at_one (H : MvPolynomial (Fin 2) ℂ) (r : ℂ) :
 theorem solution_affine_substitution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ)
     (Φ : MvPolynomial (Fin 2) ℂ)
     {L : Type} [Field L] [Algebra ℂ L] (x y : L) (hP : IsPlaneCurveModel n c f Φ L x y) :
-    ∃ rootX rootY : ℂ, MvPolynomial.eval ![rootX, rootY] Φ = 0 ∧ ratio_scalar_descends c 1 rootX rootY 0 = 0 := by
+    ∃ rootX rootY : ℂ, MvPolynomial.eval ![rootX, rootY] Φ = 0 ∧ fourLinearForms c 1 rootX rootY 0 = 0 := by
   have hD : 1 ≤ Φ.totalDegree := by
     by_contra h0
     have hTotDegZero : Φ.totalDegree = 0 := by omega
@@ -2761,11 +2761,11 @@ theorem solution_affine_substitution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
   have key : ∃ p0 p1 q0 coeffQ : ℂ,
       (MvPolynomial.aeval ![Polynomial.C p0 + Polynomial.C p1 * Polynomial.X,
         Polynomial.C q0 + Polynomial.C coeffQ * Polynomial.X] Φ).coeff Φ.totalDegree ≠ 0 ∧
-      ∀ s : ℂ, ratio_scalar_descends c 1 (p0 + p1 * s) (q0 + coeffQ * s) 0 = 0 := by
+      ∀ s : ℂ, fourLinearForms c 1 (p0 + p1 * s) (q0 + coeffQ * s) 0 = 0 := by
     by_cases h2 : c 0 2 = 0
     · have h1 : c 0 1 ≠ 0 := by
         intro h1
-        have hl : ratio_scalar_descends c 0 1 (Polynomial.X : Polynomial ℂ) 0 = 0 := by simp [ratio_scalar_descends, h1, h2]
+        have hl : fourLinearForms c 0 1 (Polynomial.X : Polynomial ℂ) 0 = 0 := by simp [fourLinearForms, h1, h2]
         have hu := hcop 0
         rw [hl, isCoprime_zero_right] at hu
         have := Polynomial.natDegree_eq_zero_of_isUnit hu
@@ -2792,7 +2792,7 @@ theorem solution_affine_substitution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
         rwa [Polynomial.leadingCoeff, hAtInfinity] at hlc
       · intro s
         have : ((c 0 1 : ℤ) : ℂ) ≠ 0 := by exact_mod_cast h1
-        simp only [ratio_scalar_descends, h2]
+        simp only [fourLinearForms, h2]
         field_simp
         push_cast
         ring
@@ -2804,7 +2804,7 @@ theorem solution_affine_substitution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
         have h2' : ((c 0 2 : ℤ) : ℂ) ≠ 0 := by exact_mod_cast h2
         rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_mul, ht, eval_dehomogenized_at_one,
           hH, h0] at this
-        simp only [ratio_scalar_descends, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_intCast,
+        simp only [fourLinearForms, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_intCast,
           Polynomial.eval_X, Polynomial.eval_one, mul_zero, zero_add,
           mul_one] at this
         field_simp at this
@@ -2812,7 +2812,7 @@ theorem solution_affine_substitution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
         simp at this
       · intro s
         have : ((c 0 2 : ℤ) : ℂ) ≠ 0 := by exact_mod_cast h2
-        simp only [ratio_scalar_descends]
+        simp only [fourLinearForms]
         field_simp
         ring
   obtain ⟨p0, p1, q0, coeffQ, hKeyProp, hEntryEq9⟩ := key
@@ -3134,7 +3134,7 @@ theorem place_polynomial_order_estimate {L : Type} [Field L] [Algebra ℂ L] {v 
   exact mul_le_one' (base_place_const_le_one hWitness _) (pow_le_one' hr i)
 
 theorem zero_sum_surjection_row_constraint (c : Fin 4 → Fin 3 → ℤ)
-    (hon : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y) :
+    (hon : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = fourLinearForms c z x y) :
     Matrix.det (fun i j : Fin 3 => c (Fin.castSucc i) j) ≠ 0 := by
   obtain ⟨xFirst, x1, xThird, h1⟩ := hon ![1, -1, 0, 0] (by simp [Fin.sum_univ_four])
   obtain ⟨yFirst, ySecond, y2, h2⟩ := hon ![0, 1, -1, 0] (by simp [Fin.sum_univ_four])
@@ -3146,7 +3146,7 @@ theorem zero_sum_surjection_row_constraint (c : Fin 4 → Fin 3 → ℤ)
     have e1 := congrFun h1 (Fin.castSucc i)
     have e2 := congrFun h2 (Fin.castSucc i)
     have hEntry := congrFun h3 (Fin.castSucc i)
-    simp only [ratio_scalar_descends] at e1 e2 hEntry
+    simp only [fourLinearForms] at e1 e2 hEntry
     rw [Matrix.mul_apply, Fin.sum_univ_three]
     fin_cases i <;> fin_cases k <;>
       simp [B, P] at e1 e2 hEntry ⊢ <;> linarith
@@ -3159,8 +3159,8 @@ theorem zero_sum_surjection_row_constraint (c : Fin 4 → Fin 3 → ℤ)
   exact zero_ne_one hDetMul
 
 theorem zero_sum_surjection_rank_bound (c : Fin 4 → Fin 3 → ℤ)
-    (hon : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y)
-    (K : Type) [Field K] [CharZero K] (x0 yCoord5 : K) : ∃ i, ratio_scalar_descends c 1 x0 yCoord5 i ≠ 0 := by
+    (hon : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = fourLinearForms c z x y)
+    (K : Type) [Field K] [CharZero K] (x0 yCoord5 : K) : ∃ i, fourLinearForms c 1 x0 yCoord5 i ≠ 0 := by
   let B : Matrix (Fin 3) (Fin 3) ℤ := fun i j => c (Fin.castSucc i) j
   have hB : B.det ≠ 0 := zero_sum_surjection_row_constraint c hon
   by_contra hDvd57
@@ -3175,25 +3175,25 @@ theorem zero_sum_surjection_rank_bound (c : Fin 4 → Fin 3 → ℤ)
   have hWitness : Matrix.mulVec coeffMatrix ![1, x0, yCoord5] = 0 := by
     ext i
     have := hDvd57 (Fin.castSucc i)
-    simp only [ratio_scalar_descends] at this
+    simp only [fourLinearForms] at this
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, coeffMatrix]
     fin_cases i <;> simpa using this
   have h0 := congrFun (Matrix.eq_zero_of_mulVec_eq_zero hK hWitness) 0
   simp at h0
 
 theorem zero_sum_surjection_coeff_constraint (c : Fin 4 → Fin 3 → ℤ)
-    (hon : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y)
+    (hon : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = fourLinearForms c z x y)
     {L : Type} [Field L] [Algebra ℂ L] (x y g : L) (hg : g ≠ 0) (a : Fin 4 → ℂ)
-    (ha : ∀ i, ratio_scalar_descends c 1 x y i = algebraMap ℂ L (a i) * g) : ∃ q : ℂ, x = algebraMap ℂ L q := by
+    (ha : ∀ i, fourLinearForms c 1 x y i = algebraMap ℂ L (a i) * g) : ∃ q : ℂ, x = algebraMap ℂ L q := by
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
   let B : Matrix (Fin 3) (Fin 3) ℤ := fun i j => c (Fin.castSucc i) j
   have hB : B.det ≠ 0 := zero_sum_surjection_row_constraint c hon
   let A := B.adjugate
   have hAB : A * B = B.det • (1 : Matrix (Fin 3) (Fin 3) ℤ) := Matrix.adjugate_mul B
   let u : Fin 3 → L := ![1, x, y]
-  have hl : ∀ k, ratio_scalar_descends c 1 x y (Fin.castSucc k) = ∑ j, (B k j : L) * u j := by
+  have hl : ∀ k, fourLinearForms c 1 x y (Fin.castSucc k) = ∑ j, (B k j : L) * u j := by
     intro k
-    simp [ratio_scalar_descends, Fin.sum_univ_three, B, u]
+    simp [fourLinearForms, Fin.sum_univ_three, B, u]
   have hAdjMul : ∀ r j, ∑ k, (A r k : L) * (B k j : L) = if r = j then (B.det : L) else 0 := by
     intro r j
     have e := congrFun (congrFun hAB r) j
@@ -3202,7 +3202,7 @@ theorem zero_sum_surjection_coeff_constraint (c : Fin 4 → Fin 3 → ℤ)
     simp only [Int.cast_sum, Int.cast_mul] at e'
     rw [e']
     simp [Matrix.one_apply]
-  have key : ∀ r, ∑ k, (A r k : L) * ratio_scalar_descends c 1 x y (Fin.castSucc k) = (B.det : L) * u r := by
+  have key : ∀ r, ∑ k, (A r k : L) * fourLinearForms c 1 x y (Fin.castSucc k) = (B.det : L) * u r := by
     intro r
     simp_rw [hl, Finset.mul_sum, ← mul_assoc]
     rw [Finset.sum_comm]
@@ -3392,7 +3392,7 @@ theorem curve_place_coordinate_bound (Φ : MvPolynomial (Fin 2) ℂ) {L : Type} 
 theorem solution_coordinate_order_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ)
     (Φ : MvPolynomial (Fin 2) ℂ) {L : Type} [Field L] [Algebra ℂ L] (x y : L)
     (hP : IsPlaneCurveModel n c f Φ L x y) {v : Valuation L Γ} (hWitness : IsGeometricValuation ℂ v) (hx : 1 < v x) :
-    ∀ j, v (ratio_scalar_descends c 1 x y j) = v x := by
+    ∀ j, v (fourLinearForms c 1 x y j) = v x := by
   have hΦ := hP.field.2.2.2.1
   have hx0 : x ≠ 0 := by
     rintro rfl
@@ -3418,9 +3418,9 @@ theorem solution_coordinate_order_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) 
   obtain ⟨A, B, hAB⟩ := (hP.inf _ rfl).2.2 j
   have he := congrArg (Polynomial.aeval (y / x)) hAB
   simp only [map_add, map_mul, map_one] at he
-  have hl : Polynomial.aeval (y / x) (ratio_scalar_descends c (0 : Polynomial ℂ) 1 Polynomial.X j) =
+  have hl : Polynomial.aeval (y / x) (fourLinearForms c (0 : Polynomial ℂ) 1 Polynomial.X j) =
       (c j 1 : L) + (c j 2 : L) * (y / x) := by
-    simp [ratio_scalar_descends]
+    simp [fourLinearForms]
   rw [hl] at he
   set l := (c j 1 : L) + (c j 2 : L) * (y / x) with hlDef
   have hA := place_polynomial_order_estimate hWitness A hr
@@ -3448,8 +3448,8 @@ theorem solution_coordinate_order_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) 
     rw [map_mul] at h2
     calc (1 : Γ) = v (Polynomial.aeval (y / x) B) * v l := h2.symm
       _ ≤ v l := mul_le_of_le_one_left' hB
-  have hEntryEq9 : ratio_scalar_descends c 1 x y j = x * (l + (c j 0 : L) * x⁻¹) := by
-    simp only [ratio_scalar_descends, hlDef]
+  have hEntryEq9 : fourLinearForms c 1 x y j = x * (l + (c j 0 : L) * x⁻¹) := by
+    simp only [fourLinearForms, hlDef]
     field_simp
     ring
   rw [hEntryEq9, map_mul, Valuation.map_add_eq_of_lt_left, hlv, mul_one]
@@ -3464,8 +3464,8 @@ theorem map_int_polynomial_aeval {A : Type} [CommRing A] (φ : MvPolynomial (Fin
 theorem solution_polynomial_relation (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ)
     (Φ : MvPolynomial (Fin 2) ℂ) {L : Type} [Field L] [Algebra ℂ L] (x y : L)
     (hP : IsPlaneCurveModel n c f Φ L x y) (v : Valuation L Γ) (hWitness : IsNormalizedPlace v) (hx : v x ≤ 1) :
-    (∀ i, v (ratio_scalar_descends c 1 x y i) ≤ 1) ∧ (∃ j, v (ratio_scalar_descends c 1 x y j) = 1) ∧
-      (∀ i, v (ratio_scalar_descends c 1 x y i) < 1 → v (Polynomial.aeval x f) < 1) := by
+    (∀ i, v (fourLinearForms c 1 x y i) ≤ 1) ∧ (∃ j, v (fourLinearForms c 1 x y j) = 1) ∧
+      (∀ i, v (fourLinearForms c 1 x y i) < 1 → v (Polynomial.aeval x f) < 1) := by
   have hPlace13 : IsGeometricValuation ℂ v := hWitness.1
   have hx0 : x ≠ 0 := fun h => hP.field.2.1 (h ▸ isAlgebraic_zero)
   have hy : v y ≤ 1 := by
@@ -3473,18 +3473,18 @@ theorem solution_polynomial_relation (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
     replace hy := not_le.1 hy
     exact curve_bound_of_top_coeff_ne_zero Φ (solution_top_coeff_nonzero n c f Φ x y hP) hPlace13 x y hx0 hP.field.2.2.2.1 hy
       (lt_of_le_of_lt hx hy)
-  have hle : ∀ i, v (ratio_scalar_descends c 1 x y i) ≤ 1 := by
+  have hle : ∀ i, v (fourLinearForms c 1 x y i) ≤ 1 := by
     intro i
-    unfold ratio_scalar_descends
+    unfold fourLinearForms
     refine v.map_add_le (v.map_add_le ?_ ?_) ?_
     · rw [mul_one]; exact base_place_int_le_one hPlace13 _
     · rw [map_mul]; exact mul_le_one' (base_place_int_le_one hPlace13 _) hx
     · rw [map_mul]; exact mul_le_one' (base_place_int_le_one hPlace13 _) hy
   obtain ⟨x0, yCoord5, hE⟩ := normalized_place_local_expansion hP.field.1 v hWitness x y hx hy
-  have hEntryEq9 : ∀ i, v (ratio_scalar_descends c 1 x y i) < 1 ↔ ratio_scalar_descends c 1 x0 yCoord5 i = 0 := by
+  have hEntryEq9 : ∀ i, v (fourLinearForms c 1 x y i) < 1 ↔ fourLinearForms c 1 x0 yCoord5 i = 0 := by
     intro i
     have h := hE (C (c i 0 : ℂ) + C (c i 1 : ℂ) * X 0 + C (c i 2 : ℂ) * X 1)
-    simpa [ratio_scalar_descends] using h
+    simpa [fourLinearForms] using h
   have hPhiEval10 : eval ![x0, yCoord5] Φ = 0 := by
     have h := (hE Φ).1
     rw [hP.field.2.2.2.1, map_zero] at h
@@ -3509,34 +3509,34 @@ theorem solution_polynomial_relation (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
 theorem solution_valuation_constraints (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ) (Φ : MvPolynomial (Fin 2) ℂ)
     {L : Type} [Field L] [Algebra ℂ L] (x y : L) (hP : IsPlaneCurveModel n c f Φ L x y) (T : Finset (Valuation L Γ))
     (hT : ∀ v, v ∈ T ↔ IsNormalizedPlace v ∧ v (Polynomial.aeval x f) < 1) :
-    (∀ v, IsNormalizedPlace v → ∀ i, 1 ≤ normalizedCoordOrder v (ratio_scalar_descends c 1 x y) i →
-      v ∈ T ∧ normalizedCoordOrder v (ratio_scalar_descends c 1 x y) i = secondaryOrder (v (ratio_scalar_descends c 1 x y i))) ∧
-    (¬ AtNormalizedPlaces ℂ (ratio_scalar_descends c 1 x y) (fun _ e => e = 0 ∨ 7 ≤ e) →
-      ∃ v ∈ T, ∃ i, 1 ≤ secondaryOrder (v (ratio_scalar_descends c 1 x y i)) ∧ secondaryOrder (v (ratio_scalar_descends c 1 x y i)) ≤ 6) ∧
-    ∃ i j, Transcendental ℂ (ratio_scalar_descends c 1 x y i / ratio_scalar_descends c 1 x y j) := by
+    (∀ v, IsNormalizedPlace v → ∀ i, 1 ≤ normalizedCoordOrder v (fourLinearForms c 1 x y) i →
+      v ∈ T ∧ normalizedCoordOrder v (fourLinearForms c 1 x y) i = secondaryOrder (v (fourLinearForms c 1 x y i))) ∧
+    (¬ AtNormalizedPlaces ℂ (fourLinearForms c 1 x y) (fun _ e => e = 0 ∨ 7 ≤ e) →
+      ∃ v ∈ T, ∃ i, 1 ≤ secondaryOrder (v (fourLinearForms c 1 x y i)) ∧ secondaryOrder (v (fourLinearForms c 1 x y i)) ≤ 6) ∧
+    ∃ i j, Transcendental ℂ (fourLinearForms c 1 x y i / fourLinearForms c 1 x y j) := by
   have hField := hP.field
   have hx0 : x ≠ 0 := fun h => hField.2.1 (h ▸ isAlgebraic_zero)
-  have hNonzero : ∀ i, ratio_scalar_descends c 1 x y i ≠ 0 := hField.2.2.2.2.2.1
-  have hnA : ∀ v : Valuation L Γ, ∃ j, n746359 v (ratio_scalar_descends c 1 x y) = v (ratio_scalar_descends c 1 x y j) := by
+  have hNonzero : ∀ i, fourLinearForms c 1 x y i ≠ 0 := hField.2.2.2.2.2.1
+  have hnA : ∀ v : Valuation L Γ, ∃ j, supCoordValuation v (fourLinearForms c 1 x y) = v (fourLinearForms c 1 x y j) := by
     intro v
     obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
-      (fun i => v (ratio_scalar_descends c 1 x y i))
+      (fun i => v (fourLinearForms c 1 x y i))
     exact ⟨j, hj⟩
-  have hOrderZero : ∀ v : Valuation L Γ, IsGeometricValuation ℂ v → ∀ i, 1 < v x → normalizedCoordOrder v (ratio_scalar_descends c 1 x y) i = 0 := by
+  have hOrderZero : ∀ v : Valuation L Γ, IsGeometricValuation ℂ v → ∀ i, 1 < v x → normalizedCoordOrder v (fourLinearForms c 1 x y) i = 0 := by
     intro v hWitness i hx
     have h := solution_coordinate_order_bound n c f Φ x y hP hWitness hx
     obtain ⟨j, hj⟩ := hnA v
     unfold normalizedCoordOrder
     rw [hj, h i, h j, sub_self]
-  have hDisjoint30 : ∀ v : Valuation L Γ, (∀ i, v (ratio_scalar_descends c 1 x y i) ≤ 1) →
-      (∃ j, v (ratio_scalar_descends c 1 x y j) = 1) → n746359 v (ratio_scalar_descends c 1 x y) = 1 := by
+  have hDisjoint30 : ∀ v : Valuation L Γ, (∀ i, v (fourLinearForms c 1 x y i) ≤ 1) →
+      (∃ j, v (fourLinearForms c 1 x y j) = 1) → supCoordValuation v (fourLinearForms c 1 x y) = 1 := by
     intro v hle ⟨j, hj⟩
     refine le_antisymm (Finset.sup_le fun i _ => hle i) ?_
     rw [← hj]
-    exact Finset.le_sup (f := fun i => v (ratio_scalar_descends c 1 x y i)) (Finset.mem_univ j)
+    exact Finset.le_sup (f := fun i => v (fourLinearForms c 1 x y i)) (Finset.mem_univ j)
   have hfo : ∀ v, IsNormalizedPlace v → v x ≤ 1 → ∀ i,
-      normalizedCoordOrder v (ratio_scalar_descends c 1 x y) i = secondaryOrder (v (ratio_scalar_descends c 1 x y i)) ∧ 0 ≤ secondaryOrder (v (ratio_scalar_descends c 1 x y i)) ∧
-        (1 ≤ secondaryOrder (v (ratio_scalar_descends c 1 x y i)) → v ∈ T) := by
+      normalizedCoordOrder v (fourLinearForms c 1 x y) i = secondaryOrder (v (fourLinearForms c 1 x y i)) ∧ 0 ≤ secondaryOrder (v (fourLinearForms c 1 x y i)) ∧
+        (1 ≤ secondaryOrder (v (fourLinearForms c 1 x y i)) → v ∈ T) := by
     intro v hWitness hx i
     obtain ⟨hle, hj, hf⟩ := solution_polynomial_relation n c f Φ x y hP v hWitness hx
     refine ⟨?_, (base_place_le_one_iff_order_nonneg hWitness.1 (hNonzero i)).1 (hle i), fun h1 =>
@@ -3562,9 +3562,9 @@ theorem solution_valuation_constraints (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (
       omega
   · by_contra hno
     simp only [not_exists] at hno
-    have ha : ∀ i, ∃ a : ℂ, ratio_scalar_descends c 1 x y i = algebraMap ℂ L a * ratio_scalar_descends c 1 x y 0 := by
+    have ha : ∀ i, ∃ a : ℂ, fourLinearForms c 1 x y i = algebraMap ℂ L a * fourLinearForms c 1 x y 0 := by
       intro i
-      have hRatioAlg : IsAlgebraic ℂ (ratio_scalar_descends c 1 x y i / ratio_scalar_descends c 1 x y 0) := by
+      have hRatioAlg : IsAlgebraic ℂ (fourLinearForms c 1 x y i / fourLinearForms c 1 x y 0) := by
         have h := hno i 0
         unfold Transcendental at h
         exact not_not.1 h
@@ -3900,7 +3900,7 @@ theorem solution_weighted_order_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f
     {L : Type} [Field L] [Algebra ℂ L] (x y : L) (hP : IsPlaneCurveModel n c f Φ L x y) (T : Finset (Valuation L Γ))
     (hT : ∀ v, v ∈ T ↔ IsNormalizedPlace v ∧ v (Polynomial.aeval x f) < 1) (p : Polynomial ℂ) (t z : L)
     (hp : Squarefree p) (hDegLe125 : p.natDegree = 3) (hD : QuadraticPolynomialModel p t z)
-    (hW : ¬ AtNormalizedPlaces ℂ (ratio_scalar_descends c 1 x y) fun _ e => e = 0 ∨ 7 ≤ e) :
+    (hW : ¬ AtNormalizedPlaces ℂ (fourLinearForms c 1 x y) fun _ e => e = 0 ∨ 7 ≤ e) :
     CurveSolutionData c f Φ x y T := by
   obtain ⟨hL, hx, -⟩ := hP.field
   obtain ⟨⟨E, hE⟩, hDerivSpec⟩ := exists_curve_parameter_derivation hL x hx
@@ -3920,7 +3920,7 @@ theorem solution_weighted_order_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f
     ext v; rw [hT', hT]
   subst hTEq16
   obtain ⟨v0, hValNeZero16, i, h1, hPowBound44⟩ := (solution_valuation_constraints n c f Φ x y hP T' hT).2.1 hW
-  let a0 : Fin 7 := ⟨(secondaryOrder (v0 (ratio_scalar_descends c 1 x y i))).toNat, by omega⟩
+  let a0 : Fin 7 := ⟨(secondaryOrder (v0 (fourLinearForms c 1 x y i))).toNat, by omega⟩
   have ha0 : a0 ≠ 0 := by
     intro h; have := congrArg Fin.val h; simp [a0] at this; omega
   refine ⟨fun v => if v = v0 then (i, a0) else (0, 0), ?_, ?_⟩
@@ -4240,14 +4240,14 @@ theorem four_function_order_bound {L : Type} [Field L] [Algebra ℂ L] {v : Valu
     (ℓ : Fin 4 → L) (hℓ : ∀ i, ℓ i ≠ 0) (μ : ℤ) (hμ : ∃ j, secondaryOrder (v (ℓ j)) = μ)
     (hle : ∀ j, μ ≤ secondaryOrder (v (ℓ j))) (i : Fin 4) : normalizedCoordOrder v ℓ i = secondaryOrder (v (ℓ i)) - μ := by
   obtain ⟨j, hj⟩ := hμ
-  have hsup : n746359 v ℓ = v (ℓ j) := by
+  have hsup : supCoordValuation v ℓ = v (ℓ j) := by
     apply le_antisymm
     · apply Finset.sup_le
       intro k _
       rw [function_place_le_iff_order_ge hWitness (hℓ k) (hℓ j), hj]
       exact hle k
     · exact Finset.le_sup (f := fun k => v (ℓ k)) (Finset.mem_univ j)
-  show secondaryOrder (v (ℓ i)) - secondaryOrder (n746359 v ℓ) = secondaryOrder (v (ℓ i)) - μ
+  show secondaryOrder (v (ℓ i)) - secondaryOrder (supCoordValuation v ℓ) = secondaryOrder (v (ℓ i)) - μ
   rw [hsup, hj]
 
 theorem exists_least_small_positive_order (o : Fin 4 → ℤ) : ∃ a : ℕ, 1 ≤ a ∧ a ≤ 7 ∧ (a ≤ 6 → ∃ i, o i = a) ∧
@@ -4406,7 +4406,7 @@ theorem solution_global_gap_estimate (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
   obtain ⟨w, hwPlace, hw1, hwSpec8, hwu⟩ := curve_parameter_global_order_bound hL hTrans19 ht
   obtain ⟨E, hE2⟩ := (exists_curve_parameter_derivation hL x hP.field.2.1).1
   obtain ⟨ell3, hRatioNe, hFieldRest2⟩ := hP.field.2.2.2.2
-  obtain ⟨U, h, hGenProp, hU, hcop⟩ := rational_generator_derivation hTrans19 ht (ratio_scalar_descends c 1 x y) hRatioNe
+  obtain ⟨U, h, hGenProp, hU, hcop⟩ := rational_generator_derivation hTrans19 ht (fourLinearForms c 1 x y) hRatioNe
   have hUNe : ∀ i, U i ≠ 0 := fun i h0 => hRatioNe i (by rw [hU i, h0, map_zero, mul_zero])
   have hUSum : ∑ i, U i = 0 := by
     by_contra hNonzero
@@ -4428,7 +4428,7 @@ theorem solution_global_gap_estimate (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
     rcases Nat.eq_zero_or_pos maxDegree with h0 | h0
     · exfalso
       obtain ⟨-, -, i, j, hij⟩ := solution_valuation_constraints n c f Φ x y hP T hT
-      have hc : ∀ k, ratio_scalar_descends c 1 x y k = h * algebraMap ℂ L ((U k).coeff 0) := by
+      have hc : ∀ k, fourLinearForms c 1 x y k = h * algebraMap ℂ L ((U k).coeff 0) := by
         intro k
         have hc := Polynomial.eq_C_of_natDegree_eq_zero
           (show (U k).natDegree = 0 by have := hDegLeMax k; omega)
@@ -4528,7 +4528,7 @@ theorem solution_global_gap_estimate (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
   have hOrderGeOne2 : ∀ v ∈ T, 1 ≤ secondaryOrder (v (Polynomial.aeval x f)) := fun v hWitness =>
     hTPrimeSpec2 v ((hT' v).mpr ((hT v).mp hWitness))
   have hH := (solution_valuation_constraints n c f Φ x y hP T hT).1
-  have hClassBound4 := fun v : Valuation L Γ => exists_minimal_order_index (fun i => secondaryOrder (v (ratio_scalar_descends c 1 x y i)))
+  have hClassBound4 := fun v : Valuation L Γ => exists_minimal_order_index (fun i => secondaryOrder (v (fourLinearForms c 1 x y i)))
   choose cl hClass2 hPowUpper using hClassBound4
   have hspec : ∀ π ∈ Fs, factorMult π ≤ 6 →
       vp π ∈ T ∧ (cl (vp π)).2 ≠ 0 ∧ ((cl (vp π)).2 : ℕ) ≤ factorMult π := by
@@ -4536,7 +4536,7 @@ theorem solution_global_gap_estimate (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
     have hirr := hIrred π hπ
     have hWitness := (hIrrMem π hirr).1
     obtain ⟨i, hi⟩ := hExistsIndex2 π hPowBound44
-    have hOrdEq2 : ∀ j, secondaryOrder (vp π (ratio_scalar_descends c 1 x y j)) =
+    have hOrdEq2 : ∀ j, secondaryOrder (vp π (fourLinearForms c 1 x y j)) =
         secondaryOrder (vp π h) + secondaryOrder (vp π (Polynomial.aeval t (U j))) := by
       intro j; rw [hU j, function_order_mul hWitness hGenProp (aeval_ne_zero_of_transcendental2 hTrans19 (hUNe j))]
     have hnn : ∀ j, 0 ≤ secondaryOrder (vp π (Polynomial.aeval t (U j))) := fun j =>
@@ -4545,27 +4545,27 @@ theorem solution_global_gap_estimate (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
     have hz : secondaryOrder (vp π (Polynomial.aeval t (U coprimeIdx))) = 0 :=
       (function_place_eq_one_iff_order_eq_zero hWitness (aeval_ne_zero_of_transcendental2 hTrans19 (hUNe coprimeIdx))).mp
         (place_parameter_factor_order hWitness (hValPLt π hirr) hirr (hPiEq5 π hirr) hj0)
-    have hOrdBound3 := four_function_order_bound hWitness (ratio_scalar_descends c 1 x y) hRatioNe (secondaryOrder (vp π h))
+    have hOrdBound3 := four_function_order_bound hWitness (fourLinearForms c 1 x y) hRatioNe (secondaryOrder (vp π h))
       ⟨coprimeIdx, by rw [hOrdEq2, hz, add_zero]⟩ (fun j => by rw [hOrdEq2]; linarith [hnn j]) i
-    have hrel : normalizedCoordOrder (vp π) (ratio_scalar_descends c 1 x y) i = factorMult π := by rw [hOrdBound3, hOrdEq2, hi]; ring
+    have hrel : normalizedCoordOrder (vp π) (fourLinearForms c 1 x y) i = factorMult π := by rw [hOrdBound3, hOrdEq2, hi]; ring
     obtain ⟨aExp, hab⟩ := hH (vp π) (hIrrMem π hirr) i (by rw [hrel]; exact_mod_cast hTermEq5 π)
-    have habs : secondaryOrder (vp π (ratio_scalar_descends c 1 x y i)) = factorMult π := by rw [← hab, hrel]
+    have habs : secondaryOrder (vp π (fourLinearForms c 1 x y i)) = factorMult π := by rw [← hab, hrel]
     obtain ⟨hc0, hcle⟩ := hPowUpper (vp π) i (by rw [habs]; exact_mod_cast hTermEq5 π)
       (by rw [habs]; exact_mod_cast hPowBound44)
     exact ⟨aExp, hc0, by rw [habs] at hcle; exact_mod_cast hcle⟩
   have hSmallAI : aI ≤ 6 → w ∈ T ∧ (cl w).2 ≠ 0 ∧ ((cl w).2 : ℕ) ≤ aI := by
     intro hPowBound44
     obtain ⟨i, hi⟩ := haIMem hPowBound44
-    have hOrdEq2 : ∀ j, secondaryOrder (w (ratio_scalar_descends c 1 x y j)) = secondaryOrder (w h) - (U j).natDegree := by
+    have hOrdEq2 : ∀ j, secondaryOrder (w (fourLinearForms c 1 x y j)) = secondaryOrder (w h) - (U j).natDegree := by
       intro j
       rw [hU j, function_order_mul hwPlace.1 hGenProp (aeval_ne_zero_of_transcendental2 hTrans19 (hUNe j)),
         place_polynomial_order_at_pole hwPlace.1 hw1 hwSpec8 (hUNe j)]
       ring
-    have hOrdBound3 := four_function_order_bound hwPlace.1 (ratio_scalar_descends c 1 x y) hRatioNe (secondaryOrder (w h) - maxDegree)
+    have hOrdBound3 := four_function_order_bound hwPlace.1 (fourLinearForms c 1 x y) hRatioNe (secondaryOrder (w h) - maxDegree)
       ⟨i0, by rw [hOrdEq2, hMax15]⟩ (fun j => by rw [hOrdEq2]; have := hDegLeMax j; omega) i
-    have hrel : normalizedCoordOrder w (ratio_scalar_descends c 1 x y) i = aI := by rw [hOrdBound3, hOrdEq2]; omega
+    have hrel : normalizedCoordOrder w (fourLinearForms c 1 x y) i = aI := by rw [hOrdBound3, hOrdEq2]; omega
     obtain ⟨aExp, hab⟩ := hH w hwPlace i (by rw [hrel]; exact_mod_cast haIPos)
-    have habs : secondaryOrder (w (ratio_scalar_descends c 1 x y i)) = aI := by rw [← hab, hrel]
+    have habs : secondaryOrder (w (fourLinearForms c 1 x y i)) = aI := by rw [← hab, hrel]
     obtain ⟨hc0, hcle⟩ := hPowUpper w i (by rw [habs]; exact_mod_cast haIPos)
       (by rw [habs]; exact_mod_cast hPowBound44)
     exact ⟨aExp, hc0, by rw [habs] at hcle; exact_mod_cast hcle⟩
@@ -4666,21 +4666,21 @@ theorem solution_global_gap_estimate (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
       omega
   exact_mod_cast hSumLt
 
-end uniform_power_four_mass_gap2
+end approximation_dichotomy_of_curve_inputs
 
-theorem uniform_power_four_mass_gap2 : ReductionImplication := by
+theorem approximation_dichotomy_of_curve_inputs : ReductionImplication := by
   intro hConstruction12 hBound hCriterion n c f Φ L _ _ x y hP
-  obtain ⟨T, hT, hTSpec25, hsum⟩ := uniform_power_four_mass_gap2.solution_curve_field_data n c f Φ x y hP
-  have hImplies : uniform_power_four_mass_gap2.CurveSolutionData c f Φ x y T → PlaceCountInequality c f Φ x y := by
+  obtain ⟨T, hT, hTSpec25, hsum⟩ := approximation_dichotomy_of_curve_inputs.solution_curve_field_data n c f Φ x y hP
+  have hImplies : approximation_dichotomy_of_curve_inputs.CurveSolutionData c f Φ x y T → PlaceCountInequality c f Φ x y := by
     rintro ⟨cl, hClassBound4, hlt⟩
-    refine ⟨T, cl, fun v => (hT v).trans (by simp only [uniform_power_four_mass_gap2.IsNormalizedPlace, and_assoc]), hClassBound4, ?_⟩
+    refine ⟨T, cl, fun v => (hT v).trans (by simp only [approximation_dichotomy_of_curve_inputs.IsNormalizedPlace, and_assoc]), hClassBound4, ?_⟩
     have hSumScaled : ∑ v ∈ T, 84 * (secondaryOrder (v (Polynomial.aeval x f))).toNat = 84 * Φ.totalDegree * f.natDegree := by
       rw [mul_assoc, ← hsum, Finset.mul_sum]
     exact lt_of_lt_of_eq hlt hSumScaled
   by_cases hg : 2 ≤ genus2 ℂ L
   · left
     apply hImplies
-    have h2 := uniform_power_four_mass_gap2.solution_discrete_value_estimate n c f Φ x y hP T hT hg
+    have h2 := approximation_dichotomy_of_curve_inputs.solution_discrete_value_estimate n c f Φ x y hP T hT hg
     refine ⟨fun _ => (0, 0), fun v _ => Or.inl rfl, ?_⟩
     have hm : branchExponent 0 = 1 := rfl
     simp only [hm, Nat.div_one]
@@ -4699,15 +4699,15 @@ theorem uniform_power_four_mass_gap2 : ReductionImplication := by
       linarith
     exact_mod_cast hz
   · have hg1 : genus2 ℂ L ≤ 1 := by omega
-    by_cases hW : AtNormalizedPlaces ℂ (ratio_scalar_descends c 1 x y) fun _ e => e = 0 ∨ 7 ≤ e
+    by_cases hW : AtNormalizedPlaces ℂ (fourLinearForms c 1 x y) fun _ e => e = 0 ∨ 7 ≤ e
     · right
       obtain ⟨hs0, hNonzero, hFieldRest⟩ := hP.field.2.2.2.2
-      obtain ⟨-, -, hTrans19⟩ := uniform_power_four_mass_gap2.solution_valuation_constraints n c f Φ x y hP T hT
-      exact hCriterion L (ratio_scalar_descends c 1 x y) hP.field.1 hg1 hs0 hNonzero hFieldRest hTrans19 hW
+      obtain ⟨-, -, hTrans19⟩ := approximation_dichotomy_of_curve_inputs.solution_valuation_constraints n c f Φ x y hP T hT
+      exact hCriterion L (fourLinearForms c 1 x y) hP.field.1 hg1 hs0 hNonzero hFieldRest hTrans19 hW
     · left
       apply hImplies
-      rcases hBound ℂ L hP.field.1 hg1 (uniform_power_four_mass_gap2.curve_function_field_has_parameter hP.field.1) with ⟨t, ht⟩ | ⟨p, t, z, hp, hDegLe125, hD⟩
-      · exact uniform_power_four_mass_gap2.solution_global_gap_estimate         n c f Φ x y hP T hT t ht (hConstruction12 ℂ)
-      · exact uniform_power_four_mass_gap2.solution_weighted_order_bound         n c f Φ x y hP T hT p t z hp hDegLe125 hD hW
+      rcases hBound ℂ L hP.field.1 hg1 (approximation_dichotomy_of_curve_inputs.curve_function_field_has_parameter hP.field.1) with ⟨t, ht⟩ | ⟨p, t, z, hp, hDegLe125, hD⟩
+      · exact approximation_dichotomy_of_curve_inputs.solution_global_gap_estimate         n c f Φ x y hP T hT t ht (hConstruction12 ℂ)
+      · exact approximation_dichotomy_of_curve_inputs.solution_weighted_order_bound         n c f Φ x y hP T hT p t z hp hDegLe125 hD hW
 
 end ArithmeticCore.DiophantineExamples.Field

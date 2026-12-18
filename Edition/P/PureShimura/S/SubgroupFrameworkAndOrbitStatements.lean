@@ -30,7 +30,7 @@ def hKDLeW : Prop := ForAllLevelData fun _ m _ V p _ _ _ _ r _ => m.MonomialRadi
     m.CoordinateFamily V (s • g • y') → m.sameValueAt V A (s • g • y) (s • g • y')
 def ThetaHeightBoundOfGeneratingSet : Prop := ForAllLevelData fun _ m _ V p _ _ _ _ r _ => m.MonomialRadical V → ∀ x s δ Φ φ Δ 𝒦 𝒥, StructuralData p r x s δ Φ φ → m.CoordinatesIn AlgNumbers x → PrimeFieldClosure2 m V Δ →
   FrameworkConditions m.Γ Δ 𝒦 𝒥 δ → (∀ i, finiteIndex m m (δ i)⁻¹ ≤ p + 1) → (∀ j, logT m (m.Γ ⊓ 𝒥 j) ∧ m.EtaleIdentityChart V (m.Γ ⊓ 𝒥 j)) → Lower2 m V Δ x
-def QuadraticFieldExtensionBound : Prop := forAllPeriodPoints fun _ 𝔱 ρ M T o m => FunctionalTranscendence fun r _ => HasBoundedProjectiveCoords fun p v => ∀ (δ : Fin T.n → T.G) Δ, GroundRelation o (PrimePowerDegreeLevelOne _ r M) Δ →
+def QuadraticFieldExtensionBound : Prop := forAllPeriodPoints fun _ 𝔱 ρ M T o m => FunctionalTranscendence fun r _ => HasBoundedProjectiveCoords fun p v => ∀ (δ : Fin T.n → T.G) Δ, IsMatrixPreimageSubgroup o (PrimePowerDegreeLevelOne _ r M) Δ →
   (∀ j, normProduct.DiagonalTorsion v 𝔱 M (ρ.e (ρ.J (j.cast o.can.2), 1)) (o.mat (δ j)) ∧ ∀ N ∈ T.Op, (N.subgroupOf m.Γ).Normal →
     (∀ γ ∈ N, γ ∈ m.Γ → (δ j)⁻¹ * γ * δ j ∈ m.Γ) → p ∣ N.relIndex m.Γ) →
   ∃ Δ' ≤ Δ, ∃ 𝒦 𝒥, FrameworkConditions m.Γ Δ' 𝒦 𝒥 δ ∧ ∀ j, logT m (m.Γ ⊓ 𝒥 j) ∧ ¬ p ∣ (m.Γ ⊓ 𝒥 j).relIndex m.Γ

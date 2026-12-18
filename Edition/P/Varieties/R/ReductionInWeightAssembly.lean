@@ -16,7 +16,7 @@ namespace ProjectiveVarieties2.W
 theorem cutOutInWeight_of_imports : DirectionsIncluded → SmoothHypersurfaces2.Vojta.ArithmeticComputability2 → SmoothnessLaws → localizedPrimeAtPoint → CutOutInWeight2 := by
   intro o _ _ ld N n d a b K _ _ O I hO hM _ q G hG hr hz
   have := (primeEmbedding2.isPrime_and_saturated hM).1
-  obtain ⟨L, _, ψ, ξ, hξ⟩ := hExponentPos.exists_generic_point4 I
+  obtain ⟨L, _, ψ, ξ, hξ⟩ := ChartIdealSaturation.exists_generic_point4 I
   exact primeEmbedding2.completeIntersection_of_model o.sat o.gen o.saturation6 hM ψ ξ hξ G hG hr hz fun k _ φ ι κ x hx h0 =>
     ld N _ O k φ (G ∘ ι) κ x (fun j => hx.2 _ (Ideal.subset_span ⟨ι j, rfl⟩)) h0
 

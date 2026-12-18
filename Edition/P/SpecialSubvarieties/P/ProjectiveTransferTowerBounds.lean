@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveTransfer
 open Siegel2 Matrix MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le tower_succ2 E_succ E_comp E_mono E_mono_index le_E le_E_of_le cross_layer_cons_zero)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le tower_succ2 E_succ E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem tower_le_ack_four3 (k x : ℕ) : slotDegree k x ≤ ack 4 (x + k) := by
@@ -35,7 +35,7 @@ theorem E_le_ack_five (x k : ℕ) : E k x ≤ ack 5 (x + 2 * k) := by
     rw [show x + 2 * (k + 1) = x + 2 * k + 1 + 1 by ring, show 5 = 4 + 1 from rfl, ack_succ_succ, ack_succ_succ, E_succ]
     refine (tower_le_ack_four3 _ _).trans (ack_le_ack le_rfl (le_trans ?_ (ack_le_ack (show 2 ≤ 4 by norm_num) ih)))
     rw [ack_two]; omega
-theorem discriminant_estimates_le_bound {R c x M D μ ω : ℕ} {H : ℝ} (h0 : 0 ≤ H) (hSizeBound8 : 1 ≤ R) (hμ : μ ≤ R) (hM : M ≤ R)
+theorem le_add_pow_of_le_add_mul_pow {R c x M D μ ω : ℕ} {H : ℝ} (h0 : 0 ≤ H) (hSizeBound8 : 1 ≤ R) (hμ : μ ≤ R) (hM : M ≤ R)
     (hω : (ω : ℝ) ≤ (D + μ * H + 2) ^ c) (hx : 2 * ((R + 1) * c) + 2 * R ≤ x) :
     (ω : ℝ) ≤ (D + H + 2) ^ x ∧ ((ω * ω : ℕ) : ℝ) ≤ (D + H + 2) ^ x ∧ ((M ^ 2 * ω : ℕ) : ℝ) ≤ (D + H + 2) ^ x := by
   have d0 : (0 : ℝ) ≤ D := Nat.cast_nonneg _
@@ -56,26 +56,26 @@ theorem discriminant_estimates_le_bound {R c x M D μ ω : ℕ} {H : ℝ} (h0 : 
     rw [← pow_add]; exact pow_le_pow_right₀ theta_mem_projective_cone (by omega)
   · refine (mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg _) (rho_inv_mul_rho.trans b) 2) w (Nat.cast_nonneg _) (by positivity)).trans ?_
     rw [← pow_mul, ← pow_add]; exact pow_le_pow_right₀ theta_mem_projective_cone (by omega)
-theorem card_bounds_le_tower {x g r M δ n : ℕ} (boxFinset : ContainsSpecialLinear2 x) (h1 : g ≤ x) (h2 : r ≤ x) (h3 : M ≤ x) (h4 : δ ≤ x)
+theorem card_bounds_le_tower {x g r M δ n : ℕ} (boxFinset : ScaleAtLeast65536 x) (h1 : g ≤ x) (h2 : r ≤ x) (h3 : M ≤ x) (h4 : δ ≤ x)
     (h : n ≤ (r * r + 1) * M ^ (g + g)) : n ≤ E 1 x ∧ (δ + 1) ^ n ≤ E 1 x ∧ (δ + 1) ^ n * (δ + 1) ^ n ≤ E 1 x := by
   have c1 : Le 3 x (r * r + 1) := Le.add (j := 2) (Le.mul (j := 1) (Le.pairSub h2) (Le.pairSub h2)) Le.discriminant_estimates_le_bound
   have c2 : Le 3 x (M ^ (g + g)) := Le.pow (j := 1) (Le.pairSub h3) (Le.add (j := 0) (Le.pairSub h1) (Le.pairSub h1))
   have cn : Le 4 x n := Le.of_le2 h (Le.mul c1 c2)
   have cp : Le 6 x ((δ + 1) ^ n) := Le.pow (j := 4) (Le.add (j := 3) (Le.pairSub h4) Le.discriminant_estimates_le_bound) cn
   have hPowProductBound : Le 7 x ((δ + 1) ^ n * (δ + 1) ^ n) := Le.mul cp cp
-  exact ⟨cross_layer_cons_zero boxFinset (Le.mono cn), cross_layer_cons_zero boxFinset (Le.mono cp), cross_layer_cons_zero boxFinset (Le.mono hPowProductBound)⟩
-theorem twice_mul_add_twice_le_E_one {R c : ℕ} (hSpecial6 : ContainsSpecialLinear2 c) (h : R ≤ c) : 2 * ((R + 1) * c) + 2 * R ≤ E 1 c := by
+  exact ⟨le_E_one_of_Le boxFinset (Le.mono cn), le_E_one_of_Le boxFinset (Le.mono cp), le_E_one_of_Le boxFinset (Le.mono hPowProductBound)⟩
+theorem twice_mul_add_twice_le_E_one {R c : ℕ} (hSpecial6 : ScaleAtLeast65536 c) (h : R ≤ c) : 2 * ((R + 1) * c) + 2 * R ≤ E 1 c := by
   have c1 : Le 3 c (2 * ((R + 1) * c)) :=
     Le.mul (j := 2) Le.discriminant_estimates_le_bound (Le.mul (j := 1) (Le.add (j := 0) (Le.pairSub h) Le.discriminant_estimates_le_bound) (Le.pairSub le_rfl))
   have c2 : Le 3 c (2 * R) := Le.mul (j := 2) Le.discriminant_estimates_le_bound (Le.pairSub h)
-  exact cross_layer_cons_zero hSpecial6 (Le.mono (Le.add c1 c2))
-theorem exists_parameter_below_ackermann_bound {g r M δ n : ℕ} (bM : ContainsSpecialLinear2 M) (h : n ≤ (r * r + 1) * M ^ (g + g)) : ∃ R, ContainsSpecialLinear2 R ∧ M + g + r + δ ≤ R ∧
+  exact le_E_one_of_Le hSpecial6 (Le.mono (Le.add c1 c2))
+theorem exists_parameter_below_ackermann_bound {g r M δ n : ℕ} (bM : ScaleAtLeast65536 M) (h : n ≤ (r * r + 1) * M ^ (g + g)) : ∃ R, ScaleAtLeast65536 R ∧ M + g + r + δ ≤ R ∧
     E 95 M ≤ R ∧ n ≤ R ∧ (δ + 1) ^ n ≤ R ∧ (δ + 1) ^ n * (δ + 1) ^ n ≤ R ∧
     2 * ((R + 1) * E (600 * ((g + r) ^ 2 + 3)) R) + 2 * R ≤ ackermannComplexityBound g r M δ := by
   have e : M + g + r + δ + 2 * (1 + 600 * ((g + r) ^ 2 + 3) + 95) ≤ M + δ + 1500 * (g + r + 2) ^ 2 := by nlinarith
   obtain ⟨x, hx⟩ : ∃ x, x = M + g + r + δ := ⟨_, rfl⟩
   rw [← hx] at e ⊢
-  have boxFinset : ContainsSpecialLinear2 x := bM.mono (by omega)
+  have boxFinset : ScaleAtLeast65536 x := bM.mono (by omega)
   obtain ⟨a, b, c⟩ := card_bounds_le_tower boxFinset (δ := δ) (by omega) (by omega) (by omega) (by omega) h
   have u : E 1 x ≤ E 95 x := E_mono_index (by norm_num) x
   refine ⟨E 95 x, boxFinset.E 95, le_E 95 x, E_mono 95 (by omega), a.trans u, b.trans u, c.trans u,
@@ -110,12 +110,12 @@ def LevelThreeSpecialSetSpec : Prop := ∀ g M, logT 6 g M → ∀ r 𝔲 (D : M
 end ZilberPink3.ProjectiveTransfer
 namespace MixedShimura2.ProjectiveTransfer
 open Siegel2 Matrix MvPolynomial ZilberPink3 ZilberPink3.ProjectiveTransfer
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le cross_layer_cons_zero)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem rational_hull_bound (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {g r M ω : ℕ} (hM : 0 < M) (Γ : Subgroup (SubFamily (g + r))) {𝔥 : Lie (g + r)}
     {T : CoordinateFamily (g + r)} (a : IsAdmissibleExtension 𝔥 T) (z : SizeAtMost2 𝔥 ω) {x : ℝ} (hx : ((M ^ 2 * ω : ℕ) : ℝ) ≤ x) :
-    ComplexityAtMost2 Γ x (hull2 (mixedOrbitRel Γ) (blockDilation (M : ℚ) '' scheme_bound_of_auxiliary_inputs 𝔥 T)) := by
+    ComplexityAtMost2 Γ x (hull2 (mixedOrbitRel Γ) (blockDilation (M : ℚ) '' lieLocus 𝔥 T)) := by
   have H : FiniteCoords := ⟨G.f.hLTwo, G.f.hSecondAux2, l.hML2, l.hOptimalInput, l.hSymmetricInput, l.hMFourth⟩
   have n : (M : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'
   obtain ⟨δ, p, z⟩ := z
@@ -138,9 +138,9 @@ theorem rational_hull_bound (G : GeometricAndArithmeticHypotheses) (l : auxiliar
     exact (congrArg (blockDilation (M : ℚ)) this.symm).trans (block_dilation_cancel (mul_inv_cancel₀ n) _)
   · rintro B ⟨witness, Z, hZSpec, hEntryBound⟩
     exact ⟨witness, Z, hZSpec, fun i j => le_trans (by exact_mod_cast hEntryBound i j) hx⟩
-  · have u : IsUnit (intToRat δ.1).det := hCoordBounds.det_isUnit_of_lowFixing ((l.hOptimalInput g r).2.2.1 δ p).1
-    have hA := z ((c _).2 (by rwa [hCoordBounds.conj_inv_conj3 u]))
-    rw [← hCoordBounds.conj_inv_conj3 u B]
+  · have u : IsUnit (intToRat δ.1).det := ParabolicLieAlgebraBounds.det_isUnit_of_lowFixing ((l.hOptimalInput g r).2.2.1 δ p).1
+    have hA := z ((c _).2 (by rwa [ParabolicLieAlgebraBounds.conj_inv_conj3 u]))
+    rw [← ParabolicLieAlgebraBounds.conj_inv_conj3 u B]
     refine (Submodule.mem_comap (f := (LinearMap.mulRight ℚ (intToRat δ.1)⁻¹).comp
       (LinearMap.mulLeft ℚ (intToRat δ.1)))).1 (Submodule.span_le.2 ?_ hA)
     rintro A ⟨y, Z, hZCondition, hImageEq⟩
@@ -168,7 +168,7 @@ theorem optimal_subvarieties_count (z : LiftedFinitenessCount) {g r M : ℕ} (lv
       refine (Finset.sum_le_card_nsmul _ _ (HeightAtMost2 * Module.finrank ℚ K) fun i _ => ?_).trans (by simp)
       obtain ⟨P, p1, m, p2⟩ := hFamilyBound i
       rw [p2]; exact (k2 P p1).2 m⟩
-  have nn := discriminant_estimates_le_bound (M := M) h0 hSizeBound8 (m1.trans hConstraint) (by omega) hOmegaSpec hx
+  have nn := le_add_pow_of_le_add_mul_pow (M := M) h0 hSizeBound8 (m1.trans hConstraint) (by omega) hOmegaSpec hx
   have hEvalEqZ : StepFiber (siegelBlockMatrices g r) D.θ 𝒢' (fun i => algebraMap K ℂ (a i)) = Z :=
     eZ ▸ Set.ext fun T => and_congr_right fun t => by rw [funext (d2 T), hMul]
   rw [hEvalEqZ] at hWidthBound hOmegaBound hOmegaWitness
@@ -177,7 +177,7 @@ theorem optimal_subvarieties_count (z : LiftedFinitenessCount) {g r M : ℕ} (lv
   refine ⟨P, theta_mem_projective_cone, y2, fun T t => ?_⟩
   convert hPSpec T t; ext i; simp [d2]
 theorem homogeneous_vanishing_proportional {κ K : Type} [Field K] [Algebra K ℂ] {P : MvPolynomial κ K} {j : ℕ} (h : P.IsHomogeneous j)
-    {x y : κ → ℂ} (e : Orthogonal2 x y) (z : aeval x P = 0) : aeval y P = 0 := by
+    {x y : κ → ℂ} (e : NonzeroScalarProportional x y) (z : aeval x P = 0) : aeval y P = 0 := by
   obtain ⟨s, -, rfl⟩ := e
   rw [aeval_def, ← eval_map] at z ⊢
   rw [toFiltration_smul2 (h.map _), z, mul_zero]

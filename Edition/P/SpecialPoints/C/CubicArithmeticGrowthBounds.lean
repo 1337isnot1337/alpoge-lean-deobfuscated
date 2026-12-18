@@ -29,10 +29,10 @@ lemma hMonoLeft (a : x ≤ G + 3) (b : y ≤ G) (c : z ≤ G) : x * (y * z) ≤ 
   (Nat.mul_le_mul a (Nat.mul_le_mul (b.trans le_self_add) (c.trans le_self_add))).trans_eq (pow_three _).symm
 lemma le_A_succ_of_le_cube (h : x ≤ (A j R + 3) ^ 3) : x ≤ A (j + 1) R := (ad_cube_zero_real_cast h).trans_eq (A_succ j R).symm
 lemma FieldInequalityAt {k : ℕ} (h : x ≤ A j y) (l : y ≤ A k R) : x ≤ A (j + k) R := h.trans ((monotone_A2 j l).trans_eq (A_apply_A j k R))
-lemma le_iterate_succ_of_le_cube {F : ℕ → ℕ} (g : GroundRelation F) (h : x ≤ (F^[j] R + 3) ^ 3) : x ≤ F^[j + 1] R := le_iterate_succ_of_le_A_nine g ((ad_cube_zero_real_cast h).trans (A_mono_left (by omega) _))
+lemma le_iterate_succ_of_le_cube {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : x ≤ (F^[j] R + 3) ^ 3) : x ≤ F^[j + 1] R := le_iterate_succ_of_le_A_nine g ((ad_cube_zero_real_cast h).trans (A_mono_left (by omega) _))
 end
 attribute [local irreducible] A
-lemma discriminant_estimates_le_bound {F : ℕ → ℕ} (g : GroundRelation F) {R X n s ρ m k e e₁ τ : ℕ} (hn : n ≤ R) (hs : s ≤ R) (hk : k ≤ R) (he : e ≤ R) (hτ : τ ≤ R) (hρ : ρ ≤ A 1 n)
+lemma le_iterate_nine_of_ackermann_bounds {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R X n s ρ m k e e₁ τ : ℕ} (hn : n ≤ R) (hs : s ≤ R) (hk : k ≤ R) (he : e ≤ R) (hτ : τ ≤ R) (hρ : ρ ≤ A 1 n)
     (hm : m ≤ A 1 (s + ρ)) (h1 : e₁ ≤ A 2 (s + ρ + n)) {q e' : ℕ} (hq : q + e' ≤ F^[3] (R + ρ + e₁ * (k * (1 + 2 * τ) + e))) :
     F (R + q) ≤ F^[9] R ∧ ∀ j, j ≤ 8 * (2 * R * ((X + 2) * (R * (X + 2) ^ R)) ^ R) ^ 2 →
       m * (2 * (k * (1 + 2 * τ) + e)) * j + ρ + e' * j ≤ F^[9] (R + X) := by
@@ -77,7 +77,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   have height_mul2 : z (embed2 (C.θ 3) c₁ p₁ ∘ I) ∈ c.Ω := monoElt.2.1 ▸ v1
   obtain ⟨U, hUOpen, hLocalSpec6, hUSpec⟩ := local_relation_propagation D 3 _ _ _ three_pos dvd_rfl (first_index_card_le_two_pow_T C) c s _ I z c₁ p₁ hp₁ hGraphData monoElt.1 monoElt.2.1 n₁ monoElt.2.2
   obtain ⟨ρ, hρ, g, ind, tb⟩ := tb D c U p₁ hUOpen
-  have good : ∀ᶠ w in 𝓝 (embed2 (C.θ 3) c₁ p₁ ∘ I), AnalyticAt ℂ z w ∧ z w ∈ c.Ω ∧ (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U p₁) ∧
+  have good : ∀ᶠ w in 𝓝 (embed2 (C.θ 3) c₁ p₁ ∘ I), AnalyticAt ℂ z w ∧ z w ∈ c.Ω ∧ (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.subspaceSlice U p₁) ∧
       coefficientSpace (embed2 (C.θ 3) c₁ p₁) I (fun w => embed2 (C.θ 3) c₁ (c.pt (z w))) w ∧ C.θ 3 (c.pt (z w)) c₁ ≠ 0 ∧ ‖c.pt (z w)‖ ≤ X + 1 :=
     monoElt.1.eventually_analyticAt.and ((monoElt.1.continuousAt.eventually (c.op.1.mem_nhds height_mul2)).and (hLocalSpec6.eventually_nhds.and (monoElt.2.2.ev.and
       (((analyticAt_comp_pt hFinMod ((first_index_card_le_two_pow_T C).holomorphic c₁) monoElt.1 height_mul2).continuousAt.eventually_ne (by simpa only [monoElt.2.1, v2] using n₁)).and
@@ -88,18 +88,18 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
       good.eventually_nhds).exists
   obtain ⟨w, ⟨⟨hwAnalytic, height_mul2, hLocalSpec6, sc, p1, hwBound⟩, w0⟩, hwDense⟩ := den hGraphData.1 (hq0Spec.and ((analyticAt_wronskian analyticAt_const
     (analyticAt_sectionFamily (g := g) (P := P) (σ := σ) hFinMod cn hq0Spec.self_of_nhds.1 hq0Spec.self_of_nhds.2.1)).continuousAt.eventually_ne w0))
-  obtain ⟨p, f670928⟩ : ∃ p, c.pt (z w) = p := ⟨_, rfl⟩
+  obtain ⟨p, hPtEqP⟩ : ∃ p, c.pt (z w) = p := ⟨_, rfl⟩
   obtain ⟨hScLeft, hScRight⟩ := sc.2.self_of_nhds
   have hp := pt_mem_of_mem_domain height_mul2
   have hBijSymm := (c.bij.1 _ height_mul2).2.symm
   have hLocalAt := hLocalSpec6.self_of_nhds
   beta_reduce at hScLeft hScRight
-  rw [f670928] at hScLeft hScRight hp hBijSymm hLocalAt p1 hwBound
+  rw [hPtEqP] at hScLeft hScRight hp hBijSymm hLocalAt p1 hwBound
   subst hScRight
   obtain ⟨y2, bas⟩ := gen hGraphData hScLeft hwDense
   have re := eq_of_mutual_frame_membership hScLeft y2
   have monoElt : hBound6 c (C.θ 3) c₁ p I z := ⟨hwAnalytic, hBijSymm, by rw [coefficientSpace, combinedVector, re]; exact sc⟩
-  have hSchemeEq : D.scheme_bound_of_auxiliary_inputs U p₁ = D.scheme_bound_of_auxiliary_inputs U p := Set.ext fun y => and_congr_right fun _ =>
+  have hSchemeEq : D.subspaceSlice U p₁ = D.subspaceSlice U p := Set.ext fun y => and_congr_right fun _ =>
     ⟨fun h => sub_sub_sub_cancel_right y p p₁ ▸ sub_mem h hLocalAt.2, fun h => sub_add_sub_cancel y p p₁ ▸ add_mem h hLocalAt.2⟩
   obtain ⟨C₁, e₁, h1, tb⟩ := tb p hLocalAt s ρ ρ' σ P
   rw [hSchemeEq] at tb hLocalSpec6
@@ -108,7 +108,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   obtain ⟨m, hm, hExists17⟩ := hExists17 s ρ
   obtain ⟨q, e', C', q0, hq, aevalTower_aeval_scaled⟩ := aevalTower_aeval_scaled D C c F R hRSpec hInput _ (c.bij.2 p hp).1 ρ (e₁ * (k * (1 + 2 * T.card) + e))
   have K := firstStage_bounded (c₁ := c₁) hFinMod cn (first_index_card_le_two_pow_T C) hp hT hExists17 tb aevalTower_aeval_scaled
-  obtain ⟨n1, two_mul_sum_le_cube⟩ := discriminant_estimates_le_bound (X := X) hRSpec (le_self_add.trans sz) (by
+  obtain ⟨n1, two_mul_sum_le_cube⟩ := le_iterate_nine_of_ackermann_bounds (X := X) hRSpec (le_self_add.trans sz) (by
     simpa using (Fintype.card_le_of_injective I (.of_comp hwDense.injective)).trans ((Fintype.card_fin _).trans_le (le_add_self.trans sz)))
     hSizeK he ((card_finset_fin_le T).trans (le_add_self.trans sz)) hρ hm h1 hq
   obtain ⟨u, J⟩ := exists_summable_growth_majorant cn hTheta25 coordForm hu0Spec hu (1 + 2 * T.card) (|C₁| ^ (k * (1 + 2 * T.card) + e) * |C'|) (by positivity)
@@ -117,7 +117,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   obtain ⟨L, hANonneg11⟩ := hAFin.lv
   obtain ⟨c₀, p0, β, z', h, l, b⟩ := ex hp p1 bas L hANonneg11
   have f1 := wronskianProduct_congr (θ := C.θ 3) (g := g) (P := P) (σ := σ) (T := T) (c₁ := c₁) n
-  have hSumWeight := fun z' (b : hBound6 c (C.θ 3) c₁ p I z') γ => cutoff_congr (W := D.scheme_bound_of_auxiliary_inputs U p) f1
+  have hSumWeight := fun z' (b : hBound6 c (C.θ 3) c₁ p I z') γ => cutoff_congr (W := D.subspaceSlice U p) f1
     ((chart_lift_unique PureShimura2.Z.A.filteredWindow exists_int_lift_of_reduction (first_index_card_le_two_pow_T C) hp p1 bas monoElt b).fun_comp fun v => c.cd (act2 γ (c.pt v)))
   have hPtEq : ∀ z', hBound6 c (C.θ 3) c₁ p I z' → c.pt (z' (embed2 (C.θ 3) c₁ p ∘ I)) = p := fun z' b => b.2.1 ▸ (c.bij.2 p hp).2.1
   obtain ⟨_, _, gp, -⟩ := (cn D).2.2.2.2
@@ -129,7 +129,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   have s1 := (hu0Spec.comp_injective inj).hasSum.mul_left ((1 + ‖p‖) ^ e)
   have s2 := Summable.of_nonneg_of_le (fun γ => (hPowPos γ).le) (fun γ => hu p hp ⟨γ, roundedWeight_le_scaled (residue_zero_iff_exists_nsmul L) γ.2⟩) s1.summable
   obtain ⟨x, x1, hxSpec⟩ := eventually_deriv_bounded h ρ
-  obtain ⟨δ, j, hj, nz⟩ := local_rules pow (a := fun γ : D.level2 M => indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) (firstStageValue (C.θ 3) g P σ T c₁ n) (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I))
+  obtain ⟨δ, j, hj, nz⟩ := local_rules pow (a := fun γ : D.level2 M => indicatorOnRegion c (D.subspaceSlice U p) (firstStageValue (C.θ 3) g P σ T c₁ n) (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I))
     (μ := fun δ γ => (D.idx5 (EntrywiseAnalyticAt.domainActionMatrix D δ⁻¹.1) (act2 γ.1 p))⁻¹ ^ (2 * e)) (B := x ^ e' * (C₀ * thetaGrowthWeight (C.θ 3) (C.𝒯 3) k (1 + 2 * T.card) p))
     (S := 2 * R * ((X + 2) * (R * (X + 2) ^ R)) ^ R) hPowPos (fun γ => by
       have := norm_cutoff_mul_le K J.1 L hANonneg11 hFinSpec l (A := standard_statement s) analyticAt_const x1 (fun j _ => hxSpec.self_of_nhds j) c₁ γ.2
@@ -139,7 +139,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
       exact (congrArg norm (hSumWeight z' b γ).symm).trans_le this) (by
       beta_reduce
       rw [cutoff_congr (z := actOnChart c (1 : D.level2 M) z) (z' := z) f1 ((hwAnalytic.continuousAt.eventually (c.op.1.mem_nhds height_mul2)).mono fun w h =>
-        (congrArg c.cd (EntrywiseAnalyticAt.P.arithmeticAction_one_apply _)).trans (c.bij.1 _ h).2), indicatorOnRegion, if_pos hLocalSpec6, firstStageValue, f670928]
+        (congrArg c.cd (EntrywiseAnalyticAt.P.arithmeticAction_one_apply _)).trans (c.bij.1 _ h).2), indicatorOnRegion, if_pos hLocalSpec6, firstStageValue, hPtEqP]
       exact mul_ne_zero (mul_ne_zero p1 (pow_ne_zero 2 t0)) (pow_ne_zero n w0))
     (fun δ γ => (mu _ δ⁻¹.2 _ (action_mem_domain2 γ.2 hp)).trans (by rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply]; rfl)) s2 (by
       have u0 : ∀ γ, 0 ≤ u₀ γ := fun γ => nonneg_of_mul_nonneg_right ((pow_nonneg (norm_nonneg _) e).trans (hu p hp γ)) (by positivity)

@@ -11,7 +11,7 @@ import P.AdditionalResults.V.ValuationControlAssignments
 set_option autoImplicit false
 noncomputable section
 namespace PartialHomomorphisms
-open IntermediateField E291425 BoundContext UniformBounds2 GT Set
+open IntermediateField ArithmeticBackground BoundContext UniformBounds2 GT Set
 open Classical in
 def segmentProfile (Ω : Type) {R ι : Type} [Field Ω] [Field R] [Algebra Ω R] (J : Set ι) (x : ι → R) : MultiplicityFunction Ω R := fun _ _ _ _ e O => if ∀ i, IsAdapted J O.valuation (e i ∘ x) then 1 else 0
 def ForNonzeroAdmissibleTuples (q : ∀ (Ω R ι : Type) [Field Ω] [Field R] [Algebra Ω R] [Fintype ι], Set ι → (ι → R) → Prop) : Prop :=
@@ -38,7 +38,7 @@ def FiniteIntersectionOfConstantFields : Prop := ForAllFieldExtensions fun k Ω 
 def IsSpannedWithCoefficientsIn {k E ι : Type} [Field k] [Field E] [Algebra k E] [Fintype ι] (U : Submodule k E) (J : Set ι) (y : ι → E) : Prop :=
   ∀ i, ∃ a : ι → E, (∀ j, a j ∈ U ∧ (j ∉ J → a j = 0)) ∧ y i = ∑ j, a j * y j
 def BoundedIntegralCoefficientSpace : Prop := ForAllCurveModels fun k E _ _ _ => ∀ (Y : Finset E) (C : ℕ), (∃ t ∈ Y, Transcendental k t) → ∃ U : Submodule k E, U.FG ∧ (∀ a ∈ U, IsIntegral (Algebra.adjoin k (Y : Set E)) a) ∧
-  (∀ w, indexWeight k w ≤ C → IsQuotientOfElements U w) ∧ ∀ (ι : Type) [Fintype ι] (J : Set ι) (y : ι → E), E291425.ht k y ≤ C → (∃ j ∈ J, y j ≠ 0) →
+  (∀ w, indexWeight k w ≤ C → IsQuotientOfElements U w) ∧ ∀ (ι : Type) [Fintype ι] (J : Set ι) (y : ι → E), ArithmeticBackground.ht k y ≤ C → (∃ j ∈ J, y j ≠ 0) →
     (∀ v : IndexSet k E, (∀ t ∈ Y, v.OrderGE t 0) → IsAdapted J v.val y) → IsSpannedWithCoefficientsIn U J y
 def CommonFieldRealization : Prop := ForAllCurveModels fun k E _ _ _ => ∀ (Ω L : Type) [Field Ω] [Field L] [Algebra Ω L] [Algebra Ω E] (Y : Finset L) (U : Submodule k E) (p : Finset L → L → E),
   adjoin Ω (Y : Set L) = ⊤ → U.FG → (∀ G, CoordinateFamily Ω G (p G) ∧ ∀ y ∈ Y, IsQuotientOfElements U (p G y)) → ∃ (F M : Type) (_ : Field F) (_ : IsAlgClosed F) (_ : CharZero F) (_ : Field M) (_ : Algebra F M)

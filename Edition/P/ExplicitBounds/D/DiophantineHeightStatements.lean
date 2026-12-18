@@ -1,8 +1,12 @@
 /- Reading edition
-Defines quantitative statements bounding heights of points in number fields, including
-tangent determinant bounds, unit-equation style sums, radical bounds for integer tuples,
-hypersurface points, and period representations, each allowing an exceptional algebraic
-alternative.
+Defines five quantitative propositions and proves none of them. The functions e and C are
+arbitrary parameters. The propositions state a tangent determinant height bound, a unit sum
+height bound, a radical bound for coprime integer tuples summing to zero, a hypersurface
+height bound, and a period representation height bound. Each allows an exceptional
+alternative: a small polynomial relation, or a bounded homogeneous polynomial vanishing at
+the point. The height bounds carry a discriminant term C g (finrank ℚ F) *
+(1 + Real.log |(discr F : ℝ)|), except the radical bound, which has the form
+K g * (abcRadical (∏ j, a j).natAbs) ^ (1 + 1 / (g + 1)).
 -/
 
 import P.Vojta.D.DiophantineHeightBoundStatements

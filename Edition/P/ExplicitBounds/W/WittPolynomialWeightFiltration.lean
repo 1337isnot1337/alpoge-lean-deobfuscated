@@ -1,7 +1,7 @@
 /- Reading edition
-Proves multiplicative closure and submodule-product rules for bounded-weight Witt
-coordinate polynomials and bounds the weights of bivariate evaluations, homogeneous
-algebra homomorphisms, and Frobenius lifts.
+Proves monotonicity and submodule-product rules for weightAtMost. Bounds bivariate aeval
+and M * weightAtMost differences by totalDegree (e ≥ 0), and images of homogeneous
+polynomials under generator-bounded algebra maps and Frobenius lifts (dep ≥ 1).
 -/
 
 import P.CoordinateModels.W.WittWeightFiltrationsAndAnnihilators

@@ -1,7 +1,15 @@
 /- Reading edition
-Encodes degree-bounded irreducible bivariate polynomials vanishing on a curve by
-coefficient sequences, extends parameter families by such curves, and proves curve
-definability rules hold under these encodings.
+Encodes curves by coefficient sequences: IsBoundedIrreducibleEquation n C y says
+coordinateForm n y is irreducible, has totalDegree at most n, and vanishes at C.z.
+extByScoredCurves extends Γ by curves C with HasBoundedRelation3 (n π) together
+with such encodings y; the only "score" is that bound n π, and
+exists_encoding_of_filtrationScore likewise starts from HasBoundedRelation3, not
+from a separate filtration score. pullback5 proves UniformlyFilteredDefinable for
+the curve projection from that extension; despite its name it is not a Hom
+pullback operation. IsBoundedIrreducibleEquation.indexWeight extracts
+HasBoundedRelation3 n from an encoding and computes no index weight.
+invariance_under_change_of_realization and curve_rules_of_inputs then prove the
+curve-family statement CurveFamiliesStatement from these encodings.
 -/
 
 import P.Vojta.C.CurveFunctionFieldDefinabilityInterface
@@ -34,7 +42,7 @@ abbrev extByScoredCurves (pl : PlaneCurveCoordinateFacts) (Γ : GaussianRayAgree
     fun _ _ a => exists_encoding_of_filtrationScore pl a.2
 
 def swap (pl : PlaneCurveCoordinateFacts) (Γ : GaussianRayAgreement) (n : Γ.P → ℕ) :
-    Hom ((extByScoredCurves pl Γ n).discriminant_estimates_le_bound fun _ => Fin 2) (extByScoredCurves pl (Γ.discriminant_estimates_le_bound fun _ => Fin 2) n) :=
+    Hom ((extByScoredCurves pl Γ n).adjoinCoordinates fun _ => Fin 2) (extByScoredCurves pl (Γ.adjoinCoordinates fun _ => Fin 2) n) :=
   ⟨fun p => p, ShiftChainCondition.id', fun x => ⟨(x.1.1, x.2), x.1.2⟩,
     fun _ => Sum.elim (Sum.elim (fun v => .inl (.inl v)) .inr) (fun w => .inl (.inr w)),
     fun _ _ _ hy => ⟨⟨hy.1.1, hy.2⟩, hy.1.2⟩⟩
@@ -42,12 +50,12 @@ def swap (pl : PlaneCurveCoordinateFacts) (Γ : GaussianRayAgreement) (n : Γ.P 
 theorem pullback5 (dl : DefinableLogic) (hComplex : DefinableComplexFunctions) (pl : PlaneCurveCoordinateFacts) (Γ : GaussianRayAgreement) {n : Γ.P → ℕ} (hShift34 : ShiftChainCondition n) :
     UniformlyFilteredDefinable (extByScoredCurves pl Γ n) fun _ x => x.2.1 := by
   refine ⟨⟨n, hShift34, fun _ x => x.2.2⟩, ?_⟩
-  have E := dl.forallFiber (Γ := Γ.discriminant_estimates_le_bound fun _ => Fin 2) (Y := fun π _ => {C : PlaneCurveField // C.HasBoundedRelation3 (n π)})
+  have E := dl.forallFiber (Γ := Γ.adjoinCoordinates fun _ => Fin 2) (Y := fun π _ => {C : PlaneCurveField // C.HasBoundedRelation3 (n π)})
     (W := fun _ => ℕ × ℕ) (r := fun π _ a y => IsBoundedIrreducibleEquation (n π) a.1 y) (h := fun _ _ a => exists_encoding_of_filtrationScore pl a.2)
     (R := fun _ x a => a.1.IsCompatible5 x.2) (R' := fun π x y => eval x.2 (coordinateForm (n π) y) = 0) ?_ ?_
   · exact UniformlyDefinable.pull E (swap pl Γ n)
-  · exact hComplex.eq (pl.liftData5 (Γ := (Γ.discriminant_estimates_le_bound fun _ => Fin 2).discriminant_estimates_le_bound fun _ => ℕ × ℕ) hShift34 (dl.var _)
-      ((dl.var (Γ := Γ) fun _ => Fin 2).pull (Hom.adjoinProj (Γ.discriminant_estimates_le_bound fun _ => Fin 2) fun _ => ℕ × ℕ))) hComplex.zero
+  · exact hComplex.eq (pl.liftData5 (Γ := (Γ.adjoinCoordinates fun _ => Fin 2).adjoinCoordinates fun _ => ℕ × ℕ) hShift34 (dl.var _)
+      ((dl.var (Γ := Γ) fun _ => Fin 2).pull (Hom.adjoinProj (Γ.adjoinCoordinates fun _ => Fin 2) fun _ => ℕ × ℕ))) hComplex.zero
   · intro π x a y hr
     exact pl.on a.1 _ hr.1.1 hr.2 _
 
@@ -75,7 +83,7 @@ theorem curve_rules_of_inputs : CurveFamiliesStatement := by
       (W := fun _ => ℕ × ℕ) (r := fun π _ a y => IsBoundedIrreducibleEquation (n π) a.1 y) (h := fun _ _ a => exists_encoding_of_filtrationScore pl a.2)
       (R := fun π x a => R π x a.1) ?_ ?_)
       fun π x => ⟨fun ⟨C, hC, h⟩ => ⟨⟨C, hC⟩, h⟩, fun ⟨a, h⟩ => ⟨a.1, a.2, h⟩⟩
-    · refine UniformlyDefinable.congr (pl.subst2 (Γ := Γ.discriminant_estimates_le_bound fun _ => ℕ × ℕ) hShift34 (dl.var _))
+    · refine UniformlyDefinable.congr (pl.subst2 (Γ := Γ.adjoinCoordinates fun _ => ℕ × ℕ) hShift34 (dl.var _))
         fun π x => ⟨fun ⟨_, h⟩ => h.1, fun h => ?_⟩
       obtain ⟨C, hC⟩ := pl.saturated_of_lift_base _ h.1
       exact ⟨⟨C, IsBoundedIrreducibleEquation.indexWeight ⟨h, hC⟩⟩, h, hC⟩

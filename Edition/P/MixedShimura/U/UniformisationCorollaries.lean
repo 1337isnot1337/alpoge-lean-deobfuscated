@@ -95,7 +95,7 @@ namespace MixedShimura2.AnalyticUniformization
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.AnalyticUniformization
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem normalize_with_positions : Siegel2.AnalyticUniformization.Core where
+theorem siegel_analyticUniformization_core : Siegel2.AnalyticUniformization.Core where
   u1 := Siegel2.AnalyticUniformization.place_extension
   hLeMul3 := Siegel2.AnalyticUniformization.inverse_det_deriv_from_calculus
   hFirstCond := Siegel2.AnalyticUniformization.complex_structure_of_siegel_point
@@ -182,13 +182,13 @@ theorem importedModel_instance : Siegel2.AnalyticUniformization.ImportedModel wh
   hSpec12 := Siegel2.AnalyticUniformization.ladder_compactness_holds
   hWeight4 := Siegel2.AnalyticUniformization.prime_ideal_realization
 
-theorem multiplicity_degree_bound_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MixedShimura2.ClosedZeroLocusOfGrowthBound := fun G l k b => (analytic_inputs normalize_with_positions importedModel_instance G l k b).1.hAssembled
-theorem disc_transcendence_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MixedShimura2.ClosedZeroLocusOfGrowthBound → MixedShimura2.DiscTranscendenceStatement := fun G l k b _ => (analytic_inputs normalize_with_positions importedModel_instance G l k b).1.hPowResult
-theorem exceptional_locus_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MixedShimura2.ClosedZeroLocusOfGrowthBound → MixedShimura2.DiscTranscendenceStatement → MixedShimura2.ExceptionalLocusStatement := fun G l k b _ _ => (analytic_inputs normalize_with_positions importedModel_instance G l k b).1.hMatrixResult
+theorem multiplicity_degree_bound_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MixedShimura2.ClosedZeroLocusOfGrowthBound := fun G l k b => (analytic_inputs siegel_analyticUniformization_core importedModel_instance G l k b).1.hAssembled
+theorem disc_transcendence_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MixedShimura2.ClosedZeroLocusOfGrowthBound → MixedShimura2.DiscTranscendenceStatement := fun G l k b _ => (analytic_inputs siegel_analyticUniformization_core importedModel_instance G l k b).1.hPowResult
+theorem exceptional_locus_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MixedShimura2.ClosedZeroLocusOfGrowthBound → MixedShimura2.DiscTranscendenceStatement → MixedShimura2.ExceptionalLocusStatement := fun G l k b _ _ => (analytic_inputs siegel_analyticUniformization_core importedModel_instance G l k b).1.hMatrixResult
 theorem final_statement_of_inputs2 : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MixedShimura2.ClosedZeroLocusOfGrowthBound → MixedShimura2.DiscTranscendenceStatement → MixedShimura2.ExceptionalLocusStatement → MixedShimura2.AnalyticChartCoverStatement :=
-  fun G l k b _ _ _ => (analytic_inputs normalize_with_positions importedModel_instance G l k b).1.hMainResult
-theorem minimal_lie_data_exists_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MinimalLieDataExists := fun G l k b => (analytic_inputs normalize_with_positions importedModel_instance G l k b).2.1
-theorem minimal_lie_least_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MinimalLieAlgebraLeast := fun G l k b => (analytic_inputs normalize_with_positions importedModel_instance G l k b).2.2.1
-theorem all_statements_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → hasModularRealizations ∧ MinimalLieDataExists ∧ MinimalLieAlgebraLeast ∧ BoundedDegreeAlgebraicRelations := analytic_inputs normalize_with_positions importedModel_instance
+  fun G l k b _ _ _ => (analytic_inputs siegel_analyticUniformization_core importedModel_instance G l k b).1.hMainResult
+theorem minimal_lie_data_exists_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MinimalLieDataExists := fun G l k b => (analytic_inputs siegel_analyticUniformization_core importedModel_instance G l k b).2.1
+theorem minimal_lie_least_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → MinimalLieAlgebraLeast := fun G l k b => (analytic_inputs siegel_analyticUniformization_core importedModel_instance G l k b).2.2.1
+theorem all_statements_of_inputs : GeometricAndArithmeticHypotheses → auxiliaryForms → Inputs2 → factorization3 → hasModularRealizations ∧ MinimalLieDataExists ∧ MinimalLieAlgebraLeast ∧ BoundedDegreeAlgebraicRelations := analytic_inputs siegel_analyticUniformization_core importedModel_instance
 
 end MixedShimura2.AnalyticUniformization

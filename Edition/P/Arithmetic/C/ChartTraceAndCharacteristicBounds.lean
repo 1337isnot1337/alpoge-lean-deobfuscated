@@ -84,7 +84,7 @@ theorem ChartExpressionBounds.trace_poly_prod_pow_size_le (η : s.LineIndex) {κ
     (ChartExpressionBounds.trace_poly_size_le_jump hG (h.mono (hH.of_le2 2 le_rfl)) η hp hIntProd))
 
 theorem ChartExpressionBounds.char_poly_size_le_double_jump (η : s.LineIndex) {u : X.K} (hu : C.HasBoundedChartExpression J (s.lineChart η) b u)
-    (hreg : (C.eventual_base_mem η).IsIntegralOverParameter u) : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size ((C.eventual_base_mem η).charPoly u) ≤ jump2^[2] G b := by
+    (hreg : (C.eventual_base_mem η).IsIntegralOverParameter u) : (scaledHeightSize X.F J).bivariatePolySize.size ((C.eventual_base_mem η).charPoly u) ≤ jump2^[2] G b := by
   have hH := hG.jump_iterate_step_bounded 1
   have hDegEq : (C.eventual_base_mem η).degree3 = s.σ.chartDegree2 * s.lineDegree η := C.finrank_adjoin_line_coord η
   have hD : (C.eventual_base_mem η).degree3 ≤ (jump2^[1] G)^[4] b := by

@@ -191,8 +191,8 @@ theorem main_of_components6 : eightfoldRetractionExists → retractionTransfersP
          ((lift.2.2 ⟨σ, mem_fixingGroup_of_fixed hKL h⟩ _ _).1 ((sl.2 ⟨σ, mem_fixingGroup_of_fixed hKL h⟩).1 b b' ((iff σ h b b').2 hb)))
        mapBase := fun σ h a a' ha => (iff σ h _ _).1 (EffectiveEnlargedHeightTransfer.matchesPackedMasks_map (hsum.embedding i₀)
          ((lift.2.2 ⟨σ, mem_fixingGroup_of_fixed hKL h⟩ _ _).2 (by
-           have h₁ := congrArg CoordinateFamily.exists_morphism_of_point_map (hx a)
-           have h₂ := congrArg CoordinateFamily.exists_morphism_of_point_map (hx a')
+           have h₁ := congrArg CoordinateFamily.schemeHom (hx a)
+           have h₂ := congrArg CoordinateFamily.schemeHom (hx a')
            exact h₂.trans (((is_image_iff_spec_comp (comp_embedding_of_fixed hKL h)).1 ha).trans (congrArg (_ ≫ ·) h₁.symm)))))
        addition_certificate_holds := hNZeroSpec
        dependent := hfSpec

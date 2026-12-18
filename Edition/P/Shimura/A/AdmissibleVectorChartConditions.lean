@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.N
 open Matrix Complex Filter Topology Metric MvPolynomial PureShimura2 PureShimura2.N PureShimura2.N.ComplexStructureProjections MixedDatum
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex Orthogonal2 HasTranscendenceDegreeAtMost intToRat)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex NonzeroScalarProportional HasTranscendenceDegreeAtMost intToRat)
 open Siegel2.Count2 (expMap)
 open Siegel2.Count2.flagWeightsSatisfy (upperRightBlock2)
 open PureShimura2.N.HeightCounting (polynomialFunctions2)
@@ -23,9 +23,9 @@ variable {g r : ℕ} {B : MixedDatum g} {α β : Type}
 abbrev LayeredIndex (B : MixedDatum g) (r : ℕ) := ((SymplecticIndex (g + r) × SymplecticIndex (g + r)) × SymplecticIndex (g + r) × SymplecticIndex (g + r)) ⊕ Fin B.E.n × Fin B.E.n
 def lowerBlock {R : Type} (d : LayeredIndex B r → R) : SquareMatrix B.E.n R := of fun i j => d (.inr (i, j))
 def TaggedMatrixRank (μ : ℕ × ℕ) (d : LayeredIndex B r → ℂ) (T : CoordinateFamily (g + r)) : Prop :=
-  MixedShimura2.exists_lift_embedding (chartData2 fun e => d (.inl e)) T ≤ μ.1 ∧ MixedShimura2.prod_mul_pow_eq_prod_updates (chartData2 fun e => d (.inl e)) T ≤ μ.2
+  MixedShimura2.exists_lift_embedding (chartData2 fun e => d (.inl e)) T ≤ μ.1 ∧ MixedShimura2.periodGraphPairRank (chartData2 fun e => d (.inl e)) T ≤ μ.2
 def UniformPowerComparison (μ : ℕ × ℕ) (d : LayeredIndex B r → ℂ) (x : B.P r) : Prop := TaggedMatrixRank μ d x.1 ∧ B.E.PreservesPeriodFlag (lowerBlock d) (B.flipFirstBlock x)
-def degreePair (l : B.L r) (x : B.P r) : ℕ × ℕ := (MixedShimura2.exists_lift_embedding (MixedShimura2.degreeBlock l.1) x.1, MixedShimura2.prod_mul_pow_eq_prod_updates (MixedShimura2.degreeBlock l.1) x.1)
+def degreePair (l : B.L r) (x : B.P r) : ℕ × ℕ := (MixedShimura2.exists_lift_embedding (MixedShimura2.degreeBlock l.1) x.1, MixedShimura2.periodGraphPairRank (MixedShimura2.degreeBlock l.1) x.1)
 structure GaussianFiltrationData (l : B.L r) (Y : ℝ) (v : LayeredIndex B r → ℤ) : Prop where
   rowSchedule : ∀ e, |(v e : ℝ)| ≤ Y
   sp : (chartData2 fun e => (v (.inl e) : ℂ)) = MixedShimura2.degreeBlock l.1
@@ -39,15 +39,15 @@ theorem comparison_iff (a : OptimalSubvarietyInputs) (b : LieAndAnalyticInputs) 
     (((b.overflow_le_bucket_capacity _ _ _ (negStep.torsionCompat_of_admissible hp.2)).2.2.2.2.2.2.2.2 N _ pj _ (paired_point_mem_domain hx)).trans ⟨fun u => ?_, negStep.torsionCompat_of_admissible⟩)
   exact ((b.hBlock5 _ _ _).1 hp.2).1 _ (negStep.mem_lie_domain_iff_admissible b.overflow_le_bucket_capacity b.energyBounds hp.2 u)
 
-abbrev hFLe3 (α β : Type) (δ : ℕ) := {f : β → MvPolynomial α ℂ // ∀ k, ∃ e ≤ δ, (f k).IsHomogeneous e}
+abbrev BoundedDegreeHomogeneousFamily (α β : Type) (δ : ℕ) := {f : β → MvPolynomial α ℂ // ∀ k, ∃ e ≤ δ, (f k).IsHomogeneous e}
 variable (Θ : B.P r → α → ℂ) {δ : ℕ}
-def PointCountHypotheses (c : ℝ) (f : hFLe3 α β δ) (Y : ℝ) (p : B.P r) (l : B.L r) : Prop :=
+def PointCountHypotheses (c : ℝ) (f : BoundedDegreeHomogeneousFamily α β δ) (Y : ℝ) (p : B.P r) (l : B.L r) : Prop :=
   (∀ k, eval (Θ p) (f.1 k) = 0) ∧ MixedShimura2.IsReducedMixedPoint c p.1 ∧ IsAdmissibleExtension l p ∧ ∃ v, GaussianFiltrationData l Y v
-def HasLocalDeformation (f : hFLe3 α β δ) (p : B.P r) (l : B.L r) : Prop := ∃ (Y : ℝ) (v : LayeredIndex B r → ℤ) (p' : B.P r) (x : ℂ → B.P r) (d : ℂ → LayeredIndex B r → ℂ),
+def HasLocalDeformation (f : BoundedDegreeHomogeneousFamily α β δ) (p : B.P r) (l : B.L r) : Prop := ∃ (Y : ℝ) (v : LayeredIndex B r → ℤ) (p' : B.P r) (x : ℂ → B.P r) (d : ℂ → LayeredIndex B r → ℂ),
   GaussianFiltrationData l Y v ∧ IsAdmissibleExtension l p' ∧ LocalModelGrowth x ∧ x 0 = p ∧ Siegel2.IsHolomorphicAtIdentity d ∧ (d 0 = fun e => (v e : ℂ)) ∧ HasTranscendenceDegreeAtMost 1 d ∧
     ∀ t ∈ ball (0 : ℂ) 1, (∀ k, eval (Θ (x t)) (f.1 k) = 0) ∧ UniformPowerComparison (degreePair l p') (d t) (x t)
 variable {Θ}
-theorem vanishing_iff_of_related (f : hFLe3 α β δ) {x y : α → ℂ} (h : Orthogonal2 x y) : (∀ k, eval x (f.1 k) = 0) ↔ ∀ k, eval y (f.1 k) = 0 := by
+theorem vanishing_iff_of_related (f : BoundedDegreeHomogeneousFamily α β δ) {x y : α → ℂ} (h : NonzeroScalarProportional x y) : (∀ k, eval x (f.1 k) = 0) ↔ ∀ k, eval y (f.1 k) = 0 := by
   obtain ⟨s, s0, rfl⟩ := h
   refine forall_congr' fun k => ?_
   obtain ⟨e, -, u⟩ := f.2 k
@@ -124,7 +124,7 @@ theorem translate3 (a : OptimalSubvarietyInputs) {l : B.L r} {Y v p} (hWitness :
   rw [IsAdmissiblePoint, conj_eq (h.aut ζ) (h.aut _) (h.add ζ t e3).1
     (((Commute.one_right _).add_right e2).add_right ((e2.pow_right 2).smul_right _)).eq.symm, TaggedMatrixRank, hWitness.sp, map_add, hRankLeft, hRankRight, ← hWitness.sp]
   exact ⟨u.1, (h.add ζ t e3).2 u.2⟩
-theorem upper_companion (b : LieAndAnalyticInputs) {l : B.L r} {Y v p'} (hWitness : GaussianFiltrationData l Y v) (hp' : IsAdmissibleExtension l p') (f : hFLe3 α β δ) {p} (hp : p ∈ 𝔉)
+theorem upper_companion (b : LieAndAnalyticInputs) {l : B.L r} {Y v p'} (hWitness : GaussianFiltrationData l Y v) (hp' : IsAdmissibleExtension l p') (f : BoundedDegreeHomogeneousFamily α β δ) {p} (hp : p ∈ 𝔉)
     (k : Siegel2.Count2.Germ (fun d ζ => (∀ k, eval (F (expMap ζ)) (f.1 k) = 0) ∧ IsAdmissiblePoint h (degreePair l p') d ζ) v p) : HasLocalDeformation Θ f (X p) l := by
   obtain ⟨d, ζ, h1, h2, rfl, h4, h5, hZetaAux, h7⟩ := k
   choose H H0 hH using h7

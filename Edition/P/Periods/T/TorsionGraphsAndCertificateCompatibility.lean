@@ -29,25 +29,25 @@ private theorem certificate_denominator_ne_zero2 (k₀ : k ≠ 0) : certificateD
   positivity
 
 private theorem exists_residue_decomposition {s : ℕ} (hs : s ≠ 0) (x : (Fin g → ℤ) × (Fin g → ℤ)) :
-    ∃ (l : LayeredIndex (Fin g) s) (t : (Fin g → ℤ) × (Fin g → ℤ)), hBetaLe5.up l = x + s • t := by
+    ∃ (l : LayeredIndex (Fin g) s) (t : (Fin g → ℤ) × (Fin g → ℤ)), PiIExponential.up l = x + s • t := by
   have := NeZero.mk hs
-  obtain ⟨r, hr⟩ := hBetaLe5.reduce2 (m := s) x
+  obtain ⟨r, hr⟩ := PiIExponential.reduce2 (m := s) x
   obtain ⟨t, ht⟩ := hr 0
-  rw [show hBetaLe5.up (0 : LayeredIndex (Fin g) s) = 0 from rfl, zero_add, zero_add, natCast_zsmul] at ht
+  rw [show PiIExponential.up (0 : LayeredIndex (Fin g) s) = 0 from rfl, zero_add, zero_add, natCast_zsmul] at ht
   exact ⟨r, -t, by rw [ht, smul_neg, add_neg_cancel_right]⟩
 
 private theorem certificate_point_eq_scaled_shift (l : CertificatePoint g k) :
-    certificatePoint l = ((16 * certificateDenominator g k : ℕ) : ℝ)⁻¹ • localShiftPoint (hBetaLe5.up l) := by
-  rw [certificatePoint, torsion_of_smooth_case, smul_smul, Nat.cast_mul, mul_inv, Nat.cast_ofNat]
+    certificatePoint l = ((16 * certificateDenominator g k : ℕ) : ℝ)⁻¹ • localShiftPoint (PiIExponential.up l) := by
+  rw [certificatePoint, scaledShiftPoint, smul_smul, Nat.cast_mul, mul_inv, Nat.cast_ofNat]
 
 private theorem exists_double_certificate_index (k₀ : k ≠ 0) (l : CertificatePoint g k) : ∃ l' : CertificatePoint g k,
-    (∃ t, hBetaLe5.up l' = 2 • (hBetaLe5.up l + (8 * k * certificateDenominator g k) • t)) ∧ ∀ {m C} [AddCommGroup C] {Γ}
+    (∃ t, PiIExponential.up l' = 2 • (PiIExponential.up l + (8 * k * certificateDenominator g k) • t)) ∧ ∀ {m C} [AddCommGroup C] {Γ}
       (Y : ThetaEmbeddedCover g q m C Γ), q ∣ k → Y.cover.map (certificatePoint l') = Y.cover.map (2 • certificatePoint l) := by
   obtain ⟨l', t, h⟩ := exists_residue_decomposition (s := 16 * k * certificateDenominator g k)
-    (by have := certificate_denominator_ne_zero2 (g := g) k₀; positivity) (2 • hBetaLe5.up l)
+    (by have := certificate_denominator_ne_zero2 (g := g) k₀; positivity) (2 • PiIExponential.up l)
   refine ⟨l', ⟨t, ?_⟩, fun Y hq => ?_⟩
   · rw [h, smul_add, smul_smul, ← mul_assoc, ← mul_assoc, show 2 * 8 = 16 from rfl]
-  · rw [cover_certificate_point_of_congr k₀ hq h, certificate_point_eq_scaled_shift, two_smul, two_smul, hBetaLe5.latticePoint_add, smul_add]
+  · rw [cover_certificate_point_of_congr k₀ hq h, certificate_point_eq_scaled_shift, two_smul, two_smul, PiIExponential.latticePoint_add, smul_add]
 
 variable {U : V (Fin g) ≃ₗ[ℝ] V (Fin g)}
 
@@ -89,8 +89,8 @@ private theorem torsion_graph_of_homogeneous_map (v : c.IsValidCertificate2 K n)
   choose w hw using fun i => exists_monomial_expansion3 (hG i)
   have := NeZero.mk (show 16 * k * certificateDenominator g k ≠ 0 by positivity)
   have origin : ∀ i, Y.coord10 0 i = e (c.origin i) := fun i => by
-    rw [← (v.zero 0 rfl).1 i, ← t.coord10, certificate_point_eq_scaled_shift, show hBetaLe5.up (0 : CertificatePoint g k) = 0 from rfl,
-      hBetaLe5.latticePoint_zero, smul_zero]
+    rw [← (v.zero 0 rfl).1 i, ← t.coord10, certificate_point_eq_scaled_shift, show PiIExponential.up (0 : CertificatePoint g k) = 0 from rfl,
+      PiIExponential.latticePoint_zero, smul_zero]
   obtain ⟨y, hy, y₀⟩ := exists_linear_solution_descent2 e (fun z : _ × Fin m' × Fin m' => z.1 ∈ certificatePairGraph Y Y' k U)
     (fun (j : Fin m' × (Fin d → Fin m)) z =>
       (if j.1 = z.2.1 then (∏ s, c.value (j.2 s) z.1.1) * c'.value z.2.2 z.1.2 else 0) -
@@ -131,7 +131,7 @@ theorem ThetaCertificate.compatible_of_linear_equiv (v : c.IsValidCertificate2 K
   have := NeZero.mk (show 16 * k * certificateDenominator g k ≠ 0 by positivity)
   refine ⟨certificatePairGraph Y Y' k U, ⟨0, ?_, rfl, rfl⟩, fun p hp => ?_, fun s p hp => ?_, torsion_graph_of_homogeneous_map v dvd t t' h equations3, ?_⟩
   · have z : certificatePoint (0 : CertificatePoint g k) = 0 := by
-      rw [certificate_point_eq_scaled_shift, show hBetaLe5.up (0 : CertificatePoint g k) = 0 from rfl, hBetaLe5.latticePoint_zero, smul_zero]
+      rw [certificate_point_eq_scaled_shift, show PiIExponential.up (0 : CertificatePoint g k) = 0 from rfl, PiIExponential.latticePoint_zero, smul_zero]
     simp [certificatePairGraph, z]
   · obtain ⟨l, h₁, h₂⟩ := exists_double_certificate_index (q := q) k₀ p.1
     obtain ⟨l', k₁, k₂⟩ := exists_double_certificate_index (q := q) k₀ p.2

@@ -42,7 +42,7 @@ theorem ArithmeticThetaSystem.galois_fixes_theta_ratio (X : ArithmeticThetaSyste
     obtain ⟨c, rfl⟩ := Jacobian2.exists_nsmul_preimage two_ne_zero a
     have mem : (2 ^ 2 * k ^ 2 * m) • c ∈ X.lattice := nsmul_mem_of_dvd2 (m := k * (m * 2))
       (by simpa only [mul_smul] using X.exponent _ ha) ⟨2 * k, by ring⟩
-    simpa [translate_theta_eq_root_mul, translateWitt, sym, withTensor_zero, hBetaLe5.ex_zero, withTensor_nsmul2, -nsmul_eq_mul] using conj_eval_of_section (a' := c)
+    simpa [scaledTranslatedTheta, translateWitt, sym, withTensor_zero, PiIExponential.ex_zero, withTensor_nsmul2, -nsmul_eq_mul] using conj_eval_of_section (a' := c)
       ((latticeSectionSpace _ _ _).smul_mem d (scaled_theta_is_lattice_section even_two dual)) (hd 0 dual) n₀ mem (fix _ (by
         rwa [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, sq, mul_left_comm, mul_smul,
           nsmul_inv_smul (mul_ne_zero two_ne_zero n₀)]))
@@ -64,7 +64,7 @@ theorem theta_ratio_norm_control (hr : 2 ≤ r) : ExistsIntegralThetaScale r := 
   have k₀ := X.ne_zero
   have r₀ : r ≠ 0 := by omega
   obtain ⟨a₀, c₀⟩ := not_forall.1 (mt (eq_zero_of_vanish_on_rational_points X.siegelProof X.siegelProof.holomorphic) fun z =>
-    scaled_theta_translate_ne_zero X.siegelProof one_ne_zero 0 (funext fun a => by simp [translate_theta_eq_root_mul, translateWitt, z]))
+    scaled_theta_translate_ne_zero X.siegelProof one_ne_zero 0 (funext fun a => by simp [scaledTranslatedTheta, translateWitt, z]))
   obtain ⟨m, m₀, hm⟩ := exists_nsmul_mem_intLattice a₀
   have key (N : ℕ) (N₀ : N ≠ 0) : ∃ (L : ComplexSubfield) (_ : NumberField L), ∀ a j, (N * r ^ j) • a ∈ intLattice _ →
       ∃ y, e y = thetaChar X.Ω (withTensor a) / thetaChar X.Ω (withTensor a₀) ∧ ∃ w : L, ‖ι y‖ = ‖ι w‖ := by

@@ -49,17 +49,17 @@ def toImportedModel {k K : Type} [Field k] [Field K] [Algebra k K] (Y : Bombieri
   x := Y.x
   x_zero := Y.x_zero
   x_ne := Y.x_ne
-  auxProof := Y.adjoin_x
+  coordinatesGenerateField := Y.adjoin_x
 
 -- Recover a public model by copying each structure field back. The generation
--- proof called `auxProof` supplies `adjoin_x`.
+-- proof called `coordinatesGenerateField` supplies `adjoin_x`.
 def toPublicModel {k K : Type} [Field k] [Field K] [Algebra k K] (Y : ImportedModel k K) :
     BombieriLangConjecture.Arithmetic.VojtaInequality.SchemeSetting.Model k K where
   M := Y.M
   x := Y.x
   x_zero := Y.x_zero
   x_ne := Y.x_ne
-  adjoin_x := Y.auxProof
+  adjoin_x := Y.coordinatesGenerateField
 
 -- Both conversions preserve every field, so their composites are identities by
 -- reflexivity.

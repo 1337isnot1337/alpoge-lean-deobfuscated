@@ -33,23 +33,23 @@ theorem ord_eq_zero_and_val_eq_one_of_unit (k : GaloisBasis) (l : ProjectiveLine
   exact ⟨h5, le_antisymm h2 ((inv_le_one₀ (pos_iff_ne_zero.2 hValNe)).1 h4)⟩
 
 def branchIntersectionContribution (M : GaussianRayAgreement Ω F S) (b : Valuation Ω ℝ≥0) (G G' : S.ComponentPlace → F) (σ σ' : F) (β : S.ComponentPlace) : ℝ :=
-  ∑ x ∈ (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).support with M.sp x = β,
-    (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G) x * size2 (b (x.val (σ' / G' (M.sp x)))) -
+  ∑ x ∈ (principalDivisor Ω σ + negativeWeightDivisor M G).support with M.sp x = β,
+    (principalDivisor Ω σ + negativeWeightDivisor M G) x * size2 (b (x.val (σ' / G' (M.sp x)))) -
       size2 (M.v β.1 σ' / componentGeneratorSize M G' β.1) * M.normalizedReductionOrder Ω β (σ / G β)
 
 variable (k : GaloisBasis) (l : ProjectiveLineToolkit) (ht : FunctionFieldBase L t) (X : Frame Ω F) {b : NormalizedPlace L t} {M : GaussianRayAgreement Ω F S}
   (hM : IsPreModel b.1 M) {G G' : S.ComponentPlace → F} {σ σ' : F} (hG : CompatibleLocalGenerators M G) (hG' : CompatibleLocalGenerators M G') (hσ : σ ≠ 0) (hσ' : σ' ≠ 0)
 include k l ht X hM hG hσ
 
-theorem ord_div_eq_section_divisor {β : S.ComponentPlace} {x : Place5 Ω F} (hx : M.Over x β) : x.order3 (σ / G β) = (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G) x := by
+theorem ord_div_eq_section_divisor {β : S.ComponentPlace} {x : Place5 Ω F} (hx : M.Over x β) : x.order3 (σ / G β) = (principalDivisor Ω σ + negativeWeightDivisor M G) x := by
   rw [x.order_div9 k.saturated_of_lift_base.existence3 hσ (hG.ne β), Finsupp.add_apply, principal_divisor_apply2 k.saturated_of_lift_base.finiteSupport2 hσ,
     (l.one L Ω F t ht X b S M hM G hG).1 x β hx, sub_eq_add_neg]
 
 theorem total_layout_size_le (T : ∀ i, Finset (Place5 L (S.K i)))
-    (h1 : ∀ x ∈ (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).support, M.sp x ∈ Finset.univ.sigma T)
+    (h1 : ∀ x ∈ (principalDivisor Ω σ + negativeWeightDivisor M G).support, M.sp x ∈ Finset.univ.sigma T)
     (h2 : ∀ i P, M.normalizedReductionOrder Ω ⟨i, P⟩ (σ / G ⟨i, P⟩) ≠ 0 → P ∈ T i) :
     ∑ β ∈ Finset.univ.sigma T, branchIntersectionContribution M b.1 G G' σ σ' β =
-      (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).sum (fun x j => j * size2 (b.1 (x.val (σ' / G' (M.sp x))))) -
+      (principalDivisor Ω σ + negativeWeightDivisor M G).sum (fun x j => j * size2 (b.1 (x.val (σ' / G' (M.sp x))))) -
         ∑ i, size2 (M.v i σ' / componentGeneratorSize M G' i) * componentDegree M G i := by
   unfold branchIntersectionContribution
   rw [Finset.sum_sub_distrib, Finset.sum_fiberwise_of_maps_to h1, Finset.sum_sigma]
@@ -61,17 +61,17 @@ theorem total_layout_size_le (T : ∀ i, Finset (Place5 L (S.K i)))
 
 include hG' hσ'
 
-theorem symbol_sum_eq_branch_split (hd : ∀ x, (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G) x = 0 ∨ (isBetweenAt_of_affine Ω σ' + negativeWeightDivisor M G') x = 0) (β : S.ComponentPlace) :
+theorem symbol_sum_eq_branch_split (hd : ∀ x, (principalDivisor Ω σ + negativeWeightDivisor M G) x = 0 ∨ (principalDivisor Ω σ' + negativeWeightDivisor M G') x = 0) (β : S.ComponentPlace) :
     localIntersectionCorrection M b.1 β (σ / G β) (σ' / G' β) =
       branchIntersectionContribution M b.1 G G' σ σ' β + if β ∈ S.nodeSupport2 then branchIntersectionContribution M b.1 G G' σ σ' (S.other4 β) else 0 := by
   have hV := k.underlying_model_of_model ht hM
   obtain ⟨-, g2, -⟩ := l.one L Ω F t ht X b S M hM G hG
   obtain ⟨-, hOneAux, -⟩ := l.one L Ω F t ht X b S M hM G' hG'
   have h1 : ∑ᶠ (x) (_ : M.Over x β), (x.order3 (σ / G β) : ℝ) * size2 (b.1 (x.val (σ' / G' β))) =
-      ∑ x ∈ (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).support with M.Over x β,
-        (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G) x * size2 (b.1 (x.val (σ' / G' (M.sp x)))) := by
+      ∑ x ∈ (principalDivisor Ω σ + negativeWeightDivisor M G).support with M.Over x β,
+        (principalDivisor Ω σ + negativeWeightDivisor M G) x * size2 (b.1 (x.val (σ' / G' (M.sp x)))) := by
     rw [finsum_cond_eq_sum_of_cond_iff _ (p := fun x => M.Over x β)
-      (t := (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).support.filter fun x => M.Over x β)]
+      (t := (principalDivisor Ω σ + negativeWeightDivisor M G).support.filter fun x => M.Over x β)]
     · refine Finset.sum_congr rfl fun x hx => ?_
       obtain ⟨hx1, hx⟩ := Finset.mem_filter.1 hx
       have h0 := (hd x).resolve_left (Finsupp.mem_support_iff.1 hx1)
@@ -104,9 +104,9 @@ theorem symbol_sum_eq_branch_split (hd : ∀ x, (isBetweenAt_of_affine Ω σ + n
       have hNegEq4 := neg_injective ((g2 β).2.1.symm.trans (g2 (S.other4 β)).1)
       rw [e1, e2, hNegEq4]
     rw [if_pos hβ, if_pos hβ, h2]
-    rw [show ((isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).support.filter fun x => M.Over x β) =
-      ((isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).support.filter fun x => M.sp x = β) ∪
-        (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).support.filter fun x => M.sp x = S.other4 β by
+    rw [show ((principalDivisor Ω σ + negativeWeightDivisor M G).support.filter fun x => M.Over x β) =
+      ((principalDivisor Ω σ + negativeWeightDivisor M G).support.filter fun x => M.sp x = β) ∪
+        (principalDivisor Ω σ + negativeWeightDivisor M G).support.filter fun x => M.sp x = S.other4 β by
           ext x; simp only [Finset.mem_filter, Finset.mem_union]; exact and_or_left,
       Finset.sum_union (Finset.disjoint_filter.2 fun x _ h h' => S.mem_int_image_iff.1 hβ                 (h'.symm.trans h))]
     ring
@@ -118,7 +118,7 @@ end ModelIntersectionSymmetry
 
 theorem ray_reciprocity_step_holds : RayReciprocityStep := by
   intro k l hS L Ω F _ _ _ _ _ _ t ht X b S M hM G G' σ σ' hG hG' hσ hσ' hd
-  let T₀ : Finset S.ComponentPlace := S.nodeSupport2 ∪ ((isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).support ∪ (isBetweenAt_of_affine Ω σ' + negativeWeightDivisor M G').support).image M.sp
+  let T₀ : Finset S.ComponentPlace := S.nodeSupport2 ∪ ((principalDivisor Ω σ + negativeWeightDivisor M G).support ∪ (principalDivisor Ω σ' + negativeWeightDivisor M G').support).image M.sp
   let T : ∀ i, Finset (Place5 L (S.K i)) := fun i => T₀.preimage (fun P => (⟨i, P⟩ : S.ComponentPlace))
     (sigma_mk_injective (β := fun i => Place5 L (S.K i))).injOn ∪
     (((l.deg L Ω F t ht X b S M hM G hG).2.1 σ hσ i).1.toFinset ∪

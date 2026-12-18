@@ -12,11 +12,11 @@ set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.C
 open MvPolynomial Module Matrix SupplementaryConditions.TraceForms
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 noncomputable section
 
-abbrev ProjectiveSelfMap (N : ℕ) : Type := E291425.HomogeneousSelfMap Qbar N
+abbrev ProjectiveSelfMap (N : ℕ) : Type := ArithmeticBackground.HomogeneousSelfMap Qbar N
 abbrev AlgebraicForms (N : ℕ) : Type := ArithmeticCompatibleForms Qbar N
 abbrev ProjCoords (N : ℕ) : Type := Fin (N + 1) → Qbar
 def FrameReduction (f : ProjectiveSelfMap 2) (y : ProjCoords 2) : Prop := ∃ (m n : ℕ) (c : Qbar), m < n ∧ f.map_mem2^[n] y = c • f.map_mem2^[m] y
@@ -36,14 +36,14 @@ def IsNonrecurrentPrime (f : ProjectiveSelfMap 2) (E : AlgebraicForms 2) (L : �
 def FourPointHypotheses (β : ℕ) (E : Fin 4 → AlgebraicForms 2) : Prop := (∀ i, Prime (E i) ∧ IsBoundedDualForm β (E i)) ∧ ∀ i j, E i ∣ E j → i = j
 def IsCoordinateColumn (f : ProjectiveSelfMap 2) (J β : ℕ) (H : ℝ) : Prop := ∃ E V : Fin 4 → AlgebraicForms 2, FourPointHypotheses β E ∧
   ∀ i, IsBoundedDualForm β (V i) ∧ homogeneousComponent_bind (V i) ≤ H ∧ E i ∣ (f.pow J).pull (V i)
-def DividesBoundedPullbacks {κ Ω : Type} [Field κ] [Field Ω] [Algebra κ Ω] (f : E291425.HomogeneousSelfMap κ 2) (b n : ℕ) (q : ArithmeticCompatibleForms Ω 2) : Prop :=
+def DividesBoundedPullbacks {κ Ω : Type} [Field κ] [Field Ω] [Algebra κ Ω] (f : ArithmeticBackground.HomogeneousSelfMap κ 2) (b n : ℕ) (q : ArithmeticCompatibleForms Ω 2) : Prop :=
   CoordDual q ∧ ∀ i ≤ n, ∃ r, CoordDual r ∧ r.totalDegree ≤ b ∧ q ∣ SupplementaryConditions.TraceForms.up Ω (f.pow i) r
 structure TaggedSlotIndex (E : Fin 4 → AlgebraicForms 2) (e r : ℕ) (M : Fin (r + 3) → AlgebraicForms 2) : Prop where
   mon : ∀ k, ∃ (c : Qbar) (a : Fin 4 → ℕ), c ≠ 0 ∧ M k = C c * ∏ i, E i ^ a i
   hom : ∀ k, (M k).IsHomogeneous e
   sum : ∑ k, M k = 0
   ind : LinearIndependent Qbar fun k : Fin (r + 2) => M k.succ
-def eq_zero_of_zsmul_eq_zero {r : ℕ} (M : Fin (r + 3) → AlgebraicForms 2) : Fin 2 → AlgebraicForms 2 := ![M 1, M 2]
+def formsOneTwo {r : ℕ} (M : Fin (r + 3) → AlgebraicForms 2) : Fin 2 → AlgebraicForms 2 := ![M 1, M 2]
 def residue_partition_sum_mem (A : Fin 2 → AlgebraicForms 2) (G : AlgebraicForms 2) : AlgebraicForms 2 := (of fun i j : Fin 3 => pderiv j (![A 0, A 1, G] i)).det
 def residueCrossProduct (A H : Fin 2 → AlgebraicForms 2) : Fin 2 → AlgebraicForms 2 := ![residue_partition_sum_mem A (H 0) * H 1, residue_partition_sum_mem A (H 1) * H 0]
 def DividesLinearCombination (A : Fin 2 → AlgebraicForms 2) (E : AlgebraicForms 2) : Prop := ∃ c : Fin 2 → Qbar, c ≠ 0 ∧ E ∣ ∑ i, c i • A i
@@ -97,7 +97,7 @@ structure squareSite (f : ProjectiveSelfMap 2) (n J : ℕ) extends PullbackChain
 def squareSite.IsAdaptedHeightBound {f n J} (c : squareSite f n J) (k : ℕ) (A : Fin 2 → AlgebraicForms 2) (j : ℕ) : Prop :=
   SupplementaryConditions.IsAdapted k (c.X j) fun t => algebraicTupleLogHeight (fun i => eval (point2 (c.ι j) t) (A i)) ≤ k * c.D * c.θ
 
-def ExtendedDegreeCondition : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ n D m l e : ℕ) (f : SupplementaryConditions.ProjectiveEndomorphism K δ) (σ : K →+* Qbar) (C : SupplementaryConditions.Orthogonal2 σ m)
+def ExtendedDegreeCondition : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ n D m l e : ℕ) (f : SupplementaryConditions.ProjectiveEndomorphism K δ) (σ : K →+* Qbar) (C : SupplementaryConditions.ParametrizedPlaneCurve σ m)
   (X : Set (SupplementaryConditions.CoordSpace K 1)) (F : ProjectiveSelfMap 2) A ψ, 2 ≤ δ → F.d = δ → (∀ i, F.F i = map σ (f.F i)) → m ≤ D →
   SupplementaryConditions.GeneralPosition2 (n * (finrank ℚ K * D) ^ 1100) X → (∀ t ∈ X, f.FrameReduction fun i => eval t (C.ι i)) → 0 < l → T 40 (δ + l + e) ≤ n →
   CommutesWithPullback (F.pow l) e A ψ → extendedDegree 0 (fun i => map σ (C.ι i)) A
@@ -114,7 +114,7 @@ def ExtendedDegreeBound : Prop := ∀ e d d' A B, d ≤ e → d' ≤ e → IsHom
 def PullbackDependenceSemiconjugacy : Prop := ∀ (f : ProjectiveSelfMap 2) e P, 2 ≤ f.d → IsHomogeneousPair e P → LinearIndependent Qbar P → DependsOnAtMost P (fun i => f.pull (P i)) →
   (∃ e' ≤ e, ∃ A ψ, CommutesWithPullback f e' A ψ ∧ ∃ (ρ : ProjectiveSelfMap 1) (h : AlgebraicForms 2), ∀ i, P i = h * bind₁ A (ρ.F i)) ∧
     (Prime (P 0) → ∃ ψ, CommutesWithPullback f e P ψ)
-def FrameGluingCriterion : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k] (k₀ : Subfield k) (f : E291425.HomogeneousSelfMap k 2) (e : ℕ)
+def FrameGluingCriterion : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k] (k₀ : Subfield k) (f : ArithmeticBackground.HomogeneousSelfMap k 2) (e : ℕ)
   (P : Fin 2 → ArithmeticCompatibleForms k 2) (Y : Set (Fin 3 → k)), SupplementaryConditions.ThetaHeights.IsRelAlgClosed2 k₀ → 2 ≤ f.d → (∀ i, (P i).IsHomogeneous e) →
   ¬ DependsOnAtMost P (fun i => f.pull (P i)) → SupplementaryConditions.GeneralPosition2 (T 4 (e + f.d)) Y →
   (∀ y ∈ Y, ∀ i ≤ 2, ∃ a ∈ k₀, eval (f.map_mem2^[i] y) (P 0) = a * eval (f.map_mem2^[i] y) (P 1)) → SupplementaryConditions.ThetaHeights.ConjugateDefinedOver k₀ f.d f.F
@@ -132,7 +132,7 @@ def HeightNormalizationOfForms : Prop := ∀ (τ : Type) [Fintype τ] (N : ℕ) 
   ∀ t, eval t (G k) = 0 → algebraicTupleLogHeight t ≤ H) → ∃ a : τ → Qbar, (∀ k, a k ≠ 0 ∧ ∀ α, algebraicTupleLogHeight ![1, a k * (G k).coeff α] ≤ N * (H + 1)) ∧
     ∀ t, algebraicTupleLogHeight (fun k => a k * eval t (G k)) ≤ Fintype.card τ * N * (H + algebraicTupleLogHeight t + 1)
 def UnitRelationHeightBound : Prop := ∀ E e r M (Y : Set (ProjCoords 2)) (a : Fin (r + 3) → Qbar) (H : ℝ), TaggedSlotIndex E e r M → SupplementaryConditions.GeneralPosition2 e Y → 1 ≤ H → (∀ k, a k ≠ 0) →
-  (∀ y ∈ Y, algebraicTupleLogHeight (fun k => a k * eval y (M k)) ≤ H) → ∀ y ∈ Y, algebraicTupleLogHeight (fun s => eval y (eq_zero_of_zsmul_eq_zero M s)) ≤ (r + 5) ^ 3 * H
+  (∀ y ∈ Y, algebraicTupleLogHeight (fun k => a k * eval y (M k)) ≤ H) → ∀ y ∈ Y, algebraicTupleLogHeight (fun s => eval y (formsOneTwo M s)) ≤ (r + 5) ^ 3 * H
 def IntersectionCountBound : Prop := ∀ b m ι q, pairConsistencyIndicator m ι q → slotDegree (T 20 b) 1 ≤ m → ∀ A, IsBoundedDualForm b A →
   (∀ B, IsBoundedDualForm b B → IsRelPrime A B → (pulledZeroSet ι A ∩ pulledZeroSet ι B).encard ≤ (8 * m : ℕ)) ∧
     (Squarefree A → {a : hMulBound6 | IsSingularPoint (bind₁ ι A) a.rep}.encard ≤ (8 * m : ℕ))
@@ -170,7 +170,7 @@ def PullbackChain.IncidenceData {f R} (c : PullbackChain f R) (G : AlgebraicForm
 def ParametrizationSurjective : Prop := ∀ m (ι : Fin 3 → AlgebraicForms 1) q (y : ProjCoords 2), pairConsistencyIndicator m ι q → eval y q = 0 → ∃ t, point2 ι t = y
 def TaggedSlotConsequence : Prop := ∀ f n J (c : squareSite f n J) (a : Fin 4 → ℕ) e r M j (S : Finset ℕ), TaggedSlotIndex (c.q ∘ a) e r M → e ≤ n → (∀ i, a i ≤ 2 * J) →
   j ≤ 2 * J → e < S.card → (∀ i ∈ S, i ≤ 2 * J ∧ c.IncidenceData (∏ k, c.q (a k)) i j) →
-    c.IsAdaptedHeightBound (T 5 (e + r)) (eq_zero_of_zsmul_eq_zero M) j ∧ ¬ ∀ i ≤ 3 * J, extendedDegree 0 (c.ι i) (eq_zero_of_zsmul_eq_zero M)
+    c.IsAdaptedHeightBound (T 5 (e + r)) (formsOneTwo M) j ∧ ¬ ∀ i ≤ 3 * J, extendedDegree 0 (c.ι i) (formsOneTwo M)
 def RepeatedDegreeDependentPair : Prop := ∀ f R (c : PullbackChain f R) Q j₀ w G (S : Finset ℕ), f.d ≤ Q → T 40 Q ≤ w → j₀ + w ≤ R → IsBoundedDualForm Q G → w ≤ Q * S.card →
   (∀ j ∈ S, j₀ ≤ j ∧ j < j₀ + w ∧ c.m j ≤ Q ∧ ¬ c.q j ∣ G ∧ {i | i ∈ S ∧ c.IncidenceData G i j}.ncard ≤ Q) →
   ∃ a ∈ S, ∃ a' ∈ S, ∃ l ≤ T 10 Q, 0 < l ∧ a ≠ a' ∧ c.m a = c.m a' ∧

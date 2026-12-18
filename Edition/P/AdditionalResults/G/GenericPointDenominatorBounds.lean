@@ -10,7 +10,7 @@ import P.AdditionalResults.E.EffectiveAlgebraBoundsViaAckermann
 set_option autoImplicit false
 
 namespace ValuationHeights3.Assembly5
-open MvPolynomial IntermediateField BoundContext E291425 DerivationHeights SupplementaryConsequences
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 noncomputable section
 variable {M κ δ k G : ℕ} {D : depth4 M κ δ} {L : Type} [Field L] [Algebra Qbar L] {x : Fin (M + 1) → L}
@@ -23,8 +23,8 @@ theorem exists_coord_ne_zero3 (ok : D.withinBounds k G) (hx : defectIdeal Qbar x
   obtain ⟨p, ⟨p0, hp, -⟩, -⟩ := ok.dense 1 ⟨(Ideal.ne_top_iff_one _).1 D.prime.1, 0, G.zero_le, isHomogeneous_one _ _⟩
   exact (Function.ne_iff.1 p0).imp fun l hpl z => hpl ((aeval_X (R := Qbar) p l).symm.trans
     (hp (hx.le ((aeval_X (R := Qbar) x l).trans z))))
-theorem exists_denominator_of_valuation_bound (ok : D.withinBounds k G) (hx : defectIdeal Qbar x = D.I) (htPos2 : MinpolyAux.Top Qbar x) : ∃ Δ : hFLe3 M Qbar, Δ.totalDegree ≤ T 20 k ∧ aeval x Δ ≠ 0 ∧
-    ∀ a, (∀ O : ValuationSubring L, Over Qbar O → ∃ j, O.valuation a ≤ O.valuation (x j)) → ∃ A : hFLe3 M Qbar, aeval x Δ * a = aeval x A := by
+theorem exists_denominator_of_valuation_bound (ok : D.withinBounds k G) (hx : defectIdeal Qbar x = D.I) (htPos2 : MinpolyAux.Top Qbar x) : ∃ Δ : FinSuccPolynomial M Qbar, Δ.totalDegree ≤ T 20 k ∧ aeval x Δ ≠ 0 ∧
+    ∀ a, (∀ O : ValuationSubring L, Over Qbar O → ∃ j, O.valuation a ≤ O.valuation (x j)) → ∃ A : FinSuccPolynomial M Qbar, aeval x Δ * a = aeval x A := by
   have l := ok.le
   have t2 := D.two
   obtain ⟨J, -, hIndep, hSpan⟩ := SupplementaryConditions.K.exists_pair_det_eq_vanishingProduct (k := Qbar) x (J := ∅) algebraicIndependent_empty_type
@@ -33,7 +33,7 @@ theorem exists_denominator_of_valuation_bound (ok : D.withinBounds k G) (hx : de
   obtain ⟨r, r1, r2, hr, -⟩ := it k _ L x Subtype.val 1 (by omega) (fun _ a => a.2) (top ok hx) hSpan
     (totalDegree_one.trans_le k.zero_le) (by simp)
   simp only [Fintype.card_fin] at c1 c2
-  refine (normalize_with_positions htPos2 Subtype.val hIndep hSpan r2 (fun O o d j => (O.valuation_le_one_iff _).1 ((hr j O o).trans (pow_le_one' (max_le le_rfl
+  refine (exists_common_denom_deg_le_for_valuation_le htPos2 Subtype.val hIndep hSpan r2 (fun O o d j => (O.valuation_le_one_iff _).1 ((hr j O o).trans (pow_le_one' (max_le le_rfl
     (Finset.sup_le fun i _ => (O.valuation_le_one_iff _).2 (d i))) _))) (d := k ^ c + k) (N := (k ^ c + k) ^ c') (by omega)
     fun q hq => g2 _ _ L x q (le_add_left (by omega)) (fun P a => a.2.trans (Nat.le_add_left _ _)) (top ok hx) hq).imp
       fun Δ h => ⟨h.1.trans ?_, h.2⟩

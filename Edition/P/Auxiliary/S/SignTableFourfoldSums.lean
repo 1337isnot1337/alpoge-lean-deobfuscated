@@ -1,7 +1,7 @@
 /- Reading edition
-Expresses the value of a sign table as an explicit fourfold integer sum, bounds it by
-2^(2u), relates diagonal indicators to opposite-side deltas, and extracts split tensors
-from sign-table approximations.
+A sign-table value is 2^(−h) times an integer sum of absolute value ≤ 2^(2u) obtained by
+integer restriction from the edge diagonal. For u ≥ 2 and J ≤ 2^u, doubling a half-scale
+approximation with error 2^(−(C₀+5)u) yields a split with error 2^(−C₀u) and ℓ¹ bound 2^(8u).
 -/
 
 module
@@ -33,9 +33,9 @@ theorem sum_pi_fin_four_eq {M : Type} [AddCommMonoid M] {A : Fin 4 → Type} [�
 variable {u : ℕ}
 
 def signTableSum (t : SignTable u) (z : CellSide → Fin (2 ^ u)) : ℤ :=
-  ∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (t.table 0 (z (orderedCellSides 0)) hV01 cellThree :
-      ℤ) * (t.table 1 (z (orderedCellSides 1)) hV01 cellTwo : ℤ) *
-    (t.table 2 (z (orderedCellSides 2)) i₂₃ cellTwo : ℤ) * (t.table 3 (z (orderedCellSides 3)) i₂₃ cellThree : ℤ)
+  ∑ i01, ∑ i₂₃, ∑ i03, ∑ i12, (t.table 0 (z (orderedCellSides 0)) i01 i03 :
+      ℤ) * (t.table 1 (z (orderedCellSides 1)) i01 i12 : ℤ) *
+    (t.table 2 (z (orderedCellSides 2)) i₂₃ i12 : ℤ) * (t.table 3 (z (orderedCellSides 3)) i₂₃ i03 : ℤ)
 
 theorem value_eq_signTableSum_div (t : SignTable u) (z : CellSide → Fin (2 ^ u)) :
     t.value2 (fun v => z (orderedCellSides v)) = signTableSum t z / 2 ^ t.h := by

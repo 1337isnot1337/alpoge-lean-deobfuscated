@@ -27,11 +27,11 @@ theorem absoluteHeight_self : normProduct.IsBoundedIsogeny D D 1 1 := ⟨one_pos
   constructor <;> simp only [Matrix.one_apply] <;> split_ifs <;> simp⟩
 theorem ad_mulVec_of_hom {α : SquareMatrix D.n ℚ} (a : D.Hom D α) (x z : Vec2 D.n ℚ) : ad D.L ℚ (α *ᵥ x) *ᵥ α *ᵥ z = α *ᵥ ad D.L ℚ x *ᵥ z := by
   rw [mulVec_mulVec, mulVec_mulVec, a.1]
-theorem map_real_span_mem (β : SquareMatrix D.n ℚ) {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} (h : y ∈ project2 U) : normProduct.translateWitt β y ∈ project2 (U.map β.mulVecLin) := by
+theorem map_real_span_mem (β : SquareMatrix D.n ℚ) {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} (h : y ∈ project2 U) : normProduct.translateWitt β y ∈ project2 (U.map β.mulVecLin) := by
   refine (Submodule.span_le (p := (project2 (U.map β.mulVecLin)).comap (β.map (Rat.cast : ℚ → ℝ)).mulVecLin)).2 ?_ h
   rintro _ ⟨x, hx, rfl⟩
   exact Submodule.subset_span ⟨_, ⟨x, hx, rfl⟩, funext fun i => RingHom.map_mulVec (Rat.castHom ℝ) β x i⟩
-variable {α β δ δ' : SquareMatrix D.n ℚ} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ}
+variable {α β δ δ' : SquareMatrix D.n ℚ} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ}
 theorem isAdmissibleTorusPoint.map (h : isAdmissibleTorusPoint D 𝔱 x) (b : D.Hom D β) (e : β * α = 1) (e' : α * β = 1) :
     isAdmissibleTorusPoint D (𝔱.map β.mulVecLin) (normProduct.translateWitt β x) := by
   refine ⟨⟨b.2 x h.1.1, ?_, map_real_span_mem β h.1.2.2⟩, fun z => ⟨?_, fun k => ⟨α *ᵥ z, (h.2 _).2 fun a ha => ?_, ?_⟩⟩⟩

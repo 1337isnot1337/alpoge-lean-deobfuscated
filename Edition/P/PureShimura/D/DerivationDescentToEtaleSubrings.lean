@@ -9,7 +9,7 @@ import P.PureShimura.F.FieldDescentAndEtaleSpreading
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.matrixSubring2.hFamilyBound2
+namespace PureShimura2.matrixSubring2.EtaleSubringBounds
 open Matrix Set Function PureShimura2.matrixSubring2.P PureShimura2.DerivationTools NumberField TensorProduct
 open MvPolynomial (eval₂Hom C)
 open MatrixGroup (AlgNumbers)
@@ -142,4 +142,4 @@ def upper_companion (S : Subring B) (d : Derivation ℤ B B) (h : ∀ a ∈ S, d
   .mk' (AddMonoidHom.mk' (fun f : S => (⟨_, h f f.2⟩ : S)) fun f g => Subtype.ext (map_add d f.1 g.1)).toIntLinearMap
     fun f g => by ext; exact d.leibniz f.1 g.1
 
-end PureShimura2.matrixSubring2.hFamilyBound2
+end PureShimura2.matrixSubring2.EtaleSubringBounds

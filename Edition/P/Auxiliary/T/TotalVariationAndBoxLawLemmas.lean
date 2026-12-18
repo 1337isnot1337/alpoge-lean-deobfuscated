@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 set_option linter.unusedSectionVars false
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 theorem measurable_of_local {α : Type} [MeasurableSpace α] {f : SampleDomain → α} (h : Loc f) : Measurable f := by
   obtain ⟨I, hI⟩ := h
@@ -34,7 +34,7 @@ theorem map_renaming_eq_self (g : finiteRenamingGroup) : pairConsistencyIndicato
     ⟨s, fun x y h => by simp only [mem_cylinder]; congr 1; exact funext fun i => h i i.2⟩
   rw [Measure.map_apply (measurable_renaming g) (hS.cylinder s)]
   exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).1 this
-instance (z : ℝ) : IsProbabilityMeasure (box_estimate_of_components z) := PiMeasureBox.box_measure_is_probability z
+instance (z : ℝ) : IsProbabilityMeasure (uniformExpIntervalMeasure z) := PiMeasureBox.box_measure_is_probability z
 
 section DiscreteMeasure2
 variable {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α]
@@ -144,7 +144,7 @@ theorem indepFun_of_indep {α β : Type} [MeasurableSpace α] [MeasurableSpace �
 open Classical in
 private theorem map_box_values_eq_pi {τ : Type} [Fintype τ] {w : τ → ℝ} {E : SampleDomain → ∀ β, PiMeasureBox.box
     (w β)} (hE : Uniform2 E) :
-    pairConsistencyIndicator.map (fun ω β => (E ω β : ℤ)) = Measure.pi fun β => box_estimate_of_components (w β) := by
+    pairConsistencyIndicator.map (fun ω β => (E ω β : ℤ)) = Measure.pi fun β => uniformExpIntervalMeasure (w β) := by
   have hm : Measurable fun ω β => (E ω β : ℤ) :=
     measurable_pi_iff.2 fun β => measurable_of_local (hE.1.comp fun e => (e β : ℤ))
   refine Measure.ext_iff_singleton.2 fun x => ?_
@@ -170,7 +170,7 @@ private theorem map_box_values_eq_pi {τ : Type} [Fintype τ] {w : τ → ℝ} {
         (E ω β).2)) measure_empty
 private theorem exists_independent_box_family {σ τ : Type} [Fintype σ] [Fintype τ] {Z : SampleDomain → σ → ℤ} (h : Loc Z)
     (w : τ → ℝ) :
-    ∃ W : τ → SampleDomain → ℤ, (∀ β, Loc (W β)) ∧ (pairConsistencyIndicator.map (fun ω β => W β ω) = Measure.pi fun β => box_estimate_of_components
+    ∃ W : τ → SampleDomain → ℤ, (∀ β, Loc (W β)) ∧ (pairConsistencyIndicator.map (fun ω β => W β ω) = Measure.pi fun β => uniformExpIntervalMeasure
         (w β)) ∧
       ProbabilityTheory.IndepFun (fun ω β => W β ω) Z pairConsistencyIndicator := by
   classical
@@ -323,13 +323,13 @@ theorem JointBoxLaw.of_close_laws {Z Z' : σ → IntegerProcess} {z} (h : R.Join
 theorem JointBoxLaw.close_laws {Z Z' : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z)
     (h' : R.JointBoxLaw Z' z) : R.ApproxEqualJointLaws Z Z' :=
   (IsInverseScaleError.add h.2.2 h'.2.2).mono (fun i => total_variation_nonneg _ _) fun i =>
-    (total_variation_triangle _ (Measure.pi fun α => box_estimate_of_components (z α i)) _).trans (by rw [total_variation_symm (Measure.pi _)])
+    (total_variation_triangle _ (Measure.pi fun α => uniformExpIntervalMeasure (z α i)) _).trans (by rw [total_variation_symm (Measure.pi _)])
 theorem JointBoxLaw.smul {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (g : ProjectiveVarieties2) : R.JointBoxLaw
     (fun α => g • Z α) z :=
   h.of_close_laws (fun α i => (h.1 α i).rename2 (g i)) (close_laws_renaming h.1 g).symm
 theorem JointBoxLaw.map_total_variation_is_small {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) {β : Type} [MeasurableSpace β]
     [DiscreteMeasurableSpace β] (F : ℕ → (σ → ℤ) → β) :
-    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => F i fun α => Z α i ω) ((Measure.pi fun α => box_estimate_of_components
+    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => F i fun α => Z α i ω) ((Measure.pi fun α => uniformExpIntervalMeasure
         (z α i)).map (F i)) :=
   h.2.2.mono (fun i => total_variation_nonneg _ _) fun i => by
     have e : pairConsistencyIndicator.map (fun ω => F i fun α => Z α i ω) = (pairConsistencyIndicator.map fun ω α => Z α i ω).map (F i) :=
@@ -338,29 +338,29 @@ theorem JointBoxLaw.map_total_variation_is_small {Z : σ → IntegerProcess} {z}
     exact total_variation_map_le _ _ _
 theorem JointBoxLaw.comp {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (e : τ ↪ σ) : R.JointBoxLaw (Z ∘ e) (z ∘ e) :=
   ⟨fun β => h.1 (e β), fun β => h.2.1 (e β), h.2.2.mono (fun i => total_variation_nonneg _ _) fun i => by
-    have := total_variation_map_le (pairConsistencyIndicator.map fun ω α => Z α i ω) (Measure.pi fun α => box_estimate_of_components (z α i)) fun x b => x
+    have := total_variation_map_le (pairConsistencyIndicator.map fun ω α => Z α i ω) (Measure.pi fun α => uniformExpIntervalMeasure (z α i)) fun x b => x
         (e b)
     rwa [PiMeasureBox.map_pi_comp_embedding, Measure.map_map .of_discrete (measurable_local_family
         (h.1 · i))] at this⟩
 theorem JointBoxLaw.coordinate2 {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (α : σ) : R.BoxLaw (Z α) (z α) :=
   h.comp ⟨fun _ => α, fun _ _ _ => rfl⟩
-theorem BoxLaw.box_total_variation_is_small {Z z} (h : R.BoxLaw Z z) : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components
+theorem BoxLaw.box_total_variation_is_small {Z z} (h : R.BoxLaw Z z) : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure
     (z i)) :=
   h.2.2.mono (fun i => total_variation_nonneg _ _) fun i => by
-    have := total_variation_map_le (pairConsistencyIndicator.map fun ω (_ : Unit) => Z i ω) (Measure.pi fun _ : Unit => box_estimate_of_components
+    have := total_variation_map_le (pairConsistencyIndicator.map fun ω (_ : Unit) => Z i ω) (Measure.pi fun _ : Unit => uniformExpIntervalMeasure
         (z i)) fun x => x ()
     rwa [PiMeasureBox.map_pi_unit_eval, Measure.map_map .of_discrete (measurable_local_family
         (Z := fun _ : Unit => Z i) fun _ => h.1 () i)] at this
 theorem box_law_of_small_total_variation {Z : IntegerProcess} {z} (l : ∀ i, Loc (Z i)) (hz : R.AdmissibleLogWidth z)
-    (h : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i))) : R.BoxLaw Z z :=
+    (h : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure (z i))) : R.BoxLaw Z z :=
   ⟨fun _ => l, fun _ => hz, h.mono (fun i => total_variation_nonneg _ _) fun i => by
-    have := total_variation_map_le (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) fun x (_ : Unit) => x
+    have := total_variation_map_le (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure (z i)) fun x (_ : Unit) => x
     rwa [Measure.map_map .of_discrete (measurable_of_local (l i)), PiMeasureBox.map_const_unit_pi] at this⟩
 theorem BoxLaw.le_ack_five_factorial_add {Z z} (h : R.BoxLaw Z z) : R.ImportedBelow Z fun i => Real.exp (z i) :=
   h.box_total_variation_is_small.mono (fun i => measureReal_nonneg) fun i => by
-    have := (le_abs_self _).trans (abs_sub_le_total_variation (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) {x | Real.exp
+    have := (le_abs_self _).trans (abs_sub_le_total_variation (pairConsistencyIndicator.map (Z i)) (uniformExpIntervalMeasure (z i)) {x | Real.exp
         (z i) < |(x : ℝ)|})
-    rwa [map_measureReal_apply (measurable_of_local (h.1 () i)) .of_discrete, measureReal_def (box_estimate_of_components _),
+    rwa [map_measureReal_apply (measurable_of_local (h.1 () i)) .of_discrete, measureReal_def (uniformExpIntervalMeasure _),
       PiMeasureBox.box_measure_outside_zero, ENNReal.toReal_zero, sub_zero] at this
 
 theorem JointBoxLaw.approx_indep_of_other_coords {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (α : σ) (e : τ → σ) (he : ∀ β, e β ≠ α) :
@@ -368,8 +368,8 @@ theorem JointBoxLaw.approx_indep_of_other_coords {Z : σ → IntegerProcess} {z}
   (((h.map_total_variation_is_small fun _ x => (x α, fun b => x (e b))).add (h.map_total_variation_is_small fun _ x => x α)).add
     (h.map_total_variation_is_small fun _ x b => x (e b))).mono (fun i => total_variation_nonneg _ _) fun i => by
     simp only [PiMeasureBox.map_pi_eval_prod_eq _ α e he]
-    exact (total_variation_triangle _ (((Measure.pi fun α => box_estimate_of_components (z α i)).map fun x => x α).prod
-      ((Measure.pi fun α => box_estimate_of_components (z α i)).map fun x b => x (e b))) _).trans ((add_le_add_right
+    exact (total_variation_triangle _ (((Measure.pi fun α => uniformExpIntervalMeasure (z α i)).map fun x => x α).prod
+      ((Measure.pi fun α => uniformExpIntervalMeasure (z α i)).map fun x b => x (e b))) _).trans ((add_le_add_right
       ((total_variation_prod_le _ _ _ _).trans_eq (congrArg₂ (· + ·) (total_variation_symm _ _) (total_variation_symm _ _))) _).trans_eq
       (add_assoc _ _ _).symm)
 theorem ApproxIndependent.comp {Z : IntegerProcess} {V : σ → IntegerProcess} (l : ∀ i, Loc (Z i)) (l' : ∀ α i, Loc (V α i))
@@ -394,7 +394,7 @@ theorem JointBoxLaw.option {V : σ → IntegerProcess} {v} (h : R.JointBoxLaw V 
     ((IsInverseScaleError.add hi hDataZ.box_total_variation_is_small).add h.2.2).mono (fun i => total_variation_nonneg _ _) fun i => by
     have mp := (measurable_of_local (hDataZ.1 () i)).prodMk (measurable_local_family (h.1 · i))
     have := total_variation_map_le (pairConsistencyIndicator.map fun ω => (Z i ω, fun α => V α i ω))
-      ((box_estimate_of_components (z i)).prod (Measure.pi fun α => box_estimate_of_components (v α i))) fun c
+      ((uniformExpIntervalMeasure (z i)).prod (Measure.pi fun α => uniformExpIntervalMeasure (v α i))) fun c
           (o : Option σ) => o.elim c.1 c.2
     rw [PiMeasureBox.map_option_elim_pi, Measure.map_map .of_discrete mp] at this
     refine le_trans (le_of_eq ?_) (this.trans ((total_variation_triangle _ ((pairConsistencyIndicator.map (Z i)).prod
@@ -412,7 +412,7 @@ theorem exists_renaming_of_close_laws {Z Z' : σ → IntegerProcess} (h : ∀ α
     (hg i).trans' (measureReal_mono fun ω hω e => hω (congrFun e α))⟩
 private theorem exists_exact_independent_boxes {Z : σ → IntegerProcess} (h : ∀ α i, Loc (Z α i)) {w : τ → ℕ → ℝ} (hw : ∀ β,
     R.AdmissibleLogWidth (w β)) :
-    ∃ W : τ → IntegerProcess, R.JointBoxLaw W w ∧ (∀ i, pairConsistencyIndicator.map (fun ω β => W β i ω) = Measure.pi fun β => box_estimate_of_components
+    ∃ W : τ → IntegerProcess, R.JointBoxLaw W w ∧ (∀ i, pairConsistencyIndicator.map (fun ω β => W β i ω) = Measure.pi fun β => uniformExpIntervalMeasure
         (w β i)) ∧
       ∀ i, ProbabilityTheory.IndepFun (fun ω β => W β i ω) (fun ω α => Z α i ω) pairConsistencyIndicator := by
   choose W hl hm hi using fun i => exists_independent_box_family (AuxiliaryTheory.PrimeCoordinates.Loc.stack (h · i)) fun β => w β i
@@ -436,7 +436,7 @@ theorem exists_independent_box_extension {Z : σ → IntegerProcess} (h : ∀ α
   have hFMeasurable : Measurable fun ω γ => f γ i fun α => Z α i ω := mF.comp (measurable_local_family (h · i))
   have hWMeasurable := measurable_local_family (hW.1 · i)
   have := total_variation_map_le (pairConsistencyIndicator.map fun ω => (fun γ => f γ i fun α => Z α i ω, fun β => W β i ω))
-    ((Measure.pi fun γ => box_estimate_of_components (y γ i)).prod (Measure.pi fun β => box_estimate_of_components
+    ((Measure.pi fun γ => uniformExpIntervalMeasure (y γ i)).prod (Measure.pi fun β => uniformExpIntervalMeasure
         (w β i))) fun c x => Sum.elim c.1 c.2 x
   rw [PiMeasureBox.map_sum_elim_pi, Measure.map_map .of_discrete (hFMeasurable.prodMk hWMeasurable),
     (ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map hFMeasurable.aemeasurable hWMeasurable.aemeasurable).1
@@ -459,4 +459,4 @@ theorem DisjointCoordinateStabilizers.exists_subgroup {ι : Type} {H : ι → Se
     rw [hH a]; ext k; simp [Subgroup.mem_pi, coordinateStabilizer]; exact Iff.rfl⟩
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

@@ -57,7 +57,7 @@ theorem exists_zpow_coordinate_valuation (c : adjoin k (range y)) (c0 : c ≠ 0)
   obtain ⟨a, -, ha⟩ := ord2 y i _ p (fun z => n.1 (by rw [z, map_zero])) (Nat.lt_succ_self _)
   obtain ⟨b, -, hb⟩ := ord2 y i _ q (fun z => n.2 (by rw [z, map_zero])) (Nat.lt_succ_self _)
   exact ⟨a - b, fun O d => by rw [e, map_div₀, ha O d, hb O d, zpow_sub₀ (coordinate_valuation_pos d).ne', zpow_natCast, zpow_natCast]⟩
-theorem eq_zero_of_zsmul_eq_zero {R : Type} [CommRing R] (O : ValuationSubring K) {φ : R →+* K} (inj : Function.Injective φ) {Q : Polynomial R} (hQNe21 : Q ≠ 0) {θ : K} (t0 : θ ≠ 0) (h : Q.eval₂ φ θ = 0) :
+theorem exists_coeff_valuation_eq_mul_pow_of_eval2_eq_zero {R : Type} [CommRing R] (O : ValuationSubring K) {φ : R →+* K} (inj : Function.Injective φ) {Q : Polynomial R} (hQNe21 : Q ≠ 0) {θ : K} (t0 : θ ≠ 0) (h : Q.eval₂ φ θ = 0) :
     ∃ a b t, Q.coeff a ≠ 0 ∧ Q.coeff b ≠ 0 ∧ 0 < t ∧ t ≤ Q.natDegree ∧ O.valuation (φ (Q.coeff a)) = O.valuation (φ (Q.coeff b)) * O.valuation θ ^ t := by
   obtain ⟨j, m, hjMax⟩ := Finset.exists_max_image Q.support (fun n => O.valuation (φ (Q.coeff n) * θ ^ n)) (Polynomial.nonempty_support_iff.2 hQNe21)
   obtain ⟨j', m', e⟩ : ∃ j' ∈ Q.support \ {j}, O.valuation (φ (Q.coeff j') * θ ^ j') = O.valuation (φ (Q.coeff j) * θ ^ j) := by
@@ -76,15 +76,15 @@ theorem eq_zero_of_zsmul_eq_zero {R : Type} [CommRing R] (O : ValuationSubring K
     mul_right_cancel₀ (pow_ne_zero j' ((map_ne_zero O.valuation).2 t0)) ?_⟩
   rw [map_mul, map_mul, map_pow, map_pow] at e
   rw [e, mul_assoc, ← pow_add, add_comm (t + 1), add_assoc]
-theorem ramificationBound [FiniteDimensional (adjoin k (range y)) K] (d : IsValuationAdaptedBasis k O y i) {π : K} (u : Uniform2 O π) {s : ℕ} (hs : Module.finrank (adjoin k (range y)) K ≤ s) : O.valuation π ^ s ≤ O.valuation (y i) := by
-  obtain ⟨a, b, t, a0, hbNeZero7, t0, hValLe, e⟩ := eq_zero_of_zsmul_eq_zero O (algebraMap (adjoin k (range y)) K).injective (minpoly.ne_zero_of_finite _ π) u.1 (minpoly.aeval _ π)
+theorem ramificationBound [FiniteDimensional (adjoin k (range y)) K] (d : IsValuationAdaptedBasis k O y i) {π : K} (u : IsValuationUniformizer O π) {s : ℕ} (hs : Module.finrank (adjoin k (range y)) K ≤ s) : O.valuation π ^ s ≤ O.valuation (y i) := by
+  obtain ⟨a, b, t, a0, hbNeZero7, t0, hValLe, e⟩ := exists_coeff_valuation_eq_mul_pow_of_eval2_eq_zero O (algebraMap (adjoin k (range y)) K).injective (minpoly.ne_zero_of_finite _ π) u.1 (minpoly.aeval _ π)
   obtain ⟨m, hm⟩ := exists_zpow_coordinate_valuation i _ (div_ne_zero a0 hbNeZero7)
   have q : O.valuation π ^ t = O.valuation (y i) ^ m := by
     rw [← hm O d]
     exact (eq_div_of_mul_eq ((map_ne_zero O.valuation).2 ((map_ne_zero _).2 hbNeZero7)) ((mul_comm _ _).trans e.symm)).trans (map_div₀ _ _ _).symm
   have m0 : 0 < m := (zpow_lt_one_iff_right_of_lt_one₀ (coordinate_valuation_pos d) d.2.1).1 (q.ge.trans_lt (pow_lt_one₀ zero_le u.2.1 t0.ne'))
   exact (pow_le_pow_right_of_le_one' u.2.1.le (hValLe.trans ((minpoly.natDegree_le π).trans hs))).trans (q.le.trans ((zpow_le_zpow_right_of_le_one₀ (coordinate_valuation_pos d) d.2.1.le m0).trans_eq (zpow_one _)))
-theorem left_independent_input_proof [FiniteDimensional (adjoin k (range y)) K] (h : ∀ O, IsValuationAdaptedBasis k O y i → ∃ h, O.valuation h = 1 ∧ ∀ O', IsValuationAdaptedBasis k O' y i → O' = O ∨ O'.valuation h < 1) :
+theorem encard_adapted_places_le_finrank [FiniteDimensional (adjoin k (range y)) K] (h : ∀ O, IsValuationAdaptedBasis k O y i → ∃ h, O.valuation h = 1 ∧ ∀ O', IsValuationAdaptedBasis k O' y i → O' = O ∨ O'.valuation h < 1) :
     {O | IsValuationAdaptedBasis k O y i}.encard ≤ Module.finrank (adjoin k (range y)) K := by
   classical
   choose h h1 h2 using fun O : {O | IsValuationAdaptedBasis k O y i} => h O.1 O.2

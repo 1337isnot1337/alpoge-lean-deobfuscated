@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.WittPerturbationFiltrations
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
     ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}

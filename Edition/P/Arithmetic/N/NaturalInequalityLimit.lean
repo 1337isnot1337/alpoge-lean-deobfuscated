@@ -1,6 +1,6 @@
 /- Reading edition
-Derives a limiting property for a natural-number sequence satisfying the inequality at
-every reciprocal level 1/(n+1), and applies it to the imported integer constant.
+Passes from inequalities at all reciprocal levels 1/(n + 1) to a limiting bound on a
+sequence of natural numbers. Applies the result to the sequence importedIntegerConstant.
 -/
 
 import P.Arithmetic.E.ExplicitTowerConstantsPrimitiveRecursive

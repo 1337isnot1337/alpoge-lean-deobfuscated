@@ -13,7 +13,7 @@ namespace Siegel2.Count2.FiniteCoords
 
 noncomputable section
 
-open Filter Topology Matrix ModularFiniteness.F ModularFiniteness.PointCountReduction Siegel2.Count2.hFLe3
+open Filter Topology Matrix ModularFiniteness.F ModularFiniteness.PointCountReduction Siegel2.Count2.LatticeCoordinateRescaling
 
 theorem norm_mulVec_le_entry_bound {m n : Type} [Fintype m] [Fintype n] (A : Matrix m n ℂ) (x : ℝ) (hx : 0 ≤ x)
     (hA : ∀ i j, ‖A i j‖ ≤ x) (v : n → ℂ) : ‖A *ᵥ v‖ ≤ Fintype.card n * x * ‖v‖ := by
@@ -335,7 +335,7 @@ theorem eval_eq_zero_iff2 (m : ℕ) (d : ι → ℂ) (ζ : Fin K → ℂ) :
     rcases i with e | j <;> simp
   rw [this]
 
-theorem normalize_with_positions [Fintype L] [Fintype β] (κ : Type) [Fintype κ] (𝔉 : Set (Fin K → ℂ)) (c : ℝ) (δ : ℕ)
+theorem false_of_isRegularResolution_containsSpecialLinear [Fintype L] [Fintype β] (κ : Type) [Fintype κ] (𝔉 : Set (Fin K → ℂ)) (c : ℝ) (δ : ℕ)
     (hUpperHalf : ∀ ζ ∈ 𝔉, ∀ j, 0 ≤ (ζ j).im ∧ |(ζ j).re| ≤ c)
     (hF : ∀ q ∈ closure (expMap '' 𝔉), ∀ i, AnalyticAt ℂ (F i) q) (T : ℕ → ℝ) (hT : ModularFiniteness.GL.baseMultiplicity T)
     (hDegBound22 : ∀ m l, (R m l).totalDegree ≤ δ)
@@ -343,7 +343,7 @@ theorem normalize_with_positions [Fintype L] [Fintype β] (κ : Type) [Fintype �
     (hA : ∀ m, ∀ p' ∈ CellAssignment m, ∃ A : κ → Fin K → ℤ, (∀ k j, |(A k j : ℝ)| ≤ T m) ∧
       (∀ s ζ, ratio_scalar_descends A s = 0 → IsTranslationBound (R m) (hBoxCompat (v m p')) ζ → IsTranslationBound (R m) (hBoxCompat (v m p')) (ζ + s)) ∧
       ∀ p ∈ CellAssignment m, IsTranslationBound (R m) (hBoxCompat (v m p')) p → ‖ratio_scalar_descends A p‖ ≤ T m)
-    (S : SetSequence K 0) (g : IntegerMatrixFamily (hSqLeCube F CellAssignment v a R)) (hR : D.IsRegularResolution (hSqLeCube F CellAssignment v a R) S g) (hB : ContainsSpecialLinear2 T S) :
+    (S : SetSequence K 0) (g : IntegerMatrixFamily (hSqLeCube F CellAssignment v a R)) (hR : D.IsRegularResolution (hSqLeCube F CellAssignment v a R) S g) (hB : EventuallyPowerLowerBound T S) :
     False := by
   classical
   refine D.dual_apply_sum_mul_eval (hSqLeCube F CellAssignment v a R) T ⟨fun m d ζ h => (eval_eq_zero_iff2 F CellAssignment v a R m d ζ).2 h.2,
@@ -417,7 +417,7 @@ theorem exists_related_germ_pair : GermCountingHypothesis := by
   let T' : ℕ → ℝ := fun m => max (T m) m
   have hle : ∀ m, T m ≤ T' m := fun m => le_max_left _ _
   let S : SetSequence K 0 := fun m => (CellAssignment m).image (fun z => (z, (0 : Fin 0 → ℂ)))
-  refine FiniteCoords.normalize_with_positions F CellAssignment v a R κ 𝔉 c δ hUpperHalf hF T' ?_ hDegBound22
+  refine FiniteCoords.false_of_isRegularResolution_containsSpecialLinear F CellAssignment v a R κ 𝔉 c δ hUpperHalf hF T' ?_ hDegBound22
     (fun m p hp => ⟨(hEventualSet m p hp).1, (hEventualSet m p hp).2.1, fun e => ((hEventualSet m p hp).2.2.2 e).trans (hle m)⟩)
     (fun m p' hp' => ?_) S (fun m x => v m x.1) ?_ ?_
   · refine ⟨?_, fun m => le_trans (hOneLeT19 m) (hle m)⟩

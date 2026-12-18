@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs finite powers of submodule and measured systems by flattening product indices,
-and proves compatibility with matrix operations, coordinatewise replication and dimension.
+Builds finite powers of SubmoduleModel and FiniteRankModel via index flattening flat,
+proving matrix map and comap laws, replication powerHom, and relativeDimension invariance.
 -/
 
 module
@@ -32,26 +32,26 @@ theorem mem_uncurry_submodule {A : Submodule R (ι → κ → W)} {x : ι × κ 
 
 variable [Fintype ι] [Fintype κ]
 
-theorem arithmetic_action_power_matrix (t : Matrix ι' ι R) (x : ι × κ → W) :
-    (fun j k => act2 W (powerMatrix κ t) x (j, k)) = act2 (κ → W) t fun i k => x (i, k) := by
+theorem matrix_action_power_matrix (t : Matrix ι' ι R) (x : ι × κ → W) :
+    (fun j k => matrixAction W (powerMatrix κ t) x (j, k)) = matrixAction (κ → W) t fun i k => x (i, k) := by
   classical
   funext j k
-  simp [arithmeticAction_apply, powerMatrix, Fintype.sum_prod_type, Finset.sum_apply]
+  simp [matrixAction_apply, powerMatrix, Fintype.sum_prod_type, Finset.sum_apply]
 
 theorem uncurry_submodule_comap (t : Matrix ι' ι R) (B : Submodule R (ι' → κ → W)) :
-    uncurrySubmodule (B.comap (act2 (κ → W) t)) = (uncurrySubmodule B).comap (act2 W (powerMatrix κ t)) := by
+    uncurrySubmodule (B.comap (matrixAction (κ → W) t)) = (uncurrySubmodule B).comap (matrixAction W (powerMatrix κ t)) := by
   ext x
-  rw [mem_uncurry_submodule, Submodule.mem_comap, Submodule.mem_comap, mem_uncurry_submodule, arithmetic_action_power_matrix]
+  rw [mem_uncurry_submodule, Submodule.mem_comap, Submodule.mem_comap, mem_uncurry_submodule, matrix_action_power_matrix]
 
 theorem uncurry_submodule_map (t : Matrix ι' ι R) (A : Submodule R (ι → κ → W)) :
-    uncurrySubmodule (A.map (act2 (κ → W) t)) = (uncurrySubmodule A).map (act2 W (powerMatrix κ t)) := by
+    uncurrySubmodule (A.map (matrixAction (κ → W) t)) = (uncurrySubmodule A).map (matrixAction W (powerMatrix κ t)) := by
   ext y
   constructor
   · rintro ⟨x, hx, e⟩
     refine ⟨fun p => x p.1 p.2, hx, funext fun p => ?_⟩
-    exact (congrFun₂ (arithmetic_action_power_matrix t fun p => x p.1 p.2) p.1 p.2).trans (congrFun₂ e p.1 p.2)
+    exact (congrFun₂ (matrix_action_power_matrix t fun p => x p.1 p.2) p.1 p.2).trans (congrFun₂ e p.1 p.2)
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨_, hx, (arithmetic_action_power_matrix t x).symm⟩
+    exact ⟨_, hx, (matrix_action_power_matrix t x).symm⟩
 end Module
 
 namespace SubmoduleModel
@@ -66,10 +66,10 @@ theorem is_submodule_system_power : IsSubmoduleSystem R (κ → M.W) fun ι => {
     rw [Set.mem_ofPred_eq, OrderIso.map_sup]; exact M.sup_mem hA hB
   map_mem t _ hA := by
     rw [Set.mem_ofPred_eq, uncurry_submodule_map]; exact M.map_mem _ hA
-  closedUnderReindexing t _ hB := by
-    rw [Set.mem_ofPred_eq, uncurry_submodule_comap]; exact M.closedUnderReindexing _ hB
+  comap_mem t _ hB := by
+    rw [Set.mem_ofPred_eq, uncurry_submodule_comap]; exact M.comap_mem _ hB
 
-def power2 : SubmoduleModel.{u} R := of_dist_le2 (κ → M.W) (fun ι => {A | uncurrySubmodule A ∈ M.D (ι × κ)})
+def power2 : SubmoduleModel.{u} R := ofAxioms (κ → M.W) (fun ι => {A | uncurrySubmodule A ∈ M.D (ι × κ)})
     (is_submodule_system_power M κ)
 
 variable {M κ} [Fintype ι] [Fintype ι']
@@ -102,22 +102,22 @@ theorem mem_replicate_sub {A : M.Sub ι} {x : ι → κ → M.W} : x ∈ (replic
   mem_flat_symm.trans Sub.mem_pi2
 
 omit [Fintype κ] [Fintype ι'] in
-theorem arithmetic_action_apply_coord (t : Matrix ι' ι R) (x : ι → κ → M.W) (k : κ) :
-    (fun j => act2 (κ → M.W) t x j k) = act2 M.W t fun i => x i k := by
+theorem matrix_action_apply_coord (t : Matrix ι' ι R) (x : ι → κ → M.W) (k : κ) :
+    (fun j => matrixAction (κ → M.W) t x j k) = matrixAction M.W t fun i => x i k := by
   funext j
-  simp [arithmeticAction_apply, Finset.sum_apply]
+  simp [matrixAction_apply, Finset.sum_apply]
 
 theorem replicate_sub_comap (t : Matrix ι' ι R) (B : M.Sub ι') : replicateSub κ (B.comap2 t) = (replicateSub κ B).comap2 t :=
   Sub.ext fun x => mem_replicate_sub.trans <| Iff.symm <| mem_replicate_sub.trans <| forall_congr' fun k =>
-    iff_of_eq (congrArg (· ∈ B.1) (arithmetic_action_apply_coord t x k))
+    iff_of_eq (congrArg (· ∈ B.1) (matrix_action_apply_coord t x k))
 
 theorem replicate_sub_map (t : Matrix ι' ι R) (A : M.Sub ι) : replicateSub κ (A.map t) = (replicateSub κ A).map t := by
   refine Sub.ext fun y => ⟨fun hy => ?_, ?_⟩
   · choose x hx e using fun k => Sub.mem_map2.1 (mem_replicate_sub.1 hy k)
     exact ⟨fun i k => x k i, mem_replicate_sub.2 hx,
-      funext fun j => funext fun k => congrFun ((arithmetic_action_apply_coord t (fun i k => x k i) k).trans (e k)) j⟩
+      funext fun j => funext fun k => congrFun ((matrix_action_apply_coord t (fun i k => x k i) k).trans (e k)) j⟩
   · rintro ⟨x, hx, rfl⟩
-    exact mem_replicate_sub.2 fun k => ⟨_, mem_replicate_sub.1 hx k, (arithmetic_action_apply_coord t x k).symm⟩
+    exact mem_replicate_sub.2 fun k => ⟨_, mem_replicate_sub.1 hx k, (matrix_action_apply_coord t x k).symm⟩
 
 def powerHom (M : SubmoduleModel.{u} R) (κ : Type) [Fintype κ] : M.Hom (M.power2 κ) where
   app _ _ :=
@@ -136,12 +136,12 @@ open SubmoduleModel
 
 theorem is_measured_system_power : IsMeasuredSystem (M.toSubmoduleModel.power2 κ) fun A B => M.rel (flat A) (flat B) where
   rel_eq_zero_of_le h := M.rel_eq_zero_of_le (flat.monotone h)
-  rel_refl A B := by rw [OrderIso.map_inf, M.rel_refl]
+  rel_inf_right A B := by rw [OrderIso.map_inf, M.rel_inf_right]
   rel_add h h' := M.rel_add (flat.monotone h) (flat.monotone h')
   rel_map t A B := by rw [OrderIso.map_sup, flat_map, flat_comap, M.rel_map]
 
 theorem is_strict_complete_finite_power :
-    IsStrictCompleteFinite (MeasuredSystem.of_dist_le2 (M.toSubmoduleModel.power2 κ) (fun A B =>
+    IsStrictCompleteFinite (MeasuredSystem.ofIsMeasuredSystem (M.toSubmoduleModel.power2 κ) (fun A B =>
         M.rel (flat A) (flat B)) (is_measured_system_power M κ)) where
   strict h := flat.le_iff_le.1 (M.strict h)
   complete :=
@@ -154,13 +154,13 @@ theorem is_strict_complete_finite_power :
   fin := rel_ne_top _ _
 
 def power2 : FiniteRankModel.{u} R :=
-  FiniteRankModel.of_dist_le2 (MeasuredSystem.of_dist_le2 (M.toSubmoduleModel.power2 κ) (fun A B =>
+  FiniteRankModel.ofIsStrictCompleteFinite (MeasuredSystem.ofIsMeasuredSystem (M.toSubmoduleModel.power2 κ) (fun A B =>
       M.rel (flat A) (flat B)) (is_measured_system_power M κ)) (is_strict_complete_finite_power M κ)
 
 variable {M κ} [Fintype ι]
 
-theorem dimension_power_eq_flat (A : (M.toSubmoduleModel.power2 κ).Sub ι) : size2 (M := M.power2 κ) A = size2 (M := M) (flat A) := by
+theorem dimension_power_eq_flat (A : (M.toSubmoduleModel.power2 κ).Sub ι) : relativeDimension (M := M.power2 κ) A = relativeDimension (M := M) (flat A) := by
   change (M.rel (flat A) (flat ⊥)).toReal = _
-  rw [OrderIso.map_bot, size2]
+  rw [OrderIso.map_bot, relativeDimension]
 end FiniteRankModel
 end AuxiliaryTheory

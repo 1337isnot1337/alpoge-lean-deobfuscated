@@ -8,7 +8,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 
 section
@@ -33,7 +33,7 @@ def LinePeriodStatement : Prop := ∃ c : ℕ, ∀ (G G' : ℕ) (d e : Type) [Fi
   MvPolynomial.X none ∣ h → IsEquivariantSheetCover (complexify2 h) S Γ → IsConnected S → IsFiniteUpToGroup X S Γ → EquivariantPeriodMap S Γ f π (Real.exp (X ^ c)) →
   ∃ s y n β remaining_condition T, ∃ (A : Set Γ) (b o : Option d → ℂ) (σ : ℂ → StepFiber G e) (a : SubmoduleReindexing G') (k : ℕ),
     PeriodicLiftData (complexify2 h) S Γ X s y n β remaining_condition T ∧ (∀ u ∈ upperHalf, ‖upperRay s y u‖ ≤ Real.exp (X ^ c)) ∧ X ≤ X ^ c ∧
-    a.bounded_descent_of_flatness ∧ a.c = 0 ∧ Real.exp (-X ^ c) ≤ a.R ∧ (∀ t, a.β t = f (σ t).1) ∧
+    a.IsAnalyticDisc ∧ a.c = 0 ∧ Real.exp (-X ^ c) ≤ a.R ∧ (∀ t, a.β t = f (σ t).1) ∧
     (∀ t ∈ ball (0 : ℂ) a.R, (b + t • o, σ t) ∈ S ∧ ‖b + t • o‖ ≤ Real.exp (X ^ c)) ∧
     (∀ m Q : ℕ, 0 < Q → m ≤ Q → IsSmallRationalPoint (X ^ c + Real.log Q) (b + ((m : ℂ) / Q) • o)) ∧
     Submonoid.closure A = ⊤ ∧ (k : ℝ) ≤ X ^ c ∧ (∀ γ ∈ A, RelChain IntegralAdjoints k a (a.map (act5 (π γ)))) ∧

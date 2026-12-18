@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the power-saving count property is monotone, closed under unions, and holds on
-bounded vertical or horizontal strips by using products of linear factors vanishing at the
-integer columns.
+Prove that a power saving persists under subsets and unions.
+For bounded vertical or horizontal strips, multiply linear
+factors that vanish on the finitely many integer columns or rows.
 -/
 
 module
@@ -27,8 +27,8 @@ theorem power_saving_union {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hs
     HasPowerSavingCount f (S ∪ S') := by
   classical
   obtain ⟨H, δ, C, hH, hδ, hT⟩ := hs
-  obtain ⟨H', δ', C', hHReal, hDeltaPos, hT'⟩ := hs'
-  refine ⟨H * H', min δ δ', max C 0 + max C' 0, mul_ne_zero hH hHReal, lt_min hδ hDeltaPos,
+  obtain ⟨H', δ', C', hHPrimeNeZero, hDeltaPos, hT'⟩ := hs'
+  refine ⟨H * H', min δ δ', max C 0 + max C' 0, mul_ne_zero hH hHPrimeNeZero, lt_min hδ hDeltaPos,
     fun N hN T hTS => ?_⟩
   let P : ℤ × ℤ → Prop := fun z => ((z.1 : ℚ), (z.2 : ℚ)) ∈ S
   have h₁ := hT N hN (T.filter P) fun z hz => by

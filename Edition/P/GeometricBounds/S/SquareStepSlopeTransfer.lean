@@ -83,10 +83,10 @@ theorem square_step_implication : SquareStepImplication := by
   have hV : V.IsConnectedFiniteCover := (hEstimates.change (n + 1) _ W V 1 hW hWV).1
   have hShiftedBundle : V.IsDifferenceOfLogWeights (L + (μ : ℝ) • χ) :=
     difference_add_nsmul hEstimates.hData27 hV.1 (difference_transfer hEstimates.change hW hWV hL) hχ μ
-  have hCoverAll : ∀ j (h : i ≤ j), W.IsCoveringOfDegree (A.exists_power_series_correction h) ((A.N j).relIndex (A.N i)) :=
+  have hCoverAll : ∀ j (h : i ≤ j), W.IsCoveringOfDegree (A.transitionMap h) ((A.N j).relIndex (A.N i)) :=
     fun j h => ((rescaledSupportFiber X A j).2.2.2.2.2 i h).2.2 (n + 1) W
   by_cases hfr : ∃ᶠ j in atTop, ∃ h : i ≤ j,
-      η * (A.N j).relIndex (A.N i) ≤ (dim ((V.pull (A.exists_power_series_correction h)).boundedStepPoints ((L + (μ : ℝ) • χ) ∘ A.exists_power_series_correction h)) : ℝ)
+      η * (A.N j).relIndex (A.N i) ≤ (dim ((V.pull (A.transitionMap h)).boundedStepPoints ((L + (μ : ℝ) • χ) ∘ A.transitionMap h)) : ℝ)
   · exfalso
     have hPsiNonvanishing : V.IsAdmissibleFunction (ψ ∘ A.proj i) := span_transfer hEstimates.change hW hWV hψ
     have hβ : V.IsAdmissibleFunction (L + (μ : ℝ) • χ - (1 / 2 : ℝ) • (ψ ∘ A.proj i)) :=
@@ -106,12 +106,12 @@ theorem square_step_implication : SquareStepImplication := by
         simpa [hVExtends, hWp] using h
       refine hB i n V' (L + (μ : ℝ) • χ) (η / (A.N i).index) hV' hmaps hPullbackProp hPositiveV (by positivity) ?_
       refine hfr.mono fun j ⟨h, hj⟩ => ⟨h, ?_⟩
-      have hCoverV : V.IsCoveringOfDegree (A.exists_power_series_correction h) ((A.N j).relIndex (A.N i)) :=
-        ((hEstimates.change (n + 1) _ W V 1 hW hWV).2.2.2 _ (A.exists_power_series_correction h) _ (hCoverAll j h)).1
-      have hcont : ContinuousOn ((L + (μ : ℝ) • χ) ∘ A.exists_power_series_correction h) (A.exists_power_series_correction h ⁻¹' V.Ω) :=
+      have hCoverV : V.IsCoveringOfDegree (A.transitionMap h) ((A.N j).relIndex (A.N i)) :=
+        ((hEstimates.change (n + 1) _ W V 1 hW hWV).2.2.2 _ (A.transitionMap h) _ (hCoverAll j h)).1
+      have hcont : ContinuousOn ((L + (μ : ℝ) • χ) ∘ A.transitionMap h) (A.transitionMap h ⁻¹' V.Ω) :=
         ((hEstimates.hData27 (n + 1) _ V hV.1).2.2.2.2.2.2.2.2 _ (nonvanishing_near_cusp_of_difference hShiftedBundle)).1.comp
           ((rescaledSupportFiber X A j).2.2.2.2.2 i h).2.1.continuous.continuousOn fun _ hz => hz
-      rw [((hTransfer _ (A.exists_power_series_correction h) _ hCoverV).2.2.2.2 _ hcont).2.2.2]
+      rw [((hTransfer _ (A.transitionMap h) _ hCoverV).2.2.2.2 _ hcont).2.2.2]
       have hidx : ((A.N j).index : ℝ) = (A.N j).relIndex (A.N i) * (A.N i).index := by
         exact_mod_cast (Subgroup.relIndex_mul_index (A.anti h)).symm
       have hI : ((A.N i).index : ℝ) ≠ 0 := by positivity
@@ -138,13 +138,13 @@ theorem square_step_implication : SquareStepImplication := by
     · exact hg.2.1 y hy
   · rw [not_frequently] at hfr
     filter_upwards [hfr] with j hj h
-    have hj' : (dim ((V.pull (A.exists_power_series_correction h)).boundedStepPoints ((L + (μ : ℝ) • χ) ∘ A.exists_power_series_correction h)) : ℝ) <
+    have hj' : (dim ((V.pull (A.transitionMap h)).boundedStepPoints ((L + (μ : ℝ) • χ) ∘ A.transitionMap h)) : ℝ) <
         η * (A.N j).relIndex (A.N i) := by
       by_contra hc
       exact hj ⟨h, not_lt.mp hc⟩
-    have hd := hdim (A.recursiveStep j) (A.exists_power_series_correction h) ((A.N j).relIndex (A.N i)) μ L (hCoverAll j h) hLProp
-    have hd' : (dim ((W.pull (A.exists_power_series_correction h)).boundedStepPoints (L ∘ A.exists_power_series_correction h)) : ℝ) ≤
-        dim ((V.pull (A.exists_power_series_correction h)).boundedStepPoints ((L + (μ : ℝ) • χ) ∘ A.exists_power_series_correction h)) +
+    have hd := hdim (A.recursiveStep j) (A.transitionMap h) ((A.N j).relIndex (A.N i)) μ L (hCoverAll j h) hLProp
+    have hd' : (dim ((W.pull (A.transitionMap h)).boundedStepPoints (L ∘ A.transitionMap h)) : ℝ) ≤
+        dim ((V.pull (A.transitionMap h)).boundedStepPoints ((L + (μ : ℝ) • χ) ∘ A.transitionMap h)) +
           r * ((A.N j).relIndex (A.N i) * (μ + n).choose (n + 1)) := by
       exact_mod_cast hd
     have hvol : W.volume3 (Λ + (c / t : ℝ) • W.α) =

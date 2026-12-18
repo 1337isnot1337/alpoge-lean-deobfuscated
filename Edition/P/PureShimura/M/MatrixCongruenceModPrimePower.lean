@@ -9,7 +9,7 @@ import P.PureShimura.L.LieCocycleCoboundaryIdentities
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -138,4 +138,4 @@ theorem main_assembly5 : LiftingAlongPowers := fun _ _ _ σ => let ⟨c, c0, std
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkPos.ne'
     exact exists_automorphism_lift_of_mod (std_properties c le_rfl A (factorial_isUnit_of_lt_prime hp hc (base_scale_input P))).1 P⟩
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

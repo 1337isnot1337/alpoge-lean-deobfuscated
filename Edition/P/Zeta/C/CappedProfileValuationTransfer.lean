@@ -172,10 +172,10 @@ theorem dominates_valuation_change_modulus (hT : isAdmissible2 sc) (hσ : (Finty
   have hBound := le_of_close_left hle hMain
   have hb := ZetaTheory.GradedFamilyApprox.weight_test_cost_bound hT (M := (Fintype.card σ : ℝ)) (by positivity) hσ (by positivity) le_rfl
     hTPos4.le le_rfl
-  have hA : 0 ≤ (Fintype.card σ : ℝ) * (70 * sc.e + 40 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) :=
+  have hA : 0 ≤ (Fintype.card σ : ℝ) * (70 * sc.e + 40 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) :=
     mul_nonneg (Nat.cast_nonneg _) (add_nonneg (by linarith [sc.tPowInvPos])
       (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)))
-  have hB : 0 ≤ (Fintype.card σ : ℝ) * (50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T) :=
+  have hB : 0 ≤ (Fintype.card σ : ℝ) * (50 * sc.e + 4 * entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T) :=
     mul_nonneg (Nat.cast_nonneg _) (add_nonneg (by linarith [sc.tPowInvPos])
       (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)))
   have h₀ : Le liftAdd (StructuralData.stack fun α => (minVanishingWeights α).toRationalApproximantFamily.toStructuralData) (changeModulus θ q' y)

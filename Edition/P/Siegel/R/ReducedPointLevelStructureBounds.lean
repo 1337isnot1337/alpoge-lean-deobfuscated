@@ -56,34 +56,34 @@ theorem reduced_level_structure_exists (hGramBounds : GramDeterminantBounds) (hB
   obtain ⟨⟨i₀, hi₀⟩, hIZeroBound, hIZeroSpec⟩ := hDecay σ hσ'
   obtain ⟨π, ζ, hζ, hZetaSpec, hmono⟩ := hbase.mono γ
   obtain ⟨s, -, hScaleEq⟩ := hmono τ hτ
-  have hPermScale : ∀ i, bound_of_combined_polynomial_families M σ (π i) = s * ζ i * bound_of_combined_polynomial_families M τ i := hScaleEq
+  have hPermScale : ∀ i, thetaConstantAtLevel M σ (π i) = s * ζ i * thetaConstantAtLevel M τ i := hScaleEq
   have hζ1 : ∀ i, ‖ζ i‖ = 1 := fun i =>
     norm_eq_one_of_pow_eq_one (hζ i) (by positivity)
-  have hn : ‖bound_of_combined_polynomial_families M σ‖ ≤ ‖s‖ * ‖bound_of_combined_polynomial_families M τ‖ := by
+  have hn : ‖thetaConstantAtLevel M σ‖ ≤ ‖s‖ * ‖thetaConstantAtLevel M τ‖ := by
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun j => ?_
-    have e : bound_of_combined_polynomial_families M σ j = s * ζ (π.symm j) * bound_of_combined_polynomial_families M τ (π.symm j) := by
+    have e : thetaConstantAtLevel M σ j = s * ζ (π.symm j) * thetaConstantAtLevel M τ (π.symm j) := by
       rw [← hScaleEq, Equiv.apply_symm_apply]
     rw [e, norm_mul, norm_mul, hζ1, mul_one]
-    exact mul_le_mul_of_nonneg_left (norm_le_pi_norm (bound_of_combined_polynomial_families M τ) _) (norm_nonneg _)
+    exact mul_le_mul_of_nonneg_left (norm_le_pi_norm (thetaConstantAtLevel M τ) _) (norm_nonneg _)
   have hNormScale : ‖ratIndicator M (T.map π.toEmbedding) σ‖ = ‖s‖ ^ N * ‖ratIndicator M T τ‖ := by
     simp only [ratIndicator, Finset.prod_map, Equiv.toEmbedding_apply]
     rw [norm_prod, norm_prod]
     simp only [hPermScale, norm_mul, hζ1, mul_one]
     rw [Finset.prod_mul_distrib, Finset.prod_const, hbase.card T hT]
   have hd := hIZeroSpec _ (hZetaSpec T hT)
-  have hDeltaLe : δ ≤ ‖bound_of_combined_polynomial_families M σ‖ := hi₀.trans (norm_le_pi_norm (bound_of_combined_polynomial_families M σ) i₀)
+  have hDeltaLe : δ ≤ ‖thetaConstantAtLevel M σ‖ := hi₀.trans (norm_le_pi_norm (thetaConstantAtLevel M σ) i₀)
   have hC : 0 < C := hδ.trans_le (hi₀.trans (hIZeroBound i₀))
   set t := imaginaryTrace σ with ht
   have hTraceIm : (∑ i, (σ i i).im) = t := rfl
   rw [hTraceIm] at hd
   have e1 : Real.exp (-Y) * δ ^ N ≤ C * Real.exp (-(δ * t)) := by
-    have k1_2 : δ ^ N ≤ (‖s‖ * ‖bound_of_combined_polynomial_families M τ‖) ^ N := pow_le_pow_left₀ hδ.le (hDeltaLe.trans hn) N
-    have k2 : Real.exp (-Y) * (‖s‖ * ‖bound_of_combined_polynomial_families M τ‖) ^ N ≤ ‖ratIndicator M (T.map π.toEmbedding) σ‖ := by
+    have k1_2 : δ ^ N ≤ (‖s‖ * ‖thetaConstantAtLevel M τ‖) ^ N := pow_le_pow_left₀ hδ.le (hDeltaLe.trans hn) N
+    have k2 : Real.exp (-Y) * (‖s‖ * ‖thetaConstantAtLevel M τ‖) ^ N ≤ ‖ratIndicator M (T.map π.toEmbedding) σ‖ := by
       rw [hNormScale]
       have k := mul_le_mul_of_nonneg_left hineq (pow_nonneg (norm_nonneg s) N)
-      calc Real.exp (-Y) * (‖s‖ * ‖bound_of_combined_polynomial_families M τ‖) ^ N = ‖s‖ ^ N * (Real.exp (-Y) * ‖bound_of_combined_polynomial_families M τ‖ ^ N) := by ring
+      calc Real.exp (-Y) * (‖s‖ * ‖thetaConstantAtLevel M τ‖) ^ N = ‖s‖ ^ N * (Real.exp (-Y) * ‖thetaConstantAtLevel M τ‖ ^ N) := by ring
         _ ≤ ‖s‖ ^ N * ‖ratIndicator M T τ‖ := k
-    calc Real.exp (-Y) * δ ^ N ≤ Real.exp (-Y) * (‖s‖ * ‖bound_of_combined_polynomial_families M τ‖) ^ N :=
+    calc Real.exp (-Y) * δ ^ N ≤ Real.exp (-Y) * (‖s‖ * ‖thetaConstantAtLevel M τ‖) ^ N :=
           mul_le_mul_of_nonneg_left k1_2 (Real.exp_pos _).le
       _ ≤ _ := k2
       _ ≤ _ := hd

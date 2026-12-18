@@ -15,13 +15,13 @@ theorem principality_of_expansion_laws (h : WithResidueVanishing) : CurveHeightH
   obtain ⟨e1, e2⟩ := h.hLaw2 K L x u
   have hu := e1.2 ⟨J, hJ⟩
   have e := fun z => (e2 J hJ z).1
-  let T : combinedStageValue (k • point2 x) →ₗ[K] (Fin k → K) := .pi fun i => quotientCoeffDual J 1 _ (-i - 1)
-  let S : combinedStageValue C →ₗ[K] Dual K (Fin k → K) := ∑ i : Fin k, (quotientCoeffDual J (d u) C i).smulRight (.proj i)
+  let T : riemannRochSpace (k • point2 x) →ₗ[K] (Fin k → K) := .pi fun i => quotientCoeffDual J 1 _ (-i - 1)
+  let S : riemannRochSpace C →ₗ[K] Dual K (Fin k → K) := ∑ i : Fin k, (quotientCoeffDual J (d u) C i).smulRight (.proj i)
   have hT : ∀ z i, T z i = (J z).coeff (-i - 1) := fun z i => by simp [T, quotient_coeff_dual_apply]
   have hS : ∀ φ b, S φ b = ∑ i, b i * (J (φ / d u)).coeff i := fun φ b => by
     simp [S, quotient_coeff_dual_apply, LinearMap.sum_apply, mul_comm]
-  have p1 : ∀ z : combinedStageValue (k • point2 x), ∀ l < -(k : ℤ), (J z).coeff l = 0 := fun z => (e z k).1 (by simpa using z.2 x)
-  have p2 : ∀ φ : combinedStageValue C, ∀ l < 0, (J (φ / d u)).coeff l = 0 := fun φ => by
+  have p1 : ∀ z : riemannRochSpace (k • point2 x), ∀ l < -(k : ℤ), (J z).coeff l = 0 := fun z => (e z k).1 (by simpa using z.2 x)
+  have p2 : ∀ φ : riemannRochSpace C, ∀ l < 0, (J (φ / d u)).coeff l = 0 := fun φ => by
     simpa using (e _ 0).1 ((valuation_div_deriv_le_exp_iff hd hC hu φ 0).2 (by simpa using φ.2 x))
   have hKerT : finrank K T.ker ≤ divisorSpaceDimension (0 : Divisor3 K L) := finrank_le_of_exceptional_generator _ fun z hz P => by
     rcases eq_or_ne P x with rfl | ne

@@ -1,7 +1,12 @@
 /- Reading edition
-Proves that chart quantities such as forms, leading minors, base determinant, active
-ratios and auxiliary data commute with applying a ring homomorphism to the underlying
-configuration.
+Proves that chart quantities commute with applying a ring homomorphism to the underlying
+configuration: the forms (`forms_map`), leading minors (`lead_map`, `minorEntry_map`), lead
+coordinates (`activeRatio_map`), the base determinant (`base_map`), the `x` coordinates
+(`x_map`), the snoc matrix (`snocMatrix_map`), and the assembled statement
+`chart_values_natural` of type `BoxExpressionNaturality`.
+Warning: `activeRatio_map` is not about a ratio. It proves naturality of `leadCoordinate`,
+a leading-minor value. `base_proof` is not a proof either. It is the base determinant, a
+ring element, as `base_map` shows by rewriting with the determinant map.
 -/
 
 import P.ExplicitBounds.T.TransferCertificateBoundStatements
@@ -65,6 +70,6 @@ theorem chart_values_natural : BoxExpressionNaturality := by
   · rintro ((((_ | l) | l) | ⟨(_ | l), (a | j)⟩) | (_ | j)) <;>
       simp [GaussianRayAgreement.chartCoordinate, x_map, activeRatio_map, base_map, forms_map, minorEntry_map, snocMatrix_map, lead_map,
           apply_ite f, map_ofNat]
-  · simp [GaussianRayAgreement.auxiliary_structure_of_components, x_map, activeRatio_map, map_prod]
+  · simp [GaussianRayAgreement.scaledQuotientTuple, x_map, activeRatio_map, map_prod]
 
 end ArithBounds.ProjectiveEstimates.TransferCertificate

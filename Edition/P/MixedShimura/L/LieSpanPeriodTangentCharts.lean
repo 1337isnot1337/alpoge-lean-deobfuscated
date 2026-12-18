@@ -18,7 +18,7 @@ def ev (T : CoordinateFamily G) : MatrixFamily G ℂ →ₗ[ℂ] CoordinateFamil
   map_add' A B := by rw [Matrix.mul_add, Matrix.add_mul]
   map_smul' c A := by rw [Matrix.mul_smul, Matrix.smul_mul]; rfl
 
-theorem evaluationSpan_eq_map (𝔩 : Lie G) (T : CoordinateFamily G) : eval_smul_of_homogeneous 𝔩 T = (degreeBlock 𝔩).map (ev T) := by
+theorem evaluationSpan_eq_map (𝔩 : Lie G) (T : CoordinateFamily G) : lieTangentSubspace 𝔩 T = (degreeBlock 𝔩).map (ev T) := by
   rw [degreeBlock, Submodule.map_span, Set.image_image]; rfl
 
 theorem toC_mem_complexSpan {𝔩 : Lie G} {A : MatrixFamily G ℚ} (h : A ∈ 𝔩) : toC A ∈ degreeBlock 𝔩 := Submodule.subset_span ⟨A, h, rfl⟩
@@ -102,14 +102,14 @@ theorem mul_corner_block_eq_smul (c : ℂ) (a : MatrixFamily g ℂ) (v : IsPower
     obtain ⟨j | j | j, rfl⟩ := (e3 g r).surjective j <;>
     simp [fromBlocks_multiply, fromCols_mul_fromBlocks, fromBlocks_mul_fromRows]
 
-theorem continuousAt_graphSubgroup {T : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) : ContinuousAt inducedMap T := by
+theorem continuousAt_graphSubgroup {T : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) : ContinuousAt inducedMap T := by
   have h0 : ∀ a b, Continuous fun T : CoordinateFamily (g + r) => periodGraphInclusion T a b := by
     rintro (a | a) b
     exacts [continuous_id.matrix_elem a b, continuous_const]
-  have h1 : Continuous (left_supplement_of_base : CoordinateFamily (g + r) → _) := continuous_matrix fun a b => by
+  have h1 : Continuous (periodBasisMatrix : CoordinateFamily (g + r) → _) := continuous_matrix fun a b => by
     rcases b with b | b
     · exact h0 a b
-    · refine Fin.addCases (fun i => ?_) (fun j => ?_) b <;> simp only [left_supplement_of_base, fromCols_apply_inr, of_apply,
+    · refine Fin.addCases (fun i => ?_) (fun j => ?_) b <;> simp only [periodBasisMatrix, fromCols_apply_inr, of_apply,
         Fin.addCases_left, Fin.addCases_right]
       exacts [(h0 _ _).star, continuous_const]
   exact (h1.continuousAt.mul continuousAt_const).mul ((continuousAt_matrix_inv _ (by
@@ -126,14 +126,14 @@ theorem weakly_special_lattice_of_chart (hOpenRep : ComplexStructureEquivariance
     noncomm_ring
   · obtain ⟨w, hw, rfl⟩ := C.op.2.2.2.2.superset h'
     let f : (Fin (hFinMod 𝔩 T) → ℂ) →ₗ[ℂ] CoordinateFamily (g + r) := (fderiv ℂ (fun w i j => Φ w i j) w).toLinearMap
-    have e : eval_smul_of_homogeneous 𝔩 (Φ w) = LinearMap.range f :=
+    have e : lieTangentSubspace 𝔩 (Φ w) = LinearMap.range f :=
       Submodule.ext fun Δ => ((C.tan w hw).2 Δ).trans (exists_congr fun _ => eq_comm)
-    show Module.finrank ℂ (eval_smul_of_homogeneous 𝔩 (Φ w)) = _
+    show Module.finrank ℂ (lieTangentSubspace 𝔩 (Φ w)) = _
     rw [e, LinearMap.finrank_range_of_inj (f := f) (C.tan w hw).1, Module.finrank_fin_fun]
   · exact (degreeBlock 𝔩).closed_of_finiteDimensional.closure_subset
       (((continuousAt_graphSubgroup (hOpenRep g r T' h1).1).sub continuousAt_const).continuousWithinAt.mem_closure h2 fun _ e => e.2)
   · have e1 : degreeBlock (𝔩 ⊓ 𝔨) = degreeBlock 𝔩 ⊓ degreeBlock 𝔨 := by rw [← sInf_pair, (hInfMap g r).1, iInf_pair]
-    have e2 : eval_smul_of_homogeneous (𝔩 ⊓ 𝔨) T = eval_smul_of_homogeneous 𝔩 T ⊓ eval_smul_of_homogeneous 𝔨    T := by
+    have e2 : lieTangentSubspace (𝔩 ⊓ 𝔨) T = lieTangentSubspace 𝔩 T ⊓ lieTangentSubspace 𝔨    T := by
       simp only [evaluationSpan_eq_map, e1]
       refine le_antisymm (Submodule.map_inf_le               _) ?_
       rintro _ ⟨⟨a, ha, rfl⟩, b, hb, e⟩
@@ -171,7 +171,7 @@ theorem weakly_special_lattice_of_chart (hOpenRep : ComplexStructureEquivariance
         (fun B hB => (hP B).2 (hk.2.1 B hB)) :               𝔩 ⊔ 𝔨 ≤ 𝔭) hA), fun A hA => ?_⟩, ?_⟩
       · obtain ⟨a, ha, b, hb, e⟩ := Submodule.mem_sup.1      (e3.le (toC_mem_complexSpan hA))
         exact e3.ge (Submodule.mem_sup.2 ⟨_, commutator_mem_of_generators    h.2.2 ha, _, commutator_mem_of_generators hk.2.2 hb, by rw [← e]; noncomm_ring⟩)
-      · show Module.finrank ℂ (eval_smul_of_homogeneous _ T) + Module.finrank ℂ (eval_smul_of_homogeneous _ T) = _
+      · show Module.finrank ℂ (lieTangentSubspace _ T) + Module.finrank ℂ (lieTangentSubspace _ T) = _
         rw [e2, evaluationSpan_eq_map, e3, Submodule.map_sup,         ← evaluationSpan_eq_map, ← evaluationSpan_eq_map]
         exact Submodule.finrank_sup_add_finrank_inf_eq       _ _
   · obtain ⟨a, ha, e⟩ := (evaluationSpan_eq_map 𝔩 T).le hS

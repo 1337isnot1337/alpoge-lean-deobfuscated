@@ -203,7 +203,7 @@ theorem Q : ∀ T : Finset F, 0 ∉ T → T.Nonempty →
       exact Or.inr ⟨hzb, hza, hz⟩
     · rintro ((rfl | rfl) | ⟨-, -, hz⟩)
       exacts [ha, hBMemT, hz]
-  have n746359 : HasNonzero2 ({a} : Finset F) := ⟨a, by simp, ha0⟩
+  have hNonzeroA : HasNonzero2 ({a} : Finset F) := ⟨a, by simp, ha0⟩
   have hSingleB : HasNonzero2 ({b} : Finset F) := ⟨b, by simp, hBNeZero⟩
   have hBoundC : HasNonzero2 C := ⟨c, hc, fun e => h0 (e ▸ hCMemT)⟩
   have s1 : {a} ∪ {b} ⊂ T := by
@@ -230,9 +230,9 @@ theorem Q : ∀ T : Finset F, 0 ∉ T → T.Nonempty →
   have hSubA := sub _ s1 ⟨a, by simp⟩
   have hSubB := sub _ s2 ⟨b, by simp⟩
   have hSubMoreA := sub _ hSubsetT ⟨a, by simp⟩
-  have e := three_set_union_identity (K := K) (L := L) (Ω := Ω) n746359 hSingleB hBoundC
+  have e := three_set_union_identity (K := K) (L := L) (Ω := Ω) hNonzeroA hSingleB hBoundC
   rw [← hT] at e
-  exact P.of_add_finsetDivisor (hasNonzero_union_left (hasNonzero_union_left (n746359.mul hSingleB))) (((hSubA.add hSubB).add hSubMoreA).congr
+  exact P.of_add_finsetDivisor (hasNonzero_union_left (hasNonzero_union_left (hNonzeroA.mul hSingleB))) (((hSubA.add hSubB).add hSubMoreA).congr
     fun V hV => (e V hV).symm)
 
 end Closed

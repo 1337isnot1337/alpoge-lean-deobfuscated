@@ -1,6 +1,6 @@
 /- Reading edition
-Combines logarithmic and exponential estimates to choose approximation parameters and
-bound the accumulated error by one quarter.
+Prove the bounded presentation reduction from trace, residue and kernel estimates. The logarithmic
+and exponential bounds choose parameters that keep the total approximation error at most one quarter.
 -/
 
 import P.NumberFields.B.BoundedPresentationDuplicateExcerpt

@@ -47,7 +47,7 @@ structure CliffordGradientRelations (e e' : ι ⊕ ι → R) (p p' u u' : ι →
   anticommDual : ∀ s t, e' s * e' t + e' t * e' s = 0
   isActiveSlot : ∀ s t, e s * e' t + e' t * e s = if s = t then 1 else 0
   commute_e_u : ∀ s i, Commute (e s) (u i) ∧ Commute (e s) (u' i) ∧ Commute (e' s) (u i) ∧ Commute (e' s) (u' i)
-  f670928 : ∀ s i, Commute (e s) (p i) ∧ Commute (e s) (p' i) ∧ Commute (e' s) (p i) ∧ Commute (e' s) (p' i)
+  commute_e_p : ∀ s i, Commute (e s) (p i) ∧ Commute (e s) (p' i) ∧ Commute (e' s) (p i) ∧ Commute (e' s) (p' i)
   commute_u : ∀ i j, Commute (u i) (u j) ∧ Commute (u i) (u' j) ∧ Commute (u' i) (u' j)
   pp : ∀ i j, Commute (p i) (p j) ∧ Commute (p i) (p' j) ∧ Commute (p' i) (p' j)
   pu : ∀ i j, p i * u j - u j * p i = h i j ∧ Commute (p' i) (u j) ∧ Commute (p i) (u' j) ∧ u' j * p' i - p' i * u' j = h' i j
@@ -66,14 +66,14 @@ theorem all {e e' : ι ⊕ ι → R} {p p' u u' : ι → R} {h h' : ι → ι �
   rw [q] at hP hP'
   have k : ∀ {x : R} {a b : ι → R}, (∀ i, Commute x (a i)) → (∀ i, Commute x (b i)) → ∀ s, Commute x (Sum.elim a b s) := fun ha hb s => by
     cases s; exacts [ha _, hb _]
-  have a1 := fun t => k (fun i => (r.commute_e_u t i).1) fun i => (r.f670928 t i).2.1.neg_right
-  have a2 := fun t => k (fun i => (r.commute_e_u t i).2.2.1) fun i => (r.f670928 t i).2.2.2.neg_right
-  have hFirstNeg := fun t => k (fun i => (r.commute_e_u t i).2.1) fun i => (r.f670928 t i).1.neg_right
-  have hSecondNeg := fun t => k (fun i => (r.commute_e_u t i).2.2.2) fun i => (r.f670928 t i).2.2.1.neg_right
-  have c1 := fun t => k (fun i => (r.f670928 t i).1) fun i => (r.commute_e_u t i).2.1
-  have c2 := fun t => k (fun i => (r.f670928 t i).2.2.1) fun i => (r.commute_e_u t i).2.2.2
-  have d1 := fun t => k (fun i => (r.f670928 t i).2.1) fun i => (r.commute_e_u t i).1
-  have d2 := fun t => k (fun i => (r.f670928 t i).2.2.2) fun i => (r.commute_e_u t i).2.2.1
+  have a1 := fun t => k (fun i => (r.commute_e_u t i).1) fun i => (r.commute_e_p t i).2.1.neg_right
+  have a2 := fun t => k (fun i => (r.commute_e_u t i).2.2.1) fun i => (r.commute_e_p t i).2.2.2.neg_right
+  have hFirstNeg := fun t => k (fun i => (r.commute_e_u t i).2.1) fun i => (r.commute_e_p t i).1.neg_right
+  have hSecondNeg := fun t => k (fun i => (r.commute_e_u t i).2.2.2) fun i => (r.commute_e_p t i).2.2.1.neg_right
+  have c1 := fun t => k (fun i => (r.commute_e_p t i).1) fun i => (r.commute_e_u t i).2.1
+  have c2 := fun t => k (fun i => (r.commute_e_p t i).2.2.1) fun i => (r.commute_e_u t i).2.2.2
+  have d1 := fun t => k (fun i => (r.commute_e_p t i).2.1) fun i => (r.commute_e_u t i).1
+  have d2 := fun t => k (fun i => (r.commute_e_p t i).2.2.2) fun i => (r.commute_e_u t i).2.2.1
   have e1 : ∀ i j, u i * u' j = u' j * u i := fun i j => (r.commute_u i j).2.1
   have e2 : ∀ i j, p i * p' j = p' j * p i := fun i j => (r.pp i j).2.1
   have hPPrimeUComm : ∀ i j, p' i * u j = u j * p' i := fun i j => (r.pu i j).2.1
@@ -117,7 +117,7 @@ namespace SmoothHypersurfaces2.OperatorModel
 open MvPolynomial
 theorem OperatorAnticommutators.gradient_hessian_relations {n : ℕ} {S : Type} [NormedAddCommGroup S] [InnerProductSpace ℂ S] {M : SectionHilbertModel n S} (l : M.ModelOperatorIdentities) (F : ComplexPolynomial n) :
     OperatorAnticommutators.CliffordGradientRelations M.e M.e' M.p M.p' (fun i => M.m (pderiv i F)) (fun i => M.m' (pderiv i F)) (fun i j => M.m (pderiv i (pderiv j F))) fun i j => M.m' (pderiv i (pderiv j F)) :=
-  ⟨M.isActiveSlot.anti, M.isActiveSlot.anticommDual, M.isActiveSlot.isActiveSlot, fun s _ => l.em s _, l.f670928, fun _ _ => l.mm _ _, l.pp, fun i _ => l.pm i _,
+  ⟨M.isActiveSlot.anti, M.isActiveSlot.anticommDual, M.isActiveSlot.isActiveSlot, fun s _ => l.em s _, l.ep_commute, fun _ _ => l.mm _ _, l.pp, fun i _ => l.pm i _,
     fun i j => ⟨congrArg M.m (OperatorAnticommutators.pderiv_comm4 i j F), congrArg M.m' (OperatorAnticommutators.pderiv_comm4 i j F)⟩⟩
 
 theorem laplacian_identities_of_model_laws : SmoothnessLaws → LaplacianIdentity := fun l n S _ _ M F _ hL => (OperatorAnticommutators.all (OperatorAnticommutators.gradient_hessian_relations (l n S M) F) rfl rfl rfl rfl hL).1

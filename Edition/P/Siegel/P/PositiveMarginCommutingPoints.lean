@@ -10,7 +10,7 @@ import P.Siegel.P.PolynomialLatticeIndexBound
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ} {t : MatrixFamily g ℝ} {τ τ' : CoordinateFamily g}
@@ -219,7 +219,7 @@ theorem commutes_iff_graph_annihilates (h : τ ∈ siegelProof g) : CommutesWith
       add_zero]
 
 theorem trace_nonneg_of_minimizer (h6 : SiegelCoordinateChart) (h7 : TangentSymplecticCorrespondence) (hTwoLeCube : MemSubvarietyIffCoordInSlice) {𝔫 : Lie g} {τ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔫 τ)
-    (hm : ∀ τ' ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ, (-(t * hcLe2 τ)).trace ≤ (-(t * hcLe2 τ')).trace) {Y : MatrixFamily g ℝ} (hY : Y ∈ project2 𝔫)
+    (hm : ∀ τ' ∈ lieLocus 𝔫 τ, (-(t * hcLe2 τ)).trace ≤ (-(t * hcLe2 τ')).trace) {Y : MatrixFamily g ℝ} (hY : Y ∈ project2 𝔫)
     (ha : hcLe2 τ * Y + Y * hcLe2 τ = 0) : 0 ≤ (t * (hcLe2 τ * Y)).trace := by
   obtain ⟨a1, a2, a3, -, ⟨O, hO, e⟩, -, hTauSpec⟩ := h6 g τ h.1
   obtain ⟨-, hExistsS, hTauCondition, hTauAux⟩ := h7 g τ h.1
@@ -255,7 +255,7 @@ theorem trace_nonneg_of_minimizer (h6 : SiegelCoordinateChart) (h7 : TangentSymp
   linarith
 
 theorem exists_commuting_point_in_orbit (h5 : SpecialLieStructure) (h6 : SiegelCoordinateChart) (h7 : TangentSymplecticCorrespondence) (hTwoLeCube : MemSubvarietyIffCoordInSlice) (hIntBound3 : SubvarietyBasicProperties) {𝔫 : Lie g} (h : TorsionMatrixCompatibility 𝔫 τ) {ε : ℝ}
-    (c : IsStrictlyPositiveForm ε t) (ht : t ∈ project2 𝔫) : ∃ τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ, CommutesWithRealPart t τ₁ := by
+    (c : IsStrictlyPositiveForm ε t) (ht : t ∈ project2 𝔫) : ∃ τ₁ ∈ lieLocus 𝔫 τ, CommutesWithRealPart t τ₁ := by
   have K := isCompact_trace_sublevel (g := g) h1 ((-(t * hcLe2 τ)).trace / ε)
   have cc := (h1 g).2.2.1.mono (Set.sep_subset _ fun τ' => (extendModuli τ').trace ≤ (-(t * hcLe2 τ)).trace / ε)
   have hm : ∀ τ' ∈ siegelProof g, (-(t * hcLe2 τ')).trace ≤ (-(t * hcLe2 τ)).trace → (extendModuli τ').trace ≤ _ := fun τ' a b =>
@@ -264,7 +264,7 @@ theorem exists_commuting_point_in_orbit (h5 : SpecialLieStructure) (h6 : SiegelC
     ((project2 𝔫).closed_of_finiteDimensional.preimage (continuous_sub_right (hcLe2 τ)))) Set.inter_subset_left).exists_isMinOn
     ⟨τ, ⟨h.1, hm τ h.1 le_rfl⟩, by simp⟩ (f := fun τ => (-(t * hcLe2 τ)).trace)
     ((by fun_prop : Continuous fun A : MatrixFamily g ℝ => (-(t * A)).trace).comp_continuousOn (cc.mono Set.inter_subset_left))
-  have hTraceMin : ∀ τ' ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ, (-(t * hcLe2 τ₁)).trace ≤ (-(t * hcLe2 τ')).trace := fun τ' h' => (le_total _ _).elim
+  have hTraceMin : ∀ τ' ∈ lieLocus 𝔫 τ, (-(t * hcLe2 τ₁)).trace ≤ (-(t * hcLe2 τ')).trace := fun τ' h' => (le_total _ _).elim
     (fun a => m0 ⟨⟨h'.1, hm τ' h'.1 a⟩, h'.2⟩) (le_trans (m0 ⟨⟨h.1, hm τ h.1 le_rfl⟩, by simp⟩))
   obtain ⟨n1, e, -⟩ := (hIntBound3 g 𝔫 τ h).2.1 τ₁ ⟨m1.1.1, m1.2⟩
   rw [← e] at hTraceMin
@@ -283,4 +283,4 @@ theorem exists_commuting_point_in_orbit (h5 : SpecialLieStructure) (h6 : SiegelC
   exact ⟨τ₁, ⟨m1.1.1, m1.2⟩, n1.1, (sub_eq_zero.1 ((h5 g 𝔫 τ₁ n1).2.1 _ (sub_mem_comm_iff.1 (commutator_mem5 n1 ht))
     fun Z hZ => by rw [trace_commutator_mul2, hTraceZero _ (commutator_mem5 n1 hZ) (hCommAnticommutes Z)])).symm⟩
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

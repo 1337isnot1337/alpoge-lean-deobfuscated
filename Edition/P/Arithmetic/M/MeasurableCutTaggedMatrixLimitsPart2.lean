@@ -26,10 +26,10 @@ theorem energy_eq_indicator (η l : ℝ) : energy η l = K.S.indicator (PrimeCoo
 theorem energy_admissible (η l : ℝ) : isAdmissibleWeight p (energy η l) := (PrimeCoordinates.energy_admissible η l).indicator3 K.measurableSet_carrier
 section NumericalBounds2
 variable {leftWeight2 rightWeight3 : ℝ → ℝ≥0}
-theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.Orthogonal2 p η' l') (i : ℕ) {μ : ℝ}
+theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.WindowParameterBounds p η' l') (i : ℕ) {μ : ℝ}
     (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
-    transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (K.S.indicator leftWeight2) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') (energy η' l') i μ ∧
-      transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (K.S.indicator rightWeight3) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') 0 i μ := by
+    transitionWeights η l j (zeroTwoThreeMass p l') (K.S.indicator leftWeight2) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') (energy η' l') i μ ∧
+      transitionWeights η l j (zeroTwoThreeMass p l') (K.S.indicator rightWeight3) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') 0 i μ := by
   obtain ⟨v₁, v₂⟩ := hb.val μ hμ
   have plus : K.S.indicator leftWeight2 μ - doubleLowerThreshold η' l' = energy η' l' μ := by
     by_cases hS : μ ∈ K.S <;> simp [energy, hS, v₂]
@@ -42,7 +42,7 @@ theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight
     · simp [transitionWeights, windowIndicator, ite_apply, hw, plus, minus]
     · simp [transitionWeights, windowIndicator, ite_apply, hw, gt.ne', gt.not_gt]
   · by_cases i₀ : i = 0 <;> simp [transitionWeights, windowIndicator, ite_apply, hw, i₀, plus, minus]
-theorem indicator_energy_mul (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.Orthogonal2 p η' l') {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
+theorem indicator_energy_mul (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.WindowParameterBounds p η' l') {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
     (K.S.indicator leftWeight2 μ * energy η' l' μ : ℝ) = energy η' l' μ * energy η' l' μ + doubleLowerThreshold η' l' * energy η' l' μ := by
   by_cases hS : μ ∈ K.S
   · simpa [energy, hS] using hb.indicator_energy_mul h' (Set.subset_univ _) hμ
@@ -54,7 +54,7 @@ def limitPair (O : GrowthActionCompatibility D η l G) (η' l' : ℝ) (a b : Lev
 def targetDegree (D : WeightedSupportSystem W) (η l : ℝ) (j : ℕ) (η' l' : ℝ) : W.M.F :=
   degree4 D η l j (upperThreshold η' l') (energy η' l') (inputCoord p j 0) ⊞₂ degree4 D η l j (upperThreshold η' l') 0 (inputCoord p j 1)
 
-variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.WindowParameterBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem norm_limitPair_sq : norm2 (limitPair O η' l' (basisVector 0) (basisVector 1)) ^ 2 =
     upperThreshold η' l' ^ 2 * (2 * (j * dyadicScale η)) + ∫ μ, (energy η' l' μ * energy η' l' μ : ℝ) ∂logMeasure p := by
@@ -72,12 +72,12 @@ theorem norm_targetDegree_sq : norm2 (targetDegree D η l j η' l') ^ 2 =
   simp
   ring
 
-variable {O} (h' : PrimeCoordinates.Orthogonal2 p η' l') {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {u : W.M.F}
+variable {O} (h' : PrimeCoordinates.WindowParameterBounds p η' l') {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {u : W.M.F}
 include h'
-theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (residue_zero_iff_exists_nsmul p l')) u) (i : ℕ) :
+theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (zeroTwoThreeMass p l')) u) (i : ℕ) :
     EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (upperThreshold η' l')) (shiftedPairModel j (doubleLowerThreshold η' l') u i) := by
   refine matches_growth_of_subFamily_eq h hG (subFamily_shear_eq_one i) ?_
-  have e : indicatorWeight3 {0, 1} (upperThreshold η' l') = indicatorWeight3 {0, 1} (residue_zero_iff_exists_nsmul p l') +
+  have e : indicatorWeight3 {0, 1} (upperThreshold η' l') = indicatorWeight3 {0, 1} (zeroTwoThreeMass p l') +
       (doubleLowerThreshold η' l' : ℝ) • (Finsupp.single 0 (-1) + Finsupp.single 1 (-1)) := by
     rw [indicatorWeight_pair zero_ne_one, indicatorWeight_pair zero_ne_one, residue_eq_upper_add_lower h', smul_add, add_add_add_comm]
     simp
@@ -85,7 +85,7 @@ theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeig
   exact (matches_growth_of_subFamily_eq h hG (subFamily_shear_eq_one i).symm hu).box h hG ((matches_growth_shear h hG i).smul h hG (doubleLowerThreshold η' l'))
 
 theorem model_integral_pos (hb : BranchWeights p η' l' leftWeight2 rightWeight3)
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (K.S.indicator leftWeight2) (K.S.indicator rightWeight3) u) (i : ℕ) :
+    (hu : SaturatedFiltration O (zeroTwoThreeMass p l') (K.S.indicator leftWeight2) (K.S.indicator rightWeight3) u) (i : ℕ) :
     norm2 (limitPair O η' l' (basisVector 0) (basisVector 1)) ^ 2 ≤ pairing2 (O.inducedMap (shiftedPairModel j (doubleLowerThreshold η' l') u i)) (limitPair O η' l' (basisVector 0) (basisVector 1)) := by
   have hψ := energy_admissible (p := p) η' l'
   have g₀ := generalPosition_pair (p := p) (j := j) zero_ne_one
@@ -115,7 +115,7 @@ theorem model_integral_pos (hb : BranchWeights p η' l' leftWeight2 rightWeight3
     refine le_trans (le_of_eq ?_) (inner_box_left_of_compatible _ _ _)
     rw [inner_comm, inner_comm ψ, m₀, m₁]
     simp
-  have c₁ : residue_zero_iff_exists_nsmul p l' * (2 * (j * dyadicScale η)) ≤ pairing2 V (O.inducedMap u) := by
+  have c₁ : zeroTwoThreeMass p l' * (2 * (j * dyadicScale η)) ≤ pairing2 V (O.inducedMap u) := by
     rw [hu.inducedMap]
     refine le_trans ?_ ((add_le_add le_rfl (inner_box_left_of_compatible _ _ _)).trans (inner_box_left_of_compatible _ _ _))
     rw [inner_smul_right2, inner_self, norm_generator_pair_sq O h hG, (hBasisPair.weight3 (hb.hp.indicator3 K.measurableSet_carrier)).1 _ (by simp),
@@ -160,9 +160,9 @@ structure HasTaggedMatrixLimit (O : GrowthActionCompatibility D η l G) (η' l' 
   cut : Invariant2 (digitCoordPair p j 0 1) Φ → cut2 W (doubleLowerThreshold η' l') u = Φ
 
 theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' leftWeight2 rightWeight3)
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (K.S.indicator leftWeight2) (K.S.indicator rightWeight3) u) : ∃ Φ, HasTaggedMatrixLimit O η' l' u Φ := by
+    (hu : SaturatedFiltration O (zeroTwoThreeMass p l') (K.S.indicator leftWeight2) (K.S.indicator rightWeight3) u) : ∃ Φ, HasTaggedMatrixLimit O η' l' u Φ := by
   have hp : 3 ≤ p := by linarith [h.hScaledBound8]
-  have weight3 := fun {a} (ha : isAdmissibleWeight p a) => transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') ha
+  have weight3 := fun {a} (ha : isAdmissibleWeight p a) => transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := zeroTwoThreeMass p l') ha
   obtain ⟨C, up⟩ := model_integral_le_pow D hp (weight3 (hb.hp.indicator3 K.measurableSet_carrier)) (weight3 (hb.hm.indicator3 K.measurableSet_carrier)) (doubleLowerThreshold η' l') hu.fix hu.controlled_approx_of_same_point
     (ξ := targetDegree D η l j η' l') (by
       rw [targetDegree, degree4, degree4]

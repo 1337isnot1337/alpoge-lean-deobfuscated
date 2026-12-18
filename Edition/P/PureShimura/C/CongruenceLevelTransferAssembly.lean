@@ -14,8 +14,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (FrameworkConditions isIrreducibleDatum AdmissibleExtension reindexRat CoordinateRankEmbedding Int)
 open EntrywiseAnalyticAt (ProjectiveThetaImageInvariance domainActionMatrix ActiveKeysBounded)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
@@ -31,5 +31,5 @@ include cn k inner_frame_apply_eq_matrix_sum red periodLinearMap homogeneous4 bp
 theorem congruence_transfer_consequence : cutOutWeightBoundExplicit := fun n => (congruence_level_transfer n).imp_of_const fun _ l D H φ N a s s' b d => by
   obtain ⟨q, q0, hQAux, t⟩ := l D H φ N a s s' b d
   obtain ⟨j, hFirstCond, hSum, hCubic, hEstimate⟩ := exists_automorphy_factor2 cn k inner_frame_apply_eq_matrix_sum red periodLinearMap homogeneous4 bp sl guardedPhi fg congruence_level_transfer D H φ N N s s' b
-  exact ⟨q, j, q0, hQAux, hSum, hFirstCond, fun M w f F => hCubic _ _ w f (dvd_mul_right 3 M) (t M) (hLtMulDivSucc.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)), hEstimate⟩
-end PureShimura2.hDivMulLe.logDisc
+  exact ⟨q, j, q0, hQAux, hSum, hFirstCond, fun M w f F => hCubic _ _ w f (dvd_mul_right 3 M) (t M) (ModelValuationsAndHeights.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)), hEstimate⟩
+end PureShimura2.ModularFunctionBounds.logDisc

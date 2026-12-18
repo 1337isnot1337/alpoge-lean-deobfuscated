@@ -1,7 +1,7 @@
 /- Reading edition
-Defines slot labels, rotated points and row schedules for the square step, proving that
-split constraint systems are equivalent to the original equalities with linear row-count
-and exact potential bounds.
+Splits constraints into residual and 4×4 blocks for n ≤ z. Matching pair counts give the
+schedule equivalence. With μ.2 ≤ 8·quarterMin, the row sum is ≤ 3∑n and each row is ≤ 2K if n ≤
+K. The potential splits into a residual square sum over 640 and endpoint cut weight over 1279.
 -/
 
 module
@@ -21,39 +21,39 @@ open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
-variable {D depth4 X Λ W : Type} [Fintype D] [Fintype depth4] [Fintype X] {z : ℕ} [Fact (2 ≤ z)]
+variable {D ExtraLabel X Λ W : Type} [Fintype D] [Fintype ExtraLabel] [Fintype X] {z : ℕ} [Fact (2 ≤ z)]
 
-abbrev squareCoords (D depth4 : Type) := D × ExtendedLabel D depth4 × ExtendedLabel D depth4
+abbrev squareCoords (D ExtraLabel : Type) := D × ExtendedLabel D ExtraLabel × ExtendedLabel D ExtraLabel
 
 section cells
-variable (cl : squareCoords D depth4 → Bool → Fin z → Λ) (g : TaggedIndex D depth4)
+variable (cl : squareCoords D ExtraLabel → Bool → Fin z → Λ) (g : TaggedIndex D ExtraLabel)
 def slotLabels : Fin 4 → Fin z → Λ := ![cl (falseTaggedIndex g) false, cl (trueTaggedIndex g) false,
     cl (falseTaggedIndex g) true, cl (trueTaggedIndex g) true]
-def widthFactor (s : ℕ × ℕ) (v : Fin 4) (p : ℕ) : Λ := slotLabels cl g v (.ofNat z (p + (![s.1, s.2, s.1, s.2] v - quarterMin s * 4)))
+def segmentLabels (s : ℕ × ℕ) (v : Fin 4) (p : ℕ) : Λ := slotLabels cl g v (.ofNat z (p + (![s.1, s.2, s.1, s.2] v - quarterMin s * 4)))
 def rowSlot (b : Bool) (p : Fin 5) (s : Bool) : Fin 4 :=
   cond s (![sideVertex (!b) false false, sideVertex (!b) true false, 2, 2, 3] p) (![0, 2, 0, 0, 1] p)
-abbrev squareSlot (D depth4 Λ : Type) (z : ℕ) := Λ ⊕ (TaggedIndex D depth4 × Fin 4) × Bool × Fin z
-def slotOf (b : Bool) (s : ℕ × ℕ) (p : Fin 5) (t : Bool) (j : Fin z) : squareSlot D depth4 Λ z :=
+abbrev squareSlot (D ExtraLabel Λ : Type) (z : ℕ) := Λ ⊕ (TaggedIndex D ExtraLabel × Fin 4) × Bool × Fin z
+def slotOf (b : Bool) (s : ℕ × ℕ) (p : Fin 5) (t : Bool) (j : Fin z) : squareSlot D ExtraLabel Λ z :=
   let v := rowSlot b p t
-  let u := cond t (.inl (widthFactor cl g s v j)) (.inr ((g, v), false, j))
+  let u := cond t (.inl (segmentLabels cl g s v j)) (.inr ((g, v), false, j))
   ![u, u, .inr ((g, v), true, j), .inl (slotLabels cl g v j), .inl (slotLabels cl g v j)] p
 end cells
 
-variable (π : D → Equiv.Perm X) (cl : squareCoords D depth4 → Bool → Fin z → Λ) (n : squareCoords D depth4 → X → ℕ)
-def rotatedPoint (g : TaggedIndex D depth4) (v : Fin 4) (o : X) : X × ExtendedLabel D depth4 :=
+variable (π : D → Equiv.Perm X) (cl : squareCoords D ExtraLabel → Bool → Fin z → Λ) (n : squareCoords D ExtraLabel → X → ℕ)
+def rotatedPoint (g : TaggedIndex D ExtraLabel) (v : Fin 4) (o : X) : X × ExtendedLabel D ExtraLabel :=
     (fourPermutations π g v o, coordinateFamily g v)
-lemma rotatedPoint_injective (g : TaggedIndex D depth4) (v) : (rotatedPoint π g v).Injective := fun _ _ h =>
+lemma rotatedPoint_injective (g : TaggedIndex D ExtraLabel) (v) : (rotatedPoint π g v).Injective := fun _ _ h =>
     (fourPermutations π g v).injective (congrArg Prod.fst h)
-def pairCounts (o : X) (g : TaggedIndex D depth4) : ℕ × ℕ := (n (falseTaggedIndex g) o, n (trueTaggedIndex g) o)
-def combined_hypotheses (a : X × ExtendedLabel D depth4 → Λ → W) : Prop :=
-  (∀ (k : ResidualIndex D depth4) o (j : Fin z), j < n k o →
+def pairCounts (o : X) (g : TaggedIndex D ExtraLabel) : ℕ × ℕ := (n (falseTaggedIndex g) o, n (trueTaggedIndex g) o)
+def residualConstraints (a : X × ExtendedLabel D ExtraLabel → Λ → W) : Prop :=
+  (∀ (k : ResidualIndex D ExtraLabel) o (j : Fin z), j < n k o →
     a (o, k.1.2.1) (cl k false j) = a (π k.1.1 o, k.1.2.2) (cl k true j)) ∧
   ∀ g o, (∀ j : Fin z, j < n (falseTaggedIndex g) o - quarterMin (pairCounts n o g) * 4 →
       a (rotatedPoint π g 0 o) (slotLabels cl g 0 j) = a (rotatedPoint π g 2 o) (slotLabels cl g 2 j)) ∧
     ∀ j : Fin z, j < n (trueTaggedIndex g) o - quarterMin (pairCounts n o g) * 4 →
       a (rotatedPoint π g 1 o) (slotLabels cl g 1 j) = a (rotatedPoint π g 3 o) (slotLabels cl g 3 j)
-def cmFieldPropertiesProof (a : X × ExtendedLabel D depth4 → Λ → W) (g : TaggedIndex D depth4) (o : X) (j : ℕ) : Fin 4 → Fin 4 → W :=
-  blockEntry (widthFactor cl g (pairCounts n o g)) j fun v => a (rotatedPoint π g v o)
+def segmentBlockValues (a : X × ExtendedLabel D ExtraLabel → Λ → W) (g : TaggedIndex D ExtraLabel) (o : X) (j : ℕ) : Fin 4 → Fin 4 → W :=
+  blockEntry (segmentLabels cl g (pairCounts n o g)) j fun v => a (rotatedPoint π g v o)
 
 variable {π cl n}
 lemma forall_lt_split {a m : ℕ} (h : m ≤ a) (h' : a ≤ z) (P : Fin z → Prop) : (∀ j : Fin z, j < a → P j) ↔
@@ -65,19 +65,19 @@ lemma forall_lt_mul_four {c : ℕ} (hc : c ≤ z) (P : ℕ → Prop) :
     (∀ p < c * 4, P p) ↔ ∀ j : Fin z, j < c → ∀ r : Fin 4, P (r + 4 * j) :=
   ⟨fun H j hj r => H _ (by have := r.2; omega), fun H p hp => by
     simpa [Nat.mod_add_div] using H ⟨p / 4, by omega⟩ (by dsimp only; omega) ⟨p % 4, by omega⟩⟩
-lemma quarter_le_counts (o : X) (g : TaggedIndex D depth4) : quarterMin (pairCounts n o g) * 4 ≤
+lemma quarter_le_counts (o : X) (g : TaggedIndex D ExtraLabel) : quarterMin (pairCounts n o g) * 4 ≤
     n (falseTaggedIndex g) o ∧ quarterMin (pairCounts n o g) * 4 ≤ n (trueTaggedIndex g) o :=
   le_min_iff.1 (quarterMin_mul_le (pairCounts n o g))
 
-lemma constraints_iff_split (hn : ∀ k o, n k o ≤ z) (a : X × ExtendedLabel D depth4 → Λ → W) :
-    (∀ k o (j : Fin z), j < n k o → a (normalize_permutation_endpoints π k.1 false o, cond false k.2.2 k.2.1) (cl k false j) =
-      a (normalize_permutation_endpoints π k.1 true o, cond true k.2.2 k.2.1) (cl k true j)) ↔
-    combined_hypotheses π cl n a ∧ ∀ u : (TaggedIndex D depth4 × X) × Fin z, u.2 < quarterMin (pairCounts n u.1.2 u.1.1) →
-      cmFieldPropertiesProof π cl n a u.1.1 u.1.2 u.2 0 = cmFieldPropertiesProof π cl n a u.1.1 u.1.2 u.2 2 ∧
-      cmFieldPropertiesProof π cl n a u.1.1 u.1.2 u.2 1 = cmFieldPropertiesProof π cl n a u.1.1 u.1.2 u.2 3 := by
-  rw [index_partition_bijective.surjective.forall, Sum.forall, Sum.forall, combined_hypotheses, and_assoc]
+lemma constraints_iff_split (hn : ∀ k o, n k o ≤ z) (a : X × ExtendedLabel D ExtraLabel → Λ → W) :
+    (∀ k o (j : Fin z), j < n k o → a (condPerm π k.1 false o, cond false k.2.2 k.2.1) (cl k false j) =
+      a (condPerm π k.1 true o, cond true k.2.2 k.2.1) (cl k true j)) ↔
+    residualConstraints π cl n a ∧ ∀ u : (TaggedIndex D ExtraLabel × X) × Fin z, u.2 < quarterMin (pairCounts n u.1.2 u.1.1) →
+      segmentBlockValues π cl n a u.1.1 u.1.2 u.2 0 = segmentBlockValues π cl n a u.1.1 u.1.2 u.2 2 ∧
+      segmentBlockValues π cl n a u.1.1 u.1.2 u.2 1 = segmentBlockValues π cl n a u.1.1 u.1.2 u.2 3 := by
+  rw [index_partition_bijective.surjective.forall, Sum.forall, Sum.forall, residualConstraints, and_assoc]
   refine and_congr Iff.rfl ?_
-  simp only [Prod.forall (α := TaggedIndex D depth4 × X), Prod.forall (β := X), ← forall_and]
+  simp only [Prod.forall (α := TaggedIndex D ExtraLabel × X), Prod.forall (β := X), ← forall_and]
   refine forall_congr' fun g => forall_congr' fun o => ?_
   rw [forall_and, forall_and, forall_and]
   have k := quarter_le_counts (n := n) o g
@@ -87,40 +87,40 @@ lemma constraints_iff_split (hn : ∀ k o, n k o ≤ z) (a : X × ExtendedLabel 
   simp only [funext_iff, imp_and, forall_and]
   rfl
 
-abbrev squareSite (D depth4 Λ : Type) (z : ℕ) := (ExtendedLabel D depth4 × ExtendedLabel D depth4) × squareSlot D depth4 Λ z
+abbrev squareSite (D ExtraLabel Λ : Type) (z : ℕ) := (ExtendedLabel D ExtraLabel × ExtendedLabel D ExtraLabel) × squareSlot D ExtraLabel Λ z
 variable (cl) in
-def plainRow (m : ResidualIndex D depth4 → ℕ) (b b' : Bool) (k : ResidualIndex D depth4) (p : Fin 5) :
-    Control z (squareSite D depth4 Λ z) :=
+def plainRow (m : ResidualIndex D ExtraLabel → ℕ) (b b' : Bool) (k : ResidualIndex D ExtraLabel) (p : Fin 5) :
+    Control z (squareSite D ExtraLabel Λ z) :=
   (if p = 0 then m (swapResidualIndex b b' k) else 0, (false, true), fun t j =>
     (cond t (swapLabel b' k.1.2.2, k.1.2.2) (swapLabel b k.1.2.1, k.1.2.1), .inl (cl (swapResidualIndex b b' k) t j)))
 variable (cl) in
-def gadgetRow (μ : TaggedIndex D depth4 → rowProfile) (b : Bool) (g : TaggedIndex D depth4) (p : Fin 5) :
-    Control z (squareSite D depth4 Λ z) :=
+def gadgetRow (μ : TaggedIndex D ExtraLabel → rowProfile) (b : Bool) (g : TaggedIndex D ExtraLabel) (p : Fin 5) :
+    Control z (squareSite D ExtraLabel Λ z) :=
   (routedValue b (μ (permuteTaggedIndex b p g)) p, sd b p, fun t j =>
     ((coordinateFamily (permuteTaggedIndex b p g) (rowSlot b p t), swapLabel b (coordinateFamily
         (permuteTaggedIndex b p g) (rowSlot b p t))), slotOf cl (permuteTaggedIndex b p g) b (μ
         (permuteTaggedIndex b p g)).1 p t j))
 variable (π cl n) in
-def rowSchedule (μ : X → TaggedIndex D depth4 → rowProfile) (op : X →
-    Bool) (q : ResidualIndex D depth4 ⊕ TaggedIndex D depth4) (p : Fin 5) (o : X) : Control z (squareSite D depth4 Λ z) :=
+def rowSchedule (μ : X → TaggedIndex D ExtraLabel → rowProfile) (op : X →
+    Bool) (q : ResidualIndex D ExtraLabel ⊕ TaggedIndex D ExtraLabel) (p : Fin 5) (o : X) : Control z (squareSite D ExtraLabel Λ z) :=
   q.elim (fun k => plainRow cl (n · o) (op o) (op (π k.1.1 o)) k p) fun g => gadgetRow cl (μ o) (op o) g p
 variable (π) in
-def squarePoint (b : Bool) (x : X × ExtendedLabel D depth4) : X × ExtendedLabel D depth4 × ExtendedLabel D depth4 :=
-    (extendedKey π (swapLabel b x.2) x.1, x.2, swapLabel b x.2)
+def squarePoint (b : Bool) (x : X × ExtendedLabel D ExtraLabel) : X × ExtendedLabel D ExtraLabel × ExtendedLabel D ExtraLabel :=
+    (extendedPerm π (swapLabel b x.2) x.1, x.2, swapLabel b x.2)
 variable (π cl n) in
-def scheduleConstraints (μ : X → TaggedIndex D depth4 → rowProfile) (op : X → Bool) (a : X × ExtendedLabel D depth4 →
-    squareSlot D depth4 Λ z → W) : Prop :=
-  combined_hypotheses π cl n (fun x l => a x (.inl l)) ∧ ∀ g o, auxConsistent (!op o) (quarterMin (μ o g).1)
-      ((μ o g).2 !op o) (widthFactor cl g (μ o g).1)
+def scheduleConstraints (μ : X → TaggedIndex D ExtraLabel → rowProfile) (op : X → Bool) (a : X × ExtendedLabel D ExtraLabel →
+    squareSlot D ExtraLabel Λ z → W) : Prop :=
+  residualConstraints π cl n (fun x l => a x (.inl l)) ∧ ∀ g o, auxConsistent (!op o) (quarterMin (μ o g).1)
+      ((μ o g).2 !op o) (segmentLabels cl g (μ o g).1)
     fun v l => a (rotatedPoint π g v o) (l.map id ((g, v), ·))
 
-variable {μ : X → TaggedIndex D depth4 → rowProfile} {op : X → Bool}
-lemma schedule_iff (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (a : X → squareSite D depth4 Λ z → W) :
+variable {μ : X → TaggedIndex D ExtraLabel → rowProfile} {op : X → Bool}
+lemma schedule_iff (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (a : X → squareSite D ExtraLabel Λ z → W) :
     (∀ q o p (j : Fin z), j < (rowSchedule π cl n μ op q p o).1 →
       a (endpointPermutation π q (rowSchedule π cl n μ op q p o).2.1.1 o) ((rowSchedule π cl n μ op q p o).2.2 false j) =
         a (endpointPermutation π q (rowSchedule π cl n μ op q p o).2.1.2 o) ((rowSchedule π cl n μ op q p o).2.2 true j)) ↔
     scheduleConstraints π cl n μ op fun x l => a (squarePoint π (op x.1) x).1 ((squarePoint π (op x.1) x).2, l) := by
-  rw [scheduleConstraints, combined_hypotheses, and_assoc]
+  rw [scheduleConstraints, residualConstraints, and_assoc]
   refine Sum.forall.trans (and_congr ?_ ?_)
   · rw [forall_comm, iff_comm, forall_comm]
     refine forall_congr' fun o => ?_
@@ -134,12 +134,12 @@ lemma schedule_iff (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (a : X → squ
     simp only [rowSchedule, gadgetRow, Sum.elim_inr, reorient_involutive _ _ g, hμ, auxConsistent]
     cases h : op o <;>
       simp [h, hμ, Fin.forall_fin_succ, permuteTaggedIndex, sd, rowSlot, coordinateFamily, fourPermutations,
-          endpointPermutation, extendedKey, falseTaggedIndex, trueTaggedIndex, slotOf, sideVertex, routedValue,
+          endpointPermutation, extendedPerm, falseTaggedIndex, trueTaggedIndex, slotOf, sideVertex, routedValue,
           squarePoint, rotatedPoint, pairCounts] <;>
       simp [swapLabel] <;> tauto
 
-lemma sum_squareCoords_split {M : Type} [AddCommMonoid M] (f : squareCoords D depth4 → M) :
-    ∑ k, f k = ∑ k : ResidualIndex D depth4, f k + (∑ g, f (falseTaggedIndex g) + ∑ g, f (trueTaggedIndex g)) := by
+lemma sum_squareCoords_split {M : Type} [AddCommMonoid M] (f : squareCoords D ExtraLabel → M) :
+    ∑ k, f k = ∑ k : ResidualIndex D ExtraLabel, f k + (∑ g, f (falseTaggedIndex g) + ∑ g, f (trueTaggedIndex g)) := by
   rw [← index_partition_bijective.sum_comp, Fintype.sum_sum_type, Fintype.sum_sum_type]; rfl
 
 lemma rowCount_le {K : ℕ} (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (hr : ∀ o g row, (μ o g).2 row ≤ 8 * quarterMin (μ o g).1)
@@ -158,7 +158,7 @@ lemma sum_rowCount_le (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (hr : ∀ o
   refine sum_le_sum fun o _ => ?_
   rw [Fintype.sum_sum_type, sum_squareCoords_split, mul_add]
   refine add_le_add ?_ ?_
-  · rw [← (swapResidualIndex_involutive (op o) fun k => op (π k o)).bijective.sum_comp fun k : ResidualIndex D depth4 => n k o]
+  · rw [← (swapResidualIndex_involutive (op o) fun k => op (π k o)).bijective.sum_comp fun k : ResidualIndex D ExtraLabel => n k o]
     simp [rowSchedule, plainRow]; omega
   · simp only [rowSchedule, gadgetRow, Sum.elim_inr]
     rw [sum_comm, sum_congr rfl fun p _ => (reorient_involutive (op o) p).bijective.sum_comp fun g =>
@@ -167,10 +167,10 @@ lemma sum_rowCount_le (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (hr : ∀ o
     have a := quarter_le_counts (n := n) o g; have b := hr o g !op o
     simp [routedValue, hμ, pairCounts, Fin.sum_univ_five] at a b ⊢; omega
 
-abbrev convolveMatrix (q : ResidualIndex D depth4 ⊕ TaggedIndex D depth4) : ℕ := q.elim (fun _ => 640) fun _ => 1279
+abbrev replicationWeight (q : ResidualIndex D ExtraLabel ⊕ TaggedIndex D ExtraLabel) : ℕ := q.elim (fun _ => 640) fun _ => 1279
 
-lemma sum_rowPotential_eq (o : X) : ∑ q, (∑ p, ((rowSchedule π cl n μ op q p o).effectiveLength : ℝ)) ^ 2 / convolveMatrix q =
-    (∑ k : ResidualIndex D depth4, (n k o : ℝ) ^ 2) / 640 + endpointCutWeight (μ o) (op o) / 1279 := by
+lemma sum_rowPotential_eq (o : X) : ∑ q, (∑ p, ((rowSchedule π cl n μ op q p o).effectiveLength : ℝ)) ^ 2 / replicationWeight q =
+    (∑ k : ResidualIndex D ExtraLabel, (n k o : ℝ) ^ 2) / 640 + endpointCutWeight (μ o) (op o) / 1279 := by
   rw [Fintype.sum_sum_type]
   congr 1
   · conv_rhs => rw [← (swapResidualIndex_involutive (op o) fun k => op (π k o)).bijective.sum_comp, sum_div]

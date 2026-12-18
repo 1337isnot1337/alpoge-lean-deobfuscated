@@ -48,7 +48,7 @@ variable {N : Type} [SizedIndex N] {K : Type} [Field K] {Q : PartitionPath N →
 theorem exists_expr_of_generated {M : FiniteRankModel.{u} K} {F : PartitionPath N → M.F} {A : Finset N} {ι : Type} [Fintype ι] {S : M.Sub ι}
     (hS : SubmoduleModel.Generated (supportedSteps Q F A) ι S) : ∃ w : LatticeExpr K ({x // Q x} × ℝ) ι, w.eval (stepAt Q F) = S ∧
       ∀ (M' : FiniteRankModel.{u} K) (F' : PartitionPath N → M'.F) (𝒰 : Set (M'.Sub Unit)),
-        (∀ x a, Q x → x.Adapted2 A → (F' x).step a ∈ 𝒰) → SubmoduleModel.Generated 𝒰 ι (w.eval (stepAt Q F')) := by
+        (∀ x a, Q x → x.AdaptedTo A → (F' x).step a ∈ 𝒰) → SubmoduleModel.Generated 𝒰 ι (w.eval (stepAt Q F')) := by
   induction hS with
   | gen hU =>
     obtain ⟨x, a, hx, hA, rfl⟩ := hU

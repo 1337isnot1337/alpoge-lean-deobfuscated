@@ -88,9 +88,9 @@ theorem fourPointAbcBound_of_le {C : ℝ} (hC : 777 ≤ C) : d.FourPointAbcBound
   rw [hLogAbsDiv] at hHeightBound
   have hb := h.le_ack_five_factorial_add d hHeightBound
   have hab' := h.four_point_height_bound d (disjointPrimeEvaluationBound_of_ge d (le_refl 200))
-  have hg := SupportReduction.adjustedDegree_sections_large_degree h.residue_zero_iff_exists_nsmul d ν (show 2 * h.residue_zero_iff_exists_nsmul.degree2 ≤ 2 * E.degree2 by rw [hcAux8, hTotalRadius]; omega)
-  have hH : h.residue_zero_iff_exists_nsmul.H = 1 := rfl
-  have h3 : ∑ v, -d.adjustedD ν (h.residue_zero_iff_exists_nsmul.z v) = -(d.adjustedD ν (E.z 0) + d.adjustedD ν (E.z 1) + d.adjustedD ν (E.z 2)) := by
+  have hg := SupportReduction.adjustedDegree_sections_large_degree h.threeBranchSupportData d ν (show 2 * h.threeBranchSupportData.degree2 ≤ 2 * E.degree2 by rw [hcAux8, hTotalRadius]; omega)
+  have hH : h.threeBranchSupportData.H = 1 := rfl
+  have h3 : ∑ v, -d.adjustedD ν (h.threeBranchSupportData.z v) = -(d.adjustedD ν (E.z 0) + d.adjustedD ν (E.z 1) + d.adjustedD ν (E.z 2)) := by
     rw [Fin.sum_univ_three]; simp only [neg_add]; rfl
   rw [hH, h3] at hg
   have hm := four_point_error_le_cubic_log hR₀ hR₁ hTotalRadius

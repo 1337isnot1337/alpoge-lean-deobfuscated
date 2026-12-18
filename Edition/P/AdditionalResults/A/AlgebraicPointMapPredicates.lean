@@ -26,7 +26,7 @@ def IsAlgebraicPointMap {A : AbelianVariety3 K} {B : AbelianVariety3 F} (φ : Ge
   ∃ f : pullback A.X.hom (specMap2 (algebraMap K AlgNumbers)) ⟶ B.X.left,
     f ≫ B.X.hom = pullback.snd _ _ ≫ specMap2 (algebraMap F AlgNumbers) ∧
     ∀ (P : GeometricPoint2 A) (s : Spec (.of AlgNumbers) ⟶ pullback A.X.hom (specMap2 (algebraMap K AlgNumbers))),
-      s ≫ pullback.fst _ _ = P.exists_morphism_of_point_map → s ≫ pullback.snd _ _ = 𝟙 _ → (φ P).exists_morphism_of_point_map = s ≫ f
+      s ≫ pullback.fst _ _ = P.schemeHom → s ≫ pullback.snd _ _ = 𝟙 _ → (φ P).schemeHom = s ≫ f
 
 structure IsGaloisAlgebraicPointMap {A B : AbelianVariety3 K} (φ : GeometricPoint2 A →+ GeometricPoint2 B) : Prop where
   alg : IsAlgebraicPointMap φ

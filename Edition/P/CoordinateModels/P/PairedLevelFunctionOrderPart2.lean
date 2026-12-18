@@ -21,12 +21,12 @@ theorem fixedByStabilizer_fibreInterp {Z : SampleDomain → Γ} {C : Finset (One
     (hy : ∀ v ∈ C, Invariant2 Z (y v)) (s) : Invariant2 Z (fibreInterp p C y s) :=
   (stabilizer_fixed_closed_projective_op Z).fib C y s hy
 
-def importedPlaneHeightTheorem (x y : LevelFunction W n) (s : OnePoint (ZMod p)) (E : SampleDomain → ZMod (p ^ n) × ZMod (p ^ n)) : W.M.F :=
+def pairedComponent (x y : LevelFunction W n) (s : OnePoint (ZMod p)) (E : SampleDomain → ZMod (p ^ n) × ZMod (p ^ n)) : W.M.F :=
   component2 x y (fun ω => (E ω).1) (fun ω => (E ω).2) s
 
 theorem exists_model_for_weighted_support (n : ℕ) (s : OnePoint (ZMod p)) :
     ∃ e : ZMod (p ^ n) × ZMod (p ^ n) ≃+ ZMod (p ^ n) × ZMod (p ^ n),
-      ∀ x y : LevelFunction W n, importedPlaneHeightTheorem x y s = fun E => eq_zero_of_zsmul_eq_zero x y (e ∘ E) := by
+      ∀ x y : LevelFunction W n, pairedComponent x y s = fun E => pairSum x y (e ∘ E) := by
   cases s with
   | infty => exact ⟨AddEquiv.prodComm, fun _ _ => rfl⟩
   | coe t =>
@@ -36,25 +36,25 @@ theorem exists_model_for_weighted_support (n : ℕ) (s : OnePoint (ZMod p)) :
       fun _ _ => rfl⟩
 
 variable {x y x' y' : LevelFunction W n}
-theorem eqv_shiftedPair (hx : Eqv x) (hy : Eqv y) (s) : Eqv (importedPlaneHeightTheorem x y s) := fun g E hE => by
+theorem eqv_shiftedPair (hx : Eqv x) (hy : Eqv y) (s) : Eqv (pairedComponent x y s) := fun g E hE => by
   obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
   rw [he]
   exact eqv_product hx hy g _ (hE.comp (uniform_fibers_equiv e.toEquiv))
 
 variable [W.IsDense]
-theorem inFixedPolar_shiftedPair (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (s) {E} (hE : Uniform2 E) : InFixedPolar (importedPlaneHeightTheorem x y s E) := by
+theorem inFixedPolar_shiftedPair (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (s) {E} (hE : Uniform2 E) : InFixedPolar (pairedComponent x y s E) := by
   obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
   rw [he]
   exact (symmetric_product hx hy).outputNode _ (hE.comp (uniform_fibers_equiv e.toEquiv))
 
 theorem shiftedPair_mono (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : Eqv y') (h₁ : Le x x')
-    (h₂ : Le y y') (s) : Le (importedPlaneHeightTheorem x y s) (importedPlaneHeightTheorem x' y' s) := by
+    (h₂ : Le y y') (s) : Le (pairedComponent x y s) (pairedComponent x' y' s) := by
   obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
   rw [he, he]
   exact le_comp_addEquiv e (product_mono hx hy hx' hy' h₁ h₂)
 
 theorem le_left_of_shiftedPair_le (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : EquivariantPolarFamily y') {s}
-    (h : Le (importedPlaneHeightTheorem x y s) (importedPlaneHeightTheorem x' y' s)) : Le x x' := by
+    (h : Le (pairedComponent x y s) (pairedComponent x' y' s)) : Le x x' := by
   obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
   rw [he, he] at h
   exact le_left_of_product_le hx hy hx' hy' (le_of_comp_addEquiv e h)

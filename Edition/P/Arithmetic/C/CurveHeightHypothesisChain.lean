@@ -33,7 +33,7 @@ structure QuadraticRecursion.Good (Δ : QuadraticRecursion K L) (g : ℕ) (x : P
   ord : x.ord2 Δ.u = 1
   reg : ∀ i, x.1 (Δ.w i) ≤ 1
   sys : IsQuadraticRecursion Δ.u (fun i => x.ev (Δ.w i)) Δ.q Δ.w
-  pole : ∀ k ∈ Set.Icc (2 * g) (4 * g + 1), Δ.z k ∈ combinedStageValue (k • point2 x) ∧ Δ.z k * Δ.u ^ k ∈ Set.range Δ.w ∧
+  pole : ∀ k ∈ Set.Icc (2 * g) (4 * g + 1), Δ.z k ∈ riemannRochSpace (k • point2 x) ∧ Δ.z k * Δ.u ^ k ∈ Set.range Δ.w ∧
     x.ev (Δ.z k * Δ.u ^ k) = 1
 
 def QuadraticRecursion.SupportedIn (Δ : QuadraticRecursion K L) (g : ℕ) (x : Place2 K L) (y : Fin m → Place2 K L) (b : Set K) : Prop :=
@@ -42,7 +42,7 @@ def QuadraticRecursion.SupportedIn (Δ : QuadraticRecursion K L) (g : ℕ) (x : 
 def IsDistinctPoints (x : Place2 K L) (y : Fin m → Place2 K L) : Prop := x ∉ Set.range y ∧ Function.Injective y
 
 def hasScaledPoleExpansions (g : ℕ) (x : Place2 K L) (y : Fin m → Place2 K L) (t : L) (z : ℕ → L) (b : Set K) : Prop := ∀ J, IsCompatibleExpansion x t J →
-  ∀ k ∈ Set.Icc (2 * g) (4 * g), z k ∈ combinedStageValue (k • point2 x) ∧ (J (z k)).coeff (-k) = 1 ∧ (∀ n, (J (z k)).coeff n ∈ b) ∧
+  ∀ k ∈ Set.Icc (2 * g) (4 * g), z k ∈ riemannRochSpace (k • point2 x) ∧ (J (z k)).coeff (-k) = 1 ∧ (∀ n, (J (z k)).coeff n ∈ b) ∧
     ∀ j, (y j).ev (z k) ∈ b
 
 section
@@ -60,9 +60,9 @@ end
 section
 variable {W : ValuationSubring K} {f : L} {Q : Fin m → Place2 K L} (ν : MarkedReductionData W f Q) (i : Fin m)
 
-abbrev markedSubring : Subring L := (ν.points9 i).compare_of_coordinate_dependence f
+abbrev markedSubring : Subring L := (ν.points9 i).localizedCoordinateSubring f
 
-abbrev isAboveMarked (P : Place2 K L) : Prop := compare_of_coordinate_dependence W f (compositeValuationSubring W P) = markedSubring ν i
+abbrev isAboveMarked (P : Place2 K L) : Prop := localizedCoordinateSubring W f (compositeValuationSubring W P) = markedSubring ν i
 
 end
 
@@ -84,7 +84,7 @@ structure IsLaurentParametrization (A : Subalgebra F F⸨X⸩) (ψ : A →+* L) 
   param : x.ord2 τ = 1
   lead : ∀ a, x.ord2 (ψ a) = a.1.order ∧ x.ev (ψ a / τ ^ a.1.order) = algebraMap F K a.1.leadingCoeff
   reg : ∀ a, ∀ P ≠ x, P.1 (ψ a) ≤ 1
-  span : ∀ k : ℕ, combinedStageValue (k • point2 x) ≤ Submodule.span K (Set.range ψ)
+  span : ∀ k : ℕ, riemannRochSpace (k • point2 x) ≤ Submodule.span K (Set.range ψ)
 
 structure IsPairEmbedding (P : Pair F) (ι : P.C.field →+* L) (x : Place2 K L) (y : Fin m → Place2 K L) : Prop where
   const : ∀ c, ι (algebraMap F _ c) = algebraMap K L (algebraMap F K c)
@@ -113,7 +113,7 @@ structure IsUltraproductPointMap (π : (∀ k, Place2 (E k) (L k)) → Place2 K 
   inj : ∀ P P', π P = π P' ↔ ∀ᶠ k in 𝒰, P k = P' k
   val : ∀ P (z : M) w (n : ℤ), z = ℓ w → ((π P).1 z ≤ exp n ↔ ∀ᶠ k in 𝒰, (P k).1 (w k) ≤ exp n)
   ev : ∀ P (z : M) w, z = ℓ w → (π P).ev z = e fun k => (P k).ev (w k)
-  pole : ∀ P (z : M) w (n : ℕ), z = ℓ w → (z ∈ combinedStageValue (n • point2 (π P)) ↔ ∀ᶠ k in 𝒰, w k ∈ combinedStageValue (n • point2 (P k)))
+  pole : ∀ P (z : M) w (n : ℕ), z = ℓ w → (z ∈ riemannRochSpace (n • point2 (π P)) ↔ ∀ᶠ k in 𝒰, w k ∈ riemannRochSpace (n • point2 (P k)))
 
 end
 
@@ -141,8 +141,8 @@ def Reduction2 : Prop := forallKernelExpansion fun {K L} _ _ _ x u J => ∀ (d :
   (∀ P ≠ x, P.1 φ ≤ exp (C P)) → (J (φ / d u)).coeff (-1) = 0
 
 def LaurentCoeffSurjectivity : Prop := forallKernelExpansion fun {K L} _ _ _ x u J => ∀ (d : Derivation K L L) C, d ≠ 0 → IsDerivationDivisor d C → ∀ (k : ℕ)
-  (a : Fin k → K), (∀ φ ∈ combinedStageValue C, ∑ i, a i * (J (φ / d u)).coeff i = 0) →
-    ∃ z ∈ combinedStageValue (k • point2 x), ∀ i : Fin k, (J z).coeff (-i - 1) = a i
+  (a : Fin k → K), (∀ φ ∈ riemannRochSpace C, ∑ i, a i * (J (φ / d u)).coeff i = 0) →
+    ∃ z ∈ riemannRochSpace (k • point2 x), ∀ i : Fin k, (J z).coeff (-i - 1) = a i
 
 def ExtensionProperty : Prop := ∀ (K V : Type) [Field K] [AddCommGroup V] [Module K V] (W : ValuationSubring K) (n : ℕ)
   (l : Dual K V) (l' : Fin n → Dual K V), (∀ v, l v = 0 ∨ ∃ i, W.valuation (l v) ≤ W.valuation (l' i v)) →
@@ -156,8 +156,8 @@ def quadraticRecursionBounds : Prop := ∀ (K : Type) [Field K] [CharZero K] (n 
       ∀ i, ∀ l ≠ 0, ‖χ ((w i).coeff l)‖ ≤ 1
 
 def System : Prop := ForallTranscendental fun {K L} _ _ _ W f => ∀ (x : Place2 K L) (u : L), u ≠ 0 →
-  (∀ z ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W x), centerAt x z / u ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W x)) → ∀ s : Finset L, (∀ z ∈ s, z ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W x)) →
-    ∃ (n : ℕ) (w : Fin n → L) (q : Fin n → Fin n → Fin n → K), ↑s ⊆ Set.range w ∧ (∀ i, w i ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W x)) ∧
+  (∀ z ∈ localizedCoordinateSubring W f (compositeValuationSubring W x), centerAt x z / u ∈ localizedCoordinateSubring W f (compositeValuationSubring W x)) → ∀ s : Finset L, (∀ z ∈ s, z ∈ localizedCoordinateSubring W f (compositeValuationSubring W x)) →
+    ∃ (n : ℕ) (w : Fin n → L) (q : Fin n → Fin n → Fin n → K), ↑s ⊆ Set.range w ∧ (∀ i, w i ∈ localizedCoordinateSubring W f (compositeValuationSubring W x)) ∧
       (∀ i a a', q i a a' ∈ W) ∧ IsQuadraticRecursion u (fun i => x.ev (w i)) q w
 
 def Estimates15 : Prop := forallKernelExpansion fun {K _} _ _ _ _ _ J => ∀ z, ∃ s : Finset K,
@@ -165,13 +165,13 @@ def Estimates15 : Prop := forallKernelExpansion fun {K _} _ _ _ _ _ J => ∀ z, 
 
 def markedLocalData : Prop := forallNodalMarked fun {K L} _ _ _ {W f _ Q} ν i => ((Q i).ord2 (centerAt (Q i) f) = 1 ∧
   centerAt (Q i) f ∈ markedSubring ν i ∧ (ν.points9 i).2.ord2 ((ν.points9 i).1.reduce2 (centerAt (Q i) f)) = 1) ∧
-  (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = markedSubring ν i → b = ν.points9 i) ∧
+  (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = markedSubring ν i → b = ν.points9 i) ∧
   (∀ z, z ∈ markedSubring ν i ↔ z ∈ (ν.points9 i).1.V ∧ ∀ P : Place2 K L, isAboveMarked ν i P → P.1 z ≤ 1) ∧
   (∀ P, isAboveMarked ν i P → P.ord2 (centerAt P f) = 1 ∧ (P ≠ Q i → P.1 (centerAt (Q i) f) = 1 ∧ P ∉ Set.range Q)) ∧
   ∀ z ∈ markedSubring ν i, (Q i).ev z ∈ W ∧ centerAt (Q i) z / centerAt (Q i) f ∈ markedSubring ν i ∧
     (ν.points9 i).2.1 ((ν.points9 i).1.reduce2 z) ≤ 1 ∧ (W.valuation ((Q i).ev z) < 1 ↔ (ν.points9 i).2.1 ((ν.points9 i).1.reduce2 z) < 1)
 
-def ResidueDegreeBound : Prop := forallNodalMarked fun {K L} _ _ _ {_ _ _ _} ν i => ∀ (D : Divisor3 K L), ∀ z ∈ combinedStageValue D, (ν.points9 i).1.V.valuation z = 1 →
+def ResidueDegreeBound : Prop := forallNodalMarked fun {K L} _ _ _ {_ _ _ _} ν i => ∀ (D : Divisor3 K L), ∀ z ∈ riemannRochSpace D, (ν.points9 i).1.V.valuation z = 1 →
   (∀ P, isAboveMarked ν i P → D P = 0) → (ν.points9 i).2.ord2 ((ν.points9 i).1.reduce2 z) ≤ D.degree
 
 def markedExpansionValuation : Prop := forallNodalMarked fun {_ _} _ _ _ {W f _ Q} ν i => ∀ J, IsCompatibleExpansion (Q i) (centerAt (Q i) f) J → ∀ z ∈ markedSubring ν i,
@@ -179,28 +179,28 @@ def markedExpansionValuation : Prop := forallNodalMarked fun {_ _} _ _ _ {W f _ 
     (ν.points9 i).2.1 ((ν.points9 i).1.reduce2 z) ≤ exp (-n : ℤ)
 
 def LocalGermData : Prop := forallNodalMarked fun {K L} _ _ _ {W f _ Q} _ i => ∀ J, IsCompatibleExpansion (Q i) (centerAt (Q i) f) J → ∀ k : ℕ,
-  2 * genus2 K L ≤ k → ∃ z ∈ combinedStageValue (k • point2 (Q i)), (J z).coeff (-k) = 1 ∧ ∀ l ≤ 0, (J z).coeff l ∈ W
+  2 * genus2 K L ≤ k → ∃ z ∈ riemannRochSpace (k • point2 (Q i)), (J z).coeff (-k) = 1 ∧ ∀ l ≤ 0, (J z).coeff l ∈ W
 
 def IsogenyLiftStatement : Prop := forallNodalMarked fun {_ _} _ _ _ {W f _ Q} ν i => ∀ J, IsCompatibleExpansion (Q i) (centerAt (Q i) f) J → ∀ k : ℕ,
-  ∀ z ∈ combinedStageValue (k • point2 (Q i)), (∀ l ≤ 0, (J z).coeff l ∈ W) → z * centerAt (Q i) f ^ k ∈ markedSubring ν i ∧ ∀ j, (Q j).ev z ∈ W
+  ∀ z ∈ riemannRochSpace (k • point2 (Q i)), (∀ l ≤ 0, (J z).coeff l ∈ W) → z * centerAt (Q i) f ^ k ∈ markedSubring ν i ∧ ∀ j, (Q j).ev z ∈ W
 
 def ResidueValueExists : Prop := ForallNodalReduction fun {_ L} _ _ _ {W f _ _} ν => ∀ (c : Preliminaries5 W f) (b : GoodReductionData L W), b.1 ∈ residualTranscendenceLocus W f → b ∉ ν.N →
   (∀ V ∈ residualTranscendenceLocus W f, V ≠ b.1 → 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) →
   2 * b.1.g + ν.componentBranchCount b.1 ≤ (c.E b.1).degree ∨ b.1.g = 0 ∧ (c.E b.1).degree = 0 ∧
-    (∀ a ∈ ν.N, ∀ a' ∈ ν.N, a.1 = b.1 → a'.1 = b.1 → a.compare_of_coordinate_dependence f = a'.compare_of_coordinate_dependence f → a = a') →
-  ∃ z ∈ combinedStageValue c.D, (∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) ∧ b.2.1 (b.1.reduce2 z) = exp (c.E b.1 b.2)
+    (∀ a ∈ ν.N, ∀ a' ∈ ν.N, a.1 = b.1 → a'.1 = b.1 → a.localizedCoordinateSubring f = a'.localizedCoordinateSubring f → a = a') →
+  ∃ z ∈ riemannRochSpace c.D, (∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) ∧ b.2.1 (b.1.reduce2 z) = exp (c.E b.1 b.2)
 
 def ExistsIntegralDerivativeForm : Prop := forallNodalMarked fun {K L} _ _ _ {W f m Q} ν i => ν.IsStable2 → 3 < 2 * genus2 K L + m →
-  ∀ (d : Derivation K L L) C, d ≠ 0 → IsDerivationDivisor d C → ∃ η ∈ combinedStageValue (16 • (C + ∑ j, point2 (Q j) - point2 (Q i))),
+  ∀ (d : Derivation K L L) C, d ≠ 0 → IsDerivationDivisor d C → ∃ η ∈ riemannRochSpace (16 • (C + ∑ j, point2 (Q j) - point2 (Q i))),
     (∀ V ∈ residualTranscendenceLocus W f, η / d f ^ 16 ∈ V.V) ∧ IsSubringUnit (markedSubring ν i) (η / d f ^ 16)
 
 def DerivativeQuotientIntegrality : Prop := ForallNodalReduction fun {K L} _ _ _ {W f _ Q} ν => ν.HasSimpleMarkedFibersAndDivisor → ν.IsStable2 → ∀ (d : Derivation K L L) C, d ≠ 0 →
-  IsDerivationDivisor d C → ∀ η ∈ combinedStageValue (16 • (C + ∑ j, point2 (Q j))), (∀ V ∈ residualTranscendenceLocus W f, η / d f ^ 16 ∈ V.V) →
+  IsDerivationDivisor d C → ∀ η ∈ riemannRochSpace (16 • (C + ∑ j, point2 (Q j))), (∀ V ∈ residualTranscendenceLocus W f, η / d f ^ 16 ∈ V.V) →
     ∀ (V : ResidualTranscendentalValuation L W) t, HasTranscendentalResidue K V.V t → η / d t ^ 16 ∈ V.V
 
 def MainBounds : Prop := ForallRationalValuation fun {K} L _ _ _ W => ∀ (m : ℕ) (x : Place2 K L) (y : Fin m → Place2 K L) (d : Derivation K L L) C,
   IsDistinctPoints x y → 2 < 2 * genus2 K L + m → d ≠ 0 → IsDerivationDivisor d C → ∃ Δ : QuadraticRecursion K L, Δ.Good (genus2 K L) x ∧
-    Δ.SupportedIn (genus2 K L) x y W ∧ ∃ η ∈ combinedStageValue (16 • (C + ∑ j, point2 (y j))), (compositeValuationSubring W x).valuation (η / d Δ.u ^ 16) = 1 ∧
+    Δ.SupportedIn (genus2 K L) x y W ∧ ∃ η ∈ riemannRochSpace (16 • (C + ∑ j, point2 (y j))), (compositeValuationSubring W x).valuation (η / d Δ.u ^ 16) = 1 ∧
       ∀ (V : ResidualTranscendentalValuation L W) t, HasTranscendentalResidue K V.V t → η / d t ^ 16 ∈ V.V
 
 def sizeCriterion : Prop := ForallDerivationSystems fun {_ L} _ _ _ {_ _} S => ∀ (U : ValuationSubring L) γ κ, S.IsAdmissibleLogWidth U γ →
@@ -273,7 +273,7 @@ def IsAdapted4 : Prop := ∀ N : ℕ, 0 < N → ∃ c : ℝ, forallNumberFieldBa
     DivisorHeightLe2 g I (finrank ℚ F * (h + c))
 
 def HeightBound2 : Prop := ∀ N : ℕ, 0 < N → ∃ c : ℝ, forallNumberFieldBase fun F K L _ _ _ _ _ _ => ∀ (m n : ℕ) (x : Place2 K L)
-  (y : Fin m → Place2 K L) (t : L) T h (α : Fin n → F), t ∈ combinedStageValue (point2 x) → x.ord2 t = -1 → IsDistinctPoints x y → (∃ i i', α i ≠ α i') →
+  (y : Fin m → Place2 K L) (t : L) T h (α : Fin n → F), t ∈ riemannRochSpace (point2 x) → x.ord2 t = -1 → IsDistinctPoints x y → (∃ i i', α i ≠ α i') →
   (∀ i, ∃ j, algebraMap F K (α i) = (y j).ev t) → (∀ Δ ∈ T, Δ.Good 0 x) → hasSmallHeightValues 0 x y t⁻¹ T N h →
     diffHeight2 α ≤ finrank ℚ F * (h + c)
 
@@ -282,7 +282,7 @@ def regularSubalgebraData : Prop := forallNumberFieldBase fun F K L _ _ _ _ _ _ 
     m = finrank F (regularOff2 j ⧸ I) ∧ ∀ a ∈ I, ∀ i, (y i).1 (ψ a) < 1
 
 def GenusZeroModelProperty : Prop := forallNumberFieldBase fun F K L _ _ _ _ _ _ => ∀ (P : Pair F) ι (m : ℕ) (x : Place2 K L) (y : Fin m → Place2 K L) u f,
-  IsPairEmbedding P ι x y → P.IsPolynomial2 u f → P.C.genus2 = 0 ∧ ι u ∈ combinedStageValue (point2 x) ∧ x.ord2 (ι u) = -1 ∧
+  IsPairEmbedding P ι x y → P.IsPolynomial2 u f → P.C.genus2 = 0 ∧ ι u ∈ riemannRochSpace (point2 x) ∧ x.ord2 (ι u) = -1 ∧
     (Function.Injective fun j => (y j).ev (ι u)) ∧ ∀ a : K, aeval a f = 0 ↔ ∃ j, a = (y j).ev (ι u)
 
 def ModelExistence : Prop := ∀ (Φ : WeilFamily2) (m : ℕ) (F K : Type) [Field F] [NumberField F] [Field K] [IsAlgClosed K]

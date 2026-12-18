@@ -82,7 +82,7 @@ def PolynomialEncodingCompleteness : Prop :=
       ∀ t ∈ c, ∃ m ∈ f.support, ∀ i : Fin n, t.1.getD i 0 = m i) ∧
     ∀ (n : ℕ) (l : List SparsePoly) (f : MvPolynomial (Fin n) ℤ),
       f ∈ Ideal.ofList (l.map (SparsePoly.toMvPolynomial2 n)) →
-      ∃ cs : List SparsePoly, cs.length = l.length ∧ (SparsePoly.add_sub_identity (cs.zip l)).toMvPolynomial2 n = f
+      ∃ cs : List SparsePoly, cs.length = l.length ∧ (SparsePoly.sumProducts (cs.zip l)).toMvPolynomial2 n = f
 
 def MinimalPrimePowerMultiplier : Prop :=
   ∀ (R : Type) [CommRing R] [IsNoetherianRing R] (I P : Ideal R), P ∈ I.minimalPrimes →

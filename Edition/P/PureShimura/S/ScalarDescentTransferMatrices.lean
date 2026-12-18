@@ -8,11 +8,11 @@ import P.PureShimura.S.ScalarDescentControlData
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Finset SubmoduleModel PureShimura2.L PureShimura2.Top.U Polynomial
 open NormedSpace (exp)
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum AdmissibleExtension Pair)
-open hPowDiv2 (hPolar GaussianFiltrationData)
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 ad_mulVec_of_mem map_ad_intertwine ratVecCast_single_one)
 variable {F : Type} [Field F] [NumberField F] {D₀ D : Datum2} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ} {ω : F →+* SquareMatrix D.n ℚ} {ε : SquareMatrix D₀.n F}
   {G : Matrix (Fin D₀.n) (Fin D.n) F} {y₀ : Vec2 D₀.n ℝ} {y v : Vec2 D.n ℝ}
@@ -32,7 +32,7 @@ theorem DescentData3.pp (h : v ∈ D.pp y) : G.map τ *ᵥ v ∈ D₀.pp (point2
   obtain ⟨w, rfl⟩ := h
   exact ⟨G.map τ *ᵥ w, by simp only [mulVecLin_apply, mulVec_mulVec, g.ad (y₀ := y₀)]⟩
 theorem DescentData3.mem_hom_iff_intertwines (h₀ : y₀ ∈ D₀.X) (h₁ : reindexRat ι y₀ ∈ D.X) (h : y ∈ D.X) : point2 ε G y₀ τ y ∈ D₀.X := by
-  obtain ⟨v, -, rfl, -⟩ := hPowDiv2.A.exists_nonzero_coeff h₁ h
+  obtain ⟨v, -, rfl, -⟩ := SubdataAndModularForms.A.exists_nonzero_coeff h₁ h
   have a := mem_intertwiner_iff.1 (exp_pair_mem (mem_intertwiner_iff.2 (map_ad_intertwine τ g.l v) :) :)
   have b := mem_intertwiner_iff.1 (exp_pair_mem (mem_intertwiner_iff.2 (show (1 - ε.map τ) * 0 = PureShimura2.ad D₀.L ℝ (G.map τ *ᵥ v) * (1 - ε.map τ) by
     rw [mul_zero, ← mem_centralizer_iff3.1 (g.slotOf τ), ← ad_mulVec_of_mem (g.slotOf τ), mulVec_mulVec, g.one_sub_map_mul_map_eq_zero, zero_mulVec, ad_zero]) :) :)
@@ -74,7 +74,7 @@ theorem DescentData3.hPolar (g : DescentData3 D₀ D ι ω ε G) : v ⬝ᵥ Pure
     hPolar D (reindexRat ι y₀) v = ∑ i, hPolar D₀ y₀ (G.map (τ i) *ᵥ v) := by
   have k : ∀ D : Datum2, PureShimura2.killingMatrix2 D.L ℝ = realSquareMatrix (PureShimura2.killingMatrix2 D.L ℚ) := fun D => Matrix.ext fun _ _ => (Rat.cast_intCast _).symm
   refine ⟨by simpa only [mul_one, k, g.killingMatrix2] using descended_form_apply_eq_sum hτ (X := 1) (Y := fun _ => 1) (by simp) v v, ?_⟩
-  simp only [hPowDiv2.hPolar, Datum2.twistedKillingForm, ← mul_neg, k, g.killingMatrix2]
+  simp only [SubdataAndModularForms.hPolar, Datum2.twistedKillingForm, ← mul_neg, k, g.killingMatrix2]
   refine descended_form_apply_eq_sum hτ (fun i => ?_) v v
   have := mem_intertwiner_iff.2 (g.ad (y := reindexRat ι y₀) (y₀ := y₀) (τ i))
   rw [g.exists_point5] at this
@@ -94,7 +94,7 @@ namespace SquareAdjoinWitness
 variable (V : SquareAdjoinWitness ε G ρ₀ a₀ η P s j ρ a) {A : SquareMatrix m₀ F} {c : SquareMatrix m ℚ}
 include V
 theorem hCommute16 (h : Commute A (hqMem3 F a₀)) : Commute A η := commute_of_mem_adjoin h (mem_adjoin_of_mem_adjoin_mul_self V.a2)
-theorem countable_algebraicClosure_rat {b : SquareMatrix m₀ ℚ} (h : a₀ * b = b * a₀) : Commute (hqMem3 F b) η := V.hCommute16 (Commute.map h.symm (paired_bounds_of_height_and_growth F))
+theorem countable_algebraicClosure_rat {b : SquareMatrix m₀ ℚ} (h : a₀ * b = b * a₀) : Commute (hqMem3 F b) η := V.hCommute16 (Commute.map h.symm (ratMatrixAlgHom F))
 theorem r' (x : Vec2 D.n ℚ) : (linearCombo2 F ρ₀ (G *ᵥ padicVal F x), ∑ k, x k • ρ k) ∈ UniformPowerComparison P := progression2.2 (by rw [ratMatrix_sum_smul_eq_repCombination]; exact ratio_scalar_descends (fun k => progression2.1 (V.r k)) _)
 theorem intertwine_rep_map (τ : F →+* ℝ) (x) : P.map τ * rhoCombination ρ x = rhoCombination ρ₀ (G.map τ *ᵥ x) * P.map τ :=
   ratio_scalar_descends (R := ℝ) (fun k => (embedding_intertwines τ (V.r k)).trans (by rw [map_ringHom_repCombination]; rfl)) x
@@ -197,16 +197,16 @@ theorem pair2 {σ : F →+* ℝ} (n : σ j < 0) {z} (hz : ∀ i, P.map (τ i) * 
   have d := V.det p
   refine ⟨fun i k => ⟨V.v.huSpec3 (sub_pair_mem (mul_le_pow_add5 (V.r i) (V.r k)) (mul_le_pow_add5 (V.r k) (V.r i))) (V.r' fun l => D.L.c i l k) ?_,
     sk _ _ (V.r i) (repCombination_transpose_skew p _), V.v.stabilizer_proj_eq_of_cond_indep V.a (V.r i) ((repCombination_commute_center p _).symm.smul_left s)⟩, ⟨?_, d, sk _ _ V.a (by
-      rw [transpose_smul, smul_mul_assoc, cast_transpose_mul_eq_neg_of_skew p.cm.2.2.1, mul_smul_comm, smul_neg]), exists_torsion_mul_eval_ne_zero (V.scaleParameter p n).1 (V.scaleParameter p n).2, ?_, hzAdjoin, ω (s ^ 2 * j),
+      rw [transpose_smul, smul_mul_assoc, cast_transpose_mul_eq_neg_of_skew p.cm.2.2.1, mul_smul_comm, smul_neg]), irreducible_minpoly_of_isUnit_adjoin (V.scaleParameter p n).1 (V.scaleParameter p n).2, ?_, hzAdjoin, ω (s ^ 2 * j),
       (g.lieCenter _).2 ⟨_, rfl⟩, fun i => V.v.huSpec3 (V.r' _) (mul_le_pow_add5 V.A_comp_add (V.r i)) ?_, fun w m => ?_⟩, fun i => ⟨(nonsing_inv_mul_eq_one i).1, (nonsing_inv_mul_eq_one i).2.1, (nonsing_inv_mul_eq_one i).2.2.1,
       hIdem i, adjoin_eq_ev (he i) (he i) ((castMatrix_mul6 _ᵀ _).symm.trans ((congrArg _ (p.inv i).2.2.2.2.1).trans (castMatrix_mul6 _ _))),
-      V.v.stabilizer_proj_eq_of_cond_indep V.a (he i) ((Commute.map (hInvProp i) (paired_bounds_of_height_and_growth F)).smul_left s), fun x => ?_⟩, fun i y hy f => ?_,
+      V.v.stabilizer_proj_eq_of_cond_indep V.a (he i) ((Commute.map (hInvProp i) (ratMatrixAlgHom F)).smul_left s), fun x => ?_⟩, fun i y hy f => ?_,
     p.prop.imp fun q h => ⟨h.1, fun i y hy f v => V.boundedCoannihilator hτ p g he ht f₀ fun k => h.2 i _ (g.mem_hom_iff_intertwines _ h₀ h₁ hy) (fixed_by_involution_preserved _ (ht i) (f₀ i) f).2⟩,
     Nat.cast_injective ((trace_eq_rank_of_idempotent4 (hIdem 0)).symm.trans (rk.trans (trace_eq_rank_of_idempotent4 (hIdem 1)))), ?_, _, h₁, fun i => (nonsing_inv_mul_eq_one i).2.2.2, totalVariationDistance⟩
   · rw [show padicVal F _ = ad D.L F (Pi.single i 1) *ᵥ Pi.single k 1 by ext; simp [ad, padicVal, Pi.single_apply], mulVec_mulVec, g.l, ← mulVec_mulVec,
       repCombination_bracket p, mulVec_single_one, mulVec_single_one]; rfl
   · rw [coordForm, ← transpose_map, transpose_mul, transpose_mul, transpose_transpose, show (hqMem3 F backMap)ᵀ = -hqMem3 F backMap from
-      (congrArg (hqMem3 F) p.cm.1).trans (map_neg (paired_bounds_of_height_and_growth F) _), Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
+      (congrArg (hqMem3 F) p.cm.1).trans (map_neg (ratMatrixAlgHom F) _), Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
     exact Matrix.map_neg _ (map_neg _) _
   · rw [descended_form_mul_eq_sum hτ hz, coordForm_real_sum hτ, mul_sum, ← sum_add_distrib]
     exact sum_eq_zero fun i _ => by
@@ -244,4 +244,4 @@ theorem pair2 {σ : F →+* ℝ} (n : σ j < 0) {z} (hz : ∀ i, P.map (τ i) * 
   rw [hx, mulVec_mulVec, (V.hCommute16 (commute_of_mem_adjoin rfl m).symm).eq, ← mulVec_mulVec, show A *ᵥ _ = _ from u, mulVec_mulVec, V.v.fix]
 end SquareAdjoinWitness
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

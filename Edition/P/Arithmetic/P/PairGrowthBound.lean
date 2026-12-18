@@ -1,6 +1,6 @@
 /- Reading edition
-Proves a growth-function statement for a pair, coordinate tuple, and field point by
-unpacking growth monotonicity and constructing an auxiliary witness structure.
+Either a bounded polynomial vanishes on the selected coordinates of the point,
+or the specialization lifts to a rational point with controlled algebraic data.
 -/
 
 module
@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.ProofSteps
 open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7 ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
 
-theorem pair_growth_bound : SpecialisationStep := by
+theorem specialisation_step : SpecialisationStep := by
   classical
   intro G G' hL hEstimates hC hPAux g P T hBControl F _ y hy
   have hG := hL.1
@@ -38,7 +38,7 @@ theorem pair_growth_bound : SpecialisationStep := by
     refine ⟨?_, fun x hx => alg_of_size_mono2 hg1 ((Set.Finite.mem_toFinset hfin).mp hx)⟩
     rw [← Set.ncard_eq_toFinset_card _ hfin]
     exact hcFin
-  obtain ⟨h, hhProp, hhBound, hPoint⟩ := hPAux E _ (Fin (P.M + 1)) P.x hfin.toFinset hParams P.auxProof hBounded
+  obtain ⟨h, hhProp, hhBound, hPoint⟩ := hPAux E _ (Fin (P.M + 1)) P.x hfin.toFinset hParams P.coordinatesGenerateField hBounded
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHDeg, hHBound, hHVanish⟩ := hEstimates.2.2.2.2.2.2.2.2.1 E (G (G (g + 1))) (Fin (P.M + 1)) P.x T h rfl
       (fun l => alg_of_size_mono2 ((by omega : g ≤ g + 1).trans (hg1.trans ((Nat.le_add_right _ 2).trans

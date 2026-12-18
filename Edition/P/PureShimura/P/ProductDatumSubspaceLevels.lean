@@ -14,7 +14,7 @@ namespace PureShimura2.Top.ProductDatumLevels
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.TranscendenceData PureShimura2.LinearGroup PureShimura2.LinearGroup.HeightBoundedSubspaces
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat)
 
-theorem exists_poly_level_bound_sup_inf (gatherAt : AdaptedPolynomialBasis) (smul_of_isIntegral : QuadraticProjectionBound) (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (E : Datum2) (N₀ : ℕ) : ∃ k : ℕ, ∀ y (A B G H : ShiftedBaseIndex E.n) X,
+theorem exists_poly_level_bound_sup_inf (gatherAt : AdaptedPolynomialBasis) (smul_of_isIntegral : QuadraticProjectionBound) (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (E : Datum2) (N₀ : ℕ) : ∃ k : ℕ, ∀ y (A B G H : RationalSubspace E.n) X,
     (∀ U ∈ [A, B, G, H], E.TorsionMatrixCompatibility U y ∧ ∃ N ≤ X + N₀, E.PrimePowerOrbitLocalSpec U N) → E.TorsionMatrixCompatibility ((A ⊔ B ⊔ G) ⊓ H) y →
       ∃ N ≤ (X + 2) ^ k, E.PrimePowerOrbitLocalSpec ((A ⊔ B ⊔ G) ⊓ H) N := by
   obtain ⟨c, PP, hc, R⟩ := gatherAt E
@@ -39,10 +39,10 @@ theorem exists_poly_level_bound_sup_inf (gatherAt : AdaptedPolynomialBasis) (smu
     Submodule.map_id] at this
   exact ⟨N, nb.trans (hk _), this⟩
 
-variable {D D' : Datum2} {U : ShiftedBaseIndex D.n} {V : ShiftedBaseIndex D'.n} {y : Vec2 D.n ℝ} {y' : Vec2 D'.n ℝ} {W : Submodule ℚ (Vec2 D.n ℚ × Vec2 D'.n ℚ)} {N : ℕ}
+variable {D D' : Datum2} {U : RationalSubspace D.n} {V : RationalSubspace D'.n} {y : Vec2 D.n ℝ} {y' : Vec2 D'.n ℝ} {W : Submodule ℚ (Vec2 D.n ℚ × Vec2 D'.n ℚ)} {N : ℕ}
 theorem compat_iff : D.TorsionMatrixCompatibility U y ↔ y ∈ D.X ∧ D.Sub U ∧ ∀ x ∈ U, ∀ φ : ℝ →ₗ[ℚ] ℚ, ad D.L ℚ (φ ∘ y) *ᵥ x ∈ U := by
   simp only [TorsionMatrixCompatibility, mem_real_span_iff_rho_add_central, functional_comp_ad_mulVec]
-def blockProjectionMatrix (W : Submodule ℚ (Vec2 D.n ℚ × Vec2 D'.n ℚ)) : ShiftedBaseIndex (prodDatum D D').n := W.map (concatLinear ℚ)
+def blockProjectionMatrix (W : Submodule ℚ (Vec2 D.n ℚ × Vec2 D'.n ℚ)) : RationalSubspace (prodDatum D D').n := W.map (concatLinear ℚ)
 theorem injective_embed : Function.Injective (concatLinear ℚ (n := D.n) (n' := D'.n)) := fun _ _ e => Prod.ext_iff.2 ((concat_inj_iff _ _ _ _).1 e)
 theorem blockProjection_sup (W' : Submodule ℚ (Vec2 D.n ℚ × Vec2 D'.n ℚ)) : blockProjectionMatrix W ⊔ blockProjectionMatrix W' = blockProjectionMatrix (W ⊔ W') := (Submodule.map_sup W W' (concatLinear ℚ)).symm
 theorem blockProjection_inf (W' : Submodule ℚ (Vec2 D.n ℚ × Vec2 D'.n ℚ)) : blockProjectionMatrix W ⊓ blockProjectionMatrix W' = blockProjectionMatrix (W ⊓ W') := (Submodule.map_inf (concatLinear ℚ) injective_embed).symm
@@ -71,7 +71,7 @@ theorem level_fst_of_level_prod (h : (prodDatum D D').PrimePowerOrbitLocalSpec (
   refine ⟨b, ((concat_inj_iff _ _ _ _).1 (e.trans (castVec_concat b b'))).1 ▸ m.1, fun x hx => ?_⟩
   have := (killing_pairing_concat a b 0 b' x 0).symm.trans (o _ ⟨(x, 0), ⟨hx, zero_mem _⟩, rfl⟩)
   rwa [mulVec_zero, dotProduct_zero, add_zero] at this⟩
-theorem level_bot_prod_of_level (h : D'.PrimePowerOrbitLocalSpec V N) : (prodDatum D D').PrimePowerOrbitLocalSpec (blockProjectionMatrix ((⊥ : ShiftedBaseIndex D.n).prod V)) N := ⟨h.1, fun a => by
+theorem level_bot_prod_of_level (h : D'.PrimePowerOrbitLocalSpec V N) : (prodDatum D D').PrimePowerOrbitLocalSpec (blockProjectionMatrix ((⊥ : RationalSubspace D.n).prod V)) N := ⟨h.1, fun a => by
   obtain ⟨a, a', rfl⟩ := exists_concat_eq (n := D.n) (n' := D'.n) a
   obtain ⟨b, m, o⟩ := h.2 a'
   refine ⟨hJT 0 b, ⟨(matrixCentralizer 0, matrixCentralizer b), ⟨funext fun _ => Int.cast_zero, m⟩, (castVec_concat 0 b).symm⟩, ?_⟩
@@ -102,8 +102,8 @@ theorem main_theorem6 (gatherAt : AdaptedPolynomialBasis) (smul_of_isIntegral : 
   let K := LinearMap.ker α.mulVecLin
   have hXGood : ∀ y ∈ D.X, D.IsAdmissibleExtension (D.lieCenter K) y := fun y h => ⟨h, lieCenter_isSub, mem_center_span_of_ad_eq_zero fun x hx => hAlpha.ker x hx y h⟩
   have no : ∀ y ∈ D.X, (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix α.mulVecLin.graph) (hJT y (realMatrix α *ᵥ y + z)) ∧
-      (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix ((⊥ : ShiftedBaseIndex D.n).prod T)) (hJT y (realMatrix α *ᵥ y + z)) ∧
-      (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix ((D.lieCenter K).prod (⊥ : ShiftedBaseIndex D'.n))) (hJT y (realMatrix α *ᵥ y + z)) := fun y h => by
+      (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix ((⊥ : RationalSubspace D.n).prod T)) (hJT y (realMatrix α *ᵥ y + z)) ∧
+      (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix ((D.lieCenter K).prod (⊥ : RationalSubspace D'.n))) (hJT y (realMatrix α *ᵥ y + z)) := fun y h => by
     have h' := hAlpha.mem y h
     refine ⟨compat_product_of_stable h h' (fun p a q b => ?_) fun q b φ => ?_, compat_prod_of_compat (PrimeFiltrationFamily.bot_compatible h) (compat_iff.2 ⟨h', fun t a t' b => ?_,
       fun t a φ => ?_⟩), compat_prod_of_compat (compatible_of_admissible (hXGood y h)) (PrimeFiltrationFamily.bot_compatible h')⟩
@@ -131,7 +131,7 @@ theorem main_theorem6 (gatherAt : AdaptedPolynomialBasis) (smul_of_isIntegral : 
       exact Submodule.mem_sup_left (show α *ᵥ _ ∈ V from e ▸ a1.2.1 u a u' a')⟩,
     mem_real_span_iff_rho_add_central.2 fun φ => ⟨mem_real_span_iff_rho_add_central.1 (hXGood y h).2.2 φ, show α *ᵥ _ ∈ V ⊔ T from eq_sub_of_add_eq (hPhiAffine φ y).symm ▸
       sub_mem (Submodule.mem_sup_left (mem_real_span_iff_rho_add_central.1 a1.2.2 φ)) (Submodule.mem_sup_right (hPartnerMem φ))⟩⟩
-  have e : (blockProjectionMatrix α.mulVecLin.graph ⊔ blockProjectionMatrix ((⊥ : ShiftedBaseIndex D.n).prod V) ⊔ blockProjectionMatrix ((⊥ : ShiftedBaseIndex D.n).prod T)) ⊓ blockProjectionMatrix ((D.lieCenter K).prod ⊥) =
+  have e : (blockProjectionMatrix α.mulVecLin.graph ⊔ blockProjectionMatrix ((⊥ : RationalSubspace D.n).prod V) ⊔ blockProjectionMatrix ((⊥ : RationalSubspace D.n).prod T)) ⊓ blockProjectionMatrix ((D.lieCenter K).prod ⊥) =
       blockProjectionMatrix (U.prod ⊥) := by
     rw [blockProjection_sup, blockProjection_sup, blockProjection_inf]
     refine congrArg blockProjectionMatrix (Submodule.ext fun p => ⟨fun ⟨a, b⟩ => ⟨⟨b.1, ?_⟩, b.2⟩, fun ⟨a, b⟩ => ⟨?_, a.1, b⟩⟩)

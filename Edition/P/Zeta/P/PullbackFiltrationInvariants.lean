@@ -106,16 +106,16 @@ theorem finite_preimage_singleton (t : OnePoint (PrimeFieldClosure p)) : (projec
   | infty => exact Set.mem_insert _ _
   | coe v =>
     refine Set.mem_insert_of_mem _ ⟨v, ?_, rfl⟩
-    have hs' : ratio_const_of_sq_eq ((liftPoly12 f).eval v) ((liftPoly12 g).eval v) = t := hs
+    have hs' : projectiveRatio ((liftPoly12 f).eval v) ((liftPoly12 g).eval v) = t := hs
     show (targetPolynomial t (liftPoly12 f) (liftPoly12 g)).IsRoot v
     induction t using OnePoint.rec with
     | infty =>
-      unfold ratio_const_of_sq_eq at hs'
+      unfold projectiveRatio at hs'
       split_ifs at hs' with h
       · exact h
       · exact absurd hs' (OnePoint.coe_ne_infty _)
     | coe w =>
-      unfold ratio_const_of_sq_eq at hs'
+      unfold projectiveRatio at hs'
       split_ifs at hs' with h
       · exact absurd hs' (OnePoint.infty_ne_coe _)
       · have hw : (liftPoly12 g).eval v / (liftPoly12 f).eval v = w := OnePoint.coe_injective hs'

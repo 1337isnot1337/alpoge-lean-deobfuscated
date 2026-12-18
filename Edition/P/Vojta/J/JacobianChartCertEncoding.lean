@@ -78,7 +78,7 @@ lemma aeval_jacobian_mul_adjugate {K : Type} [Field K] [CharZero K] {a n : ℕ} 
     _ = if r = c then 1 else 0 := by
         rw [h, ← mul_assoc, hunit, one_mul]
 
-def encodePoly (hL : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) : SearchProcedure2 := (exists_representation_with_support hL f).choose
+def encodePoly (hL : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) : SignedPolynomialCode := (exists_representation_with_support hL f).choose
 
 lemma poly_val_encode_poly (hL : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) :
     toPolynomial4 (encodePoly hL f) = f :=
@@ -106,7 +106,7 @@ lemma encode_poly_vars_check (hL : SignedPolynomialCorrectness) (f : MvPolynomia
     (hf : ∀ i ∈ f.vars, i < B ∨ i ∈ L) : (encodePoly hL f).usesAllowedVariables B L = true := by
   classical
   have hm := (exists_representation_with_support hL f).choose_spec.2
-  simp only [SearchProcedure2.usesAllowedVariables, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+  simp only [SignedPolynomialCode.usesAllowedVariables, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
     List.contains_iff_mem]
   intro m hmSupp i hi
   refine hf i ((mem_vars_iff_mem_support i).2 ⟨_, hm m hmSupp, ?_⟩)
@@ -215,7 +215,7 @@ lemma encode_chart_cert_equations_vanish (hL : SignedPolynomialCorrectness) {K :
     rw [chart_var_slot_inr, ← hk] at h1 h2
     have hq : toPolynomial4 [(false, [b + 2 * (k : ℕ), b + 2 * (k : ℕ) + 1]), (true, [])] =
         X (b + 2 * (k : ℕ)) * X (b + 2 * (k : ℕ) + 1) - 1 := by
-      simp [SearchProcedure2.val, sub_eq_add_neg]
+      simp [SignedPolynomialCode.val, sub_eq_add_neg]
     rw [hq]
     refine ⟨Subalgebra.sub_mem _ (Subalgebra.mul_mem _ (X_mem_supported.2 ?_)
       (X_mem_supported.2 ?_)) (Subalgebra.one_mem _), ?_⟩
@@ -240,10 +240,10 @@ lemma encode_chart_cert_equations_vanish (hL : SignedPolynomialCorrectness) {K :
     have hδ : toPolynomial4 (if rowIdx4 = ci then [(false, [])] else []) = if R = slotIndex then 1 else 0 := by
       by_cases h : rowIdx4 = ci
       · have : R = slotIndex := Fin.ext h
-        simp [h, this, SearchProcedure2.val]
+        simp [h, this, SignedPolynomialCode.val]
       · have : R ≠ slotIndex := fun e => h (congrArg Fin.val e)
-        simp [h, this, SearchProcedure2.val]
-    have hq : toPolynomial4 ((SearchProcedure2.dotProduct2 ((encodeChartCert hL b C degree_blockSum_ge).2.1.map fun l => r.partialDerivative l) c).sub2
+        simp [h, this, SignedPolynomialCode.val]
+    have hq : toPolynomial4 ((SignedPolynomialCode.dotProduct2 ((encodeChartCert hL b C degree_blockSum_ge).2.1.map fun l => r.partialDerivative l) c).sub2
         (if rowIdx4 = ci then [(false, [])] else [])) = rename ι S - if R = slotIndex then 1 else 0 := by
       rw [to_polynomial_sub hL, hδ, hrx, hcx]
       simp only [encodeChartCert, List.map_ofFn]
@@ -270,7 +270,7 @@ lemma encode_chart_cert_equations_vanish (hL : SignedPolynomialCorrectness) {K :
     have hq : toPolynomial4 [(false, [ι (Sum.inr (degree_blockSum_ge T).2.1), tIdx2]), (true, [ι (Sum.inr (degree_blockSum_ge T).1)]),
         (false, [ι (Sum.inr (degree_blockSum_ge T).2.2)])] = X (ι (Sum.inr (degree_blockSum_ge T).2.1)) * X tIdx2 -
           X (ι (Sum.inr (degree_blockSum_ge T).1)) + X (ι (Sum.inr (degree_blockSum_ge T).2.2)) := by
-      simp [SearchProcedure2.val]
+      simp [SignedPolynomialCode.val]
       ring
     rw [hq]
     have hlt : ∀ v, ι v ∈ Set.Iio (b + 2 * (n + C.s)) := fun v => chart_var_slot_lt a n C.s b hab v

@@ -34,14 +34,14 @@ theorem mem_poleMultipleSpace_iff2 (hC : FunctionFieldInputs) {y : K} (hy : y �
   simp only [poleMultipleDivisor_apply hC hy, neg_neg]
 
 theorem divisor_support_subset (hC : FunctionFieldInputs) {y : K} (hy : y ≠ 0) :
-    (isBetweenAt_of_affine L y).support ⊆ (hC.finiteSupport2 L K y hy).toFinset := by
+    (principalDivisor L y).support ⊆ (hC.finiteSupport2 L K y hy).toFinset := by
   intro P hP
   rw [Finsupp.mem_support_iff, principal_divisor_apply2 hC.finiteSupport2 hy] at hP
   rw [Set.Finite.mem_toFinset]
   exact hP
 
 theorem degree_poleMultipleDivisor (hC : FunctionFieldInputs) {y : K} (hy : y ≠ 0) (n : ℕ) :
-    (poleMultipleDivisor n y : Divisor2 L K).indexWeight = n * (isBetweenAt_of_affine L y).poleDegree := by
+    (poleMultipleDivisor n y : Divisor2 L K).indexWeight = n * (principalDivisor L y).poleDegree := by
   have hE : (poleMultipleDivisor n y : Divisor2 L K).support ⊆ (hC.finiteSupport2 L K y hy).toFinset := by
     intro P hP
     rw [Finsupp.mem_support_iff, poleMultipleDivisor_apply hC hy] at hP
@@ -61,7 +61,7 @@ theorem degree_poleMultipleDivisor (hC : FunctionFieldInputs) {y : K} (hy : y �
     ring
 
 theorem exists_pole_of_nonconstant2 (hC : FunctionFieldInputs) {y : K} (hy : ∀ l : L, y ≠ algebraMap L K l) :
-    ∃ Q : Place5 L K, Q.order3 y < 0 ∧ 1 ≤ (isBetweenAt_of_affine L y).poleDegree := by
+    ∃ Q : Place5 L K, Q.order3 y < 0 ∧ 1 ≤ (principalDivisor L y).poleDegree := by
   have hy0 : y ≠ 0 := by simpa using hy 0
   obtain ⟨Q, hQ⟩ := exists_pole_of_nonconstant hC hy
   have hQ' : Q.order3 y < 0 := by
@@ -73,10 +73,10 @@ theorem exists_pole_of_nonconstant2 (hC : FunctionFieldInputs) {y : K} (hy : ∀
   have hQMem : Q ∈ (hC.finiteSupport2 L K y hy0).toFinset := by
     rw [Set.Finite.mem_toFinset]
     exact ne_of_lt hQ'
-  calc (1 : ℤ) ≤ max 0 (-(isBetweenAt_of_affine L y Q)) := by
+  calc (1 : ℤ) ≤ max 0 (-(principalDivisor L y Q)) := by
         rw [principal_divisor_apply2 hC.finiteSupport2 hy0]
         exact le_max_of_le_right (by omega)
-    _ ≤ _ := Finset.single_le_sum (f := fun P => max 0 (-(isBetweenAt_of_affine L y P))) (fun P _ => le_max_left _ _) hQMem
+    _ ≤ _ := Finset.single_le_sum (f := fun P => max 0 (-(principalDivisor L y P))) (fun P _ => le_max_left _ _) hQMem
 
 theorem exists_approx_in_pole_space2 (hC : FunctionFieldInputs) {y : K} (hy : ∀ l : L, y ≠ algebraMap L K l)
     (T : Finset (Place5 L K)) (hT : ∀ P ∈ T, P.OrderAtLeast3 0 y) (h : Place5 L K → K) (hh : ∀ P : Place5 L K, P.OrderAtLeast3 0 (h P)) :
@@ -212,7 +212,7 @@ theorem genus_bound_differential_reduction_holds : GenusBoundAndLiftingReduction
     hLAuxiliary L Ω F b hb f S.ι V.v (hC.poleDegree Ω F f hCK.mem_or_inv_mem3).1 hf _ (hC.finiteDim Ω F _)
   obtain ⟨_, _, hGenusBound⟩ := exists_pole_of_nonconstant2 hC hCK.mem_or_inv_mem3
   have hW : ∀ n : ℕ, 2 * genus2 Ω F ≤ n →
-      (finrank Ω (riemannRochSpace2 Ω (poleMultipleDivisor n f)) : ℤ) = n * (isBetweenAt_of_affine Ω f).poleDegree + 1 - genus2 Ω F := by
+      (finrank Ω (riemannRochSpace2 Ω (poleMultipleDivisor n f)) : ℤ) = n * (principalDivisor Ω f).poleDegree + 1 - genus2 Ω F := by
     intro n hn
     have hg' : (2 * genus2 Ω F : ℤ) ≤ n := by exact_mod_cast hn
     have hNNonneg : (0 : ℤ) ≤ n := by positivity
@@ -220,7 +220,7 @@ theorem genus_bound_differential_reduction_holds : GenusBoundAndLiftingReduction
   have hFiniteSub : ∀ n : ℕ, n₀ ≤ n → ∃ U : Submodule L (∀ i, S.K i), Module.Finite L U ∧
       (∀ q, q ∈ U ↔ (∀ β : S.ComponentPlace, β.2.OrderAtLeast3 (n * min 0 (β.2.order3 (V.red β.1 f))) (q β.1)) ∧
         ∀ β ∈ B, β.2.val (q β.1) = (π β).2.val (q (π β).1)) ∧
-      (finrank L U + B.card + ∑ i, genus2 L (S.K i) : ℤ) = n * ∑ i, (isBetweenAt_of_affine L (V.red i f)).poleDegree + S.n ∧
+      (finrank L U + B.card + ∑ i, genus2 L (S.K i) : ℤ) = n * ∑ i, (principalDivisor L (V.red i f)).poleDegree + S.n ∧
       finrank Ω (riemannRochSpace2 Ω (poleMultipleDivisor n f)) ≤ finrank L U ∧
       (finrank L U ≤ finrank Ω (riemannRochSpace2 Ω (poleMultipleDivisor n f)) → ∀ y ∈ U, ∃ a ∈ riemannRochSpace2 Ω (poleMultipleDivisor n f),
         ∀ i, V.v i a ≤ 1 ∧ V.red i a = y i) := by

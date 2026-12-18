@@ -16,14 +16,14 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g n M : ℕ}
 
 theorem coord_add_slot (l : auxiliaryForms) (b1 : hBOne) {T : CoordinateFamily (g + (n + 1))} (hT : T ∈ siegelBlockMatrices g (n + 1)) (t : ℂ) (k : PreservesUpper g (n + 1) M) :
-    co M (T + firstDiagonalShift g n t) k = ex ((mul_vec_eq_of_cm_fixed_torsion k.1 0 : ℂ) * (t * mul_vec_eq_of_cm_fixed_torsion k.1 0) / 2) * co M T k := by
+    co M (T + firstDiagonalShift g n t) k = ex ((pairIndicator k.1 0 : ℂ) * (t * pairIndicator k.1 0) / 2) * co M T k := by
   obtain ⟨c1, c2, hFiniteness, slotLabels⟩ := add_symm_block_coords l hT (is_symm_smul_single_zero_zero (n := n) t)
   rw [firstDiagonalShift, (((b1 g _).1 _ c1).2.2.2 M k).1, (((b1 g _).1 _ hT).2.2.2 M k).1, c2, hFiniteness, slotLabels, add_mulVec, dotProduct_add,
     add_div, ex_add5, ← mul_assoc, mul_comm]
   congr 3
   simp [smul_mulVec, single_mulVec, dotProduct, Function.update_apply]
 theorem mem_torusLeaf_iff (l : auxiliaryForms) {T T' : CoordinateFamily (g + (n + 1))} (hT : T ∈ siegelBlockMatrices g (n + 1)) :
-    T' ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (hENondegenerate2 n)) T ↔ ∃ t, T' = T + firstDiagonalShift g n t := by
+    T' ∈ lieLocus (modular_uniform_below_budget g (hENondegenerate2 n)) T ↔ ∃ t, T' = T + firstDiagonalShift g n t := by
   rw [(((l.hMatrixInput g _).2.2 T hT).2.2.2.2.2 _ cornerLine_isSymm).2.2.2]
   exact ⟨fun ⟨S, a, b⟩ => let ⟨t, e⟩ := mem_complex_cornerLine_iff.1 a; ⟨t, by rw [b, firstDiagonalShift, e]⟩, fun ⟨t, e⟩ => ⟨_, mem_complex_cornerLine_iff.2 ⟨t, rfl⟩, e⟩⟩
 theorem analytic_along_slot (l : auxiliaryForms) (b1 : hBOne) {T : CoordinateFamily (g + (n + 1))} (hT : T ∈ siegelBlockMatrices g (n + 1)) {f : CoordinateFamily (g + (n + 1)) → ℂ}
@@ -38,7 +38,7 @@ variable (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs
   {D : AsympMonotone g (n + 1) M (hENondegenerate2 n)} {D₀ : AsympMonotone g (n + 1) M ⊥}
 include b hg in
 theorem closed_iff_closed_and_orbit_stable {W : Set (CoordinateFamily (g + (n + 1)))} : F.Closed2 (siegelBlockMatrices g (n + 1)) D.coordForm W ↔
-    F.Closed2 (siegelBlockMatrices g (n + 1)) (F.coordForm (co M)) W ∧ ∀ T ∈ W, scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (hENondegenerate2 n)) T ⊆ W := by
+    F.Closed2 (siegelBlockMatrices g (n + 1)) (F.coordForm (co M)) W ∧ ∀ T ∈ W, lieLocus (modular_uniform_below_budget g (hENondegenerate2 n)) T ⊆ W := by
   have := ((b.hBoundInput3 g _ M c 𝒯 hg _ D).2.1 ⊤).2.1 W
   rwa [Subfield.coe_top] at this
 include G l k b hg in
@@ -78,8 +78,8 @@ theorem subvariety_dim_succ_of_slot {W : Set (CoordinateFamily (g + (n + 1)))} (
   obtain ⟨hSub15, hEq46, hSpec⟩ := (b.hBoundInput3 g _ M c 𝒯 hg _ D).2.1 K
   obtain ⟨p, p1, p2⟩ := (G.f.binaryTag _ _ _ _ _ hFinMod).1 W K hClosed22 (Set.countable_coe_iff.1 hLower8)
   have m := closed_subset_ambient c1 p1
-  have e1 : F.compare_of_coordinate_dependence (siegelBlockMatrices g (n + 1)) (co M) K p = W := (point_closure_subset_of_mem_closed ((hEq46 W).1 hContraction).1 p1).antisymm p2
-  have e2 : D.compare_of_coordinate_dependence K p = W := (point_closure_subset_of_mem_closed hContraction p1).antisymm fun T t => ⟨(p2 t).1, fun f hf => (p2 t).2 f (hSub15 hf)⟩
+  have e1 : F.pointClosureOver (siegelBlockMatrices g (n + 1)) (co M) K p = W := (point_closure_subset_of_mem_closed ((hEq46 W).1 hContraction).1 p1).antisymm p2
+  have e2 : D.pointClosureOver K p = W := (point_closure_subset_of_mem_closed hContraction p1).antisymm fun T t => ⟨(p2 t).1, fun f hf => (p2 t).2 f (hSub15 hf)⟩
   obtain ⟨c₀, h₀⟩ := Function.ne_iff.1 (hFinMod.ne p m)
   have hStep := (((G.f.binaryTag _ _ _ _ _ hFinMod).2 logDetDefect K k2 p m).2 c₀ h₀).2
   have hAdEval := (hSpec p m).2.2.1 k2
@@ -91,12 +91,12 @@ theorem subvariety_dim_succ_of_slot {W : Set (CoordinateFamily (g + (n + 1)))} (
   exact eq_of_forall_le_iff fun j => (hStep j).trans ((k.hRK _ _ K _ _ (hFinMod.ne p m) (hFinMod.ne p m)).1 c₀ h₀ j).symm
 include G l in
 theorem special_of_special_of_orbit_subset {S : Set (CoordinateFamily (g + (n + 1)))} (h : D₀.SpecialSet2 S) {x : CoordinateFamily (g + (n + 1))} (hx : x ∈ siegelBlockMatrices g (n + 1))
-    (s : scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (hENondegenerate2 n)) x ⊆ S) : D.SpecialSet2 S := by
+    (s : lieLocus (modular_uniform_below_budget g (hENondegenerate2 n)) x ⊆ S) : D.SpecialSet2 S := by
   obtain ⟨𝔥, T, a, -, rfl⟩ := h
   obtain ⟨-, nu, mu, -⟩ := ((l.hMatrixInput g _).2.2 x hx).2.2.2.2.2 _ cornerLine_isSymm
   obtain ⟨Dc, Φ, Ξ, ch⟩ := l.dataExists g _ _ x nu
   obtain ⟨hOneLeIOne, hThreeLeTwoPow, hOneLeCo, -, hCubicLeNo⟩ := ch.op
-  obtain ⟨_, ⟨γ, hγ, rfl⟩, y⟩ := l.algebraic g _ _ Dc Φ ((fun γ : SubFamily (g + (n + 1)) => act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔥 T) '' (degree_closure_realization g (n + 1) M : Set _))
+  obtain ⟨_, ⟨γ, hγ, rfl⟩, y⟩ := l.algebraic g _ _ Dc Φ ((fun γ : SubFamily (g + (n + 1)) => act2 γ.1 '' lieLocus 𝔥 T) '' (degree_closure_realization g (n + 1) M : Set _))
     hOneLeIOne (hThreeLeTwoPow.isConnected ⟨0, hOneLeCo⟩) ch.hAnalytic2 ((Set.to_countable _).image _) (by
       rintro _ ⟨γ, hγ, rfl⟩
       obtain ⟨𝔩, cl⟩ := exists_conjugate_lie2 G γ 𝔥
@@ -113,7 +113,7 @@ theorem special_of_special_of_orbit_subset {S : Set (CoordinateFamily (g + (n + 
   refine ⟨𝔥, T, a, (eq_zero_of_posDef_adjoint_trace G l (fixes_low_inv l (fixes_low_of_mem_level_group l hγ)) (lie_conjugacy_inv γ cl)).2.1 _ fun A hA => ?_, rfl⟩
   obtain ⟨Y, hY, rfl⟩ := ((l.hML2 g _).2.2.1 _ A).1 hA
   have e1 := ((l.hPartitionInput g _ _ x nu).2.2.2.1 𝔩 (hMem.left_combined_of_linear_input l)).2.2.1
-  have e2 : eval_smul_of_homogeneous (modular_uniform_below_budget g (hENondegenerate2 n) ⊓ 𝔩) x = eval_smul_of_homogeneous (modular_uniform_below_budget g (hENondegenerate2 n)) x :=
+  have e2 : lieTangentSubspace (modular_uniform_below_budget g (hENondegenerate2 n) ⊓ 𝔩) x = lieTangentSubspace (modular_uniform_below_budget g (hENondegenerate2 n)) x :=
     Submodule.eq_of_le_of_finrank_le (e1.le.trans inf_le_left) (dim_le_inf_of_subset l nu (hMem.left_combined_of_linear_input l) y)
   exact (l.hPartitionInput g _ 𝔩 x (hMem.left_combined_of_linear_input l)).2.2.2.2 Y ((e2.ge.trans e1.le) (corner_mem_tangentImage hY x)).2
 include G l k b hg in
@@ -132,7 +132,7 @@ theorem optimal_transfer_of_slot_invariant (sp : D.Spec) (outSlot : F.hasSpecial
   obtain ⟨_, _, K, -, k2, hLower8, -, -, hClosure25⟩ := exists_countable_closed_field s
   obtain ⟨hSub15, hEq46, -⟩ := (b.hBoundInput3 g _ M c 𝒯 hg _ D).2.1 K
   obtain ⟨p, p1, p2⟩ := (G.f.binaryTag _ _ _ _ _ hFinMod).1 W' K hWidthBound (Set.countable_coe_iff.1 hLower8)
-  have theta_mem_projective_cone : W' ⊆ D.compare_of_coordinate_dependence K p := fun T t => ⟨(p2 t).1, fun f hf => (p2 t).2 f (hSub15 hf)⟩
+  have theta_mem_projective_cone : W' ⊆ D.pointClosureOver K p := fun T t => ⟨(p2 t).1, fun f hf => (p2 t).2 f (hSub15 hf)⟩
   have y2 := ((G.f.binaryTag _ _ _ D.θ D.𝒯 D.model).2 (b.hBoundInput3 g _ M c 𝒯 hg _ D).1 K k2 p (closed_subset_ambient hWidthBound.1 p1)).1
   have hDimSplit := o.2.2 _ y2 (hTwoMulDistLe.trans_subset theta_mem_projective_cone) (point_closure_subset_of_mem_closed (closed_of_coeff_set_subset (Subfield.closure_le.2 hClosure25) hs) (ternaryWeights p1))
   obtain ⟨S, hS⟩ := outSlot.2 W s1
@@ -141,14 +141,14 @@ theorem optimal_transfer_of_slot_invariant (sp : D.Spec) (outSlot : F.hasSpecial
   have a' := hS'
   rw [eq W subset_rfl] at a
   rw [eq W' hTwoMulDistLe.subset] at a'
-  have a'' : IsLeast {S | D.SpecialSet2 S ∧ F.compare_of_coordinate_dependence (siegelBlockMatrices g (n + 1)) D.θ K p ⊆ S} S' :=
+  have a'' : IsLeast {S | D.SpecialSet2 S ∧ F.pointClosureOver (siegelBlockMatrices g (n + 1)) D.θ K p ⊆ S} S' :=
     ⟨⟨a'.1.1, point_closure_subset_of_mem_closed (closed_of_coeff_set_subset (algebraic_numbers_le_alg_closed K) (AsympMonotone.special_set_closed_over_algebraics G sp a'.1.1)) (a'.1.2 p1)⟩,
       fun _ h => a'.2 ⟨h.1, theta_mem_projective_cone.trans h.2⟩⟩
   have hClosed22 := fun S h => (sp.sub S h).1
   have d1 := (subvariety_dim_succ_of_slot G l k b hg (hClosed22 S a.1.1)).2
   have d2 := (subvariety_dim_succ_of_slot G l k b hg (hClosed22 S' a'.1.1)).2
   have d3 := (subvariety_dim_succ_of_slot G l k b hg y2).2
-  have hWProp := (G.f.hNSucc _ _ _ no).2.2.2.1 W' (F.compare_of_coordinate_dependence (siegelBlockMatrices g (n + 1)) D.θ K p) theta_mem_projective_cone
+  have hWProp := (G.f.hNSucc _ _ _ no).2.2.2.1 W' (F.pointClosureOver (siegelBlockMatrices g (n + 1)) D.θ K p) theta_mem_projective_cone
   unfold F.sectionMassDefect at hDimSplit ⊢
   rw [MixedShimura2.K.ClosedLatticeEmbedding.sInf_dim_eq_least (D.closed_set_dimension_axioms G).bdd hClosed22 a, MixedShimura2.K.ClosedLatticeEmbedding.sInf_dim_eq_least (D.closed_set_dimension_axioms G).bdd hClosed22 a''] at hDimSplit
   rw [MixedShimura2.K.ClosedLatticeEmbedding.sInf_dim_eq_least no.bdd outSlot.1 hS, MixedShimura2.K.ClosedLatticeEmbedding.sInf_dim_eq_least no.bdd outSlot.1 hS']

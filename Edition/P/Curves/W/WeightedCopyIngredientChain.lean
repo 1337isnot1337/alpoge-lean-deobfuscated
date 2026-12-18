@@ -109,7 +109,7 @@ def UniformSectionDataStep : Prop := BaseIngredients → LocalRingProperties →
 def FamilyRealizationStep : Prop := BaseIngredients → PositiveGenusCanonicalSemiample → CanonicalChartExistence → NodalLocalWeightProperties → RelativeSemiampleFiniteCover → PositiveGenusFamilyRealization
 def FamilyHeightStep : Prop := BaseIngredients → PlanePresentationBaseChange → HeightBoundOfSectionData → UniformSectionDataOfFiniteModuli → FamilyHeightOfCanonicalAndPlaneBounds
 
-structure AuxiliaryParameterEstimates : Prop where
+structure WeightedCopySteps : Prop where
   base_change2 : PresentationDerivationStep
   reduction_good : DerivationUniquenessStep
   kernel_finite : DerivationSpanStep
@@ -195,7 +195,7 @@ structure ExplicitBoundsAndTwoVarietyInputs : Prop where
   node_identities : NodeIdentities2
   finalInput2 : PositiveGenusFamilyRealization
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (b : BaseIngredients) : ExplicitBoundsAndTwoVarietyInputs :=
+theorem WeightedCopySteps.top (s : WeightedCopySteps) (b : BaseIngredients) : ExplicitBoundsAndTwoVarietyInputs :=
   have hCopyData := s.base_change2 b
   have hCopyWeights := s.reduction_good b
   have hCopyRelations := s.kernel_finite b

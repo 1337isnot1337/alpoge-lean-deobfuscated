@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Polynomial
 variable {p : ℕ} {W : Type} [CommRing W] {V : ValuationSubring ℂ} {ι : W →+* V}
 
@@ -140,4 +140,4 @@ theorem rat_den_coprime_of_mem (hp : p.Prime) (l : V.valuation p < 1) {q : ℚ} 
     refine l.ne ((V.valuation_eq_one_iff (p : V)).1 (.of_mul_eq_one ((a * ⟨q, h⟩ + b) * r) ?_))
     rw [this, e] at c; push_cast at c; linear_combination c).symm
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

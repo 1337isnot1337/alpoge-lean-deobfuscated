@@ -12,27 +12,27 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.TraceForms
 open SupplementaryConditions.K SupplementaryConditions.T
-open E291425 (Qbar CoordDual)
+open ArithmeticBackground (Qbar CoordDual)
 open MvPolynomial hiding funext
 open Matrix hiding map
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
 
 theorem exists_GL_limit_of_sequence (g : ℕ → GL (Fin 3) Qbar) :
-    ∃ G : GL (Fin 3) Q, ∀ y, ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n (G.1 *ᵥ y) = (g n).1 *ᵥ mul_vec_eq_of_cm_fixed_torsion n y := by
-  obtain ⟨G, e⟩ : ∃ G : Matrix (Fin 3) (Fin 3) Q, ∀ y, ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n (G *ᵥ y) = (g n).1 *ᵥ mul_vec_eq_of_cm_fixed_torsion n y :=
+    ∃ G : GL (Fin 3) Q, ∀ y, ∀ᶠ n in hyperfilterNat, germFamilyRep n (G.1 *ᵥ y) = (g n).1 *ᵥ germFamilyRep n y := by
+  obtain ⟨G, e⟩ : ∃ G : Matrix (Fin 3) (Fin 3) Q, ∀ y, ∀ᶠ n in hyperfilterNat, germFamilyRep n (G *ᵥ y) = (g n).1 *ᵥ germFamilyRep n y :=
     ⟨of fun i j => germRingHom4 Qbar fun n => (g n).1 i j, fun y => (eventually_all.2 fun i => eventually_out_of_eq
       (f := ∑ j, (fun n => (g n).1 i j) * germRep (y j)) (Eq.trans (Finset.sum_congr rfl fun j _ => by
         rw [map_mul, show germRingHom4 Qbar (germRep (y j)) = y j from out_coe_eq _]; rfl) (map_sum (germRingHom4 Qbar) _ _).symm)).mono
       fun n h => funext fun i => (h i).trans (Finset.sum_apply _ _ _)⟩
   obtain ⟨G, rfl⟩ : IsUnit G := mulVec_injective_iff_isUnit.1 fun y y' h => funext fun i => germ_eq_iff_eventually.2
     (((e y).and (e y')).mono fun n a => congrFun (mulVec_injective_iff_isUnit.2 (g n).isUnit
-      (a.1.symm.trans ((congrArg (mul_vec_eq_of_cm_fixed_torsion n) h).trans a.2))) i)
+      (a.1.symm.trans ((congrArg (germFamilyRep n) h).trans a.2))) i)
   exact ⟨G, e⟩
 
 theorem arithmetic_step_of_inputs (den : ThetaHeights.PeriodicPointsDense) (hRemaining3 : ThetaHeights.PrimeDivisorDescent) (uniform_height_bound2 : UniformCurveHeightBound) : LimitRatiosInHeightField := fun δ S f hDelta A B hA hB dg z hz z' hz' => by
   obtain ⟨g, hg⟩ := exists_GL_limit_of_sequence fun n => (S.d n).g
   have p : SlotIndex (fun n => (S.d n).D) fun n => (S.d n).U := .of_forall fun n => ⟨(S.d n).one_le_degree2, (S.d n).one.2⟩
-  have ap : ∀ a (y : Fin 3 → Q), ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n (f.map_mem2^[a] y) = ((S.d n).f.up (S.d n).σ)^[a] (mul_vec_eq_of_cm_fixed_torsion n y) := fun a y => by
+  have ap : ∀ a (y : Fin 3 → Q), ∀ᶠ n in hyperfilterNat, germFamilyRep n (f.map_mem2^[a] y) = ((S.d n).f.up (S.d n).σ)^[a] (germFamilyRep n y) := fun a y => by
     filter_upwards [hDelta.pow a, eventually_all.2 fun i => S.specialize_aeval y ((f.pow a).F i)] with n u v
     rw [← f.pow_eval_eq_iterate, ← u]
     exact funext v
@@ -48,7 +48,7 @@ theorem arithmetic_step_of_inputs (den : ThetaHeights.PeriodicPointsDense) (hRem
     exact ⟨_, (CoordDual.of_homogeneous_ne_zero (hG1.2.map _) ((map_ne_zero_iff _ (map_injective _ (RingHom.injective _))).2 hG1.1)).1,
       fun α => by rw [coeff_map]; exact Subtype.prop _, fun y a => (G2 _).2 (p1 y ((G2 y).1 a)), fun y a => (G2 y).2 (p2 y a)⟩
   obtain ⟨c', hc'⟩ := uniform_of_mem_boundedField p (z := fun α : G.support => G.coeff α) fun α => hGCompat α
-  have key : ∀ y, eval (g.1 *ᵥ y) G = 0 ↔ ∀ᶠ n in hyperfilterNat, eval ((S.d n).g.1 *ᵥ mul_vec_eq_of_cm_fixed_torsion n y) (composeLeft n G) = 0 := fun y =>
+  have key : ∀ y, eval (g.1 *ᵥ y) G = 0 ↔ ∀ᶠ n in hyperfilterNat, eval ((S.d n).g.1 *ᵥ germFamilyRep n y) (composeLeft n G) = 0 := fun y =>
     eval_eq_zero_iff_eventually2.trans (eventually_congr ((hg y).mono fun n h => by rw [h]))
   have inv := eventually_forall_of_germ (p := fun n y => eval ((S.d n).g.1 *ᵥ y) (composeLeft n G) = 0 →
       eval ((S.d n).g.1 *ᵥ (S.d n).f.up (S.d n).σ y) (composeLeft n G) = 0) fun y => Ultrafilter.eventually_imp.2 fun h =>
@@ -63,7 +63,7 @@ theorem arithmetic_step_of_inputs (den : ThetaHeights.PeriodicPointsDense) (hRem
       with n u a b l
     obtain ⟨t, x, e⟩ := u
     obtain ⟨t0, t1⟩ := (S.d n).low _ (by omega) t x
-    rw [show mul_vec_eq_of_cm_fixed_torsion n (fun i => (z (.inl i) : Q)) = fun i => eval ((S.d n).σ ∘ t) (S.ι n 0 i) from
+    rw [show germFamilyRep n (fun i => (z (.inl i) : Q)) = fun i => eval ((S.d n).σ ∘ t) (S.ι n 0 i) from
       funext fun i => congrFun e (.inl i), ← eval_compose] at a b
     exact ⟨_, fun w => t0 (funext fun i => (map_eq_zero _).1 (congrFun w i)), (SupplementaryConditions.X.absHeight_of_numberField _ _).trans_le t1,
       (congrArg (germRep · n) (S.coe_eval_eq_aeval2 _ A)).trans a, (congrArg (germRep · n) (S.coe_eval_eq_aeval2 _ B)).trans b⟩
@@ -91,7 +91,7 @@ theorem arithmetic_step_of_inputs (den : ThetaHeights.PeriodicPointsDense) (hRem
     (S.d n).U) / (δ : ℝ) ^ (S.d n).J)) ((S.specialize_isHomogeneous hA.1.2 n).aeval _ (S.prob n 0).hom.1)
     ((S.specialize_isHomogeneous (dg ▸ hB.1.2) n).aeval _ (S.prob n 0).hom.1) (fun r w => (hc n _ cn _ _ (S.level2 n 0) 0 r hFixed33 dq.le inv
       (le_trans (le_of_eq_of_le (congrArg absLogHeight2 (funext fun α => co G α)) (SupplementaryConditions.X.absHeight_comp_le (fun α : (composeLeft n G).support =>
-        (⟨α, mem_support_iff.2 (coeff_ne_zero_of_component (mem_support_iff.1 α.2))⟩ : G.support)) (mul_vec_eq_of_cm_fixed_torsion n fun α => G.coeff α))) hc') (Nat.zero_le _) lv.2.2
+        (⟨α, mem_support_iff.2 (coeff_ne_zero_of_component (mem_support_iff.1 α.2))⟩ : G.support)) (germFamilyRep n fun α => G.coeff α))) hc') (Nat.zero_le _) lv.2.2
       (sub _ ?_)).trans (le_add_of_nonneg_left (by positivity))) t0 s0 (t1.trans (le_add_of_nonneg_right (by positivity)))
     (s1.trans (le_add_of_nonneg_right (by positivity)))).trans ?_
   · rw [hA2, map_mul, Function.iterate_zero_apply, ← eval_bind_parametrization, ← eval_bind_parametrization]

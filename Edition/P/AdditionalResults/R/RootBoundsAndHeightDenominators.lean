@@ -172,7 +172,7 @@ theorem isTranscendenceBasis_empty : IsTranscendenceBasis k (Fin.elim0 : Fin 0 �
   rw [botEquiv_symm, IsScalarTower.algebraMap_apply k (Algebra.adjoin k (range (Fin.elim0 : Fin 0 → (⊥ : IntermediateField k L))))]
   exact isAlgebraic_algebraMap _
 
-theorem exists_power_series_correction (A B : IntermediateField k L) (a : A.FG) (b : B.FG) : ∃ (_ : Algebra A (A ⊔ B :)) (_ : IsScalarTower k A (A ⊔ B :))
+theorem exists_algebra_sup_fg_and_isAlgebraic (A B : IntermediateField k L) (a : A.FG) (b : B.FG) : ∃ (_ : Algebra A (A ⊔ B :)) (_ : IsScalarTower k A (A ⊔ B :))
     (j : B →ₐ[k] (A ⊔ B :)), (⊤ : IntermediateField A (A ⊔ B :)).FG ∧ Algebra.IsAlgebraic (adjoin A (range j)) (A ⊔ B :) := by
   let _ : Algebra A (A ⊔ B :) := (IntermediateField.inclusion (le_sup_left : A ≤ A ⊔ B)).toRingHom.toAlgebra
   have t : IsScalarTower k A (A ⊔ B :) := .of_algebraMap_eq fun _ => rfl

@@ -129,7 +129,7 @@ def contextLawsReduction : Prop := ForMostGoodPrimesLawsHold → LogNormAndHouse
   BaseAtAuxiliarySizes → PresentationLiftCondition →
   FrameRepresentationConditions
 
-structure AuxiliaryParameterEstimates : Prop where
+structure FrameSlopeReductionSteps : Prop where
   finish : representationTransferReduction
   slopeChain : representationConsequence
   hTransferStage : ScaleAssemblyReduction

@@ -12,7 +12,7 @@ public import P.Arithmetic.S.SingularFibreResultantBound
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticCore.V
 
 namespace CurveSpecializationDerivation
@@ -276,4 +276,4 @@ theorem curve_specialization_derivation_spec : CurveSpecializationDerivation := 
     exact mul_mem (hEvalFlat _ hPc) hFlatAux
   exact sub_eq_zero.mp hgf.2
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

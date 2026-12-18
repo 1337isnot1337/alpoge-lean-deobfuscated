@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex Finset PureShimura2.L
-open hPowDiv2 (hPolar derivation_div_self_sub rho2 ModelDimensionFormula NumericalBounds)
+open SubdataAndModularForms (hPolar domainSeparation rho2 ModelDimensionFormula NumericalBounds)
 open EntrywiseAnalyticAt (tensor2)
 open NormedSpace (exp)
 
@@ -100,7 +100,7 @@ theorem IsPlaneNorm.residue_partition_sum_mem (m : IsPlaneNorm L y N) (h : y ∈
     dotProduct_smul, e, s b (_ *ᵥ b), ← m.sq, j, smul_eq_mul, star_def, conj_I]
   push_cast
   linear_combination -(N b : ℂ) ^ 2 * I_mul_I
-theorem IsPlaneNorm.survives (m : IsPlaneNorm L y N) (h : y ∈ periodPoints2 L) (k : b ∈ shiftedVertexProduct L y) {s : ℕ} {t : Fin s → ℝ} {c} (f : Lie.hFLe3 L y b t c)
+theorem IsPlaneNorm.survives (m : IsPlaneNorm L y N) (h : y ∈ periodPoints2 L) (k : b ∈ shiftedVertexProduct L y) {s : ℕ} {t : Fin s → ℝ} {c} (f : Lie.OrthogonalTripotentDecomposition L y b t c)
     (l : ∀ a, 1 - t a ^ 2 ≠ 0) : (∀ a, 2 ≤ N (c a) ^ 2) ∧ ∑ a, N (c a) ^ 2 ≤ n ∧ N (twistedBlock L y b - y) ^ 2 =
       ∑ a, 4 * (t a ^ 2 / (1 - t a ^ 2)) * (1 + 2 * (t a ^ 2 / (1 - t a ^ 2))) * N (c a) ^ 2 ∧
       (twistedBlock L y b - y) ⬝ᵥ extendModuli L y *ᵥ y = ∑ a, 2 * (t a ^ 2 / (1 - t a ^ 2)) * N (c a) ^ 2 := by
@@ -159,7 +159,7 @@ end
 
 variable {D : Datum2} {x y : Vec2 D.n ℝ}
 open EntrywiseAnalyticAt.P in
-theorem blockMinGram_twistedBlock_eq_prod {b : Vec2 D.n ℝ} (h : b ∈ Lie.forall_mem_countable D.L D.y₀) {s : ℕ} {t : Fin s → ℝ} {c} (f : Lie.hFLe3 D.L D.y₀ b t c)
+theorem blockMinGram_twistedBlock_eq_prod {b : Vec2 D.n ℝ} (h : b ∈ Lie.boundedDomain D.L D.y₀) {s : ℕ} {t : Fin s → ℝ} {c} (f : Lie.OrthogonalTripotentDecomposition D.L D.y₀ b t c)
     (q : ∀ i, 0 < 1 - t i ^ 2) : EntrywiseAnalyticAt.blockMinGram D (twistedBlock D.L D.y₀ b) = ∏ a, (1 - t a ^ 2) ^ (c a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ c a) := by
   obtain ⟨B, hB⟩ := eventual_base_mem (D := D)
   have e := galois_equiv_theta_ratios _ D.L _ D.mem b h s t c f B hB
@@ -171,8 +171,8 @@ theorem blockMinGram_twistedBlock_eq_prod {b : Vec2 D.n ℝ} (h : b ∈ Lie.fora
   refine (congrArg norm (mul_right_cancel₀ (HermitianTransfer.FrameCompactness.blockMinGram hB) a)).trans ?_
   rw [norm_real, Real.norm_of_nonneg (Finset.prod_nonneg fun i _ => (Real.rpow_pos_of_pos (q i) _).le)]
 theorem exists_shift_eq (hx : x ∈ D.X) (hy : y ∈ D.X) : ∃ b ∈ shiftedVertexProduct D.L y, twistedBlock D.L y b = x := (hermitianDomain_complexModel_eq_image (mem_periods_of_mem_domain hy)).1.le ((component_eq_domain hy).ge hx)
-theorem rho_bounds (hx : x ∈ D.X) (hy : y ∈ D.X) {c : ℕ} (hc : 8 * D.n < c) : (0 < rho2 D x y ∧ rho2 D x y * (1 + derivation_div_self_sub D y x / c) ≤ 1 ∧
-    1 ≤ rho2 D x y * (1 + derivation_div_self_sub D y x) ^ c) ∧ derivation_div_self_sub D y x ≤ 2 * ((x - y) ⬝ᵥ extendModuli D.L y *ᵥ y) + ((x - y) ⬝ᵥ extendModuli D.L y *ᵥ y) ^ 2 ∧
+theorem rho_bounds (hx : x ∈ D.X) (hy : y ∈ D.X) {c : ℕ} (hc : 8 * D.n < c) : (0 < rho2 D x y ∧ rho2 D x y * (1 + domainSeparation D y x / c) ≤ 1 ∧
+    1 ≤ rho2 D x y * (1 + domainSeparation D y x) ^ c) ∧ domainSeparation D y x ≤ 2 * ((x - y) ⬝ᵥ extendModuli D.L y *ᵥ y) + ((x - y) ⬝ᵥ extendModuli D.L y *ᵥ y) ^ 2 ∧
       0 ≤ (x - y) ⬝ᵥ extendModuli D.L y *ᵥ y := by
   obtain ⟨b, k, rfl⟩ := exists_shift_eq hx hy
   have h := mem_periods_of_mem_domain hy
@@ -212,26 +212,26 @@ theorem discriminant_estimates_le_bound (hkLe3 : ModelDimensionFormula) : Numeri
   have n0 : (0 : ℝ) ≤ n := n.cast_nonneg
   have t := (m.top y m.J).trans l
   refine ⟨a1, a2, a3, fun v => (m.composeLeft x v).trans ?_, fun T p hTCondition => ?_, ?_, by rw [e]; push_cast; linarith, fun v w => ?_⟩
-  · rw [derivation_div_self_sub, e, e, Real.sqrt_sq (apply_nonneg _ _)]
+  · rw [domainSeparation, e, e, Real.sqrt_sq (apply_nonneg _ _)]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (le_add_of_nonneg_right (apply_nonneg _ _)) (by omega)) (sq_nonneg _)
   · have := p y
     rw [e, e'] at this
-    rw [((hkLe3 D y hy).2.2.1 x hx).2.2.1, derivation_div_self_sub, e']
+    rw [((hkLe3 D y hy).2.2.1 x hx).2.2.1, domainSeparation, e']
     push_cast
     nlinarith [(m'.top x m'.J).trans l, pow_le_pow_left₀ (apply_nonneg _ _) (map_sub_le_add N' y x) 2, sq_nonneg (N' y - N' x),
       mul_le_mul_of_nonneg_left t hTCondition, mul_nonneg n0 hTCondition]
   · obtain ⟨b, k, rfl⟩ := exists_shift_eq hx hy
     obtain ⟨A, B⟩ := m.rowSchedule h k
-    rw [coord_cayley_eq_residue h k, mul_min_of_nonneg _ _ (Nat.cast_nonneg _), derivation_div_self_sub, e]
+    rw [coord_cayley_eq_residue h k, mul_min_of_nonneg _ _ (Nat.cast_nonneg _), domainSeparation, e]
     refine (m.residue_partition_sum_mem h k.1).trans_le (le_min (by push_cast; linarith) (mul_le_mul (by push_cast; linarith)
       (pow_le_pow_left₀ (apply_nonneg _ _) B 2) (sq_nonneg _) (Nat.cast_nonneg _)))
   · rw [e, e, e, ← mul_pow, ← sq_abs (v ⬝ᵥ _)]
     exact ⟨pow_le_pow_left₀ (apply_nonneg _ _) (m.monoElt v w) 2, pow_le_pow_left₀ (abs_nonneg _) (m.kl v w) 2⟩⟩
 
-theorem hPrimeCase : hPowDiv2.CharacterizationStatement := fun _ => ⟨400, by norm_num, fun D _ x hx v hv => by
+theorem hPrimeCase : SubdataAndModularForms.CharacterizationStatement := fun _ => ⟨400, by norm_num, fun D _ x hx v hv => by
   have h := mem_periods_of_mem_domain hx
   obtain ⟨N, m⟩ := exists_plane_norm h
-  have e : ∀ v, derivation_div_self_sub D x v = N (v - x) ^ 2 := fun v => (m.sq _).symm
+  have e : ∀ v, domainSeparation D x v = N (v - x) ^ 2 := fun v => (m.sq _).symm
   have hNormSubNonneg := apply_nonneg N (v - x)
   have η : N (v - x) ≤ 1 / 20 := le_of_sq_le_sq_nonneg4 (by rw [e] at hv; push_cast at hv; linarith)
   have H : ∀ z ∈ D.X, -(z ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v) ≤ -(x ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v) → N (z - x) ≤ 3 * N (v - x) := fun z hz l => by

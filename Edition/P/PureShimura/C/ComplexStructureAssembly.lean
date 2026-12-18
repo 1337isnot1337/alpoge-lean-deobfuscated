@@ -7,8 +7,8 @@ import P.PureShimura.C.ComplexifiedEigenstructure
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ComplexStructure
-open Matrix Polynomial SubmoduleModel hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.ComplexStructure
+open Matrix Polynomial SubmoduleModel SubdataAndModularForms.A
 open W (reindexRat realSquareMatrix FrameworkConditions Pair)
 theorem bounded_equiv_of_indep_specialization : ClassificationStatement := fun _ m => ⟨0, fun D ρ ψ a z y t e X q _ R hRAux => by
   obtain ⟨p, a0, hPairSpec⟩ := R.pair
@@ -76,7 +76,7 @@ theorem bounded_equiv_of_indep_specialization : ClassificationStatement := fun _
       rw [← one_mul (A (i + 1) * B), ← hIndexAux, mul_assoc (A i), ← mul_assoc, w, mul_assoc, ce, mul_assoc (A i)]
     · rw [mulVec_mulVec, ← map_mul, ← mul_assoc, w, map_mul, map_mul, ← mulVec_mulVec, ← mulVec_mulVec, hVConclusion, mulVec_zero]
     · rw [map_sub, sub_mulVec, hWitness i c cs ci _ a1, mv _ _ (hx i ▸ (lift_mul_doubledPeriodMatrix p l' y).symm), v3, mulVec_smul, sub_self]
-  have C := fun i => left_independent_input_proof (s := s) fun c cs => (hs' c cs).2.2.lt_or_gt.elim (fun ci => by
+  have C := fun i => rank_mul_add_card_le_and_ker_of_eigenvectors (s := s) fun c cs => (hs' c cs).2.2.lt_or_gt.elim (fun ci => by
     obtain ⟨w, hWSpec, hWidthBound, hWAux, hWWeights, hScaleLe⟩ := W i _ (hs' c cs).2.1 (by simpa using ci)
     exact ⟨star w, star_ne_zero.2 hWSpec, by rw [complexify_mulVec_star, hWidthBound]; simp, by rw [complexify_mulVec_star, hWAux], by rw [complexify_mulVec_star, hWWeights, star_zero],
       by rw [complexify_mulVec_star, hScaleLe, star_zero]⟩) (W i c cs)
@@ -93,4 +93,4 @@ theorem bounded_equiv_of_indep_specialization : ClassificationStatement := fun _
   show _ = u (i + 1 + 1) *ᵥ v
   rw [show i + 1 + 1 = i by fin_cases i <;> rfl]
   exact sub_eq_zero.1 (funext fun j => Complex.ofReal_injective (congrFun this j))⟩
-end PureShimura2.hDivMulLe.ComplexStructure
+end PureShimura2.ModularFunctionBounds.ComplexStructure

@@ -15,7 +15,7 @@ open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring 
 open Siegel2.uniformHeightOrSubspace (IsHeightBounded3 complexify2 IsSpanQuotient upper_companion)
 open Siegel2.F (embed2)
 open PureShimura2.FunctionalTranscendence (ActionDatum ParameterFiberPair IsEquivariantSheetCover SubFamily)
-open MixedShimura2.Special2 (mem_roots_map_of_eval_eq_zero ht LaurentPoly isInertConjugate)
+open MixedShimura2.Special2 (coordinateRatio ht LaurentPoly isInertConjugate)
 abbrev Place2 := ValuationSubring ℂ → Prop
 def smallCols (D : Datum2) (y : Vec2 D.n ℝ) (v : SquareMatrix D.n ℤ) : Submodule ℤ (SquareMatrix D.n ℤ) := Submodule.span ℤ {w | DoubleBracketRelation D y v w}
 def FinitenessStatement2 : Prop := ∀ (D : Datum2) (c₀ : ℕ) (d : Type) [Fintype d], ∃ c : ℕ, ∀ (g : ActionDatum) (R : pairConsistencyIndicator D g) (e : Type) [Fintype e] (X : ℝ)
@@ -60,7 +60,7 @@ def jacobsonEtaleLiftsUnderLocalization : Prop := ForAllLevels fun D C ζ => ∀
     isValuationSeparated I ζ m₀ c P x y 𝒬
 def ResidueSubspaceFamily (t : Bool) : Prop := ForAllLevels fun D C ζ => ∀ m₀, ∃ m c : ℕ, ∀ y y' (k : ComplexSubfield) [NumberField k] ξ (P : ℕ), ThetaCoordinatesOver C y k ξ → C.Support2 k y' → 2 ≤ P →
   ∃ ℱ : Finset Place2, ℱ.card ≤ P ^ c ∧ LaurentPoly k (fun O => (errorSubspace C y O ↔ ¬ t) ∧
-      (t → isInertConjugate (mem_roots_map_of_eval_eq_zero (C.θ 3 y)) (mem_roots_map_of_eval_eq_zero (C.θ 3 y')) O ∧ y' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {y}) ∧ ∀ 𝒬 ∈ ℱ, ¬ 𝒬 O) (ht ξ / P + P ^ c) ∧
+      (t → isInertConjugate (coordinateRatio (C.θ 3 y)) (coordinateRatio (C.θ 3 y')) O ∧ y' ∉ orbitSet (D.level2 3) {y}) ∧ ∀ 𝒬 ∈ ℱ, ¬ 𝒬 O) (ht ξ / P + P ^ c) ∧
     ∀ 𝒬 ∈ ℱ, ∃ (I : BoundedIndexData C m) (x : _) (k' : ComplexSubfield) (_ : NumberField k') (η : Fin m → k'), k ≤ k' ∧ x false = y ∧ FieldInequalityAt I ζ x (fun i => η i) ∧
       η I.z ≠ 0 ∧ Module.finrank ℚ k' ≤ P ^ c * Module.finrank ℚ k ∧ ht η ≤ P ^ c * (ht ξ + 1) ∧
       ∀ P', P ^ c ≤ P' → Is I P' η ∧ isValuationSeparated I ζ m₀ c P' x η 𝒬

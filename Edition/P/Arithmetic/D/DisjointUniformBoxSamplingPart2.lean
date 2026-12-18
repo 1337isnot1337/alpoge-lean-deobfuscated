@@ -11,12 +11,12 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 open Classical in
 theorem map_box_int_cast_eq_pi {τ : Type} [Fintype τ] {w : τ → ℝ} {E : SampleDomain → ∀ β, PiMeasureBox.box (w β)}
     (hE : AuxiliaryTheory.PrimeCoordinates.Uniform2 E) :
-    pairConsistencyIndicator.map (fun ω β => (E ω β : ℤ)) = Measure.pi fun β => box_estimate_of_components (w β) := by
+    pairConsistencyIndicator.map (fun ω β => (E ω β : ℤ)) = Measure.pi fun β => uniformExpIntervalMeasure (w β) := by
   have hm : Measurable fun ω β => (E ω β : ℤ) := measurable_of_local (hE.1.comp fun x β => (x β : ℤ))
   refine Measure.ext_of_singleton fun x => ?_
   rw [Measure.map_apply hm MeasurableSet.of_discrete, Measure.pi_singleton]

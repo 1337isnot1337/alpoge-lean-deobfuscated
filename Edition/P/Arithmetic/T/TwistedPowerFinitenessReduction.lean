@@ -16,7 +16,7 @@ theorem finite_setOf_valuation_ne_one (hc : ∀ i, c i ≠ 0) : {v : HeightOneSp
     (HeightOneSpectrum.Support.finite (𝓞 F) (c i)⁻¹)).subset fun v ⟨i, h⟩ => Set.mem_iUnion.2 ⟨i, by_contra fun z =>
       h (valuation_eq_one_of_not_lt_of_inv_not_lt v _ (hc i) (fun a => z (.inl a)) fun a => z (.inr a))⟩
 
-theorem ratio_const_of_sq_eq (hN : 7 ≤ N) {x : Fin 4 → F} {t : F} (h : ∀ i, c i * x i ^ N / t ≠ 0) {v : HeightOneSpectrum (𝓞 F)}
+theorem valuation_gap_and_exponent_eq_eight (hN : 7 ≤ N) {x : Fin 4 → F} {t : F} (h : ∀ i, c i * x i ^ N / t ≠ 0) {v : HeightOneSpectrum (𝓞 F)}
     (hWitness : ¬ ∃ i, v.valuation F (c i) ≠ 1) {i j : Fin 4} {y : WithZero (Multiplicative ℤ)}
     (e : v.valuation F (c i * x i ^ N / t / (c j * x j ^ N / t)) = y) (h1 : y ≤ 1) :
     (y = 1 ∨ y ≤ WithZero.exp (-7 : ℤ)) ∧ (y = WithZero.exp (-8 : ℤ) → N = 8) := by
@@ -32,7 +32,7 @@ theorem count_le_bad_coefficient_places (hN : 7 ≤ N) {x : Fin 4 → F} {t : F}
     smallOrderCount (fun i => c i * x i ^ N / t) ≤ primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1 :=
   have f := finite_setOf_valuation_ne_one fun i => left_ne_zero_of_mul (div_ne_zero_iff.1 (h i)).1
   (prime_sum_le_sum_log_abs_norm _ _ f fun _ ⟨_, _, _, h2, h3⟩ => by_contra fun z =>
-    (ratio_const_of_sq_eq hN h z rfl h2.le).1.elim h2.ne h3.not_ge).trans_eq (finsum_mem_eq_finite_toFinset_sum _ f).symm
+    (valuation_gap_and_exponent_eq_eight hN h z rfl h2.le).1.elim h2.ne h3.not_ge).trans_eq (finsum_mem_eq_finite_toFinset_sum _ f).symm
 
 theorem finite_of_height_inequality {A B : ℝ} (hA : 0 ≤ A) (hO : ExceptionalValuationFiniteness) (hN : 7 ≤ N) (hMulLe33 : N ≠ 8) (h : ∀ s : Fin 4 → F, NondegenerateZeroSum s →
       (GaussNorm.OctavicParametrization fun i => algebraMap F (AlgebraicClosure F) (s i)) ∨ logHeight s ≤ A * smallOrderCount s + B) :
@@ -52,7 +52,7 @@ theorem finite_of_height_inequality {A B : ℝ} (hA : 0 ≤ A) (hO : Exceptional
     · obtain ⟨j, -, hjMax⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
         fun j => v.valuation F (c j * x j ^ N / c 0)
       rw [hjMax, ← div_eq_iff ((Valuation.ne_zero_iff _).2 (n j)), ← map_div₀] at e
-      exact hMulLe33 ((ratio_const_of_sq_eq hN n hWitness e (by rw [← WithZero.exp_zero, WithZero.exp_le_exp]; omega)).2 rfl)
+      exact hMulLe33 ((valuation_gap_and_exponent_eq_eight hN n hWitness e (by rw [← WithZero.exp_zero, WithZero.exp_le_exp]; omega)).2 rfl)
     · refine le_trans ?_ (y.trans (add_le_add (mul_le_mul_of_nonneg_left (count_le_bad_coefficient_places hN n) hA) le_rfl))
       rw [logHeight₁_eq_logHeight, show ![c j * x j ^ N / c 0, 1] = (fun i => c i * x i ^ N / c 0) ∘ ![j, 0] by
         funext k; fin_cases k; exacts [rfl, s0.symm]]

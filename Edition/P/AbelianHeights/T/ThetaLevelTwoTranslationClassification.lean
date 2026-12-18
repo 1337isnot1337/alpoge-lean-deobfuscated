@@ -29,10 +29,10 @@ theorem theta_level_two_equiv_translate_proof : thetaLevelTwoEquivTranslate := b
   obtain ⟨a, rfl⟩ := exists_point_with_condition h z
   obtain ⟨a', rfl⟩ := exists_point_with_condition h z'
   obtain ⟨κ, hκ, e⟩ := hZZPrime
-  have hHalfScaleEq (b : V (Fin g)) : mul_vec_eq_of_cm_fixed_torsion 2 τ ((2 : ℝ)⁻¹ • b) = trivialAbelianVariety 2 τ b := funext fun t => by
-    rw [theta_const_eq_translate h, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero]
-  have key : mul_vec_eq_of_cm_fixed_torsion 2 τ ((2 : ℝ)⁻¹ • a') = (ex (hcLe2 a'.1 ⬝ᵥ remaining_condition τ a') * κ *
-      (ex (hcLe2 a.1 ⬝ᵥ remaining_condition τ a))⁻¹) • mul_vec_eq_of_cm_fixed_torsion 2 τ ((2 : ℝ)⁻¹ • a) := by
+  have hHalfScaleEq (b : V (Fin g)) : scaledTranslatedThetaChar 2 τ ((2 : ℝ)⁻¹ • b) = trivialAbelianVariety 2 τ b := funext fun t => by
+    rw [theta_const_eq_translate h, Transcendence.K.scaledTranslatedThetaChar, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero]
+  have key : scaledTranslatedThetaChar 2 τ ((2 : ℝ)⁻¹ • a') = (ex (hcLe2 a'.1 ⬝ᵥ remaining_condition τ a') * κ *
+      (ex (hcLe2 a.1 ⬝ᵥ remaining_condition τ a))⁻¹) • scaledTranslatedThetaChar 2 τ ((2 : ℝ)⁻¹ • a) := by
     rw [hHalfScaleEq, hHalfScaleEq]
     funext c
     have e' := congrFun e c

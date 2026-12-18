@@ -8,7 +8,7 @@ import P.SpecialSubvarieties.C.CompatibleGroupPairsForForms
 set_option autoImplicit false
 namespace Siegel4.FiniteIndexZilberPink
 open Matrix Set Siegel4.Uniformity2 Siegel4.uniformThetaSelfBound Siegel4.commonModelFieldGenerator
-open Siegel2 (CoordinateFamily MatrixFamily Lie domain2 siegelProof diagonal_equalizer_stable hFinMod partner relfinrank_bounds_of_orbit_card thetaForms)
+open Siegel2 (CoordinateFamily MatrixFamily Lie domain2 siegelProof diagonal_equalizer_stable hFinMod partner orbitSet thetaForms)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem countable_lie (g : ℕ) : Countable (Lie g) := by
@@ -28,7 +28,7 @@ theorem bounds_pull (o : Top.IsTrivialOn) (hF : Siegel2.AlgebraicLocusFromLocalC
   have zp := fun τ t => main g 𝔥 G a j w d τ t _ ((((o.l1 g).1 τ t.1).2.2.2.2 _).2 rfl)
   obtain ⟨τ₀, t₀⟩ := d.ne
   have inv := (o.a2 g M 𝒯 l).2.2.2.2.2.1
-  obtain ⟨hFormsWitness, hFormsSpec⟩ := dropUnit (D := domain2 𝔥) (S := relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥)) (𝓕' := forms2 𝔥 a j w ⊤) o.n1 hN
+  obtain ⟨hFormsWitness, hFormsSpec⟩ := dropUnit (D := domain2 𝔥) (S := orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥)) (𝓕' := forms2 𝔥 a j w ⊤) o.n1 hN
     (generalPosition_of_model p2 (mod g M 𝒯 l)) (hS.1 _ ⟨𝔥, d.ne, rfl⟩).1 (fun x u => ⟨1, one_mem _, x, u, arithmeticAction_one_apply.symm⟩)
     (fun _ ⟨s, u, y, v, e⟩ => ⟨y, v, fun Z z => ⟨fun b => (inv Z z).subset ⟨s⁻¹, inv_mem u, _, b, by
       rw [e, commonModelFieldGenerator.inv_action_action _ v.1]⟩, fun b => (inv Z z).subset ⟨s, u, y, b, e⟩⟩⟩)

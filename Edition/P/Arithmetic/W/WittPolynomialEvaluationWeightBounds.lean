@@ -32,10 +32,10 @@ theorem constant_mem_weight_at_most_zero {ι : Type} {dep : ι → ℕ} (ω : ι
   subst h0
   simp [indexWeight]
 
-def scaledWeightFiltration2 {ι : Type} (τ : ι → ℝ) (u : ℝ) : WittAuxiliary.Filtration2 (JetCoeffIndex K n ι) where
+def scaledWeightFiltration2 {ι : Type} (τ : ι → ℝ) (u : ℝ) : WittAuxiliary.Filtration2 (UniformCoordPolynomial K n ι) where
   F x := (weightAtMost p _ K τ (x * u)).toAddSubgroup
   one := by
-    show (1 : JetCoeffIndex K n ι) ∈ weightAtMost p _ K τ (((0 : ℤ) : ℝ) * u)
+    show (1 : UniformCoordPolynomial K n ι) ∈ weightAtMost p _ K τ (((0 : ℤ) : ℝ) * u)
     rw [Int.cast_zero, zero_mul, ← C_1]
     exact constant_mem_weight_at_most_zero p K τ 1
   mul := fun {x y a b} ha hb => by
@@ -49,8 +49,8 @@ theorem scaled_weight_filtration_mono {ι : Type} (τ : ι → ℝ) {u : ℝ} (h
   exact weight_at_most_mono9 p K n τ (mul_le_mul_of_nonneg_right (Int.cast_le.mpr hxy) hu) hP
 
 theorem algebra_map_mem_scaled_weight_zero {ι : Type} (τ : ι → ℝ) (u : ℝ) (r : K) :
-    algebraMap K (JetCoeffIndex K n ι) r ∈ (scaledWeightFiltration2 p K n τ u).F 0 := by
-  show algebraMap K (JetCoeffIndex K n ι) r ∈ weightAtMost p _ K τ (((0 : ℤ) : ℝ) * u)
+    algebraMap K (UniformCoordPolynomial K n ι) r ∈ (scaledWeightFiltration2 p K n τ u).F 0 := by
+  show algebraMap K (UniformCoordPolynomial K n ι) r ∈ weightAtMost p _ K τ (((0 : ℤ) : ℝ) * u)
   rw [Int.cast_zero, zero_mul, MvPolynomial.algebraMap_eq]
   exact constant_mem_weight_at_most_zero p K τ r
 

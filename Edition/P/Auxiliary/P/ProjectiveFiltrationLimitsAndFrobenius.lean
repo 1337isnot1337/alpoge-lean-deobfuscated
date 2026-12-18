@@ -1,7 +1,7 @@
 /- Reading edition
-Proves continuity of local pairings, establishes Cauchy and limit properties for
-qualifying projective filtrations, and derives score scaling and descent under iterated
-Frobenius.
+Over infinite K, proves local and global pairing continuity. Pointwise convergence on N makes
+supporting filtrations Cauchy. Lower semicontinuity of degree helps show a limit is supporting.
+Iterated Frobenius scales the filtration score by Λ.Q f and allows support descent.
 -/
 
 module
@@ -19,11 +19,11 @@ namespace LocalModels
 namespace ProjectiveFiltrationLimits
 variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
-theorem localPairing_sub_le2 (s : OnePoint K) (z z' : M.F) (ξ compositeMap : ProjectiveFiltration Λ M) :
-    ProjectiveFiltration.localPairing s z ξ - ProjectiveFiltration.localPairing s z' compositeMap ≤ dist z z' *
-        norm2 ξ + norm2 z' * dist ξ compositeMap := by
+theorem localPairing_sub_le2 (s : OnePoint K) (z z' : M.F) (ξ eta : ProjectiveFiltration Λ M) :
+    ProjectiveFiltration.localPairing s z ξ - ProjectiveFiltration.localPairing s z' eta ≤ dist z z' *
+        norm2 ξ + norm2 z' * dist ξ eta := by
   linarith [ProjectiveFiltration.local_pairing_sub_le_dist_mul_norm ξ s z z',
-      ProjectiveFiltration.local_pairing_sub_le_norm_mul_dist ξ compositeMap s z']
+      ProjectiveFiltration.local_pairing_sub_le_norm_mul_dist ξ eta s z']
 
 theorem tendsto_localPairing {α : Type*} {l : Filter α} (s : OnePoint K) {z : α → M.F} {y : M.F} {ξ : α → ProjectiveFiltration Λ M}
     {η : ProjectiveFiltration Λ M} (hz : Tendsto z l (𝓝 y)) (hξ : Tendsto ξ l (𝓝 η)) :
@@ -80,7 +80,7 @@ theorem filtration_condition_of_tendsto (H : ∀ n, ProjectiveFiltration.IsSuppo
     (ENNReal.tendsto_ofReal dg).congr fun n => ENNReal.ofReal_toReal (H n).fin
   have hLiminfBound := (g.extendedDegree_le_liminf h hg).trans_eq Dg.liminf_eq
   have fin : g.HasFiniteDegree2 := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hLiminfBound
-  have hEnergyBound : g.degree4 ≤ ∑ v ∈ N, ProjectiveFiltration.localPairing v (y v) g - pairing2 g g :=
+  have hDegBound : g.degree4 ≤ ∑ v ∈ N, ProjectiveFiltration.localPairing v (y v) g - pairing2 g g :=
     ENNReal.toReal_le_of_le_ofReal (ge_of_tendsto' dg fun n => ENNReal.toReal_nonneg) hLiminfBound
   refine ⟨fin, le, le_antisymm ((le g fin).trans_eq (inner_self g)) ?_⟩
   rw [ProjectiveFiltration.filtrationScore, ← inner_self]
@@ -98,7 +98,7 @@ omit [Infinite K] in
 theorem Q_succ (f : ℕ) : Λ.Q (f + 1) = Λ.q * Λ.Q f := by simp [FrobeniusData.Q, pow_succ']
 
 omit [Infinite K] in
-theorem frobeniusRoot_injective (f : ℕ) : Function.Injective (Λ.exists_root_of_pow_eq f) := Function.LeftInverse.injective (Λ.up_down2 f)
+theorem frobeniusRoot_injective (f : ℕ) : Function.Injective (Λ.down f) := Function.LeftInverse.injective (Λ.up_down2 f)
 
 theorem genericFiber_iterate_frobenius (f : ℕ) (ξ : ProjectiveFiltration Λ M) (s : OnePoint K) :
     (ProjectiveFiltration.iterateFrobenius2^[f] ξ).eval2 s = ξ.eval2 (Λ.up f s) := by
@@ -133,7 +133,7 @@ theorem filtrationScore_insert {s : OnePoint K} (hs : s ∉ N) {y' : OnePoint K 
     add_sub_assoc]
 
 theorem filtrationScore_iterate_frobenius (f : ℕ) (N : Finset (OnePoint K)) (y : OnePoint K → M.F) (ξ : ProjectiveFiltration Λ M) :
-    ProjectiveFiltration.filtrationScore (N.image (Λ.exists_root_of_pow_eq f)) (fun v => Λ.Q f • y (Λ.up f v))
+    ProjectiveFiltration.filtrationScore (N.image (Λ.down f)) (fun v => Λ.Q f • y (Λ.up f v))
         (ProjectiveFiltration.iterateFrobenius2^[f] ξ) = Λ.Q f * ProjectiveFiltration.filtrationScore N y ξ := by
   have con := fun s x => (iterate_frobenius_pairing_and_degree f ξ ξ s x).2.2
   simp only [ProjectiveFiltration.filtrationScore, ProjectiveFiltration.degree4,
@@ -141,7 +141,7 @@ theorem filtrationScore_iterate_frobenius (f : ℕ) (N : Finset (OnePoint K)) (y
     ENNReal.coe_toReal, Finset.sum_image (frobeniusRoot_injective f).injOn, FrobeniusData.up_down2, mul_sub, Finset.mul_sum]
 
 theorem descend_filtration_condition (f : ℕ) {g : ProjectiveFiltration Λ M}
-    (H : ProjectiveFiltration.IsSupportingFiltration (N.image (Λ.exists_root_of_pow_eq f)) (fun v =>
+    (H : ProjectiveFiltration.IsSupportingFiltration (N.image (Λ.down f)) (fun v =>
         Λ.Q f • y (Λ.up f v)) (Λ.Q f • ProjectiveFiltration.iterateFrobenius2^[f] g)) :
     ProjectiveFiltration.IsSupportingFiltration N y g := by
   have Q : (0 : ℝ) < Λ.Q f := Λ.qpow_pos f

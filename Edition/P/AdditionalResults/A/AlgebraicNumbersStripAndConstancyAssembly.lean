@@ -18,20 +18,20 @@ namespace UniformBounds2.FieldTensorLift
 open IntermediateField GT BoundContext Submodule Set Filter
 open DerivationHeights.Frame2 (Frame2 IsCartierOperator2 primesAtTop upperThreshold residueImage2 Corresponds residueImageSpan)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis)
-open DerivationHeights.ModPReduction.hPos13 (eventually_reduceSpan_span_pow algebraMap_reduce reduce_surjective2 reduce_one3 eventually_prime2)
+open DerivationHeights.ModPReduction.GradedModuleValuations (eventually_reduceSpan_span_pow algebraMap_reduce reduce_surjective2 reduce_one3 eventually_prime2)
 open Coordinates4 (Qbar)
 theorem boundedStrip_of_fg {K : Type} [Field K] [Algebra Qbar K] (h : FinitelyGeneratedExtension Qbar K) : boundedStrip Qbar K :=
   { charZero_of_algebra Qbar K with
     fg := h
     reg := fun a p => IntermediateField.mem_bot.2 (minpoly.degree_eq_one_iff.1 (IsAlgClosed.degree_eq_one_of_irreducible _ (minpoly.irreducible p.isIntegral))) }
-theorem connected_family_arithmetic_of_inputs (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hSeminormGens : UniformBounds2.BoundedSeminormKernelGenerators) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.ConstancyOfGeneralTypeSubfields := by
+theorem connected_family_arithmetic_of_inputs (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hSeminormGens : UniformBounds2.BoundedSeminormKernelGenerators) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.ConstancyOfGeneralTypeSubfields := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hD tb hTbSpec _ _ W hW m m1 N ρ V K hWSpec hV hK
   have reductionAxioms_holds : DerivationHeights.ModPReduction.ReductionAxioms Qbar := DerivationHeights.ModPReduction.reductionAxioms_holds
   have hFgTrans : FinitelyGeneratedExtension Qbar R := hD.trans hTbSpec.fg
   have _b := boundedStrip_of_fg hD
   have _c := boundedStrip_of_fg hFgTrans
-  obtain ⟨D', hDSupp, -⟩ := (left_supplement_of_base Qbar R hFgTrans (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim tb hTbSpec.tb)).1
-  obtain ⟨D₀, f₀, -⟩ := (left_supplement_of_base Qbar Ω hD τ t tb).1
+  obtain ⟨D', hDSupp, -⟩ := (hDualDerivations Qbar R hFgTrans (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim tb hTbSpec.tb)).1
+  obtain ⟨D₀, f₀, -⟩ := (hDualDerivations Qbar Ω hD τ t tb).1
   have rel := (hSeminormGens Qbar Ω R (τ ⊕ κ) κ _ D' D Function.Embedding.inr hDSupp hTbSpec (Sum.forall.2 ⟨fun i _ => ⟨t i, rfl⟩, fun i h => absurd ⟨i, rfl⟩ h⟩)).2
   obtain ⟨a, rfl⟩ : ∃ a, m = a + 1 := ⟨m - 1, by omega⟩
   obtain ⟨v, hvFinite, rfl⟩ := Submodule.fg_def.1 hWSpec
@@ -50,7 +50,7 @@ theorem connected_family_arithmetic_of_inputs (left_supplement_of_base : Uniform
     have hProdFg := (f2 e).mul (fg_span hwFinite)
     obtain ⟨M, -, hMFinite, -, hM⟩ := lim W hW R (τ ⊕ κ) _ (a + 1) r _ _ (Nat.succ_pos a) ((f1 (Fintype.card τ * (a + 1))).mul (f2 a)) ((f1 (Fintype.card τ * r)).mul hProdFg) D' hDSupp
     have hSpanMem : ∀ g ∈ M, g ∈ span Ω v := fun g hg => (hV g).2 fun O o => (rel O o _ _ _).1 (by
-      have o' : RelativeDerivation Qbar O := o.dropUnit
+      have o' : IsDiscreteValuationRingOver Qbar O := o.dropUnit
       have t0 : span Qbar (insert 1 (range (algebraMap Ω R ∘ t))) ≤ boundedSubmodule2 D' 0 1 Qbar o'.2 := span_le.2 (by
         rintro _ (rfl | ⟨l, rfl⟩)
         exacts [heightConductorBound_zero_iff.2 (map_one _).le, heightConductorBound_zero_iff.2 ((O.valuation_le_one_iff _).2 (o.2 _))])

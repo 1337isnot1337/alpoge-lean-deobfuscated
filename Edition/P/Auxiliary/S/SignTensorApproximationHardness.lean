@@ -24,8 +24,8 @@ structure SignTable (N : ℕ) where
   table : Fin 4 → Fin (2 ^ N) → Fin (2 ^ p) → Fin (2 ^ (N - p)) → SignType
 
 noncomputable def SignTable.value2 {N : ℕ} (t : SignTable N) (x : Fin 4 → Fin (2 ^ N)) : ℝ :=
-  (∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (t.table 0 (x 0) hV01 cellThree : ℝ) * (t.table 1 (x 1) hV01 cellTwo : ℝ) *
-    (t.table 2 (x 2) i₂₃ cellTwo : ℝ) * (t.table 3 (x 3) i₂₃ cellThree : ℝ)) / 2 ^ t.h
+  (∑ i01, ∑ i₂₃, ∑ i03, ∑ i12, (t.table 0 (x 0) i01 i03 : ℝ) * (t.table 1 (x 1) i01 i12 : ℝ) *
+    (t.table 2 (x 2) i₂₃ i12 : ℝ) * (t.table 3 (x 3) i₂₃ i03 : ℝ)) / 2 ^ t.h
 
 def approxBySignTables (N J : ℕ) (θ acc : ℝ) : Prop :=
   ∃ (t : Fin J → SignTable N) (Z : (Fin 4 → Fin (2 ^ N)) → ℤ), ∀ x,
@@ -41,10 +41,10 @@ def hardHalfApprox : Prop :=
 
 theorem approxBySignTables.scale_pow_two {N J : ℕ} {θ acc : ℝ} (k : ℕ) (H : approxBySignTables N J θ acc) :
     approxBySignTables N J (2 ^ k * θ) (2 ^ k * acc) := by
-  obtain ⟨t, Z, hDataZ⟩ := H
+  obtain ⟨t, Z, hApprox⟩ := H
   have hint : ∀ (s : SignTable N) x, ∃ n : ℤ, s.value2 x = n / 2 ^ s.h := fun s x =>
-    ⟨∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (s.table 0 (x 0) hV01 cellThree : ℤ) * (s.table 1 (x 1) hV01 cellTwo : ℤ) *
-      (s.table 2 (x 2) i₂₃ cellTwo : ℤ) * (s.table 3 (x 3) i₂₃ cellThree : ℤ), by simp [SignTable.value2]⟩
+    ⟨∑ i01, ∑ i₂₃, ∑ i03, ∑ i12, (s.table 0 (x 0) i01 i03 : ℤ) * (s.table 1 (x 1) i01 i12 : ℤ) *
+      (s.table 2 (x 2) i₂₃ i12 : ℤ) * (s.table 3 (x 3) i₂₃ i03 : ℤ), by simp [SignTable.value2]⟩
   let t' : Fin J → SignTable N := fun j => { t j with h := (t j).h - k }
   have hdiff : ∀ j x, ∃ n : ℤ, 2 ^ k * (t j).value2 x = (t' j).value2 x + n := by
     intro j x
@@ -65,11 +65,11 @@ theorem approxBySignTables.scale_pow_two {N J : ℕ} {θ acc : ℝ} (k : ℕ) (H
       = 2 ^ k * (θ * diagonalIndicator2 N x - ∑ j, (t j).value2 x - Z x) := by
     rw [mul_sub, mul_sub, Finset.mul_sum]; simp only [hn, Finset.sum_add_distrib]; push_cast; ring
   rw [this, abs_mul, abs_of_pos (by positivity)]
-  exact mul_le_mul_of_nonneg_left (hDataZ x) (by positivity)
+  exact mul_le_mul_of_nonneg_left (hApprox x) (by positivity)
 
 theorem approxBySignTables.mono {N J : ℕ} {θ acc acc' : ℝ} (h : acc ≤ acc') (H : approxBySignTables N J θ acc) :
     approxBySignTables N J θ acc' :=
-  let ⟨t, Z, hDataZ⟩ := H; ⟨t, Z, fun x => (hDataZ x).trans h⟩
+  let ⟨t, Z, hApprox⟩ := H; ⟨t, Z, fun x => (hApprox x).trans h⟩
 
 theorem hardHalfApprox.implies_hardFineApprox (H : hardHalfApprox) : hardFineApprox := by
   obtain ⟨δ, C, hδ, H⟩ := H

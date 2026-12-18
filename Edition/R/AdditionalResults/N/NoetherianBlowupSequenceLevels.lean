@@ -80,7 +80,7 @@ theorem affine_embedding_level_noetherian {k : Type u} [Field k] [CharZero k] {Y
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] (S : AffineSpaceEmbedding k Y hDimY) (i : ℕ)
     (hi : i ≤ S.length3) :
-    AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i) := by
+    AlgebraicGeometry.IsNoetherian (S.stageScheme i) := by
   revert hi
   induction i with
   | zero =>
@@ -91,7 +91,7 @@ theorem affine_embedding_level_noetherian {k : Type u} [Field k] [CharZero k] {Y
   | succ n ih =>
     intro hi
     have hn : n < S.length3 := hi
-    exact @noetherian_of_blowup (S.importedProjectiveLevelBound n) (S.importedProjectiveLevelBound (n + 1)) (ih (le_of_lt hn)) _ _
+    exact @noetherian_of_blowup (S.stageScheme n) (S.stageScheme (n + 1)) (ih (le_of_lt hn)) _ _
       (S.blowupSequence.step_center_spec n hn)
 
 theorem affine_levels_noetherian (A : PrincipalizationAlgorithm.{u}) (hClosedEmbed : AffineEmbeddingAvoidingComponents.{u})

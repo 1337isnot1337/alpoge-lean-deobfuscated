@@ -25,8 +25,8 @@ open PureShimura2.MatrixGroup.importedConstantZero (eq_zero_of_ev2 exists_noethe
 variable {R r j k : ℕ} {σ κ : Type} [Fintype σ] [Fintype κ]
 theorem le_ack_iterate3 (j R : ℕ) : R ≤ A j R := Function.id_le_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) j R
 theorem LevelVector : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
-theorem lower_bound_ack_iterate (b : ContainsSpecialLinear2 R) : ContainsSpecialLinear2 (A j R) := b.trans (le_ack_iterate3 j R)
-theorem small {β : Type} [FiniteCoords ℂ β] (b : ContainsSpecialLinear2 R) (c : lexKey ℂ β ≤ A 1 R) {x : β} (h : firstRadius ℂ (A 2 (A 1 R)) () x) : hasBoundedCoords ℂ (A 4 R) x :=
+theorem lower_bound_ack_iterate (b : ScaleAtLeast65536 R) : ScaleAtLeast65536 (A j R) := b.trans (le_ack_iterate3 j R)
+theorem small {β : Type} [FiniteCoords ℂ β] (b : ScaleAtLeast65536 R) (c : lexKey ℂ β ≤ A 1 R) {x : β} (h : firstRadius ℂ (A 2 (A 1 R)) () x) : hasBoundedCoords ℂ (A 4 R) x :=
   everyAtom.coordinate_height_transfer.1 Unit β _ (lower_bound_ack_iterate (lower_bound_ack_iterate b)) (Nat.zero_le _) (c.trans (le_ack_iterate3 2 _)) () x nofun h
 omit [Fintype σ] in
 theorem lift {P : MvPolynomial σ ℂ} (h : productCoeff R P) : ∃ G : MvPolynomial σ AlgNumbers, map (algebraMap AlgNumbers ℂ) G = P := by
@@ -38,7 +38,7 @@ omit [Fintype σ] in
 theorem polynomial_bound_of_algebraic_map {G : MvPolynomial σ AlgNumbers} (h : productCoeff R (map (algebraMap AlgNumbers ℂ) G)) : productCoeff R G :=
   ⟨by simpa only [totalDegree, support_map_of_injective G (algebraMap AlgNumbers ℂ).injective] using h.1,
     fun μ => K.EqualityExpansion.bound_of_injective_map (algebraMap AlgNumbers ℂ) (coeff_map (algebraMap AlgNumbers ℂ) G μ ▸ h.2 μ)⟩
-theorem isBetweenAt_of_affine (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) {P Q : MvPolynomial σ ℂ} (p : productCoeff R P) (P0 : P ≠ 0) (d : Q ∣ P) {μ} (e : Q.coeff μ = 1) :
+theorem isBetweenAt_of_affine (b : ScaleAtLeast65536 R) (n : Fintype.card σ ≤ R) {P Q : MvPolynomial σ ℂ} (p : productCoeff R P) (P0 : P ≠ 0) (d : Q ∣ P) {μ} (e : Q.coeff μ = 1) :
     productCoeff (A 4 R) Q := by
   classical
   have : levelPowerOperator (hFrame7 b) (Fintype.card σ) 0 := ⟨n⟩
@@ -57,7 +57,7 @@ theorem isBetweenAt_of_affine (b : ContainsSpecialLinear2 R) (n : Fintype.card �
       exact ⟨(coeff_polynomial_of_coeffs c μ).trans u, normalize_permutation_endpoints c', MvPolynomial.funext fun w => by rw [← v, ← map_mul]⟩)
   exact q ▸ polynomial_bound_of_coeff_bounds (fun m => small b (le_ack_six_of_scale_bound b _) w.1 (m, ())) ((le_ack_six_of_scale_bound b _).trans (le_ack_iterate3 3 _))
 section
-variable (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) {V : (κ → ℂ) → Prop} (hV : coeffBound2 R V)
+variable (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) {V : (κ → ℂ) → Prop} (hV : coeffBound2 R V)
 include b n hV
 theorem cast_finrank_pos : (coeffBound2 (A 1 R) fun p : Unit × (κ → ℂ) => V p.2) ∧ lexKey ℂ (κ → ℂ) ≤ A 1 R := by
   have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
@@ -132,7 +132,7 @@ theorem eval2 {f : T.R} (i : (aeval (R := AlgNumbers) x).toRingHom.IsIntegralEle
   rw [← comp_aeval]
   exact (Polynomial.eval_map _ _).trans ((Polynomial.hom_eval₂ _ _ (T.ev y).toRingHom _).symm.trans
     ((congrArg (T.ev y) complement_mul_add).trans (map_zero _)))
-theorem squareZeroMap (b : ContainsSpecialLinear2 R) (l : r ≤ R) (a : AlgebraicIndependent AlgNumbers x) (i : ∀ f, (aeval (R := AlgNumbers) x).toRingHom.IsIntegralElem f) (f : T.R) {ξ}
+theorem squareZeroMap (b : ScaleAtLeast65536 R) (l : r ≤ R) (a : AlgebraicIndependent AlgNumbers x) (i : ∀ f, (aeval (R := AlgNumbers) x).toRingHom.IsIntegralElem f) (f : T.R) {ξ}
     (G : GeneralPosition2 ξ) (h : firstRadius ℂ (A 2 (A 1 R)) (fun b => T.ev ξ (x b)) (T.ev ξ f)) :
     ∃ Q : Polynomial (MvPolynomial (Fin r) AlgNumbers), Q.Monic ∧ Irreducible Q ∧ Q.natDegree ≤ A 8 R ∧ (∀ i, productCoeff (A 8 R) (Q.coeff i)) ∧
       Q.eval₂ (aeval x : _ →ₐ[AlgNumbers] T.R) f = 0 := by
@@ -141,7 +141,7 @@ theorem squareZeroMap (b : ContainsSpecialLinear2 R) (l : r ≤ R) (a : Algebrai
   replace i : ∀ f : T.R, IsIntegral (MvPolynomial (Fin r) AlgNumbers) f := i
   obtain ⟨P, p, e, t, e'⟩ := h ()
   have : levelPowerOperator (hFrame7 b) r 0 := ⟨l⟩
-  have hAckBound : ContainsSpecialLinear2 (A 2 (A 1 R)) := lower_bound_ack_iterate (lower_bound_ack_iterate b)
+  have hAckBound : ScaleAtLeast65536 (A 2 (A 1 R)) := lower_bound_ack_iterate (lower_bound_ack_iterate b)
   have n1 : Fintype.card (Option (Fin r)) ≤ A 2 (A 1 R) := (le_ack_six_of_scale_bound b _).trans (le_ack_iterate3 2 _)
   have p' := permutation_expansion_mono (boundedPoly_bind (τ := (Fin r × Unit) ⊕ Unit) n1 ((le_ack_six_of_scale_bound b _).trans (le_ack_iterate3 2 _)) (K.P.eq_zero_of_zsmul_eq_zero hAckBound)
     (f := fun j => X (j.elim (some ·.1) fun _ => none)) (fun _ => poly_bound_X (K.P.eq_zero_of_zsmul_eq_zero hAckBound) _) p) (iterate_le_A_one_of_large hAckBound)
@@ -164,7 +164,7 @@ theorem squareZeroMap (b : ContainsSpecialLinear2 R) (l : r ≤ R) (a : Algebrai
   refine ⟨_, minpoly.monic (i f), minpoly.irreducible (i f), ?_, fun j => ?_, minpoly.aeval _ f⟩ <;> rw [← hQMapsToMinpoly]
   · exact (natDegree_optionEquivLeft _ _).trans_le ((degreeOf_le_totalDegree _ _).trans s.1)
   · exact ⟨(totalDegree_coeff_optionEquivLeft_le _ _ Q j).trans s.1, fun μ => (optionEquivLeft_coeff_coeff AlgNumbers Q j μ).symm ▸ s.2 _⟩
-variable (b : ContainsSpecialLinear2 R) (n : Fintype.card m.κ ≤ R) (hV : coeffBound2 R (· ∈ range (hCrossIntegral m)))
+variable (b : ScaleAtLeast65536 R) (n : Fintype.card m.κ ≤ R) (hV : coeffBound2 R (· ∈ range (hCrossIntegral m)))
 include b n hV
 theorem exists_bounded_irreducible_equation (l : r ≤ R) (N : BoundedNoetherProjection m R π x) (f : T.R) {ξ} (G : GeneralPosition2 ξ) (h : firstRadius ℂ R (hCrossIntegral m ξ) (T.ev ξ f)) :
     ∃ Q : Polynomial (MvPolynomial (Fin r) AlgNumbers), Q.Monic ∧ Irreducible Q ∧ Q.natDegree ≤ A 8 R ∧ (∀ i, productCoeff (A 8 R) (Q.coeff i)) ∧
@@ -199,18 +199,18 @@ theorem exists_bounded_model_normalization : ∃ (π : Matrix (Fin (T.n + 1)) m.
   obtain ⟨π₀, h⟩ := exists_noether_normalization7 m
   obtain ⟨-, a₀, c₀⟩ := h _ rfl
   obtain rfl : r = T.n + 1 := le_antisymm (card_le_of_algebraicIndependent a fun _ => (integral_of_coordinates_integral m c₀ _).isAlgebraic) (card_le_of_algebraicIndependent a₀ fun _ => (integral_of_coordinates_integral m c _).isAlgebraic)
-  have hContainsA : ContainsSpecialLinear2 (A 5 R) := lower_bound_ack_iterate b
+  have hContainsA : ScaleAtLeast65536 (A 5 R) := lower_bound_ack_iterate b
   have : levelPowerOperator (hFrame7 hContainsA) (Fintype.card m.κ) 0 := ⟨n.trans (le_ack_iterate3 5 R)⟩
   refine ⟨of π, _, le_trans (card_le_of_algebraicIndependent (x := m.z ∘ (Fintype.equivFin _).symm) a fun _ => ?_) n,
     fun i j => (s i j).trans (Int.ofNat_le.2 (le_ack_six_of_scale_bound hContainsA _)), hSumSmulEqMulVec π, a, c⟩
   rw [EquivLike.range_comp]
   exact (integral_over_model_coordinates m _).isAlgebraic
 omit b n hV
-variable {F : ℕ → ℕ} (g : GroundRelation F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem normalized_equation_bounds : BoundedIntegralDependence (PureShimuraBounds2.hxPolar F) := fun _ _ R h _ _ _ l N f _ G t => (exists_bounded_irreducible_equation h.1 h.2.1 h.2.2.2.2.2 l N f G t).imp fun _ u =>
   ⟨u.1, u.2.1, u.2.2.1.trans (aLeM g (by omega) R), fun i => permutation_expansion_mono (u.2.2.2.1 i) (aLeM g (by omega) R), u.2.2.2.2⟩
-theorem generic_eval_bound_transfer (inducedMap : BoundedDenominator F) : BoundedIntegralEquation (PureShimuraBounds2.hxPolar F) := fun T m R ⟨b, n, hInputBound, hInputAux, hLower, hV⟩ x f s a c t => by
+theorem generic_eval_bound_transfer (inducedMap : IntegralEvaluationRangeCoefficientBound F) : BoundedIntegralEquation (PureShimuraBounds2.hxPolar F) := fun T m R ⟨b, n, hInputBound, hInputAux, hLower, hV⟩ x f s a c t => by
   obtain ⟨ξ, G⟩ := gen m
   have u : ∀ R, R ≤ F R := fun R => (le_ack_iterate3 9 R).trans (g.le R)
   have : levelPowerOperator (hFrame7 b) T.n 0 := ⟨hInputAux⟩
@@ -218,7 +218,7 @@ theorem generic_eval_bound_transfer (inducedMap : BoundedDenominator F) : Bounde
   have h := inducedMap T m _ ⟨b.trans (u R), n.trans (u R), hInputBound.trans (u R), hInputAux.trans (u R), hLower.trans (u R), K.P.predicate_bound_mono hV (u R)⟩ _
     (fun o : Option _ => o.elim f x) l fun o => (show IsBoundedIntegral m R (o.elim f x) from o.rec t s).imp fun _ q =>
       ⟨q.1, q.2.1.trans (u R), fun i => (q.2.2.1 i).imp fun _ p => ⟨permutation_expansion_mono p.1 (u R), p.2⟩, q.2.2.2⟩
-  have hIterateBound : ContainsSpecialLinear2 (F (F R)) := (b.trans (u R)).trans (u _)
+  have hIterateBound : ScaleAtLeast65536 (F (F R)) := (b.trans (u R)).trans (u _)
   have hSuccLeIterate : T.n + 1 ≤ F (F R) := ((Nat.le_succ _).trans (by simpa using l)).trans (u _)
   have i := integral_over_aeval_of_normalization a c
   obtain ⟨c1, c2⟩ := complexInvariant_projection hIterateBound ((n.trans (u R)).trans (u _)) hSuccLeIterate h
@@ -228,7 +228,7 @@ theorem generic_eval_bound_transfer (inducedMap : BoundedDenominator F) : Bounde
       refine (eval2 (i f) fun b => T.ev ξ (x b)).countable.mono ?_
       rintro _ ⟨_, ⟨y, rfl⟩, v, w⟩
       exact ⟨y, funext w, v.symm⟩)).1).imp fun _ q => ⟨q.1, q.2.1, q.2.2.1.trans e, fun i => permutation_expansion_mono (q.2.2.2.1 i) e, q.2.2.2.2⟩
-theorem normalization_with_primitive_element : BoundedPrimitiveElement2 (PureShimuraBounds2.hxPolar F) := fun T m R ⟨b, n, _, _, _, hV⟩ => by
+theorem normalization_with_primitive_element : BoundedNoetherProjectionAndPrimitiveElement (PureShimuraBounds2.hxPolar F) := fun T m R ⟨b, n, _, _, _, hV⟩ => by
   classical
   obtain ⟨π, x, l, N⟩ := exists_bounded_model_normalization b n hV
   obtain ⟨ξ, G⟩ := gen m
@@ -242,7 +242,7 @@ theorem normalization_with_primitive_element : BoundedPrimitiveElement2 (PureShi
     refine ⟨_, (cartanForm_map_one.map N.ind.aevalEquiv.toRingEquiv.toRingHom).ne_zero, Polynomial.natDegree_map_le.trans complement_mul_add,
       (Polynomial.eval₂_map _ _ _).trans (Eq.trans ?_ hQSpec)⟩
     exact congrArg (Q.eval₂ · _) (RingHom.ext N.ind.algebraMap_aevalEquiv)
-  have hContainsA : ContainsSpecialLinear2 (A 14 R) := lower_bound_ack_iterate b
+  have hContainsA : ScaleAtLeast65536 (A 14 R) := lower_bound_ack_iterate b
   have : levelPowerOperator (hFrame7 hContainsA) (Fintype.card m.κ) 0 := ⟨n.trans (le_ack_iterate3 14 R)⟩
   exact ⟨π, x, s, ⟨fun i j => (N.sz i j).trans (Int.ofNat_le.2 (aLeM g (by omega) R)), N.eq, N.ind, N.int⟩, fun i =>
     ⟨(h i).1.trans (Int.ofNat_le.2 ((le_ack_six_of_scale_bound hContainsA _).trans (LevelVector.trans_le (aLeM g (by omega) R)))), (h i).2⟩⟩

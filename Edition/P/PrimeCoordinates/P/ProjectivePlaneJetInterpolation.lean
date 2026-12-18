@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs homogeneous ternary polynomials whose jets along chart matrices are congruent
-to one or zero modulo Xᵠ, giving indicator jets at points and dual interpolation matrices.
+For invertible 3×3 matrices H with pairwise column-2 separators, builds homogeneous
+indicator jets mod X^q and right-inverse matrices S when (|P| - 1) * q² + q ≤ n.
 -/
 
 module
@@ -18,8 +18,8 @@ open MetricCone CompleteCATZeroSpace LocalModels SubmoduleModel.Sub FiniteRankMo
 variable {K : Type} [Field K]
 
 theorem jets_inverse_rows {H : Matrix (Fin 3) (Fin 3) K} (hH : H.det ≠ 0) :
-    jets H (ratio_scalar_descends (H⁻¹ 0)) = X * C X ∧ jets H (ratio_scalar_descends (H⁻¹ 1)) = X ∧
-        jets H (ratio_scalar_descends (H⁻¹ 2)) = 1 := by
+    jets H (ternaryLinearForm (H⁻¹ 0)) = X * C X ∧ jets H (ternaryLinearForm (H⁻¹ 1)) = X ∧
+        jets H (ternaryLinearForm (H⁻¹ 2)) = 1 := by
   have h : ∀ r, Matrix.vecMul (H⁻¹ r) H = (1 : Matrix (Fin 3) (Fin 3) K) r := fun r =>
     congrFun (Matrix.nonsing_inv_mul H hH.isUnit) r
   simp [jets_linear_form, h]
@@ -31,27 +31,27 @@ theorem dvd_mul_sub_one {A : Type} [CommRing A] {t a b : A} (ha : t ∣ a - 1) (
 theorem exists_homogeneous_jet_one_zero {H H' : Matrix (Fin 3) (Fin 3) K} (hH : H.det ≠ 0) {l : Fin 3 → K}
     (h₁ : Matrix.vecMul l H 2 = 1) (h₀ : Matrix.vecMul l H' 2 = 0) (q : ℕ) :
     ∃ u : TernaryPolynomial K, u.IsHomogeneous q ∧ X ^ q ∣ jets H u - 1 ∧ X ∣ jets H' u := by
-  refine ⟨ratio_scalar_descends (H⁻¹ 2) ^ q - (ratio_scalar_descends (H⁻¹ 2) - ratio_scalar_descends l) ^ q, ?_, ?_, ?_⟩
+  refine ⟨ternaryLinearForm (H⁻¹ 2) ^ q - (ternaryLinearForm (H⁻¹ 2) - ternaryLinearForm l) ^ q, ?_, ?_, ?_⟩
   · refine (linearForm_pow_homogeneous _ q).sub ?_
     simpa using ((linearForm_homogeneous _).sub (linearForm_homogeneous l)).pow q
   · simp only [map_sub, _root_.map_pow, (jets_inverse_rows hH).2.2, one_pow, sub_sub_cancel_left, dvd_neg, jets_linear_form H l, h₁,
       C_1, sub_add_cancel_left]
     exact pow_dvd_pow_of_dvd (dvd_neg.2 (dvd_mul_right _ _)) q
-  · have h := map_dvd (jets H') (sub_dvd_pow_sub_pow (ratio_scalar_descends (H⁻¹ 2)) (ratio_scalar_descends (H⁻¹ 2) -
-      ratio_scalar_descends l) q)
+  · have h := map_dvd (jets H') (sub_dvd_pow_sub_pow (ternaryLinearForm (H⁻¹ 2)) (ternaryLinearForm (H⁻¹ 2) -
+      ternaryLinearForm l) q)
     rw [sub_sub_cancel, jets_linear_form, h₀, C_0, C_0, zero_add] at h
     exact (dvd_mul_right _ _).trans h
 
 variable {P : Type} [Fintype P] [DecidableEq P] {H : P → Matrix (Fin 3) (Fin 3) K} (hH : ∀ x, (H x).det ≠ 0)
-  (pairwise_first_rows_independent : ∀ x y, x ≠ y → ∃ l, Matrix.vecMul l (H x) 2 = 1 ∧ Matrix.vecMul l (H y) 2 = 0)
-include hH pairwise_first_rows_independent
+  (hLastColSep : ∀ x y, x ≠ y → ∃ l, Matrix.vecMul l (H x) 2 = 1 ∧ Matrix.vecMul l (H y) 2 = 0)
+include hH hLastColSep
 
 theorem exists_homogeneous_jet_indicator (q : ℕ) (x : P) : ∃ u : TernaryPolynomial K, u.IsHomogeneous ((Fintype.card P - 1) * (q * q)) ∧
     ∀ y, X ^ q ∣ jets (H y) u - if y = x then 1 else 0 := by
   have h : ∀ y, ∃ u : TernaryPolynomial K, y ≠ x → u.IsHomogeneous q ∧ X ^ q ∣ jets (H x) u - 1 ∧ X ∣ jets (H y) u := fun y => by
     by_cases hy : y = x
     · exact ⟨0, fun h => absurd hy h⟩
-    · obtain ⟨l, h₁, h₀⟩ := pairwise_first_rows_independent x y (Ne.symm hy)
+    · obtain ⟨l, h₁, h₀⟩ := hLastColSep x y (Ne.symm hy)
       obtain ⟨u, hu⟩ := exists_homogeneous_jet_one_zero (hH x) h₁ h₀ q
       exact ⟨u, fun _ => hu⟩
   choose u hu using h
@@ -71,9 +71,9 @@ theorem exists_homogeneous_jet_indicator (q : ℕ) (x : P) : ∃ u : TernaryPoly
     exact pow_dvd_pow_of_dvd (hu y hy).2.2 q
 
 theorem exists_dual_jet_matrices (q : ℕ) {n : ℕ} (hn : (Fintype.card P - 1) * (q * q) + q ≤ n) :
-    ∃ S : P → Matrix (WittMultiIndex n) (JetCoeffIndex q) K, ∀ x y, monomialJetMatrix (H x) q n * S y = if x = y then 1 else 0 := by
+    ∃ S : P → Matrix (TernaryMultiIndex n) (JetCoeffIndex q) K, ∀ x y, monomialJetMatrix (H x) q n * S y = if x = y then 1 else 0 := by
   obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le hn
-  choose u hu hu' using exists_homogeneous_jet_indicator hH pairwise_first_rows_independent q
+  choose u hu hu' using exists_homogeneous_jet_indicator hH hLastColSep q
   let F : P → JetCoeffIndex q → TernaryPolynomial K := fun y a => u y * rowFormProduct (H y)⁻¹ ![a.2, a.1 - a.2, q + s - a.1]
   have hom : ∀ y a, (F y a).IsHomogeneous ((Fintype.card P - 1) * (q * q) + q + s) := fun y a => by
     have := a.1.2

@@ -84,7 +84,7 @@ theorem alg_sections_very_dense (t : T ⟶ Spec (.of AlgNumbers)) [LocallyOfFini
     HitsLocallyClosed {P : Spec (.of AlgNumbers) ⟶ T | P ≫ t = 𝟙 _} := fun C V hC hV h => by
   have : LocallyOfFiniteType (Over.mk t).hom := ‹_›
   obtain ⟨_, ⟨P, rfl⟩, k⟩ := alg_closed_points_very_dense (RingHom.id AlgNumbers) (Over.mk t) C V hC hV h
-  exact ⟨P.left, (Over.w P).trans (hSizeBound8.specMap_id2 AlgNumbers), k⟩
+  exact ⟨P.left, (Over.w P).trans (GeometricBaseChange.specMap_id2 AlgNumbers), k⟩
 
 theorem section_eq_zero_of_ev_eq_zero (t : T ⟶ Spec (.of AlgNumbers)) [LocallyOfFiniteType t] [IsReduced T] {s : Γ(T, V)}
     (h : ∀ P : Spec (.of AlgNumbers) ⟶ T, P ≫ t = 𝟙 _ → ⊤ ≤ P ⁻¹ᵁ V → ev P V s = 0) : s = 0 := by
@@ -98,15 +98,15 @@ theorem section_eq_zero_of_ev_eq_zero (t : T ⟶ Spec (.of AlgNumbers)) [Locally
 
 end AdditionRelationLift
 
-open AdditionRelationLift hSizeBound8
+open AdditionRelationLift GeometricBaseChange
 
 open scoped CategoryTheory.MonObj in
-theorem AdditionRelationLift.eval2_add_triple_zero_finite {I : Type} [Finite I] (c : ProjectiveCoordCover A.X I) {x : GeometricPoint2 A → I → AlgNumbers} (hx : ∀ P, c.FieldInequalityAt P.exists_morphism_of_point_map (x P))
+theorem AdditionRelationLift.eval2_add_triple_zero_finite {I : Type} [Finite I] (c : ProjectiveCoordCover A.X I) {x : GeometricPoint2 A → I → AlgNumbers} (hx : ∀ P, c.FieldInequalityAt P.schemeHom (x P))
     {p : MvPolynomial (Σ _ : Fin 3, I) AlgNumbers} {d : Fin 3 →₀ ℕ}
     (hp : IsWeightedHomogeneous (fun s : Σ _ : Fin 3, I => Finsupp.single s.1 1) p d)
     (h : ∀ P Q, eval (fun s => x (![P, Q, P + Q] s.1) s.2) p = 0) (R : Type) [CommRing R]
     (e : AlgNumbers →+* R) (P Q : CoordinateFamily A (e.comp (algebraMap K AlgNumbers))) {y : Fin 3 → I → R}
-    (hy : ∀ j, c.FieldInequalityAt (![P, Q, P + Q] j).exists_morphism_of_point_map (y j)) : eval₂ e (fun s => y s.1 s.2) p = 0 := by
+    (hy : ∀ j, c.FieldInequalityAt (![P, Q, P + Q] j).schemeHom (y j)) : eval₂ e (fun s => y s.1 s.2) p = 0 := by
   let u : baseChangedScheme A ⟶ Spec (.of AlgNumbers) := pullback.snd _ _
   let t : pullback u u ⟶ Spec (.of AlgNumbers) := pullback.fst u u ≫ u
   have : IsLocallyNoetherian (baseChangedScheme A) := LocallyOfFiniteType.isLocallyNoetherian u
@@ -122,7 +122,7 @@ theorem AdditionRelationLift.eval2_add_triple_zero_finite {I : Type} [Finite I] 
   have hf : ∀ {Ω : Type} [CommRing Ω] {e : AlgNumbers →+* Ω} {i : K →+* Ω}
       (ha : e.comp (algebraMap K AlgNumbers) = i) (s : Spec (.of Ω) ⟶ pullback u u)
       (hs : s ≫ t = specMap2 e) {P Q : CoordinateFamily A i}, overHomOfComp t ha s hs ≫ a = P.hom →
-      overHomOfComp t ha s hs ≫ b = Q.hom → ∀ j, s ≫ f j = (![P, Q, P + Q] j).exists_morphism_of_point_map := by
+      overHomOfComp t ha s hs ≫ b = Q.hom → ∀ j, s ≫ f j = (![P, Q, P + Q] j).schemeHom := by
     intro Ω _ e i ha s hs P Q h1 h2 j
     fin_cases j
     · exact congrArg CommaMorphism.left h1
@@ -165,12 +165,12 @@ theorem AdditionRelationLift.eval2_add_triple_zero_finite {I : Type} [Finite I] 
   rw [show (fun s : Σ _ : Fin 3, I => y s.1 s.2) = _ from funext fun s => hEq70 s.1 s.2,
     scale_transfer_props e hp fun i => y i (j i), ← v, mul_zero]
 
-theorem eval2_add_triple_zero (c : ProjectiveCoordCover A.X ι) {x : GeometricPoint2 A → ι → AlgNumbers} (hx : ∀ P, c.FieldInequalityAt P.exists_morphism_of_point_map (x P))
+theorem eval2_add_triple_zero (c : ProjectiveCoordCover A.X ι) {x : GeometricPoint2 A → ι → AlgNumbers} (hx : ∀ P, c.FieldInequalityAt P.schemeHom (x P))
     {p : MvPolynomial (Σ _ : Fin 3, ι) AlgNumbers} {d : Fin 3 →₀ ℕ}
     (hp : IsWeightedHomogeneous (fun s : Σ _ : Fin 3, ι => Finsupp.single s.1 1) p d)
     (h : ∀ P Q, eval (fun s => x (![P, Q, P + Q] s.1) s.2) p = 0) (R : Type) [CommRing R]
     (e : AlgNumbers →+* R) (P Q : CoordinateFamily A (e.comp (algebraMap K AlgNumbers))) {y : Fin 3 → ι → R}
-    (hy : ∀ j, c.FieldInequalityAt (![P, Q, P + Q] j).exists_morphism_of_point_map (y j)) : eval₂ e (fun s => y s.1 s.2) p = 0 :=
+    (hy : ∀ j, c.FieldInequalityAt (![P, Q, P + Q] j).schemeHom (y j)) : eval₂ e (fun s => y s.1 s.2) p = 0 :=
   eval2_add_triple_zero_finite c hx hp h R e P Q hy
 
 end Torsion5

@@ -31,7 +31,7 @@ theorem withTensor {R : ℕ} {z : ℂ} (l : 2 ≤ R) (h : flagWeightsSatisfy R z
   bound_of_injective_map Complex.ofRealHom ((re_eq_add_conj_mul_inv z).symm.subst (motive := flagWeightsSatisfy _) (bounded_mul6 (bounded_add4 h (height_bound_map _ h) l)
     (alg_bound_mono (bounded_inv (of_int_cast_abs_le (by simpa using Int.ofNat_le.2 l) (by omega))) (ground_le_iterated_scale 4 R)) (l.trans (ground_le_iterated_scale 4 R))))
 theorem coordinate_height_transfer : coordinateHeightTransfer := ⟨mem_roots_map_of_eval_eq_zero ℂ, mem_roots_map_of_eval_eq_zero ℝ, fun R z g => by
-  have l : 2 ≤ R := by unfold ContainsSpecialLinear2 at g; omega
+  have l : 2 ≤ R := by unfold ScaleAtLeast65536 at g; omega
   have i : flagWeightsSatisfy R Complex.I := exists_poly_root_I l
   refine ⟨fun h => Fin.forall_fin_two.2 ⟨?_, ?_⟩, fun h => ?_⟩
   · have := withTensor l h

@@ -34,14 +34,14 @@ theorem biUnion2 {ι : Type} {δ : ℕ} (Z : ι → Set (CoordinateFamily g)) (h
       exact (mul_eq_zero.1 ((map_mul _ P Q).symm.trans (c.2 _ ⟨P, hP, Q, hQ, rfl⟩))).resolve_left e
 
 theorem cut_out_bound_of_bounded_relations (f : IsTrivialOn) {𝒯} (hl : GradingRep g M 𝒯) {Γ : Subgroup (SubFamily g)} (hΓ : ∀ γ : SubFamily g, CongruentMod M γ.1 1 → γ ∈ Γ) {ω R : ℕ}
-    (hR : ContainsSpecialLinear2 R) (hM : M ^ (2 * g) ≤ R) (hM' : M ≤ R) (hω : ω ≤ R) {W : Set (CoordinateFamily g)} (hW : Subvariety2 (forms2 Γ) W)
+    (hR : ScaleAtLeast65536 R) (hM : M ^ (2 * g) ≤ R) (hM' : M ≤ R) (hω : ω ≤ R) {W : Set (CoordinateFamily g)} (hW : Subvariety2 (forms2 Γ) W)
     (hd : HasBoundedThetaRelations Set.univ M (dim (forms2 Γ) W) ω W) : IsCutOutByThetaEquations Set.univ M (slotDegree 12 R) W := by
   classical
   have hno := (f.hFieldInput _ _ _ _ _ (f.bounded8 g M 𝒯 hl)).1
   obtain ⟨-, -, hidx, -, hTransform, hinv, -, -⟩ := f.hSecondAux2 g M 𝒯 hl
   have ia : FixedField.isActionOn (fun (γ : SubFamily g) τ => act2 γ.1 τ) Γ (siegelProof g) := fun τ hτ =>
     ⟨arithmetic_action_one3 f.hLTwo τ, fun γ _ => ⟨arithmeticAction_mem_of_terms f.hLTwo γ hτ, fun δ _ => arithmetic_action_mul3 f.hLTwo δ γ hτ⟩⟩
-  have hActionProperty : FixedField.FiniteOrbitClosed2 (fun (γ : SubFamily g) τ => act2 γ.1 τ) Γ (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) := fun W hW =>
+  have hActionProperty : FixedField.FiniteOrbitClosed2 (fun (γ : SubFamily g) τ => act2 γ.1 τ) Γ (siegelProof g) (F.coordForm (thetaConstantAtLevel M)) := fun W hW =>
     ⟨translates_finite f.hLTwo hidx hinv Γ hW, fun γ _ => hTransform γ W hW⟩
   obtain ⟨Y, hY, rfl⟩ := FixedField.exists_preimage_optimal (f.dimEq2 g M 𝒯 hl Γ hΓ) f.hNSucc hno ia hActionProperty hW
   have hs := FixedField.subset_of_closed3 hY.1

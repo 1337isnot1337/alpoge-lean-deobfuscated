@@ -63,10 +63,10 @@ private lemma coordinateDerivation_mem (hq : ∀ j, IsGoodPoint 𝓑 y H (q j)) 
       z.val (P.x (.inl j) (𝓑.s b)) = residueValue (q j) (𝓑.s b) :=
     fun j b => hz.mem (.inl j) _ (basis_function_mem_point (hq j) b)
   let coordMatrix : Matrix 𝓑.Index2 𝓑.Index2 z.A := Matrix.of fun j b => ⟨_, (hmem j b).1⟩
-  have hM : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = z.A.subtype.mapMatrix coordMatrix := by
+  have hM : (Matrix.of fun j b => coordinateValue P (.inl j) b) = z.A.subtype.mapMatrix coordMatrix := by
     ext j b
     rfl
-  have hDetEqMinor : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det = (coordMatrix.det : P.L) := by
+  have hDetEqMinor : (Matrix.of fun j b => coordinateValue P (.inl j) b).det = (coordMatrix.det : P.L) := by
     rw [hM, ← RingHom.map_det]
     rfl
   have hDetValNeZero : z.val (coordMatrix.det : P.L) ≠ 0 := by
@@ -77,7 +77,7 @@ private lemma coordinateDerivation_mem (hq : ∀ j, IsGoodPoint 𝓑 y H (q j)) 
     rw [← val_eq_phi_of_mem z]
     exact (hmem j b).2
   have hinv : ((coordMatrix.det : P.L))⁻¹ ∈ z.A := hz.inv _ coordMatrix.det.2 hDetValNeZero
-  have hentry : ∀ a' j, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a' j ∈ z.A := by
+  have hentry : ∀ a' j, (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a' j ∈ z.A := by
     intro a' j
     rw [Matrix.inv_def, hDetEqMinor, Ring.inverse_eq_inv', hM, ← RingHom.map_adjugate]
     exact mul_mem hinv (coordMatrix.adjugate a' j).2

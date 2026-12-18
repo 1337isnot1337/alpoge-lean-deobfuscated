@@ -52,7 +52,7 @@ theorem sym (symInput : MinusculeAbelianDichotomy) {n} {L : LieLattice2 n} {J} (
   · exact (symm_and_size_of_equiv h (CartanMatrix.E_isSymm 7)).imp_right fun _ => by omega
   · exact ⟨(symm_and_size_of_equiv h.2 (CartanMatrix.D_isSymm r)).1, by omega⟩
 section
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem exists_bounded_extension_datum (hc : Comparison2) (m0 : Lie.boundedWeightRealization) (ext : ResiduePowerLifting F) (mv : boundedWeightRealization F) (P : RationalSlTwoFrame D.L D.y₀ E' A ⊤) (s : isBoundedDatum D R) (p : SubFamily R P) (f : IsBoundedIntegral R E)
     (hSpecialSub : IsSpecialPoint E') (cm : IsSpecialPoint E) (le : E' ≤ E) (h : 3 ^ r * finrank ℚ E' ≤ finrank ℚ E) :
@@ -71,7 +71,7 @@ theorem exists_bounded_extension_datum (hc : Comparison2) (m0 : Lie.boundedWeigh
   rintro _ ⟨ω, s, v, rfl⟩
   exact ⟨ω, s, _, ⟨v, rfl⟩, rfl⟩
 theorem exists_bounded_product_embedding (pairing5 : BoundedProductDatum F) {m : ℕ} {B H : Fin m → Datum2} {ρ : ∀ j, Matrix (Fin (B j).n) (Fin D.n) ℚ} {α : ∀ j, Matrix (Fin (H j).n) (Fin (B j).n) ℚ}
-    (b : ContainsSpecialLinear2 R) (l : m ≤ R) (h : ∀ j, D.Hom (B j) (ρ j)) (k : ∀ x, (∀ j, ρ j *ᵥ x = 0) → ∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x = 0)
+    (b : ScaleAtLeast65536 R) (l : m ≤ R) (h : ∀ j, D.Hom (B j) (ρ j)) (k : ∀ x, (∀ j, ρ j *ᵥ x = 0) → ∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x = 0)
     (a : ∀ j, HasCompatibleGaloisLift (B j) (H j) (α j) 0) (s : ∀ j, isBoundedDatum (H j) R ∧ (B j).n ≤ R ∧ ReducedFourVertexData R (α j) ∧ ReducedFourVertexData R (ρ j)) : ∃ D' ι π γ, IsDirectSumDecomposition D' H ι π ∧
       isBoundedDatum D' (F^[3] R) ∧ (∀ j, ReducedFourVertexData (F^[3] R) (π j) ∧ π j * γ = α j * ρ j) ∧ HasCompatibleGaloisLift D D' γ 0 ∧ ReducedFourVertexData (F^[3] R) γ := by
   obtain ⟨D', ι, π, d, s1, s2⟩ := pairing5 R m H b l fun j => (s j).1
@@ -85,7 +85,7 @@ theorem exists_bounded_product_embedding (pairing5 : BoundedProductDatum F) {m :
     (matrix_height_bound_mul g b ((Fintype.card_fin _).trans_le (s j).2.1) (s j).2.2.1 (s j).2.2.2)
 end
 
-theorem main_reduction_of_inputs (h : DominatesIterates F G) (hc : Comparison2) (symInput : MinusculeAbelianDichotomy) (m0 : Lie.boundedWeightRealization) (pj : frameCoordinateAndSubspaceBounds F) (selectionMatrix : ChartStatements F) (fix_advice : boundedFullFrameExists F) (mv : boundedWeightRealization F) (ext : ResiduePowerLifting F) (unitaryLieAlgebra : NonabelianReduction F)
+theorem main_reduction_of_inputs (h : DominatesIterates F G) (hc : Comparison2) (symInput : MinusculeAbelianDichotomy) (m0 : Lie.boundedWeightRealization) (pj : frameCoordinateAndSubspaceBounds F) (selectionMatrix : BoundedToriAndFrameReductions F) (fix_advice : boundedFullFrameExists F) (mv : boundedWeightRealization F) (ext : ResiduePowerLifting F) (unitaryLieAlgebra : NonabelianReduction F)
     (dec : BoundedSimpleDecomposition F) (pairing5 : BoundedProductDatum F) (hundred_le_lam : boundedCommonFieldExtension F) : boundedAffineSubspaceLift G := fun D R s => by
   classical
   have g := h.1

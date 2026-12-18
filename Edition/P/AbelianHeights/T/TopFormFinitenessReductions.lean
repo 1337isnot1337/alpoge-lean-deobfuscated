@@ -1,6 +1,6 @@
 /- Reading edition
-States reductions showing finiteness of top-form heights from differential and model
-hypotheses, and Faltings height bounds from finiteness and ideal bounds.
+State conditions for finiteness of top-form heights. Combine that finiteness, norm comparisons
+and bounds on theta and Faltings heights to control the archimedean norm of top forms.
 -/
 
 module
@@ -18,7 +18,7 @@ def TopFormHeightFiniteness : Prop := forallNumberFieldModels fun L K _ _ _ _ _ 
 
 def TopFormFinitenessReduction : Prop := TopFormCoordinates → TopFormBaseChange → ModelNormCompat → AlgebraicValuationBasics → BaseChangeCompositum → TopFormHeightFiniteness
 
-def FaltingsBoundReduction : Prop := ModelNormCompat → CompositumDescent → EverywhereRegularClosure → UniformizationEighthPowerNormBounds → Small2 → TopFormHeightFiniteness → faltingsHeightLeFormBound →
+def ArchimedeanTopFormBoundReduction : Prop := ModelNormCompat → CompositumDescent → EverywhereRegularClosure → UniformizationEighthPowerNormBounds → Small2 → TopFormHeightFiniteness → faltingsHeightLeFormBound →
   ∀ R C C', ThetaHeightBoundForAbelian R C → FaltingsHeightBound2 C' → ArchimedeanTopFormBound
 
 end ArithmeticCore.AbelianHeights2.Dual

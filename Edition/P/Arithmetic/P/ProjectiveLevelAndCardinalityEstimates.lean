@@ -16,7 +16,7 @@ theorem two_mul_le_two_pow4 (n : ℕ) : 2 * n ≤ 2 ^ n := by
     rw [pow_succ]
     omega
 
-theorem projective_size_le_family_bound (g : ℕ) : projectiveSizeBound g ≤ exists_basis_rank_le_card_sq g := by
+theorem projective_size_le_family_bound (g : ℕ) : projectiveSizeBound g ≤ expProjectiveSizeBound g := by
   have h : projectiveSizeBound g < 2 ^ projectiveSizeBound g := Nat.lt_two_pow_self
   show projectiveSizeBound g ≤ 2 ^ (projectiveSizeBound g + 1)
   rw [pow_succ]
@@ -30,15 +30,15 @@ theorem level_with_weight_sq_le_size (g : ℕ) : (importedProjectiveLevelBound g
     _ = 2 ^ (U * 2) := (pow_mul 2 U 2).symm
     _ ≤ 2 ^ 2 ^ U := Nat.pow_le_pow_right two_pos (by have := two_mul_le_two_pow4 U; omega)
 
-theorem endpoint_weight_level_bounds (g : ℕ) : g + 1 + endpointCutWeight (g + 1) 4 ≤ exists_basis_rank_le_card_sq g ∧ importedProjectiveLevelBound g + endpointCutWeight (g + 1) 3 ≤ exists_basis_rank_le_card_sq g ∧
-    g + 2 + endpointCutWeight (g + 1) 1 + endpointCutWeight (g + 1) 1 ≤ exists_basis_rank_le_card_sq g ∧ g + 1 + endpointCutWeight (g + 1) 1 ≤ importedProjectiveLevelBound g := by
+theorem endpoint_weight_level_bounds (g : ℕ) : g + 1 + endpointCutWeight (g + 1) 4 ≤ expProjectiveSizeBound g ∧ importedProjectiveLevelBound g + endpointCutWeight (g + 1) 3 ≤ expProjectiveSizeBound g ∧
+    g + 2 + endpointCutWeight (g + 1) 1 + endpointCutWeight (g + 1) 1 ≤ expProjectiveSizeBound g ∧ g + 1 + endpointCutWeight (g + 1) 1 ≤ importedProjectiveLevelBound g := by
   have hU := (level_with_weight_sq_le_size g).trans (projective_size_le_family_bound g)
   have hc : ∀ k, endpointCutWeight (g + 1) k = (1000 * (g + 2)) ^ k := fun k => rfl
   have hl : importedProjectiveLevelBound g = 10 ^ 10 * (g + 2) ^ 2 := rfl
   rw [hc, hl] at hU
   rw [hc, hc, hc, hl]
   rw [pow_one]
-  generalize exists_basis_rank_le_card_sq g = r at hU
+  generalize expProjectiveSizeBound g = r at hU
   generalize hx : g + 2 = x at hU ⊢
   have hd : g + 1 + 1000 * x ≤ 10 ^ 10 * x ^ 2 :=
     calc g + 1 + 1000 * x ≤ 1001 * x := by omega
@@ -95,7 +95,7 @@ theorem self_le_imported_level_size (g : ℕ) : g ≤ size (importedProjectiveLe
   have h := (endpoint_weight_level_bounds g).2.2.2
   exact (show g ≤ importedProjectiveLevelBound g by omega).trans (le_size _)
 
-theorem add_le_family_bound {g s x : ℕ} (hs : s ≤ g) (hx : x ≤ 2 ^ projectiveSizeBound g) : s + x ≤ exists_basis_rank_le_card_sq g := by
+theorem add_le_family_bound {g s x : ℕ} (hs : s ≤ g) (hx : x ≤ 2 ^ projectiveSizeBound g) : s + x ≤ expProjectiveSizeBound g := by
   have h1 := (endpoint_weight_level_bounds g).2.2.2
   have h2 := level_with_weight_sq_le_size g
   have h3 : importedProjectiveLevelBound g ≤ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) ^ 2 :=
@@ -105,7 +105,7 @@ theorem add_le_family_bound {g s x : ℕ} (hs : s ≤ g) (hx : x ≤ 2 ^ project
   rw [pow_succ]
   omega
 
-theorem add_pow_le_family_bound {g s m : ℕ} (hs : s ≤ g) (hm : m ≤ g) : s + s ^ m ≤ exists_basis_rank_le_card_sq g := by
+theorem add_pow_le_family_bound {g s m : ℕ} (hs : s ≤ g) (hm : m ≤ g) : s + s ^ m ≤ expProjectiveSizeBound g := by
   refine add_le_family_bound hs ?_
   have hg := self_le_imported_level_size g
   calc s ^ m ≤ (size (importedProjectiveLevelBound g) + 2) ^ m := Nat.pow_le_pow_left (by omega) m

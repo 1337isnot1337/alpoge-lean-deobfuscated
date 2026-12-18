@@ -41,7 +41,7 @@ theorem birational_of_tensor_extension : RatiosGenerateFieldOfCurveFacts := by
     have h1 : 0 < finrank F₀ F := Module.finrank_pos
     have hRankNeOne : finrank F₀ F ≠ 1 := fun h => hNonzero (finrank_eq_one_iff_eq_top.mp h)
     omega
-  set D : Divisor2 k F := E + isBetweenAt_of_affine k u₀ with hD
+  set D : Divisor2 k F := E + principalDivisor k u₀ with hD
   have hDEq : ∀ Q, D Q = E Q + Q.order3 u₀ := fun Q => by
     rw [hD, Finsupp.add_apply, principal_divisor_apply2 hL.finiteSupport2 hU0Ne]
   have hBoundBelow : ∀ u ∈ U, u ≠ 0 → ∀ Q : Place5 k F, -E Q ≤ Q.order3 u := fun u hu hu0 Q =>
@@ -71,8 +71,8 @@ theorem birational_of_tensor_extension : RatiosGenerateFieldOfCurveFacts := by
     rw [hL.existence3 k F Q _ _ hu0 (inv_ne_zero hU0Ne), Q.valuation_order_inv hL.existence3 hU0Ne, hDEq]
     have := hBoundBelow u hu hu0 Q
     omega
-  obtain ⟨E₀, hEZero2, hEZeroBound, hRangeClosure⟩ := hModel27.exists_base_divisor_of_effective F₀ hL D hDNonneg
-  have hBound := hModel27.finrank_le_of_descent_divisor F₀ hL D E₀ hEZeroBound V hMemF0 hVLe
+  obtain ⟨E₀, hEZero2, hEZeroBound, hRangeClosure⟩ := DivisorDescent.exists_base_divisor_of_effective F₀ hL D hDNonneg
+  have hBound := DivisorDescent.finrank_le_of_descent_divisor F₀ hL D E₀ hEZeroBound V hMemF0 hVLe
   have hdim := hL.weightPos k F₀ E₀ hEZero2
   have hTwoMulLe : (2 : ℤ) * E₀.indexWeight ≤ finrank F₀ F * E₀.indexWeight :=
     mul_le_mul_of_nonneg_right (by exact_mod_cast he) hEZero2

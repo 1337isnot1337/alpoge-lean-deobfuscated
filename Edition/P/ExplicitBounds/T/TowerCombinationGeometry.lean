@@ -1,6 +1,6 @@
 /- Reading edition
-Derives entropy bounds for changing modular approximations, exact distance and Gram
-formulas for tower combinations, a coefficient distance bound, and renaming equivariance.
+Use entropy to control changes in the prime power combination for p + p′ ≤ 1/2. Compare
+distances and Gram matrices on uniform inputs and check equivariance under renaming.
 -/
 
 import P.ExplicitBounds.P.PrimeBlockTowerApproximation
@@ -12,7 +12,7 @@ noncomputable section
 
 namespace ArithBounds.TowerApproximation2
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 section Points
 
@@ -25,7 +25,7 @@ private theorem nondegenerate_coordinate {q : ℕ} [NeZero q] {E : σ → Sample
     fun c => ⟨fun _ => c, rfl⟩)
 
 private theorem dist_restricted_comb_le_entropy_sum (hz : PrimePowerCombinationLaws ζ κ κ₁ l) (E E' : σ → SampleDomain → ZMod (p ^ n))
-    (a : σ × Fin n → ℝ≥0) (hE : Uniform2 fun ω α => E α ω) (hRenamed : Uniform2 fun ω α => E' α ω)
+    (a : σ × Fin n → ℝ≥0) (hE : Uniform2 fun ω α => E α ω) (hUniformEPrime : Uniform2 fun ω α => E' α ω)
     (s : Finset σ) :
     dist (ζ E fun x => if x.1 ∈ s then a x else 0) (ζ E' fun x => if x.1 ∈ s then a x else 0) ≤
       ∑ α ∈ s, 4 * (l * ∑ j, a (α, j)) * √(PrimeCoordinates.H fun ω => E α ω - E' α ω) := by
@@ -33,7 +33,7 @@ private theorem dist_restricted_comb_le_entropy_sum (hz : PrimePowerCombinationL
   | empty =>
     simp only [Finset.notMem_empty, ↓reduceIte, Finset.sum_empty]
     let i : Empty ↪ σ := Function.Embedding.ofIsEmpty
-    rw [hz.sub E i _ hE fun _ _ => rfl, hz.sub E' i _ hRenamed fun _ _ => rfl,
+    rw [hz.sub E i _ hE fun _ _ => rfl, hz.sub E' i _ hUniformEPrime fun _ _ => rfl,
       Subsingleton.elim (E ∘ i) (E' ∘ i), dist_self]
   | insert β s hβ ih =>
     let i : Unit ↪ σ := ⟨fun _ => β, fun _ _ _ => rfl⟩
@@ -47,10 +47,10 @@ private theorem dist_restricted_comb_le_entropy_sum (hz : PrimePowerCombinationL
       congr 1
       funext x
       exact ite_eq_left rfl
-    rw [hsplit, hz.add E _ _ hE, hz.add E' _ _ hRenamed, Finset.sum_insert hβ, hFamilyAux E hE,
-      hFamilyAux E' hRenamed]
-    refine (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add ?_ ih)
-    exact hz.mod (E β) (E' β) _ (nondegenerate_coordinate hE β) (nondegenerate_coordinate hRenamed β)
+    rw [hsplit, hz.add E _ _ hE, hz.add E' _ _ hUniformEPrime, Finset.sum_insert hβ, hFamilyAux E hE,
+      hFamilyAux E' hUniformEPrime]
+    refine (dist_box_le_add_dist _ _ _ _).trans (add_le_add ?_ ih)
+    exact hz.mod (E β) (E' β) _ (nondegenerate_coordinate hE β) (nondegenerate_coordinate hUniformEPrime β)
 
 end Points
 
@@ -58,22 +58,22 @@ def towerEntropyBound : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (Z : σ → IntRandomVariable) (P : Nat.Primes) (E E' : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (p p' : ℝ)
       (a : σ × Fin n → ℝ≥0),
-    P ∈ S.primeDivisors → NondegenerateModApprox ((P : ℕ) ^ n) Z E p → NondegenerateModApprox ((P : ℕ) ^ n) Z E' p' → p + p' ≤ 1 / 2 →
-    dist (S.spanningFamily P E a) (S.spanningFamily P E' a) ≤ (∑ x, (a x : ℝ)) * S.entropyErrorBound (p + p')
+    P ∈ S.candidatePrimes → NondegenerateModApprox ((P : ℕ) ^ n) Z E p → NondegenerateModApprox ((P : ℕ) ^ n) Z E' p' → p + p' ≤ 1 / 2 →
+    dist (S.primePowerCombination P E a) (S.primePowerCombination P E' a) ≤ (∑ x, (a x : ℝ)) * S.entropyErrorBound (p + p')
 
 theorem tower_entropy_bound : towerEntropyBound := by
-  intro A d n S σ _ _ Z P E E' p p' a hP hE hRenamed hpp
+  intro A d n S σ _ _ Z P E E' p p' a hP hE hModApproxEPrime hpp
   have hp : 0 ≤ p + p' :=
     add_nonneg (MeasureTheory.measureReal_nonneg.trans hE.2)
-      (MeasureTheory.measureReal_nonneg.trans hRenamed.2)
-  have hLogPowBound : Real.log (((P : ℕ) ^ n : ℕ) : ℝ) ≤ n * S.width2 := by
+      (MeasureTheory.measureReal_nonneg.trans hModApproxEPrime.2)
+  have hLogPowBound : Real.log (((P : ℕ) ^ n : ℕ) : ℝ) ≤ n * S.logPrimeUpperBound := by
     rw [Nat.cast_pow, Real.log_pow]
-    exact mul_le_mul_of_nonneg_left (S.hSecond P hP).2 n.cast_nonneg
+    exact mul_le_mul_of_nonneg_left (S.primeBounds P hP).2 n.cast_nonneg
   have hH (α : σ) : PrimeCoordinates.H (fun ω => E α ω - E' α ω) ≤
-      Real.binEntropy (p + p') + (p + p') * (n * S.width2) :=
-    (mod_approx_entropy_bound _ Z E E' p p' hE hRenamed hpp α).trans
+      Real.binEntropy (p + p') + (p + p') * (n * S.logPrimeUpperBound) :=
+    (mod_approx_entropy_bound _ Z E E' p p' hE hModApproxEPrime hpp α).trans
       (add_le_add le_rfl (mul_le_mul_of_nonneg_left hLogPowBound hp))
-  have h := dist_restricted_comb_le_entropy_sum (S.hDependent P hP) E E' a hE.1 hRenamed.1 Finset.univ
+  have h := dist_restricted_comb_le_entropy_sum (S.primePowerCombinationLaws P hP) E E' a hE.1 hModApproxEPrime.1 Finset.univ
   simp only [Finset.mem_univ, ↓reduceIte] at h
   refine h.trans ?_
   rw [PrimeFrameData.entropyErrorBound, Fintype.sum_prod_type, Finset.sum_mul]
@@ -86,10 +86,10 @@ theorem tower_entropy_bound : towerEntropyBound := by
 def towerMetricIdentities : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (P : Nat.Primes) (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (a b : σ × Fin n → ℝ≥0),
-    P ∈ S.primeDivisors → Uniform2 (fun ω α => E α ω) →
-    dist (S.spanningFamily P E a) (S.spanningFamily P E b) = coefficientDistance S a b ∧ norm2 (S.spanningFamily P E a) =
+    P ∈ S.candidatePrimes → Uniform2 (fun ω α => E α ω) →
+    dist (S.primePowerCombination P E a) (S.primePowerCombination P E b) = coefficientDistance S a b ∧ norm2 (S.primePowerCombination P E a) =
         coefficientDistance S a 0 ∧
-      pairing2 (S.spanningFamily P E a) (S.spanningFamily P E b) = blockGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
+      pairing2 (S.primePowerCombination P E a) (S.primePowerCombination P E b) = blockGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
 
 section SupportingLemmas2
 
@@ -103,7 +103,7 @@ private theorem coeff_gram_sub_self (S : PrimeFrameData d n) (u v : σ × Fin n 
 
 private theorem coeff_gram_le_row_sum_sq (S : PrimeFrameData d n) (c : σ × Fin n → ℝ) :
     blockGramForm S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
-  have hκ := S.hKNonneg7
+  have hκ := S.kappaNonneg
   simp only [blockGramForm, blockMinGram, Fintype.sum_prod_type, mul_ite, ite_mul, mul_zero, zero_mul,
     Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, sq,
     Finset.sum_mul, Finset.mul_sum]
@@ -120,18 +120,18 @@ end SupportingLemmas2
 
 theorem tower_metric_identities : towerMetricIdentities := by
   intro A d n S σ _ _ P E a b hP hU
-  have hip (u v : σ × Fin n → ℝ≥0) : pairing2 (S.spanningFamily P E u) (S.spanningFamily P E v) =
+  have hip (u v : σ × Fin n → ℝ≥0) : pairing2 (S.primePowerCombination P E u) (S.primePowerCombination P E v) =
       blockGramForm S (fun x => (u x : ℝ)) fun x => (v x : ℝ) :=
-    (S.hDependent P hP).gram E u v hU
-  have hNormSqEq (u : σ × Fin n → ℝ≥0) : norm2 (S.spanningFamily P E u) ^ 2 =
+    (S.primePowerCombinationLaws P hP).gram E u v hU
+  have hNormSqEq (u : σ × Fin n → ℝ≥0) : norm2 (S.primePowerCombination P E u) ^ 2 =
       blockGramForm S (fun x => (u x : ℝ)) fun x => (u x : ℝ) := by
     rw [← hip, MetricCone.pairing2, dist_self]
     ring
-  have hdist : dist (S.spanningFamily P E a) (S.spanningFamily P E b) ^ 2 =
+  have hdist : dist (S.primePowerCombination P E a) (S.primePowerCombination P E b) ^ 2 =
       blockGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x := by
     rw [coeff_gram_sub_self, ← hip, ← hip, ← hip, ← hip, MetricCone.pairing2, MetricCone.pairing2,
         MetricCone.pairing2, MetricCone.pairing2,
-      dist_self, dist_self, dist_comm (S.spanningFamily P E b)]
+      dist_self, dist_self, dist_comm (S.primePowerCombination P E b)]
     ring
   refine ⟨?_, ?_, hip a b⟩
   · rw [coefficientDistance, ← hdist, Real.sqrt_sq dist_nonneg]
@@ -146,18 +146,18 @@ def coeffDistanceSqBound : Prop :=
 
 theorem coeff_distance_sq_bound : coeffDistanceSqBound := by
   intro A d n S σ _ _ a b
-  have := S.hKNonneg7
+  have := S.kappaNonneg
   rw [coefficientDistance, Real.sq_sqrt']
   exact max_le (coeff_gram_le_row_sum_sq S _) (by positivity)
 
 def towerFrameEquivariance : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
-      (a : σ × Fin n → ℝ≥0), renamingEquivariant S (fun P E => S.spanningFamily P E a) ∧
-      renamingEquivariant S fun P E => S.frame2 P E a
+      (a : σ × Fin n → ℝ≥0), renamingEquivariant S (fun P E => S.primePowerCombination P E a) ∧
+      renamingEquivariant S fun P E => S.admissibleFamily P E a
 
 theorem tower_frame_equivariance : towerFrameEquivariance := by
   intro A d n S σ _ _ a
-  refine ⟨fun P hP E g hU => (S.hDependent P hP).hEquivariant E a g hU, fun P hP E g hU => ?_⟩
+  refine ⟨fun P hP E g hU => (S.primePowerCombinationLaws P hP).hEquivariant E a g hU, fun P hP E g hU => ?_⟩
   obtain ⟨_, _, hz⟩ := (S.isExact P hP).zeta
   exact hz.hEquivariant E a g hU
 

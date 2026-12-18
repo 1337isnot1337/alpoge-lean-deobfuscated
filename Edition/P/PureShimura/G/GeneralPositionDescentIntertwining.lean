@@ -16,10 +16,10 @@ open PureShimura2.LT.A (B bracket_apply domainActionMatrix intToComplex action_m
 open PureShimura2.normProduct.RealRootApproximation (degreeBlock_le_iff2)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat intCastVec_injective exists_common_denominator_matrix IsKilledByAd correspondenceOfDatum sameValueAt_of_dvd sameValueAt_symm sameValueAt_trans dvd_mulVec_sub)
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2 criterion_of_coordinate_denominators coprimeLevelSet inSomeLocalChart IsFixedByInertia)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace ratMatrixToComplex coprimeLevelSet inSomeLocalChart IsFixedByInertia)
 open PureShimura2.Top.KernelBound (cancel_left_of_injective ker_ratCast_eq_bot injective_realCast_of_ker realCast_intToRat eq_map_of_mem_iff)
 
-variable {N M d j p : ℕ} {D D₁ : Datum2} {c z : Vec2 D.n ℝ} {𝔱 U : ShiftedBaseIndex D.n} {baseIndex10 : ShiftedBaseIndex D₁.n} {φ : weights5 D.n D₁.n ℤ} {v : Place2 p}
+variable {N M d j p : ℕ} {D D₁ : Datum2} {c z : Vec2 D.n ℝ} {𝔱 U : RationalSubspace D.n} {baseIndex10 : RationalSubspace D₁.n} {φ : weights5 D.n D₁.n ℤ} {v : Place2 p}
 theorem mem_validAct_of_le {m n : ℕ} (hp : p.Prime) (h : m ≤ n) (a : M ∈ coprimeLevelSet n p) : M ∈ coprimeLevelSet m p := ⟨a.1, fun l b e k => a.2 l b e (by
   have := Fact.mk b
   rw [card_GL_field, ZMod.card, hp.dvd_mul] at k ⊢
@@ -79,7 +79,7 @@ theorem trace_duality_and_real_span {ψ : weights5 D₁.n D.n ℤ} (h2 : ∀ x �
     realSpan_le_iff (W := LinearMap.eqLocus (realMatrix α).mulVecLin .id).2 (fun a o => (realMatrix_mulVec_cast α a).trans (congrArg _ (f a o))) hZMem
   have k : realMatrix α *ᵥ (realMatrix (queryKey φ) *ᵥ y + z) = realMatrix (queryKey φ) *ᵥ realMatrix β *ᵥ y + z := by
     rw [mulVec_add, az, mulVec_mulVec, ← ratMatrixToReal_mul, e, ratMatrixToReal_mul, ← mulVec_mulVec]
-  obtain ⟨y', u', q⟩ := l.pt.2.le (show realMatrix (queryKey φ) *ᵥ realMatrix β *ᵥ y + z ∈ D.scheme_bound_of_auxiliary_inputs U c from ⟨k ▸ h.2 _ (l.ignoreExtra.1.mem y u), by
+  obtain ⟨y', u', q⟩ := l.pt.2.le (show realMatrix (queryKey φ) *ᵥ realMatrix β *ᵥ y + z ∈ D.subspaceSlice U c from ⟨k ▸ h.2 _ (l.ignoreExtra.1.mem y u), by
     rw [congrArg (_ - ·) (hCompact2 l), add_sub_add_right_eq_sub, ← mulVec_sub]
     exact mem_realSpan_comap_iff.1 (realSpan_le_realSpan_iff.2 (fun x _ => mulVec_mem_subspace l x) mem_realSpan_top)⟩)
   rw [← realCast_intToRat] at q
@@ -127,22 +127,22 @@ theorem sameValueAt_intertwine (overflow_le_bucket_capacity : F.SpecialLieStruct
 end
 
 theorem compatibleIdempotent_one : IsAdCompatible D 1 := ⟨one_mul _, fun x => by simp⟩
-variable (hp : p.Prime) (b : ContainsSpecialLinear2 D c 𝔱) (G : GeneralPosition2 c 𝔱 d) (dp : d.Coprime p) {C : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ}
+variable (hp : p.Prime) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) (G : GeneralPosition2 c 𝔱 d) (dp : d.Coprime p) {C : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ}
   (m : C.GaloisCompatibleData σ c c u)
 include hp b G dp m
 theorem charactersAgreeOn_of_descent {E} (ce : IsAdCompatible D E) (kl : ∀ x, isPrimrecApproximation D x ↔ E *ᵥ x = x) (hEntriesMem2 : ∀ i j, E i j ∈ v.V) {δ : SquareMatrix D.n ℚ} (hm : harm D.L δ)
-    (fx : ∀ a, IsKilledByAd D c a → criterion_of_coordinate_denominators δ *ᵥ LT.A.criterion_of_coordinate_denominators a = LT.A.criterion_of_coordinate_denominators a) (M0 : 0 < M * d) (h : ∀ U, isAdaptedTripleBlock c 𝔱 U → ∃ (D₁ : Datum2) (baseIndex10 : _)
+    (fx : ∀ a, IsKilledByAd D c a → ratMatrixToComplex δ *ᵥ LT.A.ratVecToComplex a = LT.A.ratVecToComplex a) (M0 : 0 < M * d) (h : ∀ U, isAdaptedTripleBlock c 𝔱 U → ∃ (D₁ : Datum2) (baseIndex10 : _)
       (φ : weights5 D.n D₁.n ℤ) (z : _) (δ₁ : SquareMatrix D₁.n ℚ) (u₁ : SquareMatrix D₁.n ℤ),
       holdsAfterForwardStep c 𝔱 U D₁ baseIndex10 φ z ∧ δ * queryKey φ = queryKey φ * δ₁ ∧ sameValueAt (M * d * p ^ j) (u (M * d * p ^ j) * φ) (φ * u₁) ∧ IsRelated2 v (M * d) j δ₁ (queryKey u₁)) :
     IsRelated2 v M j δ (queryKey (u (M * p ^ j))) := by
   have hPos13 := mul_pos M0 (pow_pos hp.pos j)
   have wf := (C.wf _ _ _ _ m).2.2.2.2 _ hPos13
-  have hc : harm D.L (criterion_of_coordinate_denominators δ) := Top.U.IsAdjointIntertwiner.splitting_map ℂ hm
+  have hc : harm D.L (ratMatrixToComplex δ) := Top.U.IsAdjointIntertwiner.splitting_map ℂ hm
   have co := sameValueAt_symm (action_entry_compatible m (M * p ^ j) _ hPos13 ⟨d, mul_right_comm _ _ _⟩)
-  have fx' : ∀ a, (∀ y ∈ D.X, IsKilledByAd D y (matrixCentralizer a)) → criterion_of_coordinate_denominators δ *ᵥ domainActionMatrix a = domainActionMatrix a := fun a r => castVec_intToComplex a ▸ fx _ (r c b.1.1)
+  have fx' : ∀ a, (∀ y ∈ D.X, IsKilledByAd D y (matrixCentralizer a)) → ratMatrixToComplex δ *ᵥ domainActionMatrix a = domainActionMatrix a := fun a r => castVec_intToComplex a ▸ fx _ (r c b.1.1)
   refine ⟨(congr_iff_diff_mem_ideal hp.ne_zero).2 fun i k => ?_, fun x o r i => ?_⟩
   · have n := natCast_mem_idealOfPrime_of_dvd (O := intAdjoinInvPrime p) (Dvd.intro (p ^ j) (rfl (a := M * d * p ^ j)))
-    obtain ⟨w, hWidthBound, hTwoDistLe⟩ := mem_idealOfPrime_iff.1 (normalize_with_positions _ b G n wf hc compatibleIdempotent_one (one_entry_mem _)
+    obtain ⟨w, hWidthBound, hTwoDistLe⟩ := mem_idealOfPrime_iff.1 (scaled_sub_mul_mem_ideal_of_generalPosition _ b G n wf hc compatibleIdempotent_one (one_entry_mem _)
       (fun a r => ⟨one_mulVec _, fx' a r⟩) (fun U r x a o _ => by
         obtain ⟨_, _, _, _, _, _, l, e, cg, s⟩ := h U r
         exact sub_mulVec_mem_ideal_of_intertwine l _ n (intToComplex_intertwine e) cg a o fun x₁ o₁ _ => RingIdealPair.coordinateEmbedding2 _ (ratCast_intCast_eq_complex _ ▸ (congr_iff_diff_mem_ideal hp.ne_zero).1 s.1) o₁) i k)
@@ -151,7 +151,7 @@ theorem charactersAgreeOn_of_descent {E} (ce : IsAdCompatible D E) (kl : ∀ x, 
     have := add_mem (mem_idealOfPrime_iff.2 ⟨w, hWidthBound, hTwoDistLe⟩) (RingIdealPair.congr_sub_entry_mem _ (natCast_mem_idealOfPrime_of_dvd (Dvd.intro _ rfl)) co i k)
     rwa [← Matrix.add_apply, sub_add_sub_cancel, ← ratCast_intCast_eq_complex] at this
   have n := natCast_mem_idealOfPrime_of_dvd (O := v.V.toSubring) (Dvd.intro_left (M * d) (rfl (a := M * d * p ^ j)))
-  have := add_mem (RingIdealPair.coordinateEmbedding2 _ (fun i k => mem_of_coprime_mul_mem _ rfl hp dp (normalize_with_positions _ b G n wf hc ce hEntriesMem2
+  have := add_mem (RingIdealPair.coordinateEmbedding2 _ (fun i k => mem_of_coprime_mul_mem _ rfl hp dp (scaled_sub_mul_mem_ideal_of_generalPosition _ b G n wf hc ce hEntriesMem2
     (fun a r => ⟨(kl _).1 fun y t => adjoint_mulVec_domainAction_eq_zero (r y t), fx' a r⟩) (fun U r x a o q => by
       obtain ⟨_, _, _, _, _, _, l, e, cg, s⟩ := h U r
       refine sub_mulVec_mem_ideal_of_intertwine l _ n (intToComplex_intertwine e) cg a o fun x₁ o₁ t i => mem_idealOfPrime_iff.2 ?_
@@ -163,12 +163,12 @@ theorem charactersAgreeOn_of_descent {E} (ce : IsAdCompatible D E) (kl : ∀ x, 
   exact (ratMatrixCast_sub _ _).symm ▸ this
 theorem normExponent {ω ω' : ℂ} (e : ω * ω' = 1) (h : ∀ U, isAdaptedTripleBlock c 𝔱 U → ∃ (D₁ : Datum2) (baseIndex10 : _) (φ : weights5 D.n D₁.n ℤ) (z : _) (u₁ : SquareMatrix D₁.n ℤ),
       holdsAfterForwardStep c 𝔱 U D₁ baseIndex10 φ z ∧ sameValueAt p (u p * φ) (φ * u₁) ∧
-      ∀ i j, v.V.valuation ((criterion_of_coordinate_denominators (queryKey u₁) - (1 + (ω - 1) • D₁.pm D₁.y₀ + (ω' - 1) • D₁.bracket2 D₁.y₀) : SquareMatrix D₁.n ℂ) i j) < 1) (i k) :
-    v.V.valuation ((criterion_of_coordinate_denominators (queryKey (u p)) - (1 + (ω - 1) • D.pm c + (ω' - 1) • D.bracket2 c)) i k) < 1 := by
-  have hValIff : ∀ {n : ℕ} (A : SquareMatrix n ℤ) (X : SquareMatrix n ℂ) i j, v.V.valuation ((criterion_of_coordinate_denominators (queryKey A) - X) i j) < 1 ↔ (X - intToComplex A) i j ∈ (hMax2 v.V).I :=
+      ∀ i j, v.V.valuation ((ratMatrixToComplex (queryKey u₁) - (1 + (ω - 1) • D₁.pm D₁.y₀ + (ω' - 1) • D₁.bracket2 D₁.y₀) : SquareMatrix D₁.n ℂ) i j) < 1) (i k) :
+    v.V.valuation ((ratMatrixToComplex (queryKey (u p)) - (1 + (ω - 1) • D.pm c + (ω' - 1) • D.bracket2 c)) i k) < 1 := by
+  have hValIff : ∀ {n : ℕ} (A : SquareMatrix n ℤ) (X : SquareMatrix n ℂ) i j, v.V.valuation ((ratMatrixToComplex (queryKey A) - X) i j) < 1 ↔ (X - intToComplex A) i j ∈ (hMax2 v.V).I :=
     fun A X i j => by rw [ratCast_intCast_eq_complex, Matrix.sub_apply, v.V.valuation.map_sub_swap]; rfl
   simp only [eigen_combo_eq_complexStructure_poly, hValIff] at h ⊢
-  have := mem_of_coprime_mul_mem (hMax2 v.V) rfl hp dp (normalize_with_positions (hMax2 v.V) b G v.lt ((C.wf _ _ _ _ m).2.2.2.2 _ hp.pos)
+  have := mem_of_coprime_mul_mem (hMax2 v.V) rfl hp dp (scaled_sub_mul_mem_ideal_of_generalPosition (hMax2 v.V) b G v.lt ((C.wf _ _ _ _ m).2.2.2.2 _ hp.pos)
     (liftArgumentPerm (ad_complex_cube (connectedComponentIn_subset _ _ b.1.1)) (a := Complex.I * (ω - ω') / 2) (b := 1 - (ω + ω') / 2)
       (by linear_combination e + (ω - ω') ^ 2 / 4 * Complex.I_sq)) compatibleIdempotent_one (one_entry_mem _) (fun a r => ⟨one_mulVec _, by
         have : ad D.L ℂ (permutationTags c) *ᵥ domainActionMatrix a = 0 := adjoint_mulVec_domainAction_eq_zero (r c b.1.1)
@@ -192,7 +192,7 @@ theorem reduction_chain_assembly : GeneralFrobReductionAssembly := by
   choose K f k using fun U => hRoutingProp (D₁ U) (S.C _) _ 3 (hPrecond _ _ _ (l U).one.1.1).1 three_pos dvd_rfl
   have mk := valData_forall fun U => valData_mono_imp (hRoutingAux.1 (K U) (f U)) fun p v _ h σ t => (k U σ (h σ t)).2.1
   have r := fun U => rc _ (S.C _) _ (l U).one.1
-  have o : harm D.L (1 : SquareMatrix D.n ℚ) ∧ ∀ a, IsKilledByAd D c a → criterion_of_coordinate_denominators 1 *ᵥ LT.A.criterion_of_coordinate_denominators a = LT.A.criterion_of_coordinate_denominators a := ⟨fun x => by simp, fun a _ => by rw [rat_cast_single_one, one_mulVec]⟩
+  have o : harm D.L (1 : SquareMatrix D.n ℚ) ∧ ∀ a, IsKilledByAd D c a → ratMatrixToComplex 1 *ᵥ LT.A.ratVecToComplex a = LT.A.ratVecToComplex a := ⟨fun x => by simp, fun a _ => by rw [rat_cast_single_one, one_mulVec]⟩
   have a := valData_and (valData_and mk hEntriesMem2) (valData_and (valData_coprime d0) (valData_coprime three_pos))
   refine ⟨⟨valData_mono_imp (valData_and (valData_and a (valData_of_large_primes (large_primes_valid_act D.n d0))) (valData_forall fun U => (r U).1))
       fun p v hp ⟨⟨⟨⟨mk, hEntriesMem2⟩, dp, _⟩, al⟩, h⟩ M hMBounds σ u F m => charactersAgreeOn_of_descent hp b G dp m ce kl hEntriesMem2 o.1 o.2 (mul_pos hMBounds.1 d0) fun U t => ?_,

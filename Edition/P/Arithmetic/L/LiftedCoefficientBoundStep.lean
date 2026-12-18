@@ -19,7 +19,7 @@ theorem lifted_bound_step_holds : TransferCostStep := by
   obtain ⟨r, e, c, hl, hs⟩ := hL L Ω F t ht hg X b S M hM a a' i h2 h2' hF
   rw [hs]
   have hw : (0 : ℝ) ≤ ((i * (i - a) : ℕ) : ℝ) / 2 := by positivity
-  have hpos : ∀ β ∈ S.positiveDegreeBranches, 0 < M.chain_of_normal β := fun β hβ => (hm.chains L Ω F t ht hg X b S M hM hB β hβ).1
+  have hpos : ∀ β ∈ S.positiveDegreeBranches, 0 < M.branchLengthPairSum β := fun β hβ => (hm.chains L Ω F t ht hg X b S M hM hB β hβ).1
   have h0 : 0 ≤ ∑ l, size2 (b.1 (c l)) := Finset.sum_nonneg fun l _ => neg_log_nonneg_of_le_one (hl.size l).2
   by_cases hi : i ≤ a
   · simpa [Nat.sub_eq_zero_of_le hi] using h0
@@ -30,7 +30,7 @@ theorem lifted_bound_step_holds : TransferCostStep := by
   have hiNonneg : (0 : ℝ) ≤ i := by positivity
   rcases hp with ⟨τ, hτ, hd, hp⟩ | ⟨β, hβ, h1, hd, hp⟩
   · refine le_trans ?_ (hE L Ω F t ht hg X b S M hM hB a a' i r e c τ (by omega) (by omega) hl hτ hd)
-    have hP : 0 ≤ ∑ β ∈ S.positiveDegreeBranches, (2 * τ β - τ β ^ 2) * M.chain_of_normal β / 2 := Finset.sum_nonneg fun β hβ => by
+    have hP : 0 ≤ ∑ β ∈ S.positiveDegreeBranches, (2 * τ β - τ β ^ 2) * M.branchLengthPairSum β / 2 := Finset.sum_nonneg fun β hβ => by
       have := hτ β
       have h' := (hpos β hβ).le
       have : 0 ≤ 2 * τ β - τ β ^ 2 := by nlinarith [this.1, this.2]

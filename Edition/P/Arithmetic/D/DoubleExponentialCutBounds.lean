@@ -319,7 +319,7 @@ theorem expTower {K k L s r yAux l D W ControlAssignment G2 hRenameShift hShiftE
     (hGapDef2 : hShiftEq3 = (hRenameShift + 2) ^ 20 + 10 * (K + 1) * (2 ^ 2 ^ L + 1) * W + 2 ^ l + 2 ^ l)
     (hY : Y = (2 ^ l + 1) * (11 * ((K + 1) * (D + 2)) ^ 3) +
       ((W + 2) ^ (4 * K) + 1) * ((K + 2) ^ 3 + (K + 2) * (5 * (K + 1) ^ 2)) + K * (K + 1))
-    (importedConstantH : hFinalSize = (hShiftEq3 + 2) ^ 100 + Y) :
+    (hFinalSizeEq : hFinalSize = (hShiftEq3 + 2) ^ 100 + Y) :
     (hFinalSize + 2) ^ (Y + 2) ^ 10 ^ 20 ≤ 2 ^ 2 ^ mainScaleExponent K k L s ∧ (Y + 2) ^ 10 ^ 20 ≤
              2 ^ mainScaleExponent K k L s := by
   obtain ⟨-, hK2, -, -, hFifth3, -, hSubset17, hSixth6⟩ := cut_parameter_lower_bounds (L := L) hk hs hr hK hyA hl
@@ -437,7 +437,7 @@ theorem expTower {K k L s r yAux l D W ControlAssignment G2 hRenameShift hShiftE
     have h2 := thirty_two_mul_succ_sq_le_two_pow l
     nlinarith only [h1, h2, hKLeL]
   have hTowerFinal : TowerConstants2 (z + 26) hFinalSize := by
-    rw [importedConstantH]; exact (hTowerPow100.val_add_le hTowerY (by omega)).mono (by omega)
+    rw [hFinalSizeEq]; exact (hTowerPow100.val_add_le hTowerY (by omega)).mono (by omega)
   have hA : (Y + 2) ^ 10 ^ 20 ≤ 2 ^ ((12 * K * l + 7 * K + 9) * 10 ^ 20) := by
     rw [pow_mul]; exact Nat.pow_le_pow_left hYAddTwoLe _
   have hM := combined_exponent_le_tower_bound hk hyA hl

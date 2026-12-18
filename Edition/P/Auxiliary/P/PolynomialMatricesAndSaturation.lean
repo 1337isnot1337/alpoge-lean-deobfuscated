@@ -18,12 +18,12 @@ namespace PolynomialTruncation
 open SubmoduleModel.Sub FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type}
 
-def sigmaMatrices (f : ι → K[X]) (n : ℕ) : Matrix (Fin n) ι K := fun i j => (f j).coeff i
+def coeffMatrix (f : ι → K[X]) (n : ℕ) : Matrix (Fin n) ι K := fun i j => (f j).coeff i
 
 theorem mulMatrix_mul_coeffMatrix (p : K[X]) {f : ι → K[X]} {n : ℕ} (hf : ∀ j, (f j).natDegree < n) (n' : ℕ) :
-    multMatrix p n n' * sigmaMatrices f n = sigmaMatrices (fun j => p * f j) n' := by
+    multMatrix p n n' * coeffMatrix f n = coeffMatrix (fun j => p * f j) n' := by
   ext i j
-  simp only [Matrix.mul_apply, multMatrix, sigmaMatrices]
+  simp only [Matrix.mul_apply, multMatrix, coeffMatrix]
   conv_rhs => rw [(f j).as_sum_range_C_mul_X_pow' (hf j), Finset.mul_sum, finsetSum_coeff]
   rw [Finset.sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -49,7 +49,7 @@ theorem mulMatrix_one (e : ℕ) : multMatrix (1 : K[X]) e e = 1 := by
   simp [multMatrix, coeff_X_pow, Matrix.one_apply, Fin.ext_iff]
 
 theorem trunc_mul_coeffMatrix {f : ι → K[X]} {n : ℕ} (hf : ∀ j, (f j).natDegree < n) (q : ℕ) :
-    trunc K q n * sigmaMatrices f n = sigmaMatrices f q := by
+    trunc K q n * coeffMatrix f n = coeffMatrix f q := by
   simp only [trunc_eq_mulMatrix_one, mulMatrix_mul_coeffMatrix 1 hf, one_mul]
 
 theorem trunc_mul_mulMatrix {p : K[X]} {e e' : ℕ} (hp : p.natDegree + e ≤ e') (q : ℕ) :
@@ -75,10 +75,10 @@ theorem ker_trunc_eq_range_X_pow (i q : ℕ) :
   apply le_antisymm
   · intro x hx
     refine ⟨fun k => x ⟨k + i, by omega⟩, mem_top2 _, funext fun r => ?_⟩
-    simp only [arithmeticAction_apply, multMatrix, ← pow_add, coeff_X_pow, ite_smul, one_smul, zero_smul]
+    simp only [matrixAction_apply, multMatrix, ← pow_add, coeff_X_pow, ite_smul, one_smul, zero_smul]
     by_cases hr : (r : ℕ) < i
     · have h := congrFun (mem_bot2.1 (mem_comap2.1 hx)) ⟨r, hr⟩
-      rw [arithmeticAction_apply, Finset.sum_eq_single r (fun k _ hk => by simp [trunc, Fin.ext_iff.not.1 hk.symm])
+      rw [matrixAction_apply, Finset.sum_eq_single r (fun k _ hk => by simp [trunc, Fin.ext_iff.not.1 hk.symm])
         (by simp)] at h
       rw [Finset.sum_eq_zero fun k _ => ite_eq_right (by omega)]
       simpa [trunc] using h.symm
@@ -105,10 +105,10 @@ theorem natDegree_coordChange_column_lt (g : Matrix (Fin 2) (Fin 2) K) {e : ℕ}
   omega
 
 theorem trunc_mul_coordChange (g : Matrix (Fin 2) (Fin 2) K) (n e : ℕ) : trunc K n e * symPowMatrix g e =
-    sigmaMatrices (fun j : Fin e => linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j)) n :=
+    coeffMatrix (fun j : Fin e => linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j)) n :=
   trunc_mul_coeffMatrix (natDegree_coordChange_column_lt g) n
 
-variable {a : StructuralData M}
+variable {a : GradedSubspaceFamily M}
 
 theorem stable_of_isSaturated (h : a.IsSaturated2) : a.IsShiftStable := fun α β e => by
   by_cases h₀ : (α, β) = 0
@@ -154,14 +154,14 @@ theorem map_poly_le_of_stable (h : a.IsShiftStable) {p : K[X]} {e e' : ℕ} (hp 
   exact map_sum_le2 _ _ fun k hk => (map_smul_matrix_le _ _ _).trans
     (map_X_pow_le_of_stable h e d k (by have := Finset.mem_range.1 hk; omega))
 
-structure ExactPolynomialComap (a : StructuralData M) (p : K[X]) (d : ℕ) : Prop where
+structure ExactPolynomialComap (a : GradedSubspaceFamily M) (p : K[X]) (d : ℕ) : Prop where
   deg : p.natDegree ≤ d
   comap_eq : ∀ e e', e' = e + d → (a e').comap2 (multMatrix p e e') = a e
 
 theorem ExactPolynomialComap.one2 : ExactPolynomialComap a 1 0 :=
   ⟨by simp, fun e e' h => by rw [h.trans (add_zero e), mulMatrix_one, SubmoduleModel.Sub.comap_one]⟩
 
-theorem ExactPolynomialComap.ratio_scalar_descends (h : a.IsSaturated2) {α β : K} (h₀ : (α, β) ≠ 0) :
+theorem ExactPolynomialComap.linear_of_isSaturated (h : a.IsSaturated2) {α β : K} (h₀ : (α, β) ≠ 0) :
     ExactPolynomialComap a (C α * X + C β) 1 :=
   ⟨natDegree_linear_le_one α β, by rintro e _ rfl; rw [← shiftMatrix_eq_multMatrix]; exact h α β e h₀⟩
 
@@ -177,7 +177,7 @@ theorem ExactPolynomialComap.pow {p : K[X]} (h : ExactPolynomialComap a p 1) (n 
   | zero => simpa using ExactPolynomialComap.one2
   | succ n ih => exact pow_succ p n ▸ ih.mul h
 
-theorem ExactPolynomialComap.abelianProd {J : Type} (s : Finset J) {p : J → K[X]} {d : J → ℕ} (h : ∀ j,
+theorem ExactPolynomialComap.finsetProd {J : Type} (s : Finset J) {p : J → K[X]} {d : J → ℕ} (h : ∀ j,
     ExactPolynomialComap a (p j) (d j)) :
     ExactPolynomialComap a (∏ j ∈ s, p j) (∑ j ∈ s, d j) := by
   classical
@@ -188,7 +188,7 @@ theorem ExactPolynomialComap.abelianProd {J : Type} (s : Finset J) {p : J → K[
     exact (h j).mul ih
 
 theorem ExactPolynomialComap.X_pow2 (h : a.IsSaturated2) (n : ℕ) : ExactPolynomialComap a (X ^ n) n := by
-  simpa using (ExactPolynomialComap.ratio_scalar_descends h (α := 1) (β := 0) (by simp)).pow n
+  simpa using (ExactPolynomialComap.linear_of_isSaturated h (α := 1) (β := 0) (by simp)).pow n
 
 end PolynomialTruncation
 end LocalModels

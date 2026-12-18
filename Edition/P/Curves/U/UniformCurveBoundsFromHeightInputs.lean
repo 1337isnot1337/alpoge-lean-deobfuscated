@@ -25,8 +25,8 @@ theorem bound_for_all_epsilon_of_reciprocal {g n : ℕ} (h : ∀ s, g + n ≤ s 
 
 theorem SmallModel2.irreducible {A : ℕ → ℕ} (h : SmallModel2 A) {g : ℕ} (two : 2 ≤ g) : BoundedIrreduciblePlaneModels g := fun d => by
   refine ⟨8 * g - 8, d * ∑ e ∈ Finset.range (d + 1), (A (g + e) : ℝ), fun F _ _ C S deg gen good => ?_⟩
-  obtain ⟨z, G, top, exists_torsion_mul_eval_ne_zero, zero, le, small⟩ := gen ▸ h F C S (gen ▸ two) good
-  refine ⟨z, G, ⟨top, exists_torsion_mul_eval_ne_zero.ne_zero, zero, le⟩, exists_torsion_mul_eval_ne_zero, le_trans ?_ (upper_bound2 S (a := finrank ℚ F * A (g + finrank ℚ F))
+  obtain ⟨z, G, top, hIrreducible, zero, le, small⟩ := gen ▸ h F C S (gen ▸ two) good
+  refine ⟨z, G, ⟨top, hIrreducible.ne_zero, zero, le⟩, hIrreducible, le_trans ?_ (upper_bound2 S (a := finrank ℚ F * A (g + finrank ℚ F))
     (B := finrank ℚ F * A (g + finrank ℚ F)) ?_ ?_)⟩
   · have one : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast finrank_pos
     have : 0 ≤ ∑ l ∈ S, Real.log (Ideal.absNorm l.asIdeal) := Finset.sum_nonneg fun _ _ => Real.log_natCast_nonneg _
@@ -50,16 +50,16 @@ theorem points_height_bound_of_plane (p : PlaneGenusModelEquivalence) {a b : ℕ
     G.totalDegree ≤ δ → PlaneModel2.IrreducibleWithGenusAtLeastTwo (G.map i) → (∀ m, StatementData.ht (G.coeff m) ≤ H) → ∀ P : Fin 2 → K,
     MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ a δ d * (1 + H + Real.log |(discr K : ℝ)|) + b δ d) :
     HigherGenusPlanePointHeight := fun d n => by
-  refine ⟨∑ e ∈ Finset.range (d + 1), e * (a n e + b n e), fun E _ _ i G C z P deg two importedPlaneHeightTheorem exists_torsion_mul_eval_ne_zero tr zero j => ?_⟩
+  refine ⟨∑ e ∈ Finset.range (d + 1), e * (a n e + b n e), fun E _ _ i G C z P deg two hPresentation hIrreducible tr zero j => ?_⟩
   have one : (1 : ℝ) ≤ finrank ℚ E := by exact_mod_cast finrank_pos
   have D : 0 ≤ Real.log |(discr E : ℝ)| := Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero E))
   have H : 0 ≤ coefficientHeightSum3 G := Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _
   have e : ![z 0, z 1] = z := by ext k; fin_cases k <;> rfl
-  have top := importedPlaneHeightTheorem.1
+  have top := hPresentation.1
   rw [← e, Matrix.range_cons_cons_empty] at top
   have le : G.totalDegree ≤ n := by
-    simpa only [MvPolynomial.totalDegree, MvPolynomial.support_map_of_injective _ i.injective] using importedPlaneHeightTheorem.2.2.2
-  have := h _ n E i G (coefficientHeightSum3 G) rfl le ((p _).2 ⟨exists_torsion_mul_eval_ne_zero, C, _, _, tr, top, e.symm ▸ importedPlaneHeightTheorem.2.2.1, two⟩)
+    simpa only [MvPolynomial.totalDegree, MvPolynomial.support_map_of_injective _ i.injective] using hPresentation.2.2.2
+  have := h _ n E i G (coefficientHeightSum3 G) rfl le ((p _).2 ⟨hIrreducible, C, _, _, tr, top, e.symm ▸ hPresentation.2.2.1, two⟩)
     (fun m => (div_le_self (zero_le_logHeight₁ _) one).trans (by
       by_cases hm : m ∈ G.support
       · exact Finset.single_le_sum (f := fun m => logHeight₁ (G.coeff m)) (fun _ _ => zero_le_logHeight₁ _) hm
@@ -70,7 +70,7 @@ theorem points_height_bound_of_plane (p : PlaneGenusModelEquivalence) {a b : ℕ
     (fun k _ => mul_nonneg k.cast_nonneg (add_nonneg (pos n k).1 (pos n k).2)) (by simp; omega)
 
 theorem uniform_statement_of_inputs (w : LogHeightOfCanonicalAndModels) (canonicalHeight7 : CanonicalHeightOfPairHeight) (lines : GenusZeroBoundsOfLineHeight) (bounds4 : GenusOneModelsOfPairHeight)
-    (hLocalNames : MarkedModelsOfPlanePointHeight) (h : EffectiveMixedShimuraModelForm) {A : ℕ → ℕ} (s : SmallModel2 A) (p : PlaneGenusModelEquivalence) (g n : ℕ)
+    (hMarkedModels : MarkedModelsOfPlanePointHeight) (h : EffectiveMixedShimuraModelForm) {A : ℕ → ℕ} (s : SmallModel2 A) (p : PlaneGenusModelEquivalence) (g n : ℕ)
     (hStable17 : 2 < 2 * g + n) : PointedHeight2 g n := by
   have le (s : ℕ) : (1 + 1 / (s + 1) : ℝ) ≤ 1 + 1 :=
     add_le_add_right (div_le_one_of_le₀ (by simp) (by positivity)) _
@@ -86,14 +86,14 @@ theorem uniform_statement_of_inputs (w : LogHeightOfCanonicalAndModels) (canonic
       (((h (1 + n + d)).2 1 pos).2 n (by omega)).1 F P j I S (by omega) a b c e f
     exact ⟨E, _, _, _, χ, μ, ν, h₁, h₂, h₃, h₄, h₅,
       h₆.trans (mul_le_mul_of_nonneg_left (upper_bound2 S (le _) le_rfl) (Nat.cast_nonneg _))⟩
-  · exact hLocalNames g n two (s.irreducible two) (points_height_bound_of_plane p (fun _ _ => ⟨by positivity, by positivity⟩)
+  · exact hMarkedModels g n two (s.irreducible two) (points_height_bound_of_plane p (fun _ _ => ⟨by positivity, by positivity⟩)
       EffectiveMordell2.plane_curve_coordinate_height_bound)
 
 def DivisorForms2 : Prop := ∀ s n : ℕ,
   (2 ≤ n → n ≤ s → DivisorFormsAt2 0 n s (1 / (s + 1)) (MilnorWood2.nestedBound2 24 s + 4 * s)) ∧
     ∀ g, 0 < g → g + n ≤ s → DivisorFormsAt2 g n s (1 / (s + 1)) (MilnorWood2.nestedBound2 23 s + 4 * s)
 
-theorem tower_count_bound_of_inputs (canonicalHeight7 : CanonicalHeightOfPairHeight) (lines : GenusZeroBoundsOfLineHeight) (h : EffectiveMixedShimuraModelForm) : DivisorForms2 := fun s n =>
+theorem divisor_forms_of_inputs (canonicalHeight7 : CanonicalHeightOfPairHeight) (lines : GenusZeroBoundsOfLineHeight) (h : EffectiveMixedShimuraModelForm) : DivisorForms2 := fun s n =>
   ⟨fun two le => (lines n two).1 s _ _ ((h s).1 n le), fun g pos le => canonicalHeight7 g n s _ _ pos (((h s).2 g pos).2 n le).1⟩
 
 end ArithmeticCore.SmoothCurveData

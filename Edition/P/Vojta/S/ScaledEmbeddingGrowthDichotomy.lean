@@ -1,6 +1,8 @@
 /- Reading edition
-Uses uniform Nullstellensatz certificates and iterated growth estimates to derive
-alternatives involving bounded polynomial relations for selected coordinates of a point.
+Assembles imported growth, Nullstellensatz certificate, specialization and tangent
+complement results. The conclusions are an exceptional or bounded generator data
+statement at an iterated growth bound and a tangent complement trichotomy for a
+coordinate relation or point bound.
 -/
 
 import P.Vojta.Q.QuantitativeAtlasInputsConstruction

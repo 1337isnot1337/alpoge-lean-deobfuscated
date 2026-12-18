@@ -39,7 +39,7 @@ theorem chart_bounds_mul [Algebra AlgNumbers ℂ] {W ι : Type} {G : ℕ} {p : W
 
 theorem theta_level_four_eq_scaled {G M c : ℕ} (c₀ : 0 < c) (h : c * 4 = M) {Ω : Matrix (Fin G) (Fin G) ℂ} (hPos22 : Ω.IsSymm)
     (b : LayeredIndex (Fin G) 4) : trivialAbelianVariety 4 Ω 0 b = thetaNullValue M Ω (LevelScaling.scaleIndex c₀ h b) := by
-  simp [thetaNullValue, trivialAbelianVariety, eventual_base_mem, LevelScaling.point_scale_index, sym, jets_none_eq_theta hPos22, hBetaLe5.ex_zero]
+  simp [thetaNullValue, trivialAbelianVariety, jetMatrix, LevelScaling.point_scale_index, sym, jets_none_eq_theta hPos22, PiIExponential.ex_zero]
 
 theorem card_layeredIndex (G : ℕ) : Fintype.card (LayeredIndex (Fin G) 4) = 16 ^ G := by
   simp [Fintype.card_prod, ← mul_pow]
@@ -107,7 +107,7 @@ theorem exists_chart_bounds_denominator [Algebra AlgNumbers ℂ] (hC : Denominat
   have hExistsVec : ∀ i, ∃ v : (Fin δ → Option (Option (Fin G))) → L, isSeparableNonconstant (relationPolynomial2 v) ∧
       (∀ m, IsIntegral ℤ (v m) ∧ house (v m) ≤ Real.exp H) ∧ ∀ b, levelFourTheta z.Ω b (f none) ≠ 0 →
         (relationPolynomial2 v).eval₂ (MvPolynomial.aeval (coordinateRatio5 (levelFourTheta z.Ω) f b)).toRingHom
-          (ratio_const_of_sq_eq (levelFourTheta z.Ω) f b i) = 0 := by
+          (chartRatio (levelFourTheta z.Ω) f b i) = 0 := by
     intro i
     obtain ⟨v, sep, ht, ev⟩ := hR G M L z hz M₀ hdvd f i hf
     have v₀ : v ≠ 0 := by

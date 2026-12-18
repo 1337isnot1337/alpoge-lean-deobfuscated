@@ -86,7 +86,7 @@ theorem DefinableDatum.tower_submodules_of_datum (gadgetVars : EffectiveFormInpu
     ⟨h1, h2, h3, h4, h5, fun ν => ⟨hCellAux.1 ν, hCellAux.2.1 ν, fun w hw => hCellAux.2.2 (ν, ⟨w, hw⟩)⟩, h7, hUnitProp⟩⟩
 
 theorem DefinableDatum.coordinates4 (gadgetVars : EffectiveFormInputs) (wl : CurveDefinabilityRules) (h : DefinableDatum Γ C S D) (ok : ∀ π x, (D π x).IsWellFormed) :
-    IsDefinableFamily Γ (fun π => Sigma2 (S π)) fun π x => coordinates4 (D π x).discriminant_estimates_le_bound := by
+    IsDefinableFamily Γ (fun π => Sigma2 (S π)) fun π x => coordinates4 (D π x).toAuxiliaryCoordinates := by
   have w (π) := mem_three_point_weights (S π).n₀ (S π).n₁
   have hB : IsDefinableFamily Γ (fun π => WeightPlaceIndex (S π) (S π).n₀) fun π x t => ((D π x).branchCoordinates t.1).B' t.2.1 t.2.2 :=
     .intro fun _ ρ j => (gadgetVars.pl.val (h.hAgree15.cur.pull ρ) (h.Q.pullback4 ρ fun π => (j π).2.2) (gadgetVars.fn.exists_dualising_nodal_derivation2
@@ -109,9 +109,9 @@ theorem DefinableDatum.coordinates4 (gadgetVars : EffectiveFormInputs) (wl : Cur
       (definable_extensionCandidates gadgetVars h.hAgree15.cur h.Q₁ h.f₁) :)
 
 theorem DefinableDatum.both (gadgetVars : EffectiveFormInputs) (wl : CurveDefinabilityRules) (h : DefinableDatum Γ C S D) {t} (ht : IsDefinableFamily Γ (fun π => Sigma2 (S π)) t) :
-    UniformlyDefinable Γ fun π x => (D π x).IsWellFormed ∧ t π x = WideScaleLowerBound.coordinates4 (D π x).discriminant_estimates_le_bound :=
+    UniformlyDefinable Γ fun π x => (D π x).IsWellFormed ∧ t π x = WideScaleLowerBound.coordinates4 (D π x).toAuxiliaryCoordinates :=
   gadgetVars.defs.implication (h.tower_submodules_of_datum gadgetVars wl) fun _ ρ ok => (gadgetVars.defs.forallIndex (fewOptimal_sigma (h.pull ρ).shape)
-    (R := fun π x i => t (ρ.par π) (ρ.pt x) i = WideScaleLowerBound.coordinates4 (D (ρ.par π) (ρ.pt x)).discriminant_estimates_le_bound i) fun _ ρ' j =>
+    (R := fun π x i => t (ρ.par π) (ρ.pt x) i = WideScaleLowerBound.coordinates4 (D (ρ.par π) (ρ.pt x)).toAuxiliaryCoordinates i) fun _ ρ' j =>
       gadgetVars.liftData5.eq ((ht.pull ρ).pullback4 ρ' j) (((h.pull ρ).coordinates4 gadgetVars wl ok).pullback4 ρ' j)).congr fun _ _ => funext_iff
 
 variable {n : Γ.P → ℕ} {c : ∀ π, Γ.X π → IsEventuallyRegular (S π) (n π) → ℂ} {t : ∀ π, Γ.X π → Sigma2 (S π) → ℂ}

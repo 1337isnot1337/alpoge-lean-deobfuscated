@@ -26,17 +26,17 @@ section GeneralLinear
 variable [DecidableEq K] (γ : GL (Fin 2) K)
 
 omit [Infinite K] in
-theorem exists_twisted_projective_action (f : ℕ) : ∃ γ' : GL (Fin 2) K, ∀ s, Λ.exists_root_of_pow_eq f (γ • s) = γ' • Λ.exists_root_of_pow_eq f s := by
+theorem exists_twisted_projective_action (f : ℕ) : ∃ γ' : GL (Fin 2) K, ∀ s, Λ.onePointInverseIterate f (γ • s) = γ' • Λ.onePointInverseIterate f s := by
   refine ⟨Matrix.GeneralLinearGroup.map ((Λ.φ.symm : K →+* K) ^ f) γ, fun s => ?_⟩
   have e := OnePoint.map_smul ((Λ.φ.symm : K →+* K) ^ f) γ s
   simp only [RingHom.coe_pow, RingEquiv.coe_toRingHom] at e
   exact e
 
-theorem projective_action_gen {f : ℕ} {γ' : GL (Fin 2) K} (hγ : ∀ s, Λ.exists_root_of_pow_eq f (γ • s) = γ' • Λ.exists_root_of_pow_eq f s) (𝔟 : SaturatedFamily M)
+theorem projective_action_gen {f : ℕ} {γ' : GL (Fin 2) K} (hγ : ∀ s, Λ.onePointInverseIterate f (γ • s) = γ' • Λ.onePointInverseIterate f s) (𝔟 : SaturatedFamily M)
     (h : 𝔟.HasFiniteDegree) : ApproximableFamily.changeCoordinates γ (ApproximableFamily.gen Λ f 𝔟 h) = ApproximableFamily.gen Λ f (𝔟.changeCoordinates γ') ((𝔟.change_coordinates_growth_and_degree γ').2.1.2 h) := by
   refine ApproximableFamily.ext fun t => ?_
-  show 𝔟.eval2 (point2 (Λ.exists_root_of_pow_eq f (γ • t))) = (𝔟.changeCoordinates γ').eval2 (point2 (Λ.exists_root_of_pow_eq f t))
-  obtain ⟨a, ha, e⟩ := exists_smul_pointToModel_action γ' (Λ.exists_root_of_pow_eq f t)
+  show 𝔟.eval2 (point2 (Λ.onePointInverseIterate f (γ • t))) = (𝔟.changeCoordinates γ').eval2 (point2 (Λ.onePointInverseIterate f t))
+  obtain ⟨a, ha, e⟩ := exists_smul_pointToModel_action γ' (Λ.onePointInverseIterate f t)
   rw [hγ, SaturatedFamily.generic_fiber_change_coordinates, e, SaturatedFamily.eval_smul_of_ne_zero _ _ ha]
 end GeneralLinear
 
@@ -51,7 +51,7 @@ theorem eval_pairing_cancels (x : ApproximableFamily Λ M) : Filtration2.IsCellS
   refine c.of_equiv2.compatible_elements_closed.2.2.2.2 (show F x ∈ ValuedLattice.valClosure _ from fun ε hε => ?_)
   obtain ⟨_, ⟨i, 𝔟, h, rfl⟩, hy⟩ := mem_closure_tail j x ε hε
   refine ⟨_, ?_, (hF.dist_map_le _ _).trans_lt hy⟩
-  have hk := SaturatedFamily.gradedJetSpace_cancels (g := chartMatrix (Λ.exists_root_of_pow_eq (j + i) s)) (det_ne_zero2 _) 𝔟 (c.smul (Λ.q ^ i))
+  have hk := SaturatedFamily.gradedJetSpace_cancels (g := chartMatrix (Λ.onePointInverseIterate (j + i) s)) (det_ne_zero2 _) 𝔟 (c.smul (Λ.q ^ i))
   rw [smul_fst_filtration, smul_snd_filtration] at hk
   unfold Filtration2.IsCellSplit at hk
   rw [inner_smul_right2, inner_smul_right2, ← mul_add] at hk
@@ -62,9 +62,9 @@ theorem eval_pairing_cancels (x : ApproximableFamily Λ M) : Filtration2.IsCellS
 theorem topPath (hz : c.z = 0) (x : ApproximableFamily Λ M) : F x = x.1 s :=
   eq_of_monotone_agree_on_gen j F.monotone (fun _ _ h => h s) hF.val (fun y => ApproximableFamily.val_apply2 s y) (fun i 𝔟 h => by
     rw [hF.gen]
-    show 𝔟.gradedJetSpace (chartMatrix (Λ.exists_root_of_pow_eq (j + i) s)) (c.smul (Λ.q ^ i)) = 𝔟.eval2 (point2 (Λ.exists_root_of_pow_eq (j + i) s))
+    show 𝔟.gradedJetSpace (chartMatrix (Λ.onePointInverseIterate (j + i) s)) (c.smul (Λ.q ^ i)) = 𝔟.eval2 (point2 (Λ.onePointInverseIterate (j + i) s))
     rw [SaturatedFamily.gradedJetSpace_of_zero (det_ne_zero2 _) _ _ (by rw [smul_fst_filtration, hz, MetricCone.smul_zero2])]
-    rcases kernelVector_chartMatrix_eq_or_neg (Λ.exists_root_of_pow_eq (j + i) s) with e | e
+    rcases kernelVector_chartMatrix_eq_or_neg (Λ.onePointInverseIterate (j + i) s) with e | e
     · rw [e]
     · rw [e, ← neg_one_smul K (point2 _), SaturatedFamily.eval_smul_of_ne_zero _ _ (neg_ne_zero.2 one_ne_zero)]) x
 
@@ -78,7 +78,7 @@ theorem congr (m : ℤ) (hz : c'.z = c.z.translate2 m) (hz' : c'.z' = c.z'.trans
   val := hF.val
   gen i 𝔟 h := by
     rw [hF.gen]
-    refine (SaturatedFamily.gradedJetSpace_translate (g := chartMatrix (Λ.exists_root_of_pow_eq (j + i) s)) (det_ne_zero2 _) 𝔟 (c.smul (Λ.q ^ i)) (det_ne_zero2 _)
+    refine (SaturatedFamily.gradedJetSpace_translate (g := chartMatrix (Λ.onePointInverseIterate (j + i) s)) (det_ne_zero2 _) 𝔟 (c.smul (Λ.q ^ i)) (det_ne_zero2 _)
       (a := 1) (one_smul K _).symm (c'.smul (Λ.q ^ i)) ((Λ.q ^ i : ℕ) * m) ?_ ?_).symm
     · rw [smul_fst_filtration, smul_fst_filtration, hz, nat_smul_translate (q_pow_ne_zero i)]; congr 1; push_cast; ring
     · rw [smul_snd_filtration, smul_snd_filtration, hz', nat_smul_translate (q_pow_ne_zero i)]; congr 1; push_cast; ring

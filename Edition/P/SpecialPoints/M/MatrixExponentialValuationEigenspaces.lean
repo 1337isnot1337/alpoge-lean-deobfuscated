@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+namespace PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions
 open Matrix
 open Complex hiding exp
 open NormedSpace (exp)
@@ -131,4 +131,4 @@ theorem scaleParameter {O : ValuationSubring ℂ} {m x y : ℂ} (h : O.valuation
 open scoped Matrix.Norms.Operator in
 theorem commute_exp_right {n : ℕ} {M N : Matrix (Fin n) (Fin n) ℂ} (h : Commute M N) : Commute M (exp N) := h.exp_right
 
-end PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+end PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions

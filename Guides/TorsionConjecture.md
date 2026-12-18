@@ -335,7 +335,7 @@ proof ([published_result](../Edition/Statements/TorsionConjectureProved.lean#L51
 
 It remains to see where `twoVarietyResultProof` comes from.
 `two_variety_result_of_hypotheses` proves it from a `CombinedHypotheses`
-record `o` (twenty named fields, including `num`, `fifth_supplement_of_cm_action`
+record `o` (twenty named fields, including `num`, `torsionCountReduction`
 and `fixed_torsion_bound_of_cm_properties`
 ([record](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L17-L37))).
 Inside the proof, the scale $R$ is chosen from `o.num.2.2 g`
@@ -349,7 +349,7 @@ from the level-bound component of `o.num`
 The pair-bounds conclusion `P` is raised from `scale2 61 R d` to
 `bound g d` by `.mono` ([line 128](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L128-L128)),
 and the fifth component of the final tuple is
-`o.fifth_supplement_of_cm_action … hr hc w P.tor`, i.e. the
+`o.torsionCountReduction … hr hc w P.tor`, i.e. the
 $X^{\mathrm{card}}\le Y$ counting reduction of the next section applied to
 the `tor` field at level `scale2 61 R d`
 ([line 131](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L131-L131)).
@@ -358,9 +358,9 @@ pair, the lift, the projector, the spanning statement, `T`, and finally
 `fixed_torsion_bound_of_cm_properties … T`
 ([lines 132–135](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L132-L135)).
 The record `o` itself is assembled by named one-line proofs
-(`fifth_supplement` from `P.fifth_supplement_of_cm_action`,
+(`torsion_count_reduction` from `P.torsion_count_reduction_of_cm_action`,
 `cmFieldPropertiesProof` from `P.cm_field_properties`,
-`common_statement_consequence` from
+`fixed_torsion_bound` from
 `P.fixed_torsion_bound_of_cm_properties cmFieldPropertiesProof`, and
 finally `combined_hypotheses` and
 `twoVarietyResultProof := two_variety_result_of_hypotheses combined_hypotheses`)
@@ -420,7 +420,7 @@ four-step calculation
 $e(r(c\,s)x)=(c\,s)(e(x))=\overline{s(\overline{e(x)})}
  =\overline{e(r(s)y)}=e(r(s)x)$
 followed by injectivity of $e$ gives $r(c\,s)x=r(s)x$
-([apply_conj_eq_of_fixed](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L21-L29)).
+([apply_conj_eq_of_isCM](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L21-L29)).
 Consequently $(r\,s)^{-1}r(c\,s)$ fixes $U$ pointwise
 ([lines 35–36](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L35-L36)).
 If $P=t_n(p)$ is fixed by every $U$-fixing automorphism, the Galois law
@@ -435,7 +435,7 @@ $\rho_n(r(c\,s))p=\rho_n(r(s))p$
 This is the hypothesis of the matrix assertion, with the comap record
 $\Phi.L.\mathrm{comap2}\ r$.
 
-The factorial step is inside `fifth_supplement_of_cm_action`. It first
+The factorial step is inside `torsion_count_reduction_of_cm_action`. It first
 fixes $m=X!$ and obtains the common multiplier $N$ at level $m$ from the
 matrix assertion ([lines 74–75](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L74-L75)).
 It also proves a `key` lemma: every CM-fixed $P$ with $P^n=1$ is
@@ -466,7 +466,7 @@ $N^{\#}\le X^{\#}\le Y$; `Set.encard` monotonicity and
 $\#\{P\ \mathrm{torsion\ and\ CM\!-\!fixed}\}\le Y$
 ([lines 96–105](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L96-L105)).
 The rational bound is a subset argument, not a recount. Base change
-$P\mapsto P\circ\mathtt{prob}\,K$ from $K$-points to geometric points is
+$P\mapsto P\circ\mathtt{baseChangeSpec}\,K$ from $K$-points to geometric points is
 injective because a flat surjective structure map is an epimorphism and
 `cancel_epi` applies
 ([lines 48–53](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L48-L53));
@@ -486,7 +486,7 @@ the single level $X!$ bounds all CM-fixed torsion.
 
 Write $W_a(R,t)=(t+2)^{E(a,R)}$ for the scale (`scale2` in Lean, unfolded
 in every proof below). The numerical package proved in
-`AckermannGrowthBounds` is the conjunction `NumericalBounds`. Under `ContainsSpecialLinear2 R` it gives the nesting
+`AckermannGrowthBounds` is the conjunction `NumericalBounds`. Under `ScaleAtLeast65536 R` it gives the nesting
 rule $X\le W_b(R,Y)\Rightarrow W_a(R,X)\le W_c(R,Y)$ for $a,b<c$
 ([line 66](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L66-L66)),
 the level identities and $X^n\le W_1(R,X)$ for $n\le R$. It also gives the key existence claim
@@ -585,7 +585,7 @@ Mathlib lemmas, not results of the edition: `ack_le_ack`, `ack_two`
 The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
 $H=32(g+1)^2$, chosen in `scale_of_ack_factorial`
 ([lines 92–104](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L104)).
-Its proof first shows `ContainsSpecialLinear2 (ack 5 (H+99))` from the
+Its proof first shows `ScaleAtLeast65536 (ack 5 (H+99))` from the
 computed values $\mathrm{ack}\,4\,0=13$, $\mathrm{ack}\,4\,1=65533$ and
 $\mathrm{ack}\,5\,1=\mathrm{ack}\,4(\mathrm{ack}\,4\,1)$
 ([lines 15–22](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L15-L22)),
@@ -599,7 +599,7 @@ $32(g+1)^2+99\le\mathrm{ack}\,6(g+2)$ is obtained from
 `change_support_weight_bound`: `Le 99 (ack 6 g) (32(g+1)^2+99)` by the
 same combinators from $g\le\mathrm{ack}\,6\,g$, a tower bound
 (`tower_le_ack_four3`), and $n+99\le\mathrm{ack}\,5\,n$ from
-`ack_two` and `ContainsSpecialLinear2`
+`ack_two` and `ScaleAtLeast65536`
 ([lines 24–28](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L28),
 [lines 108–113](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L108-L113)).
 Each further application of $\mathrm{ack}\,5(\mathrm{ack}\,6\,k)=
@@ -616,7 +616,7 @@ where the first inequality is the imported `iterate_le_ack_five` and
 $999+2\cdot99=1197$ matches the factorial step
 ([lines 120–123](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L120-L123)).
 Finally, for $d>0$, $d+2\le\mathrm{ack}\,6(g+9)\cdot d$ because
-`ContainsSpecialLinear2 (ack 6 (g+9))` (unfolded and closed by
+`ScaleAtLeast65536 (ack 6 (g+9))` (unfolded and closed by
 `nlinarith`), and monotonicity in base and exponent gives
 $W_{99}(R,d)=(d+2)^{E(99,R)}\le(\mathrm{ack}\,6(g+9)\cdot d)^{\mathrm{ack}\,6(g+9)}
  =\mathrm{bound}(g,d)$

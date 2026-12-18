@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 K
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators SubFamily inSomeLocalChart GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex SubFamily inSomeLocalChart GaussianRayAgreement)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q T : CoordinateFamily e} {y y' : Vec2 D.n ℝ} {α : SquareMatrix D.n ℚ}
   {a a' η : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {c c' : GaussianRayAgreement e.w C e.s 3} {h h' : SquareMatrix e.s.N ℂ}
 variable (h3 : 3 < p)

@@ -34,7 +34,7 @@ theorem derivation_eval2_2 {A : Type} [CommRing A] (δ : Derivation k K K) (f : 
 theorem derivation_aeval_eq_zero2 {ι : Type} (δ : Derivation k K K) (w : ι → K) (h : ∀ i, δ (w i) = 0) (c : MvPolynomial ι k) : δ (MvPolynomial.aeval w c) = 0 := by
   induction c using MvPolynomial.induction_on <;> simp [*]
 variable [Fintype σ]
-theorem shiftDerivation {ι : Type} [Fintype ι] (D : σ → Derivation k K K) (x : ι → K) (lt : Fintype.card ι < Fintype.card σ) :
+theorem exists_linear_comb_derivation_vanishing {ι : Type} [Fintype ι] (D : σ → Derivation k K K) (x : ι → K) (lt : Fintype.card ι < Fintype.card σ) :
     ∃ (δ : Derivation k K K) (c : σ → K) (i : σ), c i ≠ 0 ∧ (∀ y, δ y = ∑ a, c a * D a y) ∧ ∀ o, δ (x o) = 0 := by
   obtain ⟨c, h, i, hi⟩ := Fintype.not_linearIndependent_iff.1 fun l : LinearIndependent K fun a o => D a (x o) =>
     lt.not_ge (l.fintype_card_le_finrank.trans_eq (Module.finrank_fintype_fun_eq_card K))
@@ -102,7 +102,7 @@ theorem no_maximal_derivative_valuation {K : Type} [Field K] (O : ValuationSubri
   have p0 : 0 < O.valuation π := zero_lt_iff.2 ((map_ne_zero _).2 fun q => hπ.ne_zero (Subtype.ext q))
   rw [← div_le_iff₀ t0, ← map_div₀, e', map_mul, map_pow, O.valuation_unit, one_mul] at q
   exact q.not_gt (pow_lt_pow_right_of_lt_one₀ p0 ((O.valuation_lt_one_iff π).1 hπ.not_isUnit) n.lt_succ_self)
-theorem normalize_with_positions {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K)
+theorem unbounded_derivation_det_or_exists_transcendenceBasis_uniformizer {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K)
     (tb : IsTranscendenceBasis k z) (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (O : ValuationSubring K) [IsDiscreteValuationRing O] (hAlgebraMem : ∀ c, algebraMap k K c ∈ O) :
     (∀ a, ∃ u : σ → K, (∀ i, u i ∈ O) ∧ O.valuation a ≤ O.valuation (Matrix.of fun a j => D a (u j)).det) ∨ ∃ (u : σ → K) (i : σ),
       (IsTranscendenceBasis k u ∧ O.valuation (u i) < 1 ∧ ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (MvPolynomial.aeval u P) = 1) ∧
@@ -146,7 +146,7 @@ theorem normalize_with_positions {k K σ : Type} [Field k] [CharZero k] [Field K
   · refine .inl fun a => by_contra fun n => ?_
     have : Finite (Option s) := Cardinal.lt_aleph0_iff_finite.1 (q.trans (Cardinal.lt_aleph0_of_finite σ))
     have := Fintype.ofFinite (Option s)
-    obtain ⟨δ, c, i, ci, e, h⟩ := shiftDerivation D (ι ∘ fun o : Option s => o.elim π w) (by rwa [Cardinal.mk_fintype, Cardinal.mk_fintype, Nat.cast_lt] at q)
+    obtain ⟨δ, c, i, ci, e, h⟩ := exists_linear_comb_derivation_vanishing D (ι ∘ fun o : Option s => o.elim π w) (by rwa [Cardinal.mk_fintype, Cardinal.mk_fintype, Nat.cast_lt] at q)
     obtain ⟨⟨b, hb, hDerivNe18⟩, t, ht⟩ := derivation_nonzero_and_bounded O z D du δ c i ci e a fun u hu => le_of_not_ge fun q => n ⟨u, hu, q⟩
     refine no_maximal_derivative_valuation O hπ δ hb hDerivNe18 ht fun u hu => ?_
     obtain ⟨P, P0, hP⟩ := hs.isAlgebraic.isAlgebraic (ρ ⟨u, hu⟩)

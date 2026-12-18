@@ -108,7 +108,7 @@ private theorem evaluate_of_fiber_section {B Z W P : Type} {X : P → Type} [Fin
 
 private theorem grid_family_rat_restriction (T : (∀ v, Wi2 v × Wo v) → ℚ) (R : ℕ)
     (hn : Function.Surjective node) :
-    RatRestricts (tensor2 (bigTensor (X := fun _ _ => ∀ v, Wi2 v × Wo v) fun t => scheme_base_of_smooth_curve_inputs (gridNode node t) T)
+    RatRestricts (tensor2 (bigTensor (X := fun _ _ => ∀ v, Wi2 v × Wo v) fun t => regroupedTensor (gridNode node t) T)
       (bigTensor (X := fun _ _ => Fin R) fun q => diagonalIndicator (({a | node a = q} : Finset A).map .inr)))
       ((gridFamily T m R).exposeGrades node) := by
   obtain ⟨a₀⟩ := nonempty_fiber_selection hn
@@ -124,7 +124,7 @@ private theorem grid_family_rat_restriction (T : (∀ v, Wi2 v × Wo v) → ℚ)
     congr 1
     · simp only [gridFamily]
       refine prod_congr rfl fun t _ => ?_
-      rw [scheme_base_of_smooth_curve_inputs, replicated_tensor_apply T a₀, if_pos]
+      rw [regroupedTensor, replicated_tensor_apply T a₀, if_pos]
       · congr 1
         funext v
         by_cases h : ∃ q, gridEmbedding q v = t
@@ -160,7 +160,7 @@ private theorem grid_family_rat_restriction (T : (∀ v, Wi2 v × Wo v) → ℚ)
     · push_neg at hWitness
       obtain ⟨v, hWitness⟩ := hWitness
       refine mul_eq_zero_of_left (prod_eq_zero (mem_univ (gridEmbedding (node a) v)) ?_) _
-      rw [scheme_base_of_smooth_curve_inputs, replicated_tensor_apply T a₀, if_neg]
+      rw [regroupedTensor, replicated_tensor_apply T a₀, if_neg]
       intro h
       exact hWitness (by simpa [grid_node_embedding] using h v (Function.update a₀ (node a) ⟨a, rfl⟩))
 
@@ -170,7 +170,7 @@ private theorem grid_family_value_lower_bound (G : Flat) {T : (∀ v, Wi2 v × W
       (∑ q, halfSupportIntegral2 (nodePositions node pos q)) * Real.log R ≤
         G.val (mkLabeled ((gridFamily T m R).exposeGrades node) (Sum.elim y pos)) := by
   haveI := nonempty_fiber_selection hn
-  have h1 t : scheme_base_of_smooth_curve_inputs (gridNode node t) T ≠ 0 := regrouped_tensor_ne_zero _ h0
+  have h1 t : regroupedTensor (gridNode node t) T ≠ 0 := regrouped_tensor_ne_zero _ h0
   have h2 q :
       diagonalIndicator (V := GridBoundary V m ⊕ A) (A := Fin R) (({a | node a = q} : Finset A).map .inr) ≠ 0 :=
     diagonal_ne_zero _

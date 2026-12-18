@@ -8,7 +8,7 @@ import P.Arithmetic.L.LimitEstimatesAndPrimeSystemRequirementsPart2
 
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 theorem plain_limit_data_of_lifts_and_growth (hE : plainLimitDataFromFrameLifts) (hL : frameLiftsFromParameters) (hA : growthBoundsFromScaleThreshold) : plainLimitDataAboveThreshold := by
   intro A d c₀ M hc hM n J hJSpec
@@ -21,7 +21,7 @@ theorem plain_limit_data_of_lifts_and_growth (hE : plainLimitDataFromFrameLifts)
   have lifts := hL d c₀ hc n 10 (hWMeasurable M n) (exponentialParameterOffset M n) (hEq7 n) 2 J le_rfl m1 hMeasureEq2 hTwoLe25 hCLe24 le_rfl le_rfl h1 h2
   obtain ⟨W, hW, hb, hC, hc'⟩ := hE d c₀ n (exponentialParameterOffset M n) (parameterProductMaximum M n) J hc (h3 c₀ hM) lifts
   refine ⟨W, hW, hc', hb, hC, ?_⟩
-  show ten_pow_eight_le_T ≤ Real.log W.J
+  show tThreshold ≤ Real.log W.J
   rw [hW]
   exact h0
 

@@ -38,7 +38,7 @@ theorem measurable_toBoundedStep2 (P : WeightSystem) (h η : ℝ) (j : ℕ) : Me
 theorem measurable_slice_tilted {r : ℕ} (β : Fin N × Fin k × Fin M) (i : Fin (r + 1)) (D : ℕ) (Θ : ℝ) (α j : ℕ) :
     Measurable (slice D Θ (tiltedProfileWeights (n := k) f h η r h β i) α j) := by
   have hc : Measurable (totalIndicatorProfile (n := k) f h η β.1 j) := by
-    have : totalIndicatorProfile (n := k) f h η β.1 j = fun μ => ∑ k' : Fin k, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k'' => f β.1 k'' - k') h η j μ := by
+    have : totalIndicatorProfile (n := k) f h η β.1 j = fun μ => ∑ k' : Fin k, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k'' => f β.1 k'' - k') h η j μ := by
       funext μ
       simp [totalIndicatorProfile, Finset.sum_apply]
     rw [this]
@@ -59,8 +59,8 @@ theorem slice_le_one (D : ℕ) (Θ : ℝ) (a : ℕ → ℝ → ℝ≥0) (α j : 
   exact_mod_cast min_le_left _ _
 
 theorem indicatorStep_le_onePrime (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) :
-    (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ : ℝ) ≤ 1 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ : ℝ) ≤ 1 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem logMeasure_window_le2 (p : ℕ) [Fact p.Prime] (hh : 0 < h) (hβ : 0 ≤ β₀) :
@@ -95,7 +95,7 @@ theorem sum_slice_subspaceDist_bound (hAdmissible22 : ∀ t, isAdmissibleProfile
     (hη : 0 < η) {r : ℕ} (hr : r = 50 * k) (hk : 1 ≤ k) (β : Fin N × Fin k × Fin M) (i : Fin (r + 1))
     {D : ℕ} (hD : 0 < D) (hEtaLeInvD : η ≤ 1 / D) (p n : ℕ) [Fact p.Prime] (hUpper13 : k ≤ n) :
     ∑ α ∈ Finset.range D, ZeroEstimates.Cone.logDistanceSq p n (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α)
-        (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η) ≤
+        (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η) ≤
       4 * k ∧
     ∀ α, isAdmissibleProfile β₀ η k (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n) := by
   refine ⟨?_, fun α => TiltedProfileSlices.full_slice_count_admissible f hAdmissible22 hβ₀ hh hη hr hk β i hD hEtaLeInvD n hUpper13 α⟩
@@ -103,7 +103,7 @@ theorem sum_slice_subspaceDist_bound (hAdmissible22 : ∀ t, isAdmissibleProfile
   have hWindowMeasurable : MeasurableSet (AuxiliaryTheory.CoordinateModels.admissibleWindow p) := by unfold AuxiliaryTheory.CoordinateModels.admissibleWindow; exact measurableSet_Ioo
   let F : ℕ → ℕ → ℝ → ℝ := fun α j μ =>
     ((ZeroEstimates.cut2 p ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j) μ : ℝ) -
-      (ZeroEstimates.cut2 p (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j) μ : ℝ)) ^ 2
+      (ZeroEstimates.cut2 p (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j) μ : ℝ)) ^ 2
   have hCutWeightIf : ∀ (g : ℝ → ℝ≥0) (μ : ℝ), (ZeroEstimates.cut2 p g μ : ℝ) = if μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow p then (g μ : ℝ) else 0 := by
     intro g μ
     by_cases hμ : μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow p <;> simp [ZeroEstimates.cut2, Set.indicator, hμ]
@@ -112,14 +112,14 @@ theorem sum_slice_subspaceDist_bound (hAdmissible22 : ∀ t, isAdmissibleProfile
     have ha := slice_le_one D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α j μ
     have hb := indicatorStep_le_onePrime (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n) h η j μ
     have ha0 : (0 : ℝ) ≤ ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) := NNReal.coe_nonneg _
-    have hStepNonneg : (0 : ℝ) ≤ (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) := NNReal.coe_nonneg _
+    have hStepNonneg : (0 : ℝ) ≤ (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) := NNReal.coe_nonneg _
     refine ⟨sq_nonneg _, ?_⟩
     simp only [F, hCutWeightIf]
     split_ifs <;> nlinarith
   have hFMeas : ∀ α j, Measurable (F α j) := by
     intro α j
     have h1 := ((measurable_slice_tilted (h := h) (η := η) f β i D (64 * k) α j).indicator hWindowMeasurable)
-    have h2 := ((measurable_toBoundedStep2 (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j).indicator hWindowMeasurable)
+    have h2 := ((measurable_toBoundedStep2 (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j).indicator hWindowMeasurable)
     exact ((measurable_coe_nnreal_real.comp h1).sub (measurable_coe_nnreal_real.comp h2)).pow_const 2
   have hFIntegrable : ∀ α j, Integrable (F α j) (logMeasure p) := fun α j =>
     Integrable.mono' (integrable_const (1 : ℝ)) (hFMeas α j).aestronglyMeasurable
@@ -154,7 +154,7 @@ theorem sum_slice_subspaceDist_bound (hAdmissible22 : ∀ t, isAdmissibleProfile
       nlinarith
     · simp
   calc ∑ α ∈ Finset.range D, ZeroEstimates.Cone.logDistanceSq p n (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α)
-          (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η)
+          (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η)
         = ∑ j ∈ Finset.range n, ∫ μ, (∑ α ∈ Finset.range D, F α j μ) ∂logMeasure p := by
           simp only [ZeroEstimates.Cone.logDistanceSq]
           rw [Finset.sum_comm]
@@ -179,10 +179,10 @@ theorem sum_sliceMass_bound (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
     {D : ℕ} (hD : 0 < D) (hEtaLeInvD : η ≤ 1 / D) (n : ℕ) (hUpper13 : k ≤ n) :
     ∑ α ∈ Finset.range D, integratedMass (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h β₀ n ≤
       ∑ α ∈ Finset.range D,
-        WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) η n 0
+        WeightSystem.wt (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) η n 0
           (levelCount2 β₀ η) + 4 * k := by
   classical
-  have hWeightNonneg : ∀ α, 0 ≤ WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) η n 0 (levelCount2 β₀ η) := by
+  have hWeightNonneg : ∀ α, 0 ≤ WeightSystem.wt (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) η n 0 (levelCount2 β₀ η) := by
     intro α
     unfold WeightSystem.wt
     refine Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun k' _ => mul_nonneg (NNReal.coe_nonneg _) ?_
@@ -198,11 +198,11 @@ theorem sum_sliceMass_bound (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
     simp only [h0, Finset.sum_const_zero]
     have := Finset.sum_nonneg fun α (_ : α ∈ Finset.range D) => hWeightNonneg α
     linarith
-  have hst : ∀ α, integratedMass (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η) h β₀ n =
-      WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) η n 0 (levelCount2 β₀ η) := fun α =>
+  have hst : ∀ α, integratedMass (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η) h β₀ n =
+      WeightSystem.wt (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) η n 0 (levelCount2 β₀ η) := fun α =>
     sliceMass_toBoundedStep_eq_wt _ hh hη hβ n fun j k' hContra => by
       refine (TiltedProfileSlices.full_slice_count_admissible f hAdmissible22 hβ₀ hh hη hr hk β i hD hEtaLeInvD n hUpper13 α).2 k' fun h0 => hContra ?_
-      simp [WeightSystem.exists_weights_halve_of_truncate, h0]
+      simp [WeightSystem.indicatorBelow, h0]
   simp only [← hst]
   haveI : IsFiniteMeasure (volume.restrict (Set.Ioc h (h * Real.exp β₀))) := isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hMeasurableUnitBound : ∀ g : ℝ → ℝ≥0, Measurable g → (∀ μ, (g μ : ℝ) ≤ 1) →
@@ -214,20 +214,20 @@ theorem sum_sliceMass_bound (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
     exact div_le_div_of_nonneg_right (hg1 μ) hh.le
   have hia : ∀ α j, Integrable (fun μ => ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) / h) (volume.restrict (Set.Ioc h (h * Real.exp β₀))) := fun α j =>
     hMeasurableUnitBound _ (measurable_slice_tilted (h := h) (η := η) f β i D (64 * k) α j) (slice_le_one _ _ _ α j)
-  have hib : ∀ α j, Integrable (fun μ => (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h)
+  have hib : ∀ α j, Integrable (fun μ => (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h)
       (volume.restrict (Set.Ioc h (h * Real.exp β₀))) := fun α j =>
     hMeasurableUnitBound _ (measurable_toBoundedStep2 _ h η j) (indicatorStep_le_onePrime _ h η j)
   have hvol : volume.real (Set.Ioc h (h * Real.exp β₀)) = h * Real.exp β₀ - h :=
     Real.volume_real_Ioc_of_le (le_mul_of_one_le_right hh.le (Real.one_le_exp hβ.le))
   have hSliceIntegralBound : ∀ j, j < n → ∫ μ in Set.Ioc h (h * Real.exp β₀), (∑ α ∈ Finset.range D, ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) / h) ≤
-      (∫ μ in Set.Ioc h (h * Real.exp β₀), (∑ α ∈ Finset.range D, (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h)) +
+      (∫ μ in Set.Ioc h (h * Real.exp β₀), (∑ α ∈ Finset.range D, (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h)) +
         (if j < k then 1 else 0) * (2 * (Real.exp β₀ - 1)) := by
     intro j hjn
     have hc : Integrable (fun _ : ℝ => (if j < k then (1 : ℝ) else 0) * 2 / h) (volume.restrict (Set.Ioc h (h * Real.exp β₀))) :=
       integrable_const _
     calc ∫ μ in Set.Ioc h (h * Real.exp β₀), (∑ α ∈ Finset.range D, ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) / h)
         ≤ ∫ μ in Set.Ioc h (h * Real.exp β₀), ((∑ α ∈ Finset.range D,
-            (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h) + (if j < k then (1 : ℝ) else 0) * 2 / h) := by
+            (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h) + (if j < k then (1 : ℝ) else 0) * 2 / h) := by
           refine integral_mono (integrable_finset_sum _ fun α _ => hia α j)
             ((integrable_finset_sum _ fun α _ => hib α j).add hc) fun μ => ?_
           have hCoeffBound15 := TiltedProfileSlices.val_sum_le_log_card f hAdmissible22 hβ₀ hh hη hr hk β i hD hEtaLeInvD n hUpper13 hjn μ
@@ -239,7 +239,7 @@ theorem sum_sliceMass_bound (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
           rw [← add_div]
           exact div_le_div_of_nonneg_right (by linarith) hh.le
       _ = (∫ μ in Set.Ioc h (h * Real.exp β₀), (∑ α ∈ Finset.range D,
-            (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h)) +
+            (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h)) +
             (if j < k then 1 else 0) * (2 * (Real.exp β₀ - 1)) := by
           rw [integral_add (integrable_finset_sum _ fun α _ => hib α j) hc, setIntegral_const, hvol, smul_eq_mul]
           rw [window_length_mul hh]
@@ -255,10 +255,10 @@ theorem sum_sliceMass_bound (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [integral_finset_sum _ fun α _ => hia α j]
     _ ≤ ∑ j ∈ Finset.range n, ((∫ μ in Set.Ioc h (h * Real.exp β₀), (∑ α ∈ Finset.range D,
-          (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h)) +
+          (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) / h)) +
           (if j < k then 1 else 0) * (2 * (Real.exp β₀ - 1))) :=
         Finset.sum_le_sum fun j hj => hSliceIntegralBound j (Finset.mem_range.1 hj)
-    _ = ∑ α ∈ Finset.range D, integratedMass (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η) h β₀ n +
+    _ = ∑ α ∈ Finset.range D, integratedMass (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η) h β₀ n +
           ((Finset.range n).filter (· < k)).card * (2 * (Real.exp β₀ - 1)) := by
         rw [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_boole]
         congr 1
@@ -266,7 +266,7 @@ theorem sum_sliceMass_bound (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [integral_finset_sum _ fun α _ => hib α j]
-    _ ≤ ∑ α ∈ Finset.range D, integratedMass (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η) h β₀ n + 4 * k := by
+    _ ≤ ∑ α ∈ Finset.range D, integratedMass (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η) h β₀ n + 4 * k := by
         have hcard : (((Finset.range n).filter (· < k)).card : ℝ) ≤ k := by
           exact_mod_cast (Finset.card_le_card (t := Finset.range k) fun j hj => by
             simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢; exact hj.2).trans (Finset.card_range k).le

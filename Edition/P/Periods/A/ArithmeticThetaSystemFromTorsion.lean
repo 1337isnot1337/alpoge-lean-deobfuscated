@@ -27,10 +27,10 @@ theorem exists_thetaSystem_torsion_bound {t : ℕ} {K : AbelianVarietyGalois.Com
       rw [map_pow, hε, map_one, ex, ← Complex.exp_nat_mul]
       exact (congrArg _ (by push_cast; ring)).trans Complex.exp_two_pi_mul_I))
   have hEightNe : (8 : ℕ) ≠ 0 := by norm_num
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (model5 A) hEightNe
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (model5 A) hEightNe
   obtain ⟨L, _, le₂, hL2Spec, fix⟩ := exists_torsion_field_degree_bound
     ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 (model5 A))).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin
-    ((Torsion5.convolveMatrix _ (model5 A) _ hEightNe).2.le.trans (Nat.pow_le_pow_right hEightNe.bot_lt
+    ((Torsion5.geometric_divisibility_and_torsion _ (model5 A) _ hEightNe).2.le.trans (Nat.pow_le_pow_right hEightNe.bot_lt
       (Nat.mul_le_mul_left 2 (le_self_add.trans ht)))) ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   obtain ⟨Y, -, hY, -⟩ := z.exists_extension3 (le₁.trans le₂) fun γ => lift _ ⟨(fix (AbelianVarietyArithmetic.upper_companion le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩
   obtain ⟨Z, hZSpec, fibreInterpInt⟩ := exists_theta_system Y

@@ -13,8 +13,8 @@ Assumes a Galois extension `K'/K` of number fields (20–21), `hr : galoisCharac
 (`w590000`), `hhk : heckeAnalyticContinuation` (`w632576`), `hab : ∀ a b : Gal(K'/K),
 a * b = b * a`, a character `c` on `K` and its base change `c'` on `K'` (`c'.toFun I =
 c.toFun (Ideal.relNorm (𝓞 K) I)`), twists `d χ` with `(d χ).toFun I = c.toFun I *
-(realizingHeckeCharacter hr χ).toFun I`, and `hp : c'.isPrincipal2` (`v137734`). Proves
-`∃ χ : Gal(K'/K) →* ℂˣ, (d χ).isPrincipal2` (uniqueness of `χ` is not asserted).
+(realizingHeckeCharacter hr χ).toFun I`, and `hp : c'.IsPrincipalCharacter` (`v137734`). Proves
+`∃ χ : Gal(K'/K) →* ℂˣ, (d χ).IsPrincipalCharacter` (uniqueness of `χ` is not asserted).
 
 1. Prime-ideal integer divisors (23–53).
    `exists_prime_factor_mem_of_nat_cast_mem` (`w332069`, 23–42): by `Nat.recOnMul`, if `a ≠ 0` and
@@ -25,11 +25,11 @@ c.toFun (Ideal.relNorm (𝓞 K) I)`), twists `d χ` with `(d χ).toFun I = c.toF
 2. Covering ramification and `c'.modulus` (`exists_prime_set_covering_ramification`, `w462815`, 55–91).
    Takes the finset `R` of ramified maximal ideals of `𝓞 K` (61) and defines `T` as the prime
    factors of `Ideal.absNorm c'.modulus * ∏ p ∈ R, Ideal.absNorm p` (nonzero since `c'.modulus ≠ ⊥`
-   via `c'.mapBot` and each `p ∈ R` is nonzero, 62–70). Every `p ∈ R` contains some `ℓ ∈ T`
+   via `c'.modulus_ne_bot` and each `p ∈ R` is nonzero, 62–70). Every `p ∈ R` contains some `ℓ ∈ T`
    (72–77), and every finite prime `v` of `𝓞 K'` whose norm avoids `T` is coprime to `c'.modulus`
    (78–91). If `R = ∅` (unramified), `∏ p ∈ R` is `1`.
 3. Product identity on `1 < s.re` (101–156).
-   Suppose for contradiction that `∀ χ, ¬ (d χ).isPrincipal2` (101–102). Using `hp` and `P.M82430`,
+   Suppose for contradiction that `∀ χ, ¬ (d χ).IsPrincipalCharacter` (101–102). Using `hp` and `P.M82430`,
    `(trivialValue K').twistedMangoldt n = ∑ χ, (d χ).twistedMangoldt n` for all `n` avoiding `T`
    (104–118). `P.M48102` supplies entire `f χ` agreeing with `(d χ).lSeries` on `1 < s.re` (no
    `s - 1` factor because each `d χ` is non-principal); `P.M03360` supplies entire `A χ` and `A1`
@@ -113,7 +113,7 @@ private theorem exists_prime_set_covering_ramification {K K' : Type} [Field K] [
     exact Ring.ne_bot_of_isMaximal_of_not_isField ((hR p).1 hp).1 (RingOfIntegers.not_isField K)
   have hm0 : Ideal.absNorm c'.modulus ≠ 0 := by
     rw [Ne, Ideal.absNorm_eq_zero_iff]
-    exact c'.mapBot
+    exact c'.modulus_ne_bot
   have hProdNe : Ideal.absNorm c'.modulus * ∏ p ∈ R, Ideal.absNorm p ≠ 0 :=
     mul_ne_zero hm0 (Finset.prod_ne_zero_iff.mpr hNormNe)
   refine ⟨(Ideal.absNorm c'.modulus * ∏ p ∈ R, Ideal.absNorm p).primeFactors,
@@ -144,8 +144,8 @@ theorem exists_principal_twist_of_lift_principal (hr : galoisCharacterRealizatio
     (hc' : ∀ I : Ideal (𝓞 K'), c'.toFun I = c.toFun (Ideal.relNorm (𝓞 K) I))
     (d : (Gal(K'/K) →* ℂˣ) → HeckeCharacter K)
     (hd : ∀ χ I, (d χ).toFun I = c.toFun I * (Chebotarev.realizingHeckeCharacter hr χ).toFun I)
-    (hp : c'.isPrincipal2) :
-    ∃ χ : Gal(K'/K) →* ℂˣ, (d χ).isPrincipal2 := by
+    (hp : c'.IsPrincipalCharacter) :
+    ∃ χ : Gal(K'/K) →* ℂˣ, (d χ).IsPrincipalCharacter := by
   classical
   by_contra hNoPrincipalTwist
   push Not at hNoPrincipalTwist

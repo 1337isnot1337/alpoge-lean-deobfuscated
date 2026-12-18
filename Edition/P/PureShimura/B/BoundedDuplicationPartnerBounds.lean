@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FiniteCoords
 open Matrix Set PureShimura2.HasLocalProductExpansion PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (BoundedAlgebraicDegree)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix Control)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {ι : Type} [Fintype ι] {u : Vec2 D.n ℝ → ι → ℂ} {k : ℕ}
@@ -108,7 +108,7 @@ theorem arithmeticConclusion_of_inputs (hProd5 : GaloisEquivThetaRatios) (formCh
   · obtain ⟨r, k, u, c, b⟩ := cr D Γ ar
     obtain ⟨B, -, d2, d3⟩ := formChar D
     choose f f1 f2 using fun i => (d3 Γ h.g1 k).2 _ (c.hFinMod i).1.1 (c.hFinMod i).2 (b i)
-    have q : ∀ y F, IsAdaptedFrame2 D.L D.y₀ y F → Orthogonal2 (u y) fun i => f i F := fun y F t => let ⟨s, s0, e⟩ := d2 y F t
+    have q : ∀ y F, IsAdaptedFrame2 D.L D.y₀ y F → NonzeroScalarProportional (u y) fun i => f i F := fun y F t => let ⟨s, s0, e⟩ := d2 y F t
       ⟨_, pow_ne_zero k s0, funext fun i => (e Γ k _ (f1 i)).trans (congrArg _ (f2 i y t.1))⟩
     have n : ∀ y F, IsAdaptedFrame2 D.L D.y₀ y F → (fun i => f i F) ≠ 0 := fun y F t => let ⟨_, s0, e⟩ := q y F t
       e ▸ smul_ne_zero s0 (c.ne y t.1)

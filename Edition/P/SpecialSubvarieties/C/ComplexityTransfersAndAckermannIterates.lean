@@ -13,11 +13,11 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.HeightInputs3
 open MixedShimura3 MvPolynomial
-open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy productCoeff coeffBound2 FiniteCoords)
+open PureShimuraBounds2 (ScaleAtLeast65536 A flagWeightsSatisfy productCoeff coeffBound2 FiniteCoords)
 open PureShimuraBounds2.AlgebraicHeight (alg_bound_mono bounded_zero3 support_card_and_exponent_bounds)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
-open GrowthBounds (Le cross_layer_cons_zero)
+open GrowthBounds (Le le_E_one_of_Le)
 variable {σ τ : Type} {R d : ℕ}
 
 theorem productCoeff_rename3 {P : MvPolynomial σ ℂ} (h : productCoeff R P) (l : R ≤ d) (p : 1 ≤ d) {e : σ → τ} (i : Function.Injective e) : productCoeff d (rename e P) :=
@@ -71,8 +71,8 @@ theorem embed2 (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeig
     rw [hk, Rat.cast_def]
     push_cast
     field_simp
-theorem commutant_bound_of_pow_sub (S : SpecialPointSystem) {p : S.A} (m : p ∈ S.X) {u x : S.κ → ℂ} (a : Orthogonal2 (S.θ p) u) (n : ∀ i, u i ≠ 0 → x i ≠ 0)
-    (h : ∀ P : MvPolynomial S.κ ℂ, (∀ q ∈ S.X, ∀ y, Orthogonal2 (S.θ q) y → eval y P = 0) → eval x P = 0) : ∃ T ∈ S.X, Orthogonal2 (S.θ T) x := by
+theorem commutant_bound_of_pow_sub (S : SpecialPointSystem) {p : S.A} (m : p ∈ S.X) {u x : S.κ → ℂ} (a : NonzeroScalarProportional (S.θ p) u) (n : ∀ i, u i ≠ 0 → x i ≠ 0)
+    (h : ∀ P : MvPolynomial S.κ ℂ, (∀ q ∈ S.X, ∀ y, NonzeroScalarProportional (S.θ q) y → eval y P = 0) → eval x P = 0) : ∃ T ∈ S.X, NonzeroScalarProportional (S.θ T) x := by
   obtain ⟨s, s0, rfl⟩ := a
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (S.model.ne p m)
   obtain ⟨T, t1, t2⟩ := S.model.ratIndicator p m
@@ -81,14 +81,14 @@ theorem commutant_bound_of_pow_sub (S : SpecialPointSystem) {p : S.A} (m : p ∈
   rintro q v _ ⟨t, -, rfl⟩
   rw [MixedShimura2.toFiltration_smul2 b, c q v, mul_zero]
 theorem A_comp_eq_add (m n R : ℕ) : A m (A n R) = A (m + n) R := (Function.iterate_add_apply _ _ _ _).symm
-theorem le_ack_iterate2 {a : ℕ} (b : ContainsSpecialLinear2 R) (h : Le 99 R a) : a ≤ A 1 R :=
+theorem le_ack_iterate2 {a : ℕ} (b : ScaleAtLeast65536 R) (h : Le 99 R a) : a ≤ A 1 R :=
   have : 65536 ≤ R := b
-  (cross_layer_cons_zero b h).trans (explicit_le_ack_six (by omega) (by omega))
+  (le_E_one_of_Le b h).trans (explicit_le_ack_six (by omega) (by omega))
 theorem le_ackIter (k R : ℕ) : R ≤ A k R := ackIterate_mono (Nat.zero_le k) R
 attribute [local irreducible] PureShimuraBounds2.A
 
 theorem main_height_assembly (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) : GenericParameterFromLattice := fun hBaseInput hMinorsLemma b B => by
-  have hBoundedAll : ∀ k, ContainsSpecialLinear2 (A k b) := fun k => le_trans B (le_ackIter k b)
+  have hBoundedAll : ∀ k, ScaleAtLeast65536 (A k b) := fun k => le_trans B (le_ackIter k b)
   obtain ⟨-, -, ζ, hTraceBounds, hTopGram, hRatioBound, hDerivFourth, hZAux⟩ := hMinorsLemma (A 10 b) {z | flagWeightsSatisfy (A 10 b) z} (hBoundedAll 10) fun _ h => h
   rw [A_comp_eq_add] at hTraceBounds hDerivFourth hZAux
   have l1 : A (1 + 10) b ≤ A 20 b := ackIterate_mono (by norm_num) b
@@ -118,7 +118,7 @@ theorem main_height_assembly (algebraic_height_properties : PureShimuraBounds2.K
   have id := ((hBaseInput Unit _ (A 1 b) _ () (hBoundedAll 1) (Nat.zero_le _) c2 (complexInvariant_sum_split hCoeffRel (le_ackIter 1 b) (le_trans (by norm_num) (hBoundedAll 1)))).2 _
     (Or.inl rfl)).2 (·.elim)
   rw [A_comp_eq_add] at id
-  have key : ∀ f : MvPolynomial (S.κ ⊕ S'.κ) ℂ, (∀ q q' y y', hUniformPow.R q q' → Orthogonal2 (S.θ q) y → Orthogonal2 (S'.θ q') y' →
+  have key : ∀ f : MvPolynomial (S.κ ⊕ S'.κ) ℂ, (∀ q q' y y', hUniformPow.R q q' → NonzeroScalarProportional (S.θ q) y → NonzeroScalarProportional (S'.θ q') y' →
       eval (Sum.elim y y') f = 0) → eval (Sum.elim x x') f = 0 := fun f h => by
     refine (id.le.trans (Ideal.span_le.2 ?_) : _ ≤ RingHom.ker (eval (Sum.elim x x'))) fun w ⟨q, q', r, a, a'⟩ =>
       (congrArg (eval · f) (Sum.elim_comp_inl_inr w).symm).trans (h q q' _ _ r a a')

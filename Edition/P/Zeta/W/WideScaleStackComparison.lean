@@ -1,6 +1,11 @@
 /- Reading edition
-Formulates and proves a comparison bound between a transformed stack of vanishing-weight
-families and a target stack by combining three auxiliary weight-level estimates.
+Formulates and proves a comparison bound between a three point combination of a
+vanishing weight stack and a second vanishing weight stack. The proof combines a
+layer lift, a lift stack approximation, and a product distance estimate, under the
+stated modulus and logarithm bounds.
+Warning: the plain name `hQLeAux` is the lower bound on the first modulus. Suffixes
+in shared names such as `Setup2`, `ScaleConditions2`, and `scaledHeight2` carry no
+meaning.
 -/
 
 module
@@ -40,31 +45,31 @@ theorem wide_scale_stack_comparison_bound : WideScaleStackComparisonBound := by
   obtain ⟨c₂, hK2⟩ := averagedWeightProfile.exists_lift_stack_approx
   obtain ⟨distThreshold, C₅, hDistProdBound⟩ := averagedWeightProfile.dist_prod_place_map_le
   refine ⟨max c₁ (max c₂ distThreshold), |C₅| + 2, ?_⟩
-  intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc modulus7 Q Q₂ _ _ _ R₀ hN hR hQLeAux hQ hQSide hScaleAux hInputSide hInput hQTwoAux hLogQTwoLe
+  intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc modulus7 Q Q₂ _ _ _ R₀ hN hR hQLeAux hQ hRadiusLeLogModulus hLogModulusLeUS hTwoLogModulusLe hZcLeLogQTwo hRadiusLeLogQTwo hLogQTwoLe
     hY hR₁ hR₂ J J₂
   have hR1 := hR.mono (le_max_left c₁ (max c₂ distThreshold))
   have hRForSecond := hR.mono ((le_max_left c₂ distThreshold).trans (le_max_right c₁ (max c₂ distThreshold)))
   have hRForDist := hR.mono ((le_max_right c₂ distThreshold).trans (le_max_right c₁ (max c₂ distThreshold)))
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
-  have hRpowSixNonneg : 0 ≤ PrimePowerApproximation.lowDigitSum sc 6 := Real.rpow_nonneg (by linarith) _
+  have hLowDigitSumNonneg : 0 ≤ PrimePowerApproximation.lowDigitSum sc 6 := Real.rpow_nonneg (by linarith) _
   have hΘ : 0 ≤ Θ := le_trans (Nat.cast_nonneg _) hR.hSizeLeTheta
   have hRThetaNonneg : 0 ≤ (r : ℝ) * Θ := mul_nonneg (Nat.cast_nonneg _) hΘ
   have hη : 0 ≤ η := hN.etaPos.le
-  by_cases hSizeNonneg3 : Fintype.card (GridParameters Φ β r) = 0
-  · haveI : IsEmpty (GridParameters Φ β r) := Fintype.card_eq_zero_iff.mp hSizeNonneg3
+  by_cases hCardEqZero : Fintype.card (GridParameters Φ β r) = 0
+  · haveI : IsEmpty (GridParameters Φ β r) := Fintype.card_eq_zero_iff.mp hCardEqZero
     refine ⟨fun _ => ⟨fun a b _ => Subsingleton.elim a b, fun b => ⟨b, Subsingleton.elim _ _⟩⟩, fun A X _ => ?_⟩
     rw [show (fun o => liftAdd (A o) (X o)) = A from funext fun o => Subsingleton.elim _ _, dist_self]
-    simp [hSizeNonneg3]
+    simp [hCardEqZero]
   have hM1 : (1 : ℝ) ≤ Real.sqrt (Fintype.card (GridParameters Φ β r)) :=
-    Real.sqrt_one.symm.le.trans (Real.sqrt_le_sqrt (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hSizeNonneg3))
+    Real.sqrt_one.symm.le.trans (Real.sqrt_le_sqrt (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hCardEqZero))
   have hOneLeH : (1 : ℝ) ≤ h := le_trans (one_le_pow₀ hOneLeT) hR.env.threshold_le_half
   have hOneLeHTSq : (1 : ℝ) ≤ h * sc.T ^ 2 := one_le_mul_of_one_le_of_one_le hOneLeH (one_le_pow₀ hOneLeT)
   have hQTwoLeQ : (Q₂ : ℝ) ≤ Q := le_trans (le_mul_of_one_le_left (Nat.cast_nonneg _) hOneLeHTSq) hQ
   have hYPowTSqLeTauQ : 10 * sc.Y ^ sc.n * sc.T ^ 2 ≤ sc.τ * Q := hY.trans (mul_le_mul_of_nonneg_left hQTwoLeQ sc.tauPos.le)
-  have hS : averagedWeightProfile.ModulusBounds2 β r sc radius3 US modulus7 Q := ⟨hQLeAux, hQSide, hScaleAux, hInputSide, hYPowTSqLeTauQ⟩
-  obtain ⟨weights, hWeights⟩ := hK1 hN hR1 hQSide hScaleAux J
+  have hS : averagedWeightProfile.ModulusBounds2 β r sc radius3 US modulus7 Q := ⟨hQLeAux, hRadiusLeLogModulus, hLogModulusLeUS, hTwoLogModulusLe, hYPowTSqLeTauQ⟩
+  obtain ⟨weights, hWeights⟩ := hK1 hN hR1 hRadiusLeLogModulus hLogModulusLeUS J
   have hB := hK2 hN hRForSecond hS hR₁ hR₂ J weights hWeights
-  have hL := fun α => hDistProdBound hN hRForDist hS hQ hInput hQTwoAux hLogQTwoLe hY weights J₂ α
+  have hL := fun α => hDistProdBound hN hRForDist hS hQ hZcLeLogQTwo hRadiusLeLogQTwo hLogQTwoLe hY weights J₂ α
   have hc := TransferCertificate.le_comap_equiv_left (TransferCertificate.le_comap_right (TransferCertificate.le_stack hL)
     (TransferCertificate.uniform_fibers_equiv (averagedWeightProfile.splitByRowEquiv β r Φ Q₂))) (averagedWeightProfile.splitByRowEquiv β r Φ Q)
   have hc' : Le liftAdd (TransferCertificate.comap2 (averagedWeightProfile.splitByRowEquiv β r Φ Q) (TransferCertificate.uniform_fibers_equiv (averagedWeightProfile.splitByRowEquiv β r Φ Q))
@@ -106,11 +111,11 @@ theorem wide_scale_stack_comparison_bound : WideScaleStackComparisonBound := by
     rw [this, abs_mul, abs_of_nonneg hpos, mul_add]
   have f1 := mul_le_mul_of_nonneg_left habs hSqrtNNonneg
   have f2 : Real.sqrt N * (|C₅| * PrimePowerApproximation.lowDigitSum sc 6) ≤ Real.sqrt (Fintype.card (GridParameters Φ β r)) * (|C₅| * PrimePowerApproximation.lowDigitSum sc 6) :=
-    mul_le_mul_of_nonneg_right hNM (mul_nonneg (abs_nonneg _) hRpowSixNonneg)
+    mul_le_mul_of_nonneg_right hNM (mul_nonneg (abs_nonneg _) hLowDigitSumNonneg)
   have hSqrtNProductEq : Real.sqrt N * (|C₅| * (η * (Real.sqrt (r * Θ) * Real.sqrt ((segmentDegree β r : ℝ) + 1)))) =
       |C₅| * η * Real.sqrt (r * Θ) * Real.sqrt (Fintype.card (GridParameters Φ β r)) := by
     rw [hSqrtCardEq]; ring
-  have hDigitSumLeScaled : PrimePowerApproximation.lowDigitSum sc 6 ≤ PrimePowerApproximation.lowDigitSum sc 6 * Real.sqrt (Fintype.card (GridParameters Φ β r)) := le_mul_of_one_le_right hRpowSixNonneg hM1
+  have hDigitSumLeScaled : PrimePowerApproximation.lowDigitSum sc 6 ≤ PrimePowerApproximation.lowDigitSum sc 6 * Real.sqrt (Fintype.card (GridParameters Φ β r)) := le_mul_of_one_le_right hLowDigitSumNonneg hM1
   have hEtaSqrtProdNonneg : 0 ≤ η * Real.sqrt (r * Θ) * Real.sqrt (Fintype.card (GridParameters Φ β r)) := by positivity
   have hScaledDigitSumNonneg : 0 ≤ PrimePowerApproximation.lowDigitSum sc 6 * Real.sqrt (Fintype.card (GridParameters Φ β r)) := by positivity
   nlinarith [f1, f2, hSqrtNProductEq, hDigitSumLeScaled, hEtaSqrtProdNonneg, hScaledDigitSumNonneg, abs_nonneg C₅]

@@ -14,7 +14,7 @@ import Mathlib.Algebra.Polynomial.BigOperators
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 namespace RationalMatrixFactorization
@@ -266,4 +266,4 @@ theorem ratFunc_matrix_factorization : RationalMatrixFactorization := by
       rw [div_eq_div_iff (mul_ne_zero (pow_ne_zero _ RatFunc.X_ne_zero) hφc) hφc]
       ring
     rw [Matrix.mul_assoc, hD, Matrix.mul_smul, ← Matrix.mul_assoc, ← hQFourth, hMapEq, inv_smul_smul₀ hφc]
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

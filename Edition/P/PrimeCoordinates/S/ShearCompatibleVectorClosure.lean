@@ -209,7 +209,7 @@ theorem isShearCompatible_zero_of_avoidsLevel (h : AvoidsLevelCoordinates p j u)
   refine hI σ _ hσ.1 (Finset.disjoint_left.2 fun n hn hb => ?_)
   obtain ⟨l, -, e | e⟩ := mem_both_iff.1 hb <;> exact hO _ (e ▸ hn)
 
-private theorem nondegenerate_even_odd_pair (g : LinearGroup p j) (i : ℕ) : Uniform2 (pair2 (left_supplement_of_base evenEmbedding g i) (left_supplement_of_base oddEmbedding g i)) := by
+private theorem nondegenerate_even_odd_pair (g : LinearGroup p j) (i : ℕ) : Uniform2 (pair2 (coordForm evenEmbedding g i) (coordForm oddEmbedding g i)) := by
   have complement_mul_add := twice_last_radius_le_twice_total p j
   obtain ⟨d, hg, hi⟩ := ((finitaryLinearGroup.eventually_supportedOn g).and (eventually_gt_atTop i)).exists
   have hs : (survives g i).support ⊆ Finset.range d := hg.2 i hi
@@ -219,7 +219,7 @@ private theorem nondegenerate_even_odd_pair (g : LinearGroup p j) (i : ℕ) : Un
   have U : Uniform2 (pair2 (coord2 (p ^ (j + 1)) (evenEmbedding i)) (coord2 (p ^ (j + 1)) (oddEmbedding i))) :=
     nondegenerate_fin_two_iff_pair (E := fun α => coord2 (p ^ (j + 1)) (e α)) (nondegenerate_coord_family complement_mul_add e)
       (a := 0) (b := 1) (by decide)
-  have key : pair2 (left_supplement_of_base evenEmbedding g i) (left_supplement_of_base oddEmbedding g i) = rename2 (rho2 (p ^ (j + 1)) evenEmbedding g * rho2 (p ^ (j + 1)) oddEmbedding g)
+  have key : pair2 (coordForm evenEmbedding g i) (coordForm oddEmbedding g i) = rename2 (rho2 (p ^ (j + 1)) evenEmbedding g * rho2 (p ^ (j + 1)) oddEmbedding g)
       (pair2 (coord2 (p ^ (j + 1)) (evenEmbedding i)) (coord2 (p ^ (j + 1)) (oddEmbedding i))) := by
     rw [rename_mul]
     show pair2 _ _ = pair2 (rename2 _ (rename2 _ (coord2 (p ^ (j + 1)) (evenEmbedding i))))
@@ -231,7 +231,7 @@ private theorem nondegenerate_even_odd_pair (g : LinearGroup p j) (i : ℕ) : Un
   exact Uniform2.rename2 U _
 
 theorem shearCompatible_single_gram (hg : finitaryLinearGroup.Support2 g d) {i : ℕ} (hi : i < d) {x : LevelFunction W (j + 1)} (hx : Eqv x) {ϱ : ℝ≥0}
-    (hle : Le x fun E => ϱ • partitionValue W E) : IsShearCompatible d g (Finsupp.single i ϱ) (x (left_supplement_of_base evenEmbedding g i)) := by
+    (hle : Le x fun E => ϱ • partitionValue W E) : IsShearCompatible d g (Finsupp.single i ϱ) (x (coordForm evenEmbedding g i)) := by
   have hs : (survives g i).support ⊆ Finset.range d := hg.2 i hi
   have hEvenCoordMem := nondegenerate_coord_form evenEmbedding g i
   refine isShearCompatible_of_invariant (Invariant2.supported_on_of_depends_on (fun σ hσ => by rw [hx σ _ hEvenCoordMem, hσ]) (linear_form_dependsOn_initial evenEmbedding hs))

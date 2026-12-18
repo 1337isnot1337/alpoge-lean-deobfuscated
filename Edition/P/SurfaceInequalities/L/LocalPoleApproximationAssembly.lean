@@ -27,8 +27,8 @@ theorem local_pole_approximation_assembly : MatrixBoundInput := by
   have hGE := fun σ => hG E K hK d t m ht d1 hd hm σ n s
   have hGL := fun τ => hG L K' hK' d' _ m ht' hdT hD' hm τ n fun j => algebraMap K K' (s j)
   have hSupportLim := fun σ => hSupportLimit m n _ hm ((hGE σ).2.2 hs)
-  have hloc : ∀ (w : FinitePlace L) (c : Fin n → L), IsLocallyIntegralLogForm d' (forall_mem_countable w) m (∑ j, c j • algebraMap K K' (s j)) ↔
-      ∑ j, c j • algebraMap K K' (s j) ∈ Submodule.span (forall_mem_countable w) (.range fun i =>
+  have hloc : ∀ (w : FinitePlace L) (c : Fin n → L), IsLocallyIntegralLogForm d' (placeValuationSubring w) m (∑ j, c j • algebraMap K K' (s j)) ↔
+      ∑ j, c j • algebraMap K K' (s j) ∈ Submodule.span (placeValuationSubring w) (.range fun i =>
         ∑ j, (β (f w)).map (algebraMap E L) i j • algebraMap K K' (s j)) := fun w c => by
     rw [hLoc E K hK d t m ht d1 hd hm L K' d' ha hd' hD' hA _ (((hB L).2 _).2 ⟨w, rfl⟩) _
       (Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s j, hM ▸ hsMem27 j, rfl⟩)), ← hM]
@@ -37,10 +37,10 @@ theorem local_pole_approximation_assembly : MatrixBoundInput := by
     simp only [Matrix.map_apply, sum_algebra_map_smul_eq_algebra_map_sum]
     refine SetLike.ext_iff.1 (le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)) _
     · rintro _ ⟨x, hx, rfl⟩
-      have h1 := algebra_map_mem_span_of_mem_comap_span (K' := K') (forall_mem_countable w) (h ▸ Submodule.subset_span hx)
+      have h1 := algebra_map_mem_span_of_mem_comap_span (K' := K') (placeValuationSubring w) (h ▸ Submodule.subset_span hx)
       rwa [← Set.range_comp] at h1
     · rintro _ ⟨i, rfl⟩
-      exact algebra_map_mem_span_of_mem_comap_span (forall_mem_countable w) (h.le (Submodule.subset_span ⟨i, rfl⟩))
+      exact algebra_map_mem_span_of_mem_comap_span (placeValuationSubring w) (h.le (Submodule.subset_span ⟨i, rfl⟩))
   set g : (E →+* ℂ) → ℝ := fun σ => Real.log (unimodularMinimum m (embeddingNormIntegral σ m s t)).toReal with hg
   have gc : ∀ σ, g (InfinitePlace.mk σ).embedding = g σ := fun σ => by
     rcases InfinitePlace.embedding_mk_eq σ with h | h
@@ -70,7 +70,7 @@ theorem local_pole_approximation_assembly : MatrixBoundInput := by
         rw [← hint]
         exact ((hGL w.embedding).1 (γ w i)).trans_le ((h1 w).2 i _ w.mk_embedding)
     rwa [det_map_eq, InfinitePlace.norm_embedding_eq] at h
-  · obtain ⟨c, hc, e⟩ := exists_det_eq_mul_of_rows_mem_span (forall_mem_countable w) hs'.1 fun i => (hloc w _).1 ((h2 w).2 i)
+  · obtain ⟨c, hc, e⟩ := exists_det_eq_mul_of_rows_mem_span (placeValuationSubring w) hs'.1 fun i => (hloc w _).1 ((h2 w).2 i)
     refine Real.log_le_log (FinitePlace.pos_iff.2 (h2 w).1) ?_
     rw [e, map_mul, det_map_eq]
     exact mul_le_of_le_one_left (apply_nonneg _ _) (((hB L).1 w c).1 hc)

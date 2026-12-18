@@ -38,7 +38,7 @@ theorem rename_eq_of_determinedBy {Z : SampleDomain → Γ} {Z' : SampleDomain �
     {g : RenamingGroup} (hg : rename2 g Z' = Z') :
     rename2 g Z = Z := funext fun ω => hDataZ _ _ (congrFun hg ω)
 
-theorem pair_index_mutual_dependence {Z : SampleDomain → Γ} {I : Finset CoordSlot} (hDataZ : DependsOn Z (I :
+theorem determinedBy_restrictTo_of_dependsOn {Z : SampleDomain → Γ} {I : Finset CoordSlot} (hDataZ : DependsOn Z (I :
     Set CoordSlot)) : determinedBy Z (restrictTo I) :=
   fun _ _ h => hDataZ fun n hn => congrFun h ⟨n, hn⟩
 
@@ -69,7 +69,7 @@ theorem disjoint_renamings_commute {g h : RenamingGroup} {I I' : Finset CoordSlo
     · exact (h₂ _ _ (fun m hm => g₁ _ m (Finset.disjoint_right.1 hd hm)) n hn').symm
     · rw [h₁ _ n hn', h₁ _ n hn', g₁ _ n hn]
 
-def FixesAndPreserves (Y Y' : CoordIndex CoordSlot) (g : RenamingGroup) : Prop :=
+def FixesAndPreserves (Y Y' : ConfigPartition CoordSlot) (g : RenamingGroup) : Prop :=
   (∀ ω, Y (g.1 ω) ω) ∧ ∀ ω ω', Y' ω ω' → Y' (g.1 ω) (g.1 ω')
 
 theorem fixesAndPreserves_iff_disjoint {I : Finset CoordSlot} {g : RenamingGroup} :
@@ -98,7 +98,7 @@ theorem fixesAndPreserves_iff_disjoint {I : Finset CoordSlot} {g : RenamingGroup
     · exact g₂ ω ω' (fun m hm => e m (Finset.disjoint_right.1 hd hm)) n hn'
     · rw [g₁ ω n hn', g₁ ω' n hn', e n hn]
 
-theorem fixesAndPreserves_move_iff_conj {Y Y' : CoordIndex CoordSlot} (k g : RenamingGroup) :
+theorem fixesAndPreserves_move_iff_conj {Y Y' : ConfigPartition CoordSlot} (k g : RenamingGroup) :
     FixesAndPreserves (Y.move k.1) (Y'.move k.1) g ↔ FixesAndPreserves Y Y' (k⁻¹ * g * k) := by
   constructor
   · rintro ⟨k₁, k₂⟩
@@ -114,7 +114,7 @@ theorem fixesAndPreserves_move_iff_conj {Y Y' : CoordIndex CoordSlot} (k g : Ren
     · have : Y' (k.1.symm (g.1 (k.1 (k.1.symm ω)))) (k.1.symm (g.1 (k.1 (k.1.symm ω')))) := k₂ _ _ e
       rwa [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at this
 
-theorem renaming_conj_of_move_agreement {σ g : RenamingGroup} {τ : ℕ → Equiv.Perm ℕ} (hσ : σ.1 =
+theorem renaming_conj_of_permuteSample {σ g : RenamingGroup} {τ : ℕ → Equiv.Perm ℕ} (hσ : σ.1 =
     permuteSample τ) {I' I'' : Finset CoordSlot}
     (hI : ∀ n, n ∈ I'' ↔ permuteIndex τ n ∈ I') (hg : Renaming g.1 I') : Renaming (σ⁻¹ * g * σ).1 I'' := by
   obtain ⟨g₁, g₂⟩ := renaming_iff_coord_agreement.1 hg
@@ -137,7 +137,7 @@ theorem exists_conj_support_of_swap {σ g : RenamingGroup} {J J' : Finset CoordS
   have mem : ∀ n, n ∈ I'.image (permuteIndex τ) ↔ permuteIndex τ n ∈ I' := fun n => by
     rw [Finset.mem_image]
     exact ⟨fun ⟨m, hm, e⟩ => by rwa [← e, inv], fun h => ⟨_, h, inv n⟩⟩
-  refine ⟨_, renaming_conj_of_move_agreement hτ mem hg, fun hd => ?_, fun A hA hd => ?_⟩
+  refine ⟨_, renaming_conj_of_permuteSample hτ mem hg, fun hd => ?_, fun A hA hd => ?_⟩
   · refine Finset.disjoint_left.2 fun n hn hIndexJ => Finset.disjoint_left.1 hd ((mem n).1 hn) ?_
     exact im ▸ Finset.mem_image_of_mem _ hIndexJ
   · refine Finset.disjoint_left.2 fun n hn hn' => Finset.disjoint_left.1 hd hn ?_

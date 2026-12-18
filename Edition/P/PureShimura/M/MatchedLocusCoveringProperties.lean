@@ -43,12 +43,12 @@ private lemma analyticAt_evalConstraint {E : Type} [NormedAddCommGroup E] [Norme
   rwa [Finset.sum_fn] at this
 
 private lemma analyticAt_fullBoxFactor (hIndexJ : ActionCocycleIdentities) {γ : SubFamily g} {q : StepFiber g e}
-    (hd : bounded_descent_of_flatness γ q.1) : AnalyticAt ℂ (actFiber (e := e) γ) q :=
+    (hd : InDomain γ q.1) : AnalyticAt ℂ (actFiber (e := e) γ) q :=
   (((hIndexJ g q.1).2 γ hd).1.comp analyticAt_fst).prod analyticAt_snd
 
 omit [Fintype e] in
 private lemma fullBoxFactor_inv_cancel (hIndexJ : ActionCocycleIdentities) {γ : SubFamily g} {q : StepFiber g e}
-    (hd : bounded_descent_of_flatness γ q.1) : actFiber γ⁻¹ (actFiber γ q) = q := by
+    (hd : InDomain γ q.1) : actFiber γ⁻¹ (actFiber γ q) = q := by
   have h := (((hIndexJ g q.1).2 γ hd).2.2.2 γ⁻¹).2
   rw [inv_mul_cancel, (hIndexJ g q.1).1] at h
   exact Prod.ext h.symm rfl
@@ -98,7 +98,7 @@ theorem matched_locus_is_cover : SolutionCoverFromInputs := by
     exact ⟨hs.1, fun γ hγ => U.boundary_condition_of_approx γ hγ _ hs.2.1⟩
   · have hs := matched_of_mem_locus hp
     obtain ⟨σ, hAnalytic, hσ, hEventually28⟩ := hp
-    have hd : bounded_descent_of_flatness γ (σ p.1).1 := by
+    have hd : InDomain γ (σ p.1).1 := by
       rw [hσ]; exact U.boundary_condition_of_approx γ hγ _ hs.2.1
     exact ⟨fun w => actFiber γ (σ w), (analyticAt_fullBoxFactor hIndexJ hd).comp hAnalytic, by simp [hσ],
       hEventually28.mono fun w hw => matched_smul hγ hw⟩
@@ -114,7 +114,7 @@ theorem matched_locus_is_cover : SolutionCoverFromInputs := by
       have hBallSpec := (hb b hBallMem4).2.1
       have hLocalUniqueness := fun w hw => ((hb b hBallMem4).2.2 w hw).2
       obtain ⟨σ, hAnalytic, hσ, hEventually28⟩ := hp
-      have hd : bounded_descent_of_flatness γ (σ p.1).1 := by
+      have hd : InDomain γ (σ p.1).1 := by
         rw [hσ]; exact U.boundary_condition_of_approx γ hγ _ hs.2.1
       have hcont : ContinuousAt (fun w => actFiber γ (σ w)) p.1 :=
         ((analyticAt_fullBoxFactor hIndexJ hd).comp hAnalytic).continuousAt

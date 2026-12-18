@@ -11,7 +11,7 @@ namespace AbelianVarietyArithmetic.GeometricPointAction
 open CategoryTheory AlgebraicGeometry MonObj
 variable {F Ω : Type} [Field F] [Field Ω] {A B : AbelianVariety3 F} {i : F →+* Ω}
 
-noncomputable def is_galois_of_algebraic_alg_closed (ψ : Invariant2 (Set.range i)) :
+noncomputable def specOverHom (ψ : Invariant2 (Set.range i)) :
     Over.mk (Spec.map (CommRingCat.ofHom i)) ⟶ Over.mk (Spec.map (CommRingCat.ofHom i)) :=
   Over.homMk (Spec.map (CommRingCat.ofHom (ψ.1 : Ω →+* Ω))) (by
     simp only [Over.mk_left, Over.mk_hom]
@@ -20,7 +20,7 @@ noncomputable def is_galois_of_algebraic_alg_closed (ψ : Invariant2 (Set.range 
     exact RingHom.ext fun z => ψ.2 _ ⟨z, rfl⟩)
 
 noncomputable def act2 (A : AbelianVariety3 F) (ψ : Invariant2 (Set.range i)) : A.PointsOverEmbedding i →* A.PointsOverEmbedding i where
-  toFun P := is_galois_of_algebraic_alg_closed ψ ≫ P
+  toFun P := specOverHom ψ ≫ P
   map_one' := MonObj.comp_one _
   map_mul' := MonObj.comp_mul _
 

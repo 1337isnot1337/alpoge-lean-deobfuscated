@@ -11,7 +11,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace ScaledDepthWitnessOfPairWitness
 
@@ -43,10 +43,10 @@ theorem block_min_gram_pairing_single_weight [Fintype σ] (κ : ℝ) (r : σ × 
   simp only [blockMinGramPairing2, singleWeight, apply_ite NNReal.toReal, NNReal.coe_one, NNReal.coe_zero, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [Fintype.sum_prod_type, Finset.sum_eq_single q.1]
-  · simp only [rowMinMoment, EffectiveMixedShimuraModelForm.blockMinGram, ite_true, Finset.mul_sum]
+  · simp only [rowMinMoment, GrowthScaleModels.blockMinGram, ite_true, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
   · intro ρ _ hρ
-    exact Finset.sum_eq_zero fun i _ => by simp [EffectiveMixedShimuraModelForm.blockMinGram, hρ]
+    exact Finset.sum_eq_zero fun i _ => by simp [GrowthScaleModels.blockMinGram, hρ]
   · simp
 
 omit [DecidableEq σ] in
@@ -349,7 +349,7 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
       θ * (mass2 n κ (fun i => e (top β, i)) - mass2 n κ fun i => e (bot β, i)) := by
     unfold pairedMassDifference
     rw [Finset.sum_eq_single β]
-    · simp only [EffectiveMixedShimuraModelForm.mass2, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, Finset.mul_sum, mul_sub]
+    · simp only [GrowthScaleModels.mass2, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, Finset.mul_sum, mul_sub]
       congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
     · intro β' _ hBetaNe
       have h1 : ∀ i, e (top β', i) = 0 := fun i => he0 _ (by
@@ -360,7 +360,7 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
         rintro (h | h)
         · exact hsep β β' h.symm
         · exact hBetaNe (Sum.inr_injective (@hinj (.inr β') (.inr β) h)))
-      simp [EffectiveMixedShimuraModelForm.mass2, h1, h2]
+      simp [GrowthScaleModels.mass2, h1, h2]
     · simp
   have hWitness : ∀ v, pairing2 (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) e) ≤
       c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) := by

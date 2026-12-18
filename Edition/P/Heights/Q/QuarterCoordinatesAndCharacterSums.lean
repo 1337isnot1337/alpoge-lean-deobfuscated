@@ -1,6 +1,9 @@
 /- Reading edition
 Proves vanishing of nontrivial character sums and establishes arithmetic, nontriviality,
 and counting properties of coordinates indexed by Fin 4.
+Warning: `cellsFromWires` says a quarter coordinate character is nontrivial at a
+nonzero index. `ofReal_dotProduct` computes dot products with quarter coordinates;
+no real cast occurs.
 -/
 
 import Mathlib

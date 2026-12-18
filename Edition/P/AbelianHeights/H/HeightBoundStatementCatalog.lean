@@ -90,13 +90,13 @@ def genericSequenceOrExceptional : Prop := ∀ (s : ℕ) (ι F : Type) [Fintype 
     (h : AlgebraicIndependent ℚ fun t : T => w t) (shiftDerivation : T → Derivation ℚ K K) (v : T → ι → F),
       ForGenericSequence (G s) (IndependentParameterField.mk K T _ h) w a₀ Subtype.val shiftDerivation x v
 
-def exponent_le_vanishing_bound (g n : ℕ) : ℕ := 100 * (g + 1) ^ 2 * (n + 1)
+def goodConditionParameter (g n : ℕ) : ℕ := 100 * (g + 1) ^ 2 * (n + 1)
 
 def forallGroupLevels (P : ∀ (_ _ _ : ℕ) (θ η L L' : Type) [Fintype θ] [Fintype η] [Field L] [NumberField L] [Field L'],
     (θ → L) → (θ ⊕ η → L') → Prop) : Prop :=
   ∀ (s g n b : ℕ) (𝒞 : Cone) (𝓗 : ConePolynomialData 𝒞 g) (L L' : Type) [Field L] [NumberField L] [Field L'] [NumberField L']
     [Algebra L L'] (y : 𝒞.θ → L) (x : 𝒞.θ ⊕ 𝒞.η → L') a₀ E₀, 𝓗.Sized2 s → 𝓗.BoxEstimates → b + n ≤ s → 𝓗.HasWeightedFrobeniusRelations b s →
-    𝓗.Good (exponent_le_vanishing_bound g n) s y x a₀ E₀ → P s g n 𝒞.θ 𝒞.η L L' y x
+    𝓗.Good (goodConditionParameter g n) s y x a₀ E₀ → P s g n 𝒞.θ 𝒞.η L L' y x
 
 def ImportedBelow (g n C : ℕ) {θ L : Type} [Field L] [NumberField L] (y : θ → L) : Prop :=
   2 * logHeight y ≤ ((g : ℝ) / 2 + 1 / (n + 1 : ℝ)) * Real.log |(discr L : ℝ)| + C

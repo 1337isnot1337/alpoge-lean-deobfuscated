@@ -1,7 +1,7 @@
 /- Reading edition
-Builds dual polynomials from a representation and linear functionals, then restricts the
-divided operators to weight-truncated polynomial spaces to obtain a finitely supported
-regular representation.
+Builds dual polynomials and, for a Witt representation t over an infinite field K,
+expresses translateWitt, D p K J and t I * t J via structure constants. For finite ι,
+restricts D p K I to truncatedSpace to build the regular Witt representation reg2.
 -/
 
 module
@@ -32,23 +32,23 @@ theorem eq_of_ev_eq_infinite [Infinite K] {P Q : CoordPolynomial K dep} (h : ∀
 section rep
 variable {E : Type} [Ring E] [Algebra K E] {t : WittMultiIndex dep →₀ E}
 
-def right_base_of_compatible_forms (t : WittMultiIndex dep →₀ E) (φ : Module.Dual K E) : CoordPolynomial K dep :=
+def dualPoly (t : WittMultiIndex dep →₀ E) (φ : Module.Dual K E) : CoordPolynomial K dep :=
     ∑ I ∈ t.support, monomial I (φ (t I))
 
-theorem dualPoly_coeff (φ : Module.Dual K E) (I : WittMultiIndex dep) : (right_base_of_compatible_forms t φ).coeff I = φ (t I) := by
+theorem dualPoly_coeff (φ : Module.Dual K E) (I : WittMultiIndex dep) : (dualPoly t φ).coeff I = φ (t I) := by
   classical
-  rw [right_base_of_compatible_forms, coeff_sum]
+  rw [dualPoly, coeff_sum]
   simp only [coeff_monomial, Finset.sum_ite_eq']
   split_ifs with h
   · rfl
   · rw [Finsupp.notMem_support_iff.mp h, map_zero]
 
-theorem dualPoly_support_subset (φ : Module.Dual K E) : (right_base_of_compatible_forms t φ).support ⊆ t.support := fun I hI => by
+theorem dualPoly_support_subset (φ : Module.Dual K E) : (dualPoly t φ).support ⊆ t.support := fun I hI => by
   rw [mem_support_iff, dualPoly_coeff] at hI
   exact Finsupp.mem_support_iff.mpr fun h => hI (by rw [h, map_zero])
 
 omit [Fact p.Prime] in
-theorem ev_dualPoly (φ : Module.Dual K E) (y : CoordinateFamily p ι K) : ev K dep y (right_base_of_compatible_forms t φ) =
+theorem ev_dualPoly (φ : Module.Dual K E) (y : CoordinateFamily p ι K) : ev K dep y (dualPoly t φ) =
     φ (val t y) := by
   rw [ev_eq_sum_monomials y _ (dualPoly_support_subset φ), val, Finsupp.sum, map_sum]
   exact Finset.sum_congr rfl fun I _ => by rw [dualPoly_coeff, map_smul, smul_eq_mul, smul_eq_mul, mul_comm]
@@ -58,7 +58,7 @@ theorem map_algebraMap_self (y : CoordinateFamily p ι K) : CoordinateFamily.map
   ext j
   simp [CoordinateFamily.map]
 
-theorem nonempty_lift_int {A : Type} [CommRing A] (t : WittMultiIndex dep →₀ E) (f : A →+* E) (hf : Function.Injective f)
+theorem exists_poly_lift {A : Type} [CommRing A] (t : WittMultiIndex dep →₀ E) (f : A →+* E) (hf : Function.Injective f)
     (h : ∀ I, ∃ a, f a = t I) : ∃ T : CoordPolynomial A dep, T.support ⊆ t.support ∧ ∀ I, f (T.coeff I) = t I := by
   classical
   choose a ha using h
@@ -74,22 +74,22 @@ theorem nonempty_lift_int {A : Type} [CommRing A] (t : WittMultiIndex dep →₀
 variable [Infinite K]
 
 theorem translate_dualPoly (h : IsWittRepresentation p K t) (φ : Module.Dual K E) (y : CoordinateFamily p ι K) :
-    translateWitt dep K y (right_base_of_compatible_forms t φ) = right_base_of_compatible_forms t (φ ∘ₗ LinearMap.mulLeft K (val t y)) :=
+    translateWitt dep K y (dualPoly t φ) = dualPoly t (φ ∘ₗ LinearMap.mulLeft K (val t y)) :=
   eq_of_ev_eq_infinite (p := p) fun x => by
     rw [ev_translate_witt, map_algebraMap_self, ev_dualPoly, ev_dualPoly, h.add]
     rfl
 
 theorem D_dualPoly (h : IsWittRepresentation p K t) (φ : Module.Dual K E) (J : WittMultiIndex dep) :
-    D p K J (right_base_of_compatible_forms t φ) = right_base_of_compatible_forms t (φ ∘ₗ LinearMap.mulRight K (t J)) :=
+    D p K J (dualPoly t φ) = dualPoly t (φ ∘ₗ LinearMap.mulRight K (t J)) :=
   eq_of_ev_eq_infinite (p := p) fun y => by
     rw [← coeff_translate_witt, translate_dualPoly h, dualPoly_coeff, ev_dualPoly]
     rfl
 
-theorem mul_eq_sum_proj_mul (h : IsWittRepresentation p K t) (I J : WittMultiIndex dep) : t I * t J =
-    ∑ L ∈ t.support, degree_scaleCols_le p I J L • t L := by
+theorem mul_eq_sum_structConst (h : IsWittRepresentation p K t) (I J : WittMultiIndex dep) : t I * t J =
+    ∑ L ∈ t.support, diffStructConst p I J L • t L := by
   rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff K]
   intro φ
-  have h1 := coeff_D_eq_sum (p := p) I J (right_base_of_compatible_forms t φ) (dualPoly_support_subset φ)
+  have h1 := coeff_D_eq_sum (p := p) I J (dualPoly t φ) (dualPoly_support_subset φ)
   rw [D_dualPoly h, dualPoly_coeff] at h1
   rw [map_sub, map_sum, sub_eq_zero]
   refine h1.trans (Finset.sum_congr rfl fun L _ => ?_)

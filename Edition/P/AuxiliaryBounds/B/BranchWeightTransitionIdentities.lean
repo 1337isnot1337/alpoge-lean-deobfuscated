@@ -23,11 +23,11 @@ open MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPart
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportData W} {G : DigitFamily W j}
 variable {lowerWeight2 upperWeight : ℝ → ℝ≥0} {S : Set ℝ}
 
-theorem branch_transition_weights_sub_double_lower (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (h' : PrimeCoordinates.Orthogonal2 p η' l')
+theorem branch_transition_weights_sub_double_lower (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (h' : PrimeCoordinates.WindowBounds p η' l')
     (hA : joinShiftedUnit η' l' ⊆ S) (i : ℕ) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
-    degreeWeight η l j (residue_zero_iff_exists_nsmul p l') (S.indicator lowerWeight2) i μ - doubleLowerThreshold η' l' =
+    degreeWeight η l j (zeroTwoThreeWeight p l') (S.indicator lowerWeight2) i μ - doubleLowerThreshold η' l' =
         degreeWeight η l j (upperThreshold η' l') (energy η' l') i μ ∧
-      degreeWeight η l j (residue_zero_iff_exists_nsmul p l') (S.indicator upperWeight) i μ - doubleLowerThreshold η' l' =
+      degreeWeight η l j (zeroTwoThreeWeight p l') (S.indicator upperWeight) i μ - doubleLowerThreshold η' l' =
         degreeWeight η l j (upperThreshold η' l') 0 i μ := by
   obtain ⟨hm, hp⟩ := hb.val μ hμ
   have hθ : S.indicator lowerWeight2 μ - doubleLowerThreshold η' l' = energy η' l' μ := by
@@ -43,7 +43,7 @@ theorem branch_transition_weights_sub_double_lower (hb : ThresholdWeightSplit p 
     by_cases i0 : i = 0 <;> simp_all [degreeWeight, windowWeight, ite_apply, lt.not_gt]
 variable [W.IsDense]
 variable (D) in
-theorem scaled_pair_box_eq_branch_degrees (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (h : PrimeCoordinates.Orthogonal2 p η l)
+theorem scaled_pair_box_eq_branch_degrees (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (h : PrimeCoordinates.WindowBounds p η l)
     (hS : MeasurableSet S) (c : ℝ≥0) {X Y : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 X Y)) :
     c • pairWindowDigitSum D η l j X Y ⊞₂
         splitWindowFibreInterp D η l j (S.indicator fun _ => l'.toNNReal) (zeroTwoThreePoints p) X Y (6 : ZMod p) =
@@ -95,11 +95,11 @@ theorem scaled_pair_box_eq_branch_degrees (hb : ThresholdWeightSplit p η' l' lo
     hb.digitCone D (hS.inter hw) (nondegenerate_slot_pair hE j.lt_succ_self), slotCompression_digitLinearCombination _ _ _ _ j.succ_pos,
     slotCompression_digitLinearCombination _ _ _ _ j.succ_pos, slotCompression_digitLinearCombination _ _ _ _ j.lt_succ_self, slotCompression_digitLinearCombination _ _ _ _ j.lt_succ_self]
   rfl
-variable {O : GrowthLiftData D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable {O : GrowthLiftData D η l G} (h : PrimeCoordinates.WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem saturated_of_lift_base (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (hS : MeasurableSet S) {x : DigitFamily W (j + 1)}
     (hx : O.Lift l'.toNNReal (S.indicator fun _ => l'.toNNReal) x) {g : LinearGroup p j} (hg : Base g) :
-    SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (S.indicator lowerWeight2) (S.indicator upperWeight) (fibreInterp p (zeroTwoThreePoints p)
+    SaturatedFiltration O (zeroTwoThreeWeight p l') (S.indicator lowerWeight2) (S.indicator upperWeight) (fibreInterp p (zeroTwoThreePoints p)
       (component2 x (fun E => l'.toNNReal • G.up (j + 1) E) (evenForm (basisImage g 0)) (evenForm (basisImage g 1)))
         (6 : ZMod p)) := by
   have hE := nondegenerate_pair_evenLinearForm g zero_ne_one
@@ -110,7 +110,7 @@ theorem saturated_of_lift_base (hb : ThresholdWeightSplit p η' l' lowerWeight2 
   refine ⟨((is_fibre_closed_subcone_fixed_by_stabilizer _).fib _ _ _ fun v _ => fix v).mono hg.of_determined, eventually_matches_growth_of_subfamily_eq h hG hg.sp ?_, ?_, ?_,
     ?_⟩
   · convert IsEventualGramLift.eval2 h hG (zeroTwoThreePoints p) (fun v _ => (hx.shifted_step_matches_growth_and_map h hG g v).1) (6 : ZMod p) using 1
-    rw [constant_weight_pair zero_ne_one, residue_zero_iff_exists_nsmul, Finset.sum_const, smul_add, Finsupp.smul_single,
+    rw [constant_weight_pair zero_ne_one, zeroTwoThreeWeight, Finset.sum_const, smul_add, Finsupp.smul_single,
       Finsupp.smul_single]
     simp
   · rw [hx.map_fibre_interp h hG, hb.saturated_of_lift_base _ _ _ _ (independent_survives g zero_ne_one) S hS, hg.pencil_line_six_eq_single_zero, hg.pencil_line_two_eq_single_one,
@@ -118,8 +118,8 @@ theorem saturated_of_lift_base (hb : ThresholdWeightSplit p η' l' lowerWeight2 
     rfl
   · have n₁ := (hx.fibre_interp_shifted_step_approx_and_polar2 h hG hE (zeroTwoThreePoints p) (card_zeroTwoThree h).ge (six_not_mem_zeroTwoThreePoints h)).1
     have n₂ := controlledApprox_unit_matrix D (by linarith [h.hSevenLeP4]) hE (is_unit_base_matrix h)
-      (is_admissible_weight_degree_weight (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') (hb.hp.indicator3 hS))
-      (is_admissible_weight_degree_weight (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') (hb.hm.indicator3 hS))
+      (is_admissible_weight_degree_weight (η := η) (l := l) (j := j) (ϱ := zeroTwoThreeWeight p l') (hb.hp.indicator3 hS))
+      (is_admissible_weight_degree_weight (η := η) (l := l) (j := j) (ϱ := zeroTwoThreeWeight p l') (hb.hm.indicator3 hS))
     have e := (family_prefix_sum_matrix_and_expansion (W := W) (nondegenerate_fin_two_of_pair hE) _ (is_unit_base_matrix h)).1
     rw [familyResidueSum, familyResidueSum, finsetBoxSum_split_pair, finsetBoxSum_split_pair, hg.stepIntegral_eq_zero, hg.base_matrix_second_row_eq_input_coord_one] at e
     rw [scaled_pair_box_eq_branch_degrees D hb h hS _ hE, familyResidueSum, finsetBoxSum_split_pair] at n₁
@@ -141,7 +141,7 @@ theorem saturated_of_lift_base (hb : ThresholdWeightSplit p η' l' lowerWeight2 
     refine ⟨τ, ?_, ?_, hInputCoordFixed, ?_⟩
     · rw [hg.input_coord_zero_eq_linear_combo_six]; funext ω; simp only [Function.comp_apply, tX, hInvActionInvariant]; ring
     · rw [hg.input_coord_one_eq_linear_combo_two]; funext ω; simp only [Function.comp_apply, tX, hInvActionInvariant]; ring
-    rw [box_comm, residue_zero_iff_exists_nsmul, ← fibre_interp_box_smul_partition_element hFiltered i.symm _ _ fun v _ => fix v]
+    rw [box_comm, zeroTwoThreeWeight, ← fibre_interp_box_smul_partition_element hFiltered i.symm _ _ fun v _ => fix v]
     refine (is_fibre_closed_subcone_fixed_set {τ}).fib _ _ _ (fun v hFiberMem _ e => ?_) τ rfl
     obtain ⟨s, -, rfl⟩ := Finset.mem_map.1 hFiberMem
     obtain ⟨linearMap, fL, -⟩ := nondegenerate_shear hE (s : OnePoint (ZMod p))

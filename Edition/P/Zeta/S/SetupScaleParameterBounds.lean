@@ -1,6 +1,11 @@
 /- Reading edition
-For sufficiently large x, shows the refined setup scale Z is at least x^a and that the
-combined error term is at most 2 x^(−12) √(x I).
+For a refined setup with height at least one, shows the refined scale Z is at least
+the stated power of the height. The combined error term is at most twice the height to
+the power minus twelve times the square root of height times the index count. The
+thresholds produced are zero and one, so no large height assumption is used.
+Warning: the plain names `bound5` and `Support2` are a natural parameter and the zero
+density data. Suffixes in shared field names such as `depth6` and `hAOne8` carry no
+meaning.
 -/
 
 module
@@ -23,13 +28,13 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 namespace ReflectedProfiles
 
 theorem setup_scale_bounds :
-    ∀ (β₀ A a : ℝ) (K₀ Q cH : ℕ), ∃ c₀ : ℕ, ∀ bound5 : ℕ, c₀ ≤ bound5 → ∀ (windowProfileFamily2 upperExponent c : ℕ) (B : ℝ), ∃ x₀ : ℝ,
-    ∀ (Support2 : ZeroDensityData L β₀ A a c B) (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent), x₀ ≤ Support2.x →
+    ∀ (β₀ A a : ℝ) (K₀ Q cH : ℕ), ∃ c₀ : ℕ, ∀ bound5 : ℕ, c₀ ≤ bound5 → ∀ (windowExponent upperExponent c : ℕ) (B : ℝ), ∃ x₀ : ℝ,
+    ∀ (Support2 : ZeroDensityData L β₀ A a c B) (R : RefinedSetup Support2 K₀ Q cH windowExponent bound5 upperExponent), x₀ ≤ Support2.x →
     Support2.x ^ a ≤ R.Z ∧
       Support2.x ^ (-A) * Real.sqrt Support2.N + Support2.N * (R.sc'.e * R.sc'.T ^ 2) ≤
         2 * Support2.x ^ (-12 : ℝ) * Real.sqrt (Support2.x * Support2.I) := by
   intro β₀ A a K₀ Q cH
-  refine ⟨0, fun bound5 _ windowProfileFamily2 upperExponent c B => ⟨1, fun Support2 R hx => ?_⟩⟩
+  refine ⟨0, fun bound5 _ windowExponent upperExponent c B => ⟨1, fun Support2 R hx => ?_⟩⟩
   have hx1 : (1 : ℝ) ≤ Support2.x := hx
   have hx0 : (0 : ℝ) < Support2.x := by linarith
   have ha := R.ha0_2
@@ -40,7 +45,7 @@ theorem setup_scale_bounds :
   have hXPowLe : Support2.x ^ (4 * (a + 30)) ≤ R.Z := by
     have := R.hZLower
     nlinarith
-  have hRBound := R.hundred_le
+  have hRHundredLe := R.hundred_le
   refine ⟨(Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)).trans hXPowLe, ?_⟩
   have hN : (Support2.N : ℝ) ≤ Support2.x * Support2.I := by
     have h1 : (Finset.univ : Finset (Fin Support2.N)).card =
@@ -64,13 +69,13 @@ theorem setup_scale_bounds :
   have hT' := R.sc'.hundred_le_T
   have hTPos : 0 < R.sc'.T := by linarith
   have hOneLeT : (1 : ℝ) ≤ R.sc'.T := by linarith
-  have hCardNeZero : windowProfileFamily2 ≠ 0 := by
+  have hWindowExponentNeZero : windowExponent ≠ 0 := by
     rintro rfl
     rw [R.hTPrimeEq, pow_zero] at hT'
     norm_num at hT'
   have hZT : R.Z ≤ R.sc'.T := by
     rw [R.hTPrimeEq]
-    exact le_self_pow₀ (by linarith) hCardNeZero
+    exact le_self_pow₀ (by linarith) hWindowExponentNeZero
   have hZPos : 0 < R.Z := by linarith
   have hZSqPos : 0 < R.Z ^ 2 := pow_pos hZPos 2
   have hETSqLeInvZSq : R.sc'.e * R.sc'.T ^ 2 ≤ 1 / R.Z ^ 2 := by
@@ -81,7 +86,7 @@ theorem setup_scale_bounds :
           mul_le_mul_of_nonneg_left hZ2 (pow_pos hTPos _).le
       _ = R.sc'.T ^ 4 := by ring
       _ ≤ 1 * R.sc'.T ^ R.depth6 := by rw [one_mul]; exact h4
-  have hSupportBound := Support2.hNLeTwoTheta
+  have hNLeTwoThetaBound := Support2.hNLeTwoTheta
   have hOneLeXPow : 1 ≤ Support2.x ^ a := Real.one_le_rpow hx1 ha
   have htLeTwoXPow : t ≤ 2 * Support2.x ^ a := by nlinarith [sq_nonneg (t - 1)]
   have hTwoXPowLeScaledZSq : 2 * Support2.x ^ a ≤ Support2.x ^ (-12 : ℝ) * R.Z ^ 2 := by

@@ -57,7 +57,7 @@ theorem intCast_mul_eq_of_torsion {f : Matrix α (SymplecticIndex h) ℤ} {ρ : 
   have e' : ∀ k, (U k b).1 N = u N k b := fun k => congrFun (congrFun (e N) k) b
   rw [mulVec_single_one, mulVec_single_one] at this
   simpa [reduceMod4, mulVec, dotProduct, Matrix.mul_apply, e'] using this.symm
-theorem lift (base_input_of_profinite_integers : ApproximationStatement) {σ} {W : Siegel2.CoordinateFamily h} {u} (mk : Siegel2.GaloisCompatibleData σ W W u) :
+theorem lift (base_input_of_profinite_integers : ProfiniteIntegerLaws) {σ} {W : Siegel2.CoordinateFamily h} {u} (mk : Siegel2.GaloisCompatibleData σ W W u) :
     ∃ U : Siegel2.MatrixFamily h ProfiniteIntegers, ∀ N : ℕ+, reduceMod4 N U = intMatrixCast4 (ZMod N) (u N) := by
   refine ⟨of fun a b => ⟨fun N => (u N a b : ZMod N), (base_input_of_profinite_integers.1 _).2 fun N N' m d q => ?_⟩, fun N => rfl⟩
   rw [ZMod.intCast_eq_intCast_iff_dvd_sub] at q ⊢

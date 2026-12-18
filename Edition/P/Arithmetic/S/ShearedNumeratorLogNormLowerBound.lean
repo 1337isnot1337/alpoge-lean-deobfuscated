@@ -64,14 +64,14 @@ theorem logNorm_pow (x : 𝓞 F) (k : ℕ) : logNorm2 (x ^ k) = k * logNorm2 x :
 
 variable {q r : ℕ} {G : MvPolynomial (Fin 2) (𝓞 F)} {B : ℝ} {a b : 𝓞 F} {R : ShearedFormData F r}
 
-theorem split_factor_ne_zero (hR : R.Good q G a b B) : R.auxiliary_structure_of_components ≠ 0 := by
+theorem split_factor_ne_zero (hR : R.Good q G a b B) : R.reducedPartPowerProduct ≠ 0 := by
   have hProductSqBound : (∏ j, R.part j ^ ex r j) ≠ 0 := by
     intro hp
     have hs := hR.split
     rw [hp, zero_mul] at hs
     exact mul_ne_zero (by exact_mod_cast hR.nonzero3.2.1) hR.ySpec hs
   intro h0
-  unfold ShearedFormData.auxiliary_structure_of_components at h0
+  unfold ShearedFormData.reducedPartPowerProduct at h0
   obtain ⟨j, -, hj⟩ := Finset.prod_eq_zero_iff.mp h0
   have hex : ex r j - 1 ≠ 0 := by
     intro he
@@ -107,9 +107,9 @@ theorem sheared_norm_bound_of_integral_size : LeadNormBoundFromIntegralSize := b
     linarith
   have hRFact := split_factor_ne_zero hR
   have hX := height_sub_error_le_logNorm_num hR hnum
-  have hProductSqBound : logNorm2 (R.num ^ K' * R.auxiliary_structure_of_components) = K' * logNorm2 R.num + logNorm2 R.auxiliary_structure_of_components := by
+  have hProductSqBound : logNorm2 (R.num ^ K' * R.reducedPartPowerProduct) = K' * logNorm2 R.num + logNorm2 R.reducedPartPowerProduct := by
     rw [(hc F _ _).2.2.2.2.2.2.1 (pow_ne_zero _ hnum) hRFact, logNorm_pow]
-  have hNumBound := logNorm_le_integerLogHeight_norm (R.num ^ K' * R.auxiliary_structure_of_components)
+  have hNumBound := logNorm_le_integerLogHeight_norm (R.num ^ K' * R.reducedPartPowerProduct)
   have hg := hR.radicalLower
   have hRadical := hR.radical
   have hgcd := hR.gcdLogLe

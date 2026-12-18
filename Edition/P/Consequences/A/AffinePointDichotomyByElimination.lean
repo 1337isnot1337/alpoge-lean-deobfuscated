@@ -141,7 +141,7 @@ private theorem mul_exp_le_exp_of_one_le {n : ℕ} {J : ℝ} (hIndexJ : 1 ≤ J)
   calc ((n : ℝ) + 1) * exp J ≤ exp (((n : ℝ) + 1) * J) * exp J := mul_le_mul_of_nonneg_right h₁ (exp_pos _).le
     _ = exp (((n : ℝ) + 2) * J) := by rw [← exp_add]; ring_nf
 
-private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (elim : BoundedShearElimination G) (importedPlaneHeightTheorem : PlanePointDichotomy G) (k : ℕ) :
+private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (elim : BoundedShearElimination G) (hPlaneDichotomy : PlanePointDichotomy G) (k : ℕ) :
     ∀ (n : ℕ) (J h : ℝ) (I : Set (MvPolynomial (Fin (k + 1)) ℤ)) (T : Finset (Fin (k + 1) → ℤ)), k ≤ n → 1 ≤ J →
       0 ≤ h → (∀ f ∈ I, Sized2 n h f) → TranscendenceDegreeLeOne I → (∀ x ∈ T, (∀ i, |(x i : ℝ)| ≤ exp J) ∧ IsCommonZero I x) →
         SmallOrParametrized G^[6 * k + 1] n J T := by
@@ -276,7 +276,7 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
           (x 0 : ℚ) = 0
         rw [eval_eval_map_mul_const, show (fun i => (p' i).eval (sf (shearCoords c x) : ℚ)) = fun i => ((shearCoords c x i : ℤ) : ℚ)
           from funext (hMulEvalBound _ hxs).2, (hShearEval x hNeZero17).2, zero_mul]
-      rcases importedPlaneHeightTheorem N J₂ _ _ (hIndexJ.trans hJLeJTwo) hmonic hMapProp hImageProp with hPlaneBound | ⟨q, planeSubset, hPlaneSubset, hQSpec27, hQEstimate3, hQFinal2⟩
+      rcases hPlaneDichotomy N J₂ _ _ (hIndexJ.trans hJLeJTwo) hmonic hMapProp hImageProp with hPlaneBound | ⟨q, planeSubset, hPlaneSubset, hQSpec27, hQEstimate3, hQFinal2⟩
       · left
         have hRatioLe23 : J₂ / ((N : ℝ) + 1) ≤ J / (n + 1) := by
           have hN' : (N : ℝ) = ((n : ℝ) + 2) ^ 2 * v := by rw [hN]; push_cast; ring
@@ -321,10 +321,10 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
             simp only [p, Fin.cons_succ, eval_add, eval_comp, eval_mul, eval_C, h₀, h₁, (hMulEvalBound _ hxs).2 j]
             simp [shearCoords]
 
-theorem affine_dichotomy_of_elim_and_plane (G G' : ℕ → ℕ) (hG : ArithmeticCore.V.Vojta.IteratedLift 1 G G') (elim : BoundedShearElimination G) (importedPlaneHeightTheorem : PlanePointDichotomy G) :
+theorem affine_dichotomy_of_elim_and_plane (G G' : ℕ → ℕ) (hG : ArithmeticCore.V.Vojta.IteratedLift 1 G G') (elim : BoundedShearElimination G) (hPlaneDichotomy : PlanePointDichotomy G) :
     AffinePointDichotomy G' := by
   intro n m J h I T hm hIndexJ hh hLevel32 hPolyNe7 hT
-  refine small_or_parametrized_mono (by linarith) ?_ (affine_dichotomy_by_induction hG.1 elim importedPlaneHeightTheorem m n J h I T hm hIndexJ hh hLevel32 hPolyNe7 hT)
+  refine small_or_parametrized_mono (by linarith) ?_ (affine_dichotomy_by_induction hG.1 elim hPlaneDichotomy m n J h I T hm hIndexJ hh hLevel32 hPolyNe7 hT)
   have h₁ : 6 * m + 1 ≤ G^[99] n := by
     have h₂ : (n + 2) ^ 2 ≤ (n + 2) ^ (n + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h₃ := hG.1.2 n

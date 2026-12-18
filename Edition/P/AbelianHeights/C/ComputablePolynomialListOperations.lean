@@ -100,8 +100,8 @@ private theorem pow_eq_iterate_mul (p : SparsePoly) (k : ℕ) :
   unfold SparsePoly.trunc; fun_prop
 
 @[fun_prop] private theorem computable_poly_pairList {f : α → List (SparsePoly × SparsePoly)}
-    (hf : Computable f) : Computable fun a => SparsePoly.add_sub_identity (f a) := by
-  unfold SparsePoly.add_sub_identity; fun_prop
+    (hf : Computable f) : Computable fun a => SparsePoly.sumProducts (f a) := by
+  unfold SparsePoly.sumProducts; fun_prop
 
 @[fun_prop] private theorem computable_base_supplement {f : α → List ℤ} (hf : Computable f) :
     Computable fun a => SparsePoly.linearForm8 (f a) := by

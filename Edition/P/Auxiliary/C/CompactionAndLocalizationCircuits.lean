@@ -25,7 +25,7 @@ lemma binary_add_circuit (n : ℕ) : ∀ {ι : Type} {a b c : (ι → F) → Fin
     (∀ i, DependsOnOneCoord (b · i)) → (∀ i, DependsOnOneCoord (c · i)) → DependsOnOneCoord ci →
     hasSizeBound (6 * n + 1) fun x => indicator2 (binaryEncode (c x) = binaryEncode (a x) + binaryEncode (b x) + (ci x).val) := by
   induction n with
-  | zero => exact fun _ _ _ hi => congr_fun2 (atom_relation hi hi hi fun o _ _ => 0 = o.val) fun x => by simp [binaryEncode_eq_sum]
+  | zero => exact fun _ _ _ hi => hasSizeBound_of_pointwise_eq (atom_relation hi hi hi fun o _ _ => 0 = o.val) fun x => by simp [binaryEncode_eq_sum]
   | succ n ih =>
     intro ι a b c ci ha hb hc hi
     have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ Bool → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
@@ -52,37 +52,37 @@ lemma binary_add_circuit (n : ℕ) : ∀ {ι : Type} {a b c : (ι → F) → Fin
     have := ZMod.val_lt r
     rw [h.2, k2]; omega
 
-def height_bound_of_offdiag {J : Type} [Fintype J] (S : J → Prop) (t : ℕ) : ℕ := #{j | S j ∧ (Fintype.equivFin J j : ℕ) < t}
-lemma prefixCount_card {J : Type} [Fintype J] (S : J → Prop) : height_bound_of_offdiag S (card J) = #{j | S j} := by simp [height_bound_of_offdiag]
+def prefixCount {J : Type} [Fintype J] (S : J → Prop) (t : ℕ) : ℕ := #{j | S j ∧ (Fintype.equivFin J j : ℕ) < t}
+lemma prefixCount_card {J : Type} [Fintype J] (S : J → Prop) : prefixCount S (card J) = #{j | S j} := by simp [prefixCount]
 lemma prefix_count_circuit {ι J : Type} [Fintype J] [Nonempty ι] {w : ℕ} {act : (ι → F) → J → F}
     {r : (ι → F) → Fin (card J + 1) → Fin w → F} (ha : ∀ j, DependsOnOneCoord (act · j)) (hr : ∀ t k, DependsOnOneCoord (r · t k)) :
     hasSizeBound ((card J + 1) * (6 * w + 1)) fun x =>
-      indicator2 (∀ t, binaryEncode (r x t) = height_bound_of_offdiag (act x · = 1) t) := by
+      indicator2 (∀ t, binaryEncode (r x t) = prefixCount (act x · = 1) t) := by
   let e := Fintype.equivFin J
   have z : ∀ i : Fin w, DependsOnOneCoord fun _ : ι → F => (0 : Fin w → F) i := fun _ => DependsOnOneCoord.const _
-  refine congr_fun2 (of_size_le (indicator_and (binary_add_circuit w z z (hr 0) (DependsOnOneCoord.const 0)) (indicator_forall fun t : Fin (card J) =>
+  refine hasSizeBound_of_pointwise_eq (of_size_le (indicator_and (binary_add_circuit w z z (hr 0) (DependsOnOneCoord.const 0)) (indicator_forall fun t : Fin (card J) =>
     binary_add_circuit w (hr t.castSucc) z (hr t.succ) (ha (e.symm t)))) (by simp [add_mul, add_comm])) fun x => bool_indicator_congr ?_
-  have k : ∀ t : Fin (card J), height_bound_of_offdiag (act x · = 1) (t + 1) =
-      height_bound_of_offdiag (act x · = 1) t + (act x (e.symm t)).val := fun t => by
+  have k : ∀ t : Fin (card J), prefixCount (act x · = 1) (t + 1) =
+      prefixCount (act x · = 1) t + (act x (e.symm t)).val := fun t => by
     have : (act x (e.symm t)).val = ∑ j, if j = e.symm t then (if act x j = 1 then 1 else 0) else 0 := by
       rcases (by decide : ∀ c : F, c = 0 ∨ c = 1) (act x (e.symm t)) with c | c <;> simp [c, ZMod.val_one]
-    simp only [this, height_bound_of_offdiag, card_filter, ← sum_add_distrib, Equiv.eq_symm_apply, Fin.ext_iff]
+    simp only [this, prefixCount, card_filter, ← sum_add_distrib, Equiv.eq_symm_apply, Fin.ext_iff]
     exact sum_congr rfl fun j _ => by grind
   have z0 : binaryEncode (0 : Fin w → F) = 0 := by simp [binaryEncode_eq_sum]
   simp only [z0, ZMod.val_zero, add_zero]
-  refine ⟨fun h => ⟨by simp [h, height_bound_of_offdiag], fun t => by rw [h, h]; exact k t⟩, fun h t => ?_⟩
+  refine ⟨fun h => ⟨by simp [h, prefixCount], fun t => by rw [h, h]; exact k t⟩, fun h t => ?_⟩
   induction t using Fin.induction with
-  | zero => simp [h.1, height_bound_of_offdiag]
+  | zero => simp [h.1, prefixCount]
   | succ t ih => rw [h.2, ih]; exact (k t).symm
 
-theorem compaction_circuit : HasActiveSelectionBound := fun ι J Kv _ _ σ n act val out hInput ha hWitness ho => by
+theorem compaction_circuit : HasActiveSelectionBound := fun ι J Kv _ _ σ n act val out hInput ha hValLocal ho => by
   rcases n.eq_zero_or_pos with rfl | hn
-  · exact congr_fun2 representable_one fun x => by simp
+  · exact hasSizeBound_of_pointwise_eq representable_one fun x => by simp
   let e := Fintype.equivFin J
   let B := Fin (card J + 1) × Fin (σ + 1) ⊕ Fin n
   have w : ∀ t, DependsOnOneCoord fun x : ι ⊕ B → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
   have hlt : ∀ m ≤ card J + n, binaryEncode (binaryDecode (σ + 1) m) = m := fun m hm => binaryEncode_binaryDecode (by rw [pow_succ]; omega)
-  have hc : ∀ (p : J → Prop) t, height_bound_of_offdiag p t ≤ card J + n := fun p t => (card_le_univ _).trans (by omega)
+  have hc : ∀ (p : J → Prop) t, prefixCount p t ≤ card J + n := fun p t => (card_le_univ _).trans (by omega)
   refine of_size_le (elim_unique_witness (indicator_and (indicator_and (prefix_count_circuit (fun j => (ha j).reindex2 Sum.inl) fun t k => w (.inl (t, k)))
     (indicator_forall fun i : Fin n => SignedSumProduct.Carry2.binary_lt_with_carry (σ + 1) (fun k => DependsOnOneCoord.const (binaryDecode (σ + 1) i k))
       (fun k => w (.inl (.last _, k))) (DependsOnOneCoord.const 0) (w (.inr i)))) (indicator_and
@@ -93,12 +93,12 @@ theorem compaction_circuit : HasActiveSelectionBound := fun ι J Kv _ _ σ n act
         (if act (fun i => x (.inl i)) j = 1 then 0 else binaryDecode (σ + 1) (e j + 1) k.2))
         fun i : Fin n => cond k.1 (binaryDecode (σ + 1) i k.2) 0)
       (fun x j => j.elim (val fun i => x (.inl i)) (out fun i => x (.inl i))) (by simpa using hInput) ?_ ?_)))
-    (fun x => Sum.elim (fun p => binaryDecode (σ + 1) (height_bound_of_offdiag (act x · = 1) p.1) p.2)
-      fun i => indicator2 (i < height_bound_of_offdiag (act x · = 1) (card J))) fun x b => ?_) ?_
+    (fun x => Sum.elim (fun p => binaryDecode (σ + 1) (prefixCount (act x · = 1) p.1) p.2)
+      fun i => indicator2 (i < prefixCount (act x · = 1) (card J))) fun x b => ?_) ?_
   · rintro (j | j) ⟨_ | _, k⟩
     exacts [((ha j).reindex2 Sum.inl).map fun c => if c = 1 then 0 else _, w _, DependsOnOneCoord.const _, DependsOnOneCoord.const _]
   · rintro (j | j) k
-    exacts [(hWitness j k).reindex2 Sum.inl, (ho j k).reindex2 Sum.inl]
+    exacts [(hValLocal j k).reindex2 Sum.inl, (ho j k).reindex2 Sum.inl]
   swap
   · simp only [B, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
     generalize card J = m, card Kv = k
@@ -116,38 +116,38 @@ theorem compaction_circuit : HasActiveSelectionBound := fun ι J Kv _ _ σ n act
       exact eq_indicator_iff_one_iff.2 this
   · rintro rfl
     simp only [Sum.elim_inl, Sum.elim_inr]
-    refine ⟨fun t => hlt (height_bound_of_offdiag (act x · = 1) t) (hc _ _), fun i => ?_⟩
+    refine ⟨fun t => hlt (prefixCount (act x · = 1) t) (hc _ _), fun i => ?_⟩
     rw [hlt _ (hc _ _), hlt _ (by omega), ← eq_indicator_iff_one_iff]; rfl
   rintro rfl
-  have hWitness : ∀ a ≤ card J + n, ∀ b ≤ card J + n, (∀ k, binaryDecode (σ + 1) a k = binaryDecode (σ + 1) b k) → a = b :=
+  have hDecodeInj : ∀ a ≤ card J + n, ∀ b ≤ card J + n, (∀ k, binaryDecode (σ + 1) a k = binaryDecode (σ + 1) b k) → a = b :=
     fun a h b h' H => by rw [← hlt a h, funext H, hlt b h']
   have h0 : ∀ j, ¬ ∀ k, binaryDecode (σ + 1) (e j + 1) k = 0 := fun j H => by
     have := hlt (e j + 1) (by omega)
     rw [funext H] at this; simp [binaryEncode_eq_sum] at this
-  have hr : ∀ j, height_bound_of_offdiag (act x · = 1) (e j) = growthRate (act x · = 1) j := fun j => rfl
-  have hr' : ∀ j, growthRate (act x · = 1) j ≤ card J + n := fun j => hr j ▸ hc _ _
+  have hr : ∀ j, prefixCount (act x · = 1) (e j) = selectedRank (act x · = 1) j := fun j => rfl
+  have hr' : ∀ j, selectedRank (act x · = 1) j ≤ card J + n := fun j => hr j ▸ hc _ _
   simp only [Sum.forall, Sum.elim_inl, Sum.elim_inr, funext_iff (α := Bool × _), Prod.forall,
     Bool.forall_bool, cond, Fin.val_castSucc, hr, ne_eq, eq_indicator_iff_one_iff.1 rfl]
   refine ⟨fun h i => ?_, fun h => ⟨fun i k hi => ?_, ?_⟩⟩
-  · by_cases hi : i < height_bound_of_offdiag (act x · = 1) (card J)
+  · by_cases hi : i < prefixCount (act x · = 1) (card J)
     · obtain ⟨j, h1, h2⟩ := exists_rank_eq (S := (act x · = 1)) (hi.trans_eq (prefixCount_card _))
       rw [← h2, compact_at_rank (S := (act x · = 1)) h1]
       exact ((h.2.1 j).2 i (by simp [h1, h2])).symm
     · rw [compact_of_card_le ((prefixCount_card _).ge.trans (not_lt.1 hi))]; exact funext fun k => h.1 i k hi
   · rw [h, compact_of_card_le ((prefixCount_card _).ge.trans (not_lt.1 hi))]; rfl
   have k : ∀ j (i : Fin n), (∀ k, (if act x j = 1 then 0 else binaryDecode (σ + 1) (e j + 1) k) = 0) →
-      (∀ k, binaryDecode (σ + 1) (growthRate (act x · = 1) j) k = binaryDecode (σ + 1) i k) → val x j = out x i := fun j i a b => by
+      (∀ k, binaryDecode (σ + 1) (selectedRank (act x · = 1) j) k = binaryDecode (σ + 1) i k) → val x j = out x i := fun j i a b => by
     by_cases hj : act x j = 1
-    · rw [h, ← hWitness _ (hr' _) _ (by omega) b, compact_at_rank (S := (act x · = 1)) hj]
+    · rw [h, ← hDecodeInj _ (hr' _) _ (by omega) b, compact_at_rank (S := (act x · = 1)) hj]
     · exact absurd (by simpa [hj] using a) (h0 j)
   refine ⟨fun j => ⟨fun j' H => congrArg (val x) (?_ : j = j'), fun i H => k j i H.1 H.2⟩, fun i =>
     ⟨fun j H => (k j i (fun k => (H.1 k).symm) fun k => (H.2 k).symm).symm,
-      fun i' H => congrArg _ (Fin.ext (hWitness _ (by omega) _ (by omega) H.2))⟩⟩
+      fun i' H => congrArg _ (Fin.ext (hDecodeInj _ (by omega) _ (by omega) H.2))⟩⟩
   by_cases a : act x j = 1 <;> by_cases a' : act x j' = 1 <;> simp only [a, a', if_true, if_false] at H
-  · exact rank_injective (S := (act x · = 1)) a a' (hWitness _ (hr' _) _ (hr' _) H.2)
+  · exact rank_injective (S := (act x · = 1)) a a' (hDecodeInj _ (hr' _) _ (hr' _) H.2)
   · exact absurd (fun k => (H.1 k).symm) (h0 _)
   · exact absurd H.1 (h0 _)
-  · exact e.injective (Fin.ext (by have := hWitness _ (by omega) _ (by omega) H.1; omega))
+  · exact e.injective (Fin.ext (by have := hDecodeInj _ (by omega) _ (by omega) H.1; omega))
 
 lemma sum_identify_eq {J ι A V : Type} [Fintype J] [Fintype A] [Fintype V] (nm : J → ι ⊕ A)
     (h : ∀ a, ∃ j, nm j = .inr a) (x : ι → V) (G : (J → V) → LaurentPoly) :
@@ -221,7 +221,7 @@ theorem localization_circuit : HasUniversalTranslatedEvaluator := fun P _ T s σ
       Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
     nlinarith [Nat.zero_le (card P)]
   have hT : 0 < 2 ^ T := by positivity
-  obtain ⟨A, _, nm, rel, hRel, k2, hForm⟩ := exists_uniform_form (S := BinaryVector T × Fin (s + 1)) h (by simp; nlinarith)
+  obtain ⟨A, _, nm, rel, hCardA, k2, hForm⟩ := exists_uniform_form (S := BinaryVector T × Fin (s + 1)) h (by simp; nlinarith)
   clear h
   obtain ⟨cd⟩ : Nonempty ((BinaryVector T × P) ⊕ A ↪ BinaryVector (σ + T)) := Function.Embedding.nonempty_of_card_le (by
     simp [pow_add]; nlinarith [Nat.mul_le_mul_right (2 ^ T) (by omega : s + card P + 1 ≤ 2 ^ σ)])

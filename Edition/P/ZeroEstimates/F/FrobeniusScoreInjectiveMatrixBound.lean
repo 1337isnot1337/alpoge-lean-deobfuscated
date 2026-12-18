@@ -27,7 +27,7 @@ theorem score_diff_le_map_of_bounded_matrix {S S' : h.W.M.Sub κ} (hS : h.W.Gene
         3 * sizeLogCost (Fintype.card κ + 2 * Fintype.card κ') -
         3 * (Fintype.card κ + 2 * Fintype.card κ') * Real.log (Fintype.card h.D) ≤
       h.normalizedDegreeScore (S.map (toF g)) - h.normalizedDegreeScore (S'.map (toF g)) := by
-  have hMapCompat : ∀ T : h.W.M.Sub κ, h.e κ' (T.map (toF g)) = ArithmeticModel.commutant_bound_of_pow_sub (reg2 h.ω g) (h.e κ T) := by
+  have hMapCompat : ∀ T : h.W.M.Sub κ, h.e κ' (T.map (toF g)) = ArithmeticModel.mapIntMatrix (reg2 h.ω g) (h.e κ T) := by
     intro T
     rw [h.e_map, reg_toF_eq_map_intCast h.ω h.b h.b_eq]
   have key := ZeroEstimates.deg_sub_le_image_sub_of_injective h.deg (h.generated_e S hS) (h.generated_e S' hS') (OrderHomClass.mono (h.e κ) hle)

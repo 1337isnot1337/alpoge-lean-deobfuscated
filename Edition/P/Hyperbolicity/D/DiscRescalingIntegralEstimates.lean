@@ -63,7 +63,7 @@ private lemma integrableOn_unit_disc_rescale {F : ℂ → ℝ} {r : ℝ} (hr : 0
     simp only [indicator_of_mem hz, indicator_of_mem h', Complex.real_smul]
   · simp only [indicator_of_notMem hz, indicator_of_notMem (mt hmem.1 hz)]
 
-theorem right_base_input : ConsequenceOfInitialAndForms := by
+theorem right_base_input : DiscRescalingEstimatesStep := by
   intro hG hF N n C δ φ hφ
   obtain ⟨⟨H, hHSpec, hH⟩, ⟨b, hb⟩, -, -⟩ := hF N n C δ φ hφ
   refine ⟨max b 0, fun x X hX r hr => ?_⟩

@@ -113,7 +113,7 @@ theorem subfield_model_exists : SubfieldModelExists := by
   intro L K _ _ _ E ⟨X⟩
   classical
   have : Algebra.EssFiniteType L K := by
-    rw [← IntermediateField.fg_top_iff, ← X.auxProof]
+    rw [← IntermediateField.fg_top_iff, ← X.coordinatesGenerateField]
     exact IntermediateField.fg_adjoin_of_finite (Set.finite_range _)
   obtain ⟨T, hT⟩ := exists_isTranscendenceBasis L E
   have hTK : AlgebraicIndependent L (E.val ∘ (Subtype.val : T → E)) :=

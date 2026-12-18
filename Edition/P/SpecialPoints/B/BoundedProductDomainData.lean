@@ -23,7 +23,7 @@ theorem two_mul_add_three_le_ack (R : ℕ) : 2 * R + 3 ≤ A 1 R := by
 theorem bounded_product_datum2 : boundedProductDatum := by
   intro D D' R ⟨b, ⟨n1, c1⟩, a1⟩ ⟨_, ⟨hNTwo, c2⟩, a2⟩
   have l := two_mul_add_three_le_ack R
-  unfold ContainsSpecialLinear2 at b
+  unfold ScaleAtLeast65536 at b
   have hR : ((R : ℤ)) ≤ ((A 1 R : ℕ) : ℤ) := by exact_mod_cast (by omega : R ≤ A 1 R)
   refine ⟨?_, ⟨?_, ?_⟩, ?_⟩
   · show 65536 ≤ A 1 R

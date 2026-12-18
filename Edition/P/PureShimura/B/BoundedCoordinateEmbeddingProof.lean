@@ -13,9 +13,9 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -23,7 +23,7 @@ open MvPolynomial (eval aeval IsHomogeneous)
 open Siegel2.FrobeniusProjectiveFiltration
 variable {D : Datum2} {M k w j : ℕ} {f : Vec2 D.n ℝ → ℂ} {Γ : Subgroup (IntGL D.n)} {κ : Type}
 theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hDistLe6 : ThetaBaseExistence) (bp : BoundedWeightDominatingSections)
-    (fs : hDivMulLe.LinearProjectiveEmbedding) (hSeparating3 : SectionInterpolationVanishing) (hDivStep : holomorphicQuotientIsModular) (hDim10 : InvariantFormDimensionBound) (pr : QuotientGrowthBound) : BoundedCoordinateEmbedding := by
+    (fs : ModularFunctionBounds.LinearProjectiveEmbedding) (hSeparating3 : SectionInterpolationVanishing) (hDivStep : holomorphicQuotientIsModular) (hDim10 : InvariantFormDimensionBound) (pr : QuotientGrowthBound) : BoundedCoordinateEmbedding := by
   intro w₀ p₀ D₀ y₀ t₀ hInitialCondition n
   obtain ⟨c₁, H₁⟩ := bp n
   obtain ⟨c₂, H₂⟩ := hSeparating3 n
@@ -37,13 +37,13 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
   obtain ⟨s, s1, -, -, s2⟩ := exists_integral_generating_sections lv fs p d hWCondition f₁ b₁
   replace H₂ := H₂ D X hn stateLabels hDataConditions.2.2.2.2.1 M w s p d hWCondition s1 (fun k f => s2 M k f p) (w * (j + 1)) (by
     rw [← hj, mul_comm]; exact Nat.mul_le_mul_left _ (c₂.le_succ.trans (Nat.le_mul_of_pos_left _ p₀)))
-  replace H₃ := fun M' k n f p (a : ∀ i, D.hFLe3 M' k (f i)) => H₃ D ι X _ _ k n f stateLabels hn hDataConditions (grading_rep lv p) fun i => mem_coeff_space_inf_level (a i)
+  replace H₃ := fun M' k n f p (a : ∀ i, D.IsAutomorphicForm M' k (f i)) => H₃ D ι X _ _ k n f stateLabels hn hDataConditions (grading_rep lv p) fun i => mem_coeff_space_inf_level (a i)
   replace he := he (X + M + 2) (by omega)
   have hShiftPowLe : (X + 2) ^ c₃ ≤ (X + M + 2) ^ c₃ := Nat.pow_le_pow_left (by omega) _
   refine ⟨w * (j + 1), hj ▸ ⟨w * c₂.succ, by ring⟩, fun r z li ⟨f₂, sp⟩ => ?_⟩
   have hWMulSuccPos : 0 < w * (j + 1) := by positivity
   have pr := fun β J b => pr D M _ r z β J p d f₂ b
-  have hNormLeConstMulPow : ∀ k f, D.hFLe3 M (w * (j + 1) * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k := fun k f a => by
+  have hNormLeConstMulPow : ∀ k f, D.IsAutomorphicForm M (w * (j + 1) * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k := fun k f a => by
     obtain ⟨C, hC⟩ := b₁ _ f (mul_assoc w _ k ▸ a)
     choose b hb using fun i => sp _ (mul_comm (j + 1) w ▸ automorphic_pow (f₁ i) (j + 1))
     refine ⟨|C| * (r * ‖b‖) ^ k, fun y m => (hC y m).trans ?_⟩
@@ -57,7 +57,7 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
       (norm_le_pi_norm _ l)).trans_eq (by simp [mul_assoc])
   have one : D.IsHolomorphicAtIdentity fun _ => 1 := ((relMatrix D).one_mem).1
   refine ⟨⟨stateLabels, p, d, hWMulSuccPos, le_trans (add_le_add (Nat.mul_le_mul_right _ hWidthBound) ((H₃ M _ r _ p f₂ li).trans ?_)) he⟩, f₂,
-    fun y m y' m' ⟨u, u0, hu⟩ => ?_, fun β b y m => representativeOrZero (fun i => Fin.cons (z y i) fun p => posDef_succ_smul_sub_of_form_le D (β p) (z · i) y) fun u q => ?_,
+    fun y m y' m' ⟨u, u0, hu⟩ => ?_, fun β b y m => representativeOrZero (fun i => Fin.cons (z y i) fun p => directionalDeriv D (β p) (z · i) y) fun u q => ?_,
     fun M' k f p a => integrality_of_homogeneous_linear (s2 M' _ f p (mul_assoc w _ k ▸ a)) fun Q q => sp _ (homogeneous_coefficients_eval s1 q), fun M' k n f p a l =>
       (H₃ M' k n f p a l).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (hShiftPowLe.trans (le_trans (le_add_left
         (Nat.le_mul_of_pos_right _ (by positivity))) he)))), fun β J ε q b => norm_pow_small_off_compact cn (pr β J b).2.1 (mul_comm _ _) (Nat.succ_ne_zero _)
@@ -66,7 +66,7 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
     exact Nat.mul_le_mul hShiftPowLe (Nat.mul_le_mul ((Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega)
       (Nat.pow_le_pow_left hn 2))) ((Nat.pow_le_pow_left (Nat.succ_le_succ (Nat.mul_le_mul_right _ hWidthBound)) _).trans
         (Nat.pow_le_pow_right (Nat.succ_pos _) ((Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)))))
-  · have t : ∀ f, D.hFLe3 M (w * (j + 1)) f → f y' = u * f y := fun f a => by
+  · have t : ∀ f, D.IsAutomorphicForm M (w * (j + 1)) f → f y' = u * f y := fun f a => by
       obtain ⟨b, hb⟩ := sp f a
       rw [hb y m, hb y' m', hu, dotProduct_smul, smul_eq_mul]
     have n := s_ne_zero2 hDistLe6 p d (fun k f => s2 M k f p) m
@@ -84,7 +84,7 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
     have k : ∀ g, D.IsHolomorphicAtIdentity g → g y * u 0 + ∑ p, fderiv ℂ (fun v => g (c.pt v)) (c.cd y) (v p) * u p.succ = 0 := fun g hGAdmissible => by
       obtain ⟨f, a, -, e1, e2, -⟩ := H₂ y m g hGAdmissible
       obtain ⟨l, hl⟩ := sp f a
-      have hDirectionalDerivEqSum : ∀ p, fderiv ℂ (fun v => g (c.pt v)) (c.cd y) (v p) = ∑ i, l i * posDef_succ_smul_sub_of_form_le D (β p) (z · i) y := fun p => by
+      have hDirectionalDerivEqSum : ∀ p, fderiv ℂ (fun v => g (c.pt v)) (c.cd y) (v p) = ∑ i, l i * directionalDeriv D (β p) (z · i) y := fun p => by
         rw [← derivation_mulVec_eq_fderiv2 c hGAdmissible m, hWitness, ← e2 _ (b.2 p), ← hWitness, derivation_mulVec_eq_fderiv2 c a.1.1 m, ((HasFDerivAt.fun_sum (u := Finset.univ) fun i _ =>
           (((holomorphic_iff_chart c).1 (f₂ i).1.1).differentiableAt (c.op.1.mem_nhds m1)).hasFDerivAt.const_mul (l i)).congr_of_eventuallyEq
             (f₁ := fun v => f (c.pt v)) (o.mono fun x h => hl _ (c.bij.1 x h).1)).fderiv, ContinuousLinearMap.sum_apply]
@@ -95,7 +95,7 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
       exact Finset.sum_eq_zero fun i _ => by rw [← Finset.mul_sum, ← mul_add, q, mul_zero]
     have u0 : u 0 = 0 := by simpa using k _ one
     refine funext (Fin.cases u0 (Fintype.linearIndependent_iff.1 b.1 _ ?_))
-    have : ∑ p : Fin (expTwoPiIDeriv D), u p.succ • v p = 0 := funext fun i => by
+    have : ∑ p : Fin (domainComplexDimension D), u p.succ • v p = 0 := funext fun i => by
       have e : ∀ x ∈ c.Ω, c.cd (c.pt x) i = x i := fun x h => congrFun (c.bij.1 x h).2 i
       have := k (c.cd · i) ((holomorphic_iff_chart c).2 ((differentiable_apply i).differentiableOn.congr e))
       rw [((hasFDerivAt_apply i _).congr_of_eventuallyEq (f₁ := fun v => c.cd (c.pt v) i) (o.mono e)).fderiv] at this
@@ -117,4 +117,4 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
     have e : ∀ y ∈ D.X, φ y = eval 0 P := fun y m => by
       rw [p2 y m, ← zero_smul ℂ (θ y), TranscendenceData.toFiltration_smul2 p1, pow_zero, one_mul]
     exact fun y m => (e y m).trans (e _ base_point_mem_domain).symm
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

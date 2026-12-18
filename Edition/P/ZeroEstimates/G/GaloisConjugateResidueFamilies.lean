@@ -62,9 +62,9 @@ theorem galoisIntegerLift_eq_smul (τ : L ≃ₐ[ℚ] L) {q : ℕ} (X : SampleDo
   rw [integer_lift_galois_basis w.toExt τ, integer_lift_galois_basis w.toExt 1, one_smul]
 
 theorem conjugate_reduction_bijective {P : Nat.Primes} (hP : P ∈ w.SubFamily) (n : ℕ) :
-    Function.Bijective (evalBasisCoords (w.right_independent_of_basis_change 1)
+    Function.Bijective (evalBasisCoords (w.galoisConjugateBasis 1)
       (fun τ' : L ≃ₐ[ℚ] L => (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ'))) :=
-  galois_frame_bijective (w.hPrimeCondition4 P hP) (w.reduction_exists P hP n) (w.right_independent_of_basis_change 1)
+  galois_frame_bijective (w.hPrimeCondition4 P hP) (w.reduction_exists P hP n) (w.galoisConjugateBasis 1)
 
 theorem exists_conjugates_near_residues {ν : Type} [Fintype ν] [DecidableEq ν] {P : Nat.Primes} (hP : P ∈ w.SubFamily) (n : ℕ)
     {q : ν → ℕ} [∀ α, NeZero (q α)] (Q : ℕ) (hPQ : (P : ℕ) ^ n ≤ Q) (hQ : ∀ α, Q ≤ q α)
@@ -94,11 +94,11 @@ theorem exists_conjugates_near_residues {ν : Type} [Fintype ν] [DecidableEq ν
   have hY : Uniform2 Y := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_comp_equiv hENondeg e'
   let reductionMap : (L ≃ₐ[ℚ] L) → 𝓞 L →+* ZMod m := fun τ' =>
     (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ')
-  have hb : Function.Bijective (evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap) := w.conjugate_reduction_bijective hP n
-  refine ⟨fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (Y o i.1) i.2, ?_, fun α τ' => ?_⟩
-  · convert nondegenerate_frame_of_bijective (w.right_independent_of_basis_change 1) reductionMap hb hY
+  have hb : Function.Bijective (evalBasisCoords (w.galoisConjugateBasis 1) reductionMap) := w.conjugate_reduction_bijective hP n
+  refine ⟨fun i o => evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (Y o i.1) i.2, ?_, fun α τ' => ?_⟩
+  · convert nondegenerate_frame_of_bijective (w.galoisConjugateBasis 1) reductionMap hb hY
   · have hrd : ∀ a, w.evalOrZero P n a = w.reduction_exists P hP n a := fun a => by rw [Setup2.evalOrZero, dif_pos hP]; rfl
-    have hsub : ∀ o, evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (Y o α) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o) →
+    have hsub : ∀ o, evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (Y o α) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o) →
         ∃ j : w.D, hCoeffIdentity (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o := by
       intro o ho
       by_contra hc
@@ -112,7 +112,7 @@ theorem exists_conjugates_near_residues {ν : Type} [Fintype ν] [DecidableEq ν
         Finset.smul_sum, map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [smul_comm τ' (((X α o j).val : ℤ)), map_zsmul, zsmul_eq_mul]
-    calc prob (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (Y o α) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o))
+    calc prob (fun o => evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (Y o α) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o))
         ≤ prob (fun o => ∃ j : w.D, hCoeffIdentity (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o) :=
           measureReal_mono (fun o ho => hsub o ho)
       _ ≤ ∑ j : w.D, prob (fun o => hCoeffIdentity (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o) :=

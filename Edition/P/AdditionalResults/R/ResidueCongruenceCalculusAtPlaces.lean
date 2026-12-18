@@ -9,7 +9,7 @@ import P.AdditionalResults.P.PlaneCurvePointsAndBezoutBounds
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial
+open ArithmeticBackground MvPolynomial
 noncomputable section
 variable {k Φ E L : Type} [Field k] [Field Φ] [Algebra k Φ] {v O : IndexSet k Φ} {a b x y : Φ} {c d : k}
 
@@ -137,7 +137,7 @@ theorem neg_two_sq_add_one_le_indicator (P : CoordinateFamily k 2) : -(2 * (P.e 
   obtain ⟨N, hN⟩ : ∃ N, N + S.card + 1 = P.e * (S.card + 1) := ⟨P.e * (S.card + 1) - (S.card + 1), by
     have := Nat.le_mul_of_pos_left (S.card + 1) e0; omega⟩
   have ne : ∀ v ∈ S, v ≠ O := fun v hWitness => ne_of_mem_of_not_mem hWitness hO
-  obtain ⟨A, a1, a2, a3⟩ := transfer_coefficient_sum_vanishing P (S.card + 1) (insert O S) (fun v => if v = O then N else 1) (by
+  obtain ⟨A, a1, a2, a3⟩ := exists_homogeneous_aeval_ne_zero_vanishesToOrder P (S.card + 1) (insert O S) (fun v => if v = O then N else 1) (by
     rw [Finset.sum_insert hO, if_pos rfl, Finset.sum_congr rfl fun v hWitness => if_neg (ne v hWitness), ← Finset.card_eq_sum_ones]
     omega)
   have h1 := sum_orders_le_degree_mul_height a1 a2 (insert O S) (fun v => if v = O then N else ν v) fun v hWitness => by
@@ -180,7 +180,7 @@ theorem exists_weierstrass_equation (hx : MinimalPoleFunction O x) (h2 : O.ord2 
 variable [Field E] [Algebra k E] [OneVariableFunctionField k E]
 theorem companion_eq_of_pole_bound (φ : E →ₐ[k] Φ) {P Q : IndexSet k Φ} {h : Φ} {z : E} (hh : MinimalPoleFunction P h) (hz : MinimalPoleFunction (upper_companion φ P) z)
     (le : (upper_companion φ P).ord2 z ≤ P.ord2 h) (e : upper_companion φ O = upper_companion φ P) (h1 : O.OrderGE h 1) (h2 : Q.OrderGE h 1) : upper_companion φ Q = upper_companion φ P := by
-  obtain ⟨m, α, β, m0, -, -, rel, -, hRelBound2⟩ := (exists_power_series_correction φ hh hz).2 le
+  obtain ⟨m, α, β, m0, -, -, rel, -, hRelBound2⟩ := (minimalPoleFunction_ord_le_and_relation φ hh hz).2 le
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero m0.ne'
   have ev : ∀ (v : IndexSet k Φ) (γ : ℕ → k), v.OrderGE h 1 →
       consistentBlockSum v (∑ i ∈ Finset.range (m + 1), algebraMap k Φ (γ i) * h ^ i) (γ 0) := fun v γ s => by

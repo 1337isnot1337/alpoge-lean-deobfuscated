@@ -1,6 +1,6 @@
 /- Reading edition
-Sets up integer lifts, tangent data and height bounds on a graph variety to derive the
-Jacobian estimate bounding g1 and g2 cross derivatives by budget^ε·|g1g2| off a curve.
+Lift the graph and its tangent data to derive a bound on the Jacobian determinant
+of g₁ and g₂. Its size is at most C times the budget to the power ε times |g₁ g₂|.
 -/
 
 module
@@ -215,7 +215,7 @@ theorem jacobian_estimate_holds : JacobianEstimate := by
   have hValEval : ∀ f : BinaryPolynomial2, val f z = eval pt f := fun f => rfl
   rw [hValEval] at hz
   simp only [hH, map_mul] at hz
-  obtain ⟨⟨⟨hGAta, hDAta⟩, hAtaAux⟩, hRest⟩ := by
+  obtain ⟨⟨⟨hEvalG1Ne, hEvalG2Ne⟩, hEvalJacNe⟩, hRest⟩ := by
     simpa only [mul_ne_zero_iff] using hz
   set x := lift P z with hx
   set v := augmentedJacobian2 P z with hWitness
@@ -284,7 +284,7 @@ theorem jacobian_estimate_holds : JacobianEstimate := by
     rw [h, map_zero] at this
     exact zero_ne_one this
   have hsum := imported_bound_spec a c (fun _ => by
-      rw [hMinorEq]; exact div_ne_zero hAtaAux (mul_ne_zero hGAta hDAta))
+      rw [hMinorEq]; exact div_ne_zero hEvalJacNe (mul_ne_zero hEvalG1Ne hEvalG2Ne))
     (fun w => by rw [hMinorInv]; exact one_div_ne_zero (mul_ne_zero (hxc w 0) (hxc w 1)))
   have hframe : ArithmeticCore.V.placeLogSum (tangentLogMinor x v) (fun I s => x (I s)) a c =
       Real.log |((eval pt jacDet / (eval pt g₁ * eval pt g₂) : ℚ) : ℝ)| := by
@@ -319,10 +319,10 @@ theorem jacobian_estimate_holds : JacobianEstimate := by
     linarith
   have hq : (0 : ℝ) < |((eval pt jacDet / (eval pt g₁ * eval pt g₂) : ℚ) : ℝ)| := by
     apply abs_pos.2
-    exact_mod_cast div_ne_zero hAtaAux (mul_ne_zero hGAta hDAta)
+    exact_mod_cast div_ne_zero hEvalJacNe (mul_ne_zero hEvalG1Ne hEvalG2Ne)
   have hgg : (0 : ℝ) < |((eval pt g₁ * eval pt g₂ : ℚ) : ℝ)| := by
     apply abs_pos.2
-    exact_mod_cast mul_ne_zero hGAta hDAta
+    exact_mod_cast mul_ne_zero hEvalG1Ne hEvalG2Ne
   have hExpSplit : Real.exp (K₁ + K₀ + ε * Real.log (budget z)) = Real.exp (K₁ + K₀) * budget z ^ ε := by
     rw [Real.exp_add, Real.rpow_def_of_pos (by linarith), mul_comm ε]
   rw [Real.log_le_iff_le_exp hq, hExpSplit, Rat.cast_div, abs_div, div_le_iff₀ hgg] at hLogJac

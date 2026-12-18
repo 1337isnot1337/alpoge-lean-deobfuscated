@@ -7,7 +7,7 @@ import P.PureShimura.P.PadicCongruenceNeighborhoods
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AdelicCongruence
+namespace PureShimura2.PadicLevelBounds.AdelicCongruence
 open Matrix L
 open Transfer4 (Lower2 queryKey)
 open W (reindexRat isIrreducibleDatum)
@@ -47,4 +47,4 @@ theorem set : AdmissibleFamilyFromBasis := fun D D₁ F ε q b _ Γ M n R X hn l
     rw [← mulVec_mulVec _ _ (b.X i), ← mulVec_mulVec _ (b.O i), z, z, mulVec_mulVec _ a⁻¹.1, ← v _ c, ← mulVec_mulVec _ _ a⁻¹.1,
       mulVec_mulVec _ a⁻¹.1]
     rfl
-end PureShimura2.hEAux7.AdelicCongruence
+end PureShimura2.PadicLevelBounds.AdelicCongruence

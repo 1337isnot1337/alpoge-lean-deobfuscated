@@ -9,7 +9,7 @@ public import P.Arithmetic.N.NearPlaceCountViaApproximation
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 namespace IndependentApproximation2
 
@@ -108,4 +108,4 @@ theorem incomparable_valuation_approximation : IndependentApproximation2 := by
     exact inv_lt_one_of_one_lt₀ hyJ
 
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

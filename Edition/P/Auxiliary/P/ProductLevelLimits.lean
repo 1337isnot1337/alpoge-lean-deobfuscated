@@ -46,13 +46,13 @@ theorem IsProductLevelLimit.reflect2 (hm : IsVerticalReflection F F') (h : IsPro
 
 theorem IsProductLevelLimit.product_row_le_left (hF : F.PositivelyHomogeneous) (h : IsProductLevelLimit F F' I I' r) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x)
     (hσ : 0 < quantileNorm I x) (b : ℝ) (k : LevelIndex I') :
-    r.RowDominatedBy (parameterIndex I x b, k) (pathIndex I PartitionPath.topPath, k) :=
+    r.RowDominatedBy (parameterIndex I x b, k) (pathIndex I PartitionPath.zeroPath, k) :=
   ConvergesToForm.product_row_le_left F one_pos @h level_family_radius_tendsto_zero (.of_forall fun z => (level_top_eqv_identity z).2)
     (by rw [parameter_index_of_pos hx hσ]; exact eventually_parameter_value_nonpos hF _) k
 
 theorem IsProductLevelLimit.product_row_le_right (hF : F.PositivelyHomogeneous) (h : IsProductLevelLimit F F' I I' r) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I' x)
     (hσ : 0 < quantileNorm I' x) (b : ℝ) (k : LevelIndex I) :
-    r.RowDominatedBy (k, parameterIndex I' x b) (k, pathIndex I' PartitionPath.topPath) :=
+    r.RowDominatedBy (k, parameterIndex I' x b) (k, pathIndex I' PartitionPath.zeroPath) :=
   ConvergesToForm.product_row_le_right F one_pos @h level_family_radius_tendsto_zero (.of_forall fun z => (level_top_eqv_identity z).2)
     (by rw [parameter_index_of_pos hx hσ]; exact eventually_parameter_value_nonpos hF _) k
 

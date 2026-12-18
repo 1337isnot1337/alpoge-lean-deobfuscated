@@ -54,7 +54,7 @@ theorem iff_coefficientSpace_double {n : ι → ℕ} : SatisfiesJetConstraints n
   ⟨fun ⟨hx, hy, h⟩ => ⟨hx, hy, fun v hWitness => (vanishes_iff_zero_or_le_order (natDegree_targetPolynomial_le2 _ hx hy)).2 (h v hWitness)⟩,
     fun h => ⟨h.hxBound3, h.hDegY4, fun v hWitness => (vanishes_iff_zero_or_le_order (natDegree_targetPolynomial_le2 _ h.hxBound3 h.hDegY4)).1 (h.hVanishesToOrder v hWitness)⟩⟩
 
-theorem coefficientSpace.generatorPencil (h : coefficientSpace m N b l D x y) (v : ι) : (targetPolynomial (l v) x y).natDegree ≤ D :=
+theorem coefficientSpace.natDegree_targetPolynomial_le (h : coefficientSpace m N b l D x y) (v : ι) : (targetPolynomial (l v) x y).natDegree ≤ D :=
   natDegree_targetPolynomial_le2 _ h.hxBound3 h.hDegY4
 
 theorem coefficientSpace.mul {m' : ι → ℕ} (h : coefficientSpace m N b l D x y) {E : ℕ} {c : k[X]} (hc : c.natDegree ≤ E) {e : ι → ℕ}
@@ -62,7 +62,7 @@ theorem coefficientSpace.mul {m' : ι → ℕ} (h : coefficientSpace m N b l D x
     coefficientSpace m' N b l (E + D) (c * x) (c * y) :=
   ⟨natDegree_mul_le_of_le hc h.hxBound3, natDegree_mul_le_of_le hc h.hDegY4, fun v hWitness => by
     rw [targetPolynomial_mul]
-    exact (VanishesToOrder.mul hc (h.generatorPencil v) (he v hWitness) (h.hVanishesToOrder v hWitness)).mono (hm v hWitness)⟩
+    exact (VanishesToOrder.mul hc (h.natDegree_targetPolynomial_le v) (he v hWitness) (h.hVanishesToOrder v hWitness)).mono (hm v hWitness)⟩
 
 theorem coefficientSpace.const_mul3 (h : coefficientSpace m N b l D x y) (a : k) : coefficientSpace m N b l D (C a * x) (C a * y) :=
   ⟨(natDegree_C_mul_le _ _).trans h.hxBound3, (natDegree_C_mul_le _ _).trans h.hDegY4, fun v hWitness => by
@@ -79,8 +79,8 @@ theorem coefficientSpace.exists_det_vanishingProduct_quotient (hb : Set.InjOn b 
   refine exists_vanishingProduct_quotient m b N hb hd ((natDegree_sub_le _ _).trans
     (max_le (natDegree_mul_le_of_le h.hxBound3 h'.hDegY4) (natDegree_mul_le_of_le h.hDegY4 h'.hxBound3))) fun v hWitness => ?_
   rw [det_eq_complement_target (l v) x y x' y']
-  exact VanishesToOrder.sub2 ((VanishesToOrder.mul (natDegree_complementPolynomial_le _ h.hxBound3 h.hDegY4) (h'.generatorPencil v) (vanishesToOrder_zero_order _ _ _) (h'.hVanishesToOrder v hWitness)).mono (by omega))
-    ((VanishesToOrder.mul (h.generatorPencil v) (natDegree_complementPolynomial_le _ h'.hxBound3 h'.hDegY4) (h.hVanishesToOrder v hWitness) (vanishesToOrder_zero_order _ _ _)).mono (by omega))
+  exact VanishesToOrder.sub2 ((VanishesToOrder.mul (natDegree_complementPolynomial_le _ h.hxBound3 h.hDegY4) (h'.natDegree_targetPolynomial_le v) (vanishesToOrder_zero_order _ _ _) (h'.hVanishesToOrder v hWitness)).mono (by omega))
+    ((VanishesToOrder.mul (h.natDegree_targetPolynomial_le v) (natDegree_complementPolynomial_le _ h'.hxBound3 h'.hDegY4) (h.hVanishesToOrder v hWitness) (vanishesToOrder_zero_order _ _ _)).mono (by omega))
 
 theorem coefficientSpace.val_sum_le_log_card (hb : Set.InjOn b N) (h : coefficientSpace m N b l D x y) (h' : coefficientSpace m N b l D' x' y')
     (hd : x * y' - y * x' ≠ 0) : ∑ v ∈ N, m v ≤ D + D' := by
@@ -104,7 +104,7 @@ theorem coefficientSpace.mul_pointFactor_raise_order (h : coefficientSpace m N b
     · simpa using vanishesToOrder_pointFactor_pow (b w) 1
     · simpa [hNonzero] using vanishesToOrder_zero_order (b w) 1 (ratio_scalar_descends (b v))) fun w _ => (add_comm (m w) _).le
 
-theorem coefficientSpace.exists_power_series_correction (h : coefficientSpace m N b l D x y) (h' : coefficientSpace m N b l D' x' y') (hD : D ≤ D') (hd : x * y' - y * x' ≠ 0)
+theorem coefficientSpace.exists_raise_order_pair (h : coefficientSpace m N b l D x y) (h' : coefficientSpace m N b l D' x' y') (hD : D ≤ D') (hd : x * y' - y * x' ≠ 0)
     (hWitness : v ∈ N) : ∃ (E E' : ℕ) (z w z' w' : k[X]), E + E' = D + D' + 1 ∧ coefficientSpace (m + Pi.single v 1) N b l E z w ∧
       coefficientSpace (m + Pi.single v 1) N b l E' z' w' ∧ z * w' - w * z' ≠ 0 := by
   obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le' hD
@@ -114,7 +114,7 @@ theorem coefficientSpace.exists_power_series_correction (h : coefficientSpace m 
       fun h0 => mul_ne_zero hl hd (by linear_combination h0)⟩
   have hu := h.mul (natDegree_localUnitPolynomial_le (b v) e) (fun _ _ => vanishesToOrder_zero_order _ _ _) fun _ _ => (zero_add _).ge
   have hn : ¬ VanishesToOrder (b v) (e + D) (m v + 1) (targetPolynomial (l v) (localUnitPolynomial (b v) e * x) (localUnitPolynomial (b v) e * y)) := by
-    rwa [VanishesToOrder, targetPolynomial_mul, localPolynomial_mul _ (natDegree_localUnitPolynomial_le _ _) (h.generatorPencil v), localPolynomial_localUnit_eq_one, one_mul]
+    rwa [VanishesToOrder, targetPolynomial_mul, localPolynomial_mul _ (natDegree_localUnitPolynomial_le _ _) (h.natDegree_targetPolynomial_le v), localPolynomial_localUnit_eq_one, one_mul]
   obtain ⟨a, ha⟩ := VanishesToOrder.exists_const_sub_raise_order (hu.hVanishesToOrder v hWitness) (h'.hVanishesToOrder v hWitness) hn
   refine ⟨1 + D, e + D, _, _, _, _, by omega, h.mul_pointFactor_raise_order v, (h'.sub2 (hu.const_mul3 a)).raise_order_of_vanishing ?_,
     fun h0 => mul_ne_zero hl hd (by linear_combination h0)⟩
@@ -151,7 +151,7 @@ theorem exists_jointly_surjective_system (m : ι → ℕ) (N : Finset ι) (b l :
       · simp [hw]⟩
     simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single', hWitness, ite_true] at hs ⊢
     obtain ⟨D, D', x, y, x', y', hD, hDs, h, h', hd⟩ := ih m (by omega)
-    obtain ⟨E, E', z, w, z', w', hE, hz, hz', hLast⟩ := h.exists_power_series_correction h' hD hd hWitness
+    obtain ⟨E, E', z, w, z', w', hE, hz, hz', hLast⟩ := h.exists_raise_order_pair h' hD hd hWitness
     obtain ⟨F, F', p, q, p', q', hF, hFE, hp, hp', hpd⟩ := hz.order hz' hLast
     exact ⟨F, F', p, q, p', q', hF, by omega, hp, hp', hpd⟩
 

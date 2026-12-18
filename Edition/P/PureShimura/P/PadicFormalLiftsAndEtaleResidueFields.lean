@@ -7,7 +7,7 @@ Frobenius lift consequences.
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ramanujanIdentities
+namespace PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities
 open TensorProduct
 
 variable {R S R₁ R₂ S₁ S₂ k l Ω : Type} [CommRing R] [CommRing S] [CommRing R₁] [CommRing R₂] [CommRing S₁] [CommRing S₂]
@@ -163,4 +163,4 @@ theorem stabilizer_proj_eq_of_cond_indep (l : HasCompatibleGaloisLift p η) (c :
   (l _ Ideal.Quotient.mk_surjective Ideal.mk_ker c _ ((Ideal.Quotient.mk _).comp (γ.comp ψ)) rfl).unique
     ⟨RingHom.ext fun a => Ideal.Quotient.eq.2 (by simpa using sub_mem (hχ (γ a)) (map_mem_span_natCast γ (hψ a))), h⟩ ⟨rfl, rfl⟩
 
-end PureShimura2.hCoordBounds.ramanujanIdentities
+end PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities

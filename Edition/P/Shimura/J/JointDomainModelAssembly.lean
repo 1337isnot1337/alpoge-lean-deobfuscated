@@ -27,7 +27,7 @@ theorem i_smul_one_mem_domain (g r : ℕ) : I • (1 : CoordinateFamily (g + r))
   exact PosDef.one
 
 theorem exists_period_lift2 (a : OptimalSubvarietyInputs) {n g r : ℕ} {𝔲 : MixedShimura2.Sub r} {D : ActionCompatibilityData n} {ρ : Vec2 n ℚ →ₗ[ℚ] MatrixFamily (g + r) ℚ} (p : RepresentationData 𝔲 D ρ)
-    {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : ∃ μ, FieldInequalityAt ρ T μ := by
+    {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : ∃ μ, IsSiegelLift ρ T μ := by
   obtain ⟨𝔭, q, s⟩ := (a.l.hMatrixInput g r).2.1
   obtain ⟨x, e⟩ := (Submodule.span_le (p := LinearMap.range (growthRate ρ ℂ))).2 (by
     rintro _ ⟨A, m, rfl⟩
@@ -47,9 +47,9 @@ theorem exists_domain_model_of_inputs (a : OptimalSubvarietyInputs) (chartData2 
   have hGoodData := a.b.hMLeB2 g r M c 𝒯 go
   obtain ⟨n, D, ρ, p⟩ := chartData2 g r 𝔲 𝒟.symm
   choose! ε hε using fun T => exists_period_lift2 a p (T := T)
-  have u1 : ∀ {T μ}, FieldInequalityAt ρ T μ → ε T = μ := fun h => (fiberPoint n g r 𝔲 D ρ p ℂ).1
+  have u1 : ∀ {T μ}, IsSiegelLift ρ T μ → ε T = μ := fun h => (fiberPoint n g r 𝔲 D ρ p ℂ).1
     (smul_right_injective _ (show 2 * I ≠ 0 by simp) ((hε _ h.1).2.symm.trans h.2))
-  have hUniqueT : ∀ {T T' μ}, FieldInequalityAt ρ T μ → FieldInequalityAt ρ T' μ → T = T' := fun h h' =>
+  have hUniqueT : ∀ {T T' μ}, IsSiegelLift ρ T μ → IsSiegelLift ρ T' μ → T = T' := fun h h' =>
     MixedShimura2.LocalUniformization.eq_of_graph_eq (a.l.hMFourth g r _ h.1).1 (a.l.hMFourth g r _ h'.1).1 (h.2.trans h'.2.symm)
   have h₀ := hε _ (i_smul_one_mem_domain g r)
   generalize ε (I • 1) = μ₀ at h₀
@@ -62,16 +62,16 @@ theorem exists_domain_model_of_inputs (a : OptimalSubvarietyInputs) (chartData2 
   replace hOrderAux := (hOrderAux n D μ₀ p0 Γ ar).1
   have hEpsMem : ∀ T ∈ siegelBlockMatrices g r, ε T ∈ hermitianDomain2 D μ₀ := fun T h => (p1 _).2 ⟨T, hε T h⟩
   have hEpsInjOn : InjOn ε (siegelBlockMatrices g r) := fun T h T' h' e => hUniqueT (hε T h) (e ▸ hε T' h')
-  have hEpsImage : ∀ S ⊆ siegelBlockMatrices g r, ε '' S = {μ | ∃ T ∈ S, FieldInequalityAt ρ T μ} := fun S s => Set.ext fun μ =>
+  have hEpsImage : ∀ S ⊆ siegelBlockMatrices g r, ε '' S = {μ | ∃ T ∈ S, IsSiegelLift ρ T μ} := fun S s => Set.ext fun μ =>
     ⟨fun ⟨T, t, e⟩ => ⟨T, t, e ▸ hε T (s t)⟩, fun ⟨T, t, e⟩ => ⟨T, t, u1 e⟩⟩
-  have om : ∀ 𝔥 T, Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T) ⊆ siegelBlockMatrices g r := by
+  have om : ∀ 𝔥 T, Siegel2.orbitSet (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.lieLocus 𝔥 T) ⊆ siegelBlockMatrices g r := by
     rintro 𝔥 T _ ⟨γ, b, T', t, rfl⟩
     exact MixedShimura2.arithmeticAction_mem_of_terms a.G a.l ((hGoodData.mem γ).1 b).1 t.1
   refine ⟨n, D, μ₀, Γ, ε, p0, ar, ⟨hEpsMem, hEpsInjOn, fun μ m => ((p1 μ).1 m).imp fun T t => ⟨t.1, u1 t⟩⟩, (fr n g r 𝔲 D ρ _ _ p h₀).1,
     fun T h T' h' => (e1 T _ _ (hε T h)).trans ⟨fun ⟨T'', t, e⟩ => hUniqueT e (hε T' h') ▸ t, fun t => ⟨T', t, hε T' h'⟩⟩,
     fun W w => ⟨?_, fun h => ?_⟩, ?_, fun S' s => ?_⟩
   · rintro ⟨𝒮, s, rfl⟩
-    refine (hOrderAux _).2 ⟨⟨{F ∈ polynomialGrowthFunctions D μ₀ | ∃ f ∈ 𝒮, ∀ T μ, FieldInequalityAt ρ T μ → F μ = f T}, fun F h => h.1, Set.ext fun μ => ⟨?_, fun h => ?_⟩⟩,
+    refine (hOrderAux _).2 ⟨⟨{F ∈ polynomialGrowthFunctions D μ₀ | ∃ f ∈ 𝒮, ∀ T μ, IsSiegelLift ρ T μ → F μ = f T}, fun F h => h.1, Set.ext fun μ => ⟨?_, fun h => ?_⟩⟩,
       Subset.antisymm ?_ fun μ h => ⟨μ, h, eqv_refl4 D Γ μ⟩⟩
     · rintro ⟨T, t, rfl⟩
       exact ⟨hEpsMem T t.1, fun F ⟨_, f, b, e⟩ => (e T _ (hε T t.1)).trans (t.2 f b)⟩

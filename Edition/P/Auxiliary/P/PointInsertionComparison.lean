@@ -1,7 +1,7 @@
 /- Reading edition
-Proves a left commutation restriction for triple direct sums and combines exponent
-comparisons to bound an interval model plus a lifted subfamily by inserting a point model,
-with a squared spread penalty.
+Under a bound on the exponential value of Y in terms of Y.reindexRows J, insert a
+lifted point for a factor of spreadPenalty R G squared. Iterating n + 1 times gives
+the comparison for nonempty K, 0 < h ≤ s, ‖H.d l‖ ≤ R and s + πR ≤ G with R ≥ 0.
 -/
 
 module
@@ -43,42 +43,42 @@ theorem Le.iterate {A B C : Condition H K} (h₁ : Le F h s G c (A ⊞ C) (B ⊞
 
 variable [Nonempty K] {Y : Condition H K} {ι : Type} [Fintype ι] {J : ι → Y.O} {g : ℝ}
 
-theorem le_pointInsertion (k₀ : K) (hY : (leftBlankBlock H K).RatRestricts Y) (hg : Y.ex F h h h ≤ (Y.sub2 J).ex F h h h + Real.exp (g / h))
+theorem le_pointInsertion (k₀ : K) (hY : (leftBlankBlock H K).RatRestricts Y) (hg : Y.ex F h h h ≤ (Y.reindexRows J).ex F h h h + Real.exp (g / h))
     (hG : 0 < G) (hh : 0 < h) (hR : 0 ≤ R) (hd : ∀ l, ‖H.d l‖ ≤ R) :
-    Le F h s G (spreadPenalty R G ^ 2) (leftBlankBlock H K ⊞ (Y.sub2 J).liftIndex K) ((Y.sub2 J ⊞ (point2 H k₀ g).liftIndex K) ⊞ (Y.sub2 J).liftIndex K) := by
+    Le F h s G (spreadPenalty R G ^ 2) (leftBlankBlock H K ⊞ (Y.reindexRows J).liftIndex K) ((Y.reindexRows J ⊞ (point2 H k₀ g).liftIndex K) ⊞ (Y.reindexRows J).liftIndex K) := by
   have hc : 0 ≤ spreadPenalty R G ^ 2 := sq_nonneg _
   have h0 : (Y.toTensor3 h h).T ≠ 0 := fun e =>
-    (Real.exp_pos _).not_ge (((exp_le_ex_intervalModel F hh hh.le).trans (hY.ex_le F hh)).trans_eq (ite_eq_left e))
-  have hExLe : Y.ex F h h h ≤ (Y.sub2 J ⊞ point2 H k₀ g).ex F h h h :=
-    hg.trans (ex_pointToModel_eq F k₀ g hh ▸ add_ex_le_ex_add F (Y.sub2 J) (point2 H k₀ g) hh le_rfl)
-  have h1 : Le F h s G (spreadPenalty R G ^ 2) (Y.liftIndex K) ((point2 H k₀ g).liftIndex K ⊞ (Y.sub2 J).liftIndex K) :=
+    (Real.exp_pos _).not_ge (((exp_le_ex_leftBlankBlock F hh hh.le).trans (hY.ex_le F hh)).trans_eq (ite_eq_left e))
+  have hExLe : Y.ex F h h h ≤ (Y.reindexRows J ⊞ point2 H k₀ g).ex F h h h :=
+    hg.trans (ex_point2_eq F k₀ g hh ▸ add_ex_le_ex_add F (Y.reindexRows J) (point2 H k₀ g) hh le_rfl)
+  have h1 : Le F h s G (spreadPenalty R G ^ 2) (Y.liftIndex K) ((point2 H k₀ g).liftIndex K ⊞ (Y.reindexRows J).liftIndex K) :=
     ((le_liftIndex_of_ex_le F h0 hExLe hG hh hR hd).trans_restricts (liftIndex_add_restricts _ _) hc hG).trans_restricts (add_comm_restricts _ _) hc hG
-  have h2 := (sum_lift_sub_le_lift_sum_sub Y J hG).trans (h1.add_right2 (Y.sub2 J) hc hG) zero_le_one
+  have h2 := (sum_lift_sub_le_lift_sum_sub Y J hG).trans (h1.add_right2 (Y.reindexRows J) hc hG) zero_le_one
   rw [one_mul] at h2
   exact (hY.add_right2 _).trans_le2 ((h2.trans_restricts (add_comm_restricts _ _) hc hG).trans_restricts (add_assoc_symm_restricts _ _ _) hc hG) hG
 
-theorem scaledGermValuation (hY : (leftBlankBlock H K).RatRestricts Y) (hg : Y.ex F h h h ≤ (Y.sub2 J).ex F h h h + Real.exp (g / h))
+theorem iterated_pointInsertion_bound (hY : (leftBlankBlock H K).RatRestricts Y) (hg : Y.ex F h h h ≤ (Y.reindexRows J).ex F h h h + Real.exp (g / h))
     (hh : 0 < h) (hs : h ≤ s) (hR : 0 ≤ R) (hd : ∀ l, ‖H.d l‖ ≤ R) (hG : s + Real.pi * R ≤ G) (n : ℕ) :
     Real.exp (h * Real.log (n + 1) / G) * Real.exp (s * Real.log (Fintype.card K) / G) ≤ (spreadPenalty R G ^ 2) ^ (n + 1) *
       (Real.exp (h * Real.log (n + 1) / G) *
-        ((Y.sub2 J).ex F h s G + Real.exp (g / G) * Real.exp ((s - h) * Real.log (Fintype.card K) / G)) +
-        2 * ((Y.sub2 J).ex F h h G * Real.exp ((s - h) * Real.log (Fintype.card K) / G))) := by
+        ((Y.reindexRows J).ex F h s G + Real.exp (g / G) * Real.exp ((s - h) * Real.log (Fintype.card K) / G)) +
+        2 * ((Y.reindexRows J).ex F h h G * Real.exp ((s - h) * Real.log (Fintype.card K) / G))) := by
   obtain ⟨k₀⟩ := ‹Nonempty K›
   have hGPos : 0 < G := by nlinarith [Real.pi_pos]
-  have hV := (H.spread_stageFactor_le hh.le hs hR hd).trans hG
-  have key := (le_pointInsertion (s := s) k₀ hY hg hGPos hh hR hd).iterate (sq_nonneg _) hGPos (n + 1) ((Y.sub2 J).liftIndex K)
+  have hV := (H.spread_sidePos_le hh.le hs hR hd).trans hG
+  have key := (le_pointInsertion (s := s) k₀ hY hg hGPos hh hR hd).iterate (sq_nonneg _) hGPos (n + 1) ((Y.reindexRows J).liftIndex K)
   have hcard : (Fintype.card (Fin (n + 1)) : ℝ) = n + 1 := by simp
   have low : Real.exp (h * Real.log (n + 1) / G) * Real.exp (s * Real.log (Fintype.card K) / G) ≤
       (replicate2 (Fin (n + 1)) (leftBlankBlock H K)).ex F h s G := by
     rw [ex_replicate_eq F _ hGPos hh.le, hcard]
-    exact mul_le_mul_of_nonneg_left (exp_le_ex_intervalModel F hGPos (hh.le.trans hs)) (Real.exp_pos _).le
-  have hD := ex_lift_le (K := K) F (Y.sub2 J) hGPos hs
+    exact mul_le_mul_of_nonneg_left (exp_le_ex_leftBlankBlock F hGPos (hh.le.trans hs)) (Real.exp_pos _).le
+  have hD := ex_lift_le (K := K) F (Y.reindexRows J) hGPos hs
   have hp := ex_lift_le (K := K) F (point2 H k₀ g) hGPos hs
-  rw [ex_pointToModel_eq F k₀ g hGPos] at hp
-  have hX := (ex_add_le F (Y.sub2 J) ((point2 H k₀ g).liftIndex K) hGPos hV).trans (add_le_add le_rfl hp)
+  rw [ex_point2_eq F k₀ g hGPos] at hp
+  have hX := (ex_add_le F (Y.reindexRows J) ((point2 H k₀ g).liftIndex K) hGPos hV).trans (add_le_add le_rfl hp)
   have hC := mul_le_mul_of_nonneg_left hX (Real.exp_pos (h * Real.log (n + 1) / G)).le
   rw [← hcard, ← ex_replicate_eq F _ hGPos hh.le, hcard] at hC
-  refine low.trans ((((ratRestricts_trans _ _).ex_le F hGPos).trans ((ratRestricts_trans _ _).ex_le F hGPos)).trans (key.trans ?_))
+  refine low.trans ((((restricts_add_left _ _).ex_le F hGPos).trans ((restricts_add_left _ _).ex_le F hGPos)).trans (key.trans ?_))
   refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg (sq_nonneg _) _)
   refine (ex_add_le F _ _ hGPos hV).trans ((add_le_add (ex_add_le F _ _ hGPos hV) le_rfl).trans ?_)
   linarith

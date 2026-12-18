@@ -45,7 +45,7 @@ private theorem map_iterDeriv {S S' A K ι : Type} [CommRing S] [CommRing S'] [C
     simp only [iterDeriv, List.foldr_cons] at ih ⊢
     rw [hδ, ih]
 
-private theorem map_binaryValuesInput {S S' A K : Type} [CommRing S] [CommRing S'] [CommRing A] [CommRing K]
+private theorem map_jacobianDet {S S' A K : Type} [CommRing S] [CommRing S'] [CommRing A] [CommRing K]
     [Algebra S A] [Algebra S' K] (ρ : A →+* K) {n : ℕ} (δ' : Fin n → Derivation S A A)
     (δ : Fin n → Derivation S' K K) (hδ : ∀ i a, ρ (δ' i a) = δ i (ρ a)) (u : Fin n → A) :
     ρ (jacobianDet4 δ' u) = jacobianDet4 δ fun i => ρ (u i) := by
@@ -92,7 +92,7 @@ open AffineNormalCrossingReduction
 
 theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
   unfold AffineNormalCrossingReduction AffineNormalCrossingFrame
-  intro hLocal2 hOrthogonalCore hTorsionProd hCoreAux hLinearSolution hExistsSigma k _ _ V U s t squareCoords D ω κ h O hU ht hT5 hκ hD hh hO
+  intro hLocal2 hValuationCenter hLocalDiffBasis hCoreAux hLinearSolution hExistsSigma k _ _ V U s t squareCoords D ω κ h O hU ht hT5 hκ hD hh hO
   have hConstMem : ∀ c : k, algebraMap k V.K c ∈ O := algebraMap_mem_of_rat_mem O hO.1
   have hIntegralMem : ∀ f, (∀ x ∈ U.1, IsRegularAt2 x f) → f ∈ O := by
     intro f hf
@@ -105,10 +105,10 @@ theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
     | algebraMap r => exact hConstMem r
     | add x y _ _ hx hy => exact add_mem hx hy
     | mul x y _ _ hx hy => exact mul_mem hx hy
-  obtain ⟨x, hxU, hxClosure, O', hOPrime, hdom⟩ := hOrthogonalCore k V U O hU hIntegralMem
-  obtain ⟨I, hli, hISpan⟩ := hTorsionProd k V U s t x ht hxU
+  obtain ⟨x, hxU, hxClosure, O', hOPrime, hdom⟩ := hValuationCenter k V U O hU hIntegralMem
+  obtain ⟨I, hli, hISpan⟩ := hLocalDiffBasis k V U s t x ht hxU
   obtain ⟨p, hpMem, hpBasis⟩ := hCoreAux k V x hxClosure
-  obtain ⟨hx0, hxZero, hDThird⟩ := hD x hxClosure
+  obtain ⟨hx0, hdLocalEq, hDThird⟩ := hD x hxClosure
   set ρ := algebraMap (V.X.presheaf.stalk x) V.K with hRhoDef
   have hρ : Function.Injective ρ := IsFractionRing.injective (V.X.presheaf.stalk x) V.K
   have hfin : Module.finrank V.K Ω[V.K⁄k] = V.dim := Module.finrank_eq_of_rank_eq (hLinearSolution k V)
@@ -164,16 +164,16 @@ theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
       exact hInverse i j
     have h1 := hρ (hDetUnit.trans (map_one ρ).symm)
     exact IsUnit.of_mul_eq_one_right _ h1
-  obtain ⟨hxDom, ⟨e, he⟩, ⟨e', hRewrite31⟩⟩ := hh x hxU
-  obtain ⟨heNe, hDenNe3⟩ := div_ne_zero_iff.1 hxDom
+  obtain ⟨hQuotNeZero, ⟨e, he⟩, ⟨e', hRewrite31⟩⟩ := hh x hxU
+  obtain ⟨hhNeZero, hDenNe3⟩ := div_ne_zero_iff.1 hQuotNeZero
   have hUnitE : IsUnit e := by
     refine IsUnit.of_mul_eq_one e' (hρ ?_)
-    rw [map_mul, he, hRewrite31, mul_inv_cancel₀ hxDom, map_one]
+    rw [map_mul, he, hRewrite31, mul_inv_cancel₀ hQuotNeZero, map_one]
   have hRhoEq : ρ (e * hx0) = h := by
-    rw [map_mul, he, hxZero, div_mul_cancel₀ _ hDenNe3]
+    rw [map_mul, he, hdLocalEq, div_mul_cancel₀ _ hDenNe3]
   obtain ⟨u, hu, huSpec, huBound⟩ := hLocal2 (V.X.presheaf.stalk x) V.K ρ O' V.dim d' y p (e * hx0)
-    hdom hDual hpMem hunit (by rw [hRhoEq]; exact heNe) (isNormalCrossing_unit_mul hUnitE hDThird)
-  have hRhoBinary : ρ (jacobianDet4 d' u) = jacobianDet4 d fun i => ρ (u i) := map_binaryValuesInput ρ d' d hd' u
+    hdom hDual hpMem hunit (by rw [hRhoEq]; exact hhNeZero) (isNormalCrossing_unit_mul hUnitE hDThird)
+  have hRhoJacobianDet : ρ (jacobianDet4 d' u) = jacobianDet4 d fun i => ρ (u i) := map_jacobianDet ρ d' d hd' u
   refine ⟨I, d, fun i => ρ (u i), hdt, ?_, ?_, ?_⟩
   ·
     obtain ⟨_, -, hKappaX2⟩ := hκ x hxU
@@ -203,7 +203,7 @@ theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
     · exact Or.inl ⟨I l, by change ρ (u i) = _; rw [hl, hy]⟩
     · exact Or.inr ⟨L, hL, by change ρ (u i) = _; rw [hl, map_iterDeriv ρ d' d hd', hRhoEq]⟩
   · apply one_le_valuation_of_le hOPrime
-    rw [hRhoBinary] at huSpec huBound
+    rw [hRhoJacobianDet] at huSpec huBound
     rw [hRhoEq] at huBound
     have hu0 : ∀ i, ρ (u i) ≠ 0 := by
       intro i h0

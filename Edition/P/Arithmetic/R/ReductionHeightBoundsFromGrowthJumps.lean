@@ -81,7 +81,7 @@ theorem height_bounds_of_growth_lift {B : ℕ → ℕ} (hB : RationalPairAbove B
 
 def reductionDepthIndex (M₃ : ℕ → ℕ → ℕ) : ℕ → ℕ → ℕ := depthIndex levelBoundGrowth (fun g n => 4 * heightBoundConstant2 g (n + 1)) M₃
 
-theorem height_bound_of_nine_jumps {B : ℕ → ℕ} (hB : RationalPairAbove B) (S : AuxiliaryParameterEstimates) {M₃ : ℕ → ℕ → ℕ} (hA : SeparationWithHeights M₃) :
+theorem height_bound_of_nine_jumps {B : ℕ → ℕ} (hB : RationalPairAbove B) (S : ThetaHeightReductionSteps) {M₃ : ℕ → ℕ → ℕ} (hA : SeparationWithHeights M₃) :
     thetaHeightDiscriminantBound2 (reductionDepthIndex M₃) fun g n M d => jump2^[6] (jump2^[3] B) (g + n + M + d) :=
   theta_height_bound_of_inputs S (hB.good.jump_iterate_step_bounded 3) (height_bounds_of_growth_lift hB hA)
 

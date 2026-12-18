@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithBounds.Construction6.SumProductStateReduction2
 open MvPolynomial
 
-def shearMatrix {s : ℕ} (e : Fin s → ℕ) (P : IntPoly (s + 1)) : Polynomial (IntPoly s) :=
+def shearPoly {s : ℕ} (e : Fin s → ℕ) (P : IntPoly (s + 1)) : Polynomial (IntPoly s) :=
   finSuccEquiv ℤ s (aeval (Fin.cases (X 0) fun i => X i.succ + C (e i : ℤ) * X 0 :
     Fin (s + 1) → IntPoly (s + 1)) P)
 
@@ -21,41 +21,41 @@ def shearRingHom {s : ℕ} (e : Fin s → ℕ) : IntPoly (s + 1) →+* Polynomia
     (aeval (Fin.cases (X 0) fun i => X i.succ + C (e i : ℤ) * X 0 :
       Fin (s + 1) → IntPoly (s + 1))).toRingHom
 
-theorem shear_ring_hom_eq_shear_matrix {s : ℕ} (e : Fin s → ℕ) (P : IntPoly (s + 1)) : shearRingHom e P = shearMatrix e P :=
+theorem shear_ring_hom_eq_shear_matrix {s : ℕ} (e : Fin s → ℕ) (P : IntPoly (s + 1)) : shearRingHom e P = shearPoly e P :=
   rfl
 
 theorem fin_succ_equiv_const {s : ℕ} (c : ℤ) : finSuccEquiv ℤ s (C c) = Polynomial.C (C c) := by
   rw [finSuccEquiv_apply, eval₂Hom_C]
   rfl
 
-theorem shear_matrix_const {s : ℕ} (e : Fin s → ℕ) (c : ℤ) : shearMatrix e (C c) = Polynomial.C (C c) := by
-  rw [shearMatrix, aeval_C, MvPolynomial.algebraMap_eq, fin_succ_equiv_const]
+theorem shear_matrix_const {s : ℕ} (e : Fin s → ℕ) (c : ℤ) : shearPoly e (C c) = Polynomial.C (C c) := by
+  rw [shearPoly, aeval_C, MvPolynomial.algebraMap_eq, fin_succ_equiv_const]
 
-theorem shear_matrix_x_zero {s : ℕ} (e : Fin s → ℕ) : shearMatrix e (X 0) = Polynomial.X := by
-  rw [shearMatrix, aeval_X, Fin.cases_zero, finSuccEquiv_X_zero]
+theorem shear_matrix_x_zero {s : ℕ} (e : Fin s → ℕ) : shearPoly e (X 0) = Polynomial.X := by
+  rw [shearPoly, aeval_X, Fin.cases_zero, finSuccEquiv_X_zero]
 
 theorem shear_matrix_x_succ {s : ℕ} (e : Fin s → ℕ) (i : Fin s) :
-    shearMatrix e (X i.succ) = Polynomial.C (X i) + Polynomial.C (C (e i : ℤ)) * Polynomial.X := by
-  rw [shearMatrix, aeval_X, Fin.cases_succ, map_add, map_mul, finSuccEquiv_X_succ, finSuccEquiv_X_zero,
+    shearPoly e (X i.succ) = Polynomial.C (X i) + Polynomial.C (C (e i : ℤ)) * Polynomial.X := by
+  rw [shearPoly, aeval_X, Fin.cases_succ, map_add, map_mul, finSuccEquiv_X_succ, finSuccEquiv_X_zero,
     fin_succ_equiv_const]
 
 theorem nat_degree_shear_matrix_x_le_one {s : ℕ} (e : Fin s → ℕ) (j : Fin (s + 1)) :
-    (shearMatrix e (X j)).natDegree ≤ 1 := by
+    (shearPoly e (X j)).natDegree ≤ 1 := by
   refine Fin.cases ?_ (fun i => ?_) j
   · rw [shear_matrix_x_zero]
     exact Polynomial.natDegree_X_le
   · rw [shear_matrix_x_succ, add_comm]
     exact Polynomial.natDegree_linear_le
 
-theorem coeff_one_shear_matrix_x_zero {s : ℕ} (e : Fin s → ℕ) : (shearMatrix e (X 0)).coeff 1 = 1 := by
+theorem coeff_one_shear_matrix_x_zero {s : ℕ} (e : Fin s → ℕ) : (shearPoly e (X 0)).coeff 1 = 1 := by
   rw [shear_matrix_x_zero, Polynomial.coeff_X_one]
 
 theorem coeff_one_shear_matrix_x_succ {s : ℕ} (e : Fin s → ℕ) (i : Fin s) :
-    (shearMatrix e (X i.succ)).coeff 1 = C (e i : ℤ) := by
+    (shearPoly e (X i.succ)).coeff 1 = C (e i : ℤ) := by
   simp [shear_matrix_x_succ]
 
 theorem shear_matrix_eq_sum_support {s : ℕ} (e : Fin s → ℕ) (H : IntPoly (s + 1)) :
-    shearMatrix e H = ∑ a ∈ H.support, Polynomial.C (C (H.coeff a)) * ∏ j, shearMatrix e (X j) ^ a j := by
+    shearPoly e H = ∑ a ∈ H.support, Polynomial.C (C (H.coeff a)) * ∏ j, shearPoly e (X j) ^ a j := by
   rw [← shear_ring_hom_eq_shear_matrix]
   conv_lhs => rw [H.as_sum]
   simp only [map_sum, monomial_eq, map_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _,
@@ -78,7 +78,7 @@ theorem prod_pow_degree_and_top_coeff {R ι : Type} [CommRing R] (S : Finset ι)
     simpa using congrArg (· * _) (Polynomial.coeff_pow_of_natDegree_le (m := a j) (hg j))
 
 theorem prod_coeff_one_shear_matrix_x_pow {s : ℕ} (e : Fin s → ℕ) (a : Fin (s + 1) →₀ ℕ) :
-    ∏ j, (shearMatrix e (X j)).coeff 1 ^ a j = C (∏ i, (e i : ℤ) ^ a i.succ) := by
+    ∏ j, (shearPoly e (X j)).coeff 1 ^ a j = C (∏ i, (e i : ℤ) ^ a i.succ) := by
   simp [Fin.prod_univ_succ, coeff_one_shear_matrix_x_zero, coeff_one_shear_matrix_x_succ]
 
 theorem sum_eq_zero_add_tail_sum {s : ℕ} (a : Fin (s + 1) →₀ ℕ) :
@@ -94,12 +94,12 @@ theorem eval_monomial_tail {s : ℕ} (e : Fin s → ℕ) (a : Fin (s + 1) →₀
   simp [eval_monomial, Finsupp.prod_fintype, Finsupp.tail_apply]
 
 theorem shear_matrix_degree_and_top_coeff {s : ℕ} (e : Fin s → ℕ) (H : IntPoly (s + 1)) :
-    (shearMatrix e H).natDegree ≤ H.totalDegree ∧
-      (shearMatrix e H).coeff H.totalDegree = C (eval (fun i => (e i : ℤ)) (dehomogenizedTopPart H)) := by
+    (shearPoly e H).natDegree ≤ H.totalDegree ∧
+      (shearPoly e H).coeff H.totalDegree = C (eval (fun i => (e i : ℤ)) (dehomogenizedTopPart H)) := by
   classical
-  have key (a : Fin (s + 1) →₀ ℕ) : (∏ j, shearMatrix e (X j) ^ a j).natDegree ≤ ∑ j, a j ∧
-      (∏ j, shearMatrix e (X j) ^ a j).coeff (∑ j, a j) = C (∏ i, (e i : ℤ) ^ a i.succ) := by
-    obtain ⟨h1, h2⟩ := prod_pow_degree_and_top_coeff Finset.univ (fun j => shearMatrix e (X j)) a
+  have key (a : Fin (s + 1) →₀ ℕ) : (∏ j, shearPoly e (X j) ^ a j).natDegree ≤ ∑ j, a j ∧
+      (∏ j, shearPoly e (X j) ^ a j).coeff (∑ j, a j) = C (∏ i, (e i : ℤ) ^ a i.succ) := by
+    obtain ⟨h1, h2⟩ := prod_pow_degree_and_top_coeff Finset.univ (fun j => shearPoly e (X j)) a
       (nat_degree_shear_matrix_x_le_one e)
     exact ⟨h1, h2.trans (prod_coeff_one_shear_matrix_x_pow e a)⟩
   have hsum (a : Fin (s + 1) →₀ ℕ) : (a.sum fun _ k => k) = ∑ j, a j :=
@@ -149,7 +149,7 @@ theorem dehomogenized_top_part_ne_zero {s : ℕ} (H : IntPoly (s + 1)) (hH : H �
 
 theorem exists_bounded_shear_leading_coeff_const {s : ℕ} (H : IntPoly (s + 1)) (hH : H ≠ 0) :
     ∃ (e : Fin s → ℕ) (h₀ : ℤ), (∀ i, e i ≤ H.totalDegree) ∧ h₀ ≠ 0 ∧
-    (shearMatrix e H).leadingCoeff = C h₀ := by
+    (shearPoly e H).leadingCoeff = C h₀ := by
   classical
   set D := H.totalDegree
   obtain ⟨x, hxS, hxProperty⟩ : ∃ x : Fin s → ℤ,
@@ -162,14 +162,14 @@ theorem exists_bounded_shear_leading_coeff_const {s : ℕ} (H : IntPoly (s + 1))
   choose k hk hkx using fun i => Finset.mem_image.1 (hxS i)
   obtain rfl : x = fun i => (k i : ℤ) := funext fun i => (hkx i).symm
   obtain ⟨h1, h2⟩ := shear_matrix_degree_and_top_coeff k H
-  have hc : (shearMatrix k H).coeff D ≠ 0 := by
+  have hc : (shearPoly k H).coeff D ≠ 0 := by
     rw [h2]
     exact fun h => hxProperty (C_injective (Fin s) ℤ (by rw [h, map_zero]))
   refine ⟨k, _, fun i => Nat.lt_succ_iff.1 (Finset.mem_range.1 (hk i)), hxProperty, ?_⟩
   rw [Polynomial.leadingCoeff, le_antisymm h1 (Polynomial.le_natDegree_of_ne_zero hc), h2]
 
 theorem eval_shear_matrix_eq_aeval {s : ℕ} (e : Fin s → ℕ) (P : IntPoly (s + 1)) (t : Fin (s + 1) → ℚ) :
-    (shearMatrix e P).eval₂ (aeval fun i => t i.succ - e i * t 0).toRingHom (t 0) = aeval t P := by
+    (shearPoly e P).eval₂ (aeval fun i => t i.succ - e i * t 0).toRingHom (t 0) = aeval t P := by
   have h : (Polynomial.eval₂RingHom (aeval fun i => t i.succ - e i * t 0).toRingHom
       (t 0)).comp (shearRingHom e) = (aeval t).toRingHom := by
     refine MvPolynomial.ringHom_ext (fun c => ?_) fun j => Fin.cases ?_ (fun i => ?_) j
@@ -237,11 +237,11 @@ theorem small_shear_variable {X b s : ℕ} (e : Fin s → ℕ) (hX : 2 ≤ X) (h
 
 theorem small_shear_matrix_and_nat_degree_le (hSC : SmallPolyClosure) {X b s : ℕ} (e : Fin s → ℕ) (P : IntPoly (s + 1))
     (hX : 2 ≤ X) (he : ∀ i, e i ≤ b) (hP : Small2 X b P) :
-    HasSmallCoefficientsAndDegree X (b + b * (b + 1)) (shearMatrix e P) ∧ (shearMatrix e P).natDegree ≤ b := by
+    HasSmallCoefficientsAndDegree X (b + b * (b + 1)) (shearPoly e P) ∧ (shearPoly e P).natDegree ≤ b := by
   have hsub := (hSC (Fin (s + 1)) X b (b + 1) P P hX).2.2.2.2.2 (Fin (s + 1)) _ hP
     (small_shear_variable e hX he)
-  have hShearDegree : (shearMatrix e P).natDegree ≤ b := by
-    rw [shearMatrix, natDegree_finSuccEquiv]
+  have hShearDegree : (shearPoly e P).natDegree ≤ b := by
+    rw [shearPoly, natDegree_finSuccEquiv]
     exact (degreeOf_le_totalDegree _ 0).trans
       ((total_degree_aeval_le_of_degree_le_one _ (total_degree_shear_variable_le_one e) P).trans hP.1)
   exact ⟨⟨hShearDegree.trans (Nat.le_add_right _ _), small_coeff_fin_succ_equiv hsub⟩, hShearDegree⟩

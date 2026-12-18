@@ -1,7 +1,7 @@
 /- Reading edition
-States propositions that Artin L-functions built from local Euler factors equal entire
-functions with nonreal zeros on the critical line, optionally divided by an auxiliary
-entire factor trivial in dimension one.
+States zero restrictions for the entire factors of Dedekind zeta and Artin Euler products after accounting
+for the pole at 1. Every numerator zero in Re(s) > 0 must lie on the critical line. The factored Artin version
+imposes this on every zero of its additional denominator and sets that factor equal to 1 in dimension one.
 -/
 
 module

@@ -46,7 +46,7 @@ theorem up_injective (hf : Function.Injective f) (he : ∀ v, e v ≠ 0) : Funct
   rw [up_apply_image hf, up_apply_image hf] at this
   exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero (he v)) this
 
-theorem exists_up_of_ne_zero [Finite σ] (hf : Function.Injective f) {b : τ →₀ ℕ} (h0 : ∀ w ∉ Set.range f, b w = 0)
+theorem exists_up_of_support_and_dvd [Finite σ] (hf : Function.Injective f) {b : τ →₀ ℕ} (h0 : ∀ w ∉ Set.range f, b w = 0)
     (hd : ∀ v, e v ∣ b (f v)) : ∃ a, up f e a = b := by
   choose a ha using hd
   refine ⟨Finsupp.equivFunOnFinite.symm a, Finsupp.ext fun w => ?_⟩

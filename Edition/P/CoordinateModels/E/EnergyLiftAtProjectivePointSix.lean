@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs an energy lift from an indicator lift on a containing measurable set and
-identifies its shifted value at six through interpolation and a weight cutoff.
+From an indicator lift on a measurable set containing the window, use a Cauchy limit and
+a change of coordinates to lift the tent weight and match the cut at 6 on uniform pairs.
 -/
 
 module
@@ -15,45 +15,45 @@ open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : WeightedSupportSystem W} {η l η' l' :
     ℝ} {G : LevelFunction W j} [W.IsDense]
 
-theorem exists_energy_lift_at_six (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.Orthogonal2 p η l)
-    (hG : Good D η l j G) (h' : PrimeCoordinates.Orthogonal2 p η' l') {S : Set ℝ}
-    (hS : MeasurableSet S) (hA : joinShiftedUnit η' l' ⊆ S) {x : LevelFunction W (j + 1)}
+theorem exists_tentWeight_lift_at_six (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.WindowParams p η l)
+    (hG : Good D η l j G) (h' : PrimeCoordinates.WindowParams p η' l') {S : Set ℝ}
+    (hS : MeasurableSet S) (hA : scaleWindow η' l' ⊆ S) {x : LevelFunction W (j + 1)}
     (hx : O.Lift l'.toNNReal (S.indicator fun _ => l'.toNNReal) x) :
-    ∃ q, O.Lift (upperThreshold η' l') (energy η' l') q ∧ ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) →
-      cut2 W (doubleLowerThreshold η' l') (fibreInterp p (zeroTwoThreePoints p) (component2 x (fun E =>
+    ∃ q, O.Lift (upperThreshold η' l') (tentWeight η' l') q ∧ ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) →
+      cut2 W (doubleLowerThreshold η' l') (fibreInterp p (zeroTwoThreePoints p) (projectivePairSum x (fun E =>
           l'.toNNReal • G.up (j + 1) E) E₁ E₂) (6 : ZMod p)) =
-        component2 q (fun E => upperThreshold η' l' • G.up (j + 1) E) E₁ E₂ (6 : ZMod p) := by
+        projectivePairSum q (fun E => upperThreshold η' l' • G.up (j + 1) E) E₁ E₂ (6 : ZMod p) := by
   obtain ⟨branchWeights, hBranchWeights, hb⟩ := PrimeCoordinates.DigitPartitions.exists_branchWeights h'
   obtain ⟨g, hg⟩ := PrimeCoordinates.DigitPartitions.exists_base (j := j) h
   have hu := TaggedMatrixLimits2.saturated_of_lift_base h hG hb hS hx hg
-  obtain ⟨Φ, hΦ⟩ := TaggedMatrixLimits2.exists_limit_of_cauchy h hG h' hb hS hA hu
+  obtain ⟨Φ, hΦ⟩ := TaggedMatrixLimits2.exists_hasTaggedMatrixLimit h hG h' hb hS hA hu
   have hq := hΦ.lift h hG h' hu
   refine ⟨_, hq, fun E₁ E₂ hE => ?_⟩
-  have hDigitAux := PrimeCoordinates.DigitPartitions.nondegenerate_basis_pair g zero_ne_one
-  have base := hq.box_add_rows_eq_of_projective_direction h hG hDigitAux _
+  have hBasePair := PrimeCoordinates.DigitPartitions.nondegenerate_basis_pair g zero_ne_one
+  have base := hq.box_add_rows_eq_of_projective_direction h hG hBasePair _
       (PrimeCoordinates.DigitPartitions.isUnit_pencilMatrix h) (6 : ZMod p)
     ((PrimeCoordinates.DigitPartitions.digit_zero_cast_val 6).trans ((mul_one _).symm.trans
-        (congrArg _ PrimeCoordinates.DigitPartitions.slotCompression_zero_one.symm)))
+        (congrArg _ PrimeCoordinates.DigitPartitions.basePDigit_zero_one.symm)))
   have fix : Invariant2 (PrimeCoordinates.DigitPartitions.inputCoord p j 0) (stabilizerProj
       (PrimeCoordinates.DigitPartitions.inputCoord p j 0) Φ) := (subcone_projection_estimates
       (stabilizer_fixed_closed_subcone _).1 (stabilizer_fixed_closed_subcone _).2 Φ).1
-  rw [hg.stepIntegral_eq_zero, hg.ratio_pencilMatrix_one, (orbit_extension_eqv_and_base
-      (PrimeCoordinates.DigitPartitions.generalPosition_inputCoord 0).exists_uniform_multiplier_of_lifts fix).2,
+  rw [hg.coordLinearCombination_pencil_zero, hg.coordLinearCombination_pencil_one, (orbit_extension_eqv_and_base
+      (PrimeCoordinates.DigitPartitions.generalPosition_inputCoord 0).uniform fix).2,
       box_comm, ← hΦ.split h hG] at base
-  obtain ⟨σ, hσ⟩ := PrimeCoordinates.DigitPartitions.exists_renaming_of_fiberCount_eq hDigitAux hE
-  obtain rfl : rename2 σ (evenLinearForm (survives g 0)) = E₁ := funext fun ω => congrArg Prod.fst (congrFun hσ ω)
-  obtain rfl : rename2 σ (evenLinearForm (survives g 1)) = E₂ := funext fun ω => congrArg Prod.snd (congrFun hσ ω)
+  obtain ⟨σ, hσ⟩ := PrimeCoordinates.DigitPartitions.exists_renaming_of_uniform hBasePair hE
+  obtain rfl : rename2 σ (evenLinearForm (basisImage g 0)) = E₁ := funext fun ω => congrArg Prod.fst (congrFun hσ ω)
+  obtain rfl : rename2 σ (evenLinearForm (basisImage g 1)) = E₂ := funext fun ω => congrArg Prod.snd (congrFun hσ ω)
   have move : ∀ {x : LevelFunction W (j + 1)} (c : ℝ≥0), Eqv x → ∀ s : OnePoint (ZMod p),
-      σ • component2 x (fun E => c • G.up (j + 1) E) (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) s =
-        component2 x (fun E => c • G.up (j + 1) E) (rename2 σ (evenLinearForm (survives g 0))) (rename2 σ
-            (evenLinearForm (survives g 1))) s := fun c hx s => by
-    obtain ⟨u, u', -⟩ := nondegenerate_pair_iff.1 (nondegenerate_shear hDigitAux s).1
-    rw [component2, smul_box2, hx σ _ u, (PrimeCoordinates.DigitPartitions.symmetric_smul
+      σ • projectivePairSum x (fun E => c • G.up (j + 1) E) (evenLinearForm (basisImage g 0)) (evenLinearForm (basisImage g 1)) s =
+        projectivePairSum x (fun E => c • G.up (j + 1) E) (rename2 σ (evenLinearForm (basisImage g 0))) (rename2 σ
+            (evenLinearForm (basisImage g 1))) s := fun c hx s => by
+    obtain ⟨u, u', -⟩ := uniform_pair_iff.1 (nondegenerate_shear hBasePair s).1
+    rw [projectivePairSum, smul_box2, hx σ _ u, (PrimeCoordinates.DigitPartitions.symmetric_smul
         (PrimeCoordinates.DigitPartitions.symmetric_up h hG) c).eqv σ _ u']
     cases s <;> rfl
-  rw [← move _ hq.symmetric2.eqv, ← (hΦ.cut (hΦ.perm_apply_eq_of_fixes_torsion h hG)).trans base,
+  rw [← move _ hq.symmetric2.eqv, ← (hΦ.cut (hΦ.invariant_digitCoordPair h hG)).trans base,
     smul_weight_cut σ (hu.fix.fixed_by_finite_coord_stabilizer (PrimeCoordinates.DigitPartitions.generalPosition_pair
-        zero_ne_one).exists_uniform_multiplier_of_lifts.1), smul_projective_op]
+        zero_ne_one).uniform.1), smul_projective_op]
   simp only [move _ hx.symmetric2.eqv]
 
 end AuxiliaryTheory.CoordinateModels

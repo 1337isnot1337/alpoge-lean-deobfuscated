@@ -1,6 +1,11 @@
 /- Reading edition
-Proves the coordinate shift law by writing a row update as left multiplication by a
-determinant-one row shear matrix and applying left invariance with the shear base law.
+A row update `w.updateRow α (w α + c • w γ)` is left multiplication by the row shear
+matrix `rowShear3 α γ c`, which has determinant one when `α ≠ γ`. The frame statement
+`frame_row_shear_of_shear_base` then follows from the assumed left invariance input and
+the assumed shear base law. Neither input is proved here.
+Warning: `rowShear3` is a general row shear matrix over any commutative ring. The
+namespaces `WittVectors` and `WittCoordinates2` state no Witt vector construction in
+this file.
 -/
 
 module
@@ -14,7 +19,7 @@ public import P.Auxiliary.O.OrthogonalBoxCommutation
 open scoped NNReal
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 
 namespace FrameRowShearOfShearBase
 
@@ -42,12 +47,12 @@ theorem update_row_add_smul_eq_shear_mul {R σ A : Type} [CommRing R] [Fintype �
 end FrameRowShearOfShearBase
 
 theorem frame_row_shear_of_shear_base : FrameRowShearOfShearBase := by
-  intro hN hSqrtBound hSB p _ _ W n ζ ξ κ hn hp hex hPushforward hT hU A σ _ _ _ _ Z w a α γ i χ hPowNeZero fibreInterpInt hw hComp
+  intro hN hLeftInvariance hSB p _ _ W n ζ ξ κ hn hp hex hPushforward hT hU A σ _ _ _ _ Z w a α γ i χ hAlphaNeGamma fibreInterpInt hw hComp
   rw [FrameRowShearOfShearBase.update_row_add_smul_eq_shear_mul]
-  refine hSqrtBound hN p W n ζ ξ κ hn hp hex hPushforward hT (FrameRowShearOfShearBase.rowShear3 α γ ((p : WittRing2 p) ^ i * χ)) a ?_ ?_ Z w fibreInterpInt hw
-  · rw [FrameRowShearOfShearBase.det_row_shear hPowNeZero]
+  refine hLeftInvariance hN p W n ζ ξ κ hn hp hex hPushforward hT (FrameRowShearOfShearBase.rowShear3 α γ ((p : WittRing2 p) ^ i * χ)) a ?_ ?_ Z w fibreInterpInt hw
+  · rw [FrameRowShearOfShearBase.det_row_shear hAlphaNeGamma]
     exact isUnit_one
   · intro E hE
-    exact hSB hN p W n ζ ξ κ hn hp hex hPushforward hT hU E a α γ i χ hPowNeZero hE hComp
+    exact hSB hN p W n ζ ξ κ hn hp hex hPushforward hT hU E a α γ i χ hAlphaNeGamma hE hComp
 
 end ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors

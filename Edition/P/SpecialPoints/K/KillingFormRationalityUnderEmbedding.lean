@@ -11,10 +11,10 @@ import P.PureShimura.A.AutomorphismsAndCongruenceTransfer
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.MatrixSubspaceSizeProperties
-open PureShimura2 PureShimura2.Datum2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.logDisc Submodule
+namespace PureShimuraBounds2.ThetaCoordinateBounds.MatrixSubspaceSizeProperties
+open PureShimura2 PureShimura2.Datum2 Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.logDisc Submodule
 open Module.End (eigenspace mem_eigenspace_iff)
-open scoped PureShimura2.N.hBound6
+open scoped PureShimura2.N.NilpotentOrbitDegeneration
 variable {H D : Datum2} {φ : Matrix (Fin D.n) (Fin H.n) ℚ}
 
 theorem embed2 {m : ℕ} (S : Subfield ℂ) (ρ : Vec2 H.n ℂ →ₗ[ℂ] SquareMatrix m ℂ) (h : ∀ u v, ρ (ad H.L ℂ u *ᵥ v) = ρ u * ρ v - ρ v * ρ u) {y : Vec2 H.n ℂ}
@@ -94,14 +94,14 @@ theorem killing_form_pullback_proportional : realizedFrameIdentities := fun H D 
     rw [← mul_assoc, ← mul_assoc, e, ← neg_inj, ← neg_mul (_ * _) ω, ← ad_transpose_killing, mul_assoc _ _ ω, e, Matrix.mul_assoc _ φ, a,
       ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, a, transpose_mul, Matrix.mul_assoc φᵀ,
       Matrix.mul_assoc φᵀ _ᵀ, ad_transpose_killing, Matrix.mul_neg, Matrix.neg_mul])
-  obtain ⟨r, f, p, f1, -⟩ := PureShimura2.hPowDiv2.A.exists_orthogonal_projector_decomposition H
+  obtain ⟨r, f, p, f1, -⟩ := PureShimura2.SubdataAndModularForms.A.exists_orthogonal_projector_decomposition H
   obtain ⟨i, n⟩ : ∃ i, f i *ᵥ H.y₀ ≠ 0 := by_contra fun k => s.1 (by
     rw [← one_mulVec H.y₀, ← f1, sum_mulVec]; exact Finset.sum_eq_zero fun i _ => by_contra fun n => k ⟨i, n⟩)
-  obtain ⟨c, hc⟩ := (p i).2.2.2 _ (hDivMulLe.GaloisTransferData.centralizer_cast_slot w)
+  obtain ⟨c, hc⟩ := (p i).2.2.2 _ (ModularFunctionBounds.GaloisTransferData.centralizer_cast_slot w)
   have hAdCube : ad H.L ℝ (f i *ᵥ H.y₀) ^ 3 = -ad H.L ℝ (f i *ᵥ H.y₀) := by
     rw [(p i).1.ad, Commute.mul_pow ((p i).1 _).symm, H.mem.1, pow_three, (p i).2.1, (p i).2.1, mul_neg]
   have hNilp := (height_bound_of_offdiag EntrywiseAnalyticAt.P.base_point_mem_domain).cartanForm_pos n
-  rw [hDivMulLe.SameWeightHeightLe.localForm_eq_neg_killing_of_commute (show ad H.L ℝ H.y₀ *ᵥ _ = 0 by rw [mulVec_mulVec, (p i).1, ← mulVec_mulVec, ad_mulVec_self, mulVec_zero])] at hNilp
+  rw [ModularFunctionBounds.SameWeightHeightLe.localForm_eq_neg_killing_of_commute (show ad H.L ℝ H.y₀ *ᵥ _ = 0 by rw [mulVec_mulVec, (p i).1, ← mulVec_mulVec, ad_mulVec_self, mulVec_zero])] at hNilp
   replace hc : realMatrix ω *ᵥ f i *ᵥ H.y₀ = c • f i *ᵥ H.y₀ := by rw [mulVec_mulVec, hc, smul_mulVec]
   generalize f i *ᵥ H.y₀ = y at n hAdCube hNilp hc
   obtain ⟨q, h⟩ := hBoxBound2 a hAdCube
@@ -109,14 +109,14 @@ theorem killing_form_pullback_proportional : realizedFrameIdentities := fun H D 
   rw [realMatrix_one, one_mulVec] at h'
   replace h : y ⬝ᵥ ((realMatrix φ)ᵀ * PureShimura2.killingMatrix2 D.L ℝ * realMatrix φ) *ᵥ y = q := by
     rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec y, vecMul_transpose, h]
-  rw [← hDivMulLe.SameWeightHeightLe.realMatrix_killingMatrix, show (realMatrix φ)ᵀ = realMatrix φᵀ from rfl, ← ratMatrixToReal_mul,
-    ← ratMatrixToReal_mul, ← e, ratMatrixToReal_mul, hDivMulLe.SameWeightHeightLe.realMatrix_killingMatrix, ← mulVec_mulVec, hc, mulVec_smul, dotProduct_smul, h'] at h
+  rw [← ModularFunctionBounds.SameWeightHeightLe.realMatrix_killingMatrix, show (realMatrix φ)ᵀ = realMatrix φᵀ from rfl, ← ratMatrixToReal_mul,
+    ← ratMatrixToReal_mul, ← e, ratMatrixToReal_mul, ModularFunctionBounds.SameWeightHeightLe.realMatrix_killingMatrix, ← mulVec_mulVec, hc, mulVec_smul, dotProduct_smul, h'] at h
   obtain rfl : c = (q / q' : ℚ) := by
     rw [Rat.cast_div]; exact eq_div_of_mul_eq (h' ▸ neg_ne_zero.1 hNilp.ne') h
   refine ⟨q / q', ?_⟩
-  rw [← e, show ω = (q / q') • 1 from sub_eq_zero.1 (by_contra fun z => n (Top.KernelBound.injective_realCast_of_ker (LinearMap.ker_eq_bot.2 (hDivMulLe.SameWeightHeightLe.mulVec_injective_of_ne_zero s
-    (hDivMulLe.SameWeightHeightLe.sub_mem3 w fun x => by simp) z)) (show realMatrix _ *ᵥ y = realMatrix _ *ᵥ 0 by
-      rw [sub_eq_add_neg, ← neg_smul, hDivMulLe.SameWeightHeightLe.cast_add7, hDivMulLe.SameWeightHeightLe.cast_smul6, realMatrix_one, add_mulVec, hc, smul_mulVec, one_mulVec, mulVec_zero,
+  rw [← e, show ω = (q / q') • 1 from sub_eq_zero.1 (by_contra fun z => n (Top.KernelBound.injective_realCast_of_ker (LinearMap.ker_eq_bot.2 (ModularFunctionBounds.SameWeightHeightLe.mulVec_injective_of_ne_zero s
+    (ModularFunctionBounds.SameWeightHeightLe.sub_mem3 w fun x => by simp) z)) (show realMatrix _ *ᵥ y = realMatrix _ *ᵥ 0 by
+      rw [sub_eq_add_neg, ← neg_smul, ModularFunctionBounds.SameWeightHeightLe.cast_add7, ModularFunctionBounds.SameWeightHeightLe.cast_smul6, realMatrix_one, add_mulVec, hc, smul_mulVec, one_mulVec, mulVec_zero,
         Rat.cast_neg, neg_smul, add_neg_cancel]))), mul_smul_comm, mul_one]
 
-end PureShimuraBounds2.hBetaLe5.MatrixSubspaceSizeProperties
+end PureShimuraBounds2.ThetaCoordinateBounds.MatrixSubspaceSizeProperties

@@ -39,14 +39,14 @@ variable {g : ActionDatum}
 open Classical in
 def act5 (γ : SubFamily g) (v : Point3 g) : Point3 g := if v ∈ g.X then g.a γ v else v
 theorem act_of_mem (γ : SubFamily g) {v : Point3 g} (h : v ∈ g.X) : act5 γ v = g.a γ v := if_pos h
-def bounded_descent_of_flatness (_ : SubFamily g) (v : Point3 g) : Prop := v ∈ g.X
+def InDomain (_ : SubFamily g) (v : Point3 g) : Prop := v ∈ g.X
 def repMatrix (R : Type) [CommRing R] (γ : SubFamily g) : MatrixFamily g R := (g.ρ γ).map (Int.cast : ℤ → R)
 def conjAction3 (R : Type) [CommRing R] (γ : SubFamily g) (b : MatrixFamily g R) : MatrixFamily g R := repMatrix R γ * b * repMatrix R γ⁻¹
 def IsInvariantPoint (v : Point3 g) (y : MatrixFamily g ℂ) : Prop := (1 - g.E) * g.AdmissibleSubspaceSequence.map (MvPolynomial.eval v) * y * g.E = 0
 def ev (v : Point3 g) (a : MatrixFamily g ℂ) : MatrixFamily g ℂ :=
   (1 - g.E) * g.AdmissibleSubspaceSequence.map (MvPolynomial.eval v) * a * g.WeightControlled.map (MvPolynomial.eval v) * g.E
-def ActionCocycleIdentities : Prop := ∀ (g : ActionDatum) (v : Point3 g), act5 1 v = v ∧ ∀ γ : SubFamily g, bounded_descent_of_flatness γ v → AnalyticAt ℂ (act5 γ) v ∧ True ∧ True ∧
-  ∀ γ' : SubFamily g, bounded_descent_of_flatness γ' (act5 γ v) ∧ act5 (γ' * γ) v = act5 γ' (act5 γ v)
+def ActionCocycleIdentities : Prop := ∀ (g : ActionDatum) (v : Point3 g), act5 1 v = v ∧ ∀ γ : SubFamily g, InDomain γ v → AnalyticAt ℂ (act5 γ) v ∧ True ∧ True ∧
+  ∀ γ' : SubFamily g, InDomain γ' (act5 γ v) ∧ act5 (γ' * γ) v = act5 γ' (act5 γ v)
 theorem action_identities_hold : ActionCocycleIdentities := fun g v => ⟨by
   by_cases h : v ∈ g.X
   exacts [(act_of_mem 1 h).trans (g.law v h).1, if_neg h], fun γ h => by
@@ -58,7 +58,7 @@ structure Uniform2 (g : ActionDatum) (m : Type) [Fintype m] where
   Ω : Set (Point3 g)
   x : Point3 g → m → ℂ
   isOpen : IsOpen Ω
-  boundary_condition_of_approx : ∀ γ ∈ Γ, ∀ v ∈ Ω, bounded_descent_of_flatness γ v
+  boundary_condition_of_approx : ∀ γ ∈ Γ, ∀ v ∈ Ω, InDomain γ v
   exists_stabilize_of_monotone : ∀ γ ∈ Γ, ∀ v ∈ Ω, act5 γ v ∈ Ω ∧ x (act5 γ v) = x v
   hAnalytic2 : AnalyticOnNhd ℂ x Ω
   theta_tangent_eq_zero_of_proportional : ∀ v ∈ Ω, ∃ f : archimedeanSum g → m, Function.Injective (fderiv ℂ (fun y p => x y (f p)) v)
@@ -95,7 +95,7 @@ def exists_two_coordinate_family (U : Uniform2 g m) (Q : DefiningMatrices d (m �
   {p | ∃ σ : (d → ℂ) → StepFiber g e, AnalyticAt ℂ σ p.1 ∧ σ p.1 = p.2 ∧ ∀ᶠ w in 𝓝 p.1, MatchedBasic U Q w (σ w)}
 structure IsEquivariantSheetCover (h : MvPolynomial d ℂ) (S : Set (ParameterFiberPair g d e)) (Γ : Subgroup (SubFamily g)) : Prop where
   ne : h ≠ 0
-  mem : ∀ p ∈ S, MvPolynomial.eval p.1 h ≠ 0 ∧ ∀ γ ∈ Γ, bounded_descent_of_flatness γ p.2.1
+  mem : ∀ p ∈ S, MvPolynomial.eval p.1 h ≠ 0 ∧ ∀ γ ∈ Γ, InDomain γ p.2.1
   exists_stabilize_of_monotone : ∀ γ ∈ Γ, ∀ p ∈ S, (p.1, actFiber γ p.2) ∈ S
   loc : ∀ w0, MvPolynomial.eval w0 h ≠ 0 → ∃ r > 0, ∃ 𝓑 : Set ((d → ℂ) → StepFiber g e), 𝓑.Finite ∧
     (∀ σ ∈ 𝓑, AnalyticOnNhd ℂ σ (Metric.ball w0 r) ∧ ∀ w ∈ Metric.ball w0 r, (w, σ w) ∈ S) ∧
@@ -251,7 +251,7 @@ def HeightSizeComparisons : Prop := ∀ (g : ActionDatum) (m d : Type) [Fintype 
     (∀ p ∈ S, p.2.1 ∈ U.Ω) → ContinuousAt s w0 → matrixAnalyticOn ℂ hgZero2 {w0} → hgZero2 w0 = C.G (s w0) →
     (∀ᶠ w in 𝓝 w0, (w, s w, fun e : hNLeMul3 g × hNLeMul3 g => hgZero2 w e.1 e.2) ∈ S ∧ s w ∈ C.W ∧ hgZero2 w * (C.G (s w))⁻¹ ∈ HeightAtMost2 𝔥) →
     ∀ γ ∈ Γ, isInertConjugate 𝔥 (conjAction3 ℂ γ)
-def modular_relation_of_countable_zeros : Prop := hNeg → IdentityPrincipleOnCover → HeightSizeComparisons
+def CoverInertConjugateImplication : Prop := hNeg → IdentityPrincipleOnCover → HeightSizeComparisons
 def uniformLevelBound : Prop := ∀ (g : ActionDatum) (m d1 d2 : Type) [Fintype m] [Fintype d1] [Fintype d2] [DecidableEq d1]
   [DecidableEq d2] (U : Uniform2 g m) (v1 : Point3 g) (C : LocalChartModel U v1) (α : ℂ → Point3 g) (ρ : ℝ) (a : ℂ → d1 ⊕ d2 → ℂ),
     FrameReduction C α ρ a → ∀ X : GaussianRayAgreement C α ρ a, ∃ hLeMul3 ∈ X.Δ, ∃ (S : Set (ParameterFiberPair g (d1 ⊕ d2) (hNLeMul3 g × hNLeMul3 g)))

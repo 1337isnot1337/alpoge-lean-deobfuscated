@@ -62,7 +62,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex)
 
 section Branching
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ} {c : Fin k → ℤ}
@@ -77,10 +77,10 @@ private def nodeValues (c : Fin k → ℤ) (z : Fin k → M.F) (v : OnePoint K) 
 
 private theorem dependent_eq_support_fiber_limit [Infinite K] (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
     (z : Fin k → M.F)
-    (s : ℤ) : hDataZ p c z s = supportFiberLimit p (nodeSupport K c) (nodeValues c z) ((s : K) : OnePoint K) := rfl
+    (s : ℤ) : fiberInterpInt p c z s = supportFiberLimit p (nodeSupport K c) (nodeValues c z) ((s : K) : OnePoint K) := rfl
 
-private theorem node_values_first_moment_zero {z : Fin k → M.F} (hz : ∀ i, (z i).mean2 = 0) (v : OnePoint K) :
-    (nodeValues c z v).mean2 = 0 := by
+private theorem node_values_first_moment_zero {z : Fin k → M.F} (hz : ∀ i, (z i).firstMoment = 0) (v : OnePoint K) :
+    (nodeValues c z v).firstMoment = 0 := by
   unfold nodeValues
   split_ifs
   · exact hz _
@@ -120,17 +120,17 @@ private theorem int_cast_ne_of_gap_lt_char {K : Type} [Ring K] {p : ℕ} [CharP 
 
 private theorem node_casts_injective_and_disjoint (K : Type) [Field K] {p k h : ℕ} [CharP K p] (hp : h + 1 + k < p) :
     (Function.Injective fun i : Fin k => ((((i : ℕ) : ℤ) + 1 : ℤ) : K)) ∧
-      (Function.Injective fun v : Fin (h + 2) => ((branchSpace (h + 2) v : ℤ) : K)) ∧
+      (Function.Injective fun v : Fin (h + 2) => ((negatedNodeIndex (h + 2) v : ℤ) : K)) ∧
       ∀ (i : Fin k) (v : Fin (h + 2)), ((((i : ℕ) : ℤ) + 1 : ℤ) : K) ≠
-          ((branchSpace (h + 2) v : ℤ) : K) := by
+          ((negatedNodeIndex (h + 2) v : ℤ) : K) := by
   refine ⟨fun i j e => ?_, LevelStepLifting.nodeIndex_cast_injective K p (by omega), fun i v e => ?_⟩
   · rcases lt_trichotomy (i : ℕ) j with hij | hij | hij
     · exact absurd e (int_cast_ne_of_gap_lt_char (by omega) (by omega))
     · exact Fin.ext hij
     · exact absurd e.symm (int_cast_ne_of_gap_lt_char (by omega) (by omega))
   · refine int_cast_ne_of_gap_lt_char (p := p) ?_ ?_ e.symm
-    · simp only [branchSpace]; omega
-    · simp only [branchSpace]; omega
+    · simp only [negatedNodeIndex]; omega
+    · simp only [negatedNodeIndex]; omega
 
 theorem choose_test_family : testFamilyEstimate := by
   intro p _ _ V n t η l ν q hWidthParams hν hRegularFamily
@@ -138,7 +138,7 @@ theorem choose_test_family : testFamilyEstimate := by
   have t0 : 0 < t := by linarith [hWidthParams.hundred_le_lam]
   have t1 : 1 ≤ t := by linarith [hWidthParams.hundred_le_lam]
   have hl : l ≤ ⌈l⌉₊ := Nat.le_ceil l
-  have hCeilLt : (⌈l⌉₊ : ℝ) < l + 1 := Nat.ceil_lt_add_one (by linarith [hWidthParams.par.routing_lower_bound])
+  have hCeilLt : (⌈l⌉₊ : ℝ) < l + 1 := Nat.ceil_lt_add_one (by linarith [hWidthParams.par.two_le_l])
   have hPowAddThreeLe : t ^ 7 + 3 ≤ l := by
     have a : t ≤ t ^ 7 := le_self_pow₀ t1 (by norm_num)
     have b : t ≤ t ^ 13 := le_self_pow₀ t1 (by norm_num)
@@ -157,7 +157,7 @@ theorem choose_test_family : testFamilyEstimate := by
   have hkPos : (0 : ℝ) < k := by positivity
   set c' : Fin k → ℤ := fun i => ((i : ℕ) : ℤ) + 1
   set z : Fin k → V.M.F := fun i => q (c' i)
-  set g : ℤ → V.M.F := hDataZ p c' z
+  set g : ℤ → V.M.F := fiberInterpInt p c' z
   have hz : ∑ i, norm2 (z i) = k * ν := by simp [z, fun σ => (hRegularFamily σ).1]
   have hNormConst : ∀ σ, norm2 (g σ) = norm2 (g 0) := fun σ => by
     simp only [g, dependent_eq_support_fiber_limit]
@@ -193,15 +193,15 @@ theorem choose_test_family : testFamilyEstimate := by
     have : 2 * k * ((k * ν - G) * (ν - 1)) ≤ 2 * k * scaleGapProduct η l := by
       nlinarith [mul_le_mul_of_nonneg_left (show 2 * k * (ν - 1) ≤ k * ν + G by linarith) hKNuSubGNonneg]
     exact le_of_mul_le_mul_left this (by positivity)
-  have hDisjoint : Disjoint (nodeSupport (AlgebraicClosure (ZMod p)) (branchSpace (h + 2))) (nodeSupport _ c') := by
+  have hDisjoint : Disjoint (nodeSupport (AlgebraicClosure (ZMod p)) (negatedNodeIndex (h + 2))) (nodeSupport _ c') := by
     rw [Finset.disjoint_left]
     intro x hx hx'
     simp only [nodeSupport, Finset.mem_image, Finset.mem_univ, true_and] at hx hx'
     obtain ⟨v, rfl⟩ := hx
     obtain ⟨i, e⟩ := hx'
     exact hd i v (OnePoint.coe_injective e)
-  have test := EffectiveMixedShimuraModelForm.gram_lower_bound_of_disjoint p V.mass _ _ hDisjoint (by rw [card_node_support hc']; exact hThreeLeK)
-      (nodeValues (branchSpace (h + 2)) a)
+  have test := GrowthScaleModels.gram_lower_bound_of_disjoint p V.mass _ _ hDisjoint (by rw [card_node_support hc']; exact hThreeLeK)
+      (nodeValues (negatedNodeIndex (h + 2)) a)
     (fun _ => 0) (nodeValues c' z)
     (fun v => ⟨node_values_first_moment_zero ha v, Filtration2.first_moment_eq_zero2, node_values_first_moment_zero (fun i => (hRegularFamily _).2.1) v⟩)
         (k : ℝ≥0)
@@ -212,19 +212,19 @@ theorem choose_test_family : testFamilyEstimate := by
   simp only [box_zero, inner_zero_right2, Finset.sum_const_zero, add_zero, sum_node_support hc,
       node_values_at_node hc, hz',
     ← dependent_eq_support_fiber_limit] at test
-  change ∑ v, (G ^ 2 / ((k : ℝ≥0) : ℝ) - dist (a v) ((k : ℝ≥0)⁻¹ • g (branchSpace (h + 2) v)) * G) - G *
+  change ∑ v, (G ^ 2 / ((k : ℝ≥0) : ℝ) - dist (a v) ((k : ℝ≥0)⁻¹ • g (negatedNodeIndex (h + 2) v)) * G) - G *
       (k * ν - G) ≤
-    pairing2 (hDataZ p (branchSpace (h + 2)) a σ) (g σ) at test
-  change _ ≤ pairing2 (hDataZ p (branchSpace (h + 2)) a σ) ((k : ℝ≥0)⁻¹ • g σ)
+    pairing2 (fiberInterpInt p (negatedNodeIndex (h + 2)) a σ) (g σ) at test
+  change _ ≤ pairing2 (fiberInterpInt p (negatedNodeIndex (h + 2)) a σ) ((k : ℝ≥0)⁻¹ • g σ)
   rw [inner_smul_right2]
-  have e : ∑ v, (G ^ 2 / ((k : ℝ≥0) : ℝ) - dist (a v) ((k : ℝ≥0)⁻¹ • g (branchSpace (h + 2) v)) * G) =
-      G * ∑ v, ((k : ℝ)⁻¹ * G - dist (a v) ((k : ℝ≥0)⁻¹ • g (branchSpace (h + 2) v))) := by
+  have e : ∑ v, (G ^ 2 / ((k : ℝ≥0) : ℝ) - dist (a v) ((k : ℝ≥0)⁻¹ • g (negatedNodeIndex (h + 2) v)) * G) =
+      G * ∑ v, ((k : ℝ)⁻¹ * G - dist (a v) ((k : ℝ≥0)⁻¹ • g (negatedNodeIndex (h + 2) v))) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => by push_cast; ring
   rw [e] at test
-  have main : G * (∑ v, ((k : ℝ)⁻¹ * G - dist (a v) ((k : ℝ≥0)⁻¹ • g (branchSpace (h + 2) v))) - scaleGapProduct
+  have main : G * (∑ v, ((k : ℝ)⁻¹ * G - dist (a v) ((k : ℝ≥0)⁻¹ • g (negatedNodeIndex (h + 2) v))) - scaleGapProduct
       η l / (ν - 1))
-      ≤ pairing2 (hDataZ p (branchSpace (h + 2)) a σ) (g σ) := by
+      ≤ pairing2 (fiberInterpInt p (negatedNodeIndex (h + 2)) a σ) (g σ) := by
     nlinarith [mul_le_mul_of_nonneg_left key hGNonneg]
   push_cast
   rw [mul_assoc]
@@ -242,7 +242,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex)
 
 namespace normDefectOfTestAndHalf
 
@@ -275,43 +275,43 @@ theorem control_sum_defect : normDefectOfTestAndHalf := by
     rw [(hq σ).1, (hγ σ).1, dist_comm] at h
     linarith [(hγ σ).2.1]
   have hMuPos : 0 < μ := by linarith
-  have hS : ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) - scaleGapProduct η l / (ν - 1) ≤
-      norm2 (hDataZ p (branchSpace _) a σ) := by
+  have hS : ∑ v, (μ - dist (a v) (γ (negatedNodeIndex _ v))) - scaleGapProduct η l / (ν - 1) ≤
+      norm2 (fiberInterpInt p (negatedNodeIndex _) a σ) := by
     have h := ((hγ σ).2.2 a fun v => (hWitness v).2.2.1).trans (gram_le_norm_mul_norm2 _ _)
     rw [(hγ σ).1, mul_comm (norm2 _)] at h
     exact le_of_mul_le_mul_left h hMuPos
-  have hNormDistLe : ∀ v, norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v)) ≤
+  have hNormDistLe : ∀ v, norm2 (a v) - μ + dist (a v) (γ (negatedNodeIndex _ v)) ≤
       if (v : ℕ) < 2 then 2 * e + 2 * r₀ else e ^ 2 / ν + 2 * r₀ := by
     intro v
     obtain ⟨hy, hYSpec, -, ha⟩ := hWitness v
-    obtain ⟨hGammaEq, hNodeMem, -⟩ := hγ (branchSpace _ v)
-    have hBranchBound := (hq (branchSpace _ v)).1
-    have hYDistGamma : dist (y v) (γ (branchSpace _ v)) ≤ e - 1 + 3 / t := by
-      linarith [dist_triangle (y v) (q (branchSpace _ v)) (γ (branchSpace _ v)),
-          dist_comm (q (branchSpace _ v)) (γ (branchSpace _ v))]
+    obtain ⟨hGammaEq, hNodeMem, -⟩ := hγ (negatedNodeIndex _ v)
+    have hBranchBound := (hq (negatedNodeIndex _ v)).1
+    have hYDistGamma : dist (y v) (γ (negatedNodeIndex _ v)) ≤ e - 1 + 3 / t := by
+      linarith [dist_triangle (y v) (q (negatedNodeIndex _ v)) (γ (negatedNodeIndex _ v)),
+          dist_comm (q (negatedNodeIndex _ v)) (γ (negatedNodeIndex _ v))]
     have hay := norm_le_norm_add_dist (a v) (exists_rounded_average v • y v)
-    have hDistTriangle := dist_triangle (a v) (exists_rounded_average v • y v) (γ (branchSpace _ v))
+    have hDistTriangle := dist_triangle (a v) (exists_rounded_average v • y v) (γ (negatedNodeIndex _ v))
     unfold exists_rounded_average at hay hDistTriangle ha
     split_ifs at hay hDistTriangle ha ⊢ with hVSpec3
     · rw [one_smul] at hay hDistTriangle ha
-      have hr := norm_le_norm_add_dist (y v) (q (branchSpace _ v))
+      have hr := norm_le_norm_add_dist (y v) (q (negatedNodeIndex _ v))
       rw [hy, hBranchBound] at hr
       rw [hy] at hay
       linarith
-    · have hGammaYEstimate := hH (γ (branchSpace _ v)) (y v) e ν (by linarith) (by linarith) (by rw [hGammaEq]; linarith)
+    · have hGammaYEstimate := hH (γ (negatedNodeIndex _ v)) (y v) e ν (by linarith) (by linarith) (by rw [hGammaEq]; linarith)
       rw [MetricCone.normOf_smul, hy] at hay
       rw [hy] at hGammaYEstimate
       push_cast at hay hGammaYEstimate
       linarith
-  have hsum : ∑ v : Fin (ceilSeventhPower t + 2), (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) ≤
+  have hsum : ∑ v : Fin (ceilSeventhPower t + 2), (norm2 (a v) - μ + dist (a v) (γ (negatedNodeIndex _ v))) ≤
       2 * (2 * e + 2 * r₀) + ceilSeventhPower t * (e ^ 2 / ν + 2 * r₀) := by
     refine (Finset.sum_le_sum fun v _ => hNormDistLe v).trans (le_of_eq ?_)
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
     simp only [Fin.val_zero, Fin.val_succ]
     simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
     ring
-  have hsplit : ∑ v, norm2 (a v) - ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) =
-      ∑ v, (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) := by
+  have hsplit : ∑ v, norm2 (a v) - ∑ v, (μ - dist (a v) (γ (negatedNodeIndex _ v))) =
+      ∑ v, (norm2 (a v) - μ + dist (a v) (γ (negatedNodeIndex _ v))) := by
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun v _ => by ring
   have hBoundExpansion : normDefectBound t η l ν e (2 * r₀) =
@@ -333,7 +333,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex)
 
 namespace twoNodeEstimate
 
@@ -343,7 +343,7 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ)
 
 theorem combination_eq_box_of_tail_zero {k : ℕ} {c : Fin (k + 2) → ℤ} (hc : Function.Injective fun i => (c i : K))
     (z : Fin (k + 2) → M.F) (hz : ∀ v : Fin (k + 2), 2 ≤ (v : ℕ) → z v = 0) (s : ℤ) :
-    hDataZ p c z s = z 0 ⊞₂ z 1 := by
+    fiberInterpInt p c z s = z 0 ⊞₂ z 1 := by
   classical
   have component2 : ∀ i, (if h : ∃ j, ((c j : K) : OnePoint K) =
       ((c i : K) : OnePoint K) then z h.choose else 0) =
@@ -354,7 +354,7 @@ theorem combination_eq_box_of_tail_zero {k : ℕ} {c : Fin (k + 2) → ℤ} (hc 
   have ne : ((c 0 : K) : OnePoint K) ≠ ((c 1 : K) : OnePoint K) := fun e => by
     have := hc (OnePoint.coe_injective e)
     simp at this
-  unfold hDataZ
+  unfold fiberInterpInt
   rw [supportFiberLimit_subset_zero (N := {((c 0 : K) : OnePoint K), ((c 1 : K) : OnePoint K)}) p]
   · refine Eq.trans ?_ (congrArg₂ (· ⊞₂ ·) (component2 0) (component2 1))
     convert supportFiberLimit_pair p _ _ ne
@@ -381,7 +381,7 @@ theorem tail_distance : twoNodeEstimate := by
   intro p _ _ V k z r σ hk hz
   have hc := LevelStepLifting.nodeIndex_cast_injective (AlgebraicClosure (ZMod p)) p hk
   let z' : Fin (k + 2) → V.M.F := fun v => if 2 ≤ (v : ℕ) then 0 else z v
-  have two : hDataZ p (branchSpace _) z' σ = z 0 ⊞₂ z 1 := by
+  have two : fiberInterpInt p (negatedNodeIndex _) z' σ = z 0 ⊞₂ z 1 := by
     rw [combination_eq_box_of_tail_zero p hc z' (fun v hWitness => ite_eq_left_iff.2 fun h => absurd hWitness h) σ]
     simp [z']
   rw [← two]
@@ -438,33 +438,33 @@ theorem approximate_weighted_points : levelWitnessLift := by
     (by nlinarith) (by nlinarith)
   set c := lowerScaleNN (ArithmeticCore.Scale3.etaOfScale s) s.lam
   have hz := hw₀.smul hA c
-  set R := ⌈(c : ℝ) * (ArithmeticCore.Scale3.encoding_of_combined_input s + 1 + (ArithmeticCore.Scale3.encoding_of_combined_input s + 1) + 1) + 2⌉₊
-  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scale3.encoding_of_combined_input s) + 2), ∃ u, A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
+  set R := ⌈(c : ℝ) * (ArithmeticCore.Scale3.tOfScale s + 1 + (ArithmeticCore.Scale3.tOfScale s + 1) + 1) + 2⌉₊
+  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scale3.tOfScale s) + 2), ∃ u, A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
       d.D u ≤ exists_rounded_average v * (c * (D₁ + D₂ + s.lam ^ (3 * 1 + 2))) ∧ dist u (exists_rounded_average v • c • w) ≤
-          2 ∧ |u.mean2| ≤ 2 := by
+          2 ∧ |u.firstMoment| ≤ 2 := by
     intro v
     have hWitness : (exists_rounded_average v : ℝ) ≤ 1 := by unfold exists_rounded_average; split_ifs <;> norm_num
     obtain ⟨u, fin, hUBounded, hD, controlled_approx_of_same_point, mean⟩ := (hz.smul hA (exists_rounded_average v)).discretize hA one_pos
       (R' := R) (by
         refine le_trans ?_ (Nat.le_ceil _)
-        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scale3.encoding_of_combined_input s + 1 + (ArithmeticCore.Scale3.encoding_of_combined_input s + 1) + 1) := by positivity
+        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scale3.tOfScale s + 1 + (ArithmeticCore.Scale3.tOfScale s + 1) + 1) := by positivity
         nlinarith [(exists_rounded_average v).2])
     exact ⟨u, fin, hUBounded, hD, by simpa using controlled_approx_of_same_point, by simpa using mean⟩
   choose u fin hUBounded hD controlled_approx_of_same_point mean using round
-  have hCoordZero : ∀ v, (exists_rounded_average v • U.g v • c • w).mean2 = 0 := fun v => by
-    rw [Filtration2.degree_smul, (smul_preserves_law_moment _ _).2, hz.mean, mul_zero]
+  have hCoordZero : ∀ v, (exists_rounded_average v • U.g v • c • w).firstMoment = 0 := fun v => by
+    rw [Filtration2.firstMoment_smul, (smul_preserves_law_moment _ _).2, hz.mean, mul_zero]
   have hDistLeTwo : ∀ v, dist (U.g v • u v) (exists_rounded_average v • U.g v • c • w) ≤ 2 := fun v => by
     rw [← smul_comm (U.g v) (exists_rounded_average v), _root_.dist_smul]
     exact controlled_approx_of_same_point v
-  refine ⟨fun v => U.g v • c • w, fun v => U.g v • u v, R, norm2 (c • w), ?_, fun v => ⟨(fin v).modularAction _,
+  refine ⟨fun v => U.g v • c • w, fun v => U.g v • u v, R, norm2 (c • w), ?_, fun v => ⟨(fin v).actOn _,
     grid_bounded_one_iff_integer_step.1 ((action_preserves_bounds_and_grid (U.g v)).2 (hUBounded v)), by
       rw [(smul_preserves_law_moment _ _).2]; exact mean v, by
         rw [norm2, norm2, ← _root_.dist_smul (U.g v) (c • w) 0, action_zero], hDistLeTwo v,
-    (dist_truncation_le (mass_sub_eq_one A) _ (hCoordZero v)).1.trans (hDistLeTwo v)⟩, ?_, ?_⟩
+    (dist_center_le (mass_sub_eq_one A) _ (hCoordZero v)).1.trans (hDistLeTwo v)⟩, ?_, ?_⟩
   · have hc : (c : ℝ) ≤ s.lam := e ▸ hw.lo_le
     refine (Nat.ceil_lt_add_one (by positivity)).le.trans ?_
     nlinarith
-  · calc ∑ v, d.D (U.g v • u v) = ∑ v, d.D (u v) := Finset.sum_congr rfl fun v _ => d.D_modularAction _ (fin v)
+  · calc ∑ v, d.D (U.g v • u v) = ∑ v, d.D (u v) := Finset.sum_congr rfl fun v _ => d.D_actOn _ (fin v)
       _ ≤ ∑ v, (exists_rounded_average v : ℝ) * (c * (D₁ + D₂ + s.lam ^ (3 * 1 + 2))) :=
           Finset.sum_le_sum fun v _ => hD v
       _ = _ := by
@@ -479,10 +479,10 @@ theorem approximate_weighted_points : levelWitnessLift := by
     refine LevelStepLifting.shiftedStep_approx_rename (𝒮 p) hj ⟨zero_le_one, le_rfl⟩ U.hLocX U.hLoc18 (fun E E' hE hESecond => ?_) _
         (U.hat p v).1
       (U.hat p v).2
-    rw [LevelStepLifting.component2, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_add, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, e]
+    rw [LevelStepLifting.shiftedStep, TowerTransport.pushforward_smul, TowerTransport.pushforward_add, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, e]
     have h₄ := (dist_triangle _ _ _).trans
-        (add_le_add h₃ (dist_box_eq_of_compatible _ _ ((𝒮 p).shiftIncrement ((𝒮 p).T.interpolated j 1 E))
-      ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E'))))
+        (add_le_add h₃ (dist_box_le_add_dist _ _ ((𝒮 p).pushforward ((𝒮 p).T.interpolated j 1 E))
+      ((𝒮 p).pushforward ((𝒮 p).T.G j E'))))
     nlinarith [mul_le_mul_of_nonneg_left h₄ hlo, h₁ E hE, h₂ E' hESecond]
 
 end ArithmeticCore.E.Lifting6

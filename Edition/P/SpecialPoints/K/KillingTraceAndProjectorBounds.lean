@@ -13,7 +13,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimuraBounds2.M
 open PureShimura2 Matrix
-variable {F : ℕ → ℕ} (g : GroundRelation F) {R n : ℕ}
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R n : ℕ}
 include g
 theorem abs_trace_mul_le {D : Datum2} (s : isBoundedDatum D R) (i j) : |(D.L.c i * D.L.c j).trace| ≤ F R := by
   have b : 65536 ≤ R := s.1
@@ -23,12 +23,12 @@ theorem abs_trace_mul_le {D : Datum2} (s : isBoundedDatum D R) (i j) : |(D.L.c i
   refine (t _ (R * (R * R)) (by positivity) fun a => t _ _ (by positivity) fun c => (abs_mul _ _).trans_le
     (mul_le_mul (s.2.1.2 _ _ _) (s.2.1.2 _ _ _) (abs_nonneg _) (Nat.cast_nonneg _))).trans (.trans (le_of_eq ?_) (Int.ofNat_le.2 (g.pow R (a := R) (c := 4))))
   push_cast; ring
-theorem natAbs_det_le_of_entry_bound (b : ContainsSpecialLinear2 R) (c : n ≤ R) {E : SquareMatrix n ℤ} (h : ∀ i j, |E i j| ≤ R) : E.det.natAbs ≤ F (F R) := by
+theorem natAbs_det_le_of_entry_bound (b : ScaleAtLeast65536 R) (c : n ≤ R) {E : SquareMatrix n ℤ} (h : ∀ i j, |E i j| ≤ R) : E.det.natAbs ≤ F (F R) := by
   have := g.selectCoordinateBlock b
   have e := det_le (abv := .abs) h
   rw [Fintype.card_fin, AbsoluteValue.abs_apply, ← Int.natCast_natAbs, nsmul_eq_mul, ← Nat.cast_pow, ← Nat.cast_mul] at e
   exact (Int.ofNat_le.1 e).trans (g.mul (F R) (g.branchSelector R) (g.pow R))
-theorem exists_bounded_denominator_projector (b : ContainsSpecialLinear2 R) (c : n ≤ R) {U : ShiftedBaseIndex n} (h : LinearGroup.SpannedByBounded U R) : ∃ (P : SquareMatrix n ℚ) (d : ℕ) (P' : SquareMatrix n ℤ), (∀ x, P *ᵥ x ∈ U) ∧ (∀ x ∈ U, P *ᵥ x = x) ∧
+theorem exists_bounded_denominator_projector (b : ScaleAtLeast65536 R) (c : n ≤ R) {U : RationalSubspace n} (h : LinearGroup.SpannedByBounded U R) : ∃ (P : SquareMatrix n ℚ) (d : ℕ) (P' : SquareMatrix n ℤ), (∀ x, P *ᵥ x ∈ U) ∧ (∀ x ∈ U, P *ᵥ x = x) ∧
     0 < d ∧ d ≤ F (F R) ∧ P'.map Int.cast = (d : ℚ) • P := by
   let E : Matrix {a : Vec2 n ℤ // matrixCentralizer a ∈ U ∧ ∀ i, |a i| ≤ R} (Fin n) ℤ := of fun a => a.1
   obtain ⟨r, l, f, k, z, e⟩ := LinearSystem.exists_minor_detecting_kernel (LinearSystem.rank_le_card_cols ((Fintype.card_fin n).trans_le c) E)

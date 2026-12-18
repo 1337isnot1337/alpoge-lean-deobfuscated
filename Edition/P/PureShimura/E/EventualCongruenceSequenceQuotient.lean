@@ -75,8 +75,8 @@ theorem isAutomorphism_of_congruence_sequence (el : SpecialPointStructure2) (κ 
   ⟨isUnit_det_of_right_inverse (B := intSequenceHom.mapMatrix (matrixOfSequence fun m => (κ m)⁻¹.1)) (ext fun m => by
     rw [map_mul, map_one, ev_mapMatrix_matrixOfSequence, ev_mapMatrix_matrixOfSequence, ← map_mul, Units.mul_inv, map_one]), commutesAd_of_forall_eval fun m => (isAutomorphism_of_arithmetic el ((el D).2.2.1 _ (h m))).2⟩
 
-theorem powAct (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) (h : RationalProjectionPair e π) {V} (t : D.IsMinimalLie V D.y₀)
-    (s : D.scheme_bound_of_auxiliary_inputs V D.y₀ = D.X) (hFlatRep : ∀ v, π *ᵥ v ∈ V) {ν} (T : AuxiliaryBounds D e ν) (a : ℕ → ℕ) (a0 : ∀ m, 0 < a m ∧ 3 ∣ a m)
+theorem powAct (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) (h : RationalProjectionPair e π) {V} (t : D.IsMinimalLie V D.y₀)
+    (s : D.subspaceSlice V D.y₀ = D.X) (hFlatRep : ∀ v, π *ᵥ v ∈ V) {ν} (T : AuxiliaryBounds D e ν) (a : ℕ → ℕ) (a0 : ∀ m, 0 < a m ∧ 3 ∣ a m)
     (a1 : ∀ N, 0 < N → ∀ᶠ m in atTop, N ∣ a m) : ∃ u, N.isAutomorphismMatrix D u ∧ u * (1 - ratMatrixMap ReducedSequenceQuotient π) = 1 - ratMatrixMap ReducedSequenceQuotient π ∧ ∀ g, padicGL D g →
       ∀ A : SquareMatrix D.n ReducedFourVertexData, (∀ m, (ev m).mapMatrix A = ν (a m) g) → mk.mapMatrix A * u = u * ratMatrixMap ReducedSequenceQuotient g := by
   have h0 : ∀ g, padicGL D g → ∃ A : SquareMatrix D.n ReducedFourVertexData, ∀ m, (ev m).mapMatrix A = ν (a m) g := fun g k => by
@@ -84,7 +84,7 @@ theorem powAct (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : Com
     exact ⟨intSequenceHom.mapMatrix (matrixOfSequence fun m => (β m).1) * ratMatrixMap ReducedFourVertexData (ν 3 g), fun m => by rw [map_mul, b, mapMatrix_ratCast]; rfl⟩
   choose! R hR using h0
   obtain ⟨c, -, cm⟩ := Set.Nonempty.of_closure ⟨_, (frameworkInput D).2.2 ⊤ D.y₀ ⟨t.1.1, fun _ _ _ _ => trivial, mem_realSpan_top⟩⟩
-  obtain ⟨e', i, -, hIndexEq, -⟩ := f670928 D
+  obtain ⟨e', i, -, hIndexEq, -⟩ := hIdempotentExists D
   rw [← RationalProjection2.proj_unique flip_conjugate_holds h.hProjection11 i] at hIndexEq
   have hMulClosed : ∀ {g g'}, padicGL D g → padicGL D g' → padicGL D (g * g') := fun a b => ((el D).2.1 _ a).2.2.1 _ b
   have mu : ∀ g g', padicGL D g → padicGL D g' → mk.mapMatrix (R (g * g')) = mk.mapMatrix (R g) * mk.mapMatrix (R g') := fun g g' k k' => by
@@ -108,7 +108,7 @@ theorem powAct (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : Com
   have G' : ∀ g, padicGL D g → mk.mapMatrix (R g) * ratMatrixMap ReducedSequenceQuotient π = ratMatrixMap ReducedSequenceQuotient π * mk.mapMatrix (R g) := fun g k =>
     cp _ _ fun m => by rw [hR g k]; exact h.stabilizer_proj_eq_of_cond_indep el (T.mem _ g k).1
   obtain ⟨u, u1, -, hUCondition, u4⟩ := exists_unit_intertwining_projection (p := ratMatrixMap ReducedSequenceQuotient π) el slotDegree fx t s h.ce (fun x => Submodule.subset_span ⟨_, hFlatRep x, rfl⟩) cm
-    self_mem_nhdsWithin rfl G _ (h.auxNode f670928 flip_conjugate_holds minLie) (fun g => mk.mapMatrix (R g)) fun g k _ => ⟨⟨by
+    self_mem_nhdsWithin rfl G _ (h.auxNode hIdempotentExists flip_conjugate_holds minLie) (fun g => mk.mapMatrix (R g)) fun g k _ => ⟨⟨by
       choose β hLevelLe hMulCondition using fun m => (T.int _ (a0 m).1 (a0 m).2 1 (one_mem _)).1
       have g1 := (el D).2.2.1 1 (one_mem _)
       have := (mapMatrix_mem mk (isAutomorphism_of_congruence_sequence el β hLevelLe)).1
@@ -138,9 +138,9 @@ theorem powAct (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : Com
         show (ratMatrixMap ReducedSequenceQuotient (e.map l) * _).trace = algebraMap ℚ ReducedSequenceQuotient (e.map l * π * g).trace
         rw [← mul_nonsing_inv_cancel_right w (ratMatrixMap ReducedSequenceQuotient (e.map l) * _) hMappedKappa.1, mul_assoc _ _ w, mul_assoc _ _ w, ← hPiCompatibility, ← mul_assoc _ w, hMatrixComparison,
           mul_assoc w, ← mul_assoc _ w, ← hLinearCompatibility, trace_mul_comm, mul_assoc w, nonsing_inv_mul_cancel_left _ _ hMappedKappa.1, ← map_mul, ← map_mul,
-          h.stabilizer_proj_eq_of_cond_indep el d1, mul_assoc, trace_map_eq_linear_trace, ratMatrixToReal_mul, ← mul_assoc e, h.f670928, ← t1, ← h.f670928, mul_assoc, ← ratMatrixToReal_mul, ← trace_map_eq_linear_trace, h.f670928]
+          h.stabilizer_proj_eq_of_cond_indep el d1, mul_assoc, trace_map_eq_linear_trace, ratMatrixToReal_mul, ← mul_assoc e, h.mul_realMatrix_eq, ← t1, ← h.mul_realMatrix_eq, mul_assoc, ← ratMatrixToReal_mul, ← trace_map_eq_linear_trace, h.mul_realMatrix_eq]
         exact (AddMonoidHom.map_trace (algebraMap ℚ ReducedSequenceQuotient) _).symm
-      · obtain ⟨x', c⟩ := h.valClosure f670928 flip_conjugate_holds el b d1 d2 d3 hDeltaAux
+      · obtain ⟨x', c⟩ := h.valClosure hIdempotentExists flip_conjugate_holds el b d1 d2 d3 hDeltaAux
         exact ⟨_, AdPolynomialCompatible.conj hMappedCe hMappedKappa hPiCompatibility (by rw [map_mul, mul_assoc, G δ d1]) (by rw [mul_assoc, G' g k]) (by
           rw [mul_assoc, hMatrixComparison, map_mul, ← mul_assoc, ← hPiCompatibility, mul_assoc]) (approxClosure_ratMap ReducedSequenceQuotient c)⟩⟩
   refine ⟨u, u1, hUCondition, fun g k A hA => ?_⟩

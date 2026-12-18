@@ -12,16 +12,16 @@ section
 open Filter
 open scoped NNReal BigOperators OnePoint
 noncomputable section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.WittTorusCoordinateApproximation
 
 section Omega
-variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
+variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ)
 
 private theorem tor_smul_eq_of_cancels_on_steps {n : GradingRep Ω} {y : Ω.F} (h : n.CancelsOnSteps y) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) :
     unitAction2 (n.tor p D t) • y = y :=
-  smul_eq_self_of_stab fun a => GradingRep.stab_diagonal (h a) _
+  smul_eq_self_of_stab fun a => GradingRep.stab_calc (h a) _
 
 theorem map_filt_witt_torus_smul {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim φ) (D : ℕ)
     (x : ResidueClosureWittVectors p) (y : Ω.F) :
@@ -75,17 +75,17 @@ theorem witt_torus_teichmuller_eq_pair (D : ℕ) (t : PrimeFieldClosure p) :
       zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero), conjugatedTorusPair_zero]
 
 theorem tensor_pow_half_pair_eq_torus_smul (D : ℕ) (τ : PrimeFieldClosure p) :
-    X.scale2 D [((2⁻¹ : ZMod (p ^ (m + 1))) • basisVector 1, τ), (-((2⁻¹ : ZMod (p ^ (m + 1))) • basisVector 1), -τ)] =
-      unitAction2 (conjugatedTorusPair X.slopeGrading D 1 τ) • X.ζ (toFamily2 (basisVector 0)) := by
-  rw [TorusOrbits.torusPair_eq_signed_shears, one_mul, TorusOrbits.scale2, TorusOrbits.levelProduct]
+    X.levelOrbitPoint D [((2⁻¹ : ZMod (p ^ (m + 1))) • basisVector 1, τ), (-((2⁻¹ : ZMod (p ^ (m + 1))) • basisVector 1), -τ)] =
+      unitAction2 (conjugatedTorusPair X.slopeGrading D 1 τ) • X.ζ (spanSingleton (basisVector 0)) := by
+  rw [EquivariantGaussianEmbedding.torusPair_eq_signed_shears, one_mul, EquivariantGaussianEmbedding.levelOrbitPoint, EquivariantGaussianEmbedding.levelProduct]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
 
 theorem tensor_pow_singleton_basis_one (D : ℕ) (t : (PrimeFieldClosure p)ˣ) :
-    X.scale2 D [(basisVector 1, (t : PrimeFieldClosure p))] = unitAction2 ((X.coordGrading 0).tor p D t)⁻¹ • X.ζ (toFamily2 (basisVector 0 + basisVector 1)) := by
+    X.levelOrbitPoint D [(basisVector 1, (t : PrimeFieldClosure p))] = unitAction2 ((X.coordGrading 0).tor p D t)⁻¹ • X.ζ (spanSingleton (basisVector 0 + basisVector 1)) := by
   have hk : (X.coordGrading 0).CancelsOnSteps (X.coordGrading 0).up := (X.gradingOf_cancels _ _).1
-  rw [TorusOrbits.scale2, TorusOrbits.levelProduct]
+  rw [EquivariantGaussianEmbedding.levelOrbitPoint, EquivariantGaussianEmbedding.levelProduct]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  rw [TorusOrbits.indicatorWeight, dite_eq_right t.ne_zero]
+  rw [EquivariantGaussianEmbedding.torusConjugate, dite_eq_right t.ne_zero]
   simp only [Units.mk0_val, mul_smul]
   rw [← X.coordGrading_up, tor_smul_eq_of_cancels_on_steps hk, X.coordGrading_up, X.action_smul_zeta _ (.inl (Submodule.fg_span_singleton _)), modularAction_span_singleton,
       transvectionElem_apply]
@@ -126,7 +126,7 @@ theorem half_pair_word_congruent_single (hp : p ≠ 2) (t : PrimeFieldClosure p)
 
 omit [Fact p.Prime] in
 private theorem family_inf_eq_bot_of_one_zero {u v : LevelVector p m} {i : ℕ} (hu : u i = 1) (hWitness : v i = 0) :
-    toFamily2 u ⊓ toFamily2 v = ⊥ := by
+    spanSingleton u ⊓ spanSingleton v = ⊥ := by
   rw [Submodule.eq_bot_iff]
   rintro x ⟨hx, hx'⟩
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx
@@ -136,22 +136,22 @@ private theorem family_inf_eq_bot_of_one_zero {u v : LevelVector p m} {i : ℕ} 
   rw [← e, zero_smul]
 
 private theorem zeta_sup_eq_box_sum_of_coord_one_zero {u v : LevelVector p m} {i : ℕ} (hu : u i = 1) (hWitness : v i = 0) :
-    X.ζ (toFamily2 u ⊔ toFamily2 v) = X.ζ (toFamily2 u) ⊞₂ X.ζ (toFamily2 v) := by
-  rw [X.additionLawsExistIff.mod _ _ (.inl (Submodule.fg_span_singleton _)) (.inl (Submodule.fg_span_singleton _)),
-    family_inf_eq_bot_of_one_zero hu hWitness, X.additionLawsExistIff.bot, box_zero]
+    X.ζ (spanSingleton u ⊔ spanSingleton v) = X.ζ (spanSingleton u) ⊞₂ X.ζ (spanSingleton v) := by
+  rw [X.isGaussianEmbedding.mod _ _ (.inl (Submodule.fg_span_singleton _)) (.inl (Submodule.fg_span_singleton _)),
+    family_inf_eq_bot_of_one_zero hu hWitness, X.isGaussianEmbedding.bot, box_zero]
 
 theorem constrained_value_eq_box_sum {a b : ℕ} (h : a ≠ b) (s : ZMod (p ^ (m + 1))) :
-    TwistedBlockOrbits.constrainedValue X a b s = X.ζ (toFamily2 (basisVector a + s • basisVector b)) ⊞₂ X.ζ
-        (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector b)) := by
-  rw [TwistedBlockOrbits.constrainedValue, twistedBlock, pow_zero, one_smul, zero_add, pow_one,
+    TwistedBlockOrbits.twistedBlockValue X a b s = X.ζ (spanSingleton (basisVector a + s • basisVector b)) ⊞₂ X.ζ
+        (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector b)) := by
+  rw [TwistedBlockOrbits.twistedBlockValue, twistedBlock, pow_zero, one_smul, zero_add, pow_one,
       ← Nat.cast_smul_eq_nsmul (ZMod (p ^ (m + 1)))]
   exact zeta_sup_eq_box_sum_of_coord_one_zero X (i := a) (by simp [h.symm]) (by simp [h.symm])
 
 private theorem basis_three_point_limit_zero {a b : ℕ} (h : a ≠ b) :
     TwistedBlockOrbits.basisThreePointLimit X a b ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) =
-    TwistedBlockOrbits.constrainedValue X a b 0 ⊞₂ (TwistedBlockOrbits.pairGrading X a b).up := by
+    TwistedBlockOrbits.twistedBlockValue X a b 0 ⊞₂ (TwistedBlockOrbits.pairGrading X a b).up := by
   obtain ⟨g, h₀, h₁⟩ := exists_basis_images_zero_one (p := p) (m := m) h
-  have fib := X.additionLawsExistIff.fibre_property g 0
+  have fib := X.isGaussianEmbedding.fibre_property g 0
   rw [TwistedBlockOrbits.skewLattice_eq_twistedBlock h₀ h₁, TwistedBlockOrbits.skewLattice_eq_twistedBlock h₀ h₁, h₀, h₁, ZMod.val_zero,
       Nat.cast_zero, box_comm,
     ← TwistedBlockOrbits.pairGrading_up X h] at fib
@@ -159,10 +159,10 @@ private theorem basis_three_point_limit_zero {a b : ℕ} (h : a ≠ b) :
     congrArg OnePoint.some (map_zero (algebraMap (ZMod p) (PrimeFieldClosure p)))
   rwa [zero] at fib
 
-theorem fin_coord_zero_eq_basis_box : TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) =
-    X.ζ (toFamily2 (basisVector 0)) ⊞₂ X.ζ (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 1)) := by
-  have e := (TwistedBlockOrbits.pairGrading X 0 1).of_equiv2.field_point_ext_of_base_change (TwistedBlockOrbits.pairGrading_cancels_finCoord X zero_ne_one _)
-    (TwistedBlockOrbits.pairGrading_cancels_constrainedValue X zero_ne_one 0)
+theorem fin_coord_zero_eq_basis_box : TwistedBlockOrbits.coordThreePointLimit X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) =
+    X.ζ (spanSingleton (basisVector 0)) ⊞₂ X.ζ (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 1)) := by
+  have e := (TwistedBlockOrbits.pairGrading X 0 1).up_down_opposite.box_right_cancel (TwistedBlockOrbits.pairGrading_cancels_finCoord X zero_ne_one _)
+    (TwistedBlockOrbits.pairGrading_cancels_twistedBlockValue X zero_ne_one 0)
         ((TwistedBlockOrbits.basis_limit_eq_finCoord_add_up X zero_ne_one _).symm.trans (basis_three_point_limit_zero X zero_ne_one))
   rw [e, constrained_value_eq_box_sum X zero_ne_one, zero_smul, add_zero]
 
@@ -179,8 +179,8 @@ private theorem twisted_block_one_swap : (twistedBlock 0 0 1 1 : Condition p m) 
         (Submodule.mem_sup_right (neg_mem (Submodule.mem_span_singleton_self _)))))
   exact le_antisymm (key 0 1) (key 1 0)
 
-private theorem constrained_value_one_swap : TwistedBlockOrbits.constrainedValue X 0 1 1 = TwistedBlockOrbits.constrainedValue X 1 0 1 := by
-  rw [TwistedBlockOrbits.constrainedValue, TwistedBlockOrbits.constrainedValue, twisted_block_one_swap]
+private theorem constrained_value_one_swap : TwistedBlockOrbits.twistedBlockValue X 0 1 1 = TwistedBlockOrbits.twistedBlockValue X 1 0 1 := by
+  rw [TwistedBlockOrbits.twistedBlockValue, TwistedBlockOrbits.twistedBlockValue, twisted_block_one_swap]
 
 private theorem basis_limit_infty_eq_swap_zero : TwistedBlockOrbits.basisThreePointLimit X 0 1 ∞ =
     TwistedBlockOrbits.basisThreePointLimit X 1 0 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) := by
@@ -196,18 +196,18 @@ private theorem basis_limit_infty_eq_swap_zero : TwistedBlockOrbits.basisThreePo
   rw [TwistedBlockOrbits.basisThreePointLimit, TwistedBlockOrbits.basisThreePointLimit, TwistedBlockOrbits.threePointLimit, TwistedBlockOrbits.threePointLimit,
     ← supportFiberLimit_GL_invariant p _ (threePointFun _ _ _) ∞ γ, nodes, e]
   refine supportFiberLimit_congr p _ _ _ _ (TwistedBlockOrbits.forall_mem_threePoints_iff.2 ⟨?_, ?_, ?_⟩)
-  · rw [inv_smul_eq_iff.2 e.symm, TwistedBlockOrbits.projectiveTriple_infty, TwistedBlockOrbits.projectiveTriple_zero]
-  · rw [inv_smul_eq_iff.2 e₁.symm, TwistedBlockOrbits.projectiveTriple_one, TwistedBlockOrbits.projectiveTriple_one, constrained_value_one_swap]
-  · rw [inv_smul_eq_iff.2 e₀.symm, TwistedBlockOrbits.projectiveTriple_zero, TwistedBlockOrbits.projectiveTriple_infty]
+  · rw [inv_smul_eq_iff.2 e.symm, TwistedBlockOrbits.threePointFun_infty, TwistedBlockOrbits.threePointFun_zero]
+  · rw [inv_smul_eq_iff.2 e₁.symm, TwistedBlockOrbits.threePointFun_one, TwistedBlockOrbits.threePointFun_one, constrained_value_one_swap]
+  · rw [inv_smul_eq_iff.2 e₀.symm, TwistedBlockOrbits.threePointFun_zero, TwistedBlockOrbits.threePointFun_infty]
 
-theorem fin_coord_infty_eq_basis_box : TwistedBlockOrbits.orbitPoint2 X 0 1 ∞ =
-    X.ζ (toFamily2 (basisVector 1)) ⊞₂ X.ζ (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 0)) := by
+theorem fin_coord_infty_eq_basis_box : TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞ =
+    X.ζ (spanSingleton (basisVector 1)) ⊞₂ X.ζ (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 0)) := by
   have hWitness : TwistedBlockOrbits.pairGrading X 1 0 = TwistedBlockOrbits.pairGrading X 0 1 := by
-    simp only [TwistedBlockOrbits.pairGrading, TwistedBlockOrbits.selectedPoint, add_comm]
-  have keep := TwistedBlockOrbits.pairGrading_cancels_constrainedValue X one_ne_zero 0
+    simp only [TwistedBlockOrbits.pairGrading, TwistedBlockOrbits.basisPairSum, add_comm]
+  have keep := TwistedBlockOrbits.pairGrading_cancels_twistedBlockValue X one_ne_zero 0
   have hAtOne := basis_three_point_limit_zero X one_ne_zero
   rw [hWitness] at keep hAtOne
-  have e := (TwistedBlockOrbits.pairGrading X 0 1).of_equiv2.field_point_ext_of_base_change (TwistedBlockOrbits.pairGrading_cancels_finCoord X zero_ne_one _) keep
+  have e := (TwistedBlockOrbits.pairGrading X 0 1).up_down_opposite.box_right_cancel (TwistedBlockOrbits.pairGrading_cancels_finCoord X zero_ne_one _) keep
     ((TwistedBlockOrbits.basis_limit_eq_finCoord_add_up X zero_ne_one _).symm.trans ((basis_limit_infty_eq_swap_zero X).trans hAtOne))
   rw [e, constrained_value_eq_box_sum X one_ne_zero, zero_smul, add_zero]
 
@@ -218,9 +218,9 @@ private theorem inv_tor_smul_eq_of_cancels_on_steps {n : GradingRep Ω} {y : Ω.
 theorem fin_coord_approx_of_word_congruence (hp : p ≠ 2) (hX : WordCongruenceApproximation X) (t : (PrimeFieldClosure p)ˣ) :
     HasGeometricApproximation p (fun D => unitAction2 (wittTorusProduct X.slopeGrading D
         (WittVector.teichmuller p (inverseIterateFrobenius (D + m) (t : PrimeFieldClosure p)))) •
-        X.ζ (toFamily2 (basisVector 0)) ⊞₂ X.ζ (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 1)))
-            (TwistedBlockOrbits.orbitPoint2 X 0 1 (t : PrimeFieldClosure p)) := by
-  have hZetaCondition : (X.coordGrading 0).CancelsOnSteps (X.ζ (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 1))) := by
+        X.ζ (spanSingleton (basisVector 0)) ⊞₂ X.ζ (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 1)))
+            (TwistedBlockOrbits.coordThreePointLimit X 0 1 (t : PrimeFieldClosure p)) := by
+  have hZetaCondition : (X.coordGrading 0).CancelsOnSteps (X.ζ (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 1))) := by
     rw [← X.base_grading_zero]
     exact X.baseGrading_cancels 0 (.inl (Submodule.fg_span_singleton _))
       ((Submodule.span_singleton_le_iff_mem _ _).2 (mem_hyp_one_iff.2 (by simp)))
@@ -232,19 +232,19 @@ theorem fin_coord_approx_of_word_congruence (hp : p ≠ 2) (hX : WordCongruenceA
   have hOrbitApplied := controlled_limit_inverse_torus (TwistedBlockOrbits.coord_up_law_singleton_zero X 0) (TwistedBlockOrbits.finCoord_one X zero_ne_one) D
       (inverseFrobeniusUnit D t)
   have e : ((inverseFrobeniusUnit D t : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p) = inverseIterateFrobenius D t := rfl
-  have hR : unitAction2 ((X.coordGrading 0).tor p D (inverseFrobeniusUnit D t))⁻¹ • TwistedBlockOrbits.constrainedValue X 0 1 1 =
-      X.scale2 D [((basisVector 1 : LevelVector p m), ((inverseFrobeniusUnit D t : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p))] ⊞₂ X.ζ
-          (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 1)) := by
+  have hR : unitAction2 ((X.coordGrading 0).tor p D (inverseFrobeniusUnit D t))⁻¹ • TwistedBlockOrbits.twistedBlockValue X 0 1 1 =
+      X.levelOrbitPoint D [((basisVector 1 : LevelVector p m), ((inverseFrobeniusUnit D t : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p))] ⊞₂ X.ζ
+          (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 1)) := by
     rw [constrained_value_eq_box_sum X zero_ne_one, one_smul, ValPreservingAut.smul_box, inv_tor_smul_eq_of_cancels_on_steps hZetaCondition, tensor_pow_singleton_basis_one]
   rw [e, inverse_frobenius_pow, hR] at hOrbitApplied
-  have hw : X.scale2 D (inverseFrobeniusWord D [((2⁻¹ : ZMod (p ^ (m + 1))) • (basisVector 1 : LevelVector p m), (t : PrimeFieldClosure p)),
+  have hw : X.levelOrbitPoint D (inverseFrobeniusWord D [((2⁻¹ : ZMod (p ^ (m + 1))) • (basisVector 1 : LevelVector p m), (t : PrimeFieldClosure p)),
       (-((2⁻¹ : ZMod (p ^ (m + 1))) • basisVector 1), -(t : PrimeFieldClosure p))]) =
       unitAction2 (wittTorusProduct X.slopeGrading D (WittVector.teichmuller p (inverseIterateFrobenius (D + m) (t : PrimeFieldClosure p)))) • X.ζ
-          (toFamily2 (basisVector 0)) := by
+          (spanSingleton (basisVector 0)) := by
     rw [witt_torus_teichmuller_eq_pair, ← tensor_pow_half_pair_eq_torus_smul]
     simp [inverseFrobeniusWord, inverseIterateFrobenius]
   rw [hw] at hD
-  have key := (hD.box (ControlledApprox.refl2 (X.ζ (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 1))) le_rfl)).trans
+  have key := (hD.box (ControlledApprox.refl2 (X.ζ (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 1))) le_rfl)).trans
       hOrbitApplied.symm
   refine key.mono (le_of_eq ?_)
   simp only [add_zero, add_div]
@@ -261,17 +261,17 @@ section
 open Filter
 open scoped NNReal BigOperators OnePoint
 noncomputable section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.ThreePointModelBounds
 
 section Omega
-variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
+variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ)
 
-abbrev saturated_of_lift_base : PrimeCoordinates.FrobeniusProjectiveFiltration p Ω :=
-  projectiveLimit p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.constrainedValue X 0 1 1) (X.coordGrading 0).down2)
+abbrev threePointModel : PrimeCoordinates.FrobeniusProjectiveFiltration p Ω :=
+  projectiveLimit p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.twistedBlockValue X 0 1 1) (X.coordGrading 0).down2)
 
-theorem model_generic_fiber_eq_star (s : OnePoint (PrimeFieldClosure p)) : (saturated_of_lift_base X).eval2 s = TwistedBlockOrbits.orbitPoint2 X 0 1 s := generic_fiber_projective_limit p _ _ s
+theorem model_generic_fiber_eq_star (s : OnePoint (PrimeFieldClosure p)) : (threePointModel X).eval2 s = TwistedBlockOrbits.coordThreePointLimit X 0 1 s := generic_fiber_projective_limit p _ _ s
 
 private theorem three_points_card : (threePoints p).card = 3 := by
   classical
@@ -284,75 +284,75 @@ private theorem sum_three_points (f : OnePoint (PrimeFieldClosure p) → ℝ) :
   simp [threePoints, Finset.sum_insert, add_assoc]
 
 theorem norm_sq_le_pairing_away_zero_one (t : PrimeFieldClosure p) (hScalarCondition : t ≠ 0) (hOneLeT4 : t ≠ 1) :
-    norm2 (saturated_of_lift_base X) ^ 2 ≤ (saturated_of_lift_base X).localPairing (t : PrimeFieldClosure p) ((saturated_of_lift_base X).eval2 (t : PrimeFieldClosure p)) := by
+    norm2 (threePointModel X) ^ 2 ≤ (threePointModel X).localPairing (t : PrimeFieldClosure p) ((threePointModel X).eval2 (t : PrimeFieldClosure p)) := by
   have hs : ((t : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) ∉ threePoints p := by simp [threePoints, hScalarCondition, hOneLeT4]
-  have := gram_div_le_local_pairing p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.constrainedValue X 0 1 1) (X.coordGrading 0).down2)
+  have := gram_div_le_local_pairing p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.twistedBlockValue X 0 1 1) (X.coordGrading 0).down2)
       (by rw [three_points_card]; norm_num)
-    hs 1 (by rw [three_points_card]; norm_num) one_ne_zero (saturated_of_lift_base X)
+    hs 1 (by rw [three_points_card]; norm_num) one_ne_zero (threePointModel X)
   rw [inner_self, NNReal.coe_one, div_one, inv_one, one_smul, ← generic_fiber_projective_limit] at this
   exact this
 
 private theorem three_local_pairings_sub_degree_eq_norm_sq :
-    (saturated_of_lift_base X).localPairing ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (X.coordGrading 0).up + (saturated_of_lift_base X).localPairing
+    (threePointModel X).localPairing ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (X.coordGrading 0).up + (threePointModel X).localPairing
         ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
-        (TwistedBlockOrbits.constrainedValue X 0 1 1) + (saturated_of_lift_base X).localPairing ∞ (X.coordGrading 0).down2 - (saturated_of_lift_base X).degree4 =
-            norm2 (saturated_of_lift_base X) ^ 2 := by
-  have H := (projective_limit_condition p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.constrainedValue X 0 1 1) (X.coordGrading 0).down2)).eq
-  rw [LocalModels.ProjectiveFiltration.filtrationScore, sum_three_points, TwistedBlockOrbits.projectiveTriple_zero, TwistedBlockOrbits.projectiveTriple_one,
-      TwistedBlockOrbits.projectiveTriple_infty] at H
+        (TwistedBlockOrbits.twistedBlockValue X 0 1 1) + (threePointModel X).localPairing ∞ (X.coordGrading 0).down2 - (threePointModel X).degree4 =
+            norm2 (threePointModel X) ^ 2 := by
+  have H := (projective_limit_condition p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.twistedBlockValue X 0 1 1) (X.coordGrading 0).down2)).eq
+  rw [LocalModels.ProjectiveFiltration.filtrationScore, sum_three_points, TwistedBlockOrbits.threePointFun_zero, TwistedBlockOrbits.threePointFun_one,
+      TwistedBlockOrbits.threePointFun_infty] at H
   exact H
 
 private theorem pairing_one_le_norm_sq :
-    (saturated_of_lift_base X).localPairing ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (TwistedBlockOrbits.constrainedValue X 0 1 1) ≤ norm2 (saturated_of_lift_base X) ^ 2 := by
-  have h := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (saturated_of_lift_base X) ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (TwistedBlockOrbits.constrainedValue X 0 1 1)
-  have fib : (saturated_of_lift_base X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) = TwistedBlockOrbits.constrainedValue X 0 1 1 := by
+    (threePointModel X).localPairing ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (TwistedBlockOrbits.twistedBlockValue X 0 1 1) ≤ norm2 (threePointModel X) ^ 2 := by
+  have h := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (threePointModel X) ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (TwistedBlockOrbits.twistedBlockValue X 0 1 1)
+  have fib : (threePointModel X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) = TwistedBlockOrbits.twistedBlockValue X 0 1 1 := by
     rw [model_generic_fiber_eq_star]; exact TwistedBlockOrbits.finCoord_one X zero_ne_one
-  have n := LocalModels.ProjectiveFiltration.normFromZero_genericFiber (saturated_of_lift_base X) ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
+  have n := LocalModels.ProjectiveFiltration.norm_eval (threePointModel X) ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
   rw [fib] at h n
   rwa [inner_self, n] at h
 
-theorem degree_le_of_endpoint_gram_sum (hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
-      pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) ≤ κ) : (saturated_of_lift_base X).degree4 ≤ κ := by
+theorem degree_le_of_endpoint_gram_sum (hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.coordThreePointLimit X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
+      pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞) ≤ κ) : (threePointModel X).degree4 ≤ κ := by
   have e := three_local_pairings_sub_degree_eq_norm_sq X
-  have h0 := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (saturated_of_lift_base X) ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (X.coordGrading 0).up
-  have hinf := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (saturated_of_lift_base X) ∞ (X.coordGrading 0).down2
+  have h0 := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (threePointModel X) ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (X.coordGrading 0).up
+  have hinf := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (threePointModel X) ∞ (X.coordGrading 0).down2
   rw [model_generic_fiber_eq_star] at h0 hinf
   linarith [pairing_one_le_norm_sq X]
 
 theorem le_degree_of_generic_gram_gap (hgen : ∃ a b : PrimeFieldClosure p, a ≠ b ∧ a ≠ 0 ∧ a ≠ 1 ∧ b ≠ 0 ∧ b ≠ 1 ∧
-      κ ≤ norm2 (saturated_of_lift_base X) ^ 2 - pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 (a : PrimeFieldClosure p))
-          (TwistedBlockOrbits.orbitPoint2 X 0 1 (b : PrimeFieldClosure p))) :
-    κ ≤ (saturated_of_lift_base X).degree4 := by
+      κ ≤ norm2 (threePointModel X) ^ 2 - pairing2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 (a : PrimeFieldClosure p))
+          (TwistedBlockOrbits.coordThreePointLimit X 0 1 (b : PrimeFieldClosure p))) :
+    κ ≤ (threePointModel X).degree4 := by
   obtain ⟨a, b, hab, ha0, haNeOne, hbNeZero, hb1, hk⟩ := hgen
-  have fin : (saturated_of_lift_base X).HasFiniteDegree2 :=
-    (projective_limit_condition p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.constrainedValue X 0 1 1) (X.coordGrading 0).down2)).fin
+  have fin : (threePointModel X).HasFiniteDegree2 :=
+    (projective_limit_condition p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.twistedBlockValue X 0 1 1) (X.coordGrading 0).down2)).fin
   rw [← model_generic_fiber_eq_star, ← model_generic_fiber_eq_star] at hk
   have hActionEq := local_pairing_pair_sub_degree_le_gram p (a := ((a : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) (b := ((b : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)))
-    (by simpa using hab) ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p)) ((saturated_of_lift_base X).eval2 (b : PrimeFieldClosure p)) fin
+    (by simpa using hab) ((threePointModel X).eval2 (a : PrimeFieldClosure p)) ((threePointModel X).eval2 (b : PrimeFieldClosure p)) fin
   have hNormSqA := norm_sq_le_pairing_away_zero_one X a ha0 haNeOne
   have hNormSqB := norm_sq_le_pairing_away_zero_one X b hbNeZero hb1
-  have box := LocalModels.ProjectiveFiltration.local_pairing_add_limit_le (saturated_of_lift_base X) ((a : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) 0
-    ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p) ⊞₂ (saturated_of_lift_base X).eval2 (b : PrimeFieldClosure p))
+  have box := LocalModels.ProjectiveFiltration.local_pairing_add_limit_le (threePointModel X) ((a : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) 0
+    ((threePointModel X).eval2 (a : PrimeFieldClosure p) ⊞₂ (threePointModel X).eval2 (b : PrimeFieldClosure p))
   rw [LocalModels.ProjectiveFiltration.local_pairing_zero_left, zero_add, box_comm 0, box_zero] at box
-  have hBoxA := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (saturated_of_lift_base X) ((a : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
-    ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p) ⊞₂ (saturated_of_lift_base X).eval2 (b : PrimeFieldClosure p))
-  have self := MetricCone2.gram_box_self_right ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p)) ((saturated_of_lift_base X).eval2 (b : PrimeFieldClosure p))
-  have hNormEq : norm2 ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p)) = norm2 (saturated_of_lift_base X) := LocalModels.ProjectiveFiltration.normFromZero_genericFiber _ _
-  have c1 := inner_comm (saturated_of_lift_base X) (LocalModels.ProjectiveFiltration.constantLift (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p)
-    ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p) ⊞₂ (saturated_of_lift_base X).eval2 (b : PrimeFieldClosure p)))
-  have c2 := inner_comm ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p) ⊞₂ (saturated_of_lift_base X).eval2 (b : PrimeFieldClosure p))
-      ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p))
-  have hNormSqEq : norm2 ((saturated_of_lift_base X).eval2 (a : PrimeFieldClosure p)) ^ 2 = norm2 (saturated_of_lift_base X) ^ 2 := by rw [hNormEq]
+  have hBoxA := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (threePointModel X) ((a : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
+    ((threePointModel X).eval2 (a : PrimeFieldClosure p) ⊞₂ (threePointModel X).eval2 (b : PrimeFieldClosure p))
+  have self := MetricCone2.gram_box_self_right ((threePointModel X).eval2 (a : PrimeFieldClosure p)) ((threePointModel X).eval2 (b : PrimeFieldClosure p))
+  have hNormEq : norm2 ((threePointModel X).eval2 (a : PrimeFieldClosure p)) = norm2 (threePointModel X) := LocalModels.ProjectiveFiltration.norm_eval _ _
+  have c1 := inner_comm (threePointModel X) (LocalModels.ProjectiveFiltration.constantLift (LocalModels.FrobeniusData.ofCharP (PrimeFieldClosure p) p)
+    ((threePointModel X).eval2 (a : PrimeFieldClosure p) ⊞₂ (threePointModel X).eval2 (b : PrimeFieldClosure p)))
+  have c2 := inner_comm ((threePointModel X).eval2 (a : PrimeFieldClosure p) ⊞₂ (threePointModel X).eval2 (b : PrimeFieldClosure p))
+      ((threePointModel X).eval2 (a : PrimeFieldClosure p))
+  have hNormSqEq : norm2 ((threePointModel X).eval2 (a : PrimeFieldClosure p)) ^ 2 = norm2 (threePointModel X) ^ 2 := by rw [hNormEq]
   linarith
 
-theorem norm_sq_le_pairing_one_of_bounds (hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
-      pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) ≤ κ) (third_joint_of_generation_and_bounds : κ ≤ (saturated_of_lift_base X).degree4) :
-    norm2 (saturated_of_lift_base X) ^ 2 ≤
-      (saturated_of_lift_base X).localPairing ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
-          ((saturated_of_lift_base X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) := by
+theorem norm_sq_le_pairing_one_of_bounds (hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.coordThreePointLimit X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
+      pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞) ≤ κ) (third_joint_of_generation_and_bounds : κ ≤ (threePointModel X).degree4) :
+    norm2 (threePointModel X) ^ 2 ≤
+      (threePointModel X).localPairing ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
+          ((threePointModel X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) := by
   have e := three_local_pairings_sub_degree_eq_norm_sq X
-  have h0 := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (saturated_of_lift_base X) ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (X.coordGrading 0).up
-  have hinf := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (saturated_of_lift_base X) ∞ (X.coordGrading 0).down2
+  have h0 := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (threePointModel X) ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) (X.coordGrading 0).up
+  have hinf := LocalModels.ProjectiveFiltration.local_pairing_le_fiber_gram (threePointModel X) ∞ (X.coordGrading 0).down2
   rw [model_generic_fiber_eq_star] at h0 hinf
   rw [model_generic_fiber_eq_star, TwistedBlockOrbits.finCoord_one X zero_ne_one]
   linarith
@@ -372,11 +372,11 @@ private theorem one_sub_matrix_smul_infty : (oneSubMatrix : GL (Fin 2) (PrimeFie
 
 open Classical in
 private theorem reflect_model_eq_pair_action
-    (hinf : X.a (TwistedBlockOrbits.pairReflection p m 0 1) • TwistedBlockOrbits.orbitPoint2 X 0 1 ∞ = TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) :
-    (saturated_of_lift_base X).changeCoordinates oneSubMatrix =
-      (saturated_of_lift_base X).hom (X.act.hom (TwistedBlockOrbits.pairReflection p m 0 1))
-          (X.act.size2 (TwistedBlockOrbits.pairReflection p m 0 1) Unit) := by
-  refine LocalModels.ProjectiveFiltration.ext_genericFiber _ _ fun s => ?_
+    (hinf : X.a (TwistedBlockOrbits.pairReflection p m 0 1) • TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞ = TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞) :
+    (threePointModel X).changeCoordinates oneSubMatrix =
+      (threePointModel X).hom (X.act.hom (TwistedBlockOrbits.pairReflection p m 0 1))
+          (X.act.preservesDimension (TwistedBlockOrbits.pairReflection p m 0 1) Unit) := by
+  refine LocalModels.ProjectiveFiltration.ext_eval _ _ fun s => ?_
   induction s using OnePoint.rec with
   | infty => rw [LocalModels.ProjectiveFiltration.generic_fiber_change_coordinates, one_sub_matrix_smul_infty, LocalModels.ProjectiveFiltration.generic_fiber_hom, model_generic_fiber_eq_star]; exact hinf.symm
   | coe t =>
@@ -385,32 +385,32 @@ private theorem reflect_model_eq_pair_action
 
 open Classical in
 private theorem pairing_zero_eq_one_of_reflection
-    (hinf : X.a (TwistedBlockOrbits.pairReflection p m 0 1) • TwistedBlockOrbits.orbitPoint2 X 0 1 ∞ = TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) :
-    (saturated_of_lift_base X).localPairing ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) ((saturated_of_lift_base X).eval2 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) =
-      (saturated_of_lift_base X).localPairing ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
-          ((saturated_of_lift_base X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) := by
+    (hinf : X.a (TwistedBlockOrbits.pairReflection p m 0 1) • TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞ = TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞) :
+    (threePointModel X).localPairing ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) ((threePointModel X).eval2 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) =
+      (threePointModel X).localPairing ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
+          ((threePointModel X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) := by
   have e := reflect_model_eq_pair_action X hinf
   have hActZeroEqOne : (oneSubMatrix (p := p)) • ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) = ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) := by
     rw [one_sub_matrix_smul_coe, sub_zero]
-  have ms := (LocalModels.ProjectiveFiltration.change_coordinates_pairing_formulas (saturated_of_lift_base X) (saturated_of_lift_base X) ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
-    ((saturated_of_lift_base X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) (oneSubMatrix (p := p))).2.2
-  have fib : (saturated_of_lift_base X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) =
-      FiniteRankModel.mapFiltration (X.act.hom (TwistedBlockOrbits.pairReflection p m 0 1)) (X.act.size2 (TwistedBlockOrbits.pairReflection p m 0 1) Unit)
-        ((saturated_of_lift_base X).eval2 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) := by
+  have ms := (LocalModels.ProjectiveFiltration.change_coordinates_pairing_formulas (threePointModel X) (threePointModel X) ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
+    ((threePointModel X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) (oneSubMatrix (p := p))).2.2
+  have fib : (threePointModel X).eval2 ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) =
+      FiniteRankModel.mapFiltration (X.act.hom (TwistedBlockOrbits.pairReflection p m 0 1)) (X.act.preservesDimension (TwistedBlockOrbits.pairReflection p m 0 1) Unit)
+        ((threePointModel X).eval2 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) := by
     rw [← LocalModels.ProjectiveFiltration.generic_fiber_hom, ← e, LocalModels.ProjectiveFiltration.generic_fiber_change_coordinates, hActZeroEqOne]
   rw [hActZeroEqOne, e] at ms
   have key : LocalModels.ProjectiveFiltration.localPairing ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))
-      (FiniteRankModel.mapFiltration (X.act.hom (TwistedBlockOrbits.pairReflection p m 0 1)) (X.act.size2 (TwistedBlockOrbits.pairReflection p m 0 1) Unit)
-        ((saturated_of_lift_base X).eval2 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))))
-      ((saturated_of_lift_base X).hom (X.act.hom (TwistedBlockOrbits.pairReflection p m 0 1))
-          (X.act.size2 (TwistedBlockOrbits.pairReflection p m 0 1) Unit)) =
-      (saturated_of_lift_base X).localPairing ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) ((saturated_of_lift_base X).eval2 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) :=
+      (FiniteRankModel.mapFiltration (X.act.hom (TwistedBlockOrbits.pairReflection p m 0 1)) (X.act.preservesDimension (TwistedBlockOrbits.pairReflection p m 0 1) Unit)
+        ((threePointModel X).eval2 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))))
+      ((threePointModel X).hom (X.act.hom (TwistedBlockOrbits.pairReflection p m 0 1))
+          (X.act.preservesDimension (TwistedBlockOrbits.pairReflection p m 0 1) Unit)) =
+      (threePointModel X).localPairing ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) ((threePointModel X).eval2 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) :=
     LocalModels.ProjectiveFiltration.local_pairing_hom _ _ _ _ _
   rw [← fib] at key
   exact key.symm.trans ms
 
 omit [Fact p.Prime] in
-private theorem basis_one_inf_p_basis_zero_eq_bot : toFamily2 (basisVector 1 : LevelVector p m) ⊓ toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 0) = ⊥ := by
+private theorem basis_one_inf_p_basis_zero_eq_bot : spanSingleton (basisVector 1 : LevelVector p m) ⊓ spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 0) = ⊥ := by
   refine (Submodule.eq_bot_iff _).2 fun x hx => ?_
   obtain ⟨⟨c, rfl⟩, ⟨d, hd⟩⟩ := And.intro
       (Submodule.mem_span_singleton.1 (Submodule.mem_inf.1 hx).1)
@@ -420,7 +420,7 @@ private theorem basis_one_inf_p_basis_zero_eq_bot : toFamily2 (basisVector 1 : L
   simp [← h1]
 
 omit [Fact p.Prime] in
-private theorem basis_one_inf_p_basis_sum_eq_bot : toFamily2 (basisVector 1 : LevelVector p m) ⊓ toFamily2
+private theorem basis_one_inf_p_basis_sum_eq_bot : spanSingleton (basisVector 1 : LevelVector p m) ⊓ spanSingleton
     ((p : ZMod (p ^ (m + 1))) • (basisVector 0 + basisVector 1)) = ⊥ := by
   refine (Submodule.eq_bot_iff _).2 fun x hx => ?_
   obtain ⟨⟨c, rfl⟩, ⟨d, hd⟩⟩ := And.intro
@@ -431,8 +431,8 @@ private theorem basis_one_inf_p_basis_sum_eq_bot : toFamily2 (basisVector 1 : Le
   rw [← hd, smul_smul, h0, zero_smul]
 
 omit [Fact p.Prime] in
-private theorem basis_one_sup_p_basis_sum_eq : toFamily2 (basisVector 1 : LevelVector p m) ⊔ toFamily2 ((p : ZMod (p ^ (m + 1))) • (basisVector 0 + basisVector 1)) =
-    toFamily2 (basisVector 1 : LevelVector p m) ⊔ toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 0) := by
+private theorem basis_one_sup_p_basis_sum_eq : spanSingleton (basisVector 1 : LevelVector p m) ⊔ spanSingleton ((p : ZMod (p ^ (m + 1))) • (basisVector 0 + basisVector 1)) =
+    spanSingleton (basisVector 1 : LevelVector p m) ⊔ spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 0) := by
   refine le_antisymm (sup_le le_sup_left ?_) (sup_le le_sup_left ?_) <;>
     refine (Submodule.span_singleton_le_iff_mem _ _).2 (Submodule.mem_sup.2 ?_)
   · exact ⟨(p : ZMod (p ^ (m + 1))) • basisVector 1,
@@ -444,29 +444,29 @@ private theorem basis_one_sup_p_basis_sum_eq : toFamily2 (basisVector 1 : LevelV
       Submodule.mem_span_singleton_self _, by rw [smul_add]; abel⟩
 
 theorem pair_reflection_fixes_infty
-    (hinf : TwistedBlockOrbits.orbitPoint2 X 0 1 ∞ = X.ζ (toFamily2 (basisVector 1)) ⊞₂ X.ζ
-        (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 0))) :
-    X.a (TwistedBlockOrbits.pairReflection p m 0 1) • TwistedBlockOrbits.orbitPoint2 X 0 1 ∞ = TwistedBlockOrbits.orbitPoint2 X 0 1 ∞ := by
-  have fg := fun v : LevelVector p m => (Or.inl (Submodule.fg_span_singleton v) : isTame (toFamily2 v))
+    (hinf : TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞ = X.ζ (spanSingleton (basisVector 1)) ⊞₂ X.ζ
+        (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 0))) :
+    X.a (TwistedBlockOrbits.pairReflection p m 0 1) • TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞ = TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞ := by
+  have fg := fun v : LevelVector p m => (Or.inl (Submodule.fg_span_singleton v) : isTame (spanSingleton v))
   rw [hinf, ValPreservingAut.smul_box, X.action_smul_zeta _ (fg _), X.action_smul_zeta _ (fg _), modularAction_span_singleton, modularAction_span_singleton, map_smul,
     TwistedBlockOrbits.pairReflection_basis_left zero_ne_one, TwistedBlockOrbits.pairReflection_basis_right zero_ne_one]
-  have neg : toFamily2 (-basisVector 1 : LevelVector p m) = toFamily2 (basisVector 1) := by
+  have neg : spanSingleton (-basisVector 1 : LevelVector p m) = spanSingleton (basisVector 1) := by
     rw [← neg_one_smul (ZMod (p ^ (m + 1))) (basisVector 1 : LevelVector p m)]
     exact Submodule.span_singleton_smul_eq isUnit_one.neg _
-  rw [neg, X.additionLawsExistIff.mod _ _ (fg _) (fg _), X.additionLawsExistIff.mod _ _ (fg _) (fg _), basis_one_inf_p_basis_zero_eq_bot, basis_one_inf_p_basis_sum_eq_bot,
+  rw [neg, X.isGaussianEmbedding.mod _ _ (fg _) (fg _), X.isGaussianEmbedding.mod _ _ (fg _) (fg _), basis_one_inf_p_basis_zero_eq_bot, basis_one_inf_p_basis_sum_eq_bot,
       basis_one_sup_p_basis_sum_eq]
 
 theorem model_degree_and_pairing_bounds
-    (hinf : TwistedBlockOrbits.orbitPoint2 X 0 1 ∞ = X.ζ (toFamily2 (basisVector 1)) ⊞₂ X.ζ (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 0)))
-    (hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
-      pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) ≤ κ)
+    (hinf : TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞ = X.ζ (spanSingleton (basisVector 1)) ⊞₂ X.ζ (spanSingleton ((p : ZMod (p ^ (m + 1))) • basisVector 0)))
+    (hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.coordThreePointLimit X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
+      pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞) ≤ κ)
     (hgen : ∃ a b : PrimeFieldClosure p, a ≠ b ∧ a ≠ 0 ∧ a ≠ 1 ∧ b ≠ 0 ∧ b ≠ 1 ∧
-      κ ≤ norm2 (saturated_of_lift_base X) ^ 2 - pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 (a : PrimeFieldClosure p))
-          (TwistedBlockOrbits.orbitPoint2 X 0 1 (b : PrimeFieldClosure p))) :
-    (saturated_of_lift_base X).HasFiniteDegree2 ∧ (saturated_of_lift_base X).degree4 ≤ κ ∧
-      ∀ t : PrimeFieldClosure p, norm2 (saturated_of_lift_base X) ^ 2 ≤ (saturated_of_lift_base X).localPairing (t : PrimeFieldClosure p) ((saturated_of_lift_base X).eval2 (t : PrimeFieldClosure p)) := by
+      κ ≤ norm2 (threePointModel X) ^ 2 - pairing2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 (a : PrimeFieldClosure p))
+          (TwistedBlockOrbits.coordThreePointLimit X 0 1 (b : PrimeFieldClosure p))) :
+    (threePointModel X).HasFiniteDegree2 ∧ (threePointModel X).degree4 ≤ κ ∧
+      ∀ t : PrimeFieldClosure p, norm2 (threePointModel X) ^ 2 ≤ (threePointModel X).localPairing (t : PrimeFieldClosure p) ((threePointModel X).eval2 (t : PrimeFieldClosure p)) := by
   have third_joint_of_generation_and_bounds := le_degree_of_generic_gram_gap X hgen
-  refine ⟨(projective_limit_condition p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.constrainedValue X 0 1 1) (X.coordGrading 0).down2)).fin,
+  refine ⟨(projective_limit_condition p (threePoints p) (threePointFun (X.coordGrading 0).up (TwistedBlockOrbits.twistedBlockValue X 0 1 1) (X.coordGrading 0).down2)).fin,
     degree_le_of_endpoint_gram_sum X hsum, fun t => ?_⟩
   by_cases h0 : t = 0
   · subst h0

@@ -49,7 +49,7 @@ def RegularStateDescentAlternatives : Prop :=
     ∀ (F : Type) [Field F] [NumberField F] (g' : ℕ) (r : ℝ), g ≤ g' → 1 ≤ g' * r →
       ∀ (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F) (c : S.γ → F), IsTangentData ρ x v → S.FieldInequalityAt c (x ∘ .inl) → Vojta.IsExceptionalPoint g x v →
         parameterBound4 (G g') F ≤ ∑ l, ht (x l) → (∀ j, G g' * ht (c j) ≤ ∑ l, ht (x l)) →
-        Exceptional2 (G g) (x ∘ .inl) ∨ Exceptional2 (G g) (S.linear_combination_not_torsion c (x ∘ .inl)) ∨
+        Exceptional2 (G g) (x ∘ .inl) ∨ Exceptional2 (G g) (S.combineCoords c (x ∘ .inl)) ∨
           HasBoundedRelation (G g) (r * ∑ l, ht (x l)) fun i : S.T => x (.inl i)
 
 def recursiveStep : Prop :=

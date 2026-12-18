@@ -69,7 +69,7 @@ def RestrictedScalarsRelations : Prop :=
     (p : ℕ) [Fact p.Prime] (σ : Fin d → (𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))),
     IntegralGeneratorData F d θ f Δ co → ¬ (p : ℤ) ∣ Δ → (∀ i, (ρ i).totalDegree ≤ k) →
     (∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
-        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (of_le_const_level (Δ : 𝓞 F) (k + 1) (ρ i))) →
+        aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (scaleByComplementaryDegree (Δ : 𝓞 F) (k + 1) (ρ i))) →
     ∀ i q, ∀ j < n,
       (WittVector.map (wittLinearSubstitution p (PrimeCoordinates.PrimeFieldClosure p) ι d n
           (fun q a => Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) * σ q (θ ^ (a : ℕ)))).toRingHom

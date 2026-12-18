@@ -135,7 +135,7 @@ theorem cast_val_of_dvd (hComputable14 : SmoothHypersurfaces2.Vojta.ArithmeticCo
   obtain ⟨G, cG, h⟩ := uniform_nondominating_cover hComputable14 cmp wittVariables Computable.id
   refine ⟨G, cG, fun k _ _ _ σ N l t ht K hK X hX10 hg => ?_⟩
   obtain ⟨𝒵, hc, hu, hz⟩ := h k σ N l t ht K hK X hX10
-  refine (UniformBounds2.genericPoint4.left_independent_input_proof 𝒵 _ hu fun Z hDataZ => ?_).trans hc
+  refine (UniformBounds2.genericPoint4.encard_le_encard_of_subset_sUnion_subsingleton 𝒵 _ hu fun Z hDataZ => ?_).trans hc
   obtain ⟨iZ, e, e1, -, -, hd⟩ := hz Z hDataZ
   obtain ⟨L, _, _, ξ, hξ⟩ := UniformBounds2.genericPoint4.gen Z iZ.2.1 iZ.2.2
   have hb : adjoin k (range ξ) = ⊥ := by

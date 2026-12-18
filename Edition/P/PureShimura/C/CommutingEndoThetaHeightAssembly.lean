@@ -15,8 +15,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T.H
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 Siegel2.hErrorNonneg2.T IntermediateField
+namespace PureShimura2.SubdataAndModularForms.T.H
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds Siegel2.ThetaAndLieBounds.T IntermediateField
 theorem commuting_endo_theta_height_assembly (base : PureShimuraBounds2.WeightedTensor.ThetaBaseExistence) (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (g1 : NormalizedThetaGaloisExistence) (ht : PureShimuraBounds2.WeightedTensor.uniformHeightOrSubspace) : FurtherProperties.commutingEndoThetaHeightBound := fun g => by
   obtain ⟨c, hc, gatherAt⟩ := gatherAt g
   obtain ⟨M₀, m0, bs⟩ := base g c hc
@@ -99,4 +99,4 @@ theorem commuting_endo_theta_height_assembly (base : PureShimuraBounds2.Weighted
     refine absurd (eq_bot_iff.2 fun A hA => Submodule.span_le (p := ⊥).2 ?_ (x1 hA)) x0
     rintro _ ⟨x, hx, y, hy, rfl⟩
     exact a3 x (le hx) y (le hy)
-end PureShimura2.hPowDiv2.T.H
+end PureShimura2.SubdataAndModularForms.T.H

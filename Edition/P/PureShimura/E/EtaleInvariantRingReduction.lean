@@ -14,9 +14,9 @@ open PureShimura2.AsympMonotone.T
 variable {T : AuxiliaryBounds} {f : T.R} {g : T.G} {A : Subgroup T.G} {m : T.termModel} {V : ValuationSubring ℂ} {K : IntermediateField ℚ ℂ}
   {w : ValuationSubring T.Ω} {π : Matrix (Fin (T.n + 1)) m.κ ℤ} {s : m.κ → ℤ} {p : ℕ} {x x' : T.X}
 
-theorem mem_B_top_of_invariant (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) : f ∈ m.B ⊤ A := m.mem_integral_iff.2 ⟨a, m.isIntegral_over_A_top f⟩
+theorem mem_B_top_of_invariant (a : f ∈ T.fixedPoints A) : f ∈ m.B ⊤ A := m.mem_integral_iff.2 ⟨a, m.isIntegral_over_A_top f⟩
 theorem CoordinateFamily.smul (h : m.CoordinateFamily V x) (a : g ∈ m.Γ) : m.CoordinateFamily V (g • x) := by
-  have : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.ev (g • x) f = T.ev x f := fun f k => by rw [← T.ev_smul_action g f x, k g a]
+  have : ∀ f ∈ T.fixedPoints m.Γ, T.ev (g • x) f = T.ev x f := fun f k => by rw [← T.ev_smul_action g f x, k g a]
   simpa only [CoordinateFamily, this _ (m.z_mem_invariants _), this _ (m.mem_invariants_of_mem_A (m.monomial_mem2 V (K := ⊤) _))] using h
 theorem ev_mem (h : ∀ i, T.ev x (m.z i) ∈ V) (a : f ∈ m.B V A) : T.ev x f ∈ V := m.mem_of_isIntegral (T.ev x : T.R →+* ℂ) V (m.ev_mem_of_coords_mem h) (m.mem_integral_iff.1 a).2
 theorem exists_coordinate_polynomial (h : ∀ i, T.ev x (m.z i) ∈ V) {a : m.A V ⊤} (k : a ∈ m.toFamily2 V ⊤) : V.valuation (T.ev x a.1) < 1 := by
@@ -28,8 +28,8 @@ theorem isAlgebraic_ev (h : m.CoordinatesIn AlgNumbers x) (f : T.R) : IsAlgebrai
     (S := AlgNumbers.toSubalgebra.toSubring.comap (T.ev x : T.R →+* ℂ)) (fun c _ => show T.ev x _ ∈ AlgNumbers by rw [AlgHom.commutes]; exact c.2) h a.2)
     (T.ev x : T.R →+* ℂ) rfl).isAlgebraic.restrictScalars ℚ
 theorem logT.linear_combination_not_torsion (l : m.logT A) (a : g ∈ m.Γ) (n : g ∉ A) {c : m.κ →₀ ℕ} (k : c ∈ m.χ) (Q : Ideal T.R) [i : Q.IsPrime]
-    (e : ∀ b ∈ T.perm_apply_eq_of_fixes_torsion A, T.ρ g b - b ∈ Q) : m.degree_le_of_bounded_shear c ∈ Q := by
-  have := m.radius2 l.op ((fun b => T.ρ g b - b) '' T.perm_apply_eq_of_fixes_torsion A) (Set.image_subset_iff.2 fun b r => (IsTrivialOn A).sub_mem
+    (e : ∀ b ∈ T.fixedPoints A, T.ρ g b - b ∈ Q) : m.generatorMonomial c ∈ Q := by
+  have := m.radius2 l.op ((fun b => T.ρ g b - b) '' T.fixedPoints A) (Set.image_subset_iff.2 fun b r => (IsTrivialOn A).sub_mem
     (m.mem_integral_iff.1 (l.diagonal_equalizer_stable ⊤ a (mem_B_top_of_invariant r))).1 r) (IsTrivialOn A).one_mem (fun x q => absurd (A.inv_mem_iff.1 (m.mem_of_ev_invariant l.op l.le (inv_mem a)
       fun b r => (ev_rho g x b).symm.trans (sub_eq_zero.1 ((map_sub _ _ _).symm.trans (q _ ⟨b, r, rfl⟩))))) n) k
   rw [mul_one] at this
@@ -39,7 +39,7 @@ theorem inclusion_val {R : Type} [CommRing R] {S S' : Subring R} (l : S ≤ S') 
 theorem algebraMap_eq2 (le : A ≤ m.Γ) (a : m.A V ⊤) : letI := curve_valuation_ratio_cases V le; algebraMap (m.A V ⊤) (m.B V A) a = ⟨a.1, m.A_top_le_B le a.2⟩ := inclusion_val _ a
 theorem mem_under_iff (le : A ≤ m.Γ) {q : Ideal (m.B V A)} {a : m.A V ⊤} : letI := curve_valuation_ratio_cases V le
     a ∈ q.under (m.A V ⊤) ↔ ⟨a.1, m.A_top_le_B le a.2⟩ ∈ q := Ideal.mem_comap
-theorem logT.is_galois_of_algebraic_alg_closed (l : m.logT A) (i : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, IsIntegral (m.A V ⊤) f → f ∈ m.A V ⊤) : letI := curve_valuation_ratio_cases V l.le
+theorem logT.is_galois_of_algebraic_alg_closed (l : m.logT A) (i : ∀ f ∈ T.fixedPoints m.Γ, IsIntegral (m.A V ⊤) f → f ∈ m.A V ⊤) : letI := curve_valuation_ratio_cases V l.le
     ∃ (G : Type) (_ : Group G) (_ : Fintype G) (_ : MulSemiringAction G (m.B V A)) (_ : Algebra.IsInvariant (m.A V ⊤) (m.B V A) G)
       (_ : SMulCommClass G (m.A V ⊤) (m.B V A)) (_ : FaithfulSMul (m.A V ⊤) (m.B V A)) (q : m.Γ →* G), Function.Surjective q ∧
       (∀ g, q g = 1 ↔ g.1 ∈ A) ∧ Nat.card G = A.relIndex m.Γ ∧ ∀ (g : m.Γ) (b : m.B V A), q g • b = ⟨_, l.diagonal_equalizer_stable V g.2 b.2⟩ := by
@@ -50,7 +50,7 @@ theorem logT.is_galois_of_algebraic_alg_closed (l : m.logT A) (i : ∀ f ∈ T.p
   have e : q g • algebraMap (m.A V ⊤) (m.B V A) a = algebraMap (m.A V ⊤) (m.B V A) a := by
     rw [algebraMap_eq2]; exact (scaleChain g _).trans (Subtype.ext (m.mem_invariants_of_mem_A a.2 g g.2))
   rw [Algebra.smul_def a, Algebra.smul_def a, smul_mul', e]
-theorem logT.localization_properties (l : m.logT A) (i : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, IsIntegral (m.A V ⊤) f → f ∈ m.A V ⊤) (a : m.A V ⊤)
+theorem logT.localization_properties (l : m.logT A) (i : ∀ f ∈ T.fixedPoints m.Γ, IsIntegral (m.A V ⊤) f → f ∈ m.A V ⊤) (a : m.A V ⊤)
     (k : ∀ g (r : g ∈ m.Γ), g ∉ A → ∀ q : Ideal (m.B V A), q.IsPrime → (∀ b, ⟨_, l.diagonal_equalizer_stable V r b.2⟩ - b ∈ q) → ⟨_, m.A_top_le_B l.le a.2⟩ ∈ q) :
     (Localization.awayMap (Subring.inclusion (m.A_top_le_B l.le)) a).Etale ∧ (Localization.awayMap (Subring.inclusion (m.A_top_le_B l.le)) a).Finite := by
   letI := curve_valuation_ratio_cases V l.le
@@ -79,7 +79,7 @@ theorem exists_translate_close_in_subgroup (l : m.logT A) (c : m.sameValueAt V m
     ⟨b, rfl, ((k _ _).2 (c.2.2 b.1 (m.mem_integral_iff.2 ⟨r, (m.mem_integral_iff.1 b.2).2⟩))).symm⟩
   exact ⟨_, inv_mem a, c.1.smul (inv_mem a), c.2.1, fun b t => ev_rho g x b ▸ (k _ _).1 (r ⟨b, t⟩).symm⟩
 include hp
-theorem exists_p_pow_mul_mem_B (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) : ∃ n : ℕ, (p : T.R) ^ n * f ∈ m.B V A :=
+theorem exists_p_pow_mul_mem_B (a : f ∈ T.fixedPoints A) : ∃ n : ℕ, (p : T.R) ^ n * f ∈ m.B V A :=
   (h.den hp f).imp fun _ i => m.mem_integral_iff.2 ⟨(IsTrivialOn A).mul_mem (pow_mem (natCast_mem _ p) _) a, i⟩
 theorem le_of_p_mem_prime (q : Ideal (m.A V ⊤)) [i : q.IsPrime] (a : (p : m.A V ⊤) ∈ q) : m.toFamily2 V ⊤ ≤ q := Ideal.span_le.2 fun b ⟨c, l, e⟩ => by
   have p0 : (p : AlgNumbers) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
@@ -173,7 +173,7 @@ theorem mem_of_fixes (l : m.logT A) (a : g ∈ m.Γ) (e : ∀ b ∈ m.B V A, T.�
   have := l.linear_combination_not_torsion a n k ⊥ fun b t => by
     obtain ⟨N, d⟩ := h.exists_p_pow_mul_mem_B hp t
     simpa [hp.ne_zero, sub_eq_zero] using e _ d
-  simp [show m.degree_le_of_bounded_shear c = 0 from this] at u
+  simp [show m.generatorMonomial c = 0 from this] at u
 theorem split (le : A ≤ m.Γ) (u : m.IsAdaptedValuation2 V w) (b : f ∈ m.B V A) (n : f ≠ 0) : ∃ c : AlgNumbers, (c : ℂ) ∈ V ∧ ∃ s ∈ m.B V A, ∃ r ∈ m.B V A,
     w.valuation (T.ι s) = 1 ∧ w.valuation (T.ι r) = 1 ∧ s * f = algebraMap AlgNumbers T.R c * r := by
   obtain ⟨c, e⟩ := h.val u (T.ι f)
@@ -195,7 +195,7 @@ theorem pairModel_property (l : m.logT A) (n : ¬ p ∣ A.relIndex m.Γ) : m.Eta
   exact ⟨algebraMap (m.A V ⊤) _ ⟨_, m.algebraMap_mem5 v⟩, ⟨s, s1⟩, ⟨r, r1⟩, fun g => smul_algebraMap g.1 _, fun z => ((e _).1 z).ne s2,
     fun z => ((e _).1 z).ne r2, Subtype.ext k⟩
 theorem star (l : m.logT A) (intervalProjection2 : m.EtaleIdentityChart V A) {σ : ℂ ≃+* ℂ} {Φ : T.R ≃+* T.R} (isFormula_set_eq : T.IsFrobeniusMatrix σ Φ) (uniform_period_consequence2 : Siegel2.uniformHeightOrSubspace.IsInertiaOnAlgebraic V σ)
-    (z : ∀ i, Φ (m.z i) = m.z i) (co : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, ∀ g ∈ m.Γ, Φ (T.ρ g f) = T.ρ g (Φ f)) (c : m.CoordinateFamily V x) (r : m.CoordinatesIn AlgNumbers x)
+    (z : ∀ i, Φ (m.z i) = m.z i) (co : ∀ f ∈ T.fixedPoints A, ∀ g ∈ m.Γ, Φ (T.ρ g f) = T.ρ g (Φ f)) (c : m.CoordinateFamily V x) (r : m.CoordinatesIn AlgNumbers x)
     (mv : T.SingleStepContraction σ Φ A x x) (b : f ∈ m.B V A) : Φ f ∈ m.B V A ∧ (∀ w, m.IsAdaptedValuation2 V w → w.valuation (T.ι (Φ f - f)) < 1) ∧
       ∀ x, m.CoordinateFamily V x → V.valuation (T.ev x (Φ f - f)) < 1 := by
   letI := curve_valuation_ratio_cases V l.le

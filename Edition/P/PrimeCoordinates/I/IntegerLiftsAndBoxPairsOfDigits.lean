@@ -31,7 +31,7 @@ def SizeParams (s : Sc) (n C₀ : ℕ) (V : SampleDomain → ℤ) : Prop := Loc 
   ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E ∧ prob (fun ω => E ω ≠ project2 _ V ω) ≤ 2 * s.J⁻¹ ^ 5
 open Classical in
 def BoxLaw (J z : ℝ) (L : SampleDomain → ℤ) : Prop :=
-  ∃ I, CoordIndex.On2 (Setoid.ker L) I ∧ ∀ A : Set ℤ, |finiteProb I (fun ω => L ω ∈ A) -
+  ∃ I, ConfigPartition.DependsOnlyOn (Setoid.ker L) I ∧ ∀ A : Set ℤ, |finiteProb I (fun ω => L ω ∈ A) -
     (((Finset.Icc (-⌊Real.exp z⌋) ⌊Real.exp z⌋).filter (· ∈ A)).card : ℝ) /
       (2 * ⌊Real.exp z⌋ + 1)| ≤ J⁻¹ ^ 5
 def centeredCoord (z : ℝ) (l : ℕ) : SampleDomain → ℤ :=

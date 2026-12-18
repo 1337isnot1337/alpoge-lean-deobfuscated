@@ -9,7 +9,7 @@ public import P.Arithmetic.E.EvaluationRatioHeightInputs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.heightBound29
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29
 open NumberField ArithmeticCore.V
 
 variable {k L F : Type} [Field k] [Field L] [Algebra k L] [Field F] [NumberField F]
@@ -54,4 +54,4 @@ theorem local_log_derivative_bounds : LocalLogDerivativeBounds := by
   · exact (Finset.le_sup' (fun u => w (z.val (D i u / u))) (mem_unit_candidates_iff.2 ⟨hu, hadm⟩)).trans_eq (hb i w).2
   · exact hUpper a b haMem hbMem fun w hS i => (mem_unit_candidates_iff.1 (hb i w).1).2 hS
 
-end ArithmeticCore.hData34.heightBound29
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29

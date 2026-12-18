@@ -72,7 +72,7 @@ theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ
     ev K _ (fun i => wittVariables p (fun _ : κ ⊕ κ => m + 1) K (.inl i) * wittVariables p (fun _ : κ ⊕ κ => m + 1) K
         (.inr i)) B ∈
       weightAtLeast p _ K (indicatorWeight2 (rightSummand κ)) 1 ⊓ weightAtMost p _ K 1 ((2 : ℕ) * x) := by
-  refine ⟨CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_, SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (fun i => ?_) h.2⟩
+  refine ⟨CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_, SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) (fun i => ?_) h.2⟩
   · have hi : ∀ y : κ ⊕ κ, WittAuxiliary.HasWittDegreeBound (vanishingFiltration (fun _ : κ ⊕ κ => m + 1) K (m + 1) (rightSummand κ)
         (0 : CoordinateFamily p _ K))
         (if y ∈ rightSummand κ then -1 else 0) m (wittVariables p (fun _ : κ ⊕ κ => m + 1) K y) := fun y => by
@@ -83,7 +83,7 @@ theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ
     have h1 := SevenSlotEmbedding.translate_ev_monomial_mem_weightAtLeast (dep := fun _ : κ ⊕ κ => m + 1) (fun _ => le_rfl)
       (fun i => ((hi (.inl i)).mul (hi (.inr i))).of_eq2 (by simp [rightSummand])) a
     rw [translate_witt_zero, AlgHom.id_apply] at h1
-    exact mem_weightedDegGeOne.2 fun b hb => (mem_weightedDegGeOne.1 h.1 a ha).trans (mem_weightedDegGeOne.1 h1 b hb)
+    exact mem_weightAtLeast_iff.2 fun b hb => (mem_weightAtLeast_iff.1 h.1 a ha).trans (mem_weightAtLeast_iff.1 h1 b hb)
   · exact ((genericWitt_degreeBound (dep := fun _ : κ ⊕ κ => m + 1) (n := m + 1) Finset.univ (.inl i) m).mul
       (genericWitt_degreeBound (dep := fun _ : κ ⊕ κ => m + 1) (n := m + 1) Finset.univ (.inr i) m)).of_eq2
           (by simp)

@@ -8,7 +8,7 @@ import P.NumberFields.S.SingleRowBoundByExpandedAveragingPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields ArithmeticCore.NumberFields.AuxiliaryEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields ArithmeticCore.NumberFields.AuxiliaryEstimates
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 namespace SingleRowBoundOfAveraging
@@ -74,7 +74,7 @@ theorem dist_finset_box_sum_le {σ : Type} (s : Finset σ) (u v : σ → X) :
   | nil => simp
   | cons a m ih =>
     simp only [List.map_cons, List.foldr_cons, List.sum_cons]
-    exact (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add le_rfl ih)
+    exact (dist_box_le_add_dist _ _ _ _).trans (add_le_add le_rfl ih)
 
 theorem dist_box_average_le2 {N : ℕ} (x y : Fin (N + 1) → X) {D : ℝ} (h : ∀ i, dist (x i) (y i) ≤ D) :
     dist (PrimeCoordinates.coneSum Finset.univ fun i => ((N + 1 : ℕ) : ℝ≥0)⁻¹ • x i)
@@ -143,7 +143,7 @@ theorem dist_auxiliaryRowBoxSum_le_sum (hT : WittFrameBaseLaws ζ ξ) {A : Type}
   unfold auxiliaryRowBoxSum
   beta_reduce
   rw [single_row_zero_left_eq hT Z V hSumNondeg3 _ hg, single_row_zero_left_eq hT Z' V hNondeg35 _ hg]
-  refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
+  refine (dist_box_le_add_dist _ _ _ _).trans ?_
   rw [dist_self, zero_add]
   refine (dist_finset_box_sum_le _ _ _).trans (Finset.sum_le_sum fun q _ => ?_)
   rw [single_row_eq_auxiliaryWittRow]

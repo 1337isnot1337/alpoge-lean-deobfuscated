@@ -23,7 +23,7 @@ open AuxiliaryTheory Filter Topology
 
 def TakesBasicValues (A : ArithmeticModel) (y : A.M.F) : Prop := ∀ c, y.step c ∈ A.basicSubs
 
-theorem basic_valued_of_adapted2 {A : ArithmeticModel} {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) : TakesBasicValues A (A.F x) :=
+theorem basic_valued_of_adapted2 {A : ArithmeticModel} {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) : TakesBasicValues A (A.F x) :=
   fun c => ⟨x, c, hx, rfl⟩
 
 theorem TakesBasicValues.translate2 {A : ArithmeticModel} {y : A.M.F} (h : TakesBasicValues A y) (c : ℝ) :

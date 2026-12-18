@@ -87,7 +87,7 @@ theorem filtered_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
     IsNearInteger (2 / 2 ^ s) (frameEval H i (∑ y, L y * ∏ u, indicator2 (I y u)))
       (frameEval H (i + 1) (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u))) := by
   have hSumVarsInRange : ∀ y, VarsInRange i (i + 1) (∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)) := fun y =>
-    VarsInRange.sum2 fun st _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun u _ => (hg y u).f670928 _)
+    VarsInRange.sum2 fun st _ => (IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun u _ => (hg y u).varsInRange _)
   have hP : ∀ e k, PrefixBounded H i (e + Finsupp.single i k) ↔ PrefixBounded H i e := prefixOk_add_single_iff le_rfl
   have hEvalSum : ∀ {ι : Type} (s : Finset ι) (f : ι → LaurentPoly), ev (∑ j ∈ s, f j) = ∑ j ∈ s, ev (f j) :=
     fun s f => weightedEval_sum s f
@@ -108,19 +108,19 @@ theorem filtered_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
       _ ≤ _ := by rw [← sum_mul, pow_add]; gcongr
   have ht := trunc (H := H) (s := s) (VarsInRange.sum2 fun y _ => ((hL y).mono le_rfl (Nat.le_succ i)).mul
     ((hSumVarsInRange y).mono (Nat.zero_le _) le_rfl)) hW (by omega)
-  rw [ex _ fun y => VarsInRange.abelianProd fun u _ => (IsSign.indicator2 _).f670928]
+  rw [ex _ fun y => VarsInRange.abelianProd fun u _ => (IsSign.indicator2 _).varsInRange]
   rw [ex _ hSumVarsInRange] at ht
   simp only [hEvalSum, ev_mul, ev_boolIndicator, ev_prod] at ht ⊢
   exact (hEvalEstimate.trans ht).mono (le_of_eq (by ring))
 
 lemma IsSplitGadget.trivial_extension2 (p : GadgetParams) : IsSplitGadget D i p True fun s => indicator2 (s = none) :=
-  ⟨fun _ => (IsSign.indicator2 _).f670928, by simp only [sum_triState, ev_boolIndicator]; simp,
+  ⟨fun _ => (IsSign.indicator2 _).varsInRange, by simp only [sum_triState, ev_boolIndicator]; simp,
     by rw [ev_boolIndicator]; simp, by rw [ev_boolIndicator]; simp [isDyadicMultiple_zero], by rw [ev_boolIndicator]; simp [isDyadicMultiple_zero],
     fun _ => (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩
 
 lemma IsSplitGadget.mono {p p' : GadgetParams} {I : Prop} {g : TriState → LaurentPoly} (h : IsSplitGadget D i p I g) (h1 : p'.e ≤ p.e)
     (h2 : p.b ≤ p'.b) (h3 : p'.ζ ≤ p.ζ) (h4 : p.m ≤ p'.m) : IsSplitGadget D i p' I g :=
-  ⟨h.f670928, h.sum, h.small.trans (by gcongr; norm_num), isDyadicMultiple_of_le h.pole (by omega),
+  ⟨h.varsInRange, h.sum, h.small.trans (by gcongr; norm_num), isDyadicMultiple_of_le h.pole (by omega),
     isDyadicMultiple_of_le h.div (by exact_mod_cast h3),
     fun s => (h.norm s).trans (pow_le_pow_right₀ one_le_two h4)⟩
 
@@ -203,7 +203,7 @@ lemma sub2 {propEquiv : Λ' → Bool} (h : CutOutInWeight2 sd b T) (g : (Λ' →
 lemma reindex2 {propEquiv : Λ' → Bool} (h : CutOutInWeight2 sd b T) (r : Λ → Λ') (e : ∀ i, propEquiv (r i) = sd i) :
     CutOutInWeight2 propEquiv b fun x => T fun i => x (r i) :=
   h.sub2 (fun x i => x (r i)) fun i _ _ hxy => hxy _ (e i)
-lemma compare_of_coordinate_dependence (p : Bool) (h : ∀ x y, (∀ j, sd j = p → x j = y j) → T x = T y) : CutOutInWeight2 sd 0 T := by
+lemma cutOutInWeight_zero_of_depends_on_side (p : Bool) (h : ∀ x y, (∀ j, sd j = p → x j = y j) → T x = T y) : CutOutInWeight2 sd 0 T := by
   unfold CutOutInWeight2; rw [Real.rpow_zero]
   cases p
   · exact (HasRankAtMost.left fun x => T x).congr fun x y => h _ _ fun j hj => by simp [hj]
@@ -213,7 +213,7 @@ lemma mul (h : CutOutInWeight2 sd b T) (h' : CutOutInWeight2 sd b' T') : CutOutI
 lemma abelianProd [Fintype J] {b : J → ℝ} {T : J → (Λ → F) → LaurentPoly} (h : ∀ j, CutOutInWeight2 sd (b j) (T j)) :
     CutOutInWeight2 sd (∑ j, b j) fun x => ∏ j, T j x := by
   refine Finset.induction_on (univ : Finset J) ?_ fun a s ha ih => ?_
-  · simpa using compare_of_coordinate_dependence (sd := sd) (T := fun _ => 1) true fun _ _ _ => rfl
+  · simpa using cutOutInWeight_zero_of_depends_on_side (sd := sd) (T := fun _ => 1) true fun _ _ _ => rfl
   · simpa [sum_insert ha, prod_insert ha] using (h a).mul ih
 lemma sum2 [Fintype Λ'] {T : (Λ ⊕ Λ' → F) → LaurentPoly} (p : Λ' → Bool) (h : CutOutInWeight2 (Sum.elim sd p) b T) :
     CutOutInWeight2 sd b fun x => ∑ u, T (Sum.elim x u) := by
@@ -230,7 +230,7 @@ lemma sum2 [Fintype Λ'] {T : (Λ ⊕ Λ' → F) → LaurentPoly} (p : Λ' → B
   · cases hk : p k <;> simp [e, hk]
 lemma coord_eq_indicator (i j : Λ) : CutOutInWeight2 sd (if sd i = sd j then 0 else 1) fun x => indicator2 (x i = x j) := by
   split_ifs with hs
-  · exact compare_of_coordinate_dependence (sd i) fun x y hxy => by rw [hxy i rfl, hxy j hs.symm]
+  · exact cutOutInWeight_zero_of_depends_on_side (sd i) fun x y hxy => by rw [hxy i rfl, hxy j hs.symm]
   have w : HasRankAtMost (2 ^ (1 : ℝ)) fun a b : F => (indicator2 (a = b) : LaurentPoly) := (HasRankAtMost.triv _).mono (by simp)
   cases hi : sd i <;> cases hj : sd j <;> simp [hi, hj] at hs
   · exact (w.comp (· i) (· j)).congr fun x y => by simp only [hi, hj, cond_true, cond_false]

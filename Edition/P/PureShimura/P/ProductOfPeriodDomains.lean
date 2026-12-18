@@ -80,18 +80,18 @@ theorem growth_restrict_right_slice (ch : N.BoundedFrobeniusPrime) {f : Vec2 (D.
       (tagCoordMap c b b').trans_eq (by rw [mul_pow]; ring)⟩
   rintro _ ⟨x', b', rfl⟩
   exact ⟨hJT x x', (concat_mem_domain_iff x x').2 ⟨b, b'⟩, co_base_concat ch b b'⟩
-theorem modular_transform_product (ch : N.BoundedFrobeniusPrime) (lv : F.CanonicalHeights2) {M k : ℕ} (h3 : 3 ∣ M) {f : Vec2 (D.n + D'.n) ℝ → ℂ} (h : (prodDatum D D').hFLe3 M k f)
+theorem modular_transform_product (ch : N.BoundedFrobeniusPrime) (lv : F.CanonicalHeights2) {M k : ℕ} (h3 : 3 ∣ M) {f : Vec2 (D.n + D'.n) ℝ → ℂ} (h : (prodDatum D D').IsAutomorphicForm M k f)
     {γ δ} (g : γ ∈ D.level2 M) (g' : δ ∈ D'.level2 M) {x : Vec2 D.n ℝ} {x' : Vec2 D'.n ℝ} (b : x ∈ D.X) (b' : x' ∈ D'.X) :
     f (hJT (act2 γ x) (act2 δ x')) = (D.idx5 (hgZero2 ℂ γ) x * D'.idx5 (hgZero2 ℂ δ) x') ^ k * f (hJT x x') := by
   rw [← action_pair_concat, ← point_map_block_diag_concat ch b b', ← pair_map_intCast]
   exact h.2 _ ((mem_congruence_product_iff lv h3 _).2 ⟨γ, g, δ, g', rfl⟩) _ ((concat_mem_domain_iff x x').2 ⟨b, b'⟩)
 theorem homogeneous_left_slice (ch : N.BoundedFrobeniusPrime) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) {M k : ℕ} (h3 : 3 ∣ M) {f : Vec2 (D.n + D'.n) ℝ → ℂ}
-    (h : (prodDatum D D').hFLe3 M k f) {x' : Vec2 D'.n ℝ} (b' : x' ∈ D'.X) : D.hFLe3 M k fun x => f (hJT x x') :=
+    (h : (prodDatum D D').IsAutomorphicForm M k f) {x' : Vec2 D'.n ℝ} (b' : x' ∈ D'.X) : D.IsAutomorphicForm M k fun x => f (hJT x x') :=
   ⟨growth_restrict_left_slice ch h.1 b', fun γ g x b => by
     have := modular_transform_product ch lv h3 h g (one_mem _) b b'
     rwa [PrimeFiltrationFamily.arithmeticAction_one_apply, cast_integral_matrix_one, EntrywiseAnalyticAt.P.matrixPointMap_one cn b', mul_one] at this⟩
 theorem homogeneous_right_slice (ch : N.BoundedFrobeniusPrime) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) {M k : ℕ} (h3 : 3 ∣ M) {f : Vec2 (D.n + D'.n) ℝ → ℂ}
-    (h : (prodDatum D D').hFLe3 M k f) {x : Vec2 D.n ℝ} (b : x ∈ D.X) : D'.hFLe3 M k fun x' => f (hJT x x') :=
+    (h : (prodDatum D D').IsAutomorphicForm M k f) {x : Vec2 D.n ℝ} (b : x ∈ D.X) : D'.IsAutomorphicForm M k fun x' => f (hJT x x') :=
   ⟨growth_restrict_right_slice ch h.1 b, fun γ g x' b' => by
     have := modular_transform_product ch lv h3 h (one_mem _) g b b'
     rwa [PrimeFiltrationFamily.arithmeticAction_one_apply, cast_integral_matrix_one, EntrywiseAnalyticAt.P.matrixPointMap_one cn b, one_mul] at this⟩

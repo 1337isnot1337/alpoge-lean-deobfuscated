@@ -294,7 +294,7 @@ theorem integral_denominator_bound (hyPolar : ThetaTorsionAxiomsStatement) (r : 
       obtain ⟨f, sf, hfEq5⟩ := inv c hc
       rw [mul_comm (_ ^ D), mul_assoc, inv_pow _ X, le_inv_mul_iff₀ (pow_pos (pos O hJWNeZero) X), mul_one, ← map_pow,
         ← map_pow j, ← hfEq5, map_mul j, map_mul, hx, mul_comm, ja]
-      exact mul_le_mul' (FrobeniusProjectiveFiltration.valuation_eval_le_pow_totalDegree b1 hValXiLe (FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ sf).1) le_rfl⟩
+      exact mul_le_mul' (FrobeniusProjectiveFiltration.valuation_eval_le_pow_totalDegree b1 hValXiLe (FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ _ _ _ sf).1) le_rfl⟩
   rw [add_mul e, mul_add, add_mul, add_mul, add_mul, add_mul] at hY
   generalize hE : e * (r ^ 2 + 1) = E at hY
   generalize hEDef15 : e' * (r ^ 2 + 1) = E' at hY
@@ -406,7 +406,7 @@ theorem height_assembly (hyPolar : ThetaTorsionAxiomsStatement) (theta_values_ga
       ((((GrowthBounds.PolyBoundedBy.const 4).mul GrowthBounds.PolyBoundedBy.id2).pow (g + g)).mul ((((GrowthBounds.PolyBoundedBy.const 8).mul GrowthBounds.PolyBoundedBy.id2).add (GrowthBounds.PolyBoundedBy.const 1)).pow r))))
   have hZpBound := ZilberPink3.R.card_paired_coord_index_le hB₀ hg₀ hr₀ hnBound
   have hqLeTower : q ≤ GrowthBounds.E 2 R₀ := ZilberPink3.R.card_symplectic_index_sq_le (hB₀.E 1) (ZilberPink3.R.add_le_E_one hB₀ hg₀ hr₀)
-  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hB₀ ?_) (by norm_num); rw [hcPos, hEDef17]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)), ?_⟩
+  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hB₀ ?_) (by norm_num); rw [hcPos, hEDef17]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)), ?_⟩
   clear hcPos hEDef17 hZpBound hqLeTower
   rintro L _ _ _ I c₀ C t S X Z T ξ ev N G l ⟨hTwoLeX, hNPos, ⟨Q, sQ, ratIntEquiv⟩, ty, -⟩ odd ⟨⟨s1, s2, n1, hSupMax, hSplit, hWeightedSum⟩, ok⟩
   have c1 := hc X hTwoLeX

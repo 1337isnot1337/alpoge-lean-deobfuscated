@@ -16,8 +16,8 @@ variable {g N M : ℕ}
 
 theorem tangentHeightComparison_of_bound (hP : ThetaJetTranslationLaws) (hC : ThetaNonvanishingModuloHalfLattice) (hM : M ≠ 0) (h₄ : 4 ∣ M)
     {c : ℕ} (h : ∀ (L : Type) [Field L] [NumberField L] (i : L →+* ℂ) (Ω : Matrix (Fin g) (Fin g) ℂ) l χ u w (α β : ℂ),
-      CellAssignment Ω → IsCharacteristicCover2 χ → α ≠ 0 → thetaExpressionValue2 N M (torsion_of_smooth_case M l) χ (jets Ω) ∘ .inr ∘ .inl = α • (i ∘ u) →
-      thetaExpressionValue2 N M (torsion_of_smooth_case M l) χ (jets Ω) ∘ .inr ∘ .inr = β • (i ∘ w) → logHeight u ≤ logHeight w + c * finrank ℚ L) :
+      CellAssignment Ω → IsCharacteristicCover2 χ → α ≠ 0 → thetaExpressionValue2 N M (scaledShiftPoint M l) χ (jets Ω) ∘ .inr ∘ .inl = α • (i ∘ u) →
+      thetaExpressionValue2 N M (scaledShiftPoint M l) χ (jets Ω) ∘ .inr ∘ .inr = β • (i ∘ w) → logHeight u ≤ logHeight w + c * finrank ℚ L) :
     TangentHeightComparison g N M c := by
   rintro L _ _ z l w ⟨μ, -, hw⟩
   obtain ⟨κ, hKappaNeZero, hy⟩ := z.hMatchesClass
@@ -32,7 +32,7 @@ theorem tangentHeightComparison_of_bound (hP : ThetaJetTranslationLaws) (hC : Th
     ((∏ c, thetaChar z.Ω (point2 (χ c))) ^ 4 * κ ^ ((g + 2) * fourPowerFactor g + 1)) ((M ^ g * μ) ^ fourPowerFactor g * κ) z.siegelProof m
     (mul_ne_zero (pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun c _ => n c)) (pow_ne_zero _ hKappaNeZero))
     (funext fun b => by simp [thetaExpressionValue2, hNoneCoordEq, hYPointwise, mul_pow, mul_assoc]) (funext fun ⟨I, b⟩ => by
-      change (M ^ g * tangent2 N z.Ω (torsion_of_smooth_case M l) I) ^ fourPowerFactor g * jets z.Ω (point2 b) none = _
+      change (M ^ g * tangent2 N z.Ω (scaledShiftPoint M l) I) ^ fourPowerFactor g * jets z.Ω (point2 b) none = _
       simp only [hw, hNoneCoordEq, Pi.smul_apply, Function.comp_apply, smul_eq_mul, map_mul, Pi.pow_apply, map_pow, mul_pow]
       ring)
   have hYHeightNonneg := logHeight_nonneg z.y

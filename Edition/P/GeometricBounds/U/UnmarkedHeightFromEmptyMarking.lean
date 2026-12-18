@@ -11,7 +11,7 @@ open scoped LaurentSeries
 
 private theorem smooth_form_disk_of_pointed {F E : Type} [Field F] [Field E] [Algebra F E] {g n : ℕ}
     {A : Subalgebra F F⸨X⸩} {χ : Fin n → A →ₐ[F] F} {v : AbsoluteValue E ℝ} {ι : A →ₐ[F] E⸨X⸩} {μ : E}
-    (h : IsPointedSmoothFormDisk g χ v ι μ) : IsSmoothFormDisk g v ι μ := by
+    (h : IsMarkedDisc2 g χ v ι μ) : IsSmoothFormDisk g v ι μ := by
   refine ⟨h.1, h.2.1, fun k hk => ?_⟩
   obtain ⟨c, f, hf, ho, hl, hcSpec, -⟩ := h.2.2 k hk
   exact ⟨f, hf ▸ (Finsupp.mem_span_range_iff_exists_finsupp.2 ⟨c, rfl⟩), ho, hl, hcSpec⟩

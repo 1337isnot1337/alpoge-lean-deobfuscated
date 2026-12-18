@@ -69,7 +69,7 @@ end
 def IsCoherentSeq (u : ℕ → weights5 m n ℤ) : Prop := ∀ N N', 0 < N' → N ∣ N' → sameValueAt N (u N) (u N')
 def smooth_hypersurfaces_result (u : ℕ → weights5 m n ℤ) : weights5 m n firstCoordsSubmodule := (Matrix.of fun i j N => u N i j).map hat
 def hWitness (x : ℕ → Vec2 n ℤ) : Vec2 n firstCoordsSubmodule := hat ∘ fun i N => x N i
-def mul_le_shifted_ack_pow : weights5 m n ℚ →ₗ[ℚ] weights5 m n firstCoordsSubmodule := (Algebra.linearMap ℚ firstCoordsSubmodule).mapMatrix
+def ratMatrixToAlgebra : weights5 m n ℚ →ₗ[ℚ] weights5 m n firstCoordsSubmodule := (Algebra.linearMap ℚ firstCoordsSubmodule).mapMatrix
 def auxWidth : Vec2 n ℚ →ₗ[ℚ] Vec2 n firstCoordsSubmodule := (Algebra.linearMap ℚ firstCoordsSubmodule).compLeft (Fin n)
 variable {u v : ℕ → weights5 m n ℤ}
 theorem IsCoherentSeq.const (A : weights5 m n ℤ) : IsCoherentSeq fun _ => A := fun _ _ _ _ => congr_refl2
@@ -82,7 +82,7 @@ theorem limMatrix_mul (u : ℕ → weights5 m n ℤ) (w : ℕ → weights5 n k �
   rw [smooth_hypersurfaces_result, smooth_hypersurfaces_result, smooth_hypersurfaces_result, ← Matrix.map_mul]; congr 1; ext i j N; simp [mul_apply]
 theorem limMatrix_sub (u v : ℕ → weights5 m n ℤ) : smooth_hypersurfaces_result (fun N => u N - v N) = smooth_hypersurfaces_result u - smooth_hypersurfaces_result v :=
   Matrix.ext fun i j => map_sub hat (fun N => u N i j) fun N => v N i j
-theorem preservesLie_complexify (A : weights5 m n ℤ) : smooth_hypersurfaces_result (fun _ => A) = mul_le_shifted_ack_pow (queryKey A) := Matrix.ext fun i j => hat_const (A i j)
+theorem preservesLie_complexify (A : weights5 m n ℤ) : smooth_hypersurfaces_result (fun _ => A) = ratMatrixToAlgebra (queryKey A) := Matrix.ext fun i j => hat_const (A i j)
 theorem limMatrix_eq_of_congr (h : ∀ N, 0 < N → sameValueAt N (u N) (v N)) : smooth_hypersurfaces_result u = smooth_hypersurfaces_result v :=
   sub_eq_zero.1 ((limMatrix_sub u v).symm.trans (Matrix.ext fun i j => hOneLeZ2 _ fun N p => h N p i j))
 theorem congr_iff_limMatrix_eq (a : IsCoherentSeq u) (b : IsCoherentSeq v) : (∀ N, 0 < N → sameValueAt N (u N) (v N)) ↔ smooth_hypersurfaces_result u = smooth_hypersurfaces_result v :=
@@ -106,14 +106,14 @@ theorem int_cast_mulVec_rat (A : weights5 m n ℤ) (a : Vec2 n ℤ) : matrixCent
 theorem dvd_mulVec_iff_limMatrix_zero (c : IsCoherentSeq u) {a : Vec2 n ℤ} : (∀ N : ℕ, 0 < N → ∀ i, (N : ℤ) ∣ (u N *ᵥ a) i) ↔ smooth_hypersurfaces_result u *ᵥ auxWidth (matrixCentralizer a) = 0 := by
   have := congr_mulVec_iff_limMatrix c (a := a) (b := 0)
   simpa only [sub_zero, cast_zero4, map_zero] using this
-theorem ratEmbed_mul (α : weights5 m n ℚ) (β : weights5 n k ℚ) : mul_le_shifted_ack_pow (α * β) = mul_le_shifted_ack_pow α * mul_le_shifted_ack_pow β := Matrix.map_mul (f := algebraMap ℚ firstCoordsSubmodule)
-theorem ratEmbed_one : mul_le_shifted_ack_pow (1 : SquareMatrix n ℚ) = 1 := Matrix.map_one _ (map_zero (algebraMap ℚ firstCoordsSubmodule)) (map_one (algebraMap ℚ firstCoordsSubmodule))
+theorem ratEmbed_mul (α : weights5 m n ℚ) (β : weights5 n k ℚ) : ratMatrixToAlgebra (α * β) = ratMatrixToAlgebra α * ratMatrixToAlgebra β := Matrix.map_mul (f := algebraMap ℚ firstCoordsSubmodule)
+theorem ratEmbed_one : ratMatrixToAlgebra (1 : SquareMatrix n ℚ) = 1 := Matrix.map_one _ (map_zero (algebraMap ℚ firstCoordsSubmodule)) (map_one (algebraMap ℚ firstCoordsSubmodule))
 theorem limMatrix_const_one : smooth_hypersurfaces_result (fun _ => (1 : SquareMatrix n ℤ)) = 1 := by rw [preservesLie_complexify, queryKey, Matrix.map_one _ Int.cast_zero Int.cast_one, ratEmbed_one]
-theorem ratEmbed_mulVec (α : weights5 m n ℚ) (x : Vec2 n ℚ) : mul_le_shifted_ack_pow α *ᵥ auxWidth x = auxWidth (α *ᵥ x) :=
+theorem ratEmbed_mulVec (α : weights5 m n ℚ) (x : Vec2 n ℚ) : ratMatrixToAlgebra α *ᵥ auxWidth x = auxWidth (α *ᵥ x) :=
   funext fun i => ((algebraMap ℚ firstCoordsSubmodule).map_mulVec α x i).symm
 theorem ratVecEmbed_injective : Function.Injective (auxWidth : Vec2 n ℚ → Vec2 n firstCoordsSubmodule) :=
   fun _ _ h => funext fun i => (algebraMap ℚ firstCoordsSubmodule).injective (congrFun h i)
-theorem injective_restrict : Function.Injective (mul_le_shifted_ack_pow : weights5 m n ℚ → weights5 m n firstCoordsSubmodule) :=
+theorem injective_restrict : Function.Injective (ratMatrixToAlgebra : weights5 m n ℚ → weights5 m n firstCoordsSubmodule) :=
   fun _ _ h => Matrix.ext fun i j => (algebraMap ℚ firstCoordsSubmodule).injective (congrFun₂ h i j)
 theorem ratVecEmbed_single (j : Fin n) : auxWidth (matrixCentralizer (Pi.single j 1)) = Pi.single j 1 := by
   ext i; by_cases h : i = j <;> simp [auxWidth, matrixCentralizer, h]
@@ -125,7 +125,7 @@ theorem integral_of_monic_relation (x : ℕ → ℤ) (c : ∀ N N' : ℕ, 0 < N'
   refine ⟨x q.den - z, mul_right_cancel₀ (Nat.cast_ne_zero.2 q.den_nz) ?_⟩
   have : (q.den : ℚ) * x q.den - q.num = q.den * z := by exact_mod_cast (show (q.den : ℤ) * x q.den - q.num = q.den * z from a)
   rw [Rat.mul_den_eq_num]; push_cast; linear_combination -this
-theorem exists_int_of_limMatrix_eq_rat (c : IsCoherentSeq u) {β : weights5 m n ℚ} (h : smooth_hypersurfaces_result u = mul_le_shifted_ack_pow β) : ∃ B, β = queryKey B := by
+theorem exists_int_of_limMatrix_eq_rat (c : IsCoherentSeq u) {β : weights5 m n ℚ} (h : smooth_hypersurfaces_result u = ratMatrixToAlgebra β) : ∃ B, β = queryKey B := by
   choose B e using fun i j => integral_of_monic_relation (fun N => u N i j) (fun N N' p d => c N N' p d i j) (q := β i j) (congrFun₂ h i j)
   exact ⟨Matrix.of B, Matrix.ext e⟩
 theorem exists_int_of_limMatrix_mulVec (c : IsCoherentSeq u) {a : Vec2 n ℤ} {b : Vec2 m ℚ} (h : smooth_hypersurfaces_result u *ᵥ auxWidth (matrixCentralizer a) = auxWidth b) : ∃ B, b = matrixCentralizer B := by
@@ -136,10 +136,10 @@ theorem evaluation_eq_and_mem_of_height_bounds {M : Type} [AddCommGroup M] [Modu
   (Nat.cast_ne_zero.2 h.ne').isUnit.smul_left_cancel
 theorem exists_common_denominator_vec (x : Vec2 n ℚ) (x' : Vec2 m ℚ) : ∃ (d : ℕ) (A : Vec2 n ℤ) (A' : Vec2 m ℤ), 0 < d ∧ matrixCentralizer A = (d : ℚ) • x ∧
     matrixCentralizer A' = (d : ℚ) • x' := by
-  obtain ⟨d, p, r, h⟩ := Siegel2.hMulBound6.exists_denom_bound (Sum.elim x x')
+  obtain ⟨d, p, r, h⟩ := Siegel2.CongruenceAndGaloisLifting.exists_denom_bound (Sum.elim x x')
   exact ⟨d, r ∘ .inl, r ∘ .inr, p, funext fun i => (h (.inl i)).symm, funext fun i => (h (.inr i)).symm⟩
 theorem exists_common_denominator_matrix (α β : weights5 m n ℚ) : ∃ (d : ℕ) (A B : weights5 m n ℤ), 0 < d ∧ queryKey A = (d : ℚ) • α ∧ queryKey B = (d : ℚ) • β := by
-  obtain ⟨d, p, r, h⟩ := Siegel2.hMulBound6.exists_denom_bound (Sum.elim (fun p : Fin m × Fin n => α p.1 p.2) fun p : Fin m × Fin n => β p.1 p.2)
+  obtain ⟨d, p, r, h⟩ := Siegel2.CongruenceAndGaloisLifting.exists_denom_bound (Sum.elim (fun p : Fin m × Fin n => α p.1 p.2) fun p : Fin m × Fin n => β p.1 p.2)
   exact ⟨d, of fun i j => r (.inl (i, j)), of fun i j => r (.inr (i, j)), p, Matrix.ext fun i j => (h (.inl (i, j))).symm,
     Matrix.ext fun i j => (h (.inr (i, j))).symm⟩
 

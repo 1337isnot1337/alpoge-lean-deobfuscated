@@ -34,8 +34,8 @@ structure CoordinateTransferData {σ Φ ψ Ξ : Type} [Fintype σ] [DecidableEq 
     ∀ i, ∃ p, q (nm p) = (𝒩.chart2 f).leadingMinor (normalizedColumnExchange 𝒩.ε x V A ν) i
   classes : ∀ f, (𝒩.classes.β f).1 ∈ Set.range nm ∧ ∀ i μ, 𝒩.classes.z f i = some μ → μ.1 ∈ Set.range nm
   chartRelations : ∀ f, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (some (𝒩.classes.β f))
-      ((𝒩.chart2 f).auxiliary_structure_of_components (normalizedColumnExchange 𝒩.ε x V A ν) D W l') ∧
-    ∀ i, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange 𝒩.ε x V A ν) i)
+      ((𝒩.chart2 f).scaledQuotientTuple (normalizedColumnExchange 𝒩.ε x V A ν) D W l') ∧
+    ∀ i, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).differenceQuotientData (normalizedColumnExchange 𝒩.ε x V A ν) i)
 
 def EquationsAndJacobianTransfer : Prop := PolynomialBoundProperties → ∀ (σ Φ ψ Ξ S : Type) [Fintype σ] [DecidableEq σ] [CommRing S]
   (s r r' δ g W D l' : ℕ) (𝓛 : RationalPolynomialData σ r) (𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ) (x : σ ⊕ Fin r → ℚ) V A
@@ -69,7 +69,7 @@ def ChartClassValueTransfer : Prop := PolynomialBoundProperties → CertificateM
   CoordinateTransferData 𝓛 𝒩 δ g W D l' x V A ν q nm →
   BoundedVanishingTransfer (transferPolynomialSizeBound (card σ + r) g W D l') (Sum.elim 𝓛.c (q ∘ nm)) (Sum.elim c (v ∘ nm)) → (∀ φ, IsUnit (v φ)) →
   let z := 𝒩.name.map fun o => o.elim 0 v
-  ∀ f, (𝒩.chart2 f).Regular2 z W ∧ RepresentsDifferenceQuotient v (𝒩.chart2 f).real (some (𝒩.classes.β f)) ((𝒩.chart2 f).auxiliary_structure_of_components z D W l') ∧
-    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec z i)
+  ∀ f, (𝒩.chart2 f).Regular2 z W ∧ RepresentsDifferenceQuotient v (𝒩.chart2 f).real (some (𝒩.classes.β f)) ((𝒩.chart2 f).scaledQuotientTuple z D W l') ∧
+    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).differenceQuotientData z i)
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate

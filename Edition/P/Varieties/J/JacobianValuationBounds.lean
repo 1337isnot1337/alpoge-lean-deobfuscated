@@ -30,8 +30,8 @@ theorem den (A : Subalgebra k K) [IsFractionRing A K] (fg : A.FG) (D : σ → De
   | algebraMap r => rw [Derivation.map_algebraMap]; exact zero_mem _
   | add a b _ _ p q => rw [map_add]; exact add_mem p q
   | mul a b u v p q => rw [Derivation.leibniz]; exact add_mem (mul_mem (hS ▸ u) q) (mul_mem (hS ▸ v) p)
-theorem exists_coordinates_with_uniformizer [CharZero k] (hExtend11 : jacobianBoundOrAdaptedBasis) {z : σ → K} {D : σ → Derivation k K K} (hCoeffs5 : hFLe3 z D) (hRight13 : RelativeDerivation k O) {c : K} (c0 : c ≠ 0)
-    (h : ∀ i, ∀ a ∈ O, (c • D i) a ∈ O) : ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i) := by
+theorem exists_coordinates_with_uniformizer [CharZero k] (hExtend11 : jacobianBoundOrAdaptedBasis) {z : σ → K} {D : σ → Derivation k K K} (hCoeffs5 : TranscendenceBasisWithDualDerivations z D) (hRight13 : IsDiscreteValuationRingOver k O) {c : K} (c0 : c ≠ 0)
+    (h : ∀ i, ∀ a ∈ O, (c • D i) a ∈ O) : ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ IsValuationUniformizer O (u i) := by
   refine (hExtend11 k K hCoeffs5.fg σ z D hCoeffs5 O hRight13).resolve_left fun a => ?_
   have := hRight13.1
   obtain ⟨π, ir⟩ := IsDiscreteValuationRing.exists_irreducible O
@@ -72,8 +72,8 @@ theorem chartDeterminantBound_of_finite_bad_places (o : ImportedAssumptions) (fi
     O.valuation (algebraMap _ K v) = 1 ∧ z * algebraMap _ K v = algebraMap _ K u := ⟨_, fun _ => Iff.rfl⟩
   have hStable : ∀ O, L O → ∀ δ : Derivation k K K, (∀ a ∈ A, δ a ∈ A) → ∀ a ∈ O, δ a ∈ O := fun O l δ h =>
     (DerivationIntegrality3.derivation_mem_valuationSubring A δ (o.holomorphicInput k K A hAdjoin δ h) O ((hL O).1 l).2).2
-  have hRight13 : ∀ O, L O → RelativeDerivation k O := fun O l => ⟨((hL O).1 l).1, (DerivationIntegrality3.derivation_mem_valuationSubring A 0 (fun _ _ => isIntegral_zero) O ((hL O).1 l).2).1⟩
-  have hExtend11 : ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (_ : σ ≃ Fin r ⊕ Fin p) O, L O → ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i) := fun σ _ _ e O l => by
+  have hRight13 : ∀ O, L O → IsDiscreteValuationRingOver k O := fun O l => ⟨((hL O).1 l).1, (DerivationIntegrality3.derivation_mem_valuationSubring A 0 (fun _ _ => isIntegral_zero) O ((hL O).1 l).2).1⟩
+  have hExtend11 : ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (_ : σ ≃ Fin r ⊕ Fin p) O, L O → ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ IsValuationUniformizer O (u i) := fun σ _ _ e O l => by
     obtain ⟨D', f, -⟩ := (o.left_supplement_of_base k K fg σ _ ((isTranscendenceBasis_equiv e).2 (hCoeffs5.tb.sumElim_comp hw))).1
     obtain ⟨c, c0, h⟩ := den A hAdjoin D'
     exact exists_coordinates_with_uniformizer o.valuation_div_eq_one_iff f (hRight13 O l) c0 fun i => hStable O l _ (h i)

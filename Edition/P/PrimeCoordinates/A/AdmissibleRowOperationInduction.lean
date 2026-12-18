@@ -121,7 +121,7 @@ theorem admissibleDefect.clear (hP : HasLabelSymmetry s P) (h : admissibleDefect
     · have hji : j ≠ i := fun e => hj (e ▸ hLe10)
       rcases eq_or_ne k j with rfl | hkj <;> simp [g', h.done i hLe10, *]
 
-theorem admissibleDefect.exists_power_series_correction (hP : HasLabelSymmetry s P) (h : admissibleDefect s t g) {j : σ} (hj : j ∉ t)
+theorem admissibleDefect.elim_insert (hP : HasLabelSymmetry s P) (h : admissibleDefect s t g) {j : σ} (hj : j ∉ t)
     (first : j ∈ s → ∀ l ∉ t, l ∈ s) (next : ∀ g', admissibleDefect s (insert j t) g' → P g') : P g := by
   have hUnitDiagonalCase : ∀ {g : Matrix σ σ R}, admissibleDefect s t g → IsUnit (g j j) → P g := by
     rintro g hg ⟨β, hβ⟩; refine hP.of_scale_row g j β⁻¹ ((hg.scale_transfer_props hj β⁻¹).clear hP hj ?_ next)
@@ -147,7 +147,7 @@ theorem HasLabelSymmetry.induction (hP : HasLabelSymmetry s P) (h1 : P 1) (hg : 
   obtain ⟨j, hJNotMem2, hjs⟩ : ∃ j ∈ u, j ∈ s → ∀ l ∈ u, l ∈ s := by
     by_cases h : ∀ j ∈ u, j ∈ s
     exacts [⟨j₀, hGridLowerBound, fun _ => h⟩, let ⟨j, hj, hjs⟩ := not_forall₂.mp h; ⟨j, hj, (absurd · hjs)⟩]
-  exact hg.exists_power_series_correction hP (by simpa using hJNotMem2) (fun h l hl => hjs h l (by simpa using hl))
+  exact hg.elim_insert hP (by simpa using hJNotMem2) (fun h l hl => hjs h l (by simpa using hl))
     fun g' hg' => ih _ (Finset.erase_ssubset hJNotMem2) g' (by rwa [Finset.compl_erase])
 
 end AuxiliaryTheory.PrimeCoordinates.FinsuppEvaluation

@@ -27,7 +27,7 @@ theorem exists_exponent_vanishing_weights : ∃ lowerWeights : ℕ, ∀ cutBoxAt
     ((levelCount2 β₀ η : ℤ) : ℝ) ≤ sc.T → (∀ t, isAdmissibleProfile β₀ η n (f t)) → n ≤ sc.n →
     ∀ (q : ℕ) [NeZero q], sc.Y ^ sc.n * (h * sc.T ^ (cutBoxAtSix + 1)) ^ lowerWeights ≤ q → (q : ℝ) ≤ Real.exp sc.T →
     Nonempty (∀ α : Fin N × Fin n × Fin M,
-      w.VanishingWeights sc' q (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) h η)) := by
+      w.VanishingWeights sc' q (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) h η)) := by
   obtain ⟨lowerWeights, hExponentSpec⟩ := ZetaTheory.exists_vanishing_weights_of_bounded_steps
   refine ⟨lowerWeights, ?_⟩
   intro cutBoxAtSix c hc1 _ w B x sc sc' h hs hω hn hT he hτ hG hlo hY β₀ η n N M f hBeta _ hEta hGridBound hK hW hnn
@@ -97,21 +97,21 @@ theorem exists_exponent_vanishing_weights : ∃ lowerWeights : ℕ, ∀ cutBoxAt
       _ ≤ sc.e / sc.T := pow_le_of_le_one hEDivTNonneg (by linarith) (by norm_num)
       _ ≤ _ := by linarith
   have hShiftedFamilySpec : ∀ α : Fin N × Fin n × Fin M,
-      (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1).withinBounds sc'.n 0 (levelCount2 β₀ η) := by
+      (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1).withinBounds sc'.n 0 (levelCount2 β₀ η) := by
     intro α
     obtain ⟨hle, hsupp⟩ := hW α.1
     refine ⟨fun k a b hab => ?_, fun j k => ?_, fun j k hj => ?_, fun j k hIndexCondition => ?_⟩
-    · simp only [WeightSystem.exists_weights_halve_of_truncate]
+    · simp only [WeightSystem.indicatorBelow]
       split_ifs <;> first | exact le_rfl | exact zero_le_one | omega
-    · simp only [WeightSystem.exists_weights_halve_of_truncate]
+    · simp only [WeightSystem.indicatorBelow]
       split_ifs <;> first | exact le_rfl | exact zero_le_one
-    · simp only [WeightSystem.exists_weights_halve_of_truncate]
+    · simp only [WeightSystem.indicatorBelow]
       have := hle k
       rw [hn] at hj
       exact if_neg (by omega)
     · have hj : j < f α.1 k - α.2.1 := by
         by_contra hc
-        exact hIndexCondition (by simp only [WeightSystem.exists_weights_halve_of_truncate]; exact if_neg hc)
+        exact hIndexCondition (by simp only [WeightSystem.indicatorBelow]; exact if_neg hc)
       have hf : f α.1 k ≠ 0 := by omega
       obtain ⟨h0, h1⟩ := hsupp k hf
       refine ⟨h0, ?_⟩
@@ -131,7 +131,7 @@ theorem exists_exponent_vanishing_weights : ∃ lowerWeights : ℕ, ∀ cutBoxAt
     exact hTwoLe7
   exact hExponentSpec w sc' g (sc.T ^ (cutBoxAtSix + 1)) (by rw [hT]; exact hTT') (by rw [he]) hScaleParams
     (by rw [hG]; exact hScaledPowLe.trans hs.scaleCondition) hτ' (by rw [hτ]; exact hs.hLowScale)
-    (fun α : Fin N × Fin n × Fin M => WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) (levelCount2 β₀ η) hShiftedFamilySpec hk
+    (fun α : Fin N × Fin n × Fin M => WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) (levelCount2 β₀ η) hShiftedFamilySpec hk
     q hDepthScaleLeQ hQLeExpT
 
 end ZetaTheory.GridApproximation.ParameterSelection

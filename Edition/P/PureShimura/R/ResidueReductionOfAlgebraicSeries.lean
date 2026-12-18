@@ -86,10 +86,10 @@ theorem automorph_action_conj {s : ℂˣ} {Φ : IsIntegralAutomorph T} (h : enco
 theorem valuation_map_eq_one2 {κ : Type} [Field κ] {r : m.A V ⊤ →+* κ} {s Φ φ} (h : CongruenceData p s g Φ r r φ) (c : IsGoodPoint4 m V y I τ) (q : m.CoordinateFamily V (s • g • y)) :
     IsCongruenceCompatible Φ r r φ τ := h.reg 1 (one_mem _) 1 (one_mem _) Φ y I τ (by simpa using h.pb) c (by simpa using q)
 
-theorem outputMatrix (h : f ∈ T.perm_apply_eq_of_fixes_torsion A) (γ : m.Γ) : T.ρ (QuotientGroup.mk γ : m.IsCompatible7 A).out.1 f = T.ρ γ.1 f := by
+theorem outputMatrix (h : f ∈ T.fixedPoints A) (γ : m.Γ) : T.ρ (QuotientGroup.mk γ : m.IsCompatible7 A).out.1 f = T.ρ γ.1 f := by
   obtain ⟨a, e⟩ := QuotientGroup.mk_out_eq_mul (A.subgroupOf m.Γ) γ
   rw [e, Subgroup.coe_mul, rho_mul_apply, h a.1.1 a.2]
-theorem component_bounds_assembly [Fintype (m.IsCompatible7 A)] (h : f ∈ T.perm_apply_eq_of_fixes_torsion A) : ∑ q : m.IsCompatible7 A, T.ρ q.out.1 f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧ ∏ q : m.IsCompatible7 A, T.ρ q.out.1 f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := by
+theorem component_bounds_assembly [Fintype (m.IsCompatible7 A)] (h : f ∈ T.fixedPoints A) : ∑ q : m.IsCompatible7 A, T.ρ q.out.1 f ∈ T.fixedPoints m.Γ ∧ ∏ q : m.IsCompatible7 A, T.ρ q.out.1 f ∈ T.fixedPoints m.Γ := by
   have k : ∀ (γ : m.Γ) (q : m.IsCompatible7 A), T.ρ γ.1 (T.ρ q.out.1 f) = T.ρ (γ • q).out.1 f := fun γ q => by
     rw [← MulAction.Quotient.mk_smul_out, outputMatrix h, ← rho_mul_apply]; rfl
   exact ⟨fun γ a => (map_sum _ _ _).trans (Fintype.sum_equiv (MulAction.toPerm (⟨γ, a⟩ : m.Γ)) _ _ (k ⟨γ, a⟩)),
@@ -114,7 +114,7 @@ theorem exists_separating_function4 (G : TaggedIndex m V p) (l : logT m A) (e : 
     ⟨γ, a⟩).symm).trans (hLeU _ fun c => b ((A.mul_mem_cancel_left (inv_mem c)).1
       ((QuotientGroup.eq (s := A.subgroupOf m.Γ) (b := ⟨γ, a⟩)).1 (QuotientGroup.out_eq' _))))), map_zero]
   exact zero_lt_one
-theorem exists_nontrivial_relation (G : TaggedIndex m V p) (o : A ∈ T.Op) {ι : Type} [Fintype ι] (u : ι → T.R) (h : ∀ i, u i ∈ T.perm_apply_eq_of_fixes_torsion A)
+theorem exists_nontrivial_relation (G : TaggedIndex m V p) (o : A ∈ T.Op) {ι : Type} [Fintype ι] (u : ι → T.R) (h : ∀ i, u i ∈ T.fixedPoints A)
     (l : A.relIndex m.Γ < Fintype.card ι) : ∃ c : ι → m.A V ⊤, ∑ i, (c i).1 * u i = 0 ∧ ∃ i, c i ∉ m.toFamily2 V ⊤ := by
   obtain ⟨_, _, _, -, hRelation3⟩ := G.2
   have := m.levelQuotient_finite o
@@ -129,7 +129,7 @@ theorem exists_nontrivial_relation (G : TaggedIndex m V p) (o : A ∈ T.Op) {ι 
   have n0 : c i * n ≠ 0 := by
     simpa [outputMatrix (hBAction i)] using q.symm.trans_ne (Finset.prod_ne_zero_iff.2 fun q _ => (map_ne_zero_iff _ (T.ρ _).injective).2 z)
   rw [q, outputMatrix (hBAction i), OneMemClass.coe_one, map_one, AlgEquiv.one_apply] at n1
-  have hNMem : n ∈ T.perm_apply_eq_of_fixes_torsion B := fun γ a => mul_left_cancel₀ z (by rw [← n1 γ (hBLe.le a), map_mul, hBAction i γ a])
+  have hNMem : n ∈ T.fixedPoints B := fun γ a => mul_left_cancel₀ z (by rw [← n1 γ (hBLe.le a), map_mul, hBAction i γ a])
   choose s t t1 t2 using fun j => hRelation3.exists_smul_eq2 (component_bounds_assembly (m := m) ((IsTrivialOn B).mul_mem (hBAction j) hNMem)).1
   have : Nonempty ι := ⟨i⟩
   obtain ⟨j, k⟩ := Finite.exists_max fun j => V.valuation (s j).1

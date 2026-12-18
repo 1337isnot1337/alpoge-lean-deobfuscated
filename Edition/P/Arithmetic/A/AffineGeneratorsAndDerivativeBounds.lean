@@ -82,7 +82,7 @@ theorem valuation_gradient_bound_of_gamma (h : HypWithLogBound) : LocallyBounded
     refine ⟨hTAux U' fun f hfMem21 => val f fun z hzMem25 => (sub hzMem25).2 f hfMem21, ?_⟩
     simp only [Finset.mem_image]
     rintro _ ⟨a, -, rfl⟩
-    have sl : ∀ z ∈ O, ∃ e ∈ localRing2 z, Φ.WittWeightAtLeast (Φ.chartRatio y) (Φ.X.presheaf.germ O _ hGenericMem a) e := fun z hzMem25 => by
+    have sl : ∀ z ∈ O, ∃ e ∈ localRing2 z, Φ.HasDifferentialCoefficient (Φ.chartRatio y) (Φ.X.presheaf.germ O _ hGenericMem a) e := fun z hzMem25 => by
       obtain ⟨e, heMem8, heEq3⟩ := (copy_family_assembly.almostSuperadditive Φ.toNodalFamily2 z).2.2.2 _ (reg a z hzMem25)
       refine ⟨_, mul_mem (mul_mem heMem8 ((pointed_family_compatibility Φ.toPointedFamily2).2.2 z).1) (sub hzMem25).1.2.2, heEq3.trans ?_⟩
       rw [inv_div, mul_assoc, div_mul_cancel₀ _ (weight_ne_zero co y), PointedFamily2.chartRatio, mul_assoc,

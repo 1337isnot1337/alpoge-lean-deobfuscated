@@ -22,7 +22,7 @@ namespace Ext
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : Ext L)
 
 theorem star (I J : Finset CoordSlot) (hIJ : Disjoint I J) (S T : h.W.M.Sub Unit)
-    (hS : SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F I) Unit S) (hT : SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F J) Unit T) :
+    (hS : SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) Unit S) (hT : SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F J) Unit T) :
     ∑ᶠ σ : L ≃ₐ[ℚ] L, FiniteRankModel.size2 (S ⊓ h.galoisAct3 σ Unit T) = Fintype.card h.D * FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
   have hd : (0 : ℝ) < Fintype.card h.D := by
     haveI : Nonempty h.D := h.b.index_nonempty
@@ -37,8 +37,8 @@ theorem star (I J : Finset CoordSlot) (hIJ : Disjoint I J) (S T : h.W.M.Sub Unit
   exact mul_left_cancel₀ hd.ne' h3
 
 theorem sum_gram_conj_of_disjoint (I J : Finset CoordSlot) (hIJ : Disjoint I J) (y u : h.W.M.F) (hy : h.isFiniteBasic y) (hu : h.isFiniteBasic u)
-    (hyI : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F I) Unit (y.step a))
-    (hStepGen : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F J) Unit (u.step a)) :
+    (hyI : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) Unit (y.step a))
+    (hStepGen : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F J) Unit (u.step a)) :
     ∑ᶠ σ : L ≃ₐ[ℚ] L, pairing2 y (h.galoisAction4 σ u) = Fintype.card h.D * y.mean2 * u.mean2 := by
   exact FiniteApproximation2.finsum_gram_conj_eq_card_mul_moments h (fun I J hIJ S T hS hT => h.star I J hIJ S T hS hT) I J hIJ y u hy hu hyI hStepGen
 

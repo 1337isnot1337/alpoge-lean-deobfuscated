@@ -172,7 +172,7 @@ private theorem local_branch_of_quantitative_bounds (Z : PeriodRepresentation n)
     (hSBound12 : ∀ i, ‖evalAt4 (S i) (basePoint25, s₀)‖ ≤ M) :
     ∃ t : ComplexVec n → ℂ, ∃ ρ > 0, (Z.IsLocalSection (ball basePoint25 r) t ∧ t basePoint25 = s₀ ∧
         ∀ ξ ∈ ball basePoint25 r, ‖MvPolynomial.eval basePoint25 Z.additional_joint_input_proof‖ ≤ 2 * ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖ ∧
-          ‖Z.ratio_const_of_sq_eq S e (ξ, t ξ) - Z.ratio_const_of_sq_eq S e (basePoint25, s₀)‖ ≤ 1 / 2) ∧
+          ‖Z.normalizedPolynomialEval S e (ξ, t ξ) - Z.normalizedPolynomialEval S e (basePoint25, s₀)‖ ≤ 1 / 2) ∧
         ∀ ξ ∈ ball basePoint25 r, ∀ s : ℂ, ‖s - s₀‖ ≤ ρ → evalAt4 Z.eqn (ξ, s) = 0 → s = t ξ := by
   have hp1 : evalAt4 Z.eqn (basePoint25, s₀) = 0 := hp.1
   have hMPos15 : 0 < M := by linarith
@@ -270,7 +270,7 @@ private theorem local_branch_of_quantitative_bounds (Z : PeriodRepresentation n)
     have : ‖t ξ - s₀‖ * ε ≤ 1 * ε := by linarith
     exact le_of_mul_le_mul_right this hε0
   refine (pi_norm_le_iff_of_nonneg (by norm_num)).2 fun i => ?_
-  simp only [Pi.sub_apply, PeriodRepresentation.ratio_const_of_sq_eq]
+  simp only [Pi.sub_apply, PeriodRepresentation.normalizedPolynomialEval]
   have hEvalPowNeZero : MvPolynomial.eval basePoint25 Z.additional_joint_input_proof ^ e ≠ 0 := pow_ne_zero _ hp.2
   have hXiPowNeZero : MvPolynomial.eval ξ Z.additional_joint_input_proof ^ e ≠ 0 := pow_ne_zero _ (hImplicitFn.2.2 ξ hξ).2
   refine (norm_div_sub_div_le _ _ _ _ hEvalPowNeZero hXiPowNeZero).trans ?_
@@ -294,7 +294,7 @@ private theorem exists_uniform_branch_radius_bound2 (Z : PeriodRepresentation n)
       r ≤ ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ ^ K / (C * (2 + normSq2 p.1) ^ D) →
       ∃ t : ComplexVec n → ℂ, ∃ ρ > 0, (Z.IsLocalSection (ball p.1 r) t ∧ t p.1 = p.2 ∧
         ∀ ξ ∈ ball p.1 r, ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ ≤ 2 * ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖ ∧
-          ‖Z.ratio_const_of_sq_eq S e (ξ, t ξ) - Z.ratio_const_of_sq_eq S e p‖ ≤ 1 / 2) ∧
+          ‖Z.normalizedPolynomialEval S e (ξ, t ξ) - Z.normalizedPolynomialEval S e p‖ ≤ 1 / 2) ∧
         ∀ ξ ∈ ball p.1 r, ∀ s : ℂ, ‖s - p.2‖ ≤ ρ → evalAt4 Z.eqn (ξ, s) = 0 → s = t ξ := by
   obtain ⟨A, B, hAB⟩ := Z.hBezout4
   obtain ⟨lipConst, lipExp, hBoundsSpec, hLipBound⟩ := uniform_eval_and_lipschitz_bounds
@@ -426,10 +426,10 @@ theorem common_pointwise_input : RootMonodromy := by
     have hu := two_le_two_add_sq_norm p.1
     obtain ⟨h1, h2, h3⟩ := ha _ _ hu hδ (hBound p hp).1
     refine ⟨h2, (hBound p hp).2.trans h1, ?_⟩
-    have hGapPos : 0 < Z.importedHeightGapProof a p.1 := by
+    have hGapPos : 0 < Z.scaledEvalPower a p.1 := by
       have : 0 < 2 + normSq2 p.1 := by linarith
-      unfold PeriodRepresentation.importedHeightGapProof; positivity
-    obtain ⟨t, ρ, hρ, hLoc, -⟩ := hloc p hp (Z.importedHeightGapProof a p.1) hGapPos h3
+      unfold PeriodRepresentation.scaledEvalPower; positivity
+    obtain ⟨t, ρ, hρ, hLoc, -⟩ := hloc p hp (Z.scaledEvalPower a p.1) hGapPos h3
     exact ⟨t, hLoc⟩
 
 end ArithmeticCore.Hyperbolic2

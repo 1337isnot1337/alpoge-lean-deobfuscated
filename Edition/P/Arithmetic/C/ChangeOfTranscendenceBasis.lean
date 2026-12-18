@@ -1,7 +1,7 @@
 /- Reading edition
-Shows coordinate elements have algebraic size one, proves any extra element breaks
-algebraic independence over a transcendence basis, bounds algebraic size after basis
-change, and proves the basis-change statement.
+If K has a transcendence basis of size n over ℚ, any n + 1 elements
+of K are algebraically dependent. The proof uses polynomial relations
+to control algebraic size under a change of transcendence basis.
 -/
 
 module

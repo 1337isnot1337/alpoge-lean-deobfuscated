@@ -9,10 +9,10 @@ import P.PureShimura.P.PolynomialBoundsAndCongruenceTransport
 set_option autoImplicit false
 set_option pp.maxSteps 400
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hBOne
-open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.hEAux7 Polynomial
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.PadicLevelBounds Polynomial
 open Algebra (adjoin)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {n k : ℕ} {A M : SquareMatrix n ℂ} {v : Val ℂ} {f : ℤ[X]} {B : ℝ} {z : ℂ}
 
 open scoped ComplexOrder in
@@ -158,4 +158,4 @@ theorem integral_projector_bound (dg : extendedDegree A) (m : f.Monic) (c : f.na
   rw [smul_comm, ← Nat.sub_add_cancel ((Finset.card_erase_le (a := l)).trans c), pow_add, mul_smul ((N : ℂ) ^ _)]
   exact smul_of_isIntegral ((j _).mul (adjoin_le_integralClosure (i l t) (aeval_mem_adjoin_singleton ℤ l))) (smul_of_isIntegral (j'.pow _) (g _ (R.erase_subset l))) a b
 
-end PureShimura2.EffectiveLieBound.hBOne
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants

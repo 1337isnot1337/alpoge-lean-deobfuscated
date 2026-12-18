@@ -56,7 +56,7 @@ theorem left_mass_sub_error_le_local_pairing (v : C) (t : ℝ≥0) (ht : (t : �
     rw [show 2 * sc.T = sc.T + sc.T by ring, Real.exp_add]
     exact mul_le_mul hCardPowLe3 D.transfer16.firstBound (by positivity) (Real.exp_pos _).le
   have hLogBound28 := ChartLiftPairing.log_one_add_le_sq_of_le_pow3 hT (NumberField.house_nonneg _) (D.houseBound3 v)
-  have hκ : prob (fun o => (fun z : ResidueVector w.D N × bound12 => lift2 (w.right_independent_of_basis_change 1) z.1) (D.shiftedX v o, D.transfer16.T₀ o) ≠
+  have hκ : prob (fun o => (fun z : ResidueVector w.D N × bound12 => lift2 (w.galoisConjugateBasis 1) z.1) (D.shiftedX v o, D.transfer16.T₀ o) ≠
       D.transfer16.V none o + D.ul v * D.transfer16.V (some (.inr D.transfer16.j)) o) ≤ (sc.T ^ 901)⁻¹ := ShiftedLiftBounds.foldToWindow D v
   have hfA : ∀ γ ∈ Finset.univ.map (Function.Embedding.inl : σ₀ ↪ σ₀ ⊕ Unit),
       determinedBy (D.transfer16.U γ) fun o => (D.shiftedX v o, D.transfer16.T₀ o) := by
@@ -66,7 +66,7 @@ theorem left_mass_sub_error_le_local_pairing (v : C) (t : ℝ≥0) (ht : (t : �
     intro o o' h
     exact D.transfer16.baseCondition2 a' o o' (congrArg Prod.snd h)
   obtain ⟨y, hyI, hYDist, hyc⟩ := D.cur.hUniformEstimate4 (D.ul v) (D.off v) hLogBound28 D.lo hOneLeLo hLoLeBetaTSq (ResidueVector w.D N × bound12) hcard
-    _ hNondegPair (fun z => lift2 (w.right_independent_of_basis_change 1) z.1) hκ (Finset.univ.map Function.Embedding.inl) (by simp) hfA
+    _ hNondegPair (fun z => lift2 (w.galoisConjugateBasis 1) z.1) hκ (Finset.univ.map Function.Embedding.inl) (by simp) hfA
   rw [LowerEndpointWeights.product_le_sections_lo_univ_inl D] at hyc
   have hg₀ : (upperShear2 (D.transfer16.τ • D.ul v)).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]
   have hgx : (upperShear2 (D.transfer16.τ • D.ul v)).map p.1.ι = chartMatrix (D.point2 v) := by
@@ -93,12 +93,12 @@ theorem extension_zero (t : ℝ≥0) (ht : (t : ℝ) ≤ D.lo) :
       exact Real.exp_le_exp.2 D.transfer16.cardBounds.2
     exact hCardPowLe3.trans (Real.exp_le_exp.2 (by linarith))
   have hLogBound28 := ChartLiftPairing.log_one_add_le_sq_of_le_pow3 hT (NumberField.house_nonneg _) (D.houseBound3 D.c₀)
-  have hκ : prob (fun o => (fun z : ResidueVector w.D N => lift2 (w.right_independent_of_basis_change 1) z) (D.transfer16.X o) ≠
+  have hκ : prob (fun o => (fun z : ResidueVector w.D N => lift2 (w.galoisConjugateBasis 1) z) (D.transfer16.X o) ≠
       D.transfer16.V none o + D.ul D.c₀ * D.transfer16.V (some (.inr D.transfer16.j)) o) ≤ (sc.T ^ 901)⁻¹ := by
     rw [FiniteProbability.prob_eq_zero_of_impossible (fun o h => h (by simp [D.ul_base_zero, ProfilePerturbationData.V, Setup2.galoisIntegerLift]))]
     positivity
   obtain ⟨y, hyI, hYDist, hyc⟩ := D.cur.hUniformEstimate4 (D.ul D.c₀) (D.off D.c₀) hLogBound28 D.lo hOneLeLo hLoLeBetaTSq (ResidueVector w.D N) hcard
-    D.transfer16.X hX (fun z => lift2 (w.right_independent_of_basis_change 1) z) hκ ∅ (by simp) (by simp)
+    D.transfer16.X hX (fun z => lift2 (w.galoisConjugateBasis 1) z) hκ ∅ (by simp) (by simp)
   rw [LowerEndpointWeights.product_le_sections_lo_empty D] at hyc
   have hBasePointZero : D.point2 D.c₀ = ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) := by simp [SphereCapData.point2, D.ul_base_zero]
   have hg₀ : (upperShear2 (D.transfer16.τ • D.ul D.c₀)).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]

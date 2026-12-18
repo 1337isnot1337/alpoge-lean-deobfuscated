@@ -20,15 +20,15 @@ theorem eval_two_optionEquivLeft {B : Type} [CommRing B] [Algebra k B] (a : B) (
     rw [map_mul, map_mul, Polynomial.eval₂_mul, hp]
     cases o <;> simp [optionEquivLeft_X_none, optionEquivLeft_X_some]
 
-def e721402 (l : σ) : Option κ → κ ⊕ σ := fun o => o.elim (.inr l) .inl
-theorem option_to_sum_injective (l : σ) : (e721402 (κ := κ) l).Injective := by
-  rintro (_ | _) (_ | _) h <;> simp_all [e721402]
+def optionElimSum (l : σ) : Option κ → κ ⊕ σ := fun o => o.elim (.inr l) .inl
+theorem option_to_sum_injective (l : σ) : (optionElimSum (κ := κ) l).Injective := by
+  rintro (_ | _) (_ | _) h <;> simp_all [optionElimSum]
 theorem aeval_rename_option_to_sum {B : Type} [CommRing B] [Algebra k B] (z : κ ⊕ σ → B) (l : σ) (H : MvPolynomial (Option κ) k) :
-    aeval z (rename (e721402 l) H) = aeval (fun o : Option κ => o.elim (z (.inr l)) (z ∘ .inl)) H := by
-  rw [aeval_rename, show z ∘ e721402 l = fun o : Option κ => o.elim (z (.inr l)) (z ∘ .inl) from funext (by rintro (_ | _) <;> rfl)]
+    aeval z (rename (optionElimSum l) H) = aeval (fun o : Option κ => o.elim (z (.inr l)) (z ∘ .inl)) H := by
+  rw [aeval_rename, show z ∘ optionElimSum l = fun o : Option κ => o.elim (z (.inr l)) (z ∘ .inl) from funext (by rintro (_ | _) <;> rfl)]
 
 theorem min {z : κ ⊕ σ → K} (i : AlgebraicIndependent k (z ∘ .inl)) {H : σ → MvPolynomial (Option κ) k} (H0 : ∀ l, H l ≠ 0)
-    (p : Ideal (MvPolynomial (κ ⊕ σ) k)) [p.IsPrime] (hH : ∀ l, rename (e721402 l) (H l) ∈ p) (le : ∀ f ∈ p, aeval z f = 0) :
+    (p : Ideal (MvPolynomial (κ ⊕ σ) k)) [p.IsPrime] (hH : ∀ l, rename (optionElimSum l) (H l) ∈ p) (le : ∀ f ∈ p, aeval z f = 0) :
     ∀ f, aeval z f = 0 → f ∈ p := fun f e => by_contra fun n => by
   let π := Ideal.Quotient.mkₐ k p
   have ev : ∀ f, aeval (fun i => π (X i)) f = π f := fun f => by rw [← evalAux π f]
@@ -102,7 +102,7 @@ theorem dropUnit (N : Ideal (MvPolynomial τ k)) {s : Set (MvPolynomial τ K)} (
 
 variable (K) in
 theorem lift [IsAlgClosed k] [Finite τ] (H : σ → MvPolynomial τ k) (p : Ideal (MvPolynomial τ k)) [hp : p.IsPrime] (hH : ∀ l, H l ∈ p)
-    (m768693 : ∀ p' : Ideal (MvPolynomial τ k), p'.IsPrime → (∀ l, H l ∈ p') → p' ≤ p → p ≤ p') :
+    (hMinimal : ∀ p' : Ideal (MvPolynomial τ k), p'.IsPrime → (∀ l, H l ∈ p') → p' ≤ p → p ≤ p') :
     ∃ q ∈ (vanishingIdeal K {x : τ → K | ∀ l, aeval x (H l) = 0}).minimalPrimes, (∀ P ∈ p, map (algebraMap k K) P ∈ q) ∧
       ∀ f ∈ q, ∀ μ : K →ₗ[k] k, coeffFunctional2 μ f ∈ p := by
   have nu : ∀ P, P ∈ p ↔ ∀ c ∈ zeroLocus k p, aeval c P = 0 := fun P => by
@@ -125,7 +125,7 @@ theorem lift [IsAlgClosed k] [Finite τ] (H : σ → MvPolynomial τ k) (p : Ide
       rintro _ ⟨c, hc, rfl⟩ l
       exact (aeval_algebraMap_apply K c (H l)).trans (by rw [(nu _).1 (hH l) c hc, map_zero])))
   have := hq.1.1
-  exact ⟨q, hq, m768693 (q.comap (map (algebraMap k K))) inferInstance (fun l => hq.1.2 fun x hx => (aeval_map_algebraMap K x _).trans (hx l))
+  exact ⟨q, hq, hMinimal (q.comap (map (algebraMap k K))) inferInstance (fun l => hq.1.2 fun x hx => (aeval_map_algebraMap K x _).trans (hx l))
     fun P h => cm P (le h), fun f h => (m f).1 (le h)⟩
 
 theorem support_card_and_exponent_bounds [Fintype τ] {g : ℕ} {H : MvPolynomial τ k} (h : H.totalDegree ≤ g) : H.support.card ≤ (g + 1) ^ Fintype.card τ := by

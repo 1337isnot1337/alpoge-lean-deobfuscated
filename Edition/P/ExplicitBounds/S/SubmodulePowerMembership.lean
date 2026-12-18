@@ -1,7 +1,7 @@
 /- Reading edition
-Proves membership facts for powers of submodules in an algebra, including a mixed bound
-for powers of a join, products landing in Sᵐ, and images of polynomials whose monomials
-map into a submodule.
+In a commutative algebra, proves (S ⊔ S')^(a + b) ≤ S^a * W^b ⊔ S'^b * W^a for
+S, S' ≤ W, relates S^m to m-fold products, and shows a K-algebra map over a
+field sends a polynomial into Z when its support monomials map into Z.
 -/
 
 import Mathlib.Algebra.Algebra.Operations

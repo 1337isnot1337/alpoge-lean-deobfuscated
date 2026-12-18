@@ -53,7 +53,7 @@ variable {N : ℕ} {A : Type} [CommRing A] {k : Type} [Field k] (φ : A →+* k)
 def jacobianMatrix8 {J : Type} (G : J → Poly2 N A) : Matrix J (Fin N) k := Matrix.of fun j i => eval₂ φ x (pderiv i (G j))
 
 theorem eval_jacobian_minor {J : Type} (G : J → Poly2 N A) {c : ℕ} (ι : Fin c → J) (κ : Fin c → Fin N) :
-    eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) = ((jacobianMatrix8 φ x G).submatrix ι κ).det := (eval₂Hom φ x).map_det _
+    eval₂ φ x (jacobianMinor G ι κ) = ((jacobianMatrix8 φ x G).submatrix ι κ).det := (eval₂Hom φ x).map_det _
 
 theorem eval_pderiv_of_combination {J T : Type} [Fintype T] (F : J → Poly2 N A) (H : T → Poly2 N A) (M : J → T → Poly2 N A)
     (hF : ∀ j, F j = ∑ t, M j t * H t) (hH : ∀ t, eval₂ φ x (H t) = 0) (j : J) (i : Fin N) :
@@ -76,8 +76,8 @@ theorem mul_mem_of_mul_generators_mem {J : Type} [Fintype J] {G : J → Poly2 N 
   exact I.sum_mem fun j _ => by rw [mul_left_comm]; exact I.mul_mem_left _ (hh j)
 
 theorem transfer {J J' : Type} [Fintype J'] {G : J → Poly2 N A} {G' : J' → Poly2 N A} (e : gen G = gen G')
-    (o : On2 (gen G) φ x) {c : ℕ} {ι : Fin c → J} {κ : Fin c → Fin N} (h : eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0) :
-    ∃ ι' : Fin c → J', eval₂ φ x (exists_eval_det_ne_zero_of_indep G' ι' κ) ≠ 0 := by
+    (o : On2 (gen G) φ x) {c : ℕ} {ι : Fin c → J} {κ : Fin c → Fin N} (h : eval₂ φ x (jacobianMinor G ι κ) ≠ 0) :
+    ∃ ι' : Fin c → J', eval₂ φ x (jacobianMinor G' ι' κ) ≠ 0 := by
   have m : ∀ t, G (ι t) ∈ gen G' := fun t => by rw [← e]; exact Ideal.subset_span ⟨ι t, rfl⟩
   choose M hM using fun t => exists_coeffs_of_mem_gen (m t)
   have v : ∀ j, eval₂ φ x (G' j) = 0 := fun j => o.2 _ (by rw [e]; exact Ideal.subset_span ⟨j, rfl⟩)
@@ -193,8 +193,8 @@ theorem on_gen_subst_iff (mv : MoveLaws) {J : Type} (G : J → Poly2 N A) (g : G
   exact ((mv N A (gen G) g).2.2.2.2.2.2.1 k φ x).1
 
 theorem exists_nonzero_minor_subst (specializeParams4 : SmoothHypersurfaces2.SubstitutionLaws) {J : Type} {G : J → Poly2 N A} (g : GL (Fin N) A) {c : ℕ} {ι : Fin c → J}
-    {κ : Fin c → Fin N} (hx : eval₂ φ ((g.val.map φ) *ᵥ x) (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0) :
-    ∃ f : Fin c → Fin N, eval₂ φ x (exists_eval_det_ne_zero_of_indep (fun j => SmoothHypersurfaces2.subst g.val (G j)) ι f) ≠ 0 := by
+    {κ : Fin c → Fin N} (hx : eval₂ φ ((g.val.map φ) *ᵥ x) (jacobianMinor G ι κ) ≠ 0) :
+    ∃ f : Fin c → Fin N, eval₂ φ x (jacobianMinor (fun j => SmoothHypersurfaces2.subst g.val (G j)) ι f) ≠ 0 := by
   have hg : g.val.map φ * (g⁻¹).val.map φ = 1 := by
     rw [← Matrix.map_mul, Units.mul_inv, Matrix.map_one _ φ.map_zero φ.map_one]
   have q : (jacobianMatrix8 φ x fun j => SmoothHypersurfaces2.subst g.val (G j)).submatrix ι id =

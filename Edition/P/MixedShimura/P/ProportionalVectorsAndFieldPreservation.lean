@@ -14,13 +14,13 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open MvPolynomial Sum
 
-theorem div_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) (c k : κ) : y k / y c = x k / x c := by
+theorem div_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) (c k : κ) : y k / y c = x k / x c := by
   obtain ⟨s, hs, rfl⟩ := h
   simp only [Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hs]
-theorem coordinate_ne_zero_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) {c : κ} (h0 : x c ≠ 0) : y c ≠ 0 := by
+theorem coordinate_ne_zero_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) {c : κ} (h0 : x c ≠ 0) : y c ≠ 0 := by
   obtain ⟨s, hs, rfl⟩ := h
   exact mul_ne_zero hs h0
-theorem proportional_normalized_coords {A κ : Type} (θ : A → κ → ℂ) {c : κ} {a : A} (h0 : θ a c ≠ 0) : Orthogonal2 (θ a) (F.embed2 θ c a) :=
+theorem proportional_normalized_coords {A κ : Type} (θ : A → κ → ℂ) {c : κ} {a : A} (h0 : θ a c ≠ 0) : NonzeroScalarProportional (θ a) (F.embed2 θ c a) :=
   ⟨_, inv_ne_zero h0, normalized_coords_eq_inv_smul θ c a⟩
 theorem IsPolynomialOver.mem_hom_iff_intertwines {ι : Type} {K : Subfield ℂ} {f : (ι → ℂ) → ℂ} (h : IsPolynomialOver K f) {x : ι → ℂ} (hx : ∀ i, x i ∈ K) : f x ∈ K := by
   obtain ⟨P, o, e⟩ := h
@@ -37,11 +37,11 @@ theorem entry_mem_of_mul_eq {n : Type} [Fintype n] [DecidableEq n] {E : Subfield
   have : σ = E.subtype.mapMatrix (A' * B'⁻¹) := by rw [map_mul, eA, ← h, Matrix.mul_assoc, e1, Matrix.mul_one]
   rw [this]; exact ((A' * B'⁻¹) i j).2
 theorem ratio_entry_preserves_subfield {M n ω : ℕ} {𝒥 : AnalyticCoordinateData g r M} (K : Subfield ℂ) (ε : Bool) (i j : Fin (g + r)) :
-    IsPolynomialOver K fun x : ContainsSpecialLinear2 𝒥 n ω → ℂ => ratio_scalar_descends x ε i j := (IsPolynomialOver.coord3 _).add (IsPolynomialOver.sum2 _ fun _ => (IsPolynomialOver.coord3 _).mul (IsPolynomialOver.coord3 _))
+    IsPolynomialOver K fun x : ExtendedGermCoordIndex 𝒥 n ω → ℂ => ratio_scalar_descends x ε i j := (IsPolynomialOver.coord3 _).add (IsPolynomialOver.sum2 _ fun _ => (IsPolynomialOver.coord3 _).mul (IsPolynomialOver.coord3 _))
 theorem transport_inf {G : ℕ} {α : MatrixFamily G ℚ} {𝔩 liePrime 𝔨 kPrime : Lie G} (h : HasBoundedDuplicationModel α 𝔩 liePrime) (h' : HasBoundedDuplicationModel α 𝔨 kPrime) : HasBoundedDuplicationModel α (𝔩 ⊓ 𝔨) (liePrime ⊓ kPrime) :=
   fun A => and_congr (h A) (h' A)
 
-theorem tangent_relation_of_polynomial_relation (k : Inputs2) {M n ω : ℕ} {𝒥 : AnalyticCoordinateData g r M} {x : ContainsSpecialLinear2 𝒥 n ω → ℂ}
+theorem tangent_relation_of_polynomial_relation (k : Inputs2) {M n ω : ℕ} {𝒥 : AnalyticCoordinateData g r M} {x : ExtendedGermCoordIndex 𝒥 n ω → ℂ}
     (tan : ∀ P, Over 𝒥.k₀ P → eval (fun k => x (inl k)) P = 0 → ∀ j,
       ∑ k, eval (fun k => x (inl k)) (pderiv k P) * Sum.elim (fun k => x (inr (inl (j, k)))) (fun _ => 0) k = 0)
     (inv : ∀ j j', ∑ k, x (inr (inr (inr (j, k)))) * x (inr (inl (j', inr (inl k)))) = if j = j' then 1 else 0) :
@@ -69,7 +69,7 @@ theorem tangent_relation_of_polynomial_relation (k : Inputs2) {M n ω : ℕ} {�
 set_option maxHeartbeats 800000 in
 theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) (hReduction19 : AnalyticChartCoverStatement) (hAux68 : UltralimitSpecializationStatement) (hStep60 : GermExistenceStatement) : boundedThetaComparisonData := by
   intro g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (b.frobBase g) (FrobeniusData.conj2 (b.frobStep g) (FrobeniusData.conj2 (b.modelPairs g) (hReduction19 g)))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (EventuallyOnPositiveMultiples.conj2 (b.frobStep g) (EventuallyOnPositiveMultiples.conj2 (b.modelPairs g) (hReduction19 g)))) ?_
   rintro M hM ⟨⟨c, 𝒯, hg⟩, al, pr, as⟩ r 𝔲 D 𝔮 𝒰 p z hu z0 hp
   obtain ⟨𝒮, hFamilySpec7, hFamilyBound7, mul_mul_of_mul_eq⟩ := as r
   obtain ⟨S, S1, hSSpec, hSRest⟩ := exists_rational_basis_complex_indep 𝔲
@@ -78,15 +78,15 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
   have hbStepSpec := b.hBoundInput3 g r M c 𝒯 hg
   obtain ⟨⟨hgMem, hm⟩, hd⟩ := b.hDefMatrix g r M c 𝒯 hg
   have pl := fun p : ℕ → CoordinateFamily (g + r) => hAux68 g r M c 𝒯 hg F.AlgNumbers 𝒰 p inferInstance le_rfl
-  have hGrowthRateEq : ∀ 𝔲 (D : AsympMonotone g r M 𝔲), ∀ T ∈ siegelBlockMatrices g r, D.total_degree_aeval_le_sq T = growthRate F.AlgNumbers (D.θ T) := fun 𝔲 D T hT =>
+  have hGrowthRateEq : ∀ 𝔲 (D : AsympMonotone g r M 𝔲), ∀ T ∈ siegelBlockMatrices g r, D.algebraicCoordinateDimension T = growthRate F.AlgNumbers (D.θ T) := fun 𝔲 D T hT =>
     (((hbStepSpec 𝔲 D).2.1 F.AlgNumbers).2.2 T hT).2.2.1 inferInstance
-  have pc : ∀ γ ∈ degree_closure_realization g r M, ∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (co M T) (co M (act2 γ.1 T)) := fun γ h => ((hbBase.mem γ).1 h).2
+  have pc : ∀ γ ∈ degree_closure_realization g r M, ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (co M T) (co M (act2 γ.1 T)) := fun γ h => ((hbBase.mem γ).1 h).2
   obtain ⟨𝒥, hJMem, ev⟩ := (Ultrafilter.eventually_exists_mem_iff (f := 𝒰) (P := fun 𝒥 m => ∃ ω ∈ Set.Iic (hFinMod 𝔮 (p 0)),
       ∃ T x, Germ D 𝔮 (p m) 𝒥.k₀ 𝒥 z ω S T x) hFamilySpec7).1 (Eventually.of_forall fun m => by
     have := hStep60 hg hs hu mul_mul_of_mul_eq S1 hSRest (hp m).1
     rwa [(hp m).2, (hp 0).1.mixed_dim_eq_kernel_add_projected l (hp m).1] at this)
   obtain ⟨ω, -, ev⟩ := (Ultrafilter.eventually_exists_mem_iff (Set.finite_Iic _)).1 ev
-  obtain ⟨X, hT, hXEventually⟩ := exists_choice_of_eventually_exists (α := CoordinateFamily (g + r) × (ContainsSpecialLinear2 𝒥 (z + Module.finrank ℚ 𝔲) ω → ℂ)) (P := fun y => y.1 ∈ siegelBlockMatrices g r)
+  obtain ⟨X, hT, hXEventually⟩ := exists_choice_of_eventually_exists (α := CoordinateFamily (g + r) × (ExtendedGermCoordIndex 𝒥 (z + Module.finrank ℚ 𝔲) ω → ℂ)) (P := fun y => y.1 ∈ siegelBlockMatrices g r)
     (Q := fun m y => Germ D 𝔮 (p m) 𝒥.k₀ 𝒥 z ω S y.1 y.2) (ev.mono fun m ⟨T, x, h⟩ => ⟨(T, x), h.adm.1, h⟩)
   obtain ⟨T, x, rfl⟩ : ∃ (T : ℕ → _) (x : ℕ → _), X = fun m => (T m, x m) := ⟨fun m => (X m).1, fun m => (X m).2, rfl⟩
   simp only at hT hXEventually
@@ -94,7 +94,7 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
   have hJSpec := 𝒥.left_independent_input_proof.2
   have hEmbedEq : ∀ᶠ m in (𝒰 : Filter ℕ), (fun i => x m (inl (inl (inr (inl i))))) = F.embed2 (co M) 𝒥.c₀ (T m) :=
     hXEventually.mono fun m h => funext fun i => h.val _
-  have lc : ∀ᶠ m in (𝒰 : Filter ℕ), D.compare_of_coordinate_dependence F.AlgNumbers (T m) = D.compare_of_coordinate_dependence F.AlgNumbers (p m) ∧
+  have lc : ∀ᶠ m in (𝒰 : Filter ℕ), D.pointClosureOver F.AlgNumbers (T m) = D.pointClosureOver F.AlgNumbers (p m) ∧
       growthRate F.AlgNumbers (co M (T m)) ≤ z + Module.finrank ℚ 𝔲 := (hXEventually.and hEmbedEq).mono fun m ⟨h, e⟩ => by
     obtain ⟨-, C, -, c2, -, -, -, -, hFrameBound, -⟩ := tangent_relation_of_polynomial_relation k h.tan h.inv
     have n0 := (𝒥.op _ h.mem).2.1
@@ -102,14 +102,14 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
     have r1 := hFrameBound.trans (trdeg_ratios_le_projTrdeg k.hRK C n0)
     have r2 := ((k.hRK _ _ F.AlgNumbers _ _ (hm.ne _ (hT m)) (hm.ne _ (hT m))).2.2.2 C (algebraic_numbers_le_alg_closed C)).1
     have hProps5 := (((hbStepSpec 𝔲 D).2.1 F.AlgNumbers).2.2 _ (hT m)).2.1
-    have sub : D.compare_of_coordinate_dependence F.AlgNumbers (T m) ⊆ D.compare_of_coordinate_dependence F.AlgNumbers (p m) := point_closure_subset_of_mem_closed (locus_closed _ _ _ _) h.loc
-    have hDegLe38 : D.total_degree_aeval_le_sq (T m) ≤ D.total_degree_aeval_le_sq (p m) := D.dim_mono8 G sub
+    have sub : D.pointClosureOver F.AlgNumbers (T m) ⊆ D.pointClosureOver F.AlgNumbers (p m) := point_closure_subset_of_mem_closed (locus_closed _ _ _ _) h.loc
+    have hDegLe38 : D.algebraicCoordinateDimension (T m) ≤ D.algebraicCoordinateDimension (p m) := D.dim_mono8 G sub
     have hGrowth41 := hGrowthRateEq _ D _ (hT m)
     have hSecond14 := (hp m).2
     refine ⟨?_, by omega⟩
     by_contra hNonzero
     have hModel := (G.f.binaryTag _ _ _ D.θ D.𝒯 D.model).2 (hbStepSpec 𝔲 D).1 F.AlgNumbers inferInstance
-    have : D.total_degree_aeval_le_sq (T m) < D.total_degree_aeval_le_sq (p m) := ((G.f.hNSucc _ _ _ (D.closed_set_dimension_axioms G)).2.2.2.2 _ (hModel _ (hT m)).1).2 _ (hModel _ (hp m).1.1).1
+    have : D.algebraicCoordinateDimension (T m) < D.algebraicCoordinateDimension (p m) := ((G.f.hNSucc _ _ _ (D.closed_set_dimension_axioms G)).2.2.2.2 _ (hModel _ (hT m)).1).2 _ (hModel _ (hp m).1.1).1
       (sub.ssubset_of_ne hNonzero)
     omega
   obtain ⟨⟨ξ, hξ⟩, hLimit⟩ := k.optimalAlg _ 𝒥.k₀ 𝒰 x 𝒥.left_independent_input_proof.1
@@ -164,8 +164,8 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
       rw [← map_smul, smul_smul, mul_inv_cancel_right₀ hp']
     rw [e]; exact Submodule.smul_mem _ _ (hDeltaApply _)
   have hDimLe : z + Module.finrank ℚ 𝔲 ≤ hFinMod 𝔫 T₁ := by
-    have : LinearIndependent ℂ fun j => (⟨Δ j, hDeltaApply j⟩ : eval_smul_of_homogeneous 𝔫 T₁) :=
-      LinearIndependent.of_comp (Λ ∘ₗ (eval_smul_of_homogeneous 𝔫 T₁).subtype) (by
+    have : LinearIndependent ℂ fun j => (⟨Δ j, hDeltaApply j⟩ : lieTangentSubspace 𝔫 T₁) :=
+      LinearIndependent.of_comp (Λ ∘ₗ (lieTangentSubspace 𝔫 T₁).subtype) (by
         convert hFrameGrowth using 1
         exact funext fun j => (l1 _).symm.trans (hDeltaValue j))
     have := this.fintype_card_le_finrank
@@ -182,7 +182,7 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
       simp only [y.val]
       exact congrFun (congrFun y.rel i) j
   have hGammaT1 := pc γ hγ T₁ hOneLeI1
-  have hT0Image : act2 γ.1 T₀ ∈ scheme_bound_of_auxiliary_inputs 𝔟 (act2 γ.1 T₁) := hImageEq ▸ Set.mem_image_of_mem _ hT0Mem
+  have hT0Image : act2 γ.1 T₀ ∈ lieLocus 𝔟 (act2 γ.1 T₁) := hImageEq ▸ Set.mem_image_of_mem _ hT0Mem
   have hRatioMem : ∀ c i, co M (act2 γ.1 T₀) i / co M (act2 γ.1 T₀) c ∈ C := fun c i => by
     rw [div_eq_of_proportional (pc γ hγ T₀ hT0Mem.1)]; exact t0 c i
   have L2 := L1.admissible_of_choice hGrowth.1 (D.proportional_arithmetic_action G l hγ hOneLeI1)
@@ -193,17 +193,17 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
   have hExtension8 := hGrowth.admissible_inf_normalizer l nb
   refine ⟨𝔟, q, ub, le, hExtension8, L2.congr (lc.mono fun m y => ⟨by rw [y.1]; exact mem_own_locus _ _ (hp m).1.1,
     by rw [← y.1]; exact mem_own_locus _ _ (hT m)⟩), by omega, fun ambientLie uPrime D₁ s => ?_⟩
-  obtain ⟨q', hqMem, hAdmissibleExt, alg⟩ : ∃ q' ∈ scheme_bound_of_auxiliary_inputs 𝔟 q, IsAdmissibleExtension ambientLie q' ∧ IsRatioAlgebraic ⊥ (D₁.θ q') (co M q') := by
+  obtain ⟨q', hqMem, hAdmissibleExt, alg⟩ : ∃ q' ∈ lieLocus 𝔟 q, IsAdmissibleExtension ambientLie q' ∧ IsRatioAlgebraic ⊥ (D₁.θ q') (co M q') := by
     obtain ⟨q₀, x1, scaled_C_zero_add_beta_le_C_zero_aux, -⟩ := s.ex q hExtension8
     obtain ⟨⟨𝒵, -, hOneLeZ2⟩, dvd_of_hat_eq_zero⟩ := b.degBound3 g r M c 𝒯 hg uPrime D₁
     obtain ⟨Z, -, hZSpec⟩ := hOneLeZ2 q₀ scaled_C_zero_add_beta_le_C_zero_aux.1
     obtain ⟨s1, -, -, Sf, -, hNearScale⟩ := dvd_of_hat_eq_zero Z q₀ hZSpec
     obtain ⟨hScaleLeft, hScaleRight⟩ := hNearScale.self_of_nhdsWithin scaled_C_zero_add_beta_le_C_zero_aux.1
-    have y : q₀ + idempotent_combination_mul g (Matrix.of (Sf q₀)) ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g uPrime) q₀ := by
+    have y : q₀ + idempotent_combination_mul g (Matrix.of (Sf q₀)) ∈ lieLocus (modular_uniform_below_budget g uPrime) q₀ := by
       rw [(((l.hMatrixInput g r).2.2 _ scaled_C_zero_add_beta_le_C_zero_aux.1).2.2.2.2.2 uPrime D₁.symm).2.2.2]; exact ⟨_, hScaleLeft, rfl⟩
     exact ⟨_, ((l.hPartitionInput g r 𝔟 q nb).2.1 q₀ x1).2.1 ▸ locus_mono (s.le.2.2.2.trans inf_le_right) _ y,
       scaled_C_zero_add_beta_le_C_zero_aux.mem_lie_domain_iff_admissible.1 (locus_mono (s.le.2.2.2.trans inf_le_left) _ y), (dvd_of_hat_eq_zero Z _ (s1 y)).2.2.1 hScaleRight⟩
-  have chain : ∀ E : Subfield ℂ, IsAlgClosed E → ∀ a ∈ scheme_bound_of_auxiliary_inputs 𝔟 q, ∀ c, co M a c ≠ 0 → (∀ i, co M a i / co M a c ∈ E) →
+  have chain : ∀ E : Subfield ℂ, IsAlgClosed E → ∀ a ∈ lieLocus 𝔟 q, ∀ c, co M a c ≠ 0 → (∀ i, co M a i / co M a c ∈ E) →
       (∀ i i', D₁.θ q' i' / D₁.θ q' i ∈ E) ∧ ∀ c i, co M q' i / co M q' c ∈ E := fun E hE a ha c h0 h => by
     have x1 := (pr r _ _ ambientLie uPrime a q' s (hExtension8.mem_lie_domain_iff_admissible.1 (locus_mono s.le.1 _ ha))
       (((l.hPartitionInput g r 𝔟 q nb).2.1 a ha).2.1.symm ▸ hqMem) hAdmissibleExt).1 𝔲 D D₁ ub
@@ -212,7 +212,7 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
     exact ⟨scaled_C_zero_add_beta_le_C_zero_aux, fun c i => mem_alg_closed_of_is_algebraic (is_algebraic_of_subfield_le (ratioField_le_of_ratios_mem bot_le scaled_C_zero_add_beta_le_C_zero_aux) (alg c i))⟩
   obtain ⟨c₂, h₂⟩ := Function.ne_iff.1 (hm.ne T₂ hT0Image.1)
   obtain ⟨hChain, hChain5⟩ := chain C c2 T₂ hT0Image c₂ h₂ (hRatioMem c₂)
-  have hDimSum : hFinMod 𝔟 q + D₁.total_degree_aeval_le_sq q' + z ≤ ω + D.total_degree_aeval_le_sq q := by
+  have hDimSum : hFinMod 𝔟 q + D₁.algebraicCoordinateDimension q' + z ≤ ω + D.algebraicCoordinateDimension q := by
     have r1 := projTrdeg_eq_of_proportional C hGammaT1
     have r2 := (((hbStepSpec 𝔲 D).2.1 C).2.2 q hGrowth.1).2.1
     have hProps5 := ((k.hRK _ _ (kerFixedField F.AlgNumbers (D₁.θ q')) _ _ (D.discriminant_ne_zero_of_adjoint hGrowth.1) (D.discriminant_ne_zero_of_adjoint hGrowth.1)).2.2.2 C (ratioField_le_of_ratios_mem (algebraic_numbers_le_alg_closed C) hChain)).1
@@ -256,7 +256,7 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
   choose Q cartanForm_map_one complement_mul_add theta_structure_properties using fun i => exists_separable_relation_of_closure_mem k.growth2 (K := F.AlgNumbers) (x := fun i => ξ (inl (inl (inr (inl i)))))
     (y := F.embed2 (co M) c₁ q' i) fun E hE _ hx => (chain E hE q (mem_own_lie_domain _ hGrowth.1) _ q0 fun i => (hCoordEq i).symm ▸ hx i).2 c₁ i
   have hOverAlg : ∀ i {P : MvPolynomial (Option (PreservesUpper g r M)) ℂ}, Over F.AlgNumbers P → IsPolynomialOver 𝒥.k₀
-      fun v : ContainsSpecialLinear2 𝒥 (z + Module.finrank ℚ 𝔲) ω ⊕ PreservesUpper g r M → ℂ =>
+      fun v : ExtendedGermCoordIndex 𝒥 (z + Module.finrank ℚ 𝔲) ω ⊕ PreservesUpper g r M → ℂ =>
         eval (fun o => o.elim (v (inr i)) fun j => v (inl (inl (inl (inr (inl j)))))) P := fun i P o =>
     IsPolynomialOver.ev (o.mono hJSpec) fun o => by cases o <;> exact IsPolynomialOver.coord3 _
   have hyMemAlg : ∀ᶠ m in (𝒰 : Filter ℕ), ∀ i, y m i ∈ F.AlgNumbers := by
@@ -292,11 +292,11 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
   have hAdmissibleImp : ∀ T', IsAdmissibleExtension ambientLie T' → TorsionMatrixCompatibility 𝔟 T' := fun T' h =>
     (((l.hMatrixInput g r).2.2 T' h.1).2.2.2.1 𝔟 nb.2.1).2 ((h.partner_le l).trans (s.le.2.2.1.trans s.le.2.1))
   obtain ⟨A, -, hA⟩ := exists_choice_of_eventually_exists (𝒰 := 𝒰) (α := CoordinateFamily (g + r) × CoordinateFamily (g + r)) (P := fun _ => True)
-    (Q := fun m A => D₁.compare_of_coordinate_dependence F.AlgNumbers A.2 = D₁.compare_of_coordinate_dependence F.AlgNumbers (a'' m) ∧ D.compare_of_coordinate_dependence F.AlgNumbers A.1 = D.compare_of_coordinate_dependence F.AlgNumbers (p m) ∧ A.2 ∈ scheme_bound_of_auxiliary_inputs 𝔟 A.1 ∧
-      TorsionMatrixCompatibility 𝔟 A.1 ∧ IsAdmissibleExtension ambientLie A.2 ∧ D₁.total_degree_aeval_le_sq A.2 = 0 ∧ hFinMod 𝔟 q + D₁.total_degree_aeval_le_sq q' + z ≤ hFinMod (𝔟 ⊓ specialHull 𝔲 A.1) A.1 + D.total_degree_aeval_le_sq q) (by
+    (Q := fun m A => D₁.pointClosureOver F.AlgNumbers A.2 = D₁.pointClosureOver F.AlgNumbers (a'' m) ∧ D.pointClosureOver F.AlgNumbers A.1 = D.pointClosureOver F.AlgNumbers (p m) ∧ A.2 ∈ lieLocus 𝔟 A.1 ∧
+      TorsionMatrixCompatibility 𝔟 A.1 ∧ IsAdmissibleExtension ambientLie A.2 ∧ D₁.algebraicCoordinateDimension A.2 = 0 ∧ hFinMod 𝔟 q + D₁.algebraicCoordinateDimension q' + z ≤ hFinMod (𝔟 ⊓ specialHull 𝔲 A.1) A.1 + D.algebraicCoordinateDimension q) (by
       filter_upwards [hXEventually, hEmbedEq, lc, hSpec61, rel, hyMemAlg] with m h e x0 x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n
       obtain ⟨_, ⟨⟨δ, δ'⟩, ⟨theta_mem_projective_cone, y2, hDimSplit⟩, rfl⟩, ⟨a, hBound51, haEq⟩, hMinimal⟩ := h.min
-        ((fun d : SubFamily (g + r) × SubFamily (g + r) => act2 d.1.1 '' scheme_bound_of_auxiliary_inputs 𝔟 (act2 d.2.1 (a'' m))) ''
+        ((fun d : SubFamily (g + r) × SubFamily (g + r) => act2 d.1.1 '' lieLocus 𝔟 (act2 d.2.1 (a'' m))) ''
           {d | d.1 ∈ degree_closure_realization g r M ∧ d.2 ∈ degree_closure_realization g r M ∧ IsAdmissibleExtension ambientLie (act2 d.2.1 (a'' m))}) ((Set.to_countable _).image _) (by
           rintro _ ⟨d, ⟨theta_mem_projective_cone, -, hDimSplit⟩, rfl⟩
           obtain ⟨𝔩, hGrowthInput2⟩ := exists_conjugate_lie2 G d.1 𝔟
@@ -318,16 +318,16 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
       have hLevelTail := ((eq_zero_of_posDef_adjoint_trace G l (fixes_low_of_mem_level_group l theta_mem_projective_cone) (transport_inf hGrowthInput2 (conj_transport_special_hull G l (fixes_low_of_mem_level_group l theta_mem_projective_cone) 𝔲 hBound51.1))).2.2 _ hBound51.1).2.2.2
       rw [haEq] at hBounds23 hLevelSpec hLevelTail
       have hMinApplied := hMinimal 𝔩 (hBounds23 hOneLeZ2) (by rw [← dvd_of_hat_eq_zero, hLevelSpec])
-      have hCompareA : D₁.compare_of_coordinate_dependence F.AlgNumbers (act2 δ'.1 (a'' m)) = D₁.compare_of_coordinate_dependence F.AlgNumbers (a'' m) := locus_eq_of_proportional _ (D₁.proportional_arithmetic_action G l y2 (hAMem m))
-      have hCompareT : D.compare_of_coordinate_dependence F.AlgNumbers (T m) = D.compare_of_coordinate_dependence F.AlgNumbers a := by rw [← haEq]; exact locus_eq_of_proportional _ (D.proportional_arithmetic_action G l theta_mem_projective_cone hBound51.1)
-      have hDefectZero : D₁.total_degree_aeval_le_sq (a'' m) = 0 := by
+      have hCompareA : D₁.pointClosureOver F.AlgNumbers (act2 δ'.1 (a'' m)) = D₁.pointClosureOver F.AlgNumbers (a'' m) := locus_eq_of_proportional _ (D₁.proportional_arithmetic_action G l y2 (hAMem m))
+      have hCompareT : D.pointClosureOver F.AlgNumbers (T m) = D.pointClosureOver F.AlgNumbers a := by rw [← haEq]; exact locus_eq_of_proportional _ (D.proportional_arithmetic_action G l theta_mem_projective_cone hBound51.1)
+      have hDefectZero : D₁.algebraicCoordinateDimension (a'' m) = 0 := by
         rw [hGrowthRateEq _ D₁ _ (hAMem m)]
         exact (ratio_rank_zero_iff_ratios_mem k.hRK (D₁.discriminant_ne_zero_of_adjoint (hAMem m))).2 (theta_ratio_mem_of_coord_ratios_mem D₁ x1.1 fun i => by
           have := cubic_constant_bound_le_n i
           rw [← x1.2] at this
           exact this)
       refine ⟨(a, act2 δ'.1 (a'' m)), trivial, hCompareA, hCompareT.symm.trans x0.1, dvd_of_hat_eq_zero.symm ▸ mem_own_lie_domain _ hDimSplit.1, hOneLeZ2, hDimSplit, ?_, ?_⟩
-      · rw [← hDefectZero]; unfold AsympMonotone.total_degree_aeval_le_sq; simp only [hCompareA]
+      · rw [← hDefectZero]; unfold AsympMonotone.algebraicCoordinateDimension; simp only [hCompareA]
       · simp only; omega)
   exact ⟨fun m => (A m).1, fun m => (A m).2, q', hqMem, hAdmissibleExt, hPlSpec.congr (hA.mono fun m y =>
     ⟨by rw [← y.1]; exact mem_own_locus _ _ y.2.2.2.2.1.1, by rw [y.1]; exact mem_own_locus _ _ (hAMem m)⟩), hA.mono fun m y => y.2⟩

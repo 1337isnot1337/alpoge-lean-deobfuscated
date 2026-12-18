@@ -18,22 +18,22 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoord
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-def optionModulus3 {M : ℕ} (n746359 someSize : ℕ) : Option (Fin M) → ℕ
-  | none => n746359
+def optionModulus3 {M : ℕ} (noneSize someSize : ℕ) : Option (Fin M) → ℕ
+  | none => noneSize
   | some _ => someSize
 
-instance instNeZeroOptionModulus2 {M n746359 someSize : ℕ} [NeZero n746359] [NeZero someSize] :
-    ∀ i : Option (Fin M), NeZero (optionModulus3 (M := M) n746359 someSize i)
+instance instNeZeroOptionModulus2 {M noneSize someSize : ℕ} [NeZero noneSize] [NeZero someSize] :
+    ∀ i : Option (Fin M), NeZero (optionModulus3 (M := M) noneSize someSize i)
   | none => ‹_›
   | some _ => ‹_›
 
-def optionInputFamily {D : Type} {M n746359 someSize : ℕ} (U : SampleDomain → ResidueVector D n746359) (T : Fin M → SampleDomain → ResidueVector D someSize) :
-    ∀ i : Option (Fin M), SampleDomain → ResidueVector D (optionModulus3 n746359 someSize i)
+def optionInputFamily {D : Type} {M noneSize someSize : ℕ} (U : SampleDomain → ResidueVector D noneSize) (T : Fin M → SampleDomain → ResidueVector D someSize) :
+    ∀ i : Option (Fin M), SampleDomain → ResidueVector D (optionModulus3 noneSize someSize i)
   | none => U
   | some k => T k
 
-def prodEquivPiOption (D : Type) (M n746359 someSize : ℕ) :
-    (ResidueVector D n746359 × (Fin M → ResidueVector D someSize)) ≃ ∀ i : Option (Fin M), ResidueVector D (optionModulus3 n746359 someSize i) where
+def prodEquivPiOption (D : Type) (M noneSize someSize : ℕ) :
+    (ResidueVector D noneSize × (Fin M → ResidueVector D someSize)) ≃ ∀ i : Option (Fin M), ResidueVector D (optionModulus3 noneSize someSize i) where
   toFun p i := match i with
     | none => p.1
     | some k => p.2 k

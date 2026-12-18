@@ -14,7 +14,7 @@ open Module ValuedFunctionFields Val
 open scoped NNReal Classical
 
 theorem pair_valuation_le_exp (T : AuxiliaryInputs) (h2 : BranchNormAgreement) : ForAllBranchFrames fun _ Ω _ _ _ _ _ _ X β s b => ∀ (r : ℕ) (u : Fin r → Fin s → Ω),
-    ∀ η ∈ forall_mem_countable X β 2, ∀ a, β (pair2 X b (u a) η) ≤ Real.exp (exists_prime_valuation_of_not_integral (valuationReal β) b u 1) := by
+    ∀ η ∈ gaussSupNormUnitBall X β 2, ∀ a, β (pair2 X b (u a) η) ≤ Real.exp (logSupDividedDifferenceDet (valuationReal β) b u 1) := by
   intro L Ω F _ _ _ _ _ _ t₀ hB X β hg s b hb r u η hη a
   obtain ⟨-, p1⟩ := T.val.pole Ω (valuationReal β.1) s r b u 1 (fun _ => NNReal.coe_nonneg _) (by simp)
   obtain ⟨Λ, a1, a2⟩ := T.val.lattice6 Ω F X s b hb β.1 η hη.1
@@ -34,7 +34,7 @@ def ApproxCongruenceDropBound : Prop := ForAllBranchFrames fun L Ω F _ _ _ _ _ 
   (∀ a, ∀ η ∈ X.R 2 0, ξ a η = pair2 X b (u a) η) → (∀ η ∈ constrainedQuadraticSections X β M P w, ∀ a, β (ξ a η) ≤ Real.exp θ) →
     FreeSplitConfiguration X β M P ∧ drop (spanGauge β (constrainedQuadraticSections X β M P w))
       (spanGauge β (constrainedQuadraticSections X β M P w) ⊔ fun η => Finset.univ.sup fun a => β (ξ a η)) (X.R 2 0) ≤
-        θ + exists_prime_valuation_of_not_integral (valuationReal β) b u r - exists_prime_valuation_of_not_integral (valuationReal β) b u 1
+        θ + logSupDividedDifferenceDet (valuationReal β) b u r - logSupDividedDifferenceDet (valuationReal β) b u 1
 
 theorem approx_congruence_drop_bound (T : AuxiliaryInputs) (hL : SectionInterpolationProperties) (hc : CongruenceSubspaceRealization) (hd : DropBoundFromBranchNorms) : ApproxCongruenceDropBound := by
   intro L Ω F _ _ _ _ _ _ t₀ hB X β hg s b hb r u ξ S M P w θ hθ hM hS h1 h2 h3 hξ ho
@@ -118,11 +118,11 @@ theorem combined_local_estimate (T : AuxiliaryInputs) (hMinorDom : ProductMinorD
     rfl
   have y2 : 0 ≤ y := hYEq ▸ add_nonneg (mul_nonneg n.cast_nonneg (hδ.trans hDeltaLtDimKappa.le)) (by linarith)
   have pl := pair_valuation_le_exp T h2 L Ω F t₀ hB X β hg s b hBSpec r u
-  have x1 := le_max_left θ (exists_prime_valuation_of_not_integral (valuationReal β.1) b u 1 - α * τ)
-  have hSubLeMax := le_max_right θ (exists_prime_valuation_of_not_integral (valuationReal β.1) b u 1 - α * τ)
+  have x1 := le_max_left θ (logSupDividedDifferenceDet (valuationReal β.1) b u 1 - α * τ)
+  have hSubLeMax := le_max_right θ (logSupDividedDifferenceDet (valuationReal β.1) b u 1 - α * τ)
   have hAlphaMulYLe : α * y ≤ y := mul_le_of_le_one_left y2 a1
   obtain ⟨P, w, p1, p2, hPBound, hPWSpec⟩ : ∃ (P : Finset S.ComponentPlace) (w : Ω), P ⊆ E ∧ (∀ γ ∈ P, M.IsAdmissibleScale β.1 γ w) ∧
-      (∀ φ ∈ constrainedQuadraticSections X β.1 M P w, ∀ a, β.1 (ξ a φ) ≤ Real.exp (max θ (exists_prime_valuation_of_not_integral (valuationReal β.1) b u 1 - α * τ) + η + y)) ∧
+      (∀ φ ∈ constrainedQuadraticSections X β.1 M P w, ∀ a, β.1 (ξ a φ) ≤ Real.exp (max θ (logSupDividedDifferenceDet (valuationReal β.1) b u 1 - α * τ) + η + y)) ∧
       ∑ γ ∈ P, size2 (β.1 w) ^ 2 / M.branchLength γ ≤ (α ^ 2 * ∑ i ∈ Finset.range ν, (1 / m i : ℝ)) * τ := by
     rcases le_or_gt (α * (τ - y)) 0 with h | h
     · exact ⟨∅, 1, by simp, by simp, fun φ hφ a => hξ a φ hφ.1 ▸ (pl φ ⟨hφ.1, hφ.2.1⟩ a).trans
@@ -178,7 +178,7 @@ theorem combined_local_estimate (T : AuxiliaryInputs) (hMinorDom : ProductMinorD
             split_ifs
             exacts [s2 j, mul_smul 0 κ (G 2 j) ▸ (hPreBound 2).2.2.1 (smul_mem_integral_span (by simp) (subset_integralSpan (s2 j)))]) _ hAuxAtTwo
           (fun γ hγ => by
-            have z0 : ∀ a ∈ forall_mem_countable X β.1 2, inBranchIdeal M γ (a * M.gen X γ ^ 2) ↔ β.1 (l 2 γ a) ≤ β.1 (c γ) := fun a ha => by
+            have z0 : ∀ a ∈ gaussSupNormUnitBall X β.1 2, inBranchIdeal M γ (a * M.gen X γ ^ 2) ↔ β.1 (l 2 γ a) ≤ β.1 (c γ) := fun a ha => by
               simpa using hl.iff γ hγ 2 a ha 0 (by simp)
             by_cases h : γ ∈ Finset.univ.image σ
             · refine ⟨0, zero_mem_integral_span, ?_⟩

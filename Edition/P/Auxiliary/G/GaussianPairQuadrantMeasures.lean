@@ -1,7 +1,7 @@
 /- Reading edition
-Studies linearly correlated Gaussian pairs, computing quadrant probabilities, difference
-laws, squared and hinge integrals, and proves a measure is identified by quadrant limits
-together with weak convergence.
+Identifies finite planar measures with matching quadrant and bounded continuous limits
+via Urysohn bounds, gives gaussianPair quadrant, difference-law, hinge, and
+squared-difference formulas via MGFs, and factors i.i.d. weighted sums as convolutions.
 -/
 
 module
@@ -41,7 +41,7 @@ private theorem exists_continuous_quadrant_approx (a b : ℝ) {ε : ℝ} (hε : 
     · have out : z ∈ (Ioi (a - ε) ×ˢ Ioi (b - ε))ᶜ := fun h => hz (prod_mono Ioi_subset_Ici_self Ioi_subset_Ici_self h)
       rw [indicator_of_notMem hz, f₀ out, Pi.zero_apply]
 
-private theorem le_quadrant_of_le_shrunk (μ : Measure (ℝ × ℝ)) [IsFiniteMeasure μ] {t a b : ℝ}
+private theorem le_quadrant_of_le_enlarged (μ : Measure (ℝ × ℝ)) [IsFiniteMeasure μ] {t a b : ℝ}
     (h : ∀ ε > 0, t ≤ μ.real (Ici (a - ε) ×ˢ Ici (b - ε))) : t ≤ μ.real (Ici a ×ˢ Ici b) := by
   have hm : Measurable fun z : ℝ × ℝ => min (z.1 - a) (z.2 - b) := by fun_prop
   have read : ∀ c, (μ.map fun z : ℝ × ℝ => min (z.1 - a) (z.2 - b)).real (Ici c) =
@@ -60,10 +60,10 @@ theorem eq_of_quadrant_and_weak_limit {I : Type*} {l : Filter I} [l.NeBot] (μ :
     (hγ : ∀ f : ℝ × ℝ → ℝ, Continuous f → (∀ z, |f z| ≤ 1) →
       Tendsto (fun i => ∫ z, f z ∂μ i) l (𝓝 (∫ z, f z ∂γ))) : ν = γ := by
   refine Filtration2.measure_ext_Ici_prod_Ici fun a b => le_antisymm ?_ ?_
-  · refine le_quadrant_of_le_shrunk γ fun ε hε => ?_
+  · refine le_quadrant_of_le_enlarged γ fun ε hε => ?_
     obtain ⟨f, cont, bound, between⟩ := exists_continuous_quadrant_approx a b hε
     exact (le_of_tendsto_of_tendsto' (hν a b) (hγ f cont bound) fun i => (between (μ i)).1).trans (between γ).2
-  · refine le_quadrant_of_le_shrunk ν fun ε hε => ?_
+  · refine le_quadrant_of_le_enlarged ν fun ε hε => ?_
     obtain ⟨f, cont, bound, between⟩ := exists_continuous_quadrant_approx a b hε
     exact (between γ).1.trans (le_of_tendsto_of_tendsto' (hγ f cont bound) (hν _ _) fun i => (between (μ i)).2)
 

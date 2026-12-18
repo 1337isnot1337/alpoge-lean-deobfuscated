@@ -34,11 +34,11 @@ theorem coordinateVectors (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [
         E.sc.τ / 32 := by
   obtain ⟨-, -, hU, -, -, -, -, -, -, hXSpec, -, -⟩ := hF
   have hA : ∀ k o, E.shiftByLift matrixBlock X blockPoints k o =
-      X k o + coordReduce (E.w.right_independent_of_basis_change 1) q (-lift2 (E.w.right_independent_of_basis_change 1) (blockPoints (matrixBlock k) o)) := fun _ _ => rfl
+      X k o + coordReduce (E.w.galoisConjugateBasis 1) q (-lift2 (E.w.galoisConjugateBasis 1) (blockPoints (matrixBlock k) o)) := fun _ _ => rfl
   refine ⟨?_, fun k => ?_⟩
   ·
     let s : (ι → ResidueVector E.w.D q') → κ → ResidueVector E.w.D q :=
-      fun coords k => coordReduce (E.w.right_independent_of_basis_change 1) q (-lift2 (E.w.right_independent_of_basis_change 1) (coords (matrixBlock k)))
+      fun coords k => coordReduce (E.w.galoisConjugateBasis 1) q (-lift2 (E.w.galoisConjugateBasis 1) (coords (matrixBlock k)))
     let e : (κ → ResidueVector E.w.D q) × (ι → ResidueVector E.w.D q') ≃ (ι → ResidueVector E.w.D q') × (κ → ResidueVector E.w.D q) :=
       { toFun := fun p => (p.2, p.1 + s p.2)
         invFun := fun p => (p.2 - s p.1, p.1)
@@ -50,17 +50,17 @@ theorem coordinateVectors (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [
         ((Equiv.prodCongr (Equiv.piSplitAt k fun _ => ResidueVector E.w.D q)
           (Equiv.piSplitAt (matrixBlock k) fun _ => ResidueVector E.w.D q')).trans (Equiv.prodProdProdComm _ _ _ _))
       exact Locality.nondegenerate_fst_of_pair h
-    have hB : ∀ c : ResidueVector E.w.D q', maxCoordAbs (E.w.right_independent_of_basis_change 1) ((fun c => -lift2 (E.w.right_independent_of_basis_change 1) c) c) ≤ q' := by
+    have hB : ∀ c : ResidueVector E.w.D q', maxCoordAbs (E.w.galoisConjugateBasis 1) ((fun c => -lift2 (E.w.galoisConjugateBasis 1) c) c) ≤ q' := by
       intro c
-      have h := maxCoordAbs_integerLift_lt (E.w.right_independent_of_basis_change 1) c
-      have he : maxCoordAbs (E.w.right_independent_of_basis_change 1) (-lift2 (E.w.right_independent_of_basis_change 1) c) = maxCoordAbs (E.w.right_independent_of_basis_change 1) (lift2 (E.w.right_independent_of_basis_change 1) c) := by
+      have h := maxCoordAbs_integerLift_lt (E.w.galoisConjugateBasis 1) c
+      have he : maxCoordAbs (E.w.galoisConjugateBasis 1) (-lift2 (E.w.galoisConjugateBasis 1) c) = maxCoordAbs (E.w.galoisConjugateBasis 1) (lift2 (E.w.galoisConjugateBasis 1) c) := by
         unfold maxCoordAbs; simp
       simp only [he]
       omega
-    obtain ⟨-, hpr⟩ := ZetaTheory.RealizationSystem.translation_nondegenerate_lift_bound (X k) (blockPoints (matrixBlock k)) hPairNondeg (fun c => -lift2 (E.w.right_independent_of_basis_change 1) c) hB
+    obtain ⟨-, hpr⟩ := ZetaTheory.RealizationSystem.translation_nondegenerate_lift_bound (X k) (blockPoints (matrixBlock k)) hPairNondeg (fun c => -lift2 (E.w.galoisConjugateBasis 1) c) hB
     have hProbEq : prob (fun o => E.w.galoisIntegerLift 1 (X k) o ≠ E.w.galoisIntegerLift 1 (blockPoints (matrixBlock k)) o + E.w.galoisIntegerLift 1 (E.shiftByLift matrixBlock X blockPoints k) o) =
-        prob (fun o => E.w.galoisIntegerLift 1 (E.w.shiftByIntegralVector 1 (X k) ((fun c => -lift2 (E.w.right_independent_of_basis_change 1) c) ∘ blockPoints (matrixBlock k))) o ≠
-          E.w.galoisIntegerLift 1 (X k) o + (fun c => -lift2 (E.w.right_independent_of_basis_change 1) c) (blockPoints (matrixBlock k) o)) := by
+        prob (fun o => E.w.galoisIntegerLift 1 (E.w.shiftByIntegralVector 1 (X k) ((fun c => -lift2 (E.w.galoisConjugateBasis 1) c) ∘ blockPoints (matrixBlock k))) o ≠
+          E.w.galoisIntegerLift 1 (X k) o + (fun c => -lift2 (E.w.galoisConjugateBasis 1) c) (blockPoints (matrixBlock k) o)) := by
       refine Locality.prob_congr fun o => ?_
       change _ ≠ _ ↔ E.w.galoisIntegerLift 1 (E.shiftByLift matrixBlock X blockPoints k) o ≠ _
       constructor <;> intro h h' <;> apply h <;> linear_combination -h'
@@ -72,15 +72,15 @@ theorem coordinateVectors (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [
     · intro ω ω' h
       have h1 : blockPoints (matrixBlock k) ω = blockPoints (matrixBlock k) ω' := congrArg Prod.fst h
       have h2 : E.shiftByLift matrixBlock X blockPoints k ω = E.shiftByLift matrixBlock X blockPoints k ω' := congrArg Prod.snd h
-      have key : ∀ o, X k o = E.shiftByLift matrixBlock X blockPoints k o - coordReduce (E.w.right_independent_of_basis_change 1) q (-lift2 (E.w.right_independent_of_basis_change 1) (blockPoints (matrixBlock k) o)) :=
+      have key : ∀ o, X k o = E.shiftByLift matrixBlock X blockPoints k o - coordReduce (E.w.galoisConjugateBasis 1) q (-lift2 (E.w.galoisConjugateBasis 1) (blockPoints (matrixBlock k) o)) :=
         fun o => by rw [hA, add_sub_cancel_right]
       rw [key ω, key ω', h2, h1]
     · refine le_trans (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono ?_) hBound
       intro o h h'
       apply h
-      show coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (E.w.galoisIntegerLift 1 (X k) o) =
-        coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (E.w.galoisIntegerLift 1 (blockPoints (matrixBlock k)) o) +
-          coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (E.w.galoisIntegerLift 1 (E.shiftByLift matrixBlock X blockPoints k) o)
+      show coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (E.w.galoisIntegerLift 1 (X k) o) =
+        coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (E.w.galoisIntegerLift 1 (blockPoints (matrixBlock k)) o) +
+          coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (E.w.galoisIntegerLift 1 (E.shiftByLift matrixBlock X blockPoints k) o)
       rw [h', coordReduce_add]
 
 end ZetaTheory.PairedSumDecoupling

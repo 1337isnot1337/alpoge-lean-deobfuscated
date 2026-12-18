@@ -9,7 +9,7 @@ import P.NumberFields.V.ValueContextScaleAndParameterBoundsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 private theorem logHouse_sub_int_le (hF : LogNormAndHouseBounds) {F : Type} [Field F] [NumberField F]
     (s : 𝓞 F) {N : ℤ} {H : ℕ} (hN : |N| ≤ H) : logHouse (s - (N : 𝓞 F)) ≤ logHouse s + H + 1 := by

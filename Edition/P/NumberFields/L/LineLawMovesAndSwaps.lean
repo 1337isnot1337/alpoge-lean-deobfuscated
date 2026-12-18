@@ -12,7 +12,7 @@ section
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace OrbitPointCompatInvariance
@@ -41,7 +41,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace OrbitLineBaseCase
@@ -53,7 +53,7 @@ theorem eq_zero_of_smul_primitive {a : LevelVector p m} (ha : IsPrimitive2 a) {c
   have e : g.1 (c • basisVector 0) = g.1 0 := by rw [map_smul, map_zero]; exact h
   simpa using DFunLike.congr_fun (g.1.injective e) 0
 
-theorem basisLine_inf_linePoint_eq_bot {a : LevelVector p m} (h0 : a 0 = 0) (j : ℕ) : toFamily2 (basisVector 0) ⊓ linearCombo a j = ⊥ := by
+theorem basisLine_inf_linePoint_eq_bot {a : LevelVector p m} (h0 : a 0 = 0) (j : ℕ) : spanSingleton (basisVector 0) ⊓ cyclicSubmodule a j = ⊥ := by
   refine eq_bot_iff.2 fun x hx => ?_
   obtain ⟨hx₁, hx₂⟩ := Submodule.mem_inf.1 hx
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx₁
@@ -65,15 +65,15 @@ theorem basisLine_inf_linePoint_eq_bot {a : LevelVector p m} (h0 : a 0 = 0) (j :
 variable [Fact p.Prime]
 
 theorem shifted_line_inf_basisLine {a : LevelVector p m} (h0 : a 0 = 0) (ha : IsPrimitive2 a) {j : ℕ} (hj : j ≤ m + 1) :
-    toFamily2 (basisVector 0 + (p : ZMod (p ^ (m + 1))) ^ (m + 1 - j) • a) ⊓ toFamily2 (basisVector 0) = linearCombo (basisVector 0) (m + 1 - j) := by
+    spanSingleton (basisVector 0 + (p : ZMod (p ^ (m + 1))) ^ (m + 1 - j) • a) ⊓ spanSingleton (basisVector 0) = cyclicSubmodule (basisVector 0) (m + 1 - j) := by
   set b := (p : ZMod (p ^ (m + 1))) ^ (m + 1 - j) • a with hb
   have kill : (p : ZMod (p ^ (m + 1))) ^ j • b = 0 := by
     rw [hb, smul_smul, ← pow_add, Nat.add_sub_cancel' hj, CoordinateBoxes.prime_pow_eq_zero_of_le_exponent le_rfl, zero_smul]
-  rw [linearCombo, Nat.sub_sub_self hj]
+  rw [cyclicSubmodule, Nat.sub_sub_self hj]
   refine le_antisymm (fun x hx => ?_) ((Submodule.span_singleton_le_iff_mem _ _).2 ?_)
   · obtain ⟨hx₁, hx₂⟩ := Submodule.mem_inf.1 hx
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx₁
-    have hcb : c • b ∈ toFamily2 (basisVector 0) ⊓ linearCombo a j := by
+    have hcb : c • b ∈ spanSingleton (basisVector 0) ⊓ cyclicSubmodule a j := by
       refine Submodule.mem_inf.2 ⟨?_, Submodule.smul_mem _ c (Submodule.mem_span_singleton_self _)⟩
       have := Submodule.sub_mem _ hx₂ (Submodule.smul_mem _ c
           (Submodule.mem_span_singleton_self (basisVector 0 : LevelVector p m)))
@@ -85,7 +85,7 @@ theorem shifted_line_inf_basisLine {a : LevelVector p m} (h0 : a 0 = 0) (ha : Is
     rw [smul_add, mul_comm _ d, mul_smul, mul_smul, kill, _root_.smul_zero, add_zero]
     exact Submodule.smul_mem _ d (Submodule.mem_span_singleton_self _)
   · refine Submodule.mem_inf.2 ⟨?_, Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)⟩
-    have := Submodule.smul_mem (toFamily2 (basisVector 0 + b)) ((p : ZMod (p ^ (m + 1))) ^ j)
+    have := Submodule.smul_mem (spanSingleton (basisVector 0 + b)) ((p : ZMod (p ^ (m + 1))) ^ j)
         (Submodule.mem_span_singleton_self _)
     rwa [smul_add, kill, add_zero] at this
 
@@ -105,27 +105,27 @@ theorem liftLevelVector_pow_smul_compat (a : LevelVector p m) (k : ℕ) :
   push_cast
   ring
 
-variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 theorem tensorPow_single_inverseWord {b : LevelVector p m} (hb : b 0 = 0) (D : ℕ) :
-    X.scale2 D (inverseFrobeniusWord D [(b, 1)]) = X.ζ (toFamily2 (basisVector 0 + b)) := by
+    X.levelOrbitPoint D (inverseFrobeniusWord D [(b, 1)]) = X.ζ (spanSingleton (basisVector 0 + b)) := by
   have h1 : Units.mk0 (1 : PrimeFieldClosure p) one_ne_zero = 1 := Units.ext rfl
   have hr : inverseIterateFrobenius (p := p) D 1 = 1 := map_one (iterateFrobeniusEquiv (PrimeFieldClosure p) p D).symm
-  simp only [inverseFrobeniusWord, List.map_cons, List.map_nil, hr, TorusOrbits.scale2, TorusOrbits.levelProduct, List.prod_cons,
+  simp only [inverseFrobeniusWord, List.map_cons, List.map_nil, hr, EquivariantGaussianEmbedding.levelOrbitPoint, EquivariantGaussianEmbedding.levelProduct, List.prod_cons,
       List.prod_nil, mul_one]
-  rw [TorusOrbits.indicatorWeight, dite_eq_right one_ne_zero, h1, map_one, inv_one, map_one, one_mul, mul_one,
+  rw [EquivariantGaussianEmbedding.torusConjugate, dite_eq_right one_ne_zero, h1, map_one, inv_one, map_one, one_mul, mul_one,
     X.action_smul_zeta _ (Or.inl (Submodule.fg_span_singleton _)), modularAction_span_singleton, transvectionElem_apply, Finsupp.single_eq_same,
         one_smul,
     Finsupp.erase_of_notMem_support (by simpa using hb)]
 
 theorem pt_prime_pow_smul_lift_level_vector (hL : FiltrationApproximationLaws) (O : WittOrbitPoints X) {a : LevelVector p m} (h0 : a 0 = 0) (k : ℕ) :
-    O.pt ((p : ResidueClosureWittVectors p) ^ k • liftLevelVector a) = X.ζ (toFamily2 (basisVector 0 + (p : ZMod (p ^ (m + 1))) ^ k • a)) := by
+    O.pt ((p : ResidueClosureWittVectors p) ^ k • liftLevelVector a) = X.ζ (spanSingleton (basisVector 0 + (p : ZMod (p ^ (m + 1))) ^ k • a)) := by
   set b := (p : ZMod (p ^ (m + 1))) ^ k • a with hbDef4
   have hb : b 0 = 0 := by simp [hbDef4, h0]
   have hw : (teichmullerWordSum [(b, (1 : PrimeFieldClosure p))]).CompatibleOrder (m + 1) ((p : ResidueClosureWittVectors p) ^ k • liftLevelVector a) := by
     simpa [teichmullerWordSum] using liftLevelVector_pow_smul_compat a k
   have lim := O.word [(b, 1)] _ (by simpa using hb) hw
-  have const : HasGeometricApproximation p (fun D => X.scale2 D (inverseFrobeniusWord D [(b, 1)])) (X.ζ (toFamily2 (basisVector 0 + b))) :=
+  have const : HasGeometricApproximation p (fun D => X.levelOrbitPoint D (inverseFrobeniusWord D [(b, 1)])) (X.ζ (spanSingleton (basisVector 0 + b))) :=
     ⟨0, .of_forall fun D => by dsimp only; rw [tensorPow_single_inverseWord hb]; exact ControlledApprox.refl2 _ (zero_div _).ge⟩
   exact (hL p Ω _).2.1 _ _ lim const
 
@@ -135,34 +135,34 @@ open OrbitLineBaseCase in
 theorem orbit_line_base_case : OrbitLineBaseCase := by
   intro hL p _ m Ω κ X O a j h0 ha hj
   set b := (p : ZMod (p ^ (m + 1))) ^ (m + 1 - j) • a with hbDef4
-  have fg : ∀ v : LevelVector p m, isTame (toFamily2 v) := fun v => Or.inl (Submodule.fg_span_singleton v)
-  have hE : linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) ≤ toFamily2 (basisVector 0) :=
+  have fg : ∀ v : LevelVector p m, isTame (spanSingleton v) := fun v => Or.inl (Submodule.fg_span_singleton v)
+  have hE : cyclicSubmodule (basisVector 0 : LevelVector p m) (m + 1 - j) ≤ spanSingleton (basisVector 0) :=
     (Submodule.span_singleton_le_iff_mem _ _).2
         (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))
   have hAtJ := basisLine_inf_linePoint_eq_bot h0 j
-  refine ⟨TorusOrbits.Over.zeta (X := X) (show compatibleAt 1 0 (linearCombo a j) from Or.inl
+  refine ⟨EquivariantGaussianEmbedding.Over.zeta (X := X) (show compatibleAt 1 0 (cyclicSubmodule a j) from Or.inl
       ⟨Submodule.fg_span_singleton _, ?_⟩), ?_⟩
   · exact (Submodule.span_singleton_le_iff_mem _ _).2 (mem_hyp_one_iff.2 (by simp [h0]))
-  have hLE : linearCombo a j ⊓ linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) = ⊥ :=
+  have hLE : cyclicSubmodule a j ⊓ cyclicSubmodule (basisVector 0 : LevelVector p m) (m + 1 - j) = ⊥ :=
     eq_bot_iff.2 (hAtJ ▸ le_inf (inf_le_right.trans hE) inf_le_left)
-  have hsup : linearCombo a j ⊔ linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) ⊔ toFamily2 (basisVector 0) = toFamily2 (basisVector 0 + b) ⊔ toFamily2 (basisVector 0) := by
+  have hsup : cyclicSubmodule a j ⊔ cyclicSubmodule (basisVector 0 : LevelVector p m) (m + 1 - j) ⊔ spanSingleton (basisVector 0) = spanSingleton (basisVector 0 + b) ⊔ spanSingleton (basisVector 0) := by
     rw [sup_assoc, sup_eq_right.2 hE]
     refine le_antisymm (sup_le ((Submodule.span_singleton_le_iff_mem _ _).2 ?_) le_sup_right)
       (sup_le ((Submodule.span_singleton_le_iff_mem _ _).2 ?_) le_sup_right)
     · have := Submodule.sub_mem _ (Submodule.mem_sup_left
           (Submodule.mem_span_singleton_self (basisVector 0 + b)))
         (Submodule.mem_sup_right (Submodule.mem_span_singleton_self (basisVector 0 : LevelVector p m)) :
-          (basisVector 0 : LevelVector p m) ∈ toFamily2 (basisVector 0 + b) ⊔ toFamily2 (basisVector 0))
+          (basisVector 0 : LevelVector p m) ∈ spanSingleton (basisVector 0 + b) ⊔ spanSingleton (basisVector 0))
       rwa [add_sub_cancel_left] at this
     · exact Submodule.add_mem _ (Submodule.mem_sup_right (Submodule.mem_span_singleton_self _))
         (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))
-  have hinf : (linearCombo a j ⊔ linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j)) ⊓ toFamily2 (basisVector 0) =
-      linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) := by
+  have hinf : (cyclicSubmodule a j ⊔ cyclicSubmodule (basisVector 0 : LevelVector p m) (m + 1 - j)) ⊓ spanSingleton (basisVector 0) =
+      cyclicSubmodule (basisVector 0 : LevelVector p m) (m + 1 - j) := by
     rw [sup_comm, sup_inf_assoc_of_le _ hE, inf_comm, hAtJ, sup_bot_eq]
-  rw [X.additionLawsExistIff.mod (linearCombo a j) (linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j)) (fg _) (fg _), hLE, X.additionLawsExistIff.bot, box_zero,
-    X.additionLawsExistIff.mod (linearCombo a j ⊔ linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j)) (toFamily2 (basisVector 0 : LevelVector p m))
+  rw [X.isGaussianEmbedding.mod (cyclicSubmodule a j) (cyclicSubmodule (basisVector 0 : LevelVector p m) (m + 1 - j)) (fg _) (fg _), hLE, X.isGaussianEmbedding.bot, box_zero,
+    X.isGaussianEmbedding.mod (cyclicSubmodule a j ⊔ cyclicSubmodule (basisVector 0 : LevelVector p m) (m + 1 - j)) (spanSingleton (basisVector 0 : LevelVector p m))
         (.inl ((Submodule.fg_span_singleton _).sup (Submodule.fg_span_singleton _))) (fg _),
-    pt_prime_pow_smul_lift_level_vector hL O h0, X.additionLawsExistIff.mod (toFamily2 (basisVector 0 + b)) (toFamily2 (basisVector 0 : LevelVector p m)) (fg _) (fg _), hsup, hinf,
+    pt_prime_pow_smul_lift_level_vector hL O h0, X.isGaussianEmbedding.mod (spanSingleton (basisVector 0 + b)) (spanSingleton (basisVector 0 : LevelVector p m)) (fg _) (fg _), hsup, hinf,
         shifted_line_inf_basisLine h0 ha hj]
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
@@ -177,7 +177,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace LineLawGeneratorMove
@@ -191,12 +191,12 @@ theorem lifted_generator_action_smul (g : LinearGroup p m) (c : ResidueClosureWi
       Finsupp.smul_sum]
   exact Finset.sum_congr rfl fun _ _ => mul_smul _ _ _
 
-theorem modularAction_basisLine_of_fix (g : LinearGroup p m) (hg : g.1 (basisVector 0) = basisVector 0) (k : ℕ) : modularAction g (linearCombo (basisVector 0) k) =
-    linearCombo (basisVector 0) k := by
+theorem modularAction_basisLine_of_fix (g : LinearGroup p m) (hg : g.1 (basisVector 0) = basisVector 0) (k : ℕ) : modularAction g (cyclicSubmodule (basisVector 0) k) =
+    cyclicSubmodule (basisVector 0) k := by
   rw [act_linePoint, hg]
 
-theorem modularAction_basisLineFull_of_fix (g : LinearGroup p m) (hg : g.1 (basisVector 0) = basisVector 0) : modularAction g (toFamily2 (basisVector 0 : LevelVector p m)) = toFamily2 (basisVector 0) := by
-  rw [toFamily2, act_span, Set.image_singleton, hg]
+theorem modularAction_basisLineFull_of_fix (g : LinearGroup p m) (hg : g.1 (basisVector 0) = basisVector 0) : modularAction g (spanSingleton (basisVector 0 : LevelVector p m)) = spanSingleton (basisVector 0) := by
+  rw [spanSingleton, act_span, Set.image_singleton, hg]
 
 theorem compatibleAt_modularAction {g : LinearGroup p m} (hg : g.1 (basisVector 0) = basisVector 0) (hh : modularAction g (hyp 1 0) = hyp 1 0) {N : Condition p m}
     (h : compatibleAt 1 0 N) : compatibleAt 1 0 (modularAction g N) := by
@@ -204,10 +204,10 @@ theorem compatibleAt_modularAction {g : LinearGroup p m} (hg : g.1 (basisVector 
   have hyp_eq : hyp (g * 1) 0 = hyp 1 0 := by rw [← act_hyp, hh]
   unfold compatibleAt at normalizedSpecialization ⊢
   rw [hyp_eq] at normalizedSpecialization
-  simp only [PrimeCoordinates.survives, mul_one, hg] at normalizedSpecialization
+  simp only [PrimeCoordinates.basisImage, mul_one, hg] at normalizedSpecialization
   exact normalizedSpecialization
 
-variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 theorem map_filt_generator_smul (g : LinearGroup p m) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ)
     (x : Ω.F) :
@@ -248,10 +248,10 @@ section
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
-variable {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 private theorem update_smul_comm (c s : ResidueClosureWittVectors p) (v : WittCoordinates3 p) (a : ℕ) :
     (c • v).update a (s * (c • v) a) = c • v.update a (s * v a) := by
@@ -260,7 +260,7 @@ private theorem update_smul_comm (c s : ResidueClosureWittVectors p) (v : WittCo
   · simp [mul_left_comm]
   · simp [Finsupp.update_apply, h]
 
-private theorem coordGrading_cancels_zeta {a : ℕ} (ha : a ≠ 0) {N : Condition p m} (hN : N.FG) (h : N ≤ toFamily2 (basisVector 0)) :
+private theorem coordGrading_cancels_zeta {a : ℕ} (ha : a ≠ 0) {N : Condition p m} (hN : N.FG) (h : N ≤ spanSingleton (basisVector 0)) :
     (X.coordGrading a).CancelsOnSteps (X.ζ N) := by
   have hBotSpecialization := CoordinateSplitting.homogeneous_single_of_split (N := N) (N' := ⊥) (a := a)
     (h.trans (CoordinateSplitting.basisLine_le_hyp_of_ne 1 (Ne.symm ha))) bot_le 1
@@ -270,40 +270,40 @@ private theorem coordGrading_cancels_zeta {a : ℕ} (ha : a ≠ 0) {N : Conditio
 private theorem over_compatible_tor_smul {a : ℕ} (ha : a ≠ 0) (D : ℕ) (r : (PrimeFieldClosure p)ˣ) {y : Ω.F}
     (hy : X.Over {N | compatibleAt 1 0 N} y) :
     X.Over {N | compatibleAt 1 0 N} (unitAction2 ((X.coordGrading a).tor p D r) • y) := by
-  refine TorusOrbits.Over.scaleParameter ?_ hy
+  refine EquivariantGaussianEmbedding.Over.unit_smul ?_ hy
   rw [GradingRep.tor_val]
-  refine TorusOrbits.CommutesOver.subst_computed_inputs ?_ ?_ _
+  refine EquivariantGaussianEmbedding.CommutesOver.of_evalCalc ?_ ?_ _
   · rw [X.coordGrading_up]
-    exact TorusOrbits.Over.zeta (CoordinateSplitting.other_basisLine_hyp_compatible ha).1
+    exact EquivariantGaussianEmbedding.Over.zeta (CoordinateSplitting.other_basisLine_hyp_compatible ha).1
   · rw [X.coordGrading_down]
-    exact TorusOrbits.Over.zeta (CoordinateSplitting.other_basisLine_hyp_compatible ha).2
+    exact EquivariantGaussianEmbedding.Over.zeta (CoordinateSplitting.other_basisLine_hyp_compatible ha).2
 
 theorem line_law_torus_move : LineLawTorusMove := by
   intro lim cancel hAuxCondition p _ m Ω κ X O a t v j y ha hNz hj ⟨hy, hYAux⟩
   have hk : m + 1 - j ≤ m + 1 := Nat.sub_le _ _
-  have hActionLinearCombo : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (linearCombo (basisVector 0) (m + 1 - j)) =
-      X.ζ (linearCombo (basisVector 0) (m + 1 - j)) := fun D =>
+  have hActionLinearCombo : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j)) =
+      X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j)) := fun D =>
     PairedCoordinateShears.tor_smul_eq_of_cancels (coordGrading_cancels_zeta ha (linePoint_fg _ _) (CoordinateSplitting.linePoint_le_span _ _)) D _
-  have hTorFixesZeta : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (toFamily2 (basisVector 0)) = X.ζ (toFamily2 (basisVector 0)) :=
+  have hTorFixesZeta : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (spanSingleton (basisVector 0)) = X.ζ (spanSingleton (basisVector 0)) :=
       fun D =>
     PairedCoordinateShears.tor_smul_eq_of_cancels (coordGrading_cancels_zeta ha (Submodule.fg_span_singleton _) le_rfl) D _
-  have normalizedSpecialization : ∀ D, (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂
-      X.ζ (toFamily2 (basisVector 0)) =
+  have normalizedSpecialization : ∀ D, (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) ⊞₂
+      X.ζ (spanSingleton (basisVector 0)) =
       unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ
-          (toFamily2 (basisVector 0)) := by
+          (spanSingleton (basisVector 0)) := by
     intro D
     calc _ = unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) •
-          ((y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (toFamily2 (basisVector 0))) := by
+          ((y ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (spanSingleton (basisVector 0))) := by
           rw [ValPreservingAut.smul_box, ValPreservingAut.smul_box, hActionLinearCombo, hTorFixesZeta]
       _ = _ := by rw [hYAux, ValPreservingAut.smul_box, hTorFixesZeta]
   have h0 : ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) 0 = 0 := by simp [hNz]
   obtain ⟨c, hc⟩ := O.torAction a t _ ha h0
   rw [update_smul_comm] at hc
   have hEventuallyTor : ∀ᶠ D in atTop, ControlledApprox ((unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ
-      (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂
-      X.ζ (toFamily2 (basisVector 0))) (O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v.update a
+      (cyclicSubmodule (basisVector 0) (m + 1 - j))) ⊞₂
+      X.ζ (spanSingleton (basisVector 0))) (O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v.update a
           (WittVector.teichmuller p (t : PrimeFieldClosure p) * v a)) ⊞₂
-      X.ζ (toFamily2 (basisVector 0))) (|c| / (p : ℝ) ^ D) := hc.mono fun D hD => by
+      X.ζ (spanSingleton (basisVector 0))) (|c| / (p : ℝ) ^ D) := hc.mono fun D hD => by
     rw [normalizedSpecialization]
     refine (hD.box (ControlledApprox.refl2 _ le_rfl)).mono ?_
     rw [add_zero]
@@ -324,8 +324,8 @@ theorem line_law_torus_move : LineLawTorusMove := by
   refine ⟨y', ⟨hAuxCondition p m Ω κ X _ _ y' (fun D => over_compatible_tor_smul ha D _ hy) hy', ?_⟩, hy'⟩
   obtain ⟨c', hc'⟩ := hy'
   refine (lim p Ω _).2.1 _ _ ⟨c', hc'.mono fun D hD => ?_⟩ ⟨|c|, hEventuallyTor⟩
-  simpa using (hD.box (ControlledApprox.refl2 (X.ζ (linearCombo (basisVector 0) (m + 1 - j))) le_rfl)).box
-      (ControlledApprox.refl2 (X.ζ (toFamily2 (basisVector 0))) le_rfl)
+  simpa using (hD.box (ControlledApprox.refl2 (X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) le_rfl)).box
+      (ControlledApprox.refl2 (X.ζ (spanSingleton (basisVector 0))) le_rfl)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
 
@@ -335,7 +335,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace SwapFixesLineZeta
@@ -356,8 +356,8 @@ theorem swap_fix_of_coords_zero2 {g : LinearGroup p m} {i : ℕ} {a : LevelVecto
 
 theorem act_linePoint {g : LinearGroup p m} {i : ℕ} {a : LevelVector p m} (h0 : a 0 = 0) (hi : a i = 0) (hg : IsSwapGenerator g i)
     (j : ℕ) :
-    modularAction g (linearCombo a j) = linearCombo a j := by
-  rw [modularAction, linearCombo, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, map_smul,
+    modularAction g (cyclicSubmodule a j) = cyclicSubmodule a j := by
+  rw [modularAction, cyclicSubmodule, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, map_smul,
       swap_fix_of_coords_zero2 h0 hi hg]
 
 end SwapFixesLineZeta
@@ -386,7 +386,7 @@ private lemma apply_eq_zero_of_mem_hyp_one {l : ℕ} {x : LevelVector p m} (hx :
     refine Submodule.span_le.2 ?_
     rintro _ ⟨k, hk, rfl⟩
     have hkLeLam : k ≠ l := Set.mem_compl_singleton_iff.1 hk
-    simp [AuxiliaryTheory.PrimeCoordinates.survives, basisVector, hkLeLam]
+    simp [AuxiliaryTheory.PrimeCoordinates.basisImage, basisVector, hkLeLam]
   simpa using hle hx
 
 private lemma swap_apply_single {s : LinearGroup p m} {i : ℕ} (hs : IsSwapGenerator s i) (k : ℕ)

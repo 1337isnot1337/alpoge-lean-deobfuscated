@@ -1,7 +1,7 @@
 /- Reading edition
-Evaluates exponential polynomials at Witt families supported on one coordinate, relating
-them to one-variable restrictions, nsmul to powers, and extracting pth powers of
-coefficients in characteristic p.
+Single-coordinate Witt evaluation reduces to a univariate polynomial and at top depth
+gives the constant term. If this term is one and sums evaluate to products, multiples give
+powers. In characteristic p, moving up one slot with X^p gives p-th powers at indices s*p.
 -/
 
 module

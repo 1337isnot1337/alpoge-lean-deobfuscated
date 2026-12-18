@@ -239,7 +239,7 @@ theorem family_local_lift_data (fl : pullbackMetricFacts) (ge : localGraphParamE
       ContDiffOn ℝ ∞ φ D ∧ ∀ y t, (y, t) ∈ D → ∃ h : t ∈ O, (y ∈ c₀.target ∧ φ (y, t) ∈ (c t h).target ∧
         DifferentiableAt ℂ (fun t => φ (y, t)) t ∧ 0 < (fderiv ℝ (fun y => φ (y, t)) y).det) ∧
         (dist (ε s (c₀.symm y)) (ε t ((c t h).symm (φ (y, t)))) < δ ∧ TangentOrthogonalCondition (G s) (ε s (c₀.symm y)) (ε t ((c t h).symm (φ (y, t))))) ∧
-        Orthogonal2 (G t) (ε t) (c t h) (fun y' => P (y', t)) ((c t h).symm (φ (y, t))) ∧ Orthogonal2 (G s) (ε s) c₀ (fun y' => P (y', s)) (c₀.symm y) ∧
+        IsRegularProjectiveLiftAt (G t) (ε t) (c t h) (fun y' => P (y', t)) ((c t h).symm (φ (y, t))) ∧ IsRegularProjectiveLiftAt (G s) (ε s) c₀ (fun y' => P (y', s)) (c₀.symm y) ∧
         AnalyticAt ℂ P (φ (y, t), t) ∧ (∀ᶠ q in 𝓝 (φ (y, t), t), P q ∈ vanishingLocus2 (G q.2)) ∧ pairing2 (P (y, s)) (P (φ (y, t), t)) ≠ 0 := by
   obtain ⟨x₀, h₀, e₀⟩ := (pj s hs).lines.2.le ⟨x, rfl⟩
   obtain ⟨Ω, D, O, l, L, P, g, g1, hsO, hGOpen, g2⟩ := ge n N k d a b J U G hPrimeLift s hs x₀ h₀

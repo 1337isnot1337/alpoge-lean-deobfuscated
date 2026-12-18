@@ -17,7 +17,7 @@ noncomputable section
 namespace ArithmeticCore.G
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData shearFrame pairedLevelWeights shearedFiltration coordLevel ratio_scalar_descends lowerUnit logT ratIndicator coordinatesOverSlots Orthogonal2 GeometricPoint2 measurable_coordSum)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData shearFrame pairedLevelWeights shearedFiltration coordLevel ratio_scalar_descends lowerUnit logT ratIndicator coordinatesOverSlots AuxiliaryEstimateParameters GeometricPoint2 measurable_coordSum)
 
 namespace ScaleEvaluation
 
@@ -81,8 +81,8 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 theorem nonempty_of_positive_depths (hι : Nonempty ι) (hCoordinateDependence : ∀ l, 0 < dep l) : Nonempty (SignedDigitExpansion dep) :=
   ⟨⟨(hι.some, 0), hCoordinateDependence hι.some⟩⟩
 
-theorem count_eq_card_filtered_digits (T : Finset ι) : o097893 dep T = (coordinatesOverSlots dep T).card := by
-  unfold o097893 coordinatesOverSlots SignedDigitExpansion.slot
+theorem count_eq_card_filtered_digits (T : Finset ι) : coordinateCountOverSlots dep T = (coordinatesOverSlots dep T).card := by
+  unfold coordinateCountOverSlots coordinatesOverSlots SignedDigitExpansion.slot
   congr 1
   exact Finset.filter_congr_decidable _ _ _
 
@@ -112,7 +112,7 @@ end Blocks
 
 section Atoms
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
-  {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
+  {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ}
 
 omit [Fact p.Prime] in
 theorem survives_eq_of_val (y : ι → ZMod (p ^ n)) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) :
@@ -150,7 +150,7 @@ theorem stage_subspace_single_eq_cell_nonneg (β : SignedDigitExpansion dep) :
     stageSubspace ζ E σ ⟨0, 0, Pi.single β 1, 0⟩ = d.interp.C.cell {ω | 0 ≤ (ω β).2} := by
   simp only [stage_subspace_zero_eq_cell d, eval_zero_single_eq_snd, zero_mul]
 
-variable {σ} {s : InfiniteDepthScaling} {P : Orthogonal2} (hB : Nonempty (SignedDigitExpansion dep)) (hA : P.A = s.A * σ) (hN : P.N = s.N * σ)
+variable {σ} {s : InfiniteDepthScaling} {P : AuxiliaryEstimateParameters} (hB : Nonempty (SignedDigitExpansion dep)) (hA : P.A = s.A * σ) (hN : P.N = s.N * σ)
   (hΔ : P.Δ = s.ε * P.N)
 include hB hA in
 theorem eval_M_eq_geometric_M : (InfiniteDepthScaling.M dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ) = d.interp.M P := by
@@ -174,7 +174,7 @@ theorem eval_lower_eq_geometric_lower : (InfiniteDepthScaling.CoordPolynomial de
     ext ω
     simp [ratio_scalar_descends]
   have scale : (s.A + s.ε * s.N) * σ = P.A + P.Δ := by rw [hΔ, hA, hN]; ring
-  rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hB hA, GeometricPoint2.CoordPolynomial, Orthogonal2.exceptionalRegion,
+  rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hB hA, GeometricPoint2.CoordPolynomial, AuxiliaryEstimateParameters.exceptionalRegion,
     d.interp.C.cellInter _ _ P.measurableSet_lower_region (hMeasExists.union hMeasSum), d.interp.C.cellUnion _ _ hMeasExists hMeasSum]
   refine congrArg _ (eq_of_forall_ge_iff fun S => ?_)
   rw [sup_le_iff, and_comm]
@@ -189,10 +189,10 @@ theorem eval_shift_constraint (z : ι → ZMod (p ^ n)) (T : Finset ι) (θ : �
   have weight : (fun β : SignedDigitExpansion dep => if SignedDigitExpansion.slot β ∈ T then (1 : ℝ≥0) else 0) = ratIndicator (coordinatesOverSlots dep T) := by
     funext β
     by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, coordinatesOverSlots, SignedDigitExpansion.slot, h]
-  have scale : (o097893 dep T * s.A - θ * s.N) * σ = (coordinatesOverSlots dep T).card * P.A - θ * P.N := by
+  have scale : (coordinateCountOverSlots dep T * s.A - θ * s.N) * σ = (coordinatesOverSlots dep T).card * P.A - θ * P.N := by
     rw [count_eq_card_filtered_digits, hA, hN]; ring
   simp only [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hB hA, eval_lower_eq_geometric_lower d hB hA hN hΔ, frame_step_eq_geometric_step d,
-    InfiniteDepthScaling.controlled_approx_of_same_point, weight, scale]
+    InfiniteDepthScaling.slotSubsetStageDatum, weight, scale]
 
 theorem eval_weight_constraint (ω : ι → ℝ≥0) (γ : ℝ) :
     (InfiniteDepthScaling.S dep s (V := ι → ZMod (p ^ n)) (.c ω γ)).eval (stageSubspace ζ E σ) =

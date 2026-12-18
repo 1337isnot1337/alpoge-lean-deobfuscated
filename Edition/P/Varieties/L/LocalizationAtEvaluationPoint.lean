@@ -57,13 +57,13 @@ end
 variable {N c : ℕ} {A F k : Type} [CommRing A] [Field F] [Field k] {κ : Fin c → Fin N} {x : Fin N → k}
 
 theorem mem_or_mem_of_mul_mem (gb : GeneratorLaws) (fb : FieldExtensionLaws) (lp : LocalPrimeComponent) [Algebra F k] (G : Fin c → Poly2 N F) (h : ∀ j, eval₂ (algebraMap F k) x (G j) = 0)
-    (n : eval₂ (algebraMap F k) x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0) (f g : Poly2 N F) (m : f * g ∈ saturationAtPoint (eval₂Hom (algebraMap F k) x) (gen G)) :
+    (n : eval₂ (algebraMap F k) x (jacobianMinor G id κ) ≠ 0) (f g : Poly2 N F) (m : f * g ∈ saturationAtPoint (eval₂Hom (algebraMap F k) x) (gen G)) :
     f ∈ saturationAtPoint (eval₂Hom (algebraMap F k) x) (gen G) ∨ g ∈ saturationAtPoint (eval₂Hom (algebraMap F k) x) (gen G) := by
   obtain ⟨e1, e2, -⟩ := (gb N F _ G).2.2.2 k (algebraMap F k)
   obtain ⟨P, p, hP⟩ := lp N c k (quarterMin (algebraMap F k) G) κ x (fun j => (eval_map _ _ _).trans (h j)) (by rw [e2, eval_map]; exact n)
   have hMemOfMap : ∀ f, map (algebraMap F k) f ∈ P → f ∈ saturationAtPoint (eval₂Hom (algebraMap F k) x) (gen G) := fun f m => by
     obtain ⟨u, u0, m⟩ := (hP _).1 m
-    obtain ⟨π, hπ⟩ := hMulLe17.exists_linear_projection_eval_ne_zero (K := F) x u u0
+    obtain ⟨π, hπ⟩ := JacobianLocalization.exists_linear_projection_eval_ne_zero (K := F) x u u0
     obtain ⟨v, a, b⟩ := (fb N F k (gen G)).2.2 Unit Unit (fun _ _ => f) (fun _ => u) π fun _ => by
       rw [Fintype.sum_unique, mul_comm, ← e1]; exact m
     have := b ()
@@ -117,14 +117,14 @@ theorem map_mem_iff_mem_sup_ker [Algebra F k] {J : Type} (G : J → Poly2 N A) (
 
 end
 
-theorem mem_of_const_mul_mem [IsDomain A] (φ : A →+* k) (G : Fin c → Poly2 N A) (n : eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0) {u : A} (u0 : u ≠ 0) (f : Poly2 N A)
+theorem mem_of_const_mul_mem [IsDomain A] (φ : A →+* k) (G : Fin c → Poly2 N A) (n : eval₂ φ x (jacobianMinor G id κ) ≠ 0) {u : A} (u0 : u ≠ 0) (f : Poly2 N A)
     (m : C u * f ∈ saturationAtPoint (eval₂Hom φ x) (gen G)) : f ∈ saturationAtPoint (eval₂Hom φ x) (gen G) := by
   have inj : Function.Injective κ := fun i j e => by_contra fun q => n (by
-    have z : exists_eval_det_ne_zero_of_indep G id κ = 0 := Matrix.det_zero_of_column_eq q fun l => congrArg (pderiv · (G l)) e
+    have z : jacobianMinor G id κ = 0 := Matrix.det_zero_of_column_eq q fun l => congrArg (pderiv · (G l)) e
     rw [z, eval₂_zero])
   obtain ⟨h, h0, m⟩ := m
-  obtain ⟨r, hr⟩ : ∃ r : Poly2 N A ⧸ Ideal.span (Set.range G), r = Ideal.Quotient.mk _ (exists_eval_det_ne_zero_of_indep G id κ) := ⟨_, rfl⟩
-  have := hMulLe17.flat G inj r hr
+  obtain ⟨r, hr⟩ : ∃ r : Poly2 N A ⧸ Ideal.span (Set.range G), r = Ideal.Quotient.mk _ (jacobianMinor G id κ) := ⟨_, rfl⟩
+  have := JacobianLocalization.flat G inj r hr
   have z : algebraMap _ (Localization.Away r) (Ideal.Quotient.mk (Ideal.span (Set.range G)) (h * f)) = 0 := by
     refine (Module.Flat.isSMulRegular_of_nonZeroDivisors (M := Localization.Away r) (mem_nonZeroDivisors_of_ne_zero u0)).right_eq_zero_of_smul ?_
     rw [Algebra.smul_def, IsScalarTower.algebraMap_apply A (Poly2 N A ⧸ Ideal.span (Set.range G)), ← map_mul]
@@ -132,12 +132,12 @@ theorem mem_of_const_mul_mem [IsDomain A] (φ : A →+* k) (G : Fin c → Poly2 
     rw [mul_left_comm]
     exact m
   obtain ⟨⟨_, e, rfl⟩, b⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers r) _ _).1 z
-  refine ⟨exists_eval_det_ne_zero_of_indep G id κ ^ e * h, by rw [map_mul, map_pow]; exact mul_ne_zero (pow_ne_zero _ n) h0, Ideal.Quotient.eq_zero_iff_mem.1 ?_⟩
+  refine ⟨jacobianMinor G id κ ^ e * h, by rw [map_mul, map_pow]; exact mul_ne_zero (pow_ne_zero _ n) h0, Ideal.Quotient.eq_zero_iff_mem.1 ?_⟩
   rw [mul_assoc, map_mul, map_pow]
   exact hr ▸ b
 
 theorem isPrime_localization_and_no_constants (gb : GeneratorLaws) (fb : FieldExtensionLaws) (lp : LocalPrimeComponent) [IsDomain A] [IsPrincipalIdealRing A] (φ : A →+* k) (G : Fin c → Poly2 N A)
-    (h : ∀ j, eval₂ φ x (G j) = 0) (n : eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0) :
+    (h : ∀ j, eval₂ φ x (G j) = 0) (n : eval₂ φ x (jacobianMinor G id κ) ≠ 0) :
     (saturationAtPoint (eval₂Hom φ x) (gen G)).IsPrime ∧ ∀ u, C u ∈ saturationAtPoint (eval₂Hom φ x) (gen G) → u = 0 := by
   have one : 1 ∉ saturationAtPoint (eval₂Hom φ x) (gen G) := fun ⟨u, u0, m⟩ =>
     u0 ((Ideal.span_le (I := RingHom.ker (eval₂Hom φ x))).2 (Set.range_subset_iff.2 h) (mul_one u ▸ m))

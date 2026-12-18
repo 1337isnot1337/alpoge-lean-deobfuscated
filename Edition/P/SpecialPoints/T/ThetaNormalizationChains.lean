@@ -27,12 +27,12 @@ theorem chainStep_of_tensorPow (h : 9 ≤ a) : HasLocalProductExpansion a (Algeb
       (Nat.le_add_right _ _)) ((AlgebraicHeight.scale_le_level_bound a).trans (Nat.le_add_right _ _)), le_trans ((pow_succ' a a).ge.trans
         (AlgebraicHeight.twice_pow_le (Nat.le_add_right _ _) (Nat.le_succ _))) l1⟩
 theorem HasLocalProductExpansion.up (h : HasLocalProductExpansion a b) (l : b ≤ c) : HasLocalProductExpansion a c := ⟨h.1, h.2.1.trans l, h.2.2.1.trans l, h.2.2.2.1.trans l, h.2.2.2.2.trans l⟩
-theorem intStep (g : GroundRelation F) (s : isBoundedDatum D R) (j : ℕ) : HasLocalProductExpansion (F^[j] R) (F^[j + 1] R) :=
+theorem intStep (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum D R) (j : ℕ) : HasLocalProductExpansion (F^[j] R) (F^[j + 1] R) :=
   have B := (bounded_datum_iterate g s j).1
   (chainStep_of_tensorPow (le_trans (by decide) B)).up ((AlgebraicHeight.iterate_le_A_one_of_large B).trans (A_iterate_le_iterate g R))
-theorem cusp_of_orders_11223 (g : GroundRelation F) (gatherAt : PureShimuraBounds2.AdaptedPolynomialBasis F) (hBase51 : uniformLevelPointsInCusps F) : ThetaModularProducts (hxPolar F) := fun D R b s l y m =>
+theorem cusp_of_orders_11223 (g : MonotoneWithAckermannLowerBound F) (gatherAt : PureShimuraBounds2.AdaptedPolynomialBasis F) (hBase51 : uniformLevelPointsInCusps F) : ThetaModularProducts (hxPolar F) := fun D R b s l y m =>
   let ⟨γ, p, q⟩ := (gatherAt D R s).1 y m; ⟨γ, p, hBase51 D _ b (bounded_datum_iterate g s 1) (iterate_le_of_scale_le (j := 2) g l) _ q⟩
-theorem lowerBound_scale (g : GroundRelation F) (hBase51 : uniformLevelPointsInCusps F) (cn : scaleFactor5 F) : uniformLevelPointsNormBound (hxPolar F) := fun D R b s l y m γ p => by
+theorem lowerBound_scale (g : MonotoneWithAckermannLowerBound F) (hBase51 : uniformLevelPointsInCusps F) (cn : scaleFactor5 F) : uniformLevelPointsNormBound (hxPolar F) := fun D R b s l y m γ p => by
   obtain ⟨a, q, r⟩ := hBase51 D R _ s le_rfl y m
   have := (cn D _ b (bounded_datum_iterate g s 1) (iterate_le_of_scale_le (j := 2) g l) a q).sys _ (EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms p (Lower.mem_domain_of_mem_profile r)) γ⁻¹
     (Lower.isAut_unipotent_real (M := 1) (inv_mem (Subgroup.subset_closure ⟨p, fun _ _ => by simp⟩)))
@@ -49,7 +49,7 @@ theorem upper_of_chainStep (h : HasLocalProductExpansion a b) (up : ThetaNormCus
   rw [mul_assoc]
   have : (1 : ℝ) ≤ a * a := by nlinarith
   exact mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
-theorem zero_add_shift_eq_mixed_add_zero (g : GroundRelation F) (up : DimensionUltraproduct F S) : growthProp (hxPolar F) S := fun D R _ s l => upper_of_chainStep ((intStep g s 1).up (iterate_le_of_scale_le g l)) (up D R _ s le_rfl)
+theorem zero_add_shift_eq_mixed_add_zero (g : MonotoneWithAckermannLowerBound F) (up : DimensionUltraproduct F S) : growthProp (hxPolar F) S := fun D R _ s l => upper_of_chainStep ((intStep g s 1).up (iterate_le_of_scale_le g l)) (up D R _ s le_rfl)
 theorem lower_of_chain (hRLeA : R ≤ a) (h1 : HasLocalProductExpansion a c) (h2 : HasLocalProductExpansion d e) (ad : a ≤ d) (h3 : HasLocalProductExpansion e k) (h4 : HasLocalProductExpansion k b) (up : ThetaNormCuspDecay a C) (lo : ThetaNormLowerBound a C) (cn : CuspDataEstimates D c d) :
     ThetaNormPowerComparison R b C := by
   obtain ⟨a1, a2, a3, -⟩ := h1
@@ -78,14 +78,14 @@ theorem lower_of_chain (hRLeA : R ≤ a) (h1 : HasLocalProductExpansion a c) (h2
     exact mul_le_mul_of_nonneg_left (by exact_mod_cast (Nat.mul_le_mul_right _ (l.trans hRLeA)).trans a3) (norm_nonneg _)
   change _ ≤ k + m * -(a * (1 + ‖modularAction D α (act2 γ y)‖))
   linarith
-theorem dependsOn (g : GroundRelation F) (up : DimensionUltraproduct F S) (lo : unitCombination F S) (cn : scaleFactor5 F) : PowerGrowthBound (hxPolar F) S := fun D R _ s l =>
+theorem dependsOn (g : MonotoneWithAckermannLowerBound F) (up : DimensionUltraproduct F S) (lo : unitCombination F S) (cn : scaleFactor5 F) : PowerGrowthBound (hxPolar F) S := fun D R _ s l =>
   lower_of_chain (J.ground_iterate_mono_count g zero_le_one R) (intStep g s 1) (intStep g s 3) (J.ground_iterate_mono_count g (by omega) R) (intStep g s 4) ((intStep g s 5).up (iterate_le_of_scale_le g l)) (up D R _ s le_rfl)
     (lo D R _ s le_rfl) (cn.at g s 2 3)
 variable (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance)
 include cn
 theorem weighted_norm_le (m : y ∈ D.X) : ‖C.θ 3 y‖ ^ 2 * blockMinGram D y ^ k ≤ ‖C.θ 3 y‖ ^ 2 :=
   let ⟨_, _, g, _⟩ := (cn D).2.2.2.2; mul_le_of_le_one_right (sq_nonneg _) (pow_le_one₀ (g y m).1.le (g y m).2.1)
-theorem weighted_norm_invariant (f : ∀ i, D.hFLe3 3 k (C.θ 3 · i)) {γ : IntGL D.n} (p : γ ∈ D.level2 3) (m : y ∈ D.X) :
+theorem weighted_norm_invariant (f : ∀ i, D.IsAutomorphicForm 3 k (C.θ 3 · i)) {γ : IntGL D.n} (p : γ ∈ D.level2 3) (m : y ∈ D.X) :
     ‖C.θ 3 (act2 γ y)‖ ^ 2 * blockMinGram D (act2 γ y) ^ k = ‖C.θ 3 y‖ ^ 2 * blockMinGram D y ^ k := by
   rw [show C.θ 3 (act2 γ y) = D.idx5 (EntrywiseAnalyticAt.domainActionMatrix D γ) y ^ k • C.θ 3 y from funext fun i => (f i).2 γ p y m, ← (EntrywiseAnalyticAt.P.finite_coord_valuations_below_one cn (Lower.isAut_unipotent_real p) m).2.2,
     norm_smul, norm_pow]
@@ -114,7 +114,7 @@ theorem normalization_of_chain (hRLeA : R ≤ a) (h1 : HasLocalProductExpansion 
     show -(‖z‖ / a) + c * (‖z‖ / (a * c)) = 0 by field_simp; ring, Real.exp_zero, mul_one]
   exact_mod_cast (Nat.mul_le_mul (show a ≤ d by omega) ((Nat.pow_le_pow_left ((Nat.mul_le_mul_left c (Nat.mul_le_mul_right c
     (show a ≤ c by omega))).trans finiteness_branch_of_auxiliary_results) c).trans (Nat.pow_le_pow_right (by omega) (show c ≤ d by omega)))).trans h3.2.2.2.2
-theorem normalization_scale (g : GroundRelation F) (up : DimensionUltraproduct F S) (nu : FrameDeterminantBounds F S) : ThetaDecayBeatsPolynomial (hxPolar F) S := fun D R _ s l =>
+theorem normalization_scale (g : MonotoneWithAckermannLowerBound F) (up : DimensionUltraproduct F S) (nu : FrameDeterminantBounds F S) : ThetaDecayBeatsPolynomial (hxPolar F) S := fun D R _ s l =>
   normalization_of_chain cn (J.ground_iterate_mono_count g zero_le_one R) (intStep g s 1) (intStep g s 2) ((intStep g s 3).up (iterate_le_of_scale_le g l)) (up D R _ s le_rfl) (nu D R _ s le_rfl)
 omit cn in
 theorem theta_norm_sq_comparison (bs : scaleFactor5.ExpansionTermIndex 3 k (C.θ 3)) (haAux7 : k ≤ a) (h1 : HasLocalProductExpansion a c) (h2 : HasLocalProductExpansion c d) (h3 : HasLocalProductExpansion d e) (isFormula_set_eq : AutomorphicTranslateBound D a c) (hk : ThetaWeightedInvariance c d C)
@@ -192,7 +192,7 @@ theorem hNuNonneg {r : ℕ → ℕ} (h : ∀ j, HasLocalProductExpansion (r j) (
   refine le_of_sq_le_sq ((one_pow 2).trans_le (v2.trans ?_)) (mul_nonneg growth_pos.le (norm_nonneg _))
   rw [← mul_assoc, mul_pow]
   exact mul_le_mul_of_nonneg_right ((growth_mul_le (by omega)).trans (le_self_pow₀ one_le_growth two_ne_zero)) (sq_nonneg _)
-theorem nu2 (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (hk : ProjectiveHeightLaws F S) (isFormula_set_eq : boundedPointVanishingCriterion F) (hBase51 : ThetaModularProducts F) (c1 : scaleFactor5 F) (co : ProjectiveThetaImageInvariance F) (sz : valuationBounds3 F) : FrameDeterminantBounds (hxPolar F) S :=
+theorem nu2 (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (hk : ProjectiveHeightLaws F S) (isFormula_set_eq : boundedPointVanishingCriterion F) (hBase51 : ThetaModularProducts F) (c1 : scaleFactor5 F) (co : ProjectiveThetaImageInvariance F) (sz : QuadraticFormGrowthAtPeriodPoints F) : FrameDeterminantBounds (hxPolar F) S :=
   fun D R _ s l => hNuNonneg cn (r := fun j => F^[j] R) (intStep g s) (iterate_le_of_scale_le g l) (nm.nm D 3 R s ⟨three_pos, dvd_rfl, le_trans (by decide) s.1⟩)
     (fun j => forAllPeriodPoints.at hk g s j (j + 1)) (isFormula_set_eq.at g s 5 6) (hBase51 D R _ s le_rfl) (fun j => c1.at g s j (j + 1)) (co.at g s 0 6) (sz.at g s 0 5).2.1
 end PureShimuraBounds2.ValuationMatrixBounds.ThetaNormalization3

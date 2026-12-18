@@ -118,7 +118,7 @@ theorem identity_chart_sub_of_additive {o : Fin (r + 1)} {e : Fin (r + 1) → k}
   exact chart_coords_congr T h (by funext a; simp [sub_eq_add_neg])
 
 theorem chart_of_invalid_chart {R : Type} [CommRing R] [Algebra k R] {P : T.CoordinateFamily R} {j} {x : Fin (r + 1) → R}
-    (hP : T.FieldInequalityAt P j x) (hj : ¬T.degreeBound30 j) (Q : T.CoordinateFamily R) (i) (y : Fin (r + 1) → R) : T.FieldInequalityAt Q i y := by
+    (hP : T.FieldInequalityAt P j x) (hj : ¬T.IsChartIndex j) (Q : T.CoordinateFamily R) (i) (y : Fin (r + 1) → R) : T.FieldInequalityAt Q i y := by
   have : Subsingleton R := not_nontrivial_iff_subsingleton.mp fun h => hj (T.chartOf2 hP)
   obtain ⟨I, hI⟩ := T.isOpen Q i
   obtain ⟨z, hz⟩ := (hI R (AlgHom.id k R)).2 (Subsingleton.elim _ _)

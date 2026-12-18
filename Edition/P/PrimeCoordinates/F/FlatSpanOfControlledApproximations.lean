@@ -1,6 +1,6 @@
 /- Reading edition
-Extends controlled approximation and Gram inequalities to the span of paired generators,
-then derives Gram equality, uniqueness of the first coordinate and flatness of its domain.
+Given ControlledSpanData with flat ℬ, extends ControlledApprox and pairing2 y y' ≤
+pairing2 x x' to Span S, deriving Gram equality, left uniqueness and a flat domain.
 -/
 
 module
@@ -23,11 +23,11 @@ inductive Span (S : M.F → M.F → Prop) : M.F → M.F → Prop
   | box {x y x' y'} : Span S x y → Span S x' y' → Span S (x ⊞₂ x') (y ⊞₂ y')
 
 structure ControlledSpanData (Ξ targetFiltration : M.F) (ℬ : Set M.F) (S : M.F → M.F → Prop) : Prop where
-  of_equiv2 : Filtration2.IsOpposite Ξ targetFiltration
+  isOpposite : Filtration2.IsOpposite Ξ targetFiltration
   flat : FlatSubcone ℬ
   eval_pairing_cancels : ∀ y ∈ ℬ, Filtration2.CancelsOnSteps Ξ targetFiltration y
   mem : ∀ x y, S x y → y ∈ ℬ
-  controlled_approx_of_same_point : ∀ x y, S x y → ControlledApprox Ξ x y
+  controlledApprox_gen : ∀ x y, S x y → ControlledApprox Ξ x y
   ge : ∀ x y x' y', S x y → S x' y' → pairing2 y y' ≤ pairing2 x x'
 
 variable {Ξ targetFiltration : M.F} {ℬ : Set M.F} {S : M.F → M.F → Prop} {x y x' y' : M.F}
@@ -52,38 +52,38 @@ namespace ControlledSpanData
 variable (G : ControlledSpanData Ξ targetFiltration ℬ S)
 include G
 
-theorem combine_mem (h : Span S x y) : y ∈ ℬ := by
+theorem right_mem (h : Span S x y) : y ∈ ℬ := by
   induction h with
   | gen h => exact G.mem _ _ h
   | zero => exact G.flat.zero
   | smul c _ ih => exact G.flat.smul c _ ih
   | box _ _ ih ih' => exact G.flat.box _ ih _ ih'
 
-private theorem gram_le_of_generators {u v : M.F} (hWitness : v ∈ ℬ) (huv : ∀ x y, S x y → pairing2 v y ≤ pairing2 u x) (h : Span S x y) :
+private theorem gram_le_of_generators {u v : M.F} (hvMem : v ∈ ℬ) (huv : ∀ x y, S x y → pairing2 v y ≤ pairing2 u x) (h : Span S x y) :
     pairing2 v y ≤ pairing2 u x := by
   induction h with
   | gen h => exact huv _ _ h
   | zero => simp
   | smul c _ ih => rw [inner_smul_right2, inner_smul_right2]; exact mul_le_mul_of_nonneg_left ih c.2
   | box h h' ih ih' =>
-    rw [G.flat.add _ (G.combine_mem h) _ (G.combine_mem h') v hWitness]
-    exact (add_le_add ih ih').trans (inner_box_left_of_compatible _ _ _)
+    rw [G.flat.add _ (G.right_mem h) _ (G.right_mem h') v hvMem]
+    exact (add_le_add ih ih').trans (inner_add_le_inner_box _ _ _)
 
 theorem gram_le (h : Span S x y) (h' : Span S x' y') : pairing2 y y' ≤ pairing2 x x' :=
-  G.gram_le_of_generators (G.combine_mem h) (fun a b hab => by
+  G.gram_le_of_generators (G.right_mem h) (fun a b hab => by
     rw [inner_comm y, inner_comm x]
     exact G.gram_le_of_generators (G.mem a b hab) (fun c d hcd => G.ge a b c d hab hcd) h) h'
 
 theorem controlledApprox (h : Span S x y) : ControlledApprox Ξ x y := by
   induction h with
-  | gen h => exact G.controlled_approx_of_same_point _ _ h
+  | gen h => exact G.controlledApprox_gen _ _ h
   | zero => exact ControlledApprox.refl2 Ξ 0
   | smul c _ ih => exact ih.smul c
   | box h h' ih ih' =>
-    exact (gram_le_and_approx_box_of_approx G.of_equiv2 (G.eval_pairing_cancels _ (G.combine_mem h)) (G.eval_pairing_cancels _ (G.combine_mem h')) ih ih').2 (G.gram_le h h')
+    exact (gram_le_and_approx_box_of_approx G.isOpposite (G.eval_pairing_cancels _ (G.right_mem h)) (G.eval_pairing_cancels _ (G.right_mem h')) ih ih').2 (G.gram_le h h')
 
 theorem gram_eq (h : Span S x y) (h' : Span S x' y') : pairing2 x x' = pairing2 y y' :=
-  le_antisymm (gram_le_and_approx_box_of_approx G.of_equiv2 (G.eval_pairing_cancels _ (G.combine_mem h)) (G.eval_pairing_cancels _ (G.combine_mem h')) (G.controlledApprox h) (G.controlledApprox h')).1
+  le_antisymm (gram_le_and_approx_box_of_approx G.isOpposite (G.eval_pairing_cancels _ (G.right_mem h)) (G.eval_pairing_cancels _ (G.right_mem h')) (G.controlledApprox h) (G.controlledApprox h')).1
     (G.gram_le h h')
 
 theorem left_unique (h : Span S x y) (h' : Span S x' y) : x = x' := by
@@ -97,7 +97,7 @@ theorem flatSubcone_domain : FlatSubcone {x | ∃ y, Span S x y} where
   box := fun _ ⟨_, h⟩ _ ⟨_, h'⟩ => ⟨_, h.box h'⟩
   add := fun _ ⟨_, h⟩ _ ⟨_, h'⟩ _ ⟨_, hz⟩ => by
     rw [G.gram_eq hz (h.box h'), G.gram_eq hz h, G.gram_eq hz h',
-      G.flat.add _ (G.combine_mem h) _ (G.combine_mem h') _ (G.combine_mem hz)]
+      G.flat.add _ (G.right_mem h) _ (G.right_mem h') _ (G.right_mem hz)]
 end ControlledSpanData
 
 end AuxiliaryTheory.PrimeCoordinates

@@ -57,12 +57,12 @@ omit [CharP K p] in
 private theorem witt_family_coeff_eq (r : κ → WittVector p S) (u : WittVector p S) (i : κ) {m j : ℕ} (hj : j ≤ m) :
     (r i * u).coeff j = MvPolynomial.eval₂Hom (ev K (fun _ : Unit => m + 1) (fun _ => u)).toRingHom
       (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      ((wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) i *
+      ((wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.UniformCoordPolynomial K (m + 1) Unit) i *
         WittVector.map MvPolynomial.C (wittVariables p (fun _ : Unit => m + 1) K ())).coeff j) := by
   have hY : ∀ k ≤ m, (r i).coeff k = (WittVector.map (MvPolynomial.eval₂Hom
       (ev K (fun _ : Unit => m + 1) (fun _ => u)).toRingHom
       (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2))
-      (wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) i)).coeff k := by
+      (wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.UniformCoordPolynomial K (m + 1) Unit) i)).coeff k := by
     intro k hk
     have hk' : k < m + 1 := by omega
     rw [WittVector.map_coeff]
@@ -101,7 +101,7 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
   have h1 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_coeffwise_degree_zero (p := p) (K := K) (dep := fun _ : Unit => m + 1) (κ := κ) (m + 1) m 1
     (1 * ((p : ℝ) / (p : ℝ) ^ (m + 1))) i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) 1 1 _ hCoeffMem) j hj'
-  have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) (m + 1) m i).mul
+  have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.SplitGadget.UniformCoordPolynomial K (m + 1) Unit) (m + 1) m i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_exact_degree_zero (dep := fun _ : κ => m + 1) m ((p : ℝ) / (p : ℝ) ^ (m + 1))
       (wittVariables p (fun _ : Unit => m + 1) K ())) j hj'
   have e1 : 1 * ((p : ℝ) / (p : ℝ) ^ (m + 1)) * ((((0 : ℤ) + 1) * (p : ℤ) ^ j : ℤ) : ℝ) =
@@ -158,7 +158,7 @@ theorem span_mul_le (hL : PeriodRepresentation.weightedSpanLawsStatement) {p : �
     simpa [Nat.cast_mul] using h
   have hA : ∀ d : ℝ, 1 ≤ d → d ≤ k → evaluatedExactWeight2 p K n r d ≤ positiveFilteredSpan p K n k r := by
     intro d h1 h2
-    refine Submodule.map_mono fun P hP => ⟨mem_weightedDegGeOne.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩
+    refine Submodule.map_mono fun P hP => ⟨mem_weightAtLeast_iff.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩
     · rw [mem_exactWeight_iff.1 hP a ha]; exact h1
     · rw [mem_exactWeight_iff.1 hP a ha]; exact h2
   rintro _ ⟨P, hP, rfl⟩
@@ -167,7 +167,7 @@ theorem span_mul_le (hL : PeriodRepresentation.weightedSpanLawsStatement) {p : �
   have hm : MvPolynomial.monomial a (P.coeff a) = P.coeff a • MvPolynomial.monomial a (1 : K) := by
     rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
   rw [hm, map_smul]
-  have hMemA := mem_weightedDegGeOne.1 hP.1 a ha
+  have hMemA := mem_weightAtLeast_iff.1 hP.1 a ha
   have hWeightB := mem_weightAtMost_iff.1 hP.2 a ha
   exact Submodule.smul_mem _ _ (mul_le_mul' (hA _ hMemA hWeightB) (hB _ hWeightB) (ev_monomial_mul_mem hL r u a))
 

@@ -25,8 +25,8 @@ open E HeightElimination AuxiliaryTheory TowerConstants2 PolynomialElimination E
 
 def FrobeniusDataAtScale : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A), d.DegreeEstimates 2000 → ∀ (n : ℕ) (J t : ℝ) (𝔖 : Finset ℝ), 0 < n →
   10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t → t ^ combinedLiftExponent n ≤ J → Real.log J ≤ t → (∀ z ∈ 𝔖, t ^ 2 ≤ z ∧ z ≤ 2 * J) →
-  100 * (n : ℝ) * 𝔖.card ≤ t ^ 3 → ∃ S : FrobeniusData d n, ParameterSet S (liftScaleExponent n) J t ∧
-    ContainsSpecialLinear2 n (liftScaleExponent n) (liftScaleExponent n * liftExponentMultiplier n) S.c₀ J t ∧ S.sizes = 𝔖
+  100 * (n : ℝ) * 𝔖.card ≤ t ^ 3 → ∃ S : PrimePowerApproximationData d n, ParameterSet S (liftScaleExponent n) J t ∧
+    LargeParameterBounds n (liftScaleExponent n) (liftScaleExponent n * liftExponentMultiplier n) S.c₀ J t ∧ S.sizes = 𝔖
 def PrimeCombinationLiftToFrobeniusData : Prop := primeCombinationLiftStatement → FrobeniusDataAtScale
 def scaleToLengthReduction : Prop := FrobeniusDataAtScale → lengthBoundHolds scaledGrowth
 def lengthToSelectionReduction : Prop := GridExtension gridBound → ∀ F, lengthBoundHolds F → IsUniformBound coordinateVanishingCriterion (HasUniformCoordinateApproximation.amplifiedGrowth F)

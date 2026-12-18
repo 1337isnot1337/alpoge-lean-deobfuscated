@@ -11,7 +11,7 @@ import P.AdditionalResults.C.ComplexTorusEmbeddingProperties
 
 namespace ArithmeticCore.AbelianHeights2.Dual.ThetaAnalyticFacts
 
-open PeriodLatticeRealization Transcendence.K Transcendence.K.hBetaLe5 Matrix Complex ArithmeticCore.AbelianHeights2
+open PeriodLatticeRealization Transcendence.K Transcendence.K.PiIExponential Matrix Complex ArithmeticCore.AbelianHeights2
 
 variable {g M : ℕ} {ι : Type} [Fintype ι] {f : (Fin g → ℂ) → ι → ℂ} {Λ : AddSubgroup (Fin g → ℂ)}
 
@@ -30,7 +30,7 @@ theorem theta_scaled_eq_phase_level {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellA
   rw [hP]
   have e₁ : (M : ℂ) • Transcendence.K.remaining_condition Ω a = Transcendence.K.remaining_condition Ω ((M : ℝ) • a) := by
     rw [periodMap_smul, Complex.ofReal_natCast]
-  have e₂ : translateWitt 1 (point2 b) (thetaChar Ω) ((M : ℝ) • a) = mul_vec_eq_of_cm_fixed_torsion M Ω a b := rfl
+  have e₂ : translateWitt 1 (point2 b) (thetaChar Ω) ((M : ℝ) • a) = scaledTranslatedThetaChar M Ω a b := rfl
   rw [e₁, theta_at_period_point h, e₂, CellAssignment.shifted_eq_exp_smul h, Pi.smul_apply, smul_eq_mul, Prod.smul_fst, complexify_smul,
     periodMap_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, Complex.ofReal_natCast]
   have e₃ : ex (-((M : ℂ) * ((M : ℂ) * (hcLe2 a.1 ⬝ᵥ Transcendence.K.remaining_condition Ω a)))) * ex ((M : ℂ) ^ 2 * (hcLe2 a.1 ⬝ᵥ Transcendence.K.remaining_condition Ω a)) = 1 := by

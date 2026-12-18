@@ -13,17 +13,17 @@ namespace PureShimura2.LT.A
 open Matrix PureShimura2.L PureShimura2.Lie Complex
 open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer Condition IsAdmissibleConjugator logT TrivialAnticommutant firstCoordsSubmodule DensePeriodSubspaceIsTop)
 open PureShimura2.W (reindexRat realSquareMatrix boundedIntegralGeneratorData)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 
 section
 variable {n r : ℕ} {L : LieLattice2 n} {E : IntermediateField ℚ ℂ} {A : Matrix (Fin r) (Fin r) ℤ}
-theorem evalRight (a2 : Siegel2.F.GaloisTransitivity) {V : Submodule ℂ (Vec2 n ℂ)} (h : ∀ σ, ∀ v ∈ V, S σ v ∈ V) : ∃ U : ShiftedBaseIndex n, degreeBlock U = V := by
+theorem evalRight (a2 : Siegel2.F.GaloisTransitivity) {V : Submodule ℂ (Vec2 n ℂ)} (h : ∀ σ, ∀ v ∈ V, S σ v ∈ V) : ∃ U : RationalSubspace n, degreeBlock U = V := by
   classical
   have lt : ∀ {u v : Vec2 n ℂ} {k}, (∀ i, v i = 0 → u i = 0) → v k ≠ 0 → u k = 0 →
       (Finset.univ.filter fun i => u i ≠ 0).card < (Finset.univ.filter fun i => v i ≠ 0).card := fun {u v k} a b c =>
     Finset.card_lt_card ((Finset.ssubset_iff_of_subset fun i d => by simpa using mt (a i) (by simpa using d)).2
       ⟨k, by simpa using b, by simpa using c⟩)
-  have ex : ∀ v ∈ V, ∀ k, v k ≠ 0 → ∃ w j, criterion_of_coordinate_denominators w ∈ V ∧ criterion_of_coordinate_denominators w j = 1 ∧ ∀ i, v i = 0 → criterion_of_coordinate_denominators w i = 0 := fun v => by
+  have ex : ∀ v ∈ V, ∀ k, v k ≠ 0 → ∃ w j, ratVecToComplex w ∈ V ∧ ratVecToComplex w j = 1 ∧ ∀ i, v i = 0 → ratVecToComplex w i = 0 := fun v => by
     induction hn : (Finset.univ.filter fun i => v i ≠ 0).card using Nat.strong_induction_on generalizing v with | _ s ih =>
     subst hn
     intro m k d
@@ -33,7 +33,7 @@ theorem evalRight (a2 : Siegel2.F.GaloisTransitivity) {V : Submodule ℂ (Vec2 n
     generalize (v k)⁻¹ • v = u at *
     by_cases! c : ∀ ρ i, (S ρ u - u) i = 0
     · choose q hq using fun i => rational_of_galois_fixed a2 (c := u i) fun ρ => sub_eq_zero.1 (c ρ i)
-      obtain rfl : criterion_of_coordinate_denominators q = u := funext hq
+      obtain rfl : ratVecToComplex q = u := funext hq
       exact ⟨q, k, m', o, z⟩
     · obtain ⟨ρ, j, c⟩ := c
       have z' : ∀ i, v i = 0 → (S ρ u - u) i = 0 := fun i a => show ρ (u i) - u i = 0 by simp [z i a]
@@ -48,11 +48,11 @@ theorem evalRight (a2 : Siegel2.F.GaloisTransitivity) {V : Submodule ℂ (Vec2 n
   · rw [show v = 0 from funext c]; exact zero_mem _
   obtain ⟨k, c⟩ := c
   obtain ⟨w, j, a, b, e⟩ := ex v m k c
-  rw [← sub_add_cancel v (v j • criterion_of_coordinate_denominators w)]
+  rw [← sub_add_cancel v (v j • ratVecToComplex w)]
   exact add_mem (ih _ (lt (k := j) (fun i f => by simp [f, e i f]) (fun f => one_ne_zero (b.symm.trans (e j f))) (by simp [b])) _ rfl
     (sub_mem m (V.smul_mem _ a))) (Submodule.smul_mem _ _ (Submodule.subset_span ⟨w, a, rfl⟩))
 theorem IsSplitGadget.exists_package_with_weights {e f : Fin r → Vec2 n ℂ} {c : Fin r → ℂ} (t : IsSplitGadget L E A e f c) (cm : IsSpecialPoint E) (isActiveSlot : eligible A ∧ 0 < r) (F : GaloisCompatibility L E e f)
-    {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ} (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i)) {U : ShiftedBaseIndex n}
+    {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ} (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i)) {U : RationalSubspace n}
     (s : Lie.Sub L (degreeBlock U)) (m : ∀ σ i, S σ (e i) ∈ degreeBlock U) (g : ∀ W, (∀ σ, ∀ x ∈ generatedLieSubmodule L e f, S σ x ∈ W) → degreeBlock U ≤ W) :
     ∃ P : RationalSlTwoFrame L J E A U, P.IsGaloisCompatible2 ∧ P.μ = μ := by
   refine ⟨⟨e, f, c, μ, isActiveSlot, fun i => ⟨t.e0 i, fun k => ⟨t.hMemSmul i k, t.hMem54 i k⟩, t.isFormula_set_eq i⟩, fun i j =>
@@ -73,7 +73,7 @@ variable {D : Datum2} {J : Vec2 D.n ℝ} {E : IntermediateField ℚ ℂ} {ι : T
   {𝔪 subspace3 : Submodule ℂ (weights5 ι)} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {U : Finset ι} {t : SquareMatrix D.n ℚ} (R : IsRootOfBoundedPoly D J E h ν 𝔪 ρ) (a2 : Siegel2.F.GaloisTransitivity)
   (l : logT E h ν 𝔪 subspace3 U)
 include R a2 l
-theorem exists_split_gadget_cutting_out_block : ∃ (V : ShiftedBaseIndex D.n) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A V), P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧
+theorem exists_split_gadget_cutting_out_block : ∃ (V : RationalSubspace D.n) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A V), P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧
     (∃ σ, P.μ σ ≠ 0) ∧ (∀ v, v ∈ degreeBlock V ↔ ∀ σ, ρ (S σ v) ∈ subspace3) ∧ ∀ x ∈ HasCompatibleGaloisLift E ρ, ρ x ∈ subspace3 → x ∈ degreeBlock V := by
   have cm := R.mem.2.1
   obtain ⟨r, A, e, c, μ, g1, g2, hComp, hCompose, hSizeBound, hGLe, ⟨hDoubleG, hDoubleBound⟩, hGenRest⟩ := l.gen
@@ -119,7 +119,7 @@ theorem exists_split_gadget_cutting_out_block : ∃ (V : ShiftedBaseIndex D.n) (
       rwa [map_sub, map_sub, sub_eq_zero, ← e u u1, ← galoisMap_galoisMap τ σ, galoisMap_galoisMap_symm] at this
   exact ⟨V, r, A, P, p1, g2, g1, hSizeBound, mv, fun u a b => hMemSpan u (hMemOfTarget u a b)⟩
 omit a2 in
-theorem domain_slice_eq_fixed_locus (a : firstCoordsSubmodule ρ (totalVariationDistance U) t) (i : D.EquivariantBasisChanges D t) (j : reindexRat t J = J) {V : ShiftedBaseIndex D.n} (mv : ∀ v, v ∈ degreeBlock V ↔ ∀ σ, ρ (S σ v) ∈ subspace3)
+theorem domain_slice_eq_fixed_locus (a : firstCoordsSubmodule ρ (totalVariationDistance U) t) (i : D.EquivariantBasisChanges D t) (j : reindexRat t J = J) {V : RationalSubspace D.n} (mv : ∀ v, v ∈ degreeBlock V ↔ ∀ σ, ρ (S σ v) ∈ subspace3)
     (s : Lie.Sub D.L (degreeBlock V)) (hStable11 : ∀ v ∈ degreeBlock V, B D.L (permutationTags J) v ∈ degreeBlock V) : {x ∈ hermitianDomain2 D.L J | x - J ∈ project2 V} = W.IsTrivialOn D (realSquareMatrix t) := by
   have hIndexJ := mem_periods_of_mem_domain R.mem.1
   have hb : harm D.L (realSquareMatrix t) := Top.U.IsAdjointIntertwiner.splitting_map ℝ i.2.2.1
@@ -165,7 +165,7 @@ theorem sub2 : DensePeriodSubspaceIsTop := fun D J E ι _ _ h ν 𝔪 ρ R subsp
     (g := (q : ℂ) • .id) fun v => (ratCast_mulVec_comm _ v).symm.trans (by rw [smul_mulVec, one_mulVec]; exact funext fun _ => Rat.cast_mul _ _)
   refine ⟨⟨m, L', J', h'⟩, α, J - reindexRat α J', J', ⟨⟨⟨fun (b : J' = 0) => hResidueLift (funext fun k => ?_), (Top.U.hasFiniteDegreeSteps_of_frame P' h').2⟩,
     (LinearMap.finrank_range_of_inj (f := α.mulVecLin) fun x y e => ratCast_matrix_injective (inj ((ratCast_mulVec_comm α x).symm.trans
-      ((congrArg criterion_of_coordinate_denominators e).trans (ratCast_mulVec_comm α y))))).trans (Module.finrank_fin_fun ℚ), fun x => ⟨ext_iff_mulVec.2 fun y => ratCast_matrix_injective (by
+      ((congrArg ratVecToComplex e).trans (ratCast_mulVec_comm α y))))).trans (Module.finrank_fin_fun ℚ), fun x => ⟨ext_iff_mulVec.2 fun y => ratCast_matrix_injective (by
         simp only [← mulVec_mulVec, rat_cast_ad_mulVec, ratCast_mulVec_comm α, hm]), by rw [← realMatrix_mulVec_cast, mulVec_mulVec]; erw [z]; exact zero_mulVec _⟩⟩,
     (Set.image_congr fun y _ => ?_).trans (im.trans (domain_slice_eq_fixed_locus R l a i j mv P.gen.1.1 fun v b => ?_)), ⟨fun ω b => ?_, fun ω b => ?_⟩,
     q, q0, Matrix.ext fun u v => Rat.cast_injective (α := ℝ) ?_⟩, add_sub_cancel _ _, ?_,
@@ -184,7 +184,7 @@ theorem sub2 : DensePeriodSubspaceIsTop := fun D J E ι _ _ h ν 𝔪 ρ R subsp
     obtain ⟨f, c, d, e⟩ := exists_real_scalar_of_bounded R b
     obtain ⟨v, hvSpec⟩ := exists_rat_vector_rep_ne_zero R'
     refine (exists_integral_realizing R' a2 c d).imp fun ω' g => ⟨g.1, fun q u => nb q (ext_iff_mulVec.2 fun w => ratCast_matrix_injective (eq_of_galois_images_eq R fun σ => ?_))⟩
-    have := g.2 (criterion_of_coordinate_denominators v)
+    have := g.2 (ratVecToComplex v)
     rw [u, qs, map_smul] at this
     rw [ratCast_mulVec_comm, ratCast_mulVec_comm, galoisMap_ratMatrix_mulVec, galoisMap_ratMatrix_mulVec, e, qs, map_smul, smul_left_injective ℂ hvSpec this]
 

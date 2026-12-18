@@ -878,7 +878,7 @@ theorem subdatum_pullback_holds : ModularFiniteness.PointCountReduction.Subdatum
   have hcov : ∀ᶠ m in PointCountHypotheses, ∀ x ∈ Frame2.pull S S' m, ∃ i, x ∈ colorClass i m :=
     Filter.Eventually.of_forall fun m x hx =>
       ⟨⟨col m x, Nat.lt_succ_of_le (min_le_right _ _)⟩, Finset.mem_filter.2 ⟨hx, rfl⟩⟩
-  have hPullGrowth : ContainsSpecialLinear2 T (Frame2.pull S S') := by
+  have hPullGrowth : EventuallyPowerLowerBound T (Frame2.pull S S') := by
     obtain ⟨η, hη, hc⟩ := hSpecialLinear2
     refine ⟨η, hη, hc.mono fun m hm => le_trans hm ?_⟩
     have hsub : S' m ⊆ (Frame2.pull S S' m).image (Frame2.emb m) := by
@@ -928,7 +928,7 @@ theorem subdatum_pullback_holds : ModularFiniteness.PointCountReduction.Subdatum
   · filter_upwards [hEventuallyNonempty] with m hn
     exact ⟨g m (p0 m), fun x _ => rfl⟩
 
-theorem eventually_nonempty_of_large {α : Type} {T : ℕ → ℝ} {S : FinsetSequence α} (hT : ModularFiniteness.GL.baseMultiplicity T) (hB : ContainsSpecialLinear2 T S) :
+theorem eventually_nonempty_of_large {α : Type} {T : ℕ → ℝ} {S : FinsetSequence α} (hT : ModularFiniteness.GL.baseMultiplicity T) (hB : EventuallyPowerLowerBound T S) :
     ∀ᶠ m in PointCountHypotheses, (S m).Nonempty := by
   obtain ⟨η, -, h⟩ := hB
   refine h.mono fun m hm => ?_
@@ -963,7 +963,7 @@ theorem leadingPartsNonvanishing_mono {M : ImportedModel} {S S' : SetSequence M.
   fun j hj => (h j hj).mono fun m hm => ⟨hm.1, fun x hx => hm.2 x (hs m hx)⟩
 
 theorem not_hasAlgebraicRelation_empty {M : ImportedModel} {T : ℕ → ℝ} {S : SetSequence M.K 0} {g : IntegerMatrixFamily M} (hT : ModularFiniteness.GL.baseMultiplicity T)
-    (hB : ContainsSpecialLinear2 T S) (h : HasDegreeBound S g ∅) : False := by
+    (hB : EventuallyPowerLowerBound T S) (h : HasDegreeBound S g ∅) : False := by
   obtain ⟨δ, hδ⟩ := h
   obtain ⟨m, ⟨G, hGNonneg, hGBound, -, hGTail⟩, ⟨x, hx⟩⟩ := (hδ.and (eventually_nonempty_of_large hT hB)).exists
   have hC : G = MvPolynomial.C (G.coeff 0) :=
@@ -1038,11 +1038,11 @@ theorem relationRankStepFromTools_holds : ModularFiniteness.PointCountReduction.
 theorem local_uniformization : ModularFiniteness.PointCountReduction.LocalUniformization := by
   intro M T hL S g hT hR hB
   classical
-  have h0 : ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M), IsRegularResolution M S g → ContainsSpecialLinear2 T S → relationsOnAllSubsets S g 0 → False := by
+  have h0 : ∀ (S : SetSequence M.K 0) (g : IntegerMatrixFamily M), IsRegularResolution M S g → EventuallyPowerLowerBound T S → relationsOnAllSubsets S g 0 → False := by
     intro S g hR hB hK
     obtain ⟨_, _, _, h1, _⟩ := hL S g 0 ∅ hT hR hB hK Finset.card_empty
     omega
-  have key : ∀ (k : ℕ) (S : SetSequence M.K 0) (g : IntegerMatrixFamily M), IsRegularResolution M S g → ContainsSpecialLinear2 T S →
+  have key : ∀ (k : ℕ) (S : SetSequence M.K 0) (g : IntegerMatrixFamily M), IsRegularResolution M S g → EventuallyPowerLowerBound T S →
       relationsOnAllSubsets S g k → False := by
     intro k
     induction k with
@@ -1050,7 +1050,7 @@ theorem local_uniformization : ModularFiniteness.PointCountReduction.LocalUnifor
     | succ k ih =>
       intro S g hR hB hK
       have step : ∀ 𝒥 : Finset (Finset M.ι), (∀ J ∈ 𝒥, J.card = k + 1) →
-          ∃ (S' : SetSequence M.K 0) (δ : ℕ), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ 1 ≤ δ ∧
+          ∃ (S' : SetSequence M.K 0) (δ : ℕ), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ 1 ≤ δ ∧
             ∀ J ∈ 𝒥, hasRelationOfDegree δ S' g J := by
         intro 𝒥
         refine Finset.induction_on 𝒥 ?_ ?_

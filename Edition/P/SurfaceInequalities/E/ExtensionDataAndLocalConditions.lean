@@ -124,7 +124,7 @@ def IsDerivationDivisor (t : Ω) (X : Frame Ω F) (l : Finset F) (k : ℕ) : Pro
   (∀ q ∈ l, q ∈ X.R 3 0 ∧ gaussSupNorm X 3 b.1 q ≤ max 1 (b.1 t) ^ k) ∧ ∀ v ∈ X.R 3 0, gaussSupNorm X 3 b.1 v ≤ max 1 (b.1 t) ^ k →
     ∃ c : F → Ω, (∀ q, b.1 (c q) ≤ 1) ∧ v = ∑ q ∈ l, c q • q
 
-def weightedDivisorSum (X : Frame Ω F) (μ : Place5 Ω F → ℝ) (n : ℤ) (q : F) : ℝ := (isBetweenAt_of_affine Ω q + n • X.K).sum fun y k => k * μ y
+def weightedDivisorSum (X : Frame Ω F) (μ : Place5 Ω F → ℝ) (n : ℤ) (q : F) : ℝ := (principalDivisor Ω q + n • X.K).sum fun y k => k * μ y
 
 namespace Ext
 

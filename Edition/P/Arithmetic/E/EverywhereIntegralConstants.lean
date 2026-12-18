@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.Valuation.LocalSubring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 namespace EverywhereIntegralIsConstant
 
@@ -27,4 +27,4 @@ theorem constants_of_mem_all_valuations : EverywhereIntegralIsConstant := by
   intro k K _ _ _ hK x hx
   exact hK.closed x (EverywhereIntegralIsConstant.is_integral_of_mem_all_valuation_subrings hx).isAlgebraic
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

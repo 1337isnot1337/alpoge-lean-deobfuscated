@@ -12,7 +12,7 @@ noncomputable section
 
 open Module NumberField IsDedekindDomain SmoothHypersurfaces2
 
-namespace ProjectiveVarieties2.L.hRate2
+namespace ProjectiveVarieties2.L.UnramifiedIntegrality
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] [IsGalois K L]
 
 section
@@ -179,4 +179,4 @@ theorem finite_bounded_discriminant_fields (hull : BoundedUnramifiedGaloisClosur
   exact Finset.mem_image.2 ⟨_, t E (algebraMap E Ω) a d b, le_antisymm (adjoin_simple_le_iff.2 (a : E).2) fun z m =>
     gen (algebraMap E Ω) g (S := K⟮algebraMap E Ω a⟯.toSubfield) (mem_adjoin_simple_self K _) ⟨z, m⟩⟩
 
-end ProjectiveVarieties2.L.hRate2
+end ProjectiveVarieties2.L.UnramifiedIntegrality

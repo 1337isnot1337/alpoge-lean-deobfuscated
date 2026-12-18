@@ -23,7 +23,7 @@ theorem vanishing_section_exists : VanishingSectionExists := by
     obtain ⟨m', hm'⟩ := hδ m
     rw [← Nat.cast_smul_eq_nsmul ℝ] at hm'
     refine ⟨(δ : ℤ) • m + (-1 : ℤ) • m', m', ?_, hm'⟩
-    rw [hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul, hBetaLe5.latticePoint_zsmul, ← hm', smul_sub]
+    rw [PiIExponential.latticePoint_add, PiIExponential.latticePoint_zsmul, PiIExponential.latticePoint_zsmul, ← hm', smul_sub]
     push_cast
     module
   have c₀ : ν * δ ≠ 0 := mul_ne_zero hParam δ₀
@@ -34,8 +34,8 @@ theorem vanishing_section_exists : VanishingSectionExists := by
     obtain ⟨m₁, m₂, hm₁, hm₂⟩ := int m
     rw [withTensor_ofIntPair]
     refine ⟨⟨(ν : ℤ) • m₁, ?_⟩, (ν : ℤ) • m₂, ?_⟩
-    · rw [hBetaLe5.latticePoint_zsmul, ← hm₁, Nat.cast_mul, mul_smul, Int.cast_natCast]
-    · rw [hBetaLe5.latticePoint_zsmul, ← hm₂, Nat.cast_mul, mul_smul, Int.cast_natCast]
+    · rw [PiIExponential.latticePoint_zsmul, ← hm₁, Nat.cast_mul, mul_smul, Int.cast_natCast]
+    · rw [PiIExponential.latticePoint_zsmul, ← hm₂, Nat.cast_mul, mul_smul, Int.cast_natCast]
   refine ⟨2 * (ν * δ), mul_ne_zero two_ne_zero c₀, even_two_mul _,
     fun x => F₁ (((ν * δ : ℕ) : ℝ) • (x - e x)) * F₂ (((ν * δ : ℕ) : ℝ) • e x), fun h0 => ?_,
     VanishingSectionExists.isLatticeSection_product X.siegelProof he _ h₁ h₂ parts, fun x v hvMem hx => ?_⟩
@@ -54,6 +54,6 @@ theorem vanishing_section_exists : VanishingSectionExists := by
     have z := congrFun (h₁.2 _ (ofIntPair_mem_intLattice m₁)) 0
     simp only [translateWitt, withTensor_ofIntPair, zero_add, z₁] at z
     show F₁ _ * F₂ _ = 0
-    rw [key, (mul_eq_zero.1 z).resolve_left (hBetaLe5.ex_ne_zero _), zero_mul]
+    rw [key, (mul_eq_zero.1 z).resolve_left (PiIExponential.ex_ne_zero _), zero_mul]
 
 end PeriodLatticeRealization.ConcreteEstimates

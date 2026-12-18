@@ -11,8 +11,8 @@ import P.PureShimura.G.GaloisEquivariantMatrixDescent
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ComplexStructure
-open Matrix Polynomial SubmoduleModel hPowDiv2.A Topology
+namespace PureShimura2.ModularFunctionBounds.ComplexStructure
+open Matrix Polynomial SubmoduleModel SubdataAndModularForms.A Topology
 open W (reindexRat realSquareMatrix FrameworkConditions Pair)
 open NormedSpace (exp)
 variable {D : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z A B : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
@@ -100,7 +100,7 @@ theorem eigenvector_eq_zero (k : IsPositiveDefiniteAt ρ ψ z y) {c : ℝ} (c0 :
 theorem diagonal_equalizer_stable (hy : y ∈ D.X) (u : g ∈ FrameworkConditions D) (v : g *ᵥ y = y) : ∃ B, Lift ρ ψ a g B ∧ hcLe2 B ∈ Submonoid.closure (exp '' centralizerSet ρ z y) := by
   refine induction_of_connected (P := fun g => ∃ B, Lift ρ ψ a g B ∧ hcLe2 B ∈ Submonoid.closure (exp '' centralizerSet ρ z y)) ((fourPermutations D).2.2.2.2 y hy).2.1
     (Set.sep_subset _ _) ⟨one_mem_component, one_mulVec _⟩ (((rhoLinear ρ).continuous_of_finiteDimensional.tendsto' 0 0 (map_zero _)).eventually
-    (compare_of_coordinate_dependence (doubledPeriodMatrix ρ z y))) (fun g a x o b => ?_) ⟨1, one7, by rw [map_one]; exact one_mem _⟩ g ⟨u, v⟩
+    (eventually_commute_of_commute_exp (doubledPeriodMatrix ρ z y))) (fun g a x o b => ?_) ⟨1, one7, by rw [map_one]; exact one_mem _⟩ g ⟨u, v⟩
   have c : Commute (doubledPeriodMatrix ρ z y) (rhoCombination ρ x) := o (by
     have := lift_mul_doubledPeriodMatrix p (lift_exp_ad p x) y
     rw [show exp (ad D.L ℝ x) *ᵥ y = y by simpa only [← mulVec_mulVec, a.2] using b.2] at this; exact this.symm)
@@ -154,4 +154,4 @@ theorem change_support_weight_bound (hy : y ∈ D.X) (ty : ∀ i, reindexRat (t 
   · rw [← v1, mulVec_mulVec, ← (hCommAux l h i).eq, ← mul_assoc, hIdem]
   · rwa [← (hCommAux l h _).eq, ← mulVec_mulVec, mulVec_mulVec v, ← ((hs l h).1.stabilizer_proj_eq_of_cond_indep c).eq, ← mulVec_mulVec, ← v1, mulVec_mulVec v,
       ← mul_assoc, (hs l h).1.mul (hs l h).1, v1] at v3
-end PureShimura2.hDivMulLe.ComplexStructure
+end PureShimura2.ModularFunctionBounds.ComplexStructure

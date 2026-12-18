@@ -48,7 +48,7 @@ theorem prod_mem_pow_card {ι : Type} (s : Finset ι) (W : Submodule F K) (f : �
   | cons i s hi ih =>
     rw [Finset.prod_cons, Finset.card_cons, _root_.pow_succ']
     exact Submodule.mul_mem_mul (h i) ih
-theorem left_independent_input_proof {ι : Type} [Fintype ι] [DecidableEq ι] (x : ι → K) (W V : Submodule F K) (fg : V.FG) (a : ℕ) (c : K) (c0 : c ≠ 0) (hc : c ∈ W) (hx : ∀ i, c * x i ∈ W)
+theorem pow_le_finrank_or_exists_aeval_eq_zero {ι : Type} [Fintype ι] [DecidableEq ι] (x : ι → K) (W V : Submodule F K) (fg : V.FG) (a : ℕ) (c : K) (c0 : c ≠ 0) (hc : c ∈ W) (hx : ∀ i, c * x i ∈ W)
     (l : W ^ (card ι * a) ≤ V) : (a + 1) ^ card ι ≤ finrank F V ∨ ∃ P ≠ (0 : MvPolynomial ι F), P.totalDegree ≤ card ι * a ∧ MvPolynomial.aeval x P = 0 := by
   have h : ∀ γ : ι → Fin (a + 1), (c ^ a) ^ card ι * ∏ i, x i ^ (γ i : ℕ) ∈ V := fun γ => l <| by
     have := prod_mem_pow_card Finset.univ (W ^ a) (fun i => c ^ a * x i ^ (γ i : ℕ)) fun i => by
@@ -130,7 +130,7 @@ theorem HasLargeGrowth.mono {d a b : ℕ} (h : HasLargeGrowth F D d a) (l : a �
   exact ⟨w, N, q, r.trans (Nat.mul_le_mul_right _ l), s⟩
 end
 theorem exists_descent_step2 (box : UniformBoxFromLargeDimension) (sum_option_split : BoxStabilityProperties) (derivation_space_properties_proof : DerivationSpaceProperties) (n : ℕ) : ∃ c, ∀ (k F K σ : Type) [Field k] [CharZero k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K]
-    [IsScalarTower k F K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K), hFLe3 z D → GeneralType2 k K → FinitenessOverClosure F K → ∀ d μ : ℕ, d ≤ n →
+    [IsScalarTower k F K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K), TranscendenceBasisWithDualDerivations z D → GeneralType2 k K → FinitenessOverClosure F K → ∀ d μ : ℕ, d ≤ n →
     Algebra.trdeg F K = d → HasBoxAtLevel F D μ → HasLargeGrowth F D d μ →
       ∃ E : IntermediateField F K, FinitenessOverClosure E K ∧ (∃ d' < d, Algebra.trdeg E K = (d' : ℕ)) ∧ HasBoxAtLevel E D (μ + (μ + 1) * c) := by
   obtain ⟨c, hc⟩ := box n

@@ -43,7 +43,7 @@ structure RestrictionOfScalars {𝔽 n : Type} [Field 𝔽] [Algebra ℚ 𝔽] [
     (b : Basis n ℚ 𝔽) (M : FiniteRankModel.{0} ℚ)
     (N : FiniteRankModel.{0} 𝔽) where
   e : ∀ (ι : Type) [Fintype ι], BoundedLatticeHom (N.Sub ι) (M.Sub (ι × n))
-  size2 : ∀ {ι} [Fintype ι] (S : N.Sub ι), FiniteRankModel.size2 (e ι S) = Fintype.card n * FiniteRankModel.size2 S
+  size2 : ∀ {ι} [Fintype ι] (S : N.Sub ι), FiniteRankModel.relativeDimension (e ι S) = Fintype.card n * FiniteRankModel.relativeDimension S
   map : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι 𝔽) S, e κ (S.map t) =
       (e ι S).map (restrictScalarsMatrix b t)
   comap : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι 𝔽) S, e ι (S.comap2 t) =
@@ -71,7 +71,7 @@ def EquivariantScalarExtensionExistence : Prop := ScalarExtensionExistence →
     ∀ (A : EquivariantModel ℚ) (𝔽 : Type) [Field 𝔽] [NumberField 𝔽]
   (ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)), Nonempty (EquivariantScalarExtension A 𝔽 ω)
 
-section AuxiliaryParameterEstimates
+section ScalarExtensionCompatibility
 variable {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
   (E : EquivariantScalarExtension A.toEquivariantModel 𝔽 ω)
 
@@ -83,7 +83,7 @@ def EquivariantScalarExtension.GeneratedCompatibilityAndDensity : Prop :=
 def EquivariantScalarExtension.ScalarLocalDefectFormula (ok : ∀ (ι : Type) [Fintype ι], E.B.M.Sub ι → Prop) : Prop :=
   ∀ (ℓ : Nat.Primes) ι [Fintype ι] [DecidableEq ι] (S : E.B.M.Sub ι) (a : 𝓞 𝔽), ok ι S → a ≠ 0 →
     A.localMapDefect ℓ (restrictScalarsMatrix ω (a • (1 : Matrix ι ι (𝓞 𝔽)))) (E.st.e ι S) =
-      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) * FiniteRankModel.size2 S)
+      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) * FiniteRankModel.relativeDimension S)
 
 def residueBasisMatrix (ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)) (π : Pair 𝔽) (ι : Type) :
     Matrix ι (ι × Fin (finrank ℚ 𝔽)) (algClosureZMod π.1) := by
@@ -93,7 +93,7 @@ def EquivariantScalarExtension.reduce2 (π : Pair 𝔽) {ι : Type} [Fintype ι]
   (A.red π.1 (E.st.e ι S)).map (residueBasisMatrix ω π ι)
 
 def EquivariantScalarExtension.ReductionPreservesDimension2 : Prop := ∀ (π : Pair 𝔽) ι [Fintype ι] (S : E.B.M.Sub ι),
-  FiniteRankModel.size2 (M := (A.res π.1).M) (E.reduce2 π S) = FiniteRankModel.size2 S
+  FiniteRankModel.relativeDimension (M := (A.res π.1).M) (E.reduce2 π S) = FiniteRankModel.relativeDimension S
 
 def EquivariantScalarExtension.ReductionCompatibility : Prop := ∀ π : Pair 𝔽,
   (∀ g ι [Fintype ι] (S : E.B.M.Sub ι), E.reduce2 π ((E.B.act.hom g).app ι S) =
@@ -109,7 +109,7 @@ def EquivariantScalarExtension.ReductionDefectSumBound : Prop :=
       (S : E.B.M.Sub ι),
     ∑ τ ∈ s, (A.res P).M.rel (E.reduce2 ⟨P, τ⟩ (S.map (intMatrixCast 𝔽 t))) ((E.reduce2 ⟨P, τ⟩ S).map (intMatrixCast _ t)) ≤
       A.localMapDefect P (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (E.st.e ι S)
-end AuxiliaryParameterEstimates
+end ScalarExtensionCompatibility
 
 def ForAllScalarExtensions (Q : ∀ {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽]
     {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)},

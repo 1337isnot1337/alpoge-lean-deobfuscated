@@ -36,11 +36,11 @@ structure LevelFunction (p : ℕ) [Corresponds (W Ω p) (W R p)] (S' : FrameSetu
   lam : S'.lam = residueImage2 _ S.lam ∧ residueImage2 (W R p) S.lam ≠ 0
   τ : ∀ g ∈ W R p, S'.τ (residueImage2 _ g) = residueImage2 _ (S.τ g)
 variable (ν Ω Y R) in
-abbrev hFLe3 := ∀ (p : ℕ) [Corresponds (W Ω p) (W R p)] [Corresponds (W Y p) (W R p)], FrameSetup2 ν (upperThreshold (W Ω p)) (upperThreshold (W Y p)) (upperThreshold (W R p)) →
+abbrev ResidueSubmoduleFamily := ∀ (p : ℕ) [Corresponds (W Ω p) (W R p)] [Corresponds (W Y p) (W R p)], FrameSetup2 ν (upperThreshold (W Ω p)) (upperThreshold (W Y p)) (upperThreshold (W R p)) →
   Submodule (upperThreshold (W Ω p)) (upperThreshold (W R p))
-def G (U : Submodule Ω R) (f : hFLe3 W ν Ω Y R) : Prop :=
+def G (U : Submodule Ω R) (f : ResidueSubmoduleFamily W ν Ω Y R) : Prop :=
   U.FG ∧ ∀ᶠ p in primesAtTop, ∀ [Corresponds (W Ω p) (W R p)] [Corresponds (W Y p) (W R p)] S', LevelFunction W S p S' → f p S' = residueImageSpan _ _ U
-variable {W S} {U U' : Submodule Ω R} {f f' : hFLe3 W ν Ω Y R}
+variable {W S} {U U' : Submodule Ω R} {f f' : ResidueSubmoduleFamily W ν Ω Y R}
 theorem G.le (h : G W S U f) (h' : G W S U' f') (l : U ≤ U') :
     ∀ᶠ p in primesAtTop, ∀ [Corresponds (W Ω p) (W R p)] [Corresponds (W Y p) (W R p)] S', LevelFunction W S p S' → f p S' ≤ f' p S' := by
   filter_upwards [h.2, h'.2] with p a b _ _ S' d

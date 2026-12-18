@@ -55,7 +55,7 @@ theorem is_integer_step_mono4 {K : Type} [Field K] {M : FiniteRankModel K} {y : 
 theorem normalizeTrunc_eq_self {K : Type} [Field K] {M : FiniteRankModel K} {y : M.F} {R : ℕ} (h : LocalModels.IsIntegerStep y R) :
     LocalModels.normalizeTrunc R y = y := by
   unfold LocalModels.normalizeTrunc
-  rw [EffectiveMixedShimuraModelForm.FiltrationApproximation.truncate_eq_self h]
+  rw [GrowthScaleModels.FiltrationApproximation.truncate_eq_self h]
   apply Filtration2.ext
   funext a
   rw [Filtration2.step_discretize]

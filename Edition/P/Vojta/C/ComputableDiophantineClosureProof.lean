@@ -28,34 +28,34 @@ theorem definability_congr {α : Type} [Primcodable α] {R S : α → (ℕ → �
   obtain ⟨E, hE, h⟩ := h
   exact ⟨E, hE, fun a x => (e a x).trans (h a x)⟩
 
-theorem isDiophantine_solves : IsDiophantineRel fun (E : List SearchProcedure2) x => HasAuxiliarySolution E x :=
+theorem isDiophantine_solves : IsDiophantineRel fun (E : List SignedPolynomialCode) x => HasAuxiliarySolution E x :=
   ⟨fun E => E, Computable.id, fun _ _ => Iff.rfl⟩
 
 theorem exists_computable_negation (C : DefinableClosedUnderNot) :
-    ∃ N : List SearchProcedure2 → List SearchProcedure2, Computable N ∧ ∀ E x, ¬HasAuxiliarySolution E x ↔ HasAuxiliarySolution (N E) x := by
-  obtain ⟨N, hN, h⟩ := C (List SearchProcedure2) (fun E x => HasAuxiliarySolution E x) isDiophantine_solves
+    ∃ N : List SignedPolynomialCode → List SignedPolynomialCode, Computable N ∧ ∀ E x, ¬HasAuxiliarySolution E x ↔ HasAuxiliarySolution (N E) x := by
+  obtain ⟨N, hN, h⟩ := C (List SignedPolynomialCode) (fun E x => HasAuxiliarySolution E x) isDiophantine_solves
   exact ⟨N, hN, h⟩
 
-theorem exists_computable_zeroSet (T : AuxiliaryInputs) : ∃ Z : SearchProcedure2 → List SearchProcedure2, Computable Z ∧
-    ∀ c x, aeval x (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) c) = 0 ↔ HasAuxiliarySolution (Z c) x := by
-  obtain ⟨Z, hZMem, h⟩ := (T.exElim.zero (p := fun c : SearchProcedure2 => SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) c)
+theorem exists_computable_zeroSet (T : AuxiliaryInputs) : ∃ Z : SignedPolynomialCode → List SignedPolynomialCode, Computable Z ∧
+    ∀ c x, aeval x (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) c) = 0 ↔ HasAuxiliarySolution (Z c) x := by
+  obtain ⟨Z, hZMem, h⟩ := (T.exElim.zero (p := fun c : SignedPolynomialCode => SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) c)
     ⟨fun c => c, Computable.id, fun _ => rfl⟩).1
   exact ⟨Z, hZMem, h⟩
 
-def solvesAllBlocks (L : List (List SearchProcedure2)) (x : ℕ → ℂ) : Prop :=
+def solvesAllBlocks (L : List (List SignedPolynomialCode)) (x : ℕ → ℂ) : Prop :=
   ∀ k ∈ List.range L.length, HasAuxiliarySolution (L.getD k []) fun i => x (Nat.pair k i)
 
 theorem exists_computable_conjunction (T : AuxiliaryInputs) :
-    ∃ A : List (List SearchProcedure2) → List SearchProcedure2, Computable A ∧ ∀ L x, solvesAllBlocks L x ↔ HasAuxiliarySolution (A L) x := by
-  have h1 := T.exElim.comp (α := List (List SearchProcedure2) × ℕ) (β := List SearchProcedure2) (R := fun E x => HasAuxiliarySolution E x)
+    ∃ A : List (List SignedPolynomialCode) → List SignedPolynomialCode, Computable A ∧ ∀ L x, solvesAllBlocks L x ↔ HasAuxiliarySolution (A L) x := by
+  have h1 := T.exElim.comp (α := List (List SignedPolynomialCode) × ℕ) (β := List SignedPolynomialCode) (R := fun E x => HasAuxiliarySolution E x)
     (f := fun p => p.1.getD p.2 []) (v := fun q => Nat.pair q.1.2 q.2) isDiophantine_solves
     ((Primrec.list_getD []).to_comp.comp Computable.fst Computable.snd)
     (Primrec₂.natPair.to_comp.comp (Computable.snd.comp Computable.fst) Computable.snd)
-  obtain ⟨A, hA, h⟩ := T.exElim.all (l := fun L : List (List SearchProcedure2) => List.range L.length) h1
+  obtain ⟨A, hA, h⟩ := T.exElim.all (l := fun L : List (List SignedPolynomialCode) => List.range L.length) h1
     (Primrec.list_range.comp Primrec.list_length).to_comp
   exact ⟨A, hA, fun L x => h L x⟩
 
-abbrev ProjectionCode : Type := List SearchProcedure2 × List (Option (Bool × ℕ))
+abbrev ProjectionCode : Type := List SignedPolynomialCode × List (Option (Bool × ℕ))
 
 def slotIndex2 (s : List (Option (Bool × ℕ))) (i : ℕ) : ℕ :=
   (s.getD i none).elim 1 fun t => bif t.1 then 2 * t.2 + 3 else 2 * t.2
@@ -97,7 +97,7 @@ theorem projects_iff_interleave (a : ProjectionCode) (x : ℕ → ℂ) :
   · rintro ⟨z, hz, h0⟩
     exact ⟨fun k => z (k + 1), (congrArg (HasAuxiliarySolution a.1) (funext (interleave_slotIndex a.2 x z h0))).mp hz⟩
 
-theorem exists_computable_projection (T : AuxiliaryInputs) : ∃ U : ProjectionCode → List SearchProcedure2, Computable U ∧ ∀ a x, HasWitnessExtension a x ↔ HasAuxiliarySolution (U a) x := by
+theorem exists_computable_projection (T : AuxiliaryInputs) : ∃ U : ProjectionCode → List SignedPolynomialCode, Computable U ∧ ∀ a x, HasWitnessExtension a x ↔ HasAuxiliarySolution (U a) x := by
   have h1 : IsDiophantineRel fun (a : ProjectionCode) (w : ℕ → ℂ) => HasAuxiliarySolution a.1 fun i => w (slotIndex2 a.2 i) :=
     T.exElim.comp (R := fun E x => HasAuxiliarySolution E x) (f := fun a : ProjectionCode => a.1)
       (v := fun q : ProjectionCode × ℕ => slotIndex2 q.1.2 q.2) isDiophantine_solves Computable.fst primrec_slotIndex.to_comp
@@ -109,7 +109,7 @@ theorem exists_computable_projection (T : AuxiliaryInputs) : ∃ U : ProjectionC
   obtain ⟨U, hU, h⟩ := definability_congr h3 (S := HasWitnessExtension) fun a x => projects_iff_interleave a x
   exact ⟨U, hU, h⟩
 
-theorem satisfaction_iff_of_eq_below_encode (S : CodeSizeBounds) {E : List SearchProcedure2} {x x' : ℕ → ℂ} (h : ∀ i < encode E, x i = x' i) :
+theorem satisfaction_iff_of_eq_below_encode (S : CodeSizeBounds) {E : List SignedPolynomialCode} {x x' : ℕ → ℂ} (h : ∀ i < encode E, x i = x' i) :
     HasAuxiliarySolution E x ↔ HasAuxiliarySolution E x' :=
   ⟨S.controlled_approx_of_same_point E x x' h, S.controlled_approx_of_same_point E x' x fun i hi => (h i hi).symm⟩
 

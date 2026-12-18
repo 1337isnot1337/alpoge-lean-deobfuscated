@@ -11,12 +11,12 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.ValuationMatrixBounds.BoundedEquationFamily
-open PureShimura2 PureShimura2.L PureShimura2.N.hBound6 Matrix K
+open PureShimura2 PureShimura2.L PureShimura2.N.NilpotentOrbitDegeneration Matrix K
 open Siegel2 (intMatrixToReal2)
 variable {D : Datum2} {R : ℕ} (s : isBoundedDatum D R) {w : Vec2 D.n ℝ} {G : SquareMatrix D.n ℤ}
 include s
 theorem small {P : IntGL D.n} (p : CellAssignment R P) {J : Set (Fin D.n)} {𝔮 : Submodule ℝ (Vec2 D.n ℝ)} (q : ∀ x, x ∈ 𝔮 ↔ ∀ i ∈ J, (hgZero2 ℝ P⁻¹ *ᵥ x) i = 0)
-    (o : N.A.withinBounds 𝔮 w) {V : ShiftedBaseIndex D.n} (e : project2 V = N.A.ev w 2) : ∃ G, SubFamily (A 47 R) G (N.A.ev w 2) := by
+    (o : N.A.withinBounds 𝔮 w) {V : RationalSubspace D.n} (e : project2 V = N.A.ev w 2) : ∃ G, SubFamily (A 47 R) G (N.A.ev w 2) := by
   have := everyAtom.real_equivalence_extension.hcLe3 s.1
   have : DomainSizeBound (hcLe3 s.1) D 0 := ⟨s⟩
   have : ∀ i j, levelPowerOperator (hcLe3 s.1) (P⁻¹.1 i j).natAbs 0 := fun i j => .abs2 (p i j).2
@@ -27,11 +27,11 @@ theorem small {P : IntGL D.n} (p : CellAssignment R P) {J : Set (Fin D.n)} {𝔮
   have d : PointedDifferentialAlgebra (A 40 R) (IsWeightTwoOrthogonalProjection (hgZero2 ℝ P⁻¹) J) := by
     unfold IsWeightTwoOrthogonalProjection IsGradingElement2
     exact predicate_bound_of_prod_unit (hcLe3 s.1) 40
-  have h := ((real_bounded_witness (Setup6.hundred_le_lam s.1) (o097893 (hcLe3 s.1) _ 40) d (x := realMatrix π) ⟨w, ⟨(q w).1 o.1, fun z m v u => N.A.mem_realSpan_adjoin.1
+  have h := ((real_bounded_witness (Setup6.hundred_le_lam s.1) (le_affineLineGrading_of_le (hcLe3 s.1) _ 40) d (x := realMatrix π) ⟨w, ⟨(q w).1 o.1, fun z m v u => N.A.mem_realSpan_adjoin.1
     (o.2.1 z ((q z).2 m) v (N.A.mem_realSpan_adjoin.2 u)), by rintro v _ _ _ _ rfl rfl rfl rfl; exact o.2.2 v⟩, (transpose_map ..).symm.trans (congrArg realMatrix a),
     fun x => N.A.mem_realSpan_adjoin.1 (b' x), fun x m => c' x (N.A.mem_realSpan_adjoin.2 m)⟩).2 (grading_projections_countable _ _)).1
   replace h := fun i j => (everyAtom.algebraic_height_properties _ _ (K.P.height_bound_map (Rat.castHom ℂ) (embed2 (h (i, j, ()))))).2.2.2.2.2.2 _ rfl
-  have k : (A 45 R).factorial * A 45 R ≤ A 47 R := o097893 (hcLe3 s.1) (((hcLe3 s.1).affineLineGrading 45).factorial * (hcLe3 s.1).affineLineGrading 45) 47
+  have k : (A 45 R).factorial * A 45 R ≤ A 47 R := le_affineLineGrading_of_le (hcLe3 s.1) (((hcLe3 s.1).affineLineGrading 45).factorial * (hcLe3 s.1).affineLineGrading 45) 47
   rw [Setup6.A_comp_eq_add] at h
   generalize A 45 R = r at h k
   choose f hf using fun i j => Nat.dvd_factorial (π i j).den_pos (h i j).1

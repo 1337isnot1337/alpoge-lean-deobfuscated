@@ -53,7 +53,7 @@ theorem symPowMatrix_triangular_apply (a c : A) (j i : Fin e) :
   simp
   rw [← C_pow, coeff_mul_C, coeff_X_add_C_pow]
 
-def ev_add_taylor (a c : A) (q e : ℕ) : Matrix (Fin q) (Fin e) A := trunc A q e * symPowMatrix !![1, a; 0, c] e
+def truncSymPowTriangular (a c : A) (q e : ℕ) : Matrix (Fin q) (Fin e) A := trunc A q e * symPowMatrix !![1, a; 0, c] e
 
 private theorem trunc_eq_selectionMatrix {q : ℕ} (h : q ≤ e) : trunc A q e = selectionMatrix A (Fin.castLE h) := by
   ext j i
@@ -64,20 +64,20 @@ theorem trunc_mul_apply {q : ℕ} (h : q ≤ e) {ι : Type} (t : Matrix (Fin e) 
   simp [trunc_eq_selectionMatrix h, Matrix.mul_apply, selectionMatrix]
 
 theorem truncSymPow_apply {q : ℕ} (h : q ≤ e) (a c : A) (j : Fin q) (i : Fin e) :
-    ev_add_taylor a c q e j i = a ^ (i.1 - j.1) * i.1.choose j * c ^ (e - 1 - i) := by
-  rw [ev_add_taylor, trunc_mul_apply h, symPowMatrix_triangular_apply]
+    truncSymPowTriangular a c q e j i = a ^ (i.1 - j.1) * i.1.choose j * c ^ (e - 1 - i) := by
+  rw [truncSymPowTriangular, trunc_mul_apply h, symPowMatrix_triangular_apply]
   rfl
 
 theorem cast_truncSymPow {q : ℕ} (h : q ≤ e) (a c : ℕ) :
-    intMatrixCast ℚ (ev_add_taylor (a : ℤ) c q e) = ev_add_taylor (a : ℚ) c q e := by
+    intMatrixCast ℚ (truncSymPowTriangular (a : ℤ) c q e) = truncSymPowTriangular (a : ℚ) c q e := by
   ext j i
   simp [intMatrixCast, truncSymPow_apply h]
 
 theorem pow_dvd_truncSymPow_mul_symPow {q : ℕ} (h : q ≤ e) (a c : A) (j : Fin q) (i : Fin e) :
-    (g 0 0 * a + g 0 1 * c) ^ (i.1 - j.1) ∣ (ev_add_taylor a c q e * symPowMatrix g e) j i := by
+    (g 0 0 * a + g 0 1 * c) ^ (i.1 - j.1) ∣ (truncSymPowTriangular a c q e * symPowMatrix g e) j i := by
   have hg : (g * !![1, a; 0, c]) 0 1 = g 0 0 * a + g 0 1 * c := by
     simp [Matrix.mul_apply, Fin.sum_univ_two]
-  rw [ev_add_taylor, Matrix.mul_assoc, ← symPowMatrix_mul, trunc_mul_apply h, ← hg]
+  rw [truncSymPowTriangular, Matrix.mul_assoc, ← symPowMatrix_mul, trunc_mul_apply h, ← hg]
   exact pow_entry_dvd_symPowMatrix (j.castLE h) i
 
 end Ring
@@ -96,13 +96,13 @@ theorem map_const_product_le {t : Matrix κ ι K} {U : ι → M.Sub Unit} {V : �
     exact Submodule.zero_mem _
   · exact Submodule.smul_mem _ (t k i) (h k i hki ((mem_sigmaTensor_iff U x).1 hx i))
 
-def repr_aut_trace_dual_mul_aut_basis (z : M.F) (R e : ℕ) : M.Sub (Fin e) := productSub fun j : Fin e => z.step (R - j)
+def stepProductSub (z : M.F) (R e : ℕ) : M.Sub (Fin e) := productSub fun j : Fin e => z.step (R - j)
 def branchSpace (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (R e : ℕ) : M.Sub (Fin e) :=
-  (repr_aut_trace_dual_mul_aut_basis z R e).map (symPowMatrix g e)
+  (stepProductSub z R e).map (symPowMatrix g e)
 
 variable {g g' γ : Matrix (Fin 2) (Fin 2) K} {z : M.F} {R e : ℕ}
 
-theorem branchSpace_one : branchSpace 1 z R e = repr_aut_trace_dual_mul_aut_basis z R e := by
+theorem branchSpace_one : branchSpace 1 z R e = stepProductSub z R e := by
   simp [branchSpace, symPowMatrix_one]
 
 theorem branchSpace_le_of_first_row_proportional (hg : g.det ≠ 0) (h : g' 0 0 * g 0 1 = g' 0 1 * g 0 0) :
@@ -129,9 +129,9 @@ theorem comap_branchSpace_mul (hγ : γ.det ≠ 0) : (branchSpace (g * γ) z R e
     SubmoduleModel.Sub.comap_comap2, Matrix.nonsing_inv_mul _ hu, SubmoduleModel.Sub.comap_one]
 
 theorem stepSpace_eq_comap_trunc (hz : IsIntegerStep z R) (he : 2 * R ≤ e) :
-    repr_aut_trace_dual_mul_aut_basis z R e = (jetStepSpace z R).comap2 (trunc K (2 * R) e) := by
+    stepProductSub z R e = (jetStepSpace z R).comap2 (trunc K (2 * R) e) := by
   ext x
-  rw [trunc_eq_selectionMatrix he, SubmoduleModel.Sub.mem_comap_reindex, jetStepSpace, mem_sigmaTensor_iff, repr_aut_trace_dual_mul_aut_basis, mem_sigmaTensor_iff]
+  rw [trunc_eq_selectionMatrix he, SubmoduleModel.Sub.mem_comap_reindex, jetStepSpace, mem_sigmaTensor_iff, stepProductSub, mem_sigmaTensor_iff]
   refine ⟨fun hx i => by simpa using hx (i.castLE he), fun hx j => ?_⟩
   by_cases hj : (j : ℕ) < 2 * R
   · simpa using hx ⟨j, hj⟩
@@ -143,21 +143,21 @@ theorem stepSpace_eq_comap_trunc (hz : IsIntegerStep z R) (he : 2 * R ≤ e) :
 
 theorem branchSpace_eq_comap_jet {a c : K} (hc : c ≠ 0) (hg : g.det ≠ 0) (h : g 0 = ![c, -a])
     (hz : IsIntegerStep z R) (he : 2 * R ≤ e) :
-    branchSpace g z R e = (jetStepSpace z R).comap2 (ev_add_taylor a c (2 * R) e) := by
+    branchSpace g z R e = (jetStepSpace z R).comap2 (truncSymPowTriangular a c (2 * R) e) := by
   have hγ : (!![1, a; 0, c] : Matrix (Fin 2) (Fin 2) K).det ≠ 0 := by
     rw [Matrix.det_fin_two_of]; simpa using hc
   have h0 : (g * !![1, a; 0, c]) 0 1 = 0 := by
     simp [Matrix.mul_apply, Fin.sum_univ_two, h, mul_comm]
   have hDetMulNeZero : (g * !![1, a; 0, c]).det ≠ 0 := by simpa [Matrix.det_mul] using mul_ne_zero hg hγ
-  rw [ev_add_taylor, ← comap_branchSpace_mul (g := g) hγ, branchSpace_eq_of_first_row_proportional (g := 1) (by simp) hDetMulNeZero (by rw [h0]; simp),
+  rw [truncSymPowTriangular, ← comap_branchSpace_mul (g := g) hγ, branchSpace_eq_of_first_row_proportional (g := 1) (by simp) hDetMulNeZero (by rw [h0]; simp),
     branchSpace_one, stepSpace_eq_comap_trunc hz he, SubmoduleModel.Sub.comap_comap2]
 
 variable {k : ℕ} {D D' : Data2 M k}
 
-theorem sections_eq_iInf_branchSpace (D : Data2 M k) (e : ℕ) : D.product_le_sections e = ⨅ v, branchSpace (D.g v) (D.z v) (D.R v) e := rfl
+theorem sections_eq_iInf_branchSpace (D : Data2 M k) (e : ℕ) : D.sectionSubmodule e = ⨅ v, branchSpace (D.g v) (D.z v) (D.R v) e := rfl
 
 theorem sections_eq_of_first_rows_eq (hg : ∀ v, D'.g v 0 = D.g v 0) (hz : D'.z = D.z) (hR : D'.R = D.R) (e : ℕ) :
-    D'.product_le_sections e = D.product_le_sections e := by
+    D'.sectionSubmodule e = D.sectionSubmodule e := by
   rw [sections_eq_iInf_branchSpace, sections_eq_iInf_branchSpace, hz, hR]
   exact iInf_congr fun v => branchSpace_eq_of_first_row_proportional (D.det v) (D'.det v)
     (by simp [hg v, mul_comm])
@@ -172,7 +172,7 @@ theorem adapted_eval_eq_of_first_rows_eq (hg : ∀ v, D'.g v 0 = D.g v 0) (hz : 
 
 theorem sections_eq_inf_last_branchSpace (D : Data2 M (k + 1)) (D₀ : Data2 M k) (hg : ∀ v, D₀.g v 0 = D.g v.castSucc 0)
     (hz : ∀ v, D₀.z v = D.z v.castSucc) (hR : ∀ v, D₀.R v = D.R v.castSucc) (e : ℕ) :
-    D.product_le_sections e = D₀.product_le_sections e ⊓ branchSpace (D.g (Fin.last k)) (D.z (Fin.last k)) (D.R (Fin.last k)) e := by
+    D.sectionSubmodule e = D₀.sectionSubmodule e ⊓ branchSpace (D.g (Fin.last k)) (D.z (Fin.last k)) (D.R (Fin.last k)) e := by
   have h₀ : ∀ v, branchSpace (D₀.g v) (D₀.z v) (D₀.R v) e =
       branchSpace (D.g v.castSucc) (D.z v.castSucc) (D.R v.castSucc) e := fun v => by
     rw [hz, hR]
@@ -184,7 +184,7 @@ theorem sections_eq_inf_last_branchSpace (D : Data2 M (k + 1)) (D₀ : Data2 M k
   exacts [inf_le_right, inf_le_left.trans (iInf_le _ _)]
 
 theorem mass_sections_of_twice_radius_le (D : Data2 M k) (he : 2 * D.degree2 ≤ e) :
-    FiniteRankModel.size2 (D.product_le_sections e) = (e - 2 * D.degree2) * M.mass2 + ∑ v, ((D.z v).mean2 + D.R v * M.mass2) := by
+    FiniteRankModel.size2 (D.sectionSubmodule e) = (e - 2 * D.degree2) * M.mass2 + ∑ v, ((D.z v).mean2 + D.R v * M.mass2) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' he
   rw [D.dim_sections_shift d]
   push_cast

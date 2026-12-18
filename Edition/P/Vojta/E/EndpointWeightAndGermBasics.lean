@@ -1,7 +1,10 @@
 /- Reading edition
 Collects arithmetic facts for the endpoint cut weight and size function, monotonicity of
-smallness and germ predicates, compatibility of evaluation with ring operations, and
-closure under addition, negation and subtraction.
+smallness and germ predicates, and compatibility of evaluation with ring operations.
+Closure under addition, multiplication, negation and subtraction assumes the weighted
+evaluation closure hypothesis. locallyRealizable_mono_k is admissibility monotonicity in
+the last parameter. pointExpansion_mono is derivation frame monotonicity.
+weightedSimplex names a weighted bound, with no simplex. hIndexJ states 0 ≤ J.
 -/
 
 module
@@ -60,14 +63,14 @@ theorem lt_endpointCutWeight {a k : ℕ} (hk : 0 < k) : a < endpointCutWeight a 
 theorem two_mul_endpointCutWeight_le_succ (a k : ℕ) : 2 * endpointCutWeight a k ≤ endpointCutWeight a (k + 1) := by
   rw [endpointCutWeight_succ]; exact Nat.mul_le_mul_right _ (by omega)
 
-theorem small_mono10 {X X' b b' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (hX : 1 ≤ X) (hXBound9 : X ≤ X')
+theorem small_mono10 {X X' b b' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (hX : 1 ≤ X) (hXLe : X ≤ X')
     (hb : b ≤ b') (h : Small2 X b P) : Small2 X' b' P :=
-  ⟨h.1.trans hb, h.2.trans ((Nat.pow_le_pow_right hX hb).trans (Nat.pow_le_pow_left hXBound9 _))⟩
+  ⟨h.1.trans hb, h.2.trans ((Nat.pow_le_pow_right hX hb).trans (Nat.pow_le_pow_left hXLe _))⟩
 
 theorem sized_mono {X X' L L' : ℕ} {σ K : Type} [CommRing K] {y : σ → K} {f : K} (hX : 1 ≤ X)
-    (hXBound9 : X ≤ X') (hL : L ≤ L') (h : Sized2 X L y f) : Sized2 X' L' y f := by
+    (hXLe : X ≤ X') (hL : L ≤ L') (h : Sized2 X L y f) : Sized2 X' L' y f := by
   obtain ⟨P, hP, hs, he⟩ := h
-  exact ⟨P, hP, small_mono10 hX hXBound9 (size_mono10 hL) hs, he⟩
+  exact ⟨P, hP, small_mono10 hX hXLe (size_mono10 hL) hs, he⟩
 
 theorem small_X2 {σ : Type} {N : ℕ} (hN : 1 ≤ N) (i : σ) :
     Small2 N 1 (MvPolynomial.X i : MvPolynomial σ ℤ) := by
@@ -167,22 +170,22 @@ end Point
 namespace Germ
 variable {F : Type} [Field F] (𝒢 : Germ F)
 
-theorem weightedSimplex_mono2 {X X' L L' : ℕ} {f : 𝒢.K} (hX : 1 ≤ X) (hXBound9 : X ≤ X') (hL : L ≤ L')
+theorem weightedSimplex_mono2 {X X' L L' : ℕ} {f : 𝒢.K} (hX : 1 ≤ X) (hXLe : X ≤ X') (hL : L ≤ L')
     (h : 𝒢.weightedSimplex X L f) : 𝒢.weightedSimplex X' L' f :=
-  ⟨h.1, sized_mono hX hXBound9 hL h.2⟩
+  ⟨h.1, sized_mono hX hXLe hL h.2⟩
 
 theorem boundary_mono {X X' L L' : ℕ} {κ : Type} {v : κ → Derivation ℚ 𝒢.K 𝒢.K} (hX : 1 ≤ X)
-    (hXBound9 : X ≤ X') (hL : L ≤ L') (h : 𝒢.GridBoundary X L v) : 𝒢.GridBoundary X' L' v :=
-  ⟨h.1, fun a i => 𝒢.weightedSimplex_mono2 hX hXBound9 hL (h.2 a i)⟩
+    (hXLe : X ≤ X') (hL : L ≤ L') (h : 𝒢.GridBoundary X L v) : 𝒢.GridBoundary X' L' v :=
+  ⟨h.1, fun a i => 𝒢.weightedSimplex_mono2 hX hXLe hL (h.2 a i)⟩
 
 theorem pointExpansion_mono {X X' L L' : ℕ} {κ β : Type} [Fintype κ] [Fintype β]
-    {v : κ → Derivation ℚ 𝒢.K 𝒢.K} {u : β → Derivation ℚ 𝒢.K 𝒢.K} (hX : 1 ≤ X) (hXBound9 : X ≤ X')
+    {v : κ → Derivation ℚ 𝒢.K 𝒢.K} {u : β → Derivation ℚ 𝒢.K 𝒢.K} (hX : 1 ≤ X) (hXLe : X ≤ X')
     (hL : L ≤ L') (h : 𝒢.CompleteDerivationFrame X L v u) : 𝒢.CompleteDerivationFrame X' L' v u :=
-  ⟨𝒢.boundary_mono hX hXBound9 hL h.1, h.2⟩
+  ⟨𝒢.boundary_mono hX hXLe hL h.1, h.2⟩
 
 theorem nonexceptionalBound_mono {a a' X X' L L' : ℕ} {ι : Type} [Fintype ι] {f : ι → 𝒢.K} (ha : a ≤ a')
-    (hX : 1 ≤ X) (hXBound9 : X ≤ X') (hL : L ≤ L') (h : 𝒢.NonexceptionalSUnitValuationBound a X L f) : 𝒢.NonexceptionalSUnitValuationBound a' X' L' f :=
-  ⟨h.1.trans ha, fun l => ⟨𝒢.weightedSimplex_mono2 hX hXBound9 hL (h.2 l).1, (h.2 l).2⟩⟩
+    (hX : 1 ≤ X) (hXLe : X ≤ X') (hL : L ≤ L') (h : 𝒢.NonexceptionalSUnitValuationBound a X L f) : 𝒢.NonexceptionalSUnitValuationBound a' X' L' f :=
+  ⟨h.1.trans ha, fun l => ⟨𝒢.weightedSimplex_mono2 hX hXLe hL (h.2 l).1, (h.2 l).2⟩⟩
 
 theorem locallyRealizable_mono_k {a X L k k' : ℕ} (hk : k' ≤ k) (h : 𝒢.Admissible4 a X L k) : 𝒢.Admissible4 a X L k' := by
   refine ⟨h.1, h.2.1, h.2.2.1, fun H hH hs => h.2.2.2 H hH ?_⟩
@@ -192,9 +195,9 @@ theorem locallyRealizable_mono_k {a X L k k' : ℕ} (hk : k' ≤ k) (h : 𝒢.Ad
 theorem derivMatrix_smul_sum {κ μ ι : Type} [Fintype μ] (P : Matrix κ μ 𝒢.K)
     (v : μ → Derivation ℚ 𝒢.K 𝒢.K) (f : ι → 𝒢.K) (hP : ∀ a b, P a b ∈ 𝒢.z.A)
     (hWitness : ∀ b l, v b (f l) ∈ 𝒢.z.A) :
-    𝒢.importedIteratedJumpAckermannBound (fun a => ∑ b, P a b • v b) f = P.map 𝒢.z.val * 𝒢.importedIteratedJumpAckermannBound v f := by
+    𝒢.derivationEvalMatrix (fun a => ∑ b, P a b • v b) f = P.map 𝒢.z.val * 𝒢.derivationEvalMatrix v f := by
   ext a l
-  simp only [importedIteratedJumpAckermannBound, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply]
+  simp only [derivationEvalMatrix, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply]
   rw [show (∑ b, P a b • v b) (f l) = ∑ b, P a b * v b (f l) by simp,
     (sum_mem_and_val_sum5 𝒢.z _ _ fun b _ => 𝒢.z.A.mul_mem (hP a b) (hWitness b l)).2]
   exact Finset.sum_congr rfl fun b _ => mem_and_val_mul 𝒢.z (hP a b) (hWitness b l)
@@ -202,9 +205,9 @@ theorem derivMatrix_smul_sum {κ μ ι : Type} [Fintype μ] (P : Matrix κ μ �
 end Germ
 
 theorem Germ.boundedHeight_mono (𝒢 : Germ ℚ) {a a' X X' L L' : ℕ} {J : ℝ} {ι : Type} [Fintype ι]
-    {f : ι → 𝒢.K} (ha : a ≤ a') (hX : 1 ≤ X) (hXBound9 : X ≤ X') (hL : L ≤ L') (hIndexJ : 0 ≤ J)
+    {f : ι → 𝒢.K} (ha : a ≤ a') (hX : 1 ≤ X) (hXLe : X ≤ X') (hL : L ≤ L') (hIndexJ : 0 ≤ J)
     (h : 𝒢.HeightBoundedValues a X L J f) : 𝒢.HeightBoundedValues a' X' L' J f :=
-  ⟨𝒢.nonexceptionalBound_mono ha hX hXBound9 hL h.1, h.2.trans (by gcongr)⟩
+  ⟨𝒢.nonexceptionalBound_mono ha hX hXLe hL h.1, h.2.trans (by gcongr)⟩
 
 theorem small_size_of_small_two {σ : Type} {N L : ℕ} (hN : 1 ≤ N) (P : MvPolynomial σ ℤ)
     (hP : Small2 N 2 P) : Small2 N (size L) P :=
@@ -212,43 +215,43 @@ theorem small_size_of_small_two {σ : Type} {N L : ℕ} (hN : 1 ≤ N) (P : MvPo
 
 section GermSection
 variable {F : Type} [Field F] (𝒢 : Germ F) {a X L : ℕ}
-  (hIndep74 : ∀ (ι : Type) [Fintype ι] (y : ι → 𝒢.K) (P : MvPolynomial ι ℤ), 𝒢.s ≤ a → a ≤ L → 2 ≤ X →
+  (hWeightedEvalClosure : ∀ (ι : Type) [Fintype ι] (y : ι → 𝒢.K) (P : MvPolynomial ι ℤ), 𝒢.s ≤ a → a ≤ L → 2 ≤ X →
     card ι ≤ 2 ^ a → (∀ l, 𝒢.weightedSimplex X L (y l)) → Small2 X (size L) P →
       𝒢.weightedSimplex X (L + endpointCutWeight a 1) (aeval y P))
-include hIndep74
+include hWeightedEvalClosure
 
-theorem weighted_add (hs : 𝒢.s ≤ a) (ha : 0 < a) (hStage9 : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
+theorem weighted_add (hs : 𝒢.s ≤ a) (ha : 0 < a) (haLeL : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
     (hf : 𝒢.weightedSimplex X L f) (hg : 𝒢.weightedSimplex X L g) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (f + g) := by
   have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
-  have h := hIndep74 (Fin 2) ![f, g] (MvPolynomial.X 0 + MvPolynomial.X 1) hs hStage9 hX
+  have h := hWeightedEvalClosure (Fin 2) ![f, g] (MvPolynomial.X 0 + MvPolynomial.X 1) hs haLeL hX
     (by rw [Fintype.card_fin]; simpa using Nat.pow_le_pow_right (show 0 < 2 by norm_num) ha)
     (fun l => by fin_cases l <;> simpa) (small_size_of_small_two (by omega) _
       ((hS (Fin 2) X 1 1 _ _ hX).2.2.1 (small_X2 (by omega) 0) (small_X2 (by omega) 1)))
   simpa using h
 
-theorem weightedSimplex_mul (hs : 𝒢.s ≤ a) (ha : 0 < a) (hStage9 : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
+theorem weightedSimplex_mul (hs : 𝒢.s ≤ a) (ha : 0 < a) (haLeL : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
     (hf : 𝒢.weightedSimplex X L f) (hg : 𝒢.weightedSimplex X L g) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (f * g) := by
   have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
-  have h := hIndep74 (Fin 2) ![f, g] (MvPolynomial.X 0 * MvPolynomial.X 1) hs hStage9 hX
+  have h := hWeightedEvalClosure (Fin 2) ![f, g] (MvPolynomial.X 0 * MvPolynomial.X 1) hs haLeL hX
     (by rw [Fintype.card_fin]; simpa using Nat.pow_le_pow_right (show 0 < 2 by norm_num) ha)
     (fun l => by fin_cases l <;> simpa) (small_size_of_small_two (by omega) _
       ((hS (Fin 2) X 1 1 _ _ hX).2.2.2.1 (small_X2 (by omega) 0) (small_X2 (by omega) 1)))
   simpa using h
 
-theorem weighted_neg (hs : 𝒢.s ≤ a) (hStage9 : a ≤ L) (hX : 2 ≤ X) {f : 𝒢.K} (hf : 𝒢.weightedSimplex X L f) :
+theorem weighted_neg (hs : 𝒢.s ≤ a) (haLeL : a ≤ L) (hX : 2 ≤ X) {f : 𝒢.K} (hf : 𝒢.weightedSimplex X L f) :
     𝒢.weightedSimplex X (L + endpointCutWeight a 1) (-f) := by
   have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
-  have h := hIndep74 (Fin 1) ![f] (-MvPolynomial.X 0) hs hStage9 hX
+  have h := hWeightedEvalClosure (Fin 1) ![f] (-MvPolynomial.X 0) hs haLeL hX
     (by rw [Fintype.card_fin]; exact Nat.one_le_two_pow)
     (fun l => by fin_cases l; simpa)
     (small_mono10 (by omega) le_rfl (by have := two_le_size3 L; omega)
       ((hS (Fin 1) X 1 1 (MvPolynomial.X 0) 0 hX).2.1 (small_X2 (by omega) 0)))
   simpa using h
 
-theorem weighted_sub (hs : 𝒢.s ≤ a) (ha : 0 < a) (hStage9 : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
+theorem weighted_sub (hs : 𝒢.s ≤ a) (ha : 0 < a) (haLeL : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
     (hf : 𝒢.weightedSimplex X L f) (hg : 𝒢.weightedSimplex X L g) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (f - g) := by
   have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
-  have h := hIndep74 (Fin 2) ![f, g] (MvPolynomial.X 0 + -MvPolynomial.X 1) hs hStage9 hX
+  have h := hWeightedEvalClosure (Fin 2) ![f, g] (MvPolynomial.X 0 + -MvPolynomial.X 1) hs haLeL hX
     (by rw [Fintype.card_fin]; simpa using Nat.pow_le_pow_right (show 0 < 2 by norm_num) ha)
     (fun l => by fin_cases l <;> simpa) (small_size_of_small_two (by omega) _
       ((hS (Fin 2) X 1 1 _ _ hX).2.2.1 (small_X2 (by omega) 0)

@@ -45,35 +45,35 @@ theorem sum_option_split (O : ValuationSubring K) {μ s β p j₀ j₁ J : K} {m
 
 variable [Algebra k K] [Fintype σ] [DecidableEq σ] [Fintype σ'] [DecidableEq σ'] {z z' : σ → K} {D D' : σ → Derivation k K K}
   {O : ValuationSubring K} {m : ℕ} {g : K} {γ : O.ValueGroup}
-theorem homogeneous_coefficients_comp_equiv (h : hFLe3 z D) (e : σ' ≃ σ) : hFLe3 (k := k) (z ∘ e) (D ∘ e) :=
+theorem homogeneous_coefficients_comp_equiv (h : TranscendenceBasisWithDualDerivations z D) (e : σ' ≃ σ) : TranscendenceBasisWithDualDerivations (k := k) (z ∘ e) (D ∘ e) :=
   ⟨h.fg, h.tb.comp_equiv e, fun _ _ => (h.dual _ _).trans (if_congr e.injective.eq_iff rfl rfl)⟩
-theorem height_bound_of_comp_equiv (e : σ' ≃ σ) (h : FieldInequalityAt (D ∘ e) O m g γ) : FieldInequalityAt D O m g γ := by
+theorem height_bound_of_comp_equiv (e : σ' ≃ σ) (h : HasLogJacobianValuationBound (D ∘ e) O m g γ) : HasLogJacobianValuationBound D O m g γ := by
   obtain ⟨u, p, q⟩ := h
   refine ⟨u ∘ e.symm, fun i => p _, ?_⟩
   have : map_log_jacobian_det D (u ∘ e.symm) = map_log_jacobian_det (D ∘ e) u := by
     rw [map_log_jacobian_det, map_log_jacobian_det, ← Matrix.det_submatrix_equiv_self e]
     exact congrArg _ (Matrix.ext fun a b => by simp)
   rwa [this]
-theorem height_bound_pow_of_unit_bounds (h : ∀ a, FieldInequalityAt D O 1 a 1) (p : 0 < m) (g : K) : FieldInequalityAt D O m g 1 := by
+theorem height_bound_pow_of_unit_bounds (h : ∀ a, HasLogJacobianValuationBound D O 1 a 1) (p : 0 < m) (g : K) : HasLogJacobianValuationBound D O m g 1 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero p.ne'
   simpa using ((h 1).pow m).mul (h g)
-theorem height_bound_inv_of_mul_valuation {β : K} (h : FieldInequalityAt D O m (g * β) 1) (p : 0 < γ) (l : γ ≤ O.valuation β) : FieldInequalityAt D O m g γ⁻¹ := by
+theorem height_bound_inv_of_mul_valuation {β : K} (h : HasLogJacobianValuationBound D O m (g * β) 1) (p : 0 < γ) (l : γ ≤ O.valuation β) : HasLogJacobianValuationBound D O m g γ⁻¹ := by
   have hBetaNe : β ≠ 0 := O.valuation.pos_iff.1 (p.trans_le l)
   have := h.smul (g' := β⁻¹) (γ' := γ⁻¹) (by rw [mul_one, map_inv₀]; exact inv_anti₀ p l)
   rwa [mul_comm g, inv_mul_cancel_left₀ hBetaNe] at this
-theorem heightConductorBound_of_div_mem {u : σ → K} (p : ∀ i, u i ∈ O) (n : map_log_jacobian_det D u ≠ 0) (h : g / map_log_jacobian_det D u ^ m ∈ O) : FieldInequalityAt D O m g 1 :=
+theorem heightConductorBound_of_div_mem {u : σ → K} (p : ∀ i, u i ∈ O) (n : map_log_jacobian_det D u ≠ 0) (h : g / map_log_jacobian_det D u ^ m ∈ O) : HasLogJacobianValuationBound D O m g 1 :=
   ⟨u, p, by rw [one_mul, ← map_pow]; exact (div_mem_iff_valuation_le4 O (pow_ne_zero _ n)).1 h⟩
 variable [CharZero k]
-theorem exists_homogeneousCoefficients (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : FinitelyGeneratedExtension k K) (h : IsTranscendenceBasis k z) : ∃ D, hFLe3 (k := k) z D := (left_supplement_of_base k K f σ z h).1.exists
-theorem logJacobian_eq_mul (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (a : hFLe3 z' D) (b : hFLe3 z D') : map_log_jacobian_det D z ≠ 0 ∧ ∀ u, map_log_jacobian_det D u = map_log_jacobian_det D z * map_log_jacobian_det D' u :=
-  have h := (left_supplement_of_base k K a.fg σ z b.tb).2 z' D a
+theorem exists_homogeneousCoefficients (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (f : FinitelyGeneratedExtension k K) (h : IsTranscendenceBasis k z) : ∃ D, TranscendenceBasisWithDualDerivations (k := k) z D := (hDualDerivations k K f σ z h).1.exists
+theorem logJacobian_eq_mul (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (a : TranscendenceBasisWithDualDerivations z' D) (b : TranscendenceBasisWithDualDerivations z D') : map_log_jacobian_det D z ≠ 0 ∧ ∀ u, map_log_jacobian_det D u = map_log_jacobian_det D z * map_log_jacobian_det D' u :=
+  have h := (hDualDerivations k K a.fg σ z b.tb).2 z' D a
   ⟨h.1, h.2 D' b⟩
-theorem exists_better_jacobian (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (a : hFLe3 z D) {u : σ → K} {i : σ} (hd : IsValuationAdaptedBasis k O u i) (nu : ¬Uniform2 O (u i)) (n : ℕ) :
+theorem exists_better_jacobian (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (a : TranscendenceBasisWithDualDerivations z D) {u : σ → K} {i : σ} (hd : IsValuationAdaptedBasis k O u i) (nu : ¬IsValuationUniformizer O (u i)) (n : ℕ) :
     ∃ u' : σ → K, (∀ j, u' j ∈ O) ∧ map_log_jacobian_det D u' ≠ 0 ∧ map_log_jacobian_det D u ^ (n + 1 + 1) / (map_log_jacobian_det D u' ^ (n + 1 + 1) * u i) ∈ O := by
-  obtain ⟨-, mem, ⟨π, hπ⟩, hValuationLe, -⟩ := dvr_of_transcendence_center k K a.fg σ O u i hd
-  obtain ⟨-, mem', -, -, le, -⟩ := dvr_of_transcendence_center k K a.fg σ O _ i (hValuationLe π hπ)
-  obtain ⟨D₂, f₂⟩ := exists_homogeneousCoefficients left_supplement_of_base a.fg (hValuationLe π hπ).1
-  obtain ⟨ne, mul⟩ := logJacobian_eq_mul left_supplement_of_base a f₂
+  obtain ⟨-, mem, ⟨π, hπ⟩, hValuationLe, -⟩ := hAdaptedBasisProps k K a.fg σ O u i hd
+  obtain ⟨-, mem', -, -, le, -⟩ := hAdaptedBasisProps k K a.fg σ O _ i (hValuationLe π hπ)
+  obtain ⟨D₂, f₂⟩ := exists_homogeneousCoefficients hDualDerivations a.fg (hValuationLe π hπ).1
+  obtain ⟨ne, mul⟩ := logJacobian_eq_mul hDualDerivations a f₂
   have u0 : u i ≠ 0 := hd.1.1.ne_zero i
   have p0 := hπ.1
   have h1 : map_log_jacobian_det D₂ u * π / u i ∈ O := (div_mem_iff_valuation_le4 O u0).2 (by
@@ -89,8 +89,8 @@ theorem exists_better_jacobian (left_supplement_of_base : UniformBounds2.Analyti
   simp only [div_pow, mul_pow]
   field_simp
   ring
-theorem scale2 [Algebra k L] [Fintype I] [DecidableEq I] (a : hFLe3 z D) (j : I → K →ₐ[k] L) {E : I × σ → Derivation k L L}
-    (b : hFLe3 (fun p : I × σ => j p.1 (z p.2)) E) (w : σ → K) : map_log_jacobian_det E (fun p => j p.1 (w p.2)) = ∏ i, j i (map_log_jacobian_det D w) := by
+theorem scale2 [Algebra k L] [Fintype I] [DecidableEq I] (a : TranscendenceBasisWithDualDerivations z D) (j : I → K →ₐ[k] L) {E : I × σ → Derivation k L L}
+    (b : TranscendenceBasisWithDualDerivations (fun p : I × σ => j p.1 (z p.2)) E) (w : σ → K) : map_log_jacobian_det E (fun p => j p.1 (w p.2)) = ∏ i, j i (map_log_jacobian_det D w) := by
   have := a.sector_and_auxiliary_inputs
   simp only [map_log_jacobian_det, AlgHom.map_det]
   rw [← Matrix.det_blockDiagonal, ← Matrix.det_submatrix_equiv_self (Equiv.prodComm σ I)]
@@ -105,12 +105,12 @@ theorem scale2 [Algebra k L] [Fintype I] [DecidableEq I] (a : hFLe3 z D) (j : I 
   · simp [e, h]
 variable [Algebra k Ω] [Algebra Ω K] [IsScalarTower k Ω K] [Fintype τ] [DecidableEq τ] {t : τ → Ω} {D₀ : τ → Derivation k Ω Ω}
   {E : σ → Derivation Ω K K} {E' : τ ⊕ σ → Derivation k K K}
-theorem extended_coefficients_agree (rel : UniformBounds2.BoundedSeminormKernelGenerators) (a : hFLe3 z E) (b : hFLe3 (Sum.elim (algebraMap Ω K ∘ t) z) E') :
-    (∀ i a, E' (.inr i) a = E i a) ∧ ∀ O, RelativeDerivation Ω O → ∀ m g γ, FieldInequalityAt E' O m g γ ↔ FieldInequalityAt E O m g γ :=
+theorem extended_coefficients_agree (rel : UniformBounds2.BoundedSeminormKernelGenerators) (a : TranscendenceBasisWithDualDerivations z E) (b : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap Ω K ∘ t) z) E') :
+    (∀ i a, E' (.inr i) a = E i a) ∧ ∀ O, IsDiscreteValuationRingOver Ω O → ∀ m g γ, HasLogJacobianValuationBound E' O m g γ ↔ HasLogJacobianValuationBound E O m g γ :=
   rel k Ω K _ σ _ E' E Function.Embedding.inr b a (by
     rintro (i | i) h
     exacts [⟨t i, rfl⟩, (h ⟨i, rfl⟩).elim])
-theorem det_eq_block_det (rel : UniformBounds2.BoundedSeminormKernelGenerators) (f : hFLe3 t D₀) (a : hFLe3 z E) (b : hFLe3 (Sum.elim (algebraMap Ω K ∘ t) z) E') (u : τ → Ω) (w : σ → K) :
+theorem det_eq_block_det (rel : UniformBounds2.BoundedSeminormKernelGenerators) (f : TranscendenceBasisWithDualDerivations t D₀) (a : TranscendenceBasisWithDualDerivations z E) (b : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap Ω K ∘ t) z) E') (u : τ → Ω) (w : σ → K) :
     map_log_jacobian_det E' (Sum.elim (algebraMap Ω K ∘ u) w) = algebraMap Ω K (map_log_jacobian_det D₀ u) * map_log_jacobian_det E w := by
   rw [map_log_jacobian_det, map_log_jacobian_det, map_log_jacobian_det, RingHom.map_det, ← Matrix.det_fromBlocks_zero₂₁ _ (Matrix.of fun a b => E' (.inl a) (w b))]
   refine congrArg _ (Matrix.ext ?_)

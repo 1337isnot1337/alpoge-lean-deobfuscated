@@ -18,7 +18,7 @@ namespace PureShimura2.LatticeModel.Y
 open Matrix K A MvPowerSeries
 open TriBits (map_ringHom2 nonsing_inv bounded_det2 bounded_mul4 isLatticeAutomorphism_one isWeightTriangular_map inv_map pScaling_map)
 open Witness (KeyAssumptions map24 transport_replace_frobenius_data map_span_p_le dividedPowerCond_span_prime selectedChart_withinBounds exists_frobeniusLift)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p M N L L' : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {y y' z z' : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ}
   {u u' v v' κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {τ' : e.w.V →+* e.w.V} {a a' b b' : GaussianRayAgreement e.w 𝒞 e.s L} {ι : b.R ≃+* a.R} {ι' : b'.R ≃+* a'.R}
   {A : Type} [CommRing A]

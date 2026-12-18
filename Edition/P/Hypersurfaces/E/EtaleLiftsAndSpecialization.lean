@@ -9,7 +9,7 @@ import Mathlib
 set_option autoImplicit false
 noncomputable section
 open MvPolynomial IsLocalRing
-namespace SmoothHypersurfaces2.hMonoParams
+namespace SmoothHypersurfaces2.EtaleLiftsAndJacobian
 
 theorem exists_etale_lift_to_valuation_ring {A B R : Type} [CommRing A] [CommRing B] [Algebra A B] [Algebra.Etale A B] [CommRing R] [IsDomain R] [ValuationRing R]
     [IsAlgClosed (FractionRing R)] (f : A →+* R) (s : R →+* A) (hs : ∀ r, f (s r) = r) (Q : Ideal B) [hp : Q.IsPrime]
@@ -144,4 +144,4 @@ theorem exists_specialization_to_base_with_unit (k R ι : Type) [Field k] [Infin
   · rw [← e1]
     exact hu.map g
 
-end SmoothHypersurfaces2.hMonoParams
+end SmoothHypersurfaces2.EtaleLiftsAndJacobian

@@ -38,7 +38,7 @@ private theorem mul_derivative_pow_mem_pole_space {U V : L} {G : k[X][Y]} (hPlan
     (hd : TotalDegreeLE G.natDegree G) (hG : aevalAeval U V (derivative G) ≠ 0) {m : ℕ} (hm : 0 < m) {h : L}
     (hh : h ∈ pluricanonicalSpace k U m) :
     h * aevalAeval U V (derivative G) ^ (m * G.natDegree - 1) ∈
-      combinedStageValue ((((m * G.natDegree - 1) * (G.natDegree - 1) : ℕ) : ℤ) • (principalDivisorOfFunction k U)⁻) := by
+      riemannRochSpace ((((m * G.natDegree - 1) * (G.natDegree - 1) : ℕ) : ℤ) • (principalDivisorOfFunction k U)⁻) := by
   set n := G.natDegree
   set derivVal := aevalAeval U V (derivative G)
   have hn1 : 1 ≤ n := hPlaneModel3.nat_degree_pos
@@ -126,7 +126,7 @@ private theorem IsFourCanonicalChart.plane_model_separating_and_degree_bound (h 
     TotalDegreeLE (G.map (mapRingHom (algebraMap X.F X.closure2))).natDegree
       (G.map (mapRingHom (algebraMap X.F X.closure2))) := by
   have h' : IsSeparatingPlaneChart _ _ _ := h
-  have h1 := h'.importedPlaneHeightTheorem
+  have h1 := h'.isPlaneModel
   have h2 := h'.is_separating_parameter2
   rw [chartX_algebraMap, chartY_algebraMap] at h1
   rw [chartX_algebraMap] at h2
@@ -235,15 +235,15 @@ theorem exists_smul_of_preserves_four_space (hg : 2 ≤ g) (he : Submodule.span 
     · simp [hf, Place2.ord2]
     obtain ⟨ε, hε, hε0, hEpsSpec⟩ := exists_section_attaining_orders hTwoGenusLe {P}
     have hSingleton := hEpsSpec P (Finset.mem_singleton_self P)
-    obtain ⟨a, ha⟩ : ∃ a, algebraMap X.K X.L (e a) ∉ combinedStageValue (X.fourCanonicalDivisor - point2 P) := by
+    obtain ⟨a, ha⟩ : ∃ a, algebraMap X.K X.L (e a) ∉ riemannRochSpace (X.fourCanonicalDivisor - point2 P) := by
       by_contra! imported_bound_spec
-      have hle : combinedStageValue X.fourCanonicalDivisor ≤ combinedStageValue (X.fourCanonicalDivisor - point2 P) := by
+      have hle : riemannRochSpace X.fourCanonicalDivisor ≤ riemannRochSpace (X.fourCanonicalDivisor - point2 P) := by
         change pluricanonicalSpace _ _ 4 ≤ _
         rw [← hTrans]
         exact Submodule.span_le.2 (Set.range_subset_iff.2 imported_bound_spec)
       have := Finsupp.le_def.1 ((mem_riemann_roch_iff_effective hε0).1 (hle hε)) P
       simp [principal_divisor_apply, hSingleton] at this
-    have hmem : algebraMap X.K X.L (e a) ∈ combinedStageValue X.fourCanonicalDivisor := by
+    have hmem : algebraMap X.K X.L (e a) ∈ riemannRochSpace X.fourCanonicalDivisor := by
       change _ ∈ pluricanonicalSpace _ _ 4
       rw [← hTrans]
       exact Submodule.subset_span ⟨a, rfl⟩
@@ -263,7 +263,7 @@ theorem exists_smul_of_preserves_four_space (hg : 2 ≤ g) (he : Submodule.span 
           principal_divisor_apply] at this ⊢
         have hSingleZero : (point2 P) Q = 0 := Finsupp.single_eq_of_ne hQ
         omega
-    have hFEMem : algebraMap X.K X.L (f * e a) ∈ combinedStageValue X.fourCanonicalDivisor := by
+    have hFEMem : algebraMap X.K X.L (f * e a) ∈ riemannRochSpace X.fourCanonicalDivisor := by
       have := h a
       rw [show s * (e a / s₀) = f * e a by ring] at this
       exact this

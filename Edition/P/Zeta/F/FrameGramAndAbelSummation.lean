@@ -29,9 +29,9 @@ theorem is_frame_of_unit_det {w : Matrix (Fin (r + 1)) (Fin (r + 1)) (WittRing2 
 
 def IsHeightOrdered (a : Fin (r + 1) × Fin n → ℝ≥0) : Prop :=
   ∀ α γ : Fin (r + 1), γ ≤ α → ∀ k,
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.level2 (fun j => a (α, j)) k ≤ AuxiliaryTheory.EffectiveMixedShimuraModelForm.level2 (fun j => a (γ, j)) k
+    AuxiliaryTheory.GrowthScaleModels.level2 (fun j => a (α, j)) k ≤ AuxiliaryTheory.GrowthScaleModels.level2 (fun j => a (γ, j)) k
 
-variable {ζ : AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {ξ : WittMatrixFiltrationFamily W n} {κ : ℝ} {Z : Fin (r + 1) → SampleDomain → ZMod (p ^ n)}
+variable {ζ : AuxiliaryTheory.GrowthScaleModels.PrimePowerCombination W n} {ξ : WittMatrixFiltrationFamily W n} {κ : ℝ} {Z : Fin (r + 1) → SampleDomain → ZMod (p ^ n)}
 
 theorem row_op_det_and_frame_comb (hξ : IsCompatibleWittMatrixExtension ζ ξ κ) (hDataZ : Uniform2 fun ω α => Z α ω) {a : Fin (r + 1) × Fin n → ℝ≥0}
     (ha : IsHeightOrdered a) {w : Matrix (Fin (r + 1)) (Fin (r + 1)) (WittRing2 p)} (hw : IsUnit w.det) (α : Fin (r + 1))
@@ -131,7 +131,7 @@ theorem telescope_antitone_diff_sum {f : ℕ → ℝ≥0} (hf : Antitone f) (l :
     · rw [if_neg h, max_eq_left (by omega : n ≤ l), max_eq_left (by omega : n + 1 ≤ l), tsub_self, add_zero]
 
 theorem shift_increment_profile_eq {m : ℕ} {c : Fin (r + 1) → ℕ → ℝ≥0} (hc : IsTruncatedAntitone (m + 1) c) (i : Fin (r + 1)) (l : ℕ) :
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.level2 (fun j : Fin (m + 1) => shiftIncrement (m + 1) c (i, j)) l = c i l := by
+    AuxiliaryTheory.GrowthScaleModels.level2 (fun j : Fin (m + 1) => shiftIncrement (m + 1) c (i, j)) l = c i l := by
   have h := telescope_antitone_diff_sum (hc.1 i) l (m + 1)
   rw [hc.2 i (max l (m + 1)) (le_max_right l (m + 1)), tsub_zero] at h
   exact (Fin.sum_univ_eq_sum_range (fun j => if l ≤ j then c i j - c i (j + 1) else 0) (m + 1)).trans h
@@ -172,7 +172,7 @@ theorem sum_range_ite_sub_succ (f : ℕ → ℝ) (i : ℕ) : ∀ n, i ≤ n →
       rw [Finset.sum_eq_zero fun j hj => if_neg (by simp only [Finset.mem_range] at hj; omega)]
       ring
 
-theorem left_independent_input_proof {n j k : ℕ} (hj : j < n) (hk : k < n) :
+theorem min_add_one_eq_sum_ite {n j k : ℕ} (hj : j < n) (hk : k < n) :
     ((min j k : ℕ) : ℝ) + 1 = ∑ i ∈ Finset.range n, if i ≤ j then (if i ≤ k then (1 : ℝ) else 0) else 0 := by
   have e : ∀ i, (if i ≤ j then (if i ≤ k then (1 : ℝ) else 0) else 0) = if i ≤ min j k then 1 else 0 := by
     intro i
@@ -194,7 +194,7 @@ theorem abel (n : ℕ) (f g : ℕ → ℝ) (hFLe6 : f n = 0) (hgn : g n = 0) :
       (f j - f (j + 1)) * (((min j k : ℕ) : ℝ) + 1) * (g k - g (k + 1)) =
         ∑ i ∈ Finset.range n, (if i ≤ j then f j - f (j + 1) else 0) * (if i ≤ k then g k - g (k + 1) else 0) := by
     intro j hj k hk
-    rw [left_independent_input_proof (Finset.mem_range.1 hj) (Finset.mem_range.1 hk), Finset.mul_sum, Finset.sum_mul]
+    rw [min_add_one_eq_sum_ite (Finset.mem_range.1 hj) (Finset.mem_range.1 hk), Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     split_ifs <;> ring
   calc _ = ∑ j ∈ Finset.range n, ∑ k ∈ Finset.range n, ∑ i ∈ Finset.range n,
@@ -238,16 +238,16 @@ theorem gram_frame_comb_eq_pairing (hUI : U ⊆ admissibleWindow p) (hξ : IsLaw
   refine Finset.sum_congr rfl fun α _ => ?_
   simp only [Fintype.sum_prod_type]
   have h1 : ∀ j : Fin (m + 1), ∑ β : Fin (r + 1), ∑ k : Fin (m + 1), (shiftIncrement (m + 1) c (α, j) : ℝ) *
-      EffectiveMixedShimuraModelForm.blockMinGram (Fin (r + 1)) (m + 1) (logInner p (indicatorWeight U) (indicatorWeight U)) (α, j) (β, k) * (shiftIncrement (m + 1) c' (β, k) : ℝ) =
+      GrowthScaleModels.blockMinGram (Fin (r + 1)) (m + 1) (logInner p (indicatorWeight U) (indicatorWeight U)) (α, j) (β, k) * (shiftIncrement (m + 1) c' (β, k) : ℝ) =
       ∑ k : Fin (m + 1), (shiftIncrement (m + 1) c (α, j) : ℝ) *
         ((((min (j : ℕ) (k : ℕ) : ℕ) : ℝ) + 1) * logInner p (indicatorWeight U) (indicatorWeight U)) * (shiftIncrement (m + 1) c' (α, k) : ℝ) := by
     intro j
     rw [Finset.sum_eq_single α]
     · refine Finset.sum_congr rfl fun k _ => ?_
-      rw [EffectiveMixedShimuraModelForm.blockMinGram, if_pos rfl]
+      rw [GrowthScaleModels.blockMinGram, if_pos rfl]
     · intro β _ hβ
       refine Finset.sum_eq_zero fun k _ => ?_
-      rw [EffectiveMixedShimuraModelForm.blockMinGram, if_neg (Ne.symm hβ)]
+      rw [GrowthScaleModels.blockMinGram, if_neg (Ne.symm hβ)]
       ring
     · intro h
       exact absurd (Finset.mem_univ α) h
@@ -307,7 +307,7 @@ theorem gram_translated_eq_reversed_pairing (hU : IsOpen U) (hUI : U ⊆ admissi
     rfl
   have hXiEq : finiteShellPoint S (m + 1) (windowProfileFamily2 y U) (fun ω α => Z α ω) v = ξ Z (pascalShiftMatrix r (v : WittRing2 p)) (shiftIncrement (m + 1) y) :=
     calc finiteShellPoint S (m + 1) (windowProfileFamily2 y U) (fun ω α => Z α ω) v
-        = S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) (fun α ω => binomialMatrix ((v : ℤ) : ZMod (p ^ (m + 1))) (fun β => Z β ω) α)
+        = S.primePowerCombination (indicatorWeight U) (m + 1) (fun α ω => binomialMatrix ((v : ℤ) : ZMod (p ^ (m + 1))) (fun β => Z β ω) α)
             (shiftIncrement (m + 1) y) := cone_scaled_eq_lifting S hy hU hUI hE
       _ = ξ (fun α ω => binomialMatrix ((v : ℤ) : ZMod (p ^ (m + 1))) (fun β => Z β ω) α) 1 (shiftIncrement (m + 1) y) :=
           (hξ.2.base _ _ hE).symm

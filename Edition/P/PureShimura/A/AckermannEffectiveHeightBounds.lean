@@ -15,7 +15,7 @@ namespace PureShimura2.LinearGroup.EffectiveHeightBounds4
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup.HeightBoundedSubspaces
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat twisted_killing_pairing_eq)
 open Siegel2 (intMatrixToReal2)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
 variable {D : Datum2}
 theorem cell_projection_bound_of_effective {P : IntGL D.n} {c : ℝ} {C : ℕ} (H : PureShimuraBounds2.EffectiveStabilizerBounds.positiveParameterWitness D P c C) : ∀ U y N, D.IntegralChangeOfBasis P c y → D.TorsionMatrixCompatibility U y → D.PrimePowerOrbitLocalSpec U N →
     SpannedByBounded U (C * N ^ 2) ∧ ∃ v, D.IsCellProjection U N v ∧ ∀ i j, |(v i j : ℝ)| ≤ (C * N ^ 2 : ℕ) := by
@@ -28,8 +28,8 @@ theorem cell_projection_bound_of_effective {P : IntGL D.n} {c : ℝ} {C : ℕ} (
 end PureShimura2.LinearGroup.EffectiveHeightBounds4
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
-theorem killing_form_bound_of_size {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 level16) {D : Datum2} (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D level16) (t : Vec2 D.n ℤ) (ht : ∀ i, |t i| ≤ level16) : ∃ B ≤ PureShimuraBounds2.A 9 level16, ∀ (v : SquareMatrix D.n ℤ) (s : ℕ), (∀ i j, |v i j| ≤ s) →
+open Siegel2 (NonzeroScalarProportional)
+theorem killing_form_bound_of_size {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) {D : Datum2} (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D level16) (t : Vec2 D.n ℤ) (ht : ∀ i, |t i| ≤ level16) : ∃ B ≤ PureShimuraBounds2.A 9 level16, ∀ (v : SquareMatrix D.n ℤ) (s : ℕ), (∀ i j, |v i j| ≤ s) →
     |bounded_generated_field_properties D (v *ᵥ t) (v *ᵥ t)| ≤ (B * s ^ 2 : ℕ) := by
   obtain ⟨T, hT⟩ := Int.eq_ofNat_of_zero_le (Finset.sum_nonneg (s := .univ) fun i _ => abs_nonneg (t i))
   obtain ⟨K, hK⟩ := Int.eq_ofNat_of_zero_le (Finset.sum_nonneg (s := .univ) fun i _ =>
@@ -52,9 +52,9 @@ end PureShimura2.LinearGroup.CoordinateAgreement
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.E.Estimates31 Siegel2.FrobeniusProjectiveFiltration
 open Top (CoordDual boundedSubspaceWithPrime)
-theorem exists_bounded_special_vector {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 level16) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (t1 : HeightSizeComparisons) {D : Datum2} (hDist7 : PureShimuraBounds2.EffectiveStabilizerBounds.hzPrimeBound D level16) (p0 : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D level16) {P : IntGL D.n} {c : ℝ}
+theorem exists_bounded_special_vector {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (t1 : HeightSizeComparisons) {D : Datum2} (hDist7 : PureShimuraBounds2.EffectiveStabilizerBounds.hzPrimeBound D level16) (p0 : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D level16) {P : IntGL D.n} {c : ℝ}
     {C : ℕ} (_ : C ≤ level16) (smul_of_isIntegral : PureShimuraBounds2.EffectiveStabilizerBounds.positiveParameterWitness D P c C) : ∃ k ≤ PureShimuraBounds2.A 40 level16, ∀ y U W (B : ℕ), 2 ≤ B → D.IntegralChangeOfBasis P c y → y ∈ project2 W → CoordDual D W → U ≤ W → IsMinimalFlat D U y → (∃ N ≤ B, D.PrimePowerOrbitLocalSpec (toFamily2 D U) N) →
-      (∃ N ≤ B, D.PrimePowerOrbitLocalSpec W N) → ∃ t x, x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y ∧ x ∈ project2 W ∧ FrameworkConditions D x U t (B ^ k) ∧ |LinearGroup.bounded_generated_field_properties D t t| ≤ (B ^ k : ℕ) := by
+      (∃ N ≤ B, D.PrimePowerOrbitLocalSpec W N) → ∃ t x, x ∈ D.subspaceSlice (D.lieCenter U) y ∧ x ∈ project2 W ∧ FrameworkConditions D x U t (B ^ k) ∧ |LinearGroup.bounded_generated_field_properties D t t| ≤ (B ^ k : ℕ) := by
   have hC := EffectiveHeightBounds4.cell_projection_bound_of_effective smul_of_isIntegral
   obtain ⟨a, _, scaleChain⟩ := hDist7.scaleChain
   obtain ⟨t₀, t0, p0⟩ := p0
@@ -89,7 +89,7 @@ theorem exists_bounded_special_vector {level16 : ℕ} (exists_model_with_given_p
   have h1 : ∀ a ∈ D.lieCenter (.span ℚ {matrixCentralizer (v *ᵥ t₀)}) ⊓ (D.lieCenter U ⊓ W), IsKilledByAd D x a := fun a u => scaled_C_zero_add_beta_le_C_zero_aux.2 a u.2 (CoordinateAgreement.mem_centralizer_span_singleton_iff.1 u.1)
   obtain ⟨t, g1, g2, hComp10⟩ := exists_regular_integral_element x1.1 (s2 hSpanBound (HeightBoundedSubspaces.mono hDimBound (le_add_self.trans (b2 B b)))) h1
   replace g1 : ∀ i, |t i| ≤ (B ^ c₃ : ℕ) := fun i => (g1 i).trans (Int.ofNat_le.2 (first_index_card_le_two_pow_T B b))
-  have cubic_constant_bound_le_n : x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y := ⟨x1.1, (realSpan_inf.le x1.2).1⟩
+  have cubic_constant_bound_le_n : x ∈ D.subspaceSlice (D.lieCenter U) y := ⟨x1.1, (realSpan_inf.le x1.2).1⟩
   have hxMem10 : x ∈ project2 W := sub_add_cancel x y ▸ add_mem (realSpan_inf.le x1.2).2 m
   have hCentral := DomainOrbitGeometry.mem_real_kernel_of_operator (h1 _ g2)
   have al : ∀ {a b : Vec2 D.n ℚ}, ad D.L ℚ a *ᵥ b = 0 → ad D.L ℚ b *ᵥ a = 0 := fun h => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 h)
@@ -114,17 +114,17 @@ end PureShimura2.GeometricPointStabilizers.R
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT Siegel2.FrobeniusProjectiveFiltration
 open Top (boundedSubspaceWithPrime)
-open hPowDiv2 (hMem8 hasBoundedRepresentationData)
+open SubdataAndModularForms (hMem8 hasBoundedRepresentationData)
 variable {S : Scheme2} {D D' D'' : Datum2}
-theorem exists_bounded_presentation3 {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 level16) (ty : TorusDecompositionFacts) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) {α : SymplecticGrowth D D'} {𝒰 R₀}
-    (expDot : PureShimuraBounds2.EffectiveStabilizerBounds.BoundedHomAndStabilizerData S 𝒰 R₀ α) (lR : R₀ ≤ level16) (r1 : ∀ W ∈ 𝒰, ∃ c ≤ level16, PureShimuraBounds2.Setup6.TrdegTowerFormula S D' W c) : ∃ c ≤ PureShimuraBounds2.A 60 level16,
+theorem exists_bounded_presentation3 {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) (ty : TorusDecompositionFacts) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) {α : SymplecticGrowth D D'} {𝒰 R₀}
+    (expDot : PureShimuraBounds2.EffectiveStabilizerBounds.BoundedHomAndStabilizerData S 𝒰 R₀ α) (lR : R₀ ≤ level16) (r1 : ∀ W ∈ 𝒰, ∃ c ≤ level16, PureShimuraBounds2.Setup6.KillingProjectionExponent S D' W c) : ∃ c ≤ PureShimuraBounds2.A 60 level16,
       ∀ y k η U (Z B : ℕ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsMinimalFlat D U y → finrank ℚ k + η + 2 ≤ Z → Z ^ c ≤ B →
         ∃ γ ∈ D'.level2 3, (∀ a ∈ U, α *ᵥ a = 0 → a = 0) → HasGoodImage S U y 𝒰 (castMap2 γ * α) B := by
   obtain ⟨⟨h, U₀, s, l, ⟨N₀, hNBound, n0⟩, cl⟩, ⟨hDist7, p0⟩, ⟨c₁, l₁, hm⟩, c₄, l₄, hExceptionRate⟩ := expDot
   have := hNBound.trans lR; have := l₁.trans lR; have := l₄.trans lR
   have a0 : ∀ y ∈ D.X, D'.IsAdmissibleExtension U₀ (realMatrix α *ᵥ y) := fun y u => ⟨h.2 y u, s.1.1, mem_real_span_iff_rho_add_central.2 fun φ => functional_comp_realMatrix_mulVec φ α y ▸ l _⟩
   obtain ⟨c₀, PP, ⟨-, hRed⟩, -, smul_of_isIntegral⟩ := hDist7.red
-  obtain ⟨c₂, _, r1⟩ : ∃ c₂ ≤ level16, ∀ W ∈ 𝒰, ∃ c' ≤ c₂, PureShimuraBounds2.Setup6.TrdegTowerFormula S D' W c' := ⟨_, le_rfl, r1⟩
+  obtain ⟨c₂, _, r1⟩ : ∃ c₂ ≤ level16, ∀ W ∈ 𝒰, ∃ c' ≤ c₂, PureShimuraBounds2.Setup6.KillingProjectionExponent S D' W c' := ⟨_, le_rfl, r1⟩
   have hPerP := fun P (m : P ∈ PP) => exists_bounded_special_vector hDist7.hundred_le_lam overflow_le_bucket_capacity minLie t1 hDist7 p0 le_rfl (smul_of_isIntegral P m).1
   generalize h3 : PureShimuraBounds2.A 40 R₀ = c₃ at hPerP
   replace h3 : c₃ ≤ PureShimuraBounds2.A 40 level16 := h3.ge.trans ((ack_mono_right 6).iterate 40 lR)
@@ -201,11 +201,11 @@ theorem exists_bound_exponent (hCombined3 : IntegralScalingHeightBound) (overflo
 end PureShimura2.GeometricPointStabilizers.R
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT Siegel2.FrobeniusProjectiveFiltration
-open hPowDiv2 (hMem8)
-theorem rational_matrix_height_bound {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 level16) {m n : ℕ} {β : LinearGroup.weights5 m n ℚ} (h : PureShimuraBounds2.ReducedFourVertexData level16 β) : ∃ B ≤ PureShimuraBounds2.A 1 level16, hScaled3 B (hMem8 β) :=
+open SubdataAndModularForms (hMem8)
+theorem rational_matrix_height_bound {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) {m n : ℕ} {β : LinearGroup.weights5 m n ℚ} (h : PureShimuraBounds2.ReducedFourVertexData level16 β) : ∃ B ≤ PureShimuraBounds2.A 1 level16, hScaled3 B (hMem8 β) :=
   ⟨_, PureShimuraBounds2.Setup6.toPoint2 (j := 0) exists_model_with_given_periods le_rfl, _, level16.factorial_pos, le_rfl, fun i j =>
     (PureShimuraBounds2.K.everyAtom.algebraic_height_properties level16 _ (PureShimuraBounds2.K.EqualityExpansion.height_bound_map (Rat.castHom ℂ) (h i j))).2.2.2.2.1⟩
-theorem killing_inverse_height_bound {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 level16) {D : Datum2} (h : PureShimuraBounds2.Setup6.SizeAtMost2 D level16) : ∃ B ≤ PureShimuraBounds2.A 6 level16, hScaled3 B (hMem8 (killingMatrix2 D.L ℚ)⁻¹) := by
+theorem killing_inverse_height_bound {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) {D : Datum2} (h : PureShimuraBounds2.Setup6.SizeAtMost2 D level16) : ∃ B ≤ PureShimuraBounds2.A 6 level16, hScaled3 B (hMem8 (killingMatrix2 D.L ℚ)⁻¹) := by
   refine ⟨_, (one_mul _).trans_le (PureShimuraBounds2.Setup6.killing_det_le_ack exists_model_with_given_periods h), (intCast_hasBoundedDenom_one ((killingMatrix2 D.L ℤ).det.sign • (killingMatrix2 D.L ℤ).adjugate)).isBetweenAt_of_affine (b := 1) (PureShimuraBounds2.Setup6.killing_det_natAbs_pos D) ?_⟩
   have e : killingMatrix2 D.L ℂ * ((killingMatrix2 D.L ℤ).det.sign • (killingMatrix2 D.L ℤ).adjugate).map Int.cast = ((killingMatrix2 D.L ℤ).det.natAbs : ℂ) • 1 := by
     refine (Matrix.map_mul (L := killingMatrix2 D.L ℤ) (f := Int.castRingHom ℂ)).symm.trans ?_
@@ -217,8 +217,8 @@ theorem killing_inverse_height_bound {level16 : ℕ} (exists_model_with_given_pe
   rw [Nat.cast_one, one_smul, ← Matrix.mul_one (hMem8 _), ← mul_smul_comm, ← e, ← Matrix.mul_assoc, mul_eq_one_comm.1 (killing_mul_rat_inv_eq_one D),
     Matrix.one_mul]
 theorem _root_.PureShimuraBounds2.EffectiveStabilizerBounds.reduce2 (ty : TorusDecompositionFacts) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (hCombined3 : IntegralScalingHeightBound) (m0 : FrobeniusNorm) (k : K)
-    (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (pc : hasSizeBound) (sp : BoundedSymplecticDiagonalization) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.correspondenceStabilizerBound S := fun D R₀ level16 ι _ E α β 𝒰 prodB lR ln lc a0 a2 => by
-  have exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 level16 := prodB.trans lR
+    (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (pc : hasSizeBound) (sp : BoundedSymplecticDiagonalization) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.PeriodWitnessBoundFromFactorizations S := fun D R₀ level16 ι _ E α β 𝒰 prodB lR ln lc a0 a2 => by
+  have exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16 := prodB.trans lR
   have := ln.trans lR; have := lc.trans lR
   have m : ∀ j, PureShimuraBounds2.A j R₀ ≤ PureShimuraBounds2.A j level16 := fun j => (ack_mono_right 6).iterate j lR
   have a1 := fun j => (a0 j).1.hom

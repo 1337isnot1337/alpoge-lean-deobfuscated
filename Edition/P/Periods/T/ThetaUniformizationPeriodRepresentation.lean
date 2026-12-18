@@ -28,7 +28,7 @@ theorem uniformization_of_normalized_exp (hu : IsNormalizedExponential (U := U) 
 omit [NumberField K] in
 theorem quadratic_packing_normal_form (Z : ThetaCoordinateUniformization c u k)
     {φ : AbelianVarietyArithmetic.Invariant2 (e '' K) →* Module.End ℤ (CoordinateFamily A (e.comp (algebraMap K AlgNumbers)))} (ga : Jacobian2.J.GaloisUniformization Z.Ω Z.cover φ)
-    (mor : ∀ σ P, (φ σ P).exists_morphism_of_point_map = specMap2 (σ.1 : ℂ →+* ℂ) ≫ P.exists_morphism_of_point_map) (σ : AbelianVarietyArithmetic.Invariant2 (e '' K)) :
+    (mor : ∀ σ P, (φ σ P).schemeHom = specMap2 (σ.1 : ℂ →+* ℂ) ≫ P.schemeHom) (σ : AbelianVarietyArithmetic.Invariant2 (e '' K)) :
     ∃ F, IsHolomorphicAtIdentity Z.Ω 1 F ∧ (∀ l, Z.cover l = 0 → translateWitt 1 (16 • l) F = F) ∧ ∀ n : ℕ, n ≠ 0 →
       ∃ (U : V (Fin (dim A)) →ₗ[ℝ] V (Fin (dim A))) (d : ℂ), ∀ a, Z.cover (n • a) = 0 →
         φ σ (Z.cover a) = Z.cover (U a) ∧ σ.1 (thetaChar Z.Ω (4 • a)) = d * F (4 • U a) ∧
@@ -46,7 +46,7 @@ theorem quadratic_packing_normal_form (Z : ThetaCoordinateUniformization c u k)
 
 theorem exists_period_representation4 (hu : IsNormalizedExponential (U := U) t u) (Z : ThetaCoordinateUniformization c u k) :
     ∃ X : ThetaCoverData (dim A) k (CoordinateFamily A (e.comp (algebraMap K AlgNumbers))) (Invariant2 (e '' K)), X.Ω = Z.Ω ∧ X.map = Z.cover ∧
-      ∀ σ P, (X.action σ P).exists_morphism_of_point_map = specMap2 (σ.1 : ℂ →+* ℂ) ≫ P.exists_morphism_of_point_map := by
+      ∀ σ P, (X.action σ P).schemeHom = specMap2 (σ.1 : ℂ →+* ℂ) ≫ P.schemeHom := by
   obtain ⟨φ, ga, mor, -⟩ := exists_galois_action (uniformization_of_normalized_exp hu Z)
   have hValEq : AbelianVarietyGalois.Invariant2 (e '' K) = AbelianVarietyArithmetic.Invariant2 (e '' K) := by ext; rfl
   let f := (MulEquiv.subgroupCongr hValEq).toMonoidHom

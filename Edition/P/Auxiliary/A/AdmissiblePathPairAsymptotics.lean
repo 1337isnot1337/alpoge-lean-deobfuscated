@@ -14,7 +14,7 @@ import P.Auxiliary.C.CoprimeResidueCouplings
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace GrowthScale
 open ModularEquidistribution Encoding2
@@ -161,4 +161,4 @@ theorem exists_coprime_block_actions {σ ι : Type} [Fintype σ] [DecidableEq κ
   exact hh i ω (PrimeCoordinates.digitIndex (Q b i) (idx (b, α))) (Finset.mem_image.2 ⟨α, by simpa using hb, rfl⟩)
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

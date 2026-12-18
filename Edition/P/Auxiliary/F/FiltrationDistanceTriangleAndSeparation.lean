@@ -40,12 +40,12 @@ theorem shiftOverlap_add_le2 (x y z : Filtration2 L) (r r' : ℝ) : shiftOverlap
 theorem integral_shiftOverlap_weighted_le (x y z : Filtration2 L) {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (h : s + t = 1) :
     ∫ r in Ioi (0:ℝ), shiftOverlap x z r ≤ s⁻¹ * (∫ r in Ioi (0:ℝ), shiftOverlap x y r) + t⁻¹ * ∫ r in Ioi (0:ℝ), shiftOverlap y z r := by
   have int : ∀ (x y : Filtration2 L) {s : ℝ}, 0 < s → IntegrableOn (fun r => shiftOverlap x y (s * r)) (Ioi 0) := fun x y s hs =>
-    (integrableOn_Ioi_comp_mul_left_iff (shiftOverlap x y) 0 hs).2 (by simpa using integrableOn_pair x y)
+    (integrableOn_Ioi_comp_mul_left_iff (shiftOverlap x y) 0 hs).2 (by simpa using integrableOn_shiftOverlap_Ioi x y)
   have scale : ∀ (x y : Filtration2 L) {s : ℝ}, 0 < s →
       s⁻¹ * ∫ r in Ioi (0:ℝ), shiftOverlap x y r = ∫ r in Ioi (0:ℝ), shiftOverlap x y (s * r) := fun x y s hs => by
     rw [integral_comp_mul_left_Ioi (shiftOverlap x y) 0 hs, mul_zero, smul_eq_mul]
   rw [scale x y hs, scale y z ht, ← integral_add (int x y hs) (int y z ht)]
-  refine integral_mono (integrableOn_pair x z) ((int x y hs).add (int y z ht)) fun r => ?_
+  refine integral_mono (integrableOn_shiftOverlap_Ioi x z) ((int x y hs).add (int y z ht)) fun r => ?_
   have := shiftOverlap_add_le2 x y z (s * r) (t * r)
   rwa [← add_mul, h, one_mul] at this
 
@@ -96,7 +96,7 @@ theorem integral_step_dist_eq_joint (x y : Filtration2 L) : ∫ a, dist2 (x.step
   rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun a => valDist_nonneg _ _) (integrable_step_dist x y).1,
     integral_eq_lintegral_of_nonneg_ae (.of_forall fun a => abs_nonneg _) (by fun_prop), lintegral_step_dist_eq_joint]
 
-theorem integral_sq_le_mass_mul_integral_sq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ] {f : Ω → ℝ}
+theorem sq_integral_le_mass_mul_integral_sq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ] {f : Ω → ℝ}
     (hf : MemLp f 2 μ) : (∫ ω, f ω ∂μ) ^ 2 ≤ μ.real univ * ∫ ω, f ω ^ 2 ∂μ := by
   have int := hf.integrable one_le_two
   have hQuadNonneg : ∀ t : ℝ, 0 ≤ μ.real univ * (t * t) + (-2 * ∫ ω, f ω ∂μ) * t + ∫ ω, f ω ^ 2 ∂μ := fun t => by
@@ -112,8 +112,8 @@ theorem integral_sq_le_mass_mul_integral_sq {Ω : Type*} [MeasurableSpace Ω] {�
   rw [discrim] at this
   linarith
 
-theorem integrable_step_dist_and_bound (x y : Filtration2 L) : ∫ a, dist2 (x.step a) (y.step a) ≤ √(mass2 L) * filtrationDist x y := by
-  have cs := integral_sq_le_mass_mul_integral_sq (show MemLp (fun p : ℝ × ℝ =>
+theorem integral_step_dist_le (x y : Filtration2 L) : ∫ a, dist2 (x.step a) (y.step a) ≤ √(mass2 L) * filtrationDist x y := by
+  have cs := sq_integral_le_mass_mul_integral_sq (show MemLp (fun p : ℝ × ℝ =>
       |p.1 - p.2|) 2 (jointMeasure x y) from (memLp_joint_sub x y).abs)
   simp only [sq_abs, ← filtrationDist_sq_eq_integral, jointMeasure_univ] at cs
   rw [integral_step_dist_eq_joint]
@@ -122,7 +122,7 @@ theorem integrable_step_dist_and_bound (x y : Filtration2 L) : ∫ a, dist2 (x.s
 
 theorem eq_of_filtrationDist_eq_zero {x y : Filtration2 L} (h : filtrationDist x y = 0) : x = y := by
   have zero : ∫ a, dist2 (x.step a) (y.step a) = 0 :=
-    le_antisymm (by simpa [h] using integrable_step_dist_and_bound x y) (integral_nonneg fun a => valDist_nonneg _ _)
+    le_antisymm (by simpa [h] using integral_step_dist_le x y) (integral_nonneg fun a => valDist_nonneg _ _)
   rw [integral_eq_zero_iff_of_nonneg (fun a => valDist_nonneg _ _) (integrable_step_dist x y)] at zero
   exact ext_of_dense (Measure.dense_of_ae zero) fun a ha => eq_of_valDist_eq_zero ha
 

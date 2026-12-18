@@ -67,7 +67,7 @@ theorem exists_unit_factorization (d : IsValuationAdaptedBasis k O u i) {p : MvP
   exact mul_lt_one_of_lt_of_le d.2.1 (CoordinateValuations.W.valuation_aeval_le_one d _)
 theorem sub2 {O : ValuationSubring K} (o : BoundContext.Over k O) {S : Set K} (h : ∀ a ∈ S, a ∈ O) : ∀ a ∈ Algebra.adjoin k S, a ∈ O :=
   Algebra.adjoin_le (S := { O.toSubring with algebraMap_mem' := o }) h
-theorem exists_derivation_closed_set (d : IsValuationAdaptedBasis k O u i) (o : BoundContext.Over k O) {D : σ → Derivation k K K} (f : hFLe3 u D) {θ : K} {χ : Polynomial (IntermediateField.adjoin k (range u))} (t : IsEtaleGenerator O θ χ)
+theorem exists_derivation_closed_set (d : IsValuationAdaptedBasis k O u i) (o : BoundContext.Over k O) {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations u D) {θ : K} {χ : Polynomial (IntermediateField.adjoin k (range u))} (t : IsEtaleGenerator O θ χ)
     (top : IntermediateField.adjoin (IntermediateField.adjoin k (range u)) {θ} = ⊤) (T : Finset K) (hT : ∀ a ∈ T, a ∈ O) :
     ∃ A ⊇ T, ∀ a ∈ A, a ∈ O ∧ ∀ j, D j a ∈ Algebra.adjoin k (A : Set K) := by
   classical
@@ -134,7 +134,7 @@ theorem finite_centered_places (fg : FinitelyGeneratedExtension k K) (h : ∀ O,
   have := IntermediateField.fg_top_iff.1 fg
   have := Algebra.EssFiniteType.of_comp k (IntermediateField.adjoin k (range u)) K
   have : Module.Finite (IntermediateField.adjoin k (range u)) K := Algebra.finite_of_essFiniteType_of_isAlgebraic
-  exact finite_of_encard_le_coe (CoordinateValuations.W.left_independent_input_proof h)
+  exact finite_of_encard_le_coe (CoordinateValuations.W.encard_adapted_places_le_finrank h)
 omit [Fintype σ] [DecidableEq σ] in
 open IntermediateField in
 theorem exists_generator_in_valuation_ring (O : ValuationSubring K) {θ : K} (top : adjoin (adjoin k (range u)) {θ} = ⊤) : ∃ η ∈ O, ∀ S : Set K, η ∈ S → (∀ j, u j ∈ S) → adjoin k S = ⊤ := by

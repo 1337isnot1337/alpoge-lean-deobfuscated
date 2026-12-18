@@ -18,8 +18,8 @@ theorem galois_action_criterion (K : ComplexSubfield) [NumberField K] {e : AlgNu
       (∃ a : ℂ, σ.1 ∘ f 0 = a • f 0) ∧ ∀ z, ∃ z', ∃ a : ℂ, σ.1 ∘ f z = a • f z') :
     ∃ (A : AbelianVariety3 K) (F : UniformizationData A e g) (c : importedCharts A.X (Fin m)) (T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ)),
       (∀ z, F.exp (T z) = 0 ↔ z ∈ Λ) ∧ (∀ y z, LatticeDescription e y (f z) → ∃ P, CoordinateFamily.map A e rfl P = F.exp (T z)) ∧
-        (∀ (P : GeometricPoint2 A) y z, CoordinateFamily.map A e rfl P = F.exp (T z) → (c.IsChartCoordinates P.exists_morphism_of_point_map y ↔ LatticeDescription e y (f z))) ∧
-        ∀ (P : GeometricPoint2 A) (y : Fin m → AlgNumbers) (s : absoluteGaloisGroup K), c.IsChartCoordinates P.exists_morphism_of_point_map y →
+        (∀ (P : GeometricPoint2 A) y z, CoordinateFamily.map A e rfl P = F.exp (T z) → (c.IsChartCoordinates P.schemeHom y ↔ LatticeDescription e y (f z))) ∧
+        ∀ (P : GeometricPoint2 A) (y : Fin m → AlgNumbers) (s : absoluteGaloisGroup K), c.IsChartCoordinates P.schemeHom y →
           (s • P = P ↔ ∀ i j, s.1 (y i / y j) = y i / y j) := by
   have tor : Torsion5.ThetaCoordinateProperties e Λ f := ⟨h.1, h.2, h.4, h.3, h.5, fun z n n₀ k =>
     (alg n z n₀ k).elim fun y ⟨c, _, q⟩ => ⟨c, y, q⟩⟩
@@ -36,7 +36,7 @@ theorem galois_action_criterion (K : ComplexSubfield) [NumberField K] {e : AlgNu
   have rep (z) : F.exp (T.symm.toLinearEquiv z) = u z := (hT _).trans (congrArg u (by simp))
   refine ⟨⟨B.X, B.grp, B.proper, B.integral⟩, F, ⟨c.U, c.t, c.isAffineOpen_chart, c.cover, c.one, c.inf, c.mul, c.gen⟩,
     T.symm.toLinearEquiv, fun z => ?_, fun y z ⟨a, _, q⟩ => ?_, fun P y z hP => ⟨fun k => ?_, fun ⟨a, a₀, q⟩ => ?_⟩,
-    fun P y s (k : c.FieldInequalityAt P.exists_morphism_of_point_map y) => ?_⟩
+    fun P y s (k : c.FieldInequalityAt P.schemeHom y) => ?_⟩
   · rw [rep]
     exact SetLike.ext_iff.1 hu.ker _
   · rw [rep]
@@ -47,7 +47,7 @@ theorem galois_action_criterion (K : ComplexSubfield) [NumberField K] {e : AlgNu
       ((hu.co z).smul.2 ⟨Units.mk0 a⁻¹ (inv_ne_zero a₀), (eq_inv_smul_iff₀ a₀).2 q.symm⟩)
     obtain rfl : Q = P := Torsion5.map_injective_of_injective2 B e ((Hypotheses.CoordinateFamily.ext hQ').trans (hP.trans (rep z)).symm)
     exact hQ
-  · have k' : c.FieldInequalityAt (s • P).exists_morphism_of_point_map fun i => s.1 (y i) := Torsion5.ProjectiveCoordCover.FieldInequalityAt.map c (s.1 : AlgNumbers →+* AlgNumbers) k
+  · have k' : c.FieldInequalityAt (s • P).schemeHom fun i => s.1 (y i) := Torsion5.ProjectiveCoordCover.FieldInequalityAt.map c (s.1 : AlgNumbers →+* AlgNumbers) k
     refine ⟨fun q i j => ?_, fun q => Torsion5.ProjectiveCoordCover.FieldInequalityAt.ext c (P := (s • P).hom) (Q := P.hom) k' ?_⟩
     · obtain ⟨a, ha⟩ := k.smul.1 (q ▸ k')
       rw [map_div₀, congrFun ha i, congrFun ha j]

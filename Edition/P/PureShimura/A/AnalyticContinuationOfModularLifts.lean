@@ -118,7 +118,7 @@ theorem translateWitt (a : hasFamilySizeWithAdvice D g) (m : x ∈ D.X) (m' : x'
       obtain ⟨e, e1, e2, e3, hECompat, hEFinal⟩ := (hBlockEnd D K d).2.2.2.2.2.2.2.2.2 _ (EntrywiseAnalyticAt.G.hasFamilySizeWithAdvice.c a) x m _ (t x m)
       refine ⟨e, e1, e2, e3, fun k f h => (((hBlockEnd D K e).2.2.2.2.2.2.2.2.1 e1).2 k _ f).2
         ⟨e3 ▸ h, eventuallyEq_of_mem self_mem_nhdsWithin fun z q => ?_⟩⟩
-      rw [hEFinal, one_pow, one_smul, hECompat, effective_etale_lifting_of_growth, (hcLe2 D K _ (EntrywiseAnalyticAt.G.hasFamilySizeWithAdvice.c a) z q _ (t z q)).1]; rfl
+      rw [hEFinal, one_pow, one_smul, hECompat, weightedPullback, (hcLe2 D K _ (EntrywiseAnalyticAt.G.hasFamilySizeWithAdvice.c a) z q _ (t z q)).1]; rfl
   obtain ⟨p, p1, p2, hPEq, hPCompat⟩ := u x m
   obtain ⟨q, hQLeft, hQRight, hQEq, hQCompat⟩ := u x' m'
   obtain ⟨q', s1, s2, hQPrimeStep, -, -, hQPrimeFrame⟩ := (hBlockEnd D K q).2.2.2.2.2.2.1
@@ -136,7 +136,7 @@ theorem hsAux7 (a : hasFamilySizeWithAdvice D g) (m : x ∈ D.X) (e : d.y' = g *
     (by rw [mulVec_mulVec, mul_nonsing_inv _ a.1.1, one_mulVec]) e.symm
   exact holomorphic hBlockEnd (t _ _ _ h)
 include eq_zero_of_eventually_zero_convex rk ignoreExtra hDistLe6 b2
-theorem exists_power_series_correction (B : ExpansionTermIndex 3 k θ) {ρ : ℝ} {𝒜 : Set (SquareMatrix D.n ℚ)} (n : D.n < ρ) (bounds_pull : 𝒜.Finite) (one : 1 ∈ 𝒜) (j : K.IsComponentwiseRelated c k θ θ')
+theorem exists_continuation_on_biUnion_translates (B : ExpansionTermIndex 3 k θ) {ρ : ℝ} {𝒜 : Set (SquareMatrix D.n ℚ)} (n : D.n < ρ) (bounds_pull : 𝒜.Finite) (one : 1 ∈ 𝒜) (j : K.IsComponentwiseRelated c k θ θ')
     (A : ∀ a ∈ 𝒜, padicGL D a ∧ realMatrix a *ᵥ c.y' ∈ shiftedVertexProduct D c.y' ρ ∧ K.IsComponentwiseRelated c k (translateFamily D a k θ) (translateFamily D a k θ')) (o : withinBounds K k θ θ' (shiftedVertexProduct D c.y' ρ) c.σ) :
     ∃ θ₂, EqOn θ₂ θ' (shiftedVertexProduct D c.y' ρ) ∧ withinBounds K k θ θ₂ (⋃ a ∈ 𝒜, (realMatrix a).mulVec '' shiftedVertexProduct D c.y' ρ) c.σ := by
   have := bounds_pull.to_subtype
@@ -181,7 +181,7 @@ theorem exists_mask_index_congr_one2 : ThetaAnalyticContinuation2 := fun D K k r
     | zero => exact ⟨θ', eqOn_refl _ _, by rwa [pow_zero, one_mul]⟩
     | succ m ih =>
       obtain ⟨θ₁, a, b⟩ := ih
-      obtain ⟨θ₂, u, v⟩ := exists_power_series_correction cn hBlockEnd hcLe2 eq_zero_of_eventually_zero_convex rk ignoreExtra hDistLe6 b2 B (n.trans_le (le m)) bounds_pull one (hEqOnTransfer a).1
+      obtain ⟨θ₂, u, v⟩ := exists_continuation_on_biUnion_translates cn hBlockEnd hcLe2 eq_zero_of_eventually_zero_convex rk ignoreExtra hDistLe6 b2 B (n.trans_le (le m)) bounds_pull one (hEqOnTransfer a).1
         (fun x q => ⟨(A x q).1, shiftedBall_mono (le m) (A x q).2.1, (hEqOnTransfer a).2 x q⟩) b
       exact ⟨θ₂, (u.mono (shiftedBall_mono (le m))).trans a, fun x q => v x (hACondition _ (le m) (by rwa [← mul_assoc, ← pow_succ']))⟩
   obtain ⟨ψ, e⟩ := exists_pow_eval_lower_bound fun a b => continuations_agree_on_inter hBlockEnd eq_zero_of_eventually_zero_convex (relOpen_inter (op _) (op _)) (by

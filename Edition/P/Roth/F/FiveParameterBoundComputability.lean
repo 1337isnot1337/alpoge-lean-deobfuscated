@@ -16,17 +16,17 @@ namespace ArithmeticCore.Roth2.Subspace2
 section Constants
 variable {α : Type} [Primcodable α] {N q d t u : α → ℕ}
 
-private theorem computable_kappa_of_d (hd : Computable d) : Computable fun a => discriminantHeightConstant (d a) :=
+private theorem computable_discriminantHeightConstant_of_d (hd : Computable d) : Computable fun a => discriminantHeightConstant (d a) :=
   (computable_nat_mul (computable_nat_const 16) (computable_nat_pow (computable_nat_add hd (computable_nat_const 1))
       (computable_nat_const 2))).of_eq fun _ => rfl
 
 private theorem computable_kappa_of_N_d (hN : Computable N) (hd : Computable d) :
     Computable fun a => kappa24_2 (N a) (d a) :=
-  have hCombinedBound := computable_nat_add hd (computable_nat_const 1)
+  have hDAddOneComputable := computable_nat_add hd (computable_nat_const 1)
   (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_add
-      (computable_nat_mul (computable_nat_const 16) (computable_nat_pow hCombinedBound (computable_nat_const 2)))
-      (computable_nat_mul hCombinedBound (computable_nat_pow hN (computable_nat_const 2))))
-    (computable_nat_mul hCombinedBound hN)) (computable_nat_mul (computable_nat_const 2) hN)) hd)
+      (computable_nat_mul (computable_nat_const 16) (computable_nat_pow hDAddOneComputable (computable_nat_const 2)))
+      (computable_nat_mul hDAddOneComputable (computable_nat_pow hN (computable_nat_const 2))))
+    (computable_nat_mul hDAddOneComputable hN)) (computable_nat_mul (computable_nat_const 2) hN)) hd)
         (computable_nat_const 3)).of_eq fun _ => rfl
 
 private theorem computable_kappa_aux_of_N_q_d_t (hN : Computable N) (hq : Computable q) (hd : Computable d)
@@ -40,7 +40,7 @@ private theorem computable_kappa_of_N_q_d_t (hN : Computable N) (hq : Computable
   have hn := computable_controlCount hN hq ht
   have hg := computable_maxExponent hN hq ht
   have hr := computable_rankBound hN ht
-  (computable_nat_add (computable_nat_add (computable_nat_mul (computable_kappa_of_d hd)
+  (computable_nat_add (computable_nat_add (computable_nat_mul (computable_discriminantHeightConstant_of_d hd)
     (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_add
         (computable_nat_add (computable_nat_const 2) (computable_nat_mul hn hd)) (computable_nat_mul
         (computable_nat_mul (computable_nat_add hd (computable_nat_const 2)) hg) hn))

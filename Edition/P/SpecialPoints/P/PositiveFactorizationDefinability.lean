@@ -13,9 +13,9 @@ import P.PureShimura.S.SymplecticEmbeddingOfRationalMatrices
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet.Proof4
-open PureShimura2 Matrix NormedSpace Filter Topology PureShimura2.L PureShimura2.hDivMulLe PureShimura2.hDivMulLe.SubmoduleModel PureShimura2.hDivMulLe.ProjectionRank PureShimura2.hPowDiv2.A PureShimuraBounds2.K
+open PureShimura2 Matrix NormedSpace Filter Topology PureShimura2.L PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.SubmoduleModel PureShimura2.ModularFunctionBounds.ProjectionRank PureShimura2.SubdataAndModularForms.A PureShimuraBounds2.K
 open W (realSquareMatrix FrameworkConditions)
-open hPowDiv2 (hPolar GaussianFiltrationData)
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
 variable {D : Datum2} {m n : ℕ} {Q g g' u : SquareMatrix D.n ℝ} {y : Vec2 D.n ℝ}
 
 def IsPlaneNorm (Q g g' : SquareMatrix n ℝ) : Prop := ∀ (μ : ℝ) (w : Vec2 n ℝ), gᵀ * Q = Q * g' ∧ g * g' = g' * g ∧ ((g + g') *ᵥ w = μ • w → ¬ w = 0 → 0 < μ)
@@ -31,7 +31,7 @@ theorem hProd5 (h : y ∈ D.X) (a : N.isAutomorphismMatrix D g) (k : IsPlaneNorm
     · simpa [mulVec, dotProduct] using congrArg Complex.im (congrFun e' j)
   have z : ∀ a ∈ WellFormed.consistentBlockSum (WellFormed.hcLe2 g), a ≠ 0 := fun a h e => (re a h).ne' (congrArg _ e)
   have ar := fun a h => abs_lt.1 (Complex.abs_arg_lt_pi_div_two_iff.2 (.inl (re a h)))
-  obtain ⟨Z, a1, a2⟩ := WellFormed.shiftDerivation (mem_periods_of_mem_domain h) (WellFormed.preservesLie_complexify a.2) d (ψ := Complex.log) (fun a ha b hb => (Complex.log_mul_eq_add_log_iff (z a ha) (z b hb)).2
+  obtain ⟨Z, a1, a2⟩ := WellFormed.exists_fixed_exp_ad_eigenvalue (mem_periods_of_mem_domain h) (WellFormed.preservesLie_complexify a.2) d (ψ := Complex.log) (fun a ha b hb => (Complex.log_mul_eq_add_log_iff (z a ha) (z b hb)).2
     ⟨by linarith [(ar a ha).1, (ar b hb).1], by linarith [(ar a ha).2, (ar b hb).2]⟩) (g := 1) (fun x => by simp) (mul_one _) fun a h =>
     ⟨star a, Complex.log_conj a (by linarith [(ar a h).2, Real.pi_pos]), fun v e => by
       rw [map_one, one_mulVec, ← star_smul, ← e, WellFormed.star_mulVec2, WellFormed.map_conj_complexify]⟩
@@ -150,7 +150,7 @@ theorem eventually_low_gap_top : ∀ᶠ c in atTop, HasLocalConjugatorFactorizat
     mul_eq_one_comm.1 (exp_mul_exp_neg _), fun N E a b => hO (Set.mk_mem_prod (o' 0).1 (o' 1).2) N a E b⟩
 
 omit d in
-theorem etaOfScale {F : ℕ → ℕ} (inducedMap : GroundRelation F) : LocalImmersionStatement F := fun D m ρ ψ a y z t e R b sl hBound ay al d => by
+theorem etaOfScale {F : ℕ → ℕ} (inducedMap : MonotoneWithAckermannLowerBound F) : LocalImmersionStatement F := fun D m ρ ψ a y z t e R b sl hBound ay al d => by
   have : K.BoxRow (hFrame7 b) D.L 0 := ⟨⟨sl.1, fun i j k => show _ ≤ (R : ℤ) by simpa [ad, Pi.single_apply] using sl.2 i j k⟩⟩
   have : levelPowerOperator (hFrame7 b) m 0 := ⟨hBound⟩
   have : smallCols ℝ (hFrame7 b) y 0 := ⟨ay⟩

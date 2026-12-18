@@ -90,7 +90,7 @@ theorem weights_have_small_quotient (hEstimates12 : HasDefinableGraph.BoxEstimat
   have hMono32 := hEstimates12.mon K A
   have tr := hEstimates12.trop K A
   have h1 := (hThreshold11 K A).1
-  have h2 (n) : IsRationalLogRatio A fun τ => exists_prime_valuation_of_not_integral τ.v (z.map τ.φ).b (z.map τ.φ).u n := .of_log_ratio <|
+  have h2 (n) : IsRationalLogRatio A fun τ => logSupDividedDifferenceDet τ.v (z.map τ.φ).b (z.map τ.φ).u n := .of_log_ratio <|
     tr.log _ (hMono32.sup _ _ fun q => hMono32.sup _ _ fun σ => hMono32.atom _ (al.det _ _ fun i j => al.div _ _
       (al.sub _ _ (al.atom _ (hSecondDvd _ _)) (al.atom _ (hSecondDvd _ _))) (al.sub _ _ (al.atom _ (m1 _)) (al.atom _ (m1 _)))))
   have h3 (x) : IsRationalLogRatio A fun τ => (z.map τ.φ).candidateWeight J τ.v x := by
@@ -112,7 +112,7 @@ theorem weights_have_small_quotient (hEstimates12 : HasDefinableGraph.BoxEstimat
 theorem global_height_lower_bound (ad : NormMeanDegreeAxioms) (hEstimates11 : HasDefinableGraph.BoxEstimates) (sp : HasBoundedFibers.BoxEstimates) (hProductFormula4 : ProductFormulaAxioms) (hThreshold11 : WeightsHaveSmallQuotient) (ta : DerivationDependence) (first_moment_nonneg_of_local_bounds : AuxiliaryFirstMomentNonneg)
     (hDescent14 : AdmissibleSpecialization2) : EventualGlobalHeightLowerBound := by
   intro I U K _ _ _ φ κ _ a hφ halg S F _ _ _ D J n' p A hD hn htan hmem ε hε
-  obtain ⟨h0, n, n0, h⟩ := hThreshold11 K A S D.discriminant_estimates_le_bound J hmem
+  obtain ⟨h0, n, n0, h⟩ := hThreshold11 K A S D.toAuxiliaryCoordinates J hmem
   have n1 : (0 : ℝ) < n := by positivity
   obtain ⟨C, Z, hZSpec, hC⟩ := hEstimates11.transfer I U K φ κ a hφ halg A _ h (fun L Ω _ _ _ t hB i => by
     have := hB.closed
@@ -131,7 +131,7 @@ theorem global_height_lower_bound (ad : NormMeanDegreeAxioms) (hEstimates11 : Ha
     exact (mul_nonneg n1.le (h4 (hFiniteSteps h0))).trans_eq (hMean.linear2.smul n _ (hFiniteSteps ⟨n, n0, h⟩)).symm) (n * ε) (by positivity)
   refine ⟨C / n, Z, hZSpec, hC.mono fun i hi E _ _ _ T hT => ?_⟩
   obtain ⟨h1, h2⟩ := hi E T hT
-  have h3 : HasFinitePlaceSupport T fun v => (D.discriminant_estimates_le_bound.map (φ i)).volumeDeficit2 J v := h1.subset fun v hvMem => mul_ne_zero n1.ne' hvMem
+  have h3 : HasFinitePlaceSupport T fun v => (D.toAuxiliaryCoordinates.map (φ i)).volumeDeficit2 J v := h1.subset fun v hvMem => mul_ne_zero n1.ne' hvMem
   refine ⟨h3, le_of_mul_le_mul_left (le_of_eq_of_le ?_ (h2.trans_eq ((hProductFormula4 E T).2.2.1 _ n h3).2)) n1⟩
   field_simp
 

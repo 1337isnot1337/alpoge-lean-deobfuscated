@@ -31,7 +31,7 @@ def rescaledSpreadBoundStatement : Prop := ∀ d N₀ J : ℕ, ∃ A : ℝ, 0 �
   ∃ (c : Fin g → ∀ w, Matrix (Fin (dim g w)) (Fin (dim g w)) F) (q : F),
     IsShortOffDiagonal g n₀ n₁ c q (A * (B + ht b + logAbsDiscriminant2 F + 1)) ∧ ∀ (v : AbsoluteValue Qbar ℝ) (l : FinitePlace F) (t : ℝ),
       IsNonarchimedean v → 0 < t → (∀ a : F, v (up a) = l a ^ t) →
-        (2 * g - 2) * exists_prime_valuation_of_not_integral v b u r ≤ t * (R l * logAbsNorm l + (2 * g - 2) * (P.ramificationIndex l - Real.log (l N₀.factorial))) ∨
+        (2 * g - 2) * logSupDividedDifferenceDet v b u r ≤ t * (R l * logAbsNorm l + (2 * g - 2) * (P.ramificationIndex l - Real.log (l N₀.factorial))) ∨
         v (N₀.factorial : Qbar) = 1 ∧ ∃ k, HasRescaledSpreadBound v X b n₀ n₁ (changeBasisFamily e (c k)) (up q) J u
           (t * (R l * logAbsNorm l + (2 * g - 2) * (P.ramificationIndex l - Real.log (l N₀.factorial))))
 
@@ -163,7 +163,7 @@ theorem rescaled_spread_bound_of_gain (pl : PlaceProperties) (hAtom2 : PointPrer
     (mul_nonneg hχ (sub_nonneg.2 κ.alpha_le_one)) (mul_nonneg zero_le_three κ.z_nonneg)) h) hn.le
   have e1 : v (up (P.π l / P.p l)) = Real.exp (t * P.ramificationIndex l) := by
     rw [e, PrimeUniformizerData.ramificationIndex, Real.rpow_def_of_pos (by rw [map_div₀]; exact div_pos (P.place_uniformizer_pos l) (P.place_prime_pos l)), mul_comm]
-  have all : exists_prime_valuation_of_not_integral v b u 1 ≤ t * (P.ramificationIndex l + logAbsNorm l) := by
+  have all : logSupDividedDifferenceDet v b u 1 ≤ t * (P.ramificationIndex l + logAbsNorm l) := by
     refine p1 _ (by positivity) fun a π => ?_
     have e2 : v (P.p l) = Real.exp (-(t * (P.ramificationIndex l + logAbsNorm l))) := by
       have := e (P.p l)
@@ -190,7 +190,7 @@ theorem rescaled_spread_bound_of_gain (pl : PlaceProperties) (hAtom2 : PointPrer
   swap
   · have h1 := hS0Bound l hMem166 v ha
     have h2 := hAtom2.unit F P s r b u η v l hLevel31.points hmo ha h1
-    have h3 : exists_prime_valuation_of_not_integral v b u r ≤ t * P.ramificationIndex l := p2.trans (p1 _ (by positivity) fun a π => by
+    have h3 : logSupDividedDifferenceDet v b u r ≤ t * P.ramificationIndex l := p2.trans (p1 _ (by positivity) fun a π => by
       by_cases hπ : π.1 = π.2
       · simp [dividedDifference4, hπ, (Real.exp_pos _).le]
       · rw [dividedDifference4, map_div₀, h1.2 _ _ hπ, div_one, ← e1, sub_eq_add_neg]
@@ -207,7 +207,7 @@ theorem rescaled_spread_bound_of_gain (pl : PlaceProperties) (hAtom2 : PointPrer
   have h5 := mul_le_mul_of_nonneg_right (hν l c1).2 (mul_pos ht hn).le
   have hAlphaNonneg := mul_nonneg (sub_nonneg.2 (ν l).alpha_le_one) (mul_pos ht hn).le
   have h7 := mul_le_mul_of_nonneg_left p2 hχ
-  have hMaxLe : max (t * P.ramificationIndex l) (exists_prime_valuation_of_not_integral v b u 1 - (ν l).α * (t * logAbsNorm l)) ≤ t * P.ramificationIndex l + (1 - (ν l).α) * (t * logAbsNorm l) :=
+  have hMaxLe : max (t * P.ramificationIndex l) (logSupDividedDifferenceDet v b u 1 - (ν l).α * (t * logAbsNorm l)) ≤ t * P.ramificationIndex l + (1 - (ν l).α) * (t * logAbsNorm l) :=
     max_le (by linarith) (by linarith)
   have hMulLeLeft := mul_le_mul_of_nonneg_left hMaxLe hχ
   rw [SpreadIndex.rescalingBound] at h5

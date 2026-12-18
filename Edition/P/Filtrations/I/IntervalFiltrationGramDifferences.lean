@@ -30,17 +30,17 @@ theorem val_inf_interval_projection (T : Icc b a) (U : L) : val (T ⊓ intervalP
   linarith
 
 theorem gram_indicator_interval_filtration (T : Icc b a) (x : Filtration2 L) : pairing2 (indicator2 T)
-    (upper_companion b a x) = pairing2 (indicator2 T.1) x - pairing2 (indicator2 b) x := by
+    (restrictInterval b a x) = pairing2 (indicator2 T.1) x - pairing2 (indicator2 b) x := by
   simp only [inner_indicator_eq_integral]
   rw [← integral_sub (integrable_centered_val_inf_step _ x) (integrable_centered_val_inf_step _ x)]
   refine integral_congr_ae (.of_forall fun c => ?_)
   have h := val_inf_interval_projection T (x.step c)
   have h' := CompleteValuedLattice.val_Icc T
   dsimp only
-  rw [show (upper_companion b a x).step c = intervalProjection b a (x.step c) from rfl]
+  rw [show (restrictInterval b a x).step c = intervalProjection b a (x.step c) from rfl]
   split_ifs <;> linarith
 
-theorem degree_restrict (x : Filtration2 L) : (upper_companion b a x).mean2 = pairing2 (indicator2 a) x - pairing2 (indicator2 b) x := by
+theorem degree_restrict (x : Filtration2 L) : (restrictInterval b a x).firstMoment = pairing2 (indicator2 a) x - pairing2 (indicator2 b) x := by
   rw [← inner_indicator_top, gram_indicator_interval_filtration]
   rfl
 

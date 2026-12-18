@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FinitenessEstimates.Ab
 open PureShimuraBounds2.H PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 variable {s : Sc} {D : Datum2} {c c₁ c₂ i j : ℕ}
 open Matrix PureShimura2.Datum2 PureShimura2.H
 open PureShimura2.L hiding arithmeticAction_one_apply arithmeticAction_mul_apply
@@ -72,7 +72,7 @@ theorem of_components (lv : F.CanonicalHeights2) (eq : heightComparison3) (un : 
         exact this
       have := (h _ (realSpan_mul_mem_of_stable (st γ) _ (hStabConjugates _ (intCast_mem_realSpan mem_twoSidedOrbit_self)))).mul_left m'
       rw [castReal_mul, castReal_mul, pairAd_apply, ← mul_assoc, ← mul_assoc, mul_assoc _ _ (toReal2 (ρ false γ).1.1), endoRange, mul_one,
-        mul_assoc (toReal2 (ρ false γ).1.1), sub_mul, mul_assoc (ad D.L ℝ _), m768693, mul_one, ← ad_action_eq_conj lv, ← ad_sub, ← ad_action_eq_conj lv] at this
+        mul_assoc (toReal2 (ρ false γ).1.1), sub_mul, mul_assoc (ad D.L ℝ _), toReal2_mul_inv_eq_one, mul_one, ← ad_action_eq_conj lv, ← ad_sub, ← ad_action_eq_conj lv] at this
       exact this
     · rw [mulVec_sub, ad_mulVec_self, zero_sub, neg_eq_zero] at k
       have e1 := ((eq _ hn.1).2 _ (PrimeFiltrationFamily.arithmetic_action_mem_domain (isAut_unipotent_real lv _) hn.1)).1 k
@@ -89,7 +89,7 @@ theorem of_components (lv : F.CanonicalHeights2) (eq : heightComparison3) (un : 
 theorem bound_doubling_of_energy_minimal (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (defectIdeal : latticeIndexConst D c) : transferConst2 D (2 * c) := by
   refine fun G _ ρ 𝒯 _ B F _ hB s hs τ hτ U N v U' N' ha p ⟨x, hxMem, hxSpec⟩ ha' hd hN hn => ?_
   have hDiagonalCondition : ∀ {U y}, D.TorsionMatrixCompatibility U y → D.IsAdmissibleExtension (commutatorPreimage D U U) y := fun o => ⟨o.1, commutatorPreimage_isSub, mem_commutatorPreimage_iff2.2 o.2.2⟩
-  obtain ⟨W, le, mem, hWSpec⟩ := normalize_with_positions lv F hs (hDiagonalCondition (compatible_of_admissible ha.1))
+  obtain ⟨W, le, mem, hWSpec⟩ := exists_le_and_torsionMatrixCompatibility lv F hs (hDiagonalCondition (compatible_of_admissible ha.1))
   obtain ⟨V, hVLe, hVCondition, hLower⟩ := (minLie D W _).1 (hWSpec s hs)
   have pf := ((minLie D V _).2 hVCondition).2.1
   have hInfLeReduceV : project2 W ⊓ D.pp (s false) ≤ project2 V := (Submodule.eq_of_le_of_finrank_le (inf_le_inf_right _ (lie_image_span_mono hVLe)) (by

@@ -184,7 +184,7 @@ theorem Setup2.good_combined_point_of_boxSum {ν : Type} [Fintype ν] [Decidable
   refine ⟨w.firstMoment_boxSum_eq_zero s _ fun i hi => ((J i).outputNode _ (hDataZ i hi)).mean2,
     Setup2.PathApproximation.mono w primeWitness hTwoSLeG hHeightBoundLeG (by linarith), ?_⟩
   have hMostOnSet := PrimeWeights2.forMostGoodPrimes_finset_conj (ω := sc.ω) s (fun _ => ε₀)
-    (fun i P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n), w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.right_independent_of_basis_change (e i).2) (Z i o)) →
+    (fun i P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n), w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.galoisConjugateBasis (e i).2) (Z i o)) →
       dist (w.reduce2 P ((J i).Y (Z i))) (w.toBase5.cone2 P sc.n (a (e i)) E) ≤ e₀)
     fun i hi => (J i).names (Z i) (hDataZ i hi)
   simp only [Finset.sum_const, nsmul_eq_mul] at hMostOnSet
@@ -195,7 +195,7 @@ theorem Setup2.good_combined_point_of_boxSum {ν : Type} [Fintype ν] [Decidable
   rintro P _ ⟨hn, hm⟩ E hE
   have hENondeg4 := w.nondegenerate_component_of_residues hE
   have hci := w.boxSum_cone_reindex_eq_univ P sc.n a ha E hE.1 s e he ha0
-  have hGatherError : ∀ i ∈ s, prob (fun o => E (e i) o ≠ w.primePowerReduction P sc.n (lift2 (w.right_independent_of_basis_change (e i).2) (Z i o))) ≤ sc.τ := by
+  have hGatherError : ∀ i ∈ s, prob (fun o => E (e i) o ≠ w.primePowerReduction P sc.n (lift2 (w.galoisConjugateBasis (e i).2) (Z i o))) ≤ sc.τ := by
     intro i hi
     have h1 := hE.2 (e i).1 (e i).2
     rw [hV i hi] at h1

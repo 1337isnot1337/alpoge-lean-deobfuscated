@@ -14,7 +14,7 @@ open Set Siegel2.F Siegel4.FiniteIndexZilberPink Siegel2.CountableSubfieldClosur
 open MvPolynomial (C eval isHomogeneous_X isHomogeneous_C_mul_X)
 
 variable {A κ B : Type} {Y V : Set A} {θ : A → κ → ℂ} {c δ w : ℕ}
-theorem encard_image_le_of_count (h : SeparatedCountBound θ c V) (f : A → B) (k : ∀ p ∈ V, ∀ q ∈ V, Siegel2.Orthogonal2 (θ p) (θ q) → f p = f q) : (f '' V).encard ≤ c := by
+theorem encard_image_le_of_count (h : SeparatedCountBound θ c V) (f : A → B) (k : ∀ p ∈ V, ∀ q ∈ V, Siegel2.NonzeroScalarProportional (θ p) (θ q) → f p = f q) : (f '' V).encard ≤ c := by
   obtain ⟨s, l, b⟩ := exists_subset_bijOn V f
   rw [← b.image_eq, b.injOn.encard_image]
   by_contra n
@@ -53,15 +53,15 @@ theorem optimalCount_holds : OptimalCountReduction := fun aut isAut_one_add_ad_g
   replace hT : T ⊆ formsOver θ K := fun f u => let ⟨k, P, a, b, d⟩ := hT u; ⟨k, P, a, fun m => hClosureLeK (b m), d⟩
   obtain ⟨-, a3, hGrowthConclusion⟩ := hGrowthBound A κ X θ 𝒯 specialSet sp hKernelTestBounds ζ M S
   have hSubspaceOverK := (p2 A κ X θ 𝒯 M).2 (S.sub X S.top).2 K hKAlgClosed
-  have hMemOwnFiber : ∀ p ∈ X, p ∈ Siegel2.F.compare_of_coordinate_dependence X θ K p := fun p u => ⟨u, fun _ _ h => h⟩
+  have hMemOwnFiber : ∀ p ∈ X, p ∈ Siegel2.F.pointClosureOver X θ K p := fun p u => ⟨u, fun _ _ h => h⟩
   choose t ht using (aut K hKCountable).2
-  refine encard_le_card_mul_of_cover (S := fun i => Siegel2.F.compare_of_coordinate_dependence X θ K '' {p ∈ {x ∈ V | ∀ l, θ x (i.2.2 l) = t i.1 l * θ x i.2.1} |
+  refine encard_le_card_mul_of_cover (S := fun i => Siegel2.F.pointClosureOver X θ K '' {p ∈ {x ∈ V | ∀ l, θ x (i.2.2 l) = t i.1 l * θ x i.2.1} |
     ¬ Siegel2.F.IsOptimalAt X θ sp {x ∈ V | ∀ l, θ x (i.2.2 l) = t i.1 l * θ x i.2.1} p}) (fun i => encard_image_le_of_count (h _ (eval2 M.ne v _ _ _)) _ fun p a q b r =>
       (((hGrowthConclusion (.refl ℂ) rfl).2 p q ⟨subset_of_closed3 hVRepresentation a.1.1, subset_of_closed3 hVRepresentation b.1.1, r⟩).2 K fun _ _ => rfl).1.symm) fun W w => ?_
   obtain ⟨p, m, l⟩ := (p2 A κ X θ 𝒯 M).1 W K w.1 (countable_coe_iff.1 hKCountable)
   have hFiberAux := subset_of_closed3 w.1.1 m
-  have lw : Siegel2.F.compare_of_coordinate_dependence X θ K p = W := by_contra fun n => by
-    have lt : W ⊂ Siegel2.F.compare_of_coordinate_dependence X θ K p := lt_of_le_of_ne l (Ne.symm n)
+  have lw : Siegel2.F.pointClosureOver X θ K p = W := by_contra fun n => by
+    have lt : W ⊂ Siegel2.F.pointClosureOver X θ K p := lt_of_le_of_ne l (Ne.symm n)
     have h1 := w.2.2 _ (hSubspaceOverK p hFiberAux).1 lt fun x u => e.superset ⟨u.1, fun f k => u.2 f (hT k) ((e.subset (w.2.1 m)).2 f k)⟩
     have h4 := (N W w.1).2 _ (hSubspaceOverK p hFiberAux).1 lt
     rw [(a3 K hKAlgClosed p hFiberAux).2 W m l, (a3 K hKAlgClosed p hFiberAux).2 _ (hMemOwnFiber p hFiberAux) subset_rfl] at h1
@@ -75,7 +75,7 @@ theorem optimalCount_holds : OptimalCountReduction := fun aut isAut_one_add_ad_g
   have c1 : θ q c₀ ≠ 0 := by rw [hθ]; exact mul_ne_zero a0 ((map_ne_zero σ).2 c0)
   have hCoordsEqT : ∀ i, Siegel2.F.embed2 θ c₀ q (j i) = t _ i := fun i => Eq.trans (by
     simp only [Function.comp, Siegel2.F.embed2, hθ, map_div₀]; exact mul_div_mul_left _ _ a0) (hSigmaSpec10 i)
-  obtain rfl : Siegel2.F.compare_of_coordinate_dependence X θ K q = W := (((hGrowthConclusion σ (hSigmaSpec ζ hZetaMemK)).2 p q hQOrbit).2 K hSigmaSpec).1.trans lw
+  obtain rfl : Siegel2.F.pointClosureOver X θ K q = W := (((hGrowthConclusion σ (hSigmaSpec ζ hZetaMemK)).2 p q hQOrbit).2 K hSigmaSpec).1.trans lw
   have hImageConclusion := hImageCondition A κ X θ 𝒯 specialSet sp hKernelTestBounds ζ M S K hKCountable hKAlgClosed V ⟨T, hT, e⟩ q hQOrbit.2.1 w c₀ j c1 ((funext hCoordsEqT : Siegel2.F.embed2 θ c₀ q ∘ j = _) ▸ ht _)
   simp only [hCoordsEqT] at hImageConclusion
   exact ⟨⟨⟨_, Nat.lt_succ_of_le (hGrowthWitness _ X (subset_of_closed3 w.1.1))⟩, c₀, j⟩, q, ⟨⟨w.2.1 (hMemOwnFiber q hQOrbit.2.1), fun i =>

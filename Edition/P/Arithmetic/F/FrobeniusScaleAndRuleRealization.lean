@@ -10,7 +10,7 @@ import P.Arithmetic.I.InfiniteDepthScalingConclusion
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.HasUniformCoordinateApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial E E.InfiniteDepthScaling E.PreliminaryApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial E E.InfiniteDepthScaling E.PreliminaryApproximation
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 theorem exists_edge_slope_lower_bound {Q J : ℝ} {K : ℕ} (hQ : 2 ≤ Q) (hK : 0 < K) (hProdLe4 : K ≤ Q ^ 6) (hIndexJ : Q ^ (200 * K) ≤ J) :
@@ -67,7 +67,7 @@ theorem lifted_constraints_of_frobenius_data (hL : FrobeniusDataAtScale) {T : Ru
     (hyp : LiftedConstraints.satisfiesStageHypotheses T s m) (hn : T.n ≤ a) (hIndexJ : (poweredCubicBound a m : ℝ) ≤ J) :
     LiftedConstraints.liftedModelPrimeRealization T s m (poweredCubicBound a m) J := by
   obtain ⟨witness⟩ := G.bounded_plane_model_exists2
-  obtain ⟨A⟩ := cone_input_of_imported_model witness
+  obtain ⟨A⟩ := nonempty_arithmeticModel_of_imported witness
   obtain ⟨d⟩ := degreeTheory_nonempty A
   obtain ⟨-, n0, hQ, hHypTail⟩ := stageHypotheses_bounds hyp
   have mono := scale_exponent_mono hn
@@ -90,9 +90,9 @@ theorem lifted_constraints_of_frobenius_data (hL : FrobeniusDataAtScale) {T : Ru
     refine le_trans (le_of_eq ?_) (Nat.cast_le.2 hConstLe)
     push_cast
     norm_num
-  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (contains_special_linear_of_bounds hT hK hHolomorphicLog) hQ hHypTail hTSpec
+  obtain ⟨s₁, s₂⟩ := scaling_reduction_steps.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (contains_special_linear_of_bounds hT hK hHolomorphicLog) hQ hHypTail hTSpec
   obtain ⟨S, num, hNumSpec, sizes⟩ := hL d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK hHolomorphicLog s₁ s₂
-  exact stage_constraints_of_preliminaries infinite_depth_scaling_laws slope_one_ingredients ⟨num, hNumSpec, hQ, n0, hHypTail, hTSpec, sizes⟩ hyp
+  exact stage_constraints_of_preliminaries infinite_depth_scaling_laws scaling_reduction_steps ⟨num, hNumSpec, hQ, n0, hHypTail, hTSpec, sizes⟩ hyp
     (Nat.pow_le_pow_right (by omega) (by omega))
 
 open LiftedConstraints in

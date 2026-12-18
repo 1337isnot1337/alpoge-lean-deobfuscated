@@ -17,8 +17,8 @@ open Siegel2.F (embed2)
 open PureShimura2.FunctionalTranscendence (ActionDatum ThetaCoordinateChange ParameterFiberPair StepFiber IsEquivariantSheetCover actFiber act5 SubFamily Point3)
 variable (D : Datum2)
 def Eqv (κ : ℝ) (y y' : Vec2 D.n ℝ) : Prop := ∀ x, x ⬝ᵥ D.twistedKillingForm y' *ᵥ x ≤ κ * (x ⬝ᵥ D.twistedKillingForm y *ᵥ x) ∧ x ⬝ᵥ D.twistedKillingForm y *ᵥ x ≤ κ * (x ⬝ᵥ D.twistedKillingForm y' *ᵥ x)
-def IsSubalgebraAdmissible (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) : Prop := D.IsAdmissibleExtension U y ∧ ∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' ∈ D.partner y
-def Small2 (y : Vec2 D.n ℝ) (Y : ℝ) : Prop := ∃ (U : ShiftedBaseIndex D.n) (X : ℕ), U ≠ ⊥ ∧ D.IsMinimalLie U y ∧ U ≤ D.partner y ∧ D.PrimePowerOrbitLocalSpec U X ∧ (X : ℝ) ≤ Y
+def IsSubalgebraAdmissible (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) : Prop := D.IsAdmissibleExtension U y ∧ ∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' ∈ D.partner y
+def Small2 (y : Vec2 D.n ℝ) (Y : ℝ) : Prop := ∃ (U : RationalSubspace D.n) (X : ℕ), U ≠ ⊥ ∧ D.IsMinimalLie U y ∧ U ≤ D.partner y ∧ D.PrimePowerOrbitLocalSpec U X ∧ (X : ℝ) ≤ Y
 def HasTaggedMatrixLimit (β : ℂ → Vec2 D.n ℝ) (b : Vec2 D.n ℝ) : Prop := b ∈ D.X ∧ Tendsto (fun y : ℝ => β (y * I)) atTop (𝓝 b)
 def SourceCodeIndex (β : ℂ → Vec2 D.n ℝ) : Prop := ∃ B : ℝ, ∃ᶠ y : ℝ in atTop, ∃ γ ∈ D.level2 3, ‖act2 γ (β (y * I))‖ ≤ B
 structure pairConsistencyIndicator (g : ActionDatum) where

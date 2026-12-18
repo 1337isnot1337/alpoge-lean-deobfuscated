@@ -1,7 +1,7 @@
 /- Reading edition
-Control the square of the logarithmic radius by a linear function of the exponent.
-Bound the auxiliary height above and below by powers of two, then use these estimates
-to prove the height bound needed for the prime-selection cutoff.
+From 6b ≤ 2^x, bound the squared logarithmic radius by 8x + 26. Bounds on the
+auxiliary height then turn the size estimate and polynomial growth of L at the
+chosen depth into a power-of-two bound for the cutoff.
 -/
 
 import P.PrimeSelection.L.LiftBoundReductionStatements
@@ -66,7 +66,7 @@ theorem auxiliaryHeight_upper {c n E j : ℕ} (hj : 2 ≤ j) (hc : c ≤ 2 ^ 17 
     ring
   omega
 
-theorem height_bound : HeightBound := by
+theorem height_bound : CutoffPowerBound := by
   intro hS L K j hj hK hL
   have hk := hS j hj
   have hn : 65 ≤ AbcCriteria.depth j + 1 := Nat.succ_le_succ ((show 64 = 2 ^ 6 from rfl).trans_le
@@ -85,10 +85,10 @@ theorem height_bound : HeightBound := by
   rw [ha]
   rw [mul_assoc] at hk
   have hMulSixtyFiveLe : j * 65 ≤ j * n := Nat.mul_le_mul_left j hn
-  have hKPowBound := pow_le_two_pow_mul_of_le hk 8
+  have hSizePowEightLe := pow_le_two_pow_mul_of_le hk 8
   have hX : 2 * (1000 * k ^ 8) + 2 ≤ 2 ^ (385 * (j * n)) :=
     le_two_pow_of_le (add_le_two_pow_succ (mul_le_two_pow_add (show 2 ≤ 2 ^ 1 by norm_num) (mul_le_two_pow_add
-        (show 1000 ≤ 2 ^ 10 by norm_num) hKPowBound))
+        (show 1000 ≤ 2 ^ 10 by norm_num) hSizePowEightLe))
       (show 2 ≤ 2 ^ 1 by norm_num) (by omega)) (by omega)
   have hR : AbcCriteria.amplificationFactor a 2 n (1000 * k ^ 8) ≤ 2 ^ (1068999085 * (j * n * (j * n))) := by
     have h₁ : (2 * 2 + 3) * a * n ≤ 126210 * (j * n) :=
@@ -113,7 +113,7 @@ theorem height_bound : HeightBound := by
   have hW : j * U + 300 * U ≤ (j * U + 300 * U) * K := Nat.le_mul_of_pos_right _ hK
   rw [mul_assoc] at hGrowthAtScaledInput
   refine le_two_pow_of_le (add_le_two_pow_succ (pow_le_two_pow_mul_of_le (mul_le_two_pow_add (mul_le_two_pow_add
-      (show 10 ^ 4 ≤ 2 ^ 14 by norm_num) hKPowBound)
+      (show 10 ^ 4 ≤ 2 ^ 14 by norm_num) hSizePowEightLe)
     (add_one_le_two_pow_succ (mul_le_two_pow_add (add_one_le_two_pow_succ hGrowthAtScaledInput) hR))) 2)
         (show 2 ≤ 2 ^ 1 by norm_num) (by omega)) ?_
   rw [e₁]

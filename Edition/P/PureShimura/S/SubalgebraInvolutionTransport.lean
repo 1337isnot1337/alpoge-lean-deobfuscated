@@ -7,14 +7,14 @@ import P.PureShimura.C.CongruenceIntertwiningBoxSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SameWeightHeightLe
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.GaloisTransferData Submodule
+namespace PureShimura2.ModularFunctionBounds.SameWeightHeightLe
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.GaloisTransferData Submodule
 open scaleFactor5.SpanProjection (IsAdCompatible basePoint_mem restrictedStabilizer hxBound3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions approxClosure)
 open N.A (cartanInnerProduct IsZeroWeightSupported cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm mk_eq_of_eventuallyEq)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm mk_eq_of_eventuallyEq)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 section
 variable {D₀ H₀ D H : Datum2} {t₀ : SquareMatrix D₀.n ℚ} {φ₀ : Matrix (Fin D₀.n) (Fin H₀.n) ℚ} {backMap : Matrix (Fin H₀.n) (Fin D₀.n) ℚ} {c₀ : Vec2 D₀.n ℝ}
   {q : ℚ} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ} {l π : SquareMatrix D.n ℚ} {N X : ℕ} {φ : Matrix (Fin D.n) (Fin H.n) ℚ}
@@ -39,7 +39,7 @@ theorem EmbeddingData.componentInterval : ∀ ω ∈ boundedIntegralGeneratorDat
   obtain ⟨ω', w', e⟩ := Y.S.lieCenter.1 ω w
   rw [← Matrix.mul_assoc, e, Matrix.mul_assoc, Matrix.mul_assoc, adjoin_eq_ev Y.q0.ne' Y.p (GaloisTransferData.slotOf w).killingMatrix2 (GaloisTransferData.slotOf w').killingMatrix2 e]
 theorem EmbeddingData.xs2 : ∃ R : ℕ, c₀ ∈ span ℝ (scaledOrbitSet D₀ t₀ R) := by
-  have : c₀ ∈ project2 (PureShimura2.N.hBound6.hbStep (transport2 D₀ t₀)) := mem_real_span_iff_rho_add_central.2 fun f => ⟨(realMatrix_mulVec_cast _ _).trans (congrArg countable_algebraicClosure_rat ((functional_comp_realMatrix_mulVec f _ _).symm.trans (congrArg _ Y.hCombined3))),
+  have : c₀ ∈ project2 (PureShimura2.N.NilpotentOrbitDegeneration.hbStep (transport2 D₀ t₀)) := mem_real_span_iff_rho_add_central.2 fun f => ⟨(realMatrix_mulVec_cast _ _).trans (congrArg countable_algebraicClosure_rat ((functional_comp_realMatrix_mulVec f _ _).symm.trans (congrArg _ Y.hCombined3))),
     fun a e => lie_eq_zero_comm (ad_mulVec_mem_of_generators (W := ⊥) (fun a e => (ad_cast_mulVec_cast _ a).trans ((congrArg countable_algebraicClosure_rat ((functional_comp_ad_mulVec f c₀ a).symm.trans (congrArg _ (Y.hSpec12
       ((realMatrix_mulVec_cast _ a).trans (congrArg countable_algebraicClosure_rat e)))))).trans (funext fun i => by simp [countable_algebraicClosure_rat]))) a (mem_eqLocus_of_mulVec_eq e))⟩
   clear Y
@@ -183,7 +183,7 @@ theorem exists_transported_embedding (Y : EmbeddingData D₀ H₀ t₀ φ₀ bac
       Matrix.mul_assoc _ φ, ← c1 ω w, Matrix.mul_assoc])
   generalize ψ * ι * φ₀ = ι' at hMulEq
   have hMulVecEq : ∀ u, φ *ᵥ ι' *ᵥ u = ι *ᵥ φ₀ *ᵥ u := fun u => by rw [mulVec_mulVec, hMulEq, mulVec_mulVec]
-  have hg : ∀ P : ShiftedBaseIndex H.n, (∀ ω ∈ boundedIntegralGeneratorData D, ∀ x, (ψ * ω * φ) *ᵥ ι' *ᵥ x ∈ P) → ∀ v, v ∈ P := fun P h v =>
+  have hg : ∀ P : RationalSubspace H.n, (∀ ω ∈ boundedIntegralGeneratorData D, ∀ x, (ψ * ω * φ) *ᵥ ι' *ᵥ x ∈ P) → ∀ v, v ∈ P := fun P h v =>
     f1 v ▸ gen b (P := P.comap ψ.mulVecLin) (fun ω w x => show ψ *ᵥ _ ∈ P by
       rw [← f1 (ψ *ᵥ _), mulVec_mulVec _ φ, hxPi.modularAction w, ← mulVec_mulVec, ← hMulVecEq]
       simpa only [← mulVec_mulVec] using h ω w _) (φ *ᵥ v)
@@ -225,4 +225,4 @@ theorem exists_transported_embedding (Y : EmbeddingData D₀ H₀ t₀ φ₀ bac
     inj (mulVec_injective_of_ne_zero s w z (by rw [e, e, r2 _ (r1 u)]) : φ *ᵥ ρ *ᵥ u = φ *ᵥ u) ▸ r1 u
   rw [← r2 u m, ← e, z, zero_mulVec, mulVec_zero]
 
-end PureShimura2.hDivMulLe.SameWeightHeightLe
+end PureShimura2.ModularFunctionBounds.SameWeightHeightLe

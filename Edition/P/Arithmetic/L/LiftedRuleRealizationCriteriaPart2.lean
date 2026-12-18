@@ -68,7 +68,7 @@ def weightedRuleInequality : Prop := ∀ (T : ArithmeticCore.RuleSystem) (s : In
 def deriveWeightedRuleInequality : Prop := rulePieceFiniteIndexBound → supportedPsiLowerBound → falseLiftAtomBoundsAndSupport → trueThresholdAtomBoundsAndSupport → liftedAtomCountBound → liftedEvalLeM → evalMLeSingle → ruleJoinCountAndPieceBounds → wellFormedRuleBounds → ruleJoinEvalLowerBounds → weightedRuleInequality
 
 def mappedLiftEvaluationIdentity : Prop := ∀ (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p)
-  (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ),
+  (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ),
   (∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0) → ∀ (b : Bool) (x : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)),
   G.evalConstraintExpr s ζ E σ y' x =
     ((up T s b x).map (G.StageDatum.map fun v : CoordinateFamily T => fun l => ((y' v.1 l : ℤ) : ZMod (p ^ T.n)))).eval (G.stageSubspace ζ E σ)
@@ -87,7 +87,7 @@ def relativeValuePerturbationBound : Prop := ∀ {L₁ L₂ : Type} [Lattice L�
   |ValuedLattice.rel a b - ValuedLattice.rel a' b'| ≤ α + β
 def ruleRelativeApproximationBounds : Prop := ∀ (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) (m : ℕ) (dp : T.V → T.ι → ℝ) (w : ℕ) (ε : ℝ)
   (L : LatticeModel2 T s m dp w ε), satisfiesStageHypotheses T s m → 0 ≤ ε → 35 * m ^ 3 ≤ w →
-  ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
+  ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ)
     (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ),
   (∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0) →
   L.approximatesStageValues T (cmFieldPropertiesProof T s) ζ σ E (fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))) → ∀ r ∈ T.rules,

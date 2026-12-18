@@ -79,7 +79,7 @@ theorem div_mem_of_labelSymmetry {V : ValuationSubring L} (hV : LiesOver3 W V) (
   have := sub_mem m (mul_mem h.1 m1)
   rwa [ratio_scalar_eq_affine x a t e0 e', add_sub_cancel_left] at this
 
-theorem algebraMap_mem_compare (U : ValuationSubring L) (ha : a ∈ W) : algebraMap K L a ∈ compare_of_coordinate_dependence W f U := by
+theorem algebraMap_mem_compare (U : ValuationSubring L) (ha : a ∈ W) : algebraMap K L a ∈ localizedCoordinateSubring W f U := by
   have k : ∀ φ : L, ∀ z ∈ gen W.toSubring {φ}, z ∈ hScaleBound10 W.toSubring φ := fun φ z hz =>
     mem_integralClosureOfGenerator_iff.2 (isIntegral_algebraMap (x := (⟨z, hz⟩ : gen W.toSubring {φ})))
   obtain ⟨φ, p1, p2⟩ : ∃ φ ∈ ({f, f⁻¹} : Set L), φ ∈ U :=
@@ -102,7 +102,7 @@ theorem exists_finset_poles_or_values (hx : Transcendental K x) (T : Finset K) :
     (finite_evaluation_fibers hx (T.finite_toSet.insert 0)).subset fun P hP => hP.imp P.ev_eq_zero_of_one_lt id
   exact ⟨this.toFinset, fun P => this.mem_toFinset⟩
 
-variable [CharZero K] (h : HypSerreUniformity) (hq : ∀ q : ℚ, (q : K) ∈ W)
+variable [CharZero K] (h : HypFiniteUnionOfResidualLoci) (hq : ∀ q : ℚ, (q : K) ∈ W)
 include h hq
 
 theorem ring_le_valuationSubring (b : GoodReductionData L W) : b.ring.toSubring ≤ b.1.V.toSubring := fun y hy =>
@@ -153,24 +153,24 @@ theorem not_flat_of_pole_or_exceptional (hT : T.Nonempty) (Q : Place2 K L) (hQ :
   exact (Q.valuation_sub_ev_lt_one le).ne (one _ (hQ.resolve_left le.not_gt))
 
 theorem flat_of_flat_ring (hf : Transcendental K f) (b : GoodReductionData L W) (ha : a ∈ T) (hm : HasTranscendentalResidue K b.1.V (baseChange3 x a e))
-    (ho : baseChange3 x a e ∈ b.compare_of_coordinate_dependence f ∨ (baseChange3 x a e)⁻¹ ∈ b.compare_of_coordinate_dependence f) (c : Flat x T b.ring.toSubring) : Flat x T (b.compare_of_coordinate_dependence f) := by
+    (ho : baseChange3 x a e ∈ b.localizedCoordinateSubring f ∨ (baseChange3 x a e)⁻¹ ∈ b.localizedCoordinateSubring f) (c : Flat x T b.ring.toSubring) : Flat x T (b.localizedCoordinateSubring f) := by
   have hb := ((h.basic K L W hq).2.2.2.1 b).1
   have k := (h.valuationBounds K L W hq f hf b.ring hb).2.2.2.1
   obtain ⟨e₀, u₀⟩ := c a ha
   have u := isSubringUnit_iff_valuation_eq_one.1 (unit_of_larger_ring_unit hb b.1.above (ring_le_valuationSubring h hq b) (isSubringUnit_iff_valuation_eq_one.2 (valuation_eq_one_of_labelSymmetry hm)) u₀)
-  have z : baseChange3 x a e ∈ b.compare_of_coordinate_dependence f := ho.elim id fun i => by
-    simpa only [inv_inv, GoodReductionData.compare_of_coordinate_dependence] using k _ i (by simp [u])
+  have z : baseChange3 x a e ∈ b.localizedCoordinateSubring f := ho.elim id fun i => by
+    simpa only [inv_inv, GoodReductionData.localizedCoordinateSubring] using k _ i (by simp [u])
   intro t ht
   obtain ⟨e', u'⟩ := c t ht
   obtain ⟨g1, g2⟩ := div_mem_of_labelSymmetry b.1.above hm (ring_le_valuationSubring h hq b u'.2.1)
-  have m : baseChange3 x t e' ∈ b.compare_of_coordinate_dependence f := by
+  have m : baseChange3 x t e' ∈ b.localizedCoordinateSubring f := by
     rw [ratio_scalar_eq_affine x a t (scale_ne_zero_of_symmetric hm) e']
     exact add_mem (mul_mem z (algebraMap_mem_compare _ g1)) (algebraMap_mem_compare _ g2)
   exact ⟨e', u'.1, m, k _ m (isSubringUnit_iff_valuation_eq_one.1 u')⟩
 
 theorem flat_of_unique_cover (hx : Transcendental K x) (hf : Transcendental K f) (b : GoodReductionData L W)
-    (h1 : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f → b' = b)
-    (h2 : ∀ Q : Place2 K L, compare_of_coordinate_dependence W f (compositeValuationSubring W Q) = b.compare_of_coordinate_dependence f → ¬ (1 < Q.1 x ∨ Q.ev x ∈ T)) : Flat x T b.ring.toSubring := by
+    (h1 : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f → b' = b)
+    (h2 : ∀ Q : Place2 K L, localizedCoordinateSubring W f (compositeValuationSubring W Q) = b.localizedCoordinateSubring f → ¬ (1 < Q.1 x ∨ Q.ev x ∈ T)) : Flat x T b.ring.toSubring := by
   obtain ⟨hb, hb'⟩ := (h.basic K L W hq).2.2.2.1 b
   refine Flat.mono (h.valuationBounds K L W hq f hf b.ring hb).2.2.1 fun t ht => ?_
   obtain ⟨e, he⟩ := exists_ratio_scalar_valuation_one h hq hx b.1 t

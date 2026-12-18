@@ -13,7 +13,7 @@ public import P.Auxiliary.H.HeightModelWeightsAndGramDistances
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.TransvectionCancel
+namespace AuxiliaryTheory.GrowthScaleModels.TransvectionCancel
 open GrowthScale Function
 
 variable {R : GrowthScale} {σ : Type}
@@ -120,4 +120,4 @@ theorem eventually_pow_mul_exp_le {W : HeightModel R} {𝔭 : Place2} {𝔖 r z}
     rw [pow_succ, mul_assoc]
     refine (mul_le_mul_of_nonneg_left ?_ (pow_nonneg hm k)).trans h1
     nlinarith [mul_nonneg (sub_nonneg.2 h3) (mul_nonneg hm (Real.exp_pos (z (k + 1) i)).le)]
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.TransvectionCancel
+end AuxiliaryTheory.GrowthScaleModels.TransvectionCancel

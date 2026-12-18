@@ -20,7 +20,7 @@ variable {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] [hasGrap
 variable {A : Divisor3 k L} {n : ℕ}
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
-private theorem pow_mem_multiple_stage {w : L} (hw : w ∈ combinedStageValue A) (j : ℕ) : w ^ j ∈ combinedStageValue ((j : ℤ) • A) := by
+private theorem pow_mem_multiple_stage {w : L} (hw : w ∈ riemannRochSpace A) (j : ℕ) : w ^ j ∈ riemannRochSpace ((j : ℤ) • A) := by
   induction j with
   | zero => simp [mem_riemann_roch_iff_valuation_le]
   | succ j ih =>
@@ -28,25 +28,25 @@ private theorem pow_mem_multiple_stage {w : L} (hw : w ∈ combinedStageValue A)
     exact mul_mem_combinedStageValue ih hw
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
-private theorem monomial_mem_degree_stage {io : Type} {e : io → L} (he : ∀ a, e a ∈ combinedStageValue A) (d : io →₀ ℕ) :
-    d.prod (fun a j => e a ^ j) ∈ combinedStageValue ((d.degree : ℤ) • A) := by
+private theorem monomial_mem_degree_stage {io : Type} {e : io → L} (he : ∀ a, e a ∈ riemannRochSpace A) (d : io →₀ ℕ) :
+    d.prod (fun a j => e a ^ j) ∈ riemannRochSpace ((d.degree : ℤ) • A) := by
   refine Finsupp.induction d (by simp [mem_riemann_roch_iff_valuation_le]) fun a b f _ _ ih => ?_
   rw [Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _), map_add,
     Nat.cast_add, add_smul, Finsupp.degree_single]
   simpa using mul_mem_combinedStageValue (pow_mem_multiple_stage (he a) b) ih
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
-theorem homogeneous_eval_space_le_stage {io : Type} {e : io → L} (he : ∀ a, e a ∈ combinedStageValue A) (m : ℕ) :
-    homogeneousEvalSpace k e m ≤ combinedStageValue ((m : ℤ) • A) := by
+theorem homogeneous_eval_space_le_stage {io : Type} {e : io → L} (he : ∀ a, e a ∈ riemannRochSpace A) (m : ℕ) :
+    homogeneousEvalSpace k e m ≤ riemannRochSpace ((m : ℤ) • A) := by
   rw [homogeneousEvalSpace, MvPolynomial.homogeneousSubmodule_eq_finsupp_supported,
     AddMonoidAlgebra.supported_eq_span_single, Submodule.map_span, Submodule.span_le]
   rintro _ ⟨_, ⟨d, hd, rfl⟩, rfl⟩
-  change MvPolynomial.aeval e (MvPolynomial.monomial d 1) ∈ combinedStageValue _
+  change MvPolynomial.aeval e (MvPolynomial.monomial d 1) ∈ riemannRochSpace _
   rw [MvPolynomial.aeval_monomial, map_one, one_mul, ← (hd : d.degree = m)]
   exact monomial_mem_degree_stage he d
 
 private theorem IsSeparatingPlaneChart.exists_scaled_deriv_expansion {s : Fin 3 → L} {G : k[X][Y]}
-    (h : IsSeparatingPlaneChart A s G) (hn : 1 ≤ G.natDegree) {m : ℕ} {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • A)) :
+    (h : IsSeparatingPlaneChart A s G) (hn : 1 ≤ G.natDegree) {m : ℕ} {w : L} (hw : w ∈ riemannRochSpace ((m : ℤ) • A)) :
     ∃ q : k[X][Y], TotalDegreeLE (m + G.natDegree) q ∧
       w * scaledPlaneDerivative s G = homogeneousEval4 (m + G.natDegree) q (s 0) (s 1) (s 2) := by
   obtain ⟨q, -, hq, he⟩ := h.exists_homogeneous_derivative_repr hw
@@ -60,11 +60,11 @@ private theorem exists_deriv_pow_decomposition {s s' : Fin 3 → L} {G G' : k[X]
     (h : IsSeparatingPlaneChart A s G) (h' : IsSeparatingPlaneChart A s' G') (hA : A.degree = n)
     (hg : 2 * genus2 k L + 1 ≤ n)
     (hcov : ∀ P, IsRegularChartAt (chartX s) (chartY s) G P ∨ IsRegularChartAt (chartX s') (chartY s') G' P)
-    {j m : ℕ} (hm : 2 * j * n + 1 ≤ m) {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • A)) :
-    ∃ al ∈ combinedStageValue (((m - j * n : ℕ) : ℤ) • A), ∃ hAlpha9 ∈ combinedStageValue (((m - j * n : ℕ) : ℤ) • A),
+    {j m : ℕ} (hm : 2 * j * n + 1 ≤ m) {w : L} (hw : w ∈ riemannRochSpace ((m : ℤ) • A)) :
+    ∃ al ∈ riemannRochSpace (((m - j * n : ℕ) : ℤ) • A), ∃ hAlpha9 ∈ riemannRochSpace (((m - j * n : ℕ) : ℤ) • A),
       w = scaledPlaneDerivative s G ^ j * al + scaledPlaneDerivative s' G' ^ j * hAlpha9 := by
   have hFromModel {t : Fin 3 → L} {F : k[X][Y]} (ht : IsSeparatingPlaneChart A t F) :
-      F.natDegree = n ∧ scaledPlaneDerivative t F ^ j ∈ combinedStageValue (((j * n : ℕ) : ℤ) • A) ∧
+      F.natDegree = n ∧ scaledPlaneDerivative t F ^ j ∈ riemannRochSpace (((j * n : ℕ) : ℤ) • A) ∧
         ∀ P, IsRegularChartAt (chartX t) (chartY t) F P →
           AttainsDivisorBound (((j * n : ℕ) : ℤ) • A) (scaledPlaneDerivative t F ^ j) P := by
     have hF : F.natDegree = n := by have := ht.natDegree_eq3; omega
@@ -93,7 +93,7 @@ private theorem exists_deriv_pow_decomposition {s s' : Fin 3 → L} {G G' : k[X]
 theorem exists_two_chart_homogeneous_decomposition {s s' : Fin 3 → L} {G G' : k[X][Y]} (h : IsSeparatingPlaneChart A s G)
     (h' : IsSeparatingPlaneChart A s' G') (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
     (hcov : ∀ P, IsRegularChartAt (chartX s) (chartY s) G P ∨ IsRegularChartAt (chartX s') (chartY s') G' P) {m : ℕ}
-    (hm : 4 * n + 1 ≤ m) {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • A)) :
+    (hm : 4 * n + 1 ≤ m) {w : L} (hw : w ∈ riemannRochSpace ((m : ℤ) • A)) :
     ∃ q q' : k[X][Y], TotalDegreeLE (m - n) q ∧ TotalDegreeLE (m - n) q' ∧
       w = homogeneousEval4 (m - n) q (s 0) (s 1) (s 2) * scaledPlaneDerivative s G +
         homogeneousEval4 (m - n) q' (s' 0) (s' 1) (s' 2) * scaledPlaneDerivative s' G' := by
@@ -111,7 +111,7 @@ theorem exists_two_chart_homogeneous_decomposition {s s' : Fin 3 → L} {G G' : 
 theorem exists_two_chart_expansion {s s' : Fin 3 → L} {G G' : k[X][Y]} (h : IsSeparatingPlaneChart A s G)
     (h' : IsSeparatingPlaneChart A s' G') (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
     (hcov : ∀ P, IsRegularChartAt (chartX s) (chartY s) G P ∨ IsRegularChartAt (chartX s') (chartY s') G' P) {m : ℕ}
-    (hm : 2 * n + 1 ≤ m) {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • A)) :
+    (hm : 2 * n + 1 ≤ m) {w : L} (hw : w ∈ riemannRochSpace ((m : ℤ) • A)) :
     ∃ q q' : k[X][Y], TotalDegreeLE m q ∧ TotalDegreeLE m q' ∧
       w = homogeneousEval4 m q (s 0) (s 1) (s 2) + homogeneousEval4 m q' (s' 0) (s' 1) (s' 2) := by
   obtain ⟨al, hAlMem, hAlpha9, hAlBound, rfl⟩ := exists_deriv_pow_decomposition h h' hA hg hcov (j := 1) (by omega) hw
@@ -127,9 +127,9 @@ theorem exists_two_chart_expansion {s s' : Fin 3 → L} {G G' : k[X][Y]} (h : Is
 
 theorem homogeneous_eval_space_eq_stage {io : Type} [Fintype io] {e : io → L} (hA : A.degree = n)
     (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k (8 * n ^ 4))
-    (he : Submodule.span k (Set.range e) = combinedStageValue A) {m : ℕ} (hm : 2 * n + 1 ≤ m) :
-    homogeneousEvalSpace k e m = combinedStageValue ((m : ℤ) • A) := by
-  have hOneLeE4 : ∀ a, e a ∈ combinedStageValue A := fun a => by
+    (he : Submodule.span k (Set.range e) = riemannRochSpace A) {m : ℕ} (hm : 2 * n + 1 ≤ m) :
+    homogeneousEvalSpace k e m = riemannRochSpace ((m : ℤ) • A) := by
+  have hOneLeE4 : ∀ a, e a ∈ riemannRochSpace A := fun a => by
     rw [← he]
     exact Submodule.subset_span ⟨a, rfl⟩
   refine le_antisymm (homogeneous_eval_space_le_stage hOneLeE4 m) fun w hw => ?_
@@ -144,10 +144,10 @@ theorem homogeneous_eval_space_eq_stage {io : Type} [Fintype io] {e : io → L} 
 
 theorem exists_homogeneous_pair_decomposition {io : Type} [Fintype io] {e : io → L} (hA : A.degree = n)
     (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k (8 * n ^ 4))
-    (he : Submodule.span k (Set.range e) = combinedStageValue A) {u v N : ℕ} {U V : L}
-    (hU : U ∈ combinedStageValue ((u : ℤ) • A)) (hV : V ∈ combinedStageValue ((v : ℤ) • A)) (hUNe2 : U ≠ 0) (hV0 : V ≠ 0)
+    (he : Submodule.span k (Set.range e) = riemannRochSpace A) {u v N : ℕ} {U V : L}
+    (hU : U ∈ riemannRochSpace ((u : ℤ) • A)) (hV : V ∈ riemannRochSpace ((v : ℤ) • A)) (hUNe2 : U ≠ 0) (hV0 : V ≠ 0)
     (hAttains : ∀ P, AttainsDivisorBound ((u : ℤ) • A) U P ∨ AttainsDivisorBound ((v : ℤ) • A) V P)
-    (hN : u + v + 2 * n + 1 ≤ N) {w : L} (hw : w ∈ combinedStageValue ((N : ℤ) • A)) :
+    (hN : u + v + 2 * n + 1 ≤ N) {w : L} (hw : w ∈ riemannRochSpace ((N : ℤ) • A)) :
     ∃ b ∈ homogeneousEvalSpace k e (N - u), ∃ b' ∈ homogeneousEvalSpace k e (N - v), w = b * U + b' * V := by
   have hg' : (2 * genus2 k L + 1 : ℤ) ≤ n := by exact_mod_cast hg
   have hN' : (u + v + 2 * n + 1 : ℤ) ≤ N := by exact_mod_cast hN

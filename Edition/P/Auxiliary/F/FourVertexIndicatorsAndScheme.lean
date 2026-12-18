@@ -62,7 +62,7 @@ lemma wt_coreIndicator_le : wt (coreIndicator n none) ≤ 4 * n := by
     _ ≤ 4 * n := card_image_le.trans (by simp)
 
 lemma exists_sign_tensor_decomp {X : Type} {p : ℕ} (hp : p ≤ n) {t : (Fin 4 → X) → ℤ}
-    (h : IsSignNetwork (CellSide := fun _ => X) homogeneous_vanish_of_generic ![p, p, n - p, n - p] t) :
+    (h : IsSignNetwork (CellSide := fun _ => X) fourCycleEndpoints ![p, p, n - p, n - p] t) :
     ∃ T : Fin 4 → X → (ComplexSubfield n → F) → SignType, ∀ x, (t x : LaurentPoly) =
       ∑ d : Fin 4 → ComplexSubfield n → F, indicator2 (maskedAgreement (sideIndicator n p) d) * ∏ v, (T v (x v) (d v) : LaurentPoly) := by
   classical
@@ -71,7 +71,7 @@ lemma exists_sign_tensor_decomp {X : Type} {p : ℕ} (hp : p ≤ n) {t : (Fin 4 
   have hln : ∀ s, L s ≤ n := fun s => by rw [hl]; cases channelSide s <;> simp [sideLength, hp]
   choose enc dec hde hEvalOne hed using fun s => exists_padded_encoding (hln s)
   obtain ⟨A, hA, ht⟩ := h
-  have hadj : ∀ s b v, homogeneous_vanish_of_generic s b = v → sharedEdgeIndex v (channelSide s) = s := by decide
+  have hadj : ∀ s b v, fourCycleEndpoints s b = v → sharedEdgeIndex v (channelSide s) = s := by decide
   have hSharedEdgeCancel : ∀ v b, sharedEdgeIndex (vertexMap (sharedEdgeIndex v b)) b = sharedEdgeIndex v b := fun v b => by
     have := channel_of_representative_side (sharedEdgeIndex v b); rwa [channel_side_eq] at this
   refine ⟨fun v x vec => if ∀ e : ComplexSubfield n, (¬ ∃ b, e.1 = .inl b ∧ (e.2 : ℕ) < sideLength n p b) → vec e = 0 then
@@ -174,7 +174,7 @@ lemma card_right_le {StepIndex : Type} [Fintype StepIndex] {κ : ℕ} {st : Step
     _ ≤ 2 * κ := by omega
 
 theorem scheme_bound {B : SignedDigitExpansion (Fin 4 → Fin (2 ^ n)) J z} {lo hi acc R : ℕ} {I : (Fin 4 → Fin (2 ^ n)) → Prop}
-    (hG : ∀ j, ∃ p ≤ n, IsSignNetwork (CellSide := fun _ => Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] (B.t j))
+    (hG : ∀ j, ∃ p ≤ n, IsSignNetwork (CellSide := fun _ => Fin (2 ^ n)) fourCycleEndpoints ![p, p, n - p, n - p] (B.t j))
     (hB : B.Spec lo hi acc I) (h1 : lo ≤ R) (h2 : hi + z ≤ R) :
     ∃ S : Scheme2 (ExpansionTermIndex J z) (ComplexSubfield n) (Fin 3 ⊕ Bool) (Fin n), S.flag = stateFlags ∧
       (∀ i st x, S.term i st x = B.term lo hi i I (fun v => binaryEquiv n (x v)) st) ∧

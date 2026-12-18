@@ -9,7 +9,7 @@ public import P.Arithmetic.G.GenericCurveGenusSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial ArithmeticResults.Curves2 IntermediateField
 
 namespace AlgebraicWitnessChart
@@ -473,4 +473,4 @@ theorem construct_algebraic_witness_chart : AlgebraicWitnessChart := by
   apply (hCoeffUnit2.map ψ).ne_zero
   rw [← coefficient_minor_map, sub_eq_zero.mp hShiftVanish, coefficient_minor_constant_mul]
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

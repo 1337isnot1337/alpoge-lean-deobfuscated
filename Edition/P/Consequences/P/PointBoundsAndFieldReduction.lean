@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a point bound hypothesis with three auxiliary results to derive a logarithmic
-cotangent conclusion involving points and field extensions.
+Use descent of weighted logarithmic forms to find a point over the intermediate field with values matching a positive multiple
+of the original ones. Combine the integral difference, lift and translate cover hypotheses to descend integral differentials.
 -/
 
 module
@@ -13,15 +13,15 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2
 open Module MvPolynomial
 
-theorem field_reduction_of_point_bounds : DifferentialDescentStatement := by
-  intro pointBoundsFromUniform isInternal SL threeBallBound k _ _ r ι ρ hρ ω G homogeneousEqSpan schemeCriterion E C K _ _ _ _ _ _ _ _ _ _ _ _ _ o ξ hξ hK hC m p e lam he hLamBound hBasisMem
+theorem integral_differential_descent_of_form_combination_descent : DifferentialDescentStatement := by
+  intro descendForms transferDifference SL translateCover k _ _ r ι ρ hρ ω G homogeneousEqSpan schemeCriterion E C K _ _ _ _ _ _ _ _ _ _ _ _ _ o ξ hξ hK hC m p e lam he hLamVanish hBasisMem
   classical
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap k E).injective
   haveI : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   haveI : IsScalarTower k C K := IsScalarTower.of_algebraMap_eq fun x => by
     rw [IsScalarTower.algebraMap_apply k E K, IsScalarTower.algebraMap_apply E C K,
       ← IsScalarTower.algebraMap_apply k E C]
-  obtain ⟨n, chartIndex, constantCoords, hn, hPsiEq, hψ⟩ := pointBoundsFromUniform k r ι ρ hρ ω G schemeCriterion E C K o ξ hξ hK hC p lam hLamBound
+  obtain ⟨n, chartIndex, constantCoords, hn, hPsiEq, hψ⟩ := descendForms k r ι ρ hρ ω G schemeCriterion E C K o ξ hξ hK hC p lam hLamVanish
   obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hξ.2.2 ⟨o, hξ.1, by rw [hξ.2.1]; exact one_ne_zero⟩
   obtain ⟨ψ, hPsiSpec⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hPsiEq.2.2
     ⟨chartIndex, hPsiEq.1, by rw [hPsiEq.2.1]; exact one_ne_zero⟩
@@ -66,7 +66,7 @@ theorem field_reduction_of_point_bounds : DifferentialDescentStatement := by
     have hLamZero : ∑ a, lam i a • ω.value2 a chartIndex (fun l => algebraMap C K (constantCoords l)) v = 0 :=
       Finset.sum_eq_zero fun a _ => by
         simp only [importedLogForms.value2, Derivation.map_algebraMap, mul_zero, Finset.sum_const_zero, smul_zero]
-    rw [hLamSum2, hLamSum2, hLamZero, hLamBound v i, add_zero, add_zero, Finset.smul_sum]
+    rw [hLamSum2, hLamSum2, hLamZero, hLamVanish v i, add_zero, add_zero, Finset.smul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [← DifferentialDescentStatement.algebraMap_sum_value ω lam chartIndex constantCoords (Dc j) (basisDerivs j) (hvProp j) i, hψ (basisDerivs j) (Dc j) (hvProp j) i,
       mul_smul_comm]
@@ -87,25 +87,25 @@ theorem field_reduction_of_point_bounds : DifferentialDescentStatement := by
     refine hB.trans ?_
     rw [hValueScale, hValueScale, hValueZero, hvSpec a, mul_zero, sub_zero, nsmul_eq_mul]
     field_simp
-  obtain ⟨K₀, _, _, _, _, hKZeroProp, ζ, hζ, hZetaProp, hcov⟩ := threeBallBound k r ι ρ hρ ω G E K o ξ (P : G.RationalPoint2 K) hξ hP hK
-  obtain ⟨q, hq, hqSpec⟩ := SL k r ι ρ hρ ω G homogeneousEqSpan E K K₀ m p e lam he repIndex β hβ hLamSum hExistsDeriv hKZeroProp ζ hζ hZetaProp
+  obtain ⟨K₀, _, _, _, _, zetaChartIndex, ζ, hζ, hZetaProp, hcov⟩ := translateCover k r ι ρ hρ ω G E K o ξ (P : G.RationalPoint2 K) hξ hP hK
+  obtain ⟨q, hq, hqSpec⟩ := SL k r ι ρ hρ ω G homogeneousEqSpan E K K₀ m p e lam he repIndex β hβ hLamSum hExistsDeriv zetaChartIndex ζ hζ hZetaProp
   obtain ⟨N, s, x, hx, hint⟩ := hcov q hq
-  have hxc : ∀ j, ω.InChart2 hKZeroProp (x j) := fun j => by
+  have hxc : ∀ j, ω.InChart2 zetaChartIndex (x j) := fun j => by
     refine ⟨hζ.1, ?_, fun i => ?_⟩
-    · have := (hx j).2.1 (X hKZeroProp - 1) (by simp [hζ.2.1])
+    · have := (hx j).2.1 (X zetaChartIndex - 1) (by simp [hζ.2.1])
       simpa [sub_eq_zero] using this
     · have := (hx j).2.1 (map (algebraMap k E) (ρ i)) (by rw [aeval_map_algebraMap]; exact hζ.2.2 i)
       rwa [aeval_map_algebraMap] at this
   have hxj : ∀ j (D : Derivation k K K), (∀ c : E, D (algebraMap E K c) = 0) → ∀ a,
-      ω.value2 a hKZeroProp (x j) D = ω.value2 a o ξ D := by
+      ω.value2 a zetaChartIndex (x j) D = ω.value2 a o ξ D := by
     intro j D hDE a
-    obtain ⟨hRegular, copiesGather, hCoordReduction, hComponents⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (s j : ω.RationalPoint2 E)
+    obtain ⟨sChartIndex, copiesGather, hSInChart, hSHasCoords⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (s j : ω.RationalPoint2 E)
     rw [← G.sum_term_eq_triple_form hρ a D (hx j).1 (hxc j)]
     erw [map_sub]
     rw [G.sum_term_eq_triple_form hρ a D hP hξ,
-      G.sum_term_eq_triple_form hρ a D (G.map_has_coords hρ (IsScalarTower.toAlgHom k E K) hComponents)
-      (FormCombinationDescent.inChart_map (IsScalarTower.toAlgHom k E K) hCoordReduction)]
-    have h0 : ω.value2 a hRegular (fun l => (IsScalarTower.toAlgHom k E K) (copiesGather l)) D = 0 := by
+      G.sum_term_eq_triple_form hρ a D (G.map_has_coords hρ (IsScalarTower.toAlgHom k E K) hSHasCoords)
+      (FormCombinationDescent.inChart_map (IsScalarTower.toAlgHom k E K) hSInChart)]
+    have h0 : ω.value2 a sChartIndex (fun l => (IsScalarTower.toAlgHom k E K) (copiesGather l)) D = 0 := by
       simp only [importedLogForms.value2, IsScalarTower.coe_toAlgHom', hDE, mul_zero, Finset.sum_const_zero]
     rw [h0, sub_zero]
   have hj : ∀ j : Fin N, ∃ (nn : ℕ) (o' : Fin (r + 1)) (y : Fin (r + 1) → C), 0 < nn ∧ ω.InChart2 o' y ∧
@@ -121,22 +121,22 @@ theorem field_reduction_of_point_bounds : DifferentialDescentStatement := by
     obtain ⟨liftData, η, hη, hEtaProp, hEtaSpec⟩ := hqSpec (AlgebraicClosure K) (fun l => algebraMap K _ (x j l))
       (fun q' h => by rw [hAevalEq, (hx j).2.1 q' h, map_zero])
       (by rw [hAevalEq]; exact (map_ne_zero _).2 (hx j).2.2)
-    have hxv : ∀ (v : Derivation C K K) i, ∑ a, lam i a • ω.value2 a hKZeroProp (x j) v = 0 := fun v i => by
+    have hxv : ∀ (v : Derivation C K K) i, ∑ a, lam i a • ω.value2 a zetaChartIndex (x j) v = 0 := fun v i => by
       have := fun a => hxj j (v.restrictScalars k) (fun c => by
         rw [Derivation.coe_restrictScalars, IsScalarTower.algebraMap_apply E C K, Derivation.map_algebraMap]) a
       simp only [Derivation.coe_restrictScalars] at this
-      rw [← hLamBound v i]
+      rw [← hLamVanish v i]
       exact Finset.sum_congr rfl fun a _ => by rw [this a]
-    obtain ⟨nn, o', y, hnn, hy, hIntegral40, hValueEq6⟩ := DifferentialDescentStatement.exists_const_point_value_integral hρ G homogeneousEqSpan isInternal hC lam hxv
+    obtain ⟨nn, o', y, hnn, hy, hValueEq, hValueEq6⟩ := DifferentialDescentStatement.exists_const_point_value_integral hρ G homogeneousEqSpan transferDifference hC lam hxv
       (aeval (x j) q) hη (fun O h1 h2 h3 => hEtaProp O h1 h2 (by rwa [hAevalEq])) hEtaSpec
     refine ⟨nn, o', y, hnn, hy, fun D D' hDerivEq i => ?_, hValueEq6⟩
-    rw [hIntegral40 D D' hDerivEq i]
+    rw [hValueEq D D' hDerivEq i]
     have := fun a => hxj j (D.restrictScalars k) (fun c => by
       rw [Derivation.coe_restrictScalars, Derivation.map_algebraMap]) a
     simp only [Derivation.coe_restrictScalars] at this
     simp only [this]
-  choose nn o' y hnn hy hIntegral40 hValueEq6 using hj
-  refine ⟨N, nn, o', y, fun j => ⟨hnn j, hy j, hIntegral40 j⟩, fun O hE hEProp => ?_⟩
+  choose nn o' y hnn hy hValueEq hValueEq6 using hj
+  refine ⟨N, nn, o', y, fun j => ⟨hnn j, hy j, hValueEq j⟩, fun O hE hEProp => ?_⟩
   obtain ⟨j, hjMem, hjSpec⟩ := hint O hE hEProp
   exact ⟨j, hValueEq6 j O hE hjMem hjSpec⟩
 

@@ -65,11 +65,11 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
     have h1 := ev_defectWitt_monomial_mem_filtration (φ := φ) (s := s) p hn ρ a
     have h2 : σ (monomial a 1) ∈ weightAbove p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
         (indicatorWeight2 (baseConstraintSlots (ι := ι) (φ := φ) (s := s) κ)) (errorThreshold2 k s * N) :=
-      mem_weight_gt_iff.2 fun b hb => haAux6.trans_le (mem_weightedDegGeOne.1 h1 b hb)
-    have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
+      mem_weight_gt_iff.2 fun b hb => haAux6.trans_le (mem_weightAtLeast_iff.1 h1 b hb)
+    have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightAtLeast_iff.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
-  have hSumEq : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
+  have hSumEq : ∀ g : ι → Fin (vertexInputBound ι n s k + 1),
       ∑ a ∈ G.support.filter (fun a => ¬ errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseTags κ)) a), G.coeff a • σ (monomial a 1) * A ∈
         translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (y' (.inr (.inr (i, g)))))
           (indicatorWeight2 (stageSlots2 (ι := ι) (φ := φ) κ i)) (2 * errorThreshold2 k s * N) := by
@@ -88,14 +88,14 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
     have h2 : σ (monomial a 1) ∈ translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
         (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g)))))
         (indicatorWeight2 (stageSlots2 (ι := ι) (φ := φ) κ i)) (2 * errorThreshold2 k s * N) :=
-      Submodule.mem_comap.2 (mem_weight_gt_iff.2 fun b hb => hE.trans_le (mem_weightedDegGeOne.1 h1 b hb))
+      Submodule.mem_comap.2 (mem_weight_gt_iff.2 fun b hb => hE.trans_le (mem_weightAtLeast_iff.1 h1 b hb))
     have h3 := mul_mem_vanishing_space (hω _) h2 A
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold supportBelow
   refine ⟨add_mem (hMemFiltration4 _ (Finset.filter_subset _ _)) (hMemFiltration4 _ (Finset.filter_subset _ _)), ?_⟩
-  show _ ∈ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ⊔ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n)
+  show _ ∈ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageGridConstraint κ n i) ⊔ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n)
   refine Submodule.mem_sup.2 ⟨⟨_, hMemFiltration4 _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hMemFiltration4 _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
-  unfold product_le_sections
+  unfold stageGridConstraint
   refine mem_expression_submodule_join_expressions p _ N y' _ _ (hSumEq _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
   exact hSumEq g
@@ -226,7 +226,7 @@ theorem constant_tuple_expression_membership : WittExpansionRemainderMembership 
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := φ) (n := m + 1) p i) (monomial J 1) * A ∈
         truncatedSpace p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
       Submodule.sum_mem _ fun J _ => mem_weight_lt_iff.2 fun a ha => (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (hIndexWeightEq J) hA) a ha).trans_lt hN
-    have hEvalBound : ∀ g : ι → Fin (b_le_T2 ι (m + 1) s k + 1),
+    have hEvalBound : ∀ g : ι → Fin (vertexInputBound ι (m + 1) s k + 1),
         ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
           copyRename (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
@@ -252,7 +252,7 @@ theorem constant_tuple_expression_membership : WittExpansionRemainderMembership 
       convert this using 1
       ring
     refine ⟨hMemFiltration4, ?_⟩
-    unfold product_le_sections
+    unfold stageGridConstraint
     refine mem_expressionSubmodule_joinExpressions _ _ (hEvalBound _) fun w hw => ?_
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact hEvalBound g

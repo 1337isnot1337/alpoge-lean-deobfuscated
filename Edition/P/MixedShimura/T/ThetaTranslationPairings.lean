@@ -7,9 +7,9 @@ translations on theta values.
 import P.MixedShimura.T.ThetaArithmeticStatementInterfaces
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.MixedArithmeticBounds.hTwoLeShift
+namespace MixedShimura2.MixedArithmeticBounds.ThetaTranslationPairing
 open Matrix Complex MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives shift_invariant_of_le thetaChar cellsFromWires IsRat)
+open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate thetaChar cellsFromWires IsRat)
 variable {ι : Type} [Fintype ι] {E : Matrix ι ι ℤ} {θ : (ι → ℝ) → ℂ}
 
 theorem expTwoPiI_add (s t : ℝ) : ThetaMatrixArithmetic.hIdem4 (s + t) = ThetaMatrixArithmetic.hIdem4 s * ThetaMatrixArithmetic.hIdem4 t := by rw [ThetaMatrixArithmetic.hIdem4, ThetaMatrixArithmetic.hIdem4, ThetaMatrixArithmetic.hIdem4, ← exp_add]; congr 1; push_cast; ring
@@ -25,8 +25,8 @@ theorem blockVector_antisymm (h : Eᵀ = -E) (x y : ι → ℝ) : logDeriv2 E x 
 theorem pairing_scaled_int (N : ℕ) (a b : ι → ℤ) : logDeriv2 E (survives N a) (augmentedCoords b) = (a ⬝ᵥ E *ᵥ b : ℤ) / N := by
   simp only [logDeriv2, survives, augmentedCoords, dotProduct, mulVec, map_apply, Int.cast_sum, Int.cast_mul, Finset.sum_div]
   exact Finset.sum_congr rfl fun i _ => div_mul_eq_mul_div _ _ _
-theorem shift_apply_add (y z p : ι → ℝ) : shift_invariant_of_le E y θ (p + z) = ThetaMatrixArithmetic.hIdem4 (logDeriv2 E y z / 2) * (ThetaMatrixArithmetic.hIdem4 (-logDeriv2 E z p / 2) * shift_invariant_of_le E (y + z) θ p) := by
-  rw [shift_invariant_of_le, shift_invariant_of_le, ← mul_assoc, ← mul_assoc, ← expTwoPiI_add, ← expTwoPiI_add, pairing_add_left6, pairing_add_right4, add_assoc p, add_comm z y]
+theorem shift_apply_add (y z p : ι → ℝ) : twistedTranslate E y θ (p + z) = ThetaMatrixArithmetic.hIdem4 (logDeriv2 E y z / 2) * (ThetaMatrixArithmetic.hIdem4 (-logDeriv2 E z p / 2) * twistedTranslate E (y + z) θ p) := by
+  rw [twistedTranslate, twistedTranslate, ← mul_assoc, ← mul_assoc, ← expTwoPiI_add, ← expTwoPiI_add, pairing_add_left6, pairing_add_right4, add_assoc p, add_comm z y]
   congr 2; ring
 
 theorem isRat_iff_rational_maps {W : Submodule ℝ (ι → ℝ)} : IsRat W ↔ ∀ (φ : ℝ →ₗ[ℚ] ℚ), ∀ x ∈ W, (fun i => (φ (x i) : ℝ)) ∈ W := by
@@ -65,7 +65,7 @@ theorem isRat_iff_rational_maps {W : Submodule ℝ (ι → ℝ)} : IsRat W ↔ �
     simpa [augmentedCoords] using this.symm
 
 variable [DecidableEq ι] {J : Matrix ι ι ℝ}
-theorem theta_double_int_shift (T : thetaChar E J θ) (a : ι → ℤ) (y : ι → ℝ) : shift_invariant_of_le E y θ (augmentedCoords a + augmentedCoords a) = ThetaMatrixArithmetic.hIdem4 (2 * logDeriv2 E y (augmentedCoords a)) * θ y := by
+theorem theta_double_int_shift (T : thetaChar E J θ) (a : ι → ℤ) (y : ι → ℝ) : twistedTranslate E y θ (augmentedCoords a + augmentedCoords a) = ThetaMatrixArithmetic.hIdem4 (2 * logDeriv2 E y (augmentedCoords a)) * θ y := by
   obtain ⟨ε, e1, e2⟩ : ∃ ε : ℂ, ε * ε = 1 ∧ ∀ p, ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (augmentedCoords a) p / 2) * θ (p + augmentedCoords a) = ε * θ p := by
     rcases T.remaining_condition a with h | h
     · exact ⟨1, one_mul _, fun p => (congrFun h p).trans (one_mul _).symm⟩
@@ -75,7 +75,7 @@ theorem theta_double_int_shift (T : thetaChar E J θ) (a : ι → ℤ) (y : ι �
   rw [pairing_add_right4, z, add_zero] at a1
   have a2 : θ y = ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (augmentedCoords a) y / 2) * (ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (augmentedCoords a) y / 2) * θ (y + augmentedCoords a + augmentedCoords a)) := by
     rw [a1, mul_left_comm, e2, ← mul_assoc, e1, one_mul]
-  rw [a2, shift_invariant_of_le, ← mul_assoc, ← mul_assoc, ← expTwoPiI_add, ← expTwoPiI_add, pairing_add_right4, blockVector_antisymm T.right_base_of_compatible_forms.fiberPerm (augmentedCoords a) y, add_comm _ y, add_assoc y]
+  rw [a2, twistedTranslate, ← mul_assoc, ← mul_assoc, ← expTwoPiI_add, ← expTwoPiI_add, pairing_add_right4, blockVector_antisymm T.right_base_of_compatible_forms.fiberPerm (augmentedCoords a) y, add_comm _ y, add_assoc y]
   congr 2; ring
 theorem exists_int_pairing_eq_one (h : IsUnit E.det) {W : Submodule ℝ (ι → ℝ)} (r : IsRat W) (n : W ≠ ⊥) :
     ∃ μ l : ι → ℤ, augmentedCoords l ∈ W ∧ μ ⬝ᵥ E *ᵥ l = 1 := by
@@ -145,4 +145,4 @@ theorem theta_structure_properties : ThetaStructureProperties := by
         simp only [smul_eq_mul]; push_cast; field_simp; ring
     exact (mul_eq_zero.1 (congrFun this i)).resolve_right (hc i)
 
-end MixedShimura2.MixedArithmeticBounds.hTwoLeShift
+end MixedShimura2.MixedArithmeticBounds.ThetaTranslationPairing

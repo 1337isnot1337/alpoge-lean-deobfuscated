@@ -380,7 +380,7 @@ section ProjectionBounds
 variable {l : ℕ} [Fact l.Prime] {n : ℕ}
 open PureShimura2.E.TorsionApproximation
 
-theorem complement_norm_control (L : LieLattice2 n) (𝔥 : centralizerSet n ℚ_[l]) (C : Submodule ℚ_[l] (Vec2 n ℚ_[l])) (hC : C ⊓ left_combined_of_linear_input L 𝔥 = ⊥) :
+theorem complement_norm_control (L : LieLattice2 n) (𝔥 : centralizerSet n ℚ_[l]) (C : Submodule ℚ_[l] (Vec2 n ℚ_[l])) (hC : C ⊓ lieNormalizer L 𝔥 = ⊥) :
     ∃ (S : Finset (Vec2 n ℚ_[l])) (N : ℕ) (K : ℝ), 0 < K ∧ (∀ s ∈ S, s ∈ 𝔥) ∧
       (∀ s ∈ S, ‖(l : ℚ_[l]) ^ N • s‖ ≤ 1) ∧
       ∀ y ∈ C, ∀ (F : SquareMatrix n ℚ_[l]) (δ : ℝ), 0 ≤ δ →
@@ -417,12 +417,12 @@ theorem complement_norm_control (L : LieLattice2 n) (𝔥 : centralizerSet n ℚ
     have h3 : Submodule.span ℚ_[l] (S : Set (Vec2 n ℚ_[l])) ≤ 𝔥.comap (ad L ℚ_[l] y).mulVecLin :=
       Submodule.span_le.2 fun s hs => h2 s hs
     rw [hS] at h3
-    have h4 : (y : Vec2 n ℚ_[l]) ∈ left_combined_of_linear_input L 𝔥 := by
-      simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply]
+    have h4 : (y : Vec2 n ℚ_[l]) ∈ lieNormalizer L 𝔥 := by
+      simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply]
       intro b hb
       rw [PureShimura2.L.ad_mul_vec_antisymm]
       exact 𝔥.neg_mem (h3 hb)
-    have h5 : (y : Vec2 n ℚ_[l]) ∈ C ⊓ left_combined_of_linear_input L 𝔥 := ⟨y.2, h4⟩
+    have h5 : (y : Vec2 n ℚ_[l]) ∈ C ⊓ lieNormalizer L 𝔥 := ⟨y.2, h4⟩
     rw [hC] at h5
     exact Subtype.ext ((Submodule.mem_bot _).1 h5)
   obtain ⟨K0, hKZeroPos2, hK0⟩ := Φ.exists_antilipschitzWith hKerBot
@@ -480,7 +480,7 @@ theorem primeNorm_pow_lt_norm_sub {m : ℕ} {a b : Fin (l ^ m)} (h : a ≠ b) :
   have h0 := Int.eq_zero_of_abs_lt_dvd hd hlt
   exact h (Fin.ext (by omega))
 
-theorem many_separated_automorphisms (L : LieLattice2 n) (𝔥 : centralizerSet n ℚ_[l]) (C : Submodule ℚ_[l] (Vec2 n ℚ_[l])) (hC : C ⊓ left_combined_of_linear_input L 𝔥 = ⊥)
+theorem many_separated_automorphisms (L : LieLattice2 n) (𝔥 : centralizerSet n ℚ_[l]) (C : Submodule ℚ_[l] (Vec2 n ℚ_[l])) (hC : C ⊓ lieNormalizer L 𝔥 = ⊥)
     {r : ℝ} (hrZeroCond : 0 < r) : ∃ c : ℕ, ∀ m, ∃ s : Finset (SquareMatrix n ℚ_[l]),
       l ^ (m * Module.finrank ℚ_[l] C) ≤ c * s.card ∧
         ∀ g ∈ s, hHeightAux4 L g ∧ FormAlgebra r g 1 ∧ ∀ g' ∈ s, ApproxPreserves 𝔥 m (g⁻¹ * g') → g = g' := by
@@ -626,19 +626,19 @@ theorem many_separated_automorphisms (L : LieLattice2 n) (𝔥 : centralizerSet 
 end CoordinateBounds
 
 def CentralizerCosetCountBound : Prop := ∀ n (L : LieLattice2 n) (l : ℕ) [Fact l.Prime] (𝔥 : centralizerSet n ℚ_[l]) (T : SquareMatrix n ℚ_[l]), (periodPoints2 L).Nonempty →
-  PureShimura2.Lie.isAutomorphismMatrix L T → IsOfFinOrder T → 𝔥.map T.mulVecLin = 𝔥 → (∃ a, T *ᵥ a - a ∉ left_combined_of_linear_input L 𝔥) → ∃ c : ℕ, ∀ m,
-    ∃ s : Finset (SquareMatrix n ℚ_[l]), s.card ≤ c * l ^ (m * (Module.finrank ℚ_[l] (Vec2 n ℚ_[l] ⧸ left_combined_of_linear_input L 𝔥) - 1)) ∧
+  PureShimura2.Lie.isAutomorphismMatrix L T → IsOfFinOrder T → 𝔥.map T.mulVecLin = 𝔥 → (∃ a, T *ᵥ a - a ∉ lieNormalizer L 𝔥) → ∃ c : ℕ, ∀ m,
+    ∃ s : Finset (SquareMatrix n ℚ_[l]), s.card ≤ c * l ^ (m * (Module.finrank ℚ_[l] (Vec2 n ℚ_[l] ⧸ lieNormalizer L 𝔥) - 1)) ∧
       ∀ g, hHeightAux4 L g → g * T = T * g → ∃ g' ∈ s, hHeightAux4 L g' ∧ ApproxPreserves 𝔥 m (g'⁻¹ * g)
 
-theorem pointCountingAssembly (h2 : CentralizerCosetCountBound) : SmallPointGapAndCounting := by
+theorem pointCountingAssembly (h2 : CentralizerCosetCountBound) : PadicPackingAndCentralizerCovering := by
   intro n L l _ 𝔥 T hp hT hfo hh ha r hr
   obtain ⟨c2, hC2⟩ := h2 n L l 𝔥 T hp hT hfo hh ha
-  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (left_combined_of_linear_input L 𝔥)
-  have hFinrankEq : Module.finrank ℚ_[l] C = Module.finrank ℚ_[l] (Vec2 n ℚ_[l] ⧸ left_combined_of_linear_input L 𝔥) :=
+  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (lieNormalizer L 𝔥)
+  have hFinrankEq : Module.finrank ℚ_[l] C = Module.finrank ℚ_[l] (Vec2 n ℚ_[l] ⧸ lieNormalizer L 𝔥) :=
     (Submodule.quotientEquivOfIsCompl _ _ hC).finrank_eq.symm
   have Cb : C ≠ ⊥ := fun h0 => by
     obtain ⟨a, ha⟩ := ha
-    have e : left_combined_of_linear_input L 𝔥 = ⊤ := by simpa [h0] using hC.sup_eq_top
+    have e : lieNormalizer L 𝔥 = ⊤ := by simpa [h0] using hC.sup_eq_top
     exact ha (e ▸ Submodule.mem_top)
   have pos : 0 < Module.finrank ℚ_[l] C := Nat.pos_of_ne_zero fun h => Cb (Submodule.finrank_eq_zero.1 h)
   obtain ⟨c1, hc1⟩ := many_separated_automorphisms L 𝔥 C (by rw [inf_comm]; exact hC.inf_eq_bot) hr
@@ -656,9 +656,9 @@ section PadicLie
 variable {l : ℕ} [Fact l.Prime] {n : ℕ}
 
 theorem mulVec_mem_normalizer (L : LieLattice2 n) {T : SquareMatrix n ℚ_[l]} (hT : PureShimura2.Lie.isAutomorphismMatrix L T) {𝔥 : centralizerSet n ℚ_[l]}
-    (hh : 𝔥.map T.mulVecLin = 𝔥) : ∀ x ∈ left_combined_of_linear_input L 𝔥, T *ᵥ x ∈ left_combined_of_linear_input L 𝔥 := by
+    (hh : 𝔥.map T.mulVecLin = 𝔥) : ∀ x ∈ lieNormalizer L 𝔥, T *ᵥ x ∈ lieNormalizer L 𝔥 := by
   intro x hx
-  simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hx ⊢
+  simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hx ⊢
   intro b hb
   rw [← hh] at hb
   obtain ⟨y, hy, rfl⟩ := Submodule.mem_map.1 hb
@@ -671,12 +671,12 @@ theorem mulVec_mem_normalizer (L : LieLattice2 n) {T : SquareMatrix n ℚ_[l]} (
   exact h1
 
 theorem fixed_space_codim_le (L : LieLattice2 n) {T : SquareMatrix n ℚ_[l]} (hT : PureShimura2.Lie.isAutomorphismMatrix L T) {𝔥 : centralizerSet n ℚ_[l]}
-    (hh : 𝔥.map T.mulVecLin = 𝔥) (ha : ∃ a, T *ᵥ a - a ∉ left_combined_of_linear_input L 𝔥) :
+    (hh : 𝔥.map T.mulVecLin = 𝔥) (ha : ∃ a, T *ᵥ a - a ∉ lieNormalizer L 𝔥) :
     Module.finrank ℚ_[l] (LinearMap.ker (T.mulVecLin - LinearMap.id)) -
-        Module.finrank ℚ_[l] ↥(LinearMap.ker (T.mulVecLin - LinearMap.id) ⊓ left_combined_of_linear_input L 𝔥) ≤
-      Module.finrank ℚ_[l] (Vec2 n ℚ_[l] ⧸ left_combined_of_linear_input L 𝔥) - 1 := by
+        Module.finrank ℚ_[l] ↥(LinearMap.ker (T.mulVecLin - LinearMap.id) ⊓ lieNormalizer L 𝔥) ≤
+      Module.finrank ℚ_[l] (Vec2 n ℚ_[l] ⧸ lieNormalizer L 𝔥) - 1 := by
   set F := LinearMap.ker (T.mulVecLin - LinearMap.id)
-  set 𝔫 := left_combined_of_linear_input L 𝔥
+  set 𝔫 := lieNormalizer L 𝔥
   have hlt : F ⊔ 𝔫 < ⊤ := by
     refine lt_top_iff_ne_top.2 fun htop => ?_
     obtain ⟨a, ha⟩ := ha

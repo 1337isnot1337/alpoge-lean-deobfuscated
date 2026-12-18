@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.E7
 open Matrix Complex NumberField PureShimura2.GeometricPointStabilizers
 open Transfer4 (RulePiece queryKey)
-open E (ComplexSubfield UniformResiduesBelowDepth proj_mul_centralizer_eq_mul_proj)
+open E (ComplexSubfield UniformResiduesBelowDepth toPadicSquareMatrix)
 
 section TraceForm
 variable {n : ℕ} (L : LieLattice2 n)

@@ -78,11 +78,11 @@ theorem bigDivisorial_mul_jac_pow {k K : Type} [Field k] [NumberField k] [Field 
     simp only [hEvSpec] at h1
     simpa [jacobianDet3, Finset.prod_const] using h1
   choose d hd using fun l => exists_unitTriple_valuation_one O (t l)
-  obtain ⟨u, hu, hJacEq2, hmem⟩ := exists_unit_tuple_div_logJac_mem shiftDerivation O (fun l => unitTriple2 (t l) (d l)) hd
+  obtain ⟨u, hu, hJacNeZero, hmem⟩ := exists_unit_tuple_div_logJac_mem shiftDerivation O (fun l => unitTriple2 (t l) (d l)) hd
     (jacobian_unitTriple_ne_zero shiftDerivation t ht d hJt) c z hc hz _ ha
   refine ⟨u, ?_, ?_, fun _ l => hu l⟩
   · rw [log_jacobian_eq_det_div_prod2 (chartPairOfGenerators w hw shiftDerivation) u]
-    exact div_ne_zero hJacEq2 (Finset.prod_ne_zero_iff.2 fun l _ => ne_zero_of_valuation_eq_one2 O (hu l))
+    exact div_ne_zero hJacNeZero (Finset.prod_ne_zero_iff.2 fun l _ => ne_zero_of_valuation_eq_one2 O (hu l))
   · rw [log_jacobian_eq_det_div_prod2 (chartPairOfGenerators w hw shiftDerivation) u, pow_zero, one_mul]
     exact hmem
 
@@ -139,14 +139,14 @@ theorem specialisation_height_or_exceptional {k K : Type} [Field k] [NumberField
   have hGenTop : ∀ z : K, z ∈ gen (prependOneToSelectedCoords w w) := fun z => by
     rw [gen_restrictCoordinates_self, hgen]; trivial
   have htne : ∀ l, w (T l) ≠ 0 := fun l => ht.ne_zero l
-  obtain ⟨T', hLiftCoordinates, hTInj⟩ : ∃ T' : Fin n → Fin (P.M + 1), (∀ l, prependOneToSelectedCoords w w (T' l) = t l) ∧
+  obtain ⟨T', hLiftCoordinates, hRestrictCoordEq⟩ : ∃ T' : Fin n → Fin (P.M + 1), (∀ l, prependOneToSelectedCoords w w (T' l) = t l) ∧
       ∀ (F : Type) [One F] (w' : ι → F) (l : Fin n), prependOneToSelectedCoords w w' (T' l) = w' (T l) :=
     ⟨fun l => restrictIndex w (T l) (htne l), fun l => restrictCoordinates_restrictIndex w w _ (htne l),
       fun _ _ w' l => restrictCoordinates_restrictIndex w w' _ (htne l)⟩
   have hCompEq : (P.x ∘ T' : Fin P.n → P.K) = t := funext hLiftCoordinates
   have hFDiv : ∀ i, f' i / P.logJacobian2 (P.x ∘ T') ^ m = f i * (∏ l, t l) ^ m := by
     intro i
-    rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.shiftDerivation (P.x ∘ T') = jacobianDet3 shiftDerivation t from
+    rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.basisOfQDerivations (P.x ∘ T') = jacobianDet3 shiftDerivation t from
       congrArg (jacobianDet3 shiftDerivation) hCompEq]
     change f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation t / ∏ l, prependOneToSelectedCoords w w (T' l)) ^ m = _
     simp only [hLiftCoordinates]
@@ -177,7 +177,7 @@ theorem specialisation_height_or_exceptional {k K : Type} [Field k] [NumberField
     algebraicIndependent_ratios_of_big_divisorial hBigDivisorial (pow_ne_zero m hDerivTNeZero)
   rcases hLangVojta s2 P T' m f' hFamily hFAux hRatioIndep F (prependOneToSelectedCoords w w') (specialises_restrictCoordinates hspec) with hE | hH
   · left
-    exact exceptional_congr (fun l => hTInj F w' l) hE
+    exact exceptional_congr (fun l => hRestrictCoordEq F w' l) hE
   · right
     have h0 : P.truncCount2 (prependOneToSelectedCoords w w') = 0 := chartPair_truncCount_eq_zero w hgen shiftDerivation _
     have h1 : (G s2 : ℝ) * P.truncCount2 (prependOneToSelectedCoords w w') = 0 := by rw [h0, mul_zero]

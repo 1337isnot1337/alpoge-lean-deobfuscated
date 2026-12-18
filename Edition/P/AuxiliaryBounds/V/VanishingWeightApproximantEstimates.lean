@@ -73,17 +73,17 @@ theorem Setup2.combined_approximant_dist_le {a : σ → ℕ → ℝ → ℝ≥0}
     (X X' : ∀ α, SampleDomain → ResidueVector w.D (q α)) {Δ : σ → Type} [∀ α, Fintype (Δ α)] (W : ∀ α, SampleDomain → Δ α)
     (hΔ : ∀ α, Real.log (Fintype.card (Δ α)) ≤ sc.T) (hU : Uniform2 fun o α => (X α o, W α o))
     (hX' : ∀ α, Uniform2 (X' α)) (κ : ∀ α, Δ α → 𝓞 L) {τ₀ : ℝ} (hTauBound7 : τ₀ ≤ 1 / 4)
-    (hκ : ∀ α d, (Fintype.card w.D : ℝ) * maxCoordAbs (w.right_independent_of_basis_change β) (κ α d) ≤ τ₀ * q α)
+    (hκ : ∀ α d, (Fintype.card w.D : ℝ) * maxCoordAbs (w.galoisConjugateBasis β) (κ α d) ≤ τ₀ * q α)
     (hpr : ∀ α, prob (fun o => X' α o ≠ w.shiftByIntegralVector β (X α) (fun o => κ α (W α o)) o) ≤ τ₀) :
     dist (w.combinedApproximant J X' ⊞₂ partitionValue w.W (fun o α => W α o)) (w.combinedApproximant J X ⊞₂ partitionValue w.W (fun o α => W α o)) ≤
-      Fintype.card σ * (70 * sc.e + 40 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) := by
+      Fintype.card σ * (70 * sc.e + 40 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) := by
   obtain ⟨hV1, hIndep⟩ := nondegenerate_family_iff.1 hU
   have hXNondeg7 : ∀ α, Uniform2 (X α) := fun α => (nondegenerate_pair_iff.1 (hV1 α)).1
   have hWNondeg : ∀ α, Uniform2 (W α) := fun α => (nondegenerate_pair_iff.1 (hV1 α)).2.1
   have hIndepXW : ∀ α, Indep (X α) (W α) := fun α => (nondegenerate_pair_iff.1 (hV1 α)).2.2
   have hTransvNondeg : ∀ α, Uniform2 (w.shiftByIntegralVector β (X α) (fun o => κ α (W α o))) := fun α =>
-    (Indep.shearMatrix (hXNondeg7 α) (hIndepXW α) fun d => Equiv.addRight (coordReduce (w.right_independent_of_basis_change β) (q α) (κ α d))).1
-  have hΦ : 0 ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by unfold conditionalEntropy_le_error_bound; positivity
+    (Indep.shearMatrix (hXNondeg7 α) (hIndepXW α) fun d => Equiv.addRight (coordReduce (w.galoisConjugateBasis β) (q α) (κ α d))).1
+  have hΦ : 0 ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by unfold entropyScale; positivity
   have hWProp : mutuallyIndep W := mutuallyIndep_comp hIndep fun α => Prod.snd
   have hPartSum : partitionValue w.W (fun o α => W α o) = coneSum Finset.univ fun α => partitionValue w.W (W α) := by
     have h := partition_subfamily_eq_mixRows w.W ⟨(2 : L), two_ne_zero, by norm_num⟩ hWProp (fun α => (hWNondeg α).1)
@@ -109,8 +109,8 @@ theorem Setup2.combined_approximant_dist_le {a : σ → ℕ → ℝ → ℝ≥0}
           (w.combinedApproximant J (fun α => w.shiftByIntegralVector β (X α) (fun o => κ α (W α o))) ⊞₂ partitionValue w.W (fun o α => W α o)) +
         dist (w.combinedApproximant J (fun α => w.shiftByIntegralVector β (X α) (fun o => κ α (W α o))) ⊞₂ partitionValue w.W (fun o α => W α o))
           (w.combinedApproximant J X ⊞₂ partitionValue w.W (fun o α => W α o)) := dist_triangle _ _ _
-    _ ≤ ∑ _α : σ, (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) +
-        ∑ _α : σ, (50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) := by
+    _ ≤ ∑ _α : σ, (20 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) +
+        ∑ _α : σ, (50 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) := by
       gcongr
       · refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
         rw [dist_self, add_zero]
@@ -132,15 +132,15 @@ theorem Setup2.weighted_sum_dist_le {a : σ → ℕ → ℝ → ℝ≥0} (J : �
     {s : σ → ℝ≥0} {s₀ : ℝ≥0} (hs : ∀ α, s α ≤ s₀) (X X' : ∀ α, SampleDomain → ResidueVector w.D (q α)) (hX : ∀ α, Uniform2 (X α))
     (hX' : ∀ α, Uniform2 (X' α)) {τ₀ : ℝ} (hTauBound7 : τ₀ ≤ 1 / 4) (hpr : ∀ α, prob (fun o => X α o ≠ X' α o) ≤ τ₀) :
     dist (w.weightedVanishingSum J s X) (w.weightedVanishingSum J s X') ≤
-      Fintype.card σ * s₀ * (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) := by
+      Fintype.card σ * s₀ * (20 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) := by
   unfold Setup2.weightedVanishingSum
   refine (dist_finset_box_sum_le_sum_dist2 _ _ _).trans ?_
-  have hE : 0 ≤ 20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+  have hE : 0 ≤ 20 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     have := sc.tPowInvPos
-    unfold conditionalEntropy_le_error_bound
+    unfold entropyScale
     positivity
   calc ∑ α, dist (s α • (J α).Y (X α)) (s α • (J α).Y (X' α))
-      ≤ ∑ _α : σ, (s₀ : ℝ) * (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) := by
+      ≤ ∑ _α : σ, (s₀ : ℝ) * (20 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) := by
         refine Finset.sum_le_sum fun α _ => ?_
         rw [MetricCone.dist_smul_smul]
         have h1 := Setup2.VanishingWeights.dist_le_of_disagreement w (J α) hc (J α) (hX α) (hX' α) hTauBound7
@@ -195,13 +195,13 @@ theorem Setup2.combined_approximant_gram_lower_bound {b a c : σ → ℕ → ℝ
     {τ₀ : ℝ} (hTauBound7 : τ₀ ≤ 1 / 4)
     (hpr : ∀ α, prob (fun o => w.galoisIntegerLift β (X α) o ≠ w.galoisIntegerLift β (Z α) o + w.galoisIntegerLift β (U₀ α) o) ≤ τ₀) :
     ∑ α, (s α : ℝ) * crossEnergy sc.n (b α) (a α) -
-        Fintype.card σ * s₀ * (10000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)) ≤
+        Fintype.card σ * s₀ * (10000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)) ≤
       pairing2 (w.combinedApproximant J X) ((w.weightedVanishingSum frameData5 s U₀ ⊞₂ w.weightedVanishingSum excluded s values4) ⊞₂ mixRows w.W Z s) := by
   haveI : w.W.IsDense := w.toLocalExpansionData.toExt.isDense
   obtain ⟨hPairsNondeg, hRestriction⟩ := nondegenerate_family_iff.1 hU
-  have hE : 0 ≤ 10000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) := by
+  have hE : 0 ≤ 10000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) := by
     have := sc.tPowInvPos
-    unfold conditionalEntropy_le_error_bound
+    unfold entropyScale
     positivity
   have hPolarAdd : ∀ x y : w.W.M.F, InFixedPolar x → InFixedPolar y → InFixedPolar (x ⊞₂ y) := (ZeroEstimates.Field.Ext.polar_weighted_box w.toLocalExpansionData.toExt).2.1
   have hXNondeg7 : ∀ α, Uniform2 (X α) := fun α => (nondegenerate_pair_iff.1 (hXY α)).1
@@ -233,7 +233,7 @@ theorem Setup2.combined_approximant_gram_lower_bound {b a c : σ → ℕ → ℝ
   have r2 := splitPowerCoordinates (h := w.toLocalExpansionData) hRestriction hAC hF
   have hSplit := splitPowerCoordinates (h := w.toLocalExpansionData) hRestriction hIndexJ hPolarSum
   have key : ∀ α, (s α : ℝ) * crossEnergy sc.n (b α) (a α) -
-      s₀ * (10000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)) ≤
+      s₀ * (10000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)) ≤
       pairing2 ((J α).Y (X α)) ((s α • (frameData5 α).Y (U₀ α) ⊞₂ s α • (excluded α).Y (values4 α)) ⊞₂ s α • partitionValue w.W (Z α)) := by
     intro α
     obtain ⟨hZNondeg2, hUY, hIndepZU⟩ := nondegenerate_pair_iff.1 (hPairsNondeg α)
@@ -259,13 +259,13 @@ theorem Setup2.combined_approximant_gram_lower_bound {b a c : σ → ℕ → ℝ
     have h1 := inner_box_left_of_compatible ((J α).Y (X α)) (s α • (excluded α).Y (values4 α))
       (s α • (frameData5 α).Y (U₀ α) ⊞₂ s α • partitionValue w.W (Z α))
     rw [inner_comm _ (s α • (excluded α).Y (values4 α)), hGramZero, zero_add] at h1
-    have h3 : (s α : ℝ) * (10000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)) ≤
-        s₀ * (10000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)) :=
+    have h3 : (s α : ℝ) * (10000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)) ≤
+        s₀ * (10000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)) :=
       mul_le_mul_of_nonneg_right (NNReal.coe_le_coe.2 (hs α)) hE
     have h4 : (s α : ℝ) * crossEnergy sc.n (b α) (a α) -
-        10000 * (s α : ℝ) * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) =
+        10000 * (s α : ℝ) * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) =
         (s α : ℝ) * crossEnergy sc.n (b α) (a α) -
-          (s α : ℝ) * (10000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T)) := by ring
+          (s α : ℝ) * (10000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T)) := by ring
     linarith
   unfold Setup2.combinedApproximant Setup2.weightedVanishingSum mixRows
   rw [r1.1, r2.1, hSplit.2.2]

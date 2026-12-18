@@ -25,13 +25,13 @@ theorem top (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds
   rw [b] at s
   obtain ⟨T, -, e⟩ := s.1
   exact (Set.Subset.antisymm (fun _ m => (e.le m).1) fun p m => ⟨1, one_mem _, p, m, (Polynomial5.arithmetic_action_one3 routing_lower_bound p).symm⟩ :
-    relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (siegelBlockMatrices g r) = siegelBlockMatrices g r) ▸ s
+    orbitSet (degree_closure_realization g r M) (siegelBlockMatrices g r) = siegelBlockMatrices g r) ▸ s
 
 theorem derive_level_vanishing_bound (fx : IsTrivialOn) (l1 : coefficientNorm2) (l : auxiliaryForms) (hFinMod : MixedShimura2.DefiningMatrixHeightBound) : IterationCountBound := by
   rintro g r M b f lv hb hn hd f1 hFSpec hFAux δ V ⟨𝒢, g1, hV⟩
   obtain ⟨⟨𝒯, hM⟩, -⟩ := hFinMod g r M _ _ lv.good
   have hE := A.effective_bound_of_degree fx hM (top l1 fx.hLTwo l g r M lv) (Nat.add_le_add_right hn 2) (A.CoordinateRelationDegreeBound.mono hd (Nat.le_add_right b 2))
-  have hPowLeE : (b + 2) ^ A.levelStepCount (Fintype.card (PreservesUpper g r M)) + 1 ≤ E 1 b := cross_layer_cons_zero hb (Le.add (Le.pow (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound)
+  have hPowLeE : (b + 2) ^ A.levelStepCount (Fintype.card (PreservesUpper g r M)) + 1 ≤ E 1 b := le_E_one_of_Le hb (Le.add (Le.pow (Le.add (.pairSub le_rfl) .discriminant_estimates_le_bound)
     (Le.mul (Le.pow .discriminant_estimates_le_bound (Le.mul (Le.add (.pairSub hn) .discriminant_estimates_le_bound) (Le.add (.pairSub hn) .discriminant_estimates_le_bound))) (Le.pow (Le.add (.pairSub hn) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound))) .discriminant_estimates_le_bound)
   generalize (b + 2) ^ A.levelStepCount (Fintype.card (PreservesUpper g r M)) = b₀ at hE hPowLeE
   have e := Fintype.equivFin (PreservesUpper g r M)
@@ -105,7 +105,7 @@ theorem coordinate_dependence_of_reindex {A κ κ' : Type} {θ : A → κ → �
     {W : Set A} (d : CoordinateRelationDegreeBound θ' w ω W) : CoordinateRelationDegreeBound θ w ω W := fun c =>
   let ⟨P, a, b, z⟩ := d (e.symm ∘ c)
   ⟨P, a, b, fun p m => (congrArg (eval · P) (_root_.funext fun i => by simp [h])).trans (z p m)⟩
-theorem exists_bounded_reindexed_data (l : auxiliaryForms) (b : factorization3) {g r M R : ℕ} (lm : RationalPeriodMap g M) (hContainsSL4 : ContainsSpecialLinear2 R) (hParams19 : layeredSizeAtMost g r M R) :
+theorem exists_bounded_reindexed_data (l : auxiliaryForms) (b : factorization3) {g r M R : ℕ} (lm : RationalPeriodMap g M) (hContainsSL4 : ScaleAtLeast65536 R) (hParams19 : layeredSizeAtMost g r M R) :
     ∃ (D : AsympMonotone g r M ⊥) (e : Fin D.n ≃ PreservesUpper g r M), HasBoundedPresentation D (E 1 R) ∧ ∀ T i, D.θ T i = co M T (e i) := by
   obtain ⟨⟨𝒯, hM⟩, -⟩ := b.hDefMatrix g r M _ _ lm.good
   obtain ⟨D, e, d1, d2⟩ := ZilberPink3.ProjectiveTransfer.exists_linear_coordinate_family l.hMatrixInput (b.hMLeB2 g r M _ _ lm.good) hM
@@ -135,19 +135,19 @@ theorem box (σ : Type) [Fintype σ] (Z : ℕ) : ∃ s : Finset (MvPolynomial σ
   rw [Set.ncard_coe_finset, Fintype.card_piFinset, prod_const, card_univ, Fintype.card_fun, Fintype.card_fin, Int.card_Icc]
   exact Nat.pow_le_pow_left (Int.toNat_le.2 (by push_cast; omega)) _
 
-theorem polynomial_box_cost_le {R w : ℕ} (hContainsSL4 : ContainsSpecialLinear2 R) (hw : w ≤ R) :
+theorem polynomial_box_cost_le {R w : ℕ} (hContainsSL4 : ScaleAtLeast65536 R) (hw : w ≤ R) :
     (R + R * (w + 2)) * (2 ^ R + 1 + 2 ^ R) ^ (R + 1) ^ (w + 2) ≤ E 1 R := by
   have a : ∀ i, Le i R R := fun _ => Le.pairSub le_rfl
   have c : ∀ i, Le (i + 1) R (w + 2) := fun _ => Le.add (.pairSub hw) .discriminant_estimates_le_bound
   have d : ∀ i, Le (i + 2) R (2 ^ R) := fun i => Le.pow .discriminant_estimates_le_bound (a i)
   have h : Le 7 R _ := ((a 5).add ((a 4).mul (c 3))).mul
     ((((d 0).add (Le.discriminant_estimates_le_bound (a := 1))).add (d 1)).pow (((a 1).add (Le.discriminant_estimates_le_bound (a := 1))).pow (c 1)))
-  exact cross_layer_cons_zero hContainsSL4 h.mono
+  exact le_E_one_of_Le hContainsSL4 h.mono
 
 theorem hFixedPair (l : auxiliaryForms) (b : factorization3) (p2 : FrobeniusProjectiveFiltration.BinaryPolynomial2) : partitionValue := by
   intro z g M lv lm r w R hParams19 hw
   classical
-  have hContainsSL4 : ContainsSpecialLinear2 R := (lv.large_level.E 95).mono hParams19.1
+  have hContainsSL4 : ScaleAtLeast65536 R := (lv.large_level.E 95).mono hParams19.1
   obtain ⟨D, e, hDSpec, d2⟩ := exists_bounded_reindexed_data l b lm hContainsSL4 hParams19
   obtain ⟨s₀, s1, s2⟩ := box (Fin (w + 2)) R
   obtain ⟨s, mulVec_eq_zero_of_det_ne_zero, hsProp⟩ : ∃ s : Finset (MvPolynomial (Fin (w + 2)) ℤ), s.card ≤ s₀.card ∧
@@ -185,7 +185,7 @@ theorem hFixedPair (l : auxiliaryForms) (b : factorization3) (p2 : FrobeniusProj
   rw [eZ, show F.coordForm D.θ = F.coordForm (co M) from homogeneous_forms_eq_of_reindex e d2 _] at a2 a3 hMulLeftLe
   rw [E_comp] at a1
   have h : ω ≤ E (700 * ((g + r) ^ 2 + 3)) R := by
-    refine le_trans ?_ ((exists_power_series_correction hContainsSL4 (Le.pow (Le.discriminant_estimates_le_bound (a := 3)) (Le.pairSub (le_refl (E (600 * ((g + r) ^ 2 + 3) + 1) R))))).trans
+    refine le_trans ?_ ((le_E_succ_of_Le hContainsSL4 (Le.pow (Le.discriminant_estimates_le_bound (a := 3)) (Le.pairSub (le_refl (E (600 * ((g + r) ^ 2 + 3) + 1) R))))).trans
       (E_mono_index (by omega) R))
     generalize E (600 * ((g + r) ^ 2 + 3) + 1) R = c at a1
     norm_num at a1

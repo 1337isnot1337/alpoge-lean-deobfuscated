@@ -82,7 +82,7 @@ theorem is_algebraic_coordinate_ratio (D : AsympMonotone g r M 𝔲) (Z : coeffi
     (mul_ne_zero (pow_ne_zero (a i).toNat (h.2 i).1) (pow_ne_zero (-a i).toNat (h.2 i).2))
   rw [← mul_div_cancel_right₀ (_ ^ N) n0]
   refine div_mem this (prod_mem fun i _ => ?_)
-  rw [mul_div_mul_comm, ← div_pow, ← div_pow, ← inv_div (degree_le_of_bounded_shear _ _ _) (degree_le_of_bounded_shear Z.β' _ _)]
+  rw [mul_div_mul_comm, ← div_pow, ← div_pow, ← inv_div (monomialMap _ _ _) (monomialMap Z.β' _ _)]
   exact mul_mem (pow_mem (inv_mem (m i)) _) (pow_mem (m i) _)
 theorem exists_coordinate_chart_cover (hyPolar : ∀ S ∈ 𝔲, S.IsSymm) (c : UpperIndex r → LayeredIndex g M) : ∃ Z : coefficientSpace g r M 𝔲, ∀ T ∈ siegelBlockMatrices g r,
     (∀ o, co M T (o, c o) ≠ 0) → T ∈ Z.CoordPolynomial := by
@@ -95,7 +95,7 @@ theorem exists_coordinate_chart_cover (hyPolar : ∀ S ∈ 𝔲, S.IsSymm) (c : 
     fun i => by simp only [lift_apply_eq_sum, map_add, map_sum, Finsupp.degree_single, add_comm], fun S m h => ?_⟩, fun T hT h => ⟨hT, fun i => ?_⟩⟩
   · refine congrArg Subtype.val ((e.map_eq_zero_iff (x := ⟨S, m⟩)).1 (funext fun i => ?_))
     have := (isWeightCompatible_iff_form.1 (h i)).2 S (Submodule.mem_span_singleton_self S)
-    rw [form_apply_eq_wt, form_apply_eq_wt, map_add, map_add, wt_single, wt_single, show countable_algebraicClosure_rat S none = 0 by simp [countable_algebraicClosure_rat, mul_vec_eq_of_cm_fixed_torsion, dotProduct],
+    rw [form_apply_eq_wt, form_apply_eq_wt, map_add, map_add, wt_single, wt_single, show countable_algebraicClosure_rat S none = 0 by simp [countable_algebraicClosure_rat, pairIndicator, dotProduct],
       mul_zero, mul_zero, add_zero, add_zero, wt_apply, wt_apply, rowSchedule_lift, rowSchedule_lift, ← sub_eq_zero,
       ← Finset.sum_sub_distrib] at this
     rw [← show ψ (countable_algebraicClosure_rat S) = ⟨S, m⟩ from LinearMap.congr_fun hψ ⟨S, m⟩, pi_eq_sum_univ' (countable_algebraicClosure_rat S), map_sum, map_sum,

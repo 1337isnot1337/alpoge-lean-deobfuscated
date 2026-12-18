@@ -54,5 +54,5 @@ theorem exists_bounded_integral_vector {D : Datum2} {R b : ℕ} (h : isBoundedDa
     rw [show ((N : ℝ) • D.y₀ + fun i => (round (N * D.y₀ i) : ℝ) - N * D.y₀ i) = countable_algebraicClosure_rat (matrixCentralizer fun i => round (N * D.y₀ i)) from
       funext fun i => by simp [countable_algebraicClosure_rat, matrixCentralizer]] at v
     exact (pi_norm_le_iff_of_nonneg v.1).2 v.2
-theorem uniform_integral_vector_bound : valuationToIntegralVectorBounds := fun _ g _ _ R _ h l => exists_bounded_integral_vector h ((aLeM g (n := 99) (by omega) R).trans l)
+theorem uniform_integral_vector_bound : IntegralVectorBoundsFromDefinability := fun _ g _ _ R _ h l => exists_bounded_integral_vector h ((aLeM g (n := 99) (by omega) R).trans l)
 end PureShimuraBounds2.Ackermann2.PolynomialGrowthEstimates

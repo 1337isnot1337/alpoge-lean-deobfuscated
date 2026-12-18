@@ -12,10 +12,10 @@ import P.Auxiliary.G.GeneratedSubobjectsAndReduction
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.CommonPrimeTransfer
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 section ForMostGoodPrimes
-variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n)
 
 theorem for_most_good_primes_and {m m' : ℝ} {q q' : Nat.Primes → Prop} (h : S.ForMostGoodPrimes m q) (h' : S.ForMostGoodPrimes m' q') :
     S.ForMostGoodPrimes (m + m') fun P => q P ∧ q' P := by

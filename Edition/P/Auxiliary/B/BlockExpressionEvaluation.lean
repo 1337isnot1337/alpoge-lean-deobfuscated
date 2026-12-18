@@ -1,7 +1,7 @@
 /- Reading edition
-Studies right-invertible matrices and block expressions built from generators, sums, maps
-and products, proving evaluation is monotone, relabeling-compatible, equals powers on
-constant inputs, and controls relative measures additively.
+Proves BlockExpr (gen, blockSum, map, infComap) is monotone, gives V.pow on constants,
+and bounds M.rel and AsymptoticallyLe additively. For right-invertible fromRows k p,
+V.pow ι ≤ P, splits M.rel (P.map (fromRows k p)) (V.pow (μ ⊕ κ)) via k and ker k.
 -/
 
 module
@@ -118,9 +118,9 @@ theorem rel_eval_ne_top {U V : A → M.toSubmoduleModel.Sub Unit} (h : ∀ a, M.
   | nil => simp
   | cons a l ih => simpa using ⟨h a, ih⟩
 
-theorem controlledApprox_eval {α : Type} {l : Filter α} {U V : α → A → M.toSubmoduleModel.Sub Unit}
-    (h : ∀ a, M.ControlledApprox l (fun x => U x a) fun x => V x a) (e : BlockExpr R A ι) :
-    M.ControlledApprox l (fun x => e.eval (U x)) fun x => e.eval (V x) := by
+theorem asymptoticallyLe_eval {α : Type} {l : Filter α} {U V : α → A → M.toSubmoduleModel.Sub Unit}
+    (h : ∀ a, M.AsymptoticallyLe l (fun x => U x a) fun x => V x a) (e : BlockExpr R A ι) :
+    M.AsymptoticallyLe l (fun x => e.eval (U x)) fun x => e.eval (V x) := by
   obtain ⟨s, hs⟩ := e.exists_rel_eval_le_sum
   refine .of_eventually_le_tendsto_zero ?_ (.of_forall fun x => hs M (U x) (V x))
   simpa using tendsto_list_sum s fun a _ => h a
@@ -149,7 +149,7 @@ theorem MeasuredSystem.rel_map_fromRows_eq_add (M : MeasuredSystem.{u} R) {μ : 
     rw [← map_inf_comap, Sub.comap_comap2, coordinateMatrix_mul, Sub.map_map2, Matrix.fromRows_mul, Matrix.zero_mul,
       Matrix.one_mul]
     refine ext2 fun y => exists_congr fun x => and_congr_right fun hx => ?_
-    rw [arithmeticAction_fromRows, arithmeticAction_fromRows, arithmeticAction_zero_apply, show act2 M.W k x = 0 from hx.2]
+    rw [matrixAction_fromRows, matrixAction_fromRows, matrixAction_zero_apply, show matrixAction M.W k x = 0 from hx.2]
   have hsplit : Matrix.fromCols (0 : Matrix κ μ R) (1 : Matrix κ κ R) *
       Matrix.fromRows (0 : Matrix μ κ R) (1 : Matrix κ κ R) = 1 := by
     simp [Matrix.fromCols_mul_fromRows]

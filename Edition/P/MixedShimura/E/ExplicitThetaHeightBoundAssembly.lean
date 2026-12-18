@@ -262,21 +262,21 @@ theorem frobenius_step_of_ext : MixedArithmeticBounds.Ext → PointedDifferentia
     · exact ⟨γ, ((B.mem γ).1 hγ).1, a, rfl⟩
     · exact ⟨⟨-γ.1, SymplecticGroup.neg_mem γ.2⟩, fun j => j.elim0, IsKeyConsistent.nearInteger_neg_of_neg_one a, (IsKeyConsistent.action_neg2 _ _).symm⟩
   have hArithmeticAction : GaloisThetaTransport2 σ T (act2 ε.1 T₁) fun N => ε.1 * u N := ((hComp10 g r).1 _ _ _ _ m).2.1 _ _ _
-    ((hComp10 g r).2 ε e0 (hMulBound6.matrix_congr_of_dvd (G.grading_rep.2.1.mul_left 2) e1) T₁ m.tgt)
+    ((hComp10 g r).2 ε e0 (CongruenceAndGaloisLifting.matrix_congr_of_dvd (G.grading_rep.2.1.mul_left 2) e1) T₁ m.tgt)
   exact ⟨_, (e.trans e2).symm ▸ hArithmeticAction⟩
 theorem uniform_height_of_ext : MixedArithmeticBounds.Ext → MixedArithmeticBounds.ThetaQuotientPowerBounds := by
   rintro ⟨-, -, -, -, -, ⟨-, b1, -⟩, -⟩ g R₀ hR hg
   obtain ⟨e, heLe2, gb⟩ := valuation_bound_exponent_le_144 IsKeyConsistent.theta_value_property_holds ValuationGaloisDescent.tropical_bound_exponent_le_six
   replace heLe2 : e ≤ R₀ := heLe2.trans (le_trans (by norm_num) hR)
-  refine ⟨(Fintype.card (SymplecticIndex g → Fin 2) + (g + 1)) * e, (GrowthBounds.exists_power_series_correction (k := 0) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))), fun r M h4 hM T hT c₀ n0 N n x m hN hm Γ _ ν t hp => ?_⟩
+  refine ⟨(Fintype.card (SymplecticIndex g → Fin 2) + (g + 1)) * e, (GrowthBounds.le_E_succ_of_Le (k := 0) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))), fun r M h4 hM T hT c₀ n0 N n x m hN hm Γ _ ν t hp => ?_⟩
   rw [← (((b1 g r).1 T hT).2.2.2 M (none, c₀)).2] at n0 ⊢
   obtain ⟨p, hR⟩ := @Finite.exists_max _ _ _ ⟨(0, (none, c₀), (none, c₀))⟩ _
-    fun p : Fin 2 × PreservesUpper g r M × PreservesUpper g r M => ν (![1, 1 / 2] p.1 * mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) p.2)
-  obtain ⟨R, hREq⟩ : ∃ R, R = ν (![1, 1 / 2] p.1 * mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) p.2) := ⟨_, rfl⟩
+    fun p : Fin 2 × PreservesUpper g r M × PreservesUpper g r M => ν (![1, 1 / 2] p.1 * coordinateRatio (MixedShimura2.co M T) p.2)
+  obtain ⟨R, hREq⟩ : ∃ R, R = ν (![1, 1 / 2] p.1 * coordinateRatio (MixedShimura2.co M T) p.2) := ⟨_, rfl⟩
   rw [← hREq] at hR
   have hCoordRatioLe : ∀ a b, ν (MixedShimura2.co M T a / MixedShimura2.co M T b) ≤ R := fun a b => (congrArg ν (one_mul _).symm).trans_le (hR (0, a, b))
   have r1 : 1 ≤ R := by have := hCoordRatioLe (none, c₀) (none, c₀); rwa [div_self n0, map_one] at this
-  have r2 : ν (1 / 2) ≤ R := (congrArg ν (by simp [mem_roots_map_of_eval_eq_zero, n0])).trans_le (hR (1, (none, c₀), (none, c₀)))
+  have r2 : ν (1 / 2) ≤ R := (congrArg ν (by simp [coordinateRatio, n0])).trans_le (hR (1, (none, c₀), (none, c₀)))
   have relativeMass : 0 < M * N := Nat.mul_pos hM hN
   have := (gb g r M c₀ h4 hM T hT n0 N hN Γ ν ⊤ (R ^ g * t ^ Fintype.card (SymplecticIndex g → Fin 2)) R
     (one_le_mul (one_le_pow₀ r1) (one_le_pow₀ hp.1)) r1 (fun _ => trivial)
@@ -301,13 +301,13 @@ theorem uniform_height_of_ext : MixedArithmeticBounds.Ext → MixedArithmeticBou
   refine this.trans (mul_le_mul' (pow_le_pow_right₀ hp.1 (Nat.mul_le_mul_right _ (Nat.le_add_right _ _)))
     ((pow_le_pow_right₀ r1 (Nat.mul_le_mul_right _ (Nat.le_add_left _ (Fintype.card (SymplecticIndex g → Fin 2))))).trans ?_))
   rw [hREq, ← map_pow]
-  exact Finset.le_sup (f := fun p : Fin 2 × PreservesUpper g r M × PreservesUpper g r M => ν ((![1, 1 / 2] p.1 * mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) p.2) ^ _))
+  exact Finset.le_sup (f := fun p : Fin 2 × PreservesUpper g r M × PreservesUpper g r M => ν ((![1, 1 / 2] p.1 * coordinateRatio (MixedShimura2.co M T) p.2) ^ _))
     (Finset.mem_univ p)
 theorem uniform_bound_of_ext : MixedArithmeticBounds.Ext → MixedArithmeticBounds.ThetaTorsionFieldDegreeBound := by
   rintro ⟨-, -, -, -, -, ⟨-, b1, -⟩, -⟩ g r M hM R₀ hR hg hr hMReal
   classical
   obtain ⟨c, hcPos3, hc⟩ := (((NatPowerBound.const 2).mul (NatPowerBound.id2.pow 2)).mul (((NatPowerBound.const 2).mul (((NatPowerBound.const M).mul NatPowerBound.id2).pow 2)).pow
-    (Fintype.card (SymplecticIndex (g + r) × SymplecticIndex (g + r))))).outputMatrix (GrowthBounds.exists_power_series_correction (k := 0) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
+    (Fintype.card (SymplecticIndex (g + r) × SymplecticIndex (g + r))))).outputMatrix (GrowthBounds.le_E_succ_of_Le (k := 0) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
   refine ⟨c, hcPos3, fun T k _ N 𝓜 hN mk => ?_⟩
   have hT := (mk (RingEquiv.refl ℂ) fun _ _ => rfl).choose_spec.src
   have relativeMass : 0 < M * N := Nat.mul_pos hM hN
@@ -356,8 +356,8 @@ end
 section
 namespace MixedShimura2.ValuationGaloisDescent
 open Matrix Siegel2 MixedShimura2.MixedArithmeticBounds MixedShimura2.MixedArithmeticBounds.I
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero GlobalSections2)
-open ThetaMatrixArithmetic (survives augmentedCoords shift_invariant_of_le)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio GlobalSections2)
+open ThetaMatrixArithmetic (survives augmentedCoords twistedTranslate)
 variable {g r : ℕ}
 theorem height_one_half_le_one (h0 : GlobalSections2) (h1 : HeightAxioms) : projectiveHeight ![(1 : ℂ), 1 / 2] ≤ (1 : ℕ) := by
   have := PointedDifferentialAlgebra.binaryEquiv ⊥
@@ -380,8 +380,8 @@ def explicitEvaluationBounds (g r M b : ℕ) : Prop := (∀ T ∈ siegelBlockMat
   ∀ (N n : ℕ) (𝓜 : Finset (Fin r → ℤ)), 0 < N → (∀ m ∈ 𝓜, ∑ j, |m j| ≤ n) →
     ∃ (k' : ComplexSubfield) (κ : Type) (_ : Fintype κ) (Z : κ → ℂ) (ϑ : ℂ), ϑ ≠ 0 ∧ FiniteDimensional ℚ k' ∧ k ≤ k' ∧
       Module.finrank ℚ k' ≤ Module.finrank ℚ k * (N + 2) ^ c ∧ ex (1 / (2 * N ^ 2 : ℕ)) ∈ k' ∧ HasBoundedAnnihilatingPolynomial Z ∧
-      projectiveHeight Z ≤ C + projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) ∧ ∀ x, ∀ m ∈ 𝓜, withinBounds k' Z (c * (n ^ 2 + 1)) (c * (n ^ 2 + 1)) (thetaFourierTerm T (survives N x) m / ϑ)
-theorem explicit_evaluation_bounds (E : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) {g r M R₀ : ℕ} (hRelation3 : PointedDifferentialAlgebra.TaggedIndex g M) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀)
+      projectiveHeight Z ≤ C + projectiveHeight (coordinateRatio (co M T)) ∧ ∀ x, ∀ m ∈ 𝓜, withinBounds k' Z (c * (n ^ 2 + 1)) (c * (n ^ 2 + 1)) (thetaFourierTerm T (survives N x) m / ϑ)
+theorem explicit_evaluation_bounds (E : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) {g r M R₀ : ℕ} (hRelation3 : PointedDifferentialAlgebra.TaggedIndex g M) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀)
     (hM : M ≤ R₀) : explicitEvaluationBounds g r M (GrowthBounds.E 2 R₀) := by
   have hWeight := Special2.K.frobenius_step_of_ext E g M hRelation3
   obtain ⟨c₁, 𝒯, G⟩ := hRelation3
@@ -391,11 +391,11 @@ theorem explicit_evaluation_bounds (E : Ext) (h0 : GlobalSections2) (h1 : Height
   obtain ⟨e, b1, he⟩ := Special2.K.uniform_height_of_ext E g R₀ hR hg
   obtain ⟨c, hcPos, hc⟩ := Special2.K.uniform_bound_of_ext E g r M M0 R₀ hR hg hr hM
   have hC := height_one_half_le_one h0 h1
-  refine ⟨ne, e + c, 1, (GrowthBounds.exists_power_series_correction (k := 1) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))), (GrowthBounds.exists_power_series_correction (k := 1) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))), fun T k hTSpec16 N n 𝓜 hPos13 hm => ?_⟩
+  refine ⟨ne, e + c, 1, (GrowthBounds.le_E_succ_of_Le (k := 1) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))), (GrowthBounds.le_E_succ_of_Le (k := 1) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))), fun T k hTSpec16 N n 𝓜 hPos13 hm => ?_⟩
   have := hTSpec16.2.1
   have := PointedDifferentialAlgebra.binaryEquiv k
   obtain ⟨c₀, n0⟩ := (off T hTSpec16.1).2 none
-  have one : mem_roots_map_of_eval_eq_zero (co M T) ((none, c₀), (none, c₀)) = 1 := div_self n0
+  have one : coordinateRatio (co M T) ((none, c₀), (none, c₀)) = 1 := div_self n0
   rw [(((E.b.2.1 g r).1 T hTSpec16.1).2.2.2 M (none, c₀)).2] at n0
   obtain ⟨k', fd, le, hkLe9, z, hWitness⟩ := hc T k N 𝓜 hPos13 fun σ f => hWeight r T k σ hTSpec16 f
   have a2 : HasBoundedAnnihilatingPolynomial ![(1 : ℂ), 1 / 2] := (bounded_annihilators_of_field_coordinates (k := k) h0 (Function.ne_iff.2 ⟨0, by simp⟩) fun i j =>
@@ -415,8 +415,8 @@ end
 section
 namespace MixedShimura2.ValuationGaloisDescent
 open Matrix Siegel2 MixedShimura2.MixedArithmeticBounds MixedShimura2.MixedArithmeticBounds.I
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero GlobalSections2)
-open ThetaMatrixArithmetic (survives augmentedCoords shift_invariant_of_le)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio GlobalSections2)
+open ThetaMatrixArithmetic (survives augmentedCoords twistedTranslate)
 variable {g r : ℕ}
 theorem hBranchBound : Ext → GlobalSections2 → HeightAxioms → ThetaSymmetry → PointedDifferentialAlgebra.SymplecticActionHeightBound := by
   intro E h0 h1 equivC g M hRelation3 r R₀ hR hg hr hM
@@ -424,7 +424,7 @@ theorem hBranchBound : Ext → GlobalSections2 → HeightAxioms → ThetaSymmetr
   obtain ⟨ne, c, C, hNeZero58, hCBound14, V⟩ := explicit_evaluation_bounds E h0 h1 hRelation3 hR hg hr hM
   obtain ⟨c₁, hcPos3, b₁⟩ := (((((IsPowerBounded.const (2 * M)).mul (IsPowerBounded.id2.pow 2)).add IsPowerBounded.eq_zero_of_zsmul_eq_zero).pow c).add
     (((IsPowerBounded.const (c * (r ^ 2 + 1))).mul (IsPowerBounded.const (C + 1 + Fintype.card (PreservesUpper g r M)))).add
-      ((IsPowerBounded.eq_zero_of_zsmul_eq_zero.mul IsPowerBounded.id2).pow (Fintype.card (SymplecticIndex g))))).outputMatrix (GrowthBounds.exists_power_series_correction (k := 2) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
+      ((IsPowerBounded.eq_zero_of_zsmul_eq_zero.mul IsPowerBounded.id2).pow (Fintype.card (SymplecticIndex g))))).outputMatrix (GrowthBounds.le_E_succ_of_Le (k := 2) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
   refine ⟨c₁, hcPos3, fun T k α D hTSpec16 hDSpec ⟨D_one_pos, A, hA⟩ => ?_⟩
   obtain ⟨γ, hγ, b, s, hs, rfl⟩ := (((E.zero_add_shift_eq_mixed_add_zero.2.1 g r).1 ℚ).1 α).1 hDSpec
   have hT := hTSpec16.1
@@ -438,7 +438,7 @@ theorem hBranchBound : Ext → GlobalSections2 → HeightAxioms → ThetaSymmetr
     ((hs.map _).add ((((E.zero_add_shift_eq_mixed_add_zero.1 g r).1 ℝ 0 0 0 0 0 (realMatrix b) (toR γ * lowerUnit T) 0 0).2.2.2.1).smul (2 : ℝ)⁻¹)) _))
   have hDRatNeZero : (D : ℚ) ≠ 0 := by exact_mod_cast D_one_pos.ne'
   have hDNeZero2 : (D : ℝ) ≠ 0 := by exact_mod_cast D_one_pos.ne'
-  have en : ∀ p q, group_compatibility_of_lifts γ b s (e3 g r p) (e3 g r q) = A (e3 g r p) (e3 g r q) / D := fun p q => by
+  have en : ∀ p q, jacobiBlockMatrix γ b s (e3 g r p) (e3 g r q) = A (e3 g r p) (e3 g r q) / D := fun p q => by
     have := congrFun (congrFun hA (e3 g r p)) (e3 g r q)
     rw [map_apply, Matrix.smul_apply, smul_eq_mul] at this
     rw [this, mul_div_cancel_left₀ _ hDRatNeZero]
@@ -447,16 +447,16 @@ theorem hBranchBound : Ext → GlobalSections2 → HeightAxioms → ThetaSymmetr
   let S : ReducedFourVertexData r ℤ := of fun i j => A (e3 g r (.inr (.inl i))) (e3 g r (.inr (.inr j)))
   have a0 : intToRat A₀ = (D : ℚ) • γ := by
     ext i j
-    have : γ i j = A₀ i j / D := by simpa [group_compatibility_of_lifts, matrixBlock, A₀, B, S] using en (.inl i) (.inl j)
+    have : γ i j = A₀ i j / D := by simpa [jacobiBlockMatrix, matrixBlock, A₀, B, S] using en (.inl i) (.inl j)
     rw [Matrix.smul_apply, this, smul_eq_mul, mul_div_cancel₀ _ hDRatNeZero]; rfl
   have exists_injective_family_of_distinct_fibers : ∀ i j, realMatrix b i j = B i j / D := fun i j => by
-    have : b i j = B i j / D := by simpa [group_compatibility_of_lifts, matrixBlock, A₀, B, S] using en (.inl i) (.inr (.inr j))
+    have : b i j = B i j / D := by simpa [jacobiBlockMatrix, matrixBlock, A₀, B, S] using en (.inl i) (.inr (.inr j))
     rw [realMatrix, map_apply, this]; push_cast; rfl
   have s0 : ∀ m : Fin r → ℤ, intQuadraticForm (local_rules (realMatrix s)) m / 2 = (m ⬝ᵥ S *ᵥ m : ℤ) / (2 * D : ℕ) := fun m => by
     have e1 : realMatrix s = (D : ℝ)⁻¹ • S.map (Int.cast : ℤ → ℝ) + (2 : ℝ)⁻¹ • ((realMatrix b)ᵀ * J (Fin g) ℝ * realMatrix b) := by
       ext i j
       have : s i j - 2⁻¹ * (bᵀ * J (Fin g) ℚ * b) i j = S i j / D := by
-        simpa [group_compatibility_of_lifts, matrixBlock, A₀, B, S] using en (.inr (.inl i)) (.inr (.inr j))
+        simpa [jacobiBlockMatrix, matrixBlock, A₀, B, S] using en (.inr (.inl i)) (.inr (.inr j))
       rw [sub_eq_iff_eq_add] at this
       rw [← toR_J2, realMatrix, map_apply, this]
       simp only [toR, realMatrix, Matrix.add_apply, Matrix.smul_apply, map_apply, mul_apply, transpose_apply, smul_eq_mul]
@@ -514,7 +514,7 @@ theorem hBranchBound : Ext → GlobalSections2 → HeightAxioms → ThetaSymmetr
     have sh := lowerTail_shift_factor (rationalSymplecticAction γ (tau2 T)) (survives (M * D) a₁) (realMatrix b) (toR γ * lowerUnit T) (hSignSq T + local_rules (realMatrix s)) (pairSupportIndicator p.1)
     rw [e2, hSumEqGammaMulVec, lower_tail_eq_ex_mul _ (_ *ᵥ _), ← mulVec_mulVec, ← mulVec_add, quadExp_add (hSignSq T) (local_rules (realMatrix s)), add_div, s0,
       Siegel2.ValuationGaloisDescent.ex_add] at sh
-    have fin : σ / ϑ * co M (rationalSymplecticAction (group_compatibility_of_lifts γ b s) T) p = ∑ m, ex ((-symplecticPairing2 (survives (M * D) a₁) (survives (M * D) a₂) / 2 : ℝ) : ℂ) *
+    have fin : σ / ϑ * co M (rationalSymplecticAction (jacobiBlockMatrix γ b s) T) p = ∑ m, ex ((-symplecticPairing2 (survives (M * D) a₁) (survives (M * D) a₂) / 2 : ℝ) : ℂ) *
         (ex ((pairSupportIndicator p.1 ⬝ᵥ S *ᵥ pairSupportIndicator p.1 : ℤ) / (2 * D : ℕ)) * (ex (n m / (8 * D ^ 4 : ℕ)) *
           (ex ((-symplecticPairing2 (survives (2 * M * D ^ 2) (x' m)) (survives (2 * M * D ^ 2) a₃) / 2 : ℝ) : ℂ) *
             (thetaFourierTerm T (survives (2 * M * D ^ 2) (x' m + a₃)) (pairSupportIndicator p.1) / ϑ)))) := by
@@ -568,9 +568,9 @@ end
 section
 namespace MixedShimura2.ValuationGaloisDescent
 open Matrix Siegel2 MixedShimura2.MixedArithmeticBounds MixedShimura2.MixedArithmeticBounds.I
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio GlobalSections2)
 open MixedShimura2.PointedDifferentialAlgebra (flattenMatrix)
-open ThetaMatrixArithmetic (survives augmentedCoords shift_invariant_of_le queryKey)
+open ThetaMatrixArithmetic (survives augmentedCoords twistedTranslate queryKey)
 variable {g r : ℕ}
 theorem height_bound_of_nonvanishing (nz : ThetaNonvanishing4) : Ext → GlobalSections2 → HeightAxioms → ThetaSymmetry → PointedDifferentialAlgebra.InvariantSubspaceProjectorDescription → TraceExponentialHeightBound := by
   intro E h0 h1 equivC consequence_of_common_and_shared g M hRelation3 r R₀ hR hg hr hM
@@ -578,7 +578,7 @@ theorem height_bound_of_nonvanishing (nz : ThetaNonvanishing4) : Ext → GlobalS
   obtain ⟨e, be, consequence_of_common_and_shared⟩ := consequence_of_common_and_shared g r R₀ hR hg hr
   obtain ⟨c₁, hcPos3, b₁⟩ := ((IsPowerBounded.eq_zero_of_zsmul_eq_zero.add (((((IsPowerBounded.const 4).mul ((IsPowerBounded.id2.pow e).pow 2)).mul IsPowerBounded.id2).add IsPowerBounded.eq_zero_of_zsmul_eq_zero).pow c)).add
     ((((IsPowerBounded.const (2 * r * c)).mul ((((IsPowerBounded.const r).mul IsPowerBounded.id2).pow 2).add IsPowerBounded.one2)).mul (IsPowerBounded.const (C + 2))).add
-      ((IsPowerBounded.eq_zero_of_zsmul_eq_zero.mul (IsPowerBounded.id2.pow e)).pow (Fintype.card (SymplecticIndex g × Fin r))))).outputMatrix (GrowthBounds.exists_power_series_correction (k := 2) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
+      ((IsPowerBounded.eq_zero_of_zsmul_eq_zero.mul (IsPowerBounded.id2.pow e)).pow (Fintype.card (SymplecticIndex g × Fin r))))).outputMatrix (GrowthBounds.le_E_succ_of_Le (k := 2) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
   refine ⟨c₁, hcPos3, fun T k X Y q v₀ U pt q0 hqZero sp st mem => ?_⟩
   have hT := pt.1
   have hτ : tau2 T ∈ siegelProof g := hT.2
@@ -619,7 +619,7 @@ theorem height_bound_of_nonvanishing (nz : ThetaNonvanishing4) : Ext → GlobalS
   generalize ha : c * ((r * (Y + 2)) ^ 2 + 1) = a at ok
   have exists_injective_family_of_distinct_fibers : ∀ i j, realMatrix (hqFixed q v₀) i j = v₀ i j / q := fun i j => by simp [realMatrix, hqFixed, div_eq_inv_mul]
   have hKey : ∀ (A : ReducedFourVertexData r ℤ), (∀ i j, |A i j| ≤ Y + 2) → ∀ N', N' ∣ 2 * D ^ 2 * 2 * q → ∀ x : SymplecticIndex g × Fin r → ℤ,
-      withinBounds k' Z (r * a) (r * a) ((∏ j, shift_invariant_of_le (-J (Fin g) ℤ) (survives N' fun i => x (i, j)) (hErrorNonneg2.realOrder (tau2 T))
+      withinBounds k' Z (r * a) (r * a) ((∏ j, twistedTranslate (-J (Fin g) ℤ) (survives N' fun i => x (i, j)) (ThetaAndLieBounds.realOrder (tau2 T))
         fun i => flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * A.map (Int.cast : ℤ → ℝ)) (i, j)) *
           ex ((∑ j, intQuadraticForm (shiftedCentralBlock T (hqFixed q v₀)) fun i => A i j) / 2) / ϑ ^ r) := fun A hA N' d x => by
     have := withinBounds.abelianProd (k := k') (Z := Z) (a := a) (b := a) Finset.univ
@@ -635,8 +635,8 @@ theorem height_bound_of_nonvanishing (nz : ThetaNonvanishing4) : Ext → GlobalS
       ← ex_sum3, ← Finset.sum_div] at this
     simp only [thetaTranslate_eq_lowerTail]
     exact this
-  have hTheta := ((hErrorNonneg2.theta_standard_rational E.fr.hOneLeL4 E.fr.hSetup (hErrorNonneg2.dist2 E.fr.hOneLeL4) g).2 _ hτ).1
-  have hNz := nz _ _ _ _ g hTheta (hErrorNonneg2.two_pow_d_le_D g _ hτ)
+  have hTheta := ((ThetaAndLieBounds.theta_standard_rational E.fr.hOneLeL4 E.fr.hSetup (ThetaAndLieBounds.dist2 E.fr.hOneLeL4) g).2 _ hτ).1
+  have hNz := nz _ _ _ _ g hTheta (ThetaAndLieBounds.two_pow_d_le_D g _ hτ)
   have two : ∀ A B : ReducedFourVertexData r ℤ, (∀ i j, |A i j| ≤ Y + 2) → (∀ i j, |B i j| ≤ Y + 2) →
       (D : ℝ)⁻¹ • ((2 : ℝ) • ThetaMatrixArithmetic.realMatrix (queryKey P) - (D : ℝ) • 1) *ᵥ flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * A.map (Int.cast : ℤ → ℝ)) =
         flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * B.map (Int.cast : ℤ → ℝ)) → ∃ F G : ℂ, F ≠ 0 ∧ withinBounds k' Z (r * a) (r * a) F ∧
@@ -712,9 +712,9 @@ end
 section
 namespace MixedShimura2.Assembly7
 open Matrix Complex Siegel2 MixedShimura2.PointedDifferentialAlgebra
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio GlobalSections2)
 open MixedShimura2.MixedArithmeticBounds (firstRadius HeightAxioms Le hqFixed shiftedCentralBlock)
-open MixedShimura2.B (quadratic_limit_of_bounded_defect normExponent pairSupportIndicator realPeriodCoords intVecToReal)
+open MixedShimura2.B (quadraticFormValue normExponent pairSupportIndicator realPeriodCoords intVecToReal)
 variable {g r M : ℕ}
 theorem final_height_assembly : MixedArithmeticBounds.Ext → GlobalSections2 → HeightAxioms → SymmetricOrthogonalProjectorBounds → ProductDecompositionCriterion → MixedArithmeticBounds.TraceExponentialHeightBound → CornerReductionHeightBound := by
   intro X h0 h1 hTwo hds beta g₁
@@ -730,7 +730,7 @@ theorem final_height_assembly : MixedArithmeticBounds.Ext → GlobalSections2 �
     let ⟨c, h⟩ := hCoeffExistsNeZero T hT none; Function.ne_iff.2 ⟨_, h⟩
   obtain ⟨a, haEq6⟩ : ∃ a, a = (c₁ + 2) * c₂ := ⟨_, rfl⟩
   obtain ⟨A, eA⟩ : ∃ A, A = 1 + r * r * (Fintype.card (PreservesUpper g₁ r M) * Fintype.card (PreservesUpper (g₀ + g₁) r M) + 1) := ⟨_, rfl⟩
-  refine ⟨(a + (1 + c₁ + a)) * (r * r) + (A + a), by rw [haEq6, eA]; exact (GrowthBounds.exists_power_series_correction (k := 4) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))),
+  refine ⟨(a + (1 + c₁ + a)) * (r * r) + (A + a), by rw [haEq6, eA]; exact (GrowthBounds.le_E_succ_of_Le (k := 4) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))),
     fun T₀ t₀ T₁ t₁ k Y 𝔨 U L ⟨k1_2, k2, hLower, hFirstTerm⟩ ⟨⟨_, hAtomTight, hTU, tb⟩, _, sU, hRatSympBilin⟩ ad hWitness => ?_⟩
   choose c hc using hCoeffExistsNeZero T₁ t₁
   obtain ⟨S₁, hSOneSpec, q₁⟩ := exists_symm_of_vanishing_none (fun o => log (co M T₁ (none, c none) / co M T₁ (o, c o)) / (Real.pi * I))
@@ -758,11 +758,11 @@ theorem final_height_assembly : MixedArithmeticBounds.Ext → GlobalSections2 �
     congr 3 <;> funext i <;> rcases i with i | i <;> simp
   have hx : ∀ i, ∃ j, η * co M (T₀ + idempotent_combination_mul g₀ (-S₁)) i = co M (diagonalPullProduct T₀ T₁) j := fun i => by
     rw [mul_comm, ← hη i.1]; exact hj _ _ _
-  have hy : ∀ i, ∃ j, η⁻¹ * co M T i = mem_roots_map_of_eval_eq_zero (co M (diagonalPullProduct T₀ T₁)) j := fun i => by
+  have hy : ∀ i, ∃ j, η⁻¹ * co M T i = coordinateRatio (co M (diagonalPullProduct T₀ T₁)) j := fun i => by
     obtain ⟨x, x0⟩ := hCoeffExistsNeZero _ u₀ i.1
     obtain ⟨j, e⟩ := hj i.1 x i.2
     obtain ⟨j', e'⟩ := hj i.1 x (c i.1)
-    exact ⟨(j, j'), by rw [mem_roots_map_of_eval_eq_zero, ← e, ← e', mul_div_mul_left _ _ x0, hη, div_eq_inv_mul]⟩
+    exact ⟨(j, j'), by rw [coordinateRatio, ← e, ← e', mul_div_mul_left _ _ x0, hη, div_eq_inv_mul]⟩
   have az := slice_dimension_reduction h0 hFirstTerm (hCoeffNeZero _ k1_2)
   have z0 := projectiveHeight_nonneg h0 az
   obtain ⟨hXShift, hXBound⟩ := projective_height_le_of_scaled_coords h1 az (hCoeffNeZero _ u₀) hCoeffNone hx
@@ -792,7 +792,7 @@ theorem final_height_assembly : MixedArithmeticBounds.Ext → GlobalSections2 �
   have hZeroQuotientMap : realMatrix (hqFixed 1 (0 : MixedShimura2.IsPowerProductForm g₁ r ℤ)) = 0 := by ext i j; simp [realMatrix, hqFixed]
   have step : ∀ (p : Fin r × Fin r) (K : ComplexSubfield), FiniteDimensional ℚ K → k ≤ K → ∃ K' : ComplexSubfield, (FiniteDimensional ℚ K' ∧
       K ≤ K' ∧ Module.finrank ℚ K' ≤ Module.finrank ℚ K * (Y + 2) ^ (a + (1 + c₁ + a)) ∧ ex (S₂ p.1 p.2 / 2) ∈ K') ∧
-      HasBoundedAnnihilatingPolynomial ![1, ex (S₂ p.1 p.2 / 2)] ∧ projectiveHeight ![1, ex (S₂ p.1 p.2 / 2)] ≤ (Y + 2) ^ a * (projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) + 1) := by
+      HasBoundedAnnihilatingPolynomial ![1, ex (S₂ p.1 p.2 / 2)] ∧ projectiveHeight ![1, ex (S₂ p.1 p.2 / 2)] ≤ (Y + 2) ^ a * (projectiveHeight (coordinateRatio (co M T)) + 1) := by
     intro p K degreeBound23 hMemK2
     obtain ⟨n, n0, n1, hβ⟩ := hb T K _ (Y + (Y + 2) ^ c₁) 1 0 U
       ⟨u₁, degreeBound23, hMemK2 hLower, fun i j => hMemK2 (ry i j), le_max_left _ _, le_max_right _ _⟩ one_pos
@@ -850,7 +850,7 @@ theorem final_height_assembly : MixedArithmeticBounds.Ext → GlobalSections2 �
   have hCoeffShiftProd : co M (T₀ + idempotent_combination_mul g₀ (-S₁ + S₂)) = fun i => co M (T₀ + idempotent_combination_mul g₀ (-S₁)) i * ∏ p, e p i := funext fun i => by
     rw [hShiftComparison, (shift hSpec2 t₀ hSOneSpec.neg).2.2.2.2, B.quadValue_add, add_div, B.ex_add, mul_assoc]
     congr 2
-    simp only [e, ex, ← exp_sum, Fintype.sum_prod_type, quadratic_limit_of_bounded_defect, dotProduct, mulVec, Finset.mul_sum, Finset.sum_div]
+    simp only [e, ex, ← exp_sum, Fintype.sum_prod_type, quadraticFormValue, dotProduct, mulVec, Finset.mul_sum, Finset.sum_div]
   have hPairCard : (Finset.univ : Finset (Fin r × Fin r)).card = r * r := by simp
   refine ⟨-S₁ + S₂, K, hSOneSpec.neg.add hSTwoSymm, ?_, hMemK2, hKBound.trans ?_, ⟨v₀, degreeBound23, hMemK2 hLower, fun i j => ?_⟩, ?_⟩
   · have := (baseChangeSubmodule ℂ L).smul_mem (D : ℂ)⁻¹ (hL ℂ (hSignSq T) ((hSpec2 g₁ r).1 T u₁).2.1)
@@ -882,7 +882,7 @@ theorem final_height_assembly : MixedArithmeticBounds.Ext → GlobalSections2 �
     generalize r * r = ρ
     push_cast
     generalize ((Y : ℝ) + 2) ^ a = w at hOneLePow17 ⊢
-    have hCoeffAddOneLe : projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) + 1 ≤ ((q : ℝ) + 1) * (projectiveHeight (co M (diagonalPullProduct T₀ T₁)) + 1) := by
+    have hCoeffAddOneLe : projectiveHeight (coordinateRatio (co M T)) + 1 ≤ ((q : ℝ) + 1) * (projectiveHeight (co M (diagonalPullProduct T₀ T₁)) + 1) := by
       nlinarith [q.cast_nonneg (α := ℝ)]
     nlinarith [mul_le_mul_of_nonneg_left hCoeffAddOneLe (mul_nonneg (ρ.cast_nonneg (α := ℝ)) (zero_le_one.trans hOneLePow17)),
       mul_le_mul_of_nonneg_right hOneLePow17 z0]

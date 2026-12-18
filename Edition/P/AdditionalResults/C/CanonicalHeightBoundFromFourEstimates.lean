@@ -17,7 +17,7 @@ theorem CanonicalHeights2.P.height_bound_of_growth_and_placement (slot_degree_gr
   have hHeightZeroOne : ∀ {κ : Type} [Fintype κ] (y : κ → Q), (∀ j, y j = 0 ∨ y j = 1) → ht y ≤ 0 := fun y h => by
     have e := (hk _ _ y y).2.2.2.2.1 0
     rw [Nat.cast_zero, zero_mul] at e
-    exact (hHeightSub (degree_le_of_bounded_shear 0 y) y fun j => (h j).imp_right fun q => ⟨Fin.elim0, q.trans (Fin.prod_univ_zero _).symm⟩).trans e.le
+    exact (hHeightSub (tensorPower 0 y) y fun j => (h j).imp_right fun q => ⟨Fin.elim0, q.trans (Fin.prod_univ_zero _).symm⟩).trans e.le
   have row : ∀ s, Support2 k (M s) ∧ ht (one2 (M s)) ≤ H := fun s => by
     obtain ⟨a, e⟩ | ⟨l, e⟩ := m1 s <;> rw [e]
     · exact hY a

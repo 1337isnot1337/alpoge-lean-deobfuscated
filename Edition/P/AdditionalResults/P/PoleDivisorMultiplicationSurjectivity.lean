@@ -34,8 +34,8 @@ private theorem dim_sub_point_add_one {W D : Divisor3 k F} (hW : IsCanonicalDivi
   omega
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-private theorem valuation_eq_neg_of_not_mem_sub_point {D : Divisor3 k F} {P : Place2 k F} {f : F} (hf : f ∈ combinedStageValue D)
-    (hP : f ∉ combinedStageValue (D - point2 P)) : P.ord2 f = -D P := by
+private theorem valuation_eq_neg_of_not_mem_sub_point {D : Divisor3 k F} {P : Place2 k F} {f : F} (hf : f ∈ riemannRochSpace D)
+    (hP : f ∉ riemannRochSpace (D - point2 P)) : P.ord2 f = -D P := by
   have hfNeZero3 : f ≠ 0 := by
     rintro rfl
     exact hP (zero_mem _)
@@ -50,7 +50,7 @@ private theorem valuation_eq_neg_of_not_mem_sub_point {D : Divisor3 k F} {P : Pl
   · simpa [Finsupp.single_apply, Ne.symm hQ] using hf Q
 
 private theorem mem_support_of_mem_sub_point {D : Divisor3 k F} {P : Place2 k F} {f : F} (hfNeZero3 : f ≠ 0)
-    (h : f ∈ combinedStageValue (D - point2 P)) : P ∈ (principalDivisorOfFunction k f + D).support := by
+    (h : f ∈ riemannRochSpace (D - point2 P)) : P ∈ (principalDivisorOfFunction k f + D).support := by
   rw [Finsupp.mem_support_iff, Finsupp.add_apply, principal_divisor_apply]
   have := (mem_riemann_roch_iff_neg_le_order hfNeZero3).1 h P
   simp at this
@@ -72,20 +72,20 @@ theorem exists_pole_sections_without_common_zero {x : F} (hx : IsSeparatingEleme
     have h1 : (2 : ℤ) ≤ n := by exact_mod_cast hn
     have h2 : (2 : ℤ) ≤ genus2 k F := by exact_mod_cast hg
     nlinarith
-  have hNotLe (P : Place2 k F) : ¬ combinedStageValue D ≤ combinedStageValue (D - point2 P) := fun h => by
+  have hNotLe (P : Place2 k F) : ¬ riemannRochSpace D ≤ riemannRochSpace (D - point2 P) := fun h => by
     have a := Submodule.finrank_mono h
     have b := dim_sub_point_add_one hW P (hneg P)
     unfold divisorSpaceDimension at b
     omega
   obtain ⟨P₀⟩ := (inferInstance : Nonempty (Place2 k F))
-  have hbot : combinedStageValue D ≠ ⊥ := fun h => hNotLe P₀ (h ▸ bot_le)
+  have hbot : riemannRochSpace D ≠ ⊥ := fun h => hNotLe P₀ (h ▸ bot_le)
   obtain ⟨s, hs, hs0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
-  let p : Option (principalDivisorOfFunction k s + D).support → Submodule k (combinedStageValue D) := fun i =>
-    i.elim ⊥ fun P => (combinedStageValue (D - point2 P.1)).comap (combinedStageValue D).subtype
-  have hcov : ⋃ i, (p i : Set (combinedStageValue D)) ≠ Set.univ := fun h => by
+  let p : Option (principalDivisorOfFunction k s + D).support → Submodule k (riemannRochSpace D) := fun i =>
+    i.elim ⊥ fun P => (riemannRochSpace (D - point2 P.1)).comap (riemannRochSpace D).subtype
+  have hcov : ⋃ i, (p i : Set (riemannRochSpace D)) ≠ Set.univ := fun h => by
     obtain ⟨i, hi⟩ := Subspace.exists_eq_top_of_iUnion_eq_univ h
     rcases i with _ | P
-    · have : (⟨s, hs⟩ : combinedStageValue D) ∈ (⊥ : Submodule k (combinedStageValue D)) := by
+    · have : (⟨s, hs⟩ : riemannRochSpace D) ∈ (⊥ : Submodule k (riemannRochSpace D)) := by
         simp only [p, Option.elim] at hi
         rw [hi]
         trivial
@@ -95,7 +95,7 @@ theorem exists_pole_sections_without_common_zero {x : F} (hx : IsSeparatingEleme
   simp only [Set.mem_iUnion, not_exists, SetLike.mem_coe] at hvNotMem
   have hvNe : (v : F) ≠ 0 := fun h => hvNotMem none (by simp [p, Subtype.ext_iff, h])
   refine ⟨s, hs, v, v.2, hs0, hvNe, fun P => ?_⟩
-  by_cases h : s ∈ combinedStageValue (D - point2 P)
+  by_cases h : s ∈ riemannRochSpace (D - point2 P)
   · right
     refine valuation_eq_neg_of_not_mem_sub_point v.2 fun hv' => hvNotMem (some ⟨P, mem_support_of_mem_sub_point hs0 h⟩) ?_
     simpa [p] using hv'
@@ -127,7 +127,7 @@ theorem span_mul_pole_spaces_eq {x : F} (hx : IsSeparatingElement k x) {n m : �
     rintro _ ⟨a, ha, b, hb, rfl⟩
     have := mul_mem_combinedStageValue ha hb
     rwa [add_comm, hsum] at this
-  · change combinedStageValue _ ≤ _
+  · change riemannRochSpace _ ≤ _
     rw [key]
     refine sup_le ?_ ?_
     · rintro _ ⟨b, hb, rfl⟩

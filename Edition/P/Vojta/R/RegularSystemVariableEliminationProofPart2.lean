@@ -85,15 +85,15 @@ theorem chart_injective {i : σ} (hi : i ∉ Set.range e) : Function.Injective (
   · exact absurd ⟨j, h⟩ hi
   · rw [e.injective h]
 
-def linear_combination_not_torsion : Finset (σ ⊕ Fin r) := Finset.univ.map (e.trans (Function.Embedding.inl))
+def eliminatedVars : Finset (σ ⊕ Fin r) := Finset.univ.map (e.trans (Function.Embedding.inl))
 
-theorem mem_eliminatedVars_iff {i : σ} : (.inl i : σ ⊕ Fin r) ∈ linear_combination_not_torsion e ↔ i ∈ Set.range e := by
-  simp [linear_combination_not_torsion]
+theorem mem_eliminatedVars_iff {i : σ} : (.inl i : σ ⊕ Fin r) ∈ eliminatedVars e ↔ i ∈ Set.range e := by
+  simp [eliminatedVars]
 
-theorem inr_not_mem_eliminatedVars (k : Fin r) : (.inr k : σ ⊕ Fin r) ∉ linear_combination_not_torsion e := by
-  simp [linear_combination_not_torsion]
+theorem inr_not_mem_eliminatedVars (k : Fin r) : (.inr k : σ ⊕ Fin r) ∉ eliminatedVars e := by
+  simp [eliminatedVars]
 
-def eliminatedVarsEquiv : Fin s ≃ linear_combination_not_torsion (r := r) e :=
+def eliminatedVarsEquiv : Fin s ≃ eliminatedVars (r := r) e :=
   Equiv.ofBijective (fun i => ⟨.inl (e i), (mem_eliminatedVars_iff e).2 ⟨i, rfl⟩⟩)
     ⟨fun i i' h => e.injective (Sum.inl_injective (congrArg Subtype.val h)), fun ⟨l, hl⟩ => by
       obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hl
@@ -160,7 +160,7 @@ theorem tangent_eq_zero_of_chart_equations (hT : IsTangentData ρ x V)
 
 theorem regularSystem_of_tangent_and_charts (hT : IsTangentData ρ x V)
     (hP : ∀ i ∉ Set.range e, aeval (x ∘ chart2 e i) (P i) = 0 ∧ aeval (x ∘ chart2 e i) (pderiv none (P i)) ≠ 0) :
-    IsRegularSystemAt (linear_combination_not_torsion e) (fun l => map (algebraMap ℤ F) (jacobianMatrix e ρ P l)) x := by
+    IsRegularSystemAt (eliminatedVars e) (fun l => map (algebraMap ℤ F) (jacobianMatrix e ρ P l)) x := by
   refine ⟨?_, fun v hVMem hVSpec => tangent_eq_zero_of_chart_equations hT (fun i hi => (hP i hi).2) v
     (fun j => hVMem _ ((mem_eliminatedVars_iff e).2 ⟨j, rfl⟩)) (fun i hi => ?_) (fun k => ?_)⟩
   · rintro (i | k) hl
@@ -201,7 +201,7 @@ theorem variable_elimination_step : VariableEliminationStep := by
   obtain ⟨groupSystem, hs₀, -⟩ := hGroupHomExt.2
   haveI : IsEmpty (Fin groupSystem.s) := by rw [hs₀]; infer_instance
   have hcard : card (σ ⊕ Fin r) ≤ a := by simpa [Fintype.card_sum] using hσ
-  obtain ⟨𝒢, ε, ξ, e', hξ, -, hT', hXiSpec⟩ := hLiesOver ℚ F groupSystem a X L Empty (σ ⊕ Fin r) Empty.elim (linear_combination_not_torsion e)
+  obtain ⟨𝒢, ε, ξ, e', hξ, -, hT', hXiSpec⟩ := hLiesOver ℚ F groupSystem a X L Empty (σ ⊕ Fin r) Empty.elim (eliminatedVars e)
     (fun l => rename Sum.inr (jacobianMatrix e ρ P l)) x (by omega) hSigmaSpec hX
     (by simpa using le_two_pow_of_le2 hcard) (fun k => k.elim)
     (fun l => poly_bound_rename_of_injective Sum.inr_injective (small_jacobianMatrix e hρ (fun i hi => (hP' i hi).1) l))

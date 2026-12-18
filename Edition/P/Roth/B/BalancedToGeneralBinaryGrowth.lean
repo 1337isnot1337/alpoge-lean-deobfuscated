@@ -1,7 +1,5 @@
 /- Reading edition
-Extends a growth bound for squarefree binary forms with nonvanishing leading coefficient
-to all squarefree forms by a unimodular change of variables that controls coefficient
-norms and logarithms.
+Extends a restricted growth bound for squarefree binary forms to arbitrary coprime points. The restricted bound applies to a transformed form with value at (1, 0) nonzero, at a balanced coprime point above a logarithmic threshold. Sign and swap normalization orders the point without increasing binaryCoeffNorm. A shear then reaches the balanced range, and fullRangeConstant records the enlarged constant. Warning: padded_tensor_linear_change_le bounds binaryCoeffNorm of a linear change. No tensor occurs. The hypothesis binder hPos is the restricted bound assumption, not positivity.
 -/
 
 module
@@ -20,10 +18,10 @@ private theorem squarefree_form_ne_zero {d : ℕ} {F : MvPolynomial (Fin 2) ℤ}
   rw [map_zero] at h
   exact not_squarefree_zero h
 
-private theorem padded_tensor_nonneg2 (Φ : MvPolynomial (Fin 2) ℤ) : 0 ≤ binaryCoeffNorm Φ :=
+private theorem binaryCoeffNorm_nonneg (Φ : MvPolynomial (Fin 2) ℤ) : 0 ≤ binaryCoeffNorm Φ :=
   Finset.sum_nonneg fun _ _ => abs_nonneg _
 
-private theorem one_le_padded_tensor {Φ : MvPolynomial (Fin 2) ℤ} (hΦ : Φ ≠ 0) : 1 ≤ binaryCoeffNorm Φ := by
+private theorem one_le_binaryCoeffNorm {Φ : MvPolynomial (Fin 2) ℤ} (hΦ : Φ ≠ 0) : 1 ≤ binaryCoeffNorm Φ := by
   obtain ⟨m, hm⟩ := Finset.nonempty_iff_ne_empty.2 (mt MvPolynomial.support_eq_empty.1 hΦ)
   have h0 : Φ.coeff m ≠ 0 := MvPolynomial.mem_support_iff.1 hm
   have h1 : (1 : ℝ) ≤ |(Φ.coeff m : ℝ)| := by
@@ -41,28 +39,28 @@ theorem exists_normalized_coprime_form_eval {d : ℕ} {F : MvPolynomial (Fin 2) 
     ∃ (G : MvPolynomial (Fin 2) ℤ) (u v : ℤ), SquarefreeHomogeneousForm d G ∧ binaryCoeffNorm G ≤ binaryCoeffNorm F ∧ 0 ≤ u ∧ u ≤ v ∧
       v = max |x| |y| ∧ IsCoprime u v ∧ evalBinary G u v = evalBinary F x y := by
   obtain ⟨s, hs, hsx⟩ := exists_unit_mul_abs_eq x
-  obtain ⟨r, hr, hrUnit⟩ := exists_unit_mul_abs_eq y
+  obtain ⟨r, hr, hr_mul_abs_eq⟩ := exists_unit_mul_abs_eq y
   have hSrUnit : s * r = 1 ∨ s * r = -1 := by
     have h : |s * r| = 1 := by rw [abs_mul, hs, hr, one_mul]
     exact (abs_eq zero_le_one).mp h
   obtain ⟨a, b, hab⟩ := hxy
   rcases le_total |x| |y| with h | h
   · refine ⟨linearChange s 0 0 r F, |x|, |y|, squarefree_form_linear_change_of_det_unit ?_ hF, ?_, abs_nonneg x, h,
-      (max_eq_right h).symm, ⟨a * s, b * r, by linear_combination hab + a * hsx + b * hrUnit⟩, ?_⟩
+      (max_eq_right h).symm, ⟨a * s, b * r, by linear_combination hab + a * hsx + b * hr_mul_abs_eq⟩, ?_⟩
     · rcases hSrUnit with h1 | h1
       · left; linear_combination h1
       · right; linear_combination h1
     · simpa [hs, hr] using padded_tensor_linear_change_le s 0 0 r hF.1
     · rw [eval_linear_change]
-      simp only [zero_mul, add_zero, zero_add, hsx, hrUnit]
+      simp only [zero_mul, add_zero, zero_add, hsx, hr_mul_abs_eq]
   · refine ⟨linearChange 0 s r 0 F, |y|, |x|, squarefree_form_linear_change_of_det_unit ?_ hF, ?_, abs_nonneg y, h,
-      (max_eq_left h).symm, ⟨b * r, a * s, by linear_combination hab + a * hsx + b * hrUnit⟩, ?_⟩
+      (max_eq_left h).symm, ⟨b * r, a * s, by linear_combination hab + a * hsx + b * hr_mul_abs_eq⟩, ?_⟩
     · rcases hSrUnit with h1 | h1
       · right; linear_combination -h1
       · left; linear_combination -h1
     · simpa [hs, hr] using padded_tensor_linear_change_le 0 s r 0 hF.1
     · rw [eval_linear_change]
-      simp only [zero_mul, add_zero, zero_add, hsx, hrUnit]
+      simp only [zero_mul, add_zero, zero_add, hsx, hr_mul_abs_eq]
 
 theorem mul_one_add_log_le_of_growth_bound {d C : ℕ} {L L' H : ℝ} (hL : 1 ≤ L) (hL' : 0 < L') (hle : L' ≤ ((d : ℝ) + 2) ^ d * L)
     (hH : ((C : ℝ) + 1) * ((d : ℝ) + 2) ^ 2 * (1 + Real.log L) ≤ H) : (C : ℝ) * (1 + Real.log L') ≤ H := by
@@ -87,7 +85,7 @@ theorem mul_one_add_log_le_of_growth_bound {d C : ℕ} {L L' H : ℝ} (hL : 1 �
 theorem balanced_to_general_binary_growth_holds : RestrictedRangeImpliesFullBound := by
   intro d C κ _ hPos F hF
   unfold BinaryFormValueLowerBound2
-  intro x y hxy hPowNeZero hNextArg
+  intro x y hxy hEvalNeZero hNextArg
   obtain ⟨G, u, v, hG, hGProperty, hu, huv, hv, hcop, hEval⟩ := exists_normalized_coprime_form_eval hF hxy
   obtain ⟨j, hj1, hjBound, hj⟩ := exists_neg_nat_eval_ne_zero hG
   have hF' : SquarefreeHomogeneousForm d (linearChange (-(j : ℤ)) 1 1 0 G) :=
@@ -116,10 +114,10 @@ theorem balanced_to_general_binary_growth_holds : RestrictedRangeImpliesFullBoun
   have hEvalEq : evalBinary (linearChange (-(j : ℤ)) 1 1 0 G) v (u + j * v) = evalBinary F x y := by
     rw [eval_linear_change, ← hEval]
     congr 1 <;> ring
-  have hFNormGe : 1 ≤ binaryCoeffNorm F := one_le_padded_tensor (squarefree_form_ne_zero hF)
-  have hTensorPos : 0 < binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) :=
-    lt_of_lt_of_le one_pos (one_le_padded_tensor (squarefree_form_ne_zero hF'))
-  have hTensorBound : binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) ≤ ((d : ℝ) + 2) ^ d * binaryCoeffNorm F := by
+  have hFNormGe : 1 ≤ binaryCoeffNorm F := one_le_binaryCoeffNorm (squarefree_form_ne_zero hF)
+  have hTransformedNormPos : 0 < binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) :=
+    lt_of_lt_of_le one_pos (one_le_binaryCoeffNorm (squarefree_form_ne_zero hF'))
+  have hTransformedNormBound : binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) ≤ ((d : ℝ) + 2) ^ d * binaryCoeffNorm F := by
     have hmax : max (|-(j : ℤ)| + |1|) (|1| + |0|) ≤ (d : ℤ) + 2 := by
       apply max_le <;> simp <;> omega
     have hMaxNonneg : (0 : ℤ) ≤ max (|-(j : ℤ)| + |1|) (|1| + |0|) := le_max_of_le_right (by positivity)
@@ -128,7 +126,7 @@ theorem balanced_to_general_binary_growth_holds : RestrictedRangeImpliesFullBoun
     calc binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G)
         ≤ ((max (|-(j : ℤ)| + |1|) (|1| + |0|) : ℤ) : ℝ) ^ d * binaryCoeffNorm G := padded_tensor_linear_change_le _ _ _ _ hG.1
       _ ≤ ((d : ℝ) + 2) ^ d * binaryCoeffNorm F :=
-        mul_le_mul (pow_le_pow_left₀ h3 h2 d) hGProperty (padded_tensor_nonneg2 G) (by positivity)
+        mul_le_mul (pow_le_pow_left₀ h3 h2 d) hGProperty (binaryCoeffNorm_nonneg G) (by positivity)
   have hHeightEq : pairHeight x y = (v : ℝ) := by
     simp only [pairHeight, hv, Int.cast_max, Int.cast_abs]
   have hCastEq : ((fullRangeConstant C d : ℕ) : ℝ) = ((C : ℝ) + 1) * ((d : ℝ) + 2) ^ 2 := by
@@ -141,10 +139,10 @@ theorem balanced_to_general_binary_growth_holds : RestrictedRangeImpliesFullBoun
   have hC : (C : ℝ) * (1 + Real.log (binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G))) ≤
       Real.log (min (v : ℝ) ((u + (j : ℤ) * v : ℤ) : ℝ)) := by
     rw [hMinEq]
-    exact mul_one_add_log_le_of_growth_bound hFNormGe hTensorPos hTensorBound hNextArg
+    exact mul_one_add_log_le_of_growth_bound hFNormGe hTransformedNormPos hTransformedNormBound hNextArg
   have hpos := hPos (linearChange (-(j : ℤ)) 1 1 0 G) hF' hCoeffNeZero
   unfold RestrictedRangeFormValueBound at hpos
-  have key := hpos v (u + j * v) hvPos (by linarith) hCoprime (by nlinarith) hw' (by rw [hEvalEq]; exact hPowNeZero)
+  have key := hpos v (u + j * v) hvPos (by linarith) hCoprime (by nlinarith) hw' (by rw [hEvalEq]; exact hEvalNeZero)
     hC
   simp only [hMinEq, hEvalEq] at key
   rw [sub_zero, hHeightEq]

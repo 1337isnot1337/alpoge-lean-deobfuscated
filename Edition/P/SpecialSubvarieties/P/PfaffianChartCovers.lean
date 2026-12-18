@@ -21,7 +21,7 @@ open PureShimuraBounds2.HeightSizeComparisons.NormalizedModelCoordinates (Expans
 
 def HasBoundedAnalyticChart (D : Datum2) {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (R : ℕ) (𝔉 : Vec2 D.n ℝ → Prop) : Prop := ∃ a ≤ R, ∃ (w : V a → Vec2 D.n ℝ) (u : V a → κ → ℂ),
   (∀ y, 𝔉 y → y ∈ w '' BoundedWittIndex a) ∧ (∀ z ∈ BoundedWittIndex a, w z ∈ D.X ∧ (∀ i, AnalyticAt ℂ (fun z => D.co D.y₀ (w z) i) z) ∧
-    (∀ i, AnalyticAt ℂ (u · i) z) ∧ Siegel2.Orthogonal2 (u z) (θ (w z)) ∧ ∀ᶠ x in 𝓝[≠] z, w x ≠ w z) ∧
+    (∀ i, AnalyticAt ℂ (u · i) z) ∧ Siegel2.NonzeroScalarProportional (u z) (θ (w z)) ∧ ∀ᶠ x in 𝓝[≠] z, w x ≠ w z) ∧
   ∀ (J : Type) [Fintype J] [DecidableEq J] (L : List (PfaffianCounting.hasGraphSizeBound J)) z c b, R ≤ b → ExpansionTermIndex L z b → TowerZeroBound L c b → ∃ L', (∀ u ∈ L, u ∈ L') ∧
     PfaffianCounting.HasBoundedPartials (A 6 b) L' ∧ TowerZeroBound L' (c + 7) (A 6 b) ∧ (∀ i, ComplexDegreeBound L' (A 6 b) fun t => u (z t) i) ∧ ∀ i, ComplexDegreeBound L' (A 6 b) fun t => D.co D.y₀ (w (z t)) i
 structure approxClosure {α : Type} (C : (α → Prop) → ℕ → Prop) : Prop where
@@ -32,7 +32,7 @@ theorem towerBound_mono_right {J : Type} [Fintype J] [DecidableEq J] {L : List (
 variable {D : Datum2} {a b r q R Z M c₀ : ℕ} {O : Set (Vec2 D.n ℝ)} {ψ : Vec2 D.n ℝ → V r}
   {G : Vec2 D.n ℝ → scaleFactor7 D.n q} {G' : Vec2 D.n ℝ → scaleFactor7 q D.n} {S₀ : weights5 q} {S₁ : scaleFactor7 q D.n} {φ : V a → V r}
 
-theorem exists_extended_list_coords_bounded (H : PointCountHypotheses) {J : Type} [Fintype J] [DecidableEq J] {L : List (PfaffianCounting.hasGraphSizeBound J)} {c : ℕ} (B : ContainsSpecialLinear2 b) (n : D.n ≤ b)
+theorem exists_extended_list_coords_bounded (H : PointCountHypotheses) {J : Type} [Fintype J] [DecidableEq J] {L : List (PfaffianCounting.hasGraphSizeBound J)} {c : ℕ} (B : ScaleAtLeast65536 b) (n : D.n ≤ b)
     (no : PfaffianCounting.HasBoundedPartials (A 3 b) L) (hcAux7 : TowerZeroBound L c (A 3 b)) {P : (J → ℝ) → SquareMatrix D.n ℂ} {y : (J → ℝ) → Vec2 D.n ℝ} (w : ∀ i j, ComplexDegreeBound L (A 3 b) fun t => P t i j)
     (s : ∀ t, P t * D.bracket2 D.y₀ = P t ∧ SubFamily (P t) (y t)) : ∃ L', (∀ u ∈ L, u ∈ L') ∧ PfaffianCounting.HasBoundedPartials (A 6 b) L' ∧ TowerZeroBound L' (c + 1) (A 6 b) ∧
       ∀ i, ComplexDegreeBound L' (A 6 b) fun t => D.co D.y₀ (y t) i := by
@@ -72,14 +72,14 @@ theorem leadingCoefficientSpace (c : IsBoundedImmersion ζ R 1000 φ) (mp : Set.
     (∀ γ ∈ D.level2 M, HasBoundedAnalyticChart D θ Z fun x => 𝔉 (act2 γ x)) ∧ ∀ x ∈ Support2 a, ∃ w ∈ O, 𝔉 w ∧ HasBoundedKillingFormReduction (A 8 (F^[2] R)) w ∧ ψ w = φ x := by
   obtain ⟨K, -⟩ := H.two_mul_add_one_pow_sq_le_comp D
   have hAnalytic2 := c.1.hAnalytic2
-  have hRBound : ContainsSpecialLinear2 R := le_trans g.scaleChain.1 l
+  have hRBound : ScaleAtLeast65536 R := le_trans g.scaleChain.1 l
   have gp : ∀ k, ∀ x ∈ isChartPlace 900 a, ‖φ x k‖ * ∏ j, ‖x j‖ ^ R ≤ (F^[2] R : ℕ) := fun k =>
     hCentral4 s ζ F R o hRBound a c.1.1 (φ · k) (fun x u => analyticAt_pi_iff.1 (hAnalytic2 x u) k) (c.1.algebraic_coord k)
   have hLeIter : R ≤ F^[2] R := ground_iterate_mono_count o (j := 0) zero_le_two R
   generalize F^[2] R = S at gp hLeIter hDataZ
   obtain ⟨⟨hGainLe, -, m, hMProp, f, hfAnalytic, algebraic_coord, hk⟩, im⟩ := c
   choose ι hι using hk
-  have B : ContainsSpecialLinear2 S := le_trans hRBound hLeIter
+  have B : ScaleAtLeast65536 S := le_trans hRBound hLeIter
   have hBLe13 := l.trans hLeIter
   have hScaleLe := g.scaleChain.2.1.trans hBLe13
   have hOneMem : (1 : V a) ∈ Support2 a := fun j => ⟨one_ne_zero, norm_one.le⟩
@@ -127,7 +127,7 @@ theorem leadingCoefficientSpace (c : IsBoundedImmersion ζ R 1000 φ) (mp : Set.
         (nhdsWithin_le_nhds (isOpen_shiftedUpperHalfPlanes.mem_nhds (zilber_pink_main (mem_chart_domain u))))).mono fun w v h => v.1 ?_
       rw [← (e w v.2).2, ArithmeticActionCounting.inj _ h, (e z (zilber_pink_main (mem_chart_domain u))).2]
     · have hLeB := hSLeZ.trans hb
-      obtain ⟨L₁, l1, routing_lower_bound, hBound43, locUnif, hL1Spec⟩ := NormalizedModelCoordinates.normalize_with_positions GrowthBounds.RegularZeroBounds.algebraic_extension_zero_bound GrowthBounds.RegularZeroBounds.galois_annihilator_height_bound GrowthBounds.RegularZeroBounds.complex_degree_closure_rules pow_bound_le_counting_bound hcBound (towerBound_mono_right hcAux7 (Setup6.standardProductBasis le_rfl))
+      obtain ⟨L₁, l1, routing_lower_bound, hBound43, locUnif, hL1Spec⟩ := NormalizedModelCoordinates.exists_tower_extension_with_degree_bounds GrowthBounds.RegularZeroBounds.algebraic_extension_zero_bound GrowthBounds.RegularZeroBounds.galois_annihilator_height_bound GrowthBounds.RegularZeroBounds.complex_degree_closure_rules pow_bound_le_counting_bound hcBound (towerBound_mono_right hcAux7 (Setup6.standardProductBasis le_rfl))
         le_rfl (κ := killingMatrix2 D.L ℂ) (le_trans B hLeB) ((hMProp.trans hLeIter).trans hLeB) (hfAnalytic.mono (hLeIter.trans hLeB) subset_rfl)
         (fun i => (algebraic_coord i).mono (hLeIter.trans hLeB) subset_rfl fun _ _ => rfl) (NormalizedModelCoordinates.asymp_monotone_mono hMatrixBound (hDataZ.trans hb))
         (frame_scheme_of_exp_coordinates K p (fun z u => (e z u).1) fr hfAnalytic hψ (((Setup6.ad B (Setup6.ad B (Setup6.constantLift B (by decide)) (Setup6.standardProductBasis hLeIter)) (Setup6.standardProductBasis hBLe13)).trans hDataZ).trans hb))
@@ -200,7 +200,7 @@ theorem embedInterval (ce : UnitDetCoveringMatrices) (sg : IntegralBasisChangeBo
   have hLeIter : R ≤ F^[2] R := ground_iterate_mono_count o (j := 0) zero_le_two R
   generalize F^[2] R = S at L k' hLeIter
   have hBLe13 : b ≤ A 8 S := Setup6.standardProductBasis (l.trans hLeIter)
-  have BoundedSpecializationLifts : ContainsSpecialLinear2 (A 8 S) := le_trans B hBLe13
+  have BoundedSpecializationLifts : ScaleAtLeast65536 (A 8 S) := le_trans B hBLe13
   have hScaleLe2 := g.scaleChain.2.1.trans hBLe13
   obtain ⟨Γ, hGammaCard2, G2⟩ := ThetaChartSetup.exists_finset_bounded_matrices D.n (AlgebraicHeight.scale2^[10] (A 2 (A 8 S)))
   have hCardLeZ : Γ.card ≤ Z := (hGammaCard2.trans (ArithmeticActionCounting.two_mul_add_one_pow_sq_le_comp ((Setup6.standardProductBasis hScaleLe2).trans (AlgebraicHeight.ground_le_iterated_scale 10 _)))).trans ((Function.iterate_add_apply AlgebraicHeight.scale2 2 10 _).ge.trans

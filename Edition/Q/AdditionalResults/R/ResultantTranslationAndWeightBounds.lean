@@ -1,6 +1,6 @@
 /- Reading edition
-Proves translation invariance and nonvanishing criteria for resultants and derives
-monomial weight bounds from the entries of the Sylvester matrix.
+Proves Taylor-shift invariance, subring closure, and Sylvester order and degree
+bounds for resultants. Over a UFD, f ≠ 0 and IsRelPrime f g imply resultant f g ≠ 0.
 -/
 
 module
@@ -46,12 +46,12 @@ theorem sylvester_entry_weight_ge {s W : ℕ} {F G : (MvPolynomial σ k)[X]}
     simp only [sylvester, Matrix.of_apply, Fin.addCases_left]
     split_ifs
     · exact key G hG _
-    · exact WeightedOrderAtLeast.topPath _
+    · exact WeightedOrderAtLeast.zero_poly _
   | right j =>
     simp only [sylvester, Matrix.of_apply, Fin.addCases_right]
     split_ifs
     · exact key F hF _
-    · exact WeightedOrderAtLeast.topPath _
+    · exact WeightedOrderAtLeast.zero_poly _
 
 theorem resultant_weight_ge_sum {s W : ℕ} {F G : (MvPolynomial σ k)[X]}
     (hF : ∀ i, WeightedOrderAtLeast w (s - i * W) (F.coeff i)) (hG : ∀ i, WeightedOrderAtLeast w (s - i * W) (G.coeff i))
@@ -61,7 +61,7 @@ theorem resultant_weight_ge_sum {s W : ℕ} {F G : (MvPolynomial σ k)[X]}
   apply WeightedOrderAtLeast.sum2
   intro p _
   have h1 : WeightedOrderAtLeast w (∑ i, (s - ((p i : Fin (m + n)) : ℕ) * W)) (∏ i, sylvester F G m n (p i) i) :=
-    WeightedOrderAtLeast.abelianProd fun i _ => sylvester_entry_weight_ge hF hG m n _ _
+    WeightedOrderAtLeast.finset_prod fun i _ => sylvester_entry_weight_ge hF hG m n _ _
   rw [Equiv.sum_comp p (fun i : Fin (m + n) => s - (i : ℕ) * W),
     Fin.sum_univ_eq_sum_range (fun i => s - i * W) (m + n)] at h1
   rcases Int.units_eq_one_or (Equiv.Perm.sign p) with h | h <;> rw [h]
@@ -69,26 +69,26 @@ theorem resultant_weight_ge_sum {s W : ℕ} {F G : (MvPolynomial σ k)[X]}
   · simpa using h1.neg2
 
 theorem resultant_weighted_degree_le {N : ℕ} {F G : (MvPolynomial σ k)[X]}
-    (hF : ∀ i, WeightedDegeneration w N (F.coeff i)) (hG : ∀ i, WeightedDegeneration w N (G.coeff i)) (m n : ℕ) :
-    WeightedDegeneration w ((m + n) * N) (resultant F G m n) := by
-  have entry : ∀ i j : Fin (m + n), WeightedDegeneration w N (sylvester F G m n i j) := by
+    (hF : ∀ i, WeightedDegreeAtMost w N (F.coeff i)) (hG : ∀ i, WeightedDegreeAtMost w N (G.coeff i)) (m n : ℕ) :
+    WeightedDegreeAtMost w ((m + n) * N) (resultant F G m n) := by
+  have entry : ∀ i j : Fin (m + n), WeightedDegreeAtMost w N (sylvester F G m n i j) := by
     intro i j
     induction j using Fin.addCases with
     | left j =>
       simp only [sylvester, Matrix.of_apply, Fin.addCases_left]
       split_ifs
       · exact hG _
-      · exact WeightedDegeneration.topPath _
+      · exact WeightedDegreeAtMost.zero_poly _
     | right j =>
       simp only [sylvester, Matrix.of_apply, Fin.addCases_right]
       split_ifs
       · exact hF _
-      · exact WeightedDegeneration.topPath _
+      · exact WeightedDegreeAtMost.zero_poly _
   rw [resultant, Matrix.det_apply]
-  apply WeightedDegeneration.sum2
+  apply WeightedDegreeAtMost.sum2
   intro p _
-  have h1 : WeightedDegeneration w (∑ _i : Fin (m + n), N) (∏ i, sylvester F G m n (p i) i) :=
-    WeightedDegeneration.abelianProd fun i _ => entry _ _
+  have h1 : WeightedDegreeAtMost w (∑ _i : Fin (m + n), N) (∏ i, sylvester F G m n (p i) i) :=
+    WeightedDegreeAtMost.finset_prod fun i _ => entry _ _
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at h1
   rcases Int.units_eq_one_or (Equiv.Perm.sign p) with h | h <;> rw [h]
   · simpa using h1

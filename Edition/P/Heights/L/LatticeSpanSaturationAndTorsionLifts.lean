@@ -1,6 +1,10 @@
 /- Reading edition
 Clears denominators for lattice vectors in real spans and uses images of lattice points
-under linear maps to establish subgroup membership for certain torsion points.
+under linear maps to establish subgroup membership for certain torsion points. Despite
+its name, `height_bound_of_growth_and_placement` bounds no height: it places a vector
+in the real span of lattice images. The lemma `localShiftPoint` says the maps preserve
+the lattice, and `sub2` is a subset statement for those images. The hypothesis named
+`jet_block_map_eq_top` is surjectivity onto the group: every element has a lift.
 -/
 
 import Mathlib
@@ -58,15 +62,15 @@ theorem height_bound_of_growth_and_placement [Module ℝ V] [IsScalarTower ℝ �
   rintro f _ ⟨w, hw, rfl⟩
   exact (Submodule.span_le.2 (fun l m => Submodule.subset_span ⟨f, l, m.1, m.2, rfl⟩) : _ ≤ (Submodule.span ℝ (latticeImagesInSubspace N U Λ)).comap ((N f).restrictScalars ℝ)) (hU w hw)
 
-variable (hZeroMem14 : ∀ z, (z, 0) ∈ u ↔ z ∈ Λ) (hN : ∀ f z P, (z, P) ∈ u → (N f z, φ f P) ∈ u)
-include hZeroMem14 hN
-theorem localShiftPoint (f : F) {l : V} (h : l ∈ Λ) : N f l ∈ Λ := (hZeroMem14 _).1 (map_zero (φ f) ▸ hN f l 0 ((hZeroMem14 l).2 h))
+variable (hZeroMem : ∀ z, (z, 0) ∈ u ↔ z ∈ Λ) (hN : ∀ f z P, (z, P) ∈ u → (N f z, φ f P) ∈ u)
+include hZeroMem hN
+theorem localShiftPoint (f : F) {l : V} (h : l ∈ Λ) : N f l ∈ Λ := (hZeroMem _).1 (map_zero (φ f) ▸ hN f l 0 ((hZeroMem l).2 h))
 
 theorem sub2 : latticeImagesInSubspace N U Λ ⊆ (⨆ f, U.map (N f) : Submodule ℂ V) ∩ Λ := by
   rintro _ ⟨f, l, a, b, rfl⟩
-  exact ⟨Submodule.mem_iSup_of_mem f ⟨l, a, rfl⟩, localShiftPoint N φ hZeroMem14 hN f b⟩
+  exact ⟨Submodule.mem_iSup_of_mem f ⟨l, a, rfl⟩, localShiftPoint N φ hZeroMem hN f b⟩
 
-theorem controlled_approx_of_same_point (jet_block_map_eq_top : ∀ a, ∃ z, (z, a) ∈ u) (S : Set G) (n : ℕ) (h : ∀ z, ∀ a ∈ S, (z, a) ∈ u → ∃ l ∈ Λ, n • z - l ∈ U) (n' : ℕ) (a : G)
+theorem exists_pair_nsmul_sub_mem_iSup_map (jet_block_map_eq_top : ∀ a, ∃ z, (z, a) ∈ u) (S : Set G) (n : ℕ) (h : ∀ z, ∀ a ∈ S, (z, a) ∈ u → ∃ l ∈ Λ, n • z - l ∈ U) (n' : ℕ) (a : G)
     (ha : n' • a ∈ closure {b | ∃ f, ∃ c ∈ S, b = φ f c}) : ∃ z, ∃ l ∈ Λ, (z, a) ∈ u ∧ (n * n') • z - l ∈ ⨆ f, U.map (N f) := by
   obtain ⟨w, l, m, a1, a2⟩ : ∃ z, ∃ l ∈ Λ, (z, n' • a) ∈ u ∧ n • z - l ∈ ⨆ f, U.map (N f) := by
     generalize n' • a = b at ha
@@ -75,7 +79,7 @@ theorem controlled_approx_of_same_point (jet_block_map_eq_top : ∀ a, ∃ z, (z
       obtain ⟨f, c, hc, rfl⟩ := hb
       obtain ⟨z, hz⟩ := jet_block_map_eq_top c
       obtain ⟨l, m, p⟩ := h z c hc hz
-      exact ⟨_, _, localShiftPoint N φ hZeroMem14 hN f m, hN f z c hz, Submodule.mem_iSup_of_mem f ⟨_, p, by rw [map_sub, map_nsmul]⟩⟩
+      exact ⟨_, _, localShiftPoint N φ hZeroMem hN f m, hN f z c hz, Submodule.mem_iSup_of_mem f ⟨_, p, by rw [map_sub, map_nsmul]⟩⟩
     | zero => exact ⟨0, 0, zero_mem _, zero_mem u, by simp⟩
     | add b c _ _ hb hc =>
       obtain ⟨z, l, m, p, q⟩ := hb
@@ -85,7 +89,7 @@ theorem controlled_approx_of_same_point (jet_block_map_eq_top : ∀ a, ∃ z, (z
       obtain ⟨z, l, m, p, q⟩ := hb
       exact ⟨-z, -l, neg_mem m, neg_mem p, by rw [smul_neg, ← neg_sub']; exact neg_mem q⟩
   obtain ⟨z, hz⟩ := jet_block_map_eq_top a
-  have a3 : n' • z - w ∈ Λ := (hZeroMem14 _).1 (sub_self (n' • a) ▸ sub_mem (nsmul_mem hz n') a1)
+  have a3 : n' • z - w ∈ Λ := (hZeroMem _).1 (sub_self (n' • a) ▸ sub_mem (nsmul_mem hz n') a1)
   refine ⟨z, l + n • (n' • z - w), add_mem m (nsmul_mem a3 n), hz, ?_⟩
   rwa [mul_smul, smul_sub, show n • n' • z - (l + (n • n' • z - n • w)) = n • w - l by abel]
 
@@ -102,7 +106,7 @@ theorem mem_subgroup_of_torsion_lift_in_closure (hZeroFst : ∀ a, (0, a) ∈ u 
     | mem w hw =>
       obtain ⟨f, l, a1, a2, rfl⟩ := hw
       obtain ⟨b, hb⟩ := tor _ _ q0 ((hSmulInv l).symm ▸ a2)
-      have a3 := sub_mem (nsmul_mem hb (m' * n)) ((hZeroMem14 l).2 a2)
+      have a3 := sub_mem (nsmul_mem hb (m' * n)) ((hZeroMem l).2 a2)
       rw [Prod.smul_mk, hSmulInv, Prod.mk_sub_mk, sub_self, sub_zero] at a3
       exact ⟨φ f b, hC f _ b _ (U.smul_mem _ a1) hb q (hZeroFst _ a3), map_smul (N f) _ l ▸ hN f _ b hb⟩
     | zero => exact ⟨0, zero_mem _, by rw [smul_zero]; exact zero_mem u⟩

@@ -1,6 +1,8 @@
 /- Reading edition
 Computes how local norm products scale under number field extensions and deduces
-invariance of normalized logarithmic height under embeddings and automorphisms.
+invariance of normalized logarithmic height under embeddings and automorphisms. The
+names `affine_height_algebra_map`, `affine_height_field_embedding` and
+`affine_height_field_automorphism` concern projective height. No affine height appears.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements

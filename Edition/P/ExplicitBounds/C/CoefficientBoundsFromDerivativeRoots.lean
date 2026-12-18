@@ -1,6 +1,7 @@
 /- Reading edition
 Assuming G(1) = 0 and every root b of G′ satisfies w(b − 1) ≥ 1, bounds the coefficients
 of G in terms of w(G′(1)), with a sharper nonarchimedean bound.
+Warning: `hpos` is an upper bound on coefficients, not a positivity statement.
 -/
 
 import P.ExplicitBounds.R.RootInvariantListStatements
@@ -153,19 +154,19 @@ theorem factorization_at_one [IsAlgClosed L] {D : L[X]} (hD : ∀ b ∈ D.roots,
   exact hsplit.symm
 
 theorem inv_abs_nat_le_inv_abs_factorial [CharZero L] (hw : ∀ m : ℕ, w (m : L) ≤ 1) {k n : ℕ} (hk : 1 ≤ k)
-    (hkLe6 : k ≤ n) :
+    (hkLeN : k ≤ n) :
     (w (k : L))⁻¹ ≤ (w (n.factorial : L))⁻¹ := by
-  obtain ⟨m, hm⟩ := Nat.dvd_factorial hk hkLe6
-  have hWeightKPos : 0 < w (k : L) := w.pos (Nat.cast_ne_zero.mpr (by omega))
+  obtain ⟨m, hm⟩ := Nat.dvd_factorial hk hkLeN
+  have hwKPos : 0 < w (k : L) := w.pos (Nat.cast_ne_zero.mpr (by omega))
   apply inv_anti₀ (w.pos (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)))
   rw [hm, Nat.cast_mul, map_mul]
-  calc w (k : L) * w (m : L) ≤ w (k : L) * 1 := mul_le_mul_of_nonneg_left (hw m) hWeightKPos.le
+  calc w (k : L) * w (m : L) ≤ w (k : L) * 1 := mul_le_mul_of_nonneg_left (hw m) hwKPos.le
     _ = w (k : L) := mul_one _
 
-theorem inv_abs_nat_le_max_inv_factorial [CharZero L] {k n : ℕ} (hk : 1 ≤ k) (hkLe6 : k ≤ n) :
+theorem inv_abs_nat_le_max_inv_factorial [CharZero L] {k n : ℕ} (hk : 1 ≤ k) (hkLeN : k ≤ n) :
     (w (k : L))⁻¹ ≤ max 1 (w (n.factorial : L))⁻¹ := by
   by_cases hb : ∀ m : ℕ, w (m : L) ≤ 1
-  · exact (inv_abs_nat_le_inv_abs_factorial w hb hk hkLe6).trans (le_max_right _ _)
+  · exact (inv_abs_nat_le_inv_abs_factorial w hb hk hkLeN).trans (le_max_right _ _)
   · refine le_max_of_le_left (inv_le_one_of_one_le₀ ?_)
     let f : AbsoluteValue ℚ ℝ := w.comp (algebraMap ℚ L).injective
     have hf : ∀ m : ℕ, f m = w (m : L) := fun m => by simp [f]
@@ -194,7 +195,7 @@ theorem three_pow_pred_le_four_pow (n : ℕ) : (3 : ℝ) ^ (n - 1) ≤ 4 ^ n :=
   calc (3 : ℝ) ^ (n - 1) ≤ 4 ^ (n - 1) := pow_le_pow_left₀ (by norm_num) (by norm_num) _
     _ ≤ 4 ^ n := pow_le_pow_right₀ (by norm_num) (Nat.sub_le n 1)
 
-theorem coeff_zero_eq_neg_sum_of_eval_one {G : L[X]} {n : ℕ} (hIndexWeightEq : G.natDegree ≤ n) (h1 : G.eval 1 = 0) :
+theorem coeff_zero_eq_neg_sum_of_eval_one {G : L[X]} {n : ℕ} (hNatDegreeLeN : G.natDegree ≤ n) (h1 : G.eval 1 = 0) :
     G.coeff 0 = -∑ i ∈ Finset.range n, G.coeff (i + 1) := by
   rw [eval_eq_sum_range' (n := n + 1) (by omega)] at h1
   simp only [one_pow, mul_one] at h1
@@ -212,18 +213,18 @@ end coeffBoundByDerivAtRoot
 
 open coeffBoundByDerivAtRoot in
 theorem coeff_bound_of_derivative_roots : coeffBoundByDerivAtRoot := by
-  intro L _ _ _ w G n k hIndexWeightEq h1 hCoeffHyp
+  intro L _ _ _ w G n k hNatDegreeLeN h1 hDerivRootAbsGeOne
   set D := derivative G
   have hD0 : D ≠ 0 := by
     intro h
-    have h' := hCoeffHyp 1 (by rw [h, eval_zero])
+    have h' := hDerivRootAbsGeOne 1 (by rw [h, eval_zero])
     rw [sub_self, map_zero] at h'
     norm_num at h'
-  have hroots : ∀ b ∈ D.roots, 1 ≤ w (b - 1) := fun b hb => hCoeffHyp b ((mem_roots hD0).1 hb)
+  have hroots : ∀ b ∈ D.roots, 1 ≤ w (b - 1) := fun b hb => hDerivRootAbsGeOne b ((mem_roots hD0).1 hb)
   have hfac := factorization_at_one (D := D) fun b hb => sub_one_ne_zero_of_abs_ge_one w (hroots b hb)
   have hcard : Multiset.card D.roots ≤ n - 1 := by
     rw [IsAlgClosed.card_roots_eq_natDegree]
-    exact (natDegree_derivative_le G).trans (Nat.sub_le_sub_right hIndexWeightEq 1)
+    exact (natDegree_derivative_le G).trans (Nat.sub_le_sub_right hNatDegreeLeN 1)
   set c := w (D.eval 1)
   set B := max 1 (w (n.factorial : L))⁻¹
   have hc0 : 0 ≤ c := w.nonneg _
@@ -260,7 +261,7 @@ theorem coeff_bound_of_derivative_roots : coeffBoundByDerivAtRoot := by
   constructor
   · cases k with
     | zero =>
-      rw [coeff_zero_eq_neg_sum_of_eval_one hIndexWeightEq h1, AbsoluteValue.map_neg]
+      rw [coeff_zero_eq_neg_sum_of_eval_one hNatDegreeLeN h1, AbsoluteValue.map_neg]
       calc _ ≤ ∑ i ∈ Finset.range n, w (G.coeff (i + 1)) := w.sum_le _ _
         _ ≤ ∑ _i ∈ Finset.range n, c * 3 ^ (n - 1) * B := Finset.sum_le_sum fun i _ => hpos i
         _ = ((n : ℝ) * 3 ^ (n - 1)) * B * c := by
@@ -273,7 +274,7 @@ theorem coeff_bound_of_derivative_roots : coeffBoundByDerivAtRoot := by
   · intro hw
     cases k with
     | zero =>
-      rw [coeff_zero_eq_neg_sum_of_eval_one hIndexWeightEq h1, AbsoluteValue.map_neg, mul_comm]
+      rw [coeff_zero_eq_neg_sum_of_eval_one hNatDegreeLeN h1, AbsoluteValue.map_neg, mul_comm]
       refine Finset.sum_induction _ (fun x => w x ≤ c * (w (n.factorial : L))⁻¹) ?_ ?_ ?_
       · exact fun a b ha hb => (hw a b).trans (max_le ha hb)
       · rw [map_zero]; positivity

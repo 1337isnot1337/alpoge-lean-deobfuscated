@@ -7,7 +7,7 @@ integrality of coordinates.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.W.hInput57
+namespace ProjectiveVarieties2.W.VariableIdealPowers
 open MvPolynomial IsLocalRing
 variable {σ A B : Type} [CommRing A] [CommRing B]
 
@@ -90,4 +90,4 @@ theorem isIntegral_of_homogeneous_nilpotence [Algebra A B] (I : Ideal (MvPolynom
   · rintro _ ⟨α, -, rfl⟩
     exact ⟨_, rfl⟩
 
-end ProjectiveVarieties2.W.hInput57
+end ProjectiveVarieties2.W.VariableIdealPowers

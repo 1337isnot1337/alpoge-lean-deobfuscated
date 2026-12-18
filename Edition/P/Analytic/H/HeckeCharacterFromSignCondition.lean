@@ -26,7 +26,7 @@ theorem exists_hecke_of_frobenius_sign_condition (χ : Gal(M/K) →* ℂˣ) {m :
     (hPrincipalEq : ∀ a : 𝓞 K, a ≠ 0 → a - 1 ∈ m →
       frobeniusCharacterProduct K M χ (Ideal.span {a}) =
         ∏ v ∈ complexifiedRealPlaces K M, complexSign (embedding_of_isReal v.2 (a : K))) :
-    ∃ c : HeckeCharacter K, c.modulus = m ∧ c.supportSet2 = complexifiedRealPlaces K M ∧
+    ∃ c : HeckeCharacter K, c.modulus = m ∧ c.realSignPlaces = complexifiedRealPlaces K M ∧
       ∀ I : Ideal (𝓞 K), c.toFun I = if I ≠ ⊥ ∧ IsCoprime I m then frobeniusCharacterProduct K M χ I else 0 := by
   classical
   have hNonzero : ∀ I : Ideal (𝓞 K), I ≠ ⊥ → IsCoprime I m → frobeniusCharacterProduct K M χ I ≠ 0 := by
@@ -37,8 +37,8 @@ theorem exists_hecke_of_frobenius_sign_condition (χ : Gal(M/K) →* ℂˣ) {m :
   refine ⟨{
     toFun := fun I => if I ≠ ⊥ ∧ IsCoprime I m then frobeniusCharacterProduct K M χ I else 0
     modulus := m
-    supportSet2 := complexifiedRealPlaces K M
-    mapBot := hm
+    realSignPlaces := complexifiedRealPlaces K M
+    modulus_ne_bot := hm
     map_top := ?_
     map_mul := ?_
     norm_le_one := ?_

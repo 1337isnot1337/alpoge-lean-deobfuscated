@@ -16,7 +16,7 @@ open Z.ThetaRatiosAndUnitValues (point2 dominanceTransferBound weight_polynomial
 open Module (finrank)
 theorem countable_fiber_field_extension_bound : countableFiberFieldExtensionBound := fun κ κ' _ _ R G p q k η B n n' g h c s => A_comp_eq_add (j := 1) (k := 2) ▸ everyAtom.affineHeight2 κ κ' _ p q k η (hundred_le_lam B) (standardProductBasis n) (standardProductBasis n') s
   ((everyAtom.complex_fiber_witnesses (κ → ℂ) (κ' → ℂ) R B (by simpa [lexKey, FiniteCoords.ι] using n) (by simpa [lexKey, FiniteCoords.ι] using n') _ g () p q h).2 c).1
-theorem cast_finrank_pos {R r r' : ℕ} (B : ContainsSpecialLinear2 R) (h : r ≤ R) (h' : r' ≤ R) {G : (Fin r → ℂ) × (Fin r' → ℂ) → Prop} (g : coeffBound2 R G) (j) :
+theorem cast_finrank_pos {R r r' : ℕ} (B : ScaleAtLeast65536 R) (h : r ≤ R) (h' : r' ≤ R) {G : (Fin r → ℂ) × (Fin r' → ℂ) → Prop} (g : coeffBound2 R G) (j) :
     coeffBound2 (A 1 R) fun u => G u ∧ u.2 j = 1 := by
   have : levelPowerOperator (hFrame7 B) r 0 := ⟨h⟩
   have : levelPowerOperator (hFrame7 B) r' 0 := ⟨h'⟩

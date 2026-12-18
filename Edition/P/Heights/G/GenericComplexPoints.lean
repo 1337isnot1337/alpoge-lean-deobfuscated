@@ -1,7 +1,10 @@
 /- Reading edition
 Uses the identity theorem and Baire category to show that holomorphic parametrizations
-generically avoid proper algebraic conditions. Complex points of schemes over countable
-fields then generically meet every nonempty open set.
+generically avoid proper algebraic conditions and give algebraically independent
+coordinates. A parametrized family of complex points of an irreducible scheme over a
+countable field then generically meets every nonempty open set.
+Warning: `hom` homogenizes a polynomial; it is not a homomorphism. `indicator2` is
+the generic algebraic independence statement; no indicator function occurs.
 -/
 
 import Mathlib
@@ -27,9 +30,9 @@ theorem eq_zero_of_eventually_zero_convex {B : Set (ι → ℂ)} (o : IsOpen B) 
     (mem_preimage.2 (hlZero ▸ ha) : (0 : ℂ) ∈ _) ((dl.continuous.tendsto' 0 a hlZero).eventually z) (mem_preimage.2 (l1 ▸ hb) : (1 : ℂ) ∈ _)
 theorem dense_of_local_propagation_of_complement {S : Set (ι → ℂ)} (ne : S.Nonempty) (h : ∀ w, ∃ r > 0, ∀ a ∈ ball w r, (∀ᶠ x in 𝓝 a, x ∉ S) → ∀ b ∈ ball w r, b ∉ S) : Dense S := by
   have c : IsClopen (interior Sᶜ) := ⟨isClosed_of_closure_subset fun w hw => by
-    obtain ⟨r, hrPos11, hr⟩ := h w
-    obtain ⟨a, ha, hb⟩ := _root_.mem_closure_iff.1 hw _ isOpen_ball (mem_ball_self hrPos11)
-    exact mem_interior.2 ⟨_, hr a ha (mem_interior_iff_mem_nhds.1 hb), isOpen_ball, mem_ball_self hrPos11⟩, isOpen_interior⟩
+    obtain ⟨r, hrPos, hr⟩ := h w
+    obtain ⟨a, ha, hb⟩ := _root_.mem_closure_iff.1 hw _ isOpen_ball (mem_ball_self hrPos)
+    exact mem_interior.2 ⟨_, hr a ha (mem_interior_iff_mem_nhds.1 hb), isOpen_ball, mem_ball_self hrPos⟩, isOpen_interior⟩
   rw [← compl_compl S, ← interior_eq_empty_iff_dense_compl]
   exact (isClopen_iff.1 c).resolve_right fun e => ne.elim fun x m => interior_subset (e.ge trivial : x ∈ interior Sᶜ) m
 
@@ -107,8 +110,8 @@ theorem gen [Countable K] [IrreducibleSpace Y] (i : K →+* ℂ) (m : (ι → �
     obtain ⟨w, rfl⟩ := sj P e
     refine residual_of_dense_open (holomorphic O 0).1 (dense_of_local_propagation_of_complement ⟨w, p⟩ fun w => ?_)
     obtain ⟨U, h, mU, -⟩ := exists_affine_open_subset_of_mem (m w (IsLocalRing.closedPoint ℂ)) (O := ⊤) trivial
-    obtain ⟨r, hrPos11, hr⟩ := Metric.isOpen_iff.1 (holomorphic U 0).1 w ((top_le_preimage_iff_closedPoint_mem2 _ _).2 mU)
-    refine ⟨r, hrPos11, fun a ha z b hb c => ?_⟩
+    obtain ⟨r, hrPos, hr⟩ := Metric.isOpen_iff.1 (holomorphic U 0).1 w ((top_le_preimage_iff_closedPoint_mem2 _ _).2 mU)
+    refine ⟨r, hrPos, fun a ha z b hb c => ?_⟩
     obtain ⟨s, l, ms⟩ := h.exists_basicOpen_le (V := O) ⟨_, (top_le_preimage_iff_closedPoint_mem2 _ _).1 c⟩ ((top_le_preimage_iff_closedPoint_mem2 _ _).1 (hr hb))
     refine (hWitness b U s (hr hb)).2 ((top_le_preimage_iff_closedPoint_mem2 _ _).2 ms) (eq_zero_of_eventually_zero_convex isOpen_ball (convex_ball w r) ((holomorphic U s).2.mono hr) ha ?_ hb)
     filter_upwards [z, isOpen_ball.mem_nhds ha] with x hx hxBall

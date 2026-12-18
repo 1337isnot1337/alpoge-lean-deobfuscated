@@ -10,7 +10,7 @@ import P.PureShimura.W.WronskianSlashAndTwistedAutomorphy
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.EffectiveStabilizerBounds
-open PureShimura2 Setup6 Matrix MvPolynomial PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.T PureShimura2.Z.logT
+open PureShimura2 Setup6 Matrix MvPolynomial PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.ModelValuationsAndHeights.T PureShimura2.Z.logT
 open W (IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc)
 
 theorem exists_homogeneous_monomial_basis {Y : Type} (X : Set Y) {r : ℕ} (θ : Y → Fin r → ℂ) (w : ℕ) : ∃ (r' : ℕ) (μ : Fin r' → Fin r →₀ ℕ), (∀ i, (μ i).degree = w) ∧
@@ -40,11 +40,11 @@ theorem homogeneous_eval_integral_relation {Y κ : Type} {X : Set Y} {k : ℕ} {
   rcases m with _ | _ | m
   exacts [by simpa using q.neg, by simpa using isHomogeneous_one _ _, by simpa [Polynomial.coeff_X] using isHomogeneous_zero _ _ _]
 
-theorem seq2 (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (S : Scheme2) : thetaComparisonOfDegreeBounds S := by
+theorem seq2 (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (S : Scheme2) : thetaComparisonOfDegreeBounds S := by
   rintro D n R R' hR sz ⟨hImageEq, k, hkAux, wt⟩ ⟨c₁, l1, hExponentBound⟩ ⟨c, lc, r, z, hzCondition, hWeightCondition⟩ lR hp
   have kl := killing_det_le_ack hR sz
   have hRLeRPrime : R ≤ R' := (standardProductBasis le_rfl).trans lR
-  have hRPrime : ContainsSpecialLinear2 R' := hR.trans hRLeRPrime
+  have hRPrime : ScaleAtLeast65536 R' := hR.trans hRLeRPrime
   refine ⟨c, standardProductBasis (lc.trans hRLeRPrime), r, z, hzCondition, fun w em => ?_⟩
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = (proj2 D + 5) ^ c + k + (S.C D).r 3 + 3 := ⟨_, rfl⟩
   have hDeltaBound14 : Δ ≤ A 11 R := hΔ.trans_le (Setup6.ad hR (Setup6.ad hR (Setup6.ad hR (scale2 hR (Setup6.ad hR kl (constantLift hR (by decide))) (standardProductBasis lc)) (standardProductBasis hkAux)) (standardProductBasis hImageEq)) (constantLift hR (by decide)))
@@ -54,7 +54,7 @@ theorem seq2 (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (S : Scheme2) :
   obtain ⟨-, -, -, hwPos, lw⟩ := em.pos
   obtain ⟨r', μ, m1, hMonomialIndependent, hMonomialSpan⟩ := exists_homogeneous_monomial_basis D.X ((S.C D).θ 3) w
   have hMonomialHomogeneous : ∀ i, (monomial (μ i) (1 : ℂ)).IsHomogeneous w := fun i => isHomogeneous_monomial _ (m1 i)
-  have hMonomialEval : ∀ i, D.hFLe3 3 (k * w) fun y => eval ((S.C D).θ 3 y) (monomial (μ i) 1) := fun i => (wt.2 _ _).2 ⟨_, hMonomialHomogeneous i, fun _ _ => rfl⟩
+  have hMonomialEval : ∀ i, D.IsAutomorphicForm 3 (k * w) fun y => eval ((S.C D).θ 3 y) (monomial (μ i) 1) := fun i => (wt.2 _ _).2 ⟨_, hMonomialHomogeneous i, fun _ _ => rfl⟩
   have hRPrimeLeMul : (R' : ℝ) ≤ (w * R' : ℕ) := Nat.cast_le.2 (Nat.le_mul_of_pos_left _ hwPos)
   obtain ⟨d, ρ, d0, hz, t⟩ := hExponentBound D _ 3 w (z D 3) Δ le_rfl (by omega) (coordinateRankEmbedding_mono em (by omega)) k w _ _ r' ((S.C D).θ 3) (z D 3)
     (fun y i => eval ((S.C D).θ 3 y) (monomial (μ i) 1)) Ξ (w * R' : ℕ) (Nat.cast_nonneg _) wt.1 hwPos (by omega) s1 (heightSubmodule.P.automorphic_of_tuple_coord wt) em.coordForm hMonomialIndependent
@@ -62,7 +62,7 @@ theorem seq2 (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (S : Scheme2) :
       ⟨∑ i, C (x i) * monomial (μ i) 1, IsHomogeneous.sum _ _ _ fun i _ => (hMonomialHomogeneous i).C_mul _, fun y m => by
         rw [e y m, map_sum]; exact Finset.sum_congr rfl fun i _ => by rw [map_mul, eval_C]⟩⟩)
     (fun i => ⟨homogeneous_eval_integral_relation (hMonomialHomogeneous i), em.int 3 k _ three_pos (mul_comm k w ▸ hMonomialEval i)⟩) (exists_independent_coordinate_subset monoElt em) (fun _ => coordinateRankEmbedding_ne_zero em) fun y m => by
-      obtain ⟨n0, s, s0, p⟩ := hp y (hDivMulLe.GaloisTransferData.mono27 (s2 y m).1 hPowLeAck)
+      obtain ⟨n0, s, s0, p⟩ := hp y (ModularFunctionBounds.GaloisTransferData.mono27 (s2 y m).1 hPowLeAck)
       refine ⟨uniformBasisDegreeBound_mono ⟨n0, s, s0, p⟩ hRPrimeLeMul, uniformBasisDegreeBound_mono (s2 y m).2 ((Nat.cast_le.2 (hPowLeAck.trans lR)).trans hRPrimeLeMul), fun o => ?_, s ^ w, pow_ne_zero _ s0,
         fun i => ?_⟩
       · obtain ⟨i, n1⟩ := Function.ne_iff.1 n0

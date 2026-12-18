@@ -23,7 +23,7 @@ theorem sym_isSymm (v : Point3 G) : (sym v).IsSymm := by
   · simp [sym, h.le, not_le.2 h]
   · rfl
   · simp [sym, h.le, not_le.2 h]
-theorem sym_unsym_of_transpose_eq {τ : CoordinateFamily G} (h : τ.IsSymm) : sym (projective_chart_result_of_embedding τ) = τ := by
+theorem sym_unsym_of_transpose_eq {τ : CoordinateFamily G} (h : τ.IsSymm) : sym (upperTriangularCoords τ) = τ := by
   ext i j
   unfold sym; rw [of_apply]; split_ifs
   · rfl
@@ -54,7 +54,7 @@ theorem hasMatrixDerivAt.sub2 {f f' k k' : E → Matrix m n ℝ} (h : hasMatrixD
     hasMatrixDerivAt (fun y => f y - k y) x fun z => f' z - k' z := by simpa only [sub_eq_add_neg] using h.add h'.neg2
 theorem hasMatrixDerivAt.translateWitt {f f' : E → Matrix m n ℝ} (h : hasMatrixDerivAt f x f') : hasMatrixDerivAt (fun y => (f y)ᵀ) x fun z => (f' z)ᵀ :=
   hasMatrixDerivAt.mk' fun i j => h.toSubmodule2 j i
-theorem hasMatrixDerivAt.importedIteratedJumpAckermannBound {f f' : E → Matrix l n ℝ} {k k' : E → Matrix m n ℝ} (h : hasMatrixDerivAt f x f') (h' : hasMatrixDerivAt k x k') :
+theorem hasMatrixDerivAt.stackRows {f f' : E → Matrix l n ℝ} {k k' : E → Matrix m n ℝ} (h : hasMatrixDerivAt f x f') (h' : hasMatrixDerivAt k x k') :
     hasMatrixDerivAt (fun y => fromRows (f y) (k y)) x fun z => fromRows (f' z) (k' z) := hasMatrixDerivAt.mk' fun i j => by
   rcases i with i | i
   exacts [h.toSubmodule2 i j, h'.toSubmodule2 i j]
@@ -116,8 +116,8 @@ theorem fromRows_symplectic_identity {X Y invY X' Y' : Matrix (Fin g) (Fin g) �
     abel
 
 theorem upper_block_isSymm (y : Point3 (g + r)) : (tau2 (sym y)).IsSymm := (sym_isSymm y).submatrix _
-theorem upper_block_coords_analytic (x : Point3 (g + r)) : AnalyticAt ℂ (fun y => projective_chart_result_of_embedding (tau2 (sym y))) x := AnalyticAt.pi fun p => by
-  simp only [projective_chart_result_of_embedding, tau2, submatrix_apply, sym_apply_index2]
+theorem upper_block_coords_analytic (x : Point3 (g + r)) : AnalyticAt ℂ (fun y => upperTriangularCoords (tau2 (sym y))) x := AnalyticAt.pi fun p => by
+  simp only [upperTriangularCoords, tau2, submatrix_apply, sym_apply_index2]
   exact (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : archimedeanSum (g + r) => ℂ) _).analyticAt x
 
 theorem derivative_formula_from_inputs : CoordinateAnalyticityFromInputs := by
@@ -132,7 +132,7 @@ theorem derivative_formula_from_inputs : CoordinateAnalyticityFromInputs := by
   rw [show (⇑reCLM : ℂ → ℝ) = re from rfl] at hX hA hP
   rw [show (⇑imCLM : ℂ → ℝ) = im from rfl] at hY hB hQ
   have hu := (hY.inv2 u1 hLeMul3 hd).mul u1 hB
-  have hDiff : hasMatrixDerivAt (fun y => lowerUnit (sym y)) x _ := (hA.sub2 (hX.mul u1 hu)).importedIteratedJumpAckermannBound hu.neg2
+  have hDiff : hasMatrixDerivAt (fun y => lowerUnit (sym y)) x _ := (hA.sub2 (hX.mul u1 hu)).stackRows hu.neg2
   have h1 := hP.add (((hu.neg2.translateWitt.mul u1 hA).add (hA.translateWitt.mul u1 hu.neg2)).smul 2⁻¹)
   have h2 := hQ.add (((hu.neg2.translateWitt.mul u1 hB).add (hB.translateWitt.mul u1 hu.neg2)).smul 2⁻¹)
   rw [funext fun y => (lower_block_re_im_formula (sym y)).1, funext fun y => (lower_block_re_im_formula (sym y)).2]

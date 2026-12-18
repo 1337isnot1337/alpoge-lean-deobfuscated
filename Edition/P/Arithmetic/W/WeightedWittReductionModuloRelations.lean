@@ -33,7 +33,7 @@ private theorem selected_pair_coeff_weight_bounds : (symbol p 2 f.selectedLinear
       symbol p 2 (X (Sum.inl 0)) + symbol p 2 (X (Sum.inl 1)) from eval₂_add _ _, WittVector.add_coeff_zero]
     exact add_mem ha.1 hb.1
   unfold RelationIndex3.selectedLinearForm RelationIndex3.snd
-  generalize f.eventual_base_mem = i
+  generalize f.tripleIndex = i
   fin_cases i
   exacts [⟨ha.1, hb⟩, ⟨hb.1, ha⟩, ⟨hab, ha⟩]
 

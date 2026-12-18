@@ -52,11 +52,11 @@ section wittFrobeniusSubstitution
 variable {ι φ : Type} {s : ℕ} (p : ℕ) [Fact p.Prime] {n : ℕ} (hn : 0 < n)
 
 private abbrev frobeniusExponentMap2 : (ExtendedIndex2 ι φ s →₀ ℕ) →+ WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n) :=
-  PolynomialElimination.up (PolynomialElimination.map_const_bot (dep := fun _ : ExtendedIndex2 ι φ s => n) fun _ => hn) fun _ => p ^ (n - 1)
+  PolynomialElimination.up (PolynomialElimination.baseCoord (dep := fun _ : ExtendedIndex2 ι φ s => n) fun _ => hn) fun _ => p ^ (n - 1)
 
 private theorem frobenius_lift_X_const_depth (K : Type) [Field K] (l : ExtendedIndex2 ι φ s) :
     wittFrobeniusSubstitution p (fun _ : ExtendedIndex2 ι φ s => n) K (X l) =
-      X (PolynomialElimination.map_const_bot (dep := fun _ : ExtendedIndex2 ι φ s => n) (fun _ => hn) l) ^ p ^ (n - 1) := by
+      X (PolynomialElimination.baseCoord (dep := fun _ : ExtendedIndex2 ι φ s => n) (fun _ => hn) l) ^ p ^ (n - 1) := by
   rw [wittFrobeniusSubstitution, aeval_X]
   simp only [wittVariables, WittVector.coeff_mk, dif_pos hn]
   rfl
@@ -83,7 +83,7 @@ private theorem scaledCoordWeight_frobenius_inl (k : ℕ) (τ : ι → ℝ) (a :
       p ^ (n - 1) * Finsupp.weight (ackermannBound2 n k τ) a := by
   rw [scaledCoordWeight, weight_up, weight_map_domain5, ← weight_const_mul2]
   refine congrArg (fun w => Finsupp.weight w a) (funext fun v => ?_)
-  simp only [PolynomialElimination.map_const_bot, pow_zero, mul_one]
+  simp only [PolynomialElimination.baseCoord, pow_zero, mul_one]
   rfl
 
 end wittFrobeniusSubstitution

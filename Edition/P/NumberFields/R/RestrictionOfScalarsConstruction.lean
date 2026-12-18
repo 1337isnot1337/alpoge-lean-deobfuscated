@@ -22,21 +22,21 @@ instance : AddCommGroup (extendedSpace b M) := inferInstanceAs (AddCommGroup (n 
 instance : Module ℚ (extendedSpace b M) := inferInstanceAs (Module ℚ (n → M.W))
 
 def scalarActionHom : 𝔽 →+* Module.End ℚ (extendedSpace b M) where
-  toFun a := act2 M.W (Algebra.leftMulMatrix b a)
-  map_one' := by rw [map_one, arithmeticAction_one]; rfl
-  map_mul' a c := by rw [map_mul, arithmeticAction_mul]; rfl
-  map_zero' := by rw [map_zero, arithmeticAction_zero]; rfl
-  map_add' a c := by rw [map_add, arithmeticAction_add]; rfl
+  toFun a := matrixAction M.W (Algebra.leftMulMatrix b a)
+  map_one' := by rw [map_one, matrixAction_one]; rfl
+  map_mul' a c := by rw [map_mul, matrixAction_mul]; rfl
+  map_zero' := by rw [map_zero, matrixAction_zero]; rfl
+  map_add' a c := by rw [map_add, matrixAction_add]; rfl
 
 instance : Module 𝔽 (extendedSpace b M) := Module.compHom _ (scalarActionHom b M)
 
 theorem smul_eq_actOn (a : 𝔽) (w : extendedSpace b M) :
-    a • w = (act2 M.W (Algebra.leftMulMatrix b a) w : n → M.W) := rfl
+    a • w = (matrixAction M.W (Algebra.leftMulMatrix b a) w : n → M.W) := rfl
 
 instance : IsScalarTower ℚ 𝔽 (extendedSpace b M) :=
   ⟨fun q a w => by
-    change (act2 M.W (Algebra.leftMulMatrix b (q • a))) w = q • (act2 M.W (Algebra.leftMulMatrix b a)) w
-    rw [map_smul, arithmeticAction_smul]
+    change (matrixAction M.W (Algebra.leftMulMatrix b (q • a))) w = q • (matrixAction M.W (Algebra.leftMulMatrix b a)) w
+    rw [map_smul, matrixAction_smul]
     rfl⟩
 
 variable {ι κ : Type}
@@ -57,14 +57,14 @@ theorem mem_flattenSubmodule {A : Submodule 𝔽 (ι → extendedSpace b M)} {x 
     x ∈ flattenSubmodule2 b M A ↔ unflatten b M x ∈ A := Iff.rfl
 
 theorem flatten_arithmeticAction [Fintype ι] (t : Matrix κ ι 𝔽) (y : ι → extendedSpace b M) :
-    uncurryCoords b M (act2 (extendedSpace b M) t y) = act2 M.W (restrictScalarsMatrix b t) (uncurryCoords b M y) := by
+    uncurryCoords b M (matrixAction (extendedSpace b M) t y) = matrixAction M.W (restrictScalarsMatrix b t) (uncurryCoords b M y) := by
   funext p
-  calc uncurryCoords b M (act2 (extendedSpace b M) t y) p
+  calc uncurryCoords b M (matrixAction (extendedSpace b M) t y) p
       = Pi.evalAddMonoidHom (fun _ : n => M.W) p.2 (∑ i, t p.1 i • y i : extendedSpace b M) := rfl
     _ = ∑ i, ∑ l, restrictScalarsMatrix b t p (i, l) • uncurryCoords b M y (i, l) :=
       (map_sum (Pi.evalAddMonoidHom (fun _ : n => M.W) p.2) (fun i => (t p.1 i • y i : extendedSpace b M))
         Finset.univ).trans rfl
-    _ = act2 M.W (restrictScalarsMatrix b t) (uncurryCoords b M y) p :=
+    _ = matrixAction M.W (restrictScalarsMatrix b t) (uncurryCoords b M y) p :=
       (Fintype.sum_prod_type fun q : ι × n => restrictScalarsMatrix b t p q • uncurryCoords b M y q).symm.trans rfl
 
 theorem flattenSubmodule_le_iff {A B : Submodule 𝔽 (ι → extendedSpace b M)} : flattenSubmodule2 b M A ≤ flattenSubmodule2 b M B ↔ A ≤ B :=
@@ -96,7 +96,7 @@ theorem flattenSubmodule_sup (A B : Submodule 𝔽 (ι → extendedSpace b M)) :
     exact ⟨unflatten b M u, hu, unflatten b M v, hv, rfl⟩
 
 theorem flattenSubmodule_map [Fintype ι] [Fintype κ] (t : Matrix κ ι 𝔽) (A : Submodule 𝔽 (ι → extendedSpace b M)) :
-    flattenSubmodule2 b M (A.map (act2 (extendedSpace b M) t)) = (flattenSubmodule2 b M A).map (act2 M.W (restrictScalarsMatrix b t)) := by
+    flattenSubmodule2 b M (A.map (matrixAction (extendedSpace b M) t)) = (flattenSubmodule2 b M A).map (matrixAction M.W (restrictScalarsMatrix b t)) := by
   ext x
   constructor
   · rintro ⟨y, hy, e⟩
@@ -107,24 +107,24 @@ theorem flattenSubmodule_map [Fintype ι] [Fintype κ] (t : Matrix κ ι 𝔽) (
     exact ⟨unflatten b M z, hz, congrArg (unflatten b M) (flatten_arithmeticAction b M t (unflatten b M z))⟩
 
 theorem flattenSubmodule_comap [Fintype ι] [Fintype κ] (t : Matrix κ ι 𝔽) (B : Submodule 𝔽 (κ → extendedSpace b M)) :
-    flattenSubmodule2 b M (B.comap (act2 (extendedSpace b M) t)) = (flattenSubmodule2 b M B).comap (act2 M.W (restrictScalarsMatrix b t)) := by
+    flattenSubmodule2 b M (B.comap (matrixAction (extendedSpace b M) t)) = (flattenSubmodule2 b M B).comap (matrixAction M.W (restrictScalarsMatrix b t)) := by
   ext x
   have e := congrArg (unflatten b M) (flatten_arithmeticAction b M t (unflatten b M x))
   exact iff_of_eq (congrArg (· ∈ B) e)
 
 def unflattenStableSubmodule [Fintype ι] [DecidableEq ι] (S : Submodule ℚ (ι × n → M.W))
-    (hS : ∀ a : 𝔽, S.map (act2 M.W (restrictScalarsMatrix b (a • (1 : Matrix ι ι 𝔽)))) ≤ S) :
+    (hS : ∀ a : 𝔽, S.map (matrixAction M.W (restrictScalarsMatrix b (a • (1 : Matrix ι ι 𝔽)))) ≤ S) :
     Submodule 𝔽 (ι → extendedSpace b M) where
   carrier := {y | uncurryCoords b M y ∈ S}
   add_mem' hy hz := S.add_mem hy hz
   zero_mem' := S.zero_mem
   smul_mem' a y hy := by
     have h := hS a ⟨_, hy, rfl⟩
-    rw [← flatten_arithmeticAction, arithmeticAction_smul_apply, arithmeticAction_one_apply] at h
+    rw [← flatten_arithmeticAction, matrixAction_smul_apply, matrixAction_one_apply] at h
     exact h
 
 theorem flatten_unflattenStableSubmodule [Fintype ι] [DecidableEq ι] (S : Submodule ℚ (ι × n → M.W))
-    (hS : ∀ a : 𝔽, S.map (act2 M.W (restrictScalarsMatrix b (a • (1 : Matrix ι ι 𝔽)))) ≤ S) : flattenSubmodule2 b M (unflattenStableSubmodule b M S hS) = S := by
+    (hS : ∀ a : 𝔽, S.map (matrixAction M.W (restrictScalarsMatrix b (a • (1 : Matrix ι ι 𝔽)))) ≤ S) : flattenSubmodule2 b M (unflattenStableSubmodule b M S hS) = S := by
   ext x
   exact Iff.rfl
 
@@ -145,12 +145,12 @@ theorem isSubmoduleSystem : IsSubmoduleSystem 𝔽 (extendedSpace b M) fun ι =>
     change flattenSubmodule2 b M _ ∈ M.D _
     rw [flattenSubmodule_map]
     exact M.map_mem _ hA
-  closedUnderReindexing t _ hB := by
+  comap_mem t _ hB := by
     change flattenSubmodule2 b M _ ∈ M.D _
     rw [flattenSubmodule_comap]
-    exact M.closedUnderReindexing _ hB
+    exact M.comap_mem _ hB
 
-def extendedSubmoduleSystem3 : SubmoduleModel.{0} 𝔽 := SubmoduleModel.of_dist_le2 (extendedSpace b M) (fun ι => {A | flattenSubmodule2 b M A ∈ M.D (ι × n)}) (isSubmoduleSystem b M)
+def extendedSubmoduleSystem3 : SubmoduleModel.{0} 𝔽 := SubmoduleModel.ofAxioms (extendedSpace b M) (fun ι => {A | flattenSubmodule2 b M A ∈ M.D (ι × n)}) (isSubmoduleSystem b M)
 
 def flattenSub (A : (extendedSubmoduleSystem3 b M).Sub ι) : M.Sub (ι × n) := ⟨flattenSubmodule2 b M A.1, A.2⟩
 
@@ -178,11 +178,11 @@ theorem flattenSub_comap (t : Matrix κ ι 𝔽) (B : (extendedSubmoduleSystem3 
     flattenSub b M (B.comap2 t) = (flattenSub b M B).comap2 (restrictScalarsMatrix b t) := Subtype.ext (flattenSubmodule_comap b M t B.1)
 
 theorem flattenSubmodule_scalar_stable [DecidableEq ι] (A : Submodule 𝔽 (ι → extendedSpace b M)) (a : 𝔽) :
-    (flattenSubmodule2 b M A).map (act2 M.W (restrictScalarsMatrix b (a • (1 : Matrix ι ι 𝔽)))) ≤ flattenSubmodule2 b M A := by
+    (flattenSubmodule2 b M A).map (matrixAction M.W (restrictScalarsMatrix b (a • (1 : Matrix ι ι 𝔽)))) ≤ flattenSubmodule2 b M A := by
   rw [← flattenSubmodule_map]
   refine (flattenSubmodule_le_iff b M).2 ?_
   rintro _ ⟨y, hy, rfl⟩
-  rw [arithmeticAction_smul_apply, arithmeticAction_one_apply]
+  rw [matrixAction_smul_apply, matrixAction_one_apply]
   exact A.smul_mem a hy
 
 theorem flattenSub_scalar_stable [DecidableEq ι] (A : (extendedSubmoduleSystem3 b M).Sub ι) (a : 𝔽) :
@@ -227,13 +227,13 @@ def extendedRel (A B : (extendedSubmoduleSystem3 b M).Sub ι) : ℝ≥0∞ :=
 omit [Fintype ι] [Fintype κ] in
 theorem isMeasuredSystem_limLocalRel : IsMeasuredSystem (extendedSubmoduleSystem3 b M) fun A B => extendedRel b M A B where
   rel_eq_zero_of_le h := by rw [extendedRel, M.rel_eq_zero_of_le ((flattenSub_le_iff b M).2 h), mul_zero]
-  rel_refl A B := by rw [extendedRel, extendedRel, flattenSub_inf, M.rel_refl]
+  rel_inf_right A B := by rw [extendedRel, extendedRel, flattenSub_inf, M.rel_inf_right]
   rel_add h h' := by
     rw [extendedRel, extendedRel, extendedRel, M.rel_add ((flattenSub_le_iff b M).2 h) ((flattenSub_le_iff b M).2 h'),
       mul_add]
   rel_map t A B := by rw [extendedRel, extendedRel, flattenSub_sup, flattenSub_map, flattenSub_comap, M.rel_map]
 
-def extendedMeasuredSystem2 : MeasuredSystem.{0} 𝔽 := MeasuredSystem.of_dist_le2 (extendedSubmoduleSystem3 b M) (fun A B => extendedRel b M A B) (isMeasuredSystem_limLocalRel b M)
+def extendedMeasuredSystem2 : MeasuredSystem.{0} 𝔽 := MeasuredSystem.ofIsMeasuredSystem (extendedSubmoduleSystem3 b M) (fun A B => extendedRel b M A B) (isMeasuredSystem_limLocalRel b M)
 
 omit [Fintype ι] [Fintype κ] in
 theorem extended_isStrictCompleteFinite2 : IsStrictCompleteFinite (extendedMeasuredSystem2 b M) where
@@ -256,11 +256,11 @@ theorem extended_isStrictCompleteFinite2 : IsStrictCompleteFinite (extendedMeasu
         exact ⟨B', fun k => (congrArg _ (hB0 k)).trans (mul_zero _), lim⟩ }
   fin := ENNReal.mul_ne_top (inv_card_ne_top b) (FiniteRankModel.rel_ne_top _ _)
 
-def extendedDimensionTheory : FiniteRankModel.{0} 𝔽 := FiniteRankModel.of_dist_le2 (extendedMeasuredSystem2 b M) (extended_isStrictCompleteFinite2 b M)
+def extendedDimensionTheory : FiniteRankModel.{0} 𝔽 := FiniteRankModel.ofIsStrictCompleteFinite (extendedMeasuredSystem2 b M) (extended_isStrictCompleteFinite2 b M)
 
 omit [Fintype κ] in
 theorem dim_flattenSub (S : (extendedDimensionTheory b M).Sub ι) :
-    FiniteRankModel.size2 (flattenSub b M S) = Fintype.card n * FiniteRankModel.size2 S := by
+    FiniteRankModel.relativeDimension (flattenSub b M S) = Fintype.card n * FiniteRankModel.relativeDimension S := by
   have := b.index_nonempty
   change _ = _ * ((Fintype.card n : ℝ≥0∞)⁻¹ * M.rel (flattenSub b M S) (flattenSub b M ⊥)).toReal
   rw [flattenSub_bot, ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, ← mul_assoc,

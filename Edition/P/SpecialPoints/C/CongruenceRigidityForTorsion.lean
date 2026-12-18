@@ -15,7 +15,7 @@ open Matrix Finset HermitianTransfer HermitianTransfer.B HermitianTransfer.Conju
 open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex TensorMatrix domain2 siegelProof toR intToRat IsAdmissibleExtension coefficientNorm2 GramDeterminantBounds hCoordBounds LocalUniformization SpecialLieStructure BlockLieProducts LieDomainTransportByIsomorphism TorsionMatrixCompatibility CongruentMod PrimePowerOrbitLocalSpec map_mem2 IsReduced3)
 open Siegel4 (IsPlaneNorm graphPoint)
 open Siegel4.LevelCongruenceNormalizes (castMatrix_mul5 castMatrix_inv_mul4 isNearInteger_conj isNearInteger_inv)
-open GrowthBounds (ContainsSpecialLinear2 E Le exists_power_series_correction up le_E_of_le)
+open GrowthBounds (ScaleAtLeast65536 E Le le_E_succ_of_Le up le_E_of_le)
 open PureShimura2 (LieLattice2 periodPoints2 sameValueAt)
 open scoped Nat
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -30,7 +30,7 @@ theorem exists_bounded_factorial_clear_denominators {ι : Type} {f : ι → ℚ}
   rw [Int.abs_eq_natAbs, Int.natAbs_mul, Int.natAbs_natCast]
   exact Nat.cast_le.2 (Nat.mul_le_mul (Nat.le_of_dvd B.factorial_pos ⟨_, (hs i).trans (mul_comm _ _)⟩) (h i).1)
 
-theorem den (l1 : coefficientNorm2) (locUnif : LocalUniformization) (hBlock5 : BlockLieProducts) (hAux48 : Siegel2.hErrorNonneg2.LieSizeExponentBound) : ThetaHeightBoundOfGeneratingSet := fun D g m c R ⟨b, _⟩ ⟨hDeg18, _, h1, h2⟩ => by
+theorem den (l1 : coefficientNorm2) (locUnif : LocalUniformization) (hBlock5 : BlockLieProducts) (hAux48 : Siegel2.ThetaAndLieBounds.LieSizeExponentBound) : ThetaHeightBoundOfGeneratingSet := fun D g m c R ⟨b, _⟩ ⟨hDeg18, _, h1, h2⟩ => by
   obtain ⟨κ, k1_2, k2⟩ := hAux48 g 1 one_pos R b hDeg18 (by rw [inv_one]; exact Nat.one_le_cast.2 (le_trans (by norm_num) b))
   obtain ⟨N, n1, hLt8⟩ := (k2 c.logHeight2 c.τ₀ ((hBlock5 g _).2.1 _ (scaleFilter locUnif (base_point_corresponds c l1))).1).2 (R ! * R : ℕ) (Nat.cast_nonneg _) fun A a => by
     have s : ∀ Y ∈ c.logHeight2, (∀ i j, HeightAtMost2 R (Y i j)) → Y ∈ Submodule.span ℚ {x | x ∈ (c.logHeight2 : Set (MatrixFamily g ℚ)) ∧ ∃ z : MatrixFamily g ℤ, x = ThetaMatrixArithmetic.queryKey z ∧
@@ -43,7 +43,7 @@ theorem den (l1 : coefficientNorm2) (locUnif : LocalUniformization) (hBlock5 : B
     exact add_mem (sum_mem fun i _ => Submodule.smul_mem _ _ (s (c.ρ i) (LieSubalgebra.subset_lieSpan (.inl ⟨i, rfl⟩)) (h1 i)))
       (sum_mem fun i _ => Submodule.smul_mem _ _ (s (c.z i) (LieSubalgebra.subset_lieSpan (.inr ⟨i, rfl⟩)) (h2 i)))
   have r := GrowthBounds.le_E 13 R
-  refine ⟨N, (show N ≤ (R ! * R + 2) ^ κ by exact_mod_cast hLt8).trans (up (exists_power_series_correction (k := 13) b ?_)), n1⟩
+  refine ⟨N, (show N ≤ (R ! * R + 2) ^ κ by exact_mod_cast hLt8).trans (up (le_E_succ_of_Le (k := 13) b ?_)), n1⟩
   repeat' first | exact Le.pairSub r | exact Le.pairSub k1_2 | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3
 
 def HasIntegralGrading (𝔨 : Lie g) (N B : ℕ) : Prop := ∃ v : TensorMatrix g ℤ, (∀ a b, |v a b| ≤ B) ∧ ∀ A, intToRat (map_mem2 v A) ∈ 𝔨 ∧ (intToRat A ∈ 𝔨 → map_mem2 v A = (N : ℤ) • A)
@@ -113,7 +113,7 @@ theorem stabilizes_of_near_identity (routing_lower_bound : GramDeterminantBounds
   refine (Matrix.map_mul (f := Rat.castHom ℝ)).symm.trans (Eq.trans ?_ (Matrix.map_mul (f := Rat.castHom ℝ)))
   rw [mul_assoc, castMatrix_inv_mul4, mul_one]
 
-theorem exists_integral_lift_mod_three (exists_singleton_norm_lower_bound : hCoordBounds) (lin : GaloisAnnihilatorHeightBound) {L : LieLattice2 n} {J₀ : Fin n → ℝ} {c : PeriodRepresentation L J₀ g m} (h₀ : J₀ ∈ periodPoints2 L) {R : ℕ} (b : ContainsSpecialLinear2 R)
+theorem exists_integral_lift_mod_three (exists_singleton_norm_lower_bound : hCoordBounds) (lin : BoundedGeneralizedInverse) {L : LieLattice2 n} {J₀ : Fin n → ℝ} {c : PeriodRepresentation L J₀ g m} (h₀ : J₀ ∈ periodPoints2 L) {R : ℕ} (b : ScaleAtLeast65536 R)
     (s1 : (g + g) * (g + g) ≤ R) (s2 : n + m ≤ R) (h1 : ∀ i a b, HeightAtMost2 R (c.ρ i a b)) (h2 : ∀ i a b, HeightAtMost2 R (c.z i a b)) {a : SubFamily g}
     (z : a ∈ arithmeticSubgroup c.logHeight2) (h : CongruentMod (3 * ((E 1 R)! * R !)) a.1 1) :
     ∃ X : Matrix (Fin n) (Fin n) ℤ, sameValueAt 3 X 1 ∧ UniformPowerComparison c a (X.map (Int.cast : ℤ → ℝ)) := by
@@ -182,8 +182,8 @@ theorem sector_and_auxiliary_inputs (l1 : coefficientNorm2) (routing_lower_bound
   obtain ⟨b, ⟨nR, -⟩, -⟩ := hRAux
   obtain ⟨hDeg18, hHeightR, h1, h2⟩ := sz
   have hHeightLift : ∀ {q}, HeightAtMost2 R q → HeightAtMost2 (E 1 R) q := fun h => ⟨le_E_of_le 1 h.1, le_E_of_le 1 h.2⟩
-  have hMemBound := fun a => exists_integral_lift_mod_three exists_singleton_norm_lower_bound lin D.mem (b.E 1) (GrowthBounds.cross_layer_cons_zero b ((((Le.pairSub hDeg18).add (.pairSub hDeg18)).mul ((Le.pairSub hDeg18).add (.pairSub hDeg18)) :
-    Le 2 R _).mono)) (GrowthBounds.cross_layer_cons_zero b (((Le.pairSub nR).add (.pairSub hHeightR) : Le 1 R _).mono)) (fun _ _ _ => hHeightLift (h1 _ _ _))
+  have hMemBound := fun a => exists_integral_lift_mod_three exists_singleton_norm_lower_bound lin D.mem (b.E 1) (GrowthBounds.le_E_one_of_Le b ((((Le.pairSub hDeg18).add (.pairSub hDeg18)).mul ((Le.pairSub hDeg18).add (.pairSub hDeg18)) :
+    Le 2 R _).mono)) (GrowthBounds.le_E_one_of_Le b (((Le.pairSub nR).add (.pairSub hHeightR) : Le 1 R _).mono)) (fun _ _ _ => hHeightLift (h1 _ _ _))
     (fun _ _ _ => hHeightLift (h2 _ _ _)) (a := a)
   have dl := fun δ τ => stabilizes_of_near_identity routing_lower_bound overflow_le_bucket_capacity hBlock5 map_arithmeticAction2 (hRed3 g t R b hDeg18 t0 t1) red (scaleFilter locUnif (base_point_corresponds c l1)) hLt8 (Nat.lt_succ_self _) (δ := δ) (τ := τ)
   have u1 : E 1 R ≤ E 16 R := up le_rfl
@@ -194,7 +194,7 @@ theorem sector_and_auxiliary_inputs (l1 : coefficientNorm2) (routing_lower_bound
   generalize E 1 R = y, E 12 R = w at hMemBound dl u1 hWLe12
   refine ⟨((g + g) * (g + g) * (w * N ^ 2 * (w * N ^ 2)) + N * (w * N ^ 2) + 1) * (3 * (x ! * y !)),
     mul_pos (Nat.succ_pos _) (mul_pos three_pos (mul_pos x.factorial_pos y.factorial_pos)),
-    up (exists_power_series_correction (k := 16) b (rowSchedule u1 hLeMul3 hWLe12 u4 n1)), fun δ h x hx x' hx' e => ?_⟩
+    up (le_E_succ_of_Le (k := 16) b (rowSchedule u1 hLeMul3 hWLe12 u4 n1)), fun δ h x hx x' hx' e => ?_⟩
   have z : δ ∈ arithmeticSubgroup c.logHeight2 := Subgroup.subset_closure (dl δ (τ x) (fun i j => (Int.natCast_dvd_natCast.2 (dvd_mul_right _ _)).trans (h i j))
     (hTauAux x hx).1 (e ▸ (hTauAux x' hx').1))
   replace h : CongruentMod _ δ.1 1 := fun i j => (Int.natCast_dvd_natCast.2 (dvd_mul_left _ _)).trans (h i j)

@@ -33,7 +33,7 @@ variable {F : Type} [Field F] [NumberField F]
 theorem TranscendenceData.importedHeightGapProof {s m κ d t : ℕ} {h o : ℝ} {z : AuxVar2 (exponentR d t) → 𝓞 F} (hd : 1 ≤ d)
     (fd : TranscendenceData d (exponentR d t) (1 / (t + 2) / 2 ^ (d + 2)) h o z) (ho : 0 ≤ o) (hr : exponentR d t * o ≤ h) (j : ℕ) :
     indicatorWeight d (exponentR d t) s (certificateScaleIndex s d t) m κ (fun x => logHouse (z x)) j + h ≤
-      dyadicPairEntry d s (certificateScaleIndex s d t) m κ j * integerLogHeight (Algebra.norm ℤ (z (sum_product_of_injective_placement (exponentR d t) j))) := by
+      dyadicPairEntry d s (certificateScaleIndex s d t) m κ j * integerLogHeight (Algebra.norm ℤ (z (energyThenC (exponentR d t) j))) := by
   have hd' : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
   cases j with
   | zero =>
@@ -61,7 +61,7 @@ theorem TranscendenceData.importedHeightGapProof {s m κ d t : ℕ} {h o : ℝ} 
     have := initial_weight_add_margin_le (S := logHouse (z AuxVar2.prodA) + logHouse (z AuxVar2.base_specialization)) (a := logHouse (z AuxVar2.unitA) + logHouse (z AuxVar2.unitB))
       (N := integerLogHeight (Algebra.norm ℤ (z AuxVar2.energy))) hd' hT (Nat.cast_nonneg s) hw1 hy0 (by linarith) (by linarith)
       (le_trans (mul_le_mul_of_nonneg_left (by linarith) (by linarith)) h5)
-    simp only [indicatorWeight, dyadicPairEntry, sum_product_of_injective_placement]
+    simp only [indicatorWeight, dyadicPairEntry, energyThenC]
     rw [Nat.cast_mul, Nat.cast_sub (twice_s_add_one_le_length s d t), hCast, el]
     push_cast
     linarith
@@ -73,7 +73,7 @@ theorem TranscendenceData.importedHeightGapProof {s m κ d t : ℕ} {h o : ℝ} 
     have := successor_weight_add_height_le (κ := κ) (G := degreeStepFactor d κ (j + 1)) (S := ∑ i ∈ Finset.range j, (degreeStepFactor d κ (i + 1) : ℝ)) hd'
       (Nat.cast_nonneg κ) (by exact_mod_cast first_order_le_successor_order hd κ j) (by exact_mod_cast scaled_sum_le_next_order hd κ j) (by positivity) ho
       ((mul_le_mul_of_nonneg_right h4 ho).trans hr) (max_le h1 (max_le h2 h3)) h3 fd.small fd.hNormHeight2
-    simp only [indicatorWeight, dyadicPairEntry, sum_product_of_injective_placement]
+    simp only [indicatorWeight, dyadicPairEntry, energyThenC]
     rw [Finset.sum_range_succ]
     exact this
 
@@ -123,7 +123,7 @@ theorem exists_pow_eval_lower_bound : HeightBoundReduction := by
   have nm : integerLogHeight (Algebra.norm ℤ (z AuxVar2.m)) ≤ d * h :=
     (hNorm AuxVar2.m).trans (mul_le_mul_of_nonneg_left (by linarith [fd.small]) (by linarith))
   obtain ⟨p, hp, σ, hPNotDvdProduct, hkp, hσ, hSigmaBound⟩ := hO F hField J z
-    (fun i => MvPolynomial.map (algebraMap ℤ (𝓞 F)) (rel (exponentR d t) i)) (sum_product_of_injective_placement _) (dyadicPairEntry d s (certificateScaleIndex s d t) m κ)
+    (fun i => MvPolynomial.map (algebraMap ℤ (𝓞 F)) (rel (exponentR d t) i)) (energyThenC _) (dyadicPairEntry d s (certificateScaleIndex s d t) m κ)
     (fun y => logHouse (z y) / J) (indicatorWeight d (exponentR d t) s (certificateScaleIndex s d t) m κ fun y => logHouse (z y) / J)
     (Algebra.norm ℤ (z AuxVar2.c) * Algebra.norm ℤ (z AuxVar2.m)) (by linarith) (by change Q * onePlusLogAbsDiscriminant F ≤ J; linarith)
     (fun y => ⟨(div_mul_cancel₀ _ hJPos.ne').ge, by
@@ -136,8 +136,8 @@ theorem exists_pow_eval_lower_bound : HeightBoundReduction := by
       linarith, by rw [eval_map, ← aeval_def]; exact fd.rel i⟩)
     (fun j hj => ⟨hLower2 j hj, by
       cases j with
-      | zero => have := fd.hi; simp only [sum_product_of_injective_placement]; linarith
-      | succ j => simp only [sum_product_of_injective_placement]; linarith, stage_weight_nonneg hd _ _ _ _ _ hNonneg j, by
+      | zero => have := fd.hi; simp only [energyThenC]; linarith
+      | succ j => simp only [energyThenC]; linarith, stage_weight_nonneg hd _ _ _ _ _ hNonneg j, by
       have h2 := fd.importedHeightGapProof (s := s) (m := m) (κ := κ) hd hONonneg (by linarith) j
       have h3 : 1 / (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ : ℝ) ≤ h / J := by
         rw [div_le_div_iff₀ (by linarith) hJPos]

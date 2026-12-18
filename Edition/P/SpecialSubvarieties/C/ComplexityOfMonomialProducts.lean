@@ -12,13 +12,13 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 800000
 namespace ShimuraComponentBounds.Morphism3
 open PureShimuraBounds2 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open MixedShimura2.C (projectively_equivalent_symm)
 variable {κ κ₂ ι : Type} {n n' m m' m₂ Z : ℕ}
 
 theorem A_A_eq_add (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
 theorem bracket2 {π₁ : κ₂ → κ} {π₂ : κ₂ → ι} {a a' : κ → ℂ} {b b' : ι → ℂ} {u : ι} (unitaryLieAlgebra : ∀ k, ∃ i, π₁ i = k ∧ π₂ i = u) (hu : b u ≠ 0)
-    (h : Orthogonal2 (fun i => a (π₁ i) * b (π₂ i)) fun i => a' (π₁ i) * b' (π₂ i)) (n : a ≠ 0) : Orthogonal2 a a' := by
+    (h : NonzeroScalarProportional (fun i => a (π₁ i) * b (π₂ i)) fun i => a' (π₁ i) * b' (π₂ i)) (n : a ≠ 0) : NonzeroScalarProportional a a' := by
   obtain ⟨s, -, e⟩ := projectively_equivalent_symm h
   have e : a = (s * b' u / b u) • a' := funext fun k => by
     obtain ⟨i, rfl, rfl⟩ := unitaryLieAlgebra k
@@ -27,7 +27,7 @@ theorem bracket2 {π₁ : κ₂ → κ} {π₂ : κ₂ → ι} {a a' : κ → �
   exact projectively_equivalent_symm ⟨_, fun z => n (by rw [e, z, zero_smul]), e⟩
 theorem complexInvariant_congr_mono {α : Type} [FiniteCoords ℂ α] {S S' : α → Prop} (h : coeffBound2 Z S) (l : Z ≤ n) (e : ∀ w, S' w ↔ S w) : coeffBound2 n S' :=
   P.predicate_bound_mono (fun _ _ _ _ q k => (e _).2 (h _ _ _ _ q ((e _).1 k))) l
-variable (z : ContainsSpecialLinear2 Z)
+variable (z : ScaleAtLeast65536 Z)
 include z
 theorem ofReal_dotProduct (l : n ≤ Z) {a b : Fin n → ℂ} (u : ∀ i, flagWeightsSatisfy Z (a i)) (v : ∀ i, flagWeightsSatisfy Z (b i)) : flagWeightsSatisfy (A 1 Z) (∑ i, a i * b i) :=
   have : levelPowerOperator (hFrame7 z) n 0 := ⟨l⟩

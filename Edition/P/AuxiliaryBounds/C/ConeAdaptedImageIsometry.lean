@@ -19,10 +19,10 @@ open scoped NNReal
 namespace ZeroEstimates
 open AuxiliaryTheory MetricCone AuxiliaryTheory.PrimeCoordinates
 
-def InAdaptedPathRange (A : ArithmeticModel) (u : A.M.F) : Prop := ∃ x : PartitionPath CoordSlot, x.IsAdapted2 ∧ A.F x = u
+def InAdaptedPathRange (A : ArithmeticModel) (u : A.M.F) : Prop := ∃ x : PartitionPath CoordSlot, x.IsFinitelyAdapted ∧ A.F x = u
 
 def AdaptedPathDistanceIdentity (A : ArithmeticModel) : Prop :=
-  ∀ (ℓ : Nat.Primes) (x x' : PartitionPath CoordSlot), x.IsAdapted2 → x'.IsAdapted2 →
+  ∀ (ℓ : Nat.Primes) (x x' : PartitionPath CoordSlot), x.IsFinitelyAdapted → x'.IsFinitelyAdapted →
     dist ((A.pl ℓ).nu2 (A.F x)) ((A.pl ℓ).nu2 (A.F x')) = dist (A.F x).center2 (A.F x').center2
 
 end ZeroEstimates

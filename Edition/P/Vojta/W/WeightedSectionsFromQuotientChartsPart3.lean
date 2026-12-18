@@ -1,7 +1,14 @@
 /- Reading edition
-Combines Frobenius weight estimates, homogenization and chart vanishing with
-specialization bounds to derive a conditional result on weighted sections for quotient
-representations.
+Defines frobeniusMap, coordVar, homogenizeToDegree8 and the grid sums
+gridWeightedSum, scaledGridSum and gridSumCombination, and proves weightAtMost
+membership for coordVar and evaluated Witt polynomials, homogenization evaluation
+and nonvanishing, and jet_relation_of_vanishes_on_graph: pointwise vanishing on
+algebraically closed field charts implies VanishesOnGraph. The main theorem
+weighted_sections_of_quotient_bounds proves periodWeightedCopyReduction only from
+that statement's assumed auxiliary residue-approximation and cofactor-degree-bound
+inputs; those inputs are not proved here. Warning: coordVar is the
+p ^ (n - 1) power of a coefficient-zero coordinate, not a coordinate variable
+itself when n > 1.
 -/
 
 module
@@ -22,7 +29,7 @@ def frobeniusMap (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Type) [CommRing S] [Cha
 theorem coeff_map_frobenius {n : ℕ} {S : Type} [CommRing S] [CharP S p] (y : WittVector p S) :
     frobeniusMap p n S y = y.coeff 0 ^ p ^ (n - 1) := rfl
 
-def coordVar (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : JetCoeffIndex K n ι :=
+def coordVar (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : UniformCoordPolynomial K n ι :=
   (wittVariables p (fun _ : ι => n) K l).coeff 0 ^ p ^ (n - 1)
 
 variable {K : Type} [Field K] {n : ℕ}
@@ -60,18 +67,18 @@ theorem coord_var_mem_weight_at_most {ι : Type} (hn : 0 < n) (ω : ι → ℝ) 
 theorem coord_var_mem_weight_at_most_one2 {ι : Type} (hn : 0 < n) (l : ι) : coordVar p K n l ∈ weightAtMost p (fun _ : ι => n) K 1 1 :=
   coord_var_mem_weight_at_most hn 1 l
 
-theorem mem_weight_at_most_of_le15 {ι : Type} {ω : ι → ℝ} {a b : ℝ} {A : JetCoeffIndex K n ι} (h : A ∈ weightAtMost p _ K ω a) (hab : a ≤ b) :
+theorem mem_weight_at_most_of_le15 {ι : Type} {ω : ι → ℝ} {a b : ℝ} {A : UniformCoordPolynomial K n ι} (h : A ∈ weightAtMost p _ K ω a) (hab : a ≤ b) :
     A ∈ weightAtMost p _ K ω b :=
   mem_weightAtMost_iff.2 fun c hc => (mem_weightAtMost_iff.1 h c hc).trans hab
 
-theorem mem_weight_at_most_of_exact_weight3 {ι : Type} {ω : ι → ℝ} {A : JetCoeffIndex K n ι} {c t₀ : ℝ} (hω : ∀ l, ω l ≤ t₀)
+theorem mem_weight_at_most_of_exact_weight3 {ι : Type} {ω : ι → ℝ} {A : UniformCoordPolynomial K n ι} {c t₀ : ℝ} (hω : ∀ l, ω l ≤ t₀)
     (h : A ∈ exactWeight p _ K 1 c) : A ∈ weightAtMost p _ K ω (t₀ * c) := by
   refine WeightBounds.relax_weight_bound (ω' := fun _ => t₀) hω le_rfl (mem_weightAtMost_iff.2 fun a ha => le_of_eq ?_)
   rw [← mem_exactWeight_iff.1 h a ha]
   simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum, nsmul_eq_mul, Pi.one_apply]
   exact Finset.sum_congr rfl fun v _ => by ring
 
-theorem prod_mem_weight_at_most_sum10 {ι α : Type} (s : Finset α) (A : α → JetCoeffIndex K n ι) (d : α → ℝ)
+theorem prod_mem_weight_at_most_sum10 {ι α : Type} (s : Finset α) (A : α → UniformCoordPolynomial K n ι) (d : α → ℝ)
     (h : ∀ a ∈ s, A a ∈ weightAtMost p _ K 1 (d a)) : ∏ a ∈ s, A a ∈ weightAtMost p _ K 1 (∑ a ∈ s, d a) := by
   classical
   induction s using Finset.induction_on with
@@ -114,13 +121,13 @@ theorem eval_witt_coeff_zero_pow_mem_weight_at_most [CharP K p] {α : Type} (hn 
     (evalWittPolynomial p K (fun a => wittVariables p (fun _ : α => n) K a) F).coeff 0 ^ p ^ (n - 1) ∈
       weightAtMost p (fun _ : α => n) K 1 F.totalDegree := by
   have h : (evalWittPolynomial p K (fun a => wittVariables p (fun _ : α => n) K a) F).coeff 0 ^ p ^ (n - 1) =
-      eval₂ ((frobeniusMap p n (JetCoeffIndex K n α)).comp (WittVector.map (algebraMap K (JetCoeffIndex K n α))))
+      eval₂ ((frobeniusMap p n (UniformCoordPolynomial K n α)).comp (WittVector.map (algebraMap K (UniformCoordPolynomial K n α))))
         (fun a => coordVar p K n a) F := by
     rw [← coeff_map_frobenius, evalWittPolynomial, coe_eval₂Hom, eval₂_comp_left]
     rfl
   rw [h, eval₂_eq]
   refine Submodule.sum_mem _ fun a ha => ?_
-  have hc : ((frobeniusMap p n (JetCoeffIndex K n α)).comp (WittVector.map (algebraMap K (JetCoeffIndex K n α)))) (F.coeff a) =
+  have hc : ((frobeniusMap p n (UniformCoordPolynomial K n α)).comp (WittVector.map (algebraMap K (UniformCoordPolynomial K n α)))) (F.coeff a) =
       C ((F.coeff a).coeff 0 ^ p ^ (n - 1)) := by
     simp [coeff_map_frobenius, WittVector.map_coeff]
   rw [hc, C_mul']
@@ -174,7 +181,7 @@ theorem homogenize_to_degree_ne_zero {e : ℕ} {h : MvPolynomial σ K} (he : h.t
 end Homogenize
 
 theorem jet_relation_of_vanishes_on_graph {α β : Type} {den : MvPolynomial α (WittVector p K)}
-    {num : β → MvPolynomial α (WittVector p K)} {A : JetCoeffIndex K n (α ⊕ β)}
+    {num : β → MvPolynomial α (WittVector p K)} {A : UniformCoordPolynomial K n (α ⊕ β)}
     (h : ∀ (S : Type) [Field S] [IsAlgClosed S] [Algebra K S] (x : CoordinateFamily p (α ⊕ β) S),
       (evalWittPolynomial p K (x ∘ Sum.inl) den).coeff 0 ≠ 0 →
       (∀ l, evalWittPolynomial p K (x ∘ Sum.inl) den * x (.inr l) = evalWittPolynomial p K (x ∘ Sum.inl) (num l)) →
@@ -219,17 +226,17 @@ theorem grid_block_index_injective {ι ζ φ : Type} (s : Bool) (f : φ) : Funct
 section Approximation3
 variable (p K n) {ι ζ φ : Type} [Fintype φ]
 
-def gridWeightedSum (j : Fin 4) (s : Bool) (R' : φ → JetCoeffIndex K n (Option ζ)) : JetCoeffIndex K n (GridBoundary ι φ ⊕ HasTranscendenceBound ζ φ) :=
+def gridWeightedSum (j : Fin 4) (s : Bool) (R' : φ → UniformCoordPolynomial K n (Option ζ)) : UniformCoordPolynomial K n (GridBoundary ι φ ⊕ HasTranscendenceBound ζ φ) :=
   ∑ f, coordVar p K n (.inl (.inr (.inl (f, j)))) * pull p K n (gridBlockIndex s f) (R' f)
 
-def scaledGridSum (R' : φ → JetCoeffIndex K n (Option ζ)) : JetCoeffIndex K n (GridBoundary ι φ ⊕ HasTranscendenceBound ζ φ) :=
+def scaledGridSum (R' : φ → UniformCoordPolynomial K n (Option ζ)) : UniformCoordPolynomial K n (GridBoundary ι φ ⊕ HasTranscendenceBound ζ φ) :=
   coordVar p K n (.inl (.inr (.inr 1))) * gridWeightedSum p K n 2 true R'
 
-def gridSumCombination (R' : φ → JetCoeffIndex K n (Option ζ)) : JetCoeffIndex K n (GridBoundary ι φ ⊕ HasTranscendenceBound ζ φ) :=
+def gridSumCombination (R' : φ → UniformCoordPolynomial K n (Option ζ)) : UniformCoordPolynomial K n (GridBoundary ι φ ⊕ HasTranscendenceBound ζ φ) :=
   gridWeightedSum p K n 3 false R' + coordVar p K n (.inr none) * gridWeightedSum p K n 2 true R'
 
 def cofactorFrobeniusMulPull {γ σ ν : Type} (c' : Option γ → WittVector p K) (cof : MvPolynomial (Option γ ⊕ GridBoundary (σ ⊕ ν) φ) ℤ)
-    (A' : JetCoeffIndex K n (Option σ)) : JetCoeffIndex K n (GridBoundary (σ ⊕ ν) φ) :=
+    (A' : UniformCoordPolynomial K n (Option σ)) : UniformCoordPolynomial K n (GridBoundary (σ ⊕ ν) φ) :=
   (evalWittPolynomial p K (fun a => wittVariables p _ K a) (specialize c' cof)).coeff 0 ^ p ^ (n - 1) *
     pull p K n GridBoundary.coordinate8 A'
 end Approximation3
@@ -241,26 +248,26 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 open Classical in
 theorem weighted_sections_of_quotient_bounds : periodWeightedCopyReduction := by
-  intro hAuxiliary bound γ σ ν ζ φ _ _ _ _ 𝒜 n k e den cof num hn hW hP
-  obtain ⟨hBoundaryBound, hBoundaryCondition, -⟩ := bound (Option γ) (GridBoundary (σ ⊕ ν) φ) cof
-  refine ⟨n * k + 2 + hBoundaryBound, fun p _ c' c hc m Q A R h h0 he hInputAux hInputBound τ s s' hs hτ k'' hk'' => ?_⟩
-  obtain ⟨-, -, -, hResidueCondition, hResidueBound⟩ := hAuxiliary p (PrimeCoordinates.PrimeFieldClosure p) n
-  choose R' hR' using fun i f => hResidueBound k (R i f) hn ((hInputBound i).2 f).1
-  choose A' hA' using fun i => hResidueBound k (A i) hn (hInputBound i).1
-  have hk : ((n * k + 2 + hBoundaryBound : ℕ) : ℝ) ≤ k'' := by exact_mod_cast hk''
+  intro hResiduePackage bound γ σ ν ζ φ _ _ _ _ 𝒜 n k e den cof num hn hW hP
+  obtain ⟨boundaryDegreeBound, hCofactorDegreeLe, -⟩ := bound (Option γ) (GridBoundary (σ ⊕ ν) φ) cof
+  refine ⟨n * k + 2 + boundaryDegreeBound, fun p _ c' c hc m Q A R h h0 he hDecompEq hInputBoundsAndEval τ s s' hs hτ k'' hk'' => ?_⟩
+  obtain ⟨-, -, -, hPullWeightAndEval, hResidueApproxExists⟩ := hResiduePackage p (PrimeCoordinates.PrimeFieldClosure p) n
+  choose R' hR' using fun i f => hResidueApproxExists k (R i f) hn ((hInputBoundsAndEval i).2 f).1
+  choose A' hA' using fun i => hResidueApproxExists k (A i) hn (hInputBoundsAndEval i).1
+  have hk : ((n * k + 2 + boundaryDegreeBound : ℕ) : ℝ) ≤ k'' := by exact_mod_cast hk''
   simp only [Nat.cast_add, Nat.cast_ofNat] at hk
-  have hDegBoundNonneg : (0 : ℝ) ≤ hBoundaryBound := Nat.cast_nonneg _
+  have hDegBoundNonneg : (0 : ℝ) ≤ boundaryDegreeBound := Nat.cast_nonneg _
   have hnk : (0 : ℝ) ≤ ((n * k : ℕ) : ℝ) := Nat.cast_nonneg _
   have hPullMem : ∀ i f b, pull p _ n (gridBlockIndex (ι := σ ⊕ ν) b f) (R' i f) ∈
       weightAtMost p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 ((n * k : ℕ) : ℝ) := fun i f b =>
-    (hResidueCondition _ (grid_block_index_injective b f)).1 1 _ _ (by
+    (hPullWeightAndEval _ (grid_block_index_injective b f)).1 1 _ _ (by
       rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hR' i f).1)
   have hComponentMem : ∀ i j b, gridWeightedSum p (PrimeCoordinates.PrimeFieldClosure p) n (ι := σ ⊕ ν) j b (R' i) ∈
       weightAtMost p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (1 + ((n * k : ℕ) : ℝ)) := fun i j b =>
     Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPullMem i f b)
   have hTruePullMem : ∀ i f, pull p _ n (gridBlockIndex (ι := σ ⊕ ν) true f) (R' i f) ∈
       weightAtMost p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (s * ((n * k : ℕ) : ℝ)) := fun i f =>
-    (hResidueCondition _ (grid_block_index_injective true f)).1 τ _ _ (mem_weight_at_most_of_exact_weight3 (fun o => by
+    (hPullWeightAndEval _ (grid_block_index_injective true f)).1 τ _ _ (mem_weight_at_most_of_exact_weight3 (fun o => by
       cases o with
       | none => exact (hτ f).1
       | some j => exact (hτ f).2.2 j) (hR' i f).1)
@@ -292,15 +299,15 @@ theorem weighted_sections_of_quotient_bounds : periodWeightedCopyReduction := by
     have hΘ : evalCoeffPoly cc t Θ 𝒜.W = 0 := by
       rw [evalCoeffPoly, 𝒜.monic.eq_X_add_C hW]
       simp [hThetaDef2]
-    obtain ⟨hunit, hAuxBlockCompatibility, hComponents⟩ := (hP (WittVector p S) cS (x ∘ Sum.inl)).2 cc t Θ hCoeffFactor ht hΘ
-    obtain ⟨-, -, hD, hB, hUnitAux, -, -⟩ := hunit.1 hden
+    obtain ⟨hunit, hBlockCompatibilityEq, hComponents⟩ := (hP (WittVector p S) cS (x ∘ Sum.inl)).2 cc t Θ hCoeffFactor ht hΘ
+    obtain ⟨-, -, hD, hB, hUnitFamily, -, -⟩ := hunit.1 hden
     obtain ⟨hz, hComponentEq⟩ := (hComponents hden (x ∘ Sum.inr)).1 hrel
-    simp only [Function.comp_apply] at hz hComponentEq hAuxBlockCompatibility hUnitAux
+    simp only [Function.comp_apply] at hz hComponentEq hBlockCompatibilityEq hUnitFamily
     obtain ⟨denInv, hDenInv⟩ := hD.exists_left_inv
     have hQ : ∀ i f, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => t (.inl l)) (Q i) =
         frobeniusMap p n S (denInv * evalCoeffPoly cc t Θ (𝒜.β f)) *
           ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => denInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (R i f) := fun i f =>
-      ((hInputBound i).2 f).2 S t Θ _ _ (coeff_zero_ne_zero_of_is_unit hD) hΘ
+      ((hInputBoundsAndEval i).2 f).2 S t Θ _ _ (coeff_zero_ne_zero_of_is_unit hD) hΘ
         (fun j => mul_mul_cancel_of_mul_eq_one hDenInv _) (mul_mul_cancel_of_mul_eq_one hDenInv _)
     have hRightCoordEq : ∀ f b j, x (.inr (some (f, b, j))) =
         x (.inl (GridBoundary.exists_shift_large_norm_denominator f b)) * (denInv * evalCoeffPoly cc t Θ (𝒜.z f j)) := fun f b j => by
@@ -308,8 +315,8 @@ theorem weighted_sections_of_quotient_bounds : periodWeightedCopyReduction := by
     have hEvalPullEq : ∀ i f b, ev (PrimeCoordinates.PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) =
         frobeniusMap p n S (x (.inl (GridBoundary.exists_shift_large_norm_denominator f b))) ^ (n * k) *
           ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => denInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (R i f) := fun i f b => by
-      rw [(hResidueCondition _ (grid_block_index_injective b f)).2.2.1 S x]
-      exact (hR' i f).2.2 S (x ∘ gridBlockIndex b f) _ (coeff_zero_ne_zero_of_is_unit (hUnitAux f b)) (fun j => hRightCoordEq f b j)
+      rw [(hPullWeightAndEval _ (grid_block_index_injective b f)).2.2.1 S x]
+      exact (hR' i f).2.2 S (x ∘ gridBlockIndex b f) _ (coeff_zero_ne_zero_of_is_unit (hUnitFamily f b)) (fun j => hRightCoordEq f b j)
     have hd : frobeniusMap p n S denInv * frobeniusMap p n S (evaluationHom2 cc t 𝒜.D) = 1 := by
       rw [← map_mul, hDenInv, map_one]
     have hEvalPullMul : ∀ i f b, ev (PrimeCoordinates.PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) *
@@ -332,7 +339,7 @@ theorem weighted_sections_of_quotient_bounds : periodWeightedCopyReduction := by
     have hProductNeZero : ∏ f, frobeniusMap p n S (evalCoeffPoly cc t Θ (𝒜.β f)) ≠ 0 :=
       Finset.prod_ne_zero_iff.2 fun f _ => ((hB f).map (frobeniusMap p n S)).ne_zero
     have hMappedComponentEq := congrArg (frobeniusMap p n S) hComponentEq
-    have hMappedBlockEq := congrArg (frobeniusMap p n S) hAuxBlockCompatibility
+    have hMappedBlockEq := congrArg (frobeniusMap p n S) hBlockCompatibilityEq
     simp only [map_mul, map_add, map_pow, map_prod] at hMappedComponentEq hMappedBlockEq
     have hComponentEval : ∀ i (j : Fin 4) b, ev (PrimeCoordinates.PrimeFieldClosure p) _ x (gridWeightedSum p _ n (ι := σ ⊕ ν) j b (R' i)) =
         ∑ f, frobeniusMap p n S (x (.inl (.inr (.inl (f, j))))) *
@@ -361,14 +368,14 @@ theorem weighted_sections_of_quotient_bounds : periodWeightedCopyReduction := by
           show frobeniusMap p n S (x (.inl (.inl (some (.inl l))))) =
             frobeniusMap p n S (x (.inl (.inl none))) * frobeniusMap p n S (t (.inl l))
           rw [ht', map_mul])]
-        rw [← hEvalAtT, hInputAux, map_sum]
+        rw [← hEvalAtT, hDecompEq, map_sum]
         simp only [map_mul]
         rfl
       have hAv : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ x (pull p _ n Sum.inl (cofactorFrobeniusMulPull p _ n c' cof (A' i))) =
           frobeniusMap p n S (evaluationHom2 cS (x ∘ Sum.inl) cof) * (frobeniusMap p n S (x (.inl (.inl none))) ^ (n * k) *
             ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => t (.inl l)) (A i)) := fun i => by
-        rw [(hResidueCondition _ Sum.inl_injective).2.2.1, cofactorFrobeniusMulPull, map_mul, map_pow,
-          ev_eval_witt_polynomial_coeff_zero hn (fun a => a), (hResidueCondition _ grid_boundary_coord_index_injective).2.2.1, eval_witt_polynomial_specialize,
+        rw [(hPullWeightAndEval _ Sum.inl_injective).2.2.1, cofactorFrobeniusMulPull, map_mul, map_pow,
+          ev_eval_witt_polynomial_coeff_zero hn (fun a => a), (hPullWeightAndEval _ grid_boundary_coord_index_injective).2.2.1, eval_witt_polynomial_specialize,
           (hA' i).2.2 S ((x ∘ Sum.inl) ∘ GridBoundary.coordinate8) (fun l => t (.inl l)) (coeff_zero_ne_zero_of_is_unit hN)
             (fun l => ht' (.inl l))]
         rfl
@@ -403,9 +410,9 @@ theorem weighted_sections_of_quotient_bounds : periodWeightedCopyReduction := by
   · exact add_mem (mem_weight_at_most_of_le15 (hComponentMem i 3 false) (by linarith))
       (mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hComponentMem i 2 true)) (by linarith))
   · refine mem_weight_at_most_of_le15 (mul_mem_weightAtMost (eval_witt_coeff_zero_pow_mem_weight_at_most hn _)
-      ((hResidueCondition _ grid_boundary_coord_index_injective).1 1 _ _ (by rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hA' i).1))) ?_
-    have := hBoundaryCondition (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) c'
-    have : ((specialize c' cof).totalDegree : ℝ) ≤ hBoundaryBound := by exact_mod_cast this
+      ((hPullWeightAndEval _ grid_boundary_coord_index_injective).1 1 _ _ (by rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hA' i).1))) ?_
+    have := hCofactorDegreeLe (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) c'
+    have : ((specialize c' cof).totalDegree : ℝ) ≤ boundaryDegreeBound := by exact_mod_cast this
     linarith
   · exact jet_relation_of_vanishes_on_graph fun S _ _ _ x h0 hrel => (key S x h0 hrel).1 i
 

@@ -15,14 +15,14 @@ open coordinateData.V Polynomial IntermediateField IsLocalRing Module
 variable {K L : Type} [Field K] [Field L] [Algebra K L] (W : ValuationSubring K) (f : L)
 
 def integralRiemannRochSpace (n : ℕ) : Submodule W L where
-  carrier := {x | x ∈ combinedStageValue (n • (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V}
+  carrier := {x | x ∈ riemannRochSpace (n • (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V}
   add_mem' ha hb := ⟨add_mem ha.1 hb.1, fun V hV => add_mem (ha.2 V hV) (hb.2 V hV)⟩
   zero_mem' := ⟨zero_mem _, fun V _ => zero_mem _⟩
-  smul_mem' c x hx := ⟨(combinedStageValue _).smul_mem (c : K) hx.1, fun V hV => by
+  smul_mem' c x hx := ⟨(riemannRochSpace _).smul_mem (c : K) hx.1, fun V hV => by
     change (c : K) • x ∈ V.V
     rw [Algebra.smul_def]; exact mul_mem ((V.above c).2 c.2) (hx.2 V hV)⟩
 
-theorem mem_stable_coords_iff {n : ℕ} {x : L} : x ∈ integralRiemannRochSpace W f n ↔ x ∈ combinedStageValue (n • (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V := Iff.rfl
+theorem mem_stable_coords_iff {n : ℕ} {x : L} : x ∈ integralRiemannRochSpace W f n ↔ x ∈ riemannRochSpace (n • (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V := Iff.rfl
 
 theorem has_trace_add {x y : L} {p q : K[X]} (hp : HasPolynomialTrace f x p) (hq : HasPolynomialTrace f y q) : HasPolynomialTrace f (x + y) (p + q) := by
   rw [HasPolynomialTrace, map_add, IntermediateField.coe_add, hp, hq, map_add]
@@ -73,7 +73,7 @@ theorem stable_coords_mono {n : ℕ} (hf : f ≠ 0) : integralRiemannRochSpace W
     simp only [Finsupp.coe_zero, Pi.zero_apply] at this
     nlinarith) hx.1, hx.2⟩
 
-theorem generator_mem_pole_space (hf : f ≠ 0) : f ∈ combinedStageValue ((principalDivisorOfFunction K f)⁻) := mem_riemann_roch_iff_valuation_le.2 fun P => by
+theorem generator_mem_pole_space (hf : f ≠ 0) : f ∈ riemannRochSpace ((principalDivisorOfFunction K f)⁻) := mem_riemann_roch_iff_valuation_le.2 fun P => by
   rw [pole_divisor_spec hf P]; exact le_max_right _ _
 
 theorem generator_mul_mem_succ {n : ℕ} (hf : f ≠ 0) (hfc : ∀ V ∈ residualTranscendenceLocus W f, f ∈ V.V) {x : L} (hx : x ∈ integralRiemannRochSpace W f n) :
@@ -94,10 +94,10 @@ theorem x_smul_mem_trace_module_succ {n : ℕ} (hf : f ≠ 0) (hfc : ∀ V ∈ r
 theorem trace_module_degree_le (hf : Transcendental K f)
     (hIntClosureIff : ∀ x, x ∈ hScaleBound10 (⊤ : Subring K) f⁻¹ ↔ ∀ Q : Place2 K L, Q.1 f⁻¹ ≤ 1 → Q.1 x ≤ 1)
     (hTraceExists : ∀ x ∈ hScaleBound10 (⊤ : Subring K) f⁻¹, ∃ q : K[X], HasPolynomialTrace f⁻¹ x q)
-    {C : ℕ} (hC : ∀ a, β a ∈ combinedStageValue (C • (principalDivisorOfFunction K f)⁻)) {n : ℕ} {v} (hWitness : v ∈ T W f β n) (a : Fin d) :
+    {C : ℕ} (hC : ∀ a, β a ∈ riemannRochSpace (C • (principalDivisorOfFunction K f)⁻)) {n : ℕ} {v} (hWitness : v ∈ T W f β n) (a : Fin d) :
     (v a).natDegree ≤ n + C := by
   obtain ⟨x, hx, P, hP, rfl⟩ := hWitness
-  have hm : x * β a ∈ combinedStageValue ((n + C) • (principalDivisorOfFunction K f)⁻) := by
+  have hm : x * β a ∈ riemannRochSpace ((n + C) • (principalDivisorOfFunction K f)⁻) := by
     rw [add_smul]; exact mul_mem_combinedStageValue hx.1 (hC a)
   refine (natDegree_map_le).trans ?_
   rw [← natDegree_map_eq_of_injective (f := algebraMap W K) Subtype.val_injective]

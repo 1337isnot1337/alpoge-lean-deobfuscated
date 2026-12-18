@@ -7,7 +7,7 @@ import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
@@ -311,4 +311,4 @@ theorem three_factor_integral_bound : InverseIntegralBound := by
       (ofReal_integral_eq_lintegral_ofReal hFi (Filter.Eventually.of_forall hF0)).symm
     _ ≤ _ := ENNReal.ofReal_le_ofReal (by rw [hint]; exact hfin)
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

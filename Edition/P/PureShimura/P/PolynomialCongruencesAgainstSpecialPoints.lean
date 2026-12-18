@@ -18,7 +18,7 @@ def val (x : a.R →+* A) (x' : a'.R →+* A) (Γ : SquareMatrix e.s.N A) (f : I
   eval₂ j (Sum.elim x (Sum.elim x' fun i => Γ i.1 i.2)) f
 def IsSplitGadget (α : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) (x : a.R →+* e.w.V) (x' : a'.R →+* e.w.V) (Γ : SquareMatrix e.s.N e.w.V) : Prop :=
   normProduct.IsBoundedIsogeny D D (p ^ (2 * N)) α ∧ congruentModAwayFromP M (auxWidth p α) κ ∧ ∃ E E', a.On2 x y E ∧ a'.On2 x' (normProduct.translateWitt α y) E' ∧
-    (p : ℂ) ^ (2 * N) • (E' * normProduct.criterion_of_coordinate_denominators α) = Γ.map e.w.V.subtype * E
+    (p : ℂ) ^ (2 * N) • (E' * normProduct.ratMatrixToComplex α) = Γ.map e.w.V.subtype * E
 def upperHalf (x : a.R →+* A) (x' : a'.R →+* A) (Γ : SquareMatrix e.s.N A) : Prop :=
   ∀ f, (∀ α y ξ baseHom2 Γ', IsSplitGadget e N a a' κ α y ξ baseHom2 Γ' → val e a a' e.ι ξ baseHom2 Γ' f = 0) → val e a a' j x x' Γ f = 0
 def IsInvariantFamily (α : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) : Prop := ∃ d β β' τ h, Nat.Coprime d p ∧ normProduct.IsBoundedIsogeny D D d β ∧ normProduct.IsBoundedIsogeny D D d β' ∧

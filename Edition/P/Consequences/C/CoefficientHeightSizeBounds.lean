@@ -85,20 +85,20 @@ theorem isSizeBounded_of_degree_height [Fintype τ] {D H : ℕ} (hD : p.totalDeg
   exact_mod_cast (by omega : H ≤ D + H + (D + 1) ^ Fintype.card τ)
 
 private theorem isSizeBounded_of_coeffwise_le [DecidableEq τ] (hs : (finrank ℚ F : ℝ) ≤ s) (hp : IsSizeBounded C s p) (hq : IsSizeBounded C' s q)
-    {r : MvPolynomial τ F} (hIndexWeightEq : r.totalDegree ≤ max p.totalDegree q.totalDegree)
+    {r : MvPolynomial τ F} (hDegLe : r.totalDegree ≤ max p.totalDegree q.totalDegree)
     (hsupp : r.support ⊆ p.support ∪ q.support)
     (h : ∀ α, logHeight₁ (r.coeff α) ≤
       finrank ℚ F * Real.log 2 + logHeight₁ (p.coeff α) + logHeight₁ (q.coeff α)) :
     IsSizeBounded (2 * (C + C')) s r := by
   obtain ⟨hp1, hp2, hp3⟩ := hp
-  obtain ⟨hSupp9, hDeg25, hq3⟩ := hq
+  obtain ⟨hqDeg, hqSupp, hq3⟩ := hq
   have hcard : r.support.card ≤ C + C' :=
-    (Finset.card_le_card hsupp).trans ((Finset.card_union_le _ _).trans (add_le_add hp2 hDeg25))
+    (Finset.card_le_card hsupp).trans ((Finset.card_union_le _ _).trans (add_le_add hp2 hqSupp))
   have hw0 : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hl : (finrank ℚ F : ℝ) * Real.log 2 ≤ s :=
     (mul_le_of_le_one_right hw0 (Real.log_two_lt_d9.le.trans (by norm_num))).trans hs
   have hc : (r.support.card : ℝ) ≤ C + C' := by exact_mod_cast hcard
-  refine ⟨hIndexWeightEq.trans (max_le (by omega) (by omega)), by omega, ?_⟩
+  refine ⟨hDegLe.trans (max_le (by omega) (by omega)), by omega, ?_⟩
   have hsum : coeffHeight2 r ≤ r.support.card * (finrank ℚ F * Real.log 2) + coeffHeight2 p + coeffHeight2 q := by
     calc coeffHeight2 r
           ≤ ∑ α ∈ r.support, ((finrank ℚ F : ℝ) * Real.log 2 + logHeight₁ (p.coeff α) + logHeight₁ (q.coeff α)) :=

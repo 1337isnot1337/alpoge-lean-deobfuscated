@@ -15,7 +15,7 @@ noncomputable section
 namespace TorsionPoints2.P.CentralizerTraceProjections
 open Matrix
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2)
-open GrowthBounds (ContainsSpecialLinear2)
+open GrowthBounds (ScaleAtLeast65536)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 
@@ -35,13 +35,13 @@ theorem trace_from_blocks {ι κ : Type} [Fintype ι] [Fintype κ] (A : Matrix �
     (fromBlocks A B C D).trace = A.trace + D.trace := by
   simp [Matrix.trace, Fintype.sum_sum_type]
 
-theorem mem_end_iff_commute {ι : Type} [Fintype ι] [DecidableEq ι] (L : Scheme2 Unit ι) (x : Matrix ι ι ℤ) :
+theorem mem_end_iff_commute {ι : Type} [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData Unit ι) (x : Matrix ι ι ℤ) :
     x ∈ Hom L L (⊥ : Subgroup Unit) ↔ intMatrixCast4 ℝ x * L.j = L.j * intMatrixCast4 ℝ x := by
   show (intMatrixCast4 ℝ x * L.j = L.j * intMatrixCast4 ℝ x ∧ ∀ s ∈ (⊥ : Subgroup Unit), intMatrixCast4 ProfiniteIntegers x * L.ρ s = L.ρ s * intMatrixCast4 ProfiniteIntegers x) ↔ _
   refine ⟨fun hx => hx.1, fun hx => ⟨hx, fun s _ => ?_⟩⟩
   rw [Subsingleton.elim s 1, map_one, Matrix.mul_one, Matrix.one_mul]
 
-theorem proj_end_iff_trace_condition {ι : Type} [Fintype ι] [DecidableEq ι] (L : Scheme2 Unit ι) (N : ℕ) : Proj (Hom L L ⊥) N ↔ (0 < N ∧ ∀ x : Matrix ι ι ℤ, ∃ y,
+theorem proj_end_iff_trace_condition {ι : Type} [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData Unit ι) (N : ℕ) : Proj (Hom L L ⊥) N ↔ (0 < N ∧ ∀ x : Matrix ι ι ℤ, ∃ y,
     intMatrixCast4 ℝ y * L.j = L.j * intMatrixCast4 ℝ y ∧ ∀ z, intMatrixCast4 ℝ z * L.j = L.j * intMatrixCast4 ℝ z → ((N • x - y) * z).trace = 0) := by
   simp only [Proj, mem_end_iff_commute]
 
@@ -132,7 +132,7 @@ theorem mem_centralizer_iff_commute_real {h : ℕ} {τ : CoordinateFamily h} (h�
       rw [Set.mem_singleton_iff.1 hB]; exact hx.symm
     exact ((hZSpec y).1 (hAdmSpec 𝔷 hcx hy) x (Set.mem_singleton x)).symm
 
-theorem structure_constant_bound_mono {ι : Type} [Fintype ι] [DecidableEq ι] {U : Set (Matrix ι ι ℚ)} {A B : ℝ}
+theorem bounded_integer_matrix_span_mono {ι : Type} [Fintype ι] [DecidableEq ι] {U : Set (Matrix ι ι ℚ)} {A B : ℝ}
     (h : ThetaMatrixArithmetic.Small2 U A) (hAB : A ≤ B) : ThetaMatrixArithmetic.Small2 U B := by
   intro x hx
   refine Submodule.span_mono ?_ (h hx)
@@ -156,7 +156,7 @@ theorem cast_neg_symplectic_matrix {h : ℕ} : (-Matrix.J (Fin h) ℤ).map (Int.
     Matrix.map_neg _ Int.cast_neg, Matrix.map_one _ Int.cast_zero Int.cast_one]
 
 theorem neg_symplectic_form_invariant {h : ℕ} {τ : CoordinateFamily h} (hτ : τ ∈ siegelProof h) :
-    TorsionPoints2.IsPolarizationForm2 (fun _ => (1 : ProfiniteIntegers)) (Scheme2.ofComplexStructure (-hcLe2 τ)) (-Matrix.J (Fin h) ℤ) := by
+    TorsionPoints2.IsPolarizationForm2 (fun _ => (1 : ProfiniteIntegers)) (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (-Matrix.J (Fin h) ℤ) := by
   obtain ⟨hsq, hInvariant28, hpos, -⟩ := (Siegel2.complex_structure_properties h).1 τ hτ
   refine ⟨?_, ⟨?_, ?_⟩, fun s => ?_⟩
   · show -hcLe2 τ * -hcLe2 τ = -1
@@ -166,21 +166,21 @@ theorem neg_symplectic_form_invariant {h : ℕ} {τ : CoordinateFamily h} (hτ :
     have e : (hcLe2 τ)ᵀ * Matrix.J (Fin h) ℝ = Siegel2.extendModuli τ := by
       rw [Siegel2.extendModuli]; exact eq_neg_of_add_eq_zero_left hInvariant28
     rw [cast_neg_symplectic_matrix, Matrix.transpose_neg, neg_mul_neg, e]; exact hpos
-  · simp [Scheme2.ofComplexStructure]
+  · simp [LatticeRepresentationData.ofComplexStructure]
 
-theorem centralizer_condition_of_common_input {h : ℕ} {τ : CoordinateFamily h} (adj : AlgebraicExtensionZeroBound) (hτ : τ ∈ siegelProof h) :
+theorem centralizer_condition_of_common_input {h : ℕ} {τ : CoordinateFamily h} (adj : IntegralAdjointsAndTraceNondegeneracy) (hτ : τ ∈ siegelProof h) :
     ThetaMatrixArithmetic.TraceNondegenerate (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) := by
   intro x hx hXProp
-  obtain ⟨m, B, hm, hB⟩ := ThetaMatrixArithmetic.Z.scale_transfer_props x
-  have hAdj := (adj Unit (SymplecticIndex h) (Scheme2.ofComplexStructure (-hcLe2 τ)) (fun _ => 1) (-Matrix.J (Fin h) ℤ) ⊥ (neg_symplectic_form_invariant hτ)).2
+  obtain ⟨m, B, hm, hB⟩ := ThetaMatrixArithmetic.Z.exists_int_multiple_matrix x
+  have hAdj := (adj Unit (SymplecticIndex h) (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (fun _ => 1) (-Matrix.J (Fin h) ℤ) ⊥ (neg_symplectic_form_invariant hτ)).2
   have hxc := (mem_centralizer_iff_commute_real hτ x).1 hx
   have hActionEq : intMatrixCast4 ℝ B = (m : ℝ) • Siegel2.toR x := by
     rw [← to_real_of_rational_cast, hB]; ext i k; simp [Siegel2.toR]
-  have hBMem : B ∈ Hom (Scheme2.ofComplexStructure (-hcLe2 τ)) (Scheme2.ofComplexStructure (-hcLe2 τ)) ⊥ := by
+  have hBMem : B ∈ Hom (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) ⊥ := by
     rw [mem_end_iff_commute]
     show intMatrixCast4 ℝ B * -hcLe2 τ = -hcLe2 τ * intMatrixCast4 ℝ B
     rw [hActionEq, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, Matrix.neg_mul, hxc]
-  have hTraceZero : ∀ z ∈ Hom (Scheme2.ofComplexStructure (-hcLe2 τ)) (Scheme2.ofComplexStructure (-hcLe2 τ)) ⊥, (B * z).trace = 0 := by
+  have hTraceZero : ∀ z ∈ Hom (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) (LatticeRepresentationData.ofComplexStructure (-hcLe2 τ)) ⊥, (B * z).trace = 0 := by
     intro z hz
     rw [mem_end_iff_commute] at hz
     have hz' : ThetaMatrixArithmetic.queryKey z ∈ centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) :=
@@ -214,21 +214,21 @@ theorem factor_condition_under_action {ι : Type} [Fintype ι] [DecidableEq ι] 
       _ = intMatrixCast4 ℝ b * -hcLe2 τ * intMatrixCast4 ℝ (γ⁻¹).1 := by simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
       _ = j * intMatrixCast4 ℝ (b * (γ⁻¹).1) := by rw [hb, int_matrix_cast_mul, Matrix.mul_assoc]
 
-theorem exists_bounded_trace_projection2 {h R X : ℕ} {τ : CoordinateFamily h} (adj : AlgebraicExtensionZeroBound) (num : NumericalBounds) (hR : ContainsSpecialLinear2 R) (h4 : 4 * h ≤ R)
+theorem exists_bounded_trace_projection2 {h R X : ℕ} {τ : CoordinateFamily h} (adj : IntegralAdjointsAndTraceNondegeneracy) (num : NumericalBounds) (hR : ScaleAtLeast65536 R) (h4 : 4 * h ≤ R)
     (hτ : τ ∈ siegelProof h) (hc : TorsionPoints2.Core τ X) : ∃ N ≤ scale2 4 R X, (0 < N ∧ ∀ x : Matrix (SymplecticIndex h) (SymplecticIndex h) ℤ, ∃ y,
       intMatrixCast4 ℝ y * -hcLe2 τ = -hcLe2 τ * intMatrixCast4 ℝ y ∧
         ∀ z, intMatrixCast4 ℝ z * -hcLe2 τ = -hcLe2 τ * intMatrixCast4 ℝ z → ((N • x - y) * z).trace = 0) := by
   have hcard : Fintype.card (SymplecticIndex h) ≤ R := by
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have key := mem_centralizer_iff_commute_real hτ
-  have hCountBound : ThetaMatrixArithmetic.Small2 (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) (scale2 2 R X : ℝ) := by
+  have hCentralizerSmall : ThetaMatrixArithmetic.Small2 (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) (scale2 2 R X : ℝ) := by
     obtain ⟨c2, hC2Spec, H2⟩ := ThetaMatrixArithmetic.Z.effective_matrix_subspace_bounds ThetaMatrixArithmetic.trace_duality_and_real_span (SymplecticIndex h) R hR hcard
     have hbot : ThetaMatrixArithmetic.Small2 ((⊥ : Submodule ℚ (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) (X : ℝ) := by
       intro x hx
       rw [SetLike.mem_coe, Submodule.mem_bot] at hx
       rw [hx]; exact Submodule.zero_mem _
     have h2 := ((H2 X (Nat.cast_nonneg X)).2.2 (Siegel2.partner τ).toSubmodule ⊥ hc.2 hbot).2.2
-    refine structure_constant_bound_mono h2 ?_
+    refine bounded_integer_matrix_span_mono h2 ?_
     have : (X + 2) ^ c2 ≤ scale2 2 R X := by
       show (X + 2) ^ c2 ≤ (X + 2) ^ GrowthBounds.E 2 R
       exact Nat.pow_le_pow_right (by omega) hC2Spec
@@ -236,7 +236,7 @@ theorem exists_bounded_trace_projection2 {h R X : ℕ} {τ : CoordinateFamily h}
   have hnd := centralizer_condition_of_common_input adj hτ
   obtain ⟨c1, hc1, H1⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (SymplecticIndex h) R hR hcard
   obtain ⟨N, hD, hNBound⟩ :=
-    (H1 (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ))) (scale2 2 R X : ℝ) (Nat.cast_nonneg _) hCountBound).2 hnd
+    (H1 (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ))) (scale2 2 R X : ℝ) (Nat.cast_nonneg _) hCentralizerSmall).2 hnd
   have hN : N ≤ scale2 4 R X := by
     have h0 : (scale2 2 R X + 2) ^ c1 ≤ scale2 1 R (scale2 2 R X) := by
       show (scale2 2 R X + 2) ^ c1 ≤ (scale2 2 R X + 2) ^ GrowthBounds.E 1 R
@@ -258,7 +258,7 @@ end TorsionPoints2.P.CentralizerTraceProjections
 open Matrix TorsionPoints2 TorsionPoints2.P.CentralizerTraceProjections
 open Siegel2 (hcLe2)
 
-theorem TorsionPoints2.P.consequence_of_common_and_shared (adj : TorsionPoints2.AlgebraicExtensionZeroBound) (num : TorsionPoints2.NumericalBounds) : TorsionPoints2.SiegelProjectionStatement := by
+theorem TorsionPoints2.P.consequence_of_common_and_shared (adj : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) (num : TorsionPoints2.NumericalBounds) : TorsionPoints2.SiegelProjectionStatement := by
   intro ι _ _ h R X τ j hR h4 hfac hτ
   refine ⟨fun γ => factor_condition_under_action hτ hfac γ, fun hc => ?_⟩
   obtain ⟨N, hN, hP⟩ := exists_bounded_trace_projection2 adj num hR h4 hτ hc

@@ -28,7 +28,7 @@ structure CountingPrerequisites : Prop where
   discriminant : DiscriminantBoundInstance
   relations : ThetaIdealDefinedOverField
 
-structure AuxiliaryParameterEstimates : Prop where
+structure NeronHeightAssemblySteps : Prop where
   separated5 : neronLocalRingContained
   proper : properLocalRingDominated
   localSectionsAt : localRingsAreSmooth
@@ -62,7 +62,7 @@ theorem conductorHeightBound.mono {C C' : ℕ → ℕ → ℕ → ℕ} (h : cond
   obtain ⟨I, h₀, h₁, h₂⟩ := H L' K' b hb
   exact ⟨I, h₀, h₁, h₂.trans (add_le_add le_rfl (Nat.cast_le.2 (le _ _ _)))⟩
 
-theorem cases_of_input_bound (K : CountingPrerequisites) (S : AuxiliaryParameterEstimates) {M₁ : ℕ → ℕ → ℕ} {C₁ : ℕ → ℕ → ℕ → ℕ → ℕ} (hθ : VectorFiltrationSystem.thetaHeightDiscriminantBound2 M₁ C₁)
+theorem cases_of_input_bound (K : CountingPrerequisites) (S : NeronHeightAssemblySteps) {M₁ : ℕ → ℕ → ℕ} {C₁ : ℕ → ℕ → ℕ → ℕ → ℕ} (hθ : VectorFiltrationSystem.thetaHeightDiscriminantBound2 M₁ C₁)
     {L : ℕ → ℕ} {N δ : ℕ → ℕ → ℕ} {b : ℕ → ℕ → ℝ} (hI : HasThetaModelData L N δ b)
     (hA : ∀ (g M : ℕ) (hM : 0 < M), L g ∣ M → AlgebraicElementsAreRational g M hM) {C₂ : ℕ → ℕ → ℕ}
     (hC : ∀ g M, Real.log (N g M * (δ g M)! ^ (6 * g) : ℕ) - Real.log ((2 * Real.pi) ^ g * √(b g M)) ≤ C₂ g M)

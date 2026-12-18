@@ -34,7 +34,7 @@ def BasisChangeEquationStep : Prop := CellDecomposition → PolynomialLiftAndDen
 
 def SystemBoundReduction2 : Prop := CellDecomposition → BoundedFormEquations → BoundedDiscriminantPolynomials → BoundedBasisChangeEquations → ExistsBoundedSystem
 
-structure AuxiliaryParameterEstimates : Prop where
+structure SystemBoundReductionSteps : Prop where
   base_estimates : PolynomialLiftAndDenominatorBounds
   hHeightScale4 : SeminormBoundRules
   hWittAux2 : HeightToPairRelation
@@ -52,7 +52,7 @@ structure AuxiliaryParameterEstimates : Prop where
   cell_estimates : BasisChangeEquationStep
   Lemmas2 : SystemBoundReduction2
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates)
+theorem SystemBoundReductionSteps.top (s : SystemBoundReductionSteps)
     (order_zero_constant_coeff : FiltrationProperties)
     (cells : CellDecomposition) : ExistsBoundedSystem := by
   have base_estimates : PolynomialLiftAndDenominatorBounds := s.base_estimates

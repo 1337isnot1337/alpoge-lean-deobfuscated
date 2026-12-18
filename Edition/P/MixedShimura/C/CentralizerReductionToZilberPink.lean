@@ -10,9 +10,9 @@ import P.MixedShimura.S.SymplecticOrthogonalComplementEstimates
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
-open GrowthBounds (E ContainsSpecialLinear2 Le)
+open GrowthBounds (E ScaleAtLeast65536 Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -39,14 +39,14 @@ theorem centralizer_bounded_equations {Y : ℕ} {t : MatrixFamily g ℚ} (h : Ha
   fun x => (z x).trans (sub_eq_zero.symm.trans ⟨by rintro hx _ ⟨p, rfl⟩; exact congrFun (congrFun hx p.1) p.2,
     fun hx => Matrix.ext fun a b => hx _ ⟨(a, b), rfl⟩⟩)⟩
 theorem parabolic_parts_bounded (m1 : LieBlockAlgebraStatement) {𝔮 : Lie (g + r)} (hp : ∀ A ∈ 𝔮, IsParabolicInfinitesimal A) (hw : lowerRightBlock2 g r ∈ 𝔮) {X : ℕ}
-    (h : SpannedByBounded 𝔮.toSubmodule X) : SpannedByBounded (projection_zero_of_neg_eigenvector 𝔮).toSubmodule X ∧ SpannedByBounded (weight_polynomial_matrix_bound 𝔮) X ∧ SpannedByBounded (two_pow_mono 𝔮) X := by
+    (h : SpannedByBounded 𝔮.toSubmodule X) : SpannedByBounded (baseBlockLieSubalgebra 𝔮).toSubmodule X ∧ SpannedByBounded (weight_polynomial_matrix_bound 𝔮) X ∧ SpannedByBounded (two_pow_mono 𝔮) X := by
   have e0 : ∀ c a v S, submatrixLinearMap2 (fun i => e3 g r (.inl i)) (fun i => e3 g r (.inl i)) (toSubmodule2 c a v S) = a :=
     fun c a v S => by ext i j; change toSubmodule2 c a v S (e3 g r _) (e3 g r _) = _; rw [toSubmodule2, blocks_reindex_apply]; rfl
   have e1 : ∀ c a v S, submatrixLinearMap2 (fun i => e3 g r (.inl i)) (fun i => e3 g r (.inr (.inr i))) (toSubmodule2 c a v S) = v :=
     fun c a v S => by ext i j; change toSubmodule2 c a v S (e3 g r _) (e3 g r _) = _; rw [toSubmodule2, blocks_reindex_apply]; rfl
   have e2 : ∀ c a v S, submatrixLinearMap2 (fun i => e3 g r (.inr (.inl i))) (fun i => e3 g r (.inr (.inr i))) (toSubmodule2 c a v S) = S :=
     fun c a v S => by ext i j; change toSubmodule2 c a v S (e3 g r _) (e3 g r _) = _; rw [toSubmodule2, blocks_reindex_apply]; rfl
-  have k : ∀ A ∈ 𝔮, ∃ c, ∃ a ∈ projection_zero_of_neg_eigenvector 𝔮, ∃ v ∈ weight_polynomial_matrix_bound 𝔮, ∃ S ∈ two_pow_mono 𝔮, A = toSubmodule2 c a v S := fun A hA => by
+  have k : ∀ A ∈ 𝔮, ∃ c, ∃ a ∈ baseBlockLieSubalgebra 𝔮, ∃ v ∈ weight_polynomial_matrix_bound 𝔮, ∃ S ∈ two_pow_mono 𝔮, A = toSubmodule2 c a v S := fun A hA => by
     obtain ⟨c, a, v, S, -, -, rfl⟩ := (block_condition_iff_decomposition m1).1 (hp A hA)
     obtain ⟨h0, h1, h2⟩ := components_mem_of_grading_normalizes m1 hp (𝔮.le_normalizer hw) hA
     refine ⟨c, a, (mem_levi_iff m1 hp).2 (Set.mem_of_eq_of_mem ?_ (𝔮.sub_mem h0 (𝔮.smul_mem c hw))), v, h1, S, h2, rfl⟩
@@ -68,9 +68,9 @@ theorem parabolic_parts_bounded (m1 : LieBlockAlgebraStatement) {𝔮 : Lie (g +
     refine ⟨?_, HasBoundedIntEntries.sub' _ _ ⟨B, b, rfl⟩⟩
     obtain ⟨c, a, -, v, -, S, ha, e⟩ := k _ m
     rwa [e, e2]
-def isGenericCommutant (𝔫 : Lie g) (t : MatrixFamily g ℚ) : Prop := ∀ τ, Siegel2.TorsionMatrixCompatibility 𝔫 τ → ∃ τ' ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔫 τ, hcLe2 τ' * toR t = toR t * hcLe2 τ' ∧
+def isGenericCommutant (𝔫 : Lie g) (t : MatrixFamily g ℚ) : Prop := ∀ τ, Siegel2.TorsionMatrixCompatibility 𝔫 τ → ∃ τ' ∈ Siegel2.lieLocus 𝔫 τ, hcLe2 τ' * toR t = toR t * hcLe2 τ' ∧
   ∀ A ∈ 𝔫, A * t = t * A → hcLe2 τ' * toR A = toR A * hcLe2 τ'
-theorem exists_small_generic_element (overflow_le_bucket_capacity : SpecialLieStructure) (t1 : hErrorNonneg2.HeightSizeComparisons) (g R : ℕ) (d1 : Fintype.card (SymplecticIndex g) ≤ R) (d2 : Fintype.card (SymplecticIndex g × SymplecticIndex g) ≤ R) :
+theorem exists_small_generic_element (overflow_le_bucket_capacity : SpecialLieStructure) (t1 : ThetaAndLieBounds.HeightSizeComparisons) (g R : ℕ) (d1 : Fintype.card (SymplecticIndex g) ≤ R) (d2 : Fintype.card (SymplecticIndex g × SymplecticIndex g) ≤ R) :
     ∃ f, Place2 18 R f ∧ ∀ (𝔫 : Lie g) X, SpannedByBounded 𝔫.toSubmodule X → ∃ t ∈ 𝔫, HasBoundedIntEntries (f X) t ∧ isGenericCommutant 𝔫 t := by
   have k := kernel_bound_explicit_poly R (SymplecticIndex g × SymplecticIndex g)
   have n := Place2.const R (Fintype.card (SymplecticIndex g))
@@ -120,21 +120,21 @@ theorem exists_small_generic_element (overflow_le_bucket_capacity : SpecialLieSt
     exact ⟨τ', h6, hCommutesOfCommutesZero _ (zero_mem _) rfl, hCommutesOfCommutesZero⟩
 theorem exists_centralizer_decomposition (l1 : coefficientNorm2) (hLocalUnif2 : LocalUniformization) (m1 : LieBlockAlgebraStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullCompat : MumfordTateAlgebraStatement) (hAdmissible42 : UnipotentDecompositionStatement) (hInput33 : WeaklySpecialLatticeStatement) {𝔮 𝔟 : Lie (g + r)}
     {T : CoordinateFamily (g + r)} (hA : IsAdmissibleExtension 𝔮 T) (hw : lowerRightBlock2 g r ∈ 𝔮) (h1 : 𝔟 ≤ 𝔮) (h2 : 𝔮 ≤ 𝔟.normalizer)
-    {t : MatrixFamily g ℚ} (ht : isGenericCommutant (projection_zero_of_neg_eigenvector 𝔟) t) (L : Sub r) (hL : L = two_pow_mono 𝔮) : ∃ 𝔷 : Lie g, (∀ A, A ∈ 𝔷 ↔ A * t = t * A) ∧
-      IsSplitGadget (projection_zero_of_neg_eigenvector 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L ∧
-      AdmissibleLieDecomposition 𝔮 𝔟 (mk true (projection_zero_of_neg_eigenvector 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L) (L ⊓ two_pow_mono 𝔟) := by
+    {t : MatrixFamily g ℚ} (ht : isGenericCommutant (baseBlockLieSubalgebra 𝔟) t) (L : Sub r) (hL : L = two_pow_mono 𝔮) : ∃ 𝔷 : Lie g, (∀ A, A ∈ 𝔷 ↔ A * t = t * A) ∧
+      IsSplitGadget (baseBlockLieSubalgebra 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L ∧
+      AdmissibleLieDecomposition 𝔮 𝔟 (mk true (baseBlockLieSubalgebra 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L) (L ⊓ two_pow_mono 𝔟) := by
   have hNilpotent := hA.2.1
   have pb : ∀ A ∈ 𝔟, IsParabolicInfinitesimal A := fun A h => hNilpotent A (h1 h)
   obtain ⟨parallelogram_identity, -, eq, -⟩ := (hAdmissible42 g r T hA.1).2.2.1 𝔮 hNilpotent (𝔮.le_normalizer hw)
   replace eq := eq hw
   have nb : ∀ T, IsAdmissibleExtension 𝔮 T → TorsionMatrixCompatibility 𝔟 T := fun T h =>
     (((hPullCompat g r).2.2 T h.1).2.2.2.1 𝔟 pb).2 ((((hPullCompat g r).2.2 T h.1).2.1 𝔮 h.2.2).trans h2)
-  have gb : ∀ T, IsAdmissibleExtension 𝔮 T → (Siegel2.TorsionMatrixCompatibility (projection_zero_of_neg_eigenvector 𝔟) (tau2 T) ∧ ∀ b ∈ weight_polynomial_matrix_bound 𝔟, hcLe2 (tau2 T) * realMatrix b ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound 𝔟)) ∧ _ := fun T h =>
+  have gb : ∀ T, IsAdmissibleExtension 𝔮 T → (Siegel2.TorsionMatrixCompatibility (baseBlockLieSubalgebra 𝔟) (tau2 T) ∧ ∀ b ∈ weight_polynomial_matrix_bound 𝔟, hcLe2 (tau2 T) * realMatrix b ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound 𝔟)) ∧ _ := fun T h =>
     have a := (hAdmissible42 g r T h.1).2.2.1 𝔟 pb (h2 hw)
     have b := ((hAdmissible42 g r T h.1).2.1 _ _ _ a.1).2.1 (a.2.2.2 (nb T h)).1
     ⟨⟨b.1, fun x hx => (b.2.1 x hx).1⟩, (a.2.2.2 (nb T h)).2.1⟩
   have cp := isCompl_symplectic_orthogonal l1 hA.1.2 (gb T hA).1.2
-  have hFirstProjLe : projection_zero_of_neg_eigenvector 𝔟 ≤ projection_zero_of_neg_eigenvector 𝔮 := fun _ h => (mem_levi_iff m1 hNilpotent).2 (h1 ((mem_levi_iff m1 pb).1 h))
+  have hFirstProjLe : baseBlockLieSubalgebra 𝔟 ≤ baseBlockLieSubalgebra 𝔮 := fun _ h => (mem_levi_iff m1 hNilpotent).2 (h1 ((mem_levi_iff m1 pb).1 h))
   have hSecondProjLe : weight_polynomial_matrix_bound 𝔟 ≤ weight_polynomial_matrix_bound 𝔮 := fun _ h => (mem_vectorPart_iff m1).2 (h1 ((mem_vectorPart_iff m1).1 h))
   have hThirdProjLe : two_pow_mono 𝔟 ≤ two_pow_mono 𝔮 := fun _ h => (mem_symPart_iff m1).2 (h1 ((mem_symPart_iff m1).1 h))
   have L2 := hL.le
@@ -142,7 +142,7 @@ theorem exists_centralizer_decomposition (l1 : coefficientNorm2) (hLocalUnif2 : 
   have LocalUniformization := fun x hx y hy => hL.ge (parallelogram_identity.2.2.2 x hx y hy)
   obtain ⟨𝔷, hOneLeZ2, hSingletonSpec⟩ := (hLocalUnif2 g).2.2.2.1 {t}
   simp only [Set.forall_mem_singleton] at hOneLeZ2 hSingletonSpec
-  have tr : IsSplitGadget (projection_zero_of_neg_eigenvector 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L := ⟨fun a h => parallelogram_identity.1 a h.1, fun S h => parallelogram_identity.2.1 S (L2 h),
+  have tr : IsSplitGadget (baseBlockLieSubalgebra 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L := ⟨fun a h => parallelogram_identity.1 a h.1, fun S h => parallelogram_identity.2.1 S (L2 h),
     fun a ha v hWitness => ⟨parallelogram_identity.2.2.1 a ha.1 v hWitness.1, fun x hx => by
       have h4 := (𝔟.mem_normalizer_iff _).1 (h2 ((mem_levi_iff m1 hNilpotent).1 ha.1)) _ ((mem_vectorPart_iff m1).1 hx)
       rw [lie_bracket_lie_block _ _ _ _ _ _ m1 (parallelogram_identity.1 a ha.1) is_symplectic_lie_zero2] at h4
@@ -150,14 +150,14 @@ theorem exists_centralizer_decomposition (l1 : coefficientNorm2) (hLocalUnif2 : 
       simp only [Matrix.mul_zero, smul_zero, sub_zero, add_zero, zero_smul] at h5
       exact (block_pairing_symplectic_lie_skew_adjoint (parallelogram_identity.1 a ha.1) x v).trans (neg_eq_zero.2 (hWitness.2 _ h5))⟩, fun x hx y hy => LocalUniformization x hx.1 y hy.1⟩
   obtain ⟨hm, e0, e1, e2⟩ := (m1 g r).2.2.2 true _ _ _ tr
-  have le : mk true (projection_zero_of_neg_eigenvector 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L ≤ 𝔮 := fun A hA => by
+  have le : mk true (baseBlockLieSubalgebra 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L ≤ 𝔮 := fun A hA => by
     obtain ⟨c, hc, a, ha, v, hWitness, S, hS, e⟩ := (hm A).1 hA
     exact eq.ge ((((m1 g r).2.2.2 true _ _ _ parallelogram_identity).1 A).2 ⟨c, hc, a, ha.1, v, hWitness.1, S, L2 hS, e⟩)
   have hw' := weight_mem_normalizer_mk m1 tr true
   have hTraceConsequence := fun T h => ((hAdmissible42 g r T h).2.1 _ _ _ tr).1.2
   clear hm
   refine ⟨𝔷, hOneLeZ2, tr, ?_⟩
-  generalize mk true (projection_zero_of_neg_eigenvector 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L = ambientLie at *
+  generalize mk true (baseBlockLieSubalgebra 𝔮 ⊓ 𝔷) (weight_polynomial_matrix_bound 𝔮 ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound 𝔟)) L = ambientLie at *
   refine ⟨⟨h1, h2, le, fun A hA => ?_⟩, fun T h => ?_⟩
   · obtain ⟨S, hS, rfl⟩ := ((m1 g r).2.2.1 _ A).1 hA
     exact ⟨(mem_symPart_iff m1).1 (e2.ge hS.1), (mem_symPart_iff m1).1 hS.2⟩
@@ -170,12 +170,12 @@ theorem exists_centralizer_decomposition (l1 : coefficientNorm2) (hLocalUnif2 : 
   have d1 : IsAdmissibleExtension ambientLie (point2 τ' v' s') := hTraceConsequence _ c1 (by
     rw [c2, hFirstCoeff, hSecondCoeff]
     refine ⟨⟨hTauPrimeMem.1, tr.1, ?_⟩, hv', hs'⟩
-    have := (hLocalUnif2 g).1 {projection_zero_of_neg_eigenvector 𝔮, 𝔷}
+    have := (hLocalUnif2 g).1 {baseBlockLieSubalgebra 𝔮, 𝔷}
     rw [sInf_pair, iInf_pair] at this
     rw [this]
-    exact ⟨sub_add_cancel (hcLe2 τ') (hcLe2 (tau2 T)) ▸ (project2 (projection_zero_of_neg_eigenvector 𝔮)).add_mem (rationalSpan_mono ℝ (A := (projection_zero_of_neg_eigenvector 𝔟).toSubmodule) hFirstProjLe hTauPrimeMem.2)
+    exact ⟨sub_add_cancel (hcLe2 τ') (hcLe2 (tau2 T)) ▸ (project2 (baseBlockLieSubalgebra 𝔮)).add_mem (rationalSpan_mono ℝ (A := (baseBlockLieSubalgebra 𝔟).toSubmodule) hFirstProjLe hTauPrimeMem.2)
       a0.2.2, (hSingletonSpec _).2 hTauPrimeAux⟩)
-  have d2 : point2 τ' v' s' ∈ scheme_bound_of_auxiliary_inputs 𝔟 T := by
+  have d2 : point2 τ' v' s' ∈ lieLocus 𝔟 T := by
     rw [(gb T h).2]
     refine ⟨c1, c2.symm ▸ hTauPrimeMem, ?_, ?_⟩
     · rw [hFirstCoeff, ← ev, sub_add_cancel_right]
@@ -209,7 +209,7 @@ theorem decomposition_transport_conj (routing_lower_bound : GramDeterminantBound
   rw [nonsing_inv_nonsing_inv _ hu] at ack_iterate_bound
   exact ⟨T', a1, ack_iterate_bound ▸ hAuxOfMem, ((h6 _ _ ci).2.2 T' a1.1).2.2.2.symm.trans a3⟩
 
-theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hLocalUnif2 : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (t1 : hErrorNonneg2.HeightSizeComparisons) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
+theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hLocalUnif2 : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (t1 : ThetaAndLieBounds.HeightSizeComparisons) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
     (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement) (hAuxBound24 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) (hInput33 : WeaklySpecialLatticeStatement) (hModel16 : PointedDifferentialAlgebra.UniformSiegelReductionBound) (hgZero2 : ZilberPink3.UniformThetaBoundsAndRelations) (mu : ZilberPink3.boundedModelExistence) :
     ZilberPink3.BoundedLieDecomposition := by
   intro g M lv r R₀ hBounds 𝔲 𝔫 T hN hu' hS
@@ -220,7 +220,7 @@ theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound
   have hd : complementDigitSum g r (E 10 R₀) := dimension_bounds_of_tower hB hg hr (GrowthBounds.E_mono_index (by decide) _)
   have d0 : Fintype.card (Fin r) ≤ E 10 R₀ := (Fintype.card_fin r).trans_le (GrowthBounds.le_E_of_le 10 hr)
   have hPowerBound : Le 57 (E 10 R₀) ((R₀ + 2) ^ e) := ((Le.pairSub (GrowthBounds.le_E 10 R₀)).add Le.discriminant_estimates_le_bound).pow hExponentBound
-  have fin : ∀ {a}, Le 99 (E 10 R₀) a → a ≤ E 11 R₀ := GrowthBounds.exists_power_series_correction hB
+  have fin : ∀ {a}, Le 99 (E 10 R₀) a → a ≤ E 11 R₀ := GrowthBounds.le_E_succ_of_Le hB
   generalize E 10 R₀ = R at hd d0 hPowerBound fin
   obtain ⟨d1, d2, d3, hCardLe56, hDegreeAux, hDegreeSpec⟩ := id hd
   obtain ⟨𝔭, hp1, -⟩ := (hPullCompat g r).2.1
@@ -270,7 +270,7 @@ theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound
   have hMemNormalizer := weight_mem_normalizer_mk m1 u1 false
   have hNormalizerConsequence := ((a3 _ hNormalizerData.2.1 hMemNormalizer).2.2.2 hNormalizerData).2.1
   rw [e0, e1, e2, ← hNormalizerAux] at hNormalizerConsequence
-  have hZeroBlockCase := hf false _ _ _ (mk false (projection_zero_of_neg_eigenvector 𝔨) (weight_polynomial_matrix_bound 𝔨) (two_pow_mono 𝔨)) 1 X 0 0 u1 one_pos (q0.trans_le hOneLeQ) boundedInt_zero boundedInt_zero isSymm_zero (by
+  have hZeroBlockCase := hf false _ _ _ (mk false (baseBlockLieSubalgebra 𝔨) (weight_polynomial_matrix_bound 𝔨) (two_pow_mono 𝔨)) 1 X 0 0 u1 one_pos (q0.trans_le hOneLeQ) boundedInt_zero boundedInt_zero isSymm_zero (by
     rw [smul_zero, smul_zero, ((rho_inv_mul_rho g r).1 ℚ).2.1]
     exact fun A => by rw [Matrix.one_mul, inv_one, Matrix.mul_one]) s0 s1 s2
   have fr : ∀ ε 𝔥 B L (𝔩 : Lie (g + r)) Y, X ≤ Y → f Y ≤ E 11 R₀ → IsSplitGadget 𝔥 B L → HasBoundedDuplicationModel (α⁻¹ * intToRat γ.1) 𝔩 (mk ε 𝔥 B L) →
@@ -280,7 +280,7 @@ theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound
       have := conjugates_mul2 c c'
       rw [mul_nonsing_inv_cancel_left _ _ hMapOfPa] at this
       exact ⟨liePrime, this, generator_bound_mono (key ε _ _ _ liePrime Y t hYMem16 c' a b d) (GrowthBounds.up y2)⟩
-  obtain ⟨𝔟, hBorelCompat⟩ := exists_conjugate_lie2 hu (mk false (projection_zero_of_neg_eigenvector 𝔨) (weight_polynomial_matrix_bound 𝔨) (two_pow_mono 𝔨))
+  obtain ⟨𝔟, hBorelCompat⟩ := exists_conjugate_lie2 hu (mk false (baseBlockLieSubalgebra 𝔨) (weight_polynomial_matrix_bound 𝔨) (two_pow_mono 𝔨))
   have fb := fr _ _ _ _ _ _ (by omega) hFinalBound u1 hBorelCompat (generator_bound_mono s0 (by omega)) (generator_bound_mono s1 (by omega)) (generator_bound_mono s2 (by omega))
   have ub : modular_uniform_below_budget g 𝔲 ≤ 𝔟 := (conj_le_iff hu (hPbAux 𝔲) hBorelCompat).2 fun A hA => by
     obtain ⟨S, -, rfl⟩ := ((m1 g r).2.2.1 𝔲 A).1 hA
@@ -289,7 +289,7 @@ theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound
   rw [← e0] at s0
   rw [← e1] at s1
   rw [← e2] at s2 hUComponent
-  generalize mk false (projection_zero_of_neg_eigenvector 𝔨) (weight_polynomial_matrix_bound 𝔨) (two_pow_mono 𝔨) = lieSubalgebra at hNormalizerData hMemNormalizer hNormalizerConsequence hZeroBlockCase hBorelCompat s0 s1 s2 hUComponent
+  generalize mk false (baseBlockLieSubalgebra 𝔨) (weight_polynomial_matrix_bound 𝔨) (two_pow_mono 𝔨) = lieSubalgebra at hNormalizerData hMemNormalizer hNormalizerConsequence hZeroBlockCase hBorelCompat s0 s1 s2 hUComponent
   have am := (hPullCompat g r).2.2 _ n1.1
   have hNilpotent : ∀ A ∈ lieSubalgebra.normalizer ⊓ 𝔭, IsParabolicInfinitesimal A := fun A h => (hp1 A).1 h.2
   have hAdmissibleInf : IsAdmissibleExtension (lieSubalgebra.normalizer ⊓ 𝔭) T₂ := ⟨n1.1, hNilpotent, complex_lie_span_mono (le_inf ((am.2.2.2.1 _ hNormalizerData.2.1).1 hNormalizerData)
@@ -304,7 +304,7 @@ theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound
   rw [show two_pow_mono lieData ⊓ two_pow_mono lieSubalgebra = two_pow_mono lieSubalgebra from inf_eq_right.2 fun _ h => (mem_symPart_iff m1).2 (lb ((mem_symPart_iff m1).1 h))] at sl
   obtain ⟨parallelogram_identity, -, eq, -⟩ := a3 lieData hNilpotent (lieData.le_normalizer hMemNormalizerInf)
   obtain ⟨𝔮, countable_algebraicClosure_rat⟩ := exists_conjugate_lie2 hu lieData
-  obtain ⟨ambientLie, hTransportSpec⟩ := exists_conjugate_lie2 hu (mk true (projection_zero_of_neg_eigenvector lieData ⊓ 𝔷) (weight_polynomial_matrix_bound lieData ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound lieSubalgebra)) (two_pow_mono lieData))
+  obtain ⟨ambientLie, hTransportSpec⟩ := exists_conjugate_lie2 hu (mk true (baseBlockLieSubalgebra lieData ⊓ 𝔷) (weight_polynomial_matrix_bound lieData ⊓ (logDeriv2 g r ℚ).orthogonal (weight_polynomial_matrix_bound lieSubalgebra)) (two_pow_mono lieData))
   obtain ⟨D, D1, D2⟩ := mu g M _ _ (hgZero2 g M lv).good r _ _ (hB.E 11) (GrowthBounds.le_E_of_le 11 hg) (GrowthBounds.le_E_of_le 11 hr) (GrowthBounds.le_E_of_le 11 hM) hUComponent
     (generator_bound_mono s2 hPowerBound)
   rw [GrowthBounds.E_comp] at D1 D2
@@ -319,4 +319,4 @@ theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound
       ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _)))
       (generator_bound_mono (boundedBasis_of_definingEquations ((definingEquations_of_boundedBasis r1).inf2 (orthogonal_bounded_equations s1 (logDeriv2 g r ℚ) fun x hx => boundedInt_iff_entries.2 fun i j =>
         (hx.translateWitt.mul (symplectic_form_int_bounded.mul (boundedInt_single i j))).exists_int_trace_le_card_mul))) (Nat.le_add_left _ _)) (generator_bound_mono r2 (by omega))
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -145,4 +145,4 @@ theorem frobenius_difference_of_generic_point : LangReduction := by
   refine ⟨specMap2 e' ≫ liftMap, ?_⟩
   rw [← Category.assoc, iterate_frobenius_naturality, Category.assoc, hLiftCompat, MonObj.comp_mul, E2]
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

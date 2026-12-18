@@ -36,7 +36,7 @@ def IsAnalyticDerivationGerm : Prop := ∀ᶠ z in 𝓝 p, AnalyticAt ℂ β z �
 
 variable (S : HasLocalProductExpansion δ L₀ w) (hL : BoxOutputIndex δ L₀ (n + 1) ⊆ L)
 include S hL
-lemma HasLocalProductExpansion.shiftDerivation (hAnalytic2 : AnalyticAt ℂ β p) (h : ∀ᶠ z in 𝓝 p, CoordinateFamily (β z) ∧ ∀ a, ev (β z) (w a) = z a) (m : q ∈ BoxOutputIndex δ L₀ n)
+lemma HasLocalProductExpansion.fderiv_ev_single_eq_ev_deriv (hAnalytic2 : AnalyticAt ℂ β p) (h : ∀ᶠ z in 𝓝 p, CoordinateFamily (β z) ∧ ∀ a, ev (β z) (w a) = z a) (m : q ∈ BoxOutputIndex δ L₀ n)
     {Q : MvPolynomial (Option (Fin s)) ℚ} (e : aeval (fun o : Option _ => o.elim q w) Q = 0)
     (ne : ev (β p) (aeval (fun o : Option _ => o.elim q w) (pderiv none Q)) ≠ 0) (a : Fin s) :
     fderiv ℂ (fun z => ev (β z) q) p (Pi.single a 1) = ev (β p) (δ a q) := by
@@ -59,16 +59,16 @@ lemma HasLocalProductExpansion.shiftDerivation (hAnalytic2 : AnalyticAt ℂ β p
     Option.elim_some, ContinuousLinearMap.zero_apply, ContinuousLinearMap.add_apply, d3, ← t.comp hOpen] at d1 d2
   exact mul_left_cancel₀ ne (add_right_cancel (d1.trans d2))
 lemma HasLocalProductExpansion.iterate_deriv_eventuallyEq_eval (G : IsAnalyticDerivationGerm δ L₀ β p n) {j : ℕ} (hx : ∀ a, x a ∈ BoxOutputIndex δ L₀ j) (x0 : coeffwiseDerivative3 δ x ≠ 0) (hq : q ∈ BoxOutputIndex δ L₀ j) :
-    ∀ l : List (Fin s), j + l.length ≤ n → saturation5 (fun z b a => ev (β z) (posDef_succ_smul_sub_of_form_le δ x b (w a))) l (fun z => ev (β z) q) =ᶠ[𝓝 p]
+    ∀ l : List (Fin s), j + l.length ≤ n → saturation5 (fun z b a => ev (β z) (dualDeriv δ x b (w a))) l (fun z => ev (β z) q) =ᶠ[𝓝 p]
       fun z => ev (β z) (scale2 δ x l q)
   | [], _ => .rfl
   | b :: l, hl => by
     have hl' : j + l.length ≤ n := (Nat.le_succ _).trans hl
     have m := mono hl' (tensorPow_mem_add_length hx hq l)
     filter_upwards [(HasLocalProductExpansion.iterate_deriv_eventuallyEq_eval G hx x0 hq l hl').fderiv (𝕜 := ℂ), G] with z c d
-    refine (congrArg (fun T : smallCols s →L[ℂ] ℂ => T fun a => ev (β z) (posDef_succ_smul_sub_of_form_le δ x b (w a))) c).trans ?_
+    refine (congrArg (fun T : smallCols s →L[ℂ] ℂ => T fun a => ev (β z) (dualDeriv δ x b (w a))) c).trans ?_
     rw [scale2, S.dualDeriv_eq_sum_mul x0, d.2.1.ev_sum_mul (fun a => mem_ratAdjoin_of_mem (hL (dualDeriv_mem_succ (fun a => mono ((Nat.le_add_right _ _).trans hl) (hx a))
-      (S.mem' n a) b))) fun a => mem_ratAdjoin_of_mem (hL (S.deriv_mem_succ m a)), pi_eq_sum_univ' fun a => ev (β z) (posDef_succ_smul_sub_of_form_le δ x b (w a))]
+      (S.mem' n a) b))) fun a => mem_ratAdjoin_of_mem (hL (S.deriv_mem_succ m a)), pi_eq_sum_univ' fun a => ev (β z) (dualDeriv δ x b (w a))]
     simp only [map_sum, map_smul, smul_eq_mul, d.2.2 _ m]
 lemma HasLocalProductExpansion.bound (G : IsAnalyticDerivationGerm δ L₀ β p n) {T C : ℝ} {m i e : ℕ} (ten_pow_eight_le_T : 0 ≤ T) (C0 : 0 ≤ C)
     (H : ∀ A (x : ℝ), AnalyticAt ℂ A p → 1 ≤ x → (∀ q ∈ L₀, lowerUnit (β p) q ≤ 1 → DerivBounded A i (fun z => ev (β z) q) p x) →
@@ -91,14 +91,14 @@ lemma HasLocalProductExpansion.bound (G : IsAnalyticDerivationGerm δ L₀ β p 
     have hMax2 := fun a => (t.1 a).1
     have o : 1 ≤ lowerUnit (β p) (coeffwiseDerivative3 δ x₂) / lowerUnit (β p) (coeffwiseDerivative3 δ x) :=
       (one_le_div p0).2 (t₂.le fun a => ⟨mono (Nat.le_add_right _ _) (hMax2 a), (t.1 a).2⟩)
-    have b := H (fun z b a => ev (β z) (posDef_succ_smul_sub_of_form_le δ x b (w a))) _ (analyticAt_pi_iff.2 fun _ => analyticAt_pi_iff.2 fun _ => analyticAt_ev hAnalytic2 _)
+    have b := H (fun z b a => ev (β z) (dualDeriv δ x b (w a))) _ (analyticAt_pi_iff.2 fun _ => analyticAt_pi_iff.2 fun _ => analyticAt_ev hAnalytic2 _)
       (one_le_pow₀ (n := 3 ^ i) o) fun q hq hqProp l hl => by
         rw [(S.iterate_deriv_eventuallyEq_eval hL G hMax2 x0 (mono (Nat.zero_le _) hq) l (by omega)).self_of_nhds]
         exact (S.jets V (r _ hk) t t₂ (mono (Nat.zero_le _) hq) hqProp l (by omega)).trans
           (pow_le_pow_right₀ o (Nat.pow_le_pow_right three_pos hl))
-    have d : _ = (of fun b a => ev (β p) (posDef_succ_smul_sub_of_form_le δ x b (w a))).det := pt.det (M := of fun b a => posDef_succ_smul_sub_of_form_le δ x b (w a)) fun b a => r _ hk' _ (dualDeriv_mem_succ hMax2 (S.mem' _ a) b)
+    have d : _ = (of fun b a => ev (β p) (dualDeriv δ x b (w a))).det := pt.det (M := of fun b a => dualDeriv δ x b (w a)) fun b a => r _ hk' _ (dualDeriv_mem_succ hMax2 (S.mem' _ a) b)
     rw [S.relativeWronskian_matrix_inv x0, det_nonsing_inv, Ring.inverse_eq_inv] at d
-    have d' : ‖(of fun b a => ev (β p) (posDef_succ_smul_sub_of_form_le δ x b (w a))).det‖ = (lowerUnit (β p) (coeffwiseDerivative3 δ x))⁻¹ :=
+    have d' : ‖(of fun b a => ev (β p) (dualDeriv δ x b (w a))).det‖ = (lowerUnit (β p) (coeffwiseDerivative3 δ x))⁻¹ :=
       (congrArg norm d.symm).trans (V.inv2 (r _ hk' _ (S.derivCoeffs_mem_succ hMax2)) (r _ hk' _ (S.inv' _ _ (S.derivCoeffs_mem_succ hMax2))))
     rw [d', ← pow_mul, div_pow, inv_pow, inv_mul_le_iff₀ (pow_pos p0 m), ← mul_assoc, ← mul_div_assoc,
       le_div_iff₀ (pow_pos p0 _)] at b

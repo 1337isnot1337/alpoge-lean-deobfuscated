@@ -1,7 +1,17 @@
 /- Reading edition
-Defines bounded measurable profiles and an integrand for the cone bound, proves its
-integrability and measurability, and shows the bound is stable under small
-subspace-distance perturbations of profiles.
+Defines isBoundedMeasurable and weightedSlope. It proves that bound at 0 for
+prefixProfile 1 profiles equals the integral over admissibleWindow p of the sum over i
+of weightedSlope squared, and proves measurability and, under
+StandardWindowConventions, integrability of that integrand sum for bounded measurable
+profiles. Under the same hypotheses it also proves a one-sided stability estimate: if every ω and c
+profile has logDistanceSq at most δ from its primed counterpart, then the primed bound is at most
+(1 + ε) times the unprimed bound plus (1 + ε⁻¹) * 4 * (r + 1) ^ 3 * N.card ^ 2 * δ,
+for ε > 0.
+Warning: abs_rho_le_half proves |rho2 r i| ≤ r / 2, not ≤ 1 / 2. Warning:
+hPowNonneg10 is the hypothesis that ω v μ ≤ omegaBound v for all v and μ, not a power
+or nonnegativity statement. Warning: integral_sq_diff_eq_subspaceDist proves equality
+with logDistanceSq of the prefixProfile 1 profiles; no subspace distance appears in
+its statement.
 -/
 
 module
@@ -63,29 +73,29 @@ theorem abs_rho_le_half (i : Fin (r + 1)) : |ProjectiveLineShells.rho2 r i| ≤ 
   constructor <;> linarith
 
 theorem abs_integrand_le (hW : ZeroEstimates.StandardWindowConventions) (N : Finset (OnePoint (ZMod p)))
-    {ω c : OnePoint (ZMod p) → ℝ → ℝ≥0} {weight15 GaloisTransferData : OnePoint (ZMod p) → ℝ≥0} (hω : ∀ v μ, ω v μ ≤ weight15 v)
-    (hc : ∀ v μ, c v μ ≤ GaloisTransferData v) (i : Fin (r + 1)) {μ : ℝ} (hμ : μ ∈ admissibleWindow p) :
+    {ω c : OnePoint (ZMod p) → ℝ → ℝ≥0} {omegaBound cBound : OnePoint (ZMod p) → ℝ≥0} (hω : ∀ v μ, ω v μ ≤ omegaBound v)
+    (hc : ∀ v μ, c v μ ≤ cBound v) (i : Fin (r + 1)) {μ : ℝ} (hμ : μ ∈ admissibleWindow p) :
     |weightedSlope (r := r) N ω c i μ| ≤
-      ((p : ℝ) * limitDensity N (fun _ => 0) + ∑ v ∈ N, (weight15 v : ℝ)) * r + ∑ v ∈ N, ((GaloisTransferData v : ℝ) + r * weight15 v) := by
+      ((p : ℝ) * limitDensity N (fun _ => 0) + ∑ v ∈ N, (omegaBound v : ℝ)) * r + ∑ v ∈ N, ((cBound v : ℝ) + r * omegaBound v) := by
   rw [hW.1 p] at hμ
   have hμ0 : (0 : ℝ) < μ := by linarith [hμ.1]
   have hg := abs_limitDensity_diff_le N ω (fun _ _ => 0) hμ0
   simp only [zero_div, NNReal.coe_zero, sub_zero, NNReal.coe_mul, Real.coe_toNNReal _ hμ0.le,
     NNReal.abs_eq] at hg
   have hg' : ((μ.toNNReal * limitDensity N (fun v => ω v μ / μ.toNNReal) : ℝ≥0) : ℝ) ≤
-      (p : ℝ) * limitDensity N (fun _ => 0) + ∑ v ∈ N, (weight15 v : ℝ) := by
+      (p : ℝ) * limitDensity N (fun _ => 0) + ∑ v ∈ N, (omegaBound v : ℝ) := by
     rw [NNReal.coe_mul, Real.coe_toNNReal _ hμ0.le]
     have h1 := (abs_le.1 hg).2
     have h2 : μ * (limitDensity N (fun _ => 0) : ℝ) ≤ p * limitDensity N (fun _ => 0) :=
       mul_le_mul_of_nonneg_right hμ.2.le (NNReal.coe_nonneg _)
-    have h3 : ∑ v ∈ N, (ω v μ : ℝ) ≤ ∑ v ∈ N, (weight15 v : ℝ) :=
+    have h3 : ∑ v ∈ N, (ω v μ : ℝ) ≤ ∑ v ∈ N, (omegaBound v : ℝ) :=
       Finset.sum_le_sum fun v _ => by exact_mod_cast hω v μ
     linarith
   have hS0 : 0 ≤ ∑ v ∈ N, ((c v μ : ℝ) + r * (ω v μ : ℝ) / 2) := by positivity
-  have hS : ∑ v ∈ N, ((c v μ : ℝ) + r * (ω v μ : ℝ) / 2) ≤ ∑ v ∈ N, ((GaloisTransferData v : ℝ) + r * weight15 v) :=
+  have hS : ∑ v ∈ N, ((c v μ : ℝ) + r * (ω v μ : ℝ) / 2) ≤ ∑ v ∈ N, ((cBound v : ℝ) + r * omegaBound v) :=
     Finset.sum_le_sum fun v _ => by
-      have h1 : (c v μ : ℝ) ≤ GaloisTransferData v := by exact_mod_cast hc v μ
-      have h2 : (ω v μ : ℝ) ≤ weight15 v := by exact_mod_cast hω v μ
+      have h1 : (c v μ : ℝ) ≤ cBound v := by exact_mod_cast hc v μ
+      have h2 : (ω v μ : ℝ) ≤ omegaBound v := by exact_mod_cast hω v μ
       have h3 : (0 : ℝ) ≤ ω v μ := NNReal.coe_nonneg _
       have h4 : (0 : ℝ) ≤ r := Nat.cast_nonneg _
       nlinarith
@@ -137,8 +147,8 @@ theorem integrableOn_sq_diff (hW : ZeroEstimates.StandardWindowConventions) {X Y
 theorem integrableOn_integrand_sum (hW : ZeroEstimates.StandardWindowConventions) (N : Finset (OnePoint (ZMod p)))
     {ω c : OnePoint (ZMod p) → ℝ → ℝ≥0} (hω : ∀ v, isBoundedMeasurable (ω v)) (hc : ∀ v, isBoundedMeasurable (c v)) :
     IntegrableOn (fun μ => ∑ i, weightedSlope (r := r) N ω c i μ ^ 2) (admissibleWindow p) (logMeasure p) := by
-  choose weight15 hPowNonneg10 using fun v => (hω v).2
-  choose GaloisTransferData hBc using fun v => (hc v).2
+  choose omegaBound hPowNonneg10 using fun v => (hω v).2
+  choose cBound hBc using fun v => (hc v).2
   have h : ∀ i, IntegrableOn (fun μ => weightedSlope (r := r) N ω c i μ ^ 2) (admissibleWindow p) (logMeasure p) := fun i =>
     integrableOn_of_bounded2 hW ((measurable_integrand N (fun v => (hω v).1) (fun v => (hc v).1) i).pow_const 2)
       fun μ hμ => by
@@ -214,7 +224,7 @@ theorem integrand_sub_le (N : Finset (OnePoint (ZMod p))) (ω c ω' c' : OnePoin
 
 theorem bound_le_of_close_profiles (hW : ZeroEstimates.StandardWindowConventions) (N : Finset (OnePoint (ZMod p)))
     {ω c ω' c' : OnePoint (ZMod p) → ℝ → ℝ≥0} (hω : ∀ v, isBoundedMeasurable (ω v)) (hc : ∀ v, isBoundedMeasurable (c v))
-    (hEq15 : ∀ v, isBoundedMeasurable (ω' v)) (hc' : ∀ v, isBoundedMeasurable (c' v)) {δ : ℝ}
+    (hOmegaPrime : ∀ v, isBoundedMeasurable (ω' v)) (hc' : ∀ v, isBoundedMeasurable (c' v)) {δ : ℝ}
     (hdω : ∀ v, ZeroEstimates.Cone.logDistanceSq p 1 (ZeroEstimates.Cone.prefixProfile 1 (ω v)) (ZeroEstimates.Cone.prefixProfile 1 (ω' v)) ≤ δ)
     (hdc : ∀ v, ZeroEstimates.Cone.logDistanceSq p 1 (ZeroEstimates.Cone.prefixProfile 1 (c v)) (ZeroEstimates.Cone.prefixProfile 1 (c' v)) ≤ δ)
     {ε : ℝ} (hε : 0 < ε) :
@@ -226,7 +236,7 @@ theorem bound_le_of_close_profiles (hW : ZeroEstimates.StandardWindowConventions
   set M : ℝ := ((r : ℝ) + 1) ^ 3 * (2 * N.card) with hM
   have hMNonneg : 0 ≤ M := by positivity
   have hQi : ∀ v ∈ N, IntegrableOn (fun μ => ((ω v μ : ℝ) - ω' v μ) ^ 2 + ((c v μ : ℝ) - c' v μ) ^ 2)
-      (admissibleWindow p) (logMeasure p) := fun v _ => (integrableOn_sq_diff hW (hω v) (hEq15 v)).add (integrableOn_sq_diff hW (hc v) (hc' v))
+      (admissibleWindow p) (logMeasure p) := fun v _ => (integrableOn_sq_diff hW (hω v) (hOmegaPrime v)).add (integrableOn_sq_diff hW (hc v) (hc' v))
   have hQ : IntegrableOn (fun μ => ∑ v ∈ N, (((ω v μ : ℝ) - ω' v μ) ^ 2 + ((c v μ : ℝ) - c' v μ) ^ 2))
       (admissibleWindow p) (logMeasure p) := (integrable_finsetSum _ hQi : Integrable _ ((logMeasure p).restrict (admissibleWindow p)))
   have hH := integrableOn_integrand_sum (r := r) hW N hω hc
@@ -254,7 +264,7 @@ theorem bound_le_of_close_profiles (hW : ZeroEstimates.StandardWindowConventions
                 rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hM]
                 push_cast
                 ring
-  have hSumSqIntegrable := integrableOn_integrand_sum (r := r) hW N hEq15 hc'
+  have hSumSqIntegrable := integrableOn_integrand_sum (r := r) hW N hOmegaPrime hc'
   have hA : IntegrableOn (fun μ => (1 + ε) * ∑ i, weightedSlope (r := r) N ω c i μ ^ 2) (admissibleWindow p) (logMeasure p) :=
     Integrable.const_mul hH (1 + ε)
   have hB : IntegrableOn (fun μ => (1 + ε⁻¹) * (M * ∑ v ∈ N, (((ω v μ : ℝ) - ω' v μ) ^ 2 +
@@ -267,7 +277,7 @@ theorem bound_le_of_close_profiles (hW : ZeroEstimates.StandardWindowConventions
       N.card * (2 * δ) := by
     rw [integral_finsetSum _ hQi]
     calc _ ≤ ∑ _v ∈ N, 2 * δ := Finset.sum_le_sum fun v _ => by
-          rw [integral_add (integrableOn_sq_diff hW (hω v) (hEq15 v)) (integrableOn_sq_diff hW (hc v) (hc' v)),
+          rw [integral_add (integrableOn_sq_diff hW (hω v) (hOmegaPrime v)) (integrableOn_sq_diff hW (hc v) (hc' v)),
             integral_sq_diff_eq_subspaceDist hW, integral_sq_diff_eq_subspaceDist hW]
           linarith [hdω v, hdc v]
       _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]

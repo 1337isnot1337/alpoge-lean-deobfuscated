@@ -21,7 +21,7 @@ namespace ArithmeticCore.EffectiveMordell2
 open PrimeBounds
 
 section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E E.PrimeLifting
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels E E.PrimeLifting
 
 theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V →
     ℝ) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ) (J : ℝ) (hyp :
@@ -32,7 +32,7 @@ theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V �
 end
 
 section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels E
 
 theorem explicit_good_prime_length (T : RuleSystem) (grading_rep : T.V → ℝ) (c E : ℕ) (wf : T.WellFormed) (hτ : ∀ l, T.τ l ≤ 1)
     (hc : Fintype.card T.ι ≤ c) (hE : 4 ≤ E) (sp : rulesWeightAdmissible T grading_rep (1 / E)) :

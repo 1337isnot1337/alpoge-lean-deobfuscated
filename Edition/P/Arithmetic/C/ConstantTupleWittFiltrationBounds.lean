@@ -319,7 +319,7 @@ theorem constant_tuple_expression_membership : WittExpansionRemainderMembership 
         truncatedSpace p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
       Submodule.sum_mem _ fun J _ => mem_weight_lt_iff.2 fun a ha => (mem_weightAtMost_iff.1 (mul_mem_weightAtMost
           (hTermEq J) hA) a ha).trans_lt hN
-    have hEvalBound : ∀ g : ι → Fin (b_le_T2 ι (m + 1) s k + 1),
+    have hEvalBound : ∀ g : ι → Fin (vertexInputBound ι (m + 1) s k + 1),
         ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
           copyRename (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
@@ -349,7 +349,7 @@ theorem constant_tuple_expression_membership : WittExpansionRemainderMembership 
       convert this using 1
       ring
     refine ⟨hSumFilter, ?_⟩
-    unfold product_le_sections
+    unfold stageGridConstraint
     refine WittFiltrationBounds.mem_join_expressions _ _ (hEvalBound _) fun w hw => ?_
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact hEvalBound g

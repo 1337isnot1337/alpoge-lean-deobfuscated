@@ -12,7 +12,7 @@ noncomputable section
 namespace UniformPoints2.DefectProjection.Y
 open MvPolynomial Set ImportedFramework
 open Function (update update_eq_self Injective comp_update)
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open Fintype (card)
 open scoped Classical
 variable {K σ τ : Type} [Field K] [Algebra Qbar K] {g : ℕ}
@@ -137,7 +137,7 @@ theorem section_defect_frame_matrix (hEquivExt : equivalenceExtension) (c : card
   rw [comp_update, comp_update] at this
   exact (congrArg (fun w => aeval w P) (Function.eq_update_iff.2 ⟨rfl, a'⟩)).trans
     (this.2 (m P p ((s P (p.mono (le_U 9 g))).2 e) _ fun i n => Function.update_of_ne n _ _))
-theorem left_independent_input_proof (right_base_of_compatible_forms : polynomialClosureProperties) (c : card σ ≤ g) : {P : MvPolynomial σ Qbar | productCoeff g P}.encard ≤ U 1 g := (right_base_of_compatible_forms Qbar σ Empty g (by simpa using c)).2.2.2.1
+theorem encard_productCoeff_le (right_base_of_compatible_forms : polynomialClosureProperties) (c : card σ ≤ g) : {P : MvPolynomial σ Qbar | productCoeff g P}.encard ≤ U 1 g := (right_base_of_compatible_forms Qbar σ Empty g (by simpa using c)).2.2.2.1
 
 theorem exists_bounded_sections_covering_projection (right_base_of_compatible_forms : polynomialClosureProperties) (hEquivExt : equivalenceExtension) (c : card σ + card τ + card τ + 2 ≤ g) {S : Set (σ ⊕ τ → K)} (h : sectionDefect g S) : ∃ G : Finset τ → Set ((σ ⊕ τ) ⊕ τ → K), (∀ I, sectionDefect (U 18 g) (G I)) ∧
     (∀ I y b p, Sum.elim (Sum.elim y b) p ∈ G I → (Sum.elim y p ∈ S ∧ ∀ l ∈ I, p l = b l) ∧ {p | Sum.elim y p ∈ S ∧ ∀ l ∈ I, p l = b l}.Finite) ∧
@@ -152,7 +152,7 @@ theorem exists_bounded_sections_covering_projection (right_base_of_compatible_fo
   have u := le_U 9 g
   have u' : U 9 (U 9 g) ≤ U 18 g := uniform_comp_le le_rfl
   have u'' := le_U 9 (U 9 g)
-  have f := left_independent_input_proof (σ := σ ⊕ τ) (g := U 9 g) right_base_of_compatible_forms (by rw [Fintype.card_sum]; omega)
+  have f := encard_productCoeff_le (σ := σ ⊕ τ) (g := U 9 g) right_base_of_compatible_forms (by rw [Fintype.card_sum]; omega)
   refine ⟨fun I => {z ∈ T I | (∀ l, IsFreeCoordinateForBoundedRelations (U 9 g) (z ∘ .inl) (.inr l)) ∧ ∀ l ∉ I, ¬ ∃ p, Sum.elim (z ∘ .inl) p ∈ T (insert l I)}, fun I z z' s m => ?_,
     fun I y b p m => ⟨(t I y b p).1 m.1, ?_⟩, fun y n => ?_⟩
   · have s' := block_comp_injective s (by omega) Sum.inl_injective
@@ -173,8 +173,8 @@ theorem exists_bounded_sections_covering_projection (right_base_of_compatible_fo
     obtain ⟨p, q⟩ := m.1
     exact ⟨I, b, p, fun l => (b1 l).trans (by rw [U_add]), q, b2, fun l o r => o (m.2 r (Finset.subset_insert l I) (Finset.mem_insert_self l I))⟩
 
-def hStepAux5 (s : ℕ) : ℕ := U 1 (2 * (U 9 s * U 9 s + 1) ^ s + s * (U 9 s * U 9 s) + 2 * s + 2)
-def defectProjectionBound (s : ℕ) : ℕ := U 1 (U 27 (hStepAux5 s) + U 10 (hStepAux5 s) * U 9 (hStepAux5 s) + 1)
+def defectProjectionInnerBound (s : ℕ) : ℕ := U 1 (2 * (U 9 s * U 9 s + 1) ^ s + s * (U 9 s * U 9 s) + 2 * s + 2)
+def defectProjectionBound (s : ℕ) : ℕ := U 1 (U 27 (defectProjectionInnerBound s) + U 10 (defectProjectionInnerBound s) * U 9 (defectProjectionInnerBound s) + 1)
 
 theorem reduction_main (right_base_of_compatible_forms : polynomialClosureProperties) (hEquivExt : equivalenceExtension) (hFiberBounds2 : fiberIdealAndSubspaceBounds) [Uncountable K] {s : ℕ} (S : Set (σ ⊕ τ → K)) (κ : σ → K) (c : card σ + card τ ≤ s) (h : sectionDefect s S)
     {q} (hq : q ∈ (vanishingIdeal K {p | Sum.elim κ p ∈ S}).minimalPrimes) : ∃ p, Sum.elim κ p ∈ S ∧ q ≤ BoundContext.defectIdeal K p ∧ ∀ l,
@@ -182,7 +182,7 @@ theorem reduction_main (right_base_of_compatible_forms : polynomialClosureProper
   have i := (hFiberBounds2 K τ σ s (by omega) inferInstance).1 S κ inferInstance h
   obtain ⟨f, f1, f2, hCombined3⟩ := exists_bounded_polynomial_isolating_component _ i.1 (fun q m => (i.2 q (.inr m)).1) hq
   obtain ⟨c₀, hc⟩ := scalar_descends f1
-  unfold defectProjectionBound hStepAux5
+  unfold defectProjectionBound defectProjectionInnerBound
   generalize U 9 s * U 9 s = D at c₀ hc ⊢
   have k : card (τ → Fin (D + 1)) ≤ (D + 1) ^ s := by simpa using Nat.pow_le_pow_right D.succ_pos (show card τ ≤ s by omega)
   have k' := Nat.mul_le_mul_right D (show card τ ≤ s by omega)
@@ -215,7 +215,7 @@ theorem reduction_main (right_base_of_compatible_forms : polynomialClosureProper
   have W := section_defect_exists_proj (K := K) (g := U 18 g) hEquivExt (by simp only [Fintype.card_sum, Fintype.card_option]; omega)
     (S := {z | z ∘ e ∈ G I ∧ z (.inl none) = z (.inr (.inr l))}) fun z z' r m => ⟨section_defect_comp_injective (hG1 I) (by omega) hInjE z z' r m.1, section_defect_coord_eq (by omega) _ _ z z' r m.2⟩
   have hNotMask : ¬ IsFreeCoordinateForBoundedRelations (U 27 g) (fun o : Option (σ ⊕ τ) => o.elim (p l) (Sum.elim κ fun l => (b l : K))) none := fun n => by
-    obtain ⟨E, e1, e2⟩ := n.fin (finite_of_encard_le_coe (left_independent_input_proof right_base_of_compatible_forms (by simp only [Fintype.card_sum, Fintype.card_option]; omega)))
+    obtain ⟨E, e1, e2⟩ := n.fin (finite_of_encard_le_coe (encard_productCoeff_le right_base_of_compatible_forms (by simp only [Fintype.card_sum, Fintype.card_option]; omega)))
     refine infinite_univ ((e1.union ((finite_points_in_finite_principal_opens {p | Sum.elim κ p ∈ S ∧ ∀ l ∈ I, p l = b l}).image (· l))).subset fun a _ => or_iff_not_imp_left.2 fun o => ?_)
     obtain ⟨w, hwSpec, hwVanish⟩ := W _ _ ((e2 (·.elim a (Sum.elim κ fun l => (b l : K))) (by rintro (_ | i) r; exacts [(r rfl).elim, rfl]) o).lower_left_trace_eq_zero hMaskMono)
       ⟨Sum.elim c₀ p, (hElimComp _ _).symm ▸ m, rfl⟩

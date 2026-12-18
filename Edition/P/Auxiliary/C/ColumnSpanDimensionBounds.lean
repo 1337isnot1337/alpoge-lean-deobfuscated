@@ -19,19 +19,19 @@ universe u
 
 variable {K : Type} [Field K] {M : FiniteRankModel.{u} K} {ρ κ ρ' κ' : Type} [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ']
 
-theorem dim_nonneg (A : M.Sub ρ) : 0 ≤ size2 A := CompleteValuedLattice.val_nonneg A
-theorem dim_mono {A B : M.Sub ρ} (h : A ≤ B) : size2 A ≤ size2 B := dim_strictMono.monotone h
+theorem dim_nonneg (A : M.Sub ρ) : 0 ≤ relativeDimension A := CompleteValuedLattice.val_nonneg A
+theorem dim_mono {A B : M.Sub ρ} (h : A ≤ B) : relativeDimension A ≤ relativeDimension B := dim_strictMono.monotone h
 
 theorem dim_map_sub_dim_map_le (t : Matrix ρ' ρ K) {A B : M.Sub ρ} (h : B ≤ A) :
-    size2 (M := M) (A.map t) - size2 (M := M) (B.map t) ≤ size2 A - size2 B := by
+    relativeDimension (M := M) (A.map t) - relativeDimension (M := M) (B.map t) ≤ relativeDimension A - relativeDimension B := by
   have := dim_mono (inf_le_inf_right (comap2 t ⊥) h)
   linarith [dim_eq_map_add_ker t A, dim_eq_map_add_ker t B]
 
-theorem dim_map_le (t : Matrix ρ' ρ K) (A : M.Sub ρ) : size2 (M := M) (A.map t) ≤ size2 A := by
+theorem dim_map_le (t : Matrix ρ' ρ K) (A : M.Sub ρ) : relativeDimension (M := M) (A.map t) ≤ relativeDimension A := by
   simpa only [SubmoduleModel.Sub.map_bot2, dim_bot, sub_zero] using dim_map_sub_dim_map_le t (bot_le : ⊥ ≤ A)
 
 theorem dim_map_eq_of_left_inv [DecidableEq ρ] {t : Matrix ρ' ρ K} {s : Matrix ρ ρ' K} (h : s * t = 1) (A : M.Sub ρ) :
-    size2 (M := M) (A.map t) = size2 A := by
+    relativeDimension (M := M) (A.map t) = relativeDimension A := by
   rw [dim_eq_map_add_ker t A, comap_bot_of_leftInverse h, inf_bot_eq, dim_bot, add_zero]
 
 theorem rel_map_le (t : Matrix ρ' ρ K) (A B : M.Sub ρ) :
@@ -57,13 +57,13 @@ theorem columnSpan_eq_top_of_basis_columns [DecidableEq ρ] {v : Matrix ρ κ �
   refine top_le_iff.1 fun x _ => ?_
   rw [← Finset.univ_sum_single x]
   refine Submodule.sum_mem _ fun j _ => ?_
-  obtain ⟨i, hU, hWitness⟩ := h j
+  obtain ⟨i, hU, hColumn⟩ := h j
   refine mapVector_le_columnSpan2 v U i (mem_vectorImage.2 ⟨x j, hU ▸ mem_top2 _, funext fun j' => ?_⟩)
-  by_cases e : j' = j <;> simp [hWitness, e]
+  by_cases e : j' = j <;> simp [hColumn, e]
 
-theorem columnSpan_top_of_has_basis_columns [DecidableEq ρ] {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v) :
+theorem columnSpan_top_of_has_basis_columns [DecidableEq ρ] {v : Matrix ρ κ ℤ} (hBasisCols : HasStandardBasisColumns v) :
     columnSpan (M := M) v ⊤ = ⊤ :=
-  columnSpan_eq_top_of_basis_columns fun j => (hWitness j).imp fun _ h => ⟨rfl, h⟩
+  columnSpan_eq_top_of_basis_columns fun j => (hBasisCols j).imp fun _ h => ⟨rfl, h⟩
 
 theorem map_columnSpan (p : Matrix ρ' ρ ℤ) (v : Matrix ρ κ ℤ) (U : κ → M.Sub Unit) :
     (columnSpan v U).map (intMatrixCast K p) = columnSpan (p * v) U := by
@@ -95,17 +95,17 @@ theorem rel_columnSpan_le_sum2 (v : Matrix ρ κ ℤ) (U V : κ → M.Sub Unit) 
     (ValuedLattice.rel_anti_right _ (mapVector_le_columnSpan2 v V i)).trans (rel_map_le _ _ _))
 
 theorem dim_columnSpan_sub_le_sum_rel (v : Matrix ρ κ ℤ) (U V : κ → M.Sub Unit) :
-    size2 (columnSpan v U) - size2 (columnSpan v V) ≤ ∑ i, ValuedLattice.rel (U i) (V i) :=
+    relativeDimension (columnSpan v U) - relativeDimension (columnSpan v V) ≤ ∑ i, ValuedLattice.rel (U i) (V i) :=
   (sub_le_sub_left (dim_mono inf_le_right) _).trans (rel_columnSpan_le_sum2 v U V)
 
 theorem dim_columnSpan_sub_le_sum_sub (v : Matrix ρ κ ℤ) (U V : κ → M.Sub Unit) (h : V ≤ U) :
-    size2 (columnSpan v U) - size2 (columnSpan v V) ≤ ∑ i, (size2 (U i) - size2 (V i)) := by
+    relativeDimension (columnSpan v U) - relativeDimension (columnSpan v V) ≤ ∑ i, (relativeDimension (U i) - relativeDimension (V i)) := by
   refine (dim_columnSpan_sub_le_sum_rel v U V).trans_eq (Finset.sum_congr rfl fun i _ => ?_)
   rw [ValuedLattice.rel, inf_eq_right.2 (h i)]
   rfl
 
 theorem dim_columnSpan_one2 [DecidableEq ρ] (U : ρ → M.Sub Unit) :
-    size2 (columnSpan (1 : Matrix ρ ρ ℤ) U) = ∑ j, size2 (U j) := by
+    relativeDimension (columnSpan (1 : Matrix ρ ρ ℤ) U) = ∑ j, relativeDimension (U j) := by
   have up := dim_columnSpan_sub_le_sum_sub (1 : Matrix ρ ρ ℤ) U ⊥ bot_le
   have low := dim_columnSpan_sub_le_sum_sub (1 : Matrix ρ ρ ℤ) ⊤ U le_top
   rw [columnSpan_top_of_has_basis_columns fun j => ⟨j, fun j' => Matrix.one_apply⟩, dim_top] at low
@@ -135,7 +135,7 @@ variable [DecidableEq ρ] [DecidableEq ρ'] (v : Matrix ρ κ ℤ) (w : Matrix �
 
 omit [DecidableEq ρ'] in
 private theorem dim_columnSpan_fromRows_zero (V : κ → M.Sub Unit) :
-    size2 (columnSpan (Matrix.fromRows v (0 : Matrix ρ' κ ℤ)) V) = size2 (columnSpan v V) := by
+    relativeDimension (columnSpan (Matrix.fromRows v (0 : Matrix ρ' κ ℤ)) V) = relativeDimension (columnSpan v V) := by
   have e : Matrix.fromRows v (0 : Matrix ρ' κ ℤ) = Matrix.fromRows (1 : Matrix ρ ρ ℤ) (0 : Matrix ρ' ρ ℤ) * v := by
     simp [Matrix.fromRows_mul]
   rw [e, ← map_columnSpan]
@@ -143,8 +143,8 @@ private theorem dim_columnSpan_fromRows_zero (V : κ → M.Sub Unit) :
   ext j j'
   simp [Matrix.mul_apply, Matrix.one_apply]
 
-theorem add_dim_le_dim_columnSpan_triangular : size2 (columnSpan v fun i => U (.inl i)) + size2 (columnSpan v' fun i => U (.inr i)) ≤
-    size2 (columnSpan (Matrix.fromBlocks v w 0 v') U) := by
+theorem add_dim_le_dim_columnSpan_triangular : relativeDimension (columnSpan v fun i => U (.inl i)) + relativeDimension (columnSpan v' fun i => U (.inr i)) ≤
+    relativeDimension (columnSpan (Matrix.fromBlocks v w 0 v') U) := by
   let p : Matrix ρ' (ρ ⊕ ρ') ℤ := Matrix.fromCols 0 1
   have image : (columnSpan (Matrix.fromBlocks v w 0 v') U).map (intMatrixCast K p) = columnSpan v' fun i => U (.inr i) := by
     rw [map_columnSpan, Matrix.fromCols_mul_fromBlocks, columnSpan_fromCols2]
@@ -160,8 +160,8 @@ theorem add_dim_le_dim_columnSpan_triangular : size2 (columnSpan v fun i => U (.
     ← dim_columnSpan_fromRows_zero (ρ' := ρ') v]
   exact add_le_add le_rfl (dim_mono ker)
 
-theorem dim_columnSpan_blockDiagonal : size2 (columnSpan (Matrix.fromBlocks v 0 0 v') U) =
-    size2 (columnSpan v fun i => U (.inl i)) + size2 (columnSpan v' fun i => U (.inr i)) := by
+theorem dim_columnSpan_blockDiagonal : relativeDimension (columnSpan (Matrix.fromBlocks v 0 0 v') U) =
+    relativeDimension (columnSpan v fun i => U (.inl i)) + relativeDimension (columnSpan v' fun i => U (.inr i)) := by
   refine le_antisymm ?_ (add_dim_le_dim_columnSpan_triangular v 0 v' U)
   have e : Matrix.fromRows v (0 : Matrix ρ' κ ℤ) = Matrix.fromRows (1 : Matrix ρ ρ ℤ) (0 : Matrix ρ' ρ ℤ) * v := by
     simp [Matrix.fromRows_mul]

@@ -125,7 +125,7 @@ structure LocalPlaneChartData (a : W) (G h : K[X][Y]) : Prop extends IsSeparatin
   denom : ∀ x ∈ hScaleBound10 W.toSubring f, aevalAeval f z h * x ∈ gen W.toSubring {f, z}
 
 theorem exists_local_plane_chart_data (hb : b.1 ∈ residualTranscendenceLocus W f) (hr : f ∈ b.ring)
-    (hN : ∀ b' ∈ ν.N, b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f → ∃ a ∈ W, b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1) :
+    (hN : ∀ b' ∈ ν.N, b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f → ∃ a ∈ W, b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1) :
     ∃ z a G h, LocalPlaneChartData f z b a G h := by
   obtain ⟨z, a, c⟩ := exists_separating_uniformizer ν hb hr hN
   obtain ⟨r, r1, r2, hrSpec⟩ := c.exists_unit_conductor_element ν
@@ -144,9 +144,9 @@ theorem LocalPlaneChartData.integral_closure_le_gen_inv : hScaleBound10 W.toSubr
   rwa [inv_mul_cancel_left₀ c.aeval_aeval_denominator_ne_zero] at this
 
 theorem LocalPlaneChartData.eval_mem_local_ring (hf : Transcendental K f) {p : K[X][Y]} (hp : p ∈ bivariatePolynomialSubring W.toSubring) :
-    aevalAeval f z p ∈ b.compare_of_coordinate_dependence f := closure_le_localRing hf (branch_ring_above b) c.generator_mem_ring (gen_pair_le_integral_closure c.mem (aeval_aeval_mem_gen hp))
+    aevalAeval f z p ∈ b.localizedCoordinateSubring f := closure_le_localRing hf (branch_ring_above b) c.generator_mem_ring (gen_pair_le_integral_closure c.mem (aeval_aeval_mem_gen hp))
 
-theorem LocalPlaneChartData.chart_ring_le_local_ring (hf : Transcendental K f) : gen W.toSubring {f, z, (aevalAeval f z h)⁻¹} ≤ b.compare_of_coordinate_dependence f := by
+theorem LocalPlaneChartData.chart_ring_le_local_ring (hf : Transcendental K f) : gen W.toSubring {f, z, (aevalAeval f z h)⁻¹} ≤ b.localizedCoordinateSubring f := by
   have l := closure_le_localRing hf (branch_ring_above b) c.generator_mem_ring
   refine gen_le_iff.2 ⟨fun _ e => l (algebra_map_mem_integral_closure2 e), ?_⟩
   rintro _ (rfl | rfl | rfl)

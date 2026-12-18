@@ -18,35 +18,35 @@ section
 variable {G : ℕ}
 def stackIdentityZero (G : ℕ) : Matrix (SymplecticIndex G) (Fin G) ℂ := fromRows 1 0
 def hSum8 (G : ℕ) : Matrix (Fin G) (SymplecticIndex G) ℂ := fromCols 0 1
-def o153732 (Δ : CoordinateFamily G) : MatrixFamily G ℂ := fromBlocks 0 Δ 0 0
+def offDiagonalBlock (Δ : CoordinateFamily G) : MatrixFamily G ℂ := fromBlocks 0 Δ 0 0
 
 theorem period_inclusion_partition_unity (T : CoordinateFamily G) : stackIdentityZero G * periodGraphQuotient T + periodGraphInclusion T * hSum8 G = 1 := by
   rw [stackIdentityZero, hSum8, periodGraphQuotient, periodGraphInclusion, fromRows_mul_fromCols, fromRows_mul_fromCols, fromBlocks_add, ← fromBlocks_one]
   simp
 theorem quotient_mul_inclusion_eq_zero2 (T : CoordinateFamily G) : periodGraphQuotient T * periodGraphInclusion T = 0 := by simp [periodGraphQuotient, periodGraphInclusion, fromCols_mul_fromRows]
-theorem bracket_self_eq_zero (Δ : CoordinateFamily G) : o153732 Δ * o153732 Δ = 0 := by simp [o153732, fromBlocks_multiply]
-theorem bracket_neg (Δ : CoordinateFamily G) : o153732 (-Δ) = -o153732 Δ := by simp [o153732, fromBlocks_neg]
-theorem quotient_translate (T Δ : CoordinateFamily G) : periodGraphQuotient (T + Δ) = periodGraphQuotient T * (1 - o153732 Δ) := by
-  rw [Matrix.mul_sub, Matrix.mul_one, periodGraphQuotient, periodGraphQuotient, o153732, fromCols_mul_fromBlocks]
+theorem bracket_self_eq_zero (Δ : CoordinateFamily G) : offDiagonalBlock Δ * offDiagonalBlock Δ = 0 := by simp [offDiagonalBlock, fromBlocks_multiply]
+theorem bracket_neg (Δ : CoordinateFamily G) : offDiagonalBlock (-Δ) = -offDiagonalBlock Δ := by simp [offDiagonalBlock, fromBlocks_neg]
+theorem quotient_translate (T Δ : CoordinateFamily G) : periodGraphQuotient (T + Δ) = periodGraphQuotient T * (1 - offDiagonalBlock Δ) := by
+  rw [Matrix.mul_sub, Matrix.mul_one, periodGraphQuotient, periodGraphQuotient, offDiagonalBlock, fromCols_mul_fromBlocks]
   ext i (j | j) <;> simp
   ring
-theorem inclusion_translate (T Δ : CoordinateFamily G) : periodGraphInclusion (T + Δ) = (1 + o153732 Δ) * periodGraphInclusion T := by
-  rw [Matrix.add_mul, Matrix.one_mul, periodGraphInclusion, periodGraphInclusion, o153732, fromBlocks_mul_fromRows]
+theorem inclusion_translate (T Δ : CoordinateFamily G) : periodGraphInclusion (T + Δ) = (1 + offDiagonalBlock Δ) * periodGraphInclusion T := by
+  rw [Matrix.add_mul, Matrix.one_mul, periodGraphInclusion, periodGraphInclusion, offDiagonalBlock, fromBlocks_mul_fromRows]
   ext (i | i) j <;> simp
 
 def hAtZero3 (T : CoordinateFamily G) : MatrixFamily G ℂ →ₗ[ℂ] CoordinateFamily G where
   toFun A := periodGraphQuotient T * A * periodGraphInclusion T
   map_add' A B := by rw [Matrix.mul_add, Matrix.add_mul]
   map_smul' t A := by simp
-def paired_row_product_of_base_input (T : CoordinateFamily G) : MatrixFamily G ℂ →ₗ[ℂ] Matrix (Fin G) (SymplecticIndex G) ℂ × Matrix (SymplecticIndex G) (Fin G) ℂ where
+def periodGraphPairMap (T : CoordinateFamily G) : MatrixFamily G ℂ →ₗ[ℂ] Matrix (Fin G) (SymplecticIndex G) ℂ × Matrix (SymplecticIndex G) (Fin G) ℂ where
   toFun A := (periodGraphQuotient T * A, A * periodGraphInclusion T)
   map_add' A B := by rw [Matrix.mul_add, Matrix.add_mul]; rfl
   map_smul' t A := by simp
 
 theorem tagIndex_eq_finrank_map (U : Submodule ℂ (MatrixFamily G ℂ)) (T : CoordinateFamily G) : exists_lift_embedding U T = finrank ℂ (U.map (hAtZero3 T)) :=
   congrArg (fun V : Submodule ℂ _ => finrank ℂ V) (Submodule.span_eq (U.map (hAtZero3 T)))
-theorem pairIndex_eq_finrank_map (U : Submodule ℂ (MatrixFamily G ℂ)) (T : CoordinateFamily G) : prod_mul_pow_eq_prod_updates U T = finrank ℂ (U.map (paired_row_product_of_base_input T)) :=
-  congrArg (fun V : Submodule ℂ _ => finrank ℂ V) (Submodule.span_eq (U.map (paired_row_product_of_base_input T)))
+theorem pairIndex_eq_finrank_map (U : Submodule ℂ (MatrixFamily G ℂ)) (T : CoordinateFamily G) : periodGraphPairRank U T = finrank ℂ (U.map (periodGraphPairMap T)) :=
+  congrArg (fun V : Submodule ℂ _ => finrank ℂ V) (Submodule.span_eq (U.map (periodGraphPairMap T)))
 theorem mixed_dim_eq_kernel_add_projected (𝔩 : Lie G) (T : CoordinateFamily G) : MixedShimura2.hFinMod 𝔩 T = exists_lift_embedding (MixedShimura2.degreeBlock 𝔩) T := by
   rw [tagIndex_eq_finrank_map, MixedShimura2.degreeBlock, Submodule.map_span, Set.image_image]
   rfl
@@ -58,7 +58,7 @@ theorem finrank_map_add_ker3 {V W : Type} [AddCommGroup V] [Module ℂ V] [Finit
 
 theorem kernels_eq_eigen_kernels (T : CoordinateFamily G) (J : MatrixFamily G ℂ) (h1 : J * periodGraphInclusion T = I • periodGraphInclusion T) (h2 : periodGraphQuotient T * J = -I • periodGraphQuotient T) (h3 : J * J = -1) :
     LinearMap.ker (hAtZero3 T) = LinearMap.ker (ad J * ad J - (2 * I) • ad J) ∧
-    LinearMap.ker (paired_row_product_of_base_input T) = LinearMap.ker (ad J - (2 * I) • 1) := by
+    LinearMap.ker (periodGraphPairMap T) = LinearMap.ker (ad J - (2 * I) • 1) := by
   have i0 : (2 * I : ℂ) ≠ 0 := by simp
   have hL : ∀ {n : Type} (Z : Matrix (SymplecticIndex G) n ℂ), periodGraphQuotient T * Z = 0 ↔ J * Z - I • Z = 0 := fun Z => by
     refine ⟨fun h => ?_, fun h => eq_zero_of_smul_eq_zero i0 ?_⟩
@@ -97,37 +97,37 @@ theorem kernels_eq_eigen_kernels (T : CoordinateFamily G) (J : MatrixFamily G �
     exact ⟨eq_zero_of_smul_eq_zero two_ne_zero (by linear_combination (norm := module) c + h),
       eq_zero_of_smul_eq_zero two_ne_zero (by linear_combination (norm := module) c - h)⟩
 
-theorem shift (U : Submodule ℂ (MatrixFamily G ℂ)) (hb : ∀ A ∈ U, ∀ B ∈ U, ad A B ∈ U) (T Δ : CoordinateFamily G) (h : o153732 Δ ∈ U) :
-    exists_lift_embedding U (T + Δ) ≤ exists_lift_embedding U T ∧ prod_mul_pow_eq_prod_updates U (T + Δ) ≤ prod_mul_pow_eq_prod_updates U T := by
+theorem shift (U : Submodule ℂ (MatrixFamily G ℂ)) (hb : ∀ A ∈ U, ∀ B ∈ U, ad A B ∈ U) (T Δ : CoordinateFamily G) (h : offDiagonalBlock Δ ∈ U) :
+    exists_lift_embedding U (T + Δ) ≤ exists_lift_embedding U T ∧ periodGraphPairRank U (T + Δ) ≤ periodGraphPairRank U T := by
   have e := bracket_self_eq_zero Δ
-  have st : ∀ A ∈ U, (1 - o153732 Δ) * A * (1 + o153732 Δ) ∈ U := fun A a => by
+  have st : ∀ A ∈ U, (1 - offDiagonalBlock Δ) * A * (1 + offDiagonalBlock Δ) ∈ U := fun A a => by
     convert add_mem (sub_mem a (hb _ h _ a)) (U.smul_mem (2 : ℂ)⁻¹ (hb _ h _ (hb _ h _ a))) using 1
-    have : ad (o153732 Δ) (ad (o153732 Δ) A) = (2 : ℂ) • -(o153732 Δ * A * o153732 Δ) := by
+    have : ad (offDiagonalBlock Δ) (ad (offDiagonalBlock Δ) A) = (2 : ℂ) • -(offDiagonalBlock Δ * A * offDiagonalBlock Δ) := by
       rw [two_smul]
       simp only [ad_apply2]
       linear_combination (norm := noncomm_ring) e * A + A * e
     rw [this, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul, ad_apply2]
     noncomm_ring
-  have e1 : (1 + o153732 Δ) * (1 - o153732 Δ) = 1 := by linear_combination (norm := noncomm_ring) -e
+  have e1 : (1 + offDiagonalBlock Δ) * (1 - offDiagonalBlock Δ) = 1 := by linear_combination (norm := noncomm_ring) -e
   simp only [tagIndex_eq_finrank_map, pairIndex_eq_finrank_map]
   constructor
   · refine Submodule.finrank_mono ?_
     rintro _ ⟨A, a, rfl⟩
     refine ⟨_, st A a, ?_⟩
-    show periodGraphQuotient T * ((1 - o153732 Δ) * A * (1 + o153732 Δ)) * periodGraphInclusion T = periodGraphQuotient (T + Δ) * A * periodGraphInclusion (T + Δ)
+    show periodGraphQuotient T * ((1 - offDiagonalBlock Δ) * A * (1 + offDiagonalBlock Δ)) * periodGraphInclusion T = periodGraphQuotient (T + Δ) * A * periodGraphInclusion (T + Δ)
     simp only [quotient_translate, inclusion_translate, Matrix.mul_assoc]
   · let Ψ : Matrix (Fin G) (SymplecticIndex G) ℂ × Matrix (SymplecticIndex G) (Fin G) ℂ →ₗ[ℂ]
         Matrix (Fin G) (SymplecticIndex G) ℂ × Matrix (SymplecticIndex G) (Fin G) ℂ :=
-      { toFun := fun p => (p.1 * (1 - o153732 Δ), (1 + o153732 Δ) * p.2)
+      { toFun := fun p => (p.1 * (1 - offDiagonalBlock Δ), (1 + offDiagonalBlock Δ) * p.2)
         map_add' := fun p q => by simp only [Prod.fst_add, Prod.snd_add, Matrix.add_mul p.1,
           Matrix.mul_add _ p.2, Prod.mk_add_mk]
         map_smul' := fun t p => by simp }
     refine le_trans (Submodule.finrank_mono ?_) (Submodule.finrank_map_le Ψ _)
     rintro _ ⟨A, a, rfl⟩
     refine ⟨_, ⟨_, st A a, rfl⟩, Prod.ext ?_ ?_⟩
-    · show periodGraphQuotient T * ((1 - o153732 Δ) * A * (1 + o153732 Δ)) * (1 - o153732 Δ) = periodGraphQuotient (T + Δ) * A
+    · show periodGraphQuotient T * ((1 - offDiagonalBlock Δ) * A * (1 + offDiagonalBlock Δ)) * (1 - offDiagonalBlock Δ) = periodGraphQuotient (T + Δ) * A
       simp only [quotient_translate, Matrix.mul_assoc, e1, Matrix.mul_one]
-    · show (1 + o153732 Δ) * ((1 - o153732 Δ) * A * (1 + o153732 Δ) * periodGraphInclusion T) = A * periodGraphInclusion (T + Δ)
+    · show (1 + offDiagonalBlock Δ) * ((1 - offDiagonalBlock Δ) * A * (1 + offDiagonalBlock Δ) * periodGraphInclusion T) = A * periodGraphInclusion (T + Δ)
       simp only [inclusion_translate, ← Matrix.mul_assoc, e1, Matrix.one_mul]
 
 theorem toC_mul3 (A B : MatrixFamily G ℚ) : MixedShimura2.toC (A * B) = MixedShimura2.toC A * MixedShimura2.toC B := Matrix.map_mul (f := Rat.castHom ℂ)
@@ -246,8 +246,8 @@ theorem complex_structure_eigen_relations (hLiftMem9 : ComplexStructureEquivaria
         -I • fromCols (0 : CoordinateFamily (g + r)) Z := fun Z => by
       rw [fromCols_mul_fromBlocks]
       ext i (j | j) <;> simp
-    have : periodGraphQuotient T * left_supplement_of_base T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -I • (periodGraphQuotient T * left_supplement_of_base T) := by
-      rw [left_supplement_of_base, mul_fromCols, quotient_mul_inclusion_eq_zero2]
+    have : periodGraphQuotient T * periodBasisMatrix T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -I • (periodGraphQuotient T * periodBasisMatrix T) := by
+      rw [periodBasisMatrix, mul_fromCols, quotient_mul_inclusion_eq_zero2]
       exact z _
     rw [inducedMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, this, Matrix.smul_mul, Matrix.mul_assoc, u, Matrix.mul_one]
   · have : (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) * fromBlocks (I • 1) 0 0 (-I • 1) = -1 := by
@@ -255,7 +255,7 @@ theorem complex_structure_eigen_relations (hLiftMem9 : ComplexStructureEquivaria
       simp [fromBlocks_multiply, smul_smul]
     rw [inducedMap]
     generalize (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = D at this
-    linear_combination (norm := noncomm_ring) (left_supplement_of_base T * D) * u' * (D * (left_supplement_of_base T)⁻¹) + left_supplement_of_base T * this * (left_supplement_of_base T)⁻¹ - u
+    linear_combination (norm := noncomm_ring) (periodBasisMatrix T * D) * u' * (D * (periodBasisMatrix T)⁻¹) + periodBasisMatrix T * this * (periodBasisMatrix T)⁻¹ - u
 
 theorem exists_structure_data (l1 : coefficientNorm2) (m1 : LieBlockAlgebraStatement) (hLiftMem9 : ComplexStructureEquivariance) (𝔥 : Lie (g + r)) (hp : ∀ A ∈ 𝔥, IsParabolicInfinitesimal A) {T : CoordinateFamily (g + r)}
     (h : T ∈ siegelBlockMatrices g r) : ∃ x y, (toValueContext2 m1 𝔥 hp).ComplexStructureData (inducedMap T) (local_rules (hcLe2 (tau2 T))) x y := by
@@ -275,12 +275,12 @@ def topLeftLinear (g r : ℕ) (R : Type) [Field R] : MatrixFamily (g + r) R →�
 
 theorem admissible_iff_index_le (l1 : coefficientNorm2) (exists_singleton_norm_lower_bound : hCoordBounds) (blockLieInput : BlockLieProducts) (m1 : LieBlockAlgebraStatement) (hLiftMem9 : ComplexStructureEquivariance) (hExtInput : WeaklySpecialLatticeStatement) (𝔥 : Lie (g + r)) (T₀ : CoordinateFamily (g + r))
     (h₀ : MixedShimura2.IsAdmissibleExtension 𝔥 T₀) (T : CoordinateFamily (g + r)) (hT : T ∈ siegelBlockMatrices g r) :
-    MixedShimura2.IsAdmissibleExtension 𝔥 T ↔ exists_lift_embedding (MixedShimura2.degreeBlock 𝔥) T ≤ exists_lift_embedding (MixedShimura2.degreeBlock 𝔥) T₀ ∧ prod_mul_pow_eq_prod_updates (MixedShimura2.degreeBlock 𝔥) T ≤ prod_mul_pow_eq_prod_updates (MixedShimura2.degreeBlock 𝔥) T₀ := by
+    MixedShimura2.IsAdmissibleExtension 𝔥 T ↔ exists_lift_embedding (MixedShimura2.degreeBlock 𝔥) T ≤ exists_lift_embedding (MixedShimura2.degreeBlock 𝔥) T₀ ∧ periodGraphPairRank (MixedShimura2.degreeBlock 𝔥) T ≤ periodGraphPairRank (MixedShimura2.degreeBlock 𝔥) T₀ := by
   obtain ⟨a1, hp, a3⟩ := h₀
   obtain ⟨x₀, y₀, P₀⟩ := exists_structure_data l1 m1 hLiftMem9 𝔥 hp a1
   obtain ⟨x, y, P⟩ := exists_structure_data l1 m1 hLiftMem9 𝔥 hp hT
   have hRankDecomp : ∀ T ∈ siegelBlockMatrices g r, exists_lift_embedding (MixedShimura2.degreeBlock 𝔥) T + finrank ℂ ((toValueContext2 m1 𝔥 hp).eigenSubmodule (inducedMap T)) = finrank ℂ (MixedShimura2.degreeBlock 𝔥) ∧
-      prod_mul_pow_eq_prod_updates (MixedShimura2.degreeBlock 𝔥) T + finrank ℂ ((toValueContext2 m1 𝔥 hp).AdjointPairs (inducedMap T)) = finrank ℂ (MixedShimura2.degreeBlock 𝔥) := fun T h => by
+      periodGraphPairRank (MixedShimura2.degreeBlock 𝔥) T + finrank ℂ ((toValueContext2 m1 𝔥 hp).AdjointPairs (inducedMap T)) = finrank ℂ (MixedShimura2.degreeBlock 𝔥) := fun T h => by
     obtain ⟨hFirstPremise, hSecondPremise, hThirdPremise⟩ := complex_structure_eigen_relations hLiftMem9 h
     obtain ⟨c1, c2⟩ := kernels_eq_eigen_kernels T _ hFirstPremise hSecondPremise hThirdPremise
     rw [tagIndex_eq_finrank_map, pairIndex_eq_finrank_map, HermitianLieData.eigenSubmodule, HermitianLieData.AdjointPairs, ← c1, ← c2]

@@ -1,7 +1,10 @@
 /- Reading edition
-Defines theta model and period compatibility conditions, constructs positive complex
-structures from Siegel matrices, and characterizes compatible rational maps by commutation
-with rational components.
+Defines assumption packages for theta data and period compatibility. It constructs
+no theta data and no period matrix. From a period matrix it proves a positive
+complex structure, a symplectic period block factorization, and real extensions of
+rational maps. Given two period complex structures, compatibility is characterized
+by commutation with rational components. Warning: `ContinuousThetaAction` is a
+finite fixing condition on torsion, not proved topological continuity.
 -/
 
 import Mathlib.Algebra.Module.StablyFree.Basic
@@ -179,17 +182,17 @@ theorem symplectic_period_block_factorization (h : IsPeriodMatrix Ω)
   obtain ⟨T, rfl⟩ : ∃ T : RealCoordinatePair n ≃ₗ[ℝ] RealCoordinatePair n, T₀ = T :=
     ⟨.ofBijective T₀ (bijective_of_symplectic k), rfl⟩
   replace k : ∀ a b, symplecticPairing3 (T a) (T b) = symplecticPairing3 a b := k
-  obtain ⟨J, hJCompat2, hJSquare, hJPositive⟩ := exists_positive_complex_structure2 h
+  obtain ⟨J, hJCompat, hJPairingProperties, hJPositive⟩ := exists_positive_complex_structure2 h
   obtain ⟨E, hE⟩ := h.exists_period_map_equiv
   let φ := T.trans E.toLinearEquiv
   have hPhiEq : ∀ a, φ a = periodMap Ω (T a) := fun a => congrFun hE _
   let K := fun a => T.symm (J (T a))
-  have φK : ∀ a, φ (K a) = Complex.I • φ a := fun a => by rw [hPhiEq, hPhiEq, T.apply_symm_apply, hJCompat2]
+  have φK : ∀ a, φ (K a) = Complex.I • φ a := fun a => by rw [hPhiEq, hPhiEq, T.apply_symm_apply, hJCompat]
   have k' : ∀ a b, symplecticPairing3 (T.symm a) b = symplecticPairing3 a (T b) := fun a b => by
     rw [← k, T.apply_symm_apply]
-  have hPairingSymm : ∀ a b, symplecticPairing3 (K a) (K b) = symplecticPairing3 a b ∧
+  have hPairingPreservingAndSymmetric : ∀ a b, symplecticPairing3 (K a) (K b) = symplecticPairing3 a b ∧
     symplecticPairing3 (K a) b = symplecticPairing3 (K b) a := fun a b =>
-    ⟨by rw [k', T.apply_symm_apply, (hJSquare _ _).1, k], by rw [k', k', (hJSquare _ _).2]⟩
+    ⟨by rw [k', T.apply_symm_apply, (hJPairingProperties _ _).1, k], by rw [k', k', (hJPairingProperties _ _).2]⟩
   have hPairingPos : ∀ a ≠ 0, 0 < symplecticPairing3 (K a) a := fun a ha => k' _ _ ▸ hJPositive _ (by simpa using ha)
   have e : ∀ a : RealCoordinatePair n,
     φ a = firstPeriodBlock2 Ω T.toLinearMap *ᵥ complexifyVector a.1 + secondPeriodBlock2 Ω
@@ -232,7 +235,7 @@ theorem symplectic_period_block_factorization (h : IsPeriodMatrix Ω)
       ext i
       apply Complex.ext <;> simp [periodMap, complexifyVector, mulVec, dotProduct])
   have s1 : ∀ i j, (W i j).re = (W j i).re ∧ (W i j).im = (W j i).im := fun i j => by
-    have := hPairingSymm (0, W.map im *ᵥ Pi.single i 1) (0, W.map im *ᵥ Pi.single j 1)
+    have := hPairingPreservingAndSymmetric (0, W.map im *ᵥ Pi.single i 1) (0, W.map im *ᵥ Pi.single j 1)
     simp only [w] at this
     simpa [symplecticPairing3, sub_eq_zero, neg_add_eq_zero] using this
   refine ⟨u'.ne_zero, ⟨Matrix.ext fun i j => Complex.ext (s1 j i).1 (s1 j i).2,
@@ -370,14 +373,14 @@ structure PeriodComplexStructure2 (Ω : Matrix n n ℂ) (P : RealCoordinatePair 
 theorem exists_period_complex_structure2 (h : IsPeriodMatrix Ω) :
     ∃ P J j, PeriodComplexStructure2 Ω P J j := by
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
-  obtain ⟨J, hJCompat2, hJSquare, hJPositive⟩ := exists_positive_complex_structure2 h
-  rw [← hP] at hJCompat2
+  obtain ⟨J, hJCompat, hJPairingProperties, hJPositive⟩ := exists_positive_complex_structure2 h
+  rw [← hP] at hJCompat
   let J' : RealCoordinatePair n →ₗ[ℝ] RealCoordinatePair n :=
-    ⟨⟨J, fun a b => P.injective (by simp only [hJCompat2, map_add, smul_add])⟩,
-    fun t a => P.injective (by simp only [hJCompat2, map_smul, RingHom.id_apply]; exact smul_comm _ _ _)⟩
+    ⟨⟨J, fun a b => P.injective (by simp only [hJCompat, map_add, smul_add])⟩,
+    fun t a => P.injective (by simp only [hJCompat, map_smul, RingHom.id_apply]; exact smul_comm _ _ _)⟩
   exact ⟨P.toLinearEquiv, J', fun l =>
-    applyRatFunctional l ∘ₗ J'.restrictScalars ℚ ∘ₗ ratPairToRealLinear, congrFun hP, hJCompat2,
-    fun _ _ => rfl, fun a b => (hJSquare a b).2, hJPositive⟩
+    applyRatFunctional l ∘ₗ J'.restrictScalars ℚ ∘ₗ ratPairToRealLinear, congrFun hP, hJCompat,
+    fun _ _ => rfl, fun a b => (hJPairingProperties a b).2, hJPositive⟩
 
 variable {P : RealCoordinatePair n ≃ₗ[ℝ] (n → ℂ)} {J : RealCoordinatePair n →ₗ[ℝ] RealCoordinatePair n} {j : (ℝ →ₗ[ℚ] ℚ) →
     RationalCoordinatePair n →ₗ[ℚ] RationalCoordinatePair n}

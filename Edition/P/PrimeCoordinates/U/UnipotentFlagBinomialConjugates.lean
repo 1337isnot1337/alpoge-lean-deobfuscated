@@ -158,9 +158,9 @@ structure VectorFiltrationSystem (G : IntegerGrading M) (P : ℤ → M.Sub Unit)
   up : ∀ α i j, j < i → G.π i * u α * G.π j = 0
   add : ∀ α β, u (α + β) = u α * u β
   flag : ∀ i, (G.upperTail i).mapEnd (u 1) = P i
-  diagonal_equalizer_stable : ∀ T, (∀ i, Stab (G.π i) T) → (∀ i, IsSplitAlong (P i) (G.positive_part_diff_le_log_diff i) T) → ∀ l, Stab (U l) T
+  diagonal_equalizer_stable : ∀ T, (∀ i, Stab (G.π i) T) → (∀ i, IsSplitAlong (P i) (G.lowerTail i) T) → ∀ l, Stab (U l) T
 
-theorem exists_rounded_family (G : IntegerGrading M) {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.positive_part_diff_le_log_diff i))
+theorem exists_rounded_family (G : IntegerGrading M) {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.lowerTail i))
     (k : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) ≤ P (j - n)) : ∃ U u, VectorFiltrationSystem G P U u := by
   obtain ⟨G', hGroupRelation, hlt⟩ := exists_grading_with_upperTails G anti c
   obtain ⟨u₀, hu⟩ := G.exists_combined G'.π

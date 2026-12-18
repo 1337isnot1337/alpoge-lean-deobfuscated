@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.ProjectiveModelReduction.BasisChartInverses
 open PureShimura2 ThetaEval Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt.P (finite_coord_valuations_below_one arithmeticAction_mem_of_terms)
 
 theorem basis_chart_inverse_conditions (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (lv : PureShimura2.F.CanonicalHeights2) (li : Closure3.thetaChartInverseConditions) : basisChartInverseConditions := by
@@ -19,7 +19,7 @@ theorem basis_chart_inverse_conditions (cn : EntrywiseAnalyticAt.ProjectiveTheta
   have la : ∀ {γ}, γ ∈ D.level2 M → IsAut2 D.L D.y₀ γ := fun g => (((lv D M).1 _).1 g).1
   have nz : ∀ γ ∈ D.level2 M, ∀ y ∈ D.X, D.idx5 (EntrywiseAnalyticAt.domainActionMatrix D γ) y ^ (k * (l + 1)) ≠ 0 := fun γ g y hy => pow_ne_zero _ (finite_coord_valuations_below_one cn (la g) hy).1
   have hA : ∀ p i, ∃ a : Fin m → ℂ, ∀ y ∈ D.X, ∀ q, a ⬝ᵥ u y q = θ y p ^ l * θ y i := fun p i => by
-    have f : D.hFLe3 M (k * (l + 1)) fun y => θ y p ^ l * θ y i := (wt.2 _ _).2 ⟨MvPolynomial.X p ^ l * MvPolynomial.X i, by
+    have f : D.IsAutomorphicForm M (k * (l + 1)) fun y => θ y p ^ l * θ y i := (wt.2 _ _).2 ⟨MvPolynomial.X p ^ l * MvPolynomial.X i, by
       simpa using ((MvPolynomial.isHomogeneous_X ℂ p).pow l).mul (MvPolynomial.isHomogeneous_X ℂ i), fun y _ => by simp⟩
     obtain ⟨a, h⟩ := hDistLe.2.2 _ f.1 fun γ g => f.2 γ (le g)
     refine ⟨a, fun y hy q => ?_⟩
@@ -33,18 +33,18 @@ theorem basis_chart_inverse_conditions (cn : EntrywiseAnalyticAt.ProjectiveTheta
     ⟨fun p => LinearMap.toContinuousLinearMap (Matrix.of (B p)).mulVecLin, fun p y hy q s => funext fun i => by
       show B p i ⬝ᵥ (s • u y q) = s * θ y p ^ l * θ y i
       rw [dotProduct_smul, hB p i y hy q, smul_eq_mul, mul_assoc]⟩
-  have pa : ∀ p, ∀ y ∈ D.X, ∀ z, Orthogonal2 (u y o) z → T p z p ≠ 0 → Orthogonal2 (θ y) (T p z) := by
+  have pa : ∀ p, ∀ y ∈ D.X, ∀ z, NonzeroScalarProportional (u y o) z → T p z p ≠ 0 → NonzeroScalarProportional (θ y) (T p z) := by
     rintro p y hy _ ⟨s, -, rfl⟩ n
     rw [hT p y hy] at n ⊢
     exact ⟨s * θ y p ^ l, fun e => n (mul_eq_zero_of_left e (θ y p)), rfl⟩
-  have bs : ∀ p, ∀ x ∈ D.X, θ x p ≠ 0 → ∀ z, Orthogonal2 (u x o) z →
+  have bs : ∀ p, ∀ x ∈ D.X, θ x p ≠ 0 → ∀ z, NonzeroScalarProportional (u x o) z →
       T p z p ≠ 0 ∧ ∀ q, q ≠ o → θ x p ^ (l + 1) • z ≠ T p z p • u x q := by
     rintro p x hx n _ ⟨s, s0, rfl⟩
     have e : T p (s • u x o) p = θ x p ^ (l + 1) * s := by rw [hT p x hx, Pi.smul_apply, smul_eq_mul]; ring
     have n' := mul_ne_zero (pow_ne_zero (l + 1) n) s0
     rw [e, smul_smul]
     exact ⟨n', fun q h g => h (inj x hx (smul_right_injective _ n' g)).symm⟩
-  have co : ∀ p, ∀ x ∈ D.X, ∀ y ∈ D.X, ∀ z, Orthogonal2 (u y o) z → T p z p ≠ 0 → Orthogonal2 (θ x) (T p z) →
+  have co : ∀ p, ∀ x ∈ D.X, ∀ y ∈ D.X, ∀ z, NonzeroScalarProportional (u y o) z → T p z p ≠ 0 → NonzeroScalarProportional (θ x) (T p z) →
       (∀ q, q ≠ o → θ x p ^ (l + 1) • z ≠ T p z p • u x q) → ∃ β ∈ D.level2 M, y = act2 β x ∧ SingleStepContraction D (k * (l + 1)) u β o o := by
     rintro p x hx y hy z h n ⟨t, t0, e⟩ d
     obtain ⟨t', t1, e'⟩ := pa p y hy z h n

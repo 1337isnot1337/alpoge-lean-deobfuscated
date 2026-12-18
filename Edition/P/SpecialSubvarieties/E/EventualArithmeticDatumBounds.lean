@@ -8,7 +8,7 @@ import P.SpecialSubvarieties.S.SymplecticGrowthComponentBounds
 import P.MixedShimura.L.LevelGroupActionAndDimensionLemmas
 
 set_option autoImplicit false
-namespace ShimuraComponentBounds.hVolumeBound
+namespace ShimuraComponentBounds.OptimalSubvarietyBounds
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum Filter
 variable {n : ℕ} {D : ActionCompatibilityData n} {μ₀ : Vec2 n ℂ} {Γ : Subgroup (IntGL n)}
 
@@ -26,7 +26,7 @@ theorem index_set_mono_delta {δ δ' : ℕ} {V} (h : CutOutInWeight2 D μ₀ Γ 
   ⟨k, a.trans l, s, f, fun χ i => ⟨fun j => ((b χ i).1 j).imp l.trans' l.trans', (b χ i).2⟩, c⟩, h.2⟩
 theorem arithmetic_result_of_auxiliary_inputs : QualitativeGrowthReduction := fun _ em graphSubgroup lm pa mp hSubAddSingle finiteIndex coeffDerivation S al n D μ₀ Γ h₀ ar => by
   obtain ⟨g, r, B, 𝔲, ⟨e⟩⟩ := em n D μ₀ h₀
-  obtain ⟨M₀, m0, z⟩ := MixedShimura2.FrobeniusData.conj2 (graphSubgroup n D μ₀ h₀ g r B 𝔲 e) (lm g)
+  obtain ⟨M₀, m0, z⟩ := MixedShimura2.EventuallyOnPositiveMultiples.conj2 (graphSubgroup n D μ₀ h₀ g r B 𝔲 e) (lm g)
   have m := Nat.mul_pos three_pos m0
   obtain ⟨⟨Λ, gp⟩, h⟩ := z (3 * M₀) m (dvd_mul_left _ _)
   replace h := h (dvd_mul_right _ _) r B _ _ _ ((S.C B.D).base _ m (dvd_mul_right _ _)).1
@@ -41,4 +41,4 @@ theorem arithmetic_result_of_auxiliary_inputs : QualitativeGrowthReduction := fu
   exact ⟨_, finiteIndex n D μ₀ h₀ Λ Γ R _ r1 r2 hGpBound hArBound (fun x z l => hMonoAdd ((ack_mono_right 6).iterate 1 (Nat.add_le_add_right (c2 (hMonoAdd l)) _)))
     (hSubAddSingle n D μ₀ h₀ Λ _ gp.1 (pa n D μ₀ h₀ Λ _ _ _ _ 𝒯 _ _ (_ + 65536) _ c' gp.1 hModSpec s1 s2 le_add_self le_self_add hMonoAdd
       (fun _ => le_add_self) d1 d2 f))⟩
-end ShimuraComponentBounds.hVolumeBound
+end ShimuraComponentBounds.OptimalSubvarietyBounds

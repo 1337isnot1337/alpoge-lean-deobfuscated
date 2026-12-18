@@ -33,7 +33,7 @@ theorem centralizer_bracket_span_eq_zero {z y : L} (a : z ∈ matrixCentralizer 
   | smul _ _ _ u => simp [u]
   | lie _ _ _ _ u v => rw [leibniz_lie, u, v]; simp
 omit [Fintype ι] [DecidableEq ι] in
-theorem e721402 (i : ι) : e i ∈ toFamily2 e f ∧ f i ∈ toFamily2 e f := ⟨subset_lieSpan (.inl ⟨i, rfl⟩), subset_lieSpan (.inr ⟨i, rfl⟩)⟩
+theorem generators_mem_toFamily2 (i : ι) : e i ∈ toFamily2 e f ∧ f i ∈ toFamily2 e f := ⟨subset_lieSpan (.inl ⟨i, rfl⟩), subset_lieSpan (.inr ⟨i, rfl⟩)⟩
 omit [Fintype ι] [DecidableEq ι] in
 theorem indicator2 (W : Submodule ℂ L) (a : ∀ i, e i ∈ W ∧ f i ∈ W) (b : ∀ i, ∀ x ∈ W, ⁅e i, x⁆ ∈ W ∧ ⁅f i, x⁆ ∈ W) {y : L}
     (m : y ∈ toFamily2 e f) : y ∈ W ∧ ∀ x ∈ W, ⁅y, x⁆ ∈ W := by
@@ -123,7 +123,7 @@ theorem ideal_killing_orthogonal (top : toFamily2 e f = ⊤) (I : Submodule ℂ 
 theorem map_filter_compl (I : Submodule ℂ L) (hI : ∀ x ∈ toFamily2 e f, ∀ y ∈ toFamily2 e f, y ∈ I → ⁅x, y⁆ ∈ I)
     (z : ∀ c : ι → ℂ, ∑ j, c j • ⁅e j, f j⁆ ∈ I → c = 0) (B : L →ₗ[ℂ] L →ₗ[ℂ] ℂ) (inv : ∀ x y z, B ⁅x, y⁆ z = B x ⁅y, z⁆) :
     ∀ x ∈ toFamily2 e f, x ∈ I → ∀ y ∈ toFamily2 e f, B x y = 0 := fun x a b y c => by
-  refine ideal_killing_orthogonal (L := toFamily2 e f) (e := fun i => ⟨e i, (e721402 i).1⟩) (f := fun i => ⟨f i, (e721402 i).2⟩) ⟨fun i j => Subtype.ext (r.he i j),
+  refine ideal_killing_orthogonal (L := toFamily2 e f) (e := fun i => ⟨e i, (generators_mem_toFamily2 i).1⟩) (f := fun i => ⟨f i, (generators_mem_toFamily2 i).2⟩) ⟨fun i j => Subtype.ext (r.he i j),
     fun i j => Subtype.ext (r.hf i j), fun i j n => Subtype.ext (r.hEq6 i j n)⟩ d t (fun i q => ne i (congrArg Subtype.val q))
     (Eq.trans (congrArg (lieSpan ℂ _) ?_) lieSpan_lieSpan_coe_preimage) (I.comap (toFamily2 e f).incl.toLinearMap)
     (fun x y => hI _ x.2 _ y.2) (fun c q => z c ?_)
@@ -156,7 +156,7 @@ theorem hom [FiniteDimensional ℂ M] (r' : IsTranslationBound A E F) (B : M →
     simpa using sub_mem b' (b x)))
   refine ⟨⟨⟨⟨ρ, fun x y => u _ _ ⟨_, add_mem (a x) (a y), by rw [add_sub_add_comm]; exact add_mem (b x) (b y)⟩⟩,
     fun c x => u _ _ ⟨_, P.smul_mem c (a x), by rw [← smul_sub]; exact (matrixCentralizer e f).smul_mem c (b x)⟩⟩,
-    fun {x y} => u _ _ ⟨_, P.lie_mem (a x) (a y), ?_⟩⟩, fun i => ⟨u _ _ ⟨_, (e721402 i).1, by simp⟩, u _ _ ⟨_, (e721402 i).2, by simp⟩⟩,
+    fun {x y} => u _ _ ⟨_, P.lie_mem (a x) (a y), ?_⟩⟩, fun i => ⟨u _ _ ⟨_, (generators_mem_toFamily2 i).1, by simp⟩, u _ _ ⟨_, (generators_mem_toFamily2 i).2, by simp⟩⟩,
     fun x m => u _ _ ⟨0, zero_mem P, by simpa using m⟩⟩
   have s := centralizer_bracket_span_eq_zero (b x) (hMem _ (a y))
   have s' := centralizer_bracket_span_eq_zero (b y) (hMem _ (a x))
@@ -179,7 +179,7 @@ theorem IsTranslationBound.exists_matrix_rep [FiniteDimensional ℂ L] (r : IsTr
   induction m using lieSpan_induction with
   | mem y m =>
     rcases m with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    exacts [s i ▸ (e721402 i).2, by rw [← s, conjTranspose_conjTranspose]; exact (e721402 i).1]
+    exacts [s i ▸ (generators_mem_toFamily2 i).2, by rw [← s, conjTranspose_conjTranspose]; exact (generators_mem_toFamily2 i).1]
   | zero => simp
   | add _ _ _ _ u v => rw [conjTranspose_add]; exact add_mem u v
   | smul _ _ _ u => rw [conjTranspose_smul]; exact LieSubalgebra.smul_mem _ _ u
@@ -188,7 +188,7 @@ theorem IsTranslationBound.exists_matrix_rep [FiniteDimensional ℂ L] (r : IsTr
 variable {s : Finset (ι → ℤ)} {ϖ : ι → ℤ}
 def IsRelated (s : Finset (ι → ℤ)) (i : ι) : Matrix s s ℂ := of fun m m' => if m'.1 = m.1 + Pi.single i 1 then 1 else 0
 theorem raising_conjTranspose_eq_transpose (i : ι) : (IsRelated s i)ᴴ = (IsRelated s i)ᵀ := Matrix.ext fun m m' => by simp [IsRelated, apply_ite star]
-theorem generatorPencil (a b : ι → ℤ) : ∑ k : s, (if k.1 = a then 1 else 0) * (if k.1 = b then 1 else 0 : ℂ) =
+theorem sum_ite_eq_mul_ite_eq (a b : ι → ℤ) : ∑ k : s, (if k.1 = a then 1 else 0) * (if k.1 = b then 1 else 0 : ℂ) =
     if a ∈ s ∧ a = b then 1 else 0 := by
   rw [Finset.sum_coe_sort s fun k => (if k = a then 1 else 0) * (if k = b then 1 else 0 : ℂ)]
   by_cases q : a = b
@@ -196,9 +196,9 @@ theorem generatorPencil (a b : ι → ℤ) : ∑ k : s, (if k.1 = a then 1 else 
   · simp [q, Ne.symm q]
 theorem raising_bracket_apply (i j : ι) (m m' : s) : ⁅IsRelated s i, (IsRelated s j)ᵀ⁆ m m' = if m.1 + Pi.single i 1 = m'.1 + Pi.single j 1 then
     (if m.1 + Pi.single i 1 ∈ s then 1 else 0) - if m.1 - Pi.single j 1 ∈ s then 1 else 0 else 0 := by
-  have := generatorPencil (s := s) (m.1 - Pi.single j 1) (m'.1 - Pi.single i 1)
+  have := sum_ite_eq_mul_ite_eq (s := s) (m.1 - Pi.single j 1) (m'.1 - Pi.single i 1)
   simp only [eq_sub_iff_add_eq, @eq_comm _ (_ + _), sub_add_eq_add_sub] at this
-  simp only [Ring.lie_def, Matrix.sub_apply, mul_apply, transpose_apply, IsRelated, of_apply, generatorPencil, this, sub_eq_iff_eq_add]
+  simp only [Ring.lie_def, Matrix.sub_apply, mul_apply, transpose_apply, IsRelated, of_apply, sum_ite_eq_mul_ite_eq, this, sub_eq_iff_eq_add]
   by_cases q : m.1 + Pi.single i 1 = m'.1 + Pi.single j 1 <;> simp only [q, and_true, and_false, if_true, if_false, add_zero, sub_add_cancel]
 theorem sub_vecMul_add_single (m : ι → ℤ) (i j : ι) : (ϖ - (m + Pi.single i 1) ᵥ* A) j = (ϖ - m ᵥ* A) j - A i j := by
   simp [add_vecMul, sub_sub]

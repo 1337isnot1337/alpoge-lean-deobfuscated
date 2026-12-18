@@ -74,21 +74,21 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates Z
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem renamed_chain_residue_dist_le (c : ℕ) (w : Setup2 L) (cp : PermutingSymmetry w.toExt) (p₀ : Place2 L)
-    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (m : ℕ)
+    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (m : ℕ)
     (C : RectangleRefinementChain g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (depth6 : ℕ) (B : ℝ) (ℛ : RealizationSystem w sc depth6 B) :
     1 ≤ m → m ≤ sc.n → GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2 → (∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r)) →
-    (∀ k < G.n, IsAdmissibleExtension w sc m (G.modulus_eq_step_mul_succ2 k) ∧ IsAdmissibleExtension w sc m (G.M k)) → 0 < G.n →
+    (∀ k < G.n, IsAdmissibleExtension w sc m (G.stepModulus k) ∧ IsAdmissibleExtension w sc m (G.M k)) → 0 < G.n →
     ∀ residueVector : SampleDomain → ResidueVector w.D (((G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R' : ℕ)), (residueVector = G.R ∨ ∃ j < G.N, residueVector = G.modulus5 j) →
     ∀ γ γ₀ : RenamingGroup, (∀ k < G.n, rename2 γ (G.X k) = w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * w.galoisIntegerLift 1 residueVector o) →
     (∀ k < G.n, prob (fun o => w.galoisIntegerLift 1 (rename2 γ₀ (w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * w.galoisIntegerLift 1 residueVector o)) o ≠
       G.small (w.galoisIntegerLift 1 residueVector) k o) ≤ 2 * (G.n : ℝ) * (Fintype.card w.D : ℝ) / (G.u : ℝ)) →
       dist (S.nu2 (g.β.toNNReal • coneSum (Finset.range G.n) fun j =>
-          ℛ.evalOrZero (C.weight3 (G.n - j)) (G.modulus_eq_step_mul_succ2 j) (rename2 γ₀ (rename2 γ (G.X j)))))
-        (S.nu2 (g.β.toNNReal • mixedGatherSum ℛ G C.weight3 G.modulus_eq_step_mul_succ2 (G.small (intMulGaloisIntegerLift w 1 residueVector)) 0)) ≤ g.β * (20 * sc.e) := by
+          ℛ.evalOrZero (C.weight3 (G.n - j)) (G.stepModulus j) (rename2 γ₀ (rename2 γ (G.X j)))))
+        (S.nu2 (g.β.toNNReal • mixedGatherSum ℛ G C.weight3 G.stepModulus (G.small (intMulGaloisIntegerLift w 1 residueVector)) 0)) ≤ g.β * (20 * sc.e) := by
   classical
   intro hm1 hmn hF hT hA hnpos residueVector hScaleFactor γ γ₀ hγ hGammaZero
   have hShiftChain : ∀ k : Fin G.n, ShiftChainCondition w sc depth6 B m (C.weight3 (G.n - k)) := fun k => hT _ (Nat.sub_le _ _)
-  have hIterBound : ∀ k : Fin G.n, IsAdmissibleExtension w sc m (G.modulus_eq_step_mul_succ2 k) := fun k => (hA k k.2).1
+  have hIterBound : ∀ k : Fin G.n, IsAdmissibleExtension w sc m (G.stepModulus k) := fun k => (hA k k.2).1
   have hOneLeCardD : (1 : ℝ) ≤ (Fintype.card w.D : ℝ) := by exact_mod_cast w.one_le_card_index
   have hcard : (Fintype.card (Fin G.n) : ℝ) ≤ sc.T := by
     rw [Fintype.card_fin]
@@ -101,15 +101,15 @@ theorem renamed_chain_residue_dist_le (c : ℕ) (w : Setup2 L) (cp : PermutingSy
     have h0 := G.exists_uniform_multiplier_of_lifts.comp (uniform_fibers_surjective_add_hom (AddMonoidHom.fst _ _) Prod.fst_surjective)
     exact h0
   have hRenamedNondeg : Uniform2 fun o (k : Fin G.n) => rename2 γ₀ (rename2 γ (G.X k)) o := (hGXNondeg.rename2 γ).rename2 γ₀
-  have hSmallNondeg : Uniform2 fun o (k : Fin G.n) => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o) :=
+  have hSmallNondeg : Uniform2 fun o (k : Fin G.n) => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o) :=
     nondegenerate_small_high_residues w G residueVector hScaleFactor 1
   obtain ⟨hu1, hI1⟩ := (nondegenerate_family_iff (E := fun k : Fin G.n => rename2 γ₀ (rename2 γ (G.X k)))).1 hRenamedNondeg
   obtain ⟨hu2, hI2⟩ := (nondegenerate_family_iff
-    (E := fun (k : Fin G.n) o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o))).1 hSmallNondeg
-  have hRApply2 := ℛ.hApproximation8 m (fun k : Fin G.n => C.weight3 (G.n - k)) (fun k => G.modulus_eq_step_mul_succ2 k)
+    (E := fun (k : Fin G.n) o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o))).1 hSmallNondeg
+  have hRApply2 := ℛ.hApproximation8 m (fun k : Fin G.n => C.weight3 (G.n - k)) (fun k => G.stepModulus k)
     (fun k => rename2 γ₀ (rename2 γ (G.X k))) (fun _ => 1) hcard hShiftChain hIterBound hu1 (fun _ => le_rfl)
-  have hRApply := ℛ.hApproximation8 m (fun k : Fin G.n => C.weight3 (G.n - k)) (fun k => G.modulus_eq_step_mul_succ2 k)
-    (fun (k : Fin G.n) o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o)) (fun _ => 1) hcard hShiftChain hIterBound hu2
+  have hRApply := ℛ.hApproximation8 m (fun k : Fin G.n => C.weight3 (G.n - k)) (fun k => G.stepModulus k)
+    (fun (k : Fin G.n) o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o)) (fun _ => 1) hcard hShiftChain hIterBound hu2
     (fun _ => le_rfl)
   have hω : w.Support2 sc.ω := hF.width_params_exist.2.2.1.2.1
   have hOneLeW : (1 : ℝ) ≤ w.supportedSet := hOneLeCardD.trans w.card_index_le_scale
@@ -123,15 +123,15 @@ theorem renamed_chain_residue_dist_le (c : ℕ) (w : Setup2 L) (cp : PermutingSy
     rw [Int.cast_one, one_mul]
   have hu : (0 : ℝ) < G.u := by exact_mod_cast pow_pos G.q₀.2.pos G.e
   have hNeCoord : ∀ α : Fin G.n, prob (fun o => w.galoisIntegerLift 1 (rename2 γ₀ (rename2 γ (G.X α))) o ≠
-      w.galoisIntegerLift 1 (fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 α) (G.small (intMulGaloisIntegerLift w 1 residueVector) α o)) o) ≤ (InfiniteDepthScaling.depth sc m).τ / 2 := by
+      w.galoisIntegerLift 1 (fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus α) (G.small (intMulGaloisIntegerLift w 1 residueVector) α o)) o) ≤ (InfiniteDepthScaling.depth sc m).τ / 2 := by
     intro α
-    have hiv : w.galoisIntegerLift 1 (fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 α) (G.small (intMulGaloisIntegerLift w 1 residueVector) α o)) =
+    have hiv : w.galoisIntegerLift 1 (fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus α) (G.small (intMulGaloisIntegerLift w 1 residueVector) α o)) =
         G.small (w.galoisIntegerLift 1 residueVector) α := by
       funext o
-      show lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 α) (G.small (intMulGaloisIntegerLift w 1 residueVector) α o)) = _
-      rw [htop, ChainGluingData.RecurrenceIndependence.small_eq_integerLift_coordReduce_step G _ α.2 o, coordReduce_integerLift (w.right_independent_of_basis_change 1)]
+      show lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (G.stepModulus α) (G.small (intMulGaloisIntegerLift w 1 residueVector) α o)) = _
+      rw [htop, ChainGluingData.RecurrenceIndependence.small_eq_integerLift_coordReduce_step G _ α.2 o, coordReduce_integerLift (w.galoisConjugateBasis 1)]
     show prob (fun o => w.galoisIntegerLift 1 (rename2 γ₀ (rename2 γ (G.X α))) o ≠
-      w.galoisIntegerLift 1 (fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 α) (G.small (intMulGaloisIntegerLift w 1 residueVector) α o)) o) ≤ sc.τ / 2
+      w.galoisIntegerLift 1 (fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus α) (G.small (intMulGaloisIntegerLift w 1 residueVector) α o)) o) ≤ sc.τ / 2
     rw [hγ α α.2, hiv]
     refine (hGammaZero α α.2).trans ?_
     have hCardBound : 8 * ((G.n : ℝ) + 1) * (Fintype.card w.D : ℝ) ≤ sc.τ * G.u := (div_le_iff₀ hu).1 hF.hShareLe
@@ -175,8 +175,8 @@ theorem renamed_chain_residue_dist_le (c : ℕ) (w : Setup2 L) (cp : PermutingSy
           exact sc.tauBound2.trans (pow_le_one₀ (div_nonneg sc.tPowInvPos.le hT.le) hEDivTLeOne)
         nlinarith
       exact_mod_cast this.trans hQLeBZero
-    have hBN : ∀ α : Fin G.n, G.B₀ ≤ G.modulus_eq_step_mul_succ2 α := fun α => Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
-    obtain ⟨E, hE⟩ := w.exists_conjugates_near_residues hPMem (InfiniteDepthScaling.depth sc m).n (q := fun α : Fin G.n => G.modulus_eq_step_mul_succ2 α) G.B₀ hPPowLeBZero hBN
+    have hBN : ∀ α : Fin G.n, G.B₀ ≤ G.stepModulus α := fun α => Nat.le_mul_of_pos_left _ (pow_pos G.q₀.2.pos _)
+    obtain ⟨E, hE⟩ := w.exists_conjugates_near_residues hPMem (InfiniteDepthScaling.depth sc m).n (q := fun α : Fin G.n => G.stepModulus α) G.B₀ hPPowLeBZero hBN
       (fun α => rename2 γ₀ (rename2 γ (G.X α))) hRenamedNondeg
     have hCardMulDivLe : (Fintype.card w.D : ℝ) * (((P : ℕ) ^ (InfiniteDepthScaling.depth sc m).n : ℕ) : ℝ) / (G.B₀ : ℝ) ≤
         (InfiniteDepthScaling.depth sc m).τ / 4 := by
@@ -192,33 +192,33 @@ theorem renamed_chain_residue_dist_le (c : ℕ) (w : Setup2 L) (cp : PermutingSy
   ·
     haveI : w.W.IsDense := w.toLocalExpansionData.toExt.isDense
     obtain ⟨K1, hK1, hKOneProp, -⟩ := exists_flatSubcone_of_indep (W := w.W) hI1
-      (x := fun k : Fin G.n => ℛ.evalOrZero (C.weight3 (G.n - k)) (G.modulus_eq_step_mul_succ2 k) (rename2 γ₀ (rename2 γ (G.X k))))
+      (x := fun k : Fin G.n => ℛ.evalOrZero (C.weight3 (G.n - k)) (G.stepModulus k) (rename2 γ₀ (rename2 γ (G.X k))))
       fun k => ⟨ℛ.outputNode _ (hShiftChain k) (hIterBound k) (hu1 k), ℛ.fix _ (hShiftChain k) (hIterBound k) (hu1 k)⟩
     obtain ⟨K2, hK2, hKTwoProp, -⟩ := exists_flatSubcone_of_indep (W := w.W) hI2
-      (x := fun k : Fin G.n => ℛ.evalOrZero (C.weight3 (G.n - k)) (G.modulus_eq_step_mul_succ2 k)
-        fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o))
+      (x := fun k : Fin G.n => ℛ.evalOrZero (C.weight3 (G.n - k)) (G.stepModulus k)
+        fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o))
       fun k => ⟨ℛ.outputNode _ (hShiftChain k) (hIterBound k) (hu2 k), ℛ.fix _ (hShiftChain k) (hIterBound k) (hu2 k)⟩
     have hb1 : (coneSum Finset.univ fun k : Fin G.n =>
-        ((fun _ => (1 : ℝ≥0)) k) • ℛ.evalOrZero (C.weight3 (G.n - k)) (G.modulus_eq_step_mul_succ2 k) (rename2 γ₀ (rename2 γ (G.X k)))) =
-        coneSum (Finset.range G.n) fun j => ℛ.evalOrZero (C.weight3 (G.n - j)) (G.modulus_eq_step_mul_succ2 j) (rename2 γ₀ (rename2 γ (G.X j))) := by
+        ((fun _ => (1 : ℝ≥0)) k) • ℛ.evalOrZero (C.weight3 (G.n - k)) (G.stepModulus k) (rename2 γ₀ (rename2 γ (G.X k)))) =
+        coneSum (Finset.range G.n) fun j => ℛ.evalOrZero (C.weight3 (G.n - j)) (G.stepModulus j) (rename2 γ₀ (rename2 γ (G.X j))) := by
       rw [finset_box_sum_congr fun k _ => one_smul ℝ≥0 _]
       exact box_sum_fin_eq_range_of_flat hK1 G.n
-        (fun j => ℛ.evalOrZero (C.weight3 (G.n - j)) (G.modulus_eq_step_mul_succ2 j) (rename2 γ₀ (rename2 γ (G.X j)))) fun j hj => hKOneProp ⟨j, hj⟩
+        (fun j => ℛ.evalOrZero (C.weight3 (G.n - j)) (G.stepModulus j) (rename2 γ₀ (rename2 γ (G.X j)))) fun j hj => hKOneProp ⟨j, hj⟩
     have hb2 : (coneSum Finset.univ fun k : Fin G.n =>
-        ((fun _ => (1 : ℝ≥0)) k) • ℛ.evalOrZero (C.weight3 (G.n - k)) (G.modulus_eq_step_mul_succ2 k)
-          fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o)) =
-        mixedGatherSum ℛ G C.weight3 G.modulus_eq_step_mul_succ2 (G.small (intMulGaloisIntegerLift w 1 residueVector)) 0 := by
+        ((fun _ => (1 : ℝ≥0)) k) • ℛ.evalOrZero (C.weight3 (G.n - k)) (G.stepModulus k)
+          fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus k) (G.small (intMulGaloisIntegerLift w 1 residueVector) k o)) =
+        mixedGatherSum ℛ G C.weight3 G.stepModulus (G.small (intMulGaloisIntegerLift w 1 residueVector)) 0 := by
       rw [finset_box_sum_congr fun k _ => one_smul ℝ≥0 _, mixed_gather_zero_eq_reduced_sum]
       exact box_sum_fin_eq_range_of_flat hK2 G.n
-        (fun j => ℛ.evalOrZero (C.weight3 (G.n - j)) (G.modulus_eq_step_mul_succ2 j) fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 j) (G.small (intMulGaloisIntegerLift w 1 residueVector) j o))
+        (fun j => ℛ.evalOrZero (C.weight3 (G.n - j)) (G.stepModulus j) fun o => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus j) (G.small (intMulGaloisIntegerLift w 1 residueVector) j o))
         fun j hj => hKTwoProp ⟨j, hj⟩
     have hx := hdist
     rw [hb1, hb2] at hx
     have hBoxSum3 : (coneSum (Finset.range G.n) fun j =>
-        ℛ.evalOrZero (C.weight3 (G.n - j)) (G.modulus_eq_step_mul_succ2 j) (rename2 γ₀ (rename2 γ (G.X j)))).mean2 = 0 :=
+        ℛ.evalOrZero (C.weight3 (G.n - j)) (G.stepModulus j) (rename2 γ₀ (rename2 γ (G.X j)))).mean2 = 0 :=
       first_moment_finset_box_sum_eq_zero2 _ _ fun j hj => (ℛ.outputNode _ (hShiftChain ⟨j, Finset.mem_range.1 hj⟩) (hIterBound ⟨j, Finset.mem_range.1 hj⟩)
         (hu1 ⟨j, Finset.mem_range.1 hj⟩)).mean2
-    have hFirstMomentZero6 : (mixedGatherSum ℛ G C.weight3 G.modulus_eq_step_mul_succ2 (G.small (intMulGaloisIntegerLift w 1 residueVector)) 0).mean2 = 0 := by
+    have hFirstMomentZero6 : (mixedGatherSum ℛ G C.weight3 G.stepModulus (G.small (intMulGaloisIntegerLift w 1 residueVector)) 0).mean2 = 0 := by
       rw [mixed_gather_zero_eq_reduced_sum]
       exact first_moment_finset_box_sum_eq_zero2 _ _ fun j hj => (ℛ.outputNode _ (hShiftChain ⟨j, Finset.mem_range.1 hj⟩)
         (hIterBound ⟨j, Finset.mem_range.1 hj⟩) (hu2 ⟨j, Finset.mem_range.1 hj⟩)).mean2
@@ -229,8 +229,8 @@ theorem renamed_chain_residue_dist_le (c : ℕ) (w : Setup2 L) (cp : PermutingSy
       rw [Filtration2.degree_smul, hy, mul_zero]
     have hβ : (g.β.toNNReal : ℝ) = g.β := Real.coe_toNNReal _ g.betaPos.le
     have h1 := (S.stageFactor.center_properties (g.β.toNNReal • coneSum (Finset.range G.n) fun j =>
-        ℛ.evalOrZero (C.weight3 (G.n - j)) (G.modulus_eq_step_mul_succ2 j) (rename2 γ₀ (rename2 γ (G.X j))))
-      (g.β.toNNReal • mixedGatherSum ℛ G C.weight3 G.modulus_eq_step_mul_succ2 (G.small (intMulGaloisIntegerLift w 1 residueVector)) 0)).1
+        ℛ.evalOrZero (C.weight3 (G.n - j)) (G.stepModulus j) (rename2 γ₀ (rename2 γ (G.X j))))
+      (g.β.toNNReal • mixedGatherSum ℛ G C.weight3 G.stepModulus (G.small (intMulGaloisIntegerLift w 1 residueVector)) 0)).1
     rw [hProjFix _ (hFirstMomentSmulZero _ hBoxSum3), hProjFix _ (hFirstMomentSmulZero _ hFirstMomentZero6), MetricCone.dist_smul_smul, hβ] at h1
     exact h1.trans (mul_le_mul_of_nonneg_left hx g.betaPos.le)
 

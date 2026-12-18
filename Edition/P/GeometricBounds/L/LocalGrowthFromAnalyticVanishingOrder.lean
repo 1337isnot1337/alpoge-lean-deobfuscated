@@ -11,9 +11,9 @@ namespace ArithmeticCore.MilnorWood2.StepBounds.Size2
 
 open Set Filter Topology Metric
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 
 namespace size_bound_of_equivariant_changes
 
@@ -69,9 +69,9 @@ theorem rpow_sub_div_mul_sq_eq {q : ℝ} (hq : 0 < q) {N : ℕ} (hN : 0 < N) (P 
   ring
 
 theorem eventually_weighted_norm_le_of_pow_pullback {N : ℕ} (hN : 0 < N) {e : ℤ} {m k : ℕ} {a B : ℝ} (ha : 0 < a)
-    {y m768693 sp : ℂ → ℂ} (hNormSp : ∀ s : ℂ, s ≠ 0 → ‖sp s‖ = ‖s‖ ^ (e : ℝ))
-    (hB : ∀ᶠ s in 𝓝[≠] (0 : ℂ), ‖(sp s * m768693 s) ^ k * y (s ^ N)‖ ≤ B)
-    (hmi : ∀ᶠ s in 𝓝[≠] (0 : ℂ), a * ‖s‖ ^ m ≤ ‖m768693 s‖) :
+    {y growthFactor sp : ℂ → ℂ} (hNormSp : ∀ s : ℂ, s ≠ 0 → ‖sp s‖ = ‖s‖ ^ (e : ℝ))
+    (hB : ∀ᶠ s in 𝓝[≠] (0 : ℂ), ‖(sp s * growthFactor s) ^ k * y (s ^ N)‖ ≤ B)
+    (hmi : ∀ᶠ s in 𝓝[≠] (0 : ℂ), a * ‖s‖ ^ m ≤ ‖growthFactor s‖) :
     ∀ᶠ t in 𝓝[≠] (0 : ℂ), ‖y t‖ * ‖t‖ ^ ((k : ℝ) * ((e : ℝ) / N + (m : ℝ) / N)) ≤ B / a ^ k := by
   refine exists_root_of_pow_eq hN ?_
   filter_upwards [hB, hmi, self_mem_nhdsWithin] with s hs hab hs0
@@ -80,8 +80,8 @@ theorem eventually_weighted_norm_le_of_pow_pullback {N : ℕ} (hN : 0 < N) {e : 
   rw [norm_pow, rpow_mul_add_div_eq_pow_mul hq hN, le_div_iff₀ (by positivity)]
   calc ‖y (s ^ N)‖ * (‖s‖ ^ (e : ℝ) * ‖s‖ ^ m) ^ k * a ^ k
       = ‖y (s ^ N)‖ * (‖s‖ ^ (e : ℝ) * (a * ‖s‖ ^ m)) ^ k := by ring
-    _ ≤ ‖y (s ^ N)‖ * (‖s‖ ^ (e : ℝ) * ‖m768693 s‖) ^ k := by gcongr
-    _ = ‖(sp s * m768693 s) ^ k * y (s ^ N)‖ := by
+    _ ≤ ‖y (s ^ N)‖ * (‖s‖ ^ (e : ℝ) * ‖growthFactor s‖) ^ k := by gcongr
+    _ = ‖(sp s * growthFactor s) ^ k * y (s ^ N)‖ := by
         rw [norm_mul, norm_pow, norm_mul, hNormSp s hsNeZero]; ring
     _ ≤ B := hs
 
@@ -125,9 +125,9 @@ theorem size_bound_of_equivariant_changes : LocalGrowthOfGramAndCoordinates := b
       simp only [hZeroPow]; exact (hC _).1)
   have hDiscEq : ∀ s, columnMinor (M' s).toSaturatedFiltration (M (s ^ N)).toSaturatedFiltration =
       columnMinor (M' s).toSaturatedFiltration (M 0).toSaturatedFiltration := by
-    intro s; simp only [columnMinor, scaled_adjoint_product_nonneg, (hC (s ^ N)).1.1.2.2.2]
-  have hpos : ∀ s, ∑ a, scaled_adjoint_product_nonneg (M (s ^ N)).toSaturatedFiltration a = ∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a := by
-    intro s; simp only [scaled_adjoint_product_nonneg, (hC (s ^ N)).1.1.2.2.2]
+    intro s; simp only [columnMinor, nthGap, (hC (s ^ N)).1.1.2.2.2]
+  have hpos : ∀ s, ∑ a, nthGap (M (s ^ N)).toSaturatedFiltration a = ∑ a, nthGap (M 0).toSaturatedFiltration a := by
+    intro s; simp only [nthGap, (hC (s ^ N)).1.1.2.2.2]
   refine ⟨(m : ℝ) / N, by positivity, fun p => ?_, ?_⟩
   · rcases p with ⟨j, w⟩ | ⟨i, j⟩
     · rcases lt_or_ge w 0 with hw | hw
@@ -176,21 +176,21 @@ theorem size_bound_of_equivariant_changes : LocalGrowthOfGramAndCoordinates := b
     rw [hDiscEq, hpos, hNormMu s hs'.1] at heq
     have hc' := hUniform23 H' hHPrimeSpec
     have hDiscPos : 0 < ‖columnMinor (M' s).toSaturatedFiltration (M 0).toSaturatedFiltration‖ := norm_pos_iff.mpr hs.1
-    have key := size_bound_of_equivariant_changes.rpow_sub_div_mul_sq_eq hq hN (∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a) m e
+    have key := size_bound_of_equivariant_changes.rpow_sub_div_mul_sq_eq hq hN (∑ a, nthGap (M 0).toSaturatedFiltration a) m e
     rw [norm_pow]
-    set X := (‖s‖ ^ N) ^ (2 * (((∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a : ℕ) : ℝ) * ((e : ℝ) / N)
+    set X := (‖s‖ ^ N) ^ (2 * (((∑ a, nthGap (M 0).toSaturatedFiltration a : ℕ) : ℝ) * ((e : ℝ) / N)
       - (m : ℝ) / N))
     set Y := ‖s‖ ^ m
-    set A2 := (‖s‖ ^ (e : ℝ)) ^ (2 * ∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a)
-    set m768693 := ‖columnMinor (M' s).toSaturatedFiltration (M 0).toSaturatedFiltration‖
+    set A2 := (‖s‖ ^ (e : ℝ)) ^ (2 * ∑ a, nthGap (M 0).toSaturatedFiltration a)
+    set minorNorm := ‖columnMinor (M' s).toSaturatedFiltration (M 0).toSaturatedFiltration‖
     have hA : A2 * c ≤ A2 * H'.det.re := mul_le_mul_of_nonneg_left hc' (by positivity)
-    have hSqLe : m768693 ^ 2 ≤ (b * Y) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hab'.2 2
+    have hSqLe : minorNorm ^ 2 ≤ (b * Y) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hab'.2 2
     have hbNeZero : b ≠ 0 := hb.ne'
     refine le_of_mul_le_mul_right ?_ (pow_pos hDiscPos 2)
-    calc c / b ^ 2 * X * m768693 ^ 2 ≤ c / b ^ 2 * X * (b * Y) ^ 2 := by gcongr
+    calc c / b ^ 2 * X * minorNorm ^ 2 ≤ c / b ^ 2 * X * (b * Y) ^ 2 := by gcongr
       _ = c * (X * Y ^ 2) := by field_simp
       _ = A2 * c := by rw [key]; ring
       _ ≤ A2 * H'.det.re := hA
-      _ = H.det.re * m768693 ^ 2 := heq.symm
+      _ = H.det.re * minorNorm ^ 2 := heq.symm
 
 end ArithmeticCore.MilnorWood2.StepBounds.Size2

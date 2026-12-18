@@ -46,7 +46,7 @@ theorem ext_inf2 (U V : h.A.M.Sub Unit) : h.ext Unit (U ⊓ V) = h.ext Unit U �
 def extFiltration (y : h.A.M.F) : h.W.M.F :=
   Filtration2.map2 (h.ext Unit) (fun U => dim_ext h U) (ext_top2 h) y
 
-theorem filtration_eq_of_steps (x : PartitionPath CoordSlot) (hx : x.IsAdapted2) : h.W.F x = extFiltration h (h.A.F x) :=
+theorem filtration_eq_of_steps (x : PartitionPath CoordSlot) (hx : x.IsFinitelyAdapted) : h.W.F x = extFiltration h (h.A.F x) :=
   Filtration2.ext (funext fun a => by simp [extFiltration, Filtration2.step_map, h.filtrationStep x a hx])
 
 theorem extendedDerivation_discretize (y : h.A.M.F) {δ θ : ℝ} (hδ : 0 < δ) :
@@ -81,7 +81,7 @@ namespace LocalExpansionData
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L)
 
 open Ext.TransferLemmas2 in
-theorem finiteBasic_iff_and_height_eq_of_adapted (x : PartitionPath CoordSlot) (hx : x.IsAdapted2) {δ θ : ℝ} (hδ : 0 < δ) (a : ℝ≥0) :
+theorem finiteBasic_iff_and_height_eq_of_adapted (x : PartitionPath CoordSlot) (hx : x.IsFinitelyAdapted) {δ θ : ℝ} (hδ : 0 < δ) (a : ℝ≥0) :
     (h.isFiniteBasic (((h.W.F x).discretize δ θ hδ).truncate2 a) ↔ h.A.isFiniteBasic (((h.A.F x).discretize δ θ hδ).truncate2 a)) ∧
       h.negativeDegreeIntegral (((h.W.F x).discretize δ θ hδ).truncate2 a) = h.deg.D (((h.A.F x).discretize δ θ hδ).truncate2 a) := by
   have hA := (h.additionLawsExistIff.scaledPartitionFamily x δ θ hδ a hx).1
@@ -91,7 +91,7 @@ theorem finiteBasic_iff_and_height_eq_of_adapted (x : PartitionPath CoordSlot) (
   exact ⟨⟨fun _ => hA, fun _ => is_finite_basic_ext_filtration h.toExt hA⟩, height_extendedDerivation h.toExt hA⟩
 
 open Ext.TransferLemmas2 in
-theorem norm_from_zero_filtration_eq (x : PartitionPath CoordSlot) (hx : x.IsAdapted2) : norm2 (h.W.F x) = norm2 (h.A.F x) := by
+theorem norm_from_zero_filtration_eq (x : PartitionPath CoordSlot) (hx : x.IsFinitelyAdapted) : norm2 (h.W.F x) = norm2 (h.A.F x) := by
   rw [filtration_eq_of_steps h.toExt x hx, normFromZero_extendedDerivation]
 
 theorem exists_discretizeHeightBound : ∃ c : ℝ, ∀ supportedSet ≥ c, h.discretizeHeightBound supportedSet := by

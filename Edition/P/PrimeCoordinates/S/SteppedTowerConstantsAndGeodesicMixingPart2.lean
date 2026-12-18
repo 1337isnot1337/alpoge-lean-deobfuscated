@@ -100,7 +100,7 @@ structure ImportedHeightTransferSite (target3 : ResidueClosureModel p) (n : ℕ)
   φ : W.M.toSubmoduleModel.Hom target3.M.toSubmoduleModel
   size2 : ∀ S : W.M.Sub Unit, FiniteRankModel.size2 (M := target3.M) (φ.app Unit S) = FiniteRankModel.size2 S
   pushforward_action : ∀ (g : RenamingGroup) (y : W.M.F), FiniteRankModel.mapFiltration φ size2 (g • y) = g • FiniteRankModel.mapFiltration φ size2 y
-  mapAdaptedPath : ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → FiniteRankModel.mapFiltration φ size2 (W.F x) = target3.F x
+  mapAdaptedPath : ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → FiniteRankModel.mapFiltration φ size2 (W.F x) = target3.F x
   T : TowerConstants2 W n lam η
 attribute [instance] ImportedHeightTransferSite.dense
 def ImportedHeightTransferSite.shiftIncrement {target3 : ResidueClosureModel p} {n : ℕ} {lam η : ℝ} (S : ImportedHeightTransferSite target3 n lam η) (y : S.W.M.F) : target3.M.F :=

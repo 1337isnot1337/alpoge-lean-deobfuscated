@@ -57,11 +57,11 @@ private theorem integrable_weighted_signed_indicator (x y : Filtration2 L) :
   simpa only [abs_mul] using (integrable_fst_mul_snd x y).abs
 
 private theorem inner_step_sub_eq_joint_integral (x y : Filtration2 L) (a : ℝ) :
-    pairing2 (indicator2 (x.step a)) y - (if a ≤ 0 then y.mean2 else 0) = ∫ p, signedStep p.1 a * p.2 ∂jointMeasure x y := by
+    pairing2 (indicator2 (x.step a)) y - (if a ≤ 0 then y.firstMoment else 0) = ∫ p, signedStep p.1 a * p.2 ∂jointMeasure x y := by
   have int : Integrable (fun p : ℝ × ℝ => if a ≤ p.1 then p.2 else 0) (jointMeasure x y) :=
     ((integrable_snd x y).indicator (measurableSet_le (f := fun _ => a) measurable_const measurable_fst)).congr
       (.of_forall fun p => by simp [indicator])
-  rw [inner_indicator_step_eq_integral, degree_eq_integral_snd x y]
+  rw [inner_indicator_step_eq_integral, firstMoment_eq_integral_snd x y]
   split_ifs with h
   · rw [← integral_sub int (integrable_snd x y)]
     exact integral_congr_ae (.of_forall fun p => by simp [signedStep, h, sub_mul])
@@ -69,29 +69,29 @@ private theorem inner_step_sub_eq_joint_integral (x y : Filtration2 L) (a : ℝ)
     exact integral_congr_ae (.of_forall fun p => by simp [signedStep, h])
 
 theorem integrable_centered_inner_step (x y : Filtration2 L) :
-    Integrable fun a => pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.mean2 else 0 := by
+    Integrable fun a => pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.firstMoment else 0 := by
   simp only [inner_step_sub_eq_joint_integral]
   exact (integrable_weighted_signed_indicator x y).integral_prod_right
 
-theorem inner_eq_integral_centered_step (x y : Filtration2 L) : pairing2 x y = ∫ a, (pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.mean2 else 0) := by
+theorem inner_eq_integral_centered_step (x y : Filtration2 L) : pairing2 x y = ∫ a, (pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.firstMoment else 0) := by
   simp only [inner_step_sub_eq_joint_integral]
   rw [← integral_integral_swap (integrable_weighted_signed_indicator x y), inner_eq_integral_mul]
   simp only [integral_mul_const, integral_signedStep]
 
 theorem integrable_centered_val_inf_step (S : L) (x : Filtration2 L) :
     Integrable fun a => val (S ⊓ x.step a) - if a ≤ 0 then val S else 0 := by
-  simpa only [inner_indicator_indicator, degree_indicator, inf_comm S] using integrable_centered_inner_step x (indicator2 S)
+  simpa only [inner_indicator_indicator, firstMoment_indicator, inf_comm S] using integrable_centered_inner_step x (indicator2 S)
 
 theorem inner_indicator_eq_integral (S : L) (x : Filtration2 L) :
     pairing2 (indicator2 S) x = ∫ a, (val (S ⊓ x.step a) - if a ≤ 0 then val S else 0) := by
-  simpa only [inner_indicator_indicator, degree_indicator, inf_comm S, inner_comm x] using inner_eq_integral_centered_step x (indicator2 S)
+  simpa only [inner_indicator_indicator, firstMoment_indicator, inf_comm S, inner_comm x] using inner_eq_integral_centered_step x (indicator2 S)
 
 theorem dist_indicator_sq (S T : L) : dist (indicator2 S) (indicator2 T) ^ 2 = ValuedLattice.dist2 S T := by
   rw [dist_sq_eq_norm_sq_sub_inner, norm_indicator_sq, norm_indicator_sq, inner_indicator_indicator, ValuedLattice.dist_eq_val_sub_two_inf]
 
 theorem tendsto_val_step_left (x : Filtration2 L) (a : ℝ) :
     Tendsto (fun b => val (x.step b)) (𝓝[<] a) (𝓝 (val (x.step a))) := by
-  have lim := tendsto_measure_biInter_gt (μ := x.extendedGroupLaw) (a := -a) (s := fun r => Ici (-r))
+  have lim := tendsto_measure_biInter_gt (μ := x.marginalMeasure) (a := -a) (s := fun r => Ici (-r))
     (fun _ _ => measurableSet_Ici.nullMeasurableSet) (fun i j _ h => Ici_subset_Ici.2 (neg_le_neg h))
     ⟨-a + 1, by simp, measure_ne_top _ _⟩
   have e : ⋂ r > -a, Ici (-r) = Ici a := by
@@ -122,20 +122,20 @@ private theorem eq_zero_of_ae_zero_of_left_cont {f : ℝ → ℝ} (ae : f =ᵐ[v
 
 theorem inner_step_add_of_inner_add {V y z : Filtration2 L} (h : pairing2 V (y ⊞₂ z) = pairing2 V y + pairing2 V z) (a : ℝ) :
     pairing2 (indicator2 (V.step a)) (y ⊞₂ z) = pairing2 (indicator2 (V.step a)) y + pairing2 (indicator2 (V.step a)) z := by
-  obtain ⟨toLayout, hLayoutSpec⟩ : ∃ toLayout : Filtration2 L → ℝ → ℝ,
-      ∀ w b, toLayout w b = pairing2 (indicator2 (V.step b)) w - if b ≤ 0 then w.mean2 else 0 := ⟨_, fun _ _ => rfl⟩
-  have int : ∀ w, Integrable (toLayout w) := fun w => funext (hLayoutSpec w) ▸ integrable_centered_inner_step V w
-  have eq : ∀ w, ∫ b, toLayout w b = pairing2 V w := fun w => by simp only [hLayoutSpec, ← inner_eq_integral_centered_step]
-  have split : ∀ b, toLayout (y ⊞₂ z) b - (toLayout y b + toLayout z b) =
+  obtain ⟨stepIntegrand, hStepIntegrand⟩ : ∃ stepIntegrand : Filtration2 L → ℝ → ℝ,
+      ∀ w b, stepIntegrand w b = pairing2 (indicator2 (V.step b)) w - if b ≤ 0 then w.firstMoment else 0 := ⟨_, fun _ _ => rfl⟩
+  have int : ∀ w, Integrable (stepIntegrand w) := fun w => funext (hStepIntegrand w) ▸ integrable_centered_inner_step V w
+  have eq : ∀ w, ∫ b, stepIntegrand w b = pairing2 V w := fun w => by simp only [hStepIntegrand, ← inner_eq_integral_centered_step]
+  have split : ∀ b, stepIntegrand (y ⊞₂ z) b - (stepIntegrand y b + stepIntegrand z b) =
       pairing2 (indicator2 (V.step b)) (y ⊞₂ z) - (pairing2 (indicator2 (V.step b)) y + pairing2 (indicator2 (V.step b)) z) := fun b => by
-    simp only [hLayoutSpec, degree_box]
+    simp only [hStepIntegrand, firstMoment_box]
     split_ifs <;> ring
-  have hLayoutSumIntegrable : Integrable fun b => toLayout y b + toLayout z b := (int y).add (int z)
-  have zero : ∫ b, (toLayout (y ⊞₂ z) b - (toLayout y b + toLayout z b)) = 0 := by
-    rw [integral_sub (int _) hLayoutSumIntegrable, integral_add (int y) (int z), eq, eq, eq, h, sub_self]
-  have hLayoutDiffIntegrable : Integrable fun b => toLayout (y ⊞₂ z) b - (toLayout y b + toLayout z b) := (int _).sub hLayoutSumIntegrable
+  have hSumIntegrable : Integrable fun b => stepIntegrand y b + stepIntegrand z b := (int y).add (int z)
+  have zero : ∫ b, (stepIntegrand (y ⊞₂ z) b - (stepIntegrand y b + stepIntegrand z b)) = 0 := by
+    rw [integral_sub (int _) hSumIntegrable, integral_add (int y) (int z), eq, eq, eq, h, sub_self]
+  have hDiffIntegrable : Integrable fun b => stepIntegrand (y ⊞₂ z) b - (stepIntegrand y b + stepIntegrand z b) := (int _).sub hSumIntegrable
   have ae := (integral_eq_zero_iff_of_nonneg
-    (fun b => (sub_nonneg.2 (inner_box_left_of_compatible _ y z)).trans_eq (split b).symm) hLayoutDiffIntegrable).1 zero
+    (fun b => (sub_nonneg.2 (inner_add_le_inner_box _ y z)).trans_eq (split b).symm) hDiffIntegrable).1 zero
   have cont : ∀ w : Filtration2 L, Tendsto (fun b => pairing2 (indicator2 (V.step b)) w) (𝓝[<] a) (𝓝 (pairing2 (indicator2 (V.step a)) w)) :=
     fun w => ((continuous_inner2.comp (Continuous.prodMk_left w)).tendsto _).comp (tendsto_indicator_step_left V a)
   simp only [split] at ae

@@ -84,7 +84,7 @@ theorem Setup2.Has2.split {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (hreg 
     | inr α => exact hq' α
   refine Setup2.has_of_integer_lift_approx hst' hω (X := fun γ o => Split2.pairFamily Z X' γ o) (Split2.nondegenerate_pairFamily hIndep) ?_
   obtain ⟨y₀, f₀, hy₀, hf₀, hYZeroSpec, hFZeroSpec⟩ :=
-    h (fun α o => shiftByElement (w.right_independent_of_basis_change β) (Z o α) (lift2 (w.right_independent_of_basis_change β) (X' o α))) (Split2.nondegenerate_shiftByElement (w.right_independent_of_basis_change β) hIndep)
+    h (fun α o => shiftByElement (w.galoisConjugateBasis β) (Z o α) (lift2 (w.galoisConjugateBasis β) (X' o α))) (Split2.nondegenerate_shiftByElement (w.galoisConjugateBasis β) hIndep)
   have hSplitZ := Split2.entropy_and_log_card_le hZNondeg hS0.le (fun α => (hq α).1) hcard
   have hSplitXPrime := Split2.entropy_and_log_card_le hXPrimeNondeg hS0.le (fun α => (hq' α).1) hcard
   have hEntropyI : H (restrictTo I) ≤ S ^ 2 := (entropy_le_of_measurable hZNondeg.1 hDetermined).trans hSplitZ.1
@@ -100,7 +100,7 @@ theorem Setup2.Has2.split {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (hreg 
     have hSp : P ∈ w.SubFamily := hω hP
     have hSevenLeP : 7 ≤ (P : ℕ) := ω.primeGe P hP
     have hrd : ∀ x : 𝓞 L, w.primePowerReduction P n x = w.reduction_exists P hSp n x := fun x => w.prime_power_reduction_eq_of_mem hSp n x
-    have hρ : ∃ j, IsUnit (w.reduction_exists P hSp n (w.right_independent_of_basis_change β j)) := by
+    have hρ : ∃ j, IsUnit (w.reduction_exists P hSp n (w.galoisConjugateBasis β j)) := by
       obtain ⟨j, hj⟩ := w.exists_is_unit_basis_image hSp β n
       exact ⟨j, by rwa [hrd] at hj⟩
     have hScaledPrimePowLeQ : ∀ α, 4 * (((P : ℕ) ^ n : ℕ) : ℝ) * S ^ 20 ≤ q α := fun α => by
@@ -117,20 +117,20 @@ theorem Setup2.Has2.split {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (hreg 
       rw [mul_div_assoc]
       exact mul_le_mul hD (hqPrimeDivqLeTau α) (by positivity) hS0.le
     obtain ⟨Θ, thetaAux, _, _, _, _, _, _, dec, enc, F, F', Q, Q', hinj, hInjective, hDecomp, hDecompAux, hU, hPointAux, hXPoly⟩ :=
-      Split2.exists_residue_decomposition2 (w.right_independent_of_basis_change β) (w.reduction_exists P hSp n) hρ hIndep
+      Split2.exists_residue_decomposition2 (w.galoisConjugateBasis β) (w.reduction_exists P hSp n) hρ hIndep
         (fun α => ZeroEstimates.Split2.le_of_scaled_le hHundredLeS (hScaledPrimePowLeQ α)) (fun α => ZeroEstimates.Split2.le_of_scaled_le hHundredLeS (hScaledPrimePowLeQPrime α))
-    have hSplitEstimate := Split2.isResidueApprox_pairFamily (w.right_independent_of_basis_change β) (w.reduction_exists P hSp n) hDecomp hDecompAux hU hPointAux hXPoly (t := 4 * tau2 S)
+    have hSplitEstimate := Split2.isResidueApprox_pairFamily (w.galoisConjugateBasis β) (w.reduction_exists P hSp n) hDecomp hDecompAux hU hPointAux hXPoly (t := 4 * tau2 S)
       (fun α => (hPPowDivqLeTauQuarter α).trans (by linarith)) (fun α => (hPPowDivqPrimeLeTauQuarter α).trans (by linarith))
     have hSumFCondition : w.Bounds5 P n (4 * tau2 S) (fun γ => Sum.elim (fun α o => F o α) (fun α o => F' o α) γ)
         (fun γ => w.galoisIntegerLift β (Split2.pairFamily Z X' γ)) :=
       ⟨hSplitEstimate.1, fun γ => by simpa only [hrd] using hSplitEstimate.2 γ⟩
     refine ⟨_, hSumFCondition, fun hPremise => ?_⟩
     obtain ⟨-, -, htP⟩ := shift_chain_of_integer_lifts w (β := β) (by linarith) hω ha hq
-      (X := fun α o => shiftByElement (w.right_independent_of_basis_change β) (Z o α) (lift2 (w.right_independent_of_basis_change β) (X' o α))) (Split2.nondegenerate_shiftByElement (w.right_independent_of_basis_change β) hIndep)
+      (X := fun α o => shiftByElement (w.galoisConjugateBasis β) (Z o α) (lift2 (w.galoisConjugateBasis β) (X' o α))) (Split2.nondegenerate_shiftByElement (w.galoisConjugateBasis β) hIndep)
     obtain ⟨hStepAtP, hBdryTrans, hnLog, E'', hEDoublePrimeAux⟩ := htP P hP
-    obtain ⟨hSumU, hSplitAux⟩ := Split2.nondegenerate_sum_prob_bound (w.right_independent_of_basis_change β) (w.reduction_exists P hSp n) hDecomp hDecompAux hIndep hU hPointAux hXPoly
+    obtain ⟨hSumU, hSplitAux⟩ := Split2.nondegenerate_sum_prob_bound (w.galoisConjugateBasis β) (w.reduction_exists P hSp n) hDecomp hDecompAux hIndep hU hPointAux hXPoly
     have hSumGatherError : ∀ α, prob (fun o => F o α + F' o α ≠
-        w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (shiftByElement (w.right_independent_of_basis_change β) (Z o α) (lift2 (w.right_independent_of_basis_change β) (X' o α))))) ≤
+        w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (shiftByElement (w.galoisConjugateBasis β) (Z o α) (lift2 (w.galoisConjugateBasis β) (X' o α))))) ≤
         (((P : ℕ) ^ n : ℕ) : ℝ) / q α + (((P : ℕ) ^ n : ℕ) : ℝ) / q' α +
           (Fintype.card w.D : ℝ) * q' α / q α := fun α => by
       simpa only [hrd] using hSplitAux α
@@ -141,7 +141,7 @@ theorem Setup2.Has2.split {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (hreg 
       have hESumError : ∀ α, prob (fun o => E'' α o ≠ F o α + F' o α) ≤
           tau2 S + (tau2 S / 4 + tau2 S / 4 + S * tau2 S) :=
         fun α => (ZeroEstimates.Split2.mismatch_triangle (E'' α)
-          (fun o => w.primePowerReduction P n (lift2 (w.right_independent_of_basis_change β) (shiftByElement (w.right_independent_of_basis_change β) (Z o α) (lift2 (w.right_independent_of_basis_change β) (X' o α)))))
+          (fun o => w.primePowerReduction P n (lift2 (w.galoisConjugateBasis β) (shiftByElement (w.galoisConjugateBasis β) (Z o α) (lift2 (w.galoisConjugateBasis β) (X' o α)))))
           (fun o => F o α + F' o α)).trans
             (add_le_add (hEDoublePrimeAux.2 α) ((hSumGatherError α).trans (by linarith [hPPowDivqLeTauQuarter α, hPPowDivqPrimeLeTauQuarter α, hCardRatioLeSTau α])))
       have hSumUEstimate := w.toBase5.dist_conePoint_le_of_prob_ne P hStepAtP hBdryTrans hEDoublePrimeAux.1 hSumU (by positivity)
@@ -181,11 +181,11 @@ theorem Setup2.Has2.split {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (hreg 
       rw [← NNReal.coe_le_coe, hTS]; exact hBdryTrans α i μ
     have h3 := w.toBase5.dist_threshold_split_le P hSevenLeP (θ := θ) hStepAtP (fun α μ => hALeT α 0 μ) hALeT hd hZNondeg.1 hXPrimeNondeg.1 hSplitSpec hDetermined hXI hIX
       hU hη hPartitionDistLe
-      (f := fun α z => w.reduction_exists P hSp n (lift2 (w.right_independent_of_basis_change β) (z α)))
-      (f' := fun α z => w.reduction_exists P hSp n (lift2 (w.right_independent_of_basis_change β) (z α))) (τ' := tau2 S / 4) (by positivity)
+      (f := fun α z => w.reduction_exists P hSp n (lift2 (w.galoisConjugateBasis β) (z α)))
+      (f' := fun α z => w.reduction_exists P hSp n (lift2 (w.galoisConjugateBasis β) (z α))) (τ' := tau2 S / 4) (by positivity)
       (by linarith)
-      (fun α => (Split2.prob_component_ne_residue_le (w.right_independent_of_basis_change β) (w.reduction_exists P hSp n) hDecomp hPointAux α).trans (hPPowDivqLeTauQuarter α))
-      (fun α => (Split2.prob_component_ne_residue_le (w.right_independent_of_basis_change β) (w.reduction_exists P hSp n) hDecompAux hXPoly α).trans (hPPowDivqPrimeLeTauQuarter α))
+      (fun α => (Split2.prob_component_ne_residue_le (w.galoisConjugateBasis β) (w.reduction_exists P hSp n) hDecomp hPointAux α).trans (hPPowDivqLeTauQuarter α))
+      (fun α => (Split2.prob_component_ne_residue_le (w.galoisConjugateBasis β) (w.reduction_exists P hSp n) hDecompAux hXPoly α).trans (hPPowDivqPrimeLeTauQuarter α))
     have h4 : 4 * S * Fintype.card σ * hKBound6 (2 * (tau2 S / 4)) (n * Real.log P) ≤ S⁻¹ ^ 4 := by
       refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcard (by linarith)) (hSqrtTermNonneg _ _)).trans ?_
       exact scaled_entropy_error_le_inv_pow hHundredLeS (by positivity) (by linarith) hNLogPNonneg hnLog

@@ -10,7 +10,7 @@ public import P.Arithmetic.W.WittEvaluationAndDescentOperators
 public section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex pull QuantitativeInputs HasInjectivePullbackProperties)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial pull QuantitativeInputs HasInjectivePullbackProperties)
 
 section degrees
 variable {p : ℕ} [Fact p.Prime] {K L : Type} [Field K] {dep : L → ℕ} {ω : L → ℝ}
@@ -107,7 +107,7 @@ private theorem coeff_zero_pow_mem_relation_space2 {κ : Type} (r : CoordinateFa
     mem_weightAtMost_iff.2 fun a ha => (indexWeight_coeff_zero_pow_support 1 q ha).trans_le
       (by rw [Pi.one_apply]; exact_mod_cast hk)
   have hCoeffMem : (wittVariables p (fun _ : κ => 2) K q).coeff 0 ^ p ∈ weightAtLeast p _ K 1 1 :=
-    mem_weightedDegGeOne.2 fun a ha => (indexWeight_coeff_zero_pow_support 1 q ha).ge
+    mem_weightAtLeast_iff.2 fun a ha => (indexWeight_coeff_zero_pow_support 1 q ha).ge
   refine Submodule.mem_map.2 ⟨_, Submodule.mem_inf.2 ⟨hCoeffMem, hle⟩, ?_⟩
   rw [AlgHom.toLinearMap_apply, map_pow, ev_witt_variables_coeff_zero2]
 
@@ -177,7 +177,7 @@ variable [CharP K p]
 
 private theorem pull_weighted_relation_space_le [Finite ι] (hCF : wittEvalProperties) (hPullback11 : HasInjectivePullbackProperties p K 2)
     {Q κ' : Type} [Finite Q] {ρ : κ → MvPolynomial ι ℤ} {f : ι → Q} (hf : Function.Injective f)
-    {f' : κ → κ'} (hf' : Function.Injective f') (r' : CoordinateFamily p κ' (JetCoeffIndex K 2 Q))
+    {f' : κ → κ'} (hf' : Function.Injective f') (r' : CoordinateFamily p κ' (UniformCoordPolynomial K 2 Q))
     (hr' : ∀ b, r' (f' b) = aeval (fun l => wittVariables p _ K (f l)) (ρ b)) (k : ℕ) :
     (weightedRelationSpace2 p K ρ k).map (pull p K 2 f).toLinearMap ≤ relationSpace p K 2 k r' * weightAtMost p _ K 1 k := by
   have := Fintype.ofFinite ι
@@ -190,7 +190,7 @@ private theorem pull_weighted_relation_space_le [Finite ι] (hCF : wittEvalPrope
 
 private theorem lifted_coeff_zero_pow_eq_frobenius (hCF : wittEvalProperties) {d : ℕ} {ρ : κ → MvPolynomial ι ℤ}
     {E : MvPolynomial ι ℤ} {u : ι} {a e : ℕ}
-    (r' : CoordinateFamily p ((κ ⊕ Fin 2) × Fin d) (JetCoeffIndex K 2 ((ι ⊕ Fin 3) × Fin d)))
+    (r' : CoordinateFamily p ((κ ⊕ Fin 2) × Fin d) (UniformCoordPolynomial K 2 ((ι ⊕ Fin 3) × Fin d)))
     (hr' : ∀ q, r' q = aeval (fun l => wittVariables p _ K (l, q.2)) (augmentedRelations2 ρ E u a e q.1))
     (q : κ ⊕ Fin 2) (i : Fin d) :
     (r' (q, i)).coeff 0 ^ p =
@@ -201,9 +201,9 @@ private theorem lifted_coeff_zero_pow_eq_frobenius (hCF : wittEvalProperties) {d
 
 private theorem lifted_copy_relation_weight_bound [Finite ι] (hCF : wittEvalProperties) (hPullback11 : HasInjectivePullbackProperties p K 2) {d : ℕ}
     {ρ : κ → MvPolynomial ι ℤ} {E : MvPolynomial ι ℤ} {u : ι} {a e k k' : ℕ}
-    (r' : CoordinateFamily p ((κ ⊕ Fin 2) × Fin d) (JetCoeffIndex K 2 ((ι ⊕ Fin 3) × Fin d)))
+    (r' : CoordinateFamily p ((κ ⊕ Fin 2) × Fin d) (UniformCoordPolynomial K 2 ((ι ⊕ Fin 3) × Fin d)))
     (hr' : ∀ q, r' q = aeval (fun l => wittVariables p _ K (l, q.2)) (augmentedRelations2 ρ E u a e q.1))
-    (hk : k + 1 ≤ k') (i : Fin d) {Y B : JetCoeffIndex K 2 ι}
+    (hk : k + 1 ≤ k') (i : Fin d) {Y B : UniformCoordPolynomial K 2 ι}
     (hY : Y ∈ weightAtMost p _ K 1 k) (hB : B ∈ weightAtMost p _ K 1 k)
     (hK : wittEvalZeroPow p K E ^ e * (Y - wittEvalZeroPow p K (X u) ^ a * B) ∈ weightedRelationSpace2 p K ρ k) :
     wittFrobeniusSubstitution p _ K (X (.inr 1, i)) ^ e * pull p K 2 (fun l => (.inl l, i)) Y -
@@ -246,10 +246,10 @@ variable {ι κ : Type} [Finite ι] {p : ℕ} [Fact p.Prime] {K : Type} [Field K
 
 private theorem lifted_product_mem_weight_intersection (hCF : wittEvalProperties) (hPullback11 : HasInjectivePullbackProperties p K 2) {d : ℕ}
     {ρ : κ → MvPolynomial ι ℤ} {E : MvPolynomial ι ℤ} {u : ι} {a e k k' : ℕ}
-    (r' : CoordinateFamily p ((κ ⊕ Fin 2) × Fin d) (JetCoeffIndex K 2 ((ι ⊕ Fin 3) × Fin d)))
+    (r' : CoordinateFamily p ((κ ⊕ Fin 2) × Fin d) (UniformCoordPolynomial K 2 ((ι ⊕ Fin 3) × Fin d)))
     (hr' : ∀ q, r' q = aeval (fun l => wittVariables p _ K (l, q.2)) (augmentedRelations2 ρ E u a e q.1))
     (hk' : d * (e * (1 + E.totalDegree) + a + k + 1) + k + 1 ≤ k')
-    (τ : ι ⊕ Fin 3 → ℝ) (γ' γ₀ : ℝ) (Y B : Fin d → JetCoeffIndex K 2 ι)
+    (τ : ι ⊕ Fin 3 → ℝ) (γ' γ₀ : ℝ) (Y B : Fin d → UniformCoordPolynomial K 2 ι)
     (hYSpec34 : ∀ i, Y i ∈ weightAtMost p _ K (τ ∘ .inl) γ' ∧ Y i ∈ weightAtMost p _ K 1 k ∧ B i ∈ weightAtMost p _ K 1 k ∧
       wittEvalZeroPow p K E ^ e * (Y i - wittEvalZeroPow p K (X u) ^ a * B i) ∈ weightedRelationSpace2 p K ρ k)
     (hγ : d * (γ' + e * τ (.inr 1)) ≤ γ₀) :

@@ -63,7 +63,7 @@ theorem local_product_expansion_complexity (s : isBoundedDatum D R) : PointedDif
   unfold HasLocalProductExpansion
   exact predicate_bound_of_prod_unit (hcLe3 s.1) 150
 omit c
-theorem supportFiltration (g : GroundRelation F) (e : uniformPointStabilizerBound F) : LocalModels (hxPolar F) := fun D R b s l => by
+theorem supportFiltration (g : MonotoneWithAckermannLowerBound F) (e : uniformPointStabilizerBound F) : LocalModels (hxPolar F) := fun D R b s l => by
   obtain ⟨a, ha, sp⟩ := exists_bounded_affine_directions s
   choose x hx hd using fun l => (ha l).1
   choose G q μ c using fun l => forAllPeriodPoints.at e g s 12 13 (by omega) _ (hx l) (a l) (hd l) fun i =>
@@ -72,7 +72,7 @@ theorem supportFiltration (g : GroundRelation F) (e : uniformPointStabilizerBoun
   have : DomainSizeBound (hcLe3 t.1) D 0 := ⟨t⟩
   exact (bound_of_local_product_expansion c (u := (hcLe3 t.1).affineLineGrading 151) (Setup6.constantLift t.1 (a := 1) (j := 151) (by omega))
     (real_eventual_of_bound (Setup6.hundred_le_lam t.1) (local_product_expansion_complexity c t) (eventually_local_product_expansion c sp) (Setup6.A_comp_eq_add (j := 1) (k := 150)).le)
-    ((o097893 (hcLe3 t.1) _ 170).trans ((A_iterate_le_iterate g R (j := 170) (k := 40)).trans (iterate_le_of_scale_le g l)))).imp fun _ h =>
+    ((le_affineLineGrading_of_le (hcLe3 t.1) _ 170).trans ((A_iterate_le_iterate g R (j := 170) (k := 40)).trans (iterate_le_of_scale_le g l)))).imp fun _ h =>
       ⟨h.1, h.2.1, fun x m => h.2.2 x (boundedSet_mono (J.ground_iterate_mono_count g (a := 0) (by omega) R) m)⟩
 
 end PureShimuraBounds2.ValuationMatrixBounds.LocalMatrixProducts

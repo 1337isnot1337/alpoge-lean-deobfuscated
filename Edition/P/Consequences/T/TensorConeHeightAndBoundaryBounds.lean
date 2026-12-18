@@ -18,7 +18,7 @@ variable {S : Type} [Fintype S] [DecidableEq S] {r : ℕ} {F : Type} [Field F] [
 theorem log_height_le_tensor_cone (z : Fin (r + 1) → F) (c : S → F) : logHeight z ≤ logHeight (extendedCoordinates2 z c) := by
   have h : z = extendedCoordinates2 z c ∘ fun l => leadingCoefficientSpace S r (l, none) := by
     funext l
-    simp [extendedCoordinates2, mul_vec_eq_of_cm_fixed_torsion]
+    simp [extendedCoordinates2, extendedCoeffFactor]
   calc logHeight z = logHeight (extendedCoordinates2 z c ∘ fun l => leadingCoefficientSpace S r (l, none)) := congrArg _ h
     _ ≤ logHeight (extendedCoordinates2 z c) := logHeight_comp_le _ _
 
@@ -55,29 +55,29 @@ private theorem exists_large_factor_of_new_boundary {k : Type} [Field k] {ι ι'
     ext j'
     simp [liftedLambda, ho]
   obtain ⟨j, hj⟩ := hY _ hLambdaNoneEmpty
-  have hNoneEqOne : mul_vec_eq_of_cm_fixed_torsion c (none : ExtendedCoeffIndex S) = 1 := rfl
+  have hNoneEqOne : extendedCoeffFactor c (none : ExtendedCoeffIndex S) = 1 := rfl
   simp only [extendedCoordinates2, Equiv.symm_apply_apply, hNoneEqOne, mul_one, map_mul] at hj
-  have hOneLtPlaceValue : 1 < w (mul_vec_eq_of_cm_fixed_torsion c ((leadingCoefficientSpace S r).symm j).2) := by
+  have hOneLtPlaceValue : 1 < w (extendedCoeffFactor c ((leadingCoefficientSpace S r).symm j).2) := by
     by_contra h
     push_neg at h
     have := mul_le_mul (hmax ((leadingCoefficientSpace S r).symm j).1) h (by positivity) (by positivity)
     linarith
   generalize ((leadingCoefficientSpace S r).symm j).2 = κ at hOneLtPlaceValue
   rcases κ with _ | ⟨s, t⟩
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
+  · simp [extendedCoeffFactor] at hOneLtPlaceValue
   refine ⟨s, ?_⟩
   fin_cases t
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
+  · simp [extendedCoeffFactor] at hOneLtPlaceValue
     exact Or.inl hOneLtPlaceValue
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
+  · simp [extendedCoeffFactor] at hOneLtPlaceValue
     exact Or.inr (Or.inl (by simpa using hOneLtPlaceValue))
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
+  · simp [extendedCoeffFactor] at hOneLtPlaceValue
     have hle := FinitePlace.add_le w 1 (-c s)
     rw [← sub_eq_add_neg, map_one, map_neg_eq_map] at hle
     rcases lt_max_iff.1 (lt_of_lt_of_le hOneLtPlaceValue hle) with h | h
     · exact absurd h (lt_irrefl 1)
     · exact Or.inl h
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
+  · simp [extendedCoeffFactor] at hOneLtPlaceValue
     exact Or.inr (Or.inr (by simpa using hOneLtPlaceValue))
 
 private theorem boundary_sum_le_of_height_cover {ι : Type} [Fintype ι] (TargetPred BasePred : FinitePlace F → Prop)
@@ -170,7 +170,7 @@ theorem boundary_count_tensor_cone_le {k : Type} [Field k] {ι ι'' : Type} {ρ 
     obtain ⟨j, hj⟩ := hw _ h1
     refine ⟨leadingCoefficientSpace S r (j, none), ?_⟩
     simp only [extendedCoordinates2, Equiv.symm_apply_apply, h2]
-    simpa [mul_vec_eq_of_cm_fixed_torsion] using hj
+    simpa [extendedCoeffFactor] using hj
   rw [LocalHeightEstimates.boundary_count_eq_sum_finite_places ω', LocalHeightEstimates.boundary_count_eq_sum_finite_places ω]
   refine boundary_sum_le_of_height_cover (fun w => ∀ o, ω'.Λ o = ∅ → ∃ j, w (extendedCoordinates2 z c o) < w (extendedCoordinates2 z c j))
     (fun w => ∀ o, ω.Λ o = ∅ → ∃ j, w (z o) < w (z j))

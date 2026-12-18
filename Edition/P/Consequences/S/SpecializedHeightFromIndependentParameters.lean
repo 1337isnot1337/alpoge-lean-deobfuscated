@@ -47,7 +47,7 @@ theorem is_algebraic_of_independent_family (P : Pair) {ρ : Fin P.n → P.K} (h�
   by_contra h
   have h' : AlgebraicIndependent ℚ (fun o : Option (Fin P.n) => o.elim y ρ) :=
     AlgebraicIndependent.option_iff.2 ⟨hρ, h⟩
-  exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _
+  exact Northcott3.not_alg_indep_of_derivation_basis P.basisOfQDerivations _
     (h'.comp (finSuccEquiv P.n) (finSuccEquiv P.n).injective)
 
 theorem exists_polynomial_coeff_relation {K : Type} [Field K] [CharZero K] {n : ℕ} (ρ : Fin n → K) {y : K}

@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 80000
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation PureShimuraBounds2 PureShimuraBounds2.WeightedTensor
 variable [Sc] {D : Datum2}
 omit [Sc] in
@@ -22,7 +22,7 @@ theorem exists_small_prime_torsion_values (h : hasBoundedFullSymmetricFrame D) :
   have p := fun R => PureShimuraBounds2.W.exists_padic_torsion_values_of_frame (D := D) (R := R) K.everyAtom.complex_equivalence_extension K.everyAtom.complex_fiber_witnesses K.everyAtom.coordinate_height_transfer K.everyAtom.kerFixedField K.everyAtom.algebraic_height_properties
   refine ExponentVector.ofA (j := 74) ?_ fun R b s => p R b s.1 (abs_structureConst_le s) h
   obtain ⟨H, e⟩ := (Set.finite_range fun p : _ × _ × _ => (D.L.c p.1 p.2.1 p.2.2).natAbs).bddAbove
-  exact (p (65536 + D.n + H) (by unfold PureShimuraBounds2.ContainsSpecialLinear2; omega) (by omega)
+  exact (p (65536 + D.n + H) (by unfold PureShimuraBounds2.ScaleAtLeast65536; omega) (by omega)
     (abs_structureConst_le ⟨show D.n ≤ _ by omega, fun i j k => le_add_left (e ⟨(i, j, k), rfl⟩)⟩) h).imp fun _ => And.right
 theorem word_bound_le_ackermann {n r R : ℕ} (a : n ≤ R) (b : r ≤ R) : PureShimuraBounds2.W.slack n R + n * n + n.factorial * r ^ n ≤ PortIndex 99 R := by
   have x : ∀ {m}, m ≤ R → Control (Condition R) (Condition m) 0 := fun l => ⟨fun _ e => l.trans e⟩
@@ -39,4 +39,4 @@ theorem effective_adic_degree_bound {r : ℕ} [Fact r.Prime] {Z₀} (h₀ : hBet
     hBetaLe5 D' (K := ℚ_[r]) Z ∧ ν 1 1 ∧ (∀ g a k b, ν g a → ν k b → ν (g * k) (a * b)) ∧
     (∀ i j, i ≠ j → ∀ t : ℚ_[r], ‖t‖ ≤ r → ν (adExp D' (t • Z i j)) (2 ^ c)) ∧ ∀ g a, ν g a → ‖g‖ ≤ a * (X + 2) ^ c :=
   .of_dist_le2 (exists_uniform_const h₀) fun R s => (PureShimuraBounds2.W.exists_uniform_const h₀ (abs_structureConst_le s.1) hz).imp fun c h => ⟨h.1.trans (word_bound_le_ackermann s.1.1 s.2), h.2⟩
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

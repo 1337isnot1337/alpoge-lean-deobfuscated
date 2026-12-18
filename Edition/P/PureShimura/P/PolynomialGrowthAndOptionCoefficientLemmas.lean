@@ -9,7 +9,7 @@ import P.PureShimura.B.BoundedIntegralityClosureProperties
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
 
 theorem eval_coeff_zero_option_equiv {τ : Type} (H : MvPolynomial (Option τ) ℂ) (x : τ → ℂ) :
@@ -66,10 +66,10 @@ theorem Place2.pow {f : ℝ → ℝ} (hf : Place2 f) (n : ℕ) : Place2 fun x =>
   exact Place2.of_dist_le2 (c * n) fun x hx => by rw [abs_pow, pow_mul]; exact pow_le_pow_left₀ (abs_nonneg _) (a x hx) n
 theorem exists_uniform_of_eventually_forall_le {P : ℕ → ℕ → Prop} (h : ∀ e, ∀ᶠ c in atTop, P e c) (n : ℕ) : ∃ c, ∀ e ≤ n, P e c := by
   exact ((eventually_all_finite (Set.finite_le_nat n)).2 fun e _ => h e).exists
-theorem isBoundedAlgebraic_of_pow {B : ℝ} {x : ℂ} {n : ℕ} (n0 : 0 < n) (importedConstantZero : 0 ≤ B) (h : IsBoundedAlgebraic B (x ^ n)) : IsBoundedAlgebraic B x := by
+theorem isBoundedAlgebraic_of_pow {B : ℝ} {x : ℂ} {n : ℕ} (n0 : 0 < n) (hBNonneg : 0 ≤ B) (h : IsBoundedAlgebraic B (x ^ n)) : IsBoundedAlgebraic B x := by
   refine ⟨h.1.of_pow n0, fun σ => ?_⟩
   rcases le_total ‖σ x‖ 1 with a | a
-  · exact a.trans (Real.one_le_exp importedConstantZero)
+  · exact a.trans (Real.one_le_exp hBNonneg)
   · exact (le_self_pow₀ a n0.ne').trans (by simpa using h.2 σ)
 theorem span_products_mul_bounded2 {A κ : Type} [Fintype κ] {X : Set A} {B B' : ℝ} {k : ℕ} {a : A → ℂ} {b : A → κ → ℂ} (h : IntegralBoundedRelation X B k a b) {d : ℂ}
     (hd : IsBoundedAlgebraic B' d) : IntegralBoundedRelation X (B + B') k (fun y => d * a y) b := by
@@ -104,7 +104,7 @@ theorem empty2 {𝔄 : Type} [CommRing 𝔄] [Algebra ℂ 𝔄] (𝔞 : Ideal �
     (hs : ∀ j : Fin e, s j.succ ∈ 𝔞) (hp : eval (fun o : Option _ => o.elim 0 (Fin.cons 1 0 : Fin (e + 1) → ℂ)) H ≠ 0) {x : 𝔄}
     (hx : x ∈ Ideal.span (Set.range s)) : x ^ (n * k) ∈ 𝔞 := by
   obtain ⟨c, rfl⟩ := Ideal.mem_span_range_iff_exists_fun.1 hx
-  have h1 := estimates6.scale_transfer_props (algebraMap ℂ (𝔄 ⧸ 𝔞)) m.hom (Ideal.Quotient.mk 𝔞 (s 0)) fun o =>
+  have h1 := estimates6.eval2_pow_mul_of_isWeightedHomogeneous (algebraMap ℂ (𝔄 ⧸ 𝔞)) m.hom (Ideal.Quotient.mk 𝔞 (s 0)) fun o =>
     Algebra.ofId ℂ (𝔄 ⧸ 𝔞) (o.elim 0 (Fin.cons 1 0 : Fin (e + 1) → ℂ))
   have h2 := (comp_aeval_apply _ (Ideal.Quotient.mkₐ ℂ 𝔞) H).symm.trans ((congrArg _ h).trans (map_zero _))
   rw [← aeval_def, ← aeval_def, ← comp_aeval_apply, (congrArg (fun x => aeval x H) (funext fun o => ?_)).trans h2, eq_comm,
@@ -115,4 +115,4 @@ theorem empty2 {𝔄 : Type} [CommRing 𝔄] [Algebra ℂ 𝔄] (𝔞 : Ideal �
     · simp [Ideal.Quotient.eq_zero_iff_mem.2 ha]
     · cases j using Fin.cases <;> simp [Ideal.Quotient.eq_zero_iff_mem.2 (hs _)]
 
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

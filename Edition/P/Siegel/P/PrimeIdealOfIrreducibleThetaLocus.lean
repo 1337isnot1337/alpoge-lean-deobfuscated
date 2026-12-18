@@ -44,14 +44,14 @@ private theorem vanishingIdeal_image_isPrime (hSum8 : hLambdaBounds) (hSpec12 : 
     have hcover : W ⊆ {τ ∈ siegelProof g | F τ = 0} ∪ {τ ∈ siegelProof g | F' τ = 0} := by
       intro τ hτ
       have hTauMem : τ ∈ siegelProof g := by rw [hSGen] at hτ; exact hτ.1
-      have hsym : sym (projective_chart_result_of_embedding τ) = τ := ((hSum8 g).1 τ hTauMem)
-      have hChartMem : projective_chart_result_of_embedding τ ∈ heightSubmodule g := by show sym (projective_chart_result_of_embedding τ) ∈ siegelProof g; rw [hsym]; exact hTauMem
+      have hsym : sym (upperTriangularCoords τ) = τ := ((hSum8 g).1 τ hTauMem)
+      have hChartMem : upperTriangularCoords τ ∈ heightSubmodule g := by show sym (upperTriangularCoords τ) ∈ siegelProof g; rw [hsym]; exact hTauMem
       by_contra hcon
       simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_and] at hcon
       obtain ⟨hInSet3, hfne⟩ := (hFf _ hChartMem).1 (by rw [hsym]; exact hcon.1 hTauMem)
       obtain ⟨-, hSymmetryConsequence⟩ := (hFamilySpec6 _ hChartMem).1 (by rw [hsym]; exact hcon.2 hTauMem)
       have := (MvPolynomial.mem_vanishingIdeal_iff.1 hff') _
-        ⟨projective_chart_result_of_embedding τ, ⟨hInSet3, by rw [hsym]; exact hτ⟩, rfl⟩
+        ⟨upperTriangularCoords τ, ⟨hInSet3, by rw [hsym]; exact hτ⟩, rfl⟩
       rw [map_mul, mul_eq_zero] at this
       exact this.elim hfne hSymmetryConsequence
     have hmem : ∀ (G : CoordinateFamily g → ℂ) (p : MvPolynomial (Option (LayeredIndex g M)) ℂ),
@@ -97,14 +97,14 @@ private theorem mem_image_of_vanishing {c : ℝ} {𝒯 : Finset (Finset (Layered
   have hcard : T.card = 4 ^ g := hB.card T hT
   have h1 : x (some c₀) = 1 := by
     have := hx (MvPolynomial.X (some c₀) - 1) fun v hWitness => by
-      simp [thetaCoordinates3, ratio_const_of_sq_eq, hWitness.2.1]
+      simp [thetaCoordinates3, valueRatio, hWitness.2.1]
     simpa [sub_eq_zero] using this
   have h2 : x none * ∏ i ∈ T, x (some i) = 1 := by
     have := hx (MvPolynomial.X none * ∏ i ∈ T, MvPolynomial.X (some i) - 1) fun v hWitness => by
       obtain ⟨-, hn, hχ⟩ := hWitness
       unfold ratIndicator at hχ
       simp only [map_sub, map_mul, map_prod, MvPolynomial.eval_X, map_one, thetaCoordinates3, Option.elim_none,
-        Option.elim_some, ratio_const_of_sq_eq, ratIndicator]
+        Option.elim_some, valueRatio, ratIndicator]
       rw [Finset.prod_div_distrib, Finset.prod_const, hcard]
       field_simp
       ring
@@ -113,24 +113,24 @@ private theorem mem_image_of_vanishing {c : ℝ} {𝒯 : Finset (Finset (Layered
     rw [h, mul_zero] at h2
     exact zero_ne_one h2
   have hHomogVanish : ∀ (k : ℕ) (Q : MvPolynomial (LayeredIndex g M) ℂ), Q.IsHomogeneous k →
-      (∀ τ ∈ siegelProof g, MvPolynomial.eval (bound_of_combined_polynomial_families M τ) Q = 0) →
+      (∀ τ ∈ siegelProof g, MvPolynomial.eval (thetaConstantAtLevel M τ) Q = 0) →
       MvPolynomial.eval (fun i => x (some i)) Q = 0 := by
     intro k Q hQ hQVanish
     have := hx (MvPolynomial.rename some Q) fun v hWitness => by
       rw [MvPolynomial.eval_rename]
-      have hCoordEq : thetaCoordinates3 M c₀ T v ∘ some = (bound_of_combined_polynomial_families M (sym v) c₀)⁻¹ • bound_of_combined_polynomial_families M (sym v) := by
+      have hCoordEq : thetaCoordinates3 M c₀ T v ∘ some = (thetaConstantAtLevel M (sym v) c₀)⁻¹ • thetaConstantAtLevel M (sym v) := by
         funext i
-        simp [thetaCoordinates3, ratio_const_of_sq_eq, div_eq_inv_mul]
+        simp [thetaCoordinates3, valueRatio, div_eq_inv_mul]
       rw [hCoordEq, eval_smul_of_homogeneous34 hQ, hQVanish _ hWitness.1, mul_zero]
     rw [MvPolynomial.eval_rename] at this
     exact this
   obtain ⟨τ, hτ, s, hs, hImageEq⟩ := hB.image (fun i => x (some i)) ⟨T, hT, hProdNeZero⟩ hHomogVanish
-  have hsym : sym (projective_chart_result_of_embedding τ) = τ := (hSum8 g).1 τ hτ
-  have hyi : ∀ i, x (some i) = s * bound_of_combined_polynomial_families M τ i := fun i => congrFun hImageEq i
-  have hn : bound_of_combined_polynomial_families M τ c₀ = s⁻¹ := eq_inv_of_mul_eq_one_right (by rw [← hyi]; exact h1)
+  have hsym : sym (upperTriangularCoords τ) = τ := (hSum8 g).1 τ hτ
+  have hyi : ∀ i, x (some i) = s * thetaConstantAtLevel M τ i := fun i => congrFun hImageEq i
+  have hn : thetaConstantAtLevel M τ c₀ = s⁻¹ := eq_inv_of_mul_eq_one_right (by rw [← hyi]; exact h1)
   have hχ : ∏ i ∈ T, x (some i) = s ^ 4 ^ g * ratIndicator M T τ := by
     simp only [hyi, Finset.prod_mul_distrib, Finset.prod_const, hcard, ratIndicator]
-  refine ⟨projective_chart_result_of_embedding τ, ⟨by show sym (projective_chart_result_of_embedding τ) ∈ siegelProof g; rw [hsym]; exact hτ, ?_, ?_⟩, ?_⟩
+  refine ⟨upperTriangularCoords τ, ⟨by show sym (upperTriangularCoords τ) ∈ siegelProof g; rw [hsym]; exact hτ, ?_, ?_⟩, ?_⟩
   · rw [hsym, hn]
     exact inv_ne_zero hs
   · rw [hsym]
@@ -143,7 +143,7 @@ private theorem mem_image_of_vanishing {c : ℝ} {𝒯 : Finset (Finset (Layered
       simp only [thetaCoordinates3, Option.elim_none, hsym]
       rw [hn, eq_inv_of_mul_eq_one_left h2, hχ, inv_pow, mul_inv, div_eq_mul_inv]
     | some i =>
-      simp only [thetaCoordinates3, Option.elim_some, ratio_const_of_sq_eq, hsym, hn]
+      simp only [thetaCoordinates3, Option.elim_some, valueRatio, hsym, hn]
       rw [div_inv_eq_mul, mul_comm, ← hyi]
 
 theorem prime_ideal_realization : PrimeIdealRealizationFromInputs := by

@@ -39,7 +39,7 @@ theorem eventual_eq_of_bounded_slope_error {l : ℕ → ℕ} {g n D e : ℕ} {c 
   rw [mul_add] at this
   omega
 
-theorem eventually_finrank_pole_space [PerfectField k] (c : CellDecomposition) (s : WittWeightAtLeast) (i : IdealPoleDimensionFormula) (h : IsGenusGapAlgebra g A)
+theorem eventually_finrank_pole_space [PerfectField k] (c : CellDecomposition) (s : PolePowerDimensionEstimate) (i : IdealPoleDimensionFormula) (h : IsGenusGapAlgebra g A)
     (hn : IsIntegrallyClosed A) (hι : ∀ a, j (ι a) = a) (hK : ∀ f, ∃ a b : A, b ≠ 0 ∧ f * ι b = ι a) {φ : K}
     (hφ : Transcendental k φ) [FiniteDimensional k⟮φ⟯ K] :
     ∀ᶠ m in atTop, finrank k (polePowerSpace k φ m) + g = m * finrank k⟮φ⟯ K + 1 := by

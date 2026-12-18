@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.U.isDefinedAtLevel
 open MvPolynomial PureShimuraBounds2.K Set
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm GaloisRelated)
 open PureShimura2.HasLocalProductExpansion (eval_smul_of_isHomogeneous11)
 variable {B κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set B} {θ : B → κ → ℂ} {θ' : B → κ' → ℂ} {R : ℕ}
@@ -72,7 +72,7 @@ theorem cutOut_over_subfield_of_stable (dq : Siegel2.uniformHeightOrSubspace.gal
   obtain ⟨⟨n, l, w⟩, -⟩ := a P p
   exact (Submodule.span_le (p := LinearMap.ker (aeval (θ y)).toLinearMap)).2 (fun Q q => u.2 Q ⟨⟨⟨n, l, q.1⟩, q.2.1⟩, q.2.2⟩)
     (dq B κ V θ K c k n P w fun x m => (e.le m).2 P p)
-theorem exists_countable_field_bounded (fl : boundedPrimitiveElementStatement) (b : ContainsSpecialLinear2 R) : ∃ K, FinitelyGeneratedOfDegree2 (A 1 R) K ∧ Countable K.toSubfield ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K := by
+theorem exists_countable_field_bounded (fl : boundedPrimitiveElementStatement) (b : ScaleAtLeast65536 R) : ∃ K, FinitelyGeneratedOfDegree2 (A 1 R) K ∧ Countable K.toSubfield ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K := by
   obtain ⟨-, -, ζ, ⟨P, p0, p1, -, p2⟩, i, e, -⟩ := fl R {z | flagWeightsSatisfy R z} b fun _ => id
   have j : IsIntegral (IntermediateField.adjoin ℚ (range (Fin.elim0 : Fin 0 → ℂ))) ζ := i.tower_top
   refine ⟨_, ⟨0, Fin.elim0, IntermediateField.adjoin _ {ζ}, algebraicIndependent_empty_type,
@@ -93,7 +93,7 @@ theorem slot_degree_mono (k x : ℕ) : slotDegree k x ≤ ack 4 (x + k) := by
     rw [← add_assoc, show ack 4 (x + k + 1) = ack 3 (ack 4 (x + k)) from ack_succ_succ 3 _, ack_three, pow_add, slotDegree]
     omega
 
-variable (b : ContainsSpecialLinear2 R) (c : Fintype.card κ ≤ R) (c' : Fintype.card κ' ≤ R)
+variable (b : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (c' : Fintype.card κ' ≤ R)
 include b c c'
 theorem scaledThetaPairs_swap (g : coeffBound2 R (scaledThetaPairs X θ θ')) : coeffBound2 (A 9 R) (scaledThetaPairs X θ' θ) := by
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ) 0 := ⟨c⟩
@@ -123,7 +123,7 @@ theorem eval_eq_zero_of_homogeneous_vanishing (v : IsCutOutByHomogeneousEquation
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ') 0 := ⟨c'⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) g).comp
   have i := ((defectIdeal ((κ → Fin (R + 1)) → (κ → Fin (R + 1)) → ℂ) κ' _ (fun p => ∃ z : κ → ℂ, scaledThetaPairs X θ θ' (z, p.2) ∧
-    ∀ l, ∑ m, p.1 l m * ∏ i, z i ^ (m i : ℕ) = 0) a ((hcLe3 b).exists_model_with_given_periods 23) (o097893 _ _ _) (o097893 _ _ _) (predicate_bound_at_level (hcLe3 b) 23)).2 _ (mem_insert _ _)).1
+    ∀ l, ∑ m, p.1 l m * ∏ i, z i ^ (m i : ℕ) = 0) a ((hcLe3 b).exists_model_with_given_periods 23) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (predicate_bound_at_level (hcLe3 b) 23)).2 _ (mem_insert _ _)).1
   have q : ∀ y ∈ X, ∀ s : ℂ, s ≠ 0 → ((∀ l, ∑ m, a l m * ∏ i, (s • θ y) i ^ (m i : ℕ) = 0) ↔ y ∈ V) := fun y u s s0 => by
     rw [r, forall_mem_image, e]
     refine (forall₂_congr fun P p => ?_).trans (and_iff_right u).symm

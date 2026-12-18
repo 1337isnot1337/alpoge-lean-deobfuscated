@@ -1,7 +1,7 @@
 /- Reading edition
-Instantiates imported specification lemmas for each explicit constant function, deriving
-Szpiro, j-invariant height, generalised Szpiro and abelian-side bounds from the
-corresponding constant facts.
+Substitutes explicit constants into the integer and number-field inequalities for
+Hall, Szpiro, heights and periods. The number-field abc variant also yields bounds
+for unit equations, generalized Fermat, Thue–Mahler and related equations.
 -/
 
 import P.Arithmetic.E.ExplicitTowerConstantsPrimitiveRecursive
@@ -36,15 +36,15 @@ theorem imported_bound_variant : PeriodLowerBound (periodConstant ImportedConsta
 theorem imported_bound_closing : DivisorCountBound (divisorCountConstant ImportedConstants.importedIntegerConstant) :=
   corollary_of_augmented_shared_input _ ImportedConstants.natural_inequality_holds
 
-theorem integer_constant_pair :
+theorem field_szpiro_and_j_height_bounds :
     FieldSzpiroBound (jHeightConstant ImportedConstants.abcVariantConstant) ∧ FieldJHeightBound (jHeightConstant ImportedConstants.abcVariantConstant) :=
   corollary_of_reused_input _ ImportedConstants.abc_variant_holds
 
-theorem integer_constant_secondary :
+theorem field_naive_and_faltings_height_bounds :
     FieldNaiveHeightBound (jHeightConstant ImportedConstants.abcVariantConstant) ∧ FieldFaltingsHeightBound (faltingsFieldConstant ImportedConstants.abcVariantConstant) :=
   corollary_of_specialized_input _ ImportedConstants.abc_variant_holds
 
-theorem integer_constant_tail : GoodReductionJHeightBound (goodReductionConstant ImportedConstants.abcVariantConstant) :=
+theorem good_reduction_j_height_bound : GoodReductionJHeightBound (goodReductionConstant ImportedConstants.abcVariantConstant) :=
   joint_corollary_of_reused_input _ ImportedConstants.abc_variant_holds
 
 theorem importedFieldBounds :
@@ -57,44 +57,44 @@ theorem generalised_and_secondary_sharp :
       FieldFaltingsHeightDiscrTermBound (faltingsFieldDiscrConstant ImportedConstants.importedSharpConstant) :=
   corollary_of_supporting_input _ ImportedConstants.sharp_inequality_holds
 
-theorem abelian_degree_spec :
+theorem unit_equation_family_spec :
     ReciprocalBoundConsequences.unitEquationFamily (ReciprocalBoundConsequences.unitBound ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.unit_bound_valid ImportedConstants.abc_variant_holds
 
-theorem abelian_height_spec :
+theorem two_root_superelliptic_family_spec :
     ReciprocalBoundConsequences.twoRootSuperellipticFamily (ReciprocalBoundConsequences.quarterBound ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.quarter_bound_valid ImportedConstants.abc_variant_holds
 
-theorem abelian_base_spec :
+theorem generalized_fermat_family_spec :
     ReciprocalBoundConsequences.generalizedFermatFamily (ReciprocalBoundConsequences.fiftiethBound ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.fiftieth_bound_valid ImportedConstants.abc_variant_holds
 
-theorem abelian_count_spec :
+theorem hyperelliptic_family_spec :
     ReciprocalBoundConsequences.hyperellipticFamily (ReciprocalBoundConsequences.iteratedUnitBound ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.iterated_unit_bound_valid ImportedConstants.abc_variant_holds
 
-theorem abelian_cover_spec :
+theorem superelliptic_family_spec :
     ReciprocalBoundConsequences.superellipticFamily (ReciprocalBoundConsequences.derivedQuarterBound ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.derived_quarter_bound_valid ImportedConstants.abc_variant_holds
 
-theorem abelian_step_spec :
+theorem elliptic_integral_point_spec :
     ReciprocalBoundConsequences.ellipticIntegralPointConst (ReciprocalBoundConsequences.specializedUnitBound ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.specialized_unit_bound_valid ImportedConstants.abc_variant_holds
 
-theorem abelian_iterate_spec :
+theorem thue_mahler_family_spec :
     ReciprocalBoundConsequences.thueMahlerFamily (ReciprocalBoundConsequences.thueMahlerConst ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.thueMahler_family_of_heightConductor ImportedConstants.abc_variant_holds
 
-theorem abelian_bound_spec :
+theorem thue_int_family_spec :
     ReciprocalBoundConsequences.thueIntFamily (ReciprocalBoundConsequences.primarySequenceBound ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.primary_sequence_bound_valid ImportedConstants.abc_variant_holds
 
-theorem abelian_jump_spec :
+theorem thue_mahler_int_family_spec :
     ReciprocalBoundConsequences.thueMahlerIntFamily (ReciprocalBoundConsequences.companionSequenceBound ImportedConstants.abcVariantConstant) :=
   ReciprocalBoundConsequences.companion_sequence_bound_valid ImportedConstants.abc_variant_holds
 
-theorem abelian_final_spec :
-    ReciprocalBoundConsequences.perfectPowerFamily (ReciprocalBoundConsequences.heightBound2 ImportedConstants.abcVariantConstant) :=
-  ReciprocalBoundConsequences.height_bound_valid ImportedConstants.abc_variant_holds
+theorem perfect_power_family_spec :
+    ReciprocalBoundConsequences.perfectPowerFamily (ReciprocalBoundConsequences.powerExponentBound ImportedConstants.abcVariantConstant) :=
+  ReciprocalBoundConsequences.power_exponent_bound_valid ImportedConstants.abc_variant_holds
 
 end ArithmeticCore.Effective.ImportedConstantSpecs

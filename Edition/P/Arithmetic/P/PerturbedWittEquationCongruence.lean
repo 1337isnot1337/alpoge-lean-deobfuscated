@@ -8,7 +8,7 @@ import P.Arithmetic.P.PerturbedWittEvaluationReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 namespace PerturbedEquationReduction
@@ -230,7 +230,7 @@ omit [Fact p.Prime] in
 private theorem ev_sub_ev_mem_of_coeff_sub_mem {Γ T : ℕ} {K S κ ν : Type} [Field K] [CommRing S] [Algebra K S]
     (a b : CoordinateFamily p ν (CoordPolynomial S fun _ : κ => m + 1))
     (h : ∀ i, ∀ j ≤ m, (a i).coeff j - (b i).coeff j ∈ highIndexIdeal2 p m Γ T κ S)
-    (M : JetCoeffIndex K (m + 1) ν) :
+    (M : UniformCoordPolynomial K (m + 1) ν) :
     ev K _ a M - ev K _ b M ∈ highIndexIdeal2 p m Γ T κ S := by
   have hab : (fun v : CoordIndex fun _ : ν => m + 1 => (a v.1.1).coeff v.1.2) =
       (fun v => (b v.1.1).coeff v.1.2) + fun v => (a v.1.1).coeff v.1.2 - (b v.1.1).coeff v.1.2 := by

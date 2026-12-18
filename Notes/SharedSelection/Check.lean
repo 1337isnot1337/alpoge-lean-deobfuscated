@@ -35,7 +35,7 @@ theorem uniform_eq :
 
 /-- The terminal test is exactly the vanishing condition in the library. -/
 theorem prime_eq :
-    @ArithmeticCore.PrimeSelectionBound = @PrimeSelection WeightedPoint.terminalVanishing := rfl
+    @ArithmeticCore.PrimeSelectionVanishing = @PrimeSelection WeightedPoint.terminalVanishing := rfl
 
 /-- The four inputs to the height bound occur in the same order. -/
 theorem envelope_eq :

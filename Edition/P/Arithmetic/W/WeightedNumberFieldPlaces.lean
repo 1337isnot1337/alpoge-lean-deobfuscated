@@ -9,7 +9,7 @@ public import P.Arithmetic.E.EvaluationRatioHeightInputs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.heightBound29.NumberFieldPlaces
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces
 open NumberField Module ArithmeticCore.V StatementData
 
 section Values
@@ -176,4 +176,4 @@ theorem weighted_sum_infinite_const (T : Finset (FinitePlace F)) (c : ℝ) :
 
 end Sums
 
-end ArithmeticCore.hData34.heightBound29.NumberFieldPlaces
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces

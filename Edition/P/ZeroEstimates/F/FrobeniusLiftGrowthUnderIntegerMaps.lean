@@ -153,7 +153,7 @@ theorem growth_frobenius_inf_comap_le_dim {A : ArithmeticModel} (P : Nat.Primes)
   set K : A.M.Sub (ι ⊕ κ) := S.blockSum ⊤ ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ u') ⊥ with hK
   have hA := growth_map_frobenius_lift_le_dim P (projLeft ι κ) K
   have hLiftEq5 : A.placeImage P K = (A.placeImage P S).blockSum (T.o.pow κ) ⊓ SubmoduleModel.Sub.comap2 u' ⊥ := by
-    rw [hK, show S.blockSum ⊤ ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ u') ⊥ = ArithmeticModel.nsmul_eq_zero_of_mem_kernel u' (S.blockSum ⊤) from rfl,
+    rw [hK, show S.blockSum ⊤ ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ u') ⊥ = ArithmeticModel.infKer u' (S.blockSum ⊤) from rfl,
       ArithmeticModel.lift_kernel P u' _, A.blockSum3, ArithmeticModel.lift_top2]
   have h1 : A.placeImage P S ⊓ (T.scale2 1 (T.o.pow κ)).comap2 t ≤ (A.placeImage P K).map (projLeft ι κ) := by
     letI : Module ℤ T.W := T.mod

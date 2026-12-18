@@ -13,7 +13,7 @@ public import P.Auxiliary.L.LocalLawsAndBoxCouplings
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 section ImportedGeneralCase
 variable {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α] [DiscreteMeasurableSpace β]
@@ -103,14 +103,14 @@ theorem tvDist_skew_prod_le [Countable α] [Countable β] (p p' : Measure α) (q
       simp
     rw [e, ← lintegral_add_left Measurable.of_discrete]
     refine lintegral_mono fun v => ?_
-    by_cases hWitness : v ∈ badLocus
-    · simp only [Set.indicator_of_mem hWitness, Pi.one_apply]
+    by_cases hvBad : v ∈ badLocus
+    · simp only [Set.indicator_of_mem hvBad, Pi.one_apply]
       exact prob_le_one.trans (le_add_left le_add_self)
-    · have h1 := (abs_sub_le_iff.1 ((abs_sub_le_total_variation (p.map (f v)) p' ((fun x => (x, v)) ⁻¹' A)).trans (h v hWitness))).1
+    · have h1 := (abs_sub_le_iff.1 ((abs_sub_le_total_variation (p.map (f v)) p' ((fun x => (x, v)) ⁻¹' A)).trans (h v hvBad))).1
       rw [map_measureReal_apply Measurable.of_discrete MeasurableSet.of_discrete, sub_le_iff_le_add'] at h1
       have h2 := ENNReal.ofReal_le_ofReal h1
       rw [ENNReal.ofReal_add measureReal_nonneg hε, ofReal_measureReal, ofReal_measureReal] at h2
-      simp only [Set.indicator_of_notMem hWitness, add_zero]
+      simp only [Set.indicator_of_notMem hvBad, add_zero]
       exact h2
   have h2 := ENNReal.toReal_mono (by finiteness) key
   rwa [ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_add (by finiteness) (by finiteness),
@@ -158,17 +158,17 @@ private theorem ncard_le_of_subset_Ico {S : Set ℤ} {a d : ℤ} (hd : 0 ≤ d) 
 private theorem tvDist_box_uniformOn_le {z : ℝ} {B : Set ℤ} (hB : B.Finite) (hB' : B.Nonempty) {d : ℝ}
     (h₁ : ((Set.Icc (-⌊Real.exp z⌋) ⌊Real.exp z⌋ \ B).ncard : ℝ) ≤ d)
     (h₂ : ((B \ Set.Icc (-⌊Real.exp z⌋) ⌊Real.exp z⌋).ncard : ℝ) ≤ d) :
-    totalVariationDistance (box_estimate_of_components z) (uniformOn B) ≤ 2 * d / Real.exp z := by
+    totalVariationDistance (integerBoxLaw z) (uniformOn B) ≤ 2 * d / Real.exp z := by
   have h0 := floor_exp_nonneg z
   have hd : 0 ≤ d := le_trans (Nat.cast_nonneg _) h₁
   refine (tvDist_uniformOn_le_of_diff_le (Set.finite_Icc _ _) hB ⟨0, by simp [h0]⟩ hB' h₁ h₂).trans ?_
   gcongr
   exact exp_le_box_ncard z
 
-theorem tvDist_box_translate_le (z : ℝ) (m : ℤ) : totalVariationDistance ((box_estimate_of_components z).map (· +
-    m)) (box_estimate_of_components z) ≤ 2 * |(m : ℝ)| / Real.exp z := by
+theorem tvDist_box_translate_le (z : ℝ) (m : ℤ) : totalVariationDistance ((integerBoxLaw z).map (· +
+    m)) (integerBoxLaw z) ≤ 2 * |(m : ℝ)| / Real.exp z := by
   have h0 := floor_exp_nonneg z
-  rw [total_variation_symm, box_estimate_of_components, map_uniformOn_of_injective (Set.finite_Icc _ _)
+  rw [total_variation_symm, integerBoxLaw, map_uniformOn_of_injective (Set.finite_Icc _ _)
       (add_left_injective m), Set.image_add_const_Icc,
     ← Int.cast_abs]
   refine tvDist_box_uniformOn_le (Set.finite_Icc _ _) ⟨m, by simp [h0]⟩ ?_ ?_
@@ -187,7 +187,7 @@ theorem tvDist_box_translate_le (z : ℝ) (m : ℤ) : totalVariationDistance ((b
       simp only [Set.mem_sdiff, Set.mem_Icc, Set.mem_Ico, abs_of_nonpos hm] at hx ⊢
       omega
 
-noncomputable abbrev quotRemModel (z : ℝ) (u : ℕ) : Measure (ℤ × ℤ) := (box_estimate_of_components (z - Real.log u)).prod (uniformMod u)
+noncomputable abbrev quotRemModel (z : ℝ) (u : ℕ) : Measure (ℤ × ℤ) := (integerBoxLaw (z - Real.log u)).prod (uniformMod u)
 
 theorem isProbabilityMeasure_quotRemModel (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : IsProbabilityMeasure (quotRemModel z u) := by
   have := isProbabilityMeasure_uniformMod (u := u) (by exact_mod_cast hu)
@@ -195,7 +195,7 @@ theorem isProbabilityMeasure_quotRemModel (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : I
 
 private theorem exists_divMod_exact_approx (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : ∃ ρ : Measure ℤ, IsProbabilityMeasure ρ ∧
     ρ.map (fun x => (x / (u : ℤ), x % (u : ℤ))) = quotRemModel z u ∧
-        totalVariationDistance (box_estimate_of_components z) ρ ≤ 2 * u / Real.exp z := by
+        totalVariationDistance (integerBoxLaw z) ρ ≤ 2 * u / Real.exp z := by
   have h0 := floor_exp_nonneg z
   have hu' : (0 : ℤ) < u := by exact_mod_cast hu
   have hM : ⌊Real.exp (z - Real.log u)⌋ = ⌊Real.exp z⌋ / u := by
@@ -212,7 +212,7 @@ private theorem exists_divMod_exact_approx (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : 
   · have hinj : Function.Injective fun x : ℤ => (x / (u : ℤ), x % (u : ℤ)) := fun x y hxy => by
       obtain ⟨h1, h2⟩ := Prod.mk.inj hxy
       rw [← Int.mul_ediv_add_emod x u, ← Int.mul_ediv_add_emod y u, h1, h2]
-    rw [map_uniformOn_of_injective (Set.finite_Ico _ _) hinj, quotRemModel, box_estimate_of_components, hM,
+    rw [map_uniformOn_of_injective (Set.finite_Ico _ _) hinj, quotRemModel, integerBoxLaw, hM,
       uniformOn_prod_uniformOn (Set.finite_Icc _ _) (Set.finite_Ico _ _)]
     congr 1
     ext ⟨a, b⟩
@@ -238,14 +238,14 @@ private theorem exists_divMod_exact_approx (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : 
       omega
 
 theorem tvDist_box_divMod_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
-    totalVariationDistance ((box_estimate_of_components z).map fun x => (x / (u : ℤ), x % (u : ℤ)))
+    totalVariationDistance ((integerBoxLaw z).map fun x => (x / (u : ℤ), x % (u : ℤ)))
         (quotRemModel z u) ≤ 2 * u / Real.exp z := by
   obtain ⟨ρ, _, h₁, h₂⟩ := exists_divMod_exact_approx z hu
   rw [← h₁]
   exact (total_variation_map_le _ _ _).trans h₂
 
 theorem tvDist_quotRemModel_reconstruct_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
-    totalVariationDistance ((quotRemModel z u).map fun c => (u : ℤ) * c.1 + c.2) (box_estimate_of_components z) ≤ 2 * u / Real.exp z := by
+    totalVariationDistance ((quotRemModel z u).map fun c => (u : ℤ) * c.1 + c.2) (integerBoxLaw z) ≤ 2 * u / Real.exp z := by
   obtain ⟨ρ, _, h₁, h₂⟩ := exists_divMod_exact_approx z hu
   rw [← h₁, Measure.map_map Measurable.of_discrete Measurable.of_discrete, total_variation_symm]
   have : ((fun c : ℤ × ℤ => (u : ℤ) * c.1 + c.2) ∘ fun x => (x / (u : ℤ), x % (u : ℤ))) = id :=
@@ -253,7 +253,7 @@ theorem tvDist_quotRemModel_reconstruct_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
   rwa [this, Measure.map_id]
 
 theorem tvDist_box_div_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
-    totalVariationDistance ((box_estimate_of_components z).map fun x => x / (u : ℤ)) (box_estimate_of_components (z -
+    totalVariationDistance ((integerBoxLaw z).map fun x => x / (u : ℤ)) (integerBoxLaw (z -
         Real.log u)) ≤ 2 * u / Real.exp z := by
   have := isProbabilityMeasure_uniformMod (u := u) (by exact_mod_cast hu)
   have h := (total_variation_map_le _ _ Prod.fst).trans (tvDist_box_divMod_le z hu)
@@ -261,7 +261,7 @@ theorem tvDist_box_div_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
     one_smul] at h
 
 theorem tvDist_box_mod_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
-    totalVariationDistance ((box_estimate_of_components z).map fun x => x % (u : ℤ)) (uniformMod u) ≤ 2 * u / Real.exp z := by
+    totalVariationDistance ((integerBoxLaw z).map fun x => x % (u : ℤ)) (uniformMod u) ≤ 2 * u / Real.exp z := by
   have := isProbabilityMeasure_uniformMod (u := u) (by exact_mod_cast hu)
   have h := (total_variation_map_le _ _ Prod.snd).trans (tvDist_box_divMod_le z hu)
   rwa [Measure.map_map Measurable.of_discrete Measurable.of_discrete, Measure.map_snd_prod, measure_univ,
@@ -276,12 +276,12 @@ theorem map_mod_one_eq_uniformMod_one (p : Measure ℤ) [IsProbabilityMeasure p]
   rfl
 
 theorem tvDist_pi_box_mod_le_sum {σ : Type} [Fintype σ] (z : σ → ℝ) (Q : σ → ℕ) (hQ : ∀ α, 1 ≤ Q α) :
-    totalVariationDistance ((Measure.pi fun α => box_estimate_of_components (z α)).map fun x α =>
+    totalVariationDistance ((Measure.pi fun α => integerBoxLaw (z α)).map fun x α =>
         x α % (Q α : ℤ)) (Measure.pi fun α => uniformMod (Q α)) ≤
-      ∑ α, totalVariationDistance ((box_estimate_of_components (z α)).map fun x => x % (Q α : ℤ)) (uniformMod (Q α)) := by
+      ∑ α, totalVariationDistance ((integerBoxLaw (z α)).map fun x => x % (Q α : ℤ)) (uniformMod (Q α)) := by
   have := fun α => isProbabilityMeasure_uniformMod (u := Q α) (by exact_mod_cast hQ α)
   rw [Measure.pi_map_pi (f := fun α (x : ℤ) => x % (Q α : ℤ)) fun _ => Measurable.of_discrete.aemeasurable]
   exact total_variation_pi_le_sum _ _
 end Box
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

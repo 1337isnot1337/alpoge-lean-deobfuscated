@@ -31,7 +31,7 @@ structure ScaleBounds3 : Prop where
   theta : 3 ≤ errorThreshold2 k s * Size2.sz k
   exists_bounded_coeffs_det_ne_zero : hRename2 (Fintype.card ι) n k s < Size2.sz k
   log : (k + 1 : ℝ) * Real.log ((hRename2 (Fintype.card ι) n k s + 2) * (k + 1)) + 2 ≤ hEvalAux7 k / k * Size2.sz k
-  cmFieldPropertiesProof : (k + 2) ^ s * ((1 + (b_le_T2 ι n s k + 1) ^ Fintype.card ι) + 4) ≤ Size2.sz k
+  cmFieldPropertiesProof : (k + 2) ^ s * ((1 + (vertexInputBound ι n s k + 1) ^ Fintype.card ι) + 4) ≤ Size2.sz k
 
 variable {ι κ φ s k}
 def roundedWeight (x : RuleParameters ι φ s k) (l : ι) : ℝ≥0 := ((max 2 (x.1 l : ℕ) : ℕ) : ℝ≥0) / (Size2.sz k : ℝ≥0)
@@ -46,28 +46,28 @@ open Classical in
 def stageWeight3 (x : RuleParameters ι φ s k) (i : Fin s) : AuxiliaryBounds ι κ φ s → ℝ≥0 := fun l => if l ∈ stageSlots2 κ i then baseWeight3 x l else 0
 
 open Classical in
-def stageRule2 (x : RuleParameters ι φ s k) (i : Fin s) (Pre : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) :
-    Rule2 (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)) where
+def stageRule2 (x : RuleParameters ι φ s k) (i : Fin s) (Pre : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) :
+    Rule2 (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)) where
   z := .inr (.inl i)
   T := stageSlots2 κ i
   θ := errorThreshold2 k s
   ω := stageWeight3 κ x i
   γ := adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)
   pl := ((Finset.univ : Finset φ).toList.filter fun f => x.2.2.2 i f).map fun f =>
-    { ϖ := .inr (.inr (.inl (i, f))), g := nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f), P := Pre ⊓ product_le_sections κ n i ⊓ baseConstraint κ n }
+    { ϖ := .inr (.inr (.inl (i, f))), g := nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f), P := Pre ⊓ stageTupleConstraintJoin κ n i ⊓ baseConstraint κ n }
 
-def stageExpression2 (x : RuleParameters ι φ s k) : ℕ → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))
+def stageExpression2 (x : RuleParameters ι φ s k) : ℕ → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))
   | 0 => baseConstraint κ n
   | j + 1 => if h : j < s then stageExpression2 x j ⊓ (stageRule2 κ n x ⟨j, h⟩ (stageExpression2 x j)).K (.inl ()) else stageExpression2 x j
 
-def leftConstraintExpr (x : RuleParameters ι φ s k) (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) :=
+def leftConstraintExpr (x : RuleParameters ι φ s k) (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) :=
   (stageRule2 κ n x i (stageExpression2 κ n x i)).K (.inl ())
 
 variable (ι φ s k)
 open Classical in
 def ruleSystem (x : RuleParameters ι φ s k) : RuleSystem where
   ι := AuxiliaryBounds ι κ φ s
-  V := VertexInputIndex ι s (b_le_T2 ι n s k)
+  V := VertexInputIndex ι s (vertexInputBound ι n s k)
   fin := inferInstance
   dec := instDecidableEq8 ι κ φ s
   k := Size2.sz k

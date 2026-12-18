@@ -61,7 +61,7 @@ theorem lineFamilySet_injOn {N : ℕ} (hN : 0 < N) :
   have hMemLine : (![ζ, 1, 0, 0] ∘ swapOneSucc j) ∈ lineFamilySet (j', ζ', η') := by
     rw [← h]; show HasPairedRatios ζ η ((![ζ, 1, 0, 0] ∘ swapOneSucc j) ∘ swapOneSucc j)
     rw [comp_swap_involutive]; simp [HasPairedRatios]
-  have hPhiMem : (![0, 0, η, 1] ∘ swapOneSucc j) ∈ lineFamilySet (j', ζ', η') := by
+  have hSecondPointMem : (![0, 0, η, 1] ∘ swapOneSucc j) ∈ lineFamilySet (j', ζ', η') := by
     rw [← h]; show HasPairedRatios ζ η ((![0, 0, η, 1] ∘ swapOneSucc j) ∘ swapOneSucc j)
     rw [comp_swap_involutive]; simp [HasPairedRatios]
   have hj : j = j' := by
@@ -69,7 +69,7 @@ theorem lineFamilySet_injOn {N : ℕ} (hN : 0 < N) :
     fin_cases j <;> fin_cases j' <;> simp [swapOneSucc, Equiv.swap_apply_def] at hA ⊢ <;> exact hZetaNe3 hA
   subst hj
   have hA := hMemLine.1
-  have hB := hPhiMem.2
+  have hB := hSecondPointMem.2
   simp only [comp_swap_involutive] at hA hB
   simp at hA hB
   simp [hA, hB]
@@ -134,16 +134,16 @@ theorem specialFamilySet_injOn [CharZero k] [IsAlgClosed k] :
     fin_cases j <;> fin_cases j' <;> simp [swapOneSucc, Equiv.swap_apply_def, hREighth, hSEighth] at hA ⊢ <;>
       norm_num at hA
   subst hj
-  have hMemLine := mem _ hFirstQuadrics
+  have hFirstPointMem := mem _ hFirstQuadrics
   have hPhiMem := mem _ hPointOnCurve
-  simp only [specialFamilySet, Set.mem_ofPred_eq, comp_swap_involutive] at hMemLine hPhiMem
-  obtain ⟨a1Prime, a2'⟩ := hMemLine
-  obtain ⟨hAuxLe, hRLower⟩ := hPhiMem
-  simp at a1Prime a2' hAuxLe hRLower
+  simp only [specialFamilySet, Set.mem_ofPred_eq, comp_swap_involutive] at hFirstPointMem hPhiMem
+  obtain ⟨a1Prime, a2'⟩ := hFirstPointMem
+  obtain ⟨hQuadTPrime, hQuadUPrime⟩ := hPhiMem
+  simp at a1Prime a2' hQuadTPrime hQuadUPrime
   have hr0 : r ≠ 0 := by rintro rfl; apply hBetaNe; simpa using a2
   have htNe : t ≠ 0 := by rintro rfl; apply hGammaNe17; simpa using hQuadT
   have hBetaDeltaCross : β ^ 2 * δ' = β' ^ 2 * δ := by linear_combination δ' * a2 - δ * a2'
-  have gg : γ ^ 2 * δ' = γ' ^ 2 * δ := by linear_combination -δ' * hQuadT + δ * hAuxLe
+  have gg : γ ^ 2 * δ' = γ' ^ 2 * δ := by linear_combination -δ' * hQuadT + δ * hQuadTPrime
   have hDeltaSqDiff : (δ' - δ) * (δ' + δ) = 0 := by linear_combination hDeltaPrime - hδ
   rcases mul_eq_zero.1 hDeltaSqDiff with hd | hd
   · have hd : δ' = δ := by linear_combination hd
@@ -151,7 +151,7 @@ theorem specialFamilySet_injOn [CharZero k] [IsAlgClosed k] :
     have hBetaSq4 : β' ^ 2 = β ^ 2 := mul_right_cancel₀ hDeltaPrimeNe (by linear_combination -hBetaDeltaCross)
     have hGammaSq2 : γ' ^ 2 = γ ^ 2 := mul_right_cancel₀ hDeltaPrimeNe (by linear_combination -gg)
     have e1 : δ' * r * (β - β') = 0 := by linear_combination -a1 + a1Prime + s ^ 2 * hGammaSq2
-    have e2 : δ' * t * (γ - γ') = 0 := by linear_combination -hQuadU + hRLower - u ^ 2 * hBetaSq4
+    have e2 : δ' * t * (γ - γ') = 0 := by linear_combination -hQuadU + hQuadUPrime - u ^ 2 * hBetaSq4
     simp only [mul_eq_zero, hDeltaPrimeNe, hr0, htNe, false_or, sub_eq_zero] at e1 e2
     rw [e1, e2]
   · have hd : δ' = -δ := by linear_combination hd

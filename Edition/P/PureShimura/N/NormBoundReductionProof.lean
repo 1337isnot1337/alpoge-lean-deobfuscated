@@ -18,7 +18,7 @@ open Matrix hiding inv_zpow
 open PureShimura2.LatticeModel PureShimura2.LatticeModel.K Filter
 open MvPolynomial hiding funext
 open Transfer4 (RulePiece Eqv queryKey CoordDual digitIndex IsAdaptedPoint)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open EntrywiseAnalyticAt.P (relMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d M k κ j : ℕ} {α β : SquareMatrix D.n ℚ} {f : Vec2 D.n ℝ → ℂ} {x : Vec2 D.n ℝ}
 theorem normBoundReduction_of_theta_invariance (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) : normBoundReductionStmt := fun parameters cs D C _ _ => ⟨1, one_pos, fun p _ e _ _ j => by
@@ -35,7 +35,7 @@ theorem normBoundReduction_of_theta_invariance (cn : EntrywiseAnalyticAt.Project
         (mul_le_mul_of_nonneg_right q (pos_valuation v z).1.le)
       rw [le_inv_mul_iff₀ (v.ν.pos c0), ← map_mul, ← pow_one (digitIndex C v y)]
       exact h.2.1 y z)).exists
-  have u : ∀ α, IsBoundedIsogeny D D (p ^ j) α → ∀ y ∈ D.X, digitIndex C v (translateWitt α y) ≤ p ^ a * digitIndex C v y * v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k := fun α b y z => by
+  have u : ∀ α, IsBoundedIsogeny D D (p ^ j) α → ∀ y ∈ D.X, digitIndex C v (translateWitt α y) ≤ p ^ a * digitIndex C v y * v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k := fun α b y z => by
     obtain ⟨β, c, γ, g, e⟩ := t α b
     have b' : IsBoundedIsogeny D D (p ^ j) β := by
       have := isogeny_trans (height_of_mem_congruence (inv_mem g)) b
@@ -52,5 +52,5 @@ theorem normBoundReduction_of_theta_invariance (cn : EntrywiseAnalyticAt.Project
   have n1 := (pos_valuation (C := C) v z).1
   have hZPrimeBound := (pos_valuation (C := C) v z').1
   refine (mul_le_mul (u α b y z) (mul_le_mul_of_nonneg_left hPointBound (by positivity)) (by positivity) (by positivity)).trans_eq ?_
-  linear_combination (-(p : ℝ) ^ (a + a) * (digitIndex C v (translateWitt α y') * (v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k * digitIndex C v y))) * c⟩
+  linear_combination (-(p : ℝ) ^ (a + a) * (digitIndex C v (translateWitt α y') * (v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k * digitIndex C v y))) * c⟩
 end PureShimura2.TangentSymplecticCorrespondence.Q

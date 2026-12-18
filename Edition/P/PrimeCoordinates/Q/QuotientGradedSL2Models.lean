@@ -32,7 +32,7 @@ theorem quotient_upper_tail (i : ℤ) : (G.differenceQuotient h).upperTail i = u
   show ⨆ l ≥ i, endoRange (quotientAction2 O ⟨G.π l, h l⟩) = upper_companion ⊤ O le_top Unit (⨆ l ≥ i, endoRange (G.π l))
   simp only [endoRange_lift, quotient_image_iSup]
 
-theorem quotient_lower_tail (i : ℤ) : (G.differenceQuotient h).positive_part_diff_le_log_diff i = upper_companion ⊤ O le_top Unit (G.positive_part_diff_le_log_diff i) := by
+theorem quotient_lower_tail (i : ℤ) : (G.differenceQuotient h).lowerTail i = upper_companion ⊤ O le_top Unit (G.lowerTail i) := by
   show ⨆ l < i, endoRange (quotientAction2 O ⟨G.π l, h l⟩) = upper_companion ⊤ O le_top Unit (⨆ l < i, endoRange (G.π l))
   simp only [endoRange_lift, quotient_image_iSup]
 
@@ -41,7 +41,7 @@ theorem quotient_action_diagonal (φ : ℤ → K) (hφ : Stab (G.subst_computed_
     rw [diagonal_mul_proj, quotient_projection, ← map_mul, ← map_smul]
     exact congrArg _ (Subtype.ext (G.diagonal_mul_proj φ i))
 
-theorem quotient_bounded_of_tails_le {n : ℕ} (h₁ : G.upperTail n ≤ O) (h₂ : G.positive_part_diff_le_log_diff (-n) ≤ O) : (G.differenceQuotient h).boundedStepSet n := fun i hi => by
+theorem quotient_bounded_of_tails_le {n : ℕ} (h₁ : G.upperTail n ≤ O) (h₂ : G.lowerTail (-n) ≤ O) : (G.differenceQuotient h).boundedStepSet n := fun i hi => by
   rw [quotient_projection]
   exact quotientAction_eq_zero_of_range_le (hi.elim (fun hl => (G.range_proj_le_lowerTail hl).trans h₂) fun hg => (G.range_proj_le_upperTail hg).trans h₁)
 end IntegerGrading

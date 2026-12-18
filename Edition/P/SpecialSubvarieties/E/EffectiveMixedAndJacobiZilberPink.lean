@@ -53,7 +53,7 @@ def JacobiRelationDegreeBound (M w : ℕ) (ω : ℝ) (W : Set (SiegelFiberTorusP
     ∀ p ∈ W, ∀ t, eval (co M (jacobiBlockMatrix p t) ∘ c) P = 0
 def JacobiSpecialComplexityBound (Γ : Subgroup (SubFamily g)) (M : ℕ) (ω : ℝ) (S : Set (SiegelFiberTorusPoint g n)) : Prop :=
   ∃ (𝔥 : Lie (g + (n + 1))) (N : ℕ), (N : ℝ) ≤ ω ∧ SizeAtMost2 𝔥 N ∧
-    S = hull2 (jacobiOrbitRel Γ) {p ∈ univ2 g n | ∃ T ∈ mixedLieDomain 𝔥, Orthogonal2 (co M T) (co M (jacobiBlockMatrix p 0))}
+    S = hull2 (jacobiOrbitRel Γ) {p ∈ univ2 g n | ∃ T ∈ mixedLieDomain 𝔥, NonzeroScalarProportional (co M T) (co M (jacobiBlockMatrix p 0))}
 def FewJacobiOptimal (Γ : Subgroup (SubFamily g)) (M : ℕ) (ω : ℝ) (V : Set (SiegelFiberTorusPoint g n)) : Prop :=
   {W | Optimal2 (univ2 g n) (jacobiPolynomialFunctions Γ n) (IsJacobiSpecial Γ) V W}.Finite ∧
     ({W | Optimal2 (univ2 g n) (jacobiPolynomialFunctions Γ n) (IsJacobiSpecial Γ) V W}.ncard : ℝ) ≤ ω ∧

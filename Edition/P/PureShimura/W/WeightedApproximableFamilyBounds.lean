@@ -13,17 +13,17 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsBoundedAlgebraic HasBoundedRepresentative IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
 open EntrywiseAnalyticAt.P (base_point_mem_domain det_lift_mul_gram degree4 E liftToGenericFiber)
 open HasLocalProductExpansion (parameterFiber)
 open W (SubFamily)
-open PureShimura2.hPowDiv2.T (doubleCoverPoly)
+open PureShimura2.SubdataAndModularForms.T (doubleCoverPoly)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y v : Vec2 D.n ℝ} {ξ : Vec2 D.n ℂ}
   {σ : CoordinateFamily g} {T : ℝ} {B₀ : Frame2 D.L D.y₀}
 section
@@ -86,7 +86,7 @@ theorem complex_structure_bound_of_adic (sp : complexStructureEntryHeightBound) 
       (up t (Nat.cast_nonneg _) T1 1))) c.cast_nonneg).trans ((doubleCoverPoly _ _ t).trans (pow_le_pow_of_le6 t (by omega))))
 theorem main_theorem10 (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (nu : NumericalDomainBounds) (hRate3 : ReductionTheoryBounds) (periodInput2 : IntegralKernelBasisBounds) (sp : complexStructureEntryHeightBound) : forAllApproximableFamilies (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 14)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c q D _ l r τ B => ∃ m V R, residualTerm2 l r m V R ∧
     ∀ (Z : ℕ) (T : ℝ), (B + Z + 2) ^ c ≤ T → (2 ≤ T ∧ m ≤ T ∧ B + q ≤ T) ∧ ∀ y ∈ IsTrivialOn D (realSquareMatrix l), SubFamily D Z y → ∃ P δ, ReducedPositionData D τ y T P δ ∧
-      Condition T P.1 P⁻¹.1 (scaling_zero_iff_components D.L (permutationTags y)) ∧ Condition T δ⁻¹.1 δ.1 (I • local_rules (hcLe2 (τ y))) := fun n g q => by
+      Condition T P.1 P⁻¹.1 (iSmulAd D.L (permutationTags y)) ∧ Condition T δ⁻¹.1 δ.1 (I • local_rules (hcLe2 (τ y))) := fun n g q => by
   obtain ⟨c, approximable_families_have_structure⟩ := approximable_families_have_structure gatherAt hRate3 n g q
   obtain ⟨c', tr⟩ := torsion_bound_weighted nu periodInput2 n
   obtain ⟨c₁, sp⟩ := complex_structure_bound_of_adic sp (n + (g + g))
@@ -108,9 +108,9 @@ theorem main_theorem10 (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPoly
   obtain ⟨U', u1, hUProp⟩ := exists_commuting_span_bounded_height h z hy u t t2 hTBound
   obtain ⟨tauWitness, -, hTauWitnessSpec, -⟩ := (complex_structure_properties g).1 _ (signMatrix h hy)
   have cs := (nu D n1 y hy.1 y hy.1).2.2.2.2.2.2.2
-  refine ⟨P, δ, approximable_families_have_structure.mono (by linarith) l1, ?_, hMatrixBound (sp _ _ _ U' _ _ _ (by simp) t' (Siegel2.hErrorNonneg2.T.inv_mul2 δ) hTauWitnessSpec
+  refine ⟨P, δ, approximable_families_have_structure.mono (by linarith) l1, ?_, hMatrixBound (sp _ _ _ U' _ _ _ (by simp) t' (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ) hTauWitnessSpec
     (by rw [pow_three, tauWitness, mul_neg_one]) u1 fun A a => ⟨fun i j => ?_, (hUProp A a).2.2.2, ?_⟩)⟩
-  · rw [scaling_zero_iff_components, ad_complexify]
+  · rw [iSmulAd, ad_complexify]
     refine hMatrixBound (sp _ _ _ (ad D.L ℤ '' U) _ _ _ (by simp; omega) t' P.mul_inv (hodgeMetric_posDef2 (mem_periods_of_mem_domain hy.1)) (mem_periods_of_mem_domain hy.1).1
       (Submodule.mem_comap (f := adLinear D.L ℝ).1 (Submodule.span_le.2 ?_ u.1)) ?_)
     · rintro _ ⟨a, m, rfl⟩
@@ -151,4 +151,4 @@ theorem approximable_families_spread_bound (exceptionRateNNReal : SmallPointNear
   have := Nat.pow_le_pow_left (show B + B + 2 ≤ (B + 2) ^ 2 by nlinarith) c
   have := Nat.one_le_pow c ((B + 2) ^ 2) (by positivity)
   nlinarith [Nat.zero_le (B ^ 3 * ((B + 2) ^ 2) ^ c), Nat.zero_le (B ^ 2 * ((B + 2) ^ 2) ^ c)]
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

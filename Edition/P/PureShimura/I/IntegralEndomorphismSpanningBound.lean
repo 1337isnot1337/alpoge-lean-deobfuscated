@@ -18,7 +18,7 @@ namespace PureShimura2.BinaryField
 open Matrix Module NumberField PureShimura2.L PureShimura2.E.Estimates31
 open W (isIrreducibleDatum boundedIntegralGeneratorData)
 open Transfer4 (queryKey)
-theorem endomorphism_field_integral_span_bound : hPowDiv2.BoundedGeneratorAlgebraField := fun n => ⟨(1 + (2 * (n * n) + 2) * (n * n)) * 2, fun D X hn s hX => by
+theorem endomorphism_field_integral_span_bound : SubdataAndModularForms.BoundedGeneratorAlgebraField := fun n => ⟨(1 + (2 * (n * n) + 2) * (n * n)) * 2, fun D X hn s hX => by
   have : Nonempty (Fin D.n) := (Function.ne_iff.1 s.1).nonempty
   have f : IsField (adCentralizer D.L ℚ) := ⟨exists_pair_ne _, fun x y => Subtype.ext (adCentralizer_mul_comm D.mem x.2 y.2), fun {a} h =>
     let ⟨b, m, e⟩ := exists_scalar_mul s a.2 fun z => h (Subtype.ext z)
@@ -52,7 +52,7 @@ theorem endomorphism_field_integral_span_bound : hPowDiv2.BoundedGeneratorAlgebr
   have hNatAbsLe := Int.natAbs_le_of_dvd_ne_zero (discr_dvd_of_dual_integrality _ fun ξ a => (k ξ a).elim fun A q =>
     (isIntegral_algHom_iff ρ.toIntAlgHom ρ.injective).1 (q ▸ hIntegral A :)) (pow_ne_zero _ d0)
   rw [Int.natAbs_pow] at hNatAbsLe
-  obtain ⟨b, hb⟩ := hEAux7.HasBoundedProjectiveCoords.small K
+  obtain ⟨b, hb⟩ := PadicLevelBounds.HasBoundedProjectiveCoords.small K
   choose A hA using fun i => k (b i) fun t a => (IsIntegrallyClosed.isIntegral_iff.1
     (Algebra.isIntegral_trace ((hb i).1.mul a))).imp fun _ => Eq.symm
   refine ⟨Set.range A, e ▸ Set.Subset.antisymm ((Submodule.span_le (p := (adCentralizer D.L ℚ).toSubmodule)).2 ?_) fun ω q => ?_, ?_⟩
@@ -74,7 +74,7 @@ theorem endomorphism_field_integral_span_bound : hPowDiv2.BoundedGeneratorAlgebr
       rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose, killingForm_centralizer_symm c]
     have c' := (Commute.one_right T).add_right ((Commute.pow_right (mem_centralizer_iff3.1 c y) 2).smul_right (2 : ℝ))
     rw [Datum2.twistedKillingForm, mul_neg, neg_mul, ← mul_assoc, k, mul_assoc, mul_assoc, c'.eq])
-  rw [hPowDiv2.hPolar, hPowDiv2.hPolar, q, w, pow_mul]
+  rw [SubdataAndModularForms.hPolar, SubdataAndModularForms.hPolar, q, w, pow_mul]
   refine quadratic_bound u (fun j => ?_) v
   obtain ⟨φ, hφ⟩ := eigenvalue_eq_complex_embedding ρ _ u (by rw [← r, w, mul_assoc, mul_eq_one_comm.1 u, mul_one]) j
   rw [← Real.norm_eq_abs, ← Complex.norm_real, ← hφ, map_zsmul, zsmul_eq_mul, norm_mul, Complex.norm_intCast, ← Int.cast_abs,

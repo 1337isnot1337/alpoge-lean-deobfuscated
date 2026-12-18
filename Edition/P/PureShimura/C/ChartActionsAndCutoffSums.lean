@@ -83,11 +83,11 @@ lemma tsum_cutoff_reindex (hF : ∀ z z' w, z =ᶠ[𝓝 w] z' → F z w = F z' w
   rw [← (Equiv.mulRight (⟨δ, g⟩ : D.level2 M)).tsum_eq fun γ => indicatorOnRegion c W F (actOnChart c γ z) w]
   refine tsum_congr fun γ => cutoff_congr hF ((h.and e).mono fun w' k => congrArg c.cd ?_)
   rw [k.2, (actOnChart_mem_domain g k.1).2, ← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply]; rfl
-lemma differentiableOn_cutoff {U : ShiftedBaseIndex D.n} {r : ℝ} (hF : ∀ z w, AnalyticAt ℂ z w → z w ∈ c.Ω → AnalyticAt ℂ (F z) w)
-    (h : ∀ w' ∈ ball w r, AnalyticAt ℂ z w' ∧ z w' ∈ c.Ω) : DifferentiableOn ℂ (indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F z) (ball w r) := by
-  by_cases k : ∃ w₁ ∈ ball w r, ∀ᶠ w' in 𝓝 w₁, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U p
+lemma differentiableOn_cutoff {U : RationalSubspace D.n} {r : ℝ} (hF : ∀ z w, AnalyticAt ℂ z w → z w ∈ c.Ω → AnalyticAt ℂ (F z) w)
+    (h : ∀ w' ∈ ball w r, AnalyticAt ℂ z w' ∧ z w' ∈ c.Ω) : DifferentiableOn ℂ (indicatorOnRegion c (D.subspaceSlice U p) F z) (ball w r) := by
+  by_cases k : ∃ w₁ ∈ ball w r, ∀ᶠ w' in 𝓝 w₁, c.pt (z w') ∈ D.subspaceSlice U p
   · obtain ⟨w₁, k1_2, k2⟩ := k
-    have m : ∀ w' ∈ ball w r, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U p := fun w' hw => ⟨pt_mem_of_mem_domain (h w' hw).2,
+    have m : ∀ w' ∈ ball w r, c.pt (z w') ∈ D.subspaceSlice U p := fun w' hw => ⟨pt_mem_of_mem_domain (h w' hw).2,
       (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff _ _).1 fun φ hφ =>
         AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero (𝕜 := ℝ) (f := fun w' => φ (c.pt (z w') - p))
           (fun w' hw => ((LinearMap.toContinuousLinearMap φ).analyticAt _).comp (((c.hAnalytic2.1 _ (h w' hw).2).comp

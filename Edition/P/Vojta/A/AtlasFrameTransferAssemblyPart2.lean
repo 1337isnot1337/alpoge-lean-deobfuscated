@@ -1,6 +1,8 @@
 /- Reading edition
 Combines local point realization, arithmetic estimates, and a parameterized implication
-between bounds to establish the atlas frame transfer statement.
+between bounds to establish the atlas frame transfer statement. Plain archive names
+`hSizeAux`, `hSpecH` and `hEntropyB` are hypotheses of that statement. Their names do
+not describe their contents.
 -/
 
 import P.Vojta.E.ExplicitTowerBoundsForCutParametersPart2

@@ -44,7 +44,7 @@ theorem uniform_valuation_exponent (algebraic_height_properties : algebraicHeigh
   intro R S V c r d un h x xV y s
   by_contra n
   obtain ⟨x0, y2, hxy⟩ := hundred_le_lam (R := R) xV (le_trans (by norm_num) (show 65536 ≤ R from r)) (show R ≤ A 1 R from (lt_ack_right 6 R).le) n
-  obtain ⟨u, u1, k⟩ := normalize_with_positions (finite_bounded_algebraic R) (fun z t => ⟨integers_mem_valuationSubring (algebraic_height_properties R z t).2.2.2.2.1, integers_mem_valuationSubring (algebraic_height_properties R _ (algebraic_height_properties R z t).2.2.1).2.2.2.2.1⟩) xV x0 y2.le hxy
+  obtain ⟨u, u1, k⟩ := exists_unit_bivariate_valuation_le_iff (finite_bounded_algebraic R) (fun z t => ⟨integers_mem_valuationSubring (algebraic_height_properties R z t).2.2.2.2.1, integers_mem_valuationSubring (algebraic_height_properties R _ (algebraic_height_properties R z t).2.2.1).2.2.2.2.1⟩) xV x0 y2.le hxy
   have hUxMem : u * x ∈ V := mul_mem ((V.valuation_le_one_iff u).1 u1.le) xV
   have t0 : ((c.factorial : ℂ) * (u * x)) ^ c ≠ 0 := pow_ne_zero _ (mul_ne_zero (Nat.cast_ne_zero.2 c.factorial_ne_zero)
     (mul_ne_zero (by rintro rfl; simp at u1) x0))

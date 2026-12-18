@@ -49,11 +49,11 @@ def Val (e : ℕ) (γ : ChartPolynomialFamily N n a A) {k : Type} [CommRing k] (
     (c : k) : Prop := ∀ l S, eval₂ φ x (γ l S) = c * x l ^ e * ∏ t, (Matrix.of fun i j => w i (S t j)).det
 
 def MinorsNonvanishing (c : ℕ) (G : J → Poly2 N A) : Prop := ∀ (k : Type) [Field k] (φ : A →+* k) (x : Fin N → k), On2 (gen G) φ x →
-  ∃ (ι : Fin c → J) (κ : Fin c → Fin N), eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0
+  ∃ (ι : Fin c → J) (κ : Fin c → Fin N), eval₂ φ x (jacobianMinor G ι κ) ≠ 0
 
 def IsLocalCompleteIntersection (c : ℕ) (G : J → Poly2 N A) : Prop := ∀ (k : Type) [Field k] (φ : A →+* k) (x : Fin N → k),
   On2 (gen G) φ x → ∃ (ι : Fin c → J) (κ : Fin c → Fin N) (h : Poly2 N A), (∀ j, h * G j ∈ gen (G ∘ ι)) ∧
-    eval₂ φ x (h * exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0
+    eval₂ φ x (h * jacobianMinor G ι κ) ≠ 0
 
 def IsNondegenerate3 (I : Ideal (Poly2 N A)) : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] (φ : A →+* k) (l : Fin N → k),
   (∀ x, On2 I φ x → ∑ i, l i * x i = 0) → l = 0
@@ -65,7 +65,7 @@ def IsNiceSystem (n d a b : ℕ) (G : J → Poly2 N A) : Prop := IsSmoothCanonic
   ∀ f ∈ hom_isSaturated (gen G), f.IsHomogeneous d → f ∈ Submodule.span A (Set.range G)
 
 def jacobianDerivation3 {c : ℕ} (G : Fin c → Poly2 N A) (κ : Fin c → Fin N) (j : Fin N) (f : Poly2 N A) : Poly2 N A :=
-  exists_eval_det_ne_zero_of_indep (Fin.cons f G : Fin (c + 1) → Poly2 N A) id (Fin.cons j κ)
+  jacobianMinor (Fin.cons f G : Fin (c + 1) → Poly2 N A) id (Fin.cons j κ)
 
 def rel {c : ℕ} (e : ℕ) (γ : ChartPolynomialFamily N n a A) (G : Fin c → Poly2 N A) (κ : Fin c → Fin N) (μ : Fin (n + 1) → Fin N)
     (l l' : Fin N) (S S' : Fin a → Fin (n + 1) → Fin N) : Poly2 N A :=
@@ -99,14 +99,14 @@ def GeneratorLaws : Prop := ∀ (N : ℕ) (A J : Type) [CommRing A] [Fintype J] 
   (∀ (k : Type) [Field k] (φ : A →+* k) x, (On2 (gen G) φ x ↔ x ≠ 0 ∧ ∀ j, eval₂ φ x (G j) = 0) ∧ (On2 (gen G) φ x →
     (∀ w, w ∈ tangent2 (gen G) φ x ↔ ∀ j, ∑ i, eval₂ φ x (pderiv i (G j)) * w i = 0) ∧
     ∀ (n : ℕ) (w : Fin (n + 1) → Fin N → k), IsAdaptedBasis2 (gen G) φ x w → n + 1 ≤ N ∧
-      (∃ (ι : Fin (N - (n + 1)) → J) (κ : _), eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0) ∧
-      ∀ (ι : Fin (N - (n + 1) + 1) → J) (κ : _), eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) = 0)) ∧
+      (∃ (ι : Fin (N - (n + 1)) → J) (κ : _), eval₂ φ x (jacobianMinor G ι κ) ≠ 0) ∧
+      ∀ (ι : Fin (N - (n + 1) + 1) → J) (κ : _), eval₂ φ x (jacobianMinor G ι κ) = 0)) ∧
   (∀ d : J → ℕ, (∀ j, (G j).IsHomogeneous (d j)) → (∀ f ∈ gen G, ∀ k, homogeneousComponent k f ∈ gen G) ∧
     (∀ f ∈ hom_isSaturated (gen G), ∀ k, homogeneousComponent k f ∈ hom_isSaturated (gen G)) ∧ ∀ f ∈ gen G, ∀ k, f.IsHomogeneous k →
       ∃ q : J → Poly2 N A, (∀ j, (q j).IsHomogeneous (k - d j) ∧ (k < d j → q j = 0)) ∧ f = ∑ j, q j * G j) ∧
-  (∀ d c, (∀ j, (G j).IsHomogeneous d) → ∀ (ι : Fin c → J) κ, (exists_eval_det_ne_zero_of_indep G ι κ).IsHomogeneous (c * (d - 1))) ∧
+  (∀ d c, (∀ j, (G j).IsHomogeneous d) → ∀ (ι : Fin c → J) κ, (jacobianMinor G ι κ).IsHomogeneous (c * (d - 1))) ∧
   ∀ (B : Type) [CommRing B] (ψ : A →+* B), gen (quarterMin ψ G) = (gen G).map (map ψ) ∧
-    (∀ c (ι : Fin c → J) κ, exists_eval_det_ne_zero_of_indep (quarterMin ψ G) ι κ = map ψ (exists_eval_det_ne_zero_of_indep G ι κ)) ∧
+    (∀ c (ι : Fin c → J) κ, jacobianMinor (quarterMin ψ G) ι κ = map ψ (jacobianMinor G ι κ)) ∧
     (∀ c, (MinorsNonvanishing c G → MinorsNonvanishing c (quarterMin ψ G)) ∧ (IsLocalCompleteIntersection c G → IsLocalCompleteIntersection c (quarterMin ψ G))) ∧
     ∀ n d a b, IsSmoothCanonical n d a b G → IsSmoothCanonical n d a b (quarterMin ψ G)
 
@@ -137,25 +137,25 @@ def SmoothMoveInvariance : Prop := ∀ (N c : ℕ) (A J J' : Type) [CommRing A] 
 
 def JacobianDerivationLaws : Prop := ∀ (N c : ℕ) (A : Type) [CommRing A] (G : Fin c → Poly2 N A) (κ : Fin c → Fin N) (j : Fin N),
   (∀ f, jacobianDerivation3 G κ j f = ∑ i, pderiv i f * jacobianDerivation3 G κ j (X i)) ∧ (∀ i, jacobianDerivation3 G κ j (G i) = 0) ∧
-  (∀ i, i ∉ Set.range κ → jacobianDerivation3 G κ j (X i) = if i = j then exists_eval_det_ne_zero_of_indep G id κ else 0) ∧
+  (∀ i, i ∉ Set.range κ → jacobianDerivation3 G κ j (X i) = if i = j then jacobianMinor G id κ else 0) ∧
   (∀ d, (∀ i, (G i).IsHomogeneous d) → ∀ i, (jacobianDerivation3 G κ j (X i)).IsHomogeneous (c * (d - 1))) ∧
   ∀ (B : Type) [CommRing B] (ψ : A →+* B) f, jacobianDerivation3 (quarterMin ψ G) κ j (map ψ f) = map ψ (jacobianDerivation3 G κ j f)
 
 def LocalAlgebraicityStatement : Prop := ∀ (N c : ℕ) (k : Type) [Field k] (G : Fin c → Poly2 N k) (κ : Fin c → Fin N) (x : Fin N → k),
-  (∀ i, eval x (G i) = 0) → eval x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0 →
+  (∀ i, eval x (G i) = 0) → eval x (jacobianMinor G id κ) ≠ 0 →
   (∀ (f : Poly2 N k) (r : ℕ), ∃ q : Poly2 N k, (∀ α ∈ q.support, α.degree < r ∧ ∀ i, α (κ i) = 0) ∧
     f - aeval (fun i => X i - C (x i)) q ∈ gen G ⊔ RingHom.ker (eval x) ^ r) ∧
   ∀ (I : Ideal (Poly2 N k)) f, (∀ r : ℕ, f ∈ I ⊔ RingHom.ker (eval x) ^ r) → ∃ h, eval x h ≠ 0 ∧ h * f ∈ I
 
 def LocalPrimeComponent : Prop := ∀ (N c : ℕ) (k : Type) [Field k] (G : Fin c → Poly2 N k) (κ : Fin c → Fin N) (x : Fin N → k),
-  (∀ i, eval x (G i) = 0) → eval x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0 →
+  (∀ i, eval x (G i) = 0) → eval x (jacobianMinor G id κ) ≠ 0 →
     ∃ P : Ideal (Poly2 N k), P.IsPrime ∧ ∀ f, f ∈ P ↔ ∃ h, eval x h ≠ 0 ∧ h * f ∈ gen G
 
 def NullstellensatzSaturation : Prop := ∀ (N c : ℕ) (k J : Type) [Field k] [Fintype J] (G : J → Poly2 N k), IsLocalCompleteIntersection c G → ∀ f,
   (∀ (K : Type) [Field K] [IsAlgClosed K] (φ : k →+* K), (∀ x, On2 (gen G) φ x → eval₂ φ x f = 0) → IsSaturated2 (gen G) f)
 
 def CompleteIntersectionCriterion : Prop := ∀ (N c : ℕ) (k J : Type) [Field k] [CharZero k] [Fintype J] (G : J → Poly2 N k), MinorsNonvanishing c G →
-  (∀ (ι : Fin (c + 1) → J) κ, IsSaturated2 (gen G) (exists_eval_det_ne_zero_of_indep G ι κ)) → IsLocalCompleteIntersection c G
+  (∀ (ι : Fin (c + 1) → J) κ, IsSaturated2 (gen G) (jacobianMinor G ι κ)) → IsLocalCompleteIntersection c G
 
 def CanonicalCriterion : Prop := ∀ (N n a b e : ℕ) (A J : Type) [CommRing A] [Fintype J] (G : J → Poly2 N A) (γ : ChartPolynomialFamily N n a A),
   IsLocalCompleteIntersection (N - (n + 1)) G → n + 1 ≤ N → (∀ l S, (γ l S).IsHomogeneous (e + a * (n + 1) + b)) →
@@ -230,11 +230,11 @@ def NiceGeneratorsOfIdeal : Prop := ∀ (N n d a b : ℕ) (K J : Type) [Field K]
   (∀ f, f ∈ Submodule.span K (Set.range G) ↔ f ∈ I ∧ f.IsHomogeneous d) → IsNiceSystem n d a b G ∧ hom_isSaturated (gen G) = I
 
 def ComplexChart : Prop := ∀ (N c : ℕ) (G : Fin c → ComplexPolynomial N) (κ : Fin c → Fin N) (x : Fin N → ℂ), (∀ i, eval x (G i) = 0) →
-  eval x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0 → ∃ σ : (Fin N → ℂ) → Fin N → ℂ, AnalyticAt ℂ σ x ∧ ∀ᶠ y in 𝓝 x,
+  eval x (jacobianMinor G id κ) ≠ 0 → ∃ σ : (Fin N → ℂ) → Fin N → ℂ, AnalyticAt ℂ σ x ∧ ∀ᶠ y in 𝓝 x,
     (∀ i, eval (σ y) (G i) = 0) ∧ (∀ i, i ∉ Set.range κ → σ y i = y i) ∧ ((∀ i, eval y (G i) = 0) → σ y = y)
 
 def AnalyticToAlgebraicDivision : Prop := ∀ (N c : ℕ) (G : Fin c → ComplexPolynomial N) (κ : Fin c → Fin N) (x : Fin N → ℂ) (f g : ComplexPolynomial N)
-  (y : (Fin N → ℂ) → ℂ), (∀ i, eval x (G i) = 0) → eval x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0 → AnalyticAt ℂ y x →
+  (y : (Fin N → ℂ) → ℂ), (∀ i, eval x (G i) = 0) → eval x (jacobianMinor G id κ) ≠ 0 → AnalyticAt ℂ y x →
   (∀ᶠ z in 𝓝 x, (∀ i, eval z (G i) = 0) → eval z f = eval z g * y z) →
     ∃ u f' : ComplexPolynomial N, eval x u ≠ 0 ∧ u * f - f' * g ∈ gen G
 

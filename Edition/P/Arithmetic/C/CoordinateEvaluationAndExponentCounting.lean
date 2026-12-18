@@ -1,7 +1,7 @@
 /- Reading edition
-Computes evaluations of generic, unit, size, local and shape coordinate polynomials,
-counts indicator and shape exponents in products, and bounds cleared-denominator quotients
-to derive coordinate quotient bounds.
+Count indicator and shape exponents in coordinate products. When the Jacobian is
+nonzero, dividing the evaluated numerator by the common denominator recovers the
+coordinate expression exactly. These identities feed the polynomial parametrization.
 -/
 
 import P.Arithmetic.C.ClearedStageSectionPolynomials
@@ -24,8 +24,8 @@ theorem eval_genericCoord (c : γ → F) (z : SystemData2 s r φ F) (l : Fin s �
   simp [coord2, evalParamsVars, tailCoords]
 
 theorem eval_unitCoord (c : γ → F) (z : SystemData2 s r φ F) (a : Bool) :
-    evalParamsVars c (tailCoords z) (exists_uniform_multiplier_of_lifts (γ := γ) (φ := φ) (s := s) (r := r) a) = z.u a := by
-  simp [exists_uniform_multiplier_of_lifts, evalParamsVars, tailCoords]
+    evalParamsVars c (tailCoords z) (unitFactorVariable (γ := γ) (φ := φ) (s := s) (r := r) a) = z.u a := by
+  simp [unitFactorVariable, evalParamsVars, tailCoords]
 
 theorem eval_sizeCoord (c : γ → F) (z : SystemData2 s r φ F) (hWitness : z.v false = 1) (a : Bool) :
     evalParamsVars c (tailCoords z) (size (γ := γ) (φ := φ) (s := s) (r := r) a) = z.v a := by
@@ -114,7 +114,7 @@ theorem cleared_evaluation_bound : ClearedEvaluationBound := by
   refine ⟨fun o => ?_, fun l => ?_, fun i => ?_, fun o => ?_, fun o => ?_⟩
   · cases o with
     | none =>
-      show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g 0 (exists_uniform_multiplier_of_lifts (P.shape f).real)) / evalParamsVars c (tailCoords z)
+      show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g 0 (unitFactorVariable (P.shape f).real)) / evalParamsVars c (tailCoords z)
           (boundaryFactor P 𝓛 g) = z.u (P.shape f).real
       rw [hEvalAux, eval_unitCoord]
     | some l =>
@@ -211,8 +211,8 @@ theorem eval_localPart [CommRing F] (c : γ → F) (z : SystemData2 s r φ F) (j
   split_ifs <;> simp [evalParamsVars, tailCoords]
 
 theorem eval_unitCoord [CommRing F] (c : γ → F) (z : SystemData2 s r φ F) (a : Bool) :
-    evalParamsVars c (tailCoords z) (exists_uniform_multiplier_of_lifts a) = z.u a := by
-  simp [exists_uniform_multiplier_of_lifts, evalParamsVars, tailCoords]
+    evalParamsVars c (tailCoords z) (unitFactorVariable a) = z.u a := by
+  simp [unitFactorVariable, evalParamsVars, tailCoords]
 
 theorem eval_sizeCoord [CommRing F] (c : γ → F) (z : SystemData2 s r φ F) (hWitness : z.v false = 1) (a : Bool) :
     evalParamsVars c (tailCoords z) (size a) = z.v a := by

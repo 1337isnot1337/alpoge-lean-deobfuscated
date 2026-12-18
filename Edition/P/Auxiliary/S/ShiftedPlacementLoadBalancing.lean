@@ -23,20 +23,20 @@ attribute [local instance] Val.empty2
 variable {J J' : Type} [Fintype J] {n b T : ℕ}
 
 lemma output_eq_of_injective_placement {O G P C : Type} [Fintype O] {Ψ : O → Option (G × (J ⊕ P))} (h : IsPartialInjection Ψ) (c : O → C → F) {o : O}
-    {p : G × J} (e : exists_int_lift_of_reduction Ψ o = some p) : leftOutputKeys Ψ c p = c o := by
+    {p : G × J} (e : restrictLeft Ψ o = some p) : leftOutputKeys Ψ c p = c o := by
   funext t
   exact action_eq_of_partial_injection h.exists_int_lift_of_reduction e
 lemma exists_preimage_of_output_eq_one {O G P C : Type} [Fintype O] {Ψ : O → Option (G × (J ⊕ P))} {c : O → C → F} {p : G × J} {t : C}
-    (e : leftOutputKeys Ψ c p t = 1) : ∃ o, exists_int_lift_of_reduction Ψ o = some p := by
+    (e : leftOutputKeys Ψ c p t = 1) : ∃ o, restrictLeft Ψ o = some p := by
   exact exists_preimage_of_action_eq_one e
 
 lemma HasContiguousFibers.card_residue_class_mul_le {R : Type} {e : J ≃ Fin n} {k : J → R} (h : HasContiguousFibers e k) (r : R) (m j : ℕ) :
-    m * dist_sq_le_of_segment (fun s => k s = r ∧ (e s : ℕ) % m = j) ≤ dist_sq_le_of_segment (k · = r) + m := by
+    m * predCount (fun s => k s = r ∧ (e s : ℕ) % m = j) ≤ predCount (k · = r) + m := by
   set f : J → ℕ := fun s => (e s : ℕ) with hf
   have hi : Function.Injective f := fun a b hab => e.injective (Fin.ext hab)
   have key := Comp.card_residue_class_mul_le (q := m) (j := j) ((univ.filter (k · = r)).image f) ?_
   · rw [Finset.filter_image, card_image_of_injective _ hi, card_image_of_injective _ hi, filter_filter] at key
-    unfold dist_sq_le_of_segment
+    unfold predCount
     simpa [mul_comm, f] using key
   · intro a ha c hc x hax hxc
     simp only [mem_image, mem_filter, mem_univ, true_and] at ha hc ⊢
@@ -52,8 +52,8 @@ def shift (e : J ≃ Fin n) (m : ℕ) (ι : ℕ → BinaryVector T) : J ⊕ J' �
 lemma shifted_label_count_le (e : J ≃ Fin n) {m : ℕ} (hm : 0 < m) (ι : ℕ → BinaryVector T) (c : BinaryVector T × J → Option (Fin b) → F)
     (k : BinaryVector T → J → Option (Fin b) → F) (φ : BinaryVector T → J → Option (J ⊕ J'))
     (hφ : ∀ g, IsKeyedRouting (k g) (fun a => c (g, a)) (φ g)) (hk : ∀ g, HasContiguousFibers e (k g)) (γ : Fin b → F) (g : BinaryVector T) :
-    m * dist_sq_le_of_segment (fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ) ≤
-      ∑ j ∈ range m, dist_sq_le_of_segment (k (g - ι j) · = act2 γ) + m * m := by
+    m * predCount (fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ) ≤
+      ∑ j ∈ range m, predCount (k (g - ι j) · = act2 γ) + m * m := by
   have hΨ : IsPartialInjection (shiftPlacement (shift e m ι) φ) := IsPartialInjection.shiftPlacement fun g => (hφ g).inj
   have sub : (univ.filter fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ) ⊆
       (range m).biUnion fun j => univ.filter fun s => k (g - ι j) s = act2 γ ∧ (e s : ℕ) % m = j := by
@@ -69,11 +69,11 @@ lemma shifted_label_count_le (e : J ≃ Fin n) {m : ℕ} (hm : 0 < m) (ι : ℕ 
     simp only [mem_biUnion, mem_range, mem_filter, mem_univ, true_and]
     refine ⟨(e s : ℕ) % m, Nat.mod_lt _ hm, ?_, rfl⟩
     rw [← hOEqGSubResidue, ← hKeyLeft, ← hs, hc]
-  calc m * dist_sq_le_of_segment (fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ)
-      ≤ m * ∑ j ∈ range m, dist_sq_le_of_segment (fun s => k (g - ι j) s = act2 γ ∧ (e s : ℕ) % m = j) :=
-        Nat.mul_le_mul_left _ (by unfold dist_sq_le_of_segment; convert (card_le_card sub).trans card_biUnion_le)
-    _ = ∑ j ∈ range m, m * dist_sq_le_of_segment (fun s => k (g - ι j) s = act2 γ ∧ (e s : ℕ) % m = j) := mul_sum _ _ _
-    _ ≤ ∑ j ∈ range m, (dist_sq_le_of_segment (k (g - ι j) · = act2 γ) + m) := sum_le_sum fun j _ => (hk _).card_residue_class_mul_le _ _ _
+  calc m * predCount (fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ)
+      ≤ m * ∑ j ∈ range m, predCount (fun s => k (g - ι j) s = act2 γ ∧ (e s : ℕ) % m = j) :=
+        Nat.mul_le_mul_left _ (by unfold predCount; convert (card_le_card sub).trans card_biUnion_le)
+    _ = ∑ j ∈ range m, m * predCount (fun s => k (g - ι j) s = act2 γ ∧ (e s : ℕ) % m = j) := mul_sum _ _ _
+    _ ≤ ∑ j ∈ range m, (predCount (k (g - ι j) · = act2 γ) + m) := sum_le_sum fun j _ => (hk _).card_residue_class_mul_le _ _ _
     _ = _ := by rw [sum_add_distrib, sum_const, card_range, smul_eq_mul]
 
 lemma two_shift_count_le {G : Type} [Fintype G] [AddCommGroup G] {m₁ m₂ p : ℕ} (h₁ : 0 < m₁) (h₂ : 0 < m₂) (ι₁ ι₂ : ℕ → G)

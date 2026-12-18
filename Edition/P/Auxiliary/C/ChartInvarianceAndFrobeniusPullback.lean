@@ -1,6 +1,6 @@
 /- Reading edition
-Uses triangular coordinate changes to prove chart invariance for proportional first rows
-and decomposes the Frobenius pullback quantity into a sum over residue classes.
+Proves jetIntersectionDim invariance under invertible charts with proportional first
+rows for monotone X and under size-preserving maps. Splits 𝔟.pull Λ over Fin Λ.q.
 -/
 
 module
@@ -18,7 +18,7 @@ namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 open SubmoduleModel SubmoduleModel.Sub
 
-section ExcessPairs
+section ChartRowInvariance
 variable {u : Matrix (Fin 2) (Fin 2) K}
 
 private def truncMatrix (u : Matrix (Fin 2) (Fin 2) K) (q e : ℕ) : Matrix (Fin q) (Fin q) K := fun i j =>
@@ -49,17 +49,17 @@ private theorem truncChange_det_ne_zero (hu : u 0 1 = 0) (hd : u.det ≠ 0) (q e
   rw [truncMatrix, coeff_linearForm_pow_mul hu, ite_eq_left le_rfl, Nat.sub_self, coeff_zero_eq_eval_zero, eval_pow]
   simpa [linearForm] using ⟨fun h => absurd h (left_ne_zero_of_mul hd), fun h => absurd h (right_ne_zero_of_mul hd)⟩
 
-private theorem map_truncChange_le_sigmaTensor (hu : u 0 1 = 0) (q e : ℕ) {X : ℕ → M.Sub Unit} (hX : Monotone X) :
+private theorem map_truncChange_le_productSub (hu : u 0 1 = 0) (q e : ℕ) {X : ℕ → M.Sub Unit} (hX : Monotone X) :
     (productSub fun i : Fin q => X i).map (truncMatrix u q e) ≤ productSub fun i : Fin q => X i := by
   rintro _ ⟨x, hx, rfl⟩
-  refine (mem_sigmaTensor_iff _ _).2 fun i => ?_
-  have sum : (fun _ : Unit => act2 M.W (truncMatrix u q e) x i) = ∑ j, truncMatrix u q e i j • fun _ : Unit => x j := by
+  refine (mem_productSub_iff _ _).2 fun i => ?_
+  have sum : (fun _ : Unit => matrixAction M.W (truncMatrix u q e) x i) = ∑ j, truncMatrix u q e i j • fun _ : Unit => x j := by
     funext _
-    simp [arithmeticAction_apply]
+    simp [matrixAction_apply]
   rw [sum]
   refine Submodule.sum_mem _ fun j _ => ?_
   by_cases hj : (j : ℕ) ≤ i
-  · exact Submodule.smul_mem _ _ (hX hj ((mem_sigmaTensor_iff _ _).1 hx j))
+  · exact Submodule.smul_mem _ _ (hX hj ((mem_productSub_iff _ _).1 hx j))
   · rw [truncMatrix, coeff_linearForm_pow_mul hu, ite_eq_right hj, zero_smul]
     exact Submodule.zero_mem _
 
@@ -74,7 +74,7 @@ private theorem chartValue_mul_triangular_le (𝔟 : SaturatedFamily M) {g : Mat
   have ker : SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) (truncMatrix u q (max e q)) ⊥ = ⊥ :=
     comap_bot_of_leftInverse (Matrix.nonsing_inv_mul _ (truncChange_det_ne_zero hu hd q _).isUnit)
   rw [FiniteRankModel.val_eq_dim, ← FiniteRankModel.dim_map_of_comap_bot ker, SaturatedFamily.jetIntersectionDim, inf_comm (𝔟.jets g q)]
-  refine ValuedLattice.val_mono ((map_inf_le2 _ _ _).trans (inf_le_inf (map_truncChange_le_sigmaTensor hu q _ hX) ?_))
+  refine ValuedLattice.val_mono ((map_inf_le2 _ _ _).trans (inf_le_inf (map_truncChange_le_productSub hu q _ hX) ?_))
   refine le_iSup_of_le (max e q) ?_
   rw [Sub.map_map2, ← trunc_mul_symPow hu (le_max_right e q), ← Sub.map_map2, symPowMatrix_mul, ← Sub.comap_comap2]
   exact Sub.map_mono2 _ (map_comap_le2 _ _)
@@ -101,9 +101,9 @@ theorem SaturatedFamily.chartValue_eq_of_row_smul (𝔟 : SaturatedFamily M) {g 
     exact hg' (Matrix.det_eq_zero_of_row_eq_zero 0 fun j => by rw [h, zero_smul, Pi.zero_apply])
   exact le_antisymm (chartValue_le_of_row_smul 𝔟 hg hg' h q hX)
     (chartValue_le_of_row_smul 𝔟 hg' hg (a := a⁻¹) (by rw [h, inv_smul_smul₀ ha]) q hX)
-end ExcessPairs
+end ChartRowInvariance
 
-theorem hom_app_sigmaTensor {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) {J :
+theorem hom_app_productSub {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) {J :
     Type} [Fintype J] (A : J → M.Sub Unit) :
     φ.app J (productSub A) = productSub (M := N) fun j => φ.app Unit (A j) := by
   simp only [productSub, ← Finset.inf_univ_eq_iInf, φ.app_finset_inf]
@@ -111,18 +111,18 @@ theorem hom_app_sigmaTensor {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel
 
 theorem SaturatedFamily.chartValue_map_of_preservesDim (𝔟 : SaturatedFamily M) {N : FiniteRankModel.{0} K} (φ :
     M.toSubmoduleModel.Hom N.toSubmoduleModel)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (g :
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A) (g :
         Matrix (Fin 2) (Fin 2) K) (q : ℕ)
     (X : ℕ → M.Sub Unit) : (𝔟.hom φ).jetIntersectionDim g q (fun i => φ.app Unit (X i)) = 𝔟.jetIntersectionDim g q X := by
   rw [SaturatedFamily.jetIntersectionDim, SaturatedFamily.jetIntersectionDim, 𝔟.jets_hom φ hφ,
-      ← hom_app_sigmaTensor φ fun i : Fin q => X i, ← φ.app_inf, dim_app_eq φ hφ]
+      ← hom_app_productSub φ fun i : Fin q => X i, ← φ.app_inf, dim_app_eq φ hφ]
 
 private theorem mul_add_residue_lt {p m : ℕ} (j : Fin m) (r : Fin p) : p * j + r < p * m :=
   (Nat.add_lt_add_left r.2 _).trans_le (Nat.mul_le_mul_left p j.2)
 
-private theorem mem_pull_mul_iff {p m : ℕ} (a : StructuralData M) (x : Fin (p * m) → M.W) :
+private theorem mem_pull_mul_iff {p m : ℕ} (a : GradedSubspaceFamily M) (x : Fin (p * m) → M.W) :
     x ∈ (a.pull p (p * m)).1 ↔ ∀ r : Fin p, (fun j : Fin m => x ⟨p * j + r, mul_add_residue_lt j r⟩) ∈ (a m).1 := by
-  rw [StructuralData.pull, FiniteRankModel.mem_iInf_of_finite]
+  rw [GradedSubspaceFamily.pull, FiniteRankModel.mem_iInf_of_finite]
   refine forall_congr' fun r => ?_
   have count : (p * m + p - 1 - r) / p = m := by
     have := r.2
@@ -130,9 +130,9 @@ private theorem mem_pull_mul_iff {p m : ℕ} (a : StructuralData M) (x : Fin (p 
       Nat.div_eq_of_lt (by omega), zero_add]
   have cast : ∀ k (hk : k = m) (t : Matrix (Fin k) (Fin (p * m)) K),
       (∀ j i, t j i = if (i : ℕ) = p * j + r then 1 else 0) →
-      (act2 M.W t x ∈ (a k).1 ↔ (fun j : Fin m => x ⟨p * j + r, mul_add_residue_lt j r⟩) ∈ (a m).1) := by
+      (matrixAction M.W t x ∈ (a k).1 ↔ (fun j : Fin m => x ⟨p * j + r, mul_add_residue_lt j r⟩) ∈ (a m).1) := by
     rintro k rfl t ht
-    rw [arithmeticAction_of_selection_entries (fun j => ⟨p * j + r, mul_add_residue_lt j r⟩) t (fun j => by simp [ht])
+    rw [matrixAction_of_selection_entries (fun j => ⟨p * j + r, mul_add_residue_lt j r⟩) t (fun j => by simp [ht])
       fun j i hi => by rw [ht, ite_eq_right fun e => hi (Fin.ext e)]]
   exact cast _ count _ fun _ _ => rfl
 
@@ -147,7 +147,7 @@ theorem SaturatedFamily.chartValue_pull_eq_sum (𝔟 : SaturatedFamily M) (Λ : 
   congr 1
   refine ext2 fun x => ?_
   rw [mem_comap_reindex, Sub.mem_pi2]
-  simp only [Sub.mem_inf2, mem_pull_mul_iff, mem_sigmaTensor_iff, Function.comp_apply, he, forall_and]
+  simp only [Sub.mem_inf2, mem_pull_mul_iff, mem_productSub_iff, Function.comp_apply, he, forall_and]
   refine and_congr_right fun _ => ⟨fun h r j => h ⟨_, mul_add_residue_lt j r⟩, fun h i => ?_⟩
   obtain ⟨⟨j, r⟩, rfl⟩ := e.surjective i
   rw [he]

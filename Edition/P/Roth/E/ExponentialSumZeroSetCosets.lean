@@ -1,7 +1,10 @@
 /- Reading edition
-Proves the zero set of an exponential sum over a number field is a finite union of cosets,
-partitioning into minimal vanishing subsums and fixing their finitely many normalized
-ratio vectors.
+Assumes a minimal zero-sum decomposition, finiteness of normalized ratio vectors for
+minimal vanishing subsums, and coset equation and closure laws. From those inputs it
+proves the zero set of an exponential sum over a number field is a finite union of
+cosets. Warnings: `IsSupportPartition` only requires disjoint blocks covering the
+support, so blocks may also contain zero entries or be empty. `hIJNe` binds an index
+inequality in one proof and a nonzero sum term in another.
 -/
 
 module
@@ -78,14 +81,14 @@ private theorem exp_sum_zero_of_partition (a : Fin r → K) (β : Fin r → Fin 
 
 private theorem minimal_ratio_set_finite [NumberField K] (hMinimalRatio : MinimalSumRatioFiniteness)
     (a : Fin r → K) (β : Fin r → Fin k → Kˣ) (j₀ : Finset (Fin r) → Fin r)
-    (hjMem22 : ∀ I : Finset (Fin r), I.Nonempty → j₀ I ∈ I) (I : Finset (Fin r)) :
+    (hjMem : ∀ I : Finset (Fin r), I.Nonempty → j₀ I ∈ I) (I : Finset (Fin r)) :
     (minimalRatioSet a β j₀ I).Finite := by
   by_cases hI : I.Nonempty
-  · exact hMinimalRatio K r k a β I (j₀ I) (hjMem22 I hI)
+  · exact hMinimalRatio K r k a β I (j₀ I) (hjMem I hI)
   · refine Set.finite_empty.subset ?_
-    rintro ρ ⟨n, hnMem2, -⟩
+    rintro ρ ⟨n, hMinimalSubsum, -⟩
     rw [Finset.not_nonempty_iff_eq_empty] at hI
-    have hcard := hnMem2.1
+    have hcard := hMinimalSubsum.1
     simp [hI] at hcard
 
 private theorem empty_finite_union_cosets : IsFiniteUnionOfCosets (∅ : Set (Fin k → ℤ)) :=
@@ -125,12 +128,12 @@ private theorem ratio_fiber_finite_union_cosets (hCosetLaws : CosetEquationAndCl
     ext n
     simp [hP]
 
-private theorem zero_set_exp_sum_aux [NumberField K] (hBaseInput20 : MinimalZeroSumDecomposition)
+private theorem zero_set_exp_sum_aux [NumberField K] (hMinimalDecomposition : MinimalZeroSumDecomposition)
     (hMinimalRatio : MinimalSumRatioFiniteness) (hCosetLaws : CosetEquationAndClosureLaws) (a : Fin r → K) (β : Fin r → Fin k → Kˣ)
-    (j₀ : Finset (Fin r) → Fin r) (hjMem22 : ∀ I : Finset (Fin r), I.Nonempty → j₀ I ∈ I) :
+    (j₀ : Finset (Fin r) → Fin r) (hjMem : ∀ I : Finset (Fin r), I.Nonempty → j₀ I ∈ I) :
     IsFiniteUnionOfCosets {n | exponentialSum a β n = 0} := by
   have : ∀ I, Finite (minimalRatioSet a β j₀ I) := fun I =>
-    (minimal_ratio_set_finite hMinimalRatio a β j₀ hjMem22 I).to_subtype
+    (minimal_ratio_set_finite hMinimalRatio a β j₀ hjMem I).to_subtype
   have hZeroSetEq : {n | exponentialSum a β n = 0} =
       ⋃ x : Σ P : Finset (Finset (Fin r)), ∀ I : P, minimalRatioSet a β j₀ I,
         {n | IsSupportPartition a x.1 ∧ ∀ I : x.1, normalizedCharacterRatios β I (j₀ I) n = (x.2 I : Fin r → K)} := by
@@ -139,18 +142,18 @@ private theorem zero_set_exp_sum_aux [NumberField K] (hBaseInput20 : MinimalZero
     constructor
     · intro hn
       obtain ⟨P, hPMem, hdisj, hcov⟩ :=
-        hBaseInput20 K (Fin r) (fun j => a j * (unitMonomial2 (β j) n : K)) hn
+        hMinimalDecomposition K (Fin r) (fun j => a j * (unitMonomial2 (β j) n : K)) hn
       exact ⟨⟨P, fun I => ⟨normalizedCharacterRatios β I (j₀ I) n, n, hPMem I I.2, rfl⟩⟩,
         ⟨hdisj, fun j hj => hcov j (mul_ne_zero hj (Units.ne_zero _))⟩, fun I => rfl⟩
     · rintro ⟨⟨P, ρ⟩, hP, hρ⟩
       refine exp_sum_zero_of_partition a β P n hP fun I hI => ?_
-      obtain ⟨n', hnMem2, hn'⟩ := (ρ ⟨I, hI⟩).2
-      exact vanishing_of_equal_ratios a β I (j₀ I) n n' ((hρ ⟨I, hI⟩).trans hn') hnMem2.2.2.1
+      obtain ⟨n', hMinimalSubsum, hn'⟩ := (ρ ⟨I, hI⟩).2
+      exact vanishing_of_equal_ratios a β I (j₀ I) n n' ((hρ ⟨I, hI⟩).trans hn') hMinimalSubsum.2.2.1
   rw [hZeroSetEq]
   exact hCosetLaws.2.1 k _ _ fun x => ratio_fiber_finite_union_cosets hCosetLaws a β j₀ x.1 x.2
 
 theorem exp_sum_zero_set_coset_union : ExponentialZerosOfFiniteRatios := by
-  intro hBaseInput20 hMinimalRatio hCosetLaws K _ _ r k a β
+  intro hMinimalDecomposition hMinimalRatio hCosetLaws K _ _ r k a β
   rcases isEmpty_or_nonempty (Fin r) with hr | hr
   · have hZeroSetEq : {n : Fin k → ℤ | exponentialSum a β n = 0} = Set.univ := by
       ext n
@@ -158,7 +161,7 @@ theorem exp_sum_zero_set_coset_union : ExponentialZerosOfFiniteRatios := by
     rw [hZeroSetEq]
     exact ⟨1, fun _ => 0, fun _ => ⊤, by ext; simp⟩
   · classical
-    exact zero_set_exp_sum_aux hBaseInput20 hMinimalRatio hCosetLaws a β
+    exact zero_set_exp_sum_aux hMinimalDecomposition hMinimalRatio hCosetLaws a β
       (fun I => if h : I.Nonempty then I.min' h else Classical.arbitrary _)
       fun I hI => by simp only [hI, ↓reduceDIte]; exact Finset.min'_mem _ _
 

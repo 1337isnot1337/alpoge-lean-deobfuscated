@@ -15,7 +15,7 @@ public import Mathlib.FieldTheory.Perfect
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace DifferentialsRankOne
 
 open Polynomial
@@ -72,4 +72,4 @@ theorem differentials_spanned_by_dt : DifferentialsRankOne := by
   conv_lhs => rw [← b.sum_repr w]
   simp
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

@@ -20,7 +20,7 @@ open Metric Polynomial ModularUnlikelyIntersections
 
 noncomputable section
 
-def ContainsSpecialLinear2 (M : ℕ) : Prop := 65536 ≤ M
+def ScaleAtLeast65536 (M : ℕ) : Prop := 65536 ≤ M
 def T (k M : ℕ) : ℝ := (slotDegree k M : ℝ)
 
 def IsBoundedDegreePoly (e : ℕ) (P : ℂ[X][X]) : Prop :=
@@ -91,13 +91,13 @@ def IsAlgebraicConnection {κ : Type} [Fintype κ] (M : ℕ) (N : κ → κ → 
   Fintype.card κ ≤ M ∧ (∀ a b, HasBoundedAnnihilatingPolynomial M (N a b)) ∧ ∃ S : Finset ℂ, S.card ≤ M ∧
     ∀ d : ℝ, 0 < d → d ≤ 1 / 8 → ∀ t : ℂ, ‖t‖ ≤ 7 / 8 → IsSeparatedFrom S d t → ∀ a b, ‖N a b t‖ ≤ M / d
 def NumberFieldHeights2 : Prop :=
-  ∀ (M : ℕ) (κ : Type) [Fintype κ] (N : κ → κ → ℂ → ℂ) (a₀ : κ), ContainsSpecialLinear2 M → IsAlgebraicConnection M N →
+  ∀ (M : ℕ) (κ : Type) [Fintype κ] (N : κ → κ → ℂ → ℂ) (a₀ : κ), ScaleAtLeast65536 M → IsAlgebraicConnection M N →
     ∃ (r : ℕ) (S : Finset ℂ), 1 ≤ r ∧ r ≤ M ∧ S.card ≤ slotDegree 6 M ∧
       ∀ Y, MatchedBasic N Y → IteratedDerivControl (slotDegree 6 M) r S (Y a₀)
 def MainResults2 (K q : ℝ) (f : ℂ → ℂ) (c : ℂ) (ρ : ℝ) : Prop :=
   ∀ m : ℝ, (∀ t ∈ closedBall c (ρ / q), ‖f t‖ ≤ m) → ∀ t ∈ closedBall c ρ, ‖f t‖ ≤ K * m
 def DoublingFromDerivBound : Prop :=
-  ∀ (M r : ℕ) (S : Finset ℂ) (f : ℂ → ℂ), ContainsSpecialLinear2 M → 1 ≤ r → r ≤ M → S.card ≤ M →
+  ∀ (M r : ℕ) (S : Finset ℂ) (f : ℂ → ℂ), ScaleAtLeast65536 M → 1 ≤ r → r ≤ M → S.card ≤ M →
     DifferentiableOn ℂ f (ball 0 1) → IteratedDerivControl M r S f → MainResults2 (T 3 M) 32 f 0 (1 / 2)
 def hBSize (z : ℂ) : ℂ := ModularForm.discriminant (UpperHalfPlane.ofComplex z)
 def ApproximateQuadraticFormPrinciple (a b : ℂ) : Fin 2 → Fin 2 → ℂ := ![![0, a], ![-b / 144, a / 3 - b / 2]]
@@ -111,7 +111,7 @@ def ModularODESolution : Prop :=
           (deriv (fun s => jComplex (β s)) t / (jComplex (β t) - 1728)) a b) Y' ∧
         ∀ t ∈ ball (0 : ℂ) 1, Y 0 t ^ 12 = hBSize (β t) ∧ Y' 0 t = β t * Y 0 t
 def TensorConnectionBound : Prop :=
-  ∀ (M : ℕ) (ι : Type) [Fintype ι] [DecidableEq ι] (N : ι → Fin 2 → Fin 2 → ℂ → ℂ), ContainsSpecialLinear2 M →
+  ∀ (M : ℕ) (ι : Type) [Fintype ι] [DecidableEq ι] (N : ι → Fin 2 → Fin 2 → ℂ → ℂ), ScaleAtLeast65536 M →
     Fintype.card ι ≤ M → (∀ j, IsAlgebraicConnection M (N j)) →
       ∃ N' : (ι → Fin 2) → (ι → Fin 2) → ℂ → ℂ, IsAlgebraicConnection (slotDegree 3 M) N' ∧
         ∀ Y : ι → Fin 2 → ℂ → ℂ, (∀ j, MatchedBasic (N j) (Y j)) → MatchedBasic N' (fun a t => ∏ j, Y j (a j) t)
@@ -121,16 +121,16 @@ def hFixedSmul {ι : Type} [Fintype ι] (E : ℕ) (Q : MvPolynomial ι ℂ) (β 
   MvPolynomial.eval (fun k => β k u) Q * ∏ k, hBSize (β k u) ^ E
 def ProjectiveImageBounds : Prop :=
   ∀ (M : ℕ) (ι : Type) [Fintype ι] (G : ι → ℂ[X][X]) (β : ι → ℂ → ℂ) (c : ℂ) (ρ : ℝ)
-    (Q : MvPolynomial ι ℂ), ContainsSpecialLinear2 M → Fintype.card ι ≤ 4 → 0 < ρ → (∀ k, IsBoundedDegreePoly M (G k)) →
+    (Q : MvPolynomial ι ℂ), ScaleAtLeast65536 M → Fintype.card ι ≤ 4 → 0 < ρ → (∀ k, IsBoundedDegreePoly M (G k)) →
     (∀ k, IsModularBranch (G k) id (ball c ρ) (β k)) →
     (∀ k, ∀ t ∈ ball c ρ, jComplex (β k t) ≠ 0 ∧ jComplex (β k t) ≠ 1728) → (∀ k, Q.degreeOf k ≤ M) →
       MainResults2 (T 14 M) 32 (hFixedSmul M Q β) c (ρ / 2)
 def LocalDerivativeBoundTransfer : Prop :=
-  ∀ (M : ℕ) (f : ℂ → ℂ) (c : ℂ) (ρ : ℝ), ContainsSpecialLinear2 M → 0 < ρ → DifferentiableOn ℂ f (ball c (2 * ρ)) →
+  ∀ (M : ℕ) (f : ℂ → ℂ) (c : ℂ) (ρ : ℝ), ScaleAtLeast65536 M → 0 < ρ → DifferentiableOn ℂ f (ball c (2 * ρ)) →
     (∃ t ∈ closedBall c ρ, f t ≠ 0) → MainResults2 M 4 f c ρ → ModularUnlikelyIntersections.A.IsTaylorDominated M ((M : ℝ) ^ 3) ρ f c
 
 def UniformBoundStatement : Prop :=
-  ∀ (M μ : ℕ) (κ : ℝ), ContainsSpecialLinear2 M → μ ≤ M → 1 ≤ κ → κ ≤ M →
+  ∀ (M μ : ℕ) (κ : ℝ), ScaleAtLeast65536 M → μ ≤ M → 1 ≤ κ → κ ≤ M →
     ∀ (ι : Type) [Fintype ι] (J : ι → Type) [∀ a, Fintype (J a)] (c : ∀ a, ℂ → J a → ℂ)
       (zeta7 : ℂ) (ρ r η : ℝ), Fintype.card ι ≤ M → (∀ a, Fintype.card (J a) ≤ M) → 0 < ρ →
       (∀ a α, (∀ z ∈ ball zeta7 (3 * ρ), c a z α = 0) ∨
@@ -140,7 +140,7 @@ def UniformBoundStatement : Prop :=
       RestrictsWithDiagonal c r η (ball zeta7 (ModularUnlikelyIntersections.A.doubleLowerThreshold μ κ * ρ / 2)) (T 3 M * r⁻¹ ^ 2 * Real.log (1 / η))
 def ProjectiveCoverProperties : Prop :=
   (∀ (M : ℕ) (ι : Type) [Fintype ι] (J : ι → Type) [∀ a, Fintype (J a)] (P : ∀ a, J a → ℂ[X])
-      (R r η : ℝ), ContainsSpecialLinear2 M → Fintype.card ι ≤ M → (∀ a, Fintype.card (J a) ≤ M) →
+      (R r η : ℝ), ScaleAtLeast65536 M → Fintype.card ι ≤ M → (∀ a, Fintype.card (J a) ≤ M) →
       (∀ a α, (P a α).natDegree ≤ M) → (∀ a, ∃ α, P a α ≠ 0) →
       0 < r → r ≤ 1 / 4 → 0 < η → η ≤ 1 / 4 →
       RestrictsWithDiagonal (fun a u α => (P a α).eval u) r η (ball 0 R) (T 4 M * r⁻¹ ^ 2 * Real.log (1 / η))) ∧
@@ -171,13 +171,13 @@ def HasStripDoubling (M : ℕ) (α β ρ : ℝ) (f : ℂ → ℂ) : Prop :=
 def frequencyRange (M : ℕ) : Finset ℤ := Finset.Icc (-((M : ℤ) ^ 3)) ((M : ℤ) ^ 3)
 def exponentialPolynomial (M : ℕ) (P : ℤ → ℂ[X]) (u : ℂ) : ℂ := ∑ k ∈ frequencyRange M, (P k).eval u * expTwoPiI ((k : ℂ) * u)
 def ExpPolyApproximation : Prop :=
-  ∀ (M : ℕ) (α β ρ : ℝ) (f : ℂ → ℂ), ContainsSpecialLinear2 M → 1 / (M : ℝ) ≤ ρ → ρ ≤ 1 / 4 → hRatio6 M α β f →
+  ∀ (M : ℕ) (α β ρ : ℝ) (f : ℂ → ℂ), ScaleAtLeast65536 M → 1 / (M : ℝ) ≤ ρ → ρ ≤ 1 / 4 → hRatio6 M α β f →
     HasStripDoubling M α β ρ f → ∃ P : ℤ → ℂ[X], (∀ k, (P k).natDegree ≤ M) ∧
       ∀ η : ℝ, 0 < η → η ≤ 1 → ∀ u ∈ trimmedFundamentalStrip α β ((M : ℝ) ^ 5 + Real.log (1 / η)), ∀ m : ℝ,
         (∀ w ∈ closedBall u (ρ / 4), ‖f w‖ ≤ m) →
           ∀ w ∈ closedBall u (ρ / 4), ‖f w - exponentialPolynomial M P w‖ ≤ η * m
 def DominantTermExists : Prop :=
-  ∀ (M : ℕ) (J : Type) [Fintype J] (P : J → ℤ → ℂ[X]) (η : ℝ), ContainsSpecialLinear2 M → Fintype.card J ≤ M →
+  ∀ (M : ℕ) (J : Type) [Fintype J] (P : J → ℤ → ℂ[X]) (η : ℝ), ScaleAtLeast65536 M → Fintype.card J ≤ M →
     (∀ α k, (P α k).natDegree ≤ M) → (∃ α, ∃ k ∈ frequencyRange M, P α k ≠ 0) → 0 < η → η ≤ 1 →
       ∃ Y : Finset ℝ, Y.card ≤ M ^ 8 ∧ ∀ u : ℂ, 0 ≤ u.re → u.re ≤ 1 →
         (∀ y ∈ Y, (M : ℝ) ^ 5 + Real.log (1 / η) ≤ |u.im - y|) →
@@ -188,7 +188,7 @@ def DominantTermExists : Prop :=
               Real.exp ((M : ℝ) ^ 4) * (‖fun α => (P α k).eval u‖ * ‖expTwoPiI ((k : ℂ) * u)‖)
 def MainBoundStatement : Prop :=
   ∀ (M : ℕ) (ι : Type) [Fintype ι] (J : ι → Type) [∀ a, Fintype (J a)] (c : ∀ a, ℂ → J a → ℂ)
-    (Ω U : Set ℂ) (z : ℂ) (R ρ r η : ℝ), ContainsSpecialLinear2 M → Fintype.card ι ≤ M →
+    (Ω U : Set ℂ) (z : ℂ) (R ρ r η : ℝ), ScaleAtLeast65536 M → Fintype.card ι ≤ M →
     (∀ a, Fintype.card (J a) ≤ M) → IsOpen Ω → IsPreconnected Ω → 0 < ρ → 0 ≤ R →
     (∀ a α, DifferentiableOn ℂ (fun u => c a u α) Ω) → (∀ a, ∃ α, ∃ u ∈ Ω, c a u α ≠ 0) →
     U ⊆ closedBall z R → (∀ u ∈ U, ball u (3 * ρ) ⊆ Ω) →
@@ -197,7 +197,7 @@ def MainBoundStatement : Prop :=
       RestrictsWithDiagonal c r η U ((R / ρ + 1) ^ 2 * T 5 M * r⁻¹ ^ 2 * Real.log (1 / η))
 def SubgroupDeterminedByData : Prop :=
   ∀ (M : ℕ) (ι : Type) [Fintype ι] (J : ι → Type) [∀ a, Fintype (J a)] (c : ∀ a, ℂ → J a → ℂ)
-    (α β ρ r η : ℝ), ContainsSpecialLinear2 M → Fintype.card ι ≤ M → (∀ a, Fintype.card (J a) ≤ M) →
+    (α β ρ r η : ℝ), ScaleAtLeast65536 M → Fintype.card ι ≤ M → (∀ a, Fintype.card (J a) ≤ M) →
     1 / (M : ℝ) ≤ ρ → ρ ≤ 1 / 4 → (∀ a i, hRatio6 M α β (fun u => c a u i)) →
     (∀ a i, HasStripDoubling M α β ρ (fun u => c a u i)) → (∀ a, ∃ i, ∃ u ∈ HasLocalProductExpansion α β, c a u i ≠ 0) →
     0 < r → r ≤ 1 / 4 → 0 < η → η ≤ 1 / 4 →

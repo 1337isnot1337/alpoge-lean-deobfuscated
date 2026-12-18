@@ -23,7 +23,7 @@ namespace Moduli
 theorem reduction_apply (E : ZeroDensityData2 L) (r : ℕ) {q : ℕ} (X : SampleDomain → ResidueVector E.w.D q) (o : SampleDomain) (j : E.w.D) :
     E.upper_companion r X o j = (((X o j).val : ℕ) : ZMod (E.P ^ r)) := by
   unfold ZeroDensityData2.upper_companion coordReduce
-  change ((((E.w.right_independent_of_basis_change 1).repr (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (X o)) j : ℤ)) : ZMod (E.P ^ r)) = _
+  change ((((E.w.galoisConjugateBasis 1).repr (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (X o)) j : ℤ)) : ZMod (E.P ^ r)) = _
   unfold ZeroEstimates.Field.lift2
   rw [map_sum, Finsupp.finsetSum_apply]
   simp only [map_zsmul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply]

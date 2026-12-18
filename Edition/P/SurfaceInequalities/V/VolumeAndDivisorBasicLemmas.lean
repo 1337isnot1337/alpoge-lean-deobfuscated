@@ -76,13 +76,13 @@ theorem indexWeight_nsmul (n : ℕ) (D : Divisor2 Ω F) : (n • D).indexWeight 
 
 include hC
 
-theorem divisor_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : isBetweenAt_of_affine Ω (a * b) = isBetweenAt_of_affine Ω a + isBetweenAt_of_affine Ω b := by
+theorem divisor_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : principalDivisor Ω (a * b) = principalDivisor Ω a + principalDivisor Ω b := by
   ext P
   rw [Finsupp.add_apply, principal_divisor_apply2 hC.finiteSupport2 (mul_ne_zero ha hb), principal_divisor_apply2 hC.finiteSupport2 ha,
     principal_divisor_apply2 hC.finiteSupport2 hb, hC.existence3 Ω F P a b ha hb]
 
 theorem divisor_prod {ι : Type} (s : Finset ι) {a : ι → F} (ha : ∀ i ∈ s, a i ≠ 0) :
-    isBetweenAt_of_affine Ω (∏ i ∈ s, a i) = ∑ i ∈ s, isBetweenAt_of_affine Ω (a i) := by
+    principalDivisor Ω (∏ i ∈ s, a i) = ∑ i ∈ s, principalDivisor Ω (a i) := by
   induction s using Finset.induction_on with
   | empty => ext P; simp [principal_divisor_apply2 hC.finiteSupport2, P.order_one13 hC.existence3]
   | insert i s hi ih =>

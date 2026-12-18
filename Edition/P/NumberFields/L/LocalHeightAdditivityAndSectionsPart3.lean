@@ -125,7 +125,7 @@ theorem generated_lam : A.B.toEquivariantModel.Generated (SupportReduction.lam E
 
 theorem localHeight_section_lower_bound (hn : (A.bracket2 q).volume3 n = 0) {e : ℕ} (he : 2 * E.degree2 ≤ e) :
     ∑ v, (A.bracket2 q).b (E.z v) n - (A.B.localMapDefect q (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e))
-      ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))).toReal ≤ A.B.localHeight q (E.product_le_sections e) n := by
+      ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))).toReal ≤ A.B.localHeight q (E.sectionSubmodule e) n := by
   classical
   set co := SupportReduction.co E.mappedLift E.R e
   set Λ := SupportReduction.lam E.z E.R
@@ -150,7 +150,7 @@ theorem localHeight_section_lower_bound (hn : (A.bracket2 q).volume3 n = 0) {e :
   have cast : intMatrixCast A.F (Matrix.fromRows (1 : Matrix (Fin e) (Fin e) ℤ) co) =
       Matrix.fromRows 1 (intMatrixCast A.F co) := by
     ext (i | i) j <;> simp [intMatrixCast, Matrix.one_apply]
-  have ker : S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F t) ⊥ = (E.product_le_sections e).map (intMatrixCast A.F (Matrix.fromRows (1 : Matrix (Fin e) (Fin e) ℤ) co)) := by
+  have ker : S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F t) ⊥ = (E.sectionSubmodule e).map (intMatrixCast A.F (Matrix.fromRows (1 : Matrix (Fin e) (Fin e) ℤ) co)) := by
     rw [SupportReduction.cast_graph_matrix, cast, SupportReduction.sections_eq_iInf_branchSpace E.toData2 E.cast E.one e]
     exact evalGraphClosure_eq_map _ _
   rw [ker, localHeight_map_unimodular A q split, hMapEqTop, localHeight_top_of_volume_zero A q hn, add_zero] at law

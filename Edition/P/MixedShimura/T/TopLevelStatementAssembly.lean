@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 
 section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -26,7 +26,7 @@ theorem statement_from_place_inputs (hBase49 : GeometricAndArithmeticHypotheses)
   obtain ⟨m, I, hMEq3, hI⟩ := refinement_witness_explicit_size g r M
   have hRBound12 := ZilberPink3.R.card_paired_coord_index_le hB₀ hg₀ hr₀ hrPos6
   have hRBound2_2 := ZilberPink3.R.card_layered_index_le hB₀ hg₀ hrPos6
-  have hMLe6 : m ≤ GrowthBounds.E 2 R₀ := (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hB₀ ?_) (by norm_num); rw [hMEq3]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
+  have hMLe6 : m ≤ GrowthBounds.E 2 R₀ := (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ ?_) (by norm_num); rw [hMEq3]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
   clear hMEq3
   obtain ⟨C, c, hCBound13, hCPos10, hC⟩ := hC g r M m lw _ (hB₀.E 2) (GrowthBounds.le_E_of_le 2 hg₀) (GrowthBounds.le_E_of_le 2 hr₀) (GrowthBounds.le_E_of_le 2 hrPos6) hMLe6
     (hTower4.mono (GrowthBounds.le_E _ _))
@@ -36,13 +36,13 @@ theorem statement_from_place_inputs (hBase49 : GeometricAndArithmeticHypotheses)
   have blockSumEmbedding := hM g r M c' 𝒯 hRelation3
   obtain ⟨n, hn⟩ : ∃ n, Fintype.card (LayeredIndex g M × Finset (PreservesUpper g r M) × PreservesUpper g r M) = n := ⟨_, rfl⟩
   obtain ⟨q, hq⟩ : ∃ q, Fintype.card (PreservesUpper g r M) = q := ⟨_, rfl⟩
-  have hDimBound4 : n ≤ GrowthBounds.E 2 R₀ := (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hB₀ ?_) (by norm_num); rw [← hn, Fintype.card_prod, Fintype.card_prod, Fintype.card_finset]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
+  have hDimBound4 : n ≤ GrowthBounds.E 2 R₀ := (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ ?_) (by norm_num); rw [← hn, Fintype.card_prod, Fintype.card_prod, Fintype.card_finset]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
   rw [hq] at hRBound12
   obtain ⟨boundPoly, hParamEq4, hBoundSpec⟩ := ((((GrowthBounds.PolyBoundedBy.const 2).mul GrowthBounds.PolyBoundedBy.id2).mul (GrowthBounds.PolyBoundedBy.const (n * (m * (q + 6))))).add (GrowthBounds.PolyBoundedBy.const 2)).ex
-  have hParamLe2 : boundPoly ≤ GrowthBounds.E 70 R₀ := (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hB₀ ?_) (by norm_num); rw [hParamEq4]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
+  have hParamLe2 : boundPoly ≤ GrowthBounds.E 70 R₀ := (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hB₀ ?_) (by norm_num); rw [hParamEq4]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
   obtain ⟨e, heBound8, he⟩ := GrowthBounds.PolyBoundedBy.ex <| (GrowthBounds.PolyBoundedBy.const (M + 1 + N₀)).add ((GrowthBounds.PolyBoundedBy.const (n + 1)).mul
     (((((GrowthBounds.PolyBoundedBy.const 2).mul GrowthBounds.PolyBoundedBy.id2).mul (GrowthBounds.PolyBoundedBy.const (n * (m * (q + 6))))).add (GrowthBounds.PolyBoundedBy.const 2)).pow c))
-  refine ⟨2 * e, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 68) hB₀ ?_) (by norm_num); rw [heBound8, hN0Bound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨2 * e, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 68) hB₀ ?_) (by norm_num); rw [heBound8, hN0Bound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun A A2 => ?_⟩
   clear heBound8 hN0Bound hParamEq4 hRBound12 hRBound2_2 hMLe6 hCBound13 hCPos10 hDimBound4
   obtain ⟨a, hAMem5, a2, a1, top⟩ := ceil_pow_bound_explicit A2
@@ -60,11 +60,11 @@ theorem statement_from_place_inputs (hBase49 : GeometricAndArithmeticHypotheses)
   clear hBSpec hParamLe2 hBoundSpec
   have hBound65 := ht_nonneg y
   have t0 : 0 ≤ ht y / A := by positivity
-  have emp : T' ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) → LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧
-      (maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) ∧ (T' ∉ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ (2 * e)) :=
+  have emp : T' ∈ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) → LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧
+      (maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) ∧ (T' ∉ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ (2 * e)) :=
     fun h => local_weight_of_never (by positivity) fun O ⟨_, p, q⟩ => q.elim (· h) fun ⟨χ, x, _, t⟩ =>
-      p.2 ⟨χ, x, fun S hS => by rw [(Submodule.mem_bot ℚ).1 hS]; simp [mul_le_shifted_ack_pow], t⟩
-  by_cases eq : mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T') = mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)
+      p.2 ⟨χ, x, fun S hS => by rw [(Submodule.mem_bot ℚ).1 hS]; simp [pairIndicatorQuadraticValue], t⟩
+  by_cases eq : coordinateRatio (MixedShimura2.co M T') = coordinateRatio (MixedShimura2.co M T)
   · obtain ⟨x, hx⟩ := (blockSumEmbedding.off T hy.1).2 none
     obtain ⟨γ, g1, g2⟩ := blockSumEmbedding.sep T hy.1 T' hy'.1 (proportional_of_coordinate_ratios_eq (fun z => hx (congrFun z _)) eq)
     exact ⟨.inr (g2 ▸ diag 𝔲 γ _ (fixes_low_of_mem_level_group l g1) (by linarith) T hy.1), .inl (emp ⟨γ, g1, T, mem_own_lie_domain _ hy.1, g2⟩)⟩
@@ -151,7 +151,7 @@ theorem statement_from_place_inputs (hBase49 : GeometricAndArithmeticHypotheses)
       rwa [← e] at this
     · simp only [hYProp6, hYzEq]
       exact (hσ' _ (u x).2 (s x ▸ (u' x).2)).trans (s x)
-  have main : LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O)
+  have main : LaurentPoly k (fun O => isInertConjugate (coordinateRatio (MixedShimura2.co M T)) (coordinateRatio (MixedShimura2.co M T')) O ∧ maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O)
       (ht y / A + A ^ (2 * e)) := by
     refine valuation_bound_mono2 ((wt k).1 _ Finset.univ (fun o : Option _ => o.elim (fun O => O.valuation (M : ℂ) < 1) (hSizeBound8 y y'))
       (fun o => o.elim (Real.log M) fun _ => (m * (q + 6) : ℕ) * (ht y + 1) / P + P ^ c) _ ?_ fun O _ h => ?_)
@@ -167,10 +167,10 @@ theorem statement_from_place_inputs (hBase49 : GeometricAndArithmeticHypotheses)
       have := Real.log_le_self hMNonneg24
       linarith
   exact ⟨.inl main, .inl (valuation_bound_mono2 main (fun _ h => ⟨h.1, h.2.1⟩) le_rfl)⟩
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization
 end
 section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -186,7 +186,7 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
   obtain ⟨m, I, hMEq3, hI⟩ := refinement_witness_explicit_size g r M
   have hRBound12 := ZilberPink3.R.card_paired_coord_index_le hB₀ hg₀ hr₀ hrPos6
   have hRBound2_2 := ZilberPink3.R.card_layered_index_le hB₀ hg₀ hrPos6
-  have hMLe6 : m ≤ GrowthBounds.E 2 R₀ := (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hB₀ ?_) (by norm_num); rw [hMEq3]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
+  have hMLe6 : m ≤ GrowthBounds.E 2 R₀ := (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ ?_) (by norm_num); rw [hMEq3]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
   clear hMEq3
   obtain ⟨C, c, hCBound13, hCPos10, hC⟩ := hC g r M m lw _ (hB₀.E 2) (GrowthBounds.le_E_of_le 2 hg₀) (GrowthBounds.le_E_of_le 2 hr₀) (GrowthBounds.le_E_of_le 2 hrPos6) hMLe6
     (hTower4.mono (GrowthBounds.le_E _ _))
@@ -205,7 +205,7 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
   rw [hq] at hRBound12
   rw [hq₀] at hRBound2_2
   obtain ⟨e, heBound8, he⟩ := GrowthBounds.PolyBoundedBy.ex <| (GrowthBounds.PolyBoundedBy.const (M + 1)).add ((powBound.add (GrowthBounds.PolyBoundedBy.const 1)).mul (sumBound.pow c))
-  refine ⟨2 * e, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 68) hB₀ ?_) (by norm_num); rw [heBound8]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨2 * e, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 68) hB₀ ?_) (by norm_num); rw [heBound8]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun A A2 T k _ y hy => or_iff_not_imp_right.2 fun nd => ?_⟩
   clear heBound8 twoMulBound scaledBound pE powBound productBound sumBound hRBound12 hRBound2_2 hMLe6 hCBound13 hCPos10
   obtain ⟨a, a2, a1, top⟩ := exists_nat_pow_compare_bound A2
@@ -239,7 +239,7 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
     obtain ⟨z, hz⟩ : ∃ z, y ((none, c₁), none, c₀) = z := ⟨_, rfl⟩
     simp only [hz] at z0
     have intToComplex : (z : ℂ) ≠ 0 := fun e => z0 (Subtype.ext e)
-    have d : MixedShimura2.co M T (none, c₀) ≠ 0 := fun e => intToComplex (by rw [← hz, hy.2.2, mem_roots_map_of_eval_eq_zero, e, div_zero])
+    have d : MixedShimura2.co M T (none, c₀) ≠ 0 := fun e => intToComplex (by rw [← hz, hy.2.2, coordinateRatio, e, div_zero])
     have hS : (log z * N₀ / (Real.pi * Complex.I)) • (1 : CoordinateFamily r) ∈ baseChangeSubmodule ℂ (symmetricSpan r) := Submodule.smul_mem _ _
       (Submodule.subset_span ⟨1, Submodule.subset_span isSymm_one, Matrix.map_one _ Rat.cast_zero Rat.cast_one⟩)
     have sh := co_add_grid_corner l hMBound M span_closed_under_operations hy.1 hS
@@ -257,8 +257,8 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
       congr 2; push_cast; field_simp
     have d₁ : MixedShimura2.co M T₁ (none, c₀) = MixedShimura2.co M T (none, c₀) := by rw [sh, n0]; simp
     have p₁ : specializationData4 M T₁ k fun i => y i * z ^ (N₀ * rootVal i.1.1) / z ^ (N₀ * rootVal i.2.1) := ⟨w₁.1, hy.2.1, fun i => by
-      rw [mem_roots_map_of_eval_eq_zero, sh, sh, ← div_mul_div_comm, ← mul_div_assoc]
-      simp [hy.2.2, mem_roots_map_of_eval_eq_zero]⟩
+      rw [coordinateRatio, sh, sh, ← div_mul_div_comm, ← mul_div_assoc]
+      simp [hy.2.2, coordinateRatio]⟩
     obtain ⟨u, hu⟩ : ∃ u : PreservesUpper g r M → k, ∀ x, y (x, none, c₀) * z ^ (N₀ * rootVal x.1) = u x := ⟨_, fun _ => rfl⟩
     have hUEqZ : u (none, c₁) = z := by rw [← hu, hz, n0]; simp
     have u0 : ∀ x, u x = 0 ↔ y (x, none, c₀) = 0 := fun x => by rw [← hu, mul_eq_zero, or_iff_left (pow_ne_zero _ z0)]
@@ -266,7 +266,7 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
       ((hy.2.2 (x, none, c₀)).symm.trans (by rw [(u0 x).1 e]; rfl))
     have hEval35 : ∀ x, (u x : ℂ) = F.embed2 (MixedShimura2.co M) (none, c₀) T₁ x := fun x => by
       rw [F.embed2, d₁, sh, mul_div_right_comm, ← hu]
-      simp [hy.2.2, mem_roots_map_of_eval_eq_zero]
+      simp [hy.2.2, coordinateRatio]
     have bu : ∀ x, DegreeAndLogHeightBound H (u x) (1 + N₀ * r) := fun x => hu x ▸ ((hb _).mul ((hz ▸ hb _ : DegreeAndLogHeightBound H z 1).pow _)).mono
       (by rw [mul_one]; exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (n1 _).2.1) 1)
     have hHeightBound : ∀ x, DegreeAndLogHeightBound H (u x) W := fun x => (bu x).mono (hW ▸ Nat.le_mul_of_pos_left _ (by omega))
@@ -344,5 +344,5 @@ theorem statement_from_place_and_minors (hBase49 : GeometricAndArithmeticHypothe
     have : ht y / (2 * a : ℕ) ≤ ht y / A / 2 := by
       rw [div_div]; exact div_le_div_of_nonneg_left hBound65 (by positivity) (by push_cast; linarith)
     linarith
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization
 end

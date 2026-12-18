@@ -13,19 +13,19 @@ public import P.Auxiliary.C.CompatibleLevelPointComparison
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.OffsetChoice
+namespace AuxiliaryTheory.GrowthScaleModels.OffsetChoice
 open GrowthScale HeightModel AuxiliarySummandComparison
 
 variable {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ]
 
-theorem norm_sq_block_weights_le {Z : σ → IntegerProcess} (h : StructuralData R Z) (o : σ → Fin R.n) {t : σ → ℝ≥0} {b : ℝ}
+theorem norm_sq_block_weights_le {Z : σ → IntegerProcess} (h : BoxLawsWithUniformResidues R Z) (o : σ → Fin R.n) {t : σ → ℝ≥0} {b : ℝ}
     (ht : ∀ α, (t α : ℝ) ≤ b) : norm2 (W.K Z (blockLevelWeights o t)) ^ 2 ≤ Fintype.card σ * (b ^ 2 * W.topGram) := by
-  rw [GramCone.norm_sq_eq_weighted_step_sum, W.gram_combination_eq_sum h, ← nsmul_eq_mul]
+  rw [GramCone.norm_sq_eq_gram_self, W.gram_combination_eq_sum h, ← nsmul_eq_mul]
   refine Finset.sum_le_card_nsmul _ _ _ fun α _ => ?_
   have block : ∑ j : Fin R.n, ∑ j' : Fin R.n, (blockLevelWeights o t (α, j) : ℝ) * blockLevelWeights o t (α, j') *
       ((min (j : ℕ) j' + 1) * W.κ) = t α ^ 2 * ((((o α : ℕ) + 1 : ℕ) : ℝ) * W.κ) := by
     simp [blockLevelWeights, levelWeight, apply_ite NNReal.toReal, sq]
-  have hκ := W.growth.le
+  have hκ := W.kappa_pos.le
   have hb : 0 ≤ b := (t α).coe_nonneg.trans (ht α)
   rw [block, topGram]
   gcongr
@@ -33,15 +33,15 @@ theorem norm_sq_block_weights_le {Z : σ → IntegerProcess} (h : StructuralData
 
 variable [DecidableEq σ] {𝔖 : Set (ℕ → ℝ)} {P : ℕ → ℕ} {z : σ → ℕ → ℝ} {A C : σ → IntegerProcess}
 
-theorem sq_dist_block_update_le (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) (hg : W.Good 𝔖 P) (hz : ∀ α, TowerConstants2 R 𝔖 (z α))
+theorem sq_dist_block_update_le (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.primeWindow i) (hg : W.Good 𝔖 P) (hz : ∀ α, LogShiftClosed R 𝔖 (z α))
     (o : σ → Fin R.n) (k : σ → ℕ) (h : R.JointBoxLaw A z) {α : σ} {X : IntegerProcess} (h' : R.JointBoxLaw (Function.update A α X) z)
-    (hc : R.CompatibleOrder (fun i => P i ^ k α) (A α) X) {δ N : ℝ} (hDeltaNonneg : 0 ≤ δ)
+    (hc : R.CongruentWithInverseScaleError (fun i => P i ^ k α) (A α) X) {δ N : ℝ} (hDeltaNonneg : 0 ≤ δ)
     (hδ : (32 * R.n * k α + 64 * R.n ^ 2) * W.topGram ≤ δ ^ 2) (hN : norm2 (W.K A (blockLevelWeights o fun α => k α)) ≤ N) :
     dist (W.ν (.fin P) (W.K A (blockLevelWeights o fun α => k α)))
       (W.ν (.fin P) (W.K (Function.update A α X) (blockLevelWeights o fun α => k α))) ^ 2 ≤ 8 * δ * N + 4 * δ ^ 2 := by
   have hX : R.BoxLaw X (z α) := by simpa only [Function.update_self] using h'.coordinate2 α
   have hBound := (sq_dist_levelPoints_le_of_compatible W (o α) hP hg (hz α) (h.coordinate2 α) hX (k α) hc).trans hδ
-  refine (W.dist_proj_update_sq_le (o := o α) (withinBounds_fin_of_eventually hP) hg.1 (fun β => mem_of_tower_constants (hz β)) α h h' _ (fun _ => rfl)
+  refine (W.dist_proj_update_sq_le (o := o α) (isAdmissiblePlace_fin_of_eventually hP) hg.1 (fun β => mem_of_tower_constants (hz β)) α h h' _ (fun _ => rfl)
     (le_of_sq_le_sq hBound hDeltaNonneg)).trans ?_
   gcongr
 
@@ -57,9 +57,9 @@ theorem dist_le_card_mul_step {𝔭 : Place2} (a : σ × Fin R.n → ℝ≥0) {e
       exact (dist_triangle _ _ _).trans (add_le_add ih (step s α hα))
   simpa only [Finset.piecewise_univ, Finset.card_univ] using chain Finset.univ
 
-theorem dist_block_le_card_mul_error (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) (hg : W.Good 𝔖 P)
-    (hz : ∀ α, TowerConstants2 R 𝔖 (z α)) (o : σ → Fin R.n) (k : σ → ℕ) (h : ∀ s : Finset σ, R.JointBoxLaw (s.piecewise C A) z)
-    (hc : ∀ α, R.CompatibleOrder (fun i => P i ^ k α) (A α) (C α)) {b δ e : ℝ} (hk : ∀ α, (k α : ℝ) ≤ b) (hDeltaNonneg : 0 ≤ δ)
+theorem dist_block_le_card_mul_error (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.primeWindow i) (hg : W.Good 𝔖 P)
+    (hz : ∀ α, LogShiftClosed R 𝔖 (z α)) (o : σ → Fin R.n) (k : σ → ℕ) (h : ∀ s : Finset σ, R.JointBoxLaw (s.piecewise C A) z)
+    (hc : ∀ α, R.CongruentWithInverseScaleError (fun i => P i ^ k α) (A α) (C α)) {b δ e : ℝ} (hk : ∀ α, (k α : ℝ) ≤ b) (hDeltaNonneg : 0 ≤ δ)
     (hδ : (32 * R.n * b + 64 * R.n ^ 2) * W.topGram ≤ δ ^ 2) (he0 : 0 ≤ e)
     (he : 8 * δ * √(Fintype.card σ * (b ^ 2 * W.topGram)) + 4 * δ ^ 2 ≤ e ^ 2) :
     dist (W.ν (.fin P) (W.K A (blockLevelWeights o fun α => k α))) (W.ν (.fin P) (W.K C (blockLevelWeights o fun α => k α))) ≤
@@ -95,4 +95,4 @@ theorem eventually_exists_delta_sq_bounds (c c' : ℝ) {M η : ℝ} (hM : 0 ≤ 
       _ ≤ η ^ 2 * r ^ 2 := by rw [mul_one]; gcongr
       _ = (η * r) ^ 2 := by ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.OffsetChoice
+end AuxiliaryTheory.GrowthScaleModels.OffsetChoice

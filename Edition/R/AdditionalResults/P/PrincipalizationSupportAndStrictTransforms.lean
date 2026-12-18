@@ -117,7 +117,7 @@ theorem embedding_ambient_levels_noetherian (A : PrincipalizationAlgorithm.{u})
     [AlgebraicGeometry.IsAffine Y] (hDimY : Y ⟶ Spec (CommRingCat.of k))
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] :
     ∀ i ≤ (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).length3,
-      AlgebraicGeometry.IsNoetherian ((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i) := by
+      AlgebraicGeometry.IsNoetherian ((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i) := by
   intro i hi
   have h := EmbeddedSequenceData.isNoetherian_level
     (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).toEmbeddedData i hi
@@ -236,7 +236,7 @@ private theorem mem_strict_support_away_from_center {X' X : Scheme.{u}} (π : X'
 private def principalizationIdealAt {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] (S : AffineSpaceEmbedding k Y hDimY) (j : ℕ) :
-    (S.importedProjectiveLevelBound j).IdealSheafData :=
+    (S.stageScheme j).IdealSheafData :=
   S.principalization2.ideal j
 
 private theorem exceptional_mul_next_ideal_eq_comap {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
@@ -265,11 +265,11 @@ private theorem boundary_succ_eq_strict_append_exceptional {k : Type u} [Field k
 private theorem mem_strict_range_iff_mem_support {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] (S : AffineSpaceEmbedding k Y hDimY) (j : ℕ)
-    (x : ↥(S.importedProjectiveLevelBound j)) :
+    (x : ↥(S.stageScheme j)) :
     x ∈ Set.range ⇑(S.strictInclusion j).base ↔ x ∈ (S.strictIdeal j).support := by
   have h : Set.range ⇑(S.strictInclusion j).base
-      = (((S.strictIdeal j).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound j))
-          : Set ↥(S.importedProjectiveLevelBound j)) := by
+      = (((S.strictIdeal j).support : TopologicalSpace.Closeds ↥(S.stageScheme j))
+          : Set ↥(S.stageScheme j)) := by
     rw [S.strictInclusion_eq j]
     exact range_subscheme_inclusion_eq_support _
   constructor
@@ -278,18 +278,18 @@ private theorem mem_strict_range_iff_mem_support {k : Type u} [Field k] [CharZer
     rw [h] at h2
     exact h2
   · intro hx
-    have h2 : x ∈ (((S.strictIdeal j).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound j))
-        : Set ↥(S.importedProjectiveLevelBound j)) := hx
+    have h2 : x ∈ (((S.strictIdeal j).support : TopologicalSpace.Closeds ↥(S.stageScheme j))
+        : Set ↥(S.stageScheme j)) := hx
     rw [← h] at h2
     exact h2
 
 private theorem support_in_strict_or_boundary {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] (S : AffineSpaceEmbedding k Y hDimY)
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
-    (hbase : ∀ x : ↥(S.importedProjectiveLevelBound 0), x ∈ (principalizationIdealAt S 0).support →
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j))
+    (hbase : ∀ x : ↥(S.stageScheme 0), x ∈ (principalizationIdealAt S 0).support →
       x ∈ Set.range ⇑(S.strictInclusion 0).base) :
-    ∀ j ≤ S.length3, ∀ x : ↥(S.importedProjectiveLevelBound j), x ∈ (principalizationIdealAt S j).support →
+    ∀ j ≤ S.length3, ∀ x : ↥(S.stageScheme j), x ∈ (principalizationIdealAt S j).support →
       x ∈ Set.range ⇑(S.strictInclusion j).base ∨ ∃ E ∈ S.boundary2 j, x ∈ E.support := by
   intro j
   induction j with
@@ -299,8 +299,8 @@ private theorem support_in_strict_or_boundary {k : Type u} [Field k] [CharZero k
   | succ j ih =>
       intro hj x hx
       have hjLt : j < S.length3 := hj
-      have hNoetherianSucc : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound (j + 1)) := hN (j + 1) hj
-      have hSpaceNoetherian : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (j + 1)) := inferInstance
+      have hNoetherianSucc : AlgebraicGeometry.IsNoetherian (S.stageScheme (j + 1)) := hN (j + 1) hj
+      have hSpaceNoetherian : TopologicalSpace.NoetherianSpace ↥(S.stageScheme (j + 1)) := inferInstance
       have hxp : x ∈ (exceptionalIdeal (S.stepMap3 j) (S.centerAt2 j)
           * principalizationIdealAt S (j + 1)).support :=
         (mem_support_mul_iff (exceptionalIdeal (S.stepMap3 j) (S.centerAt2 j))
@@ -343,16 +343,16 @@ private theorem support_in_strict_or_boundary {k : Type u} [Field k] [CharZero k
 private theorem component_condition_of_support_bound {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] (S : AffineSpaceEmbedding k Y hDimY)
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
-    (hsupp : ∀ j ≤ S.length3, ∀ x : ↥(S.importedProjectiveLevelBound j), x ∈ (principalizationIdealAt S j).support →
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j))
+    (hsupp : ∀ j ≤ S.length3, ∀ x : ↥(S.stageScheme j), x ∈ (principalizationIdealAt S j).support →
       x ∈ Set.range ⇑(S.strictInclusion j).base ∨ ∃ E ∈ S.boundary2 j, x ∈ E.support)
     (hMarkedAdmissible : ∀ j ≤ S.length3, ∀ C ∈ irreducibleComponents ↥(S.strictSubscheme j), ∀ E ∈ S.boundary2 j,
       ¬ (⇑(S.strictInclusion j).base '' C ⊆
-        ((E.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound j)) : Set ↥(S.importedProjectiveLevelBound j)))) :
+        ((E.support : TopologicalSpace.Closeds ↥(S.stageScheme j)) : Set ↥(S.stageScheme j)))) :
     S.DroppedClopenInCenter := by
   intro i hi
-  have hLevelNoeth : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i) := hN i hi.le
-  have hNoethSpace : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound i) := inferInstance
+  have hLevelNoeth : AlgebraicGeometry.IsNoetherian (S.stageScheme i) := hN i hi.le
+  have hNoethSpace : TopologicalSpace.NoetherianSpace ↥(S.stageScheme i) := inferInstance
   have hStrictNoeth : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) :=
     S.noetherianSpace_strictSubscheme i hNoethSpace
   have hCenterSmooth : AlgebraicGeometry.Smooth
@@ -361,13 +361,13 @@ private theorem component_condition_of_support_bound {k : Type u} [Field k] [Cha
     reduced_of_smooth_map ((S.centerAt2 i).subschemeι ≫ S.levelStructureMap i) hCenterSmooth
   have hNoetherianSpace2 : TopologicalSpace.NoetherianSpace ↥(S.centerAt2 i).subscheme := inferInstance
   have hRangeStrict : Set.range ⇑(S.strictInclusion i).base
-      = (((S.strictIdeal i).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i))
-          : Set ↥(S.importedProjectiveLevelBound i)) := by
+      = (((S.strictIdeal i).support : TopologicalSpace.Closeds ↥(S.stageScheme i))
+          : Set ↥(S.stageScheme i)) := by
     rw [S.strictInclusion_eq i]
     exact range_subscheme_inclusion_eq_support _
   have hRangeCenter : Set.range ⇑((S.centerAt2 i).subschemeι).base
-      = (((S.centerAt2 i).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i))
-          : Set ↥(S.importedProjectiveLevelBound i)) :=
+      = (((S.centerAt2 i).support : TopologicalSpace.Closeds ↥(S.stageScheme i))
+          : Set ↥(S.stageScheme i)) :=
     range_subscheme_inclusion_eq_support _
   have hdom : ∀ x : ↥(S.centerAt2 i).subscheme,
       IsDomain (((S.centerAt2 i).subscheme).presheaf.stalk x) := fun x =>
@@ -378,7 +378,7 @@ private theorem component_condition_of_support_bound {k : Type u} [Field k] [Cha
     exact S.image_components_subset_center i
   have hUnionClosed : IsClosed (Set.range ⇑(S.strictInclusion i).base ∪
       ⋃ E ∈ S.boundary2 i,
-        ((E.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i))) := by
+        ((E.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) : Set ↥(S.stageScheme i))) := by
     refine IsClosed.union ?_ ?_
     · rw [hRangeStrict]
       exact ((S.strictIdeal i).support).2
@@ -409,13 +409,13 @@ private theorem component_condition_of_support_bound {k : Type u} [Field k] [Cha
     have hSubschemeImage : ⇑((S.centerAt2 i).subschemeι).base '' s
         ⊆ Set.range ⇑(S.strictInclusion i).base ∪
           ⋃ E ∈ S.boundary2 i,
-            ((E.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i)) := by
+            ((E.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) : Set ↥(S.stageScheme i)) := by
       intro z hz
       obtain ⟨w, -, rfl⟩ := hz
       have h1 : ⇑((S.centerAt2 i).subschemeι).base w ∈ (S.centerAt2 i).support := by
         have h0 : ⇑((S.centerAt2 i).subschemeι).base w
-            ∈ (((S.centerAt2 i).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i))
-                : Set ↥(S.importedProjectiveLevelBound i)) := by
+            ∈ (((S.centerAt2 i).support : TopologicalSpace.Closeds ↥(S.stageScheme i))
+                : Set ↥(S.stageScheme i)) := by
           rw [← hRangeCenter]
           exact Set.mem_range_self w
         exact h0
@@ -427,7 +427,7 @@ private theorem component_condition_of_support_bound {k : Type u} [Field k] [Cha
     have hClosureEq : closure (⇑((S.centerAt2 i).subschemeι).base '' s)
         ⊆ Set.range ⇑(S.strictInclusion i).base ∪
           ⋃ E ∈ S.boundary2 i,
-            ((E.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i)) :=
+            ((E.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) : Set ↥(S.stageScheme i)) :=
       (IsClosed.closure_subset_iff hUnionClosed).mpr hSubschemeImage
     rcases isPreirreducible_iff_isClosed_union_isClosed.mp hClosureIrred.2 _ _
         (by rw [hRangeStrict]; exact ((S.strictIdeal i).support).2)
@@ -443,8 +443,8 @@ private theorem component_condition_of_support_bound {k : Type u} [Field k] [Cha
       intro z hz
       exact hClosureEq2 (subset_closure (Set.mem_image_of_mem _ hz))
     · obtain ⟨E, hE, hFE⟩ := irreducible_subset_finite_closed_union hClosureIrred
-        (fun E : (S.importedProjectiveLevelBound i).IdealSheafData =>
-          ((E.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i)))
+        (fun E : (S.stageScheme i).IdealSheafData =>
+          ((E.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) : Set ↥(S.stageScheme i)))
         (S.boundary2 i) (fun E _ => (E.support).2) hCase17
       exact ((hMarkedAdmissible i hi.le C hCComp E hE) (hImageSubsetClosure.trans hFE)).elim
   have hSubschemePreimage : ⇑((S.centerAt2 i).subschemeι).base ⁻¹'
@@ -531,10 +531,10 @@ private theorem embedding_component_condition (A : PrincipalizationAlgorithm.{u}
   have heq : principalizationIdealAt (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY) 0
       = Scheme.IdealSheafData.vanishingIdeal
         (⟨Set.range ⇑((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).strictInclusion 0).base, hRangeClosed⟩ :
-          TopologicalSpace.Closeds ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound 0)) :=
+          TopologicalSpace.Closeds ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme 0)) :=
     IdentityPullback.initial_ideal_eq_vanishing_ideal
       (affineEmbeddingDatum hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY) A hRangeClosed
-  have hbase : ∀ x : ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound 0),
+  have hbase : ∀ x : ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme 0),
       x ∈ (principalizationIdealAt (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY) 0).support →
         x ∈ Set.range ⇑((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).strictInclusion 0).base := by
     intro x hx

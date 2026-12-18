@@ -60,31 +60,31 @@ theorem derivative_taylor {R : Type} [CommRing R] (u : R) (G : R[X]) :
     derivative (taylor u G) = taylor u (derivative G) := by
   rw [taylor_apply, taylor_apply, derivative_comp, derivative_add, derivative_X, derivative_C, add_zero, one_mul]
 
-def shearMatrix (l : K) (G : K[X][X]) : K[X][X] := taylor (-(C l * X)) G
+def taylorShear (l : K) (G : K[X][X]) : K[X][X] := taylor (-(C l * X)) G
 
-theorem shear_mul (l : K) (G H : K[X][X]) : shearMatrix l (G * H) = shearMatrix l G * shearMatrix l H := taylor_mul _ _ _
+theorem shear_mul (l : K) (G H : K[X][X]) : taylorShear l (G * H) = taylorShear l G * taylorShear l H := taylor_mul _ _ _
 
-theorem shear_C (l : K) (p : K[X]) : shearMatrix l (C p) = C p := taylor_C _ _
+theorem shear_C (l : K) (p : K[X]) : taylorShear l (C p) = C p := taylor_C _ _
 
 theorem coeff_deriv_shear (l : K) (G : K[X][X]) :
-    D.coeffwiseDerivative2 (shearMatrix l G) = shearMatrix l (D.coeffwiseDerivative2 G) - C (C l) * shearMatrix l (derivative G) := by
-  rw [shearMatrix, coeff_deriv_taylor, derivative_neg, derivative_C_mul_X, map_neg, neg_mul, ← sub_eq_add_neg]
+    D.coeffwiseDerivative2 (taylorShear l G) = taylorShear l (D.coeffwiseDerivative2 G) - C (C l) * taylorShear l (derivative G) := by
+  rw [taylorShear, coeff_deriv_taylor, derivative_neg, derivative_C_mul_X, map_neg, neg_mul, ← sub_eq_add_neg]
   rfl
 
-theorem derivative_shear (l : K) (G : K[X][X]) : derivative (shearMatrix l G) = shearMatrix l (derivative G) :=
+theorem derivative_shear (l : K) (G : K[X][X]) : derivative (taylorShear l G) = taylorShear l (derivative G) :=
   derivative_taylor _ _
 
-theorem norm_from_zero_shear (l : K) (G H : K[X][X]) : norm2 (shearMatrix l G) (shearMatrix l H) = norm2 G H :=
+theorem norm_from_zero_shear (l : K) (G H : K[X][X]) : norm2 (taylorShear l G) (taylorShear l H) = norm2 G H :=
   adjoin_root_norm_taylor G H _
 
 theorem shear_coeff_nat_degree_le {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS : RectangleRepresentation a N G) (l : K) (i : ℕ) :
-    ((shearMatrix l G).coeff i).natDegree ≤ a * (N - i) := by
+    ((taylorShear l G).coeff i).natDegree ≤ a * (N - i) := by
   have hlt : (hasseDeriv i G).natDegree < N + 1 :=
     Nat.lt_succ_of_le ((natDegree_hasseDeriv_le G i).trans ((Nat.sub_le _ _).trans hS.deg.le))
   have hu : (-(C l * X) : K[X]).natDegree ≤ 1 := by
     rw [natDegree_neg]
     exact (natDegree_C_mul_le _ _).trans natDegree_X_le
-  rw [shearMatrix, taylor_coeff, eval_eq_sum_range' hlt]
+  rw [taylorShear, taylor_coeff, eval_eq_sum_range' hlt]
   refine natDegree_sum_le_of_forall_le _ _ fun m _ => ?_
   rw [hasseDeriv_coeff]
   by_cases hm : m + i ≤ N
@@ -102,20 +102,20 @@ theorem shear_coeff_nat_degree_le {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS :
   · rw [coeff_eq_zero_of_natDegree_lt (by rw [hS.deg]; omega), mul_zero, zero_mul, natDegree_zero]
     exact Nat.zero_le _
 
-theorem rectangle_representation_shear {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS : RectangleRepresentation a N G) (l : K) : RectangleRepresentation a N (shearMatrix l G) :=
-  ⟨by rw [Monic, shearMatrix, leadingCoeff_taylor]; exact hS.monic, by rw [shearMatrix, natDegree_taylor]; exact hS.deg,
+theorem rectangle_representation_shear {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS : RectangleRepresentation a N G) (l : K) : RectangleRepresentation a N (taylorShear l G) :=
+  ⟨by rw [Monic, taylorShear, leadingCoeff_taylor]; exact hS.monic, by rw [taylorShear, natDegree_taylor]; exact hS.deg,
     shear_coeff_nat_degree_le ha hS l⟩
 
-theorem data_shear_zero {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) : MonicRelationDegreeConditions a N 0 (shearMatrix (l : K) G) := by
-  have e1 : norm2 (shearMatrix (l : K) G) (derivative (shearMatrix (l : K) G)) = norm2 G (derivative G) := by
+theorem data_shear_zero {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) : MonicRelationDegreeConditions a N 0 (taylorShear (l : K) G) := by
+  have e1 : norm2 (taylorShear (l : K) G) (derivative (taylorShear (l : K) G)) = norm2 G (derivative G) := by
     rw [derivative_shear, norm_from_zero_shear]
-  have e2 : norm2 (shearMatrix (l : K) G) (((0 : ℕ) : K[X][X]) * derivative (shearMatrix (l : K) G) - D.coeffwiseDerivative2 (shearMatrix (l : K) G)) =
+  have e2 : norm2 (taylorShear (l : K) G) (((0 : ℕ) : K[X][X]) * derivative (taylorShear (l : K) G) - D.coeffwiseDerivative2 (taylorShear (l : K) G)) =
       norm2 G ((l : K[X][X]) * derivative G - D.coeffwiseDerivative2 G) := by
     rw [← norm_from_zero_shear (l : K) G ((l : K[X][X]) * derivative G - D.coeffwiseDerivative2 G)]
     congr 1
     have hl : ((l : ℕ) : K[X][X]) = C (C (l : K)) := by simp
     rw [coeff_deriv_shear, hl]
-    simp only [shearMatrix, map_sub, taylor_mul, taylor_C, Nat.cast_zero, zero_mul]
+    simp only [taylorShear, map_sub, taylor_mul, taylor_C, Nat.cast_zero, zero_mul]
     ring
   refine ⟨hD.a1, hD.N2, rectangle_representation_shear hD.a1 hD.shape _, by rw [e1]; exact hD.ne, fun h h1 h2 => ?_⟩
   rw [e1] at h1 ⊢
@@ -123,8 +123,8 @@ theorem data_shear_zero {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeCon
   exact hD.R h h1 h2
 
 theorem irreducible_map_shear {L : Type} [Field L] (ι : K →+* L) {G : K[X][X]}
-    (hG : Irreducible (G.map (mapRingHom ι))) (l : K) : Irreducible ((shearMatrix l G).map (mapRingHom ι)) := by
-  rw [shearMatrix, map_taylor]
+    (hG : Irreducible (G.map (mapRingHom ι))) (l : K) : Irreducible ((taylorShear l G).map (mapRingHom ι)) := by
+  rw [taylorShear, map_taylor]
   exact irreducible_taylor hG _
 
 theorem eval_eval_eq_eval_map2 (G : K[X][X]) (q : K[X]) (t : K) :
@@ -134,9 +134,9 @@ theorem eval_eval_eq_eval_map2 (G : K[X][X]) (q : K[X]) (t : K) :
   rw [hom_eval₂, RingHom.comp_id]
   rfl
 
-theorem eval_shear_shift (l : K) (G : K[X][X]) (s t : K) : D.evalBivariate8 (shearMatrix l G) t (s + l * t) = D.evalBivariate8 G t s := by
+theorem eval_shear_shift (l : K) (G : K[X][X]) (s t : K) : D.evalBivariate8 (taylorShear l G) t (s + l * t) = D.evalBivariate8 G t s := by
   simp only [D.evalBivariate8]
-  rw [shearMatrix, taylor_eval, eval_eval_eq_eval_map2, eval_eval_eq_eval_map2]
+  rw [taylorShear, taylor_eval, eval_eval_eq_eval_map2, eval_eval_eq_eval_map2]
   congr 1
   simp only [eval_add, eval_C, eval_neg, eval_mul, eval_X]
   ring
@@ -182,8 +182,8 @@ variable {F : Type} [Field F] [NumberField F]
 
 theorem shear_coeff_mem_and_house_le (S : Subring F) {G : F[X][X]} {N l : ℕ} (hG : G.natDegree ≤ N) {B : ℝ} (hB0 : 0 ≤ B)
     (hS : ∀ i k, (G.coeff i).coeff k ∈ S) (hB : ∀ i k, house ((G.coeff i).coeff k) ≤ B) (i k : ℕ) :
-    ((shearMatrix (l : F) G).coeff i).coeff k ∈ S ∧
-      house (((shearMatrix (l : F) G).coeff i).coeff k) ≤ (N + 1) * ((2 * (l + 1)) ^ N * B) := by
+    ((taylorShear (l : F) G).coeff i).coeff k ∈ S ∧
+      house (((taylorShear (l : F) G).coeff i).coeff k) ≤ (N + 1) * ((2 * (l + 1)) ^ N * B) := by
   have hlt : (hasseDeriv i G).natDegree < N + 1 :=
     Nat.lt_succ_of_le ((natDegree_hasseDeriv_le G i).trans ((Nat.sub_le _ _).trans hG))
   have hCoeffEq : ∀ m, ((hasseDeriv i G).coeff m * (-(C (l : F) * X)) ^ m).coeff k =
@@ -195,9 +195,9 @@ theorem shear_coeff_mem_and_house_le (S : Subring F) {G : F[X][X]} {N l : ℕ} (
       rw [hasseDeriv_coeff, hc, C_mul, C_pow, C_neg]
       ring
     rw [e, coeff_C_mul, coeff_mul_X_pow']
-  have hsum : ((shearMatrix (l : F) G).coeff i).coeff k = ∑ m ∈ Finset.range (N + 1),
+  have hsum : ((taylorShear (l : F) G).coeff i).coeff k = ∑ m ∈ Finset.range (N + 1),
       (((m + i).choose i : ℕ) : F) * (-(l : F)) ^ m * (if m ≤ k then (G.coeff (m + i)).coeff (k - m) else 0) := by
-    rw [shearMatrix, taylor_coeff, eval_eq_sum_range' hlt, finsetSum_coeff]
+    rw [taylorShear, taylor_coeff, eval_eq_sum_range' hlt, finsetSum_coeff]
     exact Finset.sum_congr rfl fun m _ => hCoeffEq m
   have hl : house (-(l : F)) = l := by
     rw [show -(l : F) = ((-(l : ℤ) : ℤ) : F) by push_cast; ring, house_intCast]

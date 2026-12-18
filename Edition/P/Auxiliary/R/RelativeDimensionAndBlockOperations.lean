@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes relative dimension inequalities, additivity over stacked submodules and block
-sums, and identities relating images and inverse images under linear maps.
+Proves MeasuredSystem.rel bounds, additivity on stack, pow, and blockSum against
+⊥, and map-comap equality for matrices, graph-represented maps, and endomorphisms.
 -/
 
 module
@@ -26,17 +26,17 @@ theorem rel_sup_left (A B : M.toSubmoduleModel.Sub ι) : M.rel (A ⊔ B) B = M.r
   simpa only [Sub.map_one2, comap_one] using M.rel_map 1 A B
 
 theorem rel_eq_of_inf_eq {A B B' : M.toSubmoduleModel.Sub ι} (h : A ⊓ B = A ⊓ B') : M.rel A B = M.rel A B' := by
-  rw [← M.rel_refl, h, M.rel_refl]
+  rw [← M.rel_inf_right, h, M.rel_inf_right]
 
 theorem rel_mono_left {A A' : M.toSubmoduleModel.Sub ι} (h : A ≤ A') (B : M.toSubmoduleModel.Sub ι) : M.rel A B ≤ M.rel A' B :=
   calc M.rel A B = M.rel A (A' ⊓ B) := rel_eq_of_inf_eq M (by rw [← inf_assoc, inf_eq_left.2 h])
     _ = M.rel (A ⊔ A' ⊓ B) (A' ⊓ B) := (rel_sup_left M _ _).symm
     _ ≤ M.rel A' (A ⊔ A' ⊓ B) + M.rel (A ⊔ A' ⊓ B) (A' ⊓ B) := le_add_self
     _ = M.rel A' (A' ⊓ B) := (M.rel_add le_sup_right (sup_le h inf_le_left)).symm
-    _ = M.rel A' B := M.rel_refl _ _
+    _ = M.rel A' B := M.rel_inf_right _ _
 
 theorem rel_anti_right (A : M.toSubmoduleModel.Sub ι) {B B' : M.toSubmoduleModel.Sub ι} (h : B ≤ B') : M.rel A B' ≤ M.rel A B := by
-  rw [← M.rel_refl A B, ← M.rel_refl A B', M.rel_add (inf_le_inf_left A h) inf_le_left]
+  rw [← M.rel_inf_right A B, ← M.rel_inf_right A B', M.rel_add (inf_le_inf_left A h) inf_le_left]
   exact le_self_add
 
 theorem rel_mono_antitone {A A' B B' : M.toSubmoduleModel.Sub ι} (hA : A ≤ A') (hB : B' ≤ B) : M.rel A B ≤ M.rel A' B' :=
@@ -45,7 +45,7 @@ theorem rel_mono_antitone {A A' B B' : M.toSubmoduleModel.Sub ι} (hA : A ≤ A'
 theorem rel_triangle (A B C : M.toSubmoduleModel.Sub ι) : M.rel A C ≤ M.rel A B + M.rel B C :=
   calc M.rel A C ≤ M.rel A (A ⊓ B ⊓ C) := rel_anti_right M A inf_le_right
     _ = M.rel A (A ⊓ B) + M.rel (A ⊓ B) (A ⊓ B ⊓ C) := M.rel_add inf_le_left inf_le_left
-    _ = M.rel A B + M.rel (A ⊓ B) C := by rw [M.rel_refl, M.rel_refl]
+    _ = M.rel A B + M.rel (A ⊓ B) C := by rw [M.rel_inf_right, M.rel_inf_right]
     _ ≤ M.rel A B + M.rel B C := add_le_add le_rfl (rel_mono_left M inf_le_right C)
 
 theorem rel_inf_le (A B C : M.toSubmoduleModel.Sub ι) : M.rel (A ⊓ C) (B ⊓ C) ≤ M.rel A B :=
@@ -109,13 +109,13 @@ theorem rel_stack_inf_on_finset {J : Type} [Fintype J] [DecidableEq J] (A B : J 
         exact ⟨fun h => ⟨⟨h.1, h.2.2⟩, h.2.1⟩, fun h => ⟨h.1.1, h.2, h.1.2⟩⟩
     have le : (Sub.stack fun k => if k ∈ s then A k ⊓ B k else A k) ≤ Sub.stack A :=
       fun x hx => (mem_stack_inf_on_finset.1 hx).1
-    rw [cut, M.rel_add inf_le_left le, ih, M.rel_refl, ← rel_map_eq_rel_comap, map_stack_projection, Finset.sum_insert hj, add_comm]
+    rw [cut, M.rel_add inf_le_left le, ih, M.rel_inf_right, ← rel_map_eq_rel_comap, map_stack_projection, Finset.sum_insert hj, add_comm]
     simp [hj]
 
 theorem rel_stack {J : Type} [Fintype J] (A B : J → M.toSubmoduleModel.Sub ι) :
     M.rel (Sub.stack A) (Sub.stack B) = ∑ j, M.rel (A j) (B j) := by
   classical
-  rw [← rel_stack_inf_on_finset, ← M.rel_refl, ← pi_inf]
+  rw [← rel_stack_inf_on_finset, ← M.rel_inf_right, ← pi_inf]
   simp
 
 theorem rel_replicate (A B : M.toSubmoduleModel.Sub κ) : M.rel (A.rowProductSubmodule ι) (B.rowProductSubmodule ι) =
@@ -127,7 +127,7 @@ theorem rel_pow (ι : Type) [Fintype ι] (U V : M.toSubmoduleModel.Sub Unit) :
     M.rel (U.pow ι) (V.pow ι) = Fintype.card ι * M.rel U V := by
   have pow : ∀ X : M.toSubmoduleModel.Sub Unit, X.pow ι = (Sub.stack fun _ : ι =>
       X).comap2 (selectionMatrix R (Equiv.uniqueProd ι Unit)) :=
-    fun X => Sub.ext fun x => by rw [mem_step_iff_fixed, mem_comap_reindex, mem_pi2]; rfl
+    fun X => Sub.ext fun x => by rw [mem_pow, mem_comap_reindex, mem_pi2]; rfl
   rw [pow, pow, rel_comap_selectionMatrix_equiv, rel_stack, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 theorem rel_blockSum_bot (A : M.toSubmoduleModel.Sub ι) (B : M.toSubmoduleModel.Sub κ) : M.rel (A.blockSum B) ⊥ =

@@ -40,23 +40,23 @@ instance {D : Datum2} (C : D.ThetaFamilyData) : HasSizeBound2 (DominatesLogItera
 def paddedTensor (S : Scheme2) (D : Datum2) : KernelTestBounds := TenVarPoly.lc S D
 
 theorem ack_le_levelTower (k R : ℕ) : A k R ≤ PortIndex k R := (ack_mono_right 6 : Monotone (ack 6)).iterate_le_of_le Sc.le k R
-theorem bigCell_decomposition_of_unit_lead (R : ℕ) : ContainsSpecialLinear2 (PortIndex 2 R) := (Control.of_nat2 (S := .top) (a := 65536)).le R trivial
+theorem bigCell_decomposition_of_unit_lead (R : ℕ) : ScaleAtLeast65536 (PortIndex 2 R) := (Control.of_nat2 (S := .top) (a := 65536)).le R trivial
 theorem iterate_le_shifted_bound (j R : ℕ) : A j (PortIndex 2 R) ≤ PortIndex (j + 2) R := (ack_le_levelTower j _).trans (port_index_add2 j 2 R).ge
-theorem bounded_of_step {T U : KernelTestBounds} (j : ℕ) (h : ∀ R, ContainsSpecialLinear2 R → T.p R → U.p (A j R)) [x : Control S T i] : Control S U (Nat.add (Nat.add j 2) i) :=
+theorem bounded_of_step {T U : KernelTestBounds} (j : ℕ) (h : ∀ R, ScaleAtLeast65536 R → T.p R → U.p (A j R)) [x : Control S T i] : Control S U (Nat.add (Nat.add j 2) i) :=
   ⟨fun R s => U.mono (h _ (bigCell_decomposition_of_unit_lead _) (T.mono (x.le R s) (le_ack_iterate2 2 _))) ((iterate_le_shifted_bound j _).trans (port_index_add2 (j + 2) i R).ge)⟩
-theorem bracket2 {β : Type} {F : β → KernelTestBounds} {P : β → Prop} (j : ℕ) (o : ∃ c, P c) (h : ∀ R, ContainsSpecialLinear2 R → S.p R → ∃ c, (F c).p (A j R) ∧ P c)
+theorem bracket2 {β : Type} {F : β → KernelTestBounds} {P : β → Prop} (j : ℕ) (o : ∃ c, P c) (h : ∀ R, ScaleAtLeast65536 R → S.p R → ∃ c, (F c).p (A j R) ∧ P c)
     [Le (Nat.add j 2) k] : ExponentVector S k F P :=
   .of_dist_le2 o fun R s => (h _ (bigCell_decomposition_of_unit_lead R) (S.mono s (le_ack_iterate2 2 R))).imp fun c h => ⟨(F c).mono h.1 ((iterate_le_shifted_bound j R).trans (monotone_A Le.le le_rfl)), h.2⟩
 theorem pair_bound_of_step {β γ : Type} {F : β → KernelTestBounds} {G : γ → KernelTestBounds} {P : β → γ → Prop} (j : ℕ) (o : ∃ c d, P c d)
-    (h : ∀ R, ContainsSpecialLinear2 R → S.p R → ∃ c, (F c).p (A j R) ∧ ∃ d, (G d).p (A j R) ∧ P c d) [Le (Nat.add j 2) k] :
+    (h : ∀ R, ScaleAtLeast65536 R → S.p R → ∃ c, (F c).p (A j R) ∧ ∃ d, (G d).p (A j R) ∧ P c d) [Le (Nat.add j 2) k] :
     ExponentVector S k F fun c => ExponentVector S k G (P c) := by
   obtain ⟨c, a, b⟩ := (bracket2 (S := S) (k := k) (F := fun x : β × γ => (F x.1).conj2 (G x.2)) (P := fun x => P x.1 x.2) j
     (let ⟨c, d, h⟩ := o; ⟨(c, d), h⟩) fun R b s => let ⟨c, u, d, v, w⟩ := h R b s; ⟨(c, d), ⟨u, v⟩, w⟩).ex
   exact .intro c.1 (b := ⟨fun R s => (a.le R s).1⟩) (.intro c.2 (b := ⟨fun R s => (a.le R s).2⟩) b)
-theorem weightedLie_bound_of_step {n l : ℕ} {H : Transfer4.WeightedLieData n l} {P : ℕ → Prop} (o : ∃ c, P c) (h : FiniteGrowthAlgebra.Sc R H.L → 99 ≤ R → ∃ c ≤ FiniteGrowthAlgebra.AuxiliaryBounds R j, P c) (b : ContainsSpecialLinear2 R)
+theorem weightedLie_bound_of_step {n l : ℕ} {H : Transfer4.WeightedLieData n l} {P : ℕ → Prop} (o : ∃ c, P c) (h : FiniteGrowthAlgebra.Sc R H.L → 99 ≤ R → ∃ c ≤ FiniteGrowthAlgebra.AuxiliaryBounds R j, P c) (b : ScaleAtLeast65536 R)
     (s : ((Condition n).conj2 ((Condition l).conj2 (Condition H))).p R) (e : j < 99 := by decide) : ∃ c : ℕ, (Condition c).p (A 1 R) ∧ P c :=
   (h s.2.2 (FiniteGrowthAlgebra.ninety_nine_le_of_large b)).imp fun _ h => ⟨h.1.trans (FiniteGrowthAlgebra.power_scale_le_ack b (e.trans_le (FiniteGrowthAlgebra.ninety_nine_le_of_large b))), h.2⟩
-theorem ack_nine_ground : GroundRelation (A 9) := ⟨(ack_mono_right 6 : Monotone (ack 6)).iterate 9, fun _ => le_rfl⟩
+theorem ack_nine_ground : MonotoneWithAckermannLowerBound (A 9) := ⟨(ack_mono_right 6 : Monotone (ack 6)).iterate 9, fun _ => le_rfl⟩
 theorem estimates_of_bounded_fibers {X : Prop} {P} {e : X = FiniteGrowthAlgebra.everyAtom P} (o : X) (h : FiniteGrowthAlgebra.HoldsAt (A 9) X e) [Le 11 k] (n l : ℕ) (H : Transfer4.WeightedLieData n l) (σ : FiniteGrowthAlgebra.Std H) :
     ExponentVector ((Condition n).conj2 ((Condition l).conj2 ((Condition H).conj2 S))) k Condition fun c => 0 < c ∧ ∀ Λ, P H c Λ :=
   bracket2 9 ((e ▸ o) n l H σ) fun R b s => h n l H σ R b s.2.2.1

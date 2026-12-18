@@ -137,7 +137,7 @@ theorem exists_chart_open_immersion {F : Type} [Field F] (V : ProperIntegralMode
       ← spec_map_comp_of_pointwise_eq, Category.assoc]; rfl
   · obtain ⟨s, rfl⟩ := e.surjective a
     have e1 : (e s).1 = V.ι (V.X.presheaf.germ U _ hg s) := RingHom.congr_fun he s
-    rw [e1, preimage_basic_open_iff_is_unit, (((MainAssembly.copy_family_assembly WeightedCopyFamily.slope_one_ingredients weighted_copy_family_properties).localEquation V.X).2.2 U hg s _
+    rw [e1, preimage_basic_open_iff_is_unit, (((MainAssembly.copy_family_assembly WeightedCopyFamily.weighted_copy_steps weighted_copy_family_properties).localEquation V.X).2.2 U hg s _
       (by rw [← SetLike.mem_coe, ← hr]; exact ⟨q, rfl⟩)).2]
     change spec e.toRingHom q ∈ hU.fromSpec ⁻¹ᵁ V.X.basicOpen s ↔ _
     rw [hU.fromSpec_preimage_basicOpen]; rfl

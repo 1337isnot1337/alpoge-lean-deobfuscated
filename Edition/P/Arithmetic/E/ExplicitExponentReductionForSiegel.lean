@@ -109,9 +109,9 @@ theorem height_le_pow_mul_sum {x H f τ m β B κ l g T Y h Λ : ℝ} {e e' : �
 
 open EffectiveDiophantineBounds.sIntegralBoundFromModelEstimates in
 theorem siegel_of_witt_and_model_estimates (hC : uniformWittVanishing) (hSM : boundedShearedPlaneModel) (hW : SIntegralPointHeightBound) : sourceSiegel := by
-  intro δ g n K _ _ i G H S hHomogMonic hScaledY hgn hH P hP hint j
+  intro δ g n K _ _ i G H S hHomogMonic hCurveModel hgn hH P hP hint j
   classical
-  obtain ⟨hirr, Ω, _, _, x, y, hx, hxy, hGNonneg, hGenusAux, hRestSpec⟩ := hScaledY
+  obtain ⟨hirr, Ω, _, _, x, y, hx, hxy, hGNonneg, hGenusAux, hRestSpec⟩ := hCurveModel
   obtain ⟨M, C, κ, a₀, hκ, ha₀, hLambdaAux, hCAux, hgen, -, hPeriod⟩ := hSM δ K i G H Ω x y hHomogMonic hH ⟨hirr, hx, hxy, hGNonneg⟩
   have hPoleCount : {v : FunctionFieldPlace Ω | 1 < v.1 C.t}.encard = n := by
     rw [← hRestSpec]
@@ -151,7 +151,7 @@ theorem siegel_of_witt_and_model_estimates (hC : uniformWittVanishing) (hSM : bo
   obtain ⟨hDenomBound, hNumBound, hCoprime, hat⟩ := data_from_norm_denominator_bound K i Ω C _ _ l G' (Nat.one_le_iff_ne_zero.2 (by positivity)) hDegree correlationForm
     hASpec.2.1 hCorrSpec hnorm
   have hRootSize := height_le_of_monic_model_root M.monic M.sized.1 (hPeriod P hP)
-  have hKappaEval := coordinate_height_le ha₀ hLambdaAux κ P j
+  have hCoordHeightLe := coordinate_height_le ha₀ hLambdaAux κ P j
   have hCoeffBound15 := hCoeffBound15 _ _ (hPeriod P hP)
   have ht₀ : ∀ v ∉ S, v.valuation K (P 0 - κ * P 1) ≤ 1 := fun v hvNotMem => by
     refine (v.valuation K).map_sub_le (hint v hvNotMem 0) ?_
@@ -183,7 +183,7 @@ theorem siegel_of_witt_and_model_estimates (hC : uniformWittVanishing) (hSM : bo
   push_cast at hCorrBound hRootSize
   refine height_le_pow_mul_sum (by exact_mod_cast hδ2) ((height_nonneg4 _).trans (hH 0)) hfe hft
     (div_nonneg (Finset.sum_nonneg fun _ _ => Real.log_natCast_nonneg _) (Nat.cast_nonneg _)) hb1 (Nat.cast_nonneg B)
-    hb he (Nat.cast_le.2 hκ) ?_ (height_nonneg4 _) rfl (hCoprime.trans hCorrBound) hRootSize hKappaEval
+    hb he (Nat.cast_le.2 hκ) ?_ (height_nonneg4 _) rfl (hCoprime.trans hCorrBound) hRootSize hCoordHeightLe
     (hCoeffBound15.imp_right fun ⟨s, hs⟩ => hT s hs)
   exact (Real.log_le_sub_one_of_pos (Nat.cast_add_one_pos l)).trans
     ((add_sub_cancel_right _ _).trans_le (by exact_mod_cast hl'))

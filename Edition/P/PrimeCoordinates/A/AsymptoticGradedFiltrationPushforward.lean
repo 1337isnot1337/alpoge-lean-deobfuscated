@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes truncation distance identities and support filtration invariance, then bounds
-the eventual distance between later graded filtrations and pushforwards of earlier ones.
+Truncation distance depends on law and support filtrations keep endomorphism invariance.
+For mass 1, t ≠ 0, invariant b, glued c, eventual jet pushforward error is ≤ ε.
 -/
 
 module
@@ -18,7 +18,7 @@ open MetricCone LocalModels
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {p : ℕ} [Fact p.Prime] [CharP K p] [PerfectRing K p]
 
 theorem dist_truncate_eq_of_same_law {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L'] {x :
-    Filtration2 L} {y : Filtration2 L'} (h : x.extendedGroupLaw = y.extendedGroupLaw) (A : ℝ≥0) :
+    Filtration2 L} {y : Filtration2 L'} (h : x.marginalMeasure = y.marginalMeasure) (A : ℝ≥0) :
     dist x (x.truncate2 A) = dist y (y.truncate2 A) := by
   rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, Filtration2.dist_truncate_sq, Filtration2.dist_truncate_sq, h]
 
@@ -34,12 +34,12 @@ theorem chart_support_step_map_le (T : Finset (OnePoint K)) (z : OnePoint K → 
       SubmoduleModel.Sub.mem_bot2.2 (funext fun i => by rw [SubmoduleModel.Sub.mem_bot2.1 hx]; exact map_zero _)
 theorem scaled_support_step_map_le (T : Finset (OnePoint K)) (z : OnePoint K → M.F) (f : ℕ) (u : M.toSubmoduleModel.endomorphismAlgebra)
     (hu : ∀ v ∈ T, ∀ a, ((z v).step a).mapEnd u ≤ (z v).step a) (a : ℝ) (q : ℕ) :
-    (((scaledSupportData (FrobeniusData.iterateFrobenius2 K p) T z f).supportFiltration.step a).b q).mapEnd u ≤
-        ((scaledSupportData (FrobeniusData.iterateFrobenius2 K p) T z f).supportFiltration.step a).b q := by
+    (((scaledSupportData (FrobeniusData.ofCharP K p) T z f).supportFiltration.step a).b q).mapEnd u ≤
+        ((scaledSupportData (FrobeniusData.ofCharP K p) T z f).supportFiltration.step a).b q := by
   refine chart_support_step_map_le _ _ _ u (fun v hVMemImage b => ?_) a q
   simp only [Finset.mem_image] at hVMemImage
   obtain ⟨w, hw, rfl⟩ := hVMemImage
-  rw [FrobeniusData.up_down2, Filtration2.smul_step_of_ne_zero ((FrobeniusData.iterateFrobenius2 K p).qpow_pos f).ne']
+  rw [FrobeniusData.up_down2, Filtration2.smul_step_of_ne_zero ((FrobeniusData.ofCharP K p).qpow_pos f).ne']
   exact hu w hw _
 
 theorem eventually_dist_graded_pushforward_le (hM : M.mass2 = 1) {α α' : M.F} (h : Filtration2.IsOpposite α α')
@@ -49,12 +49,12 @@ theorem eventually_dist_graded_pushforward_le (hM : M.mass2 = 1) {α α' : M.F} 
         ∀ a q, ((b.step a).b q).mapEnd u ≤ (b.step a).b q) →
       Filtration2.CancelsOnSteps e.z e.z' α → Filtration2.CancelsOnSteps e.z e.z' α' → GluedAlongPieces e c (fun m =>
           primePowerCell p h j (τ m) ϱ) → ∀ᶠ j' in atTop,
-        dist (ProjectiveFiltration.gradedJetSpace (t • b.generatedFiltration (FrobeniusData.iterateFrobenius2 K p) f) j'
+        dist (ProjectiveFiltration.gradedJetSpace (t • b.generatedFiltration (FrobeniusData.ofCharP K p) f) j'
             (0 : K) (primePowerCell p h j' 0 ϱ))
           ((primePowerCell p h j' 0 ϱ).pushforward2.toFiltration3 (ProjectiveFiltration.gradedJetSpace (t •
-              b.generatedFiltration (FrobeniusData.iterateFrobenius2 K p) f) j (0 : K) c)) ≤ ε := by
+              b.generatedFiltration (FrobeniusData.ofCharP K p) f) j (0 : K) c)) ≤ ε := by
   obtain ⟨A, hA⟩ := ((Filtration2.tendsto_dist_truncate (t • b.generatedFiltration
-      (FrobeniusData.iterateFrobenius2 K p) f)).eventually_le_const
+      (FrobeniusData.ofCharP K p) f)).eventually_le_const
     (show 0 < ε / 4 by positivity)).exists
   have hη : 0 < ε / (4 * (A + 1)) := by positivity
   have := b.fin.to_subtype
@@ -65,7 +65,7 @@ theorem eventually_dist_graded_pushforward_le (hM : M.mass2 = 1) {α α' : M.F} 
     hj X e c τ hτ (fun u hu => X.2.elim fun a ha => ha ▸ hb u hu a) h₁ h₂ hc
   filter_upwards [all'] with j' hj'
   refine (dist_le_trunc_errors_of_step_dist hM (η := (ε / (4 * (A + 1))) ^ 2) (fun a => ?_) A).trans ?_
-  · have step : (t • b.generatedFiltration (FrobeniusData.iterateFrobenius2 K p) f).step a =
+  · have step : (t • b.generatedFiltration (FrobeniusData.ofCharP K p) f).step a =
       ApproximableFamily.gen _ f (b.step (a / t)) (b.deg _) := Filtration2.smul_step_of_ne_zero ht _ a
     have := hj' ⟨_, a / t, rfl⟩
     rw [← step] at this

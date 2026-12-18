@@ -1,6 +1,6 @@
 /- Reading edition
-Derives an explicit Northcott property, namely that elements of a number field with
-logarithmic height at most B form a finite set of size at most exp(16·[K:ℚ]²·B).
+For B ≥ 1, cover the elements of a number field K of logarithmic height at most B by a finite set
+of size at most exp(16 [K : ℚ]² B). Use the size comparison to control denominators and conjugates.
 -/
 
 import P.Hypersurfaces.E.EffectiveFormBoundsAndCertificates

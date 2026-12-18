@@ -64,9 +64,9 @@ theorem IsLevelStructure.extendedGroupLaw (z : IsLevelStructure X π W φ l) :
   have m0 : 16 * l ≠ 0 := by positivity
   have := NeZero.mk m0
   have hLattice : ∀ x, ∃ a ∈ Torsion5.intLattice n, withTensor a = localShiftPoint x := fun x =>
-    (RationalLattice.exists_rational_preimage (hBetaLe5.isRat_latticePoint x)).imp fun a k => ⟨RationalLattice.mem_lattice_iff_eq_shift_point.2 ⟨x, k⟩, k⟩
+    (RationalLattice.exists_rational_preimage (PiIExponential.isRat_latticePoint x)).imp fun a k => ⟨RationalLattice.mem_lattice_iff_eq_shift_point.2 ⟨x, k⟩, k⟩
   have hDvdJ : 16 * l ∣ J := hJ ▸ dvd_mul_right _ _
-  obtain ⟨d', hd⟩ := ThetaConjugation.normalize_with_positions (σ := σ) (m := 16 * l) s s ⟨8 * l, by ring⟩ (r₂ _ X.hFinMod.sg.holomorphic).1
+  obtain ⟨d', hd⟩ := ThetaConjugation.exists_scalar_map_thetaChar_eq (σ := σ) (m := 16 * l) s s ⟨8 * l, by ring⟩ (r₂ _ X.hFinMod.sg.holomorphic).1
     (r₂ F f₁).1 (by
       obtain ⟨β, k⟩ := exists_nonzero_half_translate X.hFinMod 0
       obtain ⟨a, ha⟩ := z.jet_block_map_eq_top fun _ => hpq2 β
@@ -95,7 +95,7 @@ theorem IsLevelStructure.extendedGroupLaw (z : IsLevelStructure X π W φ l) :
       obtain ⟨a, rfl⟩ := exists_nsmul_preimage two_ne_zero a
       obtain ⟨y, p⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 (fx a (LatticeResidues.up (by decide) m))
       refine ⟨y, ?_⟩
-      rw [hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul, ← p, ← q, Int.cast_ofNat, ← Nat.cast_ofNat (R := ℝ), ← withTensor_nsmul,
+      rw [PiIExponential.latticePoint_add, PiIExponential.latticePoint_zsmul, ← p, ← q, Int.cast_ofNat, ← Nat.cast_ofNat (R := ℝ), ← withTensor_nsmul,
         ← withTensor_add, smul_sub, add_sub_cancel, ← map_nsmul]
       exact hV _)
     (fun x x' p => by

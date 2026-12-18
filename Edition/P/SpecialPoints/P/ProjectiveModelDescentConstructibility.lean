@@ -14,12 +14,12 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.FinitenessProof.ProjectiveModelDescent
 open PureShimura2 PureShimura2.Datum2 MvPolynomial PureShimuraBounds2.termModel Closure3
-open K (levelPowerOperator Place2 IsBoundedDefinable hcLe3 predicate_bound_at_level o097893)
+open K (levelPowerOperator Place2 IsBoundedDefinable hcLe3 predicate_bound_at_level le_affineLineGrading_of_le)
 theorem weightedCopies_bounded {κ μ : Type} [Fintype κ] [Fintype μ] {b : ℕ} {a : μ → MvPolynomial κ ℂ} (h : ∀ m, productCoeff b (a m)) : ArithmeticCompatibleForms ℂ b (evalFamily4 a) := fun j =>
   ⟨rename (·, ()) (a j.1), AlgebraicHeight.boundedPoly_rename (Prod.mk_left_injective ()) (h _), fun y => (eval_rename (·, ()) (fun j => y j.1) _).symm⟩
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 200000 in
-theorem invariant_projective_polynomial_relation (adjugateTracePairing : K.complexEquivalenceExtension) {κ : Type} [Fintype κ] {r l b : ℕ} (B : ContainsSpecialLinear2 b) (c : Fintype.card κ ≤ b) (r1 : r ≤ b) (l1 : l ≤ b)
+theorem invariant_projective_polynomial_relation (adjugateTracePairing : K.complexEquivalenceExtension) {κ : Type} [Fintype κ] {r l b : ℕ} (B : ScaleAtLeast65536 b) (c : Fintype.card κ ≤ b) (r1 : r ≤ b) (l1 : l ≤ b)
     {a : Fin r × Fin r → MvPolynomial κ ℂ} (h : ∀ m, productCoeff b (a m)) {Y : (κ → ℂ) → Prop} (d : coeffBound2 b Y) {𝒢 : Set (MvPolynomial κ ℂ)}
     (g : ∀ P ∈ 𝒢, productCoeff b P) : coeffBound2 (A 30 b) fun p : Unit × (Fin r → ℂ) => ∃ u, Y u ∧ (∀ (s : ℂ) (P : 𝒢), evalFamily4 (fun _ : Unit => P.1) (s • u) = 0) ∧
       ∃ s : ℂ, ¬s = 0 ∧ evalFamily4 a u = s • fun m : Fin r × Fin r => p.2 m.1 * p.2 m.2 ^ l := by
@@ -34,7 +34,7 @@ theorem invariant_projective_polynomial_relation (adjugateTracePairing : K.compl
 
 theorem projective_model_descent_holds (adjugateTracePairing : K.complexEquivalenceExtension) (defectIdeal : K.LatticeIndexBound) (fl : K.boundedPrimitiveElementStatement) (algebraic_height_properties : K.algebraicHeightProperties) : projectiveModelCountingStatement := by
   rintro D κ _ r θ θ' Θ k l a b _ h B c r1 l1 pa d ⟨𝒢, g, rfl⟩
-  have I := ((defectIdeal Unit (Fin r) _ _ () ((hcLe3 B).exists_model_with_given_periods 30) (o097893 (hcLe3 B) _ 30) ((Fintype.card_fin r).trans_le (r1.trans (AlgebraicHeight.le_ack_iterate2 30 b)))
+  have I := ((defectIdeal Unit (Fin r) _ _ () ((hcLe3 B).exists_model_with_given_periods 30) (le_affineLineGrading_of_le (hcLe3 B) _ 30) ((Fintype.card_fin r).trans_le (r1.trans (AlgebraicHeight.le_ack_iterate2 30 b)))
     (invariant_projective_polynomial_relation adjugateTracePairing B c r1 l1 pa d g)).2 _ (Set.mem_insert _ _)).2 fun j => j.elim
   have e : {x : Fin r → ℂ | ∃ u, u ∈ natSmulCancels D.X θ ∧ (∀ (s : ℂ) (P : 𝒢), evalFamily4 (fun _ : Unit => P.1) (s • u) = 0) ∧
       ∃ s : ℂ, ¬s = 0 ∧ evalFamily4 a u = s • fun m : Fin r × Fin r => x m.1 * x m.2 ^ l} =
@@ -61,7 +61,7 @@ theorem projective_model_descent_holds (adjugateTracePairing : K.complexEquivale
       ring
   replace I := (congrArg (fun Z => vanishingIdeal ℂ Z = Ideal.span {f ∈ vanishingIdeal ℂ Z | productCoeff ((hcLe3 B).affineLineGrading 39) f}) e).mp I
   obtain ⟨-, -, η, a1, -, -, a3, -⟩ := fl _ {z | flagWeightsSatisfy ((hcLe3 B).affineLineGrading 39) z} ((hcLe3 B).exists_model_with_given_periods 39) fun _ h => h
-  have hSpecialized := fun G : MvPolynomial (Fin r) ℂ => exists_int_polynomial_same_zeros (c := (hcLe3 B).affineLineGrading 40) (G := G) algebraic_height_properties a3 (o097893 (hcLe3 B) _ 60) (o097893 (hcLe3 B) _ 60)
+  have hSpecialized := fun G : MvPolynomial (Fin r) ℂ => exists_int_polynomial_same_zeros (c := (hcLe3 B).affineLineGrading 40) (G := G) algebraic_height_properties a3 (le_affineLineGrading_of_le (hcLe3 B) _ 60) (le_affineLineGrading_of_le (hcLe3 B) _ 60)
   refine ⟨η, hSizeBound10 (AlgebraicHeight.alg_bound_mono a1 ((hcLe3 B).up (i := 40) (j := 60))), {H | SizeAtMost2 (A 60 b) H ∧ ∀ x ∈ natSmulCancels {y ∈ D.X | ∀ P ∈ 𝒢, ∀ s : ℂ,
     eval (s • θ y) P = 0} Θ, aeval (fun o => o.elim η x) H = 0}, fun _ h => h.1, Set.ext fun y => and_congr_right fun u =>
       ⟨fun z H m x v => m.2 x ?_, fun z G m s => ?_⟩⟩

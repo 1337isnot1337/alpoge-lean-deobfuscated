@@ -14,12 +14,12 @@ noncomputable section
 section
 namespace MixedShimura2.MixedArithmeticBounds.I
 open Matrix Complex MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives shift_invariant_of_le thetaChar riemannQuarticRelation cellsFromWires)
+open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate thetaChar riemannQuarticRelation cellsFromWires)
 variable {ι κ κ' : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [Fintype κ'] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ}
   {θ : (ι → ℝ) → ℂ}
 theorem exists_theta_height_bounds (tr : QuasiQuadraticNormEstimates) (hyPolar : thetaCoordAt) : ∃ e : ℕ, e ≤ 6 ∧ ∀ {E : Matrix ι ι ℤ} {J θ g H c₀}, thetaChar E J θ → riemannQuarticRelation g E θ → arithmeticSubgroup θ → 0 < H →
     valClosure E θ (4 * H) 0 c₀ ≠ 0 → ∀ (P Q : ι → ℝ) (n : ℕ), 0 < n → ∀ (Γ : Type) [LinearOrderedCommGroupWithZero Γ]
-      (ν : ℂ →*₀ Γ) t, RulePiece ν t → ∀ C w, C = t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (mem_roots_map_of_eval_eq_zero (valClosure E θ (4 * H) 0)) →
+      (ν : ℂ →*₀ Γ) t, RulePiece ν t → ∀ C w, C = t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (coordinateRatio (valClosure E θ (4 * H) 0)) →
       w = wt ν E θ (valClosure E θ (4 * H) 0 c₀) →
       (w (4 * H) (P + Q) * w (4 * H) (P - Q) ≤ C ^ e * (w (4 * H) P * w (4 * H) Q) ^ 2 ∧
         (w (4 * H) P * w (4 * H) Q) ^ 2 ≤ C ^ e * (w (4 * H) (P + Q) * w (4 * H) (P - Q))) ∧
@@ -30,9 +30,9 @@ theorem exists_theta_height_bounds (tr : QuasiQuadraticNormEstimates) (hyPolar :
     funext fun i => by simp [mulVec, dotProduct, augmentedCoords, mul_comm]
   have s := hyPolar ι E J θ g H n 2 (of fun i => ![P i, Q i]) 0 c₀ T q nz H0 n0 h0 Γ ν t p
   obtain ⟨φ, ψ, s1, s2, hPhiSpec, hPsiSpec⟩ : ∃ φ ψ, BoxRow (n • AddMonoidHom.inl (ι → ℤ) (Fin 2 → ℤ)) (2 * H)
-      (t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g) (supCoordinateValuation ν (mem_roots_map_of_eval_eq_zero (valClosure E θ (4 * H) 0))) φ ψ ∧ (∀ a, ψ a ≠ 0) ∧
+      (t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g) (supCoordinateValuation ν (coordinateRatio (valClosure E θ (4 * H) 0))) φ ψ ∧ (∀ a, ψ a ≠ 0) ∧
       (∀ m, ψ (0, m) = w (4 * H) ((m 0 : ℝ) • P + (m 1 : ℝ) • Q)) ∧
-      ∀ a, ν ((valClosure E θ (4 * H) 0 c₀)⁻¹ * shift_invariant_of_le E (survives (4 * H * n) a) θ P) = φ (a, ![1, 0]) :=
+      ∀ a, ν ((valClosure E θ (4 * H) 0 c₀)⁻¹ * twistedTranslate E (survives (4 * H * n) a) θ P) = φ (a, ![1, 0]) :=
     ⟨_, _, s.1, s.2, fun m => hw ▸ congrArg (supCoordinateValuation ν) (funext fun c => by
       rw [Prod.mk_add_mk, zero_add, add_zero, translatedThetaQuadraticTerm, v, zero_mulVec, dotProduct_zero, exp_zero, mul_one,
         div_eq_inv_mul, show survives (4 * H * n) (fun i => ((n * c i : ℕ) : ℤ)) = survives (4 * H) fun i => ((c i : ℕ) : ℤ) from
@@ -56,7 +56,7 @@ theorem height_parallelogram_bound : GlobalSections2 → HeightAxioms → QuasiQ
   rintro h0 h1 tr hyPolar nz ι _ _ _ ⟨H, rfl⟩ M0 R₀ hB₀ β β'
   obtain ⟨e, hDimBound8, lc⟩ := exists_theta_height_bounds (ι := ι) tr hyPolar
   replace hDimBound8 : e ≤ R₀ := hDimBound8.trans (le_trans (by norm_num) hB₀)
-  have hDimLe12 : e * (Fintype.card ι + Fintype.card (ι → Fin (4 * H)) + 2 ^ Fintype.card ι) ≤ GrowthBounds.E 1 R₀ := (GrowthBounds.exists_power_series_correction (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives)))
+  have hDimLe12 : e * (Fintype.card ι + Fintype.card (ι → Fin (4 * H)) + 2 ^ Fintype.card ι) ≤ GrowthBounds.E 1 R₀ := (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives)))
   refine ⟨e * (Fintype.card ι + Fintype.card (ι → Fin (4 * H)) + (2 ^ Fintype.card ι : ℕ)),
     by exact_mod_cast hDimLe12, fun E J θ g T q hg a0 => ?_⟩
   clear β β' hDimBound8 hDimLe12 hB₀
@@ -72,7 +72,7 @@ theorem height_parallelogram_bound : GlobalSections2 → HeightAxioms → QuasiQ
   obtain ⟨hCoordEq, hThetaEstimate⟩ := h1.2.2 _ _ _ _ hRAux r1
   have key : ∀ {α β : Type} [Fintype α] [Fintype β] [Nonempty β] {x : α → ℂ} {y : β → ℂ} {k : ℕ},
       (∀ (Γ : Type) [LinearOrderedCommGroupWithZero Γ] (ν : ℂ →*₀ Γ) t, RulePiece ν t → supCoordinateValuation ν x ≤ (t ^ 2 ^ Fintype.card ι *
-        supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (mem_roots_map_of_eval_eq_zero (valClosure E θ (4 * H) 0))) ^ k * supCoordinateValuation ν y) → HasBoundedAnnihilatingPolynomial y → x ≠ 0 → HasBoundedAnnihilatingPolynomial x ∧ projectiveHeight x ≤ projectiveHeight y + k *
+        supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (coordinateRatio (valClosure E θ (4 * H) 0))) ^ k * supCoordinateValuation ν y) → HasBoundedAnnihilatingPolynomial y → x ≠ 0 → HasBoundedAnnihilatingPolynomial x ∧ projectiveHeight x ≤ projectiveHeight y + k *
           (Fintype.card ι + Fintype.card (ι → Fin (4 * H)) + (2 ^ Fintype.card ι : ℕ)) * (projectiveHeight (valClosure E θ (4 * H) 0) + 1) :=
     fun {α β} _ _ _ x y k h hy x0 => by
       obtain ⟨b1, b2⟩ := (h1.2.1 _ _ hCoordEq).2 k
@@ -119,7 +119,7 @@ theorem height_parallelogram_bound : GlobalSections2 → HeightAxioms → QuasiQ
     have r := ThetaMatrixArithmetic.D.expTwoPiI_pairing_pow_eq_one E M0 one_pos (fun i => ((c i : ℕ) : ℤ)) a
     rw [mul_one, survives_one2] at r
     refine ⟨_ * z, 2 * (4 * H), d, by omega, (mul_pow _ _ _).trans (by rw [r, hOneLeZ2, mul_one]), ?_⟩
-    rw [mul_assoc, ← k, scaledChar_add, scaledChar_smul_self M0, valClosure, shift_invariant_of_le, shift_invariant_of_le, add_comm (augmentedCoords a)]
+    rw [mul_assoc, ← k, scaledChar_add, scaledChar_smul_self M0, valClosure, twistedTranslate, twistedTranslate, add_comm (augmentedCoords a)]
     simp [logDeriv2, expTwoPiI_zero]
   · rintro _ hPos13 ⟨n, rfl⟩
     have := key (fun Γ _ ν t p => (lc P 0 n (pos_of_mul_pos_right hPos13 M0.le) Γ _ ν t p).2.2) (sc' a).1
@@ -140,10 +140,10 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
+open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {θ : (ι → ℝ) → ℂ}
 theorem bounded_degree_relation_exists (h1 : HeightAxioms) (p1 : hMulBound6) (cartanForm_map_one : ThetaSiegelLemma) : ThetaLinearRelationStatement := by
-  refine fun ι _ _ R₀ hB₀ β => ⟨12 * 2 ^ Fintype.card (Option ι) + 2, (GrowthBounds.exists_power_series_correction (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives))), fun E J θ k _ η N' R w => ?_⟩
+  refine fun ι _ _ R₀ hB₀ β => ⟨12 * 2 ^ Fintype.card (Option ι) + 2, (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives))), fun E J θ k _ η N' R w => ?_⟩
   clear β hB₀
   rw [show 4 * R + 3 = 2 * (2 * R + 1) + 1 by ring]
   intro y T hPos13 weight hw G A lo num n
@@ -161,7 +161,7 @@ theorem bounded_degree_relation_exists (h1 : HeightAxioms) (p1 : hMulBound6) (ca
   choose t t0 ht using fun j => (ne_zero_and_algebraic_multiple (A j).1).2
   have f1 : ∀ a : ι → ℤ, survives N (2 ^ n • a) = survives N' a := fun a => hN ▸ survives_mul_nsmul (by positivity) N' a
   have f2 : ∀ a : ι → ℤ, survives N (N • a) = augmentedCoords a := scaledChar_smul_self n0
-  have hNormEq27 : ∀ x a p, ‖doubleThetaTranslate E θ N (reduceIntVector N (2 ^ n • a - x)) (reduceIntVector N x) p‖ = ‖shift_invariant_of_le E (survives N' a) θ p‖ := fun x a p => by
+  have hNormEq27 : ∀ x a p, ‖doubleThetaTranslate E θ N (reduceIntVector N (2 ^ n • a - x)) (reduceIntVector N x) p‖ = ‖twistedTranslate E (survives N' a) θ p‖ := fun x a p => by
     rw [shiftedTheta_cast T n0, shift_shift, ← scaledChar_add, add_sub_cancel, f1, Pi.smul_apply, norm_smul, norm_expTwoPiI2, one_mul]
   let ψ : ℤ × (ι → ℤ) →+ ZMod (2 * N ^ 2) × (ι → ZMod (2 * N ^ 2)) :=
     .prodMap (2 ^ n • Int.castAddHom _) (N • N' • reduceIntVector N)
@@ -233,7 +233,7 @@ theorem bounded_degree_relation_exists (h1 : HeightAxioms) (p1 : hMulBound6) (ca
       exact this.trans_eq (by rw [sub_eq_add_neg, Real.exp_add]; ring)
     · rw [Finset.sum_mul, Finset.mul_sum]
       refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-      rw [mul_assoc, norm_mul, mul_left_comm, norm_mul, doubleThetaTranslate, shift_invariant_of_le, shift_invariant_of_le, norm_mul, norm_mul, norm_expTwoPiI2, norm_expTwoPiI2, one_mul, one_mul]
+      rw [mul_assoc, norm_mul, mul_left_comm, norm_mul, doubleThetaTranslate, twistedTranslate, twistedTranslate, norm_mul, norm_mul, norm_expTwoPiI2, norm_expTwoPiI2, one_mul, one_mul]
       obtain ⟨c, hc⟩ := lo (((j₀ : ℝ) / 2 ^ n) • w) (z + _ + _)
       refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left hc hNormTPos.le).trans ?_) (norm_nonneg _)
       rw [mul_left_comm, ← hNormEq27 x, ← norm_mul]
@@ -296,14 +296,14 @@ open Matrix
 open ThetaMatrixArithmetic (logDeriv2 normSq2 ArithmeticCompatibleForms Std queryKey IntLatticeEnd Small2)
 theorem bounded_lie_generators_exist : PenalizedGeneratorBounds := by
   intro ι _ _ R₀ hB₀ β
-  have hDimBound8 : Module.finrank ℚ (Matrix ι ι ℚ) ≤ GrowthBounds.E 1 R₀ := (GrowthBounds.exists_power_series_correction (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives)))
-  have hDimLe12 : Module.finrank ℚ (Matrix (ι × Fin 2) (ι × Fin 2) ℚ) + 1 ≤ GrowthBounds.E 1 R₀ := (GrowthBounds.exists_power_series_correction (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives)))
-  have hCardLe61 : Fintype.card (ι × Fin 2) ≤ GrowthBounds.E 1 R₀ := (GrowthBounds.exists_power_series_correction (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives)))
+  have hDimBound8 : Module.finrank ℚ (Matrix ι ι ℚ) ≤ GrowthBounds.E 1 R₀ := (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives)))
+  have hDimLe12 : Module.finrank ℚ (Matrix (ι × Fin 2) (ι × Fin 2) ℚ) + 1 ≤ GrowthBounds.E 1 R₀ := (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives)))
+  have hCardLe61 : Fintype.card (ι × Fin 2) ≤ GrowthBounds.E 1 R₀ := (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives)))
   set n := Fintype.card ι with hn
   set m := Module.finrank ℚ (Matrix (ι × Fin 2) (ι × Fin 2) ℚ) + 1 with hm
   set K := Fintype.card (ι × Fin 2) with hK
-  refine ⟨Module.finrank ℚ (Matrix ι ι ℚ) * m, 3 * (K.factorial * (1 + m * (n * n + 1)) ^ K) + K, (GrowthBounds.exists_power_series_correction (k := 1) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives))),
-    (GrowthBounds.exists_power_series_correction (k := 1) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives))), fun E J X P S hX hs => ?_⟩
+  refine ⟨Module.finrank ℚ (Matrix ι ι ℚ) * m, 3 * (K.factorial * (1 + m * (n * n + 1)) ^ K) + K, (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives))),
+    (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives))), fun E J X P S hX hs => ?_⟩
   clear β hDimBound8 hDimLe12 hCardLe61 hB₀
   obtain ⟨f, h1, h2⟩ := exists_finrank_spanning_family {x | x ∈ IntLatticeEnd J ∧ ∃ z : Matrix ι ι ℤ, x = queryKey z ∧ ∀ i j, (|z i j| : ℝ) ≤ X}
     ⟨show queryKey 0 ∈ IntLatticeEnd J from mem_commutant_iff_real.2 (by simp), 0, rfl, by simpa using fun _ _ => hX⟩
@@ -386,14 +386,14 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar reduce2)
+open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar reduce2)
 theorem explicit_bound_of_paired_row_product (f1 : ThetaMatrixArithmetic.pairedRowProduct) : ThetaFieldDegreeBound := by
   intro ι _ _ R₀ hB₀ β
-  refine ⟨3 * (Fintype.card ι * Fintype.card ι + Fintype.card ι + 1), (GrowthBounds.exists_power_series_correction (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives))), fun E J θ k _ w N T h hσ => ?_⟩
+  refine ⟨3 * (Fintype.card ι * Fintype.card ι + Fintype.card ι + 1), (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3 | apply GrowthBounds.Le.survives))), fun E J θ k _ w N T h hσ => ?_⟩
   clear β hB₀
   classical
   haveI : NeZero (2 * N ^ 2) := ⟨by positivity⟩
-  let G : (ι → ℤ) → (ι → ℤ) → ℂ := fun y b => ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N y) (survives N b) / 2) * shift_invariant_of_le E (survives N (b + y)) θ w
+  let G : (ι → ℤ) → (ι → ℤ) → ℂ := fun y b => ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N y) (survives N b) / 2) * twistedTranslate E (survives N (b + y)) θ w
   let F : (ι → ι → ZMod (2 * N ^ 2)) × (ι → ZMod (2 * N ^ 2)) → (ι → Fin N) → ℂ := fun p a =>
     G ((of fun i j => ((p.1 i j).cast : ℤ)) *ᵥ fun i => ((a i : ℕ) : ℤ)) fun i => (p.2 i).cast
   obtain ⟨k', h1, h2, h3, h4⟩ := f1 k _ (fun p : (ι → Fin N) × (ι → Fin N) => valClosure E θ N w p.1 / valClosure E θ N w p.2)
@@ -431,7 +431,7 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
+open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
 theorem assemble_theta_field_bounds (h0 : GlobalSections2) (h1 : HeightAxioms) (n1 : ThetaHeightQuadraticStatement) (neg_one_zpow_mul_self3 : ApproximateQuadraticFormPrinciple) (nz : ThetaNonvanishing4) (hRelStep2 : hProductNonneg2) (complement_mul_add : ThetaLinearRelationStatement) (theta_structure_properties : ThetaStructureProperties) : ThetaTranslationBoundStatement := by
   intro ι _ _ M r hrM M0 R₀ hB₀ β β' hBetaRel
   obtain ⟨c₁, hDimBound8, n1⟩ := n1 ι M hrM M0 R₀ hB₀ β β'
@@ -484,7 +484,7 @@ theorem assemble_theta_field_bounds (h0 : GlobalSections2) (h1 : HeightAxioms) (
       refine ⟨ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives M fun i => (a i : ℕ)) (survives 1 (t • l)) / 2) * z, 2 * (M * 1), c, by positivity, by
         rw [mul_pow, ThetaMatrixArithmetic.D.expTwoPiI_pairing_pow_eq_one E M0 one_pos, mul_one, hOneLeZ2, one_mul], ?_⟩
       rw [mul_assoc, ← e 0, scaledChar_add, scaledChar_smul_self M0, survives_one2]
-      simp [valClosure, shift_invariant_of_le, logDeriv2, expTwoPiI_zero])).2 hCoeffEst (ne_zero_and_algebraic_multiple ((a1 _).1 (a2 _))).1).2
+      simp [valClosure, twistedTranslate, logDeriv2, expTwoPiI_zero])).2 hCoeffEst (ne_zero_and_algebraic_multiple ((a1 _).1 (a2 _))).1).2
     rw [div_lt_iff₀ h] at ht
     nth_rw 1 2 [e] at b1
     simp only [map_nsmul, LinearMap.smul_apply, nsmul_eq_mul, Nat.cast_zero, add_zero] at b1 b2

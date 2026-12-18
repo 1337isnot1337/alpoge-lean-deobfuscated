@@ -1,7 +1,7 @@
 /- Reading edition
-Studies triple forms attached to models over a number field, showing nonvanishing, scalar
-compatibility and proportionality of regular models, then combines tower-stage models and
-Galois descent to prove the regular model statement.
+Prove nonvanishing, scalar compatibility and proportionality for
+regular models of top forms. Choose a finite Galois compositum containing
+the required coefficients and descend a regular model from it.
 -/
 
 module
@@ -122,7 +122,7 @@ theorem regular_models_proportional (hB : TopFormCoordinates) (hM : TopFormBaseC
     (hc : IsScalarExtensionCompositum a ψ) (hBase48 : isOptimalTopForm φ₀ x₀) {m m' : ImportedTopFormModel L K g} (r : m.Regular2)
     (r' : m'.Regular2) : ∃ l : L, l ≠ 0 ∧ m.tripleForm = algebraMap L K l • m'.tripleForm := by
   obtain ⟨c, c0, e⟩ := (isRegular_iff2 hB hA hAB hS hc hBase48 m).1 r
-  obtain ⟨c', hcMem, e'⟩ := (isRegular_iff2 hB hA hAB hS hc hBase48 m').1 r'
+  obtain ⟨c', hcPrimeNeZero, e'⟩ := (isRegular_iff2 hB hA hAB hS hc hBase48 m').1 r'
   have basis' := ((hA L K g).1 m').1
   have hne' : (m'.coeff : K) ≠ 0 := fun h => m'.coeff_ne_zero (Subtype.ext h)
   obtain ⟨h, hh, -⟩ := ((hB L K g fun j => (m'.coord j : K)).2.2 basis').1 m.tripleForm
@@ -134,15 +134,15 @@ theorem regular_models_proportional (hB : TopFormCoordinates) (hM : TopFormBaseC
     exact k
   have hSmulInj := smul_left_injective F (triple_form_ne_zero3 (L := AlgebraicNumbers3) hB hBase48.1.1.1 hBase48.1.2.1) k'
   obtain ⟨l, hl⟩ := exists_base_preimage_of_const_image hc (h := u) (c := c / c') (by
-    rw [map_div₀, eq_div_iff ((map_ne_zero _).2 hcMem), ← hSmulInj])
-  refine ⟨l, fun hlNeZero3 => c0 ?_, ?_⟩
-  · rw [hlNeZero3, map_zero] at hl
+    rw [map_div₀, eq_div_iff ((map_ne_zero _).2 hcPrimeNeZero), ← hSmulInj])
+  refine ⟨l, fun hlEqZero => c0 ?_, ?_⟩
+  · rw [hlEqZero, map_zero] at hl
     rw [← hl, map_zero, zero_mul] at hSmulInj
     exact (map_eq_zero _).1 hSmulInj
   · rw [hh, hl, hu, triple_form_mul]
     rfl
 
-theorem exists_model_at_tower_stage (galoisExtensionExists : BaseChangeCompositum) (hc : IsScalarExtensionCompositum a ψ) (S : Finset F) :
+theorem exists_galois_compositum_covering (galoisExtensionExists : BaseChangeCompositum) (hc : IsScalarExtensionCompositum a ψ) (S : Finset F) :
     ∃ (L' : Type) (_ : Field L') (_ : NumberField L') (_ : Algebra L L') (_ : IsGalois L L')
       (_ : FiniteDimensional L L') (a' : L' →+* AlgebraicNumbers3) (K' : Type) (_ : Field K') (_ : Algebra L' K')
       (_ : Algebra K K') (ψ' : K' →+* F), IsCompositum2 (algebraMap L L') (algebraMap L K) (algebraMap L' K')
@@ -178,7 +178,7 @@ theorem regular_model_descent_holds : familyModelStep := by
     (eigenvector_descent_of_lift_and_fixed compositum_automorphism_lift compositum_fixed_field) exists_transported_model
     triple_form_nonzero_and_proportional triple_form_relation_conjugation
   obtain ⟨L', _, _, _, _, _, a', K', _, _, _, ψ', hK', hc', hsub⟩ :=
-    exists_model_at_tower_stage galoisExtensionExists hc (insert φ₀ (Finset.univ.image x₀))
+    exists_galois_compositum_covering galoisExtensionExists hc (insert φ₀ (Finset.univ.image x₀))
   obtain ⟨φ₁, hφ₁⟩ := hsub (Finset.mem_insert_self _ _)
   choose x₁ hx₁ using fun j => hsub (Finset.mem_insert_of_mem (Finset.mem_image_of_mem x₀ (Finset.mem_univ j)))
   have hx : ψ' ∘ x₁ = x₀ := funext hx₁

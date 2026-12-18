@@ -42,8 +42,8 @@ theorem gram_gatheredChain_row_transfer (hH : Quantitative2.BandApproximantExist
       E.IsBoundedIncrementSequence m r F → ∀ hExtension6 : ℕ, cF ≤ hExtension6 → ∀ (K : GluedChainSetup E m r F hExtension6) (j : Fin 2),
       ∀ (A : SampleDomain → ResidueVector E.w.D E.top), Uniform2 A →
       prob (fun ω => E.w.galoisIntegerLift 1 A ω ≠
-        E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) ω) ≤ E.sc.τ / 4 →
-      pairing2 (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) (K.g j • (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)))) - (E.Z ^ k)⁻¹ / 3 ≤
+        E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)) ω) ≤ E.sc.τ / 4 →
+      pairing2 (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) (K.g j • (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)))) - (E.Z ^ k)⁻¹ / 3 ≤
         pairing2 (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) (E.restrictedGather (E.weightLevelSet (F r)) E.top A) := by
   intro k
   refine ⟨k + 8, 0, ?_⟩
@@ -66,19 +66,19 @@ theorem gram_gatheredChain_row_transfer (hH : Quantitative2.BandApproximantExist
     rw [← K.weightEq r hrn]; exact K.pairModel_property r hrn
   have hInitialModulusAdm : IsAdmissibleExtension E.w E.sc m (K.G.M 0) := (K.adm 0 hLengthPos).2
   have hTop : IsAdmissibleExtension E.w E.sc m E.top := K.M_eq ▸ hInitialModulusAdm
-  have hInitialNondeg : Uniform2 (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) :=
+  have hInitialNondeg : Uniform2 (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)) :=
     ZeroEstimates.Field.ChainGluingData.reduce_level_nondegenerate K.G (Nat.zero_le _)
   have hRename := hInitialNondeg.rename2 (K.g j)
-  have hSmulEq : K.g j • E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) =
-      E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) := by
+  have hSmulEq : K.g j • E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)) =
+      E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)) := by
     simp only [ZeroDensityData2.restrictedGather]
     rw [← ZetaTheory.ImportedHeightTransferSite.reduction_smul_renaming E.S, E.ℛ.eqv hLevelSetParams hInitialModulusAdm (K.g j) _ hInitialNondeg]
   rw [hSmulEq]
   have hDisagreeLe : prob (fun o => E.w.galoisIntegerLift 1 A o ≠
-      E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) o) ≤ E.sc.τ / 2 := by
+      E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)) o) ≤ E.sc.τ / 2 := by
     linarith [E.sc.tauPos]
   have hd := ZetaTheory.RealizationSystem.dist_gather_le_of_lifts_close E.ℛ hc1 hLevelSetParams hTop hInitialModulusAdm hA hRename hDisagreeLe
-  have hδ : dist (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)))
+  have hδ : dist (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)))
       (E.restrictedGather (E.weightLevelSet (F r)) E.top A) ≤ E.sc.e * E.sc.T ^ 2 := by
     rw [dist_comm]; exact (ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.dist_reduce_le E.S _ _).trans hd
   have key := gram_sub_le_of_dist_right (x := E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) hδ
@@ -91,7 +91,7 @@ theorem gram_gatheredChain_row_transfer (hH : Quantitative2.BandApproximantExist
     intro x hx h
     apply le_two_mul_of_sq_le_four_mul_sq hx hTPos.le
     nlinarith [mul_le_mul_of_nonneg_right hCardLeT hTPos.le]
-  have hny : norm2 (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)))
+  have hny : norm2 (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)))
       ≤ 2 * E.sc.T := by
     simp only [ZeroDensityData2.restrictedGather]
     rw [ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict]
@@ -100,7 +100,7 @@ theorem gram_gatheredChain_row_transfer (hH : Quantitative2.BandApproximantExist
     rw [ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict]
     unfold gatheredChainSum
     refine (norm_finsetBoxSum_le (E := E) _ _).trans ?_
-    have : ∀ i ∈ Finset.range K.G.n, norm2 (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.modulus_eq_step_mul_succ2 i) (K.G.X i)) ≤ 2 * E.sc.T := by
+    have : ∀ i ∈ Finset.range K.G.n, norm2 (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.stepModulus i) (K.G.X i)) ≤ 2 * E.sc.T := by
       intro i hi
       have hi' : i < K.G.n := Finset.mem_range.1 hi
       exact hsq _ dist_nonneg (ZetaTheory.RealizationSystem.norm_gather_sq_le2 E.ℛ hc1 hTwoLeParam (K.pairModel_property _ (Nat.sub_le _ _)) (K.adm i hi').1
@@ -125,14 +125,14 @@ theorem gram_gatheredChain_row_transfer (hH : Quantitative2.BandApproximantExist
     have : 1 ≤ u := one_le_pow₀ hOneLeT
     nlinarith [mul_le_mul hOneLeTPow (mul_le_mul this hOneLeTPow zero_le_one (by positivity)) (by norm_num) (by positivity)]
   have hsum : norm2 (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) +
-      2 * norm2 (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω))) +
+      2 * norm2 (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω))) +
       E.sc.e * t ^ 2 ≤ 7 * t ^ 4 := by
     have h1 : (r : ℝ) * (2 * t) ≤ 2 * t ^ 4 := by
       nlinarith [mul_le_mul_of_nonneg_right hRLeTCube (by positivity : (0 : ℝ) ≤ 2 * t)]
     have h2 : t ≤ t ^ 4 := le_self_pow₀ hOneLeT (by norm_num)
     linarith
   have hS0 : 0 ≤ norm2 (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) +
-      2 * norm2 (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω))) +
+      2 * norm2 (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω))) +
       E.sc.e * t ^ 2 := add_nonneg (add_nonneg dist_nonneg (mul_nonneg (by norm_num) dist_nonneg)) hNonneg
   have hmul := mul_le_mul hδ1 hsum hS0 (by positivity)
   have h7 : 1 / (u * t ^ 4) * (7 * t ^ 4) = 7 / u := by

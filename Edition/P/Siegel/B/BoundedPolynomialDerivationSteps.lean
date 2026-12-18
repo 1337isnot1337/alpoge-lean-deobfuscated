@@ -65,7 +65,7 @@ lemma chain_of_normal (hab : a ≠ b) (hb : δ (x b) = x b) (h0 : ∀ i, i ≠ a
       · subst h2
         rw [pderiv_X_self, pderiv_X_of_ne h1, map_one, map_zero, hb]; ring
       · rw [pderiv_X_of_ne h1, pderiv_X_of_ne h2, map_zero, h0 i h1 h2]; ring
-lemma exists_power_series_correction (hab : a ≠ b) (hb : δ (x b) = x b) (h0 : ∀ i, i ≠ a → i ≠ b → δ (x i) = 0) {P : MvPolynomial τ ℤ}
+lemma pderiv_pow_mul_deriv_sub_eq_aeval (hab : a ≠ b) (hb : δ (x b) = x b) (h0 : ∀ i, i ≠ a → i ≠ b → δ (x i) = 0) {P : MvPolynomial τ ℤ}
     (hP : aeval x P = 0) (m e k : ℕ) {y : L} (hy : aeval x (pderiv a P) ^ m * y = aeval x g) :
     aeval x (pderiv a P) ^ (m + 2) * (e * δ y - k * y) = aeval x (HasLocalProductExpansion a b P m e k g) := by
   have c := chain_of_normal δ x hab hb h0
@@ -152,7 +152,7 @@ theorem integral_bound_of_theta_dependence (H : hErrorNonneg2) (hFinal7 : Minpol
         (Nat.mul_le_mul_right _ (by omega : Λ.card + 1 ≤ s)).trans (le_of_eq (by ring))
       refine ⟨_, (HasDyadicPermutationExpansion.intStep H none (some i₀) hP (m := 2 * Λ.card) (e := a.1) (k := a.2) (by omega) (by omega) (by omega)
         (by omega) g1).mono (le_of_eq (by ring)) (by rw [add_mul (Λ.card + 1) 1, one_mul]; omega), ?_⟩
-      rw [← exists_power_series_correction δ x (a := none) (b := some i₀) (y := productOperator δ Λ (aeval x q)) (by simp) h1 (fun i n1 hIdx => by
+      rw [← pderiv_pow_mul_deriv_sub_eq_aeval δ x (a := none) (b := some i₀) (y := productOperator δ Λ (aeval x q)) (by simp) h1 (fun i n1 hIdx => by
         obtain _ | i := i
         · exact (n1 rfl).elim
         · exact h0 i fun c => hIdx (congrArg some c)) e0 _ _ _ (by rw [e1]; exact g2), e1]

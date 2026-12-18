@@ -20,7 +20,7 @@ theorem components_agree_by_contradiction : ValuationUniquenessOfReducedBounds :
   obtain ⟨Z'⟩ := hDetermined M Γ' t ht
   have h1 := (hPD M Γ t Z ht).1
   have h2 := (hPD M Γ' t Z' ht).1
-  let sumFamily2 : (Z.S ⊕ Z'.S) → RelativeHeightBounds M := Sum.elim (fun _ => Γ) (fun _ => Γ')
+  let sumFamily2 : (Z.S ⊕ Z'.S) → ComponentValuation M := Sum.elim (fun _ => Γ) (fun _ => Γ')
   let valRing : ∀ i, ValuationSubring (sumFamily2 i).L := fun i =>
     Sum.rec (motive := fun i => ValuationSubring (sumFamily2 i).L) (fun q => q.1) (fun q => q.1) i
   let Af : (Z.S ⊕ Z'.S) → Subalgebra M.O M.K := Sum.elim (fun q => Z.A q.1) (fun q => Z'.A q.1)

@@ -36,7 +36,7 @@ theorem abv_det_le_of_entry_bound (abv : AbsoluteValue K ℝ) (k : ℕ → ℝ)
         _ = c ^ n := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin])
   rwa [Finset.card_univ, Fintype.card_perm, Fintype.card_fin] at h
 
-theorem abv_det_mul_coord_le_of_mul_vec_bound (abv : AbsoluteValue K ℝ) (k : ℕ → ℝ) (hkNonneg3 : ∀ m, 0 ≤ k m)
+theorem abv_det_mul_coord_le_of_mul_vec_bound (abv : AbsoluteValue K ℝ) (k : ℕ → ℝ) (hkNonneg : ∀ m, 0 ≤ k m)
     (hk : ∀ {ι : Type} (t : Finset ι) (f : ι → K) (B : ℝ), 0 ≤ B → (∀ i ∈ t, abv (f i) ≤ B) →
       abv (∑ i ∈ t, f i) ≤ k t.card * B)
     {n : ℕ} (A : Matrix (Fin n) (Fin n) K) {c : ℝ} (hA : ∀ i j, abv (A i j) ≤ c) (x : Fin n → K)
@@ -63,11 +63,11 @@ theorem abv_det_mul_coord_le_of_mul_vec_bound (abv : AbsoluteValue K ℝ) (k : �
     rw [← h]
     rfl
   have hB : 0 ≤ k n.factorial * max 1 c ^ n * Y :=
-    mul_nonneg (mul_nonneg (hkNonneg3 _) (pow_nonneg hM _)) hYNonneg
+    mul_nonneg (mul_nonneg (hkNonneg _) (pow_nonneg hM _)) hYNonneg
   have h := hk (Finset.univ : Finset (Fin n)) (fun j => A.adjugate i j * (A *ᵥ x) j) _ hB
     (fun j _ => by
       rw [abv.map_mul]
-      exact mul_le_mul (hadj i j) (hY j) (abv.nonneg _) (mul_nonneg (hkNonneg3 _) (pow_nonneg hM _)))
+      exact mul_le_mul (hadj i j) (hY j) (abv.nonneg _) (mul_nonneg (hkNonneg _) (pow_nonneg hM _)))
   rw [Finset.card_univ, Fintype.card_fin, ← heq, abv.map_mul] at h
   calc abv A.det * abv (x i) ≤ k n * (k n.factorial * max 1 c ^ n * Y) := h
     _ = k n * (k n.factorial * max 1 c ^ n) * Y := by ring
@@ -89,12 +89,12 @@ theorem exists_injective_smallest_values {q n : ℕ} (hnq : n ≤ q) (g : Fin q 
     have h := Tuple.monotone_sort g hle
     simpa only [Function.comp_apply, Equiv.apply_symm_apply] using h
 
-theorem log_form_bound_of_selected_det (abv : AbsoluteValue K ℝ) (k : ℕ → ℝ) (hkNonneg3 : ∀ m, 0 ≤ k m)
+theorem log_form_bound_of_selected_det (abv : AbsoluteValue K ℝ) (k : ℕ → ℝ) (hkNonneg : ∀ m, 0 ≤ k m)
     (hk : ∀ {ι : Type} (t : Finset ι) (f : ι → K) (B : ℝ), 0 ≤ B → (∀ i ∈ t, abv (f i) ≤ B) →
       abv (∑ i ∈ t, f i) ≤ k t.card * B)
     {n q : ℕ} (hn : 1 ≤ n) (L : Fin q → Fin n → K) (x : Fin n → K) (hx : x ≠ 0)
-    (hNeZero19 : ∀ j, L j ⬝ᵥ x ≠ 0) (fr : Fin n → Fin q) (hfr : Function.Injective fr)
-    (hMinimal6 : ∀ j, j ∉ Set.range fr → ∀ i, abv (L (fr i) ⬝ᵥ x) ≤ abv (L j ⬝ᵥ x))
+    (hNeZero : ∀ j, L j ⬝ᵥ x ≠ 0) (fr : Fin n → Fin q) (hfr : Function.Injective fr)
+    (hMinimal : ∀ j, j ∉ Set.range fr → ∀ i, abv (L (fr i) ⬝ᵥ x) ≤ abv (L j ⬝ᵥ x))
     (hD : 0 < abv (Matrix.of fun i j => L (fr i) j).det) (hκ : 0 < k n * k n.factorial) :
     ∑ j, Real.log ((⨆ i, abv (x i)) * (⨆ i, abv (L j i)) / abv (L j ⬝ᵥ x)) ≤
       ∑ i, Real.log ((⨆ i', abv (x i')) / abv (L (fr i) ⬝ᵥ x)) +
@@ -112,7 +112,7 @@ theorem log_form_bound_of_selected_det (abv : AbsoluteValue K ℝ) (k : ℕ → 
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
     rw [hEqn]
     exact (abv.pos hi).trans_le (le_ciSup (Finite.bddAbove_range (fun i => abv (x i))) i)
-  have hLNe : ∀ j, L j ≠ 0 := fun j h => hNeZero19 j (by rw [h, zero_dotProduct])
+  have hLNe : ∀ j, L j ≠ 0 := fun j h => hNeZero j (by rw [h, zero_dotProduct])
   have hRowSupPos : ∀ j, 0 < ⨆ i, abv (L j i) := by
     intro j
     obtain ⟨i, hi⟩ := Function.ne_iff.mp (hLNe j)
@@ -124,7 +124,7 @@ theorem log_form_bound_of_selected_det (abv : AbsoluteValue K ℝ) (k : ℕ → 
   have hMPos : 0 < M := lt_of_lt_of_le one_pos hM1
   have hEntryLe : ∀ j i, abv (L j i) ≤ M := fun j i =>
     (le_ciSup (Finite.bddAbove_range (fun i => abv (L j i))) i).trans (hRowSupLe j)
-  have hpos : ∀ j, 0 < abv (L j ⬝ᵥ x) := fun j => abv.pos (hNeZero19 j)
+  have hpos : ∀ j, 0 < abv (L j ⬝ᵥ x) := fun j => abv.pos (hNeZero j)
   have hsplit : ∀ j, Real.log (supAbs * (⨆ i, abv (L j i)) / abv (L j ⬝ᵥ x)) =
       Real.log (supAbs / abv (L j ⬝ᵥ x)) + Real.log (⨆ i, abv (L j i)) := by
     intro j
@@ -139,8 +139,8 @@ theorem log_form_bound_of_selected_det (abv : AbsoluteValue K ℝ) (k : ℕ → 
     intro j hj
     have hCoordBound : ∀ i, D * abv (x i) ≤ κ * M ^ n * abv (L j ⬝ᵥ x) := by
       intro i
-      have h := abv_det_mul_coord_le_of_mul_vec_bound abv k hkNonneg3 hk A (c := M) (fun a b => hEntryLe (fr a) b) x
-        (abv.nonneg _) (fun a => hMinimal6 j hj a) i
+      have h := abv_det_mul_coord_le_of_mul_vec_bound abv k hkNonneg hk A (c := M) (fun a b => hEntryLe (fr a) b) x
+        (abv.nonneg _) (fun a => hMinimal j hj a) i
       rw [max_eq_right hM1] at h
       calc D * abv (x i) ≤ k n * (k n.factorial * M ^ n) * abv (L j ⬝ᵥ x) := h
         _ = κ * M ^ n * abv (L j ⬝ᵥ x) := by rw [hKappa4]; ring

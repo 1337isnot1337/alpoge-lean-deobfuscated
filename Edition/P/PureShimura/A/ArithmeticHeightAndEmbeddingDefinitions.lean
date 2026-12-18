@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.W
 open Matrix Complex
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 def IsBoundedAlgebraic (B : ℝ) (d : ℂ) : Prop := IsIntegral ℤ d ∧ ∀ σ : ℂ ≃+* ℂ, ‖σ d‖ ≤ Real.exp B
 def IntegralBoundedRelation {A κ : Type} [Fintype κ] (X : Set A) (B : ℝ) (k : ℕ) (a : A → ℂ) (b : A → κ → ℂ) : Prop :=
@@ -39,7 +39,7 @@ structure Pair (D : Datum2) (m : ℕ) (ρ : Fin D.n → SquareMatrix m ℚ) (ψ 
   cross : (e 0).rank = (e 1).rank ∧ (e 0).rank ≤ (e 1 * e 0).rank + (minpoly ℚ a).natDegree ∧ ∃ y ∈ D.X,
     (∀ i, reindexRat (t i) y = y) ∧ ∀ v ∈ D.pp y, (∀ i, reindexRat (t i) v = -v) → v = 0
 def hasBoundedRepresentationData (D : Datum2) : Prop := ∃ m ρ ψ a z t e, Pair D m ρ ψ a z t e
-def isIrreducibleDatum (D : Datum2) : Prop := D.y₀ ≠ 0 ∧ ∀ U : ShiftedBaseIndex D.n, (∀ x, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → U = ⊥ ∨ U = ⊤
+def isIrreducibleDatum (D : Datum2) : Prop := D.y₀ ≠ 0 ∧ ∀ U : RationalSubspace D.n, (∀ x, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → U = ⊥ ∨ U = ⊤
 def positiveRepresentationTraceBounds : Prop := ∀ D : Datum2, isIrreducibleDatum D → ∃ D₀ ι X, isIrreducibleDatum D₀ ∧ AdmissibleExtension D D₀ ι 1 X ∧ hasBoundedRepresentationData D₀
 def IsReduced2 (D : Datum2) (Z : ℕ) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ ∀ a, a ≠ 0 → 1 ≤ Z * (countable_algebraicClosure_rat (matrixCentralizer a) ⬝ᵥ D.twistedKillingForm y *ᵥ countable_algebraicClosure_rat (matrixCentralizer a))
 def ApproxStatement (D₀ : Datum2) : Prop := ∀ n, ∃ c : ℕ, ∀ D ι X, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → ∀ Z y, IsReduced2 D Z y →
@@ -54,7 +54,7 @@ def GaussianRayAgreement (D : Datum2) {κ : Type} [Fintype κ] (θ : Vec2 D.n �
 def ExplicitAbc {A κ κ' : Type} [Fintype κ] [Fintype κ'] (X : Set A) (B : ℝ) (d : ℂ) (w w' : ℕ) (a : A → κ → ℂ) (b : A → κ' → ℂ) :
     Prop := (∀ i, IntegralBoundedRelation X B w' (fun y => d * a y i ^ w) b) ∧ ∀ i, IntegralBoundedRelation X B w (fun y => d * b y i ^ w') a
 def scaledOrbitSet (D : Datum2) (M w : ℕ) {κ κ' : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (z : Vec2 D.n ℝ → κ' → ℂ) : Prop := 0 < w ∧
-  (∀ f, D.hFLe3 M w f ↔ ∃ f' ∈ Submodule.span ℂ (Set.range fun i y => z y i), Set.EqOn f f' D.X) ∧
+  (∀ f, D.IsAutomorphicForm M w f ↔ ∃ f' ∈ Submodule.span ℂ (Set.range fun i y => z y i), Set.EqOn f f' D.X) ∧
   ∃ (e : ℕ) (P : κ' → MvPolynomial κ ℂ), (∀ i, (P i).IsHomogeneous e ∧ ∀ μ, IsAlgebraic ℚ ((P i).coeff μ)) ∧
     (∃ y ∈ D.X, ∃ i, MvPolynomial.eval (θ y) (P i) ≠ 0) ∧
     ∀ y ∈ D.X, ∃ s : ℂ, (fun i => MvPolynomial.eval (θ y) (P i)) = s • z y

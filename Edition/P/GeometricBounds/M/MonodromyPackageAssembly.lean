@@ -25,7 +25,7 @@ import P.GeometricBounds.M.MonodromyGroupFromInvariantKernel
 
 namespace ArithmeticCore.MilnorWood2.Monodromy
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem monodromy_reduction_steps : MonodromyReductionSteps where
   hNormal2 := action_cocycle_of_normal_form
   hNormalConsequence := affineCompatible_groupoid
   hBranch3 := exists_edge_indicator_weight
@@ -45,6 +45,6 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   hNormalStep := residually_finite_compat_subgroup
   combinedChain := group_data_of_kernel_and_residual
 
-theorem monodromy_package_assembled : MonodromyConclusions := assemble_monodromy_conclusions Order.slope_one_ingredients slope_one_ingredients
+theorem monodromy_package_assembled : MonodromyConclusions := assemble_monodromy_conclusions Order.word_order_and_analytic_steps monodromy_reduction_steps
 
 end ArithmeticCore.MilnorWood2.Monodromy

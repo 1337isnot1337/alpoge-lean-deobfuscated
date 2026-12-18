@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.centralizerSet
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.TangentSymplecticCorrespondence.Q Filter Topology
 open Transfer4 (RulePiece digitIndex)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open W (IsBoundedAlgebraic ExplicitAbc AdmissibleExtension)
 open AlgebraicIdempotentExists.Q (le_of_mem_set valuation_le_sup_pow val_le_one_of_isIntegral le_finrank_mul_of_valuation_le)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d k : ℕ} {α β : SquareMatrix D.n ℚ} {f : Vec2 D.n ℝ → ℂ} {x y y' : Vec2 D.n ℝ} {v v' : RulePiece p}
@@ -45,9 +45,9 @@ theorem valuation_eq_one3 (v : RulePiece p) (d0 : 0 < d) (h : d < p) : v.ν d = 
   rw [show (a * p + b * d : ℂ) = 1 by exact_mod_cast e, map_one, map_mul, map_mul, v.hp.2] at this
   refine (i d).antisymm ((le_max_iff.1 this).elim (fun q => absurd q (mul_lt_one_of_nonneg_of_lt_one_right (i a) (by positivity)
     (inv_lt_one_of_one_lt₀ (Nat.one_lt_cast.2 v.hp.1.one_lt))).not_ge) fun q => q.trans (mul_le_of_le_one_left (v.ν.nonneg _) (i b)))
-theorem liouvilleBound (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (v : RulePiece p) (h : D.IsHolomorphicAtIdentity f) {A : ℝ} (b : ∀ y ∈ D.X, v.ν (f y) ≤ A) (m : y ∈ D.X) (m' : y' ∈ D.X) : f y = f y' := by
+theorem liouvilleBound (hBridge3 : ModelValuationsAndHeights.ModelChartReductionBridge) (v : RulePiece p) (h : D.IsHolomorphicAtIdentity f) {A : ℝ} (b : ∀ y ∈ D.X, v.ν (f y) ≤ A) (m : y ∈ D.X) (m' : y' ∈ D.X) : f y = f y' := by
   obtain ⟨β, hβ⟩ := (hBridge3 D).1
-  obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex hBridge3 hβ
+  obtain ⟨cd, c⟩ := ModelValuationsAndHeights.K.ex hBridge3 hβ
   rcases (c.hAnalytic2 h).is_constant_or_isOpen c.intCast_mulVec_eq.isPreconnected with ⟨w, e⟩ | o
   · rw [← (c.inv y m).2, ← (c.inv y' m').2]; exact (e _ (c.inv y m).1).trans (e _ (c.inv y' m').1).symm
   have p1 : (1 : ℝ) < p := Nat.one_lt_cast.2 v.hp.1.one_lt
@@ -55,18 +55,18 @@ theorem liouvilleBound (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (v :
     rw [norm_inv, Complex.norm_natCast]; exact inv_lt_one_of_one_lt₀ p1)).const_add (f y)
   obtain ⟨n, ⟨z, hZMem, hZImageEq⟩, q⟩ := ((t.eventually ((o _ le_rfl c.op).mem_nhds ⟨_, (c.inv y m).1, by
     simp only [(c.inv y m).2, add_zero]⟩)).and ((tendsto_pow_atTop_atTop_of_one_lt p1).eventually_gt_atTop (A + A))).exists
-  have := v.ν.sub_le_add (f (hLtMulDivSucc.point2 D β z)) (f y)
+  have := v.ν.sub_le_add (f (ModelValuationsAndHeights.point2 D β z)) (f y)
   rw [show f _ = _ from hZImageEq, add_sub_cancel_left, map_pow, map_inv₀, v.hp.2, inv_inv, ← show f _ = _ from hZImageEq] at this
   exact absurd (this.trans (add_le_add (b _ (c.mem z hZMem).1) (b y m))) q.not_ge
-theorem constantLift (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {A : ℝ} {n : ℕ} (b : ∀ y ∈ D.X, v.ν (f y) * digitIndex C v y ^ n ≤ A) (m : y ∈ D.X) (m' : y' ∈ D.X) :
+theorem constantLift (hBridge3 : ModelValuationsAndHeights.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {A : ℝ} {n : ℕ} (b : ∀ y ∈ D.X, v.ν (f y) * digitIndex C v y ^ n ≤ A) (m : y ∈ D.X) (m' : y' ∈ D.X) :
     v.ν (f y) * digitIndex C v y ^ n ≤ v.ν (f y') * digitIndex C v y' ^ n := by
   obtain ⟨-, i, e⟩ := pos_valuation (C := C) v m
   have l : ∀ y, v.ν (f y * C.θ 3 y i ^ n) ≤ v.ν (f y) * digitIndex C v y ^ n := fun y => by
     rw [map_mul, map_pow]; exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v.ν.nonneg _) (theta_val_le_max v y i) _) (v.ν.nonneg _)
-  rw [e, ← map_pow, ← map_mul, liouvilleBound hBridge3 v (f := fun y => f y * C.θ 3 y i ^ n) ((hLtMulDivSucc.K.first_height_le_second_height D).mul_mem h ((hLtMulDivSucc.K.first_height_le_second_height D).pow_mem
+  rw [e, ← map_pow, ← map_mul, liouvilleBound hBridge3 v (f := fun y => f y * C.θ 3 y i ^ n) ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).mul_mem h ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem
     ((C.base 3 three_pos dvd_rfl).1.holomorphic i).1 n)) (fun y q => (l y).trans (b y q)) m m']
   exact l y'
-theorem sq_mul_le_of_two_sided_bound (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {R : Vec2 D.n ℝ → ℝ} {A δ : ℝ} {e e' : ℕ} (δ0 : 0 < δ) (b : ∀ y ∈ D.X, 0 < R y ∧ R y ≤ A ∧ 1 ≤ A * R y ∧
+theorem sq_mul_le_of_two_sided_bound (hBridge3 : ModelValuationsAndHeights.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {R : Vec2 D.n ℝ → ℝ} {A δ : ℝ} {e e' : ℕ} (δ0 : 0 < δ) (b : ∀ y ∈ D.X, 0 < R y ∧ R y ≤ A ∧ 1 ≤ A * R y ∧
     δ * (v.ν (f y) * R y * digitIndex C v y ^ e) ≤ digitIndex C v y ^ e' ∧ δ * digitIndex C v y ^ e' ≤ v.ν (f y) * R y * digitIndex C v y ^ e) (m : y ∈ D.X) (m' : y' ∈ D.X) :
     δ ^ 2 * R y ≤ R y' := by
   have n := fun y q (l : ℕ) => pow_pos (pos_valuation (C := C) (x := y) v q).1 l
@@ -93,17 +93,17 @@ theorem sq_mul_le_of_two_sided_bound (hBridge3 : hLtMulDivSucc.ModelChartReducti
       exact ⟨can (n y q e) (by linarith [(b y q).2.2.2.1]),
         can (n y q e) (by linarith [(b y q).2.2.2.2])⟩
     obtain ⟨β, hβ⟩ := (hBridge3 D).1
-    obtain ⟨cd, o⟩ := hLtMulDivSucc.K.ex hBridge3 hβ
+    obtain ⟨cd, o⟩ := ModelValuationsAndHeights.K.ex hBridge3 hβ
     have k := constantLift hBridge3 (f := fun y => (f y)⁻¹) (o.holomorphic.2 ((o.holomorphic.1 h).inv fun z q => hFNeZeroOnX _ (o.mem z q).1)) (A := A / δ)
       (fun y q => (le_div_iff₀' δ0).2 ((c y q).2.trans (b y q).2.1)) m m'
     rw [pow_two, mul_assoc]
     exact (mul_le_mul_of_nonneg_left ((c y m).1.trans k) δ0.le).trans (c y' m').2
 
 variable (C v k α y) in
-def translationRatio : ℝ := digitIndex C v (translateWitt α y) / (v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k * digitIndex C v y)
+def translationRatio : ℝ := digitIndex C v (translateWitt α y) / (v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k * digitIndex C v y)
 variable (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance)
 include cn
-theorem factorial_mul_prod_pos (h : IsBoundedIsogeny D D d α) (m : y ∈ D.X) : 0 < v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k * digitIndex C v y :=
+theorem factorial_mul_prod_pos (h : IsBoundedIsogeny D D d α) (m : y ∈ D.X) : 0 < v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k * digitIndex C v y :=
   mul_pos (pow_pos (v.ν.pos (factor_ne_zero_and_cocycle cn h m).1) k) (pos_valuation v m).1
 theorem coord_ratio_le_and_attained (h : IsBoundedIsogeny D D d α) (m : y ∈ D.X) : (∀ i, v.ν (Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) y) / digitIndex C v y ≤ translationRatio C k α y v) ∧
     ∃ i, translationRatio C k α y v = v.ν (Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) y) / digitIndex C v y := by
@@ -145,7 +145,7 @@ theorem hIgnore (fn : GaloisTransportOfHomomorphisms) {τ x' u u' B} (h : IsBoun
   have co : ∀ {τ y x u}, C.GaloisCompatibleData τ y x u → LinearGroup.IsCoherentSeq u := fun m => (C.wf _ _ _ _ m).2.2.2.1
   have hExistsRightInverse : ∀ {y x u}, C.GaloisCompatibleData τ y x u → ∃ w, LinearGroup.IsCoherentSeq w ∧ LinearGroup.smooth_hypersurfaces_result u * LinearGroup.smooth_hypersurfaces_result w = 1 := fun m => (C.inv _ _ _ _ m).imp fun w k =>
     ⟨co k.1, mul_eq_one_comm.1 ((LinearGroup.limMatrix_mul _ _).symm.trans ((LinearGroup.limMatrix_eq_of_congr k.2).trans LinearGroup.limMatrix_const_one))⟩
-  have it : ∀ {y x u y' x' u' α β B}, C.GaloisCompatibleData τ y x u → C.GaloisCompatibleData τ y' x' u' → LinearGroup.smooth_hypersurfaces_result u' * LinearGroup.mul_le_shifted_ack_pow β = LinearGroup.mul_le_shifted_ack_pow α * LinearGroup.smooth_hypersurfaces_result u → Transfer4.queryKey B = (d : ℚ) • β →
+  have it : ∀ {y x u y' x' u' α β B}, C.GaloisCompatibleData τ y x u → C.GaloisCompatibleData τ y' x' u' → LinearGroup.smooth_hypersurfaces_result u' * LinearGroup.ratMatrixToAlgebra β = LinearGroup.ratMatrixToAlgebra α * LinearGroup.smooth_hypersurfaces_result u → Transfer4.queryKey B = (d : ℚ) • β →
       ∃ A, Transfer4.queryKey A = (d : ℚ) • α := fun {_ _ _ _ _ _ _ _ B} m m' l b => by
     obtain ⟨w, hWAdmissible, periodVector3⟩ := hExistsRightInverse m
     exact (LinearGroup.exists_int_of_limMatrix_eq_rat (((co m').mul (.const B)).mul hWAdmissible) (by
@@ -158,13 +158,13 @@ theorem hIgnore (fn : GaloisTransportOfHomomorphisms) {τ x' u u' B} (h : IsBoun
   have l' := (LinearGroup.ratCongr_iff_limMatrix_intertwines (co m') (co m)).1 c2
   obtain ⟨w, -, periodVector3⟩ := hExistsRightInverse m'
   have e : α * α' = 1 := LinearGroup.injective_restrict (by
-    rw [LinearGroup.ratEmbed_mul, ← mul_one (LinearGroup.mul_le_shifted_ack_pow α'), ← periodVector3, ← mul_assoc (LinearGroup.mul_le_shifted_ack_pow α'), ← l', ← mul_assoc, ← mul_assoc, ← l, mul_assoc (LinearGroup.smooth_hypersurfaces_result u'), ← LinearGroup.ratEmbed_mul,
+    rw [LinearGroup.ratEmbed_mul, ← mul_one (LinearGroup.ratMatrixToAlgebra α'), ← periodVector3, ← mul_assoc (LinearGroup.ratMatrixToAlgebra α'), ← l', ← mul_assoc, ← mul_assoc, ← l, mul_assoc (LinearGroup.smooth_hypersurfaces_result u'), ← LinearGroup.ratEmbed_mul,
       admissible_mul_inv h, LinearGroup.ratEmbed_one, mul_one, periodVector3])
   obtain rfl := inv_eq_right_inv e
   obtain ⟨A, a⟩ := it m m' l b
   exact ⟨α, A, absoluteHeight_iff.2 ⟨h.1, e, a1, c1, ⟨A, a⟩, (absoluteHeight_iff.1 h).2.2.2.2.2.elim fun _ => it m' m l'⟩, a2, a, (LinearGroup.intCongr_iff_limMatrix_intertwines (co m) (co m')).2 (by
     rw [show LinearGroup.queryKey B = _ from b, show LinearGroup.queryKey A = _ from a, map_smul, map_smul, mul_smul_comm, smul_mul_assoc, l])⟩
-theorem trace_mul_neg (fn : GaloisTransportOfHomomorphisms) (nm : H.GaloisEquivThetaRatios) (w : ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) : ∃ ζ : ℂ, IsAlgebraic ℚ ζ ∧ ∀ (τ : ℂ ≃+* ℂ) d β, τ ζ = ζ →
+theorem trace_mul_neg (fn : GaloisTransportOfHomomorphisms) (nm : H.GaloisEquivThetaRatios) (w : ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) : ∃ ζ : ℂ, IsAlgebraic ℚ ζ ∧ ∀ (τ : ℂ ≃+* ℂ) d β, τ ζ = ζ →
     τ (C.ζ 3) = C.ζ 3 → IsBoundedIsogeny D D d β → ∃ α, IsBoundedIsogeny D D d α ∧ ∀ y ∈ D.X, ∃ x ∈ D.X, ∀ i j,
       τ (Q.exists_lattice_matrix_factorization k β (C.θ 3 · i) y / C.θ 3 y j) = Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) x / C.θ 3 x j := (nm D C k w).imp fun ζ z => ⟨z.1, fun τ d β t t' h => by
   obtain ⟨B, b⟩ := (absoluteHeight_iff.1 h).2.2.2.2.1

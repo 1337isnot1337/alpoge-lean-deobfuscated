@@ -26,7 +26,7 @@ def explicitStabilizerConstants : Prop := ForAllGaloisExtensions fun T m V _ => 
   (m.logT A → ∀ x x', m.sameValueAt V m.Γ x x' → ∃ g ∈ m.Γ, m.sameValueAt V A (g • x) x')
 def KummerInertiaRootGeneration : Prop := ForAllGaloisExtensions fun _ m V p => ∀ A, m.logT A → ¬ p ∣ A.relIndex m.Γ → m.EtaleIdentityChart V A
 def vanishingCriterion : Prop := ForAllGaloisExtensions fun T m V _ => ∀ A σ Φ c, m.logT A → m.EtaleIdentityChart V A → T.IsFrobeniusMatrix σ Φ → IsInertiaOnAlgebraic V σ → (∀ i, Φ (m.z i) = m.z i) →
-  (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, ∀ g ∈ m.Γ, Φ (T.ρ g f) = T.ρ g (Φ f)) → m.CoordinateFamily V c → m.CoordinatesIn AlgNumbers c → T.SingleStepContraction σ Φ A c c → ∀ f ∈ m.B V A, Φ f ∈ m.B V A ∧
+  (∀ f ∈ T.fixedPoints A, ∀ g ∈ m.Γ, Φ (T.ρ g f) = T.ρ g (Φ f)) → m.CoordinateFamily V c → m.CoordinatesIn AlgNumbers c → T.SingleStepContraction σ Φ A c c → ∀ f ∈ m.B V A, Φ f ∈ m.B V A ∧
     (∀ w, m.IsAdaptedValuation2 V w → w.valuation (T.ι (Φ f - f)) < 1) ∧ ∀ x, m.CoordinateFamily V x → V.valuation (T.ev x (Φ f - f)) < 1
 def ReductionTransferUnderTranslation : Prop := ∀ (T : AuxiliaryBounds) (m m' : T.termModel) V p (g : T.G), TaggedIndex m V p → (∀ x, m.CoordinatesIn AlgNumbers x → m.CoordinateFamily V x → ∃ s : ℂˣ, m'.CoordinateFamily V (s • g • x)) →
   (∀ x, m.CoordinateFamily V x → ∃ s : ℂˣ, m'.CoordinateFamily V (s • g • x)) ∧ ∀ w, m.IsAdaptedValuation2 V w → ∃ c ∈ m'.χ, ∀ i ∈ c.support, ∀ j,
@@ -55,7 +55,7 @@ def ModelProjectionProperties : Prop := ForAllIsogenousModels fun T _ D' o α C 
 def ReductionMatchesSubfamily : Prop := ForAllIsogenousModels fun _ _ _ o α C m => ∀ p (v : Place2 p) N A, TaggedIndex m v.V p → 0 < N → 3 ∣ N → GradingRep o α N A → m.EtaleIdentityChart v.V A →
   ∀ x x', SubFamily v C N 0 (point2 o α x) (point2 o α x') ↔ ∃ s s' : ℂˣ, m.sameValueAt v.V A (s • x) (s' • x')
 def Level3GaloisActionLift : Prop := ForAllIsogenousModels fun T _ _ o α C m => ∃ ζ : ℂ, IsAlgebraic ℚ ζ ∧ ∀ σ y y' u N A, σ ζ = ζ → C.GaloisCompatibleData σ y y' u → 0 < N → GradingRep o α N A →
-  m.logT A → sameValueAt (3 * N) (u (3 * N)) 1 → ∃ Φ, T.IsFrobeniusMatrix σ Φ ∧ (∀ i, Φ (m.z i) = m.z i) ∧ (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, ∀ g ∈ m.Γ, Φ (T.ρ g f) = T.ρ g (Φ f)) ∧
+  m.logT A → sameValueAt (3 * N) (u (3 * N)) 1 → ∃ Φ, T.IsFrobeniusMatrix σ Φ ∧ (∀ i, Φ (m.z i) = m.z i) ∧ (∀ f ∈ T.fixedPoints A, ∀ g ∈ m.Γ, Φ (T.ρ g f) = T.ρ g (Φ f)) ∧
     ∀ x x' v, C.GaloisCompatibleData σ (point2 o α x) (point2 o α x') v → sameValueAt (3 * N) (v (3 * N)) 1 → (∀ i, T.ev x' (m.z i) = σ (T.ev x (m.z i))) → T.SingleStepContraction σ Φ A x x'
 def boundedWeightRealization : Prop := ∀ (D D' : Datum2) (C : D.ThetaFamilyData) (C' : D'.ThetaFamilyData) σ d α y y' u, IsBoundedIsogeny D D' d α → σ (C'.ζ 3) = C'.ζ 3 → C.GaloisCompatibleData σ y y' u →
   sameValueAt (3 * d ^ 2) (u (3 * d ^ 2)) 1 → ∃ v, C'.GaloisCompatibleData σ (translateWitt α y) (translateWitt α y') v ∧ IsRationallyIntertwined u v α α ∧

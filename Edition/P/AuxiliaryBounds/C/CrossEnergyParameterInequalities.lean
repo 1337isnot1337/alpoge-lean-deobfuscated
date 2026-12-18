@@ -81,7 +81,7 @@ theorem ratio_parameter_bounds {G e : ℝ} (hG : 100 ≤ G) (he : 0 < e) (he1 : 
 theorem Setup2.crossEnergy_sub_le_gram {q hU2 : ℕ} [NeZero q] [NeZero hU2] {b a : ℕ → ℝ → ℝ≥0} (J : w.VanishingWeights sc q b)
     (frameData5 : w.VanishingWeights sc hU2 a) {Z X : SampleDomain → ZMod q} {U₀ : SampleDomain → ZMod hU2} (hZU : Uniform2 (pair2 Z U₀)) (hX : Uniform2 X)
     {τ₀ : ℝ} (hTauBound7 : τ₀ ≤ 1 / 4) (hAddErrorLe : prob (fun ω => lift2 X ω ≠ lift2 Z ω + lift2 U₀ ω) ≤ τ₀) :
-    crossEnergy sc.n b a - 1000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) ≤
+    crossEnergy sc.n b a - 1000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) ≤
       pairing2 (J.Y X) (frameData5.Y U₀ ⊞₂ partitionValue w.A.toEquivariantModel Z) := by
   obtain ⟨hZNondeg, hUNondeg, -⟩ := nondegenerate_pair_iff.1 hZU
   have hZLoc : Loc Z := hZNondeg.1
@@ -102,7 +102,7 @@ theorem Setup2.crossEnergy_sub_le_gram {q hU2 : ℕ} [NeZero q] [NeZero hU2] {b 
   have hTenLeSqrtT : 10 ≤ sqrtT := by
     rw [hSqrtTDef, show (10 : ℝ) = √(10 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_le_sqrt (by linarith)
-  set φ := conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T with hPhiDef3
+  set φ := entropyScale (2 * τ₀ + 2 * sc.τ) sc.T with hPhiDef3
   have hPhiNonneg : 0 ≤ φ := Real.sqrt_nonneg _
   have hPhiLeTwoSqrtT : φ ≤ 2 * sqrtT := by
     have hb := Real.binEntropy_le_log_two (p := 2 * τ₀ + 2 * sc.τ)
@@ -110,7 +110,7 @@ theorem Setup2.crossEnergy_sub_le_gram {q hU2 : ℕ} [NeZero q] [NeZero hU2] {b 
     have h4 : Real.binEntropy (2 * τ₀ + 2 * sc.τ) + (2 * τ₀ + 2 * sc.τ) * sc.T ≤ (2 * sqrtT) ^ 2 := by
       have : (2 * τ₀ + 2 * sc.τ) * sc.T ≤ 1 * sc.T := mul_le_mul_of_nonneg_right (by linarith) (by linarith)
       nlinarith
-    rw [hPhiDef3, conditionalEntropy_le_error_bound]
+    rw [hPhiDef3, entropyScale]
     calc √(Real.binEntropy (2 * τ₀ + 2 * sc.τ) + (2 * τ₀ + 2 * sc.τ) * sc.T) ≤ √((2 * sqrtT) ^ 2) :=
           Real.sqrt_le_sqrt h4
       _ = 2 * sqrtT := Real.sqrt_sq (by linarith)

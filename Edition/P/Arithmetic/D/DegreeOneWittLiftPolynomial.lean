@@ -17,7 +17,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 namespace DegreeOneLift
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
-def frobeniusCoord (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : JetCoeffIndex K n ι :=
+def frobeniusCoord (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (l : ι) : UniformCoordPolynomial K n ι :=
   (wittVariables p (fun _ : ι => n) K l).coeff 0 ^ p ^ (n - 1)
 
 def iteratedFrobeniusConst (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Type) [CommRing S] [CharP S p] : WittVector p S →+* S :=
@@ -26,14 +26,14 @@ def iteratedFrobeniusConst (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Type) [CommRi
 theorem iteratedFrobeniusConst_apply {S : Type} [CommRing S] [CharP S p] (y : WittVector p S) :
     iteratedFrobeniusConst p n S y = y.coeff 0 ^ p ^ (n - 1) := rfl
 
-theorem mem_weightAtMost_of_le8 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : JetCoeffIndex K n ι} (h : A ∈ weightAtMost p _ K ω x) (hxy : x ≤ y) :
+theorem mem_weightAtMost_of_le8 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : UniformCoordPolynomial K n ι} (h : A ∈ weightAtMost p _ K ω x) (hxy : x ≤ y) :
     A ∈ weightAtMost p _ K ω y := mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hxy
 
 def map_const_bot {ι : Type} (hn : 0 < n) (l : ι) : CoordIndex fun _ : ι => n := ⟨(l, 0), hn⟩
 
 omit [Fact p.Prime] in
 theorem coeff_zero_wittVariables4 {ι : Type} (hn : 0 < n) (l : ι) :
-    (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (map_const_bot hn l) : JetCoeffIndex K n ι) := dif_pos hn
+    (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (map_const_bot hn l) : UniformCoordPolynomial K n ι) := dif_pos hn
 
 theorem ev_witt_variable_coeff_zero {ι S : Type} [CommRing S] [Algebra K S] (hn : 0 < n) (x : CoordinateFamily p ι S) (l : ι) :
     ev K _ x ((wittVariables p (fun _ : ι => n) K l).coeff 0) = (x l).coeff 0 := by
@@ -56,7 +56,7 @@ theorem frobeniusCoord_mem_weightAtMost {ι : Type} (hn : 0 < n) (l : ι) : frob
   field_simp
   simp
 
-theorem prod_mem_weightAtMost7 {ι α : Type} (s : Finset α) (A : α → JetCoeffIndex K n ι) (d : α → ℝ) (h : ∀ a ∈ s, A a ∈ weightAtMost p _ K 1 (d a)) :
+theorem prod_mem_weightAtMost7 {ι α : Type} (s : Finset α) (A : α → UniformCoordPolynomial K n ι) (d : α → ℝ) (h : ∀ a ∈ s, A a ∈ weightAtMost p _ K 1 (d a)) :
     ∏ a ∈ s, A a ∈ weightAtMost p _ K 1 (∑ a ∈ s, d a) := by
   classical
   induction s using Finset.induction_on with
@@ -101,7 +101,7 @@ theorem ev_denominatorFrobeniusPower {α β S : Type} [CommRing S] [Algebra (Pri
   funext a
   exact ev_witt_variable_coeff_zero hn x _
 
-theorem mem_weightAtMost_of_exactWeight {ι : Type} {A : JetCoeffIndex K n ι} {c : ℝ} (t₀ : ℝ) (h : A ∈ exactWeight p _ K 1 c) :
+theorem mem_weightAtMost_of_exactWeight {ι : Type} {A : UniformCoordPolynomial K n ι} {c : ℝ} (t₀ : ℝ) (h : A ∈ exactWeight p _ K 1 c) :
     A ∈ weightAtMost p _ K (fun _ => t₀) (t₀ * c) := by
   refine mem_weightAtMost_iff.2 fun a ha => le_of_eq ?_
   rw [← mem_exactWeight_iff.1 h a ha]
@@ -117,12 +117,12 @@ theorem gadgetVarEmbedding_injective (f : Option φ) : Function.Injective (gadge
   rintro (_ | a) (_ | b) h <;> simp_all [gadgetVarEmbedding]
 
 def denominatorCofactor [Fintype φ] (k : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) : MvPolynomial (GridBoundary σ ν φ) ℤ :=
-  rename .inl (hom k D) * (o097893 bi σ none *
+  rename .inl (hom k D) * (boundaryIndexVar bi σ none *
     (X (.inl none) * (∏ f : φ, X (.inr (.inl (some f)))) * ∏ f : φ, X (.inr (.inr (f, 0)))))
 
 theorem degreeOneDenominator_eq_cofactor_mul [Fintype φ] (k : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) :
     gadgetDenominator k D bi = denominatorCofactor k D bi * X (.inr (.inl none)) := by
-  rw [gadgetDenominator, denominatorCofactor, degree_le_of_bounded_shear, Fintype.prod_option]
+  rw [gadgetDenominator, denominatorCofactor, gridBoundaryMonomial, Fintype.prod_option]
   ring
 
 theorem denominatorCofactor_totalDegree_le [Fintype φ] {k : ℕ} {D : MvPolynomial (σ ⊕ ν) ℤ} (bi : Option φ → ν) (h : (hom k D).totalDegree ≤ k) :
@@ -155,15 +155,15 @@ theorem trivialAbelianVariety [Fintype φ] [DecidableEq φ] (hH : Homogenization
     left_ne_zero_of_mul (by rwa [WittVector.mul_coeff_zero] at h)
   have right : ∀ {y z : WittVector p S}, (y * z).coeff 0 ≠ 0 → z.coeff 0 ≠ 0 := fun h =>
     right_ne_zero_of_mul (by rwa [WittVector.mul_coeff_zero] at h)
-  have split : ∀ f, aeval (x ∘ .inl) (degree_le_of_bounded_shear σ ν (Finset.univ : Finset φ)) =
-      aeval (x ∘ .inl) (degree_le_of_bounded_shear σ ν (Finset.univ.erase f)) * x (.inl (.inr (.inr (f, 0)))) := fun f => by
-    rw [degree_le_of_bounded_shear, degree_le_of_bounded_shear, ← Finset.mul_prod_erase _ _ (Finset.mem_univ f)]
+  have split : ∀ f, aeval (x ∘ .inl) (gridBoundaryMonomial σ ν (Finset.univ : Finset φ)) =
+      aeval (x ∘ .inl) (gridBoundaryMonomial σ ν (Finset.univ.erase f)) * x (.inl (.inr (.inr (f, 0)))) := fun f => by
+    rw [gridBoundaryMonomial, gridBoundaryMonomial, ← Finset.mul_prod_erase _ _ (Finset.mem_univ f)]
     simp only [map_mul, aeval_X, Function.comp]
     ring
-  simp only [gadgetDenominator, map_mul, aeval_rename, o097893, aeval_X] at h0 hr
+  simp only [gadgetDenominator, map_mul, aeval_rename, boundaryIndexVar, aeval_X] at h0 hr
   have hm := right (right h0)
   have hm' := hm
-  rw [degree_le_of_bounded_shear, map_mul, map_mul, aeval_X] at hm'
+  rw [gridBoundaryMonomial, map_mul, map_mul, aeval_X] at hm'
   have hN := left (left hm')
   have hβ := left (right h0)
   have hn : ∀ f, (x (.inl (.inr (.inl f)))).coeff 0 ≠ 0 := fun f => by
@@ -182,17 +182,17 @@ theorem trivialAbelianVariety [Fintype φ] [DecidableEq φ] (hH : Homogenization
   refine ⟨fun l => N' * x (.inl (.inl (some l))), fun f w => n' f * x (.inr (.inl (f, w))), hN, hβ, hn,
     right (hom' D hD ▸ hLeft), ht, fun f w => ⟨by rw [← mul_assoc, hn', one_mul], ?_⟩, fun f => ⟨?_, ?_⟩⟩
   · have h := hr (.inl (f, w))
-    simp only [gadgetRelation, map_mul, aeval_rename, o097893, aeval_X, hom' D hD, hom' _ (hb f w), Function.comp] at h
+    simp only [gadgetRelation, map_mul, aeval_rename, boundaryIndexVar, aeval_X, hom' D hD, hom' _ (hb f w), Function.comp] at h
     refine mul_left_cancel₀ (mul_ne_zero (pow_ne_zero k (ne hN)) (mul_ne_zero (ne hβ) (ne hm))) ?_
     simp only [Function.comp]
     linear_combination n' f * h + x (.inl (.inl none)) ^ k * aeval (fun l => N' * x (.inl (.inl (some l)))) (b f w) *
-      x (.inl (.inl (some (.inr (bi none))))) * aeval (x ∘ .inl) (degree_le_of_bounded_shear σ ν (Finset.univ : Finset φ)) * hn' f
+      x (.inl (.inl (some (.inr (bi none))))) * aeval (x ∘ .inl) (gridBoundaryMonomial σ ν (Finset.univ : Finset φ)) * hn' f
   · have h := hr (.inr (f, 0))
-    simp only [gadgetRelation, map_mul, map_pow, aeval_rename, o097893, aeval_X, if_true, split f, Function.comp] at h
+    simp only [gadgetRelation, map_mul, map_pow, aeval_rename, boundaryIndexVar, aeval_X, if_true, split f, Function.comp] at h
     refine mul_left_cancel₀ (mul_ne_zero (ne hLeft) (ne (left (split f ▸ hm)))) ?_
     linear_combination h
   · have h := hr (.inr (f, 1))
-    simp only [gadgetRelation, map_mul, map_pow, map_sub, map_one, aeval_rename, o097893, aeval_X, one_ne_zero, if_false, split f,
+    simp only [gadgetRelation, map_mul, map_pow, map_sub, map_one, aeval_rename, boundaryIndexVar, aeval_X, one_ne_zero, if_false, split f,
       Function.comp] at h
     refine mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (ne hLeft) (ne (left (split f ▸ hm)))) (ne hβ)) ?_
     linear_combination h
@@ -201,7 +201,7 @@ def bound (c n k : ℕ) : ℕ := n * k * (k + 3 + 2 * c) + 2
 
 theorem exists_weighted_lift_polynomial (hT : QuantitativeInputs) (hH : HomogenizationProperties) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [DecidableEq φ] {k : ℕ}
     (hn : 0 < n) (hk : 0 < k) (D : MvPolynomial (σ ⊕ ν) ℤ) (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν)
-    (Q₀ : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Option φ → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ) (hD : D.totalDegree ≤ k)
+    (Q₀ : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Option φ → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n ζ) (hD : D.totalDegree ≤ k)
     (hb : ∀ f w, (b f w).totalDegree ≤ k) (hQ : Q₀ ≠ 0) (hQ0Mem : Q₀ ∈ weightAtMost p _ _ 1 k)
     (hR : ∀ f, R f ∈ weightAtMost p _ _ 1 k ∧ wittCertificateIdentity p n D (b f) (bi f) Q₀ (R f)) :
     ∃ P, WittPolynomialConditions p (PrimeCoordinates.PrimeFieldClosure p) n (up p (gadgetDenominator k D bi)) (fun l => up p (gadgetRelation k (n * k) D b bi l))

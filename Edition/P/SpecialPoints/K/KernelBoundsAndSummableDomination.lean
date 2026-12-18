@@ -23,10 +23,10 @@ variable {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯 : Fin
   {P : Fin ρ' → MvPolynomial (Fin c.N) ℂ} {σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ'} {T : Finset κ} {c₁ : κ} {p : Vec2 D.n ℝ} {W : Set (Vec2 D.n ℝ)}
 lemma firstStage_bounded (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (cn : ProjectiveThetaImageInvariance) (b : D.Base 3 θ 𝒯) (hp : p ∈ D.X) (hT : T ∈ 𝒯) {C C' : ℝ} {e e₀ e' m q : ℕ}
     (hm : ∀ (A : smallCols s → Fin s → smallCols s) (h : smallCols s → ℂ) (f : MultiIndex2 s i → smallCols s → ℂ) p, AnalyticAt ℂ A p → AnalyticAt ℂ h p →
-      (∀ μ, AnalyticAt ℂ (f μ) p) → local_constancy_of_analytic_ring A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * local_constancy_of_analytic_ring (standard_statement s) f p)
+      (∀ μ, AnalyticAt ℂ (f μ) p) → generalizedWronskian A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * generalizedWronskian (standard_statement s) f p)
     (tb : ∀ y ∈ W, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ p = y ∧ ∀ z w A (x : ℝ),
       AnalyticAt ℂ z w → AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ W) → 1 ≤ x →
-      (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd p j) w x) → ‖local_constancy_of_analytic_ring A (importedIteratedJumpAckermannBound c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e)
+      (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd p j) w x) → ‖generalizedWronskian A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e)
     (hj : ∀ t, hasFamilySizeWithAdvice D t → ∃ (α : SquareMatrix D.n ℚ) (i₀ : κ), HasBoundedDenominator D q α ∧ (∀ j, ‖embed2 θ i₀ (modularAction D α (t *ᵥ c.pt (c.cd p))) j‖ ≤ 1) ∧
       ∀ s (A : smallCols s → Fin s → smallCols s) (v : smallCols s → smallCols c.N) w (x : ℝ), AnalyticAt ℂ A w → AnalyticAt ℂ v w → v w = c.cd p → 1 ≤ x →
         (∀ j, DerivBounded A i (fun w' => embed2 θ i₀ (modularAction D α (t *ᵥ c.pt (v w'))) j) w x) → ∃ x' : ℝ, 1 ≤ x' ∧ (∀ j, DerivBounded A i (fun w' => v w' j - c.cd p j) w x') ∧
@@ -57,7 +57,7 @@ lemma firstStage_bounded (hFinMod : FunctionalTranscendence.DefiningMatrixHeight
     (hCn _ (pt_mem_of_mem_domain h)).1.le (hCn _ (pt_mem_of_mem_domain h)).2.1 Lower.normalizedSize_nonneg (zero_le_one.trans x1) (zero_le_one.trans hxMem)
     (tb z w A x' a hAnalytic41 (c.bij.1 _ h).2.symm v hxMem hxEq) rowSchedule
   refine (Eq.trans_le ?_ this).trans_eq (by unfold thetaGrowthWeight; change _ * (thetaMonomialSum D θ 𝒯 _ * _) * _ = _; ring)
-  rw [← norm_pow, ← norm_pow, ← norm_mul, ← norm_mul, show local_constancy_of_analytic_ring A (importedIteratedJumpAckermannBound c g P σ z) w = _ from e1, firstStageValue, mul_pow, ← pow_mul]
+  rw [← norm_pow, ← norm_pow, ← norm_mul, ← norm_mul, show generalizedWronskian A (combinedEvalFamily c g P σ z) w = _ from e1, firstStageValue, mul_pow, ← pow_mul]
   congr 1; ring
 
 lemma kernel_bound_pow_mul {F : (smallCols s → smallCols c.N) → smallCols s → ℂ} {q m e : ℕ} {Ψ Ψ₁ : Vec2 D.n ℝ → ℝ} (K : boundedAlgField θ i c₁ W F q m e Ψ) {ν : Vec2 D.n ℝ → ℂ} {U : ℝ}
@@ -95,7 +95,7 @@ lemma local_rules (pow : powerSumNonvanishing) {Γ : Type} [Group Γ] {a : Γ �
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hjMem.ne'
   exact ⟨δ, j, hjNorm, hjSpec⟩
 variable {C : D.ThetaFamilyData}
-lemma exists_summable_growth_majorant (cn : ProjectiveThetaImageInvariance) (hTheta25 : ThetaDecayBeatsPolynomial) (coordForm : ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) {e : ℕ} {u : D.level2 3 → ℝ} (hSummable13 : Summable u)
+lemma exists_summable_growth_majorant (cn : ProjectiveThetaImageInvariance) (hTheta25 : ThetaDecayBeatsPolynomial) (coordForm : ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) {e : ℕ} {u : D.level2 3 → ℝ} (hSummable13 : Summable u)
     (hu : ∀ y ∈ D.X, ∀ γ : D.level2 3, blockMinGram D (act2 γ.1 y) ^ e ≤ (1 + ‖y‖) ^ e * u γ) (n : ℕ) (C₀ : ℝ) (C0 : 0 ≤ C₀) :
     ∃ u, IsSummableMajorant D (fun y => C₀ * thetaGrowthWeight (C.θ 3) (C.𝒯 3) k n y * blockMinGram D y ^ e) e u := by
   obtain ⟨C₁, h⟩ := hTheta25 D _ _ _ k (first_index_card_le_two_pow_T C) coordForm (e + n)
@@ -132,17 +132,17 @@ lemma dominated_translate {Ψ : Vec2 D.n ℝ → ℝ} {e : ℕ} {u : D.level2 3 
 section
 variable {M a i q m e e' : ℕ} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ} {c₀ : Fin (C.r M)} {c₁ : Fin (C.r 3)} {I : Fin s → Fin (C.r 3)}
   {F : (smallCols s → smallCols c.N) → smallCols s → ℂ} {Ψ : Vec2 D.n ℝ → ℝ}
-  {u : D.level2 3 → ℝ} {p : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} (K : boundedAlgField (C.θ 3) i c₁ (D.scheme_bound_of_auxiliary_inputs U p) F q m e' Ψ) (J : IsSummableMajorant D Ψ e u)
+  {u : D.level2 3 → ℝ} {p : Vec2 D.n ℝ} {U : RationalSubspace D.n} (K : boundedAlgField (C.θ 3) i c₁ (D.subspaceSlice U p) F q m e' Ψ) (J : IsSummableMajorant D Ψ e u)
   (L : GradingRep M 𝒜) (hANonneg11 : 𝒜 0 = 1) (cast_val_of_dvd : ∀ α, HasBoundedDenominator D q α → ∃ i, ∃ δ ∈ D.level2 3, α = castMap2 δ * 𝒜 i) (p1 : C.θ 3 p c₁ ≠ 0)
 include K J L hANonneg11 cast_val_of_dvd p1
 lemma wronskian_nonzero {R : ℕ} (hR : m + i + e' ≤ R) (exists_int_lift_of_reduction : BoundedResidueBasisDegree) (level2 : uniformGeneralTypeBound) (hp : p ∈ D.X) (p0 : C.θ M p c₀ ≠ 0) (f1 : ∀ z z' w, z =ᶠ[𝓝 w] z' → F z w = F z' w)
     (f2 : ∀ z w, AnalyticAt ℂ z w → z w ∈ c.Ω → AnalyticAt ℂ (F z) w) (nz : ∀ z, hBound6 c (C.θ 3) c₁ p I z →
-      ∑' γ : D.level2 M, indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I) ≠ 0) :
+      ∑' γ : D.level2 M, indicatorOnRegion c (D.subspaceSlice U p) F (actOnChart c γ z) (embed2 (C.θ 3) c₁ p ∘ I) ≠ 0) :
     HasAuxiliaryAnalyticFunction R (etaOfScale C M 𝒜 c₀ p) (fun b => .inr (0, c₁, I b)) fun j => .inr (0, c₁, j) := by
   classical
   obtain ⟨T, hT, t0⟩ := (base_of_canonical L C).model.ratIndicator p hp
-  obtain ⟨Ξ, hXiSum⟩ : ∃ Ξ : (smallCols s → _) → smallCols s → ℂ, ∀ β w z, HasCompatibleGaloisLift c z 𝒜 c₀ β w → Ξ β w = ∑' γ : D.level2 M, indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F (actOnChart c γ z) w :=
-    ⟨fun β w => ∑' γ : D.level2 M, indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F (actOnChart c γ (Classical.epsilon fun z => HasCompatibleGaloisLift c z 𝒜 c₀ β w)) w, fun β w z l =>
+  obtain ⟨Ξ, hXiSum⟩ : ∃ Ξ : (smallCols s → _) → smallCols s → ℂ, ∀ β w z, HasCompatibleGaloisLift c z 𝒜 c₀ β w → Ξ β w = ∑' γ : D.level2 M, indicatorOnRegion c (D.subspaceSlice U p) F (actOnChart c γ z) w :=
+    ⟨fun β w => ∑' γ : D.level2 M, indicatorOnRegion c (D.subspaceSlice U p) F (actOnChart c γ (Classical.epsilon fun z => HasCompatibleGaloisLift c z 𝒜 c₀ β w)) w, fun β w z l =>
       (l.eventuallyEq_nhds_of_unique_germ L exists_int_lift_of_reduction (Classical.epsilon_spec (p := fun z => HasCompatibleGaloisLift c z 𝒜 c₀ β w) ⟨z, l⟩)).elim fun γ g =>
         tsum_cutoff_reindex f1 g.1 (l.mono fun _ k => k.2.1) g.2⟩
   refine ⟨∏ j ∈ T, X (.inl j), Ξ, m, i, e', ∑' γ, u γ, hR, ?_, fun β w h n => ?_, fun β h e => ?_⟩

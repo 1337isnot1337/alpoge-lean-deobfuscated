@@ -1,6 +1,7 @@
 /- Reading edition
 Uses the identity between opposite entries of a zero-sum integer pair and their gcd
-condition to establish the two-term input.
+condition to show each entry is a unit. It pairs that fact with the imported log
+absolute discriminant bound for the rationals.
 -/
 
 module

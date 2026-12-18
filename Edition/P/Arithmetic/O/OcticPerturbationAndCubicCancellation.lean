@@ -62,13 +62,13 @@ theorem CharTwoValuedField.cubic_coeff_zero_and_sq_split {κ : Type} [Field κ] 
   exact ⟨d, hd, rfl, by rw [hValFactor, hScalarEq4, hScalarRatioEq]; ring, by rw [hScalarEq4]; ring⟩
 
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
-theorem NormalForm2.val_sq_add_mul_lt_one {C : CurveData K t} {m s r : nuUnitBall K t} (N : NormalForm2 C m 1 s (r - s)) (hRBound26 : HasLevel 1 r) : o153732 (r ^ 2 + r * T) < 1 := by
+local notation "T" => tInUnitBall K t
+theorem NormalForm2.val_sq_add_mul_lt_one {C : CurveData K t} {m s r : nuUnitBall K t} (N : NormalForm2 C m 1 s (r - s)) (hRBound26 : HasLevel 1 r) : unitBallNu (r ^ 2 + r * T) < 1 := by
   by_contra one_le_base_indicator_sub_const
   have hGa := N.ga; have cm := N.hNormSpec4; have := C.xRenaming; have := C.zRenaming; have := C.gp; have := C.hzPrime4; have := C.hPsi2_2
   have m0 := N.hMuPos2
   have hx : C.x = T + m * r := by linear_combination N.hx
-  have hm : o153732 m < 1 := lt_of_pow_lt_pow_left₀ 4 zero_le_one (by
+  have hm : unitBallNu m < 1 := lt_of_pow_lt_pow_left₀ 4 zero_le_one (by
     rw [← size_pow, show m ^ 4 = 2 by linear_combination -N.two, C.nu_two2]; norm_num)
   have hRhoX : ∀ (R : ReductionSystem K t) v, R.ρ v C.x = R.T v := fun R v => by rw [hx, map_add, map_mul, R.z hm, zero_mul, add_zero]
   have hRhoZ : ∀ (R : ReductionSystem K t) v, R.ρ v C.z = 1 := fun R v => by
@@ -98,9 +98,9 @@ theorem NormalForm2.val_sq_add_mul_lt_one {C : CurveData K t} {m s r : nuUnitBal
     rw [R.z hm] at this
     exact (R.G v).eq_of_sq_eq (by linear_combination -this)
   have hRenaming : HasLevel 3 (0 : nuUnitBall K t) := (HasLevel.of_constant IsConstant.zero18).mono (by decide)
-  obtain ⟨k, hKCancel, hk⟩ : ∃ k, IsConstant k ∧ o153732 (s ^ 2 + s - k ^ 2 * (1 + T) ^ 2) < 1 := by
+  obtain ⟨k, hKCancel, hk⟩ : ∃ k, IsConstant k ∧ unitBallNu (s ^ 2 + s - k ^ 2 * (1 + T) ^ 2) < 1 := by
     obtain ⟨u, u', hu7, huPrime3, e2⟩ := C.exists_cubic_residues_of_product_approx (s := (s ^ 2 + s) ^ 4 * C.p) (cm.pow 8) hRenaming hRenaming
-      ((congrArg o153732 (by rw [hW]; ring)).trans_lt ((cm.pow 8).val_mul_lt_of_lt_one (pow_ne_zero 8 m0)
+      ((congrArg unitBallNu (by rw [hW]; ring)).trans_lt ((cm.pow 8).val_mul_lt_of_lt_one (pow_ne_zero 8 m0)
         ((size_mul_le_left m (m * (s ^ 2 + m ^ 2 * W) * C.p)).trans_lt hm)))
     obtain ⟨R, ⟨o, hGrowthT3, hs, hr, hu, hu'⟩, y, y', hy, hy', e1⟩ := N.exists_reduction_of_quartic_approx [(1, s), (1, r), (3, u), (3, u')]
       (s := (s * (1 + T) + 1 * (r - s) * (T + m * s)) ^ 4 * C.p) ⟨hGa, hRBound26, hu7, huPrime3⟩ IsConstant.one2
@@ -130,20 +130,20 @@ theorem NormalForm2.val_sq_add_mul_lt_one {C : CurveData K t} {m s r : nuUnitBal
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this ⊢
     exact sub_eq_zero.1 this
   obtain ⟨R₀, -⟩ := C.red [] trivial
-  have hk' : o153732 (r ^ 2 + r * T - k ^ 2 * (1 + T) ^ 2) < 1 := (R₀.ker _).2 fun v => by
+  have hk' : unitBallNu (r ^ 2 + r * T - k ^ 2 * (1 + T) ^ 2) < 1 := (R₀.ker _).2 fun v => by
     have := hsSq3 R₀ v
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this ⊢
     linear_combination this - hRhoRel R₀ v
-  have hOOne : o153732 k = 1 := le_antisymm (size_le_one _) (le_of_not_gt fun b => one_le_base_indicator_sub_const ((congrArg o153732 (by ring)).trans_lt
+  have hOOne : unitBallNu k = 1 := le_antisymm (size_le_one _) (le_of_not_gt fun b => one_le_base_indicator_sub_const ((congrArg unitBallNu (by ring)).trans_lt
     (size_add_lt hk' ((size_mul_le_left k (k * (1 + T) ^ 2)).trans_lt b))))
-  obtain ⟨j, hJCancel, hj⟩ : ∃ j, IsConstant j ∧ o153732 (C.p - j * C.x * C.z) ≤ o153732 (m ^ 2) := by
-    have hOMul : o153732 (m * k) = o153732 m := by rw [cm.size_mul3, hOOne, mul_one]
+  obtain ⟨j, hJCancel, hj⟩ : ∃ j, IsConstant j ∧ unitBallNu (C.p - j * C.x * C.z) ≤ unitBallNu (m ^ 2) := by
+    have hOMul : unitBallNu (m * k) = unitBallNu m := by rw [cm.size_mul3, hOOne, mul_one]
     have hLeOne18 := (C.max_nu_le_nu_seventh_pow_mul_add (y := -(C.z * (T * C.x' - C.x * C.t'))) (y' := C.x * C.z') (by gg) (by gg)).trans
-      ((congrArg o153732 (by rw [← C.octicDifference, hW]; ring)).trans_le
+      ((congrArg unitBallNu (by rw [← C.octicDifference, hW]; ring)).trans_le
         (size_mul_le_left (m * m ^ 2) (m ^ 5 * ((s ^ 2 + s) ^ 4 + m ^ 2 * s ^ 2 + m ^ 4 * W) * C.p)))
     rw [val_neg4, C.nu_mul_eq_of_residues_ne_zero fun R v => by rw [hRhoZ]; exact one_ne_zero,
       C.nu_mul_eq_of_residues_ne_zero fun R v => by rw [hRhoX]; exact CharTwoValuedField.t_ne_zero (R.rootAvoids v), max_le_iff] at hLeOne18
-    have hOneLeNorm4 : ∀ {x y : nuUnitBall K t}, x = m ^ 2 * y → o153732 y < 1 → o153732 x < o153732 (m * k) ^ 2 := fun e h => by
+    have hOneLeNorm4 : ∀ {x y : nuUnitBall K t}, x = m ^ 2 * y → unitBallNu y < 1 → unitBallNu x < unitBallNu (m * k) ^ 2 := fun e h => by
       rw [hOMul, ← size_pow, e]; exact (cm.pow 2).val_mul_lt_of_lt_one (pow_ne_zero 2 m0) h
     obtain ⟨j, hJCancel, hj⟩ := C.exists_p_approximation (cm.mul hKCancel) cm IsConstant.zero18 IsConstant.zero18 (ne_zero_of_size_pos ((size_pos_of_ne_zero m0).trans_eq hOMul.symm)) hOMul.ge (val_nonneg2 _)
       (hOneLeNorm4 (by rw [N.hz]; ring) hk) (hOneLeNorm4 (by rw [hx]; ring) hk') (by simpa using hLeOne18.1) (by simpa using hLeOne18.2)
@@ -164,7 +164,7 @@ theorem NormalForm2.val_sq_add_mul_lt_one {C : CurveData K t} {m s r : nuUnitBal
   have hRightLeL := (le_max_right _ _).trans eL.ge
   have p0 := (size_pos_of_ne_zero m0).trans_le hRightLeL
   have hmBound := ne_zero_of_size_pos p0
-  have m1 : o153732 (m ^ 2) < o153732 (y ^ 2) := ((congrArg o153732 (pow_two m)).trans_lt (cm.val_mul_lt_of_lt_one m0 hm)).trans_le hRightLeL
+  have m1 : unitBallNu (m ^ 2) < unitBallNu (y ^ 2) := ((congrArg unitBallNu (pow_two m)).trans_lt (cm.val_mul_lt_of_lt_one m0 hm)).trans_le hRightLeL
   obtain ⟨G, rfl, -, hGSpec⟩ := hyPos2.exists_factor_of_le (size_le_of_pow_le two_ne_zero (((le_max_left _ _).trans (le_max_left _ _)).trans eL.ge))
   replace hGRenamed := hGSpec 2 hGRenamed
   obtain ⟨i, hi, ci, -⟩ := hLSpec.exists_factor_of_le (((le_max_right _ _).trans (le_max_left _ _)).trans eL.ge)
@@ -174,7 +174,7 @@ theorem NormalForm2.val_sq_add_mul_lt_one {C : CurveData K t} {m s r : nuUnitBal
   have hg' : s ^ 2 + s = coeffA * T ^ 2 + coeffB + y * G := by linear_combination hg
   obtain ⟨u, u', hu7, huPrime3, e2⟩ := C.exists_cubic_residues_of_product_approx (π := m ^ 8 * (y ^ 2) ^ 2) (s := G ^ 4 * C.p) (y := m ^ 8 * (coeffA ^ 4 * T * C.p))
     (y' := m ^ 8 * (coeffB ^ 4 * C.p + m ^ 2 * s ^ 2 * T)) (by cn) (by gg) (by gg)
-    ((congrArg o153732 (by rw [hW]; ring)).trans_lt (N.up 8 (f := ((s ^ 2 + s) ^ 4 + m ^ 2 * s ^ 2 + m ^ 4 * W) * C.p -
+    ((congrArg unitBallNu (by rw [hW]; ring)).trans_lt (N.up 8 (f := ((s ^ 2 + s) ^ 4 + m ^ 2 * s ^ 2 + m ^ 4 * W) * C.p -
       (y ^ 2) ^ 2 * (G ^ 4 * C.p) - T ^ 7 * (coeffA ^ 4 * T * C.p) - (coeffB ^ 4 * C.p + m ^ 2 * s ^ 2 * T)) (by
       obtain ⟨B, _, ψ, hψ⟩ := exists_quotient_ker_lt (K := K) (t := t) (size_pos_of_ne_zero (pow_ne_zero 2 hmBound))
       have g1 := (hψ _).2 (size_mul_lt_sq_of_lt_of_le m1 m1.le)
@@ -238,8 +238,8 @@ theorem NormalForm2.val_sq_add_mul_lt_one {C : CurveData K t} {m s r : nuUnitBal
   obtain ⟨sepWitness, hSepWitness⟩ := sep 3 R _ _ (hd _) _ (add_mem (hd _) (ReductionSystem.constant_mem ci _)) hMulLeftLe.symm
   rw [sepWitness, zero_add] at hSepWitness
   refine (max_lt (max_lt ?_ ?_) ?_).ne eL.symm
-  · rw [mul_pow]; exact hLSpec.val_mul_lt_of_lt_one hmBound ((congrArg o153732 (pow_two G)).trans_lt ((size_mul_le_left _ _).trans_lt hOrthBound))
+  · rw [mul_pow]; exact hLSpec.val_mul_lt_of_lt_one hmBound ((congrArg unitBallNu (pow_two G)).trans_lt ((size_mul_le_left _ _).trans_lt hOrthBound))
   · rw [hi]; exact hLSpec.val_mul_lt_of_lt_one hmBound (R.size_lt_one _ ci _ hSepWitness)
-  · exact (congrArg o153732 hh').trans_lt (hLSpec.val_mul_lt_of_lt_one hmBound (R.size_lt_one _ ch _ (hValFactor R.root)))
+  · exact (congrArg unitBallNu hh').trans_lt (hLSpec.val_mul_lt_of_lt_one hmBound (R.size_lt_one _ ch _ (hValFactor R.root)))
 
 end ArithmeticCore.GaussNorm

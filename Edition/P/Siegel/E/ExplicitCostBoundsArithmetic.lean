@@ -10,7 +10,7 @@ noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 
 def cubicFactor (n X : ℕ) : ℕ := (n + 3) * X * X
 def degreeBound23 (n c X : ℕ) : ℕ := c * (cubicFactor n X * (n + 4 + (X ^ c + 1) * cubicFactor n X) ^ n) + 1
@@ -74,7 +74,7 @@ theorem filtrationScore_le_genericInner {K L : Type} [Field K] [Field L] [Algebr
   rw [← IntermediateField.minpoly_eq]
   exact minpoly.natDegree_le x
 
-theorem normalize_with_positions (hPrimary : FrobeniusProjectiveFiltration.AuxiliaryElementExists) (hST : FrobeniusProjectiveFiltration.vanishingCriterion) (hCanonical : CanonicalHeights2) (hH : BoundedGeneratorsOfTorsionField) (hD : BoundedDegreeAlgebraicRelations) (hLocalLog : RelationTransferToFunctionField) (hSubspace : valuationTransfer) (hDiscBounds : DiscreteValueAndLogHeightBounds)
+theorem exists_exponent_small_or_sum_log_le_logHeight_div_add_pow (hPrimary : FrobeniusProjectiveFiltration.AuxiliaryElementExists) (hST : FrobeniusProjectiveFiltration.vanishingCriterion) (hCanonical : CanonicalHeights2) (hH : BoundedGeneratorsOfTorsionField) (hD : BoundedDegreeAlgebraicRelations) (hLocalLog : RelationTransferToFunctionField) (hSubspace : valuationTransfer) (hDiscBounds : DiscreteValueAndLogHeightBounds)
     (hDistAux3 : PrimeSumHeightBound) (hP : BoundedExistenceStatement) (g M m n : ℕ) (lv : logT g M) : ∃ c : ℕ, ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L]
     (I : BoundedIndexData g M m) (c₀ : LayeredIndex g M) (t : IsPrimrecBoundedIndex g M) (τ τ' : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (X Z : ℕ)
     (T : Fin (n + 1) → L) (ξ : Fin m → L) (ev : integralClosureSubring T →+* ℂ) (N : ℕ) (𝔥 : Lie g) (N₀ : ℕ) (v : TensorMatrix g ℤ)
@@ -177,7 +177,7 @@ theorem normalize_with_positions (hPrimary : FrobeniusProjectiveFiltration.Auxil
 
 theorem final_assembly4 : AuxReduction := by
   intro h2 hPrimary hST hAuxEstimate hCanonical hH hD hLocalLog hSubspace hDiscBounds hDistAux3 hP g M m lv
-  choose cn hCoverResult using fun n => normalize_with_positions hPrimary hST hCanonical hH hD hLocalLog hSubspace hDiscBounds hDistAux3 hP g M m n lv
+  choose cn hCoverResult using fun n => exists_exponent_small_or_sum_log_le_logHeight_div_add_pow hPrimary hST hCanonical hH hD hLocalLog hSubspace hDiscBounds hDistAux3 hP g M m n lv
   obtain ⟨c1, hR⟩ := hAuxEstimate g M m
   obtain ⟨C, hBaseLeC, hC⟩ : ∃ C, c1 ≤ C ∧ ∀ n < m, cn n ≤ C := ⟨c1 + ∑ n ∈ Finset.range m, cn n, Nat.le_add_right _ _,
     fun n hn => (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 hn)).trans (Nat.le_add_left _ _)⟩

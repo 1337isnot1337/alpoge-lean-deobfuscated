@@ -24,10 +24,10 @@ theorem chain_bound_step_holds : GenusZeroDivisorStep := by
       omega
     have := Finset.card_le_one.1 hWitness.le ⟨β.1, P⟩ (Finset.mem_filter.2 ⟨hP, rfl⟩) β (Finset.mem_filter.2 ⟨hBetaMem, rfl⟩)
     exact eq_of_heq (Sigma.mk.inj (this.trans (Sigma.eta β).symm)).2
-  refine ⟨n • (S.X β.1).K + Finsupp.single β.2 (n + ⌊size2 μ / M.chain_of_normal β⌋), ?_, fun q hq hWitness hle => ?_⟩
+  refine ⟨n • (S.X β.1).K + Finsupp.single β.2 (n + ⌊size2 μ / M.branchLengthPairSum β⌋), ?_, fun q hq hWitness hle => ?_⟩
   · rw [degree_add3, degree_zsmul2, degree_single7, cl.degreeAdd, h1]
     push_cast
-    have := (le_div_iff₀ hl).1 (Int.floor_le (size2 μ / M.chain_of_normal β))
+    have := (le_div_iff₀ hl).1 (Int.floor_le (size2 μ / M.branchLengthPairSum β))
     linarith
   · obtain ⟨hreg, -, hc⟩ := hch n hn q hq hWitness
     have red := (hR L Ω F t ht hg X b S M hM).2 n β.1
@@ -43,7 +43,7 @@ theorem chain_bound_step_holds : GenusZeroDivisorStep := by
     by_cases hP : P = β.2
     · subst hP
       right
-      have h3 : -β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) ≤ ⌊size2 μ / M.chain_of_normal β⌋ := by
+      have h3 : -β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) ≤ ⌊size2 μ / M.branchLengthPairSum β⌋ := by
         rw [Int.le_floor, le_div_iff₀ hl]
         push_cast
         linarith

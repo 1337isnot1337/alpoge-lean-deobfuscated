@@ -56,7 +56,7 @@ theorem ThetaCharTransformation.transformedJets_eq_rootOfUnity_mul (hP : ThetaJe
   obtain ⟨b, hb⟩ := (((γ.reducesTo_map _ _ _).2 ha).trans (γ.map_zero.of_dvd3 hM h₂.two_dvd)).exists_point_of_nested_bound hM
   rw [zero_add] at hb
   obtain ⟨η, -, hη, h⟩ := hb.exists_unit_phase_mul_jets hP
-  refine ⟨b, γ.phase (torsion_of_smooth_case M l) * η, ?_, fun Ω hPos22 j => by rw [ThetaCharTransformation.transformedJets, h Ω hPos22, mul_assoc]⟩
+  refine ⟨b, γ.phase (scaledShiftPoint M l) * η, ?_, fun Ω hPos22 j => by rw [ThetaCharTransformation.transformedJets, h Ω hPos22, mul_assoc]⟩
   rw [mul_pow, γ.hPhasePow M l h₂, one_mul, show 4 * M = 2 * M * 2 by ring, pow_mul,
     hη M (layered_point_reduces_to_zero_of_dvd hM dvd_rfl b), one_pow]
 

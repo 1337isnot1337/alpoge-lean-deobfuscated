@@ -1,6 +1,18 @@
 /- Reading edition
-Rounds bounded profiles down to multiples of ε, proves that finite grid codes determine
-the rounded profiles, and bounds the resulting squared energy error.
+Defines `roundDownToMultiple`, `roundProfile`, and `quantizedProfileIndices`.
+`roundDownToMultiple` rounds a nonnegative real down to a multiple of `ε`. `roundProfile`
+applies it pointwise to a profile of type `GaloisWeightFamily L`. `quantizedProfileIndices`
+records capped floor codes sampled at `point2`. Proves `on_round_profile`: rounding preserves
+`GaloisWeightFamily.On2`. Proves `round_profile_eq_of_code_eq`: equal codes give equal rounded
+profiles when both profiles satisfy `GaloisWeightFamily.On2`, both depths are at most `n`, and
+`⌊ε⁻¹⌋₊ ≤ N`. Proves `round_profile_energy_error_le`: when `GaloisWeightFamily.On2` holds and `0
+< ε`, `energyDistanceSq` between the profile and its rounding is at most `Fintype.card (L ≃ₐ[ℚ]
+L) * m * (ε : ℝ) ^ 2 * (g.K * g.η)`. Also proves `grid_cell_subset_window` and
+`point_to_model_spec` for cells `g.schemeTensor i`. Assumes the imported
+`GaloisWeightFamily.On2`, `energyDistanceSq`, and
+`LogWeightedIntegrals.weighted_sq_diff_le_log`. Warning: `schemeTensor` is a shell interval set,
+not a tensor. `point_to_model_spec` only proves `point2 g i ∈ g.schemeTensor i`; it states no
+model specification.
 -/
 
 module
@@ -131,7 +143,7 @@ theorem round_profile_energy_error_le {g : ExtendedGridPoint} {m : ℕ} {a : Gal
       exact sub_round_down_le hε _
   unfold energyDistanceSq totalCrossEnergy crossEnergy
   rw [← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  calc _ ≤ ∑ sigma5 : L ≃ₐ[ℚ] L, ∑ _k ∈ Finset.range m, (ε : ℝ) ^ 2 * (g.K * g.η) := by
+  calc _ ≤ ∑ sigma : L ≃ₐ[ℚ] L, ∑ _k ∈ Finset.range m, (ε : ℝ) ^ 2 * (g.K * g.η) := by
         refine Finset.sum_le_sum fun τ _ => ?_
         rw [← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_sub_distrib]
         exact Finset.sum_le_sum fun k _ => key τ k

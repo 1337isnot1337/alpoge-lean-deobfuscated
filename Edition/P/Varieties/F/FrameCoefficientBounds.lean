@@ -24,8 +24,8 @@ theorem bounded_coefficients_of_frames : DirectionsIncluded → ImportedLogarith
   have on : ∀ a, j (one2 t a) = one2 (j ∘ t) a := Fin.cases (map_one j) fun _ => rfl
   have hOneNe : ∀ a, one2 (j ∘ t) a ≠ 0 := Fin.cases one_ne_zero ind.ne_zero
   let P : StatementData.Pair :=
-    { K := K, M := p, x := one2 t, x_zero := rfl, x_ne := fun a e => hOneNe a (by rw [← on, e, map_zero]), auxProof := witness
-      n := p, shiftDerivation := d, r := 1, g := fun _ => 1, deg := fun _ => 0
+    { K := K, M := p, x := one2 t, x_zero := rfl, x_ne := fun a e => hOneNe a (by rw [← on, e, map_zero]), coordinatesGenerateField := witness
+      n := p, basisOfQDerivations := d, r := 1, g := fun _ => 1, deg := fun _ => 0
       homogeneous := fun _ => MvPolynomial.isHomogeneous_one _ _, proper := ⟨0, by simp⟩ }
   have hJEq : ∀ a, j (P.logJacobian2 (u₀ a)) = J a := fun a =>
     (base_scale_input j (fun b => d b) (fun b => δ b) hd (u₀ a)).trans (by simp only [hu]; exact (hBound a).1.symm)
@@ -78,7 +78,7 @@ theorem bounded_coefficients_of_frames : DirectionsIncluded → ImportedLogarith
       · exact e ▸ log_prime_norm_nonneg w
       · exact e.ge
   exact (coord2 (τ := fun a => ev (one2 (j ∘ t) a)) ((h 1).trans (map_one φ)) a₀.succ).trans
-    (PlaceHeightEstimates.discriminant_estimates_le_bound k (fs.trans main) (Finset.single_le_sum (f := fun n => |C n|) (fun _ _ => abs_nonneg _)
+    (PlaceHeightEstimates.le_of_coupled_linear_bounds k (fs.trans main) (Finset.single_le_sum (f := fun n => |C n|) (fun _ _ => abs_nonneg _)
       (Finset.mem_range.2 (Nat.lt_succ_of_le hr))) (logHeight_nonneg _) (Nat.cast_le.2 hr) (Nat.cast_nonneg _)
       (Nat.cast_nonneg _) (log_abs_discr_nonneg55 F) (log_natCast_nonneg _) (log_natCast_nonneg _))
 

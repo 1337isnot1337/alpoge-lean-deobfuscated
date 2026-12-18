@@ -11,10 +11,10 @@ import P.PureShimura.A.ArithmeticActionsOnLieDomains
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Finset SubmoduleModel PureShimura2.L PureShimura2.Top.U
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum Pair)
-open hPowDiv2 (hPolar)
+open SubdataAndModularForms (hPolar)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3)
 variable {R R' : Type} [Field R] [CharZero R] [Field R'] [CharZero R'] {b c d m : ℕ}
 theorem evalRight {κ : Type} [Fintype κ] {W : Submodule R (κ → R)} {x : κ → R} (h : ∀ φ : R →ₗ[ℚ] ℚ, (fun i => (φ (x i) : R)) ∈ W) : x ∈ W := by
@@ -37,17 +37,17 @@ theorem functional_comp_ratMatrix_mulVec (φ : R →ₗ[ℚ] ℚ) (x : Vec2 b R)
 theorem map_commute_of_commute_cast (φ : R →ₗ[ℚ] ℚ) {X : SquareMatrix m R} {A : SquareMatrix m ℚ} (h : X * hqMem3 R A = hqMem3 R A * X) : X.map φ * A = A * X.map φ := by
   rw [← map_real_mul_rat, h, map_rat_mul_real]
 variable (R) in
-def paired_bounds_of_height_and_growth : SquareMatrix m ℚ →ₐ[ℚ] SquareMatrix m R := (Algebra.ofId ℚ R).mapMatrix
-theorem ratMatrix_eq_mapMatrix (A : SquareMatrix m ℚ) : hqMem3 R A = paired_bounds_of_height_and_growth R A := rfl
+def ratMatrixAlgHom : SquareMatrix m ℚ →ₐ[ℚ] SquareMatrix m R := (Algebra.ofId ℚ R).mapMatrix
+theorem ratMatrix_eq_mapMatrix (A : SquareMatrix m ℚ) : hqMem3 R A = ratMatrixAlgHom R A := rfl
 theorem ratMatrix_map_ringHom (τ : R →+* R') (A : Matrix (Fin b) (Fin c) ℚ) : (hqMem3 R A).map τ = hqMem3 R' A := Matrix.ext fun _ _ => map_ratCast τ _
 theorem ratMatrix_mem_adjoin {a x : SquareMatrix m ℚ} (h : x ∈ Algebra.adjoin ℚ {a}) : hqMem3 R x ∈ Algebra.adjoin R {hqMem3 R a} :=
-  Algebra.adjoin_le (S := ((Algebra.adjoin R {hqMem3 R a}).restrictScalars ℚ).comap (paired_bounds_of_height_and_growth R)) (Set.singleton_subset_iff.2
+  Algebra.adjoin_le (S := ((Algebra.adjoin R {hqMem3 R a}).restrictScalars ℚ).comap (ratMatrixAlgHom R)) (Set.singleton_subset_iff.2
     (Algebra.self_mem_adjoin_singleton R _)) h
 theorem map_functional_mem_adjoin (φ : R →ₗ[ℚ] ℚ) {a : SquareMatrix m ℚ} {x : SquareMatrix m R} (h : x ∈ Algebra.adjoin R {hqMem3 R a}) : x.map φ ∈ Algebra.adjoin ℚ {a} := by
   obtain ⟨P, rfl⟩ := Algebra.adjoin_mem_exists_aeval _ _ h
   rw [Polynomial.aeval_eq_sum_range, show ∀ x : SquareMatrix m R, x.map φ = φ.mapMatrix x from fun _ => rfl, map_sum]
   refine sum_mem fun i _ => ?_
-  rw [ratMatrix_eq_mapMatrix, ← map_pow, show φ.mapMatrix (P.coeff i • paired_bounds_of_height_and_growth R (a ^ i)) = φ (P.coeff i) • a ^ i from Matrix.ext fun _ _ =>
+  rw [ratMatrix_eq_mapMatrix, ← map_pow, show φ.mapMatrix (P.coeff i • ratMatrixAlgHom R (a ^ i)) = φ (P.coeff i) • a ^ i from Matrix.ext fun _ _ =>
     (congrArg φ (mul_comm _ _)).trans ((pm φ _ _).trans (mul_comm _ _))]
   exact Subalgebra.smul_mem _ (pow_mem (Algebra.self_mem_adjoin_singleton ℚ a) _) _
 theorem mem_adjoin_of_mem_adjoin_mul_self {S A : Type} [CommRing S] [Ring A] [Algebra S A] {a x : A} (h : x ∈ Algebra.adjoin S {a * a}) : x ∈ Algebra.adjoin S {a} :=
@@ -124,16 +124,16 @@ theorem exists_rat_trace_of_bracket_span {T : SquareMatrix D.n ℝ} {r : Vec2 D.
 variable (p : Pair D m ρ ψ a z t e)
 include p
 theorem repCombination_bracket (x y : Vec2 D.n R) : linearCombo2 R ρ (ad D.L R x *ᵥ y) = linearCombo2 R ρ x * linearCombo2 R ρ y - linearCombo2 R ρ y * linearCombo2 R ρ x := sum_ad_smul_eq_commutator _ (fun i j => by
-  simpa only [ratMatrix_eq_mapMatrix, map_sub, map_mul, map_sum, Int.cast_smul_eq_zsmul, map_zsmul] using congrArg (paired_bounds_of_height_and_growth R) (p.lie i j).1) x y
+  simpa only [ratMatrix_eq_mapMatrix, map_sub, map_mul, map_sum, Int.cast_smul_eq_zsmul, map_zsmul] using congrArg (ratMatrixAlgHom R) (p.lie i j).1) x y
 omit p in
 theorem cast_transpose_mul_eq_neg_of_skew {x : SquareMatrix m ℚ} (h : xᵀ * ψ + ψ * x = 0) : (hqMem3 R x)ᵀ * hqMem3 R ψ = -(hqMem3 R ψ * hqMem3 R x) := eq_neg_of_add_eq_zero_left (by
-  have := congrArg (paired_bounds_of_height_and_growth R) h
+  have := congrArg (ratMatrixAlgHom R) h
   rwa [map_add, map_mul, map_mul, map_zero] at this)
 theorem repCombination_transpose_skew (x : Vec2 D.n R) : (linearCombo2 R ρ x)ᵀ * hqMem3 R ψ = -(hqMem3 R ψ * linearCombo2 R ρ x) := by
   simp only [repCombination_apply, transpose_sum, transpose_smul, sum_mul, mul_sum, smul_mul_assoc, mul_smul_comm, ← sum_neg_distrib, ← smul_neg,
     fun k => cast_transpose_mul_eq_neg_of_skew (R := R) (p.lie k k).2.1]
 theorem repCombination_commute_center (x : Vec2 D.n R) : Commute (linearCombo2 R ρ x) (hqMem3 R a) := repCombination_apply ρ x ▸ Commute.sum_left _ _ _ fun k _ => Commute.smul_left
-  (Commute.map (p.lie k k).2.2.symm (paired_bounds_of_height_and_growth R)) _
+  (Commute.map (p.lie k k).2.2.symm (ratMatrixAlgHom R)) _
 theorem hat : ∃ ω ∈ boundedIntegralGeneratorData D, (hqMem3 R ω, hqMem3 R a * hqMem3 R a) ∈ weightedProductSum R ρ ∧ ∀ X ∈ adCentralizer D.L R, ∃ Y ∈ Algebra.adjoin R {hqMem3 R a * hqMem3 R a}, (X, Y) ∈ weightedProductSum R ρ := by
   obtain ⟨ω, c, h, k⟩ := p.cm.2.2.2.2.2.2
   have : (hqMem3 R ω, hqMem3 R a * hqMem3 R a) ∈ weightedProductSum R ρ := fun u => by
@@ -145,7 +145,7 @@ theorem hat : ∃ ω ∈ boundedIntegralGeneratorData D, (hqMem3 R ω, hqMem3 R 
 theorem fixed_iff_commute_idempotent (i) (u : Vec2 D.n R) : hqMem3 R (t i) *ᵥ u = u ↔ Commute (linearCombo2 R ρ u) (hqMem3 R (e i)) :=
   have k := (p.inv i).2.2.2.2.2.2
   ⟨fun h => evalRight (W := LinearMap.eqLocus (LinearMap.mulRight R (hqMem3 R (e i)) ∘ₗ linearCombo2 R ρ) (LinearMap.mulLeft R (hqMem3 R (e i)) ∘ₗ linearCombo2 R ρ)) fun φ =>
-    (ratMatrix_sum_smul_eq_repCombination (R := R) ρ (φ ∘ u) ▸ Commute.map ((k (φ ∘ u)).1 (by rw [← functional_comp_ratMatrix_mulVec, h])) (paired_bounds_of_height_and_growth R) : Commute (linearCombo2 R ρ _) _),
+    (ratMatrix_sum_smul_eq_repCombination (R := R) ρ (φ ∘ u) ▸ Commute.map ((k (φ ∘ u)).1 (by rw [← functional_comp_ratMatrix_mulVec, h])) (ratMatrixAlgHom R) : Commute (linearCombo2 R ρ _) _),
   fun h => evalRight (W := LinearMap.eqLocus (hqMem3 R (t i)).mulVecLin .id) fun φ => (ratCastMatrix_mulVec _ _).trans (congrArg (padicVal R) ((k (φ ∘ u)).2
     (map_functional_repCombination ρ φ u ▸ map_commute_of_commute_cast φ h)))⟩
 theorem exists_pos_rat_trace_eq_killing (hy : y ∈ D.X) (f : ∀ i, reindexRat (t i) y = y) : ∃ q : ℚ, 0 < q ∧ ∀ i, ∀ v ∈ D.pp y, reindexRat (t i) v = v →
@@ -248,4 +248,4 @@ theorem exists_partition_of_unity (s : ∀ c : SquareMatrix m ℚ, c * a = a * c
   exact ⟨fun k => of fun i j => v j k i, Matrix.ext fun i j => by
     simpa [hΦ, Matrix.sum_apply, one_apply, Pi.single_apply, mul_apply, mulVec, dotProduct] using congrFun (hWitness j) i⟩
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

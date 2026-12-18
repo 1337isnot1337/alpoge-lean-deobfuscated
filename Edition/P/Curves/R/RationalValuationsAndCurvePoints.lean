@@ -1,6 +1,6 @@
 /- Reading edition
-Combines curve valuation and point correspondence hypotheses with maximality of proper
-valuation rings to compare rational valuations and curve points.
+Use the given correspondence between rational points and places to obtain local Laurent expansions in both
+directions. Identify functions regular away from a point with the regular functions on its complement.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

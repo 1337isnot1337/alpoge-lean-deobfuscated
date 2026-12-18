@@ -290,14 +290,14 @@ theorem renamed_final_product_is_monomial (a cc : ι) (h : Fin d → MvPolynomia
 theorem exists_interpolation_step_identity (a cc s₀ t₀ : ι) {h : Fin d → MvPolynomial (Fin 2) K} {δ : Fin d → ℕ} (G :
     ℕ → ℕ) (M : K)
     {integerShift : ℕ} (hh : ∀ i, h i ≠ 0 ∧ (h i).IsHomogeneous (δ i) ∧ δ i ≤ integerShift) {j : ℕ} (hj : j < d) :
-    ∃ A B hBMem4 : MvPolynomial (ι × Fin d) K,
+    ∃ A B stepCoeffC : MvPolynomial (ι × Fin d) K,
       A.totalDegree ≤ (d - 1) * G (j + 2) + 2 * G (j + 2) ∧
       B.totalDegree ≤ levelExponent2 d integerShift G (j + 1) + (G (j + 2) + integerShift) ∧
-      hBMem4.totalDegree ≤ levelExponent2 d integerShift G (j + 1) + (d - 1) * G (j + 2) + (2 * G (j + 2) + integerShift) ∧
+      stepCoeffC.totalDegree ≤ levelExponent2 d integerShift G (j + 1) + (d - 1) * G (j + 2) + (2 * G (j + 2) + integerShift) ∧
       C (M ^ G (j + 2)) * renamedInterpolatedProduct a cc h δ G (j + 1) = renamedInterpolatedProduct a cc h δ G j * A +
         (∏ i, X (cc, i)) ^ G (j + 2) * B +
-        (X (s₀, ⟨j, hj⟩) * X (a, ⟨j, hj⟩) + X (t₀, ⟨j, hj⟩) * X (cc, ⟨j, hj⟩) - C M) * hBMem4 := by
-  obtain ⟨hF, hProdMemSpan⟩ := interpolated_product_step_factorization h δ G hj
+        (X (s₀, ⟨j, hj⟩) * X (a, ⟨j, hj⟩) + X (t₀, ⟨j, hj⟩) * X (cc, ⟨j, hj⟩) - C M) * stepCoeffC := by
+  obtain ⟨hF, hProdStepOrMem⟩ := interpolated_product_step_factorization h δ G hj
   set i0 : Fin d := ⟨j, hj⟩ with hiBound3
   obtain ⟨Q₁, Q₂, Q₃, d1, d2, d3, hE⟩ := exists_binary_form_decomposition (h i0) (hh i0).1 (hh i0).2.1
     (a, i0) (cc, i0) (s₀, i0) (t₀, i0) M (G (j + 2))
@@ -317,7 +317,7 @@ theorem exists_interpolation_step_identity (a cc s₀ t₀ : ι) {h : Fin d → 
       (X (s₀, i0) * X (a, i0) + X (t₀, i0) * X (cc, i0) - C M) * (rename (pairVariableMap a cc) R * C'
           * Q₃) := by
     unfold renamedInterpolatedProduct
-    rw [hProdMemSpan, hF, map_mul, map_mul, hM, rename_binary_form_factor]
+    rw [hProdStepOrMem, hF, map_mul, map_mul, hM, rename_binary_form_factor]
     linear_combination (rename (pairVariableMap a cc) R * C') * hE + (rename (pairVariableMap a cc) R *
         Q₂) * hXPowMulEqProdPow
   have hRDegreeBound : R.totalDegree ≤ levelExponent2 d integerShift G (j + 1) :=
@@ -359,7 +359,7 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
     (hh : ∀ i, h i ≠ 0 ∧ (h i).IsHomogeneous (δ i) ∧ δ i ≤ integerShift)
     (hYMem10 : Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 kY)
     (hYWeight2 : Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K (fun x => τ x.1) yWeight)
-    (hProdMemSpan : Y * wittFrobeniusSubstitution p _ K (∏ i, aeval ![X (a, i), X (cc, i)] (h i)) ∈
+    (hProdStepOrMem : Y * wittFrobeniusSubstitution p _ K (∏ i, aeval ![X (a, i), X (cc, i)] (h i)) ∈
       (productNullSpace p K d m k r seqIndex τ γ g 1 ⊔ relationSpace p K (m + 1) k r) * weightAtMost p (fun _ : ι × Fin d => m +
           1) K 1 halfK) :
     ∃ e : Fin d → ℕ, Y * wittFrobeniusSubstitution p _ K (∏ i, X (cc, i) ^ e i) ∈ productNullSpace p K d m k r seqIndex τ γ g (d +
@@ -400,10 +400,10 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
     (halfK := halfK) (fun n => Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G n)) hd hk ?_ ?_ hFrobeniusWeight
   · show Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G 0) ∈ _
     rw [renamed_interpolated_product_zero]
-    exact hProdMemSpan
+    exact hProdStepOrMem
   · intro j hj _
-    obtain ⟨hWeightAtSucc, hg, -⟩ := hst (j + 1) (by omega) (by omega)
-    obtain ⟨A, B, hBMem4, dA, hBDegree, hBlockAux, hRecursion2⟩ := exists_interpolation_step_identity a cc s₀ t₀ G M₀ hh hj
+    obtain ⟨hSeqIndexSuccEq, hg, -⟩ := hst (j + 1) (by omega) (by omega)
+    obtain ⟨A, B, stepCoeffC, dA, hBDegree, hBlockAux, hRecursion2⟩ := exists_interpolation_step_identity a cc s₀ t₀ G M₀ hh hj
     have hg' : g (j + 1) = G (j + 2) := hg
     have hA1 : (d - 1) * G (j + 2) ≤ levelExponent2 d integerShift G (j + 2) := by
       show _ ≤ levelExponent2 d integerShift G (j + 1) + integerShift + (d - 1) * G (j + 2)
@@ -434,7 +434,7 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
         Submodule.span K {Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G j)}) *
             weightAtMost p (fun _ : ι × Fin d => m
             + 1) K 1 (halfK : ℝ)
-    rw [hWeightAtSucc, hg']
+    rw [hSeqIndexSuccEq, hg']
     refine (Submodule.smul_mem_iff _ hc).1 ?_
     have hFrobeniusCompatibility := congrArg (wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K) hRecursion2
     simp only [map_add, map_mul, map_pow, map_prod, frobenius_lift_constant_eq_algebra_map] at hFrobeniusCompatibility
@@ -443,7 +443,7 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
         (∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (cc, i))) ^ G (j + 2) * (Y *
             wittFrobeniusSubstitution p _ K B) +
         wittFrobeniusSubstitution p _ K (X (s₀, ⟨j, hj⟩) * X (a, ⟨j, hj⟩) + X (t₀, ⟨j, hj⟩) * X (cc, ⟨j, hj⟩) - C M₀) *
-          (Y * wittFrobeniusSubstitution p _ K hBMem4) := by
+          (Y * wittFrobeniusSubstitution p _ K stepCoeffC) := by
       rw [Algebra.smul_def, map_pow]
       linear_combination Y * hFrobeniusCompatibility
     rw [key]
@@ -454,7 +454,7 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
         (Submodule.mem_sup_left (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)))
         (hDegreeToWeight B _ hBDegree (by omega))
     · exact Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_sup_right (hrel _)))
-        (hDegreeToWeight hBMem4 _ hBlockAux (by omega))
+        (hDegreeToWeight stepCoeffC _ hBlockAux (by omega))
 
 end ArithBounds.SubspaceTheorem2.ProductNullSpace
 
@@ -464,11 +464,11 @@ open AuxiliaryTheory
 
 theorem product_null_space_closure : ProductNullSpaceClosure := by
   intro p _ ι κ _ _ _ d m k halfK integerShift kY r seqIndex τ γ g G a cc s₀ t₀ M₀ Y yWeight h δ hd _ hM hτ hst hkYBound hk
-      hrel hh hYMem10 hYWeight2 hProdMemSpan
+      hrel hh hYMem10 hYWeight2 hProdStepOrMem
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
   have hM' : ((M₀ : ℤ) : PrimeCoordinates.PrimeFieldClosure p) ≠ 0 := fun e => hM ((CharP.intCast_eq_zero_iff
       (PrimeCoordinates.PrimeFieldClosure p) p M₀).1 e)
-  exact ProductNullSpace.exists_monomial_in_product_null_space hd hM' hτ hst hkYBound hk hrel hh hYMem10 hYWeight2 hProdMemSpan
+  exact ProductNullSpace.exists_monomial_in_product_null_space hd hM' hτ hst hkYBound hk hrel hh hYMem10 hYWeight2 hProdStepOrMem
 
 end ArithBounds.SubspaceTheorem2

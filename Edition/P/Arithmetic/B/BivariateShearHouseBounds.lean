@@ -68,7 +68,7 @@ theorem bivariate_support_card_le2 {R : Type*} [CommSemiring R] (G : MvPolynomia
 theorem shear_coefficient_and_house_norm_bounds (G₀ : MvPolynomial (Fin 2) (𝓞 K)) {δ N κ : ℕ} (hN : 1 ≤ N) (hNLeDelta : N ≤ δ)
     (hG : G₀.totalDegree ≤ N) (hκ : κ ≤ N) {E : ℝ} (hOneLeE9 : 1 ≤ E) (hE : ∀ d, house ((G₀.coeff d : 𝓞 K) : K) ≤ E) :
     house (((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K) : 𝓞 K) : K) ≤ 2 * E * ((δ : ℝ) + 1) ^ (δ + 2) ∧
-      houseSum (shearMatrix G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ) ≤ (2 * E * ((δ : ℝ) + 1) ^ (δ + 2)) ^ (2 * δ + 2) := by
+      houseSum (shearedPoly G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ) ≤ (2 * E * ((δ : ℝ) + 1) ^ (δ + 2)) ^ (2 * δ + 2) := by
   set D : ℝ := (δ : ℝ) + 1 with hDDef
   set a : 𝓞 K := (topDegreeSpecialization G₀ N).eval (κ : 𝓞 K) with ha
   set B : ℝ := 2 * E * D ^ (δ + 2) with hB
@@ -189,7 +189,7 @@ theorem shear_coefficient_and_house_norm_bounds (G₀ : MvPolynomial (Fin 2) (�
           have h5 := mul_le_mul_of_nonneg_left h3 (by linarith : (0 : ℝ) ≤ E)
           rw [hB]; nlinarith [hOneLeED]
       _ = B ^ (2 * δ + 1) := by ring
-  rw [shearMatrix]
+  rw [shearedPoly]
   refine (house_sum_add_le _ _).trans ?_
   have h1 := hX1 N
   have h2 : 1 ≤ B ^ (2 * δ + 1) := one_le_pow₀ hB1

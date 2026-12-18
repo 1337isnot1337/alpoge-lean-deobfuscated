@@ -12,7 +12,7 @@ import P.PureShimura.P.PeriodDomainEquivalence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation MeasureTheory
 open W (FrameworkConditions realSquareMatrix approxClosure)
 variable {D : Datum2} {r : ℕ} [hr : Fact r.Prime] [gp : Fact QuadraticFieldExtensionBound] {y : Vec2 D.n ℝ}
@@ -32,7 +32,7 @@ def arithmeticSubgroupReal : Subgroup (ComponentGroup D) where
 theorem isAut_unipotent_real (g : ComponentGroup D) : EntrywiseAnalyticAt.hasFamilySizeWithAdvice D g.1 := ((gp.out D).2.2.1 g.1 g.2).1
 theorem domainPairMatrix_invariant (g : ComponentGroup D) (y v : Vec2 D.n ℝ) : hPolar D (g.1 *ᵥ y) (g.1 *ᵥ v) = hPolar D y v := by
   rw [hPolar, FinitenessEstimates.encodedChartWitness.twistedKillingForm_action_invariant (isAut_unipotent_real g).1, (FinitenessEstimates.encodedChartWitness.inv_mulVec_mulVec_cancel (isAut_unipotent_real g).1 v).1, hPolar]
-theorem derivation_invariant_under_aut (g : ComponentGroup D) (y x : Vec2 D.n ℝ) : derivation_div_self_sub D (g.1 *ᵥ y) (g.1 *ᵥ x) = derivation_div_self_sub D y x := by rw [derivation_div_self_sub, ← mulVec_sub, domainPairMatrix_invariant, derivation_div_self_sub]
+theorem derivation_invariant_under_aut (g : ComponentGroup D) (y x : Vec2 D.n ℝ) : domainSeparation D (g.1 *ᵥ y) (g.1 *ᵥ x) = domainSeparation D y x := by rw [domainSeparation, ← mulVec_sub, domainPairMatrix_invariant, domainSeparation]
 theorem exists_rational_hom_of_arithmetic (hu : ∀ α ∈ UniformResiduesBelowDepth D r 3, realSquareMatrix α ∈ FrameworkConditions D) : ∃ a : arithmeticSubgroupReal D r →* SquareMatrix D.n ℚ, (∀ δ, realMatrix (a δ) = δ.1.1) ∧
     (∀ α, α ∈ UniformResiduesBelowDepth D r 3 ↔ ∃ δ, a δ = α) ∧ ∀ M δ, δ.1 ∈ congruenceSubgroupReal D M ↔ ∃ γ ∈ D.level2 M, queryKey γ = a δ := by
   have i : Function.Injective (realMatrix : SquareMatrix D.n ℚ → _) := Matrix.map_injective Rat.cast_injective
@@ -58,14 +58,14 @@ theorem relIndex_ne_zero_and_conj_absorb (hPowLe45 : 3 < r) (hu : ∀ α ∈ Uni
       (sub_eq_zero.2 ((congrArg Units.val e).trans (map_one _).symm))) p q)
   obtain ⟨a, -, a2, a3⟩ := exists_rational_hom_of_arithmetic hu
   obtain ⟨δ, rfl⟩ : ∃ δ : arithmeticSubgroupReal D r, δ.1 = α := ⟨⟨α, m⟩, rfl⟩
-  refine (eventually_norm_pow_mul_lt (l := r) (‖criterion_of_coordinate_denominators ℚ_[r] (a δ⁻¹)‖ * ‖criterion_of_coordinate_denominators ℚ_[r] (a δ)‖) (pow_pos (hrZeroCond (l := r)) j)).exists.imp fun i l γ g => ?_
+  refine (eventually_norm_pow_mul_lt (l := r) (‖ratMatrixCastHom ℚ_[r] (a δ⁻¹)‖ * ‖ratMatrixCastHom ℚ_[r] (a δ)‖) (pow_pos (hrZeroCond (l := r)) j)).exists.imp fun i l γ g => ?_
   obtain ⟨ε, rfl⟩ : ∃ ε : arithmeticSubgroupReal D r, ε.1 = γ := ⟨⟨γ, congruence_le_of_dvd (dvd_mul_right _ _) g⟩, rfl⟩
   obtain ⟨γ', b, e⟩ := (a3 _ ε).1 g
-  refine (a3 _ (δ⁻¹ * ε * δ)).2 (exists_congruence_preimage_of_close hPowLe45 ((a2 _).2 ⟨_, rfl⟩) (lt_of_le_of_lt (show ‖criterion_of_coordinate_denominators ℚ_[r] _ - 1‖ ≤ _ from ?_) l))
-  have k : criterion_of_coordinate_denominators ℚ_[r] (a δ⁻¹) * criterion_of_coordinate_denominators ℚ_[r] (a δ) = 1 := by rw [← map_mul, ← map_mul, inv_mul_cancel, map_one, map_one]
-  replace b : ‖criterion_of_coordinate_denominators ℚ_[r] (a ε) - 1‖ ≤ _ := e ▸ norm_sub_one_le_of_mem_congruence b
+  refine (a3 _ (δ⁻¹ * ε * δ)).2 (exists_congruence_preimage_of_close hPowLe45 ((a2 _).2 ⟨_, rfl⟩) (lt_of_le_of_lt (show ‖ratMatrixCastHom ℚ_[r] _ - 1‖ ≤ _ from ?_) l))
+  have k : ratMatrixCastHom ℚ_[r] (a δ⁻¹) * ratMatrixCastHom ℚ_[r] (a δ) = 1 := by rw [← map_mul, ← map_mul, inv_mul_cancel, map_one, map_one]
+  replace b : ‖ratMatrixCastHom ℚ_[r] (a ε) - 1‖ ≤ _ := e ▸ norm_sub_one_le_of_mem_congruence b
   rw [map_mul, map_mul, map_mul, map_mul, mul_left_comm, ← mul_assoc]
-  generalize criterion_of_coordinate_denominators ℚ_[r] (a δ⁻¹) = X, criterion_of_coordinate_denominators ℚ_[r] (a ε) = Y, criterion_of_coordinate_denominators ℚ_[r] (a δ) = W at k b ⊢
+  generalize ratMatrixCastHom ℚ_[r] (a δ⁻¹) = X, ratMatrixCastHom ℚ_[r] (a ε) = Y, ratMatrixCastHom ℚ_[r] (a δ) = W at k b ⊢
   rw [show X * Y * W - 1 = X * (Y - 1) * W by rw [mul_sub, sub_mul, mul_one, k]]
   exact norm_mul_le_of_le (norm_mul_le_of_le le_rfl b) le_rfl
 
@@ -89,30 +89,30 @@ theorem exists_fundamentalDomain_volume_bound (hu : ∀ α ∈ UniformResiduesBe
     (v1 : ∀ y ∈ D.X, ∃ γ ∈ D.level2 3, ∃ i, 0 < m i ∧ approxClosure D 1 (act2 γ y) (p i))
     (v2 : ∀ i, p i ∈ D.X ∧ ∀ y, approxClosure D 1 y (p i) → m i ≤ {γ ∈ D.level2 3 | approxClosure D c (act2 γ y) (p i)}.encard)
     (v3 : ∀ s : Finset ℕ, ∑ i ∈ s, (m i : ℝ)⁻¹ ≤ V) :
-    ∃ F, IsFundamentalDomain (congruenceSubgroupReal D 3) F ν ∧ ν F ≤ ν {g | derivation_div_self_sub D y (g.1 *ᵥ y) ≤ c ^ 2} * V := by
-  have cd : ∀ x, Continuous fun g : ComponentGroup D => derivation_div_self_sub D x (g.1 *ᵥ y) := fun x =>
+    ∃ F, IsFundamentalDomain (congruenceSubgroupReal D 3) F ν ∧ ν F ≤ ν {g | domainSeparation D y (g.1 *ᵥ y) ≤ c ^ 2} * V := by
+  have cd : ∀ x, Continuous fun g : ComponentGroup D => domainSeparation D x (g.1 *ᵥ y) := fun x =>
     have := ((continuous_subtype_val (p := (· ∈ FrameworkConditions D))).matrix_mulVec (continuous_const (y := y))).sub (continuous_const (y := x))
     this.dotProduct (continuous_const.matrix_mulVec this)
-  refine (hFundDomain _ ν _).imp fun F h => ⟨h.1, (h.2 (fun i => {g | approxClosure D 1 (g.1 *ᵥ y) (p i)}) (fun i => {g | 0 < m i ∧ derivation_div_self_sub D (p i) (g.1 *ᵥ y) ≤ c ^ 2})
+  refine (hFundDomain _ ν _).imp fun F h => ⟨h.1, (h.2 (fun i => {g | approxClosure D 1 (g.1 *ᵥ y) (p i)}) (fun i => {g | 0 < m i ∧ domainSeparation D (p i) (g.1 *ᵥ y) ≤ c ^ 2})
     m (fun i => (MeasurableSet.const _).inter (isClosed_le (cd _) continuous_const).measurableSet) (fun g => ?_) fun i g b => ?_).trans ?_⟩
   · obtain ⟨γ, a, i, b, d⟩ := v1 _ ((isAut_unipotent_real g).2 y hy)
     exact ⟨⟨_, castIntegral_mem_framework_of_congruence hu a⟩, ⟨γ, a, rfl⟩, i, b, show approxClosure D 1 ((hgZero2 ℝ γ * g.1) *ᵥ y) _ from mulVec_mulVec y _ g.1 ▸ d⟩
   · obtain e | e := Nat.eq_zero_or_pos (m i)
     · simp [e]
     exact ((v2 i).2 _ b).trans (Function.Embedding.encard_le ⟨fun γ => ⟨⟨_, castIntegral_mem_framework_of_congruence hu γ.2.1⟩, ⟨γ, γ.2.1, rfl⟩, e,
-      show derivation_div_self_sub D (p i) ((hgZero2 ℝ γ.1 * g.1) *ᵥ y) ≤ c ^ 2 by rw [← mulVec_mulVec]; exact γ.2.2.2⟩, fun a b e =>
+      show domainSeparation D (p i) ((hgZero2 ℝ γ.1 * g.1) *ᵥ y) ≤ c ^ 2 by rw [← mulVec_mulVec]; exact γ.2.2.2⟩, fun a b e =>
         Subtype.ext (Units.ext (Matrix.map_injective (Int.cast_injective (α := ℝ)) (congrArg (·.1.1) e)))⟩)
-  refine (ENNReal.tsum_le_tsum (g := fun i => ν {g | derivation_div_self_sub D y (g.1 *ᵥ y) ≤ c ^ 2} * ENNReal.ofReal (m i : ℝ)⁻¹) fun i => ?_).trans ?_
+  refine (ENNReal.tsum_le_tsum (g := fun i => ν {g | domainSeparation D y (g.1 *ᵥ y) ≤ c ^ 2} * ENNReal.ofReal (m i : ℝ)⁻¹) fun i => ?_).trans ?_
   · obtain e | e := Nat.eq_zero_or_pos (m i)
     · simp [e]
     obtain ⟨v, -, k, -⟩ := ((gp.out D).2.2.2.2 y hy).2.2.1 _ (v2 i).1
     obtain ⟨g, k⟩ : ∃ g : ComponentGroup D, p i = g.1 *ᵥ y := ⟨⟨_, (gp.out D).2.1 v⟩, k⟩
     rw [ENNReal.ofReal_inv_of_pos (Nat.cast_pos.2 e), ENNReal.ofReal_natCast, ← div_eq_mul_inv, ← measure_preimage_mul ν g]
     exact ENNReal.div_le_div_right (measure_mono fun a b => by
-      have : derivation_div_self_sub D (p i) ((g.1 * a.1) *ᵥ y) ≤ c ^ 2 := b.2
+      have : domainSeparation D (p i) ((g.1 * a.1) *ᵥ y) ≤ c ^ 2 := b.2
       rwa [k, ← mulVec_mulVec, derivation_invariant_under_aut] at this) _
   rw [ENNReal.tsum_mul_left, ENNReal.tsum_eq_iSup_sum]
   exact mul_le_mul_right (iSup_le fun s => by
     rw [← ENNReal.ofReal_sum_of_nonneg fun _ _ => by positivity, ← ENNReal.ofReal_natCast]; exact ENNReal.ofReal_le_ofReal (v3 s)) _
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

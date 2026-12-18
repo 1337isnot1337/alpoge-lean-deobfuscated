@@ -62,7 +62,7 @@ theorem reweighted_family_approx_low_digit_sum {w : ZeroEstimates.Setup2} {sc : 
   have hBetaDependsOnX : determinedBy β X := fun ω ω' h => by simp only [hBetaDef4, h]
   have hLocBeta : Loc β := hX.1.of_determined hBetaDependsOnX
   set blockFamily := gluedFamily e hCompatible5 (fun α => (J' α).toRationalApproximantFamily.toStructuralData) (fun π => (hVanishing π).toRationalApproximantFamily.toStructuralData) with hFApplied
-  set c0 : ℝ := 50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T with hc0
+  set c0 : ℝ := 50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T with hc0
   have hy : (reweight 1 (e.rescalingCarryClass a wi) (topPath : StructuralData w (Box (e.scaledModuli a q)))).Y X = partitionValue w.A.toEquivariantModel β := by
     show (0 : w.A.M.F) ⊞₂ (1 : ℝ≥0) • partitionValue w.A.toEquivariantModel β = partitionValue w.A.toEquivariantModel β
     rw [one_smul, PeriodShiftComparison.zero_box2]

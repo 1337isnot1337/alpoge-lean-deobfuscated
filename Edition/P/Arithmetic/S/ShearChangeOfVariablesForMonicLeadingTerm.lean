@@ -17,14 +17,14 @@ open MvPolynomial
 
 variable {k : Type} [Field k] {n : ℕ}
 
-def shearMatrix (b : Fin (n + 1) → k) : MvPolynomial (Fin (n + 1)) k →ₐ[k] MvPolynomial (Fin (n + 1)) k :=
+def shearAlgHom (b : Fin (n + 1) → k) : MvPolynomial (Fin (n + 1)) k →ₐ[k] MvPolynomial (Fin (n + 1)) k :=
   aeval fun i => X i + C (b i) * X 0
 
-theorem shear_matrix_X (b : Fin (n + 1) → k) (i : Fin (n + 1)) : shearMatrix b (X i) = X i + C (b i) * X 0 :=
+theorem shear_matrix_X (b : Fin (n + 1) → k) (i : Fin (n + 1)) : shearAlgHom b (X i) = X i + C (b i) * X 0 :=
   aeval_X _ _
 
 theorem shear_comp_eq_id {b c : Fin (n + 1) → k} (h : ∀ i, b i + c i * (1 + b 0) = 0) :
-    (shearMatrix b).comp (shearMatrix c) = AlgHom.id k _ := by
+    (shearAlgHom b).comp (shearAlgHom c) = AlgHom.id k _ := by
   apply MvPolynomial.algHom_ext
   intro i
   have hb : b i = -(c i * (1 + b 0)) := eq_neg_of_add_eq_zero_left (h i)
@@ -35,16 +35,16 @@ theorem shear_comp_eq_id {b c : Fin (n + 1) → k} (h : ∀ i, b i + c i * (1 + 
 def shearEquiv (b c : Fin (n + 1) → k) (hbc : ∀ i, b i + c i * (1 + b 0) = 0)
     (hcb : ∀ i, c i + b i * (1 + c 0) = 0) :
     MvPolynomial (Fin (n + 1)) k ≃ₐ[k] MvPolynomial (Fin (n + 1)) k :=
-  AlgEquiv.ofAlgHom (shearMatrix b) (shearMatrix c) (shear_comp_eq_id hbc) (shear_comp_eq_id hcb)
+  AlgEquiv.ofAlgHom (shearAlgHom b) (shearAlgHom c) (shear_comp_eq_id hbc) (shear_comp_eq_id hcb)
 
 theorem is_homogeneous_shear_matrix {φ : MvPolynomial (Fin (n + 1)) k} {m : ℕ} (hφ : φ.IsHomogeneous m)
-    (b : Fin (n + 1) → k) : (shearMatrix b φ).IsHomogeneous m := by
+    (b : Fin (n + 1) → k) : (shearAlgHom b φ).IsHomogeneous m := by
   have h := hφ.aeval _ fun i => (isHomogeneous_X k i).add (isHomogeneous_C_mul_X (b i) 0)
   rw [one_mul] at h
   exact h
 
 theorem total_degree_shear_le (b : Fin (n + 1) → k) (Q : MvPolynomial (Fin (n + 1)) k) :
-    (shearMatrix b Q).totalDegree ≤ Q.totalDegree := by
+    (shearAlgHom b Q).totalDegree ≤ Q.totalDegree := by
   conv_lhs => rw [← sum_homogeneousComponent Q]
   rw [map_sum]
   refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i hi => ?_)
@@ -52,11 +52,11 @@ theorem total_degree_shear_le (b : Fin (n + 1) → k) (Q : MvPolynomial (Fin (n 
     (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
 
 theorem eval_shear_matrix (b x : Fin (n + 1) → k) (Q : MvPolynomial (Fin (n + 1)) k) :
-    eval x (shearMatrix b Q) = eval (fun i => x i + b i * x 0) Q := by
-  have h : (eval x).comp (shearMatrix b).toRingHom = eval fun i => x i + b i * x 0 := by
+    eval x (shearAlgHom b Q) = eval (fun i => x i + b i * x 0) Q := by
+  have h : (eval x).comp (shearAlgHom b).toRingHom = eval fun i => x i + b i * x 0 := by
     apply MvPolynomial.ringHom_ext
-    · intro r; simp [shearMatrix]
-    · intro i; simp [shearMatrix, mul_comm]
+    · intro r; simp [shearAlgHom]
+    · intro i; simp [shearAlgHom, mul_comm]
   exact RingHom.congr_fun h Q
 
 theorem homogeneous_coeff_single_eq_eval {G : MvPolynomial (Fin (n + 1)) k} {d : ℕ} (hG : G.IsHomogeneous d) :
@@ -121,15 +121,15 @@ theorem degree_preserving_coordinate_change : DegreePreservingCoordinateChange :
     field_simp
     ring
   refine ⟨shearEquiv b c hbc hcb, fun Q => ?_, ?_⟩
-  · change (shearMatrix b Q).totalDegree = Q.totalDegree
+  · change (shearAlgHom b Q).totalDegree = Q.totalDegree
     apply le_antisymm (total_degree_shear_le b Q)
-    calc Q.totalDegree = (shearMatrix c (shearMatrix b Q)).totalDegree := by
+    calc Q.totalDegree = (shearAlgHom c (shearAlgHom b Q)).totalDegree := by
           rw [← AlgHom.comp_apply, shear_comp_eq_id hcb, AlgHom.id_apply]
-      _ ≤ (shearMatrix b Q).totalDegree := total_degree_shear_le c _
-  · change (shearMatrix b P).coeff (Finsupp.single 0 P.totalDegree) ≠ 0
+      _ ≤ (shearAlgHom b Q).totalDegree := total_degree_shear_le c _
+  · change (shearAlgHom b P).coeff (Finsupp.single 0 P.totalDegree) ≠ 0
     rw [← hd]
-    have hsum : (shearMatrix b P).coeff (Finsupp.single 0 d) =
-        (shearMatrix b (homogeneousComponent d P)).coeff (Finsupp.single 0 d) := by
+    have hsum : (shearAlgHom b P).coeff (Finsupp.single 0 d) =
+        (shearAlgHom b (homogeneousComponent d P)).coeff (Finsupp.single 0 d) := by
       conv_lhs => rw [← sum_homogeneousComponent P]
       rw [map_sum, coeff_sum, Finset.sum_eq_single d]
       · intro i _ hDegNe

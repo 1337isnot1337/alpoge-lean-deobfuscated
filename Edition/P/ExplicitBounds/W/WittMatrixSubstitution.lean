@@ -1,7 +1,7 @@
 /- Reading edition
-Defines matrix substitution on Witt coordinate polynomials and proves exact weight
-preservation for monomials, compatibility with evaluation and a formula for Frobenius
-lifts.
+Defines wittMatrixSubst on ι × Fin d coordinates. Over a field K, it preserves monomial
+exactWeight for weights depending only on ι, composes with ev, and in characteristic p
+acts on wittFrobeniusSubstitution (X q) via ((c q.2 a).coeff 0)^p^(n-1).
 -/
 
 import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions

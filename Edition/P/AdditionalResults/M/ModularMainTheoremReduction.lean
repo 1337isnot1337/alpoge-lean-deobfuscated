@@ -114,7 +114,7 @@ theorem loc_antitone {n : ℕ} {T : ℕ → ℝ} {S S' : SetSequence n 0} (hs : 
 
 theorem exists_subdatum_maximal_loc_rank : ModularFiniteness.GL.existsLocStableSubfamily := by
   intro n T S hS
-  let K : Set ℕ := {k | ∃ S' : SetSequence n 0, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ Module.finrank ℚ (Loc T S') = k}
+  let K : Set ℕ := {k | ∃ S' : SetSequence n 0, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ Module.finrank ℚ (Loc T S') = k}
   have hNonzero : K.Nonempty := ⟨_, S, fun _ => subset_rfl, hS, rfl⟩
   have hbdd : BddAbove K := by
     refine ⟨n, ?_⟩

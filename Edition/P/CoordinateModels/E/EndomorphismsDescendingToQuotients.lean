@@ -1,7 +1,7 @@
 /- Reading edition
-Defines when an endomorphism of a quotient interval is induced by one preserving both
-bounding subspaces, proving existence, uniqueness, closure under sums and products, and
-that it vanishes exactly when the image lands in the lower subspace.
+Builds subquotient matrix maps via graph submodules and defines descendsTo on b ≤
+a. Preserving a and b gives existence, while preserving a gives uniqueness, sum
+and product closure, intervalMap compatibility, and vanishing iff a.mapEnd f ≤ b.
 -/
 
 module
@@ -33,9 +33,9 @@ theorem exists_graph_sub (t : Matrix κ κ M.endomorphismAlgebra) (B : M.Sub κ)
 
 theorem exists_induced_quotient_matrix_map (hBA : B ≤ A) (t : Matrix κ κ M.endomorphismAlgebra) (hA :
     A.mapEndMatrix t ≤ A) (hB : B.mapEndMatrix t ≤ B) :
-    ∃ g : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).endomorphismAlgebra, ∀ x : A.1,
+    ∃ g : (SubmoduleModel.subquotientModel A B hBA).endomorphismAlgebra, ∀ x : A.1,
       g.1 (Submodule.Quotient.mk x) = Submodule.Quotient.mk ⟨endMatrixAction t x.1, hA ⟨x.1, x.2, rfl⟩⟩ := by
-  let g : Module.End R (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).W :=
+  let g : Module.End R (SubmoduleModel.subquotientModel A B hBA).W :=
     Submodule.mapQ _ _ ((endMatrixAction t).restrict fun x hx => hA ⟨x, hx, rfl⟩) fun x hx => hB ⟨x.1, hx, rfl⟩
   obtain ⟨X, hX⟩ := exists_graph_sub t B
   have hLowerRowsLe : B.rowProductSubmodule (Unit ⊕ Unit) ≤ X := fun x hx =>
@@ -43,7 +43,7 @@ theorem exists_induced_quotient_matrix_map (hBA : B ≤ A) (t : Matrix κ κ M.e
   have lift : quotientEmbed (quotientOf hBA X) = X ⊓ A.rowProductSubmodule _ := by
     rw [quotientEmbed_quotientOf, sup_eq_left.2 (le_inf hLowerRowsLe (DimensionConstructions.replicate_mono hBA))]
   refine ⟨⟨g, _, (quotientOf hBA X).2, fun y => ?_⟩, fun _ => rfl⟩
-  obtain ⟨x, rfl⟩ := BlockSubquotient.exists_measurable_rep (hBA := hBA) y
+  obtain ⟨x, rfl⟩ := BlockSubquotient.exists_quotient_rep (hBA := hBA) y
   refine (BlockSubquotient.quotient_mk_mem_iff_mem_quotientEmbed (hBA := hBA) x).trans ?_
   rw [lift]
   refine (and_iff_left (Sub.mem_product_iff.2 fun i => (x i).2)).trans ((hX _).trans ?_)
@@ -53,20 +53,20 @@ end System
 
 variable {M : FiniteRankModel.{0} R} {b a : M.Sub Unit} (h : b ≤ a)
 
-abbrev weightLevelSet (x : a.1) : (M.interval b a h).toSubmoduleModel.W := Submodule.Quotient.mk x
+abbrev quotientMk (x : a.1) : (M.interval b a h).toSubmoduleModel.W := Submodule.Quotient.mk x
 
-theorem quotient_map_eq_zero_iff {x : a.1} : weightLevelSet h x = 0 ↔ x.1 ∈ b.1 := Submodule.Quotient.mk_eq_zero _
+theorem quotient_map_eq_zero_iff {x : a.1} : quotientMk h x = 0 ↔ x.1 ∈ b.1 := Submodule.Quotient.mk_eq_zero _
 
 theorem mem_interval_map_iff {S : M.Sub Unit} (hS : S ≤ a) {y : Unit → (M.interval b a h).toSubmoduleModel.W} :
-    y ∈ (intervalMap h Unit S).1 ↔ ∃ x : a.1, x.1 ∈ S.1 ∧ y = fun _ => weightLevelSet h x := by
-  have key : ∀ x : a.1, (fun _ => weightLevelSet h x) ∈ (intervalMap h Unit S).1 ↔ x.1 ∈ (S ⊔ b).1 := fun x => by
+    y ∈ (intervalMap h Unit S).1 ↔ ∃ x : a.1, x.1 ∈ S.1 ∧ y = fun _ => quotientMk h x := by
+  have key : ∀ x : a.1, (fun _ => quotientMk h x) ∈ (intervalMap h Unit S).1 ↔ x.1 ∈ (S ⊔ b).1 := fun x => by
     refine (BlockSubquotient.quotient_mk_mem_iff_mem_quotientEmbed (hBA := h) (S := intervalMap h Unit S) fun _ => x).trans
       ((DimensionConstructions.mem_gradedLift (T := intervalMap h Unit S) (x := x.1)).symm.trans ?_)
     rw [DimensionConstructions.interval_lift_interval_map, Sub.pow_unit, Sub.pow_unit, inf_eq_left.2 hS]
   constructor
   · intro hy
     obtain ⟨x, hx⟩ := Submodule.Quotient.mk_surjective _ (y ())
-    obtain rfl : y = fun _ => weightLevelSet h x := funext fun _ => hx.symm
+    obtain rfl : y = fun _ => quotientMk h x := funext fun _ => hx.symm
     obtain ⟨s, hs, z, hz, e⟩ := Submodule.mem_sup.1 ((key x).1 hy)
     refine ⟨⟨s, hS hs⟩, hs, funext fun _ => (Submodule.Quotient.eq _).2 ?_⟩
     change x.1 - s ∈ b.1
@@ -75,7 +75,7 @@ theorem mem_interval_map_iff {S : M.Sub Unit} (hS : S ≤ a) {y : Unit → (M.in
     exact (key x).2 (Submodule.mem_sup_left hx)
 
 def descendsTo (f : M.toSubmoduleModel.endomorphismAlgebra) (g : (M.interval b a h).toSubmoduleModel.endomorphismAlgebra) : Prop :=
-  ∀ x y : a.1, (fun k => f.1 (x.1 k)) = y.1 → g.1 (weightLevelSet h x) = weightLevelSet h y
+  ∀ x y : a.1, (fun k => f.1 (x.1 k)) = y.1 → g.1 (quotientMk h x) = quotientMk h y
 
 theorem exists_descends (f : M.toSubmoduleModel.endomorphismAlgebra) (ha : a.mapEnd f ≤ a) (hb : b.mapEnd f ≤ b) : ∃ g,
     descendsTo h f g := by
@@ -84,10 +84,10 @@ theorem exists_descends (f : M.toSubmoduleModel.endomorphismAlgebra) (ha : a.map
     simp [endMatrixAction_apply]
   obtain ⟨g, hg⟩ := exists_induced_quotient_matrix_map h (Matrix.of fun _ _ : Unit => f)
     (by rintro _ ⟨x, hx, rfl⟩; exact act x ▸ ha ⟨x, hx, rfl⟩) (by rintro _ ⟨x, hx, rfl⟩; exact act x ▸ hb ⟨x, hx, rfl⟩)
-  exact ⟨g, fun x y e => (hg x).trans (congrArg (weightLevelSet h) (Subtype.ext ((act x.1).trans e)))⟩
+  exact ⟨g, fun x y e => (hg x).trans (congrArg (quotientMk h) (Subtype.ext ((act x.1).trans e)))⟩
 
 theorem quotient_endo_ext {g g' : (M.interval b a h).toSubmoduleModel.endomorphismAlgebra} (e : ∀ x,
-    g.1 (weightLevelSet h x) = g'.1 (weightLevelSet h x)) : g = g' :=
+    g.1 (quotientMk h x) = g'.1 (quotientMk h x)) : g = g' :=
   Subtype.ext (LinearMap.ext fun y => by
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
     exact e x)
@@ -100,7 +100,7 @@ namespace descendsTo
 variable {h} {f f' : M.toSubmoduleModel.endomorphismAlgebra} {g g' : (M.interval b a h).toSubmoduleModel.endomorphismAlgebra}
 
 theorem apply (hg : descendsTo h f g) (ha : a.mapEnd f ≤ a) (x : a.1) :
-    g.1 (weightLevelSet h x) = weightLevelSet h ⟨fun k => f.1 (x.1 k), ha ⟨x.1, x.2, rfl⟩⟩ := hg _ _ rfl
+    g.1 (quotientMk h x) = quotientMk h ⟨fun k => f.1 (x.1 k), ha ⟨x.1, x.2, rfl⟩⟩ := hg _ _ rfl
 
 theorem unique2 (hg : descendsTo h f g) (hg' : descendsTo h f g') (ha : a.mapEnd f ≤ a) : g = g' :=
   quotient_endo_ext h fun x => (hg.apply ha x).trans (hg'.apply ha x).symm

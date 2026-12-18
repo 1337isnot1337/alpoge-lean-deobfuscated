@@ -8,10 +8,10 @@ import P.PureShimura.T.ThetaBaseFromNondegenerateJets
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+namespace PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions
 open PureShimura2 PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2 Matrix Complex Filter Topology Metric
 open MvPolynomial (eval)
-open Siegel2 (Orthogonal2 ex)
+open Siegel2 (NonzeroScalarProportional ex)
 
 theorem hBounded3 {κ : Type} [Fintype κ] {P : MvPolynomial κ ℂ} {j : ℕ} (h : P.IsHomogeneous j) (x : κ → ℂ) :
     ‖eval x P‖ ≤ (∑ m ∈ P.support, ‖P.coeff m‖) * ‖x‖ ^ j := by
@@ -30,11 +30,11 @@ theorem hDerivative {κ : Type} [Fintype κ] {P : MvPolynomial κ ℂ} {j : ℕ}
   rw [one_smul] at c
   rw [map_smul, c, one_pow, smul_eq_mul]; ring
 
-theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (s : automorphicFormsClosure) (hOrderAux : PeakingApproximationHypothesis) (guardedPhi : SideFactorFamily) (rowSchedule : boundedFormsVanishAtCusps) (intCast_mulVec_eq : FiniteMonomialChartCover) (monoElt : hLtMulDivSucc.ModelChartReductionBridge)
-    (pr : hPowDiv2.QuotientGrowthBound) (controlledTensor : CompactProjectiveRealization) : SingletonBaseCriterion := fun D M w r η T₀ M0 hNilpotent ⟨_, hChartsCover, hCoordTransforms⟩ hb hc => by
+theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (s : automorphicFormsClosure) (hOrderAux : PeakingApproximationHypothesis) (guardedPhi : SideFactorFamily) (rowSchedule : boundedFormsVanishAtCusps) (intCast_mulVec_eq : FiniteMonomialChartCover) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge)
+    (pr : SubdataAndModularForms.QuotientGrowthBound) (controlledTensor : CompactProjectiveRealization) : SingletonBaseCriterion := fun D M w r η T₀ M0 hNilpotent ⟨_, hChartsCover, hCoordTransforms⟩ hb hc => by
   obtain ⟨c, -⟩ := height_bound_of_offdiag D
   obtain ⟨u, rfl⟩ : ∃ u : Fin r → Vec2 D.n ℝ → ℂ, η = fun y i => u i y := ⟨fun i y => η y i, rfl⟩
-  have u1 : ∀ i, D.hFLe3 M w (u i) := fun i => (congrArg (D.hFLe3 M · (u i)) (mul_one w)).mp ((hCoordTransforms 1 _).2
+  have u1 : ∀ i, D.IsAutomorphicForm M w (u i) := fun i => (congrArg (D.IsAutomorphicForm M · (u i)) (mul_one w)).mp ((hCoordTransforms 1 _).2
     ⟨_, MvPolynomial.isHomogeneous_X ℂ i, fun y _ => (MvPolynomial.eval_X (f := fun i => u i y) i).symm⟩)
   have ne : ∀ y ∈ D.X, (fun i => u i y) ≠ 0 := fun y m z => (hc y m).elim fun i a => a.2 (congrFun z i)
   beta_reduce at hCoordTransforms
@@ -44,7 +44,7 @@ theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (he
   have hs : ∀ {P : MvPolynomial (Fin r) ℂ} {j} (t : ℂ) v, P.IsHomogeneous j → eval (t • v) P = eval v P * t ^ j :=
     fun {P _} t v h => (congrArg (eval · P) (funext fun i => mul_comm _ _)).trans (aeval_mul_const_of_isHomogeneous v t h)
   have hLocalExt : ∀ a : D.NilpotentConeData, ∃ Θ, a.Ext M (fun y i => u i y) (T₀.image ({·})) Θ ∧ ∀ x ∈ a.K, ∀ z, (∀ j, 0 ≤ (z j).im) → ∃ y,
-      D.shift_invariant_of_le (a.coordVal z) x y ∧ ∀ i, Θ (fun j => ex (z j / (2 * M)), D.co D.y₀ x) i * D.idx5 (D.e2 (a.coordVal z)) x ^ w = u i y :=
+      D.IsAdjointDomainShift (a.coordVal z) x y ∧ ∀ i, Θ (fun j => ex (z j / (2 * M)), D.co D.y₀ x) i * D.idx5 (D.e2 (a.coordVal z)) x ^ w = u i y :=
     fun a => by
       obtain ⟨η, hEtaPos, O, hOneLeIOne, hThreeLeTwoPowI, hOneLeCo, T⟩ := guardedPhi D M a _ M0 a.hCompact2.1 a.hCompact2.2
       choose Θ t1 t2 hEstimate13 using fun i => T _ _ (u1 i)
@@ -63,7 +63,7 @@ theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (he
   · obtain ⟨i, hiMem, rfl⟩ := Finset.mem_image.1 a
     rw [Finset.prod_singleton, ← norm_pos_iff] at b
     obtain ⟨C, hC⟩ := hb i hiMem
-    have dl : ∀ k f, D.hFLe3 M (w * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖fun i => u i y‖ ^ k := fun k f a =>
+    have dl : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖fun i => u i y‖ ^ k := fun k f a =>
       let ⟨_, p, q⟩ := (hCoordTransforms k f).1 a; ⟨_, fun y m => q y m ▸ hBounded3 p _⟩
     have z0 := b.trans_le (norm_le_pi_norm z i)
     have ε0 : 0 < ‖z i‖ / 2 / ‖z‖ := by positivity
@@ -78,7 +78,7 @@ theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (he
     exact (lt_of_mul_lt_mul_right ((l'.trans_lt (lt_add_one _)).trans_le (l.trans_eq (mul_assoc _ _ _).symm)) (Real.sqrt_nonneg _)).le
   · obtain ⟨𝓜, o⟩ := (s D).1
     have key : ∀ y ∈ D.X, ∀ y' ∈ D.X, (∀ γ ∈ D.level2 M, act2 γ y' ≠ y) → ∃ E : ℕ → Vec2 D.n ℝ → ℂ,
-        (∀ᶠ k in atTop, D.hFLe3 M k (E k)) ∧ Tendsto (fun k => ‖E k y‖ * blockMinGram D y ^ k) atTop (𝓝 1) ∧
+        (∀ᶠ k in atTop, D.IsAutomorphicForm M k (E k)) ∧ Tendsto (fun k => ‖E k y‖ * blockMinGram D y ^ k) atTop (𝓝 1) ∧
           Tendsto (fun k => ‖E k y'‖ ^ 2 * (blockMinGram D y' * blockMinGram D y) ^ k) atTop (𝓝 0) := fun y m y' m' n => by
       obtain ⟨g, O, a, b, T⟩ := hOrderAux D M M0 hNilpotent y m
       obtain ⟨E, e1, e2, e3⟩ := T 1 ((o 1).1 (one_mem _))
@@ -145,4 +145,4 @@ theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (he
     rw [z, ← zero_smul ℂ (0 : Fin r → ℂ), hs _ _ p1, zero_pow hfMem.ne', mul_zero, norm_zero] at this
     exact this.not_gt (pow_pos ε0 _)
 
-end PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+end PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions

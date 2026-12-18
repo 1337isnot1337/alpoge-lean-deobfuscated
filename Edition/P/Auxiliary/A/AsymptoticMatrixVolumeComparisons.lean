@@ -1,6 +1,6 @@
 /- Reading edition
-Derives normalized volume bounds from comparisons of matrix sequences, computes limits for
-scaled identity matrices and establishes convergence under two bounding comparisons.
+Reductions preserve fullness and bound rational volumes of full families. The normalized
+scaled-identity volume tends to −φ·|ρ|. Two zero-error comparisons imply convergence.
 -/
 
 module
@@ -25,34 +25,34 @@ def volume3 (X : SubFamily A σ) (t : X.MatrixFamily ρ) (J : ℕ) : ℝ := d.ra
 def Full2 (X : SubFamily A σ) (t : X.MatrixFamily ρ) : Prop :=
   ∀ᶠ J in (σ.𝒰 : Filter ℕ), ((X.S J).map (t J) : A.M.Sub ρ) = ⊤
 
-theorem reducesTo.intervalModel (h : reducesTo a X' t' X t) (full : Full2 X' t') : Full2 X t := by
+theorem reducesTo.preserves_full (h : reducesTo a X' t' X t) (full : Full2 X' t') : Full2 X t := by
   obtain ⟨g, -, h⟩ := h
   filter_upwards [h, full] with J h full
   refine top_le_iff.1 (full ▸ ?_)
   rintro _ ⟨x, hx, rfl⟩
   exact ⟨_, (h x hx).1, (h x hx).2.symm⟩
 
-theorem dim_top (A : ArithmeticModel) (ρ : Type) [Fintype ρ] : FiniteRankModel.size2 (⊤ : A.M.Sub ρ) = Fintype.card ρ := by
+theorem dim_top (A : ArithmeticModel) (ρ : Type) [Fintype ρ] : FiniteRankModel.relativeDimension (⊤ : A.M.Sub ρ) = Fintype.card ρ := by
   rw [FiniteRankModel.dim_top, A.mass, mul_one]
 
 theorem reducesTo.volume_le_with_scale_error (h : reducesTo a X' t' X t) (full : Full2 X' t') :
     AsymptoticLE σ (volume3 d X' t') fun J => volume3 d X t J + Fintype.card ρ * a * σ.u J := by
-  have hFullPrime := h.intervalModel full
+  have hFull := h.preserves_full full
   obtain ⟨g, n, h⟩ := h
   refine .of_const_mul_error (K := Fintype.card ρ + 3) (by positivity) fun ε hε => ?_
-  filter_upwards [h, full, hFullPrime, n ε hε, (X.hCardBound4.add X'.hCardBound4).eventually_error_le_mul_scale hε] with J h full hFullPrime n sizeLogCost
+  filter_upwards [h, full, hFull, n ε hε, (X.hCardBound4.add X'.hCardBound4).eventually_error_le_mul_scale hε] with J h full hFull n sizeLogCost
   have := d.degree_le_of_bounded_shear (X.word J) (X'.word J) (Real.exp_pos _) n (t := t J) (t' := t' J)
     (map_le_iff_le_comap3.2 fun x hx => (h x hx).1)
-    (fun x hx => by rw [SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2, arithmeticAction_sub_apply, arithmeticAction_mul_apply, (h x hx).2, sub_self])
-    (full.trans hFullPrime.symm)
-  rw [hFullPrime, dim_top, Real.log_exp] at this
+    (fun x hx => by rw [SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2, matrixAction_sub_apply, matrixAction_mul_apply, (h x hx).2, sub_self])
+    (full.trans hFull.symm)
+  rw [hFull, dim_top, Real.log_exp] at this
   unfold volume3
   linarith
 
 theorem reducesTo.normalized_volume_limit_le (h : reducesTo a X' t' X t) (full : Full2 X' t') {x' x : ℝ}
     (h' : Tendsto (fun J => volume3 d X' t' J / σ.u J) σ.𝒰 (𝓝 x'))
     (h'' : Tendsto (fun J => volume3 d X t J / σ.u J) σ.𝒰 (𝓝 x)) : x' ≤ x + Fintype.card ρ * a :=
-  (h.volume_le_with_scale_error d full).normalized_volume_limit_le h' (by simpa only [add_div] using h''.add (tendsto_mul_scale_div_scale σ _))
+  (h.volume_le_with_scale_error d full).le_of_tendsto_div h' (by simpa only [add_div] using h''.add (tendsto_mul_scale_div_scale σ _))
 
 theorem reducesTo.volume_le_of_zero_error (h : reducesTo 0 X' t' X t) (full : Full2 X' t') : AsymptoticLE σ (volume3 d X' t') (volume3 d X t) := by
   simpa only [mul_zero, zero_mul, add_zero] using h.volume_le_with_scale_error d full
@@ -65,12 +65,12 @@ theorem volume_add_le_upper_block_volume {s : X'.MatrixFamily ρ'} (w : X'.Matri
   unfold volume3
   linarith
 
-theorem height_reindex_eq {ι ι' : Type} [Fintype ι] [Fintype ι'] (e : ι ≃ ι') {S : A.M.Sub ι} {S' : A.M.Sub ι'}
+theorem rationalVolume_reindex_eq {ι ι' : Type} [Fintype ι] [Fintype ι'] (e : ι ≃ ι') {S : A.M.Sub ι} {S' : A.M.Sub ι'}
     (hS : A.Generated S) {t : Matrix ρ ι ℚ} {t' : Matrix ρ ι' ℚ} (hm : ∀ x, x ∈ S'.1 ↔ x ∘ e ∈ S.1)
     (ht : ∀ k i, t' k (e i) = t k i) : d.rationalVolume S' t' = d.rationalVolume S t := by
-  have key : ∀ z : ι → A.M.W, act2 A.M.W (equivMatrix ℚ e) z = fun k => z (e.symm k) :=
-    arithmeticAction_of_selection_entries e.symm _ (fun k => by simp [equivMatrix]) fun k i h => by simp [equivMatrix, ← Equiv.eq_symm_apply, h]
-  have h₁ : S' = perm_matrix e S := ext2 fun x => (hm x).trans
+  have key : ∀ z : ι → A.M.W, matrixAction A.M.W (equivMatrix ℚ e) z = fun k => z (e.symm k) :=
+    matrixAction_of_selection_entries e.symm _ (fun k => by simp [equivMatrix]) fun k i h => by simp [equivMatrix, ← Equiv.eq_symm_apply, h]
+  have h₁ : S' = reindexSub e S := ext2 fun x => (hm x).trans
     ⟨fun h => ⟨_, h, by simp [key]⟩, by rintro ⟨z, hz, rfl⟩; simpa [key, Function.comp_def] using hz⟩
   have h₂ : t' = t.submatrix (Equiv.refl ρ).symm e.symm := by
     ext k i
@@ -101,12 +101,12 @@ theorem compare_scaled_identities (φ φ' : ℝ) : reducesTo (φ - φ') (SubFami
 
 theorem MatrixExpBound.compare_scaled_identity_of_bound {c : ℝ} (h : MatrixExpBound σ c t) : reducesTo 0 X t (SubFamily.top A σ ρ) (scalarMatrix σ ρ (-c)) := by
   refine ⟨_, (h.smul (scalar_exp_bound_inv_rational_exp σ (- -c))).mono (by linarith), .of_forall fun J x _ => ⟨mem_top2 _, ?_⟩⟩
-  rw [action_scalarMatrix, arithmeticAction_smul_apply, smul_smul, mul_inv_cancel₀ (rational_exp_pos _ _).ne', one_smul]
+  rw [action_scalarMatrix, matrixAction_smul_apply, smul_smul, mul_inv_cancel₀ (rational_exp_pos _ _).ne', one_smul]
 
 theorem tendsto_volume_of_two_comparisons {φ φ' : ℝ} (h : reducesTo 0 (SubFamily.top A σ ρ) (scalarMatrix σ ρ φ) X t)
     (h' : reducesTo 0 X t (SubFamily.top A σ ρ) (scalarMatrix σ ρ φ')) :
-    Tendsto (fun J => volume3 d X t J / σ.u J) σ.𝒰 (𝓝 (exists_ultrafilter_limit σ.𝒰 fun J => volume3 d X t J / σ.u J)) :=
-  tendsto_div_of_asymptotic_bounds (h.volume_le_of_zero_error d (full_scaled_identity φ)) (h'.volume_le_of_zero_error d (h.intervalModel (full_scaled_identity φ)))
+    Tendsto (fun J => volume3 d X t J / σ.u J) σ.𝒰 (𝓝 (ultrafilterLimit σ.𝒰 fun J => volume3 d X t J / σ.u J)) :=
+  tendsto_div_of_asymptotic_bounds (h.volume_le_of_zero_error d (full_scaled_identity φ)) (h'.volume_le_of_zero_error d (h.preserves_full (full_scaled_identity φ)))
     (tendsto_scaled_identity_volume d φ) (tendsto_scaled_identity_volume d φ')
 
 end AsymptoticFamilies

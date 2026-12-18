@@ -44,10 +44,10 @@ theorem cusp_bound_of_bounded_coords (cn : EntrywiseAnalyticAt.ProjectiveThetaIm
       rw [zpow_sub₀ (Nat.cast_pos.2 hOneLeR).ne', zpow_natCast, div_eq_mul_inv, inv_pow, zpow_ofNat]]
     exact degreeBlock _ 20⟩
   generalize (∑ i : Fin 5, (R : ℚ) ^ (2 - (i.val : ℤ)) • π i) = α at iso hPiAtR sα
-  have H : ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y → ‖y‖ ≤ b * (1 + ‖t‖) ∧
+  have H : ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y → ‖y‖ ≤ b * (1 + ‖t‖) ∧
       ‖realMatrix α *ᵥ y‖ ≤ b + ‖y‖ / R ∧ ∀ g, hasFamilySizeWithAdvice D g → (∀ j, ∃ i, 1 ≤ |(g *ᵥ fun i => (a.N j i : ℝ)) i|) →
         ‖t‖ ≤ b * (1 + ‖g *ᵥ y‖) ∧ ‖y‖ ≤ b * (1 + ‖g *ᵥ y‖) := by
-    refine real_eventual_of_bound (Setup6.hundred_le_lam B) (S := fun u => ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y →
+    refine real_eventual_of_bound (Setup6.hundred_le_lam B) (S := fun u => ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y →
       ‖y‖ ≤ u * (1 + ‖t‖) ∧ ‖realMatrix α *ᵥ y‖ ≤ u + ‖y‖ / R ∧ ∀ g, hasFamilySizeWithAdvice D g → (∀ j, ∃ i, 1 ≤ |(g *ᵥ fun i => (a.N j i : ℝ)) i|) →
         ‖t‖ ≤ u * (1 + ‖g *ᵥ y‖) ∧ ‖y‖ ≤ u * (1 + ‖g *ᵥ y‖)) (by simp only [mk]; exact predicate_bound_of_prod_unit (hcLe3 B) 150) ?_ (lb 150 (by decide))
     obtain ⟨U, hUSpec, hU⟩ := profile_norm_linear_bound a
@@ -68,7 +68,7 @@ theorem cusp_bound_of_bounded_coords (cn : EntrywiseAnalyticAt.ProjectiveThetaIm
   have G := fun γ (g : IsAut2 D.L D.y₀ γ) x hx t t0 y q => (H x hx t t0 y q).2.2 _ (realAut_inv_of_intAut g) fun j => exists_coord_ge_one_of_ne_zero γ⁻¹ (a.ind.ne_zero j)
   refine ⟨fun x hx z hOneLeZ2 => ?_, fun x hx t t0 y q => ⟨(H x hx t t0 y q).1, ?_⟩, fun y _ γ g ⟨t, t0, x, hx, q⟩ => ?_,
     ⟨α, ⟨iso, sq sα.al⟩, fun y ⟨t, t0, x, hx, q⟩ => (H x hx t t0 y q).2.1⟩, fun ν s => ?_⟩
-  · have E := real_eventual_of_bound (Setup6.hundred_le_lam B) (S := fun u => ∀ x ∈ a.K, ∀ z : Fin a.m → ℂ, (∀ j, -1 ≤ u * (z j).im) → ∃ y, D.shift_invariant_of_le (a.coordVal z) x y)
+  · have E := real_eventual_of_bound (Setup6.hundred_le_lam B) (S := fun u => ∀ x ∈ a.K, ∀ z : Fin a.m → ℂ, (∀ j, -1 ≤ u * (z j).im) → ∃ y, D.IsAdjointDomainShift (a.coordVal z) x y)
       (by simp only [mk]; exact predicate_bound_of_prod_unit (hcLe3 B) 150) (by
         obtain ⟨η, hEtaSpec, O, -, o, k, -⟩ := hEntrywise D 1 a a.K one_pos a.hCompact2.1 a.hCompact2.2
         filter_upwards [eventually_gt_atTop η⁻¹] with u l x hx z hOneLeZ2
@@ -80,7 +80,7 @@ theorem cusp_bound_of_bounded_coords (cn : EntrywiseAnalyticAt.ProjectiveThetaIm
         (mul_le_mul_of_nonneg_left (hOneLeZ2 j) (Nat.cast_nonneg _))
     obtain ⟨y, q⟩ := E x hx z dvd_of_hat_eq_zero
     exact ⟨y, q, real_eventual_pair_of_bound (Setup6.hundred_le_lam B) (S := fun p => ∀ x ∈ a.K, ∀ z : Fin a.m → ℂ, (∀ j, -1 ≤ ((hcLe3 B).affineLineGrading 151 : ℝ) * (z j).im) → ‖z‖ ≤ p.1 →
-      ∀ y, D.shift_invariant_of_le (a.coordVal z) x y → ‖y‖ ≤ p.2 ∧ ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ≤ p.2 ∧ 1 ≤ p.2 * ‖D.idx5 (D.e2 (a.coordVal z)) x‖)
+      ∀ y, D.IsAdjointDomainShift (a.coordVal z) x y → ‖y‖ ≤ p.2 ∧ ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ≤ p.2 ∧ 1 ≤ p.2 * ‖D.idx5 (D.e2 (a.coordVal z)) x‖)
       (by simp only [mk]; exact predicate_bound_at_level (hcLe3 B) 200) (translateWitt cn a E) (fun t t' u _ l k x hx z hOneLeZ2 dvd_of_hat_eq_zero => k x hx z hOneLeZ2 (dvd_of_hat_eq_zero.trans l))
       (lb 200 (by decide)) (norm_nonneg z) le_rfl x hx z dvd_of_hat_eq_zero le_rfl y q⟩
   · simpa only [one_mulVec] using ((H x hx t t0 y q).2.2 1 ⟨⟨by simp, by simp⟩, fun y q => by rwa [one_mulVec]⟩ fun j => by
@@ -90,7 +90,7 @@ theorem cusp_bound_of_bounded_coords (cn : EntrywiseAnalyticAt.ProjectiveThetaIm
   · have : K.smallCols ℚ (hcLe3 B) ν 0 := ⟨fun y => s y.1⟩
     exact ⟨_, ⟨(shift2 a ν rfl).1, sq (degreeBlock _ 20)⟩, (shift2 a ν rfl).2⟩
 
-theorem dist_sq_le_of_segment (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywise : EntrywiseAnalyticAt.SideFactorFamily) {F : ℕ → ℕ} (g : GroundRelation F) : scaleFactor5 (hxPolar F) :=
+theorem dist_sq_le_of_segment (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywise : EntrywiseAnalyticAt.SideFactorFamily) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : scaleFactor5 (hxPolar F) :=
   fun _ R _ h l _ c => cusp_bound_of_bounded_coords cn hEntrywise h ((aLeM g (by decide) R).trans l) c
 
 end PureShimuraBounds2.ValuationMatrixBounds.CuspNeighborhoods

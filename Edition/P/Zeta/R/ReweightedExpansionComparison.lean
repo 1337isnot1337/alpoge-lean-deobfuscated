@@ -40,8 +40,8 @@ private theorem log_card_box_le_card_mul {σ : Type} [Fintype σ] [DecidableEq �
     simp [ZMod.card, NeZero.ne]
 
 private theorem entropy_error_mono_on_half {x x' T : ℝ} (h0 : 0 ≤ x) (h : x ≤ x') (h' : x' ≤ 1 / 2) (hT : 0 ≤ T) :
-    conditionalEntropy_le_error_bound x T ≤ conditionalEntropy_le_error_bound x' T := by
-  unfold conditionalEntropy_le_error_bound
+    entropyScale x T ≤ entropyScale x' T := by
+  unfold entropyScale
   apply Real.sqrt_le_sqrt
   have hb := Real.binEntropy_strictMonoOn.monotoneOn ⟨h0, by linarith⟩ ⟨h0.trans h, by linarith⟩ h
   nlinarith
@@ -104,8 +104,8 @@ theorem reweighted_expansion_action_bound {w : ZeroEstimates.Setup2} {sc : Infin
       have hτ : sc.τ ≤ 1 / 100 :=
         sc.tauBound2.trans ((pow_le_of_le_one (by positivity) (hEDivT.trans (by norm_num)) (by norm_num)).trans hEDivT)
       linarith
-    have hδ : ∀ π, 50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (1 / (e.scaledModuli a Q (e.lo π) : ℝ)) + 2 * sc.τ) sc.T ≤
-        50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T := by
+    have hδ : ∀ π, 50 * sc.e + 20 * entropyScale (2 * (1 / (e.scaledModuli a Q (e.lo π) : ℝ)) + 2 * sc.τ) sc.T ≤
+        50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T := by
       intro π
       have hTTenPos : (0 : ℝ) < sc.T ^ 10 := by positivity
       have hinv : 1 / (e.scaledModuli a Q (e.lo π) : ℝ) ≤ (sc.T ^ 10)⁻¹ := by

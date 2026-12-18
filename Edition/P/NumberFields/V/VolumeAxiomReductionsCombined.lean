@@ -36,7 +36,7 @@ def LocalDefectSmul : Prop :=
   ∀ (A : LocalExpansionData) (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ] (q : ℤ) (t : Matrix κ ι ℤ)
       (S : A.M.Sub ι),
     q ≠ 0 → A.B.localMapDefect ℓ (q • t) S =
-      A.B.localMapDefect ℓ t S + ENNReal.ofReal (padicValInt ℓ q * FiniteRankModel.size2 (S.map (intMatrixCast A.F t)))
+      A.B.localMapDefect ℓ t S + ENNReal.ofReal (padicValInt ℓ q * FiniteRankModel.relativeDimension (S.map (intMatrixCast A.F t)))
 
 def LocalDefectSplit : Prop :=
   ∀ (A : LocalExpansionData) (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq ι]
@@ -64,7 +64,7 @@ def VolumeBoundOfLeftInv : Prop :=
       (s : Matrix ι κ ℤ) (c : ℤ)
     (q : ℕ) (S : A.M.Sub ι), A.B.toEquivariantModel.Generated S → c ≠ 0 → s * g = c • 1 →
         (∀ k i, (g k i).natAbs ≤ q) →
-    mapDegreeDefect3 A S g ≤ FiniteRankModel.size2 S * Real.log q + logRowSupport g
+    mapDegreeDefect3 A S g ≤ FiniteRankModel.relativeDimension S * Real.log q + logRowSupport g
 
 def VolumeProjBound : Prop :=
   ∀ (A : LocalExpansionData) {ι κ : Type} [Fintype ι] [Fintype κ] (X : A.M.Sub (ι ⊕ κ)), A.B.toEquivariantModel.Generated X →
@@ -73,7 +73,7 @@ def VolumeProjBound : Prop :=
 def VolumeSmulIncl : Prop :=
   ∀ (A : LocalExpansionData) {ι κ : Type} [Fintype ι] [Fintype κ] (K : A.M.Sub ι) (q : ℤ),
       A.B.toEquivariantModel.Generated K → q ≠ 0 →
-    mapDegreeDefect3 A K (q • inclRight κ ι) = FiniteRankModel.size2 K * Real.log |(q : ℝ)|
+    mapDegreeDefect3 A K (q • inclRight κ ι) = FiniteRankModel.relativeDimension K * Real.log |(q : ℝ)|
 
 def VolumeCongr : Prop :=
   ∀ (A : LocalExpansionData) {ι κ : Type} [Fintype ι] [Fintype κ] (t t' : Matrix κ ι ℤ) (S : A.M.Sub ι),
@@ -119,7 +119,7 @@ theorem local_defect_mul_of_lift (placeImage : frobeniusLiftCompat) : LocalDefec
     rw [ArithmeticModel2.localMapDefect, castMatrix_mul, ← SubmoduleModel.Sub.map_map2, ← SubmoduleModel.Sub.map_map2]
     exact (A.B.pl ℓ).T.rel_add (SubmoduleModel.Sub.map_mono2 s hXY) (placeImage A ℓ s (S.map (intMatrixCast A.F t))).2.2.2
   have h₂ := (A.B.pl ℓ).T.rel_eq_rel_map_add_rel_kernel s hXY
-  rw [← (A.B.pl ℓ).T.rel_refl (_ ⊓ _), hK] at h₂
+  rw [← (A.B.pl ℓ).T.rel_inf_right (_ ⊓ _), hK] at h₂
   have h₃ : A.B.localMapDefect ℓ t (S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (s * t)) (⊥ : A.M.Sub μ)) =
       (A.B.pl ℓ).T.rel (A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) ⊓ SubmoduleModel.Sub.comap2 s ⊥)
         ((A.B.placeImage ℓ S ⊓ SubmoduleModel.Sub.comap2 (s * t) ⊥).map t) := by
@@ -148,7 +148,7 @@ theorem rel_map_lift_shift (t : Matrix κ ι ℤ) (S : A.M.Sub ι)
     (hKernelEq : A.B.placeImage ℓ (S ⊓ comap2 (intMatrixCast A.F t) (⊥ : A.M.Sub κ)) = A.B.placeImage ℓ S ⊓ comap2 t ⊥)
     {ϑ : ℝ} (h : 0 ≤ ϑ) :
     (A.bracket2 ℓ).T.rel ((A.B.placeImage ℓ S).map t) ((A.bracket2 ℓ).T.scale2 ϑ ((A.B.placeImage ℓ S).map t)) =
-      ENNReal.ofReal (ϑ * FiniteRankModel.size2 (S.map (intMatrixCast A.F t))) := by
+      ENNReal.ofReal (ϑ * FiniteRankModel.relativeDimension (S.map (intMatrixCast A.F t))) := by
   have e := SubmoduleGrowthTheory.rel_map_shift_add_kernel_growth t (A.B.pure2 ℓ S).1 (hKernelEq ▸ (A.B.pure2 ℓ _).1) h
   rw [← hKernelEq, (A.B.pure2 ℓ S).2, (A.B.pure2 ℓ _).2, FiniteRankModel.dim_eq_map_add_ker (intMatrixCast A.F t) S, mul_add,
     ENNReal.ofReal_add (mul_nonneg h (FiniteRankModel.dim_nonneg _)) (mul_nonneg h (FiniteRankModel.dim_nonneg _))] at e
@@ -164,7 +164,7 @@ theorem local_defect_smul_of_lift (placeImage : frobeniusLiftCompat) : LocalDefe
     simp [intMatrixCast]
   have hC := (A.bracket2 ℓ).T.mapMem t _ (A.B.pure2 ℓ S).1.1
   have e' : (A.B.placeImage ℓ S).map (q • t) = (A.bracket2 ℓ).T.scale2 (padicValInt ℓ q) ((A.B.placeImage ℓ S).map t) := by
-    rw [← A.B.shiftOverlap ℓ _ hC q hq, Sub.map_map2, Matrix.smul_mul, Matrix.one_mul]
+    rw [← A.B.place_map_smul_eq_scale ℓ _ hC q hq, Sub.map_map2, Matrix.smul_mul, Matrix.one_mul]
   rw [ArithmeticModel2.localMapDefect, e, map_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit,
     (A.bracket2 ℓ).T.rel_add (map_smul_matrix_le q t _) (placeImage A ℓ t S).2.2.2, e',
     LocalDefectSmul.rel_map_lift_shift A ℓ t S (placeImage A ℓ t S).2.2.1 (Nat.cast_nonneg _), ArithmeticModel2.localMapDefect]

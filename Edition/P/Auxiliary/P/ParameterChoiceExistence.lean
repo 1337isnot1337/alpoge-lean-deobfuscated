@@ -15,7 +15,7 @@ import P.Auxiliary.L.LayoutBoundsAndCellAssembly
 
 namespace AuxiliaryTheory.SignedSumProduct
 
-private theorem Choice.admissible_of_choice {k : ConstParams} {choiceData : AuxConstants} {P : ParameterSet} {g : AuxiliaryParameters} (h : Choice k choiceData P g) : Orthogonal2 k choiceData P := by
+private theorem Choice.admissible_of_choice {k : ConstParams} {choiceData : AuxConstants} {P : ParameterSet} {g : AuxiliaryParameters} (h : Choice k choiceData P g) : AdmissibleConstructionParameters k choiceData P := by
   exact ⟨
     h.one_le_I_one, h.three_le_two_pow_I_one, h.one_le_Co, h.K_mul_Co_le_first_aux_constant, h.first_cubic_bound_le_no, h.no_dvd_two_pow_l_succ, h.K_mul_no_le_two_pow_l_succ, h.first_scaled_no_le_D_one,
     h.one_le_gamma_one, h.gamma_one_le_two_pow_I_one, h.first_offset_lt_two_pow_first_width, h.scaled_gamma_one_le_two_pow_l_succ, h.first_offset_add_width_le_q_one, h.a_add_thousand_le_q_one, h.l_succ_le_q_one, h.rank_index_count_le_y,
@@ -33,7 +33,7 @@ private theorem Choice.admissible_of_choice {k : ConstParams} {choiceData : AuxC
 
 set_option linter.unusedVariables false in
 theorem exists_exponent_for_admissibility (k : ConstParams) (h1 : 1 ≤ k.a) (h2 : 1 ≤ k.e) (h3 : 1 ≤ k.K) : ∃ e', 8 ≤ e' ∧ ∀ choiceData : AuxConstants, choiceData.e' = e' →
-    0 < choiceData.K → ∃ P, Orthogonal2 k choiceData P := by
+    0 < choiceData.K → ∃ P, AdmissibleConstructionParameters k choiceData P := by
   obtain ⟨e', hESpec, hc⟩ := exists_exponent_for_parameter_choice k h1 h3
   refine ⟨e', hESpec, fun choiceData secondTerm _ => ?_⟩
   obtain ⟨P, g, hP⟩ := hc choiceData secondTerm

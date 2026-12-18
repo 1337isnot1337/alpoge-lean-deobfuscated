@@ -47,7 +47,7 @@ theorem exists_other_weight {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ} (c : Lie.
     (sub_eq_zero.2 ((w j e).trans (w _ a).symm)))
   exact e (by simpa [Pi.single_eq_of_ne (show j ≠ _ from n)] using congrFun this j)
 
-theorem reduction_lemma (ignoreExtra : hPowDiv2.positiveRepresentationTraceBounds) : TangentSymplecticCorrespondence.RankEmbeddingsFromSampling := by
+theorem reduction_lemma (ignoreExtra : SubdataAndModularForms.positiveRepresentationTraceBounds) : TangentSymplecticCorrespondence.RankEmbeddingsFromSampling := by
   rintro D ⟨E, ⟨m, r, A, U, P, cm, ⟨s1, s2⟩, ty⟩, al⟩ ⟨n0, hn0⟩
   have : Nonempty (Fin D.n) := ⟨⟨0, n0⟩⟩
   obtain ⟨j, u⟩ := not_forall.1 (mt iSup_eq_bot.2 (s1.trans_ne top_ne_bot))

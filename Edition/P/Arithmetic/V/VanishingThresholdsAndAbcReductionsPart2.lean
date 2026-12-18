@@ -20,7 +20,7 @@ end ArithmeticCore.E
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial HeightElimination
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
 structure AdmissibleCoordinates (T : RuleSystem) (Q : ℕ) (J : ℝ) (q : ℕ) (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ) : Prop where
@@ -92,7 +92,7 @@ def NaturalInequalityReduction : Prop := ∀ n A : ℕ, StatementData.FieldInequ
 theorem integer_vanishing_of_reductions {D P : ℕ → ℕ} (hD : uniformDimensionComparison D) (hP : uniformRulePrimeRealization P) (h₁ : comparisonToRuleCriterion) (h₂ : ruleToCoordinateVanishing) (h₃ : PositivelyHomogeneous) :
     uniformIntegerVanishing (importedDerivativeConstant D P) := h₃ _ (h₂ _ (h₁ D P hD hP))
 
-def vanishingToEffectiveUniformAbc : Prop := ∀ (importedBlockSize : ℕ → ℕ) (cF : ℕ → ℕ → ℕ), Computable importedBlockSize → Computable₂ cF → numberFieldVanishingReduction importedBlockSize → IntegralTupleConstruction cF →
+def vanishingToEffectiveUniformAbc : Prop := ∀ (blockSizeBound : ℕ → ℕ) (cF : ℕ → ℕ → ℕ), Computable blockSizeBound → Computable₂ cF → numberFieldVanishingReduction blockSizeBound → IntegralTupleConstruction cF →
   nullMembershipStatement → HeightBoundReduction → ComputableAuxiliaryCertificates → computableIntegerVanishing → StatementData.EffectiveUniformAbc
 def uniformToEffectiveAbc : Prop := StatementData.EffectiveUniformAbc → StatementData.EffectiveAbc
 def vanishingThresholdComputability : Prop := Computable importedAuxiliaryConstant ∧ ∀ D P : ℕ → ℕ, Computable D → Computable P → Computable (importedDerivativeConstant D P)

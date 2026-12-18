@@ -207,7 +207,7 @@ theorem dominates_ack_seven_proof (h1 : AdjointPairs) (hAckInput : ChartCounting
   obtain ⟨hN1, hNBound14⟩ := (hIterInput2 X X C M ξ (by omega) hN).1 _ J hJ2
   have hHundredLeMSq : 100 ≤ M ^ 2 := by nlinarith
   have hTenMulMLeMSq : 10 * M ≤ M ^ 2 := by nlinarith
-  have hCardEstimate := zero_card_le h1 hAckInput h2b hIterInput2 hChartInput4 hPrereq h5 h6 (C.compare_of_coordinate_dependence J) M (M + 2 * M ^ 2 + 2) K
+  have hCardEstimate := zero_card_le h1 hAckInput h2b hIterInput2 hChartInput4 hPrereq h5 h6 (C.localize J) M (M + 2 * M ^ 2 + 2) K
     (fun m => b (m + 2 * M ^ 2 + 3)) ξ c F Z hM hX (by omega) (by omega)
     (fun _ _ h => hb (by omega)) ((h2b X C b _ hS).2.1 J hJ2 hBounded20) hN1 (hNBound14 K c hFI)
     (fun l => chart_fn_of_invert J (.mono (by omega) (hF l)))

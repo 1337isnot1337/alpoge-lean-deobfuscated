@@ -57,7 +57,7 @@ import P.GeometricBounds.C.CoverCriterionFromCurveBound
 
 namespace ArithmeticCore.MilnorWood2.Order
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem word_order_and_analytic_steps : WordOrderAndAnalyticSteps where
   initialInput2 := planar_support_geometry
   inputData := ordered_kernel_from_planar_bound
   derivedInput := conjugation_kernel_from_order
@@ -110,6 +110,6 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   parameterBound5 := weighted_height_of_integral_point
   parameterReduction := cover_criterion_from_curve_bound
 
-theorem order_properties_assembled : SimpleRootTowerLiftFromBoxEstimates := lift_reduction_of_ingredients slope_one_ingredients
+theorem order_properties_assembled : SimpleRootTowerLiftFromBoxEstimates := lift_reduction_of_ingredients word_order_and_analytic_steps
 
 end ArithmeticCore.MilnorWood2.Order

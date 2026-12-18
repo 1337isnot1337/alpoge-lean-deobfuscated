@@ -18,10 +18,10 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.On2
+namespace PureShimura2.FrobeniusChartsAndTransfer.On2
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel queryKey)
-variable {p d N M M' : ℕ} [Fact p.Prime] {D : Datum2} {𝒞 : D.ThetaFamilyData} {α α' β β' : SquareMatrix D.n ℚ} {e : Environment D 𝒞 p} {E E' Z Z' : hFLe3 e}
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel queryKey)
+variable {p d N M M' : ℕ} [Fact p.Prime] {D : Datum2} {𝒞 : D.ThetaFamilyData} {α α' β β' : SquareMatrix D.n ℚ} {e : Environment D 𝒞 p} {E E' Z Z' : EnvironmentMatrix e}
   {y : Vec2 D.n ℝ} {b : LevelStructure2 e (3 * M)} {b' : LevelStructure2 e (3 * M')} {n n' : MatrixGroup e} {x : ℂ}
 section
 variable (h3 : 3 < p) (up : normProduct.DimensionUltraproduct e.𝒜)
@@ -118,15 +118,15 @@ theorem tagged_index_characterization_of_exists (w : boundedFiberWitnesses) (hSe
     obtain ⟨n, ⟨b, g, u, rfl⟩, -⟩ := g2 _ a
     rw [complexify_mul2, Matrix.mul_assoc] at r
     exact ⟨⟨n, b⟩, (uniform_comparison_unit u).trans r⟩
-  have B : ∀ α, TaggedIndex e N α D.y₀ → ∃ n : s, UniformPowerComparison e.w.V (netParams e n.1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators α)) := fun α g => by
+  have B : ∀ α, TaggedIndex e N α D.y₀ → ∃ n : s, UniformPowerComparison e.w.V (netParams e n.1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * ratMatrixToComplex α)) := fun α g => by
     obtain ⟨-, h1, j, hjProp, h2⟩ := inducedMap N α g
-    obtain ⟨Γ, a, b, r⟩ := compare_of_coordinate_dependence hS f scale2 (K _ _ (isUnit_coprime_natCast e.w _)).2 (tagged_index_properties g).1 h1 hjProp h2
+    obtain ⟨Γ, a, b, r⟩ := exists_frobenius_fixed_upper_comparison hS f scale2 (K _ _ (isUnit_coprime_natCast e.w _)).2 (tagged_index_properties g).1 h1 hjProp h2
     obtain ⟨x, c, k, u, q⟩ := g1 Γ a fun i j => by rw [b, sub_self]; exact zero_mem _
     rw [q, complexify_mul2, Matrix.mul_assoc] at r
     exact hSCovers c ((uniform_comparison_unit u.1).trans r)
   choose φ hφ using fun n : s => B _ (A1 n (sl n.2))
   have hTransfer : ∀ {d α} (n : s), IsBoundedIsogeny D D d α → PreservesIntegralityOnKernel e.w D α → auxWidth p α ∈ levelCongruenceSet D p 3 →
-      UniformPowerComparison e.w.V (netParams e (φ n).1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators α)) → ∃ γ ∈ D.level2 3, α = castMap2 γ * A n := fun n h o k r =>
+      UniformPowerComparison e.w.V (netParams e (φ n).1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * ratMatrixToComplex α)) → ∃ γ ∈ D.level2 3, α = castMap2 γ * A n := fun n h o k r =>
     have g := A1 n (sl n.2)
     inj hS f h3 (tagged_index_properties g).1 h (inducedMap N _ g).1 o (tagged_index_properties g).2.2 k (.of_smul3 (projection_zero_of_neg_eigenvector _) ((hφ n).symm.trans r))
   have sj : Function.Surjective φ := Finite.surjective_of_injective fun n n' q => by
@@ -145,7 +145,7 @@ theorem tagged_index_characterization_of_exists (w : boundedFiberWitnesses) (hSe
         rw [pow_succ, adelic_map_mul]; exact levelSet_mul_mem ih (padic_mem_levelSet_of_pPower e.exists_iterated_contraction.bounded_equiv_of_indep_specialization.1.choose_spec e.exists_iterated_contraction.bounded_equiv_of_indep_specialization.2.2.1))) (by rwa [z, complexify_mul2 _ F])
     exact y ▸ tr.1 N _ _ β₁ _ α (A1 n (sl n.2)) ⟨d, cd, hb⟩ (mul43 ⟨d, cd, hb'⟩ (subsystem_of_congruence_element m)) (by rw [hCubicLeNo, i, mul_assoc]) k v
   have T : ∀ {α M} {b : LevelStructure2 e (3 * M)} {ξ E}, TaggedIndex e N α (normProduct.translateWitt β D.y₀) → M.Coprime p → b ∈ e.𝒜 _ → b.On2 ξ (normProduct.translateWitt α (normProduct.translateWitt β D.y₀)) E →
-      ∃ n ∈ s, ∃ β', SubmoduleModel D p β' ∧ β' * A n = α * β ∧ UniformPowerComparison e.w.V (netParams e n * (t * netParams e F)) ((p : ℂ) ^ (2 * N) • (E * criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β)) :=
+      ∃ n ∈ s, ∃ β', SubmoduleModel D p β' ∧ β' * A n = α * β ∧ UniformPowerComparison e.w.V (netParams e n * (t * netParams e F)) ((p : ℂ) ^ (2 * N) • (E * ratMatrixToComplex α * ratMatrixToComplex β)) :=
     fun {α M b ξ E} g c m o => by
       obtain ⟨β', α₀, k', r, g⟩ := tr.2 N α β _ g hBetaAux9
       obtain ⟨n, a⟩ := B _ g
@@ -168,4 +168,4 @@ theorem tagged_index_characterization_of_exists (w : boundedFiberWitnesses) (hSe
   exact ⟨γ, l, (by rw [← y, z, mul_assoc, admissible_inv_mul h, mul_one] : α' = castMap2 γ * α)⟩)
 theorem tagged_index_characterization_of_axioms (w : boundedFiberWitnesses) (auxInput5 : ThetaTruncationEstimates) (complexMatrixEmbedding : LiftAdmissibleAndUnique) (gp : GroupStructureAndHeckeTori) (cn : InitialStructureAndFrobeniusCriterion) (hSecondInput6 : FiniteCosetRepresentatives2) (up : DimensionUltraproductEnv) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) (preserves_of_rel : EqualizerImageLower) (coordForm : QuasiperiodicLiftProperties2)
     (ge : TaggedSlotExistence) (exists_theta_specialSet : QuasiperiodicLiftFromTaggedIndex) (inducedMap : TaggedIndexHeightBounds) : TaggedIndexCharacterization := tagged_index_characterization_of_exists w hSecondInput6 mem_roots_map_of_eval_eq_zero inducedMap up (param_assembly exists_theta_specialSet gp) (tagged_index_exists_of_axioms w auxInput5 complexMatrixEmbedding cn nb preserves_of_rel ge coordForm (param_assembly exists_theta_specialSet gp))
-end PureShimura2.hCoordBounds.On2
+end PureShimura2.FrobeniusChartsAndTransfer.On2

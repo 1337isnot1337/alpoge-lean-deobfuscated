@@ -34,7 +34,7 @@ theorem scaled_proj_volume_zero_dist_le : ∃ c : ℕ, ∀ E : ZeroDensityData2 
   have hloc : Loc (E.upper_companion r X) := hX.1.of_determined fun ω ω' h => by
     simp only [ZeroDensityData2.upper_companion, Quantitative2.Setup2.galoisIntegerLift, h]
   have hH : H (E.upper_companion r X) ≤ Real.log (Fintype.card (ResidueVector E.w.D (E.P ^ r))) :=
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hloc
+    AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hloc
   have hP : (0 : ℝ) < (E.P : ℝ) := by exact_mod_cast E.p.1.P.prop.pos
   have hcard : (Fintype.card (ResidueVector E.w.D (E.P ^ r)) : ℝ) = ((E.P : ℝ) ^ Fintype.card E.w.D) ^ r := by
     rw [show Fintype.card (ResidueVector E.w.D (E.P ^ r)) = (E.P ^ r) ^ Fintype.card E.w.D by

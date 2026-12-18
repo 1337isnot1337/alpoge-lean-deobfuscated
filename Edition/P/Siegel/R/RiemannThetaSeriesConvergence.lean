@@ -91,13 +91,13 @@ theorem posDef_quadratic_lower_bound {Y : Matrix (Fin g) (Fin g) ℝ} (h : Y.Pos
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   nlinarith [mul_le_mul_of_nonneg_left h2 hc.le, mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) g),
     mul_pos (mul_pos hn hn) hc]
-def pow_bound_le_counting_bound (c R : ℝ) (n : Fin g → ℤ) : ℝ := ∏ i, Real.exp (-Real.pi * (c * (n i) ^ 2 - 2 * R * |n i|))
-theorem summable_majorant {c : ℝ} (hc : 0 < c) (R : ℝ) : Summable (pow_bound_le_counting_bound (g := g) c R) :=
+def thetaTermMajorant (c R : ℝ) (n : Fin g → ℤ) : ℝ := ∏ i, Real.exp (-Real.pi * (c * (n i) ^ 2 - 2 * R * |n i|))
+theorem summable_majorant {c : ℝ} (hc : 0 < c) (R : ℝ) : Summable (thetaTermMajorant (g := g) c R) :=
   summable_prod_of_summable2 (f := fun n => Real.exp (-Real.pi * (c * n ^ 2 - 2 * R * |n|))) (fun _ => (Real.exp_pos _).le)
     (by simpa using summable_pow_mul_jacobiTheta₂_term_bound R hc 0)
 theorem norm_thetaTerm_le_majorant {τ : CoordinateFamily g} {c R : ℝ} (hc : ∀ x : Fin g → ℝ, c * ∑ i, x i ^ 2 ≤ x ⬝ᵥ τ.map im *ᵥ x) {z : Fin g → ℂ}
-    (hz : ‖z‖ ≤ R) (n : Fin g → ℤ) : ‖thetaTerm3 τ z n‖ ≤ pow_bound_le_counting_bound c R n := by
-  rw [thetaTerm3, norm_ex2, pow_bound_le_counting_bound, ← Real.exp_sum, Real.exp_le_exp, ← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    (hz : ‖z‖ ≤ R) (n : Fin g → ℤ) : ‖thetaTerm3 τ z n‖ ≤ thetaTermMajorant c R n := by
+  rw [thetaTerm3, norm_ex2, thetaTermMajorant, ← Real.exp_sum, Real.exp_le_exp, ← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum]
   have h1 : (matrixCentralizer n ⬝ᵥ τ *ᵥ matrixCentralizer n / 2 + matrixCentralizer n ⬝ᵥ z).im =
       ((fun i => (n i : ℝ)) ⬝ᵥ τ.map im *ᵥ fun i => (n i : ℝ)) / 2 + ∑ i, n i * (z i).im := by
     simp [dotProduct, mulVec, intVecToComplex_apply]
@@ -160,12 +160,12 @@ theorem eigen_iff_exists_tau_vector (l1 : coefficientNorm2) {τ : CoordinateFami
     simpa [← map_mul, mul_nonsing_inv _ h.2.det_pos.ne'.isUnit] using this
   rw [← sub_eq_zero, e, h4]; simp
 theorem theta_datum (l1 : coefficientNorm2) {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) : ActionCompatibilityData (J (Fin g) ℤ) ratIndicator (hcLe2 τ) (complexEquality τ) := by
-  have hH : complexEquality τ ∈ first_height_le_second_height (J (Fin g) ℤ) (hcLe2 τ) := ⟨lineHolomorphic_theta h, fun v hWitness => by
+  have hH : complexEquality τ ∈ polarizedHolomorphicSubmodule (J (Fin g) ℤ) (hcLe2 τ) := ⟨lineHolomorphic_theta h, fun v hWitness => by
     obtain ⟨w, rfl⟩ := (eigen_iff_exists_tau_vector l1 h v).1 hWitness; exact theta_fixedByStabilizer h.1 w⟩
   have hL : ∀ m, L (J (Fin g) ℤ) (matrixCentralizer m) (complexEquality τ) = ratIndicator m • complexEquality τ := fun m => translate_eq_smul_iff.2 (theta_add_lattice_shift2 τ m)
-  have A : ∀ f ∈ first_height_le_second_height (J (Fin g) ℤ) (hcLe2 τ), (∀ m, L (J (Fin g) ℤ) (matrixCentralizer m) f = ratIndicator m • f) →
+  have A : ∀ f ∈ polarizedHolomorphicSubmodule (J (Fin g) ℤ) (hcLe2 τ), (∀ m, L (J (Fin g) ℤ) (matrixCentralizer m) f = ratIndicator m • f) →
       IsSeparatelyHolomorphic (fun z => f (Sum.elim z 0)) ∧ IsLatticePeriodic2 (fun z => f (Sum.elim z 0)) ∧
-        (left_common_of_level_four_rigidity (fun z => f (Sum.elim z 0)) 0 = 0 → f = 0) := fun f hf hl => by
+        (torusAverage (fun z => f (Sum.elim z 0)) 0 = 0 → f = 0) := fun f hf hl => by
     have hx := fun w => hf.2 _ ((eigen_iff_exists_tau_vector l1 h _).2 ⟨w, rfl⟩)
     have a1 : IsSeparatelyHolomorphic (fun z => f (Sum.elim z 0)) := by
       convert hf.1.comp (fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g)).mulVecLin 0 using 3
@@ -197,13 +197,13 @@ theorem theta_datum (l1 : coefficientNorm2) {τ : CoordinateFamily g} (h : τ �
   · obtain ⟨a1, a2, a3⟩ := A _ hH hL
     obtain ⟨b1, b2, -⟩ := A f hf hl
     have h0 := fun h' => theta_ne_zero2 h (a3 h')
-    set c := left_common_of_level_four_rigidity (fun z => f (Sum.elim z 0)) 0 / left_common_of_level_four_rigidity (fun z => complexEquality τ (Sum.elim z 0)) 0 with hc
+    set c := torusAverage (fun z => f (Sum.elim z 0)) 0 / torusAverage (fun z => complexEquality τ (Sum.elim z 0)) 0 with hc
     refine ⟨c, sub_eq_zero.1 ((A _ (sub_mem hf (Submodule.smul_mem _ c hH)) fun m => ?_).2.2 ?_)⟩
     · rw [map_sub, map_smul, hl, hL, smul_sub, smul_comm]
     · have := MeasureTheory.integral_sub (integrable_hat b1.1 b2 0) ((integrable_hat a1.1 a2 0).const_mul c)
       rw [MeasureTheory.integral_const_mul] at this
       refine this.trans ?_
-      change left_common_of_level_four_rigidity _ 0 - c * left_common_of_level_four_rigidity _ 0 = 0
+      change torusAverage _ 0 - c * torusAverage _ 0 = 0
       rw [hc, div_mul_cancel₀ _ h0, sub_self]
 
 end Siegel2.GaloisActionOnDomainPoints

@@ -56,7 +56,7 @@ theorem leading_space_map_eq (f : S.m.N.toSubmoduleModel.endomorphismAlgebra) :
   (Sub.mapEnd_mul f _ ⊤).symm
 
 theorem dim_gap_le_dim_shifted_map {a : WittPolynomials.WittMultiIndex dep} (h : ∀ β, a β ≤ S.p ^ β.1.2 * S.sizeCeiling) :
-    size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤
+    size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel) ≤
       size2 (((S.leadingCoefficientSpace t).mapEnd (S.h.ϱ (MvPolynomial.monomial a 1))).mapEnd
         (S.m.a.G.prob (S.degreeBlock (t + a)))) := by
   rw [← Sub.mapEnd_mul, leading_space_map_eq, S.rho_leading_block_eq_mu, ← leading_space_map_eq]
@@ -66,7 +66,7 @@ theorem dim_gap_le_dim_shifted_map {a : WittPolynomials.WittMultiIndex dep} (h :
 
 theorem card_mul_dim_gap_le_dim_sup (𝒜 : Finset (WittPolynomials.WittMultiIndex dep))
     (h : ∀ a ∈ 𝒜, ∀ β, a β ≤ S.p ^ β.1.2 * S.sizeCeiling) :
-    𝒜.card * (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) ≤
+    𝒜.card * (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel)) ≤
       size2 (𝒜.sup fun a => (S.leadingCoefficientSpace t).mapEnd (S.h.ϱ (MvPolynomial.monomial a 1))) := by
   classical
   induction 𝒜 using Finset.induction_on_min_value (WittPolynomials.affineHeight2 S.p) with
@@ -99,9 +99,9 @@ theorem monomial_map_le_low_weight (ht : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3
   nlinarith [mul_nonneg hb (sub_nonneg.2 S.eight_le_delta)]
 
 theorem lattice_count_dim_gap_add_le (ht : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3 * S.P.Δ) :
-    (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
+    (weightedSimplexIndices (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
       (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).ncard *
-        (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) + size2 (S.m.lift (S.X.CoordPolynomial S.P)) ≤
+        (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel)) + size2 (S.m.lift (S.X.CoordPolynomial S.P)) ≤
       size2 (((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix ⊔ S.m.lift (S.X.CoordPolynomial S.P) : S.m.N.Sub Unit) := by
   classical
   set N' := S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ

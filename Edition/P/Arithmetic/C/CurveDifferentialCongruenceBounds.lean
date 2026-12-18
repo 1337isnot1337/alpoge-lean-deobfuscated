@@ -40,8 +40,8 @@ def wittDen (p a N : ℕ) : ℕ := p * (a * N * (N - 1) + a + 2)
 def pairedCongruenceClosure : Prop := ∀ (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ) (G b c : K[X][X])
   (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ →
   (∀ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' →
-    DegreeCompatible p G b c Δ (cast_finrank_pos G q - derivative G * htPos2 p * qDouble + coeffwiseDerivative2 G * X ^ (p - 1) * qs) (cast_finrank_pos G qs) (cast_finrank_pos G qDouble)
-      (cast_finrank_pos G R - derivative G * htPos2 p * R') (cast_finrank_pos G R')) ∧
+    DegreeCompatible p G b c Δ (jacobianDeterminant G q - derivative G * htPos2 p * qDouble + coeffwiseDerivative2 G * X ^ (p - 1) * qs) (jacobianDeterminant G qs) (jacobianDeterminant G qDouble)
+      (jacobianDeterminant G R - derivative G * htPos2 p * R') (jacobianDeterminant G R')) ∧
   (∀ w q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → DegreeCompatible p G b c Δ (w * q) (w * qs) (w * qDouble) (w * R) (w * R')) ∧
   (∀ q qs qDouble R R' q₂ qsTwo hRTwo R₂ R₂' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → DegreeCompatible p G b c Δ q₂ qsTwo hRTwo R₂ R₂' →
     DegreeCompatible p G b c Δ (q + q₂) (qs + qsTwo) (qDouble + hRTwo) (R + R₂) (R' + R₂')) ∧
@@ -49,7 +49,7 @@ def pairedCongruenceClosure : Prop := ∀ (K : Type) [Field K] (p : ℕ) [Fact p
 
 def differentialNondivisibility : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 30 * a * N ^ 2 < p →
-  ∀ R R' : K[X][X], ¬ G ∣ R' → ¬ G ∣ R' * cast_finrank_pos G R - R * cast_finrank_pos G R' - derivative G * htPos2 p * R' ^ 2
+  ∀ R R' : K[X][X], ¬ G ∣ R' → ¬ G ∣ R' * jacobianDeterminant G R - R * jacobianDeterminant G R' - derivative G * htPos2 p * R' ^ 2
 
 def CurveDifferentialRankLowerBound : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 30 * a * N ^ 2 < p →

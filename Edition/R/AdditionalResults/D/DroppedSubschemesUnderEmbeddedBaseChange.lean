@@ -62,7 +62,7 @@ namespace EmbeddedSequenceData
 
 theorem strict_subscheme_noetherian_space3 (S : EmbeddedSequenceData k Y hDimY) (i : ℕ) (hi : i ≤ S.length3) :
     TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) := by
-  have : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i) := S.isNoetherian_level i hi
+  have : AlgebraicGeometry.IsNoetherian (S.stageScheme i) := S.isNoetherian_level i hi
   exact S.noetherianSpace_strictSubscheme i inferInstance
 
 theorem strict_subscheme_reduced (S : EmbeddedSequenceData k Y hDimY) [AlgebraicGeometry.IsReduced Y]
@@ -77,12 +77,12 @@ variable {S : EmbeddedSequenceData k Y hDimY} {S' : EmbeddedSequenceData k' Y' h
 
 theorem strict_mem_center_iff (F : EmbeddedSequenceBaseChange S S') (j : ℕ) (hj : j < S'.length3)
     (y : ↥(S'.strictSubscheme j)) :
-    (S'.strictInclusion j) y ∈ (↑(S'.centerAt2 j).support : Set ↥(S'.importedProjectiveLevelBound j)) ↔
+    (S'.strictInclusion j) y ∈ (↑(S'.centerAt2 j).support : Set ↥(S'.stageScheme j)) ↔
       (S.strictInclusion (F.reindex j)) ((F.strictMap j hj.le) y) ∈
-        (↑(S.centerAt2 (F.reindex j)).support : Set ↥(S.importedProjectiveLevelBound (F.reindex j))) := by
+        (↑(S.centerAt2 (F.reindex j)).support : Set ↥(S.stageScheme (F.reindex j))) := by
   have hcomp : (S.strictInclusion (F.reindex j)) ((F.strictMap j hj.le) y)
       = (F.stageMap j hj.le) ((S'.strictInclusion j) y) :=
-    congrArg (fun f : S'.strictSubscheme j ⟶ S.importedProjectiveLevelBound (F.reindex j) => f y)
+    congrArg (fun f : S'.strictSubscheme j ⟶ S.stageScheme (F.reindex j) => f y)
       (F.strict_map_comp_inclusion j hj.le)
   rw [F.center_eq j hj, SchemeGeometry.support_comap_eq_preimage2, Set.mem_preimage, hcomp]
 
@@ -94,7 +94,7 @@ theorem components_in_center_union_preimage (F : EmbeddedSequenceBaseChange S S'
   have hFProp := F.strict_mem_center_iff j hj
   have hclosed : IsClosed
       ((fun z : ↥(S.strictSubscheme (F.reindex j)) => (S.strictInclusion (F.reindex j)) z) ⁻¹'
-        (↑(S.centerAt2 (F.reindex j)).support : Set ↥(S.importedProjectiveLevelBound (F.reindex j)))) := by
+        (↑(S.centerAt2 (F.reindex j)).support : Set ↥(S.stageScheme (F.reindex j)))) := by
     rw [← SchemeGeometry.support_comap_eq_preimage2]
     exact ((S.centerAt2 (F.reindex j)).comap (S.strictInclusion (F.reindex j))).support.2
   refine Set.ext fun x => ?_
@@ -236,7 +236,7 @@ theorem is_empty_over_skipped_dropped_stage (F : EmbeddedSequenceBaseChange S S'
       = q ≫ S.droppedInclusion s ≫ S.strictInclusion s := hpb.lift_fst _ _ hCompEq
   have hFstApp : (pullback.fst (S.blowupSequence.structureMap2 s) F.baseMap2) ((hpb.lift _ _ hCompEq) x)
       = (S.strictInclusion s) ((S.droppedInclusion s) (q x)) :=
-    congrArg (fun f : P ⟶ S.importedProjectiveLevelBound s => f x) hwf
+    congrArg (fun f : P ⟶ S.stageScheme s => f x) hwf
   have hfl : (S.droppedInclusion s) (q x) ∈ S.componentsInCenterUnion s := by
     have h1 : (S.droppedInclusion s) (q x) ∈ (↑(S.droppedIdeal s).support : Set ↥(S.strictSubscheme s)) := by
       rw [← Scheme.IdealSheafData.range_subschemeι]
@@ -246,7 +246,7 @@ theorem is_empty_over_skipped_dropped_stage (F : EmbeddedSequenceBaseChange S S'
     rw [S.droppedClosed_eq_union s] at h2
     exact h2
   have hmem : (S.strictInclusion s) ((S.droppedInclusion s) (q x)) ∈
-      (↑(S.centerAt2 s).support : Set ↥(S.importedProjectiveLevelBound s)) :=
+      (↑(S.centerAt2 s).support : Set ↥(S.stageScheme s)) :=
     S.image_components_subset_center s ⟨_, hfl, rfl⟩
   have hLiftMem : (hpb.lift _ _ hCompEq) x ∈ (↑((S.centerAt2 s).comap
       (pullback.fst (S.blowupSequence.structureMap2 s) F.baseMap2)).support

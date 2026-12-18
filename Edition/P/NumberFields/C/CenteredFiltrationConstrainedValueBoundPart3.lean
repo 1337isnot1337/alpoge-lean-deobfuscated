@@ -50,7 +50,7 @@ theorem upper_length_reduction : upperLengthBoundStatement := by
     rw [← inner_self]; exact hb
   have hI : A.isFiniteBasic ((k : ℝ≥0) • Filtration2.indicator2 T) := (LocalExpansionData.isFiniteBasic.indicator2 hT).smul _
   have hIR : LocalModels.IsIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) R :=
-    ((EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
+    ((GrowthScaleModels.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
   have hind : A.localFiltrationValue q p ((k : ℝ≥0) • Filtration2.indicator2 T) = -((k : ℝ) * A.constrainedValue q p T) := by
     rw [hB.ind q p T (k : ℝ≥0) hp, NNReal.coe_natCast]
   have hShiftedValueLe : A.localFiltrationValue q p (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤
@@ -64,7 +64,7 @@ theorem upper_length_reduction : upperLengthBoundStatement := by
     unfold LocalExpansionData.localFiltrationValue; ring
   have e1 : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
     have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
-    have bounded2 := (EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator (M := A.M) T).bounded2.norm_le_of_boundedBy (Nat.cast_nonneg _) hm.le
+    have bounded2 := (GrowthScaleModels.BoxAdditivity.isIntegerStep_indicator (M := A.M) T).bounded2.norm_le_of_boundedBy (Nat.cast_nonneg _) hm.le
     exact (Filtration2.norm_truncation_le hm _).trans (by simpa using bounded2)
   have hV : (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 = x.center2 ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).center2 := by
     rw [← centered_sum_eq_sum_centered, Filtration2.truncation_smul]

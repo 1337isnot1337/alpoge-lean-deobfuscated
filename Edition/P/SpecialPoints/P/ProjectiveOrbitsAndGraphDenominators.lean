@@ -14,17 +14,17 @@ noncomputable section
 namespace PureShimuraBounds2.G
 open PureShimura2 PureShimura2.HasLocalProductExpansion PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace Matrix MvPolynomial Set PureShimuraBounds2.U.isDefinedAtLevel
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm GaloisRelated)
 variable {D D' E : Datum2} {M R d δ : ℕ} {K : IntermediateField ℚ ℂ} {κ : Type} [Fintype κ]
 
 section
 omit [Fintype κ]
 variable {x y z : κ → ℂ}
-theorem projectively_equivalent_symm (h : Orthogonal2 x y) : Orthogonal2 y x := let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
-theorem projectively_equivalent_trans (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem projectively_equivalent_symm (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
+theorem projectively_equivalent_trans (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, a, e⟩ := h; let ⟨t, b, e'⟩ := h'; ⟨t * s, mul_ne_zero b a, by rw [e', e, mul_smul]⟩
-theorem orthogonal_iff_forall_eval {c} (a : x c ≠ 0) (hyPos : y ≠ 0) : Orthogonal2 x y ↔ ∀ i, eval y (X i - C (x i / x c) * X c) = 0 := by
+theorem orthogonal_iff_forall_eval {c} (a : x c ≠ 0) (hyPos : y ≠ 0) : NonzeroScalarProportional x y ↔ ∀ i, eval y (X i - C (x i / x c) * X c) = 0 := by
   simp only [map_sub, map_mul, eval_X, eval_C, sub_eq_zero]
   refine ⟨fun ⟨s, _, e⟩ i => by simp only [e, Pi.smul_apply, smul_eq_mul]; field_simp, fun h => ?_⟩
   have e : y = (y c / x c) • x := funext fun i => by rw [h i, Pi.smul_apply, smul_eq_mul]; ring
@@ -39,7 +39,7 @@ theorem coordinate_relation_degree_one {S : Subfield ℂ} {a : ℂ} (h : a ∈ S
     rw [coeff_sub, coeff_C_mul]; exact sub_mem (k i m) (mul_mem h (k c m))⟩
 end
 theorem mem_of_projective_field_conjugate {B : Type} {Y V : Set B} {θ : B → κ → ℂ} {S : Set ℂ} (h : IsCutOutByHomogeneousEquations Y θ S δ V) {σ : ℂ ≃+* ℂ} (f : ∀ z ∈ S, σ z = z)
-    {a b} (u : a ∈ V) (w : b ∈ Y) (p : Orthogonal2 (fun i => σ (θ a i)) (θ b)) : b ∈ V := by
+    {a b} (u : a ∈ V) (w : b ∈ Y) (p : NonzeroScalarProportional (fun i => σ (θ a i)) (θ b)) : b ∈ V := by
   obtain ⟨T, t, rfl⟩ := h
   obtain ⟨s, -, e⟩ := p
   refine ⟨w, fun P m => ?_⟩
@@ -54,7 +54,7 @@ theorem generated_field_countable_degree_pos (h : FinitelyGeneratedOfDegree2 d K
     (IntermediateField.adjoin ℚ (range t)) L).trans (max_le ((IntermediateField.cardinalMk_adjoin_le _ _).trans
       (max_le (max_le Cardinal.mk_le_aleph0 Cardinal.mk_le_aleph0) le_rfl)) le_rfl))
   exact ⟨this, Module.finrank_pos.trans_le h2⟩
-theorem extend_field_by_bounded_elements (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (b : ContainsSpecialLinear2 R) (h : FinitelyGeneratedOfDegree2 d K) : ∃ K', FinitelyGeneratedOfDegree2 (d * A 1 R) K' ∧ K ≤ K' ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K' := by
+theorem extend_field_by_bounded_elements (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (b : ScaleAtLeast65536 R) (h : FinitelyGeneratedOfDegree2 d K) : ∃ K', FinitelyGeneratedOfDegree2 (d * A 1 R) K' ∧ K ≤ K' ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K' := by
   obtain ⟨-, -, ζ, ⟨P, p0, p1, -, p2⟩, i, e, -⟩ := fl R {z | flagWeightsSatisfy R z} b fun _ => id
   obtain ⟨m, t, L, a1, a2, a3, rfl⟩ := h
   have j : IsIntegral (IntermediateField.adjoin ℚ (range t)) ζ := i.tower_top
@@ -69,7 +69,7 @@ theorem pow_le_slot_degree_two {x y n m a : ℕ} (hDimSplit : 3 ≤ y) (h : x �
   have := Nat.one_le_pow n y (by omega)
   rw [pow_mul]
   exact (Nat.pow_le_pow_left (by rw [pow_succ]; nlinarith) m).trans (Nat.pow_le_pow_right (Nat.pow_pos (by omega)) l)
-theorem orbit_defined_by_linear_equations {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (lv : F.CanonicalHeights2) (B : D.Base M θ 𝒯) {p} (u : p ∈ D.X) : IsCutOutByHomogeneousEquations D.X θ univ 1 (relfinrank_bounds_of_orbit_card (D.level2 M) {p}) := by
+theorem orbit_defined_by_linear_equations {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (lv : F.CanonicalHeights2) (B : D.Base M θ 𝒯) {p} (u : p ∈ D.X) : IsCutOutByHomogeneousEquations D.X θ univ 1 (orbitSet (D.level2 M) {p}) := by
   obtain ⟨c, a⟩ := Function.ne_iff.1 (B.model.ne p u)
   refine ⟨_, forall_mem_range.2 fun i => coordinate_relation_degree_one (S := ⊤) (a := θ p i / θ p c) trivial i c, Set.ext fun y => ⟨?_, fun w =>
     ((B.sep p u y w.1).1 ((orthogonal_iff_forall_eval a (B.model.ne y w.1)).2 (forall_mem_range.1 w.2))).imp fun _ k => ⟨k.1, p, rfl, k.2⟩⟩⟩
@@ -77,15 +77,15 @@ theorem orbit_defined_by_linear_equations {θ : Vec2 D.n ℝ → κ → ℂ} {�
   have w := arithmeticAction_mem_of_terms lv g u
   exact ⟨w, forall_mem_range.2 ((orthogonal_iff_forall_eval a (B.model.ne _ w)).1 ((B.sep _ u _ w).2 ⟨γ, g, rfl⟩))⟩
 theorem model_orbit_defined_over_field (lv : F.CanonicalHeights2) (fr : LocalStructureStatement) (ho : HolomorphicFunctionAxioms) {r : ℕ} {θ : Fin r → Frame2 D.L D.y₀ → ℂ} {ζ} (m : ImportedModel D.L D.y₀ θ M R ζ) {p}
-    (h : Over D.L D.y₀ θ K p) : CutOutOverField2 D.L D.y₀ θ K (1 : ℕ) (relfinrank_bounds_of_orbit_card (D.level2 M) {p}) := by
+    (h : Over D.L D.y₀ θ K p) : CutOutOverField2 D.L D.y₀ θ K (1 : ℕ) (orbitSet (D.level2 M) {p}) := by
   obtain ⟨e, e0, e1, e2, -⟩ := termModel.hAuxHeight (Γ := D.level2 M) lv fr ho fun _ u => mem_level_one_of_isAut lv (isAut_unipotent_real lv u)
   obtain ⟨k, -, -, f, -⟩ := m.form
   choose φ f1 f2 using fun i => e2 _ k (f i)
-  have q : ∀ y ∈ D.X, ∀ x, x ∈ cone2 D.L D.y₀ θ {y} ↔ Orthogonal2 (fun i => φ i y) x := fun y u x =>
-    have o : ∀ G, IsAdaptedFrame2 D.L D.y₀ y G → Orthogonal2 (fun i => θ i G) fun i => φ i y := fun G g =>
+  have q : ∀ y ∈ D.X, ∀ x, x ∈ cone2 D.L D.y₀ θ {y} ↔ NonzeroScalarProportional (fun i => φ i y) x := fun y u x =>
+    have o : ∀ G, IsAdaptedFrame2 D.L D.y₀ y G → NonzeroScalarProportional (fun i => θ i G) fun i => φ i y := fun G g =>
       ⟨_, pow_ne_zero k (e0 y G g), funext fun i => (f2 i y G g).symm.trans (mul_comm _ _)⟩
     ⟨fun ⟨_, a, G, g, s⟩ => projectively_equivalent_trans (projectively_equivalent_symm (o G (a ▸ g))) s, fun s => (e1 y u).elim fun G g => ⟨y, rfl, G, g, projectively_equivalent_trans (o G g) s⟩⟩
-  have r : ∀ x : Fin r → ℂ, Orthogonal2 x x := fun x => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have r : ∀ x : Fin r → ℂ, NonzeroScalarProportional x x := fun x => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
   have n : ∀ y ∈ D.X, ∀ x ∈ cone2 D.L D.y₀ θ {y}, x ≠ 0 := fun y u x ⟨_, a, b⟩ z => m.ne ⟨_, a ▸ u, z ▸ b⟩
   have n' := fun y u => n y u _ ((q y u _).2 (r _))
   obtain ⟨c, a⟩ := Function.ne_iff.1 (n' p h.1)
@@ -102,12 +102,12 @@ theorem model_orbit_defined_over_field (lv : F.CanonicalHeights2) (fr : LocalStr
       (q y w.1 x).symm))).imp fun _ t => ⟨t.1, p, rfl, t.2⟩
 theorem exists_orbit_rep_with_bounded_span (n1 : Siegel2.F.hNPos4) (tensor2 : Siegel2.F.ModelDimensionFormula) (lv : F.CanonicalHeights2) (algRoot : CharacterizationStatement) (hOrderAux : AutomorphicClosedSetCriterion) (fr : AnalyticFrameCoordinates) (al : ThetaAlgebraicityFromTorsion) (ms : MinimalSubspaceSpanBound) {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯}
     (l : logT M R) (sd : isBoundedDatum D R) (B : D.Base M θ 𝒯) {ζ c k} (h : PureShimuraBounds2.F.optimalFinitenessBound D M θ ζ c k) (f : FinitelyGeneratedOfDegree2 d K) (z : ζ ∈ K) {p}
-    (v : IsCutOutByHomogeneousEquations D.X θ K δ (relfinrank_bounds_of_orbit_card (D.level2 M) {p})) : ∃ γ ∈ D.level2 M, SpannedByBounded (D.partner (act2 γ p)) (((c δ 1 * d) ^ k + 2) ^ A 9 R) := by
+    (v : IsCutOutByHomogeneousEquations D.X θ K δ (orbitSet (D.level2 M) {p})) : ∃ γ ∈ D.level2 M, SpannedByBounded (D.partner (act2 γ p)) (((c δ 1 * d) ^ k + 2) ^ A 9 R) := by
   have g : D.level2 M ≤ D.level2 1 := fun _ u => mem_level_one_of_isAut lv (isAut_unipotent_real lv u)
   have cl := fun W => (fr D _ g W).trans ((hOrderAux D _ g).2.1 W)
   have w := (cl _).2 ((algRoot D M _ θ 𝒯 l.1 l.2.1 B _).1 (closed_and_defined_over_univ v).1)
-  have o : p ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {p} := subset_arithmetic_saturation _ _ rfl
-  have i : ∀ Y, relfinrank_bounds_of_orbit_card (D.level2 M) Y = Y → p ∈ Y → relfinrank_bounds_of_orbit_card (D.level2 M) {p} ⊆ Y := fun Y a b _ ⟨γ, u, _, s, t⟩ => t ▸ orbit_eq_saturation.1 a γ u _ (s ▸ b)
+  have o : p ∈ orbitSet (D.level2 M) {p} := subset_arithmetic_saturation _ _ rfl
+  have i : ∀ Y, orbitSet (D.level2 M) Y = Y → p ∈ Y → orbitSet (D.level2 M) {p} ⊆ Y := fun Y a b _ ⟨γ, u, _, s, t⟩ => t ▸ orbit_eq_saturation.1 a γ u _ (s ▸ b)
   obtain ⟨-, _, -, -, h⟩ := (h _ le_rfl g _ w).2 δ d 1 K one_pos f z v
   obtain ⟨-, _, s, T, t1, t2, rfl⟩ := h _ ⟨⟨w, ⟨p, o⟩, fun Y Z a b u => (u o).imp (i Y ((cl Y).1 a).2) (i Z ((cl Z).1 b).2)⟩,
     subset_rfl, fun _ _ a b => (a.2 b).elim⟩
@@ -121,7 +121,7 @@ theorem exists_orbit_rep_with_bounded_span (n1 : Siegel2.F.hNPos4) (tensor2 : Si
   exact (n1 _ _ _ (tensor2 _ _ _ θ 𝒯 B.model).1).2.2.2.1 _ _ (s.2 ⟨⟨_, b.2.1, ⟨x, b.1, b.2.2⟩, rfl⟩,
     i _ (orbit_is_invariant_family le_rfl _) ⟨γ, u, x, ⟨b.1, b.2.2⟩, rfl⟩⟩)
 theorem coordinate_map_of_bracket_preserving (f : Fin D.n → Fin E.n) (monoElt : ∀ x y, (fun a => (ad E.L ℚ x *ᵥ y) (f a)) = ad D.L ℚ (fun a => x (f a)) *ᵥ fun a => y (f a))
-    (m : ∀ z ∈ E.X, (fun a => z (f a)) ∈ D.X) (b : ContainsSpecialLinear2 R) : ∃ α, ReducedFourVertexData R α ∧ SymplecticGrowth E D α 0 ∧ ∀ z, realMatrix α *ᵥ z + 0 = fun a => z (f a) := by
+    (m : ∀ z ∈ E.X, (fun a => z (f a)) ∈ D.X) (b : ScaleAtLeast65536 R) : ∃ α, ReducedFourVertexData R α ∧ SymplecticGrowth E D α 0 ∧ ∀ z, realMatrix α *ᵥ z + 0 = fun a => z (f a) := by
   have k : ∀ z : Vec2 E.n ℚ, (of fun a k => if f a = k then 1 else 0) *ᵥ z = fun a => z (f a) := fun z => funext fun a => by
     simp [mulVec, dotProduct]
   have k' : ∀ z, realMatrix (of fun a k => if f a = k then 1 else 0) *ᵥ z + 0 = fun a => z (f a) := fun z => funext fun a => by

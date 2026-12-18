@@ -41,26 +41,26 @@ variable [Algebra.IsPushout F K k L] [IsAlgClosed k] [hasGraphSizeBound k L] [Is
 
 variable (F) in
 theorem preservesStageValues.exists_integral_finsupp_of_red_span (hStage12 : R.preservesStageValues sp) (h : R.IsGoodReduction)
-    (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) {ι : Type} {u : ι → K} (hu : ∀ i, algebraMap K L (u i) ∈ combinedStageValue D)
+    (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) {ι : Type} {u : ι → K} (hu : ∀ i, algebraMap K L (u i) ∈ riemannRochSpace D)
     (hW : ∀ i, algebraMap K L (u i) ∈ R.W)
-    (hs : combinedStageValue (D.mapDomain sp) ≤ Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))))
-    {f : K} (hf : algebraMap K L f ∈ combinedStageValue D) (hFMemW : algebraMap K L f ∈ R.W) :
+    (hs : riemannRochSpace (D.mapDomain sp) ≤ Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))))
+    {f : K} (hf : algebraMap K L f ∈ riemannRochSpace D) (hFMemW : algebraMap K L f ∈ R.W) :
     ∃ c : ι →₀ F, (∀ i, algebraMap F L (c i) ∈ R.W) ∧ f = c.sum fun i a => a • u i := by
   classical
   obtain ⟨κ, a, ha, hSpanEq53, hli⟩ :=
     exists_linearIndependent' residueField6 fun i => R.residueMap8 (algebraMap K L (u i))
   have hon : R.HasIndependentReductions fun j => algebraMap K L (u (a j)) := ⟨fun j => hW (a j), hli⟩
-  have hSpanLe : Submodule.span k (Set.range fun j => algebraMap K L (u (a j))) ≤ combinedStageValue D :=
+  have hSpanLe : Submodule.span k (Set.range fun j => algebraMap K L (u (a j))) ≤ riemannRochSpace D :=
     Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact hu (a j))
   have : FiniteDimensional k (Submodule.span k (Set.range fun j => algebraMap K L (u (a j)))) :=
     Submodule.finiteDimensional_of_le hSpanLe
   have hres : R.reducedSubmodule (Submodule.span k (Set.range fun j => algebraMap K L (u (a j)))) =
-      combinedStageValue (D.mapDomain sp) := by
+      riemannRochSpace (D.mapDomain sp) := by
     rw [hon.residue_span_eq]
     refine le_antisymm (Submodule.span_le.mpr ?_) (hs.trans_eq hSpanEq53.symm)
     rintro _ ⟨j, rfl⟩
     exact hStage12 D _ (hu (a j))
-  have hS : Submodule.span k (Set.range fun j => algebraMap K L (u (a j))) = combinedStageValue D := by
+  have hS : Submodule.span k (Set.range fun j => algebraMap K L (u (a j))) = riemannRochSpace D := by
     refine Submodule.eq_of_le_of_finrank_eq hSpanLe ?_
     obtain ⟨t, ht⟩ := h.exists_base_element
     rw [← (ht.finite_and_finrank_reduced_submodule _).2, hres]
@@ -89,31 +89,31 @@ theorem preservesStageValues.exists_integral_finsupp_of_red_span (hStage12 : R.p
 variable (F) in
 theorem preservesStageValues.exists_integral_coeffs_of_red_span (hStage12 : R.preservesStageValues sp) (h : R.IsGoodReduction)
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) {ι : Type} [Fintype ι] {u : ι → K}
-    (hu : ∀ i, algebraMap K L (u i) ∈ combinedStageValue D) (hW : ∀ i, algebraMap K L (u i) ∈ R.W)
-    (hs : combinedStageValue (D.mapDomain sp) ≤ Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))))
-    {f : K} (hf : algebraMap K L f ∈ combinedStageValue D) (hFMemW : algebraMap K L f ∈ R.W) :
+    (hu : ∀ i, algebraMap K L (u i) ∈ riemannRochSpace D) (hW : ∀ i, algebraMap K L (u i) ∈ R.W)
+    (hs : riemannRochSpace (D.mapDomain sp) ≤ Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))))
+    {f : K} (hf : algebraMap K L f ∈ riemannRochSpace D) (hFMemW : algebraMap K L f ∈ R.W) :
     ∃ c : ι → F, (∀ i, algebraMap F L (c i) ∈ R.W) ∧ f = ∑ i, c i • u i := by
   obtain ⟨c, hc, hfc⟩ := hStage12.exists_integral_finsupp_of_red_span F h hD hu hW hs hf hFMemW
   exact ⟨c, hc, by rw [hfc, Finsupp.sum_fintype _ _ fun i => zero_smul F (u i)]⟩
 
 theorem preservesStageValues.exists_basis_with_reduced_span (hStage12 : R.preservesStageValues sp) (h : R.IsGoodReductionOver K)
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) {E : Submodule F K}
-    (hE : Submodule.span k (algebraMap K L '' (E : Set K)) = combinedStageValue D) :
+    (hE : Submodule.span k (algebraMap K L '' (E : Set K)) = riemannRochSpace D) :
     ∃ e : Basis (Fin (finrank F E)) F E, (R.HasIndependentReductions fun a => algebraMap K L (e a)) ∧
-      Submodule.span residueField6 (Set.range fun a => R.residueMap8 (algebraMap K L (e a))) = combinedStageValue (D.mapDomain sp) := by
-  have hmem : ∀ x ∈ E, algebraMap K L x ∈ combinedStageValue D := fun x hx =>
+      Submodule.span residueField6 (Set.range fun a => R.residueMap8 (algebraMap K L (e a))) = riemannRochSpace (D.mapDomain sp) := by
+  have hmem : ∀ x ∈ E, algebraMap K L x ∈ riemannRochSpace D := fun x hx =>
     hE ▸ Submodule.subset_span ⟨x, hx, rfl⟩
   have : FiniteDimensional F E := by
     let b := Basis.ofVectorSpace F E
     have hli : LinearIndependent k fun i => algebraMap K L ((b i : E) : K) :=
       linear_independent_base_change k L
         (b.linearIndependent.map' E.subtype (Submodule.ker_subtype E))
-    have hLinIndep : LinearIndependent k fun i => (⟨_, hmem _ (b i).2⟩ : combinedStageValue D) :=
-      LinearIndependent.of_comp (combinedStageValue D).subtype hli
+    have hLinIndep : LinearIndependent k fun i => (⟨_, hmem _ (b i).2⟩ : riemannRochSpace D) :=
+      LinearIndependent.of_comp (riemannRochSpace D).subtype hli
     have := hLinIndep.finite_of_isNoetherian
     exact Module.Finite.of_basis b
   obtain ⟨e, he⟩ := h.exists_basis_independent_reduction E
-  have hSpanEq53 : Submodule.span k (Set.range fun a => algebraMap K L (e a : K)) = combinedStageValue D := by
+  have hSpanEq53 : Submodule.span k (Set.range fun a => algebraMap K L (e a : K)) = riemannRochSpace D := by
     rw [← hE]
     refine le_antisymm (Submodule.span_mono ?_) (Submodule.span_le.mpr ?_)
     · rintro _ ⟨a, rfl⟩
@@ -133,11 +133,11 @@ theorem preservesStageValues.exists_basis_with_reduced_span (hStage12 : R.preser
 
 theorem preservesStageValues.reduced_span_eq_of_integral_generators (hStage12 : R.preservesStageValues sp) (h : R.IsGoodReductionOver K)
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) {E : Submodule F K}
-    (hE : Submodule.span k (algebraMap K L '' (E : Set K)) = combinedStageValue D) {ι : Type} [Fintype ι] {u : ι → K}
+    (hE : Submodule.span k (algebraMap K L '' (E : Set K)) = riemannRochSpace D) {ι : Type} [Fintype ι] {u : ι → K}
     (hu : ∀ i, u i ∈ E) (hW : ∀ i, algebraMap K L (u i) ∈ R.W)
     (hgen : ∀ f ∈ E, algebraMap K L f ∈ R.W →
       ∃ c : ι → F, (∀ i, algebraMap F L (c i) ∈ R.W) ∧ f = ∑ i, c i • u i) :
-    Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))) = combinedStageValue (D.mapDomain sp) := by
+    Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))) = riemannRochSpace (D.mapDomain sp) := by
   obtain ⟨e, he, hSpanEq53⟩ := hStage12.exists_basis_with_reduced_span h hD hE
   refine le_antisymm (Submodule.span_le.mpr ?_) ?_
   · rintro _ ⟨i, rfl⟩

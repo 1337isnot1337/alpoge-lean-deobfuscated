@@ -42,12 +42,12 @@ theorem logJacobian_eq_prod_inv : (pair2 hWitness δ).logJacobian2 ((pair2 hWitn
   · simp [h, Ne.symm h]
 
 include hT' in
-theorem quot_of_size_poly_ratio_div_pow (hC : PolyFamilyClosure) (hB : PolynomialBoundProperties) (hg : SelectedAlgebraicIndependent T η) (A B : SearchProcedure2) (m : ℕ) {g : ℕ}
+theorem quot_of_size_poly_ratio_div_pow (hC : PolyFamilyClosure) (hB : PolynomialBoundProperties) (hg : SelectedAlgebraicIndependent T η) (A B : SignedPolynomialCode) (m : ℕ) {g : ℕ}
     (hA : size A + T.length * m ≤ g) (hBs : size B ≤ g) :
     QuotOfSize2 g (pair2 hWitness δ).x (A.val (coordElem c N T η) / B.val (coordElem c N T η) / (∏ l, (etaElem hWitness hT l)⁻¹) ^ m) := by
   let vA : ℕ → MvPolynomial (Fin ((pair2 hWitness δ).M + 1)) ℤ := fun j =>
     if h : j < (pair2 hWitness δ).M + 1 then X ⟨j, h⟩ else 0
-  have hValAeval : ∀ p : SearchProcedure2, aeval (pair2 hWitness δ).x (p.val vA) = p.val (coordElem c N T η) := by
+  have hValAeval : ∀ p : SignedPolynomialCode, aeval (pair2 hWitness δ).x (p.val vA) = p.val (coordElem c N T η) := by
     intro p
     rw [← AlgHom.coe_toRingHom, ringHom_map_val]
     congr 1

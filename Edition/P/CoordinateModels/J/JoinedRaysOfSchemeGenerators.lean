@@ -71,9 +71,9 @@ theorem gram_line_family_line_family (hγ : isWindowWeight p γ) (hγ' : isWindo
   ring
 
 theorem gram_line_family_partition (hγ : isWindowWeight p γ) (hE : Uniform2 E) (a : Fin n → ℝ≥0) :
-    pairing2 (S.joinedRays γ n a E) (partitionValue W E) = EffectiveMixedShimuraModelForm.mass2 n (logIntegral p γ) a := by
+    pairing2 (S.joinedRays γ n a E) (partitionValue W E) = GrowthScaleModels.mass2 n (logIntegral p γ) a := by
   rw [inner_comm, joinedRays, (S.generator_cone_flat_polar_fixed hE).1.sum_inner_le_inner_finset_box_sum (S.top_mem2 E) fun j _ => S.cone_smul_stepLevel_succ hγ (a j) j E,
-    EffectiveMixedShimuraModelForm.mass2]
+    GrowthScaleModels.mass2]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [inner_smul_right2, S.gram_partition_generator hγ j.2 hE]
   push_cast
@@ -113,7 +113,7 @@ private theorem taggedSlot_add (hγ : isWindowWeight p γ) {χ : ZMod (p ^ n)} {
     s E E' hE, s' E E' hE]
 
 theorem line_family_shift_of_bounds (hγ : isWindowWeight p γ) (χ : ZMod (p ^ n)) {a b : Fin n → ℝ≥0}
-    (hab : ∀ m, EffectiveMixedShimuraModelForm.level2 a m ≤ EffectiveMixedShimuraModelForm.level2 b m) :
+    (hab : ∀ m, GrowthScaleModels.level2 a m ≤ GrowthScaleModels.level2 b m) :
     DigitCombination.TaggedSlotIndex χ (S.joinedRays γ n a) (S.joinedRays γ n b) := by
   classical
   let P := fun (A B : Unit × Fin n → ℝ≥0) =>
@@ -144,8 +144,8 @@ theorem line_family_le_smul_partition (hγ : isWindowWeight p γ) (le : ∀ μ, 
     rw [Subsingleton.elim a 0, S.line_family_zero, S.line_family_zero]
   set c := ∑ j, a j
   let b : Fin (n + 1) → ℝ≥0 := Pi.single (Fin.last n) c
-  have hab : ∀ m, EffectiveMixedShimuraModelForm.level2 a m ≤ EffectiveMixedShimuraModelForm.level2 b m := fun m => by
-    unfold EffectiveMixedShimuraModelForm.level2
+  have hab : ∀ m, GrowthScaleModels.level2 a m ≤ GrowthScaleModels.level2 b m := fun m => by
+    unfold GrowthScaleModels.level2
     rcases le_or_gt m n with hm | hm
     · rw [Finset.sum_eq_single (f := fun j : Fin (n + 1) => if m ≤ (j : ℕ) then b j else 0)
         (Fin.last n)

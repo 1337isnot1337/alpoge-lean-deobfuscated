@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the base and companion inputs with abelian estimates and logarithmic cotangent
-results to derive two conclusions involving exceptional cosets.
+Combines logarithmic cotangent estimates and abelian height bounds to obtain
+a finite coset decomposition and a height bound off the infinite cosets.
 -/
 
 import P.Arithmetic.L.LogCotangentSpecializationAndDescent

@@ -50,7 +50,7 @@ private lemma mem_weight_span_of_weight_difference3 {U : BranchedDomain X n} {φ
   exact Submodule.sub_mem _ (Submodule.subset_span hB) (Submodule.subset_span hB')
 
 private lemma tripleWeight_isDifference (hM : RegularFunctionFacts) {d : ℕ} {U : BranchedDomain X n} (hU : U.IsFiniteCover) {y : X → ComplexVec d}
-    {κ : X → ℝ} (hψ : U.IsLogSumOfSquares (energy y)) (hκ : U.IsDifferenceOfLogWeights κ) (v : ℤ × ℤ × ℤ) : U.IsDifferenceOfLogWeights (U.trivial_of_quartic_vanish y κ v) := by
+    {κ : X → ℝ} (hψ : U.IsLogSumOfSquares (energy y)) (hκ : U.IsDifferenceOfLogWeights κ) (v : ℤ × ℤ × ℤ) : U.IsDifferenceOfLogWeights (U.integerWeightCombination y κ v) := by
   obtain ⟨-, -, -, -, -, hz, hα, -, -⟩ := hM n X U hU
   have hα' : U.IsDifferenceOfLogWeights U.α := ⟨U.α, 0, hα, hz, (sub_zero _).symm⟩
   have hψ' : U.IsDifferenceOfLogWeights (energy y) := ⟨energy y, 0, hψ, hz, (sub_zero _).symm⟩
@@ -60,8 +60,8 @@ private lemma tripleWeight_isDifference (hM : RegularFunctionFacts) {d : ℕ} {U
 end Weights
 
 private lemma tripleWeight_nsmul {X : Type} {n d : ℕ} (U : BranchedDomain X n) (y : X → ComplexVec d) (κ : X → ℝ) (v : ℤ × ℤ × ℤ) (m : ℕ) :
-    U.trivial_of_quartic_vanish y κ ((m : ℤ) * v.1, (m : ℤ) * v.2.1, (m : ℤ) * v.2.2) = (m : ℝ) • U.trivial_of_quartic_vanish y κ v := by
-  simp only [BranchedDomain.trivial_of_quartic_vanish, Int.cast_mul, Int.cast_natCast, mul_smul, smul_add]
+    U.integerWeightCombination y κ ((m : ℤ) * v.1, (m : ℤ) * v.2.1, (m : ℤ) * v.2.2) = (m : ℝ) • U.integerWeightCombination y κ v := by
+  simp only [BranchedDomain.integerWeightCombination, Int.cast_mul, Int.cast_natCast, mul_smul, smul_add]
 
 
 private lemma iterate_fwd_diff_int_cast_div (f : ℕ → ℤ) (c : ℝ) (n m : ℕ) :
@@ -87,7 +87,7 @@ theorem core_implication : CoreImplication := by
     obtain ⟨c, hc⟩ := hcan.free
     exact ⟨κ + (c : ℝ) • U.α, (c : ℝ) • U.α, hc, bounded_weight_nat_smul2 l.hData27 hUs hCoordNondeg c,
       (add_sub_cancel_right _ _).symm⟩
-  have hUSpecialMem : U.IsDifferenceOfLogWeights (U.trivial_of_quartic_vanish y κ v) := tripleWeight_isDifference l.hData27 hUs hψ hκ v
+  have hUSpecialMem : U.IsDifferenceOfLogWeights (U.integerWeightCombination y κ v) := tripleWeight_isDifference l.hData27 hUs hψ hκ v
   obtain ⟨hVAdmissible, hChangeMono, hNonvanish, hChangeSpec⟩ := l.change (n + 1) X U V J hUSpec hUV
   have hVs : V.IsFiniteCover := hVAdmissible.1
   obtain ⟨-, -, -, -, -, -, hVCoordNondeg, -, hVRegularAux⟩ := l.hData27 (n + 1) X V hVs
@@ -95,7 +95,7 @@ theorem core_implication : CoreImplication := by
   obtain ⟨-, -, hNonvanishV, hChangeV⟩ := l.change (n + 1) X V T I hVAdmissible hWeightEq
   set g := V.genericLineDegree (logSeparationSum y)
   obtain ⟨X', _, π, e, m', he, hm', hcov, hlift, hroots, hCoverAux⟩ :=
-    deep n d ⌈2 * |g| / η⌉₊ X (Fin (M + 1)) U y b (fun i => κ + ((i : ℕ) : ℝ) • U.trivial_of_quartic_vanish y κ v) hUSpec hopen hDegreeInput
+    deep n d ⌈2 * |g| / η⌉₊ X (Fin (M + 1)) U y b (fun i => κ + ((i : ℕ) : ℝ) • U.integerWeightCombination y κ v) hUSpec hopen hDegreeInput
       hind (fun i => weight_difference_add2 l.hData27 hUs hκ (weight_difference_nat_smul l.hData27 hUs hUSpecialMem i)) η hη
   obtain ⟨hChange, -, -, -, hChangeConclusion⟩ := hChangeSpec X' π e hcov
   obtain ⟨hCoverT, -, -, -, hChangeTConclusion⟩ := hChangeV X' π e hChange
@@ -164,27 +164,27 @@ theorem core_implication : CoreImplication := by
     beta_reduce
     have hb := hCoverAux ⟨m, by omega⟩
     simp only at hb
-    have hSpecialNonvanishing : U.IsAdmissibleFunction (U.trivial_of_quartic_vanish y κ v) := mem_weight_span_of_weight_difference3 hUSpecialMem
+    have hSpecialNonvanishing : U.IsAdmissibleFunction (U.integerWeightCombination y κ v) := mem_weight_span_of_weight_difference3 hUSpecialMem
     have hAlphaBound : V.IsAdmissibleFunction ((m : ℝ) • V.α) := Submodule.smul_mem _ _ (Submodule.subset_span hVCoordNondeg)
-    have hβ : V.IsAdmissibleFunction (U.trivial_of_quartic_vanish y κ v - V.α) :=
+    have hβ : V.IsAdmissibleFunction (U.integerWeightCombination y κ v - V.α) :=
       Submodule.sub_mem _ (hNonvanish _ hSpecialNonvanishing) (Submodule.subset_span hVCoordNondeg)
-    have hmul := (lawExists (n + 1) X X' V π e ((m : ℝ) • V.α) (U.trivial_of_quartic_vanish y κ v - V.α) h m hVAdmissible hChange hAlphaBound hβ hh
+    have hmul := (lawExists (n + 1) X X' V π e ((m : ℝ) • V.α) (U.integerWeightCombination y κ v - V.α) h m hVAdmissible hChange hAlphaBound hβ hh
       hhSpec).2
     rw [← smul_add, add_sub_cancel] at hmul
-    have hcont : ContinuousOn (((m : ℝ) • U.trivial_of_quartic_vanish y κ v) ∘ π) (π ⁻¹' U.Ω) :=
+    have hcont : ContinuousOn (((m : ℝ) • U.integerWeightCombination y κ v) ∘ π) (π ⁻¹' U.Ω) :=
       ((hRegularAux _ (Submodule.smul_mem _ _ hSpecialNonvanishing)).1.comp hcov.1.continuousOn fun _ hx => hx)
     rw [(hChangeConclusion _ hcont).2.2.1] at hmul
     have hsub := hcan.bounded ((m : ℤ) * v.1, (m : ℤ) * v.2.1, (m : ℤ) * v.2.2) X' π e hcov hlift
     rw [tripleWeight_nsmul] at hsub
     obtain ⟨hPullUAdmissible, -, -, -, -, hPullUAux, -⟩ := l.cover (n + 1) X X' U π e hUs hcov
-    have hSumNonvanishing : U.IsAdmissibleFunction (κ + (m : ℝ) • U.trivial_of_quartic_vanish y κ v) :=
+    have hSumNonvanishing : U.IsAdmissibleFunction (κ + (m : ℝ) • U.integerWeightCombination y κ v) :=
       Submodule.add_mem _ (mem_weight_span_of_weight_difference3 hκ) (Submodule.smul_mem _ _ hSpecialNonvanishing)
     have := ((l.chartAux (n + 1) X' (U.pull π) hPullUAdmissible).2 _ (hPullUAux _ hSumNonvanishing)).2.1
     have hle : dim ((V.pull π).bergmanSpaceWithPotential ((m : ℝ) • (V.pull π).α)) ≤
-        dim ((U.pull π).boundedStepPoints ((κ + (m : ℝ) • U.trivial_of_quartic_vanish y κ v) ∘ π)) :=
+        dim ((U.pull π).boundedStepPoints ((κ + (m : ℝ) • U.integerWeightCombination y κ v) ∘ π)) :=
       hmul.trans (dim_le_of_subset hsub)
     have hle' : ((n + 1).factorial * dim ((V.pull π).bergmanSpaceWithPotential ((m : ℝ) • (V.pull π).α)) : ℝ) ≤
-        e * (U.volume3 (κ + (m : ℝ) • U.trivial_of_quartic_vanish y κ v - (1 / 2 : ℝ) • energy y) + η) :=
+        e * (U.volume3 (κ + (m : ℝ) • U.integerWeightCombination y κ v - (1 / 2 : ℝ) • energy y) + η) :=
       le_trans (by gcongr) hb
     rw [Int.cast_natCast, ← mul_div_assoc, div_le_iff₀ hePosReal]
     linarith

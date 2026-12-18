@@ -58,9 +58,9 @@ theorem exists_uniform_bound2 : IsGrowthBound := by
   obtain ⟨S, hS⟩ : ∃ S, S = ∑ i : Fin d, (a + G i + d * G i) := ⟨_, rfl⟩
   rw [← hS]
   show F ((j : ℕ) + 1) ∈ _ ∧ F ((j : ℕ) + 1) ∈ _
-  have u : ∀ y : JetCoeffIndex K n ι, y ∈ weightAtMost p (fun _ : ι => n) K 1 (c : ℝ) →
+  have u : ∀ y : UniformCoordPolynomial K n ι, y ∈ weightAtMost p (fun _ : ι => n) K 1 (c : ℝ) →
       y ∈ weightAtMost p (fun _ : ι => n) K 1 ((1 * c : ℕ) : ℝ) := fun y hy => by simpa using hy
-  obtain ⟨B, hB⟩ : ∃ B : ℕ → Fin d → JetCoeffIndex K n ι, B = fun (j' : ℕ) (i : Fin d) =>
+  obtain ⟨B, hB⟩ : ∃ B : ℕ → Fin d → UniformCoordPolynomial K n ι, B = fun (j' : ℕ) (i : Fin d) =>
       if (i : ℕ) < j' then ℓ i ^ (a + G i) * ∏ i' ∈ univ.erase i, w i' ^ G i else h i ^ a := ⟨_, rfl⟩
   have hF : ∀ j' : ℕ, F j' = g * ∏ i, B j' i := fun j' => by subst hB; rfl
   have hEraseSum : ∀ i : Fin d, ∑ _i' ∈ univ.erase i, G i * 1 ≤ d * G i := fun i => by
@@ -137,7 +137,7 @@ theorem exists_uniform_bound2 : IsGrowthBound := by
     rw [hx, add_pow, mul_sum]
     refine Submodule.sum_mem _ fun m hm => ?_
     have hmN : m ≤ N := Nat.lt_succ_iff.1 (mem_range.1 hm)
-    rw [show R * W * ((t j * h j) ^ m * (w j * v j) ^ (N - m) * ((N.choose m : ℕ) : JetCoeffIndex K n ι)) =
+    rw [show R * W * ((t j * h j) ^ m * (w j * v j) ^ (N - m) * ((N.choose m : ℕ) : UniformCoordPolynomial K n ι)) =
       N.choose m • (R * W * ((t j * h j) ^ m * (w j * v j) ^ (N - m))) by rw [nsmul_eq_mul]; ring]
     refine nsmul_mem ?_ _
     have hwv : w j * v j ∈ weightAtMost p (fun _ : ι => n) K 1 (((1 + 1) * c : ℕ) : ℝ) :=

@@ -62,7 +62,7 @@ theorem main_step_implication_holds : mainStepImplication := by
     · obtain ⟨m, hm0, hmi⟩ := exists_denominator_integral3 h; exact ⟨m, hm0, fun _ => hmi⟩
     · exact ⟨1, one_pos, fun h' => absurd h' h⟩
   choose hInvol hDenomPos3 hIntegralBound9 using hClearDenom
-  obtain ⟨P, hP, hDiffDvd⟩ : ∃ P : ℕ, 0 < P ∧ ∀ b ∈ mem_roots_map_of_eval_eq_zero δ₀, ∀ b' ∈ mem_roots_map_of_eval_eq_zero δ₀, hInvol (b - b')⁻¹ ∣ P := by
+  obtain ⟨P, hP, hDiffDvd⟩ : ∃ P : ℕ, 0 < P ∧ ∀ b ∈ minpolyRootSet δ₀, ∀ b' ∈ minpolyRootSet δ₀, hInvol (b - b')⁻¹ ∣ P := by
     refine ⟨∏ b ∈ ((minpoly ℚ δ₀).rootSet_finite ℂ).toFinset,
       ∏ b' ∈ ((minpoly ℚ δ₀).rootSet_finite ℂ).toFinset, hInvol (b - b')⁻¹,
       Finset.prod_pos fun b _ => Finset.prod_pos fun b' _ => hDenomPos3 _, fun b hb b' hb' => ?_⟩
@@ -79,7 +79,7 @@ theorem main_step_implication_holds : mainStepImplication := by
     exact hNotDvd _ (dvd_mul_of_dvd_left (dvd_mul_right _ _) _) ((Nat.Prime.dvd_factorial hqp).2 (by omega))
   have hOneRestr : One w (IntermediateField.adjoin ℚ {ζ}) := ⟨hw.1, fun a ha => hw.2 a
     ((le_sup_left : IntermediateField.adjoin ℚ {ζ} ≤
-      IntermediateField.adjoin ℚ {ζ} ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀)) ha)⟩
+      IntermediateField.adjoin ℚ {ζ} ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀)) ha)⟩
   have hSigmaFixZeta : w.σ ζ = ζ := fixes_field_of_one hOneRestr ζ (IntermediateField.mem_adjoin_simple_self ℚ ζ)
   obtain ⟨e, rfl, hEProp⟩ := hE q w (by omega) hw.1 hSigmaFixZeta
   have hFInst := hF q e hEProp (by omega)
@@ -88,9 +88,9 @@ theorem main_step_implication_holds : mainStepImplication := by
     refine ⟨e.cm x hX (sd_eq_zero_of_admissible hm), ⟨d₀, Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd hqp).2
       (hNotDvd d₀ (dvd_mul_of_dvd_left (dvd_mul_left _ _) _))), hd₀, hDeltaMem, δ₀⁻¹, hHomInv, Matrix.nonsing_inv_mul _ hu,
       Matrix.mul_nonsing_inv _ hu, fun i j => ⟨den_mul_eq_one3 _ (hDenDvd i j).1, den_mul_eq_one3 _ (hDenDvd j i).2⟩⟩, hFixX, wt, hwt,
-      fun b hb => ⟨fun ε hε => hw.2 b ((le_sup_right : IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) ≤
-        IntermediateField.adjoin ℚ {ζ} ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀))
-          (IntermediateField.subset_adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) hb)) ε hε, fun b' hb' hlt => ?_⟩⟩
+      fun b hb => ⟨fun ε hε => hw.2 b ((le_sup_right : IntermediateField.adjoin ℚ (minpolyRootSet δ₀) ≤
+        IntermediateField.adjoin ℚ {ζ} ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀))
+          (IntermediateField.subset_adjoin ℚ (minpolyRootSet δ₀) hb)) ε hε, fun b' hb' hlt => ?_⟩⟩
     by_cases hEq33 : b = b'
     · rw [hEq33]
     · exfalso

@@ -11,7 +11,7 @@ open MeasureTheory Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory MetricCone CompleteCATZeroSpace NumberField AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory MetricCone CompleteCATZeroSpace NumberField AuxiliaryTheory.GrowthScaleModels
 
 structure LocalExpansionData where
   F : Type
@@ -33,8 +33,8 @@ abbrev pairConsistencyIndicator : Type := Pair A.F
 def dim : ℝ := Module.finrank ℚ A.F
 abbrev upper_companion (P : A.pairConsistencyIndicator) := A.A₀.res P.1
 abbrev reduce2 (P : A.pairConsistencyIndicator) : A.M.Sub Unit →o (A.upper_companion P).M.Sub Unit := A.B.red P
-abbrev restrictValue (P : A.pairConsistencyIndicator) (y : A.M.F) : (A.upper_companion P).M.F := A.B.restrictValue P y
-abbrev bracket2 (q : Nat.Primes) : IndexSet (A.M.Sub Unit) := A.B.pl q
+abbrev reduceFiltration (P : A.pairConsistencyIndicator) (y : A.M.F) : (A.upper_companion P).M.F := A.B.reduceFiltration P y
+abbrev bracket2 (q : Nat.Primes) : FiltrationPlace (A.M.Sub Unit) := A.B.pl q
 abbrev X (q : Nat.Primes) := A.B.X q
 abbrev Generated (S : A.M.Sub Unit) : Prop := A.B.toEquivariantModel.Generated S
 def isFiniteBasic (y : A.M.F) : Prop := (Set.range y.step).Finite ∧ ∀ a, A.Generated (y.step a)
@@ -46,7 +46,7 @@ def localFiltrationValue (q : Nat.Primes) (n : A.X q) (y : A.M.F) : ℝ := A.D y
 
 theorem mass2 : A.M.mass2 = 1 := A.B.mass
 theorem one_le_dim2 : 1 ≤ A.dim := Nat.one_le_cast.2 Module.finrank_pos
-theorem dim_red (P : A.pairConsistencyIndicator) (S : A.M.Sub Unit) : FiniteRankModel.size2 (M := (A.upper_companion P).M) (A.reduce2 P S) = FiniteRankModel.size2 S := A.B.dim_red P S
+theorem dim_red (P : A.pairConsistencyIndicator) (S : A.M.Sub Unit) : FiniteRankModel.relativeDimension (M := (A.upper_companion P).M) (A.reduce2 P S) = FiniteRankModel.relativeDimension S := A.B.dim_red P S
 theorem reduction_top (P : A.pairConsistencyIndicator) : A.reduce2 P ⊤ = ⊤ := A.B.reduction_top P
 theorem map_renaming_eq_action (P : A.pairConsistencyIndicator) (g : finiteRenamingGroup) (S : A.M.Sub Unit) : A.reduce2 P (A.actOnSub g S) = ((A.upper_companion P).act.hom g).app Unit (A.reduce2 P S) :=
   A.B.map_renaming_eq_action P g Unit S
@@ -57,23 +57,23 @@ theorem deg_bot : A.indexWeight ⊥ = 0 := by
 theorem score_nonpos_of_limit_norm_zero {S : A.M.Sub Unit} (h : A.Generated S) : A.indexWeight S ≤ 0 := A.dg.nonpos S h
 theorem deg_action_of_generated (g : finiteRenamingGroup) {S : A.M.Sub Unit} (h : A.Generated S) : A.indexWeight (A.actOnSub g S) = A.indexWeight S := A.dg.act g S h
 theorem height_smul_origin_fixed (ℓ) (g : finiteRenamingGroup) (n : A.X ℓ) :
-    (A.bracket2 ℓ).volume3 (g • n) = (A.bracket2 ℓ).volume3 n ∧ g • (ImportedChain.o : A.X ℓ) = ImportedChain.o :=
-  ⟨(A.B.localAction ℓ).volume3 g n.pt.2, (A.B.localAction ℓ).actOnChains_origin g⟩
+    (A.bracket2 ℓ).relativeVolume (g • n) = (A.bracket2 ℓ).relativeVolume n ∧ g • (IntegrableChain.o : A.X ℓ) = IntegrableChain.o :=
+  ⟨(A.B.localAction ℓ).relativeVolume_app g n.pt.2, (A.B.localAction ℓ).actOnChains_origin g⟩
 private theorem lub_map_modular_action_of_finite_range (ℓ) (g : finiteRenamingGroup) {y : A.M.F} (hy : (Set.range y.step).Finite) :
-    (A.bracket2 ℓ).lubMap (A.toEquivariantModel.modularAction g y) = (A.B.localAction ℓ).actOnChains g ((A.bracket2 ℓ).lubMap y) := by
-  have hy' : (Set.range (A.toEquivariantModel.modularAction g y).step).Finite :=
+    (A.bracket2 ℓ).filtrationLift (A.toEquivariantModel.actOn g y) = (A.B.localAction ℓ).actOnChains g ((A.bracket2 ℓ).filtrationLift y) := by
+  have hy' : (Set.range (A.toEquivariantModel.actOn g y).step).Finite :=
     (hy.image ((A.act2.hom g).app Unit)).subset (Set.range_subset_iff.2 fun a => ⟨_, ⟨a, rfl⟩, rfl⟩)
   have hC : ∀ S, (A.bracket2 ℓ).placeImage S ∈ (A.bracket2 ℓ).T.C Unit := fun S => ((A.bracket2 ℓ).pure S).1
-  refine ImportedChain.ext (Subtype.ext ((A.B.localAction ℓ).app_isLUB_eq g (fun β => (A.bracket2 ℓ).T.tensorPow_mem _ _ (hC _))
-    ((A.bracket2 ℓ).T.closure3 _ ((A.bracket2 ℓ).lubMap y).pt.2) ((A.bracket2 ℓ).T.closure3 _ ((A.bracket2 ℓ).lubMap _).pt.2) ((A.bracket2 ℓ).lubMapSpec y hy) ?_))
+  refine IntegrableChain.ext (Subtype.ext ((A.B.localAction ℓ).app_isLUB_eq g (fun β => (A.bracket2 ℓ).T.scale_mem _ _ (hC _))
+    ((A.bracket2 ℓ).T.lattice_le_closed _ ((A.bracket2 ℓ).filtrationLift y).pt.2) ((A.bracket2 ℓ).T.lattice_le_closed _ ((A.bracket2 ℓ).filtrationLift _).pt.2) ((A.bracket2 ℓ).filtrationLift_isLUB y hy) ?_))
   simp only [(A.B.localAction ℓ).scale2 g _ _ (hC _)]
-  simpa only [← A.B.embeddingEq, A.B.actionCompat, EquivariantModel.actOn_step] using (A.bracket2 ℓ).lubMapSpec _ hy'
+  simpa only [← A.B.embeddingEq, A.B.actionCompat, EquivariantModel.actOn_step] using (A.bracket2 ℓ).filtrationLift_isLUB _ hy'
 theorem placeData_actOn (ℓ) (g : finiteRenamingGroup) (y z : A.M.F) (n : A.X ℓ) :
-    (A.bracket2 ℓ).nu2 (A.toEquivariantModel.modularAction g y) = g • (A.bracket2 ℓ).nu2 y ∧
-    (A.bracket2 ℓ).b (A.toEquivariantModel.modularAction g z) (g • n) = (A.bracket2 ℓ).b z n := by
-  have key := (A.bracket2 ℓ).center_equivariant _ ((A.B.localAction ℓ).isometry_actOnChains g) (A.toEquivariantModel.modularAction g)
+    (A.bracket2 ℓ).centeredLift (A.toEquivariantModel.actOn g y) = g • (A.bracket2 ℓ).centeredLift y ∧
+    (A.bracket2 ℓ).b (A.toEquivariantModel.actOn g z) (g • n) = (A.bracket2 ℓ).b z n := by
+  have key := (A.bracket2 ℓ).centeredLift_equivariant _ ((A.B.localAction ℓ).isometry_actOnChains g) (A.toEquivariantModel.actOn g)
     (A.toEquivariantModel.isometry_actOn g).continuous (A.toEquivariantModel.actOn_smul g)
-    (fun y => by rw [Filtration2.center2, Filtration2.center2, A.toEquivariantModel.degree_actOn, A.toEquivariantModel.actOn_shift])
+    (fun y => by rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, A.toEquivariantModel.firstMoment_actOn, A.toEquivariantModel.actOn_shift])
     fun _ hy => A.lub_map_modular_action_of_finite_range ℓ g hy
   exact ⟨(key y n).1, (key z n).2⟩
 
@@ -106,7 +106,7 @@ theorem isFiniteBasic.truncate2 (h : A.isFiniteBasic y) (a : ℝ≥0) : A.isFini
   h.of_step_range_subset fun b => by rw [Filtration2.step_truncate]; split_ifs <;> simp
 theorem isFiniteBasic.discretize (h : A.isFiniteBasic y) {δ : ℝ} (θ : ℝ) (hδ : 0 < δ) : A.isFiniteBasic (y.discretize δ θ hδ) :=
   h.of_step_range_subset fun _ => .inr (.inr ⟨_, rfl⟩)
-theorem isFiniteBasic.modularAction (h : A.isFiniteBasic y) (g : finiteRenamingGroup) : A.isFiniteBasic (A.toEquivariantModel.modularAction g y) :=
+theorem isFiniteBasic.modularAction (h : A.isFiniteBasic y) (g : finiteRenamingGroup) : A.isFiniteBasic (A.toEquivariantModel.actOn g y) :=
   ⟨(h.1.image ((A.act2.hom g).app Unit)).subset (Set.range_subset_iff.2 fun a => ⟨_, ⟨a, rfl⟩, rfl⟩),
     fun a => generated_action g (h.2 a)⟩
 theorem isFiniteBasic.box (h : A.isFiniteBasic y) (h' : A.isFiniteBasic z) : A.isFiniteBasic (y ⊞₂ z) :=
@@ -115,27 +115,27 @@ theorem isFiniteBasic.box (h : A.isFiniteBasic y) (h' : A.isFiniteBasic z) : A.i
 
 section Reduction
 variable (P : A.pairConsistencyIndicator)
-theorem step_reduce (y : A.M.F) (a : ℝ) : (A.restrictValue P y).step a = A.reduce2 P (y.step a) := rfl
-theorem reduce_smul (ξ : ℝ≥0) (y : A.M.F) : A.restrictValue P (ξ • y) = ξ • A.restrictValue P y := Filtration2.map_smul2 _ _ _ ξ y
-theorem reduce_translate (y : A.M.F) (c : ℝ) : A.restrictValue P (y.translate2 c) = (A.restrictValue P y).translate2 c := rfl
-theorem reduce_truncate (y : A.M.F) (a : ℝ≥0) : A.restrictValue P (y.truncate2 a) = (A.restrictValue P y).truncate2 a :=
+theorem step_reduce (y : A.M.F) (a : ℝ) : (A.reduceFiltration P y).step a = A.reduce2 P (y.step a) := rfl
+theorem reduce_smul (ξ : ℝ≥0) (y : A.M.F) : A.reduceFiltration P (ξ • y) = ξ • A.reduceFiltration P y := Filtration2.map_smul2 _ _ _ ξ y
+theorem reduce_translate (y : A.M.F) (c : ℝ) : A.reduceFiltration P (y.translate2 c) = (A.reduceFiltration P y).translate2 c := rfl
+theorem reduce_truncate (y : A.M.F) (a : ℝ≥0) : A.reduceFiltration P (y.truncate2 a) = (A.reduceFiltration P y).truncate2 a :=
   Filtration2.map_truncate _ _ _ a y
 theorem reduce_discretize (y : A.M.F) {δ : ℝ} (θ : ℝ) (hδ : 0 < δ) :
-    A.restrictValue P (y.discretize δ θ hδ) = (A.restrictValue P y).discretize δ θ hδ := rfl
-theorem reduce_action (g : finiteRenamingGroup) (y : A.M.F) : A.restrictValue P (A.toEquivariantModel.modularAction g y) = (A.upper_companion P).modularAction g (A.restrictValue P y) :=
+    A.reduceFiltration P (y.discretize δ θ hδ) = (A.reduceFiltration P y).discretize δ θ hδ := rfl
+theorem reduce_action (g : finiteRenamingGroup) (y : A.M.F) : A.reduceFiltration P (A.toEquivariantModel.actOn g y) = (A.upper_companion P).actOn g (A.reduceFiltration P y) :=
   Filtration2.ext (funext fun a => A.map_renaming_eq_action P g (y.step a))
-theorem reduce_indicator (S : A.M.Sub Unit) : A.restrictValue P (Filtration2.indicator2 S) = Filtration2.indicator2 (A.reduce2 P S) := Filtration2.map_indicator _ _ _ S
-theorem measure_reduce (y : A.M.F) : (A.restrictValue P y).extendedGroupLaw = y.extendedGroupLaw := Filtration2.distribution_map _ _ _ y
-theorem degree_reduce (y : A.M.F) : (A.restrictValue P y).mean2 = y.mean2 := Filtration2.degree_map2 _ _ _ y
-theorem norm_reduce (y : A.M.F) : norm2 (A.restrictValue P y) = norm2 y := (Filtration2.inner_le_map_and_norm_map _ _ _ y y).2
-theorem lipschitz_reduce : LipschitzWith 1 (A.restrictValue P) := Filtration2.lipschitz_map _ (A.dim_red P) (A.reduction_top P)
-theorem inner_le_inner_reduce (y z : A.M.F) : pairing2 y z ≤ pairing2 (A.restrictValue P y) (A.restrictValue P z) := (Filtration2.inner_le_map_and_norm_map _ _ _ y z).1
-theorem bounded_by_reduce {y : A.M.F} {R : ℕ} (h : LocalModels.IsIntegerStep y R) : LocalModels.IsIntegerStep (A.restrictValue P y) R :=
+theorem reduce_indicator (S : A.M.Sub Unit) : A.reduceFiltration P (Filtration2.indicator2 S) = Filtration2.indicator2 (A.reduce2 P S) := Filtration2.map_indicator _ _ _ S
+theorem measure_reduce (y : A.M.F) : (A.reduceFiltration P y).marginalMeasure = y.marginalMeasure := Filtration2.distribution_map _ _ _ y
+theorem degree_reduce (y : A.M.F) : (A.reduceFiltration P y).firstMoment = y.firstMoment := Filtration2.firstMoment_map2 _ _ _ y
+theorem norm_reduce (y : A.M.F) : norm2 (A.reduceFiltration P y) = norm2 y := (Filtration2.inner_le_map_and_norm_map _ _ _ y y).2
+theorem lipschitz_reduce : LipschitzWith 1 (A.reduceFiltration P) := Filtration2.lipschitz_map _ (A.dim_red P) (A.reduction_top P)
+theorem inner_le_inner_reduce (y z : A.M.F) : pairing2 y z ≤ pairing2 (A.reduceFiltration P y) (A.reduceFiltration P z) := (Filtration2.inner_le_map_and_norm_map _ _ _ y z).1
+theorem bounded_by_reduce {y : A.M.F} {R : ℕ} (h : LocalModels.IsIntegerStep y R) : LocalModels.IsIntegerStep (A.reduceFiltration P y) R :=
   ⟨fun a => congrArg (A.reduce2 P) (h.1 a), (congrArg (A.reduce2 P) h.2.1).trans (A.reduction_top P),
     (congrArg (A.reduce2 P) h.2.2).trans (Filtration2.map_bot_of_val_eq _ (A.dim_red P))⟩
 
 
-theorem reduce_filtration_extension (y : A.A₀.M.F) : A.restrictValue P (A.B.extendFiltration y) = A.A₀.restrictValue P.1 y := Filtration2.ext (funext fun _ => A.B.red_ext P _)
+theorem reduce_filtration_extension (y : A.A₀.M.F) : A.reduceFiltration P (A.B.extendFiltration y) = A.A₀.reduceFiltration P.1 y := Filtration2.ext (funext fun _ => A.B.red_ext P _)
 end Reduction
 
 section Height
@@ -157,7 +157,7 @@ theorem D_boolIndicator {S : A.M.Sub Unit} : A.D (Filtration2.indicator2 S) = -A
     · rw [Filtration2.step_indicator_of_one_lt S h₁, A.deg_bot, Set.indicator_of_notMem fun h => h.2.not_gt h₁]
   rw [D, e, integral_indicator_const _ measurableSet_Ioc]
   simp
-theorem D_modularAction (g : finiteRenamingGroup) (h : A.isFiniteBasic y) : A.D (A.toEquivariantModel.modularAction g y) = A.D y := by
+theorem D_modularAction (g : finiteRenamingGroup) (h : A.isFiniteBasic y) : A.D (A.toEquivariantModel.actOn g y) = A.D y := by
   simp only [D, indexWeight, EquivariantModel.actOn_step, A.dg.act g _ (h.2 _)]
 theorem D_smul_translate (ξ : ℝ≥0) (c : ℝ) (y : A.M.F) : A.D ((ξ • y).translate2 c) = ξ * A.D y := by
   have shift : A.D ((ξ • y).translate2 c) = A.D (ξ • y) :=

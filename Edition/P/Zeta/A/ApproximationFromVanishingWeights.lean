@@ -90,9 +90,9 @@ theorem hasApprox_of_vanishing_weights {w : ZeroEstimates.Setup2} {sc : Infinite
   have hExtendedSizeParams : SizeParams sc.ω S sc.n (fun _ : (Fin N × Fin k × Fin M) × Fin (r + 1) × D => q) :=
     fun _ => ⟨hq, hEventually17⟩
   have hSizeParams : SizeParams sc.ω S sc.n (fun _ : Fin N × Fin k × Fin M => q) := fun _ => ⟨hq, hEventually17⟩
-  have hGeneralTermLeOne : ∀ (g : ℤ → ℕ) (j : ℕ) (μ : ℝ), WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
+  have hGeneralTermLeOne : ∀ (g : ℤ → ℕ) (j : ℕ) (μ : ℝ), WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
     intro g j μ
-    unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
     split_ifs <;> simp
   have hIndexedTermLeOne : ∀ (β : Fin N × Fin k × Fin M) (j : ℕ) (μ : ℝ), profile2 f h η β j μ ≤ 1 :=
     fun β j μ => hGeneralTermLeOne _ j μ

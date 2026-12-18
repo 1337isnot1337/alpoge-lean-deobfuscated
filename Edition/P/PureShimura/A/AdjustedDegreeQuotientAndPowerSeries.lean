@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -142,4 +142,4 @@ theorem adjusted_degree_power_series_lift (w : boundedFiberWitnesses) (el : lift
     show C.comp (i.comp (i₀.comp j)) = τ.comp (PowerSeries.C.comp j) from RingHom.ext fun c => (t1 _).symm] at this
   exact ((hOrderAux _ N a m a' m' κ _ _ x x' Γ).1 _ τ).2.2
     (fun r d => by simpa using p_dvd_map_of_p_dvd ϑ.symm.toRingHom (isSaturated_mvPowerSeries_map ((liftData_id_of_local o).hom_isSaturated u') _ d)) pa.1 this)
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

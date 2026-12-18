@@ -20,7 +20,7 @@ def HasLocalDeformation (V : Set (Vec2 D.n ℝ)) (p : Vec2 D.n ℝ) (v : SquareM
 def PointCountHypotheses (V : Set (Vec2 D.n ℝ)) (T : ℝ) (p : Vec2 D.n ℝ) (v : SquareMatrix D.n ℤ) : Prop :=
   p ∈ V ∧ D.PreservesPeriodFlag (v.map (Int.cast : ℤ → ℂ)) p ∧ ∀ i j, |(v i j : ℝ)| ≤ T
 def tripleNormLimit (a : D.NilpotentConeData) (B : ℝ) (s : Set (Vec2 D.n ℝ)) : Set (Vec2 D.n ℝ) := {y | ∃ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) ∧ ∃ x ∈ s,
-  D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y ∧ ‖y + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)‖ ≤ B}
+  D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y ∧ ‖y + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)‖ ≤ B}
 def point2 (g : SquareMatrix D.n ℂ) (x : Vec2 D.n ℝ) : Vec2 D.n ℝ := Classical.epsilon fun y => movesTo D g x y
 theorem hyPos : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
 
@@ -65,7 +65,7 @@ theorem arithmetic_action_preserves_curve (relfinrank_bounds_of_orbit_card : Ada
 variable {a : D.NilpotentConeData} {k M : ℕ} {ξ : Fin k → Vec2 D.n ℂ} (hξ : ∀ i, D.pm x₀ *ᵥ ξ i = ξ i) {r : ℝ} {V : Set (Vec2 D.n ℝ)}
 include hξ
 theorem translate_iff {p : (Fin a.m → ℂ) × (Fin k → ℂ)} (t : movesTo D (G a ξ p) x₀ y₁) (z : Fin a.m → ℂ) (y : Vec2 D.n ℝ) :
-    D.shift_invariant_of_le (a.coordVal z) y₁ y ↔ movesTo D (G a ξ ((z, 0) + p)) x₀ y := by
+    D.IsAdjointDomainShift (a.coordVal z) y₁ y ↔ movesTo D (G a ξ ((z, 0) + p)) x₀ y := by
   rw [G_add_eq_mul a ξ idealUnit]
   exact (((idealUnit D).2.2 x₀ h₀).2.2.2 _ _ (isAutomorphism_sliceMap a idealUnit h₀ hξ p) t).2.1 _ _ (isAutomorphism_e2_combo a idealUnit z)
 
@@ -107,8 +107,8 @@ theorem conj_invariant_of_kernel {v : SquareMatrix D.n ℤ} {s : Fin (a.m + k) �
 variable (relfinrank_bounds_of_orbit_card : AdaptedValuationEstimates) (hM : 0 < M) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (hV : Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) V) {η : ℝ}
   (hEtaPos : 0 < η) {Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → κ → ℂ}
   (hAnalytic2 : AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ ball (D.co D.y₀ x₀) η))
-  (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
-    Siegel2.Orthogonal2 (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
+  (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y →
+    Siegel2.NonzeroScalarProportional (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
 include relfinrank_bounds_of_orbit_card hEtaPos in
 theorem energy {W : Set (Vec2 D.n ℝ)} (hW : W ∈ 𝓝[D.X] x₀) : ∃ (ψ : (Fin k → ℂ) → Vec2 D.n ℂ) (r : ℝ), 0 < r ∧ ∀ u ∈ ball 0 r,
     AnalyticAt ℂ ψ u ∧ ψ u ∈ ball (D.co D.y₀ x₀) η ∧ ∃ x ∈ W, movesTo D (G a ξ (0, u)) x₀ x ∧ D.co D.y₀ x = ψ u := by
@@ -176,7 +176,7 @@ theorem chart2 : ∃ r₁ : ℝ, 0 < r₁ ∧ ∀ r : ℝ, 0 < r → r < r₁ �
     exact hQ y t.1 _ (by rw [e1, e2]; exact this)
 
 omit hξ
-theorem compare_of_coordinate_dependence (h0 : GermCountingHypothesis) (sl : LocalUnipotentChart) (B : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ s ∈ 𝓝[D.X] x₀, SubringCounting ε (PointCountHypotheses V) (HasLocalDeformation V) (tripleNormLimit a B s) := by
+theorem exists_nhdsWithin_subringCounting (h0 : GermCountingHypothesis) (sl : LocalUnipotentChart) (B : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ s ∈ 𝓝[D.X] x₀, SubringCounting ε (PointCountHypotheses V) (HasLocalDeformation V) (tripleNormLimit a B s) := by
   classical
   obtain ⟨k, ξ, hξ, s1, O, hO, s2⟩ := sl D a x₀ h₀
   replace s1 : ∀ O ∈ 𝓝 0, {x | ∃ p ∈ O, movesTo D (G a ξ p) x₀ x} ∈ 𝓝[D.X] x₀ := s1
@@ -198,7 +198,7 @@ theorem compare_of_coordinate_dependence (h0 : GermCountingHypothesis) (sl : Loc
     (∃ x, movesTo D (G a ξ ((-fun j => I * (t j : ℂ), 0) + P M r ζ)) x₀ x) ∧ movesTo D (G a ξ (P M r ζ)) x₀ (point2 (G a ξ (P M r ζ)) x₀) ∧
       ‖point2 (G a ξ (P M r ζ)) x₀ + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)‖ ≤ B}
   have sub : 𝔉 ⊆ {ζ | (∀ j, 0 ≤ (ζ j).im) ∧ ‖(P M r ζ).2‖ < r} :=
-    fun ζ ⟨t, ht, e, _⟩ => ⟨fun j => ((box hM e hrPos5 r1.2.2.le ht).1 j).1, (controlled_approx_of_same_point hM e).2⟩
+    fun ζ ⟨t, ht, e, _⟩ => ⟨fun j => ((box hM e hrPos5 r1.2.2.le ht).1 j).1, (norm_coords_le_and_snd_lt_of_norm_add_lt hM e).2⟩
   obtain ⟨C, hC⟩ := h0 _ (Finset.univ.sup fun l => (R l).totalDegree) (Fin D.n × Fin D.n)
     ((Fin D.n × Fin D.n) ⊕ (Fin D.n × Fin D.n)) ((Fin D.n × Fin D.n) ⊕ Fin k) (Fin n) (Fin n) F 𝔉 1
     (fun ζ ⟨t, ht, e, _⟩ => (box hM e hrPos5 r1.2.2.le ht).1) (fun q hq => hFProp q (closure_mono (Set.image_mono sub) hq)) ε hε
@@ -231,7 +231,7 @@ theorem compare_of_coordinate_dependence (h0 : GermCountingHypothesis) (sl : Loc
     (fun l => Finset.le_sup (f := fun l => (R l).totalDegree) (Finset.mem_univ l))
     (fun p hp => by
       obtain ⟨t, ht, e, -, w, -⟩ := hS' hp
-      exact ⟨hS' hp, (hE p).2 ((hFBound _ _ (box hM e hrPos5 r1.2.2.le ht).2.2.2 (controlled_approx_of_same_point hM e).2 w).1 (hS2 p hp).1),
+      exact ⟨hS' hp, (hE p).2 ((hFBound _ _ (box hM e hrPos5 r1.2.2.le ht).2.2.2 (norm_coords_le_and_snd_lt_of_norm_add_lt hM e).2 w).1 (hS2 p hp).1),
         (hModelIff (v _) w).2 (hS2 p hp).2.1, fun e => ((hS2 p hp).2.2 _ _).trans hT'⟩)
     (fun p' hp' => ⟨_, key (v _) (hS2 p' hp').2.2⟩)
     (by
@@ -244,7 +244,7 @@ theorem compare_of_coordinate_dependence (h0 : GermCountingHypothesis) (sl : Loc
     (Q := fun d ζ => DefiningMatrices F (fun i j => if i = j then 1 else 0) ζ ∧ IsTranslationBound R d ζ) w (ev.mono fun ζ e' =>
       ⟨fun w' => injective_affineChart r hM (add_left_cancel (s2 _ (hδ (mem_ball_zero_iff.2 (e'.trans r1.2.1))) _
         (hδ (mem_ball_zero_iff.2 (e.trans r1.2.1))) x ((translate_iff idealUnit h₀ hξ w' _ x).1 ((translate_iff idealUnit h₀ hξ w _ x).2 u)) u)),
-      fun d y w' q => ⟨(hFBound _ _ (box hM e' hrPos5 r1.2.2.le ht).2.2.2 (controlled_approx_of_same_point hM e').2 w').2 ((hE ζ).1 q.1), (hRelIff _ w').1 q.2⟩⟩) hG⟩
+      fun d y w' q => ⟨(hFBound _ _ (box hM e' hrPos5 r1.2.2.le ht).2.2.2 (norm_coords_le_and_snd_lt_of_norm_add_lt hM e').2 w').2 ((hE ζ).1 q.1), (hRelIff _ w').1 q.2⟩⟩) hG⟩
 
 omit idealUnit h₀ relfinrank_bounds_of_orbit_card hM hV hEtaPos hAnalytic2 hUniform14
 theorem count2 : DefinabilityImpliesCounting := fun h0 _ idealUnit relfinrank_bounds_of_orbit_card sl hSl hUniform14 D M κ _ θ 𝒯 hM h3 b a V ε hV hε => by
@@ -255,7 +255,7 @@ theorem count2 : DefinabilityImpliesCounting := fun h0 _ idealUnit relfinrank_bo
     (fun _ _ h k => h.of_subset_union k fun _ ⟨t, ht, x, m, w⟩ => m.imp (fun m => ⟨t, ht, x, m, w⟩) fun m => ⟨t, ht, x, m, w⟩)
     fun x hx => by
       obtain ⟨η, hEtaPos, Θ, hAnalytic2, m⟩ := hUniform14 D M κ θ 𝒯 hM h3 b a x hx
-      obtain ⟨s, hs, h⟩ := compare_of_coordinate_dependence idealUnit (a.hCompact2.2 hx) relfinrank_bounds_of_orbit_card hM hV hEtaPos hAnalytic2 m h0 sl B hε
+      obtain ⟨s, hs, h⟩ := exists_nhdsWithin_subringCounting idealUnit (a.hCompact2.2 hx) relfinrank_bounds_of_orbit_card hM hV hEtaPos hAnalytic2 m h0 sl B hε
       exact ⟨s, nhdsWithin_mono _ a.hCompact2.2 hs, h⟩
   exact ⟨C, fun T S v hT hS => hC T S v hT fun p hp => ⟨hB (hS p hp).2.1, (hS p hp).1, (hS p hp).2.2⟩⟩
 

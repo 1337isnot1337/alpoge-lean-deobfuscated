@@ -1,7 +1,9 @@
 /- Reading edition
-Establishes an arithmetic error-budget bound and pointwise locality and
-renaming-commutation identities to prove the scale-compatibility and small-shift
-properties for the unit sublattice.
+Establishes an arithmetic error-budget bound and pointwise locality and renaming-commutation
+identities to prove the scale-compatibility and small-shift properties for the unit sublattice.
+Names left unchanged: `hErrorEq` binds a level equation in one proof and a chain spacing
+equation in another. `gTransfer` and `gShear` bind renaming group elements, not
+numeric multipliers.
 -/
 
 import P.ExplicitBounds.E.ExtendedWeightGramComparison
@@ -10,18 +12,18 @@ import P.ExplicitBounds.M.MultiShearRenamingAndInvariance
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
-open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore
+open ArithmeticCore.G (WittCoordinateIndex PairedCoordinateIndex)
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
   {K : ScaleParameters d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
 
-private theorem stepScale_error_budget_le (h : K.NumericalBounds3) {ℓ N X₀ extra2 : ℝ} (hN : 1 ≤ N)
-    (hEllLe3 : ℓ ≤ K.chainSpacing) (hXNonneg2 : 0 ≤ X₀)
-    (hSpacingBound : K.chainSpacing * X₀ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2) (hExtraNonneg : 0 ≤ extra2)
-    (hExtraLe : extra2 ≤ N * (K.Q * K.lambdaScale)) :
-    ℓ * (N * K.levelLambdaDivPow 50 * X₀ + K.levelLambdaDivPow 60 * (extra2 + 2 * (N * K.levelLambdaDivPow 50)) + 1) ≤
+private theorem stepScale_error_budget_le (h : K.ScaleInequalities) {ℓ N X₀ extra : ℝ} (hN : 1 ≤ N)
+    (hEllLe : ℓ ≤ K.chainSpacing) (hXNonneg : 0 ≤ X₀)
+    (hSpacingBound : K.chainSpacing * X₀ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2) (hExtraNonneg : 0 ≤ extra)
+    (hExtraLe : extra ≤ N * (K.Q * K.lambdaScale)) :
+    ℓ * (N * K.levelLambdaDivPow 50 * X₀ + K.levelLambdaDivPow 60 * (extra + 2 * (N * K.levelLambdaDivPow 50)) + 1) ≤
       N * ((K.levelLambdaDivPow 9 - 2 * K.levelLambdaDivPow 10) * K.lambdaScale * K.J) := by
   have hParamLower := h.j_pos
   have hLamBound := h.lambda_pos
@@ -35,19 +37,19 @@ private theorem stepScale_error_budget_le (h : K.NumericalBounds3) {ℓ N X₀ e
   have hScaleSixtyNonneg := (h.scaled_lambda_pos 60).le
   have b₁ : ℓ * (N * K.levelLambdaDivPow 50 * X₀) ≤ K.levelLambdaDivPow 42 * P / 2 := by
     have hX : ℓ * X₀ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2 :=
-      (mul_le_mul_of_nonneg_right hEllLe3 hXNonneg2).trans hSpacingBound
+      (mul_le_mul_of_nonneg_right hEllLe hXNonneg).trans hSpacingBound
     calc ℓ * (N * K.levelLambdaDivPow 50 * X₀) = N * K.levelLambdaDivPow 50 * (ℓ * X₀) := by ring
       _ ≤ N * K.levelLambdaDivPow 50 * ((K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2) :=
         mul_le_mul_of_nonneg_left hX (mul_nonneg hNNonneg hScaleFiftyNonneg)
       _ = K.levelLambdaDivPow 42 * P / 2 := by rw [← hQPowScaleEq]; ring
-  have b₂ : ℓ * (K.levelLambdaDivPow 60 * (extra2 + 2 * (N * K.levelLambdaDivPow 50))) ≤ K.levelLambdaDivPow 42 * P := by
+  have b₂ : ℓ * (K.levelLambdaDivPow 60 * (extra + 2 * (N * K.levelLambdaDivPow 50))) ≤ K.levelLambdaDivPow 42 * P := by
     have hScaleLe3 : K.levelLambdaDivPow 50 ≤ K.lambdaScale := K.scaled_lambda_zero ▸ h.scaled_lambda_antitone (by norm_num)
     have hQAddTwoLePow : (K.Q : ℝ) + 2 ≤ (K.Q : ℝ) ^ 31 := by
       have := h.hundred_mul_q_pow_le_real (i := 1) (j := 31) (by norm_num)
       linarith [h.one_le_q_real, pow_one (K.Q : ℝ)]
-    calc ℓ * (K.levelLambdaDivPow 60 * (extra2 + 2 * (N * K.levelLambdaDivPow 50)))
+    calc ℓ * (K.levelLambdaDivPow 60 * (extra + 2 * (N * K.levelLambdaDivPow 50)))
         ≤ K.chainSpacing * (K.levelLambdaDivPow 60 * (N * (K.Q * K.lambdaScale) + 2 * (N * K.lambdaScale))) :=
-          mul_le_mul hEllLe3 (mul_le_mul_of_nonneg_left (by nlinarith) hScaleSixtyNonneg)
+          mul_le_mul hEllLe (mul_le_mul_of_nonneg_left (by nlinarith) hScaleSixtyNonneg)
             (mul_nonneg hScaleSixtyNonneg (add_nonneg hExtraNonneg (mul_nonneg zero_le_two (mul_nonneg hNNonneg hScaleFiftyNonneg))))
             h.chain_spacing_pos.le
       _ = K.levelLambdaDivPow 73 * ((K.Q : ℝ) + 2) * P := by
@@ -60,7 +62,7 @@ private theorem stepScale_error_budget_le (h : K.NumericalBounds3) {ℓ N X₀ e
     have h1 : 1 ≤ K.levelLambdaDivPow 42 * N * K.lambdaScale :=
       one_le_mul_of_one_le_of_one_le
         (one_le_mul_of_one_le_of_one_le (h.one_le_scaled_lambda (by norm_num)) hN) h.one_le_lambda
-    calc ℓ ≤ K.J := hEllLe3.trans hScaleLeJ
+    calc ℓ ≤ K.J := hEllLe.trans hScaleLeJ
       _ ≤ K.levelLambdaDivPow 42 * N * K.lambdaScale * K.J := le_mul_of_one_le_left hParamLower.le h1
       _ = K.levelLambdaDivPow 42 * P := by ring
   have hm : 2 * K.levelLambdaDivPow 10 + 3 * K.levelLambdaDivPow 42 ≤ K.levelLambdaDivPow 9 := by
@@ -81,30 +83,30 @@ private theorem loc_comp_fin_tuple {σ : Type} [Finite σ] (Z : σ → IntRandom
   (PrimeCoordinates.Loc.stack hDataZ).comp f
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem survives_apply_pointwise (z : ι → ℤ) (E : IsPlaneNorm dep → IntRandomVariable) (α : IsPlaneNorm dep) (ω : SampleDomain) :
-    G.survives dep z E α ω = G.survives dep z (fun α' => E α' ω) α := by
+private theorem shearCoordinates_apply_pointwise (z : ι → ℤ) (E : PairedCoordinateIndex dep → IntRandomVariable) (α : PairedCoordinateIndex dep) (ω : SampleDomain) :
+    G.shearCoordinates dep z E α ω = G.shearCoordinates dep z (fun α' => E α' ω) α := by
   rcases α with ⟨β, _ | _⟩ <;> rfl
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem survives_eq_pointwise (z : ι → ℤ) (E : IsPlaneNorm dep → IntRandomVariable) :
-    G.survives dep z E = fun α ω => G.survives dep z (fun α' => E α' ω) α :=
-  funext₂ (survives_apply_pointwise z E)
+private theorem shearCoordinates_eq_pointwise (z : ι → ℤ) (E : PairedCoordinateIndex dep → IntRandomVariable) :
+    G.shearCoordinates dep z E = fun α ω => G.shearCoordinates dep z (fun α' => E α' ω) α :=
+  funext₂ (shearCoordinates_apply_pointwise z E)
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem renameFamily_survives (g : finiteRenamingGroup) (z : ι → ℤ) (E : IsPlaneNorm dep → IntRandomVariable) :
-    renameFamily g (G.survives dep z E) = G.survives dep z (renameFamily g E) := by
+private theorem renameFamily_shearCoordinates (g : finiteRenamingGroup) (z : ι → ℤ) (E : PairedCoordinateIndex dep → IntRandomVariable) :
+    renameFamily g (G.shearCoordinates dep z E) = G.shearCoordinates dep z (renameFamily g E) := by
   funext α
   rcases α with ⟨β, _ | _⟩ <;> rfl
 
 namespace PrimeStepConditions
 variable {R : ChainFrame K dep τ} {q : Nat.Primes} {m : ℕ}
 
-theorem unitSublattice_scale_compat (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
-    hasWeightedLowerBound K q (R.scaledBasePoint q m) R.eventual_base_mem (extendedFrameSize K dep ∘ endpointIndex K dep τ) := by
+theorem unitSublattice_scale_compat (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
+    hasWeightedLowerBound K q (R.scaledBasePoint q m) R.endpointFrame (extendedFrameSize K dep ∘ endpointIndex K dep τ) := by
   intro N s t y hN hst hy
   have hLogQNonneg := Real.log_natCast_nonneg (q : ℕ)
   have hℓ : 0 ≤ (m : ℝ) * Real.log (q : ℕ) := mul_nonneg m.cast_nonneg hLogQNonneg
-  have hEllLe3 : (m : ℝ) * Real.log (q : ℕ) ≤ K.chainSpacing := hg.hi.trans (by linarith [h.scaleWidthBound.1])
+  have hEllLe : (m : ℝ) * Real.log (q : ℕ) ≤ K.chainSpacing := hg.hi.trans (by linarith [h.scaleWidthBound.1])
   obtain ⟨a, haLower, hAUpper, haBound2, hASpec⟩ :=
     exists_extended_wt_gram_lower_bound h hs N s t (m * Real.log (q : ℕ)) hst hg.lo
   have hya : K.representsWeights R.Z a y (N * K.levelLambdaDivPow 50) 10 (K.Q ^ 10) :=
@@ -118,10 +120,10 @@ theorem unitSublattice_scale_compat (h : K.NumericalBounds3) (hs : DepthWeightBo
     omega
   have hip := (abs_le.1 (hya.distance_gram_and_norm_bounds h hCoordEstimate R.baseRepresents le_rfl (by norm_num) hc).2.1).1
   have hPlaceAux := ((A.pl q).inner_le_busemann y ((m : ℝ≥0) • R.y₀)).1
-  rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hPlaceAux
-  have hLevelEstimate := stepScale_error_budget_le h (Nat.one_le_cast.2 hN) hEllLe3 (X₀ := TowerApproximation2.coefficientDistance K.level
+  rw [Filtration2.centerByFirstMoment_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hPlaceAux
+  have hLevelEstimate := stepScale_error_budget_le h (Nat.one_le_cast.2 hN) hEllLe (X₀ := TowerApproximation2.coefficientDistance K.level
       (baseWeight2 K dep τ) 0)
-    (Real.sqrt_nonneg _) (stepScale_mul_gramNorm_chainWeight_le h hs) (extra2 := TowerApproximation2.coefficientDistance
+    (Real.sqrt_nonneg _) (chainSpacing_mul_gramNorm_baseWeight2_le h hs) (extra := TowerApproximation2.coefficientDistance
         K.level a 0)
     (Real.sqrt_nonneg _) haBound2
   have := mul_le_mul_of_nonneg_left hPlaceAux hLogQNonneg
@@ -129,46 +131,46 @@ theorem unitSublattice_scale_compat (h : K.NumericalBounds3) (hs : DepthWeightBo
   unfold ChainFrame.scaledBasePoint
   linarith
 
-theorem unitSublattice_small_shifts (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
-    hasSmallShiftMoves K q (fun l => m * chainLength2 K τ l) (R.scaledBasePoint q m) R.eventual_base_mem := by
-  obtain ⟨-, -, -, -, hEval, -, -, -, -, hCompAux, hComp, -, -, -, -, -, -, -, -, -, -, -, -, hLocal2,
-    locComp, -, -, -, -, -⟩ := coupling_laws_hold
+theorem unitSublattice_small_shifts (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
+    hasSmallShiftMoves K q (fun l => m * chainLength2 K τ l) (R.scaledBasePoint q m) R.endpointFrame := by
+  obtain ⟨-, -, -, -, hEval, -, -, -, -, hDisagreeRename, hComp, -, -, -, -, -, -, -, -, -, -, -, -, hDisagreeSymm,
+    hDisagreeTrans, -, -, -, -, -⟩ := coupling_laws_hold
   rintro z ⟨y, hy, rfl⟩
-  obtain ⟨multiplier, hDegBound, hLocal⟩ := hg.has_transfer_move h hs
+  obtain ⟨gTransfer, hTransferApprox, hTransferDist⟩ := hg.has_transfer_move h hs
   have hDataZ : ∀ α, Loc (R.Z α) := R.hCoordFamily.1
   have hπ := h.pi_lower_bounds.1
-  have hFalseSlotMap : separatedShearIndices (fun β : SignedDigitExpansion dep => (.inr (β, false) : ExtendedFrameIndex K dep))
+  have hFalseSlotMap : separatedShearIndices (fun β : WittCoordinateIndex dep => (.inr (β, false) : ExtendedFrameIndex K dep))
       fun β => .inr (β, true) :=
     ⟨fun β β' h => by simpa using h, fun β β' h => by simp at h⟩
-  have hPairs2 : ∀ β : SignedDigitExpansion dep, |((y (G.SignedDigitExpansion.slot β) : ℤ) : ℝ)| *
+  have hPairs : ∀ β : WittCoordinateIndex dep, |((y (G.WittCoordinateIndex.slot β) : ℤ) : ℝ)| *
       Real.exp (extendedFrameSize K dep (.inr (β, true)) + K.scaleSq) ≤
         Real.exp (extendedFrameSize K dep (.inr (β, false))) := by
     intro β
-    calc |((y (G.SignedDigitExpansion.slot β) : ℤ) : ℝ)| * Real.exp (K.scaleSq + K.scaleSq)
+    calc |((y (G.WittCoordinateIndex.slot β) : ℤ) : ℝ)| * Real.exp (K.scaleSq + K.scaleSq)
         ≤ Real.exp (K.J / (K.Q : ℝ) ^ 12) * Real.exp (K.scaleSq + K.scaleSq) :=
           mul_le_mul_of_nonneg_right (hy _) (Real.exp_pos _).le
       _ = Real.exp (K.J / (K.Q : ℝ) ^ 12 + 2 * K.scaleSq) := by rw [← Real.exp_add]; ring_nf
-      _ ≤ Real.exp K.errorTerm := Real.exp_le_exp.2 h.scaleWidthBound.2.2.2.1
-  obtain ⟨digitMultiplier, hDigitMultiplier⟩ := h.exists_renaming_approx_multiShear (fun β =>
-      y (G.SignedDigitExpansion.slot β)) hFalseSlotMap
-    hs.cardLe R.hCoordFamily hPairs2
-  change FamilyDisagreementBound _ (transformFrame (initialShear K dep y) R.Z) _ at hDigitMultiplier
-  have hBaseApprox : FamilyDisagreementBound (renameFamily digitMultiplier (R.Z ∘ Sum.inl)) (R.Z ∘ Sum.inl) (K.π / 4) := by
-    have := hEval _ _ _ hDigitMultiplier fun (x : ChainPosition K dep) v => v (.inl x)
+      _ ≤ Real.exp K.chainStart := Real.exp_le_exp.2 h.scaleWidthBound.2.2.2.1
+  obtain ⟨gShear, hShearApprox⟩ := h.exists_renaming_approx_multiShear (fun β =>
+      y (G.WittCoordinateIndex.slot β)) hFalseSlotMap
+    hs.cardLe R.hCoordFamily hPairs
+  change FamilyDisagreementBound _ (transformFrame (initialShear K dep y) R.Z) _ at hShearApprox
+  have hBaseApprox : FamilyDisagreementBound (renameFamily gShear (R.Z ∘ Sum.inl)) (R.Z ∘ Sum.inl) (K.π / 4) := by
+    have := hEval _ _ _ hShearApprox fun (x : ChainPosition K dep) v => v (.inl x)
     simp only [transformFrame, baseShear_inl] at this
     exact this
-  have hSmulDistBound : dist (digitMultiplier • R.scaledBasePoint q m) (R.scaledBasePoint q m) ≤ m * (3 * K.levelLambdaDivPow 60) :=
-    hg.base_point_displacement_le h hs digitMultiplier (hBaseApprox.trans (by linarith))
-  refine ⟨multiplier⁻¹ * digitMultiplier * multiplier, ?_, ?_⟩
+  have hSmulDistBound : dist (gShear • R.scaledBasePoint q m) (R.scaledBasePoint q m) ≤ m * (3 * K.levelLambdaDivPow 60) :=
+    hg.base_point_displacement_le h hs gShear (hBaseApprox.trans (by linarith))
+  refine ⟨gTransfer⁻¹ * gShear * gTransfer, ?_, ?_⟩
   ·
     set Λ := R.scaledBasePoint q m
-    have hdist : dist ((multiplier⁻¹ * digitMultiplier * multiplier) • Λ) Λ ≤ 2 * dist (multiplier • Λ) Λ +
-        dist (digitMultiplier • Λ) Λ := by
-      calc dist ((multiplier⁻¹ * digitMultiplier * multiplier) • Λ) Λ = dist (digitMultiplier • multiplier • Λ) (multiplier • Λ) := by
-            rw [mul_smul, mul_smul, ← _root_.dist_smul multiplier, smul_inv_smul]
-        _ ≤ dist (digitMultiplier • multiplier • Λ) (digitMultiplier • Λ) + dist (digitMultiplier • Λ) Λ + dist Λ (multiplier • Λ) :=
+    have hdist : dist ((gTransfer⁻¹ * gShear * gTransfer) • Λ) Λ ≤ 2 * dist (gTransfer • Λ) Λ +
+        dist (gShear • Λ) Λ := by
+      calc dist ((gTransfer⁻¹ * gShear * gTransfer) • Λ) Λ = dist (gShear • gTransfer • Λ) (gTransfer • Λ) := by
+            rw [mul_smul, mul_smul, ← _root_.dist_smul gTransfer, smul_inv_smul]
+        _ ≤ dist (gShear • gTransfer • Λ) (gShear • Λ) + dist (gShear • Λ) Λ + dist Λ (gTransfer • Λ) :=
             dist_triangle4 _ _ _ _
-        _ = 2 * dist (multiplier • Λ) Λ + dist (digitMultiplier • Λ) Λ := by
+        _ = 2 * dist (gTransfer • Λ) Λ + dist (gShear • Λ) Λ := by
             rw [_root_.dist_smul, dist_comm Λ]; ring
     have hMLogQLeScale : (m : ℝ) * Real.log (q : ℕ) ≤ K.chainSpacing :=
       hg.hi.trans (by linarith [h.scaleWidthBound.1])
@@ -183,7 +185,7 @@ theorem unitSublattice_small_shifts (h : K.NumericalBounds3) (hs : DepthWeightBo
     have hB : 0 ≤ 4 * ((K.Q : ℝ) ^ 2 * K.lambdaScale) + 3 * K.levelLambdaDivPow 60 :=
       add_nonneg (mul_nonneg (by norm_num) (mul_nonneg (h.q_pow_pos 2).le h.lambda_pos.le))
         (mul_nonneg (by norm_num) (h.scaled_lambda_pos 60).le)
-    calc Real.log (q : ℕ) * dist ((multiplier⁻¹ * digitMultiplier * multiplier) • Λ) Λ
+    calc Real.log (q : ℕ) * dist ((gTransfer⁻¹ * gShear * gTransfer) • Λ) Λ
         ≤ Real.log (q : ℕ) * (2 * (m * (2 * (K.Q : ℝ) ^ 2 * K.lambdaScale)) +
             m * (3 * K.levelLambdaDivPow 60)) :=
           mul_le_mul_of_nonneg_left (hdist.trans (by linarith)) (Real.log_natCast_nonneg _)
@@ -197,51 +199,51 @@ theorem unitSublattice_small_shifts (h : K.NumericalBounds3) (hs : DepthWeightBo
           mul_le_mul_of_nonneg_right (by linarith [h.scaled_lambda_pos 11]) h.j_pos.le
   ·
     set u : ℤ := ((q : ℕ) : ℤ) ^ m with hu
-    have hTranslatedApprox : FamilyDisagreementBound (renameFamily multiplier R.eventual_base_mem)
+    have hTranslatedApprox : FamilyDisagreementBound (renameFamily gTransfer R.endpointFrame)
         (fun α ω => chainPrefixTransform K dep τ u (fun α' => R.Z α' ω) (endpointIndex K dep τ α)) (K.π / 4) :=
-      hEval _ _ _ hDegBound fun α v => v (endpointIndex K dep τ α)
-    have hScaledBaseLocal : ∀ α, Loc (renameFamily multiplier R.eventual_base_mem α) := fun α => (hDataZ _).rename2 multiplier
+      hEval _ _ _ hTransferApprox fun α v => v (endpointIndex K dep τ α)
+    have hScaledBaseLocal : ∀ α, Loc (renameFamily gTransfer R.endpointFrame α) := fun α => (hDataZ _).rename2 gTransfer
     have hTranslatedLocal : ∀ α, Loc ((fun α ω => chainPrefixTransform K dep τ u (fun α' => R.Z α' ω)
-        (endpointIndex K dep τ α) : IsPlaneNorm dep → IntRandomVariable) α) :=
+        (endpointIndex K dep τ α) : PairedCoordinateIndex dep → IntRandomVariable) α) :=
       fun α => loc_comp_fin_tuple R.Z hDataZ fun v => chainPrefixTransform K dep τ u v (endpointIndex K dep τ α)
-    have E2 := hCompAux _ _ _ digitMultiplier hScaledBaseLocal hTranslatedLocal hTranslatedApprox
-    have hScaledTranslatedApprox : FamilyDisagreementBound (renameFamily digitMultiplier
+    have E2 := hDisagreeRename _ _ _ gShear hScaledBaseLocal hTranslatedLocal hTranslatedApprox
+    have hScaledTranslatedApprox : FamilyDisagreementBound (renameFamily gShear
         fun α ω => chainPrefixTransform K dep τ u (fun α' => R.Z α' ω) (endpointIndex K dep τ α))
         (fun α ω => chainPrefixTransform K dep τ u (initialShear K dep y fun α' => R.Z α' ω) (endpointIndex K dep τ α))
         (K.π / 4) :=
-      hEval _ _ _ hDigitMultiplier fun α v => chainPrefixTransform K dep τ u v (endpointIndex K dep τ α)
+      hEval _ _ _ hShearApprox fun α v => chainPrefixTransform K dep τ u v (endpointIndex K dep τ α)
     have hTranslatedCopiesEq : (fun α (ω : SampleDomain) => chainPrefixTransform K dep τ u (initialShear K dep y fun α' => R.Z α' ω)
           (endpointIndex K dep τ α)) =
-        G.survives dep (fun l => y l * ((q : ℕ) : ℤ) ^ (m * chainLength2 K τ l))
+        G.shearCoordinates dep (fun l => y l * ((q : ℕ) : ℤ) ^ (m * chainLength2 K τ l))
           (fun α ω => chainPrefixTransform K dep τ u (fun α' => R.Z α' ω) (endpointIndex K dep τ α)) := by
       funext α ω
-      rw [survives_apply_pointwise]
+      rw [shearCoordinates_apply_pointwise]
       simp only [pow_mul, ← hu]
       exact congrFun (transfer_comp_baseShear_embed hs u y fun α' => R.Z α' ω) α
     rw [hTranslatedCopiesEq] at hScaledTranslatedApprox
-    have E6 := hEval _ _ _ (hLocal2 _ _ _ hTranslatedApprox) fun α v =>
-      G.survives dep (fun l => y l * ((q : ℕ) : ℤ) ^ (m * chainLength2 K τ l)) v α
-    rw [← survives_eq_pointwise, ← survives_eq_pointwise] at E6
-    have T := locComp _ _ _ _ _ (locComp _ _ _ _ _ E2 hScaledTranslatedApprox) E6
-    have hDoubleScaledLocal : ∀ α, Loc (renameFamily digitMultiplier (renameFamily multiplier R.eventual_base_mem) α) :=
-        fun α => ((hDataZ _).rename2 multiplier).rename2 digitMultiplier
-    have hWeightedDigitsLocal : ∀ α, Loc (G.survives dep (fun l => y l * ((q : ℕ) : ℤ) ^ (m * chainLength2 K τ l))
-        (renameFamily multiplier R.eventual_base_mem) α) := by
+    have E6 := hEval _ _ _ (hDisagreeSymm _ _ _ hTranslatedApprox) fun α v =>
+      G.shearCoordinates dep (fun l => y l * ((q : ℕ) : ℤ) ^ (m * chainLength2 K τ l)) v α
+    rw [← shearCoordinates_eq_pointwise, ← shearCoordinates_eq_pointwise] at E6
+    have T := hDisagreeTrans _ _ _ _ _ (hDisagreeTrans _ _ _ _ _ E2 hScaledTranslatedApprox) E6
+    have hDoubleScaledLocal : ∀ α, Loc (renameFamily gShear (renameFamily gTransfer R.endpointFrame) α) :=
+        fun α => ((hDataZ _).rename2 gTransfer).rename2 gShear
+    have hWeightedDigitsLocal : ∀ α, Loc (G.shearCoordinates dep (fun l => y l * ((q : ℕ) : ℤ) ^ (m * chainLength2 K τ l))
+        (renameFamily gTransfer R.endpointFrame) α) := by
       intro α
-      rw [survives_eq_pointwise]
-      exact loc_comp_fin_tuple (renameFamily multiplier R.eventual_base_mem) hScaledBaseLocal fun v =>
-        G.survives dep (fun l => y l * ((q : ℕ) : ℤ) ^ (m * chainLength2 K τ l)) v α
-    have E7 := hCompAux _ _ _ multiplier⁻¹ hDoubleScaledLocal hWeightedDigitsLocal T
-    have hInv : renameFamily multiplier⁻¹ (renameFamily multiplier R.eventual_base_mem) = R.eventual_base_mem := by
+      rw [shearCoordinates_eq_pointwise]
+      exact loc_comp_fin_tuple (renameFamily gTransfer R.endpointFrame) hScaledBaseLocal fun v =>
+        G.shearCoordinates dep (fun l => y l * ((q : ℕ) : ℤ) ^ (m * chainLength2 K τ l)) v α
+    have E7 := hDisagreeRename _ _ _ gTransfer⁻¹ hDoubleScaledLocal hWeightedDigitsLocal T
+    have hInv : renameFamily gTransfer⁻¹ (renameFamily gTransfer R.endpointFrame) = R.endpointFrame := by
       rw [← hComp, inv_mul_cancel]
       rfl
-    have hH : renameFamily (multiplier⁻¹ * digitMultiplier * multiplier) R.eventual_base_mem =
-        renameFamily multiplier⁻¹ (renameFamily digitMultiplier (renameFamily multiplier
-        R.eventual_base_mem)) := by
+    have hH : renameFamily (gTransfer⁻¹ * gShear * gTransfer) R.endpointFrame =
+        renameFamily gTransfer⁻¹ (renameFamily gShear (renameFamily gTransfer
+        R.endpointFrame)) := by
       rw [hComp, hComp]
-    rw [renameFamily_survives, hInv, ← hH] at E7
+    rw [renameFamily_shearCoordinates, hInv, ← hH] at E7
     exact E7.trans (by linarith)
 
 end PrimeStepConditions
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

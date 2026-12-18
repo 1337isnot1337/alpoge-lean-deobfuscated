@@ -31,7 +31,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone CompleteCATZero
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem gluingChainConditions_of_le {w : Quantitative2.Setup2 L} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet} {c c' : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {p₀ : Place2 L}
+theorem gluingChainConditions_of_le {w : Quantitative2.Setup2 L} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet} {c c' : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {p₀ : Place2 L}
     {component2 : ℕ → (L ≃ₐ[ℚ] L)} (hc : c ≤ c') (h : GluingChainConditions w G c' sc g p₀ component2) : GluingChainConditions w G c sc g p₀ component2 := by
   have hT : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
   obtain ⟨⟨⟨⟨he, hInvBetaLeTau⟩, hW⟩, hW2⟩, h2, h3, h4, h5, h6, h7, hAuxBound, hGrowth, hAux⟩ := h
@@ -161,7 +161,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 theorem gram_minor_to_chain_transfer (hH : Quantitative2.BandApproximantExists L) : ∀ k : ℕ, ∃ c cF : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
     ∀ (m r : ℕ) (F : ℕ → ZeroDensityData2.DepthProfile L), 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n → 1 ≤ r → (r : ℝ) ≤ E.Z ^ 3 →
       E.IsBoundedIncrementSequence m r F → ∀ hExtension6 : ℕ, cF ≤ hExtension6 → ∀ (K : GluedChainSetup E m r F hExtension6) (j : Fin 2),
-      pairing2 (E.S.reduce2 (gatheredMinorSum E.ℛ K.G K.C.weight3)) (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω))) - (E.Z ^ k)⁻¹ / 3 ≤ pairing2 (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) (K.g j • (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)))) := by
+      pairing2 (E.S.reduce2 (gatheredMinorSum E.ℛ K.G K.C.weight3)) (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω))) - (E.Z ^ k)⁻¹ / 3 ≤ pairing2 (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) (K.g j • (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)))) := by
   intro k
   obtain ⟨c₀, hc₀⟩ := ZetaTheory.SmallDigitFold.exists_rectangle_perturbation_bound hH
   obtain ⟨cBound, hb⟩ := ZetaTheory.SmallDigitFold.chain_endpoint_dist_le (L := L) c₀
@@ -187,8 +187,8 @@ theorem gram_minor_to_chain_transfer (hH : Quantitative2.BandApproximantExists L
     have hir : i ≤ r := K.n_eq ▸ hi
     exact ZetaTheory.BandProfile.boundedProfile_on_of_admissible E ⟨F, ⟨hch.1, fun j hj => hch.2.1 j (by omega),
       fun j hj => hch.2.2 j (by omega)⟩, rfl⟩
-  have hXm : ∀ i < K.G.n, (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.modulus_eq_step_mul_succ2 i) (K.G.X i)).mean2 = 0 ∧
-      norm2 (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.modulus_eq_step_mul_succ2 i) (K.G.X i)) ≤ E.Z := by
+  have hXm : ∀ i < K.G.n, (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.stepModulus i) (K.G.X i)).mean2 = 0 ∧
+      norm2 (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.stepModulus i) (K.G.X i)) ≤ E.Z := by
     intro i hi
     have hu := ZeroEstimates.Field.ChainGluingData.LiftCoords.DigitShift2.nondegenerate_coord6 K.G hi
     have ht := K.pairModel_property (K.G.n - i) (Nat.sub_le _ _)
@@ -196,8 +196,8 @@ theorem gram_minor_to_chain_transfer (hH : Quantitative2.BandApproximantExists L
     refine ⟨InFixedPolar.mean2 (E.ℛ.outputNode _ ht ha hu), MinorToChainHelpers.le_of_sq_le_sq_of_nonneg (normOf_nonneg _) hZPos ?_⟩
     exact hFirst m _ _ _ ⟨hm1, hmn, hmPos, hWeights _ (Nat.sub_le _ _), ha⟩ hu
   have hStepBound : ∀ i < K.G.n, (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.M i)
-      (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M i) (K.G.hundred_le_lam i ω))).mean2 = 0 ∧
-      norm2 (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.M i) (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M i) (K.G.hundred_le_lam i ω))) ≤ E.Z := by
+      (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M i) (K.G.largeRecursionAtLevel i ω))).mean2 = 0 ∧
+      norm2 (E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.M i) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M i) (K.G.largeRecursionAtLevel i ω))) ≤ E.Z := by
     intro i hi
     have hu := K.G.reduce_level_nondegenerate hi.le
     have ht := K.pairModel_property (K.G.n - i) (Nat.sub_le _ _)
@@ -206,7 +206,7 @@ theorem gram_minor_to_chain_transfer (hH : Quantitative2.BandApproximantExists L
     exact hFirst m _ _ _ ⟨hm1, hmn, hmPos, hWeights _ (Nat.sub_le _ _), ha⟩ hu
   set X := gatheredChainSum E.ℛ K.G K.C.weight3 with hXDef5
   set chainProduct := gatheredMinorSum E.ℛ K.G K.C.weight3 with hSumEq17
-  set initialRows := E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) with hy0
+  set initialRows := E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)) with hy0
   have hXZero : X.mean2 = 0 := ZeroEstimates.Field.Quantitative2.Setup2.firstMoment_boxSum_eq_zero E.w _ _ fun i hi => (hXm i (Finset.mem_range.mp hi)).1
   have hB0 : chainProduct.mean2 = 0 := ZeroEstimates.Field.Quantitative2.Setup2.firstMoment_boxSum_eq_zero E.w _ _ fun i hi => (hStepBound i (Finset.mem_range.mp hi)).1
   have hNormX : norm2 X ≤ E.Z ^ 4 := by

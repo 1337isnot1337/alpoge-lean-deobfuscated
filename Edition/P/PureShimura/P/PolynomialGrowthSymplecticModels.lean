@@ -7,7 +7,7 @@ satisfying trace bounds.
 import P.PureShimura.S.SegmentOutputsBlockGluing
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset Polynomial
 
 def encodedChartWitness (f : ℕ → ℕ) : Prop := ∃ c, ∀ Y, 2 ≤ Y → f Y ≤ Y ^ c
@@ -137,7 +137,7 @@ theorem exists_symplectic_model_of_degree (hBase44 : ∀ m, ∃ c, BoundedSymple
   have hPowLePow := Nat.pow_le_pow_left (by omega : X + 2 ≤ X + B + 2) k
   have htLePowM : t (X + B + 2) ≤ (t (X + B + 2) ^ 2 * 2) ^ m := le_trans (by nlinarith) (Nat.le_self_pow (by omega) _)
   have t8 : X ≤ t (X + B + 2) := le_trans (by nlinarith) hSqLeT
-  obtain ⟨φ, φ', a1, a2, a3, hPhiProp, hPhiCond⟩ := normalize_with_positions (W := (X + B + 2) ^ k) (T := t (X + B + 2)) hLayout hG b hψ u0.isUnit
+  obtain ⟨φ, φ', a1, a2, a3, hPhiProp, hPhiCond⟩ := segmentOutputs_of_ad_stable_pair (W := (X + B + 2) ^ k) (T := t (X + B + 2)) hLayout hG b hψ u0.isUnit
     ((isUnit_iff_isUnit_det _).1 ((isUnit_iff_isUnit_det _).2 (isUnit_det_J (Fin g) ℚ)).neg) (by omega) (P 0) (P 1) ((m1 _ (hp 0)).mono ((hk _ (by omega)).1.trans hPowLePow))
     ((m1 _ (hp 1)).mono ((hk _ (by omega)).1.trans hPowLePow)) (by simp; omega) (le_trans (by nlinarith) hSqLeT) (by omega) (by omega) (by omega) (by simp; omega) h sj (x 0) (x 1)
     (fun π y p0 p1 => by
@@ -149,4 +149,4 @@ theorem exists_symplectic_model_of_degree (hBase44 : ∀ m, ∃ c, BoundedSymple
           fun v a b => (z.2 1 v a b).trans (congrArg (· *ᵥ v) (hP 0).symm)⟩) rfl rfl
   have l : (((X + B + 2) ^ k) ^ 5) ^ 4 ≤ (X + B + 2) ^ c := by rw [← pow_mul, ← pow_mul]; exact Nat.pow_le_pow_right (by omega) (by omega)
   exact ⟨φ, φ', a1.mono l, a2, a3, hPhiProp, hPhiCond.trans (Nat.cast_le.2 l)⟩
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

@@ -19,11 +19,11 @@ namespace AuxiliaryTheory.CoordinateModels
 open MetricCone PrimeCoordinates
 variable {p m : ℕ} [Fact p.Prime]
 
-def model_integral_le_pow (p n j : ℕ) (x : ZMod (p ^ n)) : ZMod (p ^ (n - j)) :=
+def highDigits (p n j : ℕ) (x : ZMod (p ^ n)) : ZMod (p ^ (n - j)) :=
   ((x.val / p ^ j : ℕ) : ZMod (p ^ (n - j)))
 
 theorem bijective_low_high_digits {n j : ℕ} (h : j ≤ n) :
-    Function.Bijective fun x : ZMod (p ^ n) => (reduce2 p j x, model_integral_le_pow p n j x) := by
+    Function.Bijective fun x : ZMod (p ^ n) => (reduce2 p j x, highDigits p n j x) := by
   have lt : ∀ x : ZMod (p ^ n), x.val / p ^ j < p ^ (n - j) := fun x =>
     Nat.div_lt_of_lt_mul (by rw [← pow_add, Nat.add_sub_cancel' h]; exact x.val_lt)
   refine (Fintype.bijective_iff_injective_and_card _).2 ⟨fun x y e => ZMod.val_injective _ ?_, ?_⟩
@@ -87,16 +87,16 @@ theorem exists_fixed_partition_complement {n j : ℕ} (hj : j ≤ n) {E : Sample
       pairing2 (S.G γ n j' E) (S.G γ n j E) + pairing2 (S.G γ n j' E) y := by
   have hγ := ok.pf
   obtain ⟨h₁, h₂, ind⟩ := nondegenerate_pair_iff.1
-    (show Uniform2 (pair2 (reduce2 p j ∘ E) fun ω => model_integral_le_pow p n j (E ω)) from
+    (show Uniform2 (pair2 (reduce2 p j ∘ E) fun ω => highDigits p n j (E ω)) from
       hE.comp (uniform_fibers_equiv (Equiv.ofBijective _ (bijective_low_high_digits hj))))
   have up : ∀ i ≤ j, S.G γ n i E = S.G γ j i (reduce2 p j ∘ E) := fun i hi =>
     (congrFun (S.generator_up hi hj) E).symm
-  have fU := (stabilizer_fixed_closed_subcone (fun ω => model_integral_le_pow p n j (E ω))).1.smul lam _ (partitionElement_fixedByStabilizer (W := W) h₂.1)
+  have fU := (stabilizer_fixed_closed_subcone (fun ω => highDigits p n j (E ω))).1.smul lam _ (partitionElement_fixedByStabilizer (W := W) h₂.1)
   have fN := (polar_partitionElement (W := W) h₂.1).smul lam
   have cN := (S.co_symmetric hγ lam j).outputNode _ h₁
   have hCoApplyEq := (S.co_symmetric hγ lam j).eqv.perm_apply_eq_of_fixes_torsion h₁
   refine ⟨_ ⊞₂ S.co γ lam j (reduce2 p j ∘ E), (invariantPart_and_polar_box_of_indep ind.symm fN fU hCoApplyEq).2 cN,
-    (stabilizer_fixed_closed_subcone E).1.box _ (Invariant2.mono fU fun _ _ e => congrArg (model_integral_le_pow p n j) e) _
+    (stabilizer_fixed_closed_subcone E).1.box _ (Invariant2.mono fU fun _ _ e => congrArg (highDigits p n j) e) _
       (hCoApplyEq.mono fun _ _ e => congrArg (reduce2 p j) e), ?_,
     fun j' hj' => ?_⟩
   · rw [up j le_rfl, box_comm,
@@ -107,7 +107,7 @@ theorem exists_fixed_partition_complement {n j : ℕ} (hj : j ≤ n) {E : Sample
   · have d := gram_eq_zero_of_indep ind ((S.up_symmetric hγ hj').outputNode _ h₁) ((S.up_symmetric hγ hj').eqv.perm_apply_eq_of_fixes_torsion h₁) fU
     have c := S.gram_generator_co hγ ok.le hj' h₁
     rw [← up j' hj'] at d c
-    have b := inner_box_left_of_compatible (S.G γ n j' E) (lam • partitionValue W fun ω => model_integral_le_pow p n j (E ω))
+    have b := inner_box_left_of_compatible (S.G γ n j' E) (lam • partitionValue W fun ω => highDigits p n j (E ω))
       (S.co γ lam j (reduce2 p j ∘ E))
     rw [inner_comm, S.gram_partition_generator hγ (hj'.trans hj) hE, S.gram γ γ n j' j E hγ hγ (hj'.trans hj) hj hE,
       min_eq_left hj']

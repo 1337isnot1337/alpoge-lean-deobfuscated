@@ -42,9 +42,9 @@ def RelHeightLower : Prop :=
 
 def LogNormFormula : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (q : Nat.Primes) (a : 𝓞 F), a ≠ 0 →
-    logNorm2 a = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs,
+    logNorm2 a = ∑ ℓ ∈ GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ a).natAbs,
       Real.log ℓ * ((padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ F) ∧
-    logNormAwayFrom q a = ∑ ℓ ∈ (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q,
+    logNormAwayFrom q a = ∑ ℓ ∈ (GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ a).natAbs).erase q,
       Real.log ℓ * ((padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ F)
 
 def PoweredBoundAssembly : Prop := RelHeightUpper → LogNormFormula → RelativeHeightAwayBounds

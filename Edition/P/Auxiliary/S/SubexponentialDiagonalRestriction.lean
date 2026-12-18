@@ -1,7 +1,7 @@
 /- Reading edition
-Combines universal tensor valuation inequalities with block repetition and remainder
-bounds to obtain tensor power restrictions with arbitrarily small exponential rates of
-diagonal overhead.
+For nonempty V and nonzero T, if F.val (mkLabeled S id) ≤ F.val (mkLabeled T id) for
+all TensorValuation F, then for η > 0 and large n, RestrictsWithDiagonal J (tensorPow
+n S) (tensorPow n T) holds with J ≤ exp(η n) via block powers and remainders.
 -/
 
 module
@@ -44,20 +44,20 @@ protected theorem RestrictsWithDiagonal.tensor2 {J J' : ℕ} {S : (∀ v, X v) �
   refine RestrictsWithDiagonal.of_card_eq (A := Fin J × Fin J') (by simp) ((RatRestricts.tensor2 h h').trans ?_)
   refine RatRestricts.trans (T := tensor2 (tensor2 (diagonalIndicator (A := Fin J) univ) (diagonalIndicator (A :=
       Fin J') univ)) (tensor2 T T')) ?_
-    ((tensor_diagonal univ).1.upper_companion.tensor2 (RatRestricts.refl2 _))
+    ((tensor_diagonal univ).1.toRatRestricts.tensor2 (RatRestricts.refl2 _))
   exact RatRestricts.sub' (fun _ z => ((z.1.1, z.2.1), z.1.2, z.2.2)) fun x => by simp only [tensor2]; ring
 
-protected theorem RestrictsWithDiagonal.scale2 {J : ℕ} {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) →
+protected theorem RestrictsWithDiagonal.tensorPow {J : ℕ} {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) →
     ℚ} (h : RestrictsWithDiagonal J S T) (n : ℕ) :
-    RestrictsWithDiagonal (J ^ n) (scale2 n S) (scale2 n T) :=
-  RestrictsWithDiagonal.of_card_eq (A := Fin n → Fin J) (by simp) <| (RatRestricts.scale2 h n).trans <|
-      (tensorPow_tensor _ _ n).1.upper_companion.trans <|
-    (tensorPow_diagonal univ n).1.upper_companion.tensor2 (RatRestricts.refl2 _)
+    RestrictsWithDiagonal (J ^ n) (tensorPow n S) (tensorPow n T) :=
+  RestrictsWithDiagonal.of_card_eq (A := Fin n → Fin J) (by simp) <| (RatRestricts.tensorPow h n).trans <|
+      (tensorPow_tensor _ _ n).1.toRatRestricts.trans <|
+    (tensorPow_diagonal univ n).1.toRatRestricts.tensor2 (RatRestricts.refl2 _)
 
 theorem RestrictsWithDiagonal.card [Nonempty V] (S : (∀ v, X v) → ℚ) {T : (∀ v, Y v) → ℚ} (hT : T ≠ 0) :
     RestrictsWithDiagonal (Fintype.card (∀ v, X v)) S T := by
   classical
-  refine RestrictsWithDiagonal.of_card_eq (A := ∀ v, X v) rfl ((RatRestricts.scaleParameter S id fun x _ => ⟨x, rfl⟩).trans ?_)
+  refine RestrictsWithDiagonal.of_card_eq (A := ∀ v, X v) rfl ((RatRestricts.restricts_diagonal_of_support_subset_range S id fun x _ => ⟨x, rfl⟩).trans ?_)
   have one : RatRestricts (fun _ : V → Unit => ∏ _v : V, (1 : ℚ)) T := RatRestricts.prod_coeff_dominated (fun _ _ => 1) hT
   refine RatRestricts.trans (T := tensor2 (diagonalIndicator (A := ∀ v, X v) univ) fun _ : V → Unit => ∏ _v : V, (1 : ℚ)) ?_
     ((RatRestricts.refl2 _).tensor2 one)
@@ -72,50 +72,50 @@ theorem push_id_restricts (S : (∀ v, X v) → ℚ) : RatRestricts (push id S) 
 
 theorem push_weight_le_of_val_le [Inhabited V] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h0 : T ≠ 0)
     (h : ∀ F : TensorValuation V, F.val (mkLabeled S id) ≤ F.val (mkLabeled T id)) {φ :
-        TensorRestrictions.FiniteTensor ℚ V → ℝ} (hφ : TensorRestrictions.SubFamily φ) :
+        TensorRestrictions.FiniteTensor ℚ V → ℝ} (hφ : TensorRestrictions.NormMultFunctional φ) :
     φ (TensorRestrictions.ofFunction (push id S)) ≤ φ (TensorRestrictions.ofFunction (push id T)) := by
   obtain ⟨F, hF⟩ := TensorValuation.exists_of_log_valuation hφ
   have hAtF := h F
   rw [hF, hF] at hAtF
   obtain ⟨t, ht⟩ := Function.ne_iff.1 (push_ne_zero h0 (id : V → V))
-  have hT := hφ.one_le_height _ t ht
+  have hT := hφ.one_le_of_ne_zero _ t ht
   rcases (hφ.nonneg2 (TensorRestrictions.ofFunction (push id S))).eq_or_lt with hS | hS
   · linarith
   · exact (Real.log_le_log_iff hS (by linarith)).1 hAtF
 
-theorem eventually_split_of_not_hardFineApprox [Nonempty V] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h0 : T ≠ 0)
+theorem exists_restrictsWithDiagonal_mul [Nonempty V] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h0 : T ≠ 0)
     (h : ∀ F : TensorValuation V, F.val (mkLabeled S id) ≤ F.val (mkLabeled T id)) (k : ℕ) :
-    ∃ m J : ℕ, 0 < m ∧ J ≤ 2 ^ m ∧ RestrictsWithDiagonal J (scale2 (m * k) S) (scale2 (m * k) T) := by
+    ∃ m J : ℕ, 0 < m ∧ J ≤ 2 ^ m ∧ RestrictsWithDiagonal J (tensorPow (m * k) S) (tensorPow (m * k) T) := by
   inhabit V
   obtain ⟨t, ht⟩ := Function.ne_iff.1 (tensorPow_ne_zero (push_ne_zero h0 (id : V → V)) k)
-  obtain ⟨m, J, hm, hIndexJ, R, hR, hsum⟩ := TensorRestrictions.dualValuation (TensorRestrictions.scale2 k (push id S))
-      (TensorRestrictions.scale2 k (push id T)) ht
+  obtain ⟨m, J, hm, hJLeTwoPow, R, hR, hsum⟩ := TensorRestrictions.exists_power_restriction_decomp (TensorRestrictions.tensorPow k (push id S))
+      (TensorRestrictions.tensorPow k (push id T)) ht
     fun φ hφ => by
       rw [hφ.pow, hφ.pow]
       exact pow_le_pow_left₀ (hφ.nonneg2 _) (push_weight_le_of_val_le h0 h hφ) k
-  refine ⟨m, J, hm, hIndexJ, ?_⟩
-  have hTensorPowRelation : RestrictsWithDiagonal J (scale2 m (scale2 k (push id S))) (scale2 m (scale2 k (push id T))) := by
-    have := RatRestricts.sum2 (S := R) (T := scale2 m (scale2 k (push id T))) hR
+  refine ⟨m, J, hm, hJLeTwoPow, ?_⟩
+  have hTensorPowRelation : RestrictsWithDiagonal J (tensorPow m (tensorPow k (push id S))) (tensorPow m (tensorPow k (push id T))) := by
+    have := RatRestricts.sum2 (S := R) (T := tensorPow m (tensorPow k (push id T))) hR
     rw [← hsum] at this
     exact this
-  exact (hTensorPowRelation.left ((tensorPow_mul S m k).1.upper_companion.trans (((restricts_push_id S).scale2 k).scale2 m))).right
-    ((((push_id_restricts T).scale2 k).scale2 m).trans (tensorPow_mul T m k).2.upper_companion)
+  exact (hTensorPowRelation.left ((tensorPow_mul S m k).1.toRatRestricts.trans (((restricts_push_id S).tensorPow k).tensorPow m))).right
+    ((((push_id_restricts T).tensorPow k).tensorPow m).trans (tensorPow_mul T m k).2.toRatRestricts)
 
-theorem RestrictsWithDiagonal.flattenFinEquiv [Nonempty V] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h0 : T ≠ 0) {N J : ℕ}
-    (h : RestrictsWithDiagonal J (scale2 N S) (scale2 N T)) (l r : ℕ) :
-    RestrictsWithDiagonal (J ^ l * Fintype.card (∀ v, X v) ^ r) (scale2 (l * N + r) S) (scale2 (l * N + r) T) :=
-  ((((h.scale2 l).left (tensorPow_mul S l N).1.upper_companion).right (tensorPow_mul T l N).2.upper_companion).tensor2
-      ((RestrictsWithDiagonal.card S h0).scale2 r)).left
-    (tensorPow_add S _ r).1.upper_companion |>.right (tensorPow_add T _ r).2.upper_companion
+theorem RestrictsWithDiagonal.tensorPow_mul_add [Nonempty V] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h0 : T ≠ 0) {N J : ℕ}
+    (h : RestrictsWithDiagonal J (tensorPow N S) (tensorPow N T)) (l r : ℕ) :
+    RestrictsWithDiagonal (J ^ l * Fintype.card (∀ v, X v) ^ r) (tensorPow (l * N + r) S) (tensorPow (l * N + r) T) :=
+  ((((h.tensorPow l).left (tensorPow_mul S l N).1.toRatRestricts).right (tensorPow_mul T l N).2.toRatRestricts).tensor2
+      ((RestrictsWithDiagonal.card S h0).tensorPow r)).left
+    (tensorPow_add S _ r).1.toRatRestricts |>.right (tensorPow_add T _ r).2.toRatRestricts
 
-theorem pow_le_exp_mul {η : ℝ} {k m J l n : ℕ} (hk : 1 ≤ η * k) (hIndexJ : J ≤ 2 ^ m) (hn : l * (m * k) ≤ n) :
+theorem pow_le_exp_mul {η : ℝ} {k m J l n : ℕ} (hk : 1 ≤ η * k) (hJLeTwoPow : J ≤ 2 ^ m) (hn : l * (m * k) ≤ n) :
     ((J ^ l : ℕ) : ℝ) ≤ Real.exp (η * n) := by
   have hη : 0 ≤ η := by
     by_contra hη
     nlinarith [Nat.cast_nonneg (α := ℝ) k]
   have two : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
   have hn' : (l : ℝ) * (m * k) ≤ n := by exact_mod_cast hn
-  calc ((J ^ l : ℕ) : ℝ) ≤ ((2 : ℝ) ^ m) ^ l := by exact_mod_cast Nat.pow_le_pow_left hIndexJ l
+  calc ((J ^ l : ℕ) : ℝ) ≤ ((2 : ℝ) ^ m) ^ l := by exact_mod_cast Nat.pow_le_pow_left hJLeTwoPow l
     _ ≤ (Real.exp 1 ^ m) ^ l := by gcongr
     _ = Real.exp (l * m) := by rw [← pow_mul, ← Real.exp_nat_mul, mul_one, Nat.cast_mul, mul_comm]
     _ ≤ Real.exp (η * n) := by
@@ -124,18 +124,18 @@ theorem pow_le_exp_mul {η : ℝ} {k m J l n : ℕ} (hk : 1 ≤ η * k) (hIndexJ
 
 theorem eventually_restricts_exp_bound [Nonempty V] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h0 : T ≠ 0)
     (h : ∀ F : TensorValuation V, F.val (mkLabeled S id) ≤ F.val (mkLabeled T id)) {η : ℝ} (hη : 0 < η) :
-    ∀ᶠ n : ℕ in atTop, ∃ J : ℕ, (J : ℝ) ≤ Real.exp (η * n) ∧ RestrictsWithDiagonal J (scale2 n S) (scale2 n T) := by
+    ∀ᶠ n : ℕ in atTop, ∃ J : ℕ, (J : ℝ) ≤ Real.exp (η * n) ∧ RestrictsWithDiagonal J (tensorPow n S) (tensorPow n T) := by
   obtain ⟨k, hk⟩ := exists_nat_ge (1 / (η / 2))
   rw [div_le_iff₀' (by positivity)] at hk
   have hKPos : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; norm_num at hk)
-  obtain ⟨m, J, m0, hIndexJ, hcov⟩ := eventually_split_of_not_hardFineApprox h0 h k
+  obtain ⟨m, J, m0, hJLeTwoPow, hcov⟩ := exists_restrictsWithDiagonal_mul h0 h k
   set c := Fintype.card (∀ v, X v)
   have hEventuallyPowLeExp : ∀ᶠ n : ℕ in atTop, ((c + 1 : ℝ) ^ (m * k)) ≤ Real.exp (η / 2 * n) :=
     (Real.tendsto_exp_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop (half_pos hη))).eventually_ge_atTop _
   filter_upwards [hEventuallyPowLeExp] with n hn
   have hDivAddMod : n / (m * k) * (m * k) + n % (m * k) = n := Nat.div_add_mod' n (m * k)
-  refine ⟨_, ?_, hDivAddMod ▸ hcov.flattenFinEquiv h0 (n / (m * k)) (n % (m * k))⟩
-  have h1 := pow_le_exp_mul (l := n / (m * k)) hk hIndexJ (Nat.div_mul_le_self n (m * k))
+  refine ⟨_, ?_, hDivAddMod ▸ hcov.tensorPow_mul_add h0 (n / (m * k)) (n % (m * k))⟩
+  have h1 := pow_le_exp_mul (l := n / (m * k)) hk hJLeTwoPow (Nat.div_mul_le_self n (m * k))
   have h2 : ((c ^ (n % (m * k)) : ℕ) : ℝ) ≤ (c + 1 : ℝ) ^ (m * k) := by
     have := (Nat.pow_le_pow_left (Nat.le_succ c) (n % (m * k))).trans
       (Nat.pow_le_pow_right c.succ_pos (Nat.mod_lt n (Nat.mul_pos m0 hKPos)).le)

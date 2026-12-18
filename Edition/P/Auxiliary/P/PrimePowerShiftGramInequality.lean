@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone UniformCoordinates
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0}
@@ -45,8 +45,8 @@ theorem weighted_pair_of_combination_laws (h : PrimePowerCombinationLaws ζ κ �
     congr 2
     funext α
     fin_cases α <;> norm_num
-  rw [zeta_sum_shear h (nondegenerate_fin_two_iff_pair.1 hE), ← three_forms_eq_zeta_triple] at three
-  have hZetaApplied := inner_box_left_of_compatible hP (zeta ζ (E 0)) (zeta ζ (E 0) ⊞₂ zeta ζ (E 1))
+  rw [zeta_sum_shear h (uniform_fin_two_iff_pair.1 hE), ← three_forms_eq_zeta_triple] at three
+  have hZetaApplied := inner_add_le_inner_box hP (zeta ζ (E 0)) (zeta ζ (E 0) ⊞₂ zeta ζ (E 1))
   rw [← split, inner_comm hP (zeta ζ _), inner_comm hP (_ ⊞₂ _)] at hZetaApplied
   rw [dist_sq_eq_norm_sq_sub_inner, weighted_pair_norm_sq h hE]
   linarith
@@ -65,27 +65,27 @@ private def shift (E : Fin 2 → SampleDomain → ZMod (p ^ n)) (q l₁ l₂ : �
 omit [NeZero p] in
 include hq hi in
 private theorem coordinate_shift_dist_sum_le (z : Fin 3 → W.M.F) :
-    ∑ v, dist (z v ⊞₂ component2 W l (coordinateForms q l₁ l₂ v)) (z v ⊞₂ flipFirstBlock W l q l₁ l₂ v) ≤ l * √(Real.log 2) := by
+    ∑ v, dist (z v ⊞₂ scaledRvFiltration W l (coordinateForms q l₁ l₂ v)) (z v ⊞₂ tripleFiltration W l q l₁ l₂ v) ≤ l * √(Real.log 2) := by
   have loc : Loc fun ω => natCoordinate q l₁ ω + natCoordinate q l₂ ω := hi.2.1.of_determined (coordinateForms_depend_on_pair 1)
   have carry : dist (PrimeCoordinates.partitionValue W fun ω => natCoordinate q l₁ ω + natCoordinate q l₂ ω) (PrimeCoordinates.partitionValue W fun ω => (natCoordinate q l₁ ω + natCoordinate q l₂ ω) % q) ≤
       √(Real.log 2) := by
     refine Real.le_sqrt_of_sq_le ((PrimeCoordinates.dist_sq_partitionElement_of_coarser loc fun _ _ e => congrArg (· % q) e).trans_le (entropy_sub_mod_le_log_two loc ?_))
     intro ω
     linarith [raw_coord_lt hq l₁ ω, raw_coord_lt hq l₂ ω]
-  have one := dist_box_eq_of_compatible (z 1) (component2 W l (coordinateForms q l₁ l₂ 1)) (z 1) (flipFirstBlock W l q l₁ l₂ 1)
+  have one := dist_box_le_add_dist (z 1) (scaledRvFiltration W l (coordinateForms q l₁ l₂ 1)) (z 1) (tripleFiltration W l q l₁ l₂ 1)
   rw [dist_self, zero_add] at one
-  rw [Fin.sum_univ_three, show flipFirstBlock W l q l₁ l₂ 0 = component2 W l (coordinateForms q l₁ l₂ 0) from rfl,
-    show flipFirstBlock W l q l₁ l₂ 2 = component2 W l (coordinateForms q l₁ l₂ 2) from rfl, dist_self, dist_self, zero_add, add_zero]
+  rw [Fin.sum_univ_three, show tripleFiltration W l q l₁ l₂ 0 = scaledRvFiltration W l (coordinateForms q l₁ l₂ 0) from rfl,
+    show tripleFiltration W l q l₁ l₂ 2 = scaledRvFiltration W l (coordinateForms q l₁ l₂ 2) from rfl, dist_self, dist_self, zero_add, add_zero]
   exact one.trans ((MetricCone.dist_smul_smul l _ _).trans_le (mul_le_mul_of_nonneg_left carry l.2))
 
 include h hE hi in
 private theorem shifted_form_fixed_of_rename {g : finiteRenamingGroup} (hg : ∀ α, rename2 g (E α) = shift E q l₁ l₂ α)
     (hW : rename2 g (PrimeCoordinates.pair2 (natCoordinate q l₁) (natCoordinate q l₂)) = PrimeCoordinates.pair2 (natCoordinate q l₁) (natCoordinate q l₂)) (v : Fin 3) :
-    g • (zetaSumTriple ζ E v ⊞₂ component2 W l (coordinateForms q l₁ l₂ v)) = zetaSumTriple ζ E v ⊞₂ component2 W l (coordinateForms q l₁ l₂ v) := by
-  obtain ⟨u₀, u₁, -⟩ := PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_fin_two_iff_pair.1 hE)
+    g • (zetaSumTriple ζ E v ⊞₂ scaledRvFiltration W l (coordinateForms q l₁ l₂ v)) = zetaSumTriple ζ E v ⊞₂ scaledRvFiltration W l (coordinateForms q l₁ l₂ v) := by
+  obtain ⟨u₀, u₁, -⟩ := PrimeCoordinates.uniform_pair_iff.1 (uniform_fin_two_iff_pair.1 hE)
   have u : ∀ v, Uniform2 (![E 0, E 0 + E 1, E 1] v) := fun v => by
     fin_cases v
-    exacts [u₀, (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_pair_add_left (nondegenerate_fin_two_iff_pair.1 hE))).1, u₁]
+    exacts [u₀, (PrimeCoordinates.uniform_pair_iff.1 (uniform_pair_add_left (uniform_fin_two_iff_pair.1 hE))).1, u₁]
   have ind : Indep (![E 0, E 0 + E 1, E 1] v) (coordinateForms q l₁ l₂ v) := hi.mono (fun ω ω' e => by
     fin_cases v <;> simp [congrFun e 0, congrFun e 1]) (coordinateForms_depend_on_pair v)
   have move : rename2 g (![E 0, E 0 + E 1, E 1] v) = fun ω => ![E 0, E 0 + E 1, E 1] v ω + coordinateForms q l₁ l₂ v ω := by
@@ -101,17 +101,17 @@ omit [Fact p.Prime] in
 include hE hi in
 private theorem shift_nondegenerate_and_indep : (Uniform2 fun ω α => shift E q l₁ l₂ α ω) ∧
     Indep (fun ω α => shift E q l₁ l₂ α ω) (PrimeCoordinates.pair2 (natCoordinate q l₁) (natCoordinate q l₂)) :=
-  hi.shearMatrix hE fun w => Equiv.addRight ![(w.1 : ZMod (p ^ n)), w.2]
+  hi.uniform_and_indep_fiberwise_equiv hE fun w => Equiv.addRight ![(w.1 : ZMod (p ^ n)), w.2]
 
 include h hE hq hi in
 private theorem shifted_pair_dist_le {δ : ℝ}
-    (hδ : dist (perfectFieldFiltration p (zeroOneInfinity _) (fun v => zetaSumTriple ζ E v ⊞₂ flipFirstBlock W l q l₁ l₂ v) (0 : AlgebraicClosure (ZMod p)))
+    (hδ : dist (perfectFieldFiltration p (zeroOneInfinity _) (fun v => zetaSumTriple ζ E v ⊞₂ tripleFiltration W l q l₁ l₂ v) (0 : AlgebraicClosure (ZMod p)))
       (weightedPairCombination ζ E ⊞₂ scaledPairFiltration W l q l₁ l₂) ≤ δ) :
     dist (weightedPairCombination ζ (shift E q l₁ l₂) ⊞₂ scaledPairFiltration W l q l₁ l₂) (weightedPairCombination ζ E ⊞₂ scaledPairFiltration W l q l₁ l₂) ≤
       2 * δ + 2 * l * √(Real.log 2) := by
   obtain ⟨g, hg, hW⟩ := PrimeCoordinates.exists_renaming_conditional_perm hE hi fun w => Equiv.addRight ![(w.1 : ZMod (p ^ n)), w.2]
   have hg' : ∀ α, rename2 g (E α) = shift E q l₁ l₂ α := fun α => funext fun ω => congrFun (congrFun hg ω) α
-  set h₀ := perfectFieldFiltration p (zeroOneInfinity _) (fun v => zetaSumTriple ζ E v ⊞₂ component2 W l (coordinateForms q l₁ l₂ v)) (0 : AlgebraicClosure (ZMod p)) with hh₀
+  set h₀ := perfectFieldFiltration p (zeroOneInfinity _) (fun v => zetaSumTriple ζ E v ⊞₂ scaledRvFiltration W l (coordinateForms q l₁ l₂ v)) (0 : AlgebraicClosure (ZMod p)) with hh₀
   have fix : g • h₀ = h₀ := by
     rw [hh₀, smul_charPGlued p W g standardThreePoints_injective]
     simp only [shifted_form_fixed_of_rename h hE hi hg' hW]
@@ -133,17 +133,17 @@ private theorem gram_first_weighted_pair : MetricCone.pairing2 (zeta ζ (E 0)) (
 include h hE in
 private theorem gram_independent_shift_le {Δ : Type} {A : SampleDomain → ZMod (p ^ n)} {Z : SampleDomain → Δ} (hA : Uniform2 A) (hIndep79 : Indep A Z)
     (hi : Indep (fun ω α => E α ω) (PrimeCoordinates.pair2 A Z)) (c : ℝ≥0) :
-    MetricCone.pairing2 (zeta ζ fun ω => A ω + E 0 ω) (weightedPairCombination ζ E ⊞₂ component2 W c (PrimeCoordinates.pair2 A Z)) ≤ c * (n * κ₁) := by
-  have u₀ : Uniform2 (E 0) := (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_fin_two_iff_pair.1 hE)).1
-  have u : Uniform2 (PrimeCoordinates.pair2 A (E 0)) := PrimeCoordinates.nondegenerate_pair_iff.2
+    MetricCone.pairing2 (zeta ζ fun ω => A ω + E 0 ω) (weightedPairCombination ζ E ⊞₂ scaledRvFiltration W c (PrimeCoordinates.pair2 A Z)) ≤ c * (n * κ₁) := by
+  have u₀ : Uniform2 (E 0) := (PrimeCoordinates.uniform_pair_iff.1 (uniform_fin_two_iff_pair.1 hE)).1
+  have u : Uniform2 (PrimeCoordinates.pair2 A (E 0)) := PrimeCoordinates.uniform_pair_iff.2
     ⟨hA, u₀, hi.symm.mono (fun _ _ e => congrArg Prod.fst e) fun _ _ e => congrFun e 0⟩
   have hZetaPair : PrimeCoordinates.IsGeneratedFixed W (PrimeCoordinates.pair2 A Z) (zeta ζ A) := zeta_generated_fixed_of_determined h hA fun _ _ e => congrArg Prod.fst e
-  have fL : PrimeCoordinates.IsGeneratedFixed W (PrimeCoordinates.pair2 A Z) (component2 W c (PrimeCoordinates.pair2 A Z)) := shiftedStep_generated_fixed c hi.2.1
-  have distBound2 := dist_box_eq_of_compatible (zeta ζ fun ω => A ω + E 0 ω) (zeta ζ (E 0)) (weightedPairCombination ζ E ⊞₂ component2 W c (PrimeCoordinates.pair2 A Z)) (zeta ζ (E 0))
+  have fL : PrimeCoordinates.IsGeneratedFixed W (PrimeCoordinates.pair2 A Z) (scaledRvFiltration W c (PrimeCoordinates.pair2 A Z)) := shiftedStep_generated_fixed c hi.2.1
+  have distBound2 := dist_box_le_add_dist (zeta ζ fun ω => A ω + E 0 ω) (zeta ζ (E 0)) (weightedPairCombination ζ E ⊞₂ scaledRvFiltration W c (PrimeCoordinates.pair2 A Z)) (zeta ζ (E 0))
   rw [dist_self, add_zero, zeta_sum_shear h u, box_comm (zeta ζ A), ← zeta_single_top_weight h hE, weighted_pair_eq_top_weights, add_zeta_generated_fixed h hE hi fL] at distBound2
   have sq := pow_le_pow_left₀ dist_nonneg distBound2 2
   rw [h.prod E _ _ _ _ _ hE hi hZetaPair fL, h.add E _ _ hE, box_comm (ζ E _), dist_self_box, dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner,
-    gram_zeta_pair_step h hA hIndep79, norm_from_zero_zeta_sq h hA, norm_from_zero_zeta_sq h (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_pair_add_left u)).1,
+    gram_zeta_pair_step h hA hIndep79, norm_from_zero_zeta_sq h hA, norm_from_zero_zeta_sq h (PrimeCoordinates.uniform_pair_iff.1 (uniform_pair_add_left u)).1,
     ← inner_self (_ ⊞₂ _), gram_add_generated_fixed h hE hi fL fL, inner_self, inner_self] at sq
   rw [weighted_pair_eq_top_weights]
   linarith
@@ -170,10 +170,10 @@ private theorem gram_shifted_first_le (hl : l₁ ≠ l₂) {ε : ℝ} (hε : (p 
     simp only [PrimeCoordinates.pair2, Prod.mk.injEq] at e ⊢
     simp only [e.1, e.2, and_self]
   have exact := gram_independent_shift_le h hE hA hIndep79 (hY.mono (fun _ _ e => e) hPairProp) (3 / 2 * l)
-  rw [show component2 W _ _ = component2 W _ (PrimeCoordinates.pair2 Y (natCoordinate q l₂)) from congrArg (_ • ·) (PrimeCoordinates.partitionElement_eq_of_refines hPairProp back)] at exact
-  have hShiftProp : Uniform2 (shift E q l₁ l₂ 0) := (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_fin_two_iff_pair.1 (shift_nondegenerate_and_indep hE hi).1)).1
-  have hNondegenerateSum : Uniform2 fun ω => (Y ω : ZMod (p ^ n)) + E 0 ω := (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_pair_add_left (PrimeCoordinates.nondegenerate_pair_iff.2
-    ⟨hA, (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_fin_two_iff_pair.1 hE)).1, hY.symm.mono (fun _ _ e => congrArg Prod.fst (hPairProp _ _ e))
+  rw [show scaledRvFiltration W _ _ = scaledRvFiltration W _ (PrimeCoordinates.pair2 Y (natCoordinate q l₂)) from congrArg (_ • ·) (PrimeCoordinates.partitionElement_eq_of_refines hPairProp back)] at exact
+  have hShiftProp : Uniform2 (shift E q l₁ l₂ 0) := (PrimeCoordinates.uniform_pair_iff.1 (uniform_fin_two_iff_pair.1 (shift_nondegenerate_and_indep hE hi).1)).1
+  have hNondegenerateSum : Uniform2 fun ω => (Y ω : ZMod (p ^ n)) + E 0 ω := (PrimeCoordinates.uniform_pair_iff.1 (uniform_pair_add_left (PrimeCoordinates.uniform_pair_iff.2
+    ⟨hA, (PrimeCoordinates.uniform_pair_iff.1 (uniform_fin_two_iff_pair.1 hE)).1, hY.symm.mono (fun _ _ e => congrArg Prod.fst (hPairProp _ _ e))
       fun _ _ e => congrFun e 0⟩))).1
   have hZetaDistLe : dist (zeta ζ (shift E q l₁ l₂ 0)) (zeta ζ fun ω => (Y ω : ZMod (p ^ n)) + E 0 ω) ≤ 4 * l * η := by
     refine (dist_zeta_le_entropy h hShiftProp hNondegenerateSum).trans (mul_le_mul_of_nonneg_left (hEntropyBound
@@ -190,12 +190,12 @@ private theorem gram_shifted_first_le (hl : l₁ ≠ l₂) {ε : ℝ} (hε : (p 
     rw [Nat.cast_pow, Real.log_pow]
     push_cast
     linarith
-  have hFiltrationDist : dist (scaledPairFiltration W l q l₁ l₂) (component2 W (3 / 2 * l) (PrimeCoordinates.pair2 Y (natCoordinate q l₂))) ≤ 3 * l * η := by
+  have hFiltrationDist : dist (scaledPairFiltration W l q l₁ l₂) (scaledRvFiltration W (3 / 2 * l) (PrimeCoordinates.pair2 Y (natCoordinate q l₂))) ≤ 3 * l * η := by
     have h₁ := hEntropyBound (PrimeCoordinates.entropy_pair_sub_le_fano hi.2.1 hY.2.1 (hRangeCard (raw_coord_lt hq l₁))) (prob_nonneg _)
       ((prob_mono fun ω hω e => hω (Prod.ext e rfl)).trans controlled_approx_of_same_point) (Real.log_natCast_nonneg _) log_sq_le_rpow3
     have h₂ := hEntropyBound (PrimeCoordinates.entropy_pair_sub_le_fano hY.2.1 hi.2.1 (hRangeCard hYProp)) (prob_nonneg _)
       ((prob_mono fun ω hω e => hω (Prod.ext e.symm rfl)).trans controlled_approx_of_same_point) (Real.log_natCast_nonneg _) log_sq_le_rpow3
-    have swap := PrimeCoordinates.entropy_le_of_measurable (hY.2.1.pair2 hi.2.1) (Z' := PrimeCoordinates.pair2 (PrimeCoordinates.pair2 (natCoordinate q l₁) (natCoordinate q l₂)) (PrimeCoordinates.pair2 Y (natCoordinate q l₂)))
+    have swap := PrimeCoordinates.entropy_le_of_determinedBy (hY.2.1.pair2 hi.2.1) (Z' := PrimeCoordinates.pair2 (PrimeCoordinates.pair2 (natCoordinate q l₁) (natCoordinate q l₂)) (PrimeCoordinates.pair2 Y (natCoordinate q l₂)))
       fun _ _ e => congrArg Prod.swap e
     replace h₂ := (Real.sqrt_le_sqrt (sub_le_sub_right swap _)).trans h₂
     refine (dist_rvFiltration_le W _ hi.2.1 hY.2.1).trans
@@ -209,14 +209,14 @@ private theorem gram_shifted_first_le (hl : l₁ ≠ l₂) {ε : ℝ} (hε : (p 
     have h₂ : MetricCone.norm2 (scaledPairFiltration W l q l₁ l₂) ≤ 3 * (l * √(Real.log q)) := abs_le_of_sq_le_sq' (by
       rw [(triple_pair_norms_and_gram W l hq hl).1, mul_pow, mul_pow, Real.sq_sqrt hLogNonneg]
       linarith [mul_nonneg (sq_nonneg (l : ℝ)) hLogNonneg]) (by positivity) |>.2
-    have h₃ := dist_box_eq_of_compatible (weightedPairCombination ζ E) (scaledPairFiltration W l q l₁ l₂) 0 0
+    have h₃ := dist_box_le_add_dist (weightedPairCombination ζ E) (scaledPairFiltration W l q l₁ l₂) 0 0
     rw [box_zero] at h₃
     exact h₃.trans ((add_le_add h₁ h₂).trans_eq (by ring))
   have c₁ := inner_sub_le_norm_mul_dist (weightedPairCombination ζ E ⊞₂ scaledPairFiltration W l q l₁ l₂) (zeta ζ (shift E q l₁ l₂ 0))
     (zeta ζ fun ω => (Y ω : ZMod (p ^ n)) + E 0 ω)
   have c₂ := inner_sub_le_norm_mul_dist (zeta ζ fun ω => (Y ω : ZMod (p ^ n)) + E 0 ω) (weightedPairCombination ζ E ⊞₂ scaledPairFiltration W l q l₁ l₂)
-    (weightedPairCombination ζ E ⊞₂ component2 W (3 / 2 * l) (PrimeCoordinates.pair2 Y (natCoordinate q l₂)))
-  have dp := dist_box_eq_of_compatible (weightedPairCombination ζ E) (scaledPairFiltration W l q l₁ l₂) (weightedPairCombination ζ E) (component2 W (3 / 2 * l) (PrimeCoordinates.pair2 Y (natCoordinate q l₂)))
+    (weightedPairCombination ζ E ⊞₂ scaledRvFiltration W (3 / 2 * l) (PrimeCoordinates.pair2 Y (natCoordinate q l₂)))
+  have dp := dist_box_le_add_dist (weightedPairCombination ζ E) (scaledPairFiltration W l q l₁ l₂) (weightedPairCombination ζ E) (scaledRvFiltration W (3 / 2 * l) (PrimeCoordinates.pair2 Y (natCoordinate q l₂)))
   rw [dist_self, zero_add] at dp
   rw [inner_comm (_ ⊞₂ _), inner_comm (_ ⊞₂ _)] at c₁
   rw [norm_zeta_eq_sqrt h hNondegenerateSum] at c₂
@@ -232,15 +232,15 @@ end FiniteFieldPairings
 theorem prime_power_shift_inequality (h : PrimePowerCombinationLaws ζ κ κ₁ l) {E : Fin 2 → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω)
     {q l₁ l₂ : ℕ} (hq : 2 ≤ q) (hl : l₁ ≠ l₂) (hi : Indep (fun ω α => E α ω) (PrimeCoordinates.pair2 (natCoordinate q l₁) (natCoordinate q l₂)))
     {ε δ : ℝ} (hε : (p : ℝ) ^ n ≤ ε * q) (hε' : ε ≤ 1 / 2)
-    (hδ : dist (perfectFieldFiltration p (zeroOneInfinity _) (fun v => zetaSumTriple ζ E v ⊞₂ flipFirstBlock W l q l₁ l₂ v) (0 : AlgebraicClosure (ZMod p)))
+    (hδ : dist (perfectFieldFiltration p (zeroOneInfinity _) (fun v => zetaSumTriple ζ E v ⊞₂ tripleFiltration W l q l₁ l₂ v) (0 : AlgebraicClosure (ZMod p)))
       (weightedPairCombination ζ E ⊞₂ scaledPairFiltration W l q l₁ l₂) ≤ δ) :
     2 * (n * κ) - 3 / 2 * l * (n * κ₁) ≤ √(n * κ) * (2 * δ + 2 * l * √(Real.log 2)) +
       30 * l * √(Real.binEntropy ε + 3 * ε * Real.log q) * (√(n * κ) + l * √(Real.log q)) := by
   obtain ⟨hShiftNondeg, hi'⟩ := shift_nondegenerate_and_indep hE hi
   have distBound2 := inner_sub_le_norm_mul_dist (zeta ζ (shift E q l₁ l₂ 0)) (weightedPairCombination ζ (shift E q l₁ l₂) ⊞₂ scaledPairFiltration W l q l₁ l₂)
     (weightedPairCombination ζ E ⊞₂ scaledPairFiltration W l q l₁ l₂)
-  rw [gram_first_weighted_pair h hShiftNondeg hi', norm_zeta_eq_sqrt h (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_fin_two_iff_pair.1 hShiftNondeg)).1] at distBound2
+  rw [gram_first_weighted_pair h hShiftNondeg hi', norm_zeta_eq_sqrt h (PrimeCoordinates.uniform_pair_iff.1 (uniform_fin_two_iff_pair.1 hShiftNondeg)).1] at distBound2
   linarith [gram_shifted_first_le h hE hq hi hl hε hε',
     mul_le_mul_of_nonneg_left (shifted_pair_dist_le h hE hq hi hδ) (Real.sqrt_nonneg (n * κ))]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

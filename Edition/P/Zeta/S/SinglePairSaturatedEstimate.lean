@@ -207,7 +207,7 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
     ∀ B : SampleDomain → Box Q, Uniform2 B →
       ∃ h : ℝ, 0 ≤ h ∧
         h ^ 2 ≤ totalSelfEnergy sc.n st - 2 * levelMassDrop e sc.n st / (k * σ') + 2 * m * hi ^ 2 * Real.log 2 / (k * σ') ^ 2 ∧
-        norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) ≤
+        norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) ≤
           h + (sc.T ^ c₁)⁻¹ + 20 / σ' := by
   obtain ⟨baseExponent, hShiftedEstimate⟩ := exists_threshold_support_fiber_bound c₁
   refine ⟨max baseExponent 1, fun c hc w sc g hSize hG σ _ _ e st m l L q₀ N Q _ _ H hC lo hi hs hhi hlh J k ν hν hk hKLeT hKCondition
@@ -271,7 +271,7 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
       (algebraMap (ZMod (P : ℕ)) (algClosureZMod P)).injective (by rw [map_intCast, map_zero]; exact h)
     rw [Int.cast_sub, sub_eq_zero] at h2
     exact h2
-  have hEstimate := SchemeGeometricInputs.evaluation_eq_projective_specialization w P h7 e (fun α => (J α).toBoundedStep) hC.importedPlaneHeightTheorem ν σ' s hENondeg
+  have hEstimate := SchemeGeometricInputs.evaluation_eq_projective_specialization w P h7 e (fun α => (J α).toBoundedStep) hC.interlacedProfile ν σ' s hENondeg
   have hd := hPrimeFormula E hTauESpec hNuCastInjective hsK _ hEstimate.1
   rw [hEstimate.2] at hd
   set X := norm2 (fibreInterp (P : ℕ) (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices P ν) (SchemeGeometricInputs.hError w P h7 sc.n e st σ' E)
@@ -289,7 +289,7 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
     have hcard : (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices (P : ℕ) ν).card = k := AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.card_prime_projective_line hinj
     have hwit := interp_norm_sq_le (w.sys        P h7) w.uniform_zilber_pink_of_reduction (a := st (e.up ())) (c := st (e.lo ()))
       (J _).toBoundedStep (J _).toBoundedStep hC.depth (hC.toBoundedStep _) (hC.toBoundedStep _)
-      (fun j μ _ => ⟨(hC.importedPlaneHeightTheorem () j  μ).1, (hC.importedPlaneHeightTheorem () j μ).2.1⟩) (J _).le_one
+      (fun j μ _ => ⟨(hC.interlacedProfile () j  μ).1, (hC.interlacedProfile () j μ).2.1⟩) (J _).le_one
       (lo := lo.toNNReal) (hi := hi.toNNReal)
       (NNReal.coe_le_coe.mp (by
         rw [NNReal.coe_one, hCoeLo]
@@ -299,7 +299,7 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
       (SchemeGeometricInputs.nondegenerate_pair_of_ne4                 hENondeg (SchemeGeometricInputs.up_ne_lo2 e))
       (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices (P : ℕ) ν) (by rw [hcard]; exact hk)
       (σ := σ') (NNReal.coe_le_coe.mp  (by rw [hCoeLo]; exact hSigmaLeLo))
-      (fun j μ => (hC.importedPlaneHeightTheorem () j μ).2.2.2)
+      (fun j μ => (hC.interlacedProfile () j μ).2.2.2)
       (NNReal.coe_le_coe.mp (by
         simp only [NNReal.coe_mul, NNReal.coe_ofNat, NNReal.coe_natCast, hCoeHi, hcard]
         exact hHiLe4))
@@ -337,11 +337,11 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
       rw [MetricCone.normOf_smul, ((w.core P).gram_norm_pushforward _ 0).2]
       push_cast
       rfl
-    have h1 : norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) =
-        norm2 (w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B)) :=
+    have h1 : norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) =
+        norm2 (w.A.restrictValue P ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B)) :=
       (ArithmeticModel.norm_reduce P _).symm
     rw [h1]
-    have h3 := dist_triangle (w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+    have h3 := dist_triangle (w.A.restrictValue P ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
       shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B))
       ((((k : ℝ≥0) * σ')⁻¹) • (w.core P).shiftIncrement (fibreInterp (P : ℕ) (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices P ν)
         (SchemeGeometricInputs.hError w P h7 sc.n e st σ' E) (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.branchSpace P s))) 0

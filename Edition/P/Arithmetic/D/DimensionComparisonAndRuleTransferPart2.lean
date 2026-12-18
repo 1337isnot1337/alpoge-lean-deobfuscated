@@ -11,7 +11,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling)
 
 def StageDimensionComparison (X : ExponentVector) : Prop :=
@@ -19,7 +19,7 @@ def StageDimensionComparison (X : ExponentVector) : Prop :=
     (𝒲 : List (LatticeExpression (Constraint ι V) × LatticeExpression (Constraint ι V))) (η : ℝ),
     Nonempty ι → (∀ l, 0 < dep l ∧ dep l ≤ n) → (∀ q ∈ 𝒲, q.1.everyAtom (Constraint.withinBounds k) ∧ q.2.everyAtom (Constraint.withinBounds k)) → 0 < η →
     ∃ (s : InfiniteDepthScaling) (v₀ σ₀ : ℝ), 0 < v₀ ∧ ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p)
-      (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (σ : ℝ) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (y : V → ι → ℤ),
+      (ζ : GrowthScaleModels.PrimePowerCombination W n) (σ : ℝ) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (y : V → ι → ℤ),
       X p W n ζ (σ ^ 2) → PrimeCoordinates.Uniform2 (fun ω α => E α ω) → σ₀ ≤ σ → σ ^ 3 ≤ p →
       v₀ ≤ stageRelativeDimension s ζ E σ ∧ ∀ q ∈ 𝒲,
         |ValuedLattice.rel (evalConstraintExpr s ζ E σ y q.1) (evalConstraintExpr s ζ E σ y q.2) - stageRelativeDimension s ζ E σ * relativeDimensionGain p dep (s.N * σ) y q.1 q.2|

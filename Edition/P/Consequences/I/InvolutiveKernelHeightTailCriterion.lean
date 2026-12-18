@@ -47,7 +47,7 @@ theorem importedLogForms.heightLeftTail_of_involutive_kernel (hMain36 : Involuti
     IsFractionRing.injective _ _
   have he : Function.Injective e := (e : Z.K →+* FractionRing (MvPowerSeries T F)).injective
   have hOmegaZ : ω.InChart2 Z.o Z.ξ := ⟨by rw [hoEq3]; exact hΛ, Z.one, hRhoVanish2⟩
-  have hnot' : ¬ ∀ l, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range (Z.ratio_const_of_sq_eq ω.Interface I₀))) (Z.ξ l) :=
+  have hnot' : ¬ ∀ l, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range (Z.cotangentMinorRatio ω.Interface I₀))) (Z.ξ l) :=
     hnot
   obtain ⟨c, d, R, C, hd, hμK, hRC, hRCSpec⟩ :=
     exists_ratio_minor_and_kernel_control (ω := ω.Interface) (Z := Z) hMain36 (ω.tripleForm_lie_bracket hω Z hOmegaZ) I₀ hI₀ hnot'
@@ -66,7 +66,7 @@ theorem importedLogForms.heightLeftTail_of_involutive_kernel (hMain36 : Involuti
     apply hμK
     apply he
     rw [map_zero, AlgHom.map_det]
-    have hM : e.mapMatrix (Matrix.of fun i j => Z.D (C (.inl j)) (Z.ratio_const_of_sq_eq ω.Interface I₀ (R i))) =
+    have hM : e.mapMatrix (Matrix.of fun i j => Z.D (C (.inl j)) (Z.cotangentMinorRatio ω.Interface I₀ (R i))) =
         (algebraMap (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))).mapMatrix
           (Matrix.of fun i j =>
             MvPowerSeries.pderiv (ν (C (.inl j))) (formalMinorRatio ω.Interface o w indexedWittVariables ν I₀ (R i))) := by

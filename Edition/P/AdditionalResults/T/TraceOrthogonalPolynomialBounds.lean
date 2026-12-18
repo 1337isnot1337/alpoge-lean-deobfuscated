@@ -25,7 +25,7 @@ theorem trace_mul_eq_zero_of_mem_span {F : Type} [Field F] {S : Set (Matrix ι �
   (Submodule.span_le (p := LinearMap.ker (traceLinearMap ι F F ∘ₗ LinearMap.mulLeft F b))).2 h ha
 
 omit [DecidableEq ι] in
-theorem scale_transfer_props (A : Matrix ι ι ℚ) : ∃ (m : ℤ) (B : Matrix ι ι ℤ), (m : ℚ) ≠ 0 ∧ queryKey B = (m : ℚ) • A := by
+theorem exists_int_multiple_matrix (A : Matrix ι ι ℚ) : ∃ (m : ℤ) (B : Matrix ι ι ℤ), (m : ℚ) ≠ 0 ∧ queryKey B = (m : ℚ) • A := by
   obtain ⟨m, hm⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ)
     fun p : ι × ι => A p.1 p.2
   choose c hc using hm
@@ -121,7 +121,7 @@ theorem hOneLeZ2 : TraceOrthogonalAndProjectionBounds := fun ι _ _ => by
         have := (k1_2 _).2 h _ (hCombMemU y)
         rwa [show Fintype.linearCombination ℤ (fun k => (b k)ᵀ) y = (Fintype.linearCombination ℤ b y)ᵀ by
           simp only [Fintype.linearCombination_apply, transpose_sum, transpose_smul]] at this))
-    obtain ⟨s, z, s0, e⟩ := scale_transfer_props x
+    obtain ⟨s, z, s0, e⟩ := exists_int_multiple_matrix x
     obtain ⟨Φ, hΦ⟩ : ∃ Φ : Matrix ι ι ℤ →ₗ[ℤ] Matrix ι ι ℤ, ∀ w, Φ w =
         D • w - Fintype.linearCombination ℤ (fun k => (b k)ᵀ) (F (squareInterp b w)) :=
       ⟨D • LinearMap.id - Fintype.linearCombination ℤ (fun k => (b k)ᵀ) ∘ₗ F ∘ₗ squareInterp b, fun _ => rfl⟩

@@ -50,19 +50,19 @@ section Basic4
 variable {𝔏 : Type*} [CompleteValuedLattice 𝔏] {X : Type*} [MetricSpace X] (S : BusemannSystem 𝔏 X)
 
 theorem abs_relBusemann_sub_le_dist_mul {n m : X} (hn : n ∈ S.Z) (hm : m ∈ S.Z) {y y' : Filtration2 𝔏} (hy : HasZeroFirstMoment y)
-    (hy' : HasZeroFirstMoment y') : |S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y' m| ≤ dist y y' * dist m n := by
+    (hy' : HasZeroFirstMoment y') : |S.busemannDifference n y m - S.busemannDifference n y' m| ≤ dist y y' * dist m n := by
   have e := S.mixed_difference_bound m hm n hn y y' hy hy'
-  have h1 : S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y' m = (S.b y m - S.b y' m) - (S.b y n - S.b y' n) := by
-    unfold BusemannSystem.auxiliary_structure_of_components; ring
+  have h1 : S.busemannDifference n y m - S.busemannDifference n y' m = (S.b y m - S.b y' m) - (S.b y n - S.b y' n) := by
+    unfold BusemannSystem.busemannDifference; ring
   rw [h1]
   exact e
 
 theorem abs_relBusemann_sub_point_le {n m m' : X} (hm : m ∈ S.Z) (hm' : m' ∈ S.Z) {y : Filtration2 𝔏} (hy : HasZeroFirstMoment y) :
-    |S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y m'| ≤ norm2 y * dist m m' := by
+    |S.busemannDifference n y m - S.busemannDifference n y m'| ≤ norm2 y * dist m m' := by
   have e := S.mixed_difference_bound m hm m' hm' y 0 hy Filtration2.first_moment_eq_zero2
   rw [S.b_zero m hm, S.b_zero m' hm'] at e
-  have h1 : S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y m' = (S.b y m - 0) - (S.b y m' - 0) := by
-    unfold BusemannSystem.auxiliary_structure_of_components; ring
+  have h1 : S.busemannDifference n y m - S.busemannDifference n y m' = (S.b y m - 0) - (S.b y m' - 0) := by
+    unfold BusemannSystem.busemannDifference; ring
   rw [h1, norm_eq_dist_zero, dist_comm 0 y]
   exact e
 
@@ -71,10 +71,10 @@ theorem relBusemann_split_bound_of_close {Λ : X} (hΛ : Λ ∈ S.baseSubmodule)
     (hWWeightBound : HasZeroFirstMoment w) (hYPrime2 : HasZeroFirstMoment y') (hRangeBound3 : HasZeroFirstMoment z') (hUPrimeWeightBound : HasZeroFirstMoment u') (hConjMap : HasZeroFirstMoment w')
     (hDegY4 : dist y y' ≤ θ) (hDistZLe2 : dist z z' ≤ θ) (du : dist u u' ≤ θ) (hDistWLe2 : dist w w' ≤ θ)
     (ny : norm2 y' ≤ ρ) (hNormUPrimeLe : norm2 u' ≤ ρ) (nz : norm2 z ≤ ρ) (hNormWLe : norm2 w ≤ ρ)
-    (h' : S.auxiliary_structure_of_components Λ (y' ⊞₂ z') (S.R Λ (A • (u' ⊞₂ w'))) ≤
-      S.auxiliary_structure_of_components Λ y' (S.R Λ (A • u')) + S.auxiliary_structure_of_components Λ z' (S.R Λ (A • (u' ⊞₂ w'))) + E) :
-    S.auxiliary_structure_of_components Λ (y ⊞₂ z) (S.R Λ (A • (u ⊞₂ w))) ≤
-      S.auxiliary_structure_of_components Λ y (S.R Λ (A • u)) + S.auxiliary_structure_of_components Λ z (S.R Λ (A • (u ⊞₂ w))) +
+    (h' : S.busemannDifference Λ (y' ⊞₂ z') (S.R Λ (A • (u' ⊞₂ w'))) ≤
+      S.busemannDifference Λ y' (S.R Λ (A • u')) + S.busemannDifference Λ z' (S.R Λ (A • (u' ⊞₂ w'))) + E) :
+    S.busemannDifference Λ (y ⊞₂ z) (S.R Λ (A • (u ⊞₂ w))) ≤
+      S.busemannDifference Λ y (S.R Λ (A • u)) + S.busemannDifference Λ z (S.R Λ (A • (u ⊞₂ w))) +
         (E + A * θ * (20 * ρ + 10 * θ)) := by
   have hLambdaMem : Λ ∈ S.Z := S.hIndexSubset hΛ
   have hCenteredAdd : ∀ {a b : Filtration2 𝔏}, HasZeroFirstMoment a → HasZeroFirstMoment b → HasZeroFirstMoment (a ⊞₂ b) := fun ha hb => by
@@ -88,7 +88,7 @@ theorem relBusemann_split_bound_of_close {Λ : X} (hΛ : Λ ∈ S.baseSubmodule)
       dist (S.R Λ (A • a)) (S.R Λ (A • b)) ≤ A * dist a b := fun ha hb => by
     rw [← MetricCone.dist_smul_smul]
     exact S.hNonexpansiveRight Λ hΛ _ _ (cs ha) (cs hb)
-  have n746359 : (0 : ℝ) ≤ A := A.2
+  have hANonneg : (0 : ℝ) ≤ A := A.2
   have hNormY2 : norm2 y ≤ ρ + θ := by linarith [norm_from_zero_le_norm_add_dist3 y y']
   have hZPrimeNormLe : norm2 z' ≤ ρ + θ := by linarith [norm_from_zero_le_norm_add_dist3 z' z, dist_comm z z']
   have hNormBoxUW : norm2 (u ⊞₂ w) ≤ 2 * ρ + θ := by
@@ -100,29 +100,29 @@ theorem relBusemann_split_bound_of_close {Λ : X} (hΛ : Λ ∈ S.baseSubmodule)
   have hDistBoxUW : dist (u ⊞₂ w) (u' ⊞₂ w') ≤ 2 * θ := by linarith [dist_box_eq_of_compatible u w u' w']
   have hSumAux := abs_relBusemann_sub_le_dist_mul S hLambdaMem (mem (cs (hCenteredAdd hRouteSlots hWWeightBound))) (hCenteredAdd hChainY2 hZWeightBound) (hCenteredAdd hYPrime2 hRangeBound3)
   rw [isBetweenAt_self (hCenteredAdd hRouteSlots hWWeightBound)] at hSumAux
-  have hSumProductBound := hSumAux.trans (mul_le_mul hDistBoxYZ (mul_le_mul_of_nonneg_left hNormBoxUW n746359)
-    (mul_nonneg n746359 (normOf_nonneg _)) (by linarith))
+  have hSumProductBound := hSumAux.trans (mul_le_mul hDistBoxYZ (mul_le_mul_of_nonneg_left hNormBoxUW hANonneg)
+    (mul_nonneg hANonneg (normOf_nonneg _)) (by linarith))
   have hSumLambdaAux := abs_relBusemann_sub_point_le S (n := Λ) (mem (cs (hCenteredAdd hRouteSlots hWWeightBound))) (mem (cs (hCenteredAdd hUPrimeWeightBound hConjMap))) (hCenteredAdd hYPrime2 hRangeBound3)
   have hLambdaProductBound := hSumLambdaAux.trans (mul_le_mul hNormBoxYZPrime ((hDistBound7 (hCenteredAdd hRouteSlots hWWeightBound) (hCenteredAdd hUPrimeWeightBound hConjMap)).trans
-    (mul_le_mul_of_nonneg_left hDistBoxUW n746359)) dist_nonneg (by linarith))
+    (mul_le_mul_of_nonneg_left hDistBoxUW hANonneg)) dist_nonneg (by linarith))
   have hFirstAux := abs_relBusemann_sub_le_dist_mul S hLambdaMem (mem (cs hUPrimeWeightBound)) hYPrime2 hChainY2
   rw [isBetweenAt_self hUPrimeWeightBound] at hFirstAux
-  have hYDistBound := hFirstAux.trans (mul_le_mul ((dist_comm y' y).trans_le hDegY4) (mul_le_mul_of_nonneg_left hNormUPrimeLe n746359)
-    (mul_nonneg n746359 (normOf_nonneg _)) hθ)
+  have hYDistBound := hFirstAux.trans (mul_le_mul ((dist_comm y' y).trans_le hDegY4) (mul_le_mul_of_nonneg_left hNormUPrimeLe hANonneg)
+    (mul_nonneg hANonneg (normOf_nonneg _)) hθ)
   have hLambdaAux := abs_relBusemann_sub_point_le S (n := Λ) (mem (cs hUPrimeWeightBound)) (mem (cs hRouteSlots)) hChainY2
   have hYProdBound := hLambdaAux.trans (mul_le_mul hNormY2 ((hDistBound7 hUPrimeWeightBound hRouteSlots).trans
-    (mul_le_mul_of_nonneg_left ((dist_comm u' u).trans_le du) n746359)) dist_nonneg (by linarith))
+    (mul_le_mul_of_nonneg_left ((dist_comm u' u).trans_le du) hANonneg)) dist_nonneg (by linarith))
   have hSecondSumAux := abs_relBusemann_sub_le_dist_mul S hLambdaMem (mem (cs (hCenteredAdd hUPrimeWeightBound hConjMap))) hRangeBound3 hZWeightBound
   rw [isBetweenAt_self (hCenteredAdd hUPrimeWeightBound hConjMap)] at hSecondSumAux
-  have hZDistBound := hSecondSumAux.trans (mul_le_mul ((dist_comm z' z).trans_le hDistZLe2) (mul_le_mul_of_nonneg_left hNormBoxUWPrime n746359)
-    (mul_nonneg n746359 (normOf_nonneg _)) hθ)
+  have hZDistBound := hSecondSumAux.trans (mul_le_mul ((dist_comm z' z).trans_le hDistZLe2) (mul_le_mul_of_nonneg_left hNormBoxUWPrime hANonneg)
+    (mul_nonneg hANonneg (normOf_nonneg _)) hθ)
   have eg := abs_relBusemann_sub_point_le S (n := Λ) (mem (cs (hCenteredAdd hUPrimeWeightBound hConjMap))) (mem (cs (hCenteredAdd hRouteSlots hWWeightBound))) hZWeightBound
   have hZProdBound := eg.trans (mul_le_mul nz ((hDistBound7 (hCenteredAdd hUPrimeWeightBound hConjMap) (hCenteredAdd hRouteSlots hWWeightBound)).trans
-    (mul_le_mul_of_nonneg_left ((dist_comm _ _).trans_le hDistBoxUW) n746359)) dist_nonneg hρ)
+    (mul_le_mul_of_nonneg_left ((dist_comm _ _).trans_le hDistBoxUW) hANonneg)) dist_nonneg hρ)
   have hfin : 2 * θ * (A * (2 * ρ + θ)) + (2 * ρ + θ) * (A * (2 * θ)) + θ * (A * ρ) +
       (ρ + θ) * (A * θ) + θ * (A * (2 * ρ + θ)) + ρ * (A * (2 * θ)) ≤
       A * θ * (20 * ρ + 10 * θ) := by
-    nlinarith [mul_nonneg (mul_nonneg n746359 hθ) hρ, mul_nonneg (mul_nonneg n746359 hθ) hθ]
+    nlinarith [mul_nonneg (mul_nonneg hANonneg hθ) hρ, mul_nonneg (mul_nonneg hANonneg hθ) hθ]
   linarith [(abs_sub_le_iff.1 hSumProductBound).1, (abs_sub_le_iff.1 hLambdaProductBound).1, (abs_sub_le_iff.1 hYDistBound).1,
     (abs_sub_le_iff.1 hYProdBound).1, (abs_sub_le_iff.1 hZDistBound).1, (abs_sub_le_iff.1 hZProdBound).1]
 
@@ -208,8 +208,8 @@ def renamingDimensionAction (h : LocalExpansionData L) : FiniteRankModel.GroupAc
 
 theorem relBusemann_invariant_of_fixed {Λ : (h.matrixBlock p).T.toMeasuredLattice.X} (σ : finiteRenamingGroup CoordSlot) (hσ : (h.localAction p).actOnChains σ Λ = Λ)
     (Y X : h.W.M.F) :
-    (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components Λ (σ • Y) ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X)) =
-      (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components Λ Y ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
+    (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference Λ (σ • Y) ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X)) =
+      (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference Λ Y ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
   have hR : (IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X) =
       (h.localAction p).actOnChains σ ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
     show upperRay (h.matrixBlock p) Λ (σ • X) = (h.localAction p).actOnChains σ (upperRay (h.matrixBlock p) Λ X)
@@ -220,11 +220,11 @@ theorem relBusemann_invariant_of_fixed {Λ : (h.matrixBlock p).T.toMeasuredLatti
   have hBSmulInvariant : (IntegralModelData.rayGeometry (h.matrixBlock p)).b (σ • Y) Λ = (IntegralModelData.rayGeometry (h.matrixBlock p)).b Y Λ := by
     have e := hb Λ
     rwa [hσ] at e
-  unfold BusemannSystem.auxiliary_structure_of_components
+  unfold BusemannSystem.busemannDifference
   rw [hR, hb, hBSmulInvariant]
 
 theorem selected_b_eq_relBusemann (s : SumProductState h p) (Y X : h.W.M.F) :
-    s.toReductionData7.b Y (s.toReductionData7.nu2 X) = (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components s.point2 ((permutingSymmetry h.toExt).φ Y)
+    s.toReductionData7.b Y (s.toReductionData7.nu2 X) = (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference s.point2 ((permutingSymmetry h.toExt).φ Y)
       ((IntegralModelData.rayGeometry (h.matrixBlock p)).R s.point2 ((permutingSymmetry h.toExt).φ X)) := by
   have hNuValueZero : s.toReductionData7.volume3 (s.toReductionData7.nu2 X) = 0 := by
     show s.toReductionData7.stageFactor.volume3 (s.toReductionData7.stageFactor.lubMap X.center2) = 0

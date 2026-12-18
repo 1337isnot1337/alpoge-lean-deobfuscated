@@ -23,6 +23,6 @@ theorem bound_of_combined_polynomial_families : PolynomialGrowthBound2 := fun g 
       rw [Fintype.sum_sum_type]
       exact le_add_of_le_of_nonneg le_rfl (by positivity)))
   rw [← mul_pow]
-  simpa only [MixedShimura2.realOrder, Siegel2.bound_of_combined_polynomial_families, Siegel2.exceptionRateNNReal, ofReal_ratCast] using this
+  simpa only [MixedShimura2.realOrder, Siegel2.thetaConstantAtLevel, Siegel2.exceptionRateNNReal, ofReal_ratCast] using this
 
 end MixedShimura3.FinalAssembly.depth4

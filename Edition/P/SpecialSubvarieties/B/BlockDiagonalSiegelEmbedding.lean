@@ -110,7 +110,7 @@ theorem theta_value_block_prod {τ : Fin j → CoordinateFamily g} (h : ∀ i, �
   rfl
 
 theorem matrixBlock (hGram3 : GramDeterminantBounds) : BlockDiagonalCompat := fun _ _ => ⟨fun _ h => ⟨blockDiagonal_mem_upperHalf h, fun M c => by
-    simp only [bound_of_combined_polynomial_families, epsilon_eq_first_offset_mul_ratio]; exact theta_value_block_prod h _⟩,
+    simp only [thetaConstantAtLevel, epsilon_eq_first_offset_mul_ratio]; exact theta_value_block_prod h _⟩,
   ⟨fun R _ => φ R, fun _ _ => ⟨blockMatrix_injective _, block_infinitesimally_symplectic_iff⟩, block_cast_real, fun _ => block_real_part_eq⟩, fun γ => ⟨blockSymplectic γ, fun _ => action_blockDiagonal hGram3 γ⟩⟩
 
 theorem mem_reduceInteger_iff (𝔩 : Lie g) (Y : MatrixFamily g ℝ) : Y ∈ project2 𝔩 ↔ ∀ l : ℝ →ₗ[ℚ] ℚ, Y.map l ∈ 𝔩 := by
@@ -140,7 +140,7 @@ theorem mem_reduceInteger_iff (𝔩 : Lie g) (Y : MatrixFamily g ℝ) : Y ∈ pr
 theorem reduceInteger_mono {𝔩 𝔪 : Lie g} (h : 𝔩 ≤ 𝔪) : project2 𝔩 ≤ project2 𝔪 := Submodule.span_mono (Set.image_mono h)
 theorem rat_mem_real_span (𝔩 : Lie g) (A : MatrixFamily g ℚ) (h : A ∈ 𝔩) : toR A ∈ project2 𝔩 := Submodule.subset_span ⟨A, h, rfl⟩
 theorem block_mem_tangent_iff {τ : Fin j → CoordinateFamily g} (h : ∀ i, τ i ∈ siegelProof g) (Y : Fin j → MatrixFamily g ℝ) :
-    φ ℝ Y ∈ lower_left_trace_eq_zero (shiftedVertexProduct τ) ↔ ∀ i, Y i ∈ lower_left_trace_eq_zero (τ i) := by
+    φ ℝ Y ∈ anticommutingSubmodule (shiftedVertexProduct τ) ↔ ∀ i, Y i ∈ anticommutingSubmodule (τ i) := by
   show hcLe2 (shiftedVertexProduct τ) * φ ℝ Y + φ ℝ Y * hcLe2 (shiftedVertexProduct τ) = 0 ↔ _
   rw [block_real_part_eq h, ← map_mul, ← map_mul, ← map_add, map_eq_zero_iff _ (blockMatrix_injective _), funext_iff]; rfl
 

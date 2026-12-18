@@ -43,7 +43,7 @@ theorem exists_unit_interval_expansion_step (hH : BandApproximantExists) : ∃ t
     sc.T ^ (1 / 1000 : ℝ) / 10 ≤ U → U ≤ sc.T ^ (1 / 1000 : ℝ) / 2 →
     stageDominates w sc h η m f (fun s => if s = 0 then e₀ else side) E ρ o ε (3 * sc.n * Real.log sc.Y) U δ →
     Nonempty (BandExpansionData w sc h η ((Setup3 m r Λ × Fin N₀) × Fin κ) (fun α => shiftedHeight2 f α.1.1) (2 ^ side)
-      (h * (∑ α : (Setup3 m r Λ × Fin N₀) × Fin κ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1.1)) η m 0 (topScaleIndex η)) *
+      (h * (∑ α : (Setup3 m r Λ × Fin N₀) × Fin κ, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α.1.1)) η m 0 (topScaleIndex η)) *
           (side * Real.log 2) +
         h * Fintype.card ((Setup3 m r Λ × Fin N₀) × Fin κ) * X₁ C n m r side E ε)
       (Θ ^ C * ((N₀ * κ : ℕ) : ℝ)) (errorBound6 N₀ κ sc.T o) (C * ε + PrimePowerApproximation.lowDigitSum sc 9) (3 * sc.n * Real.log sc.Y)
@@ -81,9 +81,9 @@ theorem exists_unit_interval_expansion_step (hH : BandApproximantExists) : ∃ t
   let e : (Setup3 m r Λ × Fin N₀) × Fin κ ≃ Setup3 m r Λ × Fin (N₀ * κ) :=
     (Equiv.prodAssoc _ _ _).trans (Equiv.prodCongr (Equiv.refl _) finProdFinEquiv)
   obtain ⟨S'⟩ := exists_profile_data_reindex e S
-  have hsum : ∑ α : (Setup3 m r Λ × Fin N₀) × Fin κ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1.1)) η m 0 (topScaleIndex η) =
-      ∑ β : Setup3 m r Λ × Fin (N₀ * κ), WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f β.1)) η m 0 (topScaleIndex η) :=
-    Equiv.sum_comp e (fun β : Setup3 m r Λ × Fin (N₀ * κ) => WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f β.1)) η m 0 (topScaleIndex η))
+  have hsum : ∑ α : (Setup3 m r Λ × Fin N₀) × Fin κ, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α.1.1)) η m 0 (topScaleIndex η) =
+      ∑ β : Setup3 m r Λ × Fin (N₀ * κ), WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f β.1)) η m 0 (topScaleIndex η) :=
+    Equiv.sum_comp e (fun β : Setup3 m r Λ × Fin (N₀ * κ) => WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f β.1)) η m 0 (topScaleIndex η))
   have hQ : 0 ≤ E + n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1 := by positivity
   have hcard : (Fintype.card ((Setup3 m r Λ × Fin N₀) × Fin κ) : ℝ) = Fintype.card Λ * (r + 1) * N₀ * κ := by
     simp only [Fintype.card_prod, Fintype.card_fin, card_tail_index m r Λ hrm]

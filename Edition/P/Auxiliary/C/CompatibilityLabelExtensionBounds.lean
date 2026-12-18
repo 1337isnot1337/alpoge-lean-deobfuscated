@@ -18,7 +18,7 @@ variable {A B C M Q ι ι' P : Type} [Fintype A] [Fintype B] [Fintype C] [Fintyp
 
 theorem WeightedTensor.ex_attach_copies_le (a : WeightedTensor) (v₀ : a.V) (c : a.X v₀ → M) (q : Q → EuclideanPlane) (hR : 0 ≤ R)
     (hq : ∀ p, dist (q p) (a.y v₀) ≤ R) (hG : 0 < G) :
-    (a.diagonalColorTensor v₀ c q).ex F G ≤ a.ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card M) / G) := by
+    (a.attachCopies v₀ c q).ex F G ≤ a.ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card M) / G) := by
   rcases isEmpty_or_nonempty M with hM | ⟨⟨m₀⟩⟩
   · rw [WeightedTensor.ex_eq_zero_of_tensor_eq_zero F G (funext fun z => hM.elim (c (z (Sum.inl v₀))))]
     exact mul_nonneg (WeightedTensor.ex_nonneg F G a) (Real.exp_pos _).le
@@ -37,7 +37,7 @@ theorem WeightedTensor.ex_attach_copies_le (a : WeightedTensor) (v₀ : a.V) (c 
   gcongr
   linarith
 
-def Compatibility.component2 (e : Compatibility A) (π : C → A) (c : C → M) (q : Q → EuclideanPlane) : Compatibility C where
+def WeightedTensorFamily.attachColorCopies (e : WeightedTensorFamily A) (π : C → A) (c : C → M) (q : Q → EuclideanPlane) : WeightedTensorFamily C where
   L := e.L ⊕ Q
   X := Sum.rec e.X fun _ => M
   coordinateInstance := Sum.rec e.coordinateInstance fun _ => inferInstance
@@ -47,21 +47,21 @@ def Compatibility.component2 (e : Compatibility A) (π : C → A) (c : C → M) 
   w0 := e.w0
 
 omit [Fintype A] [Fintype C] in
-theorem Compatibility.upper_stack_shifted_step (e : Compatibility A) (π : C → A) (c : C → M) (q : Q → EuclideanPlane) (z) :
-    (e.component2 π c q).UpperStack z = e.UpperStack fun l => z (.inl l) := by
-  refine congrArg (· + e.w0) ((Fintype.sum_sum_type fun l => (e.component2 π c q).wt l (z l)).trans ?_)
+theorem WeightedTensorFamily.totalWeight_attachColorCopies (e : WeightedTensorFamily A) (π : C → A) (c : C → M) (q : Q → EuclideanPlane) (z) :
+    (e.attachColorCopies π c q).totalWeight z = e.totalWeight fun l => z (.inl l) := by
+  refine congrArg (· + e.w0) ((Fintype.sum_sum_type fun l => (e.attachColorCopies π c q).wt l (z l)).trans ?_)
   exact (congrArg _ sum_const_zero).trans (add_zero _)
 
-theorem WeightedTensor.upper_stack_attach_copies (a : WeightedTensor) (v₀ : a.V) (c : a.X v₀ → M) (q : Q → EuclideanPlane) (z) :
-    (a.diagonalColorTensor v₀ c q).UpperStack z = a.UpperStack fun v => z (.inl v) := by
-  refine congrArg (· + a.w0) ((Fintype.sum_sum_type fun l => (a.diagonalColorTensor v₀ c q).wt l (z l)).trans ?_)
+theorem WeightedTensor.totalWeight_attachCopies (a : WeightedTensor) (v₀ : a.V) (c : a.X v₀ → M) (q : Q → EuclideanPlane) (z) :
+    (a.attachCopies v₀ c q).totalWeight z = a.totalWeight fun v => z (.inl v) := by
+  refine congrArg (· + a.w0) ((Fintype.sum_sum_type fun l => (a.attachCopies v₀ c q).wt l (z l)).trans ?_)
   exact (congrArg _ sum_const_zero).trans (add_zero _)
 
 omit [Fintype A] in
-private theorem shifted_step_le_origin_copies (s : ℝ) (t : Compatibility B) (e : Compatibility A) (π : C →
+private theorem attach_color_copies_reaches_origin_copies (s : ℝ) (t : WeightedTensorFamily B) (e : WeightedTensorFamily A) (π : C →
     A) (c : C → M) (q : Q → EuclideanPlane) {q₀ : Q}
-    (h₀ : q q₀ = 0) (k : B → C → ℚ) : (contract2 s t (e.component2 π c q) k).Reaches
-      ((contract2 s t (e.component2 π c fun _ : Unit => 0) k).diagonalColorTensor (M := M) (.inr (.inr ())) (fun x => x) q) := by
+    (h₀ : q q₀ = 0) (k : B → C → ℚ) : (contract2 s t (e.attachColorCopies π c q) k).Reaches
+      ((contract2 s t (e.attachColorCopies π c fun _ : Unit => 0) k).attachCopies (M := M) (.inr (.inr ())) (fun x => x) q) := by
   refine WeightedTensor.Reaches.of_local_factorization (Sum.elim (Sum.map id (Sum.map id fun _ => q₀)) fun p =>
       .inr (.inr p)) ?_ (fun _ _ => 1)
     (fun | .inl (.inl _) => id | .inl (.inr (.inl _)) => id | .inl (.inr (.inr _)) => id | .inr _ => id)
@@ -73,29 +73,29 @@ private theorem shifted_step_le_origin_copies (s : ℝ) (t : Compatibility B) (e
       (sum_congr rfl fun γ _ => (mul_left_comm ..).trans (congrArg _ ((mul_assoc ..).symm.trans ?_))))))
     refine congrArg (· * _) ((rat_indicator_and _ _).symm.trans (congrArg ratIndicator (propext ?_)))
     exact ⟨fun h p => (h.1 p).trans (h.2 ()), fun h => ⟨fun p => (h p).trans (h q₀).symm, fun _ => h q₀⟩⟩
-  · refine ((kernel_pair_upper_stack ..).trans (Eq.symm ((WeightedTensor.upper_stack_attach_copies ..).trans
-      ((kernel_pair_upper_stack ..).trans ?_)))).le
-    exact congrArg₂ (· + ·) rfl ((Compatibility.upper_stack_shifted_step ..).trans
-        (Compatibility.upper_stack_shifted_step e π c q fun l => z (.inr l)).symm)
+  · refine ((kernel_pair_totalWeight ..).trans (Eq.symm ((WeightedTensor.totalWeight_attachCopies ..).trans
+      ((kernel_pair_totalWeight ..).trans ?_)))).le
+    exact congrArg₂ (· + ·) rfl ((WeightedTensorFamily.totalWeight_attachColorCopies ..).trans
+        (WeightedTensorFamily.totalWeight_attachColorCopies e π c q fun l => z (.inr l)).symm)
 
 omit [Fintype A] in
-theorem ex_shifted_step_le_origin (s : ℝ) (t : Compatibility B) (e : Compatibility A) (π : C → A) (c : C →
+theorem ex_attach_copies_le_origin (s : ℝ) (t : WeightedTensorFamily B) (e : WeightedTensorFamily A) (π : C → A) (c : C →
     M) (q : Q → EuclideanPlane) {q₀ : Q} (h₀ : q q₀ = 0)
-    (k : B → C → ℚ) (hR : 0 ≤ R) (hq : ∀ p, ‖q p‖ ≤ R) (hG : 0 < G) : (contract2 s t (e.component2 π c q) k).ex F G ≤
-      (contract2 s t (e.component2 π c fun _ : Unit => 0) k).ex F G *
+    (k : B → C → ℚ) (hR : 0 ≤ R) (hq : ∀ p, ‖q p‖ ≤ R) (hG : 0 < G) : (contract2 s t (e.attachColorCopies π c q) k).ex F G ≤
+      (contract2 s t (e.attachColorCopies π c fun _ : Unit => 0) k).ex F G *
         Real.exp (Real.pi * R * Real.log (Fintype.card M) / G) :=
-  ((shifted_step_le_origin_copies s t e π c q h₀ k).ex_le F hG).trans
-    (WeightedTensor.ex_attach_copies_le F (M := M) (contract2 s t (e.component2 π c fun _ : Unit =>
+  ((attach_color_copies_reaches_origin_copies s t e π c q h₀ k).ex_le F hG).trans
+    (WeightedTensor.ex_attach_copies_le F (M := M) (contract2 s t (e.attachColorCopies π c fun _ : Unit =>
         0) k) (.inr (.inr ())) (fun x => x) q hR
       (fun p => (dist_zero_right _).trans_le (hq p)) hG)
 
 omit [Fintype A] in
 open Classical in
-theorem Compatibility.matrix_block_reindex_loc (a : ι → Compatibility A) (f : P → ι) :
-    (matrixBlock fun p => a (f p)).Loc ((matrixBlock a).component2 (Prod.map f id) Prod.fst (matrixBlock a).d) := by
-  let n (p : P) (y : ∀ l, (a (f p)).X l) : ∀ l, ((matrixBlock a).component2 (Prod.map f id) Prod.fst (matrixBlock a).d).X l :=
+theorem WeightedTensorFamily.matrix_block_reindex_loc (a : ι → WeightedTensorFamily A) (f : P → ι) :
+    (matrixBlock fun p => a (f p)).Loc ((matrixBlock a).attachColorCopies (Prod.map f id) Prod.fst (matrixBlock a).d) := by
+  let n (p : P) (y : ∀ l, (a (f p)).X l) : ∀ l, ((matrixBlock a).attachColorCopies (Prod.map f id) Prod.fst (matrixBlock a).d).X l :=
     Sum.rec (copyIndex a (f p) y) fun _ => p
-  let φ (x : ∀ l, ((matrixBlock a).component2 (Prod.map f id) Prod.fst (matrixBlock a).d).X l) : ∀ o,
+  let φ (x : ∀ l, ((matrixBlock a).attachColorCopies (Prod.map f id) Prod.fst (matrixBlock a).d).X l) : ∀ o,
       (matrixBlock fun p => a (f p)).X o :=
     Option.rec (x (.inr none)) fun q =>
       if x (.inr (some ⟨f q.1, q.2⟩)) = q.1 then x (.inl (some ⟨f q.1, q.2⟩)) else none
@@ -118,18 +118,18 @@ theorem Compatibility.matrix_block_reindex_loc (a : ι → Compatibility A) (f :
           (h' (.inr (some ⟨f q.1, q.2⟩)) rfl) (h' (.inl (some ⟨f q.1, q.2⟩)) rfl)
     simp only [e, h o rfl]
   · obtain rfl := (rat_indicator_ne_zero_iff.1 h).trans (hφ _ _)
-    exact ((upper_stack_copy_index (a := fun p => a (f p)) y).trans ((upper_stack_shifted_step ..).trans
-        (upper_stack_copy_index y)).symm).le
+    exact ((totalWeight_copyIndex (a := fun p => a (f p)) y).trans ((totalWeight_attachColorCopies ..).trans
+        (totalWeight_copyIndex y)).symm).le
 
 omit [Fintype B] in
-theorem Compatibility.origin_shift_reindex_loc (a : ι → Compatibility A) (f : P → ι) (c : P → ℚ) (k : B → ι × A → ℚ) :
-    (((matrixBlock a).component2 (Prod.map f id) Prod.fst fun _ : Unit => 0).ratio_scalar_descends fun β α =>
+theorem WeightedTensorFamily.origin_copy_reindex_loc (a : ι → WeightedTensorFamily A) (f : P → ι) (c : P → ℚ) (k : B → ι × A → ℚ) :
+    (((matrixBlock a).attachColorCopies (Prod.map f id) Prod.fst fun _ : Unit => 0).contract fun β α =>
         c α.1 * k β (Prod.map f id α)).Loc
-      ((matrixBlock a).ratio_scalar_descends k) := by
+      ((matrixBlock a).contract k) := by
   refine Loc.of_weighted_pullback (fun x l => x (.inl l)) (fun l _ _ h => h (.inl l) rfl)
     (fun x => c (x (.inr ())) * ratIndicator (x (.inl none) = f (x (.inr ()))))
-    (DependsOnLabel.mem_hom_iff_intertwines (z := 0) fun _ _ _ _ h _ => by rw [h (.inr ()) rfl, h (.inl none) rfl]) (fun β x => ?_)
-    fun _ x _ => (upper_stack_shifted_step (matrixBlock a) (Prod.map f id) Prod.fst (fun _ : Unit => 0) x).le
+    (DependsOnLabel.mem_localKernelMonoid (z := 0) fun _ _ _ _ h _ => by rw [h (.inr ()) rfl, h (.inl none) rfl]) (fun β x => ?_)
+    fun _ x _ => (totalWeight_attachColorCopies (matrixBlock a) (Prod.map f id) Prod.fst (fun _ : Unit => 0) x).le
   refine Eq.trans ?_ (congrArg _ (matrix_block_sum_eq_selected_sum a (k β) _).symm)
   refine (Fintype.sum_prod_type _).trans ((Fintype.sum_eq_single (α := P) (x (.inr ())) fun p hp => ?_).trans ?_)
   · exact sum_eq_zero fun ω _ => mul_eq_zero_of_right _ (mul_eq_zero_of_left (rat_indicator_of_false fun h => hp (h ()).symm) _)
@@ -141,30 +141,30 @@ theorem Compatibility.origin_shift_reindex_loc (a : ι → Compatibility A) (f :
   · rw [rat_indicator_of_false h, mul_zero, zero_mul]
     exact mul_eq_zero_of_right _ (matrix_block_tensor_zero_of_tag_ne h)
 
-theorem ex_reindexed_matrix_block_le (s : ℝ) (t : Compatibility B) (a : ι → Compatibility A) (f : P → ι) (c : P →
+theorem ex_reindexed_matrix_block_le (s : ℝ) (t : WeightedTensorFamily B) (a : ι → WeightedTensorFamily A) (f : P → ι) (c : P →
     ℚ) (k : B → ι × A → ℚ) (hR : 0 ≤ R)
     (ha : ∀ i l, ‖(a i).d l‖ ≤ R) (hG : 0 < G) :
-    (contract2 s t (Compatibility.matrixBlock fun p => a (f p)) fun β α => c α.1 * k β (Prod.map f id α)).ex F G ≤
-      (contract2 s t (Compatibility.matrixBlock a) k).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card P) / G) := by
-  refine ((kernel_pair_forward_of_loc (Compatibility.Loc.refl2 t) (Compatibility.matrix_block_reindex_loc a
-      f) _).commutant_bound_of_pow_sub.ex_le F hG).trans
-    ((ex_shifted_step_le_origin F s t _ _ _ (Compatibility.matrixBlock a).d (q₀ := none) rfl _ hR ?_ hG).trans (mul_le_mul_of_nonneg_right
-      ((kernel_pair_forward_of_contract_loc t (Compatibility.origin_shift_reindex_loc a f c
-          k)).commutant_bound_of_pow_sub.ex_le F hG) (Real.exp_pos _).le))
+    (contract2 s t (WeightedTensorFamily.matrixBlock fun p => a (f p)) fun β α => c α.1 * k β (Prod.map f id α)).ex F G ≤
+      (contract2 s t (WeightedTensorFamily.matrixBlock a) k).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card P) / G) := by
+  refine ((kernel_pair_forward_of_loc (WeightedTensorFamily.Loc.refl2 t) (WeightedTensorFamily.matrix_block_reindex_loc a
+      f) _).reaches.ex_le F hG).trans
+    ((ex_attach_copies_le_origin F s t _ _ _ (WeightedTensorFamily.matrixBlock a).d (q₀ := none) rfl _ hR ?_ hG).trans (mul_le_mul_of_nonneg_right
+      ((kernel_pair_forward_of_contract_loc t (WeightedTensorFamily.origin_copy_reindex_loc a f c
+          k)).reaches.ex_le F hG) (Real.exp_pos _).le))
   rintro (_ | ⟨i, l⟩)
   · exact norm_zero.trans_le hR
   · exact ha i l
 
-theorem ex_mixed_matrix_block_le (s : ℝ) (t : Compatibility B) (a : ι → Compatibility A) (a' : ι' → Compatibility A) (q : ι → ι' → ℚ)
+theorem ex_mixed_matrix_block_le (s : ℝ) (t : WeightedTensorFamily B) (a : ι → WeightedTensorFamily A) (a' : ι' → WeightedTensorFamily A) (q : ι → ι' → ℚ)
     (h : ∀ i i', q i i' ≠ 0 → (a' i').Reaches (a i)) (k : B → ι × A → ℚ) (hR : 0 ≤ R) (ha : ∀ i l, ‖(a i).d l‖ ≤ R)
-    (hG : 0 < G) : (contract2 s t (Compatibility.matrixBlock a') fun β α => ∑ i, k β (i, α.2) * q i α.1).ex F G ≤
-      (contract2 s t (Compatibility.matrixBlock a) k).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card (ι × ι')) / G) := by
+    (hG : 0 < G) : (contract2 s t (WeightedTensorFamily.matrixBlock a') fun β α => ∑ i, k β (i, α.2) * q i α.1).ex F G ≤
+      (contract2 s t (WeightedTensorFamily.matrixBlock a) k).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card (ι × ι')) / G) := by
   classical
   let P := {p : ι × ι' // q p.1 p.2 ≠ 0}
   let k' : B → P × A → ℚ := fun β α => q α.1.1.1 α.1.1.2 * k β (α.1.1.1, α.2)
-  have e : (contract2 s t (Compatibility.matrixBlock a') fun β α => ∑ i, k β (i, α.2) * q i α.1) =
-      contract2 s t ((Compatibility.matrixBlock a').comap2 (Prod.map (fun p : P => p.1.2) id)) k' := by
-    refine (kernel_pair_comap s t (Compatibility.matrixBlock a') id _ fun f => sum_congr rfl fun β _ => ?_).symm
+  have e : (contract2 s t (WeightedTensorFamily.matrixBlock a') fun β α => ∑ i, k β (i, α.2) * q i α.1) =
+      contract2 s t ((WeightedTensorFamily.matrixBlock a').comap2 (Prod.map (fun p : P => p.1.2) id)) k' := by
+    refine (kernel_pair_comap s t (WeightedTensorFamily.matrixBlock a') id _ fun f => sum_congr rfl fun β _ => ?_).symm
     have hP (g : ι × ι' → ℚ) : ∑ p : P, q p.1.1 p.1.2 * g p.1 = ∑ p : ι × ι', q p.1 p.2 * g p := by
       rw [← sum_subtype (univ.filter fun p : ι × ι' => q p.1 p.2 ≠ 0) (by simp) fun p => q p.1 p.2 * g p]
       exact sum_filter_of_ne fun _ _ => left_ne_zero_of_mul
@@ -175,16 +175,16 @@ theorem ex_mixed_matrix_block_le (s : ℝ) (t : Compatibility B) (a : ι → Com
           refine sum_congr rfl fun i' _ => ?_
           simp only [mul_sum, sum_mul]
           exact sum_comm.trans (sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring)
-  have h₁ := (kernel_pair_forward_of_loc (s := s) (Compatibility.Loc.refl2 t)
-      (Compatibility.matrix_block_comap_loc_reindexed a' fun p : P => p.1.2) k').commutant_bound_of_pow_sub
-  have h₂ := kernel_pair_mono (s := s) (Relation.ReflTransGen.refl (a := t)) (Compatibility.matrix_block_mono2 fun p : P => h _ _ p.2) k'
+  have h₁ := (kernel_pair_forward_of_loc (s := s) (WeightedTensorFamily.Loc.refl2 t)
+      (WeightedTensorFamily.matrix_block_comap_loc_reindexed a' fun p : P => p.1.2) k').reaches
+  have h₂ := kernel_pair_mono (s := s) (Relation.ReflTransGen.refl (a := t)) (WeightedTensorFamily.matrix_block_mono2 fun p : P => h _ _ p.2) k'
   have h₃ := ex_reindexed_matrix_block_le F s t a (fun p : P => p.1.1) (fun p => q p.1.1 p.1.2) k hR ha hG
   have h₄ : Real.log (Fintype.card P) ≤ Real.log (Fintype.card (ι × ι')) := by
     rcases (Fintype.card P).eq_zero_or_pos with h0 | h0
     · rw [h0, Nat.cast_zero, Real.log_zero]
       exact Real.log_natCast_nonneg _
     · exact Real.log_le_log (Nat.cast_pos.2 h0) (Nat.cast_le.2 (Fintype.card_subtype_le _))
-  have h₅ := WeightedTensor.ex_nonneg F G (contract2 s t (Compatibility.matrixBlock a) k)
+  have h₅ := WeightedTensor.ex_nonneg F G (contract2 s t (WeightedTensorFamily.matrixBlock a) k)
   rw [e]
   refine ((h₁.trans h₂).ex_le F hG).trans (h₃.trans ?_)
   gcongr

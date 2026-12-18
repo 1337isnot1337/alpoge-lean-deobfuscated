@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField IsDedekindDomain
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem stepIndex (g M : ℕ) : ∃ (m : ℕ) (I : BoundedIndexData g M m), ∀ (F : Type) (z ζ χ χ' : F) (u u' ρ ρ' : LayeredIndex g M → F),

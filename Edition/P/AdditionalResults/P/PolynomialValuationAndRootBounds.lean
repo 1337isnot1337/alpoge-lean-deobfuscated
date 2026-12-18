@@ -27,7 +27,7 @@ theorem induction_on_linear_factors [IsAlgClosed L] {P : L[X] → Prop} {Q : L �
     have q0 := right_ne_zero_of_mul p0
     rw [natDegree_mul (X_sub_C_ne_zero r) q0, natDegree_X_sub_C] at e
     exact s r q q0 (h r hr) (ih q q0 (fun a b => h a (root_mul_left_of_isRoot _ b)) (by omega))
-theorem controlled_approx_of_same_point [IsAlgClosed L] (p : L[X]) (z : L) (h : ∀ r, p ≠ 0 → p.IsRoot r → v z ≤ v (z - r)) (m : ℕ) :
+theorem valuation_coeff_mul_pow_le_eval [IsAlgClosed L] (p : L[X]) (z : L) (h : ∀ r, p ≠ 0 → p.IsRoot r → v z ≤ v (z - r)) (m : ℕ) :
     v (p.coeff m) * v z ^ m ≤ v (p.eval z) := by
   by_cases p0 : p = 0
   · simp [p0]

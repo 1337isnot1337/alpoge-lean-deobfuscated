@@ -40,7 +40,7 @@ theorem val_add_g_diff_le_copy_label (F : Flat) {G I : Type} [Group G] [Fintype 
     (h := fun t => F.g (extendLabels (pt t) y) * Real.log (Fintype.card I)) ((continuous_val_extend_labels F _ y).comp hPtContinuous)
     ((((continuous_val_extend_labels F _ y).comp hPtContinuous).div_const _).mul_const _) fun η r hη hr h1 => by
       rw [← sub_mul]
-      refine exists_power_series_correction F hG h0 (lineMap_mem_segment_of_le _ _ (by linarith) (by linarith) (by linarith))
+      refine midpoint_val_bound F hG h0 (lineMap_mem_segment_of_le _ _ (by linarith) (by linarith) (by linarith))
         (lineMap_mem_segment_of_le _ _ (by linarith) (by linarith) (by linarith)) ?_
       simp only [pt, AffineMap.lineMap_apply_module]
       module

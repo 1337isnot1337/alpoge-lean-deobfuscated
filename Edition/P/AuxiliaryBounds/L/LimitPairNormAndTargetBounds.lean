@@ -50,7 +50,7 @@ theorem gram_le_gram_map_map (O : GrowthLiftData D η l G) (u u' : W.M.F) : pair
   O.T.inducedMap.inner_add_inner_nonpos u u'
 theorem norm_from_zero_map (O : GrowthLiftData D η l G) (u : W.M.F) : norm2 (O.inducedMap u) = norm2 u :=
   O.T.inducedMap.normOf_transfer u
-variable [W.IsDense] (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem equivariantPolarFamily_up : EquivariantPolarFamily (G.up (j + 1)) :=
   (hG.up_properties_of_le h j.le_succ).1
@@ -92,10 +92,10 @@ theorem norm_input_pair_model_sq : norm2 (inputPairModel D η l j) ^ 2 =
   obtain ⟨u₀, u₁, ind⟩ := nondegenerate_pair_iff.1 (generalPosition_pair_evenBasisForm (p := p) (j := j) zero_ne_one).exists_uniform_multiplier_of_lifts
   have hψ := is_admissible_weight_energy (p := p) η l
   have h0 : isAdmissibleWeight p (0 : ℝ → ℝ≥0) := isAdmissibleWeight.const 0
-  have n746359 : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) (energy η l)) := equivariant_polar_weighted_digit_sum fun i => is_admissible_weight_degree_weight hψ i
+  have hPolarFamily : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) (energy η l)) := equivariant_polar_weighted_digit_sum fun i => is_admissible_weight_degree_weight hψ i
   have hDegreeAtZero : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) 0) := equivariant_polar_weighted_digit_sum fun i => is_admissible_weight_degree_weight h0 i
   rw [inputPairModel, normOf_box_sq, ← inner_self, ← inner_self, gram_degree h hψ hψ u₀, gram_degree h h0 h0 u₁,
-    gram_eq_zero_of_indep ind (n746359.outputNode _ u₀) (n746359.eqv.perm_apply_eq_of_fixes_torsion u₀) (hDegreeAtZero.eqv.perm_apply_eq_of_fixes_torsion u₁)]
+    gram_eq_zero_of_indep ind (hPolarFamily.outputNode _ u₀) (hPolarFamily.eqv.perm_apply_eq_of_fixes_torsion u₀) (hDegreeAtZero.eqv.perm_apply_eq_of_fixes_torsion u₁)]
   simp only [Pi.zero_apply, NNReal.coe_zero, mul_zero, MeasureTheory.integral_zero]
   ring
 theorem eventuallyMatchesGrowth_single_neg (g : LinearGroup p j) (a : ℕ) : IsEventualGramLift G g (Finsupp.single a (-1)) ((coordinateExpansion evenEmbedding g a).neg2 W) := by
@@ -111,7 +111,7 @@ theorem eventuallyMatchesGrowth_jointPairPartition (i : ℕ) : IsEventualGramLif
   rw [← pair_expansion_neg_shear_to_base, pair_expansion_neg_eq_box_sum _ zero_ne_one]
   exact (eventuallyMatchesGrowth_single_neg h hG _ 0).box h hG (eventuallyMatchesGrowth_single_neg h hG _ 1)
 variable {O} {lowerWeight2 upperWeight : ℝ → ℝ≥0} {S : Set ℝ} {u : W.M.F}
-theorem eventually_matches_growth_shifted_pair_model (hu : IsEventualGramLift G 1 (constantWeight {0, 1} (residue_zero_iff_exists_nsmul p l)) u) (i : ℕ) :
+theorem eventually_matches_growth_shifted_pair_model (hu : IsEventualGramLift G 1 (constantWeight {0, 1} (zeroTwoThreeWeight p l)) u) (i : ℕ) :
     IsEventualGramLift G 1 (constantWeight {0, 1} (upperThreshold η l)) (shiftedJointPartition j (doubleLowerThreshold η l) u i) := by
   have hb := (eventually_matches_growth_of_subfamily_eq h hG (subFamily_pairShear_eq_one i).symm hu).box h hG ((eventuallyMatchesGrowth_jointPairPartition h hG i).smul h hG (doubleLowerThreshold η l))
   unfold shiftedJointPartition
@@ -123,7 +123,7 @@ theorem eventually_matches_growth_shifted_pair_model (hu : IsEventualGramLift G 
       NNReal.coe_add]
   split_ifs <;> ring
 theorem model_integral_pos (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) (hS : MeasurableSet S) (hA : joinShiftedUnit η l ⊆ S)
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l) (S.indicator lowerWeight2) (S.indicator upperWeight) u) (i : ℕ) :
+    (hu : SaturatedFiltration O (zeroTwoThreeWeight p l) (S.indicator lowerWeight2) (S.indicator upperWeight) u) (i : ℕ) :
     norm2 (taggedPair O (basisVector 0) (basisVector 1)) ^ 2 ≤ pairing2 (O.inducedMap (shiftedJointPartition j (doubleLowerThreshold η l) u i)) (taggedPair O (basisVector 0) (basisVector 1)) := by
   set g := pairShear p j i
   set n : ℕ → W.M.F := fun k => (coordinateExpansion evenEmbedding g k).neg2 W
@@ -173,7 +173,7 @@ theorem model_integral_pos (hb : ThresholdWeightSplit p η l lowerWeight2 upperW
   rw [← reduce_coeffs_basis, ← reduce_coeffs_basis] at hGraph
   have ind := linearIndependent_single_pair (p := p) (one_ne_zero : (1 : ℕ) ≠ 0)
   rw [← reduce_coeffs_basis (p := p) (j := j) 0, ← reduce_coeffs_basis (p := p) (j := j) 1] at ind
-  have bV : residue_zero_iff_exists_nsmul p l * upperThreshold η l * (2 * (j * logWindowWidth η)) ≤
+  have bV : zeroTwoThreeWeight p l * upperThreshold η l * (2 * (j * logWindowWidth η)) ≤
       pairing2 (O.inducedMap u) (upperThreshold η l • (O.G' (basisVector 0) ⊞₂ O.G' (basisVector 1))) := by
     rw [hGraph]
     refine le_trans ?_ (sup _ _ _)
@@ -214,7 +214,7 @@ theorem model_integral_pos (hb : ThresholdWeightSplit p η l lowerWeight2 upperW
   refine le_trans ?_ (sup _ _ _)
   rw [inner_smul_left2]
   have bu : _ ≤ pairing2 (O.inducedMap u) (taggedPair O (basisVector 0) (basisVector 1)) := le_trans (add_le_add bV hIndicatorIntegralLe) (inner_box_left_of_compatible _ _ _)
-  rw [show ((residue_zero_iff_exists_nsmul p l : ℝ≥0) : ℝ) = upperThreshold η l + θ by rw [residue_eq_upper_add_lower h, NNReal.coe_add], hint] at bu
+  rw [show ((zeroTwoThreeWeight p l : ℝ≥0) : ℝ) = upperThreshold η l + θ by rw [residue_eq_upper_add_lower h, NNReal.coe_add], hint] at bu
   rw [hGraphAux]
   ring_nf at bu hScaledSumLe ⊢
   linarith
@@ -226,7 +226,7 @@ structure HasTaggedMatrixLimit (O : GrowthLiftData D η l G) (u Φ : W.M.F) : Pr
   cut : Invariant2 (evenBasisPair p j 0 1) Φ → cut2 W (doubleLowerThreshold η l) u = Φ
 
 theorem exists_limit_of_cauchy (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) (hS : MeasurableSet S) (hA : joinShiftedUnit η l ⊆ S)
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l) (S.indicator lowerWeight2) (S.indicator upperWeight) u) : ∃ Φ, HasTaggedMatrixLimit O u Φ := by
+    (hu : SaturatedFiltration O (zeroTwoThreeWeight p l) (S.indicator lowerWeight2) (S.indicator upperWeight) u) : ∃ Φ, HasTaggedMatrixLimit O u Φ := by
   have hψ := is_admissible_weight_energy (p := p) η l
   have ha := hb.hp.indicator3 hS
   have ha' := hb.hm.indicator3 hS

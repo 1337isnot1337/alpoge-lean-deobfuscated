@@ -16,7 +16,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 
 theorem derived_subalgebra_index_bound (h1 : coefficientNorm2) (h3 : hCoordBounds) (h5 : SpecialLieStructure) : DerivedSubalgebraIndexBound := by
   intro g R₀ hR hκ
-  refine ⟨(8 * Fintype.card (SymplecticIndex g × SymplecticIndex g) + 4) * Fintype.card (SymplecticIndex g × SymplecticIndex g), GrowthBounds.cross_layer_cons_zero hR (by
+  refine ⟨(8 * Fintype.card (SymplecticIndex g × SymplecticIndex g) + 4) * Fintype.card (SymplecticIndex g × SymplecticIndex g), GrowthBounds.le_E_one_of_Le hR (by
     simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound), ?_⟩
   clear hκ hR
   intro 𝔥 𝔫 τ N hSubalgebra hNe hle hBlockCompatibility hTauCond hN

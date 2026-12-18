@@ -7,28 +7,28 @@ large iterates of F.
 import P.SpecialPoints.M.MonotonicityOfTorsionValueBounds
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5.LevelChoiceProof
+namespace PureShimuraBounds2.ThetaCoordinateBounds.LevelChoiceProof
 open PureShimura2 PureShimura2.Datum2
 variable {F G : ℕ → ℕ} {D : Datum2} {R B j k : ℕ} {κ : Type}
 
 theorem iter_ninety_nine_iterate_eq (F : ℕ → ℕ) (j : ℕ) : hxPolar F^[j] = F^[j * 99] := (Function.iterate_mul F j 99).symm
-theorem ground_le_iterated_scale (g : GroundRelation F) (h : j ≤ k) : F^[j] ≤ F^[k] := ground_iterate_mono_index g h
-theorem le_iterate_of_pos (g : GroundRelation F) (h : 0 < k) : F ≤ F^[k] := ground_iterate_mono_index g (j := 1) h
-theorem adapted_basis_iterate_of_pos (g : GroundRelation F) (h : AdaptedPolynomialBasis F) (p : 0 < k) : AdaptedPolynomialBasis F^[k] := by
+theorem ground_le_iterated_scale (g : MonotoneWithAckermannLowerBound F) (h : j ≤ k) : F^[j] ≤ F^[k] := ground_iterate_mono_index g h
+theorem le_iterate_of_pos (g : MonotoneWithAckermannLowerBound F) (h : 0 < k) : F ≤ F^[k] := ground_iterate_mono_index g (j := 1) h
+theorem adapted_basis_iterate_of_pos (g : MonotoneWithAckermannLowerBound F) (h : AdaptedPolynomialBasis F) (p : 0 < k) : AdaptedPolynomialBasis F^[k] := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero p.ne'
   exact preliminary_consequence_iterate g h k
-theorem val_iterate_succ_of_val (g : GroundRelation F) {u : _ → κ → ℂ} (h : Val F^[j] D (F B) u) : Val F^[j + 1] D B u :=
+theorem val_iterate_succ_of_val (g : MonotoneWithAckermannLowerBound F) {u : _ → κ → ℂ} (h : Val F^[j] D (F B) u) : Val F^[j + 1] D B u :=
   fun B' b y c => h (F B') (g.mono b) y (c.mono (le_apply_of_ground_relation g _))
-theorem coordinate_columns_iterate_succ (g : GroundRelation F) (h : HasCoordinateColumns F^[j] D (F R)) : HasCoordinateColumns F^[j + 1] D R := fun B b M m =>
+theorem coordinate_columns_iterate_succ (g : MonotoneWithAckermannLowerBound F) (h : HasCoordinateColumns F^[j] D (F R)) : HasCoordinateColumns F^[j + 1] D R := fun B b M m =>
   let ⟨Γ, a, k, r, u, c⟩ := h (F B) (g.mono b) M (level_bound_mono2 m (le_apply_of_ground_relation g _))
   ⟨Γ, a, k, r, u, ⟨c.sz.1, c.sz.2.1, val_iterate_succ_of_val g c.sz.2.2⟩, c.coordForm, c.sep⟩
-theorem twice_last_radius_le_twice_total (g : GroundRelation F) (b : ℕ) : b + b ≤ F b := by
+theorem twice_last_radius_le_twice_total (g : MonotoneWithAckermannLowerBound F) (b : ℕ) : b + b ≤ F b := by
   have h : (b + 3) ^ 2 ≤ (b + 3) ^ (b + 3) := Nat.pow_le_pow_right (by omega) (by omega)
   have h2 : b + b ≤ (b + 3) ^ 2 := by nlinarith
   exact h2.trans (h.trans ((ack_iterate_le b).trans ((ack_iterate_mono_index2 (by norm_num) b).trans (g.le b))))
 
-theorem double_exp_bound_of_ingredients (g : GroundRelation F) (en : BoundedPeriodDichotomy F) (sr : ColumnsFromBoundedPeriods F) (hIrredBounds : IrreducibleFormBounds F) (sp : SubFamilyStable F) (de : BoundedIrreducibleDecomposition F) (gatherAt : AdaptedPolynomialBasis F)
-    (H : ∀ G, GroundRelation G → (SubFamilyStable G → RankEmbeddingsFromSampling G) ∧ (AdaptedPolynomialBasis G → ColumnTransferFromRankEmbeddings G) ∧ BlockDiagonalFactorization G ∧ FaithfulEmbeddingsFromColumns G ∧ NormalizedThetaFromFaithful G) (a : ℕ) (e : F^[a] = hxPolar F) (p : 0 < a)
+theorem double_exp_bound_of_ingredients (g : MonotoneWithAckermannLowerBound F) (en : BoundedPeriodDichotomy F) (sr : ColumnsFromBoundedPeriods F) (hIrredBounds : IrreducibleFormBounds F) (sp : SubFamilyStable F) (de : BoundedIrreducibleDecomposition F) (gatherAt : AdaptedPolynomialBasis F)
+    (H : ∀ G, MonotoneWithAckermannLowerBound G → (SubFamilyStable G → RankEmbeddingsFromSampling G) ∧ (AdaptedPolynomialBasis G → ColumnTransferFromRankEmbeddings G) ∧ BlockDiagonalFactorization G ∧ FaithfulEmbeddingsFromColumns G ∧ NormalizedThetaFromFaithful G) (a : ℕ) (e : F^[a] = hxPolar F) (p : 0 < a)
     (h : (a * 99 + 1) * 99 * 99 * 99 * 99 ≤ k) : BoundedFormProperty F^[k] := by
   have s1 : ∀ D R, isBoundedDatum D R → W.isIrreducibleDatum D → BoundedFormData F^[a * 99 + 1] D R ∧ HasCoordinateColumns F^[a * 99 + 1] D R := by
     intro D R s t
@@ -55,7 +55,7 @@ theorem holds_of_iterNinetyNine (F : ℕ → ℕ) : NormalizedThetaBoundsReducti
   rw [iterNinetyNine_iterate]
   exact double_exp_bound_of_ingredients g en sr hIrredBounds sp de gatherAt H 99 rfl (by norm_num) (by norm_num)
 
-theorem hyPolar (g : GroundRelation F) (s : isBoundedDatum D R) (h : Has2 F D (NormalizedExpansion D) R) :
+theorem hyPolar (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum D R) (h : Has2 F D (NormalizedExpansion D) R) :
     ∃ Y : depth4 D, Condition F^[1 + 1] Y R ∧ ∀ M, 0 < M → 3 ∣ M → ‖Y.η M D.y₀‖ = 1 := by
   have hRLarge : 65536 ≤ R := s.1
   have l := le_apply_of_ground_relation g R
@@ -79,7 +79,7 @@ theorem hyPolar (g : GroundRelation F) (s : isBoundedDatum D R) (h : Has2 F D (N
   obtain ⟨-, x, -, z⟩ := k2 M m.1 m.2.1
   exact ⟨x.trans (g.mono u), val_iterate_succ_of_val (j := 1) g (z.mono le_rfl u)⟩
 
-theorem evaluation_eq_and_mem_of_height_bounds (g : GroundRelation F) (cn : scaleFactor5.GenusTransferExists) (ch : scaleFactor5.LocalChartsExist) (al : BoundedFormProperty F) (H : ∀ G, GroundRelation G → CompatibleLiftsFromNormalizedTheta G ∧ GaloisDescentProperty G) (a : ℕ) (e : 1 + 1 = a)
+theorem evaluation_eq_and_mem_of_height_bounds (g : MonotoneWithAckermannLowerBound F) (cn : scaleFactor5.GenusTransferExists) (ch : scaleFactor5.LocalChartsExist) (al : BoundedFormProperty F) (H : ∀ G, MonotoneWithAckermannLowerBound G → CompatibleLiftsFromNormalizedTheta G ∧ GaloisDescentProperty G) (a : ℕ) (e : 1 + 1 = a)
     (h : a * 99 * 99 * 99 ≤ k) (D : Datum2) : ∃ C : D.ThetaFamilyData, ∀ R M, isBoundedDatum D R → logT M R → IsPlaneNorm C M (F^[k] R) ∧
       ∃ w, w + C.r M ≤ F^[a] R ∧ scaleFactor5.ExpansionTermIndex M w (C.θ M) ∧ Val F^[a] D R (C.θ M) := by
   classical
@@ -110,8 +110,8 @@ theorem evaluation_eq_and_mem_of_height_bounds (g : GroundRelation F) (cn : scal
   have l : F^[a] R ≤ F^[k] R := ground_iterate_mono_index g (by omega) R
   exact ⟨⟨by omega, ⟨w M, by omega, (bs M m.1 m.2.1).2⟩, o, weight_mono4 z (ground_iterate_mono_index g h R), sc M m.1 m.2.1⟩, w M, x, (bs M m.1 m.2.1).2, v⟩
 
-theorem main_property_of_iterate_bounds (g : GroundRelation F) (cn : scaleFactor5.GenusTransferExists) (ch : scaleFactor5.LocalChartsExist) (al : BoundedFormProperty F) (de : BoundedIrreducibleDecomposition F) (ignoreExtra : CongruenceLiftFixingCentralizer F)
-    (H : ∀ G, GroundRelation G → FiniteSetPullbackReduction G ∧ ProjectiveThetaImageInvariance G ∧ ThetaPairInvarianceReduction G ∧ CompatibleLiftsFromNormalizedTheta G ∧ GaloisDescentProperty G) (a b : ℕ) (e : 1 + 1 = a) (e' : F^[b] = hxPolar F) (p : a ≤ b)
+theorem main_property_of_iterate_bounds (g : MonotoneWithAckermannLowerBound F) (cn : scaleFactor5.GenusTransferExists) (ch : scaleFactor5.LocalChartsExist) (al : BoundedFormProperty F) (de : BoundedIrreducibleDecomposition F) (ignoreExtra : CongruenceLiftFixingCentralizer F)
+    (H : ∀ G, MonotoneWithAckermannLowerBound G → FiniteSetPullbackReduction G ∧ ProjectiveThetaImageInvariance G ∧ ThetaPairInvarianceReduction G ∧ CompatibleLiftsFromNormalizedTheta G ∧ GaloisDescentProperty G) (a b : ℕ) (e : 1 + 1 = a) (e' : F^[b] = hxPolar F) (p : a ≤ b)
     (h : a * 99 * 99 * 99 ≤ k) (h' : b * 99 + (a + 1) ≤ k) : existsAdmissibleThetaChoice F^[k] := by
   choose C hC using evaluation_eq_and_mem_of_height_bounds g cn ch al (fun G u => (H G u).2.2.2) a e h
   have ld := (H F g).1 de ignoreExtra fun D R s => (al D R s).2
@@ -132,4 +132,4 @@ theorem adjoin_eq_top_of_tower_generators (F : ℕ → ℕ) : AutomorphicZilberP
   rw [iterNinetyNine_iterate]
   exact main_property_of_iterate_bounds g cn ch al de ignoreExtra H 2 99 rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-end PureShimuraBounds2.hBetaLe5.LevelChoiceProof
+end PureShimuraBounds2.ThetaCoordinateBounds.LevelChoiceProof

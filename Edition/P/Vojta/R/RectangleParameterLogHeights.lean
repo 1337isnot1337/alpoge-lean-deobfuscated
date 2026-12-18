@@ -1,7 +1,8 @@
 /- Reading edition
-Shows each parameter of a rectangle representation is bounded by its size, that derived
-index types are few, and that matrix entries have annihilating polynomials and definable
-log ratios.
+Shows each parameter of a rectangle representation has a computable bound, that derived
+index types are admissible, and that matrix entries have annihilating polynomials and
+definable log ratios. `htu2` is the bound for the s parameter. Names
+`AuxiliaryParameters2`, `IsAdmissible8` and `IsRegularFamily2` are shared archive names.
 -/
 
 import P.Vojta.M.MatrixRatioClosureRules
@@ -13,7 +14,7 @@ namespace ArithmeticCore.Vojta.LogHeightCombination
 open BogomolovMiyaokaYauTheory BogomolovMiyaokaYauTheory.CyclicGraphData MatrixRatioRules
 open BogomolovMiyaokaYauTheory.HasDefinableGraph (weightedMaxMinor distortionFactor weightedCramerRatio)
 
-variable {P : Type} [HasSize P] {V : P → Type} (al : AlgebraicClosureRules) (hAtom2 : RatioClosureRules) (tr : LogRatioClosureRules) (mm : matrixHeightRatioRules)
+variable {P : Type} [HasSize P] {V : P → Type} (al : AlgebraicClosureRules) (hRatioRules : RatioClosureRules) (tr : LogRatioClosureRules) (mm : matrixHeightRatioRules)
   {S : P → AuxiliaryParameters2}
 
 theorem size_rectangle_rep (T : AuxiliaryParameters2) :
@@ -84,46 +85,46 @@ theorem coord_annihilated (hS : ShiftChainCondition S) (t : ∀ π, GeneratorDat
       (cone_generators_annihilated al (fun π => z (ρ π)) (fun π => ν (ρ π)) (fun π => (l π).2) fun π => t (ρ π)))
     (al.det (dim_bounded hS (index_succ_bounded hS)) fun _ _ ρ _ l => al.atom fun π => (z (ρ π)).E (l π).1 ((S (ρ π)).σ (l π).2))
 
-include hAtom2
+include hRatioRules
 
 theorem width_ratio_form (m : P → ℕ → ℕ) (j : P → ℕ) (hm : ShiftChainCondition fun π => m π (j π)) (t : ∀ π, GeneratorData (S π)) :
     IsRatioOfValuationSuprema V fun π τ => ((z π).map τ.φ).inversePowerWeights τ.v (m π) (j π) (t π) :=
-  hAtom2.elim (f := fun π τ t => ((z π).map τ.φ).inversePowerWeights τ.v (m π) (j π) t) t
-    (fun _ _ ρ hρ _ => hAtom2.inv (hAtom2.pow (hAtom2.atom (al.atom fun π => (z (ρ π)).q)) (hm.comp hρ))) fun _ _ ρ _ t =>
-    hAtom2.elim (f := fun π τ t => ((z (ρ π)).map τ.φ).inversePowerWeights τ.v (m (ρ π)) (j (ρ π)) (.inr t)) t
-      (fun _ _ ρ' _ _ => hAtom2.inv (hAtom2.atom (al.atom fun π => (z (ρ (ρ' π))).q))) fun _ _ _ _ _ => hAtom2.zero
+  hRatioRules.elim (f := fun π τ t => ((z π).map τ.φ).inversePowerWeights τ.v (m π) (j π) t) t
+    (fun _ _ ρ hρ _ => hRatioRules.inv (hRatioRules.pow (hRatioRules.atom (al.atom fun π => (z (ρ π)).q)) (hm.comp hρ))) fun _ _ ρ _ t =>
+    hRatioRules.elim (f := fun π τ t => ((z (ρ π)).map τ.φ).inversePowerWeights τ.v (m (ρ π)) (j (ρ π)) (.inr t)) t
+      (fun _ _ ρ' _ _ => hRatioRules.inv (hRatioRules.atom (al.atom fun π => (z (ρ (ρ' π))).q))) fun _ _ _ _ _ => hRatioRules.zero
 
 include tr in
 theorem thickening_log_ratio (hS : ShiftChainCondition S) (m : P → ℕ → ℕ) {c : P → ℕ} (hc : ShiftChainCondition c) (hm : ∀ π j, m π j ≤ c π) :
     IsLogRatioDefinable V fun π τ => ((z π).map τ.φ).squareThickening τ.v (ν π) (m π) :=
-  tr.log (hAtom2.max hAtom2.one (hAtom2.many
+  tr.log (hRatioRules.max hRatioRules.one (hRatioRules.many
     (I := fun π => GeneratorData (S π) × {j : Fin (dim (S π).g (2 * (S π).n₀ + (S π).n₁ + 1)) // j.1 < ν π})
     (f := fun π τ x => τ.v (((z π).map τ.φ).coordinates4 (ν π) x.1 x.2) * ((z π).map τ.φ).inversePowerWeights τ.v (m π) x.2.1 x.1)
-    ((span_data_few hS).abelianProd ((IsAdmissible8.fin (dim_bounded hS (index_succ_bounded hS))).subtype2 _)) fun _ _ ρ hρ x => hAtom2.mul
-      (hAtom2.atom (coord_annihilated al (fun π => z (ρ π)) (fun π => ν (ρ π)) (hS.comp hρ) (fun π => (x π).1) fun π => (x π).2))
-      (width_ratio_form al hAtom2 (fun π => z (ρ π)) (fun π => m (ρ π)) (fun π => (x π).2.1)
+    ((span_data_few hS).abelianProd ((IsAdmissible8.fin (dim_bounded hS (index_succ_bounded hS))).subtype2 _)) fun _ _ ρ hρ x => hRatioRules.mul
+      (hRatioRules.atom (coord_annihilated al (fun π => z (ρ π)) (fun π => ν (ρ π)) (hS.comp hρ) (fun π => (x π).1) fun π => (x π).2))
+      (width_ratio_form al hRatioRules (fun π => z (ρ π)) (fun π => m (ρ π)) (fun π => (x π).2.1)
         ((hc.comp hρ).of_le2 fun _ => hm _ _) fun π => (x π).1)).1)
 
 include mm
 
 theorem entry_ratio_form (hS : ShiftChainCondition S) (t : ∀ π, DiagramColumnIndex (S π)) : IsRatioOfValuationSuprema V fun π τ => ((z π).map τ.φ).diagramColumnWeight τ.v (ν π) (t π) :=
-  hAtom2.elim (f := fun π τ t => ((z π).map τ.φ).diagramColumnWeight τ.v (ν π) t) t (fun _ _ _ _ _ => hAtom2.one) fun _ _ ρ hρ _ =>
-    hAtom2.inv (mm _ _ _ _ (fun π τ => ((z (ρ π)).map τ.φ).coneGenerators (ν (ρ π))) (fun _ _ => 1)
+  hRatioRules.elim (f := fun π τ t => ((z π).map τ.φ).diagramColumnWeight τ.v (ν π) t) t (fun _ _ _ _ _ => hRatioRules.one) fun _ _ ρ hρ _ =>
+    hRatioRules.inv (mm _ _ _ _ (fun π τ => ((z (ρ π)).map τ.φ).coneGenerators (ν (ρ π))) (fun _ _ => 1)
       ((dim_bounded hS (index_succ_bounded hS)).comp hρ) (span_data_few (hS.comp hρ)) (fun _ _ ρ' _ j =>
         cone_generators_annihilated al (fun π => z (ρ (ρ' π))) (fun π => ν (ρ (ρ' π))) (fun π => (j π).1) fun π => (j π).2)
-      fun _ _ _ _ _ => hAtom2.one).1
+      fun _ _ _ _ _ => hRatioRules.one).1
 
 include tr
 
 theorem double_threshold_log_ratio (hS : ShiftChainCondition S) : IsLogRatioDefinable V fun π τ => ((z π).map τ.φ).logMaxPairingNorm τ.v (ν π) :=
-  tr.log (hAtom2.max hAtom2.one (hAtom2.many (f := fun π τ a => weightedCramerRatio τ.v (((z π).map τ.φ).augmentedMinorMatrix2 (ν π))
+  tr.log (hRatioRules.max hRatioRules.one (hRatioRules.many (f := fun π τ a => weightedCramerRatio τ.v (((z π).map τ.φ).augmentedMinorMatrix2 (ν π))
     (((z π).map τ.φ).diagramColumnWeight τ.v (ν π)) (((z π).map τ.φ).p a)) (IsAdmissible8.fin (param_r_bounded hS)) fun _ _ ρ hρ a =>
       (mm _ _ _ _ (fun π τ => ((z (ρ π)).map τ.φ).augmentedMinorMatrix2 (ν (ρ π))) (fun π τ => ((z (ρ π)).map τ.φ).diagramColumnWeight τ.v (ν (ρ π)))
         ((dim_bounded hS (.const 2)).comp hρ) (matrix_index_few (hS.comp hρ))
-        (fun _ _ ρ' hRhoInj3 j => diagram_codes_annihilated al (fun π => z (ρ (ρ' π))) (fun π => ν (ρ (ρ' π))) (hS.comp (hρ.comp hRhoInj3))
+        (fun _ _ ρ' hRhoInj j => diagram_codes_annihilated al (fun π => z (ρ (ρ' π))) (fun π => ν (ρ (ρ' π))) (hS.comp (hρ.comp hRhoInj))
           (fun π => (j π).1) fun π => (j π).2)
-        fun _ _ ρ' hRhoInj3 j => entry_ratio_form al hAtom2 mm (fun π => z (ρ (ρ' π))) (fun π => ν (ρ (ρ' π)))
-          (hS.comp (hρ.comp hRhoInj3)) j).2.2 (fun π τ => ((z (ρ π)).map τ.φ).p (a π))
+        fun _ _ ρ' hRhoInj j => entry_ratio_form al hRatioRules mm (fun π => z (ρ (ρ' π))) (fun π => ν (ρ (ρ' π)))
+          (hS.comp (hρ.comp hRhoInj)) j).2.2 (fun π τ => ((z (ρ π)).map τ.φ).p (a π))
         ⟨IsAdmissible8.fin ((dim_bounded hS (.const 2)).comp hρ),
           al.atom fun p : Σ π, Fin (dim (S (ρ π)).g 2) => (z (ρ p.1)).p (a p.1) p.2⟩).1)
 

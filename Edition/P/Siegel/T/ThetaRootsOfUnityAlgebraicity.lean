@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.ValuationGaloisDescent
 open Matrix Siegel2.uniformHeightOrSubspace NumberField IsDedekindDomain WithZero
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2)
 variable {g : ℕ}
 
 lemma isAut_of (h : F.domainAutomorphismProperties) : isAutomorphismMatrix := fun L c => (h L c).1
@@ -35,9 +35,9 @@ lemma scaled_theta_scheme_and_subgroup (H : AdaptedProfileScheme) {l : ℕ} (h :
   have := H g (2 * l) (by omega) τ hτ
   rw [show ((2 * l : ℕ) : ℤ) = 2 * l by push_cast; rfl] at this
   exact ⟨scheme_const_mul this.1 s, fun a => (this.2 a).imp fun m hm => mul_ne_zero hs hm⟩
-lemma theta_scheme_and_arithmetic (H : AdaptedProfileScheme) {M l : ℕ} (h : l ≠ 0) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) {c₀ : LayeredIndex g M} (hs : bound_of_combined_polynomial_families M τ c₀ ≠ 0) :
+lemma theta_scheme_and_arithmetic (H : AdaptedProfileScheme) {M l : ℕ} (h : l ≠ 0) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) {c₀ : LayeredIndex g M} (hs : thetaConstantAtLevel M τ c₀ ≠ 0) :
     Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ) ∧ arithmeticSubgroup (2 * l) (modular_uniform_below_budget l c₀ τ) := by
-  have e : modular_uniform_below_budget l c₀ τ = fun x => (bound_of_combined_polynomial_families M τ c₀)⁻¹ * hShiftIndep2 (2 * l) τ x := by
+  have e : modular_uniform_below_budget l c₀ τ = fun x => (thetaConstantAtLevel M τ c₀)⁻¹ * hShiftIndep2 (2 * l) τ x := by
     ext x; rw [modular_uniform_below_budget, div_eq_inv_mul]
   rw [e]; exact scaled_theta_scheme_and_subgroup H h hτ (inv_ne_zero hs)
 lemma valuation_eq_one_of_mul_eq_one4 {F Γ : Type} [Field F] [LinearOrderedCommGroupWithZero Γ] (v : Valuation F Γ) {a b : F}
@@ -157,14 +157,14 @@ theorem x_of_ground_relation_and_m (A : F.domainAutomorphismProperties) : Effect
   exact ⟨O, σ, vp, h2, π, π.2, h3⟩
 
 lemma exists_split_char {M l : ℕ} (hM : 4 ∣ M) (M0 : 0 < M) (relativeMass : l ≠ 0) (c : AuxVar2 g) : ∃ (c' : LayeredIndex g M) (c₁ n : AuxVar2 g),
-    (l : ℤ) • c = (l : ℤ) • c₁ + (2 * (2 * l) : ℤ) • n ∧ ∀ τ : CoordinateFamily g, hShiftIndep2 (2 * l) τ ((l : ℤ) • c₁) = bound_of_combined_polynomial_families M τ c' := by
+    (l : ℤ) • c = (l : ℤ) • c₁ + (2 * (2 * l) : ℤ) • n ∧ ∀ τ : CoordinateFamily g, hShiftIndep2 (2 * l) τ ((l : ℤ) • c₁) = thetaConstantAtLevel M τ c' := by
   obtain ⟨r, rfl⟩ := hM
   refine ⟨fun i => ⟨(c i % 4).toNat * r, ?_⟩, fun i => c i % 4, fun i => c i / 4, ?_, fun τ => ?_⟩
   · exact Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
   · ext i
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     linear_combination (-(l : ℤ)) * Int.emod_add_mul_ediv (c i) 4
-  · rw [hShiftIndep2, bound_of_combined_polynomial_families]; congr 1; ext i
+  · rw [hShiftIndep2, thetaConstantAtLevel]; congr 1; ext i
     have h1 : (l : ℚ) ≠ 0 := by exact_mod_cast relativeMass
     have h2 : (r : ℚ) ≠ 0 := by exact_mod_cast (by omega : r ≠ 0)
     have h3 : (((c i % 4).toNat : ℕ) : ℚ) = ((c i % 4 : ℤ) : ℚ) := by
@@ -172,12 +172,12 @@ lemma exists_split_char {M l : ℕ} (hM : 4 ∣ M) (M0 : 0 < M) (relativeMass : 
     simp only [Pi.smul_apply, smul_eq_mul, Nat.cast_mul, h3, Int.cast_mul, Int.cast_natCast, Nat.cast_ofNat]
     field_simp; ring
 lemma theta_scaled_eq_root_mul (H : AdaptedProfileScheme) {M l : ℕ} (hM : 4 ∣ M) (M0 : 0 < M) (relativeMass : l ≠ 0) (c : AuxVar2 g) : ∃ (c' : LayeredIndex g M) (e : ℤ),
-    ∀ τ ∈ siegelProof g, ∀ c₀, bound_of_combined_polynomial_families M τ c₀ ≠ 0 → modular_uniform_below_budget l c₀ τ ((l : ℤ) • c) = intToComplex (2 * l) e * ratio_const_of_sq_eq M c₀ τ c' := by
+    ∀ τ ∈ siegelProof g, ∀ c₀, thetaConstantAtLevel M τ c₀ ≠ 0 → modular_uniform_below_budget l c₀ τ ((l : ℤ) • c) = intToComplex (2 * l) e * valueRatio M c₀ τ c' := by
   obtain ⟨c', c₁, n, e1, e2⟩ := exists_split_char hM M0 relativeMass c
   refine ⟨c', 4 * (2 * l) ^ 2 * signMatrix n + 2 * (2 * l) * toFamily2 n ((l : ℤ) • c₁), fun τ hτ c₀ h0 => ?_⟩
-  rw [e1, (theta_scheme_and_arithmetic H relativeMass hτ h0).1.remaining_condition, modular_uniform_below_budget, e2, ratio_const_of_sq_eq]
+  rw [e1, (theta_scheme_and_arithmetic H relativeMass hτ h0).1.remaining_condition, modular_uniform_below_budget, e2, valueRatio]
 lemma isAlgebraic_scaled_theta (H : AdaptedProfileScheme) {M l : ℕ} (hM : 4 ∣ M) (M0 : 0 < M) (relativeMass : l ≠ 0) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) {c₀ : LayeredIndex g M}
-    (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) (ha : ∀ c, IsAlgebraic ℚ (ratio_const_of_sq_eq M c₀ τ c)) (a : AuxVar2 g) : IsAlgebraic ℚ (modular_uniform_below_budget l c₀ τ a) := by
+    (h0 : thetaConstantAtLevel M τ c₀ ≠ 0) (ha : ∀ c, IsAlgebraic ℚ (valueRatio M c₀ τ c)) (a : AuxVar2 g) : IsAlgebraic ℚ (modular_uniform_below_budget l c₀ τ a) := by
   have S := (theta_scheme_and_arithmetic H relativeMass hτ h0).1
   have i := isIntegral_two_pow_mul S (by omega) (algebraicClosure ℚ ℂ).toSubring (fun m => by
     obtain ⟨c', e, he⟩ := theta_scaled_eq_root_mul H hM M0 relativeMass ((2 : ℤ) • m)

@@ -257,7 +257,7 @@ theorem solve {A : Matrix κ κ' Q} (inj : ∀ v, A *ᵥ v = 0 → v = 0) (hA : 
     rfl)
   rw [congrFun (sub_eq_zero.1 this) j]
   exact (φ _).2
-theorem eventual_base_mem {A : Matrix κ κ' Q} (inj : ∀ v, A *ᵥ v = 0 → v = 0) (hA : ∀ j, pairConsistencyIndicator E fun i => A i j) {t : κ' → Q}
+theorem pairConsistencyIndicator_uncurry {A : Matrix κ κ' Q} (inj : ∀ v, A *ᵥ v = 0 → v = 0) (hA : ∀ j, pairConsistencyIndicator E fun i => A i j) {t : κ' → Q}
     (ht : ∀ j, t j ≠ 0 ∧ t j ∈ E) (h : pairConsistencyIndicator E (A *ᵥ t)) : pairConsistencyIndicator E (Function.uncurry A) := by
   choose r hLowerPos hr using hA
   obtain ⟨s, s0, h⟩ := h

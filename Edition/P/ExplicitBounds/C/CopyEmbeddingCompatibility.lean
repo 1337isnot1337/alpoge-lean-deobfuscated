@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that embedding a polynomial ring into a chosen copy commutes with renaming, Witt
-variables, Frobenius and relation families, and preserves weight filtrations and relation
-subspaces.
+For prime p and 1 ≤ k, shows wittFrobeniusSubstitution sends rel r j into
+relationSubspace over PrimeFieldClosure p. Identifies embedCopy as a rename intertwining
+wittFrobeniusSubstitution and mapping relationSubspace and weightAtMost into the product.
 -/
 
 import P.ExplicitBounds.A.AlgebraicStepDefinitions
@@ -76,7 +76,7 @@ theorem frobenius_rel_mem_relationSubspace (p : ℕ) [Fact p.Prime] (r m k : ℕ
     simp [v, pow_succ]
     field_simp
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     rw [ha, hSingleWeightOne]
   · refine (mem_weightAtMost_iff (p := p)).2 fun a ha => ?_

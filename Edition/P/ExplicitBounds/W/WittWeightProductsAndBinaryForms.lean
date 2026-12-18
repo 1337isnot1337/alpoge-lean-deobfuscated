@@ -1,7 +1,11 @@
 /- Reading edition
-Establishes weight bounds for Witt coordinate polynomial products, differences and
-evaluations, and shows how to select binary forms while controlling the resulting product
-weight.
+Establishes generic weight bounds for coordinate polynomial products, differences,
+and evaluations. It treats shears and homogeneous scaling of binary forms,
+Frobenius substitution bounds, and a product bound in a null space plus relation
+space. An abstract selection lemma chooses good forms while controlling product
+weight. It constructs no forms from Witt data. The name commonSpan is not a span.
+It is an arbitrary submodule in the hypothesis, and an infimum of comaps in the
+proof.
 -/
 
 import P.ExplicitBounds.W.WittAuxiliaryReductionStatements
@@ -277,7 +281,7 @@ theorem ev_exact_weight_mem_weight_at_most (i : Fin d) (a : Fin (N - 1) → Witt
       (dep := fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (n := wittOrder N q t + 1) Finset.univ
       (PresentationVariable.y b j, i) (wittOrder N q t)
     exact (h1.mul h2).of_eq2 (by simp)
-  simpa using SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz (SevenSlotEmbedding.exactWeight_implies_upper_bound hP)
+  simpa using SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hz (SevenSlotEmbedding.exactWeight_implies_upper_bound hP)
 
 theorem auxiliary_eval_weight_bound (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittOrder N q t + 1} {γ :
@@ -295,12 +299,12 @@ variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 theorem product_relation_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
     (c : Fin d → Fin N → ℝ) (h' : ℝ) {degreeParam : ℝ} (hDs : 0 ≤ degreeParam)
-    (hOneLeBound3 : (d : ℝ) * localWeightBudget N q d t ≤ complexityBound N q d t u)
-    (hDegBound14 : (d : ℝ) * (initialExponent N q d t + localWeightBudget N q d t) ≤ complexityBound N q d t u)
+    (hDMulLocalBudgetLeComplexity : (d : ℝ) * localWeightBudget N q d t ≤ complexityBound N q d t u)
+    (hDMulInitialBudgetLeComplexity : (d : ℝ) * (initialExponent N q d t + localWeightBudget N q d t) ≤ complexityBound N q d t u)
     (x r : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
         wittOrder N q t + 1)
     (hr1 : ∀ i, r i ∈ weightAtMost p _ _ 1 (localWeightBudget N q d t))
-    (hFrobMem : ∀ i, r i ∈ weightAtMost p _ _ (fun x => variableWeight N q d t c h' x.1) (nullWeightThreshold N q d t u h' 0 / d))
+    (hrVariableWeightMem : ∀ i, r i ∈ weightAtMost p _ _ (fun x => variableWeight N q d t c h' x.1) (nullWeightThreshold N q d t u h' 0 / d))
     (hxr : ∀ i, x i - r i ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) *
               weightAtMost p _ _ 1 (localWeightBudget N q d t))
@@ -318,7 +322,7 @@ theorem product_relation_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* Wi
           (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))) *
         weightAtMost p _ _ 1 (d * (initialExponent N q d t + degreeParam + localWeightBudget N q d t)) := by
   classical
-  have hTNonneg : (0 : ℝ) ≤ initialExponent N q d t := Nat.cast_nonneg _
+  have hInitialExponentNonneg : (0 : ℝ) ≤ initialExponent N q d t := Nat.cast_nonneg _
   have hc0 : (0 : ℝ) ≤ localWeightBudget N q d t := Nat.cast_nonneg _
   have hDNe : (d : ℝ) ≠ 0 := by have : 0 < d := hd; positivity
   have hA : ∀ i : Fin d, Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
@@ -357,16 +361,16 @@ theorem product_relation_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* Wi
     simp only [auxiliaryNullSpace, null, bot_sup_eq, sup_bot_eq]
     refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨?_, ?_⟩, Submodule.mem_iInf _ |>.2 fun _ => ?_⟩
     · exact mem_weight_at_most_of_le2 (prod_mem_weight_at_most_sum2 _ _ (fun _ => (localWeightBudget N q d t : ℝ)) fun i _ => hr1 i)
-          (by simpa using hOneLeBound3)
+          (by simpa using hDMulLocalBudgetLeComplexity)
     · refine mem_weight_at_most_of_le2 (prod_mem_weight_at_most_sum2 _ _ (fun _ =>
-        nullWeightThreshold N q d t u h' 0 / d) fun i _ => hFrobMem i) ?_
+        nullWeightThreshold N q d t u h' 0 / d) fun i _ => hrVariableWeightMem i) ?_
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact le_of_eq (by field_simp)
     · exact SetLike.le_def.1 (sup_le
         (Submodule.mul_le.2 fun u hu v hWitness =>
-          Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weight_at_most_mono4 hOneLeBound3 hWitness))
+          Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weight_at_most_mono4 hDMulLocalBudgetLeComplexity hWitness))
         (Submodule.mul_le.2 fun u hu v hWitness =>
-          Submodule.mul_mem_mul (Submodule.mem_sup_right hu) (weight_at_most_mono4 hDegBound14 hWitness))) key
+          Submodule.mul_mem_mul (Submodule.mem_sup_right hu) (weight_at_most_mono4 hDMulInitialBudgetLeComplexity hWitness))) key
   have hdiff := prod_sub_prod_mem_mul_weight (relationSpace p (PrimeCoordinates.PrimeFieldClosure p)
       (wittOrder N q t + 1) (complexityBound N q d t u)
       (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))) x r 0
@@ -392,7 +396,7 @@ theorem exists_forms_with_prod_weight_bound {Choice2 : Type} (V : Submodule K (C
     (x : Fin d → Choice2 → CoordPolynomial K dep) (Good : Fin d → Set (MvPolynomial (Fin 2) K))
     (form : Fin d → MvPolynomial (Fin 2) K → CoordPolynomial K dep) {δ₀ b : ℝ}
     (h0 : ∀ ch : Fin d → Choice2, (∀ i, adm (ch i)) → ∏ i, ψ i * x i (ch i) ∈ V * weightAtMost p dep K 1 δ₀)
-    (hNonzero : ∃ c, adm c) (hAvoid6 : ∀ i (commonSpan : Submodule K (CoordPolynomial K dep)), (∀ c, adm c → x i c ∈ commonSpan) →
+    (hNonzero : ∃ c, adm c) (hSelectGoodForm : ∀ i (commonSpan : Submodule K (CoordPolynomial K dep)), (∀ c, adm c → x i c ∈ commonSpan) →
       ∃ h ∈ Good i, form i h ∈ commonSpan * weightAtMost p dep K 1 b) :
     ∃ h : Fin d → MvPolynomial (Fin 2) K, (∀ i, h i ∈ Good i) ∧
       ∏ i, ψ i * form i (h i) ∈ V * weightAtMost p dep K 1 (δ₀ + d * b) := by
@@ -411,8 +415,8 @@ theorem exists_forms_with_prod_weight_bound {Choice2 : Type} (V : Submodule K (C
       let coef : (Fin d → Choice2) → CoordPolynomial K dep := fun ch => ψ j * ∏ i ∈ Finset.univ.erase j, ψ i * f ch i
       have hsplit : ∀ (ch : Fin d → Choice2) (z : CoordPolynomial K dep) (g : Fin d → CoordPolynomial K dep),
           (∀ i, i ≠ j → g i = f ch i) → g j = z → ∏ i, ψ i * g i = coef ch * z := by
-        intro ch z g hgi hProdEq
-        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j), hProdEq]
+        intro ch z g hgi hgjEq
+        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j), hgjEq]
         have e : ∏ i ∈ Finset.univ.erase j, ψ i * g i = ∏ i ∈ Finset.univ.erase j, ψ i * f ch i :=
           Finset.prod_congr rfl fun i hi => by rw [hgi i (Finset.ne_of_mem_erase hi)]
         rw [e]
@@ -431,7 +435,7 @@ theorem exists_forms_with_prod_weight_bound {Choice2 : Type} (V : Submodule K (C
         rwa [hsplit ch (x j c) (fun i => if i ∈ s then form i (h i) else x i
             (Function.update ch j c i))
           (fun i hi => by simp only [f, Function.update_of_ne hi]) (by simp [hj])] at h1
-      obtain ⟨newValue, hNewVal, hjm⟩ := hAvoid6 j commonSpan hNN
+      obtain ⟨newValue, hNewVal, hjm⟩ := hSelectGoodForm j commonSpan hNN
       refine ⟨Function.update h j newValue, fun i hi => ?_, fun ch hch => ?_⟩
       · rcases Finset.mem_insert.1 hi with rfl | hi
         · simpa using hNewVal

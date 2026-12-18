@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a double exponential constant and the resulting uniformity bound, proves
-monotonicity and polynomial domination, and assembles ingredients into a uniform
-full-image bound for elliptic Galois representations.
+Define the triple exponential 2^(2^(17500 * 2^d)) and prove that
+it is monotone and dominates 10^30 * d^7. Use the uniformity inputs
+to bound the degree and deduce the full image bound B d + 20.
 -/
 
 import P.Arithmetic.F.FullImageFromSlContainment
@@ -23,19 +23,19 @@ theorem polynomial_prime_bound_explicit : primeBoundHypothesis (10 ^ 700) 120 :=
   (assemble_uniformization_consequence exists_complex_weierstrass_periods uniformization_group_hom geometric_torsion_product_identity
     EllipticArithmetic.lattice_period_lower_bound invariant_line_or_contains_sl_two prime_to_p_gl_two_subgroup_cases).2
 
-def doubleExponentialConstant (d : ℕ) : ℕ := 2 ^ 2 ^ (17500 * 2 ^ d)
+def tripleExponentialConstant (d : ℕ) : ℕ := 2 ^ 2 ^ (17500 * 2 ^ d)
 
-def importedDegreeBound (B : ℕ → ℕ) (d : ℕ) : ℕ := 1000 * B (60 * d ^ 2) + doubleExponentialConstant d ^ 600
+def importedDegreeBound (B : ℕ → ℕ) (d : ℕ) : ℕ := 1000 * B (60 * d ^ 2) + tripleExponentialConstant d ^ 600
 
-theorem doubleExponentialConstant_mono : Monotone doubleExponentialConstant := fun _ _ h =>
+theorem tripleExponentialConstant_mono : Monotone tripleExponentialConstant := fun _ _ h =>
   Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right two_pos h)))
 
-theorem poly_le_doubleExponentialConstant (d : ℕ) : 10 ^ 30 * d ^ 7 ≤ doubleExponentialConstant d := by
+theorem poly_le_tripleExponentialConstant (d : ℕ) : 10 ^ 30 * d ^ 7 ≤ tripleExponentialConstant d := by
   have hd : d < 2 ^ d := Nat.lt_two_pow_self
   calc 10 ^ 30 * d ^ 7 = 10 ^ 30 * d ^ 6 * d := by ring
     _ ≤ 10 ^ 54 * d ^ 6 * 2 ^ d := Nat.mul_le_mul (Nat.mul_le_mul_right _ (by norm_num)) hd.le
-    _ ≤ doubleExponentialConstant d := exponential_upper_bound (by omega)
+    _ ≤ tripleExponentialConstant d := exponential_upper_bound (by omega)
 
 theorem serre_uniformity_of_inputs (h0 : reductionToCartanImplication) (h1 : discriminantRadicalBound) (h2 : uniformityAssembly)
     (h3 : approxImpliesHeightBound) (h4 : anticommutingMatrixFamily) (h5 : frameExistence) (h6 : isogenyMatrixPowerScalar)
@@ -47,7 +47,7 @@ theorem serre_uniformity_of_inputs (h0 : reductionToCartanImplication) (h1 : dis
     (fun F _ _ W p hΔ hp h5 hN =>
       have hs := normalizer_case_excluded F W p hp h5 hN
       ⟨hs, by simpa [baseHeightConstant] using period_based_arithmetic_estimate F W p hΔ hp (by omega) hs⟩)
-    doubleExponentialConstant B doubleExponentialConstant_mono (fun d => ⟨poly_le_doubleExponentialConstant d, height_conductor_bound_sixth d⟩) hB
+    tripleExponentialConstant B tripleExponentialConstant_mono (fun d => ⟨poly_le_tripleExponentialConstant d, height_conductor_bound_sixth d⟩) hB
 
 theorem full_image_bound_of_uniformity {B : ℕ → ℕ} (h : serreUniformityStatement B) :
     NumberFieldFullImageBound fun d _ => B d + 20 := fun F _ _ W p hΔ hPrime hp hB hD =>

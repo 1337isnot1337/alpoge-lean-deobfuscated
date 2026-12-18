@@ -10,9 +10,9 @@ import P.SurfaceInequalities.E.ExplicitDegreeEightCurveExample
 namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2
 
 theorem scheme_base_of_smooth_curve_inputs : GaloisBasis :=
-  have a := SmoothCurveData.all_ingredients.second_effective_companion (SmoothCurveData.slope_one_ingredients.before SmoothCurveData.curve_prerequisites_assembly)
+  have a := SmoothCurveData.all_ingredients.second_effective_companion (SmoothCurveData.curve_construction_steps.before SmoothCurveData.curve_prerequisites_assembly)
   have b := SmoothCurveData.WeightedCopyFamily.weighted_copy_family_properties SmoothCurveData.curve_geometry_inputs a MilnorWood2.ArithmeticModel.height_base_change
-  have s := SmoothCurveData.WeightedCopyFamily.slope_one_ingredients
+  have s := SmoothCurveData.WeightedCopyFamily.weighted_copy_steps
   have u := s.interpolation2 b
   have v := s.point_evaluation_fiber b u
   ⟨Inputs.scheme_inputs_hold, Inputs.point_bound_inputs.saturated_of_lift_base, Inputs.change, a.hLocalData9, a.hCompanion4, SmoothCurveData.curve_geometry_inputs.alpha3 a, b.exists_local_sheets_of_covering,

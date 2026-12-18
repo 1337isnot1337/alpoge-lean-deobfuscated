@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes convergence of normalized squared distance differences along constant speed
-rays in CAT(0) spaces and proves Lipschitz bounds, continuity, and scaling of the limit.
+For constant-speed rays in complete CAT(0) spaces, proves rayPairingApprox converges
+to busemannSlope via a monotone correction, with Lipschitz continuity and scaling.
 -/
 
 module
@@ -116,7 +116,7 @@ theorem isConstSpeedGeodesic.rayPairing_sub_sub_le (h : isConstSpeedGeodesic γ 
     ((h.tendsto_rayPairingApprox n').sub (h'.tendsto_rayPairingApprox n'))) ?_
   filter_upwards [eventually_gt_atTop 0] with t ht
   have ht' : (0 : ℝ) < t := ht
-  have q := normalize_to_quadric n n' (γ t) (γ' t)
+  have q := four_point_cauchy_schwarz_inequality n n' (γ t) (γ' t)
   have := mul_le_mul_of_nonneg_left (hD t) (dist_nonneg (x := n) (y := n'))
   simp only [rayPairingApprox, ← sub_div]
   rw [div_le_iff₀ (by positivity)]

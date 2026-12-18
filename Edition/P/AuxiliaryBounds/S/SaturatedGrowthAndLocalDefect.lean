@@ -36,8 +36,8 @@ theorem rel_map_ge_of_kernel {T : Closed2} {ι κ : Type} [Fintype ι] [Fintype 
 theorem padic_drop_le {A : ArithmeticModel} {ι ι' κ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [DecidableEq ι]
     [DecidableEq ι'] (ℓ : Nat.Primes) (ev : Matrix κ ι ℤ) (l l' : Matrix ι ι' ℤ) (u : ℤ) (hu : u ≠ 0)
     (s : Matrix ι' ι ℤ) (hs : s * (l - u • l') = 1) {S S' : A.M.Sub ι}
-    (K : A.M.Sub ι') (hSLe10 : S ≤ S') (hCommutantTop : ArithmeticModel.commutant_bound_of_pow_sub ev S = ArithmeticModel.commutant_bound_of_pow_sub ev S')
-    (hKernelEq : ArithmeticModel.nsmul_eq_zero_of_mem_kernel ev S' = ArithmeticModel.commutant_bound_of_pow_sub (l - u • l') K) (hl : ArithmeticModel.commutant_bound_of_pow_sub l K ≤ S) (hl' : ArithmeticModel.commutant_bound_of_pow_sub l' K ≤ S') :
+    (K : A.M.Sub ι') (hSLe10 : S ≤ S') (hCommutantTop : ArithmeticModel.mapIntMatrix ev S = ArithmeticModel.mapIntMatrix ev S')
+    (hKernelEq : ArithmeticModel.infKer ev S' = ArithmeticModel.mapIntMatrix (l - u • l') K) (hl : ArithmeticModel.mapIntMatrix l K ≤ S) (hl' : ArithmeticModel.mapIntMatrix l' K ≤ S') :
     A.localMapDefect ℓ ev S' + (padicValInt ℓ u : ℝ≥0∞) * ENNReal.ofReal (FiniteRankModel.size2 S' - FiniteRankModel.size2 S) ≤ A.localMapDefect ℓ ev S := by
   have hX := A.pure2 ℓ S'
   have hY := A.pure2 ℓ S

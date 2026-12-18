@@ -33,19 +33,19 @@ theorem height_generic_fiber_le_sum2 : ∃ c : ℝ, ∀ {k : ℕ} (E : h.Expansi
   have hB : (0 : ℝ) ≤ 2 * ((E.degree2 : ℝ) + 1) := by positivity
   have hsq := pow_le_pow_left₀ hB hA 2
   have hsum : h.integratedScore (E.eval2 (0, 1)) =
-      ∑ j ∈ Finset.range (2 * E.degree2), -h.normalizedDegreeScore ((E.product_le_sections (j + 1)).map (LocalModels.evalRow ((0 : L), (1 : L)) (j + 1))) := by
+      ∑ j ∈ Finset.range (2 * E.degree2), -h.normalizedDegreeScore ((E.sectionSubmodule (j + 1)).map (LocalModels.evalRow ((0 : L), (1 : L)) (j + 1))) := by
     have h1 := EnergyEstimates.height_generic_fiber_eq_step_sum h E h₀.1
     rw [LocalModels.Data2.supportFiltration_eval_of_adapted E.toData2 h₀] at h1
     rw [h1]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [SupportReduction.eval_step_eq_map_evalRow E.toData2 h₀ j]
-  have h0 : h.normalizedDegreeScore (E.product_le_sections 0) = 0 := by
-    have : E.product_le_sections 0 = ⊤ := Subtype.ext (Subsingleton.elim _ _)
+  have h0 : h.normalizedDegreeScore (E.sectionSubmodule 0) = 0 := by
+    have : E.sectionSubmodule 0 = ⊤ := Subtype.ext (Subsingleton.elim _ _)
     rw [this]
     exact Ext.score_top h.toExt
   have hNegMappedScoreLe : ∀ j ∈ Finset.range (2 * E.degree2),
-      -h.normalizedDegreeScore ((E.product_le_sections (j + 1)).map (LocalModels.evalRow ((0 : L), (1 : L)) (j + 1))) ≤
-        (h.normalizedDegreeScore (E.product_le_sections j) - h.normalizedDegreeScore (E.product_le_sections (j + 1))) + c₁ * (2 * (E.degree2 : ℝ)) * (2 * X) := by
+      -h.normalizedDegreeScore ((E.sectionSubmodule (j + 1)).map (LocalModels.evalRow ((0 : L), (1 : L)) (j + 1))) ≤
+        (h.normalizedDegreeScore (E.sectionSubmodule j) - h.normalizedDegreeScore (E.sectionSubmodule (j + 1))) + c₁ * (2 * (E.degree2 : ℝ)) * (2 * X) := by
     intro j hj
     have hj' : j + 1 ≤ 2 * E.degree2 := Finset.mem_range.1 hj
     have hjSuccLeTwiceRadius : (j : ℝ) + 1 ≤ 2 * (E.degree2 : ℝ) := by exact_mod_cast hj'
@@ -64,9 +64,9 @@ theorem height_generic_fiber_le_sum2 : ∃ c : ℝ, ∀ {k : ℕ} (E : h.Expansi
         _ = c₁ * (2 * (E.degree2 : ℝ)) * (2 * X) := by ring
     have hs := hcSpec E h₀ j
     linarith
-  have hScoreTelescoping : ∑ j ∈ Finset.range (2 * E.degree2), (h.normalizedDegreeScore (E.product_le_sections j) - h.normalizedDegreeScore (E.product_le_sections (j + 1))) =
-      h.normalizedDegreeScore (E.product_le_sections 0) - h.normalizedDegreeScore (E.product_le_sections (2 * E.degree2)) :=
-    Finset.sum_range_sub' (fun j => h.normalizedDegreeScore (E.product_le_sections j)) _
+  have hScoreTelescoping : ∑ j ∈ Finset.range (2 * E.degree2), (h.normalizedDegreeScore (E.sectionSubmodule j) - h.normalizedDegreeScore (E.sectionSubmodule (j + 1))) =
+      h.normalizedDegreeScore (E.sectionSubmodule 0) - h.normalizedDegreeScore (E.sectionSubmodule (2 * E.degree2)) :=
+    Finset.sum_range_sub' (fun j => h.normalizedDegreeScore (E.sectionSubmodule j)) _
   have hle := Finset.sum_le_sum hNegMappedScoreLe
   rw [Finset.sum_add_distrib, hScoreTelescoping, Finset.sum_const, Finset.card_range, nsmul_eq_mul, h0] at hle
   have hcast : ((2 * E.degree2 : ℕ) : ℝ) = 2 * (E.degree2 : ℝ) := by push_cast; ring

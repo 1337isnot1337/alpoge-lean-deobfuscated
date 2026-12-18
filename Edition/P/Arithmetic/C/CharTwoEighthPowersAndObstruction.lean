@@ -13,7 +13,7 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 theorem eq_of_pow_eight_eq_char_two {κ : Type} [Field κ] (two : (2 : κ) = 0) {x y : κ} (e : x ^ 8 = y ^ 8) : x = y :=
   sub_eq_zero.1 (pow_eq_zero_iff (by norm_num : 8 ≠ 0) |>.1 (by c2 two, e))
-theorem val_le_first_pair_max {F : Type} [Field F] {w : Valuation F Γ} {c : Fin 4 → F} (h : ¬ OcticBounds.e721402 w c < 1) (i : Fin 4) :
+theorem val_le_first_pair_max {F : Type} [Field F] {w : Valuation F Γ} {c : Fin 4 → F} (h : ¬ OcticBounds.firstPairMaxRatio w c < 1) (i : Fin 4) :
     w (c i) ≤ max (w (c 0)) (w (c 1)) := by
   refine le_of_not_gt fun b => h ?_
   have b' := b.trans_le (coord_valuation_le_max w c i)
@@ -72,7 +72,7 @@ theorem obstruction_of_decay_poly_growth (p1 : Statement2.NoSmallSelectedBlock) 
     · rwa [map_div₀, div_eq_one_iff_eq (hValPos _).ne'] at t1
     · exact le_antisymm (base_indicator_le_of_direction_le2 S d hValEq.le) (base_indicator_le_of_direction_le2 S d hValEq.ge)
     · rfl
-  have top : ∀ v : Valuation F Γ, (∀ i, v (a i) = v (a 3)) → ∀ i, v (a i) = n746359 v a := fun v h i => by
+  have top : ∀ v : Valuation F Γ, (∀ i, v (a i) = v (a 3)) → ∀ i, v (a i) = supCoordValuation v a := fun v h i => by
     obtain ⟨j, hj⟩ := exists_coord_valuation_eq_max v a
     rw [← hj, h, h j]
   have all := top _ hValEqAll
@@ -90,14 +90,14 @@ theorem obstruction_of_decay_poly_growth (p1 : Statement2.NoSmallSelectedBlock) 
           ((le_iff_dim_lt_or_eq_and_order_ge2 hZeroLe hLastLe3).2 (Or.inr ⟨(S.size _ _).symm, by rw [h, S.real2]⟩))
     have al := top (S.w e) fun i => by rw [cmp (he2 _ (by simp)), cmp (he2 (a 3) (by simp)), hValEqAll]
     have hLastLe3 := (p2 K F D _ _ a _ X (dir_lt_one_of_base_lt_one S e base_two_lt_one) hZetaEight hs (hO e) al).2.1
-    rw [← hk, ← cmp (S.const e hTraceCong), pow_left_inj₀ zero_le' zero_le' two_ne_zero, f670928,
+    rw [← hk, ← cmp (S.const e hTraceCong), pow_left_inj₀ zero_le' zero_le' two_ne_zero, normalizedBracketSup,
       div_eq_iff (pow_ne_zero 2 (al 3 ▸ (hValPos _).ne'))] at hLastLe3
     obtain ⟨⟨i, j⟩, -, hZeroLe⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       fun q : Fin 4 × Fin 4 => S.w e (derivativeBracket D a q.1 q.2)
     have hMapConstNe : algebraMap K F hTraceCong ≠ 0 := fun z => by
       have := Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.w e (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (0, 1))
       rw [hLastLe3, z, map_zero, zero_mul] at this
-      exact hs.exists_nondegenerate_index 0 1 (by decide) ((S.w e).zero_iff.1 (le_antisymm this zero_le'))
+      exact hs.bracket_ne_zero 0 1 (by decide) ((S.w e).zero_iff.1 (le_antisymm this zero_le'))
     refine ⟨hMapConstNe, fun ⟨c1, hcOne⟩ => ?_⟩
     have hAllSmall : ∀ i, ‖exceptionRate i‖ < 1 := fun i => by
       fin_cases i

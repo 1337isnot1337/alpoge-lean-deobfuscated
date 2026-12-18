@@ -55,7 +55,7 @@ theorem neg_coordinateExpansion_eq {g : LinearGroup p j} (hg : finitaryLinearGro
   rw [indexElement_eq_box_union hdis, hUnionEq, smul_box2, rho_smul_partitionElement_eq_boxSum]
   exact congrArg _ (Admissibility.renaming_smul_index_element (rho_renaming_of_supportedOn evenEmbedding hq hg))
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j}
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j}
   (hG : Good D η l j G) {g : LinearGroup p j}
 
 include h hG
@@ -98,7 +98,7 @@ end MixedLift
 
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j}
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j}
   (hG : Good D η l j G)
 
 include h hG

@@ -92,7 +92,7 @@ theorem algebraic_component_inputs : FrameImplications where
   energyInvariance := derivation_invariant_under_subst
   coefficientMinorBound := gram_bound_by_coefficient_minors
   derivativeGrowth := normalized_derivative_bound_of_flow
-  importedSetup := bounds_of_smooth_form_witness
+  chartEnergyBound := bounds_of_smooth_form_witness
   eliminationInput := coeff_duals_of_substitution_data
   core := core_of_energy_and_chart_bounds
   coefficientDerivativeMatrix := coefficient_derivative_matrix_of_core

@@ -1,6 +1,6 @@
 /- Reading edition
-Gives sufficient conditions for polynomial substitutions to map Witt null spaces into one
-another and proves supporting weight shift and relation space estimates.
+Maps null spaces under compatible K-algebra endomorphisms by induction. Adds δ ≥ 0 to
+τ on weightAtMost 1 k and maps relationSpace via Witt matrix identities for j < n.
 -/
 
 import P.ExplicitBounds.W.WittMatrixSubstitution
@@ -45,13 +45,13 @@ private theorem witt_subst_mem_weight_interval (p : ℕ) [Fact p.Prime] {K : Typ
   refine Submodule.smul_mem _ _ ?_
   have hd := witt_matrix_subst_monomial_weight p K κ d n e (fun _ => 1) a
   rw [exactWeight, mem_restrictSupport_iff] at hd
-  have hSupportBound : ∀ b ∈ (wittMatrixSubst p K κ d n e (monomial a 1)).support,
+  have hSupportWeightEq : ∀ b ∈ (wittMatrixSubst p K κ d n e (monomial a 1)).support,
       indexWeight p (1 : κ × Fin d → ℝ) b = indexWeight p 1 a := fun b hb => hd hb
   refine Submodule.mem_inf.2 ⟨fun b hb => ?_, fun b hb => ?_⟩
   · change 1 ≤ indexWeight p 1 b
-    exact (hSupportBound b hb).ge.trans' (h1 ha)
+    exact (hSupportWeightEq b hb).ge.trans' (h1 ha)
   · change indexWeight p 1 b ≤ k
-    exact (hSupportBound b hb).le.trans (h2 ha)
+    exact (hSupportWeightEq b hb).le.trans (h2 ha)
 
 theorem map_null_le_of_compatible (p : ℕ) [Fact p.Prime] {K : Type} [Field K] {ν κ κ' φ : Type}
     {n k k' s : ℕ} {ψ : CoordPolynomial K (fun _ : ν => n) →ₐ[K] CoordPolynomial K (fun _ : ν => n)}

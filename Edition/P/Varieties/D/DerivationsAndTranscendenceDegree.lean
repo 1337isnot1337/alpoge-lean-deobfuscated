@@ -10,11 +10,11 @@ noncomputable section
 
 open MvPolynomial Set
 
-namespace ProjectiveVarieties2.hDerivData
+namespace ProjectiveVarieties2.AlgebraicIndependenceAndDerivations
 
 variable {k K σ ι : Type} [Field k] [Field K] [Algebra k K]
 
-theorem shiftDerivation [Fintype σ] (D : Derivation k K K) (z : σ → K) (F : MvPolynomial σ k) :
+theorem derivation_aeval_eq_sum_pderiv [Fintype σ] (D : Derivation k K K) (z : σ → K) (F : MvPolynomial σ k) :
     D (aeval z F) = ∑ j, aeval z (pderiv j F) * D (z j) := by
   classical
   induction F using MvPolynomial.induction_on with
@@ -56,7 +56,7 @@ theorem algebraicIndependent_of_derivations [PerfectField k] [Fintype σ] (D : �
     (le_total _ _).elim id (m ⟨b, a⟩)
   have d : ∀ j, pderiv j F = 0 := fun j => by_contra fun u => by
     have a := HF _ u (Fintype.linearIndependent_iff.1 h (fun j => aeval z (pderiv j F)) (funext fun i => by
-      simpa [hFRoot] using (shiftDerivation (D i) z F).symm) j)
+      simpa [hFRoot] using (derivation_aeval_eq_sum_pderiv (D i) z F).symm) j)
     obtain ⟨α, p, q⟩ := Finset.exists_mem_eq_sup _ (support_nonempty.2 u) fun s => s.sum fun _ e => e
     have b := le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul (coeff_pderiv F α ▸ mem_support_iff.1 p)))
     rw [Finsupp.sum_add_index' (fun _ => rfl) fun _ _ _ => rfl, Finsupp.sum_single_index rfl] at b
@@ -143,7 +143,7 @@ theorem mem_prime_of_tangent_independent [PerfectField k] [Fintype σ] [Fintype 
   obtain ⟨w, hw⟩ := h _ y (fun z => li.ne_zero (Classical.arbitrary ι) (funext fun l => by
     rw [← aeval_X (R := k) x l, hx _ ((hKerAeval2 _).1 ((aeval_X y l).trans (congrFun z l))), map_zero]
     rfl)) fun f => (hKerAeval2 f).2
-  have t := up top w fun δ => hw _ fun f m => by rw [← shiftDerivation, (hKerAeval2 f).2 m, map_zero]
+  have t := up top w fun δ => hw _ fun f m => by rw [← derivation_aeval_eq_sum_pderiv, (hKerAeval2 f).2 m, map_zero]
   obtain ⟨κ, _, a, l, c⟩ := exists_linearIndependent_restriction fun i j => D i (x j)
   have n : Fintype.card ι ≤ Fintype.card κ := by
     rw [← Module.finrank_fintype_fun_eq_card K (η := κ)]
@@ -156,4 +156,4 @@ theorem mem_prime_of_tangent_independent [PerfectField k] [Fintype σ] [Fintype 
   rw [show ψ ∘ (fun l => Ideal.Quotient.mk P (X (a l))) = x ∘ a from funext fun l => (e _).trans (aeval_X x (a l))]
   exact algebraicIndependent_of_derivations D l
 
-end ProjectiveVarieties2.hDerivData
+end ProjectiveVarieties2.AlgebraicIndependenceAndDerivations

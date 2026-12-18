@@ -35,11 +35,11 @@ theorem choose_mul_add_le (n a s : ℕ) (hs : 1 ≤ s) : (s * a + n).choose n �
 
 def hMeasB (N s : ℕ) : ℕ := (N + 1) * (s * ((N + 1) * s ^ N))
 
-theorem pow_mem_span_of_algClosed {k : Type} [Field k] [IsAlgClosed k] (f : E291425.HomogeneousSelfMap k N) (i : Fin (N + 1)) :
+theorem pow_mem_span_of_algClosed {k : Type} [Field k] [IsAlgClosed k] (f : ArithmeticBackground.HomogeneousSelfMap k N) (i : Fin (N + 1)) :
     (X i ^ f.d) ^ ((N + 1) * f.d ^ N) ∈ Ideal.span (Set.range f.F) := by
   classical
   obtain ⟨a, ha⟩ : ∃ a, a = (N + 1) * f.d ^ N := ⟨_, rfl⟩
-  obtain ⟨Y, hY⟩ : ∃ Y : Fin (N + 2) → E291425.ArithmeticCompatibleForms k N, Y = Fin.cons (X i ^ f.d) f.F := ⟨_, rfl⟩
+  obtain ⟨Y, hY⟩ : ∃ Y : Fin (N + 2) → ArithmeticBackground.ArithmeticCompatibleForms k N, Y = Fin.cons (X i ^ f.d) f.F := ⟨_, rfl⟩
   have hYHomog : ∀ j, (Y j).IsHomogeneous f.d := hY ▸ Fin.cases (isHomogeneous_X_pow i _) f.hom
   obtain ⟨c, c1, c0⟩ : ∃ c : ProjectiveSelfMap (Fin (N + 2)) a → k,
       (Matrix.of fun (β : ProjectiveSelfMap (Fin (N + 1)) (f.d * a)) (α : ProjectiveSelfMap (Fin (N + 2)) a) =>
@@ -49,7 +49,7 @@ theorem pow_mem_span_of_algClosed {k : Type} [Field k] [IsAlgClosed k] (f : E291
       refine (choose_mul_add_le N a _ f.d_pos).trans_lt (Nat.lt_of_mul_lt_mul_right (a := N + 1) ?_)
       rw [← add_assoc, ← Nat.add_one_mul_choose_eq, mul_right_comm]
       exact Nat.mul_lt_mul_of_pos_right (by rw [ha, mul_comm]; omega) (Nat.choose_pos (by omega))))
-  obtain ⟨P, hP⟩ : ∃ P : E291425.ArithmeticCompatibleForms k (N + 1), P = ∑ α : ProjectiveSelfMap (Fin (N + 2)) a, monomial α.1 (c α) := ⟨_, rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : ArithmeticBackground.ArithmeticCompatibleForms k (N + 1), P = ∑ α : ProjectiveSelfMap (Fin (N + 2)) a, monomial α.1 (c α) := ⟨_, rfl⟩
   have p1 : P.IsHomogeneous a := hP ▸ .sum _ _ _ fun α _ => isHomogeneous_monomial _ (ProjectiveSelfMap.indexWeight.1 α.2)
   have p0 : P ≠ 0 := fun e => c0 (funext fun α => by
     simpa [hP, coeff_sum, coeff_monomial, Subtype.val_inj] using congrArg (·.coeff α.1) e)
@@ -58,14 +58,14 @@ theorem pow_mem_span_of_algClosed {k : Type} [Field k] [IsAlgClosed k] (f : E291
     refine sum_eq_zero fun β _ => monomial_eq_zero.2 (.trans ?_ (congrFun c1 β))
     simp only [hP, map_sum, coeff_sum, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.of_apply]
     exact sum_congr rfl fun α _ => by rw [← mul_one (c α), ← C_mul_monomial, map_mul, algHom_C, algebraMap_eq, coeff_C_mul]; ring
-  have ev : ∀ Q : E291425.ArithmeticCompatibleForms k (N + 1), (finSuccEquiv k (N + 1) Q).eval₂ f.pull.toRingHom (X i ^ f.d) = aeval Y Q := fun Q => by
+  have ev : ∀ Q : ArithmeticBackground.ArithmeticCompatibleForms k (N + 1), (finSuccEquiv k (N + 1) Q).eval₂ f.pull.toRingHom (X i ^ f.d) = aeval Y Q := fun Q => by
     induction Q using MvPolynomial.induction_on with
     | C a => simp [finSuccEquiv_apply]
     | add p q hp hq => rw [map_add, Polynomial.eval₂_add, hp, hq, map_add]
     | mul_X p j hp =>
       rw [map_mul, Polynomial.eval₂_mul, hp, map_mul, aeval_X, hY]
-      refine Fin.cases ?_ (fun j => ?_) j <;> simp [finSuccEquiv_X_zero, finSuccEquiv_X_succ, E291425.HomogeneousSelfMap.pull]
-  obtain ⟨Q, hQMonic, hQEval, hQProp⟩ : ∃ Q : Polynomial (E291425.ArithmeticCompatibleForms k N), Q.Monic ∧ Q.eval₂ f.pull.toRingHom (X i ^ f.d) = 0 ∧
+      refine Fin.cases ?_ (fun j => ?_) j <;> simp [finSuccEquiv_X_zero, finSuccEquiv_X_succ, ArithmeticBackground.HomogeneousSelfMap.pull]
+  obtain ⟨Q, hQMonic, hQEval, hQProp⟩ : ∃ Q : Polynomial (ArithmeticBackground.ArithmeticCompatibleForms k N), Q.Monic ∧ Q.eval₂ f.pull.toRingHom (X i ^ f.d) = 0 ∧
       Q ∣ finSuccEquiv k (N + 1) P := by
     have key : ∀ (A B : Type) [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [CommRing B] [IsDomain B] (φ : A →+* B),
         Function.Injective φ → ∀ x, φ.IsIntegralElem x → ∀ p : Polynomial A, p.eval₂ φ x = 0 →
@@ -78,7 +78,7 @@ theorem pow_mem_span_of_algClosed {k : Type} [Field k] [IsAlgClosed k] (f : E291
   have hd : Q.map constantCoeff = Polynomial.X ^ Q.natDegree ∧ Q.natDegree ≤ a := by
     obtain ⟨Q, rfl⟩ := (finSuccEquiv k (N + 1)).surjective Q
     have d : Q ∣ P := (map_dvd_iff (finSuccEquiv k (N + 1))).1 ⟨R, hR⟩
-    obtain ⟨f1, f2⟩ := E291425.CoordDual.of_homogeneous_ne_zero p1 p0
+    obtain ⟨f1, f2⟩ := ArithmeticBackground.CoordDual.of_homogeneous_ne_zero p1 p0
     have hDegSpec := (f1.of_dvd3 d).2
     have hConstCoeffDeg : ∀ j, constantCoeff ((finSuccEquiv k (N + 1) Q).coeff j) ≠ 0 → j = Q.totalDegree := fun j hj => by
       rw [constantCoeff_eq, finSuccEquiv_coeff_coeff] at hj
@@ -93,7 +93,7 @@ theorem pow_mem_span_of_algClosed {k : Type} [Field k] [IsAlgClosed k] (f : E291
   have e := congrArg (Ideal.Quotient.mk (Ideal.span (Set.range f.F))) hQEval
   rw [Polynomial.hom_eval₂, show (Ideal.Quotient.mk (Ideal.span (Set.range f.F))).comp f.pull.toRingHom =
       (algebraMap k _).comp constantCoeff from ringHom_ext (fun a => by simp; rfl) fun j => by
-        simpa [E291425.HomogeneousSelfMap.pull] using Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨j, rfl⟩),
+        simpa [ArithmeticBackground.HomogeneousSelfMap.pull] using Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨j, rfl⟩),
     ← Polynomial.eval₂_map, hd.1, Polynomial.eval₂_X_pow] at e
   simpa using e
 

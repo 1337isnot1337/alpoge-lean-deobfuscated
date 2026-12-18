@@ -77,11 +77,11 @@ private theorem arithmeticAction_differenceGraphMatrix [DecidableEq ι] [Decidab
   funext j
   cases j <;> simp [arithmeticAction_apply, differenceGraphMatrix, Fintype.sum_sum_type, Matrix.one_apply, sub_eq_add_neg]
 private theorem project_graph_image [DecidableEq ι] (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub (graphMatrix t) S) = commutant_bound_of_pow_sub t S := by
+    sharp_inequalities_and_all_degrees (mapIntMatrix (graphMatrix t) S) = mapIntMatrix t S := by
   exact ext2 fun x => by simp [arithmeticAction_graphMatrix, arithmetic_action_proj_left]
 private theorem flat_differenceGraph_image [DecidableEq ι] [DecidableEq κ] (t : Matrix κ ι ℤ) (S : A.M.Sub ι)
     (S' : A.M.Sub κ) :
-    flat (commutant_bound_of_pow_sub (differenceGraphMatrix t) (blockSum2 S S')) = S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) S' := by
+    flat (mapIntMatrix (differenceGraphMatrix t) (blockSum2 S S')) = S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) S' := by
   refine ext2 fun x => ?_
   simp only [arithmetic_action_inr, SubmoduleModel.Sub.mem_map2, arithmeticAction_differenceGraphMatrix, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2,
     SubmoduleModel.Sub.mem_prod2]
@@ -92,7 +92,7 @@ private theorem flat_differenceGraph_image [DecidableEq ι] [DecidableEq κ] (t 
   · rintro ⟨h1, h2⟩
     exact ⟨Sum.elim x (AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ t) x), ⟨h1, h2⟩, by simp⟩
 private theorem map_add_matrix_eq_sup [DecidableEq ι] (S S' : A.M.Sub ι) :
-    commutant_bound_of_pow_sub (Matrix.fromCols 1 1) (blockSum2 S S') = S ⊔ S' := by
+    mapIntMatrix (Matrix.fromCols 1 1) (blockSum2 S S') = S ⊔ S' := by
   have h (z : ι ⊕ ι → A.M.W) : AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (Matrix.fromCols 1 1)) z =
       (fun i => z (.inl i)) + fun i => z (.inr i) := by
     funext i; simp [arithmeticAction_apply, Fintype.sum_sum_type, Matrix.one_apply]
@@ -120,7 +120,7 @@ structure GenerationClosure (Q : ∀ (ι : Type) [Fintype ι], A.M.Sub ι → Pr
     Q (ι ⊕ κ) (blockSum2 S S')
   perm : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (e : ι ≃ κ) {S : A.M.Sub ι}, Q ι S → Q κ (perm_matrix e S)
   commutant_bound_of_pow_sub : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (g : Matrix κ ι ℤ) {S : A.M.Sub ι},
-    Function.Injective g.mulVec → Q ι S → Q κ (commutant_bound_of_pow_sub g S)
+    Function.Injective g.mulVec → Q ι S → Q κ (mapIntMatrix g S)
   flat : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] {S : A.M.Sub (ι ⊕ κ)}, Q (ι ⊕ κ) S → Q κ (flat S)
   sharp_inequalities_and_all_degrees : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] {S : A.M.Sub (ι ⊕ κ)}, Q (ι ⊕ κ) S → Q ι (sharp_inequalities_and_all_degrees S)
 
@@ -145,7 +145,7 @@ theorem top_mem2 (ι : Type) [Fintype ι] : Q ι ⊤ := by
   | succ n ih =>
     refine hQ.top_mem_of_equiv finSumFinEquiv ?_
     simpa [ArithmeticModel.blockSum2] using hQ.sum ih (hQ.top_mem_of_equiv (Equiv.ofUnique Unit (Fin 1)) hQ.top)
-theorem map_int_mem (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : Q ι S) : Q κ (ArithmeticModel.commutant_bound_of_pow_sub t S) := by
+theorem map_int_mem (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : Q ι S) : Q κ (ArithmeticModel.mapIntMatrix t S) := by
   classical
   rw [← project_graph_image]
   exact hQ.sharp_inequalities_and_all_degrees (hQ.commutant_bound_of_pow_sub _ (graphMatrix_mulVec_injective t) h)

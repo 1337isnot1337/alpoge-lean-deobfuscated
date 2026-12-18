@@ -17,24 +17,24 @@ def IsSizeBounded2 (H : ℝ) (k : ℕ) (x : K) : Prop := Size2 (rowSchedule k (f
 section
 variable (degreeBounds3 : HeightScaleEstimates) {H : ℝ} (H1 : 1 ≤ H) {a b : ℕ} {x y : K}
 include degreeBounds3 H1
-theorem mono (h : IsSizeBounded2 H a x) (l : a ≤ b) : IsSizeBounded2 H b x := hMulLe17.mono h ((degreeBounds3 a b _ _ 0 H H finrank_pos H1).2.2.1 l le_rfl le_rfl)
-theorem mul (h : IsSizeBounded2 H a x) (k : IsSizeBounded2 H b y) : IsSizeBounded2 H (a + b + 1) (x * y) := hMulLe17.mono (hMulLe17.mul h k) (degreeBounds3 a b _ 0 0 H H finrank_pos H1).2.2.2.1
+theorem mono (h : IsSizeBounded2 H a x) (l : a ≤ b) : IsSizeBounded2 H b x := AlgebraicSize.mono h ((degreeBounds3 a b _ _ 0 H H finrank_pos H1).2.2.1 l le_rfl le_rfl)
+theorem mul (h : IsSizeBounded2 H a x) (k : IsSizeBounded2 H b y) : IsSizeBounded2 H (a + b + 1) (x * y) := AlgebraicSize.mono (AlgebraicSize.mul h k) (degreeBounds3 a b _ 0 0 H H finrank_pos H1).2.2.2.1
 theorem one_le_rowSchedule (a : ℕ) : 1 ≤ rowSchedule a (finrank ℚ K) H := H1.trans (degreeBounds3 a 0 _ 0 0 H H finrank_pos H1).1
 theorem add (h : IsSizeBounded2 H a x) (k : IsSizeBounded2 H b y) : IsSizeBounded2 H (a + b + 4) (x + y) := by
   have p := (degreeBounds3 a b _ 0 0 H H (finrank_pos (R := ℚ) (M := K)) H1).2.2.2.1
   have q : (2 : ℝ) ≤ rowSchedule 2 (finrank ℚ K) H := by exact_mod_cast (degreeBounds3 0 0 _ 0 2 H H finrank_pos H1).2.1
   have r := (degreeBounds3 (a + b + 1) 2 _ 0 0 H H (finrank_pos (R := ℚ) (M := K)) H1).2.2.2.1
   rw [show a + b + 1 + 2 + 1 = a + b + 4 from rfl] at r
-  exact hMulLe17.mono (hMulLe17.add h k) ((mul_le_mul p q zero_le_two (zero_le_one.trans (one_le_rowSchedule degreeBounds3 H1 (a + b + 1)))).trans r)
+  exact AlgebraicSize.mono (AlgebraicSize.add h k) ((mul_le_mul p q zero_le_two (zero_le_one.trans (one_le_rowSchedule degreeBounds3 H1 (a + b + 1)))).trans r)
 theorem size_inv_of_ne_zero (h : IsSizeBounded2 H a x) (x0 : x ≠ 0) : IsSizeBounded2 H (a + 4) x⁻¹ := by
-  refine hMulLe17.mono (hMulLe17.size_inv_of_ne_zero le_rfl h x0) ((pow_le_pow_right₀ (one_le_rowSchedule degreeBounds3 H1 a) (show _ ≤ finrank ℚ K * 3 by have := finrank_pos (R := ℚ) (M := K); omega)).trans ?_)
+  refine AlgebraicSize.mono (AlgebraicSize.size_inv_of_ne_zero le_rfl h x0) ((pow_le_pow_right₀ (one_le_rowSchedule degreeBounds3 H1 a) (show _ ≤ finrank ℚ K * 3 by have := finrank_pos (R := ℚ) (M := K); omega)).trans ?_)
   rw [pow_mul]
   have p := (degreeBounds3 a 0 _ 0 0 H H (finrank_pos (R := ℚ) (M := K)) H1).2.2.2.2.2.1
   have q := (degreeBounds3 (a + 1) 0 _ 0 3 H H (finrank_pos (R := ℚ) (M := K)) H1).2.2.2.2.1
   rw [show a + 1 + 3 = a + 4 from rfl] at q
   exact (pow_le_pow_left₀ (pow_nonneg (zero_le_one.trans (one_le_rowSchedule degreeBounds3 H1 a)) _) p 3).trans q
 theorem hEvalNoneNeZero (h : IntegralSize (rowSchedule a (finrank ℚ K) H) x) : IsSizeBounded2 H a x := ⟨⟨1, one_pos, by simpa using one_le_rowSchedule degreeBounds3 H1 a, by simpa using h.1⟩, h.2⟩
-theorem natCast_bounded {t : ℕ} (h : (t : ℝ) ≤ rowSchedule a (finrank ℚ K) H) : IsSizeBounded2 H a (t : K) := hEvalNoneNeZero degreeBounds3 H1 ⟨hMulLe17.natCast_bounded t, fun ι => by simpa using h⟩
+theorem natCast_bounded {t : ℕ} (h : (t : ℝ) ≤ rowSchedule a (finrank ℚ K) H) : IsSizeBounded2 H a (t : K) := hEvalNoneNeZero degreeBounds3 H1 ⟨AlgebraicSize.natCast_bounded t, fun ι => by simpa using h⟩
 theorem sizeBounded_zero (a : ℕ) : IsSizeBounded2 H a (0 : K) := by simpa using natCast_bounded (K := K) (t := 0) degreeBounds3 H1 (by simpa using zero_le_one.trans (one_le_rowSchedule degreeBounds3 H1 a))
 theorem one2 (a : ℕ) : IsSizeBounded2 H a (1 : K) := by simpa using natCast_bounded (K := K) (t := 1) degreeBounds3 H1 (by simpa using one_le_rowSchedule degreeBounds3 H1 a)
 omit degreeBounds3 H1 in
@@ -132,6 +132,6 @@ theorem bounded_right_inverse_assembly : DirectionsIncluded → ArithmeticToolki
   have d : (1 : ℝ) ≤ |(discr K : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero K)
   have hOneLeHDisc : 1 ≤ H * |(discr K : ℝ)| := one_le_mul_of_one_le_of_one_le H1 d
   refine isEquivariant.exists_bounded_integral_solution_matrix e.heightBound19 hOneLeHDisc (fun D D_one_pos y => ((hc K D D_one_pos).2 y).imp fun z q => ⟨q.1, fun ι => (q.2 ι).trans (mul_le_mul_of_nonneg_left ?_ D.cast_nonneg)⟩) A cs M0
-    (fun i j => hMulLe17.mono (s i j) ((le_mul_of_one_le_right (zero_le_one.trans H1) d).trans (e.heightBound19 0 0 _ 0 0 _ 0 finrank_pos hOneLeHDisc).1)) h
+    (fun i j => AlgebraicSize.mono (s i j) ((le_mul_of_one_le_right (zero_le_one.trans H1) d).trans (e.heightBound19 0 0 _ 0 0 _ 0 finrank_pos hOneLeHDisc).1)) h
   exact (e.heightBound19 c c _ _ 0 _ _ finrank_pos d).2.2.1 le_rfl le_rfl (le_mul_of_one_le_left (zero_le_one.trans d) H1)
 end ProjectiveVarieties2.E

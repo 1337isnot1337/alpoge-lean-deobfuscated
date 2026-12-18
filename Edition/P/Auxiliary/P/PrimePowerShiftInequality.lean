@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone UniformCoordinates
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0}
@@ -394,4 +394,4 @@ theorem prime_power_shift_inequality (h : PrimePowerCombinationLaws ζ κ κ₁ 
   have m := mul_le_mul_of_nonneg_left four (Real.sqrt_nonneg (n * κ))
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

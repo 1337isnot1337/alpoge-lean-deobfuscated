@@ -1,7 +1,7 @@
 /- Reading edition
-Studies the branch selector polynomials built from truncated Witt exponentials, proving
-products stay exponential, computing evaluations and linear coefficients, and bounding
-coefficient errors in a filtration.
+Finite products preserve Witt exponentiality and slot degrees add. When p is zero in the
+coefficient ring, evaluates character factors on integer points and bounds coefficients. A
+Witt character sequence isolates the p^i power at slot zero and controls product errors.
 -/
 
 module
@@ -46,8 +46,8 @@ theorem iterFrob_wittVars_coeff (hp : (p : A) = 0) (l : ι) (i : ℕ) {k : ℕ} 
   rw [CoordinateFamily.iterateFrobenius2, iterate_frobenius_coeff3 hp', witt_variables_coeff_eq_X l hk]
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem algHom_branchSelector {S : Type} [CommRing S] [Algebra A S] (φ : CoordPolynomial A dep →ₐ[A] S) (l : ι) (i : ℕ) (ν : A) :
-    φ (branchSelector p dep c l i ν) = wittCharacterSeries c (dep l)
+theorem algHom_wittCharacterFactor {S : Type} [CommRing S] [Algebra A S] (φ : CoordPolynomial A dep →ₐ[A] S) (l : ι) (i : ℕ) (ν : A) :
+    φ (wittCharacterFactor p dep c l i ν) = wittCharacterSeries c (dep l)
       (WittVector.map (φ : CoordPolynomial A dep →+* S) (CoordinateFamily.iterateFrobenius2 (fun _ =>
           i) (wittVariables p dep A) l)) (algebraMap A S ν) := by
   have := map_witt_character_series c (dep l) (φ : CoordPolynomial A dep →+* S) (CoordinateFamily.iterateFrobenius2
@@ -56,9 +56,9 @@ theorem algHom_branchSelector {S : Type} [CommRing S] [Algebra A S] (φ : CoordP
   exact this
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem ev_integer_branchSelector (hp : (p : A) = 0) (z : ι → ℤ) (l : ι) (i : ℕ) (ν : A) :
-    ev A dep (integerWittPoint p A z) (branchSelector p dep c l i ν) = wittCharacterSeries c (dep l) (z l : WittVector p A) ν := by
-  rw [algHom_branchSelector]
+theorem ev_integer_wittCharacterFactor (hp : (p : A) = 0) (z : ι → ℤ) (l : ι) (i : ℕ) (ν : A) :
+    ev A dep (integerWittPoint p A z) (wittCharacterFactor p dep c l i ν) = wittCharacterSeries c (dep l) (z l : WittVector p A) ν := by
+  rw [algHom_wittCharacterFactor]
   refine wittCharacterSeries_congr_coeff (fun k hk => ?_) ν
   rw [WittVector.map_coeff, iterFrob_wittVars_coeff hp l i hk, RingHom.coe_coe, map_pow, ev_X,
     ← iterate_frobenius_coeff3 hp]
@@ -89,9 +89,9 @@ theorem coeff_aeval_single_var {σ : Type} [DecidableEq σ] (v : σ) (e : ℕ) (
       simp [(Finsupp.single_injective v).eq_iff, eq_comm]
 
 omit [Fintype ι] in
-theorem branchSelector_linear_coeff (hc : IsWittCharacterSequence p c) (hp : (p : A) = 0) {l : ι} (hl : 0 < dep l) (i : ℕ) (ν : A) :
-    (branchSelector p dep c l i ν).coeff (Finsupp.single (coordIdx l 0 hl) (p ^ i)) = ν := by
-  rw [← coeff_aeval_single_var, algHom_branchSelector, truncExp_of_single_coord hc.zero hl]
+theorem wittCharacterFactor_coeff_single_pow (hc : IsWittCharacterSequence p c) (hp : (p : A) = 0) {l : ι} (hl : 0 < dep l) (i : ℕ) (ν : A) :
+    (wittCharacterFactor p dep c l i ν).coeff (Finsupp.single (coordIdx l 0 hl) (p ^ i)) = ν := by
+  rw [← coeff_aeval_single_var, algHom_wittCharacterFactor, truncExp_of_single_coord hc.zero hl]
   · rw [WittVector.map_coeff, iterFrob_wittVars_coeff hp l i hl, RingHom.coe_coe, map_pow (aeval _), aeval_X, ite_eq_left rfl,
       Polynomial.finsetSum_coeff, Finset.sum_eq_single 1]
     · simp [hc.one]
@@ -137,40 +137,40 @@ theorem slotDegree_ne_zero {I : WittMultiIndex dep} (hI : I ≠ 0) : slotDegree 
   simp only [Pi.add_apply, Pi.single_eq_same, Pi.zero_apply, add_eq_zero, mul_eq_zero] at this
   exact this.1.elim (prime_pow_ne_zero _) hVNe
 
-section blockOfSubmodules
-variable {K W : Type} [CommRing K] [Algebra K A] [AddCommMonoid W] {F : StructuralData K A W} {R R' : (ι → ℕ) → W → Prop}
+section GradedCoefficientBounds
+variable {K W : Type} [CommRing K] [Algebra K A] [AddCommMonoid W] {F : GradedSubmoduleFamily K A W} {R R' : (ι → ℕ) → W → Prop}
 
 omit [Fact p.Prime] [Fintype ι] in
 theorem additive_comp_slotDegree (hR : IsAdditiveRelation R) : IsAdditiveRelation fun I : WittMultiIndex dep => R (slotDegree p I) :=
   ⟨by rw [slot_degree_zero]; exact hR.zero, fun a b w w' h h' => by rw [slot_degree_add]; exact hR.add _ _ _ _ h h'⟩
 
-theorem weightedCoeffBound_branchSelector (hp : (p : A) = 0) (hR : IsAdditiveRelation R) {l : ι} {i : ℕ} {ν : A}
-    (hν : ν ∈ F.G (R (Pi.single l (p ^ i)))) : F.weightedCoeffBound (fun I => R (slotDegree p I)) (branchSelector p dep c l i ν) := by
+theorem weightedCoeffBound_wittCharacterFactor (hp : (p : A) = 0) (hR : IsAdditiveRelation R) {l : ι} {i : ℕ} {ν : A}
+    (hν : ν ∈ F.G (R (Pi.single l (p ^ i)))) : F.weightedCoeffBound (fun I => R (slotDegree p I)) (wittCharacterFactor p dep c l i ν) := by
   intro I
-  by_cases hI : (branchSelector p dep c l i ν).coeff I = 0
+  by_cases hI : (wittCharacterFactor p dep c l i ν).coeff I = 0
   · rw [hI]; exact zero_mem _
-  obtain ⟨s, z, hs, hz⟩ := branch_selector_coeff_form c hp l i ν I hI
-  have := F.natCast_mul_mem (F.pow_mem_scaled_span hR hν s) z
+  obtain ⟨s, z, hs, hz⟩ := wittCharacterFactor_coeff_form c hp l i ν I hI
+  have := F.natCast_mul_mem (F.pow_mem_nsmul hR hν s) z
   rwa [← Pi.single_smul, smul_eq_mul, mul_comm s, ← hs, ← hz] at this
 
-theorem branchSelector_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp : (p : A) = 0) (hR : IsAdditiveRelation R)
+theorem wittCharacterFactor_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp : (p : A) = 0) (hR : IsAdditiveRelation R)
     (hR' : ∀ u u' w w', u ≠ 0 → u' ≠ 0 → R u w → R u' w' → R' (u + u') (w + w')) {l l' : ι} (hl : 0 < dep l)
     (i : ℕ) {i' : ℕ} {ν : A} (hν : ν ∈ F.G (R (Pi.single l' (p ^ i')))) :
-    (branchSelector p dep c l' i' ν).coeff (Finsupp.single (coordIdx l 0 hl) (p ^ i)) - (if l' = l ∧ i' = i then ν else 0) ∈
+    (wittCharacterFactor p dep c l' i' ν).coeff (Finsupp.single (coordIdx l 0 hl) (p ^ i)) - (if l' = l ∧ i' = i then ν else 0) ∈
       F.G (R' (Pi.single l (p ^ i))) := by
   split_ifs with h
   · obtain ⟨rfl, rfl⟩ := h
-    rw [branchSelector_linear_coeff hc hp, sub_self]
+    rw [wittCharacterFactor_coeff_single_pow hc hp, sub_self]
     exact zero_mem _
   rw [sub_zero]
-  by_cases hI : (branchSelector p dep c l' i' ν).coeff (Finsupp.single (coordIdx l 0 hl) (p ^ i)) = 0
+  by_cases hI : (wittCharacterFactor p dep c l' i' ν).coeff (Finsupp.single (coordIdx l 0 hl) (p ^ i)) = 0
   · rw [hI]; exact zero_mem _
-  obtain ⟨s, z, hs, hz⟩ := branch_selector_coeff_form c hp l' i' ν _ hI
+  obtain ⟨s, z, hs, hz⟩ := wittCharacterFactor_coeff_form c hp l' i' ν _ hI
   rw [slotDegree_single_zero] at hs
   have hll : l' = l := by
-    by_contra hNonzero
+    by_contra hNe
     have := congrFun hs l
-    rw [Pi.single_eq_same, Pi.single_eq_of_ne' hNonzero] at this
+    rw [Pi.single_eq_same, Pi.single_eq_of_ne' hNe] at this
     exact prime_pow_ne_zero i this
   subst hll
   have hi : p ^ i = p ^ i' * s := by simpa using congrFun hs l'
@@ -182,24 +182,24 @@ theorem branchSelector_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp : (p
   · rw [hz, hi, pow_succ, mul_add, mul_one, Pi.single_add]
     refine F.natCast_mul_mem (F.mul (fun w w' => hR' _ _ w w' (hNonzero _ ?_) (hNonzero _ (prime_pow_ne_zero _))) ?_ hν) z
     · exact mul_ne_zero (prime_pow_ne_zero _) s.succ_ne_zero
-    · have := F.pow_mem_scaled_span hR hν (s + 1)
+    · have := F.pow_mem_nsmul hR hν (s + 1)
       rwa [← Pi.single_smul, smul_eq_mul, mul_comm] at this
 
-theorem prod_branchSelector_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp : (p : A) = 0) (hR : IsAdditiveRelation R)
+theorem prod_wittCharacterFactor_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp : (p : A) = 0) (hR : IsAdditiveRelation R)
     (hR' : ∀ u u' w w', u ≠ 0 → u' ≠ 0 → R u w → R u' w' → R' (u + u') (w + w')) {α : Type} (s : Finset α)
     {L : α → ι} {e : α → ℕ} {ν : α → A} (hν : ∀ a ∈ s, ν a ∈ F.G (R (Pi.single (L a) (p ^ e a))))
     (hn : ∀ a ∈ s, ν a ^ p ^ dep (L a) = 0) {l : ι} (hl : 0 < dep l) (i : ℕ) :
-    (∏ a ∈ s, branchSelector p dep c (L a) (e a) (ν a)).coeff (Finsupp.single (coordIdx l 0 hl) (p ^ i)) -
+    (∏ a ∈ s, wittCharacterFactor p dep c (L a) (e a) (ν a)).coeff (Finsupp.single (coordIdx l 0 hl) (p ^ i)) -
       ∑ a ∈ s, (if L a = l ∧ e a = i then ν a else 0) ∈ F.G (R' (Pi.single l (p ^ i))) := by
-  have h1 := StructuralData.weightedCoeffBound.coeff_prod_sub_sum_mem (P' := fun I => R' (slotDegree p I)) (additive_comp_slotDegree hR)
+  have h1 := GradedSubmoduleFamily.weightedCoeffBound.coeff_prod_sub_sum_mem (P' := fun I => R' (slotDegree p I)) (additive_comp_slotDegree hR)
     (fun I J w w' hI hJ h h' => by rw [slot_degree_add]; exact hR' _ _ _ _ (slotDegree_ne_zero hI) (slotDegree_ne_zero hJ) h h') s
-    (fun a ha => weightedCoeffBound_branchSelector (c := c) hp hR (hν a ha)) (fun a ha =>
-        (is_witt_character_branch_selector hc hp _ _ (hn a ha)).zero)
+    (fun a ha => weightedCoeffBound_wittCharacterFactor (c := c) hp hR (hν a ha)) (fun a ha =>
+        (isWittExponential_wittCharacterFactor hc hp _ _ (hn a ha)).zero)
     (I := Finsupp.single (coordIdx l 0 hl) (p ^ i)) (by simpa using prime_pow_ne_zero (p := p) i)
-  have h2 := Submodule.sum_mem _ fun a (ha : a ∈ s) => branchSelector_coeff_sub_mem hc hp hR hR' hl i (hν a ha)
+  have h2 := Submodule.sum_mem _ fun a (ha : a ∈ s) => wittCharacterFactor_coeff_sub_mem hc hp hR hR' hl i (hν a ha)
   rw [slotDegree_single_zero] at h1
   rw [Finset.sum_sub_distrib] at h2
   simpa using add_mem h1 h2
-end blockOfSubmodules
+end GradedCoefficientBounds
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedFamilies

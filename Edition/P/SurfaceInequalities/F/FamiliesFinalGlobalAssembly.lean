@@ -26,10 +26,10 @@ theorem pointed_curve_existence_of_inputs : PointedCurveExistenceOfInputs := by
   choose lv hlv using hj.cont
   obtain ⟨N', h0, h1, h2, -⟩ := exists_galois_overfield_containing_finsets hMean3 (d.biUnion fun i => Finset.univ.image i.g.1 ∪ {i.g.2, i.s, i.φ}) lv N
     (d.biUnion fun i => insert i.c (Finset.univ.image i.e))
-  have fix : ∀ γ : Ω ≃ₐ[N'.1] Ω, ∀ i ∈ d, GeneratorDatum.mapEmbedding2 (j (model_integral_pos h0 γ)) i = i := fun γ i hi => by
-    have e1 : ∀ f ∈ Finset.univ.image i.g.1 ∪ {i.g.2, i.s, i.φ}, (j (model_integral_pos h0 γ)).σ f = f := fun f hf => by
+  have fix : ∀ γ : Ω ≃ₐ[N'.1] Ω, ∀ i ∈ d, GeneratorDatum.mapEmbedding2 (j (restrictAut h0 γ)) i = i := fun γ i hi => by
+    have e1 : ∀ f ∈ Finset.univ.image i.g.1 ∪ {i.g.2, i.s, i.φ}, (j (restrictAut h0 γ)).σ f = f := fun f hf => by
       rw [hlv f _ 1 fun a ha => γ.commutes ⟨a, h1 f (Finset.mem_biUnion.2 ⟨i, hi, hf⟩) ha⟩, hj.one]
-    have e2 : ∀ a ∈ insert i.c (Finset.univ.image i.e), (j (model_integral_pos h0 γ)).τ a = a := fun a ha => by
+    have e2 : ∀ a ∈ insert i.c (Finset.univ.image i.e), (j (restrictAut h0 γ)).τ a = a := fun a ha => by
       rw [hj.base]
       exact γ.commutes ⟨a, h2 a (Finset.mem_biUnion.2 ⟨i, hi, ha⟩)⟩
     obtain ⟨⟨w, σ⟩, s, e, c, φ⟩ := i
@@ -39,7 +39,7 @@ theorem pointed_curve_existence_of_inputs : PointedCurveExistenceOfInputs := by
   obtain ⟨s, hs⟩ := hMean3.finite N' _ (hMean3.both _ _ hzRest (hP L Ω F t hb hg ρ r E η ξ hE n d hd))
   choose z' μ 𝒱 hpr hc using hG
   have main : ∀ (ι : Type) [Fintype ι] (u : ι → F) (m : ℤ) (ζ : NormalizedPlace L t → ℝ), u ≠ 0 → (∀ i, u i ∈ E.X.R m 0) →
-      (∀ (γ : Ω ≃ₐ[N'.1] Ω) i, (j (model_integral_pos h0 γ)).σ (u i) = u i) → (∀ b, z b = 0 → ζ b = 0) →
+      (∀ (γ : Ω ≃ₐ[N'.1] Ω) i, (j (restrictAut h0 γ)).σ (u i) = u i) → (∀ b, z b = 0 → ζ b = 0) →
       (∀ b b', NormalizedPlace.MutuallyComparable N' b b' → ζ b = ζ b') → (∀ b, ∀ q ∈ E.X.R m 0, q ≠ 0 →
         (∀ V ∈ 𝒱 b, V.valuation q = Finset.univ.sup fun i => V.valuation (u i)) → weightedDivisorSum E.X (μ b) m q ≤ ζ b) →
       HoldsForGenericLinearCombination L Ω u (IsAdmissible8 L t E d m ζ) := by
@@ -52,11 +52,11 @@ theorem pointed_curve_existence_of_inputs : PointedCurveExistenceOfInputs := by
     rcases hs b with ⟨e, -, -, -, h, -⟩ | ⟨b', hb', e⟩
     · exact ⟨0, h.depth, by simp [weightedDivisorSum, hwProp b e]⟩
     obtain ⟨γ, hm⟩ := hMean3.conj N' b b' e
-    have hf := hj.fixed (model_integral_pos h0 γ)
+    have hf := hj.fixed (restrictAut h0 γ)
     obtain ⟨μ', hMuProp, p1, p2⟩ := hC L Ω F t hb hg ρ r E η ξ hE _ hf b b' n d _ _ _
       (fun a => by rw [hj.base, restrictAut_apply, hm a]) (hc b')
     rw [Finset.image_congr (g := id) (fix γ), Finset.image_id] at p1
-    have hFixed : (j (model_integral_pos h0 γ)).σ (∑ i, mapConstant Ω (l i) * u i) = ∑ i, mapConstant Ω (l i) * u i := by
+    have hFixed : (j (restrictAut h0 γ)).σ (∑ i, mapConstant Ω (l i) * u i) = ∑ i, mapConstant Ω (l i) * u i := by
       simp only [map_sum, map_mul, hfix, mapConstant, SemilinearFieldIso.comm, hf.const]
     refine ⟨μ', p1.depth, ?_⟩
     rw [← hFixed, p2 _ _ q0, hwSpec b b' e]

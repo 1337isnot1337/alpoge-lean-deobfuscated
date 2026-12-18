@@ -8,7 +8,7 @@ import P.PureShimura.C.CongruenceAndFrobeniusLiftEstimates
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -191,4 +191,4 @@ theorem power_series_congruence_lift_of_inputs (w : boundedFiberWitnesses) (el :
   exact ((hOrderAux _ N a m a' m' κ _ _ x x' Γ).1 _ τ).2.2
     (fun r d => by simpa using p_dvd_map_of_p_dvd ϑ.symm.toRingHom (isSaturated_mvPowerSeries_map ((liftData_id_of_local o).hom_isSaturated u') _ d)) pa.1 this
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

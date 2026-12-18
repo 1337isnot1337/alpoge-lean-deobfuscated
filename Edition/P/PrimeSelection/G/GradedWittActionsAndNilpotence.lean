@@ -117,14 +117,14 @@ private theorem block_relation_of_shift {R : (CoordIndex dep → ℕ) → (Coord
     (hR : ∀ t, R t (t + s)) : Z.HasBlockRelation R f := fun t u hNonzero => by
   by_cases hu : u = t + s
   · exact hu ▸ hR t
-  · rw [mul_assoc, hf, ← mul_assoc, Z.G.trace_zero_on_real_span u _ hu, zero_mul] at hNonzero
+  · rw [mul_assoc, hf, ← mul_assoc, Z.G.proj_mul_proj_eq_zero_of_ne u _ hu, zero_mul] at hNonzero
     exact (hNonzero rfl).elim
 
 private theorem block_relation_mono {R R' : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f : Z.N.toSubmoduleModel.endomorphismAlgebra}
     (hf : Z.HasBlockRelation R f) (h : ∀ t u, R t u → R' t u) : Z.HasBlockRelation R' f :=
   fun t u hNonzero => h t u (hf t u hNonzero)
 
-section FieldSection
+section MonomialShifts
 variable [Fintype ι]
 
 private theorem one_has_zero_shift : Z.HasBlockRelation (HasWeightAndDegreeShift p 0) 1 :=
@@ -134,11 +134,11 @@ private theorem one_has_zero_shift : Z.HasBlockRelation (HasWeightAndDegreeShift
 private theorem variable_action_has_shift (β : CoordIndex dep) :
     Z.HasBlockRelation (HasWeightAndDegreeShift p (Finsupp.single β 1)) (Z.ϱ (MvPolynomial.X β)) := by
   rw [Z.generator]
-  refine Z.block_relation_add (Z.block_relation_of_shift (Pi.single β 1) (Z.exists_uniform_gram_eq β) fun t => ?_)
-    (Z.block_relation_sum _ _ fun s hs => Z.block_relation_of_shift s (Z.hCommute β s) fun t => ?_)
+  refine Z.block_relation_add (Z.block_relation_of_shift (Pi.single β 1) (Z.nu_shifts_projection β) fun t => ?_)
+    (Z.block_relation_sum _ _ fun s hs => Z.block_relation_of_shift s (Z.remainder_shifts_projection β s) fun t => ?_)
   · rw [← Finsupp.single_eq_pi_single]
     exact weight_degree_shift_add_index t _
-  · have hl := Z.hChain3 β s hs
+  · have hl := Z.remainder_support_and_weight β s hs
     have hNonzero : s ≠ 0 := by
       rintro rfl
       have h0 := hl.2
@@ -178,7 +178,7 @@ private theorem monomial_action_has_shift (a : WittMultiIndex dep) :
     rw [← MvPolynomial.X_pow_eq_monomial, map_pow]
     exact Z.variable_power_action_has_shift β k
 
-end FieldSection
+end MonomialShifts
 
 private theorem nilpotent_of_constant_coeff_zero [Finite ι] (ψ : CoordPolynomial (PrimeFieldClosure2 p) dep)
     (hψ : MvPolynomial.constantCoeff ψ = 0) : IsNilpotent (Z.ϱ ψ) := by

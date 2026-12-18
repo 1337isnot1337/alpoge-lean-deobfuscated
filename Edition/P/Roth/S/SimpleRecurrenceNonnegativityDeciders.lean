@@ -29,7 +29,7 @@ theorem nat_degree_grouped_constants {s : ℕ} (β c : Fin s → ℂ) (b : ℂ) 
 theorem polynomial_at_base_eq_class_term {u : ℕ → ℤ} {L r s s' : ℕ}
     {β : Fin s → ℂ} {Q : Fin s → ℂ[X]} {β' : Fin s' → ℂ} {Q' : Fin s' → ℂ[X]}
     (h : ResidueClassExponentialForm u L r β Q) (h' : ∀ m, (u (L * m + r) : ℂ) = exponentialPolynomialValue β' Q' m)
-    (hZero10 : ∀ j, β' j ≠ 0) (i : Fin s) : polynomialAtBase β' Q' (β i) = Q i := by
+    (hBetaPrimeNeZero : ∀ j, β' j ≠ 0) (i : Fin s) : polynomialAtBase β' Q' (β i) = Q i := by
   classical
   let S : Finset ℂ := Finset.univ.image β ∪ Finset.univ.image β'
   have hmem : ∀ j, β j ∈ S := fun j =>
@@ -39,7 +39,7 @@ theorem polynomial_at_base_eq_class_term {u : ℕ → ℤ} {L r s s' : ℕ}
   have h0 : (0 : ℂ) ∉ S := by
     simp only [S, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, not_or,
       not_exists]
-    exact ⟨h.2.1, hZero10⟩
+    exact ⟨h.2.1, hBetaPrimeNeZero⟩
   have hz := coefficients_zero_of_sum_zero exp_poly_coefficients_unique S h0
     (fun b => polynomialAtBase β Q b - polynomialAtBase β' Q' b)
     (fun m => by
@@ -52,12 +52,12 @@ theorem polynomial_at_base_eq_class_term {u : ℕ → ℤ} {L r s s' : ℕ}
 theorem simple_class_term_nat_degree_zero {k H : ℕ} {a : Fin k → ℤ} {u : ℕ → ℤ}
     (hu : IsSimpleRecurrence2 k H a u) {L r s : ℕ} {β : Fin s → ℂ} {Q : Fin s → ℂ[X]}
     (h : ResidueClassExponentialForm u L r β Q) (i : Fin s) : (Q i).natDegree = 0 := by
-  obtain ⟨K, _, _, σ, _, z, γ, _, _, _, hz, _, _, _, _, hScaledEq2⟩ := simple_recurrence_height_bounds k H a u hu
+  obtain ⟨K, _, _, σ, _, z, γ, _, _, _, hz, _, _, _, _, hExpSum⟩ := simple_recurrence_height_bounds k H a u hu
   have hSubseqEq : ∀ m, (u (L * m + r) : ℂ) =
       exponentialPolynomialValue (fun j => σ (z j) ^ L) (fun j => C (σ (γ j) * σ (z j) ^ r)) m := by
     intro m
     have e : σ (u (L * m + r) : K) = σ (∑ j, γ j * z j ^ (L * m + r)) :=
-      congrArg σ (hScaledEq2 (L * m + r))
+      congrArg σ (hExpSum (L * m + r))
     rw [_root_.map_intCast, _root_.map_sum] at e
     unfold exponentialPolynomialValue
     refine e.trans (Finset.sum_congr rfl fun j _ => ?_)
@@ -78,22 +78,22 @@ theorem simpleListDominantProof :
   have hs : IsSimpleRecurrence2 a.length (recurrenceInputMaxAbs a init) (fun i => a.get i)
       (forwardListRecurrenceTerm a init) := ⟨seq, h.2.1, h0, ha, hi⟩
   refine ⟨hrec, ?_⟩
-  intro r _ s β Q hScaledEq2 _
+  intro r _ s β Q hClassForm _
   show ((maximalModulusIndices β).sup fun i => (Q i).natDegree) = 0
   exact Nat.le_zero.mp (Finset.sup_le fun i _ =>
-    (simple_class_term_nat_degree_zero hs hScaledEq2 i).le)
+    (simple_class_term_nat_degree_zero hs hClassForm i).le)
 
 theorem simple_nonnegativity_via_class_forms :
     ∃ f : List ℤ × List ℤ → Bool, Computable f ∧ ∀ a init : List ℤ, SimpleRecurrenceListInput a init →
       (f (a, init) = true ↔ ∀ m, 0 ≤ forwardListRecurrenceTerm a init m) := by
-  obtain ⟨f, hf, hSpec97⟩ := simpleDominantPositivityProof.1
+  obtain ⟨f, hf, hSpec97⟩ := dominantDegreeZeroNonnegativityDeciders.1
   exact ⟨f, hf, fun a init h =>
     hSpec97 a init (simpleListDominantProof a init h).1 (simpleListDominantProof a init h).2⟩
 
 theorem simple_eventual_nonnegativity_decidable :
     ∃ g : List ℤ × List ℤ → Bool, Computable g ∧ ∀ a init : List ℤ, SimpleRecurrenceListInput a init →
       (g (a, init) = true ↔ ∀ᶠ m in Filter.atTop, 0 ≤ forwardListRecurrenceTerm a init m) := by
-  obtain ⟨g, hg, hSpec97⟩ := simpleDominantPositivityProof.2
+  obtain ⟨g, hg, hSpec97⟩ := dominantDegreeZeroNonnegativityDeciders.2
   exact ⟨g, hg, fun a init h =>
     hSpec97 a init (simpleListDominantProof a init h).1 (simpleListDominantProof a init h).2⟩
 

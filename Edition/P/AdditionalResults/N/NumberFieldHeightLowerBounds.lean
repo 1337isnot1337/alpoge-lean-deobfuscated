@@ -16,14 +16,14 @@ namespace DynamicalHeightDescent.Setting
 open ValuationHeights3 ValuationHeights3.Setting
 variable [HeightEliminationData]
 open MvPolynomial Height Matrix
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 noncomputable section
 
 theorem toFiltration_smul2 {M : ℕ} (I : Ideal (MvPolynomial (Fin (M + 1)) Qbar)) (hI : BoundContext.Hom I)
     (x : Fin (M + 1) → Qbar) (t : Qbar) (h : I ≤ BoundContext.defectIdeal Qbar x) : I ≤ BoundContext.defectIdeal Qbar (t • x) := by
   intro P hP
   have key : ∀ m, aeval (t • x) (homogeneousComponent m P) = 0 := fun m => by
-    rw [E291425.aeval_smul_of_is_homogeneous (homogeneousComponent_isHomogeneous m P)]
+    rw [ArithmeticBackground.aeval_smul_of_is_homogeneous (homogeneousComponent_isHomogeneous m P)]
     have := h (hI P hP m)
     simp only [BoundContext.defectIdeal, RingHom.mem_ker] at this
     rw [this, mul_zero]
@@ -54,8 +54,8 @@ theorem point2 : DynamicalHeightDescent.M.BoundedPointLowerBound := by
   choose q' hq' using hxqSpec
   have ex : x = algebraMap BaseField Qbar ∘ q := funext hq
   have hScaledEq : c • DerivationHeights.map_mem2 D.F x = algebraMap BaseField Qbar ∘ q' := funext hq'
-  rw [ex, SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding] at hxU
-  rw [hScaledEq, SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding] at hyU
+  rw [ex, SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding] at hxU
+  rw [hScaledEq, SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding] at hyU
   obtain ⟨m, hm⟩ : ∃ m, q m ≠ 0 := by
     by_contra h
     push_neg at h
@@ -80,7 +80,7 @@ theorem point2 : DynamicalHeightDescent.M.BoundedPointLowerBound := by
     funext j
     dsimp only
     have happ : DerivationHeights.map_mem2 D.F (((q m : BaseField) : Qbar)⁻¹ • x) j =
-        ((q m : BaseField) : Qbar)⁻¹ ^ δ * DerivationHeights.map_mem2 D.F x j := E291425.aeval_smul_of_is_homogeneous (D.mapFilt j) _ x
+        ((q m : BaseField) : Qbar)⁻¹ ^ δ * DerivationHeights.map_mem2 D.F x j := ArithmeticBackground.aeval_smul_of_is_homogeneous (D.mapFilt j) _ x
     have hCoordEq : c * DerivationHeights.map_mem2 D.F x j = ((q' j : BaseField) : Qbar) := hq' j
     have htd : ((q m : BaseField) : Qbar)⁻¹ ^ δ ≠ 0 := pow_ne_zero _ hInvNe
     rw [hRatioEq, Pi.smul_apply, smul_eq_mul, happ, cast_div2, div_eq_mul_inv, ← hCoordEq]

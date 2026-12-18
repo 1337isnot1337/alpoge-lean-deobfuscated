@@ -226,7 +226,7 @@ private theorem exists_opposite_controlling_paired_lift (hU : Uniform2 (pair2 E�
     · simp [a, h]
   simp [← NNReal.coe_mul, hz]
 
-private theorem normFromZero_pairedWindowLift_sq (growthLabelVertex : Orthogonal2 p η l) (hU : Uniform2 (pair2 E₁ E₂)) :
+private theorem normFromZero_pairedWindowLift_sq (growthLabelVertex : WindowParameterBounds p η l) (hU : Uniform2 (pair2 E₁ E₂)) :
     norm2 (pairedWindowLift D η l j E₁ E₂) ^ 2 = 2 * (j * dyadicScale η) := by
   obtain ⟨h₁, h₂, h₁₂⟩ := nondegenerate_pair_iff.1 hU
   have hp3 : 3 ≤ p := le_trans (by norm_num) growthLabelVertex.hScaledBound8
@@ -239,7 +239,7 @@ private theorem normFromZero_pairedWindowLift_sq (growthLabelVertex : Orthogonal
       j * dyadicScale η := by
     intro E hE
     rw [← inner_self, (weighted_digit_sum_linear_and_gram hAdmissible39 hAdmissible39 1 hE).2.2, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul, WeightedSupportSystem.measure_eq_canonical D hp3, ← (Orthogonal2.window_indicator_moments growthLabelVertex).1]
+      nsmul_eq_mul, WeightedSupportSystem.measure_eq_canonical D hp3, ← (WindowParameterBounds.window_indicator_moments growthLabelVertex).1]
     congr 1
     refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun μ => ?_)
     rcases windowIndicator_eq_zero_or_one η l μ with h | h <;> simp [h]
@@ -330,7 +330,7 @@ variable {j : ℕ} {E₁ E₂ : SampleDomain → ZMod (p ^ (j + 1))} (hE : Unifo
 include hE
 
 open DigitWindowLift in
-theorem fibreInterp_shifted_bound (h : Orthogonal2 p η l) {ϱ : ℝ≥0} {γ} (hγ : isAdmissibleWeight p γ) {q y : LevelFunction W (j + 1)} (hq : Eqv q)
+theorem fibreInterp_shifted_bound (h : WindowParameterBounds p η l) {ϱ : ℝ≥0} {γ} (hγ : isAdmissibleWeight p γ) {q y : LevelFunction W (j + 1)} (hq : Eqv q)
     (hy : Eqv y) (hPolar : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (q L) (degree4 D η l j ϱ γ L))
     (ny : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (y L) (degree4 D η l j ϱ 0 L))
         (C : Finset (OnePoint (ZMod p))) (s) :

@@ -18,7 +18,7 @@ section
 variable {P : Type} [HasSize P] {S : P → AuxiliaryParameters2} {n : P → ℕ}
 
 theorem definable_on_curve (gadgetVars : EffectiveFormInputs) (wl : CurveDefinabilityRules) (hS : ShiftChainCondition S) (hn : ShiftChainCondition n) :
-    IsUniformCurveRelation ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) fun _ x C =>
+    IsUniformCurveRelation ((GaussianRayAgreement.base_proof P).adjoinCoordinates fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) fun _ x C =>
       IsCompatible5 (x.2 ∘ .inl) (x.2 ∘ .inr) C.z := fun _ ρ _ hC =>
   have h := (gadgetVars.defs.var (Γ := .base_proof P) fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)).pull ρ
   definable_on gadgetVars wl hC (hS.comp ρ.components2) (hn.comp ρ.components2) (.intro fun _ ρ' j => (h.pullback4 ρ' fun π => .inl (j π) :))
@@ -28,11 +28,11 @@ theorem definable_polynomial_data_relation (gadgetVars : EffectiveFormInputs) (w
     (p : ∀ π, Fin (n' π) → MvPolynomial (Fin (S π).s) ℤ) (hp : ∀ π j, polynomialSize3 (p π j) ≤ a π) :
     IsDefinableRelation (fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) fun π => HasCompatiblePlaneModel (p π) := by
   have h := gadgetVars.defs.var (Γ := .base_proof P) fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)
-  have hc : IsDefinableFamily ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) (fun π => IsEventuallyRegular (S π) (n π))
+  have hc : IsDefinableFamily ((GaussianRayAgreement.base_proof P).adjoinCoordinates fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) (fun π => IsEventuallyRegular (S π) (n π))
       fun _ x => x.2 ∘ .inl := .intro fun _ ρ j => (h.pullback4 ρ fun π => .inl (j π) :)
-  have h1 := wl.tower_submodules_polynomial_directions (Γ := (GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) p (scaled_level_estimates_of_shift_chain hS).s (scaled_level_estimates_of_shift_chain hS).r hn'
+  have h1 := wl.tower_submodules_polynomial_directions (Γ := (GaussianRayAgreement.base_proof P).adjoinCoordinates fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) p (scaled_level_estimates_of_shift_chain hS).s (scaled_level_estimates_of_shift_chain hS).r hn'
     ha hp (definable_periodPoints hc) (definable_residueTable hc)
-  have h2 := gadgetVars.cur.ex (Γ := (GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) ((ShiftChainCondition.const 2).mul hn)
+  have h2 := gadgetVars.cur.ex (Γ := (GaussianRayAgreement.base_proof P).adjoinCoordinates fun π => IsEventuallyRegular (S π) (n π) ⊕ Sigma2 (S π)) ((ShiftChainCondition.const 2).mul hn)
     (definable_on_curve gadgetVars wl hS hn)
   exact gadgetVars.defs.and h1 h2
 

@@ -21,7 +21,7 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation
 
 private theorem eventually_adapted_family {ι : Type} [Finite ι] {x : ι → PartitionPath BinaryIndex}
-    (hx : ∀ i, (x i).ImportedChain) : ∀ᶠ I in atTop, ∀ i, IsAdmissible I (x i) :=
+    (hx : ∀ i, (x i).IsPosAdapted) : ∀ᶠ I in atTop, ∀ i, IsAdmissible I (x i) :=
   eventually_all.2 fun i => (hx i).1.elim fun J hIndexJ =>
     (eventually_ge_atTop J).mono fun _ hJI => IsAdmissible.mono ⟨hx i, hIndexJ⟩ hJI
 
@@ -30,7 +30,7 @@ include h
 
 theorem IsLimitRelation.move {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (PartitionPath BinaryIndex))
     (a : ι → Tag (PartitionPath BinaryIndex)) (m : Matrix κ ι ℚ) (g : Equiv.Perm (Config BinaryIndex))
-    (hb : ∀ k, (b k).c.ImportedChain) (ha : ∀ i, (a i).c.ImportedChain) (hg : IsLocalRenaming g) :
+    (hb : ∀ k, (b k).c.IsPosAdapted) (ha : ∀ i, (a i).c.IsPosAdapted) (hg : IsLocalRenaming g) :
     r.N (Tag.map (PartitionPath.move g) ∘ b) (Tag.map (PartitionPath.move g) ∘ a) m = r.N b a m := by
   obtain ⟨J, hIndexJ⟩ := hg
   obtain ⟨I, hJI, hBAdapted, haI⟩ :=
@@ -47,9 +47,9 @@ theorem IsLimitRelation.move {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ �
       one_pos
 
 private theorem IsLimitRelation.one_top_scaled_path_pos {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) (y : ℝ≥0)
-    (β : ℝ) : 0 < r.one2 ⟨PartitionPath.topPath, 0⟩ ⟨shift3 x y, β⟩ := by
+    (β : ℝ) : 0 < r.one2 ⟨PartitionPath.zeroPath, 0⟩ ⟨shift3 x y, β⟩ := by
   obtain ⟨q, ξ, r', hr', -, hN⟩ := h.chain_of_normal I (fun _ => x) (fun _ => hx.1) hx.comparable_self
-  have hz : shift3 x ((0 : ℝ≥0) : ℝ) = PartitionPath.topPath := ite_eq_left le_rfl
+  have hz : shift3 x ((0 : ℝ≥0) : ℝ) = PartitionPath.zeroPath := ite_eq_left le_rfl
   have hcol := hr'.symmetry2.col (fun _ : Unit => ⟨((0 : ℝ≥0) : ℝ) • ξ true, 0⟩)
     (fun _ : Unit => ⟨(y : ℝ) • ξ true, 0⟩) 1 β
   simp only [Function.comp_def, Tag.up, zero_add] at hcol
@@ -58,7 +58,7 @@ private theorem IsLimitRelation.one_top_scaled_path_pos {I : Finset BinaryIndex}
     ((Real.exp_pos _).trans_eq (hr'.pair ((y : ℝ) • ξ true) ((0 : ℝ≥0) • ξ true)).symm)
 
 private theorem IsLimitRelation.scheme_evaluation_pos {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Nonempty ρ]
-    [Fintype κ] {s : Scheme2 BinaryIndex ρ κ} {I : Finset BinaryIndex} (hs : s.IsStandard (IsAdmissible I)) {a : ℝ} (ha : 0 ≤ a) :
+    [Fintype κ] {s : PathScheme BinaryIndex ρ κ} {I : Finset BinaryIndex} (hs : s.IsStandard (IsAdmissible I)) {a : ℝ} (ha : 0 ≤ a) :
     0 < schemeValue r s a := by
   classical
   obtain ⟨k⟩ := ‹Nonempty ρ›
@@ -75,7 +75,7 @@ private theorem IsLimitRelation.scheme_evaluation_pos {ρ κ : Type} [Fintype ρ
   exact le_rfl
 
 theorem IsLimitRelation.schemeTensor (hF : F.PositivelyHomogeneous) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Nonempty ρ]
-    [Fintype κ] (s : Scheme2 BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ) (hs : s.IsStandard (Local2 I E))
+    [Fintype κ] (s : PathScheme BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ) (hs : s.IsStandard (Local2 I E))
     {L : ℝ} (hL : 0 < L) : Tendsto (fun j => (ofFlat F.toTensorValuation (schemeLabels E j L)).weightedValue
       (schemeTensor s I E j) (schemeWeights s I E j) - L * logBalancedWordCount I j) hyperUltrafilter
       (𝓝 (L * Real.log (schemeValue r s (1 / L)))) := by
@@ -84,7 +84,7 @@ theorem IsLimitRelation.schemeTensor (hF : F.PositivelyHomogeneous) {ρ κ : Typ
   have hE : ∀ e ∈ E, 0 < e := (hs.1 (hs.2 (Classical.arbitrary ρ)).choose).2.2.1
   have hP : Tendsto (fun j => (Interp.matrixExpression s I j L fun i => minimalBreakpoints (s.x i)).ex F L) hyperUltrafilter
       (𝓝 (schemeValue r s (1 / L))) :=
-    (h I (fun _ : ρ => ⟨PartitionPath.topPath, 0⟩) (fun i => ⟨shift3 (s.x i) (1 / L), 1 / L * s.β i⟩) _
+    (h I (fun _ : ρ => ⟨PartitionPath.zeroPath, 0⟩) (fun i => ⟨shift3 (s.x i) (1 / L), 1 / L * s.β i⟩) _
       (fun _ => adapted_chain_top_path I) fun i => (hon i).shift3 _).congr
       fun j => (Interp.matrix_ex_eq_unit_scale I j F hL hF fun i => (hon i).1.1).symm
   have hw : Tendsto (fun j => (∑ e ∈ E, e) * dyadicScale j) hyperUltrafilter (𝓝 0) := by

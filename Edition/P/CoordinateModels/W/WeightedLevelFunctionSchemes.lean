@@ -27,7 +27,7 @@ structure Scheme2 (D : WeightedSupportSystem W) where
   gram : ∀ γ γ' (n j j' : ℕ) E, isWindowWeight p γ → isWindowWeight p γ' → j ≤ n → j' ≤ n → Uniform2 E →
     pairing2 ((Z γ j).up n E) ((Z γ' j').up n E) = (min j j' : ℕ) * logInner p γ γ'
   mass : ∀ γ j E, isWindowWeight p γ → Uniform2 E → pairing2 (partitionValue W E) (Z γ j E) = j * logIntegral p γ
-  link : ∀ η l, PrimeCoordinates.Orthogonal2 p η l → joinShiftedUnit η l ⊆ admissibleWindow p → ∀ (L : OrderedLevels D η l) j E, Uniform2 E →
+  link : ∀ η l, PrimeCoordinates.WindowBounds p η l → joinShiftedUnit η l ⊆ admissibleWindow p → ∀ (L : OrderedLevels D η l) j E, Uniform2 E →
     Z (windowIndicator η l) j E = L.G j E
 
 abbrev Scheme2.G {D : WeightedSupportSystem W} (S : Scheme2 D) (γ : ℝ → ℝ≥0) (n j : ℕ) : LevelFunction W n := (S.Z γ j).up n

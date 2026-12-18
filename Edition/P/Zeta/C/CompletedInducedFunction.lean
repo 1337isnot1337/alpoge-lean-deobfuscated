@@ -73,8 +73,8 @@ theorem exists_completed_induced_function (hH : heckeAnalyticContinuation) (hR :
     rw [LocalFactors.CharacterMap.inducedCharacter_eq_inducedFunction_pullback]
     rfl
   obtain ⟨ha, hb⟩ := LocalFactors.induced_character_place_counts (LocalFactors.CharacterMap.transportedCharacter H ψ) c hcR φ τ hτ
-  refine ⟨nrRealPlaces (fixedField H) - c.supportSet2.card + nrComplexPlaces (fixedField H),
-    c.supportSet2.card + nrComplexPlaces (fixedField H), by rw [hind]; exact ha,
+  refine ⟨nrRealPlaces (fixedField H) - c.realSignPlaces.card + nrComplexPlaces (fixedField H),
+    c.realSignPlaces.card + nrComplexPlaces (fixedField H), by rw [hind]; exact ha,
     by rw [hind]; exact hb, ?_⟩
   have hFRightHalfPlane : ∀ s : ℂ, 1 < s.re → F s = (s - 1) ^ trivialIndicator ψ * c.lFunction s := by
     intro s hs
@@ -82,8 +82,8 @@ theorem exists_completed_induced_function (hH : heckeAnalyticContinuation) (hR :
       LocalFactors.series_induction_eq (K := fixedField H) (fun g => (LocalFactors.CharacterMap.transportedCharacter H ψ g : ℂ)) hs,
       LocalFactors.exp_artinLogSeries_eq_heckeLSeries (LocalFactors.CharacterMap.transportedCharacter H ψ) c hCProperty hs]
   have hG : ∀ s : ℂ, c.archimedeanGammaFactor2 s =
-      Gammaℝ s ^ (nrRealPlaces (fixedField H) - c.supportSet2.card + nrComplexPlaces (fixedField H)) *
-        Gammaℝ (s + 1) ^ (c.supportSet2.card + nrComplexPlaces (fixedField H)) := by
+      Gammaℝ s ^ (nrRealPlaces (fixedField H) - c.realSignPlaces.card + nrComplexPlaces (fixedField H)) *
+        Gammaℝ (s + 1) ^ (c.realSignPlaces.card + nrComplexPlaces (fixedField H)) := by
     intro s
     unfold HeckeCharacter.archimedeanGammaFactor2
     rw [← Gammaℝ_mul_Gammaℝ_add_one, mul_pow, pow_add, pow_add]
@@ -122,7 +122,7 @@ theorem exists_completed_induced_function (hH : heckeAnalyticContinuation) (hR :
         refine MonoidHom.ext fun x => ?_
         have := DFunLike.congr_fun h' ((LocalFactors.CharacterMap.fixedFieldGalEquiv H).symm x)
         simpa [LocalFactors.CharacterMap.transportedCharacter] using this
-      have hP : ¬ c.isPrincipal2 := fun   hP => hψ' (character_trivial_of_principal _ c hCProperty hP)
+      have hP : ¬ c.IsPrincipalCharacter := fun   hP => hψ' (character_trivial_of_principal _ c hCProperty hP)
       obtain ⟨hXiNonzeroLeft, hPSpec10⟩ := hXiNeZero hP
       rw [if_neg hψ, dslope_of_ne _ hs1, slope_def_field, dslope_of_ne _ hs0, dslope_of_ne _ one_ne_zero,
         slope_def_field, slope_def_field, hXiNonzeroLeft, hPSpec10, hXiAux s hs, hFRightHalfPlane s hs, hG s, he]

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines labeled alphabets, four-sided cell indices and blocks with their associated
-weighted tensors, and shows the restriction relation is compatible with direct sums,
-including commutativity and associativity.
+Defines LabelSpace, CellSide on o, z, t and L, and weighted blocks Condition
+embedded via toTensor3. Shows RatRestricts implies Reaches on toTensor3 and
+respects direct sums, with commutativity, associativity and A restricting to A ⊞ B.
 -/
 
 module
@@ -30,15 +30,15 @@ attribute [instance] LabelSpace.instFintypeL LabelSpace.instDecidableEqL LabelSp
 
 inductive CellSide (L : Type) : Type
   | o | z | t
-  | auxiliaryBlockCompatibility (l : L)
+  | label (l : L)
   deriving DecidableEq
 
 namespace CellSide
 variable {L : Type}
 
 def equiv_reindex (L : Type) : Option (Option (Option L)) ≃ CellSide L where
-  toFun | none => o | some none => z | some (some none) => t | some (some (some l)) => auxiliaryBlockCompatibility l
-  invFun | o => none | z => some none | t => some (some none) | auxiliaryBlockCompatibility l => some (some (some l))
+  toFun | none => o | some none => z | some (some none) => t | some (some (some l)) => label l
+  invFun | o => none | z => some none | t => some (some none) | label l => some (some (some l))
   left_inv := by rintro (_ | _ | _ | _) <;> rfl
   right_inv := by rintro (_ | _ | _ | _) <;> rfl
 
@@ -46,28 +46,28 @@ instance [Fintype L] : Fintype (CellSide L) := Fintype.ofEquiv _ (equiv_reindex 
 
 @[to_additive]
 theorem prod_eq [Fintype L] {M : Type} [CommMonoid M] (f : CellSide L → M) :
-    ∏ v, f v = f o * f z * f t * ∏ l, f (auxiliaryBlockCompatibility l) := by
+    ∏ v, f v = f o * f z * f t * ∏ l, f (label l) := by
   rw [← (equiv_reindex L).prod_comp]
   simp only [Fintype.prod_option, mul_assoc]
   rfl
 
-@[reducible] def weightedColumnBlocks (O Z K : Type) (X : L → Type) : CellSide L → Type := CellSide.rec O Z K X
+@[reducible] def sideType (O Z K : Type) (X : L → Type) : CellSide L → Type := CellSide.rec O Z K X
 
-def assemble2 {O Z K : Type} {X : L → Type} (a : O) (b : Z) (k : K) (x : ∀ l, X l) : ∀ v, weightedColumnBlocks O Z K X v :=
+def assemble2 {O Z K : Type} {X : L → Type} (a : O) (b : Z) (k : K) (x : ∀ l, X l) : ∀ v, sideType O Z K X v :=
   CellSide.rec a b k x
 
-def indeterminateValues2 (O Z K : Type) (X : L → Type) : O × Z × K × (∀ l, X l) ≃ ∀ v, weightedColumnBlocks O Z K X v where
+def assembleEquiv (O Z K : Type) (X : L → Type) : O × Z × K × (∀ l, X l) ≃ ∀ v, sideType O Z K X v where
   toFun p := assemble2 p.1 p.2.1 p.2.2.1 p.2.2.2
-  invFun x := (x o, x z, x t, fun l => x (auxiliaryBlockCompatibility l))
+  invFun x := (x o, x z, x t, fun l => x (label l))
   left_inv _ := rfl
   right_inv x := by funext v; cases v <;> rfl
 
-theorem exists_assemble_eq {O Z K : Type} {X : L → Type} (x : ∀ v, weightedColumnBlocks O Z K X v) : ∃ a b k y, x = assemble2 a b k y :=
-  ⟨_, _, _, _, ((indeterminateValues2 O Z K X).right_inv x).symm⟩
+theorem exists_assemble_eq {O Z K : Type} {X : L → Type} (x : ∀ v, sideType O Z K X v) : ∃ a b k y, x = assemble2 a b k y :=
+  ⟨_, _, _, _, ((assembleEquiv O Z K X).right_inv x).symm⟩
 
 end CellSide
 
-def LabelSpace.stageFactor (H : LabelSpace) (h s : ℝ) : CellSide H.L → EuclideanPlane := CellSide.rec 0 !₂[0, h] !₂[0, s] H.d
+def LabelSpace.sidePos (H : LabelSpace) (h s : ℝ) : CellSide H.L → EuclideanPlane := CellSide.rec 0 !₂[0, h] !₂[0, s] H.d
 
 structure Condition (H : LabelSpace) (K : Type) : Type 1 where
   O : Type
@@ -84,49 +84,49 @@ variable {H : LabelSpace} {K : Type} [Fintype K]
 
 @[reducible] def toTensor3 (A : Condition H K) (h s : ℝ) : WeightedTensor where
   V := CellSide H.L
-  X := CellSide.weightedColumnBlocks A.O A.Z K H.X
+  X := CellSide.sideType A.O A.Z K H.X
   coordinateInstance := CellSide.rec A.instFintypeO A.instFintypeZ inferInstance H.coordinateInstance
-  T x := A.T (x .o) (x .z) (x .t) fun l => x (.auxiliaryBlockCompatibility l)
-  y := H.stageFactor h s
+  T x := A.T (x .o) (x .z) (x .t) fun l => x (.label l)
+  y := H.sidePos h s
   wt := CellSide.rec A.w (fun _ => 0) (fun _ => 0) H.wt
   w0 := 0
 
 variable {A B C : Condition H K} {h s G : ℝ}
 
 theorem weight_toTensor_assemble (A : Condition H K) (h s : ℝ) (a b k x) :
-    (A.toTensor3 h s).UpperStack (CellSide.assemble2 a b k x) = A.w a + ∑ l, H.wt l (x l) := by
-  have : (A.toTensor3 h s).UpperStack (CellSide.assemble2 a b k x) = A.w a + 0 + 0 + ∑ l, H.wt l (x l) + 0 :=
+    (A.toTensor3 h s).totalWeight (CellSide.assemble2 a b k x) = A.w a + ∑ l, H.wt l (x l) := by
+  have : (A.toTensor3 h s).totalWeight (CellSide.assemble2 a b k x) = A.w a + 0 + 0 + ∑ l, H.wt l (x l) + 0 :=
     congrArg (· + (0 : ℝ)) (CellSide.sum_eq _)
   simpa using this
 
-theorem weight_toTensor_blank (A : Condition H K) (h s : ℝ) (a b k) : (A.toTensor3 h s).UpperStack (CellSide.assemble2 a b k H.blank) = A.w a := by
+theorem weight_toTensor_blank (A : Condition H K) (h s : ℝ) (a b k) : (A.toTensor3 h s).totalWeight (CellSide.assemble2 a b k H.blank) = A.w a := by
   simp [weight_toTensor_assemble, H.weight_blank]
 
 def RatRestricts (A B : Condition H K) : Prop :=
   ∃ (P : A.O → B.O → ℚ) (Q : A.Z → B.Z → ℚ),
     (∀ a b k x, A.T a b k x = ∑ a', ∑ b', P a a' * Q b b' * B.T a' b' k x) ∧ ∀ a a', P a a' ≠ 0 → A.w a ≤ B.w a'
 
-theorem RatRestricts.commutant_bound_of_pow_sub (hr : A.RatRestricts B) (h s : ℝ) : (A.toTensor3 h s).Reaches (B.toTensor3 h s) := by
+theorem RatRestricts.reaches (hr : A.RatRestricts B) (h s : ℝ) : (A.toTensor3 h s).Reaches (B.toTensor3 h s) := by
   classical
   obtain ⟨P, Q, hT, hw⟩ := hr
   let M : CellSide H.L → (∀ v, (A.toTensor3 h s).X v) → (∀ v, (B.toTensor3 h s).X v) → ℚ := fun v x x' =>
     CellSide.rec (P (x .o) (x' .o)) (Q (x .z) (x' .z)) (if x' .t = x .t then 1 else 0)
-      (fun l => if x' (.auxiliaryBlockCompatibility l) = x (.auxiliaryBlockCompatibility l) then 1 else 0) v
+      (fun l => if x' (.label l) = x (.label l) then 1 else 0) v
   have key : ∀ a b k x a' b' k' x', ∏ v, M v (CellSide.assemble2 a b k x) (CellSide.assemble2 a' b' k' x') =
       if k' = k ∧ x' = x then P a a' * Q b b' else 0 := fun a b k x a' b' k' x' => by
     rw [CellSide.prod_eq]
     change P a a' * Q b b' * (if k' = k then 1 else 0) * ∏ l, (if x' l = x l then (1 : ℚ) else 0) = _
     rw [prod_ite_zero]
     by_cases hk : k' = k <;> simp [hk, funext_iff]
-  refine WeightedTensor.ForwardStep.commutant_bound_of_pow_sub (forwardStep_of_local_factors (H.stageFactor h s) M ?_ ?_ ?_)
+  refine WeightedTensor.ForwardStep.reaches (forwardStep_of_local_factors (H.sidePos h s) M ?_ ?_ ?_)
   · rintro (_ | _ | _ | l) x₁ x₂ x₁' x₂' e e'
     · simp only [M, e .o rfl, e' .o rfl]
     · simp only [M, e .z rfl, e' .z rfl]
     · simp only [M, e .t rfl, e' .t rfl]
-    · simp only [M, e (.auxiliaryBlockCompatibility l) rfl, e' (.auxiliaryBlockCompatibility l) rfl]
+    · simp only [M, e (.label l) rfl, e' (.label l) rfl]
   · intro x
     obtain ⟨a, b, k, x, rfl⟩ := CellSide.exists_assemble_eq x
-    refine (hT a b k x).trans (Eq.trans ?_ (@Equiv.sum_comp _ _ _ _ (_) _ (CellSide.indeterminateValues2 B.O B.Z K H.X) _))
+    refine (hT a b k x).trans (Eq.trans ?_ (@Equiv.sum_comp _ _ _ _ (_) _ (CellSide.assembleEquiv B.O B.Z K H.X) _))
     simp only [Fintype.sum_prod_type]
     refine sum_congr rfl fun a' _ => sum_congr rfl fun b' _ => ?_
     change _ = ∑ k', ∑ x', (∏ v, M v (CellSide.assemble2 a b k x) (CellSide.assemble2 a' b' k' x')) * B.T a' b' k' x'
@@ -190,7 +190,7 @@ theorem add_assoc_symm_restricts (A B C : Condition H K) : (A ⊞ B ⊞ C).RatRe
     (by rintro (_ | _ | _) <;> exact le_rfl)
 
 omit [Fintype K] in
-theorem ratRestricts_trans (A B : Condition H K) : A.RatRestricts (A ⊞ B) := .of_maps .inl .inl (fun _ _ => rfl) fun _ => le_rfl
+theorem restricts_add_left (A B : Condition H K) : A.RatRestricts (A ⊞ B) := .of_maps .inl .inl (fun _ _ => rfl) fun _ => le_rfl
 
 end Condition
 end AuxiliaryTheory.PlanarValuation.BlockCalculus

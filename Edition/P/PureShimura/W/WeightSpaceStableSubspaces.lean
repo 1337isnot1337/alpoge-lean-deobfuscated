@@ -174,7 +174,7 @@ theorem coefficientSpace.hSignSq (h : coefficientSpace E S) (m : y ∈ D.X) (e :
         (Module.End.hasEigenvalue_of_hasEigenvector u)))) (by simp), zero_smul, mulVec_zero])
   simpa only [← mulVec_mulVec, h.e_mul_s_mul, LinearMap.toMatrix'_mulVec, zero_mulVec, mulVec_zero, LinearMap.zero_apply] using this
 theorem tor (hSignSq : FiniteGrowthAlgebra.tripleNormLimit) {z : Vec2 s.s.N ℂ} (a : Module.End.IsSemisimple (toLin' (ad s.H.L ℂ z)))
-    (c : ∀ v, ad s.H.L ℂ z *ᵥ v = 0 → ad s.H.L ℂ (coe_coeff_ne_zero s) *ᵥ v = 0) : ∃ q ∈ G s.H ⊤ (⊤ : Subring ℂ), isWeightTriangular s.H s.μ q ∧
+    (c : ∀ v, ad s.H.L ℂ z *ᵥ v = 0 → ad s.H.L ℂ (scaledGradingVec s) *ᵥ v = 0) : ∃ q ∈ G s.H ⊤ (⊤ : Subring ℂ), isWeightTriangular s.H s.μ q ∧
       ∀ v, IsZeroWeightSupported s.H (q *ᵥ v) → ad s.H.L ℂ z *ᵥ v = 0 := by
   obtain ⟨n, -, hSignSq⟩ := hSignSq _ _ s.H s.hH.1
   obtain ⟨-, s2, hSubspaceBound⟩ := hSignSq ⊤ ℂ ⟨_, trivial, inv_mul_cancel₀ (Nat.cast_ne_zero.2 n.factorial_ne_zero)⟩
@@ -191,7 +191,7 @@ theorem tor (hSignSq : FiniteGrowthAlgebra.tripleNormLimit) {z : Vec2 s.s.N ℂ}
     rw [mul_inv_cancel, tensorPow_one]))) i') (γ.perm_apply_eq_of_fixes_torsion u (ext_iff_mulVec.2 fun v => by
       have d := c _ (k (h⁻¹ *ᵥ HasIntegralGrading s.H ℂ 0 *ᵥ v) (by
         rw [mulVec_mulVec, i, one_mulVec]; exact fun j e => (mulVec_diagonal _ _ j).trans (by rw [if_neg e, zero_mul])))
-      rw [coe_coeff_ne_zero, ad_smul, TriBits.TaggedIndex.ad_gradingElement, smul_mulVec, smul_eq_zero_iff_right I_ne_zero] at d
+      rw [scaledGradingVec, ad_smul, TriBits.TaggedIndex.ad_gradingElement, smul_mulVec, smul_eq_zero_iff_right I_ne_zero] at d
       rw [← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, show s.H.scale2 s.μ γ.two.unit *ᵥ h⁻¹ *ᵥ HasIntegralGrading s.H ℂ 0 *ᵥ v =
         h⁻¹ *ᵥ HasIntegralGrading s.H ℂ 0 *ᵥ v from funext fun j => (mulVec_diagonal _ _ j).trans ((mul_eq_zero.1 ((mulVec_diagonal _ _ j).symm.trans
           (congrFun d j))).elim (fun e => by rw [Int.cast_eq_zero.1 e, _root_.zpow_zero, Units.val_one, one_mul])
@@ -223,7 +223,7 @@ theorem adapted_chart_exists (hSignSq : FiniteGrowthAlgebra.tripleNormLimit) : A
   obtain ⟨m, ⟨S, h⟩, -⟩ := productCoeff_zero_iff2.1 p₁
   obtain ⟨b, b1, b2, first_index_card_le_two_pow_T⟩ := curve_point_gives_solution g
   obtain ⟨q, hqSpec, hScalarFormula, hDeltaLe⟩ := tor hSignSq (h.hSignSq m b2) fun v c => by
-    rw [← one_mulVec (coe_coeff_ne_zero s), ← nonsing_inv_mul _ (TriBits.bounded_det2 a), ← mulVec_mulVec, e, mulVec_mulVec, ← h.e_mul_s_mul v, ← h.ad_intertwine3]
+    rw [← one_mulVec (scaledGradingVec s), ← nonsing_inv_mul _ (TriBits.bounded_det2 a), ← mulVec_mulVec, e, mulVec_mulVec, ← h.e_mul_s_mul v, ← h.ad_intertwine3]
     exact (congrArg _ (first_index_card_le_two_pow_T _ (by rw [h.as, c, mulVec_zero])).2).trans (mulVec_zero _)
   have i := (inv_mem_and_mul_inv s.hH.1 hqSpec).2.1
   have h' := h.isAut_unipotent_real (isLatticeAutomorphism_of_mem_group hqSpec).1.2 i

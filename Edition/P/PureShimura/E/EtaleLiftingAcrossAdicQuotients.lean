@@ -66,7 +66,7 @@ theorem exists_etale_lift_of_surjective {A A' S : Type} [CommRing A] [CommRing A
 theorem branchSelector {T S C : Type} [CommRing T] [CommRing S] [CommRing C] (f : T →+* S) (hf : Function.Surjective f) (g : T →+* C)
     (h : ∀ z, f z = 0 → g z = 0) : ∃ k : S →+* C, ∀ z, k (f z) = g z := ⟨_, f.liftOfSurjective_comp_apply hf ⟨g, h⟩⟩
 
-theorem normalize_with_positions {A T R B : Type} [CommRing A] [CommRing T] [CommRing R] [CommRing B] [Algebra A T] [Algebra A B] [Algebra.Etale A T]
+theorem existsUnique_lift_of_etale_isAdicComplete {A T R B : Type} [CommRing A] [CommRing T] [CommRing R] [CommRing B] [Algebra A T] [Algebra A B] [Algebra.Etale A T]
     {p : ℕ} (reg : IsRegular (p : R)) (φ : T →+* R) (s : ∀ r, ∃ z w, r = φ z + p * w) (i : ∀ z, (p : R) ∣ φ z → (p : T) ∣ z)
     (I : Ideal B) [IsAdicComplete I B] (hp : (p : B) ∈ I) (x : R →+* B ⧸ I)
     (h : ∀ a, x (φ (algebraMap A T a)) = mk I (algebraMap A B a)) :
@@ -128,7 +128,7 @@ theorem levelSubgroupEtaleReduction_holds : LevelSubgroupEtaleReduction := by
       rw [c2, RingHom.comp_apply, map_X, ht, ← hAlgX]; rfl⟩
   replace hφ : ∀ z, mk _ (φ z) = c z := DFunLike.congr_fun hφ
   have Y : ∀ i, φ (algebraMap _ T (X i : MvPolynomial (Fin m) ℤ)) = t i := fun i => (φ.commutes _).trans (hAlgX i)
-  obtain ⟨y, ⟨theta_mem_projective_cone, y2⟩, hUnique⟩ := normalize_with_positions (A := MvPolynomial (Fin m) ℤ) reg (φ : T →+* R) (fun r => by
+  obtain ⟨y, ⟨theta_mem_projective_cone, y2⟩, hUnique⟩ := existsUnique_lift_of_etale_isAdicComplete (A := MvPolynomial (Fin m) ℤ) reg (φ : T →+* R) (fun r => by
       obtain ⟨z, e⟩ := c1 (mk _ r)
       obtain ⟨w, e⟩ := Ideal.mem_span_singleton.1 (Ideal.Quotient.eq.1 ((hφ z).trans e).symm)
       exact ⟨z, w, eq_add_of_sub_eq' e⟩) (fun z d => Ideal.mem_span_singleton.1 (hLift

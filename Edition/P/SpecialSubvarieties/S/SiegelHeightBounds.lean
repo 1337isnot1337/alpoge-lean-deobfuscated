@@ -16,13 +16,13 @@ open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex act2 d
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ} {𝔥 : Lie g} {G : Type} [Group G] {a : G → CoordinateFamily g → CoordinateFamily g} {j : G → CoordinateFamily g → ℂ} {ν : CoordinateFamily g → ℝ} {τ : CoordinateFamily g}
 
-theorem one_le_encoding (τ : CoordinateFamily g) : 1 ≤ encoding_of_combined_input τ := le_add_of_nonneg_right (trace_transpose_mul_self_nonneg _)
-theorem abs_entry_le_height2 (τ : CoordinateFamily g) (p q : SymplecticIndex g) : |hcLe2 τ p q| ≤ encoding_of_combined_input τ := by
+theorem one_le_encoding (τ : CoordinateFamily g) : 1 ≤ growthWeight τ := le_add_of_nonneg_right (trace_transpose_mul_self_nonneg _)
+theorem abs_entry_le_height2 (τ : CoordinateFamily g) (p q : SymplecticIndex g) : |hcLe2 τ p q| ≤ growthWeight τ := by
   have := Finset.single_le_sum (f := fun x : SymplecticIndex g × SymplecticIndex g => hcLe2 τ x.1 x.2 ^ 2) (fun _ _ => sq_nonneg _)
     (Finset.mem_univ (p, q))
-  rw [encoding_of_combined_input, trace_transpose_mul_self_eq_sum, ← sq_abs] at *
+  rw [growthWeight, trace_transpose_mul_self_eq_sum, ← sq_abs] at *
   nlinarith [sq_nonneg (|hcLe2 τ p q| - 1), abs_nonneg (hcLe2 τ p q)]
-theorem hodgeMetric_diag_le_height (h : τ ∈ siegelProof g) (p : SymplecticIndex g) : extendModuli τ p p ≤ encoding_of_combined_input τ ∧ (extendModuli τ)⁻¹ p p ≤ encoding_of_combined_input τ := by
+theorem hodgeMetric_diag_le_height (h : τ ∈ siegelProof g) (p : SymplecticIndex g) : extendModuli τ p p ≤ growthWeight τ ∧ (extendModuli τ)⁻¹ p p ≤ growthWeight τ := by
   have e : (extendModuli τ)⁻¹ = -(hcLe2 τ * J (Fin g) ℝ) := Matrix.inv_eq_right_inv (by
     rw [extendModuli, neg_mul_neg, Matrix.mul_assoc, ← Matrix.mul_assoc (hcLe2 _), ((Siegel2.complex_structure_properties g).1 _ h).1, neg_one_mul, mul_neg,
       J_squared, neg_neg])
@@ -31,27 +31,27 @@ theorem hodgeMetric_diag_le_height (h : τ ∈ siegelProof g) (p : SymplecticInd
   rcases p with p | p
   · simpa [Matrix.mul_apply, J, one_apply] using And.intro (b (.inr p) (.inl p)).1 (b (.inl p) (.inr p)).2
   · simpa [Matrix.mul_apply, J, one_apply] using And.intro (b (.inl p) (.inr p)).2 (b (.inr p) (.inl p)).1
-theorem abs_entry_le (δ : SubFamily g) (h : τ ∈ siegelProof g) (p q : SymplecticIndex g) : |(δ.1 p q : ℝ)| ≤ 2 * (encoding_of_combined_input τ * encoding_of_combined_input (act2 δ.1 τ)) := by
+theorem abs_entry_le (δ : SubFamily g) (h : τ ∈ siegelProof g) (p q : SymplecticIndex g) : |(δ.1 p q : ℝ)| ≤ 2 * (growthWeight τ * growthWeight (act2 δ.1 τ)) := by
   have m := commonModelFieldGenerator.arithmeticAction_mem_of_terms δ h
   have b := abs_le_inv_diag_add ((Siegel2.complex_structure_properties g).1 _ m).2.2.1 (toR (intToRat δ.1) *ᵥ Pi.single q 1) p
   rw [(surjective_and_quadratic_invariant δ).2 τ h, single_dotProduct, one_mul, mulVec_single_one (extendModuli τ), col_apply,
     show (toR (intToRat δ.1) *ᵥ Pi.single q 1) p = δ.1 p q by simp [toR, intToRat]] at b
   nlinarith [(hodgeMetric_diag_le_height h q).1, (hodgeMetric_diag_le_height m p).2, one_le_encoding τ, one_le_encoding (act2 δ.1 τ)]
-theorem norm_entry_le (h : τ ∈ siegelProof g) (p q : Fin g) : ‖τ p q‖ ≤ (2 * g + 2) * encoding_of_combined_input τ ^ 2 := by
+theorem norm_entry_le (h : τ ∈ siegelProof g) (p q : Fin g) : ‖τ p q‖ ≤ (2 * g + 2) * growthWeight τ ^ 2 := by
   have hY := h.2
-  have d : ∀ i, τ.map im i i ≤ encoding_of_combined_input τ := fun i => by
+  have d : ∀ i, τ.map im i i ≤ growthWeight τ := fun i => by
     have b := (hY.inv.posSemidef.conjTranspose_mul_mul_same (τ.map re)).diag_nonneg (i := i)
     rw [show (τ.map re)ᴴ = τ.map re from h.1.map re] at b
     have c : -(-(τ.map im i i + (τ.map re * (τ.map im)⁻¹ * τ.map re) i i)) ≤ _ := (abs_le'.1 (abs_entry_le_height2 τ (.inl i) (.inr i))).2
     linarith
-  have y : ∀ i k, |τ.map im i k| ≤ 2 * encoding_of_combined_input τ := fun i k => by
+  have y : ∀ i k, |τ.map im i k| ≤ 2 * growthWeight τ := fun i k => by
     have b := abs_le_inv_diag_add hY.inv (τ.map im *ᵥ Pi.single k 1) i
     rw [nonsing_inv_nonsing_inv _ hY.det_pos.ne'.isUnit, mulVec_mulVec, nonsing_inv_mul _ hY.det_pos.ne'.isUnit,
       one_mulVec, dotProduct_single, mul_one, mulVec_single_one, col_apply, col_apply] at b
     linarith [d i, d k]
-  have x : |τ.map re p q| ≤ g * (encoding_of_combined_input τ * (2 * encoding_of_combined_input τ)) := by
+  have x : |τ.map re p q| ≤ g * (growthWeight τ * (2 * growthWeight τ)) := by
     rw [← nonsing_inv_mul_cancel_right (τ.map im) (τ.map re) hY.det_pos.ne'.isUnit, Matrix.mul_apply]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ (encoding_of_combined_input τ * (2 * encoding_of_combined_input τ))
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ (growthWeight τ * (2 * growthWeight τ))
       fun k _ => ?_).trans_eq (by simp))
     rw [abs_mul]
     exact mul_le_mul (abs_entry_le_height2 τ (.inl p) (.inl k)) (y k q) (abs_nonneg _) (zero_le_one.trans (one_le_encoding τ))
@@ -74,7 +74,7 @@ theorem exists_separating_function2 {h : CoordinateFamily g → ℂ} (hh : h ∈
     linarith [norm_entry_le u.1 p q, le_mul_of_one_le_right (norm_nonneg (y p q)) (one_le_pow₀ (n := 2) (one_le_encoding x))]
 
 theorem size (d : GaussianFiltrationData 𝔥 a j ν) : ∃ (c : ℕ) (u : G → ℝ), Summable u ∧ ∀ γ, ∀ x ∈ domain2 𝔥,
-    (encoding_of_combined_input x * encoding_of_combined_input (a γ x))⁻¹ ^ c ≤ u γ := by
+    (growthWeight x * growthWeight (a γ x))⁻¹ ^ c ≤ u γ := by
   obtain ⟨G₀, hG0Spec, up⟩ := d.up
   have mul := fun δ γ x u => (((d.mul x u).2 γ).2 δ).1
   let N : Subgroup G := ⟨⟨⟨{γ | ∀ τ ∈ domain2 𝔥, a γ τ = τ}, fun {γ δ} u v x t => by rw [mul γ δ x t, v x t, u x t]⟩,
@@ -88,9 +88,9 @@ theorem size (d : GaussianFiltrationData 𝔥 a j ν) : ∃ (c : ℕ) (u : G →
       rw [← e _ ((d.mul x u).2 _).1, ← mul _ _ x u, hs, _root_.mul_inv_rev, inv_inv, mul_inv_cancel_left]⟩
   choose δ hδ using b
   choose s hs using QuotientGroup.mk_out_eq_mul N
-  have b : ∀ β : G, ∃ C : ℝ, ∀ x ∈ domain2 𝔥, encoding_of_combined_input (a β x) ≤ C * encoding_of_combined_input x := fun β => by
+  have b : ∀ β : G, ∃ C : ℝ, ∀ x ∈ domain2 𝔥, growthWeight (a β x) ≤ C * growthWeight x := fun β => by
     obtain ⟨-, ψ, -, e⟩ := d.rat β
-    exact (exists_trace_bound_linear ψ).imp fun C h x u => by rw [encoding_of_combined_input, e x u]; exact h _
+    exact (exists_trace_bound_linear ψ).imp fun C h x u => by rw [growthWeight, e x u]; exact h _
   choose C hC using b
   obtain ⟨B, hB⟩ := (finite_range fun q : G ⧸ G₀ => C q.out⁻¹).bddAbove
   obtain ⟨k, ⟨e⟩⟩ := Finite.exists_equiv_fin ((G ⧸ G₀) × N)
@@ -116,7 +116,7 @@ theorem size (d : GaussianFiltrationData 𝔥 a j ν) : ∃ (c : ℕ) (u : G →
   have p2 := one_le_encoding (a γ x)
   have hRGamma := r γ
   have hSumLeCard := Finset.sum_le_card_nsmul Finset.univ (fun p : SymplecticIndex g × SymplecticIndex g => |((δ γ).1 p.1 p.2 : ℝ)|)
-    (2 * (B * encoding_of_combined_input x * encoding_of_combined_input (a γ x))) fun p _ => (abs_entry_le (δ γ) ((d.mul x u).2 _).1.1 p.1 p.2).trans (by
+    (2 * (B * growthWeight x * growthWeight (a γ x))) fun p _ => (abs_entry_le (δ γ) ((d.mul x u).2 _).1.1 p.1 p.2).trans (by
       rw [← hδ γ x u]
       have := (hC _ x u).trans (mul_le_mul_of_nonneg_right (hB ⟨(γ⁻¹ : G), rfl⟩) (zero_le_one.trans p1))
       gcongr)
@@ -126,7 +126,7 @@ theorem size (d : GaussianFiltrationData 𝔥 a j ν) : ∃ (c : ℕ) (u : G →
   rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
   linarith [one_le_mul_of_one_le_of_one_le p1 p2]
 theorem parameterSet_of_filtration (d : GaussianFiltrationData 𝔥 a j ν) (Γ : Subgroup G) :
-    transformedPolynomial2 (domain2 𝔥) (fun γ : Γ => a γ) (fun γ => j γ) (fun x => √(ν x)) encoding_of_combined_input := by
+    transformedPolynomial2 (domain2 𝔥) (fun γ : Γ => a γ) (fun γ => j γ) (fun x => √(ν x)) growthWeight := by
   obtain ⟨C, n, n0, h⟩ := d.nu
   obtain ⟨c, u, hu, h1⟩ := size d
   refine ⟨fun γ x t => ((d.mul x t).2 γ).1, fun x t => (d.mul x t).1, fun γ δ x t => ((d.mul x t).2 δ).2 γ,
@@ -149,7 +149,7 @@ theorem automorphic_closed_set_criterion : ClosedSetReduction := by
     have hCPos : 0 < C := pos_of_mul_pos_left (pos_of_mul_pos_left (one_pos.trans_le b2)
       (pow_nonneg (zero_le_one.trans (one_le_encoding x)) _)) b1.le
     have hSqLe := (le_mul_of_one_le_right (sq_nonneg ‖f x‖) (one_le_pow₀ (n := k) b2)).trans (le_of_eq_of_le (by ring)
-      (mul_le_mul_of_nonneg_right (f2 x v) (show 0 ≤ C ^ k * encoding_of_combined_input x ^ (n * k) by positivity)))
+      (mul_le_mul_of_nonneg_right (f2 x v) (show 0 ≤ C ^ k * growthWeight x ^ (n * k) by positivity)))
     nlinarith [sq_nonneg (‖f x‖ - 1), norm_nonneg (f x)]
   · rintro _ ⟨γ, u, x, v, rfl⟩
     exact e.superset ⟨((d.mul x (e.subset v).1).2 γ).1, fun f b => (t b).elim fun k c => by

@@ -88,7 +88,7 @@ theorem height_bound_of_local_equivalence : EliminationExists → SubstitutionLa
     refine LocalEquivalenceHeightBounds.move hSubstLaws2 _ (LocalEquivalenceHeightBounds.valuation_eq_one_of_mem_of_inv_mem _ (Units.ne_zero _) (mm _ w.1) (LocalEquivalenceHeightBounds.mem_of_unit_valuation_mul_mem _ hBranchU1 (mm _ w.2))) (fun i j => ⟨mm _ (hb v i j).1, ?_⟩) (hGSpec24 v fun m => hInterleaveRight S v m hBranchU)
     rw [mul_inv_rev, inv_inv]
     exact LocalEquivalenceHeightBounds.mem_of_unit_valuation_mul_mem _ u1 (mm _ (hb v i j).2)
-  obtain ⟨H, H1, H2, hH3⟩ := LocalEquivalenceHeightBounds.discriminant_estimates_le_bound c D1 prodB prodBImage P0 shiftedVertexProd bl'
+  obtain ⟨H, H1, H2, hH3⟩ := LocalEquivalenceHeightBounds.exists_mul_pow_and_log_bound c D1 prodB prodBImage P0 shiftedVertexProd bl'
   refine ⟨α, γ * h, fun β => ?_⟩
   have y := (sh K _).2.1 H H1 ⟨(hh β).1, fun ι => ((hh β).2 ι).trans H2⟩
   rw [LocalEquivalenceHeightBounds.subst_const_mul, (hSubstLaws2 n K F).2.1, hr] at y

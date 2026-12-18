@@ -155,12 +155,12 @@ theorem shear_lift_norm_sq_bound (hS : BandApproximantExists) (c₁ : ℕ) :
     ∀ R : ℕ, (σ' : ℝ) * sc.G ^ 5 + 2 ≤ R → (R : ℝ) ≤ sc.G ^ 7 →
     ∀ s : ℤ, TransferCertificate.admissiblePoint ν (s, 1) → (|s| : ℝ) ≤ H →
     ∀ (B' : SampleDomain → Box Q) (Z : SampleDomain → Box N), Uniform2 (pair2 B' Z) →
-      norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+      norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
               (fun o => liftAdd (B' o) (Z o))) ^ 2 ≤
         totalSelfEnergy sc.n st - 2 * levelMassDrop e sc.n st / (k * σ') +
           2 * Fintype.card Pl * m * hi ^ 2 * Real.log 2 / (k * σ') ^ 2 + (sc.T ^ c₁)⁻¹ +
           c * ((Fintype.card σ : ℝ) ^ 2 * (m + 1) + 1) / σ' ∧
-      norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+      norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
               (fun o => liftAdd (B' o) (Z o))) ^ 2 ≤ totalSelfEnergy sc.n st + Fintype.card Pl * m + (sc.T ^ c₁)⁻¹ +
               c * ((Fintype.card σ : ℝ) ^ 2 * (m + 1) + 1) / σ' := by
   obtain ⟨constantA, hA⟩ := single_pair_saturated_bound hS (c₁ + 10)
@@ -195,7 +195,7 @@ theorem shear_lift_norm_sq_bound (hS : BandApproximantExists) (c₁ : ℕ) :
   have hu0 : (0 : ℝ) ≤ 1 / (σ' : ℝ) := by positivity
   have hu1 : 1 / (σ' : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hσ1
   have hLogTermLeM : 2 * (m : ℝ) * hi ^ 2 * Real.log 2 / (k * σ') ^ 2 ≤ m := log_two_term_le (by positivity) hHiPos hHiLe4
-  have hTransferNormBound : ∀ π, norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+  have hTransferNormBound : ∀ π, norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
         shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y (fun o i => X o (pairCoord3 e π i))) ^ 2 ≤
       (totalSelfEnergy sc.n (fun i => st (pairCoord3 e π i)) - 2 * levelMassDrop singlePairEquiv sc.n (fun i => st (pairCoord3 e π i)) / (k * σ') +
         2 * m * hi ^ 2 * Real.log 2 / (k * σ') ^ 2) + 30 * ((m : ℝ) + 1) * (δ + 20 * (1 / (σ' : ℝ))) := fun π => by
@@ -267,7 +267,7 @@ theorem shear_lift_norm_sq_bound (hS : BandApproximantExists) (c₁ : ℕ) :
   have hS2 : totalSelfEnergy sc.n st - 2 * levelMassDrop e sc.n st / (k * σ') +
       2 * Fintype.card Pl * m * hi ^ 2 * Real.log 2 / (k * σ') ^ 2 ≤ 2 * M * ((m : ℝ) + 1) := by
     nlinarith
-  have hTransferNormSumBound : (∑ π, norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+  have hTransferNormSumBound : (∑ π, norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
         shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y (fun o i => X o (pairCoord3 e π i))) ^ 2 +
       ∑ i, norm2 ((J (e (Sum.inr i))).Y (fun o => X o (e (Sum.inr i)))) ^ 2) ≤
       (totalSelfEnergy sc.n st - 2 * levelMassDrop e sc.n st / (k * σ') +
@@ -280,11 +280,11 @@ theorem shear_lift_norm_sq_bound (hS : BandApproximantExists) (c₁ : ℕ) :
     have h3 : M * (30 * ((m : ℝ) + 1) * (δ + 20 * (1 / (σ' : ℝ)))) =
         30 * M * ((m : ℝ) + 1) * (δ + 20 * (1 / (σ' : ℝ))) := by ring
     linarith
-  have hNormNonneg5 : (0 : ℝ) ≤ ∑ π, norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+  have hNormNonneg5 : (0 : ℝ) ≤ ∑ π, norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
         shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y (fun o i => X o (pairCoord3 e π i))) ^ 2 +
       ∑ i, norm2 ((J (e (Sum.inr i))).Y (fun o => X o (e (Sum.inr i)))) ^ 2 := by positivity
-  have hx' : norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y X) ≤
-      √(∑ π, norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+  have hx' : norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y X) ≤
+      √(∑ π, norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
         shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y (fun o i => X o (pairCoord3 e π i))) ^ 2 +
       ∑ i, norm2 ((J (e (Sum.inr i))).Y (fun o => X o (e (Sum.inr i)))) ^ 2) + δ + 60 * M * (1 / (σ' : ℝ)) := by
     have : 60 * M * (1 / (σ' : ℝ)) = 60 * (Fintype.card σ : ℝ) / σ' := by rw [hMDef5]; ring

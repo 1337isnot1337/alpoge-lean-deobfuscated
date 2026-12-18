@@ -14,7 +14,7 @@ namespace DynamicalHeightDescent.M.K
 open ValuationHeights3 ValuationHeights3.M.K
 variable [HeightEliminationData]
 open MvPolynomial DerivationHeights SupplementaryConsequences
-open SupplementaryConsequences.C (left_supplement_of_base)
+open SupplementaryConsequences.C (polynomialFromCoefficients)
 noncomputable section
 variable {K : Type} [Field K] {N d : ℕ}
 
@@ -22,8 +22,8 @@ def toFinsupp2 (μ : ExponentVector N d) : Fin (N + 1) →₀ ℕ := Finsupp.equ
 theorem prod_eq {R : Type} [CommRing R] {n : ℕ} (α : Fin n → ℕ) :
     (∏ i, X i ^ α i : MvPolynomial (Fin n) R) = monomial (Finsupp.equivFunOnFinite.symm α) 1 := by
   rw [monomial_eq, C_1, one_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _]; rfl
-theorem homogeneous_form_eq_sum_monomial (u : ExponentVector N d → K) : left_supplement_of_base u = ∑ μ : ExponentVector N d with ∑ i, (μ i : ℕ) = d, monomial (toFinsupp2 μ) (u μ) := by
-  rw [left_supplement_of_base, Finset.sum_filter]
+theorem homogeneous_form_eq_sum_monomial (u : ExponentVector N d → K) : polynomialFromCoefficients u = ∑ μ : ExponentVector N d with ∑ i, (μ i : ℕ) = d, monomial (toFinsupp2 μ) (u μ) := by
+  rw [polynomialFromCoefficients, Finset.sum_filter]
   refine Finset.sum_congr rfl fun μ _ => ?_
   rw [SupplementaryConditions.combinedGeneratorSystem]; split_ifs
   · rw [prod_eq, smul_monomial, smul_eq_mul, mul_one]; rfl
@@ -54,10 +54,10 @@ theorem inj_on_tail_of_sum_eq : Set.InjOn (fun μ : ExponentVector (N + 1) d => 
     have := (Finset.mem_filter.1 a).2.trans (Finset.mem_filter.1 b).2.symm
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ (fun i => (ν i : ℕ)), Finset.sum_congr rfl fun i _ => q i] at this
     exact funext (Fin.cases (Fin.ext (Nat.add_right_cancel this)) fun i => Fin.ext (q i))
-theorem dehomogenize_form_eq_sum_monomial (u : ExponentVector (N + 1) d → K) : dehomogenize11 (left_supplement_of_base u) = ∑ μ : ExponentVector (N + 1) d with ∑ i, (μ i : ℕ) = d, monomial (toFinsupp2 μ).tail (u μ) := by
+theorem dehomogenize_form_eq_sum_monomial (u : ExponentVector (N + 1) d → K) : dehomogenize11 (polynomialFromCoefficients u) = ∑ μ : ExponentVector (N + 1) d with ∑ i, (μ i : ℕ) = d, monomial (toFinsupp2 μ).tail (u μ) := by
   simp only [homogeneous_form_eq_sum_monomial, map_sum, dehomogenize_monomial5]
 theorem homogeneous_form_coordinate_properties : AnalyticFrameCoordinates := fun K _ N d => by
-  have sp : ∀ (u : ExponentVector (N + 1) d → K), ∀ α ∈ (dehomogenize11 (left_supplement_of_base u)).support, ∃ μ : ExponentVector (N + 1) d, ∑ i, (μ i : ℕ) = d ∧ ∀ i, α i = μ i.succ := fun u α m => by
+  have sp : ∀ (u : ExponentVector (N + 1) d → K), ∀ α ∈ (dehomogenize11 (polynomialFromCoefficients u)).support, ∃ μ : ExponentVector (N + 1) d, ∑ i, (μ i : ℕ) = d ∧ ∀ i, α i = μ i.succ := fun u α m => by
     rw [dehomogenize_form_eq_sum_monomial, mem_support_iff, coeff_sum] at m
     obtain ⟨μ, a, b⟩ := Finset.exists_ne_zero_of_sum_ne_zero m
     rw [coeff_monomial] at b
@@ -79,7 +79,7 @@ theorem homogeneous_form_coordinate_properties : AnalyticFrameCoordinates := fun
   · rw [dehomogenize_form_eq_sum_monomial]
     exact coeff_sum_monomial_of_inj_on2 _ (fun μ : ExponentVector (N + 1) d => (toFinsupp2 μ).tail) u inj_on_tail_of_sum_eq (Finset.mem_filter.2 ⟨Finset.mem_univ _, e⟩)
 
-theorem eval_fin_succ_equiv_eq_aeval {L : Type} [Field L] [Algebra K L] (w : Fin (N + 1) → L) (P : hFLe3 N K) :
+theorem eval_fin_succ_equiv_eq_aeval {L : Type} [Field L] [Algebra K L] (w : Fin (N + 1) → L) (P : FinSuccPolynomial N K) :
     (finSuccEquiv K N P).eval₂ (aeval fun j : Fin N => w j.succ).toRingHom (w 0) = aeval w P := by
   induction P using MvPolynomial.induction_on with
   | C a => simp [finSuccEquiv_apply]
@@ -128,7 +128,7 @@ theorem dvd_of_map_dvd_map_of_coeff_eq_one : DivisibilityDescentOfCoeffOne := fu
   let V := K ⧸ (1 : Submodule R K)
   letI : Module Rᵐᵒᵖ V := Module.compHom _ ((RingHom.id R).fromOpposite mul_comm)
   haveI : IsCentralScalar R V := ⟨fun _ _ => rfl⟩
-  obtain ⟨Q', q⟩ : ∃ Q' : hFLe3 κ (TrivSqZeroExt R V), ∀ β, Q'.coeff β = .inr (Submodule.mkQ _ (Q.coeff β)) :=
+  obtain ⟨Q', q⟩ : ∃ Q' : FinSuccPolynomial κ (TrivSqZeroExt R V), ∀ β, Q'.coeff β = .inr (Submodule.mkQ _ (Q.coeff β)) :=
     ⟨∑ β ∈ Q.support, monomial β (.inr (Submodule.mkQ _ (Q.coeff β))), fun β => by
       simp only [coeff_sum, coeff_monomial, Finset.sum_ite_eq', mem_support_iff, ite_not]
       split_ifs with o

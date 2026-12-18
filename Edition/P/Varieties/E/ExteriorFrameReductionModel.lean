@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace ProjectiveVarieties2.OperatorModel.hOneLe11
+namespace ProjectiveVarieties2.OperatorModel.ExteriorFockRepresentation
 open Module Complex
 open scoped ComplexConjugate
 
@@ -276,4 +276,4 @@ theorem exists_continuous_flip_sesqForm {m : ℕ} (q : (Fin m → ℂ) →ₗ[�
         rw [← Complex.coe_smul, LinearMap.map_smulₛₗ, conj_ofReal, RingHom.id_apply, Complex.coe_smul] }
   exact ⟨⟨Q, k⟩, hQ⟩
 
-end ProjectiveVarieties2.OperatorModel.hOneLe11
+end ProjectiveVarieties2.OperatorModel.ExteriorFockRepresentation

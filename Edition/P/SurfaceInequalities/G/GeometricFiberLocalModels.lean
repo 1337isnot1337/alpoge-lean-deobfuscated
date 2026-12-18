@@ -7,11 +7,11 @@ proper morphisms.
 import P.SurfaceInequalities.E.EtaleLocalNodeAndReducedness
 
 noncomputable section
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 open CategoryTheory AlgebraicGeometry SmoothCurveData Limits
 open scoped TensorProduct
 
-theorem hIntegralBound6 {A : Type} [CommRing A] {𝒳 : Scheme.{0}} (f : 𝒳 ⟶ Spec (.of A)) [LocallyOfFiniteType f]
+theorem has_smooth_or_nodal_fibre_chart {A : Type} [CommRing A] {𝒳 : Scheme.{0}} (f : 𝒳 ⟶ Spec (.of A)) [LocallyOfFiniteType f]
     (h : ∀ (k : Type) [Field k] [IsAlgClosed k] (o : Spec (.of k) ⟶ Spec (.of A)) (y : ↥(Limits.pullback f o)),
       ((Limits.pullback.snd f o).stalkMap y).hom.FormallySmooth ∨ IsNode2 (Limits.pullback.snd f o) y 0)
     {B : Type} [CommRing B] [Algebra A B] (a : Spec (.of B) ⟶ 𝒳) [IsOpenImmersion a]
@@ -25,10 +25,10 @@ theorem geometrically_reduced_of_smooth_or_nodal {A : Type} [CommRing A] {𝒳 :
       ((Limits.pullback.snd f o).stalkMap y).hom.FormallySmooth ∨ IsNode2 (Limits.pullback.snd f o) y 0) :
     GeometricallyReduced f := by
   refine geometrically_reduced_of_affine_cover f fun B _ _ a _ ha K _ _ => ?_
-  have := is_reduced_of_local_models (hIntegralBound6 f h a ha (AlgebraicClosure K))
+  have := is_reduced_of_local_models (has_smooth_or_nodal_fibre_chart f h a ha (AlgebraicClosure K))
   have := isReduced_of_injective _
     (Algebra.TensorProduct.cancelBaseChange A K (AlgebraicClosure K) (AlgebraicClosure K) B).injective
   exact isReduced_of_injective (Algebra.TensorProduct.includeRight (R := K) (A := AlgebraicClosure K))
     (Algebra.TensorProduct.includeRight_injective (algebraMap K (AlgebraicClosure K)).injective)
 
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

@@ -1,6 +1,13 @@
 /- Reading edition
-Defines integer lifts of modular grid pairs, associated graded families, indicator-sum
-window weight functions over an index band, and a residual shift action on grid pairs.
+Definitions only; nothing is proved here. `gridLiftInt` lifts a pair of an integer grid
+point and a residue vector to an integer vector. `simplexFamily` and
+`truncatedSimplexFamily` build structural data from filter families on that lift, the
+second cut out in weight `5 * m`. `windowIndicatorSum` sums indicator weights over an
+index band. `residualShiftAct` adds a residue vector to the second component.
+Warning: `weightedSimplex`, `simplexFamily`, and `truncatedSimplexFamily` state no
+simplex condition. `CoordIndex2` is the product `Fin κ × Fin (m + 1)`. The parameter
+`logTwoSteps` is the upper width of the index band, not a logarithm. The field
+`schemeTensor` is a shell set, not a tensor.
 -/
 
 module

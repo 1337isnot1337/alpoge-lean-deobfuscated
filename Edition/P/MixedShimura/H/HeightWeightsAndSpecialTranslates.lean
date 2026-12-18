@@ -11,7 +11,7 @@ import P.MixedShimura.T.ThetaHeightAndDependencePrinciples
 import P.Siegel.V.ValuationHeightAlternativeLemmas
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -132,9 +132,9 @@ theorem span_closed_under_operations : depth4 (symmetricSpan r) := fun S h => by
   | add x y _ _ a b => exact a.add b
   | smul c x _ a => exact a.smul c
 theorem translate_mem_special_of_mem (hBase49 : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {γ : SubFamily (g + r)} (h : FixesLowVectors γ) (𝔲 : Sub r) {T T₁ : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r)
-    (e : T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) : act2 γ.1 T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) (act2 γ.1 T) :=
+    (e : T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T) : act2 γ.1 T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) (act2 γ.1 T) :=
   ((eq_zero_of_posDef_adjoint_trace hBase49 l h ((l.subvar g r _ ((l.hOptimalInput g r).2.2.1 γ h).1).2.1 𝔲)).2.2 T hT).2.2.1 ▸ Set.mem_image_of_mem _ e
-theorem special_hull_eq_of_mem (l : auxiliaryForms) {𝔲 : Sub r} (hu : depth4 𝔲) {p T : CoordinateFamily (g + r)} (hp : p ∈ siegelBlockMatrices g r) (h : T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p) :
+theorem special_hull_eq_of_mem (l : auxiliaryForms) {𝔲 : Sub r} (hu : depth4 𝔲) {p T : CoordinateFamily (g + r)} (hp : p ∈ siegelBlockMatrices g r) (h : T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) p) :
     specialHull 𝔲 T = specialHull 𝔲 p := by
   have a := (((l.hMatrixInput g r).2.2 p hp).2.2.2.2.2 𝔲 hu).1
   have b := (((l.hMatrixInput g r).2.2 T h.1).2.2.2.2.2 𝔲 hu).1
@@ -142,7 +142,7 @@ theorem special_hull_eq_of_mem (l : auxiliaryForms) {𝔲 : Sub r} (hu : depth4 
   have b' := b.mem_lie_domain_iff_admissible.1 (locus_mono le_sup_right T ⟨hp, by simpa using neg_mem h.2⟩)
   exact le_antisymm (sup_le (a'.partner_le l) le_sup_right) (sup_le (b'.partner_le l) le_sup_right)
 theorem is_special_of_mem_mono (hBase49 : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {X X' : ℝ} {T T₁ : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r)
-    (e : T₁ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g (symmetricSpan r)) T) (h : isSpecialUpTo X T₁) (hX : X ≤ X') : isSpecialUpTo X' T := by
+    (e : T₁ ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g (symmetricSpan r)) T) (h : isSpecialUpTo X T₁) (hX : X ≤ X') : isSpecialUpTo X' T := by
   obtain ⟨γ, N, h1, h2, h3⟩ := h
   refine ⟨γ, N, h1, h2.trans hX, ?_⟩
   have e' := translate_mem_special_of_mem hBase49 l h1 _ hT e
@@ -189,11 +189,11 @@ theorem exists_threshold_small_admissible (hBase49 : GeometricAndArithmeticHypot
   refine ((eq_zero_of_posDef_adjoint_trace hBase49 l hγ (conj_transport_special_hull hBase49 l hγ 𝔲 hT)).2.2 T hT).2.2.1.le (Set.mem_image_of_mem _ ⟨hTagCapacity.1, ?_⟩)
   rw [← sub_add_sub_cancel _ (inducedMap S)]
   exact add_mem (complex_lie_span_mono bot_le hFirstIndexCard.2) (complex_lie_span_mono le_sup_right h₀.2)
-theorem exists_weight_encoding_dot_self (r : ℕ) : ∃ normSq8 : UpperIndex r → ℕ, normSq8 none = 0 ∧ ∀ o, (normSq8 o : ℚ) = mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion o ∧ normSq8 o ≤ r ∧ (o ≠ none → 0 < normSq8 o) := by
+theorem exists_weight_encoding_dot_self (r : ℕ) : ∃ normSq8 : UpperIndex r → ℕ, normSq8 none = 0 ∧ ∀ o, (normSq8 o : ℚ) = pairIndicator o ⬝ᵥ pairIndicator o ∧ normSq8 o ≤ r ∧ (o ≠ none → 0 < normSq8 o) := by
   refine ⟨fun o => o.elim 0 fun p => (Finset.univ.filter fun j => j = p.1.1 ∨ j = p.1.2).card, rfl, ?_⟩
   rintro (_ | p)
-  · simp [mul_vec_eq_of_cm_fixed_torsion, dotProduct]
+  · simp [pairIndicator, dotProduct]
   refine ⟨?_, (Finset.card_filter_le _ _).trans (by simp), fun _ => Finset.card_pos.2 ⟨p.1.1, by simp⟩⟩
-  simp only [Option.elim, mul_vec_eq_of_cm_fixed_torsion, dotProduct, Finset.card_filter, Nat.cast_sum]
+  simp only [Option.elim, pairIndicator, dotProduct, Finset.card_filter, Nat.cast_sum]
   exact Finset.sum_congr rfl fun j _ => by split_ifs <;> simp
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

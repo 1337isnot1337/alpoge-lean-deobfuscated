@@ -1,7 +1,14 @@
 /- Reading edition
-Defines a bilinear version of the prime-power shift correlation over a finite group and
-proves it is additive, scalar-linear and finite-sum-linear in each argument for measurable
-bounded profile families.
+Defines a bilinear prime-shift correlation over a finite group. Proves
+additivity, scalar linearity and finite-sum linearity in each argument, with a
+measurability and boundedness hypothesis where the integral needs it. Also
+proves finite-sum and scalar linearity for dampedMass and mass2. Then writes
+stepSum as a sum of one-component shifted step profiles and proves those
+profiles measurable and bounded.
+Name warnings: ShiftChainCondition defines measurability and boundedness for
+each group element. It defines no shift condition and no chain condition.
+shiftedStepCoeff returns a profile family supported at one component, not a
+scalar coefficient.
 -/
 
 module
@@ -30,7 +37,7 @@ theorem primeShiftCorrelation_eq_bilinear_diag (sh : G → ℕ → ℝ) (K0 : �
 def ShiftChainCondition (f : G → ℝ → ℝ) : Prop :=
   ∀ τ, Measurable (f τ) ∧ ∃ C : ℝ, ∀ u, |f τ u| ≤ C
 
-theorem shift_chain_condition_zero : ShiftChainCondition (0 : G → ℝ → ℝ) :=
+theorem measurable_bounded_zero : ShiftChainCondition (0 : G → ℝ → ℝ) :=
   fun _ => ⟨measurable_const, 0, fun _ => by simp⟩
 
 theorem ShiftChainCondition.add {f g : G → ℝ → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition (f + g) := by
@@ -52,7 +59,7 @@ theorem shift_chain_condition_sum {ι : Type*} (s : Finset ι) (f : ι → G →
     ShiftChainCondition (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using (shift_chain_condition_zero : ShiftChainCondition (0 : G → ℝ → ℝ))
+  | empty => simpa using (measurable_bounded_zero : ShiftChainCondition (0 : G → ℝ → ℝ))
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add

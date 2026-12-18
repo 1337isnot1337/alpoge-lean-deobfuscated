@@ -125,11 +125,11 @@ theorem kernel_filtration_eq_inf_map {a : ℕ} (ha : 1 ≤ a) (hu : ∀ w v, F.u
 theorem kernel_filtration_map_eq {a : ℕ} (ha : 1 ≤ a) (hu : ∀ w v, F.u a w v ≠ 0) (c : Fin k) (n : Fin (k * (2 * F.radius8)))
     {coeffMatrix7 : Matrix (Fin (2 * F.radius8) × Fin k) (Fin (k * (2 * F.radius8))) ℚ}
     (hQP : coeffMatrix7 * (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) = 1) (hPQ : (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) * coeffMatrix7 = 1) :
-    (F.restrictedKernel a c n).map (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) = (F.E.product_le_sections (k * (2 * F.radius8) - n)).map
+    (F.restrictedKernel a c n).map (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) = (F.E.sectionSubmodule (k * (2 * F.radius8) - n)).map
       (multMatrix (∏ m ∈ Finset.range n, F.shiftedNodeLinearPoly a c m) (k * (2 * F.radius8) - n) (k * (2 * F.radius8))) := by
   have hn := n.2
   have e1 : (F.S.map (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) : A.M.Sub (Fin (k * (2 * F.radius8)))) =
-      F.E.product_le_sections (k * (2 * F.radius8)) := by
+      F.E.sectionSubmodule (k * (2 * F.radius8)) := by
     rw [← SubmoduleModel.Sub.map_map2, TorsionVanishing.map_extendedDegree_eq F ha, TriangularJets.map_projector_S_eq]
   have e2 : (SubmoduleModel.Sub.map (coeffMatrix7 * multMatrix (∏ m ∈ Finset.range n, F.shiftedNodeLinearPoly a c m) (k * (2 * F.radius8) - n)
       (k * (2 * F.radius8))) ⊤).map (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) = SubmoduleModel.Sub.map (multMatrix (∏ m ∈ Finset.range n,
@@ -179,11 +179,11 @@ theorem discriminant_point_adapted {a : ℕ} (ha : 1 ≤ a) (hu : ∀ w v, F.u a
 theorem row_image_eq_jet_map {a : ℕ} (ha : 1 ≤ a) (hu : ∀ w v, F.u a w v ≠ 0) (c : Fin k)
     (n : Fin (k * (2 * F.radius8))) :
     ((F.restrictedKernel a c n).map (F.binomialSingleRow a c n) : A.M.Sub Unit) =
-      (F.E.product_le_sections (k * (2 * F.radius8) - n)).map (evalRow (intPairToRat (F.point2 a (F.cyclicNodeIndex c n))) (k * (2 * F.radius8) - n)) := by
+      (F.E.sectionSubmodule (k * (2 * F.radius8) - n)).map (evalRow (intPairToRat (F.point2 a (F.cyclicNodeIndex c n))) (k * (2 * F.radius8) - n)) := by
   obtain ⟨coeffMatrix7, hQP, hPQ⟩ := TorsionVanishing.exists_two_sided_inverse F ha
   obtain ⟨lam, -, hLamNeZero, hRowEq2, -⟩ := exists_pivot_scale_row_eq F ha hu c n hPQ
   calc ((F.restrictedKernel a c n).map (F.binomialSingleRow a c n) : A.M.Sub Unit)
-      = (F.E.product_le_sections (k * (2 * F.radius8) - n)).map (evalRow (F.rationalShiftedPoint a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) := by
+      = (F.E.sectionSubmodule (k * (2 * F.radius8) - n)).map (evalRow (F.rationalShiftedPoint a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) := by
         rw [show F.binomialSingleRow a c n = F.binomialSingleRow a c n * coeffMatrix7 * (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) by
             rw [Matrix.mul_assoc, hQP, Matrix.mul_one], ← SubmoduleModel.Sub.map_map2,
           kernel_filtration_map_eq F ha hu c n hQP hPQ, SubmoduleModel.Sub.map_map2, hRowEq2,
@@ -213,12 +213,12 @@ theorem torsion_row_telescope (d : DegreeTheory A) {a : ℕ} (ha : 1 ≤ a) (hu 
     tor d (F.restrictedKernel a c n) (F.binomialSingleRow a c n) =
       tor d (F.restrictedKernel a c n) (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) - tor d (F.restrictedKernel a c ((n : ℕ) + 1)) (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) +
         (F.E.rho2 ((k * (2 * F.radius8)) - n) * Real.log (F.pivotScale a c n) +
-          A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) ((k * (2 * F.radius8)) - n)) (F.E.product_le_sections ((k * (2 * F.radius8)) - n))) := by
+          A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) ((k * (2 * F.radius8)) - n)) (F.E.sectionSubmodule ((k * (2 * F.radius8)) - n))) := by
   have hn := n.2
   obtain ⟨lam, hLamLowerBound, hLamNeZero, hRowEq2, -⟩ := exists_pivot_scale_row_eq F ha hu c n hPQ
   have hp : F.E.IsAdapted (F.rationalShiftedPoint a (F.cyclicNodeIndex c n)) := discriminant_point_adapted F ha hu (F.cyclicNodeIndex c n)
   have hW : A.Generated (F.restrictedKernel a c n) := generated_inf (TorsionVanishing.generated_node_submodule F) (generated_comap _ generated_bot)
-  have hG : A.Generated (F.E.product_le_sections (k * (2 * F.radius8) - n)) := generated_sections_of_finite_basic F.E.toData2 F.E.fin _
+  have hG : A.Generated (F.E.sectionSubmodule (k * (2 * F.radius8) - n)) := generated_sections_of_finite_basic F.E.toData2 F.E.fin _
   have t1 := tor_mul d hW (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) (F.binomialSingleRow a c n * coeffMatrix7)
   rw [show F.binomialSingleRow a c n * coeffMatrix7 * (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) = F.binomialSingleRow a c n by
       rw [Matrix.mul_assoc, hQP, Matrix.mul_one], ← kernel_filtration_succ_eq F a c n,
@@ -229,13 +229,13 @@ theorem torsion_row_telescope (d : DegreeTheory A) {a : ℕ} (ha : 1 ≤ a) (hu 
   have hRankBoundAux := TorsionVanishing.tor_multMatrix_prod_eq_zero F d (a := a) c n (k * (2 * F.radius8) - n) (k * (2 * F.radius8)) (by omega)
     (generated_inf hG (generated_comap (F.binomialSingleRow a c n * coeffMatrix7 * multMatrix (∏ m ∈ Finset.range n, F.shiftedNodeLinearPoly a c m)
       (k * (2 * F.radius8) - n) (k * (2 * F.radius8))) generated_bot))
-  have e1 : tor d (F.E.product_le_sections (k * (2 * F.radius8) - n)) (F.binomialSingleRow a c n * coeffMatrix7 *
+  have e1 : tor d (F.E.sectionSubmodule (k * (2 * F.radius8) - n)) (F.binomialSingleRow a c n * coeffMatrix7 *
       multMatrix (∏ m ∈ Finset.range n, F.shiftedNodeLinearPoly a c m) (k * (2 * F.radius8) - n) (k * (2 * F.radius8))) =
-        tor d (F.E.product_le_sections (k * (2 * F.radius8) - n)) (evalRow (F.rationalShiftedPoint a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) +
+        tor d (F.E.sectionSubmodule (k * (2 * F.radius8) - n)) (evalRow (F.rationalShiftedPoint a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) +
           F.E.rho2 (k * (2 * F.radius8) - n) * Real.log |(lam : ℝ)| := by
     rw [hRowEq2, TorsionVanishing.tor_smul_of_ne_zero d hG _ hLamNeZero, F.E.dim_eval_eq_dimensionIncrement hp]
-  have e2 : tor d (F.E.product_le_sections (k * (2 * F.radius8) - n)) (evalRow (F.rationalShiftedPoint a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) =
-      A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) (F.E.product_le_sections (k * (2 * F.radius8) - n)) := by
+  have e2 : tor d (F.E.sectionSubmodule (k * (2 * F.radius8) - n)) (evalRow (F.rationalShiftedPoint a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) =
+      A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n)) (F.E.sectionSubmodule (k * (2 * F.radius8) - n)) := by
     have h := tor_intMatrixCast_eq_tau d hG (evalRow (F.point2 a (F.cyclicNodeIndex c n)) (k * (2 * F.radius8) - n))
     rwa [IntegralEvaluation.cast_evalRow_rat] at h
   have hAbsLamEq : |(lam : ℝ)| = F.pivotScale a c n := by
@@ -288,7 +288,7 @@ theorem torsion_row_sum_eq (d : DegreeTheory A) {a : ℕ} (ha : 1 ≤ a) (hu : �
       A.tau2 F.nodeInterpolationMatrix F.S - Real.log a * ∑ v, ∑ j : Fin (2 * F.radius8),
           ((2 * F.radius8 - j : ℕ) : ℝ) * FiniteRankModel.size2 ((F.E.z v).step ((F.radius8 : ℝ) - j)) +
         ∑ n : Fin (k * (2 * F.radius8)), (F.E.rho2 ((k * (2 * F.radius8)) - n) * Real.log (F.pivotScale a c n) +
-          A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) ((k * (2 * F.radius8)) - n)) (F.E.product_le_sections ((k * (2 * F.radius8)) - n))) := by
+          A.tau2 (evalRow (F.point2 a (F.cyclicNodeIndex c n)) ((k * (2 * F.radius8)) - n)) (F.E.sectionSubmodule ((k * (2 * F.radius8)) - n))) := by
   obtain ⟨coeffMatrix7, hQP, hPQ⟩ := TorsionVanishing.exists_two_sided_inverse F ha
   have hTorAux := TorsionVanishing.generated_node_submodule F
   have hTorTelescope : ∑ n : Fin (k * (2 * F.radius8)), (tor d (F.restrictedKernel a c n) (intMatrixCast ℚ F.nodeInterpolationMatrix * F.extendedDegree a) -

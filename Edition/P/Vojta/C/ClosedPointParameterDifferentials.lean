@@ -16,7 +16,7 @@ private theorem ker_residue_eq_maximalIdeal (O : Type) [CommRing O] [IsLocalRing
     RingHom.ker (algebraMap O (ResidueField O)) = maximalIdeal O :=
   ker_residue
 
-section Auxiliary49
+section Auxiliary
 
 variable {k O : Type} [Field k] [CommRing O] [IsLocalRing O] [Algebra k O]
   [Algebra.FormallySmooth k O] [Algebra.FormallyEtale k (ResidueField O)]
@@ -34,15 +34,15 @@ private theorem span_residue_differentials_eq_top {c : ℕ} (y : Fin c → O)
     Submodule.span (ResidueField O)
       (Set.range fun i => (1 : ResidueField O) ⊗ₜ[O] KaehlerDifferential.D k O (y i)) = ⊤ := by
   have hT := kerCotangentToTensor_bijective (k := k) (O := O)
-  have hKerEq13 := ker_residue_eq_maximalIdeal O
+  have hKerEq := ker_residue_eq_maximalIdeal O
   rw [eq_top_iff]
   rintro w -
   obtain ⟨t, rfl⟩ := hT.2 w
   obtain ⟨⟨a, ha⟩, rfl⟩ := Ideal.toCotangent_surjective _ t
-  have ha' : a ∈ Ideal.span (Set.range y) := hy ▸ hKerEq13 ▸ ha
+  have ha' : a ∈ Ideal.span (Set.range y) := hy ▸ hKerEq ▸ ha
   obtain ⟨r, hr⟩ := (Ideal.mem_span_range_iff_exists_fun).mp ha'
   have hyk : ∀ i, y i ∈ RingHom.ker (algebraMap O (ResidueField O)) := fun i =>
-    hKerEq13 ▸ hy ▸ Ideal.subset_span ⟨i, rfl⟩
+    hKerEq ▸ hy ▸ Ideal.subset_span ⟨i, rfl⟩
   have : (⟨a, ha⟩ : RingHom.ker (algebraMap O (ResidueField O))) = ∑ i, r i • ⟨y i, hyk i⟩ := by
     ext
     simp only [AddSubmonoidClass.coe_finsetSum, SetLike.val_smul, smul_eq_mul]
@@ -60,16 +60,16 @@ private theorem maximalIdeal_spanFinrank_le_diff_rank :
   let b := Module.finBasis (ResidueField O) (ResidueField O ⊗[O] Ω[O⁄k])
   choose z hz using fun j => hT.2 (b j)
   choose w hw using fun j => Ideal.toCotangent_surjective _ (z j)
-  have hKerEq13 := ker_residue_eq_maximalIdeal O
+  have hKerEq := ker_residue_eq_maximalIdeal O
   have hSpanMax : Ideal.span (Set.range fun j => (w j : O)) = maximalIdeal O := by
     apply le_antisymm
     · rw [Ideal.span_le]
       rintro _ ⟨j, rfl⟩
-      exact hKerEq13 ▸ (w j).2
+      exact hKerEq ▸ (w j).2
     · refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := maximalIdeal O)
         (IsNoetherian.noetherian _) (maximalIdeal_le_jacobson _) ?_
       intro a ha
-      have ha' : a ∈ RingHom.ker (algebraMap O (ResidueField O)) := hKerEq13 ▸ ha
+      have ha' : a ∈ RingHom.ker (algebraMap O (ResidueField O)) := hKerEq ▸ ha
       set x := kerCotangentToTensor k O (ResidueField O)
         ((RingHom.ker (algebraMap O (ResidueField O))).toCotangent ⟨a, ha'⟩)
       choose μ hμ using fun j => residue_surjective (R := O) (b.repr x j)
@@ -87,7 +87,7 @@ private theorem maximalIdeal_spanFinrank_le_diff_rank :
         rw [map_smul, map_smul, hw j, hz j]
       rw [Ideal.toCotangent_eq] at heq
       have heq2 : a - (↑(∑ j, μ j • w j) : O) ∈ maximalIdeal O ^ 2 := by
-        rw [← hKerEq13]
+        rw [← hKerEq]
         exact heq
       have hsum : (↑(∑ j, μ j • w j) : O) ∈ Ideal.span (Set.range fun j => (w j : O)) := by
         rw [Submodule.coe_sum]
@@ -139,7 +139,7 @@ private theorem regular_params_rank_and_expansion {K : Type} [Field K] [Algebra 
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [algebraMap_smul]
 
-end Auxiliary49
+end Auxiliary
 
 private theorem residue_localization_surjective {A O : Type} [CommRing A] [CommRing O]
     [Algebra A O] (p : Ideal A) [p.IsMaximal] [IsLocalization.AtPrime O p] [IsLocalRing O] :

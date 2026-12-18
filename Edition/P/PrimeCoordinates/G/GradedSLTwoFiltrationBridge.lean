@@ -1,7 +1,7 @@
 /- Reading edition
-Links bounded integer gradings and SL2 actions on submodule systems to graded SL2
-representations, computes scaled filtration steps and box-sum memberships for weight
-projections, and shows point filtrations have zero first moment.
+Builds GradedSLTwoRepresentation from bounded SL2GradedModel via finite unipotent sums
+and extends it to RatFuncSL2Representation when K is infinite. Computes 2n-scaled steps,
+box-sum membership for invariant y.step a, and firstMoment = 0 on pointFiltration.
 -/
 
 module
@@ -31,11 +31,11 @@ section Cells
 variable {G : IntegerGrading M}
 theorem proj_eq_zero_of_notMem_Ico (hG : G.boundedStepSet m) {i : ℤ} (hi : i ∉ Finset.Ico (-(m : ℤ)) m) : G.π i = 0 :=
   hG i (by rw [Finset.mem_Ico] at hi; omega)
-theorem diagComb_eq_sum_Ico (hG : G.boundedStepSet m) (f : ℤ → K) : G.subst_computed_inputs f = ∑ i ∈ Finset.Ico (-(m : ℤ)) m, f i • G.π i := by
+theorem diagComb_eq_sum_Ico (hG : G.boundedStepSet m) (f : ℤ → K) : G.diagonal f = ∑ i ∈ Finset.Ico (-(m : ℤ)) m, f i • G.π i := by
   refine G.ext_mul_proj fun j => ?_
   rw [G.diagonal_mul_proj, Finset.sum_mul, Finset.sum_eq_single j, smul_mul_assoc, G.idem]
   · intro i _ hi
-    rw [smul_mul_assoc, G.trace_zero_on_real_span i j hi, _root_.smul_zero]
+    rw [smul_mul_assoc, G.orthogonal_proj i j hi, _root_.smul_zero]
   · intro hj
     rw [proj_eq_zero_of_notMem_Ico hG hj, mul_zero]
 theorem sum_Ico_proj_apply (hG : G.boundedStepSet m) (x : M.W) : ∑ i ∈ Finset.Ico (-(m : ℤ)) m, (G.π i).1 x = x := by
@@ -48,7 +48,7 @@ theorem proj_apply_eq_zero_of_mem_upperTail {i j : ℤ} (h : i < j) {x : M.W} (h
     rw [G.endoMap_upperTail]
     refine iSup₂_le fun l hl => le_of_to_submodule_le fun y hy => ?_
     obtain ⟨y', -, rfl⟩ := mem_to_submodule_map_iff.1 hy
-    rw [G.trace_zero_on_real_span i l (by omega)]
+    rw [G.orthogonal_proj i l (by omega)]
     exact zero_mem _
   exact congrFun (show (fun _ : Unit => (G.π i).1 x) = 0 from toSubmodule_mono this (mem_to_submodule_map_iff.2 ⟨x, hx, rfl⟩)) ()
 theorem two_mul_smul_filtration_step {n : ℕ} (hn : n ≠ 0) (a : ℝ) :
@@ -82,7 +82,7 @@ include hS
 theorem u_eq_sum_pow_smul (α : K) : S.u α = ∑ l ∈ Finset.range (2 * m + 1), α ^ l • S.U l := by
   refine S.toIntegerGrading.ext_mul_proj fun j => S.toIntegerGrading.ext_proj_mul fun i => ?_
   have off (l : ℕ) (h : i + l ≠ j) : S.π i * (α ^ l • S.U l * S.π j) = 0 := by
-    rw [smul_mul_assoc, mul_smul_comm, ← mul_assoc, S.proj_mul_U, mul_assoc, S.trace_zero_on_real_span _ _ h, mul_zero, _root_.smul_zero]
+    rw [smul_mul_assoc, mul_smul_comm, ← mul_assoc, S.proj_mul_U, mul_assoc, S.orthogonal_proj _ _ h, mul_zero, _root_.smul_zero]
   rw [Finset.sum_mul, Finset.mul_sum, ← mul_assoc]
   rcases lt_or_ge j i with h | h
   · rw [S.proj_u_proj_zero_of_gt α i j h, Finset.sum_eq_zero fun l _ => off l (by omega)]
@@ -97,7 +97,7 @@ theorem u_eq_sum_pow_smul (α : K) : S.u α = ∑ l ∈ Finset.range (2 * m + 1)
 theorem v_eq_sum_V (β : K) : S.v β = ∑ l ∈ Finset.range (2 * m + 1), β ^ l • S.V l := by
   refine S.toIntegerGrading.ext_mul_proj fun j => S.toIntegerGrading.ext_proj_mul fun i => ?_
   have off (l : ℕ) (h : i ≠ j + l) : S.π i * (β ^ l • S.V l * S.π j) = 0 := by
-    rw [smul_mul_assoc, mul_smul_comm, ← S.proj_add_mul_V, ← mul_assoc, S.trace_zero_on_real_span _ _ h, zero_mul, _root_.smul_zero]
+    rw [smul_mul_assoc, mul_smul_comm, ← S.proj_add_mul_V, ← mul_assoc, S.orthogonal_proj _ _ h, zero_mul, _root_.smul_zero]
   rw [Finset.sum_mul, Finset.mul_sum, ← mul_assoc]
   rcases lt_or_ge i j with h | h
   · rw [S.proj_v_proj_zero_of_lt β i j h, Finset.sum_eq_zero fun l _ => off l (by omega)]
@@ -121,26 +121,26 @@ def toGradedSLTwoRep (hS : S.toIntegerGrading.boundedStepSet m) : GradedSLTwoRep
   rho_upper_unipotent β := (congrArg Subtype.val ((S.rho_upper_unipotent β).trans (v_eq_sum_V hS β))).trans (by simp)
   rho_diagonal_torus t := (congrArg Subtype.val ((S.rho_diagonal_torus t).trans (diagComb_eq_sum_Ico hS _))).trans (by simp)
 
-theorem exists_measurable_rep [Infinite K] (hS : S.toIntegerGrading.boundedStepSet m) : ∃ R : DegreeCompatible K M.W m, R.toGradedSLTwoRepresentation = toGradedSLTwoRep S hS := by
-  obtain ⟨ϱ, h₁, h₂, h₃, h₄, h₅⟩ := (toGradedSLTwoRep S hS).exists_graded_extension_with_bounds
-  exact ⟨⟨toGradedSLTwoRep S hS, fun i => congrArg Subtype.val (S.idem i), fun i j h => congrArg Subtype.val (S.trace_zero_on_real_span i j h),
+theorem exists_ratFuncSL2Rep [Infinite K] (hS : S.toIntegerGrading.boundedStepSet m) : ∃ R : RatFuncSL2Representation K M.W m, R.toGradedSLTwoRepresentation = toGradedSLTwoRep S hS := by
+  obtain ⟨ϱ, h₁, h₂, h₃, h₄, h₅⟩ := (toGradedSLTwoRep S hS).exists_baseChange_hom
+  exact ⟨⟨toGradedSLTwoRep S hS, fun i => congrArg Subtype.val (S.idem i), fun i j h => congrArg Subtype.val (S.orthogonal_proj i j h),
     fun i hi => congrArg Subtype.val (proj_eq_zero_of_notMem_Ico hS hi), fun i l => congrArg Subtype.val (S.proj_add_mul_V i l),
     ϱ, h₁, h₂, h₃, h₄, h₅⟩, rfl⟩
 
-theorem stable_to_submodule (hS : S.toIntegerGrading.boundedStepSet m) {T : M.Sub Unit} (hT : S.BoundedTensorSublattice T) : (toGradedSLTwoRep S hS).BoundedTensorSublattice (toSubmodule2 T) :=
+theorem stable_to_submodule (hS : S.toIntegerGrading.boundedStepSet m) {T : M.Sub Unit} (hT : S.IsStableUnderGradedShifts T) : (toGradedSLTwoRep S hS).IsUnipotentInvariant (toSubmodule2 T) :=
   fun l => ⟨stab_iff_unitSubmodule.1 (hT.2 l).1, stab_iff_unitSubmodule.1 (hT.2 l).2⟩
 
-theorem action_proj_mem_box_step (g : SpecialLinearGroup (Fin 2) K) (n : ℕ) {y : M.F} {a : ℝ} (hy : S.BoundedTensorSublattice (y.step a)) (i : ℤ)
+theorem action_proj_mem_box_step (g : SpecialLinearGroup (Fin 2) K) (n : ℕ) {y : M.F} {a : ℝ} (hy : S.IsStableUnderGradedShifts (y.step a)) (i : ℤ)
     {x : M.W} (hx : x ∈ toSubmodule2 (y.step a)) : (S.ρ g).1.1 ((S.π i).1 x) ∈
       toSubmodule2 ((((2 * n : ℕ) : ℝ≥0) • unitAction (S.ρ g) S.toIntegerGrading.filtration ⊞₂ y).step (n * (2 * i + 1) + a)) := by
   refine toSubmodule_mono (Filtration2.inf_step_le_box_step_add _ _ _ _) ⟨?_, stab_iff_unitSubmodule.1 (S.stab_of_invariant hy g) _ (stab_iff_unitSubmodule.1 (hy.1 i) x hx)⟩
   rw [← unitAction_smul, unitAction_step]
   exact mem_to_submodule_map_iff.2 ⟨_, proj_mem_scaled_filtration_step n i x, rfl⟩
 
-theorem firstMoment_unitAction (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x : M.F) : (unitAction u x).mean2 = x.mean2 := by
-  rw [unitAction, FiniteRankModel.mapFiltration, Filtration2.degree_map2]
-theorem firstMoment_pointFiltration (s : OnePoint K) : (S.pointFiltration s).mean2 = 0 := by
-  have h : S.toIntegerGrading.filtration.mean2 + S.toIntegerGrading.w'.mean2 = 0 := by rw [← Filtration2.degree_box, S.toIntegerGrading.isOpposite_filtrations, Filtration2.first_moment_eq_zero2]
+theorem firstMoment_unitAction (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x : M.F) : (unitAction u x).firstMoment = x.firstMoment := by
+  rw [unitAction, FiniteRankModel.mapFiltration, Filtration2.firstMoment_map2]
+theorem firstMoment_pointFiltration (s : OnePoint K) : (S.pointFiltration s).firstMoment = 0 := by
+  have h : S.toIntegerGrading.filtration.firstMoment + S.toIntegerGrading.w'.firstMoment = 0 := by rw [← Filtration2.firstMoment_box, S.toIntegerGrading.isOpposite_filtrations, Filtration2.first_moment_eq_zero2]
   rw [← S.projective_filtration_infty, SL2GradedModel.pointFiltration, firstMoment_unitAction] at h
   rw [SL2GradedModel.pointFiltration, firstMoment_unitAction]
   linarith

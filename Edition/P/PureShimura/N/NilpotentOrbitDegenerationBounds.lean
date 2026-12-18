@@ -9,7 +9,7 @@ import P.PureShimura.A.AutomorphicFormGrowthInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.N.hBound6
+namespace PureShimura2.N.NilpotentOrbitDegeneration
 open Matrix Complex Filter Topology PureShimura2.L
 open NormedSpace (exp)
 variable {D : Datum2} {m : ℕ} (N : Fin m → Vec2 D.n ℤ)
@@ -46,10 +46,10 @@ theorem stabilizer_proj_eq_of_cond_indep (i j k : Fin m) : ad D.L ℤ (N i) *ᵥ
   exact ⟨funext fun p => Int.cast_eq_zero.1 (((Int.castRingHom ℝ).map_mulVec _ _ p).trans (congrFun a p)),
     Matrix.ext fun p q => (Int.cast_eq_zero (α := ℝ)).1 (congrFun (congrFun b p) q)⟩
 
-variable {B : ℝ} (hRelation3 : ∀ x ∈ D.X, ∀ Y ∈ A.ArithmeticComputability (killingBilin D) (twistTerm D x₀) x₀ w 0, ∃ y, D.shift_invariant_of_le (I • permutationTags Y) x y ∧
+variable {B : ℝ} (hRelation3 : ∀ x ∈ D.X, ∀ Y ∈ A.ArithmeticComputability (killingBilin D) (twistTerm D x₀) x₀ w 0, ∃ y, D.IsAdjointDomainShift (I • permutationTags Y) x y ∧
   A.cartanInnerProduct (killingBilin D) (twistTerm D x) (y + (2 : ℝ)⁻¹ • Y) (y + (2 : ℝ)⁻¹ • Y) ≤ B)
 include hRelation3
-theorem scaled_adjoint_product_nonneg (ev : MatrixExpFacts) (z : Fin m → ℂ) (h : ∀ j, 0 ≤ (z j).im) : ∀ x ∈ D.X, ∃ y, D.shift_invariant_of_le (∑ j, z j • fun i => (N j i : ℂ)) x y := by
+theorem scaled_adjoint_product_nonneg (ev : MatrixExpFacts) (z : Fin m → ℂ) (h : ∀ j, 0 ≤ (z j).im) : ∀ x ∈ D.X, ∃ y, D.IsAdjointDomainShift (∑ j, z j • fun i => (N j i : ℂ)) x y := by
   intro x hx
   have a : ∑ j, (z j).re • countable_algebraicClosure_rat (matrixCentralizer (N j)) ∈ A.ev w 2 := sum_mem fun j _ => Submodule.smul_mem _ _ (hN j).1
   have b := A.cone_sum_nonneg hN h
@@ -67,7 +67,7 @@ theorem scaled_adjoint_product_nonneg (ev : MatrixExpFacts) (z : Fin m → ℂ) 
   exact ⟨_, this⟩
 
 theorem rowSchedule (idealUnit : domainAutomorphismProperties) (hFinite37 : AlgebraicDerivativeBounds) {K : Set (Vec2 D.n ℝ)} (cp : IsCompact K ∧ K ⊆ D.X) : ∃ B : ℝ, ∀ t : Fin m → ℝ, (∀ j, 0 ≤ t j) →
-    ∀ x ∈ K, ∀ y, D.shift_invariant_of_le (∑ j, (I * t j) • fun i => (N j i : ℂ)) x y → ‖y + ∑ j, (t j / 2) • fun i => (N j i : ℝ)‖ ≤ B := by
+    ∀ x ∈ K, ∀ y, D.IsAdjointDomainShift (∑ j, (I * t j) • fun i => (N j i : ℂ)) x y → ‖y + ∑ j, (t j / 2) • fun i => (N j i : ℝ)‖ ≤ B := by
   obtain ⟨c, c0, hc⟩ := hFinite37 D K cp.2 cp.1
   refine ⟨√(B / c), fun t h x hx y k => (le_abs_self _).trans (Real.abs_le_sqrt ((le_div_iff₀' c0).2 ((hc x hx _).trans ?_)))⟩
   have b := A.cone_sum_nonneg hN h
@@ -87,11 +87,11 @@ theorem degeneration_estimate_of_inputs (s2 : Siegel2.WeightedMaximum) (idealUni
   obtain ⟨bs, χ, C, hBsSpec, h0, hCSpec⟩ := reduce2 s2 P c0
   obtain ⟨x₀, E, w, r, V, s, O, B, m0, z0, T, hTSpec, hReductionCondition, v0, vr, hVSpec, hs, hRelation3, fin⟩ := M.exists_reduction_data bs 𝒰 c0 h0 (S := project2 U) (realSpan_isSub hCoverCondition.2.1)
     (ad_mulVec_mem_of_generators hCoverCondition.2.2) (h.mono fun y k => ⟨k.1.1, k.1.2, hCSpec y k.2⟩) R hBsSpec
-  obtain ⟨p1, p2, hLeftSpec, hRightSpec⟩ := T.admissible_of_choice (M.cartanDecompositionPoint x₀ m0) rfl hTSpec
-  have cp : IsCompact (D.scheme_bound_of_auxiliary_inputs U y₁ ∩ Metric.closedBall x₀ 1) ∧ D.scheme_bound_of_auxiliary_inputs U y₁ ∩ Metric.closedBall x₀ 1 ⊆ D.X :=
+  obtain ⟨p1, p2, hLeftSpec, hRightSpec⟩ := T.half_ad_spec (M.cartanDecompositionPoint x₀ m0) rfl hTSpec
+  have cp : IsCompact (D.subspaceSlice U y₁ ∩ Metric.closedBall x₀ 1) ∧ D.subspaceSlice U y₁ ∩ Metric.closedBall x₀ 1 ⊆ D.X :=
     ⟨(isCompact_closedBall x₀ 1).inter_left (M.cl.inter ((project2 U).closed_of_finiteDimensional.preimage
       (continuous_sub_right y₁))), fun _ k => k.1.1⟩
-  have k : ∀ U', U ≤ U' → ∃ a : D.NilpotentConeData, a.K = D.scheme_bound_of_auxiliary_inputs U y₁ ∩ Metric.closedBall x₀ 1 ∧ ∃ (k : Fin a.m → ℕ)
+  have k : ∀ U', U ≤ U' → ∃ a : D.NilpotentConeData, a.K = D.subspaceSlice U y₁ ∩ Metric.closedBall x₀ 1 ∧ ∃ (k : Fin a.m → ℕ)
       (c : Fin a.m → Vec2 D.n ℝ →ₗ[ℝ] ℝ), (∀ j, matrixCentralizer (a.N j) ∈ U' ∧ countable_algebraicClosure_rat (matrixCentralizer (a.N j)) ∈ A.ev w 2) ∧
       (∀ j, k j < r ∧ 0 < c j (s (k j)) ∧ ∀ v ∈ V (k j) ⊓ project2 U', c j v = 0) ∧
       ∀ v ∈ V r ⊓ project2 U', v = ∑ j, c j v • countable_algebraicClosure_rat (matrixCentralizer (a.N j)) := fun U' le => by
@@ -122,4 +122,4 @@ theorem degeneration_estimate_of_inputs (s2 : Siegel2.WeightedMaximum) (idealUni
   · rw [Datum2.NilpotentConeData.coordVal, isAutomorphism_of_congruence, ← a3 Y u4]
     exact hFinalCondition
 
-end PureShimura2.N.hBound6
+end PureShimura2.N.NilpotentOrbitDegeneration

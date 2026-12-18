@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that every compatible order on a submodule system is realized by a homomorphism onto
-another system that is surjective on each level and reflects inclusion exactly.
+Re-exports the realization of a compatible order on a submodule model as the
+pullback of inclusion along a homomorphism surjective at every finite level.
 -/
 
 module

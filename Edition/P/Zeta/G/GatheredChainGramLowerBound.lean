@@ -24,7 +24,7 @@ theorem gatheredChain_gram_lower_bound (hH : Quantitative2.BandApproximantExists
       E.IsBoundedIncrementSequence m r F → ∀ hExtension6 : ℕ, cF ≤ hExtension6 → ∀ (K : GluedChainSetup E m r F hExtension6) (j : Fin 2)
       (A : SampleDomain → ResidueVector E.w.D E.top), Uniform2 A →
       prob (fun ω => E.w.galoisIntegerLift 1 A ω ≠
-        E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) ω) ≤ E.sc.τ / 4 →
+        E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.largeRecursionAtLevel 0 ω)) ω) ≤ E.sc.τ / 4 →
       totalCrossEnergy m (E.weightLevelSet (F r)) (E.weightLevelSet (F r)) - (E.Z ^ k)⁻¹ ≤
         pairing2 (E.S.reduce2 (gatheredChainSum E.ℛ K.G K.C.weight3)) (E.restrictedGather (E.weightLevelSet (F r)) E.top A) := by
   intro k

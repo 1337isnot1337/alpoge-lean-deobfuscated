@@ -1,7 +1,9 @@
 /- Reading edition
 Analyzes frozen coordinate equations whose Jacobian determinant is nonzero under
-regularity, then combines the derivative formula and membership descent to obtain a
-nonvanishing multiplier placing vanishing polynomials in the Witt component ideal.
+regularity and the Witt coordinate formula. Combines that formula with membership descent
+to obtain a nonvanishing multiplier for a vanishing polynomial, then proves the generic
+lifting reduction.
+Warning: `hRhoBound2` is the base change of the equation family, not a bound.
 -/
 
 module
@@ -13,7 +15,7 @@ public import P.Vojta.W.WeightedPerturbationIdealsAndEvaluationPart2
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open ArithmeticCore.V.FourPointHypotheses.GenericWittApproximation
 
@@ -27,7 +29,7 @@ private def specializedCoordEquation (T : Finset ι) (ρ : ι → MvPolynomial �
   else partialSpecialization T x (coordPoly (m := m) ρ v.1.1 v.1.2)
 
 omit [Fact p.Prime] in
-private theorem eval_partial_specialization (T : Finset ι) (x : CoordinateFamily p ι Ω) (q : JetCoeffIndex K (m + 1) ι) :
+private theorem eval_partial_specialization (T : Finset ι) (x : CoordinateFamily p ι Ω) (q : UniformCoordPolynomial K (m + 1) ι) :
     eval (wittCoord x) (partialSpecialization T x q) = ev K (fun _ : ι => m + 1) x q := by
   induction q using MvPolynomial.induction_on with
   | C c => simp [partialSpecialization, ev, MvPolynomial.algebraMap_apply]
@@ -46,7 +48,7 @@ private theorem partial_specialization_X (T : Finset ι) (x : CoordinateFamily p
 
 omit [Fact p.Prime] in
 private theorem pderiv_partial_specialization_of_mem (T : Finset ι) (x : CoordinateFamily p ι Ω)
-    (q : JetCoeffIndex K (m + 1) ι) {w : CoordIndex fun _ : ι => m + 1} (hw : w.1.1 ∈ T) :
+    (q : UniformCoordPolynomial K (m + 1) ι) {w : CoordIndex fun _ : ι => m + 1} (hw : w.1.1 ∈ T) :
     pderiv w (partialSpecialization T x q) = 0 := by
   induction q using MvPolynomial.induction_on with
   | C c => simp [partialSpecialization, MvPolynomial.algebraMap_apply]
@@ -60,7 +62,7 @@ private theorem pderiv_partial_specialization_of_mem (T : Finset ι) (x : Coordi
 
 omit [Fact p.Prime] in
 private theorem pderiv_partial_specialization_of_not_mem (T : Finset ι) (x : CoordinateFamily p ι Ω)
-    (q : JetCoeffIndex K (m + 1) ι) {w : CoordIndex fun _ : ι => m + 1} (hw : w.1.1 ∉ T) :
+    (q : UniformCoordPolynomial K (m + 1) ι) {w : CoordIndex fun _ : ι => m + 1} (hw : w.1.1 ∉ T) :
     pderiv w (partialSpecialization T x q) = partialSpecialization T x (pderiv w q) := by
   induction q using MvPolynomial.induction_on with
   | C c => simp [partialSpecialization, MvPolynomial.algebraMap_apply]
@@ -98,7 +100,7 @@ private theorem pderiv_coord_poly_eq_zero_of_lt (ρ : ι → MvPolynomial ι (Wi
     {j : ℕ} (w : CoordIndex fun _ : ι => m + 1) (h : j < w.1.2) :
     pderiv w (coordPoly (m := m) ρ i j) = 0 := by
   classical
-  set ψ : JetCoeffIndex K (m + 1) ι →ₐ[K] JetCoeffIndex K (m + 1) ι := aeval fun u => if u = w then 0 else X u
+  set ψ : UniformCoordPolynomial K (m + 1) ι →ₐ[K] UniformCoordPolynomial K (m + 1) ι := aeval fun u => if u = w then 0 else X u
   have hψ : ∀ q, pderiv w (ψ q) = 0 := by
     intro q
     induction q using MvPolynomial.induction_on with
@@ -140,7 +142,7 @@ private theorem pderiv_coord_poly_eq_zero_of_lt (ρ : ι → MvPolynomial ι (Wi
   rw [← hfix, hψ]
 
 private theorem specialized_coord_jacobian_det_ne_zero [CharP K p] [Fintype ι] [Fintype (CoordIndex fun _ : ι => m + 1)]
-    [DecidableEq (CoordIndex fun _ : ι => m + 1)] (hWittEstimate : wittFamilyCoordinateStatement)
+    [DecidableEq (CoordIndex fun _ : ι => m + 1)] (hWittCoordFormula : wittFamilyCoordinateStatement)
     (T : Finset ι) (ρ : ι → MvPolynomial ι (WittVector p K))
     (x : CoordinateFamily p ι Ω)
     (hRegularSystem2 : IsRegularSystemAt T (fun i => (ρ i).map WittVector.constantCoeff) (fun l => (x l).coeff 0)) :
@@ -177,16 +179,16 @@ private theorem specialized_coord_jacobian_det_ne_zero [CharP K p] [Fintype ι] 
         rw [pderiv_coord_poly_eq_zero_of_lt ρ v.1.1 w this, map_zero]
   rw [hbt.det, Finset.prod_ne_zero_iff]
   intro k hk
-  let subMatrix : Matrix {l // l ∉ T} {l // l ∉ T} Ω := Matrix.of fun i l =>
+  let constantCoeffJacobian : Matrix {l // l ∉ T} {l // l ∉ T} Ω := Matrix.of fun i l =>
     aeval (fun l => (x l).coeff 0) (pderiv l.1 ((ρ i.1).map WittVector.constantCoeff))
-  have hDetNe : subMatrix.det ≠ 0 := by
+  have hDetNe : constantCoeffJacobian.det ≠ 0 := by
     intro h0
     obtain ⟨u, hu, hu0⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
     apply hu
     have := hRegularSystem2.2 (fun l => if h : l ∈ T then 0 else u ⟨l, h⟩) (fun l hl => by simp [hl])
       (fun i hi => by
         have e := congrFun hu0 ⟨i, hi⟩
-        simp only [Matrix.mulVec, dotProduct, subMatrix, Matrix.of_apply, Pi.zero_apply] at e
+        simp only [Matrix.mulVec, dotProduct, constantCoeffJacobian, Matrix.of_apply, Pi.zero_apply] at e
         rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ T)]
         rw [Finset.sum_eq_zero (fun l _ => by simp [l.2]), zero_add, ← e]
         refine Finset.sum_congr rfl fun l _ => ?_
@@ -220,7 +222,7 @@ private theorem specialized_coord_jacobian_det_ne_zero [CharP K p] [Fintype ι] 
         left_inv := fun v => Subtype.ext (Subtype.ext (Prod.ext rfl (hWitness v).2.symm))
         right_inv := fun l => rfl }
     have : ExpChar Ω p := ExpChar.prime (Fact.out)
-    have hq : M.toSquareBlock b (b v₀) = (subMatrix.map (iterateFrobenius Ω p L)).submatrix e e := by
+    have hq : M.toSquareBlock b (b v₀) = (constantCoeffJacobian.map (iterateFrobenius Ω p L)).submatrix e e := by
       ext v w
       simp only [Matrix.toSquareBlock_def, Matrix.of_apply, Matrix.submatrix_apply,
         Matrix.map_apply, iterateFrobenius_def]
@@ -229,21 +231,21 @@ private theorem specialized_coord_jacobian_det_ne_zero [CharP K p] [Fintype ι] 
       obtain ⟨⟨⟨l, j'⟩, hj'⟩, hwb⟩ := w
       obtain rfl : j = L := (hWitness ⟨_, hvb⟩).2
       obtain rfl : j' = L := (hWitness ⟨_, hwb⟩).2
-      exact hWittEstimate p m K Ω ι ρ x i l _ hj
+      exact hWittCoordFormula p m K Ω ι ρ x i l _ hj
     rw [hq, Matrix.det_submatrix_equiv_self,
-      show subMatrix.map (iterateFrobenius Ω p L) = (iterateFrobenius Ω p L).mapMatrix subMatrix from rfl,
+      show constantCoeffJacobian.map (iterateFrobenius Ω p L) = (iterateFrobenius Ω p L).mapMatrix constantCoeffJacobian from rfl,
       ← RingHom.map_det]
     exact fun h => hDetNe ((iterateFrobenius Ω p L).injective (by rw [h, map_zero]))
 
 omit [DecidableEq ι] in
-private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] (hWittEstimate : wittFamilyCoordinateStatement)
-    (hRegularityEstimate : WittLiftStatement) (T : Finset ι)
+private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] (hWittCoordFormula : wittFamilyCoordinateStatement)
+    (hWittLift : WittLiftStatement) (T : Finset ι)
     (ρ : ι → MvPolynomial ι (WittVector p K)) (x : CoordinateFamily p ι Ω)
     (hHighZero : ∀ i ∉ T, WittCoeffAgreement (m + 1) (evalWittPolynomial p K x (ρ i)) 0)
     (hRegularSystem2 : IsRegularSystemAt T (fun i => (ρ i).map WittVector.constantCoeff) (fun l => (x l).coeff 0))
     (hInj : Function.Injective (ev K (fun _ : T => m + 1) fun l => x l))
-    (f : JetCoeffIndex K (m + 1) ι) (hf : ev K (fun _ : ι => m + 1) x f = 0) :
-    ∃ s : JetCoeffIndex K (m + 1) ι, ev K (fun _ : ι => m + 1) x s ≠ 0 ∧ s * f ∈ Ideal.span
+    (f : UniformCoordPolynomial K (m + 1) ι) (hf : ev K (fun _ : ι => m + 1) x f = 0) :
+    ∃ s : UniformCoordPolynomial K (m + 1) ι, ev K (fun _ : ι => m + 1) x s ≠ 0 ∧ s * f ∈ Ideal.span
       {g | ∃ i ∉ T, ∃ j < m + 1,
         g = (evalWittPolynomial p K (wittVariables p (fun _ : ι => m + 1) K) (ρ i)).coeff j} := by
   classical
@@ -261,10 +263,10 @@ private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] 
       · simp
       · rw [eval_partial_specialization, coordPoly, ev_coeff_evalWittPolynomial_wittVariables x (ρ v.1.1) v.2]
         simpa using hHighZero v.1.1 h v.1.2 v.2)
-    (specialized_coord_jacobian_det_ne_zero hWittEstimate T ρ x hRegularSystem2)
+    (specialized_coord_jacobian_det_ne_zero hWittCoordFormula T ρ x hRegularSystem2)
   set σ : MvPolynomial V Ω →ₐ[Ω] MvPolynomial V Ω :=
     aeval fun v => if v.1.1 ∈ T then C (wittCoord (m := m) x v) else X v
-  have hSigmaFix : ∀ q : JetCoeffIndex K (m + 1) ι, σ (partialSpecialization T x q) = partialSpecialization T x q := by
+  have hSigmaFix : ∀ q : UniformCoordPolynomial K (m + 1) ι, σ (partialSpecialization T x q) = partialSpecialization T x q := by
     intro q
     induction q using MvPolynomial.induction_on with
     | C c => simp [partialSpecialization, MvPolynomial.algebraMap_apply, σ]
@@ -284,7 +286,7 @@ private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] 
       congr 1
       simp only [aeval_X, σ]
       split_ifs <;> simp
-  refine hRegularityEstimate p m K Ω ι T x hInj G f (σ s₀) (by rwa [hEvalSigma]) ?_
+  refine hWittLift p m K Ω ι T x hInj G f (σ s₀) (by rwa [hEvalSigma]) ?_
   have h1 := hmul (partialSpecialization T x f) (by rw [eval_partial_specialization, hf])
   have h2 : σ (s₀ * partialSpecialization T x f) ∈ Ideal.map σ (Ideal.span (Set.range
       (specializedCoordEquation (m := m) T ρ x))) := Ideal.mem_map_of_mem _ h1
@@ -300,7 +302,7 @@ private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] 
 end Key
 
 theorem generic_lifting_reduction_holds : GenericLiftingReduction := by
-  intro hWittEstimate hRegularityEstimate hG p _ m K Ω ι κ _ _ _ _ _ _ T ρ x J hHighZero hRegularSystem2 hInj hAux t
+  intro hWittCoordFormula hWittLift hG p _ m K Ω ι κ _ _ _ _ _ _ T ρ x J hHighZero hRegularSystem2 hInj hAux t
   classical
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap K Ω).injective p
   set ρ' : ι → MvPolynomial ι (WittVector p Ω) :=
@@ -326,7 +328,7 @@ theorem generic_lifting_reduction_holds : GenericLiftingReduction := by
     simpa [ρ', MvPolynomial.pderiv_map, MvPolynomial.eval_map, evalWittPolynomial] using hAux i hi k
   obtain ⟨x', hXPrime, hXPrimeSpec⟩ := hG p m t Ω ι κ T ρ' x J h1 h2 h3
   refine ⟨x', hXPrime, fun f hf => ?_⟩
-  obtain ⟨s, hs, hSSpec⟩ := exists_multiplier_mem_witt_coord_ideal hWittEstimate hRegularityEstimate T ρ x hHighZero hRegularSystem2 hInj f hf
+  obtain ⟨s, hs, hSSpec⟩ := exists_multiplier_mem_witt_coord_ideal hWittCoordFormula hWittLift T ρ x hHighZero hRegularSystem2 hInj f hf
   have hle : Ideal.span {g | ∃ i ∉ T, ∃ j < m + 1,
       g = (evalWittPolynomial p K (wittVariables p (fun _ : ι => m + 1) K) (ρ i)).coeff j} ≤
       (perturbationWeightIdeal (p := p) (m := m) t).comap (ev K (fun _ : ι => m + 1) x').toRingHom := by

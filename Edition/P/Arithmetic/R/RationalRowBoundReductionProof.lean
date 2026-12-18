@@ -115,7 +115,7 @@ theorem rational_row_bound_reduction : RationalRowBoundReduction := by
   obtain ⟨e, he, hp⟩ := free X E Φ _ J hd₁ (ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.few_optimal_mono2 hf hg₁) hJSpec
   have hE := total_nonneg E
   have happ : ∀ (k : Fin X.m) (w : Option Nat.Primes), ∃ c : Fin X.s → ℚ, ∀ φ : Φ,
-      placeNorm w (t k * X.row A.shiftDerivation φ (Fin.castAdd X.s k) + ∑ a, c a * (e *ᵥ X.row X.D φ) a) ≤
+      placeNorm w (t k * X.row A.basisOfQDerivations φ (Fin.castAdd X.s k) + ∑ a, c a * (e *ᵥ X.row X.D φ) a) ≤
         bound (mass2 E + J / (((4 * g + 2 : ℕ) : ℝ) + 1)) w := by
     intro k w
     obtain ⟨c', hc'⟩ := hc k w
@@ -124,13 +124,13 @@ theorem rational_row_bound_reduction : RationalRowBoundReduction := by
     exact (hc' φ (hmem φ φ.2)).trans
       (ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.GaussianRayAgreement.bound_mono4 (le_add_of_nonneg_left hE) w)
   obtain ⟨c, hcp⟩ := approx Φ (Fin X.m) (Fin X.s) E _ (fun f : Φ => X.z.val f)
-    (fun f => e *ᵥ X.row X.D f) (fun f k => t k * X.row A.shiftDerivation f (Fin.castAdd X.s k)) hp happ
-  have hRowEq : ∀ f : Φ, (fun b => X.row A.shiftDerivation f (Fin.natAdd X.m b)) = X.row X.D f := by
+    (fun f => e *ᵥ X.row X.D f) (fun f k => t k * X.row A.basisOfQDerivations f (Fin.castAdd X.s k)) hp happ
+  have hRowEq : ∀ f : Φ, (fun b => X.row A.basisOfQDerivations f (Fin.natAdd X.m b)) = X.row X.D f := by
     intro f; funext b; simp [GaussianRayAgreement.row, A.vertical]
   refine ⟨_, block_upper_det_ne_zero ht c he, ?_⟩
   have key : (fun f : Φ => reindex finSumFinEquiv finSumFinEquiv
-      (fromBlocks (diagonal t) (Matrix.of c * e) 0 e) *ᵥ X.row A.shiftDerivation f) =
-      fun f : Φ => (Sum.elim (fun k => t k * X.row A.shiftDerivation f (Fin.castAdd X.s k) +
+      (fromBlocks (diagonal t) (Matrix.of c * e) 0 e) *ᵥ X.row A.basisOfQDerivations f) =
+      fun f : Φ => (Sum.elim (fun k => t k * X.row A.basisOfQDerivations f (Fin.castAdd X.s k) +
         ∑ a, c k a * (e *ᵥ X.row X.D f) a) (e *ᵥ X.row X.D f)) ∘ finSumFinEquiv.symm := by
     funext f
     rw [block_upper_mul_vec_eq, hRowEq]

@@ -157,7 +157,7 @@ theorem pairedRow_binaryField_extend (P : Fin r → Fin r → MatrixFamily g ℂ
 theorem scaleFilter (routing_lower_bound : GramDeterminantBounds) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (auxInput6 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) : AdmissibleLocusCharacterization := by
   intro g r b c 𝔥 B L 𝔮 hc ht hj T hT
   obtain ⟨e0, hs, -⟩ := (base_ad_cube_mul_vec g r).1 T hT
-  have hα : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) := (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨1, one_mem _, b, c, hc, rfl⟩
+  have hα : IsLowFixingSymplectic (jacobiBlockMatrix 1 b c) := (((rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨1, one_mem _, b, c, hc, rfl⟩
   have hs' : (hSignSq T - local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (lowerUnit T))).IsSymm := by
     refine hs.sub (IsSymm.map ((hc.map _).add (IsSymm.smul ?_ _)) _)
     simp only [Matrix.IsSymm, scaledBoxBudget, transpose_sub, transpose_mul, transpose_transpose, J_transpose, Matrix.neg_mul,
@@ -171,14 +171,14 @@ theorem scaleFilter (routing_lower_bound : GramDeterminantBounds) (rho_inv_mul_r
   have e2 := (((hAdmissible42 g r _ a1).2.1 𝔥 B L ht).1)
   rw [a2, a3, hEqZero3] at e2
   rw [← e2]
-  have hu : IsUnit (group_compatibility_of_lifts 1 b c).det := SymplecticGroup.symplectic_det hα.1
+  have hu : IsUnit (jacobiBlockMatrix 1 b c).det := SymplecticGroup.symplectic_det hα.1
   constructor
   · intro h
     have hi := (auxInput6 g r _ hα).1
     have := (((auxInput6 g r _ hi).2.2.2 𝔮 (mk true 𝔥 B L) fun A => by
       rw [hj, nonsing_inv_nonsing_inv _ hu, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_nonsing_inv _ hu,
         Matrix.one_mul, Matrix.mul_assoc, mul_nonsing_inv _ hu, Matrix.mul_one]).2.2 T hT).2.1 h
-    rw [← congrArg (rationalSymplecticAction (group_compatibility_of_lifts 1 b c)⁻¹) e1, ← ((hPullData g r _ a1).2.2.2 _ hα).2.2 _ hi, nonsing_inv_mul _ hu,
+    rw [← congrArg (rationalSymplecticAction (jacobiBlockMatrix 1 b c)⁻¹) e1, ← ((hPullData g r _ a1).2.2.2 _ hα).2.2 _ hi, nonsing_inv_mul _ hu,
       ((routing_lower_bound (g + r)).2.2.1 _).1] at this
     exact this
   · intro h

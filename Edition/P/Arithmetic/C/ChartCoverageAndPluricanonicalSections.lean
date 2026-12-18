@@ -172,7 +172,7 @@ theorem Core.chart_zero_attains_divisor_bound (h : Core x) (hc : σ.PlaneChartCo
   rw [hEqS, σ.sectionWeight] at hcAux
   unfold AttainsDivisorBound
   rw [hcAux]
-  have hcProp := hc.importedPlaneHeightTheorem c
+  have hcProp := hc.isPlaneModel c
   have hx := hP.1
   have hy := valuation_root_le_one_of_monic P hcProp.monic hcProp.aeval_eq_zero hx
   obtain ⟨q, hq⟩ := h.unit c

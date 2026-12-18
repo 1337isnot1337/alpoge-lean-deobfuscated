@@ -13,18 +13,18 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix Siegel2
-open hPowDiv2 (symplecticTrace Db AuxiliaryPolynomialExistence4 boundedSymplecticBasisChange)
+open SubdataAndModularForms (symplecticTrace Db AuxiliaryPolynomialExistence4 boundedSymplecticBasisChange)
 variable {κ ι ν μ R R' : Type} [Fintype κ] [DecidableEq κ] [Fintype ι] [CommRing R] [CommRing R'] {g g' m N N' : ℕ}
 section
 variable {Ψ M M' A A' E E' : Matrix κ κ R} {S T : Matrix (SymplecticIndex g) κ R} {S' T' : Matrix κ (SymplecticIndex g) R} {φ φ' : MatrixFamily g R}
-variable (F : hFLe3 Ψ E S S') (F' : hFLe3 Ψ E' T T')
+variable (F : SymplecticSplitting Ψ E S S') (F' : SymplecticSplitting Ψ E' T T')
 include F
 include F'
 end
 theorem symplectic_splitting_height_bound (h : boundedSymplecticBasisChange) (m : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition m) (PureShimuraBounds2.WeightedTensor.affineLineGrading 9) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ (ψ e : SquareMatrix m ℚ) g g' B, ψᵀ = -ψ → ψ.det ≠ 0 → Db B ψ → Db B ψ⁻¹ → Db B e → e * e = e →
-    coordIndex5 ψ e e → e.rank = 2 * g → ∃ S S', hFLe3 (g := g + g') (fromBlocks ψ 0 0 (-J (Fin g') ℚ)) (fromBlocks e 0 0 1) S S' ∧
+    coordIndex5 ψ e e → e.rank = 2 * g → ∃ S S', SymplecticSplitting (g := g + g') (fromBlocks ψ 0 0 (-J (Fin g') ℚ)) (fromBlocks e 0 0 1) S S' ∧
       Db ((B + 2) ^ c) S ∧ Db ((B + 2) ^ c) S' := (h m).imp_of_const fun c h ψ e g g' B s d b b' b'' i j r => by
   obtain ⟨σ, σ', a1, a2, a3, hSigmaSpec, hOtherSigmaSpec⟩ := h (-ψ) e g B (by rw [transpose_neg, s]) (s ▸ (det_transpose ψ).trans_ne d)
     (b.imp fun _ k => ⟨k.1, k.2.1, fun i j => k.2.2 i j⟩)
@@ -52,4 +52,4 @@ theorem symplectic_splitting_height_bound (h : boundedSymplecticBasisChange) (m 
     exact congrArg (submatrix · P id) l1
   · rw [hJBlockDecomp, transpose_submatrix, submatrix_mul_equiv]
     exact congrArg (submatrix · id P) hBlockTransposeMulJ
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

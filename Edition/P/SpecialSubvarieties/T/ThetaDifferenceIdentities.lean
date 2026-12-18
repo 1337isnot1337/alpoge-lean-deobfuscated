@@ -12,9 +12,9 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval)
-open GrowthBounds (ContainsSpecialLinear2 slotDegree)
+open GrowthBounds (ScaleAtLeast65536 slotDegree)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
-open MixedShimura2.Special2 (ComplexSubfield weights5 eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
+open MixedShimura2.Special2 (ComplexSubfield weights5 thetaCharAtLevel thetaRatioDirectionalDeriv thetaDirectionalDerivLogDeriv)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (BoundedDyadicPoly permutationTags)
 
@@ -27,7 +27,7 @@ section
 variable {g r M N : ℕ} {k : ComplexSubfield} {X α : Type} [Fintype X] [Fintype α] {D : KernelTestBounds g r M k X α} {δ : D.tailIndices → k} {Δ : CoordinateFamily (g + r)}
 
 theorem KernelTestBounds.withinBounds.coe_thetaDiff_eq (ok : D.withinBounds N) (t : D.IsCompatibleTangentLift δ Δ) (φ : D.Φ → k) (c : NonvanishingCoordinateChoice M D.T) (χ : X) : (D.correctedLogDerivative δ φ c χ : ℂ) = φ (c, χ) -
-    ∑ o, D.e χ o * (two_pow_d_le_D M (tau2 D.T) (c.1 o) (localLift D.T o) (localLift Δ o) - two_pow_d_le_D M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o)) := by
+    ∑ o, D.e χ o * (thetaDirectionalDerivLogDeriv M (tau2 D.T) (c.1 o) (localLift D.T o) (localLift Δ o) - thetaDirectionalDerivLogDeriv M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o)) := by
   refine congrArg ((φ (c, χ) : ℂ) - ·) ((map_sum (algebraMap k ℂ) _ _).trans (Finset.sum_congr rfl fun o _ => ?_))
   rw [map_mul, map_intCast, (ok.aevalTower_aeval_scaled _ _ (localLift Δ o) (ok.thetaValue_ne_zero c o)).2, ← funext (ok.coe_linearForm_eq_thetaDeriv t o), ← funext (ok.hCoordOrOne c o),
     ← ok.coe_coordVector_eq, ← MvPolynomial.aeval_algebraMap_apply]
@@ -38,7 +38,7 @@ theorem KernelTestBounds.withinBounds.x_mul_normalized_eq (ok : D.withinBounds N
 
 theorem KernelTestBounds.withinBounds.eq_zero_of_base_chart_eq_zero (ok : D.withinBounds N) (t : D.IsCompatibleTangentLift δ Δ) (h : ∀ j, (δ (D.c₀, j) : ℂ) = 0) : δ = 0 := by
   have z0 : ∀ o, localLift D.T o + (0 : ℂ) • localLift Δ o = localLift D.T o := fun o => by rw [zero_smul, add_zero]
-  have a : ∀ o b, derivation_div_self_sub M (tau2 D.T) (D.c₀.1 o) (localLift D.T o) (localLift Δ o) b = 0 := fun o b => ((t.2.2 D.c₀).1 (o, b)).symm.trans (h _)
+  have a : ∀ o b, thetaRatioDirectionalDeriv M (tau2 D.T) (D.c₀.1 o) (localLift D.T o) (localLift Δ o) b = 0 := fun o b => ((t.2.2 D.c₀).1 (o, b)).symm.trans (h _)
   funext ⟨c, j⟩
   refine Subtype.ext (show (δ (c, j) : ℂ) = 0 from ?_)
   rcases j with ⟨o, b⟩ | χ
@@ -62,7 +62,7 @@ theorem lie_envelope_dimension_of_flow (flow : derivationCurveVanishing) : LieEn
     (mem_relative_tangent_iff.2 (tangent_space_antitone (hPhiBound.trans (GrowthBounds.exponent_le_slotDegree 4 Z)) (mem_relative_tangent_iff.1 hφ)))
   have hΔ : Δ.IsSymm ∧ tau2 Δ = 0 := ⟨t.1, t.2.1⟩
   have z0 : ∀ o, localLift D.T o + (0 : ℂ) • localLift Δ o = localLift D.T o := fun o => by rw [zero_smul, add_zero]
-  have n0 : ∀ o, eq_zero_of_posDef_conj M (tau2 D.T) (D.c₀.1 o) (localLift D.T o + (0 : ℂ) • localLift Δ o) ≠ 0 := fun o => (z0 o).symm ▸ ok.thetaValue_ne_zero D.c₀ o
+  have n0 : ∀ o, thetaCharAtLevel M (tau2 D.T) (D.c₀.1 o) (localLift D.T o + (0 : ℂ) • localLift Δ o) ≠ 0 := fun o => (z0 o).symm ▸ ok.thetaValue_ne_zero D.c₀ o
   have ci := extendedCoords_comp_embed D.c₀.1 D.e ok.mem hΔ s1
   let y : ℂ → α ⊕ FlowVariable g r M X → ℂ := fun s => Sum.elim (permutationTags D.a) (intCast_mulVec_eq D.c₀.1 D.e D.T Δ S s)
   have hAtZero3 : ∀ χ, ∑ o, D.e χ o * correctedThetaLogDeriv M D.T Δ (D.c₀.1 o) o (halfQuadraticForm S o) 0 = D.logarithmicCoordinate δ (D.c₀, χ) := fun χ => by
@@ -97,9 +97,9 @@ theorem lie_envelope_dimension_of_flow (flow : derivationCurveVanishing) : LieEn
     · exact hConstVal (hκ' (.inr ⟨χ, rfl⟩)) fun _ => (s2 _ χ).symm
   have p2 : (2 : ℂ) ^ N ≠ 0 := pow_ne_zero _ two_ne_zero
   have V : ∀ j, HasBoundedPolynomialRepresentation y 1 (y · j) := fun j => HasBoundedPolynomialRepresentation.coord3 ⟨j, fun _ => rfl⟩
-  have F : ∀ j, ∃ h, HasBoundedPolynomialRepresentation y Y h ∧ ∀ s, (∀ o, eq_zero_of_posDef_conj M (tau2 D.T) (D.c₀.1 o) (localLift D.T o + s • localLift Δ o) ≠ 0) →
+  have F : ∀ j, ∃ h, HasBoundedPolynomialRepresentation y Y h ∧ ∀ s, (∀ o, thetaCharAtLevel M (tau2 D.T) (D.c₀.1 o) (localLift D.T o + s • localLift Δ o) ≠ 0) →
       HasDerivAt (y · j) ((2 ^ N)⁻¹ * h s) s := by
-    have c0 : ∀ a : ℂ, ∃ h, HasBoundedPolynomialRepresentation y Y h ∧ ∀ s, (∀ o, eq_zero_of_posDef_conj M (tau2 D.T) (D.c₀.1 o) (localLift D.T o + s • localLift Δ o) ≠ 0) →
+    have c0 : ∀ a : ℂ, ∃ h, HasBoundedPolynomialRepresentation y Y h ∧ ∀ s, (∀ o, thetaCharAtLevel M (tau2 D.T) (D.c₀.1 o) (localLift D.T o + s • localLift Δ o) ≠ 0) →
         HasDerivAt (fun _ => a) ((2 ^ N)⁻¹ * h s) s := fun a =>
       ⟨_, HasBoundedPolynomialRepresentation.int_of_nat_abs_le (n := 0) (Nat.zero_le _), fun s _ => (hasDerivAt_const s a).congr_deriv (by simp)⟩
     rintro (a | ⟨o, b, _ | ⟨i, c⟩⟩ | χ | χ | χ)

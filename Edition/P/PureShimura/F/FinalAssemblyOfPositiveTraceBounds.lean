@@ -19,5 +19,5 @@ import P.PureShimura.S.SlTwoDomainMovesAndWeightShifts
 namespace PureShimura2.LieFrameReduction
 theorem core_statement_of_assumptions (a : Siegel2.F.GaloisTransitivity) : KillingTraceProportionalFrame := assembly_of_ingredients PureShimura2.LT.A.move PureShimura2.LieFrameReduction.T.selectorValue affineLineGrading liftArgumentPerm energy (S.bounded_term_model_exists affineLineGrading) (LT.A.cut2 a) (LT.A.sub2 a)
   (S.derive_bound_from_cut (LT.A.lieCenter a) (LT.A.cut2 a)) S.derive_paired_subspace_bound S.gen S.wittVariables
-theorem positiveTraceBounds_holds (a : Siegel2.F.GaloisTransitivity) : hPowDiv2.positiveRepresentationTraceBounds := leftLeaf (core_statement_of_assumptions a)
+theorem positiveTraceBounds_holds (a : Siegel2.F.GaloisTransitivity) : SubdataAndModularForms.positiveRepresentationTraceBounds := leftLeaf (core_statement_of_assumptions a)
 end PureShimura2.LieFrameReduction

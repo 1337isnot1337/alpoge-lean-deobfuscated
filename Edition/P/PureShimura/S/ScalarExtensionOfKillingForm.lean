@@ -18,7 +18,7 @@ theorem ad_comp_functional (D : Datum2) (φ : firstCoordsSubmodule →ₗ[ℚ] �
   ext i j
   simp only [ad, Matrix.sum_apply, Matrix.smul_apply, map_apply, map_sum, smul_eq_mul, mul_comm _ (Int.cast _), ← zsmul_eq_mul,
     map_zsmul, Function.comp]
-theorem matrix_rational_of_preserves_rational {m n : ℕ} {g : weights5 m n firstCoordsSubmodule} (h : ∀ x, ∃ b, g *ᵥ auxWidth x = auxWidth b) : ∃ β, g = mul_le_shifted_ack_pow β := by
+theorem matrix_rational_of_preserves_rational {m n : ℕ} {g : weights5 m n firstCoordsSubmodule} (h : ∀ x, ∃ b, g *ᵥ auxWidth x = auxWidth b) : ∃ β, g = ratMatrixToAlgebra β := by
   choose b e using fun j => h (matrixCentralizer (Pi.single j 1))
   simp only [ratVecEmbed_single, mulVec_single_one] at e
   exact ⟨of fun i j => b j i, Matrix.ext fun i j => congrFun (e j) i⟩
@@ -36,7 +36,7 @@ theorem hIgnore : Transfer4 := fun D u u' w => by
   · obtain ⟨b, q, e⟩ := h x p
     exact e ▸ ratEmbed_mem_baseChange_iff.2 q
   · obtain ⟨φ, p⟩ := exists_rat_retraction
-    have e : ad D.L firstCoordsSubmodule (smooth_hypersurfaces_result u *ᵥ auxWidth a) = mul_le_shifted_ack_pow B := by rw [w.h.ad_mulVec_eq_conj w.i, adjoint_ratEmbed, h, mul_assoc, w.i, mul_one]
+    have e : ad D.L firstCoordsSubmodule (smooth_hypersurfaces_result u *ᵥ auxWidth a) = ratMatrixToAlgebra B := by rw [w.h.ad_mulVec_eq_conj w.i, adjoint_ratEmbed, h, mul_assoc, w.i, mul_one]
     have e' : B = ad D.L ℚ (φ ∘ (smooth_hypersurfaces_result u *ᵥ auxWidth a)) := by rw [ad_comp_functional, e]; exact Matrix.ext fun i j => (p _).symm
     exact ⟨_, sector_and_auxiliary_inputs fun ψ => ad_injective D.mem (by rw [ad_comp_functional, ad_comp_functional D ψ, adjoint_ratEmbed, ← e', e]), e'⟩
   · induction Q using Polynomial.induction_on with
@@ -49,7 +49,7 @@ theorem hIgnore : Transfer4 := fun D u u' w => by
 
 theorem pair_matching_compatibility : MatrixTransportAxioms := fun D D' u u' v v' α w w' => by
   simp only [transports_iff_limMatrix w.c, transports_iff_limMatrix w'.c, ratCongr_iff_limMatrix_intertwines w.c w'.c, intertwinerOn_iff_baseChange w.c w'.c, mapsSubspace_iff_baseChange w.c, mapsSubspace_iff_baseChange w.symm.c]
-  have t : ∀ U U' (β : weights5 D'.n D.n ℚ), (∀ y ∈ hStab2 U, smooth_hypersurfaces_result v *ᵥ mul_le_shifted_ack_pow α *ᵥ y = mul_le_shifted_ack_pow β *ᵥ smooth_hypersurfaces_result u *ᵥ y) → (∀ y ∈ hStab2 U, smooth_hypersurfaces_result u *ᵥ y ∈ hStab2 U') →
+  have t : ∀ U U' (β : weights5 D'.n D.n ℚ), (∀ y ∈ hStab2 U, smooth_hypersurfaces_result v *ᵥ ratMatrixToAlgebra α *ᵥ y = ratMatrixToAlgebra β *ᵥ smooth_hypersurfaces_result u *ᵥ y) → (∀ y ∈ hStab2 U, smooth_hypersurfaces_result u *ᵥ y ∈ hStab2 U') →
       (∀ y ∈ hStab2 U', smooth_hypersurfaces_result u' *ᵥ y ∈ hStab2 U) → IsModularlyIntertwined v (U.map α.mulVecLin) (U'.map β.mulVecLin) ∧
         IsModularlyIntertwined v' (U'.map β.mulVecLin) (U.map α.mulVecLin) := fun U U' β h c c' => by
     refine ⟨mapsSubspace_of_ratVectors w'.c ?_, mapsSubspace_of_ratVectors w'.symm.c ?_⟩ <;> rintro _ ⟨x, p, rfl⟩ <;> rw [mulVecLin_apply, ← ratEmbed_mulVec]
@@ -60,15 +60,15 @@ theorem pair_matching_compatibility : MatrixTransportAxioms := fun D D' u u' v v
   · obtain ⟨a, b⟩ := t ⊤ ⊤ β (fun y _ => by rw [mulVec_mulVec, h, mulVec_mulVec]) (fun _ _ => mem_baseChange_top _) fun _ _ => mem_baseChange_top _
     rw [Submodule.map_top, Submodule.map_top] at a b
     exact le_antisymm (k D' v' v w'.symm _ _ b).1 (k D' v v' w' _ _ a).1
-  · have e : mul_le_shifted_ack_pow β = smooth_hypersurfaces_result v * (mul_le_shifted_ack_pow α * smooth_hypersurfaces_result u') := by rw [← Matrix.mul_assoc, h, Matrix.mul_assoc, w.i, Matrix.mul_one]
-    have l' := homogeneous_trans (L := D.L) (L' := D'.L) (g :=                 mul_le_shifted_ack_pow α) fun a => by rw [ratEmbed_mulVec, adjoint_ratEmbed, adjoint_ratEmbed, ← ratEmbed_mul, ← ratEmbed_mul, l]
+  · have e : ratMatrixToAlgebra β = smooth_hypersurfaces_result v * (ratMatrixToAlgebra α * smooth_hypersurfaces_result u') := by rw [← Matrix.mul_assoc, h, Matrix.mul_assoc, w.i, Matrix.mul_one]
+    have l' := homogeneous_trans (L := D.L) (L' := D'.L) (g :=                 ratMatrixToAlgebra α) fun a => by rw [ratEmbed_mulVec, adjoint_ratEmbed, adjoint_ratEmbed, ← ratEmbed_mul, ← ratEmbed_mul, l]
     rw [ratEmbed_mul, ratEmbed_mul, ← adjoint_ratEmbed, ← adjoint_ratEmbed, ← ratEmbed_mulVec,           e, ← mulVec_mulVec, ← mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_assoc,
-      w.symm.h, ← Matrix.mul_assoc (mul_le_shifted_ack_pow α), l', Matrix.mul_assoc, ← Matrix.mul_assoc (smooth_hypersurfaces_result v), w'.h, Matrix.mul_assoc]
+      w.symm.h, ← Matrix.mul_assoc (ratMatrixToAlgebra α), l', Matrix.mul_assoc, ← Matrix.mul_assoc (smooth_hypersurfaces_result v), w'.h, Matrix.mul_assoc]
   · have c' := (eq_of_comp_equiv_symm_eq w.i c (Nat.add_right_cancel ((Submodule.finrank_add_eq_of_isCompl i').trans
       (Submodule.finrank_add_eq_of_isCompl i).symm)).le).1
-    have e : ∀ a ∈ U', (smooth_hypersurfaces_result v * mul_le_shifted_ack_pow α * smooth_hypersurfaces_result u') *ᵥ auxWidth a = auxWidth (β *ᵥ a) := fun a p => by
+    have e : ∀ a ∈ U', (smooth_hypersurfaces_result v * ratMatrixToAlgebra α * smooth_hypersurfaces_result u') *ᵥ auxWidth a = auxWidth (β *ᵥ a) := fun a p => by
       rw [← mulVec_mulVec, ← mulVec_mulVec, h _ (c' _ (ratEmbed_mem_baseChange_iff.2 p)), w.nonsing_inv_mul_eq_one, ratEmbed_mulVec]
-    obtain ⟨β₁, f⟩ := matrix_rational_of_preserves_rational (g := smooth_hypersurfaces_result v * mul_le_shifted_ack_pow α * smooth_hypersurfaces_result u') fun x => by
+    obtain ⟨β₁, f⟩ := matrix_rational_of_preserves_rational (g := smooth_hypersurfaces_result v * ratMatrixToAlgebra α * smooth_hypersurfaces_result u') fun x => by
       obtain ⟨a, p, b, q, rfl⟩ := Submodule.mem_sup.1 (i'.sup_eq_top.ge (Submodule.mem_top (x := x)))
       obtain ⟨r, z, r'⟩ := s b q
       refine ⟨β *ᵥ a + z, ?_⟩

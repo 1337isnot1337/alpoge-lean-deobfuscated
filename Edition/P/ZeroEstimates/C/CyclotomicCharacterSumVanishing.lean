@@ -12,9 +12,9 @@ public import P.ZeroEstimates.G.GaloisShareKernelHypothesis
 namespace ZeroEstimates.FieldBounds
 
 theorem sum_cyclotomic_char_eq_zero {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) :
-    ∑ c, logInner_congr_of_prod_eq N χ c = 0 := by
+    ∑ c, dirichletValueOnGalois N χ c = 0 := by
   classical
-  have h1 : ∑ c, logInner_congr_of_prod_eq N χ c = ∑ u : (ZMod N)ˣ, χ (u : ZMod N) :=
+  have h1 : ∑ c, dirichletValueOnGalois N χ c = ∑ u : (ZMod N)ˣ, χ (u : ZMod N) :=
     Fintype.sum_equiv (IsCyclotomicExtension.Rat.galEquivZMod N (CyclotomicField N ℚ)).toEquiv
       _ _ (fun _ => rfl)
   have h2 : ∑ u : (ZMod N)ˣ, χ (u : ZMod N) = ∑ a : ZMod N, χ a := by

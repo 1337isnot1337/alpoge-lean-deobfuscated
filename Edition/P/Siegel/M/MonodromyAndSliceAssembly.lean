@@ -17,11 +17,11 @@ noncomputable section
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 theorem separated_sets_step_bound : ProductModelCriterion → DiagonalJoinBound := by
   intro hSum R₀ hR
-  refine ⟨80804, GrowthBounds.cross_layer_cons_zero hR (GrowthBounds.Le.of_le2 (by norm_num) (GrowthBounds.Le.add (GrowthBounds.Le.of_nat2 le_rfl) (GrowthBounds.Le.of_nat2 le_rfl))), fun P ρ Y t k hP hn ⟨h0, h1, h2, _⟩ hY hYBound30 hρ ht hk => ?_⟩
+  refine ⟨80804, GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.of_le2 (by norm_num) (GrowthBounds.Le.add (GrowthBounds.Le.of_nat2 le_rfl) (GrowthBounds.Le.of_nat2 le_rfl))), fun P ρ Y t k hP hn ⟨h0, h1, h2, _⟩ hY hYBound30 hρ ht hk => ?_⟩
   have hOneLeInv : 1 ≤ 1 / ρ := by rw [le_div_iff₀ h0]; linarith
   have e2 : 2 / ρ = 2 * (1 / ρ) := by ring
   have hDivEq8 : 4 / ρ = 4 * (1 / ρ) := by ring
@@ -96,7 +96,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 theorem cover_path_monodromy_of_ingredients : AnalyticUniformization.hLambdaBounds → AnalyticUniformization.CoverIsCoveringMap → boundedWeightRealization → DiagonalJoinBound → BlockStatementFamily → PathChainDecomposition → CoverPathMonodromyBounds := by
   classical
@@ -104,7 +104,7 @@ theorem cover_path_monodromy_of_ingredients : AnalyticUniformization.hLambdaBoun
   obtain ⟨C, hCBound, two⟩ := two R₀ hR
   refine ⟨6 * C + 10, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) hCBound)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible apply GrowthBounds.Le.add
@@ -192,7 +192,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 theorem bound_of_coefficient_gram : coefficientNorm2 → GramDeterminantBounds → SiegelQuadraticNormComparisons := by
@@ -257,7 +257,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 theorem bounded_constant_of_reduction_inputs : OrderDiscriminantBound → TorsionReductionRigidity → uniformDimensionWitnessBound → SmallParameterNonvanishing → GoodSliceBasePointExists := by
   classical
@@ -401,7 +401,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 theorem explicit_exponent_dominates (c₁ C c₀ : ℕ) : ∃ c : ℕ, c = 3 * (C + 3) + (c₁ + 1) * 3 + (c₁ + 2) * c₀ ∧ ∀ X : ℝ, 2 ≤ X →
@@ -432,7 +432,7 @@ theorem approximable_reduction_holds : AnalyticUniformization.hLambdaBounds → 
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₁)
     have hUpBound := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₂)
     have hC0Bound := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 2 hC0Le)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -533,7 +533,7 @@ theorem approximable_reduction_holds : AnalyticUniformization.hLambdaBounds → 
   have hsa : ∀ v ∈ heightSubmodule g, ∀ δ : SubFamily g, act2 δ.1 (sym v) ∈ siegelProof g := fun v hWitness δ => by
     rw [← sym_action_eq hSum8 δ v hWitness]
     exact ((hSum8 g).2.2.2 δ v hWitness).2.1
-  have hMapValid : (a₀.map (blockComponent3 false)).bounded_descent_of_flatness :=
+  have hMapValid : (a₀.map (blockComponent3 false)).IsAnalyticDisc :=
     (((ch _ 0 a₀ hValid).1 a₀ ⟨fun _ => a₀, rfl, rfl, fun _ h => absurd h (Nat.not_lt_zero _)⟩).2.2 g _ (han false _)
       (hpr false)).1
   refine ⟨r, y, T₀.card, β, remaining_condition, fun i => ⟨T i, hT i⟩, _, a₀.map (blockComponent3 false), fun j => sym (blockComponent3 j (a₀.β 0)),

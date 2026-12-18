@@ -154,7 +154,7 @@ theorem FibrewiseAtlas.exists_core_with_equation_and_numerator (h : σ.Fibrewise
     · have := σ.eight_le_chartDegree
       omega
     · simp only [← weightedCurveOperator_map, map_bivariate_monomial, ← derivative_map] at ht
-      exact ((h o).chart2 c).importedPlaneHeightTheorem.eq_zero_of_dvd_weighted_operator ((h o).natDegree_eq c) t ht
+      exact ((h o).chart2 c).isPlaneModel.eq_zero_of_dvd_weighted_operator ((h o).natDegree_eq c) t ht
   have hnz : ∀ c, ∃ L : Unit → BivariateCoeffIndex (4 * σ.chartDegree2 ^ 3) → B,
       IsCoefficientDual L fun _ => (N (σ.s c 0) * σ.homogenizedDerivative G N c) %ₘ G σ.baseChart := by
     intro c
@@ -228,7 +228,7 @@ theorem FibrewiseAtlas.exists_core_with_equation_and_numerator (h : σ.Fibrewise
     apply (hbase o).base_chart_properties.1.aeval_aeval_eq_zero_iff_dvd.1
     rw [← chartHomogenization_map, aeval_aeval_homogenized_substitution (chart_ratio_mul_base_numerator (hbase o) c 1) (chart_ratio_mul_base_numerator (hbase o) c 2)
       ((hValNorm c).2.2.1.map _)]
-    have := ((h o).chart2 c).importedPlaneHeightTheorem.aeval_eq_zero
+    have := ((h o).chart2 c).isPlaneModel.aeval_eq_zero
     simp only [chartX, chartY] at this
     rw [this, mul_zero]
   choose U hU using hunit

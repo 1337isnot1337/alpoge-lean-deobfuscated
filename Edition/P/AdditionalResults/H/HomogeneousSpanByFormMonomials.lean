@@ -8,8 +8,8 @@ import P.AdditionalResults.M.MonomialCountingBinomials
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2.GenericEvaluationAux
-open MvPolynomial Module BoundContext SupplementaryConditions SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas.GenericEvaluationAux
+open MvPolynomial Module BoundContext SupplementaryConditions SupportingContext.HeightAndValuationLemmas
 noncomputable section
 
 variable {L : Type} [Field L] {N : ℕ}
@@ -211,4 +211,4 @@ theorem exists_product_basis {s b₀ : ℕ} (Φ : Fin (N + 1) → ProjPolynomial
   exact hBS (Subtype.property _)
 
 end
-end SupportingContext.ContainsSpecialLinear2.GenericEvaluationAux
+end SupportingContext.HeightAndValuationLemmas.GenericEvaluationAux

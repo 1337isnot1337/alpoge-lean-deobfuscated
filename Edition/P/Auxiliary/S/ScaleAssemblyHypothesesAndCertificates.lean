@@ -19,12 +19,12 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 open MetricCone
 
 theorem loc_sample (z : ℝ) : Loc (PrimeCoordinates.centeredCoord z 0) := by
   exact ⟨_, PrimeCoordinates.centeredCoord_dependsOn_singleton z 0⟩
-theorem dependence_sample_nonpos {z : ℝ} (hz : 0 ≤ z) : totalVariationDistance (pairConsistencyIndicator.map (PrimeCoordinates.centeredCoord z 0)) (box_estimate_of_components z) ≤ 0 := by
+theorem dependence_sample_nonpos {z : ℝ} (hz : 0 ≤ z) : totalVariationDistance (pairConsistencyIndicator.map (PrimeCoordinates.centeredCoord z 0)) (uniformExpIntervalMeasure z) ≤ 0 := by
   classical
   obtain ⟨I, hI, h⟩ := PrimeCoordinates.centeredCoord_nearly_uniform (J := 0) le_rfl hz 0
   have hm := measurable_of_local (loc_sample z)
@@ -54,14 +54,14 @@ theorem exists_nondegenerate_approx (z : ℝ) (q : ℕ) [NeZero q] : ∃ E : Uni
       (pairConsistencyIndicator.map (PrimeCoordinates.centeredCoord z 0)).map fun x (_ : Unit) => x :=
     (Measure.map_map (Measurable.of_eval fun _ => measurable_id) hm).symm
   have law : totalVariationDistance (pairConsistencyIndicator.map fun ω (_ : Unit) => PrimeCoordinates.centeredCoord z 0 ω)
-      (Measure.pi fun _ => box_estimate_of_components z) ≤ 0 := by
+      (Measure.pi fun _ => uniformExpIntervalMeasure z) ≤ 0 := by
     rw [e, ← PiMeasureBox.map_const_unit_pi]
     exact (total_variation_map_le _ _ _).trans (dependence_sample_nonpos hz)
   have := tvDist_pi_box_mod_le_sum (fun _ : Unit => z) (fun _ => q) fun _ => hq
   simp only [Fintype.sum_unique] at this
   linarith [ModularEquidistribution.tv_mod_le (σ := Unit) (fun _ => loc_sample z) (fun _ => (q : ℤ))
     (fun _ => by exact_mod_cast hq)
-    (Measure.pi fun _ => box_estimate_of_components z), tvDist_box_mod_le z hq]
+    (Measure.pi fun _ => uniformExpIntervalMeasure z), tvDist_box_mod_le z hq]
 
 abbrev etaOfScale (J : ℝ) : ℝ := (Real.log J)⁻¹ ^ 2
 theorem eta_of_scale_bounds {J : ℝ} (h : 3 ≤ Real.log J) : 0 < etaOfScale J ∧ etaOfScale J < 1 / 4 := by
@@ -82,7 +82,7 @@ def GoodApprox (C : ℕ) (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → �
       Real.log J ^ C ∧
     (badLocus.card : ℝ) ≤ (Real.log J)⁻¹ ^ 5 * primeDivisors J ∧
     ∀ (p : Nat.Primes) h h', p.1 ∉ badLocus → ∀ (E : SampleDomain → ZMod ((p : ℕ) ^ n)) (I : Finset CoordSlot), Uniform2 E →
-      CoordIndex.On2 (Setoid.ker E) I → CoordIndex.On2 (Setoid.ker L) I → PrimeCoordinates.finiteProb I (fun ω => E ω ≠ L ω) ≤
+      ConfigPartition.DependsOnlyOn (Setoid.ker E) I → ConfigPartition.DependsOnlyOn (Setoid.ker L) I → PrimeCoordinates.finiteProb I (fun ω => E ω ≠ L ω) ≤
         J⁻¹ ^ 4 →
       dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E)
           fun q => if q.2 = (l, j) then 1 else 0) ≤
@@ -247,4 +247,4 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
     rw [Finset.sum_const, nsmul_eq_mul, ← mul_add]
     exact mul_le_mul_of_nonneg_right hcard (add_nonneg (add_nonneg zero_le_two
       (mul_nonneg (pow_nonneg t0.le b) hInvLogNonneg)) (Real.sqrt_nonneg _))
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+end AuxiliaryTheory.GrowthScaleModels.ScaleAssembly

@@ -16,14 +16,14 @@ open MvPolynomial
 namespace projModelIntegralDivision
 variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
 
-theorem exists_integral_rep_mod_torus {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j) {t : ℕ} (E : TorusExtension T t) {r' : ℕ}
+theorem exists_integral_rep_mod_torus {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.IsChartIndex j) {t : ℕ} (E : TorusExtension T t) {r' : ℕ}
     {ι' : Type} {ρ' : ι' → MvPolynomial (Fin (r' + 1)) k} (T' : ProjectiveGroupFunctor ρ')
     (φ : ∀ (R : Type) [CommRing R] [Algebra k R], E.CoordinateFamily R ≃+ T'.CoordinateFamily R)
     (hφ : ∀ (R S : Type) [CommRing R] [Algebra k R] [CommRing S] [Algebra k S] (f : R →ₐ[k] S) (P : E.CoordinateFamily R),
       φ S (E.map f P) = T'.map f (φ R P)) :
     ∃ T₀ : Finset k, ∀ (L : Type) [Field L] [Algebra k L] (O : ValuationSubring L),
       (∀ c ∈ T₀, algebraMap k L c ∈ O) → ∀ P : E.CoordinateFamily L, ∃ (Q : E.CoordinateFamily L) (u : Fin t → Lˣ),
-        P = Q + E.embed16 (.ofMul u) ∧ ∃ j z, T'.degreeBound30 j ∧ T'.FieldInequalityAt (φ L Q) j z ∧ ∀ l, z l ∈ O := by
+        P = Q + E.embed16 (.ofMul u) ∧ ∃ j z, T'.IsChartIndex j ∧ T'.FieldInequalityAt (φ L Q) j z ∧ ∀ l, z l ∈ O := by
   classical
   let I : Fin (r + 1) → Ideal (MvPolynomial (Fin (r + 1)) k) := fun b => Ideal.span (insert (X b - 1) (Set.range ρ))
   have hU : ∀ b, ∃ U : T.CoordinateFamily (MvPolynomial (Fin (r + 1)) k ⧸ I b),
@@ -110,7 +110,7 @@ theorem integral_coords_of_torus_units {T : ProjectiveGroupFunctor ρ} {t : ℕ}
       φ S (E.map f P) = T'.map f (φ R P)) :
     ∃ T₀ : Finset k, ∀ (L : Type) [Field L] [Algebra k L] (O : ValuationSubring L),
       (∀ c ∈ T₀, algebraMap k L c ∈ O) → ∀ u : Fin t → Lˣ, (∀ i, (u i : L) ∈ O ∧ (u i : L)⁻¹ ∈ O) →
-        ∃ j z, T'.degreeBound30 j ∧ T'.FieldInequalityAt (φ L (E.embed16 (.ofMul u))) j z ∧ ∀ l, z l ∈ O := by
+        ∃ j z, T'.IsChartIndex j ∧ T'.FieldInequalityAt (φ L (E.embed16 (.ofMul u))) j z ∧ ∀ l, z l ∈ O := by
   classical
   have hunit : ∀ i, IsUnit (algebraMap (MvPolynomial (Fin t) k) (Localization.Away (∏ i, X i : MvPolynomial (Fin t) k))
       (X i)) := fun i =>

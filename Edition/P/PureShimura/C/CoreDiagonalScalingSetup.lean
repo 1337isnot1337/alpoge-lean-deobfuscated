@@ -15,7 +15,7 @@ open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
 open SecondAuxIndex (AdmissibleRing IsUniformizer2)
 open LatticeModel (TorsionApproximation Lift hCofWeight)
-open hCoordBounds (pIdeal tailComplementSum PeriodData frobeniusFixedGroup diagScale)
+open FrobeniusChartsAndTransfer (pIdeal tailComplementSum PeriodData frobeniusFixedGroup diagScale)
 variable {n l p N : ℕ} {H : WeightedLieData n l} {R O W : Type} [CommRing R] [CommRing O] [CommRing W] {μ : Fin l → ℤ} {σ : W →+* W}
 theorem mapMatrix_smul_eq (f : O →+* R) (a : O) (M : SquareMatrix n O) : f.mapMatrix (a • M) = f a • f.mapMatrix M := by ext; simp
 theorem grading_map_eq (f : O →+* R) : f.mapMatrix (hCofWeight p H μ O) = hCofWeight p H μ R := by simp [hCofWeight]
@@ -37,7 +37,7 @@ variable (H) in
 def HasFiniteCosetRepresentatives (c : ℕ) : Prop := ∃ 𝒟 : Finset (SquareMatrix n ℤ), ∀ (R : Type) [CommRing R] [IsLocalRing R], withinBounds c (⊤ : Subring R) → ∀ g : SquareMatrix _ R,
   isAutomorphismMatrix H.L g ↔ ∃! δ, δ ∈ 𝒟 ∧ ∃ k ∈ H.K (⊤ : Subring R), (c.factorial : R) • g = δ.map (Int.cast : ℤ → R) * k
 
-theorem normalize_with_positions {V₀ : ValuationSubring ℚ} {ϖ : ℚˣ} (hϖ : ϖ.1 = p) (U : IsUniformizer2 V₀ ϖ) (ι : V₀.toSubring →+* W) (hι : ∀ a, σ (ι a) = ι a)
+theorem core_of_finite_coset_representatives {V₀ : ValuationSubring ℚ} {ϖ : ℚˣ} (hϖ : ϖ.1 = p) (U : IsUniformizer2 V₀ ϖ) (ι : V₀.toSubring →+* W) (hι : ∀ a, σ (ι a) = ι a)
     (γ : AdmissibleRing H V₀.toSubring) {c₀ : ℕ} (hc : IsUnit (c₀.factorial : V₀.toSubring)) (hFactorial2 : HasFiniteCosetRepresentatives H c₀) (hμ : ∀ i, |H.wt i ⬝ᵥ μ| ≤ 1)
     (hp : p.Prime) : Core p H μ σ := by
   rintro O _ j φ N Γ w P M L ⟨h1, ⟨Γ', h2⟩, h3⟩ e
@@ -108,7 +108,7 @@ theorem normalize_with_positions {V₀ : ValuationSubring ℚ} {ϖ : ℚˣ} (hϖ
     obtain ⟨j, hj⟩ := SecondAuxIndex.of_equiv2 γ.standard_statement i
     have := hWeightDotLeN j
     rw [SecondAuxIndex.dotProduct_neg_of_add_eq_zero hj] at this; omega, hWeightDotLeN i⟩
-  refine ⟨_, ⟨ν, ι.mapMatrix K, ⟨map_mem_group ι γ.two hK, Matrix.ext fun _ _ => hι _⟩, hAbsWeightDotLeN, rfl⟩, A, hA, m768693 hPullBounds ?_⟩
+  refine ⟨_, ⟨ν, ι.mapMatrix K, ⟨map_mem_group ι γ.two hK, Matrix.ext fun _ _ => hι _⟩, hAbsWeightDotLeN, rfl⟩, A, hA, mapMatrix_injective_of_injective hPullBounds ?_⟩
   have hScaledDiagonalEq : (p : F) ^ N • (H.scale2 (-ν) (Units.map c ϖ) * diagonal fun i => ((p : F) ^ (1 - H.wt i ⬝ᵥ μ).toNat) ^ N) = diagScale p H μ N ν F := by
     rw [WeightedLieData.scale2, diagonal_mul_diagonal, ← diagonal_smul]
     refine congrArg diagonal (funext fun i => ?_)
@@ -146,7 +146,7 @@ theorem exists_bound_large_primes_good_reduction (fiberWitnesses : LatticeModel.
   let ι : (e.W.comap c).toSubring →+* e.W := (c.comp (Subring.subtype _)).codRestrict e.W fun a => a.2
   have : IsLocalRing (e.W.comap c).toSubring := inferInstanceAs (IsLocalRing (e.W.comap c))
   have hComapSubring := q (e.W.comap c).toSubring fun u => nu2 M (map_natCast ι p ▸ u.map ι)
-  refine ⟨by omega, hp, P, M, L, hμ, normalize_with_positions (ϖ := ϖ) rfl ⟨natCast_mem _ p, fun r => ?_, fun x => ?_⟩ ι
+  refine ⟨by omega, hp, P, M, L, hμ, core_of_finite_coset_representatives (ϖ := ϖ) rfl ⟨natCast_mem _ p, fun r => ?_, fun x => ?_⟩ ι
     (fun x => Subtype.ext (map_ratCast e.σ x.1)) hComapSubring.2.1 hComapSubring.2.2 hFactorial2 hμ hp, b, hFactorial2, q⟩
   · rw [← U.pow r, ← e1, ← map_zpow]; rfl
   · obtain ⟨r, ε, h1, h2⟩ := U.fac (Units.map c x)

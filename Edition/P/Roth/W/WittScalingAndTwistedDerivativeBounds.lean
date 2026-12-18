@@ -1,6 +1,10 @@
 /- Reading edition
-Computes the effect of uniform Teichmüller scaling on monomials and uses truncated matrix
-and power substitutions to derive a derivative bound with loss (m + 1)(r1 + 1)c.
+Computes Teichmüller scaling of a monomial as `c ^ teichmullerWeight p J`, relates
+that weight to `indexWeight p 1` times `p ^ m`, and evaluates truncated matrix and
+twisted families. The final theorem bounds the derivative weight loss by
+`(m + 1) * (r₁ + 1) * c` under a nonzero determinant coefficient hypothesis. Warnings:
+`ExtendedWittCoordinatePolynomial2` is shared with a numeric suffix. `huMem` and
+`hNormLe6` are defining equations, not membership or a norm bound.
 -/
 
 module
@@ -64,11 +68,11 @@ theorem eval_teichmuller_mul_variables_monomial {ι : Type} {dep : ι → ℕ} {
     ring
 
 theorem truncate_eval_matrix_action_family {N m : ℕ} {S : Type} [CommRing S] [Algebra K S]
-    (wittMatrix3 : Matrix (Fin N) (Fin N) (WittVector p K)) (x : CoordinateFamily p (Fin N) S) (i : Fin N) :
+    (inputWittMatrix : Matrix (Fin N) (Fin N) (WittVector p K)) (x : CoordinateFamily p (Fin N) S) (i : Fin N) :
     WittVector.truncate (m + 1)
         (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) x : (CoordPolynomial K fun _ : Fin N => m + 1) →+* S)
-          (matrixWittFamily p K m N wittMatrix3) i) =
-      WittVector.truncate (m + 1) (∑ j, WittVector.map (algebraMap K S) (wittMatrix3 i j) * x j) := by
+          (matrixWittFamily p K m N inputWittMatrix) i) =
+      WittVector.truncate (m + 1) (∑ j, WittVector.map (algebraMap K S) (inputWittMatrix i j) * x j) := by
   have hC : ∀ c : WittVector p K,
       WittVector.map (ev K (fun _ : Fin N => m + 1) x : (CoordPolynomial K fun _ : Fin N => m + 1) →+* S)
         (WittVector.map (C : K →+* CoordPolynomial K fun _ : Fin N => m + 1) c) = WittVector.map (algebraMap K S) c := by
@@ -95,12 +99,12 @@ theorem truncate_eval_twist_family {N m : ℕ} {S : Type} [CommRing S] [Algebra 
 end
 
 theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
-  intro p _ K _ _ N r₁ m c wittMatrix3 e P σ hSigma he hQ I hI
+  intro p _ K _ _ N r₁ m c inputWittMatrix e P σ hDetCoeffZeroNe he hQ I hI
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) m
   set R := (m + 1) * r₁ with hR
   set k := ⌈σ * (p : ℝ) ^ m⌉₊
   set t : ExtendedWittCoordinatePolynomial2 K m N := X (firstWittCoordinate m N) with ht
-  set Q : ExtendedWittCoordinatePolynomial2 K m N := ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N wittMatrix3) P) with hQDef
+  set Q : ExtendedWittCoordinatePolynomial2 K m N := ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N inputWittMatrix) P) with hQDef
   have hQa : Q ∈ Ideal.span ((fun s => monomial s (1 : K)) '' {Finsupp.single (firstWittCoordinate m N) k}) := by
     rw [mem_ideal_span_monomial_image]
     rw [firstCoordinateWeightAtLeast, mem_restrictSupport_iff] at hQ
@@ -116,7 +120,7 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
     WittVector.map (ι₀ : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N) (wittVariables p (fun _ : Fin (N + 1) => m + 1) K j.succ)
   set τ : WittVector p (NestedWittCoordinatePolynomial K m N) := WittVector.teichmuller p (ι₀ t) with hτ
   set wittMatrix : Matrix (Fin N) (Fin N) (WittVector p (NestedWittCoordinatePolynomial K m N)) :=
-    wittMatrix3.map (WittVector.map (algebraMap K (NestedWittCoordinatePolynomial K m N)))
+    inputWittMatrix.map (WittVector.map (algebraMap K (NestedWittCoordinatePolynomial K m N)))
   set ε : CoordinateFamily p (Fin N) (NestedWittCoordinatePolynomial K m N) := wittVariables p (fun _ : Fin N => m + 1) (ExtendedWittCoordinatePolynomial2 K m N)
   set ε' : Fin N → WittVector p (NestedWittCoordinatePolynomial K m N) := Matrix.mulVec wittMatrix⁻¹ ε with hε'
   set Y : Fin N → WittVector p (NestedWittCoordinatePolynomial K m N) := fun j =>
@@ -126,7 +130,7 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
     WittVector.teichmuller p (C (t ^ R) : NestedWittCoordinatePolynomial K m N) * wittVariables p (fun _ : Fin N => m + 1) (ExtendedWittCoordinatePolynomial2 K m N) l with hη
   set mappedFamily : CoordinateFamily p (Fin N) (NestedWittCoordinatePolynomial K m N) :=
     CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) (CoordinateFamily.map (ι₀ : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N) (weightedHomogenizedWittFamily p K m N e)) :
-      (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittCoordinatePolynomial K m N) (matrixWittFamily p K m N wittMatrix3) with hNormLe6
+      (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittCoordinatePolynomial K m N) (matrixWittFamily p K m N inputWittMatrix) with hNormLe6
   have hParamCoeffZero : liftedWitt.coeff 0 = ι₀ t := by
     rw [huMem, WittVector.map_coeff, ht]
     exact congrArg _ (AdditionPullback.witt_variable_coeff_of_lt (p := p) (K := K) (firstWittCoordinate m N))
@@ -136,9 +140,9 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
     intro j hj
     rw [approx_inverse_spec p _ (m + 1) liftedWitt j hj, hParamCoeffZero, hτ]
   have hunit : IsUnit wittMatrix.det := by
-    have h : wittMatrix.det = WittVector.map (algebraMap K (NestedWittCoordinatePolynomial K m N)) wittMatrix3.det := (RingHom.map_det _ wittMatrix3).symm
+    have h : wittMatrix.det = WittVector.map (algebraMap K (NestedWittCoordinatePolynomial K m N)) inputWittMatrix.det := (RingHom.map_det _ inputWittMatrix).symm
     rw [h]
-    exact (WittVector.isUnit_of_coeff_zero_ne_zero _ hSigma).map _
+    exact (WittVector.isUnit_of_coeff_zero_ne_zero _ hDetCoeffZeroNe).map _
   have hinv : ∀ i, ∑ j, wittMatrix i j * ε' j = ε i := by
     intro i
     have h : Matrix.mulVec wittMatrix ε' = ε := by
@@ -150,20 +154,20 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
     intro j
     have hRSplit : R = (m + 1) * e j + (m + 1) * (r₁ - e j) := by
       rw [hR, ← mul_add, Nat.add_sub_cancel' (he j)]
-    have hTeich3 : WittVector.truncate (m + 1) τ ^ R =
+    have hTauPowEq : WittVector.truncate (m + 1) τ ^ R =
         (WittVector.truncate (m + 1) liftedWitt * WittVector.truncate (m + 1) (teichmullerCofactor p (m + 1) liftedWitt)) ^ e j *
           WittVector.truncate (m + 1) τ ^ ((m + 1) * (r₁ - e j)) := by
       rw [hTruncMul, ← pow_mul, ← pow_add, ← hRSplit]
     simp only [hY, mul_add, map_add, map_mul, map_pow]
-    rw [hTeich3]
+    rw [hTauPowEq]
     ring
-  have hTeich3 : WittVector.teichmuller p (C (t ^ R) : NestedWittCoordinatePolynomial K m N) = τ ^ R := by
+  have hTauPowEq : WittVector.teichmuller p (C (t ^ R) : NestedWittCoordinatePolynomial K m N) = τ ^ R := by
     have h : (C (t ^ R) : NestedWittCoordinatePolynomial K m N) = ι₀ t ^ R := by rw [hIotaEqC, map_pow]
     rw [h, map_pow]
   have hTruncateEval : ∀ i, WittVector.truncate (m + 1)
       (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1)
         (CoordinateFamily.map (ev K (fun _ : Fin (N + 1) => m + 1) W : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N) (weightedHomogenizedWittFamily p K m N e)) :
-          (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittCoordinatePolynomial K m N) (matrixWittFamily p K m N wittMatrix3) i) =
+          (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittCoordinatePolynomial K m N) (matrixWittFamily p K m N inputWittMatrix) i) =
       WittVector.truncate (m + 1) ((mappedFamily + η) i) := by
     intro i
     have hz : WittVector.truncate (m + 1) (mappedFamily i) =
@@ -174,7 +178,7 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
       congr 1
       simp only [CoordinateFamily.map, weightedHomogenizedWittFamily, map_mul, map_pow]
       rfl
-    have hEtaEq : η i = τ ^ R * ε i := by rw [hη, hTeich3]
+    have hEtaEq : η i = τ ^ R * ε i := by rw [hη, hTauPowEq]
     calc _ = ∑ j, WittVector.truncate (m + 1) (wittMatrix i j) * WittVector.truncate (m + 1) (liftedWitt ^ e j * Y j) := by
           rw [truncate_eval_matrix_action_family, map_sum]
           refine Finset.sum_congr rfl fun j _ => ?_
@@ -210,16 +214,16 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
       exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (Ideal.subset_span ⟨_, rfl, rfl⟩))
     exact hG ▸ hEvalQMemMap
   have hEvalDerivative : ∀ J, ev K (fun _ : Fin N => m + 1) mappedFamily (D p K J P) =
-      ι₀ (ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N wittMatrix3) (D p K J P))) := by
+      ι₀ (ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N inputWittMatrix) (D p K J P))) := by
     intro J
     rw [ev_map_eq ι₀ (weightedHomogenizedWittFamily p K m N e), ev_map_eq]
   have hDerivativeTermEq : ∀ J, ev K (fun _ : Fin N => m + 1) mappedFamily (D p K J P) * ev K _ η (monomial J 1) =
-      monomial J (ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N wittMatrix3) (D p K J P)) *
+      monomial J (ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N inputWittMatrix) (D p K J P)) *
         (t ^ R) ^ teichmullerWeight p J) := by
     intro J
     rw [hEvalDerivative, hη, eval_teichmuller_mul_variables_monomial, hIotaEqC, ← mul_assoc, ← map_mul, C_mul_monomial, mul_one]
   have hEvalAddCoeff : (ev K (fun _ : Fin N => m + 1) (mappedFamily + η) P).coeff I =
-      ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N wittMatrix3) (D p K I P)) * (t ^ R) ^ teichmullerWeight p I := by
+      ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N inputWittMatrix) (D p K I P)) * (t ^ R) ^ teichmullerWeight p I := by
     rw [ev_add_taylor mappedFamily η P (Finset.subset_insert I _), coeff_sum]
     simp only [hDerivativeTermEq, coeff_monomial, Finset.sum_ite_eq', Finset.mem_insert_self, if_true]
   have hCoeffMem := MvPolynomial.mem_map_C_iff.1 hEvalAddMem I
@@ -227,7 +231,7 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
   rw [firstCoordinateWeightAtLeast, mem_restrictSupport_iff]
   intro a ha
   have hmem : a + Finsupp.single (firstWittCoordinate m N) (R * teichmullerWeight p I) ∈
-      (ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N wittMatrix3) (D p K I P)) *
+      (ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N inputWittMatrix) (D p K I P)) *
         (t ^ R) ^ teichmullerWeight p I).support := by
     rw [mem_support_iff, ← pow_mul, ht, X_pow_eq_monomial, coeff_mul_monomial, mul_one]
     exact mem_support_iff.1 ha

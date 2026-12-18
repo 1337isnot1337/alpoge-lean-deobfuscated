@@ -126,7 +126,7 @@ theorem exists_linear_coordinates_symm_matrices (e : N = n - (ad L ℂ μ + 1).r
   obtain rfl : (b.equivFun.symm w).1 = S := congrArg Subtype.val e
   exact congrArg (fun z => (b.equivFun.symm z).1) (LinearMap.congr_fun q w)
 omit h
-theorem left_supplement_of_base {l : CoordinateFamily G →ₗ[ℂ] Vec2 N ℂ} {l' : Vec2 N ℂ →ₗ[ℂ] CoordinateFamily G} (q : ∀ w, l (l' w) = w ∧ (l' w).IsSymm)
+theorem exists_eigenframe_and_inverse {l : CoordinateFamily G →ₗ[ℂ] Vec2 N ℂ} {l' : Vec2 N ℂ →ₗ[ℂ] CoordinateFamily G} (q : ∀ w, l (l' w) = w ∧ (l' w).IsSymm)
     (q' : ∀ S : CoordinateFamily G, S.IsSymm → l' (l S) = S) :
     ∃ (B : CoordinateFamily G → Fin n → Fin N → ℂ) (t : (Fin n → Fin N → ℂ) → Fin G → Fin G → ℂ),
       Differentiable ℂ (fun T : Fin G → Fin G → ℂ => B (of T)) ∧ (∀ F, (of (t F)).IsSymm) ∧ ∀ T μ, IsSymmetricGraphEigenpair φ T μ →
@@ -294,13 +294,13 @@ theorem IsSymplecticIntertwiner.map (f : K →+* K') {p : MatrixFamily (g + r) K
     show growthRate ρ K' (a.map f *ᵥ _) * f.mapMatrix p = f.mapMatrix p * growthRate ρ K' _
     rw [Pi.basisFun_apply, l, show a.map f *ᵥ (f ∘ Pi.single i 1) = f ∘ (a *ᵥ Pi.single i 1) from
       funext fun k => (RingHom.map_mulVec _ _ _ _).symm, rep_map_ringHom, rep_map_ringHom, ← map_mul, ← map_mul, h.2.2]
-theorem FieldInequalityAt.is_symmetric_graph_eigenpair (hPullData : ComplexStructureEquivariance) (h : FieldInequalityAt ρ T μ) : IsSymmetricGraphEigenpair (growthRate ρ ℂ) T μ := ⟨h.1.1, smul_right_injective _ (mul_ne_zero two_ne_zero I_ne_zero) (by
+theorem IsSiegelLift.is_symmetric_graph_eigenpair (hPullData : ComplexStructureEquivariance) (h : IsSiegelLift ρ T μ) : IsSymmetricGraphEigenpair (growthRate ρ ℂ) T μ := ⟨h.1.1, smul_right_injective _ (mul_ne_zero two_ne_zero I_ne_zero) (by
   have e : MixedShimura2.inducedMap T * periodGraphInclusion T = I • periodGraphInclusion T := (((hPullData g r T h.1).2.1 _).2 rfl).1
   show (2 * I) • (growthRate ρ ℂ μ * periodGraphInclusion T) = (2 * I) • (2 : ℂ)⁻¹ • periodGraphInclusion T
   rw [← Matrix.smul_mul, ← h.2, e, smul_smul]
   congr 1; ring)⟩
-theorem FieldInequalityAt.act2 (routing_lower_bound : Siegel2.GramDeterminantBounds) (hPullData : ComplexStructureEquivariance) {β : SubFamily (g + r)} {a : SquareMatrix n ℤ} (A : IsSymplecticIntertwiner ρ ℚ (intToRat β.1) (a.map Int.cast)) (h : FieldInequalityAt ρ T μ) :
-    IsSymplecticIntertwiner ρ ℂ (β.1.map Int.cast) (a.map Int.cast) ∧ FieldInequalityAt ρ (Siegel2.act2 β.1 T) (a.map (Int.cast : ℤ → ℂ) *ᵥ μ) := by
+theorem IsSiegelLift.act2 (routing_lower_bound : Siegel2.GramDeterminantBounds) (hPullData : ComplexStructureEquivariance) {β : SubFamily (g + r)} {a : SquareMatrix n ℤ} (A : IsSymplecticIntertwiner ρ ℚ (intToRat β.1) (a.map Int.cast)) (h : IsSiegelLift ρ T μ) :
+    IsSymplecticIntertwiner ρ ℂ (β.1.map Int.cast) (a.map Int.cast) ∧ IsSiegelLift ρ (Siegel2.act2 β.1 T) (a.map (Int.cast : ℤ → ℂ) *ᵥ μ) := by
   have c : ∀ {ι : Type} (b : Matrix ι ι ℤ), (b.map (Int.cast : ℤ → ℚ)).map (Rat.castHom ℂ) = b.map Int.cast :=
     fun b => Matrix.ext fun _ _ => Rat.cast_intCast _
   have A' := A.map (Rat.castHom ℂ)
@@ -310,7 +310,7 @@ theorem FieldInequalityAt.act2 (routing_lower_bound : Siegel2.GramDeterminantBou
   rw [intToRat, c, c] at A'
   refine ⟨A', x, ?_⟩
   rw [y, h.2, mul_smul_comm, ← A'.2.2, smul_mul_assoc, mul_nonsing_inv_cancel_right _ _ (SymplecticGroup.symplectic_det A'.1)]
-theorem RepresentationData.exists_period_lift (P : RepresentationData 𝔲 D ρ) (hPullCompat : MumfordTateAlgebraStatement) (t : T ∈ siegelBlockMatrices g r) : ∃ μ, FieldInequalityAt ρ T μ := by
+theorem RepresentationData.exists_period_lift (P : RepresentationData 𝔲 D ρ) (hPullCompat : MumfordTateAlgebraStatement) (t : T ∈ siegelBlockMatrices g r) : ∃ μ, IsSiegelLift ρ T μ := by
   obtain ⟨𝔭, a, b⟩ := (hPullCompat g r).2.1
   obtain ⟨x, e⟩ := (Submodule.span_le (p := LinearMap.range (growthRate ρ ℂ))).2 (by
     rintro _ ⟨A, m, rfl⟩
@@ -339,7 +339,7 @@ theorem RepresentationData.truncatedExp {S : MixedShimura2.ReducedFourVertexData
   exact ⟨s, ((fiberPoint n g r 𝔲 D ρ P K).2.2.2.2.2 s).2 ⟨S, e⟩, e⟩
 include m1
 theorem RepresentationData.symmetric_corner_translation (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) {S : CoordinateFamily r} (h : S.IsSymm) {s : Vec2 n ℂ} (e : growthRate ρ ℂ s = toSubmodule2 0 0 0 S) :
-    IsSymplecticIntertwiner ρ ℂ (1 + toSubmodule2 0 0 0 S) (1 + ad D.L ℂ s) ∧ ∀ T μ, FieldInequalityAt ρ T μ → FieldInequalityAt ρ (T + idempotent_combination_mul g S) ((1 + ad D.L ℂ s) *ᵥ μ) := by
+    IsSymplecticIntertwiner ρ ℂ (1 + toSubmodule2 0 0 0 S) (1 + ad D.L ℂ s) ∧ ∀ T μ, IsSiegelLift ρ T μ → IsSiegelLift ρ (T + idempotent_combination_mul g S) ((1 + ad D.L ℂ s) *ᵥ μ) := by
   obtain ⟨-, b, c, -⟩ := fiberPoint n g r 𝔲 D ρ P ℂ
   have z : ∀ S' : CoordinateFamily r, toSubmodule2 0 0 (0 : MixedShimura2.IsPowerProductForm g r ℂ) S' * toSubmodule2 0 0 0 S = 0 := fun S' => by
     rw [blocks_corner_eq_fromBlocks, blocks_corner_eq_fromBlocks, fromBlocks_multiply]; simp
@@ -395,11 +395,11 @@ theorem RepresentationData.exists_trace_character_inverse (χ : Vec2 n ℚ) : �
   rw [Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => by push_cast; rw [smul_eq_mul]; ring, mul_zero, Complex.exp_zero]
 omit P
 
-theorem left_supplement_of_base (hPullData : ComplexStructureEquivariance) (pt : DomainPointsHaveHermitianLifts) (hyPolar : SymmetricCoordinateDeterminant) : AnalyticFrameCoordinates := fun n g r 𝔲 D ρ T₀ μ₀ P h₀ => by
+theorem analytic_frame_coordinates (hPullData : ComplexStructureEquivariance) (pt : DomainPointsHaveHermitianLifts) (hyPolar : SymmetricCoordinateDeterminant) : AnalyticFrameCoordinates := fun n g r 𝔲 D ρ T₀ μ₀ P h₀ => by
   have R := P.symplectic_lie_embedding fiberPoint m1
   obtain ⟨l, l', q, q'⟩ := R.exists_linear_coordinates_symm_matrices (h₀.is_symmetric_graph_eigenpair hPullData) (N := complexDimension2 D μ₀) rfl
   obtain ⟨e, dt⟩ := hyPolar _ _ l l' q q'
-  obtain ⟨B, t, a, b, c⟩ := R.left_supplement_of_base q q'
+  obtain ⟨B, t, a, b, c⟩ := R.exists_eigenframe_and_inverse q q'
   refine ⟨e, B, t, a, b, fun T μ h => ?_⟩
   obtain ⟨c1, c2, hComparison⟩ := c T μ (h.is_symmetric_graph_eigenpair hPullData)
   refine ⟨⟨((pt n g r 𝔲 D ρ T₀ μ₀ P h₀).2 μ).2 ⟨T, h⟩, c1⟩, fun F f => c2 F f.2.1 f.2.2, fun p a T' A h' => ?_⟩

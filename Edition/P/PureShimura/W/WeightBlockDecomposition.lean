@@ -43,8 +43,8 @@ def monoElt (c : ℂ) (p q : Fin 3 → ℂ) : Fin 3 → ℂ := ![p 1 * q 0 - p 0
 variable (e) in
 def hDivMulLe : Prop := ∀ σ i, ad D.L ℂ (e (σ, 1)) *ᵥ e i = wt σ i • e i
 variable (e) in
-def mul_vec_eq_of_cm_fixed_torsion (σ : Fin r) (p : Fin 3 → ℂ) : Vec2 D.n ℂ := p 0 • e (σ, 0) + p 1 • e (σ, 1) + p 2 • e (σ, 2)
-theorem exists_block_decomposition (x : Vec2 D.n ℂ) : ∃ p : Fin r → Fin 3 → ℂ, x = ∑ σ, mul_vec_eq_of_cm_fixed_torsion e σ (p σ) := ⟨fun σ a => e.repr x (σ, a),
+def blockVec (σ : Fin r) (p : Fin 3 → ℂ) : Vec2 D.n ℂ := p 0 • e (σ, 0) + p 1 • e (σ, 1) + p 2 • e (σ, 2)
+theorem exists_block_decomposition (x : Vec2 D.n ℂ) : ∃ p : Fin r → Fin 3 → ℂ, x = ∑ σ, blockVec e σ (p σ) := ⟨fun σ a => e.repr x (σ, a),
   (e.sum_repr x).symm.trans ((Fintype.sum_prod_type _).trans (Finset.sum_congr rfl fun _ _ => Fin.sum_univ_three _))⟩
 variable (h : hDivMulLe e)
 include h
@@ -79,7 +79,7 @@ theorem eq_smul_of_centralizing (z : ∀ σ, ad D.L ℂ (e (σ, 1)) *ᵥ w = 0) 
   · simpa [e.ne_zero] using ((tor h z).2 τ 0).symm.trans (q τ fun s => n (by rw [s]))
   · exact (tor h z).1 _ p
 theorem exists_bracket_formula : ∃ c : Fin r → ℂ, ∀ p q : Fin r → Fin 3 → ℂ,
-    ad D.L ℂ (∑ σ, mul_vec_eq_of_cm_fixed_torsion e σ (p σ)) *ᵥ ∑ σ, mul_vec_eq_of_cm_fixed_torsion e σ (q σ) = ∑ σ, mul_vec_eq_of_cm_fixed_torsion e σ (monoElt (c σ) (p σ) (q σ)) := by
+    ad D.L ℂ (∑ σ, blockVec e σ (p σ)) *ᵥ ∑ σ, blockVec e σ (q σ) = ∑ σ, blockVec e σ (monoElt (c σ) (p σ) (q σ)) := by
   choose c hc using fun σ => (⟨_, eq_smul_of_centralizing h (fun τ => by
       rw [ad_weight_additive h]
       rcases eq_or_ne τ σ with rfl | n
@@ -93,8 +93,8 @@ theorem exists_bracket_formula : ∃ c : Fin r → ℂ, ∀ p q : Fin r → Fin 
   have a : ad D.L ℂ (e (σ, 1)) *ᵥ e (σ, 0) = e (σ, 0) := by rw [h, weight_self]; simp
   have b : ad D.L ℂ (e (σ, 1)) *ᵥ e (σ, 2) = -e (σ, 2) := by rw [h, weight_self]; norm_num
   rw [mulVec_sum, Finset.sum_eq_single σ (fun τ _ n => by
-    simp only [mul_vec_eq_of_cm_fixed_torsion, ad_add, ad_smul, add_mulVec, smul_mulVec, mulVec_add, mulVec_smul, b2 h n.symm, smul_zero, add_zero]) (by simp)]
-  simp only [mul_vec_eq_of_cm_fixed_torsion, ad_add, ad_smul, add_mulVec, smul_mulVec, mulVec_add, mulVec_smul, ad_mulVec_self, a, b, hc, monoElt, cons_val,
+    simp only [blockVec, ad_add, ad_smul, add_mulVec, smul_mulVec, mulVec_add, mulVec_smul, b2 h n.symm, smul_zero, add_zero]) (by simp)]
+  simp only [blockVec, ad_add, ad_smul, add_mulVec, smul_mulVec, mulVec_add, mulVec_smul, ad_mulVec_self, a, b, hc, monoElt, cons_val,
     ad_mul_vec_antisymm (e (σ, 0)) (e (σ, 1)), ad_mul_vec_antisymm (e (σ, 2)) (e (σ, 1)), ad_mul_vec_antisymm (e (σ, 2)) (e (σ, 0))]
   module
 theorem ad_sandwich_eq_zero (x u v : Vec2 D.n ℂ) : ad D.L ℂ x *ᵥ ad D.L ℂ (ad D.L ℂ x *ᵥ u) *ᵥ ad D.L ℂ x *ᵥ v = 0 := by
@@ -103,18 +103,18 @@ theorem ad_sandwich_eq_zero (x u v : Vec2 D.n ℂ) : ad D.L ℂ x *ᵥ ad D.L �
   obtain ⟨u, rfl⟩ := exists_block_decomposition (e := e) u
   obtain ⟨v, rfl⟩ := exists_block_decomposition (e := e) v
   rw [hc, hc, hc, hc]
-  exact Finset.sum_eq_zero fun σ _ => by simp only [mul_vec_eq_of_cm_fixed_torsion, monoElt, cons_val]; module
+  exact Finset.sum_eq_zero fun σ _ => by simp only [blockVec, monoElt, cons_val]; module
 theorem exists_central_diagonal_operator (a : Fin r → ℂ) : ∃ Ω : SquareMatrix D.n ℂ, (∀ x, Ω * ad D.L ℂ x = ad D.L ℂ x * Ω) ∧ ∀ i, Ω *ᵥ e i = a i.1 • e i := by
   obtain ⟨c, hc⟩ := exists_bracket_formula h
   obtain ⟨Ω, q⟩ : ∃ Ω : SquareMatrix D.n ℂ, ∀ i, Ω *ᵥ e i = a i.1 • e i := ⟨LinearMap.toMatrix' (e.constr ℂ fun i => a i.1 • e i),
     fun i => (LinearMap.toMatrix'_mulVec _ _).trans (e.constr_basis ℂ _ i)⟩
-  have s : ∀ p : Fin r → Fin 3 → ℂ, Ω *ᵥ ∑ σ, mul_vec_eq_of_cm_fixed_torsion e σ (p σ) = ∑ σ, mul_vec_eq_of_cm_fixed_torsion e σ (a σ • p σ) := fun p => by
-    simp only [mulVec_sum, mul_vec_eq_of_cm_fixed_torsion, mulVec_add, mulVec_smul, q, smul_smul, Pi.smul_apply, smul_eq_mul, mul_comm]
+  have s : ∀ p : Fin r → Fin 3 → ℂ, Ω *ᵥ ∑ σ, blockVec e σ (p σ) = ∑ σ, blockVec e σ (a σ • p σ) := fun p => by
+    simp only [mulVec_sum, blockVec, mulVec_add, mulVec_smul, q, smul_smul, Pi.smul_apply, smul_eq_mul, mul_comm]
   refine ⟨Ω, fun x => ext_iff_mulVec.2 fun y => ?_, q⟩
   obtain ⟨x, rfl⟩ := exists_block_decomposition (e := e) x
   obtain ⟨y, rfl⟩ := exists_block_decomposition (e := e) y
   rw [← mulVec_mulVec, ← mulVec_mulVec, hc, s, s, hc]
-  exact Finset.sum_congr rfl fun σ _ => by simp only [mul_vec_eq_of_cm_fixed_torsion, monoElt, cons_val, Pi.smul_apply, smul_eq_mul]; module
+  exact Finset.sum_congr rfl fun σ _ => by simp only [blockVec, monoElt, cons_val, Pi.smul_apply, smul_eq_mul]; module
 theorem commuting_operator_blockwise_scalar {Ω : SquareMatrix D.n ℂ} (c : ∀ x, Ω * ad D.L ℂ x = ad D.L ℂ x * Ω) (i : Fin r × Fin 3) :
     Ω *ᵥ e i = e.repr (Ω *ᵥ e (i.1, 1)) (i.1, 1) • e i := by
   obtain ⟨σ, a⟩ := i

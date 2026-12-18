@@ -48,7 +48,7 @@ theorem hundred_le_lam [CharZero k] (O : ValuationSubring K) (o : ∀ a : k, alg
   refine ⟨I, right_ne_zero_of_mul n, fun m s hs => ?_⟩
   have := mul_mem hs (pow_mem i m)
   rwa [mul_assoc, ← mul_pow, mul_inv, mul_inv_cancel_left₀ (left_ne_zero_of_mul n), inv_pow, ← div_eq_mul_inv] at this
-theorem right_independent_of_basis_change (τ : Fin p → K) (h : AlgebraicIndependent k τ) :
+theorem isTranscendenceBasis_adjoin_of_algebraicIndependent (τ : Fin p → K) (h : AlgebraicIndependent k τ) :
     IsTranscendenceBasis k fun i => (⟨τ i, IntermediateField.subset_adjoin k _ ⟨i, rfl⟩⟩ : IntermediateField.adjoin k (Set.range τ)) := by
   obtain ⟨u, hu⟩ : ∃ u, u = fun i => (⟨τ i, IntermediateField.subset_adjoin k _ ⟨i, rfl⟩⟩ : IntermediateField.adjoin k (Set.range τ)) := ⟨_, rfl⟩
   have e : ∀ i, (u i : K) = τ i := fun i => by rw [hu]
@@ -87,9 +87,9 @@ theorem cell_decomposition_from_height_tails : heightTailImpliesCellDecompositio
     ⟨_, fun _ _ => Iff.rfl⟩
   have loc : ∀ O : ValuationSubring K, Over ℚ O → ∃ d, G d ∧ P O d := fun O o => by
     obtain ⟨ρ, ⟨q, z, t, z0, e, l⟩, hρ⟩ := H O o
-    obtain ⟨u, D, u1, d1, hDetBound, hDetSpec⟩ := hCountable ℚ K O _ p _ (univ.image z) o (setup7.right_independent_of_basis_change τ ind)
+    obtain ⟨u, D, u1, d1, hDetNeZero, hDetSpec⟩ := hCountable ℚ K O _ p _ (univ.image z) o (setup7.isTranscendenceBasis_adjoin_of_algebraicIndependent τ ind)
     replace d1 : ∀ a i, D a (τ i) = if a = i then 1 else 0 := d1
-    replace hDetBound : base_scale_input u (fun a i => D a (u i)) ≠ 0 := hDetBound
+    replace hDetNeZero : base_scale_input u (fun a i => D a (u i)) ≠ 0 := hDetNeZero
     obtain ⟨I, n, hI⟩ := setup7.hundred_le_lam O o (Matrix.of t) (Matrix.of fun i b => D b (z i) / z i) (Matrix.ext fun a b => by
       rw [Matrix.one_apply, Matrix.mul_apply]
       exact ((e (D b) a).symm.trans (d1 b a)).trans (if_congr eq_comm rfl rfl)) ρ l
@@ -100,13 +100,13 @@ theorem cell_decomposition_from_height_tails : heightTailImpliesCellDecompositio
       rw [← hJDef]
       exact hDetSpec (fun i => z (I i)) fun i => mem_image_of_mem _ (mem_univ _)
     rw [hJDef] at n hI
-    have v0 := O.valuation.pos_iff.2 hDetBound
-    refine ⟨(u, J / base_scale_input u (fun a i => D a (u i)), D), (hG _).2 ⟨div_ne_zero n hDetBound, hDetBound, d1, u1⟩, (hP _ _).2 ⟨(O.valuation_le_one_iff _).1 ?_, fun i => ?_, fun w => ?_⟩⟩
+    have v0 := O.valuation.pos_iff.2 hDetNeZero
+    refine ⟨(u, J / base_scale_input u (fun a i => D a (u i)), D), (hG _).2 ⟨div_ne_zero n hDetNeZero, hDetNeZero, d1, u1⟩, (hP _ _).2 ⟨(O.valuation_le_one_iff _).1 ?_, fun i => ?_, fun w => ?_⟩⟩
     · show O.valuation (J / base_scale_input u fun a i => D a (u i)) ≤ 1
       rw [map_div₀]
       exact (div_le_one₀ v0).2 hValJLe
     · show f * one2 τ i / (base_scale_input u (fun a i => D a (u i)) * (J / base_scale_input u fun a i => D a (u i))) ^ m ∈ O
-      rw [mul_div_cancel₀ _ hDetBound]
+      rw [mul_div_cancel₀ _ hDetNeZero]
       exact hI m _ (hρ i)
     · refine or_iff_not_imp_right.2 fun c => ?_
       show O.valuation (J / base_scale_input u fun a i => D a (u i)) < 1

@@ -283,7 +283,7 @@ theorem genericFiber_norm_sq_lower_bound (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, 
   have hPairLemma := pairSum_eq_of_support (p := (P : ℕ)) w.uniform_zilber_pink_of_reduction (b none) (b (some (.inr j))) (hb _) (hb _)
     (hSupportBounds none) (hSupportBounds _)
   have hTermNonneg : 0 ≤ shearErrorBound scale12 T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
-    unfold shearErrorBound conditionalEntropy_le_error_bound
+    unfold shearErrorBound entropyScale
     positivity
   have hL : (k : ℝ) ^ 2 * selfPairingSum n b - 2 * k * positiveProfileGap n (b none) (b (some (.inr j))) ≤
       norm2 (supportFiberLimit (P : ℕ) (N'.map ρ) z' s0) ^ 2 := by

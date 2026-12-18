@@ -13,7 +13,7 @@ public import P.Auxiliary.F.FourPointTripleNormInequality
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.HenselLift
+namespace AuxiliaryTheory.GrowthScaleModels.HenselLift
 open MetricCone AuxiliaryTheory.PrimeCoordinates
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
 
@@ -98,4 +98,4 @@ theorem norm_triple_pair_sums_sq {x₁ x₂ x₃ y₁ y₂ y₃ : M.F} (o₁ : F
   push_cast
   ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.HenselLift
+end AuxiliaryTheory.GrowthScaleModels.HenselLift

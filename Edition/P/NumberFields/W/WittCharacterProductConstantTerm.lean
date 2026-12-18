@@ -11,6 +11,6 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials AuxiliaryTheory.Coordinate
 theorem constant_coeff_character_product : CharacterConstantCoeffOne := by
   intro p _ ι _ dep c K _ y hc
   rw [wittCharacterProduct, map_prod]
-  exact Finset.prod_eq_one fun β _ => by rw [map_witt_character_series, constantCoeff_X, truncExp_apply_zero hc]
+  exact Finset.prod_eq_one fun β _ => by rw [map_witt_character_series, constantCoeff_X, wittCharacterSeries_apply_zero hc]
 
 end ArithmeticCore.NumberFields.CMFieldProperties2.WittCharacterDuality

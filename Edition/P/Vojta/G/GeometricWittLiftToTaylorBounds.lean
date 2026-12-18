@@ -75,12 +75,12 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
     (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b)) hThetaAux.1 hThetaAux.2.1 hThetaAux.2.2
   have hv'' : ∀ f, WittCoeffAgreement n (v' f) (((fun f => wittVectorToTruncatedRing p S s n t (v f)) *
       evalPerturbation ρ (fun f => wittVectorToTruncatedRing p S s n t (v f)) (truncatedWittVariables2 p S s n t)) f) := hv'
-  have hg0 : (κ.auxiliary_structure_of_components 𝓜 l E v' (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b))).coeff 0 =
-      algebraMap S _ ((κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0) *
-        (κ.auxiliary_structure_of_components 𝓜 l E (evalPerturbation ρ (fun f => wittVectorToTruncatedRing p S s n t (v f))
+  have hg0 : (κ.evalFrameMonomial 𝓜 l E v' (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b))).coeff 0 =
+      algebraMap S _ ((κ.evalFrameMonomial 𝓜 l E v u).coeff 0) *
+        (κ.evalFrameMonomial 𝓜 l E (evalPerturbation ρ (fun f => wittVectorToTruncatedRing p S s n t (v f))
           (truncatedWittVariables2 p S s n t)) 1).coeff 0 := by
-    have e : (κ.auxiliary_structure_of_components 𝓜 l E v' (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b))).coeff 0 =
-        (κ.auxiliary_structure_of_components 𝓜 l E ((fun f => wittVectorToTruncatedRing p S s n t (v f)) *
+    have e : (κ.evalFrameMonomial 𝓜 l E v' (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b))).coeff 0 =
+        (κ.evalFrameMonomial 𝓜 l E ((fun f => wittVectorToTruncatedRing p S s n t (v f)) *
           evalPerturbation ρ (fun f => wittVectorToTruncatedRing p S s n t (v f)) (truncatedWittVariables2 p S s n t))
           (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b))).coeff 0 := by
       rw [auxiliary_structure_coeff_zero, auxiliary_structure_coeff_zero, hv'' _ 0 hn, hv'' _ 0 hn]
@@ -98,7 +98,7 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
         fun i => wittVectorToTruncatedRing p S s n t (κ.expTower 𝓜 v u i) from funext (tower_map_ringHom 𝓜 κ _ v u)]
     rfl
   have hTruncEval : truncTowerEvalHom 𝓜 t κ v u (perturbedTransferPoly p 𝓜 κ n l E ρ R) =
-      (κ.auxiliary_structure_of_components 𝓜 l E (evalPerturbation ρ (fun f => wittVectorToTruncatedRing p S s n t (v f))
+      (κ.evalFrameMonomial 𝓜 l E (evalPerturbation ρ (fun f => wittVectorToTruncatedRing p S s n t (v f))
           (truncatedWittVariables2 p S s n t)) 1).coeff 0 ^ p ^ (n - 1) *
         ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun i => wittVectorToTruncatedRing p S s n t (κ.expTower 𝓜 v u i) *
           κ.expTower 𝓜 (evalPerturbation ρ (fun f => wittVectorToTruncatedRing p S s n t (v f))
@@ -113,9 +113,9 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
             fun _ : Fin s => n) →* WittVector p (WeightTruncatedRing p S s n t))
         ((1 : Bool → (WittVector p (CoordPolynomial (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Φ => n)
           fun _ : TowerConstants2 Φ s => n) fun _ : Fin s => n))ˣ) b)) = 1 := funext fun b => by simp
-    have e1 : truncTowerEvalHom 𝓜 t κ v u ((κ.auxiliary_structure_of_components 𝓜 l E (perturbedUnits p n ρ) 1).coeff 0) =
+    have e1 : truncTowerEvalHom 𝓜 t κ v u ((κ.evalFrameMonomial 𝓜 l E (perturbedUnits p n ρ) 1).coeff 0) =
         (WittVector.map (truncTowerEvalHom (K := PrimeCoordinates.PrimeFieldClosure p) (n := n) 𝓜 t κ v u).toRingHom
-          (κ.auxiliary_structure_of_components 𝓜 l E (perturbedUnits p n ρ) 1)).coeff 0 :=
+          (κ.evalFrameMonomial 𝓜 l E (perturbedUnits p n ρ) 1)).coeff 0 :=
       (WittVector.map_coeff _ _ _).symm
     rw [perturbedTransferPoly, map_mul, map_pow, e1, ← auxiliary_structure_map_ringHom, hw, hUnitsMapEq, ev_map_eq]
     congr 1
@@ -147,13 +147,13 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
       exact absurd (Finset.mem_insert_self _ _) h
   have hQuotientEval : Ideal.Quotient.mk (highWeightIdeal2 p S s n t)
       (ev (PrimeCoordinates.PrimeFieldClosure p) _ (CoordinateFamily.map C T + wittVariables p _ S) Q) =
-      Ideal.Quotient.mk _ (C ((κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1)) *
+      Ideal.Quotient.mk _ (C ((κ.evalFrameMonomial 𝓜 l E v u).coeff 0 ^ p ^ (n - 1)) *
         MvPolynomial.map (towerEvalHom 𝓜 n κ v u).toRingHom (perturbedTransferPoly p 𝓜 κ n l E ρ R)) := by
     rw [← hL, hFEval, hg0, hEvalMappedUnits, map_mul, mk_C_eq_algebraMap2, map_pow, mul_pow, mul_assoc]
     congr 1
     rw [← hTruncEval]
     rfl
-  have hcoeff : ev (PrimeCoordinates.PrimeFieldClosure p) _ T (D p _ J Q) = (κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
+  have hcoeff : ev (PrimeCoordinates.PrimeFieldClosure p) _ T (D p _ J Q) = (κ.evalFrameMonomial 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
       aevalTower (ev (PrimeCoordinates.PrimeFieldClosure p) _ v) (fun x => (κ.expTower 𝓜 v u x.1.1).coeff x.1.2)
         ((perturbedTransferPoly p 𝓜 κ n l E ρ R).coeff J) := by
     have := coeff_eq_of_quotient_eq_of_weight_le hQuotientEval hJMem
@@ -169,7 +169,7 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
     rw [← Nat.mul_assoc, ← pow_mul, ← pow_mul, mul_comm (n * N * t) (p ^ (n - 1)), ← mul_pow, hinv,
       one_pow]
   rw [hcoeff, hRingResult S v u, auxiliary_structure_of_components_add, WittVector.mul_coeff_zero, hPowCoeffZero]
-  linear_combination (-((κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
+  linear_combination (-((κ.evalFrameMonomial 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
     aevalTower (ev (PrimeCoordinates.PrimeFieldClosure p) _ v) (fun x => (κ.expTower 𝓜 v u x.1.1).coeff x.1.2)
       ((perturbedTransferPoly p 𝓜 κ n l E ρ R).coeff J))) * hab
 

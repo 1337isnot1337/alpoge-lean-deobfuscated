@@ -11,7 +11,7 @@ import P.Auxiliary.C.ConeMetricInnerProductLemmas
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 theorem local_proximity_estimate : baseInputStatement := by
   intro A q ι _ y y' h u g c m G r δ a b law hr hu hLawAux close hCloseAux

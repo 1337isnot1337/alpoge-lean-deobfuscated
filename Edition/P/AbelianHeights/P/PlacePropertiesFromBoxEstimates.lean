@@ -1,6 +1,6 @@
 /- Reading edition
-Combines theta-function properties and box estimates to derive the assumed place-level
-properties of period points.
+For scaled theta evaluations, prove uniqueness and Galois equivariance. Describe when
+evaluations lie in the same fibre and identify the fixed field under the Galois action.
 -/
 
 module

@@ -9,7 +9,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex)
 
 namespace twoNodeEstimate
 
@@ -18,7 +18,7 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ)
 
 theorem combination_eq_box_of_tail_zero {k : ℕ} {c : Fin (k + 2) → ℤ} (hc : Function.Injective fun i => (c i : K))
     (z : Fin (k + 2) → M.F) (hz : ∀ v : Fin (k + 2), 2 ≤ (v : ℕ) → z v = 0) (s : ℤ) :
-    hDataZ p c z s = z 0 ⊞₂ z 1 := by
+    fiberInterpInt p c z s = z 0 ⊞₂ z 1 := by
   classical
   have hChooseValueEq : ∀ i, (if h : ∃ j, ((c j : K) : OnePoint K) = ((c i : K) : OnePoint K) then z h.choose else 0) =
       z i := fun i => by
@@ -28,7 +28,7 @@ theorem combination_eq_box_of_tail_zero {k : ℕ} {c : Fin (k + 2) → ℤ} (hc 
   have ne : ((c 0 : K) : OnePoint K) ≠ ((c 1 : K) : OnePoint K) := fun e => by
     have := hc (OnePoint.coe_injective e)
     simp at this
-  unfold hDataZ
+  unfold fiberInterpInt
   rw [supportFiberLimit_subset_zero (N := {((c 0 : K) : OnePoint K), ((c 1 : K) : OnePoint K)}) p]
   · refine Eq.trans ?_ (congrArg₂ (· ⊞₂ ·) (hChooseValueEq 0) (hChooseValueEq 1))
     convert supportFiberLimit_pair p _ _ ne
@@ -55,7 +55,7 @@ theorem tail_distance : twoNodeEstimate := by
   intro p _ _ V k z r σ hk hz
   have hc := LevelStepLifting.nodeIndex_cast_injective (AlgebraicClosure (ZMod p)) p hk
   let z' : Fin (k + 2) → V.M.F := fun v => if 2 ≤ (v : ℕ) then 0 else z v
-  have two : hDataZ p (branchSpace _) z' σ = z 0 ⊞₂ z 1 := by
+  have two : fiberInterpInt p (negatedNodeIndex _) z' σ = z 0 ⊞₂ z 1 := by
     rw [combination_eq_box_of_tail_zero p hc z' (fun v hWitness => ite_eq_left_iff.2 fun h => absurd hWitness h) σ]
     simp [z']
   rw [← two]

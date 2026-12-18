@@ -32,7 +32,7 @@ theorem dist_box_partition_le_entropy {m₁ m₂ : ℕ} [NeZero m₁] [NeZero m�
     {X' : SampleDomain → ZMod m₂} (hX' : Uniform2 X') (hIndepXPrimeC : Indep X' c) (κ : Δ → ℤ) {X : SampleDomain → ZMod m₁} (hX : Uniform2 X)
     {τ₀ : ℝ} (hSmallTermBound : 2 * τ₀ + 2 * sc.τ ≤ 1 / 2) (hpr : prob (fun o => lift2 X o ≠ κ (c o) + lift2 X' o) ≤ τ₀) :
     dist (J.Y X ⊞₂ partitionValue w.A.toEquivariantModel c) (J'.Y X' ⊞₂ partitionValue w.A.toEquivariantModel c) ≤
-      22 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+      22 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
   have hτ : 0 < sc.τ := sc.tauPos
   have hTauZeroNonneg : 0 ≤ τ₀ := le_trans (FiniteProbability.prob_nonneg _) hpr
   have hMOnePos : (0 : ℝ) < m₁ := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne m₁)
@@ -40,7 +40,7 @@ theorem dist_box_partition_le_entropy {m₁ m₂ : ℕ} [NeZero m₁] [NeZero m�
   have hDistEventually : sc.ω.ForMostGoodPrimes (1 / 2) fun P =>
       dist (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel c))
         (w.A.restrictValue P (J'.Y X') ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel c)) ≤
-          2 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+          2 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     have n₁ : sc.ω.ForMostGoodPrimes sc.e _ := J.names X hX
     have n₂ : sc.ω.ForMostGoodPrimes sc.e _ := J'.names X' hX'
     refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω n₁ n₂)
@@ -103,7 +103,7 @@ theorem dist_box_partition_le_entropy {m₁ m₂ : ℕ} [NeZero m₁] [NeZero m�
       rw [dist_self]
       exact add_le_add d₁ le_rfl
     have t₂ : dist (w.cone2 P sc.n a E'' ⊞₂ partitionValue (w.A.res P) c) (w.cone2 P sc.n a E ⊞₂ partitionValue (w.A.res P) c) ≤
-        4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T + 0 := by
+        4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T + 0 := by
       refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
       rw [dist_self]
       exact add_le_add hStepEstimate le_rfl

@@ -160,7 +160,7 @@ theorem exists_residue_field_transcendence_basis (hUniform19 : adaptedBasisPrope
     (hWeightLast _ (IsLocalRing.residue O) _ IsLocalRing.residue_surjective inferInstance (fun c => ⟨o c, rfl⟩) fun j => ⟨_, rfl⟩).2⟩
 
 omit [Fintype ι] in
-theorem normalize_with_positions (hUniform19 : adaptedBasisProperties) (fg : FinitelyGeneratedExtension k K) (tb : IsTranscendenceBasis k y) (d : IsValuationAdaptedBasis k O u i)
+theorem exists_valuation_one_compl_and_divisor (hUniform19 : adaptedBasisProperties) (fg : FinitelyGeneratedExtension k K) (tb : IsTranscendenceBasis k y) (d : IsValuationAdaptedBasis k O u i)
     (hu : ∀ j ≠ i, u j ∈ range fun l => x l / x b) {t : κ → K} {Y : K} (t0 : ∀ j, t j ∈ O) (v : O.valuation (x b / Y) = 1)
     (h : ∀ O : ValuationSubring K, Over k O → (∀ j, t j ∈ O) → ∀ l, x l / Y ∈ O) :
     ∃ j₁ : κ, (∀ Q : MvPolynomial {j // j ≠ j₁} k, Q ≠ 0 → O.valuation (aeval (fun j : {j // j ≠ j₁} => t j) Q) = 1) ∧
@@ -205,7 +205,7 @@ theorem top (hUniform19 : adaptedBasisProperties) (fg : FinitelyGeneratedExtensi
     rw [← O.valuation.map_one, ← q]
     exact (hDivMemIff O _ _ hxbNe).1 (hRatioMem9 l)) (Finset.sup_le fun l _ => (hDivMemIff O _ _ hxbNe).1 (hRatioMem9 l))))
   rcases (show 1 ≤ ht y O from le_max_left _ _).eq_or_lt with h1 | h1
-  · obtain ⟨-, -, q, hqSpec11, hqLifts⟩ := normalize_with_positions hUniform19 fg tb d hu (t := y) (Y := 1) (fun j => (O.valuation_le_one_iff _).1 ((ly j).trans h1.ge))
+  · obtain ⟨-, -, q, hqSpec11, hqLifts⟩ := exists_valuation_one_compl_and_divisor hUniform19 fg tb d hu (t := y) (Y := 1) (fun j => (O.valuation_le_one_iff _).1 ((ly j).trans h1.ge))
       (by rw [div_one, vb, h1]) fun O o m l => (hDivMemIff O _ _ one_ne_zero).2 ((lx O o l).trans (max_le O.valuation.map_one.ge
         (Finset.sup_le fun j _ => ((O.valuation_le_one_iff _).2 (m j)).trans O.valuation.map_one.ge)))
     rw [← h1, one_pow]
@@ -214,7 +214,7 @@ theorem top (hUniform19 : adaptedBasisProperties) (fg : FinitelyGeneratedExtensi
     obtain ⟨j₀, -, s⟩ := Finset.exists_mem_eq_sup _ ⟨j, Finset.mem_univ j⟩ fun j => O.valuation (y j)
     have h2 : O.valuation (y j₀) = ht y O := s.symm.trans (max_eq_right ((lt_max_iff.1 h1).resolve_left (lt_irrefl _)).le).symm
     have hNeZero71 := tb.1.ne_zero j₀
-    obtain ⟨j₁, a, -⟩ := normalize_with_positions hUniform19 fg tb d hu (t := fun j => (if j = j₀ then 1 else y j) / y j₀) (Y := y j₀)
+    obtain ⟨j₁, a, -⟩ := exists_valuation_one_compl_and_divisor hUniform19 fg tb d hu (t := fun j => (if j = j₀ then 1 else y j) / y j₀) (Y := y j₀)
       (fun j => (hDivMemIff O _ _ hNeZero71).2 (by
         split_ifs
         exacts [O.valuation.map_one.le.trans (h1.le.trans h2.ge), (ly j).trans h2.ge]))

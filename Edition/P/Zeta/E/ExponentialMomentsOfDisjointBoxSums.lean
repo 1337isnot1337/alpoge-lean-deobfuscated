@@ -23,7 +23,7 @@ variable {w : ZeroEstimates.Setup2}
 
 theorem exp_moment_box_sum_eq_prod {N : ℕ} {J : Fin N → Finset CoordSlot} (hIndexJ : Pairwise fun i j => Disjoint (J i) (J j))
     {u : Fin N → w.A.M.F} {R : ℝ} (hu : ∀ i, w.A.isFiniteBasic (u i)) (hR : ∀ i, IsBoundedBy (u i) R)
-    (hw : ∀ i a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F (J i)) Unit ((u i).step a)) (s : ℝ) :
+    (hw : ∀ i a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F (J i)) Unit ((u i).step a)) (s : ℝ) :
     ∫ t, Real.exp (s * t) ∂(coneSum Finset.univ u).extendedGroupLaw = ∏ i, ∫ t, Real.exp (s * t) ∂(u i).extendedGroupLaw := by
   have h := (GeneratedStepProducts.foldr_box_generated_finite_exp_moment hIndexJ hu hw s Finset.univ.toList (Finset.nodup_toList _)).2.2
   rw [Finset.prod_map_toList] at h

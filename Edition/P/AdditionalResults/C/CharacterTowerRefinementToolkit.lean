@@ -34,17 +34,17 @@ theorem eventually_rpow_neg_lt {T : ℕ → ℝ} (hT : Tendsto T PointCountHypot
     (hε : 0 < ε) : ∀ᶠ m in PointCountHypotheses, T m ^ (-η) < ε :=
   ((tendsto_rpow_neg_atTop hη).comp hT).eventually (gt_mem_nhds hε)
 
-theorem eventually_norm_lam_lt {ℓ : ℕ} (π : Orthogonal2 ℓ) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ m in PointCountHypotheses, ‖π.lam m‖ < ε := by
+theorem eventually_norm_lam_lt {ℓ : ℕ} (π : PointFamilyParameters ℓ) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ m in PointCountHypotheses, ‖π.lam m‖ < ε := by
   have := π.tendsto2.eventually (Metric.ball_mem_nhds (0 : Fin π.r → ℂ) hε)
   simpa using this
 
-theorem eventually_norm_characters_lt {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : Orthogonal2 ℓ}
+theorem eventually_norm_characters_lt {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ}
     (hA : IsAdmissibleExtension T π S) {ε : ℝ} (hε : 0 < ε) : On2 S (fun m x => ‖π.nu2 m x.2‖ < ε) := by
   filter_upwards [hA 1, eventually_rpow_neg_lt hT one_pos hε] with m h1 h2 x hx
   exact (h1 x hx).trans_lt h2
 
-theorem continuous_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) : Continuous (π.arg (N := N) m) := by
-  unfold Orthogonal2.arg Orthogonal2.nu2 hIdem4
+theorem continuous_arg {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) : Continuous (π.arg (N := N) m) := by
+  unfold PointFamilyParameters.arg PointFamilyParameters.nu2 hIdem4
   fun_prop
 
 def reparamFirst {a b a' b' N : ℕ} (R : (Fin a' → ℂ) × (Fin b' → ℂ) → (Fin a → ℂ) × (Fin b → ℂ))
@@ -80,14 +80,14 @@ theorem extendedGenerators_add_smul_tail {a b a' b' N : ℕ}
       reparamFirst R w + u • ((0 : Fin a → ℂ), (0 : Fin b → ℂ), v) := by
   simp [reparamFirst]
 
-theorem extendedGenerators_arg {N ℓ : ℕ} {π' π : Orthogonal2 ℓ}
+theorem extendedGenerators_arg {N ℓ : ℕ} {π' π : PointFamilyParameters ℓ}
     {R : (Fin π'.r → ℂ) × (Fin π'.p → ℂ) → (Fin π.r → ℂ) × (Fin π.p → ℂ)} {m : ℕ}
     (hm : ∀ E : Fin ℓ → ℂ, (π.lam m, π.nu2 m E) = R (π'.lam m, π'.nu2 m E)) (y : X N ℓ) :
     reparamFirst R (π'.arg m y) = π.arg m y := by
-  simp only [reparamFirst, Orthogonal2.arg]
+  simp only [reparamFirst, PointFamilyParameters.arg]
   rw [← hm y.2]
 
-def append3 {ℓ : ℕ} (π₁ π₂ : Orthogonal2 ℓ) : Orthogonal2 ℓ where
+def append3 {ℓ : ℕ} (π₁ π₂ : PointFamilyParameters ℓ) : PointFamilyParameters ℓ where
   r := π₁.r + π₂.r
   p := π₁.p + π₂.p
   lam m := Fin.append (π₁.lam m) (π₂.lam m)
@@ -108,43 +108,43 @@ def append3 {ℓ : ℕ} (π₁ π₂ : Orthogonal2 ℓ) : Orthogonal2 ℓ where
 
 variable {ℓ : ℕ}
 
-theorem append_lam_castAdd (π₁ π₂ : Orthogonal2 ℓ) (m : ℕ) (i : Fin π₁.r) :
+theorem append_lam_castAdd (π₁ π₂ : PointFamilyParameters ℓ) (m : ℕ) (i : Fin π₁.r) :
     (append3 π₁ π₂).lam m (Fin.castAdd π₂.r i) = π₁.lam m i := Fin.append_left _ _ _
 
-theorem append_lam_natAdd (π₁ π₂ : Orthogonal2 ℓ) (m : ℕ) (i : Fin π₂.r) :
+theorem append_lam_natAdd (π₁ π₂ : PointFamilyParameters ℓ) (m : ℕ) (i : Fin π₂.r) :
     (append3 π₁ π₂).lam m (Fin.natAdd π₁.r i) = π₂.lam m i := Fin.append_right _ _ _
 
-theorem append_c_natAdd (π₁ π₂ : Orthogonal2 ℓ) (m : ℕ) (i : Fin π₂.p) :
+theorem append_c_natAdd (π₁ π₂ : PointFamilyParameters ℓ) (m : ℕ) (i : Fin π₂.p) :
     (append3 π₁ π₂).c m (Fin.natAdd π₁.p i) = π₂.c m i := Fin.append_right _ _ _
 
-theorem append_kappa_natAdd (π₁ π₂ : Orthogonal2 ℓ) (i : Fin π₂.p) :
+theorem append_kappa_natAdd (π₁ π₂ : PointFamilyParameters ℓ) (i : Fin π₂.p) :
     (append3 π₁ π₂).κ (Fin.natAdd π₁.p i) = π₂.κ i := Fin.append_right _ _ _
 
-theorem append_nu_castAdd (π₁ π₂ : Orthogonal2 ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin π₁.p) :
+theorem append_nu_castAdd (π₁ π₂ : PointFamilyParameters ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin π₁.p) :
     (append3 π₁ π₂).nu2 m E (Fin.castAdd π₂.p j) = π₁.nu2 m E j := by
   show Fin.append (π₁.c m) (π₂.c m) (Fin.castAdd π₂.p j) *
       hIdem4 (∑ i, ((Fin.append π₁.κ π₂.κ (Fin.castAdd π₂.p j) i : ℚ) : ℂ) * E i) = _
   rw [Fin.append_left, Fin.append_left]; rfl
 
-theorem append_nu_natAdd (π₁ π₂ : Orthogonal2 ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin π₂.p) :
+theorem append_nu_natAdd (π₁ π₂ : PointFamilyParameters ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin π₂.p) :
     (append3 π₁ π₂).nu2 m E (Fin.natAdd π₁.p j) = π₂.nu2 m E j := by
   show Fin.append (π₁.c m) (π₂.c m) (Fin.natAdd π₁.p j) *
       hIdem4 (∑ i, ((Fin.append π₁.κ π₂.κ (Fin.natAdd π₁.p j) i : ℚ) : ℂ) * E i) = _
   rw [Fin.append_right, Fin.append_right]; rfl
 
-theorem append_expands_left (π₁ π₂ : Orthogonal2 ℓ) : AnalyticallyDetermines (append3 π₁ π₂) π₁ := by
+theorem append_expands_left (π₁ π₂ : PointFamilyParameters ℓ) : AnalyticallyDetermines (append3 π₁ π₂) π₁ := by
   refine ⟨fun w => (fun i => w.1 (Fin.castAdd π₂.r i), fun j => w.2 (Fin.castAdd π₂.p j)),
     analyticAt_of_map_add_map_smul _ (fun _ _ => rfl) (fun _ _ => rfl) 0, rfl, Eventually.of_forall fun m E => ?_⟩
   exact Prod.ext (funext fun i => (append_lam_castAdd π₁ π₂ m i).symm)
     (funext fun j => (append_nu_castAdd π₁ π₂ m E j).symm)
 
-theorem append_expands_right (π₁ π₂ : Orthogonal2 ℓ) : AnalyticallyDetermines (append3 π₁ π₂) π₂ := by
+theorem append_expands_right (π₁ π₂ : PointFamilyParameters ℓ) : AnalyticallyDetermines (append3 π₁ π₂) π₂ := by
   refine ⟨fun w => (fun i => w.1 (Fin.natAdd π₁.r i), fun j => w.2 (Fin.natAdd π₁.p j)),
     analyticAt_of_map_add_map_smul _ (fun _ _ => rfl) (fun _ _ => rfl) 0, rfl, Eventually.of_forall fun m E => ?_⟩
   exact Prod.ext (funext fun i => (append_lam_natAdd π₁ π₂ m i).symm)
     (funext fun j => (append_nu_natAdd π₁ π₂ m E j).symm)
 
-theorem admissible_append {N : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π₁ π₂ : Orthogonal2 ℓ} (h₁ : IsAdmissibleExtension T π₁ S)
+theorem admissible_append {N : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π₁ π₂ : PointFamilyParameters ℓ} (h₁ : IsAdmissibleExtension T π₁ S)
     (h₂ : ∀ C : ℝ, On2 S (fun m x => ∀ j, ‖π₂.nu2 m x.2 j‖ ≤ T m ^ (-C))) :
     IsAdmissibleExtension T (append3 π₁ π₂) S := by
   intro C
@@ -238,13 +238,13 @@ theorem towerTransfer_holds : ModularFiniteness.F.towerTransfer := by
 
 theorem adjoinLambdaParams_holds : ModularFiniteness.F.adjoinLambdaParams := by
   intro N ℓ T S π k μ hμ
-  let π₂ : Orthogonal2 ℓ := ⟨k, 0, μ, fun _ => Fin.elim0, fun j => Fin.elim0 j, fun _ j => Fin.elim0 j, hμ⟩
+  let π₂ : PointFamilyParameters ℓ := ⟨k, 0, μ, fun _ => Fin.elim0, fun j => Fin.elim0 j, fun _ j => Fin.elim0 j, hμ⟩
   refine ⟨append3 π π₂, append_expands_left π π₂, ⟨fun i => Fin.natAdd π.r i, fun m i => append_lam_natAdd π π₂ m i⟩,
     fun h => admissible_append h fun C => Eventually.of_forall fun m x _ j => Fin.elim0 j⟩
 
 theorem adjoinCharacters_holds : ModularFiniteness.F.adjoinCharacters := by
   intro N ℓ T hT S π k c' κ' hc'
-  let π₂ : Orthogonal2 ℓ := ⟨0, k, fun _ => 0, c', κ', hc', tendsto_const_nhds⟩
+  let π₂ : PointFamilyParameters ℓ := ⟨0, k, fun _ => 0, c', κ', hc', tendsto_const_nhds⟩
   refine ⟨append3 π π₂, append_expands_left π π₂,
     ⟨fun i => Fin.natAdd π.p i, fun i => ⟨append_kappa_natAdd π π₂ i, fun m => append_c_natAdd π π₂ m i⟩⟩,
     fun h hnew => admissible_append h fun C => ?_⟩
@@ -253,24 +253,24 @@ theorem adjoinCharacters_holds : ModularFiniteness.F.adjoinCharacters := by
 
 theorem rescaleCharacter_holds : ModularFiniteness.F.rescaleCharacter := by
   intro ℓ π j b hb hbt
-  let π₂ : Orthogonal2 ℓ := ⟨1, 1, fun m _ => b m, fun m _ => π.c m j / b m, fun _ => π.κ j,
+  let π₂ : PointFamilyParameters ℓ := ⟨1, 1, fun m _ => b m, fun m _ => π.c m j / b m, fun _ => π.κ j,
     fun m _ => div_ne_zero (π.neZero3 m j) (hb m), tendsto_pi_nhds.2 fun _ => hbt⟩
   exact ⟨append3 π π₂, append_expands_left π π₂, ⟨Fin.natAdd π.r 0, fun m => append_lam_natAdd π π₂ m 0⟩,
     Fin.natAdd π.p 0, append_kappa_natAdd π π₂ 0, fun m => append_c_natAdd π π₂ m 0⟩
 
 
-theorem extend_lam (π : Orthogonal2 ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
+theorem extend_lam (π : PointFamilyParameters ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
     (hTendstoZero4 : Tendsto (fun m => Fin.append (π.lam m) (b m)) PointCountHypotheses (𝓝 0)) (m : ℕ) :
     (π.rescaleCoeffs b hb hTendstoZero4).lam m = Fin.append (π.lam m) (b m) := rfl
 
-theorem rescaleCoeffs_nu_apply (π : Orthogonal2 ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
+theorem rescaleCoeffs_nu_apply (π : PointFamilyParameters ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
     (hTendstoZero4 : Tendsto (fun m => Fin.append (π.lam m) (b m)) PointCountHypotheses (𝓝 0)) (m : ℕ) (E : Fin ℓ → ℂ)
     (j : Fin π.p) : (π.rescaleCoeffs b hb hTendstoZero4).nu2 m E j = π.nu2 m E j / b m j := by
   show π.c m j / b m j * hIdem4 (∑ i, ((π.κ j i : ℚ) : ℂ) * E i) =
     π.c m j * hIdem4 (∑ i, ((π.κ j i : ℚ) : ℂ) * E i) / b m j
   ring
 
-theorem tendsto_append_lam (π : Orthogonal2 ℓ) (b : ℕ → Fin π.p → ℂ) (hbt : Tendsto b PointCountHypotheses (𝓝 0)) :
+theorem tendsto_append_lam (π : PointFamilyParameters ℓ) (b : ℕ → Fin π.p → ℂ) (hbt : Tendsto b PointCountHypotheses (𝓝 0)) :
     Tendsto (fun m => Fin.append (π.lam m) (b m)) PointCountHypotheses (𝓝 0) := by
   refine tendsto_pi_nhds.2 fun j => ?_
   refine Fin.addCases

@@ -20,7 +20,7 @@ open MatrixGroup.AuxiliaryBounds (iota_injective eq_of_agree_on_eigenvectors rho
 namespace boundConstant
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ε : m.κ ≃ Fin (C.r 3)} {W : CompatibleTransport D C s K}
   {ψ : W.F ≃+* T.F} {σ : ℂ ≃+* ℂ} {y y' x x' : Vec2 D.n ℝ} {u v : ℕ → SquareMatrix D.n ℤ} {M : ℕ} {a b : W.F} {z w : ℂ}
-theorem exists_correction (m₀ : C.GaloisCompatibleData σ y y' u) (mk : C.GaloisCompatibleData σ x x' v) (l : FrobeniusData M) (c : sameValueAt M (v M) (u M)) {L : ℕ} (p : 0 < L) :
+theorem exists_correction (m₀ : C.GaloisCompatibleData σ y y' u) (mk : C.GaloisCompatibleData σ x x' v) (l : IsPositiveMultipleOfThree M) (c : sameValueAt M (v M) (u M)) {L : ℕ} (p : 0 < L) :
     ∃ γ ∈ D.level2 M, ∃ w, C.GaloisCompatibleData σ (act2 γ x) x' w ∧ sameValueAt L (w L) (u L) := by
   obtain ⟨u', mu, hInvU⟩ := inv2 m₀
   obtain ⟨v', mv, hInvV⟩ := inv2 mk
@@ -69,7 +69,7 @@ theorem ext_fixes_invariant (h : a ∈ W.logT M) {G : T.G} {γ} (g : γ ∈ D.le
 variable {Φ : T.R ≃+* T.R} {Ψ : W.F ≃+* W.F} (m₀ : C.GaloisCompatibleData σ y y' u) (hd : ∀ j f, T.extendedDegree j f → T.extendedDegree j (Φ f)) (mv : isCompatibleLift o C σ u Φ)
   (hΨ : ∀ a, T.φ (ψ (Ψ a)) = T.ext Φ (T.φ (ψ a)))
 include m₀ hd mv hΨ
-theorem powAct (l : FrobeniusData M) (h : a ∈ W.logT M) : W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := fun x x' v z mk c ev => by
+theorem powAct (l : IsPositiveMultipleOfThree M) (h : a ∈ W.logT M) : W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := fun x x' v z mk c ev => by
   obtain ⟨X, rfl⟩ := o.im.1.ge ev.1
   obtain ⟨X', rfl⟩ := o.im.1.ge (C.wf _ _ _ _ mk).2.1
   obtain ⟨j, f, -, g, -, hFMem11, dg, hGNe7, e1, e2⟩ := (hTLeL.ev X a z).1 ev
@@ -85,7 +85,7 @@ theorem powAct (l : FrobeniusData M) (h : a ∈ W.logT M) : W.HasBoundedDuplicat
       (by rwa [translate_one, translate_one, o.eqv, hG, mulVec_castInt_eq]) hJetSpec
   have k : ∀ f, (∀ h ∈ A₁ ⊓ A₂, T.ρ h f = f) → T.ev (t • X') (Φ (T.ρ G f)) = σ (T.ev X f) := fun f hf => (ht _ fun h q => by
     conv_rhs => rw [← hf (G⁻¹ * h * G⁻¹⁻¹) q, ← rho_mul_apply, inv_inv, mul_assoc, mul_inv_cancel_left, rho_mul_apply]).trans (by rw [T.ev_smul_action])
-  have bot : ∀ f, f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun f g h => by rw [Subgroup.mem_bot.1 h, map_one]; rfl
+  have bot : ∀ f, f ∈ T.fixedPoints ⊥ := fun f g h => by rw [Subgroup.mem_bot.1 h, map_one]; rfl
   rw [(o.im.2 X' (t • X')).2 ⟨t, rfl⟩]
   refine (hTLeL.ev _ _ _).2 ⟨j, Φ (T.ρ G f), bot _, Φ (T.ρ G g), bot _, hd _ _ (homogeneous_rho hFMem11), hd _ _ (homogeneous_rho dg), ?_, ?_, ?_⟩
   · rw [k g fun h q => a2 h q.2]
@@ -96,7 +96,7 @@ theorem powAct (l : FrobeniusData M) (h : a ∈ W.logT M) : W.HasBoundedDuplicat
     exact congrArg _ this
   · rw [k g fun h q => a2 h q.2, k f fun h q => a1 h q.1, ← map_mul, e2]
 omit m₀ hd mv hΨ
-theorem fixes_of_compatible (exceptionRateNNReal : FrobeniusNorm.ModularFormStatement) (l : FrobeniusData M) (h : a ∈ W.logT M) : ∃ A : Finset AlgNumbers, ∀ {σ : ℂ ≃+* ℂ} {y y' u Φ} {Ψ : W.F ≃+* W.F},
+theorem fixes_of_compatible (exceptionRateNNReal : FrobeniusNorm.ModularFormStatement) (l : IsPositiveMultipleOfThree M) (h : a ∈ W.logT M) : ∃ A : Finset AlgNumbers, ∀ {σ : ℂ ≃+* ℂ} {y y' u Φ} {Ψ : W.F ≃+* W.F},
     (∀ c ∈ A, σ c = c) → σ (C.ζ M) = C.ζ M → C.GaloisCompatibleData σ y y' u → sameValueAt M (u M) 1 → (∀ j f, T.extendedDegree j f → T.extendedDegree j (Φ f)) → isCompatibleLift o C σ u Φ →
       (∀ a, T.φ (ψ (Ψ a)) = T.ext Φ (T.φ (ψ a))) → Ψ a = a := by
   classical
@@ -126,13 +126,13 @@ theorem fixes_of_compatible (exceptionRateNNReal : FrobeniusNorm.ModularFormStat
   have e2 : T.φ (ψ a) * T.ι (g₀ * h₁ * (g₀ * h₁) ^ w) = T.ι (f₀ * h₁ * (g₀ * h₁) ^ w) := by
     rw [e, mul_assoc g₀, mul_assoc f₀, map_mul, map_mul _ f₀, ← mul_assoc, div_mul_cancel₀ _ ((map_ne_zero_iff _ iota_injective).2 hGNe7)]
   have g2 : g₀ * h₁ * (g₀ * h₁) ^ w ≠ 0 := mul_ne_zero (mul_ne_zero hGNe7 h0) (pow_ne_zero _ (mul_ne_zero hGNe7 h0))
-  have fg : g₀ * h₁ * (g₀ * h₁) ^ w ∈ T.perm_apply_eq_of_fixes_torsion A := fun g ⟨γ, p, q⟩ => by
+  have fg : g₀ * h₁ * (g₀ * h₁) ^ w ∈ T.fixedPoints A := fun g ⟨γ, p, q⟩ => by
     rw [map_mul, map_pow, n0 g ((hTLeL.is.1.level2 g).2 ⟨γ, roundedWeight_le_scaled l.2 p, q⟩)]
   have d1 := hStepPow f₀ hFMem11
   have d2 := hStepPow g₀ dg
   generalize g₀ * h₁ * (g₀ * h₁) ^ w = g at e2 g2 fg d2
   generalize f₀ * h₁ * (g₀ * h₁) ^ w = f at e2 d1
-  have hFMem : f ∈ T.perm_apply_eq_of_fixes_torsion A := fun t ⟨γ, p, q⟩ => iota_injective (by
+  have hFMem : f ∈ T.fixedPoints A := fun t ⟨γ, p, q⟩ => iota_injective (by
     have := congrArg (T.ext (T.ρ t).toRingEquiv) e2
     rw [map_mul, ext_fixes_invariant hTLeL h p ((one_mul _).symm.trans (q.trans (mul_one _))), ext_iota, ext_iota] at this
     exact this.symm.trans ((congrArg (fun r => T.φ (ψ a) * T.ι r) (fg t ⟨γ, p, q⟩)).trans e2))

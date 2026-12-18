@@ -1,6 +1,6 @@
 /- Reading edition
-Combines positive weighted bounds and infima over a common submonoid to select additive
-functionals preserving translation inequalities and a weighted lower bound.
+From subadditive doubling q ℓ with w > 0 and shift bounds, builds additive Δ ℓ
+preserving translation bounds and x.2 ≤ ∑ w ℓ Δ ℓ x.1 on B via majorants and inf shifts.
 -/
 
 module
@@ -18,20 +18,20 @@ open Algebra
 variable {M L : Type*} [AddCommMonoid M] [Fintype L] {w : L → ℝ} {B : AddSubmonoid (M × ℝ)}
 
 theorem eq_of_weighted_sum_ge_upper_bound (hw : ∀ ℓ, 0 < w ℓ) {t : L → ℝ} {r : ℝ} (hle : ∀ ℓ, t ℓ ≤ r)
-    (hNegOne2 : (∑ ℓ, w ℓ) * r ≤ ∑ ℓ, w ℓ * t ℓ) (ℓ : L) : t ℓ = r := by
-  by_contra hNonzero
+    (hWeightedSumGe : (∑ ℓ, w ℓ) * r ≤ ∑ ℓ, w ℓ * t ℓ) (ℓ : L) : t ℓ = r := by
+  by_contra hNe
   have := sum_lt_sum (s := univ) (fun ℓ _ => mul_le_mul_of_nonneg_left (hle ℓ) (hw ℓ).le)
-    ⟨ℓ, mem_univ _, mul_lt_mul_of_pos_left (lt_of_le_of_ne (hle ℓ) hNonzero) (hw ℓ)⟩
+    ⟨ℓ, mem_univ _, mul_lt_mul_of_pos_left (lt_of_le_of_ne (hle ℓ) hNe) (hw ℓ)⟩
   rw [← sum_mul] at this
   linarith
 
 theorem exists_weighted_additive_of_shifts (hw : ∀ ℓ, 0 < w ℓ) (q : L → M → ℝ) (hsub : ∀ ℓ a b, q ℓ (a + b) ≤ q ℓ a + q ℓ b)
-    (hDouble2 : ∀ ℓ a, 2 * q ℓ a ≤ q ℓ (a + a)) (affine_height_le_projection_add_const : ∀ ℓ b, ∃ r, ∀ u, q ℓ u + r ≤ q ℓ (b + u))
+    (hDouble2 : ∀ ℓ a, 2 * q ℓ a ≤ q ℓ (a + a)) (hShiftLower : ∀ ℓ b, ∃ r, ∀ u, q ℓ u + r ≤ q ℓ (b + u))
     (hB : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * q ℓ x.1) :
     ∃ Δ : L → M →+ ℝ, (∀ ℓ a b c, IsTranslationBound (q ℓ) a b c → Δ ℓ a ≤ Δ ℓ b + c) ∧ ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * Δ ℓ x.1 := by
   classical
-  choose p hp hrel hNegOne2 using fun ℓ => exists_subadditive_group_majorant (hsub ℓ) (hDouble2 ℓ)
-      (affine_height_le_projection_add_const ℓ)
+  choose p hp hrel hq_le_p using fun ℓ => exists_subadditive_group_majorant (hsub ℓ) (hDouble2 ℓ)
+      (hShiftLower ℓ)
   have hp0 : ∀ ℓ, p ℓ 0 = 0 := fun ℓ =>
     le_antisymm (by simpa using hrel ℓ 0 0 0 (IsTranslationBound.refl2 _ _)) (hp ℓ).zero_nonneg
   obtain ⟨f, hf, hc⟩ := exists_additive_minorant_with_bounds (A := L → GrothendieckAddGroup M) (p := fun ξ => ∑ ℓ, w ℓ * p ℓ (ξ ℓ))
@@ -52,7 +52,7 @@ theorem exists_weighted_additive_of_shifts (hw : ∀ ℓ, 0 < w ℓ) (q : L → 
       rw [h₁]
       refine (hB _ s.sum.2).trans (sum_le_sum fun ℓ _ => ?_)
       rw [h₂]
-      exact mul_le_mul_of_nonneg_left (hNegOne2 ℓ _) (hw ℓ).le)
+      exact mul_le_mul_of_nonneg_left (hq_le_p ℓ _) (hw ℓ).le)
   have hSingleLe : ∀ ℓ ξ, f (Pi.single ℓ ξ) ≤ w ℓ * p ℓ ξ := fun ℓ ξ => by
     refine (hf _).trans (le_of_eq ?_)
     rw [sum_eq_single ℓ (fun otherIdx _ h => by rw [Pi.single_eq_of_ne h, hp0, mul_zero]) (by simp), Pi.single_eq_same]
@@ -78,7 +78,7 @@ def commonUpperBoundSubmonoid (w : L → ℝ) (B : AddSubmonoid (M × ℝ)) (q :
 
 theorem weighted_bound_inf_shift (hw : ∀ ℓ, 0 < w ℓ) {q : L → M → ℝ} (hsub : ∀ ℓ a b, q ℓ (a + b) ≤ q ℓ a + q ℓ b)
     {X : AddSubmonoid (M × ℝ)} (hX : ∀ x ∈ X, (x.1, (∑ ℓ, w ℓ) * x.2) ∈ B ∧ ∀ ℓ, q ℓ x.1 ≤ x.2)
-    (hB : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * q ℓ x.1) : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * diagonal_equalizer_stable X (q ℓ) x.1 := by
+    (hB : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * q ℓ x.1) : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * inf_shift X (q ℓ) x.1 := by
   classical
   intro x hx
   refine le_of_forall_pos_le_add fun ε hε => ?_
@@ -88,8 +88,8 @@ theorem weighted_bound_inf_shift (hw : ∀ ℓ, 0 < w ℓ) {q : L → M → ℝ}
   have hWeightedLe : (∑ ℓ, w ℓ) * η ≤ ε := by
     have : (∑ ℓ, w ℓ + 1) * η = ε := mul_div_cancel₀ _ (by positivity)
     linarith
-  choose d hd using fun ℓ => exists_lt_of_ciInf_lt (lt_add_of_pos_right (diagonal_equalizer_stable X (q ℓ) x.1) hEtaPos)
-  have key : ∀ ℓ, q ℓ (x.1 + (∑ ℓ, d ℓ).1.1) ≤ diagonal_equalizer_stable X (q ℓ) x.1 + η + (∑ ℓ, d ℓ).1.2 := fun ℓ => by
+  choose d hd using fun ℓ => exists_lt_of_ciInf_lt (lt_add_of_pos_right (inf_shift X (q ℓ) x.1) hEtaPos)
+  have key : ∀ ℓ, q ℓ (x.1 + (∑ ℓ, d ℓ).1.1) ≤ inf_shift X (q ℓ) x.1 + η + (∑ ℓ, d ℓ).1.2 := fun ℓ => by
     rw [← add_sum_erase _ _ (mem_univ ℓ), AddSubmonoid.coe_add, Prod.fst_add, Prod.snd_add, ← add_assoc]
     linarith [hsub ℓ (x.1 + (d ℓ).1.1) (∑ i ∈ univ.erase ℓ, d i).1.1, hd ℓ,
       (hX _ (∑ i ∈ univ.erase ℓ, d i).2).2 ℓ]
@@ -100,7 +100,7 @@ theorem weighted_bound_inf_shift (hw : ∀ ℓ, 0 < w ℓ) {q : L → M → ℝ}
 
 theorem exists_weighted_additive_of_common (hw : ∀ ℓ, 0 < w ℓ) (q : L → M → ℝ) (hsub : ∀ ℓ a b, q ℓ (a + b) ≤ q ℓ a + q ℓ b)
     (hDouble2 : ∀ ℓ a, q ℓ (a + a) = 2 * q ℓ a)
-    (affine_height_le_projection_add_const : ∀ a, ∃ d r, (d, (∑ ℓ, w ℓ) * r) ∈ B ∧ (∀ ℓ, q ℓ d ≤ r) ∧ ∀ ℓ, IsTranslationBound (q ℓ) d a 0)
+    (hCommonShift : ∀ a, ∃ d r, (d, (∑ ℓ, w ℓ) * r) ∈ B ∧ (∀ ℓ, q ℓ d ≤ r) ∧ ∀ ℓ, IsTranslationBound (q ℓ) d a 0)
     (hB : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * q ℓ x.1) :
     ∃ Δ : L → M →+ ℝ, (∀ ℓ a b c, IsTranslationBound (q ℓ) a b c → Δ ℓ a ≤ Δ ℓ b + c) ∧ ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * Δ ℓ x.1 := by
   have h0 : ∀ ℓ, q ℓ 0 = 0 := fun ℓ => by
@@ -110,19 +110,19 @@ theorem exists_weighted_additive_of_common (hw : ∀ ℓ, 0 < w ℓ) (q : L → 
   let X := commonUpperBoundSubmonoid w B q hsub h0
   have hX : ∀ x ∈ X, ∀ ℓ, q ℓ x.1 = x.2 := fun x hx => eq_of_weighted_sum_ge_upper_bound hw hx.2 (hB _ hx.1)
   have hb : ∀ ℓ a, BddBelow (Set.range fun x : X => q ℓ (a + x.1.1) - x.1.2) := fun ℓ a => by
-    obtain ⟨d, r, h₁, h₂, h₃⟩ := affine_height_le_projection_add_const a
+    obtain ⟨d, r, h₁, h₂, h₃⟩ := hCommonShift a
     refine ⟨r, ?_⟩
     rintro _ ⟨x, rfl⟩
     have h₄ : q ℓ (d + x.1.1) = r + x.1.2 := hX _ (X.add_mem (show (d, r) ∈ X from ⟨h₁, h₂⟩) x.2) ℓ
     linarith [h₃ ℓ x.1.1]
-  obtain ⟨Δ, hrel, hBound⟩ := exists_weighted_additive_of_shifts (B := B) hw (fun ℓ => diagonal_equalizer_stable X (q ℓ))
+  obtain ⟨Δ, hrel, hBound⟩ := exists_weighted_additive_of_shifts (B := B) hw (fun ℓ => inf_shift X (q ℓ))
     (fun ℓ => inf_shift_subadditive (hb ℓ) (hsub ℓ))
     (fun ℓ => inf_shift_double_lower_bound (hb ℓ) (hsub ℓ) (fun a => (hDouble2 ℓ a).ge) fun x hx => hx.2 ℓ)
     (fun ℓ b => by
-      obtain ⟨d, r, h₁, h₂, h₃⟩ := affine_height_le_projection_add_const b
+      obtain ⟨d, r, h₁, h₂, h₃⟩ := hCommonShift b
       refine ⟨r, fun u => ?_⟩
-      linarith [inf_shift_add_le_of_mem (hb ℓ) (show (d, r) ∈ X from ⟨h₁, h₂⟩) u, (h₃ ℓ).diagonal_equalizer_stable (hb ℓ) u])
+      linarith [inf_shift_add_le_of_mem (hb ℓ) (show (d, r) ∈ X from ⟨h₁, h₂⟩) u, (h₃ ℓ).inf_shift (hb ℓ) u])
     (weighted_bound_inf_shift hw hsub (fun x hx => hx) hB)
-  exact ⟨Δ, fun ℓ a b c h => hrel ℓ a b c (h.diagonal_equalizer_stable (hb ℓ)), hBound⟩
+  exact ⟨Δ, fun ℓ a b c h => hrel ℓ a b c (h.inf_shift (hb ℓ)), hBound⟩
 
 end AuxiliaryTheory.PlanarValuation.SchemeFunctionalExtension

@@ -102,7 +102,7 @@ theorem pairs_integrally_of_action (X : ArithmeticThetaSystem g k Γ) (σ : Γ) 
 
 theorem exists_lattice_preimage_of_action (X : ArithmeticThetaSystem g k Γ) {T : RatCharSpace (EightCopies (Fin g)) ≃ₗ[ℚ] RatCharSpace (EightCopies (Fin g))} {l : ℕ}
     (z : EightfoldSymplecticData X.lattice T l) (σ : Γ) {a : RatCharSpace (EightCopies (Fin g))} (ha : a ∈ intLattice _) : ∃ a' ∈ intLattice _, ∀ i,
-      X.action σ (consequence_of_common_and_shared i (T a) : RatCharSpace (Fin g) ⧸ X.lattice) = (consequence_of_common_and_shared i (T a') : RatCharSpace (Fin g) ⧸ X.lattice) := by
+      X.action σ (blockProj i (T a) : RatCharSpace (Fin g) ⧸ X.lattice) = (blockProj i (T a') : RatCharSpace (Fin g) ⧸ X.lattice) := by
   have N₀ : l * (k * k) ≠ 0 := mul_ne_zero z.ne (mul_ne_zero X.ne_zero X.ne_zero)
   obtain ⟨y, hy⟩ := exists_linear_lift_of_endomorphism (X.action σ) N₀
   have low (x) (hx : x ∈ X.lattice) : (l * (k * k)) • x ∈ intLattice _ := nsmul_mem (X.le hx) _
@@ -134,10 +134,10 @@ theorem eightfold_retraction_holds : EightfoldRetraction2 := by
     obtain ⟨a, rfl⟩ := T.surjective a
     rw [show j' z (T a) = T (j z a) from ((s.ratio_scalar_descends s').1 lin z a).symm]
     simp
-  let φ (i : Fin 8) := (consequence_of_common_and_shared i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
+  let φ (i : Fin 8) := (blockProj i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
   let ψ (i : Fin 8) := reindexRat q ∘ₗ T.symm.toLinearMap ∘ₗ inj (m := fun _ : Fin 8 => Fin g) i
-  have pi (i a) : φ i (reindexRat q (T.symm a)) = consequence_of_common_and_shared i a :=
-    congrArg (consequence_of_common_and_shared i) ((congrArg T (reindex_rat_symm_cancel q.symm _)).trans (T.apply_symm_apply a))
+  have pi (i a) : φ i (reindexRat q (T.symm a)) = blockProj i a :=
+    congrArg (blockProj i) ((congrArg T (reindex_rat_symm_cancel q.symm _)).trans (T.apply_symm_apply a))
   have hPhiPsi (i j a) : φ i (ψ j a) = if i = j then a else 0 := (pi i _).trans (Pi.single_apply _ _ _)
   have low (a) (o : ∀ i, φ i a ∈ X.lattice) : a ∈ intLattice _ := by
     simpa only [reindex_rat_symm_cancel] using reindex_rat_mem_lattice q (z.low (reindexRat q.symm a) o)
@@ -148,12 +148,12 @@ theorem eightfold_retraction_holds : EightfoldRetraction2 := by
   have up (i) : IsPeriodLinear _ _ (ψ i) := period_compatible_comp (period_compatible_comp (period_compatible_inj (W := fun _ : Fin 8 => X.Ω) i) back) (period_compat_submatrix_equiv q W)
   have move (σ a) : ∃ a', ∀ i, X.action σ (φ i a : RatCharSpace (Fin g) ⧸ X.lattice) = (φ i a' : RatCharSpace (Fin g) ⧸ X.lattice) := by
     choose x hx using fun i => QuotientAddGroup.mk_surjective (X.action σ (φ i a))
-    exact ⟨_, fun i => (hx i).symm.trans (congrArg _ (pi i (exists_glue_of_local x)).symm)⟩
+    exact ⟨_, fun i => (hx i).symm.trans (congrArg _ (pi i (ratCharOfBlocks x)).symm)⟩
   obtain ⟨Φ, hΦ⟩ := exists_quotient_action_of_family X.action (fun i => (QuotientAddGroup.mk' _).comp (φ i).toAddMonoidHom) (intLattice _)
     (fun a o => low a fun i => (QuotientAddGroup.eq_zero_iff _).1 (o i)) move fun σ a o => by
       obtain ⟨a', m, h⟩ := exists_lattice_preimage_of_action X z σ (reindex_rat_mem_lattice q.symm o)
       refine ⟨reindexRat q a', reindex_rat_mem_lattice q m, fun i => (h i).trans ?_⟩
-      change _ = ((consequence_of_common_and_shared i (T (reindexRat q.symm (reindexRat q a'))) : RatCharSpace (Fin g)) : RatCharSpace (Fin g) ⧸ X.lattice)
+      change _ = ((blockProj i (T (reindexRat q.symm (reindexRat q a'))) : RatCharSpace (Fin g)) : RatCharSpace (Fin g) ⧸ X.lattice)
       rw [show reindexRat q.symm (reindexRat q a') = a' from reindex_rat_symm_cancel q.symm a']
   have hCoordMap (σ) (a a' : RatCharSpace (Fin (8 * g))) (e : Φ σ a = a') (i : Fin 8) :
       X.action σ (l • φ i a : RatCharSpace (Fin g)) = (l • φ i a' : RatCharSpace (Fin g)) := by
@@ -203,7 +203,7 @@ theorem eightfold_retraction_holds : EightfoldRetraction2 := by
     simp [hPhiPsi, apply_ite, ite_apply, ratSymp_eq_bilinear]
   · have m := retract _ (reindex_rat_mem_lattice q.symm o)
     have e : ∑ j, d j • φ j (ψ i₀ a) = a := by simp [hPhiPsi, d₁, -zsmul_eq_mul]
-    rwa [show ∑ j, d j • consequence_of_common_and_shared j (T (reindexRat q.symm (ψ i₀ a))) = a from e] at m
+    rwa [show ∑ j, d j • blockProj j (T (reindexRat q.symm (ψ i₀ a))) = a from e] at m
   · refine denseRange_withTensor.induction_on (p := fun x => Q (N x) = x) x (isClosed_eq (by fun_prop) (by fun_prop))
       fun a => ?_
     rw [hN', hQ']

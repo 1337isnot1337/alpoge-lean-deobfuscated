@@ -34,13 +34,13 @@ theorem residue_box_translate_bijective {κ m N : ℕ} {𝓔 : Finset (CoordInde
 
 theorem chain_comap_apply {Γ Γ' : Type} [Fintype Γ] [Fintype Γ'] (f : Γ' → Γ) (hf : isBalancedMap f)
     (t : ℕ → StructuralData w Γ) (n : ℕ) (X : SampleDomain → Γ') :
-    (ZetaTheory.BlockIndex3.ChainApproximation.chain_of_normal (fun i => TransferCertificate.comap2 f hf (t i)) n).Y X =
-      (ZetaTheory.BlockIndex3.ChainApproximation.chain_of_normal t n).Y (fun o => f (X o)) := by
+    (ZetaTheory.BlockIndex3.ChainApproximation.chainPartialSum (fun i => TransferCertificate.comap2 f hf (t i)) n).Y X =
+      (ZetaTheory.BlockIndex3.ChainApproximation.chainPartialSum t n).Y (fun o => f (X o)) := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    show (ZetaTheory.BlockIndex3.ChainApproximation.chain_of_normal (fun i => TransferCertificate.comap2 f hf (t i)) n).Y X ⊞₂ (t n).Y (fun o => f (X o)) =
-      (ZetaTheory.BlockIndex3.ChainApproximation.chain_of_normal t n).Y (fun o => f (X o)) ⊞₂ (t n).Y (fun o => f (X o))
+    show (ZetaTheory.BlockIndex3.ChainApproximation.chainPartialSum (fun i => TransferCertificate.comap2 f hf (t i)) n).Y X ⊞₂ (t n).Y (fun o => f (X o)) =
+      (ZetaTheory.BlockIndex3.ChainApproximation.chainPartialSum t n).Y (fun o => f (X o)) ⊞₂ (t n).Y (fun o => f (X o))
     rw [ih]
 
 def nodePrefixImage {κ m N : ℕ} [NeZero N] (𝓔 : Finset (CoordIndex2 κ m → ℤ)) (v : IntegralProjectivePoint) (i' : ℕ) (x : weightedSimplex 𝓔 N) :
@@ -70,13 +70,13 @@ theorem residue_box_map_comparison {sc : InfiniteDepthScaling} {κ m N : ℕ} [N
     Le (shiftModVector (𝓔 := 𝓔) (N := N) b)
       (TransferCertificate.comap2 f hMapCondition2 (StructuralData.stack fun α => StructuralData.smul ((m : ℝ≥0) - (α.2 : ℕ)) (hVanishing10 α).toRationalApproximantFamily.toStructuralData))
       (filterFamily m v (gridLiftInt 𝓔 N))
-      (m * (((κ * (m + 1) : ℕ) : ℝ) * (50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * p + 2 * sc.τ) sc.T)))) := by
+      (m * (((κ * (m + 1) : ℕ) : ℝ) * (50 * sc.e + (20 * sc.e + 20 * entropyScale (2 * p + 2 * sc.τ) sc.T)))) := by
   classical
   set gradedFamily : ∀ α : CoordIndex2 κ m, StructuralData w (ZMod (q' α)) := fun α => (hVanishing10 α).toRationalApproximantFamily.toStructuralData with hKf
-  set δ₁ : ℝ := 50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * p + 2 * sc.τ) sc.T) with hδ₁
+  set δ₁ : ℝ := 50 * sc.e + (20 * sc.e + 20 * entropyScale (2 * p + 2 * sc.τ) sc.T) with hδ₁
   have hDelta1Nonneg : 0 ≤ δ₁ := by
     have := sc.tPowInvPos
-    have : 0 ≤ conditionalEntropy_le_error_bound (2 * p + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+    have : 0 ≤ entropyScale (2 * p + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
     positivity
   have hPrefixLe : ∀ i' < m, Le (shiftModVector (𝓔 := 𝓔) (N := N) b) (TransferCertificate.comap2 f hMapCondition2 (prefixStack gradedFamily i'))
       (ZetaTheory.BlockIndex3.ChainApproximation.fibreReweight 1 fun x => prefixRows v i' (gridLiftInt 𝓔 N x)) (((κ * (m + 1) : ℕ) : ℝ) * δ₁) := by
@@ -103,12 +103,12 @@ theorem residue_box_map_comparison {sc : InfiniteDepthScaling} {κ m N : ℕ} [N
     exact mul_le_mul_of_nonneg_right hc hDelta1Nonneg
   have hch := ZetaTheory.BlockIndex3.ChainApproximation.le_compose_of_mostly_eq (residue_box_translate_bijective b) m hPrefixLe
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hch
-  have hN1 : TransferCertificate.ControlledApprox (ZetaTheory.BlockIndex3.ChainApproximation.chain_of_normal (fun i' => TransferCertificate.comap2 f hMapCondition2 (prefixStack gradedFamily i')) m)
+  have hN1 : TransferCertificate.ControlledApprox (ZetaTheory.BlockIndex3.ChainApproximation.chainPartialSum (fun i' => TransferCertificate.comap2 f hMapCondition2 (prefixStack gradedFamily i')) m)
       (TransferCertificate.comap2 f hMapCondition2 (StructuralData.stack fun α => StructuralData.smul ((m : ℝ≥0) - (α.2 : ℕ)) (gradedFamily α))) 0 := by
     intro X hX
     rw [chain_comap_apply, dist_comm]
     exact weighted_stack_approx_prefix_chain gradedFamily _ (TransferCertificate.nondegenerate_comp_balanced hMapCondition2 X hX)
-  have hN2 : TransferCertificate.ControlledApprox (ZetaTheory.BlockIndex3.ChainApproximation.chain_of_normal (fun i' => ZetaTheory.BlockIndex3.ChainApproximation.fibreReweight (w := w) 1
+  have hN2 : TransferCertificate.ControlledApprox (ZetaTheory.BlockIndex3.ChainApproximation.chainPartialSum (fun i' => ZetaTheory.BlockIndex3.ChainApproximation.fibreReweight (w := w) 1
       fun x => prefixRows v i' (gridLiftInt 𝓔 N x)) m) (filterFamily (w := w) m v (gridLiftInt 𝓔 N)) 0 := by
     intro X hX
     rw [dist_comm]

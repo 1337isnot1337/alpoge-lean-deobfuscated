@@ -58,7 +58,7 @@ theorem prod_mem_graded_card_mul {ι : Type} (t : Finset ι) (f : ι → R) (m :
     exact hm _ _ _ _ (h i) ih
 theorem pow_mem_graded3 {g : R} {m : ℕ} (h : g ∈ S m) (a : ℕ) : g ^ a ∈ S (a * m) := by
   simpa using prod_mem_graded_card_mul S h1 hm (Finset.range a) (fun _ => g) m fun _ => h
-theorem left_independent_input_proof {n m v : ℕ} (m0 : 0 < m) {s : R} (hs : s ∈ S m) (s0 : s ≠ 0) (w : Fin (n + 1) → R) (hw : ∀ i, s * w i ∈ S m)
+theorem le_of_le_degreeOf_of_eventually_rank_le {n m v : ℕ} (m0 : 0 < m) {s : R} (hs : s ∈ S m) (s0 : s ≠ 0) (w : Fin (n + 1) → R) (hw : ∀ i, s * w i ∈ S m)
     (hWitness : ∀ᶠ j : ℕ in atTop, Module.rank K (Submodule.span K (S j)) ≤ v * j ^ n) (l : Fin (n + 1)) (e : ℕ)
     (he : ∀ Q : MvPolynomial (Fin (n + 1)) K, aeval w Q = 0 → Q ≠ 0 → e ≤ degreeOf l Q) : e ≤ v * ((n + 1) * m) ^ n := by
   classical
@@ -201,7 +201,7 @@ theorem gen {K R : Type} [Field K] [CharZero K] [Field R] [Algebra K R] {n : ℕ
   refine ⟨s, hs, s0, Fin.cons θ.1 y, fun i => Fin.cases θ.2 (fun i => hTSubset (ε i).2) i, hy.1, ?_⟩
   rw [Fin.range_cons, ← union_singleton, ← adjoin_adjoin_left, top, restrictScalars_top]
 
-theorem normalize_with_positions {K F R L : Type} [Field K] [Field F] [Field R] [Field L] [Algebra K F] [Algebra K R] [Algebra F L] [Algebra K L] [IsScalarTower K F L]
+theorem exists_isHomogeneous_aeval_ne_zero_vanishing_on_zeros {K F R L : Type} [Field K] [Field F] [Field R] [Field L] [Algebra K F] [Algebra K R] [Algebra F L] [Algebra K L] [IsScalarTower K F L]
     [IsAlgClosed F] (j : R →ₐ[K] L) (toTensor2 : ∀ (ι : Type) (ψ : ι → R), LinearIndependent K ψ → LinearIndependent F (j ∘ ψ))
     (S : ℕ → Set R) (h1 : 1 ∈ S 0) (hm : ∀ a b g g', g ∈ S a → g' ∈ S b → g * g' ∈ S (a + b)) {n m v r B : ℕ} (m0 : 0 < m) (ψ : Fin r → R)
     (hψ : (Submodule.span K (range ψ) : Set R) = S m) {s : R} (hs : s ∈ Submodule.span K (range ψ)) (s0 : s ≠ 0) (w : Fin (n + 1) → R)
@@ -222,7 +222,7 @@ theorem normalize_with_positions {K F R L : Type} [Field K] [Field F] [Field R] 
         rw [← vanishingIdeal_zeroLocus_eq_radical (K := F)]
         exact fun x hx => h x (hx P₀ ((h₀ P₀).2 dvd_rfl))
       exact (RingHom.ker_isPrime _).isRadical this
-  obtain ⟨P, hPProp, ⟨x₀, a₀, b₀⟩, hP⟩ := U P₀ (totalDegree_le_card_mul _ fun l => left_independent_input_proof S h1 hm m0 (hψ.le hs) s0 w (fun i => hψ.le (hw i)) hWitness l _ fun Q z q => by
+  obtain ⟨P, hPProp, ⟨x₀, a₀, b₀⟩, hP⟩ := U P₀ (totalDegree_le_card_mul _ fun l => le_of_le_degreeOf_of_eventually_rank_le S h1 hm m0 (hψ.le hs) s0 w (fun i => hψ.le (hw i)) hWitness l _ fun Q z q => by
     obtain ⟨c, e⟩ := (h₀ (map (algebraMap K F) Q)).1 (by
       rw [aeval_map_algebraMap, show aeval (j ∘ w) = j.comp (aeval w) from algHom_ext fun i => by simp, AlgHom.comp_apply, z, map_zero])
     have q' : P₀ * c ≠ 0 := fun p => q (map_injective _ (algebraMap K F).injective (by rw [e, p, map_zero]))
@@ -244,13 +244,13 @@ theorem normalize_with_positions {K F R L : Type} [Field K] [Field F] [Field R] 
     by_cases z : aeval x l₀ = 0
     · rw [z, zero_mul]
     let p : Fin (n + 1) → K := fun i => aeval x (l i) / aeval x l₀
-    have f670928 : ∀ i, aeval x (l i) = aeval x l₀ * p i := fun i => (mul_div_cancel₀ _ z).symm
+    have hEvalScale : ∀ i, aeval x (l i) = aeval x l₀ * p i := fun i => (mul_div_cancel₀ _ z).symm
     have sp : ∀ Q : MvPolynomial (Fin (n + 1)) K, aeval w Q = 0 → aeval p Q = 0 := fun Q q => by
       obtain ⟨G, hGMem, hG⟩ := hom Q le_rfl l₀ l d₀ d
       have : aeval x G = 0 := hx _ G hGMem (by rw [hG R (aeval ψ) w e', q, mul_zero])
-      rw [hG K (aeval x) p f670928] at this
+      rw [hG K (aeval x) p hEvalScale] at this
       exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ z)
-    rw [hH K (aeval x) p f670928, (eval_base_change_eq_zero_iff p P).1 (hP p ((eval_base_change_eq_zero_iff p P₀).2 fun ν => sp _ ((ci P₀).1 ((h₀ P₀).2 dvd_rfl) ν))) μ, mul_zero, mul_zero]
+    rw [hH K (aeval x) p hEvalScale, (eval_base_change_eq_zero_iff p P).1 (hP p ((eval_base_change_eq_zero_iff p P₀).2 fun ν => sp _ ((ci P₀).1 ((h₀ P₀).2 dvd_rfl) ν))) μ, mul_zero, mul_zero]
 
 open IntermediateField in
 theorem up {K F R L σ : Type} [Field K] [Field F] [Field R] [Field L] [Algebra K F] [Algebra K R] [Algebra F L] [Algebra K L] [IsScalarTower K F L]

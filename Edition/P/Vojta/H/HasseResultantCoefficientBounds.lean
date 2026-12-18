@@ -442,7 +442,7 @@ private lemma factorial_mul_bound_le_two_pow (n b : ℕ) (hn : n ≤ b) :
       subst this; simp
     · have e1 : n * n ≤ b * b := Nat.mul_le_mul hn hn
       have e2 : n * b ≤ b * b := Nat.mul_le_mul_right _ hn
-      have hMulLe64 : b * b * n ≤ b * b * b := Nat.mul_le_mul_left _ hn
+      have hMulLeCube : b * b * n ≤ b * b * b := Nat.mul_le_mul_left _ hn
       have hSqLeCube6 : b * b ≤ b * b * b := Nat.le_mul_of_pos_right _ hb
       have hbLeSq : b ≤ b * b := Nat.le_mul_of_pos_right _ hb
       nlinarith
@@ -504,7 +504,7 @@ private lemma hasse_resultant_coeff_bounded {γ : Type} {n b : ℕ} (g : Polynom
         rw [pow_succ, mul_comm]
         exact Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self K) (pow_pos (by omega) _)
       omega
-    have hMulLe64 : b * b * n ≤ b * b * b := Nat.mul_le_mul_left _ hn
+    have hMulLeCube : b * b * n ≤ b * b * b := Nat.mul_le_mul_left _ hn
     have hSqLeCube6 : b * b ≤ b * b * b := by
       rcases Nat.eq_zero_or_pos b with hb | hb
       · simp [hb]

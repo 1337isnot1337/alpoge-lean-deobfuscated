@@ -85,7 +85,7 @@ theorem uniform_bound_of_length_bound {e₀ n a : ℕ} {B : ℕ → ℕ → ℕ}
       (hLiftedConstraints j hj).2.2.2.1, by simpa using (hLiftedConstraints j hj).2.2.2.2⟩)
   have hBLeAmp : B (5 * a ^ 2) (Size2.sz k) ≤ amplifiedCoefficient n B a k :=
       le_trans (Nat.le_succ _) (Nat.le_mul_of_pos_right _ hOneLeSz)
-  have hJNonneg : importedProjectiveLevelBound e₀ (B (5 * a ^ 2) (Auxiliary4 ι κ Unit n s k x).k) F ≤ J :=
+  have hJNonneg : fieldErrorTerm e₀ (B (5 * a ^ 2) (Auxiliary4 ι κ Unit n s k x).k) F ≤ J :=
       le_trans ((imported_projective_level_bound_properties e₀ F).2.1 _ _ hBLeAmp) hIndexJ
   have hM' : logNorm2 M ≤ ((Auxiliary4 ι κ Unit n s k x).k : ℝ) * J :=
     hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk.le) hJPos.le)
@@ -130,7 +130,7 @@ include he
 
 open PrimeLogBounds in
 theorem prime_log_and_offset_bounds : ∀ (F : Type) [Field F] [NumberField F] (k Q' q : ℕ) (J : ℝ), 1 ≤ k →
-  importedProjectiveLevelBound e₀ ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2) F ≤ J → q.Prime → (q : ℝ) ≤ 2 * (weightDenominator k * J) ^ 10 →
+  fieldErrorTerm e₀ ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2) F ≤ J → q.Prime → (q : ℝ) ≤ 2 * (weightDenominator k * J) ^ 10 →
   0 < J ∧ 0 < Real.log q ∧ (hSecondCoord k : ℝ) * (Q' + 1) * Real.log q ≤ weightDenominator k * J ∧ Real.log q ≤
       smallSlack k * J ∧
     Q' * Real.log q ≤ weightDenominator k * J ∧ Q' * Real.log (3 + rootDiscriminantScale F) ≤ weightDenominator k * J := by
@@ -186,7 +186,7 @@ theorem prime_log_and_offset_bounds : ∀ (F : Type) [Field F] [NumberField F] (
       _ = 4 * Q' * (1 + Real.log (finrank ℚ F) + logRootDiscriminant F) := by ring
       _ ≤ a ^ 2 * (1 + Real.log (finrank ℚ F) + logRootDiscriminant F) :=
           mul_le_mul hFourQLeASq hProdUnit hS (by positivity)
-      _ ≤ importedProjectiveLevelBound e₀ ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2) F := hc
+      _ ≤ fieldErrorTerm e₀ ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2) F := hc
       _ ≤ J := hIndexJ
       _ ≤ (weightDenominator k : ℝ) * J := hJLeDenominatorMulJ
 
@@ -202,7 +202,7 @@ private theorem nonneg_of_log_house_le_mul {F : Type} [Field F] [NumberField F] 
 theorem hSelect : ∀ (F : Type) [Field F] [NumberField F] (ι : Type) [Fintype ι] (n s k : ℕ),
   Fintype.card ι ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (Q' : ℕ) (J : ℝ) (z : ι → 𝓞 F) (u : ℕ → ι) (τ : ι → ℝ) (q : ℕ) (c : ℕ → 𝓞 F),
-    importedProjectiveLevelBound e₀ ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2) F ≤ J → (∀ l, logHouse (z l) ≤ τ l * J ∧ τ l ≤ 1 / 4) →
+    fieldErrorTerm e₀ ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2) F ≤ J → (∀ l, logHouse (z l) ≤ τ l * J ∧ τ l ≤ 1 / 4) →
     (∀ j < s, z (u j) ≠ 0 ∧ ∀ φ : F →+* ℂ, house (z (u j) : F) ≤ 3 * ‖φ (z (u j))‖) →
     q.Prime → (q : ℝ) ≤ 2 * (weightDenominator k * J) ^ 10 →
     (∀ j < s, ∀ w : InfinitePlace F,
@@ -255,7 +255,7 @@ theorem balanced_vanishing_of_remainder (hR : boundedIntegralRemainder) {n a : �
   have hJPos : (0 : ℝ) < J :=
     lt_of_lt_of_le (by exact_mod_cast (Nat.succ_pos _).trans_le hBLeAmp) ((hB2 _).trans hIndexJ)
   have hScaled8 : (1 : ℝ) ≤ weightDenominator k := by exact_mod_cast (show 1 ≤ weightDenominator k by unfold weightDenominator; omega)
-  have hJ' : importedProjectiveLevelBound e₀ (B (hSecondCoord k)) F ≤ weightDenominator k * J :=
+  have hJ' : fieldErrorTerm e₀ (B (hSecondCoord k)) F ≤ weightDenominator k * J :=
     ((hmono _ _ (Nat.le_of_succ_le hBLeAmp)).trans hIndexJ).trans (le_mul_of_one_le_left hJPos.le hScaled8)
   obtain ⟨hTauNonneg, hτ', hLiftedConstraints, hMNonzero, hTailBound10⟩ := hProdWeight2 F ι n s k hι hn hnk hs J z u g τ γ M hJPos hz
     (fun j hj => ⟨(hu j hj).1, (hu j hj).2.2.1, (hu j hj).2.2.2⟩) hMNonneg5 hLeJ
@@ -275,7 +275,7 @@ theorem balanced_vanishing_of_remainder (hR : boundedIntegralRemainder) {n a : �
     have h := (hLiftedConstraints j hj).2.1
     simp only [c, ne_eq, h, not_false_eq_true, ↓reduceDIte]
     exact Classical.choose_spec (hDiv F _ _ h) w
-  have hBoundLeJ : importedProjectiveLevelBound e₀ ((10 ^ 4 * k ^ 8 * (B (hSecondCoord k) + 1)) ^ 2) F ≤ J := hIndexJ
+  have hBoundLeJ : fieldErrorTerm e₀ ((10 ^ 4 * k ^ 8 * (B (hSecondCoord k) + 1)) ^ 2) F ≤ J := hIndexJ
   obtain ⟨hadm, -⟩ := hSelect he F ι n s k hι hn hnk hs (B (hSecondCoord k)) J z u τ q c hBoundLeJ hz
     (fun j hj => ⟨(hLiftedConstraints j hj).2.1, (hu j hj).2.1⟩) hq hHundredKLe hc
   have hTauInterval : ∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4 := fun l => ⟨hTauNonneg l, (hz l).2⟩
@@ -354,8 +354,8 @@ include he
 open PositivelyHomogeneous.FactorExtension.Reduction30 in
 theorem rescaled_projective_threshold_bounds :
   ∀ (F : Type) [Field F] [NumberField F] (B : ℕ → ℕ) (k : ℕ) (J : ℝ), 1 ≤ k →
-    importedProjectiveLevelBound e₀ (rescaledRuleBound B k) F ≤ J →
-    2 ≤ balanceConstant F ∧ 0 < J ∧ importedProjectiveLevelBound e₀ (B (extendedDegreeBound2 k)) F ≤ 2 * J ∧
+    fieldErrorTerm e₀ (rescaledRuleBound B k) F ≤ J →
+    2 ≤ balanceConstant F ∧ 0 < J ∧ fieldErrorTerm e₀ (B (extendedDegreeBound2 k)) F ≤ 2 * J ∧
     (B (extendedDegreeBound2 k) : ℝ) * Real.log (9 * balanceConstant F ^ 2) ≤ 2 * J ∧
     k * Real.log (9 * balanceConstant F ^ 2) ≤ J ∧ Real.log (9 * balanceConstant F) ≤ J / 4 := by
   intro F _ _ B k J hk hIndexJ

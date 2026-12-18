@@ -1,6 +1,6 @@
 /- Reading edition
-Uses the four-point violation implied by hardness of fine approximation to obtain a flat
-realization and hence minimal flat Liouville data.
+Hardness of fine approximation yields a four-point violation, hence a
+distinguished flat. Its existence suffices to obtain minimal flat Liouville data.
 -/
 
 module
@@ -16,6 +16,6 @@ open Finset Filter Topology
 namespace AuxiliaryTheory
 
 theorem hardFineApprox.minimalFlatData_nonempty (h : hardFineApprox) : Nonempty MinimalFlatLiouvilleData :=
-  RealizableByFlat.minimalFlatData_nonempty h.violation_of_hardFineApprox.importedPlaneHeightTheorem
+  MinimalFlatConstruction.minimalFlatData_nonempty h.violation_of_hardFineApprox.toRealizableByFlat
 
 end AuxiliaryTheory

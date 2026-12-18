@@ -45,7 +45,7 @@ theorem Uniform2.H [Fintype Γ] {E : SampleDomain → Γ} (h : Uniform2 E) : H E
   obtain ⟨I, hI⟩ := h.1
   rw [Locality.entropy_eq_local_entropy hI]
   exact FiniteEntropy.entropy_eq_log_card_of_uniform fun c => (Locality.prob_eq_local_prob hI (· = c)).symm.trans (h.2 c)
-theorem entropy_le_of_measurable {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : determinedBy Z' Z) : H Z' ≤ H Z := by
+theorem entropy_le_of_determinedBy {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : determinedBy Z' Z) : H Z' ≤ H Z := by
   obtain ⟨I, hI⟩ := h
   rw [Locality.entropy_eq_local_entropy hI, Locality.entropy_eq_local_entropy (Locality.dependsOn_of_determined hI h')]
   exact FiniteEntropy.entropy_le_of_determined fun _ _ => h' _ _

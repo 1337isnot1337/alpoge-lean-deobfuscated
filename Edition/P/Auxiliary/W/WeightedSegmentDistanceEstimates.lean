@@ -1,6 +1,6 @@
 /- Reading edition
-Derives a weighted distance estimate at a proportional point on a segment and proves
-uniform approximation of logarithmic shifts by logarithms of positive integers.
+Bounds weighted F.d w (pt t) on a metric segment via squared-distance interpolation,
+and for large m approximates log m + s (s >= 0) within η > 0 from below by log d.
 -/
 
 module
@@ -35,14 +35,14 @@ theorem distance_le_of_sq_interpolation {α β L t δ ρ : ℝ} (hL : 0 < L) (hs
   linarith
 
 theorem weighted_distance_bound {α β L t δ ρ a M c lam η : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hL : 0 < L) (hs : L ≤ α + β)
-    (hScalarCondition : 0 ≤ t) (ht : t * (α + β) = α) (hρ : 0 < ρ)
+    (htNonneg : 0 ≤ t) (ht : t * (α + β) = α) (hρ : 0 < ρ)
     (hδ : δ ^ 2 ≤ (1 - t) * α ^ 2 + t * β ^ 2 - t * (1 - t) * L ^ 2) (ha : M + c / L - η ≤ a) (hc : 0 ≤ c)
     (hη : 0 ≤ η) (hLamLowerBound : 0 ≤ lam) (hM : η + lam * (L / (4 * ρ) + 1 / 2) ≤ M) :
     M * L + t * c - (η * L + lam * ρ) + lam * δ ≤ α * a + β * M := by
   have h1 := mul_le_mul_of_nonneg_left (distance_le_of_sq_interpolation hL hs ht hρ hδ) hLamLowerBound
   have h2 := mul_le_mul_of_nonneg_left ha hα
   have h3 : t * c ≤ α * (c / L) := by
-    have : t * L ≤ α := (mul_le_mul_of_nonneg_left hs hScalarCondition).trans_eq ht
+    have : t * L ≤ α := (mul_le_mul_of_nonneg_left hs htNonneg).trans_eq ht
     calc t * c = t * L * (c / L) := by field_simp
       _ ≤ α * (c / L) := mul_le_mul_of_nonneg_right this (by positivity)
   have h4 := mul_le_mul_of_nonneg_right hM (sub_nonneg.2 hs)
@@ -54,14 +54,14 @@ theorem exists_proportional_parameter {α β L : ℝ} (hα : 0 ≤ α) (hβ : 0 
   have h : 0 < α + β := hL.trans_le hs
   exact ⟨⟨α / (α + β), by positivity, (div_le_one h).2 (by linarith)⟩, div_mul_cancel₀ _ h.ne'⟩
 
-theorem exists_jointly_surjective_system {P : Type} (F : TensorValuation P) (k w x : P) (pt : Set.Icc (0 : ℝ) 1 → P) {L ρ a M c lam η : ℝ}
-    (hL : 0 < L) (hkx : F.d k x = L) (hCoeffBound15 : ∀ t, F.d k (pt t) = t * L ∧ F.d (pt t) x = (1 - t) * L) (hρ : 0 < ρ)
+theorem exists_segment_distance_bound {P : Type} (F : TensorValuation P) (k w x : P) (pt : Set.Icc (0 : ℝ) 1 → P) {L ρ a M c lam η : ℝ}
+    (hL : 0 < L) (hkx : F.d k x = L) (hSegment : ∀ t, F.d k (pt t) = t * L ∧ F.d (pt t) x = (1 - t) * L) (hρ : 0 < ρ)
     (ha : M + c / L - η ≤ a) (hc : 0 ≤ c) (hη : 0 ≤ η) (hLamLowerBound : 0 ≤ lam) (hM : η + lam * (L / (4 * ρ) + 1 / 2) ≤ M) :
     ∃ t : Set.Icc (0 : ℝ) 1,
       M * L + t * c - (η * L + lam * ρ) + lam * F.d w (pt t) ≤ F.d k w * a + F.d w x * M := by
   have hs : L ≤ F.d k w + F.d w x := hkx ▸ F.d_triangle k w x
   obtain ⟨t, ht⟩ := exists_proportional_parameter (F.d_nonneg k w) (F.d_nonneg w x) hL hs
-  have hPointEstimate := F.dist_sq_le_of_segment t.2 (hkx ▸ (hCoeffBound15 t).1) (hkx ▸ (hCoeffBound15 t).2) w
+  have hPointEstimate := F.dist_sq_le_of_segment t.2 (hkx ▸ (hSegment t).1) (hkx ▸ (hSegment t).2) w
   rw [hkx, F.d_comm (pt t), F.d_comm x] at hPointEstimate
   exact ⟨t, weighted_distance_bound (F.d_nonneg k w) (F.d_nonneg w x) hL hs t.2.1 ht hρ hPointEstimate ha hc hη hLamLowerBound hM⟩
 

@@ -29,7 +29,7 @@ def importedOffCutCosetsWith (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (e : �
           B g (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 theorem projective_coordinates_of_charts {k κ L : Type} [Field k] [Field L] [Algebra k L] {r : ℕ}
-    {ρ : κ → MvPolynomial (Fin (r + 1)) k} (T : ProjectiveGroupFunctor ρ) (all : ∀ j, T.degreeBound30 j) :
+    {ρ : κ → MvPolynomial (Fin (r + 1)) k} (T : ProjectiveGroupFunctor ρ) (all : ∀ j, T.IsChartIndex j) :
     ArithmeticCore.CutOutDegree.IsCoordinates2 fun (P : T.CoordinateFamily L) x => T.Has2 P x where
   ne_zero := fun ⟨j, hj, _⟩ h => hj (congrFun h j)
   smul := fun {P x t} ⟨j, hj, h⟩ ht => ⟨j, mul_ne_zero ht hj, by
@@ -62,7 +62,7 @@ theorem degree_bounded_coset_of_height_bound (projModel : ProjectiveGroupModel) 
   have one {τ : Type} (p : MvPolynomial τ F) (hp : p.totalDegree ≤ g) (f : τ → MvPolynomial (Fin (r + 1)) Algebraic2)
       (hf : ∀ i, (f i).totalDegree ≤ 1) : (aeval f p).totalDegree ≤ g :=
     (ArithmeticCore.CutOutDegree.total_degree_aeval_le_mul3 p f hf).trans (by omega)
-  obtain ⟨H', le, sub, sep, hSepSpec⟩ := @ArithmeticCore.CutOutDegree.exists_subgroup_cut_out Algebraic2 (Fin (r + 1))
+  obtain ⟨H', le, sub, sep, cutCoset⟩ := @ArithmeticCore.CutOutDegree.exists_subgroup_cut_out Algebraic2 (Fin (r + 1))
     (A.RationalPoint2 (algebraMap F Algebraic2)) _ _ (Fin m) (Fin n) {Q | Set.range Q.left ⊆ V}
     (fun i => aeval X (σ i)) g _ _ _ _ _ _
     { (inferInstance : Group (A.RationalPoint2 (algebraMap F Algebraic2))) with mul_comm := comm } co
@@ -92,10 +92,10 @@ theorem degree_bounded_coset_of_height_bound (projModel : ProjectiveGroupModel) 
         exact hValid w Q x y hw hQ hx hy)
     P H hH
   have bound := ArithmeticCore.CutOutDegree.eliminationDegree_mul_le (show r ≤ g by omega)
-  rw [Fintype.card_fin] at sep hSepSpec
+  rw [Fintype.card_fin] at sep cutCoset
   exact ⟨H', Infinite.of_injective _ (Subgroup.inclusion_injective le),
     sep.forms2 co ((Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans bound),
-    hSepSpec.forms2 co ((Nat.mul_le_mul_left _ (Nat.le_add_right g 2)).trans bound), sub⟩
+    cutCoset.forms2 co ((Nat.mul_le_mul_left _ (Nat.le_add_right g 2)).trans bound), sub⟩
 
 theorem importedCutOutInWeightTheorem : importedOffCutCosetsWith (fun g => ack 17 (g + 5)) (fun g d => ack 17 (g + d + 5))
     fun g => (g + 2) ^ (2 * (g + 2) ^ 2) :=

@@ -58,8 +58,8 @@ theorem exists_poly_lift_size_le_iterate {q : S[X]} (h : ν.HasSmallLifts ρ (co
   rw [trivialSize_poly_eq_natDegree] at hq
   exact ⟨q₀, e, hs.trans (hG.up (hG.add_one_le_iterate_succ hq) (by omega))⟩
 
-theorem exists_renaming_transport {q : S[X][Y]} (h : ν.HasSmallLifts ρ (bivariateCoeffSet q)) (hq : (trivialSize S).importedPlaneHeightTheorem.size q ≤ G^[i] b) :
-    ∃ q₀ : R[X][Y], q₀.map (mapRingHom ρ) = q ∧ ν.importedPlaneHeightTheorem.size q₀ ≤ G^[i + 5] b := by
+theorem exists_renaming_transport {q : S[X][Y]} (h : ν.HasSmallLifts ρ (bivariateCoeffSet q)) (hq : (trivialSize S).bivariatePolySize.size q ≤ G^[i] b) :
+    ∃ q₀ : R[X][Y], q₀.map (mapRingHom ρ) = q ∧ ν.bivariatePolySize.size q₀ ≤ G^[i + 5] b := by
   have hc : ∀ j, ∃ p : R[X], ν.doubleCoverPoly.size p ≤ G^[i + 2] b ∧ mapRingHom ρ p = q.coeff j := by
     intro j
     obtain ⟨p, e, hp⟩ := exists_lift_poly_size_le ν ρ (q := q.coeff j) fun k => h _ ⟨(k, j), rfl⟩

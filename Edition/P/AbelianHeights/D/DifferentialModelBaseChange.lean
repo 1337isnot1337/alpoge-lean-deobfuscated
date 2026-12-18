@@ -165,7 +165,7 @@ private abbrev baseChangeTopFormModel (m : ImportedTopFormModel K E g)
     (hgen : Subfield.closure (Set.range (algebraMap L E') ∪ Set.range φ) = ⊤) :
     ImportedTopFormModel L E' g where
   ring := (tensorToField m.ring φ).range
-  toAlgebra2 := tensor_range_fg m.ring φ m.toAlgebra2
+  ringFinitelyGenerated := tensor_range_fg m.ring φ m.ringFinitelyGenerated
   isFractionRing := tensor_range_is_fraction_ring m.ring φ m.isFractionRing hgen
   coord j := toTensorRange m.ring φ (m.coord j)
   isTranscendenceBasis := by

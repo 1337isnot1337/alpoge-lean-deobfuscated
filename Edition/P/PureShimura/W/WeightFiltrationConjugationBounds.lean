@@ -646,7 +646,7 @@ theorem sublattice_volume_contraction : isotropicDecay := by
   have hFix17 : T *ᵥ h = h := hTs h (Set.mem_insert _ _)
   have hTFixesS : ∀ a ∈ 𝔰, T *ᵥ a = a := fun a ha => hTs a (Set.mem_insert_of_mem _ ha)
   obtain ⟨C, hC⟩ := conjugate_coeff_bound L h Z 𝔰 T lam e he hQ hQ' w hD hL hLamIn hT hFix17 hTFixesS hDataZ hNilp
-  have hS : (wt L h 0 ⊓ left_combined_of_linear_input L 𝔰 ⊔ ⨆ i > 0, wt L h i) ≤
+  have hS : (wt L h 0 ⊓ lieNormalizer L 𝔰 ⊔ ⨆ i > 0, wt L h i) ≤
       (Subalgebra.toSubmodule (filteredStabilizerAlgebra hQ hQ' w 𝔰)).comap (PureShimura2.L.adLinear L ℚ_[l]) := by
     refine sup_le ?_ (iSup₂_le fun i hi => ?_)
     · intro x hx
@@ -655,7 +655,7 @@ theorem sublattice_volume_contraction : isotropicDecay := by
       have hxn : ∀ b ∈ 𝔰, ad L ℚ_[l] b *ᵥ x ∈ 𝔰 := by
         intro b hb
         have h2 := hx.2
-        simp only [left_combined_of_linear_input, Submodule.mem_iInf] at h2
+        simp only [lieNormalizer, Submodule.mem_iInf] at h2
         exact h2 b hb
       show PureShimura2.L.adLinear L ℚ_[l] x ∈ filteredStabilizerAlgebra hQ hQ' w 𝔰
       rw [← PureShimura2.L.ad_eq_ad_linear]
@@ -665,7 +665,7 @@ theorem sublattice_volume_contraction : isotropicDecay := by
       show PureShimura2.L.adLinear L ℚ_[l] x ∈ filteredStabilizerAlgebra hQ hQ' w 𝔰
       rw [← PureShimura2.L.ad_eq_ad_linear]
       exact ad_pos_weight_mem L hQ hQ' w h hD 𝔰 i hi x hxi
-  have hsub : Algebra.adjoin ℚ_[l] (ad L ℚ_[l] '' ↑(wt L h 0 ⊓ left_combined_of_linear_input L 𝔰 ⊔ ⨆ i > 0, wt L h i)) ≤
+  have hsub : Algebra.adjoin ℚ_[l] (ad L ℚ_[l] '' ↑(wt L h 0 ⊓ lieNormalizer L 𝔰 ⊔ ⨆ i > 0, wt L h i)) ≤
       filteredStabilizerAlgebra hQ hQ' w 𝔰 := by
     refine Algebra.adjoin_le ?_
     rintro _ ⟨x, hx, rfl⟩

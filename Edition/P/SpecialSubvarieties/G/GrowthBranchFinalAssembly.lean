@@ -12,7 +12,7 @@ import P.SpecialSubvarieties.M.MonotoneBoundsAndFirstBranch
 set_option autoImplicit false
 namespace ShimuraComponentBounds.IsProductDecomp
 open MixedShimura3 PureShimuraBounds2.B
-theorem subgroup_bound_of_coset_cover (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (idealUnit : domainAutomorphismProperties) (hProd5 : GaloisEquivThetaRatios) (go : ZilberPink3.UniformThetaBoundsAndRelations) (li : GaloisAnnihilatorHeightBound) (intCast_mulVec_eq : ApproximableFromWiring) (sp : BoundedDiagonalTorsion) (hThetaChar2 : ThetaCharacterExists) (mu : GradingLevelBounds) :
-    ∀ F, PureShimuraBounds2.GroundRelation F → ThetaUpperBounds F :=
+theorem subgroup_bound_of_coset_cover (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (idealUnit : domainAutomorphismProperties) (hProd5 : GaloisEquivThetaRatios) (go : ZilberPink3.UniformThetaBoundsAndRelations) (li : BoundedGeneralizedInverse) (intCast_mulVec_eq : ApproximableFamilyFromKillingTrace) (sp : BoundedDiagonalTorsion) (hThetaChar2 : ThetaCharacterExists) (mu : GradingLevelBounds) :
+    ∀ F, PureShimuraBounds2.MonotoneWithAckermannLowerBound F → ThetaUpperBounds F :=
   first_branch_reduction_holds a.b.hB1 a.l.orbitEquiv (toPaired a go mu) (filteredWindow x.lv go intCast_mulVec_eq sp hThetaChar2 mu) (sum_inclusion_projection li) (main_of_inputs9 a x idealUnit hProd5)
 end ShimuraComponentBounds.IsProductDecomp

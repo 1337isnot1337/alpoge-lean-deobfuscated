@@ -226,7 +226,7 @@ theorem finite_order_le_shear_error (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * R
   choose x _ hxPointwise hxd hxn hPointwise7 using hPointwise
   obtain ⟨hSignedDigits, hSecondNondegenerate, hBoundSpec, hFinalSpec⟩ := exists_digit_expansion_for_shifts (A := w.A) X T₀ T₁ hNondegData hN hCardLe35 hCardSecondLe (V (some (.inr j))) (hV₁ j) P
   have hTermNonneg : 0 ≤ shearErrorBound scaleUpper T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
-    unfold shearErrorBound conditionalEntropy_le_error_bound
+    unfold shearErrorBound entropyScale
     positivity
   have hSumLe : 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scaleUpper * T + 10 * scaleUpper ^ 2 * T + 1 ≤
       shearErrorBudget scaleUpper T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by

@@ -92,7 +92,7 @@ theorem coeff_pow_mul_mem_vanishing_ideal (p : ℕ) [Fact p.Prime] {K : Type} [F
       rw [Nat.cast_mul, Nat.cast_sub hj]
       field_simp <;> ring
     rw [e] at h
-    exact mem_weightedDegGeOne.2 fun m hm => (h (mem_support_iff.1 hm)).ge
+    exact mem_weightAtLeast_iff.2 fun m hm => (h (mem_support_iff.1 hm)).ge
   · rw [AlgHom.toLinearMap_apply, map_mul, map_pow, map_pow, ev_X, ev_X]
 
 theorem root_approx_certificate_of_components (h2 : MonicPolynomialData.NonvanishingAuxiliaryExistence) (hS : MonicPolynomialData.DivisibleExpansionChangeDirection) (hD : MonicPolynomialData.CoprimeDirectionalPairExistence) (hE : MonicPolynomialData.CertificateWeightBound) (h3 : MonicPolynomialData.BoundedWittCertificateExpansion)

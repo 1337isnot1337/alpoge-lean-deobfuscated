@@ -10,7 +10,7 @@ import P.PureShimura.E.EmbeddingExtensionAndPadicValuations
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ComplexStructure
+namespace PureShimura2.ModularFunctionBounds.ComplexStructure
 open Matrix Polynomial PureShimura2.EntrywiseAnalyticAt.G Function Topology
 open NormedSpace (exp)
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {j α P E T : Matrix ι ι ℂ} {S : Set (Matrix ι ι ℂ)}
@@ -84,7 +84,7 @@ theorem signOf (s : ∀ x ∈ S, Commute j x ∧ ∀ t : ℝ, t • x ∈ S) (p 
   rw [hQMulVec] at hLeftProjection hRightProjection
   exact v0 (by linear_combination (norm := module) hLeftProjection + hRightProjection)
 
-theorem left_independent_input_proof {s : Finset ℂ} (h : ∀ l ∈ s, ∃ w, w ≠ 0 ∧ α *ᵥ w = l • w ∧ P *ᵥ w = w ∧ E *ᵥ w = 0 ∧ T *ᵥ w = 0) :
+theorem rank_mul_add_card_le_and_ker_of_eigenvectors {s : Finset ℂ} (h : ∀ l ∈ s, ∃ w, w ≠ 0 ∧ α *ᵥ w = l • w ∧ P *ᵥ w = w ∧ E *ᵥ w = 0 ∧ T *ᵥ w = 0) :
     (E * P).rank + s.card ≤ P.rank ∧ (P.rank ≤ (E * P).rank + s.card → ∀ v, P *ᵥ v = v → E *ᵥ v = 0 → T *ᵥ v = 0) := by
   choose! w w0 hEigen8 hMemRange11 hNe20 hSpanMem11 using h
   let R := LinearMap.range P.mulVecLin
@@ -160,7 +160,7 @@ theorem rel {s : Finset ℂ} {ε : ℂ → ℂ} (h : ∀ l ∈ s, starRingEnd �
   refine ⟨Q, fun l a => ?_⟩
   rw [k, eval_mul, eval_C, eval_add, e l a, eval_map, ← Complex.conj_conj l, eval₂_hom, e _ (h l a).1, (h l a).2, Complex.conj_conj]
   ring
-theorem compare_of_coordinate_dependence (J : Matrix ι ι ℝ) : ∀ᶠ T in 𝓝 (0 : Matrix ι ι ℝ), Commute J (exp T) → Commute J T := by
+theorem eventually_commute_of_commute_exp (J : Matrix ι ι ℝ) : ∀ᶠ T in 𝓝 (0 : Matrix ι ι ℝ), Commute J (exp T) → Commute J T := by
   obtain ⟨c, h⟩ := J.finite_spectrum.exists_notMem
   have u : IsUnit (algebraMap ℝ _ c - J) := not_not.1 h
   have i := (isUnit_iff_isUnit_det _).1 u
@@ -174,4 +174,4 @@ theorem compare_of_coordinate_dependence (J : Matrix ι ι ℝ) : ∀ᶠ T in �
   simp only [nonsing_inv_mul_cancel_right _ _ i] at this
   simp only [mul_sub, sub_mul, Algebra.commutes, sub_right_inj] at this
   exact this.symm
-end PureShimura2.hDivMulLe.ComplexStructure
+end PureShimura2.ModularFunctionBounds.ComplexStructure

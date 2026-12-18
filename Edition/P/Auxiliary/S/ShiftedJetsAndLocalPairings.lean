@@ -1,7 +1,7 @@
 /- Reading edition
-Relates shifted jet geometry to local pairings through normalized Gram limits and proves
-truncation, averaging, monotonicity, coordinate invariance, and Frobenius scaling
-formulas.
+Proves box-sum, distance, and geodesic identities for shiftedJetFiltration, expresses
+localPairing for invertible g as a normalized jet-pairing limit, and derives
+truncation, averaging, shift, monotonicity, invariance, and Frobenius pullback scaling.
 -/
 
 module
@@ -28,8 +28,8 @@ theorem dist_shiftedJetFiltration_sq (z z' : M.F) (q : ℕ) : dist (shiftedJetFi
 theorem shiftedJetFiltration_geodesic (z z' : M.F) (q : ℕ) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     shiftedJetFiltration (interp z z' t) q = interp (shiftedJetFiltration z q) (shiftedJetFiltration z' q) t := by
   simp only [shiftedJetFiltration, coordinateFiltration_interpolate _ _ ht, isometry_map_geodesic (Filtration2.isometry_shift _) z z' ht]
-theorem SaturatedFiltration.genericFiber_measure_eq {p p' : K × K} (hp : p ≠ 0) (hp' : p' ≠ 0) : (c.eval2 p).extendedGroupLaw = (c.eval2 p').extendedGroupLaw :=
-  Filtration2.extendedGroupLaw_eq_of_tail _ fun a => (Filtration2.distribution_Ici _ a).trans (((c.step a).dim_eval_eq_growthRate hp').trans ((c.step a).dim_eval_eq_growthRate hp).symm)
+theorem SaturatedFiltration.genericFiber_measure_eq {p p' : K × K} (hp : p ≠ 0) (hp' : p' ≠ 0) : (c.eval2 p).marginalMeasure = (c.eval2 p').marginalMeasure :=
+  Filtration2.filtrationLaw_eq_of_tail _ fun a => (Filtration2.distribution_Ici _ a).trans (((c.step a).dim_eval_eq_growthRate hp').trans ((c.step a).dim_eval_eq_growthRate hp).symm)
 theorem SaturatedFiltration.degree_nonneg : 0 ≤ c.degree4 := integral_nonneg fun a => (c.step a).degree_nonneg
 include hg
 theorem SaturatedFamily.tendsto_localPairing (z : M.F) : Tendsto (fun q : ℕ => (pairing2 (shiftedJetFiltration z q) (Filtration2.indicator2 (𝔟.jets g q)) -
@@ -62,19 +62,19 @@ theorem SaturatedFamily.localPairing_eq_of_first_row_smul {g' : Matrix (Fin 2) (
     𝔟.localPairing g' z = 𝔟.localPairing g z := by
   simpa using 𝔟.localPairing_eq_add_of_jetEnergy hg hg' (m := 0) fun q => by rw [𝔟.jetEnergy_eq_of_first_row_proportional hg hg' h, zero_mul, add_zero]
 theorem SaturatedFamily.extension_of_step_window {z : M.F} {a : ℝ} (h₀ : z.step a = ⊤) (h₁ : ∀ b > a + 1, z.step b = ⊥) :
-    𝔟.localPairing g z = pairing2 (Filtration2.indicator2 (𝔟.eval2 (kernelVector g))) z := by
-  have rk : FiniteRankModel.size2 (𝔟.eval2 (kernelVector g)) = 𝔟.growthRate := 𝔟.dim_eval_eq_growthRate fun h => hg (by
-    rw [kernelVector, Prod.mk_eq_zero, neg_eq_zero] at h
+    𝔟.localPairing g z = pairing2 (Filtration2.indicator2 (𝔟.eval2 (firstRowKernelVector g))) z := by
+  have rk : FiniteRankModel.relativeDimension (𝔟.eval2 (firstRowKernelVector g)) = 𝔟.growthRate := 𝔟.dim_eval_eq_growthRate fun h => hg (by
+    rw [firstRowKernelVector, Prod.mk_eq_zero, neg_eq_zero] at h
     rw [Matrix.det_fin_two, h.1, h.2, zero_mul, zero_mul, sub_zero])
   have hResult := 𝔟.localPairing_eq_genericFiber_gram hg (z := z.translate2 (-a))
     (fun b hb => top_le_iff.1 (h₀ ▸ z.anti (by linarith))) fun b hb => h₁ _ (by linarith)
-  rw [𝔟.extension_shift hg, Filtration2.inner_translate_right, Filtration2.degree_indicator, FiniteRankModel.val_eq_dim, rk] at hResult
+  rw [𝔟.extension_shift hg, Filtration2.inner_translate_right, Filtration2.firstMoment_indicator, FiniteRankModel.val_eq_dim, rk] at hResult
   exact add_right_cancel hResult
 set_option linter.unusedSectionVars false in
 theorem SaturatedFamily.local_pairing_change_coordinates (γ : GL (Fin 2) K) (z : M.F) : (𝔟.changeCoordinates γ).localPairing (g * γ) z = 𝔟.localPairing g z := by
   simp only [SaturatedFamily.localPairing, SaturatedFamily.jets_change_coordinates]
 theorem SaturatedFamily.local_pairing_hom {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (z : M.F) :
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A) (z : M.F) :
     (𝔟.hom φ).localPairing g (FiniteRankModel.mapFiltration φ hφ z) = 𝔟.localPairing g z := by
   simpa using 𝔟.localPairing_eq_add_of_jetEnergy hg hg (m := 0) fun q => by rw [𝔟.jetEnergy_map_of_dim_preserving φ hφ, zero_mul, add_zero]
 omit hg in

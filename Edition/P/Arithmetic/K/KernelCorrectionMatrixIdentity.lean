@@ -10,7 +10,7 @@ public import P.Arithmetic.K.KernelExpansionsAndFiltrationReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open ArithmeticResults.Curves2 Finset
 
 namespace KernelCorrectionMatrixIdentity
@@ -117,4 +117,4 @@ theorem kernel_correction_matrix_formula : KernelCorrectionMatrixIdentity := by
     matrixValue_iterate_pd Φ _ n (hK _), matrixValue_sum Φ _ _ hsum]
   simp only [matrixValue_smul Φ _ (hK _)]
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

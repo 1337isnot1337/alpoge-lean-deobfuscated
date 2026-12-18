@@ -12,12 +12,12 @@ import P.PureShimura.T.TotallyRealScalarRestriction
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.BinaryField
-open Matrix NumberField PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe PureShimura2.hDivMulLe.GaloisTransferData PureShimura2.hDivMulLe.SameWeightHeightLe Submodule
+open Matrix NumberField PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.GaloisTransferData PureShimura2.ModularFunctionBounds.SameWeightHeightLe Submodule
 open scaleFactor5.SpanProjection (basePoint_mem)
 open E.Estimates31 (ad_mulVec_of_mem mem_centralizer_iff3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector FrameworkConditions)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 
 variable {D' D E : Datum2} {K' K : Type} [Field K'] [Field K] [NumberField K'] [NumberField K] {ρ' : K' →+* SquareMatrix D'.n ℚ} {ρ : K →+* SquareMatrix D.n ℚ}
   {ω : K →+* SquareMatrix E.n ℚ} {j : K' →+* K} {α : Matrix (Fin D.n) (Fin D'.n) ℚ} {ι : Matrix (Fin E.n) (Fin D'.n) ℚ} {N X N' X' : ℕ}
@@ -122,7 +122,7 @@ theorem leftLeaf (l : GeneratesLattice ω ι) {t' l' t} {B : ℕ} (e : t * ι = 
     ← e, ← Matrix.mul_assoc g t]
   conv_rhs => rw [← u, Matrix.mul_assoc _ g, g2.1, Matrix.mul_assoc, Matrix.mul_assoc ι, mul_inv_cancel2 i, Matrix.mul_one]
 omit s r' q b h
-theorem branchSelector (w : boundedBasisAndDisplacement) (z : boundedIntegralKernelStatement) (saturation5 : PullbackFormTransfer) : hPowDiv2.embeddingFactorizationBound := fun n => by
+theorem branchSelector (w : boundedBasisAndDisplacement) (z : boundedIntegralKernelStatement) (saturation5 : PullbackFormTransfer) : SubdataAndModularForms.embeddingFactorizationBound := fun n => by
   classical
   obtain ⟨c, sp⟩ := exists_power_transfer w z n
   refine ⟨((n + 1) * n + 1) * (c + 1), fun D D' X l s s' k' => ?_⟩

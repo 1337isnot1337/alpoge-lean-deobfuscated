@@ -17,9 +17,9 @@ open EntrywiseAnalyticAt.Y (isAutomorphism_e2_shift rational_action_mul)
 open Siegel2 (ex)
 variable {D : Datum2} {R b c j k m : ℕ} {F : ℕ → ℕ} {t : Fin m → ℝ}
 
-instance levelPowerGrowthIterate {g : GroundRelation F} {B : ContainsSpecialLinear2 R} : levelPowerOperator (scaleOfGrowthBound g B) (F^[j] R) j := ⟨le_rfl⟩
-theorem o153732 (g : GroundRelation F) (s : isBoundedDatum D R) {t : ℕ} (k : ℕ) {j : ℕ} [h : levelPowerOperator (scaleOfGrowthBound g s.1) t j] (l : j ≤ k := by decide) : t ≤ F^[k] R :=
-  o097893 (scaleOfGrowthBound g s.1) t k l
+instance levelPowerGrowthIterate {g : MonotoneWithAckermannLowerBound F} {B : ScaleAtLeast65536 R} : levelPowerOperator (scaleOfGrowthBound g B) (F^[j] R) j := ⟨le_rfl⟩
+theorem le_iterate_of_scale_bound (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum D R) {t : ℕ} (k : ℕ) {j : ℕ} [h : levelPowerOperator (scaleOfGrowthBound g s.1) t j] (l : j ≤ k := by decide) : t ≤ F^[k] R :=
+  le_affineLineGrading_of_le (scaleOfGrowthBound g s.1) t k l
 section
 variable {E : Type} [SeminormedAddGroup E] {y : E}
 theorem digitLinearCombo_le_exp : bracket2 b y ≤ Real.exp (b * b * (1 + ‖y‖)) := by
@@ -67,9 +67,9 @@ theorem tensorPow_le {A u v : ℝ} (h : 1 ≤ u * v) (a : 0 ≤ A) : A ≤ A * v
   (le_mul_of_one_le_right a (one_le_pow₀ h (n := k))).trans_eq (by ring)
 
 theorem exists_cusp_expansion (idealUnit : N.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hResidueLift2 : EntrywiseAnalyticAt.SideFactorFamily) {a : D.NilpotentConeData} (n : natSmulCancels R b a) (b1 : 1 ≤ b) (l : (b * (1 + 4)) ^ b ≤ c) {x} (hx : x ∈ a.K)
-    {f} (h : D.hFLe3 3 k f) {s : ℝ} (u : ∀ y ∈ boundedLocus D c, ‖f y‖ ≤ s) : ∃ Θ : (Fin a.m → ℂ) → ℂ, DifferentiableOn ℂ Θ (closedBall 0 (1 + 1 / b)) ∧
+    {f} (h : D.IsAutomorphicForm 3 k f) {s : ℝ} (u : ∀ y ∈ boundedLocus D c, ‖f y‖ ≤ s) : ∃ Θ : (Fin a.m → ℂ) → ℂ, DifferentiableOn ℂ Θ (closedBall 0 (1 + 1 / b)) ∧
       (∀ q ∈ closedBall 0 (1 + 1 / b : ℝ), ‖Θ q‖ ≤ s * c ^ k ∧ (EntrywiseAnalyticAt.BoundedEquationFamily D k f → (∃ j, q j = 0) → Θ q = 0)) ∧
-      ∀ z y, (∀ j, 0 ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y → ‖f y‖ = ‖Θ (chartExponential z)‖ * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ k := by
+      ∀ z y, (∀ j, 0 ≤ (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y → ‖f y‖ = ‖Θ (chartExponential z)‖ * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ k := by
   have tr := n.tr x hx
   have hInvLeOne : (1 / b : ℝ) ≤ 1 := div_le_one_of_le₀ (Nat.one_le_cast.2 b1) b.cast_nonneg
   have hInvNonneg : (0 : ℝ) ≤ 1 / b := by positivity
@@ -89,7 +89,7 @@ theorem exists_cusp_expansion (idealUnit : N.domainAutomorphismProperties) (cn :
       exact inv_mul_le_one_of_le₀ (mem_closedBall_zero_iff.1 m) hRhoPos.le) (Real.one_lt_exp_iff.2 (by positivity))), o⟩
   obtain ⟨T, eT⟩ : ∃ T : (Fin a.m → ℂ) → ℂ, T = fun q => Θ ((ρ : ℂ)⁻¹ • q, D.co D.y₀ x') / D.idx5 (D.e2 (a.coordVal fun _ => -(I * η))) x ^ k := ⟨_, rfl⟩
   have d : DifferentiableOn ℂ T (closedBall 0 ρ) := eT ▸ IsProductDecomp.differentiableOn_div_const (a1.differentiableOn.comp (by fun_prop) mp) _
-  have key : ∀ z y, (∀ j, -η ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y → ‖f y‖ = ‖T (chartExponential z)‖ * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ k := fun z y hz t => by
+  have key : ∀ z y, (∀ j, -η ≤ (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y → ‖f y‖ = ‖T (chartExponential z)‖ * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ k := fun z y hz t => by
     obtain ⟨z, rfl⟩ : ∃ z', z = z' + fun _ => -(I * η) := ⟨_, (sub_add_cancel _ _).symm⟩
     have e1 := (idealUnit D).2.1 a z fun _ => -(I * η)
     have e2 : (ρ : ℂ)⁻¹ • chartExponential (z + fun _ => -(I * η)) = fun j => ex (z j / (2 * (3 : ℕ))) := funext fun j => by

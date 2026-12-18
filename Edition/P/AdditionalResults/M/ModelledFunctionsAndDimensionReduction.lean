@@ -29,14 +29,14 @@ theorem base_of_subset {N ℓ : ℕ} {T : ℕ → ℝ} {S S' : SetSequence N ℓ
   obtain ⟨η, hη, h⟩ := h
   exact ⟨η, hη, eventuallyOn_of_subfamily h hs⟩
 
-theorem isRecursivelyGenerated_mono {N ℓ s : ℕ} {T : ℕ → ℝ} {S S' : SetSequence N ℓ} {π : Orthogonal2 ℓ}
+theorem isRecursivelyGenerated_mono {N ℓ s : ℕ} {T : ℕ → ℝ} {S S' : SetSequence N ℓ} {π : PointFamilyParameters ℓ}
     {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ} (h : IsAdmissibleEquationSystem T S s π A P)
     (hs : boundedSubdatumEmbedding S' S) : IsAdmissibleEquationSystem T S' s π A P :=
   ⟨h.1, fun C => eventuallyOn_of_subfamily (h.2.1 C) hs, fun j =>
     ⟨(h.2.2 j).1, (h.2.2 j).2.1, (h.2.2 j).2.2.1, eventuallyOn_of_subfamily (h.2.2 j).2.2.2 hs⟩⟩
 
 theorem exists_mem_of_large {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ}
-    (h : ContainsSpecialLinear2 T S) : ∃ m, ∃ x, x ∈ S m := by
+    (h : EventuallyPowerLowerBound T S) : ∃ m, ∃ x, x ∈ S m := by
   obtain ⟨η, -, hb⟩ := h
   obtain ⟨m, hm, h1⟩ := (hb.and (hT.eventually_ge_atTop 1)).exists
   have h0 : (0 : ℝ) < T m ^ η := Real.rpow_pos_of_pos (by linarith) η
@@ -44,7 +44,7 @@ theorem exists_mem_of_large {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T Poin
   obtain ⟨x, hx⟩ := Finset.card_pos.1 hc
   exact ⟨m, x, hx⟩
 
-def trivialValue4 (ℓ : ℕ) : Orthogonal2 ℓ where
+def trivialValue4 (ℓ : ℕ) : PointFamilyParameters ℓ where
   r := 0
   p := 0
   lam := fun _ => 0
@@ -129,18 +129,18 @@ theorem analyticAt_const_mul_expTwoPiI {ℓ : ℕ} (a : ℂ) (κ : Fin ℓ → �
     (analyticAt_const.mul (analyticAt_weighted_sum κ basePoint18)).cexp'
   exact analyticAt_const.mul he
 
-theorem analyticAt_characterValues {ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (basePoint18 : Fin ℓ → ℂ) :
+theorem analyticAt_characterValues {ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (basePoint18 : Fin ℓ → ℂ) :
     AnalyticAt ℂ (π.nu2 m) basePoint18 :=
   analyticAt_pi_iff.2 fun j => analyticAt_const_mul_expTwoPiI (π.c m j) (fun i => ((π.κ j i : ℚ) : ℂ)) basePoint18
 
-theorem analyticAt_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y : X N ℓ) :
+theorem analyticAt_arg {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (y : X N ℓ) :
     AnalyticAt ℂ (π.arg m) y := by
   have h1 : AnalyticAt ℂ (fun z : X N ℓ => π.nu2 m z.2) y :=
     (analyticAt_characterValues π m y.2).comp analyticAt_snd
   have h2 : AnalyticAt ℂ (fun z : X N ℓ => (π.nu2 m z.2, z.1)) y := h1.prod analyticAt_fst
   exact (analyticAt_const (v := π.lam m)).prod h2
 
-theorem continuousAt_jacobian {N ℓ s : ℕ} (π : Orthogonal2 ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
+theorem continuousAt_jacobian {N ℓ s : ℕ} (π : PointFamilyParameters ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
     (P : Fin s → π.W N → ℂ) (m : ℕ) (x : X N ℓ)
     (hP : ∀ j, AnalyticAt ℂ (P j) (π.arg m x)) : ContinuousAt (jacobianDet π A P m) x := by
   have hAnalytic : ∀ j, AnalyticAt ℂ (pulledComponent π P m j) x := fun j => (hP j).comp (analyticAt_arg π m x)
@@ -352,13 +352,13 @@ theorem tailInclusion_natAdd {offset18 k : ℕ} (v : Fin k → ℂ) (i : Fin k) 
 
 abbrev SelectionIndex (r M : ℕ) : Type := Σ q : Fin (r + 1), (Fin q → Fin r) × (Fin q → Fin M)
 
-def Db {N ℓ s offset18 k : ℕ} (π : Orthogonal2 ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
+def Db {N ℓ s offset18 k : ℕ} (π : PointFamilyParameters ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
     (P : Fin s → π.W N → ℂ) (h : ℕ → X N ℓ →ₗ[ℂ] (Fin offset18 → ℂ)) (J : Fin k → Fin N)
     (σ : SelectionIndex (offset18 + k) (N - s + ℓ)) : ℕ → X N ℓ → ℂ :=
   fun m z => (Matrix.of fun a b : Fin σ.1 =>
     borderedJacobian π A P (stackedLinearForms (h m) J (σ.2.1 a)) m (finSumFinEquiv.symm (σ.2.2 b)) z).det
 
-theorem curve_or_slice_at_point (hCurveSelection : constantRankCurveStmt) {N ℓ s a offset18 k : ℕ} (π : Orthogonal2 ℓ)
+theorem curve_or_slice_at_point (hCurveSelection : constantRankCurveStmt) {N ℓ s a offset18 k : ℕ} (π : PointFamilyParameters ℓ)
     (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (P : Fin s → π.W N → ℂ)
     (f : Fin a → ℕ → X N ℓ → ℂ) (h : ℕ → X N ℓ →ₗ[ℂ] (Fin offset18 → ℂ)) (J : Fin k → Fin N)
     (hsN : s ≤ N) (hℓ₁ : offset18 ≤ ℓ) (hNAux9 : ¬ (1 ≤ k ∧ N - s + 1 ≤ k))
@@ -489,7 +489,7 @@ def SegmentOutputs {N ℓ a offset18 k : ℕ} (T : ℕ → ℝ) (f : Fin a → �
      ∀ᶠ v in 𝓝 0, (∀ i, f i m (Θ v) = 0) ∧ h m (Θ v) = h m x ∧
        (fun i => (Θ v).1 (J i)) = fun i => x.1 (J i) + v i))
 
-def exceptionalLocusPredicates {N ℓ s a offset18 k : ℕ} (π : Orthogonal2 ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
+def exceptionalLocusPredicates {N ℓ s a offset18 k : ℕ} (π : PointFamilyParameters ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
     (P : Fin s → π.W N → ℂ) (f : Fin a → ℕ → X N ℓ → ℂ) (h : ℕ → X N ℓ →ₗ[ℂ] (Fin offset18 → ℂ))
     (J : Fin k → Fin N) : Fin a ⊕ (SelectionIndex (offset18 + k) (N - s + ℓ) ⊕ (Unit ⊕ Unit)) → ℕ → X N ℓ → Prop
   | Sum.inl i => fun m x => f i m x = 0 ∧ ∃ᶠ y in 𝓝[scaledOrbitSet π P m] x, f i m y ≠ 0
@@ -509,9 +509,9 @@ theorem exists_subfamily_segment_outputs (hS : analyticToolkit) (hPf : pigeonhol
     (hL2 : GramDeterminantBounds) (hLevelInput2 : noFullTowerWithoutCharacters) (hSubsetExists : fullTowerLocalizes) {N ℓ a offset18 k : ℕ} (T : ℕ → ℝ)
     (hT : Tendsto T PointCountHypotheses atTop) (f : Fin a → ℕ → X N ℓ → ℂ) (h : ℕ → X N ℓ →ₗ[ℂ] (Fin offset18 → ℂ))
     (hℓ₁ : offset18 ≤ ℓ) (J : Fin k → Fin N) (hIndexJ : Function.Injective J) :
-    ∀ (d s : ℕ) (S1 : SetSequence N ℓ), N - s = d → ContainsSpecialLinear2 T S1 → Base T S1 →
+    ∀ (d s : ℕ) (S1 : SetSequence N ℓ), N - s = d → EventuallyPowerLowerBound T S1 → Base T S1 →
       (∀ i, isModelledFunction T S1 (f i)) → (∀ i, On2 S1 (fun m x => f i m x = 0)) → On2 S1 (isScaledIntegral T J) →
-      HasAdmissibleEquations T S1 s → ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S1 ∧ ContainsSpecialLinear2 T S' ∧ SegmentOutputs T f h J S' := by
+      HasAdmissibleEquations T S1 s → ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S1 ∧ EventuallyPowerLowerBound T S' ∧ SegmentOutputs T f h J S' := by
   intro d
   induction d using Nat.strong_induction_on with
   | _ d ih =>
@@ -520,8 +520,8 @@ theorem exists_subfamily_segment_outputs (hS : analyticToolkit) (hPf : pigeonhol
   obtain ⟨π, A, P, hSpec⟩ := hAssume
   have hsN : s ≤ N := hSpec.1
   have exists_pow_tendsto_one_of_compact : ∀ WeightedMaximum : SetSequence N ℓ, boundedSubdatumEmbedding WeightedMaximum S1 →
-      (∃ ReducedBoundProperties : SetSequence N ℓ, boundedSubdatumEmbedding ReducedBoundProperties WeightedMaximum ∧ ContainsSpecialLinear2 T ReducedBoundProperties ∧ (hasConcentratedCharacter T ReducedBoundProperties ∨ HasAdmissibleEquations T ReducedBoundProperties (s + 1))) →
-      ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S1 ∧ ContainsSpecialLinear2 T S' ∧ SegmentOutputs T f h J S' := by
+      (∃ ReducedBoundProperties : SetSequence N ℓ, boundedSubdatumEmbedding ReducedBoundProperties WeightedMaximum ∧ EventuallyPowerLowerBound T ReducedBoundProperties ∧ (hasConcentratedCharacter T ReducedBoundProperties ∨ HasAdmissibleEquations T ReducedBoundProperties (s + 1))) →
+      ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S1 ∧ EventuallyPowerLowerBound T S' ∧ SegmentOutputs T f h J S' := by
     rintro WeightedMaximum h21 ⟨ReducedBoundProperties, h32, hWeightProp, hW | hAlt⟩
     · exact ⟨ReducedBoundProperties, subfamily_trans2 h32 h21, hWeightProp, Or.inl hW⟩
     · have hs1 : s + 1 ≤ N := by

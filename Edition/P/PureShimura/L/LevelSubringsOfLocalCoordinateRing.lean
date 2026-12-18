@@ -8,7 +8,7 @@ import P.PureShimura.A.AdicCompletenessAndPowerSeriesDivision
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.LatticeModel.hVolumeBound
+namespace PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts
 open MvPowerSeries
 
 theorem isUnit_natCast_of_coprime_adic {B : Type} [CommRing B] {z : B} (h : IsAdicComplete (Ideal.span {z}) B) {p m : ℕ} (hp : p.Prime) (d : z ∣ p)
@@ -193,4 +193,4 @@ theorem mem_levelVector_of_eq_add_mul {α β : r.O} (a : α ∈ LevelVector r) (
   obtain ⟨s, a', m', rfl⟩ := outputMatrix r k
   exact ⟨s, _, add_mem (hALeB d m') n, by ring⟩
 
-end PureShimura2.LatticeModel.hVolumeBound
+end PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts

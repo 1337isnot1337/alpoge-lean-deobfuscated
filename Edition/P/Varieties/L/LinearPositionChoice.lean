@@ -19,7 +19,7 @@ theorem linear_position_holds : DirectionsIncluded → ArithmeticComputability2 
   rw [show (map (RingHom.id k) : Poly2 N k →+* Poly2 N k) = RingHom.id _ from RingHom.ext map_id, Ideal.map_id] at hP
   have le : n + 1 ≤ N := by simpa using li.fintype_card_le_finrank
   obtain ⟨J, aevalAlgClosure, hSum, hCubic, hEstimate⟩ := Siegel6.exists_relation_transfer I w hI fun P h f z m =>
-    (hNPos4.comp h one_pos m f).symm.trans (by rw [z, map_zero])
+    (HomogeneousEvaluation.comp h one_pos m f).symm.trans (by rw [z, map_zero])
   obtain ⟨l, hl, nz⟩ := hSetup N (n + 1) k J hSum fun l hl => hEstimate l (Siegel6.vanishingLocus2 (P := P) (o := ⟨0, n.succ_pos.trans_le le⟩)
     (fun f m => (hP f).2 fun _ => ⟨0, I.mul_mem_left _ m⟩) (fun f m => (hP f).1 m)
     (fun m => X_ne_zero _ (l1 _ m (isHomogeneous_X _ _)))

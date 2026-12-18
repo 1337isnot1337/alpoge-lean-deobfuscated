@@ -15,7 +15,7 @@ namespace PureShimuraBounds2.Z
 open PureShimura2 PureShimura2.Z MvPolynomial Filter Topology
 open Siegel2.F (AlgNumbers definingIdealOver)
 variable {a b j k R R' s : ℕ} {F : ℕ → ℕ} {κ : Type}
-theorem add_three_pow_self_le_A_one (b : ℕ) : (b + 3) ^ (b + 3) ≤ A 1 b := (N.exists_power_series_correction b).trans (N.hundred_le_lam b)
+theorem add_three_pow_self_le_A_one (b : ℕ) : (b + 3) ^ (b + 3) ≤ A 1 b := (N.add_three_pow_self_le_two_pow_two_pow b).trans (N.hundred_le_lam b)
 theorem A_succ (j R : ℕ) : A (j + 1) R = A 1 (A j R) := Function.iterate_succ_apply' _ _ _
 theorem A_apply_A (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
 theorem monotone_A2 (j : ℕ) : Monotone (A j) := (ack_mono_right 6).iterate j
@@ -24,10 +24,10 @@ theorem le_ack_iterate2 (j R : ℕ) : R ≤ A j R := A_mono_left j.zero_le R
 theorem ad_cube_zero_real_cast (h : a ≤ (b + 3) ^ 3) : a ≤ A 1 b := h.trans ((Nat.pow_le_pow_right (by omega) (by omega)).trans (add_three_pow_self_le_A_one b))
 theorem scale2 (h : a ≤ b + 3) (h' : k ≤ b + 3) : a ^ k ≤ A 1 b :=
   (Nat.pow_le_pow_left h k).trans ((Nat.pow_le_pow_right (by omega) h').trans (add_three_pow_self_le_A_one b))
-theorem A_le_of_ground_relation (g : GroundRelation F) (h : j ≤ 9) (R : ℕ) : A j R ≤ F R := (A_mono_left h R).trans (g.le R)
-theorem iterate_mono_left (g : GroundRelation F) (h : j ≤ k) (R : ℕ) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (A_le_of_ground_relation g (Nat.zero_le 9)) h R
-theorem le_iterate_succ_of_le_A_nine (g : GroundRelation F) (h : a ≤ A 9 (F^[j] R)) : a ≤ F^[j + 1] R := h.trans ((g.le _).trans_eq (Function.iterate_succ_apply' _ _ _).symm)
-theorem linear_log_le_sq (h : ContainsSpecialLinear2 R) (l : R ≤ R') : ContainsSpecialLinear2 R' := le_trans h l
+theorem A_le_of_ground_relation (g : MonotoneWithAckermannLowerBound F) (h : j ≤ 9) (R : ℕ) : A j R ≤ F R := (A_mono_left h R).trans (g.le R)
+theorem iterate_mono_left (g : MonotoneWithAckermannLowerBound F) (h : j ≤ k) (R : ℕ) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (A_le_of_ground_relation g (Nat.zero_le 9)) h R
+theorem le_iterate_succ_of_le_A_nine (g : MonotoneWithAckermannLowerBound F) (h : a ≤ A 9 (F^[j] R)) : a ≤ F^[j + 1] R := h.trans ((g.le _).trans_eq (Function.iterate_succ_apply' _ _ _).symm)
+theorem linear_log_le_sq (h : ScaleAtLeast65536 R) (l : R ≤ R') : ScaleAtLeast65536 R' := le_trans h l
 theorem algebraic_bound_mono {K : Type} [CommRing K] {z : K} (h : flagWeightsSatisfy R z) (l : R ≤ R') : flagWeightsSatisfy R' z :=
   h.imp fun _ h => ⟨h.1, h.2.1.trans l, fun i => (h.2.2.1 i).trans (Nat.cast_le.2 l), h.2.2.2⟩
 theorem polynomial_bound_mono2 {K : Type} [CommRing K] {P : MvPolynomial κ K} (h : productCoeff R P) (l : R ≤ R') : productCoeff R' P := ⟨h.1.trans l, fun m => algebraic_bound_mono (h.2 m) l⟩

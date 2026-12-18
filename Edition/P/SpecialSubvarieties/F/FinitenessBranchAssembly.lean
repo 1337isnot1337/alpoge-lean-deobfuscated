@@ -164,7 +164,7 @@ theorem local_expansion_lie_criterion (_o : Hypotheses) : PureShimura2.HasLocalP
 theorem local_expansion_lie_consequence2 (o : Hypotheses) : PureShimura2.HasLocalProductExpansion.LocalWeakSpecialCharts :=
   local_expansion_lie_criterion o (lie_structure_input o) (lie_complement_input o) (frame_from_lie_and_n o) (local_expansion_basis o) (local_expansion_subring o)
 theorem local_expansion_auxiliary2 (_o : Hypotheses) : PureShimura2.HasLocalProductExpansion.ImpliesLocalLogApproximation :=
-  PureShimura2.HasLocalProductExpansion.compare_of_coordinate_dependence
+  PureShimura2.HasLocalProductExpansion.implies_local_log_approximation
 theorem coordinate_dependence_compare (o : Hypotheses) : PureShimura2.HasLocalProductExpansion.LocalLogApproximationAndSeparation :=
   local_expansion_auxiliary2 o (local_expansion_subring o)
 theorem local_expansion_exists_lift_embedding (_o : Hypotheses) : PureShimura2.HasLocalProductExpansion.TranscendenceBoundImplication :=
@@ -202,7 +202,7 @@ theorem entrywise_analytic_degree_number_field (o : Hypotheses) : PureShimura2.E
 theorem side_factor_family (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.SideFactorFamily :=
   PureShimura2.EntrywiseAnalyticAt.Y.guardedPhi (n_side_input o) (n_side_base o) (n_side_composite o) (degree_structure_data o)
 theorem entrywise_analytic_of_n_side (_o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.ultrafilterCuspApproach :=
-  PureShimura2.N.hBound6.degeneration_result
+  PureShimura2.N.NilpotentOrbitDegeneration.degeneration_result
 theorem entrywise_analytic_g_side (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.cuspFactorCountingBound :=
   PureShimura2.EntrywiseAnalyticAt.G.cusp_factor_counting_bound_holds (lie_structure_input o) (lie_complement_input o) (n_side_base o) (degree_structure_data o)
 theorem entrywise_analytic_base_bound (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.finiteCover :=
@@ -351,7 +351,7 @@ theorem number_field_analytic_base (o : Hypotheses) : PureShimura2.FunctionalTra
   number_field_analytic_base_lemma o (lie_analytic_base o)
 theorem number_field_step_input (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.normSliceDecomposition :=
   PureShimura2.FunctionalTranscendence.evaluation_rank_bound_proof
-theorem number_field_extra_base_lemma (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.modular_relation_of_countable_zeros :=
+theorem number_field_extra_base_lemma (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.CoverInertConjugateImplication :=
   PureShimura2.FunctionalTranscendence.invariant_subalgebra_criterion_proof
 theorem number_field_extra_lemma (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.IdentityPrincipleFromAction :=
   PureShimura2.FunctionalTranscendence.H.connected_extends

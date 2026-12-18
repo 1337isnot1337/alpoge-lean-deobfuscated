@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ}
 
@@ -112,14 +112,14 @@ theorem value_context_scale_bounds : BoundedFiltrationLaws K := by
       hD.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hcc) hProp.le)⟩
   case mv =>
     intro g y compatibility_of_successive_data
-    have hD : d.D (g • y) = d.D y := d.D_modularAction g compatibility_of_successive_data
-    refine ⟨hD, MidpointSplitting.norm_truncation_modular_action g y, fun c hy => ?_, fun hy => ?_, fun hy => ?_⟩
+    have hD : d.D (g • y) = d.D y := d.D_actOn g compatibility_of_successive_data
+    refine ⟨hD, MidpointSplitting.norm_centered_action g y, fun c hy => ?_, fun hy => ?_, fun hy => ?_⟩
     · obtain ⟨-, hI, hLast9⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hLast9⟩
+      exact ⟨compatibility_of_successive_data.actOn g, FiltrationApproximation.isIntegerStep_actOn hI g, hD ▸ hLast9⟩
     · obtain ⟨hI, hLast9⟩ := hy
-      exact ⟨FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hLast9⟩
+      exact ⟨FiltrationApproximation.isIntegerStep_actOn hI g, hD ▸ hLast9⟩
     · obtain ⟨-, hI, hLast9⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hLast9⟩
+      exact ⟨compatibility_of_successive_data.actOn g, FiltrationApproximation.isIntegerStep_actOn hI g, hD ▸ hLast9⟩
   case box =>
     intro c c' y y' hy hy' hcc
     obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
@@ -181,7 +181,7 @@ theorem value_context_scale_bounds : BoundedFiltrationLaws K := by
     rw [Nat.cast_one, one_mul] at hFxBound
     linarith
   case zero =>
-    refine ⟨ArithmeticModel.isFiniteBasic.topPath, by rw [zero_mul]; exact LocalModels.IsIntegerStep.topPath, ?_⟩
+    refine ⟨ArithmeticModel.isFiniteBasic.zero_filtration, by rw [zero_mul]; exact LocalModels.IsIntegerStep.zero_filtration, ?_⟩
     rw [d.D_zero, Nat.cast_zero, zero_mul]
 
 end ValueContext.Admissible6

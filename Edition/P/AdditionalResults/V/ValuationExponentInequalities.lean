@@ -8,7 +8,7 @@ import P.AdditionalResults.H.HeightBoundsAndBoundedSubmodules
 set_option autoImplicit false
 namespace UniformBounds2.HeightConductorEstimates
 theorem exists_prime_valuation_of_not_integral {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {D : σ → Derivation k K K} {O : ValuationSubring K} {m n : ℕ} {g π : K}
-    {γ : O.ValueGroup} (h : π ≠ 0) : FieldInequalityAt D O m (g * π ^ n) γ ↔ FieldInequalityAt D O m g (γ * O.valuation π⁻¹ ^ n) := by
+    {γ : O.ValueGroup} (h : π ≠ 0) : HasLogJacobianValuationBound D O m (g * π ^ n) γ ↔ HasLogJacobianValuationBound D O m g (γ * O.valuation π⁻¹ ^ n) := by
   refine ⟨fun a => ?_, fun a => ?_⟩
   · have := a.smul (g' := π⁻¹ ^ n) le_rfl
     rwa [mul_left_comm, ← mul_pow, inv_mul_cancel₀ h, one_pow, mul_one, map_pow, mul_comm] at this
@@ -22,7 +22,7 @@ theorem flat (m μ n : ℕ) (h : m + 2 - (m + 2) ⌈/⌉ μ = 0) : n - n ⌈/⌉
       rw [Nat.ceilDiv_eq_add_pred_div, Nat.div_lt_iff_lt_mul (by omega), show m + 2 + (μ + 1 + 1) - 1 = m + μ + 3 by omega]
       nlinarith [Nat.zero_le (m * μ)]
     omega
-theorem importedHeightGapProof {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {h u : Γ} {c e q m f : ℕ} (h1 : 1 ≤ h) (u1 : 1 < u) (nm : c * (m + 1) + q < e * (m + 2)) (z : ¬ (h = 1 ∧ f = 0)) :
+theorem mul_pow_lt_of_exp_lt {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {h u : Γ} {c e q m f : ℕ} (h1 : 1 ≤ h) (u1 : 1 < u) (nm : c * (m + 1) + q < e * (m + 2)) (z : ¬ (h = 1 ∧ f = 0)) :
     (h ^ c * u ^ f) ^ (m + 1) * h ^ q < (h ^ e * u ^ f) ^ (m + 2) := by
   rw [mul_pow, mul_pow, mul_right_comm, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_add]
   have p := pow_pos (zero_lt_one.trans_le h1)

@@ -21,7 +21,7 @@ theorem chart_bound_mono {c : scaleFactor5.LocalAlgebraicChart D} (h : HeightSiz
     (Metric.closedBall_subset_closedBall (inv_anti₀ (ValuationMatrixBounds.growth_pos (b := a) (y := y)) (ValuationMatrixBounds.growth_mono l)) w)⟩,
     let ⟨e, Ψ, p, q, s, t, u⟩ := h.mid; ⟨e, Ψ, p, q, s, t, fun i j => (u i j).imp (·.trans l') (·.trans l')⟩⟩
 theorem wt {η : Vec2 D.n ℝ → Fin r → ℂ} (h : scaleFactor5.ExpansionTermIndex M k η) : HasLocalProductExpansion.LaurentPoly D M η k := ⟨h.2.1, fun j f => ⟨h.2.2.2.2 j f, fun ⟨_, p, q⟩ =>
-  hLtMulDivSucc.K.homogeneous_congr (hLtMulDivSucc.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm ▸ h.2.2.1 o) p) q⟩⟩
+  ModelValuationsAndHeights.K.homogeneous_congr (ModelValuationsAndHeights.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm ▸ h.2.2.1 o) p) q⟩⟩
 theorem frameRelation_refl (D : Datum2) : SymplecticGrowth D D 1 0 := ⟨fun x => by simp, ⟨by ext i j; simp [ad, Matrix.mul_apply],
   le_bot_iff.1 (Submodule.span_le.2 (by
     rintro _ ⟨x, -, y, h, rfl⟩
@@ -35,7 +35,7 @@ theorem scaled_theta_pairs_complexity {S : Scheme2} (nm : ExplicitInequalities2 
     split_ifs
     exacts [by simpa using AlgebraicHeight.of_int_cast_abs_le (K := ℚ) (c := 1) (by simpa using hOneLeR) hOneLeR, AlgebraicHeight.bounded_zero3 hOneLeR]) (fun _ => AlgebraicHeight.bounded_zero3 hOneLeR) (frameRelation_refl D)
   simpa only [realMatrix, Matrix.map_one _ Rat.cast_zero Rat.cast_one, Matrix.one_mulVec, add_zero] using d
-theorem append_pair_complexity_bound (B : ContainsSpecialLinear2 R) {T : (Fin r → ℂ) × (Fin r' → ℂ) → Prop} (h : coeffBound2 a T) (l : a ≤ R) (u : r ≤ R) (u' : r' ≤ R) :
+theorem append_pair_complexity_bound (B : ScaleAtLeast65536 R) {T : (Fin r → ℂ) × (Fin r' → ℂ) → Prop} (h : coeffBound2 a T) (l : a ≤ R) (u : r ≤ R) (u' : r' ≤ R) :
     coeffBound2 (A 9 R) (· ∈ {p : Fin (r + r') → ℂ | ∃ x x', T (x, x') ∧ p = Fin.append x x'}) := by
   have : levelPowerOperator (hcLe3 B) a 0 := ⟨l⟩
   have : levelPowerOperator (hcLe3 B) r 0 := ⟨u⟩
@@ -47,7 +47,7 @@ theorem append_pair_complexity_bound (B : ContainsSpecialLinear2 R) {T : (Fin r 
 
 theorem bounded_theta_setup_of_estimates (F : ℕ → ℕ) (S : Scheme2) : ThetaSetupFromQuantitativeBounds F S := fun zp hCoeffLimit g nm wr ge hGather nu hShiftMixed hLogJacobian lo D M R h hMProps => by
   obtain ⟨-, c, hB, hGe⟩ := ge D R _ h le_rfl
-  have hLogTThree : ∀ x, ContainsSpecialLinear2 x → logT 3 x := fun x u => ⟨by decide, dvd_rfl, le_trans (by decide) u⟩
+  have hLogTThree : ∀ x, ScaleAtLeast65536 x → logT 3 x := fun x u => ⟨by decide, dvd_rfl, le_trans (by decide) u⟩
   have hNmThree := nm.nm D 3 R h (hLogTThree R h.1)
   have hNmM := nm.nm D M R h hMProps
   obtain ⟨k, hKBound, bs⟩ := hNmThree.bs

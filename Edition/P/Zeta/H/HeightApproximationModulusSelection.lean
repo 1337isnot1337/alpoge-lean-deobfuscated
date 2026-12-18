@@ -1,6 +1,7 @@
 /- Reading edition
-Derives a lower bound on the scale parameter and proves existence of a power modulus whose
-scaled multiples all satisfy height approximation and admissibility.
+Proves one is below the lower scale, existence of a prime power modulus whose multiples by
+the second and fourth powers of the auxiliary modulus are all admissible, and that every
+admissible modulus gives an admissible extension.
 -/
 
 module
@@ -27,7 +28,7 @@ theorem one_le_lo (E : ZeroDensityData2 L) : 1 ≤ E.sc.lo := by
 theorem exists_P_pow_height_approx_triple : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ m r : ℕ, 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n →
     (r : ℝ) ≤ E.Z ^ 3 → ∃ e : ℕ, E.AdmissibleModulus m r (E.P ^ e) ∧ E.AdmissibleModulus m r (E.P ^ e * E.Υ ^ 2) ∧
       E.AdmissibleModulus m r (E.P ^ e * E.Υ ^ 4) := by
-  refine ⟨0, fun E _ m r hm hCond _ hr => ?_⟩
+  refine ⟨0, fun E _ m r hm hmLeZ _ hr => ?_⟩
   have hDataZ := E.hundred_le
   have hFiveLeP : 5 ≤ E.P := E.primeBound
   have hFiveLeP2 : (5 : ℝ) ≤ E.P := by exact_mod_cast hFiveLeP
@@ -71,7 +72,7 @@ theorem exists_P_pow_height_approx_triple : ∃ c : ℕ, ∀ E : ZeroDensityData
       have h1 := E.degreeBound11
       have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
       have h2 : (m : ℝ) * Real.log E.sc.Y ≤ m * √E.Z := mul_le_mul_of_nonneg_left h1 hm0
-      have h3 : (m : ℝ) * √E.Z ≤ E.Z * E.Z := mul_le_mul hCond hSqrtZLeZ hSqrtZNonneg hZPos
+      have h3 : (m : ℝ) * √E.Z ≤ E.Z * E.Z := mul_le_mul hmLeZ hSqrtZLeZ hSqrtZNonneg hZPos
       have h4 : (s : ℝ) ≤ s * Real.log E.P := by
         nlinarith [mul_nonneg (Nat.cast_nonneg s : (0 : ℝ) ≤ s) (show (0 : ℝ) ≤ Real.log E.P - 1 by linarith)]
       linarith
@@ -121,7 +122,7 @@ theorem exists_P_pow_height_approx_triple : ∃ c : ℕ, ∀ E : ZeroDensityData
 theorem admissible_extension_of_height_approximation : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ m r q : ℕ, 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n →
     (r : ℝ) ≤ E.Z ^ 3 → E.AdmissibleModulus m r q → IsAdmissibleExtension E.w E.sc m q := by
   refine ⟨7, fun E hE m r q _ _ _ _ hS => ?_⟩
-  obtain ⟨hS1, hS2, hSThird⟩ := hS
+  obtain ⟨hS1, hS2, hQBoundCases⟩ := hS
   have hDataZ := E.hundred_le
   have hZPos : (0 : ℝ) ≤ E.Z := by linarith
   have hFiveLeP : 5 ≤ E.P := E.primeBound
@@ -133,7 +134,7 @@ theorem admissible_extension_of_height_approximation : ∃ c : ℕ, ∀ E : Zero
       Nat.one_le_iff_ne_zero.2 (mul_ne_zero (pow_ne_zero _ (by omega)) (pow_ne_zero _ (NeZero.ne _)))
     omega
   have hQLeTop : q ≤ E.top := by
-    rcases hSThird with h | h
+    rcases hQBoundCases with h | h
     · exact le_trans (Nat.le_mul_of_pos_right q (Nat.pos_of_ne_zero (NeZero.ne E.Υ))) h
     · exact h.le
   refine ⟨?_, ?_⟩

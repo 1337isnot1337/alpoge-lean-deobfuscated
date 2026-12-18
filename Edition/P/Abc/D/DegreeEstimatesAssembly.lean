@@ -1,6 +1,6 @@
 /- Reading edition
-Assemble the degree estimates once C covers both (3 + 4√(Gaussian fourth moment))π
-and 16 · 90 + 416. The discretization and section estimates account for the two bounds.
+The discretization bound needs C ≥ (3 + 4√(Gaussian fourth moment))π. The node
+bound needs C ≥ 16·90 + 416. Together these suffice for all the degree estimates.
 -/
 
 import P.Auxiliary.C.ConeDegreeAndLocalHeightEstimates

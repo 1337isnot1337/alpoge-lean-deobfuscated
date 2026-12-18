@@ -56,7 +56,7 @@ theorem section_degree_bound_of_comap_lam (comap : ComapDegreeLowerBound) (lam :
   have hNonpos := A.dg.nonpos _ (SubmoduleModel.Generated.map (intMatrixCast A.F (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e)))
     (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top _) (generated_sigmaTensor_lam E)))
   have hReduction := SupportReduction.tower_error_le (e := e) (R := E.degree2) (H := E.H) (m := E.degree2) (by omega) le_rfl hR hH
-  rw [SupportReduction.exponent_le_vanishing_bound, Real.log_pow] at hReduction
+  rw [SupportReduction.comapLogCost, Real.log_pow] at hReduction
   push_cast at law hReduction
   rw [Real.log_pow] at law
   linarith

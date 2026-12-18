@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittSpanBoundCalculus
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound weightedSpanLawsStatement)
 open ArithmeticCore.FixedDegree2.WittSpanCalculus
 
@@ -104,12 +104,12 @@ def stageSlot (s L Θ a : ℕ) : Option (Fin (s + 1)) :=
   if a < (Θ + 1) * L then some ⟨s - a % L, by omega⟩ else none
 
 def stageSequence {s r : ℕ} {φ : Type} (p : ℕ) [Fact p.Prime] (m Γ T Θ L e : ℕ) {K S : Type} [Field K] [CommRing S]
-    [Algebra K S] (P : Wiring s r φ) (z : SystemData2 s r φ (WittVector p S)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r)) (a : ℕ) :
+    [Algebra K S] (P : Wiring s r φ) (z : SystemData2 s r φ (WittVector p S)) (Q : UniformCoordPolynomial K (m + 1) (Fin s ⊕ Fin r)) (a : ℕ) :
     Set S :=
   if a < (Θ + 1) * L then stageSpace p m Γ T (a / L) (s - a % L) P z Q else {(z.x P.l₁).coeff 0 ^ (e * p ^ m)}
 
 theorem stage_space_subset_prior_span {s r : ℕ} {φ : Type} {p : ℕ} [Fact p.Prime] {m Γ T Θ L e : ℕ} {K S : Type} [Field K]
-    [CommRing S] [Algebra K S] {P : Wiring s r φ} {z : SystemData2 s r φ (WittVector p S)} {Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r)}
+    [CommRing S] [Algebra K S] {P : Wiring s r φ} {z : SystemData2 s r φ (WittVector p S)} {Q : UniformCoordPolynomial K (m + 1) (Fin s ⊕ Fin r)}
     {a θ' j : ℕ} (hθ : θ' ≤ Θ) (hjs : j ≤ s) (hSLt : s < j + L) (ha : θ' * L + (s - j) < a) :
     stageSpace p m Γ T θ' j P z Q ⊆
       (Submodule.span K (⋃ b < a, stageSequence p m Γ T Θ L e P z Q b) : Set S) := by
@@ -255,7 +255,7 @@ theorem stage_sequence_component : StageSequenceBound := by
       have hkLarge : (2 * g + kw + 2) ^ 11 ≤ k :=
         StageSequenceBound.le_of_power_le_hundred (StageSequenceBound.eleventh_power_le_power_seventy_seven hKwBound) (by norm_num) hk
       show y ∈ Submodule.span K {(z.β (StageSequenceBound.stageSlot s L Θ a) f).coeff 0 ^ p ^ m} *
-          evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
+          evalSpace p K (m + 1) (P.variableAssignment z (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
       rw [hSlot4]
       exact StageSequenceBound.combined_span_mono hL hReindexMono2 ρ z w _ _ _ hkLarge
         (StageSequenceBound.le_of_power_le_hundred hKwBound (by norm_num) hk) hst
@@ -269,7 +269,7 @@ theorem stage_sequence_component : StageSequenceBound := by
         (Submodule.span K (⋃ b < a, gen b)  * filtration) hC (by omega) le_rfl
         (hCutMem a Θ le_rfl (by rw [haEq, Nat.succ_mul]; omega))
       show _ ∈ Submodule.span K {(z.β (StageSequenceBound.stageSlot s L Θ a) f).coeff 0 ^ p ^ m} *
-          evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z  (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
+          evalSpace p K (m + 1) (P.variableAssignment z  (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
       rw [hSlot4]
       exact StageSequenceBound.combined_span_mul_le hL w _          _ _ _ hkBound (h1 f)
   · obtain ⟨-, y, hy, hxy⟩ := hE p W T θ B t g ((g + 2) ^ 4) K S η s r φ P ρ Q z w

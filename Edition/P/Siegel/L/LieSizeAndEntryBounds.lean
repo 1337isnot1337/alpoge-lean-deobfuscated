@@ -11,7 +11,7 @@ import P.Siegel.T.ThetaLevelCongruences
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -22,7 +22,7 @@ theorem lie_size_exponent_bound (overflow_le_bucket_capacity : SpecialLieStructu
     ⟨_, _, le_rfl, le_rfl, hFrame23 g c R₀ hR hκ c0 hcR⟩
   obtain ⟨a, b2, hA2⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (SymplecticIndex g) _ (hR.E 1) (GrowthBounds.hMeetEstimate hR hκ)
   rw [GrowthBounds.E_comp] at b2
-  refine ⟨A + 2 + a, GrowthBounds.exists_power_series_correction (k := 12) hR (by have := GrowthBounds.up (k := 12) b2; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound), fun 𝔩 τ h => ⟨fun N hr hd => ?_, fun X hX hs => ?_⟩⟩
+  refine ⟨A + 2 + a, GrowthBounds.le_E_succ_of_Le (k := 12) hR (by have := GrowthBounds.up (k := 12) b2; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound), fun 𝔩 τ h => ⟨fun N hr hd => ?_, fun X hX hs => ?_⟩⟩
   · obtain ⟨v, hv, hvSpec⟩ := hFrame23 𝔩 τ N hr h hd
     have hPos13 : (N : ℚ) ≠ 0 := by exact_mod_cast hd.1.ne'
     have e : ∀ i j a b, (N : ℚ) * ((N : ℚ)⁻¹ • ThetaMatrixArithmetic.flattenedMulVecMap (ThetaMatrixArithmetic.queryKey v)) (single i j 1) a b = v (a, b) (i, j) := by
@@ -64,13 +64,13 @@ theorem hodge_entry_bound_of_growth (f2 : ThetaMatrixArithmetic.BinaryField) {g 
   obtain ⟨T, hT, ten_pow_eight_le_T⟩ := B.ratIndicator τ hk.1
   have := hk.2.1
   have x0 : (0 : ℝ) ≤ (Module.finrank ℚ k + 1) * η := by positivity
-  have h1 : ∀ i ∈ T, δ * Real.exp (-((Module.finrank ℚ k + 1) * η)) ≤ ‖bound_of_combined_polynomial_families M τ i‖ := fun i hi => by
+  have h1 : ∀ i ∈ T, δ * Real.exp (-((Module.finrank ℚ k + 1) * η)) ≤ ‖thetaConstantAtLevel M τ i‖ := fun i hi => by
     have a := f2 k _ η (hs i).1 (mul_ne_zero s0 (Finset.prod_ne_zero_iff.1 ten_pow_eight_le_T i hi)) hTau (hs i).2.1 (hs i).2.2
-    have b : ‖s * bound_of_combined_polynomial_families M τ l‖ ≤ _ := (hs l).2.2 (RingEquiv.refl ℂ)
+    have b : ‖s * thetaConstantAtLevel M τ l‖ ≤ _ := (hs l).2.2 (RingEquiv.refl ℂ)
     rw [norm_mul] at a b
     rw [add_one_mul, neg_add', Real.exp_sub, ← mul_div_assoc, div_le_iff₀ (Real.exp_pos η)]
-    calc _ ≤ ‖bound_of_combined_polynomial_families M τ l‖ * (‖s‖ * ‖bound_of_combined_polynomial_families M τ i‖) := mul_le_mul hl a (Real.exp_pos _).le (norm_nonneg _)
-      _ = ‖bound_of_combined_polynomial_families M τ i‖ * (‖s‖ * ‖bound_of_combined_polynomial_families M τ l‖) := by ring
+    calc _ ≤ ‖thetaConstantAtLevel M τ l‖ * (‖s‖ * ‖thetaConstantAtLevel M τ i‖) := mul_le_mul hl a (Real.exp_pos _).le (norm_nonneg _)
+      _ = ‖thetaConstantAtLevel M τ i‖ * (‖s‖ * ‖thetaConstantAtLevel M τ l‖) := by ring
       _ ≤ _ := by gcongr
   generalize (Module.finrank ℚ k + 1) * η = x at x0 h1 ⊢
   have h2 := (Finset.prod_le_prod₀ (fun _ _ => by positivity) h1).trans ((norm_prod _ _).symm.trans_le (de T hT))
@@ -144,7 +144,7 @@ theorem exists_lift_congr_pm_one (hMulLeftLe : GaloisCompositionAndLevelFourActi
     · exact (dl.mul_right ((1 : Matrix _ _ ℤ) i j)).trans (dvd_of_eq (sub_one_mul _ _))
     all_goals simp [-fromBlocks_one]
   obtain ⟨κ, hKappaNe, h⟩ := mk.val
-  replace h : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ * bound_of_combined_polynomial_families M τ' c := fun c => by
+  replace h : ∀ c, σ (thetaConstantAtLevel M τ c) = κ * thetaConstantAtLevel M τ' c := fun c => by
     have p := (c2 _ _ _ _ ((d g).2 τ' mk.tgt).1).1 M hM 0
     rw [shift_survives_zero_eq_self] at p
     rw [theta_level_eq_shifted d hk.1, theta_level_eq_shifted d mk.tgt, ← theta_rational_eq_shifted d hk.1, h M _ (by positivity) dvd_rfl, theta_rational_eq_shifted d mk.tgt, ← p, ← p]
@@ -157,9 +157,9 @@ theorem exists_lift_congr_pm_one (hMulLeftLe : GaloisCompositionAndLevelFourActi
   obtain ⟨c₀, hc⟩ := Finset.card_pos.1 (B.card T hT ▸ (by positivity) : 0 < T.card)
   have n0 := Finset.prod_ne_zero_iff.1 ten_pow_eight_le_T c₀ hc
   have n1 := (map_ne_zero σ).2 n0
-  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * bound_of_combined_polynomial_families M τ c₀ / σ (bound_of_combined_polynomial_families M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
+  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * thetaConstantAtLevel M τ c₀ / σ (thetaConstantAtLevel M τ c₀), div_ne_zero (mul_ne_zero hKappaNe n0) n1, funext fun c => by
     have := hσ _ (hk.2.2.2 c₀ c)
-    rw [ratio_const_of_sq_eq, map_div₀, h c, div_eq_div_iff n1 n0] at this
+    rw [valueRatio, map_div₀, h c, div_eq_div_iff n1 n0] at this
     rw [Pi.smul_apply, smul_eq_mul]
     field_simp
     linear_combination -this⟩
@@ -169,4 +169,4 @@ theorem exists_lift_congr_pm_one (hMulLeftLe : GaloisCompositionAndLevelFourActi
   refine ⟨_, (hMulLeftLe g).1 σ _ _ _ _ _ _ mk ((hMulLeftLe g).2 γ τ' mk.tgt hParity), ?_⟩
   simpa only [congr_iff_reduce_eq, map_mul, u4, map_one, mul_one] using hParity
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

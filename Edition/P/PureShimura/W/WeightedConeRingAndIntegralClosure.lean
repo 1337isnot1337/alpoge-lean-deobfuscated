@@ -9,7 +9,7 @@ import P.PureShimura.G.GaloisConjugatesAndCountability
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.A
+namespace PureShimura2.ModelValuationsAndHeights.A
 open MvPolynomial Matrix W W.Closure4
 
 theorem hLoPos {R S : Type} [CommRing R] [CommRing S] [IsDomain R] [IsDomain S] (f : R →+* S) (hf : f.IsIntegral) (χ : R →+* ℂ)
@@ -129,7 +129,7 @@ theorem cayley_eq_iff {P : MvPolynomial σ ℂ} : toCoordinateRing4 Y w u P = 0 
 theorem cone_hom_eq_zero_iff_of_weightedHom {P : MvPolynomial σ ℂ} {j : ℕ} (h : IsWeightedHomogeneous w P j) : toCoordinateRing4 Y w u P = 0 ↔ ∀ y ∈ Y, eval (u y) P = 0 := by
   refine cayley_eq_iff.trans ⟨fun h0 y hy => h0 _ ⟨y, hy, 1, by simp⟩, ?_⟩
   rintro h0 _ ⟨y, hy, l, rfl⟩
-  exact (estimates6.scale_transfer_props (RingHom.id ℂ) h l _).trans (mul_eq_zero_of_right _ (h0 y hy))
+  exact (estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) h l _).trans (mul_eq_zero_of_right _ (h0 y hy))
 theorem eval_eq_zero_on_cone_closure {P : MvPolynomial σ ℂ} {j : ℕ} (h : IsWeightedHomogeneous w P j) (h0 : ∀ y ∈ Y, eval (u y) P = 0) {v : σ → ℂ}
     (hWitness : v ∈ transport2 Y w u) : eval v P = 0 := by
   exact hWitness P (cayley_eq_iff.1 ((cone_hom_eq_zero_iff_of_weightedHom h).2 h0))
@@ -157,10 +157,10 @@ theorem mem_of_integral_homogeneous {τ : Type} {g : τ → MvPolynomial σ ℂ}
     rintro _ ⟨y, hy, l, rfl⟩
     have h2 := liftData7.hScale9 (RingHom.id ℂ) (fun m => (p2 m).1) (l ^ a) (eval (u y) f) fun o => eval (u y) (g o)
     rw [show Polynomial.eval₂ (eval₂Hom (RingHom.id ℂ) fun o => eval (u y) (g o)) _ P = 0 from hPProp y hy, mul_zero, ← pow_mul] at h2
-    rw [Polynomial.hom_eval₂, show eval _ f = _ from estimates6.scale_transfer_props (RingHom.id ℂ) hf l _]
+    rw [Polynomial.hom_eval₂, show eval _ f = _ from estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) hf l _]
     refine Eq.trans ?_ h2
     refine congrArg (fun φ => P.eval₂ φ _) (RingHom.ext fun F => (eval_aeval13 _ g F).trans ?_)
-    exact congrArg (fun x => eval x F) (funext fun o => estimates6.scale_transfer_props (RingHom.id ℂ) (hg o) l _))
+    exact congrArg (fun x => eval x F) (funext fun o => estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) (hg o) l _))
   rw [Polynomial.eval₂_map]
   refine Eq.trans ?_ ((Polynomial.hom_eval₂ _ _ (toCoordinateRing4 Y w u).toRingHom _).symm.trans h1)
   refine congrArg (fun φ => P.eval₂ φ _) (RingHom.ext fun F => ?_)
@@ -343,4 +343,4 @@ theorem subalgebra_eq_top_of_generators [Fintype σ] [IsDomain (CoordinateRing5 
   simp only [map_sub, sub_eq_zero, map_mul, map_sum] at this
   exact ⟨fun p => toCoordinateRing4 Y 1 u (a p), fun p => ⟨a p, a1 p, rfl⟩, this⟩
 
-end PureShimura2.hLtMulDivSucc.A
+end PureShimura2.ModelValuationsAndHeights.A

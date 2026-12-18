@@ -21,7 +21,7 @@ def scale_transfer_props (κ : ℂ) (u : MarkedPlanePresentation k d n) : Marked
 
 def MatchedGenerated : Prop := u.1.MatchedGenerated ∧ Function.Injective u.2
 
-def Good : Prop := u.1.Good ∧ (∀ i, u.2 i ∈ u.1.saturated_of_lift_base univ) ∧ Function.Injective fun i => (u.2 i).1
+def Good : Prop := u.1.Good ∧ (∀ i, u.2 i ∈ u.1.separableRootLocus univ) ∧ Function.Injective fun i => (u.2 i).1
 
 def ImportedGeneralCase : Prop := u.1.MatchedGenerated → ∀ i, (u.1.F (u.2 i).1).Separable
 

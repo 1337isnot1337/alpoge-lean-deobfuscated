@@ -62,7 +62,7 @@ theorem dehomogenized_height_le [NumberField K] {F : BinaryPolynomial K} {n : �
   rw [hCoeffEq, Finset.sum_eq_single_of_mem m hm fun m' hm' hMNe => if_neg fun h => hMNe (hinj hm' hm h.symm), if_pos rfl]
 
 theorem degree_bound_and_absolute_irreducibility (i : K →+* AlgNumbers) [Algebra.IsAlgebraic K (AlgebraicClosure K)] (C : SaturatedFiltration Ω) (s : Ω) (l : ℕ) {G : K[X][X]}
-    (hm : G.Monic) (hIndexWeightEq : G.natDegree = C.coveringDegree) (h2 : 2 ≤ C.coveringDegree) (htSpec : AlgNumbers⟮C.t, s⟯ = ⊤)
+    (hm : G.Monic) (hDegEq : G.natDegree = C.coveringDegree) (h2 : 2 ≤ C.coveringDegree) (htSpec : AlgNumbers⟮C.t, s⟯ = ⊤)
     (hs : G.eval₂ (eval₂RingHom ((algebraMap AlgNumbers Ω).comp i) C.t) s = 0)
     (hR : ∀ A B : AlgNumbers[X], B ≠ 0 → (Algebra.norm AlgNumbers⟮C.t⟯ ((l : Ω) + C.d s) : Ω) * aeval C.t B = aeval C.t A →
       C.coveringDegree < B.natDegree) :
@@ -82,7 +82,7 @@ theorem degree_bound_and_absolute_irreducibility (i : K →+* AlgNumbers) [Algeb
       (minpoly.dvd _ s (by rw [hAevalMap]; exact hs)) ?_
     have := IntermediateField.adjoin.finrank hsi
     rw [htop, IntermediateField.finrank_top'] at this
-    rw [hm.natDegree_map, hIndexWeightEq, ← this]
+    rw [hm.natDegree_map, hDegEq, ← this]
     rfl
   have hnorm : ∀ p : AlgNumbers⟮C.t⟯[X], Algebra.norm AlgNumbers⟮C.t⟯ (AdjoinRoot.mk (minpoly AlgNumbers⟮C.t⟯ s) p) =
       Algebra.norm AlgNumbers⟮C.t⟯ (aeval s p) := by

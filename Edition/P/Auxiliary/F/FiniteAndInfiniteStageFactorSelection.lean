@@ -1,6 +1,6 @@
 /- Reading edition
-Selects finite and infinite stage factors, verifies their respective specifications and
-box estimates, and defines an infinite-stage pairing scaled by a logarithmic ratio.
+Chooses coneAtPlace for each finite or infinite place. Proves ConeAxioms for
+admissible places and defines the pairing for the distinguished infinite place.
 -/
 
 module
@@ -14,26 +14,26 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
-namespace FinitePlace2
-variable {R : GrowthScale} (S : FinitePlace2 R)
-def stageFactor : Place2 → S.CATZeroModel
+namespace AdmissibleModelData
+variable {R : GrowthScale} (S : AdmissibleModelData R)
+def coneAtPlace : Place2 → S.CATZeroModel
   | .fin u => (S.exists_finite_place_model u).choose
   | .inf u => (S.exists_inf_coneData u).choose
-def point2 (u : ℕ → ℕ) : S.LocalSequence → (S.stageFactor (.fin u)).B := (S.exists_finite_place_model u).choose_spec.choose
-theorem finite_stage_factor_spec {u} (h : (Place2.fin u).withinBounds R) : PrimeWeightedRealization u
-    (S.stageFactor (.fin u)) (S.point2 u) :=
+def point2 (u : ℕ → ℕ) : S.LocalSequence → (S.coneAtPlace (.fin u)).B := (S.exists_finite_place_model u).choose_spec.choose
+theorem finite_stage_factor_spec {u} (h : (Place2.fin u).IsAdmissiblePlace R) : PrimeWeightedRealization u
+    (S.coneAtPlace (.fin u)) (S.point2 u) :=
   ((S.exists_finite_place_model u).choose_spec.choose_spec h).2
-theorem infinite_stage_factor_spec {u} (h : (Place2.inf u).withinBounds R) : LaurentAndBoxEstimates u
-    (S.stageFactor (.inf u)) := ((S.exists_inf_coneData u).choose_spec h).2
-theorem additionLawsExistIff : ∀ {𝔭 : Place2}, 𝔭.withinBounds R → (S.stageFactor 𝔭).BoxEstimates
+theorem infinite_stage_factor_spec {u} (h : (Place2.inf u).IsAdmissiblePlace R) : LaurentAndBoxEstimates u
+    (S.coneAtPlace (.inf u)) := ((S.exists_inf_coneData u).choose_spec h).2
+theorem coneAxioms_of_isAdmissiblePlace : ∀ {𝔭 : Place2}, 𝔭.IsAdmissiblePlace R → (S.coneAtPlace 𝔭).ConeAxioms
   | .fin u, h => ((S.exists_finite_place_model u).choose_spec.choose_spec h).1
   | .inf u, h => ((S.exists_inf_coneData u).choose_spec h).1
 def u₀ (R : GrowthScale) (i : ℕ) : ℕ := ⌈Real.exp (R.J i)⌉₊
-def logRatioPairing (a c : ℕ → ℕ) (y z : S.X) : ℝ := (S.stageFactor (.inf (u₀ R))).busemannSlope y
-  ((S.stageFactor (.inf (u₀ R))).ν ((R.budget fun i => Real.log (c i / a i)).toNNReal • z))
-end FinitePlace2
+def logRatioPairing (a c : ℕ → ℕ) (y z : S.X) : ℝ := (S.coneAtPlace (.inf (u₀ R))).busemannSlope y
+  ((S.coneAtPlace (.inf (u₀ R))).ν ((R.budget fun i => Real.log (c i / a i)).toNNReal • z))
+end AdmissibleModelData
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

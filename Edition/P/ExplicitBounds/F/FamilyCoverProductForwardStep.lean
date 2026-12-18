@@ -176,7 +176,7 @@ theorem family_cover_product_step : heightRelationFromDecomposition := by
     have h1 := hinv f
     rw [h0, zero_mul] at h1
     exact zero_ne_one h1
-  have hScaledNeZero : ∀ f, 𝒞.auxiliary_structure_of_components v u f ≠ 0 := fun f => mul_ne_zero (hVNeZero _) (Units.ne_zero _)
+  have hScaledNeZero : ∀ f, 𝒞.evalBeta v u f ≠ 0 := fun f => mul_ne_zero (hVNeZero _) (Units.ne_zero _)
   obtain ⟨hD0, hWNeZero, hz, hβ⟩ := hPeriod F c t ϑ v u hInputConditions
   set x : Fin s ⊕ η → F := Sum.elim t fun j => (u j : F) with hx
   have hmax : ∀ ν : F → ℝ, ∃ y : Φ, ∀ f, ν (v f) ≤ ν (v y) := fun ν => by
@@ -204,12 +204,12 @@ theorem family_cover_product_step : heightRelationFromDecomposition := by
   have hJLe : 1 * J ≤ ArithBounds.negativeLocalLogSum
       (fun f => evalAtRoot c x ϑ (𝒜.β f) / evalParamsAndVars c x 𝒜.D) a' b' := by
     have hFunEq : (fun f => evalAtRoot c x ϑ (𝒜.β f) / evalParamsAndVars c x 𝒜.D) =
-        fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1 ^ b * v f.2 ^ D := funext fun f => by rw [hβ f]; rfl
-    rw [hFunEq, PeriodBounds.selected_log_sum_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
+        fun f : ψ × Φ => 𝒞.evalBeta v u f.1 ^ b * v f.2 ^ D := funext fun f => by rw [hβ f]; rfl
+    rw [hFunEq, PeriodBounds.selected_log_sum_mul_pow (fun f : ψ × Φ => 𝒞.evalBeta v u f.1) (fun f => v f.2)
       (fun f => hScaledNeZero _) (fun f => hVNeZero _) b D a' b']
     have hS : ArithBounds.negativeLocalLogSum
-        (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) a' b' = ArithBounds.negativeLocalLogSum
-            (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := rfl
+        (fun f : ψ × Φ => 𝒞.evalBeta v u f.1) a' b' = ArithBounds.negativeLocalLogSum
+            (𝒞.evalBeta v u) f₀ f₁ := rfl
     have hT : -(∑ f, logHeight₁ (v f)) ≤ ArithBounds.negativeLocalLogSum (fun f : ψ × Φ => v f.2) a' b' := by
       have := ArithBounds.IdealPrimes.log_place_sum_le_logHeight v hVNeZero y₀ y₁
       change -(∑ f, logHeight₁ (v f)) ≤
@@ -229,12 +229,12 @@ theorem family_cover_product_step : heightRelationFromDecomposition := by
     rw [hS]
     have hBEq : (b : ℝ) = g * (D * g ^ 2 * d + 1) := by rw [hbEq]; push_cast; ring
     have hK : (0 : ℝ) ≤ D * g ^ 2 * d := by positivity
-    have h1 : (D * g ^ 2 * d + 1) * J ≤ (b : ℝ) * ArithBounds.negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := by
+    have h1 : (D * g ^ 2 * d + 1) * J ≤ (b : ℝ) * ArithBounds.negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁ := by
       rw [hBEq]
       calc ((D : ℝ) * g ^ 2 * d + 1) * J
-          ≤ (D * g ^ 2 * d + 1) * (g * ArithBounds.negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁) :=
+          ≤ (D * g ^ 2 * d + 1) * (g * ArithBounds.negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁) :=
             mul_le_mul_of_nonneg_left horder (by linarith)
-        _ = g * (D * g ^ 2 * d + 1) * ArithBounds.negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := by ring
+        _ = g * (D * g ^ 2 * d + 1) * ArithBounds.negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁ := by ring
     have h2 : -((D : ℝ) * (g * (d * (g * J)))) ≤ D * ArithBounds.negativeLocalLogSum
         (fun f : ψ × Φ => v f.2) a' b' := by
       have := mul_le_mul_of_nonneg_left (hT.trans' (neg_le_neg hH)) (Nat.cast_nonneg D)

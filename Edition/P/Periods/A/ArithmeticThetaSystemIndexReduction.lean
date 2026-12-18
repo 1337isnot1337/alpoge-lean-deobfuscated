@@ -139,7 +139,7 @@ theorem arithmetic_theta_index_reduction : FullGroupFixedClassReduction := by
     rw [← smul_eq_mul, MulAction.Quotient.coe_smul_out, smul_inv_smul, QuotientGroup.out_eq'])⟩
   have split : ∀ σ i, i.out * ((γ σ i).1 * (σ⁻¹ • i).out⁻¹) = σ := fun σ i => by simp [γ, mul_assoc]
   obtain ⟨ρ, hρ, -⟩ := X.exists_galois_action two_ne_zero even_two
-  have base : IsLatticeSection Ω₀ (intLattice _) (2 ^ 2) (translate_theta_eq_root_mul Ω₀ 2 0) :=
+  have base : IsLatticeSection Ω₀ (intLattice _) (2 ^ 2) (scaledTranslatedTheta Ω₀ 2 0) :=
     X.scaled_theta_is_lattice_section even_two fun l _ => ⟨0, by simp [hyPolar]⟩
   choose F form carry using fun i => transport i _ base
   obtain ⟨Y, hY⟩ := exists_product_theta_system_bound (finProdFinEquiv.symm.trans ((Equiv.refl _).prodCongr

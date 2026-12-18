@@ -8,7 +8,7 @@ import P.AdditionalResults.L.LinearMapHeightComparisons
 set_option autoImplicit false
 
 namespace ValuationHeights3.HeightGapAssembly
-open MvPolynomial IntermediateField BoundContext BoundContext.Generation2 E291425 DerivationHeights DerivationHeights.MinpolyAux SupplementaryConsequences
+open MvPolynomial IntermediateField BoundContext BoundContext.Generation2 ArithmeticBackground DerivationHeights DerivationHeights.MinpolyAux SupplementaryConsequences
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 
 theorem norm2 (aeval_derivative_mul_mem_adjoin : HomogeneousConductorExists) (cut : EquationHeightBound) : GaloisEquivThetaRatios := fun M κ δ D k G ok G' hG => by
@@ -17,7 +17,7 @@ theorem norm2 (aeval_derivative_mul_mem_adjoin : HomogeneousConductorExists) (cu
     obtain ⟨L, _, _, x, hx, -⟩ := exists_limit_of_approx D.I D.prime
     exact ⟨_, _, _, _, vanishingIdeal_up_eq.trans hx, top_up⟩
   obtain ⟨e, he, Δ, hDeltaSpec, hΔ, cn⟩ := aeval_derivative_mul_mem_adjoin M κ δ D k G ok
-  replace cn : ∀ a ∈ B Qbar x 1, ∃ A : hFLe3 M Qbar, A.IsHomogeneous (e + 1) ∧ aeval x Δ * a = aeval x A := fun a ha =>
+  replace cn : ∀ a ∈ B Qbar x 1, ∃ A : FinSuccPolynomial M Qbar, A.IsHomogeneous (e + 1) ∧ aeval x Δ * a = aeval x A := fun a ha =>
     cn L x a hx ((top_iff_adjoin_eq_top.1 h).ge mem_top) fun O hO => (ha O hO).trans_eq (pow_one _)
   have two := D.two
   have le := ok.le
@@ -29,7 +29,7 @@ theorem norm2 (aeval_derivative_mul_mem_adjoin : HomogeneousConductorExists) (cu
   have hY : ∀ p ∈ D.P G, defectIdeal Qbar x ≤ defectIdeal Qbar p := fun p hp => hx.le.trans hp.2.1
   have fx : ∀ p {l}, p ∈ D.P l → ∀ (τ : Qbar ≃+* Qbar) i, τ.toRingHom (p i) = p i := fun p _ hp τ i => iff_forall_automorphism_fixed.1 (hp.2.2.1 i) τ
   have d0 : aeval x Δ ≠ 0 := fun a => hDeltaSpec (hx.le a)
-  have pt : ∀ (b : L) (d n : ℕ) (A : hFLe3 M Qbar), b ≠ 0 → A.IsHomogeneous n → e + n ≤ G → aeval x Δ ^ d * b = aeval x A →
+  have pt : ∀ (b : L) (d n : ℕ) (A : FinSuccPolynomial M Qbar), b ≠ 0 → A.IsHomogeneous n → e + n ≤ G → aeval x Δ ^ d * b = aeval x A →
       ∃ p ∈ {p ∈ D.P G | aeval p Δ ≠ 0}, ∀ c, (b, c) ∈ consistentBlockSum x p → c ≠ 0 := fun b d n A base_specialization hA l q => by
     obtain ⟨p, hp, a⟩ := ok.dense (Δ * A) ⟨fun m => (D.prime.mem_or_mem m).elim hDeltaSpec fun m =>
       mul_ne_zero (pow_ne_zero d d0) base_specialization (q.trans (hx.ge m)), _, l, hΔ.mul hA⟩
@@ -46,7 +46,7 @@ theorem norm2 (aeval_derivative_mul_mem_adjoin : HomogeneousConductorExists) (cu
     exact ⟨l, fun h => hl ((aeval_X p l).symm.trans (hY p hp ((aeval_X _ l).trans h)))⟩
   have x0 : x ≠ 0 := Function.ne_iff.2 ⟨l, hl⟩
   have nd : ∀ v : ProjCoords M, defectIdeal Qbar x ≤ defectIdeal Qbar v → map_mem2 D.F v = 0 → v = 0 := fun v a => D.nd v (hx.ge.trans a)
-  have dim : Algebra.trdeg Qbar (hFLe3 M Qbar ⧸ defectIdeal Qbar x) = (κ + 1 : ℕ) := by rw [hx]; exact D.dim
+  have dim : Algebra.trdeg Qbar (FinSuccPolynomial M Qbar ⧸ defectIdeal Qbar x) = (κ + 1 : ℕ) := by rw [hx]; exact D.dim
   have hIntegralPow := exists_prime_valuation_of_not_integral hh x0 D.mapFilt nd
   obtain ⟨φ, hφ⟩ := h.exists_algHom_of_ideal_eq (y := map_mem2 D.F x) (ker_eq_of_centered (fun i => IsIntegral.of_pow (by omega) (isIntegral_of_mem_bounded (hIntegralPow i)))
     (fun P hP => (aeval_bind₁ x D.F P).symm.trans (hx.ge (D.maps P (hx.le hP)))) dim)
@@ -58,7 +58,7 @@ theorem norm2 (aeval_derivative_mul_mem_adjoin : HomogeneousConductorExists) (cu
   obtain ⟨r, hr⟩ := h.gen hh hl
   haveI : Module.Finite Qbar (B Qbar x 1) := Module.Finite.iff_fg.2 (hr _).1
   haveI := Submodule.finiteDimensional_of_le v1
-  obtain ⟨N, β, q, hq⟩ := eventual_base_mem V (fun p hp b hb => val p hp b (v1 hb)) fun b hb base_specialization =>
+  obtain ⟨N, β, q, hq⟩ := exists_basis_repr_mem V (fun p hp b hb => val p hp b (v1 hb)) fun b hb base_specialization =>
     let ⟨A, a, c⟩ := cn b (v1 hb); pt b 1 _ A base_specialization a (by omega) (by rw [pow_one, c])
   haveI : Nontrivial V := ⟨⟨⟨_, xV l⟩, 0, fun e => hl (congrArg Subtype.val e)⟩⟩
   obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Fin.pos_iff_nonempty.2 β.index_nonempty).ne'
@@ -87,7 +87,7 @@ theorem norm2 (aeval_derivative_mul_mem_adjoin : HomogeneousConductorExists) (cu
   have fin := stableLead fun j => isIntegral_of_mem_bounded (hw j)
   have hψ : ∀ τ : Qbar ≃+* Qbar, ∃ ψ : L →+* L, (∀ P, ψ (aeval x P) = aeval x (MvPolynomial.map τ.toRingHom P)) ∧ (∀ j, ψ (w j) = w j) ∧
       ∃ u : Qbar, ∀ j, g j - u • MvPolynomial.map τ.toRingHom (g j) ∈ defectIdeal Qbar w := fun τ => by
-    obtain ⟨ψ, b1⟩ := h.lift ((aeval x : hFLe3 M Qbar →ₐ[Qbar] L).toRingHom.comp (MvPolynomial.map τ.toRingHom)) fun P =>
+    obtain ⟨ψ, b1⟩ := h.lift ((aeval x : FinSuccPolynomial M Qbar →ₐ[Qbar] L).toRingHom.comp (MvPolynomial.map τ.toRingHom)) fun P =>
       ⟨fun a => hx.ge (by
         have := map_automorphism_mem_ideal ok (by omega) τ.symm (P := MvPolynomial.map τ.toRingHom P) (hx.le a)
         rwa [MvPolynomial.map_map, show τ.symm.toRingHom.comp τ.toRingHom = RingHom.id _ from RingHom.ext τ.symm_apply_apply,

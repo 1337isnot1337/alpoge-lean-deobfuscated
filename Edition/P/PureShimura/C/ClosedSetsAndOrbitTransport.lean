@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.UniformStatement
 open Matrix Module MvPolynomial PureShimura2.Datum2
-open Siegel2.F (coordForm commutant_bound_of_pow_sub)
+open Siegel2.F (coordForm relImage)
 open PureShimura2.L (canonical_heights_holds3)
 open PureShimura2.PrimeFiltrationFamily (subset_arithmetic_saturation mem_own_lie_domain lie_domain_eq_of_admissible)
 
@@ -33,16 +33,16 @@ section
 variable {n : ℕ} {Γ : Subgroup (IntGL n)} {γ : IntGL n} {S S' : Set (Vec2 n ℝ)}
 theorem action_inv_action3 (γ : IntGL n) (x : Vec2 n ℝ) : act2 γ⁻¹ (act2 γ x) = x := by rw [← PrimeFiltrationFamily.arithmeticAction_mul_apply, inv_mul_cancel, PrimeFiltrationFamily.arithmeticAction_one_apply]
 theorem image_eq_of_inv_image (h : act2 γ⁻¹ '' S = S') : act2 γ '' S' = S := by rw [← h, ← L.arithmeticAction_mul_apply, mul_inv_cancel, L.arithmeticAction_one_apply]
-theorem orbit_hull_mono (h : S ⊆ S') : relfinrank_bounds_of_orbit_card Γ S ⊆ relfinrank_bounds_of_orbit_card Γ S' := fun _ ⟨γ, a, x, b, e⟩ => ⟨γ, a, x, h b, e⟩
-theorem orbit_image_eq (h : γ ∈ Γ) : relfinrank_bounds_of_orbit_card Γ (act2 γ '' S) = relfinrank_bounds_of_orbit_card Γ S := Set.ext fun _ =>
+theorem orbit_hull_mono (h : S ⊆ S') : orbitSet Γ S ⊆ orbitSet Γ S' := fun _ ⟨γ, a, x, b, e⟩ => ⟨γ, a, x, h b, e⟩
+theorem orbit_image_eq (h : γ ∈ Γ) : orbitSet Γ (act2 γ '' S) = orbitSet Γ S := Set.ext fun _ =>
   ⟨fun ⟨δ, a, _, ⟨x, b, c⟩, e⟩ => ⟨δ * γ, Γ.mul_mem a h, x, b, by rw [PrimeFiltrationFamily.arithmeticAction_mul_apply, c, e]⟩,
     fun ⟨δ, a, x, b, e⟩ => ⟨δ * γ⁻¹, Γ.mul_mem a (Γ.inv_mem h), _, ⟨x, b, rfl⟩, by rw [PrimeFiltrationFamily.arithmeticAction_mul_apply, action_inv_action3, e]⟩⟩
-theorem finrank_map_gl (γ : IntGL n) (U : ShiftedBaseIndex n) : finrank ℚ (U.map (castMap2 γ).mulVecLin) = finrank ℚ U :=
+theorem finrank_map_gl (γ : IntGL n) (U : RationalSubspace n) : finrank ℚ (U.map (castMap2 γ).mulVecLin) = finrank ℚ U :=
   (U.equivMapOfInjective _ (mulVec_injective_iff_isUnit.2 (IsUnit.of_mul_eq_one _ (L.cast_integral_matrix_inv_products γ).1))).finrank_eq.symm
 end
 
 variable {D : Datum2} {T : GaloisCorrespondence2 D} {σ : ℂ ≃+* ℂ} {x x' y y' : Vec2 D.n ℝ} {u v : ℕ → SquareMatrix D.n ℤ} {M N : ℕ} {γ : IntGL D.n}
-  {U V : ShiftedBaseIndex D.n} {B W : Set (Vec2 D.n ℝ)}
+  {U V : RationalSubspace D.n} {B W : Set (Vec2 D.n ℝ)}
 theorem isAut_unipotent_real (h : γ ∈ D.level2 M) : IsAut2 D.L D.y₀ γ := (((canonical_heights_holds3 D M).1 γ).1 h).1
 theorem roundedWeight_le_scaled (d : M ∣ N) : D.level2 N ≤ D.level2 M := Subgroup.closure_mono fun _ h => ⟨h.1, sameValueAt_of_dvd d h.2⟩
 theorem conj_level_three_of_matching (m : T.GaloisCompatibleData σ y y' u) (k : T.IsConjugateAtLevel σ v N x x') : T.IsConjugateAtLevel σ u 3 x x' :=
@@ -51,12 +51,12 @@ theorem conj_level_of_dvd (m : T.GaloisCompatibleData σ y y' u) (p : 0 < M) (d 
   let ⟨w, k, c⟩ := k
   ⟨w, k, sameValueAt_trans ((T.wf _ _ _ _ k).2.2.2.1 N M p d) (sameValueAt_trans (sameValueAt_of_dvd d c) (sameValueAt_symm ((T.wf _ _ _ _ m).2.2.2.1 N M p d)))⟩
 theorem finite_translate_orbits (h : HasLocalProductExpansion.IntegralOverCoordinates D 1 (D.level2 M)) (S : Set (Vec2 D.n ℝ)) :
-    {Z | ∃ γ ∈ D.level2 3, Z = relfinrank_bounds_of_orbit_card (D.level2 M) (act2 γ '' S)}.Finite := by
+    {Z | ∃ γ ∈ D.level2 3, Z = orbitSet (D.level2 M) (act2 γ '' S)}.Finite := by
   have := h.2
-  refine (Set.finite_range fun q : D.level2 1 ⧸ (D.level2 M).subgroupOf (D.level2 1) => relfinrank_bounds_of_orbit_card (D.level2 M) (act2 q.out.1⁻¹ '' S)).subset ?_
+  refine (Set.finite_range fun q : D.level2 1 ⧸ (D.level2 M).subgroupOf (D.level2 1) => orbitSet (D.level2 M) (act2 q.out.1⁻¹ '' S)).subset ?_
   rintro _ ⟨γ, a, rfl⟩
   obtain ⟨δ, e⟩ := QuotientGroup.mk_out_eq_mul ((D.level2 M).subgroupOf (D.level2 1)) ⟨γ⁻¹, inv_mem (roundedWeight_le_scaled (one_dvd 3) a)⟩
-  refine ⟨_, (congrArg (fun z : D.level2 1 => relfinrank_bounds_of_orbit_card (D.level2 M) (act2 z.1⁻¹ '' S)) e).trans ?_⟩
+  refine ⟨_, (congrArg (fun z : D.level2 1 => orbitSet (D.level2 M) (act2 z.1⁻¹ '' S)) e).trans ?_⟩
   rw [Subgroup.coe_mul, _root_.mul_inv_rev, inv_inv, L.arithmeticAction_mul_apply, orbit_image_eq (inv_mem δ.2)]
 theorem exists_mem_cover_of_irreducible (hB : B ⊆ D.X) (ne : x ∈ B) (exists_torsion_mul_eval_ne_zero : D.IsAnalyticallyIrreducible B) {𝒞 : Set (Set (Vec2 D.n ℝ))} (fin : 𝒞.Finite)
     (cl : ∀ Y ∈ 𝒞, Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions Y) (cast_val_of_dvd : B ⊆ ⋃₀ 𝒞) : ∃ Y ∈ 𝒞, B ⊆ Y := by
@@ -87,7 +87,7 @@ theorem eq_of_comp_equiv_symm_eq : ∃ u', T.GaloisCompatibleData σ.symm y' y u
 theorem jet_block_map_eq_top (p : 0 < M) (d : 3 ∣ M) (h : x' ∈ D.X) : ∃ x, T.IsConjugateAtLevel σ u M x x' :=
   let ⟨_, a, b⟩ := eq_of_comp_equiv_symm_eq m0 m
   (T.tot M _ _ _ _ p d a x' h).imp fun x => (congrFun₂ (b M p) x' x).mpr
-theorem mem_iff_mem_image_of_conj (p : 0 < M) (d : 3 ∣ M) (w : relfinrank_bounds_of_orbit_card (D.level2 M) W = W) (r : T.IsConjugateAtLevel σ u M x x') : x ∈ W ↔ x' ∈ commutant_bound_of_pow_sub (T.IsConjugateAtLevel σ u M) W :=
+theorem mem_iff_mem_image_of_conj (p : 0 < M) (d : 3 ∣ M) (w : orbitSet (D.level2 M) W = W) (r : T.IsConjugateAtLevel σ u M x x') : x ∈ W ↔ x' ∈ relImage (T.IsConjugateAtLevel σ u M) W :=
   ⟨fun a => ⟨x, a, r⟩, fun ⟨z, a, b⟩ => w.subset (orbit_hull_mono (Set.singleton_subset_iff.2 a)
     ((((m0 D T σ y y' u m).2.2.2 M z x' p d b).2 x x' r).2 (subset_arithmetic_saturation _ _ rfl)))⟩
 end
@@ -100,7 +100,7 @@ theorem trace_height_bound (tr : Siegel2.F.HasPairedFlagTransfer) (hPrimeCase : 
       Siegel2.F.Closed2 D.X (coordForm θ) {x ∈ D.X | f' x = 0} ∧ ∀ x x', T.IsConjugateAtLevel σ u M x x' → (f x = 0 ↔ f' x' = 0) := fun {σ _ _ u} m f a => by
     have c := (z _).2 (co M _ _ _ _ p d m _ ((z _).1 a))
     have e := fun x x' => mem_iff_mem_image_of_conj m0 m p d ((z _).1 a).2 (x := x) (x' := x')
-    generalize commutant_bound_of_pow_sub (T.IsConjugateAtLevel σ u M) _ = Z at c e
+    generalize relImage (T.IsConjugateAtLevel σ u M) _ = Z at c e
     refine ⟨fun x => if x ∈ Z then 0 else 1, ?_, fun x x' r => ((and_iff_right (T.wf _ _ _ _ r.choose_spec.1).1).symm.trans
       (e x x' r)).trans (by simp)⟩
     convert c using 1
@@ -114,13 +114,13 @@ theorem trace_height_bound (tr : Siegel2.F.HasPairedFlagTransfer) (hPrimeCase : 
 
 theorem exists_transformed_polynomial {κ : Type} [Fintype κ] (σ : ℂ ≃+* ℂ) (A : Matrix κ κ ℂ) {k : ℕ} {P : MvPolynomial κ ℂ} (h : P.IsHomogeneous k) :
     ∃ Q : MvPolynomial κ ℂ, Q.IsHomogeneous (1 * k) ∧
-      ∀ a b : κ → ℂ, Siegel2.Orthogonal2 (fun i => σ (a i)) (A *ᵥ b) → (eval a P = 0 ↔ eval b Q = 0) := by
+      ∀ a b : κ → ℂ, Siegel2.NonzeroScalarProportional (fun i => σ (a i)) (A *ᵥ b) → (eval a P = 0 ↔ eval b Q = 0) := by
   refine ⟨_, h.eval₂ (C.comp (σ : ℂ →+* ℂ)) (fun i => ∑ j, C (A i j) * MvPolynomial.X j) (fun _ => isHomogeneous_C _ _)
     fun i => IsHomogeneous.sum _ _ 1 fun j _ => (isHomogeneous_X ℂ j).C_mul _, fun a b ⟨s, s0, e⟩ => ?_⟩
   have e₁ : (eval b).comp (C.comp (σ : ℂ →+* ℂ)) = σ := RingHom.ext fun _ => eval_C _
   have e₂ : (fun i => eval b (∑ j, C (A i j) * MvPolynomial.X j)) = fun i => s * (σ ∘ a) i :=
     funext fun i => .trans (by simp [mulVec, dotProduct]) (congrFun e i)
-  rw [eval_eval₂, e₁, e₂, Siegel2.hMulBound6.evalTwo_smul_of_isHomogeneous h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0), ← σ.map_eq_zero_iff]
+  rw [eval_eval₂, e₁, e₂, Siegel2.CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0), ← σ.map_eq_zero_iff]
   exact Eq.congr_left (eval₂_comp (σ : ℂ →+* ℂ) a P)
 
 theorem pre_finiteness_statement_holds (hPrimeCase : CharacterizationStatement) (m0 : FrobeniusNorm) : PointMorphisms := by
@@ -141,8 +141,8 @@ theorem pre_finiteness_statement_holds (hPrimeCase : CharacterizationStatement) 
 theorem slotLabels (base : ThetaBaseExistence) (hPrimeCase : CharacterizationStatement) (alg : ThetaAlgebraicityFromTorsion) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (fieldInput2 : F.LocalFinitenessAndTranslateLifting) (idx : HasLocalProductExpansion.ComponentBoundsTransfer) (m0 : FrobeniusNorm) : DiagonalAbsoluteValueEstimates := by
   intro D T σ x' x u U y B co m hn hx' hB exists_torsion_mul_eval_ne_zero h
   obtain ⟨u', m', fl⟩ := eq_of_comp_equiv_symm_eq m0 m
-  suffices ∀ n, 0 < n → ∃ Y ∈ {Y | ∃ γ ∈ D.level2 3, Y = act2 γ '' D.scheme_bound_of_auxiliary_inputs U y ∧ x ∈ Y}, ∀ b ∈ B, ∃ z ∈ Y, T.IsConjugateAtLevel σ u n b z by
-    obtain ⟨_, ⟨γ, a, rfl, b⟩, c⟩ := Siegel2.hMulBound6.exists_uniform_witness_of_dvd_mono (((fieldInput2 D U y hn).1 {x} (Set.singleton_subset_iff.2 (T.wf _ _ _ _ m).2.1)
+  suffices ∀ n, 0 < n → ∃ Y ∈ {Y | ∃ γ ∈ D.level2 3, Y = act2 γ '' D.subspaceSlice U y ∧ x ∈ Y}, ∀ b ∈ B, ∃ z ∈ Y, T.IsConjugateAtLevel σ u n b z by
+    obtain ⟨_, ⟨γ, a, rfl, b⟩, c⟩ := Siegel2.CongruenceAndGaloisLifting.exists_uniform_witness_of_dvd_mono (((fieldInput2 D U y hn).1 {x} (Set.singleton_subset_iff.2 (T.wf _ _ _ _ m).2.1)
       isCompact_singleton).subset (by exact fun Y ⟨γ, a, e, b⟩ => ⟨⟨γ, isAut_unipotent_real a, e⟩, x, b, rfl⟩))
       (fun Y n => ∀ b ∈ B, ∃ z ∈ Y, T.IsConjugateAtLevel σ u n b z) (fun Y n n' p d c b k => (c b k).imp fun _ => And.imp_right (conj_level_of_dvd m p d)) this
     exact ⟨γ, a, b, c⟩
@@ -150,11 +150,11 @@ theorem slotLabels (base : ThetaBaseExistence) (hPrimeCase : CharacterizationSta
   have p := Nat.mul_pos three_pos hNPos
   have d := dvd_mul_right 3 n
   obtain ⟨_, θ, 𝒯, b⟩ := base D _ p d
-  have cl : ∀ γ ∈ D.level2 3, approxClosure D (3 * n) (relfinrank_bounds_of_orbit_card (D.level2 (3 * n)) (act2 γ '' D.scheme_bound_of_auxiliary_inputs U y)) := fun γ a =>
+  have cl : ∀ γ ∈ D.level2 3, approxClosure D (3 * n) (orbitSet (D.level2 (3 * n)) (act2 γ '' D.subspaceSlice U y)) := fun γ a =>
     let ⟨c, e, _⟩ := PrimeFiltrationFamily.translateWitt canonical_heights_holds3 map_arithmeticAction2 (isAut_unipotent_real a) hn
     e ▸ (hPrimeCase D _ _ θ 𝒯 p d b _).1 (alg D _ _ θ 𝒯 p d b _ _ c).1.1
-  obtain ⟨_, ⟨_, ⟨γ, a, rfl⟩, rfl⟩, s⟩ := exists_mem_cover_of_irreducible hB hx' exists_torsion_mul_eval_ne_zero ((finite_translate_orbits ((idx D).1 _ p) (D.scheme_bound_of_auxiliary_inputs U y)).image
-    (commutant_bound_of_pow_sub (T.IsConjugateAtLevel σ.symm u' (3 * n)))) (by rintro _ ⟨_, ⟨γ, a, rfl⟩, rfl⟩; exact (co _ _ _ _ _ p d m' _ (cl γ a)).1) fun b k => by
+  obtain ⟨_, ⟨_, ⟨γ, a, rfl⟩, rfl⟩, s⟩ := exists_mem_cover_of_irreducible hB hx' exists_torsion_mul_eval_ne_zero ((finite_translate_orbits ((idx D).1 _ p) (D.subspaceSlice U y)).image
+    (relImage (T.IsConjugateAtLevel σ.symm u' (3 * n)))) (by rintro _ ⟨_, ⟨γ, a, rfl⟩, rfl⟩; exact (co _ _ _ _ _ p d m' _ (cl γ a)).1) fun b k => by
       obtain ⟨_, ⟨γ, a, z, c, rfl⟩, r⟩ := h b k
       obtain ⟨_, r'⟩ := T.tot _ _ _ _ _ p d m b (hB k)
       obtain ⟨δ, a', _, rfl, rfl⟩ := (((m0 D T σ x' x u m).2.2.2 3 _ _ three_pos dvd_rfl r).2 _ _ (conj_level_three_of_matching m r')).1 (subset_arithmetic_saturation _ _ rfl)
@@ -178,14 +178,14 @@ theorem hPowerLower2 (base : ThetaBaseExistence) (hPrimeCase : CharacterizationS
   obtain ⟨B, h, U', hB, hh, ⟨w, hw, baseIndicator⟩, cast_val_of_dvd, exists_torsion_mul_eval_ne_zero, invLambdaPow, mono⟩ := hInput30 D 3 _ θ 𝒯 three_pos dvd_rfl b _ hAlgSpec
   obtain ⟨c, e, -⟩ := tr _ _ _ _ co m _ (zero_set_closed hh)
   obtain ⟨⟨S, s1, s2⟩, hSSpec⟩ := (hPrimeCase D 3 _ θ 𝒯 three_pos dvd_rfl b _).1 c
-  obtain ⟨f, f1, z, hZMem, hFzNe⟩ : ∃ f ∈ S, ∃ z ∈ D.scheme_bound_of_auxiliary_inputs U y₀, f z ≠ 0 := by
+  obtain ⟨f, f1, z, hZMem, hFzNe⟩ : ∃ f ∈ S, ∃ z ∈ D.subspaceSlice U y₀, f z ≠ 0 := by
     by_contra! k
     obtain ⟨t, a, r⟩ := hw
     exact baseIndicator ((e w t r).2 (hSSpec.subset (orbit_hull_mono (fun z a => s2.symm.subset ⟨a.1, fun f l => k f l z a⟩) a))).2
   obtain ⟨O, hOOpen, hPreimage⟩ := continuousOn_iff'.1 ((hx D).2.1 f (s1 f1).1).1 {0}ᶜ isOpen_compl_singleton
   obtain ⟨x, x1, hg⟩ := hFieldInput7 D U y₀ O ht.1 hOOpen ⟨z, (hPreimage.subset ⟨hFzNe, hZMem.1⟩).1, hZMem⟩
   obtain ⟨x'', r⟩ := jet_block_map_eq_top m0 m three_pos dvd_rfl hg.1.1
-  have k : x'' ∈ commutant_bound_of_pow_sub (flip (T.IsConjugateAtLevel σ u₀ 3)) (relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y₀)) := ⟨x, subset_arithmetic_saturation _ _ hg.1, r⟩
+  have k : x'' ∈ relImage (flip (T.IsConjugateAtLevel σ u₀ 3)) (orbitSet (D.level2 3) (D.subspaceSlice U y₀)) := ⟨x, subset_arithmetic_saturation _ _ hg.1, r⟩
   obtain ⟨ε, a, x', hx', rfl⟩ := cast_val_of_dvd x'' k fun h0 => (hPreimage.symm.subset ⟨x1, hg.1.1⟩).1
     ((s2.subset ⟨x'', ⟨closed_subset hAlgSpec.1 k, h0⟩, r⟩).2 f f1)
   obtain ⟨v, m₁, -⟩ := r

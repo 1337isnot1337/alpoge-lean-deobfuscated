@@ -8,7 +8,7 @@ import P.AdditionalResults.T.TowerComparisonAndHeightReduction
 
 set_option autoImplicit false
 namespace ValuationHeights3.IntegralityBounds
-open MvPolynomial BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
+open MvPolynomial BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
 open Fintype (card)
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree
@@ -19,7 +19,7 @@ theorem ht (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) 
   simp only [eval_compose_eq] at f q0 hQAux
   have g1 : 1 ≤ g := by omega
   have n1 : n + 1 ≤ g := (Fintype.card_fin _).ge.trans (le_of_add_le_left h.2.1)
-  obtain ⟨U, Λ', _, _, mu, u, j, c1, c2, hMuProp, hSlotLabels, hSlotEq⟩ := left_supplement_of_base al valuation5 lo (I := Σ a, Fin (r a) ⊕ Fin (l a)) lam (fun i => i.2.elim
+  obtain ⟨U, Λ', _, _, mu, u, j, c1, c2, hMuProp, hSlotLabels, hSlotEq⟩ := exists_jacobian_ratio_unit_valuation al valuation5 lo (I := Σ a, Fin (r a) ⊕ Fin (l a)) lam (fun i => i.2.elim
     (fun t => ev w (fun l => (lam l : L)) (p i.1 t) / ev w (fun l => (lam l : L)) q) fun k => aeval w (s i.1 k)) c h
     (by simp only [Fintype.card_sigma, Fintype.card_sum, Fintype.card_fin]; omega) (by
       rintro ⟨a, i | i⟩
@@ -123,7 +123,7 @@ theorem ht (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) 
   replace v0 := (f2 ξ m).1 v0
   refine ⟨by rw [hEvalSum]; exact (map_ne_zero σ).2 v0.1.1, fun a β hβ => ?_⟩
   rw [_root_.funext fun i => hEvalSum (p a i), show algebraicTupleLogHeight (fun i => σ (ev ξ (m ∘ inl) (p a i))) = SupplementaryConditions.logHouse fun i =>
-    ev ξ (m ∘ inl) (p a i) / ev ξ (m ∘ inl) q from (SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding σ fun i => ev ξ (m ∘ inl) (p a i)).trans
+    ev ξ (m ∘ inl) (p a i) / ev ξ (m ∘ inl) q from (SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding σ fun i => ev ξ (m ∘ inl) (p a i)).trans
       ((SupplementaryConditions.logHouse_smul _ (inv_ne_zero v0.1.2)).symm.trans (congrArg _ (_root_.funext fun i => (div_eq_inv_mul _ _).symm))),
     show SupplementaryConditions.logHouse (fun k => aeval x (s a k)) = SupplementaryConditions.logHouse fun k => aeval ξ (s a k) from
       (SupplementaryConditions.logHouse_comp_ringHom (Rat.castHom E) _).symm.trans (congrArg _ (_root_.funext fun k => hEvalEq (s a k)))]

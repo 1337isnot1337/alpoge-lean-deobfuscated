@@ -123,7 +123,7 @@ def pIntegralClosure (p : ℕ) : Subring R where
   mul_mem' := fun ⟨i, a⟩ ⟨k, b⟩ => ⟨i + k, by rw [pow_add, mul_mul_mul_comm]; exact a.mul b⟩
   add_mem' := fun ⟨i, a⟩ ⟨k, b⟩ => ⟨i + k, by rw [mul_add]; exact (isIntegral_pow_mul_mono a le_self_add).add (isIntegral_pow_mul_mono b le_add_self)⟩
   neg_mem' := fun ⟨i, a⟩ => ⟨i, by rw [mul_neg]; exact a.neg⟩
-variable (L R) [CharZero R] [CharZero S] (𝔱 : ShiftedBaseIndex n) (p m : ℕ)
+variable (L R) [CharZero R] [CharZero S] (𝔱 : RationalSubspace n) (p m : ℕ)
 def CellAssignment : Submonoid (SquareMatrix n R) where
   carrier := {g | harm L g ∧ (∀ a ∈ 𝔱, g *ᵥ (Rat.castHom R ∘ a) = Rat.castHom R ∘ a) ∧ ∃ B, g = 1 + m • B ∧ ∀ i k, B i k ∈ pIntegralClosure R p}
   one_mem' := ⟨fun x => by rw [one_mulVec, one_mul, mul_one], fun _ _ => one_mulVec _, 0, by simp, fun _ _ => zero_mem _⟩
@@ -259,7 +259,7 @@ theorem tor (progression2 : Lattice3.BoundedWeightEigenbasis) : Lattice3.Conditi
   refine ⟨δ, ⟨i, pow_pos q.pos i, hm _ _ c1 c2 hDeltaMulBeta, β, hm _ _ d1 d2 hBetaMulDelta, hBetaMulDelta, hDeltaMulBeta, fun a b => ⟨hASpec a b, hD3Prop b a⟩⟩, c2, ⟨i, A, finiteness_branch_of_auxiliary_results⟩,
     fun x κ μ x0 r r' => ?_⟩
   obtain ⟨a, o⟩ := Finsupp.ne_iff.1 (mt e.repr.map_eq_zero_iff.1 x0)
-  rw [show normProduct.criterion_of_coordinate_denominators δ = (Ψ (∏ g, l₁ g)).map j from a2 ▸ Matrix.ext fun _ _ => (map_ratCast j _).symm] at r'
+  rw [show normProduct.ratMatrixToComplex δ = (Ψ (∏ g, l₁ g)).map j from a2 ▸ Matrix.ext fun _ _ => (map_ratCast j _).symm] at r'
   rw [← (norm_charpoly_root_le e (p2 _)).1 r' a o, ← Int.cast_injective ((norm_charpoly_root_le e hk).1 r a o), Finset.prod_apply, map_prod, map_prod,
     Finset.prod_eq_single 1 (fun g _ g1 => ?_) (absurd (Finset.mem_univ _)), ← smul_left_injective ℂ (e.ne_zero a)
       ((p2 _ a).symm.trans ((congrArg (·.map j *ᵥ e a) (a1 1)).trans (p2 _ a))), one_mul, map_zpow₀, map_zpow₀, hTProp]

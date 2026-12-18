@@ -17,7 +17,7 @@ variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBi
 open IsLocalRing
 variable (A : W.FieldOfDefinition H N) (P : W.GoodPrimeData N v)
 include A P
-theorem weightedColumnBlocks [Fact p.Prime] (etale_coordinate_ring_properties : EtaleCoordinateProperties) (cmp : HolomorphicCoordinateHeightComparison) (pushout_with_derivations_exists : PushoutProperties) (hElim2 : HenselianLifting) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (level2 : uniformGeneralTypeBound) {𝒢} (G : W.isFiniteChartCover N 𝒢) (L : FrobeniusData M)
+theorem weightedColumnBlocks [Fact p.Prime] (etale_coordinate_ring_properties : EtaleCoordinateProperties) (cmp : HolomorphicCoordinateHeightComparison) (pushout_with_derivations_exists : PushoutProperties) (hElim2 : HenselianLifting) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (level2 : uniformGeneralTypeBound) {𝒢} (G : W.isFiniteChartCover N 𝒢) (L : IsPositiveMultipleOfThree M)
     (c : M.Coprime p) (j) : ∃ (ι : Type) (_ : Finite ι) (R : ι → Type) (_ : ∀ a, CommRing (R a)) (δ : ∀ a, W.GaussianFiltrationData v M (R a)),
       (∀ a, j = (δ a).j) ∧ ∀ (ε : W.S j →+* v.V) y, W.CoordinateFamily y (flattenMatrix v ε) → ∃ a x, (δ a).FieldInequalityAt x y := by
   obtain ⟨S, r, le, -⟩ := level2 D C s K W l H N A p v P M j ∅ L c (by simp)

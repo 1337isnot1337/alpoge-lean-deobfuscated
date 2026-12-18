@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs the subalgebra obtained by clearing denominators of valuation one and proves
-that it remains inside any valuation ring containing the original subalgebra.
+Invert the elements of R with value one at W. If R lies in W, the localization
+also lies in W. The construction supplies the subalgebra used for component germs.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly
@@ -15,7 +15,7 @@ namespace local_germs_of_unit_localization
 
 variable {O K : Type} [CommRing O] [Field K] [Algebra O K]
 
-def compare_of_coordinate_dependence (R : Subalgebra O K) (W : ValuationSubring K) : Subalgebra O K where
+def valuationUnitLocalization (R : Subalgebra O K) (W : ValuationSubring K) : Subalgebra O K where
   carrier := {f | ∃ s ∈ R, W.valuation s = 1 ∧ s * f ∈ R}
   mul_mem' := by
     rintro f g ⟨s, hs, hs1, hsMulMem2⟩ ⟨t, ht, htOne3, htMulMem⟩
@@ -30,20 +30,20 @@ def compare_of_coordinate_dependence (R : Subalgebra O K) (W : ValuationSubring 
   algebraMap_mem' a := ⟨1, R.one_mem, map_one _, by rw [one_mul]; exact R.algebraMap_mem a⟩
 
 theorem mem_localization_iff {R : Subalgebra O K} {W : ValuationSubring K} {f : K} :
-    f ∈ compare_of_coordinate_dependence R W ↔ ∃ s ∈ R, W.valuation s = 1 ∧ s * f ∈ R := Iff.rfl
+    f ∈ valuationUnitLocalization R W ↔ ∃ s ∈ R, W.valuation s = 1 ∧ s * f ∈ R := Iff.rfl
 
 theorem ne_zero_of_valuation_eq_one {W : ValuationSubring K} {s : K} (h : W.valuation s = 1) : s ≠ 0 := by
   rintro rfl; rw [map_zero] at h; exact zero_ne_one h
 
-theorem le_regularSubalgebra (R : Subalgebra O K) (W : ValuationSubring K) : R ≤ compare_of_coordinate_dependence R W :=
+theorem le_regularSubalgebra (R : Subalgebra O K) (W : ValuationSubring K) : R ≤ valuationUnitLocalization R W :=
   fun f hf => ⟨1, R.one_mem, map_one _, by rw [one_mul]; exact hf⟩
 
 theorem inv_mem_localization_of_unit {R : Subalgebra O K} {W : ValuationSubring K} {s : K} (hs : s ∈ R)
-    (h : W.valuation s = 1) : s⁻¹ ∈ compare_of_coordinate_dependence R W :=
+    (h : W.valuation s = 1) : s⁻¹ ∈ valuationUnitLocalization R W :=
   ⟨s, hs, h, by rw [mul_inv_cancel₀ (ne_zero_of_valuation_eq_one h)]; exact R.one_mem⟩
 
 theorem mem_of_mem_localization {R : Subalgebra O K} {W : ValuationSubring K} (hR : (R : Set K) ⊆ W) {f : K}
-    (hf : f ∈ compare_of_coordinate_dependence R W) : f ∈ W := by
+    (hf : f ∈ valuationUnitLocalization R W) : f ∈ W := by
   obtain ⟨s, hs, hs1, hsMulMem2⟩ := hf
   have h := (W.valuation_le_one_iff _).2 (hR hsMulMem2)
   rw [map_mul, hs1, one_mul] at h
@@ -58,7 +58,7 @@ theorem local_germs_of_unit_localization : ComponentGermsOfChartReduction := by
   obtain ⟨c, hc, hSubW⟩ := M.atlas.cover W hOverW
   have hSubV : (c.1 : Set M.K) ⊆ Γ.V := fun x hx => hWV (hSubW hx)
   obtain ⟨⟨B, hB, hBSpec⟩, u, hu, hu1, hUnitAux4⟩ := hAffineUnit M Γ c hc hSubV
-  set A := local_germs_of_unit_localization.compare_of_coordinate_dependence c.1 W with hA
+  set A := local_germs_of_unit_localization.valuationUnitLocalization c.1 W with hA
   have hAMemW : ∀ {f}, f ∈ A → f ∈ W := fun hf => local_germs_of_unit_localization.mem_of_mem_localization hSubW hf
   have hCLeA : c.1 ≤ A := local_germs_of_unit_localization.le_regularSubalgebra c.1 W
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible M.O

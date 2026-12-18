@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the supplied hypotheses to establish a step parameterized by the ambient
-dimension, cone dimension, cone data and a real parameter.
+For a nonnegative parameter δ, uses a correction to the weight φ and variation
+along discs to bound φ from below near a maximizer on the metric cone.
 -/
 
 import P.Hyperbolicity.P.ProofStepInterfaceProps
@@ -62,13 +62,13 @@ theorem assemble_log_cone_step : NearMaximizerWeightLowerBoundStep := by
   obtain ⟨c₀, hc₀⟩ := hadm.2.1
   have hRelX1 : C.IsAdmissibleDisc x X₁ := stepWitness x ⟨c₀, hc₀⟩
   have hXMem5 : ∀ z ∈ ball (0 : ℂ) 1, X₁ z ∈ C.openLocus := hRelX1.1.2
-  have hAuxLe : C.auxiliary_structure_of_components δ φ ε X ≤ C.auxiliary_structure_of_components δ φ ε X₁ := by
-    simp only [MetricCone3.auxiliary_structure_of_components]
+  have hAuxLe : C.diskFunctional δ φ ε X ≤ C.diskFunctional δ φ ε X₁ := by
+    simp only [MetricCone3.diskFunctional]
     have h3 : projectiveMetricSq (X₁ 0) (deriv X₁ 0) = projectiveMetricSq (X 0) (deriv X 0) := hStepEstimate
     have h2 : C.weightedGreenEnergy δ φ X₁ = C.weightedGreenEnergy δ φ X := hStepData
     rw [h3, h2]
     nlinarith [hLiftSolution, hε]
-  have hAuxMax : ∀ Y, C.IsAdmissibleDisc x Y → C.auxiliary_structure_of_components δ φ ε Y ≤ C.auxiliary_structure_of_components δ φ ε X₁ + s ^ 2 * η' :=
+  have hAuxMax : ∀ Y, C.IsAdmissibleDisc x Y → C.diskFunctional δ φ ε Y ≤ C.diskFunctional δ φ ε X₁ + s ^ 2 * η' :=
     fun Y hY => (hmax Y hY).trans (by linarith)
   obtain ⟨b, hbBound, hbValid, hUniform, hbF⟩ := hDegreeEstimate X₁ c L' hL' hSphereBound
   have hba : AnalyticOnNhd ℂ b (closedBall 0 1) := hbBound.1
@@ -115,9 +115,9 @@ theorem assemble_log_cone_step : NearMaximizerWeightLowerBoundStep := by
     obtain ⟨hsCFst, hsCSnd⟩ := hsC X₁ c L' _ (Y j) (mono16 hL' hShiftLe2) (hVx j) (hYSpec j)
     obtain ⟨heI, hHeSnd⟩ := hsSpec X₁ B M' _ (Y j) (a j) (isGaussianWitness_mono hOneLeF hConeLeTotal) (hVx j) (hYSpec j) (ha₁ j)
       ((ha₂ j).trans hNormBoundLe)
-    have key := projective_form_le_of_average_bounds (y := X₁ 0) (W := deriv X₁ 0) (U := w j 0) (G := C.auxiliary_structure_of_components δ φ ε X₁)
+    have key := projective_form_le_of_average_bounds (y := X₁ 0) (W := deriv X₁ 0) (U := w j 0) (G := C.diskFunctional δ φ ε X₁)
       (θ := s ^ 2 * η') hε.le hsCFst heI ?_ hsCSnd hHeSnd
-    · simp only [MetricCone3.auxiliary_structure_of_components] at key
+    · simp only [MetricCone3.diskFunctional] at key
       have hsSqPos : 0 < s ^ 2 := by positivity
       have : s ^ 2 * (projectiveMetricSq (X₁ 0) (w j 0) - (Real.circleAverage (fun z => C.tripleForm δ φ (X₁ z) (z • w j z)) 0 1 +
           2 * η' + ε * (energySecondVariation X₁ (fun z => z • w j z) (a j) + η'))) ≤ 0 := by nlinarith
@@ -133,14 +133,14 @@ theorem assemble_log_cone_step : NearMaximizerWeightLowerBoundStep := by
       (fun z hz => hYMem28 j t htMemBall z (ball_subset_closedBall hz) (hXMem5 z hz))
     have hX1Eq := hzNorm x ⟨exp (baseMap 0) * c₀, by rw [hYNonneg]; simp only [X₁, hc₀, smul_smul]⟩
     have hg := hAuxMax _ hX1Eq
-    simp only [MetricCone3.auxiliary_structure_of_components] at hg
+    simp only [MetricCone3.diskFunctional] at hg
     have e2 : C.weightedGreenEnergy δ φ (fun z => exp (-t * a j z) • Y j t z) = C.weightedGreenEnergy δ φ (Y j t) := hz2
     have hMassEq : projectiveMetricSq ((fun z => exp (-t * a j z) • Y j t z) 0) (deriv (fun z => exp (-t * a j z) • Y j t z) 0) =
         projectiveMetricSq (X₁ 0) (deriv X₁ 0 + t • w j 0) := by
       rw [show (fun z => exp (-t * a j z) • Y j t z) 0 = exp (-t * a j 0) • Y j t 0 from rfl, hz3, hYNonneg, hSliceD,
         hDerivW j]
     rw [e2, hMassEq] at hg
-    simpa [MetricCone3.auxiliary_structure_of_components] using hg
+    simpa [MetricCone3.diskFunctional] using hg
   have hDiscRescale := DiscEnergyEstimates.sum_circleAverage_tripleForm_le formHeight C (δ := δ) hφ hX1Analytic (b := fun z j => w j z)
     (fun z hz => analyticAt_pi_iff.2 fun j => hwa j z hz) hX1Mem (fun z hz => (hUniform z hz).1)
   have hEnergyAux := dirichletEnergy_nonneg X₁

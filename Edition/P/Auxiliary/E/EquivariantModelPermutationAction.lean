@@ -31,17 +31,17 @@ structure EquivariantModel (K : Type) [Field K] where
   F : PartitionPath CoordSlot → M.F
   act : SubmoduleModel.GroupAction2 (finiteRenamingGroup CoordSlot) M.toSubmoduleModel
   hActDim : ∀ g ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := M) ((act.hom g).app ι S) = FiniteRankModel.size2 S
-  act_filtration_step : ∀ (g : finiteRenamingGroup CoordSlot) (x : PartitionPath CoordSlot) a, x.IsAdapted2 → (act.hom g).app Unit ((F x).step a) = (F (x.move g.1)).step a
-  chain : GaussianStepIntersections PartitionPath.IsAdapted2 F
-  normal : ∀ x x' : PartitionPath CoordSlot, x.IsAdapted2 → x'.IsAdapted2 → ∃ p q r, ∀ a b,
+  act_filtration_step : ∀ (g : finiteRenamingGroup CoordSlot) (x : PartitionPath CoordSlot) a, x.IsFinitelyAdapted → (act.hom g).app Unit ((F x).step a) = (F (x.move g.1)).step a
+  chain : GaussianStepIntersections PartitionPath.IsFinitelyAdapted F
+  normal : ∀ x x' : PartitionPath CoordSlot, x.IsFinitelyAdapted → x'.IsFinitelyAdapted → ∃ p q r, ∀ a b,
     FiniteRankModel.size2 (M := M) ((F x).step a ⊓ (F x').step b) = gaussianQuadrant p q r a b
-  scale : ∀ (ξ : ℝ≥0) (x : PartitionPath CoordSlot), ξ ≠ 0 → x.IsAdapted2 → F (x.scale_transfer_props ξ) = ξ • F x
-  add : ∀ I I' (x x' : PartitionPath CoordSlot), x.Adapted2 I → x'.Adapted2 I' → Disjoint I I' → F (x.add x') = F x ⊞₂ F x'
-  lift : ∀ (ϱ : ℝ≥0) I (x : PartitionPath CoordSlot), x.Adapted2 I → F (x.lift ϱ I) = (ϱ • F (PartitionPath.F (agreeOn I))) ⊞₂ F x
-  dist_lift : ∀ (ϱ : ℝ≥0) I (x x' : PartitionPath CoordSlot), x.Adapted2 I → x'.Adapted2 I →
+  scale : ∀ (ξ : ℝ≥0) (x : PartitionPath CoordSlot), ξ ≠ 0 → x.IsFinitelyAdapted → F (x.rescaleTime ξ) = ξ • F x
+  add : ∀ I I' (x x' : PartitionPath CoordSlot), x.AdaptedTo I → x'.AdaptedTo I' → Disjoint I I' → F (x.add x') = F x ⊞₂ F x'
+  lift : ∀ (ϱ : ℝ≥0) I (x : PartitionPath CoordSlot), x.AdaptedTo I → F (x.lift ϱ I) = (ϱ • F (PartitionPath.F (agreeOn I))) ⊞₂ F x
+  dist_lift : ∀ (ϱ : ℝ≥0) I (x x' : PartitionPath CoordSlot), x.AdaptedTo I → x'.AdaptedTo I →
     dist (F (x.lift ϱ I)) (F (x'.lift ϱ I)) = dist (F x) (F x')
   power : ∀ {m} (c : DisjointCopySystem m) {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ K)
-    (x : κ → Fin m → PartitionPath CoordSlot) (a : κ → ℝ), (∀ i j, (x i j).Adapted2 (c.I j)) →
+    (x : κ → Fin m → PartitionPath CoordSlot) (a : κ → ℝ), (∀ i j, (x i j).AdaptedTo (c.I j)) →
     FiniteRankModel.size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => v r i) ((F (c.pow (x i))).step (a i))) =
       FiniteRankModel.size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => v r i)
         ((F (PartitionPath.listSum2 (List.ofFn (x i)))).step (a i)))
@@ -61,7 +61,7 @@ instance : MulAction (finiteRenamingGroup CoordSlot) A.M.F where
 theorem smul_eq_actOn (g : finiteRenamingGroup CoordSlot) (y : A.M.F) : g • y = A.modularAction g y := rfl
 theorem isometry_actOn (g : finiteRenamingGroup CoordSlot) : Isometry (A.modularAction g) := FiniteRankModel.isometry_isoTransfer _ _
 instance : IsIsometricSMul (finiteRenamingGroup CoordSlot) A.M.F := ⟨A.isometry_actOn⟩
-theorem actOn_embed (g : finiteRenamingGroup CoordSlot) {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : A.modularAction g (A.F x) = A.F (x.move g.1) :=
+theorem actOn_embed (g : finiteRenamingGroup CoordSlot) {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : A.modularAction g (A.F x) = A.F (x.move g.1) :=
   Filtration2.ext (funext fun a => A.act_filtration_step g x a h)
 theorem actOn_zero (g : finiteRenamingGroup CoordSlot) : A.modularAction g 0 = 0 := FiniteRankModel.isoTransfer_zero _ _
 theorem actOn_add (g : finiteRenamingGroup CoordSlot) (y z : A.M.F) : A.modularAction g (y ⊞₂ z) = A.modularAction g y ⊞₂ A.modularAction g z :=
@@ -74,9 +74,9 @@ theorem degree_actOn (g : finiteRenamingGroup CoordSlot) (y : A.M.F) : (A.modula
   unfold modularAction FiniteRankModel.mapFiltration; exact Filtration2.degree_map2 _ _ _ y
 theorem inner_actOn (g : finiteRenamingGroup CoordSlot) (y z : A.M.F) : pairing2 (A.modularAction g y) (A.modularAction g z) = pairing2 y z :=
   FiniteRankModel.inner_isoTransfer _ _ y z
-def basicSubs : Set (A.M.Sub Unit) := {U | ∃ x a, PartitionPath.IsAdapted2 x ∧ U = (A.F x).step a}
+def basicSubs : Set (A.M.Sub Unit) := {U | ∃ x a, PartitionPath.IsFinitelyAdapted x ∧ U = (A.F x).step a}
 def Generated {ι : Type} [Fintype ι] (S : A.M.Sub ι) : Prop := SubmoduleModel.Generated A.basicSubs ι S
-theorem embed_base_eq_zero : A.F PartitionPath.topPath = 0 := (GaussianStepIntersections.normalized_model_identities A.mass chainClosure_reachable A.chain).1
+theorem embed_base_eq_zero : A.F PartitionPath.zeroPath = 0 := (GaussianStepIntersections.normalized_model_identities A.mass chainClosure_reachable A.chain).1
 theorem top_mem_basicSubs : ⊤ ∈ A.basicSubs :=
   ⟨_, 0, ⟨∅, PartitionPath.topPath_adapted⟩, by simp [A.embed_base_eq_zero, Filtration2.zero_step]⟩
 theorem bot_mem_basicSubs : ⊥ ∈ A.basicSubs :=
@@ -96,10 +96,10 @@ theorem Generated.act2 {A : EquivariantModel K} {ι : Type} [Fintype ι] {S : A.
   generated_app_of_maps_basic A (𝒰 := A.basicSubs) (𝒰' := A.basicSubs) _
     (fun _ ⟨x, a, hx, e⟩ => ⟨_, a, hx.move g.2, by rw [e]; exact A.act_filtration_step g x a hx⟩) h
 private abbrev GeneratedByPairIndices (I : Finset CoordSlot) {ι : Type} [Fintype ι] (S : A.M.Sub ι) : Prop :=
-  SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) ι S
+  SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I) ι S
 private theorem GeneratedByPairIndices.mono {A : EquivariantModel K} {I J : Finset CoordSlot} {ι : Type} [Fintype ι] {S : A.M.Sub ι}
     (h : A.GeneratedByPairIndices I S) (le : I ⊆ J) : A.GeneratedByPairIndices J S :=
-  generated_app_of_maps_basic A (𝒰 := supportedSteps PartitionPath.IsAdapted2 A.F I) (𝒰' := supportedSteps PartitionPath.IsAdapted2 A.F J) (SubmoduleModel.Hom.id2 _)
+  generated_app_of_maps_basic A (𝒰 := supportedSteps PartitionPath.IsFinitelyAdapted A.F I) (𝒰' := supportedSteps PartitionPath.IsFinitelyAdapted A.F J) (SubmoduleModel.Hom.id2 _)
      (fun _ ⟨x, a, hx, hxI, e⟩ => ⟨x, a, hx, hxI.mono2 le, e⟩) h
 private theorem Generated.exists_generating_set {A : EquivariantModel K} {ι : Type} [Fintype ι] {S : A.M.Sub ι} (h : A.Generated S) :
     ∃ I, A.GeneratedByPairIndices I S := by
@@ -115,14 +115,14 @@ private theorem Generated.exists_generating_set {A : EquivariantModel K} {ι : T
     exact ⟨I ∪ J, SubmoduleModel.Generated.sup (a.mono Finset.subset_union_left) (b.mono Finset.subset_union_right)⟩
   | map t _ a => obtain ⟨I, a⟩ := a; exact ⟨I, SubmoduleModel.Generated.map t a⟩
   | comap t _ a => obtain ⟨I, a⟩ := a; exact ⟨I, SubmoduleModel.Generated.comap t a⟩
-theorem degree_norm_embed {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : (A.F x).mean2 = 0 ∧ norm2 (A.F x) = x.norm :=
+theorem degree_norm_embed {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : (A.F x).mean2 = 0 ∧ norm2 (A.F x) = x.norm :=
   ((GaussianStepIntersections.normalized_model_identities A.mass chainClosure_reachable A.chain).2.1 x h).imp_right And.left
-theorem val_step_embed {x : PartitionPath CoordSlot} (h : x.IsAdapted2) (b : ℝ) : FiniteRankModel.size2 ((A.F x).step b) = scaledGaussianTail x.norm b :=
+theorem val_step_embed {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) (b : ℝ) : FiniteRankModel.size2 ((A.F x).step b) = scaledGaussianTail x.norm b :=
   ((GaussianStepIntersections.normalized_model_identities A.mass chainClosure_reachable A.chain).2.1 x h).2.2.1 b
-theorem inner_embed_of_compatible {I : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (h : PartitionPath.Comparable3 I x x') :
+theorem inner_embed_of_compatible {I : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (h : PartitionPath.ComparableOn I x x') :
     pairing2 (A.F x) (A.F x') = PartitionPath.quantileInner I x x' :=
   ((GaussianStepIntersections.normalized_model_identities A.mass chainClosure_reachable A.chain).2.2 I x x' ⟨I, h.1⟩ ⟨I, h.2.1⟩ h).1
-theorem inner_embed_of_disjoint {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (h : x.Adapted2 I) (h' : x'.Adapted2 I')
+theorem inner_embed_of_disjoint {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (h : x.AdaptedTo I) (h' : x'.AdaptedTo I')
     (hd : Disjoint I I') : pairing2 (A.F x) (A.F x') = 0 := by
   have e := congrArg (norm2 · ^ 2) (A.add I I' x x' h h' hd)
   simp only [normOf_box_sq, (A.degree_norm_embed ⟨_, h.add h' hd⟩).2, (A.degree_norm_embed ⟨I, h⟩).2, (A.degree_norm_embed ⟨I', h'⟩).2,
@@ -132,7 +132,7 @@ theorem embed_negPair (I : Finset CoordSlot) : Filtration2.IsOpposite (A.F (Part
   have e := A.lift 1 I _ (PartitionPath.supported_negative_step le_top)
   rw [NNReal.coe_one, PartitionPath.lift_one_negative_step_top, A.embed_base_eq_zero, one_smul] at e
   exact e.symm
-theorem embed_add_relation {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (h : x.Adapted2 I) (h' : x'.Adapted2 I')
+theorem embed_add_relation {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (h : x.AdaptedTo I) (h' : x'.AdaptedTo I')
     (hd : Disjoint I I') : Filtration2.CancelsOnSteps (A.F (PartitionPath.F (agreeOn I))) (A.F (PartitionPath.negStep ⊤ I)) (A.F (x.add x')) := by
   rw [(A.embed_negPair I).compatible_iff_params_ok, A.add I I' x x' h h' hd]
   have c := h.compatible_lifts_and_steps (ϱ := 0) (secondWeight := 0) le_rfl le_rfl
@@ -143,28 +143,28 @@ theorem embed_add_relation {I I' : Finset CoordSlot} {x x' : PartitionPath Coord
       PartitionPath.pairing_negative_step_top h, add_neg_cancel]
   · show pairing2 _ _ + pairing2 _ _ = 0
     rw [A.inner_embed_of_disjoint h' c.2.1.2.1 hd.symm, A.inner_embed_of_disjoint h' c.2.2.2.1 hd.symm, add_zero]
-private theorem dist_sq_embed_of_le {I : Finset CoordSlot} {Y Y' : CoordIndex CoordSlot} (h : Y.On2 I) (le : Y ≤ Y') :
+private theorem dist_sq_embed_of_le {I : Finset CoordSlot} {Y Y' : ConfigPartition CoordSlot} (h : Y.DependsOnlyOn I) (le : Y ≤ Y') :
     dist (A.F (PartitionPath.F Y)) (A.F (PartitionPath.F Y')) ^ 2 = partitionEntropy I Y - partitionEntropy I Y' := by
   have c := PartitionPath.compatible_F_and_pairing_of_le h le
   have c₁ := PartitionPath.compatible_F_and_pairing_of_le h le_rfl
   have c₂ := PartitionPath.compatible_F_and_pairing_of_le (h.trans le) le_rfl
   rw [dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, A.inner_embed_of_compatible c.1, A.inner_embed_of_compatible c₁.1, A.inner_embed_of_compatible c₂.1, c.2, c₁.2, c₂.2]
   ring
-private theorem inner_eq_zero_of_additive {I : Finset CoordSlot} {Y Y' : CoordIndex CoordSlot} (h : Y.On2 I) (h' : Y'.On2 I)
+private theorem inner_eq_zero_of_additive {I : Finset CoordSlot} {Y Y' : ConfigPartition CoordSlot} (h : Y.DependsOnlyOn I) (h' : Y'.DependsOnlyOn I)
     (e : partitionEntropy I (Y ⊓ Y') = partitionEntropy I Y + partitionEntropy I Y') : pairing2 (A.F (PartitionPath.F Y)) (A.F (PartitionPath.F Y')) = 0 := by
   obtain ⟨k, I', hd, e, on⟩ := PartitionRenaming.exists_move_to_disjoint_support h h' e
   rw [← A.inner_actOn k, A.actOn_embed k ⟨I, PartitionPath.supported_F h⟩, A.actOn_embed k ⟨I, PartitionPath.supported_F h'⟩, PartitionPath.move_F, PartitionPath.move_F, e]
   exact A.inner_embed_of_disjoint (PartitionPath.supported_F h) (PartitionPath.supported_F on) hd
-theorem dist_embed_le_sqrt_sum {I : Finset CoordSlot} {Y Y' : CoordIndex CoordSlot} (h : Y.On2 I) (h' : Y'.On2 I) :
+theorem dist_embed_le_sqrt_sum {I : Finset CoordSlot} {Y Y' : ConfigPartition CoordSlot} (h : Y.DependsOnlyOn I) (h' : Y'.DependsOnlyOn I) :
     dist (A.F (PartitionPath.F Y)) (A.F (PartitionPath.F Y')) ≤
       √(partitionEntropy I (Y ⊓ Y') - partitionEntropy I Y') + √(partitionEntropy I (Y ⊓ Y') - partitionEntropy I Y) := by
-  have hInfBound : (Y ⊓ Y').On2 I := le_inf h h'
+  have hInfBound : (Y ⊓ Y').DependsOnlyOn I := le_inf h h'
   calc _ ≤ dist (A.F (PartitionPath.F (Y ⊓ Y'))) (A.F (PartitionPath.F Y)) +
         dist (A.F (PartitionPath.F (Y ⊓ Y'))) (A.F (PartitionPath.F Y')) := dist_triangle_left _ _ _
     _ = _ := by
       rw [← A.dist_sq_embed_of_le hInfBound inf_le_left, ← A.dist_sq_embed_of_le hInfBound inf_le_right, Real.sqrt_sq dist_nonneg,
         Real.sqrt_sq dist_nonneg, add_comm]
-theorem dist_sq_embed_of_comparable {I : Finset CoordSlot} {Y Y' : CoordIndex CoordSlot} (h : Y.On2 I) (h' : Y'.On2 I)
+theorem dist_sq_embed_of_comparable {I : Finset CoordSlot} {Y Y' : ConfigPartition CoordSlot} (h : Y.DependsOnlyOn I) (h' : Y'.DependsOnlyOn I)
     (hc : Y ≤ Y' ∨ Y' ≤ Y ∨ partitionEntropy I (Y ⊓ Y') = partitionEntropy I Y + partitionEntropy I Y') :
     dist (A.F (PartitionPath.F Y)) (A.F (PartitionPath.F Y')) ^ 2 = 2 * partitionEntropy I (Y ⊓ Y') - partitionEntropy I Y - partitionEntropy I Y' := by
   rcases hc with le | le | e
@@ -174,7 +174,7 @@ theorem dist_sq_embed_of_comparable {I : Finset CoordSlot} {Y Y' : CoordIndex Co
       (A.degree_norm_embed ⟨I, PartitionPath.supported_F h'⟩).2, (PartitionPath.supported_F h).norm_sq_eq_pairing,
       (PartitionPath.supported_F h').norm_sq_eq_pairing, (PartitionPath.compatible_F_and_pairing_of_le h le_rfl).2, (PartitionPath.compatible_F_and_pairing_of_le h' le_rfl).2]
     ring
-private theorem exists_doubling_element (prod : DisjointDimensionProduct PartitionPath.IsAdapted2 A.F) {y : A.M.F} (fin : (Set.range y.step).Finite)
+private theorem exists_doubling_element (prod : DisjointDimensionProduct PartitionPath.IsFinitelyAdapted A.F) {y : A.M.F} (fin : (Set.range y.step).Finite)
     (cmFieldPropertiesProof : ∀ a, A.Generated (y.step a)) (mean : y.mean2 = 0) : ∃ g, dist y (A.modularAction g y) ^ 2 = 2 * norm2 y ^ 2 := by
   have : ∀ U : Set.range y.step, ∃ I, A.GeneratedByPairIndices I U.1 := fun ⟨_, a, e⟩ => by subst e; exact (cmFieldPropertiesProof a).exists_generating_set
   choose J hIndexJ using this
@@ -185,7 +185,7 @@ private theorem exists_doubling_element (prod : DisjointDimensionProduct Partiti
   have zero (I : Finset CoordSlot) (a : ℝ) : A.GeneratedByPairIndices I ((0 : A.M.F).step a) := by
     rw [← A.embed_base_eq_zero]; exact .gen ⟨_, a, ⟨∅, PartitionPath.topPath_adapted⟩, PartitionPath.topPath_adapted, rfl⟩
   have hz' (a : ℝ) : A.GeneratedByPairIndices I' ((A.modularAction g y).step a) :=
-    A.generated_app_of_maps_basic (𝒰 := supportedSteps PartitionPath.IsAdapted2 A.F (Finset.univ.sup J)) (𝒰' := supportedSteps PartitionPath.IsAdapted2 A.F I') (A.act.hom g)
+    A.generated_app_of_maps_basic (𝒰 := supportedSteps PartitionPath.IsFinitelyAdapted A.F (Finset.univ.sup J)) (𝒰' := supportedSteps PartitionPath.IsFinitelyAdapted A.F I') (A.act.hom g)
       (fun _ ⟨x, b, hx, hxI, e⟩ => ⟨_, b, hx.move g.2, hxI.move h₁ h₂,
       by rw [e]; exact A.act_filtration_step g x b hx⟩) (hy a)
   have := FiniteRankModel.Indep.dist_sum_sq_eq_add (z := 0) (y' := 0) (DisjointDimensionProduct.linear_independent_of_cover prod hd) (SubmoduleModel.closed_generated _)
@@ -194,7 +194,7 @@ private theorem exists_doubling_element (prod : DisjointDimensionProduct Partiti
   refine ⟨g, this.trans ?_⟩
   have e : dist 0 (A.modularAction g y) = norm2 y := by rw [dist_comm, ← A.actOn_zero g]; exact (A.isometry_actOn g).dist_eq y 0
   rw [e]; show norm2 y ^ 2 + norm2 y ^ 2 = _; ring
-theorem truncation_eq_zero_of_invariant (prod : DisjointDimensionProduct PartitionPath.IsAdapted2 A.F)
+theorem truncation_eq_zero_of_invariant (prod : DisjointDimensionProduct PartitionPath.IsFinitelyAdapted A.F)
     (dense : ∀ S : A.M.Sub Unit, ∀ ε > 0, ∃ S', A.Generated S' ∧ ValuedLattice.dist2 S S' < ε)
     (y : A.M.F) (h : ∀ g : finiteRenamingGroup CoordSlot, A.modularAction g y = y) : y.center2 = 0 := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass

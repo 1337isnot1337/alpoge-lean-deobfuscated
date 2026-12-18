@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs reductions of closed systems over the rationals and prime fields from suitable
-lifts, and develops induced group actions when the integer cast is surjective.
+Builds reductions over ℚ for trivial scaling and over ℤ/Pℤ for prime P and P-adic scaling. If
+ℤ → K is surjective, the group action descends to the reduction over K and preserves size.
 -/
 
 module
@@ -25,7 +25,7 @@ structure Reduction2 (T : Closed2) (K : Type) [Field K] where
   mass : M.mass2 = 1
   ρ : ∀ {ι : Type} [Fintype ι], T.Sub ι →o M.Sub ι
   surj : ∀ {ι} [Fintype ι] (B : M.Sub ι), ∃ S ∈ T.C ι, S ≤ T.o.pow ι ∧ ρ S = B
-  dim_reduction : ∀ {ι} [Fintype ι], ∀ S ∈ T.C ι, S ≤ T.o.pow ι → FiniteRankModel.size2 (M := M) (ρ S) = T.growthRate S
+  dim_reduction : ∀ {ι} [Fintype ι], ∀ S ∈ T.C ι, S ≤ T.o.pow ι → FiniteRankModel.relativeDimension (M := M) (ρ S) = T.growthRate S
   reduction_join_shifted_unit : ∀ {ι} [Fintype ι], ∀ S ∈ T.C ι, S ≤ T.o.pow ι → ρ (T.joinShiftedUnit 1 S) = ρ S
   reduction_sup : ∀ {ι} [Fintype ι], ∀ S ∈ T.C ι, S ≤ T.o.pow ι → ∀ S' ∈ T.C ι, S' ≤ T.o.pow ι →
     ρ (S ⊔ S') = ρ S ⊔ ρ S'
@@ -54,8 +54,8 @@ private def reductionOfLift (l : Lift T K) : T.Reduction2 K where
   M := l.M
   mass := l.mass2
   ρ := liftOrderHom l
-  surj B := ⟨l.above B, l.mem_hom_iff_intertwines B, l.above_le_pow B,
-    l.above.injective ((above_reduction_eq_join_low l (l.mem_hom_iff_intertwines B) (l.above_le_pow B)).trans (lowSup_eq_of_le (l.low_le B)))⟩
+  surj B := ⟨l.above B, l.above_mem_closed B, l.above_le_pow B,
+    l.above.injective ((above_reduction_eq_join_low l (l.above_mem_closed B) (l.above_le_pow B)).trans (lowSup_eq_of_le (l.low_le B)))⟩
   dim_reduction S hS ho := by rw [l.size2, above_reduction_eq_join_low l hS ho, growthRate, joinShiftedUnit, T.rel_sup_left, growthRate]
   reduction_join_shifted_unit S hS ho := l.above.injective <| by
     rw [above_reduction_eq_join_low l (lowSup_mem hS) (lowSup_le_pow ho), above_reduction_eq_join_low l hS ho]
@@ -97,7 +97,7 @@ theorem rel_reduce_eq_rel_join_low {S S' : T.Sub ι} (hS : S ∈ T.C ι) (ho : S
 private theorem reduce_bot : r.ρ (⊥ : T.Sub ι) = ⊥ := by
   simpa using r.reduction_map (0 : Matrix ι ι ℤ) ⊥ (T.bot_mem' ι) bot_le
 theorem reduce_matrix_span (v : Matrix ι κ ℤ) {V : κ → T.Sub Unit} (h : ∀ i, V i ∈ T.C Unit ∧ V i ≤ T.o.pow Unit) :
-    r.ρ (SubmoduleModel.Sub.span_bounded_elements_eq_top v V) = SubmoduleModel.Sub.span_bounded_elements_eq_top (intMatrixCast K v) fun i => r.ρ (V i) := by
+    r.ρ (SubmoduleModel.Sub.matrixCombination v V) = SubmoduleModel.Sub.matrixCombination (intMatrixCast K v) fun i => r.ρ (V i) := by
   classical
   suffices part : ∀ s : Finset κ, ∀ S, S = (s.sup fun i => SubmoduleModel.Sub.mapVector (fun j => v j i) (V i)) → S ∈ T.C ι ∧
       S ≤ T.o.pow ι ∧ r.ρ S = s.sup fun i => SubmoduleModel.Sub.mapVector (fun j => intMatrixCast K v j i) (r.ρ (V i)) from
@@ -145,7 +145,7 @@ private theorem induced_action_reduce (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι
 private theorem induced_action_top : r.inducedAction a g (⊤ : r.M.Sub ι) = ⊤ := by
   rw [← r.reduce_origin_pow_eq_top, r.induced_action_reduce a g base_pow_mem_closed le_rfl, a.o]
 private theorem induced_action_bot : r.inducedAction a g (⊥ : r.M.Sub ι) = ⊥ := by
-  rw [← r.reduce_bot, r.induced_action_reduce a g (T.bot_mem' ι) bot_le, a.map_const_bot]
+  rw [← r.reduce_bot, r.induced_action_reduce a g (T.bot_mem' ι) bot_le, a.action_app_bot]
 private theorem induced_action_sup (X Y : r.M.Sub ι) : r.inducedAction a g (X ⊔ Y) = r.inducedAction a g X ⊔ r.inducedAction a g Y := by
   obtain ⟨S, hS, ho, rfl⟩ := r.surj X
   obtain ⟨S', hS', ho', rfl⟩ := r.surj Y
@@ -173,9 +173,9 @@ private theorem induced_action_comap_int_matrix (t : Matrix κ ι ℤ) (Y : r.M.
   simpa only [top_inf_eq, induced_action_top] using r.induced_action_inf_comap a g t ⊤ Y
 end GroupAction2
 
-theorem exists_lifted_group_action (hK : Function.Surjective (Int.cast : ℤ → K)) {Γ : Type} [Group Γ] (a : T.GroupAction2 Γ) :
+theorem exists_induced_group_action (hK : Function.Surjective (Int.cast : ℤ → K)) {Γ : Type} [Group Γ] (a : T.GroupAction2 Γ) :
     ∃ b : SubmoduleModel.GroupAction2 Γ r.M.toSubmoduleModel,
-      (∀ g ι [Fintype ι] (B : r.M.Sub ι), FiniteRankModel.size2 (M := r.M) ((b.hom g).app ι B) = FiniteRankModel.size2 B) ∧
+      (∀ g ι [Fintype ι] (B : r.M.Sub ι), FiniteRankModel.relativeDimension (M := r.M) ((b.hom g).app ι B) = FiniteRankModel.relativeDimension B) ∧
       ∀ g ι [Fintype ι], ∀ S ∈ T.C ι, S ≤ T.o.pow ι → (b.hom g).app ι (r.ρ S) = r.ρ (a.app g S) := by
   have lift : ∀ {α β : Type} (t : Matrix α β K), ∃ t', intMatrixCast K t' = t := fun t =>
     ⟨t.map (Function.surjInv hK), Matrix.ext fun _ _ => Function.surjInv_eq hK _⟩
@@ -190,7 +190,7 @@ theorem exists_lifted_group_action (hK : Function.Surjective (Int.cast : ℤ →
   · exact (r.induced_action_reduce a 1 hS ho).trans (congrArg r.ρ (a.one S hS))
   · change r.inducedAction a (g * h) _ = r.inducedAction a g (r.inducedAction a h _)
     rw [r.induced_action_reduce a _ hS ho, r.induced_action_reduce a h hS ho, r.induced_action_reduce a g (a.mem h S hS) (action_le_origin_pow a h hS ho), a.mul g h S hS]
-  · change FiniteRankModel.size2 (r.inducedAction a g _) = _
+  · change FiniteRankModel.relativeDimension (r.inducedAction a g _) = _
     rw [r.induced_action_reduce a g hS ho, r.dim_reduction _ (a.mem g S hS) (action_le_origin_pow a g hS ho), r.dim_reduction S hS ho, rank_action a g hS]
 end Reduction2
 end Closed2

@@ -14,17 +14,17 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoord
 namespace InitialChainTransfer
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {η : ℝ} {l : ℝ≥0} {n : ℕ}
 
-theorem scaled_level_polar_and_le_partition (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) (i : Fin n) :
+theorem scaled_level_polar_and_le_partition (h : PrimeCoordinates.WindowParameterBounds p η l) (L : OrderedLevels D η l) (i : Fin n) :
     EquivariantPolarFamily (fun A : SampleDomain → ZMod (p ^ n) => lowerScaleNN η l • (L.G (n - i)).up n A) ∧
       Le (fun A : SampleDomain → ZMod (p ^ n) => lowerScaleNN η l • (L.G (n - i)).up n A) fun A => lowerScaleNN η l • partitionValue W A := by
   obtain ⟨hGood, -, le, -⟩ := Good.up_properties h (L.good (n - i)) (Nat.sub_le n i)
   exact ⟨⟨fun g E hE => by rw [smul_comm, hGood.eqv g E hE], fun E hE => (hGood.outputNode E hE).smul _⟩, le.smul _⟩
 
-theorem transfer_eqv (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) : Eqv (scaledLevelSum L n) := fun g E hE => by
+theorem transfer_eqv (h : PrimeCoordinates.WindowParameterBounds p η l) (L : OrderedLevels D η l) : Eqv (scaledLevelSum L n) := fun g E hE => by
   rw [scaledLevelSum, scaledLevelSum, smul_finset_box_sum]
   exact finsetBoxSum_congr fun i _ => (scaled_level_polar_and_le_partition h L i).1.eqv g _ (((nondegenerate_family_iff (E := fun i ω => E ω i)).1 hE).1 i)
 
-theorem scaled_level_sum_le_partition (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) : Le (scaledLevelSum L n) fun E => lowerScaleNN η l • partitionValue W E :=
+theorem scaled_level_sum_le_partition (h : PrimeCoordinates.WindowParameterBounds p η l) (L : OrderedLevels D η l) : Le (scaledLevelSum L n) fun E => lowerScaleNN η l • partitionValue W E :=
     fun E E' hE => by
   have hIndep : Uniform2 fun ω (i : Fin n) => (E ω i, E' ω i) :=
     Locality.nondegenerate_comp_equiv hE (Equiv.arrowProdEquivProdArrow _ _ _).symm

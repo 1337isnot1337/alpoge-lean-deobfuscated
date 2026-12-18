@@ -330,10 +330,10 @@ theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : 
     have := witness.2.1 0
     rw [hs 0] at this
     exact left_ne_zero_of_mul this
-  set w : Fin 4 → F := fun i ↦ ratio_scalar_descends c (a : F) (a * x) (a * y) i with hw
+  set w : Fin 4 → F := fun i ↦ fourLinearForms c (a : F) (a * x) (a * y) i with hw
   have hSEqSmul : s = (b / a) • w := by
     funext i
-    simp only [hs i, hw, ratio_scalar_descends, Pi.smul_apply, smul_eq_mul]
+    simp only [hs i, hw, fourLinearForms, Pi.smul_apply, smul_eq_mul]
     field_simp
   have hx1 : (![x, 1] : Fin 2 → F) ≠ 0 := by
     intro h1
@@ -364,8 +364,8 @@ theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : 
       rw [map_mul]
       exact mul_le_mul ((abs_int_cast_le_natAbs v _).trans (hCoeffBound j k)) hz (v.nonneg _) (by positivity)
     have h4 : (4 : ℝ) ^ n = 2 ^ n * 2 ^ n := by rw [← mul_pow]; norm_num
-    show v (ratio_scalar_descends c (a : F) (a * x) (a * y) j) ≤ _
-    unfold ratio_scalar_descends
+    show v (fourLinearForms c (a : F) (a * x) (a * y) j) ≤ _
+    unfold fourLinearForms
     refine ((v.add_le _ _).trans (add_le_add (v.add_le _ _) le_rfl)).trans ?_
     rw [show (3 : ℝ) * 4 ^ n * max (v x) 1 = 2 ^ n * (2 ^ n * max (v x) 1) +
       2 ^ n * (2 ^ n * max (v x) 1) + 2 ^ n * (2 ^ n * max (v x) 1) by rw [h4]; ring]
@@ -390,8 +390,8 @@ theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : 
       calc _ ≤ 1 * max (v x) 1 :=
             mul_le_mul (nonarchimedean_int_cast_le_one v hv' _) (nonarchimedean_scaled_y_le v hv' Ψ x y h0 hD ha) (v.nonneg _) zero_le_one
         _ = _ := one_mul _
-    show v (ratio_scalar_descends c (a : F) (a * x) (a * y) j) ≤ _
-    unfold ratio_scalar_descends
+    show v (fourLinearForms c (a : F) (a * x) (a * y) j) ≤ _
+    unfold fourLinearForms
     exact (hv' _ _).trans (max_le ((hv' _ _).trans (max_le e1 e2)) hValFactor)
   rw [hSEqSmul, logHeight_smul_eq_logHeight _ (div_ne_zero hb ha0), logHeight₁_eq_logHeight]
   rw [totalWeight_eq_finrank] at key

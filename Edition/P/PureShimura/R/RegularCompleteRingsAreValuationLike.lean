@@ -9,7 +9,7 @@ import P.PureShimura.C.CongruenceLevelDichotomy
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open MvPolynomial (X)
 open Ideal (mem_span_singleton)
@@ -99,4 +99,4 @@ theorem chartExtension_of_components (w : boundedFiberWitnesses) (el : liftingPr
   · rw [← RingHom.comp_assoc, v2]
     exact (RingHom.congr_fun e₂ r).symm.trans (q.symm_apply_eq.1 (RingHom.congr_fun hZeta (η' r)).symm)
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines modular lifts, normalized lattice frames, Galois compatibility conditions, and
-arithmetic estimates used to formulate a conditional reduction of the large Galois image
-problem.
+Set up lattice frames and Galois conditions for the large image argument. In
+TracelessNonCMWitness the field cm records the absence of complex multiplication.
+The reduction bounds the prime weight using heights and the root discriminant.
 -/
 
 module
@@ -139,7 +139,7 @@ def Ext : Prop := ∀ (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ),
 
 def GaloisNormalizes {p : ℕ} (σ : ℂ ≃+* ℂ) (τ : ℍ) (φ : ModMatrix p) : Prop :=
   ∃ (P P' : SixthRootPoint) (M : ModMatrix p) (c : ZMod p), P.τ = τ ∧ P'.τ = τ ∧ GaloisTorsionMatrix σ P P' p M ∧ M * φ = c • (φ * M)
-structure TracelessCMWitness {p : ℕ} {K : Type} [Field K] (ι : K →+* ℂ) (τ : ℍ) (φ : ModMatrix p) : Prop where
+structure TracelessNonCMWitness {p : ℕ} {K : Type} [Field K] (ι : K →+* ℂ) (τ : ℍ) (φ : ModMatrix p) : Prop where
   cm : WithoutComplexMultiplication2 τ
   ne : φ ≠ 0
   tr : φ.trace = 0
@@ -149,12 +149,12 @@ def IsogenyDegreeCompatible (p : ℕ) (τ : ℍ) : Prop := ∀ (t : Fin 3 → �
   IsPrimitiveMatrix X → IsPrimitiveMatrix Y → IsPrimitiveMatrix Z → IsMobiusTransform X (t 0) (t 1) → IsMobiusTransform Y (t 1) (t 2) → IsMobiusTransform Z (t 0) (t 2) →
   Squarefree (detCoprimePart p X) ∧ detCoprimePart p Z * (detCoprimePart p X).gcd (detCoprimePart p Y) ^ 2 = detCoprimePart p X * detCoprimePart p Y
 
-def CompatibleCMExists : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ) τ (φ : ModMatrix p),
-  37 ≤ p → TracelessCMWitness ι τ φ → ∃ (τ' : ℍ) (φ' : ModMatrix p), TracelessCMWitness ι τ' φ' ∧ φ'.det = φ.det ∧ IsogenyDegreeCompatible p τ'
+def CompatibleNonCMWitnessExists : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ) τ (φ : ModMatrix p),
+  37 ≤ p → TracelessNonCMWitness ι τ φ → ∃ (τ' : ℍ) (φ' : ModMatrix p), TracelessNonCMWitness ι τ' φ' ∧ φ'.det = φ.det ∧ IsogenyDegreeCompatible p τ'
 def SquarefreeReciprocalSumBound : Prop := ∀ s : Finset ℕ, (∀ a ∈ s, Squarefree a ∧ ∀ b ∈ s, a * b / a.gcd b ^ 2 ∈ s) →
   ∑ a ∈ s, (a : ℝ) ^ (-1 / 4 : ℝ) ≤ exp (2 * (1 + log s.card) ^ (3 / 4 : ℝ))
 def Dual : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ) τ (φ : ModMatrix p),
-  37 ≤ p → TracelessCMWitness ι τ φ → φ.det = 0 → IsogenyDegreeCompatible p τ → ∃ (τ' : ℍ) (φ' : ModMatrix p) (X : EntrywiseBound), TracelessCMWitness ι τ' φ' ∧ φ'.det = 0 ∧
+  37 ≤ p → TracelessNonCMWitness ι τ φ → φ.det = 0 → IsogenyDegreeCompatible p τ → ∃ (τ' : ℍ) (φ' : ModMatrix p) (X : EntrywiseBound), TracelessNonCMWitness ι τ' φ' ∧ φ'.det = 0 ∧
     IsogenyDegreeCompatible p τ' ∧ IsMobiusTransform X τ τ' ∧ X.det = p
 
 def DiscriminantBoundByInertia : Prop := ∀ (L K : Type) [Field L] [NumberField L] [IsGalois ℚ L] [Field K] [NumberField K] [Algebra K L]
@@ -175,23 +175,23 @@ def ModularPolynomialCongruence : Prop := ∀ l : ℕ, l.Prime → ∃ Ψ : MvPo
   ∀ (τ : ℍ) (z : ℂ), ∏ B, (z - modularJ (heckeAction l B τ)) =
     (z - modularJ τ ^ l) * (z ^ l - modularJ τ) + l * MvPolynomial.aeval ![modularJ τ, z] Ψ
 def BadReductionHeightBound2 : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ) τ (j : K), 37 ≤ p →
-  ι j = modularJ τ → (∀ φ : ModMatrix p, TracelessCMWitness ι τ φ → φ.det ≠ 0 → p * badReductionHeight p j ≤ finrank ℚ K * ht j) ∧
+  ι j = modularJ τ → (∀ φ : ModMatrix p, TracelessNonCMWitness ι τ φ → φ.det ≠ 0 → p * badReductionHeight p j ≤ finrank ℚ K * ht j) ∧
     ∀ τ' (j' : K) (X : EntrywiseBound), ι j' = modularJ τ' → IsMobiusTransform X τ τ' → X.det = p → p * badReductionHeight p j ≤ finrank ℚ K * (ht j + ht j')
 
 def primeWeight2 {p : ℕ} (φ : ModMatrix p) : ℝ := (p : ℝ) ^ (if φ.det = 0 then 1 / 4 else 1 / 2 : ℝ)
 def LogRootDiscriminantBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ) (P : SixthRootPoint) (φ : ModMatrix p)
-  (j : K), 37 ≤ p → ι j = modularJ P.τ → TracelessCMWitness ι P.τ φ → IsogenyDegreeCompatible p P.τ → finrank ℚ K ≤ p →
+  (j : K), 37 ≤ p → ι j = modularJ P.τ → TracelessNonCMWitness ι P.τ φ → IsogenyDegreeCompatible p P.τ → finrank ℚ K ≤ p →
   (∀ σ : ℂ ≃+* ℂ, (∀ x, σ (ι x) = ι x) ↔ GaloisNormalizes σ P.τ φ ∧ σ P.c₄ = P.c₄ ∧ σ P.c₆ = P.c₆) →
   rootDiscriminant K ≤ 10 ^ 50 * (finrank ℚ K / primeWeight2 φ + exp (2 * (1 + log p) ^ (3 / 4 : ℝ)) / p ^ (1 / 80 : ℝ)) *
     (ht j + log p ^ 3 + badReductionHeight p j) + 10 * log p * (1 + badReductionHeight p j)
-def CMHeightBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ) τ (φ : ModMatrix p)
-  (j : K), 37 ≤ p → ι j = modularJ τ → TracelessCMWitness ι τ φ → IsogenyDegreeCompatible p τ →
+def NonCMPrimeWeightBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [NumberField K] (ι : K →+* ℂ) τ (φ : ModMatrix p)
+  (j : K), 37 ≤ p → ι j = modularJ τ → TracelessNonCMWitness ι τ φ → IsogenyDegreeCompatible p τ →
   primeWeight2 φ ^ 2 ≤ 10 ^ 50 * (finrank ℚ K + primeWeight2 φ * √(finrank ℚ K)) * (ht j + log p ^ 3 + badReductionHeight p j) + 100 * rootDiscriminant K
-def GaloisImageCMReduction : Prop := ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) [W.IsElliptic] (p : ℕ)
+def NonCMGaloisImageReduction : Prop := ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) [W.IsElliptic] (p : ℕ)
   [Fact p.Prime], 37 ≤ p → GaloisImages2.WithoutComplexMultiplication2 W → (GaloisImages2.ContainsSpecialLinear2 W p → ¬(p : ℤ) ∣ discr F → GaloisImages2.Full2 W p) ∧
   (¬GaloisImages2.ContainsSpecialLinear2 W p ∨ GaloisImages2.HasNormalizerImage W p → ∃ (K : Type) (_ : Field K) (_ : NumberField K) (ι : K →+* ℂ) (τ : ℍ) (φ : ModMatrix p),
-    finrank ℚ K ≤ 60 * finrank ℚ F ∧ TracelessCMWitness ι τ φ ∧ (φ.det = 0 → GaloisImages2.hasStableCyclicSubgroup W p ∧ ¬GaloisImages2.HasNormalizerImage W p))
-def GaloisImageImplication : Prop := FinitePlaceFacts2 → Ext → GaloisConjugateTorsion → GaloisImageCMReduction → CompatibleCMExists → Dual → BadReductionHeightBound2 → LogRootDiscriminantBound → CMHeightBound → GaloisImages2.UniformBoundStatement5
+    finrank ℚ K ≤ 60 * finrank ℚ F ∧ TracelessNonCMWitness ι τ φ ∧ (φ.det = 0 → GaloisImages2.hasStableCyclicSubgroup W p ∧ ¬GaloisImages2.HasNormalizerImage W p))
+def GaloisImageImplication : Prop := FinitePlaceFacts2 → Ext → GaloisConjugateTorsion → NonCMGaloisImageReduction → CompatibleNonCMWitnessExists → Dual → BadReductionHeightBound2 → LogRootDiscriminantBound → NonCMPrimeWeightBound → GaloisImages2.UniformBoundStatement5
 
 end
 end LargeGaloisImages

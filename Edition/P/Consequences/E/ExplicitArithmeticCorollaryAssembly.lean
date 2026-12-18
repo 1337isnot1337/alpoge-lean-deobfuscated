@@ -1,7 +1,7 @@
 /- Reading edition
-Combines height, radical, counting and square sequence estimates to derive explicit bounds
-for elliptic curve multiples, primitive prime divisors, sparse digits and polynomial
-square classes.
+Assemble arithmetic consequences for elliptic multiples, primitive divisors, sparse
+digits and square classes. Square sequence rigidity gives definability of multiplication.
+Bounded height counts give a Lehmer estimate used in the Fermat exponent bounds.
 -/
 
 module
@@ -84,11 +84,11 @@ theorem sparse_digit_corollary_of_radicals : SumBoundsImplySparseDigitPrime :=
   parameter_bound_of_second_implication sparse_digit_bound_of_radical_family
     prime_factor_bound_of_radical_bound
 
-theorem square_sequence_bound_of_rigidity : RigidImpliesProductDefinable :=
+theorem product_definable_of_square_sequence_rigidity : RigidImpliesProductDefinable :=
   multiplication_of_square_threshold square_characterization_of_rigidity
     multiplication_of_square_sequences
 
-theorem explicit_bounded_height_count : LehmerBoundHolds :=
+theorem lehmer_bound_of_bounded_height_count : LehmerBoundHolds :=
   height_gap_of_specialized_count bounded_height_cardinality_bound height_gap_of_counting_bound
 
 theorem fermat_bound_of_height_estimates : GeneralizedFermatFromBounds :=

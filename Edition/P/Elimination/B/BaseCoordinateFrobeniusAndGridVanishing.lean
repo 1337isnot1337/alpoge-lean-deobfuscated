@@ -152,7 +152,7 @@ theorem addition_coeff_mod_pow [Finite ι] [CharP K p] {m : ℕ} {β : WittMulti
     (ordinaryAdditionPullback (monomial a c)).coeff β =
       (ordinaryAdditionPullback (monomial (indexMod (p ^ m) a) (1 : K))).coeff β * monomial
           (a - indexMod (p ^ m) a) c := by
-  obtain ⟨b, hb⟩ := PolynomialElimination.exists_up_of_ne_zero (f := id) (e := fun _ => p ^ m)
+  obtain ⟨b, hb⟩ := PolynomialElimination.exists_up_of_support_and_dvd (f := id) (e := fun _ => p ^ m)
       (b := a - indexMod (p ^ m) a)
     Function.injective_id (fun w hw => absurd ⟨w, rfl⟩ hw) fun v => by
       simp only [id, tsub_apply, indexMod, mapRange_apply]
@@ -210,12 +210,12 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
     exact fun h => MvPolynomial.mem_support_iff.1 ha₀ (by rw [← hc, h]; simp)
   have h0 : ∀ l, 1 ≤ constantDepth r (m + 1) l := fun _ => Nat.le_add_left 1 m
   have hFrobeniusLiftX : ∀ l, wittFrobeniusSubstitution p (constantDepth r (m + 1)) K (X l) =
-      X (PolynomialElimination.map_const_bot h0 l) ^ (fun l => p ^ (constantDepth r (m + 1) l - 1)) l := fun l => by
-    rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
+      X (PolynomialElimination.baseCoord h0 l) ^ (fun l => p ^ (constantDepth r (m + 1) l - 1)) l := fun l => by
+    rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.baseCoord h0 l)]
     rfl
   obtain ⟨h, hh, hsupp⟩ := PolynomialElimination.exists_preimage_of_support_in_range hFrobeniusLiftX (R := H) fun b hb => by
     obtain ⟨a, ha, hMem223, rfl⟩ := hHs b hb
-    refine PolynomialElimination.exists_up_of_ne_zero (fun l l' hl =>
+    refine PolynomialElimination.exists_up_of_support_and_dvd (fun l l' hl =>
         congrArg (fun w : CoordIndex (constantDepth r (m + 1)) => w.1.1) hl)
       (fun w hw => ?_) fun l => ?_
     · have hw0 : w.1.2 ≠ 0 := fun h => hw ⟨w.1.1, Subtype.ext (Prod.ext rfl h.symm)⟩

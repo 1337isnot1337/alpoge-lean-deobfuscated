@@ -12,10 +12,10 @@ import P.PureShimura.C.CongruenceReductionSeparation
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.firstRadius
-open Matrix MvPolynomial Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.ModelValuationsAndHeights.firstRadius
+open Matrix MvPolynomial Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.EntrywiseAnalyticAt.P PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open PureShimura2.heightSubmodule.P (mem_algebraicNumbers_iff3)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers GaloisRelated)
 open W (reindexRat survives CoordinateRankEmbedding scaledOrbitSet RationalImageAndCanonicalHeightBound)
 variable {D D' : Datum2} {C : D.ThetaFamilyData} {C' : D'.ThetaFamilyData} {M M' r r' q L : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {z' : Vec2 D'.n ℝ → Fin r' → ℂ}
@@ -25,10 +25,10 @@ variable (C M z) in
 structure Eqv : Prop where
   pos : 0 < M ∧ 3 ∣ M
   ne : ∀ y ∈ D.X, z y ≠ 0
-  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, Orthogonal2 (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y
-  eqv : ∀ σ : ℂ ≃+* ℂ, (∀ a ∈ AlgNumbers, σ a = a) → ∀ y y', GaloisRelated D.X (C.θ M) σ y y' → Orthogonal2 (fun i => σ (z y i)) (z y')
+  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, NonzeroScalarProportional (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y
+  eqv : ∀ σ : ℂ ≃+* ℂ, (∀ a ∈ AlgNumbers, σ a = a) → ∀ y y', GaloisRelated D.X (C.θ M) σ y y' → NonzeroScalarProportional (fun i => σ (z y i)) (z y')
 theorem fixes_root_of_unity (s : ∀ a ∈ AlgNumbers, σ a = a) (p : 0 < M) (d : 3 ∣ M) : σ (C.ζ M) = C.ζ M := s _ (mem_algebraicNumbers_iff3.2 (C.base M p d).2)
-theorem slotDegree {κ : Type} [Fintype κ] {u u' : κ → ℂ} (h : Orthogonal2 (fun i => σ (u i)) u') : ∃ t : ℂ, t ≠ 0 ∧ ∀ n (Q : MvPolynomial κ ℂ),
+theorem slotDegree {κ : Type} [Fintype κ] {u u' : κ → ℂ} (h : NonzeroScalarProportional (fun i => σ (u i)) u') : ∃ t : ℂ, t ≠ 0 ∧ ∀ n (Q : MvPolynomial κ ℂ),
     Q.IsHomogeneous n → eval u' Q = t ^ n * σ (eval u (map σ.symm.toRingHom Q)) := by
   obtain ⟨t, t0, rfl⟩ := h
   refine ⟨t, t0, fun n Q h => (TranscendenceData.toFiltration_smul2 h _ _).trans (congrArg _ (RingHom.congr_fun (MvPolynomial.ringHom_ext (f := eval fun i => σ (u i))
@@ -44,7 +44,7 @@ theorem eqv_of_bounds (monoElt : ModelChartReductionBridge) (height_bound_of_off
   obtain ⟨k, hK6, wt⟩ := (C.base M p d).1.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hK6.ne'
   choose R r1 r2 using fun i j => (wt w _).1 ((by ring : w + w * k = (k + 1) * w) ▸ homogeneous_mul (E.coordForm i) (homogeneous_pow3 (E.coordForm j) k))
-  have hHomogeneousEval : ∀ {n} {Q : MvPolynomial _ ℂ}, Q.IsHomogeneous n → D.hFLe3 M ((k + 1) * n) fun x => eval (C.θ M x) Q :=
+  have hHomogeneousEval : ∀ {n} {Q : MvPolynomial _ ℂ}, Q.IsHomogeneous n → D.IsAutomorphicForm M ((k + 1) * n) fun x => eval (C.θ M x) Q :=
     fun h => (wt _ _).2 ⟨_, h, fun _ _ => rfl⟩
   have pf : ∀ i, map σ.symm.toRingHom (P i) = P i := fun i => MvPolynomial.ext _ _ fun μ =>
     (coeff_map _ _ _).trans (σ.symm_apply_eq.2 (s _ (mem_algebraicNumbers_iff3.2 ((p1 i).2 μ))).symm)
@@ -78,7 +78,7 @@ theorem eqv_of_bounds (monoElt : ModelChartReductionBridge) (height_bound_of_off
 variable (fn : GaloisTransportOfHomomorphisms) (b : RationalIsomorphismData D D' α α' q) (E : Eqv C M z) (E' : Eqv C' M' z') (hLPos9 : 0 < L) (d : M ∣ L) (d' : q * M' ∣ L)
 include fn b E E' hLPos9 d d'
 theorem both (s : ∀ a ∈ AlgNumbers, σ a = a) {y y' u} (m : C.GaloisCompatibleData σ y y' u) (g : sameValueAt L (u L) 1) :
-    Orthogonal2 (fun i => σ (z y i)) (z y') ∧ Orthogonal2 (fun i => σ (z' (reindexRat α y) i)) (z' (reindexRat α y')) :=
+    NonzeroScalarProportional (fun i => σ (z y i)) (z y') ∧ NonzeroScalarProportional (fun i => σ (z' (reindexRat α y) i)) (z' (reindexRat α y')) :=
   ⟨E.eqv σ s _ _ ((C.ex M σ E.pos.1 E.pos.2 (fixes_root_of_unity s E.pos.1 E.pos.2)).2 _ _ _ m
     (sameValueAt_trans ((C.wf _ _ _ _ m).2.2.2.1 M L hLPos9 d) (sameValueAt_of_dvd d g))),
       E'.eqv σ s _ _ (move fn b C' E'.pos.1 E'.pos.2 hLPos9 d' (fixes_root_of_unity s E'.pos.1 E'.pos.2) m g)⟩
@@ -151,4 +151,4 @@ theorem embed2 (a2 : Siegel2.F.GaloisTransitivity) (dq : Siegel2.uniformHeightOr
     rw [← reindex_mul, b.inv.2, reindex_one] at this
     exact this
 
-end PureShimura2.hLtMulDivSucc.firstRadius
+end PureShimura2.ModelValuationsAndHeights.firstRadius

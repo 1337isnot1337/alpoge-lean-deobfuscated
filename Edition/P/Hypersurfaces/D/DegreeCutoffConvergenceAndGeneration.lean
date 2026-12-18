@@ -6,7 +6,7 @@ quantitative tail bound, and generation from vacuum vectors.
 import P.Hypersurfaces.L.LadderOperatorsAndPerturbationBounds
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.OperatorModel.hFour4
+namespace SmoothHypersurfaces2.OperatorModel.DegreeCutoff
 open Filter Topology
 open scoped InnerProductSpace
 variable {ι V S : Type} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup V] [InnerProductSpace ℂ V] [NormedAddCommGroup S] [InnerProductSpace ℂ S]
@@ -42,7 +42,7 @@ theorem fin [FiniteDimensional ℂ V] (k : ℕ) : FiniteDimensional ℂ (LinearM
   · exact congrFun h ⟨α, l⟩
   · exact (p k u α).trans (ite_eq_right l)
 include d
-theorem importedHeightGapProof (k : ℕ) (u : S) : k * ‖u - π k u‖ ^ 2 ≤ ∑ i, ‖c i u‖ ^ 2 := by
+theorem cutoff_tail_bound (k : ℕ) (u : S) : k * ‖u - π k u‖ ^ 2 ≤ ∑ i, ‖c i u‖ ^ 2 := by
   have a : ∀ i, HasSum (fun α : ι → ℕ => α i * ‖co u α‖ ^ 2) (‖c i u‖ ^ 2) := fun i => by
     refine ((add_left_injective (Pi.single i 1 : ι → ℕ)).hasSum_iff fun α h => ?_).1 ?_
     · rw [not_not.1 fun z => h ⟨_, sub_single_add_single_of_ne_zero z⟩, Nat.cast_zero, zero_mul]
@@ -60,7 +60,7 @@ theorem tendsto_cutoff (u : S) : Tendsto (fun k => π k u) atTop (𝓝 u) := by
   refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (.of_forall fun _ => norm_nonneg _) ((eventually_gt_atTop 0).mono fun k l => ?_)
     (Real.sqrt_zero ▸ (tendsto_const_div_atTop_nhds_zero_nat (∑ i, ‖c i u‖ ^ 2)).sqrt))
   rw [norm_sub_rev]
-  exact Real.le_sqrt_of_sq_le ((le_div_iff₀' (Nat.cast_pos.2 l)).2 (importedHeightGapProof n d p k u))
+  exact Real.le_sqrt_of_sq_le ((le_div_iff₀' (Nat.cast_pos.2 l)).2 (cutoff_tail_bound n d p k u))
 theorem cutoff_mem_of_creation_invariant (e : ∀ i u α, co (c' i u) α = ((Real.sqrt (α i : ℝ) : ℝ) : ℂ) • co u (α - Pi.single i 1)) (W : Submodule ℂ S)
     (h0 : ∀ w, (∀ i, c i w = 0) → w ∈ W) (h1 : ∀ i, ∀ u ∈ W, c' i u ∈ W) (k : ℕ) (u : S) : π k u ∈ W := by
   have num : ∀ i w β, co (c' i (c i w)) β = (β i : ℂ) • co w β := fun i w β => by
@@ -87,8 +87,8 @@ theorem cutoff_mem_of_creation_invariant (e : ∀ i u α, co (c' i u) α = ((Rea
     rw [← sub_add_cancel (π (k + 1) u) (π k u)]
     exact W.add_mem (L k _ fun β z => by rw [map_sub, Pi.sub_apply, p, p, if_congr (by omega : _ ↔ ∑ i, β i < k) rfl rfl, sub_self]) a
 
-end SmoothHypersurfaces2.OperatorModel.hFour4
+end SmoothHypersurfaces2.OperatorModel.DegreeCutoff
 
-open SmoothHypersurfaces2.OperatorModel.hFour4 in
+open SmoothHypersurfaces2.OperatorModel.DegreeCutoff in
 theorem SmoothHypersurfaces2.OperatorModel.cutoff_properties_of_coefficients : SmoothHypersurfaces2.OperatorModel.CoordActionImpliesTopology := fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ s o =>
-  ⟨fin (hFour4.has_sum_coeff_norm_sq s.inner) o.cut, hFour4.tendsto_cutoff (hFour4.has_sum_coeff_norm_sq s.inner) o.down o.cut, importedHeightGapProof (hFour4.has_sum_coeff_norm_sq s.inner) o.down o.cut, cutoff_mem_of_creation_invariant (hFour4.has_sum_coeff_norm_sq s.inner) o.down o.cut o.up⟩
+  ⟨fin (DegreeCutoff.has_sum_coeff_norm_sq s.inner) o.cut, DegreeCutoff.tendsto_cutoff (DegreeCutoff.has_sum_coeff_norm_sq s.inner) o.down o.cut, cutoff_tail_bound (DegreeCutoff.has_sum_coeff_norm_sq s.inner) o.down o.cut, cutoff_mem_of_creation_invariant (DegreeCutoff.has_sum_coeff_norm_sq s.inner) o.down o.cut o.up⟩

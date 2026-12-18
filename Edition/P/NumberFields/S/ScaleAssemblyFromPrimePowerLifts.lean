@@ -7,16 +7,16 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposure
 
 open scoped NNReal
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.FrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.FrameApproximation
 open ArithmeticCore.E.scaleParams (etaOfScale ceilLogPow ScaleHypotheses)
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly (geometricGrid)
+open AuxiliaryTheory.GrowthScaleModels.ScaleAssembly (geometricGrid)
 
 theorem exists_frame_data_of_prime_power {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
     {η : ℝ} {Λ : Finset ℝ} {𝒥 : PrimeCoordinates.CombinationSystem W n η Λ} (h : primePowerApproximationStatement 𝒥) (hη : 0 ≤ η)
-    (ne : Λ.Nonempty) (sub : ∀ l ∈ Λ, PrimeCoordinates.joinShiftedUnit η l ⊆ CoordinateModels.admissibleWindow p)
-    (card : Λ.card * PrimeCoordinates.dyadicScale η ≤ 2) {lam : ℝ≥0} (hl : ∀ l ∈ Λ, PrimeCoordinates.upperWindow η l ≤ lam) :
+    (ne : Λ.Nonempty) (sub : ∀ l ∈ Λ, PrimeCoordinates.scaleWindow η l ⊆ CoordinateModels.admissibleWindow p)
+    (card : Λ.card * PrimeCoordinates.windowLogWidth η ≤ 2) {lam : ℝ≥0} (hl : ∀ l ∈ Λ, PrimeCoordinates.upperWindow η l ≤ lam) :
     ∃ (ζ' : PrimePowerCombination W n) (ξ : WittFrameCombination W n),
-      FrameApproximationData η Λ lam ζ' (schemeTensor 𝒥) ∧ AuxiliaryEstimates ζ' ξ (intervalFirstMomentSum η Λ) lam := by
+      FrameApproximationData η Λ lam ζ' (combinationFromSystem 𝒥) ∧ AuxiliaryEstimates ζ' ξ (intervalFirstMomentSum η Λ) lam := by
   obtain ⟨ζ', ξ, scheme_tensor_admissible, cont, hLamSpec⟩ := h ne sub lam hl
   refine ⟨ζ', ξ, ⟨scheme_tensor_admissible, cont.exact, fun E a hE =>
     le_of_sq_le_sq ((hLamSpec E a hE).trans ?_) (by positivity)⟩, cont⟩
@@ -58,9 +58,9 @@ theorem scale_assembly_of_prime_power_lifts {A : ArithmeticModel} {d : DegreeThe
   let primeInWindow (P : Nat.Primes) : Prop := J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10
   choose ζ' ξ hSplitExact hcont using fun (P : Nat.Primes) (h : primeInWindow P) =>
     exists_frame_data_of_prime_power (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη hTPowBound hL small)
-      (scale_windows_subset_interior h0 h1 hη hTPowBound hTwentySevenLe (hTwoTPowLeJPow.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη hTPowBound)
+      (scale_windows_subset_interior h0 h1 hη hTPowBound hTwentySevenLe (hTwoTPowLeJPow.trans h.1)) (scales_card_mul_windowLogWidth_le_two h0 h1 hη hTPowBound)
       (lam := ceilLogPow b t) fun l hl => (hmem l hl).2.trans ArithmeticCore.E.scaleParams.log_pow_le_ceil
-  refine ⟨fun P => if h : primeInWindow P then schemeTensor (𝒥 P h.1 h.2) else fun _ _ => 0,
+  refine ⟨fun P => if h : primeInWindow P then combinationFromSystem (𝒥 P h.1 h.2) else fun _ _ => 0,
     fun P => if h : primeInWindow P then ζ' P h else fun _ _ => 0,
     fun P => if h : primeInWindow P then ξ P h else fun _ _ _ => 0,
     ⟨ht, fun l hl => ⟨hpos l hl, (hmem l hl).2⟩,

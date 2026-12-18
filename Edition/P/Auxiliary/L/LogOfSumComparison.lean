@@ -10,7 +10,7 @@ public import P.Auxiliary.S.SignTableDiagonalApproxHardness
 
 open UniqueFactorizationMonoid
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.RatioLimits
+namespace AuxiliaryTheory.GrowthScaleModels.RatioLimits
 
 theorem abs_log_sub_log_add_le_log_two {a b : ℕ} (ha : 0 < a) (hab : a < b) : |Real.log b - Real.log (a + b : ℕ)| ≤ Real.log 2 := by
   have hb : (0 : ℝ) < b := by exact_mod_cast ha.trans hab
@@ -22,4 +22,4 @@ theorem abs_log_sub_log_add_le_log_two {a b : ℕ} (ha : 0 < a) (hab : a < b) : 
     ← Real.log_mul (by norm_num) hb.ne']
   exact Real.log_le_log (by linarith) (by linarith)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.RatioLimits
+end AuxiliaryTheory.GrowthScaleModels.RatioLimits

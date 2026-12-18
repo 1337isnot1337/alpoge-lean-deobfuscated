@@ -25,9 +25,9 @@ theorem wronskPair_twisted_perm (a u : Fin 4 → F) (σ : Fin 4 → Fin 4) (hu :
 
 theorem maxVal_and_ratio_twist_invariant (w : Valuation F Γ) (a u : Fin 4 → F) (σ τ : Fin 4 → Fin 4) (hστ : ∀ i, σ (τ i) = i)
     (hu : ∀ i, D (u i) = 0) (hw : ∀ i, w (u i) = 1) :
-    n746359 w (fun k => u k * a (σ k)) = n746359 w a ∧ f670928 D w (fun k => u k * a (σ k)) = f670928 D w a := by
+    supCoordValuation w (fun k => u k * a (σ k)) = supCoordValuation w a ∧ normalizedBracketSup D w (fun k => u k * a (σ k)) = normalizedBracketSup D w a := by
   have hUnitMulValEq : ∀ k, w (u k * a (σ k)) = w (a (σ k)) := fun k => by rw [map_mul, hw, one_mul]
-  have hn : n746359 w (fun k => u k * a (σ k)) = n746359 w a := by
+  have hn : supCoordValuation w (fun k => u k * a (σ k)) = supCoordValuation w a := by
     apply le_antisymm
     · show (Finset.univ.sup fun i => w (u i * a (σ i))) ≤ _
       apply Finset.sup_le; intro i _; simp only [hUnitMulValEq]; exact coord_valuation_le_max w a _
@@ -38,7 +38,7 @@ theorem maxVal_and_ratio_twist_invariant (w : Valuation F Γ) (a u : Fin 4 → F
       rw [hστ] at this
       exact this
   refine ⟨hn, ?_⟩
-  unfold f670928; rw [hn]; congr 1
+  unfold normalizedBracketSup; rw [hn]; congr 1
   have hp : ∀ i j, w (derivativeBracket D (fun k => u k * a (σ k)) i j) = w (derivativeBracket D a (σ i) (σ j)) := fun i j => by
     rw [wronskPair_twisted_perm a u σ hu, map_mul, map_mul, hw, hw, one_mul, one_mul]
   apply le_antisymm
@@ -83,33 +83,33 @@ theorem exists_twist_perm_of_select (a : Fin 4 → F) (ζ : F) (q : Fin 3 × Boo
   rcases q with ⟨i, s⟩
   fin_cases i <;> cases s
   · exact ⟨![1, 1, 1, 1], ![0, 1, 2, 3], ![0, 1, 2, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![2, 3, 0, 1], ![2, 3, 0, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![0, 2, 1, 3], ![0, 2, 1, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![1, 3, 0, 2], ![2, 0, 3, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, ζ, 1, ζ], ![0, 3, 2, 1], ![0, 3, 2, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, ζ, 1, ζ], ![2, 1, 0, 3], ![2, 1, 0, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
 
-theorem maxValuation_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (hc : ∀ i, c i ≠ 0) : n746359 w c ≠ 0 :=
+theorem maxValuation_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (hc : ∀ i, c i ≠ 0) : supCoordValuation w c ≠ 0 :=
   ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (hc 0))) (coord_valuation_le_max w c 0))
 
-theorem ratio_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D c) : f670928 D w c ≠ 0 := by
-  unfold f670928
-  refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (s.exists_nondegenerate_index 0 1 (by decide))))
+theorem ratio_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D c) : normalizedBracketSup D w c ≠ 0 := by
+  unfold normalizedBracketSup
+  refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (s.bracket_ne_zero 0 1 (by decide))))
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (0, 1))))) ?_
   exact pow_ne_zero 2 (maxValuation_ne_zero w s.ne)
 
 theorem dominance_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D c) : OcticBounds.normalizedFirstMinor D w c ≠ 0 :=
-  div_ne_zero ((Valuation.ne_zero_iff w).2 (s.exists_nondegenerate_index 0 1 (by decide))) (pow_ne_zero 2 (maxValuation_ne_zero w s.ne))
+  div_ne_zero ((Valuation.ne_zero_iff w).2 (s.bracket_ne_zero 0 1 (by decide))) (pow_ne_zero 2 (maxValuation_ne_zero w s.ne))
 
 theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {a : Fin 4 → F} {ζ : F} {X : Γ}
     (h2 : w 2 < 1) (hz : ζ ^ 8 = -1) (s : OcticBounds.NondegenerateSolution D a) (hO : OcticBounds.IsSelectionBound D w δ a ζ X) :
-    (∀ q, ¬ OcticBounds.e721402 w (OcticBounds.selectedColumn a ζ q) < 1) ∧ f670928 D w a ^ 2 ≤ X := by
+    (∀ q, ¬ OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ q) < 1) ∧ normalizedBracketSup D w a ^ 2 ≤ X := by
   have hDz : D ζ = 0 := derivation_eighth_root_neg_one2 hz
   have hwz := val_eighth_root_neg_one w hz
   have hBlockSpec : ∀ q, OcticBounds.NondegenerateSolution D (OcticBounds.selectedColumn a ζ q) := fun q => by
@@ -117,7 +117,7 @@ theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
     cases s'
     · exact matched_weightedColumnBlocks hz hDz s i
     · exact matched_swapHalves (matched_weightedColumnBlocks hz hDz s i)
-  have hep : ∀ q, f670928 D w (OcticBounds.selectedColumn a ζ q) = f670928 D w a := fun q => by
+  have hep : ∀ q, normalizedBracketSup D w (OcticBounds.selectedColumn a ζ q) = normalizedBracketSup D w a := fun q => by
     obtain ⟨u, σ, τ, hστ, hu, e⟩ := exists_twist_perm_of_select a ζ q
     rw [e]
     refine (maxVal_and_ratio_twist_invariant w a u σ τ hστ (fun i => ?_) (fun i => ?_)).2
@@ -126,13 +126,13 @@ theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
     · rcases hu i with h | h <;> rw [h]
       exacts [map_one w, hwz]
   obtain ⟨hnR, hxi, hOcticCondition⟩ := hO
-  have hNoBlockBelowOne : ¬ ∃ q, OcticBounds.e721402 w (OcticBounds.selectedColumn a ζ q) < 1 := by
+  have hNoBlockBelowOne : ¬ ∃ q, OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ q) < 1 := by
     intro hq
     unfold OcticBounds.selectedPrimaryBoundSquared at hxi
     rw [dif_neg hnR, dif_pos hq] at hxi
     unfold OcticBounds.selectedSecondaryBound at hOcticCondition
     rw [dif_neg hnR, dif_pos hq] at hOcticCondition
-    have hem : OcticBounds.e721402 w (OcticBounds.selectedColumn a ζ hq.choose) < 1 := hq.choose_spec
+    have hem : OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ hq.choose) < 1 := hq.choose_spec
     have hChosenBlockSpec := hBlockSpec hq.choose
     have hChosenEstimate := hep hq.choose
     have hmax := eq_of_pow_eq_pow two_ne_zero hxi
@@ -143,8 +143,8 @@ theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
     have hR : ¬ OcticBounds.IsAdmissibleBlock D w δ (OcticBounds.selectedColumn a ζ hq.choose) := fun h => hnR ⟨hq.choose, h⟩
     unfold OcticBounds.IsAdmissibleBlock at hR
     rw [if_pos hem, hChosenEstimate] at hR
-    have hsq : (OcticBounds.e721402 w (OcticBounds.selectedColumn a ζ hq.choose) * f670928 D w a) ^ 2 ≤ X := by
-      by_cases hp : OcticBounds.normalizedFirstMinor D w (OcticBounds.selectedColumn a ζ hq.choose) < OcticBounds.e721402 w (OcticBounds.selectedColumn a ζ hq.choose) * f670928 D w a
+    have hsq : (OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ hq.choose) * normalizedBracketSup D w a) ^ 2 ≤ X := by
+      by_cases hp : OcticBounds.normalizedFirstMinor D w (OcticBounds.selectedColumn a ζ hq.choose) < OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ hq.choose) * normalizedBracketSup D w a
       · have hm := not_lt.1 (fun h => hR ⟨hp, h⟩)
         exact (pow_le_pow_left₀ zero_le' hm 2).trans (hmax ▸ le_max_right _ _)
       · have hp' := not_lt.1 hp
@@ -159,7 +159,7 @@ theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
   refine ⟨fun q h => hNoBlockBelowOne ⟨q, h⟩, ?_⟩
   unfold OcticBounds.selectedPrimaryBoundSquared at hxi
   rw [dif_neg hnR, dif_neg hNoBlockBelowOne] at hxi
-  have h4 : (max (f670928 D w a) (OcticBounds.normalizedCubicMinorSup D w δ a) ^ 2) ^ 2 = X ^ 2 := by rw [← pow_mul]; exact hxi
+  have h4 : (max (normalizedBracketSup D w a) (OcticBounds.normalizedCubicMinorSup D w δ a) ^ 2) ^ 2 = X ^ 2 := by rw [← pow_mul]; exact hxi
   have h5 := eq_of_pow_eq_pow two_ne_zero h4
   rw [← h5]
   exact pow_le_pow_left₀ zero_le' (le_max_left _ _) 2

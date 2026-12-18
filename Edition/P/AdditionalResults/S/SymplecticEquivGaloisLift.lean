@@ -40,7 +40,7 @@ theorem EightfoldSymplecticData.lift (h : TorsionUniformization A X π) (z : Eig
   convert z.keep y (fun x q => ?_) (fun x q b hb => ?_) _ ha using 1
   · refine T.injective (eq_of_blocks_eq fun i => ?_)
     rw [map_sub, T.apply_symm_apply, T.apply_symm_apply, map_sub, proj_block_map, proj_block_map, map_nsmul T,
-      map_nsmul (consequence_of_common_and_shared i), hy]
+      map_nsmul (blockProj i), hy]
   · obtain ⟨x, rfl⟩ := exists_nsmul_preimage (m := 8) (by decide) x
     exact hy x ▸ hEightKill x q
   obtain ⟨x, rfl⟩ := exists_nsmul_preimage (m := 8) (by decide) x

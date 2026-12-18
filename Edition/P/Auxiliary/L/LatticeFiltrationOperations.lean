@@ -1,7 +1,7 @@
 /- Reading edition
 Defines constants, indicators, translations, scaling, truncation, discretization, maps and
-sums of lattice filtrations, and proves step formulas, dense comparison and finite range
-representation.
+sums of lattice filtrations. MonotoneWithLinearGrowth allows reparametrization by φ with |φ
+a| ≤ C (1 + |a|). Proves step formulas, dense comparison and finite range representation.
 -/
 
 module
@@ -22,52 +22,52 @@ namespace Filtration2
 variable {L : Type*} [CompleteValuedLattice L]
 
 theorem valid_const (c : ℝ) : IsFiltration (L := L) fun a => if a ≤ c then ⊤ else ⊥ := FiltrationCriteria.valid_const c
-def const (c : ℝ) : Filtration2 L := of_dist_le2 (fun a => if a ≤ c then ⊤ else ⊥) (valid_const c)
+def const (c : ℝ) : Filtration2 L := ofIsFiltration (fun a => if a ≤ c then ⊤ else ⊥) (valid_const c)
 theorem valid_indicator (S : L) : IsFiltration fun a : ℝ => if a ≤ 0 then ⊤ else if a ≤ 1 then S else ⊥ :=
   FiltrationCriteria.valid_indicator S
-def indicator2 (S : L) : Filtration2 L := of_dist_le2 (fun a => if a ≤ 0 then ⊤ else if a ≤ 1 then S else ⊥) (valid_indicator S)
+def indicator2 (S : L) : Filtration2 L := ofIsFiltration (fun a => if a ≤ 0 then ⊤ else if a ≤ 1 then S else ⊥) (valid_indicator S)
 theorem valid_translate (x : Filtration2 L) (c : ℝ) : IsFiltration fun a => x.step (a - c) := FiltrationCriteria.valid_translate x c
-def translate2 (x : Filtration2 L) (c : ℝ) : Filtration2 L := of_dist_le2 (fun a => x.step (a - c)) (valid_translate x c)
+def translate2 (x : Filtration2 L) (c : ℝ) : Filtration2 L := ofIsFiltration (fun a => x.step (a - c)) (valid_translate x c)
 theorem valid_scale (t : ℝ≥0) (x : Filtration2 L) :
     IsFiltration fun a => if t = 0 then (const 0 : Filtration2 L).step a else x.step (a / t) := by
   by_cases ht : t = 0
   · simpa only [ht, ite_true] using (const 0 : Filtration2 L).isFiltration_step
   · simpa only [ht, ite_false] using FiltrationCriteria.valid_dilate x (NNReal.coe_pos.2 (pos_iff_ne_zero.2 ht))
-def scale_transfer_props (t : ℝ≥0) (x : Filtration2 L) : Filtration2 L :=
-  of_dist_le2 (fun a => if t = 0 then (const 0 : Filtration2 L).step a else x.step (a / t)) (valid_scale t x)
+def scaleFiltration (t : ℝ≥0) (x : Filtration2 L) : Filtration2 L :=
+  ofIsFiltration (fun a => if t = 0 then (const 0 : Filtration2 L).step a else x.step (a / t)) (valid_scale t x)
 theorem valid_truncate (A : ℝ≥0) (x : Filtration2 L) :
     IsFiltration fun a => if a ≤ -A then ⊤ else if a ≤ A then x.step a else ⊥ := FiltrationCriteria.valid_truncate A x
 def truncate2 (A : ℝ≥0) (x : Filtration2 L) : Filtration2 L :=
-  of_dist_le2 (fun a => if a ≤ -A then ⊤ else if a ≤ A then x.step a else ⊥) (valid_truncate A x)
+  ofIsFiltration (fun a => if a ≤ -A then ⊤ else if a ≤ A then x.step a else ⊥) (valid_truncate A x)
 theorem valid_discretize (δ θ : ℝ) (hδ : 0 < δ) (x : Filtration2 L) : IsFiltration fun a => x.step (θ + δ * ⌈(a - θ) / δ⌉) :=
   FiltrationCriteria.valid_discretize θ hδ x
 def discretize (δ θ : ℝ) (hδ : 0 < δ) (x : Filtration2 L) : Filtration2 L :=
-  of_dist_le2 (fun a => x.step (θ + δ * ⌈(a - θ) / δ⌉)) (valid_discretize δ θ hδ x)
-theorem valid_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
+  ofIsFiltration (fun a => x.step (θ + δ * ⌈(a - θ) / δ⌉)) (valid_discretize δ θ hδ x)
+theorem valid_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hValEq : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
     (x : Filtration2 L) : IsFiltration fun a => f (x.step a) :=
-  FiltrationCriteria.valid_map_bounded f.mono (C := 1) (fun a b _ => by rw [hWitness, hWitness, one_mul]) ht
-    (CompleteValuedLattice.eq_bot_of_val_nonpos (by rw [hWitness, CompleteValuedLattice.val_bot])) x
-def map2 {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤) (x : Filtration2 L) :
-    Filtration2 L' := of_dist_le2 (fun a => f (x.step a)) (valid_map f hWitness ht x)
+  FiltrationCriteria.valid_map_bounded f.mono (C := 1) (fun a b _ => by rw [hValEq, hValEq, one_mul]) ht
+    (CompleteValuedLattice.eq_bot_of_val_nonpos (by rw [hValEq, CompleteValuedLattice.val_bot])) x
+def map2 {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hValEq : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤) (x : Filtration2 L) :
+    Filtration2 L' := ofIsFiltration (fun a => f (x.step a)) (valid_map f hValEq ht x)
 theorem valid_map_bounded {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C : ℝ)
     (hWitness : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ C * (val a - val b)) (ht : f ⊤ = ⊤) (hb : f ⊥ = ⊥) (x : Filtration2 L) :
     IsFiltration fun a => f (x.step a) := FiltrationCriteria.valid_map_bounded f.mono hWitness ht hb x
 def mapBounded {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C : ℝ)
     (hWitness : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ C * (val a - val b)) (ht : f ⊤ = ⊤) (hb : f ⊥ = ⊥) (x : Filtration2 L) :
-    Filtration2 L' := of_dist_le2 (fun a => f (x.step a)) (valid_map_bounded f C hWitness ht hb x)
+    Filtration2 L' := ofIsFiltration (fun a => f (x.step a)) (valid_map_bounded f C hWitness ht hb x)
 theorem valid_sum (x y : Filtration2 L) :
     IsFiltration fun c => ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a) := FiltrationCriteria.valid_sum x y
-def sum2 (x y : Filtration2 L) : Filtration2 L := of_dist_le2 (fun c => ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a)) (valid_sum x y)
-structure FrobeniusData (φ : ℝ → ℝ) : Prop where
+def sum2 (x y : Filtration2 L) : Filtration2 L := ofIsFiltration (fun c => ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a)) (valid_sum x y)
+structure MonotoneWithLinearGrowth (φ : ℝ → ℝ) : Prop where
   mono : Monotone φ
-  card_weightLevel_sqrt_growth : ∃ C, ∀ a, |φ a| ≤ C * (1 + |a|)
-theorem levelSets_lp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : IsFiltration fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b :=
-  h.card_weightLevel_sqrt_growth.elim fun _ hC => FiltrationCriteria.levelSets_lp h.mono hC x
-def comp (φ : ℝ → ℝ) (h : FrobeniusData φ) (x : Filtration2 L) : Filtration2 L := of_dist_le2 (fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b) (levelSets_lp h x)
+  linear_growth : ∃ C, ∀ a, |φ a| ≤ C * (1 + |a|)
+theorem valid_comp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : IsFiltration fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b :=
+  h.linear_growth.elim fun _ hC => FiltrationCriteria.valid_comp h.mono hC x
+def comp (φ : ℝ → ℝ) (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : Filtration2 L := ofIsFiltration (fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b) (valid_comp h x)
 theorem valid_finite_sup {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h : ⨆ i ∈ s, S i = ⊤) :
     IsFiltration fun a => ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i := FiltrationCriteria.valid_finite_sup s S β h
 def join2 {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h : ⨆ i ∈ s, S i = ⊤) : Filtration2 L :=
-  of_dist_le2 (fun a => ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i) (valid_finite_sup s S β h)
+  ofIsFiltration (fun a => ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i) (valid_finite_sup s S β h)
 theorem valid_sup (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊔ y.step a := FiltrationCriteria.valid_sup x y
 theorem valid_inf (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊓ y.step a := FiltrationCriteria.valid_inf x y
 instance : Lattice (Filtration2 L) where
@@ -75,8 +75,8 @@ instance : Lattice (Filtration2 L) where
   le_refl _ _ := le_rfl
   le_trans _ _ _ h h' a := (h a).trans (h' a)
   le_antisymm _ _ h h' := Filtration2.ext (funext fun a => (h a).antisymm (h' a))
-  sup x y := of_dist_le2 _ (valid_sup x y)
-  inf x y := of_dist_le2 _ (valid_inf x y)
+  sup x y := ofIsFiltration _ (valid_sup x y)
+  inf x y := ofIsFiltration _ (valid_inf x y)
   le_sup_left _ _ _ := le_sup_left
   le_sup_right _ _ _ := le_sup_right
   sup_le _ _ _ h h' a := sup_le (h a) (h' a)
@@ -92,7 +92,7 @@ theorem interval_projection_val_sub_le (b a : L) [Fact (b ≤ a)] (S T : L) (h :
   rw [ValuedLattice.valDist_of_le h, ValuedLattice.valDist_of_le (sup_le_sup_right (inf_le_inf_right a h) b)] at hInfComparison
   change val (S ⊓ a ⊔ b) - val b - (val (T ⊓ a ⊔ b) - val b) ≤ _
   linarith
-def upper_companion (b a : L) [h : Fact (b ≤ a)] (x : Filtration2 L) : Filtration2 (Set.Icc b a) :=
+def restrictInterval (b a : L) [h : Fact (b ≤ a)] (x : Filtration2 L) : Filtration2 (Set.Icc b a) :=
   mapBounded (intervalProjection b a) 1 (interval_projection_val_sub_le b a)
     (Subtype.ext (show ⊤ ⊓ a ⊔ b = a by rw [top_inf_eq, sup_eq_left.2 h.out]))
     (Subtype.ext (show ⊥ ⊓ a ⊔ b = b by rw [bot_inf_eq, bot_sup_eq])) x
@@ -101,15 +101,15 @@ theorem step_const (c a : ℝ) : (const c : Filtration2 L).step a = if a ≤ c t
 theorem step_indicator (S : L) (a : ℝ) : (indicator2 S).step a = if a ≤ 0 then ⊤ else if a ≤ 1 then S else ⊥ := rfl
 @[simp] theorem step_translate (x : Filtration2 L) (c a : ℝ) : (x.translate2 c).step a = x.step (a - c) := rfl
 theorem step_scale (t : ℝ≥0) (x : Filtration2 L) (a : ℝ) :
-    (scale_transfer_props t x).step a = if t = 0 then (const 0 : Filtration2 L).step a else x.step (a / t) := rfl
-theorem step_scale_of_ne_zero {t : ℝ≥0} (ht : t ≠ 0) (x : Filtration2 L) (a : ℝ) : (scale_transfer_props t x).step a = x.step (a / t) :=
+    (scaleFiltration t x).step a = if t = 0 then (const 0 : Filtration2 L).step a else x.step (a / t) := rfl
+theorem step_scale_of_ne_zero {t : ℝ≥0} (ht : t ≠ 0) (x : Filtration2 L) (a : ℝ) : (scaleFiltration t x).step a = x.step (a / t) :=
   ite_eq_right ht
 theorem step_truncate (A : ℝ≥0) (x : Filtration2 L) (a : ℝ) :
     (truncate2 A x).step a = if a ≤ -A then ⊤ else if a ≤ A then x.step a else ⊥ := rfl
 @[simp] theorem step_discretize (δ θ : ℝ) (hδ : 0 < δ) (x : Filtration2 L) (a : ℝ) :
     (discretize δ θ hδ x).step a = x.step (θ + δ * ⌈(a - θ) / δ⌉) := rfl
-@[simp] theorem step_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (x : Filtration2 L) (a : ℝ) :
-    (map2 f hWitness ht x).step a = f (x.step a) := rfl
+@[simp] theorem step_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hValEq) (ht) (x : Filtration2 L) (a : ℝ) :
+    (map2 f hValEq ht x).step a = f (x.step a) := rfl
 theorem step_const_of_le {c a : ℝ} (h : a ≤ c) : (const c : Filtration2 L).step a = ⊤ := ite_eq_left h
 theorem step_const_of_lt {c a : ℝ} (h : c < a) : (const c : Filtration2 L).step a = ⊥ := ite_eq_right h.not_ge
 theorem step_indicator_of_nonpos (S : L) {a : ℝ} (h : a ≤ 0) : (indicator2 S).step a = ⊤ := ite_eq_left h
@@ -120,17 +120,17 @@ theorem step_indicator_of_one_lt (S : L) {a : ℝ} (h : 1 < a) : (indicator2 S).
 @[simp] theorem translate_zero (x : Filtration2 L) : x.translate2 0 = x := by ext a; simp
 theorem translate2_translate2 (x : Filtration2 L) (c d : ℝ) : (x.translate2 c).translate2 d = x.translate2 (c + d) := by
   ext a; simp only [step_translate]; congr 1; ring
-@[simp] theorem step_map_bounded {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C hWitness ht hb) (x : Filtration2 L) (a : ℝ) :
-    (mapBounded f C hWitness ht hb x).step a = f (x.step a) := rfl
+@[simp] theorem step_map_bounded {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C hValLip ht hb) (x : Filtration2 L) (a : ℝ) :
+    (mapBounded f C hValLip ht hb x).step a = f (x.step a) := rfl
 theorem step_sum (x y : Filtration2 L) (c : ℝ) :
     (sum2 x y).step c = ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a) := rfl
-theorem step_comp (φ : ℝ → ℝ) (h : FrobeniusData φ) (x : Filtration2 L) (a : ℝ) :
+theorem step_comp (φ : ℝ → ℝ) (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) (a : ℝ) :
     (comp φ h x).step a = ⨆ b ∈ {b | a ≤ φ b}, x.step b := rfl
 theorem step_finite_sup {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h) (a : ℝ) :
     (join2 s S β h).step a = ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i := rfl
 @[simp] theorem step_sup (x y : Filtration2 L) (a : ℝ) : (x ⊔ y).step a = x.step a ⊔ y.step a := rfl
 @[simp] theorem step_inf (x y : Filtration2 L) (a : ℝ) : (x ⊓ y).step a = x.step a ⊓ y.step a := rfl
-theorem coe_step_restrict (b a : L) [Fact (b ≤ a)] (x : Filtration2 L) (c : ℝ) : ((upper_companion b a x).step c).1 = x.step c ⊓ a ⊔ b := rfl
+theorem coe_step_restrict (b a : L) [Fact (b ≤ a)] (x : Filtration2 L) (c : ℝ) : ((restrictInterval b a x).step c).1 = x.step c ⊓ a ⊔ b := rfl
 theorem ext_of_dense {x y : Filtration2 L} {D : Set ℝ} (hD : Dense D) (h : ∀ a ∈ D, x.step a = y.step a) : x = y :=
   Filtration2.ext (funext fun a => le_antisymm (FiltrationCriteria.step_le_of_dense hD (fun b hb => (h b hb).le) a)
     (FiltrationCriteria.step_le_of_dense hD (fun b hb => (h b hb).ge) a))
@@ -140,17 +140,17 @@ theorem exists_finite_step_representation {x : Filtration2 L} (hx : (Set.range x
     StrictMono β ∧ x.step (β 0) = ⊤ ∧ ∀ a, x.step a = ⨆ i, ⨆ _ : a ≤ β i, x.step (β i) :=
   FiltrationCriteria.exists_finite_step_representation hx
 section MonotoneMap
-variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
-include hWitness in
-theorem map_bot_of_val_eq : f ⊥ = ⊥ := CompleteValuedLattice.eq_bot_of_val_nonpos (by rw [hWitness, CompleteValuedLattice.val_bot])
-theorem map_const2 (c : ℝ) : map2 f hWitness ht (const c) = const c := by
-  ext a; simp only [step_map, step_const, apply_ite f, ht, map_bot_of_val_eq f hWitness]
-theorem map_indicator (S : L) : map2 f hWitness ht (indicator2 S) = indicator2 (f S) := by
-  ext a; simp only [step_map, step_indicator, apply_ite f, ht, map_bot_of_val_eq f hWitness]
-theorem map_scale (t : ℝ≥0) (x : Filtration2 L) : map2 f hWitness ht (scale_transfer_props t x) = scale_transfer_props t (map2 f hWitness ht x) := by
-  ext a; simp only [step_map, step_scale, step_const, apply_ite f, ht, map_bot_of_val_eq f hWitness]
-theorem map_truncate (A : ℝ≥0) (x : Filtration2 L) : map2 f hWitness ht (truncate2 A x) = truncate2 A (map2 f hWitness ht x) := by
-  ext a; simp only [step_map, step_truncate, apply_ite f, ht, map_bot_of_val_eq f hWitness]
+variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hValEq : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
+include hValEq in
+theorem map_bot_of_val_eq : f ⊥ = ⊥ := CompleteValuedLattice.eq_bot_of_val_nonpos (by rw [hValEq, CompleteValuedLattice.val_bot])
+theorem map_const2 (c : ℝ) : map2 f hValEq ht (const c) = const c := by
+  ext a; simp only [step_map, step_const, apply_ite f, ht, map_bot_of_val_eq f hValEq]
+theorem map_indicator (S : L) : map2 f hValEq ht (indicator2 S) = indicator2 (f S) := by
+  ext a; simp only [step_map, step_indicator, apply_ite f, ht, map_bot_of_val_eq f hValEq]
+theorem map_scale (t : ℝ≥0) (x : Filtration2 L) : map2 f hValEq ht (scaleFiltration t x) = scaleFiltration t (map2 f hValEq ht x) := by
+  ext a; simp only [step_map, step_scale, step_const, apply_ite f, ht, map_bot_of_val_eq f hValEq]
+theorem map_truncate (A : ℝ≥0) (x : Filtration2 L) : map2 f hValEq ht (truncate2 A x) = truncate2 A (map2 f hValEq ht x) := by
+  ext a; simp only [step_map, step_truncate, apply_ite f, ht, map_bot_of_val_eq f hValEq]
 end MonotoneMap
 end Filtration2
 

@@ -57,7 +57,7 @@ theorem tendsto_scaled_norm (hx : Filtration2.uniformlyApproximableAlong 𝒰 x)
   (U.isUltraproductFiltration_limit hx).tendsto_scaled_norm
 theorem tendsto_degree_ultraproduct (hx : Filtration2.uniformlyApproximableAlong 𝒰 x) : Tendsto (fun i => (x i).mean2) 𝒰 (𝓝 (U.ultralimitFiltration x).mean2) :=
   (U.isUltraproductFiltration_limit hx).tendsto_degree_ultraproduct
-theorem _root_.AuxiliaryTheory.Filtration2.uniformlyApproximableAlong.of_abs_le (A : ℝ≥0)
+theorem _root_.AuxiliaryTheory.Filtration2.uniformlyApproximableAlong.of_eventually_truncate_eq (A : ℝ≥0)
     (h : ∀ᶠ i in (𝒰 : Filter I), (x i).truncate2 A = x i) : Filtration2.uniformlyApproximableAlong 𝒰 x :=
   fun ε hε => ⟨A, h.mono fun i hi => by rw [hi, dist_self]; exact hε.le⟩
 theorem _root_.AuxiliaryTheory.Filtration2.uniformlyApproximableAlong.of_uniform_approx

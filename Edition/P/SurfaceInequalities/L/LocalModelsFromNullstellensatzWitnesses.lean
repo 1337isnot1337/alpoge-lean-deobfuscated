@@ -1,7 +1,7 @@
 /- Reading edition
-Produces residue maps with controlled local models from Nullstellensatz witnesses and
-transfers dualising derivations along ring isomorphisms. Every prime of a ring is also
-killed by a map to an algebraically closed field.
+Transfer étale hypersurface charts and smooth or nodal fibre charts along residue
+maps. For a proper flat curve model with the specified generic fibre and base-change
+data, smooth or nodal geometric fibres give an affine chart around every point.
 -/
 
 import P.SurfaceInequalities.L.LocalNodalOrSmoothApproximation
@@ -9,7 +9,7 @@ import P.SurfaceInequalities.E.EtaleLocalNodeAndReducedness
 import P.SurfaceInequalities.C.ChartDifferentialsOnIntegralModels
 
 noncomputable section
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 open CategoryTheory AlgebraicGeometry SmoothCurveData Limits MvPolynomial
 open scoped TensorProduct
 set_option linter.unusedSectionVars false
@@ -143,4 +143,4 @@ theorem toImportedCharts (hBaseChange23 : GaloisBasis) (hp : IsPullback i C.hom 
     δ d1 d2
   exact ⟨𝒳.basicOpen g, δ', hyg, ⊤, le_top, hU.basicOpen g, isAffineOpen_top _, δ', fun _ => rfl, d3, hTransfer⟩
 
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

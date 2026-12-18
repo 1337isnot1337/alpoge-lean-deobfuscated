@@ -1,7 +1,7 @@
 /- Reading edition
-Shows monic polynomials over L⟦t⟧ with suitably nonvanishing coefficient data split into
-linear factors with distinct constant terms. Also defines log-ratio root bounds and
-congruence statements, then assembles the inductive degree steps into root bounds.
+Over an algebraically closed field of characteristic zero, use root lifting and companion
+matrices to factor monic polynomials over power series under the stated hypotheses.
+Roots with the same constant term coincide. Derive the inductive root estimates.
 -/
 
 import P.Arithmetic.T.TangentHeightAndRootInvariantStatements

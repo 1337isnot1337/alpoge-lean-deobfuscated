@@ -11,7 +11,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -31,9 +31,9 @@ theorem mem_of_bounded_generators {m n W : Type} [AddCommGroup W] [Module ℚ W]
 theorem Frame2.row_span_bound_conjugate_split_lie (F : Frame2) {𝔨 : Lie g} {B : Submodule ℚ (MixedShimura2.IsPowerProductForm g r ℚ)} (hGen17 : IsSplitGadget 𝔨 B (scaledPairSpan B)) {V : MixedShimura2.IsPowerProductForm g r ℚ}
     {N P : ℕ} (hPos13 : 0 < N) (hP : 2 ≤ P) (hn : Fintype.card (SymplecticIndex g) ≤ P) (hN : 2 * N * N ≤ P) (hV : HasBoundedIntegralEntries (P ^ 1) V)
     (s1 : SpannedByBounded 𝔨.toSubmodule N) (s2 : SpannedByBounded B N) {𝔫 : Lie (g + r)}
-    (c : Siegel2.HasBoundedDuplicationModel (group_compatibility_of_lifts 1 ((N : ℚ)⁻¹ • V) 0) (MixedShimura2.mk false 𝔨 B (scaledPairSpan B)) 𝔫) : SpannedByBounded 𝔫.toSubmodule (P ^ 10) := by
-  obtain ⟨-, d, hDen5, -⟩ := F.hStepAux5 ((N : ℚ)⁻¹ • V) (c := 0) isSymm_zero
-  generalize group_compatibility_of_lifts 1 ((N : ℚ)⁻¹ • V) 0 = α at c d hDen5
+    (c : Siegel2.HasBoundedDuplicationModel (jacobiBlockMatrix 1 ((N : ℚ)⁻¹ • V) 0) (MixedShimura2.mk false 𝔨 B (scaledPairSpan B)) 𝔫) : SpannedByBounded 𝔫.toSubmodule (P ^ 10) := by
+  obtain ⟨-, d, hDen5, -⟩ := F.unipotent_lift_conj_and_siegel_action ((N : ℚ)⁻¹ • V) (c := 0) isSymm_zero
+  generalize jacobiBlockMatrix 1 ((N : ℚ)⁻¹ • V) 0 = α at c d hDen5
   obtain ⟨K, hK⟩ : ∃ K : Submodule ℚ (MatrixFamily g ℚ × MixedShimura2.IsPowerProductForm g r ℚ × ReducedFourVertexData r ℚ), ∀ a v S, (a, v, S) ∈ K ↔
       α * toSubmodule2 0 a v S * α⁻¹ ∈ Submodule.span ℚ {A | A ∈ 𝔫.toSubmodule ∧ HasBoundedIntegralEntries (P ^ 10) A} :=
     ⟨Submodule.comap (LinearMap.mulRight ℚ α⁻¹ ∘ₗ LinearMap.mulLeft ℚ α ∘ₗ F.frameLinearMap g r) _, fun _ _ _ => Submodule.mem_comap⟩
@@ -79,8 +79,8 @@ theorem Frame2.row_span_bound_conjugate_split_lie (F : Frame2) {𝔨 : Lie g} {B
 theorem Frame2.cut_out_of_split_gadget (F : Frame2) (locUnif : LocalUniformization) (hAdmissible42 : UnipotentDecompositionStatement) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) {𝔲 : Sub r} (u : depth4 𝔲) {𝔨 : Lie g}
     {B : Submodule ℚ (MixedShimura2.IsPowerProductForm g r ℚ)} (hGen17 : IsSplitGadget 𝔨 B (scaledPairSpan B)) {ε : MatrixFamily g ℝ} (e2 : εᵀ * J (Fin g) ℝ = J (Fin g) ℝ * ε)
     (k1_2 : ∀ Y ∈ project2 𝔨, ε * Y = Y) (k2 : ∀ b ∈ baseChangeSubmodule ℝ B, ε * b = b) (hLower8 : ∀ b ∈ B, toSubmodule2 0 0 b 0 ∈ specialHull (symmetricSpan r) T)
-    (hMem89 : ε * hcLe2 (tau2 T) ∈ project2 𝔨) (hWitness : ε * lowerUnit T ∈ baseChangeSubmodule ℝ B) (hWidthBound : Siegel2.scheme_bound_of_auxiliary_inputs 𝔨 (tau2 T) ⊆ Siegel2.scheme_bound_of_auxiliary_inputs (Siegel2.partner (tau2 T)) (tau2 T))
-    (hMNonneg24 : ∃ τ' ∈ Siegel2.scheme_bound_of_auxiliary_inputs 𝔨 (tau2 T), τ' ≠ tau2 T) : IsStrictHullCandidate 𝔲 (MixedShimura2.mk false 𝔨 B (scaledPairSpan B)) T := by
+    (hMem89 : ε * hcLe2 (tau2 T) ∈ project2 𝔨) (hWitness : ε * lowerUnit T ∈ baseChangeSubmodule ℝ B) (hWidthBound : Siegel2.lieLocus 𝔨 (tau2 T) ⊆ Siegel2.lieLocus (Siegel2.partner (tau2 T)) (tau2 T))
+    (hMNonneg24 : ∃ τ' ∈ Siegel2.lieLocus 𝔨 (tau2 T), τ' ≠ tau2 T) : IsStrictHullCandidate 𝔲 (MixedShimura2.mk false 𝔨 B (scaledPairSpan B)) T := by
   have cm : ∀ Y, IsInfinitesimallySymplectic Y → IsInfinitesimallySymplectic (ε * Y) → Y * ε = ε * Y := fun Y a b => by
     unfold IsInfinitesimallySymplectic at a b
     rw [transpose_mul] at b
@@ -130,7 +130,7 @@ theorem small_sub_special_holds (F : Frame2) (locUnif : LocalUniformization) (hA
   have hGen17 : IsSplitGadget 𝔨 B (scaledPairSpan B) := ⟨sk, fun S hS => symmetricSpan_isSymm S (Submodule.span_mono (by
       rintro _ ⟨b, -, b', -, rfl⟩; exact ((F.m1 g r).1 ℚ 0 0 0 0 0 b b' 0 0).2.2.2.1) hS),
     fun a ha => (k1_2 a ha).2, fun b hb b' hb' => Submodule.subset_span ⟨b, hb, b', hb', rfl⟩⟩
-  obtain ⟨p, d, hDen5, hSpec⟩ := F.hStepAux5 ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
+  obtain ⟨p, d, hDen5, hSpec⟩ := F.unipotent_lift_conj_and_siegel_action ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
   obtain ⟨t1, t2, hT1T2, hZilberPink⟩ := hSpec T₁ m
   obtain ⟨𝔫, c1⟩ := exists_conj_lie d (MixedShimura2.mk false 𝔨 B (scaledPairSpan B))
   obtain ⟨witness, c2⟩ := exists_conjugate_lie2 γ⁻¹ 𝔫

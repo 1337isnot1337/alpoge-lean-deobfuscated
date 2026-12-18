@@ -1,6 +1,9 @@
 /- Reading edition
-Defines a size condition for derivation frames using algebraically independent parameters,
-field generators, a cardinality bound and algebraic size bounds.
+Defines BoundedFieldSetup, a proposition packaging a derivation frame X with
+parameters y, c, and w and a bound g: y is algebraically independent over ℚ,
+c generates X.κ, c together with w generates ⊤, the numbers of parameters plus
+X.s are at most g, and every c j, w l, and X.T i has algebraic size at most g
+relative to y.
 -/
 
 import P.Vojta.I.ImportedModelAndStateSizeBounds

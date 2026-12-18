@@ -26,7 +26,7 @@ theorem up {R S K : Type} [CommRing R] [CommRing S] [CommRing K] [Algebra R K] [
     (a : IsAlgebraic A y) : IsAlgebraic B y :=
   a.ringHom_of_comp_eq (Subring.inclusion (S := A.toSubring) (T := B.toSubring) h) (RingHom.id K) (Subring.inclusion_injective _) rfl
 
-theorem left_independent_input_proof {k K α β : Type} [Field k] [Field K] [Algebra k K] [Fintype α] [Fintype β] {R : Subalgebra k K} {f : α → K} {g : β → K} (hf : LinearIndependent k f) (hfMem23 : ∀ a, f a ∈ R)
+theorem card_mul_card_le_finrank_of_linearIndependent_mul {k K α β : Type} [Field k] [Field K] [Algebra k K] [Fintype α] [Fintype β] {R : Subalgebra k K} {f : α → K} {g : β → K} (hf : LinearIndependent k f) (hfMem23 : ∀ a, f a ∈ R)
     (hg : LinearIndependent R g) {V : Submodule k K} (fg : V.FG) {c : K} (c0 : c ≠ 0) (m : ∀ a b, c * (f a * g b) ∈ V) : Fintype.card α * Fintype.card β ≤ finrank k V := by
   have hLinIndR : LinearIndependent k fun a => (⟨f a, hfMem23 a⟩ : R) := LinearIndependent.of_comp R.val.toLinearMap hf
   have hLinIndProd : LinearIndependent k fun p : α × β => f p.1 * g p.2 := linearIndependent_smul hLinIndR hg
@@ -59,7 +59,7 @@ theorem exists_independent_subset_of_dependent {k K ι : Type} [Field k] [Field 
       exact_mod_cast (by omega))).1.comp Sum.inl Sum.inl_injective
   exact ⟨R, m, _, y, lR, yx, hY.1, by omega, hCountLe⟩
 
-theorem normalize_with_positions {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n s t : ℕ} (x : ι → K) (top : IntermediateField.adjoin k (range x) = ⊤) (hTrdeg12 : Algebra.trdeg k K = n)
+theorem exists_relation_totalDegree_le_of_not_algebraicIndependent {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n s t : ℕ} (x : ι → K) (top : IntermediateField.adjoin k (range x) = ⊤) (hTrdeg12 : Algebra.trdeg k K = n)
     (H : ∀ b > 0, ∃ (V : Submodule k K) (c : K), c ≠ 0 ∧ V.FG ∧ finrank k V ≤ (s * b) ^ n ∧ ∀ (τ : Type) [Fintype τ] (w : τ → K) (a : τ → ℕ),
       (∀ i, w i ∈ Submodule.span k (range x)) → ∑ i, a i ≤ b → c * ∏ i, w i ^ a i ∈ V) (l : Fin t → K) (hl : ∀ i, l i ∈ Submodule.span k (range x))
     (dep : ¬ AlgebraicIndependent k l) : ∃ A ≠ (0 : MvPolynomial (Fin t) k), A.totalDegree ≤ (n + 1) * ((s * (n + 1)) ^ n + 1) ∧ aeval l A = 0 := by
@@ -73,7 +73,7 @@ theorem normalize_with_positions {k K ι : Type} [Field k] [Field K] [Algebra k 
     N (rename (Fin.castLE hr.2) A) (fun q => hNot (rename_injective _ (Fin.castLE_injective _) (q.trans (map_zero _).symm)))
       ((totalDegree_rename_le _ _).trans (d.trans (Nat.mul_le_mul_right _ (by rw [Fintype.card_fin]; omega)))) (by rwa [aeval_rename])
   obtain ⟨V, c, c0, fg, fr, mem⟩ := H ((n + 1) * e) (by rw [he]; positivity)
-  have := (left_independent_input_proof i0 (fun _ => prod_mem fun i _ => pow_mem (lR _) _) (box y e fun A _ z => hY.eq_zero_of_aeval_eq_zero A z) fg c0 fun p q => by
+  have := (card_mul_card_le_finrank_of_linearIndependent_mul i0 (fun _ => prod_mem fun i _ => pow_mem (lR _) _) (box y e fun A _ z => hY.eq_zero_of_aeval_eq_zero A z) fg c0 fun p q => by
     have := mem (Fin r ⊕ Fin m) (Sum.elim (l ∘ Fin.castLE hr.2) y) (Sum.elim (fun i => p i) fun i => q i)
       (Sum.rec (fun i => hl _) fun i => Submodule.subset_span (yx i)) ((Finset.sum_le_card_nsmul _ _ e fun i _ => by
         rcases i with i | i

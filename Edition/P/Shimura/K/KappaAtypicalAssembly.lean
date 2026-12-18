@@ -12,7 +12,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F SpecialPointSystem MvPolynomial Module Matrix
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 theorem _root_.MixedCoordinateModels.refinement_of_inputs {level8 : ℕ} (lb : MixedCoordinateModels.OptimalSubvarietyHypotheses2 level8) (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (y₀ : AuxiliaryConstructionInputs) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (minorDet3 : LiftDimensionFormula) (sg : ProductModelCriterion) (normExponent : MixedCoordinateModels.ProductModelAndOrbitCriterion level8) (isAlgebraic_of_galois_equivariant : SpecialThetaRatiosAlgebraic) (rel : MixedCoordinateModels.ProductCorrespondenceClosedOverField level8)
     (w0 : MixedCoordinateModels.FamilyCriterionAndCountableCover level8) (al : MixedCoordinateModels.SliceSubvarietyAndDimension level8) : MixedCoordinateModels.SliceCorrespondenceWithDimension level8 := by
@@ -52,7 +52,7 @@ theorem _root_.MixedCoordinateModels.refinement_of_inputs {level8 : ℕ} (lb : M
     rw [MixedShimura3.L.mixed_dim_eq_kernel_add_projected a n.1.2.1, MixedShimura3.L.mixed_dim_eq_kernel_add_projected a n.1.2.1]; omega
   let b' : LayeredIndex g M := ⟨b.r, hAmbient, hNonempty, b.B.up h⟩
   let R := fun (p : b.B.P b.r) (p' : (b.B.up h).P b.r) => p ∈ b.B.X b.r ∧ p' ∈ (b.B.up h).X b.r ∧
-    ∃ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, BoxRow l subalgebra (v *ᵥ t₀) x x'
+    ∃ x ∈ levelOrbit M {p}, ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'}, BoxRow l subalgebra (v *ᵥ t₀) x x'
   have cl : Closed2 (b.B.X b.r ×ˢ (b.B.up h).X b.r) (formsOver (fun x (i : _ × _) => b.θ S x.1 i.1 * b'.θ S x.2 i.2) AlgNumbers) {p | R p.1 p.2} := by
     obtain ⟨𝔥, hCartan⟩ := (a.l.orbitEquiv g b.r g b.r).2.2.2 (𝔭 ⊓ l.1.normalizer) l.1 subalgebra (fun A h => (p1 A).1 h.1) s.le.1 s.le.2.1 s.le.2.2.1
     obtain ⟨G, g1, g2⟩ := exists_sub_pullback_condition (f' := (e₂ ∘ .inr) ∘ (e' ∘ .inr)) (left_projection_preserves_bracket h₂)
@@ -80,12 +80,12 @@ theorem _root_.MixedCoordinateModels.refinement_of_inputs {level8 : ℕ} (lb : M
     exact Set.ext fun p => and_assoc.symm
   have hClosed := ((sg _ _ _ _ _ _ _ _ _ _ (f b).model (f b').model).2 AlgNumbers _ fun p q => ⟨q.1, q.2.1⟩).1 cl
   have ad := fun (b : LayeredIndex g M) x hx => ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm x hx).1
-  have hFiber : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, x ∈ b.B.X b.r ∧ (f b).toFamily2.sd p + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := by
+  have hFiber : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, x ∈ b.B.X b.r ∧ (f b).toFamily2.sd p + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := by
     rintro b p hp _ ⟨γ, c, δ, d, p₀, e, rfl⟩
     rw [show p₀ = p from e]
     obtain ⟨t1, -, t2⟩ := modular_action_preserves_canonical trace_mul_neg l1 b.𝒟.symm (MixedShimura2.fixes_low_of_mem_level_group a.l c) (roundedWeight_le_scaled x₀.lv _ h3 d) hp
     exact ⟨t1, (al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _) _ p (((l1 g b.r b.B).2 _ p).1 (ad b p hp)).1 le_sup_right).2.trans t2.symm⟩
-  have m768693 : ∀ p ∈ b.B.X b.r, ∀ p' ∈ (b.B.up h).X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∀ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, BoxRow l subalgebra (v *ᵥ t₀) x x' →
+  have hBoxRowSdEq : ∀ p ∈ b.B.X b.r, ∀ p' ∈ (b.B.up h).X b.r, ∀ x ∈ levelOrbit M {p}, ∀ x' ∈ levelOrbit (B := b.B.up h) M {p'}, BoxRow l subalgebra (v *ᵥ t₀) x x' →
       (f b').toFamily2.sd p' + hFinMod (l ⊓ specialHull b.𝔲 x) x = (f b).toFamily2.sd p + finrank ℚ b.𝔲 := fun p hp p' hp' x c x' d w => by
     have theta_mem_projective_cone := (minorDet3 g b.r b.B _ _ h l _ _ b.𝔲 _ _ x x' s u ((hIff _).1 w.1.1) w).1
     have y2 := (hFiber b p hp x c).2
@@ -135,7 +135,7 @@ theorem _root_.MixedCoordinateModels.refinement_of_inputs {level8 : ℕ} (lb : M
     rw [map_div₀]
     exact projectively_equivalent_trans c1.2.2 ⟨1, one_ne_zero, (one_smul _ _).symm⟩ c c₀
   · obtain ⟨hp, hp', x, c, x', d, w⟩ := r
-    have theta_mem_projective_cone := m768693 p hp p' hp' x c x' d w
+    have theta_mem_projective_cone := hBoxRowSdEq p hp p' hp' x c x' d w
     have y2 := (((L l x).2 w.1).2.2.2 _ ((L _ x).1 (ad b x (hFiber b p hp x c).1)).1).2.2.1
     have hDimSplit := hConst x w.1
     exact (by omega : ∀ s s' k u m m', s' + k = s + u → k ≤ m → m = m' → u ≤ m' → s ≤ s' + (m' - u)) _ _ _ _ _ _ theta_mem_projective_cone y2 hDimSplit hFinrankLe
@@ -162,11 +162,11 @@ theorem _root_.MixedCoordinateModels.refinement_of_inputs {level8 : ℕ} (lb : M
       exact (mul_eq_zero.1 ((ev w).symm.trans this)).resolve_left (pow_ne_zero _ (inv_ne_zero hk))
     have hAl := al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _)
     have hCastVal := (w0 b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _)).2
-    have hSameFiber : ∀ x z x', BoxRow l subalgebra (v *ᵥ t₀) x x' → BoxRow l subalgebra (v *ᵥ t₀) z x' → z ∈ scheme_bound_of_auxiliary_inputs l x := fun x z x' c d =>
+    have hSameFiber : ∀ x z x', BoxRow l subalgebra (v *ᵥ t₀) x x' → BoxRow l subalgebra (v *ᵥ t₀) z x' → z ∈ pairedLocus l x := fun x z x' c d =>
       ⟨⟨d.1.1.1, by simpa using sub_mem c.2.1.2 d.2.1.2⟩, d.1.2.1, by simpa using sub_mem c.2.2.2.1.2 d.2.2.2.1.2⟩
-    obtain ⟨_, ⟨x', d, x, w, rfl⟩, hMem⟩ := hCastVal _ {Z | ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, ∃ x, BoxRow l subalgebra (v *ᵥ t₀) x x' ∧ Z = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)} s0
+    obtain ⟨_, ⟨x', d, x, w, rfl⟩, hMem⟩ := hCastVal _ {Z | ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'}, ∃ x, BoxRow l subalgebra (v *ᵥ t₀) x x' ∧ Z = levelOrbit M (pairedLocus l x)} s0
       ((Set.countable_range fun q : Siegel2.SubFamily (g + b.r) × IntGL b.B.E.n =>
-        relfinrank_bounds_of_orbit_card M {x | BoxRow l subalgebra (v *ᵥ t₀) x (modularAction (B := b.B.up h) q.1 q.2 p')}).mono (by
+        levelOrbit M {x | BoxRow l subalgebra (v *ᵥ t₀) x (modularAction (B := b.B.up h) q.1 q.2 p')}).mono (by
           rintro _ ⟨_, ⟨γ, -, δ, -, p₀, e, rfl⟩, x, w, rfl⟩
           rw [show p₀ = p' from e] at w
           exact ⟨(γ, δ), congrArg _ (Set.ext fun z => ⟨hSameFiber x z _ w, w.move l1⟩)⟩))
@@ -177,7 +177,7 @@ theorem _root_.MixedCoordinateModels.refinement_of_inputs {level8 : ℕ} (lb : M
         exact ⟨_, ⟨x', d, x, q, rfl⟩, orbit_hull_mono (Set.singleton_subset_iff.2 ((L l x).2 q.1).1) o⟩
     obtain ⟨z, hOneLeZ2, dvd_of_hat_eq_zero, -, hScaled, hSpec⟩ := leftLeaf a x₀.lv trace_mul_neg l1 b.𝒟.symm h3 (fun l x u v => (hAl l x u v).1.1) (closed_set_dimension_axioms a.G (f b).toFamily2).empty hCastVal
       w.1 u r.1 s0 (MixedShimura2.mem_own_locus _ _ r.1) hMem (MixedShimura2.point_closure_subset_of_mem_closed (MixedShimura2.closed_of_coeff_set_subset hLeK (special_closure_closed (S := (f b).toFamily2) a.G r.1)) ((f b).spec.least p r.1).1.2)
-    have theta_mem_projective_cone := m768693 p r.1 p' r.2.1 z dvd_of_hat_eq_zero x' d (w.move l1 hOneLeZ2)
+    have theta_mem_projective_cone := hBoxRowSdEq p r.1 p' r.2.1 z dvd_of_hat_eq_zero x' d (w.move l1 hOneLeZ2)
     have y2 := (hAl _ z hScaled (le_inf u le_sup_right)).2
     have hDimSplit := mono (S := (f b).toFamily2) a.G hSpec
     have hTrans := (dim_locus_eq_trdeg (S := (f b).toFamily2) (K := K) a.G a.k r.1).trans (((a.k.hRK _ _ _ _ _ n0 n0).2.2.2 K K2).2 hAlgebraic)

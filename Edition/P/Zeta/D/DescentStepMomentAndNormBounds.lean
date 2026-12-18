@@ -1,7 +1,9 @@
 /- Reading edition
 Establishes uniform threshold bounds for every descent step, giving zero first moments,
 polynomial norm bounds, a distance bound to the basepoint, and a lower Gram bound between
-the step element and the partition element.
+the step element and the partition element. Warning: numbered field names such as
+`depth6`, `baseCoord7`, and `sizeBound3` carry no numeric value. Read them from their
+types.
 -/
 
 module
@@ -31,10 +33,10 @@ theorem step_moment_norm_gram_bounds : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, 
       dist (E.S.nu2 F.digitPartitionSum) ImportedChain.o ≤ E.g.β * E.Z ^ 6 ∧ -(E.sc.e * E.sc.T ^ 2) ≤ pairing2 F.B (partitionValue E.w.W F.X.V) := by
   obtain ⟨c₀, hc₀⟩ := norm_gather_sq_le (L := L)
   refine ⟨max c₀ 3, fun E hE F => ?_⟩
-  have hEReg : E.withinBounds c₀ := hE.mono (le_max_left _ _)
+  have hEWithinBounds : E.withinBounds c₀ := hE.mono (le_max_left _ _)
   have hcR : 3 ≤ E.depth6 := (le_max_right _ _).trans hE.1
-  have hZLower := E.hundred_le
-  have hOneLeZ : (1 : ℝ) ≤ E.Z := le_trans (by norm_num) hZLower
+  have hHundredLeZ := E.hundred_le
+  have hOneLeZ : (1 : ℝ) ≤ E.Z := le_trans (by norm_num) hHundredLeZ
   have hZPos : (0 : ℝ) < E.Z := lt_of_lt_of_le one_pos hOneLeZ
   have hZT : E.Z ^ 3 ≤ E.sc.T := (pow_le_pow_right₀ hOneLeZ (le_max_right c₀ 3)).trans hE.2.1
   have hBetaPos : 0 < E.g.β := E.g.betaPos
@@ -71,7 +73,7 @@ theorem step_moment_norm_gram_bounds : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, 
       F.initialSizeParams.2.2.2.1, F.initialSizeParams.2.2.2.2, hNondegX, rfl⟩
   have hBFirstMoment : F.B.mean2 = 0 := (E.indep.size _ _ hmem).1.1
   have hNormBLeZ : norm2 F.B ≤ E.Z :=
-    sq_le (normOf_nonneg _) hZPos.le (hc₀ E hEReg F.m (F.S.N 0) (E.weight3 F.v) (F.X.X 0) F.initialSizeParams hNondegX)
+    sq_le (normOf_nonneg _) hZPos.le (hc₀ E hEWithinBounds F.m (F.S.N 0) (E.weight3 F.v) (F.X.X 0) F.initialSizeParams hNondegX)
   have hP1 : (1 : ℝ) ≤ (E.P : ℝ) := by exact_mod_cast le_trans (by norm_num) E.primeBound
   have hCardMulLogPLeLogZ : (Fintype.card E.w.D : ℝ) * Real.log (E.P : ℝ) ≤ Real.log E.Z := by
     rw [← Real.log_pow]
@@ -131,11 +133,11 @@ theorem step_moment_norm_gram_bounds : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, 
           have e : E.Z ^ (2 * 2) = E.Z * E.Z ^ 3 := by ring
           have e2 : E.Z * (E.Z ^ 2 + 1) = E.Z ^ 3 + E.Z := by ring
           rw [e, e2]
-          nlinarith [mul_le_mul_of_nonneg_right hZLower (pow_nonneg hZPos.le 3)]
+          nlinarith [mul_le_mul_of_nonneg_right hHundredLeZ (pow_nonneg hZPos.le 3)]
   have hPartNormLeZSq : ∀ j, norm2 (partitionValue E.w.W (E.upper_companion (j + 1) F.X.baseCoord7)) ≤ E.Z ^ 2 := fun j => by
     have h : norm2 (partitionValue E.w.W (E.upper_companion (j + 1) F.X.baseCoord7)) ≤ √(E.Z ^ (2 * 2)) :=
       ZeroEstimates.Field.Quantitative2.PartitionNormBounds2.norm_partition_element_comp_le_sqrt E.w hNondegFX
-        (fun x => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (lift2 (E.w.right_independent_of_basis_change 1) x)) hCardLogOmegaLe
+        (fun x => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (lift2 (E.w.galoisConjugateBasis 1) x)) hCardLogOmegaLe
     rwa [hSqrtZPow] at h
   have hSigmaZeroNonneg : 0 ≤ F.σ 0 := by
     have h := F.hAnti2 (Nat.zero_le F.r)
@@ -157,10 +159,10 @@ theorem step_moment_norm_gram_bounds : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, 
     have h1 : norm2 F.digitPartitionSum ≤ norm2 (E.piSuffixProd F.σ F.r F.X.baseCoord7) + norm2 ((F.σ 0).toNNReal • partitionValue E.w.W F.X.V) :=
       AuxiliaryTheory.PrimeCoordinates.EventMeasure.norm_box_le_add (E.piSuffixProd F.σ F.r F.X.baseCoord7) ((F.σ 0).toNNReal • partitionValue E.w.W F.X.V)
     rw [MetricCone.normOf_smul, Real.coe_toNNReal _ hSigmaZeroNonneg] at h1
-    have hFAtZero := F.sigma_le 0
+    have hSigmaZeroLe := F.sigma_le 0
     have hZSqLeZCube : E.Z ^ 2 ≤ E.Z ^ 3 := pow_le_pow_right₀ hOneLeZ (by norm_num)
     have h2 : F.σ 0 * E.Z ^ 2 + F.σ 0 * E.Z ^ 3 ≤ 2 * (E.g.β * E.Z) * E.Z ^ 3 := by
-      nlinarith [mul_le_mul_of_nonneg_left hZSqLeZCube hSigmaZeroNonneg, mul_le_mul_of_nonneg_right hFAtZero (pow_nonneg hZPos.le 3)]
+      nlinarith [mul_le_mul_of_nonneg_left hZSqLeZCube hSigmaZeroNonneg, mul_le_mul_of_nonneg_right hSigmaZeroLe (pow_nonneg hZPos.le 3)]
     have h3 : 2 * (E.g.β * E.Z) * E.Z ^ 3 ≤ E.g.β * E.Z ^ 6 := by
       have e : 2 * (E.g.β * E.Z) * E.Z ^ 3 = E.g.β * (2 * E.Z ^ 4) := by ring
       have hZPowSixSplit : E.Z ^ 6 = E.Z ^ 4 * E.Z ^ 2 := by ring

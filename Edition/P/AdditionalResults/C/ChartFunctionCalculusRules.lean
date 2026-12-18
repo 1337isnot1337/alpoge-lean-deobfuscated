@@ -25,7 +25,7 @@ theorem mono18 {X : Type} {C C' : LocalAlgebraicChart X} (hU : C'.U ⊆ C.U) (hG
   | congr he _ h1 => exact .congr (fun x hx => he x (hU hx)) h1
 
 theorem chart_fn_of_invert {X : Type} {C : LocalAlgebraicChart X} (g : X → ℝ) {d : ℕ} {f : X → ℝ} (h : ArithmeticCompatibleForms C d f) :
-    ArithmeticCompatibleForms (C.compare_of_coordinate_dependence g) d f := mono18 (C := C) (C' := C.compare_of_coordinate_dependence g) (fun _ hx => hx.1) (subset_insert _ _) h
+    ArithmeticCompatibleForms (C.localize g) d f := mono18 (C := C) (C' := C.localize g) (fun _ hx => hx.1) (subset_insert _ _) h
 
 theorem chart_fn_add_smul {X : Type} {C : LocalAlgebraicChart X} {d : ℕ} {f g : X → ℝ} (hf : ArithmeticCompatibleForms C d f) (hg : ArithmeticCompatibleForms C d g)
     (c : ℝ) : ArithmeticCompatibleForms C d (fun x => f x + c * g x) :=

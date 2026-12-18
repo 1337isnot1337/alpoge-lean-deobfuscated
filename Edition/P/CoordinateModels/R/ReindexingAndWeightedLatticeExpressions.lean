@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that reindexing coordinates acts functorially on level vectors and that weighted
-lattice expressions are stable under bottom, sums of weights, intersections with supports,
-weight-respecting maps, joins and finite supported submodules.
+Proves composition for reindex2 and defines LatticeExpr w B as B.FG with levelCompatible
+k B for finitely supported k matching w on B. Shows ⊥ and finite-support cases and
+closure under weight sums, support intersections, respectsWeights maps and joins.
 -/
 
 module
@@ -49,9 +49,9 @@ theorem respectsWeights.sub2 {f g : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] L
 theorem respectsWeights.smul {f : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m} {w w' : ℕ → ℤ} (hf : respectsWeights f w w')
     (c : ZMod (p ^ (m + 1))) : respectsWeights (c • f) w w' := fun l => Submodule.smul_mem _ c (hf l)
 
-variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
-namespace TorusOrbits
+namespace EquivariantGaussianEmbedding
 variable (X) in
 def LatticeExpr (w : ℕ → ℤ) (B : Condition p m) : Prop :=
   B.FG ∧ ∀ k : ℕ →₀ ℤ, B ≤ supportedOn p m {l | k l = w l} → X.levelCompatible k B
@@ -59,12 +59,12 @@ def LatticeExpr (w : ℕ → ℤ) (B : Condition p m) : Prop :=
 namespace LatticeExpr
 variable {w w' : ℕ → ℤ} {B B' : Condition p m} {f : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m}
 
-theorem of_dist_le2 {k : ℕ →₀ ℤ} (hB : B.FG) (e : B ≤ supportedOn p m {l | k l = w l}) (h : X.levelCompatible k B) : X.LatticeExpr w B :=
+theorem of_levelCompatible {k : ℕ →₀ ℤ} (hB : B.FG) (e : B ≤ supportedOn p m {l | k l = w l}) (h : X.levelCompatible k B) : X.LatticeExpr w B :=
   ⟨hB, fun _ e' => h.congr hB fun _ hWitness =>
     supportedOn_mono (fun _ hl => hl.1.trans hl.2.symm) (mem_supported_inter.2 ⟨e hWitness, e' hWitness⟩)⟩
 
 theorem of_base {k : ℕ →₀ ℤ} (hB : B.FG) (h : X.levelCompatible k B) : X.LatticeExpr k B :=
-  of_dist_le2 hB (fun _ _ => mem_supportedOn_iff.2 fun _ hl => absurd rfl hl) h
+  of_levelCompatible hB (fun _ _ => mem_supportedOn_iff.2 fun _ hl => absurd rfl hl) h
 
 theorem base_of_self {k : ℕ →₀ ℤ} (h : X.LatticeExpr k B) : X.levelCompatible k B := h.2 k fun _ _ =>
     mem_supportedOn_iff.2 fun _ hl => absurd rfl hl
@@ -77,17 +77,17 @@ theorem of_le_const_level (hB : B.FG) {c : ℤ} (e : B ≤ supportedOn p m {l | 
   ⟨hB, fun _ e' => .of_homogeneous (.inl hB) <| homogeneous_of_le_grade (c := c) fun _ hWitness =>
     supportedOn_mono (fun _ hl => hl.1.trans hl.2) (mem_supported_inter.2 ⟨e' hWitness, e hWitness⟩)⟩
 
-theorem map_const_bot : X.LatticeExpr w ⊥ := of_le_const_level Submodule.fg_bot (c := 0) bot_le
+theorem bot : X.LatticeExpr w ⊥ := of_le_const_level Submodule.fg_bot (c := 0) bot_le
 
 theorem add (h : X.LatticeExpr w B) (h' : X.LatticeExpr w' B) : X.LatticeExpr (w + w') B := by
   obtain ⟨s, hs⟩ := exists_finset_supportedOn_of_fg h.1
   obtain ⟨k, hk⟩ := exists_finsupp_eq_on_finset s w
   obtain ⟨k', hk'⟩ := exists_finsupp_eq_on_finset s w'
-  refine of_dist_le2 h.1 (hs.trans (supportedOn_mono fun l hl => ?_))
+  refine of_levelCompatible h.1 (hs.trans (supportedOn_mono fun l hl => ?_))
     ((h.2 k (hs.trans (supportedOn_mono hk))).add (h'.2 k' (hs.trans (supportedOn_mono hk'))))
   exact congrArg₂ (· + ·) (hk l hl) (hk' l hl)
 
-theorem cut2 (h : X.LatticeExpr w B) (T : Set ℕ) : X.LatticeExpr w (B ⊓ supportedOn p m T) := by
+theorem inf_supportedOn (h : X.LatticeExpr w B) (T : Set ℕ) : X.LatticeExpr w (B ⊓ supportedOn p m T) := by
   classical
   obtain ⟨s, hs⟩ := exists_finset_supportedOn_of_fg h.1
   obtain ⟨k, hk⟩ := exists_finsupp_eq_on_finset s w
@@ -96,15 +96,15 @@ theorem cut2 (h : X.LatticeExpr w B) (T : Set ℕ) : X.LatticeExpr w (B ⊓ supp
     refine supportedOn_mono (fun l hl => ?_) (mem_supported_inter.2 ⟨hs hWitness.1, hWitness.2⟩)
     by_contra hT
     exact hl.2 (Finset.mem_coe.2 (Finset.mem_filter.2 ⟨hl.1, hT⟩))
-  exact of_dist_le2 (fg_of_le2 h.1 inf_le_left) (inf_le_left.trans (hs.trans (supportedOn_mono hk)))
-    (e ▸ (h.2 k (hs.trans (supportedOn_mono hk))).cut2 h.1 _)
+  exact of_levelCompatible (fg_of_le2 h.1 inf_le_left) (inf_le_left.trans (hs.trans (supportedOn_mono hk)))
+    (e ▸ (h.2 k (hs.trans (supportedOn_mono hk))).inf_supportedOn_compl h.1 _)
 
 theorem map_of_disjoint_support (h : X.LatticeExpr w B) {s t : Finset ℕ} (hs : B ≤ supportedOn p m s) (d : Disjoint s t)
     (hf : ∀ l ∈ s, f (basisVector l) ∈ supportedOn p m (t ∩ {l' | w l' = w l})) : X.LatticeExpr w (B.map f) := by
   obtain ⟨k, hk⟩ := exists_finsupp_eq_on_finset (s ∪ t) w
   have hEqOnS : ∀ l ∈ s, k l = w l := fun l hl => hk l (Finset.mem_union_left _ hl)
   have hEqOnT : ∀ l ∈ t, k l = w l := fun l hl => hk l (Finset.mem_union_right _ hl)
-  refine of_dist_le2 (h.1.map f) ((Submodule.map_mono hs).trans (map_supportedOn_le fun l hl => ?_))
+  refine of_levelCompatible (h.1.map f) ((Submodule.map_mono hs).trans (map_supportedOn_le fun l hl => ?_))
     (levelCompatible.map_of_disjoint_support h.1 hs (fun l hl => ?_) (fun l hl => ?_) (h.2 k (hs.trans (supportedOn_mono hEqOnS))))
   · exact supportedOn_mono (fun l' hl' => hEqOnT l' hl'.1) (hf l hl)
   · exact supportedOn_mono (fun l' hl' => Finset.disjoint_right.1 d hl'.1) (hf l hl)
@@ -161,14 +161,14 @@ theorem sup2 (h : X.LatticeExpr w B) (h' : X.LatticeExpr w B') : X.LatticeExpr w
 
 theorem supported_finset (s : Finset ℕ) : X.LatticeExpr w (supportedOn p m s) := by
   induction s using Finset.induction_on with
-  | empty => simpa [supportedOn] using map_const_bot
+  | empty => simpa [supportedOn] using bot
   | insert a s _ ih =>
-    have e : supportedOn p m (insert a s : Finset ℕ) = toFamily2 (basisVector a) ⊔ supportedOn p m s := by
+    have e : supportedOn p m (insert a s : Finset ℕ) = spanSingleton (basisVector a) ⊔ supportedOn p m s := by
       rw [supportedOn, supportedOn, Finset.coe_insert, Finsupp.supported_eq_span_single, Finsupp.supported_eq_span_single,
         Set.image_insert_eq, Submodule.span_insert]
     rw [e]
     exact (of_le_const_level (Submodule.fg_span_singleton _) (c := w a)
       ((Submodule.span_singleton_le_iff_mem _ _).2 (basisVector_mem_supportedOn rfl))).sup2 ih
 end LatticeExpr
-end TorusOrbits
+end EquivariantGaussianEmbedding
 end AuxiliaryTheory.CoordinateModels

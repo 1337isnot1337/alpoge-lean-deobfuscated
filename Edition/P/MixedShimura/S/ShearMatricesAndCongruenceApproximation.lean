@@ -104,8 +104,8 @@ lemma dvd_entry_of_pairing_congruences {L : ℤ} (c2 : IsCoprime L 2) {N : Matri
     have := (k q).neg_right
     rwa [← pairing_antisymm, toFamily2, single_one_dotProduct] at this) i
   simpa using this
-lemma graph_eq_low {T : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) (j : Fin r) : inducedMap T *ᵥ low ℂ g j ≠ 0 := by
-  have e : left_supplement_of_base T *ᵥ Pi.single (.inr (Fin.natAdd g j)) 1 = low ℂ g j := by ext a; simp [left_supplement_of_base]
+lemma graph_eq_low {T : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) (j : Fin r) : inducedMap T *ᵥ low ℂ g j ≠ 0 := by
+  have e : periodBasisMatrix T *ᵥ Pi.single (.inr (Fin.natAdd g j)) 1 = low ℂ g j := by ext a; simp [periodBasisMatrix]
   have e' : (fromBlocks (Complex.I • 1) 0 0 (-Complex.I • 1) : MatrixFamily (g + r) ℂ) *ᵥ Pi.single (.inr (Fin.natAdd g j)) 1 =
       -Complex.I • Pi.single (.inr (Fin.natAdd g j)) 1 := by
     ext (a | a) <;> simp [one_apply, Pi.single_apply]
@@ -144,7 +144,7 @@ theorem ackermannBound2 (sys : ThetaTorsionAxiomsStatement) (hStep61 : TameRamif
     · exact ⟨0, by rw [one, zpow_zero], by rw [mul_zero]; exact zero_dotProduct _⟩
     · refine ⟨a o, (hV o).2, Int.cast_injective (α := ℚ) ?_⟩
       rw [Int.cast_mul, ← (hV o).1]
-      simp only [mul_le_shifted_ack_pow, dotProduct, mulVec, Int.cast_sum, Int.cast_mul, hS, pairIndicator_cast_eq, Finset.mul_sum, mul_vec_eq_of_cm_fixed_torsion,
+      simp only [pairIndicatorQuadraticValue, dotProduct, mulVec, Int.cast_sum, Int.cast_mul, hS, pairIndicator_cast_eq, Finset.mul_sum, pairIndicator,
         Option.elim_some]
       exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
   have hSSymm : Sᵀ = S := by

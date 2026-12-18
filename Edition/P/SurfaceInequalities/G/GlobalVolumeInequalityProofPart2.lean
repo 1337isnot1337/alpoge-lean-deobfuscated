@@ -52,7 +52,7 @@ theorem global_volume_inequality_holds : GlobalVolumeStep := by
   have hGf := hBranchEstimate Qbar K D.X S.s D.b hD.branch S.L' S.m S.M' D.Q' _ f hw hD.vanishing_weights.2.1 hD.progressionPlaces.2.1 hmem
   have hBranchRes := hBranchEstimate Qbar K D.X S.s D.b hD.branch S.L₁ 1 S.M₁ D.Q₁ _ f₁ one_pos hD.vanishing_weights.2.2 hD.progressionPlaces.2.2 hf1Mem
   have hvol : ∀ v ∈ Set.range T.inf ∪ Set.range T.fin,
-      D.discriminant_estimates_le_bound.determinantNorm v + l v ≤ -Real.log (v ((evaluationMatrix3 D.Q' f).submatrix id S.σ').det) := by
+      D.toAuxiliaryCoordinates.determinantNorm v + l v ≤ -Real.log (v ((evaluationMatrix3 D.Q' f).submatrix id S.σ').det) := by
     intro v hWitness
     have hwt : ∀ j, 0 < wt v D.b (fun j => (D.Q' j).val D.X.x) S.m j := fun j => by
       obtain ⟨c, hc0, hc⟩ := (hPf.2.2 v).1 j
@@ -77,10 +77,10 @@ theorem global_volume_inequality_holds : GlobalVolumeStep := by
       rw [← hR.1, ← e, ← hGf v]; exact hg
     have hl := Real.log_le_log (mul_pos hDetPos9 hpos) hM
     rw [Real.log_mul hDetPos9.ne' hpos.ne', Real.log_exp] at hl
-    have ev : D.discriminant_estimates_le_bound.determinantNorm v = Real.log (weightedMaxMinor v (evaluationMatrix3 D.Q' D.f) (wt v D.b (fun j => (D.Q' j).val D.X.x) S.m)) := rfl
+    have ev : D.toAuxiliaryCoordinates.determinantNorm v = Real.log (weightedMaxMinor v (evaluationMatrix3 D.Q' D.f) (wt v D.b (fun j => (D.Q' j).val D.X.x) S.m)) := rfl
     linarith
   have hLogEq : ∀ v : AbsoluteValue Qbar ℝ, Real.log (evaluationDetSup v D.X D.b S.L₁ 1 f₁) =
-      Real.log (v ((evaluationMatrix3 D.Q₁ f₁).submatrix id S.σ₁).det) + D.discriminant_estimates_le_bound.baseVolume v := by
+      Real.log (v ((evaluationMatrix3 D.Q₁ f₁).submatrix id S.σ₁).det) + D.toAuxiliaryCoordinates.baseVolume v := by
     intro v
     have hwt : ∀ j, 0 < wt v D.b (fun j => (D.Q₁ j).val D.X.x) 1 j := fun j => by
       obtain ⟨c, hc0, hc⟩ := (hPointRes.2.2 v).1 j
@@ -92,13 +92,13 @@ theorem global_volume_inequality_holds : GlobalVolumeStep := by
     have e : weightedMaxMinor v (evaluationMatrix3 D.Q₁ f₁) (wt v D.b (fun j => (D.Q₁ j).val D.X.x) 1) =
         weightedMaxMinor v ((evaluationMatrix3 D.Q₁ f₁).submatrix id S.σ₁ * evaluationMatrix3 D.Q₁ D.f₁) (wt v D.b (fun j => (D.Q₁ j).val D.X.x) 1) :=
       congrArg (fun A => weightedMaxMinor v A (wt v D.b (fun j => (D.Q₁ j).val D.X.x) 1)) hN₁.2.1
-    have ev : D.discriminant_estimates_le_bound.baseVolume v = Real.log (weightedMaxMinor v (evaluationMatrix3 D.Q₁ D.f₁) (wt v D.b (fun j => (D.Q₁ j).val D.X.x) 1)) := rfl
+    have ev : D.toAuxiliaryCoordinates.baseVolume v = Real.log (weightedMaxMinor v (evaluationMatrix3 D.Q₁ D.f₁) (wt v D.b (fun j => (D.Q₁ j).val D.X.x) 1)) := rfl
     rw [hBranchRes v, e, hR.1, Real.log_mul hDetPos9.ne' hpos.ne', ev]
   have hg2 : (0 : ℝ) ≤ 2 * S.g - 2 := by
     have h := hD.low.1
     have : (2 : ℝ) ≤ S.g := by exact_mod_cast h
     linarith
-  have hDiscLe : ∀ v ∈ Set.range T.inf ∪ Set.range T.fin, D.discriminant_estimates_le_bound.cappedLocalBound v ≤ y v := by
+  have hDiscLe : ∀ v ∈ Set.range T.inf ∪ Set.range T.fin, D.toAuxiliaryCoordinates.cappedLocalBound v ≤ y v := by
     rintro v (⟨w, rfl⟩ | ⟨w, rfl⟩)
     · exact (min_le_left _ _).trans (hP.inf w)
     · rcases hP.fin w with h | ⟨hN!, ν, θ, hθ, hc, hy⟩
@@ -106,12 +106,12 @@ theorem global_volume_inequality_holds : GlobalVolumeStep := by
       · have hL := factorial_abs_eq_one_of_le (hna w) hLeN3 hN!
         obtain ⟨-, -, -, h4⟩ := hLocalEstimate13 S Qbar K D hD (T.fin w) (hna w) hL ν
         obtain ⟨hδ, hDeltaSpec⟩ := h4 θ hθ hc
-        have e1 : (D.discriminant_estimates_le_bound.c ν).delta (T.fin w) (wt (T.fin w) D.b D.discriminant_estimates_le_bound.ξ) = 0 := hδ
-        have e2 : (D.discriminant_estimates_le_bound.c ν).logMaxPairingNorm (T.fin w) ν ≤ θ := hDeltaSpec
+        have e1 : (D.toAuxiliaryCoordinates.c ν).delta (T.fin w) (wt (T.fin w) D.b D.toAuxiliaryCoordinates.ξ) = 0 := hδ
+        have e2 : (D.toAuxiliaryCoordinates.c ν).logMaxPairingNorm (T.fin w) ν ≤ θ := hDeltaSpec
         refine (min_le_right _ _).trans ((ciInf_le (Finite.bddBelow_range _) ν).trans ?_)
-        calc D.discriminant_estimates_le_bound.localBranchBound (T.fin w) ν = (2 * S.g - 2) * ((D.discriminant_estimates_le_bound.c ν).logMaxPairingNorm (T.fin w) ν +
-              exists_prime_valuation_of_not_integral (T.fin w) D.b D.u S.r - exists_prime_valuation_of_not_integral (T.fin w) D.b D.u 1) + 3 * ν * localContribution2 (T.fin w) (D.q ν) +
-              S.A * (D.discriminant_estimates_le_bound.c ν).delta (T.fin w) (wt (T.fin w) D.b D.discriminant_estimates_le_bound.ξ) := rfl
+        calc D.toAuxiliaryCoordinates.localBranchBound (T.fin w) ν = (2 * S.g - 2) * ((D.toAuxiliaryCoordinates.c ν).logMaxPairingNorm (T.fin w) ν +
+              logSupDividedDifferenceDet (T.fin w) D.b D.u S.r - logSupDividedDifferenceDet (T.fin w) D.b D.u 1) + 3 * ν * localContribution2 (T.fin w) (D.q ν) +
+              S.A * (D.toAuxiliaryCoordinates.c ν).delta (T.fin w) (wt (T.fin w) D.b D.toAuxiliaryCoordinates.ξ) := rfl
           _ ≤ y (T.fin w) := by
             rw [e1]
             nlinarith [mul_le_mul_of_nonneg_left e2 hg2]
@@ -137,13 +137,13 @@ theorem global_volume_inequality_holds : GlobalVolumeStep := by
   have hHeightSum := hHeightAdd (fun v => S.m * (S.m - 1) / 2 * y v)
     (fun v => -Real.log (evaluationDetSup v D.X D.b S.L₁ 1 f₁) + (Real.log (v ((evaluationMatrix3 D.Q₁ f₁).submatrix id S.σ₁).det) +
       -1 * Real.log (v ((evaluationMatrix3 D.Q' f).submatrix id S.σ').det))) hY.1 hHeightLog.1
-  have hG := hHeightAdd (fun v => D.discriminant_estimates_le_bound.auxiliary_structure_of_components v) l hFs hP.fs.2
-  have hEstSum : ∀ v ∈ Set.range T.inf ∪ Set.range T.fin, D.discriminant_estimates_le_bound.auxiliary_structure_of_components v + l v ≤
+  have hG := hHeightAdd (fun v => D.toAuxiliaryCoordinates.localDetVolumeTerm v) l hFs hP.fs.2
+  have hEstSum : ∀ v ∈ Set.range T.inf ∪ Set.range T.fin, D.toAuxiliaryCoordinates.localDetVolumeTerm v + l v ≤
       S.m * (S.m - 1) / 2 * y v + (-Real.log (evaluationDetSup v D.X D.b S.L₁ 1 f₁) +
         (Real.log (v ((evaluationMatrix3 D.Q₁ f₁).submatrix id S.σ₁).det) +
           -1 * Real.log (v ((evaluationMatrix3 D.Q' f).submatrix id S.σ').det))) := by
     intro v hWitness
-    have eg : D.discriminant_estimates_le_bound.auxiliary_structure_of_components v = S.m * (S.m - 1) / 2 * D.discriminant_estimates_le_bound.cappedLocalBound v + D.discriminant_estimates_le_bound.determinantNorm v - D.discriminant_estimates_le_bound.baseVolume v := rfl
+    have eg : D.toAuxiliaryCoordinates.localDetVolumeTerm v = S.m * (S.m - 1) / 2 * D.toAuxiliaryCoordinates.cappedLocalBound v + D.toAuxiliaryCoordinates.determinantNorm v - D.toAuxiliaryCoordinates.baseVolume v := rfl
     have h1 := hvol v hWitness
     have h2 := hLogEq v
     have h3 := mul_le_mul_of_nonneg_left (hDiscLe v hWitness) hBinomNonneg

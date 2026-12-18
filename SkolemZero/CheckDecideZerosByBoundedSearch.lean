@@ -46,7 +46,7 @@ run_cmd do
     if let some visible := privateToUserName? mangled then mapped.insert visible mangled else mapped
   let declarations : List (Name × Name) := [
     (`ArithmeticCore.Roth2.Subspace2.natAbs_eq_encode_succ_div_two, `SkolemZeroTeaching.integerMagnitudeFromCode),
-    (`ArithmeticCore.Roth2.Subspace2.primrec_natAbs2, `SkolemZeroTeaching.primitiveMagnitudeOfPrimitiveFunction),
+    (`ArithmeticCore.Roth2.Subspace2.primrec_natAbs, `SkolemZeroTeaching.primitiveMagnitudeOfPrimitiveFunction),
     (`ArithmeticCore.Roth2.Subspace2.recurrenceInputHeight, `SkolemZeroTeaching.recurrenceAbsoluteHeight),
     (`ArithmeticCore.Roth2.Subspace2.primrec_recurrence_input_height, `SkolemZeroTeaching.recurrenceAbsoluteHeightPrimrec),
     (`ArithmeticCore.Roth2.Subspace2.nat_abs_le_fold_max_of_mem, `SkolemZeroTeaching.entryMagnitudeLeListMaximum),

@@ -12,7 +12,7 @@ import P.PureShimura.S.SuccessiveMinimaReductionTheory
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet.GramContraction
-open Matrix Complex Metric PureShimura2 PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.GrowthHypothesis
+open Matrix Complex Metric PureShimura2 PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.GrowthHypothesis
 variable {n j : ℕ} {L : LieLattice2 n} {x y b : Vec2 n ℝ} {N : Seminorm ℝ (Vec2 n ℝ)} (m : IsPlaneNorm L y N) (h : y ∈ periodPoints2 L)
 include m h
 theorem twisted_product_linearization_bound (k : b ∈ shiftedVertexProduct L y) {r : ℝ} (l : N (twistedBlock L y b - y) ≤ r) (l' : N b ≤ r) {u : Vec2 n ℝ} (o : N u ≤ 1) :
@@ -88,7 +88,7 @@ theorem center2 : contractionFromAdmissibility := fun _ castMap2 D t P R c d β 
     rw [← f, coord_cayley_eq_residue h k] at t
     obtain rfl : ρ a = b := (congrArg (fun v i => re (v i)) t.symm).trans (residue_re_eq _ b)
     obtain ⟨u, w⟩ := (ch.pt 0 (mem_ball_self one_pos)).2.2 a o
-    rw [ch.jet_block_map_eq_top.1, derivation_div_self_sub, e, zero_sub, norm_neg] at u w
+    rw [ch.jet_block_map_eq_top.1, domainSeparation, e, zero_sub, norm_neg] at u w
     have w' := le_of_sq_le_sq_nonneg4 w
     refine ⟨k, f.symm, w', le_of_sq_le_sq_nonneg4 (u.trans ?_)⟩
     have a1 := map_add_le_add N ((2 : ℝ) • ad D.L ℝ (ρ a) *ᵥ D.y₀) (ad D.L ℝ (ρ a) *ᵥ (twistedBlock D.L D.y₀ (ρ a) - D.y₀))
@@ -206,7 +206,7 @@ theorem center2 : contractionFromAdmissibility := fun _ castMap2 D t P R c d β 
           (one i 1 _ ((mul_le_mul_of_nonneg_right (abs_im_le_norm _) hRPos22.le).trans b) (by linarith [p0 _ (ms i 0)]))
     obtain ⟨z, hz⟩ := al Finset.univ
     rw [Finset.univ_sum_single, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hz
-    have k := hDivMulLe.ProjectionRank.pairForm_proj_le hI.2.2.2 (fun x => (id.2.2 x).symm) id.2.1 (ad D.L ℝ (ρ a) *ᵥ B *ᵥ u - B *ᵥ z)
+    have k := ModularFunctionBounds.ProjectionRank.pairForm_proj_le hI.2.2.2 (fun x => (id.2.2 x).symm) id.2.1 (ad D.L ℝ (ρ a) *ᵥ B *ᵥ u - B *ᵥ z)
     rw [mulVec_sub, mulVec_mulVec _ P, id.2.2, ← mulVec_mulVec, hProjFix, mulVec_mulVec z] at k
     have k' := (hSpec z).trans (mul_le_mul_of_nonneg_left (k.trans ((e _).trans_le (pow_le_pow_left₀ (apply_nonneg _ _)
       (hz.trans (mul_le_mul_of_nonneg_right hBoundInput (by positivity))) 2))) (by linarith))
@@ -214,7 +214,7 @@ theorem center2 : contractionFromAdmissibility := fun _ castMap2 D t P R c d β 
     rw [this, hr] at k'
     linarith
   refine ⟨Nat.pos_of_ne_zero (by rintro rfl; simp at s1; linarith [pow_pos hRPos22 6]), le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_right
-    (E.discriminant_estimates_le_bound (pow_pos hRPos22 6) (hPowLeOne 6) (by simp [mul_comm]) s1 s2) (Real.rpow_nonneg hDetPos.le _))⟩
+    (E.sum_exp_neg_mul_le (pow_pos hRPos22 6) (hPowLeOne 6) (by simp [mul_comm]) s1 s2) (Real.rpow_nonneg hDetPos.le _))⟩
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun p _ => ?_
   have u := gp _ (ms p.1 p.2)

@@ -78,7 +78,7 @@ theorem langSurjectivity_of_complete {c} (u : IsUnit (c.factorial : E.W.toSubrin
   refine ⟨_, map_mem_G2 (mem_ring E γ).d.two k1_2, ν, (map_mul _ _ _).symm.trans ((congrArg E.O.subtype.mapMatrix k2).trans ?_)⟩
   rw [map_mul, mapMatrix_tensorPow, hZetaMap]
   exact congrArg _ (Matrix.ext fun _ _ => t1 _)
-theorem eventual_base_mem (ta : LangSurjectivity H E) (le : Λ' ≤ Λ) (h : ϱ ∈ G H Λ ⊤) (e : ϱ * rhoInv = 1) (a : rhoInv * ϱ.map E.τ ∈ G H Λ' E.O.toSubring) :
+theorem exists_decomp_of_langSurjectivity (ta : LangSurjectivity H E) (le : Λ' ≤ Λ) (h : ϱ ∈ G H Λ ⊤) (e : ϱ * rhoInv = 1) (a : rhoInv * ϱ.map E.τ ∈ G H Λ' E.O.toSubring) :
     ∃ g ∈ G H Λ (⊤ : Subring K), ∃ ν, (∀ i, |H.wt i ⬝ᵥ ν| ≤ ε) ∧ ∃ k ∈ G H Λ' E.O.toSubring, ϱ = g.map E.ι * (H.scale2 ν E.v * k) := by
   have c : ∀ N, ((List.range N).map fun j => (rhoInv * ϱ.map E.τ).map (E.τ ^ j : F ≃+* F)).prod = rhoInv * ϱ.map (E.τ ^ N : F ≃+* F) :=
     fun N => by
@@ -128,7 +128,7 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
       (∀ i a, |H.wt a ⬝ᵥ m i| ≤ 1) ∧ (∃ s ∈ G H Λ E.W.toSubring, ∃ w, WittMultiIndex H w s ∧ ∀ v, w v ⬝ᵥ m 0 = v ⬝ᵥ μ) ∧
       ∃ g ∈ G H Λ (⊤ : Subring K), ∃ ν, (∀ i, |H.wt i ⬝ᵥ ν| ≤ ε) ∧ (∃ k ∈ G H (hPrimeCase Λ (∑ i ∈ Finset.range ε, m i)) E.O.toSubring,
         ϱ = g.map E.ι * (H.scale2 ν E.v * k)) ∧ ∃ y : SquareMatrix n K, g⁻¹ * (y * g).map E.σ ∈ G H Λ E.W.toSubring ∧
-        rhoInv * y.map E.ι * ϱ ∈ T H E.O.toSubring ∧ rhoInv * y.map E.ι * ϱ * torusElement2 H (encoding_of_combined_input E m) = rhoInv * b.map E.ι * ϱ := by
+        rhoInv * y.map E.ι * ϱ ∈ T H E.O.toSubring ∧ rhoInv * y.map E.ι * ϱ * torusElement2 H (unitPowProd E m) = rhoInv * b.map E.ι * ϱ := by
   have σ := γ.d.standard_statement
   have hTagged2 := (degreeFactor_restrict E γ).d.toTaggedIndex
   have hRightData := (degreeFactor_extension E γ).d.toTaggedIndex
@@ -143,7 +143,7 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
   obtain ⟨χ, x1, hChiSpec⟩ := ratIndicator (H := H) E.basics2.2.2.2.2.2 o
   have lv : ∀ {M : SquareMatrix n F} {w η}, M ∈ N H Λ E.O.toSubring → WittMultiIndex H w M → (∀ v, w v ⬝ᵥ η = v ⬝ᵥ η) → M ∈ G H (hPrimeCase Λ η) E.O.toSubring :=
     fun a b c => mem_levi_of_block_diagonal hGammaInput.x hGammaInput.d a.1 fun i j f => b i j fun z => f (by rw [z, c])
-  obtain ⟨g, hgMem, ν, hν, k, k1_2, r⟩ := eventual_base_mem E γ ta (Λ' := hPrimeCase Λ χ) inf_le_left h e (lv a' hw x1)
+  obtain ⟨g, hgMem, ν, hν, k, k1_2, r⟩ := exists_decomp_of_langSurjectivity E γ ta (Λ' := hPrimeCase Λ χ) inf_le_left h e (lv a' hw x1)
   obtain ⟨g1, g2, hDecomp⟩ := inv_mem_and_mul_inv_eq_one hTagged2 hgMem
   obtain ⟨θ, hθ⟩ : ∃ θ, θ = H.scale2 ν E.v * k := ⟨_, rfl⟩
   have hThetaMem : θ ∈ G H (hPrimeCase Λ χ) ⊤ := hθ ▸ mul_mem (SecondAuxIndex.T_le_G (torusElt_mem_torus2 _ _)) (mem_G_of_le le_top k1_2)
@@ -180,13 +180,13 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
   have hSumFixed : ∀ v, w v ⬝ᵥ ∑ i ∈ Finset.range ε, m i = v ⬝ᵥ ∑ i ∈ Finset.range ε, m i := fun v => by
     conv_lhs => rw [← sum_range_shift_of_end_eq_start m hIterateEq]
     simp only [dotProduct_sum, m1]
-  obtain ⟨t, s1, s2, k₀, hKZeroSpec, hFrame, -⟩ := o097893 E hBoundOne (w := w) (by
+  obtain ⟨t, s1, s2, k₀, hKZeroSpec, hFrame, -⟩ := exists_torus_lift_decomposition E hBoundOne (w := w) (by
     rwa [r, Matrix.map_mul, map_tau_map_iota, mul_assoc, mul_mul_cancel_left (map_mul_eq_one_of_mul_eq_one E.ι hDecomp)] at hw) γ hν k1_2 hθ m1 hIterateEq hWtDotLeOne (fun i f => hChiSpec _ hSumFixed i f.2) hp
   obtain ⟨hSplitLeft, hSplitMid, hSplitRight⟩ := inv_mem_and_mul_inv_eq_one hTagged2 s1
   have hCodeBitZero : IwasawaForm H (hPrimeCase Λ χ) E.W.toSubring E.ϖ (g⁻¹ * b * g * t⁻¹) 0 := add_neg_cancel (m 0) ▸ t1.mul (IwasawaForm.inv2 hTagged2 (by
     have := ((IwasawaForm.G hFrame).mul20 (.scale2 (ϖ := E.ϖ) (m 0))).mul_tag_zero_right (.G (inv_mem_and_mul_inv_eq_one hTagged2 hKZeroSpec).1)
     rwa [mul_assoc _ (H.scale2 (-m 0) _), tensorPow_neg_mul, mul_one, mul_assoc, (inv_mem_and_mul_inv_eq_one hTagged2 hKZeroSpec).2.1, mul_one] at this) hSplitMid)
-  have f1 : θ⁻¹ * (g⁻¹ * b * g * t⁻¹).map E.ι * θ * torusElement2 H (encoding_of_combined_input E m) = θ⁻¹ * g⁻¹.map E.ι * b.map E.ι * ϱ := by
+  have f1 : θ⁻¹ * (g⁻¹ * b * g * t⁻¹).map E.ι * θ * torusElement2 H (unitPowProd E m) = θ⁻¹ * g⁻¹.map E.ι * b.map E.ι * ϱ := by
     rw [hConjMap, mul_assoc _ θ, ← mul_one (θ * _), ← hBoundTwo, ← mul_assoc (θ * _), ← s2, ← mul_assoc, mul_assoc θ⁻¹, ← Matrix.map_mul,
       mul_assoc _ t⁻¹, hSplitRight, mul_one]
   generalize g⁻¹ * b * g * t⁻¹ = y at hCodeBitZero f1
@@ -197,10 +197,10 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
     refine ⟨_, mul_mem u1 (mem_torus_iff.2 ⟨fun s => (∏ i ∈ Finset.range ε, (-E.ζ ^ i) ^ m i s)⁻¹, fun s => inv_mem (prod_mem fun i _ =>
       zpow_mem (show -E.ζ ^ i ∈ E.O.toSubring.toSubmonoid.units from ⟨E.O.toSubring.neg_mem (pow_mem (zeta_mem_units E) i).1,
         E.O.toSubring.neg_mem (pow_mem (zeta_mem_units E) i).2⟩) _), rfl⟩),
-      (IsUnit.of_mul_eq_one _ (torusElement_mul_inv (H := H) (encoding_of_combined_input E m))).mul_right_cancel ?_⟩
+      (IsUnit.of_mul_eq_one _ (torusElement_mul_inv (H := H) (unitPowProd E m))).mul_right_cancel ?_⟩
     rw [f1, hEtaSpec, tensorPow_eq_torusElt, tensorPow_eq_torusElt, mul_assoc, mul_assoc, torusElement_mul, torusElement_mul]
     refine congrArg (u * torusElement2 H ·) (funext fun s => ?_)
-    simp only [Pi.mul_apply, encoding_of_combined_input, traceOrthogonalCenter, ← neg_mul, mul_zpow, Finset.prod_mul_distrib, Pi.sub_apply, Finset.sum_apply]
+    simp only [Pi.mul_apply, unitPowProd, traceOrthogonalCenter, ← neg_mul, mul_zpow, Finset.prod_mul_distrib, Pi.sub_apply, Finset.sum_apply]
     rw [mul_left_comm (E.v ^ _), inv_mul_cancel_left, show ∏ i ∈ Finset.range ε, E.v ^ m i s = E.v ^ ∑ i ∈ Finset.range ε, m i s by
       induction Finset.range ε using Finset.cons_induction <;> simp [*, _root_.zpow_add], ← _root_.zpow_add, sub_add_cancel]
   obtain rfl : η = ∑ i ∈ Finset.range ε, m i := sub_eq_zero.1 (coroot_span_eq_zero_of_orthogonal (Λ := hPrimeCase Λ χ) σ (sub_zero (η - _) ▸ coweight_diff_mem_coroot_span φ hGammaInput

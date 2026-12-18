@@ -62,12 +62,12 @@ theorem finite_place_rat_cast_eq_padic_norm_pow (w : FinitePlace F) {f : ℕ} (h
 
 theorem finite_place_le_inv_abs_norm_of_lt_one (w : FinitePlace F) {x : F} (h : w x < 1) :
     w x ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := by
-  obtain ⟨h2, hNormGt⟩ := ArithmeticCore.V.AuxiliaryTower.finite_place_norm_power F w
+  obtain ⟨h2, hNormPow⟩ := ArithmeticCore.V.AuxiliaryTower.finite_place_norm_power F w
   have hN : (1 : ℝ) ≤ Ideal.absNorm w.maximalIdeal.asIdeal := by exact_mod_cast (by omega : 1 ≤ _)
   rcases eq_or_ne x 0 with rfl | hx
   · rw [map_zero]
     positivity
-  obtain ⟨k, hk⟩ := hNormGt x hx
+  obtain ⟨k, hk⟩ := hNormPow x hx
   rw [hk] at h ⊢
   have hlt : -k < 0 := by
     by_contra hc

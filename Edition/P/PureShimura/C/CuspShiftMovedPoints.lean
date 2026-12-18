@@ -141,7 +141,7 @@ theorem indicatorWeight (M : ℕ) (n : Fin a.m → ℤ) :
     simp only [hB, add_sub_cancel_left]; exact Dvd.intro _ rfl⟩, ia, e n⟩
 variable (cn : ProjectiveThetaImageInvariance)
 include cn
-theorem blockMinGram_mul_norm_sq_eq {z : Fin a.m → ℂ} (hx : x ∈ D.X) (t : D.shift_invariant_of_le (a.coordVal z) x y) :
+theorem blockMinGram_mul_norm_sq_eq {z : Fin a.m → ℂ} (hx : x ∈ D.X) (t : D.IsAdjointDomainShift (a.coordVal z) x y) :
     blockMinGram D y * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ 2 = ‖D.idx5 (tensor2 D x * D.e2 (a.coordVal (-star z + z))) x‖ := by
   have e : (D.e2 (a.coordVal z)).map star = D.e2 (a.coordVal (star z)) := by
     have e1 : (starRingEnd ℂ).mapMatrix (ad D.L ℂ (a.coordVal z)) = ad D.L ℂ (a.coordVal (star z)) := by
@@ -150,7 +150,7 @@ theorem blockMinGram_mul_norm_sq_eq {z : Fin a.m → ℂ} (hx : x ∈ D.X) (t : 
     rw [Datum2.e2, Datum2.e2, map_add, map_add, map_one, ← e1, ← map_pow]
     congr 1; ext i j; simp [map_ofNat]
   rw [((cn D).1 _ (isAutomorphism_e2_shift idealUnit a z) x hx y t).2.2, e, inv_eq_right_inv (e2_neg_mul_self idealUnit a (add_neg_cancel _)), (idealUnit D).2.1, mul_assoc]
-theorem low {z : Fin a.m → ℂ} (hz : ∀ j, 0 ≤ (z j).im) (hx : x ∈ D.X) (t : D.shift_invariant_of_le (a.coordVal z) x y) :
+theorem low {z : Fin a.m → ℂ} (hz : ∀ j, 0 ≤ (z j).im) (hx : x ∈ D.X) (t : D.IsAdjointDomainShift (a.coordVal z) x y) :
     blockMinGram D x ≤ blockMinGram D y * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ 2 := by
   obtain ⟨p, hp⟩ := doubleCoverPoly a (tensor2 D x) (fun j => (2 * (z j).im : ℝ)) x
   obtain ⟨c1, -, -, c2, C, c, finiteness_branch_of_auxiliary_results, -⟩ := cn D
@@ -172,16 +172,16 @@ theorem exists_polynomial_bound_e2 : ∃ (B : ℝ) (b : ℕ), 0 ≤ B ∧ ∀ z,
   have C0 : 0 ≤ C := (norm_nonneg _).trans (finiteness_branch_of_auxiliary_results _ base_point_mem_domain).2.2.2.2
   have k : HasPolynomialCoordinates (grw (fun p : (Fin a.m → ℂ) × D.X => 1 + ‖p.1‖) fun p => by simp) Prod.fst := fun j =>
     ⟨1, 1, zero_le_one, fun p => by linarith [norm_le_pi_norm p.1 j]⟩
-  obtain ⟨B, b, importedConstantZero, hB⟩ := matrixPointMap_mem_subalgebra ((HasPolynomialCoordinates.e2 (D := D) (k.padded_tensor_map_iff fun j i => (a.N j i : ℂ))).mul
+  obtain ⟨B, b, hBNonneg, hB⟩ := matrixPointMap_mem_subalgebra ((HasPolynomialCoordinates.e2 (D := D) (k.padded_tensor_map_iff fun j i => (a.N j i : ℂ))).mul
     (HasPolynomialCoordinates.e2 (v := fun p => D.co D.y₀ p.2.1) fun j => ⟨C, 0, C0, fun p => by
       linarith [norm_le_pi_norm (D.co D.y₀ p.2.1) j, (finiteness_branch_of_auxiliary_results _ p.2.2).2.2.2.2]⟩)) D.y₀
-  exact ⟨B, b, importedConstantZero, fun z x hx => by rw [matrixPointMap_eq_det_lift]; exact hB (z, ⟨x, hx⟩)⟩
+  exact ⟨B, b, hBNonneg, fun z x hx => by rw [matrixPointMap_eq_det_lift]; exact hB (z, ⟨x, hx⟩)⟩
 theorem tagCoordMap {f : Vec2 D.n ℝ → ℂ} (hf : f ∈ D.polynomialGrowthFunctions) (k : ℕ) (R : ℝ) : ∃ (C : ℝ) (c : ℕ), 0 ≤ C ∧ ∀ x ∈ D.X, ‖x‖ ≤ R →
-    ∀ z y, (∀ j, 0 ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y → ‖f y / D.idx5 (D.e2 (a.coordVal z)) x ^ k‖ ≤ C * (1 + ‖z‖) ^ c := by
+    ∀ z y, (∀ j, 0 ≤ (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y → ‖f y / D.idx5 (D.e2 (a.coordVal z)) x ^ k‖ ≤ C * (1 + ‖z‖) ^ c := by
   obtain ⟨-, A, e, hA⟩ := hf
   obtain ⟨C, c, finiteness_branch_of_auxiliary_results, -⟩ := (cn D).2.2.2.2
   have C0 : 0 ≤ C := (norm_nonneg _).trans (finiteness_branch_of_auxiliary_results _ base_point_mem_domain).2.2.2.2
-  obtain ⟨B, b, importedConstantZero, hB⟩ := exists_polynomial_bound_e2 a cn
+  obtain ⟨B, b, hBNonneg, hB⟩ := exists_polynomial_bound_e2 a cn
   obtain ⟨T, hT⟩ : ∃ T, T = C * (1 + |R|) ^ c := ⟨_, rfl⟩
   have hTNonneg : 0 ≤ T := by rw [hT]; positivity
   refine ⟨|A| * (1 + T * C * B ^ 2) ^ e * T ^ k, b * 2 * e, by positivity, fun x hx hR z y hz t => ?_⟩

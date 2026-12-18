@@ -1,6 +1,8 @@
 /- Reading edition
 Establishes the degree axioms by collecting pole degree facts for constants, sums,
-products, inverses, and the identification of pole degree with a field extension rank.
+products and inverses, the identification of pole degree with a field extension rank,
+finiteness of zeros and poles, the order bound, and the divisor and place-list
+characterisations of the pole degree bound.
 -/
 
 import P.Vojta.F.FunctionFieldPoleDegree

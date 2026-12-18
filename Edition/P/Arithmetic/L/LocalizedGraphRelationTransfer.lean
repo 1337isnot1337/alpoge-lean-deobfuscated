@@ -16,7 +16,7 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 namespace Data2
 variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [Fintype κ] (D : Data2 p α β κ)
 
-private theorem lift_graph_pull_inl_eq_lift_base (F : JetCoeffIndex (PrimeFieldClosure p) D.n α) : D.liftGraphVars (pull p (PrimeFieldClosure p) D.n .inl F) = D.pullLeft F := by
+private theorem lift_graph_pull_inl_eq_lift_base (F : UniformCoordPolynomial (PrimeFieldClosure p) D.n α) : D.liftGraphVars (pull p (PrimeFieldClosure p) D.n .inl F) = D.pullLeft F := by
   have h1 : pull p (PrimeFieldClosure p) D.n (Sum.inl : α → α ⊕ β) F =
       ev (PrimeFieldClosure p) _ (fun s => wittVariables p (fun _ : α ⊕ β => D.n) (PrimeFieldClosure p) (Sum.inl s)) F := rfl
   rw [liftGraphVars, pullLeft, h1, ArithmeticCore.UniformSelection.IsSplitGadget.pull_ev]
@@ -30,8 +30,8 @@ private theorem map_pull_rel (l : β) :
     ArithmeticCore.V.QuotientClosure.Construction14.map_pull_eval_wittVariables, ArithmeticCore.V.QuotientClosure.Construction14.map_pull_wittVariables, eval₂_sub,
     eval₂_mul, eval₂_rename, eval₂_X, Function.comp_def]
 
-theorem transfer {b e : ℕ} (hb : 1 ≤ b) (hTwoBLe : 2 * b ≤ D.k') (he : e * D.N ≤ b) {A : JetCoeffIndex (PrimeFieldClosure p) D.n (α ⊕ β)}
-    {Q : JetCoeffIndex (PrimeFieldClosure p) D.n α} (hA : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) (hQ : Q ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b)
+theorem transfer {b e : ℕ} (hb : 1 ≤ b) (hTwoBLe : 2 * b ≤ D.k') (he : e * D.N ≤ b) {A : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)}
+    {Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n α} (hA : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) (hQ : Q ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b)
     (h : algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ e * D.graphEval2 A = algebraMap _ D.Field Q) :
     D.pullLeft D.denominatorFrobeniusPower2 ^ (e + D.n * (2 * b - 1)) * D.liftGraphVars (D.T A) -
       D.pullLeft D.denominatorFrobeniusPower2 ^ (D.n * (2 * b)) * D.pullLeft Q ∈

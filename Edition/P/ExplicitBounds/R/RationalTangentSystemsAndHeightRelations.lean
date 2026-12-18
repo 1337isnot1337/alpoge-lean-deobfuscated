@@ -1,7 +1,12 @@
 /- Reading edition
-Defines rational polynomial systems, their tangent equations, and bounded tangent
-generators, then formulates a criterion for a small height polynomial relation among
-selected coordinates.
+Defines polynomial systems with integral polynomials and rational parameters,
+tangent vectors for the second family of equations, and bounded tangent
+generators. It then states, without proof, a one-way implication giving a
+small height polynomial relation among selected coordinates under many
+hypotheses. Warning: `FieldInequalityAt` contains no order inequality. It
+packages nonvanishing, vanishing, regularity, and tangency conditions.
+`IsBounded3` is a shared name left unchanged. It bounds the parameter count
+and the two polynomial families, not the parameter heights.
 -/
 
 import P.ExplicitBounds.E.EffectivePointModelRequirements

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the stage hypotheses and intermediate analytic estimates to obtain the Frobenius
-prime counting error bound with constant two for x ≥ 2.
+Deduce the general counting estimate with constant 2 from the abelian estimate with
+constant 3/2. Five analytic inputs suffice here. The Dirichlet GRH field is unused.
 -/
 
 import Mathlib
@@ -14,9 +14,9 @@ namespace Deduction2
 
 open NumberField IsDedekindDomain
 
-theorem frobenius_count_bound_of_stages (H : satisfiesStageHypotheses) : chebotarevCountingBound 2 := by
+theorem frobenius_count_bound_of_stages (H : ChebotarevAnalyticInputs) : chebotarevCountingBound 2 := by
   have h := ExplicitEstimates.chebotarev_bound_of_abelian (le_refl (3 / 2 : ℝ))
-    (ExplicitEstimates.abelian_chebotarev_three_halves H.base_analytic_result H.internalBound H.secondInput2 H.order H.hCoprime3)
+    (ExplicitEstimates.abelian_chebotarev_three_halves H.zetaFunctionalEquation H.dedekindZeros H.heckeContinuation H.order H.galoisRealization)
   norm_num at h
   exact h
 

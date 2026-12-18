@@ -30,7 +30,7 @@ private theorem isOfFinOrder_exp_sym_of_reduces (hM : M ≠ 0) {a' : V (Fin g)} 
   rw [ex, ← Complex.exp_nat_mul, Complex.exp_eq_one_iff]
   refine ⟨l'.1 ⬝ᵥ l.2 - l'.2 ⬝ᵥ l.1, ?_⟩
   have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-  simp only [sym, torsion_of_smooth_case, localShiftPoint, dotProduct, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul,
+  simp only [sym, scaledShiftPoint, localShiftPoint, dotProduct, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul,
     mul_mul_mul_comm _ _ (M : ℝ)⁻¹, ← Finset.mul_sum]
   push_cast
   field_simp

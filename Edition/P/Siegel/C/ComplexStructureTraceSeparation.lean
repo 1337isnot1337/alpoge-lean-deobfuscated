@@ -126,7 +126,7 @@ lemma two_g_lt_neg_trace_of_ne {g : ℕ} (τ₀ τ : CoordinateFamily g) (h₀ :
   rw [hus] at hrel
   unfold extendModuli at hR hTauBaseAux
   have hanti : hcLe2 τ₀ * realSliceMatrix τ₀ (co τ₀ τ) + realSliceMatrix τ₀ (co τ₀ τ) * hcLe2 τ₀ = 0 := by
-    simpa [lower_left_trace_eq_zero, LinearMap.mem_ker] using hCoordSpec5
+    simpa [anticommutingSubmodule, LinearMap.mem_ker] using hCoordSpec5
   have hCoImageNeZero : realSliceMatrix τ₀ (co τ₀ τ) ≠ 0 := by
     intro hY
     have hz : realSliceMatrix τ₀ 0 = 0 := by ext i j; simp [realSliceMatrix, residue_partition_sum_mem]

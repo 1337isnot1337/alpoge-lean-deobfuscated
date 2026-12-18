@@ -22,7 +22,7 @@ theorem linearIndependent_extend_scalars [IsAlgClosed A] [CharZero A] [Algebra A
     M.val b algebraic_independent_generators (ψ := fun i => ⟨v i, m _ (hWitness i)⟩) (LinearIndependent.of_comp M.val.toLinearMap h)
 
 variable [Algebra k K] [Algebra k Ω₀] [IsAlgClosed Ω₀]
-theorem normalize_with_positions [CharZero k] [Algebra Ω₀ Ω] [Algebra k Ω] [IsScalarTower k Ω₀ Ω] [Algebra k F] [Algebra F Ω₀] [IsScalarTower k F Ω₀] (x : K →ₐ[k] Ω) (z : σ → K)
+theorem trdeg_le_trdeg_add_mk [CharZero k] [Algebra Ω₀ Ω] [Algebra k Ω] [IsScalarTower k Ω₀ Ω] [Algebra k F] [Algebra F Ω₀] [IsScalarTower k F Ω₀] (x : K →ₐ[k] Ω) (z : σ → K)
     (algebraic_independent_generators : AlgebraicIndependent Ω₀ (x ∘ z)) (Y : Set (K →ₐ[k] Ω₀)) {y₀ : K →ₐ[k] Ω₀} (m₀ : y₀ ∈ Y)
     (good : ∀ y ∈ Y, ∀ a, ¬ AlgebraicIndependent (ac y) (x ∘ fun o : Option σ => o.elim a z)) (hF : ∀ c : Ω₀, (∀ y ∈ Y, c ∈ ac y) → IsAlgebraic F c) :
     Algebra.trdeg k K ≤ Algebra.trdeg k F + #σ := by
@@ -81,7 +81,7 @@ theorem eval2 : UniformBounds2.RelativeScaledBasisBound := by
     (ha.ringHom_of_comp_eq f x'.toRingHom f.injective rfl))⟩, rfl⟩, le_antisymm ?_ ?_, fun a ha => mem_ac_iff.1 ha⟩
   · let _ := (ι.comp x').toRingHom.toAlgebra
     have : IsScalarTower k K Ω₀ := .of_algebraMap_eq fun c => ((ι.comp x').commutes c).symm
-    have c := normalize_with_positions (F := (ac x).comap x') (j.comp x₁') z algebraic_independent_generators {y | y = ι.comp x' ∨ ρ Ω₀ y (ι.comp x')} (Or.inl rfl) (by
+    have c := trdeg_le_trdeg_add_mk (F := (ac x).comap x') (j.comp x₁') z algebraic_independent_generators {y | y = ι.comp x' ∨ ρ Ω₀ y (ι.comp x')} (Or.inl rfl) (by
       rintro y (rfl | hy) a H
       · exact not_algebraicIndependent_of_trdeg_le hσ hd.le _ (translateWitt x.equivFieldRange _ j.toRingHom hj' (w := x₁' ∘ fun o : Option t => o.elim a z) H)
       · exact not_algebraicIndependent_of_trdeg_le2 hσ ((h Ω _ _).2 ((h Ω _ _).1 _ ((inv _ _ (IsScalarTower.toAlgHom k Ω₀ Ω) _ _).2 hy) r₁)) _ (fun o => ⟨_, rfl⟩)

@@ -1,7 +1,7 @@
 /- Reading edition
-Specialize the binary form radical estimate at degree 3 and parameter 15 to bound indices
-of integral multiples. The remaining applications include Fermat exponents, square classes,
-and the exclusion of three powerful numbers in a short interval.
+Uses the cubic radical bound at parameters 3 and 15 to obtain a primitive divisor
+threshold. A separate radical estimate bounds indices of integral and S-integral
+multiples. Further applications concern Fermat exponents and powerful numbers.
 -/
 
 import P.Arithmetic.E.ExplicitRadicalHeightAndTorsionBounds
@@ -51,7 +51,7 @@ theorem squares_definable_of_rigidity :
 
 theorem products_definable_of_rigidity :
     ProductDefinable (max (HomogeneousMap.polynomialRigidityBound DerivedPolynomialBounds.sharpLevelConstant 2) 2) :=
-  square_sequence_bound_of_rigidity _ DerivedPolynomialBounds.eventual_consecutive_squares
+  product_definable_of_square_sequence_rigidity _ DerivedPolynomialBounds.eventual_consecutive_squares
 
 theorem generalized_fermat_bound :
     GeneralizedFermatBound (fermatExponentConst ImportedConstants.abcVariantConstant UniformDegreeBound2.ExplicitInequalities2.sexticDegreeBound

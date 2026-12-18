@@ -51,7 +51,7 @@ theorem midpoint_insertion_exists : MidpointInsertionStep := by
     · rw [hn]
       unfold NodalConfiguration.val
       rw [Finset.card_eq_two]
-      refine ⟨S.gadget_inputs_of_ingredients C ⟨β, hβ⟩ none, S.gadget_inputs_of_ingredients C ⟨β, hβ⟩ (some 0), fun h => ?_, ?_⟩
+      refine ⟨S.insertedLinePlace C ⟨β, hβ⟩ none, S.insertedLinePlace C ⟨β, hβ⟩ (some 0), fun h => ?_, ?_⟩
       · have := (gadget_injective S E C h).2
         simp at this
       ext γ

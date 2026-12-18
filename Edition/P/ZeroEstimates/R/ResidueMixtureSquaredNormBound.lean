@@ -47,7 +47,7 @@ theorem reducedResidueMixture_norm_sq_le (w : Setup2 L) (p : Place2 L) {κ ν : 
   have hU : Uniform2 fun o (α : κ) => X (pos α) o := hX.comp (uniform_fibers_surjective_add_hom r hr)
   have hI : mutuallyIndep fun α => X (pos α) := (nondegenerate_family_iff.mp hU).2
   have hC : mutuallyIndep fun α => residueLiftMap p (X (pos α)) :=
-    mutuallyIndep_comp hI (fun _ x => p.1.ι (lift2 (w.right_independent_of_basis_change 1) x))
+    mutuallyIndep_comp hI (fun _ x => p.1.ι (lift2 (w.galoisConjugateBasis 1) x))
   have hKP : ∃ a : algClosureZMod p.1.P, a ≠ 0 ∧ a ≠ 1 := by
     obtain ⟨a, ha⟩ := Infinite.exists_notMem_finset ({0, 1} : Finset (algClosureZMod p.1.P))
     exact ⟨a, fun h => ha (by simp [h]), fun h => ha (by simp [h])⟩
@@ -64,8 +64,8 @@ theorem reducedResidueMixture_norm_sq_le (w : Setup2 L) (p : Place2 L) {κ ν : 
   set q : ℝ := Real.log (Nat.card (𝓞 L ⧸ RingHom.ker p.1.ι)) with hq
   have hH : ∀ α, H (residueLiftMap p (X (pos α))) ≤ q := by
     intro α
-    let Y : SampleDomain → 𝓞 L ⧸ RingHom.ker p.1.ι := fun o => Ideal.Quotient.mk _ (lift2 (w.right_independent_of_basis_change 1) (X (pos α) o))
-    have hY : Loc Y := (hI.1 α).comp (fun x => Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.right_independent_of_basis_change 1) x))
+    let Y : SampleDomain → 𝓞 L ⧸ RingHom.ker p.1.ι := fun o => Ideal.Quotient.mk _ (lift2 (w.galoisConjugateBasis 1) (X (pos α) o))
+    have hY : Loc Y := (hI.1 α).comp (fun x => Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.galoisConjugateBasis 1) x))
     have hRelY : determinedBy (residueLiftMap p (X (pos α))) Y := by
       intro o o' e
       have e' := Ideal.Quotient.eq.mp e

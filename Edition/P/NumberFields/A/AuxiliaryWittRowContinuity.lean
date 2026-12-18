@@ -11,8 +11,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace AuxiliaryWittRowDistanceBound
 
@@ -74,7 +74,7 @@ theorem entropy_affine_diff_le {q : ℕ} {U X X' : SampleDomain → ZMod q} (hX 
   have e : (fun ω => (U ω + d * X ω) - (U ω + d * X' ω)) = fun ω => (d : ZMod q) * (X ω - X' ω) :=
     funext fun ω => by ring
   rw [e]
-  exact PrimeCoordinates.entropy_le_of_measurable ((hX.pair2 hX').of_determined fun ω ω' h => congrArg (fun x => x.1 - x.2) h)
+  exact PrimeCoordinates.entropy_le_of_determinedBy ((hX.pair2 hX').of_determined fun ω ω' h => congrArg (fun x => x.1 - x.2) h)
     fun ω ω' h => congrArg (fun x => (d : ZMod q) * x) h
 
 theorem dist_integralBlockRow_le {W : PrimeCoordinates.ResidueClosureModel p} [NeZero p] {n : ℕ} {ζ :

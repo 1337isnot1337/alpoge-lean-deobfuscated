@@ -17,7 +17,7 @@ open PureShimura2.LT.A (B bracket_apply domainActionMatrix intToComplex action_m
 open PureShimura2.normProduct.RealRootApproximation (degreeBlock_le_iff2)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat intCastVec_injective exists_common_denominator_matrix IsKilledByAd correspondenceOfDatum sameValueAt_of_dvd sameValueAt_symm sameValueAt_trans dvd_mulVec_sub)
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2 criterion_of_coordinate_denominators coprimeLevelSet inSomeLocalChart IsFixedByInertia)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace ratMatrixToComplex coprimeLevelSet inSomeLocalChart IsFixedByInertia)
 open PureShimura2.Top.KernelBound (cancel_left_of_injective ker_ratCast_eq_bot injective_realCast_of_ker realCast_intToRat eq_map_of_mem_iff)
 
 variable {N M p : ℕ} {D D' : Datum2} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {V : ValuationSubring ℂ} {x : T.X}
@@ -41,7 +41,7 @@ theorem exists_coord_valuation_eq_one (h : m.CoordinateFamily V x) : ∃ i, V.va
   obtain ⟨c, k, u⟩ := h.2
   obtain ⟨i, r⟩ := Finsupp.support_nonempty_iff.2 (show c ≠ 0 by rintro rfl; exact m.mapSub.1.ne (by simpa using m.mapSub.2 _ k))
   have le := fun i => (V.valuation_le_one_iff _).2 (h.1 i)
-  simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow] at u
+  simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow] at u
   rw [← Finset.mul_prod_erase _ _ r] at u
   exact ⟨i, (pow_eq_one_iff.1 (eq_one_of_one_le_mul_left (pow_le_one' (le i) _)
     (Finset.prod_le_one' fun j _ => pow_le_one' (le j) _) u.ge)).resolve_right (Finsupp.mem_support_iff.1 r)⟩

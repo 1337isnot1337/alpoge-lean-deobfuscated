@@ -9,13 +9,13 @@ import P.PureShimura.H.HeckeStabilizerDegreeBoundStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm twistMatrix)
 open Transfer4 (Lower2)
 open E (ComplexSubfield IsMinimalFlat)
 open GeometricPointStabilizers (AllIntegral FrameworkConditions IsEquivariantEmbedding DiagonalTorsion ExplicitAbc respectsWeights toFamily2 hScaledBound HasIntegralScaling IsAnalyticallyIrreducible DegreeCompatible IsTrivialModOnSubspace GradingRep absoluteConstsBounded DerivationTools CommensuratesWithLevel IsAdmissibleIsogenyFamily SymplecticGrowth)
-open hPowDiv2 (hMem8 hPolar hasBoundedRepresentationData)
+open SubdataAndModularForms (hMem8 hPolar hasBoundedRepresentationData)
 open W (isIrreducibleDatum AdmissibleExtension reindexRat CoordinateRankEmbedding realSquareMatrix)
 
 abbrev pairConsistencyIndicator := Nat.Primes
@@ -79,8 +79,8 @@ structure GaloisTransferData (D D₁ : Datum2) (F : ComplexSubfield) (ε : Squar
     ∀ a, ad D₁.L ℂ (J *ᵥ a) = J * ad D.L ℂ a * J'
   rat : entriesInField F J ∧ entriesInField F J' ∧ IsIntegralWithDenom q J ∧ IsIntegralWithDenom q J' ∧ (∀ σ : ℂ ≃+* ℂ, (¬ IsRelated2 F σ (.refl ℂ) → J' * J.map σ = 0) ∧ ∃! τ, τ ∈ s ∧ IsRelated2 F σ τ) ∧
     ∑ σ ∈ s, (J * J').map σ = 1
-def shift_invariant_of_le (F : ComplexSubfield) : Prop := FiniteDimensional ℚ F ∧ ∀ z ∈ F, ∀ σ : ℂ ≃+* ℂ, σ z ∈ F ∧ star z = z
-def reductionExistsStatement : Prop := ∀ D, isIrreducibleDatum D → ∀ f, ∃ c : ℕ, ∀ (F : ComplexSubfield) [NumberField F] (ε : SquareMatrix D.n ℂ), shift_invariant_of_le F → Module.finrank ℚ F ≤ f → entriesInField F ε →
+def IsTotallyRealGaloisNumberField (F : ComplexSubfield) : Prop := FiniteDimensional ℚ F ∧ ∀ z ∈ F, ∀ σ : ℂ ≃+* ℂ, σ z ∈ F ∧ star z = z
+def reductionExistsStatement : Prop := ∀ D, isIrreducibleDatum D → ∀ f, ∃ c : ℕ, ∀ (F : ComplexSubfield) [NumberField F] (ε : SquareMatrix D.n ℂ), IsTotallyRealGaloisNumberField F → Module.finrank ℚ F ≤ f → entriesInField F ε →
   ε * ε = ε → ε ≠ 0 → ε ∈ lieCenter D.L ℂ → (∀ ω ∈ lieCenter D.L ℂ, ∃ z : ℂ, ε * ω = z • ε) → ∃ (D₁ : Datum2) (q : ℕ), D₁.n ≤ c ∧
     q ≤ ((discr F).natAbs + 2) ^ c ∧ Nonempty (GaloisTransferData D D₁ F ε q)
 section
@@ -105,9 +105,9 @@ def ResiduePowerLifting : Prop := ForAllLatticeBases fun {D D₁ F ε _} b => (�
 
 structure Support2 (D D' : Datum2) where
   (y x x' : Vec2 D.n ℝ)
-  (U 𝔱 tPrime : ShiftedBaseIndex D.n)
+  (U 𝔱 tPrime : RationalSubspace D.n)
   t : Vec2 D.n ℤ
-  U' : ShiftedBaseIndex D'.n
+  U' : RationalSubspace D'.n
   β : SymplecticGrowth D D'
   e : SquareMatrix D.n ℂ
   e' : SquareMatrix D'.n ℂ
@@ -128,7 +128,7 @@ structure BoundedReductionData {D D' : Datum2} (i : Support2 D D') (c q : ℕ) w
   mem_roots_map_of_eval_eq_zero : firstRadius i.x δ R L q ∧ firstRadius i.x' δ' R' L' q ∧ Module.finrank ℚ ↥(L ⊔ L') ≤ c
   proj2 : ProjectorTorusData D i.U i.𝔱 i.t i.e ε μ w q ∧ hScaledBound D i.U i.t ≤ i.tPrime ∧ productCoeff D.L D'.L i.e i.e' i.ψ ∧ R.BoxRow i.e ∧ R'.BoxRow i.e ∧ IsIntegralWithDenom q i.e
   pd : ∀ v : Val ℂ, v.ν (i.p * i.p') = 1 → isChartPlace D'.L R v R' c (v.ν q)⁻¹ i.e i.e' i.ψ
-  fl : shift_invariant_of_le i.F ∧ (∀ z ∈ L, star z = z → z ∈ i.F) ∧ entriesInField (L ⊓ i.F) i.e ∧ entriesInField (L ⊓ i.F) ε ∧ entriesInField (L ⊓ i.F) i.ψ ∧
+  fl : IsTotallyRealGaloisNumberField i.F ∧ (∀ z ∈ L, star z = z → z ∈ i.F) ∧ entriesInField (L ⊓ i.F) i.e ∧ entriesInField (L ⊓ i.F) ε ∧ entriesInField (L ⊓ i.F) i.ψ ∧
     (∀ (l : pairConsistencyIndicator) (v : Place2 l), ∃ s : Finset (ℂ ≃+* ℂ), s.card ≤ c ∧ ∀ σ, v.IsProductDecomp σ → ∃ τ ∈ s, IsRelated2 i.F σ τ) ∧
     ∃ (_ : NumberField i.F) (_ : NumberField ↥(L ⊔ i.F)), (discr i.F).natAbs + (discr ↥(L ⊔ i.F)).natAbs ≤ q
   un : u ∈ L ∧ u * star u = 1 ∧ IsIntegral ℤ (q * u) ∧ ∀ k, 0 < k → k ≤ 2 * c → u ^ k ≠ 1
@@ -183,4 +183,4 @@ def liftedCellExistsStatement : Prop := ∀ D D' : Datum2, ∀ c f, ∃ c₁ C�
   Module.finrank ℚ i.F ≤ f → ∃ (τ' : SeparationBoundData s) (q₁ : ℕ), q₁ ≤ (q + 2) ^ C' ∧ τ.N ≤ q₁ ^ C' * τ'.N ∧ Nonempty (LiftedCellData τ' c₁ C C' q₁)
 def forAllGenerators (P : ℕ → ∀ {D D' : Datum2} {i : Support2 D D'} {c q : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s} {c₁ C C' q₁ : ℕ}, LiftedCellData τ c₁ C C' q₁ → Prop) : Prop :=
   ∀ c c₁, ∃ C₀, ∀ C C', C₀ ≤ C → ∃ k, ∀ (D D' : Datum2) (i : Support2 D D') q (s : BoundedReductionData i c q) (τ : SeparationBoundData s) q₁ (κ : LiftedCellData τ c₁ C C' q₁), P k κ
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.bigN
 open Matrix MvPolynomial PureShimura2.L PureShimura2.LinearGroup
-variable {D : Datum2} {V : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ}
+variable {D : Datum2} {V : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 
 theorem rowSpans_of_integral (o : D.TorsionMatrixCompatibility V y) {N B : ℕ} (hPos13 : 0 < N) {v : SquareMatrix D.n ℤ} (b : ∀ i j, |v i j| ≤ B)
     (h : ∀ a, matrixCentralizer (v *ᵥ a) ∈ V ∧ ∀ x ∈ V, ((N : ℚ) • matrixCentralizer a - matrixCentralizer (v *ᵥ a)) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) : SpannedByBounded V B := fun a ha => by
@@ -26,7 +26,7 @@ theorem rowSpans_of_integral (o : D.TorsionMatrixCompatibility V y) {N B : ℕ} 
   exact Submodule.smul_mem _ _ (sum_mem fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨(h _).1, _, rfl, fun i => by
     rw [mulVec_single_one]; exact b i j⟩))
 
-theorem exists_basis_certificates (uniform_point_stabilizer_bound : uniformPointStabilizerBound) : ∃ c₁ c₂ : ℕ, ∀ (V : ShiftedBaseIndex D.n) y (B : ℕ), D.TorsionMatrixCompatibility V y → SpannedByBounded V B → ∃ (m : ℕ) (a : Fin m → Vec2 D.n ℤ), m ≤ D.n ∧
+theorem exists_basis_certificates (uniform_point_stabilizer_bound : uniformPointStabilizerBound) : ∃ c₁ c₂ : ℕ, ∀ (V : RationalSubspace D.n) y (B : ℕ), D.TorsionMatrixCompatibility V y → SpannedByBounded V B → ∃ (m : ℕ) (a : Fin m → Vec2 D.n ℤ), m ≤ D.n ∧
     (∀ l, matrixCentralizer (a l) ∈ V ∧ (∀ i, |a l i| ≤ ((B + 3) ^ c₁ : ℕ)) ∧ ∃ G q μ, PolynomialCertificate D (a l) (((B + 3) ^ c₁ + 2) ^ c₂) G q μ) ∧
     LinearIndependent ℚ (fun l => matrixCentralizer (a l)) ∧ V ≤ Submodule.span ℚ (Set.range fun l => matrixCentralizer (a l)) := by
   obtain ⟨c₁, h1⟩ := main3 D

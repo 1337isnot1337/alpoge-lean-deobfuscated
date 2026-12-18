@@ -1,6 +1,6 @@
 /- Reading edition
-Derives codimension formulas for inverse images and block products, then bounds the
-combined intersection defects of projected families by the original intersection defect.
+Defines codim2, proves pullback and block-product formulas, and bounds summed
+intersection defects via surjective block maps from biorthogonal J, S and injective ℓ.
 -/
 
 module
@@ -17,7 +17,7 @@ namespace ProjectivePlane
 open MetricCone CompleteCATZeroSpace LocalModels SubmoduleModel.Sub FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι κ ι' κ' : Type} [Fintype ι] [Fintype κ] [Fintype ι'] [Fintype κ']
 
-def codim2 (A : M.Sub ι) : ℝ := size2 (⊤ : M.Sub ι) - size2 A
+def codim2 (A : M.Sub ι) : ℝ := relativeDimension (⊤ : M.Sub ι) - relativeDimension A
 
 theorem codim_antitone {A B : M.Sub ι} (h : A ≤ B) : codim2 B ≤ codim2 A := sub_le_sub_left (dim_strictMono.monotone h) _
 
@@ -32,12 +32,12 @@ theorem codim_comap (t : Matrix κ ι K) (B : M.Sub κ) :
   linarith
 
 theorem codim_difference_le_of_surjective {t : Matrix κ ι K} {t' : Matrix κ' ι' K} {J : Matrix κ' κ K} {B : M.Sub κ} {B' : M.Sub κ'}
-    (jet_block_map_eq_top : map J (⊤ : M.Sub κ) = ⊤) (ht : map J (map t (⊤ : M.Sub ι)) ≤ map t' ⊤) (hB : B.map J ≤ B') :
+    (hJ_top : map J (⊤ : M.Sub κ) = ⊤) (ht : map J (map t (⊤ : M.Sub ι)) ≤ map t' ⊤) (hB : B.map J ≤ B') :
     codim2 B' - codim2 (M := M) (B'.comap2 t') ≤ codim2 B - codim2 (M := M) (B.comap2 t) := by
   have h₁ := codim_comap (M := M) J (map t' ⊤ ⊔ B')
   have h₂ : codim2 (M := M) (comap2 J (map t' ⊤ ⊔ B')) ≤ codim2 (M := M) (map t ⊤ ⊔ B) :=
     codim_antitone (map_le_iff_le_comap2.1 (by rw [SubmoduleModel.Sub.map_sup2]; exact sup_le_sup ht hB))
-  rw [jet_block_map_eq_top, top_sup_eq, codim2.eq_1 ⊤, sub_self, sub_zero] at h₁
+  rw [hJ_top, top_sup_eq, codim2.eq_1 ⊤, sub_self, sub_zero] at h₁
   rw [codim_comap, codim_comap t]
   linarith
 
@@ -66,9 +66,9 @@ theorem sum_intersection_defects_le {L X V τ : Type} [Fintype L] [Fintype X] [F
   classical
   let 𝒥 : Matrix (τ × X × V) (ι × L) K := .of fun k m => if m.2 = ℓ k.2.1 k.2.2 then J k.2.1 k.1 m.1 else 0
   have hActionFiber (F : ι × L → M.W) (φ : X × V) :
-      (fun j => act2 M.W 𝒥 F (j, φ)) = act2 M.W (J φ.1) fun i => F (i, ℓ φ.1 φ.2) := by
+      (fun j => matrixAction M.W 𝒥 F (j, φ)) = matrixAction M.W (J φ.1) fun i => F (i, ℓ φ.1 φ.2) := by
     funext j
-    simp [𝒥, arithmeticAction_apply, Fintype.sum_prod_type]
+    simp [𝒥, matrixAction_apply, Fintype.sum_prod_type]
   have key := codim_difference_le_of_surjective (M := M) (t := selectionMatrix K (Prod.fst : ι × L → ι))
     (t' := selectionMatrix K fun k : τ × X × V => (k.1, k.2.1)) (J := 𝒥) (B := SubmoduleModel.Sub.stack E)
     (B' := SubmoduleModel.Sub.stack fun φ : X × V => B φ.1 φ.2) ?_ ?_ ?_
@@ -90,8 +90,8 @@ theorem sum_intersection_defects_le {L X V τ : Type} [Fintype L] [Fintype X] [F
       simp [(hℓ x).eq_iff, Matrix.one_apply, and_comm, ite_and, @eq_comm _ v']
     · simp [hx]
   · rintro _ ⟨_, ⟨F, -, rfl⟩, rfl⟩
-    refine mem_map_reindex.2 ⟨fun k => act2 M.W (J k.2) F k.1, mem_top2 _, funext fun k => ?_⟩
-    rw [arithmeticAction_selection_apply]
+    refine mem_map_reindex.2 ⟨fun k => matrixAction M.W (J k.2) F k.1, mem_top2 _, funext fun k => ?_⟩
+    rw [matrixAction_selection_apply]
     exact (congrFun (hActionFiber (F ∘ Prod.fst) k.2) k.1).symm
   · rintro _ ⟨F, hF, rfl⟩
     exact mem_pi2.2 fun φ => hActionFiber F φ ▸ hB φ.1 φ.2 ⟨_, mem_pi2.1 hF _, rfl⟩

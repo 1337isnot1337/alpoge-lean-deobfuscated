@@ -42,7 +42,7 @@ theorem pairing_sub_le_norm_mul_sqrt_dist {f g : ℕ} {𝔞 𝔟 : SaturatedFami
     𝔞.normalizedEvalAt Λ f s z - 𝔟.normalizedEvalAt Λ g s z ≤ norm2 z * √(dist2 (gen Λ f 𝔞 ha) (gen Λ g 𝔟 hb)) := by
   obtain ⟨aNext, ha', e₁, -, c₁⟩ := nonempty_lift_int (Λ := Λ) ha (le_max_left f g)
   obtain ⟨otherFamily4, hb', e₂, -, c₂⟩ := nonempty_lift_int (Λ := Λ) hb (le_max_right f g)
-  have key := SaturatedFamily.extension_sub_le (chartMatrix_det_ne_zero (Λ.exists_root_of_pow_eq (max f g) s)) aNext otherFamily4 ha' hb' (Λ.Q (max f g) • z)
+  have key := SaturatedFamily.extension_sub_le (chartMatrix_det_ne_zero (Λ.onePointInverseIterate (max f g) s)) aNext otherFamily4 ha' hb' (Λ.Q (max f g) • z)
   rw [normOf_smul] at key
   rw [← c₁, ← c₂, ← e₁, ← e₂, dist_eq_val_sub_two_inf, val_gen, val_gen, ← gen_inf, val_gen, SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt,
     ← sub_div, div_le_iff₀ (coe_Q_pos Λ _)]

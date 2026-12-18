@@ -23,7 +23,7 @@ def translatedFiberDomain (𝔥 : Lie g) (B : Submodule ℚ (SymplecticIndex g �
     T = point2 τ (firstColumnMatrix n fun i => (v₀ i : ℝ) + v i) (fiberDiagonal a fun j => (w₀ j : ℂ) + w j)}
 abbrev fiberLie (𝔥 : Lie g) (B : Submodule ℚ (SymplecticIndex g → ℚ)) (L : Submodule ℚ (Fin n → ℚ)) : Lie (g + (n + 1)) :=
   mk true 𝔥 (B.map (firstColLinear ℚ (SymplecticIndex g) n)) (fiberDiagonalSubspace L)
-theorem mem_locus_iff_admissible {𝔪 : Lie (g + r)} {T₀ : CoordinateFamily (g + r)} (h : IsAdmissibleExtension 𝔪 T₀) (T : CoordinateFamily (g + r)) : T ∈ scheme_bound_of_auxiliary_inputs 𝔪 T₀ ↔ IsAdmissibleExtension 𝔪 T :=
+theorem mem_locus_iff_admissible {𝔪 : Lie (g + r)} {T₀ : CoordinateFamily (g + r)} (h : IsAdmissibleExtension 𝔪 T₀) (T : CoordinateFamily (g + r)) : T ∈ lieLocus 𝔪 T₀ ↔ IsAdmissibleExtension 𝔪 T :=
   ⟨fun a => ⟨a.1, h.2.1, by simpa using add_mem a.2 h.2.2⟩, fun a => ⟨a.1, sub_mem a.2.2 h.2.2⟩⟩
 theorem mem_domain_iff3 (l1 : coefficientNorm2) {𝔥 : Lie g} {τ : CoordinateFamily g} : τ ∈ domain2 𝔥 ↔ τ ∈ siegelProof g ∧ hcLe2 τ ∈ project2 𝔥 :=
   and_congr_right fun h => ⟨fun ⟨J, a, b⟩ => ((((l1 g).1 τ h).2.2.2.2 J).1 b) ▸ a,
@@ -47,10 +47,10 @@ structure PointCountHypotheses : Prop where
 namespace PointCountHypotheses
 variable (Y : PointCountHypotheses)
 include Y
-theorem translation_matrix_symplectic (b : IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (h : c.IsSymm) : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) :=
+theorem translation_matrix_symplectic (b : IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (h : c.IsSymm) : IsLowFixingSymplectic (jacobiBlockMatrix 1 b c) :=
   (((Y.H.rho_inv_mul_rho g r).1 ℚ).1 _).2 ⟨1, one_mem _, b, c, h, rfl⟩
 theorem translation_action_point_and_is_symm {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (v : IsPowerProductForm g r ℝ) {s : CoordinateFamily r} (hs : s.IsSymm) (b : IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ}
-    (h : c.IsSymm) : rationalSymplecticAction (group_compatibility_of_lifts 1 b c) (point2 τ v s) = point2 τ (v + realMatrix b) (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) v)) ∧
+    (h : c.IsSymm) : rationalSymplecticAction (jacobiBlockMatrix 1 b c) (point2 τ v s) = point2 τ (v + realMatrix b) (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) v)) ∧
       (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) v)).IsSymm := by
   have e : toR (1 : MatrixFamily g ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one
   have a := ((Y.H.base_ad_cube_mul_vec g r).2.1 τ hτ v s hs).2.2.2.2 1 (one_mem _) b c h
@@ -60,7 +60,7 @@ theorem translation_action_point_and_is_symm {τ : CoordinateFamily g} (hτ : τ
   rw [((Y.H.routing_lower_bound g).2.2.1 τ).1] at a
   exact ⟨a, hs.add (complexify_isSymm b')⟩
 theorem trans {α : MatrixFamily (g + r) ℚ} (p : IsLowFixingSymplectic α) {𝔲 : Sub r} {𝔩 : Lie (g + r)} {T} (a : IsAdmissibleExtension 𝔩 T) (u : modular_uniform_below_budget g 𝔲 ≤ 𝔩) :
-    ∃ liePrime, IsAdmissibleExtension liePrime (rationalSymplecticAction α T) ∧ modular_uniform_below_budget g 𝔲 ≤ liePrime ∧ rationalSymplecticAction α '' scheme_bound_of_auxiliary_inputs 𝔩 T = scheme_bound_of_auxiliary_inputs liePrime (rationalSymplecticAction α T) ∧ hFinMod liePrime (rationalSymplecticAction α T) = hFinMod 𝔩 T := by
+    ∃ liePrime, IsAdmissibleExtension liePrime (rationalSymplecticAction α T) ∧ modular_uniform_below_budget g 𝔲 ≤ liePrime ∧ rationalSymplecticAction α '' lieLocus 𝔩 T = lieLocus liePrime (rationalSymplecticAction α T) ∧ hFinMod liePrime (rationalSymplecticAction α T) = hFinMod 𝔩 T := by
   obtain ⟨liePrime, j⟩ := (Y.lieTransport2 _ _ p.1).1 𝔩
   obtain ⟨-, x, y, z⟩ := ((Y.hNonEmptyStep g r _ p).2.2.2 𝔩 liePrime j).2.2 T a.1
   refine ⟨liePrime, x a, fun A hA => ?_, y, z⟩
@@ -70,7 +70,7 @@ theorem trans {α : MatrixFamily (g + r) ℚ} (p : IsLowFixingSymplectic α) {�
   have k := (j _).1 (u (((Y.hNonEmptyStep g r _ p).2.1 𝔲 (α⁻¹ * A * α)).2 (by rw [e]; exact hA)))
   rwa [e] at k
 theorem exists_shift_for_translation_action {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (v : SymplecticIndex g → ℝ) (v₀ : SymplecticIndex g → ℚ) (a₀ : ℚ) (w₀ : Fin n → ℚ) : ∃ t : ℂ, ∀ a w,
-    rationalSymplecticAction (group_compatibility_of_lifts 1 (firstColumnMatrix n v₀) (fiberDiagonal a₀ w₀)) (point2 τ (firstColumnMatrix n v) (fiberDiagonal a w)) =
+    rationalSymplecticAction (jacobiBlockMatrix 1 (firstColumnMatrix n v₀) (fiberDiagonal a₀ w₀)) (point2 τ (firstColumnMatrix n v) (fiberDiagonal a w)) =
       point2 τ (firstColumnMatrix n fun i => (v₀ i : ℝ) + v i) (fiberDiagonal (a + t) fun j => (w₀ j : ℂ) + w j) := by
   obtain ⟨t, ht⟩ := exists_pairing_eq_torusDiag (n := n) (fun i => (v₀ i : ℝ)) v
   have e1 : realMatrix (firstColumnMatrix n v₀) = firstColumnMatrix n fun i => (v₀ i : ℝ) := colEmbed_map _ Rat.cast_zero v₀
@@ -83,7 +83,7 @@ theorem exists_shift_for_translation_action {τ : CoordinateFamily g} (hτ : τ 
   · funext j
     simp [add_comm]
 theorem move (𝔥 : Lie g) (B) (v₀ : SymplecticIndex g → ℚ) (L) (a₀ : ℚ) (w₀ : Fin n → ℚ) :
-    rationalSymplecticAction (group_compatibility_of_lifts 1 (firstColumnMatrix n v₀) (fiberDiagonal a₀ w₀)) '' mixedSpecialLocus 𝔥 B L = translatedFiberDomain 𝔥 B v₀ L w₀ := by
+    rationalSymplecticAction (jacobiBlockMatrix 1 (firstColumnMatrix n v₀) (fiberDiagonal a₀ w₀)) '' mixedSpecialLocus 𝔥 B L = translatedFiberDomain 𝔥 B v₀ L w₀ := by
   ext T
   constructor
   · rintro ⟨_, ⟨τ, hτ, v, hWitness, w, hw, a, rfl⟩, rfl⟩
@@ -110,7 +110,7 @@ theorem admissible_extendLie_iff {𝔥 : Lie g} {B : Submodule ℚ (SymplecticIn
     exact (Y.admissible_of_splitGadget t hτ.1 _ (torusDiag_isSymm a w)).2 ⟨hτ, mem_real_firstColSpan_iff.2 ⟨v, hWitness, rfl⟩, mem_complex_torusSubspace_iff.2 ⟨w, hw, a, rfl⟩⟩
 theorem exists_admissible_fiber_orbit_with_dim {𝔥 : Lie g} (h : IsSymplecticLieSubalgebra 𝔥) {B : Submodule ℚ (SymplecticIndex g → ℚ)} (hB : ∀ a ∈ 𝔥, ∀ b ∈ B, a *ᵥ b ∈ B) (v₀)
     (L : Submodule ℚ (Fin n → ℚ)) (w₀) {τ} (hτ : τ ∈ domain2 𝔥) : ∃ 𝔪 T, IsAdmissibleExtension 𝔪 T ∧ modular_uniform_below_budget g (hENondegenerate2 n) ≤ 𝔪 ∧
-    scheme_bound_of_auxiliary_inputs 𝔪 T = translatedFiberDomain 𝔥 B v₀ L w₀ ∧ 2 * hFinMod 𝔪 T = 2 * Siegel2.hFinMod 𝔥 τ + Module.finrank ℚ (B.map (firstColLinear ℚ (SymplecticIndex g) n)) +
+    lieLocus 𝔪 T = translatedFiberDomain 𝔥 B v₀ L w₀ ∧ 2 * hFinMod 𝔪 T = 2 * Siegel2.hFinMod 𝔥 τ + Module.finrank ℚ (B.map (firstColLinear ℚ (SymplecticIndex g) n)) +
       2 * Module.finrank ℚ (fiberDiagonalSubspace L) := by
   have t := is_split_of_invariant_submodule h hB L
   obtain ⟨hTop12, k2, hLower, hUpper⟩ := (Y.H.m1 g (n + 1)).2.2.2 true _ _ _ t
@@ -138,7 +138,7 @@ theorem co_fiber_point_eq_co_model (M : ℕ) {τ : CoordinateFamily g} (hτ : τ
     Y.H.tau_point_to_model hτ _ s1, Y.H.tau_point_to_model hτ _ s2, Y.H.lowerUnit_pointToModel hτ _ s1, Y.H.lowerUnit_pointToModel hτ _ s2, Y.H.subspaceBlock_pointToModel hτ _ s1, Y.H.subspaceBlock_pointToModel hτ _ s2, ex_eq_of_integer_shift]
 variable {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 theorem theta_proportional_iff_exists_lift (D : AsympMonotone g (n + 1) M (hENondegenerate2 n)) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (x : SymplecticIndex g → ℝ) (u : Fin n → ℂ) {T}
-    (hT : T ∈ siegelBlockMatrices g (n + 1)) : Orthogonal2 (D.θ (signMatrix (τ, remaining_condition τ x, fun j => hIdem4 (u j)))) (D.θ T) ↔
+    (hT : T ∈ siegelBlockMatrices g (n + 1)) : NonzeroScalarProportional (D.θ (signMatrix (τ, remaining_condition τ x, fun j => hIdem4 (u j)))) (D.θ T) ↔
       ∃ γ ∈ degree_closure_realization g (n + 1) M, ∃ a, T = act2 γ.1 (point2 τ (firstColumnMatrix n x) (fiberDiagonal a u)) := by
   have s1 := torusDiag_isSymm (jacobiPhase τ x) u
   have m := Y.H.mem_hom_iff_intertwines hτ (firstColumnMatrix n x) s1
@@ -152,7 +152,7 @@ theorem theta_proportional_iff_exists_lift (D : AsympMonotone g (n + 1) M (hENon
   · rintro ⟨a, e⟩
     exact ⟨_, ⟨_, Submodule.mem_span_singleton.2 ⟨a - jacobiPhase τ x, rfl⟩, by rw [k, add_sub_cancel]⟩, e⟩
 theorem upperSet_chartData_eq_closure (blockSumEmbedding : ThetaFamilyStructure g (n + 1) M 𝒯) (D : AsympMonotone g (n + 1) M (hENondegenerate2 n)) (𝔥 : Lie g) (B v₀ L w₀) :
-    up (siegelBlockMatrices g (n + 1)) D.θ signMatrix (chartData2 𝔥 B v₀ L w₀) = relfinrank_bounds_of_orbit_card (degree_closure_realization g (n + 1) M) (translatedFiberDomain 𝔥 B v₀ L w₀) := by
+    up (siegelBlockMatrices g (n + 1)) D.θ signMatrix (chartData2 𝔥 B v₀ L w₀) = orbitSet (degree_closure_realization g (n + 1) M) (translatedFiberDomain 𝔥 B v₀ L w₀) := by
   ext T
   constructor
   · rintro ⟨hT, ⟨τ, z, y⟩, ⟨hτ, ⟨v, hWitness, e⟩, w, hw, e'⟩, p⟩
@@ -186,7 +186,7 @@ theorem univ_eq_chart_of_domain_eq {𝔰 : Lie g} (h : domain2 𝔰 = siegelProo
   · simp only [Pi.zero_apply, Rat.cast_zero, zero_add, hIdem4]
     rw [mul_div_cancel₀ _ two_pi_I_ne_zero, exp_log (hy j)]
 theorem saturation_arithmetic_action_image (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯) {γ : SubFamily (g + r)} (hγ : γ ∈ degree_closure_realization g r M) {X : Set (CoordinateFamily (g + r))} (hX : X ⊆ siegelBlockMatrices g r) :
-    relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 γ.1 '' X) = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) X := by
+    orbitSet (degree_closure_realization g r M) (act2 γ.1 '' X) = orbitSet (degree_closure_realization g r M) X := by
   have p := fun δ (h : δ ∈ degree_closure_realization g r M) => ((blockSumEmbedding.mem δ).1 h).1
   ext T
   constructor
@@ -197,20 +197,20 @@ theorem saturation_arithmetic_action_image (blockSumEmbedding : ThetaFamilyStruc
     refine ⟨_, k, _, ⟨x, hx, rfl⟩, ?_⟩
     rw [← Y.H.action_mul_apply3 (p _ hγ) (p _ k) (hX hx), inv_mul_cancel_right]
 theorem exists_admissible_image_of_fixesLow {γ : SubFamily (g + r)} (p : FixesLowVectors γ) {𝔲 : Sub r} {𝔩 : Lie (g + r)} {T} (a : IsAdmissibleExtension 𝔩 T) (u : modular_uniform_below_budget g 𝔲 ≤ 𝔩) :
-    ∃ liePrime T', IsAdmissibleExtension liePrime T' ∧ modular_uniform_below_budget g 𝔲 ≤ liePrime ∧ act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T = scheme_bound_of_auxiliary_inputs liePrime T' := by
+    ∃ liePrime T', IsAdmissibleExtension liePrime T' ∧ modular_uniform_below_budget g 𝔲 ≤ liePrime ∧ act2 γ.1 '' lieLocus 𝔩 T = lieLocus liePrime T' := by
   obtain ⟨liePrime, x, y, z, -⟩ := Y.trans ((Y.H.rho_inv_mul_rho g r).2.2.1 γ p).1 a u
   rw [show act2 γ.1 = rationalSymplecticAction (intToRat γ.1) from funext (arithmetic_action_of_mem _)]
   exact ⟨liePrime, _, x, y, z⟩
 theorem exists_orbit_subset_with_same_saturation (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯) {𝔲 : Sub r} {𝔩 𝔪 : Lie (g + r)} {T T₀} (a : IsAdmissibleExtension 𝔩 T) (u : modular_uniform_below_budget g 𝔲 ≤ 𝔩) (a₀ : IsAdmissibleExtension 𝔪 T₀)
-    (u₀ : modular_uniform_below_budget g 𝔲 ≤ 𝔪) (h : relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔩 T) ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔪 T₀)) :
-    ∃ liePrime T', IsAdmissibleExtension liePrime T' ∧ modular_uniform_below_budget g 𝔲 ≤ liePrime ∧ scheme_bound_of_auxiliary_inputs liePrime T' ⊆ scheme_bound_of_auxiliary_inputs 𝔪 T₀ ∧ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔩 T) = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs liePrime T') := by
+    (u₀ : modular_uniform_below_budget g 𝔲 ≤ 𝔪) (h : orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 T) ⊆ orbitSet (degree_closure_realization g r M) (lieLocus 𝔪 T₀)) :
+    ∃ liePrime T', IsAdmissibleExtension liePrime T' ∧ modular_uniform_below_budget g 𝔲 ≤ liePrime ∧ lieLocus liePrime T' ⊆ lieLocus 𝔪 T₀ ∧ orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 T) = orbitSet (degree_closure_realization g r M) (lieLocus liePrime T') := by
   have one : ∀ T : CoordinateFamily (g + r), act2 (1 : SubFamily (g + r)).1 T = T := fun T => by
-    rw [arithmetic_action_of_mem, show intToRat (1 : SubFamily (g + r)).1 = 1 from hMulBound6.rat_matrix_one]; exact ((Y.H.routing_lower_bound _).2.2.1 T).1
+    rw [arithmetic_action_of_mem, show intToRat (1 : SubFamily (g + r)).1 = 1 from CongruenceAndGaloisLifting.rat_matrix_one]; exact ((Y.H.routing_lower_bound _).2.2.1 T).1
   have hLieCondition : ∀ {𝔨 : Lie (g + r)} {T}, IsAdmissibleExtension 𝔨 T → TorsionMatrixCompatibility 𝔨 T := fun a => (((Y.hGridInvariance g r).2.2 _ a.1).2.2.1 _ a).1
   have : Countable (MatrixFamily (g + r) ℤ) := inferInstanceAs (Countable (SymplecticIndex (g + r) → SymplecticIndex (g + r) → ℤ))
   obtain ⟨D, Φ, Ξ, c⟩ := Y.hFinalStep8 g r 𝔩 T (hLieCondition a)
   obtain ⟨hOneLeIOne, hThreeLeTwoPowIOne, hOneLeCo, -, hFirstCubicBoundLeNo⟩ := c.op
-  obtain ⟨_, ⟨γ, hγ, rfl⟩, k⟩ := Y.hStabilizer3 g r _ D Φ ((fun γ : SubFamily (g + r) => act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔪 T₀) '' (degree_closure_realization g r M : Set _)) hOneLeIOne
+  obtain ⟨_, ⟨γ, hγ, rfl⟩, k⟩ := Y.hStabilizer3 g r _ D Φ ((fun γ : SubFamily (g + r) => act2 γ.1 '' lieLocus 𝔪 T₀) '' (degree_closure_realization g r M : Set _)) hOneLeIOne
     (hThreeLeTwoPowIOne.isConnected ⟨0, hOneLeCo⟩) c.hAnalytic2 ((Set.to_countable _).image _) (by
       rintro _ ⟨γ, hγ, rfl⟩
       obtain ⟨𝔨, T', x, -, z⟩ := Y.exists_admissible_image_of_fixesLow ((blockSumEmbedding.mem γ).1 hγ).1 a₀ u₀
@@ -227,13 +227,13 @@ theorem exists_orbit_subset_with_same_saturation (blockSumEmbedding : ThetaFamil
   rw [← Y.H.action_mul_apply3 p (FixesLowVectors.inv2 p) h₂.1, inv_mul_cancel, one]
   exact h₂
 theorem exists_fiber_domain_eq_orbit {𝔩 : Lie (g + (n + 1))} {T} (a : IsAdmissibleExtension 𝔩 T) (u : modular_uniform_below_budget g (hENondegenerate2 n) ≤ 𝔩) {𝔰 : Lie g} {B₀ x₀ L₀ y₀}
-    (h : scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ translatedFiberDomain 𝔰 B₀ x₀ L₀ y₀) : ∃ (𝔥 : Lie g) (B : Submodule ℚ (SymplecticIndex g → ℚ)) (v₀ : SymplecticIndex g → ℚ)
+    (h : lieLocus 𝔩 T ⊆ translatedFiberDomain 𝔰 B₀ x₀ L₀ y₀) : ∃ (𝔥 : Lie g) (B : Submodule ℚ (SymplecticIndex g → ℚ)) (v₀ : SymplecticIndex g → ℚ)
       (L : Submodule ℚ (Fin n → ℚ)) (w₀ : Fin n → ℚ), (domain2 𝔥).Nonempty ∧ (∀ a ∈ 𝔥, ∀ b ∈ B, a *ᵥ b ∈ B) ∧
-        scheme_bound_of_auxiliary_inputs 𝔩 T = translatedFiberDomain 𝔥 B v₀ L w₀ := by
+        lieLocus 𝔩 T = translatedFiberDomain 𝔥 B v₀ L w₀ := by
   obtain ⟨v₀, s₀, hPointSpec, hw⟩ := (Y.hStepAux26 g _ T a.1).1
   obtain ⟨𝔨, x, y, z, -⟩ := Y.trans (Y.translation_matrix_symplectic v₀ hPointSpec) a u
-  have back : rationalSymplecticAction (group_compatibility_of_lifts 1 (-v₀) (-s₀)) '' scheme_bound_of_auxiliary_inputs 𝔨 (rationalSymplecticAction (group_compatibility_of_lifts 1 v₀ s₀) T) = scheme_bound_of_auxiliary_inputs 𝔩 T := by
-    have e : group_compatibility_of_lifts (1 : MatrixFamily g ℚ) (-v₀) (-s₀) * group_compatibility_of_lifts 1 v₀ s₀ = 1 := by
+  have back : rationalSymplecticAction (jacobiBlockMatrix 1 (-v₀) (-s₀)) '' lieLocus 𝔨 (rationalSymplecticAction (jacobiBlockMatrix 1 v₀ s₀) T) = lieLocus 𝔩 T := by
+    have e : jacobiBlockMatrix (1 : MatrixFamily g ℚ) (-v₀) (-s₀) * jacobiBlockMatrix 1 v₀ s₀ = 1 := by
       rw [(((Y.H.rho_inv_mul_rho g _).1 ℚ).2.2 1 (one_mem _) _ _).2.1, ← ((Y.H.rho_inv_mul_rho g _).1 ℚ).2.1]
       congr 1 <;> simp [scaledBoxBudget]
     rw [← z, Set.image_image]
@@ -241,7 +241,7 @@ theorem exists_fiber_domain_eq_orbit {𝔩 : Lie (g + (n + 1))} {T} (a : IsAdmis
     rw [← ((Y.H.hPullData g _ T' hT'.1).2.2.2 _ (Y.translation_matrix_symplectic v₀ hPointSpec)).2.2 _ (Y.translation_matrix_symplectic (-v₀) hPointSpec.neg), e]
     exact ((Y.H.routing_lower_bound _).2.2.1 T').1
   have hNeg := hPointSpec.neg
-  generalize rationalSymplecticAction (group_compatibility_of_lifts 1 v₀ s₀) T = T' at hw x back
+  generalize rationalSymplecticAction (jacobiBlockMatrix 1 v₀ s₀) T = T' at hw x back
   generalize -v₀ = b at back
   generalize -s₀ = c at back hNeg
   have w := ((Y.hGridInvariance g _).2.2 _ x.1).2.1 𝔨 x.2.2 hw
@@ -249,7 +249,7 @@ theorem exists_fiber_domain_eq_orbit {𝔩 : Lie (g + (n + 1))} {T} (a : IsAdmis
   replace e := e w
   have hE : (single 0 0 1 : ReducedFourVertexData (n + 1) ℚ) ∈ two_pow_mono 𝔨 := Submodule.subset_span
     (y (((Y.H.m1 g _).2.2.1 _ _).2 ⟨_, Submodule.subset_span rfl, rfl⟩))
-  generalize projection_zero_of_neg_eigenvector 𝔨 = 𝔥 at t e
+  generalize baseBlockLieSubalgebra 𝔨 = 𝔥 at t e
   generalize weight_polynomial_matrix_bound 𝔨 = B at t e
   generalize two_pow_mono 𝔨 = L at t e hE
   subst e
@@ -277,7 +277,7 @@ theorem exists_fiber_domain_eq_orbit {𝔩 : Lie (g + (n + 1))} {T} (a : IsAdmis
   rw [zero_add] at hTop12 k2
   have eB : (B.comap (firstColLinear ℚ (SymplecticIndex g) n)).map (firstColLinear ℚ (SymplecticIndex g) n) = B := Submodule.map_comap_eq_self fun v hWitness =>
     ⟨_, (eq_firstCol_of_succ_cols_zero fun i j => by simpa [hTop12] using (key v hWitness 0 (zero_mem _)).1 i j).symm⟩
-  have eL : fiberDiagonalSubspace (L.comap (cast_finrank_pos ℚ n)) = L := by
+  have eL : fiberDiagonalSubspace (L.comap (fiberDiagonalLinearMap ℚ n)) = L := by
     refine le_antisymm (sup_le (Submodule.span_le.2 (Set.singleton_subset_iff.2 hE)) (Submodule.map_comap_le _ _))
       fun s hs => ?_
     have e := eq_torusDiag_of_offDiag_zero (s := s) fun i j ne => by simpa [k2 i j ne] using (key 0 (zero_mem _) s hs).2 rfl i j ne
@@ -286,7 +286,7 @@ theorem exists_fiber_domain_eq_orbit {𝔩 : Lie (g + (n + 1))} {T} (a : IsAdmis
     have := L.add_mem hs' (L.smul_mem (-s 0 0) hE)
     rw [smul_single_eq_torusDiag, fiber_diagonal_add, add_neg_cancel, add_zero] at this
     exact this
-  refine ⟨𝔥, B.comap (firstColLinear ℚ (SymplecticIndex g) n), fun i => b i 0, L.comap (cast_finrank_pos ℚ n), fun j => c j.succ j.succ / 2, ⟨τ, d⟩,
+  refine ⟨𝔥, B.comap (firstColLinear ℚ (SymplecticIndex g) n), fun i => b i 0, L.comap (fiberDiagonalLinearMap ℚ n), fun j => c j.succ j.succ / 2, ⟨τ, d⟩,
     fun a ha v hWitness => ?_, ?_⟩
   · have := t.2.2.1 a ha (firstColumnMatrix n v) hWitness
     rw [mul_colEmbed] at this
@@ -306,7 +306,7 @@ theorem mixed_chart_statement_of_inputs (hAtZero3 : AuxiliaryResults15) (m1 : Li
   obtain ⟨τ₀, h₀⟩ := (Y.l1 g).2.2.2
   obtain ⟨-, -, 𝔰, s1, s2, hSubspaceSpec⟩ := (Y.blockLieProducts2 g τ₀).2.2.2 h₀
   obtain ⟨𝔪, T₀, a₀, u₀, e₀, d₀⟩ := Y.exists_admissible_fiber_orbit_with_dim (n := n) s1.2.1 (B := ⊤) (fun _ _ _ _ => trivial) 0 ⊤ 0 (s2.ge h₀)
-  have top : up (siegelBlockMatrices g (n + 1)) D.θ signMatrix (univ2 g n) = relfinrank_bounds_of_orbit_card (degree_closure_realization g (n + 1) M) (scheme_bound_of_auxiliary_inputs 𝔪 T₀) := by
+  have top : up (siegelBlockMatrices g (n + 1)) D.θ signMatrix (univ2 g n) = orbitSet (degree_closure_realization g (n + 1) M) (lieLocus 𝔪 T₀) := by
     rw [Y.univ_eq_chart_of_domain_eq s2, Y.upperSet_chartData_eq_closure blockSumEmbedding, e₀]
   refine ⟨fun S' => ⟨?_, ?_⟩, 𝔪, T₀, a₀, u₀, top, ?_⟩
   · rintro ⟨h, 𝔩, T, a, u, rfl⟩

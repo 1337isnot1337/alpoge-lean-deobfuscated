@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 ENNReal
+open MvPolynomial IntermediateField Filter ArithmeticBackground ENNReal
 noncomputable section
 
 abbrev LinearVojtaBound : Prop := ArithmeticCore.V.LogJacobianHeightBound3 Set.univ fun C L => C * (1 + L)
@@ -84,11 +84,11 @@ theorem logWronskian_height_bound (hV : LinearVojtaBound) (D : Fin n → Derivat
   let P : StatementData.Pair :=
     { K := K, M := _, x := x ∘ e, x_zero := by simp [e]; rfl
       x_ne := fun b h => frameCoords_ne_zero hy hu (e b)    (congrArg Subtype.val h)
-      auxProof := eq_top_iff.2 fun g _ => by
+      coordinatesGenerateField := eq_top_iff.2 fun g _ => by
         obtain ⟨g', h1, h2⟩ := (Subfield.closure_le (t := (adjoin ℚ (Set.range (x ∘ e))).toSubfield.map K.subtype)).2
           (Set.range_subset_iff.2 fun o => ⟨x o, subset_adjoin ℚ _ ⟨e.symm o, by simp⟩, rfl⟩) (hK.le g.2)
         exact Subtype.ext h2 ▸ h1
-      n := n, shiftDerivation := .mk li sp, r := 1, g := fun _ => 1, deg := fun _ => 0
+      n := n, basisOfQDerivations := .mk li sp, r := 1, g := fun _ => 1, deg := fun _ => 0
       homogeneous := fun _ => isHomogeneous_one _ _
       proper := ⟨0, by rw [map_one]; exact one_ne_zero⟩ }
   have hIndexJ : ∀ β, K.subtype (P.logJacobian2 fun i => x (some (.inr (β, i)))) = logJacobianDet2 D (u β) := fun β => by
@@ -126,7 +126,7 @@ theorem InfiniteDepthScaling.eventually_specialize_point (σ : InfiniteDepthScal
     refine (map_eq_zero (algebraMap (K i).F Qbar)).1 ((RingHom.congr_fun e2 P).trans ((h P hP).symm.trans ?_))
     rw [← e0]
     exact congrArg (σ.rep · i) ((RingHom.congr_fun e1 P).trans (by rw [RingHom.comp_apply, h0, map_zero]))
-  obtain ⟨z', hz⟩ := hSpecialize6.exists_point_of_bounded (z.A.subtype.comp ψ) ev fun P h => le h
+  obtain ⟨z', hz⟩ := AffineLogJacobian.exists_point_of_bounded (z.A.subtype.comp ψ) ev fun P h => le h
   refine ⟨z', fun q => (hz q q.num q.den (by simp) (by
     rw [map_intCast, map_natCast]; exact_mod_cast q.mul_den_eq_num)).1, fun g hg => ?_⟩
   obtain ⟨h1, h2⟩ := hz g (X ⟨g, hg⟩) 1 (by simp) (by simp [ψ])
@@ -257,7 +257,7 @@ theorem jacobian_adjusted_place_bound (hV : LinearVojtaBound) (f : B → Fin t �
   refine ⟨G', e, h1, h2, fun σ y hyPos hs h => ?_⟩
   have hp : ∀ P, aeval (y ∘ Fin.succ) (π P) = aeval y P := hπ ▸ aeval_dehomogenize_eq hyPos
   simp only [h3 _ y hyPos, map_mul, map_prod, hp, mul_ne_zero_iff, Finset.prod_ne_zero_iff, Finset.mem_univ, forall_const] at h
-  obtain ⟨z, hz⟩ := hSpecialize6.exists_point_of_bounded ψ.toRingHom (aeval (y ∘ Fin.succ) : _ →ₐ[Qbar] σ.Q).toRingHom fun P e => by
+  obtain ⟨z, hz⟩ := AffineLogJacobian.exists_point_of_bounded ψ.toRingHom (aeval (y ∘ Fin.succ) : _ →ₐ[Qbar] σ.Q).toRingHom fun P e => by
     rw [(map_eq_zero_iff _ inj).1 e, map_zero]
   replace hz : ∀ u a b, aeval (y ∘ Fin.succ) b ≠ 0 → u * ψ b = ψ a →
     u ∈ z.A ∧ z.val u = aeval (y ∘ Fin.succ) a / aeval (y ∘ Fin.succ) b := hz

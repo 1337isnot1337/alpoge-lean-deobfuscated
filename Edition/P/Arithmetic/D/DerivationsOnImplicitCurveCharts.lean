@@ -86,11 +86,11 @@ theorem exists_integral_with_order_one (h : HypImportedCharts) {f : L} (hf : Tra
   have h1 := (h.hCombination4 K L).1 (D 1) (by rw [hDegD]; omega)
   have h2 := (h.hCombination4 K L).1 (D 2) (by rw [hDegD]; omega)
   rw [hDegD] at h1 h2
-  have hle : combinedStageValue (D 2) ≤ combinedStageValue (D 1) := divisor_space_mono fun Q => by
+  have hle : riemannRochSpace (D 2) ≤ riemannRochSpace (D 1) := divisor_space_mono fun Q => by
     by_cases e : Q = P
     · rw [e, hP', hP']; norm_num
     · rw [hQ' 2 Q e]
-  have hlt : combinedStageValue (D 2) < combinedStageValue (D 1) := lt_of_le_of_ne hle fun e => by
+  have hlt : riemannRochSpace (D 2) < riemannRochSpace (D 1) := lt_of_le_of_ne hle fun e => by
     have : divisorSpaceDimension (D 2) = divisorSpaceDimension (D 1) := by rw [divisorSpaceDimension, divisorSpaceDimension, e]
     omega
   obtain ⟨w, hw, hw'⟩ := SetLike.exists_of_lt hlt

@@ -132,7 +132,7 @@ theorem shifted_family_dist_le_inv_pow (hS : BandApproximantExists) (c₂ : ℕ)
     exact AuxiliaryTheory.PrimeCoordinates.ImportedChain.nondegenerate_shift_of_indep (hDFamily2.1 α) hi
   have hA : ∀ α, dist ((vanishingWeights α).Y (W α) ⊞₂ partitionValue w.A.toEquivariantModel (fun o => D' o α))
       ((residueWitness α).Y (fun o => X₁ o α) ⊞₂ partitionValue w.A.toEquivariantModel (fun o => D' o α)) ≤
-      50 * sc₃.e + 4 * conditionalEntropy_le_error_bound (t + sc₃.τ) sc₃.T := fun α => by
+      50 * sc₃.e + 4 * entropyScale (t + sc₃.τ) sc₃.T := fun α => by
     have hXD : Indep (fun o => X₁ o α) (fun o => D' o α) :=
       ((nondegenerate_pair_iff (E := fun o => D' o α) (E' := fun o => X₁ o α)).1 (hcu α)).2.2.symm
     have hDiv : Indep (fun o => D' o α) (lift2 fun o => X₁ o α) :=
@@ -183,7 +183,7 @@ theorem shifted_family_dist_le_inv_pow (hS : BandApproximantExists) (c₂ : ℕ)
         (by norm_num)
     linarith
   have hB : ∀ α, dist ((vanishingWeights α).Y (W α)) ((vanishingWeights α).Y (fun o => X₂ o α)) ≤
-      20 * sc₃.e + 20 * conditionalEntropy_le_error_bound (2 * (4 * t) + 2 * sc₃.τ) sc₃.T := fun α =>
+      20 * sc₃.e + 20 * entropyScale (2 * (4 * t) + 2 * sc₃.τ) sc₃.T := fun α =>
     ZeroEstimates.Setup2.VanishingWeights.dist_le_of_disagreement w (vanishingWeights α) (vanishingWeights α) (hNondegW α) (hXTwoFamily.1 α) hFourTLe
       (ZetaTheory.ShearErrorBounds.shear_carry_disagreement_measure_le e u hTNonneg hN' hQ' hShearBound hU α)
   have hF : partitionValue w.A.toEquivariantModel D = coneSum Finset.univ fun α => partitionValue w.A.toEquivariantModel fun o => D' o α := by
@@ -222,12 +222,12 @@ theorem shifted_family_dist_le_inv_pow (hS : BandApproximantExists) (c₂ : ℕ)
   rw [← (dist_sq_and_box_sum_of_mutually_indep w.A hci (fun α => (hmem α).1) (fun α => (hmem α).2.2)).2,
     ← (dist_sq_and_box_sum_of_mutually_indep w.A hci (fun α => (hmem α).2.1) (fun α => (hmem α).2.2)).2] at hxy
   set M : ℝ := (Fintype.card σ : ℝ) with hM
-  set b₁ : ℝ := 50 * sc₃.e + 4 * conditionalEntropy_le_error_bound (t + sc₃.τ) sc₃.T with hb₁
-  set b₂ : ℝ := 20 * sc₃.e + 20 * conditionalEntropy_le_error_bound (2 * (4 * t) + 2 * sc₃.τ) sc₃.T with hb₂
+  set b₁ : ℝ := 50 * sc₃.e + 4 * entropyScale (t + sc₃.τ) sc₃.T with hb₁
+  set b₂ : ℝ := 20 * sc₃.e + 20 * entropyScale (2 * (4 * t) + 2 * sc₃.τ) sc₃.T with hb₂
   have hB1Nonneg : 0 ≤ b₁ := by
     have := sc₂.tPowInvPos
-    have : 0 ≤ conditionalEntropy_le_error_bound (t + sc₃.τ) sc₃.T := Real.sqrt_nonneg _
-    show 0 ≤ 50 * sc₂.e + 4 * conditionalEntropy_le_error_bound (t + sc₃.τ) sc₃.T
+    have : 0 ≤ entropyScale (t + sc₃.τ) sc₃.T := Real.sqrt_nonneg _
+    show 0 ≤ 50 * sc₂.e + 4 * entropyScale (t + sc₃.τ) sc₃.T
     positivity
   have hDistLeXY : dist (coneSum Finset.univ x ⊞₂ coneSum Finset.univ f) (coneSum Finset.univ y ⊞₂ coneSum Finset.univ f) ≤
       √M * b₁ := by
@@ -262,8 +262,8 @@ theorem shifted_family_dist_le_inv_pow (hS : BandApproximantExists) (c₂ : ℕ)
   have hnum := ZetaTheory.ShearErrorBounds.weighted_entropy_error_le_inv_pow (T := sc.T) (T₃ := sc₃.T) (M := M) (e₂ := sc₂.e) (τ := sc.τ) c c₂ c' hc hc' hHundredLeT
     (by show (0 : ℝ) ≤ min (2 * sc.T) sc₂.T; linarith) (min_le_left _ _) hMLeT
     sc₂.tPowInvPos.le he₂ sc.tauPos.le hTauLe
-  have hb : √M * b₁ + M * b₂ = √M * (50 * sc₂.e + 4 * conditionalEntropy_le_error_bound ((sc.T ^ c)⁻¹ + sc.τ) sc₃.T) +
-      M * (20 * sc₂.e + 20 * conditionalEntropy_le_error_bound (2 * (4 * (sc.T ^ c)⁻¹) + 2 * sc.τ) sc₃.T) := by
+  have hb : √M * b₁ + M * b₂ = √M * (50 * sc₂.e + 4 * entropyScale ((sc.T ^ c)⁻¹ + sc.τ) sc₃.T) +
+      M * (20 * sc₂.e + 20 * entropyScale (2 * (4 * (sc.T ^ c)⁻¹) + 2 * sc.τ) sc₃.T) := by
     rw [hb₁, hb₂, hTauEq]
   calc dist (coneSum Finset.univ x ⊞₂ coneSum Finset.univ f) (coneSum Finset.univ z ⊞₂ coneSum Finset.univ f)
       ≤ dist (coneSum Finset.univ x ⊞₂ coneSum Finset.univ f) (coneSum Finset.univ y ⊞₂ coneSum Finset.univ f) +

@@ -32,20 +32,20 @@ import P.Arithmetic.T.TowerHeightBoundAssembly
 
 namespace ArithmeticCore.FixedDegree2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem fixed_degree_abc_ingredients : FixedDegreeAbcSteps where
   generic2 := localized_universal_holds
-  algebra := cleared_denominator_bound
+  algebra := forward_chain_vanishing_reduction
   wide := general_bound_polynomial_exponent
-  scaledLevelSum := level_one_assembly_bound
+  scaledLevelSum := forward_chain_obstruction_reduction
   input := filtered_quotient_bound_holds
   chain := effective_assembly_bound
-  modelData4 := nondegenerate_system_bound
+  modelData4 := auxiliary_polynomials_reduction
   witt_filtration_criterion := witt_filtration_criterion
   linear := linear_component
   inverse := formal_inverse_bound
   exists_bounded_coeffs_det_ne_zero := shifted_vanishing_theorem
   Lemmas2 := cone_auxiliary_bound
-  normal := normal_component
+  normal := tangent_substitution_assembly
   chart2 := split_component
   triangular := combined_bound
   false_of_approximation_and_cells := one_var_elimination_bound
@@ -55,13 +55,13 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   localSystem := fixed_degree_main_theorem
   decomposition := gaussian_elimination_bound
   exists_routing := combine_component
-  small := small_component
+  small := small_parameter_estimate
   step := height_estimate_of_lifting_data
   sectionFamily_exists := tower_height_bound3
 
-theorem side_bound : SmallTangentRelationExists := side_bound_of_proofs slope_one_ingredients
+theorem side_bound : SmallTangentRelationExists := side_bound_of_proofs fixed_degree_abc_ingredients
 
-theorem fixedDegreeProof : sourceAbcRelativeFixedDegree := relative_fixed_degree_abc_of_proofs slope_one_ingredients
+theorem fixedDegreeProof : sourceAbcRelativeFixedDegree := relative_fixed_degree_abc_of_proofs fixed_degree_abc_ingredients
 
 theorem importedSharpFixedDegreeProof : SharpInequalityFixedDegree2 := absolute_degree_abc_of_relative_degree_abc fixedDegreeProof
 

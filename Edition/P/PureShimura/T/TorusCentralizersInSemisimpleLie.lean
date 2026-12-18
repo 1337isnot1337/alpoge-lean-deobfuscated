@@ -16,7 +16,7 @@ namespace PureShimura2.BinaryField
 open Matrix PureShimura2.L PureShimura2.LatticeModel
 open Transfer4 (WeightedLieData)
 
-variable {n l : ℕ} {L : LieLattice2 n} {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ}
+variable {n l : ℕ} {L : LieLattice2 n} {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ}
 theorem of_killing_det_ne_zero (h : (killingMatrix2 L ℚ).det ≠ 0) : IsLieStructure L.c := ⟨fun _ _ => ad_mul_vec_antisymm, fun _ _ => ad_bracket_eq_commutator, fun K _ _ y e => eq_zero_of_mulVec_eq_zero (M := killingMatrix2 L K) (by
   rw [show killingMatrix2 L K = (algebraMap ℚ K).mapMatrix (killingMatrix2 L ℚ) by ext; simp [killingMatrix2], ← RingHom.map_det]
   exact (map_ne_zero _).2 h) (funext fun i => by simpa using (killing_eq_trace_ad_mul _ y).trans (e (Pi.single i 1)))⟩

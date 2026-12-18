@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.scaleFactor5.ModularDescentOfCorrespondences
 open Matrix Complex Filter Topology PureShimura2.EntrywiseAnalyticAt.P PureShimura2.scaleFactor5.Ab
 open EntrywiseAnalyticAt (domainActionMatrix)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
 open MvPolynomial (eval)
 variable {D : Datum2} {K : LocalAlgebraicChart D} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (it : ChartAnalyticityLaws) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) {k M N : ℕ} {f g f' g' : ComplexFunction2 D}
@@ -34,14 +34,14 @@ theorem finite_divisors_multiple_three (h : 0 < N) : Finite {M // 3 ∣ M ∧ M 
 
 section
 include cn
-theorem slash_eq_of_congruence (m : D.hFLe3 M k f) (h : γ ∈ D.level2 M) (hy : y ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y := by
+theorem slash_eq_of_congruence (m : D.IsAutomorphicForm M k f) (h : γ ∈ D.level2 M) (hy : y ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y := by
   exact (congrArg (· / _) (m.2 γ h y hy)).trans (mul_div_cancel_left₀ _ (pow_ne_zero k (finite_coord_valuations_below_one cn (isAut_of_mem_congruence h) hy).1))
-theorem slash_eq_of_coset (m : D.hFLe3 M k f) (h : δ ∈ D.level2 3) (e : γ * δ⁻¹ ∈ D.level2 M) (hy : y ∈ D.X) :
+theorem slash_eq_of_coset (m : D.IsAutomorphicForm M k f) (h : δ ∈ D.level2 3) (e : γ * δ⁻¹ ∈ D.level2 M) (hy : y ∈ D.X) :
     EntrywiseAnalyticAt.certificateBoxes D δ k f y = EntrywiseAnalyticAt.certificateBoxes D γ k f y := by
   rw [← inv_mul_cancel_right γ δ, ← certificateBoxes_comp cn h hy]
   exact congrArg (· / _) (slash_eq_of_congruence cn m e (arithmeticAction_mem_of_terms (isAut_of_mem_congruence h) hy)).symm
 include haStep in
-theorem growthRate (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer) (h0 : 0 < M) (m : D.hFLe3 M k f) (h : β ∈ D.level2 3) : TaggedMatrixRank D k (EntrywiseAnalyticAt.certificateBoxes D β k f) ∧ TaggedMatrixRank D k f := by
+theorem growthRate (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer) (h0 : 0 < M) (m : D.IsAutomorphicForm M k f) (h : β ∈ D.level2 3) : TaggedMatrixRank D k (EntrywiseAnalyticAt.certificateBoxes D β k f) ∧ TaggedMatrixRank D k f := by
   obtain ⟨Δ, a, b, e⟩ := shifted_power_root_bound finiteIndex D h0
   have : (fun γ (y : D.X) => EntrywiseAnalyticAt.certificateBoxes D γ k f y) '' D.level2 3 ⊆ (fun γ (y : D.X) => EntrywiseAnalyticAt.certificateBoxes D γ k f y) '' Δ := by
     rintro _ ⟨γ, p, rfl⟩
@@ -50,7 +50,7 @@ theorem growthRate (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransf
   rintro _ ⟨γ, p, rfl⟩
   exact ⟨β * γ, mul_mem h p, funext fun y => (certificateBoxes_comp cn p y.2).symm⟩
 theorem modular_of_generators (d : 3 ∣ M) {S : Set (IntGL D.n)} (s : D.level2 M ≤ Subgroup.closure (S ∩ D.level2 M)) (m : f ∈ D.polynomialGrowthFunctions)
-    (h : ∀ γ ∈ S, γ ∈ D.level2 M → ∀ y ∈ D.X, EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y) : D.hFLe3 M k f := by
+    (h : ∀ γ ∈ S, γ ∈ D.level2 M → ∀ y ∈ D.X, EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y) : D.IsAutomorphicForm M k f := by
   have : ∀ γ ∈ Subgroup.closure (S ∩ D.level2 M), γ ∈ D.level2 3 ∧ ∀ y ∈ D.X, EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y := fun γ p => by
     induction p using Subgroup.closure_induction with
     | mem γ p => exact ⟨roundedWeight_le_scaled d p.2, h γ p.1 p.2⟩
@@ -71,7 +71,7 @@ theorem jetCorrespondence_congr (h : K.J c k f f') (a : ∀ x ∈ D.X, f x = g x
 theorem jetCorrespondence_smul (h : K.J c k f f') (a : ℂ) : K.J c k (a • f) (c.σ a • f') := by
   have := (((hBlockEnd D K c).2.2.2.1 _ _ _ h).2.2.2.2 _ _ _ (a - 1) h).2 rfl
   rwa [map_sub, map_one, sub_smul, sub_smul, one_smul, one_smul, sub_add_cancel, sub_add_cancel] at this
-theorem proportional_theta_at_correspondence {κ : Type} {θ θ' : Vec2 D.n ℝ → κ → ℂ} (h : K.IsComponentwiseRelated c k θ θ') : Orthogonal2 (θ' c.y') (c.σ ∘ θ c.y) := by
+theorem proportional_theta_at_correspondence {κ : Type} {θ θ' : Vec2 D.n ℝ → κ → ℂ} (h : K.IsComponentwiseRelated c k θ θ') : NonzeroScalarProportional (θ' c.y') (c.σ ∘ θ c.y) := by
   exact ⟨_, pow_ne_zero k c.ok.2.2.2.1, funext fun i => ((hBlockEnd D K c).2.2.2.1 _ _ _ (h i)).2.2.1⟩
 include it in
 theorem defectIdeal {r j : ℕ} {θ θ' : Vec2 D.n ℝ → Fin r → ℂ} (B : ExpansionTermIndex M k θ) (h : K.IsComponentwiseRelated c k θ θ') {P : MvPolynomial (Fin r) ℂ}
@@ -165,7 +165,7 @@ theorem sigma_equivariant (c : HasBoundedDuplicationModel D) (h : β ∈ D.level
   obtain ⟨t, t1, t2, hTCondition, hTRelation, hTConclusion⟩ := (hBlockEnd D K c).2.2.2.2.2.2.2.2.2 _ a.1 _ hy _ (a.2.2 _ hy)
   refine ⟨t, t1, t2, hTCondition, fun k f o => (((hBlockEnd D K t).2.2.2.2.2.2.2.2.1 t1).2 _ _ _).2 ⟨hTCondition ▸ o,
     eventually_mem_nhdsWithin.mono fun x hx => ?_⟩⟩
-  rw [hTConclusion, one_pow, one_smul, hTRelation, effective_etale_lifting_of_growth, lifted_action_eq K hcLe2 h hx]
+  rw [hTConclusion, one_pow, one_smul, hTRelation, weightedPullback, lifted_action_eq K hcLe2 h hx]
   rfl
 include cn hcLe2 it haStep in
 theorem hasPlaceSum_of_forall {Y : depth4 D} {σ : ℂ ≃+* ℂ} (h0 : 0 < N) (h : ∀ x ∈ D.X, ∃ c : HasBoundedDuplicationModel D, c.σ = σ ∧ c.y' = x ∧ TaggedIndex K Y N c) :

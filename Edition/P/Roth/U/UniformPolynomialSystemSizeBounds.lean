@@ -1,6 +1,5 @@
 /- Reading edition
-Combines total degree estimates and monotonicity of a recursive bound to control variable
-counts, relation counts, and polynomial degrees by a common eighth power.
+Proves total degree estimates for the imported presentation polynomials and monotonicity of presentationAccumulatedDegree in its final argument. It proves exists_card_bound_base: some S at least 10 has presentationParameterBound N q d t u = S ^ 8, with the listed parameters and derived quantities at most S. It also proves presentation_size_bounds, whose imported proposition is not restated here. Warning: exists_card_bound_base contains no cardinality statement. The eighth power is S ^ 8, equal to the parameter bound, not an eighth power of it.
 -/
 
 module
@@ -49,8 +48,8 @@ theorem total_degree_other_block_product_le (f : Fin q) :
     _ = q * N := by simp
 
 theorem total_degree_presentation_polynomial_le (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ)
-    (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (e G r : ℕ) (x : HomRelationIndex N q d) :
-    (homogeneousRelations R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ e G r x).totalDegree ≤ q * N * G + e + r + q * N + N + 2 := by
+    (shiftCoeff : ℕ) (j₁ j₂ : Fin N) (e G r : ℕ) (x : HomRelationIndex N q d) :
+    (homogeneousRelations R B matrixIndex M M₀ shiftCoeff j₁ j₂ e G r x).totalDegree ≤ q * N * G + e + r + q * N + N + 2 := by
   have hX : ∀ l : HomVariableIndex N q d, (X l : MvPolynomial (HomVariableIndex N q d) R).totalDegree ≤ 1 := total_degree_X_le_one2
   have hDegTwo : ∀ l l' : HomVariableIndex N q d, (X l * X l' : MvPolynomial (HomVariableIndex N q d) R).totalDegree ≤ 2 := fun l l' =>
     (totalDegree_mul _ _).trans (by have := hX l; have := hX l'; omega)
@@ -59,14 +58,14 @@ theorem total_degree_presentation_polynomial_le (B : Fin q → Matrix (Fin N) (F
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨f, i, b⟩ | k
   · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
     refine (totalDegree_mul _ _).trans ?_
-    have := hX (HomVariableIndex.f670928 ρ); have := total_degree_row_presentation_le (d := d) B (matrixIndex ρ) i b; omega
+    have := hX (HomVariableIndex.scalarVar ρ); have := total_degree_row_presentation_le (d := d) B (matrixIndex ρ) i b; omega
   · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hDegTwo _ _).trans (by omega)))
   · fin_cases k
     · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
-      have hs : (∑ ρ : Fin d, (X (HomVariableIndex.f670928 ρ) : MvPolynomial (HomVariableIndex N q d) R)).totalDegree ≤ 1 :=
+      have hs : (∑ ρ : Fin d, (X (HomVariableIndex.scalarVar ρ) : MvPolynomial (HomVariableIndex N q d) R)).totalDegree ≤ 1 :=
         totalDegree_finsetSum_le fun ρ _ => hX _
-      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (HomVariableIndex.f670928 ρ) : MvPolynomial (HomVariableIndex N q d) R)) e).trans
+      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (HomVariableIndex.scalarVar ρ) : MvPolynomial (HomVariableIndex N q d) R)) e).trans
         (Nat.mul_le_mul_left e hs)
       have := hX HomVariableIndex.oneZero
       omega
@@ -154,8 +153,8 @@ theorem presentation_size_bounds : PresentationCardinalityBounds := by
       have : presentationStageExponent N q d t u (j + 1) ≤ presentationNextExponent N q d t u (d + 1) := by
         simp only [presentationStageExponent, presentationNextExponent, Nat.add_sub_cancel, show j + 2 - 1 = j + 1 by omega]; omega
       omega
-  · intro R _ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x
-    refine (total_degree_presentation_polynomial_le B matrixIndex M M₀ shiftCoeff2 j₁ j₂ _ _ _ x).trans (le_pow_eight_of_le_nine_mul_cube hS ?_)
+  · intro R _ B matrixIndex M M₀ shiftCoeff j₁ j₂ x
+    refine (total_degree_presentation_polynomial_le B matrixIndex M M₀ shiftCoeff j₁ j₂ _ _ _ x).trans (le_pow_eight_of_le_nine_mul_cube hS ?_)
     have hqNGLeCube : q * N * presentationDegreeGapProduct N q t ≤ S ^ 3 :=
       (Nat.mul_le_mul (Nat.mul_le_mul hq hN) hG).trans (by rw [pow_three, mul_assoc])
     omega

@@ -24,8 +24,8 @@ private theorem exists_uniform_residues {A : AbelianVariety3 K} {X : Ab M e ε (
     obtain ⟨-, s, w₂⟩ := symplectic_period_transformation (siegel_blockDiagonal fun _ : Fin 8 => X.hFinMod.sg) (T₀ := T'.toLinearMap) e₂
     exact ⟨_, s, _, fun a => (e₁ a ▸ w₂ (withTensor a) :)⟩
   have rr : ∀ a, reindexRat q.symm (reindexRat q a) = a := reindex_rat_symm_cancel q.symm
-  let φ (i : Fin 8) := (consequence_of_common_and_shared i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
-  have pi : ∀ i a, φ i (reindexRat q (T.symm a)) = consequence_of_common_and_shared i a := fun i a => by
+  let φ (i : Fin 8) := (blockProj i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
+  have pi : ∀ i a, φ i (reindexRat q (T.symm a)) = blockProj i a := fun i a => by
     simp only [φ, LinearMap.comp_apply, rr, LinearEquiv.coe_coe, T.apply_symm_apply]
   have low : ∀ a, (∀ i, π (φ i a) = 0) → a ∈ Torsion5.intLattice _ := fun a o => by
     simpa only [reindex_rat_symm_cancel] using reindex_rat_mem_lattice q (z.low (reindexRat q.symm a) o)
@@ -36,7 +36,7 @@ private theorem exists_uniform_residues {A : AbelianVariety3 K} {X : Ab M e ε (
     fun a b => ((ratSymp_eq_sum_blocks _ _).symm.trans (z.sp _ _)).trans (rat_pairing_reindex q.symm a b), z.ne,
     fun i a k => h.ker.1 (up a k i)⟩
   refine ⟨W.submatrix q q, φ, l, reindexRat q ∘ₗ T.symm.toLinearMap ∘ₗ inj (m := fun _ : Fin 8 => Fin g) i₀,
-    ⟨h, siegel_reindex q w, iso, fun x => ⟨_, fun i => pi i (exists_glue_of_local x)⟩, low, up⟩, fun γ f => ⟨f, ?_⟩,
+    ⟨h, siegel_reindex q w, iso, fun x => ⟨_, fun i => pi i (ratCharOfBlocks x)⟩, low, up⟩, fun γ f => ⟨f, ?_⟩,
     fun i a => ?_, fun a o => sl a ?_⟩
   · obtain ⟨c, c0, k⟩ := z.lift h f
     refine ⟨c, c0, fun N U d u => ⟨reindexRat q ∘ₗ T.symm.toLinearMap ∘ₗ blockEndomorphism (fun _ : Fin 8 => U) ∘ₗ
@@ -77,7 +77,7 @@ private theorem exists_theta_system (Y : Ab K e ε (Fin g)) : ∃ X : Arithmetic
       ring
     obtain ⟨m, hm⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 hl
     have := congrFun (theta_invariant_double_lattice Y.hFinMod.sg m) ((2 : ℝ) • a)
-    simp only [F, translateWitt, hm, smul_add, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right] at this ⊢
+    simp only [F, translateWitt, hm, smul_add, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right] at this ⊢
     rw [← this, mul_left_comm]
     congr 3
     push_cast
@@ -97,7 +97,7 @@ private theorem exists_theta_system (Y : Ab K e ε (Fin g)) : ∃ X : Arithmetic
     obtain ⟨z, hz⟩ := ratSymp_integral_of_mem_lattice hl hl'
     rw [← Y.hFinMod.ex, hs, (act.2 a (nsmul_mem_lattice_of_dvd2 (dvd_mul_right _ _) hm)).2 b (nsmul_mem_lattice_of_dvd2 (dvd_mul_right _ _) hn), Y.hFinMod.ex]
     generalize m * n = N at hx hy
-    refine (hBetaLe5.ex_eq_of_sub_even (x + y + 2 * N ^ 2 * z) ?_).symm
+    refine (PiIExponential.ex_eq_of_sub_even (x + y + 2 * N ^ 2 * z) ?_).symm
     simp only [hyPolar, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, add_dotProduct, dotProduct_add,
       smul_dotProduct, dotProduct_smul] at hx hy hz ⊢
     norm_cast
@@ -113,11 +113,11 @@ private theorem exists_theta_system (Y : Ab K e ε (Fin g)) : ∃ X : Arithmetic
   obtain ⟨hBase63, l, hl, rfl⟩ := h _ _ hN ha
   obtain ⟨x, hx⟩ := ratSymp_integral_of_mem_lattice hl hBase63
   rw [value, hs, (act.2 _ (nsmul_mem_lattice_of_dvd2 (dvd_mul_right _ _) (smul_comm 2 N a ▸ nsmul_mem hN 2))).1, map_nsmul, ← value,
-    ← congrFun (form.2 _ (nsmul_mem hl (2 * N))) (withTensor (U a)), translateWitt, withTensor_add, hBetaLe5.ex_eq_of_sub_even (t := 0) (4 * x), hBetaLe5.ex_zero,
+    ← congrFun (form.2 _ (nsmul_mem hl (2 * N))) (withTensor (U a)), translateWitt, withTensor_add, PiIExponential.ex_eq_of_sub_even (t := 0) (4 * x), PiIExponential.ex_zero,
     one_mul]
   replace hx := (sym_withTensor _ _).trans (congrArg _ hx)
-  rw [withTensor_nsmul, hBetaLe5.sym_smul_right] at hx
-  rw [withTensor_nsmul, hBetaLe5.sym_smul_left]
+  rw [withTensor_nsmul, PiIExponential.sym_smul_right] at hx
+  rw [withTensor_nsmul, PiIExponential.sym_smul_left]
   norm_cast
   push_cast at hx ⊢
   linear_combination 8 * hx
@@ -147,10 +147,10 @@ theorem torsion_reduction_to_theta_systems : TorsionReductionToThetaSystems := b
       rw [map_pow, hε, map_one, ex, ← Complex.exp_nat_mul]
       exact (congrArg _ (by push_cast; ring)).trans Complex.exp_two_pi_mul_I))
   have hEightNe : (8 : ℕ) ≠ 0 := by norm_num
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (model5 A) hEightNe
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (model5 A) hEightNe
   obtain ⟨L, _, le₂, hL2Spec, fix⟩ := exists_torsion_field_degree_bound
     ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 (model5 A))).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin
-    ((Torsion5.convolveMatrix _ (model5 A) _ hEightNe).2.le.trans (Nat.pow_le_pow_right hEightNe.bot_lt
+    ((Torsion5.geometric_divisibility_and_torsion _ (model5 A) _ hEightNe).2.le.trans (Nat.pow_le_pow_right hEightNe.bot_lt
       (Nat.mul_le_mul_left 2 (le_self_add.trans ht)))) ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   obtain ⟨Y, -, hY, -⟩ := z.exists_extension3 (le₁.trans le₂) fun γ => lift _ ⟨(fix (AbelianVarietyArithmetic.upper_companion le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩
   obtain ⟨Z, hZSpec, fibreInterpInt⟩ := exists_theta_system Y

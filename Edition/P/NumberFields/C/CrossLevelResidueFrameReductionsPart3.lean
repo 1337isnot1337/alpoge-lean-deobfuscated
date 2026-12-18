@@ -11,7 +11,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def IntegralRowLevelCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
@@ -27,9 +27,9 @@ def LiftedPairColumnGradings : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _
     (family10 : SampleDomain → ZMod (p ^ (m + 1))), IsAdmissibleFrameCombination S U lam m ξ → IsAdmissibleFrameCombination S U lam o compositeMap →
     (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
     Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
-    (∃ N : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0) true N ∧
+    (∃ N : GradingRep W.M, ColumnTorusCompatibility (S.primePowerCombination (indicatorWeight U) (m + 1)) ξ (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0) true N ∧
       N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) ∧ N.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1)) ∧
-    ∃ N' : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) compositeMap
+    ∃ N' : GradingRep W.M, ColumnTorusCompatibility (S.primePowerCombination (indicatorWeight U) (o + 1)) compositeMap
         (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω)) false N' ∧
       N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) ∧ N'.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0)
 

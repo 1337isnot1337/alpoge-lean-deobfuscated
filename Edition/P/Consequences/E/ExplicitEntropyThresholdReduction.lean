@@ -52,8 +52,8 @@ private lemma entropy_error_le_exp_bound (ε : ℝ) (hε : 0 < ε) (hEpsLe14 : �
 
 theorem entropy_estimate_exp_threshold (ε : ℝ) (hε : 0 < ε) (hEpsLe14 : ε ≤ 1) :
     CopyEntropyBound ε (ε ^ 2 * Real.exp (-22 / ε) / 100) := by
-  have hEntropyLaws : SmallEntropyCopyBound := small_entropy_summand_recovery finite_entropy_laws
-  have hCollision : CopyCollisionBound := cond_entropy_bound_of_sq_sum finite_entropy_laws
+  have hSmallEntropyCopy : SmallEntropyCopyBound := small_entropy_summand_recovery finite_entropy_laws
+  have hCollision : CopyCollisionBound := cond_entropy_bound_of_copy_disagreement finite_entropy_laws
   unfold CopyEntropyBound
   set κ : ℝ := ε ^ 2 * Real.exp (-22 / ε) / 100 with hκ
   have hExpPos4 : 0 < Real.exp (-22 / ε) := Real.exp_pos _
@@ -70,7 +70,7 @@ theorem entropy_estimate_exp_threshold (ε : ℝ) (hε : 0 < ε) (hEpsLe14 : ε 
     Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith⟩
   intro Ω₁ Ω₂ G α β γ _ μ₁ μ₂ x al y be W h₁ h₂ hW hSqSum
   by_cases hH : μ₁.condEntropy x al + μ₂.condEntropy y be < Real.exp (-21 / ε)
-  · exact hEntropyLaws ε hε hEpsLe14 μ₁ μ₂ x al y be W h₁ h₂ hW hH
+  · exact hSmallEntropyCopy ε hε hEpsLe14 μ₁ μ₂ x al y be W h₁ h₂ hW hH
   · push Not at hH
     have hL := hCollision κ hKappaPos2 hKappaLe μ₁ μ₂ x al y be W h₁ h₂ hW hSqSum
     have hT : κ * (1 - Real.log κ) + κ * Real.log 2 ≤ ε / 2 * Real.exp (-21 / ε) :=
@@ -98,7 +98,7 @@ theorem dyadic_le_exp_threshold (s : ℕ) (ε : ℝ) (hEpsLe14 : ε ≤ 1) (hEps
   have hs1 : (1 : ℝ) ≤ s := by nlinarith
   have hinv : 1 / (s : ℝ) ≤ ε := by rw [div_le_iff₀ (by linarith)]; linarith
   have hLog2 := Real.log_two_gt_d9
-  have hExpPos4 : 1 / (2 : ℝ) ^ (32 * s) ≤ Real.exp (-22 / ε) := by
+  have hDyadicLeExp : 1 / (2 : ℝ) ^ (32 * s) ≤ Real.exp (-22 / ε) := by
     have e : (1 : ℝ) / 2 ^ (32 * s) = Real.exp (-(((32 * s : ℕ) : ℝ) * Real.log 2)) := by
       rw [Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by norm_num), one_div]
     rw [e, Real.exp_le_exp]

@@ -1,7 +1,11 @@
 /- Reading edition
-Proves lower bounds for linear forms in algebraic numbers at integer points by induction
-on dimension. Combines the one-dimensional embedding norm bound with height, reduction and
-pivot estimates.
+Proves the integer linear form lower bound in every dimension from assumed subspace
+gap, embedding norm, height, dimension reduction, pivot form and form height inputs.
+The one dimensional case uses the embedding norm bound. The successor case splits on
+the size of the linear form and on a logarithmic threshold. Warnings: the
+`uniform_counting_bound` names state linear form lower bounds, not counting bounds.
+`hLogAux2` is the defining equation for `linearFormNorm`, with no logarithm.
+`formHeight2` is the absolute log projective height.
 -/
 
 module
@@ -27,26 +31,26 @@ theorem uniform_counting_bound_one (hL : EmbeddingNormLowerBound) (hB : FormHeig
   have hx0 : x 0 ≠ 0 := by intro h; apply hNonzero; simp [h]
   have hx : x ≠ 0 := fun h => hx0 (by simp [h])
   have hs1 : 1 ≤ intSupNorm x := hB.2 1 x hx
-  obtain ⟨_, hHeightPos7⟩ := hB.1 F 1 α
-  have hLower41 := hL F σ (α 0) hα
-  rw [hd] at hLower41
+  obtain ⟨_, hHeightPos⟩ := hB.1 F 1 α
+  have hLower := hL F σ (α 0) hα
+  rw [hd] at hLower
   have hSingletonEq : (![α 0] : Fin 1 → F) = α := by ext i; fin_cases i; rfl
-  rw [hSingletonEq] at hLower41
+  rw [hSingletonEq] at hLower
   have hOneLeNormXZero : (1 : ℝ) ≤ ‖((x 0 : ℤ) : ℂ)‖ := by
     rw [Complex.norm_intCast]; exact_mod_cast Int.one_le_abs hx0
   have he0 : (0 : ℝ) ≤ 1 / ((t : ℝ) + 1) := by positivity
-  have hRpowLe4 : intSupNorm x ^ (-(((1 : ℕ) : ℝ) - 1 + 1 / ((t : ℝ) + 1))) ≤ 1 :=
+  have hRpowLe : intSupNorm x ^ (-(((1 : ℕ) : ℝ) - 1 + 1 / ((t : ℝ) + 1))) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hs1 (by push_cast; linarith)
   have hD : 0 ≤ formHeight2 α := (hB.1 F 1 α).1
   have hdm : (d : ℝ) * formHeight2 α ≤ (d : ℝ) * formHeightWithDiscriminant α :=
     mul_le_mul_of_nonneg_left (show formHeight2 α ≤ formHeightWithDiscriminant α by linarith) (Nat.cast_nonneg d)
-  have hExpLe31 : Real.exp (-((d : ℝ) * formHeightWithDiscriminant α)) ≤ Real.exp (-((d : ℝ) * formHeight2 α)) :=
+  have hExpLe : Real.exp (-((d : ℝ) * formHeightWithDiscriminant α)) ≤ Real.exp (-((d : ℝ) * formHeight2 α)) :=
     Real.exp_le_exp.mpr (by linarith)
   rw [norm_mul]
   calc Real.exp (-((d : ℝ) * formHeightWithDiscriminant α)) * intSupNorm x ^ (-(((1 : ℕ) : ℝ) - 1 + 1 / ((t : ℝ) + 1)))
       ≤ Real.exp (-((d : ℝ) * formHeightWithDiscriminant α)) * 1 := by gcongr
-    _ ≤ Real.exp (-((d : ℝ) * formHeight2 α)) := by rw [mul_one]; exact hExpLe31
-    _ ≤ ‖σ (α 0)‖ := hLower41
+    _ ≤ Real.exp (-((d : ℝ) * formHeight2 α)) := by rw [mul_one]; exact hExpLe
+    _ ≤ ‖σ (α 0)‖ := hLower
     _ ≤ ‖σ (α 0)‖ * ‖((x 0 : ℤ) : ℂ)‖ := le_mul_of_one_le_right (norm_nonneg _) hOneLeNormXZero
 
 theorem uniform_counting_bound_succ (hQ : IntegerSubspaceGapWith A) (hL : EmbeddingNormLowerBound) (hC : IntegerLinearFormHeightBound) (hE : LinearFormDimensionReduction)
@@ -61,7 +65,7 @@ theorem uniform_counting_bound_succ (hQ : IntegerSubspaceGapWith A) (hL : Embedd
   have he0 : 0 ≤ e := by positivity
   have hx : x ≠ 0 := by rintro rfl; simp at hNonzero
   have hs1 : 1 ≤ intSupNorm x := hB.2 _ x hx
-  obtain ⟨hα0, hHeightPos7⟩ := hB.1 F _ α
+  obtain ⟨hα0, hHeightPos⟩ := hB.1 F _ α
   set hh := formHeightWithDiscriminant α with hhDef
   have hOneLeHeight : 1 ≤ hh := by linarith
   obtain ⟨i₀, hi₀⟩ : ∃ i, α i ≠ 0 := by
@@ -73,24 +77,24 @@ theorem uniform_counting_bound_succ (hQ : IntegerSubspaceGapWith A) (hL : Embedd
   have hpowle : intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e)) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hs1 (by linarith)
   have hBoundMulNonneg : (0 : ℝ) ≤ (linearFormRecursiveBound A (m + 2) d t : ℝ) * hh := by positivity
-  by_cases hSmallNorm3 : intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e)) ≤ linearFormNorm
+  by_cases hSmallNorm : intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e)) ≤ linearFormNorm
   · have hExpLeOne : Real.exp (-((linearFormRecursiveBound A (m + 2) d t : ℝ) * hh)) ≤ 1 := by
       rw [← Real.exp_zero]; exact Real.exp_le_exp.mpr (by linarith)
     calc Real.exp (-((linearFormRecursiveBound A (m + 2) d t : ℝ) * hh)) * intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e))
         ≤ 1 * intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e)) := by gcongr
-      _ ≤ linearFormNorm := by rw [one_mul]; exact hSmallNorm3
-  push_neg at hSmallNorm3
+      _ ≤ linearFormNorm := by rw [one_mul]; exact hSmallNorm
+  push_neg at hSmallNorm
   have hProdNormLe : ∏ i : Fin (m + 2), ‖∑ j : Fin (m + 2), σ (augmentedCoordinateForms α (pivotFormIndex i₀ i) j) * (x j : ℂ)‖ ≤
       intSupNorm x ^ (-e) := by
     calc _ ≤ linearFormNorm * intSupNorm x ^ (m + 2 - 1) := hFormBound σ x
       _ ≤ intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e)) * intSupNorm x ^ (m + 2 - 1) :=
-          mul_le_mul_of_nonneg_right hSmallNorm3.le (by positivity)
+          mul_le_mul_of_nonneg_right hSmallNorm.le (by positivity)
       _ = intSupNorm x ^ (-e) := by
           rw [show m + 2 - 1 = m + 1 from rfl, ← Real.rpow_natCast, ← Real.rpow_add (by linarith)]
           congr 1; push_cast; ring
-  by_cases hLogLt5 : (Q : ℝ) * formsComplexity (augmentedCoordinateForms α) < Real.log (intSupNorm x)
+  by_cases hLogLt : (Q : ℝ) * formsComplexity (augmentedCoordinateForms α) < Real.log (intSupNorm x)
   · obtain ⟨y, hy0, hyx, hYBound⟩ :=
-      hQ (m + 2) (m + 3) d t (by omega) F hd σ (augmentedCoordinateForms α) (pivotFormIndex i₀) hind x hx hProdNormLe hLogLt5
+      hQ (m + 2) (m + 3) d t (by omega) F hd σ (augmentedCoordinateForms α) (pivotFormIndex i₀) hind x hx hProdNormLe hLogLt
     rw [hHeightStep3] at hYBound
     obtain ⟨α', x', hsum', hReducedXBound, hα'⟩ := hE F (m + 1) α y x hy0 hyx
     have hReducedSumEq : ∑ i, σ (α' i) * (x' i : ℂ) = ∑ i, σ (α i) * (x i : ℂ) := by
@@ -114,25 +118,25 @@ theorem uniform_counting_bound_succ (hQ : IntegerSubspaceGapWith A) (hL : Embedd
       nlinarith
     have hmax : (a' : ℝ) * (2 + Q) ≤ linearFormRecursiveBound A (m + 2) d t := by
       rw [hBoundRec]; exact_mod_cast le_max_right _ _
-    have hExpLe31 : Real.exp (-((linearFormRecursiveBound A (m + 2) d t : ℝ) * hh)) ≤ Real.exp (-((a' : ℝ) * formHeightWithDiscriminant α')) := by
+    have hExpLe : Real.exp (-((linearFormRecursiveBound A (m + 2) d t : ℝ) * hh)) ≤ Real.exp (-((a' : ℝ) * formHeightWithDiscriminant α')) := by
       apply Real.exp_le_exp.mpr
       have h1 : (a' : ℝ) * formHeightWithDiscriminant α' ≤ (a' : ℝ) * ((2 + Q) * hh) :=
         mul_le_mul_of_nonneg_left hhh' (by positivity)
       have h2 : (a' : ℝ) * (2 + Q) * hh ≤ (linearFormRecursiveBound A (m + 2) d t : ℝ) * hh :=
         mul_le_mul_of_nonneg_right hmax (by linarith)
       nlinarith
-    have hRpowLe4 : intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e)) ≤ intSupNorm x' ^ (-(((m + 1 : ℕ) : ℝ) - 1 + e)) := by
+    have hRpowLe : intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e)) ≤ intSupNorm x' ^ (-(((m + 1 : ℕ) : ℝ) - 1 + e)) := by
       calc intSupNorm x ^ (-(((m + 2 : ℕ) : ℝ) - 1 + e)) ≤ intSupNorm x ^ (-(((m + 1 : ℕ) : ℝ) - 1 + e)) :=
             Real.rpow_le_rpow_of_exponent_le hs1 (by push_cast; linarith)
         _ ≤ intSupNorm x' ^ (-(((m + 1 : ℕ) : ℝ) - 1 + e)) :=
             Real.rpow_le_rpow_of_nonpos (by linarith) hReducedXBound (by push_cast; linarith)
-    exact mul_le_mul hExpLe31 hRpowLe4 (by positivity) (by positivity)
-  · push_neg at hLogLt5
-    rw [hHeightStep3] at hLogLt5
+    exact mul_le_mul hExpLe hRpowLe (by positivity) (by positivity)
+  · push_neg at hLogLt
+    rw [hHeightStep3] at hLogLt
     have hβ : (∑ i, α i * (x i : F)) ≠ 0 := by
       intro h; apply hNonzero; rw [← ring_hom_map_int_linear_combination, h, map_zero]
-    have hLower41 := hL F σ _ hβ
-    rw [ring_hom_map_int_linear_combination, hd] at hLower41
+    have hLower := hL F σ _ hβ
+    rw [ring_hom_map_int_linear_combination, hd] at hLower
     have hFormEstimate := hC F (m + 2) α x hx
     have hLogDimMulNormEq : Real.log (((m + 2 : ℕ) : ℝ) * intSupNorm x) =
         Real.log ((m + 2 : ℕ) : ℝ) + Real.log (intSupNorm x) := Real.log_mul (by positivity) (by linarith)
@@ -153,7 +157,7 @@ theorem uniform_counting_bound_succ (hQ : IntegerSubspaceGapWith A) (hL : Embedd
         ≤ Real.exp (-((linearFormRecursiveBound A (m + 2) d t : ℝ) * hh)) * 1 := by gcongr
       _ ≤ Real.exp (-((d : ℝ) * formHeight2 ![∑ i, α i * (x i : F)])) := by
           rw [mul_one]; exact Real.exp_le_exp.mpr (by linarith)
-      _ ≤ linearFormNorm := hLower41
+      _ ≤ linearFormNorm := hLower
 
 theorem linear_form_lower_bound_all_dims (hQ : IntegerSubspaceGapWith A) (hL : EmbeddingNormLowerBound) (hC : IntegerLinearFormHeightBound) (hE : LinearFormDimensionReduction)
     (hF : PivotFormSystemStatement) (hB : FormHeightAndSupNormLowerBounds) : UniformCountingBounds (linearFormRecursiveBound A) := by

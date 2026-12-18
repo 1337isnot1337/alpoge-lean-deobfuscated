@@ -34,7 +34,7 @@ theorem exists_prime_defects_of_local (J : Functional BinaryIndex)
     (h : ∀ (I : Finset BinaryIndex) (E : Finset ℝ) (P : Finset ℕ), (∀ ℓ ∈ P, ℓ.Prime) →
       ∃ Δ : ℕ → Functional BinaryIndex,
       (∀ ℓ ∈ P, LocalPrimeAxioms I E (Δ ℓ) J ℓ ∧ IsSumAdditive I E (Δ ℓ) ∧ IsDiagonalNormalized I E (Δ ℓ)) ∧ HasDefectEntropyBound I E J P Δ) :
-    ∃ Δ, PrimeDefects PartitionPath.ImportedChain J Δ := by
+    ∃ Δ, PrimeDefects PartitionPath.IsPosAdapted J Δ := by
   obtain ⟨U, hU⟩ : ∃ U : Ultrafilter (Finset BinaryIndex × Finset ℝ × Finset ℕ),
       ∀ a₀, ∀ᶠ a in U.toFilter, a₀ ≤ a :=
     ⟨.of atTop, fun a₀ => Ultrafilter.of_le atTop (eventually_ge_atTop a₀)⟩

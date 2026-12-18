@@ -13,8 +13,8 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix Complex HermitianTransfer.B PureShimura2.HasLocalProductExpansion Filter Topology Metric
-open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 den bound_of_combined_polynomial_families exceptionRateNNReal diagonal_equalizer_stable Orthogonal2)
-open Siegel2.hMulBound6 (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
+open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 den thetaConstantAtLevel exceptionRateNNReal diagonal_equalizer_stable NonzeroScalarProportional)
+open Siegel2.CongruenceAndGaloisLifting (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
 variable {g : ℕ} {κ : Type}
 
 theorem hMax2 [Fintype κ] {x : κ → ℂ} (h : x ≠ 0) : ∃ c, x c ≠ 0 ∧ ‖x‖ ≤ ‖x c‖ := by
@@ -27,7 +27,7 @@ theorem mem_roots_map_of_eval_eq_zero {ε a b : ℝ} {e : ℕ} (e0 : e ≠ 0) (�
   rw [mul_pow]
   exact (mul_le_mul_of_nonneg_right ((pow_le_of_le_one (lt_min ε0 one_pos).le (min_le_right _ _) e0).trans
     (min_le_left _ _)) (by positivity)).trans h)
-theorem admissible_of_choice {x y : κ → ℂ} {a a' : ℂ} (a0 : a ≠ 0) (a1 : a' ≠ 0) (h : ∀ i, y i * a' = x i * a) : Orthogonal2 x y :=
+theorem proportional_of_mul_eq_mul {x y : κ → ℂ} {a a' : ℂ} (a0 : a ≠ 0) (a1 : a' ≠ 0) (h : ∀ i, y i * a' = x i * a) : NonzeroScalarProportional x y :=
   ⟨a / a', div_ne_zero a0 a1, funext fun i => show y i = a / a' * x i by rw [div_mul_eq_mul_div, eq_div_iff a1, h, mul_comm]⟩
 theorem denominator_mul_inv_height_pow_le {f : ℂ → κ → ℂ} (G : ℂ → ℂ) (hf : ∀ i, DifferentiableAt ℂ (fun t => f t i) 0) (hg : DifferentiableAt ℂ G 0)
     (hStepAux5 : G 0 ≠ 0) {s : ℂ} (h : ∀ i, deriv (fun t => f t i * G t) 0 = s * (f 0 i * G 0)) (i : κ) :
@@ -45,8 +45,8 @@ theorem intCast_mulVec_eq {e : ℕ} (a : ℂ) (x : κ → ℂ) (i c : κ) :
   simp [Fin.prod_univ_succ, mul_left_comm]
 
 theorem degree_le_of_bounded_shear (t0 : Siegel2.ThetaTranslationAndLevelMonotonicity) (u : ℕ → MatrixFamily g ℤ) {M : ℕ} (hM : 0 < M) : ∃ (ρ : LayeredIndex g M → LayeredIndex g M) (ζ : LayeredIndex g M → ℂ), ∀ σ x x',
-    Siegel2.IsConjugateAtLevel σ u (2 * M ^ 2) x x' → ∃ k : ℂ, k ≠ 0 ∧ ∀ c, σ (bound_of_combined_polynomial_families M x c) = k * (ζ c * bound_of_combined_polynomial_families M x' (ρ c)) := by
-  have red : ∀ w : SymplecticIndex g → ℤ, ∃ (c : LayeredIndex g M) (ζ : ℂ), ∀ τ : CoordinateFamily g, (exceptionRateNNReal τ fun i => (w i : ℚ) / M) = ζ * bound_of_combined_polynomial_families M τ c := by
+    Siegel2.IsConjugateAtLevel σ u (2 * M ^ 2) x x' → ∃ k : ℂ, k ≠ 0 ∧ ∀ c, σ (thetaConstantAtLevel M x c) = k * (ζ c * thetaConstantAtLevel M x' (ρ c)) := by
+  have red : ∀ w : SymplecticIndex g → ℤ, ∃ (c : LayeredIndex g M) (ζ : ℂ), ∀ τ : CoordinateFamily g, (exceptionRateNNReal τ fun i => (w i : ℚ) / M) = ζ * thetaConstantAtLevel M τ c := by
     intro w
     have a : ∀ i, 0 ≤ w i % M := fun i => Int.emod_nonneg _ (by omega)
     have b : ∀ i, w i % M < M := fun i => Int.emod_lt_of_pos _ (by omega)
@@ -62,14 +62,14 @@ theorem degree_le_of_bounded_shear (t0 : Siegel2.ThetaTranslationAndLevelMonoton
   refine ⟨ρ, ζ, fun σ x x' ⟨v, mv, intCast_mulVec_eq⟩ => mv.val.imp fun k a => ⟨a.1, fun c => ?_⟩⟩
   have := a.2 M _ (by positivity) dvd_rfl fun i => ((c i : ℕ) : ℤ)
   simp only [Int.cast_natCast] at this
-  rw [← hρ, ← Siegel2.hMulBound6.theta_eq_of_congr_two_mul_level_sq t0 x' hM (w' := v (2 * M ^ 2) *ᵥ fun i => ((c i : ℕ) : ℤ)) fun i => ?_]
+  rw [← hρ, ← Siegel2.CongruenceAndGaloisLifting.theta_eq_of_congr_two_mul_level_sq t0 x' hM (w' := v (2 * M ^ 2) *ᵥ fun i => ((c i : ℕ) : ℤ)) fun i => ?_]
   · exact this
   · rw [← Pi.sub_apply, ← Matrix.sub_mulVec]
     simp only [Matrix.mulVec, dotProduct]
     exact Finset.dvd_sum fun j _ => (intCast_mulVec_eq i j).mul_right _
 theorem curve_deriv_zero_of_theta_proportional {M c 𝒯} (B : Siegel2.Base g M c 𝒯) {x : ℂ → Fin g → Fin g → ℂ} (d : DifferentiableAt ℂ x 0)
     (m : ∀ᶠ r in 𝓝 (0 : ℂ), of (x r) ∈ siegelProof g) {s : ℂ}
-    (h : ∀ i, deriv (fun r => bound_of_combined_polynomial_families M (of (x r)) i) 0 = s * bound_of_combined_polynomial_families M (of (x 0)) i) : HasDerivAt x 0 0 := by
+    (h : ∀ i, deriv (fun r => thetaConstantAtLevel M (of (x r)) i) 0 = s * thetaConstantAtLevel M (of (x 0)) i) : HasDerivAt x 0 0 := by
   have d1 := d.hasDerivAt
   generalize deriv x 0 = Δ at d1
   have m0 := m.self_of_nhds
@@ -115,10 +115,10 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
     refine ((lv D M).1 _).2 ⟨f1 β, sameValueAt_iff_reduce_eq2.2 (((f2 β).reduce2 M).model_hom_ext_of_projection (w' := gatherAt M β⁻¹.1) (h.basisCombination_injective_zmod m0)
       (by rw [← map_mul, symplectic_val_mul_inv, map_one]) fun x => ?_)⟩
     rcases B.hLiftCongr β u with a | a <;> rw [matrix_congr_iff_exists_smul.1 (matrix_congr_of_dvd (hMDvdN.mul_left 2) a)] <;> simp
-  have nm : ∀ i, (fun y => bound_of_combined_polynomial_families N (t y) i) ∈ HasLocalProductExpansion.hFinMod D := fun i => h.hFinMod ht fr coordForm (f := fun τ => bound_of_combined_polynomial_families N τ i) (B.holomorphic i)
+  have nm : ∀ i, (fun y => thetaConstantAtLevel N (t y) i) ∈ HasLocalProductExpansion.hFinMod D := fun i => h.hFinMod ht fr coordForm (f := fun τ => thetaConstantAtLevel N τ i) (B.holomorphic i)
     (Siegel4.ThetaZerosAsModularZeros.polyBounded_norm_theta hSum8 hMem8 _)
   have H0 : ∀ y ∈ D.X, H y ^ (p * e) ≠ 0 ∧ t y ∈ siegelProof g := ind fun τ m => ⟨pow_ne_zero _ (h2 τ m).1, (ht τ m).symm ▸ m⟩
-  refine ⟨(diagonal_equalizer_stable g N).map Φ, p * e, Fin (r + 1) → LayeredIndex g N, inferInstance, fun y I => H y ^ (p * e) * ∏ l, bound_of_combined_polynomial_families N (t y) (I l),
+  refine ⟨(diagonal_equalizer_stable g N).map Φ, p * e, Fin (r + 1) → LayeredIndex g N, inferInstance, fun y I => H y ^ (p * e) * ∏ l, thetaConstantAtLevel N (t y) (I l),
     ⟨⟨mul_pos p0 e0, m0, hMCondition, ⟨le, ⟨fun z => ?_⟩⟩, fun I => ⟨mul_mem (pow_mem h1 _) (prod_mem_subring fun l _ => nm (I l)), ?_⟩⟩,
       ind fun τ m => ind fun τ' m' ⟨z, z0, a⟩ => ?_, fun y a z w => ?_, ind fun τ m => ?_⟩, fun σ y y' u mk => ?_⟩
   · refine (Subgroup.finiteIndex_of_le (Subgroup.le_comap_map Φ (diagonal_equalizer_stable g N))).index_ne_zero ?_
@@ -133,29 +133,29 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
     have w := (hEProperty 1 _ (MvPolynomial.isHomogeneous_X ℂ c)).inv β u τ m
     simp only [MvPolynomial.eval_X, a, Pi.smul_apply, smul_eq_mul, mul_pow, mul_one] at w
     beta_reduce
-    rw [← h.act2 hAuxResult (f2 β) m, ht τ m, ht _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms hAuxResult β m), a]
+    rw [← h.act2 hAuxResult (f2 β) m, ht τ m, ht _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms hAuxResult β m), a]
     simp only [Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Fin.prod_const]
     rw [show z ^ (r + 1) = ((den β.1 τ).det ^ q) ^ e by
       rw [hr, pow_mul, mul_right_cancel₀ (pow_ne_zero _ c1) w, pow_right_comm], pow_mul, ← mul_assoc, ← mul_pow, (h2 τ m).2 β _ (f2 β)]
     ring
   · obtain ⟨c, c1, -⟩ := hMax2 (n0 τ m)
-    have a' : ∀ i, bound_of_combined_polynomial_families N τ' i * (H (π τ') ^ (p * e) * bound_of_combined_polynomial_families N τ' c ^ r) = bound_of_combined_polynomial_families N τ i * (z * (H (π τ) ^ (p * e) * bound_of_combined_polynomial_families N τ c ^ r)) :=
+    have a' : ∀ i, thetaConstantAtLevel N τ' i * (H (π τ') ^ (p * e) * thetaConstantAtLevel N τ' c ^ r) = thetaConstantAtLevel N τ i * (z * (H (π τ) ^ (p * e) * thetaConstantAtLevel N τ c ^ r)) :=
       fun i => by
         have := congrFun a (Fin.cons i fun _ => c)
         simp only [Pi.smul_apply, smul_eq_mul, intCast_mulVec_eq, ht τ m, ht τ' m'] at this
         rw [this, mul_left_comm]
     have hStepAux5 := mul_ne_zero z0 (mul_ne_zero (pow_ne_zero (p * e) (h2 τ m).1) (pow_ne_zero r c1))
-    obtain ⟨β, u, rfl⟩ := B.sep τ m τ' m' (admissible_of_choice hStepAux5 (right_ne_zero_of_mul ((a' c).trans_ne (mul_ne_zero c1 hStepAux5))) a')
+    obtain ⟨β, u, rfl⟩ := B.sep τ m τ' m' (proportional_of_mul_eq_mul hStepAux5 (right_ne_zero_of_mul ((a' c).trans_ne (mul_ne_zero c1 hStepAux5))) a')
     exact ⟨_, le ⟨β, u, rfl⟩, _, rfl, h.act2 hAuxResult (f2 β) m⟩
   · have o := H0 _ (a.2.1 0 (mem_ball_self one_pos))
     obtain ⟨c, c1, -⟩ := hMax2 (n0 _ o.2)
     exact im y a (curve_deriv_zero_of_theta_proportional B (x := fun r => t (y r)) (differentiableAt_pi.2 fun i => differentiableAt_pi.2 fun j =>
       differentiable_comp_curve a (h.partitionEntropy ht fr coordForm i j).1) (mem_of_superset (ball_mem_nhds 0 one_pos) fun r u => (H0 _ (a.2.1 r u)).2)
-      (denominator_mul_inv_height_pow_le (f := fun r => bound_of_combined_polynomial_families N (t (y r))) (fun x => H (y x) ^ (p * e) * bound_of_combined_polynomial_families N (t (y x)) c ^ r) (fun i => differentiable_comp_curve a (nm i).1)
+      (denominator_mul_inv_height_pow_le (f := fun r => thetaConstantAtLevel N (t (y r))) (fun x => H (y x) ^ (p * e) * thetaConstantAtLevel N (t (y x)) c ^ r) (fun i => differentiable_comp_curve a (nm i).1)
         (((differentiable_comp_curve a h1.1).pow _).mul ((differentiable_comp_curve a (nm c).1).pow r)) (mul_ne_zero o.1 (pow_ne_zero r c1))
         fun i => by simpa only [intCast_mulVec_eq] using w (Fin.cons i fun _ => c)))
   · obtain ⟨S, u, a⟩ := B.ratIndicator τ m
-    have ev : ∀ y, MvPolynomial.eval (fun I : Fin (r + 1) → LayeredIndex g N => H y ^ (p * e) * ∏ l, bound_of_combined_polynomial_families N (t y) (I l))
+    have ev : ∀ y, MvPolynomial.eval (fun I : Fin (r + 1) → LayeredIndex g N => H y ^ (p * e) * ∏ l, thetaConstantAtLevel N (t y) (I l))
         (∏ i ∈ S, MvPolynomial.X fun _ => i) = (H y ^ (p * e)) ^ 4 ^ g * Siegel2.ratIndicator N S (t y) ^ (r + 1) := fun y => by
       simp only [map_prod, MvPolynomial.eval_X, Fin.prod_const]
       rw [Finset.prod_mul_distrib, Finset.prod_const, B.card S u, Finset.prod_pow, Siegel2.ratIndicator]
@@ -173,11 +173,11 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
     refine ⟨π '' K, Set.forall_mem_image.2 fun x v => h.bij.1 (k1_2 v), hKCondition2.image_of_continuousOn (pc.mono k1_2), ind fun x v w _ => ?_⟩
     obtain ⟨β, o, x', v', rfl⟩ := hKProperty S u x v (mem_roots_map_of_eval_eq_zero r.succ_ne_zero ε0 (by positivity) (norm_nonneg _) (by
       obtain ⟨c, -, c1⟩ := hMax2 (n0 x v)
-      have := norm_le_pi_norm (fun I : Fin (r + 1) → LayeredIndex g N => H (π x) ^ (p * e) * ∏ l, bound_of_combined_polynomial_families N x (I l)) fun _ => c
-      rw [Fin.prod_const, norm_mul, norm_pow (bound_of_combined_polynomial_families N x c)] at this
+      have := norm_le_pi_norm (fun I : Fin (r + 1) → LayeredIndex g N => H (π x) ^ (p * e) * ∏ l, thetaConstantAtLevel N x (I l)) fun _ => c
+      rw [Fin.prod_const, norm_mul, norm_pow (thetaConstantAtLevel N x c)] at this
       rw [ev, ht x v, norm_mul, norm_pow (_ ^ _), norm_pow (Siegel2.ratIndicator N S x)] at w
       refine le_of_mul_le_mul_left (le_trans ?_ w) (pow_pos (norm_pos_iff.2 (pow_ne_zero _ (h2 x v).1)) _)
-      rw [mul_left_comm, pow_right_comm ‖bound_of_combined_polynomial_families N x‖, ← mul_pow]
+      rw [mul_left_comm, pow_right_comm ‖thetaConstantAtLevel N x‖, ← mul_pow]
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) ((mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (norm_nonneg _) c1 _) (norm_nonneg _)).trans this) _) ε0.le))
     exact ⟨_, ⟨β, o, rfl⟩, _, ⟨x', v', rfl⟩, h.act2 hAuxResult (f2 β) (k1_2 v')⟩
@@ -187,13 +187,13 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
     obtain ⟨v', m', hVProperty⟩ := (c0 g _ _ _ _ m).1
     have o : 0 < 2 * N ^ 2 := by positivity
     refine ⟨of fun I I' => if (fun l => ρ'.symm (ρ (I l))) = I' then ∏ l, ζ (I l) * ζ' (ρ'.symm (ρ (I l))) else 0, ind fun x' z' => ?_⟩
-    obtain ⟨x, hXProperty⟩ := hSizeBound9 g _ _ _ _ m' _ o _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms hAuxResult β⁻¹ z')
+    obtain ⟨x, hXProperty⟩ := hSizeBound9 g _ _ _ _ m' _ o _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms hAuxResult β⁻¹ z')
     replace hXProperty := ((hVProperty _ o).2.2 _ _).2 hXProperty
     obtain ⟨k, hKCondition, a1⟩ := a1 σ _ _ hXProperty
     obtain ⟨z, z0, a2⟩ := a2 x' z'
     replace z0 : z ≠ 0 := fun y => pow_ne_zero _ (((hAuxResult g).2.1 β⁻¹).2 x' z').1 (by rw [← z0, y, zero_pow (by positivity)])
     obtain ⟨v₁, m₁, c₁⟩ := hXProperty
-    have e₁ : IsLevelTwist σ x x' fun K => β.1 * v₁ K := ⟨_, v₁, β, m₁, (Siegel2.hMulBound6.arithmetic_action_inv_apply2 hAuxResult β z').symm, fun _ _ => rfl⟩
+    have e₁ : IsLevelTwist σ x x' fun K => β.1 * v₁ K := ⟨_, v₁, β, m₁, (Siegel2.CongruenceAndGaloisLifting.arithmetic_action_inv_apply2 hAuxResult β z').symm, fun _ _ => rfl⟩
     obtain ⟨u₁, a₁⟩ := e₁.orbit_eq_exp_image hAuxResult c0 hSizeBound9 h.toAuxVar2
     have k1_2 : ∀ K, K ∣ M → frameZeroSet K (u₁ K) = frameZeroSet K (u K) := fun K d => by
       have K0 := Nat.pos_of_dvd_of_pos d m0
@@ -203,9 +203,9 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
       rw [map_mul, matrix_congr_iff_exists_smul.1 (m₁.action_entry_compatible K _ o d'), matrix_congr_iff_exists_smul.1 (matrix_congr_of_dvd d' c₁), ← matrix_congr_iff_exists_smul.1 (m.action_entry_compatible K _ o d'), ← map_mul, ← hBetaProperty K K0]
       exact a K K0
     refine ⟨π x, ⟨u₁, (is _ _ _ _).2 ⟨sameValueAt_iff_reduce_eq2.2 ((k1_2 3 hMCondition).trans (sameValueAt_iff_reduce_eq2.1 auxWitness)), _, _, _, e₁, rfl, rfl, a₁⟩, sameValueAt_iff_reduce_eq2.2 (k1_2 M dvd_rfl)⟩,
-      admissible_of_choice (pow_ne_zero (p * e) (h2 x' z').1) (mul_ne_zero ((map_ne_zero σ).2 (pow_ne_zero (p * e) (h2 x m₁.src).1))
+      proportional_of_mul_eq_mul (pow_ne_zero (p * e) (h2 x' z').1) (mul_ne_zero ((map_ne_zero σ).2 (pow_ne_zero (p * e) (h2 x m₁.src).1))
         (pow_ne_zero (r + 1) (mul_ne_zero hKCondition z0))) fun I => ?_⟩
-    have a3 : ∀ c, σ (bound_of_combined_polynomial_families N x c) = k * z * (ζ c * ζ' (ρ'.symm (ρ c)) * bound_of_combined_polynomial_families N x' (ρ'.symm (ρ c))) := fun c => by
+    have a3 : ∀ c, σ (thetaConstantAtLevel N x c) = k * z * (ζ c * ζ' (ρ'.symm (ρ c)) * thetaConstantAtLevel N x' (ρ'.symm (ρ c))) := fun c => by
       rw [a1, ← ρ'.apply_symm_apply (ρ c), a2, ρ'.apply_symm_apply]
       ring
     simp only [mulVec, dotProduct, of_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true, map_mul, map_prod,

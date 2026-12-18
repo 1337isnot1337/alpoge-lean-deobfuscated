@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds exponential matrix pairing values for Kronecker products from both sides and
-derives a lower bound for finite tensor powers.
+For G > 0 and nonempty A, B, bounds Kronecker matrixPair.ex below by the product and,
+for 0 ≤ R with ‖d‖ ≤ R, above up to an exp factor. For G > 0, ex^|P| ≤ stacked ex.
 -/
 
 module
@@ -12,16 +12,16 @@ public import P.Auxiliary.M.MatrixBlockProductLocalizations
 open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.ControlledTensorSubstitution
-open Compatibility
+open WeightedTensorFamily
 variable {A B A' B' ι κ ι' κ' : Type} [Fintype A] [Fintype B] [Fintype A'] [Fintype B'] [Fintype ι] [Fintype κ]
   [Fintype ι'] [Fintype κ'] (F : Flat) {s G R : ℝ}
 
-theorem pairing_comap_equiv (t : Compatibility B) (u : Compatibility A) (φ : B' ≃ B) (ψ : A' ≃ A) (k : B → A → ℚ) :
+theorem pairing_comap_equiv (t : WeightedTensorFamily B) (u : WeightedTensorFamily A) (φ : B' ≃ B) (ψ : A' ≃ A) (k : B → A → ℚ) :
     (contract2 s (t.comap2 φ) (u.comap2 ψ) fun β α => k (φ β) (ψ α)) = contract2 s t u k :=
   kernel_pair_comap s t u φ ψ fun _ => Fintype.sum_equiv φ _ _ fun _ => Fintype.sum_equiv ψ _ _ fun _ => rfl
 
 section mul
-variable (b : κ → Compatibility A) (a : ι → Compatibility A) (m : Matrix κ ι ℚ) (b' : κ' → Compatibility B) (a' : ι' → Compatibility B)
+variable (b : κ → WeightedTensorFamily A) (a : ι → WeightedTensorFamily A) (m : Matrix κ ι ℚ) (b' : κ' → WeightedTensorFamily B) (a' : ι' → WeightedTensorFamily B)
   (m' : Matrix κ' ι' ℚ)
 
 private theorem matrixPair_ex_mul_eq_kronecker [Nonempty A] [Nonempty B] : (matrixPair s b a m).ex F G * (matrixPair s b' a' m').ex F G =
@@ -40,17 +40,17 @@ theorem mul_ex_le_kronecker_ex [Nonempty A] [Nonempty B] (hG : 0 < G) :
         (Matrix.kroneckerMap (· * ·) m m')).ex F G := by
   rw [matrixPair_ex_mul_eq_kronecker, matrixPair_eq_pairing_up, WeightedTensor.ex_up]
   exact mul_le_mul_of_nonneg_left ((kernel_pair_forward_of_loc (blockProduct_loc_matrixBlock b b')
-      (blockProduct_loc_matrixBlock a a') _).commutant_bound_of_pow_sub.ex_le F hG)
+      (blockProduct_loc_matrixBlock a a') _).reaches.ex_le F hG)
     (Real.exp_pos _).le
 
-private theorem pairing_blockProduct_upper_bound {C : Type} [Fintype C] (t : Compatibility C) (k : C → (ι × ι') × A × B → ℚ) (hR : 0 ≤ R)
+private theorem pairing_blockProduct_upper_bound {C : Type} [Fintype C] (t : WeightedTensorFamily C) (k : C → (ι × ι') × A × B → ℚ) (hR : 0 ≤ R)
     (ha : ∀ i l, ‖(a i).d l‖ ≤ R) (ha' : ∀ i l, ‖(a' i).d l‖ ≤ R) (hG : 0 < G) :
     (contract2 s t (matrixBlock fun p : ι × ι' => (a p.1).mul (a' p.2)) k).ex F G ≤
       (contract2 s t (blockProduct2 a a') k).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card (ι × ι')) / G) := by
   refine ((kernel_pair_forward_of_loc (Loc.refl2 t) (matrixBlock_loc_blockProduct_step a a')
-      k).commutant_bound_of_pow_sub.ex_le F hG).trans
-    ((ex_shifted_step_le_origin F s t _ _ _ (blockProduct2 a a').d (q₀ := .inl none) rfl k hR ?_ hG).trans (mul_le_mul_of_nonneg_right
-      ((kernel_pair_forward_of_loc (Loc.refl2 t) (zero_step_loc_blockProduct a a') k).commutant_bound_of_pow_sub.ex_le F hG)
+      k).reaches.ex_le F hG).trans
+    ((ex_attach_copies_le_origin F s t _ _ _ (blockProduct2 a a').d (q₀ := .inl none) rfl k hR ?_ hG).trans (mul_le_mul_of_nonneg_right
+      ((kernel_pair_forward_of_loc (Loc.refl2 t) (zero_step_loc_blockProduct a a') k).reaches.ex_le F hG)
           (Real.exp_pos _).le))
   rintro (l | l)
   exacts [matrix_block_norm_le hR ha l, matrix_block_norm_le hR ha' l]
@@ -69,9 +69,9 @@ theorem kronecker_ex_le_mul_ex_error [Nonempty A] [Nonempty B] (hG : 0 < G) (hR 
   exact pairing_blockProduct_upper_bound F b b' _ _ hR hb hb' hG
 end mul
 
-theorem pow_ex_le_tensorPower_ex {P : Type} [Fintype P] [DecidableEq P] (hG : 0 < G) (b : κ → Compatibility A)
-    (a : ι → Compatibility A) (m : Matrix κ ι ℚ) : (matrixPair s b a m).ex F G ^ Fintype.card P ≤
-      (matrixPair s (fun g : P → κ => Compatibility.stack fun p => b (g p)) (fun f : P → ι => Compatibility.stack fun p => a (f p))
+theorem pow_ex_le_tensorPower_ex {P : Type} [Fintype P] [DecidableEq P] (hG : 0 < G) (b : κ → WeightedTensorFamily A)
+    (a : ι → WeightedTensorFamily A) (m : Matrix κ ι ℚ) : (matrixPair s b a m).ex F G ^ Fintype.card P ≤
+      (matrixPair s (fun g : P → κ => WeightedTensorFamily.stack fun p => b (g p)) (fun f : P → ι => WeightedTensorFamily.stack fun p => a (f p))
         (Matrix.of fun g f => ∏ p, m (g p) (f p))).ex F G := by
   by_cases hA : ¬∀ _ : P, Nonempty A
   · obtain ⟨p, hp⟩ := not_forall.1 hA
@@ -85,15 +85,15 @@ theorem pow_ex_le_tensorPower_ex {P : Type} [Fintype P] [DecidableEq P] (hG : 0 
       (Equiv.arrowProdEquivProdArrow P (fun _ => ι) fun _ => A).symm]
   refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_)
     ((kernel_pair_forward_of_loc (blockStack_loc_matrixBlock b)
-        (blockStack_loc_matrixBlock a) _).commutant_bound_of_pow_sub.ex_le F hG)) (prod_nonneg fun _ _ =>
+        (blockStack_loc_matrixBlock a) _).reaches.ex_le F hG)) (prod_nonneg fun _ _ =>
         (Real.exp_pos _).le)
   refine congrArg (fun k => (contract2 s (blockStack b P) (blockStack a P) k).ex F G) (funext₂ fun β α => ?_)
   rw [funext_iff, rat_indicator_forall]
   exact prod_mul_distrib
 
-theorem matrix_pair_ex_pow_le_stack {P : Type} [Fintype P] [DecidableEq P] (hG : 0 < G) (t : Compatibility A) (a : ι → Compatibility A) :
+theorem matrix_pair_ex_pow_le_stack {P : Type} [Fintype P] [DecidableEq P] (hG : 0 < G) (t : WeightedTensorFamily A) (a : ι → WeightedTensorFamily A) :
     (matrixPair s (fun _ : Unit => t) a fun _ _ => 1).ex F G ^ Fintype.card P ≤
-      (matrixPair s (fun _ : Unit => Compatibility.stack fun _ : P => t) (fun f : P → ι => Compatibility.stack fun p => a (f p))
+      (matrixPair s (fun _ : Unit => WeightedTensorFamily.stack fun _ : P => t) (fun f : P → ι => WeightedTensorFamily.stack fun p => a (f p))
         fun _ _ => 1).ex F G := by
   refine (pow_ex_le_tensorPower_ex F hG _ a _).trans_eq ?_
   rw [← matrix_pair_ex_reindex F _ _ _ (Equiv.refl (P → ι)) (Equiv.ofUnique Unit (P → Unit))]

@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LocalDifferentialIntegralityCriteria
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open ArithmeticCore.V
 
 namespace DifferentialChartConstruction
@@ -271,4 +271,4 @@ theorem construct_differential_charts : DifferentialChartConstruction := by
       · rw [h0, val_zero2]; exact O.zero_mem
       exact hAllBounded _ (mem_chart_test_functions (Or.inr (Or.inr (Or.inr ⟨a, b, rfl⟩))) h0)
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

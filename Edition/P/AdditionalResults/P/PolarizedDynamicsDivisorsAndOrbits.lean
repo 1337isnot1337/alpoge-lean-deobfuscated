@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext.PolarizedDynamicalSystem
-open MvPolynomial IntermediateField Filter E291425
+open MvPolynomial IntermediateField Filter ArithmeticBackground
 noncomputable section
 variable {k : Type} [Field k] [IsAlgClosed k] (S : PolarizedDynamicalSystem k) {Ω : Type} [Field Ω] [Algebra k Ω]
 
@@ -2805,7 +2805,7 @@ theorem gp_iterate (l : ℕ) {y : S.ι → Ω} (hy : S.GeneralPosition2 y) : S.G
 theorem embedding_ncard_nearby_iterate_preimage_eq {Ω₁ Ω₂ : Type} [Field Ω₁] [Algebra k Ω₁] [IsAlgClosed Ω₁] [Field Ω₂]
     [Algebra k Ω₂] [IsAlgClosed Ω₂] (f : Ω₁ →ₐ[k] Ω₂) {O₁ : ValuationSubring Ω₁}
     {O₂ : ValuationSubring Ω₂} (hO : O₂.comap f.toRingHom = O₁) (l : ℕ) {y : S.ι → Ω₁}
-    (hy : S.GeneralPosition2 y) : (S.controlled_approx_of_same_point O₂ l (f ∘ y)).ncard = (S.controlled_approx_of_same_point O₁ l y).ncard := by
+    (hy : S.GeneralPosition2 y) : (S.localIterateFiber O₂ l (f ∘ y)).ncard = (S.localIterateFiber O₁ l y).ncard := by
   have hinj : Function.Injective fun y' : S.ι → Ω₁ => (f ∘ y' : S.ι → Ω₂) :=
     fun a b hab => funext fun i => f.toRingHom.injective (congrFun hab i)
   have hz : S.GeneralPosition2 (S.map_mem2^[l] y) := S.gp_iterate l hy
@@ -2820,8 +2820,8 @@ theorem embedding_ncard_nearby_iterate_preimage_eq {Ω₁ Ω₂ : Type} [Field �
   have hFinitePreimage := S.finite_iterate_fiber2 l (f ∘ S.map_mem2^[l] y)
   have heq := Set.eq_of_subset_of_ncard_le hsub
     (by rw [Set.ncard_image_of_injective _ hinj, c₁, c₂]) hFinitePreimage
-  have hCardEq22 : S.controlled_approx_of_same_point O₂ l (f ∘ y) =
-      (fun y' : S.ι → Ω₁ => (f ∘ y' : S.ι → Ω₂)) '' S.controlled_approx_of_same_point O₁ l y := by
+  have hCardEq22 : S.localIterateFiber O₂ l (f ∘ y) =
+      (fun y' : S.ι → Ω₁ => (f ∘ y' : S.ι → Ω₂)) '' S.localIterateFiber O₁ l y := by
     ext w
     constructor
     · rintro ⟨hOn2, hIter, hRest⟩
@@ -2872,7 +2872,7 @@ theorem valuationSubring_map {Ω₁ : Type} [Field Ω₁] [Algebra k Ω₁] (O :
     exact hle ha
 theorem ncard_nearby_iterate_preimage_le_of_same_center {Ω₁ : Type} [Field Ω₁] [Algebra k Ω₁] [IsAlgClosed Ω₁] (l : ℕ)
     {y : S.ι → Ω₁} (hy : S.GeneralPosition2 y) {D : Ideal S.R} {O O' : ValuationSubring Ω₁} (hO : IsValuationCenter O y D)
-    (hOver11 : IsValuationCenter O' y D) : (S.controlled_approx_of_same_point O' l y).ncard ≤ (S.controlled_approx_of_same_point O l y).ncard := by
+    (hOver11 : IsValuationCenter O' y D) : (S.localIterateFiber O' l y).ncard ≤ (S.localIterateFiber O l y).ncard := by
   classical
   let aevalRange : Subalgebra k Ω₁ := (aeval y : S.R →ₐ[k] Ω₁).range
   let R : Subring Ω₁ := aevalRange.toSubring
@@ -2974,7 +2974,7 @@ theorem ncard_nearby_iterate_preimage_le_of_same_center {Ω₁ : Type} [Field Ω
     refine S.valuationSubring_map V (fun c => hV _ (aevalRange.algebraMap_mem c)) l hy' (fun j => ?_) i
     rw [h]
     exact hV _ (S.subalgebra_embedding_unique aevalRange l y hyR j)
-  have hfin : (S.controlled_approx_of_same_point O l y).Finite :=
+  have hfin : (S.localIterateFiber O l y).Finite :=
     (S.finite_iterate_fiber2 l (S.map_mem2^[l] y)).subset fun y' hy' => by exact ⟨hy'.1, hy'.2.1⟩
   refine Set.ncard_le_ncard_of_injOn (fun y' => tauAlg ∘ y') ?_ ?_ hfin
   · intro y' hy'
@@ -3040,7 +3040,7 @@ theorem iterate_divisor_transfer (l : ℕ) {D : Ideal S.R} {Ω₁ Ω₂ : Type} 
     [IsAlgClosed Ω₁] [Field Ω₂] [Algebra k Ω₂] [IsAlgClosed Ω₂] {y₁ : S.ι → Ω₁} {y₂ : S.ι → Ω₂}
     {O₁ : ValuationSubring Ω₁} {O₂ : ValuationSubring Ω₂} (h₁ : S.GeneralPosition2 y₁) (h₂ : S.GeneralPosition2 y₂)
     (c₁ : IsValuationCenter O₁ y₁ D) (c₂ : IsValuationCenter O₂ y₂ D) :
-    (S.controlled_approx_of_same_point O₁ l y₁).ncard = (S.controlled_approx_of_same_point O₂ l y₂).ncard := by
+    (S.localIterateFiber O₁ l y₁).ncard = (S.localIterateFiber O₂ l y₂).ncard := by
   obtain ⟨commonClosure, _, _, _, f₁, ⟨f₂⟩⟩ := transfer_between_fields (k := k) Ω₁ Ω₂
   obtain ⟨P₁, hP₁⟩ := ringHom_valuation f₁.toRingHom O₁
   obtain ⟨P₂, hP₂⟩ := ringHom_valuation f₂.toRingHom O₂
@@ -3061,10 +3061,10 @@ theorem iterate_divisor_transfer (l : ℕ) {D : Ideal S.R} {Ω₁ Ω₂ : Type} 
 theorem exists_unique_bounded_local_degree (l : ℕ) {D : Ideal S.R} (h : D.IsPrime) (h' : S.I ≤ D) :
     ∃ e, 0 < e ∧ e ≤ S.d ^ (l * S.n) ∧ S.Loc l D e ∧ ∀ e', S.Loc l D e' → e' = e := by
   obtain ⟨Ω₀, _, _, _, y₀, hY0Spec, hg₀, hc₀⟩ := S.exists_point_divisor h h'
-  have hfin : (S.controlled_approx_of_same_point hY0Spec l y₀).Finite :=
+  have hfin : (S.localIterateFiber hY0Spec l y₀).Finite :=
     (S.finite_iterate_fiber2 l (S.map_mem2^[l] y₀)).subset fun y' hy' => by exact ⟨hy'.1, hy'.2.1⟩
-  have hmem : y₀ ∈ S.controlled_approx_of_same_point hY0Spec l y₀ := ⟨hg₀.ge, rfl, fun i => by simp⟩
-  refine ⟨(S.controlled_approx_of_same_point hY0Spec l y₀).ncard, (Set.ncard_pos hfin).2 ⟨_, hmem⟩, ?_, ?_, ?_⟩
+  have hmem : y₀ ∈ S.localIterateFiber hY0Spec l y₀ := ⟨hg₀.ge, rfl, fun i => by simp⟩
+  refine ⟨(S.localIterateFiber hY0Spec l y₀).ncard, (Set.ncard_pos hfin).2 ⟨_, hmem⟩, ?_, ?_, ?_⟩
   · exact (Set.ncard_le_ncard (fun y' hy' => by exact ⟨hy'.1, hy'.2.1⟩) (S.finite_iterate_fiber2 l _)).trans
       (S.fiber_card_le_degree2 l _)
   · intro Ω _ _ _ y O hy hO
@@ -3217,7 +3217,7 @@ theorem exists_monic_annihilator2 (l : ℕ) (θ : S.R) : ∃ χ : Polynomial S.R
     ← Set.ncard_coe_finset]
   congr 1
   ext y'
-  rw [Finset.mem_coe, Finset.mem_filter, controlled_approx_of_same_point, Set.mem_setOf_eq, (hT.1 hy).2, ← and_assoc, ← hT]
+  rw [Finset.mem_coe, Finset.mem_filter, localIterateFiber, Set.mem_setOf_eq, (hT.1 hy).2, ← and_assoc, ← hT]
   refine and_congr_right fun hy' => funext_iff.trans (forall_congr' fun i => ?_)
   rw [Function.comp, Function.comp, hr (hO hy' i), hr (hO hy i), ← sub_eq_zero, ← map_sub, r2]; rfl
 
@@ -3382,7 +3382,7 @@ theorem valuation_restrict {K L : Type} [Field K] [Field L] [Algebra K L] (O : V
 
 theorem loc_iterate_bound {l Λ : ℕ} {D : Ideal S.R} (h : D.IsPrime) (h' : S.I ≤ D) (hΛ : ∀ D' e, D'.IsPrime → S.I ≤ D' →
     S.push^[l] D' = D → S.Loc l D' e → e ≤ Λ) : ∃ ρ ∉ D, ∀ (Ω : Type) [Field Ω] [Algebra k Ω] (y : S.ι → Ω)
-      (O : ValuationSubring Ω) (P), S.On2 y → IsValuationCenter O y P → ρ ∉ S.push^[l] P → (S.controlled_approx_of_same_point O l y).ncard ≤ Λ := by
+      (O : ValuationSubring Ω) (P), S.On2 y → IsValuationCenter O y P → ρ ∉ S.push^[l] P → (S.localIterateFiber O l y).ncard ≤ Λ := by
   classical
   obtain ⟨K, _, _, _, z, hz⟩ := BoundContext.D.trivialAbelianVariety h
   have hfin := S.finite_iterate_fiber2 l z
@@ -4222,13 +4222,13 @@ theorem loc_mono {l l' e e' : ℕ} {D : Ideal S.R} (h : S.Loc l D e) (h' : S.Loc
   have hLocalIter : IsValuationCenter O (S.map_mem2^[l] y) (S.push^[l] D) := S.divisor_valuation_pos hS hc l
   have hB := h' Ω (S.map_mem2^[l] y) O hGenPos hLocalIter
   obtain ⟨hO, hMemO15, hD⟩ := hc
-  have hFinite : (S.controlled_approx_of_same_point O (l + l') y).Finite := by
+  have hFinite : (S.localIterateFiber O (l + l') y).Finite := by
     refine (S.finite_iterate_fiber2 (l + l') (S.map_mem2^[l + l'] y)).subset fun y' hy' => ?_
-    simp only [controlled_approx_of_same_point, Set.mem_ofPred_eq] at hy' ⊢
+    simp only [localIterateFiber, Set.mem_ofPred_eq] at hy' ⊢
     exact ⟨hy'.1, hy'.2.1⟩
-  have hFinite6 : (S.controlled_approx_of_same_point O l' (S.map_mem2^[l] y)).Finite := by
+  have hFinite6 : (S.localIterateFiber O l' (S.map_mem2^[l] y)).Finite := by
     refine (S.finite_iterate_fiber2 l' (S.map_mem2^[l'] (S.map_mem2^[l] y))).subset fun y' hy' => ?_
-    simp only [controlled_approx_of_same_point, Set.mem_ofPred_eq] at hy' ⊢
+    simp only [localIterateFiber, Set.mem_ofPred_eq] at hy' ⊢
     exact ⟨hy'.1, hy'.2.1⟩
   have hIterAdd : ∀ x : S.ι → Ω, S.map_mem2^[l + l'] x = S.map_mem2^[l'] (S.map_mem2^[l] x) := fun x => by
     rw [add_comm, Function.iterate_add_apply]
@@ -4238,7 +4238,7 @@ theorem loc_mono {l l' e e' : ℕ} {D : Ideal S.R} (h : S.Loc l D e) (h' : S.Loc
   · rw [Finset.sum_const_nat (m := e), ← Set.ncard_eq_toFinset_card _ hFinite6, hB, mul_comm]
     intro w hw
     rw [Set.Finite.mem_toFinset] at hw
-    simp only [controlled_approx_of_same_point, Set.mem_ofPred_eq] at hw
+    simp only [localIterateFiber, Set.mem_ofPred_eq] at hw
     obtain ⟨hw1, hMem123, hWSpec⟩ := hw
     have hGenW : S.GeneralPosition2 w := by
       rw [← S.gp_iterate_n hS hw1 l', hMem123]
@@ -4256,7 +4256,7 @@ theorem loc_mono {l l' e e' : ℕ} {D : Ideal S.R} (h : S.Loc l D e) (h' : S.Loc
     rw [← hL, ← Set.ncard_coe_finset]
     congr 1
     ext y'
-    simp only [Finset.coe_filter, Set.Finite.mem_toFinset, controlled_approx_of_same_point, Set.mem_ofPred_eq]
+    simp only [Finset.coe_filter, Set.Finite.mem_toFinset, localIterateFiber, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨⟨h1, -, h3⟩, h4⟩
       exact ⟨h1, h4.trans hIterEq.symm, fun i => S.valuation_ultrametric_aux hS (h3 i) (hY2Spec i)⟩
@@ -4268,7 +4268,7 @@ theorem loc_mono {l l' e e' : ℕ} {D : Ideal S.R} (h : S.Loc l D e) (h' : S.Loc
         exact Valuation.map_add_lt _ (h3 i) (hY2Spec i)
   · intro y' hy'
     simp only [Finset.mem_coe, Set.Finite.mem_toFinset] at hy' ⊢
-    simp only [controlled_approx_of_same_point, Set.mem_ofPred_eq] at hy' ⊢
+    simp only [localIterateFiber, Set.mem_ofPred_eq] at hy' ⊢
     obtain ⟨h1, h2, h3⟩ := hy'
     refine ⟨S.on_iterate_n hS h1 l, ?_, S.valuation_iterate_map_sub_lt_one hS ⟨hO, hMemO15, hD⟩ h3 l⟩
     rw [← hIterAdd, ← hIterAdd, h2]
@@ -4626,20 +4626,20 @@ theorem loc_gp_valuation {l e : ℕ} {y : S.ι → Ω} (hy : S.GeneralPosition2 
   obtain rfl : e₀ = e := S.loc_gp_iterate hS hy ht hD (by rw [hw]; exact hc) h hl
   have le : ∀ a b, w.val a ≤ w.val b → O.valuation (φ a) ≤ O.valuation (φ b) := fun a b hab =>
     (exists_common_evaluation_bases.comap_valuation_le_iff16 (φ : L →+* Ω) a b).1 (by rw [← hw]; exact (w.val.isEquiv_valuation_valuationSubring a b).1 hab)
-  have key : ∀ a, a ≠ 0 → O.valuation (φ a) = O.valuation (φ w.exists_uniform_multiplier_of_lifts) ^ w.ord2 a := fun a ha => by
-    have e : w.val a = w.val (w.exists_uniform_multiplier_of_lifts ^ w.ord2 a) := by
+  have key : ∀ a, a ≠ 0 → O.valuation (φ a) = O.valuation (φ w.uniformizer) ^ w.ord2 a := fun a ha => by
+    have e : w.val a = w.val (w.uniformizer ^ w.ord2 a) := by
       rw [w.val_eq_measure ha, w.val_eq_measure (zpow_ne_zero _ w.uniformizer_ne_zero3), w.order_zpow2, w.ord_uniformizer, mul_one]
     rw [← map_zpow₀, ← map_zpow₀]
     exact le_antisymm (le _ _ e.le) (le _ _ e.ge)
   rw [exists_common_evaluation_bases.iterate_map_comp_alg_hom, S.algHom_on, S.algHom_on, ht]
-  refine ⟨φ w.exists_uniform_multiplier_of_lifts, ⟨_, mem_top, rfl⟩, (exists_common_evaluation_bases.comap_valuation_lt_one_iff2 (φ : L →+* Ω) _).1 (by
+  refine ⟨φ w.uniformizer, ⟨_, mem_top, rfl⟩, (exists_common_evaluation_bases.comap_valuation_lt_one_iff2 (φ : L →+* Ω) _).1 (by
     rw [← hw]; exact (exists_common_evaluation_bases.place_ring_valuation_lt_one_iff w).2 (w.ordGe_one_iff.1 w.val_uniformizer.le)), (map_ne_zero φ).2 w.uniformizer_ne_zero3, ?_, ?_,
-    φ v.exists_uniform_multiplier_of_lifts, ⟨_, v.exists_uniform_multiplier_of_lifts.2, rfl⟩, ?_⟩
+    φ v.uniformizer, ⟨_, v.uniformizer.2, rfl⟩, ?_⟩
   · rintro _ ⟨a, -, rfl⟩ ha
     exact ⟨_, key a ((map_ne_zero φ).1 ha)⟩
   · rintro _ ⟨a, ha', rfl⟩ ha
     exact ⟨v.ord2 ⟨a, ha'⟩, (key a ((map_ne_zero φ).1 ha)).trans (congrArg _ (hl.2 ⟨a, ha'⟩))⟩
-  · have e1 : w.ord2 v.exists_uniform_multiplier_of_lifts = e₀ * v.ord2 v.exists_uniform_multiplier_of_lifts := hl.2 v.exists_uniform_multiplier_of_lifts
+  · have e1 : w.ord2 v.uniformizer = e₀ * v.ord2 v.uniformizer := hl.2 v.uniformizer
     rw [key _ fun e => v.uniformizer_ne_zero3 (Subtype.ext e), e1, v.ord_uniformizer, mul_one, zpow_natCast]
 
 theorem finite_nonLocal_divisors : {D | S.IsPrimeDivisor D ∧ S.IsRamified2 D}.Finite := by
@@ -5360,9 +5360,9 @@ theorem exists_subdominant_growth : ∃ C lam : ℝ, 0 < lam ∧ lam < S.d ∧ �
     exact ⟨hD', t + j, by rw [Function.iterate_add_apply, hj]⟩
   have hLocZero : ∀ D, S.Loc 0 D 1 := by
     intro D Ω _ _ _ y O hy _
-    have : S.controlled_approx_of_same_point O 0 y = {y} := by
+    have : S.localIterateFiber O 0 y = {y} := by
       ext y'
-      simp only [controlled_approx_of_same_point, Function.iterate_zero_apply, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+      simp only [localIterateFiber, Function.iterate_zero_apply, Set.mem_ofPred_eq, Set.mem_singleton_iff]
       constructor
       · rintro ⟨-, h, -⟩; exact h
       · rintro rfl; exact ⟨hy.ge, rfl, fun i => by simp⟩
@@ -5606,9 +5606,9 @@ theorem divisor_valuation_growth {D} (h : S.IsPrimeDivisor D) : ∃ c : ℕ, ∀
       (hTfin.toFinset.filter fun a => red a = red y').card ≤ e := by
     intro y' hy'
     rw [Set.Finite.mem_toFinset] at hy'
-    have hCardEq22 : (S.controlled_approx_of_same_point O l y').ncard = e :=
+    have hCardEq22 : (S.localIterateFiber O l y').ncard = e :=
       hl Ω y' O (hgen l y' hy'.1 (by rw [hy'.2.1]; exact hy)) hy'.2.2
-    have hFiniteSet2 : (S.controlled_approx_of_same_point O l y').Finite :=
+    have hFiniteSet2 : (S.localIterateFiber O l y').Finite :=
       (S.finite_iterate_fiber2 l (S.map_mem2^[l] y')).subset fun x hx => ⟨hx.1, hx.2.1⟩
     rw [← hCardEq22, ← Set.ncard_coe_finset]
     refine Set.ncard_le_ncard (fun a ha => ?_) hFiniteSet2
@@ -5984,7 +5984,7 @@ theorem prime_push_iterate (j : ℕ) (D : Ideal S.R) (h : D.IsPrime) (hI : S.I �
 
 theorem exists_subdegree_exponential_fiber_bound : ∃ C lam : ℝ, 0 < lam ∧ lam < S.d ∧ ∀ (i : ℕ) (D), S.IsPrimeDivisor D → ¬ S.IsExceptional D → ∃ ρ ∉ D,
     ∀ (Ω : Type) [Field Ω] [Algebra k Ω] (y : S.ι → Ω) (O : ValuationSubring Ω) (P), S.On2 y → IsValuationCenter O y P →
-      ρ ∉ S.push^[i] P → ((S.controlled_approx_of_same_point O i y).ncard : ℝ) ≤ C * lam ^ i := by
+      ρ ∉ S.push^[i] P → ((S.localIterateFiber O i y).ncard : ℝ) ≤ C * lam ^ i := by
   obtain ⟨C, lam, h0, hd, hb⟩ := S.exists_subdominant_growth hS
   refine ⟨max C 0, lam, h0, hd, fun i D hD hE => ?_⟩
   have hx : 0 ≤ max C 0 * lam ^ i := mul_nonneg (le_max_right _ _) (pow_nonneg h0.le _)
@@ -6001,7 +6001,7 @@ theorem exists_subdegree_exponential_fiber_bound : ∃ C lam : ℝ, 0 < lam ∧ 
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_nonneg h0.le _)))
   refine ⟨ρ, hρ, fun Ω _ _ y O P hy hc hP => ?_⟩
   have h1 := H Ω y O P hy hc hP
-  calc ((S.controlled_approx_of_same_point O i y).ncard : ℝ) ≤ (⌊max C 0 * lam ^ i⌋₊ : ℝ) := by exact_mod_cast h1
+  calc ((S.localIterateFiber O i y).ncard : ℝ) ≤ (⌊max C 0 * lam ^ i⌋₊ : ℝ) := by exact_mod_cast h1
     _ ≤ max C 0 * lam ^ i := Nat.floor_le hx
 omit hS in
 theorem backwardOrbit_iterate {y : ℤ → S.ι → Ω} (hy : S.isGenericBackwardOrbit y) (a : ℤ) (l : ℕ) :
@@ -7494,8 +7494,8 @@ theorem scale_map (S : Scheme2 k) {Ω : Type} [Field Ω] [Algebra k Ω] (a : k) 
 omit [IsAlgClosed k] in
 theorem scale_field (S : Scheme2 k) {Ω : Type} [Field Ω] [Algebra k Ω] (a : k)
     (O : ValuationSubring Ω) (hO : Over k O) (l : ℕ) (y : S.ι → Ω) :
-    (fun w i => algebraMap k Ω a * w i) '' S.controlled_approx_of_same_point O l y ⊆
-      S.controlled_approx_of_same_point O l (fun i => algebraMap k Ω a * y i) := by
+    (fun w i => algebraMap k Ω a * w i) '' S.localIterateFiber O l y ⊆
+      S.localIterateFiber O l (fun i => algebraMap k Ω a * y i) := by
   rintro _ ⟨w, ⟨hw, happ, hWitness⟩, rfl⟩
   refine ⟨scale_on S a hw, ?_, fun i => ?_⟩
   · rw [scale_map, scale_map, happ]
@@ -7519,8 +7519,8 @@ theorem scale_loc (S : Scheme2 k) {a : k} (ha : a ≠ 0) {l e : ℕ} {D : Ideal 
   have hScaleCancel : (fun i => algebraMap k Ω a⁻¹ * (algebraMap k Ω a * y i)) = y := by
     funext i
     rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ ha, map_one, one_mul]
-  have hSetEq14 : S.controlled_approx_of_same_point O l (fun i => algebraMap k Ω a * y i) =
-      (fun w i => algebraMap k Ω a * w i) '' S.controlled_approx_of_same_point O l y := by
+  have hSetEq14 : S.localIterateFiber O l (fun i => algebraMap k Ω a * y i) =
+      (fun w i => algebraMap k Ω a * w i) '' S.localIterateFiber O l y := by
     refine Set.Subset.antisymm (fun w' hw' => ?_) (scale_field S a O hc.1 l y)
     have := scale_field S a⁻¹ O hc.1 l _ ⟨w', hw', rfl⟩
     rw [hScaleCancel] at this

@@ -69,11 +69,11 @@ theorem exists_bounded_relation_not_divisible [CharZero K] {h : ℕ} {z : Fin n 
     ∃ p : Polynomial (MvPolynomial (Fin n) ℤ), (p.map (aeval z).toRingHom).eval a = 0 ∧
       (∀ l, Bounded2 h (p.coeff l)) ∧ ∃ l, ¬ X i ∣ p.coeff l := by
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hHSpec⟩ := ha
+  obtain ⟨H, hHNeZero, hHBounded, hHSpec⟩ := ha
   set q := optionEquivLeft ℤ (Fin n) H with hq
-  have hqb := (PolynomialBoundProperties.univariate_bound_option_equiv_left hErrorBound).2
+  have hqb := (PolynomialBoundProperties.univariate_bound_option_equiv_left hHBounded).2
   have hqNe : q ≠ 0 := by
-    rw [hq]; exact fun h0 => hHNonneg ((optionEquivLeft ℤ (Fin n)).injective (h0.trans (map_zero _).symm))
+    rw [hq]; exact fun h0 => hHNeZero ((optionEquivLeft ℤ (Fin n)).injective (h0.trans (map_zero _).symm))
   obtain ⟨l₀, hl₀⟩ : ∃ l, q.coeff l ≠ 0 := by
     by_contra imported_bound_spec; push_neg at imported_bound_spec; exact hqNe (Polynomial.ext fun l => by simp [imported_bound_spec l])
   have hex : ∃ a, ¬ ∀ l, X i ^ (a + 1) ∣ q.coeff l :=

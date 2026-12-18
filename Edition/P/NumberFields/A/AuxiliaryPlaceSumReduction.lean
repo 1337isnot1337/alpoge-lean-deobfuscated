@@ -100,7 +100,7 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
       rw [h1] at htSpec2
       linarith
   have hinf : ∀ w : InfinitePlace F, ∃ κ : FrameExponentData Φ B s, κ.Admissible3 l c W A ∧
-      (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧ Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤
+      (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧ Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) ≤
         l * Real.log (w (v (𝓜.twistedBlock (a w)))) + (D + c + s) * Real.posLog (w (v (fa w))) +
           W * (Real.posLog (w (v (fa w))) / A + 3) := by
     intro w
@@ -118,7 +118,7 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
     obtain ⟨κ, hadm, hKappaLe17, hg⟩ :=
       (hLocal γ Φ B s 𝓜 l D c W A F w.1 v u (a w) (fa w) true hv (hFinBound2 w) hlt.le).1 hlt hA'
     refine ⟨κ, hadm, hKappaLe17, ?_⟩
-    have hg' : Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤ l * Real.log (w (v (𝓜.twistedBlock (a w)))) +
+    have hg' : Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) ≤ l * Real.log (w (v (𝓜.twistedBlock (a w)))) +
         D * Real.log (w (v (fa w))) + W * -Real.log (w t) := hg
     rw [← hp] at hg'
     have h1 := mul_nonneg (by positivity : (0 : ℝ) ≤ c + s) (Real.posLog_nonneg (x := w (v (fa w))))
@@ -131,8 +131,8 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
       (∀ r : ℝ, 0 ≤ r →
         ((∃ i, w (v (𝓜.fr (b w) i)) ≠ 1) → r = Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) →
         l * (Real.log (w ((v (𝓜.twistedBlock (b w)))⁻¹)) - r) - (D + c + s) * n w - W * logWeight w ≤
-          -Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u))) ∧
-      (w ∉ S → n w = 0 → Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = 0) := by
+          -Real.log (w (κ.evalFrameMonomial 𝓜 l D v u))) ∧
+      (w ∉ S → n w = 0 → Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) = 0) := by
     intro w
     obtain ⟨hN2, hNormSpec⟩ := hAuxiliary F w
     have hN1 : (1 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
@@ -149,7 +149,7 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
       obtain ⟨κ, hadm, hKappaLe17, hg⟩ :=
         (hLocal γ Φ B s 𝓜 l D c W A F w.1 v u (b w) (fb w) false hv (hfb w) hm1).1 hlt hA'
       refine ⟨κ, hadm, hKappaLe17, fun r hr0 _ => ?_, fun h _ => absurd hwMem3 h⟩
-      have hg' : Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤ l * Real.log (w (v (𝓜.twistedBlock (b w)))) +
+      have hg' : Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) ≤ l * Real.log (w (v (𝓜.twistedBlock (b w)))) +
           D * Real.log (w (v (fb w))) + W * -Real.log (w (m : F)) := hg
       rw [← hNEq w] at hg'
       rw [htS w, if_pos hwMem3, hLogInv]
@@ -158,7 +158,7 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
     · by_cases hunit : ∀ i, w (v (𝓜.fr (b w) i)) = 1
       · obtain ⟨κ, hadm, hKappaLe17, hg⟩ :=
           (hLocal γ Φ B s 𝓜 l D c W A F w.1 v u (b w) (fb w) false hv (hfb w) hm1).2.1 hunit
-        have hg' : Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock (b w)))) +
+        have hg' : Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock (b w)))) +
             D * Real.log (w (v (fb w))) := hg
         refine ⟨κ, hadm, hKappaLe17, fun r hr0 _ => ?_, fun _ h0 => ?_⟩
         · rw [← hNEq w] at hg'
@@ -186,7 +186,7 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
         obtain ⟨κ, hadm, hKappaLe17, hg⟩ :=
           (hLocal γ Φ B s 𝓜 l D c W A F w.1 v u (b w) (fb w) false hv (hfb w) hm1).2.2 hlt hA' hExponentForm
         refine ⟨κ, hadm, hKappaLe17, fun r _ hr => ?_, fun _ h0 => absurd h0 hn'⟩
-        have hg' : Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤ l * (Real.log (w (v (𝓜.twistedBlock (b w)))) +
+        have hg' : Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) ≤ l * (Real.log (w (v (𝓜.twistedBlock (b w)))) +
             -Real.log (w (m : F))) + (D + c + s) * Real.log (w (v (fb w))) := hg
         rw [← hNEq w, hLogEq] at hg'
         rw [htS w, if_neg hwMem3, hLogInv, hr hunit]
@@ -212,7 +212,7 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
        rw [if_neg (fun ⟨i, hi⟩ => hi (hu _)), map_inv₀, hu, inv_one, Real.log_one, sub_zero]))
   have hd : (finrank ℚ F : ℝ) = ∑ x : InfinitePlace F, (x.mult : ℝ) := by
     rw [← Nat.cast_sum, InfinitePlace.sum_mult_eq]
-  have hPlaceBound : ∀ x : InfinitePlace F, (x.mult : ℝ) * Real.log (x ((a' x).auxiliary_structure_of_components 𝓜 l D v u)) ≤
+  have hPlaceBound : ∀ x : InfinitePlace F, (x.mult : ℝ) * Real.log (x ((a' x).evalFrameMonomial 𝓜 l D v u)) ≤
       -(l * ((x.mult : ℝ) * Real.log (x ((v (𝓜.twistedBlock (a x)))⁻¹)))) +
         (D + c + s) * ((x.mult : ℝ) * Real.posLog (x (v (fa x)))) +
         W * ((x.mult : ℝ) * Real.posLog (x (v (fa x))) / A + 3 * x.mult) := by
@@ -223,7 +223,7 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
   have hI := Finset.sum_le_sum fun x (_ : x ∈ Finset.univ) => hPlaceBound x
   simp only [Finset.sum_add_distrib, Finset.sum_neg_distrib, ← Finset.mul_sum, ← Finset.sum_div, ← hd,
     ← hIntegralInv2] at hI
-  have hF : ∑ w ∈ T, Real.log (w ((b' w).auxiliary_structure_of_components 𝓜 l D v u)) ≤
+  have hF : ∑ w ∈ T, Real.log (w ((b' w).evalFrameMonomial 𝓜 l D v u)) ≤
       -(l * ∑ w ∈ T, (Real.log (w ((v (𝓜.twistedBlock (b w)))⁻¹)) -
         @ite ℝ (∃ i, w (v (𝓜.fr (b w) i)) ≠ 1) (Classical.propDecidable _)
           (Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) 0)) +

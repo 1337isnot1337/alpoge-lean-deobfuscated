@@ -24,7 +24,7 @@ def RelationWitness (q d : ℕ) (o : Fin m → CompanionAlgebra f) (v : Fin m �
     (v' : Fin m' → CertificatePoint g k → CompanionAlgebra f) (S : Finset (CertificatePoint g k × CertificatePoint g k)) : Prop :=
   let weightFn := fun (x : S × Fin m' × Fin m') (u : Fin m' × (Fin d → Fin m)) => (∏ t, v (u.2 t) x.1.1.1) *
     ((if u.1 = x.2.1 then v' x.2.2 x.1.1.2 else 0) - if u.1 = x.2.2 then v' x.2.1 x.1.1.2 else 0)
-  (∀ l, ModEqPair q (hBetaLe5.up l) 0 → ∃ l', (l, l') ∈ S) ∧
+  (∀ l, ModEqPair q (PiIExponential.up l) 0 → ∃ l', (l, l') ∈ S) ∧
     ∃ i, minorRank2 (fun z : Option _ => z.elim (fun u => if u.1 = i then ∏ t, o (u.2 t) else 0) weightFn) ≠ minorRank2 weightFn
 
 instance (q d : ℕ) (o : Fin m → CompanionAlgebra f) (v : Fin m → CertificatePoint g k → CompanionAlgebra f)
@@ -47,9 +47,9 @@ instance : DecidableEq (CertificateData2 n g k f) := @Sigma.instDecidableEqSigma
 variable (Z : Finset (CompanionAlgebra f)) (κ : Fin n → CompanionAlgebra f) (q d : ℕ)
 
 def EncodingsCorrespond (x y : CertificateData2 n g k f) : Prop := ∃ S : Finset (CertificatePoint g k × CertificatePoint g k),
-  (∃ p ∈ S, hBetaLe5.up p.1 = 0 ∧ hBetaLe5.up p.2 = 0) ∧
-    (∀ p ∈ S, ∃ p' ∈ S, ModEqPair (16 * k * certificateDenominator g k) (hBetaLe5.up p'.1) (2 • hBetaLe5.up p.1) ∧
-      ModEqPair (16 * k * certificateDenominator g k) (hBetaLe5.up p'.2) (2 • hBetaLe5.up p.2)) ∧
+  (∃ p ∈ S, PiIExponential.up p.1 = 0 ∧ PiIExponential.up p.2 = 0) ∧
+    (∀ p ∈ S, ∃ p' ∈ S, ModEqPair (16 * k * certificateDenominator g k) (PiIExponential.up p'.1) (2 • PiIExponential.up p.1) ∧
+      ModEqPair (16 * k * certificateDenominator g k) (PiIExponential.up p'.2) (2 • PiIExponential.up p.2)) ∧
     (∀ r ∈ Z, (∀ i, quadratic_packing_normal_form r (κ i) = κ i) →
       ∀ p ∈ S, ∃ p' ∈ S, AffineCompatible r x.2.1.2 p.1 p'.1 ∧ AffineCompatible r y.2.1.2 p.2 p'.2) ∧
     RelationWitness q d x.2.1.1 x.2.1.2 y.2.1.2 S ∧ RelationWitness q d y.2.1.1 y.2.1.2 x.2.1.2 (S.image Prod.swap)
@@ -67,7 +67,7 @@ variable (T : Fin n → Matrix (Fin n) (Fin n) ℤ) (δ : Fin n → ℚ)
 
 def HasBoundedCertificate (B : ℕ) (ζ : CompanionAlgebra f) (o : Fin m → Fin n → ℚ)
     (F : Fin m' → (Fin (relationDegree2 g (16 * k)) → Fin m) → Fin n → ℚ) (v : Fin m → CertificatePoint g k → CompanionAlgebra f) : Prop :=
-  ∃ c : Finset _, (∀ a, ModEqPair q (hBetaLe5.up a) 0 → a ∈ c) ∧ ∃ y ∈ Fintype.piFinset fun _ => powerBasisCombinations f (boundedRationals2 B),
+  ∃ c : Finset _, (∀ a, ModEqPair q (PiIExponential.up a) 0 → a ∈ c) ∧ ∃ y ∈ Fintype.piFinset fun _ => powerBasisCombinations f (boundedRationals2 B),
     CertificateConditions2 k ζ y (commonZeros2 f B) κ (∑ i, δ i • κ i) c v (fun a => ∑ i, o a i • κ i) fun a μ => ∑ i, F a μ i • κ i
 
 instance (B : ℕ) (ζ : CompanionAlgebra f) (o : Fin m → Fin n → ℚ)

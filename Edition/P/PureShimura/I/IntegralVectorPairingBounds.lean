@@ -17,8 +17,8 @@ open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat)
 variable {D : Datum2}
 
 theorem overflow_le_bucket_capacity : F.SpecialLieStructure := polynomial_perturbation_bounds_hold cayley_param_bijection lie_domain_chart_structure bounded_frobenius_prime_holds domain_automorphism_properties3
-theorem exists_point3 {V : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} {t t' : Vec2 D.n ℤ} (pr : ∀ x ∈ D.X, ‖x‖ ≤ -bounded_generated_field_properties D (countable_algebraicClosure_rat (matrixCentralizer t')) x) (h : D.TorsionMatrixCompatibility V y)
-    (m : matrixCentralizer t ∈ V) (o : ∀ x ∈ V, (matrixCentralizer t' - matrixCentralizer t) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) : ∃ x ∈ D.scheme_bound_of_auxiliary_inputs V y, RationalSlTwoFrame D V t x := by
+theorem exists_point3 {V : RationalSubspace D.n} {y : Vec2 D.n ℝ} {t t' : Vec2 D.n ℤ} (pr : ∀ x ∈ D.X, ‖x‖ ≤ -bounded_generated_field_properties D (countable_algebraicClosure_rat (matrixCentralizer t')) x) (h : D.TorsionMatrixCompatibility V y)
+    (m : matrixCentralizer t ∈ V) (o : ∀ x ∈ V, (matrixCentralizer t' - matrixCentralizer t) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) : ∃ x ∈ D.subspaceSlice V y, RationalSlTwoFrame D V t x := by
   obtain ⟨⟨N, d⟩, e, -⟩ := overflow_le_bucket_capacity D V y h
   obtain ⟨v, pj⟩ := (e N).1 d
   obtain ⟨x, hx, -, p⟩ := DomainOrbitGeometry.zilber_pink_main D t' V y N v pr h pj
@@ -42,7 +42,7 @@ theorem consequence_of_common_and_shared (t₀ : Vec2 D.n ℤ) : ∃ c : ℕ, �
   simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_ofNat] at H
   refine ⟨c, fun V y B h sp => ?_⟩
   obtain ⟨S, s1, s2⟩ := hb V B sp
-  obtain ⟨W, m⟩ : ∃ W : ShiftedBaseIndex (D.n + 1), ∀ p, p ∈ W ↔ p ∘ Fin.succ ∈ V ∧
+  obtain ⟨W, m⟩ : ∃ W : RationalSubspace (D.n + 1), ∀ p, p ∈ W ↔ p ∘ Fin.succ ∈ V ∧
       ∀ x ∈ V, (p 0 • matrixCentralizer t₀ - p ∘ Fin.succ) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0 :=
     ⟨V.comap (LinearMap.funLeft ℚ ℚ Fin.succ) ⊓ ⨅ x ∈ V, (ofReal_dotProduct (killingMatrix2 D.L ℚ *ᵥ x)).comap
       ((LinearMap.proj 0 : (Fin (D.n + 1) → ℚ) →ₗ[ℚ] ℚ).smulRight (matrixCentralizer t₀) - LinearMap.funLeft ℚ ℚ Fin.succ), fun p => by

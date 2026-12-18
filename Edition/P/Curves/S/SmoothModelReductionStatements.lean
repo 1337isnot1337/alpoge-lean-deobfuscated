@@ -53,7 +53,7 @@ attribute [instance] ImportedModel.ring ImportedModel.domain ImportedModel.discr
 
 abbrev ImportedModel.residueField4 (M : ImportedModel) : Type := ResidueField M.O
 
-structure RelativeHeightBounds (M : ImportedModel) : Type 1 where
+structure ComponentValuation (M : ImportedModel) : Type 1 where
   V : ValuationSubring M.K
   L : Type
   [field : Field L]
@@ -64,9 +64,9 @@ structure RelativeHeightBounds (M : ImportedModel) : Type 1 where
   const : ∀ a, ρ ⟨_, base a⟩ = algebraMap M.residueField4 L (residue M.O a)
   generic2 : ∃ c ∈ M.toImportedCharts, (c.1 : Set M.K) ⊆ V ∧ ∃ z : V, z.1 = c.2 ∧ Transcendental M.residueField4 (ρ z)
 
-attribute [instance] RelativeHeightBounds.field RelativeHeightBounds.algebra
+attribute [instance] ComponentValuation.field ComponentValuation.algebra
 
-structure IsComponentGerm {M : ImportedModel} (Γ : RelativeHeightBounds M) (Q : ValuationSubring Γ.L) (A : Subalgebra M.O M.K) : Prop where
+structure IsComponentGerm {M : ImportedModel} (Γ : ComponentValuation M) (Q : ValuationSubring Γ.L) (A : Subalgebra M.O M.K) : Prop where
   base : Over M.residueField4 Q
   le : (A : Set M.K) ⊆ Γ.V
   image : Γ.ρ '' {f | f.1 ∈ A} = Q
@@ -79,7 +79,7 @@ structure IsComponentGerm {M : ImportedModel} (Γ : RelativeHeightBounds M) (Q :
 def VanishesAtPoles {M : ImportedModel} (ψ : M.K) (A : Subalgebra M.O M.K) (x : M.K) : Prop :=
   ∀ P : ValuationSubring M.K, Over M.F P → (A : Set M.K) ⊆ P → ψ ∉ P → ψ * x ∈ P
 
-structure LocalGermData {M : ImportedModel} (Γ : RelativeHeightBounds M) (ψ : M.K) : Type where
+structure LocalGermData {M : ImportedModel} (Γ : ComponentValuation M) (ψ : M.K) : Type where
   A : ValuationSubring Γ.L → Subalgebra M.O M.K
   t : ValuationSubring Γ.L → Γ.V
   S : Finset (ValuationSubring Γ.L)
@@ -127,37 +127,37 @@ def Estimates8 : Prop := ∀ (K L : Type) [Field K] [Field L] (V : ValuationSubr
 def GenericFiberChartProperties : Prop := ∀ M : ImportedModel, ∀ c ∈ M.toImportedCharts, IsAffineDedekindModel (Algebra.adjoin M.F (c.1 : Set M.K)) ∧
   IsSeparatingTranscendental M.F c.2 ∧ ∀ f, f ∈ Algebra.adjoin M.F (c.1 : Set M.K) ↔ ∃ a : M.O, a ≠ 0 ∧ a • f ∈ c.1
 
-def RelativeHeightBoundsExist : Prop := ∀ M : ImportedModel, Nonempty (RelativeHeightBounds M)
+def RelativeHeightBoundsExist : Prop := ∀ M : ImportedModel, Nonempty (ComponentValuation M)
 
-def ModelValuationProperties : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M), IsDiscreteValuationRing Γ.V ∧ IsOneVariableFunctionField M.residueField4 Γ.L ∧
+def ModelValuationProperties : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M), IsDiscreteValuationRing Γ.V ∧ IsOneVariableFunctionField M.residueField4 Γ.L ∧
   (∀ f, ∃ a, Γ.V.valuation f = Γ.V.valuation (algebraMap M.F M.K a)) ∧
   (∀ a, algebraMap M.F M.K a ∈ Γ.V ↔ a ∈ (algebraMap M.O M.F).range) ∧ ∀ c ∈ M.toImportedCharts, (c.1 : Set M.K) ⊆ Γ.V →
     (∀ f ∈ Γ.V, ∃ s ∈ c.1, Γ.V.valuation s = 1 ∧ s * f ∈ c.1) ∧ ∀ z : Γ.V, z.1 = c.2 → Transcendental M.residueField4 (Γ.ρ z)
 
-def ComponentChartReduction : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M), ∀ c ∈ M.toImportedCharts, (c.1 : Set M.K) ⊆ Γ.V →
+def ComponentChartReduction : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M), ∀ c ∈ M.toImportedCharts, (c.1 : Set M.K) ⊆ Γ.V →
   (∃ B : Subalgebra M.residueField4 Γ.L, (B : Set Γ.L) = Γ.ρ '' {f | f.1 ∈ c.1} ∧ IsAffineDedekindModel B) ∧ ∃ u : Γ.V, u.1 ∈ c.1 ∧
     Γ.ρ u = 1 ∧ ∀ f : Γ.V, f.1 ∈ c.1 → Γ.ρ f = 0 → ∃ a ∈ maximalIdeal M.O, ∃ b ∈ c.1, u.1 * f.1 = a • b
 
-def ComponentGermExistence : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (Q : ValuationSubring Γ.L), Over M.residueField4 Q → ∃ A, IsComponentGerm Γ Q A
+def ComponentGermExistence : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (Q : ValuationSubring Γ.L), Over M.residueField4 Q → ∃ A, IsComponentGerm Γ Q A
 
-def ComponentGermUniqueness : Prop := ∀ (M : ImportedModel) (Γ Γ' : RelativeHeightBounds M) Q Q' A A', IsComponentGerm Γ Q A → IsComponentGerm Γ' Q' A' →
+def ComponentGermUniqueness : Prop := ∀ (M : ImportedModel) (Γ Γ' : ComponentValuation M) Q Q' A A', IsComponentGerm Γ Q A → IsComponentGerm Γ' Q' A' →
   (∀ W, InvClosedOnUnits W (A : Set M.K) → InvClosedOnUnits W (A' : Set M.K) → A = A') ∧ (A = A' → Γ.V = Γ'.V)
 
-def LocalPoleEquationProperties : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) Q A (ψ : M.K), IsComponentGerm Γ Q A → Transcendental M.F ψ →
+def LocalPoleEquationProperties : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) Q A (ψ : M.K), IsComponentGerm Γ Q A → Transcendental M.F ψ →
   (∃ t, GeneratesPoleIdeal ψ A t) ∧ ∀ t, GeneratesPoleIdeal ψ A t → Γ.V.valuation t = 1 ∧
     (∀ m, ∀ f ∈ Γ.V, f ∈ polePowerSpace M.F ψ m → t ^ m * f ∈ A) ∧ ∀ W : ValuationSubring M.K, (A : Set M.K) ⊆ W →
       W.valuation t < 1 → (∀ a ∈ maximalIdeal M.O, W.valuation (algebraMap M.O M.K a) < 1) → InvClosedOnUnits W (A : Set M.K)
 
-def ForDistinctComponentGerms (P : ∀ (M : ImportedModel) (ι : Type) [Fintype ι] (Γ : ι → RelativeHeightBounds M) (_ : ∀ i, ValuationSubring (Γ i).L)
-    (_ : ι → Subalgebra M.O M.K) (_ : M.K), Prop) : Prop := ∀ (M : ImportedModel) (ι : Type) [Fintype ι] (Γ : ι → RelativeHeightBounds M) Q A ψ,
+def ForDistinctComponentGerms (P : ∀ (M : ImportedModel) (ι : Type) [Fintype ι] (Γ : ι → ComponentValuation M) (_ : ∀ i, ValuationSubring (Γ i).L)
+    (_ : ι → Subalgebra M.O M.K) (_ : M.K), Prop) : Prop := ∀ (M : ImportedModel) (ι : Type) [Fintype ι] (Γ : ι → ComponentValuation M) Q A ψ,
   (∀ i, IsComponentGerm (Γ i) (Q i) (A i)) → Function.Injective A → Transcendental M.F ψ → P M ι Γ Q A ψ
 
-def PoleApproximation : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) Q A (ψ : M.K), IsComponentGerm Γ Q A → Transcendental M.F ψ →
+def PoleApproximation : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) Q A (ψ : M.K), IsComponentGerm Γ Q A → Transcendental M.F ψ →
   (∀ b ∈ integralClosureAdjoin M.F ψ⁻¹, ∃ c : M.O, c ≠ 0 ∧ ∃ a ∈ A, VanishesAtPoles ψ A (c • b - a)) ∧
     ∀ (a : M.K) (c : M.O) (y : M.F), c ≠ 0 → c • a ∈ A → ∃ b ∈ integralClosureAdjoin M.F ψ⁻¹, VanishesAtPoles ψ A (b - a) ∧
       ∀ P : ValuationSubring M.K, Over M.F P → ¬ (A : Set M.K) ⊆ P → ψ ∉ P → ψ * (b - algebraMap M.F M.K y) ∈ P
 
-def Assembly : Prop := ∀ (M : ImportedModel) (Γ Γ' : RelativeHeightBounds M) Q Q' A A' (ψ : M.K) (Ω : Type) [Field Ω] (χ : integralClosureAdjoin M.F ψ⁻¹ →+* Ω)
+def Assembly : Prop := ∀ (M : ImportedModel) (Γ Γ' : ComponentValuation M) Q Q' A A' (ψ : M.K) (Ω : Type) [Field Ω] (χ : integralClosureAdjoin M.F ψ⁻¹ →+* Ω)
   (w : ValuationSubring Ω), IsComponentGerm Γ Q A → IsComponentGerm Γ' Q' A' → Transcendental M.F ψ → Function.Surjective χ →
   (∀ b, b.1 = ψ⁻¹ → χ b = 0) → (∀ b, ∀ a ∈ maximalIdeal M.O, b.1 = algebraMap M.O M.K a → w.valuation (χ b) < 1) →
   (∀ b, ∀ a ∈ A, VanishesAtPoles ψ A (b.1 - a) → χ b ∈ w) → (∀ b, ∀ a ∈ A', VanishesAtPoles ψ A' (b.1 - a) → χ b ∈ w) → A = A'
@@ -168,19 +168,19 @@ def SimultaneousPoleApproximation : Prop := ForDistinctComponentGerms fun M ι _
 def LocalFinrankBound : Prop := ForDistinctComponentGerms fun M _ _ Γ Q A ψ => ∀ t : ∀ i, (Γ i).V, (∀ i, GeneratesPoleIdeal ψ (A i) (t i).1) →
   ∑ i, valuationQuotientDimension M.residueField4 (Q i) ((Γ i).ρ (t i)) ≤ finrank M.F⟮ψ⟯ M.K
 
-def SectionLatticeExistence : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (E : Submodule M.F M.K) (N : Submodule M.O M.K),
+def SectionLatticeExistence : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (E : Submodule M.F M.K) (N : Submodule M.O M.K),
   FiniteDimensional M.F E → (∀ f ∈ N, f ∈ E ∧ f ∈ Γ.V) → N.FG
 
-def ReductionPreservesDimension : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (E : Submodule M.F M.K), FiniteDimensional M.F E →
+def ReductionPreservesDimension : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (E : Submodule M.F M.K), FiniteDimensional M.F E →
   ∃ E' : Submodule M.residueField4 Γ.L, (E' : Set Γ.L) = Γ.ρ '' {f | f.1 ∈ E} ∧ finrank M.residueField4 E' = finrank M.F E
 
-def ReducedPoleDivisorExistence : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (ψ : M.K), Transcendental M.F ψ → Nonempty (LocalGermData Γ ψ)
+def ReducedPoleDivisorExistence : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (ψ : M.K), Transcendental M.F ψ → Nonempty (LocalGermData Γ ψ)
 
-def ReducedDivisorDegreeAndPoleBounds : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (ψ : M.K) (Z : LocalGermData Γ ψ), Transcendental M.F ψ →
+def ReducedDivisorDegreeAndPoleBounds : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (ψ : M.K) (Z : LocalGermData Γ ψ), Transcendental M.F ψ →
   ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) = finrank M.F⟮ψ⟯ M.K ∧
     ∀ m, ∀ f : Γ.V, f.1 ∈ polePowerSpace M.F ψ m → Γ.ρ f ∈ weightedPoleSpace M.residueField4 (fun Q => Γ.ρ (Z.t Q)) m
 
-def ComponentValuationUniqueness : Prop := ∀ (M : ImportedModel) (Γ Γ' : RelativeHeightBounds M), Γ.V = Γ'.V
+def ComponentValuationUniqueness : Prop := ∀ (M : ImportedModel) (Γ Γ' : ComponentValuation M), Γ.V = Γ'.V
 
 def UnramifiedSimpleExtension : Prop := ForDvrFractionFields fun O F _ _ _ _ => ∀ h : O[X], h.Monic → Irreducible (h.map (residue O)) →
   Irreducible (h.map (algebraMap O F)) ∧ ∃ (_ : IsDomain (AdjoinRoot h)) (_ : IsDiscreteValuationRing (AdjoinRoot h)),
@@ -199,23 +199,23 @@ def ModelAdjoinRootBaseChange : Prop := ∀ (M : ImportedModel) (h : M.O[X]), h.
     algebraMap _ M'.K (e (AdjoinRoot.root h)) = i (AdjoinRoot.root _) ∧ ∀ c ∈ M.toImportedCharts,
       (Algebra.adjoin M'.O ((fun f => i (AdjoinRoot.of _ f)) '' c.1), i (AdjoinRoot.of _ c.2)) ∈ M'.toImportedCharts
 
-def UniqueValuationAboveComponent : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (h : M.O[X]), h.Monic → Irreducible (h.map (residue M.O)) →
+def UniqueValuationAboveComponent : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (h : M.O[X]), h.Monic → Irreducible (h.map (residue M.O)) →
   ∃ (K' : Type) (_ : Field K') (i : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+* K'), ∀ W W' : ValuationSubring K',
     (∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) → (∀ f, i (AdjoinRoot.of _ f) ∈ W' ↔ f ∈ Γ.V) → W = W'
 
-def ComponentFunctionField : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M), IsFunctionField2 M.residueField4 Γ.L
+def ComponentFunctionField : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M), IsFunctionField2 M.residueField4 Γ.L
 
-def ChartDerivationReduction : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (z : Γ.V), ∀ c ∈ M.toImportedCharts, (c.1 : Set M.K) ⊆ Γ.V → z.1 = c.2 →
+def ChartDerivationReduction : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (z : Γ.V), ∀ c ∈ M.toImportedCharts, (c.1 : Set M.K) ⊆ Γ.V → z.1 = c.2 →
   ∃ δ : Derivation M.F M.K M.K, δ z.1 = 1 ∧ (∀ f, D M.F M.K f = δ f • D M.F M.K z.1) ∧
     (∀ P : ValuationSubring M.K, Over M.F P → (c.1 : Set M.K) ⊆ P → ∀ f ∈ P, δ f ∈ P) ∧ D M.residueField4 Γ.L (Γ.ρ z) ≠ 0 ∧
       ∀ f : Γ.V, ∃ f' : Γ.V, f'.1 = δ f.1 ∧ D M.residueField4 Γ.L (Γ.ρ f) = Γ.ρ f' • D M.residueField4 Γ.L (Γ.ρ z)
 
-def RegularDifferentialReduction : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (s z : Γ.V),
+def RegularDifferentialReduction : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) (s z : Γ.V),
   s.1 • D M.F M.K z.1 ∈ regularFormsAtAllValuationRings M.F M.K → Γ.ρ s • D M.residueField4 Γ.L (Γ.ρ z) ∈ regularFormsAtAllValuationRings M.residueField4 Γ.L
 
-def GenusLeResidueGenus : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) g g', HasRiemannRochGenus M.F M.K g → HasRiemannRochGenus M.residueField4 Γ.L g' → g ≤ g'
+def GenusLeResidueGenus : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) g g', HasRiemannRochGenus M.F M.K g → HasRiemannRochGenus M.residueField4 Γ.L g' → g ≤ g'
 
-def ReductionPreservesGenus : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) g, HasRiemannRochGenus M.F M.K g → HasRiemannRochGenus M.residueField4 Γ.L g ∧
+def ReductionPreservesGenus : Prop := ∀ (M : ImportedModel) (Γ : ComponentValuation M) g, HasRiemannRochGenus M.F M.K g → HasRiemannRochGenus M.residueField4 Γ.L g ∧
   ∃ φ : Γ.V, Transcendental M.residueField4 (Γ.ρ φ) ∧ finrank M.residueField4⟮Γ.ρ φ⟯ Γ.L = finrank M.F⟮φ.1⟯ M.K
 
 def FinitePlaceValuationMembership : Prop := ∀ (F : Type) [Field F] [NumberField F]

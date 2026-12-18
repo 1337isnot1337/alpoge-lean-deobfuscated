@@ -34,7 +34,7 @@ def realizationPoint (ST : FactorizationScaleData w sc g S hi q J P s cS) (s₀ 
     s₀ • partitionValue w.A.toEquivariantModel G
 
 def entropyErrorBudget (ST : FactorizationScaleData w sc g S hi q J P s cS) : ℝ :=
-  conditionalEntropy_le_error_bound (2 * (4 * (sc.T ^ 40)⁻¹) + 2 * ST.scale10.τ) ST.scale10.T
+  entropyScale (2 * (4 * (sc.T ^ 40)⁻¹) + 2 * ST.scale10.τ) ST.scale10.T
 
 private theorem normFromZero_boxAdd_le {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] (x y : X) :
     norm2 (x ⊞₂ y) ≤ norm2 x + norm2 y := by

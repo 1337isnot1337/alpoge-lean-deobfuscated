@@ -120,7 +120,7 @@ theorem coeff_singleSlotScaled_eval {m N : ℕ} (j : Fin N) (R : CoordPolynomial
 end
 
 theorem matrix_derivative_slot_weight_bound : DerivativePreservesLowerWeight := by
-  intro p _ K _ _ N m squareSite P δ c hAux hP I hI j
+  intro p _ K _ _ N m squareSite P δ c hDetCoeffZeroNeZero hP I hI j
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) m
   have hsj : (fun l => ((Pi.single j 1 : Fin N → ℕ) l : ℝ)) = indicatorWeight2 {j} := by
     funext l
@@ -164,7 +164,7 @@ theorem matrix_derivative_slot_weight_bound : DerivativePreservesLowerWeight := 
     have h : wittMatrix.det = WittVector.map (algebraMap K (ScalingCoordinatePolynomial K m
         N)) squareSite.det := (RingHom.map_det _ squareSite).symm
     rw [h]
-    exact (WittVector.isUnit_of_coeff_zero_ne_zero _ hAux).map _
+    exact (WittVector.isUnit_of_coeff_zero_ne_zero _ hDetCoeffZeroNeZero).map _
   have hinv : ∀ i, ∑ j', wittMatrix i j' * ε' j' = ε i := by
     intro i
     have h : Matrix.mulVec wittMatrix ε' = ε := by

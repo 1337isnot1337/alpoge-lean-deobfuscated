@@ -8,7 +8,7 @@ import P.Arithmetic.L.LimitEstimatesAndPrimeSystemRequirements
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem quadratic_error_le_sq_mul_div_pow (t X Y J c L : ℝ) (t1 : 1 ≤ t) (hX : 4 * t ^ 19 ≤ X) (hNormNonneg8 : 0 ≤ Y) (hY : Y ≤ J)
     (hIndexJ : 8 * t ^ 31 ≤ J) (hc0 : 0 ≤ c) (hc : c ≤ t ^ 2) (hL : X ≤ L) :
@@ -70,10 +70,10 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
   have hT2Le2J : W.t ^ 2 ≤ 2 * W.J := by have := hTPowLeJ 2 (by norm_num); linarith
   have hT3LeJ : W.t ^ 3 ≤ W.J := hTPowLeJ 3 (by norm_num)
   have F : ∀ (z : ℝ) (j : Fin n), ∃ (y : A.M.F) (B : Finset Nat.Primes), W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J →
-      (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.integerStepBound ∧ d.D y ≤ (1 + W.sqrtSlack) * ((j : ℕ) + 1) * ackermannBound2 W.J W.Λ * z + W.certificateErrorBound ∧
-      (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * primeDivisors W.J + 2 * W.J ^ 4 ∧
+      (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.integerStepBound ∧ d.D y ≤ (1 + W.sqrtSlack) * ((j : ℕ) + 1) * quadraticScaleSum W.J W.Λ * z + W.certificateErrorBound ∧
+      (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * primeCountDyadicTen W.J + 2 * W.J ^ 4 ∧
       ∀ P ∈ primeInterval W.J, P ∉ B → ∃ E, ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E (W.J⁻¹ ^ 4) ∧
-        dist (A.restrictValue P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.approxErrorBound) := by
+        dist (A.reduceFiltration P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.approxErrorBound) := by
     intro z j
     by_cases hz : W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J
     · obtain ⟨y, B, h⟩ := hL2 W j z hz.1 hz.2
@@ -82,8 +82,8 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
       exact ⟨y, B, fun h => absurd h hz⟩
   choose y B hBounds5 using F
   set Ball : Finset Nat.Primes := 𝔖.biUnion fun z => Finset.univ.biUnion fun j : Fin n => B z j with hBSpec
-  have hBallCard : (Ball.card : ℝ) ≤ (primeDivisors W.J : ℝ) / 50 + W.J ^ 5 := by
-    set X : ℝ := 2 * W.t⁻¹ ^ 3 * primeDivisors W.J + 2 * W.J ^ 4 with hX
+  have hBallCard : (Ball.card : ℝ) ≤ (primeCountDyadicTen W.J : ℝ) / 50 + W.J ^ 5 := by
+    set X : ℝ := 2 * W.t⁻¹ ^ 3 * primeCountDyadicTen W.J + 2 * W.J ^ 4 with hX
     have h1 : Ball.card ≤ ∑ z ∈ 𝔖, ∑ j : Fin n, (B z j).card :=
       Finset.card_biUnion_le.trans (Finset.sum_le_sum fun z _ => Finset.card_biUnion_le)
     have h2 : (((∑ z ∈ 𝔖, ∑ j : Fin n, (B z j).card : ℕ)) : ℝ) ≤ ∑ z ∈ 𝔖, ∑ _j : Fin n, X := by
@@ -103,14 +103,14 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
     have hnCardLe : (n : ℝ) * 𝔖.card ≤ W.J / 100 := by linarith
     have e2 : (n : ℝ) * 𝔖.card * (2 * W.J ^ 4) ≤ W.J / 100 * (2 * W.J ^ 4) :=
       mul_le_mul_of_nonneg_right hnCardLe (by positivity)
-    have hP0 : (0 : ℝ) ≤ primeDivisors W.J := Nat.cast_nonneg _
+    have hP0 : (0 : ℝ) ≤ primeCountDyadicTen W.J := Nat.cast_nonneg _
     have hExpEqPow2 := mul_le_mul_of_nonneg_right e1 hP0
     have hJ5Nonneg : 0 ≤ W.J ^ 5 := by positivity
     calc (Ball.card : ℝ) ≤ (𝔖.card : ℝ) * n * X := by
           rw [← h3]; exact le_trans (by exact_mod_cast h1) h2
-      _ = 2 * ((n : ℝ) * 𝔖.card * W.t⁻¹ ^ 3 * primeDivisors W.J) + (n : ℝ) * 𝔖.card * (2 * W.J ^ 4) := by
+      _ = 2 * ((n : ℝ) * 𝔖.card * W.t⁻¹ ^ 3 * primeCountDyadicTen W.J) + (n : ℝ) * 𝔖.card * (2 * W.J ^ 4) := by
           rw [hX]; ring
-      _ ≤ (primeDivisors W.J : ℝ) / 50 + W.J ^ 5 := by nlinarith
+      _ ≤ (primeCountDyadicTen W.J : ℝ) / 50 + W.J ^ 5 := by nlinarith
   obtain ⟨hcard, hAdmSpec⟩ := hAdmissible W.J hJ361Sq Ball hBallCard
   have hsub : ∀ P ∈ primeInterval W.J \ Ball, P ∈ primeInterval W.J := fun P hP => (Finset.mem_sdiff.1 hP).1
   have hl : ((ceilLogPow W.b W.J : ℝ≥0) : ℝ) = ((ceilLogPow W.b W.J : ℕ) : ℝ) := NNReal.coe_natCast _
@@ -125,7 +125,7 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
     logP2 := 11 * W.t
     hP := fun P hP => ⟨(hAdmSpec P (hsub P hP)).2.2.1, (hAdmSpec P (hsub P hP)).2.2.2⟩
     lam := (ceilLogPow W.b W.J : ℝ≥0)
-    κ := ackermannBound2 W.J W.Λ
+    κ := quadraticScaleSum W.J W.Λ
     κ₁ := linearBudget W.J W.Λ
     κ' := CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ
     kappa_nonneg3 := le_trans (by positivity) hKW.1
@@ -184,8 +184,8 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
   · show ((ceilLogPow W.b W.J : ℝ≥0) : ℝ) = ((⌈W.t ^ W.b⌉₊ : ℕ) : ℝ)
     rw [hl]
     rfl
-  · show ((ceilLogPow W.b W.J : ℝ≥0) : ℝ) ^ 2 / 3 ≤ ackermannBound2 W.J W.Λ ∧ ackermannBound2 W.J W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ∧
-      CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ≤ (1 + 3 / W.t ^ 2) * ackermannBound2 W.J W.Λ ∧
+  · show ((ceilLogPow W.b W.J : ℝ≥0) : ℝ) ^ 2 / 3 ≤ quadraticScaleSum W.J W.Λ ∧ quadraticScaleSum W.J W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ∧
+      CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ≤ (1 + 3 / W.t ^ 2) * quadraticScaleSum W.J W.Λ ∧
       CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ≤ 2 / 5 * ((ceilLogPow W.b W.J : ℝ≥0) : ℝ) ^ 2
     rw [hl]
     exact hKW

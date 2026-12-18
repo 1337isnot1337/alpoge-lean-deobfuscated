@@ -101,14 +101,14 @@ theorem complex_differential_field_extension : ComplexBaseChangeWithTranscendenc
       IntermediateField.adjoin_le_iff.mpr (by
         rintro _ ⟨b, rfl⟩
         exact IntermediateField.subset_adjoin ℂ _ ⟨b, rfl⟩)
-    rw [X.auxProof] at hle
+    rw [X.coordinatesGenerateField] at hle
     intro k
     exact hle IntermediateField.mem_top
   let φ : K →+* A := liftHom.codRestrict A hA
   refine ⟨A, inferInstance, inferInstance, φ, fun a => ?_, ⟨?_⟩, ?_⟩
   · apply Subtype.ext
     exact hL a
-  · refine { M := X.M, x := φ ∘ X.x, x_zero := ?_, x_ne := ?_, auxProof := ?_ }
+  · refine { M := X.M, x := φ ∘ X.x, x_zero := ?_, x_ne := ?_, coordinatesGenerateField := ?_ }
     · simp [X.x_zero]
     · intro b
       exact (map_ne_zero φ).mpr (X.x_ne b)

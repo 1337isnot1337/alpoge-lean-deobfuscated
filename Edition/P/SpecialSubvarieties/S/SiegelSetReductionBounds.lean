@@ -124,7 +124,7 @@ theorem growth_property_of_reduction (a : OptimalSubvarietyInputs) (prod_pow_bou
   rintro g r ⟨D, hDSpec, E', _, π, e, s, p⟩ R hg ⟨s1, s2, mulVec_eq_zero_of_det_ne_zero, hS4⟩ x m ⟨P, u, v⟩
   obtain ⟨b, rfl, h⟩ := exists_basis_of_siegelModel s
   dsimp only at *
-  have hR : GrowthBounds.ContainsSpecialLinear2 R := s1.1
+  have hR : GrowthBounds.ScaleAtLeast65536 R := s1.1
   have hRLarge : 65536 ≤ R := hR
   obtain ⟨c₁, c1, c0, k₁⟩ := Siegel2.explicit_reduced_metric_bounds g (1 / Siegel2.N.reduce2 g) (by unfold Siegel2.N.reduce2; positivity) (E 1 R) (hR.E 1) (GrowthBounds.le_E_of_le 1 hg)
     (by rw [one_div, inv_inv]; exact Nat.cast_le.2 (ZilberPink3.S.dimension_constant_le_E_one hR hg))
@@ -134,7 +134,7 @@ theorem growth_property_of_reduction (a : OptimalSubvarietyInputs) (prod_pow_bou
   have A : ∀ {y}, y ≤ R → Le 0 (E 3 R) y := fun l => .pairSub (GrowthBounds.le_E_of_le 3 l)
   have n1 : Le 0 (E 3 R) 1 := .discriminant_estimates_le_bound
   have hLeZero : Le 0 (E 3 R) 2 := .discriminant_estimates_le_bound
-  have up : ∀ {k y}, Le k (E 3 R) y → k ≤ 99 → y ≤ E 9 R := fun l o => GrowthBounds.up (GrowthBounds.exists_power_series_correction hR (l.mono o))
+  have up : ∀ {k y}, Le k (E 3 R) y → k ≤ 99 → y ≤ E 9 R := fun l o => GrowthBounds.up (GrowthBounds.le_E_succ_of_Le hR (l.mono o))
   have g1 : CellAssignment (E 9 R) P₁ := cellAssignment_mono2 (cell_assignment_of_inv_bound (x := R) P₁ fun k i => by
     obtain ⟨p, q, o⟩ := hP1Bound k i
     obtain ⟨Q, hFrameCond, hFrameAux, hFrameBound, hFrameSpec⟩ := hS4 i p q

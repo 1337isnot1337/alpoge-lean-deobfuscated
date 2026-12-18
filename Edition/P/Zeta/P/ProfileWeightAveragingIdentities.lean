@@ -1,7 +1,10 @@
 /- Reading edition
 Computes truncated sums of integer weight profiles, converts cast subtraction to a
-maximum, and shows that summing the shifted profiles over one layer index yields (r+1)/2
-times the indicator profile weight.
+maximum, and shows that summing the shifted profiles over both indices, and the weighted
+sum over the layer index, each give (r+1)/2 times the corresponding indicator quantity.
+Also identifies a scaled shifted profile with the tapered block weight. Warning:
+`indicatorBelow` is the indicator profile itself, not an existence
+statement.
 -/
 
 module
@@ -75,13 +78,13 @@ theorem coe_profile_eq_div (r : ℕ) (g : ℤ → ℕ) (l j : ℕ) (k : ℤ) :
   · simp
 
 theorem coe_indicator_eq_ite (g : ℤ → ℕ) (j : ℕ) (k : ℤ) :
-    ((WeightSystem.exists_weights_halve_of_truncate g j k : ℝ≥0) : ℝ) = if j < g k then 1 else 0 := by
-  unfold WeightSystem.exists_weights_halve_of_truncate
+    ((WeightSystem.indicatorBelow g j k : ℝ≥0) : ℝ) = if j < g k then 1 else 0 := by
+  unfold WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem sum_profile_eq_avg_indicator (m r : ℕ) (hr : 1 ≤ r) (g : ℤ → ℕ) (hg : ∀ k, g k ≤ m) (k : ℤ) :
     ∑ j ∈ Finset.range m, ∑ l : Fin (r + 1), ((weightedBandProfile r g l j k : ℝ≥0) : ℝ) =
-      ((r : ℝ) + 1) / 2 * ∑ j ∈ Finset.range m, ((WeightSystem.exists_weights_halve_of_truncate g j k : ℝ≥0) : ℝ) := by
+      ((r : ℝ) + 1) / 2 * ∑ j ∈ Finset.range m, ((WeightSystem.indicatorBelow g j k : ℝ≥0) : ℝ) := by
   have hr0 : (r : ℝ) ≠ 0 := by exact_mod_cast (show r ≠ 0 by omega)
   have e1 : ∀ j, ∑ l : Fin (r + 1), ((weightedBandProfile r g l j k : ℝ≥0) : ℝ) =
       ((∑ l ∈ Finset.range (r + 1), (if j < g k then 5 * r + (r - (l + j)) - (l + j + 1 - g k) else 0) : ℕ) : ℝ) /
@@ -93,9 +96,9 @@ theorem sum_profile_eq_avg_indicator (m r : ℕ) (hr : 1 ≤ r) (g : ℤ → ℕ
   have hA : ∑ j ∈ Finset.range m, ∑ l : Fin (r + 1), ((weightedBandProfile r g l j k : ℝ≥0) : ℝ) =
       ((5 * r * (r + 1) * g k : ℕ) : ℝ) / (10 * (r : ℝ)) := by
     rw [Finset.sum_congr rfl fun j _ => e1 j, ← Finset.sum_div, ← Nat.cast_sum, sum_truncated_profile_eq r (g k) m (hg k)]
-  have hB : ∑ j ∈ Finset.range m, ((WeightSystem.exists_weights_halve_of_truncate g j k : ℝ≥0) : ℝ) = (g k : ℝ) := by
+  have hB : ∑ j ∈ Finset.range m, ((WeightSystem.indicatorBelow g j k : ℝ≥0) : ℝ) = (g k : ℝ) := by
     rw [sum_range_eq_of_vanishing_above _ (hg k)]
-    · have h1 : ∀ j ∈ Finset.range (g k), ((WeightSystem.exists_weights_halve_of_truncate g j k : ℝ≥0) : ℝ) = 1 :=
+    · have h1 : ∀ j ∈ Finset.range (g k), ((WeightSystem.indicatorBelow g j k : ℝ≥0) : ℝ) = 1 :=
         fun j hj => by rw [coe_indicator_eq_ite, if_pos (Finset.mem_range.1 hj)]
       rw [Finset.sum_congr rfl h1]
       simp
@@ -107,7 +110,7 @@ theorem sum_profile_eq_avg_indicator (m r : ℕ) (hr : 1 ≤ r) (g : ℤ → ℕ
   ring
 
 theorem sum_wt_eq_avg_indicator_wt (η : ℝ) (m r : ℕ) (hr : 1 ≤ r) (g : ℤ → ℕ) (hg : ∀ k, g k ≤ m) (k₀ k₁ : ℤ) :
-    ∑ l : Fin (r + 1), WeightSystem.wt (weightedBandProfile r g l) η m k₀ k₁ = ((r : ℝ) + 1) / 2 * WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate g) η m k₀ k₁ := by
+    ∑ l : Fin (r + 1), WeightSystem.wt (weightedBandProfile r g l) η m k₀ k₁ = ((r : ℝ) + 1) / 2 * WeightSystem.wt (WeightSystem.indicatorBelow g) η m k₀ k₁ := by
   simp only [WeightSystem.wt]
   calc _ = ∑ j ∈ Finset.range m, ∑ l : Fin (r + 1), ∑ k ∈ Finset.Ico k₀ k₁,
         ((weightedBandProfile r g l j k : ℝ≥0) : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η)) := Finset.sum_comm
@@ -118,7 +121,7 @@ theorem sum_wt_eq_avg_indicator_wt (η : ℝ) (m r : ℕ) (hr : 1 ≤ r) (g : �
         ((weightedBandProfile r g l j k : ℝ≥0) : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η)) := Finset.sum_comm
     _ = ∑ k ∈ Finset.Ico k₀ k₁, (∑ j ∈ Finset.range m, ∑ l : Fin (r + 1), ((weightedBandProfile r g l j k : ℝ≥0) : ℝ)) *
         (Real.exp ((k + 1) * η) - Real.exp (k * η)) := by simp only [Finset.sum_mul]
-    _ = ∑ k ∈ Finset.Ico k₀ k₁, (((r : ℝ) + 1) / 2 * ∑ j ∈ Finset.range m, ((WeightSystem.exists_weights_halve_of_truncate g j k : ℝ≥0) : ℝ)) *
+    _ = ∑ k ∈ Finset.Ico k₀ k₁, (((r : ℝ) + 1) / 2 * ∑ j ∈ Finset.range m, ((WeightSystem.indicatorBelow g j k : ℝ≥0) : ℝ)) *
         (Real.exp ((k + 1) * η) - Real.exp (k * η)) :=
       Finset.sum_congr rfl fun k _ => by rw [sum_profile_eq_avg_indicator m r hr g hg k]
     _ = _ := by

@@ -147,7 +147,7 @@ theorem exists_reduction_data [IsTotallyReal F] {D₀ : Datum2} (s : W.isIrreduc
     ⟨⟨1, one_pos, le_rfl, fun i k => (Rat.den_intCast _).dvd⟩, ?_, hAdIntertwines, fun y a => map_mem_hermitianDomain pt a, (Int.abs_eq_natAbs _).le,
       fun x _ => ?_⟩, h.bound l D₀.mem, Set.ext fun ψ => ⟨?_, fun a => hOmegaSurj ψ (mem_centralizer_iff3.2 a)⟩, fun a u => h.eq_of_proj_mul_ratCastMatrix_eq ?_,
     Set.Subset.antisymm ?_ ?_⟩
-  · have : D₀.y₀ ∈ project2 ((⊥ : ShiftedBaseIndex m).comap (queryKey ι).mulVecLin) := mem_realSpan_comap_iff.2 ((show realMatrix (queryKey ι) *ᵥ D₀.y₀ = 0 from z) ▸ zero_mem _)
+  · have : D₀.y₀ ∈ project2 ((⊥ : RationalSubspace m).comap (queryKey ι).mulVecLin) := mem_realSpan_comap_iff.2 ((show realMatrix (queryKey ι) *ᵥ D₀.y₀ = 0 from z) ▸ zero_mem _)
     rw [Submodule.comap_bot, ker] at this
     exact (realSpan_le_iff (W := ⊥)).2 (fun x a => by rw [(Submodule.mem_bot ℚ).1 a]; exact funext fun _ => Rat.cast_zero) this
   · obtain ⟨f, rfl⟩ := hOmegaSurj a u

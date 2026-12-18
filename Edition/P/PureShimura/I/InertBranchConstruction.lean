@@ -125,7 +125,7 @@ theorem secondary_branch_inert_case (wt : MixedShimura2.Special2.WeightedTensor)
   intro D C ζ z m₀ R hR hSpec
   have iterate_le_ack_bound := PureShimuraBounds2.EffectiveResidueSeparation.iterate_le_ack_bound
   classical
-  have hRProp : GrowthBounds.ContainsSpecialLinear2 R := hR.1
+  have hRProp : GrowthBounds.ScaleAtLeast65536 R := hR.1
   have hRAux := hR.2.1
   obtain ⟨a, param, a0, ho, fx, hZetaSpec⟩ := zeta ζ R hRProp z.1 hR.2.2.1
   have cl := approx_closure_step theta_values_galois_transform (fr D C ζ z m₀ R hR hSpec) hIndexJ z (Fintype.equivFin _).toEmbedding ho
@@ -136,7 +136,7 @@ theorem secondary_branch_inert_case (wt : MixedShimura2.Special2.WeightedTensor)
   have u : ∀ {x}, x ≤ GrowthBounds.E 2 (PureShimuraBounds2.A 3 R) → x ≤ PureShimuraBounds2.A 9 R := fun h => h.trans
     ((iterate_le_ack_bound 2 _ (PureShimuraBounds2.Setup6.hundred_le_lam hRProp) (PureShimuraBounds2.EffectiveResidueSeparation.tower_bound_of_le (PureShimuraBounds2.Setup6.hundred_le_lam hRProp))).trans (PureShimuraBounds2.Setup6.A_comp_eq_add.le.trans (PureShimuraBounds2.Setup6.ack_iterate_mono_index (by decide))))
   replace hRAux := (le_self_add.trans hRAux).trans (PureShimuraBounds2.EffectiveResidueSeparation.le_ack_iterate2 3 R)
-  replace hRProp : GrowthBounds.ContainsSpecialLinear2 (PureShimuraBounds2.A 3 R) := PureShimuraBounds2.Setup6.hundred_le_lam hRProp
+  replace hRProp : GrowthBounds.ScaleAtLeast65536 (PureShimuraBounds2.A 3 R) := PureShimuraBounds2.Setup6.hundred_le_lam hRProp
   generalize PureShimuraBounds2.A 3 R = c at cl hCardLe param u hRAux hRProp
   generalize Fintype.card (RefinementWitness (C.r 3) Empty) = m at cl hCardLe
   obtain ⟨d, hdProp, hd⟩ := GrowthBounds.PolyBoundedBy.ex <| GrowthBounds.PolyBoundedBy.const (m * ((C.r 3 + 6) * (a + 1)) + C.r 3 * (2 ^ C.r 3 * C.r 3) + a)
@@ -149,7 +149,7 @@ theorem secondary_branch_inert_case (wt : MixedShimura2.Special2.WeightedTensor)
   generalize P ^ (d + c) = B at hd ⊢
   have hDecay5 := ht_nonneg13 ξ
   have key : SegmentOutputs k (approxClosure C ζ m₀ m (d + c) B (ht ξ) k y) B (ht ξ / P + B) fun O => ¬ errorSubspace C y O ∧
-      MixedShimura2.Special2.isInertConjugate (MixedShimura2.Special2.mem_roots_map_of_eval_eq_zero (C.θ 3 y)) (MixedShimura2.Special2.mem_roots_map_of_eval_eq_zero (C.θ 3 y')) O ∧ y' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {y} := by
+      MixedShimura2.Special2.isInertConjugate (MixedShimura2.Special2.coordinateRatio (C.θ 3 y)) (MixedShimura2.Special2.coordinateRatio (C.θ 3 y')) O ∧ y' ∉ orbitSet (D.level2 3) {y} := by
     refine (SegmentOutputs.of_split_by_predicate (W := approxClosure C ζ m₀ m c B (ht ξ) k y) wt (bound_of_divides_nat wt a0) (SegmentOutputs.of_finite_cover3 wt
       (ι := Fin (C.r 3) × Finset (Fin (C.r 3)) × Fin (C.r 3)) (fun i O => C.θ 3 y i.1 ≠ 0 ∧ i.2.1 ∈ C.𝒯 3 ∧
         hPowLe14 ζ (embed2 (C.θ 3) i.1 y) (embed2 (C.θ 3) i.1 y') i.2.1 i.2.2 O) le_rfl (fun O _ b => ?_) fun i ⟨O, b⟩ => .one2 wt

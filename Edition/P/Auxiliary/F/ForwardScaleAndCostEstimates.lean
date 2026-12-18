@@ -1,6 +1,6 @@
 /- Reading edition
-Derives sufficient conditions for an admissible scale, proves monotonicity and cardinality
-transfer results, and bounds the arithmetic costs of a forward step.
+Proves AdmissibleScale bounds for fourVertexBudget, HasTaggedGadget size monotonicity,
+flaggedConsistencyProduct embedding transfer, and forward-step size bounds.
 -/
 
 module
@@ -43,7 +43,7 @@ lemma admissible_scale_of_constant_bounds {K x C C₀ C₀' β w h sizeBound2 : 
     linarith
   · have a1 : C ^ 2 * ((C₀ + β) * (sizeBound2 * w)) ≤ 4 * (ζ * σ) := by
       refine Nat.le_of_mul_le_mul_left ?_ (show 0 < 256 * (x + 2) by omega)
-      have hZetaMulSigmaLe := Nat.mul_le_mul hζ hσ
+      have hLeZetaMulSigma := Nat.mul_le_mul hζ hσ
       have hMulWBigNLe := Nat.mul_le_mul_right (w * sizeBound2) h3
       linarith
     have a2 : 4 * h ≤ (C₀ + β) * (sizeBound2 * w) :=
@@ -59,10 +59,10 @@ lemma local_factor_size_mono [Val] {D i x w s s' : ℕ} {p : GadgetParams} (h : 
 
 lemma pair_box_of_value_card_le [Val] {T : ℕ} {Q J CodeBit Kv LargerIndex : Type} [Fintype Q] [Fintype J]
     [Fintype CodeBit] [Fintype Kv] [Fintype LargerIndex]
-    {Frame2 : Frame} {h i : ℕ} {p : BoxBudget} (hWitness : card Kv ≤ card LargerIndex)
+    {Frame2 : Frame} {h i : ℕ} {p : BoxBudget} (hCardLe : card Kv ≤ card LargerIndex)
     (H : Box Frame2 h i p (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := LargerIndex))) :
     Box Frame2 h i p (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kv)) := by
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hWitness
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hCardLe
   refine (Box.use (ExactReduction.comp (fun y r => r.2.2.elim (fun c => y (r.1, r.2.1, .inl c)) fun l =>
     (Function.partialInv e l).elim 0 fun k => y (r.1, r.2.1, .inr k)) ?_) H).congr fun y => ?_
   · rintro ⟨q, j, c | l⟩

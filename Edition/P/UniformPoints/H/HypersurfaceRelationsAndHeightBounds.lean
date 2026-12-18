@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.HypersurfaceHeightEstimates
 open MvPolynomial Set
-open UniformBounds2 (FieldInequalityAt TaggedIndex ht)
+open UniformBounds2 (HasLogJacobianValuationBound TaggedIndex ht)
 open BoundContext (defectIdeal Over)
 variable {k K ι σ : Type} [Field k] [Field K] [Algebra k K]
 theorem gen [CharZero k] (irreducibleFacts : UniformPoints2.irreducibleIdealFacts) {n : ℕ} {z : Fin (n + 1) → K} (i : AlgebraicIndependent k (z ∘ Fin.succ)) {P : MvPolynomial (Fin (n + 1)) k} (p : P ≠ 0) (h : aeval z P = 0) :

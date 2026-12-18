@@ -28,13 +28,13 @@ theorem div_mem_of_inv_mem {a b : K} (haMap : a ∈ W) (m' : b⁻¹ ∈ W) : a /
   rw [div_eq_mul_inv]; exact mul_mem haMap m'
 theorem reduce_wronskian_monomial_pow {κ : Type} [Fintype κ] [DecidableEq κ] {D : κ → K → K} {D' : κ → upperThreshold W → upperThreshold W}
     (hD : ∀ i, ∀ a ∈ W, D i a ∈ W ∧ D' i (residueImage2 W a) = residueImage2 W (D i a)) {l : ℕ} {e : Fin l → K} {h : κ → K} (hEMem12 : ∀ j, e j ∈ W)
-    (hMemW12 : ∀ c, h c ∈ W) (m768693 : (∏ c, h c)⁻¹ ∈ W) (hDetMem2 : (Matrix.of fun a c => D a (h c)).det ∈ W) (m : ℕ) :
+    (hMemW12 : ∀ c, h c ∈ W) (hInvProdMem : (∏ c, h c)⁻¹ ∈ W) (hDetMem2 : (Matrix.of fun a c => D a (h c)).det ∈ W) (m : ℕ) :
     residueImage2 W ((∏ j, e j) * ((Matrix.of fun a c => D a (h c)).det / ∏ c, h c) ^ m) =
       (∏ j, residueImage2 W (e j)) * ((Matrix.of fun a c => D' a (residueImage2 W (h c))).det / ∏ c, residueImage2 W (h c)) ^ m := by
-  have q := div_mem_of_inv_mem hDetMem2 m768693
+  have q := div_mem_of_inv_mem hDetMem2 hInvProdMem
   have e1 : (Matrix.of fun a c => D a (h c)).map (residueImage2 W) = Matrix.of fun a c => D' a (residueImage2 W (h c)) :=
     Matrix.ext fun a c => (hD a _ (hMemW12 c)).2.symm
-  rw [reduce_mul4 (prod_mem fun j _ => hEMem12 j) (pow_mem q m), reduce_pow3 q, instDiv hDetMem2 (prod_mem fun c _ => hMemW12 c) m768693, reduce_prod2 _ hEMem12, reduce_prod2 _ hMemW12,
+  rw [reduce_mul4 (prod_mem fun j _ => hEMem12 j) (pow_mem q m), reduce_pow3 q, instDiv hDetMem2 (prod_mem fun c _ => hMemW12 c) hInvProdMem, reduce_prod2 _ hEMem12, reduce_prod2 _ hMemW12,
     reduce_det_of_entries_mem (Matrix.of fun a c => D a (h c)) fun a c => (hD a _ (hMemW12 c)).1, e1]
 end
 theorem eventually_reduce_mem_span_pow {W : ValuationFamily Qbar} (hW : IntegralChangeOfBasis W) {K K' ι σ : Type} [Field K] [Algebra Qbar K] [boundedStrip Qbar K] [Field K'] [Algebra Qbar K'] [boundedStrip Qbar K']
@@ -51,7 +51,7 @@ theorem eventually_reduce_mem_span_pow {W : ValuationFamily Qbar} (hW : Integral
   filter_upwards [(eventually_gt_atTop P.totalDegree).filter_mono (inf_le_left : primesAtTop ≤ atTop), base_specialization hW K x A,
     nz hW (MvPolynomial.mem_support_iff.1 hγ), (eventually_all_finset P.support).2 fun s _ => hW.mem K (P.coeff s),
     eventually_all.2 fun i => hW.mem K' (h i), eventually_all.2 fun i => hW.mem K' (e i), hW.mem K' d, hW.mem K' u,
-    hW.mem K' (MvPolynomial.aeval h P), hW.mem K' (d * ∏ a, h a ^ γ a)⁻¹] with p a b c f g hEMem12 hDetMem2 mu hFactorMem8 m768693 _
+    hW.mem K' (MvPolynomial.aeval h P), hW.mem K' (d * ∏ a, h a ^ γ a)⁻¹] with p a b c f g hEMem12 hDetMem2 mu hFactorMem8 hInvScaledProdMem _
   have f' : ∀ s, P.coeff s ∈ W K p := fun s => by
     by_cases h : s ∈ P.support
     · exact f s h
@@ -67,11 +67,11 @@ theorem eventually_reduce_mem_span_pow {W : ValuationFamily Qbar} (hW : Integral
     rw [reduce_prod2 _ fun a => pow_mem (g a) (γ a)]
     exact Finset.prod_congr rfl fun a _ => reduce_pow3 (g a) _
   have := hMeasB (W := W K p) (W' := W K' p) m
-  rw [b, reduce_mul4 (mul_mem (pow_mem mu A) (pow_mem hProdMem B)) (div_mem_of_inv_mem (mul_mem (pow_mem mu n) hFactorMem8) m768693), reduce_mul4 (pow_mem mu A) (pow_mem hProdMem B),
-    instDiv (mul_mem (pow_mem mu n) hFactorMem8) (mul_mem hDetMem2 hPowProdMem) m768693, reduce_mul4 (pow_mem mu n) hFactorMem8, reduce_mul4 hDetMem2 hPowProdMem, hReduceProd, ← hDvd28, reduce_pow3 hProdMem B, reduce_prod2 _ hEMem12] at this
+  rw [b, reduce_mul4 (mul_mem (pow_mem mu A) (pow_mem hProdMem B)) (div_mem_of_inv_mem (mul_mem (pow_mem mu n) hFactorMem8) hInvScaledProdMem), reduce_mul4 (pow_mem mu A) (pow_mem hProdMem B),
+    instDiv (mul_mem (pow_mem mu n) hFactorMem8) (mul_mem hDetMem2 hPowProdMem) hInvScaledProdMem, reduce_mul4 (pow_mem mu n) hFactorMem8, reduce_mul4 hDetMem2 hPowProdMem, hReduceProd, ← hDvd28, reduce_pow3 hProdMem B, reduce_prod2 _ hEMem12] at this
   simp only [reduce_pow3 mu] at this
   exact this
-theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformBounds2.CharPOperatorInitBound) (frame_from_controlled_generators_proof : UniformBounds2.FrameFromControlledGenerators) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.ExistsScaledInitSubmodule := by
+theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformBounds2.CharPOperatorInitBound) (frame_from_controlled_generators_proof : UniformBounds2.FrameFromControlledGenerators) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.ExistsScaledInitSubmodule := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D μ hMu ht hD _ _ W hW m hm n s hs hk hg
   have hR : FinitelyGeneratedExtension Qbar R := FinitelyGeneratedExtension.trans hMu hD.fg
   haveI := hFlatRep hMu
@@ -81,8 +81,8 @@ theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformB
   refine ⟨M, a, c, x, θ, a1, top, hBound, by omega, c0, hθ, fun q d d0 K hK => ?_⟩
   choose hXNe6 xm hRel32 o s0 hCoeffMem50 hReduceEq6 using a2
   choose P γ A B hγ hP using fun i => hl i (d / X i ^ (m * (c * a + 1) * q)) (div_ne_zero d0 (pow_ne_zero _ (hXNe6 i)))
-  obtain ⟨D₀, h₀⟩ := (left_supplement_of_base Qbar Ω hMu τ t ht).1.exists
-  obtain ⟨D', h'⟩ := (left_supplement_of_base Qbar R hR (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim ht hD.tb)).1.exists
+  obtain ⟨D₀, h₀⟩ := (hDualDerivations Qbar Ω hMu τ t ht).1.exists
+  obtain ⟨D', h'⟩ := (hDualDerivations Qbar R hR (τ ⊕ κ) _ (isTranscendenceBasis_sum_elim ht hD.tb)).1.exists
   have hDRestrict : ∀ i a, D' (.inr i) a = D i a := (rel Qbar Ω R (τ ⊕ κ) κ _ D' D .inr h' hD fun i hi => by
     rcases i with i | i
     · exact ⟨t i, rfl⟩
@@ -91,7 +91,7 @@ theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformB
   have f2 : (span Ω {θ ^ a} * toFamily2 Ω s).FG := (fg_span_singleton _).mul (span_range_fg _)
   have le : primesAtTop ≤ atTop := inf_le_left
   unfold CartierCompatible consistentBlockSum
-  filter_upwards [eventually_all.2 fun i => eventually_reduce_mem_span_pow hW x (X i) (e i) (h i) d (hγ i) (hP i), (reductionAxioms_holds W hW Qbar Ω).1, (reductionAxioms_holds W hW Qbar R).1, DerivationHeights.ModPReduction.hPos13.eventually_prime2,
+  filter_upwards [eventually_all.2 fun i => eventually_reduce_mem_span_pow hW x (X i) (e i) (h i) d (hγ i) (hP i), (reductionAxioms_holds W hW Qbar Ω).1, (reductionAxioms_holds W hW Qbar R).1, DerivationHeights.ModPReduction.GradedModuleValuations.eventually_prime2,
     (residue_degree_trace_compat W hW Ω R).2 τ t D₀ (survives h₀), (residue_degree_trace_compat W hW R R).2 _ _ D' (survives h'),
     (eventually_gt_atTop (m * (c * a + 1) * (m * q) + 1)).filter_mono le,
     eventually_all.2 fun i => (eventually_gt_atTop (m * (c * a + 1) * B i + 1)).filter_mono le,
@@ -108,7 +108,7 @@ theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformB
   obtain ⟨E₀, f₀, -⟩ := hStable14
   obtain ⟨E, f, hE⟩ := hStableAux2
   haveI : IsScalarTower (upperThreshold (W Qbar p)) (upperThreshold (W Ω p)) (upperThreshold (W R p)) := .of_algebraMap_eq fun c => by
-    obtain ⟨c, rfl⟩ := DerivationHeights.ModPReduction.hPos13.reduce_surjective2 _ c
+    obtain ⟨c, rfl⟩ := DerivationHeights.ModPReduction.GradedModuleValuations.reduce_surjective2 _ c
     rw [← reduce_algebraMap2, ← reduce_algebraMap2, ← reduce_algebraMap2, ← IsScalarTower.algebraMap_apply]
   have hReduceComp : residueImage2 (W R p) ∘ Sum.elim (algebraMap Ω R ∘ t) y = Sum.elim (algebraMap (upperThreshold (W Ω p)) (upperThreshold (W R p)) ∘ residueImage2 (W Ω p) ∘ t) (residueImage2 (W R p) ∘ y) := funext fun i => by
     rcases i with i | i

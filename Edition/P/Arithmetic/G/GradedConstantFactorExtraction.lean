@@ -59,18 +59,18 @@ end CharTwoValuedField
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 theorem constLift_coe {c : K} {h : ‖c‖ ≤ 1} : ((constOfNormLeOne c h : A) : F) = algebraMap K F c := rfl
 theorem coe_T2 : ((T : A) : F) = t := rfl
 
-theorem norm_le_of_quadratic_approx {f c w : A} {r : ℝ} (hc : o153732 c ≤ r) (hw : o153732 w ≤ r ^ 2) (h : o153732 (f ^ 2 + c * f - w) < r ^ 2)
-    (hr : 0 ≤ r) : o153732 f ≤ r := by
+theorem norm_le_of_quadratic_approx {f c w : A} {r : ℝ} (hc : unitBallNu c ≤ r) (hw : unitBallNu w ≤ r ^ 2) (h : unitBallNu (f ^ 2 + c * f - w) < r ^ 2)
+    (hr : 0 ≤ r) : unitBallNu f ≤ r := by
   by_contra b
   push_neg at b
-  have hSqEq : o153732 (f ^ 2) = o153732 f ^ 2 := size_pow f 2
-  have hrSqLt : r ^ 2 < o153732 (f ^ 2) := by rw [hSqEq]; nlinarith
-  have e2 : o153732 (f ^ 2 + c * f - w) = o153732 (f ^ 2) := val_eq_of_sub_lt (by
+  have hSqEq : unitBallNu (f ^ 2) = unitBallNu f ^ 2 := size_pow f 2
+  have hrSqLt : r ^ 2 < unitBallNu (f ^ 2) := by rw [hSqEq]; nlinarith
+  have e2 : unitBallNu (f ^ 2 + c * f - w) = unitBallNu (f ^ 2) := val_eq_of_sub_lt (by
     have hSimplify : f ^ 2 + c * f - w - f ^ 2 = c * f - w := by ring
     rw [hSimplify]
     refine size_sub_lt (lt_of_le_of_lt (size_mul3 c f) ?_) (lt_of_le_of_lt hw hrSqLt)

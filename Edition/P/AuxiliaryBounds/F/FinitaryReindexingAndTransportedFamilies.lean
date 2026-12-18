@@ -218,8 +218,8 @@ private theorem agreeOn_inf_agreeOff3 (I : Finset CoordSlot) : agreeOn I ⊓ agr
   by_cases hn : n ∈ I
   exacts [hw.1 n hn, hw.2 n hn]
 
-private theorem inf_agreeOff_sup_agreeOn2 {Y : CoordIndex CoordSlot} {I : Finset CoordSlot}
-    (hY : CoordIndex.On2 Y I) : Y ⊓ agreeOff I ⊔ agreeOn I = Y := by
+private theorem inf_agreeOff_sup_agreeOn2 {Y : ConfigPartition CoordSlot} {I : Finset CoordSlot}
+    (hY : ConfigPartition.DependsOnlyOn Y I) : Y ⊓ agreeOff I ⊔ agreeOn I = Y := by
   classical
   refine le_antisymm (sup_le inf_le_left hY) fun ω ω' hw => ?_
   let patchedOmega : Config CoordSlot := fun n => if n ∈ I then ω' n else ω n
@@ -229,7 +229,7 @@ private theorem inf_agreeOff_sup_agreeOn2 {Y : CoordIndex CoordSlot} {I : Finset
   exact (Y ⊓ agreeOff I ⊔ agreeOn I).iseqv.trans (le_sup_left (b := agreeOn I) h₃)
       (le_sup_right (a := Y ⊓ agreeOff I) h₁)
 
-private theorem lift_negStep {Y : CoordIndex CoordSlot} {I : Finset CoordSlot} (hY : CoordIndex.On2 Y I) :
+private theorem lift_negStep {Y : ConfigPartition CoordSlot} {I : Finset CoordSlot} (hY : ConfigPartition.DependsOnlyOn Y I) :
     PartitionPath.lift ((1 : NNReal) : ℝ) I (PartitionPath.negStep Y I) = PartitionPath.F Y := by
   funext t
   simp only [PartitionPath.lift, PartitionPath.joinAt, PartitionPath.negStep, PartitionPath.F, NNReal.coe_one]
@@ -241,7 +241,7 @@ private theorem lift_negStep {Y : CoordIndex CoordSlot} {I : Finset CoordSlot} (
   · simp only [not_le.2 h₀, not_le.2 h₁, not_le.2 (by linarith : -1 < t - 1),
       not_le.2 (by linarith : 0 < t - 1), ↓reduceIte, top_sup_eq]
 
-theorem F_negStep {K : Type} [Field K] {W : EquivariantModel K} {Y : CoordIndex CoordSlot} {I : Finset CoordSlot} (h : Y.On2 I) :
+theorem F_negStep {K : Type} [Field K] {W : EquivariantModel K} {Y : ConfigPartition CoordSlot} {I : Finset CoordSlot} (h : Y.DependsOnlyOn I) :
     W.F (.negStep Y I) = W.F (.F Y) ⊞₂ indexElement W I := by
   have hx := PartitionPath.supported_negative_step h
   have hl := W.lift 1 I _ hx
@@ -301,11 +301,11 @@ theorem reindex_smul_H (g : finitaryGL p) {φ : CoordDual p} (hφ : IsAdmissible
     exact hw'
 
 structure CarriedFamily (i : ℕ) (y : (ℕ ↪ ℕ) → W.M.F) : Prop where
-  scaledPartitionFamily : ∃ x : PartitionPath CoordSlot, x.Adapted2 (initialCoordSet p all i) ∧ W.F x = y all
+  scaledPartitionFamily : ∃ x : PartitionPath CoordSlot, x.AdaptedTo (initialCoordSet p all i) ∧ W.F x = y all
   carry : ∀ u u' (c : PreservesIndexedData i u u'), reindex2 (c.renamingGL p) • y u = y u'
 
 theorem CarriedFamily.exists_lift4 {y : (ℕ ↪ ℕ) → W.M.F} (h : CarriedFamily i y) (u : ℕ ↪ ℕ) :
-    ∃ x : PartitionPath CoordSlot, x.Adapted2 (initialCoordSet p u i) ∧ W.F x = y u := by
+    ∃ x : PartitionPath CoordSlot, x.AdaptedTo (initialCoordSet p u i) ∧ W.F x = y u := by
   obtain ⟨x, hx, hxy⟩ := h.scaledPartitionFamily
   obtain ⟨c⟩ := PreservesIndexedData.nonempty_of_card_le2 i all u
   obtain ⟨hf, ho⟩ := c.move (p := p)
@@ -330,7 +330,7 @@ theorem eventually_carriedFamily_H {φ : CoordDual p} (hφ : IsAdmissibleForm p 
   obtain ⟨N, hN⟩ := eventually_atTop.1 hφ.2
   filter_upwards [eventually_ge_atTop N] with i hi
   have hPhiInj2 : ∀ l, i ≤ l → φ (e p l) = 0 := fun l hl => hN l (hi.trans hl)
-  have hKerCompatible : CoordIndex.On2 (Setoid.ker (restrictedKernelForms all i φ)) (initialCoordSet p all i) :=
+  have hKerCompatible : ConfigPartition.DependsOnlyOn (Setoid.ker (restrictedKernelForms all i φ)) (initialCoordSet p all i) :=
     fun ω ω' hw => dependsOn_initialCoordSet all φ fun n hn => PartitionPathRenaming.agree_on_iff.1 hw n hn
   have hPhiFixed : embedForm all φ = φ := Finsupp.basisSingleOne.ext fun n => by
     simp only [Finsupp.coe_basisSingleOne]; exact embedForm_basisVector all φ n

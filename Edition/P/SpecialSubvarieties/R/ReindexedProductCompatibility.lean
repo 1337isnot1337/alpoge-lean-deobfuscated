@@ -91,7 +91,7 @@ theorem matrixBlock (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d 
   refine ⟨fun x z h => funext fun i => Prod.ext (congrFun (shiftedVertexProduct_injective j (congrArg Prod.fst h)) i)
       (congrFun (reindexProduct_injective (e := e) (a₁ := fun i => (x i).2) (a₂ := fun i => (z i).2) (congrArg Prod.snd h)) i),
     X, ?_, fun l x i o => ?_, fun l x₀ x o w => ?_⟩
-  · obtain ⟨𝔨, h⟩ := compare_of_coordinate_dependence (g := g) (r := r) (j := j) a
+  · obtain ⟨𝔨, h⟩ := exists_admissible_extension_criterion (g := g) (r := r) (j := j) a
     refine ⟨(𝔨, ⊤), fun z => ⟨fun o => ?_, ?_⟩⟩
     · obtain ⟨m, T, u⟩ := (h _).1 o.1
       exact ⟨mem_domain_of_paired_point m o.2.1, fun i => (T i, fun k => z.2 (e (i, k))), Prod.ext u (reindexProduct_of_components _)⟩
@@ -121,7 +121,7 @@ theorem matrixBlock (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d 
     have v := fun i => ((mixed_projection_maps_locus_onto a d o).2.1 _ (w i)).2
     have e2 := L.up (fun i => (mixed_projection_maps_locus_onto a d (n i)).1) (fun i k => by
       simpa only [sub_sub_sub_cancel_right] using sub_mem (v i) (v k)) (f x (fun i => (m i).1) ▸ paired_point_mem_domain ((X x).2 m))
-    have hSumAddSumLe : ∑ i, MixedShimura2.hFinMod (l.1 ⊓ MixedShimura2.partner (x i).1 ⊓ o153732 g r) (x i).1 + ∑ i, B.E.hFinMod (ignoreExtra l ⊓ B.E.partner (B.flipFirstBlock (x i))) (B.flipFirstBlock (x i)) ≤
+    have hSumAddSumLe : ∑ i, MixedShimura2.hFinMod (l.1 ⊓ MixedShimura2.partner (x i).1 ⊓ blockKernel g r) (x i).1 + ∑ i, B.E.hFinMod (ignoreExtra l ⊓ B.E.partner (B.flipFirstBlock (x i))) (B.flipFirstBlock (x i)) ≤
         ∑ i, hFinMod (l ⊓ specialHull ⊥ (x i)) (x i) := by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun i _ => ?_

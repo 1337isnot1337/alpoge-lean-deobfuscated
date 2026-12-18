@@ -15,19 +15,19 @@ theorem uniform_group_laws_of_generation (h : HypGeneration) : MarkedChartFamily
   obtain ⟨_, ν, hν⟩ := exists_stable_model h hW hQ hg
   obtain ⟨_, ν, hν, ht⟩ := exists_stable_nonvanishing h hW ν hν
   obtain ⟨f, η, H⟩ := exists_good_chart_data h hW hd hC ν hν ht
-  obtain ⟨e, ind, sp, red, he⟩ := h.lattice K L W hW f H.translateWitt (combinedStageValue (2 • (principalDivisorOfFunction K f)⁻)) inferInstance
+  obtain ⟨e, ind, sp, red, he⟩ := h.lattice K L W hW f H.translateWitt (riemannRochSpace (2 • (principalDivisorOfFunction K f)⁻)) inferInstance
   have H' : ∀ b : Bool, GoodGeneratorData W Q d C (if b then f⁻¹ else f) (if b then η * f ^ 2 else η) := by
     rintro (_ | _)
     exacts [H, H.inv2 h hW hd hC]
   choose s hs cast_val_of_dvd using fun b => (H' b).exists_finite_good_chart_cover h hW hd hC
   let Δ : ChartFamily K L m := ⟨_, fun i => η * e i, f, η, s⟩
-  have h0 : ∀ y, InSubringSpan W.toSubring Δ.e y ↔ y ∈ combinedStageValue (16 • (C + ∑ j, point2 (Q j))) ∧ ∀ V ∈ residualTranscendenceLocus W f, y / η ∈ V.V := by
+  have h0 : ∀ y, InSubringSpan W.toSubring Δ.e y ↔ y ∈ riemannRochSpace (16 • (C + ∑ j, point2 (Q j))) ∧ ∀ V ∈ residualTranscendenceLocus W f, y / η ∈ V.V := by
     intro y
     obtain ⟨y, rfl⟩ : ∃ x, y = η * x := ⟨y / η, (mul_div_cancel₀ _ H.ne).symm⟩
     rw [H.mul_mem_iff_mem_twice_pole_divisor, mul_div_cancel_left₀ _ H.ne, ← he]
     refine exists_congr fun a => and_congr_right fun _ => ?_
     simp only [Δ, ← mul_smul_comm, ← Finset.mul_sum, mul_right_inj' H.ne]
-  have h1 : ∀ b y, InSubringSpan W.toSubring Δ.e y ↔ y ∈ combinedStageValue (16 • (C + ∑ j, point2 (Q j))) ∧
+  have h1 : ∀ b y, InSubringSpan W.toSubring Δ.e y ↔ y ∈ riemannRochSpace (16 • (C + ∑ j, point2 (Q j))) ∧
       ∀ V ∈ residualTranscendenceLocus W (Δ.φ b), y / Δ.u b ∈ V.V := by
     rintro (_ | _) y
     · exact h0 y

@@ -472,7 +472,7 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
           · exact hTs w μ hMapXiB i _ (hNatCastMemCs e' hOneLeE4))
       have hThetaBound18 := abs_aeval_pow_le_of_restriction w S (μ i) ν θ (fun α ρ l a => hS α ρ l a) hHomog
         (fun a => residueValue (x i) (𝓑.s a)) (hSetSpec6 _ hPowMemFamily)
-      have hValCoord : ∀ a, z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) = residueValue (x i) (𝓑.s a) := fun a => by
+      have hValCoord : ∀ a, z.val (coordinateValue P (.inr i) a) = residueValue (x i) (𝓑.s a) := fun a => by
         have h := hz.mem (.inr i) _ (hsx i a)
         simp only [Sum.elim_inr] at h
         exact h.2

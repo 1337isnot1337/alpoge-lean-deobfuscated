@@ -56,11 +56,11 @@ theorem map_mul_algebraMap2 (φ : B →ₗ[A] A) (X : Matrix μ ι B) (M : Matri
 end
 
 variable {n m : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {V N I : centralizerSet n K} {x y a b : Vec2 n K} {g ε ε' X : SquareMatrix n K}
-theorem compat_iff : x ∈ left_combined_of_linear_input L V ↔ ∀ b ∈ V, ad L K x *ᵥ b ∈ V := by
-  simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply]
+theorem compat_iff : x ∈ lieNormalizer L V ↔ ∀ b ∈ V, ad L K x *ᵥ b ∈ V := by
+  simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply]
   exact forall₂_congr fun b _ => by rw [ad_mul_vec_antisymm b, neg_mem_iff]
-theorem eq_top_iff2 : left_combined_of_linear_input L V = ⊤ ↔ ∀ x, ∀ b ∈ V, ad L K x *ᵥ b ∈ V := by simp only [Submodule.eq_top_iff', compat_iff]
-theorem idealizer_isLieSubalgebra : Lie.Sub L (left_combined_of_linear_input L V) := fun x u y v => compat_iff.2 fun b w => by
+theorem eq_top_iff2 : lieNormalizer L V = ⊤ ↔ ∀ x, ∀ b ∈ V, ad L K x *ᵥ b ∈ V := by simp only [Submodule.eq_top_iff', compat_iff]
+theorem idealizer_isLieSubalgebra : Lie.Sub L (lieNormalizer L V) := fun x u y v => compat_iff.2 fun b w => by
   rw [Lie.monoElt, ad_bracket_eq_commutator, sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
   exact sub_mem (compat_iff.1 u _ (compat_iff.1 v b w)) (compat_iff.1 v _ (compat_iff.1 u b w))
 theorem mem_range_idempotent_iff (i : ε * ε = ε) : x ∈ LinearMap.range ε.mulVecLin ↔ ε *ᵥ x = x :=
@@ -70,7 +70,7 @@ theorem mulVec_ad_comm (c : ε ∈ adCentralizer L K) (x y : Vec2 n K) : ε *ᵥ
 theorem ad_endo_mulVec_comm (c : ε ∈ adCentralizer L K) (x y : Vec2 n K) : ad L K (ε *ᵥ x) *ᵥ y = ad L K x *ᵥ ε *ᵥ y := by
   rw [ad_mulVec_of_mem c, ← mulVec_mulVec, mulVec_ad_comm c]
 theorem eq_range_of_le (c : ε ∈ adCentralizer L K) (i : ε * ε = ε) (h : SupportingConsequences L (LinearMap.range ε.mulVecLin)) (z : V ≠ ⊥)
-    (l : V ≤ LinearMap.range ε.mulVecLin) (k : ∀ x, ε *ᵥ x ∈ left_combined_of_linear_input L V) : V = LinearMap.range ε.mulVecLin :=
+    (l : V ≤ LinearMap.range ε.mulVecLin) (k : ∀ x, ε *ᵥ x ∈ lieNormalizer L V) : V = LinearMap.range ε.mulVecLin :=
   l.antisymm (h.2 ⟨z, eq_top_iff2.2 fun x b u => by
     have := compat_iff.1 (k x) b u
     rwa [ad_endo_mulVec_comm c, (mem_range_idempotent_iff i).1 (l u)] at this⟩ l)
@@ -109,7 +109,7 @@ theorem commute_of_commute_rational (k : ∀ ω ∈ adCentralizer L ℚ, g * hqM
   endo_mem_of_rat_generators (S := LinearMap.eqLocus (LinearMap.mulLeft K g) (LinearMap.mulRight K g)) k h
 theorem endo_preserves_of_rat_generators (k : ∀ ω ∈ adCentralizer L ℚ, ∀ v ∈ V, hqMem3 K ω *ᵥ v ∈ V) (h : X ∈ adCentralizer L K) : ∀ v ∈ V, X *ᵥ v ∈ V :=
   show X ∈ E.LevelThreeApproximation.SymplecticGrowth (V : Set _) V from endo_mem_of_rat_generators k h
-theorem mem_span_centralizer_of_ad_zero {D : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n K} (h : ∀ t ∈ U, ad D.L K (padicVal K t) *ᵥ y = 0) :
+theorem mem_span_centralizer_of_ad_zero {D : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n K} (h : ∀ t ∈ U, ad D.L K (padicVal K t) *ᵥ y = 0) :
     y ∈ Submodule.span K (padicVal K '' (D.lieCenter U : Set _)) := mem_span_iff_functionals.2 fun φ => mem_centralizer_iff2.2 fun t u => by
   rw [← map_linear_combination]
   have := h t u
@@ -117,7 +117,7 @@ theorem mem_span_centralizer_of_ad_zero {D : Datum2} {U : ShiftedBaseIndex D.n} 
   exact (congrArg (φ ∘ ·) this).trans (funext fun _ => φ.map_zero)
 variable {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L)
 include hIndexJ
-theorem consequence_of_common_and_shared (h : left_combined_of_linear_input L N = ⊤) : ∃ ε ∈ adCentralizer L K, ε * ε = ε ∧ LinearMap.range ε.mulVecLin = N := by
+theorem consequence_of_common_and_shared (h : lieNormalizer L N = ⊤) : ∃ ε ∈ adCentralizer L K, ε * ε = ε ∧ LinearMap.range ε.mulVecLin = N := by
   letI := LT.hModLoc L K; letI := LT.la L K
   haveI := LT.isKilling_of_period L K hIndexJ
   let N' : LieIdeal K (Vec2 n K) := ⟨N, fun {x b} u => eq_top_iff2.1 h x b u⟩
@@ -149,13 +149,13 @@ theorem idempotent_endo_scalar [IsAlgClosed K] (c : ε ∈ adCentralizer L K) (i
   rw [adCentralizer_mul_comm hIndexJ c u, ← mulVec_mulVec, smul_mulVec]
   exact End.mem_eigenspace_iff.1 (this.ge ⟨y, rfl⟩).2
 theorem eq_top_of_idempotent_ranges (h : ∀ ε ∈ adCentralizer L K, ε * ε = ε → SupportingConsequences L (LinearMap.range ε.mulVecLin) → ∀ x, ε *ᵥ x ∈ V) : V = ⊤ := by
-  let N : centralizerSet n K := sSup {W | left_combined_of_linear_input L W = ⊤ ∧ W ≤ V}
-  have n1 : left_combined_of_linear_input L N = ⊤ := eq_top_iff2.2 fun x => (sSup_le (a := N.comap (ad L K x).mulVecLin) fun W w b u =>
+  let N : centralizerSet n K := sSup {W | lieNormalizer L W = ⊤ ∧ W ≤ V}
+  have n1 : lieNormalizer L N = ⊤ := eq_top_iff2.2 fun x => (sSup_le (a := N.comap (ad L K x).mulVecLin) fun W w b u =>
     (le_sSup w : W ≤ N) (eq_top_iff2.1 w.1 x b u))
   obtain ⟨ε, c, i, r⟩ := consequence_of_common_and_shared hIndexJ n1
   by_cases z : LinearMap.ker ε.mulVecLin = ⊥
   · exact top_le_iff.1 ((r.symm.trans (LinearMap.ker_eq_bot_iff_range_eq_top.1 z)).ge.trans (sSup_le fun _ w => w.2))
-  obtain ⟨M, l, m⟩ := exists_minimal_le_of_wellFoundedLT (fun V : centralizerSet n K => V ≠ ⊥ ∧ left_combined_of_linear_input L V = ⊤) _ ⟨z, eq_top_iff2.2 fun x b
+  obtain ⟨M, l, m⟩ := exists_minimal_le_of_wellFoundedLT (fun V : centralizerSet n K => V ≠ ⊥ ∧ lieNormalizer L V = ⊤) _ ⟨z, eq_top_iff2.2 fun x b
     (u : ε *ᵥ b = 0) => show ε *ᵥ _ = 0 by rw [mulVec_ad_comm c, u, mulVec_zero]⟩
   obtain ⟨ε', c', i', r'⟩ := consequence_of_common_and_shared hIndexJ m.1.2
   have : M ≤ N := le_sSup ⟨m.1.2, r' ▸ fun _ ⟨x, e⟩ => e ▸ h ε' c' i' (r' ▸ m) x⟩
@@ -194,7 +194,7 @@ theorem span_commuting_semisimple {E : Type} [AddCommGroup E] [Module K E] [Fini
   | zero => exact End.isSemisimple_zero
   | add a b u v p q => exact p.add_of_commute (c1 a u b v) q
   | smul t a _ p => exact End.IsSemisimple_smul t p
-theorem minpoly_separable_of_torus_conj {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} (p : D.IsAdmissibleExtension 𝔱 x) (c : D.lieCenter 𝔱 = 𝔱) {W : SquareMatrix D.n K} (w : Lie.isAutomorphismMatrix D.L W)
+theorem minpoly_separable_of_torus_conj {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} (p : D.IsAdmissibleExtension 𝔱 x) (c : D.lieCenter 𝔱 = 𝔱) {W : SquareMatrix D.n K} (w : Lie.isAutomorphismMatrix D.L W)
     {a : Vec2 D.n K} (m : W⁻¹ *ᵥ a ∈ Submodule.span K (padicVal K '' (𝔱 : Set _))) : (minpoly K (ad D.L K a)).Separable := by
   have i := mul_nonsing_inv W ((isUnit_iff_isUnit_det W).1 w.1)
   have s : End.IsSemisimple (toLinAlgEquiv' (ad D.L K (W⁻¹ *ᵥ a))) := by

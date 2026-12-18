@@ -53,7 +53,7 @@ theorem size2 (hDerivMem19 : ∀ a ∈ O, δ a ∈ O) {η ρ S : K} (e : η ∈ 
     simp only [smul_eq_mul]
     field_simp
   exact this ▸ mul_mem e (add_mem (mul_mem s t) (mul_mem (mul_mem e r) (hDerivMem19 _ s)))
-theorem exists_pow_mul_unit_of_val_bounds {π : K} (u : Uniform2 O π) (N : ℕ) : ∀ f : K, O.valuation π ^ N ≤ O.valuation f → O.valuation f ≤ 1 → ∃ (a : ℕ) (ε : K), O.valuation ε = 1 ∧ f = π ^ a * ε := by
+theorem exists_pow_mul_unit_of_val_bounds {π : K} (u : IsValuationUniformizer O π) (N : ℕ) : ∀ f : K, O.valuation π ^ N ≤ O.valuation f → O.valuation f ≤ 1 → ∃ (a : ℕ) (ε : K), O.valuation ε = 1 ∧ f = π ^ a * ε := by
   induction N with
   | zero => exact fun f p q => ⟨0, f, q.antisymm (by simpa using p), by simp⟩
   | succ N ih =>
@@ -63,7 +63,7 @@ theorem exists_pow_mul_unit_of_val_bounds {π : K} (u : Uniform2 O π) (N : ℕ)
     have v : 0 < O.valuation π := (Valuation.pos_iff _).2 u.1
     obtain ⟨a, ε, e, h⟩ := ih (f / π) (by rw [map_div₀, le_div_iff₀ v, ← pow_succ]; exact p) (by rw [map_div₀, div_le_one₀ v]; exact u.2.2 f q)
     exact ⟨a + 1, ε, e, by rw [pow_succ, mul_right_comm, ← h, div_mul_cancel₀ _ u.1]⟩
-theorem drop [CharZero k] (o : Over k O) (hDerivMem19 : ∀ a ∈ O, δ a ∈ O) {π f : K} (u : Uniform2 O π) (d : δ π = 1) {N : ℕ} (p : O.valuation π ^ (N + 1) ≤ O.valuation f) (q : O.valuation f < 1) :
+theorem drop [CharZero k] (o : Over k O) (hDerivMem19 : ∀ a ∈ O, δ a ∈ O) {π f : K} (u : IsValuationUniformizer O π) (d : δ π = 1) {N : ℕ} (p : O.valuation π ^ (N + 1) ≤ O.valuation f) (q : O.valuation f < 1) :
     O.valuation π ^ N ≤ O.valuation (δ f) := by
   obtain ⟨a, ε, e, rfl⟩ := exists_pow_mul_unit_of_val_bounds u _ f p q.le
   rcases a with _ | a
@@ -98,32 +98,32 @@ theorem update_transcendence_coordinate {u : σ → K} (du : ∀ a b, D a (u b) 
     · simp [h, du, Matrix.one_apply]
   rw [map_log_jacobian_det, this, ← Matrix.cramer_apply, Matrix.cramer_one]
   rfl
-theorem logJacobian_ne_zero_and_exists_derivation [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (shiftDerivation : DerivationIntegralityExtends) {z u : σ → K} {i : σ} (f : hFLe3 z D) (d : IsValuationAdaptedBasis k O u i) (p : Uniform2 O (u i)) :
-    map_log_jacobian_det D u ≠ 0 ∧ ∃ D', hFLe3 (k := k) u D' ∧ (∀ h, map_log_jacobian_det D h = map_log_jacobian_det D u * map_log_jacobian_det D' h) ∧ ∀ a, ∀ y ∈ O, D' a y ∈ O := by
-  obtain ⟨⟨D', f', -⟩, h⟩ := left_supplement_of_base k K f.fg σ u d.1
+theorem logJacobian_ne_zero_and_exists_derivation [CharZero k] (hDualDerivations : DualDerivationsAndJacobianChange) (shiftDerivation : DerivationIntegralityExtends) {z u : σ → K} {i : σ} (f : TranscendenceBasisWithDualDerivations z D) (d : IsValuationAdaptedBasis k O u i) (p : IsValuationUniformizer O (u i)) :
+    map_log_jacobian_det D u ≠ 0 ∧ ∃ D', TranscendenceBasisWithDualDerivations (k := k) u D' ∧ (∀ h, map_log_jacobian_det D h = map_log_jacobian_det D u * map_log_jacobian_det D' h) ∧ ∀ a, ∀ y ∈ O, D' a y ∈ O := by
+  obtain ⟨⟨D', f', -⟩, h⟩ := hDualDerivations k K f.fg σ u d.1
   refine ⟨(h z D f).1, D', f', (h z D f).2 D' f', fun a y m => shiftDerivation k K f.fg σ O u i ((D' a).restrictScalars ℤ) d p ?_ y trivial m⟩
   rintro _ (⟨c, rfl⟩ | ⟨b, rfl⟩) -
   · exact (show D' a (algebraMap k K c) = 0 from (D' a).map_algebraMap c).symm ▸ O.zero_mem
   · refine (show D' a (u b) = _ from f'.dual a b).symm ▸ ?_
     split_ifs
     exacts [O.one_mem, O.zero_mem]
-theorem jacobian_update_formula [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (dichotomy3 : jacobianBoundOrAdaptedBasis) (shiftDerivation : DerivationIntegralityExtends) (coordBounds : localJacobianBoundProperties) {ι : Type} [Fintype ι] {z y u : σ → K} (f : hFLe3 z D) {x : ι → K} {b : ι} (hbNeZero7 : x b ≠ 0) {i : σ}
+theorem jacobian_update_formula [CharZero k] (hDualDerivations : DualDerivationsAndJacobianChange) (dichotomy3 : jacobianBoundOrAdaptedBasis) (shiftDerivation : DerivationIntegralityExtends) (coordBounds : localJacobianBoundProperties) {ι : Type} [Fintype ι] {z y u : σ → K} (f : TranscendenceBasisWithDualDerivations z D) {x : ι → K} {b : ι} (hbNeZero7 : x b ≠ 0) {i : σ}
     (hy : ∀ j, y j ∈ range fun l => x l / x b) (hu : ∀ j ≠ i, u j ∈ range fun l => x l / x b) (hJacNeZero2 : map_log_jacobian_det D y ≠ 0) {m c : ℕ} {g : K} (hTagged3 : TaggedIndex D m (fun O => ht x O ^ c) g) :
     TaggedIndex D (m + 2) (fun O => ht x O ^ (c + 4 * Fintype.card σ)) (g * (x b ^ (2 * Fintype.card σ) * map_log_jacobian_det D y) ^ 2) ∧ TaggedIndex D (m + 2) (fun O => ht x O ^ (c + 4 * Fintype.card σ))
       (x b ^ (c + 4 * Fintype.card σ) * map_log_jacobian_det D y ^ (m + 1) * map_log_jacobian_det D (Function.update u i (g / (x b ^ c * map_log_jacobian_det D y ^ m)))) := by
   refine forall_and.1 fun O => imp_and.1 fun o => ?_
   rcases dichotomy3 k K f.fg σ z D f O o with t | ⟨v, j, d, p⟩
-  · have : ∀ a, FieldInequalityAt D O (m + 2) a (ht x O ^ (c + 4 * Fintype.card σ)) := fun a => by
+  · have : ∀ a, HasLogJacobianValuationBound D O (m + 2) a (ht x O ^ (c + 4 * Fintype.card σ)) := fun a => by
       have := ((t 1).pow (m + 1)).mul (t a)
       simp only [one_pow, one_mul, mul_one] at this
       exact this.mono (one_le_pow_of_one_le' (one_le_height7 _ _) _)
     exact ⟨this _, this _⟩
-  obtain ⟨hD, D', -, ch, hDerivMem19⟩ := logJacobian_ne_zero_and_exists_derivation left_supplement_of_base shiftDerivation f d p
+  obtain ⟨hD, D', -, ch, hDerivMem19⟩ := logJacobian_ne_zero_and_exists_derivation hDualDerivations shiftDerivation f d p
   have hKey := fun m g γ => (coordBounds k K f.fg σ z D f O o).2.1 v j m g γ d p
   obtain ⟨X, -, hXNe, hX⟩ := exists_mem_valuation_eq_height x O
   have hValPos : 0 < O.valuation X := (Valuation.pos_iff _).2 hXNe
   have hDivMem : ∀ l, x l / X ∈ O := fun l => (O.valuation_le_one_iff _).1 (by rw [map_div₀, div_le_one₀ hValPos, hX]; exact valuation_le_inv_height _ _ l)
-  have key : ∀ m c g, FieldInequalityAt D O m g (ht x O ^ c) ↔ g / (X ^ c * map_log_jacobian_det D v ^ m) ∈ O := fun m c g => by
+  have key : ∀ m c g, HasLogJacobianValuationBound D O m g (ht x O ^ c) ↔ g / (X ^ c * map_log_jacobian_det D v ^ m) ∈ O := fun m c g => by
     rw [hKey, ← O.valuation_le_one_iff, map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 (mul_ne_zero (pow_ne_zero _ hXNe) (pow_ne_zero _ hD))), map_mul, map_pow, map_pow, hX]
   obtain ⟨η, hη⟩ : ∃ η, η = x b / X := ⟨_, rfl⟩
   have hEtaNe : η ≠ 0 := hη ▸ div_ne_zero hbNeZero7 hXNe

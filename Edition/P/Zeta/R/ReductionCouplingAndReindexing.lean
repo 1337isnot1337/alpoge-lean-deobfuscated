@@ -1,7 +1,8 @@
 /- Reading edition
-Constructs reductions of nondegenerate residue families to smaller moduli that stay
-independent of side data and rarely disagree with the integer reduction, plus reindexing,
-swapping and dropping lemmas for approximation predicates.
+Constructs reductions of uniform residue families to smaller moduli that stay
+independent of side data and rarely disagree with the integer reduction, plus
+reindexing, swapping and dropping lemmas for approximation predicates. Names
+with nondegenerate in this module state the uniformity predicate Uniform2.
 -/
 
 module
@@ -44,8 +45,8 @@ theorem exists_reduction_close_indep {ι : Type} [Fintype ι] [DecidableEq ι] {
     ∃ E : ι → SampleDomain → ZMod m, Uniform2 (fun o k => E k o) ∧
       Indep (fun o => ((fun k => X k o), (fun k => E k o))) Z ∧
       ∀ k, prob (fun o => E k o ≠ project2 m (lift2 (X k)) o) ≤ (m : ℝ) / q k := by
-  obtain ⟨E, Q, hENondeg2, hind, hpr⟩ := ZeroEstimates.exists_independent_residue_decoder hX hDataZ hXZ hm
-  refine ⟨E, nondeg_of_pair_nondeg hENondeg2, hind.mono (fun o o' h => ?_) (fun _ _ h => h),
+  obtain ⟨E, Q, hEPairUniform, hind, hpr⟩ := ZeroEstimates.exists_independent_residue_decoder hX hDataZ hXZ hm
+  refine ⟨E, nondeg_of_pair_nondeg hEPairUniform, hind.mono (fun o o' h => ?_) (fun _ _ h => h),
     fun k => lift_mismatch_le_of_mod (Q := fun o => ((Q k o : ℕ))) (hpr k)⟩
   simp only [Prod.mk.injEq] at h ⊢
   exact ⟨h.1, h.2.1⟩
@@ -71,23 +72,23 @@ theorem exists_indep_conjugates_near_residues (w : Setup2 L) {ν : Type} [Fintyp
   have hCoordNondeg : Uniform2 fun o k => coordX k o := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_comp_equiv hX e
   have hFamilyIndepZ : Indep (fun o k => coordX k o) Z :=
     hXZ.mono (fun o o' h => by funext k; exact congrFun (congrFun h k.1) k.2) fun _ _ h => h
-  obtain ⟨events, hENondeg, hEIndep, hPair⟩ := exists_reduction_close_indep (q := coordModulus) (X := coordX) hCoordNondeg hDataZ hFamilyIndepZ (m := m)
+  obtain ⟨reducedResidues, hENondeg, hEIndep, hPair⟩ := exists_reduction_close_indep (q := coordModulus) (X := coordX) hCoordNondeg hDataZ hFamilyIndepZ (m := m)
     (fun k => hPQ.trans (hQ k.1))
   let e' : ((k : ν × w.D) → ZMod m) ≃ (ν → ResidueVector w.D m) :=
     { toFun := fun y α j => y (α, j)
       invFun := fun x k => x k.1 k.2
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  let Y : SampleDomain → ν → ResidueVector w.D m := fun o => e' fun k => events k o
+  let Y : SampleDomain → ν → ResidueVector w.D m := fun o => e' fun k => reducedResidues k o
   have hY : Uniform2 Y := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_comp_equiv hENondeg e'
   let reductionMap : (L ≃ₐ[ℚ] L) → 𝓞 L →+* ZMod m := fun τ' =>
     (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ')
-  have hb : Function.Bijective (evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap) := w.conjugate_reduction_bijective hP n
-  refine ⟨fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (Y o i.1) i.2, ⟨?_, fun α τ' => ?_⟩, ?_⟩
-  · convert nondegenerate_frame_of_bijective (w.right_independent_of_basis_change 1) reductionMap hb hY
+  have hb : Function.Bijective (evalBasisCoords (w.galoisConjugateBasis 1) reductionMap) := w.conjugate_reduction_bijective hP n
+  refine ⟨fun i o => evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (Y o i.1) i.2, ⟨?_, fun α τ' => ?_⟩, ?_⟩
+  · convert nondegenerate_frame_of_bijective (w.galoisConjugateBasis 1) reductionMap hb hY
   · have hrd : ∀ a, w.evalOrZero P n a = w.reduction_exists P hP n a := fun a => by rw [Setup2.evalOrZero, dif_pos hP]; rfl
-    have hsub : ∀ o, evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (Y o α) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o) →
-        ∃ j : w.D, events (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o := by
+    have hsub : ∀ o, evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (Y o α) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o) →
+        ∃ j : w.D, reducedResidues (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o := by
       intro o ho
       by_contra hc
       push_neg at hc
@@ -100,23 +101,23 @@ theorem exists_indep_conjugates_near_residues (w : Setup2 L) {ν : Type} [Fintyp
         Finset.smul_sum, map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [smul_comm τ' (((X α o j).val : ℤ)), map_zsmul, zsmul_eq_mul]
-    calc prob (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (Y o α) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o))
-        ≤ prob (fun o => ∃ j : w.D, events (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o) :=
+    calc prob (fun o => evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (Y o α) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o))
+        ≤ prob (fun o => ∃ j : w.D, reducedResidues (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o) :=
           measureReal_mono (fun o ho => hsub o ho)
-      _ ≤ ∑ j : w.D, prob (fun o => events (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o) :=
+      _ ≤ ∑ j : w.D, prob (fun o => reducedResidues (α, j) o ≠ project2 m (AuxiliaryTheory.PrimeCoordinates.lift2 (coordX (α, j))) o) :=
           ConjugateApproximation.prob_exists_finset_le_sum _
       _ ≤ ∑ _j : w.D, ((m : ℕ) : ℝ) / Q := by
           refine Finset.sum_le_sum fun j _ => (hPair (α, j)).trans ?_
-          have hQPos15 : (0 : ℝ) < Q := by
+          have hQPos : (0 : ℝ) < Q := by
             have : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
             exact_mod_cast this.trans_le hPQ
-          exact div_le_div_of_nonneg_left (Nat.cast_nonneg _) hQPos15 (by exact_mod_cast hQ α)
+          exact div_le_div_of_nonneg_left (Nat.cast_nonneg _) hQPos (by exact_mod_cast hQ α)
       _ = (Fintype.card w.D : ℝ) * ((P : ℕ) ^ n : ℕ) / Q := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_div_assoc]
   · refine hEIndep.mono (fun o o' h => ?_) fun _ _ h => h
     simp only [Prod.mk.injEq] at h ⊢
     refine ⟨funext fun α => funext fun j => congrFun h.1 (α, j), funext fun i => ?_⟩
-    show evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (e' (fun k => events k o) i.1) i.2 = evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (e' (fun k => events k o') i.1) i.2
+    show evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (e' (fun k => reducedResidues k o) i.1) i.2 = evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (e' (fun k => reducedResidues k o') i.1) i.2
     rw [h.2]
 
 theorem shiftChain_reindex {w : Setup2 L} {ω : PrimeWeights2} {S : ℝ} {n : ℕ} {ι κ : Type} [Fintype ι] [DecidableEq ι]
@@ -185,7 +186,7 @@ theorem HasUniformApprox.drop {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (h
     (hs : HasUniformProfileBounds ω S n fun P (i : (σ ⊕ σ') × (L ≃ₐ[ℚ] L)) =>
       Sum.elim (fun α => a P (α, i.2)) (fun α => a' P (α, i.2)) i.1)
     {q : σ → ℕ} {q' : σ' → ℕ} [∀ α, NeZero (q α)] [∀ α, NeZero (q' α)] (hq : w.SizeParams ω S n (Sum.elim q q'))
-    (hEventually17 : ∀ γ, ∀ P ∈ ω.S, (Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20 ≤ Sum.elim q q' γ)
+    (hModulusBound : ∀ γ, ∀ P ∈ ω.S, (Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20 ≤ Sum.elim q q' γ)
     {B e : ℝ} (hB : B ≤ 4 * G) (he : e ≤ 3)
     (h : HasUniformApprox w ω S n (fun P i => Sum.elim (fun α => a P (α, i.2)) (fun α => a' P (α, i.2)) i.1)
       (Sum.elim q q') B e) :
@@ -225,27 +226,27 @@ theorem HasUniformApprox.drop {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (h
     funext P i; rcases i with ⟨α, τ⟩ | ⟨α, τ⟩ <;> rfl
   have e2 : Sum.elim (scaledComponent w X) (scaledComponent w Y') = scaledComponent w combinedMap ∘ eq.symm := by
     funext i; rcases i with ⟨α, τ⟩ | ⟨α, τ⟩ <;> rfl
-  have hCombinedShift : w.HasWeightedApprox ω S n (fun P => Sum.elim (a P) (a' P)) (Sum.elim (scaledComponent w X) (scaledComponent w Y')) B e := by
+  have hCombinedApprox : w.HasWeightedApprox ω S n (fun P => Sum.elim (a P) (a' P)) (Sum.elim (scaledComponent w X) (scaledComponent w Y')) B e := by
     rw [e1, e2]; exact Setup2.HasWeightedApprox.reindex3 hs (h combinedMap (by convert hU)) eq
   have htJ : w.ShiftChainCondition ω S n (fun P => Sum.elim (a P) (a' P)) (Sum.elim (scaledComponent w X) (scaledComponent w Y')) := by
     rw [e1, e2]
-    exact ReductionCoupling.shiftChain_reindex (ProfileSplitting.shift_chain_of_modulus_bounds hS1 hreg.2.1 hs hPPowLeModulus hEventually17 (by convert hU)) eq
+    exact ReductionCoupling.shiftChain_reindex (ProfileSplitting.shift_chain_of_modulus_bounds hS1 hreg.2.1 hs hPPowLeModulus hModulusBound (by convert hU)) eq
   have htA : w.ShiftChainCondition ω S n a (scaledComponent w X) :=
-    ProfileSplitting.shift_chain_of_modulus_bounds hS1 hreg.2.1 hLeftConditions (fun α => hPPowLeModulus (Sum.inl α)) (fun α => hEventually17 (Sum.inl α)) hX
-  refine Setup2.HasWeightedApprox.drop hreg htJ htA ?_ hB he hCombinedShift
+    ProfileSplitting.shift_chain_of_modulus_bounds hS1 hreg.2.1 hLeftConditions (fun α => hPPowLeModulus (Sum.inl α)) (fun α => hModulusBound (Sum.inl α)) hX
+  refine Setup2.HasWeightedApprox.drop hreg htJ htA ?_ hB he hCombinedApprox
   intro P hP
   have hSp : P ∈ w.SubFamily := hreg.2.1 (Finset.mem_coe.2 hP)
-  set Q : ℕ := max ((P : ℕ) ^ n) ⌈(Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20⌉₊ with hQEq5
+  set Q : ℕ := max ((P : ℕ) ^ n) ⌈(Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20⌉₊ with hQEq
   have hPQ : (P : ℕ) ^ n ≤ Q := le_max_left _ _
-  have hQ : ∀ γ, Q ≤ Sum.elim q q' γ := fun γ => max_le (hPPowLeModulus γ P hP) (Nat.ceil_le.2 (hEventually17 γ P hP))
-  have hQPos15 : (0 : ℝ) < Q := by
+  have hQ : ∀ γ, Q ≤ Sum.elim q q' γ := fun γ => max_le (hPPowLeModulus γ P hP) (Nat.ceil_le.2 (hModulusBound γ P hP))
+  have hQPos : (0 : ℝ) < Q := by
     have : 0 < (P : ℕ) ^ n := pow_pos P.2.pos n
     exact_mod_cast lt_of_lt_of_le this hPQ
   have hceil : ⌈(Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20⌉₊ ≤ Q := le_max_right _ _
   have hCardPPowSPowLeQ : (Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20 ≤ Q :=
     (Nat.le_ceil _).trans (by exact_mod_cast hceil)
   have hCardPPowDivQLe : (Fintype.card w.D : ℝ) * (((P : ℕ) ^ n : ℕ) : ℝ) / Q ≤ tau2 S := by
-    rw [div_le_iff₀ hQPos15, ZeroEstimates.tau2, inv_pow]
+    rw [div_le_iff₀ hQPos, ZeroEstimates.tau2, inv_pow]
     have hSPowTwentyPos : (0 : ℝ) < S ^ 20 := by positivity
     push_cast
     calc (Fintype.card w.D : ℝ) * ((P : ℝ) ^ n)
@@ -267,7 +268,7 @@ theorem HasUniformApprox.drop {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (h
     rw [Prod.mk.injEq]
     refine ⟨funext fun i => ?_, h.2⟩
     have hx : X i.1 o = X i.1 o' := congrFun h.1 i.1
-    show i.2 • lift2 (w.right_independent_of_basis_change 1) (X i.1 o) = i.2 • lift2 (w.right_independent_of_basis_change 1) (X i.1 o')
+    show i.2 • lift2 (w.galoisConjugateBasis 1) (X i.1 o) = i.2 • lift2 (w.galoisConjugateBasis 1) (X i.1 o')
     rw [hx]
 
 end ZetaTheory.GridApproximation

@@ -19,7 +19,7 @@ public import P.Auxiliary.C.ConeMetricInnerProductLemmas
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 namespace PrincipalDiagonalBaseOfTeichmullerShears
 variable {p : ℕ} [Fact p.Prime]
 

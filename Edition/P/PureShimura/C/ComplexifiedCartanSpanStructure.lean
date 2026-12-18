@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.M
 open Matrix PureShimura2.L PureShimura2.Lie PureShimura2.LT PureShimura2.LT.A Complex
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℂ}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℂ}
 
 theorem finiteness_branch_of_auxiliary_results (y : Vec2 D.n ℂ) : B D.L (permutationTags D.y₀) (B D.L (permutationTags D.y₀) (B D.L (permutationTags D.y₀) y)) = -B D.L (permutationTags D.y₀) y := by
   simpa only [pow_three, ← mulVec_mulVec, neg_mulVec, bracket_apply] using congrArg (· *ᵥ y) (ad_complex_cube D.mem)
@@ -84,7 +84,7 @@ theorem span_real_image_eq_complexSpan : Submodule.span ℂ (permutationTags '' 
 theorem complexSpan_galois_stable (σ : IsIntegralAutomorph) (m : x ∈ degreeBlock 𝔱) : S σ x ∈ degreeBlock 𝔱 :=
   mem_rationalSpan_iff_forall_functional.2 fun φ => mem_rationalSpan_iff_forall_functional.1 m (φ.comp σ.toRingHom.toRatAlgHom.toLinearMap)
 section
-variable (b : normProduct.ContainsSpecialLinear2 D D.y₀ 𝔱)
+variable (b : normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱)
 include b
 theorem complexSpan_bracket_eq_zero : ∀ x ∈ degreeBlock 𝔱, ∀ y ∈ degreeBlock 𝔱, B D.L x y = 0 := fun _ a y m => degreeBlock_le2 (W := LinearMap.ker ((B D.L).flip y))
   (fun t k => degreeBlock_le2 (W := LinearMap.ker (B D.L (hLowBound3 _ t))) (fun u l => (ratToComplex_ad_mulVec t u).symm.trans (by

@@ -56,7 +56,7 @@ import P.PureShimura.C.ComponentBoundsFromLifting
 import P.PureShimura.C.ConductorBoundAssembly
 
 set_option autoImplicit false
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open HasBoundedProjectiveCoords AdelicCongruence
 
 theorem level_bound_algebraic_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [PureShimuraBounds2.X.hzPrimeBound] (ty : GeometricPointStabilizers.TorusDecompositionFacts) (el : GeometricPointStabilizers.T.uniformPointStabilizerBound) (exists_fourth_roots : T.fixedPointOrbitBound) (approximate_nilpotent_ad_exp : E.ArithmeticElementsLiftToSiegel) (minLie : F.MinimalLieDomainProperties) (aut : Siegel2.F.domainAutomorphismProperties)
@@ -76,4 +76,4 @@ theorem level_bound_algebraic_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBo
     (local_spec_transfer ap) (cell_orbit_bound_core exists_fourth_roots ap) AdelicCongruence.set EquivariantBasisChanges.bounded_index_preimage_holds (ModularImageIndex.modularImageFiniteIndex_holds HasTaggedMatrixLimit.ultralimitFiltration (CellAssignment.deep_congruence_of_lifting hAux reduction_extension_holds) congruence_cover_count reduction_extension_holds arithmetic_group_properties_hold divisor_count_bounds_core)
     (ModelTransition.modelTransitionBounds_holds (Instances3.integral_entry_bound_holds main_statement_of_inputs4 (Instances3.traceProjectionValuationBound_holds main_statement_of_inputs4 sp hAux) transcendental_ratio_disc_variation rational_norm_bound_holds structure_properties) (ShiftedBaseIndex.bounded_subdatum_reduction_of_count unit_modulus_count_bound_core structure_properties) (ShiftedBaseIndex.frobeniusProjectiveFiltration_of_core sp rational_norm_bound_holds main_statement_of_inputs4 structure_properties) Bounds22.theta_analytic_continuation arithmetic_group_properties_hold
       reduction_extension_holds (local_spec_transfer ap)) divisor_count_bounds_core
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

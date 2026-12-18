@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs chains with a fresh final coordinate and iterates an energy improvement under
-explicit numerical bounds to obtain an approximate fixed point.
+Given the prime and scale bounds, initial chain transfer and energy step, iterates
+over chains with a fresh last coordinate to find an approximate fixed point.
 -/
 
 import P.Arithmetic.P.PreliminaryLevelApproximationFramework
@@ -11,58 +11,58 @@ open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow)
+open ArithmeticCore.Scales (ScaleConfig scaleParam etaOfScale invScaleParamPow)
 
 section AuxiliaryProperties
 variable {n : ℕ} {q : ℕ → ℕ}
 
-private theorem digitIndex_ne_of_modulus_ne {q q' l l' : ℕ} (h : 2 ≤ q) (h' : 2 ≤ q') (hNonzero : q ≠ q') : digitIndex q l ≠ digitIndex q' l' := fun e => by
+private theorem digitIndex_ne_of_modulus_ne {q q' l l' : ℕ} (h : 2 ≤ q) (h' : 2 ≤ q') (hqNe : q ≠ q') : digitIndex q l ≠ digitIndex q' l' := fun e => by
   have := congrArg Prod.fst e
   simp only [digitIndex] at this
   omega
 
-private def chainOfIndices (hq : ∀ i, 2 ≤ q i) (hNonzero : ∀ i < n, q i ≠ q (i + 1)) (idx : ℕ → ℕ) : ImportedChain n q where
+private def chainOfIndices (hq : ∀ i, 2 ≤ q i) (hqStepNe : ∀ i < n, q i ≠ q (i + 1)) (idx : ℕ → ℕ) : BoxChain n q where
   idx := idx
-  box i := Classical.choose (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
-  top_and_neg_decomposition i := Classical.choose_spec (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
+  box i := Classical.choose (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hqStepNe i i.2)))
+  box_endpoints i := Classical.choose_spec (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hqStepNe i i.2)))
 
-private theorem exists_chain_fresh_last_name (hq : ∀ i, 2 ≤ q i) (hNonzero : ∀ i < n, q i ≠ q (i + 1)) (c : ImportedChain n q) (I : Finset CoordSlot) :
-    ∃ c' : ImportedChain n q, (∀ i < n, c'.idx i = c.idx i) ∧ c'.name n ∉ I := by
+private theorem exists_chain_fresh_last_name (hq : ∀ i, 2 ≤ q i) (hqStepNe : ∀ i < n, q i ≠ q (i + 1)) (c : BoxChain n q) (I : Finset CoordSlot) :
+    ∃ c' : BoxChain n q, (∀ i < n, c'.idx i = c.idx i) ∧ c'.name n ∉ I := by
   obtain ⟨l, hl⟩ := exists_coord_index_outside (q n) I
-  refine ⟨chainOfIndices hq hNonzero fun i => if i < n then c.idx i else l, fun i hi => by simp [chainOfIndices, hi], ?_⟩
-  simpa [ImportedChain.name, chainOfIndices] using hl
+  refine ⟨chainOfIndices hq hqStepNe fun i => if i < n then c.idx i else l, fun i hi => by simp [chainOfIndices, hi], ?_⟩
+  simpa [BoxChain.name, chainOfIndices] using hl
 
-private theorem chain_coords_determinedBy_restriction {c : ImportedChain n q} {I : Finset CoordSlot} (h : ∀ i < n, c.name i ∈ I) :
+private theorem chain_coords_determinedBy_restriction {c : BoxChain n q} {I : Finset CoordSlot} (h : ∀ i < n, c.name i ∈ I) :
     determinedBy (fun ω (i : Fin n) => c.X i ω) (restrictTo I) := fun ω ω' e => funext fun i => by
   have : ω (c.name i) = ω' (c.name i) := congrFun e ⟨c.name i, h i i.2⟩
-  simp only [ImportedChain.X, coord2, ImportedChain.name] at this ⊢
+  simp only [BoxChain.X, coord2, BoxChain.name] at this ⊢
   rw [this]
 end AuxiliaryProperties
 
 section SumProduct3
-variable [logT] {A : ArithmeticModel} {d : DegreeTheory A} {n a : ℕ} {s : Sc} {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {T : PairedLevelSystems a 𝒮}
-  {c c' : ImportedChain n (size n s)} {I : Finset CoordSlot} {u : A.M.F} {uo : ∀ p, (𝒮 p).W.M.F} {R B ς e δ : ℝ}
+variable [ScaleConfig] {A : ArithmeticModel} {d : DegreeTheory A} {n a : ℕ} {s : Sc} {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {T : PairedLevelSystems a 𝒮}
+  {c c' : BoxChain n (size n s)} {I : Finset CoordSlot} {u : A.M.F} {uo : ∀ p, (𝒮 p).W.M.F} {R B ς e δ : ℝ}
 
-private theorem sum_product_state_mono (h : SumProductState d T c I u uo R B ς e δ) {R' B' largerSigma e' δ' : ℝ} (hR : R ≤ R') (hB : B ≤ B')
-    (hSigmaLe : ς ≤ largerSigma) (he : e ≤ e') (hδ : δ ≤ δ') : SumProductState d T c I u uo R' B' largerSigma e' δ' :=
+private theorem sum_product_state_mono (h : ChainApproxState d T c I u uo R B ς e δ) {R' B' largerSigma e' δ' : ℝ} (hR : R ≤ R') (hB : B ≤ B')
+    (hSigmaLe : ς ≤ largerSigma) (he : e ≤ e') (hδ : δ ≤ δ') : ChainApproxState d T c I u uo R' B' largerSigma e' δ' :=
   ⟨h.rat.mono hR hB, h.mem, h.fix, h.good.mono hSigmaLe fun _ hp => ⟨hp.1.trans he, fun E hE hI => (hp.2 E hE hI).trans hδ⟩⟩
 
-private theorem sumProductState_congr_indices (h : SumProductState d T c I u uo R B ς e δ) (hc : ∀ i < n, c'.idx i = c.idx i) :
-    SumProductState d T c' I u uo R B ς e δ := by
+private theorem sumProductState_congr_indices (h : ChainApproxState d T c I u uo R B ς e δ) (hc : ∀ i < n, c'.idx i = c.idx i) :
+    ChainApproxState d T c' I u uo R B ς e δ := by
   obtain ⟨rat, mem, fix, good⟩ := h
   refine ⟨rat, fun i hi => ?_, fix, good.mono le_rfl fun p hp => ⟨hp.1, fun E hE hI => ?_⟩⟩
-  · simpa only [ImportedChain.name, hc i hi] using mem i hi
+  · simpa only [BoxChain.name, hc i hi] using mem i hi
   · have key : (fun ω (i : Fin n) => E ω i + project2 _ (lift2 (c'.X i)) ω) = fun ω i => E ω i + project2 _ (lift2 (c.X i)) ω := by
       funext ω i
-      simp only [ImportedChain.X, hc i i.2]
+      simp only [BoxChain.X, hc i i.2]
     have := hp.2 E hE hI
     rw [← key] at this
     exact this
 
 private def iterationState (d : DegreeTheory A) (T : PairedLevelSystems a 𝒮) (k : ℕ) : Prop :=
-  ∃ (c : ImportedChain n (size n s)) (I : Finset CoordSlot) (u : A.M.F) (uo : ∀ p, (𝒮 p).W.M.F),
-    SumProductState d T c I u uo (s.lam * encoding_of_combined_input s ^ 2 + 4 * k) (s.lam ^ 2 + k * s.lam ^ 4) (2 * k * s.invLambdaPow 3) (1 + 5 * k) (2 * k) ∧
-    c.name n ∉ I ∧ norm2 u ^ 2 + k * (tau2 n a s ^ 2 / 2) ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2
+  ∃ (c : BoxChain n (size n s)) (I : Finset CoordSlot) (u : A.M.F) (uo : ∀ p, (𝒮 p).W.M.F),
+    ChainApproxState d T c I u uo (s.lam * scaleParam s ^ 2 + 4 * k) (s.lam ^ 2 + k * s.lam ^ 4) (2 * k * s.invLambdaPow 3) (1 + 5 * k) (2 * k) ∧
+    c.name n ∉ I ∧ norm2 u ^ 2 + k * (fixedPointTolerance n a s ^ 2 / 2) ≤ (s.lam * scaleParam s / 10) ^ 2
 end SumProduct3
 
 private theorem iteration_parameter_bounds {t l ε n k : ℝ} (ht : 100 ≤ t) (hε : 0 < ε) (hEpsLeOne : ε ≤ 1) (h6 : t ^ 6 ≤ ε ^ 3 * l)
@@ -117,55 +117,55 @@ private theorem of_bounded_successor_iteration {P : ℕ → Prop} {G : Prop} (M 
     | succ m ih => intro k hk hlt; exact (hs k hk).elim id fun h => ih (k + 1) h (by omega)
   exact key (M + 1) 0 h0 (by omega)
 
-theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds) (hInitialTransfer : InitialChainTransfer)
+theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds) (hInitialTransfer : InitialChainShiftInvariance)
     (hEnergyStep : EnergyStep) : ApproximateFixedPoint := by
   intro K A d C n a s _ _ _ 𝒮 T hd hadm
-  obtain ⟨-, -, h6, -, -, -, hPolyWitness, hScaleAux⟩ := hScaleBounds hadm
-  have hT : (10 : ℝ) ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans hadm.ok.1
-  have hTPos2 : 0 < encoding_of_combined_input s := by linarith
-  have hl : encoding_of_combined_input s ≤ s.lam := by simpa using hadm.ok.pow_le_lam (a := 1) (by have := K.m_add_four_le_al; omega)
+  obtain ⟨-, -, h6, -, -, -, hBudgetGrowth, hScaleAux⟩ := hScaleBounds hadm
+  have hT : (10 : ℝ) ^ 6 ≤ scaleParam s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans hadm.ok.1
+  have hTPos2 : 0 < scaleParam s := by linarith
+  have hl : scaleParam s ≤ s.lam := by simpa using hadm.ok.pow_le_lam (a := 1) (by have := K.m_add_four_le_al; omega)
   have hLamFifthLeJ : s.lam ^ 5 ≤ s.J := hadm.ok.lam_pow_le_J (by have := K.be_lower_bound; omega)
   have hJ1 : 1 ≤ s.J := (one_le_pow₀ (by linarith)).trans hLamFifthLeJ
   have hOneLeJPow : 1 ≤ s.J ^ 45 := one_le_pow₀ hJ1
   have hε0 : 0 < firstErrorBound n a s := pow_pos (inv_pos.2 hTPos2) _
   have hEpsLeOne : firstErrorBound n a s ≤ 1 := pow_le_one₀ (inv_nonneg.2 hTPos2.le) (inv_le_one_of_one_le₀ (by linarith))
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hadm.order
-  have hnt : (n : ℝ) ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T (n : ℝ)).trans hadm.ok.1
+  have hnt : (n : ℝ) ≤ scaleParam s := (ArithmeticCore.Scales.le_T (n : ℝ)).trans hadm.ok.1
   have hti : s.invLambdaPow 3 = s.lam⁻¹ ^ 3 := rfl
-  have hTauDef : tau2 n a s = firstErrorBound n a s * s.lam / encoding_of_combined_input s := rfl
+  have hTauDef : fixedPointTolerance n a s = firstErrorBound n a s * s.lam / scaleParam s := rfl
   have hnum := fun k hk => iteration_parameter_bounds (by linarith) hε0 hEpsLeOne h6 hn1 hnt (Nat.cast_nonneg k) hk
-  have hTwoLeSize : ∀ i, 2 ≤ size n s i := fun i => by show 2 ≤ s.base_proof n 10 ^ _ + 2; omega
+  have hTwoLeSize : ∀ i, 2 ≤ size n s i := fun i => by show 2 ≤ s.baseSizeBound n 10 ^ _ + 2; omega
   have : ∀ i, NeZero (size n s i) := fun i => ⟨by have := hTwoLeSize i; omega⟩
   have hTwiceNextSizeScaledLe : ∀ i < n, 2 * ((size n s (i + 1) : ℕ) : ℝ) * s.J ^ 45 ≤ size n s i := fun i hi => by
     have e : 3 * n + 51 - i = 3 * n + 51 - (i + 1) + 1 := by omega
     show 2 * (s.budget n 10 (3 * n + 51 - (i + 1)) : ℝ) * s.J ^ 45 ≤ s.budget n 10 (3 * n + 51 - i)
     rw [e]
-    exact hPolyWitness _
+    exact hBudgetGrowth _
   have hNextSizeScaledLe : ∀ i < n, ((size n s (i + 1) : ℕ) : ℝ) * s.J ^ 45 ≤ size n s i := fun i hi => by
     have := hTwiceNextSizeScaledLe i hi
     have : (0 : ℝ) ≤ (size n s (i + 1) : ℕ) * s.J ^ 45 := by positivity
     linarith
-  have hNonzero : ∀ i < n, size n s i ≠ size n s (i + 1) := fun i hi h => by
+  have hSizeStepNe : ∀ i < n, size n s i ≠ size n s (i + 1) := fun i hi h => by
     have h1 := hTwiceNextSizeScaledLe i hi
     rw [h] at h1
     have h2 : (2 : ℝ) ≤ size n s (i + 1) := by exact_mod_cast hTwoLeSize (i + 1)
     nlinarith
   have hmono : ∀ i, size n s i ≤ size n s 0 := by
     have hm : Monotone (s.budget n 10) := monotone_nat_of_le_succ fun k => by
-      have := hPolyWitness k
+      have := hBudgetGrowth k
       have : (s.budget n 10 k : ℝ) ≤ s.budget n 10 (k + 1) := by nlinarith [(Nat.cast_nonneg (s.budget n 10 k) : (0 : ℝ) ≤ _)]
       exact_mod_cast this
     exact fun i => hm (by omega)
-  obtain ⟨c₀, -, -⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero (chainOfIndices hTwoLeSize hNonzero fun _ => 0) ∅
-  obtain ⟨c₁, hc₁, hNewNameSpec2⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero c₀ (Finset.univ.image fun i : Fin n => c₀.name i)
+  obtain ⟨c₀, -, -⟩ := exists_chain_fresh_last_name hTwoLeSize hSizeStepNe (chainOfIndices hTwoLeSize hSizeStepNe fun _ => 0) ∅
+  obtain ⟨c₁, hc₁, hNewNameSpec2⟩ := exists_chain_fresh_last_name hTwoLeSize hSizeStepNe c₀ (Finset.univ.image fun i : Fin n => c₀.name i)
   set I₁ := Finset.univ.image fun i : Fin n => c₀.name i
   have mem₁ : ∀ i < n, c₁.name i ∈ I₁ := fun i hi => by
-    simp only [ImportedChain.name, hc₁ i hi]
+    simp only [BoxChain.name, hc₁ i hi]
     exact Finset.mem_image.2 ⟨⟨i, hi⟩, Finset.mem_univ _, rfl⟩
   set Z := fun ω (i : Fin n) => c₁.X i ω
   have hLocZ : Loc Z := (Locality.loc_restrict I₁).of_determined (chain_coords_determinedBy_restriction mem₁)
-  have hH : H Z ≤ encoding_of_combined_input s ^ 2 / 400 := by
-    refine (EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hLocZ).trans ?_
+  have hH : H Z ≤ scaleParam s ^ 2 / 400 := by
+    refine (GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hLocZ).trans ?_
     have hQ : (Fintype.card (∀ i : Fin n, ZMod (size n s i)) : ℝ) ≤ (size n s 0 : ℝ) ^ n := by
       rw [Fintype.card_pi]
       simp only [ZMod.card]
@@ -175,7 +175,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     calc Real.log (Fintype.card (∀ i : Fin n, ZMod (size n s i))) ≤ Real.log ((size n s 0 : ℝ) ^ n) :=
           Real.log_le_log (Nat.cast_pos.2 Fintype.card_pos) hQ
       _ = n * Real.log (size n s 0) := Real.log_pow _ _
-      _ ≤ encoding_of_combined_input s ^ 2 / 400 := by linarith
+      _ ≤ scaleParam s ^ 2 / 400 := by linarith
   obtain ⟨C', rfl, hApproxSpec⟩ := ArithmeticCore.Scales.exists_rat_approx_partitionElement hd 1 (by have := K.be_lower_bound; omega)
   obtain ⟨w, hw, hWitnessSpec⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 hApproxSpec s hadm.ok Z hLocZ (by nlinarith)
   set ℓ := lowerScaleNN (etaOfScale s) s.lambdaNNReal
@@ -185,7 +185,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     show ((lo (etaOfScale s) s.lambdaNNReal).toNNReal : ℝ) ≤ s.lam
     rw [Real.coe_toNNReal', lo, hCoeLam]
     exact max_le (by nlinarith) (by linarith)
-  have hF : norm2 (partitionValue A.toEquivariantModel Z) ≤ encoding_of_combined_input s / 20 :=
+  have hF : norm2 (partitionValue A.toEquivariantModel Z) ≤ scaleParam s / 20 :=
     (abs_le_of_sq_le_sq' (by rw [normFromZero_partitionElement_sq hLocZ]; nlinarith) (by positivity)).2
   have start : iterationState d T 0 := by
     obtain ⟨-, -, -, -, -, -, hinv⟩ := hnum 0 (by simp; positivity)
@@ -193,37 +193,37 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     · refine (hw.smul hd ℓ).mono ?_ ?_ <;> push_cast <;> nlinarith [ℓ.2]
     · rw [smul_comm, (partitionElement_fixedByStabilizer hLocZ).mono (chain_coords_determinedBy_restriction mem₁) g hg]
     · refine ForMostGoodPrimes.of_forall2 (by simp) fun p => ⟨?_, ?_⟩
-      · rw [ArithmeticModel.reduce_smul, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_partitionElement _ hLocZ, ← reduce_partitionElement p.1 hLocZ, MetricCone.dist_smul_smul]
+      · rw [ArithmeticModel.reduce_smul, TowerTransport.pushforward_smul, TowerTransport.pushforward_partitionElement _ hLocZ, ← reduce_partitionElement p.1 hLocZ, MetricCone.dist_smul_smul]
         have h1 := (lipschitz_reduce p.1 w _).trans hWitnessSpec
         have h2 : s.lam * s.invLambdaPow 1 = 1 := by
           rw [Sc.invLambdaPow, pow_one, mul_inv_cancel₀ (by linarith)]
         push_cast
-        nlinarith [ℓ.2, dist_nonneg (x := A.restrictValue p.1 w) (y := A.restrictValue p.1 (partitionValue A.toEquivariantModel Z))]
+        nlinarith [ℓ.2, dist_nonneg (x := A.reduceFiltration p.1 w) (y := A.reduceFiltration p.1 (partitionValue A.toEquivariantModel Z))]
       · have := hInitialTransfer (T.low p) c₁ (hPrimeBounds hadm p).1 (hPrimeBounds hadm p).2.1 hNextSizeScaledLe hTwoLeSize mem₁
         convert this using 2
         simp
     · exact hNewNameSpec2
-    · have hw' : norm2 w ≤ encoding_of_combined_input s / 20 + s.invLambdaPow 1 := by
+    · have hw' : norm2 w ≤ scaleParam s / 20 + s.invLambdaPow 1 := by
         have : norm2 w ≤ norm2 (partitionValue A.toEquivariantModel Z) + dist w (partitionValue A.toEquivariantModel Z) :=
           (dist_triangle w (partitionValue A.toEquivariantModel Z) 0).trans_eq (add_comm _ _)
         linarith
-      have h1 : s.invLambdaPow 1 ≤ encoding_of_combined_input s / 20 := by simpa [Sc.invLambdaPow] using hinv
-      have h3 : norm2 (ℓ • w) ≤ s.lam * encoding_of_combined_input s / 10 := by
+      have h1 : s.invLambdaPow 1 ≤ scaleParam s / 20 := by simpa [Sc.invLambdaPow] using hinv
+      have h3 : norm2 (ℓ • w) ≤ s.lam * scaleParam s / 10 := by
         rw [normOf_smul]
         nlinarith [ℓ.2, normOf_nonneg w]
       have h4 := pow_le_pow_left₀ (normOf_nonneg _) h3 2
       push_cast
       linarith
-  have bound : ∀ k, iterationState d T k → 50 * firstErrorBound n a s ^ 2 * k ≤ encoding_of_combined_input s ^ 4 := by
+  have bound : ∀ k, iterationState d T k → 50 * firstErrorBound n a s ^ 2 * k ≤ scaleParam s ^ 4 := by
     rintro k ⟨c, I, u, uo, -, -, hN⟩
-    have h1 : (k : ℝ) * (tau2 n a s ^ 2 / 2) * (100 * encoding_of_combined_input s ^ 2) ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2 * (100 * encoding_of_combined_input s ^ 2) :=
+    have h1 : (k : ℝ) * (fixedPointTolerance n a s ^ 2 / 2) * (100 * scaleParam s ^ 2) ≤ (s.lam * scaleParam s / 10) ^ 2 * (100 * scaleParam s ^ 2) :=
       mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg (norm2 u)]) (by positivity)
-    have h2 : (k : ℝ) * (tau2 n a s ^ 2 / 2) * (100 * encoding_of_combined_input s ^ 2) = 50 * firstErrorBound n a s ^ 2 * k * s.lam ^ 2 := by
+    have h2 : (k : ℝ) * (fixedPointTolerance n a s ^ 2 / 2) * (100 * scaleParam s ^ 2) = 50 * firstErrorBound n a s ^ 2 * k * s.lam ^ 2 := by
       rw [hTauDef]; field_simp; ring
-    have h3 : (s.lam * encoding_of_combined_input s / 10) ^ 2 * (100 * encoding_of_combined_input s ^ 2) = encoding_of_combined_input s ^ 4 * s.lam ^ 2 := by ring
+    have h3 : (s.lam * scaleParam s / 10) ^ 2 * (100 * scaleParam s ^ 2) = scaleParam s ^ 4 * s.lam ^ 2 := by ring
     rw [h2, h3] at h1
     exact le_of_mul_le_mul_right h1 (pow_pos (by linarith) 2)
-  refine of_bounded_successor_iteration ⌊encoding_of_combined_input s ^ 4 / (50 * firstErrorBound n a s ^ 2)⌋₊ start (fun k hk => Nat.le_floor ?_) fun k hk => ?_
+  refine of_bounded_successor_iteration ⌊scaleParam s ^ 4 / (50 * firstErrorBound n a s ^ 2)⌋₊ start (fun k hk => Nat.le_floor ?_) fun k hk => ?_
   · rw [le_div_iff₀ (by positivity)]
     linarith [bound k hk]
   obtain ⟨c, I, u, uo, hS, hDisjoint, hN⟩ := hk
@@ -231,16 +231,16 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
   rw [← hTauDef] at hΨ hτ
   rw [← hti] at hSigmaLe hNumericBound
   have hKNonneg8 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have hUNormLe : norm2 u ≤ 3 / 2 * s.lam * encoding_of_combined_input s := by
-    have h2 : norm2 u ^ 2 ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2 := by nlinarith [mul_nonneg hKNonneg8 (sq_nonneg (tau2 n a s))]
+  have hUNormLe : norm2 u ≤ 3 / 2 * s.lam * scaleParam s := by
+    have h2 : norm2 u ^ 2 ≤ (s.lam * scaleParam s / 10) ^ 2 := by nlinarith [mul_nonneg hKNonneg8 (sq_nonneg (fixedPointTolerance n a s))]
     have h3 := mul_pos (by linarith : 0 < s.lam) hTPos2
     have := (abs_le_of_sq_le_sq' h2 (by linarith)).2
     linarith
   choose Ψ u' localValues hst hDecomp hper using hEnergyStep T hd hadm hS (by linarith) (by linarith) hUNormLe hDisjoint
-  by_cases hExistsLargeEnergy : ∃ i, tau2 n a s ^ 2 < Ψ i
+  by_cases hExistsLargeEnergy : ∃ i, fixedPointTolerance n a s ^ 2 < Ψ i
   · right
     obtain ⟨i, hi⟩ := hExistsLargeEnergy
-    obtain ⟨c', hc', hNewNameSpec⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero c (insert (c.name n) I)
+    obtain ⟨c', hc', hNewNameSpec⟩ := exists_chain_fresh_last_name hTwoLeSize hSizeStepNe c (insert (c.name n) I)
     refine ⟨c', insert (c.name n) I, u' i, localValues i,
       sumProductState_congr_indices (sum_product_state_mono (hst i) ?_ ?_ ?_ ?_ ?_) hc', hNewNameSpec, ?_⟩ <;> push_cast
     · linarith
@@ -250,8 +250,8 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     · linarith
     · linarith [hDecomp i]
   · left
-    have hPsiLeTauSq : ∀ i, Ψ i ≤ tau2 n a s ^ 2 := fun i => not_lt.1 fun h => hExistsLargeEnergy ⟨i, h⟩
-    have hTauNonneg : 0 ≤ tau2 n a s := by linarith
+    have hPsiLeTauSq : ∀ i, Ψ i ≤ fixedPointTolerance n a s ^ 2 := fun i => not_lt.1 fun h => hExistsLargeEnergy ⟨i, h⟩
+    have hTauNonneg : 0 ≤ fixedPointTolerance n a s := by linarith
     refine ⟨c, I, u, uo, sum_product_state_mono hS (by linarith) (by linarith) hNumericBound (by linarith) (by linarith), hDisjoint,
       (ForMostGoodPrimes.forall_fin hper).mono hSigmaLe fun p hp i => (hp i).trans ?_⟩
     have := (Real.sqrt_le_sqrt (hPsiLeTauSq i)).trans_eq (Real.sqrt_sq hTauNonneg)

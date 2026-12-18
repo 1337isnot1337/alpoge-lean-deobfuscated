@@ -142,17 +142,17 @@ end RayTaylorBounds
 open MvPolynomial RayTaylorBounds in
 theorem derive_affine_offset_estimates : DerivBoundsImplyHeight := by
   intro hChain f k a b ε hk hε hCover
-  obtain ⟨F, a', b', hANePrime, hFSpec, hsupp, ⟨mk, hMkMemSupport, hDerived, hStabSpec⟩, ⟨m768693, hMiMemSupport, hmi⟩⟩ := hCover
+  obtain ⟨F, a', b', hANePrime, hFSpec, hsupp, ⟨mk, hMkMemSupport, hDerived, hStabSpec⟩, ⟨mi, hMiMemSupport, hmi⟩⟩ := hCover
   have hOneLeK : 1 ≤ k := by omega
-  have hpj : (firstVariableCoeff F (m768693 0)).coeff (m768693 1) = F.coeff m768693 := coeff_first_variable_coeff F m768693
-  have hCoeffMiNeZero : F.coeff m768693 ≠ 0 := mem_support_iff.1 hMiMemSupport
-  have hp0 : firstVariableCoeff F (m768693 0) ≠ 0 := fun h => hCoeffMiNeZero (by rw [← hpj, h, Polynomial.coeff_zero])
-  have hpd : m768693 1 ≤ (firstVariableCoeff F (m768693 0)).natDegree :=
+  have hpj : (firstVariableCoeff F (mi 0)).coeff (mi 1) = F.coeff mi := coeff_first_variable_coeff F mi
+  have hCoeffMiNeZero : F.coeff mi ≠ 0 := mem_support_iff.1 hMiMemSupport
+  have hp0 : firstVariableCoeff F (mi 0) ≠ 0 := fun h => hCoeffMiNeZero (by rw [← hpj, h, Polynomial.coeff_zero])
+  have hpd : mi 1 ≤ (firstVariableCoeff F (mi 0)).natDegree :=
     Polynomial.le_natDegree_of_ne_zero (by rw [hpj]; exact hCoeffMiNeZero)
   obtain ⟨e₀, R₀, he₀, hR₀, hGrowthBound⟩ := poly_eval_lower_bound_at_infinity _ hp0
   have hD : ∀ m ∈ F.support, m 0 ≤ 2 * k := fun m hm => by
     rcases (hsupp m hm).1 with h | h <;> omega
-  set i := m768693 0 with hi
+  set i := mi 0 with hi
   set L := i + k * (2 * k) with hL
   set ε₀ : ℝ := min (1 / (2 * ((L : ℝ) + 1))) (ε / ((4 * k + 2) * k)) with hEpsZeroDef
   have hTwoLeKReal : (2 : ℝ) ≤ k := by exact_mod_cast hk
@@ -286,7 +286,7 @@ theorem derive_affine_offset_estimates : DerivBoundsImplyHeight := by
     have h2 := mul_le_mul_of_nonneg_left hy1 (abs_nonneg b')
     have h3 := mul_nonneg (abs_nonneg b) (by linarith : (0 : ℝ) ≤ y)
     rw [hQuotientBound3]; linarith
-  have card_le_height_ker : |δ| / 4 * y ≤ |t| := by
+  have hAbsTLowerBound : |δ| / 4 * y ≤ |t| := by
     have h1 : |δ * y| ≤ |x - a * y| + |t| + |b'| := by
       have : δ * y = (x - a * y) - t - b' := by rw [← hShiftEqT]; ring
       rw [this]

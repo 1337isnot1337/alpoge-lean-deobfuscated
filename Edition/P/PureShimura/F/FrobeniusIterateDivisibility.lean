@@ -58,7 +58,7 @@ theorem mulVec_preserves_supported (a : isLatticeAutomorphism H Λ g) (b : isWei
       omega) i e
   have := abs_le.1 (E.w i)
   exact ⟨by omega, SubFamily.modularAction (H := H) (S := Λ) (T := Λ) (U := Λ) a.2 (fun i e => (z i e).2) (fun _ s _ t => Λ.add_mem s t) i e⟩
-theorem exists_power_series_correction (r : IsRegular (p : A)) (a : isLatticeAutomorphism H Λ g) (b : isWeightTriangular H (-μ) g) : ∃ Y, ActiveKeysBounded H μ Λ Y ∧ ∀ (c : A) Z, ActiveKeysBounded H μ Λ Z →
+theorem exists_hCofWeight_mulVec_decomp (r : IsRegular (p : A)) (a : isLatticeAutomorphism H Λ g) (b : isWeightTriangular H (-μ) g) : ∃ Y, ActiveKeysBounded H μ Λ Y ∧ ∀ (c : A) Z, ActiveKeysBounded H μ Λ Z →
     (hCofWeight p H μ A * g) *ᵥ (c • E.h + Z) = (c * p) • E.h + (p : A) ^ 2 • (c • Y + g *ᵥ Z) := by
   have y := E.iterate_mulVec_h_sub_pow_supported r (upper_zero_of_automorphism a) b
   have d : ∀ (s : ℤ) (x : Vec2 n A), IsIrreducibleClosed H {v | v ⬝ᵥ μ = s} x → hCofWeight p H μ A *ᵥ x = (p : A) ^ (1 - s).toNat • x := fun s x h =>
@@ -112,11 +112,11 @@ theorem exists_triangular_factorization2 (P : TorsionApproximation p A) (φ : A 
   have lo := lo v
   rw [neg_eq_iff_eq_neg.1 e] at t
   rw [hQFixesBounded v z] at t hInLattice3 lo
-  have s : SubFamily H (scaled_adjoint_product_nonneg μ) (ad H.L A v) := IsIrreducibleClosed.ad fun i e => show 0 ≤ _ ⬝ᵥ μ by
+  have s : SubFamily H (nonnegDotSubmonoid μ) (ad H.L A v) := IsIrreducibleClosed.ad fun i e => show 0 ≤ _ ⬝ᵥ μ by
     have := (z i e).1
     rw [dotProduct_neg] at this; omega
-  refine ⟨ex H v, _, E.neg2.exp_isLatticeAutomorphism z, isWeightTriangular_iff_subFamily.2 (((diagonal_weightSupported (scaled_adjoint_product_nonneg μ).zero_mem _).add s).add (SubFamily.smul (sq (ad H.L A v) ▸
-    s.mul s fun _ s _ t => (scaled_adjoint_product_nonneg μ).add_mem s t) _)), bounded_mul4 hInLattice3 (E.neg2.exp_isLatticeAutomorphism t.1), t.2, ?_⟩
+  refine ⟨ex H v, _, E.neg2.exp_isLatticeAutomorphism z, isWeightTriangular_iff_subFamily.2 (((diagonal_weightSupported (nonnegDotSubmonoid μ).zero_mem _).add s).add (SubFamily.smul (sq (ad H.L A v) ▸
+    s.mul s fun _ s _ t => (nonnegDotSubmonoid μ).add_mem s t) _)), bounded_mul4 hInLattice3 (E.neg2.exp_isLatticeAutomorphism t.1), t.2, ?_⟩
   rw [Intertwining2, mul_assoc, mul_assoc, E.neg2.ex_neg_mul_ex z, mul_one, E.map_ex, ← mul_assoc, ← mul_assoc, E.exp_mul_shift_of_neg_supported lo]
 theorem isWeightTriangular_neg_of_commutesWithCalc (P : TorsionApproximation p A) (a : isLatticeAutomorphism H Λ g') (b : isWeightTriangular H (-μ) g) (b' : isWeightTriangular H (-μ) g')
     (c : Intertwining2 φ (hCofWeight p H μ A * g) (hCofWeight p H μ A * g') Γ) (u : IsUnit g.det) : isWeightTriangular H (-μ) Γ := by
@@ -192,8 +192,8 @@ theorem ord2 : PairNormalizationExists := weight_property_of_primes fun p n _ H 
   generalize k' * Γ * k⁻¹ = Δ at b e0
   obtain ⟨V, v, hV⟩ : ∃ V, ActiveKeysBounded H μ Λ V ∧ Δ *ᵥ E.h = (p : B) ^ N • E.h + V :=
     ⟨_, E.iterate_mulVec_h_sub_pow_supported P.1 b.up (E.isWeightTriangular_neg_of_commutesWithCalc P hGPrimeCompat g2 hGPrimeBound b.stabilizer_proj_eq_of_cond_indep (bounded_det2 g1)), (add_sub_cancel _ _).symm⟩
-  obtain ⟨Y, -, y⟩ := E.exists_power_series_correction P.1 g1 g2
-  obtain ⟨Y', -, y'⟩ := E.exists_power_series_correction P.1 hGPrimeCompat hGPrimeBound
+  obtain ⟨Y, -, y⟩ := E.exists_hCofWeight_mulVec_decomp P.1 g1 g2
+  obtain ⟨Y', -, y'⟩ := E.exists_hCofWeight_mulVec_decomp P.1 hGPrimeCompat hGPrimeBound
   have e := congrArg (· *ᵥ E.h) b.stabilizer_proj_eq_of_cond_indep
   have y := y 1 0 fun _ e => (e rfl).elim
   have hφ : Δ.map φ *ᵥ E.h = (p : B) ^ N • E.h + φ ∘ V := by
@@ -214,7 +214,7 @@ theorem ord2 : PairNormalizationExists := weight_property_of_primes fun p n _ H 
       intro h
       obtain ⟨X, x, e⟩ := ih (by omega)
       obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-      obtain ⟨Y, hYCondition, y⟩ := E.exists_power_series_correction P.1 (map_ringHom2 hGPrimeCompat (φ ^ j)) (isWeightTriangular_map hGPrimeBound _)
+      obtain ⟨Y, hYCondition, y⟩ := E.exists_hCofWeight_mulVec_decomp P.1 (map_ringHom2 hGPrimeCompat (φ ^ j)) (isWeightTriangular_map hGPrimeBound _)
       refine ⟨_, IsIrreducibleClosed.add (S := {s | s ⬝ᵥ μ = -1 ∧ s ∈ Λ}) (IsIrreducibleClosed.smul (S := {s | s ⬝ᵥ μ = -1 ∧ s ∈ Λ}) hYCondition ((p : B) ^ d)) (E.mulVec_preserves_supported (map_ringHom2 hGPrimeCompat (φ ^ j)) (isWeightTriangular_map hGPrimeBound _) x), ?_⟩
       rw [iterate_succ3, ← mulVec_mulVec, e, Matrix.map_mul, pScaling_map, y _ _ (IsIrreducibleClosed.smul (S := {s | s ⬝ᵥ μ = -1 ∧ s ∈ Λ}) x _), mulVec_smul]
       module

@@ -34,16 +34,16 @@ instance : MetricSpace (Filtration2 L) where
   eq_of_dist_eq_zero := eq_of_filtrationDist_eq_zero
 theorem dist_eq_sqrt_shiftOverlap (x y : Filtration2 L) : dist x y = √(2 * ∫ r in Set.Ioi (0:ℝ),
     (shiftOverlap x y r + shiftOverlap y x r)) := rfl
-theorem dist_sq_eq_integral_shiftOverlap (x y : Filtration2 L) : dist x y ^ 2 = ∫ p, (p.1 - p.2) ^ 2 ∂jointMeasure x y :=
+theorem dist_sq_eq_integral_sq_sub (x y : Filtration2 L) : dist x y ^ 2 = ∫ p, (p.1 - p.2) ^ 2 ∂jointMeasure x y :=
     filtrationDist_sq_eq_integral x y
 theorem integrable_step_dist_and_bound (x y : Filtration2 L) : Integrable (fun a => ValuedLattice.dist2 (x.step a) (y.step a)) ∧
     ∫ a, ValuedLattice.dist2 (x.step a) (y.step a) ≤ √(mass2 L) * dist x y :=
-  ⟨Filtration5.integrable_step_dist x y, Filtration5.integrable_step_dist_and_bound x y⟩
+  ⟨Filtration5.integrable_step_dist x y, Filtration5.integral_step_dist_le x y⟩
 theorem exists_finite_step_approx (x : Filtration2 L) {ε : ℝ} (hε : 0 < ε) : ∃ y : Filtration2 L, (Set.range y.step).Finite ∧
     (∀ a, y.step a = ⊤ ∨ y.step a = ⊥ ∨ ∃ b, y.step a = x.step b) ∧ dist x y < ε := Filtration5.exists_finite_step_approx x hε
 theorem dense_finite_step_range : Dense {x : Filtration2 L | (Set.range x.step).Finite} := fun x =>
   Metric.mem_closure_iff.2 fun _ hε => (exists_finite_step_approx x hε).imp fun _ h => ⟨h.1, h.2.2⟩
-theorem importedComplete : CompleteSpace (Filtration2 L) :=
+theorem filtration_completeSpace : CompleteSpace (Filtration2 L) :=
   Metric.complete_of_convergent_controlled_sequences ((1 / 2) ^ ·) (fun _ => by positivity) fun u hu =>
     (Filtration5.exists_limit_of_geometric_tail_bound u hu).imp fun _ => tendsto_iff_dist_tendsto_zero.2
 theorem exists_subseq_step_dist_tendsto_zero {x : ℕ → Filtration2 L} {y : Filtration2 L} (h : Tendsto x atTop (𝓝 y)) :

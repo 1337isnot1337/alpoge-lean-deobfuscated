@@ -1,7 +1,7 @@
 /- Reading edition
-Relates infinitely many normalized solutions with eighth power valuations outside finitely
-many places to infinitely many points on y² = x³ + x + 2, using valuation and finiteness
-arguments.
+Assume the tuple height bound and finiteness outside the elliptic image. For
+a finite S containing the places over two, infinitely many normalized admissible
+tuples exist exactly when y² = x³ + x + 2 has infinitely many points.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -15,7 +15,7 @@ open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExampl
 
 namespace curve_correspondence
 
-theorem quartic_form_smul {R : Type} [CommRing R] (c : R) (u : Fin 4 → R) :
+theorem octic_form_smul {R : Type} [CommRing R] (c : R) (u : Fin 4 → R) :
     planeOcticForm (c • u) = c ^ 8 * planeOcticForm u := by
   simp only [planeOcticForm, octicAuxiliaryPolynomial, Pi.smul_apply, smul_eq_mul]
   ring
@@ -36,20 +36,20 @@ theorem finite_normalized_log_height_le (F : Type) [Field F] [NumberField F] (B 
   rw [logHeight₁_eq_logHeight, e]
   exact (logHeight_comp_le _ a).trans hB
 
-theorem finite_affine_solutions (F : Type) [Field F] [CharZero F] (hD : FiniteOcticPointsOutsideEllipticImage) (hC : (hScale11 F).Finite)
+theorem finite_affine_solutions (F : Type) [Field F] [CharZero F] (hD : FiniteOcticPointsOutsideEllipticImage) (hC : (affineEllipticPoints F).Finite)
     (j : Fin 3) :
     {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ planeOcticForm (a ∘ swapOneSucc j) = 0}.Finite := by
   let φ : (Fin 4 → F) → Fin 4 → F := fun a => (-32 / a (swapOneSucc j 3)) • (a ∘ swapOneSucc j)
   refine Set.Finite.of_finite_image (f := φ) (((hD F).union (hC.image ellipticToOctic)).subset ?_) ?_
   · rintro _ ⟨a, ⟨h0, hP, hO⟩, rfl⟩
-    by_cases hm : φ a ∈ ellipticToOctic '' hScale11 F
+    by_cases hm : φ a ∈ ellipticToOctic '' affineEllipticPoints F
     · exact Or.inr hm
     · refine Or.inl ⟨?_, ?_, ?_, hm⟩
       · show -32 / a (swapOneSucc j 3) * a (swapOneSucc j 3) = -32
         exact div_mul_cancel₀ _ (hP.2.1 _)
       · show ∑ i, -32 / a (swapOneSucc j 3) * a (swapOneSucc j i) = 0
         rw [← Finset.mul_sum, Equiv.sum_comp (swapOneSucc j) a, hP.1, mul_zero]
-      · simp only [φ, quartic_form_smul, hO, mul_zero]
+      · simp only [φ, octic_form_smul, hO, mul_zero]
   · intro a ha b hb hab
     have h0 := congrFun hab 0
     simp only [φ, Pi.smul_apply, Function.comp_apply, perm_fixes_zero, ha.1, hb.1, smul_eq_mul,
@@ -63,7 +63,7 @@ theorem finite_affine_solutions (F : Type) [Field F] [CharZero F] (hD : FiniteOc
 
 theorem forward (hA : FullTupleHeightBound) (hD : FiniteOcticPointsOutsideEllipticImage) (F : Type) [Field F] [NumberField F]
     (S : Set (HeightOneSpectrum (𝓞 F))) (hS : S.Finite)
-    (h : {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite) : (hScale11 F).Infinite := by
+    (h : {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite) : (affineEllipticPoints F).Infinite := by
   intro hC
   apply h
   refine ((finite_normalized_log_height_le F (ack 13 28 * primeLogNormSum (· ∈ S) +
@@ -80,7 +80,7 @@ theorem sq_roots_finite {F : Type} [Field F] (c : F) : {y : F | y ^ 2 = c}.Finit
     simpa [Polynomial.mem_nthRoots] using hy
 
 theorem curve_points_finite_fiber {F : Type} [Field F] (X : Set F) (hX : X.Finite) :
-    {P : F × F | P ∈ hScale11 F ∧ P.1 ∈ X}.Finite := by
+    {P : F × F | P ∈ affineEllipticPoints F ∧ P.1 ∈ X}.Finite := by
   refine (hX.biUnion fun x _ =>
     (Set.finite_singleton x).prod (sq_roots_finite (x ^ 3 + x + 2))).subset ?_
   rintro ⟨x, y⟩ ⟨hP, hx⟩
@@ -275,13 +275,13 @@ theorem smul_property {F : Type} [Field F] {c : F} (hc : c ≠ 0) {s : Fin 4 →
   · simp only [Pi.smul_apply, smul_eq_mul, ← mul_add]
     exact mul_ne_zero hc (hs.2.2 i j hij)
 
-theorem eighth_power_units_smul {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
+theorem valuation_admissibility_smul_of_eighth_power_val {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
     (u : Fin 4 → F)
-    (hMulLe33 : ∀ v ∉ S, ∀ i, ∃ n : ℤ, v.valuation F (u i) = WithZero.exp (8 * n))
+    (hEighthPowerVal : ∀ v ∉ S, ∀ i, ∃ n : ℤ, v.valuation F (u i) = WithZero.exp (8 * n))
     {c : F} (hc : c ≠ 0) : ValuationAdmissibility S (c • u) := by
   intro v hWitness k hk i
-  obtain ⟨expI, hni⟩ := hMulLe33 v hWitness i
-  obtain ⟨expK, hnk⟩ := hMulLe33 v hWitness k
+  obtain ⟨expI, hni⟩ := hEighthPowerVal v hWitness i
+  obtain ⟨expK, hnk⟩ := hEighthPowerVal v hWitness k
   obtain ⟨expC, hValCEq⟩ := exceptional_quadruple_finiteness.valuation_eq_exp_of_ne_zero v hc
   have hik := hk i
   simp only [Pi.smul_apply, smul_eq_mul, Valuation.map_mul] at hik
@@ -371,9 +371,9 @@ theorem curve_point_gives_solution {F : Type} [Field F] [NumberField F] (x y : F
       simp
 
 theorem backward (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
-    (hS2 : ∀ v ∉ S, v.valuation F 2 = 1) (h : (hScale11 F).Infinite) :
+    (hS2 : ∀ v ∉ S, v.valuation F 2 = 1) (h : (affineEllipticPoints F).Infinite) :
     {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite := by
-  let G : Set (F × F) := {P | P ∈ hScale11 F ∧ badLocus P.1 ≠ 0}
+  let G : Set (F × F) := {P | P ∈ affineEllipticPoints F ∧ badLocus P.1 ≠ 0}
   have hG : G.Infinite := by
     intro hGf
     apply h
@@ -387,7 +387,7 @@ theorem backward (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectru
     rintro ⟨x, y⟩ ⟨hP, hb⟩
     obtain ⟨hpr, hMulLe33⟩ := curve_point_gives_solution x y hP hb
     have hc : (ellipticToOctic (x, y) 0)⁻¹ ≠ 0 := inv_ne_zero (hpr.2.1 0)
-    refine ⟨?_, smul_property hc hpr, eighth_power_units_smul S _ (fun v hWitness => hMulLe33 v (hS2 v hWitness)) hc⟩
+    refine ⟨?_, smul_property hc hpr, valuation_admissibility_smul_of_eighth_power_val S _ (fun v hWitness => hMulLe33 v (hS2 v hWitness)) hc⟩
     show (ellipticToOctic (x, y) 0)⁻¹ * ellipticToOctic (x, y) 0 = 1
     exact inv_mul_cancel₀ (hpr.2.1 0)
   have hFibreFinite : ∀ a : Fin 4 → F, {P | P ∈ G ∧ f P = a}.Finite := by

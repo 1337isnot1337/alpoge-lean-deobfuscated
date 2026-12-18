@@ -94,9 +94,9 @@ theorem vanishes_to_order_iff_constant_term_eq_zero (H : AuxiliaryResults13) {n 
   exacts [h0 l h1, h]
 
 theorem exists_effective_divisor_of_section (cl : FunctionFieldInputs) {n : ℤ} {q : F} (hq : q ∈ X.R n 0) (h0 : q ≠ 0) : ∃ E : Divisor2 k F,
-    E = isBetweenAt_of_affine k q + n • X.K ∧ 0 ≤ E ∧ E.indexWeight = n * (2 * genus2 k F - 2) ∧ (∀ y, E y = y.order3 q + n * X.K y) ∧
+    E = principalDivisor k q + n • X.K ∧ 0 ≤ E ∧ E.indexWeight = n * (2 * genus2 k F - 2) ∧ (∀ y, E y = y.order3 q + n * X.K y) ∧
       ∀ y, y ∈ E.support ↔ Vanishes X n y q := by
-  have h1 : ∀ y, (isBetweenAt_of_affine k q + n • X.K) y = y.order3 q + n * X.K y := fun y => by simp [principal_divisor_apply2 cl.finiteSupport2 h0]
+  have h1 : ∀ y, (principalDivisor k q + n • X.K) y = y.order3 q + n * X.K y := fun y => by simp [principal_divisor_apply2 cl.finiteSupport2 h0]
   have h2 := fun y : Place5 k F => (y.upperTail_iff_of_ne_zero h0).1 ((mem_forms_iff_order_bounds cl).1 hq y)
   refine ⟨_, rfl, fun y => ?_, ?_, h1, fun y => ?_⟩
   · have := h2 y

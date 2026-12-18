@@ -110,7 +110,7 @@ structure FiberAndSectionEstimates [Algebra F K] (y : F) {ι : Type} [Fintype ι
     (∀ z ∈ Z, l ⬝ᵥ z ≠ 0) → ∀ σ, σ = ∑ i, mapConstant Ω (l i) * s i → σ ≠ 0 ∧
       IsAdmissiblePlaceFunction (fun b : NormalizedPlace L t => size2 (sectionGauge s 1 b.1 σ)) ∧
       finrank Ω⟮y⟯ F * B (localSelection (algebraMap F K ∘ s')) (localSelection (algebraMap F K ∘ s)) =
-        (isBetweenAt_of_affine Ω σ + poleDivisor Ω s).sum (fun P k => k * negativeFirstMoment L s' t P) +
+        (principalDivisor Ω σ + poleDivisor Ω s).sum (fun P k => k * negativeFirstMoment L s' t P) +
           vectorDegree (fun b : NormalizedPlace L t => sectionGauge s 1 b.1) σ * (poleDivisor Ω s').indexWeight
   mul_le_of_pointwise_le : ∀ a : ℝ, (∀ P, a ≤ negativeFirstMoment L s t P) → ∀ D, Vojta L Ω D → a * B (eval2 K t) D ≤ B (localSelection (algebraMap F K ∘ s)) D
   volume : 0 < (poleDivisor Ω s).indexWeight → ∃ c : ℝ, ∀ n : ℕ, HasGaloisOrthonormalBasis (fun b : NormalizedPlace L t => sectionGauge s n b.1) (riemannRochSpace2 Ω (n • poleDivisor Ω s)) ∧

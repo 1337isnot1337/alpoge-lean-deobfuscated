@@ -14,17 +14,17 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.T
 open Matrix PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum ShimuraComponentBounds ShimuraComponentBounds.Morphism3
-open PureShimuraBounds2 (ContainsSpecialLinear2 A coeffBound2 scaledThetaPairs)
-open Siegel2 (Orthogonal2)
-open MixedShimura2 (reindexedBlockDiagonal co degree_le_of_bounded_shear)
+open PureShimuraBounds2 (ScaleAtLeast65536 A coeffBound2 scaledThetaPairs)
+open Siegel2 (NonzeroScalarProportional)
+open MixedShimura2 (reindexedBlockDiagonal co monomialMap)
 open MixedShimura2.C (projectively_equivalent_symm projectively_equivalent_trans)
 variable {g r M : ℕ}
 
-theorem proportional_shear_product {𝔲 : MixedShimura2.Sub r} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) {c c'} (h : Orthogonal2 c c') : Orthogonal2 (degree_le_of_bounded_shear 𝒟.α c) fun i => ∏ k, c' k ^ 𝒟.α i k := by
+theorem proportional_shear_product {𝔲 : MixedShimura2.Sub r} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) {c c'} (h : NonzeroScalarProportional c c') : NonzeroScalarProportional (monomialMap 𝒟.α c) fun i => ∏ k, c' k ^ 𝒟.α i k := by
   obtain ⟨N, n⟩ : ∃ N, ∀ i, (𝒟.α i).degree = N :=
     (isEmpty_or_nonempty _).elim (fun _ => ⟨0, isEmptyElim⟩) fun ⟨j⟩ => ⟨_, fun i => (𝒟.hom i j).1⟩
-  exact (funext fun i => Finsupp.prod_fintype _ _ fun _ => pow_zero _ : degree_le_of_bounded_shear 𝒟.α c' = _) ▸ MixedShimura2.C.proportional_homogeneous_monomials n h
-theorem exists_scalar_of_proportional_product {κ ι : Type} {a a' : κ → ℂ} {b : ι → ℂ} {w} (h : Orthogonal2 a a') (p : Orthogonal2 (htPos2 a b) w) :
+  exact (funext fun i => Finsupp.prod_fintype _ _ fun _ => pow_zero _ : monomialMap 𝒟.α c' = _) ▸ MixedShimura2.C.proportional_homogeneous_monomials n h
+theorem exists_scalar_of_proportional_product {κ ι : Type} {a a' : κ → ℂ} {b : ι → ℂ} {w} (h : NonzeroScalarProportional a a') (p : NonzeroScalarProportional (htPos2 a b) w) :
     ∃ s : ℂ, s ≠ 0 ∧ ∀ i, w i = a' i.1 * (s • b) i.2 :=
   let ⟨s, u, v⟩ := projectively_equivalent_trans (tensor_proportional2 (projectively_equivalent_symm h) ⟨1, one_ne_zero, (one_smul _ _).symm⟩) p
   ⟨s, u, fun i => (congrFun v i).trans (mul_left_comm _ _ _)⟩
@@ -37,17 +37,17 @@ theorem admissible_extension_of_bases (x : LieAndAnalyticInputs) (normalize_perm
     (blockSumEmbedding : MixedShimura2.ThetaFamilyStructure g r M 𝒮) (hDoubledProp : MixedShimura2.ThetaFamilyStructure (g + g) (r + r) M doubledSub) {π₁ π₂ : MixedShimura2.PreservesUpper (g + g) (r + r) M → MixedShimura2.PreservesUpper g r M}
     (hπ : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ T' ∈ MixedShimura2.siegelBlockMatrices g r, ∀ k, co M (reindexedBlockDiagonal T T') k = co M T (π₁ k) * co M T' (π₂ k))
     (unitaryLieAlgebra : ∀ k k' : MixedShimura2.PreservesUpper g r M, k.1 = none ∨ k'.1 = none → ∃ i, π₁ i = k ∧ π₂ i = k') {n n' n₂ : ℕ} {θ : _ → Fin n → ℂ} {θ' : _ → Fin n' → ℂ}
-    {Θ : _ → Fin n₂ → ℂ} {𝒯 blockFamily2 hFirstBound6} (b : B.D.Base M θ 𝒯) (b' : B'.D.Base M θ' blockFamily2) (b₂ : B₂.D.Base M Θ hFirstBound6) {𝔥 U} {G : ShiftedBaseIndex E₂.n} {W}
+    {Θ : _ → Fin n₂ → ℂ} {𝒯 blockFamily2 hFirstBound6} (b : B.D.Base M θ 𝒯) (b' : B'.D.Base M θ' blockFamily2) (b₂ : B₂.D.Base M Θ hFirstBound6) {𝔥 U} {G : RationalSubspace E₂.n} {W}
     (slotDegree : ∀ (z : B.P r) (z' : B'.P r), IsAdmissibleExtension (B := B₂) (𝔥, U) (reindexedBlockDiagonal z.1 z'.1, prob e z.2 z'.2) ↔ ExplicitAbc B B' e₂ 𝔥 G z z')
     (w : ∀ z, z ∈ W ↔ IsAdmissibleExtension (B := B₂) (𝔥, U) z) (hAdmissibleForm : ∀ X, MixedShimura2.IsAdmissibleExtension 𝔥 X → ∃ T T', X = reindexedBlockDiagonal T T')
     (v : (Fin 𝒟.n × Fin n → ℂ) × (Fin otherMono.n × Fin n' → ℂ)) :
-    (∃ z z', ExplicitAbc B B' e₂ 𝔥 G z z' ∧ Orthogonal2 (stateAt 𝒟.θ θ z) v.1 ∧ Orthogonal2 (stateAt otherMono.θ θ' z') v.2) ↔ ∃ (c c' : _ → ℂ) (η : _ → ℂ) (t : _ → ℂ) (t' : _ → ℂ),
-      (∃ p ∈ relfinrank_bounds_of_orbit_card M W, Orthogonal2 (stateAt (co M) Θ p) fun i => c (π₁ i.1) * c' (π₂ i.1) * η i.2) ∧
+    (∃ z z', ExplicitAbc B B' e₂ 𝔥 G z z' ∧ NonzeroScalarProportional (stateAt 𝒟.θ θ z) v.1 ∧ NonzeroScalarProportional (stateAt otherMono.θ θ' z') v.2) ↔ ∃ (c c' : _ → ℂ) (η : _ → ℂ) (t : _ → ℂ) (t' : _ → ℂ),
+      (∃ p ∈ levelOrbit M W, NonzeroScalarProportional (stateAt (co M) Θ p) fun i => c (π₁ i.1) * c' (π₂ i.1) * η i.2) ∧
       scaledThetaPairs B₂.D.X Θ (fun y => θ fun i => y (e (.inl i))) (η, t) ∧ scaledThetaPairs B₂.D.X Θ (fun y => θ' fun i => y (e (.inr i))) (η, t') ∧
       (∀ i, v.1 i = (∏ k, c k ^ 𝒟.α i.1 k) * t i.2) ∧ ∀ i, v.2 i = (∏ k, c' k ^ otherMono.α i.1 k) * t' i.2 := by
   have mm : ∀ (z : B.P r) (z' : B'.P r), ExplicitAbc B B' e₂ 𝔥 G z z' → (z.1 ∈ MixedShimura2.siegelBlockMatrices g r ∧ z'.1 ∈ MixedShimura2.siegelBlockMatrices g r) ∧ hJT e z.2 z'.2 ∈ B₂.D.X :=
     fun z z' t => ⟨(MixedShimura2.LT.BlockSum.siegelBlockSum_mem_mixed_iff _ _).1 t.1.1, ((B₂.levelPowerOperator_prod.2.1 _ _).1 ((slotDegree _ _).2 t).2.1).2⟩
-  have hSelfRel : ∀ {κ : Type} (c : κ → ℂ), Orthogonal2 c c := fun c => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have hSelfRel : ∀ {κ : Type} (c : κ → ℂ), NonzeroScalarProportional c c := fun c => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
   refine ⟨?_, ?_⟩
   · rintro ⟨z, z', t, q, q'⟩
     obtain ⟨⟨m, m'⟩, m₂⟩ := mm z z' t
@@ -79,8 +79,8 @@ theorem admissible_extension_of_bases (x : LieAndAnalyticInputs) (normalize_perm
   have hFirstTerm := bracket2 (fun k => unitaryLieAlgebra k (none, i') (.inr rfl)) hi' p1 (MixedShimura2.C.co_ne_zero blockSumEmbedding m)
   have hSecondTerm := bracket2 (b' := c) (a' := c') (fun k => (unitaryLieAlgebra (none, i) k (.inl rfl)).imp fun _ => And.symm) hi (by simpa only [mul_comm] using p1)
     (MixedShimura2.C.co_ne_zero blockSumEmbedding m')
-  have hThetaRel : ∀ v ∈ B₂.D.X, ∀ s : ℂ, s ≠ 0 → η = s • Θ v → Orthogonal2 (θ u) (θ fun i => v (e (.inl i))) ∧
-      Orthogonal2 (θ' u') (θ' fun i => v (e (.inr i))) := fun v n s s0 h => by
+  have hThetaRel : ∀ v ∈ B₂.D.X, ∀ s : ℂ, s ≠ 0 → η = s • Θ v → NonzeroScalarProportional (θ u) (θ fun i => v (e (.inl i))) ∧
+      NonzeroScalarProportional (θ' u') (θ' fun i => v (e (.inr i))) := fun v n s s0 h => by
     obtain ⟨γ, d, rfl⟩ := (b₂.sep _ m₂ _ n).1 (projectively_equivalent_trans p2 (projectively_equivalent_symm ⟨s, s0, h⟩))
     obtain ⟨ε, d1, ε', d2, rfl⟩ := (mem_congruence_product_iff normalize_permutation_endpoints x.lv base_ad_cube_mul_vec _).1 d
     have := (concat_mem_domain_iff normalize_permutation_endpoints _ _).1 m₂
@@ -89,13 +89,13 @@ theorem admissible_extension_of_bases (x : LieAndAnalyticInputs) (normalize_perm
     (funext q').symm.subst (tensor_proportional2 (proportional_shear_product otherMono hSecondTerm) (projectively_equivalent_trans (hThetaRel _ n₂ _ i₂ (congrArg Prod.fst q₂)).2 ⟨_, j₂, congrArg Prod.snd q₂⟩))⟩
 
 set_option maxHeartbeats 400000 in
-theorem main_of_finiteness_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (l1 : SpecialSubvarietyAxioms) (go : MixedShimura2.growthFunctionExists 8) (mu : ZilberPink3.boundedModelExistence) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound)
+theorem main_of_finiteness_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (l1 : SpecialSubvarietyAxioms) (go : MixedShimura2.growthFunctionExists 8) (mu : ZilberPink3.boundedModelExistence) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound)
     (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) : ProductComplexityStep := by
   rintro F S projectiveNumerator ⟨pd, ht⟩ g M lv ⟨r, 𝔲, 𝒟, B⟩ f R ⟨hFiniteType, hSubAddSingle⟩ otherSub otherMono B' E₂ e₂ 𝔥 G ⟨ft', sa'⟩ p₂ s₂ hSectionInput3 ⟨N, coordGrading, down⟩ hAdmissibleForm
   dsimp only at *
-  have inducedMap := projectiveNumerator.inducedMap.toGroundRelation
+  have inducedMap := projectiveNumerator.inducedMap.toMonotoneWithAckermannLowerBound
   obtain ⟨hModelPeriods, hModelSpec, rR, hRRSpec⟩ := ZilberPink3.layeredSizeAtMost.hundred_le_lam lv hFiniteType.1
-  replace hModelPeriods : ContainsSpecialLinear2 R := hModelPeriods
+  replace hModelPeriods : ScaleAtLeast65536 R := hModelPeriods
   have base_ad_cube_mul_vec : 3 ∣ M := (Nat.dvd_factorial three_pos (le_trans (by omega) (GrowthBounds.le_E 9 (g + 65536)))).trans lv.2
   obtain ne | ⟨z₀, zPrime, t₀⟩ := (em (∃ z z' : _ × _, ExplicitAbc (r := r) B B' e₂ 𝔥 G z z')).symm
   · exact fun _ _ _ _ _ ⟨z, z', t, _⟩ => absurd ⟨z, z', t⟩ ne
@@ -112,7 +112,7 @@ theorem main_of_finiteness_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnaly
     ((apply_le_iterate_succ5 inducedMap (apply_le_iterate_succ5 inducedMap (m := 7) le_rfl)).trans (iterate_mono_count inducedMap (by omega) R))
   generalize F^[5] _ = Y at a7 hUSpec fin
   have hGraphY := lt_growth_self inducedMap Y
-  have y : ContainsSpecialLinear2 Y := le_trans hModelPeriods (by omega)
+  have y : ScaleAtLeast65536 Y := le_trans hModelPeriods (by omega)
   obtain ⟨c, 𝒮, hg⟩ := (go g).up M lv
   obtain ⟨c₂, doubledSub, hg₂⟩ := (go (g + g)).approximable_level_step_sub_inv M lv
   have blockSumEmbedding := a.b.hMLeB2 g r M c 𝒮 hg

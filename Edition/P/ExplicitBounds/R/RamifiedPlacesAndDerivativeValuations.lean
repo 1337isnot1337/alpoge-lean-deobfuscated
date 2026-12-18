@@ -86,7 +86,7 @@ theorem place_le_one_of_integral_over_adjoin {v : FunctionFieldPlace Ω} (hWitne
       map_add' := fun _ _ => rfl }
   exact (Valuation.integer.integers v.1).mem_of_integral (hf.map_of_comp_eq φ (RingHom.id Ω) rfl)
 
-theorem derivative_valuation_le_of_integral (hChar3 : localDerivativeEstimate) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ}
+theorem derivative_valuation_le_of_integral (hLocalDerivativeEstimate : localDerivativeEstimate) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e) {f : Ω} (hf : v.1 f ≤ 1) : v.1 (C.d f) ≤ exp (e - 1 : ℤ) := by
   have : coordinateData.V.hasGraphSizeBound AlgNumbers Ω := ⟨⟨C.t, C.transcendental, C.finite⟩⟩
   obtain ⟨a, ha⟩ := coordinateData.V.exists_residue_representative (k := AlgNumbers) (F := Ω) v hf
@@ -100,26 +100,26 @@ theorem derivative_valuation_le_of_integral (hChar3 : localDerivativeEstimate) {
     have h := ha
     rw [hj, ← exp_zero, exp_lt_exp] at h
     omega
-  have hValEq15 : v.1 ((j : Ω) * (f - algebraMap AlgNumbers Ω a)) = v.1 (f - algebraMap AlgNumbers Ω a) := by
+  have hValEq : v.1 ((j : Ω) * (f - algebraMap AlgNumbers Ω a)) = v.1 (f - algebraMap AlgNumbers Ω a) := by
     rw [map_mul, place_int_cast_eq_one v (by omega), one_mul]
   have h2 : v.1 (e * (C.t - algebraMap AlgNumbers Ω b) * C.d (f - algebraMap AlgNumbers Ω a)) = exp (-j) := by
-    rw [← hj, ← hValEq15]
+    rw [← hj, ← hValEq]
     apply Valuation.map_eq_of_sub_lt
-    rw [hValEq15]
-    exact hChar3 Ω C v b e j _ hWitness hj
+    rw [hValEq]
+    exact hLocalDerivativeEstimate Ω C v b e j _ hWitness hj
   rw [hDerivSubConst] at h2
   rw [valuation_of_scaled_product hWitness.1.ne' hWitness.2 h2, exp_le_exp]
   omega
 
-theorem derivative_valuation_of_uniformizer (hChar3 : localDerivativeEstimate) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ}
+theorem derivative_valuation_of_uniformizer (hLocalDerivativeEstimate : localDerivativeEstimate) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e) {f : Ω} (hf : v.1 f = exp (-1 : ℤ)) :
     v.1 (C.d f) = exp (e - 1 : ℤ) := by
-  have hValEq15 : v.1 (((1 : ℤ) : Ω) * f) = v.1 f := by rw [Int.cast_one, one_mul]
+  have hValEq : v.1 (((1 : ℤ) : Ω) * f) = v.1 f := by rw [Int.cast_one, one_mul]
   have h2 : v.1 (e * (C.t - algebraMap AlgNumbers Ω b) * C.d f) = exp (-1 : ℤ) := by
-    rw [← hf, ← hValEq15]
+    rw [← hf, ← hValEq]
     apply Valuation.map_eq_of_sub_lt
-    rw [hValEq15]
-    exact hChar3 Ω C v b e 1 f hWitness hf
+    rw [hValEq]
+    exact hLocalDerivativeEstimate Ω C v b e 1 f hWitness hf
   exact valuation_of_scaled_product hWitness.1.ne' hWitness.2 h2
 end DifferentialFunctionFieldChart
 
@@ -166,7 +166,7 @@ theorem BoundedMonicModel.model_extension_degree_bounds (hg : M.PresentsFunction
   rw [eq_one_of_monic_natDegree_zero M.monic h] at h0
   simp [evalBivariate] at h0
 
-theorem BoundedMonicModel.ramified_places_finite_and_card_le (hModel4 : finitePlaceAndIntegralityBounds) (hU :
+theorem BoundedMonicModel.ramified_places_finite_and_card_le (hModel : finitePlaceAndIntegralityBounds) (hU :
     ramifiedPlaceUniformizerBound) (hg : M.PresentsFunctionField i C y) :
     C.finiteRamifiedPlaces.Finite ∧ C.finiteRamifiedPlaces.ncard ≤ 2 * δ ^ 4 := by
   classical
@@ -188,7 +188,7 @@ theorem BoundedMonicModel.ramified_places_finite_and_card_le (hModel4 : finitePl
     rw [hS4, Finset.mem_coe, Multiset.mem_toFinset, mem_roots hP, IsRoot.def, eval_map]
     simpa [evalBivariate] using hb
   have hFibreCardLe : ∀ b, {v | ∃ e, C.Over v b e}.encard ≤ δ := fun b =>
-    ((hModel4 Ω C).2.2.1 b).trans (by exact_mod_cast (M.model_extension_degree_bounds i C y hg).2)
+    ((hModel Ω C).2.2.1 b).trans (by exact_mod_cast (M.model_extension_degree_bounds i C y hg).2)
   have hExceptionalCardLe : C.finiteRamifiedPlaces.encard ≤ (2 * δ ^ 4 : ℕ) :=
     calc C.finiteRamifiedPlaces.encard ≤ (⋃ b ∈ S, {v | ∃ e, C.Over v b e}).encard := Set.encard_le_encard hsub
       _ ≤ ∑ b ∈ S, {v | ∃ e, C.Over v b e}.encard := S.set_encard_biUnion_le _

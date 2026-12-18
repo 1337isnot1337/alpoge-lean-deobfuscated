@@ -202,7 +202,7 @@ def IsGenericChartData {N k m : ℕ} (P : Ideal (MvPolynomial (Fin N) ℚ)) (Q :
     RingHom.ker (aeval E : MvPolynomial (Fin N) ℚ →ₐ[ℚ] Q.K) = P ∧
     IsTranscendenceBasis ℚ (Fin.append (E ∘ I) Y) ∧
     (∀ a, IsAlgebraic (Algebra.adjoin ℚ (Set.range (E ∘ I))) (E a)) ∧
-    (∀ j l : Fin (m + k), Q.shiftDerivation (Fin.cast hn.symm j) (Fin.append (E ∘ I) Y l) = if j = l then 1 else 0) ∧
+    (∀ j l : Fin (m + k), Q.basisOfQDerivations (Fin.cast hn.symm j) (Fin.append (E ∘ I) Y l) = if j = l then 1 else 0) ∧
     ∀ j, Q.g j = rename (Fin.cast (congrArg (· + 1) hM).symm) (configurationPolynomial N k)
 
 def GenericChartExists : Prop :=

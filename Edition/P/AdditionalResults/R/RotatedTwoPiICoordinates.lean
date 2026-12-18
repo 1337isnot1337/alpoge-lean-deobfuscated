@@ -16,16 +16,16 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hJCube
+namespace CuspCharts
 
-open hLambdaBounds
+open ModularStripCharts
 
 theorem twoPiI_third_mul_coords (e : ℂ) : (-(twoPiI / 3) * e).im = -(2 * Real.pi / 3) * e.re ∧
     (-(twoPiI / 3) * e).re = 2 * Real.pi / 3 * e.im ∧ (twoPiI / 6 * e).im = Real.pi / 3 * e.re := by
   simp only [twoPiI]
   refine ⟨?_, ?_, ?_⟩ <;> simp <;> first | ring1 | (ring_nf; simp)
 
-theorem budget (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
+theorem budget (h0 : ModularDifferentialIdentities) {z : ℂ} (h : 12 ≤ z.im) :
     widthBound z ≠ 0 ∧ eisensteinFour z ≠ 0 ∧ complex_rho_grade_two_blocks z ≠ 0 ∧ complex_rho_grade_two_blocks z * seq2 z = 1 ∧ widthBound z * hComp10 z * seq2 z = eisensteinSix z / eisensteinFour z ∧
     9 / 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ≤ ‖widthBound z‖ ∧ ‖widthBound z‖ ≤ 11 / 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ∧
     4 / 5 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 2 ≤ ‖seq2 z‖ ∧ ‖seq2 z‖ ≤ 13 / 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 2 ∧
@@ -77,7 +77,7 @@ theorem budget (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
     rw [show hParam3 z - 1 - (eisensteinSix z / eisensteinFour z - 1) = hParam3 z - eisensteinSix z / eisensteinFour z by ring] at this
     linarith
 
-end hJCube
+end CuspCharts
 
 end
 

@@ -1,7 +1,13 @@
 /- Reading edition
-Proves that regularity, coordinates, logarithmic derivative directions and spanning
-properties of a scaled embedding commute with the residue map of a local point,
-transferring them to the residue field.
+Proves residue-field specialization for a scaled embedding from a generic presentation, in one
+direction and under the stated size, height, admissibility, and generic-presentation hypotheses.
+Regularity and coordinates specialize under `regular_and_coord_specialize`, basis logarithmic-
+derivative directions specialize under `val_logDerivDirection_basis`, and tangent spanning
+transfers from the germ field to the residue field under `spanning_transfers_to_residue`. It also
+proves the supporting membership and residue-value formulas for inverses, quotients, rational
+casts and `evalCoeffPoly`, a nonvanishing criterion `val_evalCoeffPoly_ne_zero` from the stated
+height and size bounds, and assembles these results as `scaled_embedding_specialization` from
+`GermBasicProperties`, `RationalParameterEvaluationBound` and a derivation evaluation formula.
 -/
 
 import P.Vojta.S.ScaledTangentGeneratorsAndPlaceBounds
@@ -180,15 +186,15 @@ theorem evalCoeffPoly_rat_mem_and_val (hTheta13 : ϑ ∈ 𝒢.z.A) (f : Polynomi
       evalCoeffPoly (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) f := by
   have hq := fun q : ℚ => ratCast_mem_and_val2 (K := 𝒢.K) 𝒢.z 𝒢.isLocal q
   have h := evalCoeffPoly_mem_and_val 𝒢.z (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ (fun k => (hq (c k)).1) (fun i => 𝒢.mem (j i)) hTheta13 f
-  have hCoordComp2 : 𝒢.z.val ∘ (algebraMap ℚ 𝒢.K ∘ c) = algebraMap ℚ F ∘ c := funext fun k => (hq (c k)).2
-  rwa [hCoordComp2] at h
+  have hCoordComp : 𝒢.z.val ∘ (algebraMap ℚ 𝒢.K ∘ c) = algebraMap ℚ F ∘ c := funext fun k => (hq (c k)).2
+  rwa [hCoordComp] at h
 
 theorem regular_and_coord_specialize (germBasic : GermBasicProperties) (parameterEvalBound : RationalParameterEvaluationBound) (hr : 𝒢.Admissible4 a X L 3) (hu : 𝒢.NonexceptionalSUnitValuationBound a X L ξ)
     (hS : 𝒮.Size2 0 (size L)) (hc : ∀ k, ht (c k) ≤ size L * Real.log X) (hTheta13 : 𝒢.weightedSimplex X L ϑ)
     (hgen : IsGenericScaledPresentation 𝒮 c (𝒢.T ∘ j) ϑ ξ) :
     𝒮.Regular2 (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) ∧
       𝒮.coord2 (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) = 𝒢.z.val ∘ ξ := by
-  obtain ⟨-, -, hreg, hGenLast2⟩ := hgen
+  obtain ⟨-, -, hreg, hGenLast⟩ := hgen
   have hWitness := evalCoeffPoly_rat_mem_and_val 𝒢 j c ϑ hTheta13.1
   have hγ : card γ ≤ size (L + 3) := hS.1.trans (size_mono10 (by omega))
   have hg := two_le_size3 L
@@ -198,7 +204,7 @@ theorem regular_and_coord_specialize (germBasic : GermBasicProperties) (paramete
     have hB : evalCoeffPoly (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ 𝒮.B ≠ 0 := fun h0 => hx (by simp [ScaledEmbedding.coord2, h0])
     have hAuxApplied := val_evalCoeffPoly_ne_zero 𝒢 germBasic parameterEvalBound j c ϑ hr hγ hc hTheta13 _ hS.2.2.1
       (le_size_add_three_of_le (by nlinarith)) hB
-    rw [← hGenLast2]
+    rw [← hGenLast]
     simp only [ScaledEmbedding.coord2]
     rw [(div_mem_and_val_div2 𝒢.z 𝒢.isLocal (hWitness (𝒮.A l)).1 (hWitness 𝒮.B).1 hAuxApplied).2, (hWitness (𝒮.A l)).2, (hWitness 𝒮.B).2]
   refine ⟨⟨?_, ?_, fun l => ?_⟩, funext hValXi⟩
@@ -212,14 +218,14 @@ theorem regular_and_coord_specialize (germBasic : GermBasicProperties) (paramete
 
 end Values
 
-section GermRegularity
+section GermLogDerivBasis
 variable {F γ σ : Type} [Field F] [CharZero F] [Fintype γ] [Fintype σ] [DecidableEq σ] (𝒢 : Germ F) {a X L s r : ℕ}
   (j : Fin s ≃ Fin 𝒢.s) (ξ : σ ⊕ Fin r → 𝒢.K) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → ℚ) (ϑ : 𝒢.K)
 
 theorem logDerivDirection_basis_eq (derivationEvalFormula : ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.DerivationEvalFormula) (hgen : IsGenericScaledPresentation 𝒮 c (𝒢.T ∘ j) ϑ ξ)
     (i : Fin s) (l : σ ⊕ Fin r) :
     𝒮.logDeriv4 (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ (Sum.elim 0 (Pi.single i 1)) l = 𝒢.D (j i) (ξ l) / ξ l := by
-  obtain ⟨-, -, hreg, hGenLast2⟩ := hgen
+  obtain ⟨-, -, hreg, hGenLast⟩ := hgen
   have h := logDeriv_coord_eq_logDerivDirection derivationEvalFormula 𝒮 ((𝒢.D (j i)).restrictScalars ℤ) _ _ _ hreg l
   have hw : Sum.elim (((𝒢.D (j i)).restrictScalars ℤ) ∘ (algebraMap ℚ 𝒢.K ∘ c))
       (((𝒢.D (j i)).restrictScalars ℤ) ∘ (𝒢.T ∘ j)) = (Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → 𝒢.K) := by
@@ -233,17 +239,17 @@ theorem logDerivDirection_basis_eq (derivationEvalFormula : ArithmeticCore.Exten
         simp
       · have hjNe : j i ≠ j i' := fun e => h' (j.injective e).symm
         simp [h', hjNe]
-  rw [hw, hGenLast2] at h
+  rw [hw, hGenLast] at h
   exact h.symm
 
 theorem val_logDerivDirection_basis (derivationEvalFormula : ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.DerivationEvalFormula) (germBasic : GermBasicProperties) (parameterEvalBound : RationalParameterEvaluationBound)
     (hr : 𝒢.Admissible4 a X L 3) (hu : 𝒢.NonexceptionalSUnitValuationBound a X L ξ) (hS : 𝒮.Size2 0 (size L)) (hc : ∀ k, ht (c k) ≤ size L * Real.log X)
     (hTheta13 : 𝒢.weightedSimplex X L ϑ) (hgen : IsGenericScaledPresentation 𝒮 c (𝒢.T ∘ j) ϑ ξ) (i : Fin s) (l : σ ⊕ Fin r) :
     𝒮.logDeriv4 (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) (Sum.elim 0 (Pi.single i 1)) l =
-      𝒢.importedIteratedJumpAckermannBound 𝒢.D ξ (j i) l / 𝒢.z.val (ξ l) := by
+      𝒢.derivationEvalMatrix 𝒢.D ξ (j i) l / 𝒢.z.val (ξ l) := by
   have hX : 2 ≤ X := hr.2.2.1
   have hq := fun q : ℚ => ratCast_mem_and_val2 (K := 𝒢.K) 𝒢.z 𝒢.isLocal q
-  have hCoordComp2 : 𝒢.z.val ∘ (algebraMap ℚ 𝒢.K ∘ c) = algebraMap ℚ F ∘ c := funext fun k => (hq (c k)).2
+  have hCoordComp : 𝒢.z.val ∘ (algebraMap ℚ 𝒢.K ∘ c) = algebraMap ℚ F ∘ c := funext fun k => (hq (c k)).2
   have hComparison22 := (regular_and_coord_specialize 𝒢 j ξ 𝒮 c ϑ germBasic parameterEvalBound hr hu hS hc hTheta13 hgen).1
   have hBasisMem : ∀ k, (Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → 𝒢.K) k ∈ 𝒢.z.A ∧
       𝒢.z.val ((Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → 𝒢.K) k) =
@@ -260,13 +266,13 @@ theorem val_logDerivDirection_basis (derivationEvalFormula : ArithmeticCore.Exte
   have hSizeFirst := (germBasic F 𝒢 a X L).2.1 hX
   have hD := (germBasic F 𝒢 a X L).2.2.2.2.2.1 (ξ l) (𝒢.D (j i)) (𝒢.locallyRealizable_mono_k (by norm_num) hr) (hu.2 l).1
     fun i' => hSizeFirst.1.2 (j i) i'
-  rw [← hwv, ← hCoordComp2, ← val_logDerivDirection 𝒢.z 𝒢.isLocal 𝒮 (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ (fun k => (hq (c k)).1)
-    (fun i' => 𝒢.mem (j i')) hTheta13.1 hgen.2.2.1 (by rw [hCoordComp2]; exact hComparison22) (Sum.elim 0 (Pi.single i 1))
+  rw [← hwv, ← hCoordComp, ← val_logDerivDirection 𝒢.z 𝒢.isLocal 𝒮 (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ (fun k => (hq (c k)).1)
+    (fun i' => 𝒢.mem (j i')) hTheta13.1 hgen.2.2.1 (by rw [hCoordComp]; exact hComparison22) (Sum.elim 0 (Pi.single i 1))
     (fun k => (hBasisMem k).1) l, logDerivDirection_basis_eq 𝒢 j ξ 𝒮 c ϑ derivationEvalFormula hgen,
     (div_mem_and_val_div2 𝒢.z 𝒢.isLocal hD.1 (hu.2 l).1.1 (hu.2 l).2).2]
   rfl
 
-end GermRegularity
+end GermLogDerivBasis
 
 open ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization in
 theorem spanning_transfers_to_residue (hR : GermBasicProperties) (hP : RationalParameterEvaluationBound) {F γ σ : Type} [Field F] [CharZero F]
@@ -320,8 +326,8 @@ end ScaledSpecializationAssembly
 
 theorem scaled_embedding_specialization : ScaledSpecializationAssembly := by
   intro derivationEvalFormula germBasic _ parameterEvalBound F γ σ _ _ _ _ _ 𝒢 a X L s r j ξ 𝒮 c ϑ hr hu hS hc hTheta13 hgen c' t
-  obtain ⟨hreg, hGenLast2⟩ := ScaledSpecializationAssembly.regular_and_coord_specialize 𝒢 j ξ 𝒮 c ϑ germBasic parameterEvalBound hr hu hS hc hTheta13 hgen
-  exact ⟨hreg, hGenLast2, fun i l => ScaledSpecializationAssembly.val_logDerivDirection_basis 𝒢 j ξ 𝒮 c ϑ derivationEvalFormula germBasic parameterEvalBound hr hu hS hc hTheta13 hgen i l,
+  obtain ⟨hreg, hGenLast⟩ := ScaledSpecializationAssembly.regular_and_coord_specialize 𝒢 j ξ 𝒮 c ϑ germBasic parameterEvalBound hr hu hS hc hTheta13 hgen
+  exact ⟨hreg, hGenLast, fun i l => ScaledSpecializationAssembly.val_logDerivDirection_basis 𝒢 j ξ 𝒮 c ϑ derivationEvalFormula germBasic parameterEvalBound hr hu hS hc hTheta13 hgen i l,
     ScaledSpecializationAssembly.spanning_transfers_to_residue germBasic parameterEvalBound 𝒢 a X L s r j ξ 𝒮 c ϑ hr hu hS hc hTheta13 hgen⟩
 
 end ArithmeticCore.V.AtlasAssembly

@@ -20,15 +20,15 @@ noncomputable def jets (Ω : Matrix ν ν ℂ) (a : V ν) (j : Option ν) : ℂ 
   ∑' l : ν → ℤ, j.elim 1 (fun i => (l i : ℂ) + a.1 i) *
     ex ((fun i => (l i : ℂ) + a.1 i) ⬝ᵥ Ω *ᵥ (fun i => (l i : ℂ) + a.1 i) + (fun i => 2 * (l i : ℂ) + a.1 i) ⬝ᵥ hcLe2 a.2)
 
-noncomputable def eventual_base_mem (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) : Matrix (LayeredIndex ν N) (Option ν) ℂ :=
+noncomputable def jetMatrix (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) : Matrix (LayeredIndex ν N) (Option ν) ℂ :=
   of fun b j => ex (sym (point2 b) a) * jets Ω (a + point2 b) j
 
-noncomputable def trivialAbelianVariety (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) (b : LayeredIndex ν N) : ℂ := eventual_base_mem N Ω a b none
+noncomputable def trivialAbelianVariety (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) (b : LayeredIndex ν N) : ℂ := jetMatrix N Ω a b none
 
 noncomputable def tangent2 (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) (I : Option ν → LayeredIndex ν N) : ℂ :=
-  ((eventual_base_mem N Ω a).submatrix I id).det
+  ((jetMatrix N Ω a).submatrix I id).det
 
-noncomputable def torsion_of_smooth_case (M : ℕ) (l : (ν → ℤ) × (ν → ℤ)) : V ν := (M : ℝ)⁻¹ • localShiftPoint l
+noncomputable def scaledShiftPoint (M : ℕ) (l : (ν → ℤ) × (ν → ℤ)) : V ν := (M : ℝ)⁻¹ • localShiftPoint l
 
 end
 
@@ -50,7 +50,7 @@ def UniformThetaHeightBound (M : ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop :
 def TangentDeterminantNonzero (g N : ℕ) : Prop := ∀ Ω : Matrix (Fin g) (Fin g) ℂ, CellAssignment Ω → ∀ a, tangent2 N Ω a ≠ 0
 
 def TangentHeightComparison (g N M c : ℕ) : Prop := ∀ (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L) l w,
-  LatticeDescription z.i w (tangent2 N z.Ω (torsion_of_smooth_case M l)) → (g + 2) * logHeight z.y ≤ logHeight w + c * finrank ℚ L
+  LatticeDescription z.i w (tangent2 N z.Ω (scaledShiftPoint M l)) → (g + 2) * logHeight z.y ≤ logHeight w + c * finrank ℚ L
 
 def ExistsTangentComparison : Prop := ∀ g, ∃ N ≠ 0, 8 ∣ N ∧ TangentDeterminantNonzero g N ∧ ∀ M ≠ 0, N ∣ M → ∃ c, TangentHeightComparison g N M c
 
@@ -59,17 +59,17 @@ def ComputableTangentComparison : Prop := ∃ (N : ℕ → ℕ) (c : ℕ → ℕ
 
 def RelationGradientKernel : Prop := ∀ (g N k : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (Q : MvPolynomial (LayeredIndex (Fin g) N) ℂ), CellAssignment Ω →
   Q.IsHomogeneous k → (∀ a, eval (trivialAbelianVariety N Ω a) Q = 0) →
-    ∀ a j, ∑ b, eval (trivialAbelianVariety N Ω a) (pderiv b Q) * eventual_base_mem N Ω a b j = 0
+    ∀ a j, ∑ b, eval (trivialAbelianVariety N Ω a) (pderiv b Q) * jetMatrix N Ω a b j = 0
 
 def TorsionValueHeightBound : Prop := ∀ (g N M : ℕ) (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L), M ≠ 0 → N ∣ M →
-  ∀ l, ∃ x, LatticeDescription z.i x (trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l)) ∧ logHeight x ≤ logHeight z.y
+  ∀ l, ∃ x, LatticeDescription z.i x (trivialAbelianVariety N z.Ω (scaledShiftPoint M l)) ∧ logHeight x ≤ logHeight z.y
 
 def TorsionEvaluationDensity : Prop := ∀ (g N M k r : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ)
   (S : Finset (MvPolynomial (Fin r × LayeredIndex (Fin g) N) ℂ)), CellAssignment Ω → Even N → M ≠ 0 → N * k.factorial ∣ M →
   ∑ H ∈ S, H.totalDegree ≤ k →
   (∀ H ∈ S, (∃ d : Fin r → ℕ, H.IsWeightedHomogeneous (fun v => Pi.single v.1 1) d) ∧
     ∃ a : Fin r → V (Fin g), eval (fun v => trivialAbelianVariety N Ω (a v.1) v.2) H ≠ 0) →
-  ∃ l : Fin r → _, ∀ H ∈ S, eval (fun v => trivialAbelianVariety N Ω (torsion_of_smooth_case M (l v.1)) v.2) H ≠ 0
+  ∃ l : Fin r → _, ∀ H ∈ S, eval (fun v => trivialAbelianVariety N Ω (scaledShiftPoint M (l v.1)) v.2) H ≠ 0
 
 def ProjectiveChartBounds (k : ℕ → ℕ → ℕ) : Prop := ∀ (g N M : ℕ) (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L),
   Even N → TangentDeterminantNonzero g N → M ≠ 0 → N * (k g N).factorial ∣ M →

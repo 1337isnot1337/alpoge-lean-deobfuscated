@@ -100,7 +100,7 @@ theorem log_abs_discr_nonneg55 (F : Type) [Field F] [NumberField F] : 0 ≤ log 
 
 end
 
-theorem discriminant_estimates_le_bound {h S C C' L l l₀ r r₀ m : ℝ} (a : h ≤ m * S + r * (l₀ + (m + 1) * (l + l₀)))
+theorem le_of_coupled_linear_bounds {h S C C' L l l₀ r r₀ m : ℝ} (a : h ≤ m * S + r * (l₀ + (m + 1) * (l + l₀)))
     (b : S ≤ 1 / (2 * (m + 1)) * h + C * (1 + L)) (c : |C| ≤ C') (h0 : 0 ≤ h) (rr : r ≤ r₀) (hRNonneg13 : 0 ≤ r) (m0 : 0 ≤ m)
     (hBigLNonneg : 0 ≤ L) (hLNonneg30 : 0 ≤ l) (l1 : 0 ≤ l₀) : h ≤ 2 * (m * C' + r₀ * (m + 2) * (1 + l₀)) * (1 + l + L) := by
   have C0 : 0 ≤ C' := (abs_nonneg C).trans c

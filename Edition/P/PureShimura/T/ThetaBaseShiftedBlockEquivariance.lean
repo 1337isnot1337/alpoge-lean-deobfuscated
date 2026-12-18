@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex PureShimura2.L
-open hPowDiv2 (hPolar derivation_div_self_sub ModelDimensionFormula RankStatement)
+open SubdataAndModularForms (hPolar domainSeparation ModelDimensionFormula RankStatement)
 
 section
 variable {n : ℕ} {L : LieLattice2 n} {y b b' : Vec2 n ℝ} {N : Seminorm ℝ (Vec2 n ℝ)} {t : SquareMatrix n ℝ}
@@ -53,7 +53,7 @@ theorem cayley_transform_identity (a : harm L t) (e : t *ᵥ y = y) (k : b ∈ s
   simpa only [sub_mulVec, add_mulVec, one_mulVec, mulVec_sub, mulVec_add, a.monoElt, e] using this
 end
 
-theorem dim {D : Datum2} {y : Vec2 D.n ℝ} (hy : y ∈ D.X) : Module.finrank ℂ (LinearMap.eqLocus (D.pm y).mulVecLin .id) = W.expTwoPiIDeriv D := by
+theorem dim {D : Datum2} {y : Vec2 D.n ℝ} (hy : y ∈ D.X) : Module.finrank ℂ (LinearMap.eqLocus (D.pm y).mulVecLin .id) = W.domainComplexDimension D := by
   have h := mem_periods_of_mem_domain hy
   let E : LinearMap.eqLocus (D.pm y).mulVecLin .id ≃ₗ[ℝ] D.pp y := {
     toFun := fun w => ⟨fun i => (w.1 i).re, (mem_pp_iff_anti_fixed h).2 (odd_realPart_of_eigen_neg_I (eigen_neg_I_of_lowerProj_fixed h w.2)).1⟩
@@ -69,7 +69,7 @@ theorem dim {D : Datum2} {y : Vec2 D.n ℝ} (hy : y ∈ D.X) : Module.finrank �
   simp only [(exp_ad_intertwines_ad Y).ad_mulVec_eq_conj i, rank_mul_eq_left_of_isUnit_det _ _ (isUnit_det_of_left_inverse i),
     rank_mul_eq_right_of_isUnit_det _ _ (isUnit_det_of_right_inverse i)] at r
   rw [finrank_real_complex, r] at a
-  rw [W.expTwoPiIDeriv, complexDimension2, ← a, Nat.mul_div_cancel_left _ two_pos]
+  rw [W.domainComplexDimension, complexDimension2, ← a, Nat.mul_div_cancel_left _ two_pos]
 
 theorem localCharts_of_scaled_bounds (hkLe3 : ModelDimensionFormula) : RankStatement := fun n => ⟨32 * (16 * (n + 1)) ^ 2, by positivity, fun D hn t y ⟨r, _, ty, hy⟩ => by
   have h := mem_periods_of_mem_domain hy
@@ -120,11 +120,11 @@ theorem localCharts_of_scaled_bounds (hkLe3 : ModelDimensionFormula) : RankState
       (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) (show _ ≤ (2 : ℝ) by linarith) 4) (sq_nonneg _))))
     rw [← map_sub] at u v
     rw [← m'.sq] at u
-    rw [c0, norm_sub_rev, show derivation_div_self_sub D _ _ = _ from (m'.sq _).symm]
+    rw [c0, norm_sub_rev, show domainSeparation D _ _ = _ from (m'.sq _).symm]
     exact ⟨by nlinarith [mul_le_mul_of_nonneg_left v (sq_nonneg K)],
       by nlinarith [pow_le_pow_left₀ (by positivity) hScaledNRDiffLe 2]⟩
   · obtain ⟨b, k, rfl⟩ := exists_shift_eq hx.1 hy
-    rw [c0, show derivation_div_self_sub D _ _ = _ from (m.sq _).symm] at l
+    rw [c0, show domainSeparation D _ _ = _ from (m.sq _).symm] at l
     have d0 := apply_nonneg N (twistedBlock D.L y b - y)
     have d1 : N (twistedBlock D.L y b - y) ≤ 1 := le_of_sq_le_sq_nonneg4 (by nlinarith [mul_le_mul_of_nonneg_right (show 1 ≤ K ^ 2 by nlinarith) (sq_nonneg
       (N (twistedBlock D.L y b - y)))])

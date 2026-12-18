@@ -15,7 +15,7 @@ open MvPolynomial Filter Siegel2.F
 open MixedShimura2 (GeometricAndArithmeticHypotheses Inputs2 growthRate kerFixedField IsRatioAlgebraic IsAlgebraicUltralimit mem_own_locus locus_closed point_closure_subset_of_mem_closed closed_of_coeff_set_subset exists_choice_of_eventually_exists)
 namespace SpecialPointSystem
 variable {S S' : SpecialPointSystem} {K : Subfield ℂ} {𝒰 : Ultrafilter ℕ} {p a : ℕ → S.A} {q q' x : S.A}
-abbrev projectiveLocus (S : SpecialPointSystem) (K : Subfield ℂ) (p : S.A) : Set S.A := compare_of_coordinate_dependence S.X S.θ K p
+abbrev projectiveLocus (S : SpecialPointSystem) (K : Subfield ℂ) (p : S.A) : Set S.A := pointClosureOver S.X S.θ K p
 theorem derivation_div_self_sub (S : SpecialPointSystem) : idealDefinedOver S.θ AlgNumbers S.X := (S.spec.sub _ S.spec.top).2
 theorem HasTaggedMatrixLimit.mem_hom_iff_intertwines (h : S.HasTaggedMatrixLimit K 𝒰 p q) {V : Set S.A} (hV : Closed2 S.X (formsOver S.θ K) V)
     (e : ∀ᶠ m in (𝒰 : Filter ℕ), p m ∈ V) : q ∈ V := by
@@ -74,12 +74,12 @@ theorem dim_locus_eq_trdeg [i : IsAlgClosed K] (h : x ∈ S.X) : S.complexDimens
   obtain ⟨c, hc⟩ := Function.ne_iff.1 n
   exact eq_of_forall_le_iff fun r => ((((G.f.binaryTag _ _ _ S.θ S.𝒯 S.model).2 S.derivation_div_self_sub K i x h).2 c hc).2 r).trans
     ((k.hRK _ _ K _ _ n n).1 c hc r).symm
-theorem sd_trdeg_le_of_mem_locus (h : q ∈ S.X) (e : x ∈ S.projectiveLocus AlgNumbers q) : S.sd x ≤ S.sd q ∧ S.total_degree_aeval_le_sq x ≤ S.total_degree_aeval_le_sq q :=
+theorem sd_trdeg_le_of_mem_locus (h : q ∈ S.X) (e : x ∈ S.projectiveLocus AlgNumbers q) : S.sd x ≤ S.sd q ∧ S.thetaRatioTrDeg x ≤ S.thetaRatioTrDeg q :=
   ⟨special_dim_le_of_mem_special G h e.1 (point_closure_subset_of_mem_closed (special_closure_closed G h) (S.spec.least q h).1.2 e), MixedShimura2.ratio_rank_le_of_mem_locus k.hRK (S.model.ne x e.1) e⟩
 omit G in
 theorem exists_limit (R : S.IsTranslationBound S') (𝒰 : Ultrafilter ℕ) {p' : ℕ → S'.A} (hp : ∀ m, p m ∈ S.X) (hp' : ∀ m, p' m ∈ S'.X)
     (e : ∀ᶠ m in (𝒰 : Filter ℕ), R.R (p m) (p' m)) : ∃ q q', S.HasTaggedMatrixLimit AlgNumbers 𝒰 p q ∧ S'.HasTaggedMatrixLimit AlgNumbers 𝒰 p' q' ∧ R.R q q' ∧
-      ∀ n, (∀ᶠ m in (𝒰 : Filter ℕ), n ≤ S.total_degree_aeval_le_sq (p m) ∧ S'.total_degree_aeval_le_sq (p' m) = 0) → S'.total_degree_aeval_le_sq q' + n ≤ S.total_degree_aeval_le_sq q ∧ S'.sd q' + n ≤ S.sd q := by
+      ∀ n, (∀ᶠ m in (𝒰 : Filter ℕ), n ≤ S.thetaRatioTrDeg (p m) ∧ S'.thetaRatioTrDeg (p' m) = 0) → S'.thetaRatioTrDeg q' + n ≤ S.thetaRatioTrDeg q ∧ S'.sd q' + n ≤ S.sd q := by
   obtain ⟨c₀, T, hT, ev⟩ := MixedShimura2.exists_nonvanishing_eventually S.model 𝒰 hp
   obtain ⟨cover, T', hT', hTCover⟩ := MixedShimura2.exists_nonvanishing_eventually S'.model 𝒰 hp'
   obtain ⟨ξ, hξ⟩ := (k.optimalAlg _ AlgNumbers 𝒰 (fun m => Sum.elim (embed2 S.θ c₀ (p m)) (embed2 S'.θ cover (p' m))) inferInstance).1
@@ -128,14 +128,14 @@ theorem exists_limit (R : S.IsTranslationBound S') (𝒰 : Ultrafilter ℕ) {p' 
     simpa [Function.comp_def] using hSeqComparison.comp _ finSumFinEquiv.symm.injective⟩
   obtain ⟨-, u1, hRKCondition, -⟩ := k.hRK _ _ AlgNumbers _ _ n1 hQNe
   have hAlgebraicBound := hRKCondition.1 al
-  unfold total_degree_aeval_le_sq; omega
+  unfold thetaRatioTrDeg; omega
 end SpecialPointSystem
 open SpecialPointSystem
 
-theorem normalize_with_positions (G : GeometricAndArithmeticHypotheses) (k : Inputs2) : uniformLevelBound := by
+theorem core_of_theta_comparison_and_special_of_geometric_inputs (G : GeometricAndArithmeticHypotheses) (k : Inputs2) : uniformLevelBound := by
   intro ι S h
   suffices main : ∀ s a (𝒰 : Ultrafilter ℕ) (p : ℕ → (S a).A) q, (S a).sd q < s → (∀ m, p m ∈ (S a).X) → (S a).HasTaggedMatrixLimit AlgNumbers 𝒰 p q →
-      ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q + (S a).total_degree_aeval_le_sq (p m) ≤ (S a).sd (p m) + (S a).total_degree_aeval_le_sq q from
+      ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q + (S a).thetaRatioTrDeg (p m) ≤ (S a).sd (p m) + (S a).thetaRatioTrDeg q from
     fun a 𝒰 p q => main _ a 𝒰 p q (Nat.lt_succ_self _)
   intro s
   induction s with
@@ -143,16 +143,16 @@ theorem normalize_with_positions (G : GeometricAndArithmeticHypotheses) (k : Inp
   | succ s ih =>
   have hModelProp := fun a => (G.f.binaryTag _ _ _ (S a).θ (S a).𝒯 (S a).model).1
   have hSpecConclusion := fun a => (G.f.hDyadicTheta _ _ _ (S a).θ (S a).𝒯 _ _ _ _ (S a).model (S a).spec).2.2
-  have gen : ∀ a W, Subvariety2 (S a).X (coordForm (S a).θ) W → W ⊆ (S a).X → ∃ w ∈ W, W ⊆ (S a).projectiveLocus AlgNumbers w ∧ (S a).complexDimension2 W ≤ (S a).total_degree_aeval_le_sq w :=
+  have gen : ∀ a W, Subvariety2 (S a).X (coordForm (S a).θ) W → W ⊆ (S a).X → ∃ w ∈ W, W ⊆ (S a).projectiveLocus AlgNumbers w ∧ (S a).complexDimension2 W ≤ (S a).thetaRatioTrDeg w :=
     fun a W hWidthBound periodVector3 => (hModelProp a W AlgNumbers hWidthBound MixedShimura2.algebraic_numbers_countable).imp fun w u => ⟨u.1, u.2, (mono G u.2).trans (dim_locus_eq_trdeg G k (periodVector3 u.1)).le⟩
   have pos : ∀ a (𝒰 : Ultrafilter ℕ) (p : ℕ → (S a).A) q, (S a).sd q < s + 1 → (∀ m, p m ∈ (S a).X) → (S a).HasTaggedMatrixLimit AlgNumbers 𝒰 p q →
-      (∀ᶠ m in (𝒰 : Filter ℕ), 0 < (S a).total_degree_aeval_le_sq (p m)) →
-      ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q + (S a).total_degree_aeval_le_sq (p m) ≤ (S a).sd (p m) + (S a).total_degree_aeval_le_sq q := by
+      (∀ᶠ m in (𝒰 : Filter ℕ), 0 < (S a).thetaRatioTrDeg (p m)) →
+      ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q + (S a).thetaRatioTrDeg (p m) ≤ (S a).sd (p m) + (S a).thetaRatioTrDeg q := by
     intro a 𝒰 p q hs hp lim ev
     obtain ⟨n, b, R, hR⟩ := (h a).1 _ (locus_closed _ _ _ q) (locus_irreducible_of_algClosed G lim.1)
     obtain ⟨⟨i, e⟩, -, hi⟩ := (Ultrafilter.eventually_exists_mem_iff (f := 𝒰) (P := fun (i : Fin n × ℕ) m =>
-      ∃ x : (S a).A × (S (b i.1)).A, (x.1 ∈ (S a).projectiveLocus AlgNumbers q ∧ (R i.1).R x.1 x.2 ∧ 0 < i.2 ∧ i.2 ≤ (S a).total_degree_aeval_le_sq x.1 ∧ (S (b i.1)).total_degree_aeval_le_sq x.2 = 0) ∧
-        (R i.1).R (p m) x.2 ∧ (S (b i.1)).sd x.2 + (R i.1).lam + (S a).total_degree_aeval_le_sq (p m) ≤ (S a).sd (p m) + i.2)
+      ∃ x : (S a).A × (S (b i.1)).A, (x.1 ∈ (S a).projectiveLocus AlgNumbers q ∧ (R i.1).R x.1 x.2 ∧ 0 < i.2 ∧ i.2 ≤ (S a).thetaRatioTrDeg x.1 ∧ (S (b i.1)).thetaRatioTrDeg x.2 = 0) ∧
+        (R i.1).R (p m) x.2 ∧ (S (b i.1)).sd x.2 + (R i.1).lam + (S a).thetaRatioTrDeg (p m) ≤ (S a).sd (p m) + i.2)
       (Set.finite_univ.prod (Set.finite_Iic ((S a).complexDimension2 ((S a).projectiveLocus AlgNumbers q))))).1 (by
         filter_upwards [ev, lim.ev G hp] with m u v
         obtain ⟨i, p', W, hWidthBound, periodVector3, cube_apply_eq_zero, hSpanProp2, hWBound19, hRelationCondition, hRelationConclusion⟩ := hR _ v u
@@ -169,15 +169,15 @@ theorem normalize_with_positions (G : GeometricAndArithmeticHypotheses) (k : Inp
     have hMemComponent2 := ((R i).mem _ _ r1).2.2.2.1
     have hEPos9 : 0 < e := (x1 0).2.2.1
     filter_upwards [ih _ 𝒰 _ q'' (by omega) hp' hLimitCondition, scaled_C_zero_add_beta_le_C_zero_aux] with m u v
-    have : (S (b i)).sd (x m).2 + (R i).lam + (S a).total_degree_aeval_le_sq (p m) ≤ (S a).sd (p m) + e := v.2
+    have : (S (b i)).sd (x m).2 + (R i).lam + (S a).thetaRatioTrDeg (p m) ≤ (S a).sd (p m) + e := v.2
     omega
   intro a 𝒰 p q hs hp lim
-  rcases 𝒰.em fun m => 0 < (S a).total_degree_aeval_le_sq (p m) with h0 | h0
+  rcases 𝒰.em fun m => 0 < (S a).thetaRatioTrDeg (p m) with h0 | h0
   · exact pos a 𝒰 p q hs hp lim h0
   obtain ⟨J, b, R, hFamilyRelation, n, N, ⟨j₀, h₀⟩, hBound⟩ := (h a).2
   suffices zero : ∀ t j, N < n j + t → ∀ (p : ℕ → (S a).A) q, (S a).sd q < s + 1 → (∀ m, p m ∈ (S a).X) → (S a).HasTaggedMatrixLimit AlgNumbers 𝒰 p q →
-      (∀ᶠ m in (𝒰 : Filter ℕ), (S a).total_degree_aeval_le_sq (p m) = 0 ∧ ∃ p', hFamilyRelation j (p m) p') →
-      ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q ≤ (S a).sd (p m) + (S a).total_degree_aeval_le_sq q by
+      (∀ᶠ m in (𝒰 : Filter ℕ), (S a).thetaRatioTrDeg (p m) = 0 ∧ ∃ p', hFamilyRelation j (p m) p') →
+      ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q ≤ (S a).sd (p m) + (S a).thetaRatioTrDeg q by
     filter_upwards [h0, zero (N + 1) j₀ (by omega) p q hs hp lim (h0.mono fun m u => ⟨by omega, h₀ _ (hp m)⟩)] with m u v
     omega
   intro t
@@ -186,7 +186,7 @@ theorem normalize_with_positions (G : GeometricAndArithmeticHypotheses) (k : Inp
   | succ t ih4 =>
   intro j hj p q hs hp lim ev
   obtain ⟨-, g1, ⟨ζ, hZetaCondition, g2⟩, hComp⟩ := hBound j
-  obtain ⟨p', hp', e1⟩ := exists_choice_of_eventually_exists (P := fun x => x ∈ (S (b j)).X) (Q := fun m x => hFamilyRelation j (p m) x ∧ (S (b j)).total_degree_aeval_le_sq x = 0)
+  obtain ⟨p', hp', e1⟩ := exists_choice_of_eventually_exists (P := fun x => x ∈ (S (b j)).X) (Q := fun m x => hFamilyRelation j (p m) x ∧ (S (b j)).thetaRatioTrDeg x = 0)
     (ev.mono fun m ⟨u, x, v⟩ => by
       obtain ⟨a1, a2, a3, -⟩ := (R j).mem _ _ (g1 _ _ v).1
       exact ⟨x, a2, v, Nat.le_zero.1 ((MixedShimura2.ratio_rank_le_of_dependence k.hRK ((S a).model.ne _ a1) ((S _).model.ne _ a2) a3).trans u.le)⟩)
@@ -195,15 +195,15 @@ theorem normalize_with_positions (G : GeometricAndArithmeticHypotheses) (k : Inp
   have y2 := sd_trdeg_le_of_mem_locus G k l1.1 (l1.projectiveLocus lim)
   have hDimSplit := sd_trdeg_le_of_mem_locus G k lim.1 (lim.projectiveLocus l1)
   have hMemComponent2 := ((R j).mem _ _ r1).2.2.2.1
-  have fin : (∀ᶠ m in (𝒰 : Filter ℕ), (S (b j)).sd q' ≤ (S (b j)).sd (p' m) + (S (b j)).total_degree_aeval_le_sq q') →
-      ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q ≤ (S a).sd (p m) + (S a).total_degree_aeval_le_sq q := fun u => by
+  have fin : (∀ᶠ m in (𝒰 : Filter ℕ), (S (b j)).sd q' ≤ (S (b j)).sd (p' m) + (S (b j)).thetaRatioTrDeg q') →
+      ∀ᶠ m in (𝒰 : Filter ℕ), (S a).sd q ≤ (S a).sd (p m) + (S a).thetaRatioTrDeg q := fun u => by
     filter_upwards [u, e1] with m u v
     have := (g1 _ _ v.1).2
     omega
   have hl := routing_lower_bound.ev G hp'
   rcases 𝒰.em fun m => IsOptimalAt (S (b j)).X (S (b j)).θ (S (b j)).sp ((S (b j)).projectiveLocus AlgNumbers q') (p' m) with ju | ju
-  · obtain ⟨w, hWidthBound, periodVector3⟩ := exists_choice_of_eventually_exists (P := fun x => x ∈ (S (b j)).projectiveLocus AlgNumbers q' ∧ 0 < (S (b j)).total_degree_aeval_le_sq x)
-      (Q := fun m x => p' m ∈ (S (b j)).projectiveLocus AlgNumbers x ∧ (S (b j)).sd x ≤ (S (b j)).sd (p' m) + (S (b j)).total_degree_aeval_le_sq x)
+  · obtain ⟨w, hWidthBound, periodVector3⟩ := exists_choice_of_eventually_exists (P := fun x => x ∈ (S (b j)).projectiveLocus AlgNumbers q' ∧ 0 < (S (b j)).thetaRatioTrDeg x)
+      (Q := fun m x => p' m ∈ (S (b j)).projectiveLocus AlgNumbers x ∧ (S (b j)).sd x ≤ (S (b j)).sd (p' m) + (S (b j)).thetaRatioTrDeg x)
       (ju.mono fun m ⟨W, hWidthBound, periodVector3, cube_apply_eq_zero, hSpanProp2, hWBound19⟩ => by
         obtain ⟨w, x1, scaled_C_zero_add_beta_le_C_zero_aux, hGeneratorSpec⟩ := gen _ W hWidthBound fun _ y => (cube_apply_eq_zero y).1
         exact ⟨w, ⟨cube_apply_eq_zero x1, lt_of_lt_of_le hSpanProp2 hGeneratorSpec⟩, scaled_C_zero_add_beta_le_C_zero_aux periodVector3, (hWBound19 w x1).trans (Nat.add_le_add_left hGeneratorSpec _)⟩)
@@ -232,7 +232,7 @@ theorem normalize_with_positions (G : GeometricAndArithmeticHypotheses) (k : Inp
     rw [← u, v]; exact ((S _).spec.least _ (hp' m')).1.2
   obtain ⟨F, hF⟩ := hComp c
   obtain ⟨j', -, hEventuallyExistsX⟩ := (Ultrafilter.eventually_exists_mem_iff (f := 𝒰) (P := fun j' m => ∃ x,
-    (x ∈ (S a).projectiveLocus AlgNumbers q ∧ n j < n j' ∧ (S a).total_degree_aeval_le_sq x = 0 ∧ ∃ x', hFamilyRelation j' x x') ∧ (S a).projectiveLocus E x = (S a).projectiveLocus E (p m) ∧ (S a).sd x = (S a).sd (p m))
+    (x ∈ (S a).projectiveLocus AlgNumbers q ∧ n j < n j' ∧ (S a).thetaRatioTrDeg x = 0 ∧ ∃ x', hFamilyRelation j' x x') ∧ (S a).projectiveLocus E x = (S a).projectiveLocus E (p m) ∧ (S a).sd x = (S a).sd (p m))
     F.finite_toSet).1 (by
       filter_upwards [hl, e1, ju, hx, ev, lim.ev G hp] with m x1 scaled_C_zero_add_beta_le_C_zero_aux hGeneratorSpec hRest12 hModelMem n_le_T
       simp only [not_forall] at hRest12
@@ -255,7 +255,7 @@ theorem normalize_with_positions (G : GeometricAndArithmeticHypotheses) (k : Inp
   have rho_inv_mul_rho : q ∈ (S a).projectiveLocus E q₂ := ⟨lim.1, fun f hf u => (lim.2 f (MixedShimura2.homogeneous_forms_mono _ hESpec hf)).2 (by
     filter_upwards [(exists_singleton_norm_lower_bound.2 f (MixedShimura2.homogeneous_forms_mono _ hESpec hf)).1 u, scaled_C_zero_add_beta_le_C_zero_aux] with m v w
     exact (w.1.ge (mem_own_locus _ _ (hp m))).2 f hf v)⟩
-  have hThetaValueEq : ∀ y ∈ (S a).X, (S a).total_degree_aeval_le_sq y = growthRate E ((S a).θ y) := fun y u =>
+  have hThetaValueEq : ∀ y ∈ (S a).X, (S a).thetaRatioTrDeg y = growthRate E ((S a).θ y) := fun y u =>
     ((k.hRK _ _ E _ _ ((S a).model.ne y u) ((S a).model.ne y u)).2.2.2 AlgNumbers hESpec).2 fun _ => MixedShimura2.is_algebraic_of_mem_algebraic_numbers E
   have base_ad_cube_mul_vec := MixedShimura2.ratio_rank_le_of_mem_locus k.hRK ((S a).model.ne q lim.1) rho_inv_mul_rho
   rw [← hThetaValueEq _ lim.1, ← hThetaValueEq _ exists_singleton_norm_lower_bound.1] at base_ad_cube_mul_vec

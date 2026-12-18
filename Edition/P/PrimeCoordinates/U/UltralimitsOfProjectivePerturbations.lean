@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers opposition and step cancellation to filtration ultralimits, bounds limiting atom
-masses by eventual interval estimates, and establishes uniform approximability of the
-perturbed families.
+Passes IsOpposite, CancelsOnSteps, and atom bounds to ultralimits. From ρ-bounded
+perturbations with mass2 = 1 and vanishing fiber bounds, builds a dimension-preserving
+atomless IsProjectiveTripleExtension within ρ of mapped L keeping cancelsOnTriple.
 -/
 
 module
@@ -24,7 +24,7 @@ variable {I : Type} {𝒰 : Ultrafilter I} {L : I → Type u} [∀ i, CompleteVa
   (U : CompleteValuedLattice.UltraLimit 𝒰 L N) {x y z : ∀ i, Filtration2 (L i)} (hx : Filtration2.uniformlyApproximableAlong 𝒰 x)
 include hx
 
-theorem limit_equiv (hy : Filtration2.uniformlyApproximableAlong 𝒰 y) (h : ∀ i, Filtration2.IsOpposite (x i) (y i)) : Filtration2.IsOpposite (U.ultralimitFiltration x) (U.ultralimitFiltration y) := by
+theorem isOpposite_ultralimit (hy : Filtration2.uniformlyApproximableAlong 𝒰 y) (h : ∀ i, Filtration2.IsOpposite (x i) (y i)) : Filtration2.IsOpposite (U.ultralimitFiltration x) (U.ultralimitFiltration y) := by
   rw [Filtration2.IsOpposite, ← (U.ultraproduct_boxplus hx hy).2, funext h]
   exact (U.ultraproduct_const 0).2
 
@@ -32,17 +32,17 @@ theorem cancelsOnSteps_ultralimit (hy : Filtration2.uniformlyApproximableAlong �
     (h : ∀ i, Filtration2.CancelsOnSteps (x i) (y i) (z i)) : Filtration2.CancelsOnSteps (U.ultralimitFiltration x) (U.ultralimitFiltration y) (U.ultralimitFiltration z) := by
   have lim := (U.tendsto_scaled_inner hz hx).add (U.tendsto_scaled_inner hz hy)
   simp only [fun i => ((o i).compatible_iff_inner_add_eq_zero (z i)).1 (h i)] at lim
-  exact ((limit_equiv U hx hy o).compatible_iff_inner_add_eq_zero _).2 (tendsto_nhds_unique lim tendsto_const_nhds)
+  exact ((isOpposite_ultralimit U hx hy o).compatible_iff_inner_add_eq_zero _).2 (tendsto_nhds_unique lim tendsto_const_nhds)
 
-theorem ultralimit_law_singleton_le {g : ℝ} (hg : 0 < g) {m : ℝ≥0∞} (hm : m ≠ ∞) (h : ∀ᶠ i in (𝒰 : Filter I), HasBoundedFibers (x i).extendedGroupLaw g m)
-    (a : ℝ) : (U.ultralimitFiltration x).extendedGroupLaw {a} ≤ m := by
+theorem ultralimit_law_singleton_le {g : ℝ} (hg : 0 < g) {m : ℝ≥0∞} (hm : m ≠ ∞) (h : ∀ᶠ i in (𝒰 : Filter I), HasBoundedIntervalMass (x i).marginalMeasure g m)
+    (a : ℝ) : (U.ultralimitFiltration x).marginalMeasure {a} ≤ m := by
   have up : (U.ultralimitFiltration x).step a ≤ U.cls fun i => (x i).step (a - g / 2) :=
     (U.ultraproduct_step hx a).trans_le (iInf₂_le _ (by simpa using hg))
   have low : (U.cls fun i => (x i).step (a - g / 2 + g)) ≤ (U.ultralimitFiltration x).step (a - g / 2 + g) := by
     rw [U.ultraproduct_step hx]
     exact le_iInf₂ fun b hb => OrderHomClass.mono U.cls fun i => (x i).anti (le_of_lt hb)
-  have bound := le_of_tendsto (b := m.toReal) ((U.tendsto_val_of_dist_tendsto_zero fun i => (x i).step (a - g / 2)).sub
-    (U.tendsto_val_of_dist_tendsto_zero fun i => (x i).step (a - g / 2 + g))) (h.mono fun i hi => by
+  have bound := le_of_tendsto (b := m.toReal) ((U.tendsto_val_cls fun i => (x i).step (a - g / 2)).sub
+    (U.tendsto_val_cls fun i => (x i).step (a - g / 2 + g))) (h.mono fun i hi => by
       rw [← law_real_Ico_eq_step_sub (x i) (by linarith)]
       exact ENNReal.toReal_mono hm (hi _))
   have sub : ({a} : Set ℝ) ⊆ Set.Ico a (a - g / 2 + g) := by simp; linarith
@@ -52,8 +52,8 @@ theorem ultralimit_law_singleton_le {g : ℝ} (hg : 0 < g) {m : ℝ≥0∞} (hm 
 end Ultra
 
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {p : ℕ} [Fact p.Prime] [CharP K p] [Algebra (ZMod p) K]
-  [IsAlgClosed K] {L : OnePoint K → TriBits M} {I : Type} {𝒰 : Ultrafilter I} {r : I → ℝ} {ν : I → Measure ℝ}
-  (S : ∀ i, admissibleDefect p L (r i) (ν i)) {ρ : ℝ≥0} (hr : ∀ i, r i ≤ ρ)
+  [IsAlgClosed K] {L : OnePoint K → UnitFiltration M} {I : Type} {𝒰 : Ultrafilter I} {r : I → ℝ} {ν : I → Measure ℝ}
+  (S : ∀ i, PerturbedTripleExtension p L (r i) (ν i)) {ρ : ℝ≥0} (hr : ∀ i, r i ≤ ρ)
 include hr
 
 theorem uniformlyApproximable_perturbations (s : OnePoint K) : Filtration2.uniformlyApproximableAlong 𝒰 fun i => (S i).T s := fun ε hε => by
@@ -64,14 +64,14 @@ theorem uniformlyApproximable_perturbations (s : OnePoint K) : Filtration2.unifo
   linarith
 
 include S in
-theorem exists_dimension_preserving_extension (patchState : ∀ n : ℕ, ∃ g > 0, ∀ᶠ i in (𝒰 : Filter I), HasBoundedFibers (ν i) g (2⁻¹ ^ n))
+theorem exists_dimension_preserving_extension (hBoundedFibers : ∀ n : ℕ, ∃ g > 0, ∀ᶠ i in (𝒰 : Filter I), HasBoundedIntervalMass (ν i) g (2⁻¹ ^ n))
     [∀ i, SFinite (ν i)] (hM : M.mass2 = 1) : ∃ (M' : FiniteRankModel.{0} K) (φ : M.toSubmoduleModel.Hom M'.toSubmoduleModel)
-      (hφ : ∀ A : M.Sub Unit, size2 (M := M') (φ.app Unit A) = size2 A) (L' : OnePoint K → TriBits M'),
+      (hφ : ∀ A : M.Sub Unit, relativeDimension (M := M') (φ.app Unit A) = relativeDimension A) (L' : OnePoint K → UnitFiltration M'),
       IsProjectiveTripleExtension p L' ∧ hasAtomlessProjectiveLaws p L' ∧ (∀ s, dist (L' s) (mapFiltration φ hφ (L s)) ≤ ρ) ∧
       ∀ y, cancelsOnTriple L y → cancelsOnTriple L' (mapFiltration φ hφ y) := by
   have hC : ∀ i, (S i).N.mass2 ≤ 1 := fun i => (S i).mass.le
   obtain ⟨M', ⟨U⟩⟩ := exists_ultraproduct_of_bdd 𝒰 (fun i => (S i).N) 1 hC
-  have hCover := uniformlyApproximable_perturbations (𝒰 := 𝒰) S hr
+  have hApproxT := uniformlyApproximable_perturbations (𝒰 := 𝒰) S hr
   have hφ := U.inducedHom_preservesDim (.of_forall fun i => dim_app_eq (S i).φ (S i).hDim7) Unit
   have hFiltrationAll : ∀ y, Filtration2.uniformlyApproximableAlong 𝒰 fun i => mapFiltration (S i).φ (S i).hDim7 y := fun y =>
     .of_eventually_const_measure (.of_forall fun i => Filtration2.distribution_map _ _ _ y)
@@ -79,16 +79,16 @@ theorem exists_dimension_preserving_extension (patchState : ∀ n : ℕ, ∃ g >
     (U.latticeUltraproduct Unit).map_eq_ultraproduct_of_fixed _ _ _ _ _ _ (fun _ => rfl) y
   refine ⟨M', _, hφ, fun s => U.ultralimitFiltration fun i => (S i).T s, ⟨fun s s' h => ?_, fun s => ?_⟩,
     fun s a => ?_, fun s => ?_, fun y => cancelsOnTriple_of_transfer p fun s s' h k => ?_⟩
-  · exact limit_equiv _ (hCover _) (hCover _) fun i => (S i).indicator_midpoint_triple_extension.of_equiv2 s s' h
-  · rw [support_fiber_limit_ultralimit p _ _ U hC (fun v i => (S i).T v) fun v _ => hCover v]
-    simp only [fun i => (S i).indicator_midpoint_triple_extension.hPreservesExtremal s]
-  · have : IsProbabilityMeasure (L (embed2 p s)).extendedGroupLaw := isProbabilityMeasure_iff_real.2 ((Filtration2.distribution_univ _).trans hM)
+  · exact isOpposite_ultralimit _ (hApproxT _) (hApproxT _) fun i => (S i).tripleExt.pairwise_opposite s s' h
+  · rw [support_fiber_limit_ultralimit p _ _ U hC (fun v i => (S i).T v) fun v _ => hApproxT v]
+    simp only [fun i => (S i).tripleExt.supportFiberLimit_eq s]
+  · have : IsProbabilityMeasure (L (embed2 p s)).marginalMeasure := isProbabilityMeasure_iff_real.2 ((Filtration2.distribution_univ _).trans hM)
     refine le_zero_iff.1 (ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 2⁻¹) (by simp))
       fun n => ?_)
-    obtain ⟨g, hg, h⟩ := patchState n
-    exact ultralimit_law_singleton_le _ (hCover _) hg (by simp) (h.mono fun i hi => (S i).law _ ▸ hi.conv_probability_left _) a
+    obtain ⟨g, hg, h⟩ := hBoundedFibers n
+    exact ultralimit_law_singleton_le _ (hApproxT _) hg (by simp) (h.mono fun i hi => (S i).law _ ▸ hi.conv_probability_left _) a
   · rw [diag]
-    exact le_of_tendsto' ((U.latticeUltraproduct Unit).tendsto_dist_ultraproduct (hCover s) (hFiltrationAll _)) fun i => ((S i).dist_le s).trans (hr i)
+    exact le_of_tendsto' ((U.latticeUltraproduct Unit).tendsto_dist_ultraproduct (hApproxT s) (hFiltrationAll _)) fun i => ((S i).dist_le s).trans (hr i)
   · rw [diag]
-    exact cancelsOnSteps_ultralimit _ (hCover _) (hCover _) (hFiltrationAll y) (fun i => (S i).indicator_midpoint_triple_extension.of_equiv2 s s' h) fun i => (S i).eval_pairing_cancels s s' y h k
+    exact cancelsOnSteps_ultralimit _ (hApproxT _) (hApproxT _) (hFiltrationAll y) (fun i => (S i).tripleExt.pairwise_opposite s s' h) fun i => (S i).preserves_cancelsOnSteps s s' y h k
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveTripleExtensions

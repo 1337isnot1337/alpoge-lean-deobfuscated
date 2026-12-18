@@ -15,14 +15,14 @@ variable {n d : ℕ} {D : ActionCompatibilityData n} {ξ ν μ μ₀ : Vec2 n �
 theorem bracket_self (x : Vec2 n ℂ) : ad D.L ℂ x *ᵥ x = 0 := by linear_combination (norm := module) (2⁻¹ : ℂ) • ad_mul_vec_antisymm (L := D.L) x x
 theorem mul_neg_eigenproj_eq_self {M : SquareMatrix n ℂ} (h : X * M = -X) : X * negProj M = X := by
   rw [negProj, Matrix.mul_smul, Matrix.mul_sub, ← Matrix.mul_assoc, h, Matrix.neg_mul, h]; module
-theorem mul_vec_add_eq_zero_of_shift (h : X * ad D.L ℂ μ = -X) (t : shift_invariant_of_le D μ₀ ξ μ) : X *ᵥ (μ₀ + ξ) = 0 := by
+theorem mul_vec_add_eq_zero_of_shift (h : X * ad D.L ℂ μ = -X) (t : AdFixesOffset D μ₀ ξ μ) : X *ᵥ (μ₀ + ξ) = 0 := by
   have a := congrArg (X *ᵥ ·) t
   have b := congrArg (X *ᵥ ·) (bracket_self (D := D) μ)
   simp only [mulVec_mulVec, h, neg_mulVec, mulVec_zero, mulVec_sub X] at a b
   linear_combination (norm := module) (2⁻¹ : ℂ) • a - b
 theorem mul_ad_eq_zero_of_opposite_eigenvalues (c : μ ∈ periodPoints2 D) (h : X * ad D.L ℂ μ = -X) (e : ad D.L ℂ μ *ᵥ ν = ν) : X * ad D.L ℂ ν = 0 := by
   rw [← mul_neg_eigenproj_eq_self h, Matrix.mul_assoc, neg_eigenproj_mul_ad_eq_zero (ad_mul_ad_mul_ad_eq_ad_of_mem_periods c) e, Matrix.mul_zero]
-theorem change_support_weight_bound (c₀ : μ₀ ∈ periodPoints2 D) (c : μ ∈ periodPoints2 D) (e : ad D.L ℂ μ₀ *ᵥ ξ = -ξ) (t : shift_invariant_of_le D μ₀ ξ μ) :
+theorem change_support_weight_bound (c₀ : μ₀ ∈ periodPoints2 D) (c : μ ∈ periodPoints2 D) (e : ad D.L ℂ μ₀ *ᵥ ξ = -ξ) (t : AdFixesOffset D μ₀ ξ μ) :
     X * ad D.L ℂ μ = -X ↔ X * e2 D ξ * ad D.L ℂ μ₀ = -(X * e2 D ξ) := by
   obtain ⟨a, b⟩ := e2_aut_and_inverse_of_ad_cube_zero (ad_neg_eigen_nilpotent (ad_mul_ad_mul_ad_eq_ad_of_mem_periods c₀) e).2
   have m : e2 D ξ *ᵥ μ₀ = μ₀ + ξ := by
@@ -33,7 +33,7 @@ theorem change_support_weight_bound (c₀ : μ₀ ∈ periodPoints2 D) (c : μ �
     rw [s, Matrix.mul_add, this, add_zero] at h
     rw [Matrix.mul_assoc, a, m, ← Matrix.mul_assoc, h, Matrix.neg_mul]
   · obtain ⟨p, q⟩ : ∃ p, e2 D ξ *ᵥ p = μ - (μ₀ + ξ) := ⟨e2 D (-ξ) *ᵥ _, by rw [mulVec_mulVec, b, one_mulVec]⟩
-    rw [shift_invariant_of_le, s, add_mulVec, bracket_self, add_zero, ← q, ← m, ← a.monoElt] at t
+    rw [AdFixesOffset, s, add_mulVec, bracket_self, add_zero, ← q, ← m, ← a.monoElt] at t
     have := mul_ad_eq_zero_of_opposite_eigenvalues c₀ h (mulVec_injective_of_isUnit (IsUnit.of_mul_eq_one _ b) t)
     rw [s, ← q, ← m, a.ad_mulVec_eq_conj b, a.ad_mulVec_eq_conj b, Matrix.mul_add]
     simp only [← Matrix.mul_assoc]
@@ -65,7 +65,7 @@ theorem convex_frame_parametrization : convexFrameParametrization := fun n D μ�
   have c₀ := ad_mul_ad_mul_ad_eq_ad_of_mem_periods h₀
   obtain ⟨g, g', y₀, hy, a, b, e₀, hExpansion17⟩ := exists_translated_period_parametrization h₀
   have b' := mul_eq_one_comm.1 b
-  obtain ⟨O, Ψ, hOneLeI, hThreeLe, hOneLeCo, hKMulCo, hCubicLe⟩ := normalize_with_positions n D y₀ hy
+  obtain ⟨O, Ψ, hOneLeI, hThreeLe, hOneLeCo, hKMulCo, hCubicLe⟩ := exists_convex_analytic_chart_of_hodge_generator n D y₀ hy
   have p1 : ad D.L ℂ μ₀ * negProj (ad D.L ℂ μ₀) = -negProj (ad D.L ℂ μ₀) := by rw [negProj, mul_smul_comm, mul_sub, ← mul_assoc, c₀, ← smul_neg, neg_sub]
   have p2 : negProj (ad D.L ℂ μ₀) * ad D.L ℂ μ₀ = -negProj (ad D.L ℂ μ₀) := by rw [negProj, smul_mul_assoc, sub_mul, c₀, ← smul_neg, neg_sub]
   have hProjFix : ∀ v, ad D.L ℂ μ₀ *ᵥ v = -v → negProj (ad D.L ℂ μ₀) *ᵥ v = v := fun v e => by
@@ -81,7 +81,7 @@ theorem convex_frame_parametrization : convexFrameParametrization := fun n D μ�
   have hAdAVec : ∀ w, ad D.L ℂ μ₀ *ᵥ A *ᵥ w = -(A *ᵥ w) := fun w => by rw [mulVec_mulVec, hAdA, neg_mulVec]
   have hComp := fun w => (e2_aut_and_inverse_of_ad_cube_zero (ad_neg_eigen_nilpotent c₀ (hAdAVec w)).2).2
   have mp : ∀ w, g' *ᵥ A *ᵥ w ∈ O → g *ᵥ Ψ (g' *ᵥ A *ᵥ w) ∈ hermitianDomain2 D μ₀ := fun w q => hExpansion17.le ⟨_, hCubicLe.le ⟨_, q, rfl⟩, rfl⟩
-  have tr : ∀ w, g' *ᵥ A *ᵥ w ∈ O → shift_invariant_of_le D μ₀ (A *ᵥ w) (g *ᵥ Ψ (g' *ᵥ A *ᵥ w)) := fun w q => by
+  have tr : ∀ w, g' *ᵥ A *ᵥ w ∈ O → AdFixesOffset D μ₀ (A *ᵥ w) (g *ᵥ Ψ (g' *ᵥ A *ᵥ w)) := fun w q => by
     have := (hKMulCo _ q).2.2.2.map a
     rwa [← e₀, mulVec_mulVec _ g g', b, one_mulVec] at this
   have hConn := fun w q X => change_support_weight_bound (X := X) (d := complexDimension2 D μ₀) h₀ (connectedComponentIn_subset _ _ (mp w q)) (hAdAVec w) (tr w q)

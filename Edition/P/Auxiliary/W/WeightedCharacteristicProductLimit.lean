@@ -1,7 +1,7 @@
 /- Reading edition
-Combines a finite product error bound with quadratic Gaussian approximation to prove
-convergence of weighted products when squared weights sum to one and individual weights
-vanish uniformly.
+Bounds unit-disk product differences, proves charFun ν t = exp(-v t^2 / 2) +
+o(t^2) for centered L^2 laws of variance v, and shows ∏ φ(w i c) → exp(-v/2) when
+‖φ‖ ≤ 1, v ≥ 0, φ has this o(t^2) expansion, ∑ (w i c)^2 = 1, and max |w i c| → 0.
 -/
 
 module

@@ -16,7 +16,7 @@ public import Mathlib.RingTheory.Localization.Module
 @[expose] public section
 noncomputable section
 
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField
 
 namespace IntegralClosureAtInfinity
@@ -315,4 +315,4 @@ theorem establish_integral_closure_at_infinity : IntegralClosureAtInfinity := by
     rw [← hr]
     exact mul_mem (Subalgebra.algebraMap_mem _ r) (b l).2
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

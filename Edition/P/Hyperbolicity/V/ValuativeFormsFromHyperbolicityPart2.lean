@@ -96,7 +96,7 @@ namespace ArithmeticCore.Hyperbolic2
 theorem exists_resolution_datum : ∃ R : SchemeGeometry.ResolutionRule.{0}, SchemeGeometry.isStrongResolution R :=
   SchemeGeometry.global_resolution_exists.imp fun _ h => h.1
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem hyperbolicity_proof_steps : HyperbolicityProofSteps where
   base20 := levi_calculus_base
   secondaryInput := disc_integral_formulas
   pointwiseInput := holomorphic_pointwise_input
@@ -126,7 +126,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   joint_comparison := weighted_independence_step
   pointwise := pointwise_bound_of_period_estimates
   pointwise_conclusion := period_growth_of_auxiliary_estimates
-  idempotenceInput := cone_idempotence_input
+  coneGeometry := cone_idempotence_input
   idempotenceCondition := base_input2
   weightNormalization := triple_form_bound_step
   independent_condition2 := disc_center_energy_bound
@@ -149,14 +149,14 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   separate_condition := circleAverage_disc_energy_upper_bound
   joint_initial_condition := analytic_disc_uniform_bound
   baseSecondaryStep := assemble_log_cone_step
-  discriminantBound4 := disc_restriction_step
-  initial_idempotence_condition := generic_invariant_perturbation_step
-  leftIdempotenceStep := softplus_smoothing_step
+  potentialLowerBound := disc_restriction_step
+  smallTransversePerturbation := generic_invariant_perturbation_step
+  weightMinorant := softplus_smoothing_step
   leftCompanionStep := left_comparison_condition
   extend := galoisCompatibility_holds
   leftExtensionStep := right_comparison_condition
   auxStep := punctured_cone_derivative_bound
-  gramCondition := amplified_growth
+  constantEntireCurveLocalBound := amplified_growth
   secondaryConsequence2 := extension_input
   twoCoordinateStep := analytic_graph_evaluation_step
   companionStep := disc_bound_of_projective_separation
@@ -171,7 +171,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   thirdInput := low_degree_section_valuative
   terminal_input := dominates_iff_bounded_degree_relation
   terminal_consequence := transcendence_basis_step
-  slopeOneCover := exists_common_period_representation
+  periodRepresentationWithDenominator := exists_common_period_representation
   right_terminal_condition := right_terminal_condition2
   common_pointwise_consequence := eval_bound_of_valuative_domination
   penultimateInput := complex_point_approximation
@@ -183,8 +183,8 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   valuative_forms_of_constant_curves := open_intersection_valuative_step
   left_conclusion := model_coordinate_comparison_step
 
-theorem valuative_forms_of_constant_curves : ValuativeFormsOfConstantCurves := (conclusions_of_inputs_and_proofs slope_one_ingredients exists_model_of_proj_variety).1
+theorem valuative_forms_of_constant_curves : ValuativeFormsOfConstantCurves := (conclusions_of_inputs_and_proofs hyperbolicity_proof_steps exists_model_of_proj_variety).1
 
-theorem left_conclusion : ValuativeFormsOfChainSeparation := (conclusions_of_inputs_and_proofs slope_one_ingredients exists_model_of_proj_variety).2
+theorem left_conclusion : ValuativeFormsOfChainSeparation := (conclusions_of_inputs_and_proofs hyperbolicity_proof_steps exists_model_of_proj_variety).2
 
 end ArithmeticCore.Hyperbolic2

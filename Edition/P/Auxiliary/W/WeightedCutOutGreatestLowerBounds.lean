@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs a greatest lower bound of a weight-parametrized family of subspaces with finite
-approximations, computes relative sizes of shifted generators, and shows the bound is
-matched between two realizations.
+Derives subspace bounds from column and row dominance, proves ρ.cut2 k₀ γ c b is the
+GLB of U ⟨γ y, c - y b⟩ ⊔ K k₀ for y ≥ 0 with finite approximations and matches across
+realizations, and under r.IsTagHomogeneous computes shift rel and smaller-slope GLB.
 -/
 
 module
@@ -39,9 +39,9 @@ theorem low_unit_eq2 (x : Tag R) : ρ.low (fun _ : Unit => x) = ρ.K x := by sim
 theorem U_le_sup_low_of_col_relation {u u₀ : C} (h : r.ColumnDominatedBy u u₀) (c : ℝ) (b : κ → Tag R) :
     ρ.U ⟨u, c⟩ ≤ ρ.U ⟨u₀, c⟩ ⊔ ρ.low b := by
   have le := ENNReal.coe_le_coe.2 (h b (fun _ : Unit => ⟨u₀, c⟩) (fun _ _ => 1) c)
-  rw [← rel_high_low_eq_ofReal ρ, ← rel_high_low_eq_ofReal ρ, high_option2, high_option2, high_unit, sup_idem] at le
+  rw [← rel_high_low_eq_ones ρ, ← rel_high_low_eq_ones ρ, high_option2, high_option2, high_unit, sup_idem] at le
   have fin : ρ.M.rel (ρ.U ⟨u₀, c⟩) (ρ.low b) ≠ ∞ := by
-    rw [← high_unit, rel_high_low_eq_ofReal]; exact ENNReal.coe_ne_top
+    rw [← high_unit, rel_high_low_eq_ones]; exact ENNReal.coe_ne_top
   rw [← ρ.M.rel_sup_left, sup_assoc, ρ.M.rel_add (le_sup_right : _ ≤ ρ.U ⟨u₀, c⟩ ⊔ ρ.low b) le_sup_right,
     ρ.M.rel_sup_left, ρ.M.rel_sup_left] at le
   exact ρ.M.strict (le_zero_iff.1 ((ENNReal.add_le_add_iff_right fin).1 (le.trans_eq (zero_add _).symm)))
@@ -49,9 +49,9 @@ theorem U_le_sup_low_of_col_relation {u u₀ : C} (h : r.ColumnDominatedBy u u�
 theorem K_inf_high_le_of_row_relation {τ t₀ : R} (h : r.RowDominatedBy τ t₀) (c : ℝ) (a : ι → Tag C) :
     ρ.K ⟨t₀, c⟩ ⊓ ρ.high a ≤ ρ.K ⟨τ, c⟩ := by
   have le := ENNReal.coe_le_coe.2 (h (fun _ : Unit => ⟨t₀, c⟩) a (fun _ _ => 1) c)
-  rw [← rel_high_low_eq_ofReal ρ, ← rel_high_low_eq_ofReal ρ, low_option2, low_option2, low_unit_eq2, inf_idem] at le
+  rw [← rel_high_low_eq_ones ρ, ← rel_high_low_eq_ones ρ, low_option2, low_option2, low_unit_eq2, inf_idem] at le
   have fin : ρ.M.rel (ρ.high a) (ρ.K ⟨t₀, c⟩) ≠ ∞ := by
-    rw [← low_unit_eq2, rel_high_low_eq_ofReal]; exact ENNReal.coe_ne_top
+    rw [← low_unit_eq2, rel_high_low_eq_ones]; exact ENNReal.coe_ne_top
   rw [inf_comm, rel_inf_eq_add, inf_comm] at le
   exact ρ.M.strict (le_zero_iff.1 ((ENNReal.add_le_add_iff_left fin).1 (le.trans_eq (add_zero _).symm)))
 
@@ -59,7 +59,7 @@ section cut
 variable (k₀ : Tag R) (γ : ℝ → C) (c b : ℝ)
 
 theorem rel_gen_sup_low_ne_top (x : Tag C) : ρ.M.rel (ρ.U x ⊔ ρ.K k₀) (ρ.K k₀) ≠ ∞ := by
-  rw [ρ.M.rel_sup_left, rel_U_K_eq_one]; exact ENNReal.coe_ne_top
+  rw [ρ.M.rel_sup_left, rel_U_K_eq_norm_one]; exact ENNReal.coe_ne_top
 
 private theorem exists_glb_finite_approx : ∃ G, IsGLB {A | ∃ y ≥ (0 : ℝ), A = ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀} G ∧
     ∀ ε > (0 : ℝ≥0∞), ∃ t : Finset (ρ.Sub Unit),
@@ -71,7 +71,7 @@ theorem isGLB_ray_cut : IsGLB {A | ∃ y ≥ (0 : ℝ), A = ρ.U ⟨γ y, c - y 
   rw [cut2, dite_eq_left h]
   exact h.choose_spec
 
-theorem cutOutInWeight_le {y : ℝ} (hy : 0 ≤ y) : ρ.cut2 k₀ γ c b ≤ ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀ :=
+theorem ray_cut_le {y : ℝ} (hy : 0 ≤ y) : ρ.cut2 k₀ γ c b ≤ ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀ :=
   (isGLB_ray_cut ρ k₀ γ c b).1 ⟨y, hy, rfl⟩
 
 theorem le_ray_cut {A : ρ.Sub Unit} (h : ∀ y ≥ (0 : ℝ), A ≤ ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀) : A ≤ ρ.cut2 k₀ γ c b :=
@@ -79,8 +79,8 @@ theorem le_ray_cut {A : ρ.Sub Unit} (h : ∀ y ≥ (0 : ℝ), A ≤ ρ.U ⟨γ 
 
 theorem exists_finite_inf_approx_ray_cut {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ Y : Finset ℝ, (∀ y ∈ Y, 0 ≤ y) ∧
     ρ.M.rel (Y.inf fun y => ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀) (ρ.cut2 k₀ γ c b) ≤ ε := by
-  obtain ⟨G, hG, controlled_approx_of_same_point⟩ := exists_glb_finite_approx ρ k₀ γ c b
-  obtain ⟨t, ht, le⟩ := controlled_approx_of_same_point ε hε
+  obtain ⟨G, hG, hFiniteApprox⟩ := exists_glb_finite_approx ρ k₀ γ c b
+  obtain ⟨t, ht, le⟩ := hFiniteApprox ε hε
   choose! y hy e using ht
   refine ⟨t.image y, fun _ h => ?_, ?_⟩
   · obtain ⟨A, hA, rfl⟩ := mem_image.1 h
@@ -89,21 +89,21 @@ theorem exists_finite_inf_approx_ray_cut {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ 
     exact (ρ.M.rel_mono_left (Finset.le_inf fun A hA => (inf_le (mem_image_of_mem y hA)).trans (e hA).ge) G).trans le
 
 theorem ray_cut_mono_height_antitone_slope {c c' b b' : ℝ} (hc : c ≤ c') (hb : b' ≤ b) : ρ.cut2 k₀ γ c b ≤ ρ.cut2 k₀ γ c' b' :=
-  le_ray_cut ρ k₀ γ c' b' fun y hy => (cutOutInWeight_le ρ k₀ γ c b hy).trans <| sup_le_sup_right
+  le_ray_cut ρ k₀ γ c' b' fun y hy => (ray_cut_le ρ k₀ γ c b hy).trans <| sup_le_sup_right
     (ρ.monoLeft (show (⟨γ y, c - y * b⟩ : Tag C) ≤ ⟨γ y, c' - y * b'⟩ from
       ⟨rfl, sub_le_sub hc (mul_le_mul_of_nonneg_left hb hy)⟩)) _
 
-theorem rel_up_sup_eq (h : r.IsEigen) (x : Tag C) {δ : ℝ} (hδ : 0 ≤ δ) :
+theorem rel_up_sup_eq (h : r.IsTagHomogeneous) (x : Tag C) {δ : ℝ} (hδ : 0 ≤ δ) :
     ρ.M.rel (ρ.U (x.up δ) ⊔ ρ.K k₀) (ρ.U x ⊔ ρ.K k₀) = ENNReal.ofReal ((Real.exp δ - 1) * r.one2 k₀ x) := by
   have le : ρ.U x ≤ ρ.U (x.up δ) := ρ.monoLeft ⟨rfl, le_add_of_nonneg_right hδ⟩
   have add := ρ.M.rel_add (le_sup_right : ρ.K k₀ ≤ ρ.U x ⊔ ρ.K k₀) (sup_le_sup_right le _)
-  rw [ρ.M.rel_sup_left, ρ.M.rel_sup_left, rel_U_K_eq_one, rel_U_K_eq_one] at add
+  rw [ρ.M.rel_sup_left, ρ.M.rel_sup_left, rel_U_K_eq_norm_one, rel_U_K_eq_norm_one] at add
   have shift : (r.N (fun _ : Unit => k₀) (fun _ : Unit => x.up δ) 1 : ℝ) = Real.exp δ * r.one2 k₀ x :=
     h.col (fun _ : Unit => k₀) (fun _ : Unit => x) 1 δ
   rw [ENNReal.eq_sub_of_add_eq ENNReal.coe_ne_top add.symm, sub_mul, one_mul, ← shift, OrderedMatrixRank.one2,
     ENNReal.ofReal_sub _ (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal]
 
-theorem isGLB_ray_cut_of_smaller_slopes (h : r.IsEigen) : IsGLB {A | ∃ b' < b, A = ρ.cut2 k₀ γ c b'} (ρ.cut2 k₀ γ c b) := by
+theorem isGLB_ray_cut_of_smaller_slopes (h : r.IsTagHomogeneous) : IsGLB {A | ∃ b' < b, A = ρ.cut2 k₀ γ c b'} (ρ.cut2 k₀ γ c b) := by
   refine ⟨fun _ ⟨b', hb, e⟩ => e ▸ ray_cut_mono_height_antitone_slope ρ k₀ γ le_rfl hb.le, fun G hG => le_ray_cut ρ k₀ γ c b fun y hy => ?_⟩
   let x : Tag C := ⟨γ y, c - y * b⟩
   have lim : Tendsto (fun η : ℝ => ENNReal.ofReal ((Real.exp (y * η) - 1) * r.one2 k₀ x)) (𝓝[>] 0) (𝓝 0) := by
@@ -113,7 +113,7 @@ theorem isGLB_ray_cut_of_smaller_slopes (h : r.IsEigen) : IsGLB {A | ∃ b' < b,
   refine ρ.M.strict (le_zero_iff.1 (ge_of_tendsto lim (eventually_nhdsWithin_of_forall fun η hη => ?_)))
   have hη : 0 < η := hη
   rw [← rel_up_sup_eq ρ k₀ h x (mul_nonneg hy hη.le)]
-  refine ρ.M.rel_mono_left ((hG ⟨b - η, sub_lt_self b hη, rfl⟩).trans ((cutOutInWeight_le ρ k₀ γ c _ hy).trans_eq ?_)) _
+  refine ρ.M.rel_mono_left ((hG ⟨b - η, sub_lt_self b hη, rfl⟩).trans ((ray_cut_le ρ k₀ γ c _ hy).trans_eq ?_)) _
   rw [show x.up (y * η) = ⟨γ y, c - y * (b - η)⟩ from Tag.ext rfl (by simp only [Tag.up, x]; ring)]
 
 variable (ρ' : RankRealization r')
@@ -132,25 +132,25 @@ theorem matched_finset_inf {Y : Finset ℝ} (hY : Y.Nonempty) (x : ℝ → Tag C
 
 private theorem tendsto_rel_both_zero {ε : ℕ → ℝ≥0∞} (hε : Tendsto ε atTop (𝓝 0)) {Y Z : ℕ → Finset ℝ}
     (hY : ∀ n, ρ.M.rel ((Y n).inf fun y => ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀) (ρ.cut2 k₀ γ c b) ≤ ε n)
-    (hSubset15 : ∀ n, Y n ⊆ Z n) (hDataZ : ∀ n, ∀ y ∈ Z n, 0 ≤ y) :
+    (hSubset15 : ∀ n, Y n ⊆ Z n) (hZNonneg : ∀ n, ∀ y ∈ Z n, 0 ≤ y) :
     Tendsto (fun n => ρ.M.rel ((Z n).inf fun y => ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀) (ρ.cut2 k₀ γ c b) +
       ρ.M.rel (ρ.cut2 k₀ γ c b) ((Z n).inf fun y => ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀)) atTop (𝓝 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hε (fun _ => zero_le) fun n => ?_
-  rw [ρ.M.rel_eq_zero_of_le (Finset.le_inf fun y hy => cutOutInWeight_le ρ k₀ γ c b (hDataZ n y hy)), add_zero]
+  rw [ρ.M.rel_eq_zero_of_le (Finset.le_inf fun y hy => ray_cut_le ρ k₀ γ c b (hZNonneg n y hy)), add_zero]
   exact (ρ.M.rel_mono_left (inf_mono (hSubset15 n)) _).trans (hY n)
 
 theorem ray_cuts_correspond : CorrespondingSubmodules ρ ρ' (fun _ : Unit => k₀) Unit (ρ.cut2 k₀ γ c b) (ρ'.cut2 k₀ γ c b) := by
   have pos : ∀ n : ℕ, (0 : ℝ≥0∞) < (n : ℝ≥0∞)⁻¹ := fun n => ENNReal.inv_pos.2 (ENNReal.natCast_ne_top n)
-  choose Y hY controlled_approx_of_same_point using fun n => exists_finite_inf_approx_ray_cut ρ k₀ γ c b (pos n)
+  choose Y hY hApproxBound using fun n => exists_finite_inf_approx_ray_cut ρ k₀ γ c b (pos n)
   choose Y' hY' hApproxBound2 using fun n => exists_finite_inf_approx_ray_cut ρ' k₀ γ c b (pos n)
-  have hDataZ : ∀ n, ∀ y ∈ insert 0 (Y n ∪ Y' n), (0 : ℝ) ≤ y := fun n y hy => by
+  have hUnionNonneg : ∀ n, ∀ y ∈ insert 0 (Y n ∪ Y' n), (0 : ℝ) ≤ y := fun n y hy => by
     rcases mem_insert.1 hy with rfl | hy
     exacts [le_rfl, (mem_union.1 hy).elim (hY n y) (hY' n y)]
   exact .lim (fun n => matched_finset_inf ρ k₀ ρ' (insert_nonempty 0 (Y n ∪ Y' n)) fun y => ⟨γ y, c - y * b⟩)
-    (tendsto_rel_both_zero ρ k₀ γ c b ENNReal.tendsto_inv_nat_nhds_zero controlled_approx_of_same_point
-      (fun _ => subset_union_left.trans (subset_insert _ _)) hDataZ)
+    (tendsto_rel_both_zero ρ k₀ γ c b ENNReal.tendsto_inv_nat_nhds_zero hApproxBound
+      (fun _ => subset_union_left.trans (subset_insert _ _)) hUnionNonneg)
     (tendsto_rel_both_zero ρ' k₀ γ c b ENNReal.tendsto_inv_nat_nhds_zero hApproxBound2
-      (fun _ => subset_union_right.trans (subset_insert _ _)) hDataZ)
+      (fun _ => subset_union_right.trans (subset_insert _ _)) hUnionNonneg)
 end cut
 
 end AuxiliaryTheory.PlanarValuation.NormRealization

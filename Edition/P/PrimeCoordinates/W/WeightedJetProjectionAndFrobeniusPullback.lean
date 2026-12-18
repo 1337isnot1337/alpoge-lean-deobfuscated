@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a weighted projection of jets, bounds its valuation by the family growth rate, and
-expresses graded jets after Frobenius pullback through successive splits.
+For |x| ≤ R, defines weightedJetProjection (val ≤ X.growthRate, γ.det ≠ 0) and equates
+(X.pull Λ).gradedJetSpace for Λ.q*x+w (0 ≤ w < Λ.q) to w, -x splits at Λ.up 1 s₀.
 -/
 
 module
@@ -16,41 +16,41 @@ namespace AuxiliaryTheory.PrimeCoordinates.FiltrationSplitting
 open MetricCone LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {I : Type} [Fintype I]
 
-theorem mem_sigma_tensor_iff_coord_mem {J : Type} [Fintype J] {A : J → M.Sub Unit} {s : J → M.W} :
-    s ∈ (productSub A).1 ↔ ∀ j, s j ∈ toSubmodule2 (A j) := mem_sigmaTensor_iff A s
+theorem mem_productSub_iff_coord_mem {J : Type} [Fintype J] {A : J → M.Sub Unit} {s : J → M.W} :
+    s ∈ (productSub A).1 ↔ ∀ j, s j ∈ toSubmodule2 (A j) := mem_productSub_iff A s
 theorem mem_coord_image_iff {n : ℕ} (j : Fin n) {S : M.Sub (Fin n)} {y : M.W} :
     y ∈ toSubmodule2 (S.map (coord2 K n j)) ↔ ∃ s ∈ S.1, s j = y := by
-  have e : ∀ s : Fin n → M.W, act2 M.W (coord2 K n j) s = fun _ => s j := fun s =>
-    AuxiliaryTheory.arithmeticAction_of_selection_entries (fun _ => j) (coord2 K n j) (fun _ => ite_eq_left rfl)
+  have e : ∀ s : Fin n → M.W, matrixAction M.W (coord2 K n j) s = fun _ => s j := fun s =>
+    AuxiliaryTheory.matrixAction_of_selection_entries (fun _ => j) (coord2 K n j) (fun _ => ite_eq_left rfl)
       (fun _ _ h => ite_eq_right fun e => h (Fin.ext e)) s
   simp only [mem_unit_submodule_iff, SubmoduleModel.Sub.mem_map2, e]
   exact exists_congr fun s => and_congr_right fun _ => ⟨fun h => congrFun h (), fun h => funext fun _ => h⟩
 
-theorem jets_invariant_of_idempotent (X : SaturatedFamily M) {u : M.toSubmoduleModel.endomorphismAlgebra} (hu : u * u = u) (hX : ∀ e, (X.b e).BoundedTensorSublattice u.1)
-    (γ : Matrix (Fin 2) (Fin 2) K) (q : ℕ) : (X.jets γ q).BoundedTensorSublattice u.1 := by
+theorem jets_invariant_of_idempotent (X : SaturatedFamily M) {u : M.toSubmoduleModel.endomorphismAlgebra} (hu : u * u = u) (hX : ∀ e, (X.b e).IsStable u.1)
+    (γ : Matrix (Fin 2) (Fin 2) K) (q : ℕ) : (X.jets γ q).IsStable u.1 := by
   refine (SubmoduleModel.Sub.split_iff_stable_of_idempotent hu _).1 (le_antisymm (iSup_le fun e => ?_) (sup_le inf_le_left inf_le_left))
-  have st : (((X.b e).comap2 (symPowMatrix γ e)).map (trunc K q e)).BoundedTensorSublattice u.1 := by
+  have st : (((X.b e).comap2 (symPowMatrix γ e)).map (trunc K q e)).IsStable u.1 := by
     rintro _ ⟨s, hs, rfl⟩
-    exact ⟨_, SubmoduleModel.Sub.mem_comap2.2 (SubmoduleModel.arithmetic_action_map_end u.1 _ s ▸ hX e _ hs), SubmoduleModel.arithmetic_action_map_end u.1 _ s⟩
+    exact ⟨_, SubmoduleModel.Sub.mem_comap2.2 (SubmoduleModel.matrix_action_map_end u.1 _ s ▸ hX e _ hs), SubmoduleModel.matrix_action_map_end u.1 _ s⟩
   have le : ((X.b e).comap2 (symPowMatrix γ e)).map (trunc K q e) ≤ X.jets γ q :=
     le_iSup (fun e => ((X.b e).comap2 (symPowMatrix γ e)).map (trunc K q e)) e
   exact ((SubmoduleModel.Sub.split_iff_stable_of_idempotent hu _).2 st).le.trans (sup_le_sup (inf_le_inf_right _ le) (inf_le_inf_right _ le))
 
 theorem jets_mem_of_pull_residue_class (X : SaturatedFamily M) {γ : Matrix (Fin 2) (Fin 2) K} (hγ : γ.det ≠ 0) {r ρ n m : ℕ} (hρ : ρ < r)
-    (hm : r * m + ρ < n + r) {s : Fin n → M.W} (hs : s ∈ (StructuralData.pull r (X.jets γ) n).1) (finiteIndex : Fin m → Fin n)
-    (hix : ∀ b, (finiteIndex b : ℕ) = r * b + ρ) : (fun b => s (finiteIndex b)) ∈ (X.jets γ m).1 := by
+    (hm : r * m + ρ < n + r) {s : Fin n → M.W} (hs : s ∈ (GradedSubspaceFamily.pull r (X.jets γ) n).1) (idx : Fin m → Fin n)
+    (hix : ∀ b, (idx b : ℕ) = r * b + ρ) : (fun b => s (idx b)) ∈ (X.jets γ m).1 := by
   have hr : 0 < r := by omega
   have hL : m ≤ (n + r - 1 - ρ) / r := (Nat.le_div_iff_mul_le hr).2 (by rw [mul_comm]; omega)
   have lt : ∀ b : Fin ((n + r - 1 - ρ) / r), r * b + ρ < n := fun b => by
     have := (Nat.le_div_iff_mul_le hr).1 (Nat.succ_le_of_lt b.2)
     rw [Nat.succ_mul, mul_comm] at this
     omega
-  have h₁ := SubmoduleModel.Sub.mem_comap2.1 ((iInf_le (fun ρ : Fin r => (X.jets γ _).comap2 (representativeOrZero K r ρ n)) ⟨ρ, hρ⟩ :) hs)
-  rw [AuxiliaryTheory.arithmeticAction_of_selection_entries (fun b => (⟨_, lt b⟩ : Fin n)) (representativeOrZero K r ρ n) (fun _ => ite_eq_left rfl)
+  have h₁ := SubmoduleModel.Sub.mem_comap2.1 ((iInf_le (fun ρ : Fin r => (X.jets γ _).comap2 (residueMatrix K r ρ n)) ⟨ρ, hρ⟩ :) hs)
+  rw [AuxiliaryTheory.matrixAction_of_selection_entries (fun b => (⟨_, lt b⟩ : Fin n)) (residueMatrix K r ρ n) (fun _ => ite_eq_left rfl)
     fun _ _ h => ite_eq_right fun e => h (Fin.ext e)] at h₁
   rw [← X.map_trunc_jets hγ hL]
   refine ⟨_, h₁, ?_⟩
-  rw [AuxiliaryTheory.arithmeticAction_of_selection_entries (Fin.castLE hL) (trunc K _ _) (fun _ => ite_eq_left rfl)
+  rw [AuxiliaryTheory.matrixAction_of_selection_entries (Fin.castLE hL) (trunc K _ _) (fun _ => ite_eq_left rfl)
     fun _ _ h => ite_eq_right fun e => h (Fin.ext e.symm)]
   exact funext fun b => congrArg s (Fin.ext (hix b).symm)
 
@@ -63,28 +63,28 @@ theorem mul_add_le_iff_lex {r a u x w : ℤ} (hu : 0 ≤ u) (hu' : u ≤ r) (hw 
 
 namespace ProjectionDecomposition
 variable {F : ProjectionDecomposition M I} {x : I → ℤ}
-theorem DegreeCompatible.mem_leadingCoefficientSpace {c : LocalModels.CellDecomposition M} {f : I → ℤ} (hc : F.DegreeCompatible c f) (X : SaturatedFamily M) (γ : Matrix (Fin 2) (Fin 2) K)
+theorem HasWeightFiltrations.mem_leadingCoefficientSpace {c : LocalModels.CellDecomposition M} {f : I → ℤ} (hc : F.HasWeightFiltrations c f) (X : SaturatedFamily M) (γ : Matrix (Fin 2) (Fin 2) K)
     (j : Fin (2 * c.R + 1)) {y : M.W} : y ∈ toSubmodule2 (X.leadingCoefficientSpace γ c.z c.R j ⊓ c.z'.step (j - c.R)) ↔
       ∃ s ∈ (X.jets γ (2 * c.R + 1)).1, (∀ i : Fin (2 * c.R + 1),
         s i ∈ toSubmodule2 (F.E {k | (c.R : ℤ) - (i : ℕ) + (if (i : ℕ) < j then 1 else 0) ≤ f k})) ∧
         F.p {k | f k = c.R - (j : ℕ)} (s j) = y := by
   have e₁ : ∀ i : Fin (2 * c.R + 1), c.z.step (c.R - i + if (i : ℕ) < j then 1 else 0) =
       F.E {k | (c.R : ℤ) - (i : ℕ) + (if (i : ℕ) < j then 1 else 0) ≤ f k} := fun i => by
-    rw [← hc.exists_power_series_correction]; congr 1; split_ifs <;> simp
-  have e₂ : c.z.step (c.R - j + 1) = F.E {k | (c.R : ℤ) - (j : ℕ) + 1 ≤ f k} := by rw [← hc.exists_power_series_correction]; simp
+    rw [← hc.step_eq]; congr 1; split_ifs <;> simp
+  have e₂ : c.z.step (c.R - j + 1) = F.E {k | (c.R : ℤ) - (j : ℕ) + 1 ≤ f k} := by rw [← hc.step_eq]; simp
   have e₃ : c.z'.step (j - c.R) = F.E {k | f k ≤ (c.R : ℤ) - (j : ℕ)} := by rw [← hc.opposite_step_neg_eq]; simp
   simp only [SaturatedFamily.leadingCoefficientSpace, e₁, e₂, e₃, mem_inf_toSubmodule, mem_sup_toSubmodule, mem_coord_image_iff]
   constructor
   · rintro ⟨⟨_, ⟨s, ⟨hs, hs'⟩, rfl⟩, v, hWitness, e⟩, hy⟩
-    have hj := mem_sigma_tensor_iff_coord_mem.1 hs' j
+    have hj := mem_productSub_iff_coord_mem.1 hs' j
     rw [ite_eq_right (lt_irrefl _)] at hj
-    refine ⟨s, hs, mem_sigma_tensor_iff_coord_mem.1 hs', ?_⟩
+    refine ⟨s, hs, mem_productSub_iff_coord_mem.1 hs', ?_⟩
     rw [← F.mem_to_submodule_iff_proj_eq_self.1 hy, ← e, map_add, p_eq_zero_of_disjoint_support hWitness (B := {k | f k ≤ c.R - (j : ℕ)}) (by tiles), add_zero]
     exact p_eq_of_agree_on_support hj (by tiles)
   · rintro ⟨s, hs, hs', rfl⟩
     have hj := hs' j
     rw [ite_eq_right (lt_irrefl _)] at hj
-    refine ⟨⟨s j, ⟨s, ⟨hs, mem_sigma_tensor_iff_coord_mem.2 hs'⟩, rfl⟩, -F.p (Set.univ ∩ {k | f k = c.R - (j : ℕ)}ᶜ) (s j),
+    refine ⟨⟨s j, ⟨s, ⟨hs, mem_productSub_iff_coord_mem.2 hs'⟩, rfl⟩, -F.p (Set.univ ∩ {k | f k = c.R - (j : ℕ)}ᶜ) (s j),
       Submodule.neg_mem _ (p_mem_E_of_inter_subset hj (by tiles)), ?_⟩, p_mem_E_of_inter_subset hj (by tiles)⟩
     have := F.p_inter_add_compl_apply Set.univ {k | f k = c.R - (j : ℕ)} (s j)
     rw [Set.univ_inter, p_univ_apply] at this
@@ -101,30 +101,30 @@ theorem mem_weighted_jet_projection_iff {R : ℕ} {J : M.Sub (Fin (2 * R + 1))} 
   constructor
   · rintro ⟨t, ⟨ht, ht'⟩, e⟩
     obtain ⟨s, ⟨hs, hs'⟩, v, hWitness, rfl⟩ := SubmoduleModel.Sub.mem_sup2.1 ht
-    refine ⟨s, hs, mem_sigma_tensor_iff_coord_mem.1 hs', Eq.trans (Finset.sum_congr rfl fun i _ => ?_) (congrFun e ())⟩
-    rw [one_smul, ← F.mem_to_submodule_iff_proj_eq_self.1 (mem_sigma_tensor_iff_coord_mem.1 ht' i), Pi.add_apply, map_add,
-      p_eq_zero_of_disjoint_support (mem_sigma_tensor_iff_coord_mem.1 hWitness i) (B := {k | x k ≤ R - (i : ℕ)}) (by tiles), add_zero]
-    exact p_eq_of_agree_on_support (mem_sigma_tensor_iff_coord_mem.1 hs' i) (by tiles)
+    refine ⟨s, hs, mem_productSub_iff_coord_mem.1 hs', Eq.trans (Finset.sum_congr rfl fun i _ => ?_) (congrFun e ())⟩
+    rw [one_smul, ← F.mem_to_submodule_iff_proj_eq_self.1 (mem_productSub_iff_coord_mem.1 ht' i), Pi.add_apply, map_add,
+      p_eq_zero_of_disjoint_support (mem_productSub_iff_coord_mem.1 hWitness i) (B := {k | x k ≤ R - (i : ℕ)}) (by tiles), add_zero]
+    exact p_eq_of_agree_on_support (mem_productSub_iff_coord_mem.1 hs' i) (by tiles)
   · rintro ⟨s, hs, hs', rfl⟩
-    refine ⟨fun i => F.p {k | x k = R - (i : ℕ)} (s i), ⟨SubmoduleModel.Sub.mem_sup2.2 ⟨s, ⟨hs, mem_sigma_tensor_iff_coord_mem.2 hs'⟩,
-      fun i => -F.p (Set.univ ∩ {k | x k = R - (i : ℕ)}ᶜ) (s i), mem_sigma_tensor_iff_coord_mem.2 fun i =>
+    refine ⟨fun i => F.p {k | x k = R - (i : ℕ)} (s i), ⟨SubmoduleModel.Sub.mem_sup2.2 ⟨s, ⟨hs, mem_productSub_iff_coord_mem.2 hs'⟩,
+      fun i => -F.p (Set.univ ∩ {k | x k = R - (i : ℕ)}ᶜ) (s i), mem_productSub_iff_coord_mem.2 fun i =>
         Submodule.neg_mem _ (p_mem_E_of_inter_subset (hs' i) (by tiles)), funext fun i => ?_⟩,
-      mem_sigma_tensor_iff_coord_mem.2 fun i => p_mem_E_of_inter_subset (hs' i) (by tiles)⟩, funext fun _ => ?_⟩
+      mem_productSub_iff_coord_mem.2 fun i => p_mem_E_of_inter_subset (hs' i) (by tiles)⟩, funext fun _ => ?_⟩
     swap
-    · exact (arithmeticAction_apply _ _ _).trans (Finset.sum_congr rfl fun _ _ => one_smul _ _)
+    · exact (matrixAction_apply _ _ _).trans (Finset.sum_congr rfl fun _ _ => one_smul _ _)
     have := F.p_inter_add_compl_apply Set.univ {k | x k = R - (i : ℕ)} (s i)
     rw [Set.univ_inter, p_univ_apply] at this
     exact add_neg_eq_iff_eq_add.2 this.symm
-theorem weighted_jet_projection_fiber_stable {R : ℕ} {J : M.Sub (Fin (2 * R + 1))} {h : I → ℤ} (hIndexJ : ∀ m, J.BoundedTensorSublattice (F.p {k | h k = m})) :
+theorem weighted_jet_projection_fiber_stable {R : ℕ} {J : M.Sub (Fin (2 * R + 1))} {h : I → ℤ} (hFiberStableJ : ∀ m, J.IsStable (F.p {k | h k = m})) :
     F.IsFiberStable h (F.weightedJetProjection x R J) := by
   intro m _ hw
   obtain ⟨s, hs, hs', rfl⟩ := mem_weighted_jet_projection_iff.1 hw
-  refine mem_weighted_jet_projection_iff.2 ⟨_, hIndexJ m s hs, fun i => p_mem_E_of_inter_subset (hs' i) fun _ hk _ => hk, ?_⟩
+  refine mem_weighted_jet_projection_iff.2 ⟨_, hFiberStableJ m s hs, fun i => p_mem_E_of_inter_subset (hs' i) fun _ hk _ => hk, ?_⟩
   simp only [map_sum, p_apply_p, Set.inter_comm]
 
 theorem val_weighted_jet_projection_le_growth {R : ℕ} (hx : ∀ k, |x k| ≤ R) (X : SaturatedFamily M) {γ : Matrix (Fin 2) (Fin 2) K} (hγ : γ.det ≠ 0) :
     val (F.weightedJetProjection x R (X.jets γ _)) ≤ X.growthRate := by
-  obtain ⟨c, rfl, hc⟩ := F.exists_measurable_rep hx
+  obtain ⟨c, rfl, hc⟩ := F.exists_degreeCompatible_cellDecomposition hx
   rw [← SaturatedFamily.dim_gradedJetSpace hγ X c, ← F.val_split (-x)]
   refine ValuedLattice.val_mono (split_le_of_proj_mem fun n _ hz hz' => ?_)
   obtain ⟨s, hs, hs', rfl⟩ := mem_weighted_jet_projection_iff.1 hz
@@ -147,11 +147,11 @@ theorem val_weighted_jet_projection_le_growth {R : ℕ} (hx : ∀ k, |x k| ≤ R
     exact Submodule.zero_mem _
 
 theorem gradedJetSpace_pull {R : ℕ} (hx : ∀ k, |x k| ≤ R) (X : SaturatedFamily M) (Λ : FrobeniusData K) (s₀ : OnePoint K) {w : I → ℤ}
-    (hw : ∀ k, 0 ≤ w k ∧ w k < Λ.q) {c : LocalModels.CellDecomposition M} (hc : F.DegreeCompatible c fun k => Λ.q * x k + w k) :
-    (X.pull Λ).gradedJetSpace (chartMatrix s₀) c = F.inducedMap (-x) (F.inducedMap w (F.weightedJetProjection x R (X.jets (chartMatrix (Λ.up 1 s₀)) _))) := by
+    (hw : ∀ k, 0 ≤ w k ∧ w k < Λ.q) {c : LocalModels.CellDecomposition M} (hc : F.HasWeightFiltrations c fun k => Λ.q * x k + w k) :
+    (X.pull Λ).gradedJetSpace (chartMatrix s₀) c = F.splitByCoordinates (-x) (F.splitByCoordinates w (F.weightedJetProjection x R (X.jets (chartMatrix (Λ.up 1 s₀)) _))) := by
   have det : ∀ s : OnePoint K, (chartMatrix s).det ≠ 0 := fun s => by rw [det_chartMatrix]; exact one_ne_zero
   obtain ⟨r, hr⟩ : ∃ r, Λ.q = r + 1 := Nat.exists_eq_succ_of_ne_zero Λ.q_pos.ne'
-  obtain ⟨d, hR, hd⟩ := F.exists_measurable_rep (f := fun k => Λ.q * x k + w k) (R := Λ.q * R + r) fun k => by
+  obtain ⟨d, hR, hd⟩ := F.exists_degreeCompatible_cellDecomposition (f := fun k => Λ.q * x k + w k) (R := Λ.q * R + r) fun k => by
     have h₁ := abs_le.1 (hx k)
     have h₂ := hw k
     rw [hr] at h₂ ⊢
@@ -186,23 +186,23 @@ theorem gradedJetSpace_pull {R : ℕ} (hx : ∀ k, |x k| ≤ R) (X : SaturatedFa
   have lt : ∀ b : Fin (2 * R + 1), Λ.q * b + ρ < 2 * d.R + 1 := fun b => by
     have := Nat.mul_le_mul_left Λ.q (Nat.le_of_lt_succ b.2)
     rw [hR]; nlinarith
-  let finiteIndex : Fin (2 * R + 1) → Fin (2 * d.R + 1) := fun b => ⟨_, lt b⟩
-  have hf : ∀ b : Fin (2 * R + 1), s (finiteIndex b) ∈ toSubmodule2 (F.E {k | (R : ℤ) - (b : ℕ) < x k ∨
+  let idx : Fin (2 * R + 1) → Fin (2 * d.R + 1) := fun b => ⟨_, lt b⟩
+  have hf : ∀ b : Fin (2 * R + 1), s (idx b) ∈ toSubmodule2 (F.E {k | (R : ℤ) - (b : ℕ) < x k ∨
       (R : ℤ) - (b : ℕ) = x k ∧ u + (if (b : ℕ) < b₀ then 1 else 0) ≤ w k}) := fun b => by
-    refine toSubmodule_mono (E_mono fun k hk => (lex _ _ k (by split_ifs <;> omega) (by split_ifs <;> omega)).1 ?_) (hs' (finiteIndex b))
-    have e : (finiteIndex b : ℕ) < j ↔ (b : ℕ) < b₀ := by
+    refine toSubmodule_mono (E_mono fun k hk => (lex _ _ k (by split_ifs <;> omega) (by split_ifs <;> omega)).1 ?_) (hs' (idx b))
+    have e : (idx b : ℕ) < j ↔ (b : ℕ) < b₀ := by
       rw [hj, add_lt_add_iff_right]; exact Nat.mul_lt_mul_left Λ.q_pos
-    simpa only [Set.mem_ofPred_eq, e, finiteIndex, hSubOffsetEq, add_assoc] using hk
+    simpa only [Set.mem_ofPred_eq, e, idx, hSubOffsetEq, add_assoc] using hk
   rw [SaturatedFamily.jets_pull_chart] at hs
-  have hIndexJ := jets_mem_of_pull_residue_class X (det _) hρ (m := 2 * R + 1) (by rw [hR]; nlinarith) hs finiteIndex fun _ => rfl
-  have h₁ := mem_split_iff (f := w) (n := u)
-    ((mem_weighted_jet_projection_iff (x := x)).2 ⟨_, hIndexJ, fun b => toSubmodule_mono (E_mono (by intro; tiles)) (hf b), rfl⟩)
+  have hJetsMem := jets_mem_of_pull_residue_class X (det _) hρ (m := 2 * R + 1) (by rw [hR]; nlinarith) hs idx fun _ => rfl
+  have h₁ := proj_mem_split_of_mem_upper (f := w) (n := u)
+    ((mem_weighted_jet_projection_iff (x := x)).2 ⟨_, hJetsMem, fun b => toSubmodule_mono (E_mono (by intro; tiles)) (hf b), rfl⟩)
     (Submodule.sum_mem _ fun b _ => p_mem_E_of_inter_subset (hf b) (by split_ifs <;> tiles))
-  have h₂ := mem_split_iff (f := -x) (n := -(R - b₀)) h₁ (by
+  have h₂ := proj_mem_split_of_mem_upper (f := -x) (n := -(R - b₀)) h₁ (by
     rw [map_sum]
     exact Submodule.sum_mem _ fun b _ => by rw [p_apply_p]; exact p_mem_E_of_inter_subset (hf b) (by split_ifs <;> tiles))
   rw [map_sum, map_sum, Finset.sum_eq_single ⟨b₀, hb⟩ (fun b _ hb' => ?_) (by simp), p_apply_p, p_apply_p] at h₂
-  · rw [show j = finiteIndex ⟨b₀, hb⟩ from Fin.ext hj]
+  · rw [show j = idx ⟨b₀, hb⟩ from Fin.ext hj]
     rwa [p_eq_of_agree_on_support (F.mem_to_submodule_iff_proj_eq_self.2 (F.p_univ_apply _)) (B := _ ∩ _ ∩ _) (B' := {k | x k = R - b₀ ∧ w k = u})] at h₂
     tiles
   · have : (b : ℕ) ≠ b₀ := fun e => hb' (Fin.ext e)

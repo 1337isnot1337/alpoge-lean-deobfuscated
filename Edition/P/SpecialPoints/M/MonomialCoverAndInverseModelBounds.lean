@@ -10,13 +10,13 @@ noncomputable section
 namespace PureShimuraBounds2.M.ValuationComparisonTransfer
 open PureShimura2 PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 Matrix MvPolynomial AlgebraicHeight
 attribute [local irreducible] scale2
-variable {F : ℕ → ℕ} (g : GroundRelation F) {T : AuxiliaryBounds} {m : T.termModel} {R : ℕ}
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {T : AuxiliaryBounds} {m : T.termModel} {R : ℕ}
 include g
 theorem hCompact2 (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniteness F) (h : FrobeniusNorm m R) (o : m.MonomialRadical ⊤) : Ab (F (F (F R))) fun _ V => m.MonomialRadical V := fun p a b V c i => by
   classical
   have l : R ≤ F R := A_le g 0 R
   have b1 : 65536 ≤ F R := le_trans h.1 l
-  have hAevalMonomial : ∀ c, aeval m.z (monomial c (1 : AlgNumbers)) = m.degree_le_of_bounded_shear c := fun c => by rw [aeval_monomial, map_one, one_mul]; rfl
+  have hAevalMonomial : ∀ c, aeval m.z (monomial c (1 : AlgNumbers)) = m.generatorMonomial c := fun c => by rw [aeval_monomial, map_one, one_mul]; rfl
   obtain ⟨G, g1, g2⟩ : ∃ G : Finset (MvPolynomial m.κ AlgNumbers), G.card ≤ F (F R) ∧
       ∀ P, P ∈ G ↔ productCoeff (F R) P ∧ (aeval m.z P = 0 ∨ ∃ c ∈ m.χ, monomial c 1 = P) := by
     obtain ⟨f, n⟩ := FieldClosureComparison.finite_and_ncard_bounded_polynomials (σ := m.κ) (FieldClosureComparison.finite_bounded_algebraic (K := AlgNumbers) (F R)) (F R)
@@ -41,7 +41,7 @@ theorem hCompact2 (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniten
   obtain ⟨y, hYMem, y2⟩ := fl m.κ Unit G _ (of fun _ j => j.1) (b1.trans (A_le g 0 _)) (h.2.1.trans (l.trans (A_le g 0 _)))
     ((Fintype.card_coe G).trans_le g1) (fun _ j => permutation_expansion_mono ((g2 _).1 j.2).1 (A_le g 0 _)) p a b V c ⊤ le_top x fun j d => ⟨by
       rw [hx, X_pow_eq_monomial, coeff_monomial]; split_ifs; exacts [one_mem _, zero_mem _], trivial⟩
-  have : m.z i ^ N ∈ Submodule.span (m.A V ⊤) (m.degree_le_of_bounded_shear '' m.χ) := by
+  have : m.z i ^ N ∈ Submodule.span (m.A V ⊤) (m.generatorMonomial '' m.χ) := by
     rw [← aeval_X (R := AlgNumbers) m.z i, ← map_pow, ← hx (), ← hYMem, mulVec, dotProduct, map_sum]
     refine sum_mem fun j _ => ?_
     rw [map_mul, mul_comm]
@@ -59,7 +59,7 @@ theorem bounded_predicate_swap {α β : Type} [FiniteCoords ℂ α] [FiniteCoord
   h () a.swap () a'.swap fun P Q p q => by
     rw [← k a P, ← k a Q, ← k a' P, ← k a' Q]
     exact e _ _ (boundedPoly_rename Sum.swap_leftInverse.injective p) (boundedPoly_rename Sum.swap_leftInverse.injective q)
-theorem inverseTransformation (en : BoundedIntegralProps F) (compatibleVectors : BoundedDenominator F) (h : FrobeniusNorm m R) {m' : T.termModel} (h' : FrobeniusNorm m' R) {γ : T.G} {ξ : T.X} (j : GeneralPosition2 ξ) (s : generators6 m R m' γ) :
+theorem inverseTransformation (en : BoundedIntegralProps F) (compatibleVectors : IntegralEvaluationRangeCoefficientBound F) (h : FrobeniusNorm m R) {m' : T.termModel} (h' : FrobeniusNorm m' R) {γ : T.G} {ξ : T.X} (j : GeneralPosition2 ξ) (s : generators6 m R m' γ) :
     generators6 m' (F (F (F R))) m γ⁻¹ := fun i => by
   have l : R ≤ F R := A_le g 0 R
   have w := K.everyAtom.complex_fiber_witnesses (m'.κ → ℂ) (m.κ → ℂ) (F R) (le_trans h.1 l) (coordinate_count_function.trans_le (h'.2.1.trans l)) (coordinate_count_function.trans_le (h.2.1.trans l)) _
@@ -72,7 +72,7 @@ theorem inverseTransformation (en : BoundedIntegralProps F) (compatibleVectors :
   refine (en T m' _ (frobeniusNorm_mono h' (l.trans (A_le g 0 (F R)))) _).1 (γ • ξ) (fun _ _ e => (T.ρ γ⁻¹).injective (j (by rw [eval_inverse_action, eval_inverse_action]; exact e))) ?_
   rw [eval_inverse_action, inv_smul_smul]
   exact fun _ => w (i, ())
-theorem exists_bounded_algebraic_lift (hBranch8 : PureShimura2.isBoundedMeasurable2.ModelTransitionBounds) (r1 : AlgRelTransitivity F) (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (compatibleVectors : BoundedDenominator F) : M.ModelTransitionBounds (hxPolar F) := fun T m R h => by
+theorem exists_bounded_algebraic_lift (hBranch8 : PureShimura2.isBoundedMeasurable2.ModelTransitionBounds) (r1 : AlgRelTransitivity F) (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (compatibleVectors : IntegralEvaluationRangeCoefficientBound F) : M.ModelTransitionBounds (hxPolar F) := fun T m R h => by
   have x : ∀ j, j ≤ 99 → F^[j] R ≤ hxPolar F R := fun j h => smul_up_eq_self g j h
   refine ⟨fun m' γ h' s => ?_, fun x k p a b V c => model_condition_iff_unit_support.2 ⟨fun i => ?_, ((m.periodPoints2 _).1 ⟨x, rfl⟩).1.imp fun _ => .imp_right fun u i w => ?_⟩,
     fun o => prime_threshold_mono (hCompact2 g fl ne h o) (x 3 (by omega))⟩
@@ -83,7 +83,7 @@ theorem exists_bounded_algebraic_lift (hBranch8 : PureShimura2.isBoundedMeasurab
   have hRLeFF : R ≤ F (F R) := l.trans (A_le g 0 (F R))
   have hFFFLe : F (F (F R)) ≤ hxPolar F R := x 3 (by omega)
   have hFFLe : F (F R) ≤ hxPolar F R := x 2 (by omega)
-  have b1 : ContainsSpecialLinear2 (F R) := le_trans h.1 l
+  have b1 : ScaleAtLeast65536 (F R) := le_trans h.1 l
   have c := coordinate_count_function.trans_le (h.2.1.trans l)
   have c' := coordinate_count_function.trans_le (h'.2.1.trans l)
   obtain ⟨-, ⟨ξ, j⟩, -⟩ := ne T m R h

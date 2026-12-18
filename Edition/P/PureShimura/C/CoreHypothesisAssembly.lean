@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -46,7 +46,7 @@ theorem assemble_core_statement (h : FiniteGrowthAlgebra.automorphismDecompState
   have hCompEq : I'.c.φ.comp π = π.comp ψ := frobenius_commutes_of_etaleModP el hp b.pad b.intervalProjection2 J.pad b.ignoreExtra I'.ok.1.pad.2 b.stabilizer_proj_eq_of_cond_indep φ'
   have hMappedG : isFiberwiseGroupValued H (g.map π) := ⟨isAutomorphism_map b.aut.1 π, fun F _ f => (hη F (f.comp π)).1 (un.map f).ne_zero⟩
   have sl := map_frobenius2 hCompEq b.eq
-  obtain ⟨I₁, x₁, e₁⟩ := eventual_base_mem e3 hSigma (γ J.pad) w I' (map_ringHom2 (map_ringHom2 idealUnit i) π) (by rw [G', hUnitMem, Matrix.map_mul, pScaling_map]; rfl)
+  obtain ⟨I₁, x₁, e₁⟩ := exists_liftingInputData_mul_left e3 hSigma (γ J.pad) w I' (map_ringHom2 (map_ringHom2 idealUnit i) π) (by rw [G', hUnitMem, Matrix.map_mul, pScaling_map]; rfl)
     (map_ringHom2 b.aut π) hMappedG sl
   have ev : ∀ {T : Type} [CommRing T] (z : J.S →+* T), I₁.e.map z = g.map (z.comp π) * I.e.map (z.comp (π.comp i)) := fun z => by
     rw [e₁, e', Matrix.map_mul]; rfl
@@ -94,4 +94,4 @@ theorem assemble_core_statement (h : FiniteGrowthAlgebra.automorphismDecompState
     exact padic_congr_cancel_unit_right de y2
   · obtain ⟨f, hf, t⟩ := eq_zero_of_zsmul_eq_zero el quarterMin hc κ hSigma σ ((e3 p W m U hSigma).1 J _ hm') J.pad I'.ok.1.pad.2 φ' (map_ringHom2 b.aut π) hMappedG sl P q (z.comp J.j) e
     exact ⟨f, hf, by rw [ev, ev, ← e, ← mul_assoc]; exact mul22 t padic_congr_refl⟩
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

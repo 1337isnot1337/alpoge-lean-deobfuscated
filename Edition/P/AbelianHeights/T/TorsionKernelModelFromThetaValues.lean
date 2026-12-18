@@ -1,7 +1,7 @@
 /- Reading edition
-Relates theta functions at scaled points to level theta values with explicit
-rational-exponential phases, tracks Galois conjugacy of period points modulo the lattice,
-and assembles a model whose torsion kernel matches given data.
+Track the phases of theta values under scaling and the Galois
+action on period points. Construct a complex uniformization whose
+balanced period kernel agrees with the given rational kernel.
 -/
 
 import P.AbelianHeights.T.ThetaHeightReductionStatements
@@ -32,9 +32,9 @@ theorem theta_scaled_eq_const_mul_level (s : CellAssignment Ω) (z : Fin g → �
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   obtain ⟨a, rfl⟩ := P.surjective z
   obtain ⟨d, d₀, hd⟩ := exists_common_theta_series_factor (M := 4) s ((4 : ℝ) • a)
-  refine ⟨d * ex (4 ^ 2 * (hcLe2 a.1 ⬝ᵥ Transcendence.K.remaining_condition Ω a)), mul_ne_zero d₀ (hBetaLe5.ex_ne_zero _), fun b => ?_⟩
+  refine ⟨d * ex (4 ^ 2 * (hcLe2 a.1 ⬝ᵥ Transcendence.K.remaining_condition Ω a)), mul_ne_zero d₀ (PiIExponential.ex_ne_zero _), fun b => ?_⟩
   have v := congrFun (s.shifted_eq_exp_smul 4 a) b
-  simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Pi.smul_apply, smul_eq_mul, Nat.cast_ofNat] at v
+  simp only [Transcendence.K.scaledTranslatedThetaChar, Pi.smul_apply, smul_eq_mul, Nat.cast_ofNat] at v
   rw [hP, show (4 : ℂ) = ((4 : ℝ) : ℂ) by norm_num, ← periodMap_smul, hd, theta_const_eq_translate s, v]
   push_cast
   ring
@@ -42,7 +42,7 @@ theorem theta_scaled_eq_const_mul_level (s : CellAssignment Ω) (z : Fin g → �
 theorem period_point_aut_conjugate_self {e : AlgNumbers →+* ℂ} {c : ℂ} {E : ℚ → AlgNumbers} {θ : RatCharSpace (Fin g) → AlgNumbers} (hFinMod : ArithmeticThetaValues e Ω c E θ) {σ : RingAut ℂ}
     (h : ∀ x, σ (e x) = e x) (a : RatCharSpace (Fin g)) : IsAutConjugate (thetaLevel 4 Ω) σ (Transcendence.K.remaining_condition Ω (withTensor a)) (Transcendence.K.remaining_condition Ω (withTensor a)) := by
   have c₀ : c ≠ 0 := (exists_nonzero_half_translate hFinMod 0).elim fun _ => left_ne_zero_of_mul
-  have val (b) : mul_vec_eq_of_cm_fixed_torsion 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 E θ a b) := by
+  have val (b) : scaledTranslatedThetaChar 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 E θ a b) := by
     rw [← LevelFourTheta.rational_theta_coords_eq_complex, Torsion5.levelThetaCoord, Torsion5.levelThetaCoord, map_mul, hFinMod.ex, hFinMod.exceptionRateNNReal, mul_left_comm]
   refine aut_conjugate_of_scaled_theta hFinMod.sg (d := σ c / c) fun b => ?_
   rw [val, map_mul, h]
@@ -60,7 +60,7 @@ namespace ArithmeticCore.AbelianHeights2.Dual
 
 open Transcendence.K AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Torsion5 Jacobian2 diagonalEqualizer diagonalEqualizer.stepFiber Matrix Filter Topology PeriodLatticeRealization BalancedUniformizationExists AlgebraicGeometry
 
-theorem torsion_kernel_model_exists : BalancedUniformizationExists := by
+theorem balanced_uniformization_exists : BalancedUniformizationExists := by
   intro _ K M _ A ε g X π hPi
   obtain ⟨j, t, hπ⟩ := hPi.hAnalytic2
   obtain ⟨U, hU, u', N, hx, hN, hNSpec⟩ := t.exp
@@ -98,7 +98,7 @@ theorem torsion_kernel_model_exists : BalancedUniformizationExists := by
   · let τ : RingAut ℂ := σ.toRingEquiv
     have h₁ : ∀ x : AlgNumbers, τ (algebraMap AlgebraicNumbers3 ℂ x) = algebraMap AlgebraicNumbers3 ℂ x := fun x => σ.commutes x
     have hσ : ∀ x ∈ K, τ (algebraMap AlgebraicNumbers3 ℂ x) = algebraMap AlgebraicNumbers3 ℂ x := fun x _ => h₁ x
-    have hScaleZero (n : ℕ) (a a' : V (Fin g)) (n₀ : n ≠ 0) (q : j (n • a) = 0) (p : conjugateMap B hσ (j a) = j a') :
+    have hTorsionConjugacy (n : ℕ) (a a' : V (Fin g)) (n₀ : n ≠ 0) (q : j (n • a) = 0) (p : conjugateMap B hσ (j a) = j a') :
         IsAutConjugate (thetaLevel 4 X.Ω) τ (Transcendence.K.remaining_condition X.Ω a) (Transcendence.K.remaining_condition X.Ω a') := by
       rw [map_torsion_eq_of_fixes_algebraics h₁ (isOfFinAddOrder_iff_nsmul_eq_zero.2
         ⟨n, Nat.pos_of_ne_zero n₀, by rw [← map_nsmul]; exact q⟩)] at p
@@ -111,7 +111,7 @@ theorem torsion_kernel_model_exists : BalancedUniformizationExists := by
     refine ⟨P a', ?_, ?_⟩
     · rw [← hu, ha', huEq]
       rfl
-    · have hTrans := aut_conjugate_of_torsion_case (hσ := hσ) t hScaleZero ha'.symm
+    · have hTrans := aut_conjugate_of_torsion_case (hσ := hσ) t hTorsionConjugacy ha'.symm
       rw [← hP, P.apply_symm_apply] at hTrans
       obtain ⟨d, hd⟩ := hTrans
       obtain ⟨κ, hKappaNe, hκ⟩ := theta_scaled_eq_const_mul_level s z

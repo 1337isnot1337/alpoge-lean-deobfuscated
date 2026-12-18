@@ -201,7 +201,7 @@ private def toImportedCharts {K : Type} [Field K] {Y : Over (Spec (.of K))} {ι 
 
 variable {K : ComplexSubfield} [Algebra O K] {A : AbelianVariety3 K} {c : ProjectiveCoordCover A.X (Fin 3)} {W : WeierstrassCurve.Projective O}
 
-private theorem chart_eval_weierstrass_polynomial_eq_zero (hA : IsFiberData A c (map (algebraMap O K) W.polynomial)) (k : Fin 3) :
+private theorem chart_eval_weierstrass_polynomial_eq_zero (hA : IsCutOutByEquation A c (map (algebraMap O K) W.polynomial)) (k : Fin 3) :
     chartEval (toImportedCharts c) O k W.polynomial = 0 := by
   obtain ⟨hk, e⟩ := Torsion5.SchemePointEval.ev_spec_map_from_spec (c.isAffineOpen_chart k) (RingHom.id _)
   let P : CoordinateFamily A (chartScalarMap (toImportedCharts c) k) := Additive.ofMul (Over.homMk
@@ -209,7 +209,7 @@ private theorem chart_eval_weierstrass_polynomial_eq_zero (hA : IsFiberData A c 
       ((congrArg (AbelianVarietyGalois.specMap2 (RingHom.id _) ≫ ·) (spec_map_chart_scalar_map (toImportedCharts c) k).symm).trans
         ((spec_map_comp2 (RingHom.id _) (chartScalarMap (toImportedCharts c) k)).symm.trans
           (congrArg AbelianVarietyGalois.specMap2 (RingHom.id_comp _))))))
-  have h1 : c.FieldInequalityAt P.exists_morphism_of_point_map fun i => c.t k i :=
+  have h1 : c.FieldInequalityAt P.schemeHom fun i => c.t k i :=
     ⟨k, hk, by simp only [c.one]; exact isUnit_one, fun i => by
       show c.t k i = c.t k k * _
       rw [c.one]
@@ -217,7 +217,7 @@ private theorem chart_eval_weierstrass_polynomial_eq_zero (hA : IsFiberData A c 
   have := (hA _ (chartScalarMap (toImportedCharts c) k) (fun i => c.t k i) ⟨k, by simp only [c.one]; exact isUnit_one⟩).1 ⟨P, h1⟩
   exact (MvPolynomial.eval₂_map _ _ _ _).symm.trans this
 
-private theorem map_mem_chart_ideal_of_chart_eval_eq_zero (hA : IsFiberData A c (map (algebraMap O K) W.polynomial)) (k : Fin 3)
+private theorem map_mem_chart_ideal_of_chart_eval_eq_zero (hA : IsCutOutByEquation A c (map (algebraMap O K) W.polynomial)) (k : Fin 3)
     (p : MvPolynomial (Fin 3) O) (hp : chartEval (toImportedCharts c) O k p = 0) :
     map (algebraMap O K) p ∈ Ideal.span {map (algebraMap O K) W.polynomial, X k - 1} := by
   let J : Ideal (MvPolynomial (Fin 3) K) := Ideal.span {map (algebraMap O K) W.polynomial, X k - 1}
@@ -239,7 +239,7 @@ private theorem map_mem_chart_ideal_of_chart_eval_eq_zero (hA : IsFiberData A c 
   have hc : (Torsion5.SchemePointEval.evalRingHom2 hk').comp (chartScalarMap (toImportedCharts c) k) = π.comp C :=
     comp_chart_scalar_map_eq (toImportedCharts c) ((congrArg (· ≫ _) r).trans (Over.w P.hom))
   have hRatioEq : (fun i => Torsion5.SchemePointEval.evalRingHom2 hk' ((toImportedCharts c).ratio k i)) = fun i => π (X i) := funext fun i => by
-    have h4 : π (X i) = π (X k) * ev P.exists_morphism_of_point_map (c.U k) (c.t k i) := hy u i
+    have h4 : π (X i) = π (X k) * ev P.schemeHom (c.U k) (c.t k i) := hy u i
     exact (Torsion5.SchemePointEval.ev_eq_eval_hom hk' _).symm.trans (h4.trans (by rw [h1]; exact one_mul _)).symm
   have h2 : eval₂ ((π.comp C).comp (algebraMap O K)) (fun i => π (X i)) p = 0 :=
     (congrArg₂ (fun φ g => eval₂ (φ.comp (algebraMap O K)) g p) hc hRatioEq).symm.trans
@@ -338,12 +338,12 @@ theorem weierstrass_model_of_unit_discriminant : smoothIntegralModelExists := by
     exact (IsReduced.iff_of_openCover (X := M.space.left) 𝒰).2 this
   refine ⟨M, j, smooth, hReduced, is_pullback_of_chart_kernel_torsion M hα hj hVanish33, ?_⟩
   rintro R _ e P y ⟨k, hk, hu, hy⟩
-  have r : AbelianVarietyGalois.specMap2 (Torsion5.SchemePointEval.evalRingHom2 hk) ≫ ((toImportedCharts c).affine k).fromSpec = P.exists_morphism_of_point_map :=
+  have r : AbelianVarietyGalois.specMap2 (Torsion5.SchemePointEval.evalRingHom2 hk) ≫ ((toImportedCharts c).affine k).fromSpec = P.schemeHom :=
     Torsion5.SchemePointEval.rep ((toImportedCharts c).affine k) hk
   have hc : (Torsion5.SchemePointEval.evalRingHom2 hk).comp (chartScalarMap (toImportedCharts c) k) = e :=
     comp_chart_scalar_map_eq (toImportedCharts c) ((congrArg (· ≫ _) r).trans (Over.w P.hom))
   refine ⟨k, hu.unit, (Torsion5.SchemePointEval.evalRingHom2 hk).comp (α k), ?_, fun o => ?_, fun i => ?_⟩
-  · calc P.exists_morphism_of_point_map ≫ j = (AbelianVarietyGalois.specMap2 (Torsion5.SchemePointEval.evalRingHom2 hk) ≫ ((toImportedCharts c).affine k).fromSpec) ≫ j := by rw [r]
+  · calc P.schemeHom ≫ j = (AbelianVarietyGalois.specMap2 (Torsion5.SchemePointEval.evalRingHom2 hk) ≫ ((toImportedCharts c).affine k).fromSpec) ≫ j := by rw [r]
       _ = AbelianVarietyGalois.specMap2 (Torsion5.SchemePointEval.evalRingHom2 hk) ≫ (((toImportedCharts c).affine k).fromSpec ≫ j) := Category.assoc     _ _ _
       _ = AbelianVarietyGalois.specMap2 (Torsion5.SchemePointEval.evalRingHom2 hk) ≫ (AbelianVarietyGalois.specMap2 (α k) ≫ M.chart2 k) :=
         congrArg (fun g => AbelianVarietyGalois.specMap2 (Torsion5.SchemePointEval.evalRingHom2 hk) ≫ g) (hj k)

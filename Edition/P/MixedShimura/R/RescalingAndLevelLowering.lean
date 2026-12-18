@@ -14,17 +14,17 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 variable {M k : ℕ} {μ : ReducedFourVertexData r ℚ} {f : CoordinateFamily (g + r) → ℂ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
-theorem proportional_symm4 {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x :=
+theorem proportional_symm4 {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x :=
   let ⟨s, a, b⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [b, inv_smul_smul₀ a]⟩
-theorem proportional_trans4 {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem proportional_trans4 {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, a, b⟩ := h; let ⟨t, c, d⟩ := h'; ⟨t * s, mul_ne_zero c a, by rw [d, b, mul_smul]⟩
 theorem FiniteCoords.arithmetic_action_inv_cancel (H : FiniteCoords) {γ : SubFamily (g + r)} {T : CoordinateFamily (g + r)} (a : FixesLowVectors γ) (t : T ∈ siegelBlockMatrices g r) :
     act2 γ.1 (act2 γ⁻¹.1 T) = T ∧ act2 γ⁻¹.1 (act2 γ.1 T) = T :=
-  ⟨by rw [← H.action_mul_apply3 (FixesLowVectors.inv2 a) a t, mul_inv_cancel, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound],
-    by rw [← H.action_mul_apply3 a (FixesLowVectors.inv2 a) t, inv_mul_cancel, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound]⟩
+  ⟨by rw [← H.action_mul_apply3 (FixesLowVectors.inv2 a) a t, mul_inv_cancel, CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound],
+    by rw [← H.action_mul_apply3 a (FixesLowVectors.inv2 a) t, inv_mul_cancel, CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound]⟩
 def projectiveStabilizer (H : FiniteCoords) {κ : Type} (θ : CoordinateFamily (g + r) → κ → ℂ) : Subgroup (SubFamily (g + r)) where
-  carrier := {γ | FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (θ T) (θ (act2 γ.1 T))}
-  one_mem' := ⟨FixesLowVectors.one2, fun T _ => by rw [hMulBound6.arithmeticAction_one_apply H.routing_lower_bound]; exact proportional_refl _⟩
+  carrier := {γ | FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (θ T) (θ (act2 γ.1 T))}
+  one_mem' := ⟨FixesLowVectors.one2, fun T _ => by rw [CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound]; exact proportional_refl _⟩
   mul_mem' := fun a b => ⟨FixesLowVectors.mul a.1 b.1, fun T t => by
     rw [H.action_mul_apply3 b.1 a.1 t]; exact proportional_trans4 (b.2 T t) (a.2 _ (H.arithmetic_action_mem b.1 t))⟩
   inv_mem' := fun a => ⟨FixesLowVectors.inv2 a.1, fun T t => proportional_symm4 (by
@@ -109,8 +109,8 @@ theorem FiniteCoords.lift (H : FiniteCoords) (N : ℕ) {δ : SubFamily (g + r)} 
   obtain ⟨j, rfl⟩ := (e3 g r).surjective j
   have a : ((γ.1 (e3 g r i) (e3 g r j) : ℤ) : ℚ) = _ := congrFun (congrFun e.eq _) _
   have b' : ((δ.1 (e3 g r i) (e3 g r j) : ℤ) : ℚ) = _ := congrFun (congrFun d.eq _) _
-  rw [group_compatibility_of_lifts, central_correction_smul, intCastVec_natSmul, transpose_smul, Matrix.smul_mul, Matrix.smul_mul] at a
-  rw [group_compatibility_of_lifts] at b'
+  rw [jacobiBlockMatrix, central_correction_smul, intCastVec_natSmul, transpose_smul, Matrix.smul_mul, Matrix.smul_mul] at a
+  rw [jacobiBlockMatrix] at b'
   simp only [matrixBlock, reindex_apply, submatrix_apply, Equiv.symm_apply_apply] at a b'
   have k : ∀ n : ℤ, ((γ.1 (e3 g r i) (e3 g r j) : ℤ) : ℚ) = (if i = j then 1 else 0) + N * n →
       (N : ℤ) ∣ (γ.1 - 1) (e3 g r i) (e3 g r j) := fun n hn => ⟨n, Int.cast_injective (α := ℚ) (by
@@ -159,7 +159,7 @@ theorem theta_add_integer (τ : CoordinateFamily g) (y : SymplecticIndex g → �
       fun j => (n j : ℂ) + -(y (.inr j) : ℂ) := by
     funext j; simp
   simp only [Pi.add_apply]
-  rw [e, ← hMulBound6.ex_add, ← mul_one (ex (_ + (_ - _))), ← hMulBound6.ex_eq_of_integer_shift (∑ j, n j * m (.inl j)), ← hMulBound6.ex_add, symplectic_pairing_eq_sum]
+  rw [e, ← CongruenceAndGaloisLifting.ex_add, ← mul_one (ex (_ + (_ - _))), ← CongruenceAndGaloisLifting.ex_eq_of_integer_shift (∑ j, n j * m (.inl j)), ← CongruenceAndGaloisLifting.ex_add, symplectic_pairing_eq_sum]
   congr 1
   generalize (fun j => (n j : ℂ) + -(y (.inr j) : ℂ)) ⬝ᵥ τ *ᵥ (fun j => (n j : ℂ) + -(y (.inr j) : ℂ)) = q
   push_cast
@@ -190,14 +190,14 @@ theorem fiber_bound_of_surj (hM : 0 < M) (w : SymplecticIndex g → ℤ) (x : La
   refine ⟨ex ((logDeriv2 (fun i => l i) q - logDeriv2 p (q + (fun i => (l i : ℝ)) - p) + ∑ j, (l (.inl j) : ℂ) * l (.inr j)) / 2),
     fun τ y => ?_⟩
   rw [show p + (y + (q + (fun i => (l i : ℝ)) - p)) = q + y + fun i => (l i : ℝ) by abel, theta_add_integer, ← mul_assoc,
-    ← mul_assoc, mul_right_comm, ← hMulBound6.ex_add, ← hMulBound6.ex_add, ← hMulBound6.ex_add]
+    ← mul_assoc, mul_right_comm, ← CongruenceAndGaloisLifting.ex_add, ← CongruenceAndGaloisLifting.ex_add, ← CongruenceAndGaloisLifting.ex_add]
   congr 2
   simp only [logDeriv2, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add, dotProduct_sub, add_dotProduct, sub_dotProduct]
   push_cast; ring
 theorem tailWitt_segment_pairing (o : UpperIndex r) (β v : IsPowerProductForm g r ℝ) : traceCharacter (segmentProfile o) (local_rules ((2 : ℝ)⁻¹ • scaledBoxBudget β v)) =
-    ex (-(logDeriv2 (β *ᵥ fun j => mul_vec_eq_of_cm_fixed_torsion o j) (v *ᵥ fun j => mul_vec_eq_of_cm_fixed_torsion o j) : ℂ) / 2) := by
-  have a : ∀ A : ReducedFourVertexData r ℝ, (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) ⬝ᵥ local_rules A *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) =
-      ((fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℝ)) ⬝ᵥ A *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℝ)) : ℝ) := fun A => by
+    ex (-(logDeriv2 (β *ᵥ fun j => pairIndicator o j) (v *ᵥ fun j => pairIndicator o j) : ℂ) / 2) := by
+  have a : ∀ A : ReducedFourVertexData r ℝ, (fun j => (pairIndicator o j : ℂ)) ⬝ᵥ local_rules A *ᵥ (fun j => (pairIndicator o j : ℂ)) =
+      ((fun j => (pairIndicator o j : ℝ)) ⬝ᵥ A *ᵥ (fun j => (pairIndicator o j : ℝ)) : ℝ) := fun A => by
     simp [local_rules, dotProduct, Matrix.mulVec]
   have b : ∀ (p q : IsPowerProductForm g r ℝ) (m : Fin r → ℝ), m ⬝ᵥ (qᵀ * J (Fin g) ℝ * p) *ᵥ m = logDeriv2 (q *ᵥ m) (p *ᵥ m) := fun p q m => by
     rw [logDeriv2, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]

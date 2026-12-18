@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that for Θ large and T at least a power of Θ, the accumulated error terms involving
-r, digit sums and square roots are bounded by Θ to the power −A.
+Shows that for Θ at least 100, r at most Θ, e equal to (T^ce)⁻¹ with ce at least 2, and T
+at least Θ^c for c depending on A, the accumulated error terms are bounded by Θ to the
+power -A. The archive name hThetaLeT states Θ^c ≤ T, not Θ ≤ T. The archive name lowDigitSum sc n is T raised to -(1/3)^n. No digits are summed.
 -/
 
 module
@@ -22,7 +23,7 @@ theorem error_terms_le_theta_pow (A : ℕ) : ∃ c : ℕ, ∀ (sc : InfiniteDept
         ((r : ℝ≥0) : ℝ) * ((1 + ((10 : ℝ≥0) : ℝ)) * (10 * √(sc.e * sc.T * ((r + 1 : ℕ) : ℝ)))) ≤
       Θ ^ (-(A : ℝ)) := by
   refine ⟨81 * (A + 4), ?_⟩
-  intro sc ce hce he Θ r hrBound hΘ hThetaLeT
+  intro sc ce hce he Θ r hRLeTheta hΘ hThetaLeT
   have hThetaPos : (0 : ℝ) < Θ := by linarith
   have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith
   have hTPos : (0 : ℝ) < sc.T := by linarith [sc.hundred_le_T]
@@ -106,7 +107,7 @@ theorem error_terms_le_theta_pow (A : ℕ) : ∃ c : ℕ, ∀ (sc : InfiniteDept
     have hs0 : 0 ≤ √(sc.e * sc.T * ((r : ℝ) + 1)) := Real.sqrt_nonneg _
     have h' : (r : ℝ) * ((1 + 10) * (10 * √(sc.e * sc.T * ((r : ℝ) + 1)))) ≤ Θ * (110 * (Q * u)) := by
       have := mul_le_mul_of_nonneg_left hSqrtETRSuccLeQMulU (by norm_num : (0 : ℝ) ≤ 110)
-      exact mul_le_mul hrBound (by linarith) (by positivity) (by linarith)
+      exact mul_le_mul hRLeTheta (by linarith) (by positivity) (by linarith)
     have h'' : Θ * (110 * (Q * u)) = 110 * Q * (Θ * u) := by ring
     rw [h''] at h'
     have := mul_le_mul_of_nonneg_left hThetaUSmall (by linarith : (0 : ℝ) ≤ 110 * Q)

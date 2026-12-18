@@ -43,7 +43,7 @@ theorem span_mul_mono {f : ι → L} {g : ι' → L} (h : span Ω (range f) ≤ 
     exact sum_mem fun l _ => (mul_smul_comm (c l) (x p.1) (g l)).symm ▸ smul_mem _ _ (subset_span ⟨(p.1, l), rfl⟩))
 theorem isHomogeneous_sum_smul {f : ι → MvPolynomial σ Ω} (h : ∀ i, (f i).IsHomogeneous d) (c : ι → Ω) : (∑ i, c i • f i).IsHomogeneous d :=
   (homogeneousSubmodule σ Ω d).sum_mem fun i _ => smul_mem _ _ (h i)
-theorem left_independent_input_proof [Fintype σ] {f : ι → MvPolynomial σ Ω} (h : ∀ i, (f i).IsHomogeneous d) (l : LinearIndependent Ω fun i => mk I (f i)) :
+theorem card_le_pow_of_isHomogeneous_linearIndependent_mk [Fintype σ] {f : ι → MvPolynomial σ Ω} (h : ∀ i, (f i).IsHomogeneous d) (l : LinearIndependent Ω fun i => mk I (f i)) :
     Fintype.card ι ≤ (d + 1) ^ Fintype.card σ := by
   classical
   have := (Fintype.linearIndependent_iff (R := Ω) (v := fun i (μ : σ → Fin (d + 1)) =>

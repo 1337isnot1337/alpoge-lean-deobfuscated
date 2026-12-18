@@ -9,10 +9,10 @@ open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.UniformDimensionBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.G
 open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling dimensionGain)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData AffineWeightedSystem Orthogonal2 AsympMonotone WittLiftWithBasis coordLevel coordinatesOverSlots ratIndicator eventually_nonempty_geometric_lift nonempty_witt_lift_of_degree_cutoff atomCount)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData AffineWeightedSystem AuxiliaryEstimateParameters AsympMonotone WittLiftWithBasis coordLevel coordinatesOverSlots ratIndicator eventually_nonempty_geometric_lift nonempty_witt_lift_of_degree_cutoff atomCount)
 
 theorem linear_scale_add_three_le_cube {ρ a : ℝ} (σ : ℝ) (h : max 2 (|ρ + a| + 2) ≤ σ) : ρ * σ + a * σ + 3 ≤ σ ^ 3 ∧ 2 < σ ^ 3 := by
   have h₂ : 2 ≤ σ := (le_max_left _ _).trans h
@@ -22,8 +22,8 @@ theorem linear_scale_add_three_le_cube {ρ a : ℝ} (σ : ℝ) (h : max 2 (|ρ +
 
 section Prime
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
-  {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
-  {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {P : Orthogonal2}
+  {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ}
+  {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {P : AuxiliaryEstimateParameters}
 
 theorem exists_auxiliary_model_of_prime_bound (ok : P.withinBounds (coordLevel dep) κ) (hCut3 : P.R + P.Δ + 3 ≤ p) (hp : p ≠ 2) :
     ∃ (D : ℕ) (m : AsympMonotone d.interp P D), Nonempty (WittLiftWithBasis p (dep := dep) m.a.T D P.N) := by

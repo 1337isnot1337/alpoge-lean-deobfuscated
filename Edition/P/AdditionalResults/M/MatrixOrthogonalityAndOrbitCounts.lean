@@ -119,14 +119,14 @@ theorem eval2 (h : X ≠ 0) (B : ModMatrix p) : (#{g : SL(2, ZMod p) | g.1 * X =
     (le_trans (by rw [mul_left_comm, ← mul_assoc 2, ← mul_assoc 2, pow_three']; gcongr)
       (Nat.mul_le_mul_left 2 (h2.trans_eq (sq _).symm)))
 
-noncomputable def o153732 (W : Sub p) (X : ModMatrix p) : ℝ := #{g : SL(2, ZMod p) | g.1 * X ∈ W}
+noncomputable def countSL2MapsInto (W : Sub p) (X : ModMatrix p) : ℝ := #{g : SL(2, ZMod p) | g.1 * X ∈ W}
 
 theorem sum_orbitCount_singular_le {ι : Type} [Fintype ι] (X : ι → ModMatrix p) (h0 : ∀ l, X l ≠ 0 ∧ (X l).det = 0)
     (h : ∀ l l', (∀ v, X l *ᵥ v = 0 → X l' *ᵥ v = 0) → l = l') :
-    ∑ l, o153732 W (X l) ≤ #{A | A ∈ W ∧ A.det = 0} * (2 * Fintype.card SL(2, ZMod p) / p ^ 2) := by
+    ∑ l, countSL2MapsInto W (X l) ≤ #{A | A ∈ W ∧ A.det = 0} * (2 * Fintype.card SL(2, ZMod p) / p ^ 2) := by
   have p0 : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   refine (sum_le_sum (g := fun l => ∑ A with A ∈ W ∧ A.det = 0, (#{g : SL(2, ZMod p) | g.1 * X l = A} : ℝ)) fun l _ => ?_).trans ?_
-  · rw [o153732, ← Nat.cast_sum, Nat.cast_le]
+  · rw [countSL2MapsInto, ← Nat.cast_sum, Nat.cast_le]
     exact le_trans (card_le_card fun g a => mem_biUnion.2 ⟨g.1 * X l, by simpa [(h0 l).2] using a, by simp⟩) card_biUnion_le
   rw [sum_comm, ← nsmul_eq_mul]
   refine sum_le_card_nsmul _ _ _ fun A _ => ?_
@@ -142,7 +142,7 @@ theorem sum_orbitCount_singular_le {ι : Type} [Fintype ι] (X : ι → ModMatri
 theorem det_fiber_card_le_pow_finrank (W : Sub p) (s : ZMod p) : (#{A | A ∈ W ∧ A.det = s} : ℝ) ≤ p ^ finrank (ZMod p) W :=
   (Nat.cast_le.2 (card_le_card (monotone_filter_right _ fun _ _ => And.left))).trans_eq (card_subspace_eq_pow_finrank W)
 
-theorem orbitCount_le_card_SL2 (W : Sub p) (X : ModMatrix p) : o153732 W X ≤ Fintype.card SL(2, ZMod p) := Nat.cast_le.2 (card_le_univ _)
+theorem orbitCount_le_card_SL2 (W : Sub p) (X : ModMatrix p) : countSL2MapsInto W X ≤ Fintype.card SL(2, ZMod p) := Nat.cast_le.2 (card_le_univ _)
 
 theorem rank_one_kernel_determines_chart {u : Fin 2 → ZMod p} (h : u ≠ 0) (l : Option (ZMod p)) : (cuspRankOne 0 l u ≠ 0 ∧ (cuspRankOne 0 l u).det = 0) ∧
     ∀ l' u', (∀ v, cuspRankOne 0 l' u' *ᵥ v = 0 → cuspRankOne 0 l u *ᵥ v = 0) → l' = l := by
@@ -153,8 +153,8 @@ theorem rank_one_kernel_determines_chart {u : Fin 2 → ZMod p} (h : u ≠ 0) (l
   cases l <;> cases l' <;> simp_all [cuspMatrix, dotProduct, add_neg_eq_zero]
 
 theorem weighted_triangular_orbit_sum_le {v ρ : ℝ} (hWitness : 0 < v) (hRhoNonneg24 : 0 ≤ ρ) (M : ℕ)
-    (hρ : ∀ u, u ≠ 0 → o153732 W (cuspRankOne 0 none u) ≤ Fintype.card SL(2, ZMod p) * ρ) :
-    ∑ a ∈ Icc 1 M, ∑ d ∈ Icc 1 M, ∑ b, (a : ℝ) * (exp (-(v * (a * d))) * o153732 W (upperTriangular a b d)) ≤
+    (hρ : ∀ u, u ≠ 0 → countSL2MapsInto W (cuspRankOne 0 none u) ≤ Fintype.card SL(2, ZMod p) * ρ) :
+    ∑ a ∈ Icc 1 M, ∑ d ∈ Icc 1 M, ∑ b, (a : ℝ) * (exp (-(v * (a * d))) * countSL2MapsInto W (upperTriangular a b d)) ≤
       Fintype.card SL(2, ZMod p) / v ^ 2 * (12 * p ^ finrank (ZMod p) W / p ^ 3 + 2 * ρ + 2 / p ^ 3) := by
   have hp := (Fact.out : p.Prime).pos
   have p1 : (1 : ℝ) ≤ p := Nat.one_le_cast.2 hp
@@ -176,7 +176,7 @@ theorem weighted_triangular_orbit_sum_le {v ρ : ℝ} (hWitness : 0 < v) (hRhoNo
     simp only [mul_sum]
     exact sum_congr rfl fun a _ => sum_congr rfl fun d _ => by push_cast; ring_nf
   have hw := det_fiber_card_le_pow_finrank W 0
-  have key : ∀ a d : ℕ, ∑ b, o153732 W (upperTriangular a b d) ≤ 2 * p ^ finrank (ZMod p) W + p ^ finrank (ZMod p) W *
+  have key : ∀ a d : ℕ, ∑ b, countSL2MapsInto W (upperTriangular a b d) ≤ 2 * p ^ finrank (ZMod p) W + p ^ finrank (ZMod p) W *
       (2 * Fintype.card SL(2, ZMod p) / p ^ 2) * (if p ∣ d then 1 else 0) + p * (Fintype.card SL(2, ZMod p) * ρ) *
       (if p ∣ a then 1 else 0) + Fintype.card SL(2, ZMod p) * if p ∣ a ∧ p ∣ d then 1 else 0 := fun a d => by
     simp only [← ZMod.natCast_eq_zero_iff]
@@ -200,7 +200,7 @@ theorem weighted_triangular_orbit_sum_le {v ρ : ℝ} (hWitness : 0 < v) (hRhoNo
         (fun g => g.1 * upperTriangular a b d) (fun g k => by simpa [upperTriangular, g.2] using (mem_filter.1 k).2) fun g _ g' _ e => Subtype.ext
         (((isUnit_iff_isUnit_det _).2 (by simp [upperTriangular, ha, hd])).mul_right_cancel e))).trans ?_
       simpa [mul_comm] using det_fiber_card_mul_prime_le (W := W) (a * d) (.inl (mul_ne_zero ha hd))
-  simp only [← mul_assoc _ _ (o153732 W _), ← mul_sum _ _ (_ * exp _)]
+  simp only [← mul_assoc _ _ (countSL2MapsInto W _), ← mul_sum _ _ (_ * exp _)]
   refine (sum_le_sum fun a _ => sum_le_sum fun d _ => mul_le_mul_of_nonneg_left (key a d) (by positivity)).trans ?_
   generalize (Fintype.card SL(2, ZMod p) : ℝ) = G at *
   have hGNonneg : 0 ≤ G := by linarith [pow_nonneg (zero_le_one.trans p1) 3]

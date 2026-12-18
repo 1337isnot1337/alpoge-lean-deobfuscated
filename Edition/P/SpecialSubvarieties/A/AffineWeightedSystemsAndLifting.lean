@@ -12,9 +12,9 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.P
 open Siegel2 MixedShimura2 MvPolynomial ZilberPink3 ZilberPink3.P MixedShimura3 MixedShimura3.SpecialPointSystem
-open GrowthBounds (ContainsSpecialLinear2 E Le)
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero GlobalSections2)
-open PureShimuraBounds2 (GroundRelation hxPolar integerLogHeight flagWeightsSatisfy)
+open GrowthBounds (ScaleAtLeast65536 E Le)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio GlobalSections2)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound hxPolar integerLogHeight flagWeightsSatisfy)
 attribute [local irreducible] GrowthBounds.E
 variable {R : ℕ}
 
@@ -47,12 +47,12 @@ variable (s : AuxiliaryPolynomialData R)
 def y : s.S.κ → ℂ := F.embed2 s.S.θ s.i s.p
 def y' : s.S'.κ → ℂ := F.embed2 s.S'.θ s.i' s.q
 
-theorem normalize_with_positions {T T'} (h : s.UniformPowerComparison.R T T') (v : T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁)) (lo : s.p ∈ s.S.projectiveLocus F.AlgNumbers T)
-    (sd : s.S'.sd T' ≤ s.S'.sd s.q + s.S'.total_degree_aeval_le_sq T') : s.S.total_degree_aeval_le_sq T = 0 ∧ s.S'.total_degree_aeval_le_sq T' = 0 := by
+theorem both_ratio_ranks_eq_zero_of_sd_le {T T'} (h : s.UniformPowerComparison.R T T') (v : T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁)) (lo : s.p ∈ s.S.projectiveLocus F.AlgNumbers T)
+    (sd : s.S'.sd T' ≤ s.S'.sd s.q + s.S'.thetaRatioTrDeg T') : s.S.thetaRatioTrDeg T = 0 ∧ s.S'.thetaRatioTrDeg T' = 0 := by
   obtain ⟨a1, a2, a3, hMulLeftLe, -⟩ := s.UniformPowerComparison.mem _ _ h
-  have r1 : s.S'.total_degree_aeval_le_sq T' ≤ s.S.total_degree_aeval_le_sq T := ratio_rank_le_of_dependence s.k.hRK (s.S.model.ne _ a1) (s.S'.model.ne _ a2) a3
-  have e : s.S.complexDimension2 (s.S.projectiveLocus F.AlgNumbers T) = s.S.total_degree_aeval_le_sq T := dim_locus_eq_trdeg s.G s.k a1
-  suffices z : s.S.total_degree_aeval_le_sq T = 0 from ⟨z, by omega⟩
+  have r1 : s.S'.thetaRatioTrDeg T' ≤ s.S.thetaRatioTrDeg T := ratio_rank_le_of_dependence s.k.hRK (s.S.model.ne _ a1) (s.S'.model.ne _ a2) a3
+  have e : s.S.complexDimension2 (s.S.projectiveLocus F.AlgNumbers T) = s.S.thetaRatioTrDeg T := dim_locus_eq_trdeg s.G s.k a1
+  suffices z : s.S.thetaRatioTrDeg T = 0 from ⟨z, by omega⟩
   by_contra z
   refine s.mapProp ⟨_, locus_irreducible_of_algClosed s.G a1, lo, point_closure_subset_of_mem_closed ((fiber_defined_by _ s.S.θ s.h𝒢 le_rfl (a := s.a ∘ s.e₁) fun i => s.alg _).closure_subset2 subset_rfl) v,
     e.ge.trans' (Nat.one_le_iff_ne_zero.2 z), fun τ hτ => (sd_trdeg_le_of_mem_locus s.G s.k a1 hτ).1.trans ?_⟩
@@ -63,7 +63,7 @@ theorem normalize_with_positions {T T'} (h : s.UniformPowerComparison.R T T') (v
 theorem gen {σ : Type} [Fintype σ] {S : σ → ℂ} {I : Ideal (MvPolynomial σ ℂ)} (hI : IsValuationCompatible R S I) (ia : Fin s.m' → σ) (coordMap10 : s.S.κ → σ)
     (rightMap : s.S'.κ → σ) (ha : S ∘ ia = s.a) (hy : S ∘ coordMap10 = s.y) (hy' : S ∘ rightMap = s.y') (constantLift : ∀ i, X (ia i) - C (s.a i) ∈ I) :
     ∃ (ξ : σ → ℂ) (T : _) (T' : _), (∀ P ∈ I, eval ξ P = 0) ∧ (∀ P, Over F.AlgNumbers P → eval ξ P = 0 → P ∈ I) ∧ s.UniformPowerComparison.R T T' ∧
-      T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁) ∧ s.p ∈ s.S.projectiveLocus F.AlgNumbers T ∧ Orthogonal2 (s.S.θ T) (ξ ∘ coordMap10) ∧ Orthogonal2 (s.S'.θ T') (ξ ∘ rightMap) ∧
+      T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁) ∧ s.p ∈ s.S.projectiveLocus F.AlgNumbers T ∧ NonzeroScalarProportional (s.S.θ T) (ξ ∘ coordMap10) ∧ NonzeroScalarProportional (s.S'.θ T') (ξ ∘ rightMap) ∧
       ξ (coordMap10 s.i) = 1 ∧ ξ (rightMap s.i') = 1 := by
   obtain ⟨ξ, z, hNormSmul⟩ := s.G.f.hAdmissibleChoice σ I F.AlgNumbers hI.1 algebraic_numbers_countable
   replace z : ∀ P ∈ I, eval ξ P = 0 := fun P h => (mem_zeroLocus_iff.1 z P h :)
@@ -72,7 +72,7 @@ theorem gen {σ : Type} [Fintype σ] {S : σ → ℂ} {I : Ideal (MvPolynomial �
   have ne : ∀ i, S i ≠ 0 → ξ i ≠ 0 := fun i h k =>
     h ((eval_X i).symm.trans (hI.2.1 _ (hNormSmul _ (over_X _ i) ((eval_X i).trans k))))
   have hXiComp : ξ ∘ ia = s.a := funext fun i => by simpa [sub_eq_zero] using z _ (constantLift i)
-  have hLeftRel : Orthogonal2 (s.S.θ s.p) (S ∘ coordMap10) := by rw [hy]; exact proportional_normalized s.ne.1
+  have hLeftRel : NonzeroScalarProportional (s.S.θ s.p) (S ∘ coordMap10) := by rw [hy]; exact proportional_normalized s.ne.1
   have ev : ∀ (t : σ → ℂ) (f : MvPolynomial (Unit ⊕ s.S.κ ⊕ s.S'.κ) ℤ), aeval t (rename (Sum.elim (fun _ => ia s.e₃) (Sum.elim coordMap10 rightMap)) f) =
       aeval (Sum.elim (fun _ => (t ∘ ia) s.e₃) (Sum.elim (t ∘ coordMap10) (t ∘ rightMap))) f := fun t f => by
     rw [aeval_rename, Sum.comp_elim, Sum.comp_elim]; rfl
@@ -97,7 +97,7 @@ theorem gen {σ : Type} [Fintype σ] {S : σ → ℂ} {I : Ideal (MvPolynomial �
     have := hI.2.1 _ (hNormSmul _ (over_rename o coordMap10) (by rw [eval_rename, homogeneous_zero_iff_proportional hk hPrLeft]; exact h))
     rwa [eval_rename, homogeneous_zero_iff_proportional hk hLeftRel] at this
 
-theorem hDegBound7 {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) {i : κ} (e : y i = 1) (k : ∀ c j, x j / x c ∈ F.AlgNumbers) (j : κ) : y j ∈ F.AlgNumbers := by
+theorem hDegBound7 {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) {i : κ} (e : y i = 1) (k : ∀ c j, x j / x c ∈ F.AlgNumbers) (j : κ) : y j ∈ F.AlgNumbers := by
   have := congrFun (ratios_eq_of_proportional h) (j, i)
   rw [← div_one (y j), ← e]
   exact this.symm.subst (motive := (· ∈ F.AlgNumbers)) (k i j)
@@ -108,7 +108,7 @@ theorem coordinate_y_mem_ideal {I} (hI : IsValuationCompatible R (Sum.elim (Sum.
     rfl rfl rfl fun i => constantLift (.inl i)
   obtain ⟨b1, b2, -⟩ := s.UniformPowerComparison.mem _ _ a1
   rw [show (ξ ∘ fun i => .inl (.inr i)) = s.y' from funext fun i => by simpa [sub_eq_zero] using z _ (constantLift (.inr i))] at hGenLast
-  have k := (s.normalize_with_positions a1 hMulLeftLe hStep58 (le_add_right (sd_trdeg_le_of_mem_locus s.G s.k (s.UniformPowerComparison.mem _ _ s.rel2).2.1 ⟨b2, by
+  have k := (s.both_ratio_ranks_eq_zero_of_sd_le a1 hMulLeftLe hStep58 (le_add_right (sd_trdeg_le_of_mem_locus s.G s.k (s.UniformPowerComparison.mem _ _ s.rel2).2.1 ⟨b2, by
     rintro _ ⟨k, P, hk, -, rfl⟩ h
     exact (homogeneous_zero_iff_proportional hk hGenLast).1 ((homogeneous_zero_iff_proportional hk (proportional_normalized s.ne.2)).2 h)⟩).1)).1
   exact ZilberPink3.P.AuxiliaryPolynomialData.fix_advice hI hNormSmul (j := .inr j) (hDegBound7 hGen16 o ((ratio_rank_zero_iff_ratios_mem s.k.hRK (s.S.model.ne _ b1)).1 k) j)
@@ -127,7 +127,7 @@ theorem coordinate_y_prime_mem_ideal (hAlgebraic27 : ∀ j, s.y j ∈ F.AlgNumbe
 def vanishingRelations2 (R' : ℕ) : Set (MvPolynomial (Fin s.m' ⊕ s.S'.κ) ℤ) := {P | (FrobeniusProjectiveFiltration.HasPermutationExpansion P R' (2 ^ R') ∧
   ∃ k : ℕ, P.IsWeightedHomogeneous (wt _ _) k) ∧ aeval (Sum.elim s.a (s.S'.θ s.q)) P = 0}
 
-theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialLinear2 R) (c1 : Fintype.card (Fin s.m' ⊕ s.S'.κ) ≤ R) (c2 : Fintype.card s.S.κ ≤ R) :
+theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ScaleAtLeast65536 R) (c1 : Fintype.card (Fin s.m' ⊕ s.S'.κ) ≤ R) (c2 : Fintype.card s.S.κ ≤ R) :
     ¬ F.IsOptimalAt s.S'.X s.S'.θ s.S'.sp (StepFiber s.S'.X s.S'.θ (s.vanishingRelations2 (E 3 R)) s.a) s.q := by
   rintro ⟨W, hWidthBound, periodVector3, hWCompat, hWModel, hWSpec⟩
   obtain ⟨pr, hz, -⟩ := ((s.G.f.hAnticommutators _ _ _ s.S'.θ s.S'.𝒯 s.S'.model).2 s.i').1 W hWidthBound ⟨_, periodVector3, s.ne.2⟩
@@ -138,11 +138,11 @@ theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialL
     ((F.hSegment s.S'.θ s.i' W).comap (specializeLeft2 s.a)) ⟨Ideal.comap_isPrime _ _, fun P h =>
       (eval_partial_eval _ _ P).symm.trans ((hMemIdealIff _).1 (Ideal.mem_comap.1 h) _ periodVector3 s.ne.2),
       fun f a b => Ideal.mem_comap.2 <| (hMemIdealIff _).2 fun τ t1 t2 => by
-        obtain ⟨P, p1, p2, hPSpec⟩ := exists_weighted_homogenization FrobeniusProjectiveFiltration.hTwoLeShift.two_pow_mono a s.i'
+        obtain ⟨P, p1, p2, hPSpec⟩ := exists_weighted_homogenization FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.two_pow_mono a s.i'
         have hLeSelf : Le 0 (E 2 R) (E 2 R) := Le.pairSub le_rfl
         rw [eval_partial_eval, eval_map_int_cast_eq_aeval, ← hPSpec _ _ (div_self t2), weighted_zero_iff_proportional _ p2 (proportional_normalized t2)]
-        refine (hWCompat t1).2 P ⟨⟨p1.mono (GrowthBounds.exists_power_series_correction hR (hLeSelf.add hLeSelf).mono) ?_, _, p2⟩, ?_⟩
-        · refine (Nat.cast_le.2 (le_trans (GrowthBounds.exists_power_series_correction (k := 2) hR (Le.mono (j := 5) ?_))
+        refine (hWCompat t1).2 P ⟨⟨p1.mono (GrowthBounds.le_E_succ_of_Le hR (hLeSelf.add hLeSelf).mono) ?_, _, p2⟩, ?_⟩
+        · refine (Nat.cast_le.2 (le_trans (GrowthBounds.le_E_succ_of_Le (k := 2) hR (Le.mono (j := 5) ?_))
             Nat.lt_two_pow_self.le)).trans_eq (by push_cast; rfl)
           exact Le.mul (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.mul (Le.pow (hLeSelf.add Le.discriminant_estimates_le_bound) (Le.pairSub (GrowthBounds.le_E_of_le 2 c1)))
             (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)))
@@ -158,18 +158,18 @@ theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialL
     rw [rename_rename, Ideal.mem_comap, specializeLeft2, bind₁_rename, Sum.elim_comp_inr, bind₁_X_left] at this
     exact this
   have m1 : T' ∈ W := hz.subset ⟨a2, fun Q hQ k hk => (homogeneous_zero_iff_proportional hk hGenLast).1 (by rw [← eval_rename]; exact z _ ((up Q).2 hQ))⟩
-  have hWLeT : s.S'.complexDimension2 W ≤ s.S'.total_degree_aeval_le_sq T' := (mono (W' := s.S'.projectiveLocus F.AlgNumbers T') s.G fun τ t => ⟨(hz.superset t).1, by
+  have hWLeT : s.S'.complexDimension2 W ≤ s.S'.thetaRatioTrDeg T' := (mono (W' := s.S'.projectiveLocus F.AlgNumbers T') s.G fun τ t => ⟨(hz.superset t).1, by
     rintro _ ⟨k, Q, hk, o, rfl⟩ h
     exact (hz.superset t).2 Q ((up Q).1 (hNormSmul _ (over_rename o _) (by
       rw [eval_rename]; exact (homogeneous_zero_iff_proportional hk hGenLast).2 h))) k hk⟩).trans (dim_locus_eq_trdeg (K := F.AlgNumbers) s.G s.k a2).le
-  have := (s.normalize_with_positions a1 hMulLeftLe hStep58 ((hWSpec T' m1).trans (Nat.add_le_add_left hWLeT _))).2
+  have := (s.both_ratio_ranks_eq_zero_of_sd_le a1 hMulLeftLe hStep58 ((hWSpec T' m1).trans (Nat.add_le_add_left hWLeT _))).2
   exact absurd (hWModel.trans hWLeT) (by omega)
 end AuxiliaryPolynomialData
 
 theorem galois_conj_mem_stepFiber (G : GeometricAndArithmeticHypotheses) (S : SpecialPointSystem) {μ : ℕ} {𝒢 : Set (MvPolynomial (Fin μ ⊕ S.κ) ℤ)} (h : RankPresentation R 𝒢) {a : Fin μ → ℂ} {σ : ℂ ≃+* ℂ}
     (s1 : ∀ i, σ (a i) = a i) (s2 : σ S.ζ = S.ζ) {p p'} (c : F.GaloisRelated S.X S.θ σ p p') (m : p ∈ StepFiber S.X S.θ 𝒢 a)
     (mapProp : ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p) : S.sd p' = S.sd p ∧ p' ∈ StepFiber S.X S.θ 𝒢 a ∧
-      ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p' ∧ mem_roots_map_of_eval_eq_zero (S.θ p') = fun i => σ (mem_roots_map_of_eval_eq_zero (S.θ p) i) := by
+      ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p' ∧ coordinateRatio (S.θ p') = fun i => σ (coordinateRatio (S.θ p) i) := by
   obtain ⟨hFirstCond, hSum8⟩ := ((G.f.hDyadicTheta _ _ _ S.θ S.𝒯 _ _ _ _ S.model S.spec).2.2 σ s2).2 p p' c
   obtain ⟨hStep53, hFixed53⟩ := (hSum8 ((σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) fun y h => h).2 _
     ((fiber_defined_by _ _ h le_rfl (K := (σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) s1).closure_subset2 subset_rfl)
@@ -180,14 +180,14 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
   obtain ⟨-, ha, t0⟩ := degree_height_of_input h0 ar
   have d0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have hTwoLeX2 : (2 : ℝ) ≤ d + t + 2 := by linarith
-  have cl : ∀ s j b p p', R < n j + s → z j ≤ b → R ≤ b → G j p p' → p ∈ StepFiber S.X S.θ 𝒢 a → extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (S.θ p))) d →
-      ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p → heightsBoundedBy (mem_roots_map_of_eval_eq_zero (S.θ p)) ((d + t + 2) ^ Φ^[s * 7] b) := fun s => by
+  have cl : ∀ s j b p p', R < n j + s → z j ≤ b → R ≤ b → G j p p' → p ∈ StepFiber S.X S.θ 𝒢 a → extendedDegree (Sum.elim a (coordinateRatio (S.θ p))) d →
+      ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p → heightsBoundedBy (coordinateRatio (S.θ p)) ((d + t + 2) ^ Φ^[s * 7] b) := fun s => by
     induction s with
     | zero => exact fun j _ _ _ h => absurd (hBound j).1 (not_le.2 h)
     | succ s ih =>
     intro j b₀ p q lt hBaseBound hLamLeB gj hp dg mapProp
     obtain ⟨-, hContinuous, unmatchedRankBits, admissibleOfIndex, g1, g2, hComp⟩ := hBound j
-    have hLargeB0 : ContainsSpecialLinear2 b₀ := le_trans hundred_le_lam hLamLeB
+    have hLargeB0 : ScaleAtLeast65536 b₀ := le_trans hundred_le_lam hLamLeB
     obtain ⟨ρ, r1, r2, hRhoSpec⟩ := weightPairs b₀ hLargeB0
     obtain ⟨b, hb⟩ : ∃ b, b = PureShimuraBounds2.A 20 b₀ := ⟨_, rfl⟩
     have lb : b₀ ≤ b := (ackIterate_mono (m := 0) (by norm_num) b₀).trans hb.ge
@@ -209,7 +209,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
     obtain ⟨i, hi⟩ := Function.ne_iff.1 (S.model.ne _ hp.1)
     obtain ⟨i', hi'⟩ := Function.ne_iff.1 ((S' j).model.ne _ hMemSpec)
     have hLeSelf : Le 0 b b := Le.pairSub le_rfl
-    have hFourMulBLeTower : 4 * b ≤ E 1 b := GrowthBounds.cross_layer_cons_zero hLargeB (Le.mul Le.discriminant_estimates_le_bound hLeSelf).mono
+    have hFourMulBLeTower : 4 * b ≤ E 1 b := GrowthBounds.le_E_one_of_Le hLargeB (Le.mul Le.discriminant_estimates_le_bound hLeSelf).mono
     have hLarge6 : 65536 ≤ b := hLargeB
     have n0 := cn.1
     have hCont := hContinuous.1
@@ -231,19 +231,19 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
     have hEComp : E 4 (E 1 b) = E 5 b := GrowthBounds.E_comp 4 1 b
     have D2 : extendedDegree (Sum.elim T.a T.y') (U * d) := (degree_height_of_input h0 (iso _ _ _ _ hDegBoundE c1 hCardLe hCardLe (Sum.elim T.a T.y) T.y' id _ _ (input_of_bounded_degree h0 D1)
       fun I hI constantLift j => T.coordinate_y_prime_mem_ideal (fun j => D1.curve_valuation_ratio_cases (.inr j)) hI constantLift j)).1.of_dist_le2 (by
-        have : E 5 b * b ≤ U := hLeU (GrowthBounds.exists_power_series_correction hLargeB (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 5 b)))))
+        have : E 5 b * b ≤ U := hLeU (GrowthBounds.le_E_succ_of_Le hLargeB (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 5 b)))))
         rw [hEComp]
         exact le_trans (le_of_eq (by ring)) (Nat.mul_le_mul_right d this)) fun k h => by
       rintro (j | j)
       exacts [h (.inl (.inl j)), h (.inr j)]
     have H1 : heightsBoundedBy T.a (t + b) := hConsForall (logHeight2 · ≤ t + b) (fun j => (ha j).trans (by linarith [Nat.cast_nonneg (α := ℝ) b]))
       ((hHeight ()).trans (by linarith))
-    have hHeightBound : extendedDegree (Sum.elim T.a (mem_roots_map_of_eval_eq_zero ((S' j).θ q))) (U * d) := D2.of_dist_le2 le_rfl fun k h => by
+    have hHeightBound : extendedDegree (Sum.elim T.a (coordinateRatio ((S' j).θ q))) (U * d) := D2.of_dist_le2 le_rfl fun k h => by
       rintro (j | j)
       · exact h (.inl j)
       · exact (congrFun (ratios_eq_of_proportional (proportional_normalized hi')) j).subst (motive := (· ∈ k)) (div_mem (h (.inr j.1)) (h (.inr j.2)))
     have hZLe : z j ≤ E 3 (E 1 b) := GrowthBounds.le_E_of_le 3 (by omega)
-    have hCastLeU : ((E 1 b * b + 2 : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeU (GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hLargeB
+    have hCastLeU : ((E 1 b * b + 2 : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeU (GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hLargeB
       (Le.mono (j := 2) (Le.add (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 1 b))) Le.discriminant_estimates_le_bound)))))
     have hELeU : ((E 1 b : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeU (GrowthBounds.up le_rfl))
     rw [add_mul, one_mul, Function.iterate_add_apply]
@@ -259,7 +259,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
       obtain ⟨hDegreeY, hHeightY, -⟩ := degree_height_of_input h0 (iso _ _ _ _ hDegBoundE c2 finiteness_branch_of_auxiliary_results finiteness_branch_of_auxiliary_results (Sum.elim T.a T.y') T.y id _ _
         (input_of_height_bound h0 D2 hYBound (by positivity) (hLeU (GrowthBounds.up c2))) fun I hI constantLift j => T.coordinate_y_mem_ideal hI constantLift j)
       have hYEst := ratio_heights_le_two_mul h0 (x := T.y) (hDegreeY.of_dist_le2 le_rfl fun k h j => h (.inr j)) fun j => hHeightY (.inr j)
-      rw [show mem_roots_map_of_eval_eq_zero T.y = _ from ratios_eq_of_proportional (proportional_normalized hi), hEComp] at hYEst
+      rw [show coordinateRatio T.y = _ from ratios_eq_of_proportional (proportional_normalized hi), hEComp] at hYEst
       have hCastTowerLeU : ((E 5 b : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeU (GrowthBounds.up le_rfl))
       exact fun j => (discriminant_estimates_le_bound hContainsSL5 hTwoLeX2 ((hYEst j).trans (by gcongr))).trans (pow_le_pow_right₀ (by linarith)
         (((iterate_bound_step g hContainsSL5 hU.le).trans (iterate_mono_count (n := 7) g (by norm_num) _)).trans (iterate_mono_count (m := 0) g (Nat.zero_le _) _)))
@@ -282,7 +282,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
   obtain ⟨U, hU⟩ : ∃ U, U = Φ^[(R + 1) * 7] R := ⟨_, rfl⟩
   rw [← hU] at hb
   have hELeU : E 1 R ≤ U := ((iterate_bound_step (m := 0) g hundred_le_lam le_rfl).trans (iterate_mono_count g (by omega) _)).trans hU.ge
-  have hContainsSL5 : ContainsSpecialLinear2 U := (GrowthBounds.ContainsSpecialLinear2.E hundred_le_lam 1).mono hELeU
+  have hContainsSL5 : ScaleAtLeast65536 U := (GrowthBounds.ScaleAtLeast65536.E hundred_le_lam 1).mono hELeU
   have u1 : (1 : ℝ) ≤ U := by exact_mod_cast le_trans (by norm_num) hContainsSL5
   have w := fun e (h : e ≤ U) => scale2 hContainsSL5 hTwoLeX2 (by linarith) (le_mul_of_one_le_left (by linarith) u1) h
   obtain ⟨k, binaryEquiv, y, theta_mem_projective_cone, y2, hYSpec⟩ := input_of_height_bound h0 (U := U) (t := (U * (d + t + 2)) ^ U) dg (by
@@ -290,7 +290,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
       · exact (ha i).trans (le_trans (by rw [pow_one]; linarith) (w 1 (by exact_mod_cast u1)))
       · exact (hb i).trans (w U le_rfl)) (by positivity) (by
       rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_prod]
-      exact (GrowthBounds.cross_layer_cons_zero hundred_le_lam (Le.mono (j := 2) (Le.add (Le.pairSub hμ) (Le.mul (Le.pairSub cn.1) (Le.pairSub cn.1))))).trans hELeU)
+      exact (GrowthBounds.le_E_one_of_Le hundred_le_lam (Le.mono (j := 2) (Le.add (Le.pairSub hμ) (Le.mul (Le.pairSub cn.1) (Le.pairSub cn.1))))).trans hELeU)
   exact ⟨k, binaryEquiv, y, theta_mem_projective_cone, y2, (le_pow_of_le_scaled hContainsSL5 hTwoLeX2 hYSpec).trans (pow_le_pow_right₀ (by linarith) ((iterate_bound_step g hContainsSL5 hU.le).trans (iterate_le_tower_bound g (by omega))))⟩
 theorem extendedDegree_of_height_bound {z : ℂ} (h : flagWeightsSatisfy R z) : extendedDegree (fun _ : Unit => z) R := by
   obtain ⟨P, a, b, -, c⟩ := h
@@ -307,10 +307,10 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   obtain ⟨a1, -, t0⟩ := degree_height_of_input h0 ar
   obtain ⟨k, _, adjointPairs, hkAddTwo⟩ := a1.elim (extendedDegree_of_height_bound cn.2.1)
   have := Special2.numberField_sup_adjoin_range k hInput2
-  have fin := (Special2.orbit_finite_and_card_le_finrank k _ (Special2.mem_sup_adjoin_range k (mem_roots_map_of_eval_eq_zero (S.θ p)))).1
-  obtain ⟨n, hn⟩ : ∃ n, n = (Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (S.θ p))).ncard := ⟨_, rfl⟩
+  have fin := (Special2.orbit_finite_and_card_le_finrank k _ (Special2.mem_sup_adjoin_range k (coordinateRatio (S.θ p)))).1
+  obtain ⟨n, hn⟩ : ∃ n, n = (Special2.HasBoundedDuplicationModel k (coordinateRatio (S.θ p))).ncard := ⟨_, rfl⟩
   have n1 : 1 ≤ n := hn ▸ (Set.ncard_pos fin).2 ⟨_, RingEquiv.refl ℂ, fun _ _ => rfl, rfl⟩
-  have dg : extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (S.θ p))) (n * (d * R)) := ⟨_, this, (Special2.finrank_sup_adjoin_le_of_orbit_bound
+  have dg : extendedDegree (Sum.elim a (coordinateRatio (S.θ p))) (n * (d * R)) := ⟨_, this, (Special2.finrank_sup_adjoin_le_of_orbit_bound
     (fun L c => (G₀.f.fieldTag L c).1) k hInput2 hn.ge).trans (Nat.mul_le_mul_left n adjointPairs), by
       rintro (i | i)
       exacts [le_sup_left (a := k) (hkAddTwo (.inl i)), Special2.mem_sup_adjoin_range k _ i]⟩
@@ -318,7 +318,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   have hb := (degree_height_of_input h0 (htp μ hμ 𝒢 h𝒢 a _ t _ p hp (by
     obtain ⟨k, binaryEquiv, y, theta_mem_projective_cone, y2⟩ := ar
     exact ⟨k, binaryEquiv, y, theta_mem_projective_cone.trans ((Nat.le_mul_of_pos_right d (by omega)).trans (Nat.le_mul_of_pos_left _ n1)), y2⟩) (input_of_bounded_degree h0 dg) mapProp)).2.1
-  have hContainsSL5 : ContainsSpecialLinear2 U := le_trans hundred_le_lam hPhiGrowth
+  have hContainsSL5 : ScaleAtLeast65536 U := le_trans hundred_le_lam hPhiGrowth
   have g1 := hContainsSL5.E 1
   have hLeMul3 : (2 : ℝ) ≤ U := by exact_mod_cast le_trans (by norm_num) hContainsSL5
   have mU : (R : ℝ) ≤ U := Nat.cast_le.2 hPhiGrowth
@@ -334,7 +334,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
     rw [hY, Nat.cast_mul, Nat.cast_mul]
     nlinarith [mul_le_mul_of_nonneg_left mU (mul_nonneg (by linarith : (0 : ℝ) ≤ n) d0),
       mul_le_mul_of_nonneg_right b1 (show 0 ≤ t + 2 by linarith)]
-  have hConjInvariant : ∀ (σ : ℂ ≃+* ℂ), ∀ p' ∈ S.X, (mem_roots_map_of_eval_eq_zero (S.θ p') = fun i => σ (mem_roots_map_of_eval_eq_zero (S.θ p) i)) →
+  have hConjInvariant : ∀ (σ : ℂ ≃+* ℂ), ∀ p' ∈ S.X, (coordinateRatio (S.θ p') = fun i => σ (coordinateRatio (S.θ p) i)) →
       ∃ N : ℕ, (N : ℝ) ≤ Y ^ (E 2 U * U) ∧ S.KernelTestBounds (S.sp p') N := fun σ p' m e => by
     have v2 : (2 : ℝ) ≤ (E 1 U : ℕ) := by exact_mod_cast le_trans (by norm_num) g1
     have w := scale2 g1 hTwoLeY (by linarith) (le_mul_of_one_le_left (by linarith) (by linarith)) (GrowthBounds.le_E 1 U)
@@ -344,14 +344,14 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
       ((dg.map σ).of_dist_le2 le_rfl fun k h i => by rw [e]; exact h (.inr i))
       (fun i => by rw [e]; exact (logHeight_galois_invariant h0 σ _).trans_le ((hb (.inr i)).trans w)) (by positivity) (by
         rw [Fintype.card_prod]
-        exact GrowthBounds.cross_layer_cons_zero hContainsSL5 (Le.mono (j := 1) (Le.mul (Le.pairSub (cn.1.trans hPhiGrowth)) (Le.pairSub (cn.1.trans hPhiGrowth))))))
+        exact GrowthBounds.le_E_one_of_Le hContainsSL5 (Le.mono (j := 1) (Le.mul (Le.pairSub (cn.1.trans hPhiGrowth)) (Le.pairSub (cn.1.trans hPhiGrowth))))))
     refine ⟨N, b1.trans ?_, b2⟩
     rw [pow_mul, ← GrowthBounds.E_comp 1 1 U]
     refine pow_le_pow_left₀ (by positivity) (discriminant_estimates_le_bound g1 hTwoLeY ?_) _
     generalize ((E 1 U : ℕ) * Y) ^ E 1 U = W at hWidthBound ⊢
     have periodVector3 : W ≤ (E 1 U : ℕ) * W := le_mul_of_one_le_left (by linarith) (by linarith)
     nlinarith [mul_le_mul_of_nonneg_right v2 (show 0 ≤ (E 1 U : ℕ) * W by linarith)]
-  have ch : ∀ ξ ∈ Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (S.θ p)), ∃ p', mem_roots_map_of_eval_eq_zero (S.θ p') = ξ ∧ S.sd p' = S.sd p ∧ p' ∈ StepFiber S.X S.θ 𝒢 a ∧
+  have ch : ∀ ξ ∈ Special2.HasBoundedDuplicationModel k (coordinateRatio (S.θ p)), ∃ p', coordinateRatio (S.θ p') = ξ ∧ S.sd p' = S.sd p ∧ p' ∈ StepFiber S.X S.θ 𝒢 a ∧
       ¬ F.IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p' ∧ ∃ N : ℕ, (N : ℝ) ≤ Y ^ (E 2 U * U) ∧ S.KernelTestBounds (S.sp p') N := by
     rintro _ ⟨σ, s, rfl⟩
     obtain ⟨p', c, -⟩ := S.spec.is_galois_of_algebraic_alg_closed σ (s _ (hkAddTwo (.inr ()))) p hp.1
@@ -361,7 +361,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   choose! f f1 f2 hCombined3 hConstraint hSpec12 using ch
   have c0 : 0 < E 2 U * U := Nat.mul_pos (lt_of_lt_of_le (by norm_num) (hContainsSL5.E 2)) (lt_of_lt_of_le (by norm_num) hContainsSL5)
   have c1 : 2 * (E 2 U * U) ≤ E 3 U :=
-    GrowthBounds.exists_power_series_correction hContainsSL5 (Le.mono (j := 2) (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 2 U)))))
+    GrowthBounds.le_E_succ_of_Le hContainsSL5 (Le.mono (j := 2) (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 2 U)))))
   have hOneLePow : 1 ≤ Y ^ (E 2 U * U) := one_le_pow₀ (by linarith)
   have key : (n : ℝ) ≤ Φ (E 3 U) * (⌊Y ^ (E 2 U * U)⌋₊ : ℝ) ^ (1 / ((2 * (E 2 U * U) : ℕ) : ℝ)) := by
     by_contra hc
@@ -383,10 +383,10 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   have hSolution := solve c0 hOneLeN (Nat.cast_nonneg _) (Nat.cast_nonneg _) (by linarith) (Nat.floor_le (by linarith)) key hYLe
   obtain ⟨N, b1, b2⟩ := hConjInvariant (RingEquiv.refl ℂ) p hp.1 rfl
   have exists_singleton_norm_lower_bound := (lt_growth_self g (E 3 U)).le
-  have hLargePhi : ContainsSpecialLinear2 (Φ (E 3 U)) := (hContainsSL5.E 3).mono exists_singleton_norm_lower_bound
+  have hLargePhi : ScaleAtLeast65536 (Φ (E 3 U)) := (hContainsSL5.E 3).mono exists_singleton_norm_lower_bound
   have hBoundE := hLargePhi.E 1
   have c2 : ((Φ (E 3 U) : ℕ) : ℝ) * U ≤ E 1 (Φ (E 3 U)) := by
-    exact_mod_cast GrowthBounds.cross_layer_cons_zero hLargePhi (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub ((GrowthBounds.le_E 3 U).trans exists_singleton_norm_lower_bound))))
+    exact_mod_cast GrowthBounds.le_E_one_of_Le hLargePhi (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub ((GrowthBounds.le_E 3 U).trans exists_singleton_norm_lower_bound))))
   have finiteness_branch_of_auxiliary_results : Y ≤ (E 1 (Φ (E 3 U)) * (d + t + 2)) ^ 2 := (hYLe.trans (mul_le_mul_of_nonneg_right hSolution (by positivity))).trans
     (le_trans (le_of_eq (by ring)) (pow_le_pow_left₀ (by positivity)
       (mul_le_mul_of_nonneg_right c2 (show 0 ≤ d + t + 2 by linarith)) 2))

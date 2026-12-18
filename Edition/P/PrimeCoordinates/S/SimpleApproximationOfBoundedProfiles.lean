@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that normalized scaling by powers of p fixes [1,p) and approximates bounded
-measurable profiles in mean square by nonnegative simple functions.
+Shows fractionalScale fixes [1, p) at natural p^n and preserves admissible weights
+for c > 0, with L2 simple-function approximations for finite measures on [1, p).
 -/
 
 module
@@ -50,15 +50,15 @@ theorem isAdmissibleWeight.fractionalScale {γ : ℝ → ℝ≥0} (h : isAdmissi
 omit [Fact p.Prime] in
 theorem isAdmissibleWeight.exists_uniform_bound {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) : ∃ ϱ : ℝ≥0,
     ∀ μ ∈ Set.Ico (1 : ℝ) p, γ μ ≤ ϱ :=
-  h.2.imp fun _ hGammaLe10 μ hμ => hGammaLe10 ⟨μ, hμ, rfl⟩
+  h.2.imp fun _ hGammaImageLe μ hμ => hGammaImageLe ⟨μ, hμ, rfl⟩
 
 omit [Fact p.Prime] in
 theorem isAdmissibleWeight.profile_mem_lp_two {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) {m : Measure ℝ} [IsFiniteMeasure m]
     (hm : m (Set.Ico 1 (p : ℝ))ᶜ = 0) : MemLp (fun μ => (γ μ : ℝ)) 2 m := by
-  obtain ⟨ϱ, hGammaLe10⟩ := h.exists_uniform_bound
+  obtain ⟨ϱ, hGammaLe⟩ := h.exists_uniform_bound
   refine MemLp.of_bound h.1.coe_nnreal_real.aestronglyMeasurable ϱ ?_
   filter_upwards [mem_ae_iff.2 hm] with μ hμ
-  simpa using hGammaLe10 μ hμ
+  simpa using hGammaLe μ hμ
 
 omit [Fact p.Prime] in
 theorem simple_func_is_profile (f : SimpleFunc ℝ ℝ≥0) : isAdmissibleWeight p f :=

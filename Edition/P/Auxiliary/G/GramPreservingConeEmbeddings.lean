@@ -14,7 +14,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 structure PreservesGram {X Y : Type*} [GramCone X] [MetricSpace Y] [MetricCone Y] (ι : X → Y) : Prop where
@@ -94,4 +94,4 @@ theorem exists_centered_gram_embedding : ∃ ι : S.X → Filtration2 P.𝔏, Pr
     rw [Filtration2.center2, hm, neg_zero, Filtration2.translate_zero]
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

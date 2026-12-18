@@ -129,7 +129,7 @@ theorem eq_zero_of_trace_orthogonal_posDef {A : Subalgebra ℚ (Matrix ι ι ℚ
   rw [AddMonoidHom.map_trace, map_mul_cast2, trace_mul_comm, z _ (mem_span_cast_iff.1 ((baseChange_toSubmodule_eq_span A).le b) φ), map_zero])
 
 def ApproximableFamily {Y : Type} (b : ℕ) (S : Y → Prop) : Prop := ∃ F : Finset Y, F.card ≤ b ∧ ∀ y, S y → y ∈ F
-theorem left_independent_input_proof {X C Y : Type} {a b : ℕ} (s : X → Prop) (f : X → C → Prop) (t : X → Y → Prop) {P : C → Prop} (h0 : ApproximableFamily a P)
+theorem exists_finset_card_le_mul_of_approximableFamily {X C Y : Type} {a b : ℕ} (s : X → Prop) (f : X → C → Prop) (t : X → Y → Prop) {P : C → Prop} (h0 : ApproximableFamily a P)
     (h1 : ∀ x, s x → ∃ c, P c ∧ f x c) (h2 : ∀ x₀ c, s x₀ → f x₀ c → ∃ F : Finset Y, F.card ≤ b ∧ ∀ x, s x ∧ f x c → ∃ y ∈ F, t x y) :
     ∃ F : Finset Y, F.card ≤ a * b ∧ ∀ x, s x → ∃ y ∈ F, t x y := by
   classical

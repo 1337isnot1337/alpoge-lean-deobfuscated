@@ -1,6 +1,15 @@
 /- Reading edition
-Bounds the volume and distance of gathered centers and compares singleton Busemann sums
-with the full profile when each fiber contains at most one supported index.
+Proves two results. First, gathered_center_volume_and_dist gives a constant c such
+that, for E withinBounds c with E.SizeParams and Uniform2 data X, the gathered
+center E.S.nu2 (E.A • E.ℛ.evalOrZero a q X) has volume3 equal to 0 and distance at
+most E.A * E.Z ^ 2 from ImportedChain.o. Second,
+sum_singleton_busemann_le_of_sparse assumes Quantitative2.BandApproximantExists L.
+Under its size, admissibility, uniformity, classMass, volume, and distance
+hypotheses, and when frobeniusNormalize has at most one supported index in each
+fiber, the sum of singleton Busemann terms over τ and j < E.index7, minus the error
+term E.g.β * (E.Z ^ k)⁻¹, is at most the Busemann term for the full profile g.
+Warning: hTauLe14 does not state an inequality. It is the case hypothesis
+(τ, j) = x₀.
 -/
 
 module
@@ -28,8 +37,8 @@ theorem gathered_center_volume_and_dist : ∃ c : ℕ, ∀ E : ZeroDensityData2 
     ∀ (m q : ℕ) [NeZero q] (a : GaloisWeightFamily L) (X : SampleDomain → ResidueVector E.w.D q), E.SizeParams m a q → Uniform2 X →
       E.S.volume3 (E.S.nu2 (E.A • E.ℛ.evalOrZero a q X)) = 0 ∧ dist (E.S.nu2 (E.A • E.ℛ.evalOrZero a q X)) ImportedChain.o ≤ E.A * E.Z ^ 2 := by
   obtain ⟨c, hc⟩ := norm_gather_sq_le (L := L)
-  refine ⟨c, fun E hE m q _ a X hConstantCase2 hX => ⟨(E.S.stageFactor.center_properties (E.A • E.ℛ.evalOrZero a q X) 0).2.1, ?_⟩⟩
-  have h1 := hc E hE m q a X hConstantCase2 hX
+  refine ⟨c, fun E hE m q _ a X hSizeParams hX => ⟨(E.S.stageFactor.center_properties (E.A • E.ℛ.evalOrZero a q X) 0).2.1, ?_⟩⟩
+  have h1 := hc E hE m q a X hSizeParams hX
   have hOneLeZ : (1 : ℝ) ≤ E.Z := by linarith [E.hundred_le]
   have h0 := normOf_nonneg (E.ℛ.evalOrZero a q X)
   have hn : norm2 (E.ℛ.evalOrZero a q X) ≤ E.Z := by nlinarith
@@ -53,7 +62,7 @@ theorem sum_singleton_busemann_le_of_sparse (hH : Quantitative2.BandApproximantE
         E.S.b (E.ℛ.evalOrZero (E.weightLevelSet g) q X) n := by
   intro k
   obtain ⟨c, hc⟩ := sum_fiber_busemann_le_total hH k
-  refine ⟨c, fun E hE m r₀ q _ g X n hm hr hg huniq hCond hConstantCase2 hSpec hX hvol hdist => ?_⟩
+  refine ⟨c, fun E hE m r₀ q _ g X n hm hr hg huniq hCond hSizeParams hSpec hX hvol hdist => ?_⟩
   classical
   have hWeightEqLevelSet : ∀ f : DepthProfile L, E.weight3 (fun τ j k => if k < f τ j then 1 else 0) = E.weightLevelSet f := by
     intro f
@@ -73,8 +82,8 @@ theorem sum_singleton_busemann_le_of_sparse (hH : Quantitative2.BandApproximantE
     exact E.S.stageFactor.busemann_zero_left n
   set v : WeightProfile L := fun τ j k => if k < g τ j then 1 else 0 with hWitness
   have hLevelEq : E.weight3 v = E.weightLevelSet g := hWeightEqLevelSet g
-  have hu := hc E hE m r₀ q v g X n hm hConstantCase2.2.2.1 hConstantCase2.2.1 hr hg (by rw [hLevelEq]; exact hConstantCase2.2.2.2.1)
-    (fun τ j μ => by rw [hLevelEq]) hCond hConstantCase2.2.2.2.2 hSpec hX hvol hdist
+  have hu := hc E hE m r₀ q v g X n hm hSizeParams.2.2.1 hSizeParams.2.1 hr hg (by rw [hLevelEq]; exact hSizeParams.2.2.2.1)
+    (fun τ j μ => by rw [hLevelEq]) hCond hSizeParams.2.2.2.2 hSpec hX hvol hdist
   rw [hLevelEq] at hu
   refine le_trans (sub_le_sub_right ?_ _) hu
   rw [← Finset.sum_product', ← Finset.sum_fiberwise_of_maps_to (g := E.frobeniusNormalize) (t := E.siteImage)

@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds port fibers and aggregated loads with elementary arithmetic, then combines lifting,
-routing and shift steps into one group-product step whose potential scales by (16λ+2)·|H|.
+Composes lift, routing, shift, and finish under factorization and budget bounds to
+advance equality expansion one step with |G₁||G|Ψ' ≤ (16λ+2)|H|Ψ + c'|X| + c'zσ₁.
 -/
 
 module
@@ -53,18 +53,18 @@ theorem product_step {H G₁ G : Type} [Fintype H] [Fintype G₁] [Fintype G] (D
     (hR : HasBoundedTranslationRouting f₁ (card G) β (ld + 1) lam) (c : ℕ) :
     ∃ c', ∀ (𝒜 : ExpansionContext) (X X' : Type) [Fintype X] [Fintype X']
     (π : D → Equiv.Perm X) (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) v nR N K (B : ℕ) (Ψ : ℝ), Lift π π' ε v →
-    𝒜.withinBounds → 𝒜.k < 𝒜.km → HasTranslationFactorizations 𝒜.𝓕 𝒜.p (𝒜.P.i₀ + 𝒜.k) fl β ld → HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ → c' * (K + 1) < 𝒜.z →
+    𝒜.withinBounds → 𝒜.k < 𝒜.km → HasTranslationFactorizations 𝒜.𝓕 𝒜.p (𝒜.P.i₀ + 𝒜.k) fl β ld → HasBoundedEqualityExpansion 𝒜 c nR N (condPerm π) K Ψ → c' * (K + 1) < 𝒜.z →
     card X * card D * Ψ ≤ B ^ 2 → nR ≤ 𝒜.nb → c' * (B + card X) * 𝒜.Γ.budget c' ≤ 𝒜.nb →
-    ∃ (pm : productIndex G₁ G → H → Equiv.Perm X') (outerPerm : productIndex G₁ G → Equiv.Perm H) (leftMap : ℝ),
+    ∃ (pm : productIndex G₁ G → H → Equiv.Perm X') (outerPerm : productIndex G₁ G → Equiv.Perm H) (newPotential : ℝ),
       (∀ k u, pm k u = 1 ∨ ∃ i, pm k u = π' i) ∧
       HasBoundedEqualityExpansion (𝒜.next 1) c' (nR + c' * card X * 𝒜.z) (N + c' * (B + card X + 𝒜.σ₁))
-        (normalize_permutation_endpoints fun k => fiberPerm ε (pm k) (outerPerm k)) (c' * (K + 1)) leftMap ∧
-      card G₁ * card G * leftMap ≤ (16 * lam + 2) * card H * Ψ + c' * card X + c' * (𝒜.z * 𝒜.σ₁) := by
+        (condPerm fun k => fiberPerm ε (pm k) (outerPerm k)) (c' * (K + 1)) newPotential ∧
+      card G₁ * card G * newPotential ≤ (16 * lam + 2) * card H * Ψ + c' * card X + c' * (𝒜.z * 𝒜.σ₁) := by
   obtain ⟨C, hp⟩ := exists_routing hR (card_port_fiber_le port)
   choose shiftLength be hr hb hE hP using hp
   obtain ⟨c₁, hc₁⟩ : ∃ c₁, c₁ = card H * (c + 2) + c := ⟨_, rfl⟩
   obtain ⟨c₂, hc₂⟩ : ∃ c₂, c₂ = card ((D × Bool) × H) * (c + 2) + c := ⟨_, rfl⟩
-  obtain ⟨countBound2, hCoordBound, hep⟩ := shift_step fl β ld (c + c₁ + (card D * (2 * card H + 2) + 2 * card H + 6) + c₂ +
+  obtain ⟨countBound2, hCountBoundGe, hep⟩ := shift_step fl β ld (c + c₁ + (card D * (2 * card H + 2) + 2 * card H + 6) + c₂ +
     (2 * card H + 2 * β + card (H × G₁) + 9))
   obtain ⟨cF, hfin⟩ := finish port (Sum.elim f₁ fl) countBound2
   obtain ⟨m, hm⟩ : ∃ m, m = C * (card ((D × Bool) × H) + 1) + card H := ⟨_, rfl⟩
@@ -72,7 +72,7 @@ theorem product_step {H G₁ G : Type} [Fintype H] [Fintype G₁] [Fintype G] (D
     6 * (1 + card (H × (G₁ ⊕ G)) * countBound2 * (2 * C)) := ⟨_, rfl⟩
   obtain ⟨t, ht⟩ : ∃ t, t = (cF + 1) * ((countBound2 + 11) * m + 1) + combinedConst + countBound2 + cF + 3 + (4 * C + card G₁ * card G * cF) +
     2 * (card G * card H * card G * countBound2) := ⟨_, rfl⟩
-  refine ⟨t, fun 𝒜 X X' _ _ π π' ε v nR N K B Ψ hL ok hk hH ⟨R, Λ, _, _, cl, n, hCount, V, h1, hV, h2, h3, h4, h5⟩
+  refine ⟨t, fun 𝒜 X X' _ _ π π' ε v nR N K B Ψ hL ok hk hH ⟨R, Λ, _, _, cl, n, stepSpec, V, h1, hV, h2, h3, h4, h5⟩
     hz hB hnR hnb => ?_⟩
   have htPos : 0 < t := by omega
   obtain ⟨K₁, hK₁⟩ : ∃ K₁, K₁ = m * (K + 1) := ⟨_, rfl⟩
@@ -80,7 +80,7 @@ theorem product_step {H G₁ G : Type} [Fintype H] [Fintype G₁] [Fintype G] (D
     le_trans (hK₁ ▸ arith_load_bound ..) (Nat.mul_le_mul_right _ (by omega : (cF + 1) * ((countBound2 + 11) * m + 1) ≤ t))
   have hX : card X' ≤ card X := by
     rw [← Fintype.card_congr ε, Fintype.card_prod]; exact Nat.le_mul_of_pos_right _ Fintype.card_pos
-  have hW : ∀ ω, Good 𝒜.σ₁ hCount ω → ∑ k, ∑ x, n k x ω ≤ B := fun ω hω => coeffAbsSum2 (h5 ω hω) hB
+  have hW : ∀ ω, Good 𝒜.σ₁ stepSpec ω → ∑ k, ∑ x, n k x ω ≤ B := fun ω hω => sum_le_of_sum_sq_le (h5 ω hω) hB
   have hSumLeK : ∀ k o ω, ∑ f, n k (ε (o, f)) ω ≤ K₁ := fun k o ω =>
     (sum_le_card_nsmul _ _ K fun _ _ => h4 ..).trans (hK₁ ▸ Nat.mul_le_mul (by simp; omega) (by omega))
   let al : X' → (R → F) → (D × Bool) × H → ℕ := fun o ω p => n p.1.1 (liftedPoint π' ε v o p) ω
@@ -89,18 +89,18 @@ theorem product_step {H G₁ G : Type} [Fintype H] [Fintype G₁] [Fintype G] (D
     refine (Nat.mul_le_mul_left _ (this.trans (mul_add_one_le_of_lt (Nat.lt_add_one _)))).trans ?_
     rw [← mul_assoc, hK₁]
     exact Nat.mul_le_mul_right _ (by rw [card_univ]; omega)
-  have hTotalLe : ∀ ω, Good 𝒜.σ₁ hCount ω → ∑ o, C * (∑ p, al o ω p + 1) ≤ 2 * C * (B + card X) := fun ω hω => by
+  have hTotalLe : ∀ ω, Good 𝒜.σ₁ stepSpec ω → ∑ o, C * (∑ p, al o ω p + 1) ≤ 2 * C * (B + card X) := fun ω hω => by
     have := hW ω hω
     rw [← mul_sum, sum_add_distrib, mul_comm 2, mul_assoc, sum_liftedPoint π' ε v fun k x => n k x ω]
     exact Nat.mul_le_mul_left _ (by simp; omega)
   have hCheapCounts : ∀ k o, IsCheapDecodable 𝒜.Γ c₁ fun ω f => n k (ε (o, f)) ω := fun k o => hc₁ ▸ IsCheapDecodable.pi_family fun f => h3 k _
   have hCheapAl : ∀ o, IsCheapDecodable 𝒜.Γ c₂ (al o) := fun o => hc₂ ▸ IsCheapDecodable.pi_family fun p : (D × Bool) × H => h3 p.1.1 _
   obtain ⟨Λ₁, _, ce, ci, s1⟩ := lift_state port hL hCheapCounts (fun k o ω => by have := hSumLeK k o ω; omega) hW h2
-  obtain ⟨Λ₂, _, μ₂, hMuProp, hMuBound, s2⟩ := route_lift hP ε hCheapAl (cl := ci)
+  obtain ⟨Λ₂, _, μ₂, routeTags, routeAuxTag, s2⟩ := route_lift hP ε hCheapAl (cl := ci)
     (fun o ω p => (h4 ..).trans ((K.le_succ.trans (Nat.le_mul_of_pos_left _ htPos)).trans hz.le))
     (fun o ω => by have := hWeightedLeK o ω; omega) hTotalLe s1
-  obtain ⟨R', hInvLe, _, _, extendedStep, V', ι, μ₃, M, cm, hR', hV', hG, hFamily, hM, hM2, hSumEstimate⟩ :=
-    hep 𝒜 X X' R Λ₂ ε hCount V _ (fun o ω => shiftLength (al o ω)) hMuBound _ ((2 * C + 1) * (B + card X)) ok hk hH hV
+  obtain ⟨R', Label3, _, _, extendedStep, V', ι, μ₃, M, cm, hR', hV', hG, hFamily, hM, hM2, hLocalExp⟩ :=
+    hep 𝒜 X X' R Λ₂ ε stepSpec V _ (fun o ω => shiftLength (al o ω)) routeAuxTag _ ((2 * C + 1) * (B + card X)) ok hk hH hV
       (fun o => ((hCheapAl o).map shiftLength).mono (by omega))
       (fun o ω => (Nat.mul_le_mul_left _ ((hr _).trans (hWeightedLeK o ω))).trans (by omega)) (h1.trans hnR)
       ((Nat.mul_le_mul ((Nat.le_add_left ..).trans (Nat.le_mul_of_pos_left _ htPos)) (budget_mono (by omega))).trans hnb)
@@ -114,17 +114,17 @@ theorem product_step {H G₁ G : Type} [Fintype H] [Fintype G₁] [Fintype G] (D
     rintro o ω ⟨u, i | i⟩
     · exact hbe ▸ (hb ..).trans (Nat.le_mul_of_pos_left _ (by omega))
     · exact hbe ▸ (hM ..).trans (Nat.mul_le_mul_left _ (hr _))
-  have key := hfin (𝒜.next 1) X X' R' hInvLe π' ε extendedStep V'
+  have key := hfin (𝒜.next 1) X X' R' Label3 π' ε extendedStep V'
     (fun k o ω => ∑ f, n k (ε (o, f)) fun j => ω (ι j)) (fun k b j => μ₃ (μ₂ (ce k b j))) countFun
-    (fun u s => s.1.2.elim (fun i => μ₃ (hMuProp u ((s.1.1, i), s.2))) fun i => cm u ((s.1.1, i), s.2))
+    (fun u s => s.1.2.elim (fun i => μ₃ (routeTags u ((s.1.1, i), s.2))) fun i => cm u ((s.1.1, i), s.2))
     ((countBound2 + 11) * K₁) _ ((1 + card (H × (G₁ ⊕ G)) * countBound2 * (2 * C)) * (B + card X))
     ((8 * lam + 1) * card H * Ψ + (2 * C * card X + card G * card H * card G * (countBound2 * (𝒜.z * 𝒜.σ₁)) : ℕ)) hV'
-    (fun k o => (((hCheapCounts k o).comp ι).map fun s => ∑ f, s f).mono (by omega)) ?_ (hSumEstimate.congr fun ω a => ?_)
+    (fun k o => (((hCheapCounts k o).comp ι).map fun s => ∑ f, s f).mono (by omega)) ?_ (hLocalExp.congr fun ω a => ?_)
     (fun k o ω => (hSumLeK ..).trans (Nat.le_mul_of_pos_left _ (by omega)))
     (fun o ω p => (hCountLe ..).trans (Nat.mul_le_mul (by omega) (hWeightedLeK ..))) (by dsimp only; omega)
     (fun ω hω => ?_) fun ω hω => ?_
-  · obtain ⟨pm, outerPerm, hPmBound, key⟩ := key
-    refine ⟨pm, outerPerm, _, hPmBound, key.mono (by omega) (hR'.trans (add_le_add h1 ?_)) ?_ (by omega) le_rfl, ?_⟩
+  · obtain ⟨pm, outerPerm, hPmEqOneOrPi, key⟩ := key
+    refine ⟨pm, outerPerm, _, hPmEqOneOrPi, key.mono (by omega) (hR'.trans (add_le_add h1 ?_)) ?_ (by omega) le_rfl, ?_⟩
     · exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
     · rw [add_assoc, add_assoc, add_assoc]
       refine Nat.add_le_add_left (le_trans ?_ (Nat.mul_le_mul (by omega : combinedConst ≤ t) (Nat.le_add_right ..))) _
@@ -140,7 +140,7 @@ theorem product_step {H G₁ G : Type} [Fintype H] [Fintype G₁] [Fintype G] (D
   · rintro o ⟨u, i | i⟩
     · exact hbe ▸ (((hCheapAl o).comp ι).map (be · (u, i))).mono (by omega)
     · exact hbe ▸ hFamily o
-  · simp only [hbe, FiniteConstructions.GroundRelation, Prod.forall, Sum.forall, forall_and, and_assoc, Sum.elim_inl, Sum.elim_inr, permutationEdgeEndpoint]
+  · simp only [hbe, FiniteConstructions.EndpointsAgreeOnPrefix, Prod.forall, Sum.forall, forall_and, and_assoc, Sum.elim_inl, Sum.elim_inr, permutationEdgeEndpoint]
   · have k1_2 := hW _ (hG ω hω)
     simp only [← ε.sum_comp, Fintype.sum_prod_type] at k1_2
     have k2 := Nat.mul_le_mul_left (card (H × (G₁ ⊕ G)) * countBound2) (hTotalLe _ (hG ω hω))

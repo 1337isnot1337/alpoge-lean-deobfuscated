@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 section LocalBounds
 variable {K : Type} [Field K] (v : Val K)
@@ -229,4 +229,4 @@ theorem unipotent_exponential_bounds : NilpotentExpEstimates := by
       _ = b ^ (i + 1) * r := by ring
       _ ≤ b ^ c * r := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hBLower hi') hRNonneg10
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

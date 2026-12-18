@@ -1,7 +1,8 @@
 /- Reading edition
-Proves each explicit constant in the auxiliary construction is computable by composing
-computability of addition, multiplication, powers and binary logarithms, including a
-recursive constant, and concludes the assembled constant is computable.
+Proves the explicit constants in the auxiliary construction are computable by composing
+computability of addition, subtraction, division, multiplication, powers and binary
+logarithms. One constant is recursive and needs a recursion argument. The assembled
+constant is then computable.
 -/
 
 import P.ExplicitBounds.C.ComputableUniformSubspaceBounds

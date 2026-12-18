@@ -1,7 +1,7 @@
 /- Reading edition
-Develops closure properties of rationals that are integer multiples of 2ᵏ, evaluation of
-indicator products, and tri-state sum expansions bounding sums where many coordinates take
-a small value.
+For tri-state rows with |sum| ≤ 1 and |false entry| ≤ 2^(−e), bounds the absolute sum of
+products with >σ false entries by 2^(2|U|−eσ). For integral row sums and dyadic divisibility
+conditions, products with >σ true entries are integer multiples of 2^(ζσ−b|U|).
 -/
 
 module
@@ -118,16 +118,16 @@ lemma abs_sum_threshold_le {e : ℕ} (g : U → TriState → ℚ) (hI : ∀ u, |
   ring
 
 lemma isDyadicMultiple_prod_of_many_true {b ζ : ℕ} (g : U → TriState → ℚ) (hI : ∀ u, IsDyadicMultiple 0 (∑ t, g u t))
-    (hE : ∀ u, IsDyadicMultiple (-b) (g u (some false))) (hDataZ : ∀ u, IsDyadicMultiple ζ (g u (some true))) (st : U → TriState)
+    (hE : ∀ u, IsDyadicMultiple (-b) (g u (some false))) (hTrue : ∀ u, IsDyadicMultiple ζ (g u (some true))) (st : U → TriState)
     (hσ : σ < #{u | st u = some true}) : IsDyadicMultiple (ζ * σ - b * card U) (∏ u, g u (st u)) := by
   have hX : ∀ u, IsDyadicMultiple (-b) (g u none) := fun u => by
-    have := isDyadicMultiple_sub (isDyadicMultiple_of_le (hI u) (by omega)) (isDyadicMultiple_add (isDyadicMultiple_of_le (hDataZ u) (by omega)) (hE u))
+    have := isDyadicMultiple_sub (isDyadicMultiple_of_le (hI u) (by omega)) (isDyadicMultiple_add (isDyadicMultiple_of_le (hTrue u) (by omega)) (hE u))
     rwa [sum_triState, add_sub_cancel_right] at this
   have hfac : ∀ u, IsDyadicMultiple ((if st u = some true then (ζ : ℤ) else 0) - b) (g u (st u)) := fun u => by
     rcases st u with _ | _ | _
     · simpa using hX u
     · simpa using hE u
-    · exact isDyadicMultiple_of_le (hDataZ u) (by simp)
+    · exact isDyadicMultiple_of_le (hTrue u) (by simp)
   refine isDyadicMultiple_of_le (isDyadicMultiple_prod univ hfac) ?_
   rw [sum_sub_distrib, ← sum_filter, sum_const, sum_const, card_univ, nsmul_eq_mul, nsmul_eq_mul, mul_comm _ (b : ℤ),
     mul_comm _ (ζ : ℤ)]

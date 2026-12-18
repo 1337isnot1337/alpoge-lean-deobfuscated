@@ -46,7 +46,7 @@ theorem fiber_limit_dist_le_average {sc : InfiniteDepthScaling} {Γ : Type} [Fin
     (hΛ : ((t : ℝ) * (R₁ + D₁ + 1) * sc.T) ^ 100 ≤ sc.ω.Λ) (z : Fin k → StructuralData w Γ) (X : SampleDomain → Γ) (hX : Uniform2 X)
     (hz : ∀ v, w.PathApproximation ((z v).Y X) R₁ D₁ o) :
     ∃ r : w.A.M.F, IsRat w.d r (R₁ + o + 10) (((t : ℝ) * (R₁ + D₁ + 1) * sc.T) ^ 10) ∧
-      dist r ((saturated_of_lift_base hν pt t R z).Y X) ≤ o + 10 / t ∧
+      dist r ((averagedStructuralData hν pt t R z).Y X) ≤ o + 10 / t ∧
       sc.ω.ForMostGoodPrimes (1 / sc.T) fun P =>
         (Function.Injective fun v => ((ν v : ℤ) : algClosureZMod P)) →
         ∀ s : algClosureZMod P, (∀ v, s ≠ ((ν v : ℤ) : algClosureZMod P)) → s * (pt.2 : algClosureZMod P) = (pt.1 : algClosureZMod P) →

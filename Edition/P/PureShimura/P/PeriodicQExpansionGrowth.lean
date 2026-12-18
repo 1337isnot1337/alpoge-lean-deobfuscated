@@ -9,7 +9,7 @@ import P.PureShimura.P.PeriodicMaximumAndAnalyticFactoring
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Complex Filter Topology Metric
 open Siegel2 (ex)
 open PureShimura2.EntrywiseAnalyticAt.Y (norm_ex_div_two_mul norm_ex_lt_exp_iff_im_gt)
@@ -94,4 +94,4 @@ theorem exists_exp_growth_bound_of_quotient (c : IsPreconnected Ω) (hUpperPhi :
   rw [ofReal_add, pr s' le_rfl w hWMem]
   exact hEventAtW s' ⟨s0, s1⟩
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

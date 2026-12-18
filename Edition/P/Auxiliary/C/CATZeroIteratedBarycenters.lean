@@ -1,7 +1,7 @@
 /- Reading edition
-In complete CAT(0) spaces, proves projection inequalities and a cube diagonal estimate.
-Iterated geodesic means are shown convex, nonexpansive and isometry-equivariant, with
-averaged random walks converging toward fixed points.
+Proves complete CAT(0) projection bounds and wraps cube-diagonal, constant-speed
+Busemann concavity, and random-walk 1/(n+1) bounds. Shows runningMean stays in convex
+sets, commutes with isometries, and obeys distance and Pythagorean r^2/(n+1) bounds.
 -/
 
 module
@@ -22,7 +22,7 @@ universe u
 namespace CompleteCATZeroSpace
 variable {X : Type*} [MetricSpace X] [CompleteCATZeroSpace X]
 
-private theorem dist_proj_sq_le_aux {K : Set X} (h : ClosedConvexSet K) (u y : X) :
+private theorem dist_proj_sq_le_aux {K : Set X} (h : NonemptyClosedConvexSet K) (u y : X) :
     dist u (proj K y) ^ 2 ≤ dist u (proj K u) ^ 2 + dist u y ^ 2 := by
   have four := quadrilateral_inequality u (proj K u) (proj K y) y
   have angle := (proj_mem_and_pythagorean h y).2 _ (proj_mem h u)
@@ -32,18 +32,18 @@ private theorem dist_proj_sq_le_aux {K : Set X} (h : ClosedConvexSet K) (u y : X
 theorem cube_diagonal_sum_le_edges (q : ℕ) (x : (Fin q → Bool) → X) :
     ∑ s, dist (x s) (x fun i => !s i) ^ 2 ≤
       ∑ s, ∑ i, dist (x s) (x (Function.update s i (!s i))) ^ 2 := cubeDiagonalSum_le_cubeEdgeSum x
-theorem random_walk_barycenter_fixed_point {G : Type} [Group G] [Fintype G] [MulAction G X] [IsIsometricSMul G X] (y : X) (n : ℕ) :
+theorem avg_dist_sq_runningMean_proj_le {G : Type} [Group G] [Fintype G] [MulAction G X] [IsIsometricSMul G X] (y : X) (n : ℕ) :
     (∑ g : Fin (n + 1) → G, dist (runningMean (fun k => if h : k < n + 1 then g ⟨k, h⟩ • y else y) n)
       (proj (MulAction.fixedPoints G X) y) ^ 2) / (Fintype.card G : ℝ) ^ (n + 1)
-      ≤ dist y (proj (MulAction.fixedPoints G X) y) ^ 2 / (n + 1) := avg_dist_randomWalkMean_le y n
+      ≤ dist y (proj (MulAction.fixedPoints G X) y) ^ 2 / (n + 1) := avg_dist_sq_randomWalkMean_le y n
 theorem dist_proj_inter_sq_le {r : Type} [DecidableEq r] {K : Finset r → Set X} (h : ProjectionCompatibleFamily K)
     (y : X) (S T : Finset r) :
     dist y (proj (K (S ∩ T)) y) ^ 2 ≤ dist y (proj (K S) y) ^ 2 + dist y (proj (K T) y) ^ 2 := by
   have mem := h.proj_mem S T _ (proj_mem (h.cc T) y)
   exact (pow_le_pow_left₀ dist_nonneg (dist_proj_le (h.cc _) y mem) 2).trans (dist_proj_sq_le_aux (h.cc S) y _)
-theorem ray_limit_of_bound {γ : ℝ≥0 → X} {c : ℝ} (h : isConstSpeedGeodesic γ c) : isGeodesicConcave (busemannSlope γ) :=
+theorem geodesicConcave_busemannSlope {γ : ℝ≥0 → X} {c : ℝ} (h : isConstSpeedGeodesic γ c) : isGeodesicConcave (busemannSlope γ) :=
     h.geodesicConcave_limit
-theorem dist_proj_sq_le {K : Set X} (h : ClosedConvexSet K) (u y : X) :
+theorem dist_proj_sq_le {K : Set X} (h : NonemptyClosedConvexSet K) (u y : X) :
     dist u (proj K y) ^ 2 ≤ dist u (proj K u) ^ 2 + dist u y ^ 2 := dist_proj_sq_le_aux h u y
 theorem dist_iterMean_le {x y : ℕ → X} {r : ℝ} (n : ℕ) (h : ∀ i ≤ n, dist (x i) (y i) ≤ r) :
     dist (runningMean x n) (runningMean y n) ≤ r := by

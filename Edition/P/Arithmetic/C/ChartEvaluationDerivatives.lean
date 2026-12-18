@@ -148,13 +148,13 @@ theorem chart_value_derivative_at (hEmbedding10 : PointEvaluationViaLocalRing) {
   choose hUMem14 hEvGenerators using fun l => (hiff _ _).1 (hvu l)
   choose hDerivMem26 hEvalD2 using fun l => (hiff _ _).1 (hDerivRel l)
   obtain ⟨hmb, hDivisible⟩ := (hiff _ _).1 hvb
-  let periodVals : Fin (X.M + 1) → compare_of_coordinate_dependence q := fun l => ⟨u l, hUMem14 l⟩
-  let dq : Fin (X.M + 1) → compare_of_coordinate_dependence q := fun l => ⟨D i (u l), hDerivMem26 l⟩
-  let invElem : compare_of_coordinate_dependence q := ⟨_, hmb⟩
-  let E : compare_of_coordinate_dependence q := (∑ l, aeval periodVals (pderiv l G) * dq l) * invElem +
+  let periodVals : Fin (X.M + 1) → localRingSubalgebra q := fun l => ⟨u l, hUMem14 l⟩
+  let dq : Fin (X.M + 1) → localRingSubalgebra q := fun l => ⟨D i (u l), hDerivMem26 l⟩
+  let invElem : localRingSubalgebra q := ⟨_, hmb⟩
+  let E : localRingSubalgebra q := (∑ l, aeval periodVals (pderiv l G) * dq l) * invElem +
     aeval periodVals G * (-(invElem ^ 2) * ∑ l, aeval periodVals (pderiv l H) * dq l)
-  have hcoe : ∀ P : MvPolynomial (Fin (X.M + 1)) ℂ, ((aeval periodVals P : compare_of_coordinate_dependence q) : K) = aeval u P :=
-    fun P => comp_aeval_apply periodVals (compare_of_coordinate_dependence q).val P
+  have hcoe : ∀ P : MvPolynomial (Fin (X.M + 1)) ℂ, ((aeval periodVals P : localRingSubalgebra q) : K) = aeval u P :=
+    fun P => comp_aeval_apply periodVals (localRingSubalgebra q).val P
   have hEvalEq : ∀ P : MvPolynomial (Fin (X.M + 1)) ℂ, ev (aeval periodVals P) = aeval (ψ basePoint39) P := by
     intro P; rw [comp_aeval_apply, show (fun l => ev (periodVals l)) = ψ basePoint39 from funext hEvGenerators]
   have hE : D i r = (E : K) := by
@@ -163,7 +163,7 @@ theorem chart_value_derivative_at (hEmbedding10 : PointEvaluationViaLocalRing) {
     push_cast [hcoe]
     ring
   refine (hiff _ _).2 ⟨hE ▸ E.2, ?_⟩
-  have hsub : (⟨D i r, hE ▸ E.2⟩ : compare_of_coordinate_dependence q) = E := Subtype.ext hE
+  have hsub : (⟨D i r, hE ▸ E.2⟩ : localRingSubalgebra q) = E := Subtype.ext hE
   rw [hsub, hFDerivEq]
   simp only [E, map_add, map_mul, map_neg, map_pow, map_sum, hEvalEq]
   rw [hDivisible]

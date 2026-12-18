@@ -163,7 +163,7 @@ theorem truncation_step_of_hypotheses (hH : ZeroEstimates.BandApproximantExists)
         have := width_params_exist.stage_identity α.1 j
         omega
       mLeN := width_params_exist.m_le_n
-      importedPlaneHeightTheorem := fun π j => level_profile_lo_le_up s hs f π j
+      pairStepBounds := fun π j => level_profile_lo_le_up s hs f π j
       ok := fun α => scaledShiftedWeight_withinBounds hη hA2 width_params_exist.joinShiftedUnit width_params_exist.stage_identity α
       kZeroNonneg := le_refl 0
       ratio := width_params_exist.ratio
@@ -179,7 +179,7 @@ theorem truncation_step_of_hypotheses (hH : ZeroEstimates.BandApproximantExists)
       logBalancedWordCount_eq_sum := width_params_exist.logBalancedWordCount_eq_sum
       hScaleBound32 := width_params_exist.hScaleBound32
       heightBound7 := width_params_exist.heightBound7
-      importedHeightGapProof := fun π => by
+      pairRatioLowerBound := fun π => by
         obtain ⟨hu, hl⟩ := adjacentLevelMarking_up_lo (Λ := Λ) s hs π
         rw [hu, hl]
         simpa [dyadicModulus] using hGapLe
@@ -189,8 +189,8 @@ theorem truncation_step_of_hypotheses (hH : ZeroEstimates.BandApproximantExists)
       hWidthSq := width_params_exist.hWidthSq }
   have hWeightNonneg : 0 ≤ shiftedWeightSum η m f s := Finset.sum_nonneg fun ℓ _ => wt_nonneg _ hη _ _ _
   have hSuccWeightNonneg : 0 ≤ shiftedWeightSum η m f (s + 1) := Finset.sum_nonneg fun ℓ _ => wt_nonneg _ hη _ _ _
-  have hsum : (∑ π : Λ, ((WeightSystem.exists_weights_halve_of_truncate (shiftedProfile3 m f ((adjacentLevelMarking m s hs Λ).up π))).wt η m 0 (topScaleIndex η) -
-      (WeightSystem.exists_weights_halve_of_truncate (shiftedProfile3 m f ((adjacentLevelMarking m s hs Λ).lo π))).wt η m 0 (topScaleIndex η))) =
+  have hsum : (∑ π : Λ, ((WeightSystem.indicatorBelow (shiftedProfile3 m f ((adjacentLevelMarking m s hs Λ).up π))).wt η m 0 (topScaleIndex η) -
+      (WeightSystem.indicatorBelow (shiftedProfile3 m f ((adjacentLevelMarking m s hs Λ).lo π))).wt η m 0 (topScaleIndex η))) =
       shiftedWeightSum η m f (s + 1) - shiftedWeightSum η m f s := by
     unfold shiftedWeightSum
     rw [← Finset.sum_sub_distrib]

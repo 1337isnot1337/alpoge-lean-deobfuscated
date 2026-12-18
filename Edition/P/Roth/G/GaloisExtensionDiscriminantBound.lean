@@ -1,6 +1,9 @@
 /- Reading edition
 Uses bounded monomials in polynomial roots and discriminant estimates to construct a
 Galois extension of degree at most d! with controlled logarithmic discriminant.
+Warning: abs_discr_le_factorial_pow_sq bounds the discriminant by
+((Fintype.card ι).factorial * X ^ Fintype.card ι) ^ 2, not by a factorial
+square alone; the name omits the embedding-bound factor X.
 -/
 
 module
@@ -244,10 +247,10 @@ theorem galois_extension_discriminant_bound : GaloisExtensionDiscriminantBound g
     rw [← himage, Submodule.span_image] at hx
     obtain ⟨y, hy, hyx⟩ := Submodule.mem_map.1 hx
     rwa [show y = x from Subtype.ext hyx] at hy
-  obtain ⟨T, hTS, hTLinearIndependent, hTSpan⟩ := exists_linearIndependent ℚ S
+  obtain ⟨T, hTS, hTSpanEq, hTLinearIndependent⟩ := exists_linearIndependent ℚ S
   have hTopLeSpan : ⊤ ≤ Submodule.span ℚ (Set.range ((↑) : T → M)) := by
-    rw [Subtype.range_coe, hTLinearIndependent, htop]
-  let b := Basis.mk hTSpan hTopLeSpan
+    rw [Subtype.range_coe, hTSpanEq, htop]
+  let b := Basis.mk hTLinearIndependent hTopLeSpan
   have : Finite T := Module.Finite.finite_basis b
   let _ : Fintype T := Fintype.ofFinite T
   have hBasisMemMonomials : ∀ i, ((b i : M) : ℂ) ∈ boundedMonomials R d := by

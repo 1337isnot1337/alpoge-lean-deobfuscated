@@ -41,26 +41,26 @@ theorem subdatum_block_of_bounded {D H : Datum2} {t φ c} (h : LatticeExpression
 section
 variable {D : Datum2} {m k : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a e : SquareMatrix m ℚ} {y : Vec2 D.n ℝ} {φ : Matrix (Fin D.n) (Fin k) ℚ}
 theorem lift_block_of_bounded (h : LatticeExpressionJoinBound.boundedPolynomialMatrixLift R ρ ψ a y φ e) : (extendedMatrixBound ρ ψ a φ e).p R := ⟨matrix_bound_iff_entries_height.2 h.2.1, R, le_rfl, h.2.2⟩
-theorem bounded_lift_of_block (u : hPowDiv2.DualityCondition ρ ψ a y φ e) (h : (extendedMatrixBound ρ ψ a φ e).p R) : LatticeExpressionJoinBound.boundedPolynomialMatrixLift R ρ ψ a y φ e := let ⟨s, _, l, Ψ, p, q⟩ := h
+theorem bounded_lift_of_block (u : SubdataAndModularForms.DualityCondition ρ ψ a y φ e) (h : (extendedMatrixBound ρ ψ a φ e).p R) : LatticeExpressionJoinBound.boundedPolynomialMatrixLift R ρ ψ a y φ e := let ⟨s, _, l, Ψ, p, q⟩ := h
   ⟨u, matrix_bound_iff_entries_height.1 s, Ψ, fun i j => ⟨(p i j).1.trans l, fun μ => alg_bound_mono ((p i j).2 μ) l⟩, q⟩
 end
-theorem coord_step_of_bounded {D : Datum2} {y t} (h : LatticeExpressionJoinBound.CoordStepRel R D y t) : hPowDiv2.CoordStepRel D y t ∧ (extendedPointMatrixBound D y t).p R := let ⟨m, ρ, ψ, a, z, e, d, s, u⟩ := h
+theorem coord_step_of_bounded {D : Datum2} {y t} (h : LatticeExpressionJoinBound.CoordStepRel R D y t) : SubdataAndModularForms.CoordStepRel D y t ∧ (extendedPointMatrixBound D y t).p R := let ⟨m, ρ, ψ, a, z, e, d, s, u⟩ := h
   ⟨⟨m, ρ, ψ, a, z, e, d.1⟩, bound_of_bounded_point_and_matrix_pair d.2, R, le_rfl, m, ρ, ψ, a, z, e, d.1, ⟨bound_of_bounded_point_and_matrix_pair d.2, s.1, fun i => matrix_bound_iff_entries_height.2 (s.2.1 i), matrix_bound_iff_entries_height.2 s.2.2.1,
     matrix_bound_iff_entries_height.2 s.2.2.2.1, fun p => s.2.2.2.2.1 p.1 p.2, fun i => matrix_bound_iff_entries_height.2 (s.2.2.2.2.2 i)⟩, fun i => let ⟨H, φ, c, y', t', h1, h2, v⟩ := u i
       ⟨H, φ, c, y', t', h1.1, h2.1, ⟨bound_of_bounded_point_and_matrix_pair h2, subdatum_block_of_bounded h1⟩, fun j => let ⟨H', φ', c', e', g1, g2, hComp10, hComp11⟩ := v j
         ⟨H', φ', c', e', g1.1, g2, hComp10, hComp11.1, subdatum_block_of_bounded g1, lift_block_of_bounded hComp11⟩⟩⟩
 theorem bounded_datum_of_block {D : Datum2} (h : (Condition D).p R) : TorusRealizesGoodSet.BoxRow R D := ⟨(datum_bound_iff.1 h).2.1.1, fun i j k => by
   simpa [ad, Pi.single_apply] using (datum_bound_iff.1 h).2.1.2 i j k⟩
-abbrev degree_scaleCols_le {F : ℕ → ℕ} (g : GroundRelation F) : Sc := ⟨F, g.mono, fun R => (Setup6.ack_iterate_mono_index (j := 1) (by decide)).trans (g.le R)⟩
+abbrev degree_scaleCols_le {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : Sc := ⟨F, g.mono, fun R => (Setup6.ack_iterate_mono_index (j := 1) (by decide)).trans (g.le R)⟩
 theorem iterate_ninety_nine_eq_pow_iterate (F : ℕ → ℕ) (i : ℕ) : hxPolar^[i] F = F^[99 ^ i] := by
   induction i with
   | zero => rfl
   | succ i h => rw [Function.iterate_succ_apply', h, pow_succ, Function.iterate_mul]; rfl
-theorem iterate_le_ninety_nine_iter {F : ℕ → ℕ} (g : GroundRelation F) {h i : ℕ} (l : 7 * h ≤ i) (R : ℕ) : @PortIndex (degree_scaleCols_le g) (affineLineGrading h) R ≤ hxPolar^[i] F R := by
+theorem iterate_le_ninety_nine_iter {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {h i : ℕ} (l : 7 * h ≤ i) (R : ℕ) : @PortIndex (degree_scaleCols_le g) (affineLineGrading h) R ≤ hxPolar^[i] F R := by
   rw [iterate_ninety_nine_eq_pow_iterate]
   exact @monotone_A (degree_scaleCols_le g) _ _ _ _ ((Nat.pow_le_pow_left (show 10 ^ 12 ≤ 99 ^ 7 by norm_num) h).trans
     ((pow_mul _ _ _).ge.trans (Nat.pow_le_pow_right (by decide) l))) le_rfl
 variable [Sc]
-theorem ground_relation_ninefold_iterate : GroundRelation (PortIndex 9) := ⟨fun _ _ => monotone_A le_rfl, aLeM 9⟩
+theorem ground_relation_ninefold_iterate : MonotoneWithAckermannLowerBound (PortIndex 9) := ⟨fun _ _ => monotone_A le_rfl, aLeM 9⟩
 theorem ninety_nine_iter_eq_891 (R : ℕ) : hxPolar (PortIndex 9) R = PortIndex 891 R := (congrFun (Function.iterate_mul Sc.F 9 99) R).symm
 end PureShimuraBounds2.WeightedTensor

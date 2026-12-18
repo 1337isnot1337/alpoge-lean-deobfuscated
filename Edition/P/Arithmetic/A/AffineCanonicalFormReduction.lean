@@ -52,8 +52,8 @@ end AffineCanonicalFormReduction
 
 open AffineCanonicalFormReduction in
 theorem affine_canonical_form_reduction : AffineCanonicalFormReduction := by
-  intro hOrthogonalCore hCore hExtra k _ _ V U s t K ω κ O hU ht hK hκ hO
-  obtain ⟨x, hxU, -, O', hOPrime, hdom⟩ := hOrthogonalCore k V U O hU fun f hf =>
+  intro hValuationCenter hCore hExtra k _ _ V U s t K ω κ O hU ht hK hκ hO
+  obtain ⟨x, hxU, -, O', hOPrime, hdom⟩ := hValuationCenter k V U O hU fun f hf =>
     mem_of_mem_adjoin_coords O t (algebraMap_mem_of_ratCast_mem O hO.1) hO.2 ((ht f).mp hf)
   obtain ⟨I, -, hI⟩ := hCore k V U s t x ht hxU
   have hGenerators : ∀ j, IsRegularAt2 x (t j) := fun j =>
@@ -68,8 +68,8 @@ theorem affine_canonical_form_reduction : AffineCanonicalFormReduction := by
   choose z' hz' using hz
   obtain ⟨σ, hσ⟩ := hExtra k V.K (V.X.presheaf.stalk x) V.dim y (fun a => by
       obtain ⟨e, he, hD⟩ := hI (algebraMap _ V.K a) ⟨a, rfl⟩
-      choose e' heBound2 using he
-      exact ⟨e', by simp only [heBound2, hy, hD]⟩) T c' z'
+      choose e' hLiftEq using he
+      exact ⟨e', by simp only [hLiftEq, hy, hD]⟩) T c' z'
   refine ⟨I, algebraMap _ V.K σ, hOPrime (hdom.1 σ), ?_⟩
   rw [hω]
   simpa only [wedge2, hc', hz', hy, Function.comp_def] using hσ

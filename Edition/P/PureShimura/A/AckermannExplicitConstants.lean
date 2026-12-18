@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.HeightBoundedSubspaces
 open Matrix PureShimura2.L PureShimura2.Datum2
 open ThetaMatrixArithmetic (queryKey)
-open PureShimuraBounds2 (A ContainsSpecialLinear2)
+open PureShimuraBounds2 (A ScaleAtLeast65536)
 variable {n R c : ℕ}
 
 theorem e_one_le_ack_bound (x : ℕ) : GrowthBounds.E 1 x ≤ A 1 x := by
@@ -28,14 +28,14 @@ theorem e_one_le_ack_bound (x : ℕ) : GrowthBounds.E 1 x ≤ A 1 x := by
       change 2 ^ GrowthBounds.slotDegree k x ≤ 2 ^ ack 4 (x + k) * 8 - 3
       omega
   exact (t x).trans ((ack_mono_right 4 (by rw [ack_two]; omega)).trans (ack_ack_lt_ack_max_add_two 4 2 x).le)
-theorem size_bound_mono_ack (b : ContainsSpecialLinear2 R) : ContainsSpecialLinear2 (A 1 R) := le_trans b (lt_ack_right 6 R).le
-theorem iterate_le_ack_nine (b : ContainsSpecialLinear2 R) : (PureShimuraBounds2.K.ackScale 0 (size_bound_mono_ack b)).affineLineGrading 99 ≤ A 9 R := by
+theorem size_bound_mono_ack (b : ScaleAtLeast65536 R) : ScaleAtLeast65536 (A 1 R) := le_trans b (lt_ack_right 6 R).le
+theorem iterate_le_ack_nine (b : ScaleAtLeast65536 R) : (PureShimuraBounds2.K.ackScale 0 (size_bound_mono_ack b)).affineLineGrading 99 ≤ A 9 R := by
   have t : ∀ x j, (ack 4)^[j] x ≤ ack 5 (x + j) := fun x j => by
     induction j with
     | zero => exact (lt_ack_right 5 x).le
     | succ j ih => rw [Function.iterate_succ_apply', ← add_assoc, ack_succ_succ]; exact ack_mono_right 4 ih
-  have u : ∀ x, ContainsSpecialLinear2 x → ack 5 (x + 99) ≤ ack 6 (ack 6 x) := fun x h => ack_le_ack (by omega)
-    (le_trans (by rw [ack_two]; unfold ContainsSpecialLinear2 at h; omega) (ack_le_ack (by omega : 2 ≤ 6) (le_refl x)))
+  have u : ∀ x, ScaleAtLeast65536 x → ack 5 (x + 99) ≤ ack 6 (ack 6 x) := fun x h => ack_le_ack (by omega)
+    (le_trans (by rw [ack_two]; unfold ScaleAtLeast65536 at h; omega) (ack_le_ack (by omega : 2 ≤ 6) (le_refl x)))
   exact ((t _ 99).trans (u _ (size_bound_mono_ack b))).trans
     (Function.monotone_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) (by omega : 3 ≤ 9) R)
 theorem poly_eval_le_pow (p : Polynomial ℕ) (x : ℕ) : p.eval x + 1 ≤ (x + 2) ^ p.eval 2 := by
@@ -52,8 +52,8 @@ theorem poly_eval_le_pow (p : Polynomial ℕ) (x : ℕ) : p.eval x + 1 ≤ (x + 
       omega
     rw [Polynomial.eval_monomial, Polynomial.eval_monomial, pow_mul', add_comm]
     exact le_trans (by exact_mod_cast one_add_mul_le_pow (a := ((x ^ k : ℕ) : ℤ)) (by omega) a) (Nat.pow_le_pow_left h a)
-def stripRegion (n c : ℕ) : Prop := ∀ (W : ShiftedBaseIndex n) X, CutOutInWeight2 W X → SpannedByBounded W ((X + 2) ^ c)
-theorem exists_cut_out_exponent_bound (g : ContainsSpecialLinear2 R) (l : n ≤ R) : ∃ c ≤ A 1 R, stripRegion n c := by
+def stripRegion (n c : ℕ) : Prop := ∀ (W : RationalSubspace n) X, CutOutInWeight2 W X → SpannedByBounded W ((X + 2) ^ c)
+theorem exists_cut_out_exponent_bound (g : ScaleAtLeast65536 R) (l : n ≤ R) : ∃ c ≤ A 1 R, stripRegion n c := by
   obtain ⟨c, lc, H⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (Fin n) R g ((Fintype.card_fin n).trans_le l)
   refine ⟨c, lc.trans (e_one_le_ack_bound R), fun W X ⟨S, b, e⟩ x hx => ?_⟩
   have t : ∀ (A : SquareMatrix n ℚ) s, (A * diagonal s).trace = A.diag ⬝ᵥ s := fun A s => by simp [trace, dotProduct]
@@ -72,7 +72,7 @@ theorem exists_cut_out_exponent_bound (g : ContainsSpecialLinear2 R) (l : n ≤ 
   rintro _ ⟨m, z, rfl, b'⟩
   exact Submodule.subset_span ⟨(e _).2 fun s k => (t (queryKey z) (matrixCentralizer s)).symm.trans (m _ (Submodule.subset_span ⟨s, k, rfl⟩)), z.diag, rfl,
     fun i => by exact_mod_cast b' i i⟩
-theorem stripRegion.cut2 (H : stripRegion n c) (V : ShiftedBaseIndex n) (X : ℕ) (h : SpannedByBounded V X) : CutOutInWeight2 V ((X + 2) ^ c) := by
+theorem stripRegion.cut2 (H : stripRegion n c) (V : RationalSubspace n) (X : ℕ) (h : SpannedByBounded V X) : CutOutInWeight2 V ((X + 2) ^ c) := by
   have m : ∀ w, w ∈ ⨅ x ∈ V, ofReal_dotProduct x ↔ ∀ x ∈ V, x ⬝ᵥ w = 0 := fun w => by simp only [Submodule.mem_iInf]; rfl
   have := H _ X ⟨{a | matrixCentralizer a ∈ V ∧ ∀ i, |a i| ≤ X}, fun _ => And.right, fun w => (m w).trans
     ⟨fun k s q => (dotProduct_comm _ _).trans (k _ q.1), fun k x q => (dotProduct_comm _ _).trans

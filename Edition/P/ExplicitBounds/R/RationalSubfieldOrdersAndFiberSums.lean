@@ -65,13 +65,13 @@ theorem place_sum_over_base_fiber (h : F) :
       exact one_ne_zero)
     have hDerivXi : dualDerivation k w ξ = 1 := by
       rw [← deriv_self_of_separating hwK, hw, map_sub (dualDerivation k (ξ - _)) ξ, Derivation.map_algebraMap, sub_zero]
-    have hDerivX2 : dualDerivation k (w : F) x = 1 := by
+    have hDerivX : dualDerivation k (w : F) x = 1 := by
       rw [← deriv_self_of_separating hWProperty, hWCast, map_sub (dualDerivation k (x - _)) x, Derivation.map_algebraMap,
         sub_zero]
     rw [residue_change_parameter hwK hg, hDerivXi, mul_one,
       ← sum_residues_eq_residue_trace hx w hwK hWProperty b hb1 h]
     refine finsum_congr fun Q => finsum_congr fun _ => ?_
-    rw [residue_change_parameter hWProperty hx, hDerivX2, mul_one]
+    rw [residue_change_parameter hWProperty hx, hDerivX, mul_one]
   ·
     have hi : isSeparatingParameter k ξ⁻¹ := (separating_iff_deriv_ne_zero hg).2 (by
       rw [Derivation.leibniz_inv, deriv_self_of_separating hg, smul_eq_mul, mul_one, neg_ne_zero]
@@ -88,7 +88,7 @@ theorem place_sum_over_base_fiber (h : F) :
       have e' : ξ⁻¹ ^ 2 * dualDerivation k ξ⁻¹ ξ = -1 := by linear_combination e
       rw [← one_mul (dualDerivation k ξ⁻¹ ξ), ← one_pow 2, ← mul_inv_cancel₀ hXiNeZero, mul_pow, mul_assoc, e',
         mul_neg_one]
-    have hDerivX2 : dualDerivation k (ξ⁻¹ : k⟮x⟯).1 x = -x ^ 2 := by
+    have hDerivX : dualDerivation k (ξ⁻¹ : k⟮x⟯).1 x = -x ^ 2 := by
       have e := (dualDerivation k (ξ⁻¹ : k⟮x⟯).1).leibniz_inv x
       rw [show x⁻¹ = (ξ⁻¹ : k⟮x⟯).1 by rw [IntermediateField.coe_inv, hXiCast], deriv_self_of_separating hXiInvProperty,
         smul_eq_mul] at e
@@ -112,6 +112,6 @@ theorem place_sum_over_base_fiber (h : F) :
         map_smul, smul_eq_mul, mul_comm]
     rw [← hTraceMulNegSq, ← key]
     refine finsum_congr fun Q => finsum_congr fun _ => ?_
-    rw [residue_change_parameter hXiInvProperty hx, hDerivX2]
+    rw [residue_change_parameter hXiInvProperty hx, hDerivX]
 
 end ArithBounds.FunctionFields2

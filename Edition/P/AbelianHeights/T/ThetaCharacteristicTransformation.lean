@@ -73,16 +73,16 @@ theorem translate_shift_lattice (h : W.IsSymm) (c a : V (Fin g)) (l : (Fin g →
     translateWitt 1 (c + localShiftPoint l) (thetaChar W) a = ex ((l.1 ⬝ᵥ l.2 : ℤ) + sym c (localShiftPoint l)) * translateWitt 1 c (thetaChar W) a := by
   have e := quadratic_jet_add_lattice (Ω := W) (a + c) l none
   rw [quadratic_jet_none_eq_theta_char h, quadratic_jet_none_eq_theta_char h] at e
-  rw [translateWitt, translateWitt, ← add_assoc, e, ← mul_assoc, ← mul_assoc, ← hBetaLe5.ex_add, ← hBetaLe5.ex_add]
+  rw [translateWitt, translateWitt, ← add_assoc, e, ← mul_assoc, ← mul_assoc, ← PiIExponential.ex_add, ← PiIExponential.ex_add]
   congr 2
-  rw [hBetaLe5.sym_add_left, hBetaLe5.sym_add_left, hBetaLe5.sym_antisymm (localShiftPoint l) a]
+  rw [PiIExponential.sym_add_left, PiIExponential.sym_add_left, PiIExponential.sym_antisymm (localShiftPoint l) a]
   push_cast
   ring
 
 theorem exists_char_permutation_lift (T : ShiftCompatibleCorrespondence (Fin g)) (hM : M ≠ 0) (h₄ : 4 ∣ M) :
     ∃ (s : CharacteristicPermutation g M) (l : LayeredIndex (Fin g) M → (Fin g → ℤ) × (Fin g → ℤ)), (∀ b,
-      T.map (point2 b) + torsion_of_smooth_case 2 T.cellsFromWires = point2 (s.map b) + localShiftPoint (l b) ∧
-      s.phase b = thetaCharacteristicPhase b * ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map (point2 b))) *
+      T.map (point2 b) + scaledShiftPoint 2 T.cellsFromWires = point2 (s.map b) + localShiftPoint (l b) ∧
+      s.phase b = thetaCharacteristicPhase b * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map (point2 b))) *
         ex (((l b).1 ⬝ᵥ (l b).2 : ℤ) + sym (point2 (s.map b)) (localShiftPoint (l b))) / thetaCharacteristicPhase (s.map b)) ∧
       ∀ b, CongruentModLattice (M / 2) (point2 b) 0 → CongruentModLattice (M / 2) (point2 (s.map b)) 0 := by
   have h₂ : Even M := (even_iff_two_dvd.2 (dvd_trans (by norm_num) h₄))
@@ -90,9 +90,9 @@ theorem exists_char_permutation_lift (T : ShiftCompatibleCorrespondence (Fin g))
   have h₁ (b : LayeredIndex (Fin g) M) : ∃ (b' : LayeredIndex (Fin g) M) (l : _), γ.map (point2 b) = point2 b' + localShiftPoint l := by
     obtain ⟨b', l, e⟩ := (((γ.reducesTo_map M _ _).2 (layered_point_reduces_to_zero_of_dvd hM dvd_rfl b)).trans
       (γ.map_zero.of_level_two_of_even h₂ hM)).exists_point_of_nested_bound hM
-    exact ⟨b', l, by simpa [torsion_of_smooth_case, sub_eq_iff_eq_add'] using e⟩
+    exact ⟨b', l, by simpa [scaledShiftPoint, sub_eq_iff_eq_add'] using e⟩
   choose σ l hσ using h₁
-  have h₃ (b) : CongruentModLattice 1 (γ.map (point2 b)) (point2 (σ b)) := ⟨l b, by simp [hσ, torsion_of_smooth_case]⟩
+  have h₃ (b) : CongruentModLattice 1 (γ.map (point2 b)) (point2 (σ b)) := ⟨l b, by simp [hσ, scaledShiftPoint]⟩
   refine ⟨⟨σ, fun b => thetaCharacteristicPhase b * γ.phase (point2 b) * ex (((l b).1 ⬝ᵥ (l b).2 : ℤ) + sym (point2 (σ b)) (localShiftPoint (l b))) /
     thetaCharacteristicPhase (σ b), fun b => ?_, fun b => ?_, fun χ hχ q hq => ?_⟩, l,
       fun b => ⟨by rw [← hγ, hσ], by dsimp only; rw [hφ]⟩, fun b hb => ?_⟩
@@ -101,7 +101,7 @@ theorem exists_char_permutation_lift (T : ShiftCompatibleCorrespondence (Fin g))
   · have k (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ^ (4 * M ^ 2) = 1 := by
       rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, theta_phase_pow_eq_one2, one_pow]
     have k' : γ.phase (point2 b) ^ (4 * M ^ 2) = 1 := by
-      rw [show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, hBetaLe5.torsionPoint_eq_inv_smul, ← torsion_of_smooth_case, γ.hPhasePow M _ h₂, one_pow]
+      rw [show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, PiIExponential.torsionPoint_eq_inv_smul, ← scaledShiftPoint, γ.hPhasePow M _ h₂, one_pow]
     rw [div_pow, mul_pow, mul_pow, k, k, k', show 4 * M ^ 2 = 2 * M * (2 * M) by ring, pow_mul, phase_pow_eq_one2 hM]
     simp
   · obtain ⟨q, rfl⟩ := γ.map.surjective q
@@ -125,8 +125,8 @@ theorem even_iff_reducesTo_half (hM : 0 < M) (h₂ : 2 ∣ M) (b : LayeredIndex 
       rw [Int.cast_natCast, Nat.cast_mul, Nat.cast_ofNat, ← h2]
       field_simp
     ext j
-    · simpa [point2, torsion_of_smooth_case, localShiftPoint] using e _ (h j).1
-    · simpa [point2, torsion_of_smooth_case, localShiftPoint] using e _ (h j).2
+    · simpa [point2, scaledShiftPoint, localShiftPoint] using e _ (h j).1
+    · simpa [point2, scaledShiftPoint, localShiftPoint] using e _ (h j).2
   · rintro ⟨l, hl⟩ j
     have e (x : ℕ) (m : ℤ) (hx : (x : ℝ) / ((2 * k : ℕ) : ℝ) = (k : ℝ)⁻¹ * (m : ℝ)) : Even x := by
       have h1 : (x : ℝ) = 2 * m := by
@@ -135,8 +135,8 @@ theorem even_iff_reducesTo_half (hM : 0 < M) (h₂ : 2 ∣ M) (b : LayeredIndex 
         linarith
       have h2 : (x : ℤ) = 2 * m := by exact_mod_cast h1
       exact Int.even_coe_nat x |>.1 ⟨m, by omega⟩
-    exact ⟨e _ (l.1 j) (by simpa [point2, torsion_of_smooth_case, localShiftPoint] using congrFun (congrArg Prod.fst hl) j),
-      e _ (l.2 j) (by simpa [point2, torsion_of_smooth_case, localShiftPoint] using congrFun (congrArg Prod.snd hl) j)⟩
+    exact ⟨e _ (l.1 j) (by simpa [point2, scaledShiftPoint, localShiftPoint] using congrFun (congrArg Prod.fst hl) j),
+      e _ (l.2 j) (by simpa [point2, scaledShiftPoint, localShiftPoint] using congrFun (congrArg Prod.snd hl) j)⟩
 
 def transformPhaseExponent (T : ShiftCompatibleCorrespondence (Fin g)) (Ω W : Matrix (Fin g) (Fin g) ℂ) (a : V (Fin g)) : ℂ :=
   hcLe2 (T.map a).1 ⬝ᵥ remaining_condition W (T.map a) - hcLe2 a.1 ⬝ᵥ remaining_condition Ω a
@@ -161,8 +161,8 @@ theorem phaseExponent_neg_of_rotation (hPos22 : Ω.IsSymm) (hW : W.IsSymm) {A : 
 
 section FiniteDistribution
 variable {s : CharacteristicPermutation g M} {l : LayeredIndex (Fin g) M → (Fin g → ℤ) × (Fin g → ℤ)}
-  (hs : ∀ b, T.map (point2 b) + torsion_of_smooth_case 2 T.cellsFromWires = point2 (s.map b) + localShiftPoint (l b) ∧
-      s.phase b = thetaCharacteristicPhase b * ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map (point2 b))) *
+  (hs : ∀ b, T.map (point2 b) + scaledShiftPoint 2 T.cellsFromWires = point2 (s.map b) + localShiftPoint (l b) ∧
+      s.phase b = thetaCharacteristicPhase b * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map (point2 b))) *
         ex (((l b).1 ⬝ᵥ (l b).2 : ℤ) + sym (point2 (s.map b)) (localShiftPoint (l b))) / thetaCharacteristicPhase (s.map b))
 include hs
 
@@ -174,7 +174,7 @@ theorem thetaDeriv_transform (h : T.IsThetaTransformation Ω W κ) (hPos22 : Cel
   have hq : ex (transformPhaseExponent T Ω W a) * ex (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a) = ex (hcLe2 (T.map a).1 ⬝ᵥ remaining_condition W (T.map a)) := by
     rw [← ex_add2, transformPhaseExponent, sub_add_cancel]
   rw [← hq] at e
-  have n0 : thetaCharacteristicPhase (s.map b) ≠ 0 := hBetaLe5.ex_ne_zero _
+  have n0 : thetaCharacteristicPhase (s.map b) ≠ 0 := PiIExponential.ex_ne_zero _
   rw [thetaDeriv_zero_eq_phase_sum, thetaDeriv_zero_eq_phase_sum, (hs b).2]
   apply mul_left_cancel₀ (ex_ne_zero2 (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a))
   field_simp
@@ -194,7 +194,7 @@ theorem thetaConstant_transform (h : T.IsThetaTransformation Ω W κ) (hPos22 : 
 theorem thetaGrad_transform (h : T.IsThetaTransformation Ω W κ) (hPos22 : CellAssignment Ω) (hW : CellAssignment W) {A : Matrix (Fin g) (Fin g) ℂ}
     (hA : ∀ a, remaining_condition W (T.map a) = A *ᵥ remaining_condition Ω a) (e : LayeredIndex (Fin g) M) (j : Fin g) :
     weightedThetaSeries2 {j} M Ω 0 e = κ * s.phase e * ∑ i, weightedThetaSeries2 {i} M W 0 (s.map e) * A i j := by
-  have n0 : thetaCharacteristicPhase (s.map e) ≠ 0 := hBetaLe5.ex_ne_zero _
+  have n0 : thetaCharacteristicPhase (s.map e) ≠ 0 := PiIExponential.ex_ne_zero _
   rw [thetaDeriv_single_eq_jets, h.first_theta_jet_transform hPos22 hW hA, (hs e).1]
   simp only [jets_translate_lattice, thetaDeriv_single_eq_jets, (hs e).2, mul_assoc, ← Finset.mul_sum]
   field_simp

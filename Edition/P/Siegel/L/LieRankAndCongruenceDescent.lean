@@ -13,14 +13,14 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem eq_of_le_of_finrank_le2 {𝔩 𝔪 : Lie g} (h : 𝔩 ≤ 𝔪) (r : Module.finrank ℚ 𝔪 ≤ Module.finrank ℚ 𝔩) : 𝔩 = 𝔪 :=
   LieSubalgebra.toSubmodule_injective
     (Submodule.eq_of_le_of_finrank_le (S₁ := 𝔩.toSubmodule) (S₂ := 𝔪.toSubmodule) h r)
 theorem finrank_mono2 {𝔩 𝔪 : Lie g} (h : 𝔩 ≤ 𝔪) : Module.finrank ℚ 𝔩 ≤ Module.finrank ℚ 𝔪 :=
   Submodule.finrank_mono (s := 𝔩.toSubmodule) (t := 𝔪.toSubmodule) h
-theorem locus_mono {𝔩 𝔪 : Lie g} (h : 𝔩 ≤ 𝔪) (τ : CoordinateFamily g) : scheme_bound_of_auxiliary_inputs 𝔩 τ ⊆ scheme_bound_of_auxiliary_inputs 𝔪 τ :=
+theorem locus_mono {𝔩 𝔪 : Lie g} (h : 𝔩 ≤ 𝔪) (τ : CoordinateFamily g) : lieLocus 𝔩 τ ⊆ lieLocus 𝔪 τ :=
   fun _ a => ⟨a.1, Submodule.span_mono (Set.image_mono h) a.2⟩
 theorem exists_right_inverse_mod (c0 : ArithmeticComputability) {ρ : ℂ ≃+* ℂ} {a b : CoordinateFamily g} {u : ℕ → MatrixFamily g ℤ} (m : GaloisCompatibleData ρ a b u) :
     ∀ N, 0 < N → ∃ v, CongruentMod N (u N * v) 1 :=
@@ -34,9 +34,9 @@ theorem congr_of_dvd_level {ρ : ℂ ≃+* ℂ} {a b x y : CoordinateFamily g} {
   matrix_congr_trans (mv.action_entry_compatible N N' h0 d) (matrix_congr_trans (matrix_congr_of_dvd d c) (matrix_congr_symm (m.action_entry_compatible N N' h0 d)))
 
 theorem target_matches (h2 : GramDeterminantBounds) (hEnergy7 : SubvarietyBasicProperties) (hMinimalLie2 : MinimalLieDomainProperties) (h12 : LieDomainTransportByIsomorphism) (fieldInput2 : LocalFinitenessAndTranslateLifting) {𝔩 𝔪 : Lie g} {τ x : CoordinateFamily g}
-    {Γ : Subgroup (SubFamily g)} (ht : IsMinimalLie 𝔩 τ) (hm : TorsionMatrixCompatibility 𝔪 x) (s : scheme_bound_of_auxiliary_inputs 𝔩 τ ⊆ relfinrank_bounds_of_orbit_card Γ (scheme_bound_of_auxiliary_inputs 𝔪 x))
+    {Γ : Subgroup (SubFamily g)} (ht : IsMinimalLie 𝔩 τ) (hm : TorsionMatrixCompatibility 𝔪 x) (s : lieLocus 𝔩 τ ⊆ orbitSet Γ (lieLocus 𝔪 x))
     (r : Module.finrank ℚ 𝔪 ≤ Module.finrank ℚ 𝔩) : ∃ γ ∈ Γ, HasBoundedDuplicationModel (intToRat γ.1) 𝔪 𝔩 ∧
-      act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔪 x = scheme_bound_of_auxiliary_inputs 𝔩 τ ∧ Module.finrank ℚ 𝔩 = Module.finrank ℚ 𝔪 := by
+      act2 γ.1 '' lieLocus 𝔪 x = lieLocus 𝔩 τ ∧ Module.finrank ℚ 𝔩 = Module.finrank ℚ 𝔪 := by
   obtain ⟨γ, hγ, h⟩ := ((fieldInput2 g 𝔪 x hm).2 Γ).2 𝔩 τ ht.1 s
   obtain ⟨hMoved, c, r', h'⟩ := move h2 h12 γ 𝔪
   obtain ⟨n, -, e, -⟩ := h' x hm.1
@@ -59,7 +59,7 @@ theorem hLowerBound6 (h2 : GramDeterminantBounds) (hEnergy7 : SubvarietyBasicPro
   have co := tr _ _ _ _ (c1 g σ τ τ' u M _ mk p0 dvd_rfl)
   have hAlgL := (alg g M 𝒯 l).1 𝔩 τ ht.1
   have hAlgX := (alg g M 𝒯 l).1 hStep x₁ t₁.1
-  have s₀ : relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔩 τ) ⊆ F.commutant_bound_of_pow_sub (flip (IsConjugateAtLevel σ u (2 * M ^ 2))) (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs hStep x₁)) := by
+  have s₀ : orbitSet (diagonal_equalizer_stable g M) (lieLocus 𝔩 τ) ⊆ F.relImage (flip (IsConjugateAtLevel σ u (2 * M ^ 2))) (orbitSet (diagonal_equalizer_stable g M) (lieLocus hStep x₁)) := by
     intro p hp
     rw [← (co.2 _ hAlgL.1.1).2.2.1] at hp
     obtain ⟨q, hq, r⟩ := hp
@@ -72,7 +72,7 @@ theorem hLowerBound6 (h2 : GramDeterminantBounds) (hEnergy7 : SubvarietyBasicPro
   rw [← Set.Subset.antisymm s₀ s₂] at ch
   have em : hFinMod hStep x₁ = hFinMod 𝔩 τ := by
     rw [← hAlgL.2, ← hAlgX.2]; exact congrArg sSup ch.symm
-  obtain ⟨δ, -, hδ, exists_orbit_subset_with_same_saturation⟩ := slotLabels g M σ τ τ' u hStep x₁ (scheme_bound_of_auxiliary_inputs 𝔩 τ) slotDegree mk t₁.1 (hEnergy7 g 𝔩 τ ht.1).1
+  obtain ⟨δ, -, hδ, exists_orbit_subset_with_same_saturation⟩ := slotLabels g M σ τ τ' u hStep x₁ (lieLocus 𝔩 τ) slotDegree mk t₁.1 (hEnergy7 g 𝔩 τ ht.1).1
     (fun M' a b => let ⟨blockFamily2, l'⟩ := slotDegree.2 M' a b; (alg g M' blockFamily2 l').2 𝔩 τ ht.1)
     fun p hp => s₀ (subset_arithmetic_saturation h2 _ _ hp)
   obtain ⟨liePrime, -, r', h'⟩ := move h2 h12 δ hStep
@@ -123,7 +123,7 @@ theorem hC8Le (h2 : GramDeterminantBounds) (hEnergy7 : SubvarietyBasicProperties
   · intro τ₁ h₁
     obtain ⟨q₀, -, u₀, m₀, -⟩ := exists_orbit_subset_with_same_saturation 1 one_pos τ₁ h₁
     obtain ⟨Y, -, h⟩ := exists_uniform_witness_of_dvd_mono ((fieldInput2 g liePrime τ' ht'.1).1 {q₀} (Set.singleton_subset_iff.2 m₀.tgt) isCompact_singleton)
-      (fun Y n => ∃ β : SubFamily g, act2 (β⁻¹).1 '' scheme_bound_of_auxiliary_inputs liePrime τ' = Y ∧ ∃ q ∈ scheme_bound_of_auxiliary_inputs liePrime τ', ∃ v, GaloisCompatibleData σ τ₁ q v ∧
+      (fun Y n => ∃ β : SubFamily g, act2 (β⁻¹).1 '' lieLocus liePrime τ' = Y ∧ ∃ q ∈ lieLocus liePrime τ', ∃ v, GaloisCompatibleData σ τ₁ q v ∧
         (∀ K, 0 < K → CongruentMod K (v K) (β.1 * u₀ K)) ∧ CongruentMod n (v n) (u n))
       (fun Y n n' a b ⟨β, e, q, hq, v, mv, c, d⟩ => ⟨β, e, q, hq, v, mv, c, congr_of_dvd_level mk mv a b d⟩)
       (fun n hn => by
@@ -158,8 +158,8 @@ theorem conj : GaloisTransportReduction := by
   have slotDegree : AdmissibleLevel g (M₀ * M₁) := ⟨Nat.mul_pos p₀ p₁, fun M' a b => l₀ M' a ((Dvd.intro M₁ rfl).trans b)⟩
   have hDivM : IrreducibleLieLiftAtLevel g (M₀ * M₁) := l₁ _ slotDegree.1 (Dvd.intro_left M₀ rfl)
   have adm : ∀ τ ∈ siegelProof g, IsAdmissibleExtension (partner τ) τ := fun τ h => ((h4 g).2.2.2.2 τ h).1
-  have hExistsLie : ∀ σ (τ τ' : CoordinateFamily g) u, GaloisCompatibleData σ τ τ' u → ∃ ambientLie2 liePart2 𝔥 : Lie g, TorsionMatrixCompatibility ambientLie2 τ ∧ scheme_bound_of_auxiliary_inputs ambientLie2 τ = scheme_bound_of_auxiliary_inputs (partner τ) τ ∧
-      IsMinimalLie liePart2 τ' ∧ IsModularlyIntertwined u ambientLie2 liePart2 ∧ IsAdmissibleExtension 𝔥 τ' ∧ scheme_bound_of_auxiliary_inputs liePart2 τ' ⊆ scheme_bound_of_auxiliary_inputs 𝔥 τ' ∧ hFinMod 𝔥 τ' ≤ sd τ := by
+  have hExistsLie : ∀ σ (τ τ' : CoordinateFamily g) u, GaloisCompatibleData σ τ τ' u → ∃ ambientLie2 liePart2 𝔥 : Lie g, TorsionMatrixCompatibility ambientLie2 τ ∧ lieLocus ambientLie2 τ = lieLocus (partner τ) τ ∧
+      IsMinimalLie liePart2 τ' ∧ IsModularlyIntertwined u ambientLie2 liePart2 ∧ IsAdmissibleExtension 𝔥 τ' ∧ lieLocus liePart2 τ' ⊆ lieLocus 𝔥 τ' ∧ hFinMod 𝔥 τ' ≤ sd τ := by
     intro σ τ τ' u mk
     obtain ⟨n, hn2, -⟩ := (hEleven g τ).2.1 _ (adm τ mk.src)
     obtain ⟨ambientLie2, -, t, e, -⟩ := (hMinimalLie2 g _ τ).1 n
@@ -188,7 +188,7 @@ theorem conj : GaloisTransportReduction := by
   refine ⟨liePrime, t', k, r, d, fun hl => ?_, last⟩
   obtain ⟨ambientLie2, liePart2, 𝔥, n₀, e₀, t₀, k₀, a, s, hWires⟩ := hExistsLie σ τ τ' u mk
   have n' := ((hEleven g τ').2.1 _ (adm τ' mk.tgt)).1
-  have e₁ : scheme_bound_of_auxiliary_inputs (partner τ') τ' = scheme_bound_of_auxiliary_inputs 𝔥 τ' :=
+  have e₁ : lieLocus (partner τ') τ' = lieLocus 𝔥 τ' :=
     (((hEnergy7 g _ τ' n').2.2.2.1 𝔥 ((hEleven g τ').2.1 𝔥 a).1).2
       (locus_mono (((h4 g).2.2.2.2 τ' mk.tgt).2 𝔥 a.2.2) τ')).2 (hWires.trans hSdEq.ge)
   have l1 : liePart2 ≤ partner τ' := ((hMinimalLie2 g liePart2 τ').2 t₀).2.2 _ τ' n' (e₁ ▸ s)
@@ -199,5 +199,5 @@ theorem conj : GaloisTransportReduction := by
   have := eq_of_le_of_finrank_le2 (inf_le_left : liePrime ⊓ liePart2 ≤ liePrime) (r.le.trans (finrank_le_of_mapsIntegerSteps c0 finiteness_branch_of_auxiliary_results mk k₁))
   exact this ▸ inf_le_right.trans l1
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

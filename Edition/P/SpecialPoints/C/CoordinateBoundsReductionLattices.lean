@@ -10,10 +10,10 @@ import P.PureShimura.C.CongruenceIntertwiningBoxSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.MatrixSubspaceSizeProperties
-open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Submodule
+namespace PureShimuraBounds2.ThetaCoordinateBounds.MatrixSubspaceSizeProperties
+open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Submodule
 open PureShimura2.W (IsReduced2)
-open scoped PureShimura2.N.hBound6
+open scoped PureShimura2.N.NilpotentOrbitDegeneration
 
 def HasCoordinatePowerBound (b : ℝ) (i : ℕ) {n : ℕ} (v : Vec2 n ℝ) : Prop := ∀ k, |v k| ≤ b ^ i
 section
@@ -54,7 +54,7 @@ theorem lexKey {P : IntGL D.n} (r : D.IntegralChangeOfBasis P (1 / b) x) (h : Is
   replace h1 : (1 : ℝ) ≤ (b ^ i : ℕ) * _ := h1.trans_eq (congrArg _ h2)
   have h3 := (mul_le_mul_of_nonneg_left (Finset.single_le_sum (f := fun l => χ l * frameZeroSet m l ^ 2)
     (fun l _ => mul_nonneg (c0 l).le (sq_nonneg _)) (Finset.mem_univ k)) (one_div_pos.2 exists_injective_family_of_distinct_fibers).le).trans
-      ((c2 (frameZeroSet m)).trans ((e m).trans_le ((PureShimura2.N.hBound6.mk_eq_of_eventuallyEq x _ _).ge.trans q)))
+      ((c2 (frameZeroSet m)).trans ((e m).trans_le ((PureShimura2.N.NilpotentOrbitDegeneration.mk_eq_of_eventuallyEq x _ _).ge.trans q)))
   have h4 := (mul_le_mul_of_nonneg_left (le_abs_self _) (one_div_pos.2 exists_injective_family_of_distinct_fibers).le).trans (c1 k k)
   rw [one_div, inv_mul_le_iff₀ exists_injective_family_of_distinct_fibers] at h3 h4
   have h5 : |frameZeroSet m k| ≤ frameZeroSet m k ^ 2 := by rw [castIntVec_apply, ← sq_abs]; exact_mod_cast Int.le_self_sq |m k|
@@ -71,9 +71,9 @@ theorem exists_congruence_transform_bounded_coords (r : fundamentalDomainReach D
   obtain ⟨δ, d, P, p, r⟩ := r x m
   have q' : ∀ s, 𝐐[D, act2 δ x] (frameZeroSet (δ.1 *ᵥ v s)) (frameZeroSet (δ.1 *ᵥ v s)) ≤ b ^ (j + 1) := fun s => by
     rw [castVec_mulVec2]; exact (hodge_form_aut_invariant (congruence_has_family_property d).1 x _ _).trans_le (q s)
-  have h : IsReduced2 D (b ^ ((j + 1) * b)) (act2 δ x) := hDivMulLe.SameWeightHeightLe.squareThickening (T := b ^ (j + 1)) l (t.trans (le_self_pow₀ (by linarith) j.succ_ne_zero)) r.1
+  have h : IsReduced2 D (b ^ ((j + 1) * b)) (act2 δ x) := ModularFunctionBounds.SameWeightHeightLe.squareThickening (T := b ^ (j + 1)) l (t.trans (le_self_pow₀ (by linarith) j.succ_ne_zero)) r.1
     ((span_le (p := comap (hgZero2 ℝ δ).mulVecLin (span ℝ _))).2 (Set.range_subset_iff.2 fun s => subset_span
-      (show hgZero2 ℝ δ *ᵥ frameZeroSet (v s) ∈ hDivMulLe.SameWeightHeightLe.BoxRow D _ _ from castVec_mulVec2 δ.1 (v s) ▸ ⟨castIntVec_mem_lattice _, q' s⟩)) sp) (by rw [Nat.cast_pow, pow_mul])
+      (show hgZero2 ℝ δ *ᵥ frameZeroSet (v s) ∈ ModularFunctionBounds.SameWeightHeightLe.BoxRow D _ _ from castVec_mulVec2 δ.1 (v s) ▸ ⟨castIntVec_mem_lattice _, q' s⟩)) sp) (by rw [Nat.cast_pow, pow_mul])
   refine ⟨δ, d, fun s k => ?_⟩
   have e : δ.1 *ᵥ v s = P.1 *ᵥ P⁻¹.1 *ᵥ δ.1 *ᵥ v s := by rw [mulVec_mulVec _ P.1, P.mul_inv, one_mulVec]
   rw [e, castVec_mulVec2]
@@ -100,4 +100,4 @@ theorem tensor2 {n M R : ℕ} (𝓜 : Set (Vec2 n ℤ)) (h : ∀ m ∈ 𝓜, ∀
   refine ⟨c, (e.trans this).symm.trans (funext fun i => ?_)⟩
   simp [K.AuxiliaryGaloisFields.finalCost, matrixCentralizer, Finset.sum_apply, ite_apply]
 
-end PureShimuraBounds2.hBetaLe5.MatrixSubspaceSizeProperties
+end PureShimuraBounds2.ThetaCoordinateBounds.MatrixSubspaceSizeProperties

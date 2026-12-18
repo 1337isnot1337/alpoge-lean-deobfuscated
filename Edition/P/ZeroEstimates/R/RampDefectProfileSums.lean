@@ -40,21 +40,21 @@ private theorem rampDefect_le_one {k : ℕ} (hk : 1 ≤ k) {lam : ℝ} (hLamLowe
     linarith
 
 private theorem iterate_rampDefect_le_quarter {k : ℕ} (hk : 1 ≤ k) {lam : ℝ} (hLamLowerBound : 0 < lam) (D N m : ℕ) (μ : ℝ) :
-    (ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k lam) (1 / (2 * D)) N m μ : ℝ) ≤ N / 4 := by
+    (ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k lam) (1 / (2 * D)) N m μ : ℝ) ≤ N / 4 := by
   have he : (0 : ℝ) ≤ 1 / (2 * D) := by positivity
-  show ((ThresholdIteration.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k lam μ) (1 / (2 * D)) N m).toNNReal : ℝ) ≤ N / 4
+  show ((ThresholdIteration.thresholdIterate (ZeroEstimates.rampDefectProfile k lam μ) (1 / (2 * D)) N m).toNNReal : ℝ) ≤ N / 4
   rw [Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _)]
   exact ThresholdIteration.iterateBound_le_quarter (rampDefect_le_one hk hLamLowerBound μ) he N m
 
 private theorem isDecreasing_iterate_rampDefect {k : ℕ} (hk : 1 ≤ k) {lam : ℝ} (hLamLowerBound : 0 < lam) {D n : ℕ}
-    (hD : 1 ≤ D) (hDLeN : D ≤ n) (N : ℕ) : IsDecreasingProfile n (ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k lam) (1 / (2 * D)) N) := by
+    (hD : 1 ≤ D) (hDLeN : D ≤ n) (N : ℕ) : IsDecreasingProfile n (ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k lam) (1 / (2 * D)) N) := by
   have he : (0 : ℝ) ≤ 1 / (2 * D) := by positivity
   refine ⟨fun m => (ThresholdIteration.measurable_iterate (measurable_rampDefect k lam) _ N m).real_toNNReal,
     ⟨(N / 4 : ℝ).toNNReal, fun m μ => ?_⟩, fun m μ => ?_, fun m hm => ?_⟩
   · exact Real.toNNReal_le_toNNReal (ThresholdIteration.iterateBound_le_quarter (rampDefect_le_one hk hLamLowerBound μ) he N m)
   · exact Real.toNNReal_le_toNNReal (ThresholdIteration.iterate_antitone he N (Nat.le_succ m))
   · funext μ
-    show (ThresholdIteration.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k lam μ) (1 / (2 * D)) N m).toNNReal = 0
+    show (ThresholdIteration.thresholdIterate (ZeroEstimates.rampDefectProfile k lam μ) (1 / (2 * D)) N m).toNNReal = 0
     rw [ThresholdIteration.iterate_eq_zero_of_cutoff_le (rampDefect_le_one hk hLamLowerBound μ) hD N (hDLeN.trans hm), Real.toNNReal_zero]
 
 private theorem isDecreasing_zero (n : ℕ) : IsDecreasingProfile n (0 : ℕ → ℝ → ℝ≥0) :=
@@ -125,7 +125,7 @@ theorem iterated_ramp_profile_approximation (L : Type) [Field L] [NumberField L]
     ∑ B ∈ s, wt B * (N B * lam B * z * xVal2 ^ c) ≤ G →
     w.Has2 ω S n
       (fun (_ : Nat.Primes) (_ : Unit) =>
-        ∑ B ∈ s, wt B • ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) β
+        ∑ B ∈ s, wt B • ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) β
       (fun _ => q) (∑ B ∈ s, wt B * (N B * lam B * z * xVal2 ^ c) + S ^ 30)
       (∑ B ∈ s, (wt B * (10 * N B / S) + 1 / S) + 1 / S) := by
   obtain ⟨c, hc⟩ := hR
@@ -149,11 +149,11 @@ theorem iterated_ramp_profile_approximation (L : Type) [Field L] [NumberField L]
     rw [Real.mul_self_sqrt hS0.le] at h
     exact h
   have hinv : 1 / S ≤ 1 / 100 := one_div_le_one_div_of_le (by norm_num) hS
-  have hst : ∀ B ∈ s, IsDecreasingProfile n (ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
+  have hst : ∀ B ∈ s, IsDecreasingProfile n (ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
     fun B hBs => isDecreasing_iterate_rampDefect hOneLeK (hLamLowerBound B hBs) (by have := (hB B hBs).1; omega)
       (by have := (hB B hBs).2.1; omega) (N B)
   have hWeightLeN : ∀ B ∈ s, ∀ m μ,
-      (ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B) m μ : ℝ) ≤ N B := fun B hBs m μ => by
+      (ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B) m μ : ℝ) ≤ N B := fun B hBs m μ => by
     have h := iterate_rampDefect_le_quarter hOneLeK (hLamLowerBound B hBs) (D B) (N B) m μ
     have : (0 : ℝ) ≤ N B := Nat.cast_nonneg _
     linarith
@@ -161,36 +161,36 @@ theorem iterated_ramp_profile_approximation (L : Type) [Field L] [NumberField L]
     (Finset.single_le_sum (f := fun B => (wt B : ℝ) * N B)
       (fun i _ => mul_nonneg (NNReal.coe_nonneg _) (Nat.cast_nonneg _)) hBs).trans hSizeLe
   have hBlockProperty : ∀ B ∈ s, HasUniformProfileBounds ω S n (fun (_ : Nat.Primes) (_ : Unit) =>
-      wt B • ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := by
+      wt B • ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := by
     intro B hBs
     refine uniformBounds_of_isDecreasing (isDecreasing_smul (hst B hBs) (wt B)) (fun m μ => ?_) hS1 hnl
     rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
     exact (mul_le_mul_of_nonneg_left (hWeightLeN B hBs m μ) (NNReal.coe_nonneg _)).trans (hWtNLeS B hBs)
   have hBlockFamily : ∀ B ∈ s, w.Has2 ω S n (fun (_ : Nat.Primes) (_ : Unit) =>
-      wt B • ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) β
+      wt B • ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) β
       (fun _ => q) (wt B * (N B * lam B * z * xVal2 ^ c)) (wt B * (10 * N B / S) + 1 / S) := by
     intro B hBs
     obtain ⟨hD, hDLeN, hN, hCeil, hYBound, hGScale, hWtAux, hwe, hNG⟩ := hB B hBs
     have h1 := hc w ω β S G xVal2 z (lam B) Y n (D B) (N B) k q hreg hCLarge hThin hL hLogLeS hGProperty hLocFamily hD hDLeN hn hN hk
       hCeil hYBound hGScale hq hz hZEq hZLeS
     have ha : HasUniformProfileBounds ω S n
-        (fun (_ : Nat.Primes) (_ : Unit) => ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
+        (fun (_ : Nat.Primes) (_ : Unit) => ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
       uniformBounds_of_isDecreasing (hst B hBs) (fun m μ => by linarith [hWeightLeN B hBs m μ, hTenNLeS B hBs]) hS1 hnl
     have hca : HasUniformProfileBounds ω S n (wt B • fun (_ : Nat.Primes) (_ : Unit) =>
-        ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
+        ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
       hBlockProperty B hBs
     have he : 10 * (N B : ℝ) / S ≤ 1 := by
       rw [div_le_one hS0]
       exact hTenNLeS B hBs
     exact ZeroEstimates.Field.Quantitative2.Setup2.Has2.smul hreg ha hWtAux hca hq hNG he (by linarith) h1
   have heq : (∑ B ∈ s, fun (_ : Nat.Primes) (_ : Unit) =>
-      wt B • ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) =
+      wt B • ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) =
       fun (_ : Nat.Primes) (_ : Unit) =>
-        ∑ B ∈ s, wt B • ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B) := by
+        ∑ B ∈ s, wt B • ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B) := by
     funext P α
     simp only [Finset.sum_apply]
   have hSumProperty : HasUniformProfileBounds ω S n (∑ B ∈ s, fun (_ : Nat.Primes) (_ : Unit) =>
-      wt B • ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := by
+      wt B • ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := by
     rw [heq]
     refine uniformBounds_of_isDecreasing
       (isDecreasing_finset_sum s fun B hBs => isDecreasing_smul (hst B hBs) (wt B)) (fun m μ => ?_) hS1 hnl
@@ -206,7 +206,7 @@ theorem iterated_ramp_profile_approximation (L : Type) [Field L] [NumberField L]
         (Nat.cast_nonneg _) (hLamLowerBound i hi).le) hZNonneg) hPowNonneg)) hBs).trans hSumLe34
   have hsum := ZeroEstimates.Field.Quantitative2.Setup2.Has2.sum2 hreg s hs (β := β)
     (a := fun B => fun (_ : Nat.Primes) (_ : Unit) =>
-      wt B • ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B))
+      wt B • ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B))
     (B := fun B => (wt B : ℝ) * (N B * lam B * z * xVal2 ^ c)) (e := fun B => wt B * (10 * N B / S) + 1 / S)
     hBlockProperty hSumProperty hq hWeightedProductLeG hSumLe34 (fun B hBs => by linarith [(hB B hBs).2.2.2.2.2.2.2.1]) hBlockFamily
   rw [← heq]

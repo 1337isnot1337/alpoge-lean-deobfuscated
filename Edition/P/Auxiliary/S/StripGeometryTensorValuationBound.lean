@@ -1,6 +1,6 @@
 /- Reading edition
-Combines two geometric volume increments with a quotient valuation comparison to bound the
-valuation of a tensor with translated labels in a vertical strip.
+Under ChainedSymmetricConfig, StripConfiguration, and L > 0, lower-bounds G.val of
+replicate3 T A at shifted strip labels via half-support gains and quotient bounds.
 -/
 
 module
@@ -57,50 +57,50 @@ private theorem stage_factor_selected_point (h : StripConfiguration k q ϖ) (v :
 private theorem stage_factor_left_endpoint : sumPosition ξ L k ϖ (.inl false, .inr 0) = !₂[-ϖ, 0] := zero_add _
 
 private theorem stage_quotient_value_upper_bound (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) (hk : StripConfiguration k q ϖ) :
-    quotientValue G (int_matrix_ext_of_mod_mul_vec T) (sumPosition ξ L k ϖ) (scaledGermValuation (coordinateSetoid T)
+    quotientValue G (supportWeight T) (sumPosition ξ L k ϖ) (extendedSetoids (coordinateSetoid T)
         {.inl true}ᶜ (coordinateSetoid T (.inl false))) ≤
       G.val (mkLabeled (replicate3 T A) fun p => trapezoidPositions ξ L p.1 + k p.2) + (ϖ / 2 -
-          lowerHalfSupportIntegral k) * logFiberCard T (.inl false) := by
+          lowerHalfSupportIntegral k) * logCoordSupportCard T (.inl false) := by
   let := supportMulAction h
   have := support_nonempty2 h.ne
   have : Nonempty A := ⟨q⟩
-  have chain := extension_value_le (Γ := Γ) G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (hat k ϖ) (B :=
+  have chain := extension_value_le (Γ := Γ) G (supportWeight T) (trapezoidPositions ξ L) (hat k ϖ) (B :=
       {.inl true}ᶜ) (coordinate_setoid_invariant h)
     (fun v _ => coordinate_quotient_transitive h v) (Sum.elim (fun _ => -1) ξ) (u := .inl false) ?_ (by simp)
-  · have start : quotientValue G (int_matrix_ext_of_mod_mul_vec T) (sumPosition ξ L k ϖ) (scaledGermValuation
+  · have start : quotientValue G (supportWeight T) (sumPosition ξ L k ϖ) (extendedSetoids
       (coordinateSetoid T) {.inl true}ᶜ ⊤) ≤
-        quotientValue G (int_matrix_ext_of_mod_mul_vec T) (fun p : (Bool ⊕ E) × A =>
+        quotientValue G (supportWeight T) (fun p : (Bool ⊕ E) × A =>
             trapezoidPositions ξ L p.1 + k p.2) fun p => coordinateSetoid T p.1 := by
       refine quotient_value_le_of_factorization G _ ?_
       rintro ⟨v, a | c⟩
-      exacts [.inr ⟨(v, a), rfl, le_rfl⟩, .inl (by simp [scaledGermValuation])]
-    rw [replicated_val_eq_quotient_value, ← hat_half_support_difference hk, log_support_size_eq_log_quotient]
+      exacts [.inr ⟨(v, a), rfl, le_rfl⟩, .inl (by simp [extendedSetoids])]
+    rw [replicated_val_eq_quotient_value, ← hat_half_support_difference hk, log_coordSupport_eq_logQuotient]
     exact chain.trans (add_le_add_left start _)
-  · rintro ((_ | _) | e) hWitness ((_ | _) | e') hv' hle
-    any_goals exact absurd (mem_singleton_self _) (mem_compl.1 hWitness)
+  · rintro ((_ | _) | e) hVNotMem ((_ | _) | e') hv' hle
+    any_goals exact absurd (mem_singleton_self _) (mem_compl.1 hVNotMem)
     any_goals exact absurd (mem_singleton_self _) (mem_compl.1 hv')
     exacts [le_rfl, left_setoid_le_edge_setoid h e', absurd ((h.range e).1.trans hle) (by norm_num), edge_setoid_mono h hle]
 
-private theorem left_endpoint_volume_gain (hξ : ∀ e, 0 ≤ ξ e) (hk : StripConfiguration k q ϖ) (hL : 0 ≤ L) :
+private theorem left_endpoint_half_support_gain (hξ : ∀ e, 0 ≤ ξ e) (hk : StripConfiguration k q ϖ) (hL : 0 ≤ L) :
     ϖ / 2 ≤ imageHalfSupportIntegral (sumPosition ξ L k ϖ) ({(.inl false, .inr 0)} ∪ univ.image (distinguishedSection q)) -
       imageHalfSupportIntegral (sumPosition ξ L k ϖ) (univ.image (distinguishedSection q)) := by
   have hH : 0 ≤ L + k q 1 := add_nonneg hL (hk.box q).2.2
   have edge := halfSupport_option_sub (trapezoidPositions ξ (L + k q 1)) (u := .inl false) (v := .inl true) rfl rfl
     (by rintro ((_ | _) | e) <;> simp [trapezoidPositions, hH, hξ]) !₂[-ϖ, 0] (by simp [hH, hk.nonneg2])
   have h1 : imageHalfSupportIntegral (sumPosition ξ L k ϖ) (univ.image (distinguishedSection q)) ≤
-      halfSupportIntegral (trapezoidPositions ξ (L + k q 1)) := volume_le_half_support_of_mem_hull fun p hp => by
+      halfSupportIntegral (trapezoidPositions ξ (L + k q 1)) := image_half_support_le_of_mem_hull fun p hp => by
     obtain ⟨v, -, rfl⟩ := mem_image.1 hp
     exact subset_convexHull ℝ _ ⟨v, (stage_factor_selected_point hk v).symm⟩
   have h2 : halfSupportIntegral (fun o : Option (Bool ⊕ E) => o.elim !₂[-ϖ, 0] (trapezoidPositions ξ (L + k q 1))) ≤
       imageHalfSupportIntegral (sumPosition ξ L k ϖ) ({(.inl false, .inr 0)} ∪ univ.image (distinguishedSection q)) :=
-          half_support_le_volume_of_covered fun o => by
+          half_support_le_image_of_covered fun o => by
     rcases o with _ | v
     exacts [⟨_, by simp, stage_factor_left_endpoint⟩, ⟨distinguishedSection q v, by simp, stage_factor_selected_point hk v⟩]
   have h3 : L + k q 1 ≤ √((L + k q 1) ^ 2 + (-ϖ) ^ 2) := Real.le_sqrt_of_sq_le (by nlinarith)
   rw [half_support_integral_right_triangle hH, abs_neg, abs_of_nonneg hk.nonneg2] at edge
   linarith
 
-private theorem translated_points_volume_gain (hξ : ∀ e, 0 ≤ ξ e ∧ ξ e ≤ Y) (hY : 0 ≤ Y) (hk : StripConfiguration k q ϖ) (hL : 0 < L) :
+private theorem translated_points_half_support_gain (hξ : ∀ e, 0 ≤ ξ e ∧ ξ e ≤ Y) (hY : 0 ≤ Y) (hk : StripConfiguration k q ϖ) (hL : 0 < L) :
     upperHalfSupportIntegral k - k q 1 - halfSupportIntegral k * (Y / L) ^ 2 - halfSupportIntegral k * (ϖ / L) ≤
       imageHalfSupportIntegral (sumPosition ξ L k ϖ) ((univ.image fun a => (.inl true, .inl a)) ∪
               ({(.inl false, .inr 0)} ∪ univ.image (distinguishedSection q))) -
@@ -116,21 +116,21 @@ private theorem translated_points_volume_gain (hξ : ∀ e, 0 ≤ ξ e ∧ ξ e 
       rw [← sub_eq_add_neg, ← dist_eq_norm, halfSupport_eq_halfPerimeter]
       exact dist_le_halfPerimeter (Set.finite_range k).isBounded ⟨a, rfl⟩ ⟨q, rfl⟩⟩
   have h1 : imageHalfSupportIntegral (sumPosition ξ L k ϖ) ({(.inl false, .inr 0)} ∪ univ.image (distinguishedSection q)) ≤
-      halfSupportIntegral fun o : Option (Bool ⊕ E) => o.elim !₂[0, L + k q 1] base := volume_le_half_support_of_mem_hull fun p hp => by
+      halfSupportIntegral fun o : Option (Bool ⊕ E) => o.elim !₂[0, L + k q 1] base := image_half_support_le_of_mem_hull fun p hp => by
     refine subset_convexHull ℝ _ ?_
     rcases mem_union.1 hp with hp | hp
     · exact ⟨some (.inl true), by rw [mem_singleton.1 hp, stage_factor_left_endpoint]; simp [base]⟩
     · obtain ⟨v, -, rfl⟩ := mem_image.1 hp
       rw [stage_factor_selected_point hk]
-      by_cases hWitness : v = .inl true
-      exacts [⟨none, by rw [hWitness]; rfl⟩, ⟨some v, Function.update_of_ne hWitness ..⟩]
+      by_cases hVEndpoint : v = .inl true
+      exacts [⟨none, by rw [hVEndpoint]; rfl⟩, ⟨some v, Function.update_of_ne hVEndpoint ..⟩]
   have h2 : halfSupportIntegral (Sum.elim base fun a => !₂[0, L + k q 1] + (k a + -k q)) ≤
       imageHalfSupportIntegral (sumPosition ξ L k ϖ) ((univ.image fun a => (.inl true, .inl a)) ∪
-        ({(.inl false, .inr 0)} ∪ univ.image (distinguishedSection q))) := half_support_le_volume_of_covered fun i => by
+        ({(.inl false, .inr 0)} ∪ univ.image (distinguishedSection q))) := half_support_le_image_of_covered fun i => by
     rcases i with v | a
-    · by_cases hWitness : v = .inl true
-      · exact ⟨(.inl false, .inr 0), by simp, by rw [stage_factor_left_endpoint, hWitness]; simp [base]⟩
-      · exact ⟨distinguishedSection q v, by simp, (stage_factor_selected_point hk v).trans (Function.update_of_ne hWitness ..).symm⟩
+    · by_cases hVEndpoint : v = .inl true
+      · exact ⟨(.inl false, .inr 0), by simp, by rw [stage_factor_left_endpoint, hVEndpoint]; simp [base]⟩
+      · exact ⟨distinguishedSection q v, by simp, (stage_factor_selected_point hk v).trans (Function.update_of_ne hVEndpoint ..).symm⟩
     · refine ⟨(.inl true, .inl a), by simp, ?_⟩
       ext i
       fin_cases i <;> simp [sumPosition, hat, trapezoidPositions, hk.right]
@@ -144,15 +144,15 @@ private theorem translated_points_volume_gain (hξ : ∀ e, 0 ≤ ξ e ∧ ξ e 
 
 private theorem stage_quotient_value_lower_bound (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) (hk :
     StripConfiguration k q ϖ) (hL : 0 < L) :
-    G.val (mkLabeled T (trapezoidPositions ξ (L + k q 1))) + ϖ / 2 * logFiberCard T (.inl false) +
+    G.val (mkLabeled T (trapezoidPositions ξ (L + k q 1))) + ϖ / 2 * logCoordSupportCard T (.inl false) +
         (upperHalfSupportIntegral k - k q 1 - halfSupportIntegral k * (Y / L) ^ 2 - halfSupportIntegral k *
-            (ϖ / L)) * logFiberCard T (.inl true) ≤
-      quotientValue G (int_matrix_ext_of_mod_mul_vec T) (sumPosition ξ L k ϖ) (scaledGermValuation (coordinateSetoid T)
+            (ϖ / L)) * logCoordSupportCard T (.inl true) ≤
+      quotientValue G (supportWeight T) (sumPosition ξ L k ϖ) (extendedSetoids (coordinateSetoid T)
           {.inl true}ᶜ (coordinateSetoid T (.inl false))) := by
   let := supportMulAction h
   let S : Finset ((Bool ⊕ E) × (A ⊕ Fin 2)) := univ.image (distinguishedSection q)
   have hS : ∀ v, distinguishedSection q v ∈ S := fun v => mem_image_of_mem _ (mem_univ v)
-  let κ : (Bool ⊕ E) × (A ⊕ Fin 2) → Setoid (PartitionPathRenaming T) := fun p => if p ∈ S then coordinateSetoid T p.1 else ⊤
+  let κ : (Bool ⊕ E) × (A ⊕ Fin 2) → Setoid (TensorSupport T) := fun p => if p ∈ S then coordinateSetoid T p.1 else ⊤
   have hκ : ∀ v, κ (distinguishedSection q v) = coordinateSetoid T v := fun v => (ite_eq_left (hS v)).trans (by rw [selected_point_fst])
   have hinv : ∀ p, IsInvariant2 Γ (κ p) := fun p => by
     simp only [κ]
@@ -160,8 +160,8 @@ private theorem stage_quotient_value_lower_bound (h : ChainedSymmetricConfig T �
     exacts [coordinate_setoid_invariant h _, invariant_top]
   have hsep : ∀ x x', (∀ p, κ p x x') → x = x' := fun x x' hx => eq_of_all_coordinate_relations fun v =>
       hκ v ▸ hx (distinguishedSection q v)
-  have start : quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ (L + k q 1))
-      (coordinateSetoid T) ≤ quotientValue G (int_matrix_ext_of_mod_mul_vec T) (sumPosition ξ L k ϖ) κ :=
+  have start : quotientValue G (supportWeight T) (trapezoidPositions ξ (L + k q 1))
+      (coordinateSetoid T) ≤ quotientValue G (supportWeight T) (sumPosition ξ L k ϖ) κ :=
     quotient_value_le_of_factorization G _ fun v => .inr ⟨distinguishedSection q v, stage_factor_selected_point hk v, (hκ v).le⟩
   have corner := le_refine_value G (sumPosition ξ L k ϖ) (support_weight_smul h) (support_weight_ne_zero h.ne) hinv hsep
     (coordinate_setoid_invariant h (.inl false)) (coordinate_quotient_transitive h _) (S := S) (fun p hp =>
@@ -175,29 +175,29 @@ private theorem stage_quotient_value_lower_bound (h : ChainedSymmetricConfig T �
       rw [mem_union, not_or] at hp
       exact (refine_on_of_not_mem κ _ hp.1).trans (ite_eq_right hp.2))
     (mem_union_right _ (hS _)) ((refine_on_le ..).trans (hκ _).le) (univ.image fun a => (.inl true, .inl a))
-  have drop := quotient_value_antitone G (int_matrix_ext_of_mod_mul_vec T) (sumPosition ξ L k ϖ) (κ :=
-      scaledGermValuation (coordinateSetoid T) {.inl true}ᶜ (coordinateSetoid T (.inl false)))
+  have drop := quotient_value_antitone G (supportWeight T) (sumPosition ξ L k ϖ) (κ :=
+      extendedSetoids (coordinateSetoid T) {.inl true}ᶜ (coordinateSetoid T (.inl false)))
     (κ' := refineOn κ' (univ.image fun a => (.inl true, .inl a)) (coordinateSetoid T (.inl true))) fun p => by
       refine le_refine_on (le_refine_on ?_ fun hp => ?_) fun hp => ?_
       · by_cases hp : p ∈ S
         · obtain ⟨v, -, rfl⟩ := mem_image.1 hp
           rw [hκ]
-          rcases v with (_ | _) | e <;> simp [scaledGermValuation, distinguishedSection, left_setoid_le_edge_setoid h]
+          rcases v with (_ | _) | e <;> simp [extendedSetoids, distinguishedSection, left_setoid_le_edge_setoid h]
         · exact le_top.trans (ite_eq_right hp).ge
-      · simp [mem_singleton.1 hp, scaledGermValuation]
+      · simp [mem_singleton.1 hp, extendedSetoids]
       · obtain ⟨a, -, rfl⟩ := mem_image.1 hp
         exact le_rfl
-  rw [← log_support_size_eq_log_quotient] at corner top
+  rw [← log_coordSupport_eq_logQuotient] at corner top
   rw [val_eq_support_quotient_value]
-  linarith [mul_le_mul_of_nonneg_right (left_endpoint_volume_gain (fun e => (h.range e).1) hk hL.le)
+  linarith [mul_le_mul_of_nonneg_right (left_endpoint_half_support_gain (fun e => (h.range e).1) hk hL.le)
       (log_support_card_nonneg T (.inl false)),
-    mul_le_mul_of_nonneg_right (translated_points_volume_gain h.range h.hYNonneg3 hk hL) (log_support_card_nonneg T (.inl true))]
+    mul_le_mul_of_nonneg_right (translated_points_half_support_gain h.range h.hYNonneg3 hk hL) (log_support_card_nonneg T (.inl true))]
 
 theorem translated_tensor_value_lower_bound (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) (hk :
     StripConfiguration k q ϖ) (hL : 0 < L) :
-    G.val (mkLabeled T (trapezoidPositions ξ (L + k q 1))) + lowerHalfSupportIntegral k * logFiberCard T (.inl false) +
+    G.val (mkLabeled T (trapezoidPositions ξ (L + k q 1))) + lowerHalfSupportIntegral k * logCoordSupportCard T (.inl false) +
         (upperHalfSupportIntegral k - k q 1 - halfSupportIntegral k * (Y / L) ^ 2 - halfSupportIntegral k *
-            (ϖ / L)) * logFiberCard T (.inl true) ≤
+            (ϖ / L)) * logCoordSupportCard T (.inl true) ≤
       G.val (mkLabeled (replicate3 T A) fun p => trapezoidPositions ξ L p.1 + k p.2) := by
   linarith [stage_quotient_value_upper_bound (L := L) h G hk, stage_quotient_value_lower_bound h G hk hL]
 

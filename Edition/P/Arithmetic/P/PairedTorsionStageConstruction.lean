@@ -113,7 +113,7 @@ end Defs
 
 def TangentCramerBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (s r g : ℕ)
   (𝓛 : RationalPolynomialData (Fin s) r) (c : 𝓛.γ → F) (x : Fin s ⊕ Fin r → F) V A, 𝓛.Size2 g → s + r ≤ g →
-  FieldInequalityAt 𝓛 c x V A → ∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)
+  IsTangentFrameAt 𝓛 c x V A → ∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)
 
 def RectanglePlaceMatrixConditions : Prop := ∀ (F ι : Type) [Field F] [NumberField F] [Fintype ι] [DecidableEq ι]
   (K D W : ℕ) (x : ι → F) (J : ℝ) (u : Bool → F) (integerShift : InfinitePlace F → RectangleRepresentation ι)
@@ -145,7 +145,7 @@ def StageRepresentativeConstruction (G : ℕ → ℕ) : Prop := ∀ (F : Type) [
   (ν : Matrix (Fin s ⊕ Fin r) (Fin s) F) (L : Fin s → ℝ),
   0 < k → 0 < s → s + r ≤ K → D + 1 ≤ T → T ≤ W → (K + 1) ^ K ≤ W → r * T + 3 ≤ θ + y →
   20 * k * (K + 1) ^ 2 * (2 ^ s * (s + 2).factorial * (y + 12 * (K + 1))) ≤ T → W ≤ g →
-  𝓛.Size2 g → FieldInequalityAt 𝓛 c x V A → G g * (parameterHeight c + fieldConstant2 F) ≤ J → ∑ l, ht (x l) ≤ K * J →
+  𝓛.Size2 g → IsTangentFrameAt 𝓛 c x V A → G g * (parameterHeight c + fieldConstant2 F) ≤ J → ∑ l, ht (x l) ≤ K * J →
   ¬ hasSmallTangentRelation x V (J / k) → (∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)) →
   RectangleScalingConditions K D W x J u integerShift κ₁ S → AdaptedTangentBasisConditions x V (fun w => rectanglePlaceMatrix (κ₁ w) (u false)) ν L →
   (∀ a, J / k < L a) →
@@ -153,8 +153,8 @@ def StageRepresentativeConstruction (G : ℕ → ℕ) : Prop := ∀ (F : Type) [
     P.CutParameters W T θ (G g) ∧ ∀ e : ℕ, ∃ (z : SystemData2 s r φ F) (a : InfinitePlace F → φ)
       (b : FinitePlace F → φ), z.x = x ∧ P.AdmissibleScale z D W T e (G g) ∧ P.HoldsOnWiringData z (· ≠ 0) ∧
       P.allEntriesSatisfy z (ht · ≤ G g * J) ∧ (∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = 0) ∧
-      (∀ j (w : InfinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (a w) i) ≤ 1) ∧
-      (∀ j (w : FinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (b w) i) ≤ 1) ∧
+      (∀ j (w : InfinitePlace F) i, w (P.variableAssignment z j (a w) i) ≤ 1) ∧
+      (∀ j (w : FinitePlace F) i, w (P.variableAssignment z j (b w) i) ≤ 1) ∧
       ∀ j, (∀ j' : Fin (s + 1), j = some j' → P.j₁ ≤ j'.val) →
         finrank ℚ F * J ≤ negLogPlaceSum (z.β j) a b
 
@@ -181,7 +181,7 @@ def SmallTangentOfZeroCodimension : Prop := ∀ (F : Type) [Field F] [NumberFiel
 
 def LargeCoordinateOfNoSmallTangent : Prop := GrowthIterationProperties → IntegralScalingEstimates → QuotientHeightBound (importedProjectiveLevelBound 0 1) →
   ∀ (F : Type) [Field F] [NumberField F] (k s r g : ℕ) (𝓛 : RationalPolynomialData (Fin s) r) (c : 𝓛.γ → F)
-    (x : Fin s ⊕ Fin r → F) V A (J : ℝ), 0 < k → 0 < s → k ≤ g → s + r ≤ g → FieldInequalityAt 𝓛 c x V A →
+    (x : Fin s ⊕ Fin r → F) V A (J : ℝ), 0 < k → 0 < s → k ≤ g → s + r ≤ g → IsTangentFrameAt 𝓛 c x V A →
     (∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)) →
     (importedProjectiveLevelBound 0 2 g : ℝ) * (parameterHeight c + fieldConstant2 F) ≤ J → ¬ hasSmallTangentRelation x V (J / k) →
     ∃ l, J ≤ importedProjectiveLevelBound 0 2 g * ht (x l)

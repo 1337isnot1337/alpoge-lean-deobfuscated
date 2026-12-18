@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes local height identities and uses relative values of Frobenius lifts to bound
-the discrepancy between reducing a filtration box sum and summing the reductions.
+With degree theory, local height is supermodular up to join defect on generated submodules. For
+finite-basic inputs on a common grid, reducing a box sum has L¹ error at most twice localBoxDefect.
 -/
 
 module
@@ -44,34 +44,34 @@ namespace ArithmeticModel
 variable {A : ArithmeticModel} {ι κ : Type} [Fintype ι] [Fintype κ] (ℓ : Nat.Primes)
 
 theorem kernel_eq_bot_of_left_inverse [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) (S : A.M.Sub ι) :
-    nsmul_eq_zero_of_mem_kernel t S = ⊥ := by
-  rw [nsmul_eq_zero_of_mem_kernel, SubmoduleModel.Sub.comap_bot_of_leftInverse (intMatrixCast_mul_eq_one ℚ h), inf_bot_eq]
+    kernelOnSubspace t S = ⊥ := by
+  rw [kernelOnSubspace, SubmoduleModel.Sub.comap_bot_of_leftInverse (intMatrixCast_mul_eq_one ℚ h), inf_bot_eq]
 
 theorem localHeight_bot (n : A.X ℓ) : A.localHeight ℓ (⊥ : A.M.Sub ι) n = 0 := by
   rw [localHeight, lift_bot, Closed2.heightAt_bot n.pt.2]
 
-theorem localHeight_top_of_volume_zero {n : A.X ℓ} (hn : (A.pl ℓ).volume3 n = 0) : A.localHeight ℓ (⊤ : A.M.Sub ι) n = 0 := by
-  rw [localHeight, lift_top2, Closed2.heightAt_origin_pow n.pt.2, ← IndexSet.volume3, hn, mul_zero]
+theorem localHeight_top_of_volume_zero {n : A.X ℓ} (hn : (A.pl ℓ).relativeVolume n = 0) : A.localHeight ℓ (⊤ : A.M.Sub ι) n = 0 := by
+  rw [localHeight, lift_top2, Closed2.heightAt_origin_pow n.pt.2, ← FiltrationPlace.relativeVolume, hn, mul_zero]
 
 theorem localHeight_directSum (S : A.M.Sub ι) (S' : A.M.Sub κ) (n : A.X ℓ) :
     A.localHeight ℓ (blockSum2 S S') n = A.localHeight ℓ S n + A.localHeight ℓ S' n := by
-  rw [localHeight, blockSum2, A.blockSum3, Closed2.heightAt_blockSum (A.pure2 ℓ S).1 (A.pure2 ℓ S').1 n.pt.2, localHeight, localHeight]
+  rw [localHeight, blockSum2, A.placeImage_blockSum, Closed2.heightAt_blockSum (A.pure2 ℓ S).1 (A.pure2 ℓ S').1 n.pt.2, localHeight, localHeight]
 
 theorem localHeight_map_of_left_inverse [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) (S : A.M.Sub ι)
-    (n : A.X ℓ) : A.localHeight ℓ (commutant_bound_of_pow_sub t S) n = A.localHeight ℓ S n := by
-  rw [localHeight, lift_map_of_left_inverse ℓ h, Closed2.heightAt_map_invertible h (A.pure2 ℓ S).1 n.pt.2, localHeight]
+    (n : A.X ℓ) : A.localHeight ℓ (integerMatrixImage t S) n = A.localHeight ℓ S n := by
+  rw [localHeight, lift_map_of_left_inverse ℓ h, Closed2.heightAt_map_of_left_inverse h (A.pure2 ℓ S).1 n.pt.2, localHeight]
 
-theorem localHeight_reindex (e : ι ≃ κ) (S : A.M.Sub ι) (n : A.X ℓ) : A.localHeight ℓ (perm_matrix e S) n = A.localHeight ℓ S n := by
+theorem localHeight_reindex (e : ι ≃ κ) (S : A.M.Sub ι) (n : A.X ℓ) : A.localHeight ℓ (reindexSub e S) n = A.localHeight ℓ S n := by
   classical
-  rw [← localHeight_map_of_left_inverse ℓ (permMatrix_symm_mul e) S n, commutant_bound_of_pow_sub, intMatrixCast_permMatrix]
+  rw [← localHeight_map_of_left_inverse ℓ (permMatrix_symm_mul e) S n, integerMatrixImage, intMatrixCast_permMatrix]
 
-theorem localHeight_sigmaTensor (U : ι → A.M.Sub Unit) (n : A.X ℓ) : A.localHeight ℓ (LocalModels.productSub U) n = ∑ j, A.localHeight ℓ (U j) n := by
+theorem localHeight_productSub (U : ι → A.M.Sub Unit) (n : A.X ℓ) : A.localHeight ℓ (LocalModels.productSub U) n = ∑ j, A.localHeight ℓ (U j) n := by
   revert U
   refine Fintype.induction_empty_option (P := fun ι _ => ∀ U : ι → A.M.Sub Unit,
     A.localHeight ℓ (LocalModels.productSub U) n = ∑ j, A.localHeight ℓ (U j) n) (fun α β _ e ih U => ?_) (fun U => ?_) (fun α _ ih U => ?_) ι
   · let : Fintype α := .ofEquiv β e.symm
     have h := localHeight_reindex ℓ e (LocalModels.productSub (U ∘ e)) n
-    rw [SubmoduleReindexing.perm_matrix_sigmaTensor, Function.comp_assoc, e.self_comp_symm, Function.comp_id, ih] at h
+    rw [SubmoduleReindexing.reindexSub_productSub, Function.comp_assoc, e.self_comp_symm, Function.comp_id, ih] at h
     rw [h, ← e.sum_comp]
     rfl
   · rw [SubmoduleReindexing.eq_of_isEmpty (LocalModels.productSub U) ⊥, localHeight_bot, Fintype.sum_empty]
@@ -79,11 +79,11 @@ theorem localHeight_sigmaTensor (U : ι → A.M.Sub Unit) (n : A.X ℓ) : A.loca
     have e : U ∘ (Equiv.optionEquivSumPUnit α).symm = Sum.elim (U ∘ some) fun _ : Unit => U none := by
       funext j
       cases j <;> rfl
-    rw [SubmoduleReindexing.perm_matrix_sigmaTensor, e, SubmoduleReindexing.sigmaTensor_sum_elim, SubmoduleReindexing.constPow_unit_eq, localHeight_directSum, ih] at h
+    rw [SubmoduleReindexing.reindexSub_productSub, e, SubmoduleReindexing.productSub_sum_elim, SubmoduleReindexing.productSub_unit_eq, localHeight_directSum, ih] at h
     rw [← h, Fintype.sum_option, add_comm]
     rfl
 
-theorem b_eq_integral_localHeight {y : A.M.F} (hy : (range y.step).Finite) {n : A.X ℓ} (hn : (A.pl ℓ).volume3 n = 0) :
+theorem b_eq_integral_localHeight {y : A.M.F} (hy : (range y.step).Finite) {n : A.X ℓ} (hn : (A.pl ℓ).relativeVolume n = 0) :
     (A.pl ℓ).b y n = ∫ a, A.localHeight ℓ (y.step a) n := by
   simp only [(A.pl ℓ).busemann_eq_integral y hy n hn, localHeight, A.embeddingEq]
 
@@ -92,7 +92,7 @@ theorem localTau_add_eq_rel_lift_sup [DecidableEq ι] (S S' : A.M.Sub ι) :
       (A.pl ℓ).T.rel (A.placeImage ℓ (S ⊔ S')) (A.placeImage ℓ S ⊔ A.placeImage ℓ S') := by
   have cast : intMatrixCast ℚ (Matrix.fromCols (1 : Matrix ι ι ℤ) (1 : Matrix ι ι ℤ)) = Matrix.fromCols 1 1 := by
     ext i (j | j) <;> simp [Matrix.one_apply]
-  simp only [localMapDefect, blockSum2, cast, A.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2]
+  simp only [localMapDefect, blockSum2, cast, A.placeImage_blockSum, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2]
 
 theorem localHeight_sup_inf_lower (d : DegreeTheory A) {S S' : A.M.Sub ι} (hS : A.Generated S) (hS' : A.Generated S') (n : A.X ℓ) :
     A.localHeight ℓ S n + A.localHeight ℓ S' n - A.localJoinDefect ℓ S S' ≤ A.localHeight ℓ (S ⊔ S') n + A.localHeight ℓ (S ⊓ S') n := by
@@ -105,7 +105,7 @@ theorem localHeight_sup_inf_lower (d : DegreeTheory A) {S S' : A.M.Sub ι} (hS :
 theorem rel_red_sup_le_rel_lift_sup (P : Nat.Primes) {J : Type} (s : Finset J) (S : J → A.M.Sub Unit) :
     (A.res P).M.rel (A.red P (s.sup S)) (s.sup fun j => A.red P (S j)) ≤
       (A.pl P).T.rel (A.placeImage P (s.sup S)) (s.sup fun j => A.placeImage P (S j)) := by
-  have h := (A.red_shift_bounds P (fun (_ : Unit) (_ : Unit × s) => (1 : ℤ)) (SubmoduleModel.Sub.stack fun j : s => S j)).2
+  have h := (A.red_map_bounds P (fun (_ : Unit) (_ : Unit × s) => (1 : ℤ)) (SubmoduleModel.Sub.stack fun j : s => S j)).2
   have cast : ∀ (R : Type) [CommRing R],
       intMatrixCast R (fun (_ : Unit) (_ : Unit × s) => (1 : ℤ)) = fun _ _ => 1 := fun R _ => by
     funext _ _
@@ -114,7 +114,7 @@ theorem rel_red_sup_le_rel_lift_sup (P : Nat.Primes) {J : Type} (s : Finset J) (
   simpa only [Finset.univ_eq_attach, Finset.sup_attach s S, Finset.sup_attach s fun j => A.red P (S j),
     Finset.sup_attach s fun j => A.placeImage P (S j)] using h
 
-theorem gridBounded_reduceFiltration (P : Nat.Primes) {y : A.M.F} {δ R : ℝ} (hy : GridBounded y δ R) : GridBounded (A.restrictValue P y) δ R :=
+theorem gridBounded_reduceFiltration (P : Nat.Primes) {y : A.M.F} {δ R : ℝ} (hy : GridBounded y δ R) : GridBounded (A.reduceFiltration P y) δ R :=
   hy.map2 _ _ _
 
 end ArithmeticModel
@@ -124,13 +124,13 @@ open ArithmeticModel
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F} {δ R : ℝ}
 include d
 
-theorem rel_reduce_box_step_le (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
+theorem rel_reduce_box_step_le (hδ : 0 < δ) (hBasicY : A.isFiniteBasic y) (hBasicZ : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     (P : Nat.Primes) (i : ℤ) :
-    ValuedLattice.rel ((A.restrictValue P (y ⊞₂ z)).step (i * δ)) ((A.restrictValue P y ⊞₂ A.restrictValue P z).step (i * δ)) ≤
+    ValuedLattice.rel ((A.reduceFiltration P (y ⊞₂ z)).step (i * δ)) ((A.reduceFiltration P y ⊞₂ A.reduceFiltration P z).step (i * δ)) ≤
       ((A.pl P).T.rel (A.placeImage P ((y ⊞₂ z).step (i * δ)))
         ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).sup fun j =>
           A.placeImage P (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ)))).toReal := by
-  have fin := d.grid_convolution_rel_ne_top hδ compatibility_of_successive_data hFixedPair hy hz P i
+  have fin := d.grid_convolution_rel_ne_top hδ hBasicY hBasicZ hy hz P i
   rw [step_reduce, (gridBounded_reduceFiltration P hy).box_step_eq_iSup_int hδ (gridBounded_reduceFiltration P hz)]
   rw [hy.box_step_eq_iSup_int hδ hz] at fin ⊢
   set s := Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊
@@ -142,19 +142,19 @@ theorem rel_reduce_box_step_le (hδ : 0 < δ) (compatibility_of_successive_data 
   rw [ValuedLattice.rel, inf_eq_right.2 low, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim, ← FiniteRankModel.rel_toReal_eq_dim_sub low]
   exact ENNReal.toReal_mono fin (rel_red_sup_le_rel_lift_sup P s S)
 
-theorem integral_abs_reduce_box_le (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
+theorem integral_abs_reduce_box_le (hδ : 0 < δ) (hBasicY : A.isFiniteBasic y) (hBasicZ : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     (P : Nat.Primes) :
-    ∫ p, |p.1 - p.2| ∂Filtration2.jointMeasure (A.restrictValue P (y ⊞₂ z)) (A.restrictValue P y ⊞₂ A.restrictValue P z) ≤ 2 * A.mapVector P y z := by
+    ∫ p, |p.1 - p.2| ∂Filtration2.jointMeasure (A.reduceFiltration P (y ⊞₂ z)) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P z) ≤ 2 * A.localBoxDefect P y z := by
   have hw := gridBounded_reduceFiltration P ((hy.floor_radius hδ).box hδ (hz.floor_radius hδ))
   have hw' := (gridBounded_reduceFiltration P (hy.floor_radius hδ)).box hδ (gridBounded_reduceFiltration P (hz.floor_radius hδ))
   have two : ((2 * ⌊R / δ⌋₊ : ℕ) : ℝ) * δ = ⌊R / δ⌋₊ * δ + ⌊R / δ⌋₊ * δ := by push_cast; ring
-  rw [Filtration2.integral_abs_sub_of_degree_eq (by simp only [degree_reduce, Filtration2.degree_box]), map_vector_eq_grid_sum P hδ hy hz,
+  rw [Filtration2.integral_abs_sub_of_firstMoment_eq (by simp only [degree_reduce, Filtration2.firstMoment_box]), primeConvDefect_eq_grid_sum P hδ hy hz,
     integral_eq_sum_ceil_grid hδ (r := 2 * ⌊R / δ⌋₊) (fun a => by rw [← hw.1, ← hw'.1])
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hw'.bounded2.low a (two ▸ ha)]; exact le_top))
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hw.2.2 a (two ▸ ha)]; exact bot_le))]
   refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hδ.le) zero_le_two
   push_cast
-  exact Finset.sum_le_sum fun i _ => by exact_mod_cast d.rel_reduce_box_step_le hδ compatibility_of_successive_data hFixedPair hy hz P i
+  exact Finset.sum_le_sum fun i _ => by exact_mod_cast d.rel_reduce_box_step_le hδ hBasicY hBasicZ hy hz P i
 
 end DegreeTheory
 end AuxiliaryTheory

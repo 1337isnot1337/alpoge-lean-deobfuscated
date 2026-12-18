@@ -49,7 +49,7 @@ theorem torus_eigen_commute_and_rank (c0 : 0 < c₀) (t : ∀ i, τ * E i = (q :
   rw [norm_pow, norm_one, pow_eq_one_iff_of_nonneg (norm_nonneg _) m0.ne', N] at this
   exact this.trans (zpow_zero _).symm
 end
-variable {D : Datum2} {C : D.ThetaFamilyData} {p N N' : ℕ} {a b g : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {𝔱 : ShiftedBaseIndex D.n} {π : SquareMatrix D.n ℚ}
+variable {D : Datum2} {C : D.ThetaFamilyData} {p N N' : ℕ} {a b g : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {𝔱 : RationalSubspace D.n} {π : SquareMatrix D.n ℚ}
 abbrev ev (q : PrimesAwayFromP p) : SquareMatrix D.n (HasBoundedProjectiveCoords p) →+* SquareMatrix D.n ℚ_[q.1.1] := (Pi.evalRingHom _ q).mapMatrix
 theorem eq_of_eval_eq (h : ∀ q, ev q a = ev q b) : a = b := Matrix.ext fun i j => funext fun q => congrFun₂ (h q) i j
 theorem integral_eval_of_bounded {q : PrimesAwayFromP p} (h : densityProperty q 1 a) : Support2 (padicIntegers q.1.1) (ev q a) := h
@@ -158,7 +158,7 @@ theorem small (grp : compatibleLevelsExist) (inner_frame_apply_eq_matrix_sum : B
       fun t t' u => ε.injective (Subtype.ext (congrArg (·.1.1) u)), fun t => ⟨(hs _ (ε t).2).1, (hs _ (ε t).2).2.2⟩⟩
   choose τ m t1 ta down2 lc using fun t => tau2 h3 G2 (fun g u => (inner_frame_apply_eq_matrix_sum g u).1) c0 (Q t) (IntegerRelationBound _) haAux7 pj (hQ t).1
   obtain ⟨a1, ⟨_, -, -, -, -, _, _, ⟨-, ok, -⟩, -⟩, -, hBsSpec, -⟩ := id bs
-  have hPValid : IntegralChangeOfBasis P (P.height_properties_of_number_field_eq (auxWidth p θ)) := cartan_embedding HeckeRelated.refl2 (HeckeRelated.symm ⟨N, θ, cN, hθ, θy.symm, by
+  have hPValid : IntegralChangeOfBasis P (P.rightMulA (auxWidth p θ)) := cartan_embedding HeckeRelated.refl2 (HeckeRelated.symm ⟨N, θ, cN, hθ, θy.symm, by
     change P.a * _ = _; rw [a1, one_mul, mul_one]⟩) (a1 ▸ K.one_mem_levelSet) (hRNonneg3.refl2 ok.1)
   have hConjOfComm : ∀ t z, τ t * z = z * τ t → (τ t)⁻¹ * z * τ t = z := fun t z u => by
     rw [mul_assoc, ← u, ← mul_assoc, K.gen_inv_mul h3 (G2 (m t)), one_mul]

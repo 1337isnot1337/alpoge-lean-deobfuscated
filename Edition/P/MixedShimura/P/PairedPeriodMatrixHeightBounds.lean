@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.UniformizationLift
 open Filter Topology Matrix Complex Siegel2 MixedShimura2.Special2 NumberField Siegel2.uniformHeightOrSubspace.I
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding act5 heightSubmodule DefiningMatrices)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords act5 heightSubmodule DefiningMatrices)
 open Siegel2.FrobeniusProjectiveFiltration (integralClosureSubring baseKernel val intPolyEval ImportedModel HasPermutationExpansion)
 open Siegel2.uniformHeightOrSubspace (IsCharacteristicCover Control IsSmallRationalPoint netParams shiftedRenamedPoly complexify2 IsHeightBounded3)
 open Siegel2.uniformHeightOrSubspace.R (sym_of_isSymm)
@@ -86,7 +86,7 @@ theorem cond_mem_grid_and_coords {I : RefinementWitness g r M m} {c₀ T T'} {s 
   j.rec ⟨h.1, h.2.2.1, funext fun c => (h.2.2.2.2.2 c).1.symm⟩
     ⟨h.2.1, h.2.2.2.1, funext fun c => (h.2.2.2.2.2 c).2.symm⟩
 
-theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : hErrorNonneg2.IntegerRelationBound) (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance)
+theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : ThetaAndLieBounds.IntegerRelationBound) (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance)
     (hAuxRel2 : ProductCompatibilityStatement) (b1 : hBOne) {c 𝒯} (hRelation3 : Good g M c 𝒯) (b : ThetaFamilyStructure g r M 𝒯) (lc : LieSizeBound (g + g) M) :
     ∃ C e : ℕ, ∀ (I : RefinementWitness g r M m) c₀ T T' (s : Fin m → ℂ) (k : ComplexSubfield) [FiniteDimensional ℚ k] (D : ℂ) (η P : ℝ),
       FieldInequalityAt I c₀ T T' s → D ≠ 0 → 1 ≤ η → (∀ i, s i ∈ k ∧ D * s i ∈ k ∧ IsIntegral ℤ (D * s i) ∧
@@ -126,7 +126,7 @@ theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (hComp
       h.2.2.2.2.1 ▸ (hs _).1, fun i => by
         have : ∀ c, MixedShimura2.co M (reindexedBlockDiagonal T T') c = _ * _ * (a c : ℂ) := fun c => (hπ T h.1 T' h.2.1 c).trans
           ((congrArg₂ _ (hCoordFactorization false _) (hCoordFactorization true _)).trans (mul_mul_mul_comm _ _ _ _))
-        rw [mem_roots_map_of_eval_eq_zero, this, this, mul_div_mul_left _ _ (mul_ne_zero (n0 false) (n0 true))]
+        rw [coordinateRatio, this, this, mul_div_mul_left _ _ (mul_ne_zero (n0 false) (n0 true))]
         rfl⟩
     have t0 : 0 ≤ ht fun i : _ × _ => a i.1 / a i.2 :=
       div_nonneg (Finset.sum_nonneg fun _ _ => Height.zero_le_logHeight₁ _) d0.le
@@ -141,12 +141,12 @@ theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (hComp
     replace hCoordFactorization := hCoordFactorization j
     replace n0 := n0 j
     generalize cond j T' T = T₀, cond j I.u' I.u = u at t1 t2 hCoordFactorization n0
-    have nu : ∀ c, bound_of_combined_polynomial_families M (tau2 T₀) c = _ := fun c => (((b1 g r).1 T₀ t1).2.2.2 M (none, c)).2.symm.trans (hCoordFactorization _)
+    have nu : ∀ c, thetaConstantAtLevel M (tau2 T₀) c = _ := fun c => (((b1 g r).1 T₀ t1).2.2.2 M (none, c)).2.symm.trans (hCoordFactorization _)
     obtain ⟨α, a1, a2⟩ := (base_ad_cube_mul_vec g r).2.2.2.2.2.2 c hRelation3.red.2 T₀ t1
     obtain ⟨-, -, ⟨γ, a3⟩, hMulLeftLe⟩ := arithmetic_action_domain_and_fiber routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec a1 t1
     obtain ⟨hCompLeft, hCompRight⟩ := (hComp11 g γ (tau2 T₀)).2 M c 𝒯 k hRelation3.base hRelation3.grading_rep.1 ⟨t1.2, ‹_›,
       (h.2.2.2.2.1 ▸ (hs I.ζ).1 : Special2.seq2 M ∈ k), fun c c' => by
-      rw [ratio_const_of_sq_eq, nu, nu, mul_div_mul_left _ _ n0]
+      rw [valueRatio, nu, nu, mul_div_mul_left _ _ n0]
       exact div_mem (hs _).2.1 (hs _).2.1⟩
     have b1 := H1 _ k η (a3 ▸ a2.2.1) hCompLeft (hCompRight η ⟨by linarith, _, inv_ne_zero n0, fun c => by
       rw [nu, inv_mul_cancel_left₀ n0]; exact (hs _).2⟩)
@@ -275,20 +275,20 @@ theorem exists_pow_eval_lower_bound (routing_lower_bound : GramDeterminantBounds
       ∃ p ∈ 𝒮, p.1 = w ∧ principalSymmetricBlock false p.2.1 = T ∧ principalSymmetricBlock true p.2.1 = T' ∧ p.2.2 = s := by
   obtain ⟨φ, f1, f2, hPhiSpec⟩ := exists_injective_pair_action_hom routing_lower_bound hSum8 rho_inv_mul_rho base_ad_cube_mul_vec hAuxRel2 fun γ h => ((b.mem γ).1 h).1
   have on : ∀ {T T' s}, FieldInequalityAt I c₀ T T' s → ∀ j, IsChartPreimage {v | sym v ∈ siegelBlockMatrices g r} (fun v => MixedShimura2.co M (sym v)) (none, c₀)
-      (projective_chart_result_of_embedding (cond j T' T)) (s ∘ cond j I.u' I.u) := fun h j => by
+      (upperTriangularCoords (cond j T' T)) (s ∘ cond j I.u' I.u) := fun h j => by
     have := cond_mem_grid_and_coords h j
     rwa [← sym_of_isSymm this.1.1] at this
-  obtain ⟨c, tr⟩ := orbit_classification (wittVariables routing_lower_bound hSum8 hStep53 rho_inv_mul_rho base_ad_cube_mul_vec b1 b) c0 ci hAuxInput12 B theta_structure_properties analyticAt_spliceInputs (π := fun v j => projective_chart_result_of_embedding (principalSymmetricBlock j v))
+  obtain ⟨c, tr⟩ := orbit_classification (wittVariables routing_lower_bound hSum8 hStep53 rho_inv_mul_rho base_ad_cube_mul_vec b1 b) c0 ci hAuxInput12 B theta_structure_properties analyticAt_spliceInputs (π := fun v j => upperTriangularCoords (principalSymmetricBlock j v))
     (continuous_pi fun j => continuous_sym_submatrix _) (fun v => funext fun j => by rw [diagBlock_spliceInputs hSum8, ((hSum8 _).2.1 _).1]) φ hPhiSpec
     (u := fun j => cond j I.u' I.u) fun p hp h j => (hD p hp h).elim fun _ h => h.elim fun _ h => ⟨_, on h j⟩
-  have p0 : (w, pairBlockSum fun j => projective_chart_result_of_embedding (cond j T' T), s) ∈ WeightedMaximum _ _ _ pairBlockSum h 𝒟 fun j => cond j I.u' I.u :=
+  have p0 : (w, pairBlockSum fun j => upperTriangularCoords (cond j T' T), s) ∈ WeightedMaximum _ _ _ pairBlockSum h 𝒟 fun j => cond j I.u' I.u :=
     ⟨h1, h0, _, rfl, on h2⟩
   obtain ⟨Γ, g1, g2, hGammaSpec⟩ := cut2 c2 hAuxInput12 c tr f (N := X ^ m) (fun w => (unmatched_card_bound_of_mixing Q hDegLe27 w).imp fun F h =>
       ⟨by simpa using h.1, fun q hq => h.2 (by rw [theta_structure_properties, map_pow]; exact pow_ne_zero _ hq.1) _ (B.root _ hq.2.1)⟩) p0
   obtain ⟨l, hl⟩ : ∃ l : Γ →* (Bool → degree_closure_realization g r M), ∀ γ, φ (l γ) = γ.1 :=
     ⟨(MonoidHom.ofInjective f1).symm.toMonoidHom.comp (Subgroup.inclusion (g1.trans inf_le_left)),
       fun γ => MonoidHom.apply_ofInjective_symm f1 ⟨γ.1, (g1 γ.2).1⟩⟩
-  have e0 := diagBlock_spliceInputs hSum8 fun j => projective_chart_result_of_embedding (cond j T' T)
+  have e0 := diagBlock_spliceInputs hSum8 fun j => upperTriangularCoords (cond j T' T)
   refine ⟨_, Γ, fun j => (degree_closure_realization g r M).subtype.comp ((Pi.evalMonoidHom _ j).comp l), g2,
     isConnected_connectedComponentIn_iff.2 p0, hGammaSpec, fun γ => ?_, fun p hp => ?_, _, mem_connectedComponentIn p0, rfl,
     (e0 false).trans (sym_of_isSymm h2.1.1), (e0 true).trans (sym_of_isSymm h2.2.1.1), rfl⟩
@@ -304,7 +304,7 @@ theorem exists_pow_eval_lower_bound (routing_lower_bound : GramDeterminantBounds
       ⟨(congrFun (o false).2.2 c).symm, (congrFun (o true).2.2 c).symm⟩⟩
 
 theorem uniformization_of_combined_hypotheses (routing_lower_bound : GramDeterminantBounds) (hSum8 : AnalyticUniformization.hLambdaBounds) (hAuxInput12 : AnalyticUniformization.ActionCocycleIdentities) (hStep53 : AnalyticUniformization.hJCube) (c0 : AnalyticUniformization.ArithmeticComputability) (ci : AnalyticUniformization.InverseFunctionTheorem2) (c2 : AnalyticUniformization.LevelFourPeriodicVectorsFixed) (p1 : FrobeniusProjectiveFiltration.hMulBound6)
-    (guardedPhi : FrobeniusProjectiveFiltration.ResiduePowerLifting) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (dq : uniformHeightOrSubspace.galoisClosedDescent) (re : uniformHeightOrSubspace.BoundedSeminormKernelGenerators) (frameEquations : uniformHeightOrSubspace.BoundedDefiningMatrices) (op : uniformHeightOrSubspace.boundedRationalInteriorBall) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : hErrorNonneg2.IntegerRelationBound)
+    (guardedPhi : FrobeniusProjectiveFiltration.ResiduePowerLifting) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (dq : uniformHeightOrSubspace.galoisClosedDescent) (re : uniformHeightOrSubspace.BoundedSeminormKernelGenerators) (frameEquations : uniformHeightOrSubspace.BoundedDefiningMatrices) (op : uniformHeightOrSubspace.boundedRationalInteriorBall) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : ThetaAndLieBounds.IntegerRelationBound)
     (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement) (hAuxRel2 : ProductCompatibilityStatement) (b1 : hBOne) (coordinate_properties_of_theta_hypotheses : isBoundedMeasurable2)
     (gc : GaloisTransportExists) (cl : uniformThetaSelfBound) : CountingCurveExistenceStatement := fun g r M m n ⟨_, lv, lc⟩ => by
   obtain ⟨c', 𝒯, hRelation3, hT⟩ := lv g (.inl rfl)

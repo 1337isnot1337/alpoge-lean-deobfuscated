@@ -30,7 +30,7 @@ theorem bounded_algebraic_entry_transfer {m : ℕ} {A : SquareMatrix m ℝ} {U :
           exact Submodule.smul_mem _ _ a
       · rw [smul_pow, ← map_pow, ← map_pow, h3, I_pow_three, map_neg, map_neg, neg_smul_neg]
   exact .of_dist_le2 h l1 routing_lower_bound (by linarith [le_exp_sub_one B])
-theorem complex_structure_bound_of_adic_lift (h : hPowDiv2.ComplexStructureAlgebraicBound) : ComplexStructureAlgebraicBound := fun m => by
+theorem complex_structure_bound_of_adic_lift (h : SubdataAndModularForms.ComplexStructureAlgebraicBound) : ComplexStructureAlgebraicBound := fun m => by
   obtain ⟨c, h⟩ := h m
   refine ⟨c + 2 * 3 ^ m ^ 2, fun Q A U B q a s u => (h Q A U B q a s u).imp fun d e => ⟨e.1, e.2.1.trans
     (Nat.pow_le_pow_right (by omega) (by omega)), fun i j => ⟨?_, (e.2.2 i j).2⟩⟩⟩

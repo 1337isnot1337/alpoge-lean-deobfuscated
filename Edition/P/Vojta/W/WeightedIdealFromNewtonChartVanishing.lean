@@ -12,7 +12,7 @@ section
 
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 
 private lemma aeval_C_X_eq_C {K σ τ : Type} [Field K] (c : MvPolynomial σ K) :
     aeval (fun i => (C (X i) : MvPolynomial τ (MvPolynomial σ K))) c = C c := by
@@ -25,7 +25,7 @@ theorem witt_reduction_statement : WittReductionStatement := by
   classical
   intro p _ K _ ι n e m D q _ hq
   obtain ⟨b, hb⟩ := ne_zero_iff.mp hq
-  let Φ : JetCoeffIndex K (m + 1) ι →ₐ[K] ChartPolynomial (MvPolynomial (Fin n) K) n m :=
+  let Φ : WittCoordinatePolynomial K (m + 1) ι →ₐ[K] ChartPolynomial (MvPolynomial (Fin n) K) n m :=
     aeval fun v => if h : (v.1.2 : ℕ) = 0 then C (X (e v.1.1)) else
       X (e v.1.1, ⟨v.1.2 - 1, by have h' : v.1.2 < m + 1 := v.2; omega⟩)
   have hsum : ∀ b' : Fin n × Fin m →₀ ℕ,
@@ -81,7 +81,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open Fintype (card)
 
 private lemma eval_witt_polynomial_rename {p : ℕ} [Fact p.Prime] {K S α β : Type} [Field K] [CommRing S]
@@ -132,7 +132,7 @@ private lemma eval_chart_substitution_eq_weighted_sum {p : ℕ} {K A : Type} [Fi
     (η : Fin n × Fin M → ChartPolynomial (MvPolynomial (Fin n) K) n M) (q : ChartPolynomial (MvPolynomial (Fin n) K) n M)
     (x₀ : Fin n → A) (g y : Fin n × Fin M → A)
     (hη : ∀ v, aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v = eval₂ (aeval x₀).toRingHom g (η v))
-    (hw : WittAuxiliary.WeightedDegeneration (chartVariableWeight p) w q) :
+    (hw : WittAuxiliary.WeightedDegreeAtMost (chartVariableWeight p) w q) :
     eval₂ (aeval x₀).toRingHom g (reducedCoeffs p K D w Δ η q) = aeval x₀ Δ ^ (2 * w) *
       ∑ b ∈ q.support, aeval x₀ (q.coeff b) *
         (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (rowPrimePowerWeight p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
@@ -163,11 +163,11 @@ variable {p : ℕ} [Fact p.Prime] {K ι : Type} [Field K] {dep : ι → ℕ} {ω
 
 private lemma mem_weight_at_least_of_le2 {γ γ' : ℝ} (h : γ' ≤ γ) {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtLeast p dep K ω γ) :
     Q ∈ weightAtLeast p dep K ω γ' :=
-  mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 private lemma one_mem_weight_at_least_zero : (1 : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω 0 := by
   classical
-  refine mem_weightedDegGeOne.2 fun a ha => ?_
+  refine mem_weightAtLeast_iff.2 fun a ha => ?_
   have ha0 : a = 0 := by
     by_contra h
     exact (mem_support_iff.1 ha) (by rw [← C_1, coeff_C]; simp [Ne.symm h])
@@ -186,7 +186,7 @@ private lemma prod_mem_weight_at_least {α : Type} (s : Finset α) (f : α → C
 private lemma X_pow_mem_weight_at_least (v : CoordIndex dep) (c : ℕ) :
     (X v ^ c : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω (c * (ω v.1.1 * coordWeight p v)) := by
   classical
-  refine mem_weightedDegGeOne.2 fun a ha => ?_
+  refine mem_weightAtLeast_iff.2 fun a ha => ?_
   rw [X_pow_eq_monomial, support_monomial] at ha
   simp only [one_ne_zero, ↓reduceIte, Finset.mem_singleton] at ha
   subst ha
@@ -255,7 +255,7 @@ private lemma eval_mem_weighted_witt_ideal {p : ℕ} [Fact p.Prime] {K σ ν A :
 theorem witt_specialization_statement_holds : WittSpecializationStatement := by
   intro p _ K σ ν _ _ _ _ _ _ ρ l y D w e η hη q _ hw hWeightSmall
   set U := wittVariables p (fun _ : σ ⊕ ν => 2 ^ l + 1) K with hU
-  set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
+  set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (WittCoordinatePolynomial K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
   have hxe : x ∘ e = U := funext fun a => by simp [hx]
   have hΔ : (evalWittPolynomial p K x (Matrix.of fun i j => pderiv j (reindexPolynomials e ρ i)).det).coeff 0 =
       (evalWittPolynomial p K U (jacobianDet9 ρ)).coeff 0 := by
@@ -272,7 +272,7 @@ theorem witt_specialization_statement_holds : WittSpecializationStatement := by
     refine congrArg (_ * ·) ?_
     unfold homogenizedWittLift
     refine Finset.sum_congr rfl fun b _ => ?_
-    have hAevalReindex : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) : JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν))) =
+    have hAevalReindex : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) : WittCoordinatePolynomial K (2 ^ l + 1) (σ ⊕ ν))) =
         rename fun i => zeroCoordIdx5 (2 ^ l) (e.symm i) := algHom_ext fun i => by simp
     simp only [hx, hU, witt_variables_coeff_zero7, witt_variables_coeff_succ, hAevalReindex]
   unfold MemJacobianSaturatedWittIdeal

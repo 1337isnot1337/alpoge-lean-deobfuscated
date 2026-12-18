@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -38,20 +38,20 @@ def WittTranslationApproximation : Prop :=
 
 def EmbeddedCoordPairCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam o =>
   ∀ (ξ : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (X :
-      TorusOrbits o Ω (logInner p (indicatorWeight U) (indicatorWeight U)))
+      EquivariantGaussianEmbedding o Ω (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)))
     (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ), IsAdmissibleFrameCombination S U lam o ξ →
-    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
+    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) →
     Uniform2 (fun ω b => shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 :
         LevelVector p o)) 0 b ω) ∧
-    ∀ z, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) ξ (shearedPair
+    ∀ z, ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (o + 1)) ξ (shearedPair
         (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) z) false
       ((X.slopeGrading z).map hφ)
 
 def EmbeddedPairLastDigitAgreement : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam o =>
   ∀ (ξ : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (X :
-      TorusOrbits o Ω (logInner p (indicatorWeight U) (indicatorWeight U)))
+      EquivariantGaussianEmbedding o Ω (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)))
     (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ), IsAdmissibleFrameCombination S U lam o ξ →
-    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
+    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) →
     ((X.slopeGrading 0).map hφ).up =
       ξ (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 :
           LevelVector p o)) 0) (pairRow 0) (Pi.single ((), Fin.last o) 1)
@@ -59,7 +59,7 @@ def EmbeddedPairLastDigitAgreement : Prop := ForAllAdmissibleSchemes fun {p} _ _
 def BlockTorusOfUniformModels : Prop := ForAllAdmissibleSchemes fun {p} _ _ _ _ S U lam m =>
   (∀ o, ∃ compositeMap, IsAdmissibleFrameCombination S U lam o compositeMap) → (RowLevelCompatibility S U lam m fun _ =>
       True) → WittProductLineApproximation S U lam →
-    ∀ ξ, IsAdmissibleFrameCombination S U lam m ξ → blockTorusApproximation (S.trivial_of_quartic_vanish
-        (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U))
+    ∀ ξ, IsAdmissibleFrameCombination S U lam m ξ → blockTorusApproximation (S.windowGeneratorSum
+        (identityIndicatorWeight U) (m + 1)) ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

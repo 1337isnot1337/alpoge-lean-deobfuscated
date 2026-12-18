@@ -29,7 +29,7 @@ public import P.CoordinateModels.D.DigitSplitOutsideOutputs
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2
-open ZetaTheory.WittFrameConstruction AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ZetaTheory.WittFrameConstruction AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace CompatibleGradingForLinearCombination
@@ -171,8 +171,8 @@ theorem exists_compatible_grading_for_linear_combo : CompatibleGradingForLinearC
         PrimeCoordinates.indexElement W {pairIndex p m ι (i l)} := by
       have e := PrimeCoordinates.SignedDigitExpansion.neg_eq_of_agreeOff_eq (W := W) (B := ⟨h, {pairIndex p m (Function.Embedding.refl ℕ) (positiveIndexEmbedding A l)}⟩)
         (B' := PrimeCoordinates.SignedDigitExpansion.copySupport {pairIndex p m ι (i l)}) (by
-          show CoordIndex.move h₀ (agreeOff _) = CoordIndex.move (1 : Equiv.Perm SampleDomain) (agreeOff _)
-          rw [(hRenamingSupport _).2, Finset.image_singleton, CoordIndex.move_one]
+          show ConfigPartition.move h₀ (agreeOff _) = ConfigPartition.move (1 : Equiv.Perm SampleDomain) (agreeOff _)
+          rw [(hRenamingSupport _).2, Finset.image_singleton, ConfigPartition.move_one]
           exact congrArg (fun n => agreeOff ({n} : Finset CoordSlot)) (hSigmaDigitIndex l))
       simpa [PrimeCoordinates.SignedDigitExpansion.neg2, PrimeCoordinates.SignedDigitExpansion.copySupport] using e
     rw [TorusOrbits.coordGrading_down, R.X.action_smul_zeta g (.inr (cofinite_hyp 1 _)), transvection_preserves_hyp_one, R.val _ (.inr (cofinite_hyp 1 _)),

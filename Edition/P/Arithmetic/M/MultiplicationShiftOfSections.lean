@@ -18,10 +18,10 @@ namespace MultiplicationShift
 variable {Ω F : Type} [Field Ω] [Field F] [Algebra Ω F] [IsCurveFunctionField Ω F]
 
 theorem map_mul_R_eq_shifted_R (hc : FunctionFieldInputs) (X : Frame Ω F) (c n : ℤ) {s : F} (hs0 : s ≠ 0) :
-    (X.R n 0).map (LinearMap.mul Ω F s) = X.R (c + n) (-(isBetweenAt_of_affine Ω s + c • X.K)) := by
+    (X.R n 0).map (LinearMap.mul Ω F s) = X.R (c + n) (-(principalDivisor Ω s + c • X.K)) := by
   have hM := hc.existence3
   have hI := hc.spaceMono
-  have hds : ∀ P : Place5 Ω F, (isBetweenAt_of_affine Ω s + c • X.K) P = P.order3 s + c * X.K P := fun P => by
+  have hds : ∀ P : Place5 Ω F, (principalDivisor Ω s + c • X.K) P = P.order3 s + c * X.K P := fun P => by
     simp [principal_divisor_apply2 hc.finiteSupport2 hs0]
   ext p
   simp only [Submodule.mem_map, LinearMap.mul_apply']
@@ -56,7 +56,7 @@ theorem multiplication_shift_holds : SectionTwistStep := by
   intro hc ha hb hn L Ω F _ _ _ _ _ _ t ht hg C c hcSpec s hs hs0
   have hdl := ha.degree L Ω t ht F F F
   have hI := hc.spaceMono
-  obtain ⟨E, hE⟩ : ∃ E : Divisor2 Ω F, E = isBetweenAt_of_affine Ω s + c • C.X.K := ⟨_, rfl⟩
+  obtain ⟨E, hE⟩ : ∃ E : Divisor2 Ω F, E = principalDivisor Ω s + c • C.X.K := ⟨_, rfl⟩
   have hENonneg : (0 : Divisor2 Ω F) ≤ E := Finsupp.le_def.2 fun P => by
     have h1 := (hI Ω F _ s).1 hs P
     rw [P.upperTail_iff_of_ne_zero hs0] at h1

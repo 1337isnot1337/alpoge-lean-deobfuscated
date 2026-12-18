@@ -14,8 +14,8 @@ open MvPolynomial
 
 theorem iterate_le_A_one_of_four_mul_le {k R : ℕ} (h : 4 * k ≤ R) : scale2^[k] R ≤ A 1 R :=
     (ground_iterate_mono_count h).trans (ack_le_ack (by omega) le_rfl)
-theorem iterate_le_A_one_of_large {k R : ℕ} (b : ContainsSpecialLinear2 R) (h : k ≤ 16384 := by omega) :
-    scale2^[k] R ≤ A 1 R := iterate_le_A_one_of_four_mul_le (by unfold ContainsSpecialLinear2 at b; omega)
+theorem iterate_le_A_one_of_large {k R : ℕ} (b : ScaleAtLeast65536 R) (h : k ≤ 16384 := by omega) :
+    scale2^[k] R ≤ A 1 R := iterate_le_A_one_of_four_mul_le (by unfold ScaleAtLeast65536 at b; omega)
 section
 variable {K σ τ α : Type} [CommRing K] {R R' : ℕ} {x y : K} {P Q : MvPolynomial σ K} {s : Finset α}
 theorem alg_bound_mono (h : flagWeightsSatisfy R x) (l : R ≤ R') : flagWeightsSatisfy R' x := Condition.mono h l

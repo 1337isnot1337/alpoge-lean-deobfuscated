@@ -1,7 +1,7 @@
 /- Reading edition
-Defines elements whose logarithmic derivatives behave like powers of a coordinate at a
-valuation, shows this class is closed under products and inverses, and extends it to
-generated elements.
+The proof studies adapted elements under products and inverses.
+It extends the logarithmic derivative bound from the generated
+field to K by algebraicity, using the valuation hypotheses.
 -/
 
 module

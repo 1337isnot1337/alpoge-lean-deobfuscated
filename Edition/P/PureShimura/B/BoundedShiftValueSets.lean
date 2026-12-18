@@ -10,7 +10,7 @@ import P.PureShimura.P.PeriodicMaximumAndAnalyticFactoring
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix Complex Filter Topology Metric PureShimura2.L PureShimura2.EntrywiseAnalyticAt.Y PureShimura2.Z.Lattice5
 open PureShimura2.N (isAutomorphismMatrix movesTo)
 open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates analyticAtSubalgebra mul_mem12 isAutomorphismMatrix_inv vector_mem_analyticAt_iff)
@@ -24,7 +24,7 @@ variable (ψ k x Z S W) in
 def boundedOnShifts : Prop := ∀ s ∈ W, withinBounds x (s + Z) ∧ ‖val ψ k x (s + Z)‖ ≤ S
 variable (cn : ProjectiveThetaImageInvariance) (h : Ab 𝒲) (w : ∀ s ∈ W, s ∈ 𝒲)
 include cn h w
-theorem boundedOnShifts.exists_power_series_correction (b : boundedOnShifts ψ k x Z S W) (hx : x ∈ D.X) (m : Z ∈ 𝒲) (d : PeriodicExpGrowthBound ψ k n P c) (hn : ∀ r : ℝ, (r : ℂ) • n ∈ W) {t : ℝ}
+theorem boundedOnShifts.add_I_smul (b : boundedOnShifts ψ k x Z S W) (hx : x ∈ D.X) (m : Z ∈ 𝒲) (d : PeriodicExpGrowthBound ψ k n P c) (hn : ∀ r : ℝ, (r : ℂ) • n ∈ W) {t : ℝ}
     (t0 : 0 ≤ t) : boundedOnShifts ψ k x ((I * t) • n + Z) (Real.exp (c * t) * S) W := fun s hs => by
   have o := (b s hs).1
   have m1 := add_mem (w s hs) m
@@ -45,7 +45,7 @@ theorem boundedOnShifts.sum2 (b : boundedOnShifts ψ k x 0 S W) (hx : x ∈ D.X)
   | empty => simpa using b
   | insert i s n ih =>
     rw [Finset.sum_insert n, Finset.sum_insert n, mul_add, Real.exp_add, mul_assoc]
-    exact ih.exists_power_series_correction cn h w hx (sum_mem fun i _ => by rw [mul_smul]; exact 𝒲.smul_mem _ (w _ ((d i).2 _))) (d i).1 (d i).2 (t0 i)
+    exact ih.add_I_smul cn h w hx (sum_mem fun i _ => by rw [mul_smul]; exact 𝒲.smul_mem _ (w _ ((d i).2 _))) (d i).1 (d i).2 (t0 i)
 theorem shift (hx : x ∈ D.X) (m : Z ∈ 𝒲) (o : withinBounds x Z) (r : ι → ℝ) (s : Finset ι) : withinBounds x (∑ i ∈ s, (r i : ℂ) • v i + Z) ∧
     ((∀ i, ∃ m : ℤ, r i = P * m) → val ψ k x (∑ i ∈ s, (r i : ℂ) • v i + Z) = val ψ k x Z) := by
   classical
@@ -86,4 +86,4 @@ theorem base_proof [Fintype ι] (hψ : D.IsHolomorphicAtIdentity ψ) (ch : Theta
     ← (ch.bij.2 x (hK.2 hx)).2.1]
   exact b
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

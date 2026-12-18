@@ -8,7 +8,7 @@ import P.Arithmetic.F.FixedDegreeStageInterpolationFramework
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 namespace RowInterpolationReduction
@@ -140,7 +140,7 @@ theorem row_interpolation_reduction : RowInterpolationReduction := by
         submodule_mul_mono5 le_sup_left (hmono (by exact_mod_cast Nat.le_add_left _ _)) (hIndexBound I' hI')
       have h := hCS p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔅 j f I hc hΓ hk hVanish hIndexLt hI
         (fun i => (hcol i).le) hK
-      have hE := (hS p K (m + 1) _ S (P.int_matrix_ext_of_mod_mul_vec z (some j) f)).1
+      have hE := (hS p K (m + 1) _ S (P.variableAssignment z (some j) f)).1
       have hb := power_sum_le_eleventh_power ha4 hba
       refine sup_le_sup (submodule_mul_mono5 le_rfl (hE ?_)) (mul_filtration_mul_filtration_le hS p K (m + 1) w _ ?_) h
       · exact_mod_cast (Nat.le_add_left _ _).trans hb

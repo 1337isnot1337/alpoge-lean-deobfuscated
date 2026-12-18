@@ -9,7 +9,7 @@ import P.Periods.T.ThetaConstantsAsLineBundleSections
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 MvPolynomial
+open Transcendence.K Transcendence.K.PiIExponential MvPolynomial
 
 variable {g N k n : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {F G : V (Fin g) → ℂ}
 
@@ -19,10 +19,10 @@ theorem IsWeightedAutomorphic.mul_translate_add_sub (h : CellAssignment Ω) (hF 
     rw [translateWitt, translateWitt, mul_mul_mul_comm, ← ex_add, ← neg_one_smul ℝ a, sym_smul_left, neg_one_smul, ← sub_eq_add_neg]
     simp [ex_zero]
   refine ⟨?_, fun l => _root_.funext fun x => ?_⟩
-  · obtain ⟨p, hp, f670928⟩ := hF.holomorphic.translateWitt h a
+  · obtain ⟨p, hp, hpEq⟩ := hF.holomorphic.translateWitt h a
     obtain ⟨q, hq, eq⟩ := hG.holomorphic.translateWitt h (-a)
     refine ⟨p * q, hp.mul hq, fun x => (e x).trans ?_⟩
-    rw [f670928, eq, mul_mul_mul_comm, ← ex_add]
+    rw [hpEq, eq, mul_mul_mul_comm, ← ex_add]
     push_cast
     rw [add_mul, Pi.mul_apply]
   · rw [← congrFun (hF.period l) (x + a), ← congrFun (hG.period l) (x - a), translateWitt, translateWitt, translateWitt, mul_mul_mul_comm, ← ex_add,

@@ -9,10 +9,10 @@ import P.PureShimura.U.UniformConjugatorBoundStatement
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix SubmoduleModel GradedRelations
 open W (reindexRat realSquareMatrix FrameworkConditions IsTrivialOn hasBoundedDenominator isIrreducibleDatum AdmissibleExtension)
-open hPowDiv2 (Db neatCompatibleMonoid HasCompatibleGaloisLift queryKey AuxiliaryPolynomialExistence4)
+open SubdataAndModularForms (Db neatCompatibleMonoid HasCompatibleGaloisLift queryKey AuxiliaryPolynomialExistence4)
 variable {m X Y B : ℕ} {D D₀ : Datum2} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {y : Vec2 D.n ℝ} {q : ℚ} {α : SquareMatrix D.n ℚ} {γ : IntGL D.n} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ}
 theorem mono29 (R : HasLocalFactorNetwork ρ ψ a z y t e X q) (l : X ≤ Y) : HasLocalFactorNetwork ρ ψ a z y t e Y q :=
@@ -27,7 +27,7 @@ theorem datumEmbedding_mono (h : AdmissibleExtension D₀ D ι X X) (l : X ≤ Y
   ⟨mono44 h.1 l, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1.trans (Nat.cast_le.2 l), h.2.2.2.2.2⟩
 theorem boundedConjugator_left_mul (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) (s : isIrreducibleDatum D) (h : γ ∈ D.level2 3) (n : neatCompatibleMonoid D B α) : neatCompatibleMonoid D B (queryKey γ * α) := by
   choose A hA using (((L.canonical_heights_holds3 D 3).1 γ).1 h).2
-  refine ⟨GaloisTransferData.basisChange_mul (isAutomorphism_of_congruence h) n.1, realCast_mul2 _ α ▸ hPowDiv2.A.mul_mem_component (inner_frame_apply_eq_matrix_sum D _ 1 s (isAutomorphism_of_congruence h) (Nat.coprime_one_left 3) ?_) n.2.1,
+  refine ⟨GaloisTransferData.basisChange_mul (isAutomorphism_of_congruence h) n.1, realCast_mul2 _ α ▸ SubdataAndModularForms.A.mul_mem_component (inner_frame_apply_eq_matrix_sum D _ 1 s (isAutomorphism_of_congruence h) (Nat.coprime_one_left 3) ?_) n.2.1,
     one_mul B ▸ heightDominated_mul (GaloisTransferData.denomBound_intCast _) n.2.2⟩
   convert (IsIntegral.of_finite ℤ (of A)).map (Int.castRingHom ℚ).mapMatrix.toIntAlgHom using 1
   ext i j
@@ -46,7 +46,7 @@ theorem exists_conjugation_section (inner_frame_apply_eq_matrix_sum : BoundedThe
     ⟨α, u, 1⁻¹ * 1, mul_mem (inv_mem (one_mem _)) (one_mem _), by rwa [intMatrixToRat_mul, mul_assoc, c]⟩
   choose! δ u v using fun l h => (k l h).2
   exact ⟨fun l => queryKey (δ l) * Classical.epsilon (P l), fun l h => ⟨boundedConjugator_left_mul inner_frame_apply_eq_matrix_sum s (u l h) (k l h).1, v l h, fun γ m =>
-    ⟨γ * δ l * (δ _)⁻¹, mul_mem (mul_mem m (u l h)) (inv_mem (u _ (conj_congruence hPowDiv2.A.fourPermutations inner_frame_apply_eq_matrix_sum s m h))), by
+    ⟨γ * δ l * (δ _)⁻¹, mul_mem (mul_mem m (u l h)) (inv_mem (u _ (conj_congruence SubdataAndModularForms.A.fourPermutations inner_frame_apply_eq_matrix_sum s m h))), by
       simp only [p l γ m]; simp only [intMatrixToRat_mul, mul_assoc, c]⟩⟩⟩
 theorem expTower (C : ℕ) : ∃ (u : ℕ → ℕ) (c : ℕ), C ≤ c ∧ Monotone u ∧ (∀ Y, C ≤ u Y ∧ Y + Y ≤ u Y ∧ Y * (Y * Y) * Y ≤ u Y ∧
     u (u (u (u Y))) ≤ (Y + 2) ^ c) ∧ ∀ {A Y c'}, A ≤ Y + Y → c' ≤ C → (A + 2) ^ c' ≤ u Y := by
@@ -99,8 +99,8 @@ theorem symplecticPeriodLift_holds (inner_frame_apply_eq_matrix_sum : BoundedThe
   have rk : ∀ i, (e i).rank = 2 * g := Fin.forall_fin_two.2 ⟨by omega, by rw [← p.cross.1]; omega⟩
   have hRankLe := rank_le_width (e 0)
   choose α hα using fun i => exists_conjugation_section inner_frame_apply_eq_matrix_sum s B (t i)
-  have key : ∀ i l, HasCompatibleGaloisLift D B (t i) l → ∃ e' S S', shift_invariant_of_le ρ ψ a (realSquareMatrix (α i l)) (e i) e' ∧ hasBoundedDenominator (u (u (X + B))) e' ∧ (∀ γ ∈ D.level2 3,
-      queryKey γ * α i l * t i * (α i l)⁻¹ = α i l * t i * (α i l)⁻¹ * queryKey γ → shift_invariant_of_le ρ ψ a (realSquareMatrix (queryKey γ * α i l)) (e i) e') ∧
+  have key : ∀ i l, HasCompatibleGaloisLift D B (t i) l → ∃ e' S S', HasIntertwiningLift ρ ψ a (realSquareMatrix (α i l)) (e i) e' ∧ hasBoundedDenominator (u (u (X + B))) e' ∧ (∀ γ ∈ D.level2 3,
+      queryKey γ * α i l * t i * (α i l)⁻¹ = α i l * t i * (α i l)⁻¹ * queryKey γ → HasIntertwiningLift ρ ψ a (realSquareMatrix (queryKey γ * α i l)) (e i) e') ∧
       logT ρ ψ a e' z e (reindexRat ι y₀) q i l ∧ IsLiftCompatible (g := g + g') (g' := g') ψ e' S S' ∧ Db (u (u (u (X + B)))) S ∧ Db (u (u (u (X + B)))) S' :=
     fun i l h => by
     obtain ⟨e', b1, b2, first_index_card_le_two_pow_T⟩ := hLowerSpec B _ i (hα i l h).1
@@ -133,7 +133,7 @@ theorem symplecticPeriodLift_holds (inner_frame_apply_eq_matrix_sum : BoundedThe
     have b := hCProp (A := u (X + B)) (Y := u (u (X + B))) (c' := slotLabels m) (by omega) (by omega)
     exact intCast_mulVec_eq R (V i l h) (F i l h) (hTraceBounds i).1 ⟨hFirstPart, hSecondPart, mono44 hThirdPart (by omega)⟩ (hPowEq19 i l h) (hMulLe18 i l h) (by omega) (hTraceBounds i).2.1
       (fun A v => ⟨((hTraceBounds i).2.2 A v).1.trans (by exact_mod_cast b), ((hTraceBounds i).2.2 A v).2⟩) (fin 0 (by omega))
-  · have h' := conj_congruence hPowDiv2.A.fourPermutations inner_frame_apply_eq_matrix_sum s hGlConj h
+  · have h' := conj_congruence SubdataAndModularForms.A.fourPermutations inner_frame_apply_eq_matrix_sum s hGlConj h
     obtain ⟨γ', m', v⟩ := (hα i l h).2.2 γ hGlConj
     obtain ⟨A, a1, a2, a3, hMulLeftLe⟩ := hUpperSpec γ hGlConj
     have o := GaloisTransferData.mul_inv_cancel2 (hα i _ h').1.1
@@ -161,4 +161,4 @@ theorem symplecticPeriodLift_holds (inner_frame_apply_eq_matrix_sum : BoundedThe
   exact ⟨d, d2.trans ((Nat.mul_le_mul (Nat.mul_le_mul (d1.trans (hCProp (by omega) (by omega))) (Nat.mul_le_mul (weightedMonomial v1) (weightedMonomial v1)))
     (by omega)).trans ((u1 _).2.2.1.trans (u1 _).2.2.2)), d3⟩
 
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

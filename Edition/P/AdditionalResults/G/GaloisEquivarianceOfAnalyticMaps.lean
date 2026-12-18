@@ -31,7 +31,7 @@ variable {K F M M' : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariet
 theorem map_torsion_eq_of_fixes_algebraics {σ : RingAut ℂ} (k : ∀ z, σ (e z) = e z) {Q : KernelTestBounds A e} (h : IsOfFinAddOrder Q) :
     conjugateMap A (fun z _ => k z) Q = Q := by
   obtain ⟨m, m₀, q⟩ := h.exists_nsmul_eq_zero
-  obtain ⟨P, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl m₀.ne' q
+  obtain ⟨P, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl m₀.ne' q
   exact FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext k) _ _ rfl P
 
 theorem ExplicitRepresentation.tor (h : ExplicitRepresentation A Ω j) {a} {n : ℕ} (n0 : n ≠ 0) (k : n • a ∈ standardLattice2 g) : IsOfFinAddOrder (j a) := by
@@ -46,7 +46,7 @@ theorem ExplicitRepresentation.level_four_conjugate_relation (h : ExplicitRepres
   obtain ⟨Λ, -, hPowLe10⟩ := exists_level_four_parametrization s
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   obtain ⟨q, hq⟩ := h.conjugate_compatible (fun z _ => k z) (P a')
-  have n0 : ∀ b, (fun i => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω b i)) ≠ 0 := (addition_law_map_complex_aut (level_four_addition_law s) σ).ne
+  have n0 : ∀ b, (fun i => σ (scaledTranslatedThetaChar 4 Ω b i)) ≠ 0 := (addition_law_map_complex_aut (level_four_addition_law s) σ).ne
   have key : ∀ i l, q (P a') i * thetaLevel 4 Ω (P a') l = q (P a') l * thetaLevel 4 Ω (P a') i := fun i l => by
     have c1 := fun i l => ((continuousAt_pi.1 hq.self_of_nhds.1.continuousAt i).mul
       (continuousAt_pi.1 (hPowLe10.diff (P a')).continuousAt l)).comp P.continuous.continuousAt
@@ -57,14 +57,14 @@ theorem ExplicitRepresentation.level_four_conjugate_relation (h : ExplicitRepres
     obtain ⟨n, n1, hnSpec⟩ := RationalLattice.exists_int_matrix_multiple b
     obtain ⟨d, hd⟩ := w _ _ (map_torsion_eq_of_fixes_algebraics k (h.tor n1 (nsmul_cast_mem_lattice_iff.2 hnSpec))) (by rw [hP])
     have d0 : d ≠ 0 := fun z => n0 _ (by rw [hd, z, zero_smul])
-    have v : ∀ i, mul_vec_eq_of_cm_fixed_torsion 4 Ω (withTensor b) i = c * e (levelThetaCoord 4 ε θ b i) := fun i => by
+    have v : ∀ i, scaledTranslatedThetaChar 4 Ω (withTensor b) i = c * e (levelThetaCoord 4 ε θ b i) := fun i => by
       rw [← LevelFourTheta.rational_theta_coords_eq_complex, Torsion5.levelThetaCoord, Torsion5.levelThetaCoord, map_mul, m.ex, m.exceptionRateNNReal, mul_left_comm]
     have v' := s.shifted_eq_exp_smul 4 (withTensor b)
     generalize hx : ex _ = x at v'
     have e1 := fun i => congrFun hd i
     have e2 := fun i => congrFun v' i
     simp only [v, map_mul, k, Pi.smul_apply, smul_eq_mul, ← hP] at e1 e2
-    refine mul_left_cancel₀ (mul_ne_zero d0 (hx ▸ hBetaLe5.ex_ne_zero _ : x ≠ 0)) ?_
+    refine mul_left_cancel₀ (mul_ne_zero d0 (hx ▸ PiIExponential.ex_ne_zero _ : x ≠ 0)) ?_
     simp only [Function.comp, Pi.mul_apply]
     rw [mul_mul_mul_comm, mul_mul_mul_comm d x, ← e1, ← e1, ← e2, ← e2]
     ring
@@ -73,7 +73,7 @@ theorem ExplicitRepresentation.level_four_conjugate_relation (h : ExplicitRepres
   replace hl : thetaLevel 4 Ω (P a') l ≠ 0 := hl
   have v' := s.shifted_eq_exp_smul 4 a
   generalize hx : ex _ = x at v'
-  have x0 : σ x ≠ 0 := (map_ne_zero σ).2 (hx ▸ hBetaLe5.ex_ne_zero _)
+  have x0 : σ x ≠ 0 := (map_ne_zero σ).2 (hx ▸ PiIExponential.ex_ne_zero _)
   have E : σ ∘ thetaLevel 4 Ω (remaining_condition Ω a) =
       (d * q (P a') l / (σ x * thetaLevel 4 Ω (P a') l)) • thetaLevel 4 Ω (remaining_condition Ω a') := funext fun i => by
     have := congrFun hd i

@@ -30,8 +30,8 @@ theorem derive_threshold_finite_index_bound : deriveThresholdFiniteIndexBound :=
   have hw1 : (1 : ℝ) ≤ w := by exact_mod_cast (show 1 ≤ w by nlinarith)
   set M : LatticeExpression (FieldInequalityAt T) := G.InfiniteDepthScaling.M T.dep s (V := CoordinateFamily T)
   set O : LatticeExpression (FieldInequalityAt T) := G.InfiniteDepthScaling.CoordPolynomial T.dep s (V := CoordinateFamily T)
-  set Y : LatticeExpression (FieldInequalityAt T) := .atom (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s ((r.z, true) : CoordinateFamily T) {f.ϖ} r.θ)
-  set Y' : LatticeExpression (FieldInequalityAt T) := .atom (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : CoordinateFamily T) {f.ϖ} (f.g + r.θ))
+  set Y : LatticeExpression (FieldInequalityAt T) := .atom (G.InfiniteDepthScaling.slotSubsetStageDatum T.dep s ((r.z, true) : CoordinateFamily T) {f.ϖ} r.θ)
+  set Y' : LatticeExpression (FieldInequalityAt T) := .atom (G.InfiniteDepthScaling.slotSubsetStageDatum T.dep s (0 : CoordinateFamily T) {f.ϖ} (f.g + r.θ))
   have hEveryAtomSome : ((M ⊓ Y) ⊔ O).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.supportedAtVertex T (some r.z) a) :=
     hMain T s m hH r.z {f.ϖ} r.θ ((hChainData T hH.wf T.k le_rfl r hr).2.2.2.2.2.2 f hf).2.2.2.2
   have hEveryAtomNone : ((M ⊓ Y') ⊔ O).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.supportedAtVertex T none a) :=

@@ -14,7 +14,7 @@ import P.PureShimura.L.LocalOrbitParametrizationByExponential
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+namespace PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions
 open PureShimura2 PureShimura2.H PureShimura2.L PureShimura2.H.SpecialPointTorsion Matrix
 open Complex hiding exp
 open NormedSpace (exp)
@@ -24,7 +24,7 @@ variable {D : Datum2} {y : Vec2 D.n ℝ} {a : ℂ} {M M' N : SquareMatrix D.n �
 theorem map_matrix_smul2 (σ : ℂ ≃+* ℂ) (a : ℂ) (M : SquareMatrix D.n ℂ) : σ.mapMatrix (a • M) = σ a • σ.mapMatrix M := Matrix.ext fun _ _ => map_mul σ _ _
 variable (D y) in
 def J (σ : ℂ ≃+* ℂ) : SquareMatrix D.n ℂ := ad D.L ℂ (σ ∘ permutationTags y)
-theorem mapMatrix_ad_eq_smul_J (σ : ℂ ≃+* ℂ) : σ.mapMatrix (scaling_zero_iff_components D.L (permutationTags y)) = σ I • J D y σ :=
+theorem mapMatrix_ad_eq_smul_J (σ : ℂ ≃+* ℂ) : σ.mapMatrix (iSmulAd D.L (permutationTags y)) = σ I • J D y σ :=
   (map_matrix_smul2 σ _ _).trans (congrArg (σ I • ·) (ad_map_ringHom σ.toRingHom (permutationTags y)))
 theorem IsLowFixingSymplectic (σ : ℂ ≃+* ℂ) : σ.mapMatrix (D.bracket2 y) = (2 : ℂ)⁻¹ • (σ I • J D y σ * σ I • J D y σ - σ I • J D y σ) ∧
     σ.mapMatrix (D.pm y) = (2 : ℂ)⁻¹ • (σ I • J D y σ + σ I • J D y σ * σ I • J D y σ) := by
@@ -116,7 +116,7 @@ theorem embed2 {K : ComplexSubfield} [FiniteDimensional ℚ K] [IsGalois ℚ K] 
   rw [List.map_map, show (fun σ : ℂ ≃+* ℂ => (segmentProfile D y a).map σ) ∘ s = ι ∘ fun τ : K ≃ₐ[ℚ] K => m.map τ from funext e,
     ← List.map_map, ← map_list_prod]
   exact Matrix.ext fun i j => (map_ratCast (algebraMap K ℂ) _).symm.trans (congrArg (algebraMap K ℂ) (hg i j))
-theorem hProd5 (idealUnit : Siegel2.F.domainAutomorphismProperties) (gp : hPowDiv2.QuadraticFieldExtensionBound) {K : ComplexSubfield} [FiniteDimensional ℚ K] [IsGalois ℚ K] (hIMem7 : I ∈ K) (hyMem19 : ∀ i, permutationTags y i ∈ K)
+theorem hProd5 (idealUnit : Siegel2.F.domainAutomorphismProperties) (gp : SubdataAndModularForms.QuadraticFieldExtensionBound) {K : ComplexSubfield} [FiniteDimensional ℚ K] [IsGalois ℚ K] (hIMem7 : I ∈ K) (hyMem19 : ∀ i, permutationTags y i ∈ K)
     {O : ValuationSubring ℂ} (haAux7 : a ∈ K) (a0 : a ≠ 0) (v1 : O.valuation a < 1)
     (v2 : ∀ σ : ℂ ≃+* ℂ, (∃ τ : K ≃ₐ[ℚ] K, τ ≠ 1 ∧ ∀ z : K, σ z = τ z) → O.valuation (σ a) = 1) :
     ∃ (g g' : SquareMatrix D.n ℚ) (l : List (ℂ ≃+* ℂ)), l.length ≤ Module.finrank ℚ K ∧
@@ -142,7 +142,7 @@ theorem hProd5 (idealUnit : Siegel2.F.domainAutomorphismProperties) (gp : hPowDi
       (map_mul σ.mapMatrix _ _).symm.trans ((congrArg _ (scaledProfile_isAut_inverse c.1 a0).2).trans (map_one _))]
     exact (Matrix.map_one _ Rat.cast_zero Rat.cast_one).symm))
   have hProdOne : g' * g' * (g * g) = 1 := by rw [mul_assoc, ← mul_assoc g' g, u, one_mul, u]
-  have q : scaleFactor5.criterion_of_coordinate_denominators D (g * g) = g.map Rat.cast * g.map Rat.cast := (Matrix.ext fun _ _ => ofReal_ratCast _).trans (mm g g)
+  have q : scaleFactor5.ratMatrixToComplex D (g * g) = g.map Rat.cast * g.map Rat.cast := (Matrix.ext fun _ _ => ofReal_ratCast _).trans (mm g g)
   have fx : ∀ x : Vec2 D.n ℝ, (∀ σ, J D y σ *ᵥ permutationTags x = 0) → W.reindexRat (g * g) x = x := fun x h => funext fun i => ofReal_injective
     (congrFun (show permutationTags (W.reindexRat (g * g) x) = permutationTags x from (complexify_mulVec2 _ x).trans ((congrArg (· *ᵥ permutationTags x) q).trans
       (by rw [← mulVec_mulVec, e, perm_apply_eq_of_fixes_torsion h, perm_apply_eq_of_fixes_torsion h]))) i)
@@ -177,14 +177,14 @@ theorem factorial_le_ack (R : ℕ) : R.factorial ≤ A 1 R := R.factorial_le_pow
   (Nat.pow_le_pow_right (by omega) (by omega))).trans (ack_iterate_le R))
 theorem pow_le_of_base_and_exponent_le {d : ℕ} (h : m ≤ R) (h' : d ≤ R) : m ^ d ≤ A 1 R := ((Nat.pow_le_pow_left (by omega) _).trans
   (Nat.pow_le_pow_right (by omega) (by omega))).trans (ack_iterate_le R)
-theorem ratio_scalar_descends (b : ContainsSpecialLinear2 R) (e : A 1 R = m) {t : ℤ} (h : flagWeightsSatisfy R z) (h' : flagWeightsSatisfy R w) (l : |t| ≤ R) : flagWeightsSatisfy m (z + t * w) :=
+theorem ratio_scalar_descends (b : ScaleAtLeast65536 R) (e : A 1 R = m) {t : ℤ} (h : flagWeightsSatisfy R z) (h' : flagWeightsSatisfy R w) (l : |t| ≤ R) : flagWeightsSatisfy m (z + t * w) :=
   have o : 2 ≤ R := le_trans (by norm_num) b
   alg_bound_mono (bounded_add4 (alg_bound_mono h (ground_le_iterated_scale 4 R)) (bounded_mul6 (of_int_cast_abs_le l (one_le_two.trans o)) h' o) (o.trans (ground_le_iterated_scale 4 R)))
     ((iterate_le_A_one_of_large (k := 8) b).trans_eq e)
-theorem factorial_bound_of_height_bound (b : ContainsSpecialLinear2 R) (h : flagWeightsSatisfy R z) : diagonalEqualizer R.factorial 1 z := ⟨(pow_one (R.factorial : ℂ)).symm ▸ (algebraic_height_properties R z h).2.2.2.2.1, fun σ =>
+theorem factorial_bound_of_height_bound (b : ScaleAtLeast65536 R) (h : flagWeightsSatisfy R z) : diagonalEqualizer R.factorial 1 z := ⟨(pow_one (R.factorial : ℂ)).symm ▸ (algebraic_height_properties R z h).2.2.2.2.1, fun σ =>
   (algebraic_height_properties R _ ((algebraic_height_properties R z h).2.2.2.1 σ)).1.trans (by
     rw [pow_one]; exact_mod_cast Nat.lt_factorial_self (le_trans (by norm_num) b))⟩
-theorem height_bound_imaginary_unit (b : ContainsSpecialLinear2 R) : flagWeightsSatisfy R I := ⟨.X ^ 2 + .C 1, Polynomial.X_pow_add_C_ne_zero two_pos 1, Polynomial.natDegree_X_pow_add_C.trans_le
+theorem height_bound_imaginary_unit (b : ScaleAtLeast65536 R) : flagWeightsSatisfy R I := ⟨.X ^ 2 + .C 1, Polynomial.X_pow_add_C_ne_zero two_pos 1, Polynomial.natDegree_X_pow_add_C.trans_le
   (le_trans (by norm_num) b), fun i => by
     have : 65536 ≤ R := b
     rw [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C, abs_le]; split_ifs <;> omega, by simp⟩
@@ -199,7 +199,7 @@ theorem size (s : isBoundedDatum D R) (h : hasBoundedCoords ℝ R y) (k : flagWe
   have h0 : EntrywiseScaledBound2 R.factorial (1 + 1 + 1) (ad D.L ℂ (permutationTags y)) := fun i j => by
     simp only [ad, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_apply]
     exact .sum2 ((Fintype.card_fin _).trans_le n') fun k => (factorial_bound_of_height_bound b (coord_bounded_of_bounded_real h k)).mul (factorial_bound_of_height_bound b (of_int_cast_abs_le (s.2.1.2 k i j) (by omega)))
-  have h1 : EntrywiseScaledBound2 R.factorial 4 (scaling_zero_iff_components D.L (permutationTags y)) := (EntrywiseScaledBound2.smul (factorial_bound_of_height_bound b (height_bound_imaginary_unit b)) h0 :)
+  have h1 : EntrywiseScaledBound2 R.factorial 4 (iSmulAd D.L (permutationTags y)) := (EntrywiseScaledBound2.smul (factorial_bound_of_height_bound b (height_bound_imaginary_unit b)) h0 :)
   have h2 := factorial_bound_of_height_bound b (algebraic_height_properties R _ (of_int_cast_abs_le (c := 2) (by rw [abs_two]; omega) (by omega))).2.2.1
   rw [Int.cast_ofNat] at h2
   have p : EntrywiseScaledBound2 R.factorial 15 (D.bracket2 y) := by rw [upperProj_eq]; exact (EntrywiseScaledBound2.smul h2 ((h1.mul n' h1).sub2 o h1) :)
@@ -221,7 +221,7 @@ theorem size (s : isBoundedDatum D R) (h : hasBoundedCoords ℝ R y) (k : flagWe
     ((Nat.abs_cast _).trans_le (Int.ofNat_le.2 ((Nat.le_mul_self _).trans w))) (t2.trans (by exact_mod_cast w)) (by rw [t1]; push_cast; rfl)
 
 theorem bounded_contracting_stabilizers : ContractingStabilizerReduction := fun idealUnit gp D R y s ⟨c, h⟩ => by
-  have b : ∀ j, ContainsSpecialLinear2 (A j R) := fun j => le_trans s.1 (le_ack_iterate2 j R)
+  have b : ∀ j, ScaleAtLeast65536 (A j R) := fun j => le_trans s.1 (le_ack_iterate2 j R)
   obtain ⟨f, -, ζ, hfSpec, hZetaSpec, hAdjLe, -, hLast⟩ := kerFixedField R {z | flagWeightsSatisfy R z} s.1 fun _ m => m
   obtain ⟨_, _⟩ := is_galois_of_algebraic_alg_closed f (fun z ⟨P, p0, _, _, p⟩ => (IsAlgebraic.extendScalars (R := ℤ) Int.cast_injective ⟨P, p0, p⟩).isIntegral)
     fun z ⟨P, p0, p1, p2, p⟩ w e => ⟨P, p0, p1, p2, (Polynomial.aeval_map_algebraMap ℚ w P).symm.trans
@@ -264,4 +264,4 @@ theorem bounded_contracting_stabilizers : ContractingStabilizerReduction := fun 
   exact ⟨g * g, sz _ (algebraic_height_properties _ _ k).2.2.1 g e, u ▸ sz _ k g' e', n⟩
 end
 
-end PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+end PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions

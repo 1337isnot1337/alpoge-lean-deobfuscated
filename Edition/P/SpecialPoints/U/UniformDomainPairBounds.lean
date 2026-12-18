@@ -13,12 +13,12 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.checkSynthOrder false
 noncomputable section
 namespace PureShimuraBounds2.WeightedTensor.EqualityExpansion
-open PureShimura2 Matrix PureShimura2.hPowDiv2
+open PureShimura2 Matrix PureShimura2.SubdataAndModularForms
 open PureShimura2.W (hasBoundedDenominator)
 
-theorem den {R m n : ℕ} (b : PureShimuraBounds2.ContainsSpecialLinear2 R) {s : Matrix (Fin m) (Fin n) ℚ} (h : (Condition s).p R) : hasBoundedDenominator (A 2 R) s :=
+theorem den {R m n : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R) {s : Matrix (Fin m) (Fin n) ℚ} (h : (Condition s).p R) : hasBoundedDenominator (A 2 R) s :=
   (W.CoordPolynomial.den K.everyAtom.algebraic_height_properties (matrix_bound_iff_entries_height.1 h)).imp fun _ u => ⟨u.1, u.2.1.trans ((K.le_ack_six_of_scale_bound b _).trans (K.P.le_ack_iterate2 1 _)), u.2.2⟩
-theorem domain_pair_le_of_bounded_coords {R : ℕ} (b : PureShimuraBounds2.ContainsSpecialLinear2 R) {D : Datum2} (s : Small2 D.L R) {y v : Vec2 D.n ℝ} (h : hasBoundedCoords ℝ R y) (h' : hasBoundedCoords ℝ R v) : hPolar D y v ≤ A 2 R := by
+theorem domain_pair_le_of_bounded_coords {R : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R) {D : Datum2} (s : Small2 D.L R) {y v : Vec2 D.n ℝ} (h : hasBoundedCoords ℝ R y) (h' : hasBoundedCoords ℝ R v) : hPolar D y v ≤ A 2 R := by
   have : K.BoxRow (K.hFrame7 b) D.L 0 := ⟨s⟩
   have : K.smallCols ℝ (K.hFrame7 b) y 0 := ⟨h⟩
   have : K.smallCols ℝ (K.hFrame7 b) v 0 := ⟨h'⟩

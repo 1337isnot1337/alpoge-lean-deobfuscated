@@ -41,7 +41,7 @@ variable {r : ℕ}
 abbrev denominatorVar : Constraint r := .inl 0
 abbrev numeratorVar : Constraint r := .inl 1
 abbrev beta : Constraint r := .inl 2
-abbrev normalize_with_positions : Constraint r := .inl 3
+abbrev coreVar : Constraint r := .inl 3
 abbrev zeta : Constraint r := .inl 4
 abbrev combined_hypotheses : Constraint r := .inl 5
 abbrev lead : Constraint r := .inl 6
@@ -60,7 +60,7 @@ def weightedFactorProduct : MvPolynomial (Constraint r) R := ∏ j, X (Constrain
 def auxMonomialProduct : MvPolynomial (Constraint r) R := ∏ j, X (Constraint.coordinateSubmodule j) ^ (ex r j - 1)
 
 def constraintPolynomial (K' : ℕ) (G : MvPolynomial (Fin 2) R) (s₀ n₀ M : R) : Fin 5 → MvPolynomial (Constraint r) R :=
-  ![C s₀ ^ r * constraintForm R r G - X Constraint.beta ^ r * X Constraint.normalize_with_positions,
+  ![C s₀ ^ r * constraintForm R r G - X Constraint.beta ^ r * X Constraint.coreVar,
     C n₀ * constraintForm R r G - weightedFactorProduct R r * X Constraint.combined_hypotheses,
     X Constraint.zeta * X Constraint.beta - C s₀,
     X Constraint.lead - X Constraint.denominatorVar ^ K' * auxMonomialProduct R r,
@@ -83,7 +83,7 @@ def stageVanishingOrder (d q s l m κ : ℕ) : ℕ → ℕ
   | 0 => initialVanishingOrder s l m
   | j + 1 => (8 * d) ^ (j + 1) * successorOrderBase q s l m κ
 def binaryWeightBound (q r : ℕ) (τ : Constraint r → ℝ) : ℝ :=
-  max (τ Constraint.denominatorVar) (max (τ Constraint.numeratorVar) ((r * τ Constraint.beta + τ Constraint.normalize_with_positions) / q))
+  max (τ Constraint.denominatorVar) (max (τ Constraint.numeratorVar) ((r * τ Constraint.beta + τ Constraint.coreVar) / q))
 def stageThreshold (d q r s l m κ : ℕ) (τ : Constraint r → ℝ) : ℕ → ℝ
   | 0 => d * ((initialNumeratorDegree q s l m + auxiliaryDegreeAllowance s l m) * binaryWeightBound q r τ - betaWeightDiscount r s l m * τ Constraint.beta)
   | j + 1 => (d * (initialNumeratorDegree q s l m + κ) + (d - 1) * ∑ i ∈ Finset.range (j + 1), (stageVanishingOrder d q s l m κ (i + 1) : ℝ)) *
@@ -120,7 +120,7 @@ def rootAuxiliaryPolynomialExists (q s l m κ : ℕ) : Prop :=
 
 def auxiliaryPolynomialFamilyExists (q s : ℕ) (estimates_of_tangent_lift kf : ℕ → ℕ) : Prop := ∀ l, rootAuxiliaryPolynomialExists q s l (estimates_of_tangent_lift l) (kf l)
 
-section AuxiliaryParameterEstimates
+section WittConstraintFamily
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d r m : ℕ)
 
 abbrev constraintDepth : Constraint r × Fin d → ℕ := fun _ => m + 1
@@ -134,7 +134,7 @@ def constraintNullSubmodule (k : ℕ) (ρ : Fin d → Fin 5 → MvPolynomial (Co
   null (κ := Fin 5 × Fin d) (φ := Unit) p K (m + 1) k (wittRelationFamily3 p K d r m ρ) (fun x => τ x.1) γ
     fun j _ => (∏ i, wittFrobeniusSubstitution p (constraintDepth d r m) K (X (stageFactor r j, i))) ^ g j
 
-end AuxiliaryParameterEstimates
+end WittConstraintFamily
 
 structure WittSplittingData (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d q : ℕ) where
   lead : Fin d → WittVector p K

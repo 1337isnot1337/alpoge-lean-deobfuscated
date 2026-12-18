@@ -72,9 +72,9 @@ theorem ChartFrameData.ScaleParameterBounds.exists_shift_chain_witness (hT : Cha
     · rw [hw, Real.log_inv, abs_neg, abs_of_nonneg (Real.log_nonneg (by linarith : (1 : ℝ) ≤ U))]
       exact h.injective10 v i j hij
   choose finChoice2 binaryEquiv hmf using hfin
-  choose m768693 hInfDist hmi using hinf
+  choose infM hInfDist hmi using hinf
   let finiteData : ∀ l, l ∈ X.S → BranchClassPattern s.β.r R := fun l hl => (false, C.finitePlaceQuadruples l, finChoice2 l hl, binaryEquiv l hl)
-  let infiniteData : InfinitePlace X.F → BranchClassPattern s.β.r R := fun v => (true, C.infinitePlaceQuadruples v, m768693 v, hInfDist v)
+  let infiniteData : InfinitePlace X.F → BranchClassPattern s.β.r R := fun v => (true, C.infinitePlaceQuadruples v, infM v, hInfDist v)
   let τ : ChartPairPattern s R := (a, {p | ∃ l ∉ X.S, C.pair l = p},
     {f | (∃ l, ∃ hl : l ∈ X.S, finiteData l hl = f) ∨ ∃ v, infiniteData v = f})
   have hτ : τ.HasNondegenerateShiftChains root := by

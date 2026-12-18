@@ -62,7 +62,7 @@ theorem aut_conjugate_map_of_torsion (h : ThetaCoordinateProperties e Λ f) {T :
     {σ : RingAut ℂ} (hσ : ∀ x, σ (e x) = e (g x)) (k : ∀ w (n : ℕ), n ≠ 0 → n • w ∈ Λ →
       ∃ z, IsAutConjugate f σ z w ∧ IsAutConjugate f σ (T z) (T w)) {z w : E} (a : IsAutConjugate f σ z w) :
     IsAutConjugate f σ (T z) (T w) := by
-  obtain ⟨p, d, -, p1, p2⟩ := (h.additionLawsExistIff h (J := Unit) (T.comp (ContinuousLinearMap.proj ()))
+  obtain ⟨p, d, -, p1, p2⟩ := (h.hasMultihomogeneousRepresentation_comp_linear h (J := Unit) (T.comp (ContinuousLinearMap.proj ()))
     fun z hz => hT _ (hz ())).congr (β := ℂˣ × E) (x' := fun b _ => (b.1 : ℂ) • f b.2)
     (y' := fun b => f (T b.2)) (fun b => ⟨fun _ => b.2, fun _ => ⟨b.1, b.1.ne_zero, rfl⟩, 1,
       (one_smul _ _).symm⟩) (1, z)

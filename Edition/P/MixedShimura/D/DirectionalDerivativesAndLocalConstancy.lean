@@ -13,7 +13,7 @@ open Filter Topology Polynomial
 
 variable {d : Type} [Fintype d] {K : Subfield ℂ} {a : d → ℂ}
 
-def eigenvalue_integral_of_conj (K : Subfield ℂ) (a : d → ℂ) : Subfield ℂ where
+def algebraicGermEvalSubfield (K : Subfield ℂ) (a : d → ℂ) : Subfield ℂ where
   toSubring := (algebraicGermRing K a).map (Pi.evalRingHom (fun _ => ℂ) a)
   inv_mem' := by
     rintro _ ⟨ψ, h, rfl⟩
@@ -21,9 +21,9 @@ def eigenvalue_integral_of_conj (K : Subfield ℂ) (a : d → ℂ) : Subfield �
     · exact ⟨0, (algebraicGermRing K a).zero_mem, by simp [h0]⟩
     · exact ⟨_, inv_mem6 h h0, rfl⟩
 
-theorem dual_apply_sum_mul_eval {ι : Type} (s : Finset ι) (l : Module.Dual (eigenvalue_integral_of_conj K a) ℂ) (c : ι → ℂ) (f : ι → (d → ℂ) → ℂ)
+theorem dual_apply_sum_mul_eval {ι : Type} (s : Finset ι) (l : Module.Dual (algebraicGermEvalSubfield K a) ℂ) (c : ι → ℂ) (f : ι → (d → ℂ) → ℂ)
     (hf : ∀ i, f i ∈ algebraicGermRing K a) : (l (∑ i ∈ s, c i * f i a) : ℂ) = ∑ i ∈ s, (l (c i) : ℂ) * f i a := by
-  have : ∀ i, c i * f i a = (⟨f i a, f i, hf i, rfl⟩ : eigenvalue_integral_of_conj K a) • c i := fun i => mul_comm _ _
+  have : ∀ i, c i * f i a = (⟨f i a, f i, hf i, rfl⟩ : algebraicGermEvalSubfield K a) • c i := fun i => mul_comm _ _
   simp only [this, map_sum, map_smul, smul_eq_mul]
   push_cast
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
@@ -178,7 +178,7 @@ theorem locally_constant_of_deriv_vanish (ha : AlgebraicIndependent K a) (hξ : 
   by_cases hα : α ∈ q.support
   swap
   · exact MvPolynomial.notMem_support_iff.1 hα
-  refine (Module.forall_dual_apply_eq_zero_iff (eigenvalue_integral_of_conj K a) _).1 fun l => ?_
+  refine (Module.forall_dual_apply_eq_zero_iff (algebraicGermEvalSubfield K a) _).1 fun l => ?_
   choose μ hμ hSumEq11 using fun β => (l (q.coeff β)).2
   have hMuEval : ∀ β, μ β a = l (q.coeff β) := hSumEq11
   refine Subtype.ext ((hMuEval α).symm.trans (coeff_zero_of_all_deriv_relations ha hξ hC m hm ?_ q.support μ hμ (fun I => ?_) α hα))
@@ -195,7 +195,7 @@ theorem exists_local_algebraic_matrix_basis {n : Type} [Fintype n] (ha : Algebra
       ∀ i k, μ i k ∈ algebraicGermRing K a := by
   obtain ⟨t, -, -, t1, t2⟩ := exists_linearIndepOn_extension (linearIndepOn_empty ℂ fun i => ω i a) (Set.subset_univ _)
   lift t to Finset d using t.toFinite
-  obtain ⟨l, hl⟩ := Module.Projective.exists_dual_eq_one (eigenvalue_integral_of_conj K a) (one_ne_zero (α := ℂ))
+  obtain ⟨l, hl⟩ := Module.Projective.exists_dual_eq_one (algebraicGermEvalSubfield K a) (one_ne_zero (α := ℂ))
   have : ∀ i, ∃ c : t → ℂ, ∑ k, c k • ω k.1 a = ω i a := fun i => by
     refine (Submodule.mem_span_range_iff_exists_fun ℂ).1 ?_
     have := t1 ⟨i, trivial, rfl⟩

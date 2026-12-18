@@ -1,7 +1,7 @@
 /- Reading edition
-Derives the smooth affine chart statement from a hyperbolic logarithmic input by
-enumerating a finite generating set and normalizing coordinates against each nonzero
-generator.
+Builds a list of homogeneous coordinates by deleting zero from the finite
+generators and adjoining 1 at the front. The model hypothesis applied
+to the constant polynomial 1 of degree zero gives smooth affine charts.
 -/
 
 import P.UniformPoints.S.SmoothAffineChartsStatement
@@ -20,5 +20,5 @@ theorem smooth_charts_of_hyperbolic_log (h : ArithmeticCore.Hyperbolic2.Log2.Exi
         exact IntermediateField.zero_mem _
       · exact IntermediateField.subset_adjoin _ _ ⟨(e.symm ⟨a, Finset.mem_erase.2 ⟨z, ha⟩⟩).succ, by simp⟩))⟩
     n 1 0 (fun _ => 1) ⟨s, tb⟩ (fun _ => MvPolynomial.isHomogeneous_one _ _) ⟨0, by simp⟩
-  exact ⟨Y.M, Y.x, Y.x_zero, Y.auxProof, fun b => ⟨Y.x_ne b, (hY b).1⟩⟩
+  exact ⟨Y.M, Y.x, Y.x_zero, Y.coordinatesGenerateField, fun b => ⟨Y.x_ne b, (hY b).1⟩⟩
 end UniformPoints2

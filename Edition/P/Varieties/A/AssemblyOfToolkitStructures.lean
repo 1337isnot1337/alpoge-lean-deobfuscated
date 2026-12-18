@@ -137,7 +137,7 @@ theorem height_constants_input : EffectiveFormIngredients where
   initialDescent := uniform_bound_of_computable_search
   recursiveDescent := counting_bound_of_complete
   combineDescent := exists_bounded_extension_level
-  derive2 := counting_bound_of_inputs
+  derive2 := controlledApproxBound_of_integralModelCertificates
   descentAux := transformed_form_size_bounds
   descentConclusion := exists_small_transform_of_height
   combineAuxiliaryBounds := exists_bounded_denominator_transform

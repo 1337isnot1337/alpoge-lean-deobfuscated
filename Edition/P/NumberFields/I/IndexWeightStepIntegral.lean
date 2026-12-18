@@ -11,7 +11,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace GenericFiberDegreeSum
 
@@ -21,18 +21,18 @@ theorem mem_unit_interval_iff_ceil_eq {R j : ℕ} {a : ℝ} : a ∈ Set.Ioc ((R 
   rfl
 
 theorem generic_fiber_index_eq_indicator_sum (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : A.F × A.F} (hp : E.IsAdapted p) (a : ℝ) :
-    A.indexWeight ((E.eval2 p).step a) = ∑ j ∈ Finset.range (2 * E.degree2),
-      (Set.Ioc ((E.degree2 : ℝ) - j - 1) (E.degree2 - j)).indicator
-        (fun _ => A.indexWeight ((E.product_le_sections (j + 1)).map (evalRow p (j + 1)))) a := by
+    A.indexWeight ((E.eval2 p).step a) = ∑ j ∈ Finset.range (2 * E.totalRadius),
+      (Set.Ioc ((E.totalRadius : ℝ) - j - 1) (E.totalRadius - j)).indicator
+        (fun _ => A.indexWeight ((E.sectionSpace (j + 1)).map (evalRow p (j + 1)))) a := by
   rw [E.eval_step_eq_map hp]
   simp only [Set.indicator_apply, mem_unit_interval_iff_ceil_eq]
-  have hidx : E.stepIndex a = ((E.degree2 : ℤ) - ⌈a⌉ + 1).toNat := rfl
+  have hidx : E.stepIndex a = ((E.totalRadius : ℤ) - ⌈a⌉ + 1).toNat := rfl
   generalize E.stepIndex a = e at hidx ⊢
-  by_cases h1 : (E.degree2 : ℤ) < ⌈a⌉
+  by_cases h1 : (E.totalRadius : ℤ) < ⌈a⌉
   · obtain rfl : e = 0 := by omega
-    rw [Finset.sum_eq_zero fun j _ => ite_eq_right (by omega), SubmoduleModel.Sub.eq_of_isEmpty (E.product_le_sections 0) ⊥, SubmoduleModel.Sub.map_bot2,
+    rw [Finset.sum_eq_zero fun j _ => ite_eq_right (by omega), SubmoduleModel.Sub.eq_of_isEmpty (E.sectionSpace 0) ⊥, SubmoduleModel.Sub.map_bot2,
       A.deg_bot]
-  by_cases h2 : ⌈a⌉ ≤ -(E.degree2 : ℤ)
+  by_cases h2 : ⌈a⌉ ≤ -(E.totalRadius : ℤ)
   · rw [Finset.sum_eq_zero fun j hj => ite_eq_right (by simp at hj; omega), E.eval_sections_eq_top hp (by omega), A.deg_top]
   · obtain ⟨j, rfl⟩ : ∃ j, e = j + 1 := ⟨e - 1, by omega⟩
     rw [Finset.sum_eq_single_of_mem j (by simp; omega) fun i _ hi => ite_eq_right (by omega), ite_eq_left (by omega)]

@@ -8,7 +8,7 @@ import P.NumberFields.I.IndependentLiftCrossLevelCompatibilityPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace CrossLevelGradingReduction
@@ -71,7 +71,7 @@ theorem cross_level_gradings_of_renaming : CrossLevelGradingReduction := by
     PrimeCoordinates.Renaming.rename_eq_of_disjoint hConj hDisjoint.symm (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
   obtain ⟨N, hN, hNDist, hdn⟩ := hξ.1.2 ι boolCoordEmbedding true (fun k => if k = true then 1 else 0) (by simp)
   rw [update_basis_coord_form_eq_pair_zero] at hN
-  have hM := hOrderBound p W (m + 1) (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ _ true N h (nondegenerate_basis_coord_form_pair ι)
+  have hM := hOrderBound p W (m + 1) (S.primePowerCombination (indicatorWeight U) (m + 1)) ξ _ true N h (nondegenerate_basis_coord_form_pair ι)
     (fun a => (S.scheme_tensor_admissible ok.pf ok.le).hEquivariant _ a h (nondegenerate_basis_coord_form_pair ι)) (fun w a hw => hξ.2.hEquivariant _ w a h (nondegenerate_basis_coord_form_pair ι) hw) hN
   have heq : (fun α => PrimeCoordinates.rename2 h (shearedPair (coordForm ι (basisVector 0 : LevelVector p m)) X 0 α)) = shearedPair targetVar X 0 := by
     funext b ω
@@ -100,7 +100,7 @@ theorem cross_level_gradings_of_renaming : CrossLevelGradingReduction := by
     PrimeCoordinates.Renaming.rename_eq_of_disjoint hConjLift hDisjointPair.symm (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
   obtain ⟨N', hN', hNDistFalse, hdnFalse⟩ := hXi.1.2 ι boolCoordEmbedding false (fun k => if k = false then 1 else 0) (by simp)
   rw [update_basis_coord_form_eq_pair_zero] at hN'
-  have hM' := hOrderBound p W (o + 1) (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) hCombined _ false N' h' (nondegenerate_basis_coord_form_pair ι)
+  have hM' := hOrderBound p W (o + 1) (S.primePowerCombination (indicatorWeight U) (o + 1)) hCombined _ false N' h' (nondegenerate_basis_coord_form_pair ι)
     (fun a => (S.scheme_tensor_admissible ok.pf ok.le).hEquivariant _ a h' (nondegenerate_basis_coord_form_pair ι))
     (fun w a hw => hXi.2.hEquivariant _ w a h' (nondegenerate_basis_coord_form_pair ι) hw) hN'
   have heq' : (fun α => PrimeCoordinates.rename2 h' (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0 α)) =

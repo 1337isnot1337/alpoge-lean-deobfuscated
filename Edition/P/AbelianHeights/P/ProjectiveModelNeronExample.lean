@@ -47,8 +47,8 @@ theorem abelianProd {K : Type} [Field K] {A B : AbelianVariety2 K} {modelA : Imp
   have := modelB.smooth
   have := modelA.separated
   have := modelB.separated
-  have := modelA.algInst2
-  have := modelB.algInst2
+  have := modelA.homQuasiCompact
+  have := modelB.homQuasiCompact
   have hSquareA : A.toOver.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)) = modelA.generic2 ≫ modelA.hom :=
     modelA.isPullback.w.symm
   have hSquareB : B.toOver.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)) = modelB.generic2 ≫ modelB.hom :=
@@ -67,7 +67,7 @@ theorem abelianProd {K : Type} [Field K] {A B : AbelianVariety2 K} {modelA : Imp
            hom := pullback.fst modelA.hom modelB.hom ≫ modelA.hom
            smooth := inferInstance
            separated := inferInstance
-           algInst2 := inferInstance
+           homQuasiCompact := inferInstance
            generic2 := pullback.map _ _ _ _ modelA.generic2 modelB.generic2 _ hSquareA hSquareB
            isPullback := top.paste_vert modelA.isPullback }, hExtA.abelianProd pB⟩
 
@@ -85,9 +85,9 @@ theorem neron_models_exist : neronModelsExist := by
     | zero => exact ⟨_, pointSmoothModel _ _, AbelianVarietyProducts.dim_trivial_abelian, extends_id⟩
     | succ n ih =>
       obtain ⟨A, 𝒩, d, h⟩ := ih
-      obtain ⟨family2, h'⟩ := abelianProd (B := ⟨E.X, E.grp, E.proper, E.integral⟩) (modelB := ⟨M.space.left, M.space.hom, hMSpec,
+      obtain ⟨productModel, h'⟩ := abelianProd (B := ⟨E.X, E.grp, E.proper, E.integral⟩) (modelB := ⟨M.space.left, M.space.hom, hMSpec,
         inferInstance, inferInstance, j, pb⟩) h (projective_model_extends (a := cbrt28Int) hΔ M)
-      exact ⟨_, family2, (AbelianVarietyProducts.dim_abelianProd _ _).trans (congrArg₂ (· + ·) d dim), h'⟩
+      exact ⟨_, productModel, (AbelianVarietyProducts.dim_abelianProd _ _).trans (congrArg₂ (· + ·) d dim), h'⟩
   refine ⟨CubicField28, inferInstance, A, d, fun L _ _ a => ?_⟩
   obtain ⟨ψ, hψ⟩ := GoodReductionBaseChange.exists_functionField_compositum a A
   exact ⟨_, ψ, GoodReductionBaseChange.baseChangeSmoothModel a 𝒩, hψ, h.lift_through_pullback (.of_hasPullback 𝒩.hom (Spec.map (CommRingCat.ofHom

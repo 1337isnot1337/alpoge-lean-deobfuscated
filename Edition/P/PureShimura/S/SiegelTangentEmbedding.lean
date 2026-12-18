@@ -118,7 +118,7 @@ theorem termModel.sym : ∃ S : Submodule ℂ (CoordinateFamily g), (∀ s, s �
   obtain ⟨s1, -, s2, -⟩ := a2 _ ((Siegel2.block_lie_products_holds g _).2.1 _ (scaleFilter Siegel2.local_uniformization (base_point_corresponds c Siegel2.complex_structure_properties))).1
   exact ⟨_, fun s => (s1 s).trans ⟨And.left, fun u => ⟨u, y _ (a1 s u).1⟩⟩,
     s2.trans (right_independent_of_basis_change Siegel2.complex_structure_properties Siegel2.local_uniformization g _ 0 _ _ c D.mem).2.2.1.symm⟩
-theorem termModel.left_supplement_of_base : ∃ (F : CoordinateFamily g → Frame2 D.L D.y₀) (p q : ℕ), 0 < p ∧ 0 < q ∧ (∀ i j, ∃ (φ : MatrixFamily g ℂ →ₗ[ℂ] ℂ) (s : CoordinateFamily g), ∀ τ,
+theorem termModel.exists_equivariant_adapted_frame : ∃ (F : CoordinateFamily g → Frame2 D.L D.y₀) (p q : ℕ), 0 < p ∧ 0 < q ∧ (∀ i j, ∃ (φ : MatrixFamily g ℂ →ₗ[ℂ] ℂ) (s : CoordinateFamily g), ∀ τ,
     F τ i j = φ (periodLinearMap τ s)) ∧ ∀ τ ∈ siegelProof g, IsAdaptedFrame2 D.L D.y₀ (π τ) (F τ) ∧ ∀ (β : SubFamily g) (γ : IntGL D.n), AuxiliaryBounds b β.1 γ.1 →
       ∃ u : Matrix _ _ ℂ, domainActionMatrix D γ * of (F τ) = of (F (Siegel2.act2 β.1 τ)) * u ∧ u.det ^ p = (den β.1 τ).det ^ q := by
   obtain ⟨S, s, hFinrank⟩ := h.sym
@@ -150,7 +150,7 @@ theorem termModel.left_supplement_of_base : ∃ (F : CoordinateFamily g → Fram
   refine ⟨fun τ i j => l (periodLinearMap τ (B j)) i, p, q, p0, q0, fun i j => ⟨LinearMap.proj i ∘ₗ l, B j, fun _ => rfl⟩, fun τ t =>
     ⟨⟨h.bij.1 t, hInjective fun x => smul_right_injective _ (two_ne_zero (α := ℂ)) ?_, ?_⟩, fun β γ a =>
       ⟨LinearMap.toMatrix B B (cg (den β.1 τ)), hInjective fun x => evaluation_eq_and_mem_of_height_bounds (w := β.1.map (Int.castRingHom ℂ)) (w' := β⁻¹.1.map (Int.castRingHom ℂ))
-        (by rw [← Matrix.map_mul, Siegel2.hMulBound6.symplectic_val_mul_inv]; exact map_one (Int.castRingHom ℂ).mapMatrix) ?_,
+        (by rw [← Matrix.map_mul, Siegel2.CongruenceAndGaloisLifting.symplectic_val_mul_inv]; exact map_one (Int.castRingHom ℂ).mapMatrix) ?_,
         by rw [LinearMap.det_toMatrix, hDetPow _ (((Siegel2.gram_bounds g).2.1 β).2 τ t).1]⟩⟩⟩
   · have e : toC (Siegel2.hcLe2 τ) = (2 : ℂ) • taggedConsistencyRows ℂ b fun i => π τ i := by
       rw [h.hcLe2 τ t, ← map_smul, ← map_smul]
@@ -194,7 +194,7 @@ theorem termModel.hFinMod (fr : LocalStructureStatement) (coordForm : HermitianT
     refine ⟨C', n', fun y m₀ => le_trans ?_ ((le_abs_self _).trans (p' y m₀))⟩
     obtain ⟨τ, m, rfl⟩ := h.bij.2.2 m₀
     have := (le_abs_self _).trans (p τ m)
-    rw [Siegel4.ThetaZerosAsModularZeros.encoding_of_combined_input, h.hcLe2 τ m] at this
+    rw [Siegel4.ThetaZerosAsModularZeros.growthWeight, h.hcLe2 τ m] at this
     beta_reduce
     rw [ht τ m]
     exact this
@@ -209,7 +209,7 @@ theorem termModel.wt (fr : LocalStructureStatement) (coordForm : HermitianTransf
     ∀ i, deriv (fun s => D.co D.y₀ (y s) i) 0 = 0) ∧ ∃ H ∈ HasLocalProductExpansion.hFinMod D, ∃ p q : ℕ, 0 < p ∧ 0 < q ∧ ∀ τ ∈ siegelProof g, H (π τ) ≠ 0 ∧
       ∀ (β : SubFamily g) (γ : IntGL D.n), AuxiliaryBounds b β.1 γ.1 →
         H (π (Siegel2.act2 β.1 τ)) ^ p * (den β.1 τ).det ^ q = D.idx5 (domainActionMatrix D γ) (π τ) ^ p * H (π τ) ^ p := by
-  obtain ⟨F, p, q, p0, q0, f1, f2⟩ := h.left_supplement_of_base
+  obtain ⟨F, p, q, p0, q0, f1, f2⟩ := h.exists_equivariant_adapted_frame
   obtain ⟨B, T, d, _, -, hAnalytic2, ⟨E, e⟩, k⟩ := fr D
   choose φ s f1 using f1
   have k' := fun τ m => (k _ (h.bij.1 m)).2.2.2.2.2 _ (f2 τ m).1
@@ -235,7 +235,7 @@ theorem termModel.wt (fr : LocalStructureStatement) (coordForm : HermitianTransf
   · obtain ⟨u, u1, hUSpec⟩ := (f2 τ m).2 β γ a
     obtain ⟨w, -, hWidthBound, hTwoDistLe⟩ := (k' τ m).2
     beta_reduce
-    rw [ht τ m, ht _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms Siegel2.gram_bounds β m), ← hUSpec, ← mul_pow, ← mul_pow, hTwoDistLe, ← (k _ (h.bij.1 m)).2.2.2.2.1, e,
+    rw [ht τ m, ht _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms Siegel2.gram_bounds β m), ← hUSpec, ← mul_pow, ← mul_pow, hTwoDistLe, ← (k _ (h.bij.1 m)).2.2.2.2.1, e,
       show d (domainActionMatrix D γ * parameterFiber D B (π τ) :) = (E * (domainActionMatrix D γ * parameterFiber D B (π τ))).det from e _, ← det_mul, ← det_mul]
     exact congrArg (fun M => det M ^ p) ((Matrix.mul_assoc _ _ _).trans ((congrArg (E * ·) (u1.symm.trans
       (by rw [hWidthBound]; exact (Matrix.mul_assoc _ _ _).symm : _ = domainActionMatrix D γ * parameterFiber D B (π τ) * w))).trans (Matrix.mul_assoc _ _ _).symm))

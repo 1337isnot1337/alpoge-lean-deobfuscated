@@ -1,20 +1,20 @@
 /- Reading edition
-Compares the cutoff sum at a scale with the interval first-moment sum, giving two-sided
-bounds in terms of the squared ceiling power of the scale.
+For L = ceilLogPow W.gridExponent W.scale, prove L²/3 ≤ quadraticScaleSum ≤ intervalFirstMomentSum
+≤ 2L²/5 and intervalFirstMomentSum ≤ (1 + 3/W.logScale²) · quadraticScaleSum.
 -/
 
 import P.ExplicitBounds.E.ExplicitScaleAndFrameErrorData
 
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 def CutoffSumComparison : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleFrameData d n),
-  ((ceilLogPow W.exponent3 W.scale : ℕ) : ℝ) ^ 2 / 3 ≤ ackermannBound2 W.scale W.sizeSet ∧
-  ackermannBound2 W.scale W.sizeSet ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet ∧
-  CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet ≤ (1 + 3 / W.logScale ^ 2) * ackermannBound2 W.scale W.sizeSet ∧
+  ((ceilLogPow W.gridExponent W.scale : ℕ) : ℝ) ^ 2 / 3 ≤ quadraticScaleSum W.scale W.sizeSet ∧
+  quadraticScaleSum W.scale W.sizeSet ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet ∧
+  CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet ≤ (1 + 3 / W.logScale ^ 2) * quadraticScaleSum W.scale W.sizeSet ∧
   CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet ≤
-    2 / 5 * ((ceilLogPow W.exponent3 W.scale : ℕ) : ℝ) ^ 2
+    2 / 5 * ((ceilLogPow W.gridExponent W.scale : ℕ) : ℝ) ^ 2
 
 private theorem small_eta_poly_le {η : ℝ} (h₀ : 0 ≤ η) (h₁ : η ≤ 1 / 400) :
     (1 + η) ^ 2 * (3 / 8 + 3 * η) ≤ 2 / 5 := by
@@ -25,11 +25,11 @@ theorem cutoff_sum_comparison : CutoffSumComparison := by
   have ht : (20 : ℝ) ≤ W.logScale := by
     have := W.hLogLarge.htLarge.2.1
     exact le_of_add_le_of_nonneg_right this (by positivity)
-  have hb : W.exponent3 ≠ 0 := by have := W.hLogLarge.hbLarge; omega
+  have hb : W.gridExponent ≠ 0 := by have := W.hLogLarge.hbLarge; omega
   set t := W.logScale
-  set L := t ^ W.exponent3
+  set L := t ^ W.gridExponent
   set η := etaOfScale W.scale
-  set lam := ((ceilLogPow W.exponent3 W.scale : ℕ) : ℝ)
+  set lam := ((ceilLogPow W.gridExponent W.scale : ℕ) : ℝ)
   have hη : η = (t ^ 2)⁻¹ := inv_pow _ _
   have hEtaPos : 0 < η := by rw [hη]; positivity
   have hη₁ : η ≤ 1 / 400 := by
@@ -41,9 +41,9 @@ theorem cutoff_sum_comparison : CutoffSumComparison := by
     hEtaPos (by linarith) (by linarith)
   have hX := CoordinateModels.FrameApproximation.second_window_moment_bounds (Λ := W.sizeSet) hEtaPos (by linarith)
     fun l hl => by linarith [(hmem l hl).1]
-  change |ackermannBound2 W.scale W.sizeSet - _| ≤ _ at hs
-  change ackermannBound2 W.scale W.sizeSet ≤ _ ∧ _ ≤ (1 + η) ^ 2 * ackermannBound2 W.scale W.sizeSet at hX
-  set K := ackermannBound2 W.scale W.sizeSet
+  change |quadraticScaleSum W.scale W.sizeSet - _| ≤ _ at hs
+  change quadraticScaleSum W.scale W.sizeSet ≤ _ ∧ _ ≤ (1 + η) ^ 2 * quadraticScaleSum W.scale W.sizeSet at hX
+  set K := quadraticScaleSum W.scale W.sizeSet
   set X := CoordinateModels.intervalFirstMomentSum η W.sizeSet
   obtain ⟨hs₁, hs₂⟩ := abs_le.mp hs
   have hLLeLam : L ≤ lam := log_pow_le_ceil

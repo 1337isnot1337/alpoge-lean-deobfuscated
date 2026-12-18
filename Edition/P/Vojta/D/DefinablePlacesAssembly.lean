@@ -22,7 +22,7 @@ theorem definable_places_holds : DefinablePlacesStatement := by
     · exact dl.and (kl.eq (hc.pull ρ) (hφ.pull ρ) (kl.el (hc.pull ρ) (hShiftChain8.comp ρ.components2) ha))
         (dl.subst (R := fun π x y => (Q (ρ.par π) (ρ.pt x)).OrderAtLeast3 1
           ((C (ρ.par π) (ρ.pt x)).rationalEval (e (ρ.par π) + (n (ρ.par π) + 1) ^ 2) y))
-          (UniformlyDefinable.pull hQ ((ρ.liftWithNat (hShiftChain8.comp ρ.components2)).discriminant_estimates_le_bound fun _ => Bool × ℕ × ℕ)) ha)
+          (UniformlyDefinable.pull hQ ((ρ.liftWithNat (hShiftChain8.comp ρ.components2)).adjoinCoordinates fun _ => Bool × ℕ × ℕ)) ha)
     · obtain ⟨y, hy⟩ := (rep (C π x) (n π) (hn π x)).2 (φ π x) _ (Nat.add_le_add_right (he π x) _)
       exact ⟨y, hy, hy ▸ h⟩
   · intro Γ C W R hc hW hR
@@ -34,7 +34,7 @@ theorem definable_places_holds : DefinablePlacesStatement := by
     refine UniformlyDefinable.congr (dl.existsFiber (Y := liftedPlaceFamily Γ C W) (W := placeCoefficientIndex Γ W) (r := prob Γ C W _) (h := h)
       (R := fun π x a => R π x (ULift.down a)) ?_ ?_)
       fun π x => ⟨fun ⟨Q, hQ⟩ => ⟨⟨Q⟩, hQ⟩, fun ⟨a, ha⟩ => ⟨_, ha⟩⟩
-    · refine UniformlyDefinable.congr (Γ := Γ.discriminant_estimates_le_bound (placeCoefficientIndex Γ W)) (R := fun π x => ∀ w : W π, ∃ P : Place5 ℂ (C π x.1).K, ∀ Q,
+    · refine UniformlyDefinable.congr (Γ := Γ.adjoinCoordinates (placeCoefficientIndex Γ W)) (R := fun π x => ∀ w : W π, ∃ P : Place5 ℂ (C π x.1).K, ∀ Q,
           Q.OrderAtLeast3 1 ((C π x.1).rationalEval (rationalTestDegree (g π) (n π)) fun m => x.2 (w, m)) ↔ Q = P)
         (dl.forallIndex hW fun Γ' ρ j => ?_) fun π x => ⟨fun ⟨a, ha⟩ w => ⟨_, ha w⟩, fun hx => ?_⟩
       · exact definable_unique_zero_place L dl auxL fd rep rel kl ((hc.pull (Hom.adjoinProj Γ _)).pull ρ)

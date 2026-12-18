@@ -1,7 +1,7 @@
 /- Reading edition
-Analyses a derivation obeying the Witt recursion on one copy of variables, showing by
-triangular induction that its kernel has vanishing partial derivatives in that copy, so
-such polynomials are reducible over perfect fields.
+In characteristic p, triangular induction shows a derivation with D(X(i,0)) = 1, the
+Witt recursion on copy i, and D(X v) = 0 off copy i forces pderiv (i,j) F = 0 on ker
+D. Over a perfect field, all pderiv v F = 0 yields F = G^p, hence not irreducible.
 -/
 
 module
@@ -32,34 +32,34 @@ theorem derivation_mem_supported {σ : Type*} {δ : Derivation k (MvPolynomial �
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     exact Subalgebra.add_mem _ (Subalgebra.mul_mem _ hx' hy) (Subalgebra.mul_mem _ hy' hx)
 
-def level2 (i : Fin n) (j : ℕ) : Set (V n) := {v | v.1 ≠ i ∨ v.2 < j}
+def lowerSet (i : Fin n) (j : ℕ) : Set (V n) := {v | v.1 ≠ i ∨ v.2 < j}
 
-def IsFreeOfCopy (i : Fin n) (f : MvPolynomial (V n) k) : Prop := ∀ l, pderiv (i, l) f = 0
+def PderivZeroOnCopy (i : Fin n) (f : MvPolynomial (V n) k) : Prop := ∀ l, pderiv (i, l) f = 0
 
 theorem supported_lowerSet_mono {i : Fin n} {j j' : ℕ} (h : j ≤ j') :
-    supported k (level2 i j) ≤ supported k (level2 i j') :=
+    supported k (lowerSet i j) ≤ supported k (lowerSet i j') :=
   supported_mono fun v hWitness => by
     rcases hWitness with h1 | h1
     · exact Or.inl h1
     · exact Or.inr (by omega)
 
 theorem X_mem_lowerSet_of_lt {i : Fin n} {l j : ℕ} (h : l < j) :
-    (X (i, l) : MvPolynomial (V n) k) ∈ supported k (level2 i j) :=
+    (X (i, l) : MvPolynomial (V n) k) ∈ supported k (lowerSet i j) :=
   X_mem_supported.mpr (Or.inr h)
 
-theorem pderiv_eq_zero_of_lowerSet {i : Fin n} {j l : ℕ} {f : MvPolynomial (V n) k} (hf : f ∈ supported k (level2 i j))
+theorem pderiv_eq_zero_of_lowerSet {i : Fin n} {j l : ℕ} {f : MvPolynomial (V n) k} (hf : f ∈ supported k (lowerSet i j))
     (hl : j ≤ l) : pderiv (i, l) f = 0 := by
-  have := derivation_eqOn_supported (D₁ := pderiv (i, l)) (D₂ := 0) (s := level2 i j)
+  have := derivation_eqOn_supported (D₁ := pderiv (i, l)) (D₂ := 0) (s := lowerSet i j)
     (fun u hu => by
       have hu' : u ≠ (i, l) := by
         rintro rfl
-        simp [level2] at hu
+        simp [lowerSet] at hu
         omega
       simp [pderiv_X, hu']) hf
   simpa using this
 
 theorem pderiv_mem_lowerSet {i : Fin n} {j : ℕ} (l : ℕ) {f : MvPolynomial (V n) k}
-    (hf : f ∈ supported k (level2 i j)) : pderiv (i, l) f ∈ supported k (level2 i j) :=
+    (hf : f ∈ supported k (lowerSet i j)) : pderiv (i, l) f ∈ supported k (lowerSet i j) :=
   derivation_mem_supported (fun u _ => by
     rw [pderiv_X, Pi.single_apply]
     split_ifs
@@ -81,7 +81,7 @@ theorem derivation_X_recursion (hrec : ∀ j, 1 ≤ j → ∑ l ∈ Finset.range
 theorem derivation_X_mem_lowerSet (h0 : D (X (i, 0)) = 1)
     (hrec : ∀ j, 1 ≤ j → ∑ l ∈ Finset.range (j + 1),
       (X (i, l) : MvPolynomial (V n) k) ^ (p ^ (j - l) - 1) * D (X (i, l)) = 0)
-    (j : ℕ) : D (X (i, j)) ∈ supported k (level2 i j) := by
+    (j : ℕ) : D (X (i, j)) ∈ supported k (lowerSet i j) := by
   induction j using Nat.strong_induction_on with
   | _ j ih =>
     rcases Nat.eq_zero_or_pos j with rfl | hj
@@ -94,8 +94,8 @@ theorem derivation_X_mem_lowerSet (h0 : D (X (i, 0)) = 1)
 theorem derivation_X_succ_eq (h0 : D (X (i, 0)) = 1)
     (hrec : ∀ j, 1 ≤ j → ∑ l ∈ Finset.range (j + 1),
       (X (i, l) : MvPolynomial (V n) k) ^ (p ^ (j - l) - 1) * D (X (i, l)) = 0)
-    (j : ℕ) : ∃ hLowerPos ∈ supported k (level2 i j),
-      D (X (i, j + 1)) = -((X (i, j) : MvPolynomial (V n) k) ^ (p - 1) * D (X (i, j))) + hLowerPos := by
+    (j : ℕ) : ∃ lowerTerm ∈ supported k (lowerSet i j),
+      D (X (i, j + 1)) = -((X (i, j) : MvPolynomial (V n) k) ^ (p - 1) * D (X (i, j))) + lowerTerm := by
   refine ⟨-∑ l ∈ Finset.range j,
     (X (i, l) : MvPolynomial (V n) k) ^ (p ^ (j + 1 - l) - 1) * D (X (i, l)), ?_, ?_⟩
   · refine Subalgebra.neg_mem _ (Subalgebra.sum_mem _ fun l hl => ?_)
@@ -106,19 +106,19 @@ theorem derivation_X_succ_eq (h0 : D (X (i, 0)) = 1)
       pow_one]
     ring
 
-theorem D_mem_eliminationSpace (hNonzero : ∀ v : V n, v.1 ≠ i → D (X v) = 0) (h0 : D (X (i, 0)) = 1)
+theorem D_mem_supported_lowerSet (hOtherZero : ∀ v : V n, v.1 ≠ i → D (X v) = 0) (h0 : D (X (i, 0)) = 1)
     (hrec : ∀ j, 1 ≤ j → ∑ l ∈ Finset.range (j + 1),
       (X (i, l) : MvPolynomial (V n) k) ^ (p ^ (j - l) - 1) * D (X (i, l)) = 0)
-    {j : ℕ} {f : MvPolynomial (V n) k} (hf : f ∈ supported k (level2 i j)) :
-    D f ∈ supported k (level2 i j) := by
+    {j : ℕ} {f : MvPolynomial (V n) k} (hf : f ∈ supported k (lowerSet i j)) :
+    D f ∈ supported k (lowerSet i j) := by
   refine derivation_mem_supported (fun u hu => ?_) hf
   by_cases h1 : u.1 = i
   · obtain ⟨a, b⟩ := u
     simp only at h1
     subst h1
-    have hb : b < j := by simpa [level2] using hu
+    have hb : b < j := by simpa [lowerSet] using hu
     exact supported_lowerSet_mono hb.le (derivation_X_mem_lowerSet a D h0 hrec b)
-  · rw [hNonzero u h1]; exact Subalgebra.zero_mem _
+  · rw [hOtherZero u h1]; exact Subalgebra.zero_mem _
 
 theorem eq_zero_of_mul_natCast_not_dvd {x : MvPolynomial (V n) k} {m : ℕ} (hm : ¬ p ∣ m)
     (h : x * (m : MvPolynomial (V n) k) = 0) : x = 0 := by
@@ -128,45 +128,45 @@ theorem eq_zero_of_mul_natCast_not_dvd {x : MvPolynomial (V n) k} {m : ℕ} (hm 
     exact hm
   exact (mul_eq_zero.mp h).resolve_right hMCastNeZero
 
-theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D (X v) = 0) (h0 : D (X (i, 0)) = 1)
+theorem derivation_triangular_induction (hOtherZero : ∀ v : V n, v.1 ≠ i → D (X v) = 0) (h0 : D (X (i, 0)) = 1)
     (hrec : ∀ j, 1 ≤ j → ∑ l ∈ Finset.range (j + 1),
       (X (i, l) : MvPolynomial (V n) k) ^ (p ^ (j - l) - 1) * D (X (i, l)) = 0) :
-    ∀ j, ∀ f b : MvPolynomial (V n) k, f ∈ supported k (level2 i j) → b ∈ supported k (level2 i j) →
-      IsFreeOfCopy i b → D f = b * D (X (i, j)) → b = 0 ∧ IsFreeOfCopy i f := by
+    ∀ j, ∀ f b : MvPolynomial (V n) k, f ∈ supported k (lowerSet i j) → b ∈ supported k (lowerSet i j) →
+      PderivZeroOnCopy i b → D f = b * D (X (i, j)) → b = 0 ∧ PderivZeroOnCopy i f := by
   intro j
   induction j with
   | zero =>
     intro f b hf hb _ hD
     have hD0 : D f = 0 := by
-      have := derivation_eqOn_supported (D₁ := D) (D₂ := 0) (s := level2 i 0)
+      have := derivation_eqOn_supported (D₁ := D) (D₂ := 0) (s := lowerSet i 0)
         (fun u hu => by
-          have hu' : u.1 ≠ i := by simpa [level2] using hu
-          simp [hNonzero u hu']) hf
+          have hu' : u.1 ≠ i := by simpa [lowerSet] using hu
+          simp [hOtherZero u hu']) hf
       simpa using this
     rw [hD0, h0, mul_one] at hD
     exact ⟨hD.symm, fun l => pderiv_eq_zero_of_lowerSet hf (Nat.zero_le l)⟩
   | succ j ih =>
     intro f b hf hb hbc hD
-    have hWitness : ((i, j) : V n) ∉ level2 i j := by simp [level2]
-    have hEraseLastIndex : level2 i (j + 1) \ {((i, j) : V n)} = level2 i j := by
+    have hNotMem : ((i, j) : V n) ∉ lowerSet i j := by simp [lowerSet]
+    have hEraseLastIndex : lowerSet i (j + 1) \ {((i, j) : V n)} = lowerSet i j := by
       ext ⟨a, c⟩
       by_cases ha : a = i
-      · subst ha; simp [level2]; omega
-      · simp [level2, ha]
-    have hP : CoeffsIn (supported k (level2 i j)) (doubleLowerThreshold (i, j) f) := by
+      · subst ha; simp [lowerSet]; omega
+      · simp [lowerSet, ha]
+    have hP : CoeffsIn (supported k (lowerSet i j)) (isolateVar (i, j) f) := by
       have := isolateVar_coeffsIn (k := k) (v := ((i, j) : V n)) hf
       rwa [hEraseLastIndex] at this
-    have hB : CoeffsIn (supported k (level2 i j)) (doubleLowerThreshold (i, j) b) := by
+    have hB : CoeffsIn (supported k (lowerSet i j)) (isolateVar (i, j) b) := by
       have := isolateVar_coeffsIn (k := k) (v := ((i, j) : V n)) hb
       rwa [hEraseLastIndex] at this
-    have hfP : f = (doubleLowerThreshold (i, j) f).eval (X (i, j)) := (eval_isolateVar _ f).symm
-    have hBEqEval : b = (doubleLowerThreshold (i, j) b).eval (X (i, j)) := (eval_isolateVar _ b).symm
-    set P := doubleLowerThreshold (k := k) ((i, j) : V n) f with hPDef
-    set B := doubleLowerThreshold (k := k) ((i, j) : V n) b with hBDef
-    set derivX := D (X (i, j)) with hEqP
-    have hcj : derivX ∈ supported k (level2 i j) := derivation_X_mem_lowerSet i D h0 hrec j
-    obtain ⟨hLowerPos, hr0, hc⟩ := derivation_X_succ_eq i D h0 hrec j
-    rw [← hEqP] at hc
+    have hfP : f = (isolateVar (i, j) f).eval (X (i, j)) := (eval_isolateVar _ f).symm
+    have hBEqEval : b = (isolateVar (i, j) b).eval (X (i, j)) := (eval_isolateVar _ b).symm
+    set P := isolateVar (k := k) ((i, j) : V n) f with hPDef
+    set B := isolateVar (k := k) ((i, j) : V n) b with hBDef
+    set derivX := D (X (i, j)) with hDerivXDef
+    have hcj : derivX ∈ supported k (lowerSet i j) := derivation_X_mem_lowerSet i D h0 hrec j
+    obtain ⟨lowerTerm, hr0, hc⟩ := derivation_X_succ_eq i D h0 hrec j
+    rw [← hDerivXDef] at hc
     have hBc : ∀ r l, pderiv (i, l) (B.coeff r) = 0 := by
       intro r l
       by_cases hl : j ≤ l
@@ -175,7 +175,7 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
           intro h; simp at h; omega
         have h1 := derivation_eval_chain_rule (pderiv (i, l)) B (X (i, j))
         rw [← hBEqEval, hbc l, pderiv_X, Pi.single_apply, if_neg hne', mul_zero, add_zero] at h1
-        have h2 := eq_zero_of_eval_X_eq_zero hWitness (fun r => by rw [coeffDerivation_coeff]; exact pderiv_mem_lowerSet l (hB r)) h1.symm
+        have h2 := eq_zero_of_eval_X_eq_zero hNotMem (fun r => by rw [coeffDerivation_coeff]; exact pderiv_mem_lowerSet l (hB r)) h1.symm
         have h3 := Polynomial.ext_iff.mp h2 r
         rwa [coeffDerivation_coeff, Polynomial.coeff_zero] at h3
     have hCoeffZeroOfNotDvd : ∀ r, ¬ p ∣ r → B.coeff r = 0 := by
@@ -185,7 +185,7 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
         refine Polynomial.ext fun r => ?_; rw [coeffDerivation_coeff,
             Polynomial.coeff_zero]; exact pderiv_eq_zero_of_lowerSet (hB r) le_rfl
       rw [hdc, Polynomial.eval_zero, zero_add] at h1
-      have h2 := eq_zero_of_eval_X_eq_zero hWitness hB.derivative2 h1.symm
+      have h2 := eq_zero_of_eval_X_eq_zero hNotMem hB.derivative2 h1.symm
       intro r hr
       obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 :=
         ⟨r - 1, by
@@ -195,23 +195,23 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
       rw [Polynomial.coeff_derivative, Polynomial.coeff_zero] at h3
       exact eq_zero_of_mul_natCast_not_dvd hr (by push_cast; exact h3)
     have hQ : (coeffDerivation D P + Polynomial.C derivX * Polynomial.derivative P -
-        B * (Polynomial.C hLowerPos - Polynomial.X ^ (p - 1) * Polynomial.C derivX)).eval (X (i, j)) = 0 := by
+        B * (Polynomial.C lowerTerm - Polynomial.X ^ (p - 1) * Polynomial.C derivX)).eval (X (i, j)) = 0 := by
       have h1 := derivation_eval_chain_rule D P (X (i, j))
-      rw [← hfP, ← hEqP] at h1
+      rw [← hfP, ← hDerivXDef] at h1
       simp only [Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
         Polynomial.eval_pow, Polynomial.eval_X]
       rw [← hBEqEval]
-      have h2 : D f = b * (-((X (i, j) : MvPolynomial (V n) k) ^ (p - 1) * derivX) + hLowerPos) := by
+      have h2 : D f = b * (-((X (i, j) : MvPolynomial (V n) k) ^ (p - 1) * derivX) + lowerTerm) := by
         rw [hD, hc]
       rw [h1] at h2
       linear_combination h2
-    have hSupp2 : CoeffsIn (supported k (level2 i j)) (coeffDerivation D P) := fun r => by
-      rw [coeffDerivation_coeff]; exact D_mem_eliminationSpace i D hNonzero h0 hrec (hP r)
-    have hCoeffRelation := eq_zero_of_eval_X_eq_zero hWitness
+    have hSupp2 : CoeffsIn (supported k (lowerSet i j)) (coeffDerivation D P) := fun r => by
+      rw [coeffDerivation_coeff]; exact D_mem_supported_lowerSet i D hOtherZero h0 hrec (hP r)
+    have hCoeffRelation := eq_zero_of_eval_X_eq_zero hNotMem
       ((hSupp2.add ((CoeffsIn.C hcj).mul hP.derivative2)).sub2
         (hB.mul ((CoeffsIn.C hr0).sub2 ((CoeffsIn.X_pow2 _).mul (CoeffsIn.C hcj))))) hQ
     have hE : ∀ r, D (P.coeff r) + derivX * (P.coeff (r + 1) * ((r : MvPolynomial (V n) k) + 1)) -
-        (B.coeff r * hLowerPos - (if p - 1 ≤ r then B.coeff (r - (p - 1)) else 0) * derivX) = 0 := by
+        (B.coeff r * lowerTerm - (if p - 1 ≤ r then B.coeff (r - (p - 1)) else 0) * derivX) = 0 := by
       intro r
       have h1 := Polynomial.ext_iff.mp hCoeffRelation r
       rw [Polynomial.coeff_zero, Polynomial.coeff_sub, Polynomial.coeff_add, coeffDerivation_coeff,
@@ -251,7 +251,7 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
       simp only [Polynomial.coeff_zero, ite_self] at e
       linear_combination e
     have hconst : ∀ d r, P.natDegree ≤ r + d →
-        IsFreeOfCopy i (P.coeff r) ∧ P.coeff (r + 1) * ((r : MvPolynomial (V n) k) + 1) = 0 := by
+        PderivZeroOnCopy i (P.coeff r) ∧ P.coeff (r + 1) * ((r : MvPolynomial (V n) k) + 1) = 0 := by
       intro d
       induction d with
       | zero =>
@@ -285,16 +285,16 @@ end DerivationKernel
 open DerivationKernel in
 theorem pderiv_eq_zero_of_derivation_eq_zero (i : Fin n)
     (D : Derivation k (MvPolynomial (V n) k) (MvPolynomial (V n) k))
-    (hNonzero : ∀ v : V n, v.1 ≠ i → D (X v) = 0) (h0 : D (X (i, 0)) = 1)
+    (hOtherZero : ∀ v : V n, v.1 ≠ i → D (X v) = 0) (h0 : D (X (i, 0)) = 1)
     (hrec : ∀ j, 1 ≤ j → ∑ l ∈ Finset.range (j + 1),
       (X (i, l) : MvPolynomial (V n) k) ^ (p ^ (j - l) - 1) * D (X (i, l)) = 0)
     {F : MvPolynomial (V n) k} (hF : D F = 0) (j : ℕ) : pderiv (i, j) F = 0 := by
-  have hF' : F ∈ supported k (level2 i (F.vars.sup fun v => v.2 + 1)) := by
+  have hF' : F ∈ supported k (lowerSet i (F.vars.sup fun v => v.2 + 1)) := by
     rw [mem_supported]
     intro v hWitness
     exact Or.inr (Nat.lt_of_lt_of_le (Nat.lt_succ_self _)
       (Finset.le_sup (f := fun v : V n => v.2 + 1) (Finset.mem_coe.mp hWitness)))
-  have := derivation_triangular_induction i D hNonzero h0 hrec _ F 0 hF' (Subalgebra.zero_mem _) (fun l => map_zero _)
+  have := derivation_triangular_induction i D hOtherZero h0 hrec _ F 0 hF' (Subalgebra.zero_mem _) (fun l => map_zero _)
     (by rw [hF, zero_mul])
   exact this.2 j
 

@@ -8,16 +8,16 @@ import P.PureShimura.I.IntegralExtensionsOfSections
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
 open MvPolynomial (eval aeval IsHomogeneous)
 open Siegel2.FrobeniusProjectiveFiltration
-variable {D : Datum2} {w k c δ Y : ℕ} {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ} {f g : Vec2 D.n ℝ → ℂ} {Γ : Subgroup (IntGL D.n)}
-abbrev HasBoundedProjectiveCoords (D : Datum2) := MvPolynomial (Fin (expTwoPiIDeriv D + 1)) ℂ
+variable {D : Datum2} {w k c δ Y : ℕ} {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} {f g : Vec2 D.n ℝ → ℂ} {Γ : Subgroup (IntGL D.n)}
+abbrev HasBoundedProjectiveCoords (D : Datum2) := MvPolynomial (Fin (domainComplexDimension D + 1)) ℂ
 
 theorem exists_finset_coset_reps {G : Type} [Group G] {Γ Λ : Subgroup G} (h : 0 < Γ.relIndex Λ) :
     ∃ Δ : Finset G, Δ.card ≤ Γ.relIndex Λ ∧ (∀ δ ∈ Δ, δ ∈ Λ) ∧ ∀ γ ∈ Λ, ∃ δ ∈ Δ, γ * δ⁻¹ ∈ Γ := by
@@ -38,34 +38,34 @@ theorem sum_mem_coefficientSpace {ι : Type} [Fintype ι] {F : ι → Vec2 D.n �
     coefficientSpace D Γ 1 k fun x => ∑ i, u i * F i x :=
   mem_coefficientSpace_iff2.2 ⟨adjustedPlaceLogSum _ fun i => (relMatrix D).smul_mem (mem_coefficientSpace_iff2.1 (a i)).1 _, fun γ i y m => by
     simp only [fun j => (mem_coefficientSpace_iff2.1 (a j)).2 γ i y m, Finset.mul_sum, mul_left_comm]⟩
-theorem mem_of_level_three_form (l : Γ ≤ D.level2 3) (h : D.hFLe3 3 k f) : coefficientSpace D Γ 1 k f := mem_coefficientSpace_iff2.2 ⟨h.1, fun γ i => h.2 γ (l i)⟩
+theorem mem_of_level_three_form (l : Γ ≤ D.level2 3) (h : D.IsAutomorphicForm 3 k f) : coefficientSpace D Γ 1 k f := mem_coefficientSpace_iff2.2 ⟨h.1, fun γ i => h.2 γ (l i)⟩
 theorem certificate_eq_of_coset (cn : ProjectiveThetaImageInvariance) (l : Γ ≤ D.level2 3) (a : coefficientSpace D Γ 1 k f) {γ β : IntGL D.n} (i : β ∈ D.level2 3) (q : γ * β⁻¹ ∈ Γ) {x} (m : x ∈ D.X) :
     EntrywiseAnalyticAt.certificateBoxes D γ k f x = EntrywiseAnalyticAt.certificateBoxes D β k f x := by
   have m' := arithmeticAction_mem_of_terms (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence i) m
   rw [← inv_mul_cancel_right γ β, ← scaleFactor5.K.intSlash_slash_eq_slash_mul cn _ i m, EntrywiseAnalyticAt.certificateBoxes, EntrywiseAnalyticAt.certificateBoxes, EntrywiseAnalyticAt.certificateBoxes, (mem_coefficientSpace_iff2.1 a).2 _ q _ m',
     mul_div_cancel_left₀ _ (pow_ne_zero _ (finite_coord_valuations_below_one cn (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (l q)) m').1)]
 
-theorem exists_annihilating_polynomial2 (fs : ∀ i, D.hFLe3 3 w (s · i)) {C : ℕ} (d0 : ∀ k j (f : Fin j → Vec2 D.n ℝ → ℂ), (∀ i, D.hFLe3 3 k (f i)) →
-    LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ C * (k + 1) ^ (2 * expTwoPiIDeriv D + 1))
-    (hδ : δ = C * (w * (c + expTwoPiIDeriv D) + 1) ^ (2 * expTwoPiIDeriv D + 1)) (h : D.hFLe3 3 (w * c) f) : ∃ P : Polynomial (HasBoundedProjectiveCoords D), P ≠ 0 ∧ P.natDegree ≤ δ ∧
+theorem exists_annihilating_polynomial2 (fs : ∀ i, D.IsAutomorphicForm 3 w (s · i)) {C : ℕ} (d0 : ∀ k j (f : Fin j → Vec2 D.n ℝ → ℂ), (∀ i, D.IsAutomorphicForm 3 k (f i)) →
+    LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ C * (k + 1) ^ (2 * domainComplexDimension D + 1))
+    (hδ : δ = C * (w * (c + domainComplexDimension D) + 1) ^ (2 * domainComplexDimension D + 1)) (h : D.IsAutomorphicForm 3 (w * c) f) : ∃ P : Polynomial (HasBoundedProjectiveCoords D), P ≠ 0 ∧ P.natDegree ≤ δ ∧
       ∀ x ∈ D.X, ∀ u : ℂ, P.eval₂ (eval (u • s x)) (u ^ c * f x) = 0 := by
-  let t : Fin (δ + 1) × (Fin (expTwoPiIDeriv D) → Fin (δ + 1)) → Fin (expTwoPiIDeriv D + 1) →₀ ℕ := fun α =>
-    Finsupp.equivFunOnFinite.symm (Fin.cons ((c + expTwoPiIDeriv D) * δ - (∑ i, (α.2 i : ℕ) + c * α.1)) fun i => α.2 i)
-  have hDegreeEq : ∀ α, (t α).degree + c * α.1 = (c + expTwoPiIDeriv D) * δ := fun α => by
+  let t : Fin (δ + 1) × (Fin (domainComplexDimension D) → Fin (δ + 1)) → Fin (domainComplexDimension D + 1) →₀ ℕ := fun α =>
+    Finsupp.equivFunOnFinite.symm (Fin.cons ((c + domainComplexDimension D) * δ - (∑ i, (α.2 i : ℕ) + c * α.1)) fun i => α.2 i)
+  have hDegreeEq : ∀ α, (t α).degree + c * α.1 = (c + domainComplexDimension D) * δ := fun α => by
     rw [Finsupp.degree_eq_sum, Fin.sum_univ_succ, add_assoc]
     exact Nat.sub_add_cancel ((add_le_add ((Finset.sum_le_card_nsmul _ _ δ fun i _ => Nat.lt_succ_iff.1 (α.2 i).2))
       (Nat.mul_le_mul_left c (Nat.lt_succ_iff.1 α.1.2))).trans_eq (by simp; ring))
   have hm := fun α (a : ℂ) => MvPolynomial.isHomogeneous_monomial (d := t α) a rfl
   obtain ⟨a, ha, α₀, h0⟩ := Fintype.not_linearIndependent_iff.1 fun li : LinearIndependent ℂ fun α (x : D.X) =>
       eval (s x) (MvPolynomial.monomial (t α) 1) * f x ^ (α.1 : ℕ) => by
-    have := d0 (w * ((c + expTwoPiIDeriv D) * δ)) _ (fun i x => eval (s x) (MvPolynomial.monomial (t ((Fintype.equivFin _).symm i)) 1) *
+    have := d0 (w * ((c + domainComplexDimension D) * δ)) _ (fun i x => eval (s x) (MvPolynomial.monomial (t ((Fintype.equivFin _).symm i)) 1) *
       f x ^ (((Fintype.equivFin _).symm i).1 : ℕ)) (fun i => by
         rw [← hDegreeEq ((Fintype.equivFin _).symm i), mul_add, ← mul_assoc, mul_comm (w * c)]
         exact homogeneous_mul (homogeneous_coefficients_eval fs (hm _ 1)) (automorphic_pow h _)) (li.comp _ (Fintype.equivFin _).symm.injective)
-    have a : w * ((c + expTwoPiIDeriv D) * δ) + 1 ≤ (w * (c + expTwoPiIDeriv D) + 1) * (δ + 1) := by nlinarith [Nat.zero_le (w * (c + expTwoPiIDeriv D))]
+    have a : w * ((c + domainComplexDimension D) * δ) + 1 ≤ (w * (c + domainComplexDimension D) + 1) * (δ + 1) := by nlinarith [Nat.zero_le (w * (c + domainComplexDimension D))]
     have b := this.trans (Nat.mul_le_mul_left C (Nat.pow_le_pow_left a _))
     rw [mul_pow, ← mul_assoc, ← hδ, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin,
-      show ((δ + 1) * (δ + 1) ^ expTwoPiIDeriv D) ^ 2 = (δ + 1) * (δ + 1) ^ (2 * expTwoPiIDeriv D + 1) by generalize δ + 1 = u; ring] at b
+      show ((δ + 1) * (δ + 1) ^ domainComplexDimension D) ^ 2 = (δ + 1) * (δ + 1) ^ (2 * domainComplexDimension D + 1) by generalize δ + 1 = u; ring] at b
     exact absurd (Nat.le_of_mul_le_mul_right b (by positivity)) (by omega)
   refine ⟨∑ α, Polynomial.monomial α.1 (MvPolynomial.monomial (t α) (a α)), fun z => h0 ?_, Polynomial.natDegree_sum_le_of_forall_le _ _
     fun α _ => (Polynomial.natDegree_monomial_le _).trans (Nat.lt_succ_iff.1 α.1.2), fun x m u => ?_⟩
@@ -80,7 +80,7 @@ theorem exists_annihilating_polynomial2 (fs : ∀ i, D.hFLe3 3 w (s · i)) {C : 
     · rfl
   · have := congrFun ha ⟨x, m⟩
     rw [Finset.sum_apply] at this
-    rw [Polynomial.eval₂_finset_sum, ← mul_zero (u ^ ((c + expTwoPiIDeriv D) * δ)), ← show _ = (0 : ℂ) from this, Finset.mul_sum]
+    rw [Polynomial.eval₂_finset_sum, ← mul_zero (u ^ ((c + domainComplexDimension D) * δ)), ← show _ = (0 : ℂ) from this, Finset.mul_sum]
     refine Finset.sum_congr rfl fun α _ => ?_
     rw [Polynomial.eval₂_monomial, TranscendenceData.toFiltration_smul2 (hm α _), ← hDegreeEq α, Pi.smul_apply, smul_eq_mul, MvPolynomial.eval_monomial,
       MvPolynomial.eval_monomial]
@@ -96,9 +96,9 @@ theorem eval_aeval_homogeneous {b : B} (h : ∀ x t, ev x t b = t ^ (w * k) * f 
     ev x t (Polynomial.aeval b P) = P.eval₂ (eval (t ^ w • s x)) ((t ^ w) ^ k * f x) :=
   (Polynomial.hom_eval₂ P _ (ev x t).toRingHom _).trans (congrArg₂ P.eval₂ (RingHom.ext fun Q => e2 Q x t) (pow_mul t w k ▸ h x t))
 include e1 e2 w0 e3 l
-theorem eval2 (hSeparating3 : ∀ y ∈ D.X, ∃ f, D.hFLe3 3 (w * c) f ∧ f y = 1 ∧ ∀ x ∈ D.X, Siegel2.Orthogonal2 (s x) (s y) → f x = 0 ∨ ∃ γ ∈ D.level2 3, x = act2 γ y)
-    (re : ∀ f, D.hFLe3 3 (w * c) f → ∃ P : Polynomial (HasBoundedProjectiveCoords D), P ≠ 0 ∧ P.natDegree ≤ δ ∧
-      ∀ x ∈ D.X, ∀ u : ℂ, P.eval₂ (eval (u • s x)) (u ^ c * f x) = 0) (v : Fin (expTwoPiIDeriv D + 1) → ℂ) (T : Finset ℂ) (x : ℂ → D.X) (u : ℂ → ℂ)
+theorem eval2 (hSeparating3 : ∀ y ∈ D.X, ∃ f, D.IsAutomorphicForm 3 (w * c) f ∧ f y = 1 ∧ ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → f x = 0 ∨ ∃ γ ∈ D.level2 3, x = act2 γ y)
+    (re : ∀ f, D.IsAutomorphicForm 3 (w * c) f → ∃ P : Polynomial (HasBoundedProjectiveCoords D), P ≠ 0 ∧ P.natDegree ≤ δ ∧
+      ∀ x ∈ D.X, ∀ u : ℂ, P.eval₂ (eval (u • s x)) (u ^ c * f x) = 0) (v : Fin (domainComplexDimension D + 1) → ℂ) (T : Finset ℂ) (x : ℂ → D.X) (u : ℂ → ℂ)
     (h : ∀ a ∈ T, u a ≠ 0 ∧ v = u a • s (x a) ∧ ∀ b ∈ T, ∀ γ ∈ D.level2 3, (x b).1 = act2 γ (x a) → b = a) : T.card ≤ δ := by
   classical
   choose F f1 f2 hCombined3 using fun a : T => hSeparating3 _ (x a).2
@@ -118,7 +118,7 @@ theorem eval2 (hSeparating3 : ∀ y ∈ D.X, ∃ f, D.hFLe3 3 (w * c) f ∧ f y 
       rw [mul_smul, ← (h a m).2.1, (h _ a'.2).2.1, inv_smul_smul₀ (h _ a'.2).1]⟩).resolve_right fun ⟨γ, i, q⟩ =>
         n (Subtype.ext ((h _ a'.2).2.2 a m γ i q).symm))) (by simp), f2 ⟨a, m⟩, mul_one, mul_div_cancel₀ _ (pow_ne_zero _ (h a m).1)] at this
   exact (Polynomial.eval_map _ _).trans this.symm
-theorem minpoly_degree_le_mul (lv : F.CanonicalHeights2) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hDistLe6 : ThetaBaseExistence) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (fs : ∀ i, D.hFLe3 3 w (s · i))
+theorem minpoly_degree_le_mul (lv : F.CanonicalHeights2) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hDistLe6 : ThetaBaseExistence) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (fs : ∀ i, D.IsAutomorphicForm 3 w (s · i))
     (fb : ∀ v (T : Finset ℂ) (x : ℂ → D.X) (u : ℂ → ℂ), (∀ a ∈ T, u a ≠ 0 ∧ v = u a • s (x a) ∧
       ∀ b ∈ T, ∀ γ ∈ D.level2 3, (x b).1 = act2 γ (x a) → b = a) → T.card ≤ δ) (a : coefficientSpace D Γ 1 (w * k) f) {b : B}
     (hb : ∀ x t, ev x t b = t ^ (w * k) * f x) : (minpoly (HasBoundedProjectiveCoords D) b).natDegree ≤ Y * δ := by
@@ -150,7 +150,7 @@ theorem minpoly_degree_le_mul (lv : F.CanonicalHeights2) (cn : ProjectiveThetaIm
     rw [e2, hEvAeval, TranscendenceData.toFiltration_smul2 (cartanForm_map_one i), ← complement_mul_add i x x.2]; simp; ring
   obtain ⟨T, hT, t0⟩ := bs.model.ratIndicator _ base_point_mem_domain
   obtain ⟨i₀, i0⟩ := Function.ne_iff.1 (bs.model.ne _ base_point_mem_domain)
-  obtain ⟨v, S, s1, s2⟩ := bilin_reduction (e := expTwoPiIDeriv D) b (h := algebraMap (HasBoundedProjectiveCoords D) B (.X 0) * aeval Θ (.X i₀ * ∏ i ∈ T, .X i)) (mul_ne_zero
+  obtain ⟨v, S, s1, s2⟩ := bilin_reduction (e := domainComplexDimension D) b (h := algebraMap (HasBoundedProjectiveCoords D) B (.X 0) * aeval Θ (.X i₀ * ∏ i ∈ T, .X i)) (mul_ne_zero
     ((map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective _ _)).2 (MvPolynomial.X_ne_zero 0)) fun z => mul_ne_zero i0 t0 (by
       have := hEvAeval (.X i₀ * ∏ i ∈ T, .X i) ⟨_, base_point_mem_domain⟩ 1
       rw [z, map_zero] at this
@@ -187,12 +187,12 @@ theorem minpoly_degree_le_mul (lv : F.CanonicalHeights2) (cn : ProjectiveThetaIm
       ring
   haveI : Nonempty D.X := ⟨⟨_, base_point_mem_domain⟩⟩
   choose! x u v0 hWitness γ g1 g2 using key
-  have hOrbitEq : ∀ y y', relfinrank_bounds_of_orbit_card (D.level2 3) {y'} = relfinrank_bounds_of_orbit_card (D.level2 3) {y} → ∃ γ ∈ D.level2 3, y' = act2 γ y := fun y y' q =>
+  have hOrbitEq : ∀ y y', orbitSet (D.level2 3) {y'} = orbitSet (D.level2 3) {y} → ∃ γ ∈ D.level2 3, y' = act2 γ y := fun y y' q =>
     let ⟨γ, i, _, r, q⟩ := q.le (PrimeFiltrationFamily.subset_arithmetic_saturation _ _ rfl); ⟨γ, i, r ▸ q⟩
-  obtain ⟨T', t1, t2, hImageEq⟩ := Finset.exists_subset_injOn_image_eq_of_surjOn (f := fun a => relfinrank_bounds_of_orbit_card (D.level2 3) {(x a).1}) (S : Set ℂ)
-    (S.image fun a => relfinrank_bounds_of_orbit_card (D.level2 3) {(x a).1}) (by simp [Set.SurjOn])
+  obtain ⟨T', t1, t2, hImageEq⟩ := Finset.exists_subset_injOn_image_eq_of_surjOn (f := fun a => orbitSet (D.level2 3) {(x a).1}) (S : Set ℂ)
+    (S.image fun a => orbitSet (D.level2 3) {(x a).1}) (by simp [Set.SurjOn])
   rw [← s1]
-  refine (Finset.card_le_mul_card_image (f := fun a => relfinrank_bounds_of_orbit_card (D.level2 3) {(x a).1}) S Y (Finset.forall_mem_image.2 fun a₀ m₀ =>
+  refine (Finset.card_le_mul_card_image (f := fun a => orbitSet (D.level2 3) {(x a).1}) S Y (Finset.forall_mem_image.2 fun a₀ m₀ =>
     (Finset.card_le_card (t := Δ.image fun β => u a₀ ^ k * EntrywiseAnalyticAt.certificateBoxes D β (w * k) f (x a₀)) fun a₁ q => ?_).trans
       (Finset.card_image_le.trans (d1.trans l.2.2)))).trans (Nat.mul_le_mul_left _ (hImageEq ▸ Finset.card_image_le.trans
         (fb v T' x u fun a m => ⟨fun z => v0 a (t1 m) (by rw [hWitness a (t1 m), z, zero_smul]; rfl), hWitness a (t1 m), fun b m' β i q =>
@@ -215,7 +215,7 @@ theorem minpoly_degree_le_mul (lv : F.CanonicalHeights2) (cn : ProjectiveThetaIm
     exact ⟨_, mul_mem i' (inv_mem i), _, rfl, by rw [q, ← arithmeticAction_mul_apply, inv_mul_cancel_right]⟩
 end
 
-theorem dim (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (hDistLe6 : ThetaBaseExistence) (bp : finiteCover) (fs : hDivMulLe.LinearProjectiveEmbedding) (hSeparating3 : DerivationFromBoundedRelations)
+theorem dim (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (hDistLe6 : ThetaBaseExistence) (bp : finiteCover) (fs : ModularFunctionBounds.LinearProjectiveEmbedding) (hSeparating3 : DerivationFromBoundedRelations)
     (d0 : formDimensionSquareBound) (h0 : E.GlobalSections2) : coordinateDependenceTransfer := by
   intro D₀ s₀ n
   obtain ⟨c₁, H₁⟩ := bp n
@@ -230,7 +230,7 @@ theorem dim (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialL
   have dg := fun f => @minpoly_degree_le_mul D w k _ Y s f Γ B _ _ _ _ _ _ _ ev e1 e2 w0 e3 l lv cn height_bound_of_offdiag hDistLe6 hyPolar s1 (eval2 e1 e2 w0 e3 l (c := c₂) (fun y m =>
     (H₂ D X hn hFCondition hInputProperties.2.2.2.2.1 3 w s three_pos dvd_rfl w0 s1 (fun k f => hSProperty 3 k f three_pos) _ (mul_comm _ _).le y m _
       ((relMatrix D).one_mem).1).imp fun _ q => ⟨q.1, q.2.2.1, q.2.2.2.2⟩) fun _ => exists_annihilating_polynomial2 s1 (fun k j f => H₃ D ι X k j f hFCondition hn hInputProperties) rfl)
-  have en : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
+  have en : domainComplexDimension D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
   rcases j.eq_zero_or_pos with rfl | hJCastNonneg
   · exact Nat.zero_le _
   have a' : ∀ i, coefficientSpace D Γ 1 (w * k) fun x => f i x * f ⟨0, hJCastNonneg⟩ x ^ (w - 1) := fun i => by
@@ -239,7 +239,7 @@ theorem dim (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialL
   have hEvalLinearCombination : ∀ (u : Fin j → ℂ) x t, ev x t (∑ i, u i • b i) = t ^ (w * k) * ∑ i, u i * (f i x * f ⟨0, hJCastNonneg⟩ x ^ (w - 1)) := fun u x t => by
     simp only [map_sum, map_smul, hb, smul_eq_mul, Finset.mul_sum, mul_left_comm (u _)]
   refine (hRankLe3 h0 (x := b) (k := k) (Fintype.linearIndependent_iff.2 fun u q => Fintype.linearIndependent_iff.1 li u (funext fun x =>
-    (Finset.sum_apply _ _ _).trans ((exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity _ (mem_coefficientSpace_iff2.1 (sum_mem_coefficientSpace a u)).1 _ (mem_coefficientSpace_iff2.1 (pow_mem_coefficientSpace (a ⟨0, hJCastNonneg⟩) (w - 1))).1 fun y m => by
+    (Finset.sum_apply _ _ _).trans ((eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity _ (mem_coefficientSpace_iff2.1 (sum_mem_coefficientSpace a u)).1 _ (mem_coefficientSpace_iff2.1 (pow_mem_coefficientSpace (a ⟨0, hJCastNonneg⟩) (w - 1))).1 fun y m => by
       simpa [q, Finset.sum_mul, mul_assoc] using (hEvalLinearCombination u ⟨y, m⟩ 1).symm).resolve_right (fun z => li.ne_zero ⟨0, hJCastNonneg⟩
         (funext fun y => pow_eq_zero_iff'.1 (z _ y.2) |>.1)) _ x.2))) fun u => ⟨?_, dg _ (sum_mem_coefficientSpace a' u) (hEvalLinearCombination u)⟩).trans
     (Nat.mul_le_mul_right _ ((mul_comm _ _).trans_le (Nat.mul_le_mul_right _ (le_trans (Nat.mul_le_mul_left _
@@ -253,4 +253,4 @@ theorem dim (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialL
     Finset.sum_range] at this
   exact ⟨_, fun i => P.coeff i, fun i => mul_comm k _ ▸ (p2 i).1, this⟩
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

@@ -24,8 +24,8 @@ variable (S : BusemannSystem 𝔏 X)
 
 theorem increment_box_ge_sub_defect {n : X} (hn : n ∈ S.baseSubmodule) {y z : Filtration2 𝔏} (hy : HasZeroFirstMoment y) (hz : HasZeroFirstMoment z)
     (hzb : IsBoundedStep2 z) {m : X} (hm : m ∈ S.Z) {t : ℝ≥0} (ht : 0 < t) :
-    S.auxiliary_structure_of_components n y m + S.auxiliary_structure_of_components n z m - dist n m ^ 2 / (2 * t) - S.sectionMassDefect n y (t • z) ≤
-      S.auxiliary_structure_of_components n (y ⊞₂ z) m := by
+    S.busemannDifference n y m + S.busemannDifference n z m - dist n m ^ 2 / (2 * t) - S.sectionMassDefect n y (t • z) ≤
+      S.busemannDifference n (y ⊞₂ z) m := by
   have hTRealPos : (0 : ℝ) < t := by exact_mod_cast ht
   have hs : HasZeroFirstMoment (y ⊞₂ z) := by
     unfold HasZeroFirstMoment at *
@@ -67,7 +67,7 @@ theorem increment_box_ge_sub_defect {n : X} (hn : n ∈ S.baseSubmodule) {y z : 
   have hScaledGramSumEq : (t : ℝ) * pairing2 (y ⊞₂ z) z = t * norm2 z ^ 2 + t * pairing2 y z := by
     rw [hGramSumEq]
     ring
-  unfold auxiliary_structure_of_components sectionMassDefect auxiliary_structure_of_components
+  unfold busemannDifference sectionMassDefect busemannDifference
   rw [MetricCone.inner_smul_right2]
   linarith
 

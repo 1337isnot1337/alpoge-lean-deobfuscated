@@ -19,7 +19,7 @@ def algebraicOverCoordinates (f : Fin (C.r 3) → a.R) (r : a.R) : Prop := ∀ (
 def transitionCompatible (i : Fin (C.r 3)) (f : Fin (C.r 3) → b.R) : Prop := ∃ (e n : ℕ) (u : Fin n → B) (w : Fin n → SquareMatrix s.N b.R),
   ((∀ k r r', algebraicOverCoordinates b f (w k r r')) ∧ ∀ j, algebraicOverCoordinates b f (b.t j)) ∧
   (∀ x' ψ y β E E', On2 x' y β → a.On2 (x'.comp ι) y E → b.On2 ψ (translateWitt β y) E' →
-    ((p : ℂ) ^ e) • (E' * criterion_of_coordinate_denominators β) = (∑ k, x' (u k) • (w k).map ψ).map (fun z => (z : ℂ)) * E) ∧
+    ((p : ℂ) ^ e) • (E' * ratMatrixToComplex β) = (∑ k, x' (u k) • (w k).map ψ).map (fun z => (z : ℂ)) * E) ∧
   ∀ (A : Type) [CommRing A] (x' : B →+* A) (ψ : b.R →+* A), IsRegular (p : A) → IsHausdorff (Ideal.span {(p : A)}) A →
     (∀ l, x' (g l) = x' (g i) * ψ (f l)) → ∀ c, c = ∑ k, x' (u k) • (w k).map ψ → isWeightTriangular c ∧ isScaledLieCompatible s ((p : A) ^ e) c ∧
       ∀ d : Derivation ℤ A A, c.map d + c * ad s.L A (∑ j, d (x' (ι (a.t j))) • fun r => x' (ι (a.A j r))) =
@@ -29,7 +29,7 @@ def powerSeriesChartCompatible {T : AuxiliaryBounds} (o : TorsionExponents T D) 
     (∀ r, MvPowerSeries.constantCoeff (ϑ r) = x' r) → (∀ j l, ϑ (ι (f j)) * τ (m.z (e l)) = ϑ (ι (f l)) * τ (m.z (e j))) →
     ∀ j l, ϑ (g j) * τ (T.ρ β⁻¹ (m.z (e l))) = ϑ (g l) * τ (T.ρ β⁻¹ (m.z (e j)))
 variable (v C s) {l : ℕ} (H : Transfer4.WeightedLieData s.N l) (𝒜 : ∀ M, Set (GaussianRayAgreement v C s M))
-structure StructuralData {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (r m₀ : ℕ) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D)
+structure StructuralData {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (r m₀ : ℕ) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D)
     (m : T.termModel) (e₀ : Fin (C.r 3) → m.κ) : Prop extends BaseFamilyAxioms v C s H 𝒜 𝒢 r m₀ c 𝔱 where
   existsLift : ∃ k : ℕ, ∀ M j 𝓗, Stab v C j 𝓗 → ∀ a ∈ 𝒜 M, ∀ i f, ThetaRatioCoordinates a i f → ∃ (B : Type) (_ : CommRing B) (ι : a.R →+* B),
     ∃ On2 e g, LocalPowers a ι On2 g k e i 𝓗 ∧ powerSeriesChartCompatible a ι On2 g o m e₀ f ∧ ∀ b ∈ 𝒜 3, ∀ i' f', ThetaRatioCoordinates b i' f' → transitionCompatible a b ι On2 g i' f'

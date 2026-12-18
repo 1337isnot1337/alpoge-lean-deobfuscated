@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds a log-prime weighted sum of value defects by h + j for integral tensors with a
-spreading gain hypothesis, both directly and after tensoring with auxiliary prime-indexed
-factors, and builds a prime-indexed functional.
+For nonzero integral T with support in A at one vertex, fiber ℓ¹ norms ≤ exp(h)
+and uniform spread gain at log|A|−j (j ≥ 0), the log-weighted prime defects sum to
+≤ h+j for admissible G. Positive half-support integral gives a local functional.
 -/
 
 module
@@ -40,14 +40,14 @@ theorem prime_sum_tensor_defect_le (C : MinimalFlatLiouvilleData) {T : (∀ v, X
     linarith
   rw [add_zero, add_zero] at hTensorCertificate
   refine le_trans (sum_le_sum fun ℓ hℓ => mul_le_mul_of_nonneg_left ?_ (Real.log_natCast_nonneg ℓ))
-    (hTensorCertificate.sum_log_mul_deficit_le C (hT.tensor2 w.curve_coordinates_integral_over_x)
+    (hTensorCertificate.sum_log_mul_deficit_le C (hT.tensor2 w.diagonal_product_integral)
         (tensor_ne_zero h0 w.diagonal_product_ne_zero) hMarginPos hj hG hGPos3 hS)
   exact SequentialTensorBounds.deficit_tensor_le_diagonal_product (hS ℓ hℓ) ((C.F.g_eq_half_support_integral
       y).trans_le hG) hGPos3 hw h0 ⟨ℓ, hℓ⟩
 
-theorem pairModel_property (C : MinimalFlatLiouvilleData) [Nonempty V] {ℓ : ℕ} (hℓ : ℓ.Prime) (y : V →
+theorem diagonalValLeAsymptotic (C : MinimalFlatLiouvilleData) [Nonempty V] {ℓ : ℕ} (hℓ : ℓ.Prime) (y : V →
     EuclideanPlane) {G : ℝ} (hG : Flat.halfSupportIntegral y ≤ G)
-    (hGPos3 : 0 < G) : ShiftChainCondition C.F.toTensorValuation ℓ G y := by
+    (hGPos3 : 0 < G) : DiagonalValuationLowerBound C.F.toTensorValuation ℓ G y := by
   intro z
   let one : (V → Unit) → ℚ := diagonalIndicator univ
   have hOneApply : ∀ x, one x = 1 := fun x => by simp [one, diagonalIndicator]
@@ -60,7 +60,7 @@ theorem pairModel_property (C : MinimalFlatLiouvilleData) [Nonempty V] {ℓ : �
     Equivalent.of_equiv3 (fun _ => Equiv.punitProd _) fun x => by simp [tensor2, hOneApply]
   have hd := SequentialTensorBounds.valuation_deficit_congr hℓ ((C.F.g_eq_half_support_integral y).trans_le
       hG) hGPos3 he z.diagonal_product_ne_zero
-  rw [sum_singleton, add_zero, ← SequentialTensorBounds.totalIntegralDrop, hd, SequentialTensorBounds.totalIntegralDrop] at hA
+  rw [sum_singleton, add_zero, ← SequentialTensorBounds.valuationDeficit, hd, SequentialTensorBounds.valuationDeficit] at hA
   exact sub_nonpos.1 (nonpos_of_mul_nonpos_right hA (Real.log_pos (by exact_mod_cast hℓ.one_lt)))
 
 theorem prime_sum_defect_le (C : MinimalFlatLiouvilleData) {T : (∀ v, X v) → ℚ} (hT : Integral T) (h0 : T ≠ 0) (y : V →
@@ -95,6 +95,6 @@ theorem prime_sum_defect_le (C : MinimalFlatLiouvilleData) {T : (∀ v, X v) →
 def _root_.AuxiliaryTheory.MinimalFlatLiouvilleData.primeLocalFunctional (C : MinimalFlatLiouvilleData)
     [Nonempty V] {ℓ : ℕ} (hℓ : ℓ.Prime) (y : V → EuclideanPlane)
     (hy : 0 < Flat.halfSupportIntegral y) : WeightedValuationBounds V :=
-  PlanarValuation.primeLocalFunctional hℓ (C.F.g_eq_half_support_integral y).le hy (pairModel_property C hℓ y le_rfl hy)
+  PlanarValuation.primeLocalFunctional hℓ (C.F.g_eq_half_support_integral y).le hy (diagonalValLeAsymptotic C hℓ y le_rfl hy)
 
 end AuxiliaryTheory.PlanarValuation

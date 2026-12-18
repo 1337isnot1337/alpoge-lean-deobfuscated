@@ -24,7 +24,7 @@ def Le (j : ℕ) (P : ℕ → Prop) : Prop := ∃ c ≤ A j R, P c
 
 def domainShapeConst := rowSchedule fun h : AnalyticDiscDistortionBound => h D
 structure hzPrimeBound : Prop where
-  hundred_le_lam : ContainsSpecialLinear2 R
+  hundred_le_lam : ScaleAtLeast65536 R
   sz : Setup6.SizeAtMost2 D R
   hyPos : ‖D.y₀‖ ≤ R
   co : ∀ y ∈ D.X, ‖D.co D.y₀ y‖ ≤ R
@@ -63,15 +63,15 @@ def subringCountConst := rowSchedule fun h : ThetaRatioHeightBound S => h D
 def NonsplitPlaceCountStatement := rowSchedule fun h : PrimeSumHeightBound2 S => h D
 def BoundedPointsAndRepresentations : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) ζ R m n, BoundedInputData R C ζ → m ≤ R → n ≤ R → Le R 260 (pointRepresentationConst C ζ m n)
 def MainReduction10 : Prop := FunctionalTranscendence.PeriodCoordinateTopology → FunctionalTranscendence.UniformBounds2 → Siegel2.AnalyticUniformization.ArithmeticComputability → FunctionalTranscendence.PointMapInjective → FunctionalTranscendence.LevelFourPeriodicVectorsFixed → FunctionalTranscendence.recursive_bound_spec → Siegel2.FrobeniusProjectiveFiltration.hMulBound6 → Siegel2.FrobeniusProjectiveFiltration.MinpolyLiftBound → Siegel2.FrobeniusProjectiveFiltration.ResiduePowerLifting → ThetaMatrixArithmetic.BinaryField → Siegel2.uniformHeightOrSubspace.SmallRelationTransfer →
-  Siegel2.uniformHeightOrSubspace.BoundedDefiningPolynomialsExist → Siegel2.uniformHeightOrSubspace.boundedRationalInteriorBall → GeneratedFieldDegreeBound → HomogeneousHeightComparison → AuxiliaryVanishing → TaggedLimitProperty → LocalStructure3 → Siegel2.uniformHeightOrSubspace.EmbeddingValuationEquidistribution → Siegel2.uniformHeightOrSubspace.AlgebraicFunctionHasExpOrder → Siegel2.uniformHeightOrSubspace.GenericPointWithCuspValuation → Siegel2.uniformHeightOrSubspace.QuotientDensityBound → Siegel2.uniformHeightOrSubspace.UnionDensityBound → EffectiveDomainAndChartBounds → BoundedPointsAndRepresentations
+  Siegel2.uniformHeightOrSubspace.BoundedDefiningPolynomialsExist → Siegel2.uniformHeightOrSubspace.boundedRationalInteriorBall → GeneratedFieldDegreeBound → HomogeneousHeightComparison → AuxiliaryVanishing → TaggedLimitProperty → TranslationBoundsAndSubmoduleCriterion → Siegel2.uniformHeightOrSubspace.EmbeddingValuationEquidistribution → Siegel2.uniformHeightOrSubspace.AlgebraicFunctionHasExpOrder → Siegel2.uniformHeightOrSubspace.GenericPointWithCuspValuation → Siegel2.uniformHeightOrSubspace.QuotientDensityBound → Siegel2.uniformHeightOrSubspace.UnionDensityBound → EffectiveDomainAndChartBounds → BoundedPointsAndRepresentations
 def BoundedTorsionLevels : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) ζ R m₀ m c₁, BoundedInputData R C ζ → m₀ ≤ R → m ≤ R → c₁ ≤ R → (∃ c ≤ R, thetaLevelConst C ζ m₀ c) →
   Le R 320 (torsionLevelConst C ζ m₀ m c₁)
 def AuxReduction : Prop := Siegel2.FrobeniusProjectiveFiltration.ExplicitModelWithGenerator → Siegel2.FrobeniusProjectiveFiltration.ExplicitSmallValuationElement → Siegel2.FrobeniusProjectiveFiltration.vanishingCriterion → Siegel2.uniformHeightOrSubspace.SmallRelationTransfer → Siegel2.uniformHeightOrSubspace.valuationTransfer → Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds → Siegel2.uniformHeightOrSubspace.PrimeSumHeightBound → ExtendAutomorphismMatchingValuation → GaloisConjugationStatement → Siegel2.F.domainAutomorphismProperties →
   BoundedPointsAndRepresentations → BoundedTorsionLevels
 def HeightGapAlternative : Prop := ∀ (S : Scheme2) D ζ R m₀, BoundedInputData R (S.C D) ζ → PowerValuesCommuteWithCells (S.C D) → m₀ ≤ R → (∃ c ≤ R, thetaLevelConst (S.C D) ζ m₀ c) → Le R 360 (NonsplitPlaceCountStatement S D)
 def MainStepReduction2 : Prop := F.SpecialLieStructure → Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound → BoundedTorsionLevels → EffectiveResidueSeparation.ResidueSubspaceFamily true → EffectiveResidueSeparation.ResidueSubspaceFamily false → HeightGapAlternative
-def HeightOrSubspaceStatement : Prop := ∀ (S : Scheme2) D R, ContainsSpecialLinear2 R → (∃ c ≤ R, subringCountConst S D c) → (∃ c ≤ R, NonsplitPlaceCountStatement S D c) → heightOrSubspaceAlt (S.C D) (A 9 R)
-def ExistsAlgebraicThetaGenerator : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) R, ContainsSpecialLinear2 R → C.r 3 + 2 ≤ R → EffectiveResidueSeparation.boundedThetaChartEquations C R → HasSmallPrimeLevelStructure R C →
+def HeightOrSubspaceStatement : Prop := ∀ (S : Scheme2) D R, ScaleAtLeast65536 R → (∃ c ≤ R, subringCountConst S D c) → (∃ c ≤ R, NonsplitPlaceCountStatement S D c) → heightOrSubspaceAlt (S.C D) (A 9 R)
+def ExistsAlgebraicThetaGenerator : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) R, ScaleAtLeast65536 R → C.r 3 + 2 ≤ R → EffectiveResidueSeparation.boundedThetaChartEquations C R → HasSmallPrimeLevelStructure R C →
   ∃ ζ, flagWeightsSatisfy (A 20 R) ζ ∧ zFamily C ζ ∧ thetaEquationFamilies (A 20 R) C ζ ∧ ∃ m ≤ R, ∃ c ≤ R, thetaLevelConst C ζ m c
 
 structure Support2 : Prop where

@@ -223,7 +223,7 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
     (hf : ∀ k, f k ∈ 𝒢.z.A ∧ 𝒢.z.val (f k) ≠ 0 ∧ ∀ i, v i (f k) ∈ 𝒢.z.A)
     (hΨ : ∀ ℓ : List κ, ℓ.length ≤ j → ∀ l, iteratedDeriv2 v ℓ (Ψ l) ∈ 𝒢.z.A)
     (hch : ∀ i ≤ j, 𝒢.HasLocalSpanReconstruction f v Ψ i) (hε : 0 ≤ ε)
-    (hE : ∀ i, WittCoeffFiltrationBound2 w ε (𝒢.z.val ∘ f) ((E * 𝒢.importedIteratedJumpAckermannBound v f) i))
+    (hE : ∀ i, WittCoeffFiltrationBound2 w ε (𝒢.z.val ∘ f) ((E * 𝒢.derivationEvalMatrix v f) i))
     (hM : ∀ l, placeNorm w (𝒢.z.val (Ψ l)) ≤ M) (ℓ : List κ) (hℓ : ℓ.length ≤ j) :
     ∃ x : ν → ℚ,
       x - 𝒢.z.val ∘ iteratedDeriv2 (fun i => ∑ b, (E i b : 𝒢.K) • v b) ℓ ∘ Ψ ∈ 𝒢.specializedDerivativeSpan v Ψ ℓ.length ∧
@@ -252,13 +252,13 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
     have hdb : ∀ i' l, e i (b i' l) = e i (f (k i' l)) := fun i' l => by
       rw [hBEq, map_sub, Derivation.map_intCast, sub_zero]
     have hEbMem : ∀ i' l, e i (b i' l) ∈ 𝒢.z.A := fun i' l => by rw [hdb]; exact hEMem _
-    have hValEf : ∀ k', 𝒢.z.val (e i (f k')) = (E * 𝒢.importedIteratedJumpAckermannBound v f) i k' := fun k' => by
+    have hValEf : ∀ k', 𝒢.z.val (e i (f k')) = (E * 𝒢.derivationEvalMatrix v f) i k' := fun k' => by
       rw [hd, val_sum2 𝒢.z _ _ fun a => mul_mem (ratCast_mem_and_val 𝒢 _).1 ((hf k').2.2 a),
         Matrix.mul_apply]
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [val_mul21 𝒢.z (ratCast_mem_and_val 𝒢 _).1 ((hf k').2.2 a), (ratCast_mem_and_val 𝒢 _).2]
       rfl
-    have hValEq : ∀ i' l, 𝒢.z.val (e i (b i' l)) = (E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) := fun i' l => by
+    have hValEq : ∀ i' l, 𝒢.z.val (e i (b i' l)) = (E * 𝒢.derivationEvalMatrix v f) i (k i' l) := fun i' l => by
       rw [hdb, hValEf]
     set P : Matrix ν ν ℚ := Q.map ((↑) : ℤ → ℚ) * Matrix.of fun i' l => 𝒢.z.val (e i (b i' l))
       with hP
@@ -295,7 +295,7 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
       exact sub_mem (hSpanLe hxPrime) hKey
     · intro l
       have hxl : (x' ᵥ* P) l =
-          ∑ i', (∑ l', x' l' * (Q l' i' : ℚ)) * (E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) := by
+          ∑ i', (∑ l', x' l' * (Q l' i' : ℚ)) * (E * 𝒢.derivationEvalMatrix v f) i (k i' l) := by
         rw [hP, ← vecMul_vecMul]
         simp only [vecMul, dotProduct, Matrix.map_apply, Matrix.of_apply, hValEq]
       have hball := fun i' => ((hBallTest ι (𝒢.z.val ∘ f) (fun k' => (hf k').2.1)).2 w ε _).1 (hE i)
@@ -320,11 +320,11 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
             _ = B := mul_one B
         rw [Rat.cast_sum]
         simp only [Rat.cast_mul]
-        calc |∑ i', ((∑ l', x' l' * (Q l' i' : ℚ) : ℚ) : ℝ) * ((E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) : ℝ)|
+        calc |∑ i', ((∑ l', x' l' * (Q l' i' : ℚ) : ℚ) : ℝ) * ((E * 𝒢.derivationEvalMatrix v f) i (k i' l) : ℝ)|
             ≤ ∑ i', |((∑ l', x' l' * (Q l' i' : ℚ) : ℚ) : ℝ)| *
-                |((E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) : ℝ)| := by
+                |((E * 𝒢.derivationEvalMatrix v f) i (k i' l) : ℝ)| := by
               simpa [abs_mul] using Finset.abs_sum_le_sum_abs (fun i' =>
-                ((∑ l', x' l' * (Q l' i' : ℚ) : ℚ) : ℝ) * ((E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) : ℝ))
+                ((∑ l', x' l' * (Q l' i' : ℚ) : ℚ) : ℝ) * ((E * 𝒢.derivationEvalMatrix v f) i (k i' l) : ℝ))
                 Finset.univ
           _ ≤ ∑ _i' : Fin m, B * ε :=
               Finset.sum_le_sum fun i' _ => mul_le_mul (hSumBound i') (hball i') (abs_nonneg _) hB0

@@ -19,7 +19,7 @@ open PureShimura2 PureShimura2.LatticeModel PureShimura2.TangentSymplecticCorres
   mono _ _ h := ack_mono_right 6 (Nat.add_le_add_right h _)
   le x := ack_mono_right 6 (x.le_add_right _)
   local_chart_of_integral_point a := ⟨(PureShimuraBounds2.C.RankPresentation · a), BoundedMatrixModels.rank_presentation_mono⟩
-  hxBound3 D := .of_dist_le2 fun R => hPowDiv2.hasBoundedRepresentationData D → ∃ c ≤ R, restrictedStabilizerWitness D c
+  hxBound3 D := .of_dist_le2 fun R => SubdataAndModularForms.hasBoundedRepresentationData D → ∃ c ≤ R, restrictedStabilizerWitness D c
   lc S D := .of_dist_le2 (Support2 S D)
   hModLoc _ _ _ := fun ⟨_, l, h⟩ => ⟨let ⟨_, _, h, _⟩ := h.env; h.2.1.trans l, height_bound_mono2 h.seq2 l⟩
 variable {R₀ R : ℕ}
@@ -41,7 +41,7 @@ theorem hyperUltrafilter (o : Hypotheses) (a : Setup6.absoluteConstsBounded R₀
     uniform_bound_of_inputs := fun D c => bracket2 0 (uniform_restricted_stabilizer o D c) fun _ _ ⟨_, _, l, i⟩ => (i c).imp fun _ h => ⟨h.1.trans l, h.2⟩
     ch := top a.2.1
     hd := top a.2.2
-    embedding6 := fun D C s K N g d J f => bracket2 7 (gradient_models_cover o D C s K N g d J f) fun R b ⟨c, t, u, v, w⟩ =>
+    embedding6 := fun D C s K N g d J f => bracket2 7 (lift_coeff_height_bound o D C s K N g d J f) fun R b ⟨c, t, u, v, w⟩ =>
       ⟨_, le_rfl, embedding6 (PolynomialValueDescent.periodPoints2 PureShimuraBounds2.K.everyAtom.complex_fiber_witnesses) D C s K N g R f b c t d J u v w⟩
     gen := fun {D C} s {K N} g f ζ z => pair_bound_of_step 5 (Db.gen (finiteness_top_orbit_consequence o) g z) fun R b ⟨c, t, u, v⟩ =>
       let ⟨n, l, h⟩ := PolynomialValueDescent.gen PureShimuraBounds2.K.everyAtom.affineHeight2 (PolynomialValueDescent.periodPoints2 PureShimuraBounds2.K.everyAtom.complex_fiber_witnesses) D C s K N g R f b c t ζ u v; ⟨n, Setup6.standardProductBasis l, _, le_rfl, h⟩
@@ -50,7 +50,7 @@ theorem hyperUltrafilter (o : Hypotheses) (a : Setup6.absoluteConstsBounded R₀
     cn := Reduction16.small_point_gap_and_counting3
     hbMem := Reduction16.reduction_from_subgroup_counting (estimates_upper_branch o) (bridge_orbit_aux_input o) (aux_final_consequence o) (Reduction16.reduction_from_matrix_bound (gamma_orbit_input o))
     ce := Reduction16.deltaBound_from_counting (estimates_upper_branch o) (bridge_orbit_aux_input o) }
-theorem ground_iterate_mono_count {h : ℕ} (b : ContainsSpecialLinear2 R) (e : h ≤ 99 := by decide) : letI := projectiveNumerator R; PortIndex (affineLineGrading h) R ≤ ack 8 R := by
+theorem ground_iterate_mono_count {h : ℕ} (b : ScaleAtLeast65536 R) (e : h ≤ 99 := by decide) : letI := projectiveNumerator R; PortIndex (affineLineGrading h) R ≤ ack 8 R := by
   letI := projectiveNumerator R
   have t : ∀ x, 2 ^ (x + 2) ≤ ack 3 x := fun x => by have := Nat.two_pow_pos x; rw [ack_three, pow_add, pow_add]; omega
   have a : ∀ k, PortIndex k R ≤ A (2 * k) R := fun k => by
@@ -63,14 +63,14 @@ theorem ground_iterate_mono_count {h : ℕ} (b : ContainsSpecialLinear2 R) (e : 
       exact ack_mono_right 6 (le_trans (by rw [pow_add]; unfold PortIndex at *; omega) ((t _).trans (ack_le_ack (by decide) i)))
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' ((by decide : 1 ≤ 65536).trans b)
   have c : affineLineGrading h ≤ 2 ^ (r - 1) := ((Nat.pow_le_pow_left (show Nat.pow 10 100 ≤ 2 ^ 400 by decide) h).trans_eq (pow_mul 2 400 h).symm).trans
-    (Nat.pow_le_pow_right two_pos (by unfold ContainsSpecialLinear2 at b; omega))
+    (Nat.pow_le_pow_right two_pos (by unfold ScaleAtLeast65536 at b; omega))
   have d := @Nat.lt_two_pow_self r
   have f : 2 ^ (r - 1) ≤ 2 ^ r := Nat.pow_le_pow_right two_pos (r.sub_le 1)
   rw [ack_succ_succ 7]
   exact (a _).trans ((J.ack_iterate_le_next_level 6 _ _).trans (ack_mono_right 7 (le_trans (by rw [pow_add]; omega) ((t r).trans (ack_mono_left r (by decide))))))
-theorem exit : SegmentOutputBound := fun w S D R r₀ _ s i r2 l => by
+theorem exit : BoundedReductionWitnessesFromFrobenius := fun w S D R r₀ _ s i r2 l => by
   letI := projectiveNumerator R
-  have o : Hypotheses := ⟨w.finite_coord_valuations_below_one, w.ch⟩
+  have o : Hypotheses := ⟨w.zeroFreeRegion, w.ch⟩
   haveI := hyperUltrafilter o i.abs
   have x : ((paddedTensor S D).conj2 ((Condition D).conj2 (Condition r₀))).p R :=
     ⟨⟨R, le_rfl, i⟩, ⟨⟨R, le_rfl, let ⟨_, _, h, _⟩ := i.env; h.1⟩, R, le_rfl, fun c => (i.reduction_lemma c).2.1⟩, l⟩
@@ -79,7 +79,7 @@ theorem exit : SegmentOutputBound := fun w S D R r₀ _ s i r2 l => by
     obtain ⟨c', a, h⟩ := h.outputMatrix x
     obtain ⟨ζ, b, h⟩ := h.outputMatrix x
     exact ⟨c, c', a.trans (ground_iterate_mono_count i.abs.1), ζ, height_bound_mono2 b (ground_iterate_mono_count i.abs.1), h⟩
-  · obtain ⟨c, h⟩ := (finiteness_branch_for_scheme o S (finiteness_branch_holds o) D s t r₀ r2).to_combined_input
+  · obtain ⟨c, h⟩ := (finiteness_branch_for_scheme o S (uniform_dedekind_zeta_zero_free_region o) D s t r₀ r2).to_combined_input
     obtain ⟨c', a, h⟩ := h.outputMatrix x
     exact ⟨c, c', a.trans (ground_iterate_mono_count i.abs.1), h⟩
 end PureShimuraBounds2.QuantitativeReduction

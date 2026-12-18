@@ -64,10 +64,10 @@ theorem valuation_shift_bound {F : Type} [Field F] [Algebra AlgebraicNumbers3 F]
     rwa [map_mul, map_mul, hValOne11, vb, mul_one, mul_one] at this
   rcases eq_or_ne y 0 with rfl | hy
   · simp
-  obtain ⟨K, π, hK, -, hLevel, -, hn⟩ := hWitness.level {y}
+  obtain ⟨K, π, hK, -, hPiNeZero, -, hn⟩ := hWitness.level {y}
   obtain ⟨n, hn⟩ := hn y (hK (by simp)) hy
   have hValProd : v (algebraMap AlgebraicNumbers3 F (π ^ (-n))) * v y = 1 := by
-    rw [hWitness.const, map_zpow₀, hn, zpow_neg, inv_mul_cancel₀ (zpow_ne_zero _ (s.v.ne_zero_iff.2 hLevel))]
+    rw [hWitness.const, map_zpow₀, hn, zpow_neg, inv_mul_cancel₀ (zpow_ne_zero _ (s.v.ne_zero_iff.2 hPiNeZero))]
   have h := int (algebraMap AlgebraicNumbers3 F (π ^ (-n)) * y) (by rw [map_mul, hValProd])
   rw [map_mul, AlgEquiv.commutes, ← mul_sub, map_mul] at h
   calc v (α y - y) = (v (algebraMap AlgebraicNumbers3 F (π ^ (-n))) * v y) * v (α y - y) := by rw [hValProd, one_mul]
@@ -122,10 +122,10 @@ public theorem compositum_local_norm_bound : compositumNormStep := by
       isFormNormAt s v₂ (tripleForm AlgebraicNumbers3 (algebraMap E₂ F₂ φ₂) (algebraMap E₂ F₂ ∘ x₂)) t₂ →
       ρ₁ < 1 → (∀ y, v₁ (σ₁ y - y) ≤ ρ₁ * v₁ y) → ρ₂ < 1 → (∀ y, v₂ (σ₂ y - y) ≤ ρ₂ * v₂ y) →
       s.v l ≤ ρ₁ ^ (l - 1) * ρ₂ ^ (l - 1) := by
-    intro v₁ v₂ t₂ ρ₁ ρ₂ p₁ hn₂ hSigma11 c₁ hTau6 c₂
+    intro v₁ v₂ t₂ ρ₁ ρ₂ p₁ hn₂ hRho1LtOne c₁ hRho2LtOne c₂
     obtain ⟨T, -, hT, -⟩ := ((hSpec F₂ s v₂ g).2 _ _ hn₂).1
     obtain ⟨v, hWitness, hv₁, hv₂, hVSpec⟩ := hMain16 F₁ F₂ F i₁ i₂ s v₁ v₂ g T hP p₁ hT
-    have hσ := valuation_shift_bound hWitness hSigma11 (α := σ) (fun a ha => by
+    have hσ := valuation_shift_bound hWitness hRho1LtOne (α := σ) (fun a ha => by
       rcases ha with ⟨b, hb, rfl⟩ | ⟨b, hb, rfl⟩
       · refine ⟨(hv₁ b).trans_le hb, ?_⟩
         rw [h₁ b, ← map_sub, hv₁]
@@ -133,7 +133,7 @@ public theorem compositum_local_norm_bound : compositumNormStep := by
       · refine ⟨(hv₂ b).trans_le hb, ?_⟩
         rw [h₂ b, sub_self, map_zero]
         exact zero_le) hVSpec
-    have hτ := valuation_shift_bound hWitness hTau6 (α := τ) (fun a ha => by
+    have hτ := valuation_shift_bound hWitness hRho2LtOne (α := τ) (fun a ha => by
       rcases ha with ⟨b, hb, rfl⟩ | ⟨b, hb, rfl⟩
       · refine ⟨(hv₁ b).trans_le hb, ?_⟩
         rw [h₃ b, sub_self, map_zero]
@@ -147,7 +147,7 @@ public theorem compositum_local_norm_bound : compositumNormStep := by
       exact hτ y
     have hRatioVal : v (τ y / y) = 1 := by
       rw [show τ y / y = 1 + (τ y / y - 1) by ring,
-        v.map_add_eq_of_lt_left (by rw [map_one]; exact hu1.trans_lt hTau6), map_one]
+        v.map_add_eq_of_lt_left (by rw [map_one]; exact hu1.trans_lt hRho2LtOne), map_one]
     have hSigmaRatio : σ (τ y / y) = algebraMap AlgebraicNumbers3 F ζ * (τ y / y) := by
       rw [map_div₀, div_eq_iff hSigmaNe]
       field_simp
@@ -166,11 +166,11 @@ public theorem compositum_local_norm_bound : compositumNormStep := by
   obtain ⟨v₁, t₁, ρ₁, hn₁, ht₁, hl₁, c₁⟩ := hlift E₁ F₁ s l g φ₁ x₁ σ₁ a hl d₁ hSigma1Ne ha
   obtain ⟨v₂, t₂, ρ₂, hn₂, ht₂, hl₂, c₂⟩ := hlift E₂ F₂ s l g φ₂ x₂ σ₂ b hl d₂ hSigma2Ne hb
   have hρ : s.v l ≤ ρ₁ ^ (l - 1) * ρ₂ ^ (l - 1) := by
-    rcases c₁ with rfl | ⟨hSigma11, c₁⟩
+    rcases c₁ with rfl | ⟨hRho1LtOne, c₁⟩
     · rwa [one_pow, one_mul]
-    rcases c₂ with rfl | ⟨hTau6, c₂⟩
+    rcases c₂ with rfl | ⟨hRho2LtOne, c₂⟩
     · rwa [one_pow, mul_one]
-    exact bound v₁ v₂ t₂ ρ₁ ρ₂ hn₁.1 hn₂ hSigma11 c₁ hTau6 c₂
+    exact bound v₁ v₂ t₂ ρ₁ ρ₂ hn₁.1 hn₂ hRho1LtOne c₁ hRho2LtOne c₂
   refine le_trans ?_ (mul_le_mul' (le_norm_of_admissible_value hn₁) (le_norm_of_admissible_value hn₂))
   rw [← ENNReal.coe_mul, ← ENNReal.coe_mul, ← ENNReal.coe_mul, ENNReal.coe_le_coe]
   calc s.v l * (a * b) ≤ ρ₁ ^ (l - 1) * ρ₂ ^ (l - 1) * (a * b) := mul_le_mul' hρ le_rfl

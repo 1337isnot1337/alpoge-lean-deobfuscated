@@ -216,7 +216,7 @@ private lemma ReductionCompatible.valuation_le_one_and_residue_eq_of_fraction (D
   have hp1 : ∀ d, s.v ((MvPolynomial.C c⁻¹ * p).coeff d) ≤ 1 :=
     coeff_valuation_le_one_of_aeval_le_one D.auxiliaryValue2 _ (by rw [← hx1, map_mul, hv1, mul_one]; exact hxv)
   obtain ⟨hw1, hqv, hqw, eq⟩ := D.aeval_valuation_eq_one_and_residue_eq _ hcSpec hv1
-  obtain ⟨hqvMem, hqwMem, f670928⟩ := D.map_aeval_eq_residue _ hp1
+  obtain ⟨hqvMem, hqwMem, hResidueEq⟩ := D.map_aeval_eq_residue _ hp1
   have hzw : w z ≤ 1 := by
     have h := congrArg w hzMulEq
     rw [map_mul, hw1, mul_one] at h
@@ -228,7 +228,7 @@ private lemma ReductionCompatible.valuation_le_one_and_residue_eq_of_fraction (D
   have hNonzero : IsLocalRing.residue _ (⟨_, hqw⟩ : w.valuationSubring) ≠ 0 := (residue_ne_zero_iff_valuation_eq_one w _).2 hw1
   apply mul_right_cancel₀ hNonzero
   calc ι ⟨x, h⟩ * IsLocalRing.residue _ ⟨_, hqw⟩ = ι (⟨x, h⟩ * ⟨_, hqv⟩) := by rw [map_mul ι, eq]
-    _ = IsLocalRing.residue _ (⟨z, h'⟩ * ⟨_, hqw⟩) := by rw [ev, f670928, hProdEq29]
+    _ = IsLocalRing.residue _ (⟨z, h'⟩ * ⟨_, hqw⟩) := by rw [ev, hResidueEq, hProdEq29]
     _ = _ := map_mul _ _ _
 
 end ArithmeticCore.AbelianHeights2.Semistable2.ResidueEmbeddingExtension
@@ -385,7 +385,7 @@ public theorem residue_embedding_compatible_holds : ResidueLiftStep := by
   have hF : ∀ x, v x ≤ 1 → w (a x) ≤ 1 ∧ ∀ h h', ι ⟨x, h⟩ = IsLocalRing.residue _ ⟨a x, h'⟩ := by
     intro x hx
     obtain ⟨p, hp, d, hd, hdSpec, hxd⟩ := hFracRep K F v y hy x hx
-    obtain ⟨pValV, pValW, hqvMem, hqwMem, f670928⟩ := hClosure p hp
+    obtain ⟨pValV, pValW, hqvMem, hqwMem, hResidueEq⟩ := hClosure p hp
     obtain ⟨dValV, dValW, hdValV, hdValW, hdCompat⟩ := hClosure d hd
     have hNonzero : ι dValV ≠ 0 := fun h0 => (ne_of_lt ((hHyp _).1 h0)) (by rw [hdValV]; exact hdSpec)
     rw [hdCompat] at hNonzero
@@ -401,7 +401,7 @@ public theorem residue_embedding_compatible_holds : ResidueLiftStep := by
     have hProdEq29 : (⟨a x, h'⟩ : w.valuationSubring) * dValW = pValW := Subtype.ext (by simp [hax])
     apply mul_right_cancel₀ hNonzero
     calc ι ⟨x, h⟩ * IsLocalRing.residue _ dValW = ι (⟨x, h⟩ * dValV) := by rw [map_mul ι, hdCompat]
-      _ = IsLocalRing.residue _ (⟨a x, h'⟩ * dValW) := by rw [ev, f670928, hProdEq29]
+      _ = IsLocalRing.residue _ (⟨a x, h'⟩ * dValW) := by rw [ev, hResidueEq, hProdEq29]
       _ = _ := map_mul _ _ _
   refine ⟨a, ?_, fun x h h' => (hF x h).2 h h'⟩
   refine Valuation.ext fun x => ?_

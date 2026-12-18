@@ -12,7 +12,7 @@ import P.Auxiliary.C.ConeMetricInnerProductLemmas
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace LocalPairingBoundOfApproxInvariance
 variable {A : LocalExpansionData} {q : Nat.Primes}
@@ -24,7 +24,7 @@ theorem midpoint_pairing_lower_bound (midpoint : BusemannDistance) {c : ℝ} (sl
       (A.bracket2 q).b T ((A.bracket2 q).nu2 ((2⁻¹ * μ) • (U ⊞₂ h • U))) := by
   have hNPos : 0 < N := Nat.pos_of_ne_zero fun e => by simp [e] at hN
   have s0 : 0 ≤ μ * norm2 U.center2 := mul_nonneg μ.2 (normOf_nonneg _)
-  have importedConstantZero : 0 ≤ B := s0.trans hB
+  have hBNonneg : 0 ≤ B := s0.trans hB
   have hNuEquivariant : ∀ y z : A.M.F, (A.bracket2 q).nu2 (h • y) = h • (A.bracket2 q).nu2 y ∧
       (A.bracket2 q).b (h • z) (h • (A.bracket2 q).nu2 y) = (A.bracket2 q).b z ((A.bracket2 q).nu2 y) := fun y z => A.placeData_actOn q h y z _
   have norm : norm2 (h • U).center2 = norm2 U.center2 := by
@@ -54,7 +54,7 @@ theorem midpoint_pairing_lower_bound (midpoint : BusemannDistance) {c : ℝ} (sl
   have hBInvariant : (A.bracket2 q).b (h • T) ((A.bracket2 q).nu2 (μ • h • U)) = (A.bracket2 q).b T ((A.bracket2 q).nu2 (μ • U)) := by
     rw [swap, (hNuEquivariant (μ • U) T).1, (hNuEquivariant (μ • U) T).2]
   have prod := mul_le_mul ((Filtration2.dist_truncation_le (L := A.M.Sub Unit) A.mass2 T (h • T)).trans hT) hB s0 (dist_nonneg.trans hT)
-  have e0 := mul_nonneg (dist_nonneg.trans hT) importedConstantZero
+  have e0 := mul_nonneg (dist_nonneg.trans hT) hBNonneg
   have := mul_le_mul_of_nonneg_left err (normOf_nonneg T.center2)
   rw [mul_smul, smul_box μ]
   linarith
@@ -127,7 +127,7 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
     linarith
   have hTSpec := normOf_nonneg T.center2
   have hJ0LeQSq : (K.j₀ : ℝ) ≤ (K.Q : ℝ) ^ 2 := by exact_mod_cast hN.depth.2.2
-  have importedConstantZero : 0 ≤ B := hB ▸ by positivity
+  have hBNonneg : 0 ≤ B := hB ▸ by positivity
   have tot : (A.bracket2 q).b T (R.point2 q m) ≤ m * ((K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
     have h₁ := mul_le_mul_of_nonneg_left ((size _ le_rfl).trans (mul_le_mul_of_nonneg_left small (zero_le_one.trans m1))) hTSpec
     have h₂ := mul_le_mul_of_nonneg_right hJ0LeQSq (show 0 ≤ ε * B + 2 * θ * B * norm2 T.center2 by positivity)

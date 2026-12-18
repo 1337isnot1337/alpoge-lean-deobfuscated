@@ -41,7 +41,7 @@ theorem extremal_witness_of_weight_witness {σ : AffineWeightedSystem K p} {Y P 
   have hS : Y.S = (σ.B.weight3 γ).S := (pow_left_inj₀ (normOf_nonneg _) (normOf_nonneg _) two_ne_zero).1
     ((σ.sq_eq_rounding_error_integral hY).trans (σ.B.S_sq_eq_rounding_error_integral σ.S.tgt.one γ).symm)
   refine ⟨hc, hu, hS.trans (h.eq.trans ((pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero).1 ?_))⟩
-  rw [← importedHeightGapProof, ← importedHeightGapProof, scaled_coordinate_dist_sq hc, scaled_coordinate_dist_sq e.1, e.2, n hY, n hP]
+  rw [← scaledInftyDist, ← scaledInftyDist, scaled_coordinate_dist_sq hc, scaled_coordinate_dist_sq e.1, e.2, n hY, n hP]
 structure Over (σ τ : AffineWeightedSystem K p) (E : Ext σ.S τ.S) : Prop where
   X : τ.X = σ.X.transfer3 E.i
   weight3 : ∀ γ, τ.B.weight3 γ = (σ.B.weight3 γ).transfer3 E.i'

@@ -32,7 +32,7 @@ omit [W.IsDense] in
 private theorem smul_threePointCase (σ : RenamingGroup) (a b c : W.M.F) (v : OnePoint (PrimeFieldClosure p)) :
     σ • threePointCase a b c v = threePointCase (σ • a) (σ • b) (σ • c) v := by
   unfold threePointCase; split_ifs <;> rfl
-theorem levelLift_spec (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) (j : ℕ)
+theorem levelLift_spec (h : PrimeCoordinates.WindowBounds p η l) (L : OrderedLevels D η l) (j : ℕ)
     {X Y : SampleDomain → ZMod (p ^ (j + 1))}
     (hE : Uniform2 (pair2 X Y)) :
     let x := DigitFamily.mul (lo η l).toNNReal (L.G (j + 1))

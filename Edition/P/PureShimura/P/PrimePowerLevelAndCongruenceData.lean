@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.GoodParams
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet ContainsSpecialLinear2 inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet IsAdaptedSelfCentralizingSubspace inSomeLocalChart)
 open LinearGroup (congr_refl2 sameValueAt_of_dvd)
 open LatticeModel.K (absoluteHeight_iff admissible_mul_inv admissible_inv_mul admissible_inv isogeny_trans admissible_one2 mem_principalCongruence_iff roundedWeight_le_scaled)
 variable {D : Datum2} {d M N p j r : ℕ} {α β : SquareMatrix D.n ℚ} {γ : IntGL D.n} {v : Place2 p}
@@ -36,7 +36,7 @@ theorem primePowerLevel_inv (h : PrimePowerDegreeLevelOne D r N α) : PrimePower
   module
 theorem primePowerLevel_one : PrimePowerDegreeLevelOne D r N 1 := ⟨⟨0, admissible_one2 (pow_zero r ▸ one_pos)⟩, 0, 0, by simp⟩
 theorem inv_mulVec_mulVec_of_height (h : IsBoundedIsogeny D D d α) (x : Vec2 D.n ℚ) : α⁻¹ *ᵥ α *ᵥ x = x := by rw [mulVec_mulVec, admissible_inv_mul h, one_mulVec]
-theorem inducedMap (o : TorsionExponents T D) (P : SquareMatrix D.n ℚ → Prop) (a : P 1) (b : ∀ α β, P α → P β → P (α * β)) (c : ∀ α, P α → P α⁻¹) : ∃ Δ, GroundRelation o P Δ :=
+theorem inducedMap (o : TorsionExponents T D) (P : SquareMatrix D.n ℚ → Prop) (a : P 1) (b : ∀ α β, P α → P β → P (α * β)) (c : ∀ α, P α → P α⁻¹) : ∃ Δ, IsMatrixPreimageSubgroup o P Δ :=
   ⟨⟨⟨⟨{g | P (o.mat g)}, fun h k => (congrArg P (map_mul o.mat _ _)).mpr (b _ _ h k)⟩, (congrArg P (map_one o.mat)).mpr a⟩,
     fun h => (congrArg P (monoidHom_map_inv_eq_inv o.mat _)).mpr (c _ h)⟩, fun _ => Iff.rfl⟩
 theorem conj_inv_mem_adapted_of_coprime (p0 : p ≠ 0) (h : IsBoundedIsogeny D D d (o.mat η)) (c : d.Coprime p) (a : g ∈ realization o (adaptedCongruenceSubgroup v D (M * d ^ 2) j)) :
@@ -52,7 +52,7 @@ theorem adapted_subgroup_good_of_coprime (is : Is o 1 C M m) (M0 : 0 < M) (hp : 
     ⟨fun n a g => let ⟨_, b, e⟩ := (indicatorWeight is).1 g.2
       conj_mem_adapted_of_coprime (η := g.1) (g := n.1) hp.ne_zero (e ▸ height_one_of_mem_congruence b) (Nat.coprime_one_left p) (by rwa [one_pow, mul_one])⟩⟩
 theorem congruence_fixes_cutOut_vector (C : D.ThetaFamilyData) (h : γ ∈ D.level2 3) {a : Vec2 D.n ℚ} (k : ∀ y ∈ D.X, LinearGroup.IsKilledByAd D y a) : intGLToRatMatrix γ *ᵥ a = a := by
-  obtain ⟨d, d0, A, e⟩ := Siegel2.hMulBound6.exists_denom_bound a
+  obtain ⟨d, d0, A, e⟩ := Siegel2.CongruenceAndGaloisLifting.exists_denom_bound a
   replace e : matrixCentralizer A = (d : ℚ) • a := funext fun i => (e i).symm
   have w := (C.wf _ _ _ (fun _ => γ.1) ((C.one _ (mem_connectedComponentIn D.mem) _ _).2 ⟨γ, h, rfl, fun _ _ => congr_refl2⟩)).2.2.2.2
   have : γ.1 *ᵥ A = A := funext fun i => sub_eq_zero.1 (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs
@@ -62,7 +62,7 @@ theorem congruence_fixes_cutOut_vector (C : D.ThetaFamilyData) (h : γ ∈ D.lev
   have := congrArg matrixCentralizer this
   rw [LinearGroup.int_cast_mulVec_rat, e, mulVec_smul] at this
   exact smul_right_injective _ (Nat.cast_ne_zero.2 d0.ne') this
-theorem bounded_preserves_integral_of_special_linear (progression2 : BoundedWeightEigenbasis) {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} (b : ContainsSpecialLinear2 D c 𝔱) : HasBoundedProjectiveCoords fun _ v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → PreservesIntegralCutOut v.V δ ∧ PreservesIntegralCutOut v.V δ⁻¹ := by
+theorem bounded_preserves_integral_of_special_linear (progression2 : BoundedWeightEigenbasis) {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) : HasBoundedProjectiveCoords fun _ v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → PreservesIntegralCutOut v.V δ ∧ PreservesIntegralCutOut v.V δ⁻¹ := by
   obtain ⟨-, -, e, al, he⟩ := progression2 D c 𝔱 b
   let E : SquareMatrix D.n AlgNumbers := of fun i j => ⟨e i j, mem_algebraicClosure_iff.2 (al i j)⟩
   have d0 : E.det ≠ 0 := fun z => ((isUnit_iff_isUnit_det _).1 ((linearIndependent_rows_iff_isUnit (A := of e)).1
@@ -74,11 +74,11 @@ theorem bounded_preserves_integral_of_special_linear (progression2 : BoundedWeig
   choose μ hμ using fun k => (he k).1 _ hc
   refine large_primes_mono_imp (large_primes_and_max (large_primes_forall_index fun q : _ × _ => large_primes_mem_valuation (al q.1 q.2))
     (large_primes_forall_index fun q : _ × _ => large_primes_mem_valuation (mem_algebraicClosure_iff.1 (E⁻¹ q.1 q.2).2))) fun p V _ lt ⟨v1, v2⟩ _ δ ⟨⟨i, hk⟩, fx, _, ty⟩ => ?_
-  choose l hl using fun k => (he k).2 (paired_bounds_of_height_and_growth δ) (preservesLie_complexify hk.2.1.1) ((Submodule.span_le (p := LinearMap.eqLocus (paired_bounds_of_height_and_growth δ).mulVecLin .id)).2 (by
+  choose l hl using fun k => (he k).2 (ratCastComplexMatrix δ) (preservesLie_complexify hk.2.1.1) ((Submodule.span_le (p := LinearMap.eqLocus (ratCastComplexMatrix δ).mulVecLin .id)).2 (by
     rintro _ ⟨x, u, rfl⟩; exact (cast_mulVec δ x).symm.trans (by rw [fx x u]; rfl)))
   have u : ∀ k, μ k = 0 → V.valuation (l k) = 1 := fun k z => by
     simpa using ty (e k) 0 (l k) (e.ne_zero k) (by rw [hμ, z, Int.cast_zero]) (hl k)
-  have key : ∀ β : SquareMatrix D.n ℚ, (∀ k, μ k = 0 → ∃ l ∈ V, paired_bounds_of_height_and_growth β *ᵥ e k = l • e k) → PreservesIntegralCutOut V β := fun β h x hxMem hxRel i => by
+  have key : ∀ β : SquareMatrix D.n ℚ, (∀ k, μ k = 0 → ∃ l ∈ V, ratCastComplexMatrix β *ᵥ e k = l • e k) → PreservesIntegralCutOut V β := fun β h x hxMem hxRel i => by
     obtain ⟨a, haMem, rfl⟩ : ∃ a : Vec2 D.n ℂ, (∀ k, a k ∈ V) ∧ x = ∑ k, a k • e k := ⟨x ᵥ* E⁻¹.map (algebraMap AlgNumbers ℂ),
       fun k => V.toSubring.sum_mem (t := .univ) fun t _ => V.mul_mem _ _ (hxMem t) (v2 (t, k)), (vecMul_one x).symm.trans (by
         rw [← F, ← vecMul_vecMul, vecMul_eq_sum]; rfl)⟩

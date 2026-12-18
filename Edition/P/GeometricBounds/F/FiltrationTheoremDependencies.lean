@@ -92,7 +92,7 @@ def PointedModelsFromNormalForm : Prop := FiltrationProperties → UniqueNormali
 
 def SmoothDiskFromSeries : Prop := FiltrationProperties → SmoothDiskFromScaledCoefficients
 
-structure AuxiliaryParameterEstimates : Prop where
+structure FiltrationReductionSteps : Prop where
   hBaseInput8 : UniqueAutoFromUniformizer
   base2 : ScaledAutosFromUniformizer
   root : RootFromScaledAutos
@@ -125,7 +125,7 @@ structure AuxiliaryParameterEstimates : Prop where
   hModelReduction : PointedModelsFromNormalForm
   hCellInput2 : SmoothDiskFromSeries
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) : CellDecomposition := by
+theorem FiltrationReductionSteps.top (s : FiltrationReductionSteps) : CellDecomposition := by
   have hBaseInput8 : UniqueAutoFromUniformizer := s.hBaseInput8
   have base2 : ScaledAutoGroupoidProperties := s.base2 hBaseInput8
   have root : UniqueNormalizingAuto := s.root hBaseInput8 base2

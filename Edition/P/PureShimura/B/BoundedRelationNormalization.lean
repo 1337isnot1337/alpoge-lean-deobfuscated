@@ -54,7 +54,7 @@ theorem small (h : Condition Y (fun o : Option κ => o.elim k fun _ => 1) (fun y
     simp only [G, map_sum, eval_monomial, Finsupp.prod_pow]
   have hDotEqScaledEval : ∀ v (y : S), m y ⬝ᵥ v = l y ^ (n * k) * eval (u y) (G v) := fun v y => by
     rw [dotProduct_comm]
-    exact (ge v _).symm.trans (estimates6.scale_transfer_props (RingHom.id ℂ) (hHomog11 v) _ _)
+    exact (ge v _).symm.trans (estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) (hHomog11 v) _ _)
   have hz : ∀ y μ, IsBoundedAlgebraic ((n * k + n : ℕ) * (B₁ + B)) (m y μ) := fun y μ => by
     refine FurtherProperties.P.mono (FurtherProperties.P.abelianProd _ _ (fun o => μ.1 o * (B₁ + B)) fun o _ => FurtherProperties.P.pow ?_ _) ?_
     · cases o with
@@ -152,7 +152,7 @@ theorem hermitianDomain2 {M : Fin (e + 1) → κ → ℤ} {n : ℕ} {H G : MvPol
     (l : ((n * k + n + 1 : ℕ) : ℝ) ^ (e + 2) + B₃ + Fintype.card κ + n ≤ B) : IntegralBoundedRelation Y B k (fun y => d * a y) b := by
   classical
   refine ⟨h, fun y hy s β z => ?_⟩
-  have hHomog11 : IsWeightedHomogeneous (hLtMulDivSucc.A.optionWeights k) G (n * k) := fun μ m => h1 (mem_support_iff.1 (g1 (mem_support_iff.2 m)))
+  have hHomog11 : IsWeightedHomogeneous (ModelValuationsAndHeights.A.optionWeights k) G (n * k) := fun μ m => h1 (mem_support_iff.1 (g1 (mem_support_iff.2 m)))
   have wt : ∀ μ ∈ G.support, μ none * k + ∑ j, μ (some j) = n * k := fun μ m => by
     simpa [Finsupp.weight_eq_sum, Fintype.sum_option] using hHomog11 (mem_support_iff.1 m)
   have cd : G.support.card ≤ (n * k + n + 1) ^ (e + 2) := by
@@ -162,11 +162,11 @@ theorem hermitianDomain2 {M : Fin (e + 1) → κ → ℤ} {n : ℕ} {H G : MvPol
     have := h2 μ (g1 m)
     exact Finset.mem_coe.2 (Fintype.mem_piFinset.2 fun o => Finset.mem_range.2 (Nat.lt_succ_of_le
       ((Finset.single_le_sum (f := μ) (fun _ _ => Nat.zero_le _) (Finset.mem_univ o)).trans (by rw [Fintype.sum_option]; omega))))
-  have o := hDivMulLe.GradedRelations.hDist7 h hy fun i => (z i).to_combined_input
+  have o := ModularFunctionBounds.GradedRelations.hDist7 h hy fun i => (z i).to_combined_input
   by_cases hPos40 : β < 0
   · refine ⟨o.1, o.2, .inl (norm_le_zero_iff.1 (le_of_forall_pos_le_add fun ε e0 => ?_))⟩
-    have := (hDivMulLe.GradedRelations.hDist7 h hy (l := s) (β' := (Real.log ε - B) / k) fun i => by
-      rw [by_contra fun c => hPos40.not_ge ((z i).o153732 c)]; exact W.CramerKernelSpan.topPath).2 (RingEquiv.refl ℂ)
+    have := (ModularFunctionBounds.GradedRelations.hDist7 h hy (l := s) (β' := (Real.log ε - B) / k) fun i => by
+      rw [by_contra fun c => hPos40.not_ge ((z i).nonneg_of_ne_zero c)]; exact W.CramerKernelSpan.topPath).2 (RingEquiv.refl ℂ)
     rwa [mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hK6.ne'), add_sub_cancel, Real.exp_log e0, ← zero_add ε] at this
   rw [not_lt] at hPos40
   have ex : ∀ x : ℝ, x ≤ Real.exp x := fun x => by linarith [FurtherProperties.le_exp_sub_one x]
@@ -185,13 +185,13 @@ theorem hermitianDomain2 {M : Fin (e + 1) → κ → ℤ} {n : ℕ} {H G : MvPol
       have := wt _ (mem_support_iff.2 m)
       simp only [Finsupp.optionElim_apply_none, Finsupp.optionElim_apply_some, Nat.add_eq_left] at this
       exact Finset.sum_eq_zero_iff.1 this j (Finset.mem_univ j)
-  obtain ⟨N, n1, hNRepresentation, hNBound⟩ := (hKProperties.sup2 l1).exists_root_of_pow_eq (p := hPowDiv2.FieldPredicate2.toFamily2 G (ignoreExtra M fun i => s * b y i)) (d := s ^ k * a y) (y := n)
-    (fun c => d0 (by simpa [hPowDiv2.FieldPredicate2.toFamily2, c2] using congrArg (Polynomial.coeff · n) c)) (fun i => by
-      rw [hPowDiv2.FieldPredicate2.toFamily2, Polynomial.coeff_map]
+  obtain ⟨N, n1, hNRepresentation, hNBound⟩ := (hKProperties.sup2 l1).exists_root_of_pow_eq (p := SubdataAndModularForms.FieldPredicate2.toFamily2 G (ignoreExtra M fun i => s * b y i)) (d := s ^ k * a y) (y := n)
+    (fun c => d0 (by simpa [SubdataAndModularForms.FieldPredicate2.toFamily2, c2] using congrArg (Polynomial.coeff · n) c)) (fun i => by
+      rw [SubdataAndModularForms.FieldPredicate2.toFamily2, Polynomial.coeff_map]
       exact eval₂_mem (fun μ _ => by rw [optionEquivLeft_coeff_coeff]; exact c1 _) fun j => sum_mem fun i _ =>
         mul_mem (intCast_mem _ _) ((le_sup_right : L ≤ _) (hLBound i (Finset.mem_univ i))))
-    ((hPowDiv2.FieldPredicate2.exists_coordinate_polynomial G fun o => o.elim (s ^ k * a y) (ignoreExtra M fun i => s * b y i)).trans (Eq.trans (congrArg (eval · G) (funext fun o => by
-      cases o <;> simp [ignoreExtra, Finset.mul_sum, mul_left_comm])) ((estimates6.scale_transfer_props (RingHom.id ℂ) hHomog11 s _).trans (mul_eq_zero_of_right _ (hComp11 y hy)))))
+    ((SubdataAndModularForms.FieldPredicate2.exists_coordinate_polynomial G fun o => o.elim (s ^ k * a y) (ignoreExtra M fun i => s * b y i)).trans (Eq.trans (congrArg (eval · G) (funext fun o => by
+      cases o <;> simp [ignoreExtra, Finset.mul_sum, mul_left_comm])) ((estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) hHomog11 s _).trans (mul_eq_zero_of_right _ (hComp11 y hy)))))
     (le_trans (Nat.cast_le.2 (Polynomial.natDegree_map_le.trans ((natDegree_optionEquivLeft ℂ G).le.trans
       (degreeOf_le_iff.2 fun μ m => h2 μ (g1 m))))) (ex n))
   refine .of_dist_le2 o n1 (mul_left_comm d _ _ ▸ mul_mem (hNRepresentation (g2 ▸ c1 _)) hNBound) ((add_le_add (FurtherProperties.exp_sub_one_add_le (by positivity) (by positivity)) (FurtherProperties.le_exp_sub_one _)).trans
@@ -225,7 +225,7 @@ theorem rel : BoundedSeminormKernelGenerators := by
   have hCastLePow : ∀ x : ℕ, x ≤ (δ + 1) * (k + 2) → (x : ℝ) ≤ (Δ + k + Fintype.card κ + B + 2) ^ (E + 3) := fun x hx =>
     le_trans (by exact_mod_cast hx.trans d2) (pow_le_pow_left₀ (a := (Δ + k + 2 : ℝ)) (by positivity) (by linarith) _)
   generalize (Δ + k + Fintype.card κ + B + 2 : ℝ) ^ (E + 3) = W at hBaseLePow hCastLePow ⊢
-  obtain ⟨r1, r2⟩ := discriminant_estimates_le_bound W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
+  obtain ⟨r1, r2⟩ := poly_bounds_le_pow W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
     (by positivity) hB (by positivity) (by positivity) (by exact_mod_cast n0) hK6
     (by rw [Nat.cast_pow]; exact pow_le_pow_left₀ (by positivity) (hCastLePow _ d3) _) (hCastLePow _ (by omega)) (hCastLePow _ (by omega))
     (by linarith) (by linarith) (by

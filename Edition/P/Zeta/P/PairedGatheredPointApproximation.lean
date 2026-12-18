@@ -12,7 +12,7 @@ public import P.Zeta.D.DepthTruncatedScalesAndRealizations
 noncomputable section
 open MeasureTheory
 open scoped BigOperators NumberField NNReal
-namespace ZetaTheory.RealizationSystem.hWidth6
+namespace ZetaTheory.RealizationSystem.PairedPointGathering
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates ZeroEstimates.Field
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {sc : InfiniteDepthScaling} {c : ℕ} {B : ℝ}
@@ -53,4 +53,4 @@ theorem is_good_combined_point_gather_pair {m q q' : ℕ} [NeZero q] [NeZero q']
   rw [hSmulEq, hGenEq, hSumEq] at h
   exact h
 
-end ZetaTheory.RealizationSystem.hWidth6
+end ZetaTheory.RealizationSystem.PairedPointGathering

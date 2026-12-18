@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs an explicit power of three threshold ensuring logarithmic lower bounds,
-domination of logarithmic powers, and the required large scale conditions.
+Defines T = largeScaleThreshold M n = 3^(thresholdExponent M n). For T ≤ J, 1 ≤ log
+3 and pow_le_exp_of_sq_le give log J bounds and LargeScaleConditions for c₀ ≤ M.
 -/
 
 import P.ExplicitBounds.E.ExplicitScaleAndFrameErrorData
@@ -27,15 +27,15 @@ def thresholdExponent (M n : ℕ) : ℕ :=
 
 def largeScaleThreshold (M n : ℕ) : ℕ := 3 ^ thresholdExponent M n
 
-theorem bounds_of_largeScaleThreshold_le (M n : ℕ) (J : ℝ) (hIndexJ : (largeScaleThreshold M n : ℝ) ≤ J) :
+theorem bounds_of_largeScaleThreshold_le (M n : ℕ) (J : ℝ) (hThresholdLeJ : (largeScaleThreshold M n : ℝ) ≤ J) :
     minLogScale ≤ Real.log J ∧ 10 ^ 6 * ((orderCutoff M n : ℝ) + 1) ^ 3 ≤ Real.log J ∧
     Real.log J ^ (scaleExponent M n * exponentMultiplier n) ≤ J ∧
     ∀ c₀ : ℝ, c₀ ≤ M →
       LargeScaleConditions n (scaleExponent M n) (growthExponent M n) c₀ J (Real.log J) := by
   set t := Real.log J
   have hThreePowLe : (3 : ℝ) ^ thresholdExponent M n ≤ J := by
-    rw [largeScaleThreshold, Nat.cast_pow, Nat.cast_ofNat] at hIndexJ
-    exact hIndexJ
+    rw [largeScaleThreshold, Nat.cast_pow, Nat.cast_ofNat] at hThresholdLeJ
+    exact hThresholdLeJ
   have hJ₀ : 0 < J := lt_of_lt_of_le (by positivity) hThreePowLe
   have hR : (thresholdExponent M n : ℝ) ≤ t := by
     have h := Real.log_le_log (by positivity) hThreePowLe

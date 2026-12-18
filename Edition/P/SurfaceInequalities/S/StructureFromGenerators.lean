@@ -59,7 +59,7 @@ theorem structure_from_generators : NonvanishingVertexStep := by
     rw [h, zero_mul]
     exact (P.val_eq_zero_iff hC (P.upperTail_zero2 0)).mpr (P.upperTail_zero2 1)
   have hR := (hC.spaceMono L (S.K i) _ (y i)).mp (((sec y).mp hy).1 i)
-  set D : Divisor2 L (S.K i) := isBetweenAt_of_affine L (y i) + (n • (S.X i).K + n • S.indicatorDivisor i) with hD
+  set D : Divisor2 L (S.K i) := principalDivisor L (y i) + (n • (S.X i).K + n • S.indicatorDivisor i) with hD
   have hDEval : ∀ R : Place5 L (S.K i), D R = R.order3 (y i) + (n * (S.X i).K R + n * S.indicatorDivisor i R) := by
     intro R
     simp [hD, principal_divisor_apply2 hC.finiteSupport2 hy0]

@@ -65,11 +65,11 @@ theorem eval_one_zero_eq_coeff {F : MvPolynomial (Fin 2) R} {d : ℕ}
     eval ![1, 0] F = F.coeff (Finsupp.single 0 d) := by
   rw [eval_eq', Finset.sum_eq_single (Finsupp.single 0 d)]
   · simp [Fin.prod_univ_two]
-  · intro m hm hMAux
+  · intro m hm hMNeSingle
     have h := support_exponents_sum_eq_degree hF hm
     have h1 : m 1 ≠ 0 := by
       intro h1
-      apply hMAux
+      apply hMNeSingle
       ext i
       fin_cases i <;> simp <;> omega
     simp [Fin.prod_univ_two, zero_pow h1]

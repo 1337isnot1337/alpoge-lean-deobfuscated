@@ -1,6 +1,6 @@
 /- Reading edition
-Defines numerical budgets, approximate shift invariance conditions, and a three-point box
-construction, then shows that increasing the error tolerance preserves the conditions.
+Defines Sc budgets, cutBoxAtSix, and tolerance predicates TowerApproxBounds,
+ApproxPrimeShift, TowerShiftBounds, and TowerSandwichBounds, each monotone in δ.
 -/
 
 module
@@ -18,7 +18,7 @@ namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone
 
 namespace Sc
-def budget (s : Sc) (n C₀ k : ℕ) : ℕ := s.base_proof n C₀ ^ k + 2
+def budget (s : Sc) (n C₀ k : ℕ) : ℕ := s.baseSizeBound n C₀ ^ k + 2
 instance (s : Sc) (n C₀ k : ℕ) : NeZero (s.budget n C₀ k) := ⟨Nat.succ_ne_zero _⟩
 theorem two_le_budget (s : Sc) (n C₀ k : ℕ) : 2 ≤ s.budget n C₀ k := Nat.le_add_left _ _
 def lambdaNNReal (s : Sc) : ℝ≥0 := s.lam.toNNReal
@@ -33,9 +33,9 @@ def Box.pointAtSix {q q' : ℕ} (B : Box q q') : SampleDomain → ZMod q := rena
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {lam η : ℝ} (T : TowerConstants2 W n lam η)
 variable {q : ℕ} [NeZero q]
 
-structure TaggedSlotIndex (j : ℕ) (δ : ℝ) (yo : (SampleDomain → ZMod q) → W.M.F) : Prop where
+structure TowerApproxBounds (j : ℕ) (δ : ℝ) (yo : (SampleDomain → ZMod q) → W.M.F) : Prop where
   eqv : Eqv yo
-  down2 : ∀ X, Uniform2 X → ApproxShiftInvariant δ (T.q j) X (fun x => (x.val : ZMod (p ^ n))) (yo X)
+  approx_shift_inv : ∀ X, Uniform2 X → ApproxShiftInvariant δ (T.q j) X (fun x => (x.val : ZMod (p ^ n))) (yo X)
   up : ApproxLe δ yo fun X => upperScaleNN η lam • partitionValue W X
 def ApproxPrimeShift (s : Sc) (j : ℕ) (δ : ℝ) (q' : ℕ) [NeZero q'] (yo : (SampleDomain → ZMod q) → W.M.F) : Prop :=
   ∀ (X : SampleDomain → ZMod q) (Y : SampleDomain → ZMod q') (E : SampleDomain → ZMod (p ^ n)), Uniform2 (pair2 X Y) → PrimePowerApproximation s E (lift2 Y) →
@@ -51,11 +51,11 @@ structure TowerSandwichBounds (j : ℕ) (δ : ℝ) (yh : (SampleDomain → ZMod 
   low : ApproxLe δ (fun E => lam.toNNReal • T.G (j + 1) E) yh
   high : ApproxLe δ yh fun E => lam.toNNReal • T.f j E
 def cutBoxAtSix {q q' : ℕ} (θ : ℝ≥0) (B : Box q q') (z : W.M.F) : W.M.F :=
-  cut2 W θ (hDataZ p (fun v => (sampleDegrees v : ℤ)) (fun v => B.g (sampleDegrees v) • z) 6)
+  cut2 W θ (fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) (fun v => B.g (sampleDegrees v) • z) 6)
 
 variable {T}
-theorem TaggedSlotIndex.mono {j δ δ'} {yo : (SampleDomain → ZMod q) → W.M.F} (h : TaggedSlotIndex T j δ yo) (hδ : δ ≤ δ') : TaggedSlotIndex T j δ' yo :=
-  ⟨h.eqv, fun X hX E hE hi => (h.down2 X hX E hE hi).trans hδ, fun E E' hE => (h.up E E' hE).trans hδ⟩
+theorem TowerApproxBounds.mono {j δ δ'} {yo : (SampleDomain → ZMod q) → W.M.F} (h : TowerApproxBounds T j δ yo) (hδ : δ ≤ δ') : TowerApproxBounds T j δ' yo :=
+  ⟨h.eqv, fun X hX E hE hi => (h.approx_shift_inv X hX E hE hi).trans hδ, fun E E' hE => (h.up E E' hE).trans hδ⟩
 theorem ApproxPrimeShift.mono {s j δ δ' q'} [NeZero q'] {yo : (SampleDomain → ZMod q) → W.M.F} (h : ApproxPrimeShift T s j δ q' yo) (hδ : δ ≤ δ') :
     ApproxPrimeShift T s j δ' q' yo := fun X Y E h₁ h₂ => (h X Y E h₁ h₂).trans hδ
 theorem TowerShiftBounds.mono {j δ δ' m} {yo : (SampleDomain → ZMod q) → W.M.F} (h : TowerShiftBounds T j δ m yo) (hδ : δ ≤ δ') :

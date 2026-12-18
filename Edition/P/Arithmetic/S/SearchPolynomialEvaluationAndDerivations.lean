@@ -11,21 +11,21 @@ namespace ArithmeticCore.SearchHeights2.CertificateExistenceStep
 
 open MvPolynomial V.SchemeSetting2
 
-theorem val_comp_ring_hom4 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : ℕ → R) (p : SearchProcedure2) :
+theorem val_comp_ring_hom4 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : ℕ → R) (p : SignedPolynomialCode) :
     p.val (φ ∘ x) = φ (p.val x) := by
   induction p with
-  | nil => simp [SearchProcedure2.val]
+  | nil => simp [SignedPolynomialCode.val]
   | cons m p ih =>
-    simp only [SearchProcedure2.val, List.map_cons, List.sum_cons] at ih ⊢
+    simp only [SignedPolynomialCode.val, List.map_cons, List.sum_cons] at ih ⊢
     rw [map_add, ih, map_mul, map_list_prod, List.map_map]
     split_ifs <;> simp
 
 theorem exists_procedure_val_eq_aeval (h : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) :
-    ∃ r : SearchProcedure2, ∀ (R : Type) [CommRing R] (x : ℕ → R), r.val x = aeval x f := by
+    ∃ r : SignedPolynomialCode, ∀ (R : Type) [CommRing R] (x : ℕ → R), r.val x = aeval x f := by
   obtain ⟨r, hr, -⟩ := (h [] []).2.2.2.2.2.2 f
   exact ⟨r, fun R _ x => by rw [(h r []).2.2.2.2.2.1 R x, hr]⟩
 
-theorem derivative_val_eq_aeval_pderiv (h : SignedPolynomialCorrectness) (p : SearchProcedure2) (l : ℕ) {R : Type} [CommRing R] (x : ℕ → R) :
+theorem derivative_val_eq_aeval_pderiv (h : SignedPolynomialCorrectness) (p : SignedPolynomialCode) (l : ℕ) {R : Type} [CommRing R] (x : ℕ → R) :
     (p.partialDerivative l).val x = aeval x (pderiv l (p.val (X : ℕ → MvPolynomial ℕ ℤ))) := by
   rw [(h _ []).2.2.2.2.2.1 R x, (h p []).2.2.2.1 l]
 

@@ -21,7 +21,7 @@ noncomputable section
 open DecodeBudget
 
 theorem off_lines_criterion (h₁ : DiagonalApproximationHypothesis) (h₂ : PermutationApproximationHypothesis) : False := by
-  obtain ⟨a, e, K, n₀, ha, he, hK, L⟩ := importedProjectiveLevelBound h₁ h₂
+  obtain ⟨a, e, K, n₀, ha, he, hK, L⟩ := exists_recursiveStep h₁ h₂
   obtain ⟨cp, hCp⟩ := exists_injective_bucket_routing
   obtain ⟨e', heBound, hP⟩ := exists_exponent_for_admissibility ⟨a, e, K, n₀, cp⟩ ha he hK
   obtain ⟨x, c, c₂, C, hc, hcx, hc₂, hCSpec4, hxC, hW⟩ := exists_expansion_constants e'

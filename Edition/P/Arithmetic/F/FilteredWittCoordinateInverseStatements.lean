@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittSubstitutionInterfaceStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -28,7 +28,7 @@ def IsBoundedTruncatedInverse (K : Type) [Field K] [Algebra K S] {η : Type} (w 
     (∀ a ∈ (aeval g (h l) - X l).support, T < a.degree) ∧ ∀ a ∈ (aeval h (g l) - X l).support, T < a.degree
 
 def shiftedWittJetSubstitution (x : CoordinateFamily p (σ ⊕ ν) S) (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S))
-    (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) : CoordPolynomial S fun _ : σ ⊕ ν => m + 1 :=
+    (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) : CoordPolynomial S fun _ : σ ⊕ ν => m + 1 :=
   ev K _ (fun l => WittVector.map C (x l) +
     eval₂Hom (WittVector.map C) (wittVariables p (fun _ : σ ⊕ ν => m + 1) S) (g l)) Q
 end Defs
@@ -42,7 +42,7 @@ def BoundedWittTranslationInverse : Prop := ∀ (p : ℕ) [Fact p.Prime] (m c k 
 
 def ActiveKeySubstitutionBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ c k T : ℕ) (K S σ ν η : Type) [Field K] [CharP K p]
   [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (w : η → WittVector p S) (𝔅 : Submodule K S)
   (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1), 2 * m + 2 ≤ Γ → m + Γ + θ + card (σ ⊕ ν) ≤ k → Q ∈ weightAtMost p _ K 1 k →
   (∀ l, WittWeightBound p K (m + 1) w c (x l)) → IsBoundedTruncatedInverse p m K w ((c + k + 2) ^ 4) T (translatedWittCoordinates p ρ x) g →
@@ -51,7 +51,7 @@ def ActiveKeySubstitutionBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ c
 
 def PerturbedWittJetBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ t c k T : ℕ) (K S σ ν η : Type) [Field K] [CharP K p]
   [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (w : η → WittVector p S)
   (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1), 2 * m + 2 ≤ Γ → m + Γ + card (σ ⊕ ν) ≤ k → T ≤ 2 * k * p ^ m →
   (∀ i, (ρ i).totalDegree ≤ k) → Q ∈ weightAtMost p _ K 1 k → JacobianMultipleInThickening p m ρ t k Q →
@@ -63,7 +63,7 @@ def PerturbedWittJetBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ t c k T :
 
 def DirectionalSegmentCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ t k c : ℕ) (K S σ ν κ η : Type) [Field K] [CharP K p]
   [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype κ] [DecidableEq κ]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S)
   (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S)) (v : Matrix (σ ⊕ ν) κ (WittVector p S)) (A : Finset κ)
   (w : η → WittVector p S) (𝔅 : Submodule K S) (I : WittMultiIndex fun _ : κ => m + 1),
   2 * m + 2 ≤ Γ → m + Γ + θ + card (σ ⊕ ν) ≤ k → t ≤ k → (∀ i, (ρ i).totalDegree ≤ k) → Q ∈ weightAtMost p _ K 1 k →
@@ -81,7 +81,7 @@ def DirectionalSegmentCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ θ
 
 def JacobianThickeningVanishing : Prop := ∀ (p : ℕ) [Fact p.Prime] (m t k : ℕ) (K S σ ν : Type) [Field K] [CharP K p]
   [Field S] [Algebra K S] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S),
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S),
   k < t → JacobianMultipleInThickening p m ρ t k Q → IsUnit (evalWittPolynomial p K x (jacobian5 ρ)) → Q = 0
 
 def FilteredWittTranslationReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → FormalInverseWithGrowth → BoundedWittTranslationInverse

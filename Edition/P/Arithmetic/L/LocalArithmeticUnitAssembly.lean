@@ -130,8 +130,8 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
     split_ifs at h with hk
     · exact L₃ hk (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs h ((L₁ _).trans_lt hp))
     · exact (Fact.out : p.Prime).one_lt.ne' (Nat.dvd_one.1 (Int.natCast_dvd_natCast.1 h))
-  obtain ⟨R, hRSpec, hRAux⟩ := hR κ.e (if κ.kind = 2 then 1 else 0) (κ.exists_prime_valuation_of_not_integral D W) _ (by
-    rcases (by omega : κ.kind = 0 ∨ κ.kind = 1 ∨ κ.kind = 2) with h | h | h <;> rw [GaussianRayAgreement.exists_prime_valuation_of_not_integral, h]
+  obtain ⟨R, hRSpec, hRAux⟩ := hR κ.e (if κ.kind = 2 then 1 else 0) (κ.kindShift D W) _ (by
+    rcases (by omega : κ.kind = 0 ∨ κ.kind = 1 ∨ κ.kind = 2) with h | h | h <;> rw [GaussianRayAgreement.kindShift, h]
     exacts [.inl ⟨L₂ h, rfl, rfl⟩, .inr (.inl ⟨⟨κ.i₀, by rwa [if_pos h] at e0⟩, rfl, rfl⟩), .inr (.inr ⟨rfl, rfl⟩)]) e0
   obtain ⟨R', hRPrimeSpec, hR'⟩ := exists_weight_preserving_witt_int_mul hS
     (Sum.elim 1 fun o : Option (Fin r) => o.elim 1 fun _ => if κ.real then 2 ^ (s + r) else 1) hRSpec
@@ -166,15 +166,15 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
   simp only [← map_optional_laurent_term cc', GaussianRayData.map, ← name cc', ← name χ] at ad
   have hx : CoordinateFamily.map (algebraMap Ω Ω') x = (𝒩.name.map fun o => o.elim 0 (χ ∘ v)).x := funext fun l => name χ v _
   generalize (𝒩.name.map fun o => o.elim 0 (χ ∘ v)) = z at c₁ reg hβ hE hx
-  obtain ⟨E, hEDef⟩ : ∃ E, E = 𝒩.classes.int_matrix_ext_of_mod_mul_vec (χ ∘ v) u f := ⟨_, rfl⟩
+  obtain ⟨E, hEDef⟩ : ∃ E, E = 𝒩.classes.evalLaurentEntry (χ ∘ v) u f := ⟨_, rfl⟩
   have hElimEqE : ∀ i, (𝒩.classes.z f i).elim 0 (evalLaurentMonomial (χ ∘ v) u) = E i := fun i => by rw [hEDef]; rfl
   simp only [hElimEqE] at hE ad
-  have h₁ : E (.inl (.inl (.inl none))) = u (false, κ.real) := by simpa [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec] using hE (.inl (.inl (.inl none)))
+  have h₁ : E (.inl (.inl (.inl none))) = u (false, κ.real) := by simpa [GaussianRayAgreement.differenceQuotientData] using hE (.inl (.inl (.inl none)))
   have h₂ := fun l => hE (.inl (.inl (.inl (some l))))
   have h₃ := fun l => hE (.inl (.inl (.inr l)))
-  have h₄ : E (.inr none) = u (true, κ.real) := by simpa [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec] using hE (.inr none)
+  have h₄ : E (.inr none) = u (true, κ.real) := by simpa [GaussianRayAgreement.differenceQuotientData] using hE (.inr none)
   have h₅ := fun j => hE (.inr (some j))
-  simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, GaussianRayAgreement.auxiliary_structure_of_components, one_mul, zpow_zero, mul_one] at h₂ h₃ h₅ hβ
+  simp only [GaussianRayAgreement.differenceQuotientData, GaussianRayAgreement.scaledQuotientTuple, one_mul, zpow_zero, mul_one] at h₂ h₃ h₅ hβ
   generalize u (false, κ.real) = U at h₁ h₂ h₃ h₅ hβ hE ad
   generalize u (true, κ.real) = Λ at h₄ hβ hE
   clear d₁ d₂ d₃ hTri hMulLe hDenSix hFinalBound c₂ hFBound hFFinalBound hMemAll hS name hElimEqE sat hQBound hQZero hRSpec hRPrimeSpec two hKMulDLeW K1 D2 hDLeW hWLeKW hCardLe hCardSumLeK hK hr
@@ -187,7 +187,7 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
     simp only [π, Option.elim]
     ring
   rw [e₁, scaledWittEval, hR', hRAux Ω' (fun l => E (.inl (.inl (.inl (some l))))) (fun l => E (.inl (.inl (.inr l)))) U
-    (𝒩.classes.auxiliary_structure_of_components (χ ∘ v) u f) (fun q => E (.inl (.inr q))) π (U.isUnit.map cc').ne_zero ?_ ?_ ?_ ?_ ?_ ?_]
+    (𝒩.classes.evalBeta (χ ∘ v) u f) (fun q => E (.inl (.inr q))) π (U.isUnit.map cc').ne_zero ?_ ?_ ?_ ?_ ?_ ?_]
   · refine congrArg (_ * ev _ _ · R) (funext ?_)
     rintro ((((_ | l) | l) | q) | (_ | j)) <;> simp [← h₁, hEDef, π, apply_ite Int.cast] <;> rfl
   · rintro (_ | j)
@@ -207,8 +207,8 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
   · intro hε a
     have hk : κ.kind ≠ 1 := fun h => hε (by rw [h]; rfl)
     rcases a with a | j
-    · simpa [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec] using hE (.inl (.inr (none, .inl a)))
-    · simpa [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, hk, (reg.2.2 _).ne_zero] using hE (.inl (.inr (none, .inr j)))
+    · simpa [GaussianRayAgreement.differenceQuotientData] using hE (.inl (.inr (none, .inl a)))
+    · simpa [GaussianRayAgreement.differenceQuotientData, hk, (reg.2.2 _).ne_zero] using hE (.inl (.inr (none, .inr j)))
   · refine (congrArg (IsAdaptedRescaling _ _ _) (funext fun o => (map_mul cc' _ _).trans (congrArg (· * _) ?_))).mpr ad
     rcases o with _ | j <;> simp only [Option.elim, apply_ite cc', map_pow, map_ofNat, map_one]
   · have := telescope (fun j : Fin (r + 1) => κ.leadingMinor z ⟨s + j, by omega⟩ * (U ^ κ.kindOneTerm (s + j) : _ˣ)) _ hCoordEq

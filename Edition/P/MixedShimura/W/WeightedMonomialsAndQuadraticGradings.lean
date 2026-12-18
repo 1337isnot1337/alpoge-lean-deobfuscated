@@ -43,8 +43,8 @@ theorem eval_monomial_eq_mul (β : κ →₀ ℕ) (a : ℂ) : eval x (monomial �
 variable {x}
 theorem monomial_ne_zero_iff {β : κ →₀ ℕ} : normExponent x β ≠ 0 ↔ ∀ k ∈ β.support, x k ≠ 0 :=
   Finset.prod_ne_zero_iff.trans (forall₂_congr fun _ h => pow_ne_zero_iff (Finsupp.mem_support_iff.1 h))
-theorem proportional_homogeneous_monomials {ι : Type} {α : ι → κ →₀ ℕ} {N : ℕ} (h : ∀ i, degree (α i) = N) {y : κ → ℂ} (p : Orthogonal2 x y) :
-    Orthogonal2 (degree_le_of_bounded_shear α x) (degree_le_of_bounded_shear α y) := by
+theorem proportional_homogeneous_monomials {ι : Type} {α : ι → κ →₀ ℕ} {N : ℕ} (h : ∀ i, degree (α i) = N) {y : κ → ℂ} (p : NonzeroScalarProportional x y) :
+    NonzeroScalarProportional (monomialMap α x) (monomialMap α y) := by
   obtain ⟨s, s0, rfl⟩ := p
   exact ⟨s ^ N, pow_ne_zero _ s0, funext fun i => h i ▸ monomial_smul_eq_pow_degree x s (α i)⟩
 end
@@ -95,7 +95,7 @@ theorem monomial_exp_eq_exp_wt (w : UpperIndex r → ℂ) (β : PreservesUpper g
   | zero => simp [ex_zero]
   | add a b h h' => rw [monomial_add3, h, h', map_add, ex_add]
   | single k e => simp [ex_nat_mul2]
-def countable_algebraicClosure_rat (S : ReducedFourVertexData r ℚ) (o : UpperIndex r) : ℚ := mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion o
+def countable_algebraicClosure_rat (S : ReducedFourVertexData r ℚ) (o : UpperIndex r) : ℚ := pairIndicator o ⬝ᵥ S *ᵥ pairIndicator o
 def augmentedCoordinates (𝔲 : Sub r) : Set (UpperIndex r → ℚ) := insert 1 (countable_algebraicClosure_rat '' 𝔲)
 theorem isWeightCompatible_iff_wt {𝔲 : Sub r} {β β' : PreservesUpper g r M →₀ ℕ} : IsWeightCompatible 𝔲 β β' ↔ ∀ v ∈ augmentedCoordinates 𝔲, wt v β = wt v β' := by
   rw [augmentedCoordinates, Set.forall_mem_insert, Set.forall_mem_image, weight_one_eq_degree, weight_one_eq_degree, Nat.cast_inj]
@@ -108,15 +108,15 @@ theorem quadratic_coordinate_smul (a : ℂ) (S : CoordinateFamily r) (o : UpperI
   rw [selectCoordinateBlock, selectCoordinateBlock, smul_mulVec, dotProduct_smul, smul_eq_mul, mul_div_assoc]
 theorem selectBlock_ratCast (S : ReducedFourVertexData r ℚ) (o : UpperIndex r) : selectCoordinateBlock (S.map Rat.cast) o = countable_algebraicClosure_rat S o / 2 := by
   simp [selectCoordinateBlock, countable_algebraicClosure_rat, dotProduct, mulVec]
-theorem selectBlock_none (S : CoordinateFamily r) : selectCoordinateBlock S none = 0 := by simp [selectCoordinateBlock, mul_vec_eq_of_cm_fixed_torsion, dotProduct]
+theorem selectBlock_none (S : CoordinateFamily r) : selectCoordinateBlock S none = 0 := by simp [selectCoordinateBlock, pairIndicator, dotProduct]
 theorem selectBlock_diag (S : CoordinateFamily r) (i : Fin r) (h) : selectCoordinateBlock S (some ⟨(i, i), h⟩) = S i i / 2 := by
-  simp [selectCoordinateBlock, mul_vec_eq_of_cm_fixed_torsion, dotProduct, mulVec, apply_ite (Rat.cast : ℚ → ℂ)]
+  simp [selectCoordinateBlock, pairIndicator, dotProduct, mulVec, apply_ite (Rat.cast : ℚ → ℂ)]
 theorem selectBlock_offdiag (S : CoordinateFamily r) {i j : Fin r} (n : i ≠ j) (h) :
     selectCoordinateBlock S (some ⟨(i, j), h⟩) = (S i i + S i j + S j i + S j j) / 2 := by
-  rw [selectCoordinateBlock, show (fun k => (mul_vec_eq_of_cm_fixed_torsion (some ⟨(i, j), h⟩) k : ℂ)) = Pi.single i 1 + Pi.single j 1 from funext fun k => by
+  rw [selectCoordinateBlock, show (fun k => (pairIndicator (some ⟨(i, j), h⟩) k : ℂ)) = Pi.single i 1 + Pi.single j 1 from funext fun k => by
     by_cases a : k = i
-    · simp [mul_vec_eq_of_cm_fixed_torsion, a, n]
-    · by_cases b : k = j <;> simp [mul_vec_eq_of_cm_fixed_torsion, a, b, n.symm]]
+    · simp [pairIndicator, a, n]
+    · by_cases b : k = j <;> simp [pairIndicator, a, b, n.symm]]
   simp [mulVec_add]
   ring
 theorem exists_symm_selectBlock_rep (w : UpperIndex r → ℂ) : ∃ S : CoordinateFamily r, S.IsSymm ∧ ∀ o, w o = w none + selectCoordinateBlock S o := by
@@ -174,12 +174,12 @@ theorem monomial_translate_eq_exp_mul (l : auxiliaryForms) (b1 : hBOne) {T : Coo
     (β : PreservesUpper g r M →₀ ℕ) : normExponent (co M (T + idempotent_combination_mul g S)) β = ex (complexWeightForm β S) * normExponent (co M T) β := by
   rw [funext ((corner_shift_mem_and_coord l b1 h hS).2 M), monomial_mul_pointwise, monomial_exp_eq_exp_wt (selectCoordinateBlock S)]; rfl
 theorem generated_lie_orbit_eq_grid_translates (l : auxiliaryForms) {𝔲 : Sub r} (h : ∀ S ∈ 𝔲, S.IsSymm) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
-    scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T = {T' | ∃ S ∈ baseChangeSubmodule ℂ 𝔲, T' = T + idempotent_combination_mul g S} := (((l.hMatrixInput g r).2.2 T hT).2.2.2.2.2 𝔲 h).2.2.2
+    lieLocus (modular_uniform_below_budget g 𝔲) T = {T' | ∃ S ∈ baseChangeSubmodule ℂ 𝔲, T' = T + idempotent_combination_mul g S} := (((l.hMatrixInput g r).2.2 T hT).2.2.2.2.2 𝔲 h).2.2.2
 theorem pairSet {𝔲 : Sub r} {x : PreservesUpper g r M → ℂ} {n : ℕ} {α : Fin n → PreservesUpper g r M →₀ ℕ}
     (h : ∀ s : Finset (PreservesUpper g r M →₀ ℕ), (∀ β ∈ s, ∀ β' ∈ s, IsWeightCompatible 𝔲 β β') → ∃ (γ : PreservesUpper g r M →₀ ℕ) (e : ℕ),
       (∀ k ∈ γ.support, x k ≠ 0) ∧ ∀ β ∈ s, ∃ j : Fin e → Fin n, β + γ = ∑ i, α (j i)) {β β' : PreservesUpper g r M →₀ ℕ}
     (k : IsWeightCompatible 𝔲 β β') : ∃ (γ : PreservesUpper g r M →₀ ℕ) (e : ℕ) (j j' : Fin e → Fin n), normExponent x γ ≠ 0 ∧ ∀ y,
-      normExponent y β * normExponent y γ = ∏ i, degree_le_of_bounded_shear α y (j i) ∧ normExponent y β' * normExponent y γ = ∏ i, degree_le_of_bounded_shear α y (j' i) := by
+      normExponent y β * normExponent y γ = ∏ i, monomialMap α y (j i) ∧ normExponent y β' * normExponent y γ = ∏ i, monomialMap α y (j' i) := by
   classical
   obtain ⟨γ, e, a, b⟩ := h {β, β'} (by
     simp only [Finset.mem_insert, Finset.mem_singleton]

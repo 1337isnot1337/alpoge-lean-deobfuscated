@@ -43,13 +43,13 @@ private lemma baseChange_affine_equation_iff (W : WeierstrassCurve ℤ_[p]) (x y
 theorem singular_reduction_of_close_x : SingularReductionStableInX := by
   intro p _ W x₀ y₀ x y h₀ h hs hX
   rw [baseChange_affine_equation_iff] at h₀ h
-  obtain ⟨hx₀, hyNorm, hRest⟩ := hs
+  obtain ⟨hx₀, hPartialY, hRest⟩ := hs
   have h₁ : ‖(W.a₁ : ℚ_[p])‖ ≤ 1 := W.a₁.norm_le_one
   have h₂ : ‖(W.a₂ : ℚ_[p])‖ ≤ 1 := W.a₂.norm_le_one
   have hA : ‖(W.a₂ : ℚ_[p]) + 3 * x₀‖ ≤ 1 :=
     (Padic.nonarchimedean _ _).trans (max_le h₂ (norm_mul_le_one (norm_natCast_le_one2 3) hx₀))
   have hc : ‖(W.a₁ : ℚ_[p]) * (x - x₀) + (2 * y₀ + W.a₁ * x₀ + W.a₃)‖ < 1 :=
-    norm_add_lt_one (norm_mul_lt_one h₁ hX) hyNorm
+    norm_add_lt_one (norm_mul_lt_one h₁ hX) hPartialY
   have hY : ‖y - y₀‖ < 1 := by
     by_contra hY
     replace hY := not_lt.1 hY
@@ -71,7 +71,7 @@ theorem singular_reduction_of_close_x : SingularReductionStableInX := by
     exact (Padic.nonarchimedean _ _).trans (max_le hX.le hx₀)
   · rw [show 2 * y + W.a₁ * x + W.a₃ =
         (2 * y₀ + W.a₁ * x₀ + W.a₃) + (2 * (y - y₀) + W.a₁ * (x - x₀)) by ring]
-    exact norm_add_lt_one hyNorm
+    exact norm_add_lt_one hPartialY
       (norm_add_lt_one (norm_mul_lt_one (norm_natCast_le_one2 2) hY) (norm_mul_lt_one h₁ hX))
   · rw [show W.a₁ * y - (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄) =
         (W.a₁ * y₀ - (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄)) + (W.a₁ * (y - y₀) -

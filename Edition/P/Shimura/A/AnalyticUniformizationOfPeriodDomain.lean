@@ -15,7 +15,7 @@ open MixedShimura2 (local_rules)
 variable {n m : ℕ} {D : ActionCompatibilityData n} {y y₀ : Vec2 n ℝ} {ξ δ : Vec2 n ℂ}
 
 def uniformLevelBound : Prop := ∀ n (D : ActionCompatibilityData n) y₀, IsHodgeGenerator D y₀ → ∃ (O : Set (Vec2 n ℂ)) (Ψ : Vec2 n ℂ → Vec2 n ℂ), Convex ℝ O ∧ 0 ∈ O ∧ Ψ 0 = m₀ D y₀ ∧
-  (∀ ξ ∈ O, ad D.L ℂ (m₀ D y₀) *ᵥ ξ = -ξ ∧ (∀ᶠ ζ in 𝓝 ξ, ad D.L ℂ (m₀ D y₀) *ᵥ ζ = -ζ → ζ ∈ O) ∧ AnalyticAt ℝ Ψ ξ ∧ shift_invariant_of_le D (m₀ D y₀) ξ (Ψ ξ)) ∧
+  (∀ ξ ∈ O, ad D.L ℂ (m₀ D y₀) *ᵥ ξ = -ξ ∧ (∀ᶠ ζ in 𝓝 ξ, ad D.L ℂ (m₀ D y₀) *ᵥ ζ = -ζ → ζ ∈ O) ∧ AnalyticAt ℝ Ψ ξ ∧ AdFixesOffset D (m₀ D y₀) ξ (Ψ ξ)) ∧
   Ψ '' O = {μ | ∃ y ∈ tailComplementSum D y₀, ∃ v ∈ G D ℝ 1, ∃ s ∈ G D ℂ 2, μ = periodPoint D y v s}
 section
 variable {E F F' : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -75,7 +75,7 @@ theorem eq_zero_of_killing_orthogonal4 (d0 : δ ∈ G D ℂ 0) (q : hqMem3 ℂ �
       simp [dotProduct, permutationTags, local_rules, ← real_smul]
     exact A.matrixCentralizer h (comp_mem_real_grade f d0) a (b _ w0 A.annihilates_weight_vector) (b _ (comp_mem_real_grade f d0) a)
 theorem ten_pow_eight_le_T (hy : y ∈ tailComplementSum D y₀) (x0 : ξ ∈ G D ℂ 0) (e : ad D.L ℂ (m₀ D y₀) *ᵥ ξ = -ξ) (b : reLm ∘ (hqMem3 ℂ α *ᵥ ξ) ∈ shiftedVertexProduct L' (hqMem3 ℝ α *ᵥ y₀))
-    (q : hqMem3 ℝ α *ᵥ y = twistedBlock L' (hqMem3 ℝ α *ᵥ y₀) (reLm ∘ (hqMem3 ℂ α *ᵥ ξ))) : shift_invariant_of_le D (m₀ D y₀) ξ (m₀ D y) := by
+    (q : hqMem3 ℝ α *ᵥ y = twistedBlock L' (hqMem3 ℝ α *ᵥ y₀) (reLm ∘ (hqMem3 ℂ α *ᵥ ξ))) : AdFixesOffset D (m₀ D y₀) ξ (m₀ D y) := by
   have a := basePoint_mem_grade_zero (tailComplementSum.is_integral_saturated hy)
   have k := sub_mem a (add_mem (basePoint_mem_grade_zero h) x0)
   refine sub_eq_zero.1 (A.eq_zero_of_killing_orthogonal4 h (sub_mem (ad_mem_grade a k) k) ?_ fun z z0 hZSpec => ?_)
@@ -113,7 +113,7 @@ theorem lift_analyticAt {f : Vec2 n ℂ → Vec2 n ℝ} (h : AnalyticAt ℝ f ξ
   have d := (a.fun_add (analyticAt_ad_mulVec (D := D) c a)).fun_add (analyticAt_const_smul 2⁻¹ (analyticAt_ad_mulVec (D := D) c (analyticAt_ad_mulVec (D := D) c a)))
   simp only [lift, liftPair_eq_mulVec_basePoint, e2, add_mulVec, one_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec]
   exact d.fun_add (analyticAt_ad_mulVec ((analytic_at_const_mul_vec _ analyticAt_id).fun_sub (analyticAt_const_smul _ (analyticAt_ad_mulVec c b))) d)
-theorem normalize_with_positions : uniformLevelBound := fun n D y₀ h => by
+theorem exists_convex_analytic_chart_of_hodge_generator : uniformLevelBound := fun n D y₀ h => by
   obtain ⟨m, L', α, β, A⟩ := exists_integral_adjoints D
   obtain ⟨γ, g⟩ := A.exists_linear_lift_of_differences h
   obtain ⟨χ, p⟩ := h.2.2.1

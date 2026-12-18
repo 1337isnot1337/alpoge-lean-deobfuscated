@@ -1,7 +1,7 @@
 /- Reading edition
-Studies filtrations constant on δ-mesh intervals and supported in radius R, proving
-finiteness and stability, choosing a good shift for discretization, and combining these to
-lower-bound integrals over merged filtrations.
+For finite-range y and χ nonnegative on its steps and zero at both endpoints, some shift
+θ ∈ [0,δ) with δ > 0 keeps the integral from increasing under discretization. For basic
+grid filtrations, bounds the integral on y ⊞₂ z below with local defect and error terms.
 -/
 
 module
@@ -52,11 +52,11 @@ theorem finite_range2 (hδ : 0 < δ) (hy : GridBounded y δ R) : (range y.step).
   · refine .inr (.inr ⟨⌈a / δ⌉, ⟨Int.ceil_mono ?_, Int.ceil_mono ?_⟩, (hy.1 a).symm⟩) <;> gcongr
   · simp [hy.2.2 a h₂]
 
-theorem map2 {L' : Type} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (hy : GridBounded y δ R) :
-    GridBounded (Filtration2.map2 f hWitness ht y) δ R := by
+theorem map2 {L' : Type} [CompleteValuedLattice L'] (f : L →o L') (hVal) (ht) (hy : GridBounded y δ R) :
+    GridBounded (Filtration2.map2 f hVal ht y) δ R := by
   refine ⟨fun a => congrArg f (hy.1 a), (congrArg f hy.2.1).trans ht, fun a ha => ?_⟩
   rw [Filtration2.step_map, hy.2.2 a ha]
-  exact CompleteValuedLattice.eq_bot_of_val_nonpos2 (by rw [hWitness, CompleteValuedLattice.val_bot])
+  exact CompleteValuedLattice.eq_bot_of_val_nonpos2 (by rw [hVal, CompleteValuedLattice.val_bot])
 end GridBounded
 
 namespace Filtration2
@@ -110,13 +110,13 @@ namespace DegreeTheory
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F} {δ R : ℝ}
 include d
 
-theorem integral_add_le_merge (hδ : 0 < δ) (hR : δ ≤ R) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R)
+theorem integral_add_le_merge (hδ : 0 < δ) (hR : δ ≤ R) (hyBasic : A.isFiniteBasic y) (hzBasic : A.isFiniteBasic z) (hy : GridBounded y δ R)
     (hz : GridBounded z δ R) (χ : A.M.Sub Unit → ℝ) (h₀ : χ ⊥ = 0) (h₁ : χ ⊤ = 0) (w : Nat.Primes → ℝ) (c : ℝ)
     (hw : ∀ ℓ, |w ℓ| ≤ c * Real.log ℓ) (e : ℝ) (he : 0 ≤ e) (hχ : ∀ S S', A.Generated S → A.Generated S' →
       χ S + χ S' + ∑' ℓ, w ℓ * A.localJoinDefect ℓ S S' - e ≤ χ (S ⊔ S') + χ (S ⊓ S')) :
-    (∫ a, χ (y.step a)) + (∫ a, χ (z.step a)) + ∑' ℓ, w ℓ * A.mapVector ℓ y z - 24 * R * Real.log (2 * R / δ) * e ≤
+    (∫ a, χ (y.step a)) + (∫ a, χ (z.step a)) + ∑' ℓ, w ℓ * A.localBoxDefect ℓ y z - 24 * R * Real.log (2 * R / δ) * e ≤
       ∫ a, χ ((y ⊞₂ z).step a) := by
-  have h := d.grid_box_weighted_degree_le hδ hR compatibility_of_successive_data hFixedPair hy hz χ h₀ w c hw e he hχ
+  have h := d.grid_box_weighted_degree_le hδ hR hyBasic hzBasic hy hz χ h₀ w c hw e he hχ
   have hy' := hy.floor_radius hδ
   have hz' := hz.floor_radius hδ
   rw [hy'.integral_eq_sum hδ χ h₀ h₁ le_rfl, hz'.integral_eq_sum hδ χ h₀ h₁ le_rfl,

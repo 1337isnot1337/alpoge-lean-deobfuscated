@@ -13,8 +13,8 @@ open scoped Classical
 
 variable {k F : Type} [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F]
 
-theorem principal_divisor_apply2 (L : FunctionFieldInputs) {a : F} (ha : a ≠ 0) (R : Place5 k F) : isBetweenAt_of_affine k a R = R.order3 a := by
-  unfold isBetweenAt_of_affine Divisor2.ofFunctionOrZero
+theorem principal_divisor_apply2 (L : FunctionFieldInputs) {a : F} (ha : a ≠ 0) (R : Place5 k F) : principalDivisor k a R = R.order3 a := by
+  unfold principalDivisor Divisor2.ofFunctionOrZero
   split_ifs with h
   · rfl
   · exact absurd (L.finiteSupport2 k F a ha) h
@@ -49,7 +49,7 @@ theorem pole_part_le_poleDegree (D : Divisor2 k F) (R : Place5 k F) : max 0 (-D 
   exact Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_right
     (fun _ _ _ => le_max_left _ _)
 
-theorem exists_pole_of_poleDegree_pos (L : FunctionFieldInputs) {a : F} (ha : a ≠ 0) (h : 0 < (isBetweenAt_of_affine k a).poleDegree) :
+theorem exists_pole_of_poleDegree_pos (L : FunctionFieldInputs) {a : F} (ha : a ≠ 0) (h : 0 < (principalDivisor k a).poleDegree) :
     ∃ R : Place5 k F, R.order3 a < 0 := by
   by_contra hNonzero
   push Not at hNonzero
@@ -90,7 +90,7 @@ theorem exists_single_pole_of_two_genus_le (L : FunctionFieldInputs) (P : Place5
     simpa [Finsupp.single_apply, Ne.symm hREq9] using h3
 
 theorem pole_degree_eq_of_single_pole (L : FunctionFieldInputs) {f : F} (hf : f ≠ 0) (P : Place5 k F) (N : ℕ)
-    (hP : P.order3 f = -N) (hR : ∀ R, R ≠ P → R.OrderAtLeast3 0 f) : (isBetweenAt_of_affine k f).poleDegree = N := by
+    (hP : P.order3 f = -N) (hR : ∀ R, R ≠ P → R.OrderAtLeast3 0 f) : (principalDivisor k f).poleDegree = N := by
   unfold Divisor2.poleDegree Finsupp.sum
   rw [Finset.sum_eq_single P]
   · dsimp only
@@ -130,7 +130,7 @@ theorem unramified_lift_step : UnramifiedLiftStep := by
       omega
   have hDegreeFormula := (L.poleDegree k₀ F₀ f hnc).2
   rw [pole_degree_eq_of_single_pole L hFProperty P N hfP hfR] at hDegreeFormula
-  have hEventuallyDegree : ∀ᶠ i in U, Φ i f ≠ 0 ∧ (isBetweenAt_of_affine k (Φ i f)).poleDegree = N := by
+  have hEventuallyDegree : ∀ᶠ i in U, Φ i f ≠ 0 ∧ (principalDivisor k (Φ i f)).poleDegree = N := by
     filter_upwards [hD I U k₀ F₀ k F φ Φ hL f hnc] with i hi
     refine ⟨fun h => hi.1 0 (by rw [h, map_zero]), ?_⟩
     rw [(L.poleDegree k (F i) (Φ i f) hi.1).2, hi.2, hDegreeFormula]
@@ -172,13 +172,13 @@ theorem unramified_lift_step : UnramifiedLiftStep := by
       ∀ R : Place5 k (F i), R.order3 (Φ i f) < 0 → R = Q i := by
     filter_upwards [hQ, hEventuallyPole, hEventuallyDegree] with i hq ha hp
     obtain ⟨e1, he1⟩ := ha (Q i) hq
-    have hle := pole_part_le_poleDegree (isBetweenAt_of_affine k (Φ i f)) (Q i)
+    have hle := pole_part_le_poleDegree (principalDivisor k (Φ i f)) (Q i)
     rw [principal_divisor_apply2 L hp.1, hp.2, he1] at hle
     have hle' := (le_max_right _ _).trans hle
     refine ⟨by nlinarith, fun R hR => ?_⟩
     by_contra hNonzero
     obtain ⟨e2, hOrderSpec⟩ := ha R hR
-    have h2 := pole_parts_add_le_poleDegree (isBetweenAt_of_affine k (Φ i f)) hNonzero
+    have h2 := pole_parts_add_le_poleDegree (principalDivisor k (Φ i f)) hNonzero
     rw [principal_divisor_apply2 L hp.1, principal_divisor_apply2 L hp.1, hp.2, he1, hOrderSpec] at h2
     have h3 := (add_le_add (le_max_right _ _) (le_max_right _ _)).trans h2
     nlinarith

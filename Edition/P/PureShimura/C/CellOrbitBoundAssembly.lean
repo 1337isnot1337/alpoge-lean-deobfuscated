@@ -11,11 +11,11 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AdelicCongruence
+namespace PureShimura2.PadicLevelBounds.AdelicCongruence
 open Matrix L
 open Transfer4 (Lower2)
 open W (reindexRat)
-theorem cell_orbit_bound_core [PureShimuraBounds2.T.Sc] (boundExists : PureShimura2.hEAux7.T.fixedPointOrbitBound) (auxiliary_bound_of_function_estimate : LocalIntegrality2) : PureShimura2.hEAux7.T.cellOrbitBoundStatement := fun n => by
+theorem cell_orbit_bound_core [PureShimuraBounds2.T.Sc] (boundExists : PureShimura2.PadicLevelBounds.T.fixedPointOrbitBound) (auxiliary_bound_of_function_estimate : LocalIntegrality2) : PureShimura2.PadicLevelBounds.T.cellOrbitBoundStatement := fun n => by
   classical
   obtain ⟨c, h0⟩ := boundExists n
   refine ⟨c, fun D k r z Δ N M δ w g hn em d1 x hx hPointAux => ?_⟩
@@ -94,4 +94,4 @@ theorem cell_orbit_bound_core [PureShimuraBounds2.T.Sc] (boundExists : PureShimu
   refine (QuotientGroup.eq.2 ?_).symm
   convert s2 l using 1
   rw [map_mul, map_inv]; group
-end PureShimura2.hEAux7.AdelicCongruence
+end PureShimura2.PadicLevelBounds.AdelicCongruence

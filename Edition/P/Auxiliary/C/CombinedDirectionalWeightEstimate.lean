@@ -1,6 +1,6 @@
 /- Reading edition
-Combines pairing and flag weight estimates with a decomposition of the true column to
-bound the sum of both directional weight allowances.
+Defines HasTrueBitWeightBound and splits true-column weight. Under HasSparseSupport
+A, this bound, card J ≤ N, and nonzero stage product, bounds the directional sum.
 -/
 
 module
@@ -19,7 +19,7 @@ noncomputable section
 variable [Val]
 
 variable {x w : ℕ} {J CodeBit T T' : Type} [Fintype J] [Fintype CodeBit] [Fintype T] [Fintype T']
-  {A : FourVertexGadgets x w} (paddedTensor : SlotFactorFamily J CodeBit T x w) (intervalProjection2 : CodeBit ↪ T) (em : CombinedMaskIndex x ↪ Fin w) (e : (Option (MaskIndex x) ⊕ squareCoords x) ⊕ T ↪ T')
+  {A : FourVertexGadgets x w} (paddedTensor : SlotFactorFamily J CodeBit T x w) (codeBitEmbed : CodeBit ↪ T) (em : CombinedMaskIndex x ↪ Fin w) (e : (Option (MaskIndex x) ⊕ squareCoords x) ⊕ T ↪ T')
 
 def HasTrueBitWeightBound : Prop := ∀ (κ : Fin (x + 2)) (c : J × (Bool ⊕ CodeBit) → F), hasOppositePairs (fun j k => c (j, k)) →
   ∀ z y, paddedTensor κ (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y ≠ 0 →
@@ -38,11 +38,11 @@ lemma wt_le_twice_paired_wt {c : J → Bool ⊕ CodeBit → F} {π : J → J} (h
   simp only [wt, k, filter_filter] at *
   omega
 
-variable {paddedTensor} {c : J → Bool ⊕ CodeBit → F} {m : J → CombinedMaskIndex x → F} {Y : squareCoords x → MaskPayloadIndex J T x w → F} {f₁ f₂ : Bool × TriBits J x → F}
+variable {paddedTensor} {c : J → Bool ⊕ CodeBit → F} {m : J → CombinedMaskIndex x → F} {Y : squareCoords x → MaskPayloadIndex J T x w → F} {f₁ f₂ : Bool × WeightFlagIndex J x → F}
 lemma IsValidTaggedAssignment.mask_weight_le_first_flags (h : IsValidTaggedAssignment paddedTensor c m Y f₁ f₂) :
     ∑ r, wt (fun j => m j (.inl r)) ≤ card J + (x + 1) * (2 * ∑ b, wt fun j => f₁ (b, j)) := by
-  have a : ∑ j, hWitness (fun r => m j (.inl r)) ≤ 2 * ∑ b, wt fun j => f₁ (b, j) := by
-    simp only [hWitness, h.one, wt_first_weight_flags, mul_sum]
+  have a : ∑ j, selectorWeight (fun r => m j (.inl r)) ≤ 2 * ∑ b, wt fun j => f₁ (b, j) := by
+    simp only [selectorWeight, h.one, wt_first_weight_flags, mul_sum]
     rw [sum_wt_comm fun j b => m j (.inl (.inl b))]
     exact sum_le_sum fun b _ => wt_le_twice_paired_wt (chosen_pairing_is_involution c h.hConfig) (fun j o => congrFun ((h.ok j).1 o) _)
       fun j => congrFun (h.eq j) _
@@ -61,7 +61,7 @@ lemma IsValidTaggedAssignment.true_bit_weight_le_second_flags (h5 : HasTrueBitWe
   simp only [weight_eq_sum_single_bit_encodings, Fintype.sum_prod_type, Fintype.sum_bool, sum_add_distrib]
   omega
 
-lemma wt_tagged_true_column (z : CombinedInputIndex J CodeBit T x w → F) : wt (fun j => taggedConsistencyRows intervalProjection2 em e z (j, .inl (.inl true))) =
+lemma wt_tagged_true_column (z : CombinedInputIndex J CodeBit T x w → F) : wt (fun j => taggedConsistencyRows codeBitEmbed em e z (j, .inl (.inl true))) =
     wt (fun j => z (.inl (.inl (.inl (j, .inl (.inl true)))))) +
       ∑ r, wt (fun j => z (.inl (.inr (.inl (j, .inl (.inl (.inl r))))))) +
       ∑ κ, wt fun j => z (.inr (.inl (κ, j, .inl (.inl true)))) := by
@@ -69,19 +69,19 @@ lemma wt_tagged_true_column (z : CombinedInputIndex J CodeBit T x w → F) : wt 
   rfl
 
 lemma sum_directional_allowances_le (h1 : HasSparseSupport A) (h5 : HasTrueBitWeightBound paddedTensor) {N : ℕ} (hN : card J ≤ N) {z : CombinedInputIndex J CodeBit T x w → F}
-    (h : combinedStageValue A paddedTensor z * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z) ≠ 0) :
+    (h : combinedStageValue A paddedTensor z * pairConsistencyIndicator (taggedConsistencyRows codeBitEmbed em e z) ≠ 0) :
     ∑ h, (card J * (x * w) + 3 * card J * w + (x + 2) * (N * w / (2 * (x + 2))) +
-      ∑ κ, auxiliary_structure_of_components x w fun j => z (.inr (.inl ((h, κ), j, .inl (.inl true))))) ≤
-    2 * (card J * (x * w)) + 9 * N * w - wt (fun j => taggedConsistencyRows intervalProjection2 em e z (j, .inl (.inl true))) * w / 4 + 2 * (x + 2) * w *
+      ∑ κ, transferWeightCorrection x w fun j => z (.inr (.inl ((h, κ), j, .inl (.inl true))))) ≤
+    2 * (card J * (x * w)) + 9 * N * w - wt (fun j => taggedConsistencyRows codeBitEmbed em e z (j, .inl (.inl true))) * w / 4 + 2 * (x + 2) * w *
       ∑ c, (wt (fun j => z (.inl (.inr (.inr (c, j))))) + wt fun j => z (.inr (.inr (c, j))) : ℕ) := by
-  have L := constraints_of_combined_ne_zero paddedTensor intervalProjection2 em e h1 h
+  have L := constraints_of_combined_ne_zero paddedTensor codeBitEmbed em e h1 h
   have hFlagBound := L.mask_weight_le_first_flags
   have hTrueWeightLeSecondFlags := L.true_bit_weight_le_second_flags h5
-  have hFirstIndexCardLe := weaken_factorial_parameter fun j => z (.inl (.inl (.inl (j, .inl (.inl true)))))
+  have hFirstIndexCardLe := wt_le_card fun j => z (.inl (.inl (.inl (j, .inl (.inl true)))))
   have hCancelXAddTwo : ((x + 2) * (N * w / (2 * (x + 2))) : ℝ) = N * w / 2 := by field_simp
   rw [wt_tagged_true_column, sum_add_distrib, ← Fintype.sum_prod_type' fun h κ =>
-    auxiliary_structure_of_components x w fun j => z (.inr (.inl ((h, κ), j, .inl (.inl true)))), hCancelXAddTwo, sum_add_distrib (M := ℕ)]
-  simp only [auxiliary_structure_of_components, sum_sub_distrib, ← mul_sum, ← sum_div, ← sum_mul, ← Nat.cast_sum, sum_const, card_univ,
+    transferWeightCorrection x w fun j => z (.inr (.inl ((h, κ), j, .inl (.inl true)))), hCancelXAddTwo, sum_add_distrib (M := ℕ)]
+  simp only [transferWeightCorrection, sum_sub_distrib, ← mul_sum, ← sum_div, ← sum_mul, ← Nat.cast_sum, sum_const, card_univ,
     Fintype.card_bool, nsmul_eq_mul, Prod.mk.eta]
   generalize ∑ b, wt (fun j => z (.inl (.inr (.inr (b, j))))) = n₁ at *
   generalize ∑ b, wt (fun j => z (.inr (.inr (b, j)))) = n₂ at *

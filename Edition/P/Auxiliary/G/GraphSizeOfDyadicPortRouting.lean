@@ -1,6 +1,6 @@
 /- Reading edition
-Combines small encodings of states and operators with routing estimates to bound the graph
-size of initial labels and decoded outputs by Nq¹⁰²⁰.
+For encodable states and operators with readout zero at none, uses port routing and the stated
+size bounds to realize dyadic labels and output readouts with graph size at most N q^1020.
 -/
 
 module
@@ -19,20 +19,20 @@ set_option maxRecDepth 8000
 noncomputable section
 attribute [local instance] Val.empty2
 
-variable {l a bitCount : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a + 1)) (cd : 𝓜.squareCoords → Fin bitCount → F)
+variable {l a bitCount : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a + 1)) (cd : 𝓜.Index → Fin bitCount → F)
 variable {R X Λ C T GateIndex U : Type} [Fintype X] [Fintype Λ] [Fintype C] [Fintype GateIndex] [Fintype U] {J M γ m N q σ : ℕ}
-variable {st : X → Λ → (R → F) → Option (Option T)} {op : X → C → (R → F) → (Λ → LatticeExpression l) → LaurentPoly}
+variable {st : X → Λ → (R → F) → Option (Option T)} {op : X → C → (R → F) → (Λ → BinaryVectorFn l) → LaurentPoly}
 
 lemma graph_size_state_readout (hst : ∀ v i, IsSmallEncodable m (2 ^ m) (st v i)) {s : ℕ}
     (hs : (card Λ + 1) * (2 * (m + 2 ^ m) + 16 * (2 ^ m) ^ 2) ≤ s) (v : X) (i : Λ) (g : Option (Option T) → F) :
     hasGraphSizeBound s fun κ (_ : Unit) => g (st v i κ) :=
-  ((hst v i).selectionMatrix (hst v) (fun _ => none) fun u _ => g u).le hs fun _ => rfl
+  ((hst v i).graph_size_select (hst v) (fun _ => none) fun u _ => g u).le hs fun _ => rfl
 
 lemma graph_size_operator_state_readout (hst : ∀ v i, IsSmallEncodable m (2 ^ m) (st v i)) (hOpEncodable : ∀ v c, IsSmallEncodable m (2 ^ m) (op v c)) {s : ℕ}
     (hs : (card Λ + 1) * (2 * (m + 2 ^ m) + 16 * (2 ^ m) ^ 2) ≤ s) (v : X) (c : C)
-    (sl : ((Λ → LatticeExpression l) → LaurentPoly) → Option Λ) (g : ((Λ → LatticeExpression l) → LaurentPoly) → Option (Option (Option T)) → F) :
+    (sl : ((Λ → BinaryVectorFn l) → LaurentPoly) → Option Λ) (g : ((Λ → BinaryVectorFn l) → LaurentPoly) → Option (Option (Option T)) → F) :
     hasGraphSizeBound s fun κ (_ : Unit) => g (op v c κ) ((sl (op v c κ)).map (st v · κ)) :=
-  ((hOpEncodable v c).selectionMatrix (hst v) sl g).le hs fun _ => rfl
+  ((hOpEncodable v c).graph_size_select (hst v) sl g).le hs fun _ => rfl
 
 lemma graph_size_active_port_indicator (hst : ∀ v i, IsSmallEncodable m (2 ^ m) (st v i)) (hOpEncodable : ∀ v c, IsSmallEncodable m (2 ^ m) (op v c)) {s : ℕ}
     (hs : (card Λ + 1) * (2 * (m + 2 ^ m) + 16 * (2 ^ m) ^ 2) ≤ s) (v : X) (b : Bool) (j : C ⊕ Λ) :
@@ -59,7 +59,7 @@ lemma graph_size_port_encoding_and_output (hst : ∀ v i, IsSmallEncodable m (2 
 
 lemma routing_overhead_le [Fact (2 ≤ q)] {S : Type} [Fintype S] (hγ : 1 ≤ γ) (h3 : card GateIndex * 2 ^ M ≤ N) (h5 : 2 ^ J * γ + 1 ≤ q)
     (h6 : card S + card U ≤ q) :
-    card ((Σ j, RulePiece GateIndex J M j) × Bool × Fin (2 ^ J * γ + 1) × (S ⊕ U)) + (N * (q ^ 10) ^ 100 +
+    card ((Σ j, LevelPlace GateIndex J M j) × Bool × Fin (2 ^ J * γ + 1) × (S ⊕ U)) + (N * (q ^ 10) ^ 100 +
       card (GateIndex × ((DyadicBlock J M × Bool × Fin (2 ^ J * γ + 1) × S) ⊕ DyadicOutputIndex J M × U)) * (16 * 2 ^ card Unit)) ≤
       N * q ^ 1020 := by
   have hPowLeMul := Nat.le_mul_of_pos_right (2 ^ J) hγ
@@ -75,7 +75,7 @@ lemma routing_overhead_le [Fact (2 ≤ q)] {S : Type} [Fintype S] (hγ : 1 ≤ �
     exact sum_le_card_nsmul _ _ _ fun p _ => by simpa using (two_pow_mono (by omega)).trans (by omega : 2 ^ J ≤ q)
   have hCardBound : card GateIndex * card (DyadicOutputIndex J M) ≤ N * q ^ (1 + 1) :=
     (Nat.mul_le_mul_left _ c2).trans (mul_assoc _ _ q ▸ mul_le_scaled_pow_add c1 (le_pow_one_of_le le_rfl))
-  have hSigmaCard : card (Σ j, RulePiece GateIndex J M j) ≤ N * q ^ 1 := by
+  have hSigmaCard : card (Σ j, LevelPlace GateIndex J M j) ≤ N * q ^ 1 := by
     simpa [mul_sum] using c1
   have hRefl := le_refl (N * q ^ (10 * 100))
   have h32Le : 32 ≤ q ^ 5 := (by norm_num : 32 = 2 ^ 5) ▸ Nat.pow_le_pow_left Fact.out 5
@@ -84,13 +84,13 @@ lemma routing_overhead_le [Fact (2 ≤ q)] {S : Type} [Fintype S] (hγ : 1 ≤ �
     Fintype.card_sum, Fintype.card_prod (Fin _) S, ← mul_assoc (card GateIndex), Fintype.card_fin,
     Fintype.card_bool, Fintype.card_unit, ← pow_mul, show 16 * 2 ^ 1 = 32 from rfl]
   generalize 2 ^ J * γ + 1 = Z, card GateIndex * card (DyadicBlock J M) = A, card GateIndex * card (DyadicOutputIndex J M) = B,
-    card (Σ j, RulePiece GateIndex J M j) = D at *
+    card (Σ j, LevelPlace GateIndex J M j) = D at *
   nb
 
 lemma graph_size_dyadic_labels_and_outputs (hst : ∀ v i, IsSmallEncodable m (2 ^ m) (st v i)) (hOpEncodable : ∀ v c, IsSmallEncodable m (2 ^ m) (op v c)) (hIndexJ : J = m + 1)
     (hΛ : card Λ ≤ 2 ^ m) (hC : card C ≤ 2 ^ m) (cl : Option Λ ↪ (Fin J → F)) {evalRight : Option T → U → F}
     (hd : evalRight none = 0) (hγ : 1 ≤ γ) (hM : J ≤ M) (h3 : card GateIndex * 2 ^ M ≤ N) (h4 : card X ≤ N)
-    (h5 : 2 ^ J * γ + 1 ≤ q) (h6 : card (ShiftedBaseIndex bitCount l (a + 1) J) + card U ≤ q) (h7 : σ ≤ q) (hMulLe33 : 10 ^ 5 ≤ q)
+    (h5 : 2 ^ J * γ + 1 ≤ q) (h6 : card (ShiftedBaseIndex bitCount l (a + 1) J) + card U ≤ q) (h7 : σ ≤ q) (hTenPowFiveLeQ : 10 ^ 5 ≤ q)
     (hTwoMulNLePow : 2 * N ≤ 2 ^ σ) (hPowerLowerBound : 2 * (2 ^ J * γ + 1) ≤ 2 ^ σ) :
     hasGraphSizeBound (N * q ^ 1020) fun κ (y : GateIndex × (TaggedExpansionIndex J M γ bitCount l (a + 1) ⊕ DyadicOutputIndex J M × U)) =>
       y.2.elim (initialLabelBit e cd γ (st · · κ) (op · · κ) cl y.1) fun z => evalRight (blockOutput γ (st · · κ) (op · · κ) y.1 z.1) z.2 := by
@@ -105,7 +105,7 @@ lemma graph_size_dyadic_labels_and_outputs (hst : ∀ v i, IsSmallEncodable m (2
     exact le_trans (by pb) (pow_mono_exponent (by omega))
   have hMain := graph_size_routed_port_data (J := J) (γ := γ) (N := N) (q := q ^ 10) (σ := σ) (fun κ => activePort (st · · κ) (op · · κ))
     (fun κ v j => Sum.elim (portEncoding e cd (st v · κ) (op v · κ) cl j) (evalRight (portOutput (st v · κ) j)))
-    (graph_size_active_port_indicator hst hOpEncodable hSizeLe) (graph_size_port_encoding_and_output e cd hst hOpEncodable hSizeLe cl evalRight) (RulePiece GateIndex J M) hγ (by simp; omega)
+    (graph_size_active_port_indicator hst hOpEncodable hSizeLe) (graph_size_port_encoding_and_output e cd hst hOpEncodable hSizeLe cl evalRight) (LevelPlace GateIndex J M) hγ (by simp; omega)
     (fun j => (Nat.le_mul_of_pos_right _ (by positivity)).trans ((card_level_place_mul_pow hM j).trans_le h3)) h4
     (by omega) (by rw [Fintype.card_sum]; omega) (by omega) (by omega) hTwoMulNLePow hPowerLowerBound
   refine (hMain.comp (hasGraphSizeBound.assembleBits fun y => hasGraphSizeBound.graph_size_of_finite_lookup (fun _ : Unit => y.2.elim
@@ -114,12 +114,12 @@ lemma graph_size_dyadic_labels_and_outputs (hst : ∀ v i, IsSmallEncodable m (2
     (routing_overhead_le hγ h3 h5 h6) fun κ => ?_
   ext ⟨j, z | ⟨z, k⟩⟩
   · simp only [initialLabelBit, blockVertex, Sum.elim_inl]
-    cases vertexAtPlace γ (activePort (st · · κ) (op · · κ)) (RulePiece GateIndex J M) _
+    cases vertexAtPlace γ (activePort (st · · κ) (op · · κ)) (LevelPlace GateIndex J M) _
     · rfl
     · simp only [Option.elim_some]
       cases selectByRank (J := C ⊕ Λ) _ _ <;> rfl
   · simp only [blockOutput, blockVertex, Sum.elim_inr, val_of_nat_active_rank hγ _ true]
-    cases vertexAtPlace γ (activePort (st · · κ) (op · · κ)) (RulePiece GateIndex J M) _
+    cases vertexAtPlace γ (activePort (st · · κ) (op · · κ)) (LevelPlace GateIndex J M) _
     · exact congrFun hd k
     · simp only [Option.elim_some, Option.bind_some]
       cases selectByRank (J := C ⊕ Λ) _ _

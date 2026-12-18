@@ -194,13 +194,13 @@ lemma width_params_exist {n σ : ℕ} (h : n ≤ 2 ^ σ) : 2 * n < 2 ^ (σ + 2) 
 
 lemma balanced_bit_verification_size_bound {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) (π : (J × ((Bool ⊕ CodeBit) ⊕ Kg) → F) → J → J)
     (ν : (J × ((Bool ⊕ CodeBit) ⊕ Kg) → F) → J × Bool → J × Bool)
-    (hν : ∀ c x y, scaled_adjoint_product_nonneg (fun z => binaryEncode (change_support_weight_bound c z.1) * 2 ^ (σ + 2) + doubledIndex z) x / 2 =
-      scaled_adjoint_product_nonneg (fun z => binaryEncode (change_support_weight_bound c z.1) * 2 ^ (σ + 2) + doubledIndex z) y / 2 ∧
-      scaled_adjoint_product_nonneg (fun z => binaryEncode (change_support_weight_bound c z.1) * 2 ^ (σ + 2) + doubledIndex z) x % 2 ≠
-      scaled_adjoint_product_nonneg (fun z => binaryEncode (change_support_weight_bound c z.1) * 2 ^ (σ + 2) + doubledIndex z) y % 2 ↔ y = ν c x) :
+    (hν : ∀ c x y, rank (fun z => binaryEncode (change_support_weight_bound c z.1) * 2 ^ (σ + 2) + doubledIndex z) x / 2 =
+      rank (fun z => binaryEncode (change_support_weight_bound c z.1) * 2 ^ (σ + 2) + doubledIndex z) y / 2 ∧
+      rank (fun z => binaryEncode (change_support_weight_bound c z.1) * 2 ^ (σ + 2) + doubledIndex z) x % 2 ≠
+      rank (fun z => binaryEncode (change_support_weight_bound c z.1) * 2 ^ (σ + 2) + doubledIndex z) y % 2 ↔ y = ν c x) :
     SubmoduleModel (fun x : J × ((Bool ⊕ CodeBit) ⊕ Kg) ⊕ J → F => isPairingInvolution (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i)))
       (5 * 10 ^ 6 * card J * (card CodeBit + card Kg + σ + 1) ^ 3) fun x => (fun j => x (.inr j)) = fun j =>
-      homogeneous_vanish_of_generic (liftedPartner (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i))) (ν fun i => x (.inl i)) (j, false) +
+      cycleColor (liftedPartner (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i))) (ν fun i => x (.inl i)) (j, false) +
         x (.inl (j, .inl (.inl false))) := by
   have hr := width_params_exist hIndexJ
   have hX : card (J × Bool) < 2 ^ (σ + 2) := by
@@ -239,7 +239,7 @@ lemma balanced_bit_verification_size_bound {σ : ℕ} (hIndexJ : card J ≤ 2 ^ 
     (indicator_and h1 h2) fun _ _ => Iff.rfl
   have hMono := h3.mono le_rfl (P' := fun (z : ((J × ((Bool ⊕ CodeBit) ⊕ Kg) ⊕ J) ⊕ (J × Bool) × (Bool ⊕ Fin (σ + 2)) → F)) => isPairingInvolution (fun j k => z (.inl (.inl (j, .inl k)))) (π fun i => z (.inl (.inl i))) ∧
       ((∀ y : J × Bool, z (.inr (y, .inl false)) = liftedRole (fun j k => z (.inl (.inl (j, .inl k)))) y) ∧
-      ∀ y, binaryEncode (fun t => z (.inr (y, .inr t))) = scaled_adjoint_product_nonneg (fun y => binaryEncode (change_support_weight_bound (fun i => z (.inl (.inl i))) y.1) * 2 ^ (σ + 2) + doubledIndex y) y))
+      ∀ y, binaryEncode (fun t => z (.inr (y, .inr t))) = rank (fun y => binaryEncode (change_support_weight_bound (fun i => z (.inl (.inl i))) y.1) * 2 ^ (σ + 2) + doubledIndex y) y))
     (fun z hz => by
       refine ⟨?_, binary_tail_parity_pairing (fun y => hz.2.2 y) (hν _)⟩
       have e : (fun y => z (.inr (y, .inl false))) = liftedRole (fun j k => z (.inl (.inl (j, .inl k)))) := funext hz.2.1
@@ -247,17 +247,17 @@ lemma balanced_bit_verification_size_bound {σ : ℕ} (hIndexJ : card J ≤ 2 ^ 
       exact lifted_key_role_pairing hr.2 hz.1) fun _ _ => Iff.rfl
   have hApplied := SubmoduleModel.of_dist_le2 (P := fun (z : ((J × ((Bool ⊕ CodeBit) ⊕ Kg) ⊕ J) ⊕ (J × Bool) × (Bool ⊕ Fin (σ + 2)) → F)) => (isPairingInvolution (fun j k => z (.inl (.inl (j, .inl k)))) (π fun i => z (.inl (.inl i))) ∧
       ((∀ y : J × Bool, z (.inr (y, .inl false)) = liftedRole (fun j k => z (.inl (.inl (j, .inl k)))) y) ∧
-      ∀ y, binaryEncode (fun t => z (.inr (y, .inr t))) = scaled_adjoint_product_nonneg (fun y => binaryEncode (change_support_weight_bound (fun i => z (.inl (.inl i))) y.1) * 2 ^ (σ + 2) + doubledIndex y) y)) ∧
-      ∀ y, z (.inr (y, .inl true)) = homogeneous_vanish_of_generic (liftedPartner (fun j k => z (.inl (.inl (j, .inl k)))) (π fun i => z (.inl (.inl i))))
+      ∀ y, binaryEncode (fun t => z (.inr (y, .inr t))) = rank (fun y => binaryEncode (change_support_weight_bound (fun i => z (.inl (.inl i))) y.1) * 2 ^ (σ + 2) + doubledIndex y) y)) ∧
+      ∀ y, z (.inr (y, .inl true)) = cycleColor (liftedPartner (fun j k => z (.inl (.inl (j, .inl k)))) (π fun i => z (.inl (.inl i))))
         (ν fun i => z (.inl (.inl i))) y) h4 fun _ _ => Iff.rfl
   have A := SubmoduleModel.conj2 Reduction25 (SubmoduleModel.conj2 hMono hApplied)
   have E := SubmoduleModel.elim (P := fun x : J × ((Bool ⊕ CodeBit) ⊕ Kg) ⊕ J → F => isPairingInvolution (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i)))
     (B := (J × Bool) × (Bool ⊕ Fin (σ + 2))) (q := fun x : J × ((Bool ⊕ CodeBit) ⊕ Kg) ⊕ J → F => (fun j => x (.inr j)) = fun j =>
-      homogeneous_vanish_of_generic (liftedPartner (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i))) (ν fun i => x (.inl i)) (j, false) +
+      cycleColor (liftedPartner (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i))) (ν fun i => x (.inl i)) (j, false) +
         x (.inl (j, .inl (.inl false)))) A
-    (fun (x : J × ((Bool ⊕ CodeBit) ⊕ Kg) ⊕ J → F) (u : (J × Bool) × (Bool ⊕ Fin (σ + 2))) => Sum.elim (fun b => cond b (homogeneous_vanish_of_generic (liftedPartner (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i)))
+    (fun (x : J × ((Bool ⊕ CodeBit) ⊕ Kg) ⊕ J → F) (u : (J × Bool) × (Bool ⊕ Fin (σ + 2))) => Sum.elim (fun b => cond b (cycleColor (liftedPartner (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i)))
         (ν fun i => x (.inl i)) u.1) (liftedRole (fun j k => x (.inl (j, .inl k))) u.1))
-      (fun t => binaryDecode (σ + 2) (scaled_adjoint_product_nonneg (fun y => binaryEncode (change_support_weight_bound (fun i => x (.inl i)) y.1) * 2 ^ (σ + 2) + doubledIndex y) u.1) t) u.2)
+      (fun t => binaryDecode (σ + 2) (rank (fun y => binaryEncode (change_support_weight_bound (fun i => x (.inl i)) y.1) * 2 ^ (σ + 2) + doubledIndex y) u.1) t) u.2)
     (by
       intro x b hx
       constructor
@@ -320,7 +320,7 @@ lemma exists_balanced_key_labeling {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : �
     congr 1
     exact propext ⟨fun h => ⟨h, fun _ _ _ k => k.elim⟩, And.left⟩
   have hApplied2 := SubmoduleModel.total_layout_size_le (P := fun c : J × ((Bool ⊕ CodeBit) ⊕ Kg) → F => hasOppositePairs fun j k => c (j, .inl k))
-    (g := fun c j => homogeneous_vanish_of_generic (liftedPartner (fun j k => c (j, .inl k)) (π c)) (ν c) (j, false) + c (j, .inl (.inl false)))
+    (g := fun c j => cycleColor (liftedPartner (fun j k => c (j, .inl k)) (π c)) (ν c) (j, false) + c (j, .inl (.inl false)))
     hBound (hpp.mono le_rfl (fun z hz => hπ _ hz) fun _ _ => Iff.rfl)
   refine ⟨_, graph_size_mono hApplied2 ?_, fun c hc2 => ?_⟩
   · have key : ∀ n a g s : ℕ, 1 ≤ n → 10 * (1002 * (n * (a + 0 + 2 * s + 4) * (s + 1) ^ 2) +
@@ -373,7 +373,7 @@ lemma exists_balanced_key_labeling {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : �
         cases b
         · exact r.trans r'.symm
         · exact a.trans a'.symm
-    refine twice_color_class_card_le (σ := ν c) (s := homogeneous_vanish_of_generic (liftedPartner (fun j k => c (j, .inl k)) (π c)) (ν c)) (v := v - ρ)
+    refine twice_color_class_card_le (σ := ν c) (s := cycleColor (liftedPartner (fun j k => c (j, .inl k)) (π c)) (ν c)) (v := v - ρ)
       hInvolutive.injective (fun z => (hApplied3 z).2) ?_ ?_ ?_
     · intro j hj
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢

@@ -11,7 +11,7 @@ import P.Varieties.I.IntegralOrbitIngredientList
 
 set_option autoImplicit false
 noncomputable section
-open MvPolynomial Set ProjectiveVarieties2.SmoothCase2 ProjectiveVarieties2.hDerivData
+open MvPolynomial Set ProjectiveVarieties2.SmoothCase2 ProjectiveVarieties2.AlgebraicIndependenceAndDerivations
 open scoped Matrix
 
 namespace ProjectiveVarieties2.D.LinearSubst
@@ -52,11 +52,11 @@ theorem exists_mul_mem_of_base_change (fb : FieldExtensionLaws) (I : Ideal (Poly
     rw [notMem_support_iff.1 q, map_zero, zero_mul]).symm
 
 theorem mem_of_aeval_eq_zero_of_jacobian [PerfectField k] (P : Ideal (Poly2 N k)) [P.IsPrime] (x : Fin N → K) (D : Fin n → Derivation k K K) (G : Fin c → Poly2 N k) (κ : Fin c → Fin N) (hG : ∀ t, G t ∈ P)
-    (h0 : exists_eval_det_ne_zero_of_indep G id κ ∉ P) (cn : N ≤ c + n) (hx : ∀ f ∈ P, aeval x f = 0) (li : LinearIndependent K fun i j => D i (x j)) (f : Poly2 N k) (hf : aeval x f = 0) : f ∈ P := by
+    (h0 : jacobianMinor G id κ ∉ P) (cn : N ≤ c + n) (hx : ∀ f ∈ P, aeval x f = 0) (li : LinearIndependent K fun i j => D i (x j)) (f : Poly2 N k) (hf : aeval x f = 0) : f ∈ P := by
   obtain ⟨L, _, _, y, top, hKerAeval2, le⟩ := exists_generic_point_field _ (Ideal.Quotient.mkₐ_surjective k P)
   have hKerAeval2 : ∀ f, aeval y f = 0 ↔ f ∈ P := fun f => (hKerAeval2 f).trans Ideal.Quotient.eq_zero_iff_mem
   obtain ⟨m, w, l, hw⟩ := exists_kernel_spanning_family (JacobianTransfer.jacobianMatrix8 (algebraMap k L) y G) κ fun z => h0 ((hKerAeval2 _).1 ((JacobianTransfer.eval_jacobian_minor _ y G id κ).trans z))
-  have t := up top w fun δ => hw _ (funext fun t => (shiftDerivation δ y (G t)).symm.trans (by rw [(hKerAeval2 _).2 (hG t), map_zero]; rfl))
+  have t := up top w fun δ => hw _ (funext fun t => (derivation_aeval_eq_sum_pderiv δ y (G t)).symm.trans (by rw [(hKerAeval2 _).2 (hG t), map_zero]; rfl))
   obtain ⟨κ, _, a, l', c⟩ := exists_linearIndependent_restriction fun i j => D i (x j)
   have q : Fintype.card (Fin n) ≤ Fintype.card κ := by
     rw [← Module.finrank_fintype_fun_eq_card K (η := κ)]
@@ -69,7 +69,7 @@ theorem mem_of_aeval_eq_zero_of_jacobian [PerfectField k] (P : Ideal (Poly2 N k)
   exact algebraicIndependent_of_derivations D l'
 
 theorem exists_local_mul_mem_gen [PerfectField k] (specializeParams4 : SaturationLaws) (lp : LocalPrimeComponent) (de : DerivationExtensionCriterion) {I : Ideal (Poly2 N k)} (s : ImportedIsSmooth n I) (G : Fin (N - (n + 1)) → Poly2 N k) (κ) (hG : ∀ t, G t ∈ I)
-    {x : Fin N → k} (o : On2 I (RingHom.id k) x) (h0 : eval x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0) (f : Poly2 N k) (m : f ∈ I) : ∃ h, eval x h ≠ 0 ∧ h * f ∈ gen G := by
+    {x : Fin N → k} (o : On2 I (RingHom.id k) x) (h0 : eval x (jacobianMinor G id κ) ≠ 0) (f : Poly2 N k) (m : f ∈ I) : ∃ h, eval x h ≠ 0 ∧ h * f ∈ gen G := by
   obtain ⟨s1, -, -, s2, -⟩ := specializeParams4 N k I
   obtain ⟨P, p, e, -⟩ := s.integral k (RingHom.id k)
   rw [show (map (RingHom.id k) : Poly2 N k →+* Poly2 N k) = RingHom.id _ from RingHom.ext map_id, Ideal.map_id] at e
@@ -100,7 +100,7 @@ theorem isLocalCompleteIntersection_and_saturation_eq (specializeParams4 : Satur
   classical
   have le' : ∀ ι : Fin (N - (n + 1)) → J, gen (G ∘ ι) ≤ gen G := fun ι => Ideal.span_mono (range_comp_subset_range ι G)
   have lo : ∀ (k' : Type) [Field k'] (φ : k →+* k') x, On2 (gen G) φ x → ∃ (ι : Fin (N - (n + 1)) → J) (κ : _),
-      eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0 ∧ ∀ f ∈ I, ∃ h, eval₂ φ x h ≠ 0 ∧ h * f ∈ gen (G ∘ ι) := fun k' _ φ x hx => by
+      eval₂ φ x (jacobianMinor G ι κ) ≠ 0 ∧ ∀ f ∈ I, ∃ h, eval₂ φ x h ≠ 0 ∧ h * f ∈ gen (G ∘ ι) := fun k' _ φ x hx => by
     obtain ⟨ι, κ, h0⟩ := hr k' φ x hx
     obtain ⟨Ω, _, _, ⟨j⟩⟩ : ∃ (Ω : Type) (_ : Field Ω) (_ : PerfectField Ω), Nonempty (k' →+* Ω) := ⟨AlgebraicClosure k', inferInstance, inferInstance, ⟨algebraMap _ _⟩⟩
     let _ := (j.comp φ).toAlgebra

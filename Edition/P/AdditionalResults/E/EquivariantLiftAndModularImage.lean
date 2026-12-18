@@ -71,8 +71,8 @@ theorem exists_rational_frame_change (b : TorsionUniformization A X π) (y : IsT
   obtain ⟨m, hm⟩ := this
   exact cellsFromWires n _ (congrFun hm i)
 
-theorem normalize_with_positions [NumberField K] [NumberField M] (base_input_of_profinite_integers : ApproximationStatement) {W : Siegel2.CoordinateFamily h} {φ : Fin 8 → RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin g)}
-    (z : IsLevelStructure X π W φ l) {k : Siegel2.hErrorNonneg2.ComplexSubfield} (L : Scheme2 (TorsionPoints2.FixingAutomorphisms k) α) (y : IsTorsionUniformization P L.j v t) (hh : h = 4 * Fintype.card α)
+theorem hasSiegelModel_of_isLevelStructure_and_torsionUniformization [NumberField K] [NumberField M] (base_input_of_profinite_integers : ProfiniteIntegerLaws) {W : Siegel2.CoordinateFamily h} {φ : Fin 8 → RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin g)}
+    (z : IsLevelStructure X π W φ l) {k : Siegel2.ThetaAndLieBounds.ComplexSubfield} (L : LatticeRepresentationData (TorsionPoints2.FixingAutomorphisms k) α) (y : IsTorsionUniformization P L.j v t) (hh : h = 4 * Fintype.card α)
     (γ : TorsionPoints2.FixingAutomorphisms k → absoluteGaloisGroup K) (hγ : ∀ σ x, e ((γ σ).1 x) = σ.1 (e x)) (hasCompatibleGaloisLift : ∀ σ, HasCompatibleGaloisLift ε π φ (γ σ))
     (law : ∀ σ (N : ℕ+) (m m' : α → ℤ), γ σ • t (fun i => m i / N) = t (fun i => m' i / N) →
       reduceMod4 N (L.ρ σ) *ᵥ (fun i => (m i : ZMod N)) = fun i => (m' i : ZMod N)) : HasSiegelModel k L := by
@@ -109,7 +109,7 @@ theorem normalize_with_positions [NumberField K] [NumberField M] (base_input_of_
   rw [← hu N N.2.ne', ← mulVec_div_eq, mulVec_smul] at this
   exact ((congrArg (γ σ • ·) (s x)).symm.trans this).trans (s _)
 
-theorem field [NumberField K] (hε : ∀ t, e (ε t) = ex t) (d : Hypotheses.dim A = g) : ∃ k : Siegel2.hErrorNonneg2.ComplexSubfield, FiniteDimensional ℚ k ∧
+theorem field [NumberField K] (hε : ∀ t, e (ε t) = ex t) (d : Hypotheses.dim A = g) : ∃ k : Siegel2.ThetaAndLieBounds.ComplexSubfield, FiniteDimensional ℚ k ∧
     finrank ℚ k ≤ (8 ^ (2 * g)).factorial * 16 * finrank ℚ K ∧ (∀ x : K, e x ∈ k) ∧
       ∀ γ : absoluteGaloisGroup K, (∀ x, e x ∈ k → γ.1 x = x) → diagonalEqualizer.stepFiber.FixingAutomorphisms A ε γ := by
   have one : ε (1 / 8) ^ 16 = 1 := e.injective (by
@@ -119,9 +119,9 @@ theorem field [NumberField K] (hε : ∀ t, e (ε t) = ex t) (d : Hypotheses.dim
     ring)
   obtain ⟨K₁, _, le₁, hζ, hK1Aux, -⟩ := FieldOfDefinitionBounds.exists_root_of_unity_field (K := K) (by norm_num) one
   have hEightNe : 8 ≠ 0 := by norm_num
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix A hEightNe
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A hEightNe
   obtain ⟨K₂, _, le₂, hFieldProp, hSpec2⟩ := FieldOfDefinitionBounds.exists_torsion_field_degree_bound
-    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.convolveMatrix _ A _ hEightNe).2.le)
+    ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.geometric_divisibility_and_torsion _ A _ hEightNe).2.le)
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   have q := (K₂.equivMap e.toRatAlgHom).toLinearEquiv
   refine ⟨K₂.map e.toRatAlgHom, q.finiteDimensional, ?_, fun x => ⟨x, le₂ (le₁ x.2), rfl⟩, fun γ f => ?_⟩

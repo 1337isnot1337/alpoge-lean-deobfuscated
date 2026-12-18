@@ -19,9 +19,9 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates ZeroEstimate
 variable {L : Type} [Field L] [NumberField L] {D : Type} [Fintype D] [DecidableEq D]
   {b : Module.Basis D ℤ (𝓞 L)} {c : ℝ}
 
-def digitRec (G : ChainGluingData b c) (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) : ℕ → 𝓞 L
+def digitRec (G : ChainGluingData b c) (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.stepModulus k)) : ℕ → 𝓞 L
   | 0 => t
-  | j + 1 => lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 (G.n - (j + 1)))
+  | j + 1 => lift2 b (coordReduce b (G.stepModulus (G.n - (j + 1)))
       (lift2 b (y (G.n - (j + 1))) + G.π (G.n - (j + 1)) * digitRec G t y j))
 
 theorem smallRec_eq_digitRec (G : ChainGluingData b c) (top : SampleDomain → 𝓞 L) (ω : SampleDomain) (j : ℕ) :
@@ -30,7 +30,7 @@ theorem smallRec_eq_digitRec (G : ChainGluingData b c) (top : SampleDomain → �
   | zero => rfl
   | succ j ih => simp only [ChainGluingData.descendFromTop, digitRec, ih]
 
-theorem digitRec_eq_of_suffix_eq (G : ChainGluingData b c) (t : 𝓞 L) {y y' : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k)} {j : ℕ} (hj : j ≤ G.n)
+theorem digitRec_eq_of_suffix_eq (G : ChainGluingData b c) (t : 𝓞 L) {y y' : ∀ k : ℕ, ResidueVector D (G.stepModulus k)} {j : ℕ} (hj : j ≤ G.n)
     (h : ∀ m, G.n - j ≤ m → m < G.n → y m = y' m) : digitRec G t y j = digitRec G t y' j := by
   induction j with
   | zero => rfl
@@ -38,8 +38,8 @@ theorem digitRec_eq_of_suffix_eq (G : ChainGluingData b c) (t : 𝓞 L) {y y' : 
     have h' : ∀ m, G.n - j ≤ m → m < G.n → y m = y' m := fun m h1 h2 => h m (by omega) h2
     simp only [digitRec, ih (by omega) h', h (G.n - (j + 1)) le_rfl (by omega)]
 
-theorem digitRec_at_sub (G : ChainGluingData b c) (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) {k : ℕ} (hk : k < G.n) :
-    digitRec G t y (G.n - k) = lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 k) (lift2 b (y k) + G.π k * digitRec G t y (G.n - (k + 1)))) := by
+theorem digitRec_at_sub (G : ChainGluingData b c) (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.stepModulus k)) {k : ℕ} (hk : k < G.n) :
+    digitRec G t y (G.n - k) = lift2 b (coordReduce b (G.stepModulus k) (lift2 b (y k) + G.π k * digitRec G t y (G.n - (k + 1)))) := by
   obtain ⟨j, hj⟩ : ∃ j, G.n - k = j + 1 := ⟨G.n - k - 1, by omega⟩
   have hk' : k = G.n - (j + 1) := by omega
   have hj' : G.n - (k + 1) = j := by omega
@@ -47,15 +47,15 @@ theorem digitRec_at_sub (G : ChainGluingData b c) (t : 𝓞 L) (y : ∀ k : ℕ,
   subst hk'
   rfl
 
-theorem coordReduce_digitRec_at_sub (G : ChainGluingData b c) (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k)) {k : ℕ} (hk : k < G.n) :
-    coordReduce b (G.modulus_eq_step_mul_succ2 k) (digitRec G t y (G.n - k)) = y k + coordReduce b (G.modulus_eq_step_mul_succ2 k) (G.π k * digitRec G t y (G.n - (k + 1))) := by
+theorem coordReduce_digitRec_at_sub (G : ChainGluingData b c) (t : 𝓞 L) (y : ∀ k : ℕ, ResidueVector D (G.stepModulus k)) {k : ℕ} (hk : k < G.n) :
+    coordReduce b (G.stepModulus k) (digitRec G t y (G.n - k)) = y k + coordReduce b (G.stepModulus k) (G.π k * digitRec G t y (G.n - (k + 1))) := by
   rw [digitRec_at_sub G t y hk, coordReduce_integerLift, coordReduce_add, coordReduce_integerLift]
 
-def extendDigitsByZero (G : ChainGluingData b c) (x : (k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) : ∀ k : ℕ, ResidueVector D (G.modulus_eq_step_mul_succ2 k) :=
+def extendDigitsByZero (G : ChainGluingData b c) (x : (k : Fin G.n) → ResidueVector D (G.stepModulus k)) : ∀ k : ℕ, ResidueVector D (G.stepModulus k) :=
   fun k => if h : k < G.n then x ⟨k, h⟩ else 0
 
-def squareInterp (G : ChainGluingData b c) (t : 𝓞 L) (x : (k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k)) : (k : Fin G.n) → ResidueVector D (G.modulus_eq_step_mul_succ2 k) :=
-  fun k => coordReduce b (G.modulus_eq_step_mul_succ2 k) (digitRec G t (extendDigitsByZero G x) (G.n - k))
+def squareInterp (G : ChainGluingData b c) (t : 𝓞 L) (x : (k : Fin G.n) → ResidueVector D (G.stepModulus k)) : (k : Fin G.n) → ResidueVector D (G.stepModulus k) :=
+  fun k => coordReduce b (G.stepModulus k) (digitRec G t (extendDigitsByZero G x) (G.n - k))
 
 theorem square_interp_injective (G : ChainGluingData b c) (t : 𝓞 L) : Function.Injective (squareInterp G t) := by
   intro x x' hx
@@ -86,11 +86,11 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates ZeroEstimate
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem nondegenerate_small_high_residues (w : Setup2 L) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+theorem nondegenerate_small_high_residues (w : Setup2 L) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (residueVector : SampleDomain → ResidueVector w.D (((G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R' : ℕ))) (hScaleCases : residueVector = G.R ∨ ∃ j < G.N, residueVector = G.modulus5 j)
-    (c' : ℤ) : Uniform2 fun o (k : Fin G.n) => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w c' residueVector) k o) := by
+    (c' : ℤ) : Uniform2 fun o (k : Fin G.n) => coordReduce (w.galoisConjugateBasis 1) (G.stepModulus k) (G.small (intMulGaloisIntegerLift w c' residueVector) k o) := by
   classical
-  let E : SampleDomain → ((k : Fin G.n) → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)) := fun ω k => G.X k ω
+  let E : SampleDomain → ((k : Fin G.n) → ResidueVector w.D (G.stepModulus k)) := fun ω k => G.X k ω
   have hU : AuxiliaryTheory.PrimeCoordinates.Uniform2 (AuxiliaryTheory.PrimeCoordinates.pair2 E (fun ω => (G.Z ω, G.R ω, fun j : Fin G.N => (G.modulus5 j ω, G.baseCondition3 j ω)))) := G.exists_uniform_multiplier_of_lifts
   obtain ⟨hE, -, hI⟩ := AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.1 hU
   have hIndepE : AuxiliaryTheory.PrimeCoordinates.Indep E residueVector := by
@@ -100,14 +100,14 @@ theorem nondegenerate_small_high_residues (w : Setup2 L) (G : ChainGluingData (w
     · exact congrArg (fun t => t.2.1) h
     · exact congrArg (fun t => (t.2.2 ⟨j, hj⟩).1) h
   let e : ResidueVector w.D ((G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R') →
-      ((k : Fin G.n) → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)) ≃ ((k : Fin G.n) → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)) := fun z =>
-    Equiv.ofBijective (ChainDigitRecursion.squareInterp G ((c' : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) z))
+      ((k : Fin G.n) → ResidueVector w.D (G.stepModulus k)) ≃ ((k : Fin G.n) → ResidueVector w.D (G.stepModulus k)) := fun z =>
+    Equiv.ofBijective (ChainDigitRecursion.squareInterp G ((c' : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) z))
       (ChainDigitRecursion.square_interp_injective G _).bijective_of_finite
   have hIndepProp := (AuxiliaryTheory.PrimeCoordinates.Indep.shearMatrix hE hIndepE e).1
   convert hIndepProp using 1
   funext o k
-  show coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w c' residueVector) k o) =
-    ChainDigitRecursion.squareInterp G ((c' : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (residueVector o)) (E o) k
+  show coordReduce (w.galoisConjugateBasis 1) (G.stepModulus k) (G.small (intMulGaloisIntegerLift w c' residueVector) k o) =
+    ChainDigitRecursion.squareInterp G ((c' : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (residueVector o)) (E o) k
   simp only [ChainDigitRecursion.squareInterp, ChainGluingData.small, ChainDigitRecursion.smallRec_eq_digitRec]
   congr 1
   exact ChainDigitRecursion.digitRec_eq_of_suffix_eq G _ (by omega) (fun m _ hm => by simp [ChainDigitRecursion.extendDigitsByZero, hm, E])

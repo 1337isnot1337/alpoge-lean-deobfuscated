@@ -53,7 +53,7 @@ variable [Infinite K] (inj : Function.Injective nd) (hg : ∀ v, D.ratio_scalar_
 
 include hg in
 theorem genericFiber_scaledSupportData (f : ℕ) (s : OnePoint K) :
-    (scaledSupportData D Λ inj f).supportFiltration.eval2 (point2 (Λ.exists_root_of_pow_eq f s)) = Λ.Q f • D.supportFiltration.eval2 (point2 s) := by
+    (scaledSupportData D Λ inj f).supportFiltration.eval2 (point2 (Λ.onePointInverseIterate f s)) = Λ.Q f • D.supportFiltration.eval2 (point2 s) := by
   induction f generalizing s with
   | zero =>
     have e := support_genericFiber_reindex_translate (scaledSupportData D Λ inj 0) D (Function.Embedding.refl _) 0

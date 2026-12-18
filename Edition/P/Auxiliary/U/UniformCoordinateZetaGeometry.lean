@@ -13,7 +13,7 @@ import P.PrimeCoordinates.S.SignedDigitSplittingAndCancellation
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates
+namespace AuxiliaryTheory.GrowthScaleModels.UniformCoordinates
 open MetricCone PrimeCoordinates
 
 section Weights
@@ -28,8 +28,8 @@ theorem block_top_add (s t : σ → ℝ≥0) : effective_height_results n (s + t
   split_ifs <;> simp
 theorem sum_top_one_le_one : ∑ j, top n 1 j ≤ 1 := by
   cases n <;> simp [top_succ_apply]
-theorem mass_top_one (κ : ℝ) : mass2 n κ (top n 1) = n * κ := by
-  cases n <;> simp [mass2, top_succ_apply, apply_ite NNReal.toReal]
+theorem mass_top_one (κ : ℝ) : weightedLevelMass n κ (top n 1) = n * κ := by
+  cases n <;> simp [weightedLevelMass, top_succ_apply, apply_ite NNReal.toReal]
 theorem block_min_gram_top_weights [Fintype σ] [DecidableEq σ] (κ : ℝ) (s t : σ → ℝ≥0) :
     ∑ x, ∑ y, (effective_height_results n s x : ℝ) * blockMinGram σ n κ x y * effective_height_results n t y = (∑ α, (s α : ℝ) * t α) * (n * κ) := by
   cases n with
@@ -45,8 +45,8 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : �
 def zeta (ζ : PrimePowerCombination W n) (E : SampleDomain → ZMod (p ^ n)) : W.M.F := ζ (fun _ : Unit => E) fun q => top n 1 q.2
 
 omit [NeZero p] in
-theorem shiftedStep_generated_fixed (c : ℝ≥0) {Δ : Type} {Z : SampleDomain → Δ} (h : Loc Z) : IsGeneratedFixed W Z (component2 W c Z) :=
-  ⟨(approx_closure_step_properties _).smul_step_of_ne_zero c fun t => FiniteRankModel.generated_mem_closure (.gen ⟨_, t, partitionPath_isAdapted h, rfl⟩),
+theorem shiftedStep_generated_fixed (c : ℝ≥0) {Δ : Type} {Z : SampleDomain → Δ} (h : Loc Z) : IsGeneratedFixed W Z (scaledRvFiltration W c Z) :=
+  ⟨(approx_closure_step_properties _).smul_step_mem c fun t => FiniteRankModel.generated_mem_closure (.gen ⟨_, t, partitionPath_isAdapted h, rfl⟩),
     fun g hg => by rw [smul_rvFiltration W g c h, hg]⟩
 omit [NeZero p] in
 theorem zero_generated_fixed {Δ : Type} (Z : SampleDomain → Δ) : IsGeneratedFixed W Z 0 := ⟨(approx_closure_step_properties _).zero_step, fun g _ => action_zero g⟩
@@ -99,14 +99,14 @@ section One
 variable {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E)
 include hE
 theorem norm_from_zero_zeta_sq : MetricCone.norm2 (zeta ζ E) ^ 2 = n * κ := by
-  simpa [inner_self] using! gram_zeta_top_weights h (E := fun _ : Unit => E) (nondegenerate_unit hE) 1 1
+  simpa [inner_self] using! gram_zeta_top_weights h (E := fun _ : Unit => E) (uniform_unit hE) 1 1
 theorem norm_zeta_eq_sqrt : MetricCone.norm2 (zeta ζ E) = √(n * κ) := by
   rw [← norm_from_zero_zeta_sq h hE, Real.sqrt_sq (normOf_nonneg _)]
-theorem smul_zeta_eq_zeta_rename (g : finiteRenamingGroup) : g • zeta ζ E = zeta ζ (rename2 g E) := h.hEquivariant _ _ g (nondegenerate_unit hE)
+theorem smul_zeta_eq_zeta_rename (g : finiteRenamingGroup) : g • zeta ζ E = zeta ζ (rename2 g E) := h.hEquivariant _ _ g (uniform_unit hE)
 theorem zeta_generated_fixed_of_determined {Δ : Type} {Z : SampleDomain → Δ} (hDataZ : determinedBy E Z) : IsGeneratedFixed W Z (zeta ζ E) :=
-  ⟨h.combination_mem _ _ (nondegenerate_unit hE), Invariant2.mono (fun g hg => by rw [smul_zeta_eq_zeta_rename h hE, hg]) hDataZ⟩
+  ⟨h.combination_mem _ _ (uniform_unit hE), Invariant2.mono (fun g hg => by rw [smul_zeta_eq_zeta_rename h hE, hg]) hDataZ⟩
 theorem zeta_add_independent_shift {Δ : Type} {Z : SampleDomain → Δ} (hi : Indep E Z) (f : Δ → ZMod (p ^ n)) :
-    zeta ζ (fun ω => E ω + f (Z ω)) ⊞₂ component2 W l Z = zeta ζ E ⊞₂ component2 W l Z := h.independent_shift E Z f _ hE hi sum_top_one_le_one
+    zeta ζ (fun ω => E ω + f (Z ω)) ⊞₂ scaledRvFiltration W l Z = zeta ζ E ⊞₂ scaledRvFiltration W l Z := h.independent_shift E Z f _ hE hi sum_top_one_le_one
 theorem dist_zeta_le_entropy {E' : SampleDomain → ZMod (p ^ n)} (hRenamed : Uniform2 E') :
     dist (zeta ζ E) (zeta ζ E') ≤ 4 * l * √(H fun ω => E ω - E' ω) := by
   refine (h.mod E E' _ hE hRenamed).trans ?_
@@ -114,10 +114,10 @@ theorem dist_zeta_le_entropy {E' : SampleDomain → ZMod (p ^ n)} (hRenamed : Un
   gcongr
   exact mul_le_of_le_one_right l.2 this
 theorem gram_zeta_pair_step {Δ : Type} {Z : SampleDomain → Δ} (hi : Indep E Z) (c : ℝ≥0) :
-    MetricCone.pairing2 (zeta ζ E) (component2 W c (pair2 E Z)) = c * (n * κ₁) := by
-  have := h.independentZeta E Z (fun q => top n 1 q.2) hE hi
-  rw [component2, one_smul, mass_top_one] at this
-  rw [component2, inner_smul_right2, ← this]
+    MetricCone.pairing2 (zeta ζ E) (scaledRvFiltration W c (pair2 E Z)) = c * (n * κ₁) := by
+  have := h.pairing_indep E Z (fun q => top n 1 q.2) hE hi
+  rw [scaledRvFiltration, one_smul, mass_top_one] at this
+  rw [scaledRvFiltration, inner_smul_right2, ← this]
   rfl
 end One
 
@@ -130,13 +130,13 @@ theorem zeta_pair_sum {E : Fin 2 → SampleDomain → ZMod (p ^ n)} (hE : Unifor
   fin_cases α <;> simp
 theorem zeta_sum_shear {A B : SampleDomain → ZMod (p ^ n)} (hu : Uniform2 (pair2 A B)) :
     zeta ζ (fun ω => A ω + B ω) ⊞₂ zeta ζ B = zeta ζ A ⊞₂ zeta ζ B := by
-  have h₁ : Uniform2 fun ω α => ![A, B] α ω := nondegenerate_fin_two_iff_pair.2 hu
-  have h₂ : Uniform2 fun ω α => ![fun ω => A ω + B ω, B] α ω := nondegenerate_fin_two_iff_pair.2 (nondegenerate_pair_add_left hu)
+  have h₁ : Uniform2 fun ω α => ![A, B] α ω := uniform_fin_two_iff_pair.2 hu
+  have h₂ : Uniform2 fun ω α => ![fun ω => A ω + B ω, B] α ω := uniform_fin_two_iff_pair.2 (uniform_pair_add_left hu)
   refine (zeta_pair_sum h h₂).trans (Eq.trans ?_ (zeta_pair_sum h h₁).symm)
-  rw [← h.shearMatrix ![A, B] (effective_height_results n 1) 0 1 1 1 zero_ne_one isUnit_one h₁ fun _ => le_rfl]
+  rw [← h.invariant_under_unit_shear ![A, B] (effective_height_results n 1) 0 1 1 1 zero_ne_one isUnit_one h₁ fun _ => le_rfl]
   congr 1
   funext α
   fin_cases α <;> simp
 end Two
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates
+end AuxiliaryTheory.GrowthScaleModels.UniformCoordinates

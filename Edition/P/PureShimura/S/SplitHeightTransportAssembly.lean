@@ -93,7 +93,7 @@ theorem splitHeight_of_transport_inv (ok : LocalHypotheses e) (c : L.Coprime p) 
     (J.transport_unique ha (J.posDef_succ_smul_sub_of_form_le t.1) congMod_refl (J.transport_comp ha (J.posDef_succ_smul_sub_of_form_le t.1) congMod_refl y₀ congMod_refl y₀) y₀)
   have c2 : (PowerSeries.constantCoeff.comp β).comp ι = .id A := by rw [RingHom.comp_assoc, c0]; rfl
   obtain ⟨r1, r2, hKeyProp⟩ := key _ c2 x 1 y₀ (by
-    rw [hKEq _ c2, s0, zero_smul, smul_zero, TaggedIndex.ex_zero, mul_one]; exact isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (scaled_adjoint_product_nonneg e.μ).zero_mem _))
+    rw [hKEq _ c2, s0, zero_smul, smul_zero, TaggedIndex.ex_zero, mul_one]; exact isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (nonnegDotSubmonoid e.μ).zero_mem _))
   obtain ⟨rLeft, rRight, hKeySpec⟩ := key _ c1 x₂ Y y (by rwa [hKEq _ c1, s1, one_smul])
   have := splitHeight_map (J.lifted_frobTwist_relation (N := N) ok c ha ha' m t (i := ι.comp j) PB hPB s₁ (by rw [← RingHom.comp_assoc, c0]) f1 f2 hBetaOneProp
     ⟨⟨wn, pB.wn.2⟩, upper_mul pB.up (upper_zero_of_automorphism hKMem), computable_nat_mul cm pB.stabilizer_proj_eq_of_cond_indep⟩ (E.isUnit_of_commutesWithCalc PB hPB hS1Prop wn pB.wn.1 cm (bounded_det2 hKMem) (hMapEq12 u ι)) (hMapEq12 u' ι) ⟨φ₀, l₀, F⟩
@@ -130,7 +130,7 @@ theorem conclusion_of_pair_axioms (J : LevelledUniform (degree18 := (PureShimura
   have p₂ := J.arithmetic_action_preserves_curve _ N _ _ _ p₀ 1 _ _ _ _ r.scale2.1 a₂
   have hIsUnitOfNotDvd : ∀ G, ¬ (p : FormalCoordinateData 1 e.W) ∣ weightOneMinor e.H e.μ G → IsUnit (weightOneMinor e.H e.μ (G.map r.ι)) := fun G n => by rw [map_det3]; exact baseSubmodule2 n
   have nz : ∀ S G c, HasIndexFactorization p e.H e.μ ⊤ S → HasIndexFactorization p e.H e.μ ⊤ G → Intertwining2 r.φ₁ S G c → isLatticeAutomorphism e.H ⊤ c → ¬ (p : FormalCoordinateData 1 e.W) ∣ weightOneMinor e.H e.μ G →
-      ¬ (p : FormalCoordinateData 1 e.W) ∣ weightOneMinor e.H e.μ S := fun S G c a b q u n d => hVolumeBound.nu2 r ((J.hRelation3 r.of_boundedStrip.1).isUnit_of_commutesWithCalc r.of_boundedStrip.1 r.of_boundedStrip.2.1 (pthRootClosed_of_isMaximal r.of_boundedStrip.2.2.1)
+      ¬ (p : FormalCoordinateData 1 e.W) ∣ weightOneMinor e.H e.μ S := fun S G c a b q u n d => PowerSeriesFrobeniusLifts.nu2 r ((J.hRelation3 r.of_boundedStrip.1).isUnit_of_commutesWithCalc r.of_boundedStrip.1 r.of_boundedStrip.2.1 (pthRootClosed_of_isMaximal r.of_boundedStrip.2.2.1)
     (gateInput_map2 a _) (gateInput_map2 b _) (commutesWithCalc_map q r.ι r.scale2.2.1) (bounded_det2 (map_ringHom2 u _)) (hIsUnitOfNotDvd G n)) (by rw [map_det3]; simpa using map_dvd r.ι d)
   refine ⟨⟨b, _, _, S, S', _, U₀, hStepHyp, _, v, v', by
     rw [mul_assoc, ← Matrix.map_mul, mul_assoc c'⁻¹, mul_nonsing_inv_cancel_left _ _ (bounded_det2 ac'), Matrix.map_mul, ← mul_assoc, t,

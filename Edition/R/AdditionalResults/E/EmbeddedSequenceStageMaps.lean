@@ -449,7 +449,7 @@ private theorem comp_base_apply3 {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C
 
 theorem closureCenter_support_subset (i : ℕ) :
     ((S.closureCenterIdeal i).support : Set ↥(S.strictSubscheme i)) ⊆
-      ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+      ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
   have h1 : (S.centerAt2 i).comap (S.strictInclusion i) ≤ S.closureCenterIdeal i :=
     S.centerOnStrict_le_closureCenter i
   have h2 : S.centerAt2 i ≤ (S.closureCenterIdeal i).map (S.strictInclusion i) :=

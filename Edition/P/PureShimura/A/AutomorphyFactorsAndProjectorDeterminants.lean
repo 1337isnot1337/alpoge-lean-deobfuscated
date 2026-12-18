@@ -8,7 +8,7 @@ import P.PureShimura.P.PeriodMatricesAndCompatibleForms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
@@ -41,7 +41,7 @@ section
 variable (h : ApproximableFamily D l r τ B q) (hB : IsAdaptedFrame2 D.L D.y₀ D.y₀ B₀) {𝒥 : Vec2 D.n ℝ → ℂ} {p b : ℕ} {C : ℂ} (P : ArithmeticCompatibleForms l τ B₀ p b 𝒥 C)
   (hy : y ∈ IsTrivialOn D (realSquareMatrix l))
 include hB
-theorem conjugation_invariance {γ : IntGL D.n} (a : γ ∈ D.level2 3) (hx : x ∈ D.X) : ∃ u : Matrix (Fin (W.expTwoPiIDeriv D)) (Fin (W.expTwoPiIDeriv D)) ℂ,
+theorem conjugation_invariance {γ : IntGL D.n} (a : γ ∈ D.level2 3) (hx : x ∈ D.X) : ∃ u : Matrix (Fin (W.domainComplexDimension D)) (Fin (W.domainComplexDimension D)) ℂ,
     intToComplex γ.1 * parameterFiber D B₀ x = parameterFiber D B₀ (act2 γ x) * u ∧ u.det = D.idx5 (domainActionMatrix D γ) x :=
   exists_fiber_transfer_matrix hB hx (EntrywiseAnalyticAt.P.integral_automorph_props (isAut_unipotent_real a)).1 ((EntrywiseAnalyticAt.P.integral_automorph_props (isAut_unipotent_real a)).2.2 x hx)
 theorem hermitian_det_transform_identity {γ : IntGL D.n} (a : γ ∈ D.level2 3) (hx : x ∈ D.X) (hy : y ∈ D.X) : ((parameterFiber D B₀ (act2 γ y))ᴴ * killingMatrix2 D.L ℂ * parameterFiber D B₀ (act2 γ x)).det *
@@ -91,14 +91,14 @@ theorem ratIndicator : ∃ φ : pairConsistencyIndicator h 3 →* ℂ, ∀ a, φ
       χ a (act2 a'.1.1 y) * D.idx5 (domainActionMatrix D a.1.1) (act2 a'.1.1 y) ^ p * c0 a' y hy)
   exact ⟨⟨⟨fun a => χ a y, mul_right_cancel₀ (left_ne_zero_of_mul_eq_one (c1 1 y hy)) (by rw [← finiteness_branch_of_auxiliary_results, one_mul, one_mul])⟩, finiteness_branch_of_auxiliary_results⟩,
     fun a => ⟨c1 a y hy, fun x hx => (c0 a x hx).trans (congrArg (· * _) (c2 a x hx))⟩⟩
-theorem automorphy_factor_transform (s1 : IsSeparatelyHolomorphic genericFiberMap.toSubring (scaling_zero_iff_components D.L (permutationTags y))) (s2 : IsSeparatelyHolomorphic genericFiberMap.toSubring (I • local_rules (hcLe2 (τ y)))) (a : pairConsistencyIndicator h 3)
+theorem automorphy_factor_transform (s1 : IsSeparatelyHolomorphic genericFiberMap.toSubring (iSmulAd D.L (permutationTags y))) (s2 : IsSeparatelyHolomorphic genericFiberMap.toSubring (I • local_rules (hcLe2 (τ y)))) (a : pairConsistencyIndicator h 3)
     (hx : x ∈ IsTrivialOn D (realSquareMatrix l)) : 𝒥 (act2 a.1.1 x) * (Siegel2.den a.1.2.1 (τ x)).det ^ b = D.idx5 (domainActionMatrix D a.1.1) x ^ p * 𝒥 x := by
   obtain ⟨φ, c⟩ := ratIndicator h hB P hy
   have g2 := det_sub_conj_ne_zero (signMatrix h hy)
   rw [← quotient_mul_inclusion3] at g2
   have p1 := (upperProj_eq D y).symm.trans (gram_det_ne_zero_and_projection_eq hB hy.1).2
   have p2 := complex_structure_eq_period_projection (signMatrix h hy)
-  generalize scaling_zero_iff_components D.L (permutationTags y) = H, I • local_rules (hcLe2 (τ y)) = H' at s1 s2 p1 p2
+  generalize iSmulAd D.L (permutationTags y) = H, I • local_rules (hcLe2 (τ y)) = H' at s1 s2 p1 p2
   have hPhiMulDetPow : ∀ a : pairConsistencyIndicator h 3, φ a * (negProj H * intToComplex a.1.1.1 * negProj H + (1 - negProj H)).det ^ p = (negProj H' * intToComplex a.1.2.1 * negProj H' + (1 - negProj H')).det ^ b ∧
       (negProj H' * intToComplex a.1.2.1 * negProj H' + (1 - negProj H')).det ^ b ≠ 0 := fun a => by
     obtain ⟨u, u1, hLeMul3⟩ := conjugation_invariance hB a.2.1 hy.1
@@ -132,7 +132,7 @@ theorem automorphy_factor_transform (s1 : IsSeparatelyHolomorphic genericFiberMa
   rw [(c a).2 x hx, sub_eq_zero.1 ((div_eq_zero_iff.1 this).resolve_right three_ne_zero), one_mul]
 end
 
-theorem weight_basis_from_core_statements (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedPolynomialBasis) (nu : NumericalBounds) (hRate3 : boundedBasisAndDisplacement) (periodInput2 : boundedIntegralKernelStatement) (sp : ComplexStructureAlgebraicBound) (exceptionRateNNReal : nearbyBoundedFixedPoint) (hkLe3 : fixedPointRationalApprox) : hDivMulLe.jacobianPowerRepresentation2 := fun n g =>
+theorem weight_basis_from_core_statements (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedPolynomialBasis) (nu : NumericalBounds) (hRate3 : boundedBasisAndDisplacement) (periodInput2 : boundedIntegralKernelStatement) (sp : ComplexStructureAlgebraicBound) (exceptionRateNNReal : nearbyBoundedFixedPoint) (hkLe3 : fixedPointRationalApprox) : ModularFunctionBounds.jacobianPowerRepresentation2 := fun n g =>
   ⟨1, one_pos, fun D l r τ B q p b 𝒥 C n1 s1 h a _ C0 e => by
     rw [one_mul, one_mul, pow_one]
     refine ⟨⟨a, holomorphic h k⟩, ⟨C, C0, e⟩, fun γ m δ c1 c2 finiteness_branch_of_auxiliary_results x hx => ?_⟩
@@ -145,4 +145,4 @@ theorem weight_basis_from_core_statements (k : ModelDimensionFormula) (gatherAt 
     obtain ⟨_, _, -, t1, t2⟩ := (t Z _ le_rfl).2 y hy s
     exact automorphy_factor_transform h hB P hy t1.1 t2.1 ⟨(γ, δ), m, c1, c2, finiteness_branch_of_auxiliary_results⟩ hx⟩
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

@@ -1,6 +1,13 @@
 /- Reading edition
 Bounds heights of polynomial evaluations uniformly over number fields and shows how
 clearing denominators preserves ideal vanishing and yields bounded polynomial relations.
+It also gives a grid cofactor sum identity and the integer log height of a positive
+natural cast. independent_section_bound proves vanishing preservation, with no bound or
+section. sections_of_period_bounds is the grid cofactor identity, with no section or
+period bound. HasBoundedProjectiveCoords and heightConst are height constants.
+hRatioNonneg13, hqPos3 and hHNonneg state nonnegativity or nonvanishing of those
+constants and of the homogeneous relation. additionLawsExistIff is the house bounds
+hypothesis. hIndexWeightEq carries two meanings.
 -/
 
 module
@@ -78,7 +85,7 @@ end Height
 theorem exists_ht_eval_int_poly_bound {V : Type} (P : MvPolynomial V ℤ) : ∃ A : ℝ, 0 ≤ A ∧
     ∀ (F : Type) [Field F] [NumberField F] (x : V → F) (L : ℝ), 0 ≤ L → (∀ v, ht (x v) ≤ L) →
       ht (eval₂ (Int.castRingHom F) x P) ≤ A * (L + 1) := by
-  have hLogBound28 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have hLogTwoNonneg : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   induction P using MvPolynomial.induction_on with
   | C a =>
     refine ⟨a.natAbs * Real.log 2, by positivity, fun F _ _ x L hL _ => ?_⟩
@@ -89,13 +96,13 @@ theorem exists_ht_eval_int_poly_bound {V : Type} (P : MvPolynomial V ℤ) : ∃ 
     linarith
   | add p q hp hq =>
     obtain ⟨HasBoundedProjectiveCoords, hRatioNonneg13, hp⟩ := hp
-    obtain ⟨heightConst2, hqPos3, hq⟩ := hq
-    refine ⟨HasBoundedProjectiveCoords + heightConst2 + Real.log 2, by positivity, fun F _ _ x L hL hx => ?_⟩
+    obtain ⟨heightConst, hqPos3, hq⟩ := hq
+    refine ⟨HasBoundedProjectiveCoords + heightConst + Real.log 2, by positivity, fun F _ _ x L hL hx => ?_⟩
     rw [eval₂_add]
     have h := ht_add_le (eval₂ (Int.castRingHom F) x p) (eval₂ (Int.castRingHom F) x q)
     have h1 := hp F x L hL hx
     have h2 := hq F x L hL hx
-    have h3 : Real.log 2 ≤ Real.log 2 * (L + 1) := le_mul_of_one_le_right hLogBound28 (by linarith)
+    have h3 : Real.log 2 ≤ Real.log 2 * (L + 1) := le_mul_of_one_le_right hLogTwoNonneg (by linarith)
     linear_combination h + h1 + h2 + h3
   | mul_X p v hp =>
     obtain ⟨HasBoundedProjectiveCoords, hRatioNonneg13, hp⟩ := hp
@@ -109,45 +116,45 @@ theorem exists_ht_eval_int_poly_bound {V : Type} (P : MvPolynomial V ℤ) : ∃ 
 theorem exists_eval_height_bound {γ ι : Type} (P : MvPolynomial (γ ⊕ ι) ℤ) : ∃ A : ℝ, 0 ≤ A ∧
     ∀ (F : Type) [Field F] [NumberField F] (c : γ → F) (x : ι → F) (L : ℝ), 0 ≤ L → (∀ g, ht (c g) ≤ L) →
       (∀ l, ht (x l) ≤ L) → ht (evaluationHom2 c x P) ≤ A * (L + 1) := by
-  obtain ⟨A, hANonneg10, hA⟩ := exists_ht_eval_int_poly_bound P
-  refine ⟨A, hANonneg10, fun F _ _ c x L hL hc hx => hA F (Sum.elim c x) L hL ?_⟩
+  obtain ⟨A, hANonneg, hA⟩ := exists_ht_eval_int_poly_bound P
+  refine ⟨A, hANonneg, fun F _ _ c x L hL hc hx => hA F (Sum.elim c x) L hL ?_⟩
   rintro (g | l)
   exacts [hc g, hx l]
 
 theorem exists_height_bound {γ ι : Type} (P : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) : ∃ A : ℝ, 0 ≤ A ∧
     ∀ (F : Type) [Field F] [NumberField F] (c : γ → F) (x : ι → F) (ϑ : F) (L : ℝ), 0 ≤ L → (∀ g, ht (c g) ≤ L) →
       (∀ l, ht (x l) ≤ L) → ht ϑ ≤ L → ht (evalCoeffPoly c x ϑ P) ≤ A * (L + 1) := by
-  have hLogBound28 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have hLogTwoNonneg : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   induction P using Polynomial.induction_on with
   | C a =>
-    obtain ⟨A, hANonneg10, hA⟩ := exists_eval_height_bound a
-    refine ⟨A, hANonneg10, fun F _ _ c x ϑ L hL hc hx _ => ?_⟩
+    obtain ⟨A, hANonneg, hA⟩ := exists_eval_height_bound a
+    refine ⟨A, hANonneg, fun F _ _ c x ϑ L hL hc hx _ => ?_⟩
     unfold evalCoeffPoly
     rw [Polynomial.eval₂_C]
     exact hA F c x L hL hc hx
   | add p q hp hq =>
     obtain ⟨HasBoundedProjectiveCoords, hRatioNonneg13, hp⟩ := hp
-    obtain ⟨heightConst2, hqPos3, hq⟩ := hq
-    refine ⟨HasBoundedProjectiveCoords + heightConst2 + Real.log 2, by positivity, fun F _ _ c x ϑ L hL hc hx hTheta13 => ?_⟩
+    obtain ⟨heightConst, hqPos3, hq⟩ := hq
+    refine ⟨HasBoundedProjectiveCoords + heightConst + Real.log 2, by positivity, fun F _ _ c x ϑ L hL hc hx hThetaHtLe => ?_⟩
     have e : evalCoeffPoly c x ϑ (p + q) = evalCoeffPoly c x ϑ p + evalCoeffPoly c x ϑ q := by
       unfold evalCoeffPoly; rw [Polynomial.eval₂_add]
     rw [e]
     have h := ht_add_le (evalCoeffPoly c x ϑ p) (evalCoeffPoly c x ϑ q)
-    have h1 := hp F c x ϑ L hL hc hx hTheta13
-    have h2 := hq F c x ϑ L hL hc hx hTheta13
-    have h3 : Real.log 2 ≤ Real.log 2 * (L + 1) := le_mul_of_one_le_right hLogBound28 (by linarith)
+    have h1 := hp F c x ϑ L hL hc hx hThetaHtLe
+    have h2 := hq F c x ϑ L hL hc hx hThetaHtLe
+    have h3 : Real.log 2 ≤ Real.log 2 * (L + 1) := le_mul_of_one_le_right hLogTwoNonneg (by linarith)
     linear_combination h + h1 + h2 + h3
   | monomial m a hp =>
-    obtain ⟨A, hANonneg10, hA⟩ := hp
-    refine ⟨A + 1, by positivity, fun F _ _ c x ϑ L hL hc hx hTheta13 => ?_⟩
+    obtain ⟨A, hANonneg, hA⟩ := hp
+    refine ⟨A + 1, by positivity, fun F _ _ c x ϑ L hL hc hx hThetaHtLe => ?_⟩
     have e : evalCoeffPoly c x ϑ (Polynomial.C a * Polynomial.X ^ (m + 1)) =
         evalCoeffPoly c x ϑ (Polynomial.C a * Polynomial.X ^ m) * ϑ := by
       unfold evalCoeffPoly
       simp only [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow, Polynomial.eval₂_X, pow_succ, mul_assoc]
     rw [e]
     have h := ht_mul_le (evalCoeffPoly c x ϑ (Polynomial.C a * Polynomial.X ^ m)) ϑ
-    have h1 := hA F c x ϑ L hL hc hx hTheta13
-    linear_combination h + h1 + hTheta13
+    have h1 := hA F c x ϑ L hL hc hx hThetaHtLe
+    linear_combination h + h1 + hThetaHtLe
 
 theorem support_degree_le_totalDegree {γ S : Type} [Fintype γ] [CommSemiring S] {g : MvPolynomial γ S} {a : γ →₀ ℕ}
     (ha : a ∈ g.support) : a.degree ≤ g.totalDegree := by
@@ -204,7 +211,7 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
     (hPs : ∀ l, P (some l) = y l) (hy : ∀ l, algebraMap (𝓞 F) F (y l) = algebraMap (𝓞 F) F N * t l)
     (h : hasSmallHomogeneousRelation κ r P) : HasBoundedRelation κ r t := by
   classical
-  obtain ⟨H, hHNonneg, hHomog, hHEstimate, hSpec⟩ := h
+  obtain ⟨H, hHNonneg, hHomog, hHEstimate, hEvalHEqZero⟩ := h
   have hIndexWeightEq : ∀ a ∈ H.support, a.degree = κ := fun a ha =>
     by_contra fun hNonzero => (mem_support_iff.mp ha) (hHomog.coeff_eq_zero hNonzero)
   have hsplit : ∀ a : Option σ →₀ ℕ, a.degree = a none + ∑ l, a.some l := fun a => by
@@ -221,10 +228,10 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
       rw [hIndexWeightEq b hb] at h2
       omega
     | some l => rw [← Finsupp.some_apply, hab, Finsupp.some_apply]
-  set H' : MvPolynomial σ F := ∑ a ∈ H.support, monomial a.some (algebraMap (𝓞 F) F (H.coeff a)) with hOneLeH3
+  set H' : MvPolynomial σ F := ∑ a ∈ H.support, monomial a.some (algebraMap (𝓞 F) F (H.coeff a)) with hHPrimeDef
   have hcoeff : ∀ b, H'.coeff b = 0 ∨ ∃ a ∈ H.support, H'.coeff b = algebraMap (𝓞 F) F (H.coeff a) := by
     intro b
-    rw [hOneLeH3, coeff_sum]
+    rw [hHPrimeDef, coeff_sum]
     by_cases hb : ∃ a ∈ H.support, a.some = b
     · obtain ⟨a0, ha0, hab⟩ := hb
       refine Or.inr ⟨a0, ha0, ?_⟩
@@ -240,7 +247,7 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
   refine ⟨H', ?_, ?_, ?_, ?_⟩
   · intro h0
     have hc : H'.coeff a0.some = (0 : MvPolynomial σ F).coeff a0.some := by rw [h0]
-    rw [hOneLeH3, coeff_sum, Finset.sum_eq_single_of_mem a0 ha0 fun a ha hNonzero => ?_, coeff_monomial, ite_eq_left rfl] at hc
+    rw [hHPrimeDef, coeff_sum, Finset.sum_eq_single_of_mem a0 ha0 fun a ha hNonzero => ?_, coeff_monomial, ite_eq_left rfl] at hc
     · exact (mem_support_iff.mp ha0) (IsFractionRing.injective (𝓞 F) F (by rw [hc]; simp))
     · rw [coeff_monomial, ite_eq_right fun h => hNonzero (hinj a ha a0 ha0 h)]
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun a ha => (totalDegree_monomial_le _ _).trans ?_)
@@ -252,7 +259,7 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
     · rw [h, HeightEstimates2.ht_zero]; exact hr
     · rw [h]; exact (((additionLawsExistIff F).2 (H.coeff a) 0).2.2.2.2.2.1).trans (hHEstimate a)
   · have key : algebraMap (𝓞 F) F (eval P H) = algebraMap (𝓞 F) F N ^ κ * eval t H' := by
-      rw [eval_eq', map_sum, hOneLeH3, map_sum, Finset.mul_sum]
+      rw [eval_eq', map_sum, hHPrimeDef, map_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun a ha => ?_
       rw [eval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), map_mul, map_prod, Fintype.prod_option]
       simp only [map_pow, hP0, hPs, hy, Finsupp.some_apply, mul_pow, Finset.prod_mul_distrib,
@@ -261,7 +268,7 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
         rw [← hIndexWeightEq a ha, hsplit a]; simp only [Finsupp.some_apply]
       rw [← hk, pow_add]
       ring
-    rw [hSpec, map_zero] at key
+    rw [hEvalHEqZero, map_zero] at key
     have hN' : algebraMap (𝓞 F) F N ≠ 0 := fun h => hN (IsFractionRing.injective (𝓞 F) F (by rw [h, map_zero]))
     exact (mul_eq_zero.mp key.symm).resolve_left (pow_ne_zero _ hN')
 

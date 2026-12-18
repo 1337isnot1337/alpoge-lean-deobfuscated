@@ -67,7 +67,7 @@ theorem pairModel_property (q : Ideal B) [IsDomain B] [hq : q.IsPrime] (i : ∀ 
 
 variable {A : Type} [CommRing A] [Algebra A B]
 omit [Finite G] in
-theorem normalize_with_positions (tr : B →ₗ[A] A) {ι : Type} [Fintype ι] (x y : ι → B) (h1 : ∀ b, ∑ i, tr (b * y i) • x i = b)
+theorem etale_and_finite_of_dual_families (tr : B →ₗ[A] A) {ι : Type} [Fintype ι] (x y : ι → B) (h1 : ∀ b, ∑ i, tr (b * y i) • x i = b)
     (h2 : ∀ b, ∑ i, tr (x i * b) • y i = b) (h3 : ∑ i, x i * y i = 1) : Algebra.Etale A B ∧ Module.Finite A B := by
   have sp : Fintype.linearCombination A x ∘ₗ LinearMap.pi (fun i => tr ∘ₗ LinearMap.mulRight A (y i)) = .id := LinearMap.ext h1
   haveI := Module.Finite.of_surjective (Fintype.linearCombination A x) fun b => ⟨_, LinearMap.congr_fun sp b⟩
@@ -239,7 +239,7 @@ theorem etale_finite_localization_of_free_action (s : A) (h : ∀ g : G, g ≠ 1
         IsScalarTower.toAlgHom_apply, ← map_mul, e'] using congrArg f (a b)
     | smul c b a => rw [smul_comm, ← a, Finset.smul_sum]; simp only [smul_mul_assoc, map_smul, smul_assoc]
     | add b b' a a' => simp only [add_mul, map_add, add_smul, Finset.sum_add_distrib, a, a', smul_add]
-  refine normalize_with_positions T' (fun i : S => u⁻¹.1 • algebraMap B B' i.1.1) (fun i => algebraMap B B' i.1.2) (fun b => ?_) (fun b => ?_) ?_
+  refine etale_and_finite_of_dual_families T' (fun i : S => u⁻¹.1 • algebraMap B B' i.1.1) (fun i => algebraMap B B' i.1.2) (fun b => ?_) (fun b => ?_) ?_
   · simp only [smul_comm _ u⁻¹.1, ← Finset.smul_sum]
     rw [ext _ _ h1, smul_smul, u.inv_mul, one_smul]
   · simp only [mul_smul_comm, map_smul, smul_assoc, ← Finset.smul_sum, mul_comm _ b]

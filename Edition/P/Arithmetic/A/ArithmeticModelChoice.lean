@@ -97,10 +97,10 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
       D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
       (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w m) - (K + 1) * W * log (w (primorial W)) +
       (D - l' + K + 2) * n w := ⟨_, fun _ => rfl⟩
-  obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → F, ∀ κ, β κ = differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l') :=
+  obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → F, ∀ κ, β κ = differenceQuotient u κ.real (κ.scaledQuotientTuple z D W l') :=
       ⟨_, fun _ => rfl⟩
   have hExistsKappaAtPlace : ∀ v : InfinitePlace F, ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧
-      (∀ i, v (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
+      (∀ i, v (differenceQuotient u κ.real (κ.differenceQuotientData z i)) ≤ 1) ∧
       log (v (β κ)) + l' * o' v ≤ b v.1 + J := fun v => by
     have nat : ∀ j : ℕ, v.1 (j : F) = j := fun j => by
       rw [← InfinitePlace.coe_apply, ← InfinitePlace.norm_embedding_eq, map_natCast,
@@ -147,7 +147,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
     rw [hb, u₃, u₄, map_inv₀, log_inv, nat, nat]
     linarith
   have key₁ : ∀ w : FinitePlace F, ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧
-      (∀ i, w (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
+      (∀ i, w (differenceQuotient u κ.real (κ.differenceQuotientData z i)) ≤ 1) ∧
       log (w (β κ)) + l' * o w ≤ b w.1 + (K + 1) * W * if w ∈ S₀ then -log (w U) else 0 :=
           fun w => by
     have lq := log_prime_norm_pos w
@@ -187,7 +187,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
     have h₉ := mul_nonneg K0 h₇
     have two : 0 < -log (w.1 U) → n w.1 ≤ W * -log (w.1 U) → ∀ y, -log (w.1 U) ≤
         y - log (w.1 (primorial W)) →
-        ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧ (∀ i, w (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
+        ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧ (∀ i, w (differenceQuotient u κ.real (κ.differenceQuotientData z i)) ≤ 1) ∧
           log (w (β κ)) + l' * o w ≤ b w.1 + (K + 1) * W * y := fun h₁ h₂ y h₃ => by
       choose e e₁ e₂ using fun l => exists_bounded_normalizing_exponent w.1 (W := W) hS0Spec (x0 l) h₁ ((hAbsLogLeN _ l).trans h₂)
       obtain ⟨κ, κ₁, κ₂, κ₃⟩ := main 2 e (.inr ⟨0, hr⟩) ⟨e₁, nofun, nofun⟩ nofun e₂ nofun

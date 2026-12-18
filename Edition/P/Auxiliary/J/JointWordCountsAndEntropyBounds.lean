@@ -1,6 +1,6 @@
 /- Reading edition
-Derives marginal identities for joint symbol counts and uses entropy to bound weighted
-sums over words of fixed joint counts and sizes of fixed-count classes.
+Proves joint count identities, bounds positive-weight fixed-count sums and class sizes
+via weightedConditionalEntropy for n > 0, and gives an (n+1)^(|A||B|) fiber bound.
 -/
 
 module
@@ -20,33 +20,33 @@ theorem log_natCast_mono {a b : ℕ} (h : a ≤ b) : Real.log a ≤ Real.log b :
   · exact Real.log_le_log (by exact_mod_cast ha) (by exact_mod_cast h)
 
 omit [Fintype A] in
-theorem exists_perm_of_counts_eq {a b : Fin n → A} (h : left_independent_input_proof (fun x => x) a = left_independent_input_proof (fun x => x) b) :
+theorem exists_perm_of_counts_eq {a b : Fin n → A} (h : labelCount (fun x => x) a = labelCount (fun x => x) b) :
     ∃ σ : Equiv.Perm (Fin n), ∀ k, a (σ k) = b k := by
   classical
   have hc (l : A) : Fintype.card {k // b k = l} = Fintype.card {k // a k = l} := by
     rw [Fintype.card_subtype, Fintype.card_subtype]
-    convert (congrFun h l).symm using 1 <;> simp only [left_independent_input_proof]
+    convert (congrFun h l).symm using 1 <;> simp only [labelCount]
   exact ⟨Equiv.ofFiberEquiv fun l => Fintype.equivOfCardEq (hc l), fun k => Equiv.ofFiberEquiv_map _ k⟩
 
 omit [Fintype A] [Fintype B] in
 theorem count_eq_of_iff {L L' : Type} {c : A → L} {c' : B → L'} {a : Fin n → A} {b : Fin n → B} {l : L} {l' : L'}
-    (h : ∀ k, c (a k) = l ↔ c' (b k) = l') : left_independent_input_proof c a l = left_independent_input_proof c' b l' := by
+    (h : ∀ k, c (a k) = l ↔ c' (b k) = l') : labelCount c a l = labelCount c' b l' := by
   classical
   exact card_equiv (Equiv.refl _) (by simpa using h)
 
 omit [Fintype A] in
 theorem counts_comp_perm {L : Type} (c : A → L) (a : Fin n → A) (σ : Equiv.Perm (Fin n)) :
-    left_independent_input_proof c (fun k => a (σ k)) = left_independent_input_proof c a := by
+    labelCount c (fun k => a (σ k)) = labelCount c a := by
   classical
   funext l
   exact card_equiv σ (by simp)
 
-theorem sum_counts_eq_length (a : Fin n → A) : ∑ l, left_independent_input_proof (fun x => x) a l = n := by
+theorem sum_counts_eq_length (a : Fin n → A) : ∑ l, labelCount (fun x => x) a l = n := by
   have h := sum_eq_sum_mul_count (fun x => x) a fun _ => 1
   simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, one_mul] at h
   exact_mod_cast h.symm
 
-def jointMultiplicity (r : Fin n → A) (i : Fin n → B) (a : A) (b : B) : ℕ := left_independent_input_proof (fun x => x) (fun k => (r k, i k)) (a, b)
+def jointMultiplicity (r : Fin n → A) (i : Fin n → B) (a : A) (b : B) : ℕ := labelCount (fun x => x) (fun k => (r k, i k)) (a, b)
 
 theorem sum_eq_sum_mul_joint_count (r : Fin n → A) (i : Fin n → B) (f : A → B → ℝ) :
     ∑ k, f (r k) (i k) = ∑ a, ∑ b, f a b * jointMultiplicity r i a b := by
@@ -56,24 +56,24 @@ theorem sum_eq_sum_mul_joint_count (r : Fin n → A) (i : Fin n → B) (f : A �
 omit [Fintype A] [Fintype B] in
 theorem joint_count_eq_zero_iff {r : Fin n → A} {i : Fin n → B} {a : A} {b : B} :
     jointMultiplicity r i a b = 0 ↔ ∀ k, r k = a → i k ≠ b := by
-  simp [jointMultiplicity, left_independent_input_proof]
+  simp [jointMultiplicity, labelCount]
 
 omit [Fintype A] in
-theorem sum_joint_count_row (r : Fin n → A) (i : Fin n → B) (a : A) : ∑ b, jointMultiplicity r i a b = left_independent_input_proof (fun x => x) r a := by
+theorem sum_joint_count_row (r : Fin n → A) (i : Fin n → B) (a : A) : ∑ b, jointMultiplicity r i a b = labelCount (fun x => x) r a := by
   classical
-  rw [left_independent_input_proof, card_eq_sum_card_fiberwise (f := i) (t := univ) fun _ _ => mem_univ _]
+  rw [labelCount, card_eq_sum_card_fiberwise (f := i) (t := univ) fun _ _ => mem_univ _]
   refine sum_congr rfl fun b _ => ?_
-  rw [jointMultiplicity, left_independent_input_proof]
+  rw [jointMultiplicity, labelCount]
   congr 1
   ext k
   simp
 
 omit [Fintype B] in
-theorem sum_joint_count_col (r : Fin n → A) (i : Fin n → B) (b : B) : ∑ a, jointMultiplicity r i a b = left_independent_input_proof (fun x => x) i b := by
+theorem sum_joint_count_col (r : Fin n → A) (i : Fin n → B) (b : B) : ∑ a, jointMultiplicity r i a b = labelCount (fun x => x) i b := by
   classical
-  rw [left_independent_input_proof, card_eq_sum_card_fiberwise (f := r) (t := univ) fun _ _ => mem_univ _]
+  rw [labelCount, card_eq_sum_card_fiberwise (f := r) (t := univ) fun _ _ => mem_univ _]
   refine sum_congr rfl fun a _ => ?_
-  rw [jointMultiplicity, left_independent_input_proof]
+  rw [jointMultiplicity, labelCount]
   congr 1
   ext k
   simp [and_comm]
@@ -132,11 +132,11 @@ theorem sum_prod_le_exp_weighted_entropy (w : A → B → ℝ) (hn : 0 < n) (r :
   rw [← sum_div, ← Nat.cast_sum]
   exact div_self_le_one _
 
-theorem card_type_class_le_exp_entropy (hn : 0 < n) (ν : B → ℕ) (W : Finset (Fin n → B)) (hν : ∀ u ∈ W, left_independent_input_proof (fun x => x) u = ν) :
+theorem card_type_class_le_exp_entropy (hn : 0 < n) (ν : B → ℕ) (W : Finset (Fin n → B)) (hν : ∀ u ∈ W, labelCount (fun x => x) u = ν) :
     (#W : ℝ) ≤ Real.exp (n * ∑ b, Real.negMulLog (ν b / n)) := by
-  rcases W.eq_empty_or_nonempty with rfl | ⟨u₀, hUPos⟩
+  rcases W.eq_empty_or_nonempty with rfl | ⟨u₀, hu0Mem⟩
   · simpa using (Real.exp_pos _).le
-  have hsum : ∑ b, ν b = n := hν u₀ hUPos ▸ sum_counts_eq_length u₀
+  have hsum : ∑ b, ν b = n := hν u₀ hu0Mem ▸ sum_counts_eq_length u₀
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   have h := sum_prod_le_exp_weighted_entropy (fun (_ : Unit) (_ : B) => 1) hn (fun _ => ()) (fun _ => ν) W
     (fun u hu => funext fun a => funext fun b => by rw [← hν u hu, ← sum_joint_count_col fun _ => ()]; simp)

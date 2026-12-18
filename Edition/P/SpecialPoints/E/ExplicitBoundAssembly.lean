@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.B
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 open Matrix PureShimura2
 open Siegel2 (CoordinateFamily diagonal_equalizer_stable CongruentMod)
-open GrowthBounds (ContainsSpecialLinear2 E Le IsCutOutByThetaEquations exists_power_series_correction cross_layer_cons_zero up le_E_of_le le_E)
+open GrowthBounds (ScaleAtLeast65536 E Le IsCutOutByThetaEquations le_E_succ_of_Le le_E_one_of_Le up le_E_of_le le_E)
 open GrowthBounds.U (A)
 
 theorem HasComponentBounds.mono {n : ℕ} {L : LieLattice2 n} {J Γ} {C C' : ℕ → ℕ} (h : HasComponentBounds L J Γ C) (l : ∀ δ, C δ ≤ C' δ) : HasComponentBounds L J Γ C' :=
@@ -32,11 +32,11 @@ theorem stepIndex {n R R' : ℕ} {L : LieLattice2 n} {J Γ} (h : Index2 L J Γ R
   ⟨h.1, h.2.imp fun _ a => ⟨a.1.trans l, a.2⟩⟩
 theorem coordForm {κ : Type} {a b : ℕ} {P : MvPolynomial κ ℂ} (h : GrowthBounds.CoordDual Set.univ a P) (l : a ≤ b) : GrowthBounds.CoordDual Set.univ b P :=
   ⟨h.1.imp fun _ k => ⟨k.1.trans l, k.2⟩, h.2⟩
-theorem iterated_step_bound {m x k a : ℕ} (boxFinset : ContainsSpecialLinear2 x) (h : A m x k a) (j : ℕ) : A m x (k + 2 * j) (E j a) := by
+theorem iterated_step_bound {m x k a : ℕ} (boxFinset : ScaleAtLeast65536 x) (h : A m x k a) (j : ℕ) : A m x (k + 2 * j) (E j a) := by
   induction j with
   | zero => rwa [GrowthBounds.E_zero]
   | succ j ih => rw [add_comm j, ← GrowthBounds.E_comp, mul_add, add_comm (2 * 1), ← add_assoc]; exact ih.hKPow boxFinset
-theorem ackermann_iterate_bound (M y : ℕ) (b : ContainsSpecialLinear2 y) (l : M ≤ y) (n : ℕ) : A 3 y (3 * n) ((fun δ => ack 8 (δ + M + 3))^[n] y) := by
+theorem ackermann_iterate_bound (M y : ℕ) (b : ScaleAtLeast65536 y) (l : M ≤ y) (n : ℕ) : A 3 y (3 * n) ((fun δ => ack 8 (δ + M + 3))^[n] y) := by
   induction n with
   | zero => exact A.pairSub le_rfl
   | succ n ih =>
@@ -55,7 +55,7 @@ theorem discriminant_estimates_le_bound {s g R M N q b Δ R' δ : ℕ} (g1 : g �
     E 1 (2 * q * b * ((fun δ => ack 8 (δ + M + 3))^[g ^ 2 + 2] (Δ * (2 * b * E 1 (δ + R')) + ack 8 (Δ + M + 3)) ^ (g ^ 2 + 2) + 4 ^ g) + R') ≤
       ack 12 (δ + s + 1) := by
   refine le_trans ?_ (fin (δ + s))
-  have boxFinset : ContainsSpecialLinear2 (δ + s + 65536) := Nat.le_add_left _ _
+  have boxFinset : ScaleAtLeast65536 (δ + s + 65536) := Nat.le_add_left _ _
   have a0 : A 4 (δ + s + 65536) 16 (E 8 (s + 65536)) := iterated_step_bound boxFinset (A.pairSub (k := 0) (by omega)) 8
   have hBound16 : A 4 (δ + s + 65536) 16 g := g1.trans a0
   have a1 : A 4 (δ + s + 65536) 21 (GrowthBounds.level2 g) := A.toSubmodule2 boxFinset (Le.factorial3 (Le.pairSub (A.toSubmodule2 boxFinset (Le.add (Le.pairSub hBound16) Le.discriminant_estimates_le_bound)).ack_step))
@@ -104,7 +104,7 @@ theorem top (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : Hermit
   obtain ⟨N, hNBound, hNLe, sp⟩ := sep D g m c R n1 c1 (GrowthBounds.E_zero R ▸ hAllE 0) τ ignoreExtra
   obtain ⟨M, hM⟩ : ∃ M, M = 3 * N * GrowthBounds.level2 g := ⟨_, rfl⟩
   have M0 : 0 < M := (Nat.mul_pos (Nat.mul_pos three_pos hNBound) (Nat.factorial_pos _)).trans_eq hM.symm
-  have hMLe : M ≤ E 21 R := hM.trans_le (exists_power_series_correction b (.mul (.mul .discriminant_estimates_le_bound (.pairSub hNLe)) (.pairSub (le_E_of_le _ ((le_E 20 _).trans r2)))))
+  have hMLe : M ≤ E 21 R := hM.trans_le (le_E_succ_of_Le b (.mul (.mul .discriminant_estimates_le_bound (.pairSub hNLe)) (.pairSub (le_E_of_le _ ((le_E 20 _).trans r2)))))
   have M2 : ∀ k, E k M ≤ E (k + 21) R := fun k => (GrowthBounds.E_mono k hMLe).trans_eq (GrowthBounds.E_comp _ _ _)
   have hDvdM : GrowthBounds.level2 g ∣ M := by rw [hM]; exact dvd_mul_left _ _
   obtain ⟨bM, hPeriodModel⟩ := GrowthBounds.U.large_and_ge_of_level_dvd M0 hDvdM
@@ -113,7 +113,7 @@ theorem top (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : Hermit
   obtain ⟨𝒥, hJSpec⟩ := hJExists D g _ τ B q y u hBSpec tr
   have fx : ∀ v : Vec2 D.n ℝ, W.realSquareMatrix 1 *ᵥ v = v := fun v => by rw [show W.realSquareMatrix 1 = 1 from PureShimura2.L.realMatrix_one, one_mulVec]
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : Subgroup (IntGL D.n), ∀ γ, γ ∈ Λ ↔ ∃ δ ∈ diagonal_equalizer_stable g M, IsEquivariantLift τ γ δ :=
-    ⟨(hPowDiv2.R.pairConsistencyIndicator hBSpec 1 ⊓ (diagonal_equalizer_stable g M).comap (MonoidHom.snd _ _)).map (MonoidHom.fst _ _), fun γ =>
+    ⟨(SubdataAndModularForms.R.pairConsistencyIndicator hBSpec 1 ⊓ (diagonal_equalizer_stable g M).comap (MonoidHom.snd _ _)).map (MonoidHom.fst _ _), fun γ =>
       ⟨by rintro ⟨a, ⟨m, m'⟩, rfl⟩; exact ⟨a.2, m', m.1, fun x hx => m.2.2.2 x ⟨hx, fx x⟩⟩, fun ⟨δ, m', m⟩ =>
         ⟨(γ, δ), ⟨⟨m.1, fun _ _ => one_dvd _, (mul_one _).trans (one_mul _).symm, fun x hx => m.2 x hx.1⟩, m'⟩, rfl⟩⟩⟩
   have lm : logBalancedWordCount τ M Λ := ⟨hΛ, fun δ d x hx x' hx' e => by
@@ -125,14 +125,14 @@ theorem top (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : Hermit
       rw [← dvd_neg, ← Matrix.neg_apply, neg_sub', neg_neg]; exact k i j)) x hx x' hx' (e.trans (hTopEq x hx).symm)
     exact ⟨γ, t.1, fun x hx => (t.2 x hx).trans (hTopEq x hx)⟩⟩
   have hDefect := hDefectIdeal D g _ τ B q (2 * M ^ 2) (E 22 R) Λ (n1.mono (le_E _ _)) hBSpec (hAllE 22) (le_E_of_le _ c1.1) (up b1) (le_E_of_le _ (cartanForm_map_one.trans r1))
-    (by positivity) (exists_power_series_correction b (.mul .discriminant_estimates_le_bound (.pow (.pairSub hMLe) .discriminant_estimates_le_bound))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => hPowDiv2.R.isAut_unipotent_real k.2.1)
+    (by positivity) (le_E_succ_of_Le b (.mul .discriminant_estimates_le_bound (.pow (.pairSub hMLe) .discriminant_estimates_le_bound))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => SubdataAndModularForms.R.isAut_unipotent_real k.2.1)
     fun γ δ k t => (hΛ γ).2 ⟨δ, cg δ k, t⟩
   have ad := HermitianTransfer.B.scaleFilter Siegel2.local_uniformization (ignoreExtra _ EntrywiseAnalyticAt.P.base_point_mem_domain)
   obtain ⟨⟨Z, hZTrace, hZGram⟩, up'⟩ := hLiftInput g M _ _ _ lv ad (fib g M _ _ (E 44 R) N₀ _ _ (good g M M0 hDvdM) hThreeBall (up (M2 20)) (M2 23)
     ((exists_cell_projection_bound g _ R b c1.1 hInvPos hInvLe).mono (GrowthBounds.real_le_E_of_le_E le_rfl)) ad d2 (up d1))
   rw [GrowthBounds.E_comp] at hDefect hZTrace up'
   have hFactPos : 0 < 8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial := by positivity
-  have hFactLe : 8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial ≤ E 1 M := cross_layer_cons_zero bM (.mul (.mul .discriminant_estimates_le_bound (.pow (.pairSub le_rfl) .discriminant_estimates_le_bound))
+  have hFactLe : 8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial ≤ E 1 M := le_E_one_of_Le bM (.mul (.mul .discriminant_estimates_le_bound (.pow (.pairSub le_rfl) .discriminant_estimates_le_bound))
     (.factorial3 (.of_le2 (by simp) (.pow (.pairSub le_rfl) (.add (.pairSub hPeriodModel) (.pairSub hPeriodModel))))))
   have ev : Even (8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial) := ((show Even 8 by decide).mul_right _).mul_right _
   generalize 8 * M ^ 2 * (Fintype.card (Siegel2.LayeredIndex g M)).factorial = β at hMinActivity hFactPos hFactLe ev

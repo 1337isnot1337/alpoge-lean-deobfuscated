@@ -1,7 +1,7 @@
 /- Reading edition
-Moves group tags into extra key coordinates to regroup products of pair-consistency
-factors over fewer buckets, preserving the overall product under injectivity of the
-tagging.
+Preserves products of pairConsistencyIndicator via Fin j fiber tags under
+injective block-tag and slot maps covering active entries. For κ ≤ j and
+2^(j-κ)*|J| ≤ N, binary tags give m buckets with 2^j*m ≤ 2^κ*|Q| + 2^j.
 -/
 
 module
@@ -24,13 +24,13 @@ attribute [local instance] Val.empty2
 
 variable {Q J B J' CodeBit Kv : Type} {j : ℕ}
 
-def tagCoordMap (t : Fin j → F) : ComplexSubfield (Fin j ⊕ CodeBit) Kv → F ⊕ ComplexSubfield CodeBit Kv :=
+def tagCoordMap (t : Fin j → F) : EntryCoord (Fin j ⊕ CodeBit) Kv → F ⊕ EntryCoord CodeBit Kv :=
   Sum.elim (Sum.elim (fun b => .inr (.inl (.inl b))) (Sum.elim (fun s => .inl (t s)) fun k => .inr (.inl (.inr k))))
     fun v => .inr (.inr v)
 
 lemma prod_pairConsistency_regroup [Fintype Q] [Fintype B] (blockMap : Q → B) (tg : Q → Fin j → F) (pl : Q → J → J')
     (h1 : ∀ q q', blockMap q = blockMap q' → tg q = tg q' → q = q') (h2 : ∀ q, (pl q).Injective)
-    (z : Q × J × ComplexSubfield CodeBit Kv → F) (z' : B × J' × ComplexSubfield (Fin j ⊕ CodeBit) Kv → F)
+    (z : Q × J × EntryCoord CodeBit Kv → F) (z' : B × J' × EntryCoord (Fin j ⊕ CodeBit) Kv → F)
     (hz : ∀ q i c, z' (blockMap q, pl q i, c) = (tagCoordMap (tg q) c).elim id fun c => z (q, i, c))
     (h0 : ∀ b i', z' (b, i', act2) = 1 → ∃ q i, blockMap q = b ∧ pl q i = i') :
     ∏ b, pairConsistencyIndicator (fun p => z' (b, p)) = ∏ q, pairConsistencyIndicator fun p => z (q, p) := by
@@ -49,9 +49,9 @@ lemma prod_pairConsistency_regroup [Fintype Q] [Fintype B] (blockMap : Q → B) 
   · simp [hz', tagCoordMap]
 
 lemma exists_bucket_regrouping [Fintype Q] [Fintype J] {κ N : ℕ} (hκ : κ ≤ j) (hN : 2 ^ (j - κ) * card J ≤ N) :
-    ∃ (m : ℕ) (ρ : Fin m × Fin N × ComplexSubfield (Fin j ⊕ CodeBit) Kv → F ⊕ Q × J × ComplexSubfield CodeBit Kv),
+    ∃ (m : ℕ) (ρ : Fin m × Fin N × EntryCoord (Fin j ⊕ CodeBit) Kv → F ⊕ Q × J × EntryCoord CodeBit Kv),
       2 ^ j * m ≤ 2 ^ κ * card Q + 2 ^ j ∧
-      ∀ z : Q × J × ComplexSubfield CodeBit Kv → F, ∏ b, pairConsistencyIndicator (fun p => (ρ (b, p)).elim id z) =
+      ∀ z : Q × J × EntryCoord CodeBit Kv → F, ∏ b, pairConsistencyIndicator (fun p => (ρ (b, p)).elim id z) =
           ∏ q, pairConsistencyIndicator fun p => z (q, p) := by
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hκ
   rw [Nat.add_sub_cancel_left] at hN
@@ -67,7 +67,7 @@ lemma exists_bucket_regrouping [Fintype Q] [Fintype J] {κ N : ℕ} (hκ : κ �
   let tg : Q → Fin (κ + i) → F := fun q => binaryDecode (κ + i) (e q).2
   have hlt : ∀ s : Fin (2 ^ i), binaryEncode (binaryDecode (κ + i) s) = s :=
     fun s => binaryEncode_binaryDecode (s.2.trans_le (Nat.pow_le_pow_right two_pos (by omega)))
-  let ρ : Fin (card Q / 2 ^ i + 1) × Fin N → ComplexSubfield (Fin (κ + i) ⊕ CodeBit) Kv → F ⊕ Q × J × ComplexSubfield CodeBit Kv :=
+  let ρ : Fin (card Q / 2 ^ i + 1) × Fin N → EntryCoord (Fin (κ + i) ⊕ CodeBit) Kv → F ⊕ Q × J × EntryCoord CodeBit Kv :=
     Function.extend E (fun p c => (tagCoordMap (tg p.1) c).map id fun c => (p.1, p.2, c)) fun _ _ => .inl 0
   refine ⟨_, fun p => ρ (p.1, p.2.1) p.2.2, ?_, fun z => ?_⟩
   · have := Nat.mul_le_mul_left (2 ^ κ) (Nat.mul_div_le (card Q) (2 ^ i))

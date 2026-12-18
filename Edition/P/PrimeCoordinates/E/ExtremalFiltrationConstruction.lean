@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the middle term of a sum certificate is unique up to equivalence, and builds a
-realization family from a monotone chain of extremal profiles squeezed between P0 and
-p·P0.
+Compatible decomposition middle terms are unique up to Eqv. For IsAlgClosed K, M.mass2
+= 1, shows pairing4 V V' = pairing4 V V for extremal P, R with R ≤ R' ≤ p • P,
+rescaling by (p-1)⁻¹ to build ControlData X P₀ lo D from a monotone extremal chain Q.
 -/
 
 module
@@ -26,15 +26,15 @@ include hM
 theorem extremal_difference_pairing_eq {P R R' V V' : EquivariantFiltrationPair a} (hP : P.IsExtremal) (hR :
     R.IsExtremal) (hV : IsCompatibleDecomposition P V R)
     (hV' : IsCompatibleDecomposition P V' R') (h : Le R R') (h' : Le R' ((p : ℝ≥0) • P)) : pairing4 V V' = pairing4 V V := by
-  have hVSymm := (sum_certificate_compatible_left hV).symm
-  have hVProp := sum_certificate_compatible_right hV
+  have hCompatPR := (sum_certificate_compatible_left hV).symm
+  have hCompatRV := sum_certificate_compatible_right hV
   have hRPrimeRelV : Compatible3 R' V := (hV.compatible_right_of_sum (sum_certificate_compatible_left hV').symm
       h.realizations_compatible).symm
-  have h₁ := h.pairing_mono hVProp hRPrimeRelV
+  have h₁ := h.pairing_mono hCompatRV hRPrimeRelV
   have h₂ := h'.pairing_mono hRPrimeRelV (compatible_smul_left hV.1 _)
-  have h₃ := extremal_pairing_bound hM hP hR hVSymm
+  have h₃ := extremal_pairing_bound hM hP hR hCompatPR
   have h₄ := pairing_sum_eq_add hV (compatible_refl P) hV.1.symm
-  have h₅ := hV.pairing4 hVSymm hVProp.symm
+  have h₅ := hV.pairing4 hCompatPR hCompatRV.symm
   have h₆ := hV.pairing4 hV.1 (compatible_refl V)
   have h₇ := hV'.pairing4 hV.1 (hV'.compatible_right_of_sum hV.1 hRPrimeRelV)
   rw [pairing_smul_left, NNReal.coe_natCast] at h₂
@@ -43,10 +43,10 @@ theorem extremal_difference_pairing_eq {P R R' V V' : EquivariantFiltrationPair 
   rw [h₅, h₄] at h₃
   linarith
 
-theorem exists_subquotient_orderHom {X P₀ : EquivariantFiltrationPair a} {lo : ℝ} {D : Set ℝ} (Q : ℝ →
+theorem nonempty_controlData_of_extremal_chain {X P₀ : EquivariantFiltrationPair a} {lo : ℝ} {D : Set ℝ} (Q : ℝ →
     EquivariantFiltrationPair a) (hP : P₀.IsExtremal)
     (baseCompat : Compatible3 P₀ X) (base : ∀ t ∈ D, Compatible3 (Q t) X) (compat : ∀ s ∈ D, ∀ t ∈ D, Compatible3 (Q s) (Q t))
-    (hPreservesExtremal : ∀ t ∈ D, (Q t).IsExtremal) (ge : ∀ t ∈ D, Le P₀ (Q t)) (le : ∀ t ∈ D, Le (Q t) ((p : ℝ≥0) • P₀))
+    (hQExtremal : ∀ t ∈ D, (Q t).IsExtremal) (ge : ∀ t ∈ D, Le P₀ (Q t)) (le : ∀ t ∈ D, Le (Q t) ((p : ℝ≥0) • P₀))
     (mono : ∀ s ∈ D, ∀ t ∈ D, s ≤ t → Le (Q s) (Q t)) (bot : ∀ t ∈ D, t < lo → Q t = P₀)
     (top : ∀ t ∈ D, p * lo ≤ t → Q t = (p : ℝ≥0) • P₀)
     (lower : ∀ t ∈ D, Le ((min t (p * lo)).toNNReal • X) (Q t))
@@ -70,9 +70,9 @@ theorem exists_subquotient_orderHom {X P₀ : EquivariantFiltrationPair a} {lo :
     mono := fun s hs t ht h => by
       obtain ⟨W, hW⟩ := mono s hs t ht h
       exact Le.smul ⟨W, sum_certificate_difference (hV s hs) (hV t ht) hW⟩ _
-    trace_zero_on_real_span := fun s hs t ht h => by
+    pairing_of_le := fun s hs t ht h => by
       simp only [pairing_smul_left, pairing_smul_right]
-      rw [extremal_difference_pairing_eq hM hP (hPreservesExtremal s hs) (hV s hs) (hV t ht) (mono s hs t ht h) (le t ht)]
+      rw [extremal_difference_pairing_eq hM hP (hQExtremal s hs) (hV s hs) (hV t ht) (mono s hs t ht h) (le t ht)]
     bot := fun t ht h => by
       have h₁ := sum_certificate_middle_unique (bot t ht h ▸ hV t ht) (sum_certificate_zero_smul_right (compatible_refl P₀))
       simp [pairing_smul_left, pairing_smul_right, pairing_congr_eqv h₁ h₁]

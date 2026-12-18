@@ -13,7 +13,7 @@ variable [ArithmeticCore.Scales.logT]
 open MetricCone
 variable {A : ArithmeticModel} (d : DegreeTheory A) {C : ℝ} {n C₀ : ℕ} (𝒢 : ∀ s, ArithmeticCore.Scales.StructuralData A n C₀ s → Prop)
 def _root_.ArithmeticCore.E.PreliminaryApproximation.HasBoundedInputLifts2 (j a c : ℕ) : Prop := ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ 𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s, 𝒢 s 𝒮 →
-  ∀ V : SampleDomain → ℤ, SizeParams s n C₀ V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n C₀ (ex n j)) → ∃ y, IsRat d y (ArithmeticCore.Scales.encoding_of_combined_input s + 1) (s.lam ^ c) ∧
+  ∀ V : SampleDomain → ℤ, HasUniformPrimePowerApproximations s n C₀ V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n C₀ (ex n j)) → ∃ y, IsRat d y (ArithmeticCore.Scales.tOfScale s + 1) (s.lam ^ c) ∧
     ArithmeticCore.Scales.GoodApprox 𝒮 (ArithmeticCore.Scales.invLogPow s a) (ArithmeticCore.Scales.invLogPow s a) y (fun p => (𝒮 p).T.G j) V
 def _root_.ArithmeticCore.E.PreliminaryApproximation.HasLinearBoxLiftBound2 (C₁ : ℝ) (j a c : ℕ) : Prop := ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ 𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s,
   𝒢 s 𝒮 → ∀ z : ℝ, 10 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z
@@ -37,16 +37,16 @@ theorem _root_.ArithmeticCore.E.PreliminaryApproximation.approximable_G_near_sta
     with s h hLim3 eventually_sizeParams_of_large_radius ⟨hΔ, _, hbase⟩ preliminary_input_proof hti ⟨pos, _⟩ ht hIndexJ 𝒮 h𝒢 z hz hz'
   clear hAlBound2
   have hL := centeredCoord_nearly_uniform (J := s.J) (z := z) (by linarith) (by linarith) 0
-  have one : (1 : ℝ) ≤ s.base_proof n C₀ := le_trans (one_le_mul_of_one_le_of_one_le
+  have one : (1 : ℝ) ≤ s.baseSizeBound n C₀ := le_trans (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (by linarith [one_le_pow₀ (n := C₀) hIndexJ])) (one_le_pow₀ hIndexJ)) hbase
   have size : Real.exp z ≤ s.budget n C₀ (ex n j) :=
     calc Real.exp z ≤ Real.exp ((30 : ℕ) * s.logSizeBound n C₀) := Real.exp_le_exp.2 (by exact_mod_cast hz')
-      _ = (s.base_proof n C₀ : ℝ) ^ 30 := by rw [Real.exp_nat_mul, Sc.logSizeBound, Real.exp_log (by linarith)]
-      _ ≤ (s.base_proof n C₀ : ℝ) ^ ex n j := pow_le_pow_right₀ one (by unfold ex; omega)
+      _ = (s.baseSizeBound n C₀ : ℝ) ^ 30 := by rw [Real.exp_nat_mul, Sc.logSizeBound, Real.exp_log (by linarith)]
+      _ ≤ (s.baseSizeBound n C₀ : ℝ) ^ ex n j := pow_le_pow_right₀ one (by unfold ex; omega)
       _ ≤ _ := by exact_mod_cast Nat.le_add_right _ 2
   obtain ⟨y, hy, hl⟩ := h 𝒮 h𝒢 _ (eventually_sizeParams_of_large_radius z _ hz hL) fun ω => (abs_centeredCoord_le_exp (by linarith) 0 ω).trans size
   rw [pow_zero, mul_one] at preliminary_input_proof
-  exact hLim3 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.up_symmetric j hj).eqv, (𝒮 p).T.generator_mono j hj⟩) hz hL hy hl
+  exact hLim3 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.G_equivariant j hj).eqv, (𝒮 p).T.G_le_partition j hj⟩) hz hL hy hl
     (by linarith [pos (a + 1)]) (by linarith)
 theorem _root_.ArithmeticCore.E.PreliminaryApproximation.graded_approximation_succ2 (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C₁ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : a' + 10 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = a' + 9 ∧ (∀ c : ℕ, c + 225 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = c + 224 ∧ (
@@ -71,28 +71,28 @@ theorem _root_.ArithmeticCore.E.PreliminaryApproximation.graded_approximation_su
     with s hApprox ⟨hB, hM⟩ hT hbase hPos20 ⟨_, hk, hk'⟩ hStepDistLe productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 h𝒢 z hz hzJ
   clear hAlBound2 hcLe hcProp hMPos
   change 0 ≤ (ArithmeticCore.Scales.residueRatio s) at σ
-  change (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (a' + 3) ≤ (ArithmeticCore.Scales.levelStepCount s) (a' + 3) at hk
+  change (ArithmeticCore.Scales.tOfScale s) ^ (a' + 3) ≤ (ArithmeticCore.Scales.levelStepCount s) (a' + 3) at hk
   change ((ArithmeticCore.Scales.levelStepCount s) (a' + 3) : ℝ) ≤ _ at hk'
   set k : ℝ := ((ArithmeticCore.Scales.levelStepCount s) (a' + 3) : ℝ)
   have hk₀ : 0 < k := lt_of_lt_of_le (by positivity) hk
   have hj' : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
-  have hN : ∀ r ≤ ⌊5 * (ArithmeticCore.Scales.encoding_of_combined_input s)⌋₊, (r : ℝ) ≤ 5 * (ArithmeticCore.Scales.encoding_of_combined_input s) := fun r hr =>
+  have hN : ∀ r ≤ ⌊5 * (ArithmeticCore.Scales.tOfScale s)⌋₊, (r : ℝ) ≤ 5 * (ArithmeticCore.Scales.tOfScale s) := fun r hr =>
     (Nat.cast_le.2 hr).trans (Nat.floor_le (by linarith))
   have hLamPowNonneg : ∀ m, 0 ≤ s.lam ^ m := fun m => pow_nonneg (by linarith) m
   have hn : 0 ≤ (ArithmeticCore.Scales.residueRatio s) * (n * (s.logSizeBound n C₀ + 1)) := mul_nonneg σ (mul_nonneg n.cast_nonneg (by linarith))
-  have unit : 0 ≤ (ArithmeticCore.Scales.invLogPow s) (a' + 3 + 6) + 2 * (ArithmeticCore.Scales.etaOfScale s) * √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / k + (ArithmeticCore.Scales.invLogPow s) (a' + 3 + 5) := by
+  have unit : 0 ≤ (ArithmeticCore.Scales.invLogPow s) (a' + 3 + 6) + 2 * (ArithmeticCore.Scales.etaOfScale s) * √(windowLogWidth (ArithmeticCore.Scales.etaOfScale s)) / k + (ArithmeticCore.Scales.invLogPow s) (a' + 3 + 5) := by
     have := hw.pos
     have := pos (a' + 3 + 6)
     have := pos (a' + 3 + 5)
     positivity
-  let P : ℕ → ℝ → ℝ → Prop := fun r α z => ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) z (ArithmeticCore.Scales.lowDigitSum s (a' + 3) k r)
+  let P : ℕ → ℝ → ℝ → Prop := fun r α z => ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) z (ArithmeticCore.Scales.iterErrorBudget s (a' + 3) k r)
     ((ArithmeticCore.Scales.residueRatio s) * (j + 1) * z + (r + 1) * s.lam ^ M)
   have base : ∀ r z, 10 * s.logSizeBound n C₀ ≤ z → z ≤ 30 * s.logSizeBound n C₀ → P r 1 z := fun r z h₁ h₂ => by
     simp only [P, LevelStepLifting.levelStep_one]
     refine ArithmeticCore.Scales.approximable_mono (hbase 𝒮 h𝒢 z (by linarith) h₂) (le_add_of_nonneg_right (by positivity)) ?_
     have : 0 ≤ (ArithmeticCore.Scales.residueRatio s) * (j + 1) * z := mul_nonneg (by positivity) (by linarith)
     linarith [hLamPowNonneg c', mul_nonneg r.cast_nonneg (hLamPowNonneg M)]
-  have step : ∀ r < ⌊5 * (ArithmeticCore.Scales.encoding_of_combined_input s)⌋₊, ∀ α z, 30 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → 1 - r * (1 / k) ≤ α → α ≤ 1 →
+  have step : ∀ r < ⌊5 * (ArithmeticCore.Scales.tOfScale s)⌋₊, ∀ α z, 30 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → 1 - r * (1 / k) ≤ α → α ≤ 1 →
       P r α (z / 2 + s.logSizeBound n C₀) → P (r + 1) (α - 1 / k) z := fun r hr α z h₁ h₂ a₁ a₂ H => by
     have hr' := hN r hr.le
     obtain ⟨-, q₁, q₂⟩ := LevelStepLifting.floor_exp_half_log_bounds (show 0 ≤ z by linarith)
@@ -102,7 +102,7 @@ theorem _root_.ArithmeticCore.E.PreliminaryApproximation.graded_approximation_su
     refine ArithmeticCore.Scales.approximable_mono (hApprox 𝒮 j hj α z _ _ _ _ h₁ h₂ (by linarith) a₂ H
       (hT 𝒮 h𝒢 _ (by linarith) (by linarith)) (hStepDistLe k r hk₀ hk' hr')
       (hM _ _ r hj' (by linarith) (by linarith) hr').2 (by linarith [hLamPowNonneg c'])) (le_of_eq ?_) ?_
-    · simp only [ArithmeticCore.Scales.lowDigitSum, Nat.cast_succ]
+    · simp only [ArithmeticCore.Scales.iterErrorBudget, Nat.cast_succ]
       ring
     · have := mul_le_mul_of_nonneg_left (LevelStepLifting.halving_cost_le (Δ := s.logSizeBound n C₀) j.cast_nonneg hj'
         (by linarith) q₁ q₂) σ
@@ -113,7 +113,7 @@ theorem _root_.ArithmeticCore.E.PreliminaryApproximation.graded_approximation_su
   intro L hL
   obtain ⟨y, hy, hl⟩ := H L hL
   obtain ⟨cellsFromWires, fin⟩ := productConfig k _ hk (Nat.cast_nonneg _) (hN _ le_rfl)
-  have hw₀ : 0 ≤ ⌊5 * (ArithmeticCore.Scales.encoding_of_combined_input s)⌋₊ * (1 / k) * √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) := by positivity
+  have hw₀ : 0 ≤ ⌊5 * (ArithmeticCore.Scales.tOfScale s)⌋₊ * (1 / k) * √(windowLogWidth (ArithmeticCore.Scales.etaOfScale s)) := by positivity
   refine ⟨y, hy.mono le_rfl ?_, ForMostGoodPrimes.mono hl (by linarith) fun p hp E hE => ?_⟩
   · push_cast
     linarith [(hM 0 z _ n.cast_nonneg (by linarith) hzJ (hN _ le_rfl)).1]

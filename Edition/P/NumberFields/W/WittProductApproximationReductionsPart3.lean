@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def AffineTorusApproximationReduction : Prop :=
@@ -36,7 +36,7 @@ def EmbeddedCoordPairCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _
     (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ), IsAdmissibleFrameCombination S U lam o ξ →
     (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
     Uniform2 (fun ω b => shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0 b ω) ∧
-    ∀ z, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) ξ (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) z) false
+    ∀ z, ColumnTorusCompatibility (S.primePowerCombination (indicatorWeight U) (o + 1)) ξ (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) z) false
       ((X.slopeGrading z).map hφ)
 
 def EmbeddedPairLastDigitAgreement : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam o =>
@@ -48,6 +48,6 @@ def EmbeddedPairLastDigitAgreement : Prop := ForAllAdmissibleSchemes fun {p} _ _
 
 def BlockTorusOfUniformModels : Prop := ForAllAdmissibleSchemes fun {p} _ _ _ _ S U lam m =>
   (∀ o, ∃ compositeMap, IsAdmissibleFrameCombination S U lam o compositeMap) → (RowLevelCompatibility S U lam m fun _ => True) → WittProductLineApproximation S U lam →
-    ∀ ξ, IsAdmissibleFrameCombination S U lam m ξ → blockTorusApproximation (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U))
+    ∀ ξ, IsAdmissibleFrameCombination S U lam m ξ → blockTorusApproximation (S.primePowerCombination (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

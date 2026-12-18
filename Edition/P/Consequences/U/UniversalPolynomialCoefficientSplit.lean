@@ -21,7 +21,7 @@ abbrev CoeffIndex (π : κ → MvPolynomial (Fin (r + 1)) k) : Type := Σ i, (π
 
 def coeffVal (π : κ → MvPolynomial (Fin (r + 1)) k) (j : CoeffIndex π) : k := (π j.1).coeff j.2
 
-def Lemmas2 (π : κ → MvPolynomial (Fin (r + 1)) k) (i : κ) : MvPolynomial (CoeffIndex π ⊕ Fin (r + 1)) ℤ :=
+def universalPoly (π : κ → MvPolynomial (Fin (r + 1)) k) (i : κ) : MvPolynomial (CoeffIndex π ⊕ Fin (r + 1)) ℤ :=
   ∑ α : (π i).support, X (Sum.inl ⟨i, α⟩) * rename Sum.inr (monomial (α : Fin (r + 1) →₀ ℕ) 1)
 
 open scoped Classical in
@@ -47,9 +47,9 @@ private theorem support_card_le_pow_of_total_degree_le3 {p : MvPolynomial (Fin (
 
 theorem aeval_universalPoly (π : κ → MvPolynomial (Fin (r + 1)) k) (i : κ) (L : Type) [CommRing L] [Algebra k L]
     (x : Fin (r + 1) → L) :
-    aeval (Sum.elim (fun j => algebraMap k L (coeffVal π j)) x) (Lemmas2 π i) = aeval x (π i) := by
+    aeval (Sum.elim (fun j => algebraMap k L (coeffVal π j)) x) (universalPoly π i) = aeval x (π i) := by
   classical
-  unfold Lemmas2
+  unfold universalPoly
   simp only [map_sum, map_mul, aeval_X, Sum.elim_inl, aeval_rename, Sum.elim_comp_inr, aeval_monomial, map_one,
     one_mul, coeffVal]
   conv_rhs => rw [(π i).as_sum]
@@ -59,7 +59,7 @@ theorem aeval_universalPoly (π : κ → MvPolynomial (Fin (r + 1)) k) (i : κ) 
     (fun α => algebraMap k L ((π i).coeff α) * α.prod fun n e => x n ^ e)
 
 theorem bounded_universalPoly (π : κ → MvPolynomial (Fin (r + 1)) k) {d : ℕ} (hd : ∀ i, (π i).totalDegree ≤ d)
-    (i : κ) : Bounded2 ((d + 2) ^ (r + 2)) (Lemmas2 π i) := by
+    (i : κ) : Bounded2 ((d + 2) ^ (r + 2)) (universalPoly π i) := by
   classical
   have hSupportBound : ∀ α ∈ (Finset.univ : Finset (π i).support), Bounded2 (1 + d)
       (X (Sum.inl ⟨i, α⟩) * rename Sum.inr (monomial (α : Fin (r + 1) →₀ ℕ) (1 : ℤ)) :

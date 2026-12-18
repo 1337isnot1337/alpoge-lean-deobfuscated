@@ -10,10 +10,10 @@ import P.SpecialPoints.A.AckermannBoundMonotonicity
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
-open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
-open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds
+open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.logDisc Function
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
+open SubdataAndModularForms (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
 open Setup6 (standardProductBasis constantLift scale2 segmentProfile toPoint2)
@@ -28,10 +28,10 @@ theorem consequence_of_common_and_shared (p : φᵀ * killingMatrix2 D.L ℚ * (
   rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
   exact trace_zero_on_real_span (augmentedCoords η).1 (cast_matrix_preserves_killing a) killing_matrix_transpose p _ _ w⟩
 
-theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (red : PureShimura2.AdaptedPolynomialBasis) (periodLinearMap : PureShimura2.F.FiniteTranslatesMeetingReducedSet) (homogeneous4 : EntrywiseAnalyticAt.automorphicFormsClosure) (bp : EntrywiseAnalyticAt.finiteCover) (sl : EntrywiseAnalyticAt.localSliceParametrization) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily)
-    (fg : hDivMulLe.ProjectiveEmbeddingFromForms) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (g : GroundRelation F) (gatherAt : AdaptedPolynomialBasis F) : ColumnTransferFromRankEmbeddings F := fun H D φ R rowJet rowBound s' s sq b em B t M lv => by
+theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (red : PureShimura2.AdaptedPolynomialBasis) (periodLinearMap : PureShimura2.F.FiniteTranslatesMeetingReducedSet) (homogeneous4 : EntrywiseAnalyticAt.automorphicFormsClosure) (bp : EntrywiseAnalyticAt.finiteCover) (sl : EntrywiseAnalyticAt.localSliceParametrization) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily)
+    (fg : ModularFunctionBounds.ProjectiveEmbeddingFromForms) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (g : MonotoneWithAckermannLowerBound F) (gatherAt : AdaptedPolynomialBasis F) : ColumnTransferFromRankEmbeddings F := fun H D φ R rowJet rowBound s' s sq b em B t M lv => by
   obtain ⟨h, e0, -⟩ := basis_change_eval_wronskian s' s b
-  obtain ⟨j, hjSpec, hFirstCond, hSum, hRest⟩ := exists_pullback_automorphic_factor cn tensor2 inner_frame_apply_eq_matrix_sum red periodLinearMap homogeneous4 bp sl guardedPhi fg hDivMulLe.IntegralityLevel2.congruence_level_transfer D H φ R R s s' b
+  obtain ⟨j, hjSpec, hFirstCond, hSum, hRest⟩ := exists_pullback_automorphic_factor cn tensor2 inner_frame_apply_eq_matrix_sum red periodLinearMap homogeneous4 bp sl guardedPhi fg ModularFunctionBounds.IntegralityLevel2.congruence_level_transfer D H φ R R s s' b
   have e1 := (Nat.div_le_self D.n H.n).trans rowBound.2.1.1
   generalize D.n / H.n = e at h e0 hFirstCond hSum hRest e1
   have n0 : (killingMatrix2 H.L ℤ).det ≠ 0 := fun z => killing_det_ne_zero (R := ℚ) H.mem (((Int.castRingHom ℚ).map_det (killingMatrix2 H.L ℤ)).symm.trans (by rw [z, map_zero]))
@@ -43,7 +43,7 @@ theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2
   have t1 := g.mono t
   have t2 := t1.trans (le_apply_of_ground_relation g _)
   have t0 := (le_apply_of_ground_relation g R).trans t2
-  have hBigB : ContainsSpecialLinear2 (F (F B)) := rowJet.1.trans t0
+  have hBigB : ScaleAtLeast65536 (F (F B)) := rowJet.1.trans t0
   have hTransLe := (toF g (Setup6.killing_det_le_ack rowJet.1 ⟨rowJet.2.1.1, fun i k m => Nat.cast_le.1 ((Int.natCast_natAbs _).trans_le (rowJet.2.1.2 i k m))⟩)).trans t2
   have hFactLe : R.factorial ≤ F (F B) := (toF g (j := 1) (toPoint2 rowJet.1 (j := 0) le_rfl)).trans t2
   have hProdLe : e * (killingMatrix2 H.L ℤ).det.natAbs ^ 2 * R.factorial * R.factorial ≤ A 4 (F (F B)) :=
@@ -64,13 +64,13 @@ theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2
   have f2 : ∀ {a j}, a ≤ A j (F (F B)) → j ≤ 18 → a ≤ F (F (F (F B))) := fun u w => u.trans ((ack_iterate_mono_index2 w _).trans (ack_le_iterate2 g 2 _))
   have hNestedLe : ∀ B, A 9 (F (F (F (F (F B))))) ≤ hxPolar F B := fun B => (g.le _).trans (ground_iterate_mono_index g (j := 6) (k := 99) (by omega) B)
   obtain ⟨w, r, z, E, V⟩ := em _ (f2 (j := 0) t0 (by omega)) _ ⟨M0, hMulLe, f2 hMLLe (by omega)⟩
-  obtain ⟨q', q0, hqBound, hqSpec⟩ := hDivMulLe.IntegralityLevel2.exists_level_compatible_congruence D H φ _ s s' ⟨hDivMulLe.GaloisTransferData.denomBound_mono b.1 t0, b.2.1, b.2.2.1, b.2.2.2.1,
+  obtain ⟨q', q0, hqBound, hqSpec⟩ := ModularFunctionBounds.IntegralityLevel2.exists_level_compatible_congruence D H φ _ s s' ⟨ModularFunctionBounds.GaloisTransferData.denomBound_mono b.1 t0, b.2.1, b.2.2.1, b.2.2.2.1,
     b.2.2.2.2.1.trans (Nat.cast_le.2 t0), b.2.2.2.2.2⟩ ((Int.natCast_natAbs _).symm.trans_le (Nat.cast_le.2 hTransLe))
   replace hqSpec := fun γ m => (hqSpec _ γ m).imp fun _ u => And.intro (roundedWeight_le_scaled (dvd_mul_left (M * L * (d * q)) 3) u.1) u.2
-  have l := hDivMulLe.GradedRelations.grading_rep (D := H) (mul_pos M0 q0) (hMulLe.mul_right q')
+  have l := ModularFunctionBounds.GradedRelations.grading_rep (D := H) (mul_pos M0 q0) (hMulLe.mul_right q')
   have l' := Subgroup.relIndex_dvd_of_le_left (H.level2 3) (show _ ≤ projectedSubgroup (AuxiliaryBounds φ) (H.level2 M) (D.level2 (M * L * (d * q))) from fun γ m =>
     mem_projectedSubgroup.2 ⟨roundedWeight_le_scaled (((dvd_mul_right M L).mul_right _).mul_right q') m, hqSpec γ m⟩)
-  have hBigF : ContainsSpecialLinear2 (F (F (F (F (F B))))) := (f2 (j := 0) hBigB (by omega)).trans (le_apply_of_ground_relation g _)
+  have hBigF : ScaleAtLeast65536 (F (F (F (F (F B))))) := (f2 (j := 0) hBigB (by omega)).trans (le_apply_of_ground_relation g _)
   have hh : H.Hom D φ := ⟨b.2.2.1, b.2.2.2.1⟩
   have hqLe : q' ≤ A 2 (F (F B)) := hqBound.trans (scale2 hBigB (Setup6.ad hBigB (j := 0) le_rfl (constantLift hBigB (by omega))) (constantLift hBigB (by omega)))
   have v1 : (M * L * (d * q) * q') ^ H.n ^ 2 ≤ A 12 (F (F B)) :=
@@ -95,8 +95,8 @@ theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2
   have hOrbitEq : ∀ η' ∈ D.level2 3, ∀ x ∈ H.X, act2 η (realMatrix φ *ᵥ x') = act2 η' (realMatrix φ *ᵥ x) → ∀ a c,
       |(η'.1 * of v * η'⁻¹.1) a c| ≤ (F (F R) * (d * q) ^ 2 : ℕ) := fun η' n x hx k a c =>
     ((gatherAt D _ (isBoundedDatum_mono3 rowBound (le_apply_of_ground_relation g R))).2.1 _ _ _ _ y (by
-      rw [k, ← hDivMulLe.GradedRelations.reindex_eq_action]
-      exact (map_arithmeticAction2 D D _ _ _ (hDivMulLe.GradedRelations.isAutomorphism_of_congruence n) (compatible_of_admissible ⟨smooth_hypersurfaces_result hh hx, (lie_domain_eq_of_admissible s' s b).1.2.1, map_real_span_mem φ ▸ ⟨_, mem_realSpan_top, rfl⟩⟩)).1)
+      rw [k, ← ModularFunctionBounds.GradedRelations.reindex_eq_action]
+      exact (map_arithmeticAction2 D D _ _ _ (ModularFunctionBounds.GradedRelations.isAutomorphism_of_congruence n) (compatible_of_admissible ⟨smooth_hypersurfaces_result hh hx, (lie_domain_eq_of_admissible s' s b).1.2.1, map_real_span_mem φ ▸ ⟨_, mem_realSpan_top, rfl⟩⟩)).1)
       (consequence_of_common_and_shared p hPos13 hWitness (la n)) a c).trans_eq (by norm_cast)
   have cm := congrArg (Int.castRingHom ℚ).mapMatrix (commutes_of_congruence_and_bounds (((canonical_heights_holds3 D _).1 γ).1 (roundedWeight_le_scaled (hL.dvd.trans ((dvd_mul_left L M).mul_right _)) m)).2
     (hOrbitEq η n x' hx' rfl) (hOrbitEq _ (mul_mem n (roundedWeight_le_scaled hMulLe m)) x hx (by rw [EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, ← k])))
@@ -106,4 +106,4 @@ theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2
     exact arithmeticAction_mem_of_terms a (smooth_hypersurfaces_result hh hx))) m (smul_right_injective _ (Nat.cast_ne_zero.2 hPos13.ne') cm)
   exact ⟨δ, mem_projectedSubgroup.2 ⟨roundedWeight_le_scaled (dvd_mul_right M L) u1, γ, m, hDelta⟩, h.inj (k.trans (arithmetic_action_intertwines hDelta x))⟩
 
-end PureShimuraBounds2.hBetaLe5.IntegralityBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds

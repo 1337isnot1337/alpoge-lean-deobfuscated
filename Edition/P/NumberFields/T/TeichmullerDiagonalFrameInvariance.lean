@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 open AuxiliaryTheory.CoordinateModels (ControlledApprox unitAction2 GradingRep)
 
 namespace TeichmullerDiagonalOfTransport
@@ -56,7 +56,7 @@ theorem isFrame_partial_diagonal [NeZero p] {σ : Type} [Fintype σ] [DecidableE
 theorem limit_eq_of_controlled_approx (lim : FiltrationApproximationLaws) {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} (N : GradingRep M) {y z : M.F} (hy : N.CancelsOnSteps y)
     (s : ℕ → (PrimeCoordinates.PrimeFieldClosure p)ˣ) (h : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (s D)) • y) z) : z = y := by
   have fix : (fun D => unitAction2 (N.tor p D (s D)) • y) = fun _ => y :=
-    funext fun D => AuxiliaryTheory.CoordinateModels.smul_eq_self_of_stab fun a => GradingRep.stab_diagonal (hy a) _
+    funext fun D => AuxiliaryTheory.CoordinateModels.smul_eq_self_of_stab fun a => GradingRep.stab_calc (hy a) _
   rw [fix] at h
   have const : HasGeometricApproximation p (fun _ => y) y := ⟨0, .of_forall fun _ => ControlledApprox.refl2 y (by simp)⟩
   exact (lim p M fun _ => y).2.1 z y h const

@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction
 open Matrix Complex Finset Lie
 open W (reindexRat realSquareMatrix isIrreducibleDatum)
-open hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding ContainsSpecialLinear2 hasBoundedFullSymmetricFrame)
+open SubdataAndModularForms (hMem8 complexRho Intertwining2 FixedLocusEmbedding HasNonscalarAdjointCommutant hasBoundedFullSymmetricFrame)
 open LT.A (IsIntegralAutomorph weights_eq_of_agree weights_neg_of_conj)
 variable {n r : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} {E : TriBits} {A : Matrix (Fin r) (Fin r) ℤ}
 

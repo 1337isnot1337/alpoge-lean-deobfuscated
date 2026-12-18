@@ -62,10 +62,10 @@ theorem dist_signed_digit_correction_le (w : Setup2 L) {P : Nat.Primes} (hP : P 
   obtain ⟨F₀, Q, hFZeroQ, hX⟩ := exists_nondegenerate_digit_split (ι := Fin (r + 1) × ν) (D := w.D) (m := m) hmLeQOne hU
   let reductionMap : (L ≃ₐ[ℚ] L) → 𝓞 L →+* ZMod m := fun τ' =>
     (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ')
-  have hb : Function.Bijective (evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap) := w.conjugate_reduction_bijective hP n
+  have hb : Function.Bijective (evalBasisCoords (w.galoisConjugateBasis 1) reductionMap) := w.conjugate_reduction_bijective hP n
   let galEquiv : ResidueVector w.D m ≃ ((L ≃ₐ[ℚ] L) → ZMod m) := Equiv.ofBijective _ hb
   refine ⟨fun i o => galEquiv (F₀ i.1 o) i.2, Q, ⟨?_, ?_⟩, ?_, ?_⟩
-  · convert nondegenerate_frame_of_bijective (w.right_independent_of_basis_change 1) reductionMap hb hFZeroQ.toPaired.toPaired using 1 <;> first | rfl | exact Subsingleton.elim _ _ | skip
+  · convert nondegenerate_frame_of_bijective (w.galoisConjugateBasis 1) reductionMap hb hFZeroQ.toPaired.toPaired using 1 <;> first | rfl | exact Subsingleton.elim _ _ | skip
   · intro α τ'
     have hrd : ∀ a, w.evalOrZero P n a = w.reduction_exists P hP n a := fun a => by rw [Setup2.evalOrZero, dif_pos hP]; rfl
     have hsub : ∀ o, galEquiv (F₀ α o) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o) →
@@ -81,7 +81,7 @@ theorem dist_signed_digit_correction_le (w : Setup2 L) {P : Nat.Primes} (hP : P 
           ZMod.natCast_zmod_val] at h
         rw [Int.cast_natCast]
         exact h.symm
-      show evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (F₀ α o) τ' = _
+      show evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (F₀ α o) τ' = _
       rw [hFZeroEq, hrd]
       simp only [evalBasisCoords, reductionMap, Setup2.galoisIntegerLift, ZeroEstimates.Field.lift2, RingHom.comp_apply, MulSemiringAction.toRingHom_apply,
         Finset.smul_sum, map_sum]

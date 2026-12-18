@@ -119,7 +119,7 @@ theorem Small2.intermediate_bounds_of_final_bound (h : Small2 N q d t u z) (hP :
         (mul_le_two_pow_add2 (le_two_pow_self 4) hm) (le_two_pow_self 4))
         (add_le_two_pow_add_succ hm (le_two_pow_self 1))) (add_le_two_pow_add_succ hr
     (le_two_pow_self 1))) (mul_le_two_pow_add2 (le_two_pow_self 8) ha)) (le_two_pow_self 5)) (by omega)
-  have he : hDEq2 N q d t ≤ 2 ^ (7 * z) := le_two_pow_of_exponent_le
+  have he : weightDenominator N q d t ≤ 2 ^ (7 * z) := le_two_pow_of_exponent_le
     (mul_le_two_pow_add2 hd (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (add_le_two_pow_add_succ hm
         (le_two_pow_self 1)) hN) (add_le_two_pow_add_succ hl hs)) (le_two_pow_self 1)))
         (by omega)

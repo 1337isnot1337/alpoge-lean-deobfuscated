@@ -1,7 +1,10 @@
 /- Reading edition
-Bounds a transformed Gram pairing of gathered sums augmented by partition elements using
-profile masses, the scaled logarithm of the partition cardinality and an inverse power
-error.
+Bounds a transformed Gram pairing under cardinality, radius, scale, size, stability,
+and uniformity hypotheses. The first side adds the partition value. The second adds
+its scaled copy. The mass term covers the second profile family only.
+Warnings: `hmono` is the self energy Gram bound, not monotonicity. `hm2` bounds
+the logarithm of the partition cardinality. In the proof, `c` is a bound constant.
+The second profile family is then called `c'`.
 -/
 
 module
@@ -48,12 +51,12 @@ theorem gram_le_mass_add_scaled_log_card : ∀ κ k : ℕ, ∃ k' c : ℕ, ∀ E
   set A := E.combinedOutput b q X with hA
   set C := E.combinedOutput c' q X with hC
   set F := partitionValue E.w.W V with hF
-  have hXBound : E.jointlyNondegenerate X := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_fst_of_pair hU
-  have hMonoApplied := hmono E hE m r b c' q X hι hr hb hc hGood hValid htop hXBound
+  have hXJointlyNondegenerate : E.jointlyNondegenerate X := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_fst_of_pair hU
+  have hSelfEnergyGramBoundApplied := hmono E hE m r b c' q X hι hr hb hc hGood hValid htop hXJointlyNondegenerate
   have hCoverConsequence := AuxiliaryTheory.PrimeCoordinates.ShearSymmetry.nondegenerate_pair_swap hU
   have hIndependence := AuxiliaryTheory.PrimeCoordinates.Uniform2.linear_independent_of_cover hU
   have hLocV : AuxiliaryTheory.PrimeCoordinates.Loc V := (AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_snd_of_pair hU).1
-  have hNondegX : ∀ i, Uniform2 (X i) := fun i => ((AuxiliaryTheory.PrimeCoordinates.nondegenerate_family_iff (E := X)).1 hXBound).1 i
+  have hNondegX : ∀ i, Uniform2 (X i) := fun i => ((AuxiliaryTheory.PrimeCoordinates.nondegenerate_family_iff (E := X)).1 hXJointlyNondegenerate).1 i
   have hShiftChainOfSpec : ∀ {a : GaloisWeightFamily L} {qq : ℕ}, E.SizeParams m a qq → ShiftChainCondition E.w E.sc E.depth6 E.B m a :=
     fun hf => ⟨hf.1, hf.2.1, E.g, E.width_params_exist, E.hAdmit, hf.2.2.2.1⟩
   have hAFixedByStabilizer : AuxiliaryTheory.PrimeCoordinates.Invariant2 jointX A := ZeroEstimates.Field.Quantitative2.LowerBound.PolarMembership.fixedByStabilizer_finsetBoxSum2 E.w _ fun i _ =>
@@ -65,9 +68,9 @@ theorem gram_le_mass_add_scaled_log_card : ∀ κ k : ℕ, ∃ k' c : ℕ, ∀ E
   have hCInFixedPolar : InFixedPolar C := ZeroEstimates.Field.Quantitative2.LowerBound.PolarMembership.inFixedPolar_finsetBoxSum E.w _ fun i _ =>
     E.ℛ.outputNode (X i) (hShiftChainOfSpec (hc i)) (hc i).2.2.2.2 (hNondegX i)
   have hFFixedByStabilizer : AuxiliaryTheory.PrimeCoordinates.Invariant2 V F := AuxiliaryTheory.PrimeCoordinates.partitionElement_fixedByStabilizer hLocV
-  have hFAdmissible : ZeroEstimates.Field.Quantitative2.InAdaptedPathRange E.w.toLocalExpansionData F := ZeroEstimates.Field.Quantitative2.partition_element_output hLocV
-  have hFInFixedPolar : InFixedPolar F := hFAdmissible.outputNode
-  have hSmulF : ZeroEstimates.Field.Quantitative2.InAdaptedPathRange E.w.toLocalExpansionData (s • F) := hFAdmissible.smul s
+  have hFInAdaptedPathRange : ZeroEstimates.Field.Quantitative2.InAdaptedPathRange E.w.toLocalExpansionData F := ZeroEstimates.Field.Quantitative2.partition_element_output hLocV
+  have hFInFixedPolar : InFixedPolar F := hFInAdaptedPathRange.outputNode
+  have hSmulF : ZeroEstimates.Field.Quantitative2.InAdaptedPathRange E.w.toLocalExpansionData (s • F) := hFInAdaptedPathRange.smul s
   obtain ⟨u1, hu1, hUnitGradingSpec, hUpperTailsOne, hCancelsOne⟩ := ZetaTheory.ImportedHeightTransferSite.exists_grading_with_upperTails (h := E.w.toLocalExpansionData) hCoverConsequence (1 : ℝ≥0)
   obtain ⟨scaledGrading, hu2, hScaledGradingSpec, hUpperTailsSmul, hCancelsSmul⟩ := ZetaTheory.ImportedHeightTransferSite.exists_grading_with_upperTails (h := E.w.toLocalExpansionData) hCoverConsequence s
   simp only [one_smul] at hUnitGradingSpec hUpperTailsOne hCancelsOne
@@ -77,13 +80,13 @@ theorem gram_le_mass_add_scaled_log_card : ∀ κ k : ℕ, ∃ k' c : ℕ, ∀ E
   have hCancelsSmulA : Filtration2.CancelsOnSteps (s • F) scaledGrading A := hCancelsSmul A hAInFixedPolar hAFixedByStabilizer
   have hCancelsSmulC : Filtration2.CancelsOnSteps (s • F) scaledGrading C := hCancelsSmul C hCInFixedPolar hCFixedByStabilizer
   have hCancelsSmulF : Filtration2.CancelsOnSteps (s • F) scaledGrading F := hUpperTailsSmul F hFFixedByStabilizer
-  have hTransferFA := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hFAdmissible hu1 hUnitGradingSpec hCancelsFA
-  have hTransferFC := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hFAdmissible hu1 hUnitGradingSpec hCancelsFC
-  have hTransferFSmul := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hFAdmissible hu1 hUnitGradingSpec hCancelsFSmul
+  have hTransferFA := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hFInAdaptedPathRange hu1 hUnitGradingSpec hCancelsFA
+  have hTransferFC := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hFInAdaptedPathRange hu1 hUnitGradingSpec hCancelsFC
+  have hTransferFSmul := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hFInAdaptedPathRange hu1 hUnitGradingSpec hCancelsFSmul
   have hTransferSmulA := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hSmulF hu2 hScaledGradingSpec hCancelsSmulA
   have hTransferSmulC := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hSmulF hu2 hScaledGradingSpec hCancelsSmulC
   have hTransferSmulF := ZetaTheory.ImportedHeightTransferSite.reduce_preserves_cancel_gram_box E.S hSmulF hu2 hScaledGradingSpec hCancelsSmulF
-  have hUnitGradingResult := ZetaTheory.ImportedHeightTransferSite.isOpposite_reduce E.S hFAdmissible hu1 hUnitGradingSpec
+  have hUnitGradingResult := ZetaTheory.ImportedHeightTransferSite.isOpposite_reduce E.S hFInAdaptedPathRange hu1 hUnitGradingSpec
   have hScaledGradingResult := ZetaTheory.ImportedHeightTransferSite.isOpposite_reduce E.S hSmulF hu2 hScaledGradingSpec
   have hz : ∀ {Y : E.w.W.M.F}, AuxiliaryTheory.PrimeCoordinates.Invariant2 jointX Y → InFixedPolar Y → pairing2 Y F = 0 := by
     intro Y hY hYAux

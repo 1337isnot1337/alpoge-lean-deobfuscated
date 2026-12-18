@@ -38,13 +38,13 @@ theorem sum_projectiveVanishingOrder_le {D : ℕ} {q : k[X]} (hq : q ≠ 0) (hD 
   let S : Finset (OnePoint k) := q.roots.toFinset.map ⟨(↑), OnePoint.coe_injective⟩
   have hS : OnePoint.infty ∉ S := by simp [S]
   have h₁ : ∑ v ∈ N, projectiveVanishingOrder v D q ≤ ∑ v ∈ insert OnePoint.infty S, projectiveVanishingOrder v D q := by
-    refine Finset.sum_le_sum_of_ne_zero fun v _ hWitness => ?_
+    refine Finset.sum_le_sum_of_ne_zero fun v _ hOrderNeZero => ?_
     induction v using OnePoint.rec with
     | infty => exact Finset.mem_insert_self _ _
     | coe v =>
       refine Finset.mem_insert_of_mem (Finset.mem_map.2 ⟨v, ?_, rfl⟩)
       rw [Multiset.mem_toFinset, mem_roots hq]
-      exact (rootMultiplicity_pos hq).1 (Nat.pos_of_ne_zero hWitness)
+      exact (rootMultiplicity_pos hq).1 (Nat.pos_of_ne_zero hOrderNeZero)
   have h₂ : ∑ v ∈ S, projectiveVanishingOrder v D q = q.roots.card := by
     rw [Finset.sum_map, ← Multiset.toFinset_sum_count_eq]
     exact Finset.sum_congr rfl fun v _ => (count_roots q).symm
@@ -117,15 +117,15 @@ theorem diagonalScore_le_of_degree_zero (a : ℕ) (N : Finset (OnePoint k)) {f g
   classical
   have hc : ∀ v ∈ N, localPairScore a v v f g ≤ (if targetPolynomial v f g = 0 then 2 * (a : ℤ) else 0) - a := by
     intro v _
-    split_ifs with hWitness
+    split_ifs with hTarget
     · linarith [localPairScore_le_weight a v v f g]
-    · have := projectiveVanishingOrder_le hWitness (natDegree_targetPolynomial_le v f g) v
-      rw [localPairScore_of_target_ne_zero a v v hWitness]
+    · have := projectiveVanishingOrder_le hTarget (natDegree_targetPolynomial_le v f g) v
+      rw [localPairScore_of_target_ne_zero a v v hTarget]
       refine (min_le_right _ _).trans ?_
       omega
   have hcard : (N.filter fun v => targetPolynomial v f g = 0).card ≤ 1 :=
-    Finset.card_le_one.2 fun v hWitness w hw =>
-      target_unique_of_eq_zero h (Finset.mem_filter.1 hWitness).2 (Finset.mem_filter.1 hw).2
+    Finset.card_le_one.2 fun v hv w hw =>
+      target_unique_of_eq_zero h (Finset.mem_filter.1 hv).2 (Finset.mem_filter.1 hw).2
   have hs := Finset.sum_le_sum hc
   rw [Finset.sum_sub_distrib, ← Finset.sum_filter, Finset.sum_const, Finset.sum_const, nsmul_eq_mul,
     nsmul_eq_mul] at hs

@@ -11,7 +11,7 @@ import P.SpecialPoints.C.CoreQuantitativeTheoremAssembly
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet.Approx4
-open Matrix Filter Topology Metric PureShimura2 PureShimura2.hPowDiv2 PureShimuraBounds2.K
+open Matrix Filter Topology Metric PureShimura2 PureShimura2.SubdataAndModularForms PureShimuraBounds2.K
 theorem hCompact2 {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] {q : V → ℝ} (qc : Continuous q)
     (qs : ∀ (c : ℝ) u, q (c • u) = c ^ 2 * q u) (qp : ∀ u ≠ 0, 0 < q u) {C S : Set V} (hC : IsClosed C) (hS : ∀ (c : ℝ), ∀ v ∈ S, c • v ∈ S)
     {a : V → V →ₗ[ℝ] V} (ha : ∀ (c : ℝ) v x, a (c • v) x = c • a v x)
@@ -65,7 +65,7 @@ theorem spread_iff_matrix_range {b : ℝ} {D : Datum2} {y : Vec2 D.n ℝ} {t P :
   (Function.Surjective.forall pieceRange).trans (forall_congr' fun B => by simp [Submodule.ne_bot_iff, Datum2.pp])
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 400000 in
-theorem exists_torsion_mul_eval_ne_zero {F : ℕ → ℕ} (g : GroundRelation F) : AvoidsKernels (hxPolar F) := fun D y t P R b l hy ht m i h => by
+theorem avoids_kernels_of_ackermann_lower_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : AvoidsKernels (hxPolar F) := fun D y t P R b l hy ht m i h => by
   have := everyAtom.real_equivalence_extension.hcLe3 b
   have : levelPowerOperator (hcLe3 b) D.n 0 := ⟨l.1⟩
   have : smallCols ℝ (hcLe3 b) y 0 := ⟨hy⟩

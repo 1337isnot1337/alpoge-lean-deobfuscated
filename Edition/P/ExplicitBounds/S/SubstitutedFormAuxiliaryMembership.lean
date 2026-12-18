@@ -1,7 +1,7 @@
 /- Reading edition
-Relates Frobenius images of substituted binary forms to torus evaluations modulo
-relations, and places them in the span of auxiliary generators plus the relation subspace
-with explicit weights.
+For bivariate h of totalDegree ≤ δ, the Frobenius lift of h(a, c-a) has weight ≤ δ
+and, if that of h is in auxiliaryProductSpace (2≤r, 2s+1≤l, r^2<p, auxDegreeBound≤k,
+τ≥0), lies via torusPairPoly in weighted span(auxiliaryGenerators) ⊔ relationSubspace.
 -/
 
 import P.ExplicitBounds.S.ShearInverseMonomialMembership
@@ -170,12 +170,12 @@ private theorem ev_torusPair_mem_span_aux [Fact p.Prime] {s l k : ℕ} (hr : 2 �
   refine Submodule.span_le.2 ?_
   rintro _ ⟨P, hP, A, hA, rfl⟩
   rw [SetLike.mem_coe, Submodule.mem_comap, AlgHom.toLinearMap_apply, map_mul]
-  obtain ⟨CoordinateFamily, hE, h₁, h₂, h₃, h₄, h₅⟩ := exists_preimage_of_auxiliarySpace p r s l m P hr hl hp hP
+  obtain ⟨auxPoly, hE, h₁, h₂, h₃, h₄, h₅⟩ := exists_preimage_of_auxiliarySpace p r s l m P hr hl hp hP
   have hProductBound : (r + 1) * (2 * ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)) ≤ auxDegreeBound r s l m :=
     Nat.mul_le_mul_right _ (by have := Nat.le_self_pow (by norm_num : 4 ≠ 0) r; omega)
-  have hWittFamilyMem : CoordinateFamily ∈ auxiliaryGenerators p r s l m k τ :=
-    ⟨shearInverse_mem_aux_sup p r s l m k P CoordinateFamily hr hl hp hk hP hE,
-      mem_weight_at_most_of_le (weightAtMost_pair_of_singletons p r s l m CoordinateFamily hr hl h₁ h₂ h₃ h₄ h₅).1
+  have hAuxGenMem : auxPoly ∈ auxiliaryGenerators p r s l m k τ :=
+    ⟨quotient_mem_aux_sup_mul_weightAtMost p r s l m k P auxPoly hr hl hp hk hP hE,
+      mem_weight_at_most_of_le (weightAtMost_pair_of_singletons p r s l m auxPoly hr hl h₁ h₂ h₃ h₄ h₅).1
         (by exact_mod_cast hProductBound),
       mem_weightAtMost_of_indicator_bounds τ hτ h₁ h₂ h₃ h₄ h₅⟩
   have hX (y : ArithmeticCore.HeightElimination.AuxVar2 r) : frobeniusVar p (PrimeFieldClosure p) r m y ∈ weightAtMost p (uniformDepth r m) (PrimeFieldClosure p) 1 1 :=
@@ -183,9 +183,9 @@ private theorem ev_torusPair_mem_span_aux [Fact p.Prime] {s l k : ℕ} (hr : 2 �
     unfold frobeniusVar
     simpa using frobeniusLift_mem_weightAtMost2 (p := p) (fun _ => Nat.le_add_left 1 m)
       (isHomogeneous_X (PrimeFieldClosure p) y)
-  have hAppliedBound := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (has_witt_degree_bound_pair_entry (r := r)) hA
+  have hAppliedBound := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) (has_witt_degree_bound_pair_entry (r := r)) hA
   rw [hE, mul_assoc, mul_left_comm]
-  refine Submodule.mul_mem_mul (Submodule.subset_span hWittFamilyMem)
+  refine Submodule.mul_mem_mul (Submodule.subset_span hAuxGenMem)
     (mem_weight_at_most_of_le (mul_mem_weightAtMost (pow_mem_weight_le (mul_mem_weightAtMost (hX _) (hX _)) _) hAppliedBound) (le_of_eq ?_))
   push_cast
   ring

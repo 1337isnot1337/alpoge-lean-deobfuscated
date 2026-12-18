@@ -1,6 +1,6 @@
 /- Reading edition
-Proves negation, symmetry and scaling equivalences for scaled period lattice membership
-and combines them with theta-function hypotheses to establish a torsion descent statement.
+Use symmetry and scaling of the period lattice together with the theta evaluation hypotheses to express
+the target theta function field as the linearly disjoint compositum of the fixed subfields over ℚ̄.
 -/
 
 module
@@ -57,13 +57,13 @@ end CompositumStatement
 
 open CompositumStatement in
 public theorem torsion_descent_holds : thetaTranslationAssemblyStep := by
-  intro hGalois hPointBounds hLocal hRepr hWeightBounds hFixed
-  intro _ g M hM τ hEven hAlg E _ _ x hx Θ J _ Λ G F g' R hR W T Ψ _ _ x' hT hG hRange hRDet hWDet2 hx' hEval8
-  obtain ⟨-, -, hPointBound, -⟩ := hPointBounds g M hM τ hEven hAlg
+  intro hGalois hPointBounds hLocal hRepr hThetaEvalProps hFixed
+  intro _ g M hM τ hEven hAlg E _ _ x hx Θ J _ Λ G F g' R hR W T Ψ _ _ x' hT hG hRange hREven hWAlg hx' hEval8
+  obtain ⟨-, -, hExistsSymm, -⟩ := hPointBounds g M hM τ hEven hAlg
   obtain ⟨hReprFst, hReprSnd⟩ := hRepr g M hM τ hEven hAlg E x hx
-  obtain ⟨hReprEq, hUniqAux⟩ := hRepr g' R hR W hRDet hWDet2 Ψ x' hx'
+  obtain ⟨hCountablePsi, hGenericEvalPsi⟩ := hRepr g' R hR W hREven hWAlg Ψ x' hx'
   haveI : Countable E := hReprFst
-  haveI : Countable Ψ := hReprEq
+  haveI : Countable Ψ := hCountablePsi
   have hRNe : (R : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hR.ne'
   let T' : (J → Fin g → ℂ) →ₗ[ℂ] (Fin g' → ℂ) := (R : ℂ) • T.toLinearMap
   have hT' : ∀ z, T' z = (R : ℂ) • T z := fun z => rfl
@@ -94,16 +94,16 @@ public theorem torsion_descent_holds : thetaTranslationAssemblyStep := by
   have hgen : ∀ᶠ z in residual (J → Fin g → ℂ), (∃ ev : J → E →ₐ[AlgebraicNumbers3] ℂ, (∀ j, IsScaledThetaEvaluation τ x (z j) (ev j)) ∧
       AreLinearlyDisjointEmbeddings (E := fun _ => E) ev) ∧ ∃ evalHom15 : Ψ →ₐ[AlgebraicNumbers3] ℂ, IsScaledThetaEvaluation W x' (T' z) evalHom15 := by
     refine (hReprSnd J).and ?_
-    have hW' := hUniqAux Unit
+    have hW' := hGenericEvalPsi Unit
     rw [← e.residual_map_eq] at hW'
     exact (Filter.eventually_map.1 hW').mono fun z ⟨ev, hWitness, _⟩ => ⟨ev (), he z ▸ hWitness ()⟩
   obtain ⟨z, ⟨ev, hWitness, hind⟩, evalHom15, hv'⟩ := (dense_of_mem_residual hgen).nonempty
   have hinj : Function.Injective evalHom15 := (evalHom15 : Ψ →+* ℂ).injective
   have key : ∀ σ : ℂ ≃ₐ[AlgebraicNumbers3] ℂ, (∀ y, σ (evalHom15 y) = evalHom15 y) ↔ ∀ j (f : F j), σ (ev j f) = ev j f := by
     intro σ
-    choose w hw using fun j => hPointBound σ (z j)
-    have hSymm4 : HasLabelSymmetry W R σ (T' z) (T' w) := hLocal g M hM τ hEven hAlg g' R W J T' hR hRDet hWDet2 hMapTheta σ z w hw
-    obtain ⟨-, hVMem, hvp, -⟩ := hWeightBounds g' R hR W hRDet hWDet2 Ψ x' hx' (T' z) evalHom15 hv'
+    choose w hw using fun j => hExistsSymm σ (z j)
+    have hSymm4 : HasLabelSymmetry W R σ (T' z) (T' w) := hLocal g M hM τ hEven hAlg g' R W J T' hR hREven hWAlg hMapTheta σ z w hw
+    obtain ⟨-, hVMem, hvp, -⟩ := hThetaEvalProps g' R hR W hREven hWAlg Ψ x' hx' (T' z) evalHom15 hv'
     have hq : IsScaledThetaEvaluation W x' (T' w) ((σ : ℂ →ₐ[AlgebraicNumbers3] ℂ).comp evalHom15) := (hVMem σ (T' w)).1 hSymm4
     have h1 : (∀ y, σ (evalHom15 y) = evalHom15 y) ↔ IsComplexStructure W R (T' w - T' z) := by
       constructor
@@ -113,7 +113,7 @@ public theorem torsion_descent_holds : thetaTranslationAssemblyStep := by
         exact lattice_sub_comm.1 ((hvp (T' w)).1 hq)
       · intro h y
         have hq' : IsScaledThetaEvaluation W x' (T' w) evalHom15 := (hvp (T' w)).2 (lattice_sub_comm.1 h)
-        obtain ⟨huniq, -⟩ := hWeightBounds g' R hR W hRDet hWDet2 Ψ x' hx' (T' w) evalHom15 hq'
+        obtain ⟨huniq, -⟩ := hThetaEvalProps g' R hR W hREven hWAlg Ψ x' hx' (T' w) evalHom15 hq'
         exact AlgHom.congr_fun (huniq _ hq) y
     have h2 : IsComplexStructure W R (T' w - T' z) ↔ ∀ j, Λ j (w j - z j) := by
       rw [← map_sub, hT', lattice_smul_iff hR, hEval8]

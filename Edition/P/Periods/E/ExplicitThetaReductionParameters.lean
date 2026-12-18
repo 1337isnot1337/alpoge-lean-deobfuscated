@@ -36,7 +36,7 @@ theorem theta_reduction_domain_explicit (g : ℕ) : ThetaReductionDomain (reduct
   refine ⟨fun Ω h => h.siegelProof, fun Ω h => exists_reduced_reachable h, fun Ω h x => ?_, fun r =>
     ⟨_, isCompact_reduced_bounded_trace g r, fun Ω h => h.1.siegelProof, fun Ω h k => ⟨h, tr Ω ▸ k⟩⟩,
     fun Ω h => h.exists_char_theta_norm_ge_half le_rfl, ⟨1 / (2 * (reductionConstant g : ℝ) ^ g), _, _, _, ?_,
-      theta_level_error_lt_factorial_bound g, fun Ω h => ⟨fun a => ?_, torsion_of_smooth_case 4 (1, 0), ⟨_, sub_zero _⟩,
+      theta_level_error_lt_factorial_bound g, fun Ω h => ⟨fun a => ?_, scaledShiftPoint 4 (1, 0), ⟨_, sub_zero _⟩,
         fun a ha => (h.theta_norm_le_of_quarter_class ha).trans_eq (by rw [tr, ← neg_mul])⟩⟩,
     fun Ω h c Z hZ k => h.eq_zero_of_product_deriv_proportional le_rfl hZ k⟩
   · have := h.four_point_height_bound x

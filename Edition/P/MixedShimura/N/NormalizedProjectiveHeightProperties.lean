@@ -123,7 +123,7 @@ theorem projective_height_properties (hg : Siegel2.uniformHeightOrSubspace.bound
   · obtain ⟨j, hj⟩ := Function.ne_iff.1 v0
     have hj : v j ≠ 0 := hj
     obtain ⟨-, g1, g2⟩ := hg k k κ fun i => y (i, j)
-    rw [(has_projective_height_of_scalar_mul (x := fun i => y (i, j)) (s := v j) v0 fun i => by rw [hy, mem_roots_map_of_eval_eq_zero, mul_div_cancel₀ _ hj]).eq, ht, ← mul_div_assoc]
+    rw [(has_projective_height_of_scalar_mul (x := fun i => y (i, j)) (s := v j) v0 fun i => by rw [hy, coordinateRatio, mul_div_cancel₀ _ hj]).eq, ht, ← mul_div_assoc]
     refine ⟨div_le_div_of_nonneg_right (((logHeight_comp_le some _).trans g2).trans ?_) (numberField_finrank_cast_pos k).le,
       div_le_div_of_nonneg_right ?_ (numberField_finrank_cast_pos k).le⟩
     · rw [Fintype.sum_prod_type]

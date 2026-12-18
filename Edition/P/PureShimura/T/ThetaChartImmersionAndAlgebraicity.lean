@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 FrobeniusData HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace PrimeFiltrationFamily
 open Siegel2.F
 
@@ -52,19 +52,19 @@ theorem curve_valuation_ratio_cases (fill : Siegel2.AlgebraicLocusFromLocalChart
     (fieldInput2 : F.LocalFinitenessAndTranslateLifting) (ch : HasLocalProductExpansion.PeriodCoordinateTopology) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (hEmbedding5 : HasLocalProductExpansion.LocalWeakSpecialCharts) (lo : HasLocalProductExpansion.LocalLogApproximationAndSeparation) (rk : F.ThetaQuotientDependence) : ThetaAlgebraicityFromTorsion := by
   intro D M κ _ θ 𝒯 m0 hSetup b U y o
   have hForallGamma : ∀ γ ∈ D.level2 M, IsAut2 D.L D.y₀ γ := fun γ h => (((lv D M).1 γ).1 h).1
-  have sub : relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) ⊆ D.X := by rintro _ ⟨γ, h, x, hx, rfl⟩; exact arithmetic_action_mem_domain (hForallGamma γ h) hx.1
-  have pa : ∀ γ ∈ D.level2 M, ∀ x ∈ D.X, Orthogonal2 (θ x) (θ (act2 γ x)) := fun γ h x hx =>
+  have sub : orbitSet (D.level2 M) (D.subspaceSlice U y) ⊆ D.X := by rintro _ ⟨γ, h, x, hx, rfl⟩; exact arithmetic_action_mem_domain (hForallGamma γ h) hx.1
+  have pa : ∀ γ ∈ D.level2 M, ∀ x ∈ D.X, NonzeroScalarProportional (θ x) (θ (act2 γ x)) := fun γ h x hx =>
     (b.sep x hx _ (arithmetic_action_mem_domain (hForallGamma γ h) hx)).2 ⟨γ, h, rfl⟩
-  have st : ∀ γ ∈ D.level2 M, ∀ x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y), act2 γ x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) := by
+  have st : ∀ γ ∈ D.level2 M, ∀ x ∈ orbitSet (D.level2 M) (D.subspaceSlice U y), act2 γ x ∈ orbitSet (D.level2 M) (D.subspaceSlice U y) := by
     rintro γ h _ ⟨δ, h', x, hx, rfl⟩
     exact ⟨γ * δ, mul_mem h h', x, hx, (arithmeticAction_mul_apply _ _ _).symm⟩
-  have hOrbitProjEq : ∀ c₀, ∀ z ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y), θ z c₀ ≠ 0 → ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, θ x c₀ ≠ 0 ∧ embed2 θ c₀ z = embed2 θ c₀ x := by
+  have hOrbitProjEq : ∀ c₀, ∀ z ∈ orbitSet (D.level2 M) (D.subspaceSlice U y), θ z c₀ ≠ 0 → ∃ x ∈ D.subspaceSlice U y, θ x c₀ ≠ 0 ∧ embed2 θ c₀ z = embed2 θ c₀ x := by
     rintro c₀ _ ⟨γ, h, x, hx, rfl⟩ z0
     obtain ⟨s, s0, e⟩ := pa γ h x hx.1
     exact ⟨x, hx, fun h => z0 (by rw [e, Pi.smul_apply, h, smul_zero]), funext fun c => by
       rw [embed2, e]; exact mul_div_mul_left _ _ s0⟩
   obtain ⟨k, -, hFullProp⟩ := b.full
-  have hCoordFormProp : ∀ f ∈ coordForm θ, D.IsHolomorphicAtIdentity f ∧ ((∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, f x = 0) → ∀ x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y), f x = 0) := by
+  have hCoordFormProp : ∀ f ∈ coordForm θ, D.IsHolomorphicAtIdentity f ∧ ((∀ x ∈ D.subspaceSlice U y, f x = 0) → ∀ x ∈ orbitSet (D.level2 M) (D.subspaceSlice U y), f x = 0) := by
     rintro _ ⟨j, P, hP, -, rfl⟩
     refine ⟨((hFullProp j _).2 ⟨P, hP, fun _ _ => rfl⟩).1.1, ?_⟩
     rintro h _ ⟨γ, a, x, hx, rfl⟩
@@ -87,9 +87,9 @@ theorem curve_valuation_ratio_cases (fill : Siegel2.AlgebraicLocusFromLocalChart
       rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
       exact mul_lt_mul_of_pos_left (lt_add_one _) p0
     generalize ‖∏ i ∈ T, x i‖ / (‖x‖ ^ T.card + 1) = ε at hK hRatioMulLt
-    have sc : IsCompact (K ∩ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)) := by
+    have sc : IsCompact (K ∩ orbitSet (D.level2 M) (D.subspaceSlice U y)) := by
       have := hKCompact.inter_right ((((fieldInput2 D U y o).1 K kX hKCompact).subset
-        (Set.sep_subset _ fun Z => ∃ γ ∈ D.level2 M, Z = act2 γ '' D.scheme_bound_of_auxiliary_inputs U y)).isClosed_sUnion (by
+        (Set.sep_subset _ fun Z => ∃ γ ∈ D.level2 M, Z = act2 γ '' D.subspaceSlice U y)).isClosed_sUnion (by
           rintro _ ⟨-, γ, a, rfl⟩
           rw [(translateWitt lv map_arithmeticAction2 (hForallGamma γ a) o).2.1]; exact isClosed_lie_domain (ch D).2.2.1))
       convert this using 1
@@ -99,7 +99,7 @@ theorem curve_valuation_ratio_cases (fill : Siegel2.AlgebraicLocusFromLocalChart
       · rintro ⟨_, ⟨-, γ, a, rfl⟩, w, hw, rfl⟩
         exact ⟨γ, a, w, hw, rfl⟩
     have := isCompact_iff_compactSpace.1 sc
-    have hThetaCont : ∀ c, Continuous fun p : ↥(K ∩ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)) × (κ → ℂ) => θ p.1 c := fun c =>
+    have hThetaCont : ∀ c, Continuous fun p : ↥(K ∩ orbitSet (D.level2 M) (D.subspaceSlice U y)) × (κ → ℂ) => θ p.1 c := fun c =>
       (((ho D).2.1 _ (b.holomorphic c).1).1.mono fun v hWitness => kX hWitness.1).restrict.comp continuous_fst
     have hClosedImage := isClosedMap_snd_of_compactSpace _
       (isClosed_eq (continuous_pi hThetaCont) ((hThetaCont c₀).smul continuous_snd))

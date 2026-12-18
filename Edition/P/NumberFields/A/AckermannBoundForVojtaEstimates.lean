@@ -24,7 +24,7 @@ theorem imported_base_bound_below_tower (k : ℕ) : ImportedBelow 6 (k + 20) 170
   rw [Finset.card_range, smul_eq_mul] at hsum
   have hBound : ImportedBelow 6 (k + 20) _ _ := ((small (by omega : k + 1 ≤ k + 2)).mul
     (show ImportedBelow 6 (k + 20) 160 (2 ^ 2 ^ expTower 6 (k + 20 + 160)) from le_rfl)).of_le2 hsum
-  exact ((((small le_rfl).compare_rescaled_matrices (small (h := 5) le_rfl))).add hBound).mono (by decide)
+  exact ((((small le_rfl).pow_of_lower_tower_bound (small (h := 5) le_rfl))).add hBound).mono (by decide)
 
 theorem imported_vojta_bound_le_ack (g : ℕ) : Constants2.ExplicitInequalities2.importedVojtaBound B g ≤ ack 12 (g + 5) := by
   rw [Nat.add_comm]

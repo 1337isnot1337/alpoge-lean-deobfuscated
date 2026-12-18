@@ -10,11 +10,11 @@ import P.AdditionalResults.G.GaloisEnclosuresWithComplexExtensions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex IntermediateField
 open W (IsBoundedAlgebraic)
 open W.CramerKernelSpan hiding det
-open PureShimura2.hPowDiv2.T (isBoundedAlgebraic_sum2 int_isBoundedAlgebraic)
+open PureShimura2.SubdataAndModularForms.T (isBoundedAlgebraic_sum2 int_isBoundedAlgebraic)
 
 theorem small {t : ℂ} (h : IsIntegral ℤ t) (k : ∀ σ : ℂ ≃+* ℂ, ‖σ t‖ < 1) : t = 0 := by_contra fun t0 => by
   have := adjoin.finiteDimensional (h.tower_top (A := ℚ))
@@ -265,7 +265,7 @@ theorem exists_denominator_bound [Fintype b] (l : Fintype.card b ≤ T) {v : a �
   rw [updateRow_apply, Pi.single_apply]
   split_ifs
   exacts [one_mem _, zero_mem _, (m.mul t l m.height_bound_of_offdiag _ _).1]
-theorem ratio_const_of_sq_eq {p q : ℕ} (lp : p ≤ T) (lq : q ≤ T) {c c' C α β α' β' d : ℂ} {f f' : a → ℂ} (i₀ : a) (c0 : c ≠ 0) (hCPrimeNe : c' ≠ 0)
+theorem exists_bounded_algebraic_mul_ratio {p q : ℕ} (lp : p ≤ T) (lq : q ≤ T) {c c' C α β α' β' d : ℂ} {f f' : a → ℂ} (i₀ : a) (c0 : c ≠ 0) (hCPrimeNe : c' ≠ 0)
     (h1 : IsBoundedAlgebraic (T ^ k) α ∧ α ≠ 0 ∧ α ∈ genericFiberMap) (h2 : IsBoundedAlgebraic (T ^ k) β ∧ β ∈ genericFiberMap) (h3 : IsBoundedAlgebraic (T ^ k) α') (h4 : IsBoundedAlgebraic (T ^ k) β' ∧ β' ≠ 0)
     (h5 : IsBoundedAlgebraic (T ^ k) d ∧ d ≠ 0) (e1 : c * star c * α ^ p = C * β ^ q) (e2 : c' * star c' * α' ^ p = C * β' ^ q)
     (e3 : ∀ i, c' * star c * f i ^ p = C * f' i ^ q ∧ IsIntegral ℤ (f i)) (hEstimate12 : f i₀ ∈ genericFiberMap ∧ f' i₀ ∈ genericFiberMap ∧ f' i₀ ≠ 0)
@@ -299,4 +299,4 @@ theorem ratio_const_of_sq_eq {p q : ℕ} (lp : p ≤ T) (lq : q ≤ T) {c c' C �
     exact mul_le_mul ((z h1.1 h4.1).2 σ) ((z h3 h2.1).2 σ) (norm_nonneg _) (Real.exp_pos _).le
 end
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

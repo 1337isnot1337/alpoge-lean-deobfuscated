@@ -1,7 +1,7 @@
 /- Reading edition
-Builds a coefficientwise weighted filtration on multivariate polynomials from a
-multiplicative ℤ-indexed submodule family and proves the Witt filtration criterion
-characterizing sloped degree bounds via coefficient membership.
+Extend a monotone multiplicative filtration to weighted polynomial
+coefficients. Show how the resulting bounds on Witt coordinates behave
+under addition, negation, multiplication and monomial evaluation.
 -/
 
 import P.Arithmetic.W.WittSubstitutionInterfaceStatements

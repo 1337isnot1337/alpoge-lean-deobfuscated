@@ -1,7 +1,11 @@
 /- Reading edition
-Builds weight filtrations on Witt coordinate polynomials over the lifted variables, proves
-membership and monotonicity facts, and establishes degree bounds for products, the
-homogenizer, variables and the inverse series coefficients.
+Proves Witt degree bounds for integer casts and products over a general filtration.
+It builds private auxiliary and exact weight filtrations on Witt coordinate
+polynomials, proves monotonicity for the auxiliary filtration, and bounds the
+homogenizing tail and lifted variables. For indices below the truncation level, it
+bounds truncated inverse coefficients and gives exact weight for extended relation
+coefficients. Warning: `homogenizer_degreeBound` concerns the homogenizing tail,
+and `inverseSeries_coeff_mem` concerns a truncated inverse.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData
@@ -19,7 +23,7 @@ variable {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} {m : ℕ}
 
 private theorem has_witt_degree_bound_int_cast (c : ℤ) : WittAuxiliary.HasWittDegreeBound Φ 0 m (c : WittVector p S) := by
   induction c using Int.induction_on with
-  | zero => simpa using WittAuxiliary.HasWittDegreeBound.topPath
+  | zero => simpa using WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | succ i ih => simpa using ih.add WittAuxiliary.HasWittDegreeBound.one2
   | pred i ih => simpa [sub_eq_add_neg] using ih.add WittAuxiliary.HasWittDegreeBound.one2.neg2
 
@@ -29,74 +33,74 @@ private theorem degreeBound_prod_pow {σ : Type} (t : Finset σ) (f : σ → Wit
   classical
   induction t using Finset.induction_on with
   | empty => simpa using WittAuxiliary.HasWittDegreeBound.one2
-  | insert v t hWitness ih =>
-    rw [Finset.prod_insert hWitness, Finset.sum_insert hWitness]
+  | insert v t hvNotMem ih =>
+    rw [Finset.prod_insert hvNotMem, Finset.sum_insert hvNotMem]
     exact ((h v (Finset.mem_insert_self _ _)).pow (e v)).mul
       (ih fun w hw => h w (Finset.mem_insert_of_mem hw))
 
 end WittVector
 
-section SupportingLemmas
+section InverseSeriesCoefficients
 
 variable (p) (K : Type) [CommRing K] (n k : ℕ) (τ : ι → ℝ)
 
-private def auxSupportSet (N : ℤ) : Set (WittMultiIndex (fun _ : LiftedVar ι φ s => n)) :=
+private def homogTailSupportSet (N : ℤ) : Set (WittMultiIndex (fun _ : LiftedVar ι φ s => n)) :=
   {a | (tupleWeight p n k τ a : ℤ) ≤ N ∧ ∀ v, a v ≠ 0 → v.1.1 = homogVar ∧ 0 < v.1.2}
 
-private def auxFiltration : WittAuxiliary.Filtration2 (CoordPolynomial K (fun _ : LiftedVar ι φ s => n)) where
-  F N := (restrictSupport K (auxSupportSet (ι := ι) (φ := φ) (s := s) p n k τ N)).toAddSubgroup
+private def homogTailFiltration : WittAuxiliary.Filtration2 (CoordPolynomial K (fun _ : LiftedVar ι φ s => n)) where
+  F N := (restrictSupport K (homogTailSupportSet (ι := ι) (φ := φ) (s := s) p n k τ N)).toAddSubgroup
   one := by
     have h : (1 : CoordPolynomial K (fun _ : LiftedVar ι φ s => n)) ∈ restrictSupport K 0 := by
       rw [restrictSupport_zero]
       exact Submodule.one_le.1 le_rfl
     refine restrictSupport_mono (R := K) ?_ h
     rintro _ rfl
-    simp [auxSupportSet, tupleWeight]
+    simp [homogTailSupportSet, tupleWeight]
   mul {x y f g} hf hg := by
-    have hfg : f * g ∈ restrictSupport K (auxSupportSet (ι := ι) (φ := φ) (s := s) p n k τ x +
-        auxSupportSet p n k τ y) := by
+    have hfg : f * g ∈ restrictSupport K (homogTailSupportSet (ι := ι) (φ := φ) (s := s) p n k τ x +
+        homogTailSupportSet p n k τ y) := by
       rw [restrictSupport_add]
       exact Submodule.mul_mem_mul hf hg
     refine restrictSupport_mono (R := K) ?_ hfg
     rintro _ ⟨a, ⟨ha₁, ha₂⟩, b, ⟨hb₁, hb₂⟩, rfl⟩
-    refine ⟨by simpa [tupleWeight] using add_le_add ha₁ hb₁, fun v hWitness => ?_⟩
+    refine ⟨by simpa [tupleWeight] using add_le_add ha₁ hb₁, fun v hvNeZero => ?_⟩
     by_cases h : a v = 0
-    · exact hb₂ v (by simpa [h] using hWitness)
+    · exact hb₂ v (by simpa [h] using hvNeZero)
     · exact ha₂ v h
 
 variable {p K n k τ}
 
 omit [Fact p.Prime] in
-private theorem mem_auxFiltration_iff {N : ℤ} {F : CoordPolynomial K (fun _ : LiftedVar ι φ s => n)} :
-    F ∈ (auxFiltration p K n k τ).F N ↔
-      ∀ a ∈ F.support, a ∈ auxSupportSet (ι := ι) (φ := φ) (s := s) p n k τ N :=
+private theorem mem_homogTailFiltration_iff {N : ℤ} {F : CoordPolynomial K (fun _ : LiftedVar ι φ s => n)} :
+    F ∈ (homogTailFiltration p K n k τ).F N ↔
+      ∀ a ∈ F.support, a ∈ homogTailSupportSet (ι := ι) (φ := φ) (s := s) p n k τ N :=
   (mem_restrictSupport_iff _).trans ⟨fun h _ ha => h ha, fun h a ha => h a ha⟩
 
 omit [Fact p.Prime] in
-private theorem auxFiltration_monotone :
-    Monotone (auxFiltration (ι := ι) (φ := φ) (s := s) p K n k τ).F := by
+private theorem homogTailFiltration_monotone :
+    Monotone (homogTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ).F := by
   intro x y hxy F hF
-  rw [mem_auxFiltration_iff] at hF ⊢
+  rw [mem_homogTailFiltration_iff] at hF ⊢
   exact fun a ha => ⟨(hF a ha).1.trans hxy, (hF a ha).2⟩
 
 omit [Fact p.Prime] in
 private theorem homogenizer_degreeBound (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (auxFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) 1 m (homogenizingTail p K n) := by
+    WittAuxiliary.HasWittDegreeBound (homogTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) 1 m (homogenizingTail p K n) := by
   classical
   intro j _
   rw [homogenizingTail, WittVector.coeff_mk]
   split_ifs with h
-  · rw [mem_auxFiltration_iff]
+  · rw [mem_homogTailFiltration_iff]
     intro a ha
     obtain rfl : a =
         Finsupp.single (⟨(homogVar, j), h.2⟩ : CoordIndex (fun _ : LiftedVar ι φ s => n)) 1 :=
       Finset.mem_singleton.1 (support_monomial_subset ha)
-    refine ⟨?_, fun v hWitness => ?_⟩
+    refine ⟨?_, fun v hvNeZero => ?_⟩
     · change (tupleWeight p n k τ (Finsupp.single _ 1) : ℤ) ≤ 1 * (p : ℤ) ^ j
       rw [tupleWeight]
       erw [Finsupp.weight_single]
       simp [tupleSlotWeight, homogVar]
-    obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 hWitness
+    obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 hvNeZero
     exact ⟨rfl, h.1⟩
   · exact zero_mem _
 
@@ -106,20 +110,20 @@ theorem inverseSeries_coeff_mem (K : Type) [Field K] (n k : ℕ)
       tupleWeightAtMost p K n k τ ((n - 1) * p ^ j) ⊓
         restrictSupport K {a : WittMultiIndex (fun _ : LiftedVar ι φ s => n) |
           ∀ v, a v ≠ 0 → v.1.1 = homogVar ∧ 0 < v.1.2} := by
-  have hb : WittAuxiliary.HasWittDegreeBound (auxFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) ((n - 1 : ℕ) : ℤ) j
+  have hb : WittAuxiliary.HasWittDegreeBound (homogTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) ((n - 1 : ℕ) : ℤ) j
       (truncatedInversePower p K n m) := by
     refine WittAuxiliary.HasWittDegreeBound.sum2 fun i hi => ?_
     have hi' : (i : ℤ) ≤ ((n - 1 : ℕ) : ℤ) := by
       have := Finset.mem_range.1 hi
       omega
-    exact ((has_witt_degree_bound_int_cast _).mul (((homogenizer_degreeBound j).pow i).mono auxFiltration_monotone
+    exact ((has_witt_degree_bound_int_cast _).mul (((homogenizer_degreeBound j).pow i).mono homogTailFiltration_monotone
       (by simpa using hi'))).of_eq2 (zero_add _)
-  have h := mem_auxFiltration_iff.1 (hb j le_rfl)
+  have h := mem_homogTailFiltration_iff.1 (hb j le_rfl)
   refine Submodule.mem_inf.2 ⟨(mem_restrictSupport_iff _).2 fun a ha => ?_,
     (mem_restrictSupport_iff _).2 fun a ha => (h a ha).2⟩
   exact_mod_cast (h a ha).1
 
-end SupportingLemmas
+end InverseSeriesCoefficients
 
 section Relation
 

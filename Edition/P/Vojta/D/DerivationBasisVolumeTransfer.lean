@@ -262,31 +262,31 @@ theorem volume_transfer : ExtensionMonotoneStep := by
     rw [hL, h1.1]
     exact Finset.sum_congr rfl fun a _ => h2 a
   obtain ⟨N, hN⟩ := quotient Φ Φ' (Fin r) (Fin r') μ
-  have hloc : ∀ᶠ i in 𝒮.U, ∀ w, 0 < determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X (Sum.elim v d)) i w) →
-      0 < determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w) →
-      determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X (Sum.elim v d)) i w) * determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' v') i w) ≤
-        archimedeanFactor2 (stageFactor w) N * (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w) *
-          determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w)) := by
+  have hloc : ∀ᶠ i in 𝒮.U, ∀ w, 0 < determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X (Sum.elim v d)) i w) →
+      0 < determinantValue (stageFactor w) (admissiblePlaceMatrix X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w) →
+      determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X (Sum.elim v d)) i w) * determinantValue (stageFactor w) (admissiblePlaceMatrix X' Φ' (logDerivFamily X' v') i w) ≤
+        archimedeanFactor2 (stageFactor w) N * (determinantValue (stageFactor w) (admissiblePlaceMatrix X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w) *
+          determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X v) i w)) := by
     filter_upwards [hValEventually] with i hi w h1 h2
     have hA : ∀ f, X'.admissibleTermAssignment i w (j f) ↔ X.admissibleTermAssignment i w f := fun f => by simp only [ScaledEmbedding.admissibleTermAssignment, hP.comp]
-    refine hN ℚ (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X (Sum.elim v d)) i w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w)
+    refine hN ℚ (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X (Sum.elim v d)) i w) (admissiblePlaceMatrix X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w)
       (fun f => ⟨j f, hPhiPrimeAux f f.2⟩) (fun a a' => 𝒮.𝔸.val i (X'.ι (C a' a))) h1 h2 (fun f a' => ?_) (fun f x => ?_)
-    · simp only [importedIteratedJumpAckermannBound, logDerivFamily, Sum.elim_inl]
+    · simp only [admissiblePlaceMatrix, logDerivFamily, Sum.elim_inl]
       by_cases h : X.admissibleTermAssignment i w f
       · rw [if_pos ((hA f).2 h)]
         simp only [if_pos h]
         exact hi f a'
       · rw [if_neg (mt (hA f).1 h)]
         simp [if_neg h]
-    · simp only [importedIteratedJumpAckermannBound, logDerivFamily, Sum.elim_inr, hd', ← map_div₀, hP.comp]
+    · simp only [admissiblePlaceMatrix, logDerivFamily, Sum.elim_inr, hd', ← map_div₀, hP.comp]
       by_cases h : X.admissibleTermAssignment i w f
       · rw [if_pos ((hA f).2 h), if_pos h]
       · rw [if_neg (mt (hA f).1 h), if_neg h]
   have hsum := productFormula 𝒮
-    (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X (Sum.elim v d)) i w) *
-      determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' v') i w))
-    (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w) *
-      determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w))
+    (fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X (Sum.elim v d)) i w) *
+      determinantValue (stageFactor w) (admissiblePlaceMatrix X' Φ' (logDerivFamily X' v') i w))
+    (fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w) *
+      determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X v) i w))
     (X.volume3 Φ (X.logDerivVector X.D) + X'.volume3 Φ' (X'.logDerivVector v')) (X'.volume3 Φ' (X'.logDerivVector X'.D) + X.volume3 Φ (X.logDerivVector v)) 0 N 0 1
     one_ne_zero ?_ (tendsto_normalized_log_sum_mul limitX.1 hStandardData.1 limitX.2 hStandardData.2) (tendsto_normalized_log_sum_mul limitXPrime.1 limitV.1 limitXPrime.2 limitV.2)
   · simp only [Nat.cast_zero, zero_mul, add_zero] at hsum

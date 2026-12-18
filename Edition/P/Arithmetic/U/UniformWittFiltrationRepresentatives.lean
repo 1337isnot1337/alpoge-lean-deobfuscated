@@ -96,12 +96,12 @@ theorem RationalEquationData.Valid2.exists_homogeneous_chart_numerator (h : P.Va
   have hPb : Φ.isBoundedBivariate d (P.leftPoly3.map (mapRingHom (residueEvaluation p))) :=
     bounded_bivariate_map_of_coeff_mem hLiftMem (hZ2 fun a ha => by simp only [Set.mem_union]; tauto) (by omega)
   set B := (P.basisPairingPolynomial b c i j m (p + 1)).map (mapRingHom (residueEvaluation p)) with hBDef
-  have hB : B ∈ (Φ.importedPlaneHeightTheorem d).F (m * (d * (d + 1) ^ 2) + d * (d + 1) ^ 2 + (p + 1) * (d * (d + 1) ^ 2)) 0 := by
-    have h1 := (Φ.importedPlaneHeightTheorem d).mul_mem ((Φ.importedPlaneHeightTheorem d).mul_mem ((Φ.importedPlaneHeightTheorem d).pow_mem_scaled_span (hFamily i).mem_bivariateFiltration m)
-      (hFamily j).mem_bivariateFiltration) ((Φ.importedPlaneHeightTheorem d).pow_mem_scaled_span hPb.mem_bivariateFiltration (p + 1))
+  have hB : B ∈ (Φ.bivariateFiltration d).F (m * (d * (d + 1) ^ 2) + d * (d + 1) ^ 2 + (p + 1) * (d * (d + 1) ^ 2)) 0 := by
+    have h1 := (Φ.bivariateFiltration d).mul_mem ((Φ.bivariateFiltration d).mul_mem ((Φ.bivariateFiltration d).pow_mem_scaled_span (hFamily i).mem_bivariateFiltration m)
+      (hFamily j).mem_bivariateFiltration) ((Φ.bivariateFiltration d).pow_mem_scaled_span hPb.mem_bivariateFiltration (p + 1))
     rw [hBDef, RationalEquationData.basisPairingPolynomial, Polynomial.map_mul, Polynomial.map_mul, Polynomial.map_pow,
       Polynomial.map_pow]
-    exact (Φ.importedPlaneHeightTheorem d).mem_of_le3 h1 (le_of_eq (by push_cast; ring)) (by simp)
+    exact (Φ.bivariateFiltration d).mem_of_le3 h1 (le_of_eq (by push_cast; ring)) (by simp)
   have hr := WittRemainderData.value_mem_filtration hD hG hm' hB (p + 1)
   have hp2 := (Fact.out : p.Prime).two_le
   have hFourLe : 4 ≤ i.1.1 := (Finset.mem_Icc.1 i.1.2).1

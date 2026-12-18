@@ -69,11 +69,11 @@ theorem placewise_regularity_bound : PlacewiseRegularityBound := by
       · have hIterSucc : G (G^[j] g) = G^[j + 1] g := (Function.iterate_succ_apply' G j g).symm
         have hle : G (G^[j] g) ≤ G' g := hIterSucc ▸ hIterLe (j + 1) hSuccLe
         have hGrowth : g ≤ G^[j] g := hG.le_growth_iterate j g
-        obtain ⟨v', hv', hValSpec, hPeriodicLin⟩ := hR (G^[j] g) 1 P T e s t b v rfl (by omega)
+        obtain ⟨v', hv', hValSpec, hStopOrGrowth⟩ := hR (G^[j] g) 1 P T e s t b v rfl (by omega)
           (regular_data_mono hGrowth hreg) hvSpec F z w (point_condition_antitone hle hz)
           (place_bound_eq_one_of_le hP _ hle hw) ht hv1
         refine ⟨v', hIterSucc ▸ hv', hValSpec, ?_⟩
-        rcases hPeriodicLin with h | h
+        rcases hStopOrGrowth with h | h
         · exact Or.inl h
         · right
           calc exp (((j + 1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 u))

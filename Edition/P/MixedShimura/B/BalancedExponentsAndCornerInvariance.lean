@@ -18,21 +18,21 @@ theorem ratIndicator : ExistsSeparatingRelations := by
   classical
   intro r 𝔲 s hs
   let q : weights5 r → 𝔲 →ₗ[ℚ] ℚ := fun μ =>
-    ⟨⟨fun S => mul_le_shifted_ack_pow S.1 μ, fun _ _ => by simp [mul_le_shifted_ack_pow, add_mulVec]⟩, fun _ _ => by simp [mul_le_shifted_ack_pow, smul_mulVec]⟩
+    ⟨⟨fun S => pairIndicatorQuadraticValue S.1 μ, fun _ _ => by simp [pairIndicatorQuadraticValue, add_mulVec]⟩, fun _ _ => by simp [pairIndicatorQuadraticValue, smul_mulVec]⟩
   let L := LinearEquiv.ofBijective (LinearMap.pi fun m : s => q m.1) hs
   refine (Classical.skolem (p := fun μ (e : UpperIndex r → ℤ) =>
     IsBalancedRelation 𝔲 e ∧ (μ ∉ s → e (some μ) ≠ 0) ∧ ∀ μ' ∉ s, μ' ≠ μ → e (some μ') = 0)).1 fun μ => ?_
-  obtain ⟨c, hc⟩ : ∃ c : s → ℚ, ∀ S : 𝔲, mul_le_shifted_ack_pow S.1 μ = ∑ m, c m * mul_le_shifted_ack_pow S.1 m.1 := by
+  obtain ⟨c, hc⟩ : ∃ c : s → ℚ, ∀ S : 𝔲, pairIndicatorQuadraticValue S.1 μ = ∑ m, c m * pairIndicatorQuadraticValue S.1 m.1 := by
     refine ⟨fun m => q μ (L.symm fun j => if m = j then 1 else 0), fun S => ?_⟩
     have := LinearMap.pi_apply_eq_sum_univ ((q μ).comp L.symm.toLinearMap) (L S)
     rw [LinearMap.comp_apply, LinearEquiv.coe_coe, L.symm_apply_apply] at this
     exact this.trans (Finset.sum_congr rfl fun m _ => mul_comm _ _)
-  obtain ⟨F, hF, z, hz⟩ := hMulBound6.exists_denom_bound (Pi.single μ 1 - ∑ m : s, Pi.single m.1 (c m) : weights5 r → ℚ)
+  obtain ⟨F, hF, z, hz⟩ := CongruenceAndGaloisLifting.exists_denom_bound (Pi.single μ 1 - ∑ m : s, Pi.single m.1 (c m) : weights5 r → ℚ)
   have off : ∀ μ' ∉ s, (z μ' : ℚ) = F * (Pi.single μ 1 : weights5 r → ℚ) μ' := fun μ' h => by
     rw [← hz, Pi.sub_apply, Finset.sum_apply,
       Finset.sum_eq_zero fun (m : s) _ => Pi.single_eq_of_ne (fun e : μ' = m.1 => h (e ▸ m.2)) _, sub_zero]
   refine ⟨fun o => o.elim (-∑ m, z m) z, ⟨by simp, fun S hS => ?_⟩, fun h e => ?_, fun μ' h e => ?_⟩
-  · have a1 : (Pi.single μ 1 - ∑ m : s, Pi.single m.1 (c m) : weights5 r → ℚ) ⬝ᵥ mul_le_shifted_ack_pow S = 0 := by
+  · have a1 : (Pi.single μ 1 - ∑ m : s, Pi.single m.1 (c m) : weights5 r → ℚ) ⬝ᵥ pairIndicatorQuadraticValue S = 0 := by
       simp only [sub_dotProduct, sum_dotProduct, single_dotProduct, one_mul]
       exact sub_eq_zero.2 (hc ⟨S, hS⟩)
     generalize (Pi.single μ 1 - ∑ m : s, Pi.single m.1 (c m) : weights5 r → ℚ) = a at hz a1
@@ -46,7 +46,7 @@ theorem ratIndicator : ExistsSeparatingRelations := by
     rw [Pi.single_eq_of_ne e, mul_zero] at this
     exact Int.cast_eq_zero.1 this
 
-theorem dot_quad_indicator_eq (S : Matrix (Fin r) (Fin r) ℚ) (o : UpperIndex r) : mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion o = o.elim 0 (mul_le_shifted_ack_pow S) := by
+theorem dot_quad_indicator_eq (S : Matrix (Fin r) (Fin r) ℚ) (o : UpperIndex r) : pairIndicator o ⬝ᵥ S *ᵥ pairIndicator o = o.elim 0 (pairIndicatorQuadraticValue S) := by
   cases o
   · exact zero_dotProduct _
   · rfl
@@ -69,7 +69,7 @@ theorem chartCoords_add_corner_invariant {𝔲 : Sub r} (hs : ∀ S ∈ 𝔲, S.
     | mem _ h =>
       obtain ⟨S, hS, rfl⟩ := h
       refine ⟨(hs S hS).map _, fun χ => ?_⟩
-      have : ∀ o, halfQuadraticForm (S.map (Rat.cast : ℚ → ℂ)) o = ((o.elim 0 (mul_le_shifted_ack_pow S) : ℚ) : ℂ) / 2 := fun o => by
+      have : ∀ o, halfQuadraticForm (S.map (Rat.cast : ℚ → ℂ)) o = ((o.elim 0 (pairIndicatorQuadraticValue S) : ℚ) : ℂ) / 2 := fun o => by
         rw [← dot_quad_indicator_eq]; simp [halfQuadraticForm, flattenMatrix, dotProduct, mulVec]
       simp only [this, ← mul_div_assoc, ← Finset.sum_div]
       rw [div_eq_zero_iff]
@@ -94,7 +94,7 @@ theorem chartCoords_add_corner_invariant {𝔲 : Sub r} (hs : ∀ S ∈ 𝔲, S.
   · simp only [hNormSmul, Sum.elim_inr, a1, mul_zpow, Finset.prod_mul_distrib, ex, ← exp_int_mul, ← exp_sum,
       mul_left_comm (e χ _ : ℂ), ← Finset.mul_sum, a0.2, mul_zero, exp_zero, mul_one]
 
-theorem admissible_of_choice (hPullCompat : MumfordTateAlgebraStatement) : PolynomialRelationsAndFlowInvariance := by
+theorem polynomial_relations_and_flow_invariance (hPullCompat : MumfordTateAlgebraStatement) : PolynomialRelationsAndFlowInvariance := by
   classical
   rintro g r M 𝔲 D E _ c₀ ⟨𝒯, hFamilyProperty, rfl⟩
   rcases isEmpty_or_nonempty (Fin D.n) with h0 | ⟨⟨i₀⟩⟩

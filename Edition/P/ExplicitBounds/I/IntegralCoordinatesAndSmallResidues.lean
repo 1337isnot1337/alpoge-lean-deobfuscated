@@ -27,7 +27,7 @@ theorem exists_small_residue_representative2 (d : ℕ) : ∃ C : ℝ, ∀ (F : T
   refine ⟨2 * d * coordinateHeightFactor d + d, fun F _ _ hd x m hm => ?_⟩
   obtain ⟨θ, _, Δ, co, hT⟩ := exists_integral_coordinate_data2 F d hd
   have hθ : ArithmeticCore.HeightElimination.logHouse θ ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
-      hT.hLogHouseLe3
+      hT.generatorLogHouseBound
   have hNeZero : Δ * m ≠ 0 := mul_ne_zero hT.ne_zero hm
   set z : 𝓞 F := ∑ a : Fin d, (co x a / (Δ * m)) • θ ^ (a : ℕ)
   refine ⟨x - m * z, ⟨z, by ring⟩, ?_⟩

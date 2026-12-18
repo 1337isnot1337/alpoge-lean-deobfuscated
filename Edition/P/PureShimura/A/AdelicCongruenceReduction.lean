@@ -7,7 +7,7 @@ import P.PureShimura.P.PadicCongruenceNeighborhoods
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AdelicCongruence
+namespace PureShimura2.PadicLevelBounds.AdelicCongruence
 open Matrix L
 open Transfer4 (Lower2 queryKey)
 open W (reindexRat isIrreducibleDatum)
@@ -109,4 +109,4 @@ theorem local_spec_transfer (auxiliary_bound_of_function_estimate : LocalIntegra
     exact fun k _ k' _ h => congrArg f (sp k k' h)
   · rw [Finset.card_image_of_injective _ hInjective.of_comp, Finset.card_univ, Fintype.card_pi, ← g.T.prod_coe_sort]
     exact Finset.prod_congr rfl fun l _ => (Fintype.card_coe _).trans (s1 l)
-end PureShimura2.hEAux7.AdelicCongruence
+end PureShimura2.PadicLevelBounds.AdelicCongruence

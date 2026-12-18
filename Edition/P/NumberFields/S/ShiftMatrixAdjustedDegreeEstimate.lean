@@ -13,7 +13,7 @@ import P.Auxiliary.L.LogarithmicPrimeFactorization
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace ShiftDegreeReduction
 open SubmoduleModel SubmoduleModel.Sub ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
@@ -99,7 +99,7 @@ theorem local_height_map_coprime_shift (hM : EvalShiftChangeOfBasis) (hL : Model
   obtain ⟨r, hr⟩ := standard_shift_has_int_left_inverse e
   rw [hl, univariateOver_mul, univariateOver_mul, ← SubmoduleModel.Sub.map_map2, ← SubmoduleModel.Sub.map_map2,
     hL.map_sub_of_mul_eq_one q u' u _ n (mul_eq_one_comm.1 hu) hn, ArithmeticModel2.localHeight, frobenius_lift_map_standard_shift,
-    Closed2.heightAt_map_invertible hr (A.B.pure2 q _).1 n.pt.2, ← ArithmeticModel2.localHeight, hL.map_sub_of_mul_eq_one q w w' S n hw hn]
+    Closed2.heightAt_map_of_left_inverse hr (A.B.pure2 q _).1 n.pt.2, ← ArithmeticModel2.localHeight, hL.map_sub_of_mul_eq_one q w w' S n hw hn]
 
 
 omit [Fintype ι] in
@@ -132,7 +132,7 @@ theorem shift_inverse_defect_eq_val_mul_dim (hM : EvalShiftChangeOfBasis) {s : A
     {r : Matrix (Fin e) (Fin (e + 1)) A.CoordPolynomial} (hr : r * LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e = (Q : A.CoordPolynomial) ^ e • 1)
     (S : A.M.Sub (Fin e)) :
     A.B.opDefect ℓ r (S.map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e))) =
-      ENNReal.ofReal (padicValInt ℓ ((Q : ℤ) ^ e) * FiniteRankModel.size2 S) := by
+      ENNReal.ofReal (padicValInt ℓ ((Q : ℤ) ^ e) * FiniteRankModel.relativeDimension S) := by
   have hq : ((Q : ℤ) ^ e) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 hQ.ne')
   have hk := LocalDefectSmul.rel_map_lift_shift A ℓ (1 : Matrix (Fin e) (Fin e) ℤ) S (frobeniusLift_compat A ℓ 1 S).2.2.1
     (Nat.cast_nonneg (padicValInt ℓ ((Q : ℤ) ^ e)))
@@ -140,7 +140,7 @@ theorem shift_inverse_defect_eq_val_mul_dim (hM : EvalShiftChangeOfBasis) {s : A
     Matrix.map_one _ Int.cast_zero Int.cast_one, SubmoduleModel.Sub.map_one2] at hk
   rw [ArithmeticModel2.opDefect, map_map_of_mul_eq_smul_one A hQ hr, frobenius_lift_map_coprime_shift A ℓ hM hc, ← A.B.op_mul, hr,
     show ((Q : A.CoordPolynomial) ^ e) = (((Q : ℤ) ^ e : ℤ) : A.CoordPolynomial) by push_cast; rfl, ← intMatrixCast_smul_one, A.B.op_intMatrix,
-    A.B.shiftOverlap ℓ _ (A.B.pure2 ℓ S).1.1 _ hq]
+    A.B.place_map_smul_eq_scale ℓ _ (A.B.pure2 ℓ S).1.1 _ hq]
   exact hk
 
 def primesUpTo2 (Q : ℕ) : Finset Nat.Primes := (Finset.range (Q + 1)).subtype Nat.Prime
@@ -181,7 +181,7 @@ theorem logHouse_monomial_le2 {s : A.CoordPolynomial} {Q : ℕ} (hQ : 0 < Q) (hs
     _ ≤ Real.log ((Q : ℝ) ^ (e - 1)) := Real.log_le_log (by positivity) key
     _ = ((e - 1 : ℕ) : ℝ) * Real.log Q := Real.log_pow _ _
 
-theorem dim_le_card_index (S : A.M.Sub ι) : FiniteRankModel.size2 S ≤ Fintype.card ι := by
+theorem dim_le_card_index (S : A.M.Sub ι) : FiniteRankModel.relativeDimension S ≤ Fintype.card ι := by
   have h := FiniteRankModel.dim_strictMono.monotone (le_top : S ≤ ⊤)
   rwa [FiniteRankModel.dim_top, A.mass2, mul_one] at h
 
@@ -196,10 +196,10 @@ theorem shift_degree_reduction : ShiftDegreeReduction := by
   obtain ⟨-, K⟩ := hSubspace.2 r (S.map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e))) _ (primesUpTo2 Q)
     (SubmoduleModel.Generated.map _ hS) hc0 fun k i => logHouse_monomial_le2 A hQ hs (hRSpec k i)
   have hsum : ∑ ℓ ∈ primesUpTo2 Q, Real.log ℓ *
-      (A.B.opDefect ℓ r (S.map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e)))).toReal = e * Real.log Q * FiniteRankModel.size2 S := by
+      (A.B.opDefect ℓ r (S.map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e)))).toReal = e * Real.log Q * FiniteRankModel.relativeDimension S := by
     have ht : ∀ ℓ : Nat.Primes, Real.log ℓ *
         (A.B.opDefect ℓ r (S.map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e)))).toReal =
-          Real.log ℓ * (padicValInt ℓ ((Q : ℤ) ^ e) : ℝ) * FiniteRankModel.size2 S := fun ℓ => by
+          Real.log ℓ * (padicValInt ℓ ((Q : ℤ) ^ e) : ℝ) * FiniteRankModel.relativeDimension S := fun ℓ => by
       rw [shift_inverse_defect_eq_val_mul_dim A ℓ hM hQ hc hr, ENNReal.toReal_ofReal (mul_nonneg (Nat.cast_nonneg _) (FiniteRankModel.dim_nonneg _)),
         mul_assoc]
     rw [Finset.sum_congr rfl fun ℓ _ => ht ℓ, ← Finset.sum_mul, sum_log_mul_valuation_pow hQ]
@@ -212,14 +212,14 @@ theorem shift_degree_reduction : ShiftDegreeReduction := by
   have hDimNonneg := FiniteRankModel.dim_nonneg S
   have hσ : 0 ≤ degreeErrorConstant2 A.F := by unfold degreeErrorConstant2; positivity
   have hLogQNonneg := Real.log_nonneg hOneLeQ6
-  have hmid : FiniteRankModel.size2 S * Real.log Q ≤ e * Real.log Q * FiniteRankModel.size2 S - FiniteRankModel.size2 S * (((e - 1 : ℕ) : ℝ) * Real.log Q) := by
+  have hmid : FiniteRankModel.relativeDimension S * Real.log Q ≤ e * Real.log Q * FiniteRankModel.relativeDimension S - FiniteRankModel.relativeDimension S * (((e - 1 : ℕ) : ℝ) * Real.log Q) := by
     rcases e with _ | e
-    · have : FiniteRankModel.size2 S = 0 := le_antisymm (by simpa using hlg) hDimNonneg
+    · have : FiniteRankModel.relativeDimension S = 0 := le_antisymm (by simpa using hlg) hDimNonneg
       simp [this]
     · rw [Nat.add_sub_cancel]
       push_cast
       linarith
-  have hσ' : FiniteRankModel.size2 S * degreeErrorConstant2 A.F ≤ e * degreeErrorConstant2 A.F := mul_le_mul_of_nonneg_right hlg hσ
+  have hσ' : FiniteRankModel.relativeDimension S * degreeErrorConstant2 A.F ≤ e * degreeErrorConstant2 A.F := mul_le_mul_of_nonneg_right hlg hσ
   push_cast at K ⊢
   nlinarith
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

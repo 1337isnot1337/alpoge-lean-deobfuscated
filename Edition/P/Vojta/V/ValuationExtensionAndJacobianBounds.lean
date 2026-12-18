@@ -110,10 +110,10 @@ def JacobianLowerBoundFromExtension : Prop :=
 def JacobianRatioBoundFromControl : Prop := DerivationStatement → UltrafilterValuationLimit → ValuationAdaptedLogJacobian → AlgebraicLogDerivativeControl → UniformLogJacobianRatioBound
 
 theorem uniform_log_jacobian_bounds (dual : DualDerivationsExist2) (ext : DerivationBasisExtensionality) (simple : valuationSubringPrinciple)
-    (pairwise_first_rows_independent : valuationRootStatement) (controlled_approx_of_same_point : ValuationSubringEstimate) (limit : UltrafilterValuationLimit) (lift : DerivationStatement) (hWeightRelation2 : ValuationAdaptedLogJacobian)
+    (hSeparatedRootCoeffBound : valuationRootStatement) (hNearestRootCriticalPoint : ValuationSubringEstimate) (limit : UltrafilterValuationLimit) (lift : DerivationStatement) (hWeightRelation2 : ValuationAdaptedLogJacobian)
     (logDeriv6 : AlgebraicControlFromRootBounds) (step : SimpleExtensionFromDualDerivations) (top : AmbientExtensionFromLocalSteps) (primal : JacobianLowerBoundFromExtension)
     (bound : JacobianRatioBoundFromControl) : UniformLogJacobianLowerBound ∧ UniformLogJacobianRatioBound :=
-  ⟨primal dual ext lift limit hWeightRelation2 (top (logDeriv6 simple pairwise_first_rows_independent controlled_approx_of_same_point) (step dual)),
-    bound lift limit hWeightRelation2 (logDeriv6 simple pairwise_first_rows_independent controlled_approx_of_same_point)⟩
+  ⟨primal dual ext lift limit hWeightRelation2 (top (logDeriv6 simple hSeparatedRootCoeffBound hNearestRootCriticalPoint) (step dual)),
+    bound lift limit hWeightRelation2 (logDeriv6 simple hSeparatedRootCoeffBound hNearestRootCriticalPoint)⟩
 
 end ArithmeticCore.V.TensorValuationExtension

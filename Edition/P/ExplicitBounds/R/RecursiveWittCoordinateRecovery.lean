@@ -1,7 +1,9 @@
 /- Reading edition
 Constructs higher Witt coordinates recursively from partial derivatives and proves that
 evaluating these polynomials recovers the coordinates of solutions through the prescribed
-truncation.
+truncation. Names left unchanged: `totalDegree_pderiv_le2` states a total degree bound, not a
+bound by two. The `WeightedMonomials` namespace does not describe the Witt coordinate recovery
+proved here.
 -/
 
 import P.ExplicitBounds.F.FilteredChartWeightsAndWindows
@@ -159,20 +161,20 @@ theorem coeff_succ_eq_eval_solutionCoeff (E : Construction6.CoordinateExchange p
     intro hn k hk
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact ih (by omega) k hk
-    have hWittMapEq : ∀ o, EquivariantBasisChanges.translateWitt k (z o) =
+    have hWittMapEq : ∀ o, FilteredWittAux.truncWitt k (z o) =
         WittVector.map φ (solutionWittVectors p m y ξ k (solutionCoeff p m E) o) := by
       rintro (_ | i) <;> ext (_ | j)
-      · simp [z, EquivariantBasisChanges.translateWitt, WittVector.map_coeff, solutionWittVectors,
+      · simp [z, FilteredWittAux.truncWitt, WittVector.map_coeff, solutionWittVectors,
           wittOfHeadTail_coeff_zero, hY, hPhiConst]
-      · simp only [z, EquivariantBasisChanges.translateWitt, WittVector.coeff_mk, WittVector.map_coeff, solutionWittVectors, Option.elim,
+      · simp only [z, FilteredWittAux.truncWitt, WittVector.coeff_mk, WittVector.map_coeff, solutionWittVectors, Option.elim,
           wittOfHeadTail_coeff_succ, truncateSeq]
         by_cases h : j < k
         · rw [ite_eq_left (by omega), ite_eq_left h, ih (by omega) j h]
           rfl
         · rw [ite_eq_right (by omega), ite_eq_right h, map_zero]
-      · simp [z, EquivariantBasisChanges.translateWitt, WittVector.map_coeff, solutionWittVectors,
+      · simp [z, FilteredWittAux.truncWitt, WittVector.map_coeff, solutionWittVectors,
           wittOfHeadTail_coeff_zero, hx, hPhiConst]
-      · simp only [z, EquivariantBasisChanges.translateWitt, WittVector.coeff_mk, WittVector.map_coeff, solutionWittVectors, Option.elim,
+      · simp only [z, FilteredWittAux.truncWitt, WittVector.coeff_mk, WittVector.map_coeff, solutionWittVectors, Option.elim,
           wittOfHeadTail_coeff_succ, truncateSeq]
         by_cases h : j < k
         · rw [ite_eq_left (by omega), ite_eq_left h, hPhiSuccCoeff i j (by omega)]
@@ -180,7 +182,7 @@ theorem coeff_succ_eq_eval_solutionCoeff (E : Construction6.CoordinateExchange p
     have hT := ArithBounds.witt_eval_coeff_succ_expansion p (constantLift p K A) z E.P k
     change (Construction6.evalWittLift p K z E.P).coeff (k + 1) =
       ∑ o, (Construction6.evalWittLift p K z (pderiv o E.P)).coeff 0 ^ p ^ (k + 1) * (z o).coeff (k + 1) +
-        (Construction6.evalWittLift p K (fun o => EquivariantBasisChanges.translateWitt k (z o)) E.P).coeff (k + 1) at hT
+        (Construction6.evalWittLift p K (fun o => FilteredWittAux.truncWitt k (z o)) E.P).coeff (k + 1) at hT
     rw [hP _ hn, funext hWittMapEq, ← map_evalWitt φ hPhiAlgebraMap, WittVector.map_coeff, Fintype.sum_option] at hT
     simp only [hPderivConstCoeff, z, Option.elim_none, Option.elim_some] at hT
     have hu : (f E.u * f (evalPartialDeriv p E none)) ^ p ^ (k + 1) = 1 := by

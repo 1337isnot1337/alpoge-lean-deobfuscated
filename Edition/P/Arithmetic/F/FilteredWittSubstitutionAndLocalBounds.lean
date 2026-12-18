@@ -19,7 +19,7 @@ import P.Arithmetic.W.WittStageCoefficientBoundReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 private def weightFiltration (p : ℕ) (m c : ℕ) (K : Type) [Field K] {S η : Type} [CommRing S]
@@ -215,7 +215,7 @@ private theorem negative_weight_lower_bound {p m : ℕ} {ι : Type} (I : WittMul
 private theorem eval_coeff_mem_scaled_span (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {p : ℕ}
     [Fact p.Prime] {m Γ c k : ℕ} {K S ι κ η : Type} [Field K] [CharP K p] [CommRing S] [Algebra K S]
     {w : η → WittVector p S} (y : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1))
-    (hy : ∀ l, WittWeightAdmissible p m Γ c K w (-1) (y l)) (Q : JetCoeffIndex K (m + 1) ι) (hQ : Q ∈ weightAtMost p _ K 1 k)
+    (hy : ∀ l, WittWeightAdmissible p m Γ c K w (-1) (y l)) (Q : WittCoordinatePolynomial K (m + 1) ι) (hQ : Q ∈ weightAtMost p _ K 1 k)
     (I : WittMultiIndex fun _ : κ => m + 1) :
     (ev K _ y Q).coeff I ∈ weightFiltration p m c K w
       (Finsupp.weight (coordinateWeight p m Γ) I + (2 * m + 1 : ℕ) * k * p ^ m) := by
@@ -381,7 +381,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 namespace LocalStageCoefficientBound
@@ -462,11 +462,11 @@ theorem local_stage_coefficient_bound : LocalStageCoefficientBound := by
     (fun i => hC.elements.2.2 (some j) f (Sum.inl (Sum.inr i))) hCells6 hI
   rw [hExponentSplit] at hJoinShiftedUnit
   refine SetLike.le_def.mp (sup_le_sup_right (mul_le_mul_right ?_ _) _) hJoinShiftedUnit
-  have hsub := (hL p K (m + 1) _ S (P.int_matrix_ext_of_mod_mul_vec z (some j) f)).2.2.2.2.2.2.2 _
+  have hsub := (hL p K (m + 1) _ S (P.variableAssignment z (some j) f)).2.2.2.2.2.2.2 _
     (Sum.elim (Sum.elim (fun o : Option (Fin s ⊕ Fin r) => o.elim (z.u (P.shape f).real) (z.u' f))
         (z.t f))
       (z.y j f)) 1 ((k + 2) ^ 10 : ℕ) fun l => by
-        rw [Nat.cast_one]; exact (hL p K (m + 1) _ S (P.int_matrix_ext_of_mod_mul_vec z (some j) f)).2.2.2.1 (Sum.inl l)
+        rw [Nat.cast_one]; exact (hL p K (m + 1) _ S (P.variableAssignment z (some j) f)).2.2.2.1 (Sum.inl l)
   simpa using hsub
 
 end ArithmeticCore.FixedDegree2

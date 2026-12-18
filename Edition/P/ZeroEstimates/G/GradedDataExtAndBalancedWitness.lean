@@ -61,7 +61,7 @@ theorem le_sq_norm_sub_sq_norm (hI : TransferHypotheses w ω n T scale12 support
     exact dist_nonneg.trans (hQ E hE)
   obtain ⟨y, hyf, hyI, hyh, hdy, hyAux, hny⟩ := exists_infinity_chart_approx w hI.hT hI.hScaleLarge hI.hExpNonneg3 hOneLeT4 ht Z hDataZ hΘ
   have hErrorBoundNonneg : 0 ≤ shearErrorBound scale12 T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁) × (L ≃ₐ[ℚ] L))) k := by
-    unfold shearErrorBound conditionalEntropy_le_error_bound; positivity
+    unfold shearErrorBound entropyScale; positivity
   have hAuxNonneg : 0 ≤ scale12 := by linarith [hI.hScaleLarge]
   refine ⟨y, hyI, hdy, ?_, ?_⟩
   · unfold shearErrorBudget

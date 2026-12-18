@@ -21,7 +21,7 @@ variable {K : Type*} [Field K] [NumberField K]
 open Ideal in
 theorem sum_inv_class_character_eq_zero (c : HeckeCharacter K)
     (hc : ∀ a : 𝓞 K, a ≠ 0 → IsCoprime (span {a}) c.modulus → c.toFun (span {a}) = 1)
-    (hnp : ¬ c.isPrincipal2) {ι : Type*} [Fintype ι] (J : ι → (Ideal (𝓞 K))⁰)
+    (hnp : ¬ c.IsPrincipalCharacter) {ι : Type*} [Fintype ι] (J : ι → (Ideal (𝓞 K))⁰)
     (hIndexJ : Function.Bijective fun i ↦ ClassGroup.mk0 (J i))
     (hcop : ∀ i, IsCoprime (J i : Ideal (𝓞 K)) c.modulus) :
     ∑ i, (c.toFun (J i))⁻¹ = 0 := by
@@ -33,7 +33,7 @@ theorem sum_inv_class_character_eq_zero (c : HeckeCharacter K)
     exact heckeChar_eq_of_same_class c hc (e.apply_symm_apply (ClassGroup.mk0 I)).symm hI (hcop _)
   obtain ⟨witnessIdeal, hI0, hCoprimeModulus, hCharNeOne⟩ :
       ∃ I : Ideal (𝓞 K), I ≠ ⊥ ∧ IsCoprime I c.modulus ∧ c.toFun I ≠ 1 := by
-    unfold HeckeCharacter.isPrincipal2 at hnp
+    unfold HeckeCharacter.IsPrincipalCharacter at hnp
     push Not at hnp
     exact hnp
   have hIdealMemNonZeroDivisors : witnessIdeal ∈ (Ideal (𝓞 K))⁰ := mem_nonZeroDivisors_of_ne_zero hI0

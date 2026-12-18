@@ -9,7 +9,7 @@ import P.PureShimura.D.DerivationsOnCoordinateFields
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.X
+namespace PureShimura2.ModelValuationsAndHeights.H.X
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -37,7 +37,7 @@ section
 variable {A A' κ : Type} {Y : Set A} {ω : A → κ → ℂ} {y : A} {B B' : ℝ} {k e e' Q Q' : ℕ} {a : A → ℂ} {t : Fin e → ℂ} {f : ℂ} {x : κ → ℂ}
 theorem subalgebra_member_of_surj {Y' : Set A'} {π : A' → A} {y : A'} (m : Set.MapsTo π Y' Y ∧ Set.SurjOn π Y' Y) (h : zeroLocus4 Y' (fun x => ω (π x)) y) :
     zeroLocus4 Y ω (π y) := ⟨m.1 h.1, fun R z _ u => let ⟨x, v, w⟩ := m.2 u; w ▸ h.2 R z x v⟩
-theorem subset_conjugate_locus (h : zeroLocus4 Y ω y) : Y ⊆ Siegel2.F.compare_of_coordinate_dependence Y ω AlgNumbers y := fun x u => ⟨u, by
+theorem subset_conjugate_locus (h : zeroLocus4 Y ω y) : Y ⊆ Siegel2.F.pointClosureOver Y ω AlgNumbers y := fun x u => ⟨u, by
   rintro _ ⟨k, P, -, c, rfl⟩ z
   obtain ⟨q, rfl⟩ := liftData7.lift AlgNumbers.toSubring P c
   exact (eval_map _ _ q).trans (h.2 q ((eval_map _ _ q).symm.trans z) x u)⟩
@@ -129,7 +129,7 @@ theorem mem_squareSite_of_bounded {d : ℂ} (h : IntegralBoundedRelation Y B k (
   let ⟨_, p, q, r, _⟩ := h
   inv_mul_cancel_left₀ n.1 f ▸ mul_mem (inv_mem (algebraic_mem_squareSite (queryKey n.2.1))) (mem_squareSite_of_poly_root (p.map _).ne_zero (fun m μ => queryKey ((q m).2 μ)) u (r y m))
 end
-variable {D : Datum2} {P P' : Vec2 D.n ℝ → Prop} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {σ : Type} {U : Vec2 D.n ℝ → σ → ℂ}
+variable {D : Datum2} {P P' : Vec2 D.n ℝ → Prop} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {σ : Type} {U : Vec2 D.n ℝ → σ → ℂ}
 def GenericProperty (D : Datum2) (P : Vec2 D.n ℝ → Prop) : Prop := ∃ (ι : Type) (_ : Countable ι) (F : ι → Vec2 D.n ℝ → ℂ), (∀ i, D.IsHolomorphicAtIdentity (F i)) ∧
   ∀ y ∈ D.X, (∀ i, F i y = 0 → ∀ x ∈ D.X, F i x = 0) → P y
 theorem GenericProperty.conj2 (h : GenericProperty D P) (h' : GenericProperty D P') : GenericProperty D fun y => P y ∧ P' y :=
@@ -143,11 +143,11 @@ theorem dominatesIterates_forall {ι : Type} [Countable ι] [Countable σ] {U : 
 theorem dominatesIterates_subalgebra [Countable σ] (h : ∀ o, D.IsHolomorphicAtIdentity (U · o)) : GenericProperty D (zeroLocus4 D.X U) :=
   let ⟨ι, c, F, a, b⟩ := dominatesIterates_forall (U := fun _ : Unit => U) fun _ => h; ⟨ι, c, F, a, fun y m u => b y m u ()⟩
 theorem GenericProperty.ex (c : complementDigitSum D β cd) (h : GenericProperty D P) : ∃ y, P y := let ⟨_, _, F, a, b⟩ := h; let ⟨y, m, u⟩ := c.modelPoint F a; ⟨y, b y m u⟩
-theorem shiftDerivation [Fintype σ] (hxBound3 : derivationExtends) (c : complementDigitSum D β cd) (h : ∀ o, D.IsHolomorphicAtIdentity (U · o)) {y} (v : zeroLocus4 D.X U y) (i) :
-    ∃ d : Derivation ℚ ℂ ℂ, ∀ o, d (U y o) = posDef_succ_smul_sub_of_form_le D (β i) (U · o) y := by
+theorem exists_derivation_apply_eq [Fintype σ] (hxBound3 : derivationExtends) (c : complementDigitSum D β cd) (h : ∀ o, D.IsHolomorphicAtIdentity (U · o)) {y} (v : zeroLocus4 D.X U y) (i) :
+    ∃ d : Derivation ℚ ℂ ℂ, ∀ o, d (U y o) = directionalDeriv D (β i) (U · o) y := by
   classical
   let φ : MvPolynomial σ AlgNumbers →+* ℂ := eval₂Hom AlgNumbers.subtype (U y)
-  let d : MvPolynomial σ AlgNumbers →+ ℂ := .mk' (fun P => ∑ o, φ (pderiv o P) * posDef_succ_smul_sub_of_form_le D (β i) (U · o) y) fun P Q => by
+  let d : MvPolynomial σ AlgNumbers →+ ℂ := .mk' (fun P => ∑ o, φ (pderiv o P) * directionalDeriv D (β i) (U · o) y) fun P Q => by
     simp only [map_add, add_mul, Finset.sum_add_distrib]
   have k : φ.rangeRestrict.toAddMonoidHom.ker ≤ d.ker := fun P z => by
     have := c.derivation_congr (f := fun x => eval (U x) (map AlgNumbers.subtype P)) (g := fun x => eval (U x) 0) (fun x m =>
@@ -166,4 +166,4 @@ theorem shiftDerivation [Fintype σ] (hxBound3 : derivationExtends) (c : complem
   show ∑ _, _ = _
   simp [pderiv_X, Pi.single_apply, apply_ite φ]
 
-end PureShimura2.hLtMulDivSucc.H.X
+end PureShimura2.ModelValuationsAndHeights.H.X

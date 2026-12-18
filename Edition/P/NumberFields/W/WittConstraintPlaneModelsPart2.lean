@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure ResidueClosureModel)
 
 theorem constraint_plane_model_of_filtration : constraintPlaneModelReduction := by
@@ -25,7 +25,7 @@ theorem constraint_plane_model_of_filtration : constraintPlaneModelReduction := 
   | c ω γ =>
     obtain ⟨i, hi⟩ := ha.2.1
     refine .inr (.inr ⟨ω, γ * P.N, ha.1, ⟨⟨(i, 0), (hDepthPos i).1⟩, hi⟩, ?_, rfl⟩)
-    rw [G.mapConstraint, (haSpec dep p W n ζ ξ κ l E hC d.exists_uniform_multiplier_of_lifts σ s).2.2.2 ω γ]
+    rw [G.mapConstraint, (haSpec dep p W n ζ ξ κ l E hC d.uniform σ s).2.2.2 ω γ]
     exact G.ScaleEvaluation.eval_weight_constraint d ⟨⟨(i, 0), (hDepthPos i).1⟩⟩ hA hN hΔ ω γ
 
 end ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison

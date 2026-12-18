@@ -18,21 +18,21 @@ open SchemeTransport
 variable {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ}
 
 private theorem tendsto_value_eq_zero_of_empty_rows {ρ κ : Type} [Fintype ρ] [IsEmpty ρ] [Fintype κ] {l : Filter (ℕ × ℕ)}
-    [l.NeBot] {φ : ℕ × ℕ → WeightedValuationBounds (SchemeVertex E)} {s : Scheme2 BinaryIndex ρ κ} {a : ℝ}
+    [l.NeBot] {φ : ℕ × ℕ → WeightedValuationBounds (SchemeVertex E)} {s : PathScheme BinaryIndex ρ κ} {a : ℝ}
     (h : Tendsto (fun p => normalizedSchemeValue (φ p) s I p.2 p.1) l (𝓝 a)) : a = 0 :=
   tendsto_nhds_unique h (by simp only [normalizedValue_eq_zero_of_isEmpty]; exact tendsto_const_nhds)
 
-private theorem transport_subgradient_of_empty_rows {ρ κ : Type} [Fintype ρ] [IsEmpty ρ] [Fintype κ] {s : Scheme2 BinaryIndex ρ κ}
+private theorem transport_subgradient_of_empty_rows {ρ κ : Type} [Fintype ρ] [IsEmpty ρ] [Fintype κ] {s : PathScheme BinaryIndex ρ κ}
     {J : Functional BinaryIndex} (hIndexJ : ∀ β, J (s.withShifts β) = J s) : IsTransport s.v 0 0 ∧ IsSubgradient J s 0 :=
   ⟨⟨fun _ _ => le_rfl, fun _ _ _ => rfl, isEmptyElim, fun _ => by simp⟩, fun β => by simp [hIndexJ]⟩
 
 private theorem BoundedValuationFamily.exists_shift_of_standard_local (Φ : BoundedValuationFamily F I E) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ]
-    [Fintype κ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
+    [Fintype κ] {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
     ∃ sh w, IsTransport s.v sh w ∧ IsSubgradient Φ.q s sh := by
   rcases isEmpty_or_nonempty ρ with hρ | hρ
   · exact ⟨0, 0, transport_subgradient_of_empty_rows fun β =>
       (tendsto_value_eq_zero_of_empty_rows (Φ.tendsto_score_q (isStandard_withShifts hs β))).trans (tendsto_value_eq_zero_of_empty_rows (Φ.tendsto_score_q hs)).symm⟩
-  have h : ∀ᶠ p in slope_one_ingredients, ∃ x : ℕ × _ × _,
+  have h : ∀ᶠ p in atTopCurryHyperfilter, ∃ x : ℕ × _ × _,
       NearOptimalSlice (Φ.Φ p) s I p.2 p.1 x.1 x.2.1 ∧ IsSliceTransport s.v x.2.1 x.2.2 :=
     (eventually_scale_and_size_bounds (I := I)).mono fun p hp => by
       obtain ⟨n, τ, h1, -⟩ := exists_nearOptimalSlice (Φ.Φ p) hs hp.2 (L := p.1) (by linarith [hp.1]) 0
@@ -45,21 +45,21 @@ private theorem BoundedValuationFamily.exists_shift_of_standard_local (Φ : Boun
   exact ⟨_, w, hw, hSum18⟩
 
 private theorem is_standard_sum2 {ρ κ ρ' κ' : Type} [DecidableEq ρ] [DecidableEq ρ']
-    {Q : PartitionPath BinaryIndex → Prop} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (hs : s.IsStandard Q)
-    (hs' : s'.IsStandard Q) : (s.sum2 s').IsStandard Q := by
+    {Q : PartitionPath BinaryIndex → Prop} {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} (hs : s.IsStandard Q)
+    (hs' : s'.IsStandard Q) : (s.directSum s').IsStandard Q := by
   refine ⟨fun i => ?_, fun j => ?_⟩
-  · cases i <;> simp [Scheme2.sum2, Scheme2.glue2, hs.1 _, hs'.1 _]
+  · cases i <;> simp [PathScheme.directSum, PathScheme.glueWith, hs.1 _, hs'.1 _]
   · rcases j with j | j
     · obtain ⟨i, hi⟩ := hs.2 j
-      exact ⟨.inl i, fun j' => by cases j' <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
+      exact ⟨.inl i, fun j' => by cases j' <;> simp [PathScheme.directSum, PathScheme.glueWith, hi]⟩
     · obtain ⟨i, hi⟩ := hs'.2 j
-      exact ⟨.inr i, fun j' => by cases j' <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
+      exact ⟨.inr i, fun j' => by cases j' <;> simp [PathScheme.directSum, PathScheme.glueWith, hi]⟩
 
 private theorem transport_left_mass_eq_card {ρ κ ρ' κ' : Type} [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ']
-    {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {sh w} (h : IsTransport (s.sum2 s').v sh w) :
+    {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} {sh w} (h : IsTransport (s.directSum s').v sh w) :
     ∑ i, sh (.inl i) = Fintype.card ρ := by
-  have h1 : ∀ j i, w (.inr j) (.inl i) = 0 := fun j i => h.supp _ _ (by simp [Scheme2.sum2, Scheme2.glue2])
-  have h2 : ∀ j i, w (.inl j) (.inr i) = 0 := fun j i => h.supp _ _ (by simp [Scheme2.sum2, Scheme2.glue2])
+  have h1 : ∀ j i, w (.inr j) (.inl i) = 0 := fun j i => h.supp _ _ (by simp [PathScheme.directSum, PathScheme.glueWith])
+  have h2 : ∀ j i, w (.inl j) (.inr i) = 0 := fun j i => h.supp _ _ (by simp [PathScheme.directSum, PathScheme.glueWith])
   simp_rw [← h.col, Fintype.sum_sum_type, h1, sum_const_zero, add_zero]
   rw [sum_comm]
   have h3 := fun j => h.row (.inl j)
@@ -67,14 +67,14 @@ private theorem transport_left_mass_eq_card {ρ κ ρ' κ' : Type} [Fintype ρ] 
   simp [h3]
 
 private theorem BoundedValuationFamily.q_add_card_mul_le_shift_left (Φ : BoundedValuationFamily F I E) {ρ κ ρ' κ' : Type} [Fintype ρ]
-    [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] {s : Scheme2 BinaryIndex ρ κ}
-    {s' : Scheme2 BinaryIndex ρ' κ'} (c : ℝ) (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E)) :
-    Φ.q (s.sum2 s') + Fintype.card ρ * c ≤ Φ.q ((s.withShifts fun i => s.β i + c).sum2 s') := by
+    [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] {s : PathScheme BinaryIndex ρ κ}
+    {s' : PathScheme BinaryIndex ρ' κ'} (c : ℝ) (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E)) :
+    Φ.q (s.directSum s') + Fintype.card ρ * c ≤ Φ.q ((s.withShifts fun i => s.β i + c).directSum s') := by
   obtain ⟨sh, w, hw, hSum18⟩ := Φ.exists_shift_of_standard_local (is_standard_sum2 hs hs')
-  have h : ∑ i, sh i * (Sum.elim (fun i => s.β i + c) s'.β i - (s.sum2 s').β i) =
+  have h : ∑ i, sh i * (Sum.elim (fun i => s.β i + c) s'.β i - (s.directSum s').β i) =
       Fintype.card ρ * c := by
     rw [Fintype.sum_sum_type, ← transport_left_mass_eq_card hw, sum_mul]
-    simp [Scheme2.sum2, Scheme2.glue2]
+    simp [PathScheme.directSum, PathScheme.glueWith]
   rw [← h]
   exact hSum18 _
 
@@ -82,7 +82,7 @@ theorem BoundedValuationFamily.q_shift_left (Φ : BoundedValuationFamily F I E) 
   intro ρ κ ρ' κ' _ _ _ _ _ _ ⟨v, x, β⟩ s' c hs hs'
   have h := Φ.q_add_card_mul_le_shift_left (s := ⟨v, x, fun i => β i + c⟩) (-c) hs hs'
   have := Φ.q_add_card_mul_le_shift_left c hs hs'
-  simp only [Scheme2.withShifts, add_neg_cancel_right] at h this ⊢
+  simp only [PathScheme.withShifts, add_neg_cancel_right] at h this ⊢
   linarith
 
 theorem BoundedValuationFamily.q_le_integrated_column_dimension (Φ : BoundedValuationFamily F I E) (Z : SchemeDimensionModel F) : IsBoundedAboveBy I E Φ.q (integratedColumnDimension Z.F) := by
@@ -136,10 +136,10 @@ theorem prime_valuation_smul_prime (p : ℕ × ℕ) (hp : 0 < p.1) {X : SchemeVe
   exact stabilized_cost_smul_prime hℓ (C.F.g_eq_half_support_integral _).le h (pairModel_property C hℓ _ le_rfl h) h0
 
 private theorem sum_diff_le_card_mul (Z : SchemeDimensionModel C.F) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ]
-    [Fintype κ] [Nonempty ρ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) {P : Finset ℕ}
+    [Fintype κ] [Nonempty ρ] {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) {P : Finset ℕ}
     (hP : ∀ ℓ ∈ P, ℓ.Prime) (ψ : ℕ → ℕ × ℕ → WeightedValuationBounds (SchemeVertex E))
     (hψ : ∀ ℓ (h : ℓ ∈ P), ψ ℓ = primeValuation C (hP ℓ h) E) :
-    ∃ K : ℝ, ∀ᶠ p in slope_one_ingredients, ∃ x : ℕ × _ × _,
+    ∃ K : ℝ, ∀ᶠ p in atTopCurryHyperfilter, ∃ x : ℕ × _ × _,
       (NearOptimalSlice (ofFlat C.F.toTensorValuation (schemeLabels E p.2 p.1)) s I p.2 p.1 x.1 x.2.1 ∧
         IsSliceTransport s.v x.2.1 x.2.2) ∧
       ∑ ℓ ∈ P, Real.log ℓ * (normalizedSchemeValue (ofFlat C.F.toTensorValuation (schemeLabels E p.2 p.1)) s I p.2 p.1 -
@@ -156,8 +156,8 @@ private theorem sum_diff_le_card_mul (Z : SchemeDimensionModel C.F) {ρ κ : Typ
   rfl
 
 theorem prime_score_eventually_bounded (Z : SchemeDimensionModel C.F) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
-    (s : Scheme2 BinaryIndex ρ κ) (hs : s.IsStandard (Local2 I E)) :
-    ∃ K : ℝ, ∀ᶠ p in slope_one_ingredients, |normalizedSchemeValue (primeValuation C hℓ E p) s I p.2 p.1| ≤ K := by
+    (s : PathScheme BinaryIndex ρ κ) (hs : s.IsStandard (Local2 I E)) :
+    ∃ K : ℝ, ∀ᶠ p in atTopCurryHyperfilter, |normalizedSchemeValue (primeValuation C hℓ E p) s I p.2 p.1| ≤ K := by
   rcases isEmpty_or_nonempty ρ with hρ | hρ
   · exact ⟨0, Eventually.of_forall fun p => by simp [normalizedValue_eq_zero_of_isEmpty]⟩
   obtain ⟨K, hK⟩ := sum_diff_le_card_mul C Z hs (P := {ℓ}) (fun _ h => mem_singleton.1 h ▸ hℓ)

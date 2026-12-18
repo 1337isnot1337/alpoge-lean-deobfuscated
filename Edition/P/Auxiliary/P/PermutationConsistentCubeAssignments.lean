@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs permutations cycling within fibers and proves that consistent local assignments
-correspond uniquely to auxiliary cube values, preserving weighted sums and products of
-shifted factors.
+Builds fiberwise cyclic permutations. When σ preserves variableLabel with invariants
+constant on fibers and ρ-invariants are constant on A, canonicalAssignment bijects u
+with IsConsistentAssignment, preserving sums and shifted factor products.
 -/
 
 module
@@ -39,15 +39,15 @@ lemma exists_fiberwise_cyclic_perm {Y Z : Type} [Fintype Y] (v : Y → Z) : ∃ 
   subst e
   exact h q
 
-abbrev boxTensor (C A Pl U : Type) := C × A ⊕ Option (Pl ⊕ U)
+abbrev AssignmentSite (C A Pl U : Type) := C × A ⊕ Option (Pl ⊕ U)
 
-namespace boxTensor
+namespace AssignmentSite
 variable {C A Pl U : Type} {T T' l : ℕ} (ε : BinaryVector T' × BinaryVector l ≃+ BinaryVector T) (arg : C → A → BinaryVector T × (Pl ⊕ U))
 
-def variableLabel : boxTensor C A Pl U → Option (Pl ⊕ U) := Sum.elim (fun p => some (arg p.1 p.2).2) id
-def agreeOff : boxTensor C A Pl U → BinaryVector T' := Sum.elim (fun p => (ε.symm (arg p.1 p.2).1).1) 0
-def liftArgumentPerm (ρ : Equiv.Perm A) : Equiv.Perm (boxTensor C A Pl U) := ((Equiv.refl C).prodCongr ρ).sumCongr (.refl _)
-def intStep : boxTensor C A Pl U × BinaryVector T' → Option A → Option (Option (Pl × BinaryVector T'))
+def variableLabel : AssignmentSite C A Pl U → Option (Pl ⊕ U) := Sum.elim (fun p => some (arg p.1 p.2).2) id
+def outerShift : AssignmentSite C A Pl U → BinaryVector T' := Sum.elim (fun p => (ε.symm (arg p.1 p.2).1).1) 0
+def liftArgumentPerm (ρ : Equiv.Perm A) : Equiv.Perm (AssignmentSite C A Pl U) := ((Equiv.refl C).prodCongr ρ).sumCongr (.refl _)
+def slotState : AssignmentSite C A Pl U × BinaryVector T' → Option A → Option (Option (Pl × BinaryVector T'))
   | (.inl _, _), _ => some none
   | (.inr (some (.inl o)), g), none => some (some (o, g))
   | (.inr (some (.inr _)), _), none => some none
@@ -55,61 +55,61 @@ def intStep : boxTensor C A Pl U × BinaryVector T' → Option A → Option (Opt
   | (.inr _, _), some _ => none
 
 lemma exists_unique_input_slot (o : Pl × BinaryVector T') :
-    ∃! p : (boxTensor C A Pl U × BinaryVector T') × Option A, intStep p.1 p.2 = some (some o) := by
+    ∃! p : (AssignmentSite C A Pl U × BinaryVector T') × Option A, slotState p.1 p.2 = some (some o) := by
   refine ⟨((.inr (some (.inl o.1)), o.2), none), rfl, ?_⟩
-  rintro ⟨⟨c | _ | p | p, g⟩, _ | i⟩ <;> simp [intStep]
+  rintro ⟨⟨c | _ | p | p, g⟩, _ | i⟩ <;> simp [slotState]
   rintro rfl
   simp
 
-variable (x : Pl × BinaryVector T' → LatticeExpression l)
-def dyadicScale (u : BinaryVector T → U → F) : Option (Pl ⊕ U) → BinaryVector T' → LatticeExpression l
+variable (x : Pl × BinaryVector T' → BinaryVectorFn l)
+def variableValue (u : BinaryVector T → U → F) : Option (Pl ⊕ U) → BinaryVector T' → BinaryVectorFn l
   | none, _ => 0
   | some (.inl o), g => x (o, g)
   | some (.inr j), g => fun q => u (ε (g, q)) j
-def shiftedVariableValue (u : BinaryVector T → U → F) (p : boxTensor C A Pl U) (g : BinaryVector T') :
-    LatticeExpression l := dyadicScale ε x u (variableLabel arg p) (g + agreeOff ε arg p)
-def packInputs (u : BinaryVector T → U → F) : boxTensor C A Pl U × BinaryVector T' → Option A → LatticeExpression l
+def shiftedVariableValue (u : BinaryVector T → U → F) (p : AssignmentSite C A Pl U) (g : BinaryVector T') :
+    BinaryVectorFn l := variableValue ε x u (variableLabel arg p) (g + outerShift ε arg p)
+def canonicalAssignment (u : BinaryVector T → U → F) : AssignmentSite C A Pl U × BinaryVector T' → Option A → BinaryVectorFn l
   | (p, g), none => shiftedVariableValue ε arg x u p g
   | (.inl c, g), some r => shiftedVariableValue ε arg x u (.inl (c.1, r)) g
   | (.inr _, _), some _ => 0
 
-structure Deduction2 (σ : Equiv.Perm (boxTensor C A Pl U)) (ρ : Equiv.Perm A) (a : boxTensor C A Pl U × BinaryVector T' →
-    Option A → LatticeExpression l) :
+structure IsConsistentAssignment (σ : Equiv.Perm (AssignmentSite C A Pl U)) (ρ : Equiv.Perm A) (a : AssignmentSite C A Pl U × BinaryVector T' →
+    Option A → BinaryVectorFn l) :
     Prop where
-  sat : ∀ v i, IsSaturated2 x (intStep v i) (a v i)
+  sat : ∀ v i, MatchesOption x (slotState v i) (a v i)
   own : ∀ c t g, a (.inl (c, t), g) (some t) = a (.inl (c, t), g) none
-  var : ∀ p g, a (p, g) none = a (σ p, g + (agreeOff ε arg p - agreeOff ε arg (σ p))) none
+  var : ∀ p g, a (p, g) none = a (σ p, g + (outerShift ε arg p - outerShift ε arg (σ p))) none
   fac : ∀ p g r, a (p, g) (some r) = a (liftArgumentPerm ρ p, g) (some r)
 
-variable {σ : Equiv.Perm (boxTensor C A Pl U)} {ρ : Equiv.Perm A}
-lemma canonical_assignment_injective : (packInputs ε arg x).Injective := fun u u' e => by
+variable {σ : Equiv.Perm (AssignmentSite C A Pl U)} {ρ : Equiv.Perm A}
+lemma canonical_assignment_injective : (canonicalAssignment ε arg x).Injective := fun u u' e => by
   ext G j
-  simpa [packInputs, shiftedVariableValue, dyadicScale, variableLabel, agreeOff] using congrFun₃ e (.inr (some (.inr j)),
+  simpa [canonicalAssignment, shiftedVariableValue, variableValue, variableLabel, outerShift] using congrFun₃ e (.inr (some (.inr j)),
       (ε.symm G).1) none (ε.symm G).2
 
 lemma canonical_assignment_consistent (s1 : ∀ p, variableLabel arg (σ p) = variableLabel arg p) (u : BinaryVector T →
-    U → F) : Deduction2 ε arg x σ ρ (packInputs ε arg x u) where
-  sat := by rintro ⟨c | _ | p | p, g⟩ (_ | i) <;> simp [intStep, IsSaturated2, packInputs, shiftedVariableValue,
-      dyadicScale, variableLabel, agreeOff]
+    U → F) : IsConsistentAssignment ε arg x σ ρ (canonicalAssignment ε arg x u) where
+  sat := by rintro ⟨c | _ | p | p, g⟩ (_ | i) <;> simp [slotState, MatchesOption, canonicalAssignment, shiftedVariableValue,
+      variableValue, variableLabel, outerShift]
   own c t g := rfl
-  var p g := by simp only [packInputs, shiftedVariableValue, s1, add_assoc, sub_add_cancel]
+  var p g := by simp only [canonicalAssignment, shiftedVariableValue, s1, add_assoc, sub_add_cancel]
   fac := by rintro (c | c) g r <;> rfl
 
 variable {ε arg x} in
-lemma Deduction2.eq_canonical_assignment {a} (h : Deduction2 ε arg x σ ρ a)
-    (s2 : ∀ (β : Type) (w : boxTensor C A Pl U → β), (∀ p, w p = w (σ p)) → ∀ p q, variableLabel arg q = variableLabel arg p → w p = w q)
+lemma IsConsistentAssignment.eq_canonical_assignment {a} (h : IsConsistentAssignment ε arg x σ ρ a)
+    (s2 : ∀ (β : Type) (w : AssignmentSite C A Pl U → β), (∀ p, w p = w (σ p)) → ∀ p q, variableLabel arg q = variableLabel arg p → w p = w q)
     (r2 : ∀ (β : Type) (w : A → β), (∀ t, w t = w (ρ t)) → ∀ t t', w t = w t') :
-    a = packInputs ε arg x fun G j => a (.inr (some (.inr j)), (ε.symm G).1) none (ε.symm G).2 := by
+    a = canonicalAssignment ε arg x fun G j => a (.inr (some (.inr j)), (ε.symm G).1) none (ε.symm G).2 := by
   generalize hu : (fun G j => a (.inr (some (.inr j)), (ε.symm G).1) none (ε.symm G).2) = u
-  have k : ∀ p g, a (p, g) none = boxTensor.shiftedVariableValue ε arg x u p g := fun p g => by
-    have e1 := s2 _ (fun q => a (q, g + agreeOff ε arg p - agreeOff ε arg q) none)
+  have k : ∀ p g, a (p, g) none = AssignmentSite.shiftedVariableValue ε arg x u p g := fun p g => by
+    have e1 := s2 _ (fun q => a (q, g + outerShift ε arg p - outerShift ε arg q) none)
       (fun q => by rw [h.var]; congr 2; abel) p (.inr (variableLabel arg p)) rfl
-    simp only [add_sub_cancel_right, show agreeOff ε arg (.inr (variableLabel arg p)) = 0 from rfl, sub_zero] at e1
-    have e2 := h.sat (.inr (variableLabel arg p), g + agreeOff ε arg p) none
-    rw [e1, boxTensor.shiftedVariableValue]
+    simp only [add_sub_cancel_right, show outerShift ε arg (.inr (variableLabel arg p)) = 0 from rfl, sub_zero] at e1
+    have e2 := h.sat (.inr (variableLabel arg p), g + outerShift ε arg p) none
+    rw [e1, AssignmentSite.shiftedVariableValue]
     generalize variableLabel arg p = v at e2 ⊢
     rcases v with _ | o | j
-    exacts [e2, e2, by ext q; simp [dyadicScale, ← hu]]
+    exacts [e2, e2, by ext q; simp [variableValue, ← hu]]
   ext1 ⟨p, g⟩
   ext1 i
   rcases i with _ | r
@@ -121,16 +121,16 @@ lemma Deduction2.eq_canonical_assignment {a} (h : Deduction2 ε arg x σ ρ a)
 
 variable [Fintype C] [Fintype A] [Fintype Pl] [Fintype U]
 lemma sum_identify_eq (s1 : ∀ p, variableLabel arg (σ p) = variableLabel arg p)
-    (s2 : ∀ (β : Type) (w : boxTensor C A Pl U → β), (∀ p, w p = w (σ p)) → ∀ p q, variableLabel arg q = variableLabel arg p → w p = w q)
+    (s2 : ∀ (β : Type) (w : AssignmentSite C A Pl U → β), (∀ p, w p = w (σ p)) → ∀ p q, variableLabel arg q = variableLabel arg p → w p = w q)
     (r2 : ∀ (β : Type) (w : A → β), (∀ t, w t = w (ρ t)) → ∀ t t', w t = w t')
-    (Φ : (boxTensor C A Pl U × BinaryVector T' → Option A → LatticeExpression l) → LaurentPoly) :
-    ∑ u, Φ (packInputs ε arg x u) = ∑ a, indicator2 (Deduction2 ε arg x σ ρ a) * Φ a :=
+    (Φ : (AssignmentSite C A Pl U × BinaryVector T' → Option A → BinaryVectorFn l) → LaurentPoly) :
+    ∑ u, Φ (canonicalAssignment ε arg x u) = ∑ a, indicator2 (IsConsistentAssignment ε arg x σ ρ a) * Φ a :=
   Fintype.sum_of_injective _ (canonical_assignment_injective ε arg x) _ _
     (fun a ha => by rw [bool_indicator_of_false fun h => ha ⟨_, (h.eq_canonical_assignment s2 r2).symm⟩, zero_mul])
     fun u => by rw [bool_indicator_of_true (canonical_assignment_consistent ε arg x s1 u), one_mul]
 
 lemma prod_shifted_factors_eq (φ : C → (A → F) → LaurentPoly) (t₀ : A) (u : BinaryVector T → U → F) :
-    ∏ g, ∏ c, ∏ q, φ c (fun r => packInputs ε arg x u (.inl (c, t₀), g) (some r) (q + (ε.symm (arg c r).1).2)) =
+    ∏ g, ∏ c, ∏ q, φ c (fun r => canonicalAssignment ε arg x u (.inl (c, t₀), g) (some r) (q + (ε.symm (arg c r).1).2)) =
       ∏ G, ∏ c, φ c fun r => Sum.elim (fun o => x (o, (ε.symm (G + (arg c r).1)).1) (ε.symm (G + (arg c r).1)).2)
         (u (G + (arg c r).1)) (arg c r).2 := by
   rw [← ε.toEquiv.prod_comp, Fintype.prod_prod_type]
@@ -138,8 +138,8 @@ lemma prod_shifted_factors_eq (φ : C → (A → F) → LaurentPoly) (t₀ : A) 
   refine prod_congr rfl fun q _ => prod_congr rfl fun c _ => congrArg _ (funext fun r => ?_)
   have : ε (g + (ε.symm (arg c r).1).1, q + (ε.symm (arg c r).1).2) = ε (g, q) + (arg c r).1 := by
     rw [← Prod.mk_add_mk, map_add, ε.apply_symm_apply]
-  rcases e : (arg c r).2 with o | o <;> simp [packInputs, shiftedVariableValue, dyadicScale, variableLabel, agreeOff, e, this]
+  rcases e : (arg c r).2 with o | o <;> simp [canonicalAssignment, shiftedVariableValue, variableValue, variableLabel, outerShift, e, this]
 
-end boxTensor
+end AssignmentSite
 end
 end AuxiliaryTheory.SignedSumProduct.DecodeBudget

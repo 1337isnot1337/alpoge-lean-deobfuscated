@@ -13,8 +13,8 @@ open Matrix Siegel2
 variable {g r M : ℕ}
 
 theorem isWeightCompatible_iff_wt {𝔲 : Sub r} {β β' : PreservesUpper g r M →₀ ℕ} : IsWeightCompatible 𝔲 β β' ↔ ∑ j, β j = ∑ j, β' j ∧
-    ∀ S ∈ 𝔲, ∑ j, ((β j : ℚ) - β' j) * j.1.elim 0 (mul_le_shifted_ack_pow S) = 0 := by
-  have q : ∀ (S : Matrix (Fin r) (Fin r) ℚ) (o : Option (weights5 r)), mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion o = o.elim 0 (mul_le_shifted_ack_pow S) := fun S o => by
+    ∀ S ∈ 𝔲, ∑ j, ((β j : ℚ) - β' j) * j.1.elim 0 (pairIndicatorQuadraticValue S) = 0 := by
+  have q : ∀ (S : Matrix (Fin r) (Fin r) ℚ) (o : Option (weights5 r)), pairIndicator o ⬝ᵥ S *ᵥ pairIndicator o = o.elim 0 (pairIndicatorQuadraticValue S) := fun S o => by
     cases o
     exacts [zero_dotProduct _, rfl]
   rw [IsWeightCompatible, Finsupp.degree_eq_sum, Finsupp.degree_eq_sum]
@@ -39,7 +39,7 @@ theorem weight_compatibility_holds : ThetaMonomialRationality := by
   obtain ⟨b, hb⟩ := h3 n (by simp)
   have hDecompBound : ∀ (β : PreservesUpper g r M →₀ ℕ) (a : Fin m → Fin D.n), β + γ = ∑ l, D.α (a l) →
       (∏ j, MixedShimura2.co M T j ^ β j) * ∏ j, MixedShimura2.co M T j ^ γ j = ∏ l, D.θ T (a l) := fun β a h => by
-    simp only [AsympMonotone.θ, degree_le_of_bounded_shear, fun β : PreservesUpper g r M →₀ ℕ => Finsupp.prod_fintype β (fun k e => MixedShimura2.co M T k ^ e) fun _ => pow_zero _]
+    simp only [AsympMonotone.θ, monomialMap, fun β : PreservesUpper g r M →₀ ℕ => Finsupp.prod_fintype β (fun k e => MixedShimura2.co M T k ^ e) fun _ => pow_zero _]
     rw [Finset.prod_comm, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [← pow_add, Finset.prod_pow_eq_pow_sum, ← Finsupp.add_apply, h, Finsupp.coe_finsetSum, Finset.sum_apply]

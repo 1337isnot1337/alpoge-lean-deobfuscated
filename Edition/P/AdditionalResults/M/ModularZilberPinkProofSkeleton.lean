@@ -33,8 +33,8 @@ structure Base : Prop where
   horizontalPoints : DerivationTrDegBound
   p1 : hMulBound6
   p2 : BinaryPolynomial2
-  hStep16 : hErrorNonneg2
-  transpose_mul_killingForm_comm : hProductNonneg2
+  hStep16 : MovingInertiaPrimeIdealLogBound
+  transpose_mul_killingForm_comm : MovingInertiaRationalPrimeLogBound
   hBaseInput13 : hKRate
   hRespectsZero : TorusUnlikelyIntersections.eisensteinAnalyticity
   hAdjoint : TorusUnlikelyIntersections.ramanujanIdentities
@@ -71,12 +71,12 @@ def bracket_h_e_self {a n : ℕ} (x : ℕ → Fin a → AlgNumbers) (y : ℕ →
 
 def DefectBoundInDimension (a n : ℕ) : Prop :=
   ∀ (x : ℕ → Fin a → AlgNumbers) (y : ℕ → Fin n → AlgNumbers), (∀ m, arithmeticSubgroup (y m)) → eventualCmLattice (fun m => hcLe2 (x m)) = ⊥ →
-    eventualRelationLattice y = ⊥ → ∀ᶠ m in hyp, latticeRank (relationLattice (hcLe2 (x m))) + latticeRank (logBalancedWordCount (y m)) ≤ total_degree_aeval_le_sq ℚ (intStep (prob x y))
+    eventualRelationLattice y = ⊥ → ∀ᶠ m in hyp, latticeRank (relationLattice (hcLe2 (x m))) + latticeRank (logBalancedWordCount (y m)) ≤ rangeTrDeg ℚ (intStep (prob x y))
 
 def StrictDefectCondition {a n : ℕ} (x : ℕ → Fin a → AlgNumbers) (y : ℕ → Fin n → AlgNumbers) : Prop :=
   ∀ (T : Finset (Fin a)) (k : ℕ) (b : Fin k → Fin n → ℤ), (T ≠ Finset.univ ∨ k < n) →
-    LinearIndependent ℤ b → ∀ᶠ m in hyp, total_degree_aeval_le_sq ℚ (intStep (prob x y)) + T.card + k <
-      total_degree_aeval_le_sq ℚ (intStep (prob (fun m (i : T) => x m i) fun m => scale2 b (y m))) + latticeRank (coordinateLattice2 T ⊔ relationLattice (hcLe2 (x m))) +
+    LinearIndependent ℤ b → ∀ᶠ m in hyp, rangeTrDeg ℚ (intStep (prob x y)) + T.card + k <
+      rangeTrDeg ℚ (intStep (prob (fun m (i : T) => x m i) fun m => scale2 b (y m))) + latticeRank (coordinateLattice2 T ⊔ relationLattice (hcLe2 (x m))) +
         latticeRank (Submodule.span ℤ (Set.range b) ⊔ logBalancedWordCount (y m))
 
 def IsMinimalCounterexample {a n : ℕ} (x : ℕ → Fin a → AlgNumbers) (y : ℕ → Fin n → AlgNumbers) : Prop :=
@@ -122,13 +122,13 @@ def ModularTransformationAxioms : Prop :=
     [Fintype κ] [Fintype π] (p : π → E) (P : ι → E) (c : κ → E),
     (∀ l, c l ∈ IntermediateField.adjoin ℚ (Set.range P)) →
     (∀ l, IsAlgebraic (IntermediateField.adjoin C (Set.range p)) (c l)) →
-      total_degree_aeval_le_sq C (Sum.elim p P) + total_degree_aeval_le_sq ℚ c ≤ total_degree_aeval_le_sq C p + total_degree_aeval_le_sq ℚ P) ∧
+      rangeTrDeg C (Sum.elim p P) + rangeTrDeg ℚ c ≤ rangeTrDeg C p + rangeTrDeg ℚ P) ∧
   ∀ (E E' α ι τ κ : Type) [Field E] [Field E'] [CharZero E] [CharZero E'] [Fintype α] [Fintype ι]
     [Fintype τ] [Fintype κ] (x : α → E) (y : ι → E) (x' : α → E') (y' : ι → E') (f : τ → α)
     (b : κ → ι → ℤ), arithmeticSubgroup y → arithmeticSubgroup y' → (∀ G : MvPolynomial (α ⊕ ι) ℤ,
       MvPolynomial.aeval (Sum.elim x y) G = 0 ↔ MvPolynomial.aeval (Sum.elim x' y') G = 0) →
-      total_degree_aeval_le_sq ℚ (Sum.elim (x ∘ f) (scale2 b y)) = total_degree_aeval_le_sq ℚ (Sum.elim (x' ∘ f) (scale2 b y')) ∧
-        total_degree_aeval_le_sq ℚ (Sum.elim x y) = total_degree_aeval_le_sq ℚ (Sum.elim x' y')
+      rangeTrDeg ℚ (Sum.elim (x ∘ f) (scale2 b y)) = rangeTrDeg ℚ (Sum.elim (x' ∘ f) (scale2 b y')) ∧
+        rangeTrDeg ℚ (Sum.elim x y) = rangeTrDeg ℚ (Sum.elim x' y')
 
 def ModularHeightBounds : Prop :=
   (ExistsUniformConstants → ∃ j : ℕ, ∀ (ι : Type) [Fintype ι] (P : ι → AlgNumbers) (i k : ι),
@@ -152,7 +152,7 @@ def DifferentialModularAxSchanuel : Prop :=
         D (R i) = D (t i) * (6 * (P i * R i - Q i ^ 2))) → arithmeticSubgroup η →
       (∀ lam : L → C, (∑ l, lam l • c l) ∈ latticeSpan C (constantRelationLattice C η) → lam = 0) →
       (∀ l, D (w l) = ∑ i, c l i • (D (η i) / η i)) → (Nonempty τ ∨ ∃ i, D (η i) ≠ 0) →
-      Fintype.card τ + Fintype.card L + 1 ≤ total_degree_aeval_le_sq C (Sum.elim t w) + total_degree_aeval_le_sq C (Sum.elim (ModularFiniteness.jInvariantFromQR Q R) η) ∨
+      Fintype.card τ + Fintype.card L + 1 ≤ rangeTrDeg C (Sum.elim t w) + rangeTrDeg C (Sum.elim (ModularFiniteness.jInvariantFromQR Q R) η) ∨
         ∃ i k : τ, i ≠ k ∧ ModularFiniteness.growthRate C ({t i, t k} : Set F) ≤ 1 ∧
           ModularFiniteness.growthRate C ({ModularFiniteness.jInvariantFromQR Q R i, ModularFiniteness.jInvariantFromQR Q R k} : Set F) ≤ 1
 
@@ -191,7 +191,7 @@ def nonconstantRatioHasCurve : Prop :=
 
 def LatticeDegreeInequality : Prop :=
   ∀ (α ι : Type) [Fintype α] [Fintype ι] (ξ : ℕ → α → ℂ) (η : ℕ → ι → ℂ), (∀ m, arithmeticSubgroup (η m)) →
-    ∀ᶠ m in hyp, latticeRank (algebraicModularLattice (ξ m)) + latticeRank (constantRelationLattice AlgNumbers (η m)) + total_degree_aeval_le_sq AlgNumbers (prob ξ η m) ≤
+    ∀ᶠ m in hyp, latticeRank (algebraicModularLattice (ξ m)) + latticeRank (constantRelationLattice AlgNumbers (η m)) + rangeTrDeg AlgNumbers (prob ξ η m) ≤
       latticeRank (eventualAlgebraicLattice ξ) + latticeRank (eventualConstantRelationLattice AlgNumbers η) + germTrDeg2 AlgNumbers (prob ξ η)
 
 def DifferentialAxStep : Prop := Base → DifferentialModularAxSchanuel
@@ -202,7 +202,7 @@ def GenericSpecializationStep2 : Prop := Base → hNPos4 → ModularRelationAxio
 def hSqLeCube : Prop :=
   ∀ (a n : ℕ) (x : ℕ → Fin a → AlgNumbers) (y : ℕ → Fin n → AlgNumbers), (∀ a' n', a' + n' < a + n → DefectBoundInDimension a' n') →
     (∀ m, arithmeticSubgroup (y m)) → eventualCmLattice (fun m => hcLe2 (x m)) = ⊥ → eventualRelationLattice y = ⊥ →
-    (∀ᶠ m in hyp, total_degree_aeval_le_sq ℚ (intStep (prob x y)) < latticeRank (relationLattice (hcLe2 (x m))) + latticeRank (logBalancedWordCount (y m))) → IsMinimalCounterexample x y
+    (∀ᶠ m in hyp, rangeTrDeg ℚ (intStep (prob x y)) < latticeRank (relationLattice (hcLe2 (x m))) + latticeRank (logBalancedWordCount (y m))) → IsMinimalCounterexample x y
 
 def ConjugationEstimates : Prop :=
   ∀ (a n : ℕ) (x : ℕ → Fin a → AlgNumbers) (y : ℕ → Fin n → AlgNumbers), IsMinimalCounterexample x y →
@@ -233,9 +233,9 @@ def IsAtypicalPairing {a c : ℕ} (pp : Fin c → Fin a × Fin a) (T : Finset (F
 open Classical in
 def IsSpecialApproximant {a n : ℕ} (x : Fin a → AlgNumbers) (y : Fin n → AlgNumbers) (ξ : Fin a → ℂ) (η : Fin n → ℂ) : Prop :=
   (∀ G : MvPolynomial (Fin a ⊕ Fin n) AlgNumbers, MvPolynomial.aeval (Sum.elim ξ η) G = 0 →
-    MvPolynomial.aeval (Sum.elim x y) G = 0) ∧ 0 < total_degree_aeval_le_sq AlgNumbers (Sum.elim ξ η) ∧
+    MvPolynomial.aeval (Sum.elim x y) G = 0) ∧ 0 < rangeTrDeg AlgNumbers (Sum.elim ξ η) ∧
   latticeRank (coordinateLattice2 (Finset.univ.filter fun i => IsAlgebraic ℚ (ξ i)) ⊔ relationLattice (hcLe2 x)) + latticeRank (constantRelationLattice AlgNumbers η ⊔ logBalancedWordCount y) ≤
-    latticeRank (algebraicModularLattice ξ) + latticeRank (constantRelationLattice AlgNumbers η) + total_degree_aeval_le_sq AlgNumbers (Sum.elim ξ η)
+    latticeRank (algebraicModularLattice ξ) + latticeRank (constantRelationLattice AlgNumbers η) + rangeTrDeg AlgNumbers (Sum.elim ξ η)
 
 def hTwoLeC : Prop :=
   ∀ (a n c c' : ℕ) (pp : Fin c → Fin a × Fin a) (T : Finset (Fin a))
@@ -395,13 +395,13 @@ theorem frame_comparison (u0 : UniformConstantsImplication) (m1 : hSqLeCube) (fi
 def DefectInequality : Prop :=
   ∀ (α ι : Type) [Fintype α] [Fintype ι] (x : ℕ → α → AlgNumbers) (y : ℕ → ι → AlgNumbers), (∀ m, arithmeticSubgroup (y m)) →
     ∀ᶠ m in hyp, latticeRank (relationLattice (hcLe2 (x m))) + latticeRank (logBalancedWordCount (y m)) ≤
-      latticeRank (eventualCmLattice fun m => hcLe2 (x m)) + latticeRank (eventualRelationLattice y) + total_degree_aeval_le_sq ℚ (intStep (prob x y))
+      latticeRank (eventualCmLattice fun m => hcLe2 (x m)) + latticeRank (eventualRelationLattice y) + rangeTrDeg ℚ (intStep (prob x y))
 
 def DefectWithIndependentParams : Prop :=
   ∀ (α ι κ : Type) [Fintype α] [Fintype ι] [Fintype κ] (x : ℕ → α → ℂ) (y : ℕ → ι → ℂ) (T : ℕ → κ → ℂ),
     (∀ m, arithmeticSubgroup (y m)) → (∀ᶠ m in hyp, AlgebraicIndependent ℚ (T m)) → ∀ᶠ m in hyp,
       latticeRank (relationLattice (x m)) + latticeRank (logBalancedWordCount (y m)) + Fintype.card κ ≤
-        latticeRank (eventualCmLattice x) + latticeRank (eventualRelationLattice y) + total_degree_aeval_le_sq ℚ (Sum.elim (intStep (prob x y)) (intStep T))
+        latticeRank (eventualCmLattice x) + latticeRank (eventualRelationLattice y) + rangeTrDeg ℚ (Sum.elim (intStep (prob x y)) (intStep T))
 
 def hOneLe11 : Prop :=
   ∀ (a n : ℕ) (q : Ideal (MvPolynomial (Fin (a + n)) ℂ)), Sub a n q → ∀ P ∈ complexZeroLocus q,

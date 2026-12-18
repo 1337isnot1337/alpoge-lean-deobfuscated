@@ -15,7 +15,7 @@ variable (F : Type) [Field F] [NumberField F]
 
 abbrev EuclideanMixedPair := WithLp 2 (euclidean.mixedSpace F × euclidean.mixedSpace F)
 
-def shearMatrix (x : mixedSpace F) (ε : ℝ) : F × F →+ EuclideanMixedPair F where
+def shearedMixedEmbedding (x : mixedSpace F) (ε : ℝ) : F × F →+ EuclideanMixedPair F where
   toFun p := WithLp.toLp 2 ((euclidean.toMixed F).symm (ε • mixedEmbedding F p.1),
     (euclidean.toMixed F).symm (ε⁻¹ • (mixedEmbedding F p.2 + x * mixedEmbedding F p.1)))
   map_zero' := by simp
@@ -88,8 +88,8 @@ private theorem component_norms_le_pair_norm (u v : euclidean.mixedSpace F) :
 
 theorem scaled_place_max_le_shear_norm (x : mixedSpace F) {ε : ℝ} (hε : 0 < ε) (a b : F) (w : InfinitePlace F) :
     max (ε * w a) (normAtPlace w (mixedEmbedding F b + x * mixedEmbedding F a) / ε) ≤
-        ‖shearMatrix F x ε (a, b)‖ := by
-  simp only [shearMatrix, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
+        ‖shearedMixedEmbedding F x ε (a, b)‖ := by
+  simp only [shearedMixedEmbedding, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
   refine max_le ?_ ?_
   · calc ε * w a = normAtPlace w (ε • mixedEmbedding F a) := by
           rw [normAtPlace_smul, normAtPlace_apply, abs_of_pos hε]
@@ -113,11 +113,11 @@ private theorem pair_norm_le_of_component_bounds {u v u' v' : euclidean.mixedSpa
   exact add_le_add (pow_le_pow_left₀ (norm_nonneg _) hu 2) (pow_le_pow_left₀ (norm_nonneg _) hWitness 2)
 
 theorem shear_norm_mul_le_house (x : mixedSpace F) (ε : ℝ) (c a b : F) :
-    ‖shearMatrix F x ε (c * a, c * b)‖ ≤ house c * ‖shearMatrix F x ε (a, b)‖ := by
+    ‖shearedMixedEmbedding F x ε (c * a, c * b)‖ ≤ house c * ‖shearedMixedEmbedding F x ε (a, b)‖ := by
   have hc : ∀ w, normAtPlace w (mixedEmbedding F c) ≤ house c := fun w => by
     rw [normAtPlace_apply, ← w.norm_embedding_eq]
     exact norm_embedding_le_house c _
-  simp only [shearMatrix, AddMonoidHom.coe_mk, ZeroHom.coe_mk, map_mul]
+  simp only [shearedMixedEmbedding, AddMonoidHom.coe_mk, ZeroHom.coe_mk, map_mul]
   refine pair_norm_le_of_component_bounds (house_nonneg c) ?_ ?_
   · rw [← mul_smul_comm]
     exact mixed_mul_norm_le_of_place_bounds _ _ (house_nonneg c) hc

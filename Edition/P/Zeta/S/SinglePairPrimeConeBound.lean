@@ -42,7 +42,7 @@ theorem singlePair_prime_gram_le_cone_add_err (hS : BandApproximantExists) (c₁
       sc.ω.ForMostGoodPrimes (1 / 4) fun P =>
         ∀ E : σ → SampleDomain → ZMod ((P : ℕ) ^ sc.n), Uniform2 (fun ω α => E α ω) →
           (∀ α, prob (fun ω => E α ω ≠ project2 _ (lift2 fun o => liftAdd (B' o) (Z o) α) ω) ≤ sc.τ) →
-          pairing2 (w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+          pairing2 (w.A.restrictValue P ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
           (fun o => liftAdd (B' o) (Z o)))) (partitionValue (w.A.res P) B') ≤
             pairing2 (coneSum Finset.univ fun α => w.cone2 P sc.n (bandUnionProfile g m l L) (E α)) (partitionValue (w.A.res P) B') +
               ((sc.T ^ c₁)⁻¹ + 40 / σ') * √(∑ α, Real.log (Q α)) := by
@@ -84,11 +84,11 @@ theorem singlePair_prime_gram_le_cone_add_err (hS : BandApproximantExists) (c₁
     rw [Int.cast_sub, sub_eq_zero] at h
     simpa using h
   have hStValid : ∀ α, IsDecreasingProfile sc.n (st α) := fun α => is_decreasing_profile_mono (hCS.toBoundedStep α) hCS.depth
-  obtain ⟨auxFamily, hWitnessSpec2⟩ := evaluation_eq_projective_specialization w P h7 e hStValid hCS.importedPlaneHeightTheorem ν σ' s hENondeg
+  obtain ⟨auxFamily, hWitnessSpec2⟩ := evaluation_eq_projective_specialization w P h7 e hStValid hCS.interlacedProfile ν σ' s hENondeg
   have hd := hP1 E hApproximationData hNuCastInjective hsK _ auxFamily
   rw [hWitnessSpec2] at hd
   have hBPrimeLocal : Loc B' := (Uniform2.toPaired hNondegPair11).1
-  set X := w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+  set X := w.A.restrictValue P ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
     (fun o => liftAdd (B' o) (Z o))) with hX
   set y := hError w P h7 sc.n e st σ' E with hy
   set Y := (((k : ℝ≥0) * σ')⁻¹ • (w.core P).shiftIncrement (fibreInterp (P : ℕ) (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices P ν) y
@@ -117,7 +117,7 @@ theorem singlePair_prime_gram_le_cone_add_err (hS : BandApproximantExists) (c₁
       Set.indicator_of_mem hmem _
     simp only [bandUnionProfile, glue2, hjm, ↓reduceIte, hind]
     exact hCS.le_one α j μ
-  have hfr := interp_branch_le_gram_bound (w.sys P h7) w.uniform_zilber_pink_of_reduction e hStValid hCS.importedPlaneHeightTheorem hConfigValid hle hsupp ν hk hinj σ' hσ hSigmaLeLo hHiLe4 s
+  have hfr := interp_branch_le_gram_bound (w.sys P h7) w.uniform_zilber_pink_of_reduction e hStValid hCS.interlacedProfile hConfigValid hle hsupp ν hk hinj σ' hσ hSigmaLeLo hHiLe4 s
     (E := fun ω α => E α ω) hENondeg hBPrimeLocal
   have hCoreEvalEq : (w.core P).shiftIncrement (coneSum2 (w.sys P h7) sc.n (fun _ => bandUnionProfile g m l L) fun ω α => E α ω) =
       coneSum Finset.univ fun α => w.cone2 P sc.n (bandUnionProfile g m l L) (E α) := by

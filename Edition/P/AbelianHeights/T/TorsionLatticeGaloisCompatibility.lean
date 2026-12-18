@@ -1,7 +1,7 @@
 /- Reading edition
-Develops closure properties of scaled period lattice membership under addition,
-divisibility, negation and scaling, then shows balanced torsion parametrizations commute
-with Galois automorphisms matched through theta-function label symmetry.
+Use addition, divisibility and scaling of periods to compare the Galois actions
+on balanced torsion parametrizations. Embed the abelian variety’s function
+field into the fixed field so that its image generates that field over ℚ̄.
 -/
 
 module
@@ -139,7 +139,7 @@ end AbelianFunctionFieldInFixedField
 
 open AbelianFunctionFieldInFixedField in
 public theorem torsion_galois_compat_holds : thetaModelAssemblyStep := by
-  intro hGalois hPointBounds hLocal hRepr hStep35 hFixed hPAux hMain
+  intro hGalois hPointBounds hLinearMapSymm hRepr hStep35 hFixed hPAux hMain
   intro _ g M hM τ hEven hAlg E _ _ x hx Θ K _ _ A a m u G F _ _ j hT hU hmM hG hGHyp
   obtain ⟨hThetaNeM, hPropIff, hBound, -⟩ := hPointBounds g M hM τ hEven hAlg
   obtain ⟨hThetaNe6, hPropIffFour, -⟩ := hPointBounds g 4 (by norm_num) τ ⟨2, rfl⟩ hAlg
@@ -152,7 +152,7 @@ public theorem torsion_galois_compat_holds : thetaModelAssemblyStep := by
       { toFun := fun v => v false + v true
         map_add' := fun v v' => by simp only [Pi.add_apply]; abel
         map_smul' := fun c v => by simp only [Pi.smul_apply, smul_add, RingHom.id_apply] }
-    exact hLocal g M hM τ hEven hAlg g M τ Bool T hM hEven hAlg
+    exact hLinearMapSymm g M hM τ hEven hAlg g M τ Bool T hM hEven hAlg
       (fun v hWitness => lattice_add (hWitness false) (hWitness true)) σ (fun b => bif b then z₂ else z₁)
       (fun b => bif b then w₂ else w₁) (fun b => by cases b; exacts [h₁, h₂])
   have hScaleFour : ∀ σ z w, HasLabelSymmetry τ M σ z w → HasLabelSymmetry τ 4 σ ((4 : ℂ) • z) ((4 : ℂ) • w) := by
@@ -161,7 +161,7 @@ public theorem torsion_galois_compat_holds : thetaModelAssemblyStep := by
       { toFun := fun v => (4 : ℂ) • v ()
         map_add' := fun v v' => smul_add _ _ _
         map_smul' := fun c v => by simp only [Pi.smul_apply, RingHom.id_apply]; exact smul_comm _ _ _ }
-    exact hLocal g M hM τ hEven hAlg g 4 τ Unit T (by norm_num) ⟨2, rfl⟩ hAlg
+    exact hLinearMapSymm g M hM τ hEven hAlg g 4 τ Unit T (by norm_num) ⟨2, rfl⟩ hAlg
       (fun v hWitness => lattice_four_smul (hWitness ())) σ (fun _ => z) (fun _ => w) (fun _ => h)
   have hσ : ∀ σ : ℂ ≃ₐ[AlgebraicNumbers3] ℂ, (σ : ℂ →+* ℂ).comp ((algebraMap AlgebraicNumbers3 ℂ).comp a) = (algebraMap AlgebraicNumbers3 ℂ).comp a :=
     fun σ => RingHom.ext fun c => by simp
@@ -194,7 +194,7 @@ public theorem torsion_galois_compat_holds : thetaModelAssemblyStep := by
       obtain ⟨f, rfl⟩ := (hGHyp y).2 hy
       exact h f
   have hrange : ∀ y, hEvalMem y ∈ e.range := fun y =>
-    (AlgHom.mem_range e).2 ((hGalois F e).1 (hEvalMem y) fun σ hSigmaMem => RingHom.congr_fun ((key σ).2 hSigmaMem) y)
+    (AlgHom.mem_range e).2 ((hGalois F e).1 (hEvalMem y) fun σ hSigmaFix => RingHom.congr_fun ((key σ).2 hSigmaFix) y)
   let ψ : A.functionField2 →+* F :=
     (AlgEquiv.ofInjective e hinj).symm.toAlgHom.toRingHom.comp (hEvalMem.codRestrict e.range hrange)
   have he : ∀ y, e (ψ y) = hEvalMem y := fun y => by

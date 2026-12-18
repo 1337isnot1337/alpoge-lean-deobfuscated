@@ -51,11 +51,11 @@ abbrev u : ℕ := (G.q₀ : ℕ) ^ G.e
 abbrev s : ℕ := (G.q₀ : ℕ) ^ (2 * G.e)
 abbrev S : ℕ := (G.q₀ : ℕ) ^ (2 * G.e * G.n)
 abbrev M (k : ℕ) : ℕ := (G.q₀ : ℕ) ^ (2 * G.e * (G.n - k)) * G.B₀
-abbrev modulus_eq_step_mul_succ2 (k : ℕ) : ℕ := (G.q₀ : ℕ) ^ (G.e + 2 * G.e * (G.n - k - 1)) * G.B₀
+abbrev stepModulus (k : ℕ) : ℕ := (G.q₀ : ℕ) ^ (G.e + 2 * G.e * (G.n - k - 1)) * G.B₀
 abbrev topModulus : ℕ := (G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R'
 
 instance instNeZeroModulus2 (k : ℕ) : NeZero (G.M k) := ⟨Nat.mul_ne_zero (pow_ne_zero _ G.q₀.2.ne_zero) (NeZero.ne _)⟩
-instance instNeZeroStepModulus (k : ℕ) : NeZero (G.modulus_eq_step_mul_succ2 k) := ⟨Nat.mul_ne_zero (pow_ne_zero _ G.q₀.2.ne_zero) (NeZero.ne _)⟩
+instance instNeZeroStepModulus (k : ℕ) : NeZero (G.stepModulus k) := ⟨Nat.mul_ne_zero (pow_ne_zero _ G.q₀.2.ne_zero) (NeZero.ne _)⟩
 instance instNeZeroModulusBound : NeZero G.topModulus := ⟨Nat.mul_ne_zero (pow_ne_zero _ G.q₀.2.ne_zero) (NeZero.ne _)⟩
 
 theorem b0_pos : 0 < G.B₀ := Nat.pos_of_ne_zero (NeZero.ne _)
@@ -69,16 +69,16 @@ def largeRec : ℕ → SampleDomain → 𝓞 L
   | j + 1 => fun ω => lift2 b (coordReduce b (G.M (G.n - (j + 1)))
       (lift2 b (G.X (G.n - (j + 1)) ω) + (G.s : 𝓞 L) * largeRec j ω))
 
-def hundred_le_lam (k : ℕ) : SampleDomain → 𝓞 L := G.largeRec (G.n - k)
+def largeRecursionAtLevel (k : ℕ) : SampleDomain → 𝓞 L := G.largeRec (G.n - k)
 
 def descendFromTop (top : SampleDomain → 𝓞 L) : ℕ → SampleDomain → 𝓞 L
   | 0 => top
-  | j + 1 => fun ω => lift2 b (coordReduce b (G.modulus_eq_step_mul_succ2 (G.n - (j + 1)))
+  | j + 1 => fun ω => lift2 b (coordReduce b (G.stepModulus (G.n - (j + 1)))
       (lift2 b (G.X (G.n - (j + 1)) ω) + G.π (G.n - (j + 1)) * descendFromTop top j ω))
 
 def small (top : SampleDomain → 𝓞 L) (k : ℕ) : SampleDomain → 𝓞 L := G.descendFromTop top (G.n - k)
 
-def digitPrefix (k j : ℕ) : SampleDomain → 𝓞 L := if j < k then fun ω => lift2 b (G.X j ω) else G.hundred_le_lam j
+def digitPrefix (k j : ℕ) : SampleDomain → 𝓞 L := if j < k then fun ω => lift2 b (G.X j ω) else G.largeRecursionAtLevel j
 
 def scaledTop (c₀ : ℤ) : SampleDomain → 𝓞 L := fun ω => (c₀ : 𝓞 L) * lift2 b (G.R ω)
 

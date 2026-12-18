@@ -8,12 +8,12 @@ import P.PureShimura.C.CongruenceClassCountingBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 variable {n : ℕ} {D : Datum2} {x y v p : Vec2 D.n ℝ} {T : ℝ}
 
 theorem exists_enumeration_of_weighted_sets {α : Type} (S : ℕ → Finset α) (μ : ℕ → ℕ) (a₀ : α) {B : ℝ}
@@ -60,7 +60,7 @@ theorem wittVariables (a : v ∈ integralLattice3 D.n) (h : IsNilpotentCube v) :
       rw [add_sub_cancel_left, Matrix.smul_apply, nsmul_eq_mul]; exact Dvd.intro _ rfl, fun y => ?_⟩
     rw [exp_eq_of_nilpotent (h.scaleChain 6)]
     show (Int.castRingHom ℝ).mapMatrix _ *ᵥ y = _
-    simp only [map_add, map_nsmul, map_mul, map_one, ← N.hBound6.ad_cast_eq_map, add_mulVec, smul_mulVec, one_mulVec, ← mulVec_mulVec,
+    simp only [map_add, map_nsmul, map_mul, map_one, ← N.NilpotentOrbitDegeneration.ad_cast_eq_map, add_mulVec, smul_mulVec, one_mulVec, ← mulVec_mulVec,
       smul_lie, lie_smul]
     show y + 3 • (2 • ⁅castIntVecHom _ b, y⁆ + 6 • ⁅castIntVecHom _ b, ⁅castIntVecHom _ b, y⁆⁆) = _
     module
@@ -169,7 +169,7 @@ theorem exists_finset_cover_configs (l : D.n ≤ n) (t : 2 ≤ T) (k : ℕ) : �
     have := q (.inl i)
     simp only [Sum.elim_inl, ← e] at this
     rwa [act2, basis_change_repr_eq]
-  · have := mul_le_mul_of_nonneg_left ((o097893 l t (p 1) le_rfl).trans (pow_le_pow_of_le6 t (Nat.le_add_right _ 1))) (sq_nonneg (Real.exp (-a'.2.2 i)))
+  · have := mul_le_mul_of_nonneg_left ((dim_sq_mul_le_pow l t (p 1) le_rfl).trans (pow_le_pow_of_le6 t (Nat.le_add_right _ 1))) (sq_nonneg (Real.exp (-a'.2.2 i)))
     exact (mul_le_mul_of_nonneg_left (s'.2.2.1 i).2.1 (sq_nonneg _)).trans ((le_of_eq (by ring)).trans (this.trans_eq (by ring)))
 
 theorem uniform_bound_implication (u : cellCoverExists) : OrbitCountingBound := fun n => by
@@ -217,4 +217,4 @@ theorem uniform_bound_implication (u : cellCoverExists) : OrbitCountingBound := 
 
 theorem chain_statement_holds : chainStatement := fun _ _ => uniform_bound_implication
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

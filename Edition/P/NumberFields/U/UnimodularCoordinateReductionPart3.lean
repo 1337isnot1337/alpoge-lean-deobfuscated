@@ -11,7 +11,7 @@ import P.Arithmetic.W.WittCoordinateLawAssemblyPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -214,7 +214,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     calc _ ≤ _ := dist_triangle _ _ _
       _ ≤ _ := add_le_add hMovedDist hWeightedSumLe
       _ = _ := by
-        rw [IntervalDimensionModel.conditionalEntropy_le_error_bound]
+        rw [IntervalDimensionModel.entropyErrorBound]
         ring
 
 end ArithmeticCore.NumberFields.SlopeEstimates

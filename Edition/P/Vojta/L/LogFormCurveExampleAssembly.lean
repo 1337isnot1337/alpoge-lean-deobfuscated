@@ -1,7 +1,12 @@
 /- Reading edition
-Combines smoothness, affine coordinate regularity, rational point existence, and auxiliary
-projective line lemmas to assemble an example curve over ℚ carrying a nonzero degree-two
-form.
+Proves log_form_curve_example, of the imported type LogFormCurveExample.
+It applies projective_line_model_of_statements to projective_line_integral,
+projective_line_proper, projective_line_smooth,
+projective_line_charts_nonempty, projective_line_charts_cover,
+affine_coord_ne_zero, affine_coord_regular_iff, chart_regular_functions,
+affine_coord_differential_ne_zero, and exists_rational_point.
+This file defines nothing else. The meaning of LogFormCurveExample is
+fixed by the imported modules, not here.
 -/
 
 module

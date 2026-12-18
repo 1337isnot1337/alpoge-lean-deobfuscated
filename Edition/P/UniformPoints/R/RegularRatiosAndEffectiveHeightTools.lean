@@ -51,7 +51,7 @@ theorem adapted_of_unit_polynomial_evaluations {O : ValuationSubring K} {r : ℕ
     rw [aeval_rename]
     exact h Q fun e => P0 (by rw [e, map_zero])
 
-theorem exists_unit_coords_regular_quotient {g : K} (r : Regular2 D m g) (hgNe15 : g ≠ 0) (m0 : 0 < m) {O : ValuationSubring K} (d : RelativeDerivation k O) :
+theorem exists_unit_coords_regular_quotient {g : K} (r : Regular2 D m g) (hgNe15 : g ≠ 0) (m0 : 0 < m) {O : ValuationSubring K} (d : IsDiscreteValuationRingOver k O) :
     ∃ u : Fin n → K, BoundContext.logJacobianDet2 D u ≠ 0 ∧ g / BoundContext.logJacobianDet2 D u ^ m ∈ O ∧ ∀ l, O.valuation (u l) = 1 := by
   obtain ⟨a, u, e⟩ := r O d.1 d.2
   have : ∀ i, ∃ w, O.valuation w = 1 ∧ ∀ a, D a w = D a (u i) := fun i => by
@@ -69,14 +69,14 @@ theorem exists_unit_coords_regular_quotient {g : K} (r : Regular2 D m g) (hgNe15
   exact (O.valuation_le_one_iff _).2 a.2
 
 variable [CharZero k]
-theorem valuation_condition_of_residue_rank (dvr_of_transcendence_center : adaptedBasisProperties) (fg : FinitelyGeneratedExtension k K) {O : ValuationSubring K} {r : ℕ} (w : Fin r → K) (tb : IsTranscendenceBasis k z) (l : n ≤ r + 1) (hNeTop14 : O ≠ ⊤)
-    (h : ∀ P : MvPolynomial (Fin r) k, P ≠ 0 → O.valuation (aeval w P) = 1) : RelativeDerivation k O := by
+theorem valuation_condition_of_residue_rank (hAdaptedBasisProps : adaptedBasisProperties) (fg : FinitelyGeneratedExtension k K) {O : ValuationSubring K} {r : ℕ} (w : Fin r → K) (tb : IsTranscendenceBasis k z) (l : n ≤ r + 1) (hNeTop14 : O ≠ ⊤)
+    (h : ∀ P : MvPolynomial (Fin r) k, P ≠ 0 → O.valuation (aeval w P) = 1) : IsDiscreteValuationRingOver k O := by
   obtain ⟨a, m⟩ : ∃ a, a ∉ O := not_forall.1 fun c => hNeTop14 (top_le_iff.1 fun a _ => c a)
   have a0 : a ≠ 0 := fun e => m (e ▸ O.zero_mem)
-  refine (dvr_of_transcendence_center k K fg _ O _ none (adapted_of_unit_polynomial_evaluations w tb l h (inv_ne_zero a0) ?_)).1
+  refine (hAdaptedBasisProps k K fg _ O _ none (adapted_of_unit_polynomial_evaluations w tb l h (inv_ne_zero a0) ?_)).1
   rw [map_inv₀]
   exact inv_lt_one_of_one_lt₀ (not_le.1 fun c => m ((O.valuation_le_one_iff _).1 c))
-theorem exists_basis_eq_derivations (F : hFLe3 z D) : ∃ B : Basis (Fin n) K (Derivation k K K), ∀ i, B i = D i := by
+theorem exists_basis_eq_derivations (F : TranscendenceBasisWithDualDerivations z D) : ∃ B : Basis (Fin n) K (Derivation k K K), ∀ i, B i = D i := by
   have := F.sector_and_auxiliary_inputs
   have s : ∀ (c : Fin n → K) (a : K) (T : Finset (Fin n)), (∑ i ∈ T, c i • D i) a = ∑ i ∈ T, c i * D i a := fun c a T => by
     induction T using Finset.induction_on with
@@ -90,8 +90,8 @@ theorem exists_basis_eq_derivations (F : hFLe3 z D) : ∃ B : Basis (Fin n) K (D
     rw [this]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
-theorem exists_regular_independent_ratios (left_supplement_of_base : AnalyticFrameCoordinates) (sub : GeneralTypeStableUnderBaseChange) (V : CertificateWiring.generalTypeRatiosGenerate) (tb : IsTranscendenceBasis k z) (gt : GeneralType2 k K) (l : 2 ^ 2 ^ (n + 12) ≤ m) :
-    ∃ D : Fin n → Derivation k K K, hFLe3 z D ∧ ∃ f : Fin (n + 1) → K, (∀ i, f i ≠ 0 ∧ Regular2 D m (f i)) ∧
+theorem exists_regular_independent_ratios (hDualDerivations : DualDerivationsAndJacobianChange) (sub : GeneralTypeStableUnderBaseChange) (V : CertificateWiring.generalTypeRatiosGenerate) (tb : IsTranscendenceBasis k z) (gt : GeneralType2 k K) (l : 2 ^ 2 ^ (n + 12) ≤ m) :
+    ∃ D : Fin n → Derivation k K K, TranscendenceBasisWithDualDerivations z D ∧ ∃ f : Fin (n + 1) → K, (∀ i, f i ≠ 0 ∧ Regular2 D m (f i)) ∧
       AlgebraicIndependent k fun i : Fin n => f i.succ / f 0 := by
   let Ω := algebraicClosure k K
   have := charZero_of_algebra k Ω
@@ -100,7 +100,7 @@ theorem exists_regular_independent_ratios (left_supplement_of_base : AnalyticFra
   have hTransBasis : IsTranscendenceBasis Ω z := (Algebra.IsAlgebraic.isTranscendenceBasis_iff k Ω).1 tb
   have gt' : GeneralType2 Ω K := sub k Ω K K (AlgHom.id k K) gt fg
     ⟨fun a => isAlgebraic_algebraMap (⟨a, subset_adjoin _ _ ⟨a, rfl⟩⟩ : adjoin Ω (range (AlgHom.id k K)))⟩
-  obtain ⟨D, F, -⟩ := (left_supplement_of_base Ω K fg (Fin n) z hTransBasis).1
+  obtain ⟨D, F, -⟩ := (hDualDerivations Ω K fg (Fin n) z hTransBasis).1
   have top := V n Ω K z D fg hRelativelyClosed hTransBasis (Matrix.ext fun i j => (F.dual i j).trans Matrix.one_apply.symm) gt' m l
   have down : ∀ g, Regular2 D m g → Regular2 (fun i => (D i).restrictScalars k) m g := fun g r O d o => r O d fun c => by
     let _ : Algebra k O := ((algebraMap k K).codRestrict O o).toAlgebra

@@ -1,6 +1,8 @@
 /- Reading edition
-Defines closeness of graded families under a bijective action up to a distance, and adds a
-residue lifted from one modulus to another coordinatewise.
+Defines a closeness relation for two structural data under an action that is bijective in
+its first argument at each second argument, with distance at most δ after the action is
+applied coordinatewise to uniform samples. The relation is named `Le`; it is not an order.
+Also adds a residue coordinatewise by casting its least residue value into another modulus.
 -/
 
 module

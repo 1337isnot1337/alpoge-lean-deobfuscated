@@ -1,7 +1,7 @@
 /- Reading edition
-Defines exponential weights on digit exponent vectors, a tail correction term and a
-harmonic balance condition, and states mean, tail and pole estimates leading to a strict
-weighted counting inequality.
+Defines geometricRatio weights, exponentialTail, and HarmonicDegreeBound with
+CandidateExponents, LowSlotExponents, and ChartExponents. States without proof the mean,
+tail, pole, and counting bounds, a q = 3 harmonicBalanceInstance, and two reductions.
 -/
 
 import Mathlib

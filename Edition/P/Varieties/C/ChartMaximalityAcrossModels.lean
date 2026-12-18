@@ -26,18 +26,18 @@ theorem mem_of_mem_local (hRepr9 : LocalRingExists) (o : Over K O) (h : a ∈ Lo
   rw [← e] at h
   exact (d a h).1
 
-theorem homogeneousCoefficients_of_basis {z : Fin n → R} {D : Fin n → Derivation K R R} (fg : (⊤ : IntermediateField K R).FG)
-    (tb : IsTranscendenceBasis K z) (du : (Matrix.of fun i j => D i (z j)) = 1) : UniformBounds2.hFLe3 z D :=
+theorem transcendenceBasisWithDualDerivations_of_basis {z : Fin n → R} {D : Fin n → Derivation K R R} (fg : (⊤ : IntermediateField K R).FG)
+    (tb : IsTranscendenceBasis K z) (du : (Matrix.of fun i j => D i (z j)) = 1) : UniformBounds2.TranscendenceBasisWithDualDerivations z D :=
   ⟨fg, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
 
 end ChartMaximality
 
 open halfSupportIntegral ChartMaximality in
 theorem chart_maximal_of_chart_exists : GeometricInputs → LocalRingExists → ChartExists → ChartMaximal := by
-  intro o hRepr9 hLamBound N n K R _ _ _ _ x z D O v f hStepAux N' r x' ψ u u' ⟨z', D', m, tb, du, m0, hDivMem, ge⟩ ch hu
-  have f' := homogeneousCoefficients_of_basis f.fg tb du
+  intro o hRepr9 hChartExists N n K R _ _ _ _ x z D O v f hStepAux N' r x' ψ u u' ⟨z', D', m, tb, du, m0, hDivMem, ge⟩ ch hu
+  have f' := transcendenceBasisWithDualDerivations_of_basis f.fg tb du
   have e := ((o.left_supplement_of_base K R f.fg (Fin n) z' tb).2 z D f).2 D' f'
-  obtain ⟨⟨u₀, c₀, h₀⟩, -⟩ := hLamBound N n K R x z' D' O v f' hStepAux
+  obtain ⟨⟨u₀, c₀, h₀⟩, -⟩ := hChartExists N n K R x z' D' O v f' hStepAux
   obtain ⟨i, hi⟩ := ge O hStepAux
   have k : O.valuation (map_log_jacobian_det D' u') ^ m ≤ O.valuation (map_log_jacobian_det D' u₀) ^ m := (hi u' hu).trans
     (((div_mem_iff_valuation_le3 (pow_ne_zero m c₀.2.1)).1 (mem_of_mem_local hRepr9 hStepAux (h₀ m _ (hDivMem i)))).trans_eq (map_pow _ _ _))

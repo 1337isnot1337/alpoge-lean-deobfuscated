@@ -123,10 +123,10 @@ private theorem indexed_denominator_ne_zero {W : ℕ} (z : ColumnExchange (σ �
   split_ifs <;> simp [(hp _).ne_zero]
 
 private theorem auxiliary_factors_ne_zero {D W l' : ℕ} (z : ColumnExchange (σ ⊕ Fin r) s s' r' ℚ) (hx : ∀ l, z.x l ≠ 0)
-    (hκ : κ.Regular2 z W) : (κ.auxiliary_structure_of_components z D W l').1 ≠ 0 ∧
-        (κ.auxiliary_structure_of_components z D W l').2.1 ≠ 0 := by
+    (hκ : κ.Regular2 z W) : (κ.scaledQuotientTuple z D W l').1 ≠ 0 ∧
+        (κ.scaledQuotientTuple z D W l').2.1 ≠ 0 := by
   obtain ⟨-, -, hp⟩ := hκ
-  simp [GaussianRayAgreement.auxiliary_structure_of_components, Finset.prod_ne_zero_iff, hx, (hp _).ne_zero]
+  simp [GaussianRayAgreement.scaledQuotientTuple, Finset.prod_ne_zero_iff, hx, (hp _).ne_zero]
 
 omit [Fintype σ] in
 private theorem indexed_exponent_sum_le {W : ℕ} {S : Type} [CommRing S] (z : ColumnExchange (σ ⊕ Fin r) s s' r' S)
@@ -139,7 +139,7 @@ private theorem indexed_exponent_sum_le {W : ℕ} {S : Type} [CommRing S] (z : C
 
 private theorem auxiliary_exponent_sum_le {D W l' : ℕ} {S : Type} [CommRing S] (z : ColumnExchange (σ ⊕ Fin r) s s' r' S)
     (hL : κ.isAdmissibleKind W) (hD : D ≤ W) :
-    (κ.auxiliary_structure_of_components z D W l').2.2.1.natAbs + (κ.auxiliary_structure_of_components z D W l').2.2.2.natAbs ≤
+    (κ.scaledQuotientTuple z D W l').2.2.1.natAbs + (κ.scaledQuotientTuple z D W l').2.2.2.natAbs ≤
         4 * (W + 1) * (D + l' + (card σ + r) + 2) := by
   have hS : ∑ l, (κ.e l).natAbs ≤ (card σ + r) * W := by
     have := Finset.sum_le_card_nsmul Finset.univ (fun l => (κ.e l).natAbs) W fun l _ => hL.1 l
@@ -149,12 +149,12 @@ private theorem auxiliary_exponent_sum_le {D W l' : ℕ} {S : Type} [CommRing S]
     generalize κ.kind = k
     fin_cases k <;> simp; omega
   have hMulLe : (card σ + r) * D ≤ (card σ + r) * W := Nat.mul_le_mul_left _ hD
-  have h1 : (κ.auxiliary_structure_of_components z D W l').2.2.1.natAbs ≤ l' + κ.chartDegree D W := by
-    simp only [GaussianRayAgreement.auxiliary_structure_of_components]
+  have h1 : (κ.scaledQuotientTuple z D W l').2.2.1.natAbs ≤ l' + κ.chartDegree D W := by
+    simp only [GaussianRayAgreement.scaledQuotientTuple]
     rcases radial_eq_zero_or_one κ (s + r) with h | h <;> rcases radial_eq_zero_or_one κ s with h' | h' <;>
         simp [h, h'] <;> omega
-  have h2 : (κ.auxiliary_structure_of_components z D W l').2.2.2.natAbs = (card σ + r) * (D + 1) := by
-    simp only [GaussianRayAgreement.auxiliary_structure_of_components, Int.natAbs_neg, Int.natAbs_natCast,
+  have h2 : (κ.scaledQuotientTuple z D W l').2.2.2.natAbs = (card σ + r) * (D + 1) := by
+    simp only [GaussianRayAgreement.scaledQuotientTuple, Int.natAbs_neg, Int.natAbs_natCast,
         Fintype.card_sum, Fintype.card_fin]
   rw [h2]
   nlinarith
@@ -309,16 +309,16 @@ theorem assemble_regular_box_transfer : RegularBoxTransfer := by
       by_contra hNonzero
       exact hk ⟨Ne.symm hNonzero, Or.inl ⟨k, rfl⟩⟩
   have hmem : ∀ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W → ∀ y : ℚ, y ≠ 0 →
-      (y = κ.base_proof z ∨ (∃ i, y = κ.leadCoordinate z i) ∨ y = (κ.auxiliary_structure_of_components z D W l').1 /
-          (κ.auxiliary_structure_of_components z D W l').2.1 ∨
+      (y = κ.base_proof z ∨ (∃ i, y = κ.leadCoordinate z i) ∨ y = (κ.scaledQuotientTuple z D W l').1 /
+          (κ.scaledQuotientTuple z D W l').2.1 ∨
         ∃ i, y = (κ.chartCoordinate z i).1 / (κ.chartCoordinate z i).2.1) → y ∈ P :=
     fun κ hκ y hy h => ⟨hy, Or.inr (Or.inr (Or.inr (Or.inr ⟨κ, hκ, h⟩)))⟩
   have hFiniteKappa : {κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}.Finite :=
     (hL2 σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
   let ψ := ↥{κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}
   let fintypePsi : Fintype ψ := hFiniteKappa.fintype
-  have hgmem : ∀ κ : ψ, (κ.1.auxiliary_structure_of_components z D W l').1 /
-      (κ.1.auxiliary_structure_of_components z D W l').2.1 ∈ P := fun κ =>
+  have hgmem : ∀ κ : ψ, (κ.1.scaledQuotientTuple z D W l').1 /
+      (κ.1.scaledQuotientTuple z D W l').2.1 ∈ P := fun κ =>
     hmem κ.1 κ.2 _ (div_ne_zero (auxiliary_factors_ne_zero (D := D) (l' := l') κ.1 z hx κ.2).1
       (auxiliary_factors_ne_zero (D := D) (l' := l') κ.1 z hx κ.2).2) (Or.inr (Or.inr (Or.inl rfl)))
   have hRatioMemOfNeZero : ∀ (κ : ψ) i, (κ.1.chartCoordinate z i).1 ≠ 0 → (κ.1.chartCoordinate z i).1 /
@@ -326,8 +326,8 @@ theorem assemble_regular_box_transfer : RegularBoxTransfer := by
     fun κ i h => hmem κ.1 κ.2 _ (div_ne_zero h (indexed_denominator_ne_zero κ.1 z hx κ.2 i))
         (Or.inr (Or.inr (Or.inr ⟨i, rfl⟩)))
   let 𝒞 : LaurentFrameData Φ (Bool × Bool) ψ (AdaptedRescalingIndex (σ ⊕ Fin r) r' r) :=
-    ⟨fun κ => (sym ⟨_, hgmem κ⟩, Pi.single (false, κ.1.real) (κ.1.auxiliary_structure_of_components z D W l').2.2.1 +
-        Pi.single (true, κ.1.real) (κ.1.auxiliary_structure_of_components z D W l').2.2.2),
+    ⟨fun κ => (sym ⟨_, hgmem κ⟩, Pi.single (false, κ.1.real) (κ.1.scaledQuotientTuple z D W l').2.2.1 +
+        Pi.single (true, κ.1.real) (κ.1.scaledQuotientTuple z D W l').2.2.2),
       fun κ i => if h : (κ.1.chartCoordinate z i).1 = 0 then none else
         some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.chartCoordinate z i).2.2.1 +
           Pi.single (true, κ.1.real) (κ.1.chartCoordinate z i).2.2.2)⟩
@@ -374,8 +374,8 @@ theorem assemble_regular_box_transfer : RegularBoxTransfer := by
         intro κ
         have hg := auxiliary_factors_ne_zero (D := D) (l' := l') κ.1 z hx κ.2
         refine ⟨⟨?_, rfl⟩, fun i => ?_⟩
-        · change (κ.1.auxiliary_structure_of_components z D W l').2.1 * v (sym ⟨_, hgmem κ⟩) =
-            (κ.1.auxiliary_structure_of_components z D W l').1
+        · change (κ.1.scaledQuotientTuple z D W l').2.1 * v (sym ⟨_, hgmem κ⟩) =
+            (κ.1.scaledQuotientTuple z D W l').1
           rw [hWitness]
           exact mul_div_cancel₀ _ hg.2
         · by_cases h : (κ.1.chartCoordinate z i).1 = 0

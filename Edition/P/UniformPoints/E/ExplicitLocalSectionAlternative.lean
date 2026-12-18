@@ -1,6 +1,6 @@
 /- Reading edition
-Combines independent coordinate estimates and local valuation criteria to obtain a section
-alternative with an explicitly bounded correction exponent.
+Iterates the section improvement step using adapted valuations and chart Wronskians.
+If c bounds the quotient denominators, the new bound at s is s · c(s) · (2s + 1).
 -/
 
 import P.UniformPoints.U.UniformFieldBoundStatements
@@ -10,14 +10,14 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.EffectiveSectionComparisons.W
 open MvPolynomial Set
-open UniformBounds2 (FieldInequalityAt TaggedIndex inWidth ht)
+open UniformBounds2 (HasLogJacobianValuationBound TaggedIndex inWidth ht)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
 open UniformPoints2.W (Control E)
 theorem scaled_parameter_le_ack {q s a : ℕ} (h : a ≤ E q s) : Control 7 (q + 1 + 1 + 1 + 1) s (s * a * (2 * s + 1)) :=
   Control.mul (Control.mul Control.pairSub (Control.mono h (by omega))) (Control.succ_of_scale_by_q (Control.mul Control.discriminant_estimates_le_bound Control.pairSub))
-theorem indicatorWeight (left_independent_input_proof : UniformPoints2.W.SmallPointGapAndCounting) (relfinrank_bounds_of_orbit_card : UniformPoints2.W.AdaptedValuationEstimates) (hWronskian3 : UniformPoints2.chartWronskianProperties) (hImprove : UniformPoints2.sectionImprovementStep) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dichotomy3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) (coordBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.W.iteratedSectionImprovement := by
-  obtain ⟨c, cc, hc⟩ := left_independent_input_proof
+theorem iterated_improvement_of_valuation_estimates (hQuotientDenominators : UniformPoints2.W.UniformQuotientDenominatorBound) (hAdaptedValuations : UniformPoints2.W.AdaptedValuationEstimates) (hWronskian3 : UniformPoints2.chartWronskianProperties) (hImprove : UniformPoints2.sectionImprovementStep) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (dichotomy3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) (coordBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.W.iteratedSectionImprovement := by
+  obtain ⟨c, cc, hc⟩ := hQuotientDenominators
   refine ⟨fun s => s * c s * (2 * s + 1), fun s => Control.mono (scaled_parameter_le_ack (cc s)) (by norm_num), ?_⟩
   intro s k K _ _ _ _ fg σ _ _ z D hDCondition _ _ _ M hModelData x l u x1 top _ rel hRelTransfer hExistsG m m0 hMCondition O b J π ⟨pd, go⟩ un
   replace hc := hc s k K fg σ z D hDCondition
@@ -33,17 +33,17 @@ theorem indicatorWeight (left_independent_input_proof : UniformPoints2.W.SmallPo
   obtain ⟨m', rfl⟩ := Nat.exists_eq_add_of_le hMCondition.le
   obtain ⟨g', hGPrimeProperty, hGPrimeCondition⟩ := hExistsG m' (by omega)
   have ⟨hbNeZero7, hInteger, v, i, hAdmissible81, _⟩ := pd
-  have hPlaceProperty := (dvr_of_transcendence_center k K fg σ O v i hAdmissible81).1
+  have hPlaceProperty := (hAdaptedBasisProps k K fg σ O v i hAdmissible81).1
   have pos : ∀ {a : K}, a ≠ 0 → 0 < O.valuation a := fun h => zero_lt_iff.2 ((map_ne_zero _).2 h)
-  have hValuationMulPowBound : ∀ {w}, (∀ m g γ, FieldInequalityAt D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → ∀ (q : K) n (u : σ → K), (∀ j, u j ∈ O) → O.valuation (q * map_log_jacobian_det D u ^ n) ≤ O.valuation (q * w ^ n) :=
+  have hValuationMulPowBound : ∀ {w}, (∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → ∀ (q : K) n (u : σ → K), (∀ j, u j ∈ O) → O.valuation (q * map_log_jacobian_det D u ^ n) ≤ O.valuation (q * w ^ n) :=
     fun iff q n u hu => by
       have := (iff 1 (map_log_jacobian_det D u) 1).1 ⟨u, hu, by simp⟩
       rw [one_mul, pow_one] at this
       rw [map_mul, map_mul, map_pow, map_pow]
       exact mul_le_mul_right (pow_le_pow_left' this n) _
-  have key : ∀ w ≠ (0 : K), (∀ m g γ, FieldInequalityAt D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → (∀ i, x (J i) / x b ∈ O) → AlgebraicIndependent k (fun i => x (J i) / x b) →
+  have key : ∀ w ≠ (0 : K), (∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → (∀ i, x (J i) / x b ∈ O) → AlgebraicIndependent k (fun i => x (J i) / x b) →
       (∀ p ≠ (0 : MvPolynomial σ k), O.valuation π ^ (s * p.totalDegree) ≤ O.valuation (aeval (fun i => x (J i) / x b) p)) →
-      ConductorBoundAtPowers D ((m + m') * (2 * s + 1)) O π ∨ O.valuation (π ^ (s * a * (2 * s + 1)) * x b ^ s * w ^ m) ≤ O.valuation g := fun w hJacNeZero2 iff hWCondition hValuationCondition low => by
+      ConductorBoundAtPowers D ((m + m') * (2 * s + 1)) O π ∨ O.valuation (π ^ (s * a * (2 * s + 1)) * x b ^ s * w ^ m) ≤ O.valuation g := fun w hJacNeZero2 iff hWCondition hAlgIndep low => by
     refine (lt_or_ge (O.valuation g) _).imp_left fun lt j t' ht' => ?_
     rcases Nat.eq_zero_or_pos j with rfl | hInvJNonneg
     · rw [pow_zero]
@@ -59,8 +59,8 @@ theorem indicatorWeight (left_independent_input_proof : UniformPoints2.W.SmallPo
       beta_reduce at this
       rwa [← pow_add, ← two_mul, ← mul_pow, mul_inv_cancel₀ h, one_pow, one_pow, show (m + m' + (m + m') * (2 * s)) * j = (m + m') * ((2 * s + 1) * j) by ring] at this
     rw [mul_assoc] at ht' ⊢
-    obtain ⟨p, p0, dp, hp⟩ := hc ((Fintype.card_le_of_injective J fun a a' e => hValuationCondition.injective (congrArg (x · / x b) e)).trans ((Fintype.card_fin M).trans_le hModelData))
-      _ x _ u b J hRelTransfer hValuationCondition _ (by positivity) t' ht' _ tm
+    obtain ⟨p, p0, dp, hp⟩ := hc ((Fintype.card_le_of_injective J fun a a' e => hAlgIndep.injective (congrArg (x · / x b) e)).trans ((Fintype.card_fin M).trans_le hModelData))
+      _ x _ u b J hRelTransfer hAlgIndep _ (by positivity) t' ht' _ tm
     replace hp := hp O hPlaceProperty.2
     rw [show ht (fun i => x (J i) / x b) O = 1 from max_eq_left (Finset.sup_le fun i _ => (O.valuation_le_one_iff _).2 (hWCondition i)), one_pow, ← mul_div_assoc,
       map_div₀, div_le_one₀ (pos (pow_ne_zero _ (mul_ne_zero (mul_ne_zero hgRegular hGPrimeProperty) (pow_ne_zero _ hRelTransfer.2.1)))), map_mul] at hp
@@ -96,23 +96,23 @@ theorem indicatorWeight (left_independent_input_proof : UniformPoints2.W.SmallPo
     obtain ⟨G, p, q⟩ := st e m s g hgProfile h
     exact ⟨0, Nat.zero_le _, fun _ => rfl, G, p, fun u hu => by rw [pow_zero, one_mul]; exact (hValuationMulPowBound iff _ _ u hu).trans q⟩
   obtain ⟨sub, i', hPlaceHyp⟩ := go.resolve_left hEmpty11
-  obtain ⟨low, -, up⟩ := (relfinrank_bounds_of_orbit_card k K fg σ z D hDCondition _ x top s _ i' x1 rel sub).2 O π hPlaceHyp un
-  have du := (dvr_of_transcendence_center k K fg σ O v i hAdmissible81).2.2.2.1 π un
+  obtain ⟨low, -, up⟩ := (hAdaptedValuations k K fg σ z D hDCondition _ x top s _ i' x1 rel sub).2 O π hPlaceHyp un
+  have du := (hAdaptedBasisProps k K fg σ O v i hAdmissible81).2.2.2.1 π un
   have iff := fun m g γ => (coordBounds k K fg σ z D hDCondition O hPlaceProperty).2.1 _ i m g γ du (by rwa [Function.update_self])
-  replace up := up _ (dvr_of_transcendence_center k K fg σ O _ i du).2.1
+  replace up := up _ (hAdaptedBasisProps k K fg σ O _ i du).2.1
   generalize map_log_jacobian_det D (Function.update v i π) = w at iff up
   have hJacNeZero2 : w ≠ 0 := by
     rintro rfl
     simpa using (iff _ _ _).1 (coordBounds k K fg σ z D hDCondition O hPlaceProperty).1
   have hRatioEvalNeZero : (map_log_jacobian_det D fun a => x (J a) / x b) ≠ 0 := (map_ne_zero O.valuation).1 ((pos (mul_ne_zero (pow_ne_zero s un.1) hJacNeZero2)).trans_le up).ne'
-  refine (key w hJacNeZero2 iff (dvr_of_transcendence_center k K fg σ O _ i' hPlaceHyp).2.1 hPlaceHyp.1.1 low).imp_right fun h => ⟨_, le_rfl, fun q => (hEmpty11 q).elim,
+  refine (key w hJacNeZero2 iff (hAdaptedBasisProps k K fg σ O _ i' hPlaceHyp).2.1 hPlaceHyp.1.1 low).imp_right fun h => ⟨_, le_rfl, fun q => (hEmpty11 q).elim,
     g * ((x b ^ (2 * card σ) * map_log_jacobian_det D fun a => x (J a) / x b) ^ 2) ^ e, ?_, fun u hu => (hValuationMulPowBound iff _ _ u hu).trans ?_⟩
   · clear h key
     induction e with
     | zero => simpa using hgProfile
     | succ e ih =>
       rw [show m + 2 * (e + 1) = m + 2 * e + 2 by ring, show s + 4 * card σ * (e + 1) = s + 4 * card σ * e + 4 * card σ by ring, pow_succ _ e, ← mul_assoc g]
-      exact (ValuationDerivation.jacobian_update_formula left_supplement_of_base dichotomy3 shiftDerivation coordBounds hDCondition hbNeZero7 (y := fun a => x (J a) / x b) (u := fun a => x (J a) / x b) (i := i) (fun j => ⟨J j, rfl⟩) (fun j _ => ⟨J j, rfl⟩) hRatioEvalNeZero ih).1
+      exact (ValuationDerivation.jacobian_update_formula hDualDerivations dichotomy3 shiftDerivation coordBounds hDCondition hbNeZero7 (y := fun a => x (J a) / x b) (u := fun a => x (J a) / x b) (i := i) (fun j => ⟨J j, rfl⟩) (fun j _ => ⟨J j, rfl⟩) hRatioEvalNeZero ih).1
   · rw [show π ^ (e * (2 * s + 1)) * x b ^ (s + 4 * card σ * e) * w ^ (m + 2 * e) = π ^ e * x b ^ s * w ^ m * ((x b ^ (2 * card σ) * (π ^ s * w)) ^ 2) ^ e by ring,
       map_mul, map_mul _ g, map_pow _ _ e, map_pow _ _ e, map_pow _ _ 2, map_pow _ _ 2, map_mul _ (x b ^ _), map_mul _ (x b ^ _)]
     exact mul_le_mul' h (pow_le_pow_left' (pow_le_pow_left' (mul_le_mul_right up _) 2) e)

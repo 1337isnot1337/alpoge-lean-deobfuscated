@@ -1,6 +1,15 @@
 /- Reading edition
-Shows the trivial character induced from a subgroup corresponds to the Dedekind zeta
-function of a field whose real and complex place counts match half-trace values.
+`fixing_subgroup_fixed_field` identifies the fixing subgroup of the fixed field of
+`K'` with `K'`. `inducedCharacter_trivial_congr` transports the induced trivial
+character along an equality of subgroups. `exists_embedding_conj_real` extends a real
+place to an embedding of `M` and finds a Galois element giving complex conjugation
+for that embedding. Assuming `galoisCharacterRealization` and a conjugacy hypothesis,
+`exists_field_dedekind_realization` produces a number field `M'`, taken in the proof
+to be the fixed field of `K'`. For `1 < s.re`, the exponential of the Artin log series
+of the induced trivial character equals `dedekindZeta M' s`. It also expresses
+`nrRealPlaces M' + nrComplexPlaces M'` and `nrComplexPlaces M'` using values of that
+induced character. The namespace names `AuxiliaryInterpolation` and `GammaFactors`
+are context only. This file proves no interpolation statement and no gamma factor.
 -/
 
 module
@@ -67,7 +76,7 @@ theorem exists_field_dedekind_realization (hR : galoisCharacterRealization) (K' 
     rfl
   obtain ⟨c, -, hc⟩ := hR (IntermediateField.fixedField K') M
     (1 : Gal(M/IntermediateField.fixedField K') →* ℂˣ)
-  have hCardZero : c.supportSet2.card = 0 := by
+  have hCardZero : c.realSignPlaces.card = 0 := by
     rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     intro v hv
     obtain ⟨φ', τ', hφ', hτ'⟩ := exists_embedding_conj_real (M := M) v

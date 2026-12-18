@@ -105,7 +105,7 @@ theorem cut_out_orbit_transfer (lv : F.CanonicalHeights2) (fr : HasLocalProductE
   refine ⟨fun γ u => ⟨(· ∘ modularAction γ⁻¹) '' T, Set.forall_mem_image.2 fun f v => (hT f v).imp fun k a =>
     ⟨a.1, isForm_comp_of_conjugation (hLambdaAction _ (inv_mem u)) a.2 (n _ (inv_mem u))⟩, Set.ext fun x => ⟨?_, fun v => ⟨act2 γ⁻¹ x, hV.ge ⟨arithmeticAction_mem_of_terms lv (l1 (inv_mem u)) v.1,
       fun f w => (frame_vanishing_translate lv (l1 (inv_mem u))).1 (v.2 _ ⟨f, w, rfl⟩)⟩, by simpa only [inv_inv] using arithmetic_action_inv_apply2 γ⁻¹ x⟩⟩⟩,
-    {p | (∃ k ≤ i ^ 2 * δ, IsForm2 D.L D.y₀ Λ k p) ∧ ∀ x ∈ relfinrank_bounds_of_orbit_card Λ V, ∀ B, IsAdaptedFrame2 D.L D.y₀ x B → p B = 0}, fun _ => And.left,
+    {p | (∃ k ≤ i ^ 2 * δ, IsForm2 D.L D.y₀ Λ k p) ∧ ∀ x ∈ orbitSet Λ V, ∀ B, IsAdaptedFrame2 D.L D.y₀ x B → p B = 0}, fun _ => And.left,
     Set.ext fun y => ⟨fun u => ⟨u.elim fun γ ⟨a, x, b, e⟩ => e.symm ▸ arithmeticAction_mem_of_terms lv (l1 a) (hV.le b).1, fun p v => v.2 y u⟩,
       fun u => by_contra fun ny => ?_⟩⟩
   · rintro ⟨x, v, rfl⟩
@@ -120,7 +120,7 @@ theorem cut_out_orbit_transfer (lv : F.CanonicalHeights2) (fr : HasLocalProductE
   choose f f1 f2 using this
   choose k k1_2 k2 using fun q => hT _ (f1 q)
   obtain ⟨K, h, K1, h1, h2, h3⟩ : ∃ K h, K ≤ i * δ ∧ IsForm2 D.L D.y₀ Γ₀ K h ∧ h B₀ ≠ 0 ∧
-      ∀ x ∈ relfinrank_bounds_of_orbit_card Λ V, ∀ B, IsAdaptedFrame2 D.L D.y₀ x B → h B = 0 := by
+      ∀ x ∈ orbitSet Λ V, ∀ B, IsAdaptedFrame2 D.L D.y₀ x B → h B = 0 := by
     refine ⟨_, _, (Finset.sum_le_card_nsmul _ _ δ fun q _ => k1_2 q).trans (Nat.mul_le_mul_right δ hRepCondition),
       isForm_prod Finset.univ fun q => isForm_comp_of_conjugation (hLambdaAction _ (hRepMem q)) (k2 q) (n _ (hRepMem q)), (Finset.prod_apply _ _ _).trans_ne
         (Finset.prod_ne_zero_iff.2 fun q _ => f2 q), ?_⟩

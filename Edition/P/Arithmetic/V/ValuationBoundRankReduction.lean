@@ -14,7 +14,7 @@ namespace ArithmeticCore.Complete2
 
 open BoundedFunctionsDimReduction in
 theorem rank_bound_of_denominator_and_aux : BoundedFunctionsDimReduction := by
-  intro hden hDenom k K ι _ _ _ _ _ n τ b hτ hfg
+  intro hden hTracePoly k K ι _ _ _ _ _ n τ b hτ hfg
   have : FiniteDimensional (IntermediateField.adjoin k (Set.range τ)) K :=
     finite_dimensional_over_basis_adjoin hτ hfg
   set d := Module.finrank (IntermediateField.adjoin k (Set.range τ)) K
@@ -32,7 +32,7 @@ theorem rank_bound_of_denominator_and_aux : BoundedFunctionsDimReduction := by
   have hPow : ∀ j a, IsValuativelyBounded k τ (c * (e + 1))
       (MvPolynomial.aeval τ q ^ (e + 1) * f j * β a) := fun j a =>
     valuation_bound_cleared_product hq hqb (hBeta a) (hfb j)
-  choose Q hQMem23 hTraceQ using fun j a => hDenom k K n (c * (e + 1)) τ _ hτ.1 (hPow j a)
+  choose Q hQMem23 hTraceQ using fun j a => hTracePoly k K n (c * (e + 1)) τ _ hτ.1 (hPow j a)
   have hN := card_le_of_bounded_trace_polynomials β (pow_ne_zero (e + 1) hs0) hf Q hQMem23 hTraceQ
   calc N ≤ d * (c * (e + 1) + 1) ^ n := hN
     _ ≤ d * ((c + 1) * (e + 1)) ^ n := by

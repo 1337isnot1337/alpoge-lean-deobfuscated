@@ -55,7 +55,7 @@ theorem box_swapped_pairs_eq_double_mixed (h : Compatible3 Z X) {s t} (hst : s �
     (box_opposite_pairs_compatible (X.opposite_projective_midpoints hst.symm) (Z.opposite_projective_midpoints hst) (orthogonal_projective_pair_right h hst.symm) (orthogonal_of_distinct_coordinates h hst.symm)).1,
     zero_box]
 
-theorem MixedBoxConstant.importedPlaneHeightTheorem (hf : MixedBoxConstant Z X) (h : Compatible3 Z X) {s t u} (hst : s ≠ t) (hsu : s ≠ u) :
+theorem MixedBoxConstant.box_F_H_eq (hf : MixedBoxConstant Z X) (h : Compatible3 Z X) {s t u} (hst : s ≠ t) (hsu : s ≠ u) :
     Z.F (projectiveVector s) ⊞₂ X.H (projectiveForm2 t) = Z.F (projectiveVector s) ⊞₂ X.H (projectiveForm2 u) := by
   rw [box_F_H_eq_projective_box_mixed h, box_F_H_eq_projective_box_mixed h, hf s t u hst hsu]
 
@@ -83,7 +83,7 @@ theorem MixedBoxConstant.tripleForm (hf : MixedBoxConstant Z X) (h : Compatible3
   · rw [hc]
   obtain ⟨g, h₀, h₁, h₂⟩ := exists_gl_vector_two_forms (d := d) (hφ.smul (inv_ne_zero hd))
     (hφ'.smul (inv_ne_zero hd')) (by simp [hd]) (by simp [hd']) hc
-  have key := hf.importedPlaneHeightTheorem h projective_zero_ne_infty (zero_ne_one' (p := p))
+  have key := hf.box_F_H_eq h projective_zero_ne_infty (zero_ne_one' (p := p))
   have e₁ : X.H ((φ d)⁻¹ • φ) = a.toFiltration3 g (X.H (projectiveForm2 OnePoint.infty)) :=
     (congrArg X.H h₁.symm).trans (X.H_equivariant g (projectiveForm2 OnePoint.infty) (admissible_projectiveForm _)).symm
   have e₂ : X.H ((φ' d)⁻¹ • φ') = a.toFiltration3 g (X.H (projectiveForm2 ((1 : ZMod p) : OnePoint (ZMod p)))) := by

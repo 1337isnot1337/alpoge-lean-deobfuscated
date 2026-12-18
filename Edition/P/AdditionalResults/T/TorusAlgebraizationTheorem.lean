@@ -200,8 +200,8 @@ section
 variable {A : AbelianVariety3 K} {c : ProjectiveCoordCover A.X ι} {x : GeometricPoint2 A → ι → AlgNumbers} {u : E → CoordinateFamily A (e.comp (algebraMap K AlgNumbers))}
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] [Fintype ι] in
-theorem point_eq_uniformization_of_smul (hu : ∀ z, c.FieldInequalityAt (u z).exists_morphism_of_point_map (f z)) {P : CoordinateFamily A (e.comp (algebraMap K AlgNumbers))} {y : ι → ℂ}
-    {a : ℂ} {z : E} (k : c.FieldInequalityAt P.exists_morphism_of_point_map y) (r : y = a • f z) : P = u z := by
+theorem point_eq_uniformization_of_smul (hu : ∀ z, c.FieldInequalityAt (u z).schemeHom (f z)) {P : CoordinateFamily A (e.comp (algebraMap K AlgNumbers))} {y : ι → ℂ}
+    {a : ℂ} {z : E} (k : c.FieldInequalityAt P.schemeHom y) (r : y = a • f z) : P = u z := by
   have a0 : a ≠ 0 := by
     rintro rfl
     obtain ⟨j, -, n, -⟩ := k
@@ -223,14 +223,14 @@ theorem eval_add_triple_zero_of_complex (fl : ∀ P Q, ∃ z w, ∀ j : Fin 3, �
   ext s
   exact congrFun (ha s.1) s.2
 
-variable (h : ThetaCoordinateProperties e Λ f) (t2 : ∀ P, c.FieldInequalityAt P.exists_morphism_of_point_map (x P))
+variable (h : ThetaCoordinateProperties e Λ f) (t2 : ∀ P, c.FieldInequalityAt P.schemeHom (x P))
   (fl : ∀ P Q, ∃ z w, ∀ j : Fin 3, ∃ a : ℂ, (fun i => e (x (![P, Q, P + Q] j) i)) = a • f (![z, w, z + w] j))
-  (hu : ∀ z, c.FieldInequalityAt (u z).exists_morphism_of_point_map (f z))
+  (hu : ∀ z, c.FieldInequalityAt (u z).schemeHom (f z))
 include h t2 fl hu
 
 theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
-  obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring (u z + u w).exists_morphism_of_point_map
-  obtain ⟨p, d, p1, p2, hSurj20⟩ := h.additionLawsExistIff h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
+  obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring (u z + u w).schemeHom
+  obtain ⟨p, d, p1, p2, hEvalScalarMul⟩ := h.hasMultihomogeneousRepresentation_comp_linear h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
     (fun z hz => add_mem (hz 0) (hz 1)) ![z, w]
   let k : (Σ _ : Fin 2, ι) → Σ _ : Fin 3, ι := fun s => ⟨s.1.castSucc, s.2⟩
   have hq : ∀ i j, IsWeightedHomogeneous (fun s : Σ _ : Fin 3, ι => Finsupp.single s.1 1)
@@ -262,18 +262,18 @@ theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
     rw [eval₂_sub, eval₂_mul, eval₂_mul, this, this, eval₂_X, eval₂_X, congrFun ha i,
       congrFun ha j]
     rfl
-  have hTripleRel : ∀ j, c.FieldInequalityAt (![u z, u w, u z + u w] j).exists_morphism_of_point_map (![f z, f w, y] j) := fun j => by
+  have hTripleRel : ∀ j, c.FieldInequalityAt (![u z, u w, u z + u w] j).schemeHom (![f z, f w, y] j) := fun j => by
     fin_cases j
     exacts [hu z, hu w, hy]
   have r := fun i j => eval2_add_triple_zero c t2 (hq' i j) (eval_add_triple_zero_of_complex fl (hq' i j) fun z w => by
-    obtain ⟨a, ha⟩ := hSurj20 ![z, w]
+    obtain ⟨a, ha⟩ := hEvalScalarMul ![z, w]
     have e1 : (fun s : Σ _ : Fin 3, ι => f (![z, w, z + w] s.1) s.2) =
         fun s => ![f z, f w, f (z + w)] s.1 s.2 := by
       ext ⟨j, i⟩
       fin_cases j <;> rfl
     rw [e1, hEvalEq z w _ a ha]
     ring) ℂ e (u z) (u w) hTripleRel
-  obtain ⟨a, ha⟩ := hSurj20 ![z, w]
+  obtain ⟨a, ha⟩ := hEvalScalarMul ![z, w]
   have a0 : a ≠ 0 := by
     rintro rfl
     exact p2 (ha.trans (zero_smul _ _))
@@ -287,8 +287,8 @@ theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
 theorem exists_uniformization_hom : ∃ u : E →+ CoordinateFamily A (e.comp (algebraMap K AlgNumbers)), ProjectiveUniformization e A c Λ f u := by
   have add := uniformization_map_add h t2 fl hu
   refine ⟨AddMonoidHom.mk' u add, fun P => ?_, AddSubgroup.ext fun z => ?_, hu⟩
-  · obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring P.exists_morphism_of_point_map
-    obtain ⟨y', hy'⟩ := c.exists_coords_of_local_ring (P + P).exists_morphism_of_point_map
+  · obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring P.schemeHom
+    obtain ⟨y', hy'⟩ := c.exists_coords_of_local_ring (P + P).schemeHom
     obtain ⟨z, a, r⟩ := h.closure_subset2 (y := y) (by
       rintro rfl
       obtain ⟨j, -, n, -⟩ := hy
@@ -375,7 +375,7 @@ theorem ThetaCoordinateProperties.exists_abelian_variety_uniformization (h : The
     obtain ⟨c, c0, r⟩ := hx a z k
     exact ⟨c⁻¹, inv_ne_zero c0, by rw [r, inv_smul_smul₀ c0]⟩
   obtain ⟨A, c, θ, -, t2, hAbelianSpec⟩ := hClosedSet.exists_abelian_variety_of_sub_law fun a₀ => by
-    obtain ⟨p, d, p1, p2, hSurj20⟩ := ((h.additionLawsExistIff h (.proj 0 - .proj 1 : (Fin 2 → E) →L[ℂ] E)
+    obtain ⟨p, d, p1, p2, hSurj20⟩ := ((h.hasMultihomogeneousRepresentation_comp_linear h (.proj 0 - .proj 1 : (Fin 2 → E) →L[ℂ] E)
       fun z hz => sub_mem (hz 0) (hz 1)).congr
       (x' := fun (a : G × G) (j : Fin 2) i => e (x (![a.1, a.2] j) i))
       (y' := fun a i => e (x (a.1 - a.2) i)) fun a => ⟨![a.1.1.out, a.2.1.out],

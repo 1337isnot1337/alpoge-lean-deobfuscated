@@ -9,7 +9,7 @@ import P.MixedShimura.B.BlockParabolicLieAlgebra
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.FieldDegreeStatement
-open Matrix Complex Siegel2 MixedShimura2.hCoordBounds Module
+open Matrix Complex Siegel2 MixedShimura2.ParabolicLieAlgebraBounds Module
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -107,12 +107,12 @@ def infinitesimalAction2 (T : CoordinateFamily (g + r)) : MatrixFamily (g + r) �
   map_add' _ _ := by rw [Matrix.mul_add, Matrix.add_mul]
   map_smul' _ _ := by rw [Matrix.mul_smul, Matrix.smul_mul]; rfl
 
-theorem evalLinear_bracket_graph {T : CoordinateFamily (g + r)} (hT : (left_supplement_of_base T).det ≠ 0) (A : MatrixFamily (g + r) ℂ) :
+theorem evalLinear_bracket_graph {T : CoordinateFamily (g + r)} (hT : (periodBasisMatrix T).det ≠ 0) (A : MatrixFamily (g + r) ℂ) :
     infinitesimalAction2 T ⁅inducedMap T, A⁆ = -(2 * I) • infinitesimalAction2 T A ∧ (infinitesimalAction2 T A = 0 → ⁅inducedMap T, ⁅inducedMap T, A⁆⁆ = (2 * I) • ⁅inducedMap T, A⁆) := by
-  have e : inducedMap T * left_supplement_of_base T = left_supplement_of_base T * fromBlocks (I • 1) 0 0 (-I • 1) := nonsing_inv_mul_cancel_right _ _ hT.isUnit
-  have can : ∀ {k : Type} {X Y : Matrix k (SymplecticIndex (g + r)) ℂ}, X * left_supplement_of_base T = Y * left_supplement_of_base T → X = Y := fun {k X Y} h => by
+  have e : inducedMap T * periodBasisMatrix T = periodBasisMatrix T * fromBlocks (I • 1) 0 0 (-I • 1) := nonsing_inv_mul_cancel_right _ _ hT.isUnit
+  have can : ∀ {k : Type} {X Y : Matrix k (SymplecticIndex (g + r)) ℂ}, X * periodBasisMatrix T = Y * periodBasisMatrix T → X = Y := fun {k X Y} h => by
     rw [← mul_nonsing_inv_cancel_right _ X hT.isUnit, h, mul_nonsing_inv_cancel_right _ _ hT.isUnit]
-  obtain ⟨X, hX⟩ : ∃ X, left_supplement_of_base T = fromCols (periodGraphInclusion T) X := ⟨_, rfl⟩
+  obtain ⟨X, hX⟩ : ∃ X, periodBasisMatrix T = fromCols (periodGraphInclusion T) X := ⟨_, rfl⟩
   rw [hX] at e can
   simp only [mul_fromCols, fromCols_ext_iff] at can
   rw [mul_fromCols, fromCols_mul_fromBlocks, fromCols_ext_iff] at e

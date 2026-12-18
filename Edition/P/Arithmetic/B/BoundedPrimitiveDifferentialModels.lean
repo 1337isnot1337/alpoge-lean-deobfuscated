@@ -22,7 +22,7 @@ theorem NodalParameterChange.valuation_eq_one_of_inv_le_one2 {F : Type} [Field F
 
 theorem NodalParameterChange.finish (h : HypChangeOfDerivations) {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L]
     [Algebra K L] [hasGraphSizeBound K L] {W : ValuationSubring K} (hW : ∀ q : ℚ, (q : K) ∈ W) {f : L} {m : ℕ}
-    {Q : Fin m → Place2 K L} (ν : MarkedReductionData W f Q) (c : Preliminaries5 W f) {x₀ x₁ : L} (hx₀ : x₀ ∈ combinedStageValue c.D) (hx₁ : x₁ ∈ combinedStageValue c.D)
+    {Q : Fin m → Place2 K L} (ν : MarkedReductionData W f Q) (c : Preliminaries5 W f) {x₀ x₁ : L} (hx₀ : x₀ ∈ riemannRochSpace c.D) (hx₁ : x₁ ∈ riemannRochSpace c.D)
     (m₀ : ∀ V ∈ residualTranscendenceLocus W f, x₀ ∈ V.V) (m₁ : ∀ V ∈ residualTranscendenceLocus W f, x₁ ∈ V.V) {α β : ResidueField W} (hα : α ≠ 1)
     (hβ : β ≠ 1) {τ : ∀ V : ResidualTranscendentalValuation L W, Place2 (ResidueField W) V.residueField4 → V.residueField4}
     (hz : ∀ V ∈ residualTranscendenceLocus W f, IsAdaptedSectionPair (c.E V) (spec ν V) (τ V) α β (V.reduce2 x₀) (V.reduce2 x₁)) :
@@ -40,16 +40,16 @@ theorem NodalParameterChange.finish (h : HypChangeOfDerivations) {K L : Type} [F
   have x1 : x₁ ≠ 0 := fun e => hTransDiv (by rw [e, zero_div]; exact isAlgebraic_zero)
   have un := normalized_sections_generate_unit_ideal h hW ν.tr c hx₀ hx₁ m₀ m₁ fun b hb => (hz b.1 hb).2.2.2.1 b.2
   have t0 := ((h.sections K L W hW f ν.tr).1 c).1
-  have hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → x₁ / x₀ ∈ compare_of_coordinate_dependence W f U ∨ (x₁ / x₀)⁻¹ ∈ compare_of_coordinate_dependence W f U := by
+  have hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → x₁ / x₀ ∈ localizedCoordinateSubring W f U ∨ (x₁ / x₀)⁻¹ ∈ localizedCoordinateSubring W f U := by
     intro U hU hm
     obtain ⟨a0, a1, e⟩ := un U hU hm
     have t := t0 U hU hm
     rcases e with e | e
     · left
-      rw [show x₁ / x₀ = x₁ / c.t (compare_of_coordinate_dependence W f U) * (x₀ / c.t (compare_of_coordinate_dependence W f U))⁻¹ by field_simp]
+      rw [show x₁ / x₀ = x₁ / c.t (localizedCoordinateSubring W f U) * (x₀ / c.t (localizedCoordinateSubring W f U))⁻¹ by field_simp]
       exact mul_mem a1 e
     · right
-      rw [show (x₁ / x₀)⁻¹ = x₀ / c.t (compare_of_coordinate_dependence W f U) * (x₁ / c.t (compare_of_coordinate_dependence W f U))⁻¹ by field_simp]
+      rw [show (x₁ / x₀)⁻¹ = x₀ / c.t (localizedCoordinateSubring W f U) * (x₁ / c.t (localizedCoordinateSubring W f U))⁻¹ by field_simp]
       exact mul_mem a0 e
   have hc := irreducible_cover_eq_of_local_mem h hW ν.tr hTransDiv hl mv
   have gen : ∀ P : Place2 K L, P.1 x₀ = WithZero.exp (c.D P) ∨ P.1 x₁ = WithZero.exp (c.D P) := by
@@ -58,8 +58,8 @@ theorem NodalParameterChange.finish (h : HypChangeOfDerivations) {K L : Type} [F
     obtain ⟨a0, a1, e⟩ := un _ hU (hS f).1
     have t := t0 _ hU (hS f).1
     have le := ((h.valuationBounds K L W hW f ν.tr) _ hU).2.2.1
-    have key : ∀ x, x ≠ 0 → x / c.t (compare_of_coordinate_dependence W f (compositeValuationSubring W P)) ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W P) →
-        (x / c.t (compare_of_coordinate_dependence W f (compositeValuationSubring W P)))⁻¹ ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W P) → P.1 x = WithZero.exp (c.D P) := by
+    have key : ∀ x, x ≠ 0 → x / c.t (localizedCoordinateSubring W f (compositeValuationSubring W P)) ∈ localizedCoordinateSubring W f (compositeValuationSubring W P) →
+        (x / c.t (localizedCoordinateSubring W f (compositeValuationSubring W P)))⁻¹ ∈ localizedCoordinateSubring W f (compositeValuationSubring W P) → P.1 x = WithZero.exp (c.D P) := by
       intro x hx a b
       have v := valuation_eq_one_of_inv_le_one2 (v := P.1) (div_ne_zero hx t) (((hS _).2.1.1 (le a)).1) (((hS _).2.1.1 (le b)).1)
       rw [map_div₀, div_eq_one_iff_eq ((Valuation.ne_zero_iff _).2 t)] at v
@@ -93,7 +93,7 @@ theorem primitive_model_of_change_of_derivations (h : HypChangeOfDerivations) : 
   haveI := hB.1
   haveI := hB.2.1
   have hClosure := h.closure K L W hW f ν.tr
-  let τ : ∀ V : ResidualTranscendentalValuation L W, Place2 (ResidueField W) V.residueField4 → V.residueField4 := fun V P => V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))
+  let τ : ∀ V : ResidualTranscendentalValuation L W, Place2 (ResidueField W) V.residueField4 → V.residueField4 := fun V P => V.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f))
   have hτ : ∀ V ∈ residualTranscendenceLocus W f, ∀ P, P.1 (τ V P) = WithZero.exp (c.E V P) := fun V hV P => by
     rw [P.v_eq_sum_V (V.reduce_ne_zero_iff.2 (c.unit ⟨V, P⟩ hV)), c.closed ⟨V, P⟩ hV]
   have st : ∀ V : ResidualTranscendentalValuation L W, ∃ T : Finset (ResidueField W), V ∈ residualTranscendenceLocus W f → ∀ α β, α ∉ T → β ∉ T → α ≠ β →
@@ -103,7 +103,7 @@ theorem primitive_model_of_change_of_derivations (h : HypChangeOfDerivations) : 
       have e1 := card_spec_le_special_count ν V
       have e2 := hc V hV
       simp only [ResidualTranscendentalValuation.g] at e2
-      obtain ⟨T, hT⟩ := exists_adapted_section_pair_off_finite_set h.hCombination4 h.sublatticeBound (E := c.E V) (S := spec ν V) (τ := τ V) (fun P _ => hτ V hV P)
+      obtain ⟨T, hT⟩ := exists_adapted_section_pair_off_finite_set h.hCombination4 h.fiberCardinality (E := c.E V) (S := spec ν V) (τ := τ V) (fun P _ => hτ V hV P)
         (by omega)
       exact ⟨T, fun _ => hT⟩
     · exact ⟨∅, fun h => absurd h hV⟩
@@ -123,7 +123,7 @@ theorem primitive_model_of_change_of_derivations (h : HypChangeOfDerivations) : 
     have : ν.componentBranchCount V ≤ ν.formally_smooth_special_fiber V := le_add_of_nonneg_right (Nat.cast_nonneg _)
     have : 0 ≤ ν.componentBranchCount V := Nat.cast_nonneg _
     omega
-  have glue : ∀ (s : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) (a : ResidueField W), (∀ V ∈ residualTranscendenceLocus W f, s V ∈ combinedStageValue (c.E V)) →
+  have glue : ∀ (s : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) (a : ResidueField W), (∀ V ∈ residualTranscendenceLocus W f, s V ∈ riemannRochSpace (c.E V)) →
       (∀ V ∈ residualTranscendenceLocus W f, ∀ P ∈ spec ν V, P.ev (s V / τ V P) = a) → c.IsCompatibleSection s := by
     intro s a hs ha
     refine ⟨hs, fun b b' hb hb' e => ?_⟩

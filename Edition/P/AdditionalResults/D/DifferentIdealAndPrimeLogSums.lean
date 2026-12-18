@@ -78,7 +78,7 @@ theorem primeLog_sum_bounds_over_set (S : Finset (HeightOneSpectrum (𝓞 F))) (
     fun v a w => by
       rw [Finset.mem_filter]
       exact ⟨fun b => b.2, fun b => ⟨(h w).2 (b ▸ a), b⟩⟩
-  have f670928 : ∀ w : HeightOneSpectrum (𝓞 E), 0 < w.asIdeal.ramificationIdx (𝓞 F) := fun w =>
+  have hRamIdxPos : ∀ w : HeightOneSpectrum (𝓞 E), 0 < w.asIdeal.ramificationIdx (𝓞 F) := fun w =>
     have := w.isPrime
     Ideal.ramificationIdx_pos _ _
   have a : ∑ w ∈ T, w.asIdeal.ramificationIdx (𝓞 F) * logAbsNorm2 w = finrank F E * ∑ v ∈ S, logAbsNorm2 v := by
@@ -92,7 +92,7 @@ theorem primeLog_sum_bounds_over_set (S : Finset (HeightOneSpectrum (𝓞 F))) (
   refine ⟨a, ?_, ?_, ?_⟩
   · rw [← a]
     refine Finset.sum_le_sum fun w _ => le_mul_of_one_le_left (primeLogNorm_nonneg w) ?_
-    exact_mod_cast f670928 w
+    exact_mod_cast hRamIdxPos w
   · rw [← Finset.sum_fiberwise_of_maps_to m]
     refine Finset.sum_le_sum fun v a => ?_
     have n : (T.filter (fun w => w.under (𝓞 F) = v)).Nonempty := by
@@ -121,7 +121,7 @@ theorem primeLog_sum_bounds_over_set (S : Finset (HeightOneSpectrum (𝓞 F))) (
     refine le_trans (le_of_eq ?_) (add_le_add_right l _)
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun w _ => ?_
-    rw [Nat.cast_sub (f670928 w)]
+    rw [Nat.cast_sub (hRamIdxPos w)]
     push_cast
     ring
 

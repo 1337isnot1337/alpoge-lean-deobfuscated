@@ -210,7 +210,7 @@ theorem val_labelCopy_eq_sum (node : A → B) (pos : A → P) {choices : B → F
       ∑ b, ψ.I b (fun a : {a // node a = b} => pos a) * Real.log (choices b).card := by
   rcases isEmpty_or_nonempty B with hB | ⟨⟨b₀⟩⟩
   · have : IsEmpty A := ⟨fun a => isEmptyElim (node a)⟩
-    rw [show component2 node choices = int_matrix_ext_of_mod_mul_vec default 1 by ext; simp [component2, int_matrix_ext_of_mod_mul_vec]; exact Subsingleton.elim _ _,
+    rw [show component2 node choices = singleEntry default 1 by ext; simp [component2, singleEntry]; exact Subsingleton.elim _ _,
       Finset.univ_eq_empty, Finset.sum_empty]
     exact le_antisymm ((val_mono2 ψ (single_entry_restricts_scalar _ 1 pos Empty.elim)).trans_eq (val_scalarFamily ψ 1 _))
       (nonneg2 ψ _ _)

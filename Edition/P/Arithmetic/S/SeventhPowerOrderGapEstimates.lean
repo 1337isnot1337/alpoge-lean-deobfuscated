@@ -318,7 +318,7 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {v w : Valuation F Γ} {
 theorem order_gap_bound_of_zero_maximal (e : DiscreteValuationBounds D δ q v t) (hT : ∀ g ∈ boundedLaurentProducts 400 L, secondaryOrder (w g) = secondaryOrder (v g) ∧
     (w g ≤ 1 → v g ≤ 1))
     (u : Fin 4 → F) (hNonzero : ∀ i, u i ≠ 0) (hL : ∀ i, u i ∈ L) (hM : auxiliaryExpression D δ q u ∈ L)
-    (hmax : w (u 0) = n746359 w u)
+    (hmax : w (u 0) = supCoordValuation w u)
     (hGapExists : ∃ j, ∀ i, secondaryOrder (v (u i)) = secondaryOrder (v (u j)) ∨ secondaryOrder (v (u j)) + 7 ≤ secondaryOrder (v (u i)))
     (hX : (∏ i, u i) ^ 2 * (auxiliaryExpression D δ q u / u 0) ^ 7 / u 0 ≠ 0) :
     0 ≤ secondaryOrder (w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q u / u 0) ^ 7 / u 0)) ∧
@@ -371,7 +371,7 @@ theorem order_gap_bound_of_last_pair_maximal (e : DiscreteValuationBounds D δ q
     (w g ≤ 1 → v g ≤ 1))
     (u : Fin 4 → F) (hNonzero : ∀ i, u i ≠ 0) (hL : ∀ i, u i ∈ L)
     (hM : u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D (u 1 / u 3) * sumLogDerivRatios D u / u 2 ∈ L)
-    (hMaxBound8 : w (u 2) = n746359 w u) (hLeft7 : w (u 3) = n746359 w u)
+    (hMaxBound8 : w (u 2) = supCoordValuation w u) (hLeft7 : w (u 3) = supCoordValuation w u)
     (hGapExists : ∃ j, ∀ i, secondaryOrder (v (u i)) = secondaryOrder (v (u j)) ∨ secondaryOrder (v (u j)) + 7 ≤ secondaryOrder (v (u i)))
     (hX : (∏ i, u i) ^ 2 *
       (u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D
@@ -573,7 +573,7 @@ theorem nonneg_order_and_seven_dvd_of_eq : AuxiliaryOrderAndSevenDivisibility :=
   obtain ⟨argmaxIndex, -, hj1⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => v
       (u i))
   have hValDichotomy : ∀ i, secondaryOrder (v (u i)) = secondaryOrder (v (u argmaxIndex)) ∨ secondaryOrder (v (u argmaxIndex)) + 7 ≤ secondaryOrder (v (u i)) := by
-    intro i; have := hPlaceApprox i; simp only [normalizedCoordOrder, n746359, hj1] at this; omega
+    intro i; have := hPlaceApprox i; simp only [normalizedCoordOrder, supCoordValuation, hj1] at this; omega
   obtain ⟨supIndex, -, hj0⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => S.w d
       (u i))
   unfold to_absolute_value_apply at hkSpec ⊢
@@ -608,7 +608,7 @@ theorem nonneg_order_and_seven_dvd_of_eq : AuxiliaryOrderAndSevenDivisibility :=
     refine ⟨by omega, fun h0 i => ?_⟩
     have := key.2 (by omega) (σ.symm i) (σ.symm supIndex)
     simp only [Function.comp, Equiv.apply_symm_apply] at this
-    unfold normalizedCoordOrder n746359
+    unfold normalizedCoordOrder supCoordValuation
     rw [hj0, (hT _ (nonneg_order_and_seven_dvd_of_eq.mem_bounded_products_of_mem3 (huMem i))).1, (hT _ (nonneg_order_and_seven_dvd_of_eq.mem_bounded_products_of_mem3 (huMem supIndex))).1]
     exact this
   · exact absurd rfl hkSpec

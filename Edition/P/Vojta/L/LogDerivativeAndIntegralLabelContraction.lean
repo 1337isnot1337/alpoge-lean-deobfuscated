@@ -1,6 +1,9 @@
 /- Reading edition
-Combines bounds for logarithmic derivatives and specialized integral elements with
-normalization by a maximal absolute value to establish a conditional contraction result.
+Bounds logarithmic Jacobian determinants through size estimates for logarithmic
+derivatives and a label height bound for integral elements, normalized by a maximal
+minor. Warnings: `hIndexJ` carries a nonzero determinant and a size bound, not an
+index. `tail_sum_eq_add_succ`, `supported_lowerSet_mono`, `filtration_zero` and
+`roundedWeight_le_scaled` state size-sequence facts, not the objects their names suggest.
 -/
 
 module
@@ -13,21 +16,21 @@ namespace ArithmeticCore.V.Vojta.Field
 open MvPolynomial Module
 open Fintype (card)
 
-private lemma bounded_mono64 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
+private lemma bounded_mono {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
     (hP : Bounded2 g P) : Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right two_pos h)⟩
 
-private lemma algOfSize_mono21 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
+private lemma algOfSize_mono {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
     (h : g ≤ g') (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
   obtain ⟨H, hH, hb, hz⟩ := hx
-  exact ⟨H, hH, bounded_mono64 h hb, hz⟩
+  exact ⟨H, hH, bounded_mono h hb, hz⟩
 
-private lemma self_le_apply3 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
+private lemma self_le_apply {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
   ((Nat.le_add_right b 2).trans (Nat.le_self_pow (by omega) _)).trans (hG.2 b)
 
-private lemma iterate_le_iterate_of_le14 {G : ℕ → ℕ} (hG : Good G) {i j b b' : ℕ} (hij : i ≤ j)
+private lemma iterate_le_iterate_of_le {G : ℕ → ℕ} (hG : Good G) {i j b b' : ℕ} (hij : i ≤ j)
     (hb : b ≤ b') : G^[i] b ≤ G^[j] b' :=
-  (Function.monotone_iterate_of_id_le (self_le_apply3 hG) hij b).trans (hG.1.iterate j hb)
+  (Function.monotone_iterate_of_id_le (self_le_apply hG) hij b).trans (hG.1.iterate j hb)
 
 private lemma succ_mul_add_two_le_apply {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : (b + 1) * (b + 2) ≤ G b := by
   refine le_trans ?_ (hG.2 b)
@@ -86,25 +89,25 @@ private lemma vertical_derivation_mem_span2 (ext : LogJacobianBounds.DerivationB
 section Point
 variable {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F)
 
-private lemma val_of_mem10 {x : K} (hx : x ∈ z.A) : z.val x = z.φ ⟨x, hx⟩ :=
+private lemma val_of_mem {x : K} (hx : x ∈ z.A) : z.val x = z.φ ⟨x, hx⟩ :=
   dite_eq_left hx
 
-private lemma val_mul26 {x x' : K} (hx : x ∈ z.A) (hx' : x' ∈ z.A) :
+private lemma val_mul {x x' : K} (hx : x ∈ z.A) (hx' : x' ∈ z.A) :
     z.val (x * x') = z.val x * z.val x' := by
-  rw [val_of_mem10 z hx, val_of_mem10 z hx', val_of_mem10 z (z.A.mul_mem hx hx'), ← map_mul]
+  rw [val_of_mem z hx, val_of_mem z hx', val_of_mem z (z.A.mul_mem hx hx'), ← map_mul]
   rfl
 
 private lemma val_one2 : z.val 1 = 1 := by
-  rw [val_of_mem10 z z.A.one_mem]
+  rw [val_of_mem z z.A.one_mem]
   exact map_one z.φ
 
 private lemma val_zero2 : z.val 0 = 0 := by
-  rw [val_of_mem10 z z.A.zero_mem]
+  rw [val_of_mem z z.A.zero_mem]
   exact map_zero z.φ
 
 private lemma val_inv_mul_val {x : K} (hx : x ∈ z.A) (hx' : x⁻¹ ∈ z.A) (h0 : x ≠ 0) :
     z.val x⁻¹ * z.val x = 1 := by
-  rw [← val_mul26 z hx' hx, inv_mul_cancel₀ h0, val_one2]
+  rw [← val_mul z hx' hx, inv_mul_cancel₀ h0, val_one2]
 
 private lemma exists_normalizing_denominator {β : Type} [Finite β] (v : AbsoluteValue F ℝ) (M : β → K)
     (hM : ∀ b, M b ∈ z.A ∧ (M b)⁻¹ ∈ z.A) {b₁ : β} (h₁ : M b₁ ≠ 0) :
@@ -119,7 +122,7 @@ private lemma exists_normalizing_denominator {β : Type} [Finite β] (v : Absolu
   refine ⟨b₀, h₀, hWitness, fun b => ?_⟩
   by_cases hb : M b = 0
   · simp [hb, val_zero2]
-  rw [div_eq_mul_inv, val_mul26 z (hM b).1 (hM b₀).2, map_mul]
+  rw [div_eq_mul_inv, val_mul z (hM b).1 (hM b₀).2, map_mul]
   have hle : v (z.val (M b)) ≤ v (z.val (M b₀)) := hmax b (by simpa using hb)
   have hValInvMul : v (z.val (M b₀)⁻¹) * v (z.val (M b₀)) = 1 := by rw [← map_mul, hinv, map_one]
   nlinarith [v.nonneg (z.val (M b₀)⁻¹)]
@@ -147,28 +150,28 @@ private lemma exists_pivot_val_bound {K F β : Type} [Field K] [Field F] [Finite
       v (z.val (f / M b₀)) ≤ N * r ∧ (IsNonarchimedean v → v (z.val (f / M b₀)) ≤ r)) :
     ∃ b₀, z.val (M b₀) ≠ 0 ∧ v (z.val f) ≤ N * r * v (z.val (M b₀)) ∧
       (IsNonarchimedean v → v (z.val f) ≤ r * v (z.val (M b₀))) := by
-  obtain ⟨b₀, h0, hNe61, hle⟩ := exists_normalizing_denominator z v M hM h₁
+  obtain ⟨b₀, h0, hMinorValNe, hle⟩ := exists_normalizing_denominator z v M hM h₁
   obtain ⟨hb, hb'⟩ := hAttained b₀ h0 hle
   have hq : f / M b₀ ∈ z.A := by rw [div_eq_mul_inv]; exact z.A.mul_mem hf (hM b₀).2
   have hValEq14 : v (z.val f) = v (z.val (f / M b₀)) * v (z.val (M b₀)) := by
-    rw [← map_mul, ← val_mul26 z hq (hM b₀).1, div_mul_cancel₀ _ h0]
-  refine ⟨b₀, hNe61, ?_, fun hna => ?_⟩
+    rw [← map_mul, ← val_mul z hq (hM b₀).1, div_mul_cancel₀ _ h0]
+  refine ⟨b₀, hMinorValNe, ?_, fun hna => ?_⟩
   · rw [hValEq14]; exact mul_le_mul_of_nonneg_right hb (v.nonneg _)
   · rw [hValEq14]; exact mul_le_mul_of_nonneg_right (hb' hna) (v.nonneg _)
 
-private lemma alg_of_size_log_derivative {G : ℕ → ℕ} (hG : Good G) (hS : Size2.BoxEstimates G) (hReg3 : parameterComplexityStatement G)
+private lemma alg_of_size_log_derivative {G : ℕ → ℕ} (hG : Good G) (hS : Size2.BoxEstimates G) (hParamComplexity : parameterComplexityStatement G)
     {g : ℕ} {X : DerivationFrame} {τ γ μ : Type} [Fintype τ] [Fintype γ] [Fintype μ] {y : τ → X.K}
     {c : γ → X.K} {w : μ → X.K} (hX : Sized2 g X y c w) {m : ℕ} (j : Fin m → γ)
     (hbasis : IsTranscendenceBasis ℚ (Sum.elim (c ∘ j) X.T)) {x₀ : X.K} (hx₀ : AlgOfSize2 g y x₀)
     (d : Derivation ℚ X.K X.K) (hc : ∀ b, d (c (j b)) = 0 ∨ d (c (j b)) = 1)
-    (hDerivT4 : ∀ i, d (X.T i) = 0 ∨ d (X.T i) = 1) {x : X.K} (hx : AlgOfSize2 g y x) :
+    (hDerivT : ∀ i, d (X.T i) = 0 ∨ d (X.T i) = 1) {x : X.K} (hx : AlgOfSize2 g y x) :
     AlgOfSize2 (G^[4] (2 * g)) y (d x / x) := by
   classical
   let E : IndependentParameterField := { K := X.K, τ := τ, y := y, indep := hX.indep }
   have hg : ∀ i, g ≤ G^[i] (2 * g) := fun i =>
-    (by omega : g ≤ 2 * g).trans (iterate_le_iterate_of_le14 hG (Nat.zero_le i) le_rfl)
+    (by omega : g ≤ 2 * g).trans (iterate_le_iterate_of_le hG (Nat.zero_le i) le_rfl)
   have hZeroOneSmall : ∀ v : X.K, v = 0 ∨ v = 1 → AlgOfSize2 (G (2 * g)) y v := by
-    have h₀ : AlgOfSize2 (2 * g) y x₀ := algOfSize_mono21 (hg 0) hx₀
+    have h₀ : AlgOfSize2 (2 * g) y x₀ := algOfSize_mono (hg 0) hx₀
     have hq := (hS.1 E (2 * g) _ _ h₀ h₀).2.2.2.2.2
     rintro v (rfl | rfl)
     · simpa using hq 0 (by simp)
@@ -186,14 +189,14 @@ private lemma alg_of_size_log_derivative {G : ℕ → ℕ} (hG : Good G) (hS : S
       vertical := fun i x hx => X.vertical i x (hsub hx), dual := X.dual }
   have hCardLe40 := hX.card_le
   have algOfSizeMono2 : ∀ {x : X.K}, AlgOfSize2 g y x → AlgOfSize2 (G (2 * g)) y x := fun h =>
-    algOfSize_mono21 (hg 1) h
+    algOfSize_mono (hg 1) h
   have hX' : Sized2 (G (2 * g)) X' y (c ∘ j) (Sum.elim c w) :=
     { indep := hX.indep, base := rfl
       top := by
         rw [eq_top_iff, ← hX.top]
         exact IntermediateField.adjoin.mono ℚ _ _ (by rintro _ ⟨l, rfl⟩; exact ⟨.inr l, rfl⟩)
       card_le := by
-        have : 2 * g ≤ G^[1] (2 * g) := self_le_apply3 hG _
+        have : 2 * g ≤ G^[1] (2 * g) := self_le_apply hG _
         simp only [Fintype.card_sum, Fintype.card_fin]
         change card τ + m + (card γ + card μ) + X.s ≤ G^[1] (2 * g)
         omega
@@ -202,27 +205,27 @@ private lemma alg_of_size_log_derivative {G : ℕ → ℕ} (hG : Good G) (hS : S
         | inl b => exact algOfSizeMono2 (hX.size.1 b)
         | inr b => exact algOfSizeMono2 (hX.size.2.1 b), fun i => algOfSizeMono2 (hX.size.2.2 i)⟩ }
   have hd : AlgOfSize2 (G^[2] (2 * g)) y (d x) :=
-    hReg3 (G (2 * g)) X' τ (Fin m) (γ ⊕ μ) y (c ∘ j) (Sum.elim c w) d hX'
-      (fun b => hZeroOneSmall _ (hc b)) (fun i => hZeroOneSmall _ (hDerivT4 i)) x (algOfSizeMono2 hx)
+    hParamComplexity (G (2 * g)) X' τ (Fin m) (γ ⊕ μ) y (c ∘ j) (Sum.elim c w) d hX'
+      (fun b => hZeroOneSmall _ (hc b)) (fun i => hZeroOneSmall _ (hDerivT i)) x (algOfSizeMono2 hx)
   have hi : AlgOfSize2 (G^[3] (2 * g)) y x⁻¹ :=
-    (hS.1 E (G^[2] (2 * g)) x x (algOfSize_mono21 (hg 2) hx) (algOfSize_mono21 (hg 2) hx)).2.2.2.1
+    (hS.1 E (G^[2] (2 * g)) x x (algOfSize_mono (hg 2) hx) (algOfSize_mono (hg 2) hx)).2.2.2.1
   rw [div_eq_mul_inv]
-  exact (hS.1 E (G^[3] (2 * g)) _ _ (algOfSize_mono21 (iterate_le_iterate_of_le14 hG (by norm_num) le_rfl)
+  exact (hS.1 E (G^[3] (2 * g)) _ _ (algOfSize_mono (iterate_le_iterate_of_le hG (by norm_num) le_rfl)
     hd) hi).2.1
 
 theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBound := by
   classical
-  intro hTransfer hBaseChange8 hLocalCriterion hFiber G G' hL hS hReg3 hR g X τ γ μ _ _ _ y c w hX K₀ _ _ hFG ι n shiftDeriv
+  intro hTransfer hBaseChange8 hLocalCriterion hFiber G G' hL hS hParamComplexity hR g X τ γ μ _ _ _ y c w hX K₀ _ _ hFG ι n derivFamily
     T₀ hT B _ u hcard hu hIndexJ
   rcases isEmpty_or_nonempty B with hB | ⟨⟨a₀⟩⟩
   · exact ⟨1, ∅, ∅, ⟨by simp, by simp⟩, by simp, subset_rfl, fun F _ z _ =>
       ⟨by rw [val_one2]; exact one_ne_zero, fun _ _ _ _ a => isEmptyElim a⟩⟩
-  obtain ⟨k, m, e, δ, ψ, j, hψ, hbasis, hδ, hcon⟩ := hTransfer X γ c hX.base K₀ hFG ι n shiftDeriv T₀ hT
+  obtain ⟨k, m, e, δ, ψ, j, hψ, hbasis, hδ, hcon⟩ := hTransfer X γ c hX.base K₀ hFG ι n derivFamily T₀ hT
   have hG := hL.1
   set sizeSeq : ℕ → ℕ := fun i => G^[i] (2 * g)
   have tail_sum_eq_add_succ : ∀ i, G (sizeSeq i) = sizeSeq (i + 1) := fun i =>
     (Function.iterate_succ_apply' G i _).symm
-  have supported_lowerSet_mono : ∀ {i i'}, i ≤ i' → sizeSeq i ≤ sizeSeq i' := fun h => iterate_le_iterate_of_le14 hG h le_rfl
+  have supported_lowerSet_mono : ∀ {i i'}, i ≤ i' → sizeSeq i ≤ sizeSeq i' := fun h => iterate_le_iterate_of_le hG h le_rfl
   have two_le : 2 * g ≤ G g := by
     refine le_trans ?_ (hG.2 g)
     calc 2 * g ≤ (g + 2) ^ 2 := by nlinarith
@@ -234,7 +237,7 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
     calc sizeSeq i = G^[i] (2 * g) := rfl
       _ ≤ G^[i] (G g) := hG.1.iterate i two_le
       _ = G^[i + 1] g := (Function.iterate_succ_apply G i g).symm
-      _ ≤ G^[99] g := iterate_le_iterate_of_le14 hG (by omega) le_rfl
+      _ ≤ G^[99] g := iterate_le_iterate_of_le hG (by omega) le_rfl
       _ ≤ G' g := hL.2 g
   have hCardLe40 := hX.card_le
   have hs : X.s ≤ g := by omega
@@ -242,9 +245,9 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
   have hgl : ∀ i, g ≤ sizeSeq i := fun i => (show g ≤ sizeSeq 0 by omega).trans (supported_lowerSet_mono (Nat.zero_le i))
   let E : IndependentParameterField := { K := X.K, τ := τ, y := y, indep := hX.indep }
   have algOfSizeMono2 : ∀ {i i' : ℕ} {x : X.K}, i ≤ i' → AlgOfSize2 (sizeSeq i) y x → AlgOfSize2 (sizeSeq i') y x :=
-    fun h => algOfSize_mono21 (supported_lowerSet_mono h)
+    fun h => algOfSize_mono (supported_lowerSet_mono h)
   have hg : ∀ i {x : X.K}, AlgOfSize2 g y x → AlgOfSize2 (sizeSeq i) y x := fun i =>
-    algOfSize_mono21 (hgl i)
+    algOfSize_mono (hgl i)
   have hmul : ∀ i {x x' : X.K}, AlgOfSize2 (sizeSeq i) y x → AlgOfSize2 (sizeSeq i) y x' →
       AlgOfSize2 (sizeSeq (i + 1)) y (x * x') := fun i {x x'} hx hx' => by
     rw [← tail_sum_eq_add_succ]; exact (hS.1 E (sizeSeq i) x x' hx hx').2.1
@@ -255,8 +258,8 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
     fun i ι _ _ M hc hM => by rw [← tail_sum_eq_add_succ]; exact (hS.2.1 E (sizeSeq i) ι).2 M hc hM
   have hdx : ∀ d : Derivation ℚ X.K X.K, (∀ b, d (c (j b)) = 0 ∨ d (c (j b)) = 1) →
       (∀ i, d (X.T i) = 0 ∨ d (X.T i) = 1) → ∀ x, AlgOfSize2 g y x →
-        AlgOfSize2 (sizeSeq 4) y (d x / x) := fun d hc hDerivT4 x hx =>
-    alg_of_size_log_derivative hG hS hReg3 hX j hbasis (hIndexJ a₀).2 d hc hDerivT4 hx
+        AlgOfSize2 (sizeSeq 4) y (d x / x) := fun d hc hDerivT x hx =>
+    alg_of_size_log_derivative hG hS hParamComplexity hX j hbasis (hIndexJ a₀).2 d hc hDerivT hx
   have hEvalZeroOne : ∀ l : Fin k ⊕ Fin X.s,
       (∀ b, Sum.elim δ X.D l (c (j b)) = 0 ∨ Sum.elim δ X.D l (c (j b)) = 1) ∧
       ∀ i, Sum.elim δ X.D l (X.T i) = 0 ∨ Sum.elim δ X.D l (X.T i) = 1 := by
@@ -277,11 +280,11 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
   have hPairAlg : ∀ a b, AlgOfSize2 (sizeSeq 5) y (minorDet2 a b) := fun a b =>
     hMatrixBound 4 _ (by simpa using hs.trans (hgl 4))
       fun i l => hdx _ (hEvalZeroOne (.inr l)).1 (hEvalZeroOne (.inr l)).2 _ (hu a (e (b i)))
-  have hIotaNe : ∀ a, ι (logJacobianDet shiftDeriv (u a)) ≠ 0 := fun a => (map_ne_zero ι).mpr (hIndexJ a).1
-  have hFullEq : ∀ a, full a = ψ * ι (logJacobianDet shiftDeriv (u a)) := fun a => by
+  have hIotaNe : ∀ a, ι (logJacobianDet derivFamily (u a)) ≠ 0 := fun a => (map_ne_zero ι).mpr (hIndexJ a).1
+  have hFullEq : ∀ a, full a = ψ * ι (logJacobianDet derivFamily (u a)) := fun a => by
     rw [det_eq_log_jacobian]; exact hcon (u a)
   have hψs : AlgOfSize2 (sizeSeq 6) y ψ := by
-    have : ψ = full a₀ * (ι (logJacobianDet shiftDeriv (u a₀)))⁻¹ := by
+    have : ψ = full a₀ * (ι (logJacobianDet derivFamily (u a₀)))⁻¹ := by
       rw [hFullEq, mul_inv_cancel_right₀ (hIotaNe a₀)]
     rw [this]
     exact hmul 5 (hFullSmall a₀) (hinv 4 (hg 4 (hIndexJ a₀).2))
@@ -301,7 +304,7 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
     fun b => ⟨(a₀, b), rfl⟩).trans hCardLe
   have hcF : E.StructuralData (sizeSeq 7) c := ⟨(by omega : card τ ≤ g).trans (hgl 7),
     (by omega : card γ ≤ g).trans (hgl 7), fun l => hg 7 (hX.size.1 l)⟩
-  choose Sf hDegLe83 hSSub2 hBoundPoint using fun p : B × β =>
+  choose Sf hAdmissible hSSub2 hBoundPoint using fun p : B × β =>
     label_height_of_conditional_integral hR E (sizeSeq 7) c (fun b => minorDet2 p.1 b / minorDet2 p.1 p.2) (full p.1 / minorDet2 p.1 p.2)
       (minorDet2 p.1 p.2 ≠ 0) hcF ⟨(by omega : card τ ≤ g).trans (hgl 7), hCardBeta,
         fun b => hquot (hPairAlg p.1 b) (hPairAlg p.1 p.2)⟩ (hquot (hFullSmall p.1) (hPairAlg p.1 p.2))
@@ -310,7 +313,7 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
   let unionSet : Finset X.K := Finset.univ.biUnion Sf
   let i₁ : Finset X.K := Finset.univ.image fun p : B × β => minorDet2 p.1 p.2
   let i₂ : Finset X.K := Finset.univ.image fun p : B × β => (minorDet2 p.1 p.2)⁻¹
-  let i₃ : Finset X.K := Finset.univ.image fun a => ι (logJacobianDet shiftDeriv (u a))
+  let i₃ : Finset X.K := Finset.univ.image fun a => ι (logJacobianDet derivFamily (u a))
   let 𝒢 : Finset X.K := unionSet ∪ i₁ ∪ i₂ ∪ i₃ ∪ {ψ, ψ⁻¹}
   have hGeneratorsMem : ∀ x, x ∈ unionSet ∨ x ∈ i₁ ∨ x ∈ i₂ ∨ x ∈ i₃ ∨ x = ψ ∨ x = ψ⁻¹ → x ∈ 𝒢 := by
     intro x hx
@@ -320,7 +323,7 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
   · have hCardBound : unionSet.card ≤ card (B × β) * sizeSeq 8 := by
       refine Finset.card_biUnion_le.trans ?_
       calc ∑ p, (Sf p).card ≤ ∑ _p : B × β, sizeSeq 8 :=
-            Finset.sum_le_sum fun p _ => (tail_sum_eq_add_succ 7) ▸ (hDegLe83 p).1
+            Finset.sum_le_sum fun p _ => (tail_sum_eq_add_succ 7) ▸ (hAdmissible p).1
         _ = card (B × β) * sizeSeq 8 := by simp
     have e₁ : 𝒢.card ≤ (unionSet ∪ i₁ ∪ i₂ ∪ i₃).card + ({ψ, ψ⁻¹} : Finset X.K).card :=
       Finset.card_union_le _ _
@@ -337,7 +340,7 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
     exact (by omega : 𝒢.card ≤ sizeSeq (8 + 1)).trans (roundedWeight_le_scaled 9 (by norm_num))
   · intro x hx
     have hSmallMono : ∀ {x : X.K}, AlgOfSize2 (sizeSeq 8) y x → AlgOfSize2 (G' g) y x :=
-      algOfSize_mono21 (roundedWeight_le_scaled 8 (by norm_num))
+      algOfSize_mono (roundedWeight_le_scaled 8 (by norm_num))
     rcases Finset.mem_union.mp hx with hx | hx
     rotate_left
     · rcases Finset.mem_insert.mp hx with rfl | hx
@@ -353,7 +356,7 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
       exact hSmallMono (algOfSizeMono2 (by norm_num) (hinv 5 (hPairAlg p.1 p.2)))
     rcases Finset.mem_union.mp hx with hx | hx
     · obtain ⟨p, -, hp⟩ := Finset.mem_biUnion.mp hx
-      exact hSmallMono (by rw [← tail_sum_eq_add_succ]; exact (hDegLe83 p).2 x hp)
+      exact hSmallMono (by rw [← tail_sum_eq_add_succ]; exact (hAdmissible p).2 x hp)
     · obtain ⟨p, -, rfl⟩ := Finset.mem_image.mp hx
       exact hSmallMono (algOfSizeMono2 (by norm_num) (hPairAlg p.1 p.2))
   · intro x hx
@@ -367,24 +370,24 @@ theorem contraction_of_deriv_and_label_height : JacobianComparisonOfIntegralBoun
   have hMinorMem : ∀ a b, minorDet2 a b ∈ z.A ∧ (minorDet2 a b)⁻¹ ∈ z.A := fun a b =>
     ⟨hA (.inr (.inl (Finset.mem_image_of_mem _ (Finset.mem_univ (a, b))))),
       hA (.inr (.inr (.inl (Finset.mem_image_of_mem _ (Finset.mem_univ (a, b))))))⟩
-  have hIotaMem : ∀ a, ι (logJacobianDet shiftDeriv (u a)) ∈ z.A := fun a =>
+  have hIotaMem : ∀ a, ι (logJacobianDet derivFamily (u a)) ∈ z.A := fun a =>
     hA (.inr (.inr (.inr (.inl (Finset.mem_image_of_mem _ (Finset.mem_univ a))))))
   refine ⟨right_ne_zero_of_mul_eq_one (val_inv_mul_val z hPsiMem hPsiInvMem hψ), fun v r hr hSpan a => ?_⟩
   have hFullNe : full a ≠ 0 := by rw [hFullEq]; exact mul_ne_zero hψ (hIotaNe a)
   obtain ⟨b₁, hb₁⟩ := hLocalCriterion X.K k X.s δ X.D (ξ a) hFullNe
   have hfA : full a ∈ z.A := by rw [hFullEq]; exact z.A.mul_mem hPsiMem (hIotaMem a)
-  obtain ⟨b₀, hNe61, hb, hb'⟩ := exists_pivot_val_bound z v (G (sizeSeq 7)) r (full a) (minorDet2 a) (hMinorMem a) hfA hb₁
+  obtain ⟨b₀, hMinorValNe, hb, hb'⟩ := exists_pivot_val_bound z v (G (sizeSeq 7)) r (full a) (minorDet2 a) (hMinorMem a) hfA hb₁
     fun b₀ h0 hle => hBoundPoint (a, b₀) F z
       (fun x hx => hA (.inl (Finset.mem_biUnion.mpr ⟨(a, b₀), Finset.mem_univ _, hx⟩)))
       (fun b => by rw [div_eq_mul_inv]; exact z.A.mul_mem (hMinorMem a b).1 (hMinorMem a b₀).2)
       (by rw [div_eq_mul_inv]; exact z.A.mul_mem hfA (hMinorMem a b₀).2) v r hr
       (fun x hx => hSpan x (Finset.mem_biUnion.mpr ⟨(a, b₀), Finset.mem_univ _, hx⟩)) hle h0
-  have hValEq14 : z.val ψ * z.val (ι (logJacobianDet shiftDeriv (u a))) = z.val (full a) := by
-    rw [← val_mul26 z hPsiMem (hIotaMem a), hFullEq]
+  have hValEq14 : z.val ψ * z.val (ι (logJacobianDet derivFamily (u a))) = z.val (full a) := by
+    rw [← val_mul z hPsiMem (hIotaMem a), hFullEq]
   have hlj : logJacobianDet X.D (ι ∘ u a ∘ (e ∘ b₀)) = minorDet2 a b₀ := det_eq_log_jacobian _ _
   have hGLe : (G (sizeSeq 7) : ℝ) ≤ G' g := by
     exact_mod_cast (tail_sum_eq_add_succ 7).trans_le (roundedWeight_le_scaled 8 (by norm_num))
-  refine ⟨e ∘ b₀, by rw [hlj]; exact hNe61, ?_, fun hna => ?_⟩
+  refine ⟨e ∘ b₀, by rw [hlj]; exact hMinorValNe, ?_, fun hna => ?_⟩
   · rw [hlj, hValEq14]
     exact hb.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hGLe (by linarith))
       (v.nonneg _))

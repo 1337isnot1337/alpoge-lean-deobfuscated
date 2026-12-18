@@ -99,8 +99,8 @@ theorem logHeight_le_thetaNull_add (h : CellAssignment Ω) (N₀ : N ≠ 0) (hN 
   obtain ⟨μ, μ₀, hμ⟩ := hy
   have M₀ : N * m ≠ 0 := mul_ne_zero N₀ m₀
   have two : 2 ∣ N := Dvd.dvd.trans (by decide) hN
-  have e : a = torsion_of_smooth_case (N * m) ((N : ℤ) • l) := by
-    rw [torsion_of_smooth_case, hBetaLe5.latticePoint_zsmul, ← hl, smul_smul, smul_smul, Int.cast_natCast, mul_assoc, ← Nat.cast_mul,
+  have e : a = scaledShiftPoint (N * m) ((N : ℤ) • l) := by
+    rw [scaledShiftPoint, PiIExponential.latticePoint_zsmul, ← hl, smul_smul, smul_smul, Int.cast_natCast, mul_assoc, ← Nat.cast_mul,
       inv_mul_cancel₀ (Nat.cast_ne_zero.2 M₀), one_smul]
   have root (M : ℕ) (n : ℤ) : IsOfFinOrder (ex (1 / M ^ 2) ^ n) := by
     rw [← ex_int_mul]
@@ -108,11 +108,11 @@ theorem logHeight_le_thetaNull_add (h : CellAssignment Ω) (N₀ : N ≠ 0) (hN 
   have null (c : LayeredIndex (Fin g) 8) : ∃ (u : ℂ) (b : _), IsOfFinOrder u ∧ thetaConstantsLevelEight Ω c = u * (μ * i (y b)) := by
     obtain ⟨n, b, p⟩ := theta_division_eq_phase_mul_value h N₀ hN 0 c
     have p' : thetaNullValue 8 Ω c = ex (1 / N ^ 2) ^ n * (μ * i (y b)) := by
-      rw [hμ, torsion_of_smooth_case, hBetaLe5.latticePoint_zero, smul_zero, theta_const_eq_translate h] at p
-      simpa [translateWitt, sym_zero_right, hBetaLe5.ex_zero, thetaNullValue] using p
+      rw [hμ, scaledShiftPoint, PiIExponential.latticePoint_zero, smul_zero, theta_const_eq_translate h] at p
+      simpa [translateWitt, sym_zero_right, PiIExponential.ex_zero, thetaNullValue] using p
     refine ⟨_, b, (isOfFinOrder_ex_rat ((∑ i, (c.1 i * c.2 i : ℕ)) / 64)).mul (root N n), ?_⟩
-    rw [mul_assoc, ← p', theta_level_eight_eq_phase_mul_constant h, ← mul_assoc, ← hBetaLe5.ex_add]
-    simp [neg_div, hBetaLe5.ex_zero]
+    rw [mul_assoc, ← p', theta_level_eight_eq_phase_mul_constant h, ← mul_assoc, ← PiIExponential.ex_add]
+    simp [neg_div, PiIExponential.ex_zero]
   choose ζ t' hζ null using null
   have key := logHeight_ratio_bound_of_theta_relations (δ := LayeredIndex (Fin g) 2) (ε := Unit) i i (y := x) (w := y)
     (fun p => theta_values_ne_zero_of_even h (even_iff_two_dvd.2 two) N₀ (by rw [hμ]; ext; simp [p])) (θ := μ⁻¹ • thetaNullValue (N * m) Ω)

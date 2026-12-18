@@ -26,7 +26,7 @@ theorem dimension_card_and_lift_bounds (ST : FactorizationScaleData w sc g compo
       2 * (Fintype.card w.D : ℝ) / ST.h ≤ 4 * (sc.T ^ 40)⁻¹ ∧
       (∀ α, Real.log (Fintype.card (ResidueVector w.D (ST.h * ST.D α))) ≤ ST.scale10.T) ∧
       ∀ α (x : ResidueVector w.D (ST.h * ST.D α)),
-        (Fintype.card w.D : ℝ) * maxCoordAbs (w.right_independent_of_basis_change component2) (-(π * lift2 (w.right_independent_of_basis_change component2) x)) ≤ 4 * (sc.T ^ 40)⁻¹ * q α := by
+        (Fintype.card w.D : ℝ) * maxCoordAbs (w.galoisConjugateBasis component2) (-(π * lift2 (w.galoisConjugateBasis component2) x)) ≤ 4 * (sc.T ^ 40)⁻¹ * q α := by
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTPos : 0 < sc.T := by linarith
   have hOneLeT : 1 ≤ sc.T := by linarith
@@ -36,7 +36,7 @@ theorem dimension_card_and_lift_bounds (ST : FactorizationScaleData w sc g compo
     rw [show sc.T ^ 41 = sc.T ^ 40 * sc.T by ring, ← mul_assoc, inv_mul_cancel₀ hT40Pos.ne', one_mul]
   have hh : sc.T ^ 41 ≤ (ST.h : ℝ) := ST.hPowLeH
   have hHPos : (0 : ℝ) < ST.h := lt_of_lt_of_le (pow_pos hTPos 41) hh
-  have hb : IntegralBasisBounds2 (w.right_independent_of_basis_change component2) w.supportedSet := w.growthBound4.conjugate_basis_bound component2
+  have hb : IntegralBasisBounds2 (w.galoisConjugateBasis component2) w.supportedSet := w.growthBound4.conjugate_basis_bound component2
   have hc1 : 1 ≤ w.supportedSet := hb.one_le
   have hc0 : 0 ≤ w.supportedSet := by linarith
   have hdc : (Fintype.card w.D : ℝ) ≤ w.supportedSet := hb.card_le
@@ -76,24 +76,24 @@ theorem dimension_card_and_lift_bounds (ST : FactorizationScaleData w sc g compo
         (Fintype.card w.D : ℝ) * Real.log (q α) := mul_le_mul_of_nonneg_left hLogLe (Nat.cast_nonneg _)
     linarith [hq α]
   · intro α x
-    have hneg : maxCoordAbs (w.right_independent_of_basis_change component2) (-(π * lift2 (w.right_independent_of_basis_change component2) x)) = maxCoordAbs (w.right_independent_of_basis_change component2) (π * lift2 (w.right_independent_of_basis_change component2) x) := by
+    have hneg : maxCoordAbs (w.galoisConjugateBasis component2) (-(π * lift2 (w.galoisConjugateBasis component2) x)) = maxCoordAbs (w.galoisConjugateBasis component2) (π * lift2 (w.galoisConjugateBasis component2) x) := by
       simp only [maxCoordAbs, map_neg, Finsupp.neg_apply, Int.natAbs_neg]
     rw [hneg]
-    have hm := hb.maxCoordAbs_mul_le π (lift2 (w.right_independent_of_basis_change component2) x)
-    have hiv : (maxCoordAbs (w.right_independent_of_basis_change component2) (lift2 (w.right_independent_of_basis_change component2) x) : ℝ) ≤ (ST.h : ℝ) * ST.D α := by
-      have := (maxCoordAbs_integerLift_lt (w.right_independent_of_basis_change component2) x).le
+    have hm := hb.maxCoordAbs_mul_le π (lift2 (w.galoisConjugateBasis component2) x)
+    have hiv : (maxCoordAbs (w.galoisConjugateBasis component2) (lift2 (w.galoisConjugateBasis component2) x) : ℝ) ≤ (ST.h : ℝ) * ST.D α := by
+      have := (maxCoordAbs_integerLift_lt (w.galoisConjugateBasis component2) x).le
       exact_mod_cast this
     have hX : (0 : ℝ) ≤ (ST.h : ℝ) * ST.D α := by positivity
     have hc3 : 0 ≤ w.supportedSet ^ 3 := pow_nonneg hc0 3
     have hProdNonneg : 0 ≤ w.supportedSet ^ 3 * sc.T := mul_nonneg hc3 hTPos.le
-    have hA : w.supportedSet ^ 3 * NumberField.house (π : L) * (maxCoordAbs (w.right_independent_of_basis_change component2) (lift2 (w.right_independent_of_basis_change component2) x) : ℝ) ≤
+    have hA : w.supportedSet ^ 3 * NumberField.house (π : L) * (maxCoordAbs (w.galoisConjugateBasis component2) (lift2 (w.galoisConjugateBasis component2) x) : ℝ) ≤
         w.supportedSet ^ 3 * sc.T * ((ST.h : ℝ) * ST.D α) :=
       mul_le_mul (mul_le_mul_of_nonneg_left hHousePiLeT hc3) hiv (Nat.cast_nonneg _) hProdNonneg
     have hTLeCube : sc.T ≤ sc.T ^ 3 := le_self_pow₀ hOneLeT (by norm_num)
     have h2 : sc.T * sc.T ≤ 4 * sc.T ^ 3 * sc.T := by nlinarith
-    calc (Fintype.card w.D : ℝ) * (maxCoordAbs (w.right_independent_of_basis_change component2) (π * lift2 (w.right_independent_of_basis_change component2) x) : ℝ)
+    calc (Fintype.card w.D : ℝ) * (maxCoordAbs (w.galoisConjugateBasis component2) (π * lift2 (w.galoisConjugateBasis component2) x) : ℝ)
         ≤ (Fintype.card w.D : ℝ) * (w.supportedSet ^ 3 * NumberField.house (π : L) *
-            (maxCoordAbs (w.right_independent_of_basis_change component2) (lift2 (w.right_independent_of_basis_change component2) x) : ℝ)) :=
+            (maxCoordAbs (w.galoisConjugateBasis component2) (lift2 (w.galoisConjugateBasis component2) x) : ℝ)) :=
           mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg _)
       _ ≤ (Fintype.card w.D : ℝ) * (w.supportedSet ^ 3 * sc.T * ((ST.h : ℝ) * ST.D α)) :=
           mul_le_mul_of_nonneg_left hA (Nat.cast_nonneg _)

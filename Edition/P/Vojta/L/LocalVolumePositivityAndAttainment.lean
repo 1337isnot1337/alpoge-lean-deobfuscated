@@ -140,7 +140,7 @@ theorem exists_admissible_scaled_log_deriv {𝒮 : ProductCompatibility} (X : Sc
 
 theorem localVolume_pos_and_attained {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {Φ : Finset X.K} {r : ℕ} (v : Fin r → Derivation ℚ X.K X.K)
     (i : ℕ) (w : Option Nat.Primes) (hZero59 : 𝒮.𝔸.val i 0 = 0)
-    (hValEq14 : ∀ f : Fin r → X.K, (∀ k, f k ∈ Φ) → logJacobianDet v f ≠ 0 → 𝒮.𝔸.val i (X.ι (logJacobianDet v f)) ≠ 0)
+    (hValNeZero : ∀ f : Fin r → X.K, (∀ k, f k ∈ Φ) → logJacobianDet v f ≠ 0 → 𝒮.𝔸.val i (X.ι (logJacobianDet v f)) ≠ 0)
     (hex : ∃ f : Fin r → X.K, (∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)) ∧ logJacobianDet v f ≠ 0) :
     0 < X.localVolume Φ (X.logDerivVector v) i w ∧
       (∃ f : Fin r → X.K, (∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)) ∧ logJacobianDet v f ≠ 0 ∧
@@ -159,7 +159,7 @@ theorem localVolume_pos_and_attained {𝒮 : ProductCompatibility} (X : ScaledEm
   obtain ⟨coeffFn, hCoeffSpec, hj0⟩ := hex
   haveI : Nonempty {f : Fin r → X.K // ∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)} := ⟨⟨coeffFn, hCoeffSpec⟩⟩
   have hle : ∀ f, m f ≤ ⨆ f, m f := fun f => le_ciSup (Set.finite_range m).bddAbove f
-  have hpos : 0 < ⨆ f, m f := (place_norm_pos5 w (hValEq14 coeffFn (fun k => (hCoeffSpec k).1) hj0)).trans_le (hle ⟨coeffFn, hCoeffSpec⟩)
+  have hpos : 0 < ⨆ f, m f := (place_norm_pos5 w (hValNeZero coeffFn (fun k => (hCoeffSpec k).1) hj0)).trans_le (hle ⟨coeffFn, hCoeffSpec⟩)
   obtain ⟨f1, hf1⟩ := exists_eq_ciSup_of_finite (f := m)
   refine ⟨hpos, ⟨f1.1, f1.2, fun h => ?_, hf1.symm⟩, fun f hf => hle ⟨f, hf⟩⟩
   rw [← hf1] at hpos
@@ -209,7 +209,7 @@ theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
     · rw [map_add, map_one, h2, h1]
     · rw [map_add, map_one, map_inv₀, h3, h1, h4]
   filter_upwards [hEventuallyZero, hEventuallyJac, isScalar_eval] with i h0 hS hT
-  have hValEq14 : ∀ f : Fin r → X.K, (∀ k, f k ∈ Φ) → logJacobianDet v f ≠ 0 → 𝒮.𝔸.val i (X.ι (logJacobianDet v f)) ≠ 0 :=
+  have hValNeZero : ∀ f : Fin r → X.K, (∀ k, f k ∈ Φ) → logJacobianDet v f ≠ 0 → 𝒮.𝔸.val i (X.ι (logJacobianDet v f)) ≠ 0 :=
     fun f hf hj => (hS (fun k => ⟨f k, hf k⟩) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hj⟩)).1
   have hex : ∀ w, ∃ f : Fin r → X.K, (∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)) ∧ logJacobianDet v f ≠ 0 := by
     intro w
@@ -218,7 +218,7 @@ theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
     refine ⟨c, fun k => ⟨(hc k).1, (hc k).2.1⟩, ?_⟩
     rw [log_jacobian_det_mul_cols v c (X.T ∘ J) l fun a k => (hc k).2.2.2 a]
     exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (hc k).2.2.1) hDetNeZero
-  have hloc := fun w => localVolume_pos_and_attained X v i w h0 hValEq14 (hex w)
+  have hloc := fun w => localVolume_pos_and_attained X v i w h0 hValNeZero (hex w)
   have hValExists : ∀ w, ∃ g ∈ S, X.localVolume Φ (X.logDerivVector v) i w = placeNorm w (𝒮.𝔸.val i (X.ι (jac g))) := by
     intro w
     obtain ⟨f, hf, hj, heq⟩ := (hloc w).2.1

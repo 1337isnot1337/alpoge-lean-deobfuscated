@@ -16,11 +16,11 @@ theorem IntegralReductionModel.comap2 {K : ComplexSubfield} {A : AbelianVariety3
     IntegralReductionModel c O π i (T.comap ψ) := by
   let c' : ProjectiveCoordCover A.X ι := ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩
   have gen : ∀ {x : ι → F}, IsContentGenerator (T.comap ψ) x 1 ↔ IsContentGenerator T (fun k => ψ (x k)) 1 := by simp [IsContentGenerator]
-  have co : ∀ {P : CoordinateFamily A i} {x}, c.IsChartCoordinates P.exists_morphism_of_point_map x →
-      c.IsChartCoordinates (CoordinateFamily.map A ψ rfl P).exists_morphism_of_point_map fun k => ψ (x k) := fun h => ProjectiveCoordCover.FieldInequalityAt.map c' ψ h
+  have co : ∀ {P : CoordinateFamily A i} {x}, c.IsChartCoordinates P.schemeHom x →
+      c.IsChartCoordinates (CoordinateFamily.map A ψ rfl P).schemeHom fun k => ψ (x k) := fun h => ProjectiveCoordCover.FieldInequalityAt.map c' ψ h
   refine ⟨fun P Q x y hx hy hxGen2 gy => ?_, fun Φ Ψ n m hΦ hΨ rel P x hx hxGen2 => ?_⟩
   · obtain ⟨z', hz', -, all, j, ne, inv⟩ := law.sub _ _ _ _ (co hx) (co hy) (gen.1 hxGen2) (gen.1 gy)
-    obtain ⟨z, hz⟩ := c'.exists_coords_of_local_ring (P - Q).exists_morphism_of_point_map
+    obtain ⟨z, hz⟩ := c'.exists_coords_of_local_ring (P - Q).schemeHom
     obtain ⟨a, rfl⟩ := (ProjectiveCoordCover.FieldInequalityAt.smul c' (co hz)).1 (map_sub (CoordinateFamily.map A ψ rfl) P Q ▸ hz')
     have z₀ : z j ≠ 0 := fun h => ne (by simp [h])
     refine ⟨(Units.mk0 _ z₀)⁻¹ • z, (ProjectiveCoordCover.FieldInequalityAt.smul c' hz).2 ⟨_, rfl⟩, one_ne_zero, fun k => ?_, j,

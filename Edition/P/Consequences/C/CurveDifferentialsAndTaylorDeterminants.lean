@@ -62,10 +62,10 @@ def IndependentCurveCopies.sub2 {D : Derivation k K K} {ι : Type} [DecidableEq 
 
 variable {𝓑 : IntegralBasisData k K} {ι : Type} [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι))
 
-def mul_vec_eq_of_cm_fixed_torsion (j : 𝓑.Index2 ⊕ ι) (a : 𝓑.Index2) : P.L := P.x j (𝓑.s a)
+def coordinateValue (j : 𝓑.Index2 ⊕ ι) (a : 𝓑.Index2) : P.L := P.x j (𝓑.s a)
 
 def coordinateDerivation (a : 𝓑.Index2) : Derivation k P.L P.L :=
-  ∑ j, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j • P.pd (.inl j)
+  ∑ j, (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j • P.pd (.inl j)
 
 def directionalDerivation (p : MvPolynomial 𝓑.Index2 P.L) : MvPolynomial 𝓑.Index2 P.L :=
   ∑ a, MvPolynomial.X a * ∑ β ∈ p.support, MvPolynomial.monomial β (coordinateDerivation P a (p.coeff β))
@@ -78,7 +78,7 @@ def shiftedParameterProduct (e : ℕ) : P.L := ∏ j, ((e : P.L) - P.x (.inl j) 
 def taylorHankelDet (e D : ℕ) : MvPolynomial 𝓑.Index2 P.L := shiftedHankelDet (taylorCoeff P (shiftedParameterProduct P e / shiftedParameterProduct P 0)) D
 
 def restrictedTaylorSeries {M : Type} [Fintype M] (p : M → ι) (f : P.L) : PowerSeries (MvPolynomial M P.L) :=
-  PowerSeries.mk fun m => segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (taylorCoeff P f m)
+  PowerSeries.mk fun m => segmentPoint (fun i => coordinateValue P (.inr (p i))) (taylorCoeff P f m)
 
 structure AdmissibleCurveFiltration {M : Type} [DecidableEq M] (p : M → ι) (Γ : Finset P.L) (S : WeightedFiltration P.L M) : Prop where
   hGammaMem16 : ∀ g ∈ Γ, g ∈ S.V 0 1
@@ -169,7 +169,7 @@ def RestrictedHankelGrowthBound : Prop := ∀ (k K : Type) [Field k] [CharZero k
   ∀ (𝓑 : IntegralBasisData k K) (ι M : Type) [DecidableEq ι] [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι))
     (p : M ↪ ι), ∃ Γ : Finset P.L, ∀ η > (0 : ℝ), ∃ D₀ : ℕ, ∀ e ≤ Fintype.card 𝓑.Index2, ∀ D : ℕ, D₀ ≤ D →
       ∀ S, AdmissibleCurveFiltration P p Γ S → S.Poly (fun i => Pi.single i 1)
-        (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (taylorHankelDet P e D)) 0 (η * D ^ 2)
+        (segmentPoint (fun i => coordinateValue P (.inr (p i))) (taylorHankelDet P e D)) 0 (η * D ^ 2)
 
 def TraceToDifferentialBasis : Prop := TraceDualCriterion → DifferentialBasisProperties
 def IntegralBasisToRegularDualBasis : Prop := TwoChartIntegralBasisExistence → TraceDualCriterion → RegularDualBasisExistence

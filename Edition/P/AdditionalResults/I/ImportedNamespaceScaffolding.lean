@@ -29,8 +29,8 @@ namespace AuxiliaryFramework.FrameworkConditions
 end AuxiliaryFramework.FrameworkConditions
 namespace AuxiliaryFramework.FrameworkConsequences
 end AuxiliaryFramework.FrameworkConsequences
-namespace E291425
-end E291425
+namespace ArithmeticBackground
+end ArithmeticBackground
 namespace SupplementaryContext
 end SupplementaryContext
 namespace SupportingFramework
@@ -61,7 +61,7 @@ namespace SupplementaryConsequences
 end SupplementaryConsequences
 namespace SupplementaryConsequences.B.Z
 end SupplementaryConsequences.B.Z
-namespace SupportingContext.ContainsSpecialLinear2
-end SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas
+end SupportingContext.HeightAndValuationLemmas
 namespace PureShimuraBounds2.K.SupportingConsequences.AdditionalContext
 end PureShimuraBounds2.K.SupportingConsequences.AdditionalContext

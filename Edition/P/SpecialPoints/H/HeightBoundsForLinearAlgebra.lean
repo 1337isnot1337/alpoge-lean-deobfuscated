@@ -21,23 +21,23 @@ open PureShimuraBounds2.K (hcLe3 levelPowerOperator smallCols predicate_bound_at
 variable {F : ℕ → ℕ} {R R' k : ℕ} {σ τ : Type} {E : IntermediateField ℚ ℂ}
 def IsIrreducibleClosed (R : ℕ) {σ K : Type} [CommRing K] (x : σ → K) : Prop := ∀ i, flagWeightsSatisfy R (x i)
 def Condition (R : ℕ) {σ τ K : Type} [CommRing K] (M : Matrix σ τ K) : Prop := ∀ i j, flagWeightsSatisfy R (M i j)
-theorem b2 (b : ContainsSpecialLinear2 R) (h : k ≤ 65536 := by omega) : k ≤ R := h.trans b
+theorem b2 (b : ScaleAtLeast65536 R) (h : k ≤ 65536 := by omega) : k ≤ R := h.trans b
 theorem succ_le_tensor_pow (h : k ≤ R) : k + 1 ≤ scale2 R := by nlinarith [square_le_bound R]
 theorem IsIrreducibleClosed.mono {x : σ → ℂ} (l : R ≤ R') (h : IsIrreducibleClosed R x) : IsIrreducibleClosed R' x := fun i => alg_bound_mono (h i) l
 theorem has_bounded_coords_iff [Fintype σ] {x : σ → ℂ} : hasBoundedCoords ℂ R x ↔ IsIrreducibleClosed R x := ⟨fun h i => h (i, ()), fun h j => h j.1⟩
-theorem height_bound_single_one {K : Type} [CommRing K] [DecidableEq σ] (b : ContainsSpecialLinear2 R) (i : σ) : IsIrreducibleClosed R (Pi.single i 1 : σ → K) := fun j => by
+theorem height_bound_single_one {K : Type} [CommRing K] [DecidableEq σ] (b : ScaleAtLeast65536 R) (i : σ) : IsIrreducibleClosed R (Pi.single i 1 : σ → K) := fun j => by
   rw [Pi.single_apply]
   split_ifs
   exacts [Int.cast_one (R := K) ▸ of_int_cast_abs_le (Int.ofNat_le.2 (b2 b (k := 1))) (b2 b), bounded_zero3 (b2 b)]
-theorem left_independent_input_proof {β : Type} [FiniteCoords ℂ β] {S : β → Prop} (b : ContainsSpecialLinear2 R) (c : lexKey ℂ β ≤ R) (d : coeffBound2 R S) (h : {x | S x}.Countable) {x : β} (s : S x) :
+theorem hasBoundedCoords_of_countable {β : Type} [FiniteCoords ℂ β] {S : β → Prop} (b : ScaleAtLeast65536 R) (c : lexKey ℂ β ≤ R) (d : coeffBound2 R S) (h : {x | S x}.Countable) {x : β} (s : S x) :
     hasBoundedCoords ℂ (A 3 R) x :=
   PureShimuraBounds2.K.EqualityExpansion.coordinate_height_transfer.1 Unit β (A 2 R) (b.trans (le_ack_iterate2 2 R)) (Nat.zero_le _) (c.trans (le_ack_iterate2 2 R)) () x (·.elim)
     ((PureShimuraBounds2.FieldClosureComparison.complex_fiber_witnesses Unit β R b (Nat.zero_le _) c (fun _ p => S p.2) (fun _ _ _ _ e => d _ _ _ _ (eqv_snd e)) () () x s).2 h).1
 variable [Fintype σ]
 theorem coord_count_le_of_card_le (c : Fintype.card σ ≤ R) : lexKey ℂ (σ → ℂ) ≤ R := ((Fintype.card_prod σ Unit).trans (mul_one _)).trans_le c
-theorem coords_height_of_countable_zero_set (b : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) {𝓔 : Set (MvPolynomial σ ℂ)} {x : σ → ℂ} (p : ∀ P ∈ 𝓔, productCoeff R P)
+theorem coords_height_of_countable_zero_set (b : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R) {𝓔 : Set (MvPolynomial σ ℂ)} {x : σ → ℂ} (p : ∀ P ∈ 𝓔, productCoeff R P)
     (h : {y | ∀ P ∈ 𝓔, eval y P = 0}.Countable) (s : ∀ P ∈ 𝓔, eval x P = 0) : IsIrreducibleClosed (A 3 R) x :=
-  has_bounded_coords_iff.1 (left_independent_input_proof (S := fun y => ∀ P ∈ 𝓔, eval y P = 0) b (coord_count_le_of_card_le c) (fun _ y _ y' e u P m => by
+  has_bounded_coords_iff.1 (hasBoundedCoords_of_countable (S := fun y => ∀ P ∈ 𝓔, eval y P = 0) b (coord_count_le_of_card_le c) (fun _ y _ y' e u P m => by
     have k : ∀ y : σ → ℂ, ev (K := ℂ) y (rename (fun i => (i, ())) P) = eval y P := fun y =>
       eval_rename (fun i => (i, ())) (fun p : σ × Unit => y p.1) P
     have z : ∀ y : σ → ℂ, ev (K := ℂ) y (C 0) = 0 := fun y => eval_C 0
@@ -46,15 +46,15 @@ theorem coords_height_of_countable_zero_set (b : ContainsSpecialLinear2 R) (c : 
     exact this.1 (u P m)) h s)
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 200000 in
-theorem norm_charpoly_root_le [DecidableEq σ] (b : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) {M : Matrix σ σ ℂ} {l : ℂ} {x : σ → ℂ} (m : Condition R M) (x0 : x ≠ 0) (e : M *ᵥ x = l • x) :
+theorem norm_charpoly_root_le [DecidableEq σ] (b : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R) {M : Matrix σ σ ℂ} {l : ℂ} {x : σ → ℂ} (m : Condition R M) (x0 : x ≠ 0) (e : M *ᵥ x = l • x) :
     flagWeightsSatisfy (A 43 R) l := by
   have := PureShimuraBounds2.K.equivalenceExtension.hcLe3 PureShimuraBounds2.FieldClosureComparison.complex_equivalence_extension b
   have : levelPowerOperator (hcLe3 b) (Fintype.card σ) 0 := ⟨c⟩
   have : smallCols ℂ (hcLe3 b) M 0 := ⟨fun y => m y.1 y.2.1⟩
   have d : coeffBound2 (A 40 R) fun l : ℂ => ∃ x : σ → ℂ, ¬ x = 0 ∧ M *ᵥ x = l • x := predicate_bound_at_level (hcLe3 b) 40
-  exact A_comp_eq_add 3 40 R ▸ left_independent_input_proof (β := ℂ) (S := fun l => ∃ x : σ → ℂ, ¬ x = 0 ∧ M *ᵥ x = l • x) (b.trans (le_ack_iterate2 40 R)) ((b2 b (k := 1)).trans (le_ack_iterate2 40 R)) d ((Module.End.finite_hasEigenvalue M.mulVecLin).countable.mono
+  exact A_comp_eq_add 3 40 R ▸ hasBoundedCoords_of_countable (β := ℂ) (S := fun l => ∃ x : σ → ℂ, ¬ x = 0 ∧ M *ᵥ x = l • x) (b.trans (le_ack_iterate2 40 R)) ((b2 b (k := 1)).trans (le_ack_iterate2 40 R)) d ((Module.End.finite_hasEigenvalue M.mulVecLin).countable.mono
     fun l ⟨x, a, e⟩ => Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 e, a⟩) ⟨x, x0, e⟩ ()
-theorem exists_bounded_solution_support_subset (g : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) {M : Matrix τ σ ℂ} {b : τ → ℂ} (m : Condition R M) (v : IsIrreducibleClosed R b) (e : ∀ i, b i ∈ E ∧ ∀ j, M i j ∈ E)
+theorem exists_bounded_solution_support_subset (g : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R) {M : Matrix τ σ ℂ} {b : τ → ℂ} (m : Condition R M) (v : IsIrreducibleClosed R b) (e : ∀ i, b i ∈ E ∧ ∀ j, M i j ∈ E)
     {x : σ → ℂ} (h : M *ᵥ x = b) : ∃ y, M *ᵥ y = b ∧ IsIrreducibleClosed (A 4 R) y ∧ (∀ j, y j ∈ E) ∧ ∀ j, x j = 0 → y j = 0 := by
   obtain ⟨y, ⟨hyEq7, y2⟩, hMinimal⟩ := (InvImage.wf Function.support (wellFounded_lt (α := Set σ))).has_min
     {y : σ → ℂ | M *ᵥ y = b ∧ ∀ j, x j = 0 → y j = 0} ⟨x, h, fun _ => id⟩
@@ -86,7 +86,7 @@ theorem exists_bounded_solution_support_subset (g : ContainsSpecialLinear2 R) (c
     rw [mul_one, f, OneMemClass.coe_one, mul_one] at this
     rw [← this, ← hyEq7]
     simp only [mulVec, dotProduct, map_sum, AddSubmonoidClass.coe_finset_sum, k _ ((e i).2 _)]
-theorem bounded_kernel_span_and_solutions (h : ∀ R, A 9 R ≤ F R) {M : Matrix τ σ ℂ} {b : τ → ℂ} (g : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) (m : Condition R M) (v : IsIrreducibleClosed R b) :
+theorem bounded_kernel_span_and_solutions (h : ∀ R, A 9 R ≤ F R) {M : Matrix τ σ ℂ} {b : τ → ℂ} (g : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R) (m : Condition R M) (v : IsIrreducibleClosed R b) :
     ((∀ i, b i ∈ E ∧ ∀ j, M i j ∈ E) → (∀ x, M *ᵥ x = 0 → x ∈ Submodule.span ℂ {y | M *ᵥ y = 0 ∧ IsIrreducibleClosed (F R) y ∧ ∀ j, y j ∈ E}) ∧
       ∀ x, M *ᵥ x = b → ∃ y, M *ᵥ y = b ∧ IsIrreducibleClosed (F R) y ∧ ∀ j, y j ∈ E) ∧
     ∀ x : σ → ℚ, M *ᵥ (fun j => (x j : ℂ)) = b → ∃ y : σ → ℚ, M *ᵥ (fun j => (y j : ℂ)) = b ∧ IsIrreducibleClosed (F R) y := by

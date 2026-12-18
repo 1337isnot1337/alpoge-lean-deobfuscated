@@ -114,6 +114,6 @@ theorem sum_weights_eq_stack_weight : ∑ i, ((Y (ω i)).w0 + ∑ p : Σ m, (Y m
   rw [sum_add_distrib, add_comm]
   refine congrArg₂ (· + ·) (sum_comm.trans (sum_congr rfl fun p _ => (hc p).sum_weights_eq _)) ?_
   refine (sum_eq_sum_mul_count id ω fun m => (Y m).w0).trans (sum_congr rfl fun m _ => ?_)
-  rw [mul_comm, show left_independent_input_proof id ω m = k m from h m]
+  rw [mul_comm, show labelCount id ω m = k m from h m]
 
 end AuxiliaryTheory.PlanarValuation.StackedPowers

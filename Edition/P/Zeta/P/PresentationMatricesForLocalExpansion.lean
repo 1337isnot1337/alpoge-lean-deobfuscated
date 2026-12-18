@@ -53,7 +53,7 @@ def indicatorWeight (E : h.ExpansionData k) (z : Fin k → h.W.M.F) (b : ℕ) : 
 def expansionComap (E : h.ExpansionData k) (z : Fin k → h.W.M.F) (b : ℕ) : h.W.M.Sub (Fin (expansionSize k b)) :=
   SubmoduleModel.Sub.comap2 (toF (productPowerCoeffMatrix E b)) (indicatorWeight h E z b)
 
-def generatorPencil (E : h.ExpansionData k) (z : Fin k → h.W.M.F) (b : ℕ) : ℝ :=
+def normalizedDegreeScoreDiff (E : h.ExpansionData k) (z : Fin k → h.W.M.F) (b : ℕ) : ℝ :=
   h.normalizedDegreeScore (expansionComap h E z b) - h.normalizedDegreeScore (stepTensor2 h z b)
 
 def truncateAll (z : Fin k → h.W.M.F) (b : ℕ) : Fin k → h.W.M.F := fun v => (z v).truncate2 (b : ℝ≥0)

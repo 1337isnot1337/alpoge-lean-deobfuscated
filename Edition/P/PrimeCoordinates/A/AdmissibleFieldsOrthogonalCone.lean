@@ -243,7 +243,7 @@ def fieldEnergy (a : ℝ≥0) (b : OnePoint (ZMod p) → ℝ≥0) : ℝ :=
 structure AdmissibleScale (σ : ℝ → OnePoint (ZMod p)) (a : ℝ → ℝ≥0) (b : OnePoint (ZMod p) → ℝ → ℝ≥0) :
     Prop where
   base : isAdmissibleWeight p a
-  importedHeightGapProof : ∀ t, isAdmissibleWeight p (b t)
+  fiberAdmissible : ∀ t, isAdmissibleWeight p (b t)
   supp : ∀ t μ, b t μ ≠ 0 → σ μ = t
 
 private theorem gram_V_eq_zero_of_cancelled {B : TransportedFamily p M} {y : M.F}
@@ -269,7 +269,7 @@ theorem vPair_mem : V B a ∈ orthogonalCore (projectivePairs B σ) :=
   (projectivePairs_compatible B σ).mem_hom_iff_intertwines (Or.inl ⟨a, h.base, rfl⟩)
 
 theorem linear_combination_mem (t) : ratio_scalar_descends B (b t) t ∈ orthogonalCore (projectivePairs B σ) :=
-  (projectivePairs_compatible B σ).mem_hom_iff_intertwines (Or.inr ⟨b t, t, h.importedHeightGapProof t, h.supp t, rfl⟩)
+  (projectivePairs_compatible B σ).mem_hom_iff_intertwines (Or.inr ⟨b t, t, h.fiberAdmissible t, h.supp t, rfl⟩)
 
 theorem mem_hom_iff_intertwines : field B a b ∈ orthogonalCore (projectivePairs B σ) :=
   have flat := (projectivePairs_compatible B σ).flat_subcone_generated
@@ -284,7 +284,7 @@ theorem field_add (h' : AdmissibleScale σ a' b') :
     (V B a ⊞₂ coneSum Finset.univ fun t => ratio_scalar_descends B (b t) t) ⊞₂
       (V B a' ⊞₂ coneSum Finset.univ fun t => ratio_scalar_descends B (b' t) t)
   rw [V_add_weight B h.base h'.base, finsetBoxSum_congr (u := fun t => ratio_scalar_descends B ((b + b') t) t)
-    (v := fun t => ratio_scalar_descends B (b t) t ⊞₂ ratio_scalar_descends B (b' t) t) fun t _ => ratio_scalar_descends_add2 B (h.importedHeightGapProof t) (h'.importedHeightGapProof t) t,
+    (v := fun t => ratio_scalar_descends B (b t) t ⊞₂ ratio_scalar_descends B (b' t) t) fun t _ => ratio_scalar_descends_add2 B (h.fiberAdmissible t) (h'.fiberAdmissible t) t,
     flat.finsetBoxSum_box (fun t _ => hL t) fun t _ => hL' t]
   exact flat.box_box_comm2 (vPair_mem B h) (vPair_mem B h')
     (flat.finsetBoxSum_mem fun t _ => hL t) (flat.finsetBoxSum_mem fun t _ => hL' t)
@@ -295,7 +295,7 @@ theorem gram_field_eq_zero_of_cancelled {y : M.F} (hy : B.isCancelledAll y) : pa
   have hV : V B a ∈ {x | x ∈ orthogonalCore (projectivePairs B σ) ∧ pairing2 y x = 0} :=
     ⟨vPair_mem B h, gram_V_eq_zero_of_cancelled hy h.base⟩
   have hL : ∀ t, ratio_scalar_descends B (b t) t ∈ {x | x ∈ orthogonalCore (projectivePairs B σ) ∧ pairing2 y x = 0} := fun t =>
-    ⟨linear_combination_mem B h t, (TransportedFamily.isCancelledAll.weight3 hy (h.importedHeightGapProof t)).1 _ (projective_vector_ne_zero t)⟩
+    ⟨linear_combination_mem B h t, (TransportedFamily.isCancelledAll.weight3 hy (h.fiberAdmissible t)).1 _ (projective_vector_ne_zero t)⟩
   exact (flat.box _ hV _ (flat.finsetBoxSum_mem fun t _ => hL t)).2
 
 open Classical in
@@ -306,21 +306,21 @@ theorem field_split_two_points (hst : s ≠ t) : field B a b = ratio_scalar_desc
   show V B a ⊞₂ coneSum Finset.univ (fun u => ratio_scalar_descends B (b u) u) = _
   rw [flat.finsetBoxSum_split_pair hst hL, ← flat.box_assoc2 (vPair_mem B h) (flat.box _ (hL s) _ (hL t))
     (flat.finsetBoxSum_mem fun u _ => hL u), (ImportedGap.plane_pair_eq_projective_sums B h.base hst).1,
-    box_point_pairs_add B h.base h.base (h.importedHeightGapProof s) (h.importedHeightGapProof t) hst]
+    box_point_pairs_add B h.base h.base (h.fiberAdmissible s) (h.fiberAdmissible t) hst]
 
 theorem field_eq_of_two_point_support (hst : s ≠ t) (h0 : ∀ u, u ≠ s → u ≠ t → ∀ μ ∈ Set.Ico 1 (p : ℝ), b u μ = 0) :
     field B a b = ratio_scalar_descends B (a + b s) s ⊞₂ ratio_scalar_descends B (a + b t) t := by
   classical
   rw [field_split_two_points B h hst, finsetBoxSum_zero fun u hu => ?_, box_zero]
   obtain ⟨ht, hu⟩ := Finset.mem_erase.1 hu
-  exact F_eq_zero_of_zero_on_interval B (h.importedHeightGapProof u) (projective_vector_ne_zero u) (h0 u (Finset.mem_erase.1 hu).1 ht)
+  exact F_eq_zero_of_zero_on_interval B (h.fiberAdmissible u) (projective_vector_ne_zero u) (h0 u (Finset.mem_erase.1 hu).1 ht)
 
 theorem field_eq_of_single_point_support (h0 : ∀ u, u ≠ s → ∀ μ ∈ Set.Ico 1 (p : ℝ), b u μ = 0) :
     field B a b = V B a ⊞₂ ratio_scalar_descends B (b s) s := by
   have flat := (projectivePairs_compatible B σ).flat_subcone_generated
   show V B a ⊞₂ coneSum Finset.univ (fun u => ratio_scalar_descends B (b u) u) = _
   rw [flat.finsetBoxSum_eq_single (u := fun u => ratio_scalar_descends B (b u) u) (Finset.mem_univ s) (linear_combination_mem B h s)
-    fun u _ hu => F_eq_zero_of_zero_on_interval B (h.importedHeightGapProof u) (projective_vector_ne_zero u) (h0 u hu)]
+    fun u _ hu => F_eq_zero_of_zero_on_interval B (h.fiberAdmissible u) (projective_vector_ne_zero u) (h0 u hu)]
 
 theorem dist_field_le {σ'} (h' : AdmissibleScale σ' a' b') {ε : ℝ} (hε : 0 ≤ ε)
     (ha : ∀ μ ∈ Set.Ico 1 (p : ℝ), |(a μ : ℝ) - a' μ| ≤ ε)
@@ -329,7 +329,7 @@ theorem dist_field_le {σ'} (h' : AdmissibleScale σ' a' b') {ε : ℝ} (hε : 0
       (2 + Fintype.card (OnePoint (ZMod p))) * (ε * √(B.m.real Set.univ)) := by
   have hL : ∑ t, dist (ratio_scalar_descends B (b t) t) (ratio_scalar_descends B (b' t) t) ≤
       ∑ _t : OnePoint (ZMod p), ε * √(B.m.real Set.univ) :=
-    Finset.sum_le_sum fun t _ => dist_embed_le_sqrt_sum B (h.importedHeightGapProof t) (h'.importedHeightGapProof t) (projective_vector_ne_zero t) hε (hb t)
+    Finset.sum_le_sum fun t _ => dist_embed_le_sqrt_sum B (h.fiberAdmissible t) (h'.fiberAdmissible t) (projective_vector_ne_zero t) hε (hb t)
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hL
   refine (MetricCone.dist_box_eq_of_compatible _ _ _ _).trans ?_
   have := dist_V_le B h.base h'.base hε ha
@@ -339,7 +339,7 @@ theorem dist_field_le {σ'} (h' : AdmissibleScale σ' a' b') {ε : ℝ} (hε : 0
 theorem integrable_fieldEnergy {m : Measure ℝ} [IsFiniteMeasure m] (hm : m (Set.Ico 1 (p : ℝ))ᶜ = 0) :
     Integrable (fun μ => fieldEnergy (a μ) fun t => b t μ) m :=
   ((integrable_mul_comp h.base h.base hm).const_mul 2).add (integrable_finsetSum _ fun t _ =>
-    ((integrable_mul_comp (h.importedHeightGapProof t) h.base hm).const_mul 2).add (integrable_mul_comp (h.importedHeightGapProof t) (h.importedHeightGapProof t) hm))
+    ((integrable_mul_comp (h.fiberAdmissible t) h.base hm).const_mul 2).add (integrable_mul_comp (h.fiberAdmissible t) (h.fiberAdmissible t) hm))
 
 theorem norm_field_sq_eq_integral : norm2 (field B a b) ^ 2 = ∫ μ, fieldEnergy (a μ) (fun t => b t μ) ∂B.m := by
   have flat := (projectivePairs_compatible B σ).flat_subcone_generated
@@ -348,8 +348,8 @@ theorem norm_field_sq_eq_integral : norm2 (field B a b) ^ 2 = ∫ μ, fieldEnerg
   have hS := flat.finsetBoxSum_mem fun t (_ : t ∈ Finset.univ) => hL t
   have supp := TransportedFamily.measure_compl_support_eq_zero B
   have hBaseBaseIntegrable := integrable_mul_comp h.base h.base supp
-  have hTransferBaseIntegrable := fun t => integrable_mul_comp (h.importedHeightGapProof t) h.base supp
-  have hTransferSelfIntegrable := fun t => integrable_mul_comp (h.importedHeightGapProof t) (h.importedHeightGapProof t) supp
+  have hTransferBaseIntegrable := fun t => integrable_mul_comp (h.fiberAdmissible t) h.base supp
+  have hTransferSelfIntegrable := fun t => integrable_mul_comp (h.fiberAdmissible t) (h.fiberAdmissible t) supp
   have norm_bound_of_integral : ∀ t, Integrable (fun μ => 2 * ((b t μ : ℝ) * a μ) + (b t μ : ℝ) * b t μ) B.m :=
     fun t =>
     ((hTransferBaseIntegrable t).const_mul 2).add (hTransferSelfIntegrable t)
@@ -364,10 +364,10 @@ theorem norm_field_sq_eq_integral : norm2 (field B a b) ^ 2 = ∫ μ, fieldEnerg
       inner_comm, gram_point_V B h.base h.base]
     ring
   have hGramCrossSum : ∑ t, pairing2 (V B a) (ratio_scalar_descends B (b t) t) = ∑ t, ∫ μ, (b t μ : ℝ) * a μ ∂B.m :=
-    Finset.sum_congr rfl fun t _ => by rw [inner_comm, gram_point_V B (h.importedHeightGapProof t) h.base]
+    Finset.sum_congr rfl fun t _ => by rw [inner_comm, gram_point_V B (h.fiberAdmissible t) h.base]
   have hGramDoubleSum : ∑ t, ∑ u, pairing2 (ratio_scalar_descends B (b t) t) (ratio_scalar_descends B (b u) u) = ∑ t, ∫ μ, (b t μ : ℝ) * b t μ ∂B.m := by
     refine Finset.sum_congr rfl fun t _ => ?_
-    simp only [ImportedGap.gram_point_point B (h.importedHeightGapProof t) (h.importedHeightGapProof _)]
+    simp only [ImportedGap.gram_point_point B (h.fiberAdmissible t) (h.fiberAdmissible _)]
     rw [Finset.sum_eq_single t (fun u _ hu => by simp only [hu.symm, ↓reduceIte])
       fun h => absurd (Finset.mem_univ t) h]
     simp only [↓reduceIte]

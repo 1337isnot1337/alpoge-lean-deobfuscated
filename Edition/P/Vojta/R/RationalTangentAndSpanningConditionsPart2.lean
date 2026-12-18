@@ -1,6 +1,12 @@
 /- Reading edition
-Defines regularity and tangent derivative conditions for rational tangent systems and a
-bounded alternative for transferring spanning to a rational point.
+Defines three statement propositions: RationalTangentRegularity,
+ScaledEmbeddingTangentIdentity, and SpanningSpecializationAlternative2, the
+last giving either a bounded relation or spanning at the rational parameters.
+Despite their names, jacobianMatrix is only the indexed family formed from
+the renamed 𝓛.R entries and the 𝓛.ρ entries, with no derivatives or matrix
+structure, and leftIndexEmbedding is only the embedding of
+Fin 𝓛.s into σ ⊕ Fin r through 𝓛.e and the left injection, with no linear
+combination or torsion condition.
 -/
 
 module
@@ -20,11 +26,11 @@ namespace RationalTangentConditions
 def jacobianMatrix {σ : Type} {r : ℕ} (𝓛 : RationalPolynomialData σ r) : σ ⊕ Fin r → MvPolynomial (𝓛.γ ⊕ σ ⊕ Fin r) ℤ :=
   Sum.elim (fun i => rename (Sum.map id Sum.inl) (𝓛.R i)) 𝓛.ρ
 
-def linear_combination_not_torsion {σ : Type} {r : ℕ} (𝓛 : RationalPolynomialData σ r) : Fin 𝓛.s ↪ σ ⊕ Fin r :=
+def leftIndexEmbedding {σ : Type} {r : ℕ} (𝓛 : RationalPolynomialData σ r) : Fin 𝓛.s ↪ σ ⊕ Fin r :=
   𝓛.e.trans ⟨Sum.inl, Sum.inl_injective⟩
 
 def RationalTangentRegularity : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ) (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) V A,
-  𝓛.FieldInequalityAt x V A → IsRegularSystemAt (Finset.univ.map (linear_combination_not_torsion 𝓛)) (fun i => subst 𝓛.c (jacobianMatrix 𝓛 i)) x
+  𝓛.FieldInequalityAt x V A → IsRegularSystemAt (Finset.univ.map (leftIndexEmbedding 𝓛)) (fun i => subst 𝓛.c (jacobianMatrix 𝓛 i)) x
 
 def ScaledEmbeddingTangentIdentity : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ) (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) V A
   (γ : Type) [Fintype γ] (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r)) (c : γ → ℚ) (j : 𝓛.γ → γ) (ϑ : ℚ), c ∘ j = 𝓛.c →
@@ -32,8 +38,8 @@ def ScaledEmbeddingTangentIdentity : Prop := ∀ (σ : Type) [Fintype σ] [Decid
   (∀ (S : Type) [CommRing S] [Algebra ℚ S] (t : Fin 𝓛.s → S) (θ : S), evalCoeffPoly (algebraMap ℚ S ∘ c) t θ 𝒮.W = 0 →
     IsUnit (evalCoeffPoly (algebraMap ℚ S ∘ c) t θ 𝒮.B) →
     let y := fun l => evalCoeffPoly (algebraMap ℚ S ∘ c) t θ (𝒮.A l) * Ring.inverse (evalCoeffPoly (algebraMap ℚ S ∘ c) t θ 𝒮.B)
-    (∀ i, evaluationHom2 (algebraMap ℚ S ∘ c) y (rename (Sum.map j id) (jacobianMatrix 𝓛 i)) = 0 ∨ i ∈ Set.range (linear_combination_not_torsion 𝓛)) ∧
-      ∀ i, y (linear_combination_not_torsion 𝓛 i) = t i) →
+    (∀ i, evaluationHom2 (algebraMap ℚ S ∘ c) y (rename (Sum.map j id) (jacobianMatrix 𝓛 i)) = 0 ∨ i ∈ Set.range (leftIndexEmbedding 𝓛)) ∧
+      ∀ i, y (leftIndexEmbedding 𝓛 i) = t i) →
   ∀ i l, 𝒮.logDeriv4 c (fun i => x (.inl (𝓛.e i))) ϑ (Sum.elim 0 (Pi.single i 1)) l = A i l / x l
 
 def SpanningSpecializationAlternative2 : Prop := ∀ (a : ℕ) (G G' : ℕ → ℕ), ForwardStep a G G' → QuotientHeightBound G → BoundedInverseAtRoot G →
@@ -42,9 +48,9 @@ def SpanningSpecializationAlternative2 : Prop := ∀ (a : ℕ) (G G' : ℕ → �
     (t : Fin s → ℚ) (ϑ : ℚ) (H : ℝ), card σ + r ≤ a → 𝒮.Size2 ρ (G g) → 1 ≤ H → (∀ k, ht (c k) ≤ G g * H) →
     AlgebraicIndependent ℚ T → evalCoeffPoly (algebraMap ℚ K ∘ c) T outerShift 𝒮.W = 0 →
     ArithmeticCore.V.Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) T outerShift 𝒮.W → 𝒮.Regular2 c t ϑ →
-    ∀ (E : Type) [Field E] [CharZero E] (z : Fin (card σ) → γ → ℤ) (t₀ : Fin s → E) (hRatePos : E) (h : ℝ),
-      (∀ b k, ht (z b k : ℚ) ≤ h) → 𝒮.Regular2 (algebraMap ℚ E ∘ c) t₀ hRatePos →
-      𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ hRatePos (fun b k => (z b k : E)) →
+    ∀ (E : Type) [Field E] [CharZero E] (z : Fin (card σ) → γ → ℤ) (t₀ : Fin s → E) (thetaE : E) (h : ℝ),
+      (∀ b k, ht (z b k : ℚ) ≤ h) → 𝒮.Regular2 (algebraMap ℚ E ∘ c) t₀ thetaE →
+      𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ thetaE (fun b k => (z b k : E)) →
         HasBoundedRelation (G' g) (G' g * (H + |h|)) t ∨ 𝒮.TangentDirectionsSpan c t ϑ fun b k => (z b k : ℚ)
 
 end RationalTangentConditions

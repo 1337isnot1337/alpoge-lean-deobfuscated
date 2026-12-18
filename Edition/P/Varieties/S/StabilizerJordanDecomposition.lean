@@ -10,9 +10,9 @@ set_option autoImplicit false
 open MvPolynomial
 namespace ProjectiveVarieties2
 theorem stabilizer_jordan_of_action_laws : ActionLaws → StabilizerJordanDecomposition := fun hPrev s N _ k _ _ F Y _ hY => by
-  obtain ⟨g, y, Z, hSplitSpec, cm, e⟩ := hSplit22.split Y
+  obtain ⟨g, y, Z, hSplitSpec, cm, e⟩ := JordanDecompositionAndDerivations.split Y
   have h0 : matrixAction2 (Matrix.diagonal y + Z) (linearSubst4 g.val F) = 0 := by
     rw [(hPrev s N k F).2.2.2.2.2.2.2.1, ← e, hY, linearSubst4, map_zero]
-  have := hSplit22.both y Z hSplitSpec cm (linearSubst4 g.val F) h0
+  have := JordanDecompositionAndDerivations.both y Z hSplitSpec cm (linearSubst4 g.val F) h0
   exact ⟨g, y, Z, hSplitSpec, e, this⟩
 end ProjectiveVarieties2

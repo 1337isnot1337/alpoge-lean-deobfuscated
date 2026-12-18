@@ -38,7 +38,7 @@ theorem unit_submodule_finset_sup_le {J : Type} {s : Finset J} {A : J → M.Sub 
   · obtain ⟨u, hu, v, hWitness, rfl⟩ := mem_sup_toSubmodule.1 hw
     exact T.add_mem (hS hu) (hS' hWitness)
 theorem constPow_unit_eq (S : M.Sub Unit) : productSub (fun _ : Unit => S) = S :=
-  SubmoduleModel.Sub.ext fun x => (mem_sigmaTensor_iff _ x).trans ⟨fun h => h (), fun h _ => h⟩
+  SubmoduleModel.Sub.ext fun x => (mem_productSub_iff _ x).trans ⟨fun h => h (), fun h _ => h⟩
 theorem mem_idempotent_range_iff {u : M.toSubmoduleModel.endomorphismAlgebra} (hu : u * u = u) {w : M.W} :
     w ∈ toSubmodule2 (SubmoduleModel.Sub.mapEnd u ⊤) ↔ u.1 w = w := by
   have idem : ∀ w, u.1 (u.1 w) = u.1 w := fun w => LinearMap.congr_fun (congrArg Subtype.val hu) w
@@ -52,7 +52,7 @@ macro "tiles" : tactic => `(tactic| (intros; simp only [Set.mem_ofPred_eq, Set.m
 structure ProjectionDecomposition (M : FiniteRankModel.{0} K) (I : Type) [Fintype I] where
   pr : I → M.toSubmoduleModel.endomorphismAlgebra
   idem : ∀ k, pr k * pr k = pr k
-  trace_zero_on_real_span : ∀ k l, k ≠ l → pr k * pr l = 0
+  pr_mul_pr_eq_zero_of_ne : ∀ k l, k ≠ l → pr k * pr l = 0
   sum : ∑ k, pr k = 1
 
 namespace ProjectionDecomposition
@@ -66,7 +66,7 @@ theorem P_mul_P (A B : Set I) : F.P A * F.P B = F.P (A ∩ B) := by
   classical
   simp only [P, Finset.sum_mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Finset.sum_eq_single k (fun l _ hl => by split_ifs <;> simp [F.trace_zero_on_real_span k l hl.symm]) (by simp)]
+  rw [Finset.sum_eq_single k (fun l _ hl => by split_ifs <;> simp [F.pr_mul_pr_eq_zero_of_ne k l hl.symm]) (by simp)]
   by_cases hA : k ∈ A <;> by_cases hB : k ∈ B <;> simp [hA, hB, F.idem]
 theorem P_univ : F.P Set.univ = 1 := by simp [P, F.sum]
 theorem P_empty : F.P ∅ = 0 := by simp [P]
@@ -156,12 +156,12 @@ theorem E_le_of_singletons {S : M.Sub Unit} (h : ∀ k ∈ A, F.E {k} ≤ S) : F
   · rw [Set.eq_empty_of_forall_notMem (s := A ∩ {l | id l = k}) fun l hl => hk ((show l = k from hl.2) ▸ hl.1), p_empty_apply]
     exact Submodule.zero_mem _
 
-def DegreeCompatible (c : LocalModels.CellDecomposition M) (f : I → ℤ) : Prop :=
+def HasWeightFiltrations (c : LocalModels.CellDecomposition M) (f : I → ℤ) : Prop :=
   ∀ a : ℝ, c.z.step a = F.E {k | a ≤ f k} ∧ c.z'.step a = F.E {k | a ≤ -f k}
 
 theorem is_filtration_of_bounded_integer_weights {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) : IsFiltration fun a : ℝ =>
     F.E {k | a ≤ f k} := by
-  refine IsFiltration.of_abs_le (fun a b h => E_mono fun k hk => h.trans hk) (fun a => ?_) ⟨-R, F.E_eq_top_of_forall_mem fun k => ?_⟩
+  refine IsFiltration.of_left_const_of_bounded (fun a b h => E_mono fun k hk => h.trans hk) (fun a => ?_) ⟨-R, F.E_eq_top_of_forall_mem fun k => ?_⟩
     ⟨R + 1, F.E_eq_bot_of_forall_not_mem fun k hk => ?_⟩
   · refine ⟨a - (⌈a⌉ - 1), by linarith [Int.ceil_lt_add_one a], fun s hs => congrArg F.E (Set.ext fun k => ?_)⟩
     have : ⌈s⌉ = ⌈a⌉ := Int.ceil_eq_iff.2 ⟨by linarith [hs.1], hs.2.trans (Int.le_ceil a)⟩
@@ -176,8 +176,8 @@ theorem is_integer_step_weight_filtration {f : I → ℤ} {R : ℕ} (hf : ∀ k,
   · exact_mod_cast (abs_le.1 (hf k)).1
   · have : (R : ℤ) + 1 ≤ f k := by exact_mod_cast hk
     linarith [(abs_le.1 (hf k)).2]
-theorem exists_measurable_rep {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) : ∃ c : LocalModels.CellDecomposition M,
-    c.R = R ∧ F.DegreeCompatible c f := by
+theorem exists_degreeCompatible_cellDecomposition {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) : ∃ c : LocalModels.CellDecomposition M,
+    c.R = R ∧ F.HasWeightFiltrations c f := by
   have hf' : ∀ k, |(-f) k| ≤ R := fun k => by simpa using hf k
   refine ⟨⟨_, (F.is_filtration_of_bounded_integer_weights hf').toFiltration3, R, ?_,
       F.is_integer_step_weight_filtration hf⟩, rfl, fun a => ⟨rfl, by simp⟩⟩
@@ -199,7 +199,7 @@ theorem exists_measurable_rep {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R
 theorem finite_bddAbove (f : I → ℤ) : ∃ R : ℕ, ∀ k, |f k| ≤ R := by
   obtain ⟨b, hb⟩ := (Set.finite_range fun k => (f k).natAbs).bddAbove
   exact ⟨b, fun k => by rw [← Int.natCast_natAbs]; exact_mod_cast hb ⟨k, rfl⟩⟩
-theorem exists_represented_grading (f : I → ℤ) : ∃ c : LocalModels.CellDecomposition M, F.DegreeCompatible c f :=
-  (finite_bddAbove f).elim fun _ h => (F.exists_measurable_rep h).imp fun _ => And.right
+theorem exists_represented_grading (f : I → ℤ) : ∃ c : LocalModels.CellDecomposition M, F.HasWeightFiltrations c f :=
+  (finite_bddAbove f).elim fun _ h => (F.exists_degreeCompatible_cellDecomposition h).imp fun _ => And.right
 end ProjectionDecomposition
 end AuxiliaryTheory.PrimeCoordinates.FiltrationSplitting

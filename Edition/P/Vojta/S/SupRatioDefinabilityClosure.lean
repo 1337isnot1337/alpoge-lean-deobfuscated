@@ -1,7 +1,8 @@
 /- Reading edition
-Shows functions expressible as ratios of suprema of absolute values are closed under
-extensionality, quotients, pullback, products, inverses, maxima and finite products, and
-are nonnegative.
+Shows functions expressible as ratios of suprema of absolute values have a
+representation with positive denominator and are nonnegative. Under the algebraic
+closure rules they are closed under extensionality, quotients, pullback along a
+shift chain, products, inverses, maxima and finite products.
 -/
 
 import P.Vojta.S.SupremumOfAbsoluteValuesClosure

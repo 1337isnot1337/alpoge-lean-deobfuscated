@@ -86,7 +86,7 @@ variable (N : Finset (OnePoint (ZMod p))) (s t : OnePoint (ZMod p))
 def base_proof (ω : ℝ≥0) : ℝ≥0 := (N.card * ω - uniformLimitDensity N ω) / 2
 
 open Classical in
-def importedHeightGapProof (ω : ℝ≥0) : ℝ≥0 := if squareInterp N ω s = t then uniformLimitDensity N ω else 0
+def fiberDensity (ω : ℝ≥0) : ℝ≥0 := if squareInterp N ω s = t then uniformLimitDensity N ω else 0
 
 theorem uniformLimitDensity_le_card_mul (ω : ℝ≥0) : uniformLimitDensity N ω ≤ N.card * ω := by
   simpa using limitDensity_le_sum N (fun _ => ω)
@@ -118,35 +118,35 @@ theorem density_le_of_target_ne {ω ω' : ℝ≥0} (h : squareInterp N ω s ≠ 
     change (uniformLimitDensity N ω : ℝ) + uniformLimitDensity N ω' ≤ _ at h0
     linarith [(uniformLimitDensity N ω').coe_nonneg]
 
-theorem zeroPreservingLipschitz_importedGapProof : ZeroPreservingLipschitz N.card (importedHeightGapProof N s t) := by
-  refine ⟨by simp [importedHeightGapProof, uniformLimitDensity_zero], fun ω ω' => ?_⟩
+theorem zeroPreservingLipschitz_importedGapProof : ZeroPreservingLipschitz N.card (fiberDensity N s t) := by
+  refine ⟨by simp [fiberDensity, uniformLimitDensity_zero], fun ω ω' => ?_⟩
   rw [NNReal.coe_natCast]
-  unfold importedHeightGapProof
+  unfold fiberDensity
   split_ifs with h h' h'
   · exact uniformLimitDensity_lipschitz N ω ω'
   · simpa using density_le_of_target_ne N s (h ▸ Ne.symm h')
   · simpa [abs_sub_comm] using density_le_of_target_ne N s (ω := ω') (ω' := ω) (h' ▸ Ne.symm h)
   · simp; positivity
 
-theorem target_eq_of_hom_pointCoeff_ne_zero (h : hom (importedHeightGapProof N s t) γ μ ≠ 0) :
+theorem target_eq_of_hom_pointCoeff_ne_zero (h : hom (fiberDensity N s t) γ μ ≠ 0) :
     γ μ ≠ 0 ∧ squareInterp N (γ μ / μ.toNNReal) s = t := by
-  unfold hom importedHeightGapProof at h
+  unfold hom fiberDensity at h
   exact ⟨fun h0 => h (by simp [h0, uniformLimitDensity_zero]), by_contra fun ht => h (by simp [ht])⟩
 
 theorem pointCoeff_eq_of_target {ω : ℝ≥0} (h : 0 < uniformLimitDensity N ω → squareInterp N ω s = t) :
-    importedHeightGapProof N s t ω = uniformLimitDensity N ω ∧ ∀ u, u ≠ t → importedHeightGapProof N s u ω = 0 := by
+    fiberDensity N s t ω = uniformLimitDensity N ω ∧ ∀ u, u ≠ t → fiberDensity N s u ω = 0 := by
   rcases eq_zero_or_pos (uniformLimitDensity N ω) with h0 | hpos
-  · simp [importedHeightGapProof, h0]
-  · exact ⟨by simp [importedHeightGapProof, h hpos], fun u hu => by simp [importedHeightGapProof, h hpos, hu.symm]⟩
+  · simp [fiberDensity, h0]
+  · exact ⟨by simp [fiberDensity, h hpos], fun u hu => by simp [fiberDensity, h hpos, hu.symm]⟩
 
 theorem hom_coeffs_of_large_weight (hμ : 1 ≤ μ)
     (h : γ μ = 0 ∨ 2 * μ ≤ N.card * (γ μ : ℝ) ∧ (γ μ : ℝ) ≤ μ) :
     hom (base_proof N) γ μ = {μ | γ μ ≠ 0}.indicator Real.toNNReal μ ∧
-      (∀ u, u ≠ s → hom (importedHeightGapProof N s u) γ μ = 0) ∧
-      hom (base_proof N) γ μ + hom (importedHeightGapProof N s s) γ μ = N.card * γ μ - μ.toNNReal := by
+      (∀ u, u ≠ s → hom (fiberDensity N s u) γ μ = 0) ∧
+      hom (base_proof N) γ μ + hom (fiberDensity N s s) γ μ = N.card * γ μ - μ.toNNReal := by
   have hμ0 : (0 : ℝ) ≤ μ := by linarith
   rcases h with h0 | ⟨h1, h2⟩
-  · simp [h0, hom, base_proof, importedHeightGapProof, uniformLimitDensity_zero]
+  · simp [h0, hom, base_proof, fiberDensity, uniformLimitDensity_zero]
   set ω := γ μ / μ.toNNReal with hω
   have hOmegaEqRatio : (ω : ℝ) = γ μ / μ := coe_div_toNNReal hμ0 _
   have hμp : (0 : ℝ) < μ := by linarith
@@ -188,12 +188,12 @@ theorem projective_six_ne_two : ((6 : ZMod p) : OnePoint (ZMod p)) ≠ (2 : ZMod
     (by exact_mod_cast OnePoint.coe_injective h)
 
 theorem triple_six_coeffs_supported_six_two (ω : ℝ≥0) :
-    importedHeightGapProof (zeroTwoThreePoints p) (6 : ZMod p) (6 : ZMod p) ω + importedHeightGapProof (zeroTwoThreePoints p) (6 : ZMod p) (2 : ZMod p) ω =
+    fiberDensity (zeroTwoThreePoints p) (6 : ZMod p) (6 : ZMod p) ω + fiberDensity (zeroTwoThreePoints p) (6 : ZMod p) (2 : ZMod p) ω =
             uniformLimitDensity (zeroTwoThreePoints p) ω ∧
       ∀ u : OnePoint (ZMod p), u ≠ (6 : ZMod p) → u ≠ (2 : ZMod p) →
-        importedHeightGapProof (zeroTwoThreePoints p) (6 : ZMod p) u ω = 0 := by
+        fiberDensity (zeroTwoThreePoints p) (6 : ZMod p) u ω = 0 := by
   rcases eq_zero_or_pos (uniformLimitDensity (zeroTwoThreePoints p) ω) with h0 | hpos
-  · simp [importedHeightGapProof, h0]
+  · simp [fiberDensity, h0]
   rcases three_point_map_six_eq_six_or_two ω hp hpos with hFirstCase | h2
   · obtain ⟨ht, hu⟩ := pointCoeff_eq_of_target _ _ _ fun _ => hFirstCase
     exact ⟨by rw [ht, hu _ (Ne.symm (projective_six_ne_two hp)), add_zero], fun u huNe _ => hu u huNe⟩

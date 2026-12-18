@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -191,4 +191,4 @@ theorem tangent_torsion_eq_one : Tangent2 := by
     ext; simp [hn]
   rw [← Tangent2.specMap_squareZero_id_comp G v, ← e, ← Tangent2.pull, h, MonObj.comp_one]
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

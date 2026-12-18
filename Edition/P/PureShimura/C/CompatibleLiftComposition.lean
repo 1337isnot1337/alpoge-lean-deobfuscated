@@ -100,7 +100,7 @@ theorem exists_pow_eval_lower_bound {B : Fin m → Datum2} {ρ : ∀ j, Matrix (
     exact (a j).mem _ ((h j).2 y u)
   · rw [(isLieHom_realCast (h j).1).monoElt, realMatrix_mulVec_cast]
     exact (a j).ker _ (by rw [mulVec_mulVec, ← g, ← mulVec_mulVec, u, mulVec_zero]) _ ((h j).2 y v)
-theorem coordDual_of_projections {U₀} {V : ∀ j, ShiftedBaseIndex (F j).n} (s : D.Sub U₀) (f : ∀ j, CoordDual (F j) (V j)) (h : ∀ j, ∀ x ∈ V j, ∃ u ∈ U₀, π j *ᵥ u = x) :
+theorem coordDual_of_projections {U₀} {V : ∀ j, RationalSubspace (F j).n} (s : D.Sub U₀) (f : ∀ j, CoordDual (F j) (V j)) (h : ∀ j, ∀ x ∈ V j, ∃ u ∈ U₀, π j *ᵥ u = x) :
     CoordDual D U₀ := ⟨s, fun x _ => by
   rw [← sum_inj_proj d.sum x]
   refine sum_mem fun j _ => (Submodule.mem_comap (f := (ι j).mulVecLin) (x := π j *ᵥ x)).1

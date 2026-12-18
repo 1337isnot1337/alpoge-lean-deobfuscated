@@ -1,6 +1,8 @@
 /- Reading edition
 Shows that the iterated box sum over a sigma type equals the nested box sum over blocks
 and their members, assuming all terms lie in a flat subcone.
+Warning: the namespace name `ParameterEstimates` is shared and left unchanged. No
+parameter estimate is stated here.
 -/
 
 module

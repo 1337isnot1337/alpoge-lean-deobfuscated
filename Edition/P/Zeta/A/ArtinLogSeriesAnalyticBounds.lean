@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds averaged Frobenius values by the sum of character norms, proves linearity, and
-shows the Artin logarithmic series converges absolutely for Re s > 1 with a termwise
-derivative and uniform bound.
+Bound the averages of Frobenius values and prove linearity. The
+Artin logarithmic series converges absolutely and can be differentiated
+term by term for Re s > 1. The uniform bound is for Re s ≥ 2.
 -/
 
 module

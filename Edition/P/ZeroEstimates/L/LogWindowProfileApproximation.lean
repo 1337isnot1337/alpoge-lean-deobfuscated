@@ -61,7 +61,7 @@ private theorem sum_smul_single_level_eq (s : Finset ℤ) (c : ℝ≥0) (γ : �
   split_ifs <;> simp
 
 private theorem integral_cutoff_le_one {e : ℝ → ℝ} {η : ℝ} (he : IsLocalizedCutoff η e) (hη : 0 < η)
-    (eta_le_one_div_fifty : η ≤ 1 / 5) : ∫ x, e x ≤ 1 := by
+    (hEtaLeFifth : η ≤ 1 / 5) : ∫ x, e x ≤ 1 := by
   have hle : ∀ x, e x ≤ (Set.Icc (0 : ℝ) 2).indicator (fun _ => (1 / 2 : ℝ)) x := by
     intro x
     by_cases hx : e x = 0
@@ -78,18 +78,18 @@ private theorem integral_cutoff_le_one {e : ℝ → ℝ} {η : ℝ} (he : IsLoca
       rw [integral_indicator_const _ measurableSet_Icc]
       simp
 
-private theorem grid_cutoff_nonneg {e : ℝ → ℝ} {η h β : ℝ} (he : IsLocalizedCutoff η e) (hη : 0 < η) (eta_le_one_div_fifty : η ≤ 1 / 5)
+private theorem grid_cutoff_nonneg {e : ℝ → ℝ} {η h β : ℝ} (he : IsLocalizedCutoff η e) (hη : 0 < η) (hEtaLeFifth : η ≤ 1 / 5)
     (hh : 0 < h) (hh' : h ≤ η ^ 2 / 100) (j₁ j₂ : ℤ) (μ : ℝ) : 0 ≤ logWindowWeight e η h β j₁ j₂ μ := by
   unfold logWindowWeight
   split_ifs
-  · exact (normalized_window_mem_unit_interval he hη eta_le_one_div_fifty hh hh' _ _ _).1
+  · exact (normalized_window_mem_unit_interval he hη hEtaLeFifth hh hh' _ _ _).1
   · exact le_rfl
 
-private theorem grid_cutoff_le_one {e : ℝ → ℝ} {η h β : ℝ} (he : IsLocalizedCutoff η e) (hη : 0 < η) (eta_le_one_div_fifty : η ≤ 1 / 5)
+private theorem grid_cutoff_le_one {e : ℝ → ℝ} {η h β : ℝ} (he : IsLocalizedCutoff η e) (hη : 0 < η) (hEtaLeFifth : η ≤ 1 / 5)
     (hh : 0 < h) (hh' : h ≤ η ^ 2 / 100) (j₁ j₂ : ℤ) (μ : ℝ) : logWindowWeight e η h β j₁ j₂ μ ≤ 1 := by
   unfold logWindowWeight
   split_ifs
-  · exact (normalized_window_mem_unit_interval he hη eta_le_one_div_fifty hh hh' _ _ _).2
+  · exact (normalized_window_mem_unit_interval he hη hEtaLeFifth hh hh' _ _ _).2
   · norm_num
 
 private theorem measurable_grid_cutoff (e : ℝ → ℝ) (η h β : ℝ) (j₁ j₂ : ℤ) :
@@ -175,9 +175,9 @@ theorem exists_exponent_for_grid_interval_bound (hP : DepthOnePlateauApproximati
       (L ^ c * ((((j₂ - j₁ : ℤ) : ℝ)) / S + h / η * √((((j₂ - j₁ : ℤ) : ℝ)) * h + 1))) := by
   obtain ⟨c₁, hc₁⟩ := ShavedTentBounds.exists_threshold_window_bound hP
   refine ⟨c₁ + 70, ?_⟩
-  intro w ω S G L η h β z Y b q hBaseCoordNeZero hQPos j₁ j₂ hreg hL hLogS hGScale hLc hη eta_le_one_div_fifty hInvEtaLe5 hh hh' hj hK hβ hSPowLeBeta hY hG hW hT hb
+  intro w ω S G L η h β z Y b q hBaseCoordNeZero hQPos j₁ j₂ hreg hL hLogS hGScale hLc hη hEtaLeFifth hInvEtaLe5 hh hh' hj hK hβ hSPowLeBeta hY hG hW hT hb
     hlb hConstantCase2 hbq hqz hz
-  have he : IsLocalizedCutoff η (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) := iteratedBump_isRadialMollifier hη eta_le_one_div_fifty (by linarith)
+  have he : IsLocalizedCutoff η (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) := iteratedBump_isRadialMollifier hη hEtaLeFifth (by linarith)
   have hS : 100 ≤ S := hreg.1
   have hS1 : 1 ≤ S := by linarith
   have hS0 : 0 < S := by linarith
@@ -224,7 +224,7 @@ theorem exists_exponent_for_grid_interval_bound (hP : DepthOnePlateauApproximati
         (mul_le_mul_of_nonneg_right hLowerIndexLeJ hh.le)) hβ.le),
       mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right
         (by linarith [(Nat.cast_nonneg (windowRadius η h) : (0 : ℝ) ≤ windowRadius η h)]) hh.le)) hβ.le⟩
-  have hEtaStepEstimate := sample_sum_lower_bound he hη eta_le_one_div_fifty hh hh'
+  have hEtaStepEstimate := sample_sum_lower_bound he hη hEtaLeFifth hh hh'
   have hFiftyHLeEta : 50 * h ≤ η := by nlinarith
   have hOneLeNormalizer : 1 ≤ (sampleSum (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h) := le_trans (by rw [le_div_iff₀ (by linarith)]; linarith) hEtaStepEstimate
   have hNormalizerPos : 0 < (sampleSum (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h) := by linarith
@@ -244,12 +244,12 @@ theorem exists_exponent_for_grid_interval_bound (hP : DepthOnePlateauApproximati
     rw [NNReal.coe_one]
     linarith
   have hI0 : 0 ≤ (∫ x, (iteratedShave L (tentBumpNN η) x : ℝ)) := integral_nonneg fun x => he.nonneg x
-  have hI1 : (∫ x, (iteratedShave L (tentBumpNN η) x : ℝ)) ≤ 1 := integral_cutoff_le_one he hη eta_le_one_div_fifty
+  have hI1 : (∫ x, (iteratedShave L (tentBumpNN η) x : ℝ)) ≤ 1 := integral_cutoff_le_one he hη hEtaLeFifth
   have hGammaCondition : ∀ j ∈ Finset.Ico j₁ j₂, w.Has2 ω S 1 (fun (_ : Nat.Primes) (_ : Unit) => singleLayerProfile (γ j))
       (fun _ => q) (β * Real.exp ((j : ℝ) * h) * (∫ x, (iteratedShave L (tentBumpNN η) x : ℝ)) * Real.log q + β * Real.exp ((j : ℝ) * h) * L ^ c₁) (L ^ c₁ / S) := by
     intro j hjm
     rw [hγ]
-    exact hc₁ (c₁ + 70) (by omega) w ω S G L η _ (β * Real.exp (((j₂ : ℝ) + windowRadius η h) * h)) Y b q hreg hL hLogS hGScale hLc hη eta_le_one_div_fifty hInvEtaLe5 (hl j hjm).1
+    exact hc₁ (c₁ + 70) (by omega) w ω S G L η _ (β * Real.exp (((j₂ : ℝ) + windowRadius η h) * h)) Y b q hreg hL hLogS hGScale hLc hη hEtaLeFifth hInvEtaLe5 (hl j hjm).1
       (hl j hjm).2 hY hG hW hT hb hlb hConstantCase2 hbq (hqz.trans hz)
   have hTermBounds : ∀ j ∈ Finset.Ico j₁ j₂, 0 ≤ (β * Real.exp ((j : ℝ) * h) * (∫ x, (iteratedShave L (tentBumpNN η) x : ℝ)) * Real.log q + β * Real.exp ((j : ℝ) * h) * L ^ c₁) ∧ (β * Real.exp ((j : ℝ) * h) * (∫ x, (iteratedShave L (tentBumpNN η) x : ℝ)) * Real.log q + β * Real.exp ((j : ℝ) * h) * L ^ c₁) ≤ 2 * (β * Real.exp (((j₂ : ℝ) + windowRadius η h) * h)) * S := by
     intro j hjm
@@ -318,10 +318,10 @@ theorem exists_exponent_for_grid_interval_bound (hP : DepthOnePlateauApproximati
     rw [NNReal.coe_mul, hc0, hγ]
     ring
   have hCoeToNNRealEq : ∀ μ, ((logWindowWeight (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h β j₁ j₂ μ).toNNReal : ℝ) = logWindowWeight (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h β j₁ j₂ μ :=
-    fun μ => Real.coe_toNNReal _ (grid_cutoff_nonneg he hη eta_le_one_div_fifty hh hh' j₁ j₂ μ)
+    fun μ => Real.coe_toNNReal _ (grid_cutoff_nonneg he hη hEtaLeFifth hh hh' j₁ j₂ μ)
   have hIndexSpanAddOneNonneg : 0 ≤ (((j₂ - j₁ : ℤ) : ℝ)) * h + 1 := add_nonneg (mul_nonneg (by linarith) hh.le) zero_le_one
   have hEtaSqLeOneDivTwentyFive : η ^ 2 ≤ 1 / 25 := by
-    have := mul_le_mul eta_le_one_div_fifty eta_le_one_div_fifty hη.le (by norm_num)
+    have := mul_le_mul hEtaLeFifth hEtaLeFifth hη.le (by norm_num)
     rw [sq]; linarith
   have hCeilMulHLeEtaAddH : (windowRadius η h : ℝ) * h ≤ η + h := by
     have h1 : (windowRadius η h : ℝ) < η / h + 1 := Nat.ceil_lt_add_one (div_nonneg hη.le hh.le)
@@ -339,15 +339,15 @@ theorem exists_exponent_for_grid_interval_bound (hP : DepthOnePlateauApproximati
   have hδ : 0 ≤ 550 * h / η := div_nonneg (by linarith) hη.le
   have hr : 0 ≤ (550 * h / η * √((((j₂ - j₁ : ℤ) : ℝ)) * h + 1)) := mul_nonneg hδ (Real.sqrt_nonneg _)
   have hRealShiftChainAux := admissible_family_single_level_const ω hS1 (measurable_grid_cutoff (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h β j₁ j₂).real_toNNReal (B := 1)
-    (fun μ => Real.toNNReal_le_one.2 (grid_cutoff_le_one he hη eta_le_one_div_fifty hh hh' j₁ j₂ μ)) (by simpa using hS1) hLogPLeS
+    (fun μ => Real.toNNReal_le_one.2 (grid_cutoff_le_one he hη hEtaLeFifth hh hh' j₁ j₂ μ)) (by simpa using hS1) hLogPLeS
   have hSumEstimate := hsum.weights_perturb hShiftChainAux hRealShiftChainAux hr (by
     intro P _
     simp only [Finset.univ_unique, Finset.sum_singleton, Cone.logDistanceSq, Finset.range_one, singleLayerProfile, ↓reduceIte]
     calc _ ≤ (550 * h / η) ^ 2 * Real.log ((β * Real.exp (((j₂ : ℝ) + windowRadius η h) * h)) / (β * Real.exp (((j₁ : ℝ) - windowRadius η h) * h))) :=
           ShavedTentBounds.logDistance_le_sq_mul_log (mul_pos hβ (Real.exp_pos _)) hAB hδ (fun μ => by
             rw [hGammaSumCoeEq, hCoeToNNRealEq]
-            exact ShavedTentBounds.log_window_weight_error_le he hη eta_le_one_div_fifty hh hh' hβ j₁ j₂ μ) (fun μ hMuCondition => by
-            refine ShavedTentBounds.mem_exp_interval_of_window_error he hη eta_le_one_div_fifty hh hh' hβ j₁ j₂ μ fun heq => hMuCondition ?_
+            exact ShavedTentBounds.log_window_weight_error_le he hη hEtaLeFifth hh hh' hβ j₁ j₂ μ) (fun μ hMuCondition => by
+            refine ShavedTentBounds.mem_exp_interval_of_window_error he hη hEtaLeFifth hh hh' hβ j₁ j₂ μ fun heq => hMuCondition ?_
             apply NNReal.coe_injective
             rw [hGammaSumCoeEq, hCoeToNNRealEq]
             exact heq)
@@ -361,9 +361,9 @@ theorem exists_exponent_for_grid_interval_bound (hP : DepthOnePlateauApproximati
     rw [hc0]
     ring
   have h1 : ∑ j ∈ Finset.Ico j₁ j₂, β * Real.exp ((j : ℝ) * h) * (∫ x, (iteratedShave L (tentBumpNN η) x : ℝ)) / (sampleSum (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h) ≤
-      (∫ μ, logWindowWeight (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h β j₁ j₂ μ) + 500 * (β * Real.exp (((j₂ : ℝ) + windowRadius η h) * h)) * h / η ^ 2 := scaled_integral_sum_le_window_integral he hη eta_le_one_div_fifty hh hh' hβ j₁ j₂
+      (∫ μ, logWindowWeight (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h β j₁ j₂ μ) + 500 * (β * Real.exp (((j₂ : ℝ) + windowRadius η h) * h)) * h / η ^ 2 := scaled_integral_sum_le_window_integral he hη hEtaLeFifth hh hh' hβ j₁ j₂
   have h2 : ∑ j ∈ Finset.Ico j₁ j₂, β * Real.exp ((j : ℝ) * h) / (sampleSum (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h) ≤ 100 * (β * Real.exp (((j₂ : ℝ) + windowRadius η h) * h)) / η :=
-    normalized_exp_sum_le he hη eta_le_one_div_fifty hh hh' hβ j₁ j₂
+    normalized_exp_sum_le he hη hEtaLeFifth hh hh' hβ j₁ j₂
   have hX1 : 0 ≤ ∑ j ∈ Finset.Ico j₁ j₂, β * Real.exp ((j : ℝ) * h) * (∫ x, (iteratedShave L (tentBumpNN η) x : ℝ)) / (sampleSum (fun x => (iteratedShave L (tentBumpNN η) x : ℝ)) η h) :=
     Finset.sum_nonneg fun j _ => div_nonneg (mul_nonneg (mul_nonneg hβ.le (Real.exp_pos _).le) hI0) hNormalizerPos.le
   refine hSumEstimate.mono ?_ ?_

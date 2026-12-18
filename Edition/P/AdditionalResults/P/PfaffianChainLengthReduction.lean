@@ -41,7 +41,7 @@ omit [DecidableEq ι] in
 lemma Condition.differentiable4 {f : hasGraphSizeBound ι} (h : Condition f) : Differentiable ℝ f := (h 1).differentiable (by simp)
 
 lemma hasDerivAt_comp_trajectory (hA : ThetaAlgebraicityFromTorsion) {v : ι → hasGraphSizeBound ι} {s f : hasGraphSizeBound ι} {γ : ℝ → ι → ℝ} {a b t : ℝ}
-    (hγ : shift_invariant_of_le v s γ a b) (ht : t ∈ Icc a b) (hf : Differentiable ℝ f) :
+    (hγ : IsIntegralCurve v s γ a b) (ht : t ∈ Icc a b) (hf : Differentiable ℝ f) :
     HasDerivAt (fun t => f (γ t)) (coordWeight v f (γ t) / s (γ t)) t := by
   have h1 := (hf (γ t)).hasFDerivAt.comp_hasDerivAt t (hγ t ht).2
   have e : (fun j => v j (γ t) / s (γ t)) = (s (γ t))⁻¹ • fun j => v j (γ t) := by
@@ -176,7 +176,7 @@ theorem chain_reduction_of_algebra_and_exit : ThetaAlgebraicityFromTorsion → S
   have hDLe : D ≤ D' := by rw [hD']; nlinarith
   set lift : (ι → ℝ) → Option ι → ℝ := fun x o => o.elim (φ x) x with hlift
   choose G hG hGDivE using fun i => (hA.1 ι L D D).2.2.2.1 φ (H i) (hH i)
-  choose Q hQ hQe using fun j => (hA.1 ι L D D).2.2.2.1 φ (posDef_succ_smul_sub_of_form_le j φ) (hφ' j)
+  choose Q hQ hQe using fun j => (hA.1 ι L D D).2.2.2.1 φ (partialDeriv j φ) (hφ' j)
   set H' : Option ι → hasGraphSizeBound (Option ι) := fun o => o.elim 0 G with hHReal
   have hHPrimeMem : ∀ o, o ≠ none → H' o ∈ W L' ^ D := fun o ho => by
     cases o with

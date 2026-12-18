@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a sum of tensors selected by common tags on a subset and a tensor restricted by
-matching coordinate colors to a distinguished tag.
+Defines subsetTaggedSum, summing T m when tags equal m on S and m₀ outside S,
+and copyColorToTag, restricting T to c u (z u).1 = (z q).2 for all u ∈ S.
 -/
 
 module

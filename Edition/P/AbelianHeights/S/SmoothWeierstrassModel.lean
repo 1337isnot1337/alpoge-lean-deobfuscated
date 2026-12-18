@@ -200,7 +200,7 @@ private def toImportedCharts {K : Type} [Field K] {Y : Over (Spec (.of K))} {ι 
 
 variable {K : ComplexSubfield} [Algebra O K] {A : AbelianVariety3 K} {c : ProjectiveCoordCover A.X (Fin 3)} {W : WeierstrassCurve.Projective O}
 
-private theorem chartEval_weierstrass_eq_zero (hA : IsFiberData A c (map (algebraMap O K) W.polynomial)) (k : Fin 3) :
+private theorem chartEval_weierstrass_eq_zero (hA : IsCutOutByEquation A c (map (algebraMap O K) W.polynomial)) (k : Fin 3) :
     chartEval (toImportedCharts c) O k W.polynomial = 0 := by
   obtain ⟨hk, e⟩ := Torsion5.SchemePointEval.ev_spec_map_from_spec (c.isAffineOpen_chart k) (RingHom.id _)
   let P : CoordinateFamily A (chartBaseMap (toImportedCharts c) k) := Additive.ofMul (Over.homMk
@@ -208,7 +208,7 @@ private theorem chartEval_weierstrass_eq_zero (hA : IsFiberData A c (map (algebr
       ((congrArg (AbelianVarietyGalois.specMap2 (RingHom.id _) ≫ ·) (specMap_chartBaseMap (toImportedCharts c) k).symm).trans
         ((specMap_comp (RingHom.id _) (chartBaseMap (toImportedCharts c) k)).symm.trans
           (congrArg AbelianVarietyGalois.specMap2 (RingHom.id_comp _))))))
-  have h1 : c.FieldInequalityAt P.exists_morphism_of_point_map fun i => c.t k i :=
+  have h1 : c.FieldInequalityAt P.schemeHom fun i => c.t k i :=
     ⟨k, hk, by simp only [c.one]; exact isUnit_one, fun i => by
       show c.t k i = c.t k k * _
       rw [c.one]
@@ -216,7 +216,7 @@ private theorem chartEval_weierstrass_eq_zero (hA : IsFiberData A c (map (algebr
   have := (hA _ (chartBaseMap (toImportedCharts c) k) (fun i => c.t k i) ⟨k, by simp only [c.one]; exact isUnit_one⟩).1 ⟨P, h1⟩
   exact (MvPolynomial.eval₂_map _ _ _ _).symm.trans this
 
-private theorem mem_chart_ideal_of_chartEval_zero (hA : IsFiberData A c (map (algebraMap O K) W.polynomial)) (k : Fin 3)
+private theorem mem_chart_ideal_of_chartEval_zero (hA : IsCutOutByEquation A c (map (algebraMap O K) W.polynomial)) (k : Fin 3)
     (p : MvPolynomial (Fin 3) O) (hp : chartEval (toImportedCharts c) O k p = 0) :
     map (algebraMap O K) p ∈ Ideal.span {map (algebraMap O K) W.polynomial, X k - 1} := by
   let J : Ideal (MvPolynomial (Fin 3) K) := Ideal.span {map (algebraMap O K) W.polynomial, X k - 1}
@@ -238,7 +238,7 @@ private theorem mem_chart_ideal_of_chartEval_zero (hA : IsFiberData A c (map (al
   have hc : (Torsion5.SchemePointEval.evalRingHom2 hk').comp (chartBaseMap (toImportedCharts c) k) = π.comp C :=
     comp_chartBaseMap_eq (toImportedCharts c) ((congrArg (· ≫ _) r).trans (Over.w P.hom))
   have hRatioEq : (fun i => Torsion5.SchemePointEval.evalRingHom2 hk' ((toImportedCharts c).ratio k i)) = fun i => π (X i) := funext fun i => by
-    have h4 : π (X i) = π (X k) * ev P.exists_morphism_of_point_map (c.U k) (c.t k i) := hy u i
+    have h4 : π (X i) = π (X k) * ev P.schemeHom (c.U k) (c.t k i) := hy u i
     exact (Torsion5.SchemePointEval.ev_eq_eval_hom hk' _).symm.trans (h4.trans (by rw [h1]; exact one_mul _)).symm
   have h2 : eval₂ ((π.comp C).comp (algebraMap O K)) (fun i => π (X i)) p = 0 :=
     (congrArg₂ (fun φ g => eval₂ (φ.comp (algebraMap O K)) g p) hc hRatioEq).symm.trans

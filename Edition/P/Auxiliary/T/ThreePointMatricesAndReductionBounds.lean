@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the three integral unimodular chart matrices, proves reduction commutation and
-degree estimates for discretized partition filtrations, and bounds the rational
-three-point glued fiber norm by its characteristic-P reduction.
+Defines unimodular matrices for 0, 1, infinity and commutes mod-P reduction with
+discretization. Under DegreeEstimates, proves finite-basic and degree bounds and
+bounds the glued fiber norm of finite-basic integer-step triples by char-P reduction.
 -/
 
 module
@@ -16,7 +16,7 @@ import P.PrimeCoordinates.P.PartitionElementsAndEntropy
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem gluedFiber_eq_genericFiber_of_eq {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (hM :
@@ -39,41 +39,41 @@ theorem entryNorm_standardThreeMatrices_le (v : Fin 3) : matrixHeight (standardT
 theorem zero_one_ne_zero (K : Type) [Field K] : ((0, 1) : K × K) ≠ 0 := fun h => one_ne_zero (congrArg Prod.snd h)
 
 variable {A : ArithmeticModel} {Γ : Type} {Z : SampleDomain → Γ} {I : Finset CoordSlot} {l : ℝ≥0} {ρ : ℕ}
-theorem reduceFiltration_rvFiltration (P : Nat.Primes) (h : Loc Z) : A.restrictValue P (component2 A.toEquivariantModel l Z) =
-    component2 (A.res P) l Z := by
-  rw [component2, ArithmeticModel.reduce_smul, ArithmeticModel.reduce_F_of_admissible P
-      (PrimeCoordinates.partitionPath_isAdapted h), component2]
-theorem reduceFiltration_discretize (P : Nat.Primes) (y : A.M.F) : A.restrictValue P (adjustFiltration ρ y) =
-    adjustFiltration ρ (A.restrictValue P y) := by
+theorem reduceFiltration_rvFiltration (P : Nat.Primes) (h : Loc Z) : A.reduceFiltration P (scaledRvFiltration A.toEquivariantModel l Z) =
+    scaledRvFiltration (A.res P) l Z := by
+  rw [scaledRvFiltration, ArithmeticModel.reduce_smul, ArithmeticModel.reduce_F_of_admissible P
+      (PrimeCoordinates.partitionPath_isAdapted h), scaledRvFiltration]
+theorem reduceFiltration_discretize (P : Nat.Primes) (y : A.M.F) : A.reduceFiltration P (adjustFiltration ρ y) =
+    adjustFiltration ρ (A.reduceFiltration P y) := by
   rw [adjustFiltration, adjustFiltration, ArithmeticModel.reduce_truncate, ArithmeticModel.reduce_discretize]
 
 theorem discretize_rvFiltration_basic_and_deg {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) (hl :
     l ≠ 0) (h : DependsOn Z (I : Set CoordSlot)) :
-    A.isFiniteBasic (adjustFiltration ρ (component2 A.toEquivariantModel l Z)) ∧
-    d.D (adjustFiltration ρ (component2 A.toEquivariantModel l Z)) ≤ C * (MetricCone.norm2 (component2 A.toEquivariantModel l Z) + 1) ∧
-    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit ((adjustFiltration ρ
-        (component2 A.toEquivariantModel l Z)).step a) := by
+    A.isFiniteBasic (adjustFiltration ρ (scaledRvFiltration A.toEquivariantModel l Z)) ∧
+    d.D (adjustFiltration ρ (scaledRvFiltration A.toEquivariantModel l Z)) ≤ C * (MetricCone.norm2 (scaledRvFiltration A.toEquivariantModel l Z) + 1) ∧
+    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I) Unit ((adjustFiltration ρ
+        (scaledRvFiltration A.toEquivariantModel l Z)).step a) := by
   have on := PartitionPath.supported_F (PrimeCoordinates.dependsOn_iff_kerOn.1 h)
-  have hScale := on.scale_transfer_props (ξ := l) (by positivity)
-  rw [component2, ← A.scale l _ hl ⟨I, on⟩]
-  obtain ⟨h₁, h₂⟩ := hA.scaledPartitionFamily _ 1 0 one_pos ρ ⟨I, hScale⟩
+  have hScale := on.rescaleTime (ξ := l) (by positivity)
+  rw [scaledRvFiltration, ← A.scale l _ hl ⟨I, on⟩]
+  obtain ⟨h₁, h₂⟩ := hA.discretization _ 1 0 one_pos ρ ⟨I, hScale⟩
   refine ⟨h₁, h₂, fun a => ?_⟩
   rw [adjustFiltration, Filtration2.step_truncate]
   split_ifs
   exacts [SubmoduleModel.Generated.top _, .gen ⟨_, _, ⟨I, hScale⟩, hScale, rfl⟩, .bot _]
 
 theorem isFiniteBasic_discretize_rvFiltration {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) (h :
-    Loc Z) : A.isFiniteBasic (adjustFiltration ρ (component2 A.toEquivariantModel l Z)) := by
+    Loc Z) : A.isFiniteBasic (adjustFiltration ρ (scaledRvFiltration A.toEquivariantModel l Z)) := by
   rcases eq_or_ne l 0 with rfl | hl
-  · rw [component2, MetricCone.zero_smul2]
-    exact (ArithmeticModel.isFiniteBasic.topPath.discretize 0 one_pos).truncate2 ρ
+  · rw [scaledRvFiltration, MetricCone.zero_smul2]
+    exact (ArithmeticModel.isFiniteBasic.zero_filtration.discretize 0 one_pos).truncate2 ρ
   · exact (discretize_rvFiltration_basic_and_deg hA hl h.choose_spec).1
 
 theorem norm_gluedFiber_le_charP {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) {y : Fin 3 →
     A.M.F} (hf : ∀ v, A.isFiniteBasic (y v))
     (hρ : ∀ v, LocalModels.IsIntegerStep (y v) ρ) (P : Nat.Primes) : MetricCone.norm2 (genericFiberOrZero A.mass
         (zeroOneInfinity ℚ) y (0, 1)) ≤
-      MetricCone.norm2 (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (zeroOneInfinity _) (fun v => A.restrictValue P (y v))
+      MetricCone.norm2 (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (zeroOneInfinity _) (fun v => A.reduceFiltration P (y v))
         (0 : AlgebraicClosure (ZMod P))) := by
   obtain ⟨D, hg, rfl, hR⟩ := setup_exists (M := A.M) standardThreePoints_injective (ρ := fun _ => ρ) hρ
   obtain ⟨D', hg', hz', hR'⟩ := setup_exists (M := (A.res P).M) standardThreePoints_injective (ρ := fun _ => ρ)
@@ -89,4 +89,4 @@ theorem norm_gluedFiber_le_charP {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEs
   rw [charPGlued_eq_gluedFiber (A.res P).mass P standardThreePoints_injective fun v => ⟨ρ, ArithmeticModel.bounded_by_reduce P (hρ v)⟩]
   exact le_of_sq_le_sq (hPred.ge.trans' (by linarith [h0 P])) (normOf_nonneg _)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

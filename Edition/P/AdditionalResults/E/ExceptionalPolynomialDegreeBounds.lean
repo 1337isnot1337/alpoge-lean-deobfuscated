@@ -72,7 +72,7 @@ theorem normalized_bound_of_quotient_minor {E : ℕ → ℕ} (hQ : QuotientMinor
     rw [hg₀, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, Fintype.card_empty]
     exact le_of_eq (by ring)
   have hg : 2 * m ≤ g := by nlinarith
-  have hb : ∀ q : Fin m × Fin (m + 3), Bounded2 g (trivialAbelianVariety m (linear_combination_not_torsion q.1) - trivialAbelianVariety m q.2) := fun q => by
+  have hb : ∀ q : Fin m × Fin (m + 3), Bounded2 g (trivialAbelianVariety m (shiftByThree q.1) - trivialAbelianVariety m q.2) := fun q => by
     rw [sub_eq_add_neg]
     exact (polynomial_bound_properties2 _ Empty 2 g _ 0).1 (by omega) ((polynomial_bound_properties2 _ Empty 1 1 _ _).2.2.2.2.2.1 (normalized_coordinate_bounded_one m _)
       ((polynomial_bound_properties2 _ Empty 1 1 _ 0).2.2.2.2.1 (normalized_coordinate_bounded_one m _)))
@@ -80,21 +80,21 @@ theorem normalized_bound_of_quotient_minor {E : ℕ → ℕ} (hQ : QuotientMinor
     (polynomial_bound_properties2 _ Empty 1 g _ 0).1 (by omega) (normalized_coordinate_bounded_one m 2)
   obtain ⟨H, hHNonneg, hd, hH⟩ := exists_annihilating_polynomial m (E g)
   refine ⟨H, hHNonneg, hd, fun F _ _ z z0 hTraceBound hTopGram hz a b ha hb' => ?_⟩
-  have hEvalEq : ∀ j, aeval (Sum.elim (fun k => z (linear_combination_not_torsion k)) fun e : Empty => e.elim) (trivialAbelianVariety m j) = z j := fun j => by
+  have hEvalEq : ∀ j, aeval (Sum.elim (fun k => z (shiftByThree k)) fun e : Empty => e.elim) (trivialAbelianVariety m j) = z j := fun j => by
     induction j using fin_add_three_cases with
     | h0 => rw [z0, index_zero, map_zero]
     | h1 => rw [hTraceBound, genericPoint_one, map_zero]
     | h2 => rw [hTopGram, genericPoint_two, map_one]
     | h k => rw [genericPoint_shift, aeval_X, Sum.elim_inl]
   have hQ' := hQ g (Fin m) Empty (Fin m × Fin (m + 3)) (fun e => e.elim)
-    (fun q => trivialAbelianVariety m (linear_combination_not_torsion q.1) - trivialAbelianVariety m q.2) (fun _ => 1) hcard (fun e => e.elim) (fun q => ⟨hb q, hb1⟩)
-    F (Sum.elim (fun k => z (linear_combination_not_torsion k)) fun e => e.elim)
-    (fun s => Sum.elim (fun t => if s = t then 1 else 0) fun e => e.elim) (fun q => z (linear_combination_not_torsion q.1) - z q.2) (TwoEmbeddingInterpolation.SchemeSetting2.residueRatio F)
+    (fun q => trivialAbelianVariety m (shiftByThree q.1) - trivialAbelianVariety m q.2) (fun _ => 1) hcard (fun e => e.elim) (fun q => ⟨hb q, hb1⟩)
+    F (Sum.elim (fun k => z (shiftByThree k)) fun e => e.elim)
+    (fun s => Sum.elim (fun t => if s = t then 1 else 0) fun e => e.elim) (fun q => z (shiftByThree q.1) - z q.2) (TwoEmbeddingInterpolation.SchemeSetting2.residueRatio F)
     ⟨fun e => e.elim, by rw [Matrix.det_isEmpty]; exact one_ne_zero, fun s t => rfl, fun s e => e.elim⟩
     (fun q => by simp [hEvalEq])
     (fun s q => by simp [TwoEmbeddingInterpolation.SchemeSetting2.residueRatio, Fintype.sum_sum_type, pderiv_genericPoint, apply_ite (aeval _)])
-  have hJacA := fun v => jacobian_det_eq_inv_prod (fun q => z (linear_combination_not_torsion q.1) - z q.2) (a v) fun k => (ha v k).1
-  have hJacB := fun w => jacobian_det_eq_inv_prod (fun q => z (linear_combination_not_torsion q.1) - z q.2) (b w) fun k => (hb' w k).1
+  have hJacA := fun v => jacobian_det_eq_inv_prod (fun q => z (shiftByThree q.1) - z q.2) (a v) fun k => (ha v k).1
+  have hJacB := fun w => jacobian_det_eq_inv_prod (fun q => z (shiftByThree q.1) - z q.2) (b w) fun k => (hb' w k).1
   have h := hQ'.resolve_left (fun h => hz (hH F _ h)) (fun v k => (k, a v k)) (fun w k => (k, b w k))
     (fun v => by rw [hJacA]; exact inv_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (ha v k).2))
     (fun w => by rw [hJacB]; exact inv_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (hb' w k).2))

@@ -60,9 +60,9 @@ theorem holds_base : HypBase := ⟨⟩
 
 theorem holds_combination_system : HypCombinationSystem := ⟨holds_base, large_degree_formula_and_approx holds_base⟩
 
-theorem holds_left_regularity : HypLeftRegularity := ⟨holds_combination_system, ramification_genus_formula holds_combination_system⟩
+theorem holds_fiber_cardinality : HypFiberCardinality := ⟨holds_combination_system, ramification_genus_formula holds_combination_system⟩
 
-theorem holds_valuation_compactness : HypValuationCompactness := ⟨holds_left_regularity, valuation_extension_and_compactness holds_left_regularity⟩
+theorem holds_valuation_compactness : HypValuationCompactness := ⟨holds_fiber_cardinality, valuation_extension_and_compactness holds_fiber_cardinality⟩
 
 theorem holds_tensor_cone : HypTensorCone := ⟨holds_valuation_compactness, tensor_cone_of_compactness holds_valuation_compactness⟩
 
@@ -98,19 +98,19 @@ theorem holds_lift : HypLift := ⟨holds_admissible_zeta, lift_of_admissible_zet
 
 theorem holds_finite_points : HypFinitePoints := ⟨holds_lift, transcendental_specialization_of_extension holds_lift⟩
 
-theorem holds_right_invertible : HypRightInvertible := ⟨holds_finite_points, residue_lifting_and_parameters holds_finite_points⟩
+theorem holds_residue_gluing : HypResidueGluing := ⟨holds_finite_points, residue_lifting_and_parameters holds_finite_points⟩
 
-theorem holds_serre_uniformity : HypSerreUniformity := ⟨holds_right_invertible, exists_common_parameter_of_finite holds_right_invertible⟩
+theorem holds_finite_union_of_residual_loci : HypFiniteUnionOfResidualLoci := ⟨holds_residue_gluing, exists_common_parameter_of_finite holds_residue_gluing⟩
 
-theorem holds_semistable : HypSemistable := ⟨holds_serre_uniformity, semistable_of_serre_uniformity holds_serre_uniformity⟩
+theorem holds_semistable : HypSemistable := ⟨holds_finite_union_of_residual_loci, semistable_of_serre_uniformity holds_finite_union_of_residual_loci⟩
 
 theorem holds_change_of_derivations : HypChangeOfDerivations := ⟨holds_semistable, change_of_derivations_of_semistable holds_semistable⟩
 
 theorem holds_primitive_model : HypPrimitiveModel := ⟨holds_change_of_derivations, primitive_model_of_change_of_derivations holds_change_of_derivations⟩
 
-theorem holds_plane_height : HypPlaneHeight := ⟨holds_primitive_model, exists_integral_plane_chart holds_primitive_model⟩
+theorem holds_monic_generating_model : HypMonicGeneratingModel := ⟨holds_primitive_model, exists_integral_plane_chart holds_primitive_model⟩
 
-theorem holds_imported_charts : HypImportedCharts := ⟨holds_plane_height, nodal_specialization_and_charts holds_plane_height⟩
+theorem holds_imported_charts : HypImportedCharts := ⟨holds_monic_generating_model, nodal_specialization_and_charts holds_monic_generating_model⟩
 
 theorem holds_support_point : HypSupportPoint := ⟨holds_imported_charts, support_point_of_imported_charts holds_imported_charts⟩
 

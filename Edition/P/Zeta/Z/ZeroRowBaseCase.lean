@@ -1,6 +1,9 @@
 /- Reading edition
-Handles the base case with zero rows, showing zero is fixed and bounded, digit shifts are
-bijective and balanced, and the homogeneous representation is controlled by the top path.
+Handles the base case with zero rows. Zero is fixed and bounded, the simplex family is
+close to the reweighted truncated family, and the truncated family satisfies the residual
+shift bound against a scaled stack. Warning: `topPath` is the zero structural data,
+`dist_truncated_span_zero_le` bounds the truncated simplex family with no span, and
+`BlockIndex3` and `weightedSimplex` are shared names.
 -/
 
 module
@@ -74,7 +77,7 @@ private lemma zero_isBoundedBy (R : ℝ) (hR : 0 ≤ R) : IsBoundedBy (0 : w.A.M
 private lemma admissiblePoint_one_zero : TransferCertificate.admissiblePoint (![0, 1, 2] : Fin 3 → ℤ) (1, 0) :=
   ⟨by decide, fun v => by simp⟩
 
-private lemma graded_family_ext {Γ : Type} [Fintype Γ] {y y' : StructuralData w Γ} (h : y.Y = y'.Y) : y = y' := by
+private lemma structuralData_ext_of_Y_eq {Γ : Type} [Fintype Γ] {y y' : StructuralData w Γ} (h : y.Y = y'.Y) : y = y' := by
   cases y
   cases y'
   cases h
@@ -82,14 +85,14 @@ private lemma graded_family_ext {Γ : Type} [Fintype Γ] {y y' : StructuralData 
 
 private lemma smul_filterFamily_zero_rows {Γ Φ : Type} [Fintype Γ] (c : ℝ≥0) (v : IntegralProjectivePoint)
     (T : Γ → Φ × Fin (0 + 1) → ℤ) : StructuralData.smul c (filterFamily (w := w) 0 v T) = TransferCertificate.topPath := by
-  apply graded_family_ext
+  apply structuralData_ext_of_Y_eq
   funext X
   show c • filterSum (w := w) v T X = 0
   simp [filterSum, coneSum]
 
 end Origin
 
-section AuxiliaryResults12
+section AuxiliaryResults
 
 variable {w : ZeroEstimates.Setup2} {κ secondaryModulus : ℕ} [NeZero secondaryModulus] {ϖ : ℝ≥0} {R : ℕ}
 
@@ -99,14 +102,14 @@ private lemma dist_homogeneous_rep_zero_le (hϖ : 0 < ϖ) (X : SampleDomain → 
       (filterFamily (w := w) 0 (nodeChoices i) (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))) =
       fun _ => (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)) :=
     funext fun i => smul_filterFamily_zero_rows _ _ _
-  have h2 : TransferCertificate.ControlledApprox (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R
+  have h2 : TransferCertificate.ControlledApprox (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R
       fun _ => (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))) TransferCertificate.topPath (2 * 0 + 22 / ϖ) := by
     refine TransferCertificate.averaged_const_close three_injective admissiblePoint_one_zero (by norm_num) hϖ TransferCertificate.topPath (fun Y hY => ?_)
     exact ⟨0, zero_isBoundedBy _ (by positivity), by simp [TransferCertificate.topPath]⟩
   have e2 := h2 X hX
   have hz : (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)).Y X = 0 := rfl
   rw [hz] at e2
-  show dist ((3 : ℝ≥0) • (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i))
+  show dist ((3 : ℝ≥0) • (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i))
       (filterFamily (w := w) 0 (nodeChoices i) (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))).Y X) 0 ≤ _
   rw [hl, ← normFromZero_eq_dist, normOf_smul, normFromZero_eq_dist]
   have hSixtySixSplit : (66 : ℝ) / ϖ = 3 * (22 / ϖ) := by ring
@@ -133,7 +136,7 @@ private lemma dist_truncated_span_zero_le (hϖ : 0 < ϖ) (X : SampleDomain → w
     ((TransferCertificate.cutOutInWeight (5 * ((0 : ℕ) : ℝ≥0)) (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))).Y X) 0
   exact (le_trans h3 (add_le_add h1 h0.le)).trans_eq (add_zero _)
 
-private lemma bijective_eval_of_singleton_zero {N₁ : ℕ} (D : CoordIndex2 κ 0 → ZMod N₁) :
+private lemma bijective_residualShiftAct_of_singleton_zero {N₁ : ℕ} (D : CoordIndex2 κ 0 → ZMod N₁) :
     Function.Bijective fun a : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus => residualShiftAct a D := by
   refine Function.bijective_iff_has_inverse.mpr
     ⟨fun b => (b.1, fun α => b.2 α - ((D α).val : ZMod secondaryModulus)), fun a => ?_, fun b => ?_⟩
@@ -161,7 +164,7 @@ private lemma digitShift_pair_isBalanced {N₁ : ℕ} [NeZero N₁] :
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, mul_comm]
   exact (Fintype.card_prod _ _).symm
 
-end AuxiliaryResults12
+end AuxiliaryResults
 
 theorem zero_rows_base_case {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {κ secondaryModulus N₁ : ℕ} [NeZero secondaryModulus] [NeZero N₁] {ϖ : ℝ≥0}
     {R i₀ kl logTwoSteps : ℕ} {o : ℝ} (hϖ : 0 < ϖ) (ho : 1000 / (ϖ : ℝ) ≤ o) :
@@ -174,7 +177,7 @@ theorem zero_rows_base_case {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScalin
   have hSixtySixMul : (66 : ℝ) / ϖ = 66 * (1 / ϖ) := by ring
   have hDivVarpiEq : (1000 : ℝ) / ϖ = 1000 * (1 / ϖ) := by ring
   have h5 : (5 * ((0 : ℕ) : ℝ≥0)) = 0 := by simp
-  refine ⟨fun X hX => ?_, fun ζ => ⟨fun D => bijective_eval_of_singleton_zero D, fun A X hX2 => ?_⟩⟩
+  refine ⟨fun X hX => ?_, fun ζ => ⟨fun D => bijective_residualShiftAct_of_singleton_zero D, fun A X hX2 => ?_⟩⟩
   · show dist ((simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X)
       ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X ⊞₂
         (5 * ((0 : ℕ) : ℝ≥0)) • partitionValue w.A.toEquivariantModel fun o => id (X o)) ≤ o

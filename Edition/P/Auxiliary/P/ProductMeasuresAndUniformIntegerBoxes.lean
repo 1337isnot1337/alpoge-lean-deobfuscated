@@ -13,7 +13,7 @@ public import P.Auxiliary.U.UltrafilterScalesAndResidueDistributions
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.PiMeasureBox
+namespace AuxiliaryTheory.GrowthScaleModels.PiMeasureBox
 
 section Pi
 variable {α : Type} [MeasurableSpace α] {σ τ : Type} [Fintype σ] [Fintype τ]
@@ -84,24 +84,24 @@ theorem zero_mem_box (z : ℝ) : 0 ∈ box z := by
 theorem mem_box_iff {z : ℝ} {x : ℤ} : x ∈ box z ↔ |(x : ℝ)| ≤ Real.exp z := by
   rw [box, Finset.mem_Icc, ← abs_le, Int.le_floor, Int.cast_abs]
 
-theorem box_measure_eq_uniform (z : ℝ) : box_estimate_of_components z = uniformOn (box z : Set ℤ) := by
-  rw [box_estimate_of_components, box, Finset.coe_Icc]
+theorem box_measure_eq_uniform (z : ℝ) : integerBoxLaw z = uniformOn (box z : Set ℤ) := by
+  rw [integerBoxLaw, box, Finset.coe_Icc]
 
-theorem box_measure_is_probability (z : ℝ) : IsProbabilityMeasure (box_estimate_of_components z) := by
+theorem box_measure_is_probability (z : ℝ) : IsProbabilityMeasure (integerBoxLaw z) := by
   rw [box_measure_eq_uniform]
   exact isProbabilityMeasure_uniformOn (Finset.finite_toSet _) ⟨0, zero_mem_box z⟩
 
 theorem box_measure_singleton (z : ℝ) (x : ℤ) :
-    box_estimate_of_components z {x} = if x ∈ box z then ((box z).card : ℝ≥0∞)⁻¹ else 0 := by
+    integerBoxLaw z {x} = if x ∈ box z then ((box z).card : ℝ≥0∞)⁻¹ else 0 := by
   rw [box_measure_eq_uniform, ← Finset.coe_singleton, uniformOn_apply_finset]
   split_ifs with h
   · simp [Finset.inter_singleton_of_mem h]
   · simp [Finset.inter_singleton_of_notMem h]
 
-theorem box_measure_outside_zero (z : ℝ) : box_estimate_of_components z {x | Real.exp z < |(x : ℝ)|} = 0 := by
+theorem box_measure_outside_zero (z : ℝ) : integerBoxLaw z {x | Real.exp z < |(x : ℝ)|} = 0 := by
   rw [box_measure_eq_uniform, uniformOn_eq_zero_iff (Finset.finite_toSet _)]
   ext x
   simp [mem_box_iff]
 end Box
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.PiMeasureBox
+end AuxiliaryTheory.GrowthScaleModels.PiMeasureBox

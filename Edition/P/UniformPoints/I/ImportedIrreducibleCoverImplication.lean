@@ -9,5 +9,5 @@ import P.AdditionalResults.A.AckermannBoundsForGrowthHierarchy
 
 set_option autoImplicit false
 namespace UniformPoints2.W
-def IrreducibleCoverFromFramework : Prop := ImportedFramework.fiberIdealAndSubspaceBounds → HolomorphicCoordinateHeightComparison
+def IrreducibleCoverFromFramework : Prop := ImportedFramework.fiberIdealAndSubspaceBounds → BoundedIrreducibleCover
 end UniformPoints2.W

@@ -48,7 +48,7 @@ def SuperellipticBoundOfPolynomialRootBound : Prop := FinitePlaceFacts → pairS
 
 def thueImpliesSuperellipticBound : Prop := BinaryFormRadicalBound2 → SuperellipticPointBound2
 
-structure AuxiliaryParameterEstimates : Prop where
+structure SuperellipticBoundSteps : Prop where
   baseData14 : pairScoreBounds
   comparisonData5 : conductorSumLowerBound
   leftInput3 : discrImpliesTwistedReduction
@@ -57,7 +57,7 @@ structure AuxiliaryParameterEstimates : Prop where
   firstConclusion : SuperellipticBoundOfPolynomialRootBound
   secondConclusion : thueImpliesSuperellipticBound
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (h₁ : DiscrRootFormula) (h₂ :
+theorem SuperellipticBoundSteps.top (s : SuperellipticBoundSteps) (h₁ : DiscrRootFormula) (h₂ :
     FinitePlaceFacts) (h₃ : GoodReductionRootFacts) (h₄ : PolynomialRootsHeightBound) (h₅ : BinaryFormRadicalBound2) :
     SuperellipticRootHeightBound ∧ SuperellipticPointBound2 := by
   have leftInput3 := s.leftInput3 h₁

@@ -116,13 +116,13 @@ theorem scaled_aeval_boundedAlgebraic (h1 : hMulBound6) {τ : Type} [Fintype τ]
       _ = 2 ^ (2 * Y * Y + Y) * ρ ^ (Y * Y) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hρ (by nlinarith)) (by positivity)
 
-def mem_roots_map_of_eval_eq_zero (Y : ℕ) : ℕ := 2 * Y * Y + Y + 1 + Y * (Y * Y + Y) + Y
+def scaledRootBound (Y : ℕ) : ℕ := 2 * Y * Y + Y + 1 + Y * (Y * Y + Y) + Y
 
 theorem isBoundedAlgebraic_scaled_root2 (h1 : hMulBound6) (h4 : HeightBoundStatement4) [Fintype σ] [IsAlgClosed L] (hT : IsTranscendenceBasis ℚ T) {τ : Type} [Fintype τ]
     {q : Polynomial (MvPolynomial τ ℤ)} {N : ℤ} {d ν : ℕ} {w : τ → L} {s t : L} (hd : q.natDegree = d) (hDegLe23 : d ≤ Y)
     (lc : q.coeff d = C N) (hPos13 : N ≠ 0) (hq : ∀ k, productCoeff (q.coeff k) Y) (hPos35 : 0 < ν) (hν : ν ≤ 2 ^ Y)
     (hw : ∀ i, IsBoundedAlgebraic T (ν * w i) Y) (hs : IsBoundedAlgebraic T s Y) (s0 : (Polynomial.C s).coeff d = 0)
-    (e : (q.map (intPolyEval w)).eval t = s) : IsBoundedAlgebraic T ((ν ^ Y * N.natAbs : ℕ) * t) (mem_roots_map_of_eval_eq_zero Y) := by
+    (e : (q.map (intPolyEval w)).eval t = s) : IsBoundedAlgebraic T ((ν ^ Y * N.natAbs : ℕ) * t) (scaledRootBound Y) := by
   have hN : IsBoundedAlgebraic T (N : L) Y := (diagonalEqualizer.diagonalEqualizer_intCast N).mono (Nat.zero_le Y) (by
     rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact_mod_cast natAbs_le_of_const_polyBounded (lc ▸ hq d))
   have hp := isBoundedAlgebraic_pow2 (natCast_boundedAlgebraic (T := T) hν) Y
@@ -154,8 +154,8 @@ theorem isBoundedAlgebraic_scaled_root2 (h1 : hMulBound6) (h4 : HeightBoundState
       rw [Polynomial.integralNormalization_coeff_ne_natDegree hk.ne, ld]
       exact (boundedAlgebraic_mono (isBoundedAlgebraic_mul2 (hc k) (isBoundedAlgebraic_pow2 (isBoundedAlgebraic_mul2 hp hN) _)) (Nat.add_le_add_left
         (Nat.mul_le_mul_right _ (by omega)) _)).mono (Nat.le_mul_of_pos_left _ (by omega)) le_rfl
-  have hScaledBound : IsBoundedAlgebraic T (ν ^ Y * N * t) (mem_roots_map_of_eval_eq_zero Y) := key.mono (Nat.le_add_right _ _) (by
-    rw [Polynomial.natDegree_integralNormalization, nd, mem_roots_map_of_eval_eq_zero, pow_add _ _ Y, mul_comm]
+  have hScaledBound : IsBoundedAlgebraic T (ν ^ Y * N * t) (scaledRootBound Y) := key.mono (Nat.le_add_right _ _) (by
+    rw [Polynomial.natDegree_integralNormalization, nd, scaledRootBound, pow_add _ _ Y, mul_comm]
     exact mul_le_mul_of_nonneg_left (natCast_le_two_pow_real (hDegLe23.trans Nat.lt_two_pow_self.le)) (by positivity))
   obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg N
   · simpa using hScaledBound

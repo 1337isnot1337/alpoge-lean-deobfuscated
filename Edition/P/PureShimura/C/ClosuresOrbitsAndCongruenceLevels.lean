@@ -11,10 +11,10 @@ import P.PureShimura.L.LocalDifferentialModelConstruction
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open Matrix Complex Filter Topology Metric PureShimura2.E.TorsionApproximation PureShimura2.Z.logT PureShimura2.scaleFactor5.K
 open PureShimura2.L (hgZero2 cast_integral_matrix_mul cast_integral_matrix_inv_products cast_integral_matrix_one cayley_param_bijection lie_domain_chart_structure canonical_heights_holds3 lie_domain_transport_by_isomorphism2)
-open PureShimura2.E (UniformResiduesBelowDepth FormAlgebra proj_mul_centralizer_eq_mul_proj)
+open PureShimura2.E (UniformResiduesBelowDepth FormAlgebra toPadicSquareMatrix)
 open PureShimura2.Transfer4 (queryKey Lower2)
 open PureShimura2.H (modularAction)
 open PureShimura2.LinearGroup (arithmetic_action_inv_apply2 approxClosure)
@@ -22,7 +22,7 @@ open PureShimura2.EntrywiseAnalyticAt (ProjectiveThetaImageInvariance hasFamilyS
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mul_apply arithmeticAction_one_apply)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open Siegel2.F (coordForm)
-variable {l M N N' : ℕ} {D : Datum2} {α β : SquareMatrix D.n ℚ} {γ γ' : IntGL D.n} {B T W : Set (Vec2 D.n ℝ)} {g : SquareMatrix D.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {l M N N' : ℕ} {D : Datum2} {α β : SquareMatrix D.n ℚ} {γ γ' : IntGL D.n} {B T W : Set (Vec2 D.n ℝ)} {g : SquareMatrix D.n ℝ} {U : RationalSubspace D.n}
   {b y : Vec2 D.n ℝ}
 
 theorem exists_closed_superset_of_irreducible (ir : D.IsAnalyticallyIrreducible B) (m : b ∈ B) (hSubset35 : B ⊆ D.X) {𝒞 : Set (Set (Vec2 D.n ℝ))} (fin : 𝒞.Finite)
@@ -42,15 +42,15 @@ def extended_group_law_consequences (T : Set (Vec2 D.n ℝ)) : Set (Vec2 D.n ℝ
 theorem mem_closure_of_mem (h : y ∈ D.X) (m : y ∈ T) : y ∈ extended_group_law_consequences T := ⟨h, fun _ a => a.2 y m⟩
 theorem closure_subset_of_closed (h : Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W) (s : T ⊆ W) : extended_group_law_consequences T ⊆ W := fun x m => by_contra fun n =>
   let ⟨f, a, b, c⟩ := (closed_iff.1 h).2 x m.1 n; c (m.2 f ⟨a, fun y u => b y (s u)⟩)
-theorem invariantClosed_of_closed_homogeneous (h : Siegel2.F.Closed2 D.X {f | ∃ k, D.hFLe3 N k f} W) : approxClosure D N W := by
+theorem invariantClosed_of_closed_homogeneous (h : Siegel2.F.Closed2 D.X {f | ∃ k, D.IsAutomorphicForm N k f} W) : approxClosure D N W := by
   obtain ⟨a, c⟩ := closed_iff.1 h
   refine ⟨closed_iff.2 ⟨a, fun y m n => (c y m n).imp fun f e => ⟨e.1.choose_spec.1, e.2⟩⟩, Set.Subset.antisymm ?_ fun _ => mem_orbit_self2⟩
   rintro _ ⟨γ, u, y, m, rfl⟩
   by_contra n
   obtain ⟨f, ⟨k, p⟩, q, r⟩ := c _ (action_mem_domain2 u (a m)) n
   exact r (vanish_on_orbit2 (Γ := D.level2 N) p a q _ ⟨γ, u, y, m, rfl⟩)
-theorem orbit_subset_domain (h : B ⊆ D.X) : relfinrank_bounds_of_orbit_card (D.level2 N) B ⊆ D.X := by rintro _ ⟨γ, u, y, m, rfl⟩; exact action_mem_domain2 u (h m)
-theorem action_mem_orbit (u : γ ∈ D.level2 N) (m : y ∈ relfinrank_bounds_of_orbit_card (D.level2 N) B) : act2 γ y ∈ relfinrank_bounds_of_orbit_card (D.level2 N) B :=
+theorem orbit_subset_domain (h : B ⊆ D.X) : orbitSet (D.level2 N) B ⊆ D.X := by rintro _ ⟨γ, u, y, m, rfl⟩; exact action_mem_domain2 u (h m)
+theorem action_mem_orbit (u : γ ∈ D.level2 N) (m : y ∈ orbitSet (D.level2 N) B) : act2 γ y ∈ orbitSet (D.level2 N) B :=
   let ⟨δ, v, x, p, e⟩ := m; ⟨γ * δ, mul_mem u v, x, p, by rw [e, arithmeticAction_mul_apply]⟩
 theorem inv_doubleCoset_eq : (castMap2 γ * α * castMap2 γ')⁻¹ = castMap2 γ'⁻¹ * α⁻¹ * castMap2 γ⁻¹ := by
   rw [Matrix.mul_inv_rev, Matrix.mul_inv_rev, mul_assoc, show (castMap2 γ)⁻¹ = castMap2 γ⁻¹ from inv_eq_right_inv (cast_integral_matrix_inv_products γ).1,
@@ -63,7 +63,7 @@ theorem lower_doubleCoset (γ γ' : IntGL D.n) (h : Lower2 N α) : Lower2 N (cas
   have z : ∀ γ : IntGL D.n, (castMap2 γ).det ≠ 0 := fun γ => (isUnit_det_of_right_inverse (cast_integral_matrix_inv_products γ).1).ne_zero
   exact ⟨hPos13, by rw [det_mul, det_mul]; exact mul_ne_zero (mul_ne_zero (z γ) d) (z γ'), _, _, k γ γ' a,
     (k γ'⁻¹ γ⁻¹ a').trans (congrArg _ inv_doubleCoset_eq.symm)⟩
-theorem map_inv_map_cancel (i : D.EquivariantBasisChanges D α) (U : ShiftedBaseIndex D.n) : (U.map α⁻¹.mulVecLin).map α.mulVecLin = U ∧
+theorem map_inv_map_cancel (i : D.EquivariantBasisChanges D α) (U : RationalSubspace D.n) : (U.map α⁻¹.mulVecLin).map α.mulVecLin = U ∧
     (U.map α.mulVecLin).map α⁻¹.mulVecLin = U := by
   simp only [← Submodule.map_comp, ← mulVecLin_mul, mul_nonsing_inv _ (isUnit_det_of_basisChange i), nonsing_inv_mul _ (isUnit_det_of_basisChange i),
     mulVecLin_one, Submodule.map_id, and_self]
@@ -78,8 +78,8 @@ theorem boundedStepSet_of_doubleCoset_reps {A A' : Set (SquareMatrix D.n ℚ)} (
     have := lower_doubleCoset γ⁻¹ γ'⁻¹ (a _ e)
     rwa [mul_assoc, mul_assoc _ (castMap2 γ'), show castMap2 γ' * castMap2 γ'⁻¹ = 1 from (cast_integral_matrix_inv_products γ').1, mul_one, ← mul_assoc,
       show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, one_mul] at this
-theorem padic_norm_bounds_of_congruence (h : γ ∈ D.level2 (M * l ^ j)) : ‖criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ) - 1‖ ≤ ‖(l : ℚ_[l])‖ ^ j ∧ ‖criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ)‖ ≤ 1 := by
-  have z : ∀ A : SquareMatrix D.n ℤ, ‖criterion_of_coordinate_denominators ℚ_[l] (height_mul2 _ A)‖ ≤ 1 := fun A => (matrix_norm_le_iff zero_le_one).2 fun p q =>
+theorem padic_norm_bounds_of_congruence (h : γ ∈ D.level2 (M * l ^ j)) : ‖ratMatrixCastHom ℚ_[l] (castMap2 γ) - 1‖ ≤ ‖(l : ℚ_[l])‖ ^ j ∧ ‖ratMatrixCastHom ℚ_[l] (castMap2 γ)‖ ≤ 1 := by
+  have z : ∀ A : SquareMatrix D.n ℤ, ‖ratMatrixCastHom ℚ_[l] (height_mul2 _ A)‖ ≤ 1 := fun A => (matrix_norm_le_iff zero_le_one).2 fun p q =>
     (congrArg norm (Rat.cast_intCast _)).trans_le (Padic.norm_int_le_one _)
   obtain ⟨_, ⟨S, rfl⟩, e⟩ := exists_integral_of_congr_one (LinearGroup.sameValueAt_of_dvd (dvd_mul_left _ M) (congr_one_of_mem_congruence h))
   refine ⟨?_, z _⟩
@@ -92,15 +92,15 @@ theorem doubleCoset_mem_uniformResidues (h : γ ∈ D.level2 (M * l ^ j)) (h' : 
 theorem doubleCoset_mem_of_rankDistance (p : Place2 D ε) (h : γ ∈ D.level2 (M * l ^ (j + 1))) (h' : γ' ∈ D.level2 (M * l ^ (j + 1))) (a : α ∈ boundedTwistedSet D M ε) :
     castMap2 γ * α * castMap2 γ' ∈ boundedTwistedSet D M ε := by
   have e1 := (matrix_norm_le_iff zero_le_one).2 p.2
-  have k : ∀ γ ∈ D.level2 (M * l ^ (j + 1)), ∀ γ' ∈ D.level2 (M * l ^ (j + 1)), ∀ α, EntriesBounded2 1 (ε + (1 - ε) * proj_mul_centralizer_eq_mul_proj α) →
-      EntriesBounded2 1 (ε + (1 - ε) * proj_mul_centralizer_eq_mul_proj (castMap2 γ * α * castMap2 γ')) := fun γ h γ' h' α a => by
+  have k : ∀ γ ∈ D.level2 (M * l ^ (j + 1)), ∀ γ' ∈ D.level2 (M * l ^ (j + 1)), ∀ α, EntriesBounded2 1 (ε + (1 - ε) * toPadicSquareMatrix α) →
+      EntriesBounded2 1 (ε + (1 - ε) * toPadicSquareMatrix (castMap2 γ * α * castMap2 γ')) := fun γ h γ' h' α a => by
     obtain ⟨n1, hN⟩ := padic_norm_bounds_of_congruence h
     obtain ⟨hEmb, hInvEmb⟩ := padic_norm_bounds_of_congruence (inv_mem h)
-    have i : criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ) * criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ⁻¹) = 1 := by rw [← map_mul, show castMap2 γ * castMap2 γ⁻¹ = 1 from (cast_integral_matrix_inv_products γ).1, map_one]
-    have hm : L.harm D.L (criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ)) := isAut_map_ringHom _ (basisChange_of_mem_congruence h).2.2.1
-    change EntriesBounded2 1 (ε + (1 - ε) * criterion_of_coordinate_denominators ℚ_[l] _)
+    have i : ratMatrixCastHom ℚ_[l] (castMap2 γ) * ratMatrixCastHom ℚ_[l] (castMap2 γ⁻¹) = 1 := by rw [← map_mul, show castMap2 γ * castMap2 γ⁻¹ = 1 from (cast_integral_matrix_inv_products γ).1, map_one]
+    have hm : L.harm D.L (ratMatrixCastHom ℚ_[l] (castMap2 γ)) := isAut_map_ringHom _ (basisChange_of_mem_congruence h).2.2.1
+    change EntriesBounded2 1 (ε + (1 - ε) * ratMatrixCastHom ℚ_[l] _)
     rw [map_mul, map_mul]
-    generalize criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ) = G, criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ⁻¹) = G' at n1 hN hEmb hInvEmb i hm
+    generalize ratMatrixCastHom ℚ_[l] (castMap2 γ) = G, ratMatrixCastHom ℚ_[l] (castMap2 γ⁻¹) = G' at n1 hN hEmb hInvEmb i hm
     have i' := mul_eq_one_comm.1 i
     have c := scaleFactor5.SpanProjection.IsAdCompatible.mul_eq_smul_one_of_reverse (D := D) (S := ε) (T := G' * ε * G) (fun x => (p.1.2.1 x).symm) fun x => by
       rw [mul_assoc (G' * ε), hm x, ← mul_assoc (G' * ε), mul_assoc G' ε (ad _ _ _), p.1.2.1, ← mul_assoc G', hm.inv2 i,
@@ -123,7 +123,7 @@ theorem doubleCoset_mem_of_rankDistance (p : Place2 D ε) (h : γ ∈ D.level2 (
     have z' : ε * G = G * ε := (congrArg (G * ·) z).symm ▸ by
       beta_reduce
       rw [← mul_assoc, ← mul_assoc, i, one_mul]
-    rw [show (1 - ε) * (G * criterion_of_coordinate_denominators ℚ_[l] α * criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ')) = G * ((ε + (1 - ε) * criterion_of_coordinate_denominators ℚ_[l] α + -ε) * criterion_of_coordinate_denominators ℚ_[l] (castMap2 γ')) by
+    rw [show (1 - ε) * (G * ratMatrixCastHom ℚ_[l] α * ratMatrixCastHom ℚ_[l] (castMap2 γ')) = G * ((ε + (1 - ε) * ratMatrixCastHom ℚ_[l] α + -ε) * ratMatrixCastHom ℚ_[l] (castMap2 γ')) by
       rw [add_neg_cancel_comm]; simp only [← mul_assoc, sub_mul, mul_sub, one_mul, mul_one, z']]
     exact (matrix_norm_le_iff zero_le_one).1 ((IsUltrametricDist.norm_add_le_max _ _).trans (max_le e1 ((norm_mul_le_of_norm_le_one hN _).trans ((hProd5 (padic_norm_bounds_of_congruence h').2 _).trans
       ((IsUltrametricDist.norm_add_le_max _ _).trans (max_le ((matrix_norm_le_iff zero_le_one).2 a) ((norm_neg _).trans_le e1)))))))
@@ -137,7 +137,7 @@ theorem generalPosition_of_action (p : Place2 D ε) (h : γ ∈ D.level2 (M * l 
         Submodule.map_comp, u.2]⟩⟩
 theorem exists_level_orbit_containment (c : M.Coprime l) (M0 : 0 < M) (hCubeMul : 3 ∣ M * l ^ j) (s : ∀ x, ad D.L ℚ x ∈ Submodule.span ℚ
     {A | ∃ γ, (γ ∈ D.level2 (M * l ^ j) ∧ ∀ y ∈ B, act2 γ y ∈ B) ∧ A = queryKey γ.1 - 1}) :
-    ∃ j₀, ∀ i, relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ (j + j₀))) B ⊆ relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ i)) B := by
+    ∃ j₀, ∀ i, orbitSet (D.level2 (M * l ^ (j + j₀))) B ⊆ orbitSet (D.level2 (M * l ^ i)) B := by
   have le : Subgroup.closure {γ ∈ D.level2 (M * l ^ j) | ∀ y ∈ B, act2 γ y ∈ B} ≤ D.level2 (M * l ^ j) :=
     (Subgroup.closure_le _).2 fun _ a => a.1
   obtain ⟨ε, e, H⟩ := E.LevelThreeApproximation.exists_finite_valuation_conditions D l _ (le.trans (LinearGroup.roundedWeight_le_scaled hCubeMul)) fun x => Submodule.span_mono
@@ -145,8 +145,8 @@ theorem exists_level_orbit_containment (c : M.Coprime l) (M0 : 0 < M) (hCubeMul 
   obtain ⟨j₀, h0⟩ := (eventually_norm_pow_mul_lt (l := l) (‖(l : ℚ_[l])‖ ^ j) e).exists
   refine ⟨j₀, fun i => ?_⟩
   haveI : NeZero (M * l ^ i) := ⟨mul_ne_zero M0.ne' (pow_ne_zero _ (Fact.out : l.Prime).ne_zero)⟩
-  have st : ∀ γ ∈ Subgroup.closure {γ ∈ D.level2 (M * l ^ j) | ∀ y ∈ B, act2 γ y ∈ B}, ∀ y ∈ relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ i)) B,
-      act2 γ y ∈ relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ i)) B := fun γ a => by
+  have st : ∀ γ ∈ Subgroup.closure {γ ∈ D.level2 (M * l ^ j) | ∀ y ∈ B, act2 γ y ∈ B}, ∀ y ∈ orbitSet (D.level2 (M * l ^ i)) B,
+      act2 γ y ∈ orbitSet (D.level2 (M * l ^ i)) B := fun γ a => by
     induction a using Subgroup.closure_induction with
     | mem γ a =>
       rintro _ ⟨δ, u, y, m, rfl⟩
@@ -166,7 +166,7 @@ theorem exists_level_orbit_containment (c : M.Coprime l) (M0 : 0 < M) (hCubeMul 
       | zero => rwa [pow_zero, arithmeticAction_one_apply]
       | succ r ih => rw [pow_succ', arithmeticAction_mul_apply]; exact p _ ih
   rintro _ ⟨δ, u, y, m, rfl⟩
-  obtain ⟨γ, a, d⟩ := H (criterion_of_coordinate_denominators ℚ_[l] (castMap2 δ)) ⟨(δ.isUnit.map (height_mul2 _)).map _, isAut_map_ringHom _ (basisChange_of_mem_congruence u).2.2.1⟩ ((norm_lt_iff_entries e).1
+  obtain ⟨γ, a, d⟩ := H (ratMatrixCastHom ℚ_[l] (castMap2 δ)) ⟨(δ.isUnit.map (height_mul2 _)).map _, isAut_map_ringHom _ (basisChange_of_mem_congruence u).2.2.1⟩ ((norm_lt_iff_entries e).1
     ((padic_norm_bounds_of_congruence u).1.trans_lt (by rwa [pow_add, mul_comm]))) _ (pow_pos (hrZeroCond (l := l)) i)
   rw [← inv_mul_cancel_right δ γ, arithmeticAction_mul_apply]
   refine action_mem_orbit ((mul_inv_mem_iff_congr (mem_level_one3 u) (mem_level_one3 (le a))).2 (LinearGroup.sameValueAt_symm fun p q => ?_)) (st γ a y (mem_orbit_self2 m))
@@ -184,10 +184,10 @@ theorem closed_preimage_of_sizeBound (a : hasFamilySizeWithAdvice D g) (h : Sieg
 theorem mulVec_mem_closure_of_image {T' : Set (Vec2 D.n ℝ)} (a : hasFamilySizeWithAdvice D g) (h : ∀ y ∈ T, g *ᵥ y ∈ extended_group_law_consequences T') (m : y ∈ extended_group_law_consequences T) : g *ᵥ y ∈ extended_group_law_consequences T' :=
   ⟨a.2 y m.1, fun f p => m.2 _ ⟨growth_function_comp_automorphism cayley_param_bijection lie_domain_chart_structure c a p.1, fun x u => (h x u).2 f p⟩⟩
 include cn
-theorem closure_orbit_invariantClosed (h : B ⊆ D.X) : approxClosure D N (extended_group_law_consequences (relfinrank_bounds_of_orbit_card (D.level2 N) B)) := ⟨⟨_, fun _ a => a.1, rfl⟩, Set.Subset.antisymm (by
+theorem closure_orbit_invariantClosed (h : B ⊆ D.X) : approxClosure D N (extended_group_law_consequences (orbitSet (D.level2 N) B)) := ⟨⟨_, fun _ a => a.1, rfl⟩, Set.Subset.antisymm (by
   rintro _ ⟨γ, u, y, m, rfl⟩
   exact mulVec_mem_closure_of_image c (realAut_of_intAut cn u) (fun x v => mem_closure_of_mem (action_mem_domain2 u (orbit_subset_domain h v)) (action_mem_orbit u v)) m) fun _ => mem_orbit_self2⟩
-theorem leaf_closed (overflow_le_bucket_capacity : F.SpecialLieStructure) (h : D.TorsionMatrixCompatibility U y) : Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions (D.scheme_bound_of_auxiliary_inputs U y) := closed_iff.2 ⟨fun _ m => m.1, fun x m n => by
+theorem leaf_closed (overflow_le_bucket_capacity : F.SpecialLieStructure) (h : D.TorsionMatrixCompatibility U y) : Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions (D.subspaceSlice U y) := closed_iff.2 ⟨fun _ m => m.1, fun x m n => by
   have e := (overflow_le_bucket_capacity D U y h).2.2.2.2.2.1
   obtain ⟨φ, p, q⟩ := Submodule.exists_le_ker_of_notMem (mt (e x m).2 n)
   refine ⟨fun x => φ (D.co y x), ?_, fun x u => q ((e x u.1).1 u), p⟩
@@ -200,7 +200,7 @@ theorem leaf_closed (overflow_le_bucket_capacity : F.SpecialLieStructure) (h : D
       beta_reduce
       rw [hμ, ← heightSubmodule.Q.coord_mulVec r.1, mulVec_mulVec x, u, one_mulVec]⟩
 theorem exists_level_element_moving_into (hPos13 : 0 < N') (ir : D.IsAnalyticallyIrreducible B) (m : b ∈ B) (hSubset35 : B ⊆ D.X) (a : hasFamilySizeWithAdvice D g) (cl : approxClosure D N' W)
-    (h : ∀ x ∈ B, g *ᵥ x ∈ extended_group_law_consequences (relfinrank_bounds_of_orbit_card (D.level2 N) W)) : ∃ γ ∈ D.level2 N, ∀ x ∈ B, act2 γ (g *ᵥ x) ∈ W := by
+    (h : ∀ x ∈ B, g *ᵥ x ∈ extended_group_law_consequences (orbitSet (D.level2 N) W)) : ∃ γ ∈ D.level2 N, ∀ x ∈ B, act2 γ (g *ᵥ x) ∈ W := by
   obtain ⟨Q, _, r, r1, r2, -⟩ := exists_finite_coset_representatives3 hPos13 le_rfl (le_refl (D.level2 N))
   have a' := ((cn D).2.1 g a).1
   obtain ⟨_, ⟨q, rfl⟩, s⟩ := exists_closed_superset_of_irreducible ir m hSubset35 (Set.finite_range fun q => {x ∈ D.X | g *ᵥ x ∈ {x ∈ D.X | hgZero2 ℝ (r q) *ᵥ x ∈ W}})
@@ -229,7 +229,7 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
   have algRoot := algRoot D _ _ θ 𝒯 (hPos13 _) hDvd hB
   have hW2 := invariantClosed_of_closed_homogeneous firstCost.1
   have hMem := (closed_iff.1 hW2.1).1
-  have up : ∀ Y, Siegel2.F.Closed2 D.X (coordForm θ) Y → Siegel2.F.Closed2 D.X {f | ∃ k, D.hFLe3 (M * l ^ (j + 1)) k f} Y := fun Y =>
+  have up : ∀ Y, Siegel2.F.Closed2 D.X (coordForm θ) Y → Siegel2.F.Closed2 D.X {f | ∃ k, D.IsAutomorphicForm (M * l ^ (j + 1)) k f} Y := fun Y =>
     Exists.imp fun T => And.imp_left fun a f m => by
       obtain ⟨k, P, p, -, rfl⟩ := a m
       exact ⟨_, doubleCoverPoly G.inducedMap G.hFinMod.2.2 p⟩
@@ -237,9 +237,9 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
   have hSep : ∀ h ∈ coordForm θ, (∃ y ∈ W, h y ≠ 0) → ∀ Z, Siegel2.F.Closed2 D.X (coordForm θ) Z → (∀ y ∈ W, h y ≠ 0 → y ∈ Z) → W ⊆ Z :=
     fun h p ⟨y, q, r⟩ Z u v => (hW.2.2 Z {x ∈ D.X | ∀ f ∈ ({h} : Set _), f x = 0} u ⟨_, Set.singleton_subset_iff.2 p, rfl⟩
       fun x m => (ne_or_eq (h x) 0).imp (v x m) fun k => ⟨hMem m, fun f e => e ▸ k⟩).resolve_right fun k => r ((k q).2 h rfl)
-  have om : ∀ {B T : Set (Vec2 D.n ℝ)} {N}, B ⊆ T → relfinrank_bounds_of_orbit_card (D.level2 N) B ⊆ relfinrank_bounds_of_orbit_card (D.level2 N) T := fun e x ⟨γ, p, y, q, r⟩ => ⟨γ, p, y, e q, r⟩
+  have om : ∀ {B T : Set (Vec2 D.n ℝ)} {N}, B ⊆ T → orbitSet (D.level2 N) B ⊆ orbitSet (D.level2 N) T := fun e x ⟨γ, p, y, q, r⟩ => ⟨γ, p, y, e q, r⟩
   have step : ∀ B b, D.IsAnalyticallyIrreducible B → b ∈ B → B ⊆ W → ∀ α : SquareMatrix D.n ℚ, (∃ j' W', IsIrreducibleClosed D (M * l ^ (j + 1 + j')) W' ∧
-      relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ (j + 1))) W' = W ∧ modularAction D α '' W' ⊆ W) → ∃ γ ∈ D.level2 (M * l ^ (j + 1)), ∀ x ∈ B, modularAction D (α * castMap2 γ) x ∈ W :=
+      orbitSet (D.level2 (M * l ^ (j + 1))) W' = W ∧ modularAction D α '' W' ⊆ W) → ∃ γ ∈ D.level2 (M * l ^ (j + 1)), ∀ x ∈ B, modularAction D (α * castMap2 γ) x ∈ W :=
     fun B b ir m le α ⟨j', W', p, q, r⟩ => (exists_level_element_moving_into cn c (hPos13 _) ir m (le.trans hMem) (isGood_realMatrix_of_rational basisChange_one) (invariantClosed_of_closed_homogeneous p.1) fun x u =>
       Set.mem_of_eq_of_mem (modularAction_one2 x) (mem_closure_of_mem (hMem (le u)) (q.ge (le u)))).imp fun γ e => ⟨e.1, fun x u =>
         r ⟨_, e.2 x u, by rw [action_mul4, actOn_intCast_eq_arithmeticAction, show realMatrix 1 *ᵥ x = x from modularAction_one2 x]⟩⟩
@@ -247,7 +247,7 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
   obtain ⟨-, -, b, hB2, -⟩ := hConstructCost _ hFirstCard.choose_spec.1 hFirstCard.choose_spec.2
   obtain ⟨t, sub, lc⟩ := hFirstBound b hB2
   have hSubset35 := hScaledLe.trans hMem
-  have least : ∀ U' y', B ⊆ D.scheme_bound_of_auxiliary_inputs U' y' → D.scheme_bound_of_auxiliary_inputs U b ⊆ D.scheme_bound_of_auxiliary_inputs U' y' := fun U' y' le x m => ⟨m.1, by_contra fun n => by
+  have least : ∀ U' y', B ⊆ D.subspaceSlice U' y' → D.subspaceSlice U b ⊆ D.subspaceSlice U' y' := fun U' y' le x m => ⟨m.1, by_contra fun n => by
     obtain ⟨φ, p, q⟩ := Submodule.exists_le_ker_of_notMem n
     obtain ⟨z, u, e⟩ := H.SubvarietyAssembly.exists_exp_ad_eq energyBounds t.1 m
     have := doubleD (fun x => (φ (x - y') : ℝ)) (Set.mem_of_eq_of_mem (funext fun x => by
@@ -256,12 +256,12 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
       (fun γ v => ofReal_eq_zero.2 (q (le (st γ v b hB2)).2)) b hB2 z u 1 (one_mem _)
     rw [arithmeticAction_one_apply, ← e] at this
     exact p (ofReal_eq_zero.1 this)⟩
-  have one : ∀ α U' y', D.EquivariantBasisChanges D α → D.TorsionMatrixCompatibility U' y' → (∀ x ∈ B, modularAction D α x ∈ relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ (j + 1))) (D.scheme_bound_of_auxiliary_inputs U' y')) →
-      ∃ γ ∈ D.level2 (M * l ^ (j + 1)), D.scheme_bound_of_auxiliary_inputs U b ⊆ modularAction D (castMap2 γ * α)⁻¹ '' D.scheme_bound_of_auxiliary_inputs U' y' ∧ U ≤ U'.map (castMap2 γ * α)⁻¹.mulVecLin :=
+  have one : ∀ α U' y', D.EquivariantBasisChanges D α → D.TorsionMatrixCompatibility U' y' → (∀ x ∈ B, modularAction D α x ∈ orbitSet (D.level2 (M * l ^ (j + 1))) (D.subspaceSlice U' y')) →
+      ∃ γ ∈ D.level2 (M * l ^ (j + 1)), D.subspaceSlice U b ⊆ modularAction D (castMap2 γ * α)⁻¹ '' D.subspaceSlice U' y' ∧ U ≤ U'.map (castMap2 γ * α)⁻¹.mulVecLin :=
     fun α U' y' i n e => by
     obtain ⟨_, ⟨_, ⟨-, γ, u, rfl⟩, rfl⟩, le⟩ := exists_closed_superset_of_irreducible ir hB2 hSubset35 ((((fieldInput2 D U' y' n).1 _ Set.inter_subset_right
       ((isCompact_closedBall (modularAction D α b) 1).inter_right (cayley_param_bijection _ _ _ D.mem).2.2.2.1)).subset (Set.sep_subset _ fun Y =>
-        ∃ γ ∈ D.level2 (M * l ^ (j + 1)), Y = act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y')).image fun Y => {x ∈ D.X | realMatrix α *ᵥ x ∈ Y}) (by
+        ∃ γ ∈ D.level2 (M * l ^ (j + 1)), Y = act2 γ '' D.subspaceSlice U' y')).image fun Y => {x ∈ D.X | realMatrix α *ᵥ x ∈ Y}) (by
       rintro _ ⟨_, ⟨-, γ, u, rfl⟩, rfl⟩
       obtain ⟨_, p, q⟩ := slotDegree u n
       exact closed_preimage_of_sizeBound c (isGood_realMatrix_of_rational i) (q ▸ leaf_closed cn c overflow_le_bucket_capacity p)) fun f p z => lc f p.1 (by
@@ -288,23 +288,23 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
       exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨γ i, p i, rfl⟩)
     have x1 := c1.trans hMem
     have cl := closure_orbit_invariantClosed cn c (N := M * l ^ (j + 1 + j₀)) x1
-    have s1 : ∀ x ∈ B₁, x ∈ extended_group_law_consequences (relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ (j + 1 + j₀))) B₁) := fun x v => mem_closure_of_mem (x1 v) (mem_orbit_self2 v)
+    have s1 : ∀ x ∈ B₁, x ∈ extended_group_law_consequences (orbitSet (D.level2 (M * l ^ (j + 1 + j₀))) B₁) := fun x v => mem_closure_of_mem (x1 v) (mem_orbit_self2 v)
     refine boundedStepSet_of_doubleCoset_reps (boundedStepSet_of_proper_closed rowSchedule ta bu id s M0 cp (hDvd.trans (mul_dvd_mul_left M (pow_dvd_pow l (Nat.le_add_right _ _)))) cl
       ⟨_, s1 _ m₁⟩ fun e => hW3 (hMem.antisymm (e.ge.trans (closure_subset_of_closed hW2.1 ((dp _).trans ((om c1).trans hW2.2.le)))))) fun α m => ?_
     obtain ⟨γ, u, e⟩ := step B₁ b₁ hBlockAux m₁ c1 α m.2
     obtain ⟨γ', u', e'⟩ := exists_level_element_moving_into cn c (hPos13 _) hBlockAux m₁ x1 (isGood_realMatrix_of_rational (basisChange_mul (equivariant_of_mem_uniform m.1.1) (basisChange_of_mem_congruence u))) cl fun x v => hSep _ c2 hThirdSpec _
       ((algRoot _).2 (closure_orbit_invariantClosed cn c (closed_iff.1 cl.1).1)) (fun y p q => mem_closure_of_mem (hMem p) (om s1 (hFourthSpec y p q))) (e x v)
     have un := doubleCoset_mem_uniformResidues u' u m.1.1
-    replace e' : ∀ x ∈ B₁, modularAction D (castMap2 γ' * α * castMap2 γ) x ∈ extended_group_law_consequences (relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ (j + 1 + j₀))) B₁) := fun x v => by
+    replace e' : ∀ x ∈ B₁, modularAction D (castMap2 γ' * α * castMap2 γ) x ∈ extended_group_law_consequences (orbitSet (D.level2 (M * l ^ (j + 1 + j₀))) B₁) := fun x v => by
       rw [mul_assoc, action_mul4, actOn_intCast_eq_arithmeticAction]; exact e' x v
     refine ⟨γ', γ, un, Set.image_subset_iff.2 fun x v => mulVec_mem_closure_of_image c (isGood_realMatrix_of_rational (equivariant_of_mem_uniform un)) (fun y p => ?_) v⟩
     generalize castMap2 γ' * α * castMap2 γ = β at un e'
-    obtain ⟨i, hi⟩ := (eventually_norm_pow_mul_lt (l := l) (‖criterion_of_coordinate_denominators ℚ_[l] β‖ * ‖criterion_of_coordinate_denominators ℚ_[l] β⁻¹‖) (pow_pos (hrZeroCond (l := l)) (j + 1 + j₀))).exists
+    obtain ⟨i, hi⟩ := (eventually_norm_pow_mul_lt (l := l) (‖ratMatrixCastHom ℚ_[l] β‖ * ‖ratMatrixCastHom ℚ_[l] β⁻¹‖) (pow_pos (hrZeroCond (l := l)) (j + 1 + j₀))).exists
     obtain ⟨δ, o, w, hMemSet2, rfl⟩ := dp i p
     have uβ := isUnit_det_of_basisChange (equivariant_of_mem_uniform un)
     obtain ⟨δ', o', e1⟩ := exists_principal_of_norm_sub_one_le cp (mul_mem_uniform2 (mul_mem_uniform2 un (show castMap2 δ ∈ UniformResiduesBelowDepth D l M from intCast_mem_residues_of_congruence (Fact.out : l.Prime).pos
         (LinearGroup.roundedWeight_le_scaled (dvd_mul_right _ _) o))) (inv_mem_uniform2 un)) (j := j + 1 + j₀) (by
-      rw [show criterion_of_coordinate_denominators ℚ_[l] (β * castMap2 δ * β⁻¹) - 1 = criterion_of_coordinate_denominators ℚ_[l] β * ((criterion_of_coordinate_denominators ℚ_[l] (castMap2 δ) - 1) * criterion_of_coordinate_denominators ℚ_[l] β⁻¹) by
+      rw [show ratMatrixCastHom ℚ_[l] (β * castMap2 δ * β⁻¹) - 1 = ratMatrixCastHom ℚ_[l] β * ((ratMatrixCastHom ℚ_[l] (castMap2 δ) - 1) * ratMatrixCastHom ℚ_[l] β⁻¹) by
         rw [sub_mul, mul_sub, one_mul, ← map_mul _ β β⁻¹, mul_nonsing_inv _ uβ, map_one, map_mul, map_mul, mul_assoc]]
       exact (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right
         (padic_norm_bounds_of_congruence o).1 (norm_nonneg _))) (norm_nonneg _)).trans ((mul_left_comm _ _ _).trans_le hi.le)))
@@ -313,8 +313,8 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
   have hCastVal := hSep _ hTagCap hFirstCard _ (al D _ _ θ 𝒯 (hPos13 _) hDvd hB _ _ t.1).1.1 fun y p q => om sub (hConstructCost y p q)
   obtain ⟨γ₀, u₀, y₀, m₀, rfl⟩ := hCastVal my
   replace ge := generalPosition_of_action pl u₀ m₀.1 ge
-  have key : ∀ α ∈ boundedTwistedSet D M ε, (∃ j' W', IsIrreducibleClosed D (M * l ^ (j + 1 + j')) W' ∧ relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ (j + 1))) W' = W ∧
-      modularAction D α '' W' ⊆ W) → ∃ γ' γ, castMap2 γ' * α * castMap2 γ ∈ boundedTwistedSet D M ε ∧ modularAction D (castMap2 γ' * α * castMap2 γ) y₀ ∈ D.scheme_bound_of_auxiliary_inputs U b ∧
+  have key : ∀ α ∈ boundedTwistedSet D M ε, (∃ j' W', IsIrreducibleClosed D (M * l ^ (j + 1 + j')) W' ∧ orbitSet (D.level2 (M * l ^ (j + 1))) W' = W ∧
+      modularAction D α '' W' ⊆ W) → ∃ γ' γ, castMap2 γ' * α * castMap2 γ ∈ boundedTwistedSet D M ε ∧ modularAction D (castMap2 γ' * α * castMap2 γ) y₀ ∈ D.subspaceSlice U b ∧
         U.map (castMap2 γ' * α * castMap2 γ).mulVecLin = U := fun α m a => by
     obtain ⟨γ, u, e⟩ := step B b ir hB2 hScaledLe α a
     obtain ⟨γ', u', p, q⟩ := one _ U b (basisChange_mul (equivariant_of_mem_uniform m.1) (basisChange_of_mem_congruence u)) t.1 fun x v => hCastVal (e x v)
@@ -324,10 +324,10 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
     exact ⟨γ', γ, doubleCoset_mem_of_rankDistance pl u' u m, by rwa [← e, ← action_mul4, mul_nonsing_inv _ (isUnit_det_of_basisChange i), modularAction_one2],
       (congrArg _ (Submodule.eq_of_le_of_finrank_le q (Submodule.finrank_map_le _ _))).trans (map_inv_map_cancel i U).1⟩
   by_cases bot : U = ⊥
-  · have e : ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U b, x = b := fun x v => sub_eq_zero.1 ((L.realSpan_le_iff (W := ⊥)).2 (fun a p => by
+  · have e : ∀ x ∈ D.subspaceSlice U b, x = b := fun x v => sub_eq_zero.1 ((L.realSpan_le_iff (W := ⊥)).2 (fun a p => by
       rw [show a = 0 from bot.le p]; exact funext fun _ => Rat.cast_zero) v.2)
     exact boundedStepSet_of_doubleCoset_reps ge.2.1 fun α m => (key α m.1 m.2).imp fun _ => Exists.imp fun _ a => ⟨a.1, (e _ a.2.1).trans (e _ m₀).symm⟩
   · exact boundedStepSet_of_doubleCoset_reps (ge.2.2 U (((minLie D U b).2 t).1 _ m₀) bot top) fun α m => (key α m.1 m.2).imp fun _ =>
       Exists.imp fun _ a => ⟨a.1, a.2.2⟩
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

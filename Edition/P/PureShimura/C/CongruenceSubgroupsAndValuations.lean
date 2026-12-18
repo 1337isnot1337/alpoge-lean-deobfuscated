@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.keyEstimate.X
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 PureShimura2.L PureShimura2.hwLe.natSmulCancels
-open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion queryKey criterion_of_coordinate_denominators)
+open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion queryKey ratMatrixToComplex)
 
 open MulAction in
 theorem exists_supported_translate_relation {G : Type} [Group G] {Γ P A : Subgroup G} {𝓗 : Set G} {p : ℕ} (hp : p.Prime)
@@ -177,14 +177,14 @@ theorem scaledBoxBudget (X : SquareMatrix n ℂ) : E * (E' * X * E) * E' = X := 
   rw [← mul_assoc, ← mul_assoc, this, one_mul, mul_assoc, this, mul_one]
 variable (hp : p.Prime) (a : MultiIndex2 v.V.toSubring E) (a' : MultiIndex2 v.V.toSubring E')
 include hp a a'
-theorem integral_of_bounded_powers_offdiag {t : SquareMatrix n ℚ} {c : ℕ} (o : ∀ x y, x ≠ y → (E' * criterion_of_coordinate_denominators t * E) x y ∈ v.V)
-    (b : ∀ m, MultiIndex2 v.V.toSubring ((p : ℂ) ^ c • criterion_of_coordinate_denominators t ^ m)) : MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators t) := by
-  have : ∀ k, MultiIndex2 v.V.toSubring ((p : ℂ) ^ k • criterion_of_coordinate_denominators t) → MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators t) := fun k => by
+theorem integral_of_bounded_powers_offdiag {t : SquareMatrix n ℚ} {c : ℕ} (o : ∀ x y, x ≠ y → (E' * ratMatrixToComplex t * E) x y ∈ v.V)
+    (b : ∀ m, MultiIndex2 v.V.toSubring ((p : ℂ) ^ c • ratMatrixToComplex t ^ m)) : MultiIndex2 v.V.toSubring (ratMatrixToComplex t) := by
+  have : ∀ k, MultiIndex2 v.V.toSubring ((p : ℂ) ^ k • ratMatrixToComplex t) → MultiIndex2 v.V.toSubring (ratMatrixToComplex t) := fun k => by
     induction k with
     | zero => simp
     | succ k ih =>
     refine fun h => ih fun x y => ?_
-    set T := (p : ℂ) ^ (k + 1) • criterion_of_coordinate_denominators t with hT
+    set T := (p : ℂ) ^ (k + 1) • ratMatrixToComplex t with hT
     have s : ∀ x y, x ≠ y → v.V.valuation ((E' * T * E) x y) < 1 := fun x y n => by
       have := scaleChain (mul_mem (pow_mem (natCast_mem v.V p) k) (o x y n)) v.lt
       rwa [hT, mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul, pow_succ', mul_assoc]
@@ -201,7 +201,7 @@ theorem integral_of_bounded_powers_offdiag {t : SquareMatrix n ℚ} {c : ℕ} (o
     have s' : ∀ x y, v.V.valuation ((E' * T * E) x y) < 1 := fun x y => by_contra fun n => by
       obtain rfl := not_not.1 (mt (s x y) n)
       have := v.V.valuation.map_sub_lt (scaleChain ((a'.mul ((b (c + 1)).smul (pow_mem (natCast_mem _ p) (k * (c + 1))))).mul a x x) v.lt) ((d (c + 1)).2 x)
-      rw [show T ^ (c + 1) = (p : ℂ) • (p : ℂ) ^ (k * (c + 1)) • (p : ℂ) ^ c • criterion_of_coordinate_denominators t ^ (c + 1) by
+      rw [show T ^ (c + 1) = (p : ℂ) • (p : ℂ) ^ (k * (c + 1)) • (p : ℂ) ^ c • ratMatrixToComplex t ^ (c + 1) by
         rw [hT, _root_.smul_pow, smul_smul, smul_smul]; congr 1; ring, mul_smul_comm (p : ℂ), smul_mul_assoc (p : ℂ), Matrix.smul_apply, smul_eq_mul,
         sub_sub_cancel, map_pow] at this
       exact (one_le_pow₀ (not_lt.1 n)).not_gt this

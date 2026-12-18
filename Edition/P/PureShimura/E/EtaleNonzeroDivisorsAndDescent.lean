@@ -6,7 +6,7 @@ equalized by all pairs of maps agreeing on the base are fractions from the base.
 import P.PureShimura.M.ModPReductionsAndEtaleCharts
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.AuxiliaryHypothesis
+namespace PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis
 open MvPowerSeries LatticeModel LatticeModel.AuxiliaryHypothesis TensorProduct
 open Ideal (span mem_span_singleton)
 
@@ -116,4 +116,4 @@ theorem evalRight (quarterMin : AdmissibleExtension) (e1 : ThetaTruncationEstima
   convert dvd_add this (dvd_mul_right _ (v^[k] ⟨u₀, H, H'⟩).1) using 1
   linear_combination a k
 
-end PureShimura2.hCoordBounds.AuxiliaryHypothesis
+end PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis

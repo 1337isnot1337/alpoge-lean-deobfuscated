@@ -37,8 +37,8 @@ def embeddingDist_pseudometric_facts : Prop := ∀ (K L : Type) [Field K] [Field
 def exists_swapped_interval_data : Prop := ∀ (K L : Type) [Field K] [Field L] [NumberField L] (s s' : K →+* L) (p₀ : ℕ) (Λ : CongruencePlaces s s' p₀),
   ∃ Λ' : CongruencePlaces s' s p₀, Λ'.wt = Λ.wt
 
-def unitB_degree_eq_zero : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L) (τ : AffineShift K L)
-  (x : K), S.pairDistance τ (S.degree4 x) = 0
+def PairDistanceEqZeroOnPairedImage : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L) (τ : AffineShift K L)
+  (x : K), S.pairDistance τ (S.pairedImage x) = 0
 
 def exists_distinct_congruent_embeddings : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (j : L →+* AlgNumbers),
   (∀ σ : K →+* AlgNumbers, ∃ s : K →+* L, j.comp s = σ) → ∀ (w : FinitePlace L) (p : ℕ), (p : ℤ) ∣ discr K → w (p : L) < 1 →

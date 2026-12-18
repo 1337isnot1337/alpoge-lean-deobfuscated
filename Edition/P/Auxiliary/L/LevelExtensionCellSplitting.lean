@@ -1,7 +1,7 @@
 /- Reading edition
-Proves valuations are subadditive over joins, extends this to approximable families
-meeting constant lifts, and shows the functional splits over disjoint cell-split pieces
-and preserves cell splitting.
+Proves CancelsOnSteps symmetry for opposite pairs and val join subadditivity on
+lattices and approximable families. An IsLevelExtension F splits disjoint c-split
+pieces and preserves pointwise (n,n') splitting if opposite n, n' cancel on c.z, c.z'.
 -/
 
 module
@@ -54,21 +54,21 @@ namespace IsLevelExtension
 variable {j : ℕ} {s : OnePoint K} {c : CellDecomposition M} {F F' : ApproximableFamily Λ M →o M.Sub Unit} (hF : IsLevelExtension j s c F)
 include hF
 
-theorem functional_inf_const_sup (x : ApproximableFamily Λ M) {S A B : M.Sub Unit} (hA : A ≤ S) (hB : B ≤ S) (hAB : Disjoint A B)
-    (requiredDegree : Filtration2.IsCellSplit c.z c.z' A) (hB10 : Filtration2.IsCellSplit c.z c.z' B) (h : ∀ t,
+theorem map_inf_const_sup (x : ApproximableFamily Λ M) {S A B : M.Sub Unit} (hA : A ≤ S) (hB : B ≤ S) (hAB : Disjoint A B)
+    (hASplit : Filtration2.IsCellSplit c.z c.z' A) (hBSplit : Filtration2.IsCellSplit c.z c.z' B) (h : ∀ t,
         x.1 t ⊓ S = x.1 t ⊓ A ⊔ x.1 t ⊓ B) :
     F (x ⊓ ApproximableFamily.constantLift Λ S) = F (x ⊓ ApproximableFamily.constantLift Λ A) ⊔ F (x ⊓
         ApproximableFamily.constantLift Λ B) :=
   CompleteValuedLattice.eq_sup_of_disjoint_val_le F.mono hF.val (inf_le_inf_left x fun _ => hA) (inf_le_inf_left x fun _ => hB)
     (val_inf_const_le_add x fun t => val_le_add_of_eq_sup (h t))
-    (hAB.mono (hF.map_le_of_le_const requiredDegree inf_le_right) (hF.map_le_of_le_const hB10 inf_le_right))
+    (hAB.mono (hF.map_le_of_le_const hASplit inf_le_right) (hF.map_le_of_le_const hBSplit inf_le_right))
 
 theorem cellSplit_of_pointwise {n n' : M.F} (hn : Filtration2.IsOpposite n n') (hz : Filtration2.CancelsOnSteps n n' c.z)
     (hz' : Filtration2.CancelsOnSteps n n' c.z')
     {x : ApproximableFamily Λ M} (hx : ∀ t, Filtration2.IsCellSplit n n' (x.1 t)) : Filtration2.IsCellSplit n n' (F x) := by
-  obtain ⟨k, k'⟩ := compatible_pairs_swap hn c.of_equiv2 hz hz'
+  obtain ⟨k, k'⟩ := compatible_pairs_swap hn c.isOpposite hz hz'
   refine (hn.isCellSplit_iff _).2 fun a ha => le_antisymm ?_ (sup_le inf_le_left inf_le_left)
-  have split := hF.functional_inf_const_sup x le_top le_top (hn.isCompl_step_of_no_atom ha).disjoint (k a) (k' (-a)) fun t => by
+  have split := hF.map_inf_const_sup x le_top le_top (hn.isCompl_step_of_no_atom ha).disjoint (k a) (k' (-a)) fun t => by
     rw [inf_top_eq]
     exact (hn.isCellSplit_iff _).1 (hx t) a ha
   rw [ApproximableFamily.const_top, inf_top_eq] at split

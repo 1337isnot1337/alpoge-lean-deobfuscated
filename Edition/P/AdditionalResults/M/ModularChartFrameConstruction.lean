@@ -20,7 +20,7 @@ theorem eventually_one_le : ∀ᶠ m in PointCountHypotheses, 1 ≤ m :=
   Filter.Eventually.filter_mono (hyperfilter_le_cofinite.trans_eq Nat.cofinite_eq_atTop)
     (eventually_ge_atTop 1)
 
-theorem exists_point_of_eventually {α : Type} {T : ℕ → ℝ} (hT : ModularFiniteness.GL.baseMultiplicity T) {S : FinsetSequence α} (hB : ContainsSpecialLinear2 T S)
+theorem exists_point_of_eventually {α : Type} {T : ℕ → ℝ} (hT : ModularFiniteness.GL.baseMultiplicity T) {S : FinsetSequence α} (hB : EventuallyPowerLowerBound T S)
     {P : ℕ → α → Prop} (hP : On2 S P) : ∃ m x, x ∈ S m ∧ P m x := by
   obtain ⟨η, -, hb⟩ := hB
   obtain ⟨m, hm1, hPm2⟩ := (hb.and hP).exists
@@ -368,7 +368,7 @@ theorem modelled_mvpoly_eval (hSmallSubgroup : ClosedUnderAdd) (h1b : ClosedUnde
 
 theorem modelled_scaled_exp_linear (hT : ∀ m, 0 < T m) (A : ℕ → ℂ) (hA : ∀ m, A m ≠ 0)
     (L : (Fin N → ℂ) →ₗ[ℂ] ℂ) : isModelledFunction T S (fun m x => A m * hIdem4 (L x.1)) := by
-  let π : Orthogonal2 ℓ := {
+  let π : PointFamilyParameters ℓ := {
     r := 0
     p := 0
     lam := fun _ => 0

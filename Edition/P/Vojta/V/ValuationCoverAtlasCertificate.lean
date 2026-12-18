@@ -18,7 +18,7 @@ def AtlasCertificateOfValuationCover : Prop := ∀ (K : Type) [Field K] [CharZer
     (∀ κ : K, ∃ D p : MvPolynomial ℕ ℤ, D ∈ supported ℤ (Set.Iio (a + n)) ∧ p ∈ supported ℤ (Set.Iio (a + n + 1)) ∧
       aeval ξ D ≠ 0 ∧ aeval ξ D * κ = aeval ξ p) →
     ∀ (J : ℕ) (A : Fin J → JacobianChart (fun i : Fin a => ξ i) n), CoversValuations A →
-      ∃ P : FactorCertificate, P.1.val X = W ∧ P.check a (a + n) = true
+      ∃ P : FactorAtlasCertificate, P.1.val X = W ∧ P.check a (a + n) = true
 
 def AtlasCertificateReduction : Prop := SignedPolynomialCorrectness → AtlasCertificateOfValuationCover
 

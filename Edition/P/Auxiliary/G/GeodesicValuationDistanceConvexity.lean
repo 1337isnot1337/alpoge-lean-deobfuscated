@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes constant speed and convexity estimates for geodesic valuations and finds a
-differentiability point for the distance function in every nonempty parameter subinterval.
+Distance to a point along a geodesic has a derivative somewhere in each open subinterval. An
+interior derivative −cos(θ)·d(a,b), 0 < θ < π, yields a flat comparison under nondegeneracy.
 -/
 
 module

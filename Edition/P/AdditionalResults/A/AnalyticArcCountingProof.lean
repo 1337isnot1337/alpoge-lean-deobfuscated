@@ -11,7 +11,7 @@ import P.AdditionalResults.E.EllipticRelationRankFramework
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace EllipticZilberPink.hKRate
+namespace EllipticZilberPink.AnalyticArcCounting
 
 open Filter Topology ModularFiniteness.F ModularFiniteness.PointCountReduction ModularFiniteness.F.RepresentableClosure
 
@@ -61,7 +61,7 @@ theorem isModelled_analytic_shift {N k : ℕ} {T : ℕ → ℝ} (hT : ∀ m, 1 �
     tendsto_sub_nhds_zero_iff.mpr hz⟩, fun w => F fun j => p j + w.1 j + w.2.2 (q j),
     fun C => Eventually.of_forall fun m x _ => (pi_norm_le_iff_of_nonneg
       (Real.rpow_nonneg (zero_le_one.trans (hT m)) _)).mpr fun j => j.elim0, ?_, fun _ => 1,
-    fun _ => one_ne_zero, Eventually.of_forall fun m x _ => Eventually.of_forall fun y => by simp [Orthogonal2.arg]⟩
+    fun _ => one_ne_zero, Eventually.of_forall fun m x _ => Eventually.of_forall fun y => by simp [PointFamilyParameters.arg]⟩
   refine hF.comp_of_eq (AnalyticAt.pi fun j => (analyticAt_const.add ?_).add ?_) (funext fun j => by simp)
   · exact ((ContinuousLinearMap.proj j).comp (ContinuousLinearMap.fst ℂ (Fin k → ℂ)
       ((Fin 0 → ℂ) × (Fin N → ℂ)))).analyticAt _
@@ -70,7 +70,7 @@ theorem isModelled_analytic_shift {N k : ℕ} {T : ℕ → ℝ} (hT : ∀ m, 1 �
 
 variable {k c e : ℕ} (Z : Set (Fin k → ℂ)) (β : Fin e → ℂ) (ρ : ℝ) (T : ℕ → ℝ) (a : ℕ → Fin c → Fin k → ℂ)
 
-abbrev model_bound_of_growth_and_coordinates : ImportedModel where
+abbrev linearRelationModel : ImportedModel where
   K := k
   ι := Fin c × Fin e
   L := Fin c
@@ -78,7 +78,7 @@ abbrev model_bound_of_growth_and_coordinates : ImportedModel where
   TaggedIndex m d ζ := ζ ∈ Z ∧ ‖ζ‖ ≤ ρ ∧ (∀ u, |(d u : ℝ)| ≤ T m) ∧ ∀ l, ∑ j, a m l j * ζ j = ∑ r, β r * (d (l, r) : ℂ)
   R l m ζ := MvPolynomial.C (∑ j, a m l j * ζ j) - ∑ r, MvPolynomial.monomial (Finsupp.single (l, r) 1) (β r)
 
-theorem arcModel_withinBounds : (model_bound_of_growth_and_coordinates Z β ρ T a).withinBounds := by
+theorem arcModel_withinBounds : (linearRelationModel Z β ρ T a).withinBounds := by
   have h : ∀ (l : Fin c) (w : ℂ) (d : Fin c × Fin e → ℂ), MvPolynomial.eval d (MvPolynomial.C w -
       ∑ r, MvPolynomial.monomial (Finsupp.single (l, r) 1) (β r)) = w - ∑ r, β r * d (l, r) :=
     fun l w d => by simp [MvPolynomial.eval_monomial]
@@ -87,7 +87,7 @@ theorem arcModel_withinBounds : (model_bound_of_growth_and_coordinates Z β ρ T
       (by simp))), fun m d ζ h1 l => (h _ _ _).trans (sub_eq_zero.mpr (h1.2 l)),
     fun m d d' ζ ζ' h1 h2 h3 => ⟨h1.1, h1.2.1, h2.2.2.1, fun l => sub_eq_zero.mp ((h _ _ _).symm.trans (h3 l))⟩⟩
 
-theorem arcModel_frameExistence (hDataZ : IsLocallyAnalytic Z) : frameExistence2 (model_bound_of_growth_and_coordinates Z β ρ T a) T := by
+theorem arcModel_frameExistence (hDataZ : IsLocallyAnalytic Z) : frameExistence2 (linearRelationModel Z β ρ T a) T := by
   intro S g hT hR hB _ Pm δ hδ hP
   classical
   have hCastTNeZero : ∀ m, (T m : ℂ) ≠ 0 := fun m => by exact_mod_cast (zero_lt_one.trans_le (hT.2 m)).ne'
@@ -133,7 +133,7 @@ theorem arcModel_frameExistence (hDataZ : IsLocallyAnalytic Z) : frameExistence2
     simp only [perturbedG, emb, φ, hBoxCompat, Equiv.symm_apply_apply, Sum.elim_inl]; field_simp; ring
   have hz : ∀ m x, perturbedX m (emb m x) = x.1 := fun m x => funext fun j => by simp [perturbedX, emb, φ]
   have im : ∀ {P : ℕ → X domainSize 0 → Prop}, On2 S' (fun m x => P m (emb m x)) →
-      On2 (ReductionData2.xLeft (M := model_bound_of_growth_and_coordinates Z β ρ T a) ⟨domainSize, 0, 0, targetSize, emb, perturbedG, perturbedX, fun i => f (r.symm i), fun _ => 0,
+      On2 (ReductionData2.xLeft (M := linearRelationModel Z β ρ T a) ⟨domainSize, 0, 0, targetSize, emb, perturbedG, perturbedX, fun i => f (r.symm i), fun _ => 0,
         fun u => q (.inl u), fun m => g m (x0 m), Fin.elim0⟩ S') P := fun h => h.mono fun m hm y hy => by
     obtain ⟨x, hx, rfl⟩ := (@Finset.mem_image _ _ (_) _ _ _).mp hy
     exact hm x hx
@@ -260,4 +260,4 @@ theorem point_set_locally_analytic : ∀ E, PointMorphisms E := by
 
 end
 
-end EllipticZilberPink.hKRate
+end EllipticZilberPink.AnalyticArcCounting

@@ -16,13 +16,13 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.ProjectiveModelReduction.CongruenceCountingBounds
 open PureShimura2 MvPolynomial Closure3 Closure3.right2 ThetaEval U.CoordPolynomial PureShimuraBounds2.K
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 theorem bounded_representative_of_chart_data {D : Datum2} {κ μ : Type} [Fintype κ] [Fintype μ] {θ : Vec2 D.n ℝ → κ → ℂ} (c : FunctionalTranscendence.ThetaCoordinateChange D) (hAnalytic2 : AnalyticOnNhd ℂ (fun v => θ (c.pt v)) c.Ω)
     (li : hasLocalProjectiveInverse c.Ω fun v => θ (c.pt v)) (directionalDerivative11 : hasAnalyticFiberTransitions c.Ω fun v => θ (c.pt v)) {k R : ℕ} {a₀ : μ → MvPolynomial κ ℂ} (hK6 : 0 < k)
-    (h : ∀ m, (a₀ m).IsHomogeneous k) (hPairing11 : IsAdmissible14 D.X θ fun y => evalFamily4 a₀ (θ y)) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R)
+    (h : ∀ m, (a₀ m).IsHomogeneous k) (hPairing11 : IsAdmissible14 D.X θ fun y => evalFamily4 a₀ (θ y)) (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R)
     (l : k ≤ R) (y : coeffBound2 R (· ∈ natSmulCancels D.X θ)) (y' : coeffBound2 R (· ∈ natSmulCancels D.X fun y => evalFamily4 a₀ (θ y))) : ∃ a : μ → MvPolynomial κ ℂ,
-      (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ y ∈ D.X, Orthogonal2 (evalFamily4 a₀ (θ y)) (evalFamily4 a (θ y)) := by
+      (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ y ∈ D.X, NonzeroScalarProportional (evalFamily4 a₀ (θ y)) (evalFamily4 a (θ y)) := by
   classical
   have hThetaCompatibility : IsAdmissible14 c.Ω (fun v => θ (c.pt v)) fun v => evalFamily4 a₀ (θ (c.pt v)) := fun v m =>
     let ⟨u, t, e, P, p1, p2, hStep16⟩ := hPairing11 _ (c.bij.1 v m).1; ⟨u, t, e, P, p1, p2, fun w o => hStep16 _ (c.bij.1 w o).1⟩
@@ -31,9 +31,9 @@ theorem bounded_representative_of_chart_data {D : Datum2} {κ μ : Type} [Fintyp
   rw [cone_eq_chart_cone c fun y => evalFamily4 a₀ (θ y)] at y'
   have z : 0 ∉ natSmulCancels c.Ω fun v => evalFamily4 a₀ (θ (c.pt v)) := fun ⟨v, m, s, s0, e⟩ => smul_ne_zero s0 (hThetaCompatibility v m).1 e.symm
   obtain ⟨a, a1, a2⟩ := small ThetaConstants.polynomial_fiber_bounds ThetaConstants.growthBound_scale b n n' l y y' z g₀ fun γ d g x m =>
-    normalize_with_positions AnalyticLiftContinuation.hGlb AnalyticLiftContinuation.preserves_pairing_of_additivity c.op.1 c.op.2.2.1 hAnalytic2.differentiableOn directionalDerivative11 hK6 z d g (L _ (g 0 (Metric.mem_ball_self one_pos))) m
+    exists_hasDerivAt_smul_self_at_zero AnalyticLiftContinuation.hGlb AnalyticLiftContinuation.preserves_pairing_of_additivity c.op.1 c.op.2.2.1 hAnalytic2.differentiableOn directionalDerivative11 hK6 z d g (L _ (g 0 (Metric.mem_ball_self one_pos))) m
   exact ⟨a, a1, fun y m => a2 _ ((cone_eq_chart_cone c θ).le (mem_cone_of_mem θ m))⟩
-theorem consequence_of_common_and_shared {B κ ι : Type} [Fintype κ] [Fintype ι] {X : Set B} {η : B → κ → ℂ} {Z : B → ι → ℂ} {R : ℕ} (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R)
+theorem consequence_of_common_and_shared {B κ ι : Type} [Fintype κ] [Fintype ι] {X : Set B} {η : B → κ → ℂ} {Z : B → ι → ℂ} {R : ℕ} (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R)
     (n' : Fintype.card ι ≤ R) (h : coeffBound2 R (scaledThetaPairs X η Z)) : coeffBound2 (A 1 R) (· ∈ natSmulCancels X η) := by
   have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
   have : levelPowerOperator (hFrame7 b) (Fintype.card ι) 0 := ⟨n'⟩

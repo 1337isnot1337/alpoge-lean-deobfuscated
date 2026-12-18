@@ -18,10 +18,10 @@ open NumberField NumberField.InfinitePlace IsDedekindDomain Complex
 noncomputable section
 
 theorem exists_entire_hecke_completion (hhk : heckeAnalyticContinuation) (hOrderNonneg10 : completedHeckeGrowthBound) {K : Type} [Field K]
-    [NumberField K] (c : HeckeCharacter K) (hc : ¬ c.isPrincipal2) :
+    [NumberField K] (c : HeckeCharacter K) (hc : ¬ c.IsPrincipalCharacter) :
     ∃ F : ℂ → ℂ, Differentiable ℂ F ∧
       (∃ C : ℝ, ∀ s : ℂ, ‖F s‖ ≤ C * Real.exp (C * ‖s‖ ^ (3 / 2 : ℝ))) ∧
-      ∀ s : ℂ, 1 < s.re → F s = c.gammaFactor2 s * c.lSeries s := by
+      ∀ s : ℂ, 1 < s.re → F s = c.heckeGammaFactor s * c.lSeries s := by
   obtain ⟨⟨ξ, hXiFirst, hXiSecond, hXiThird⟩, -⟩ := hhk K c
   obtain ⟨h1, h0⟩ := hXiThird hc
   obtain ⟨C₀, hC₀⟩ := hOrderNonneg10 K c ξ hXiFirst hXiSecond
@@ -77,7 +77,7 @@ theorem exists_entire_hecke_completion (hhk : heckeAnalyticContinuation) (hOrder
       intro h; rw [sub_eq_zero] at h; rw [h] at hs; simp at hs
     have e := hXiSecond s hs
     rw [hfac s] at e
-    have : s * (s - 1) * F s = s * (s - 1) * (c.gammaFactor2 s * c.lSeries s) := by
+    have : s * (s - 1) * F s = s * (s - 1) * (c.heckeGammaFactor s * c.lSeries s) := by
       rw [mul_assoc s, e]; ring
     exact mul_left_cancel₀ (mul_ne_zero hs0 hs1) this
 

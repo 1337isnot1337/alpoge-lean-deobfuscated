@@ -47,8 +47,8 @@ theorem exists_finite_ext_of_algebraic_entries {K Ω : Type} [Field K] [Field Ω
   exact ⟨L, inferInstance, inferInstance, algebraMap L Ω, Matrix.GeneralLinearGroup.mkOfDetNeZero v d, f, by simpa using l, rfl, rfl⟩
 
 theorem exists_extension_with_small_height_form : ArithmeticComputability2 → HeightScaleEstimates → SubstitutionLaws → SizeHeightComparison → HeightTransfer2 → JacobianEncodingProperties → ComputableFormRepresentationBound → JacobianParameterHeightBound → EffectiveEliminationBounds → IntegralJacobianEncoding → AnnihilatedElementSizeBound → FormSizeBoundOverExtension := by
-  rintro replaceActivityBit shiftedVertexProduct sixteenSymplecticForm sh hDescent coordGrading isFormulaSetEq ⟨E, pE, hFiniteness, h3, hIntegralGen⟩ ⟨c1, h1, H1⟩ hMem01 ⟨slotLabels, h4, kernelTestPolys⟩
-  obtain ⟨c2, h2, H2⟩ := isFormulaSetEq E pE
+  rintro replaceActivityBit shiftedVertexProduct sixteenSymplecticForm sh hDescent coordGrading hRepBound ⟨E, pE, hFiniteness, h3, hParamHeight⟩ ⟨c1, h1, H1⟩ hIntegralJacobianEncoding ⟨slotLabels, h4, kernelTestPolys⟩
+  obtain ⟨c2, h2, H2⟩ := hRepBound E pE
   have ad : ∀ {f g : ℕ → ℕ}, Computable f → Computable g → Computable fun σ => f σ + g σ := fun a b => ((replaceActivityBit _ _).2 a b).1
   have mu : ∀ {f g : ℕ → ℕ}, Computable f → Computable g → Computable fun σ => f σ * g σ := fun a b => ((replaceActivityBit _ _).2 a b).2.1
   have i0 : Computable fun σ : ℕ => σ := Computable.id
@@ -59,16 +59,16 @@ theorem exists_extension_with_small_height_form : ArithmeticComputability2 → H
     ⟨h.1.imp fun _ q => ⟨q.1, q.2.1.trans l, q.2.2⟩, fun i => (h.2 i).trans l⟩
   refine ⟨fun σ => slotLabels (c2 (σ + c1 σ)) * ((c2 (σ + c1 σ) + 1) ^ (σ * σ) + 1) + ((hFiniteness (c2 (σ + c1 σ)) + 1) * (1 + 1) + (σ + 0 + 1) + 1) + 1 + (c2 (σ + c1 σ) + 1) ^ (σ * σ),
     ad (ad (ad (mu (h4.comp hComp2) (ad hCompPow (cs 1))) (ad (ad (mu (ad (h3.comp hComp2) (cs 1)) (cs (1 + 1))) (ad (ad i0 (cs 0)) (cs 1))) (cs 1))) (cs 1)) hCompPow, ?_⟩
-  intro σ n hn d hd d3 K _ _ N F hFSpec hF good
+  intro σ n hn d hd d3 K _ _ N F hNPos hF good
   beta_reduce
   obtain ⟨e, hNe, -, hEq, -⟩ := H1 σ n hn d hd (by omega)
-  obtain ⟨y, rfl, ny, hY⟩ := hMem01 n d N e K F (by omega) hFSpec (fun l i j => (hEq l i j).totalDegree_le.trans (Nat.sub_le _ _)) hF good
+  obtain ⟨y, rfl, ny, hY⟩ := hIntegralJacobianEncoding n d N e K F (by omega) hNPos (fun l i j => (hEq l i j).totalDegree_le.trans (Nat.sub_le _ _)) hF good
   obtain ⟨φ⟩ : Nonempty (K →+* ℂ) := inferInstance
   obtain ⟨f1, f2, -⟩ := ((coordGrading n d e.N K).1 y).2.2 ℂ φ
   obtain ⟨b, hTowerBound, p, pb, τ', hFactorialLe, g, g', gg, hAlgCoord, ac⟩ := H2 (σ + c1 σ) n (by omega) d (by omega) e.N (by omega) (φ ∘ y) d3 (f2 ny)
   generalize c2 (σ + c1 σ) = B at hTowerBound ⊢
   obtain ⟨τ, rfl, hTau⟩ := ((hDescent _ K ℂ φ (E b) b p y).2 τ').1 hFactorialLe
-  have ht := hIntegralGen B b p (N * d) _ K y τ hTowerBound pb (Nat.mul_pos hFSpec (by omega)) hTau hY
+  have ht := hParamHeight B b p (N * d) _ K y τ hTowerBound pb (Nat.mul_pos hNPos (by omega)) hTau hY
   obtain ⟨L, _, _, ψ, u, fd, dl, rfl, rfl⟩ := exists_finite_ext_of_algebraic_entries φ gg fun i j => by
     obtain ⟨a, a0, v, z⟩ := hAlgCoord i j
     choose P _ hP using v
@@ -77,7 +77,7 @@ theorem exists_extension_with_small_height_form : ArithmeticComputability2 → H
   have := NumberField.of_module_finite K L
   have r1 : 1 ≤ finrank ℚ K := finrank_pos
   have D1 : (1 : ℝ) ≤ |(discr K : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero K)
-  have hNOne : (1 : ℝ) ≤ N := Nat.one_le_cast.2 hFSpec
+  have hNOne : (1 : ℝ) ≤ N := Nat.one_le_cast.2 hNPos
   have d1 : (1 : ℝ) ≤ d := Nat.one_le_cast.2 (by omega)
   have H0 : (1 : ℝ) ≤ N * |(discr K : ℝ)| := one_le_mul_of_one_le_of_one_le hNOne D1
   have el : 1 + Real.log (N * d : ℕ) + Real.log |(discr K : ℝ)| = 1 + Real.log (d * (N * |(discr K : ℝ)|)) := by

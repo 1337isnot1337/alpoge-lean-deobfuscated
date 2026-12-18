@@ -59,8 +59,8 @@ theorem IsThreeDominant.norm_theta_diff_lt {M : AbelianVarietyArithmetic.Complex
     rw [show withTensor (hpq2 b) = point2 b by ext <;> simp [point2, withTensor, hpq2], ← hb]
     refine if_pos fun l hl => ?_
     obtain ⟨l, rfl⟩ := nine l hl
-    refine ⟨16 * ((hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1), ?_⟩
-    rw [hb, hBetaLe5.torsionPoint_eq_inv_smul, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint]
+    refine ⟨16 * ((PiIExponential.up b).1 ⬝ᵥ l.2 - (PiIExponential.up b).2 ⬝ᵥ l.1), ?_⟩
+    rw [hb, PiIExponential.torsionPoint_eq_inv_smul, PiIExponential.sym_smul_left, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_latticePoint]
     push_cast
     ring
   obtain ⟨κ, exceptionRateNNReal⟩ : ∃ κ, ∀ x, κ * thetaChar X.Ω (withTensor x) = e (Y.θ x / Y.θ a₀) := ⟨(Y.c * e (Y.θ a₀))⁻¹, fun x => by
@@ -112,16 +112,16 @@ theorem IsThreeDominant.norm_theta_diff_lt {M : AbelianVarietyArithmetic.Complex
       obtain ⟨y, y₁, y₂⟩ := (h.2 x).2
       obtain ⟨l, hl⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 y₁
       refine ⟨l, _, ⟨Y.θ a₀ / Y.θ (x + y), by simp [y₂, pos.ne'], rfl⟩, ?_⟩
-      rw [torsion_of_smooth_case, ← hl, hWithTensorNsmul, smul_comm, nsmul_inv_cast_smul (by decide), ← withTensor_add, exceptionRateNNReal, ← map_mul, div_mul_div_cancel₀
+      rw [scaledShiftPoint, ← hl, hWithTensorNsmul, smul_comm, nsmul_inv_cast_smul (by decide), ← withTensor_add, exceptionRateNNReal, ← map_mul, div_mul_div_cancel₀
         fun o => pos.ne' (by simpa [o] using y₂.symm), div_self h.1, map_one]) (fun i l => by
       have m₀ : 3 ^ i ≠ 0 := by positivity
-      obtain ⟨x, hx⟩ := RationalLattice.exists_rational_preimage (x := (k * 9) • torsion_of_smooth_case ((3 ^ i) ^ 2) l) ⟨(3 ^ i) ^ 2, ((k * 9 : ℕ) : ℤ) • l,
-        by positivity, by rw [smul_comm, torsion_of_smooth_case, smul_inv_smul₀ (by positivity), hBetaLe5.latticePoint_zsmul, Int.cast_natCast,
+      obtain ⟨x, hx⟩ := RationalLattice.exists_rational_preimage (x := (k * 9) • scaledShiftPoint ((3 ^ i) ^ 2) l) ⟨(3 ^ i) ^ 2, ((k * 9 : ℕ) : ℤ) • l,
+        by positivity, by rw [smul_comm, scaledShiftPoint, smul_inv_smul₀ (by positivity), PiIExponential.latticePoint_zsmul, Int.cast_natCast,
           Nat.cast_smul_eq_nsmul]⟩
       have o : X.map ((3 ^ i) ^ 2 • withTensor x) = 0 := by
-        rw [hx, smul_comm, torsion_of_smooth_case, nsmul_inv_cast_smul (by positivity), X.exponent]
+        rw [hx, smul_comm, scaledShiftPoint, nsmul_inv_cast_smul (by positivity), X.exponent]
       refine ⟨_, v₂ _, (value _ x x m₀ o (fix (i * 2) _ (by rw [pow_mul, ← map_nsmul, o]))).symm.trans (congrArg _ ?_)⟩
-      simp only [hWithTensorNsmul, hx, torsion_of_smooth_case, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
+      simp only [hWithTensorNsmul, hx, scaledShiftPoint, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
       congr 1
       push_cast
       field_simp) (a := withTensor ((16 * (9 * n)) • a')) (by
@@ -164,7 +164,7 @@ theorem UniformizationData.IsUniformizedBy.fixes_prime_to_p_torsion2 {F : Unifor
   have inj : Function.Injective (CoordinateFamily.map A (i := algebraMap K AlgNumbers) e rfl) := Hypotheses.map_injective_of_field (model5 A) e rfl
   refine fixed_of_torsion_unipotent (A := model5 A) (γ := γ) (mul_ne_zero m₀ (by decide : 16 ≠ 0)) (fun N P n o => ?_) N P n o
   have N₀ : N ≠ 0 := fun c => n (c ▸ dvd_zero _)
-  obtain ⟨Q, rfl⟩ : ∃ Q, N • Q = P := (Torsion5.convolveMatrix K (model5 A) N N₀).1 P
+  obtain ⟨Q, rfl⟩ : ∃ Q, N • Q = P := (Torsion5.geometric_divisibility_and_torsion K (model5 A) N N₀).1 P
   rw [← mul_smul] at o
   let δ : AbelianVarietyArithmetic.absoluteGaloisGroup K := γ
   have o' : (N * N) • δ • Q = 0 := by rw [smul_comm, o, smul_zero]
@@ -173,7 +173,7 @@ theorem UniformizationData.IsUniformizedBy.fixes_prime_to_p_torsion2 {F : Unifor
   have := hm _ (neg_mem (bal.sub_mem_lattice_of_theta_close t n (b.ker.1 (show π _ = 0 by
     rw [← smul_sub, smul_smul, mul_left_comm, mul_smul, map_nsmul, map_nsmul, map_sub, smul_sub, o, ha', o', sub_zero,
       smul_zero])) (bal.norm_theta_diff_lt t hPos22 nine (σ := s) hσ f (fun i y z => by
-        obtain ⟨R, rfl⟩ := Hypotheses.exists_geometric_torsion_lift (A := model5 A) (Hypotheses.torsion_card_of_geometric_torsion convolveMatrix) rfl (by positivity) z
+        obtain ⟨R, rfl⟩ := Hypotheses.exists_geometric_torsion_lift (A := model5 A) (Hypotheses.torsion_card_of_geometric_torsion geometric_divisibility_and_torsion) rfl (by positivity) z
         exact (act R).trans (congrArg _ (h γ f i R (inj ((map_nsmul _ _ _).trans (z.trans (map_zero _).symm))))))
       N₀ (a := a) (a' := a') ((map_nsmul _ _ _).trans ((congrArg _ (hπ a).symm).trans (((Hypotheses.CoordinateFamily.map (model5 A) e
         rfl).map_nsmul _ _).symm.trans (by rw [pow_two, o, map_zero]; rfl))))

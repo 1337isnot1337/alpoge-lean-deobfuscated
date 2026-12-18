@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction
 open Matrix Complex
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions)
-open hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding ContainsSpecialLinear2 hasBoundedFullSymmetricFrame)
+open SubdataAndModularForms (hMem8 complexRho Intertwining2 FixedLocusEmbedding HasNonscalarAdjointCommutant hasBoundedFullSymmetricFrame)
 open LT.A (IsIntegralAutomorph Place2)
 open LT.M (GaloisTraceDual)
 abbrev TriBits := IntermediateField ℚ ℂ
@@ -64,15 +64,15 @@ def BoundedTermModelExists : Prop := ∀ (D : Datum2) J E r A (P : Lie.RationalS
   WeightStringData A ϖ s col → (∀ σ τ : IsIntegralAutomorph, ((∀ x ∈ E, τ x = σ x) → n τ = n σ) ∧ ((∀ x ∈ E, τ x = star (σ x)) → n τ = -n σ - 1)) →
   ∃ η : Fin r → ℝ, (∀ i, (η i : ℂ) ∈ E ∧ 0 < η i * (-1) ^ P.μ (.refl ℂ) i) ∧ ∃ ρ m β ϱ ψ a z,
     termModel (m := m) J E (fun p : s => ∏ i, (η i : ℂ) ^ p.1 i) (fun σ p => p.1 ⬝ᵥ P.μ σ) (mul_supported A ϖ s col Finset.univ) ρ β ϱ ψ a z n
-def ValuationCenterCountBound : Prop := ForallBoundedRoot fun D _ E _ _ _ h _ 𝔪 ρ => (∀ X ∈ 𝔪, IsIntegralMatrix2 E X → (∃ x, ρ x = X ∧ (∀ k, x k ∈ E) ∧
+def IntegralPreimagesAndRealScalarGenerators : Prop := ForallBoundedRoot fun D _ E _ _ _ h _ 𝔪 ρ => (∀ X ∈ 𝔪, IsIntegralMatrix2 E X → (∃ x, ρ x = X ∧ (∀ k, x k ∈ E) ∧
       ∀ σ : IsIntegralAutomorph, Place2 E σ (.refl ℂ) ∨ ρ (σ ∘ x) = 0) ∧ (Xᴴ * diagonal h + diagonal h * X = 0 → ∃ x, ρ (permutationTags (countable_algebraicClosure_rat x)) = X)) ∧
   (∀ ω ∈ boundedIntegralGeneratorData D, ∃ f ∈ E, star f = f ∧ ∀ x, ρ (hMem8 ω *ᵥ x) = f • ρ x) ∧
   ∀ f ∈ E, star f = f → ∃ ω ∈ boundedIntegralGeneratorData D, ∀ x, ρ (hMem8 ω *ᵥ x) = f • ρ x
 def EquationHeightBound : Prop := ForallBoundedRoot fun D J E _ _ _ h ν 𝔪 ρ => (∀ K K', IsAdmissibleConjugator E h ν 𝔪 K K' → IsRootOfBoundedPoly D J E h ν 𝔪 (powAct ρ K K')) ∧
-  ∀ (subspace3 : Fin 2 → _) (U : Fin 2 → _) K K', (∀ i, logT E h ν 𝔪 (subspace3 i) (U i)) → IsAdmissibleConjugator E h ν 𝔪 K K' → TrivialAnticommutant ν 𝔪 U K K' → isIrreducibleDatum D → ContainsSpecialLinear2 D → hasBoundedFullSymmetricFrame D →
-    ∃ t, hPowDiv2.CutOutInWeight2 D J t ∧ firstCoordsSubmodule ρ (totalVariationDistance (U 0)) (t 0) ∧ firstCoordsSubmodule (powAct ρ K K') (totalVariationDistance (U 1)) (t 1)
-def DensePeriodSubspaceIsTop : Prop := ForallBoundedRoot fun D J E _ _ _ h ν 𝔪 ρ => ∀ subspace3 U t, logT E h ν 𝔪 subspace3 U → firstCoordsSubmodule ρ (totalVariationDistance U) t → D.EquivariantBasisChanges D t → reindexRat t J = J → ContainsSpecialLinear2 D →
-  ∃ H φ c J', FixedLocusEmbedding D t H φ c ∧ reindexRat φ J' + c = J ∧ ContainsSpecialLinear2 H ∧ hasBoundedFullSymmetricFrame H ∧ IsRootOfBoundedPoly H J' E h ν subspace3 (ρ ∘ₗ (hMem8 φ).mulVecLin)
+  ∀ (subspace3 : Fin 2 → _) (U : Fin 2 → _) K K', (∀ i, logT E h ν 𝔪 (subspace3 i) (U i)) → IsAdmissibleConjugator E h ν 𝔪 K K' → TrivialAnticommutant ν 𝔪 U K K' → isIrreducibleDatum D → HasNonscalarAdjointCommutant D → hasBoundedFullSymmetricFrame D →
+    ∃ t, SubdataAndModularForms.CutOutInWeight2 D J t ∧ firstCoordsSubmodule ρ (totalVariationDistance (U 0)) (t 0) ∧ firstCoordsSubmodule (powAct ρ K K') (totalVariationDistance (U 1)) (t 1)
+def DensePeriodSubspaceIsTop : Prop := ForallBoundedRoot fun D J E _ _ _ h ν 𝔪 ρ => ∀ subspace3 U t, logT E h ν 𝔪 subspace3 U → firstCoordsSubmodule ρ (totalVariationDistance U) t → D.EquivariantBasisChanges D t → reindexRat t J = J → HasNonscalarAdjointCommutant D →
+  ∃ H φ c J', FixedLocusEmbedding D t H φ c ∧ reindexRat φ J' + c = J ∧ HasNonscalarAdjointCommutant H ∧ hasBoundedFullSymmetricFrame H ∧ IsRootOfBoundedPoly H J' E h ν subspace3 (ρ ∘ₗ (hMem8 φ).mulVecLin)
 def TermModelProperties : Prop := ForallTermModel fun D J E _ _ _ h ν 𝔪 ρ m β ϱ ψ a z n =>
   (∀ K K', IsAdmissibleConjugator E h ν 𝔪 K K' → termModel J E h ν 𝔪 (powAct ρ K K') (K' * β) ϱ ψ a z n) ∧ (∀ X, IsIntegralMatrix2 E X → ∃ c, Intertwines β X c) ∧
   (∀ i j, ϱ i * ϱ j - ϱ j * ϱ i = ∑ k, (D.L.c i k j : ℚ) • ϱ k ∧ (ϱ i)ᵀ * ψ + ψ * ϱ i = 0 ∧ a * ϱ i = ϱ i * a) ∧
@@ -97,12 +97,12 @@ def PrimeToPTorsionGeneration : Prop := ForallTermModel fun D _ E _ _ _ h ν �
 def HyperbolicityFromHeightBounds : Prop := ForallTermModel fun D J E _ _ _ h ν _ ρ _ β ϱ ψ a _ _ => ∀ (H H' : Datum2) (φ : Matrix (Fin D.n) (Fin H.n) ℚ)
   (φ' : Matrix (Fin D.n) (Fin H'.n) ℚ) J' weights2 subspace3 residueSpace2 U U' e, IsRootOfBoundedPoly H J' E h ν subspace3 (ρ ∘ₗ (hMem8 φ).mulVecLin) →
   IsRootOfBoundedPoly H' weights2 E h ν residueSpace2 (ρ ∘ₗ (hMem8 φ').mulVecLin) → UniformResiduesBelowDepth h ν subspace3 residueSpace2 U U' → Intertwines β (blockProjectionMatrix U) e →
-  ∃ e', e' * e = e' ∧ (∀ b ∈ Intertwining2 ϱ a φ, b * hMem8 e' = hMem8 e' * b) ∧ hPowDiv2.DualityCondition ϱ ψ a J φ' e'
-def KillingTraceProportionalFrame : Prop := ∀ D, isIrreducibleDatum D → ContainsSpecialLinear2 D → hasBoundedFullSymmetricFrame D → ∃ y t m ϱ ψ a z e, hPowDiv2.GaussianFiltrationData (D := D) (m := m) ϱ ψ a y z t e ∧
+  ∃ e', e' * e = e' ∧ (∀ b ∈ Intertwining2 ϱ a φ, b * hMem8 e' = hMem8 e' * b) ∧ SubdataAndModularForms.DualityCondition ϱ ψ a J φ' e'
+def KillingTraceProportionalFrame : Prop := ∀ D, isIrreducibleDatum D → HasNonscalarAdjointCommutant D → hasBoundedFullSymmetricFrame D → ∃ y t m ϱ ψ a z e, SubdataAndModularForms.GaussianFiltrationData (D := D) (m := m) ϱ ψ a y z t e ∧
   (realSquareMatrix ψ * NormedSpace.exp ((Real.pi / 2) • matrix_point_norm_two_sided ϱ z y)).PosDef ∧ ∃ q : ℚ, 0 < q ∧ ∀ i, ∀ y ∈ D.X, reindexRat (t i) y = y →
     ∀ v ∈ D.pp y, reindexRat (t i) v = v → ((∑ k, v k • realSquareMatrix (ϱ k)) ^ 2 * realSquareMatrix (e i)).trace = q * (v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v)
 def AssemblyOfIngredients : Prop := Lie.boundedWeightRealization → MinusculeSetsNormalize → CanonicalHeights2 → BoundedConjugatorPair → RetractionForLocalCharts → BoundedTermModelExists → EquationHeightBound → DensePeriodSubspaceIsTop → TermModelProperties → ProjectorTraceCompatibility → PrimeToPTorsionGeneration → HyperbolicityFromHeightBounds → KillingTraceProportionalFrame
-theorem leftLeaf (h : KillingTraceProportionalFrame) : hPowDiv2.positiveRepresentationTraceBounds := fun D a b c =>
+theorem leftLeaf (h : KillingTraceProportionalFrame) : SubdataAndModularForms.positiveRepresentationTraceBounds := fun D a b c =>
   let ⟨y, t, m, ϱ, ψ, a, z, e, d, _⟩ := h D a b c
   ⟨y, t, m, ϱ, ψ, a, z, e, d⟩
 

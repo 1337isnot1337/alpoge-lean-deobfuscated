@@ -142,7 +142,7 @@ theorem pow_bounded {A κ κ' : Type} [Fintype κ] [Fintype κ'] {Y : Set A} {B 
   rw [eval₂Hom_C, norm_mul, norm_pow]
   exact le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hQLast σ β α b2) j) (norm_nonneg _)) (hb σ x β b1)
 
-theorem bounded_integrality_closure : hPowDiv2.boundedIntegralityClosure := by
+theorem bounded_integrality_closure : SubdataAndModularForms.boundedIntegralityClosure := by
   intro A κ κ' _ _ Y B B' k k' a b c hParam h
   have lin : ∀ (d : AlgebraicIntegers) j B' K, (∀ (σ : ℂ ≃+* ℂ) (x : κ → ℂ), ‖σ d‖ * (Real.exp B * ‖x‖ ^ k) ^ j ≤ Real.exp B' * ‖x‖ ^ K) →
       IntegralBoundedRelation Y B' K (fun y => d * a y ^ j) b := fun d j B' K hb =>

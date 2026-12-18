@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace TwoRowShearBoxIdentity
 
@@ -55,7 +55,7 @@ variable {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePower
 
 theorem combination_eq_shear_of_tail_le (hξ : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) {M M' : Matrix Bool A (ResidueClosureWittVectors p)}
     (hM : IsFrame2 M) (a : Bool × Fin n → ℝ≥0) (α γ : Bool) (χ : ResidueClosureWittVectors p) (hαγ : α ≠ γ)
-    (hDominates4 : ∀ m, level2 (fun i => a (α, i)) m ≤ level2 (fun i => a (γ, i)) m)
+    (hDominates4 : ∀ m, tailWeight (fun i => a (α, i)) m ≤ tailWeight (fun i => a (γ, i)) m)
     (hM' : M' = M.updateRow α (M α + χ • M γ)) : ξ Z M a = ξ Z M' a := by
   subst hM'
   have := hξ.shearMatrix Z M a α γ 0 χ hαγ hDataZ hM (fun m => by simpa using hDominates4 m)
@@ -68,13 +68,13 @@ theorem combination_unit_row_scale (hξ : WittFrameCombinationLaws ζ ξ κ) (hD
   exact hξ.unit Z M a u hDataZ hM hu
 
 theorem adjacent_true_tail_le_false (j : Fin n) (m : ℕ) :
-    level2 (fun i => adjacentLevelWeights j (true, i)) m ≤ level2 (fun i => adjacentLevelWeights j (false, i)) m := by
-  have hr : level2 (fun i => adjacentLevelWeights j (false, i)) m = if m ≤ (j : ℕ) then 1 else 0 := by
-    unfold level2 adjacentLevelWeights
+    tailWeight (fun i => adjacentLevelWeights j (true, i)) m ≤ tailWeight (fun i => adjacentLevelWeights j (false, i)) m := by
+  have hr : tailWeight (fun i => adjacentLevelWeights j (false, i)) m = if m ≤ (j : ℕ) then 1 else 0 := by
+    unfold tailWeight adjacentLevelWeights
     rw [Fintype.sum_eq_single j (fun i hi => by simp [hi])]
     simp
   rw [hr]
-  unfold level2 adjacentLevelWeights
+  unfold tailWeight adjacentLevelWeights
   by_cases hj : (j : ℕ) = 0
   · rw [Finset.sum_eq_zero (fun i _ => by simp; omega)]
     exact zero_le

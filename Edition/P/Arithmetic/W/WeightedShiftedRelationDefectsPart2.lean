@@ -12,7 +12,7 @@ open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.IsAdmissibleZeta
 open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone ValuedLattice
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
+open AuxiliaryTheory.GrowthScaleModels.FinitePlace2 (supportFunction)
 
 theorem local_shifted_rel_mono {A : ArithmeticModel} (ℓ : Nat.Primes) {φ φ' : ℝ} (hφ : 0 ≤ φ) (h : φ ≤ φ')
     (U U' : A.M.Sub Unit) : LocalRelations.localShiftedRel ℓ φ U U' ≤ LocalRelations.localShiftedRel ℓ φ' U U' :=

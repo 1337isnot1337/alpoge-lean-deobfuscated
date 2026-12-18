@@ -9,9 +9,9 @@ import Mathlib.Combinatorics.Nullstellensatz
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupplementaryConsequences.C.hCMData
+namespace SupplementaryConsequences.C.AffineHeightClosure
 open MvPolynomial Matrix Height
-open E291425 (Qbar CoordDual)
+open ArithmeticBackground (Qbar CoordDual)
 open BoundContext (algebraicTupleLogHeight HeightElimination affineHeight_comp_embedding)
 open Fintype (card)
 open SupplementaryConditions (finrank_rat_pos)
@@ -146,7 +146,7 @@ theorem commutant_bound_of_pow_sub (h : 1 ≤ H) (g : ProjectiveSelfMap 2) (G : 
     simp only [map_sum, map_smul]
   have ev : ∀ (y : ProjCoords 2) α, eval y (monomial α 1) = ∏ i, y i ^ α i := fun y α => by
     rw [eval_monomial, one_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
-  obtain ⟨c, c0, Q, q⟩ := E291425.exists_dependence_mod_form G _ _ (fun u => g.pull_is_homogeneous (hm u)) (by
+  obtain ⟨c, c0, Q, q⟩ := ArithmeticBackground.exists_dependence_mod_form G _ _ (fun u => g.pull_is_homogeneous (hm u)) (by
     rw [Fintype.card_prod, Fintype.card_fin]
     nlinarith [Nat.mul_le_mul_right k hk, Nat.mul_le_mul_left A.totalDegree g.d_pos])
   obtain ⟨o, ho⟩ := Function.ne_iff.1 c0
@@ -196,7 +196,7 @@ theorem jacobianDeterminant (s : Condition f H) (p : ∀ i, S H m (y i)) : S H (
       rw [coeff_pderiv]
       exact (S.mul (m := 1) ((s.2.2.2 i _).trans_eq (by simp)) ((S.diag3 h _).add h .one2)).mono h (by omega)) p
   have t := fun i j k => ((u 0 i).mul (u 1 j)).mul (u 2 k)
-  rw [E291425.HomogeneousSelfMap.base_scale_input, det_fin_three]
+  rw [ArithmeticBackground.HomogeneousSelfMap.base_scale_input, det_fin_three]
   simp only [map_add, map_sub, map_mul, of_apply]
   exact ((((((t 0 1 2).sub2 h (t 0 2 1)).sub2 h (t 1 0 2)).add h (t 1 2 0)).add h (t 2 0 1)).sub2 h (t 2 1 0)).mono h (by omega)
 theorem exists_bounded_pullback_divisor (s : Condition f H) {L r : ℕ} (l : r ≤ L) : ∃ V, IsBoundedDualForm (T 5 (L + f.d)) V ∧ homogeneousComponent_bind V ≤ (T 32 (L + f.d) : ℕ) * H ∧
@@ -214,4 +214,4 @@ theorem exists_bounded_pullback_divisor (s : Condition f H) {L r : ℕ} (l : r �
   all_goals
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow
 
-end SupplementaryConsequences.C.hCMData
+end SupplementaryConsequences.C.AffineHeightClosure

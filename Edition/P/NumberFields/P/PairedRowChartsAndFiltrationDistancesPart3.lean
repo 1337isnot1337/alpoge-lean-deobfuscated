@@ -8,7 +8,7 @@ import P.NumberFields.B.BoundedSlopeProofDependencies
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2.PairedRowGeometry
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E.InfiniteDepthScaling (SeparatedByPoints)
 
 section Cone
@@ -17,7 +17,7 @@ variable {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X]
 theorem dist_smul_add_nonpos_of_gram {h z V : X} {c : ℝ≥0} {κ : ℝ}
     (hGramLower7 : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z) (hDistLe35 : dist h V ≤ c * norm2 z)
     (hzV : pairing2 z V = 2 * norm2 z ^ 2 - κ) : dist h (c • z ⊞₂ V) ≤ 0 := by
-  have hy := inner_box_left_of_compatible h (c • z) V
+  have hy := inner_add_le_inner_box h (c • z) V
   rw [inner_smul_right2] at hy
   have hn := normOf_box_sq (c • z) V
   rw [normOf_smul, inner_smul_left2] at hn
@@ -41,7 +41,7 @@ theorem dist_two_smul_eq_sqrt_of_gram {z V : X} {κ : ℝ}
 theorem dist_smul_add_le_dist_two_smul (z V : X) (c : ℝ≥0) :
     dist (c • z ⊞₂ V) ((c + 2) • z) ≤ dist V ((2 : ℝ≥0) • z) := by
   rw [← smul_box_smul_same c 2 z]
-  simpa using dist_box_eq_of_compatible (c • z) V (c • z) ((2 : ℝ≥0) • z)
+  simpa using dist_box_le_add_dist (c • z) V (c • z) ((2 : ℝ≥0) • z)
 
 theorem dist_smul_add_two_le_sqrt {h z V : X} {c : ℝ≥0} {κ : ℝ}
     (hGramLower7 : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z) (hDistLe35 : dist h V ≤ c * norm2 z)

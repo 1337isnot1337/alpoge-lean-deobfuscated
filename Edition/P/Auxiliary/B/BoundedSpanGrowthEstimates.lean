@@ -21,10 +21,10 @@ universe u
 section PP
 variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} {ρ κ : Type} [Fintype ρ] [Fintype κ]
 
-theorem mapVector_le_columnSpan (v : Matrix ρ κ R) (U : κ → M.Sub Unit) (i : κ) : (U i).mapVector (fun j => v j i) ≤ span_bounded_elements_eq_top v U :=
+theorem mapVector_le_columnSpan (v : Matrix ρ κ R) (U : κ → M.Sub Unit) (i : κ) : (U i).mapVector (fun j => v j i) ≤ columnImageSpan v U :=
   Finset.le_sup (f := fun i => (U i).mapVector fun j => v j i) (Finset.mem_univ i)
 
-theorem shift_span_mono (v : Matrix ρ κ R) {U V : κ → M.Sub Unit} (h : ∀ i, U i ≤ V i) : span_bounded_elements_eq_top v U ≤ span_bounded_elements_eq_top v V :=
+theorem shift_span_mono (v : Matrix ρ κ R) {U V : κ → M.Sub Unit} (h : ∀ i, U i ≤ V i) : columnImageSpan v U ≤ columnImageSpan v V :=
   Finset.sup_mono_fun fun i _ => SubmoduleModel.Sub.vectorImage_mono _ (h i)
 
 theorem mapVector_le_pow (v : ρ → R) (U : M.Sub Unit) : U.mapVector v ≤ U.pow ρ := by
@@ -33,12 +33,12 @@ theorem mapVector_le_pow (v : ρ → R) (U : M.Sub Unit) : U.mapVector v ≤ U.p
   exact SubmoduleModel.Sub.mem_step_iff_fixed.2 fun i => U.1.smul_mem (v i) hw
 
 theorem matrix_span_le_pow (v : Matrix ρ κ R) {U : κ → M.Sub Unit} {V : M.Sub Unit} (h : ∀ i, U i ≤ V) :
-    span_bounded_elements_eq_top v U ≤ V.pow ρ :=
+    columnImageSpan v U ≤ V.pow ρ :=
   Finset.sup_le fun i _ => (mapVector_le_pow _ _).trans (SubmoduleModel.Sub.pow_mono (h i))
 
 theorem columnSpan_fromCols_one [DecidableEq ρ] (v : Matrix ρ κ R) {U : κ ⊕ ρ → M.Sub Unit} {V : M.Sub Unit}
-    (h : ∀ j, U (.inr j) = V) : span_bounded_elements_eq_top (Matrix.fromCols v 1) U = span_bounded_elements_eq_top v (fun i => U (.inl i)) ⊔ V.pow ρ := by
-  have hp : V.pow ρ ≤ span_bounded_elements_eq_top (1 : Matrix ρ ρ R) fun _ => V := by
+    (h : ∀ j, U (.inr j) = V) : columnImageSpan (Matrix.fromCols v 1) U = columnImageSpan v (fun i => U (.inl i)) ⊔ V.pow ρ := by
+  have hp : V.pow ρ ≤ columnImageSpan (1 : Matrix ρ ρ R) fun _ => V := by
     refine SubmoduleModel.Sub.le_iff_pointwise.2 fun x hx => ?_
     rw [show x = ∑ j, fun k => (1 : Matrix ρ ρ R) k j • x j by funext k; simp [Matrix.one_apply]]
     exact Submodule.sum_mem _ fun j _ => SubmoduleModel.Sub.le_iff_pointwise.1 (mapVector_le_columnSpan (1 : Matrix ρ ρ R) (fun _ => V) j)
@@ -55,7 +55,7 @@ end PP
 
 theorem rel_columnSpan_le_sum {R : Type} [CommRing R] (M : MeasuredSystem.{u} R) {ρ κ : Type} [Fintype ρ] [Fintype κ]
     (v : Matrix ρ κ R) (U : κ → M.toSubmoduleModel.Sub Unit) {V : κ → M.toSubmoduleModel.Sub Unit} {B : M.toSubmoduleModel.Sub ρ}
-    (h : ∀ i, (V i).mapVector (fun j => v j i) ≤ B) : M.rel (span_bounded_elements_eq_top v U) B ≤ ∑ i, M.rel (U i) (V i) := by
+    (h : ∀ i, (V i).mapVector (fun j => v j i) ≤ B) : M.rel (columnImageSpan v U) B ≤ ∑ i, M.rel (U i) (V i) := by
   classical
   suffices ∀ s : Finset κ, M.rel (s.sup fun i => (U i).mapVector fun j => v j i) B ≤ ∑ i ∈ s, M.rel (U i) (V i) from
     this Finset.univ
@@ -69,8 +69,8 @@ theorem rel_columnSpan_le_sum {R : Type} [CommRing R] (M : MeasuredSystem.{u} R)
 
 theorem dim_columnSpan_sub_le_sum_sub2 {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ρ κ : Type} [Fintype ρ] [Fintype κ]
     (v : Matrix ρ κ R) {U V : κ → M.Sub Unit} (h : ∀ i, V i ≤ U i) :
-    FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top v U) - FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top v V) ≤ ∑ i, (FiniteRankModel.size2 (U i) - FiniteRankModel.size2 (V i)) := by
-  have key := rel_columnSpan_le_sum M.toMeasuredSystem v U (V := V) (B := span_bounded_elements_eq_top v V) fun i => mapVector_le_columnSpan v V i
+    FiniteRankModel.size2 (M := M) (columnImageSpan v U) - FiniteRankModel.size2 (M := M) (columnImageSpan v V) ≤ ∑ i, (FiniteRankModel.size2 (U i) - FiniteRankModel.size2 (V i)) := by
+  have key := rel_columnSpan_le_sum M.toMeasuredSystem v U (V := V) (B := columnImageSpan v V) fun i => mapVector_le_columnSpan v V i
   rw [← FiniteRankModel.rel_toReal_eq_dim_sub (shift_span_mono v h), ← Finset.sum_congr rfl fun i _ => FiniteRankModel.rel_toReal_eq_dim_sub (h i),
     ← ENNReal.toReal_sum fun i _ => FiniteRankModel.rel_ne_top _ _]
   exact ENNReal.toReal_mono (ENNReal.sum_ne_top.2 fun i _ => FiniteRankModel.rel_ne_top _ _) key
@@ -104,22 +104,22 @@ theorem shiftOverlap_div_monotoneOn (hS : S ∈ T.C ρ) (ho : S ≤ T.o.pow ρ) 
 
 theorem growth_columnSpan_sub_le_sum_sub (v : Matrix ρ κ ℤ) {U V : κ → T.Sub Unit} (hU : ∀ i, T.isIntegralSaturated (U i)) (hV : ∀ i, T.isIntegralSaturated (V i))
     (h : ∀ i, V i ≤ U i) :
-    T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v U)) - T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v V)) ≤ ∑ i, (T.growthRate (U i) - T.growthRate (V i)) := by
+    T.growthRate (T.hom_isSaturated (columnImageSpan v U)) - T.growthRate (T.hom_isSaturated (columnImageSpan v V)) ≤ ∑ i, (T.growthRate (U i) - T.growthRate (V i)) := by
   have hPowUnit : T.o.pow Unit = T.o := Closed2.pow_unit _
   have hBaseMemClosed : T.o ∈ T.C Unit := by simpa [hPowUnit] using Closed2.base_pow_mem_closed (T := T) (ι := Unit)
-  have mem : ∀ W : κ → T.Sub Unit, (∀ i, T.isIntegralSaturated (W i)) → span_bounded_elements_eq_top v W ∈ T.C ρ ∧ span_bounded_elements_eq_top v W ≤ T.o.pow ρ :=
+  have mem : ∀ W : κ → T.Sub Unit, (∀ i, T.isIntegralSaturated (W i)) → columnImageSpan v W ∈ T.C ρ ∧ columnImageSpan v W ≤ T.o.pow ρ :=
     fun W hW => ⟨Closed2.matrixSpan_mem_closed v fun i => (hW i).1, matrix_span_le_pow v fun i => (hW i).2.1.trans hPowUnit.le⟩
   have d (i) : 0 ≤ T.growthRate (U i) - T.growthRate (V i) := sub_nonneg.2 (shiftOverlap_mono (hU i).2.1 (h i) 1)
   have step (φ : ℝ) (hφ : 0 ≤ φ) :
-      T.shiftOverlap (span_bounded_elements_eq_top v U) φ ≤ φ * ∑ i, (T.growthRate (U i) - T.growthRate (V i)) + T.shiftOverlap (span_bounded_elements_eq_top v V) φ := by
-    have hcol (i) : (T.joinShiftedUnit φ (V i)).mapVector (fun j => v j i) ≤ T.scale2 φ (T.o.pow ρ) ⊔ span_bounded_elements_eq_top v V := by
+      T.shiftOverlap (columnImageSpan v U) φ ≤ φ * ∑ i, (T.growthRate (U i) - T.growthRate (V i)) + T.shiftOverlap (columnImageSpan v V) φ := by
+    have hcol (i) : (T.joinShiftedUnit φ (V i)).mapVector (fun j => v j i) ≤ T.scale2 φ (T.o.pow ρ) ⊔ columnImageSpan v V := by
       rw [Closed2.joinShiftedUnit, SubmoduleModel.Sub.mapVector, SubmoduleModel.Sub.map_sup2, sup_comm]
       exact sup_le_sup ((mapVector_le_pow _ _).trans_eq (by rw [hPowUnit, Closed2.shift_pow φ hBaseMemClosed])) (mapVector_le_columnSpan v V i)
     have hi (i) : T.rel (U i) (T.joinShiftedUnit φ (V i)) ≤ ENNReal.ofReal (φ * (T.growthRate (U i) - T.growthRate (V i))) := by
       have := (hU i).rel_le_mul_growth_rate_sub_inf (hV i) hφ; rwa [inf_eq_right.2 (h i)] at this
     have hSumBound := (T.toMeasuredSystem.rel_triangle _ _ _).trans (add_le_add ((rel_columnSpan_le_sum T.toMeasuredSystem v U hcol).trans
       ((Finset.sum_le_sum fun i _ => hi i).trans_eq (ENNReal.ofReal_sum_of_nonneg fun i _ => mul_nonneg hφ (d i)).symm))
-      (T.toMeasuredSystem.rel_sup_eq_right_of_le le_rfl (span_bounded_elements_eq_top v V)).le)
+      (T.toMeasuredSystem.rel_sup_eq_right_of_le le_rfl (columnImageSpan v V)).le)
     have fin := rel_shifted_base_ne_top (mem V hV).2 φ
     refine (ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top, fin⟩) hSumBound).trans_eq ?_
     rw [ENNReal.toReal_add ENNReal.ofReal_ne_top fin, ENNReal.toReal_ofReal (Finset.sum_nonneg fun i _ =>

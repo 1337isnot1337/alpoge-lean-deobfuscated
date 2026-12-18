@@ -65,7 +65,7 @@ def projectiveGroupFunctorOfCharts (hWitness : ∀ i k, c.chartEvalHom3 k (ρ i)
     change specOverMap4 f' ≫ specOverMap4 f ≫ Additive.toMul P = specOverMap4 (f'.comp f) ≫ Additive.toMul P
     rw [spec_over_comp, Category.assoc]
   FieldInequalityAt P j x := ⊤ ≤ P.toMul.left ⁻¹ᵁ c.domain j ∧ ∀ i, x i = value2 P.toMul.left _ (c.ratio j i)
-  degreeBound30 _ := True
+  IsChartIndex _ := True
   chartOf2 _ := trivial
   pointLift := by
     rintro R _ _ P j x ⟨hP, hx⟩

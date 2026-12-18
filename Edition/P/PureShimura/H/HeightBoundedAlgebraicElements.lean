@@ -201,24 +201,24 @@ theorem relfinrank_bounds_of_orbit_card [Fintype τ] {w : τ → L} {W : Finset 
   rw [Polynomial.IsRoot, Polynomial.eval_map, this]
   exact (Polynomial.hom_eval₂ p _ (g : L →+* L) a).symm.trans ((congrArg _ e).trans (map_zero _))
 theorem isBoundedAlgebraic_scaled_root (hT : IsTranscendenceBasis ℚ T) [Fintype τ] {w : τ → L} {p} {Y ν : ℕ} (hp : IsBoundedMonic p Y) (hPos35 : 0 < ν)
-    (hν : ν ≤ 2 ^ Y) (hw : ∀ i, IsBoundedAlgebraic T (ν * w i) Y) {a : L} (e : p.eval₂ (intPolyEval w) a = 0) : IsBoundedAlgebraic T (ν ^ Y * a) (mem_roots_map_of_eval_eq_zero Y) := by
-  simpa using isBoundedAlgebraic_scaled_root2 hTwoLeShift.weight_polynomial_matrix_bound everyAtom.denominator_clearing_bound3 hT (N := 1) rfl hp.2.1 hp.1.coeff_natDegree one_ne_zero hp.2.2 hPos35 hν hw zero_boundedAlgebraic (by simp)
+    (hν : ν ≤ 2 ^ Y) (hw : ∀ i, IsBoundedAlgebraic T (ν * w i) Y) {a : L} (e : p.eval₂ (intPolyEval w) a = 0) : IsBoundedAlgebraic T (ν ^ Y * a) (scaledRootBound Y) := by
+  simpa using isBoundedAlgebraic_scaled_root2 PolynomialCoefficientEstimates.weight_polynomial_matrix_bound everyAtom.denominator_clearing_bound3 hT (N := 1) rfl hp.2.1 hp.1.coeff_natDegree one_ne_zero hp.2.2 hPos35 hν hw zero_boundedAlgebraic (by simp)
     ((Polynomial.eval_map _ _).trans e)
-theorem le_boundStep (Y : ℕ) : Y ≤ mem_roots_map_of_eval_eq_zero Y := Nat.le_add_left _ _
+theorem le_boundStep (Y : ℕ) : Y ≤ scaledRootBound Y := Nat.le_add_left _ _
 theorem exists_finset_bounding_root_diffs (hT : IsTranscendenceBasis ℚ T) [Fintype τ] {n : ℕ} {t : Fin n → L} {u : τ → L} {p q} {Y ν : ℕ} (hp : IsBoundedMonic p Y)
     (hq : IsBoundedMonic q Y) (hPos35 : 0 < ν) (hν : ν ≤ 2 ^ Y) (ht : ∀ i, IsBoundedAlgebraic T (t i) Y ∧ t i ∈ baseKernel T) (hu : ∀ i, q.eval₂ (intPolyEval t) (ν * u i) = 0) :
-    ∃ R : Finset L, R.card ≤ ((n ^ n * Y) ^ Fintype.card τ * Y) ^ 2 ∧ ∀ a, p.eval₂ (intPolyEval u) a = 0 → ν ^ mem_roots_map_of_eval_eq_zero Y * a ∈ integralHull T ∧
-      ∀ b, p.eval₂ (intPolyEval u) b = 0 → IsBoundedAlgebraic T (ν ^ mem_roots_map_of_eval_eq_zero Y * (a - b)) (mem_roots_map_of_eval_eq_zero (mem_roots_map_of_eval_eq_zero Y) + 1) ∧ ∀ g : L ≃ₐ[baseKernel T] L, g (ν ^ mem_roots_map_of_eval_eq_zero Y * (a - b)) ∈ R := by
+    ∃ R : Finset L, R.card ≤ ((n ^ n * Y) ^ Fintype.card τ * Y) ^ 2 ∧ ∀ a, p.eval₂ (intPolyEval u) a = 0 → ν ^ scaledRootBound Y * a ∈ integralHull T ∧
+      ∀ b, p.eval₂ (intPolyEval u) b = 0 → IsBoundedAlgebraic T (ν ^ scaledRootBound Y * (a - b)) (scaledRootBound (scaledRootBound Y) + 1) ∧ ∀ g : L ≃ₐ[baseKernel T] L, g (ν ^ scaledRootBound Y * (a - b)) ∈ R := by
   classical
   obtain ⟨W, hWFst, hWSnd⟩ := relfinrank_bounds_of_orbit_card (T := T) (w := t) (W := Finset.univ.image t) (fun g i =>
     Finset.mem_image.2 ⟨i, Finset.mem_univ i, (g.commutes ⟨_, (ht i).2⟩).symm⟩) hq
   obtain ⟨R, r1, r2⟩ := relfinrank_bounds_of_orbit_card (T := T) (w := u) (W := W.image (· / ν)) (fun g i => Finset.mem_image.2 ⟨_, hWSnd g _ (hu i), by
     rw [map_mul, map_natCast, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hPos35.ne')]⟩) hp
-  have z : ∀ a, p.eval₂ (intPolyEval u) a = 0 → IsBoundedAlgebraic T (ν ^ mem_roots_map_of_eval_eq_zero Y * a) (mem_roots_map_of_eval_eq_zero (mem_roots_map_of_eval_eq_zero Y)) := fun a => isBoundedAlgebraic_scaled_root hT (small_mono31 hp (le_boundStep Y)) hPos35
+  have z : ∀ a, p.eval₂ (intPolyEval u) a = 0 → IsBoundedAlgebraic T (ν ^ scaledRootBound Y * a) (scaledRootBound (scaledRootBound Y)) := fun a => isBoundedAlgebraic_scaled_root hT (small_mono31 hp (le_boundStep Y)) hPos35
     (le_two_pow_of_le_of_exponent_le hν (le_boundStep Y)) fun i => by
       simpa using isBoundedAlgebraic_scaled_root hT hq one_pos Nat.one_le_two_pow (fun i => by simpa using (ht i).1) (hu i)
-  refine ⟨(R ×ˢ R).image fun x => ν ^ mem_roots_map_of_eval_eq_zero Y * (x.1 - x.2), Finset.card_image_le.trans ?_, fun a e => ⟨(z a e).1, fun b e' =>
-    ⟨mul_sub (ν ^ mem_roots_map_of_eval_eq_zero Y : L) a b ▸ ((z a e).sub2 (z b e')).mono (Nat.le_succ _) (by rw [pow_succ]; linarith), fun g =>
+  refine ⟨(R ×ˢ R).image fun x => ν ^ scaledRootBound Y * (x.1 - x.2), Finset.card_image_le.trans ?_, fun a e => ⟨(z a e).1, fun b e' =>
+    ⟨mul_sub (ν ^ scaledRootBound Y : L) a b ▸ ((z a e).sub2 (z b e')).mono (Nat.le_succ _) (by rw [pow_succ]; linarith), fun g =>
       Finset.mem_image.2 ⟨(g a, g b), Finset.mem_product.2 ⟨r2 g a e, r2 g b e'⟩, by simp⟩⟩⟩⟩
   rw [Finset.card_product, ← sq]
   refine Nat.pow_le_pow_left (r1.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Finset.card_image_le.trans (hWFst.trans

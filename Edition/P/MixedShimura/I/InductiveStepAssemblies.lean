@@ -29,10 +29,10 @@ theorem dimension_formula_of_inputs {level8 : ℕ} (b1 : hBOne) (good : growthFu
   have b := blockSumEmbedding g r M c 𝒯 hg
   obtain ⟨d0, q, -⟩ := quadratic_limit_of_bounded_defect g r M c 𝒯 hg 𝔲 D
   obtain ⟨hBoundedDef, hAlgMid, hAlgLast⟩ := q F.AlgNumbers
-  have key : ∀ 𝔥 T, IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 → F.Subvariety2 (siegelBlockMatrices g r) D.coordForm (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)) ∧
-      F.dim (siegelBlockMatrices g r) D.coordForm (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)) + Module.finrank ℚ 𝔲 = hFinMod 𝔥 T := fun 𝔥 T a u => by
+  have key : ∀ 𝔥 T, IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 → F.Subvariety2 (siegelBlockMatrices g r) D.coordForm (orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T)) ∧
+      F.dim (siegelBlockMatrices g r) D.coordForm (orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T)) + Module.finrank ℚ 𝔲 = hFinMod 𝔥 T := fun 𝔥 T a u => by
     obtain ⟨x, hx, e, s⟩ := (cl g r M c 𝒯 hg 𝔥 T a).2.1
-    have e1 : relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T) = F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) F.AlgNumbers x := by
+    have e1 : orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T) = F.pointClosureOver (siegelBlockMatrices g r) (co M) F.AlgNumbers x := by
       refine Set.Subset.antisymm ?_ fun y hy => ?_
       · rintro _ ⟨γ, hγ, y, hy, rfl⟩
         exact ⟨arithmeticAction_mem_of_terms G l (fixes_low_of_mem_level_group l hγ) hy.1, fun f m z =>
@@ -40,10 +40,10 @@ theorem dimension_formula_of_inputs {level8 : ℕ} (b1 : hBOne) (good : growthFu
       · obtain ⟨z, hz, p⟩ := exists_proportional_of_vanishing2 cl hg a (b.off y hy.1) fun n P h o z => hy.2 _ ⟨n, P, h, o, rfl⟩ (z x hx)
         obtain ⟨γ, hγ, e⟩ := b.sep z hz.1 y hy.1 p
         exact ⟨γ, hγ, z, hz, e⟩
-    have st : ∀ y ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T), scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) y ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T) := fun y hy =>
+    have st : ∀ y ∈ orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T), lieLocus (modular_uniform_below_budget g 𝔲) y ⊆ orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T) := fun y hy =>
       let ⟨_, h, h'⟩ := exists_admissible_orbit_subset_of_mem G l a hy
       (locus_mono (h' 𝔲 u) y).trans h.2
-    have e2 : relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T) = D.compare_of_coordinate_dependence F.AlgNumbers x := Set.Subset.antisymm
+    have e2 : orbitSet (degree_closure_realization g r M) (lieLocus 𝔥 T) = D.pointClosureOver F.AlgNumbers x := Set.Subset.antisymm
       (fun y hy => ⟨(e1.le hy).1, fun f m => (e1.le hy).2 f (hBoundedDef m)⟩)
       (point_closure_subset_of_mem_closed ((hAlgMid _).2 ⟨e1 ▸ locus_closed _ _ _ _, st⟩) (mem_orbit_hull _ hx))
     rw [← e, (hAlgLast x hx.1).2.2.2 (e1 ▸ st x (mem_orbit_hull _ hx)), e2, (hAlgLast x hx.1).2.2.1 inferInstance]
@@ -67,7 +67,7 @@ theorem dimension_formula_of_inputs {level8 : ℕ} (b1 : hBOne) (good : growthFu
       ((powAct g r σ p p' u 𝔲 mk D.symm).1.trans (key _ p (hMatrixInput2 p hp).1 le_sup_right).2.symm))⟩
   · obtain ⟨𝒩, f, hfSpec⟩ := (l.closureProp g r).2.1 c N hg.red.1
     obtain ⟨s, hs⟩ := b.fin
-    refine ((s.finite_toSet.image2 (fun (γ : SubFamily (g + r)) 𝔥 => relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 γ⁻¹.1 '' {x | IsAdmissibleExtension 𝔥 x})) f)).subset ?_
+    refine ((s.finite_toSet.image2 (fun (γ : SubFamily (g + r)) 𝔥 => orbitSet (degree_closure_realization g r M) (act2 γ⁻¹.1 '' {x | IsAdmissibleExtension 𝔥 x})) f)).subset ?_
     rintro _ ⟨-, 𝔥, T, a, z, rfl⟩
     obtain ⟨γ, hγ, red⟩ := (l.hSymmetricInput g r).2.2.2.2.2.2 c hg.red.2 T a.1
     obtain ⟨hPrime7, powAct⟩ := exists_conjugate_lie2 G γ 𝔥
@@ -76,8 +76,8 @@ theorem dimension_formula_of_inputs {level8 : ℕ} (b1 : hBOne) (good : growthFu
     have a' := (t T a.1).2.1 a
     refine ⟨δ, hδ, hPrime7, (hfSpec _ _ red (t1 N z)).1 a', ?_⟩
     dsimp only
-    rw [show {x | IsAdmissibleExtension hPrime7 x} = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔥 T from (t T a.1).2.2.1 ▸ Set.ext fun x => a'.mem_lie_domain_iff_admissible.symm, Set.image_image,
-      Set.image_congr fun x (h : x ∈ scheme_bound_of_auxiliary_inputs 𝔥 T) => (arithmeticAction_mul_apply G l hγ (fixes_low_inv l i) h.1).symm]
+    rw [show {x | IsAdmissibleExtension hPrime7 x} = act2 γ.1 '' lieLocus 𝔥 T from (t T a.1).2.2.1 ▸ Set.ext fun x => a'.mem_lie_domain_iff_admissible.symm, Set.image_image,
+      Set.image_congr fun x (h : x ∈ lieLocus 𝔥 T) => (arithmeticAction_mul_apply G l hγ (fixes_low_inv l i) h.1).symm]
     refine Set.Subset.antisymm (orbit_is_invariant_family G l (fun _ h => h.1) ?_) (orbit_is_invariant_family G l ?_ fun y hy =>
       ⟨_, inv_mem m, _, ⟨y, hy, rfl⟩, (arithmetic_action_inv_apply2 G l (fixes_low_of_mem_level_group l m) hy.1).symm⟩) <;> rintro _ ⟨y, hy, rfl⟩
     exacts [⟨_, m, y, hy, rfl⟩, arithmeticAction_mem_of_terms G l (fixes_low_of_mem_level_group l m) hy.1]
@@ -106,8 +106,8 @@ theorem successor_statement_of_inputs {level8 : ℕ} (b1 : hBOne) (good : growth
   have a₂ := (hHSpec _).2 ⟨a, a', rfl, ha, ha', hw⟩
   obtain ⟨π₁, π₂, hπ, hPiSpec⟩ := (b1 g r).2 g r M
   let 𝒜 : Set (MvPolynomial (PreservesUpper g r M × PreservesUpper g r M) ℂ) := {P | (Over F.AlgNumbers P ∧ ∃ n, P.IsHomogeneous n) ∧
-    ∀ x y, IsAdmissibleExtension 𝔮 x → IsAdmissibleExtension hAmbient y → y ∈ scheme_bound_of_auxiliary_inputs 𝔟 x → eval (fun k => co M x k.1 * co M y k.2) P = 0}
-  have pp : ∀ P ∈ 𝒜, ∀ {x x' y y' : PreservesUpper g r M → ℂ}, Orthogonal2 x x' → Orthogonal2 y y' → eval (fun k => x k.1 * y k.2) P = 0 →
+    ∀ x y, IsAdmissibleExtension 𝔮 x → IsAdmissibleExtension hAmbient y → y ∈ lieLocus 𝔟 x → eval (fun k => co M x k.1 * co M y k.2) P = 0}
+  have pp : ∀ P ∈ 𝒜, ∀ {x x' y y' : PreservesUpper g r M → ℂ}, NonzeroScalarProportional x x' → NonzeroScalarProportional y y' → eval (fun k => x k.1 * y k.2) P = 0 →
       eval (fun k => x' k.1 * y' k.2) P = 0 := by
     rintro P ⟨⟨-, n, hP⟩, -⟩ x _ y _ ⟨s, -, rfl⟩ ⟨t, -, rfl⟩ e
     rw [← mul_eq_zero_of_right ((s * t) ^ n) e, ← toFiltration_smul2 hP]
@@ -115,7 +115,7 @@ theorem successor_statement_of_inputs {level8 : ℕ} (b1 : hBOne) (good : growth
     exact funext fun k => mul_mul_mul_comm _ _ _ _
   have key : ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, (∀ P ∈ 𝒜, eval (fun k => co M p k.1 * co M p' k.2) P = 0) →
       ∃ γ ∈ degree_closure_realization g r M, ∃ γ' ∈ degree_closure_realization g r M, IsAdmissibleExtension 𝔮 (act2 γ.1 p) ∧ IsAdmissibleExtension hAmbient (act2 γ'.1 p') ∧
-        act2 γ'.1 p' ∈ scheme_bound_of_auxiliary_inputs 𝔟 (act2 γ.1 p) := fun p hp p' hp' h => by
+        act2 γ'.1 p' ∈ lieLocus 𝔟 (act2 γ.1 p) := fun p hp p' hp' h => by
     obtain ⟨z, hz, s, s0, e⟩ := exists_proportional_of_vanishing2 cl hg₂ a₂ ((blockSumEmbedding _ _ M c₂ hTwoSpec hg₂).off _ (((l.orbitEquiv g r g r).1 p p').1.2 ⟨hp, hp'⟩))
       fun n P hP o z => by
         rw [funext (hπ p hp p' hp')]
@@ -140,7 +140,7 @@ theorem successor_statement_of_inputs {level8 : ℕ} (b1 : hBOne) (good : growth
   constructor
   · intro 𝔲 D D₁ u c₀ i
     refine (G.f.hFieldTower _ (countable_ratioField _ _)).2.1 _ ((Set.countable_iUnion (ι := SubFamily (g + r)) (t := fun δ =>
-      (fun y => D₁.θ y i / D₁.θ y c₀) '' {y | IsAdmissibleExtension 𝔮 (act2 δ.1 a) ∧ y ∈ scheme_bound_of_auxiliary_inputs 𝔟 (act2 δ.1 a) ∧ IsAdmissibleExtension hAmbient y})
+      (fun y => D₁.θ y i / D₁.θ y c₀) '' {y | IsAdmissibleExtension 𝔮 (act2 δ.1 a) ∧ y ∈ lieLocus 𝔟 (act2 δ.1 a) ∧ IsAdmissibleExtension hAmbient y})
       fun δ => Set.Subsingleton.countable ?_).mono ?_)
     · rintro _ ⟨y, hy, rfl⟩ _ ⟨y', hy', rfl⟩
       exact ratio_eq_of_proportional ((D₁.sep y' hy'.2.2.1 y hy.2.2.1).2 (mem_orbit_hull _
@@ -331,7 +331,7 @@ theorem level_statement_of_inputs {level8 : ℕ} (G : GeometricAndArithmeticHypo
               change normExponent _ _ = 0
               rw [h₀, monomial_lift_eq_prod]
               exact Finset.prod_eq_zero (Finset.mem_univ o) (by rw [z, zero_pow K.succ_ne_zero]))
-            obtain ⟨T', hT', s, e⟩ := scale_transfer_props (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
+            obtain ⟨T', hT', s, e⟩ := exists_mul_co_eq_smul (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
               (hWeightedMonomialNeZero this (Function.update (fun _ => K + 1) o K))
             rw [← mul_eq_zero_of_right (s ^ m) (h T' hT'), ← toFiltration_smul2 hP, ← e]
             congr 2
@@ -350,7 +350,7 @@ theorem level_statement_of_inputs {level8 : ℕ} (G : GeometricAndArithmeticHypo
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Function.comp, Rat.cast_natCast, mul_comm (τ _)]
   · have cr : ∀ β β', IsWeightCompatible 𝔲 β β' → normExponent (co M T') β * normExponent (co M T) β' = normExponent (co M T') β' * normExponent (co M T) β := fun β β' h => by
       obtain ⟨γ, e, j, j', n0, k⟩ := pairSet (gen T' hT') h
-      have s : ∀ j : Fin e → Fin n, ∏ i, degree_le_of_bounded_shear α (co M T') (j i) = ρ ^ e * ∏ i, degree_le_of_bounded_shear α (co M T) (j i) := fun j => by
+      have s : ∀ j : Fin e → Fin n, ∏ i, monomialMap α (co M T') (j i) = ρ ^ e * ∏ i, monomialMap α (co M T) (j i) := fun j => by
         simp [hρ, Finset.prod_mul_distrib]
       refine mul_right_cancel₀ n0 ?_
       rw [mul_right_comm, (k _).1, mul_right_comm _ (normExponent (co M T) β), (k _).2, s, s, ← (k _).1, ← (k _).2]
@@ -401,7 +401,7 @@ theorem lift_invariance_of_inputs {level8 : ℕ} (G : GeometricAndArithmeticHypo
     fun M _ ⟨⟨c, 𝒯, hg⟩, ha⟩ r 𝔲 D V hV p hp => by
   have hs := (ha r 𝔲 D).1
   have cl := fun p hp => (hs.sub _ (hs.least p hp).1.1).1.1
-  have s1 : ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, Orthogonal2 (D.θ p) (D.θ p') → D.toFamily2 p' ⊆ D.toFamily2 p := fun p hp p' hp' e =>
+  have s1 : ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ p') → D.toFamily2 p' ⊆ D.toFamily2 p := fun p hp p' hp' e =>
     (hs.least p' hp').2 ⟨(hs.least p hp).1.1, mem_closed_of_proportional (cl p hp) (hs.least p hp).1.2 hp' e⟩
   obtain ⟨_, nm⟩ := (b.hMLeB2 g r M c 𝒯 hg).fin
   have sp : ∀ γ, FixesLowVectors γ → ∀ p ∈ siegelBlockMatrices g r, D.toFamily2 (act2 γ.1 p) = act2 γ.1 '' D.toFamily2 p := fun γ hγ p hp => by
@@ -455,8 +455,8 @@ theorem curve_lift_criterion_of_inputs {level8 : ℕ} (G : GeometricAndArithmeti
   obtain ⟨c₀, hc⟩ := ((b.hMLeB2 g r M c 𝒯 hg).off _ hO.1).2 none
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 (D.discriminant_ne_zero_of_adjoint hO.1)
   have c1 := theta_holomorphic_of_disc b hT₁ M
-  obtain ⟨T, hT, e0, h1, h2, h3, h4⟩ := shrink_curve_to_eventual l hT₁ (P := fun p => (co M p (none, c₀) ≠ 0 ∧ degree_le_of_bounded_shear D.α (co M p) i₀ ≠ 0) ∧
-    (∀ i, degree_le_of_bounded_shear Z.β (co M p) i ≠ 0 ∧ degree_le_of_bounded_shear Z.β' (co M p) i ≠ 0) ∧ p ∈ V ∩ Z.Z) (((eventually_coord_ne_zero c1 hc).and (eventually_coord_ne_zero (monomials_holomorphic c1 D.α) hi)).and
+  obtain ⟨T, hT, e0, h1, h2, h3, h4⟩ := shrink_curve_to_eventual l hT₁ (P := fun p => (co M p (none, c₀) ≠ 0 ∧ monomialMap D.α (co M p) i₀ ≠ 0) ∧
+    (∀ i, monomialMap Z.β (co M p) i ≠ 0 ∧ monomialMap Z.β' (co M p) i ≠ 0) ∧ p ∈ V ∩ Z.Z) (((eventually_coord_ne_zero c1 hc).and (eventually_coord_ne_zero (monomials_holomorphic c1 D.α) hi)).and
       ((eventually_all.2 fun i => (eventually_coord_ne_zero (monomials_holomorphic c1 Z.β) (hO.2 i).1).and (eventually_coord_ne_zero (monomials_holomorphic c1 Z.β') (hO.2 i).2)).and
         (eventually_of_mem (ball_mem_nhds _ one_pos) hDataZ))) hn
   obtain ⟨𝔩, a1, a2, a3⟩ := as r T (none, c₀) hT h2 fun t h => (h1 t h).1.1
@@ -511,14 +511,14 @@ theorem combined_of_lift_inputs {level8 : ℕ} (G : GeometricAndArithmeticHypoth
   rw [e0] at hp hIterates t2 ⊢
   have m := fun T h => ((l.hMatrixInput g r).2.2 T h).2.2.2.2.2 𝔲 D.symm
   obtain ⟨U, hUDef⟩ : ∃ U : ℂ → CoordinateFamily (g + r), ∀ t, U t = T t + idempotent_combination_mul g (Matrix.of (S (T t))) := ⟨_, fun _ => rfl⟩
-  have a1 : ∀ t ∈ ball (0 : ℂ) 1, U t ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) (T t) := fun t h => (m _ (hT.2 t h)).2.2.2.ge ⟨_, (r1 t h).2.2.1, hUDef t⟩
+  have a1 : ∀ t ∈ ball (0 : ℂ) 1, U t ∈ lieLocus (modular_uniform_below_budget g 𝔲) (T t) := fun t h => (m _ (hT.2 t h)).2.2.2.ge ⟨_, (r1 t h).2.2.1, hUDef t⟩
   have a3 := holomorphic_of_corner_shift hT (fun t h => (r1 t h).2.1) hUDef
   have hBaseStep8 := a1 0 z0
   have w := fun T T' h h' => ((l.hPartitionInput g r _ T (m T h).2.1).2.1 T' h').2.1
   have hV' := ((((b.hBoundInput3 g r M c 𝒯 hg 𝔲 D).2.1 ⊤).2.1 V).1 hV).2
   refine ((aevalTower_aeval_scaled r 𝔲 D V hV _ hp).1 _ hBaseStep8.1 ((D.sep _ hp _ hBaseStep8.1).2 (mem_orbit_hull _ hBaseStep8))).2 (ju r 𝔲 D V Z U hV
     ⟨a3, fun t h => (a1 t h).1⟩ (hIterates hBaseStep8) (fun t h => ⟨hV' _ (r1 t h).1 (a1 t h), by rw [hUDef]; exact (r1 t h).2.2.2⟩) ?_
-      fun 𝔩 b1 b2 => transcendence_bound_add_finrank G hT.1 a3 (r2 _ h2) (U := eval_smul_of_homogeneous (𝔩 ⊓ specialHull 𝔲 (U 0)) (U 0)) fun Δ h => ?_)
+      fun 𝔩 b1 b2 => transcendence_bound_add_finrank G hT.1 a3 (r2 _ h2) (U := lieTangentSubspace (𝔩 ⊓ specialHull 𝔲 (U 0)) (U 0)) fun Δ h => ?_)
   · by_contra! h
     refine t2 (hTSpec _ _ (m _ hp).2.1 (fun t ht => ?_) t₀ t1)
     rw [← w _ _ hp hBaseStep8, ← h t ht, w _ _ (hT.2 t ht) (a1 t ht)]
@@ -556,7 +556,7 @@ theorem weight_compatible_statement_holds (level8 : ℕ) : torsionProductRelatio
   obtain ⟨b, hb⟩ := h3 n (by simp)
   have normExponent : ∀ (β : PreservesUpper g r M →₀ ℕ) (a : Fin m → Fin D.n), β + γ = ∑ l, D.α (a l) →
       (∏ j, MixedShimura2.co M T j ^ β j) * ∏ j, MixedShimura2.co M T j ^ γ j = ∏ l, D.θ T (a l) := fun β a h => by
-    simp only [AsympMonotone.θ, degree_le_of_bounded_shear, fun β : PreservesUpper g r M →₀ ℕ => Finsupp.prod_fintype β (fun k e => MixedShimura2.co M T k ^ e) fun _ => pow_zero _]
+    simp only [AsympMonotone.θ, monomialMap, fun β : PreservesUpper g r M →₀ ℕ => Finsupp.prod_fintype β (fun k e => MixedShimura2.co M T k ^ e) fun _ => pow_zero _]
     rw [Finset.prod_comm, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [← pow_add, Finset.prod_pow_eq_pow_sum, ← Finsupp.add_apply, h, Finsupp.coe_finsetSum, Finset.sum_apply]

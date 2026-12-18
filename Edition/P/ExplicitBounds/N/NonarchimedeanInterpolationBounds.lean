@@ -1,7 +1,16 @@
 /- Reading edition
-Studies polynomials with coefficients of absolute value at most one under a nonarchimedean
-absolute value, especially Lagrange-type numerators ∑ γ_b ∏_{a≠b}(X − z_a), and proves a
-lower bound on interpolation weights.
+For a nonarchimedean `AbsoluteValue w`, defines `HasIntegralCoefficients w p` as
+`∀ n, w (p.coeff n) ≤ 1` and `lagrangeNumerator z γ =
+∑ b, C (γ b) * ∏ a ∈ Finset.univ.erase b, (X - C (z a))`. Proves closure of
+`HasIntegralCoefficients` under multiplication and subtraction, integrality of
+`lagrangeNumerator` when every `Interpolation.coefficientVariation z γ i` has w-value at
+most one and after replacing `γ` by `weightedDifferenceProduct z γ U`, and
+`weight_lower_bound_holds : Interpolation.weightLowerBound`, whose proof establishes the
+upper bound `w (β a) < q` by contradiction.
+Warning: `val_sum_le_log_card` is the ultrametric sum bound, with no logarithm or
+cardinality. Warning: `scheme_sub_le_sum_pair` bounds by a supremum, not a sum, and
+involves no scheme. Warning: the `weightLowerBound` names assert a lower bound, but the
+proved statement is the upper bound above.
 -/
 
 import P.Vojta.R.RootVariationAndRigidityEstimates

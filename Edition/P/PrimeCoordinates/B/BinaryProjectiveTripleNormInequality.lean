@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes permutation invariance of support fiber limit norms and specializes the binary
-projective line to derive a squared norm inequality for ternary operations.
+Projective changes of coordinates preserve fibre limit norms. For p = 2 the line count
+in the projective plane gives a squared norm bound for the limit at ∞ on {0,1,∞}.
 -/
 
 module
@@ -102,8 +102,8 @@ theorem binary_triple_norm_sq_inequality (T : M.F → M.F → M.F → M.F)
       supportFiberLimit 2 (primeFieldProjectivePoints 2 K) (extendProjectiveFamily 2 y) ∞ = T (y (0 : ZMod 2)) (y (1 : ZMod 2)) (y ∞) := fun y => by
     obtain ⟨w, h₀, h₁, h, e⟩ := hT (y (0 : ZMod 2)) (y (1 : ZMod 2)) (y ∞)
     rw [e, binary_fiber_limit_eq_triple h₀ h₁ h]
-  let c : CellDecomposition M := ⟨0, 0, 0, box_zero 0, IsIntegerStep.topPath⟩
-  have count := importedPlaneHeightTheorem (p := 2) 0 c z ∞
+  let c : CellDecomposition M := ⟨0, 0, 0, box_zero 0, IsIntegerStep.zero_filtration⟩
+  have count := projectivePlane_line_norms_bound (p := 2) 0 c z ∞
   simp only [c, MetricCone.smul_zero2, box_zero, normOf_zero, ProjectiveFiltration.gradedJetSpace_of_zero _ _ _ c rfl, generic_fiber_projective_limit, norm_projective_limit_eq_fiber 2 _ _ ∞, binary_row_fiber_limit_eq_box,
     incidentLineFamily, three] at count
   simpa using count

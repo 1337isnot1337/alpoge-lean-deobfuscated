@@ -34,7 +34,7 @@ theorem inr_transpose_mul_inr [DecidableEq κ] : (inclRight ι κ).transpose * i
   ext k k'
   simp [Matrix.mul_apply, inclRight, Matrix.one_apply, Fintype.sum_sum_type, eq_comm]
 
-theorem reindex_eq_commutant (S : A.M.Sub (ι ⊕ κ)) : nsmul_eq_zero_of_mem_kernel (projLeft ι κ) S = commutant_bound_of_pow_sub (inclRight ι κ) (flat S) := by
+theorem reindex_eq_commutant (S : A.M.Sub (ι ⊕ κ)) : infKer (projLeft ι κ) S = mapIntMatrix (inclRight ι κ) (flat S) := by
   ext x
   simp only [Submodule.mem_inf, SubmoduleModel.Sub.mem_comap2, Submodule.mem_bot, SubmoduleModel.Sub.mem_map2, arithmeticAction_fstProjection,
     arithmeticAction_sndInclusion]
@@ -46,24 +46,24 @@ theorem reindex_eq_commutant (S : A.M.Sub (ι ⊕ κ)) : nsmul_eq_zero_of_mem_ke
   · rintro ⟨z, hz, rfl⟩
     exact ⟨hz, (Submodule.mem_bot ℚ).2 (by rw [arithmeticAction_fstProjection]; rfl)⟩
 
-theorem map_inr_injective {T T' : A.M.Sub κ} (h : commutant_bound_of_pow_sub (inclRight ι κ) T = commutant_bound_of_pow_sub (inclRight ι κ) T') :
+theorem map_inr_injective {T T' : A.M.Sub κ} (h : mapIntMatrix (inclRight ι κ) T = mapIntMatrix (inclRight ι κ) T') :
     T = T' := by
   classical
-  have key (T : A.M.Sub κ) : commutant_bound_of_pow_sub (inclRight ι κ).transpose (commutant_bound_of_pow_sub (inclRight ι κ) T) = T := by
-    rw [intMap_intMap, inr_transpose_mul_inr, commutant_bound_of_pow_sub, castMatrix_one, SubmoduleModel.Sub.map_one2]
+  have key (T : A.M.Sub κ) : mapIntMatrix (inclRight ι κ).transpose (mapIntMatrix (inclRight ι κ) T) = T := by
+    rw [intMap_intMap, inr_transpose_mul_inr, mapIntMatrix, castMatrix_one, SubmoduleModel.Sub.map_one2]
   rw [← key T, h, key]
 
 theorem dim_eq_projection_add_flat (S : A.M.Sub (ι ⊕ κ)) :
     FiniteRankModel.size2 S = FiniteRankModel.size2 (sharp_inequalities_and_all_degrees S) + FiniteRankModel.size2 (flat S) := by
   classical
   rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (projLeft ι κ)) S]
-  change _ + FiniteRankModel.size2 (nsmul_eq_zero_of_mem_kernel (projLeft ι κ) S) = _
-  rw [reindex_eq_commutant, commutant_bound_of_pow_sub, dim_map_eq_of_left_inv (s := intMatrixCast ℚ (inclRight ι κ).transpose)
+  change _ + FiniteRankModel.size2 (infKer (projLeft ι κ) S) = _
+  rw [reindex_eq_commutant, mapIntMatrix, dim_map_eq_of_left_inv (s := intMatrixCast ℚ (inclRight ι κ).transpose)
     (by rw [← castMatrix_mul, inr_transpose_mul_inr, castMatrix_one])]
 
 theorem kernel_map_eq_map_kernel_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    nsmul_eq_zero_of_mem_kernel s (commutant_bound_of_pow_sub t S) = commutant_bound_of_pow_sub t (nsmul_eq_zero_of_mem_kernel (s * t) S) := by
-  dsimp only [nsmul_eq_zero_of_mem_kernel, commutant_bound_of_pow_sub]
+    infKer s (mapIntMatrix t S) = mapIntMatrix t (infKer (s * t) S) := by
+  dsimp only [infKer, mapIntMatrix]
   rw [castMatrix_mul, ← SubmoduleModel.Sub.comap_comap2, SubmoduleModel.Sub.map_inf_comap]
 
 section BlockMatrices
@@ -71,24 +71,24 @@ variable {p : Matrix (ι ⊕ κ') (ι ⊕ κ) ℤ} {q : Matrix κ' κ ℤ}
   (h₁ : projLeft ι κ' * p = projLeft ι κ) (h₂ : p * inclRight ι κ = inclRight ι κ' * q) (S : A.M.Sub (ι ⊕ κ))
 include h₁
 
-theorem projection_map_eq : sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub p S) = sharp_inequalities_and_all_degrees S := by
-  show commutant_bound_of_pow_sub _ (commutant_bound_of_pow_sub p S) = commutant_bound_of_pow_sub _ S
+theorem projection_map_eq : sharp_inequalities_and_all_degrees (mapIntMatrix p S) = sharp_inequalities_and_all_degrees S := by
+  show mapIntMatrix _ (mapIntMatrix p S) = mapIntMatrix _ S
   rw [intMap_intMap, h₁]
 
 include h₂
 
-theorem flat_map_eq_map_flat : flat (commutant_bound_of_pow_sub p S) = commutant_bound_of_pow_sub q (flat S) := by
+theorem flat_map_eq_map_flat : flat (mapIntMatrix p S) = mapIntMatrix q (flat S) := by
   apply map_inr_injective (ι := ι)
   rw [← reindex_eq_commutant, kernel_map_eq_map_kernel_mul, h₁, reindex_eq_commutant, intMap_intMap, h₂, intMap_intMap]
 
 theorem dim_drop_eq_flat_dim_drop :
-    FiniteRankModel.size2 S - FiniteRankModel.size2 (commutant_bound_of_pow_sub p S) = FiniteRankModel.size2 (flat S) - FiniteRankModel.size2 (commutant_bound_of_pow_sub q (flat S)) := by
-  rw [dim_eq_projection_add_flat S, dim_eq_projection_add_flat (commutant_bound_of_pow_sub p S), projection_map_eq h₁, flat_map_eq_map_flat h₁ h₂]
+    FiniteRankModel.size2 S - FiniteRankModel.size2 (mapIntMatrix p S) = FiniteRankModel.size2 (flat S) - FiniteRankModel.size2 (mapIntMatrix q (flat S)) := by
+  rw [dim_eq_projection_add_flat S, dim_eq_projection_add_flat (mapIntMatrix p S), projection_map_eq h₁, flat_map_eq_map_flat h₁ h₂]
   ring
 
 theorem local_defect_block_le (ℓ : Nat.Primes) :
     A.localMapDefect ℓ (projLeft ι κ) S + A.localMapDefect ℓ q (flat S) ≤
-      A.localMapDefect ℓ (projLeft ι κ') (commutant_bound_of_pow_sub p S) + A.localMapDefect ℓ p S := by
+      A.localMapDefect ℓ (projLeft ι κ') (mapIntMatrix p S) + A.localMapDefect ℓ p S := by
   classical
   have e := extendedLocalDefect_mul_add_rel ℓ (projLeft ι κ') p S
   rw [h₁] at e
@@ -100,7 +100,7 @@ theorem local_defect_block_le (ℓ : Nat.Primes) :
   rfl
 
 theorem global_defect_block_le :
-    A.globalMapDefect (projLeft ι κ) S + A.globalMapDefect q (flat S) ≤ A.globalMapDefect (projLeft ι κ') (commutant_bound_of_pow_sub p S) + A.globalMapDefect p S := by
+    A.globalMapDefect (projLeft ι κ) S + A.globalMapDefect q (flat S) ≤ A.globalMapDefect (projLeft ι κ') (mapIntMatrix p S) + A.globalMapDefect p S := by
   exact tsum_log_weighted_add_le fun ℓ => local_defect_block_le h₁ h₂ S ℓ
 
 end BlockMatrices
@@ -161,7 +161,7 @@ theorem of_flat_and_projection {T : A.M.Sub κ} {a' : κ → ℝ} {c' : κ → �
       convert key using 1; rw [hn, dim_drop_eq_flat_dim_drop h₁ h₂ S]; simp only [Sum.elim_inr]; ring⟩
     calc _ = (A.globalMapDefect (projLeft ι _) S + A.globalMapDefect (eliminationMatrix e v) (flat S)) + (X' + X) := by ring
       _ ≤ _ := add_le_add (global_defect_block_le h₁ h₂ S) le_rfl
-      _ = _ + (X' + A.globalMapDefect (projLeft ι _) (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv2 ι e) (Sum.elim 0 v)) S) + X) := by
+      _ = _ + (X' + A.globalMapDefect (projLeft ι _) (mapIntMatrix (eliminationMatrix (optionSumEquiv2 ι e) (Sum.elim 0 v)) S) + X) := by
         ring
       _ ≤ _ := add_le_add le_rfl hX
 

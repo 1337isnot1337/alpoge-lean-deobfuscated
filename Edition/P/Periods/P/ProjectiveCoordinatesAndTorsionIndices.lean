@@ -95,19 +95,19 @@ theorem action_eq_iff_proportional {σ : Γ} {a b : V (Fin g)} : Y.action σ (Y.
     rw [mul_assoc, eq_inv_mul_iff_mul_eq₀ t₀]
     exact (ht i).symm.trans (hc i)⟩)
 
-noncomputable def certificatePoint (l : CertificatePoint g k) : V (Fin g) := (16 : ℝ)⁻¹ • torsion_of_smooth_case (certificateDenominator g k) (hBetaLe5.up l)
+noncomputable def certificatePoint (l : CertificatePoint g k) : V (Fin g) := (16 : ℝ)⁻¹ • scaledShiftPoint (certificateDenominator g k) (PiIExponential.up l)
 
 theorem RealizesCertificateValues.coord10 {e : AbelianVarietyGalois.AlgNumbers →+* ℂ} {c : ThetaCertificate g k m} (h : Y.RealizesCertificateValues e c) (l i) :
     Y.coord10 (certificatePoint l) i = e (c.value i l) :=
   (congrArg (Y.ψ i) (nsmul_inv_cast_smul (n := 16) (by decide) _)).trans (h i l)
 
 theorem cover_certificate_point_of_congr (k₀ : k ≠ 0) (hq : q ∣ k) {l : CertificatePoint g k} {x t}
-    (h : hBetaLe5.up l = x + (16 * k * certificateDenominator g k) • t) :
+    (h : PiIExponential.up l = x + (16 * k * certificateDenominator g k) • t) :
     Y.cover.map (certificatePoint l) = Y.cover.map (((16 * certificateDenominator g k : ℕ) : ℝ)⁻¹ • localShiftPoint x) := by
   obtain ⟨r, rfl⟩ := hq
   have M₀ : (certificateDenominator g (q * r) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (certificate_denominator_ne_zero k₀)
   have e : certificatePoint l = ((16 * certificateDenominator g (q * r) : ℕ) : ℝ)⁻¹ • localShiftPoint x + r • q • localShiftPoint t := by
-    rw [certificatePoint, torsion_of_smooth_case, h, hBetaLe5.latticePoint_add, show localShiftPoint (_ • t) = _ • localShiftPoint t from map_nsmul (latticeHom g) _ _]
+    rw [certificatePoint, scaledShiftPoint, h, PiIExponential.latticePoint_add, show localShiftPoint (_ • t) = _ • localShiftPoint t from map_nsmul (latticeHom g) _ _]
     push_cast
     match_scalars <;> field_simp
   rw [e, map_add, map_nsmul, Y.cover.exponent, smul_zero, add_zero]
@@ -118,9 +118,9 @@ theorem exists_certificate_index_of_torsion (k₀ : k ≠ 0) (hq : q ∣ k) {P :
   have := NeZero.mk (show 16 * k * certificateDenominator g k ≠ 0 by positivity)
   obtain ⟨a, rfl⟩ := Y.cover.surjective P
   obtain ⟨x, hx⟩ := Y.cover.integral _ ((map_nsmul _ _ a).trans h)
-  obtain ⟨l, hl⟩ := hBetaLe5.reduce2 (m := 16 * k * certificateDenominator g k) x
+  obtain ⟨l, hl⟩ := PiIExponential.reduce2 (m := 16 * k * certificateDenominator g k) x
   obtain ⟨t, ht⟩ := hl 0
-  rw [show hBetaLe5.up (0 : CertificatePoint g k) = 0 from rfl, zero_add, zero_add, natCast_zsmul] at ht
+  rw [show PiIExponential.up (0 : CertificatePoint g k) = 0 from rfl, zero_add, zero_add, natCast_zsmul] at ht
   refine ⟨l, (cover_certificate_point_of_congr k₀ hq (x := x) (t := -t) (by rw [ht, smul_neg, add_neg_cancel_right])).trans ?_⟩
   rw [← hx, ← Nat.cast_smul_eq_nsmul ℝ, inv_smul_smul₀ (Nat.cast_ne_zero.2 (by positivity))]
 

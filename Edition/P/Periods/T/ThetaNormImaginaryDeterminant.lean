@@ -18,11 +18,11 @@ variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 private theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_theta_norm_eq_scaled {W : Matrix (Fin g) (Fin g) ℂ} {T : ShiftCompatibleCorrespondence (Fin g)} {κ : ℂ}
     (hT : T.IsThetaTransformation Ω W κ) (h : CellAssignment Ω) (hM : M ≠ 0) (h₂ : Even M) (b : LayeredIndex (Fin g) M) :
     ∃ a : LayeredIndex (Fin g) M, ‖thetaChar Ω (point2 a)‖ = ‖κ‖ * ‖thetaChar W (point2 b)‖ := by
-  have h1 : CongruentModLattice 2 (point2 b - torsion_of_smooth_case 2 T.cellsFromWires) (point2 b) := CongruentModLattice.symm ⟨T.cellsFromWires, sub_sub_cancel _ _⟩
+  have h1 : CongruentModLattice 2 (point2 b - scaledShiftPoint 2 T.cellsFromWires) (point2 b) := CongruentModLattice.symm ⟨T.cellsFromWires, sub_sub_cancel _ _⟩
   obtain ⟨l, hl⟩ := reduces_to_zero_iff.1 ((h1.of_level_two_of_even h₂ hM).trans (by simpa using add_torsion_point_reduces_to 0 b))
   obtain ⟨l', hl'⟩ := T.forwardMap l
-  have h2 : CongruentModLattice M (T.map.symm (point2 b - torsion_of_smooth_case 2 T.cellsFromWires)) 0 :=
-    reduces_to_zero_iff.2 ⟨l', by rw [hl, torsion_of_smooth_case, torsion_of_smooth_case, map_smul, hl']⟩
+  have h2 : CongruentModLattice M (T.map.symm (point2 b - scaledShiftPoint 2 T.cellsFromWires)) 0 :=
+    reduces_to_zero_iff.2 ⟨l', by rw [hl, scaledShiftPoint, scaledShiftPoint, map_smul, hl']⟩
   obtain ⟨a, ha⟩ := h2.exists_point_of_nested_bound hM
   obtain ⟨η, hη, -, e⟩ := ha.exists_unit_phase_mul_jets theta_first_jet_translation_law
   have e' := congrArg norm (e Ω h none)

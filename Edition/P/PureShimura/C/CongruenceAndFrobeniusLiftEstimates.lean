@@ -8,10 +8,10 @@ import P.PureShimura.Q.QuasiperiodicLiftTransportLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits MvPolynomial
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
 open Ideal (mem_span_singleton)
 open Ideal.Quotient (mk mk_surjective)
 variable {p m : ℕ} {R A B W O κ' : Type} [CommRing R] [CommRing A] [CommRing B] [CommRing W] [CommRing O]
@@ -164,4 +164,4 @@ theorem toj (w : boundedFiberWitnesses) (auxInput5 : ThetaTruncationEstimates) (
   exact ⟨J, φ₀, I, T, _, ψ, i, z, l, t2 ▸ (n₀.pull h1).pull t1, r1, by rw [t2, ← RingHom.comp_assoc _ π', r2]; rfl,
     by rw [h1.comp_j_eq, ← t1.comp_j_eq, r2]; rfl⟩
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

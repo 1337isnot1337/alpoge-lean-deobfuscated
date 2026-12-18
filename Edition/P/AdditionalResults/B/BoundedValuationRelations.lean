@@ -38,7 +38,7 @@ theorem StructuralData.exists_dominating_embedding (F : StructuralData g y w) {�
   have : Nat.card (Option σ) ≤ T 0 K := le_tower3 0 (by rw [Nat.card_eq_fintype_card]; omega)
   refine boostedConfig 8 0 ?_
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow
-theorem StructuralData.normalize_with_positions (F : StructuralData g y w) (n : ℕ) : ∀ (k : ℕ) (σ : Type) [Fintype σ] (p : σ → MvPolynomial κ ℤ), card σ = n → n ≤ g → 3 * g + 5 ≤ k →
+theorem StructuralData.exists_bounded_aeval_zero_constantCoeff_ne_zero (F : StructuralData g y w) (n : ℕ) : ∀ (k : ℕ) (σ : Type) [Fintype σ] (p : σ → MvPolynomial κ ℤ), card σ = n → n ≤ g → 3 * g + 5 ≤ k →
     (∀ i, Bounded2 k (p i) ∧ constantCoeff (p i) = 0) → (ExistsCoordValuationGeOne fun i => aeval w (p i)) →
     ∃ R : MvPolynomial κ ℤ, Bounded2 (T 8 (k ^ (8 * (3 * g + 2) ^ 3 + 1) ^ n)) R ∧ aeval w R = 0 ∧ constantCoeff R ≠ 0 := by
   classical
@@ -69,7 +69,7 @@ theorem StructuralData.normalize_with_positions (F : StructuralData g y w) (n : 
 theorem valuationIntegralRelation_holds : ValuationIntegralRelation := by
   intro L τ κ _ _ _ _ g y w F f
   have := F.2.1
-  obtain ⟨R, b, r⟩ := F.normalize_with_positions _ (3 * g + 5) κ X rfl (by omega) le_rfl (fun i => ⟨bounded_mono183 (bounded_X7 i), by simp⟩) (by simp only [aeval_X]; exact f)
+  obtain ⟨R, b, r⟩ := F.exists_bounded_aeval_zero_constantCoeff_ne_zero _ (3 * g + 5) κ X rfl (by omega) le_rfl (fun i => ⟨bounded_mono183 (bounded_X7 i), by simp⟩) (by simp only [aeval_X]; exact f)
   refine ⟨R, bounded_mono183 b (le_T_of_le_T (T_comp_le (k := 10) (x := g) ?_)), r⟩
   have x : ∀ {j}, Le j (T 0 g) g := .pairSub (self_le_T 0 g)
   exact boostedConfig 10 0 (.pow (.add (.mul .discriminant_estimates_le_bound x) .discriminant_estimates_le_bound) (.pow (.add (.mul .discriminant_estimates_le_bound (.pow (.add (.mul .discriminant_estimates_le_bound x) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound)) .discriminant_estimates_le_bound) (.pairSub (le_tower3 0))))

@@ -16,7 +16,7 @@ import P.Arithmetic.L.LiftedRuleRealizationCriteriaPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 structure InfiniteDepthScalingLaws : Prop where
@@ -31,7 +31,7 @@ structure InfiniteDepthScalingLaws : Prop where
   exact : IsAdmissibleZeta.SegmentOutputs
   cmFieldPropertiesProof : LiftedConstraints.ruleExpressionListBounds
 
-def sizeGridBounds : Prop := ∀ (n b C Q : ℕ) (c₀ J t : ℝ), ContainsSpecialLinear2 n b C c₀ J t → 100 ≤ Q → n ≤ Q → (Q : ℝ) ^ 200 ≤ t →
+def sizeGridBounds : Prop := ∀ (n b C Q : ℕ) (c₀ J t : ℝ), LargeParameterBounds n b C c₀ J t → 100 ≤ Q → n ≤ Q → (Q : ℝ) ^ 200 ≤ t →
   (∀ z ∈ sizeGrid J t Q, t ^ 2 ≤ z ∧ z ≤ 2 * J) ∧ 100 * (n : ℝ) * (sizeGrid J t Q).card ≤ t ^ 3
 def auxiliaryThresholdBounds : Prop := ∀ (n m : ℕ) (J : ℝ), n ≤ m → (importedAuxiliaryConstant m : ℝ) ≤ J →
   (LatticeExpr 2000 n : ℝ) ≤ J ∧ ((100 * m ^ 3 : ℕ) : ℝ) ^ 200 ≤ Real.log J ∧ (100 * m ^ 3) ^ 12 ≤ importedAuxiliaryConstant m
@@ -93,7 +93,7 @@ def liouvilleChainImplication : Prop := InfiniteDepthScalingLaws → ExpressionA
 def ParameterChoiceReduction : Prop := InfiniteDepthScalingLaws → sizeGridBounds
 def auxiliaryThresholdReduction : Prop := InfiniteDepthScalingLaws → auxiliaryThresholdBounds
 
-structure AuxiliaryParameterEstimates : Prop where
+structure ScalingReductionSteps : Prop where
   frameReduction2 : SizeParameterReduction
   stepTwo : frameNumericsReduction
   stepThree : boundedRepresentationReduction

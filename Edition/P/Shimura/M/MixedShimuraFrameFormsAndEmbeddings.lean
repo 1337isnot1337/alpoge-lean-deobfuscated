@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open Matrix Complex PureShimura2 Filter Topology MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 section
@@ -40,13 +40,13 @@ structure CoordinateRankEmbedding {g : ℕ} (r : ℕ) (B : MixedDatum g) (𝔲 :
     {v | ∀ j, v j ∈ inducedMap D.L D.w ℚ 1} Set.univ
   localShiftPoint : ∀ s ∈ inducedMap D.L D.w ℚ 2, (∀ i j, (2 * ρ s i j).den = 1) → ∀ i, (s i).den = 1
 variable {D μ₀} {g r : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
-def CoordinateRankEmbedding.hLabelCoord (U : ShiftedBaseIndex n) : B.L r := (LieSubalgebra.lieSpan ℚ _ (e.ρ '' U),
+def CoordinateRankEmbedding.hLabelCoord (U : RationalSubspace n) : B.L r := (LieSubalgebra.lieSpan ℚ _ (e.ρ '' U),
   Submodule.span ℚ {z | ∃ x ∈ U, ∃ a, B.ρ a = MixedShimura2.castBlock (e.ρ x) ∧ z = LinearGroup.prob B.e a (e.α *ᵥ x)})
 def CoordinateRankEmbedding.IsLevelCompatible (M : ℕ) (Γ : Subgroup (IntGL n)) : Prop := IsArithmeticSubgroup D μ₀ Γ ∧
   (∀ γ ∈ Γ, ∃ β ∈ MixedShimura2.degree_closure_realization g r M, ∃ δ ∈ B.D.level2 M, e.α * γ.1.map Int.cast = δ.1.map Int.cast * e.α ∧
     ∀ x, e.ρ (γ.1.map Int.cast *ᵥ x) * Siegel2.intToRat β.1 = Siegel2.intToRat β.1 * e.ρ x) ∧
-  ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, (e.σ μ' ∈ relfinrank_bounds_of_orbit_card M {e.σ μ} ↔ Eqv D.trivialValue2 Γ μ μ') ∧
-    (e.σ μ' ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) (e.σ μ)) ↔ Eqv D Γ μ μ')
+  ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, (e.σ μ' ∈ levelOrbit M {e.σ μ} ↔ Eqv D.trivialValue2 Γ μ μ') ∧
+    (e.σ μ' ∈ levelOrbit M (pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) (e.σ μ)) ↔ Eqv D Γ μ μ')
 end
 def forAllPeriodPoints (Q : ∀ (n : ℕ), ActionCompatibilityData n → Vec2 n ℂ → Prop) : Prop := ∀ n D μ₀, μ₀ ∈ periodPoints2 D → Q n D μ₀
 def forAllCoordinateEmbeddings (Q : ∀ (n : ℕ) (D : ActionCompatibilityData n) (μ₀ : Vec2 n ℂ) (g r : ℕ) (B : MixedDatum g) (𝔲 : MixedShimura2.Sub r), CoordinateRankEmbedding D μ₀ r B 𝔲 → Prop) : Prop :=
@@ -59,10 +59,10 @@ def existsWeightZeroQuotient : Prop := ∀ n (D : ActionCompatibilityData n) J�
   ∀ J ∈ connectedComponentIn {J | IsHodgeGenerator D J} J₀, ∀ z ∈ inducedMap D.L D.w ℚ 0, α *ᵥ z = 0 → countable_algebraicClosure_rat z ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ (J - J₀) = 0
 def coordinateEmbeddingExists : Prop := forAllPeriodPoints fun _ D μ₀ => ∃ g r, ∃ (B : MixedDatum g), ∃ 𝔲, Nonempty (CoordinateRankEmbedding D μ₀ r B 𝔲)
 def embeddingDomainCorrespondence : Prop := forAllCoordinateEmbeddings fun _ D μ₀ g _ _ 𝔲 e => hFinMod (e.hLabelCoord ⊤) (e.σ μ₀) = complexDimension2 D μ₀ ∧ Module.finrank ℚ 𝔲 = Module.finrank ℚ D.u ∧
-  (∀ U : ShiftedBaseIndex _, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → ∀ μ ∈ domain2 D μ₀ U, IsAdmissibleExtension (e.hLabelCoord U) (e.σ μ) ∧
-    (D.u ≤ U → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ (e.hLabelCoord U).1) ∧ scheme_bound_of_auxiliary_inputs (e.hLabelCoord U) (e.σ μ) = e.σ '' domain2 D μ₀ U) ∧
-  ∀ l, ∀ μ ∈ hermitianDomain2 D μ₀, IsAdmissibleExtension l (e.σ μ) → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → ∃ U : ShiftedBaseIndex _, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) ∧ D.u ≤ U ∧
-    domain2 D μ₀ U = {μ' ∈ hermitianDomain2 D μ₀ | e.σ μ' ∈ scheme_bound_of_auxiliary_inputs l (e.σ μ)}
+  (∀ U : RationalSubspace _, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → ∀ μ ∈ domain2 D μ₀ U, IsAdmissibleExtension (e.hLabelCoord U) (e.σ μ) ∧
+    (D.u ≤ U → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ (e.hLabelCoord U).1) ∧ pairedLocus (e.hLabelCoord U) (e.σ μ) = e.σ '' domain2 D μ₀ U) ∧
+  ∀ l, ∀ μ ∈ hermitianDomain2 D μ₀, IsAdmissibleExtension l (e.σ μ) → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → ∃ U : RationalSubspace _, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) ∧ D.u ≤ U ∧
+    domain2 D μ₀ U = {μ' ∈ hermitianDomain2 D μ₀ | e.σ μ' ∈ pairedLocus l (e.σ μ)}
 def convexFrameParametrization : Prop := forAllPeriodPoints fun n D μ₀ => ∃ (B₀ A : Matrix (Fin n) (Fin (complexDimension2 D μ₀)) ℂ) (Ω : Set (Vec2 (complexDimension2 D μ₀) ℂ)) (Φ : Vec2 (complexDimension2 D μ₀) ℂ → Vec2 n ℂ),
   IsOpen Ω ∧ Convex ℝ Ω ∧ Set.BijOn Φ Ω (hermitianDomain2 D μ₀) ∧ AnalyticOnNhd ℝ Φ Ω ∧ Φ 0 = μ₀ ∧ ad D.L ℂ μ₀ * A = -A ∧ Aᵀ * B₀ = 1 ∧
   (∀ w ∈ Ω, IsAdaptedFrame2 D μ₀ (Φ w) ((e2 D (-(A *ᵥ w)))ᵀ * B₀ :)) ∧ ∀ μ μ' F, IsAdaptedFrame2 D μ₀ μ F → IsAdaptedFrame2 D μ₀ μ' F → μ = μ'
@@ -75,7 +75,7 @@ def domainAutomorphismProperties : Prop := forAllPeriodPoints fun n D μ₀ => (
 def formClosureAndSeparation : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ Γ, IsArithmeticSubgroup D μ₀ Γ →
   (∀ W, Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (forms2 D μ₀ Γ) W ↔ Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (polynomialGrowthFunctions D μ₀) W ∧ MixedShimura2.hull2 (Eqv D Γ) W = W) ∧
   ∀ μ ∈ hermitianDomain2 D μ₀, ∀ T ⊆ hermitianDomain2 D μ₀, T.Finite → μ ∉ MixedShimura2.hull2 (Eqv D Γ) T → ∃ F ∈ forms2 D μ₀ Γ, F μ ≠ 0 ∧ ∀ t ∈ T, F t = 0
-def compatibleLevelsExist : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ _ _ e => Siegel2.FrobeniusData fun M => ∃ Γ, e.IsLevelCompatible M Γ
+def compatibleLevelsExist : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ _ _ e => Siegel2.EventuallyOnPositiveMultiples fun M => ∃ Γ, e.IsLevelCompatible M Γ
 def CoordinateClosedImpliesGrowthClosed : Prop := ForAllEmbeddedDomainCoordinates fun _ D μ₀ _ _ Θ _ => ∀ W, Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (coordForm Θ) W → Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (polynomialGrowthFunctions D μ₀) W
 def invariantCoordinateExtension : Prop := ∀ (G : FunctionalTranscendence.ActionDatum) (m : Type) [Fintype m] (U : FunctionalTranscendence.Uniform2 G m) P (Λ : Subgroup (FunctionalTranscendence.SubFamily G)) (φ : FunctionalTranscendence.Point3 G → ℂ), FunctionalTranscendence.IsDefiningPrime U P →
   IsPreconnected U.Ω → Λ ≤ U.Γ → (Λ.subgroupOf U.Γ).FiniteIndex → AnalyticOnNhd ℂ φ U.Ω →

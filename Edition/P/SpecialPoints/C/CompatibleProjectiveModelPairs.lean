@@ -63,13 +63,13 @@ theorem model_pair_mono {n M R R' : ℕ} {L : LieLattice2 n} {J Λ} (h : Pair L 
   let ⟨r, r', Θ, θ, g, ζ, Z, a, b, c, d⟩ := h; ⟨r, r', Θ, θ, g, ζ, Z, a, projective_model_mono b l, congruence_model_iff_imported_model.1 (projective_model_mono (congruence_model_iff_imported_model.2 c) l), d⟩
 section
 variable {D : Datum2} {M k r j N m c : ℕ} {θ : Vec2 D.n ℝ → Fin r → ℂ} {𝒯 : Finset (Finset (Fin r))} {Γ : Subgroup (IntGL D.n)}
-theorem triv (z : ContainsSpecialLinear2 c) : ApproximableFamily D M (k * j) (fun _ (_ : Fin 1) => (Fin.elim0 : Fin 0 → ℂ)) (D.level2 M) 0 ∧
+theorem triv (z : ScaleAtLeast65536 c) : ApproximableFamily D M (k * j) (fun _ (_ : Fin 1) => (Fin.elim0 : Fin 0 → ℂ)) (D.level2 M) 0 ∧
     productCoeff c (X (.inr none) : MvPolynomial (Fin r ⊕ Option (Fin 0)) ℂ) ∧ Corresponds (X (.inr none)) D (fun _ (_ : Fin 1) => (Fin.elim0 : Fin 0 → ℂ)) θ j :=
   ⟨⟨⟨fun _ a => a.elim0, fun _ _ => ⟨1, fun _ _ _ => Subsingleton.elim _ _⟩⟩, fun _ _ => Function.injective_of_subsingleton _, le_rfl,
     fun _ h => iff_of_true h fun _ _ => Subsingleton.elim _ _, fun _ => ⟨1, one_mem _, fun _ _ => Subsingleton.elim _ _⟩⟩,
     ⟨(totalDegree_X _).trans_le (le_trans (by decide) z), fun μ => bounded_polynomial_root_of_idempotent z (by rw [coeff_X']; split_ifs <;> simp)⟩,
     fun _ _ _ _ _ _ => by simp [ThetaEval.ev], 0, fun _ _ => (norm_eq_zero.2 (Subsingleton.elim _ _)).trans_le (zero_mul _).ge⟩
-theorem exists_bounded_augmented_index (z : ContainsSpecialLinear2 c) (l : r + j + m ≤ c) (l' : k ≤ c) :
+theorem exists_bounded_augmented_index (z : ScaleAtLeast65536 c) (l : r + j + m ≤ c) (l' : k ≤ c) :
     ∃ n, k * (j + 1) + n ≤ A 1 c ∧ Nonempty (Fin n ≃ {p : Fin r // {p} ∈ 𝒯} × (Fin r ⊕ Fin m)) := by
   have : levelPowerOperator (hFrame7 z) r 0 := ⟨show r ≤ c by omega⟩
   have : levelPowerOperator (hFrame7 z) j 0 := ⟨show j ≤ c by omega⟩
@@ -78,9 +78,9 @@ theorem exists_bounded_augmented_index (z : ContainsSpecialLinear2 c) (l : r + j
   exact ⟨Fintype.card ({p : Fin r // {p} ∈ 𝒯} × (Fin r ⊕ Fin m)), le_ack_six_of_scale_bound z _, ⟨(Fintype.equivFin _).symm⟩⟩
 variable (M0 : 0 < M) (hCubeMul : 3 ∣ M) (B : D.Base M θ 𝒯) (wt : HasLocalProductExpansion.LaurentPoly D M θ k)
 include M0 hCubeMul B wt
-theorem eq_zero_of_zsmul_eq_zero (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) (one : ∀ T ∈ 𝒯, T.card = 1) (le : D.level2 M ≤ D.level2 1) (hJCastNonneg : 0 < j) (z : ContainsSpecialLinear2 c)
+theorem eq_zero_of_zsmul_eq_zero (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) (one : ∀ T ∈ 𝒯, T.card = 1) (le : D.level2 M ≤ D.level2 1) (hjPos : 0 < j) (z : ScaleAtLeast65536 c)
     (l : r + j + m ≤ c) (l' : k ≤ c) (redMap : coeffBound2 c (· ∈ natSmulCancels D.X θ)) {u : _ → Fin N → Fin m → ℂ} {q Φ} (p : productCoeff c Φ)
-    (c1 : ApproximableFamily D M (k * j) u Γ q) (valuation_condition_algebraic_iff : Corresponds Φ D u θ j) : Pair D.L D.y₀ Γ M (A 20 (A 1 c)) := by
+    (c1 : ApproximableFamily D M (k * j) u Γ q) (hCorresp : Corresponds Φ D u θ j) : Pair D.L D.y₀ Γ M (A 20 (A 1 c)) := by
   obtain ⟨c2, p2, hTriv⟩ := triv (D := D) (M := M) (k := k) (j := j) (θ := θ) z
   have hBigA : 65536 ≤ A 1 c := Nat.le_trans z (lA2 c)
   obtain ⟨ζ, hFinMod⟩ := hFinMod (A 1 c) hBigA
@@ -88,30 +88,30 @@ theorem eq_zero_of_zsmul_eq_zero (hFlatRep : AugmentedCoordinateModelBound) (re 
   obtain ⟨n₁, l₁, ⟨e₁⟩⟩ := exists_bounded_augmented_index (𝒯 := 𝒯) z l l'
   obtain ⟨n₂, l₂, ⟨e₂⟩⟩ := exists_bounded_augmented_index (𝒯 := 𝒯) (j := j) (m := 0) z (by omega) l'
   obtain ⟨Θ, hThetaSpec, hThetaProp⟩ := @hFinMod D Γ (c1.2.2.1.trans le) (k * (j + 1)) _ (_) (fun y => augmentedCoords 𝒯 j (θ y) (u y q)) n₁ e₁ hDegPos l₁
-    (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one j N m u Γ q Φ c hJCastNonneg z l redMap p c1 valuation_condition_algebraic_iff)
-    (re D M k r θ 𝒯 M0 hCubeMul B wt one j N m u Γ q hJCastNonneg c1)
+    (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one j N m u Γ q Φ c hjPos z l redMap p c1 hCorresp)
+    (re D M k r θ 𝒯 M0 hCubeMul B wt one j N m u Γ q hjPos c1)
   obtain ⟨θ', hTheta2Spec, hTheta2Prop⟩ := @hFinMod D (D.level2 M) le (k * (j + 1)) _ (_) (fun y => augmentedCoords 𝒯 j (θ y) Fin.elim0) n₂ e₂ hDegPos l₂
-    (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one j 1 0 (fun _ _ => Fin.elim0) _ 0 _ c hJCastNonneg z (by omega) redMap p2 c2 hTriv)
-    (re D M k r θ 𝒯 M0 hCubeMul B wt one j 1 0 (fun _ _ => Fin.elim0) _ 0 hJCastNonneg c2)
+    (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one j 1 0 (fun _ _ => Fin.elim0) _ 0 _ c hjPos z (by omega) redMap p2 c2 hTriv)
+    (re D M k r θ 𝒯 M0 hCubeMul B wt one j 1 0 (fun _ _ => Fin.elim0) _ 0 hjPos c2)
   refine ⟨n₂, n₁, Θ, θ', e₁.symm ∘ Prod.map id (Sum.map id Fin.elim0) ∘ e₂, ζ, _, e₁.symm.injective.comp ((Function.injective_id.prodMap
     (Function.injective_id.sumMap (Function.injective_of_subsingleton _))).comp e₂.injective), hThetaSpec, congruence_model_iff_imported_model.1 hTheta2Spec,
     fun y u => ⟨hThetaProp y u, (hTheta2Prop y u).trans (congrArg _ (funext fun x => funext fun i => ?_))⟩⟩
   simp only [Function.comp, Equiv.apply_symm_apply]
   obtain ⟨p, a | a⟩ := e₂ i
   exacts [rfl, a.elim0]
-theorem cast_val_of_dvd (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFamilyOfSeparatingForms) {F : ℕ → ℕ} {R R' : ℕ} (Q : hBetaLe5.BoundedFormData F D R) (h : R ≤ R') (v : hPowDiv2.GradingRep D Γ R') (le : Γ ≤ D.level2 M)
-    (i0 : Γ.relIndex (D.level2 M) ≠ 0) (z : ContainsSpecialLinear2 c) (l₁ : D.n ≤ c) (l₂ : r ≤ c) (l₃ : k ≤ c) (l₄ : A 1 c ≤ j) :
-    ∃ m ≤ F R' * (k * j + 1) ^ W.expTwoPiIDeriv D, ∃ (u : _ → Fin (Γ.relIndex (D.level2 M)) → Fin m → ℂ), ∃ o, ApproximableFamily D M (k * j) u Γ o :=
+theorem cast_val_of_dvd (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFamilyOfSeparatingForms) {F : ℕ → ℕ} {R R' : ℕ} (Q : ThetaCoordinateBounds.BoundedFormData F D R) (h : R ≤ R') (v : SubdataAndModularForms.GradingRep D Γ R') (le : Γ ≤ D.level2 M)
+    (i0 : Γ.relIndex (D.level2 M) ≠ 0) (z : ScaleAtLeast65536 c) (l₁ : D.n ≤ c) (l₂ : r ≤ c) (l₃ : k ≤ c) (l₄ : A 1 c ≤ j) :
+    ∃ m ≤ F R' * (k * j + 1) ^ W.domainComplexDimension D, ∃ (u : _ → Fin (Γ.relIndex (D.level2 M)) → Fin m → ℂ), ∃ o, ApproximableFamily D M (k * j) u Γ o :=
   sh D M (k * j) _ Γ le hCubeMul i0 (fun n f => Q.dim R' h Γ _ n f v)
     (aevalTower_aeval_scaled D M k r θ 𝒯 M0 hCubeMul B wt Γ le c _ z l₁ l₂ l₃ (l₄.trans (Nat.le_mul_of_pos_left j wt.1)))
-theorem mid (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFamilyOfSeparatingForms) (scaleChain : BoundedFiberPolynomialExists) (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) {F : ℕ → ℕ} (g : GroundRelation F) {R : ℕ} (b : ContainsSpecialLinear2 R)
-    (one : ∀ T ∈ 𝒯, T.card = 1) (le : ∀ a, a ∣ M → D.level2 M ≤ D.level2 a) (Q : hBetaLe5.BoundedFormData F D ((scaleOfGrowthBound g b).affineLineGrading 1)) (finiteIndex : Index2 D.L D.y₀ Γ R)
+theorem mid (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFamilyOfSeparatingForms) (scaleChain : BoundedFiberPolynomialExists) (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ScaleAtLeast65536 R)
+    (one : ∀ T ∈ 𝒯, T.card = 1) (le : ∀ a, a ∣ M → D.level2 M ≤ D.level2 a) (Q : ThetaCoordinateBounds.BoundedFormData F D ((scaleOfGrowthBound g b).affineLineGrading 1)) (finiteIndex : Index2 D.L D.y₀ Γ R)
     (l : M ≤ R) (l' : D.n ≤ R) (n1 : r ≤ (scaleOfGrowthBound g b).affineLineGrading 2) (neg_one_zpow_mul_self3 : k ≤ (scaleOfGrowthBound g b).affineLineGrading 2) (redMap : coeffBound2 ((scaleOfGrowthBound g b).affineLineGrading 9) (· ∈ natSmulCancels D.X θ)) :
     Pair D.L D.y₀ (Γ ⊓ D.level2 M) M ((scaleOfGrowthBound g b).affineLineGrading 99) := by
   obtain ⟨T, t1, t2⟩ := finiteIndex.2
   obtain ⟨i0, hIndexSpec⟩ := stepIndex (Λ := D.level2 M) fun γ u => t2 γ (((PureShimura2.L.canonical_heights_holds3 D M).1 γ).1 u).1
   rw [← Subgroup.inf_relIndex_right] at i0 hIndexSpec
-  have v := hPowDiv2.J.grading_rep (D := D) PureShimura2.L.canonical_heights_holds3 M0
+  have v := SubdataAndModularForms.J.grading_rep (D := D) PureShimura2.L.canonical_heights_holds3 M0
   rw [inf_eq_left.2 (le 3 hCubeMul)] at v
   have mu := Subgroup.relIndex_mul_relIndex (Γ ⊓ D.level2 M) (D.level2 M) (D.level2 3) inf_le_right (le 3 hCubeMul)
   obtain ⟨j, hjEq⟩ : ∃ j, j = A 1 ((scaleOfGrowthBound g b).affineLineGrading 2) := ⟨_, rfl⟩
@@ -121,28 +121,28 @@ theorem mid (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFa
   have : levelPowerOperator (scaleOfGrowthBound g b) r 2 := ⟨n1⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) k 2 := ⟨neg_one_zpow_mul_self3⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) j 3 := ⟨hjEq.le.trans (ack_iterate_le g b 2 1 le_rfl)⟩
-  have a1 : R * M ^ D.n ^ 2 ≤ (scaleOfGrowthBound g b).affineLineGrading 3 := o097893 _ _ _
+  have a1 : R * M ^ D.n ^ 2 ≤ (scaleOfGrowthBound g b).affineLineGrading 3 := le_affineLineGrading_of_le _ _ _
   obtain ⟨m, m1, u, q, hConstruct⟩ := cast_val_of_dvd M0 hCubeMul B wt aevalTower_aeval_scaled sh Q (R' := (scaleOfGrowthBound g b).affineLineGrading 3) (scaleOfGrowthBound g b).up ⟨inf_le_right.trans (le 3 hCubeMul),
     (Nat.mul_pos (Nat.pos_of_ne_zero i0) v.2.1).trans_eq mu, mu.ge.trans ((Nat.mul_le_mul (hIndexSpec.trans t1) v.2.2).trans a1)⟩
-    inf_le_right i0 ((scaleOfGrowthBound g b).exists_model_with_given_periods 2) (o097893 _ _ _) n1 neg_one_zpow_mul_self3 hjEq.ge
+    inf_le_right i0 ((scaleOfGrowthBound g b).exists_model_with_given_periods 2) (le_affineLineGrading_of_le _ _ _) n1 neg_one_zpow_mul_self3 hjEq.ge
   generalize (Γ ⊓ D.level2 M).relIndex (D.level2 M) = N at u q hConstruct hIndexSpec
   have : levelPowerOperator (scaleOfGrowthBound g b) N 0 := ⟨hIndexSpec.trans t1⟩
-  have a2 : (scaleOfGrowthBound g b).affineLineGrading 4 * (k * j + 1) ^ D.n ≤ (scaleOfGrowthBound g b).affineLineGrading 9 := o097893 _ _ _
+  have a2 : (scaleOfGrowthBound g b).affineLineGrading 4 * (k * j + 1) ^ D.n ≤ (scaleOfGrowthBound g b).affineLineGrading 9 := le_affineLineGrading_of_le _ _ _
   have : levelPowerOperator (scaleOfGrowthBound g b) m 9 := ⟨m1.trans ((Nat.mul_le_mul ((scaleOfGrowthBound g b).succ_of_scale_by_q 3).ge (Nat.pow_le_pow_right (Nat.succ_pos _)
     ((Nat.div_le_self _ _).trans (Matrix.rank_le_width _)))).trans a2)⟩
-  have a3 : D.n + r + j + N + m ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := o097893 _ _ _
-  have hSumLe : r + j + m ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := o097893 _ _ _
+  have a3 : D.n + r + j + N + m ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := le_affineLineGrading_of_le _ _ _
+  have hSumLe : r + j + m ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := le_affineLineGrading_of_le _ _ _
   have hFScale : F ((scaleOfGrowthBound g b).affineLineGrading 1) ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := ((scaleOfGrowthBound g b).succ_of_scale_by_q 1).ge.trans (scaleOfGrowthBound g b).up
   obtain ⟨Φ, u', q', p1, c1, valuation_condition_algebraic_iff⟩ := scaleChain D M k r θ 𝒯 M0 hCubeMul B wt j N m u _ q _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 12) a3
-    (hBetaLe5.congruence_generation_mono (Q.gen _ le_rfl M ⟨M0, hCubeMul, o097893 _ _ _⟩) hFScale) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up) hConstruct
+    (ThetaCoordinateBounds.congruence_generation_mono (Q.gen _ le_rfl M ⟨M0, hCubeMul, le_affineLineGrading_of_le _ _ _⟩) hFScale) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up) hConstruct
   have e : A 20 ((scaleOfGrowthBound g b).affineLineGrading 12) ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := (ack_iterate_le g b 12 3 le_rfl).trans (scaleOfGrowthBound g b).up
   have e' : A 1 ((scaleOfGrowthBound g b).affineLineGrading 15) ≤ (scaleOfGrowthBound g b).affineLineGrading 16 := (ack_iterate_le g b 15 1 le_rfl).trans (scaleOfGrowthBound g b).up
-  exact model_pair_mono (eq_zero_of_zsmul_eq_zero M0 hCubeMul B wt hFlatRep re hFinMod one (le 1 (one_dvd M)) hJCastNonneg ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) hSumLe (o097893 _ _ _) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up)
+  exact model_pair_mono (eq_zero_of_zsmul_eq_zero M0 hCubeMul B wt hFlatRep re hFinMod one (le 1 (one_dvd M)) hJCastNonneg ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) hSumLe (le_affineLineGrading_of_le _ _ _) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up)
     ⟨p1.1.trans e, fun μ => bounded_polynomial_root_mono (p1.2 μ) e⟩ c1 valuation_condition_algebraic_iff) ((ack_iterate_le g b 16 3 e').trans (scaleOfGrowthBound g b).up)
 end
 theorem pair2 : ModelPairConstruction := fun aevalTower_aeval_scaled sh scaleChain hFlatRep re hFinMod F ok al n L J M s m sl M0 hCubeMul l Γ finiteIndex => by
-  have g := ok.inducedMap.1.toGroundRelation
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hGradingOk : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨sl.1.trans (o i), fun a j k => (sl.2 a j k).trans (Int.ofNat_le.2 (o i))⟩
   obtain ⟨J', hFirstCond, hSum⟩ := ok.hyPos n L _ b (hGradingOk 0) J m

@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart4
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -60,7 +60,7 @@ theorem liouville_reduction : LiouvilleReduction := by
   have hJointX := (jointConclusion a hK hS V x hx hXSizeLeQ).1
   have hJointXAlt := (jointConclusion a hK hS V x' hx' hXAltSizeLeQ).1
   have hrep := (V.rep 0 ω' (fun β => ⟨by simp, hω _⟩)).2.1
-  have hFirstBound := firstConsequence K hK a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  have hFirstBound := firstConsequence K hK a.F (K.indexedBlockRow (IsPlaneNorm dep))
   have hRepBound := hFirstBound.mono _ _ _ (K.invLogPow 50) _ 10 _ (K.Q ^ 10) hrep (hK.errorBound_antitone (by norm_num))
     (by norm_num) (hK.one_le_Q_pow 10)
   have hRayRep := hRayBound _ hRepBound
@@ -88,7 +88,7 @@ theorem liouville_reduction : LiouvilleReduction := by
       exact a.hAdapted9 z (coefficient_bound_two_of_one hz)
     have h₁ := hFirstBound.carry a.F (pairedCoordinateShear K dep z) (shearedCoordinateRows K dep z) (a.mv z) _ _ _ 99 1 1 a.hCoordFamily.1 hoff
       hStageCond hrep
-    have h₃ : K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep 0 ω') (a.mv z • V.x 0 ω') (K.invLogPow 60) 99 1 := by
+    have h₃ : K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep 0 ω') (a.mv z • V.x 0 ω') (K.invLogPow 60) 99 1 := by
       have := stepConsequence K hK a.F z 0 0 ω' 1 _ _ 99 1 (fun β => Or.inl (by simp))
         (by rwa [one_smul])
       rwa [one_smul, stageWitness] at this

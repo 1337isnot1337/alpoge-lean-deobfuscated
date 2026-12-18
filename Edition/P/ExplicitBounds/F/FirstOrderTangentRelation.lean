@@ -1,7 +1,14 @@
 /- Reading edition
 Computes first-order power series coefficients of products, powers and polynomial
-evaluations, then uses linear rays through a base point and scaled lifts to relate tangent
-coefficients of algebraic roots to small-height data.
+evaluations. It then proves `liftingImplication_holds`: either `HasSmallRelation2`
+holds for `S.leftCoordinates`, or each direction `e` gives power series `γ` with
+constant coefficient `a` and first coefficient given by `tangentCoefficient`,
+preserving vanishing of the relations `ξ` at `a`. The proof uses `joinedRays`,
+`coeff_one_root_eq_tangent_sum`, the scaled `lift`, and `small_lift`.
+Warning: `tripleForm` is a linear form of total degree at most 1, not a triple or
+trilinear form. `hRootEval5`, `hConstCoeffZero`, and `hIndexWeightEq` are each
+reused with different meanings; in particular, `hIndexWeightEq` states an
+inequality `≤ c`, not an equality.
 -/
 
 import P.ExplicitBounds.L.LevelBoundStatements

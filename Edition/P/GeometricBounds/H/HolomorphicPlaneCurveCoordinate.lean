@@ -20,7 +20,7 @@ theorem analyticAt_eval_F (u : WeightedPlaneAndMonicCoefficients k d) (z : ℂ �
   exact ((analyticAt_snd.pow _).sub (analyticAt_fst.pow _)).add (Finset.analyticAt_fun_sum _ fun p _ =>
     (analyticAt_const.mul (analyticAt_fst.pow _)).mul (analyticAt_snd.pow _))
 
-theorem exists_analytic_root_branch2 (u : WeightedPlaneAndMonicCoefficients k d) {z : ℂ × ℂ} (hz : z ∈ u.saturated_of_lift_base univ) : ∃ g : ℂ → ℂ, AnalyticAt ℂ g z.1 ∧
+theorem exists_analytic_root_branch2 (u : WeightedPlaneAndMonicCoefficients k d) {z : ℂ × ℂ} (hz : z ∈ u.separableRootLocus univ) : ∃ g : ℂ → ℂ, AnalyticAt ℂ g z.1 ∧
     g z.1 = z.2 ∧ ∀ᶠ v in 𝓝 z, (u.F v.1).IsRoot v.2 ↔ v.2 = g v.1 := by
   have hf : ContDiffAt ℂ ⊤ (fun v : ℂ × ℂ => (u.F v.1).eval v.2) z := (analyticAt_eval_F u z).contDiffAt
   have hc : (derivative (u.F z.1)).eval z.2 ≠ 0 := hz.2.1.eval₂_derivative_ne_zero (RingHom.id ℂ) hz.2.2

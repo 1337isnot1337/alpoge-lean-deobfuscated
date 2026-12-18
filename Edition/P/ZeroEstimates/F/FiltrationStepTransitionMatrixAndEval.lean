@@ -20,7 +20,7 @@ theorem exists_step_transition_matrix {A : ArithmeticModel} {k : ℕ} (hk : 1 �
     {W : ℤ → A.M.Sub Unit} (hW : IsCommonStepApproximation E s W) (n : ℤ) {e : ℕ} (he : 2 * ∑ v, s v + 1 ≤ e) :
     ∃ embeddingMatrix : Matrix (Fin (e + ∑ v, s v)) (Fin e ⊕ (Σ v, Fin (s v))) ℤ, Function.Injective embeddingMatrix.mulVec ∧
       entriesBoundedBy (intMatrixCast ℚ embeddingMatrix) ((2 * E.H) ^ (e + ∑ v, s v - 1)) ∧
-      ArithmeticModel.commutant_bound_of_pow_sub embeddingMatrix (ArithmeticModel.blockSum2 (jointVertexSub E s n e)
+      ArithmeticModel.mapIntMatrix embeddingMatrix (ArithmeticModel.blockSum2 (jointVertexSub E s n e)
         (LocalModels.productSub fun p : (Σ v, Fin (s v)) => (E.z p.1).step (((n + 1 : ℤ) : ℝ) * s p.1 - p.2))) =
         jointVertexSub E s (n + 1) (e + ∑ v, s v) := by
   exact ⟨sylvesterBlockMatrix E s e, slot_matrix_mul_vec_injective E h₀ he, slot_matrix_entries_bounded E hk he, commutant_blockSum_eq E h₀ hW n he⟩
@@ -33,7 +33,7 @@ theorem map_eval_row_sections_succ_eq {A : ArithmeticModel} {k : ℕ} (E : Arith
   have hEAddSumPos : 0 < e + ∑ v, s v := by omega
   have hc := coeff_zero_ne_zero2 E h₀ (s := s)
   apply le_antisymm
-  · rw [← commutant_blockSum_eq E h₀ hW n he, ArithmeticModel.commutant_bound_of_pow_sub, SubmoduleModel.Sub.map_map2, SubmoduleModel.Sub.map_le_iff_le_comap2, SubmoduleModel.Sub.le_iff_pointwise]
+  · rw [← commutant_blockSum_eq E h₀ hW n he, ArithmeticModel.mapIntMatrix, SubmoduleModel.Sub.map_map2, SubmoduleModel.Sub.map_le_iff_le_comap2, SubmoduleModel.Sub.le_iff_pointwise]
     intro z hz
     rw [SubmoduleModel.Sub.mem_prod2] at hz
     rw [SubmoduleModel.Sub.mem_comap2, arithmeticAction_mul_apply, action_sylvesterBlock_split, map_add, map_sum]

@@ -20,7 +20,7 @@ open ZetaTheory ZetaTheory.GridApproximation ZeroEstimates.Field.Quantitative2
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem importedMixedShimuraHeightsProof (w₀ : Setup2 L) (ϖ : 𝓞 L) {β₀ c₁ : ℝ} (hβ₀ : 0 < β₀) (hFrickeTransform : β₀ ≤ 1 / 100) (hc₁ : 0 < c₁)
+theorem exists_polynomial_branch_threshold (w₀ : Setup2 L) (ϖ : 𝓞 L) {β₀ c₁ : ℝ} (hβ₀ : 0 < β₀) (hFrickeTransform : β₀ ≤ 1 / 100) (hc₁ : 0 < c₁)
     (C : ℝ) {δ : ℝ} (hδ : 0 < δ) {A aQ c₀ : ℝ} (hA : 0 ≤ A) (hc₀ : 2 * A + |aQ| + 20 ≤ c₀) :
     ∃ x₂ : ℝ, ∀ x : ℝ, x₂ ≤ x → ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ x ^ (0.9 : ℝ) →
     ∀ N M : ℕ, 1 ≤ N → 1 ≤ M → ((N * n * M : ℕ) : ℝ) ≤ x ^ aQ →

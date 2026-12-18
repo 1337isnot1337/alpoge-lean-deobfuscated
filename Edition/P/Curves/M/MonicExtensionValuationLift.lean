@@ -16,14 +16,14 @@ section Derivations
 
 open Polynomial IsLocalRing
 
-def baseToValuation {M : ImportedModel} (Γ : RelativeHeightBounds M) : M.O →+* Γ.V where
+def baseToValuation {M : ImportedModel} (Γ : ComponentValuation M) : M.O →+* Γ.V where
   toFun c := ⟨algebraMap M.O M.K c, Γ.base c⟩
   map_one' := by ext; simp
   map_mul' a b := by ext; simp
   map_zero' := by ext; simp
   map_add' a b := by ext; simp
 
-def adjoinRootValuationMap {M : ImportedModel} (Γ : RelativeHeightBounds M) {h : M.O[X]} {M' : ImportedModel}
+def adjoinRootValuationMap {M : ImportedModel} (Γ : ComponentValuation M) {h : M.O[X]} {M' : ImportedModel}
     (i : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+* M'.K) (W : ValuationSubring M'.K)
     (hW : ∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) : Γ.V →+* W where
   toFun f := ⟨i (AdjoinRoot.of _ f.1), (hW f.1).2 f.2⟩
@@ -32,7 +32,7 @@ def adjoinRootValuationMap {M : ImportedModel} (Γ : RelativeHeightBounds M) {h 
   map_zero' := by ext; simp
   map_add' a b := by ext; simp
 
-theorem isLocalHom_adjoinRootValuationMap {M : ImportedModel} (Γ : RelativeHeightBounds M) {h : M.O[X]} {M' : ImportedModel}
+theorem isLocalHom_adjoinRootValuationMap {M : ImportedModel} (Γ : ComponentValuation M) {h : M.O[X]} {M' : ImportedModel}
     (i : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+* M'.K) (W : ValuationSubring M'.K)
     (hW : ∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) :
     IsLocalHom (adjoinRootValuationMap Γ i W hW) := by
@@ -52,7 +52,7 @@ theorem isLocalHom_adjoinRootValuationMap {M : ImportedModel} (Γ : RelativeHeig
     exact (u⁻¹ : Wˣ).1.2
   exact isUnit_iff_exists_inv.mpr ⟨⟨_, (hW _).1 h2⟩, by ext; simp [hfNe]⟩
 
-theorem root_mem_of_monic {M : ImportedModel} (Γ : RelativeHeightBounds M) {h : M.O[X]} {M' : ImportedModel}
+theorem root_mem_of_monic {M : ImportedModel} (Γ : ComponentValuation M) {h : M.O[X]} {M' : ImportedModel}
     (i : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+* M'.K) (W : ValuationSubring M'.K)
     (hW : ∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) (hMonic87 : h.Monic) :
     i (AdjoinRoot.root _) ∈ W := by
@@ -67,7 +67,7 @@ theorem root_mem_of_monic {M : ImportedModel} (Γ : RelativeHeightBounds M) {h :
   rw [← hy]
   exact y.2
 
-theorem integral_mem_of_monic {M : ImportedModel} (Γ : RelativeHeightBounds M) {h : M.O[X]} {M' : ImportedModel}
+theorem integral_mem_of_monic {M : ImportedModel} (Γ : ComponentValuation M) {h : M.O[X]} {M' : ImportedModel}
     (i : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+* M'.K) (W : ValuationSubring M'.K)
     (hW : ∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) (e : AdjoinRoot h ≃+* M'.O)
     (he : ∀ a, algebraMap _ M'.K (e (AdjoinRoot.of h a)) =
@@ -98,7 +98,7 @@ section Volume
 
 open Polynomial IsLocalRing
 
-theorem isLocalHom_integralToValuation {M : ImportedModel} (Γ : RelativeHeightBounds M) {h : M.O[X]} {M' : ImportedModel}
+theorem isLocalHom_integralToValuation {M : ImportedModel} (Γ : ComponentValuation M) {h : M.O[X]} {M' : ImportedModel}
     (i : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+* M'.K) (W : ValuationSubring M'.K)
     (hW : ∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) (e : AdjoinRoot h ≃+* M'.O)
     (he : ∀ a, algebraMap _ M'.K (e (AdjoinRoot.of h a)) =
@@ -122,7 +122,7 @@ theorem isLocalHom_integralToValuation {M : ImportedModel} (Γ : RelativeHeightB
   rw [h3] at h2
   exact not_isUnit_zero h2
 
-theorem transcendental_residue_preserved {M : ImportedModel} (Γ : RelativeHeightBounds M) {h : M.O[X]} {M' : ImportedModel}
+theorem transcendental_residue_preserved {M : ImportedModel} (Γ : ComponentValuation M) {h : M.O[X]} {M' : ImportedModel}
     (i : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+* M'.K) (W : ValuationSubring M'.K)
     (hW : ∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) (e : AdjoinRoot h ≃+* M'.O)
     (he : ∀ a, algebraMap _ M'.K (e (AdjoinRoot.of h a)) =
@@ -199,7 +199,7 @@ section LimitData
 
 open Polynomial IsLocalRing
 
-def liftComponent {M : ImportedModel} (Γ : RelativeHeightBounds M) {h : M.O[X]} {M' : ImportedModel}
+def liftComponent {M : ImportedModel} (Γ : ComponentValuation M) {h : M.O[X]} {M' : ImportedModel}
     (i : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+* M'.K) (W : ValuationSubring M'.K)
     (hW : ∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) (e : AdjoinRoot h ≃+* M'.O)
     (he : ∀ a, algebraMap _ M'.K (e (AdjoinRoot.of h a)) =
@@ -208,7 +208,7 @@ def liftComponent {M : ImportedModel} (Γ : RelativeHeightBounds M) {h : M.O[X]}
     (hmax : (maximalIdeal M.O).map ((e : AdjoinRoot h →+* M'.O).comp (AdjoinRoot.of h)) =
       maximalIdeal M'.O)
     (hch : ∀ c ∈ M.toImportedCharts, (Algebra.adjoin M'.O ((fun f => i (AdjoinRoot.of _ f)) '' c.1),
-      i (AdjoinRoot.of _ c.2)) ∈ M'.toImportedCharts) : RelativeHeightBounds M' :=
+      i (AdjoinRoot.of _ c.2)) ∈ M'.toImportedCharts) : ComponentValuation M' :=
   have hb := integral_mem_of_monic Γ i W hW e he hr hMonic87
   have := isLocalHom_integralToValuation Γ i W hW e he hmax hb
   letI : Algebra M'.residueField4 (ResidueField W) := (ResidueField.map (integralToValuation W hb)).toAlgebra

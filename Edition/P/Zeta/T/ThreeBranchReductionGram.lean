@@ -335,7 +335,7 @@ theorem three_branch_reduced_gram_lower (hS : BandApproximantExists) (c₁ : ℕ
       (lo.toNNReal • w.A.restrictValue P (partitionValue w.A.toEquivariantModel (pair2 (shearedUpper e v Z) (shearedUpper e v B')))) ≤ δ := by
     rw [hz (Fin.last k), ← ArithmeticModel.reduce_smul]
     exact (w.reduceFiltration_dist_le P _ _).trans hWeightBound22
-  have key := SupportFiberLimitTransfer.le_gram_support_fiber_limit w e st sc.n hst hLevelSet.importedPlaneHeightTheorem hLevelSet.le_one hsupp hOneLeLo hlh hhi hSupportInterval P hSevenLeP hHiSuccLeP
+  have key := SupportFiberLimitTransfer.le_gram_support_fiber_limit w e st sc.n hst hLevelSet.interlacedProfile hLevelSet.le_one hsupp hOneLeLo hlh hhi hSupportInterval P hSevenLeP hHiSuccLeP
     E hEProperty hThreeLeK2 ν v hinj s (fun u h => hNonzero u h.symm) σ' hσ1 hSigmaLeLo
     (fun u => w.A.restrictValue P ((reweightedShearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν u) N).Y (pair2 B' Z)))
     (w.A.restrictValue P (partitionValue w.A.toEquivariantModel (pair2 (shearedUpper e v Z) (shearedUpper e v B'))))

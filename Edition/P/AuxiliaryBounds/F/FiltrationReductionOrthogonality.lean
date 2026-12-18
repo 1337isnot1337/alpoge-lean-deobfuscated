@@ -32,13 +32,13 @@ theorem reduceFiltration_smul_renaming (w : Setup2 L) (p : Place2 L) (g : Renami
   exact LocalExpansionData.reduce_action w.toLocalExpansionData p g y
 
 theorem gram_eq_zero_of_disjoint_adapted (w : Setup2 L) {I I' : Finset CoordSlot} {y : w.W.M.F} {x : PartitionPath CoordSlot}
-    (hy : SupportedOn I y) (hx : x.Adapted2 I') (hxp : x.IsAdapted2) (hd : Disjoint I I') : pairing2 y (w.W.F x) = 0 := by
+    (hy : SupportedOn I y) (hx : x.AdaptedTo I') (hxp : x.IsFinitelyAdapted) (hd : Disjoint I I') : pairing2 y (w.W.F x) = 0 := by
   haveI := w.toExt.isDense
   rw [inner_comm]
   exact gram_eq_zero_of_disjoint_support (W := w.W) hd.symm (polar_of_adapted_path hxp) (supported_on_of_adapted hx) hy
 
 theorem gram_reduce_le_zero_of_disjoint (w : Setup2 L) (p : Place2 L) {I I' : Finset CoordSlot} {y : w.W.M.F} {x : PartitionPath CoordSlot}
-    (hy : SupportedOn I y) (hx : x.Adapted2 I') (hxp : x.IsAdapted2) (hd : Disjoint I I') :
+    (hy : SupportedOn I y) (hx : x.AdaptedTo I') (hxp : x.IsFinitelyAdapted) (hd : Disjoint I I') :
     pairing2 ((w.A.res p.1.P).F x) (w.restrictValue p y) ≤ 0 := by
   obtain ⟨σ, J, hc, -⟩ := exists_disjoint_support_swaps hd ∅
   have hfix : ∀ i, σ i • w.restrictValue p y = w.restrictValue p y := by
@@ -89,8 +89,8 @@ theorem reduceFiltration_boxAdd_of_indep (w : Setup2 L) (p : Place2 L) {Γ Δ : 
     w.restrictValue p (y ⊞₂ partitionValue w.W Z) = w.restrictValue p y ⊞₂ partitionValue (w.A.res p.1.P) Z := by
   obtain ⟨g, I, I', hd, hX, hW'⟩ := EquivariantIndependence.exists_injective_variable_code hind
   have locW : Loc (rename2 g Z) := ⟨I', hW'⟩
-  have hon : (PartitionPath.F (Setoid.ker (rename2 g Z))).Adapted2 I' := PartitionPath.supported_F (PrimeCoordinates.dependsOn_iff_kerOn.1 hW')
-  have hPartProp : (PartitionPath.F (Setoid.ker (rename2 g Z))).IsAdapted2 := partitionPath_isAdapted locW
+  have hon : (PartitionPath.F (Setoid.ker (rename2 g Z))).AdaptedTo I' := PartitionPath.supported_F (PrimeCoordinates.dependsOn_iff_kerOn.1 hW')
+  have hPartProp : (PartitionPath.F (Setoid.ker (rename2 g Z))).IsFinitelyAdapted := partitionPath_isAdapted locW
   have hIndep : SupportedOn I (g • y) := by
     intro h I'' hI hdisj
     have hFixShift : rename2 (g⁻¹ * h * g) shiftedX = shiftedX := by

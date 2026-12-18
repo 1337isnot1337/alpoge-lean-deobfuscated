@@ -13,10 +13,10 @@ open AuxiliaryTheory NumberField Module HeightElimination
 variable {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
   (E : EquivariantScalarExtension A.toEquivariantModel 𝔽 ω) {ι : Type} [Fintype ι] [DecidableEq ι] (S : E.B.M.Sub ι)
 
-theorem map_integral_scalar_eq_self {a : 𝓞 𝔽} (ha : a ≠ 0) : ArithmeticModel.commutant_bound_of_pow_sub
+theorem map_integral_scalar_eq_self {a : 𝓞 𝔽} (ha : a ≠ 0) : ArithmeticModel.integerMatrixImage
     (integralScalarMatrix ω ι a) (E.st.e ι S) = E.st.e ι S := by
   have ha' : (a : 𝔽) ≠ 0 := by exact_mod_cast ha
-  rw [ArithmeticModel.commutant_bound_of_pow_sub, cast_integral_scalar_matrix ω E.b E.b_eq (ι := ι), ← E.st.map,
+  rw [ArithmeticModel.integerMatrixImage, cast_integral_scalar_matrix ω E.b E.b_eq (ι := ι), ← E.st.map,
       SubmoduleModel.Sub.map_smul_of_isUnit (IsUnit.mk0 _ ha'),
     SubmoduleModel.Sub.map_one2]
 
@@ -48,20 +48,20 @@ theorem local_defect_integral_scalar_mul (ℓ : Nat.Primes) {a b : 𝓞 𝔽} (h
     A.localMapDefect ℓ (integralScalarMatrix ω ι (a * b)) (E.st.e ι S) =
       A.localMapDefect ℓ (integralScalarMatrix ω ι a) (E.st.e ι S) + A.localMapDefect ℓ (integralScalarMatrix ω ι b) (E.st.e ι S) := by
   have h := ArithmeticModel.extendedLocalDefect_mul_add_rel ℓ (integralScalarMatrix ω ι a) (integralScalarMatrix ω ι b) (E.st.e ι S)
-  rw [map_integral_scalar_eq_self E S hb, ArithmeticModel.nsmul_eq_zero_of_mem_kernel, comap_integral_scalar_bot ha,
+  rw [map_integral_scalar_eq_self E S hb, ArithmeticModel.kernelOnSubspace, comap_integral_scalar_bot ha,
       inf_bot_eq, ArithmeticModel.lift_bot,
     (A.pl ℓ).T.rel_eq_zero_of_le bot_le, add_zero, ← integral_scalar_matrix_mul] at h
   exact h
 
 theorem local_defect_scalar_int_cast (ℓ : Nat.Primes) {q : ℤ} (hq : q ≠ 0) :
     A.localMapDefect ℓ (integralScalarMatrix ω ι (q : 𝓞 𝔽)) (E.st.e ι S) =
-      ENNReal.ofReal (padicValInt ℓ q * (finrank ℚ 𝔽 * FiniteRankModel.size2 S)) := by
+      ENNReal.ofReal (padicValInt ℓ q * (finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S)) := by
   have h1 : intMatrixCast ℚ (1 : Matrix (ι × Fin (finrank ℚ 𝔽)) (ι × Fin (finrank ℚ 𝔽)) ℤ) = 1 := by
     ext i j
     simp [intMatrixCast, Matrix.one_apply]
   rw [integral_scalar_matrix_int_cast, ArithmeticModel.extendedLocalDefect_smul ℓ hq,
       ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ (Matrix.one_mul 1), zero_add,
-      ArithmeticModel.commutant_bound_of_pow_sub, h1,
+      ArithmeticModel.integerMatrixImage, h1,
     SubmoduleModel.Sub.map_one2, E.st.size2, Fintype.card_fin]
 
 theorem local_defect_integral_scalar_ne_top (hS : A.Generated (E.st.e ι S)) (ℓ : Nat.Primes) (a : 𝓞 𝔽) :
@@ -70,14 +70,14 @@ theorem local_defect_integral_scalar_ne_top (hS : A.Generated (E.st.e ι S)) (�
   exact ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable _ _ hS)
 
 theorem tau_integral_scalar_eq_log_norm_mul (char : LogNormCharacterization) (hS : A.Generated (E.st.e ι S)) {a : 𝓞 𝔽} (ha : a ≠ 0) :
-    A.tau2 (integralScalarMatrix ω ι a) (E.st.e ι S) = finrank ℚ 𝔽 * FiniteRankModel.size2 S * logNorm2 a := by
+    A.tau2 (integralScalarMatrix ω ι a) (E.st.e ι S) = finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S * logNorm2 a := by
   obtain ⟨d⟩ := degreeTheory_nonempty A
-  have hlg : FiniteRankModel.size2 (E.st.e ι S) = finrank ℚ 𝔽 * FiniteRankModel.size2 S := by rw [E.st.size2, Fintype.card_fin]
+  have hlg : FiniteRankModel.relativeDimension (E.st.e ι S) = finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S := by rw [E.st.size2, Fintype.card_fin]
   obtain ⟨C₁, hC₁⟩ := log_scalar_matrix_height_le ω (ι := ι)
   set κ := ι × Fin (finrank ℚ 𝔽)
-  set C : ℝ := FiniteRankModel.size2 (E.st.e ι S) * C₁ + Fintype.card κ * Real.log (1 + Fintype.card κ)
+  set C : ℝ := FiniteRankModel.relativeDimension (E.st.e ι S) * C₁ + Fintype.card κ * Real.log (1 + Fintype.card κ)
   rw [← hlg]
-  refine char 𝔽 (fun x => A.tau2 (integralScalarMatrix ω ι x) (E.st.e ι S)) (FiniteRankModel.size2 (E.st.e ι S)) C
+  refine char 𝔽 (fun x => A.tau2 (integralScalarMatrix ω ι x) (E.st.e ι S)) (FiniteRankModel.relativeDimension (E.st.e ι S)) C
       (FiniteRankModel.dim_nonneg _) ?_ ?_ ?_ a ha
   · intro x y hx hy
     simp only [ArithmeticModel.tau2]
@@ -89,12 +89,12 @@ theorem tau_integral_scalar_eq_log_norm_mul (char : LogNormCharacterization) (hS
       ENNReal.toReal_add (local_defect_integral_scalar_ne_top E S hS p x) (local_defect_integral_scalar_ne_top E S hS p y), mul_add]
   · intro x hx
     refine ⟨tsum_nonneg fun p => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg, ?_⟩
-    have hCompare := d.commutant_bound_of_pow_sub (integralScalarMatrix ω ι x) (E.st.e ι S) hS (scalar_matrix_mul_vec_injective ω hx)
+    have hCompare := d.degree_image_lower_bound (integralScalarMatrix ω ι x) (E.st.e ι S) hS (scalar_matrix_mul_vec_injective ω hx)
     rw [map_integral_scalar_eq_self E S hx] at hCompare
     have h1 := hC₁ x hx
     have h2 := rowLogCost_le_sizeLogCost (integralScalarMatrix ω ι x)
-    have h3 : FiniteRankModel.size2 (E.st.e ι S) * Real.log (matrixHeight (integralScalarMatrix ω ι x)) ≤
-        FiniteRankModel.size2 (E.st.e ι S) * (logHouse x + C₁) :=
+    have h3 : FiniteRankModel.relativeDimension (E.st.e ι S) * Real.log (matrixHeight (integralScalarMatrix ω ι x)) ≤
+        FiniteRankModel.relativeDimension (E.st.e ι S) * (logHouse x + C₁) :=
       mul_le_mul_of_nonneg_left h1 (FiniteRankModel.dim_nonneg _)
     simp only [C]
     nlinarith
@@ -107,7 +107,7 @@ theorem tau_integral_scalar_eq_log_norm_mul (char : LogNormCharacterization) (hS
     have hAbsOneLe : (1 : ℝ) ≤ |(q : ℝ)| := by exact_mod_cast Int.one_le_abs hq
     show A.tau2 (integralScalarMatrix ω ι (q : 𝓞 𝔽)) (E.st.e ι S) = _
     rw [ArithmeticModel.tau_eq_toReal_extendedTau (d.summable _ _ hS), integral_scalar_matrix_int_cast,
-        ArithmeticModel.extendedTau_smul hq, h0, zero_add, ArithmeticModel.commutant_bound_of_pow_sub, h1,
+        ArithmeticModel.extendedTau_smul hq, h0, zero_add, ArithmeticModel.integerMatrixImage, h1,
       SubmoduleModel.Sub.map_one2, ENNReal.toReal_ofReal (mul_nonneg (FiniteRankModel.dim_nonneg _)
           (Real.log_nonneg hAbsOneLe)), integerLogHeight,
       max_eq_right hAbsOneLe]

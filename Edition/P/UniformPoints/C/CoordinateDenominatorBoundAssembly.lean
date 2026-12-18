@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace UniformPoints2.CoordinateBoundAssembly
 open MvPolynomial IntermediateField Set
 open Filter hiding map
-theorem criterion_of_coordinate_denominators (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (field_embedding_transfer_of_growth : UniformPoints2.blockCoordinatesCharacterize) (lang_field_consequence_of_inputs : UniformPoints2.noGeneralTypeSubfield) (hDenomBound6 : UniformPoints2.AbsoluteValueDegreeRepresentation) (hDescend8 : UniformPoints2.boundedObjectsDescend) (hEncoded : UniformPoints2.chartEventuallyEncoded) : UniformPoints2.segmentOutputExists := by
+theorem criterion_of_coordinate_denominators (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (field_embedding_transfer_of_growth : UniformPoints2.blockCoordinatesCharacterize) (lang_field_consequence_of_inputs : UniformPoints2.noGeneralTypeSubfield) (hDenomBound6 : UniformPoints2.AbsoluteValueDegreeRepresentation) (hDescend8 : UniformPoints2.boundedObjectsDescend) (hEncoded : UniformPoints2.chartEventuallyEncoded) : UniformPoints2.segmentOutputExists := by
   intro E R kl m C N s r κ e ξ η f ⟨hXiProp, m0, hIsometryId, hη, hf⟩
   by_contra no
   replace no := not_exists.1 no
@@ -25,7 +25,7 @@ theorem criterion_of_coordinate_denominators (left_supplement_of_base : UniformB
     exact no n (.inr (.inr (.inr ⟨b, hnGe, by omega, by rw [hnSpec]; exact n1⟩)))
   have ind : AlgebraicIndependent F fun i => f (some i) / f none := algebraicIndependent_iff.2 fun A q => by_contra fun u => (cf _ A).exists.elim fun n c =>
     no n (.inl ⟨_, fun z => u (MvPolynomial.map_injective _ (RingHom.injective _) (z.trans (map_zero _).symm)), c, (eval_map_eq_zero_iff_aeval_eq_zero χ h1 _ (fun i => (map_div₀ χ _ _).symm) A).2 q⟩)
-  have gt : GT.GeneralType2 F W := bounded_frame_of_algebraic_generators left_supplement_of_base hundred_le_lam hScaledEta (fun o => is_algebraic_of_bounded_annihilator_map χ (Sum.forall.2 ⟨fun i => ⟨algebraMap F _ (κ i), (h1 _).symm⟩, fun i => ⟨⟨_, subset_adjoin F _ ⟨i, rfl⟩⟩, rfl⟩⟩) (hη o).1)
+  have gt : GT.GeneralType2 F W := bounded_frame_of_algebraic_generators hDualDerivations hundred_le_lam hScaledEta (fun o => is_algebraic_of_bounded_annihilator_map χ (Sum.forall.2 ⟨fun i => ⟨algebraMap F _ (κ i), (h1 _).symm⟩, fun i => ⟨⟨_, subset_adjoin F _ ⟨i, rfl⟩⟩, rfl⟩⟩) (hη o).1)
     ((_root_.map_ne_zero χ).1 hIsometryId) ind m0 fun fg D hDeriv o => by_contra fun q => by
       obtain ⟨n, hn⟩ := (hEncoded F W χ _ κ s r η m (f o) _ hScaledEta hNextScale (hDenomBound6 F W fg _ _ D hDeriv inferInstance m m0 _ q)).exists
       subst hχ

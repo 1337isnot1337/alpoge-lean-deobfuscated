@@ -1,7 +1,11 @@
 /- Reading edition
-Defines multihomogeneous systems, normalized coordinates, logarithmic frame determinants
-and specialization conditions for reducing uniform tangent determinant height bounds to
-normalized systems.
+Defines multihomogeneous systems, normalized coordinates, frame determinants and
+specialization conditions, and states the reduction propositions for uniform tangent
+determinant height bounds. No reduction is proved in this file. Warning: `GridBoundary`
+is the set of non-lead coordinates, `frameRatio` is a ratio plus an offset in `Fin 3`,
+`frameLogJacobian2` is a determinant with no logarithm, and the `free` field of
+`ImportedModel` is an equivalence, not a freeness statement. Those names are left
+unchanged.
 -/
 
 import P.ExplicitBounds.L.LogJacobianSpecializationStatements

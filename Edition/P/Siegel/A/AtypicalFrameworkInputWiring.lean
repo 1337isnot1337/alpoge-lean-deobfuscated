@@ -15,7 +15,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem theta_translation_level_mono2 : GramDeterminantBounds → ThetaTranslationAndLevelMonotonicity := fun _ => theta_translation_and_level_mono
 theorem arithmetic_computability2 : GramDeterminantBounds → GaloisSymplecticActionTransport → GaloisInverseAndCommutantTransport → ArithmeticComputability := coe_coeff_ne_zero
@@ -35,5 +35,5 @@ theorem all (o : AuxiliaryImplications) : AuxiliaryImplications :=
   { o with theta_translation_level_mono2 := theta_translation_level_mono2, arithmetic_computability2 := arithmetic_computability2, point_morphisms2 := point_morphisms2, integral_kernel_lifting_holds := integral_kernel_lifting_holds, field_embedding_transfer6 := field_embedding_transfer6, diagonal_absolute_value_estimates4 := diagonal_absolute_value_estimates4, valuative_certificate4 := valuative_certificate4, leaf_pullback_axiom2 := leaf_pullback_axiom2,
            supporting_conditions3 := supporting_conditions3, eventual_form_representation5 := eventual_form_representation5, inertia_finiteness4 := inertia_finiteness4, final_assembly5 := final_assembly5 }
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

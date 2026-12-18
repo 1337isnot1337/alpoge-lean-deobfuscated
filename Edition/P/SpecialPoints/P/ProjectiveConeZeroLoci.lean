@@ -55,10 +55,10 @@ theorem definable_zeroLocus2 (l : 1 ≤ N) (d : coeffBound2 N (· ∈ natSmulCan
         rw [smul_smul]; exact u.2 P a _ (mul_ne_zero t0 s0)) n k)) _ (div_ne_zero t0 s1)
   rwa [smul_smul, div_mul_cancel₀ _ s1] at this
 theorem complex_dimension_pi_eq_card (σ : Type) [Fintype σ] : lexKey ℂ (σ → ℂ) = Fintype.card σ := (Fintype.card_congr (β := σ × Unit) (Equiv.refl _)).trans (by simp)
-theorem exists_finite_homogeneous_generators (b : ContainsSpecialLinear2 N) (c : r ≤ N) (d : coeffBound2 N (· ∈ natSmulCancels φ W)) (h : p ∈ insert (imageVanishingIdeal φ W) (imageVanishingIdeal φ W).minimalPrimes) :
+theorem exists_finite_homogeneous_generators (b : ScaleAtLeast65536 N) (c : r ≤ N) (d : coeffBound2 N (· ∈ natSmulCancels φ W)) (h : p ∈ insert (imageVanishingIdeal φ W) (imageVanishingIdeal φ W).minimalPrimes) :
     p = Ideal.span {f ∈ p | productCoeff (A 11 N) f} := by
   have : levelPowerOperator (hcLe3 b) (lexKey ℂ (Fin r → ℂ)) 0 := ⟨((complex_dimension_pi_eq_card _).trans (Fintype.card_fin r)).trans_le c⟩
-  have := ((everyAtom.defectIdeal Unit (Fin r) (A 2 N) (fun a => a.2 ∈ natSmulCancels φ W) () (Setup6.hundred_le_lam b) (o097893 (hcLe3 b) _ 2) ((Fintype.card_fin r).le.trans (Setup6.standardProductBasis c))
+  have := ((everyAtom.defectIdeal Unit (Fin r) (A 2 N) (fun a => a.2 ∈ natSmulCancels φ W) () (Setup6.hundred_le_lam b) (le_affineLineGrading_of_le (hcLe3 b) _ 2) ((Fintype.card_fin r).le.trans (Setup6.standardProductBasis c))
     (IsBoundedDefinable.up (j := 2) ((IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) d).comp (Unit × (Fin r → ℂ)) Prod.snd _)).h).2 p h).2 (·.elim)
   rwa [Setup6.A_comp_eq_add] at this
 variable {C : Set B → Prop} (cl : ∀ 𝒢, C (scaledOrbitSet X φ 𝒢)) (matrixCentralizer : ∀ V, C V → ∃ 𝒢, V = scaledOrbitSet X φ 𝒢)
@@ -86,7 +86,7 @@ theorem zero_locus_of_minimal_prime (x : Z ⊆ X) (m : p ∈ (imageVanishingIdea
   · exact (m.1.1.mem_or_mem ((Ideal.span_singleton_le_iff_mem _).1 h)).elim f2 g2
   · obtain ⟨q, cartanForm_map_one, complement_mul_add⟩ := m.1.1.inf_le'.1 h
     exact ((t q).1 cartanForm_map_one).1 (complement_mul_add.antisymm (m.2 ((t q).1 cartanForm_map_one).2.1 complement_mul_add))
-theorem definable_maximal_component {G : Type} [Group G] [MulAction G B] {Λ : Subgroup G} {T j C' S S' K K'} (q : DescentData Λ T j C C' S S' K K') (b : ContainsSpecialLinear2 N) (c : r ≤ N)
+theorem definable_maximal_component {G : Type} [Group G] [MulAction G B] {Λ : Subgroup G} {T j C' S S' K K'} (q : DescentData Λ T j C C' S S' K K') (b : ScaleAtLeast65536 N) (c : r ≤ N)
     (d : coeffBound2 N (· ∈ natSmulCancels φ X)) (h : ∀ P ∈ 𝒢, productCoeff N P) (i : hbMem Λ (scaledOrbitSet X φ 𝒢) ⊆ scaledOrbitSet X φ 𝒢) (w : Maximal (fun Y => ShiftedBaseIndex C' Y ∧ Y ⊆ scaledOrbitSet X φ 𝒢) W) :
     coeffBound2 (A 11 N) (· ∈ natSmulCancels φ W) := by
   obtain ⟨Y, a, rfl⟩ := q.composeLeft w.1.1

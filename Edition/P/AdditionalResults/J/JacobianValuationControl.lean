@@ -321,7 +321,7 @@ theorem JacobianControl.one2 (h : ∀ b, z b ∈ span Ω (Set.range x)) (h' : �
     refine T.lt _ ((mul_inv_lt_iff₀ (pow_pos (zero_lt_one.trans e) _)).2 ((T.le _).trans_lt (LE.le.trans_lt ?_
       ((pow_lt_pow_right₀ e a.lt_succ_self).trans_eq (one_mul _).symm))))
     rwa [← map_prod, show ∏ b, (j ∘ z) b = _ from (map_prod j _ _).symm]
-theorem JacobianControl.exists_power_series_correction [CharZero K] [IsAlgClosed L] [Nonempty ι] [Algebra k R] [Algebra k Ω] [IsScalarTower k Ω R] [IsScalarTower k Ω L]
+theorem JacobianControl.map_trace_div_jacobian_mem [CharZero K] [IsAlgClosed L] [Nonempty ι] [Algebra k R] [Algebra k Ω] [IsScalarTower k Ω R] [IsScalarTower k Ω L]
     {D₀ : σ → Derivation k R R} (du : ∀ a b, D₀ a (z b) = if a = b then 1 else 0) [Algebra.IsSeparable (adjoin k (Set.range z)) R]
     (α : K →ₐ[Ω] R) (j : K →ₐ[Ω] L) {z' : σ → K} (J : map_log_jacobian_det D₀ (α ∘ z') ≠ 0) {l : R} (hlPos8 : l ≠ 0) {c δ : ℕ}
     (h : span Ω (Set.range x) ^ (c + δ) ≤ U * span Ω (Set.range x) ^ c) (p : 0 < γ)
@@ -522,13 +522,13 @@ theorem bound [CharZero k] (tm : TM k) [Fintype τ] [DecidableEq τ] [Algebra k 
   have hDetOne : map_log_jacobian_det D z = 1 := (congrArg _ (Matrix.ext fun a b => (du a b).trans Matrix.one_apply.symm)).trans Matrix.det_one
   have hZInl : ∀ i, z (.inl i) = algebraMap Ω L (t i) := fun i => hz ▸ (IsScalarTower.algebraMap_apply Ω K L _).symm
   obtain ⟨Q, d, q⟩ := trace_mem_span_pow_of_bounds tm d1 d0 top (f := Algebra.trace K L g) (a := a) fun O D' w P T o γ g1 g2 => by
-    have := T.exists_power_series_correction (o := o) x1 du (IsScalarTower.toAlgHom Ω K L) (IsScalarTower.toAlgHom Ω K _) (z' := Sum.elim (algebraMap Ω K ∘ t) y)
+    have := T.map_trace_div_jacobian_mem (o := o) x1 du (IsScalarTower.toAlgHom Ω K L) (IsScalarTower.toAlgHom Ω K _) (z' := Sum.elim (algebraMap Ω K ∘ t) y)
       (hz ▸ hDetOne.trans_ne one_ne_zero) one_ne_zero admissible_cast_inv (zero_lt_one.trans_le g1) (fun j e => span_le.2 (by
         rintro _ (rfl | ⟨i, rfl⟩)
         · simpa [Control] using g1
         · rw [map_one, map_one, one_mul]; exact (congrArg _ (e _)).trans_le (g2 i))) (a := a) (g := g) ((mul_one a).symm ▸
       H (T.B o x z) (T.one2 x1 (fun b => ?_) ?_) (fun i a => T.mul x1 i) fun a g m => (mem_iInf _).2 fun j =>
-        T.exists_power_series_correction x1 du φ j J hlPos8 hPowLe64 (zero_lt_one.trans_le (one_le_maxVal o x1)) (fun j' e => span_le.2 (Set.range_subset_iff.2 fun i => ?_)) m)
+        T.map_trace_div_jacobian_mem x1 du φ j J hlPos8 hPowLe64 (zero_lt_one.trans_le (one_le_maxVal o x1)) (fun j' e => span_le.2 (Set.range_subset_iff.2 fun i => ?_)) m)
     · rw [show map_log_jacobian_det D _ = 1 from hz ▸ hDetOne, inv_one, _root_.one_pow, one_mul, div_one] at this
       rwa [← show @Algebra.trace K L _ _ (algebraMap K L).toAlgebra g = Algebra.trace K L g from
         congrArg (fun a : Algebra K L => @Algebra.trace K L _ _ a g) toAlgebra_algebraMap]

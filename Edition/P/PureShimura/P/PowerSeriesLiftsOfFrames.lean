@@ -93,7 +93,7 @@ theorem IsFormalSolution.eq_zero_of_zsmul_eq_zero (h : IsFormalSolution ψ W x) 
   replace f := isWeightTriangular_map f (mk (varIdeal σ ℂ ^ 2))
   rw [Matrix.map_mul, (weightData_map (s := s) C).map_ex] at f
   refine ⟨fun h i => eq_zero_iff_mem.1 (congrFun (eq_zero_of_lower_triangular_exp ((mk _).comp C) isLatticeAutomorphism_one lower_triangular_one (activeKeys_map b.1 _) ?_) i), fun h =>
-    (exists_power_series_correction one_ne_zero a.2 h1 y hYSubOne (e _) e1 fun i j l => ?_).1⟩
+    (sub_mem_varIdeal_pow_succ one_ne_zero a.2 h1 y hYSubOne (e _) e1 fun i j l => ?_).1⟩
   · rwa [← (mk (varIdeal σ ℂ ^ 2)).mapMatrix.map_one, show (mk _).mapMatrix 1 = Y.map (mk (varIdeal σ ℂ ^ 2)) from Matrix.ext fun i j =>
       (Ideal.Quotient.eq.2 ((sub_add_cancel (Y - 1) _ ▸ add_mem (sub_sub_mem_pow_succ one_ne_zero h1 y hYSubOne (e _) e1) (ad_mem_matrix_ideal fun c => by
         rw [Finset.sum_apply]; exact sum_mem fun j _ => Ideal.mul_mem_right _ _ (h _)) :) i j)).symm]
@@ -156,22 +156,22 @@ theorem conjugate_pair_relation_holds (frameRigidity_of_inputs : FrameRigiditySt
   obtain ⟨-, routingLowerBound, hIndexCount, hThird, -⟩ := frameRigidity_of_inputs D s E y (product_coeff_of_chart h)
   obtain ⟨c', a', f', e'⟩ : ∃ c', isLatticeAutomorphism s.H ⊤ c' ∧ isWeightTriangular s.H s.μ c' ∧ c' * c = 1 := by
     obtain ⟨β, -, b, -⟩ := hk.2.2
-    have k : E * normProduct.criterion_of_coordinate_denominators β * normProduct.criterion_of_coordinate_denominators δ = E := by
-      rw [Matrix.mul_assoc, show normProduct.criterion_of_coordinate_denominators β * normProduct.criterion_of_coordinate_denominators δ = 1 from (map_mul (Rat.castHom ℂ).mapMatrix β δ).symm.trans (b ▸ map_one _),
+    have k : E * normProduct.ratMatrixToComplex β * normProduct.ratMatrixToComplex δ = E := by
+      rw [Matrix.mul_assoc, show normProduct.ratMatrixToComplex β * normProduct.ratMatrixToComplex δ = 1 from (map_mul (Rat.castHom ℂ).mapMatrix β δ).symm.trans (b ▸ map_one _),
         Matrix.mul_one]
     obtain ⟨c', a', f', e'⟩ := hIndexCount _ (hkProp ▸ hThird n δ _ hk k :)
     obtain ⟨S, r⟩ := instBoundedInv (product_coeff_of_chart h)
     exact ⟨c', ⟨a', fun _ _ _ => trivial⟩, f', by
       rw [← mul_one (c' * c), ← r, ← Matrix.mul_assoc, Matrix.mul_assoc c', ← e, ← Matrix.mul_assoc c']
-      exact congrArg (· * S) ((congrArg (fun F : Frame2 s D => (F * normProduct.criterion_of_coordinate_denominators δ : Frame2 s D)) e'.symm).trans k)⟩
-  let ε : _ ≃ Fin (generatorPencil s Λ) := Finite.equivFin {i // s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ}
-  obtain ⟨Z, z, z0, hZProp, hZRest⟩ : ∃ Z : Vec2 s.s.N (ComplexPowerSeries (Fin (generatorPencil s Λ))), ActiveKeysBounded s.H s.μ Λ Z ∧ (∀ i, constantCoeff (Z i) = 0) ∧
+      exact congrArg (· * S) ((congrArg (fun F : Frame2 s D => (F * normProduct.ratMatrixToComplex δ : Frame2 s D)) e'.symm).trans k)⟩
+  let ε : _ ≃ Fin (negOneWeightCard s Λ) := Finite.equivFin {i // s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ}
+  obtain ⟨Z, z, z0, hZProp, hZRest⟩ : ∃ Z : Vec2 s.s.N (ComplexPowerSeries (Fin (negOneWeightCard s Λ))), ActiveKeysBounded s.H s.μ Λ Z ∧ (∀ i, constantCoeff (Z i) = 0) ∧
       (∀ k, Z (ε.symm k).1 = X k) ∧ ∀ v η, IsLineSpecialization v η → ∃ V, ActiveKeysBounded s.H s.μ Λ V ∧ η ∘ Z = fun i => X () * C (V i) :=
     ⟨fun i => if m : _ then X (ε ⟨i, m⟩) else 0, fun i n => by_contra fun m => n (dite_eq_right m), fun i => by
       dsimp only; split_ifs <;> simp, fun k => (dite_eq_left (ε.symm k).2).trans (congrArg X (ε.apply_symm_apply k)), fun v η l =>
       ⟨fun i => if m : _ then v (ε ⟨i, m⟩) else 0, fun i n => by_contra fun m => n (dite_eq_right m), funext fun i => by
         dsimp only [Function.comp_apply]; split_ifs <;> simp [l.2]⟩⟩
-  have cl := fun {Z : Vec2 s.s.N (ComplexPowerSeries (Fin (generatorPencil s Λ)))} {q : SquareMatrix s.s.N ℂ} (l : ActiveKeysBounded s.H s.μ ⊤ (-Z)) (z : ∀ i, constantCoeff (Z i) = 0)
+  have cl := fun {Z : Vec2 s.s.N (ComplexPowerSeries (Fin (negOneWeightCard s Λ)))} {q : SquareMatrix s.s.N ℂ} (l : ActiveKeysBounded s.H s.μ ⊤ (-Z)) (z : ∀ i, constantCoeff (Z i) = 0)
     (a : isLatticeAutomorphism s.H ⊤ q) (f : isWeightTriangular s.H s.μ q) => leadingCoefficientSpace (bounded_mul4 ((weightData_map C).exp_isLatticeAutomorphism l) (map_ringHom2 a C)) (by
       rwa [Matrix.map_mul, exp_constantCoeff_eq_one fun i => by simp [z], one_mul])
   obtain ⟨W, w, k⟩ := cl (activeKeys_neg z) z0 a f

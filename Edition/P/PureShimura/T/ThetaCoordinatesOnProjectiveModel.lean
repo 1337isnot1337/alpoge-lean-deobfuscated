@@ -10,7 +10,7 @@ import P.PureShimura.V.ValuationEstimatesForHomogeneousFunctions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hDom5
+namespace PureShimura2.extendLie.ThetaModelValuation
 open Matrix PureShimura2.normProduct CompatibleTransport PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.AsympMonotone.T
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is harm)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ε : m.κ ≃ Fin (C.r 3)} {W : CompatibleTransport D C s K}
@@ -30,12 +30,12 @@ theorem localChart_of_ratio_mem (h : inSomeLocalChart v C y) (n : C.θ 3 y i ≠
 section
 variable (L : isBoundedMeasurable2.GradingRep (D' := D) o 1 M B) (M0 : 0 < M) (wt : HasLocalProductExpansion.LaurentPoly D M (C.θ M) w)
 include L M0 wt
-theorem exists_homogeneous_poly (fx : f ∈ T.perm_apply_eq_of_fixes_torsion B) (d : T.extendedDegree (w * j) f) : ∃ P : MvPolynomial _ ℂ, P.IsHomogeneous (T.k * j) ∧
+theorem exists_homogeneous_poly (fx : f ∈ T.fixedPoints B) (d : T.extendedDegree (w * j) f) : ∃ P : MvPolynomial _ ℂ, P.IsHomogeneous (T.k * j) ∧
     ∀ y ∈ D.X, T.ev (o.sec y) f = eval (C.θ M y) P := (wt.2 _ _).1 (by
   rw [mul_left_comm]
   exact (o.coordForm M _ _ M0).2 ⟨1, 1, fun _ => f, fun _ => ⟨d, fun a γ h e => fx a ((L a).2 ⟨γ, h, by simpa using e⟩)⟩, by simp⟩)
 theorem exists_sections_realizing_homogeneous {P : MvPolynomial _ ℂ} (h : P.IsHomogeneous T.k) : ∃ (l : ℕ) (c : Fin l → ℂ) (g : Fin l → T.R),
-    (∀ e, g e ∈ T.perm_apply_eq_of_fixes_torsion B) ∧ ∀ y ∈ D.X, ∀ u : ℂˣ, ∑ e, c e * T.ev (u • o.sec y) (g e) = u ^ w * eval (C.θ M y) P := by
+    (∀ e, g e ∈ T.fixedPoints B) ∧ ∀ y ∈ D.X, ∀ u : ℂˣ, ∑ e, c e * T.ev (u • o.sec y) (g e) = u ^ w * eval (C.θ M y) P := by
   obtain ⟨l, c, g, a, b⟩ := (o.coordForm M w _ M0).1 (mul_comm w _ ▸ (wt.2 _ fun y => eval (C.θ M y) P).2 ⟨P, h, fun _ _ => rfl⟩)
   refine ⟨l, c, g, fun e r k => ?_, fun y k u => ?_⟩
   · obtain ⟨γ, q, z⟩ := (L r).1 k
@@ -82,16 +82,16 @@ theorem zeta_ratio_mul (n : W.ζ 1 i ≠ 0) (g : T.G) (l : Fin (C.r 3)) :
   rw [← t.algRoot, ← zeta_one_maps_to_coord t, ← mul_assoc, ← map_mul, ← map_mul, div_mul_cancel₀ _ n]
 theorem consistentBlockSum_of_degree {k : m.κ} (d : T.extendedDegree j f) (e : T.φ (ψ a) * T.ι (m.z k) ^ j = T.ι f) (n : T.ev x (m.z k) ≠ 0) :
     W.consistentBlockSum (o.pr x) a (T.ev x f / T.ev x (m.z k) ^ j) :=
-  have b : ∀ f, f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun f g h => by rw [Subgroup.mem_bot.1 h, map_one]; rfl
+  have b : ∀ f, f ∈ T.fixedPoints ⊥ := fun f g h => by rw [Subgroup.mem_bot.1 h, map_one]; rfl
   (t.ev x a _).2 ⟨j, f, b _, _, b _, d, coord_pow_hasDegree k j, by simp [n], by rwa [map_pow], by rw [map_pow, div_mul_cancel₀ _ (pow_ne_zero _ n)]⟩
 theorem hVertical (S : Subring T.R) (z : ∀ k, m.z k ∈ S) {E} (h : E ∈ C.𝒯 3) : m.z (ε.symm i) ∈ placeDividesInt S (∏ l ∈ insert i E, m.z (ε.symm l)) ∧
-    ∃ c ∈ m.χ, m.degree_le_of_bounded_shear c ∈ placeDividesInt S (∏ l ∈ insert i E, m.z (ε.symm l)) := by
+    ∃ c ∈ m.χ, m.generatorMonomial c ∈ placeDividesInt S (∏ l ∈ insert i E, m.z (ε.symm l)) := by
   obtain ⟨n, e, h1, h2, h3⟩ := t.is.1.hVertical
   have u : ∀ l ∈ insert i E, m.z (ε.symm l) ∈ placeDividesInt S (∏ l ∈ insert i E, m.z (ε.symm l)) := fun l q =>
     ⟨1, _, prod_mem fun _ _ => z _, (pow_one _).trans (Finset.mul_prod_erase _ _ q).symm⟩
-  have u' : ∀ l ∈ insert i E, ∀ r, m.degree_le_of_bounded_shear (.single (e.symm fun _ => l) r) ∈ placeDividesInt S (∏ l ∈ insert i E, m.z (ε.symm l)) := fun l q r => by
+  have u' : ∀ l ∈ insert i E, ∀ r, m.generatorMonomial (.single (e.symm fun _ => l) r) ∈ placeDividesInt S (∏ l ∈ insert i E, m.z (ε.symm l)) := fun l q r => by
     obtain ⟨N, b, c, d⟩ := mul_mem (u i (E.mem_insert_self i)) (pow_mem (u l q) (n + 1))
-    rw [show m.degree_le_of_bounded_shear (.single _ r) = _ ^ r from Finsupp.prod_single_index (h := fun i j => m.z i ^ j) (pow_zero _)]
+    rw [show m.generatorMonomial (.single _ r) = _ ^ r from Finsupp.prod_single_index (h := fun i j => m.z i ^ j) (pow_zero _)]
     refine (placeDividesInt S _).pow_mem ⟨N, (∏ r, m.z (ε.symm (e (ε.symm i) r))) * b, mul_mem (prod_mem fun _ _ => z _) c, ?_⟩ r
     rw [d, ← mul_assoc]
     refine congrArg (· * b) (eq_of_agree_on_eigenvectors fun x => ?_)
@@ -100,15 +100,15 @@ theorem hVertical (S : Subring T.R) (z : ∀ k, m.z k ∈ S) {E} (h : E ∈ C.�
     rw [map_mul, map_mul, k', k' (e.symm _), map_pow, map_prod]
     simp only [k, translate_one, Equiv.apply_symm_apply, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     ring
-  have ad : ∀ a b, m.degree_le_of_bounded_shear (a + b) = m.degree_le_of_bounded_shear a * m.degree_le_of_bounded_shear b := fun a b => Finsupp.prod_add_index' (fun _ => pow_zero _) fun _ => pow_add _
+  have ad : ∀ a b, m.generatorMonomial (a + b) = m.generatorMonomial a * m.generatorMonomial b := fun a b => Finsupp.prod_add_index' (fun _ => pow_zero _) fun _ => pow_add _
   refine ⟨u i (E.mem_insert_self i), ∑ l ∈ E, .single (e.symm fun _ => l) 1 + .single (e.symm fun _ => i) (m.e - E.card),
     (h3 _).2 ⟨by simp [h2 E h, -Finsupp.single_tsub], E, h, fun l q => ⟨e.symm fun _ => l, ?_, 0, by simp⟩⟩, ad _ _ ▸ mul_mem (Finset.sum_induction _
-      (m.degree_le_of_bounded_shear · ∈ placeDividesInt S _) (fun a b r r' => ad a b ▸ mul_mem r r') (one_mem _) fun l q => u' l (Finset.mem_insert_of_mem q) 1)
+      (m.generatorMonomial · ∈ placeDividesInt S _) (fun a b r r' => ad a b ▸ mul_mem r r') (one_mem _) fun l q => u' l (Finset.mem_insert_of_mem q) 1)
         (u' i (E.mem_insert_self i) _)⟩
   rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finset_sum_apply, ← Finset.add_sum_erase _ _ q]
   simp
-theorem exists_finite_section_generators (lv : FrobeniusData M) (L : isBoundedMeasurable2.GradingRep (D' := D) o 1 M B) {g} (hg : Control v C M i g) : ∃ (ι : Type) (_ : Finite ι) (u : ι → T.R),
-    (∀ a, u a ∈ T.perm_apply_eq_of_fixes_torsion B) ∧ IsLocallyRational2 u (m.z (ε.symm i)) fun x => g (o.pr x) := by
+theorem exists_finite_section_generators (lv : IsPositiveMultipleOfThree M) (L : isBoundedMeasurable2.GradingRep (D' := D) o 1 M B) {g} (hg : Control v C M i g) : ∃ (ι : Type) (_ : Finite ι) (u : ι → T.R),
+    (∀ a, u a ∈ T.fixedPoints B) ∧ IsLocallyRational2 u (m.z (ε.symm i)) fun x => g (o.pr x) := by
   obtain ⟨w, wt⟩ := (C.base M lv.1 lv.2).1.full
   choose r c u fx ev using fun a : Fin (C.r M) × Fin (C.r M) => exists_sections_realizing_homogeneous (P := X a.2 ^ (T.k - 1) * X a.1) L lv.1 wt (by
     simpa [Nat.sub_add_cancel T.kpos] using ((isHomogeneous_X ℂ a.2).pow (T.k - 1)).mul (isHomogeneous_X ℂ a.1))
@@ -127,7 +127,7 @@ theorem hgIntegrable (monoElt : isBoundedMeasurable2.ModelProjectionProperties) 
   simpa only [pointToModel_eq_pr] using (((monoElt T D D o 1 C m ⟨1, absoluteHeight_self⟩ t.is.1).2.1 x).2.2.2 p v).1 ⟨1, by rwa [one_smul]⟩
 variable (monoElt : isBoundedMeasurable2.ModelProjectionProperties) (heights_statement_holds : FormCharacterization) {l N : ℕ} {H : Transfer4.WeightedLieData s.N l} (A : W.FieldOfDefinition H N)
 include monoElt heights_statement_holds A
-theorem zeta_statement (v : Place2 p) : IsPrimrecBoundedIndex (GoodPrimeData.zeta_statement (W := W) (N := N) (v := v)) := fun M i lv b hb => by
+theorem zeta_statement (v : Place2 p) : ProjectionConclusion (GoodPrimeData.zeta_statement (W := W) (N := N) (v := v)) := fun M i lv b hb => by
   by_cases n : W.ζ 1 i = 0
   · exact ⟨0, ⟨fun _ _ => zero_mem _, fun y h k => (((A.reg y h i).1 k).1 n).elim⟩, fun y h k => (((A.reg y h i).1 k).1 n).elim⟩
   obtain ⟨B, L, q, -⟩ := (monoElt T D D o 1 C m ⟨1, absoluteHeight_self⟩ t.is.1).2.2.2.2 M lv.1 lv.2
@@ -149,7 +149,7 @@ theorem zeta_statement (v : Place2 p) : IsPrimrecBoundedIndex (GoodPrimeData.zet
   field_simp
 theorem witnessRelation (invariant_integrality_holds : FrobeniusNorm.invariantIntegralityAtPrimes) (hRelation3 : ModPFrobenius.TaggedIndex m v.V p) (up : Upper m v.V)
     (intervalProjection2 : ∀ (M : ℕ) B, M.Coprime p → isBoundedMeasurable2.GradingRep (D' := D) o 1 M B → m.logT B → m.EtaleIdentityChart v.V B) :
-    IsPrimrecBoundedIndex (GoodPrimeData.witnessRelation (W := W) (N := N) (v := v)) := fun M j g lv hLv hg => by
+    ProjectionConclusion (GoodPrimeData.witnessRelation (W := W) (N := N) (v := v)) := fun M j g lv hLv hg => by
   have n := A.exists_ev_ne_zero j
   obtain ⟨B, L, q, -⟩ := (monoElt T D D o 1 C m ⟨1, absoluteHeight_self⟩ t.is.1).2.2.2.2 M lv.1 lv.2
   obtain ⟨ι, _, u, fx, lq⟩ := exists_finite_section_generators t lv L hg
@@ -178,4 +178,4 @@ theorem witnessRelation (invariant_integrality_holds : FrobeniusNorm.invariantIn
   rw [(h _).model_hom_ext_of_projection ((consistentBlockSum_of_degree t (hb l).2 (e' l) z).mul ((A.inv2 u z').pow k)), inv_div, div_pow, pow_mul]
   field_simp
 
-end PureShimura2.extendLie.hDom5
+end PureShimura2.extendLie.ThetaModelValuation

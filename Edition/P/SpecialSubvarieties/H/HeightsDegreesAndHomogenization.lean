@@ -15,8 +15,8 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def logHeight2 (x : ℂ) : ℝ := projectiveHeight ![x, 1]
@@ -82,14 +82,14 @@ theorem input_of_height_bound [Fintype ι] (h : extendedDegree x d) (h' : height
   rw [nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 hU) t0
 
-theorem ratio_heights_le_two_mul (h : extendedDegree x d) (h' : heightsBoundedBy x t) : heightsBoundedBy (mem_roots_map_of_eval_eq_zero x) (2 * t) := fun i => by
+theorem ratio_heights_le_two_mul (h : extendedDegree x d) (h' : heightsBoundedBy x t) : heightsBoundedBy (coordinateRatio x) (2 * t) := fun i => by
   obtain ⟨k, _, -, b⟩ := h
   have a := Height.logHeight₁_mul_le (⟨_, b i.1⟩ : k) (⟨_, b i.2⟩ : k)⁻¹
   rw [Height.logHeight₁_inv] at a
   have c := div_le_div_of_nonneg_right a (Nat.cast_nonneg (α := ℝ) (Module.finrank ℚ k))
   rw [add_div, ← logHeight_eq_number_field h0, ← logHeight_eq_number_field h0, ← logHeight_eq_number_field h0] at c
   have e : logHeight2 (x i.1 * (x i.2)⁻¹) ≤ logHeight2 (x i.1) + logHeight2 (x i.2) := c
-  rw [mem_roots_map_of_eval_eq_zero, div_eq_mul_inv]
+  rw [coordinateRatio, div_eq_mul_inv]
   linarith [h' i.1, h' i.2]
 
 theorem exists_root_of_pow_eq {n : ℕ} (hn : 0 < n) : extendedDegree (fun _ : Unit => ex (1 / n)) n ∧ logHeight2 (ex (1 / n)) = 0 := by
@@ -113,14 +113,14 @@ theorem exists_root_of_pow_eq {n : ℕ} (hn : 0 < n) : extendedDegree (fun _ : U
     rw [show logHeight2 z = _ from logHeight_eq_number_field h0 _ ⟨z, m⟩, (mul_eq_zero.1 a.symm).resolve_left (by positivity), zero_div]
 end
 
-theorem ratios_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
+theorem ratios_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : coordinateRatio y = coordinateRatio x := by
   obtain ⟨s, s0, rfl⟩ := h
   exact funext fun _ => mul_div_mul_left _ _ s0
 
-theorem proportional_normalized {A κ : Type} {θ : A → κ → ℂ} {p : A} {c : κ} (h : θ p c ≠ 0) : Orthogonal2 (θ p) (F.embed2 θ c p) :=
+theorem proportional_normalized {A κ : Type} {θ : A → κ → ℂ} {p : A} {c : κ} (h : θ p c ≠ 0) : NonzeroScalarProportional (θ p) (F.embed2 θ c p) :=
   ⟨_, inv_ne_zero h, funext fun _ => div_eq_inv_mul _ _⟩
 
-theorem homogeneous_zero_iff_proportional {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous k) {x y : κ → ℂ} (e : Orthogonal2 x y) :
+theorem homogeneous_zero_iff_proportional {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous k) {x y : κ → ℂ} (e : NonzeroScalarProportional x y) :
     eval y P = 0 ↔ eval x P = 0 :=
   eq_zero_iff_of_proportional (θ := id) (K := Set.univ) ⟨k, P, h, fun _ => trivial, rfl⟩ e
 
@@ -158,13 +158,13 @@ theorem partial_eval_homogeneous (a : μ → ℂ) {P : MvPolynomial (μ ⊕ κ) 
   exacts [isHomogeneous_C _ _, isHomogeneous_X _ _]
 
 theorem weighted_zero_iff_proportional (a : μ → ℂ) {P : MvPolynomial (μ ⊕ κ) ℤ} {k : ℕ} (h : P.IsWeightedHomogeneous (wt μ κ) k) {x y : κ → ℂ}
-    (e : Orthogonal2 x y) : aeval (Sum.elim a y) P = 0 ↔ aeval (Sum.elim a x) P = 0 := by
+    (e : NonzeroScalarProportional x y) : aeval (Sum.elim a y) P = 0 ↔ aeval (Sum.elim a x) P = 0 := by
   rw [← eval_map_int_cast_eq_aeval, ← eval_map_int_cast_eq_aeval, ← eval_partial_eval, ← eval_partial_eval, homogeneous_zero_iff_proportional (partial_eval_homogeneous a h) e]
 
 variable [Fintype μ] [Fintype κ]
 theorem weight_le_of_coeff_ne_zero {P : MvPolynomial (μ ⊕ κ) ℤ} {b : ℕ} {B : ℝ} (h : FrobeniusProjectiveFiltration.HasPermutationExpansion P b B) {m : μ ⊕ κ →₀ ℕ} (hm : P.coeff m ≠ 0) :
     Finsupp.weight (wt μ κ) m ≤ b := by
-  refine le_trans ?_ ((le_totalDegree (mem_support_iff.2 hm)).trans (FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound _ P b B h).1)
+  refine le_trans ?_ ((le_totalDegree (mem_support_iff.2 hm)).trans (FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ P b B h).1)
   rw [Finsupp.weight_apply]
   refine Finset.sum_le_sum fun i _ => ?_
   rcases i with i | i <;> simp
@@ -187,7 +187,7 @@ theorem exists_weighted_homogenization (p2 : FrobeniusProjectiveFiltration.Binar
       P.IsWeightedHomogeneous (wt μ κ) b ∧
       ∀ (a : μ → ℂ) (y : κ → ℂ), y c = 1 → aeval (Sum.elim a y) P = aeval (Sum.elim a y) f := by
   classical
-  obtain ⟨h1, h2⟩ := FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound _ f b _ h
+  obtain ⟨h1, h2⟩ := FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ f b _ h
   refine ⟨∑ k ∈ Finset.range (b + 1), X (.inr c) ^ (b - k) * weightedHomogeneousComponent (wt μ κ) k f, ?_,
     IsWeightedHomogeneous.sum _ _ _ fun k hk => ?_, fun a y hy => ?_⟩
   · refine (FrobeniusProjectiveFiltration.HasPermutationExpansion.sum2 _ fun k _ => (((FrobeniusProjectiveFiltration.HasPermutationExpansion.X _).pow (b - k)).mul (p2 _ _ b (2 ^ b) (le_trans
@@ -225,7 +225,7 @@ theorem monomial_expansion {σ : Type} (α : σ →₀ ℕ) : FrobeniusProjectiv
   exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ =>
     (norm_pow _ _).trans_le (pow_le_pow_left₀ (norm_nonneg _) (h2 i) _)
 
-theorem discriminant_estimates_le_bound {U : ℕ} (hU : ContainsSpecialLinear2 U) {X x : ℝ} (hX : 2 ≤ X) (h : x ≤ 2 * (U * (U * (U * X) ^ U + 1))) : x ≤ X ^ E 1 U := by
+theorem discriminant_estimates_le_bound {U : ℕ} (hU : ScaleAtLeast65536 U) {X x : ℝ} (hX : 2 ≤ X) (h : x ≤ 2 * (U * (U * (U * X) ^ U + 1))) : x ≤ X ^ E 1 U := by
   have u1 : (1 : ℝ) ≤ U := Nat.one_le_cast.2 (le_trans (by norm_num) hU)
   have x1 : 1 ≤ X := by linarith
   have a : (U : ℝ) ≤ X ^ U := (show (U : ℝ) ≤ 2 ^ U by exact_mod_cast Nat.lt_two_pow_self.le).trans
@@ -234,7 +234,7 @@ theorem discriminant_estimates_le_bound {U : ℕ} (hU : ContainsSpecialLinear2 U
   calc x ≤ 2 * (U * (2 * (U * (U * X) ^ U))) := h.trans (by gcongr; linarith)
     _ ≤ X * (X ^ U * (X * (X ^ U * (X ^ U * X) ^ U))) := by gcongr
     _ = X ^ ((U + 1) * (U + 2)) := by ring
-    _ ≤ _ := pow_le_pow_right₀ x1 (GrowthBounds.cross_layer_cons_zero hU ((Le.mul (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound)
+    _ ≤ _ := pow_le_pow_right₀ x1 (GrowthBounds.le_E_one_of_Le hU ((Le.mul (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound)
         (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) : Le 2 U _).mono))
 
 end ZilberPink3.P

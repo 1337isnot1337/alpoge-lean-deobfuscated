@@ -2,6 +2,11 @@
 Develops degree and coefficient bounds for iterated partial derivatives, proves
 compatibility with substitution, and gives criteria for updating and extending regular
 polynomial systems.
+Warnings: `iteratedPderiv3` applies a list of partial derivatives in order. The
+`directional_derivative` names refer to that iteration, not to a directional derivative.
+`exists_glb_finite_approx` finds no greatest lower bound. It finds a derivative list
+where the value vanishes and one further derivative does not. `bounded_mono109` and
+`coeff_norm_rename_of_injective2` have meaningless numeric suffixes.
 -/
 
 module
@@ -304,8 +309,8 @@ end Evaluation
 theorem exists_glb_finite_approx {ι R F : Type} [CommRing R] [Field F] [Algebra R F] {T : Finset ι}
     {P : MvPolynomial ι R} {x : ι → F} (hT : ∀ l ∉ T, pderiv l P = 0) (h0 : aeval x P = 0)
     {ℓ : List ι} (hℓ : aeval x (iteratedPderiv3 ℓ P) ≠ 0) :
-    ∃ (pointPairs : List ι) (j : ι), j ∈ T ∧ (∀ l ∉ T, pderiv l (iteratedPderiv3 pointPairs P) = 0) ∧
-      aeval x (iteratedPderiv3 pointPairs P) = 0 ∧ aeval x (pderiv j (iteratedPderiv3 pointPairs P)) ≠ 0 := by
+    ∃ (derivList : List ι) (j : ι), j ∈ T ∧ (∀ l ∉ T, pderiv l (iteratedPderiv3 derivList P) = 0) ∧
+      aeval x (iteratedPderiv3 derivList P) = 0 ∧ aeval x (pderiv j (iteratedPderiv3 derivList P)) ≠ 0 := by
   induction ℓ with
   | nil => exact absurd h0 hℓ
   | cons a ℓ ih =>

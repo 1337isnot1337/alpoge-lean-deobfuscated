@@ -11,7 +11,7 @@ namespace ArithmeticCore.Pipeline.Localization5
 open CategoryTheory AlgebraicGeometry Module IntermediateField Filter Height KaehlerDifferential
 open SmoothCurveData SmoothCurveData.WeightedCopyFamily SmoothCurveData.MainAssembly
 
-theorem copy_family_assembly : CopyFamilyHypotheses := MainAssembly.copy_family_assembly WeightedCopyFamily.slope_one_ingredients SmoothCurveData.weighted_copy_family_properties
+theorem copy_family_assembly : CopyFamilyHypotheses := MainAssembly.copy_family_assembly WeightedCopyFamily.weighted_copy_steps SmoothCurveData.weighted_copy_family_properties
 
 section
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {n₁ n₂ n₃ n₄ : ℕ}
@@ -51,7 +51,7 @@ abbrev DifferentialWeilData.IsAdmissibleLogWidth (U : ValuationSubring L) (γ : 
 abbrev DifferentialWeilData.Le (S' : DifferentialWeilData Φ' d) (b : Set L) : Prop := Localization5.Le b Φ.k Φ'.k 1 S.A S.B S'.A S'.B
 
 def DifferentialWeilData.HasCompatibleLogValues (γ : Φ.X → L) : Prop := ∀ y, pointImage S.q ⤳ y → γ y ≠ 0 ∧
-  (∀ z, pointImage S.q ⤳ z → HasValueAt S.q (Φ.chartRatio y / Φ.chartRatio z) (γ y / γ z)) ∧ (∀ f e f' e', Φ.WittWeightAtLeast (Φ.chartRatio y) f e →
+  (∀ z, pointImage S.q ⤳ z → HasValueAt S.q (Φ.chartRatio y / Φ.chartRatio z) (γ y / γ z)) ∧ (∀ f e f' e', Φ.HasDifferentialCoefficient (Φ.chartRatio y) f e →
     HasValueAt S.q f f' → HasValueAt S.q e e' → d f' ^ Φ.k = (e' * γ y) ^ Φ.k) ∧ ∃ T : Finset Φ.K, (∀ f ∈ T, f ∈ localRing2 y) ∧
       ∀ U, (∀ f ∈ T, ∃ z ∈ U, HasValueAt S.q f z) → S.IsAdmissibleLogWidth U (γ y)
 

@@ -36,7 +36,7 @@ theorem isAlgebraic_of_eq_algebraMap {F : Type} [Field F] [Algebra AlgNumbers F]
     ((IsFractionRing.isAlgebraic_iff ℤ ℚ AlgNumbers).2 (Algebra.IsAlgebraic.isAlgebraic c)).algHom (algebraMap AlgNumbers F).toIntAlgHom)
 theorem isIntegral_map_tower [Algebra O B] (f : R →+* B) {a : R} (h : IsIntegral ℤ a) : IsIntegral O (f a) := (map_isIntegral_int f h).tower_top
 theorem extendedLabel_derivation_comp (δ : Derivation ℤ A A) (φ : R →+* A) : IsTwistedDerivation φ (.mk' (fun a => δ (φ a)) (by simp)) := fun a b => by simp [mul_comm]
-theorem derivation_vanishes_of_ground_relation (shiftDerivation : existsWeightZeroQuotient) (torsion_bound_of_projection_inputs : UniversalLiftExists) (hp : p.Prime) {t : Fin n → R} (g : GroundRelation p t) {ι : R →+* R'} (c : tailComplementSum p ι) {d} (du : DualCoordinates2 d (ι ∘ t))
+theorem derivation_vanishes_of_ground_relation (shiftDerivation : existsWeightZeroQuotient) (torsion_bound_of_projection_inputs : UniversalLiftExists) (hp : p.Prime) {t : Fin n → R} (g : EtaleCoordsWithDomainQuotient p t) {ι : R →+* R'} (c : tailComplementSum p ι) {d} (du : DualCoordinates2 d (ι ∘ t))
     (f : R' →+* A) (h : fiberTranslationCentralizer p A) {r} (z : ∀ i, d i r = 0) (δ : Derivation ℤ A A) : δ (f r) = 0 := by
   obtain ⟨⟨d₀, u⟩, k⟩ := shiftDerivation n R t g.1
   replace k := (k d₀ u).2

@@ -1,7 +1,7 @@
 /- Reading edition
-Obtains an integral primitive element of bounded logarithmic house and a monic
-annihilating polynomial with bounded coefficient heights and linearly independent initial
-powers.
+Via exists_integral_generator_house_le, finds integral θ of degree d = finrank ℚ F with
+log (max 1 (house θ)) ≤ 2 (d + 1) onePlusLogAbsDiscriminant F. For such θ, minpoly ℤ θ
+is monic of degree d with ℤ-independent powers and bounded integerLogHeight.
 -/
 
 import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
@@ -20,7 +20,7 @@ private theorem one_le_abs_discr (F : Type) [Field F] [NumberField F] :
     (1 : ℝ) ≤ |(discr F : ℝ)| := by
   exact_mod_cast Int.one_le_abs (discr_ne_zero F)
 
-private theorem one_le_lD2 (F : Type) [Field F] [NumberField F] : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+private theorem one_le_discriminant_log_factor (F : Type) [Field F] [NumberField F] : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
   linarith [Real.log_nonneg (one_le_abs_discr F)]
 
@@ -63,7 +63,7 @@ theorem exists_small_integral_generator (F : Type) [Field F] [NumberField F] (d 
   exact log_house_le_of_sqrt_bound d (one_le_abs_discr F) hθ
 
 theorem exists_bounded_monic_annihilator (F : Type) [Field F] [NumberField F] (d : ℕ) (θ : 𝓞 F)
-    (hd : Module.finrank ℚ F = d) (hIndexWeightEq : (minpoly ℚ (θ : F)).natDegree = d)
+    (hd : Module.finrank ℚ F = d) (hMinpolyQDeg : (minpoly ℚ (θ : F)).natDegree = d)
     (hθ : Real.log (max 1 (house (θ : F))) ≤ 2 * (d + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) :
     ∃ f : Polynomial ℤ, f.Monic ∧ f.natDegree = d ∧ Polynomial.aeval θ f = 0 ∧
       LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)) ∧
@@ -73,11 +73,11 @@ theorem exists_bounded_monic_annihilator (F : Type) [Field F] [NumberField F] (d
   have hMinpolyMap : minpoly ℚ (θ : F) = (minpoly ℤ (θ : F)).map (algebraMap ℤ ℚ) :=
     minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint
   have hMinpolyDegree : (minpoly ℤ θ).natDegree = d := by
-    rw [← hIndexWeightEq, hMinpolyMap, Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int _),
+    rw [← hMinpolyQDeg, hMinpolyMap, Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int _),
       RingOfIntegers.minpoly_coe]
   have hli : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)) := by
     have h := linearIndependent_pow (K := ℚ) (θ : F)
-    rw [hIndexWeightEq] at h
+    rw [hMinpolyQDeg] at h
     refine LinearIndependent.of_comp (algebraMap (𝓞 F) F).toIntAlgHom.toLinearMap ?_
     convert (LinearIndependent.iff_fractionRing ℤ ℚ).2 h using 1
     ext a
@@ -87,7 +87,7 @@ theorem exists_bounded_monic_annihilator (F : Type) [Field F] [NumberField F] (d
   have hc := Embeddings.coeff_bdd_of_norm_le (A := ℂ) (x := (θ : F))
     (fun φ => (canonicalEmbedding.norm_le_iff _ _).1 le_rfl φ) i
   rw [hMinpolyMap, Polynomial.coeff_map, hd, RingOfIntegers.minpoly_coe, max_comm] at hc
-  refine coeff_height_le_of_house_bound d (le_max_left _ _) ?_ hθ (one_le_lD2 F)
+  refine coeff_height_le_of_house_bound d (le_max_left _ _) ?_ hθ (one_le_discriminant_log_factor F)
   have hc' : |((minpoly ℤ θ).coeff i : ℝ)| ≤ max 1 (house (θ : F)) ^ d * d.choose (d / 2) := by
     simpa [Int.norm_eq_abs, house] using hc
   refine hc'.trans ?_

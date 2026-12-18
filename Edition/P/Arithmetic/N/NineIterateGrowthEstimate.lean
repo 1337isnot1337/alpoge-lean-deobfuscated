@@ -1,6 +1,6 @@
 /- Reading edition
-Combines monotonicity of polynomial, presentation and inequality bounds with a
-nine-iterate growth estimate to assemble a conditional result involving addition laws.
+Uses monotonicity and a bound on nine iterations of the growth function to pass from period
+transfer at level one to the full period transfer bound at the next growth function.
 -/
 
 import P.Arithmetic.P.ProjectiveHeightEstimateReductions
@@ -58,7 +58,7 @@ private lemma nested_growth_le_nine_iterates {a : ℕ} {G : ℕ → ℕ} (hG : I
       G (G (G (G (G (G (G g)))))) := (three _).trans' (by have := sq g; omega)
   exact (mono hIterateSumBound).trans (up _)
 
-theorem addition_law_bound_of_growth_lift : PeriodDegreeReduction := by
+theorem period_degree_reduction_of_growth_lift : PeriodDegreeReduction := by
   intro additionLawsExistIff lift a G G' hGrowth hsum hbase hdesc hLiftRho γ σ ν ζ φ _ _ _ _ _ 𝒜 I n k e g Q δ C r _
     hn hna intervalProjection2 himp hkLeG2 hsize hδ hC hr
   rcases isEmpty_or_nonempty φ with hφ | hφ

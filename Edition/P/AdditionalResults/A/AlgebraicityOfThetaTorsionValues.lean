@@ -12,7 +12,7 @@ open Complex Matrix
 
 variable {n : Type} [Fintype n] [DecidableEq n] {Ω Ω' : Matrix n n ℂ} {F : V n → ℂ} {m : ℕ}
 
-namespace hBetaLe5
+namespace PiIExponential
 
 theorem ex_add (s t : ℂ) : ex (s + t) = ex s * ex t := by rw [ex, ex, ex, mul_add, exp_add]
 
@@ -277,9 +277,9 @@ theorem translate_theta_comp {u : V n} {l l' : (n → ℤ) × (n → ℤ)} (e : 
 
 end
 
-end hBetaLe5
+end PiIExponential
 
-open hBetaLe5
+open PiIExponential
 
 theorem CellAssignment.span_bounded_elements_eq_top (h : CellAssignment Ω) (hm : Even m) (h0 : m ≠ 0) (hF : IsHolomorphicAtIdentity Ω 1 F)
     (hl : ∀ l, translateWitt 1 ((m : ℝ) • localShiftPoint l) F = F) :
@@ -356,7 +356,7 @@ theorem CellAssignment.exists_scalar_transform (h : CellAssignment Ω) (h' : Cel
     (hT : ∀ l, ∃ l', T (localShiftPoint l) = localShiftPoint l + (2 : ℝ) • localShiftPoint l') :
     ∃ c : ℂ, c ≠ 0 ∧ (∀ a, thetaChar Ω' (T a) = c * thetaChar Ω a) ∧ ∀ m : ℕ,
       (∀ l, ∃ l', T (localShiftPoint l) = localShiftPoint l + (2 * m ^ 2 : ℝ) • localShiftPoint l') →
-        ∀ a, mul_vec_eq_of_cm_fixed_torsion m Ω' (T a) = c • mul_vec_eq_of_cm_fixed_torsion m Ω a := by
+        ∀ a, scaledTranslatedThetaChar m Ω' (T a) = c • scaledTranslatedThetaChar m Ω a := by
   obtain ⟨c, hc⟩ := h.uniqueness2 (isThetaType_theta_comp h h' T M hM hs) fun l => (hT l).elim fun _ => translate_theta_comp h' T hs
   have k : ∀ a, thetaChar Ω' (T a) = c * thetaChar Ω a := congrFun hc
   refine ⟨c, fun e => theta_comp_ne_zero h' T hs (by rw [hc, e, zero_smul]), k, fun m hm a => funext fun b => ?_⟩
@@ -378,7 +378,7 @@ theorem CellAssignment.exists_scalar_transform (h : CellAssignment Ω) (h' : Cel
   have e₄ := hs (point2 b) ((m : ℝ) • a)
   rw [map_add, e₁, ← add_assoc] at e₃
   rw [e₁, sym_add_left] at e₄
-  rw [Pi.smul_apply, mul_vec_eq_of_cm_fixed_torsion, mul_vec_eq_of_cm_fixed_torsion, translateWitt, translateWitt, smul_eq_mul, ← map_smul, ← e₂, e₃, ← mul_assoc, ← ex_add,
+  rw [Pi.smul_apply, scaledTranslatedThetaChar, scaledTranslatedThetaChar, translateWitt, translateWitt, smul_eq_mul, ← map_smul, ← e₂, e₃, ← mul_assoc, ← ex_add,
     mul_left_comm]
   congr 2
   refine ex_eq_of_sub_even (l.1 ⬝ᵥ u.2 - l.2 ⬝ᵥ u.1) ?_
@@ -388,19 +388,19 @@ theorem CellAssignment.exists_scalar_transform (h : CellAssignment Ω) (h' : Cel
 
 omit [DecidableEq n] in
 theorem HasAlgebraicRatValues.mul_vec_eq_of_cm_fixed_torsion (ha : HasAlgebraicRatValues (thetaChar Ω)) : ∃ c : ℂ, ∀ (m : ℕ) a, IsRat a → ∀ b,
-    ∃ x : ℂ, IsAlgebraic ℚ x ∧ mul_vec_eq_of_cm_fixed_torsion m Ω a b = c * x := by
+    ∃ x : ℂ, IsAlgebraic ℚ x ∧ scaledTranslatedThetaChar m Ω a b = c * x := by
   obtain ⟨c, hc⟩ := ha
   refine ⟨c, fun m a r b => ?_⟩
   have r₁ : IsRat ((m : ℝ) • a) := by simpa using isRat_zsmul r m
   obtain ⟨x, x₁, x₂⟩ := hc _ (isRat_add r₁ (isRat_torsionPoint b))
   refine ⟨_, (isAlgebraic_ex_sym_of_isRat (isRat_torsionPoint b) r₁ 1).mul x₁, ?_⟩
-  rw [K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, x₂, mul_left_comm]
+  rw [K.scaledTranslatedThetaChar, translateWitt, x₂, mul_left_comm]
   simp
 
-theorem CellAssignment.thetaTorsion_zero_eq_smul_iff (h : CellAssignment Ω) (h' : CellAssignment Ω') (h0 : m ≠ 0) (c : ℂ) : mul_vec_eq_of_cm_fixed_torsion m Ω 0 = c • mul_vec_eq_of_cm_fixed_torsion m Ω' 0 ↔
+theorem CellAssignment.thetaTorsion_zero_eq_smul_iff (h : CellAssignment Ω) (h' : CellAssignment Ω') (h0 : m ≠ 0) (c : ℂ) : scaledTranslatedThetaChar m Ω 0 = c • scaledTranslatedThetaChar m Ω' 0 ↔
     ∀ l, thetaChar Ω ((m : ℝ)⁻¹ • localShiftPoint l) = c * thetaChar Ω' ((m : ℝ)⁻¹ • localShiftPoint l) := by
   have := NeZero.mk h0
-  have e : ∀ W b, mul_vec_eq_of_cm_fixed_torsion m W 0 b = thetaChar W (point2 (n := n) b) := fun W b => by simp [mul_vec_eq_of_cm_fixed_torsion, translateWitt, sym, ex_zero]
+  have e : ∀ W b, scaledTranslatedThetaChar m W 0 b = thetaChar W (point2 (n := n) b) := fun W b => by simp [scaledTranslatedThetaChar, translateWitt, sym, ex_zero]
   refine ⟨fun k l => ?_, fun k => funext fun b => by rw [Pi.smul_apply, e, e, torsionPoint_eq_inv_smul, k, smul_eq_mul]⟩
   obtain ⟨r, hr⟩ := reduce2 (m := m) l
   obtain ⟨l', hl⟩ := hr 0

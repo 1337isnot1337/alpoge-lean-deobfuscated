@@ -153,16 +153,16 @@ theorem exists_bounded_common_denominator5 : IntegralScalingEstimates := by
       show (D : F) = algebraMap ℚ F (D : ℚ) by simp, Algebra.norm_algebraMap, hPhiEq]
     push_cast
     rw [abs_of_nonneg (by positivity), mul_comm]
-  set goodSet : InfinitePlace F → ℝ := fun w => c * D / M w with hwAux
-  have hGoodPos : ∀ w, 0 < goodSet w := fun w => div_pos (mul_pos (Real.exp_pos _) hDPosReal) (hMPos w)
-  have hNormLe : ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ∏ w, goodSet w ^ w.mult := by
+  set placeBound : InfinitePlace F → ℝ := fun w => c * D / M w with hwAux
+  have hGoodPos : ∀ w, 0 < placeBound w := fun w => div_pos (mul_pos (Real.exp_pos _) hDPosReal) (hMPos w)
+  have hNormLe : ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ∏ w, placeBound w ^ w.mult := by
     have hP : 0 < ∏ w : InfinitePlace F, M w ^ w.mult := Finset.prod_pos fun w _ => pow_pos (hMPos w) _
     apply le_of_eq
     simp only [hwAux, div_pow]
     rw [Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, ← hd, mul_pow,
       hcd, hHEq, hAbsNormEq3]
     field_simp
-  obtain ⟨u, huMem, hu⟩ := small_ideal_element_of_approximation F I goodSet hI0 hGoodPos hNormLe
+  obtain ⟨u, huMem, hu⟩ := small_ideal_element_of_approximation F I placeBound hI0 hGoodPos hNormLe
   have hIdealEq : I * (A : FractionalIdeal (𝓞 F)⁰ F) = FractionalIdeal.spanSingleton _ (D : F) := by
     rw [hI, mul_right_comm, inv_mul_cancel₀ hAF, one_mul]
   have hmem : ∀ j, ∃ z : 𝓞 F, (z : F) * D = u * ((t j : 𝓞 F) : F) := fun j => by

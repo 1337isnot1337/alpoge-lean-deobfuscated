@@ -19,7 +19,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm EffectiveMixedShimuraModelForm.GrowthScale EffectiveMixedShimuraModelForm.RatioLimits PrimeFactorGroups UniqueFactorizationMonoid
+open GrowthScaleModels GrowthScaleModels.GrowthScale GrowthScaleModels.RatioLimits PrimeFactorGroups UniqueFactorizationMonoid
 
 private theorem exists_large_ordered_abc_triple {ε : ℝ} (hε : 0 < ε) (h : ∀ K : ℝ, ∃ a b c : ℕ, 0 < a ∧ 0 < b ∧
     a + b = c ∧ Nat.Coprime a b ∧ K * (radical (a * b * c) : ℕ) ^ (1 + ε) < (c : ℝ)) {k : ℕ}

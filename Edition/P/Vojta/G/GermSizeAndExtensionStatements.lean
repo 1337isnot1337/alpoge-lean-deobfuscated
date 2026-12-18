@@ -1,7 +1,16 @@
 /- Reading edition
 Introduces germs of function fields with a transcendence basis and dual derivations, sized
-algebraic elements, and statement predicates for closure, matrix, dual frame, integrality
-and extension properties, with their reduction implications.
+algebraic elements, admissibility and extension data, and statement predicates for closure,
+matrix, dual frame, transcendence, integrality, extension and transfer properties, with
+their reduction implications. The name `weightedSimplex` states local membership plus a
+sized relation, with no simplex. The name `GridBoundary` states linear independence plus
+weighted values, with no grid or boundary. The name
+`derivationEvalMatrix` states a derivation value matrix, with no bound.
+The field name `bound28` states that the closure of the local ring is the whole field.
+The name `NonexceptionalSUnitValuationBound` states a cardinality bound, weighted values
+and nonzero values, with no S-unit or valuation bound. The name `HasTranscendenceBound`
+states an independence equivalence and a relation existence statement. The name
+`TransferCertificate` states the negation of a determinant decay bound.
 -/
 
 module
@@ -53,7 +62,7 @@ def GridBoundary (X L : ℕ) {κ : Type} (v : κ → Derivation ℚ 𝒢.K 𝒢.
 def CompleteDerivationFrame (X L : ℕ) {κ β : Type} [Fintype κ] [Fintype β] (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) :
     Prop := 𝒢.GridBoundary X L (Sum.elim v u) ∧ card κ + card β = 𝒢.s
 
-def importedIteratedJumpAckermannBound {κ ι : Type} (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (f : ι → 𝒢.K) : Matrix κ ι F :=
+def derivationEvalMatrix {κ ι : Type} (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (f : ι → 𝒢.K) : Matrix κ ι F :=
   Matrix.of fun a l => 𝒢.z.val (v a (f l))
 
 def Admissible4 (a X L k : ℕ) : Prop := 𝒢.s ≤ a ∧ a ≤ L ∧ 2 ≤ X ∧
@@ -118,8 +127,8 @@ def PerturbationStabilityStatement : Prop := ∀ (F : Type) [Field F] [CharZero 
 def DualFrameNormalization : Prop := ∀ (F : Type) [Field F] [CharZero F] (𝒢 : Germ F) (a X L : ℕ) (κ : Type) [Fintype κ]
   [DecidableEq κ] (t : κ → 𝒢.K) (v : κ → Derivation ℚ 𝒢.K 𝒢.K), 𝒢.Admissible4 a X L 3 → 𝒢.NonexceptionalSUnitValuationBound a X L t → 𝒢.GridBoundary X L v →
   logJacobianDet v t ≠ 0 → ∃ P : Matrix κ κ 𝒢.K, let v' := fun i => ∑ b, P i b • v b
-    (∀ i b, 𝒢.weightedSimplex X (L + endpointCutWeight a 3) (P i b)) ∧ P.map 𝒢.z.val = (ratioMinorMatrix (𝒢.z.val ∘ t) (𝒢.importedIteratedJumpAckermannBound v t) id)⁻¹ ∧
-    (ratioMinorMatrix (𝒢.z.val ∘ t) (𝒢.importedIteratedJumpAckermannBound v t) id).det ≠ 0 ∧ 𝒢.GridBoundary X (L + endpointCutWeight a 3) v' ∧
+    (∀ i b, 𝒢.weightedSimplex X (L + endpointCutWeight a 3) (P i b)) ∧ P.map 𝒢.z.val = (ratioMinorMatrix (𝒢.z.val ∘ t) (𝒢.derivationEvalMatrix v t) id)⁻¹ ∧
+    (ratioMinorMatrix (𝒢.z.val ∘ t) (𝒢.derivationEvalMatrix v t) id).det ≠ 0 ∧ 𝒢.GridBoundary X (L + endpointCutWeight a 3) v' ∧
     (∀ i k, v' i (t k) = if i = k then t k else 0) ∧
     (IsLieClosed (Submodule.span 𝒢.K (Set.range v)) → ∀ i k, ⁅v' i, v' k⁆ = 0)
 
@@ -155,8 +164,8 @@ def GermEmbeddingBase : Prop := (∀ (F₀ F : Type) [Field F₀] [Field F] [Alg
 
 def TransferCertificate : Prop := ∀ (𝒢 : Germ ℚ) (a X L : ℕ) (J : ℝ) (ι κ β : Type) [Fintype ι] [Fintype κ] [Fintype β] [DecidableEq β]
   (f : ι → 𝒢.K) (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K), 0 < a → 𝒢.StronglyAdmissible a X L (endpointCutWeight a 9 * L) J →
-  𝒢.HeightBoundedValues a X L J f → 𝒢.CompleteDerivationFrame X L v u → (∀ i l, v i (f l) = 0) → LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound u f).row →
-    ¬ DeterminantDecayBound (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound u f) (J / a)
+  𝒢.HeightBoundedValues a X L J f → 𝒢.CompleteDerivationFrame X L v u → (∀ i l, v i (f l) = 0) → LinearIndependent ℚ (𝒢.derivationEvalMatrix u f).row →
+    ¬ DeterminantDecayBound (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.derivationEvalMatrix u f) (J / a)
 
 def RegularSystemValueReduction : Prop := FourPointHypotheses.GrowthIterationProperties → (∀ a, FourPointHypotheses.boundedAlgebraicRelation a (FourPointHypotheses.baseGrowth a)^[81]) → RegularSystemValueBound
 def SizedClosureReduction : Prop := DualDerivationsExist → LogJacobianBounds.DerivationBasisExtensionality → RegularSystemValueBound → SizedClosureProperties

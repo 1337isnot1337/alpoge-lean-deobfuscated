@@ -9,7 +9,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace ModelDegreeBoundFromDifferentials
 
 open Polynomial IntermediateField ArithmeticResults.Curves2
@@ -201,4 +201,4 @@ theorem modelDegreeBound : ModelDegreeBoundFromDifferentials := by
   have h3 := basis_card_eq_degree_partition 𝓑
   omega
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

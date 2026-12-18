@@ -63,7 +63,7 @@ theorem prod_sup_pow_mult_eq {K L : Type*} [Field K] [NumberField K] [Field L] [
   congr 1
   convert card_embeddings_extending (L := L) τ
 
-theorem normalize_with_positions {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
+theorem mulHeight_algebraMap_ringOfIntegers_eq_pow_finrank {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
     {ι : Type*} [Fintype ι] (a : ι → 𝓞 K) (ha : a ≠ 0) :
     mulHeight (fun i => algebraMap K L (a i)) = mulHeight (fun i => (a i : K)) ^
       Module.finrank K L := by
@@ -147,7 +147,7 @@ theorem mulHeight_algebraMap4 {K L : Type*} [Field K] [NumberField K] [Field L] 
     have h5 := congrFun hax i
     simp only [Pi.smul_apply, smul_eq_mul] at h5
     rw [Pi.smul_apply, smul_eq_mul, ← map_mul, ← h5]
-  have h1 := normalize_with_positions (L := L) a ha0
+  have h1 := mulHeight_algebraMap_ringOfIntegers_eq_pow_finrank (L := L) a ha0
   rw [hScaled6, hax, mulHeight_smul_eq_mulHeight _ hCastNeZero, mulHeight_smul_eq_mulHeight _ hc0] at h1
   exact h1
 

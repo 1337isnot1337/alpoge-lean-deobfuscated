@@ -28,7 +28,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} {G : DigitFamily W j}
 
 namespace GrowthLiftData
-variable (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G) {γ : ℝ → ℝ≥0}
+variable (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G) {γ : ℝ → ℝ≥0}
   (hγ : isAdmissibleWeight p γ)
 open DenseLattice
 

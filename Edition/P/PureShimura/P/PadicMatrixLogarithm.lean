@@ -343,8 +343,8 @@ def MemAdjoinOfLog : Prop := ∀ (l : ℕ) [Fact l.Prime] (ι : Type) [Fintype �
   (g A : Matrix ι ι ℚ_[l]), IsMatrixLogarithm g A → g ∈ Algebra.adjoin ℚ_[l] {A}
 
 def LogSpanDiscriminantBound : Prop := ∀ (l : ℕ) [Fact l.Prime] (ι : Type) [Fintype ι] [DecidableEq ι]
-  (j : ℚ_[l] →+* ℂ) (G : Submonoid (Matrix ι ι ℚ_[l])) (m : ℕ), (∀ g ∈ G, discriminant_ne_zero_of_adjoint (g.map j) ≤ m) →
-    ∀ A ∈ Submodule.span ℂ {B | ∃ g ∈ G, ∃ A, IsMatrixLogarithm g A ∧ B = A.map j}, discriminant_ne_zero_of_adjoint A ≤ m
+  (j : ℚ_[l] →+* ℂ) (G : Submonoid (Matrix ι ι ℚ_[l])) (m : ℕ), (∀ g ∈ G, spectrumCard (g.map j) ≤ m) →
+    ∀ A ∈ Submodule.span ℂ {B | ∃ g ∈ G, ∃ A, IsMatrixLogarithm g A ∧ B = A.map j}, spectrumCard A ≤ m
 
 theorem padic_log_package_of_adjoin (hadj : MemAdjoinOfLog) (hNonzero : LogSpanDiscriminantBound) : LogarithmExistence := by
   intro l _ ι _ _ j

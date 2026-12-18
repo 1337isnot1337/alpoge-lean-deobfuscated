@@ -17,7 +17,7 @@ def cone2 : MvPolynomial σ ℂ →ₐ[ℂ] (Y → Polynomial ℂ) := aeval fun 
 theorem aeval_homogeneous {P : MvPolynomial σ ℂ} {j : ℕ} (h : IsWeightedHomogeneous w P j) (y : Y) :
     cone2 Y w z P y = Polynomial.X ^ j * Polynomial.C (eval (z y) P) := by
   refine (comp_aeval_apply _ (Pi.evalAlgHom ℂ (fun _ : Y => Polynomial ℂ) y) P).trans ?_
-  refine (estimates6.scale_transfer_props (algebraMap ℂ (Polynomial ℂ)) h Polynomial.X fun o => Polynomial.C (z y o)).trans (congrArg _ ?_)
+  refine (estimates6.eval2_pow_mul_of_isWeightedHomogeneous (algebraMap ℂ (Polynomial ℂ)) h Polynomial.X fun o => Polynomial.C (z y o)).trans (congrArg _ ?_)
   exact (comp_aeval_apply (z y) (Algebra.ofId ℂ (Polynomial ℂ)) P).symm
 theorem cone_coeff2 (P : MvPolynomial σ ℂ) (y : Y) (j : ℕ) :
     (cone2 Y w z P y).coeff j = eval (z y) (weightedHomogeneousComponent w j P) := by
@@ -78,7 +78,7 @@ theorem count2 (h : DegreeBound4 Y w z e Δ) (k : ℕ) (g : Option (Fin (e + 1))
   generalize hn : Δ * (e + 1) ^ e = n
   let μ : Fin (n + 1) × (Fin e → Fin (n * k + 1)) → Option (Fin (e + 1)) →₀ ℕ := fun p => Finsupp.equivFunOnFinite.symm
     fun o => o.elim p.1 (Fin.cons ((e + 1) * (n * k) - (p.1 * k + ∑ i, (p.2 i : ℕ))) fun i => p.2 i)
-  have m768693 : Function.Injective μ := fun p q hpq => Prod.ext (Fin.ext (DFunLike.congr_fun hpq none))
+  have hInjective : Function.Injective μ := fun p q hpq => Prod.ext (Fin.ext (DFunLike.congr_fun hpq none))
     (funext fun i => Fin.ext (DFunLike.congr_fun hpq (some i.succ)))
   have hWeightEq : ∀ p, Finsupp.weight (fun o : Option (Fin (e + 1)) => o.elim k fun _ => 1) (μ p) = (e + 1) * (n * k) := fun p => by
     have h1 : ∑ i, (p.2 i : ℕ) ≤ e * (n * k) :=
@@ -102,7 +102,7 @@ theorem count2 (h : DegreeBound4 Y w z e Δ) (k : ℕ) (g : Option (Fin (e + 1))
   have hF : IsWeightedHomogeneous (fun o : Option (Fin (e + 1)) => o.elim k fun _ => 1) (∑ p, monomial (μ p) (x p))
       ((e + 1) * (n * k)) := IsWeightedHomogeneous.sum _ _ _ fun p _ => isWeightedHomogeneous_monomial _ _ _ (hWeightEq _)
   refine ⟨∑ p, monomial (μ p) (x p), fun h0 => hCoeffNonzero ?_, hF, degreeOf_le_iff.2 fun m hm => ?_, funext fun y => ?_⟩
-  · simpa [coeff_sum, coeff_monomial, m768693.eq_iff] using congrArg (fun P : MvPolynomial _ ℂ => P.coeff (μ p)) h0
+  · simpa [coeff_sum, coeff_monomial, hInjective.eq_iff] using congrArg (fun P : MvPolynomial _ ℂ => P.coeff (μ p)) h0
   · rw [mem_support_iff, coeff_sum] at hm
     obtain ⟨q, -, hq⟩ := Finset.exists_ne_zero_of_sum_ne_zero hm
     rw [coeff_monomial] at hq
@@ -252,7 +252,7 @@ theorem small (h : Condition Y (fun o : Option κ => o.elim k fun _ => 1) (fun y
     simp only [G, map_sum, eval_monomial, Finsupp.prod_pow]
   have hDotEqScaledEval : ∀ v (y : S), m y ⬝ᵥ v = l y ^ (n * k) * eval (u y) (G v) := fun v y => by
     rw [dotProduct_comm]
-    exact (ge v _).symm.trans (estimates6.scale_transfer_props (RingHom.id ℂ) (hHomog11 v) _ _)
+    exact (ge v _).symm.trans (estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) (hHomog11 v) _ _)
   have hz : ∀ y μ, IsBoundedAlgebraic ((n * k + n : ℕ) * (B₁ + B)) (m y μ) := fun y μ => by
     refine CramerKernelSpan.mono (CramerKernelSpan.abelianProd _ _ (fun o => μ.1 o * (B₁ + B)) fun o _ => CramerKernelSpan.pow ?_ _) ?_
     · cases o with
@@ -349,7 +349,7 @@ theorem boundedIntegral_mono {κ : Type} [Fintype κ] {b : A → κ → ℂ} {B'
   obtain ⟨P, p1, p2, hPBound, hBoundLe⟩ := h
   exact ⟨P, p1, p2, hPBound, fun σ x t ht => (hBoundLe σ x t ht).trans (by gcongr)⟩
 
-theorem discriminant_estimates_le_bound (W ρ N n k B B₁ : ℝ) (e : ℕ) (w : 2 ≤ W) (hrZeroCond : 0 ≤ ρ) (exists_injective_family_of_distinct_fibers : 0 ≤ B) (b1 : 0 ≤ B₁) (hPos13 : 0 ≤ N) (n1 : 1 ≤ n) (hK6 : 0 ≤ k)
+theorem poly_bounds_le_pow (W ρ N n k B B₁ : ℝ) (e : ℕ) (w : 2 ≤ W) (hrZeroCond : 0 ≤ ρ) (exists_injective_family_of_distinct_fibers : 0 ≤ B) (b1 : 0 ≤ B₁) (hPos13 : 0 ≤ N) (n1 : 1 ≤ n) (hK6 : 0 ≤ k)
     (hρ : ρ ≤ W ^ (e + 2)) (hN : N ≤ W) (hn : n ≤ W) (hk : k ≤ W) (hB : B ≤ W) (hB₁ : B₁ ≤ W ^ 2) :
     ρ * (N * (B₁ + B) + ρ) ≤ W ^ (2 * e + 10) ∧ ρ + (n * (ρ * (N * (B₁ + B) + ρ)) + k * B₁) ≤ W ^ (2 * e + 10) := by
   have up : ∀ i j : ℕ, i ≤ j → W ^ i ≤ W ^ j := fun i j h => pow_le_pow_right₀ (by linarith) h
@@ -393,7 +393,7 @@ theorem rel : BoundedSeminormKernelGenerators := by
   have hCastLePow : ∀ x : ℕ, x ≤ (δ + 1) * (k + 2) → (x : ℝ) ≤ (Δ + k + Fintype.card κ + B + 2) ^ (E + 3) := fun x hx =>
     le_trans (by exact_mod_cast hx.trans d2) (pow_le_pow_left₀ (a := (Δ + k + 2 : ℝ)) (by positivity) (by linarith) _)
   generalize (Δ + k + Fintype.card κ + B + 2 : ℝ) ^ (E + 3) = W at hBaseLePow hCastLePow ⊢
-  obtain ⟨r1, r2⟩ := discriminant_estimates_le_bound W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
+  obtain ⟨r1, r2⟩ := poly_bounds_le_pow W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
     (by positivity) hB (by positivity) (by positivity) (by exact_mod_cast n0) hK6
     (by rw [Nat.cast_pow]; exact pow_le_pow_left₀ (by positivity) (hCastLePow _ d3) _) (hCastLePow _ (by omega)) (hCastLePow _ (by omega))
     (by linarith) (by linarith) (by

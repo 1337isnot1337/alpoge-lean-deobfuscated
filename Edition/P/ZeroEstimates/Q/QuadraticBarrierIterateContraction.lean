@@ -55,7 +55,7 @@ theorem positive_part_sub_le_sub {a b : ℝ} (h : b ≤ a) : max a 0 - max b 0 �
     max_le (by linarith [le_max_left b 0]) (by linarith [le_max_right b 0])
   linarith
 
-theorem iterateBound_succ2 (γ e : ℝ) (N : ℕ) : iterate_bound_of_nonneg_gain γ e (N + 1) = doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e N) :=
+theorem iterateBound_succ2 (γ e : ℝ) (N : ℕ) : thresholdIterate γ e (N + 1) = doubleLowerThreshold γ e (thresholdIterate γ e N) :=
   Function.iterate_succ_apply' (doubleLowerThreshold γ e) N 0
 
 theorem threshold_sub_le_weighted_average {γ e : ℝ} {om upperProfile : ℕ → ℝ} (h : om ≤ upperProfile) (i : ℕ) :
@@ -141,7 +141,7 @@ theorem quadraticBarrier_sub_half_le (γ e : ℝ) (i : ℕ) :
 
 theorem iterate_gap_le_through_cutoff_succ {γ e : ℝ} (hγ : 0 ≤ γ) (he : 0 < e) (n : ℕ) :
     ∀ i : ℕ, i ≤ profileCutoff γ e + 1 →
-      fixedProfile γ e i - iterate_bound_of_nonneg_gain γ e n i ≤ γ ^ 2 / (8 * e) * contractionFactor γ e ^ n * quadraticBarrier2 γ e i := by
+      fixedProfile γ e i - thresholdIterate γ e n i ≤ γ ^ 2 / (8 * e) * contractionFactor γ e ^ n * quadraticBarrier2 γ e i := by
   have hK : 0 ≤ γ ^ 2 / (8 * e) := div_nonneg (sq_nonneg γ) (by positivity)
   have hρ := contractionFactor_nonneg γ e
   induction n with
@@ -151,7 +151,7 @@ theorem iterate_gap_le_through_cutoff_succ {γ e : ℝ} (hγ : 0 ≤ γ) (he : 0
     · rw [fixedProfile_zero_of_cutoff_le hib, iterateBound_zero_of_cutoff_le hγ he 0 hib, sub_self]
       exact mul_nonneg (mul_nonneg hK (pow_nonneg hρ 0)) (quadraticBarrier_nonneg2 hi)
     · push_neg at hib
-      have hZero : iterate_bound_of_nonneg_gain γ e 0 i = 0 := rfl
+      have hZero : thresholdIterate γ e 0 i = 0 := rfl
       rw [hZero, sub_zero, pow_zero, mul_one]
       have hsq := scaled_fixedProfile_le_positive_part_sq hγ he i
       have hm : max (γ - 4 * e * i) 0 ≤ γ := max_le (by nlinarith [Nat.cast_nonneg (α := ℝ) i]) hγ
@@ -175,9 +175,9 @@ theorem iterate_gap_le_through_cutoff_succ {γ e : ℝ} (hγ : 0 ≤ γ) (he : 0
       have hm := quadraticBarrier_average_eq γ e i
       have hr := quadraticBarrier_sub_half_le γ e i
       have hNonneg2 : 0 ≤ γ ^ 2 / (8 * e) * contractionFactor γ e ^ n := mul_nonneg hK (pow_nonneg hρ n)
-      calc fixedProfile γ e i - doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e n) i
-          ≤ ((fixedProfile γ e (i - 1) - iterate_bound_of_nonneg_gain γ e n (i - 1)) + 2 * (fixedProfile γ e i - iterate_bound_of_nonneg_gain γ e n i) +
-              (fixedProfile γ e (i + 1) - iterate_bound_of_nonneg_gain γ e n (i + 1))) / 4 := ht
+      calc fixedProfile γ e i - doubleLowerThreshold γ e (thresholdIterate γ e n) i
+          ≤ ((fixedProfile γ e (i - 1) - thresholdIterate γ e n (i - 1)) + 2 * (fixedProfile γ e i - thresholdIterate γ e n i) +
+              (fixedProfile γ e (i + 1) - thresholdIterate γ e n (i + 1))) / 4 := ht
         _ ≤ (γ ^ 2 / (8 * e) * contractionFactor γ e ^ n * quadraticBarrier2 γ e (i - 1) +
               2 * (γ ^ 2 / (8 * e) * contractionFactor γ e ^ n * quadraticBarrier2 γ e i) +
               γ ^ 2 / (8 * e) * contractionFactor γ e ^ n * quadraticBarrier2 γ e (i + 1)) / 4 := by linarith
@@ -194,7 +194,7 @@ open Auxiliary33
 
 theorem iterate_gap_le_through_cutoff {γ e : ℝ} (hγ : 0 ≤ γ) (he : 0 < e) (n : ℕ) {i : ℕ}
     (hi : i ≤ profileCutoff γ e) :
-    fixedProfile γ e i - iterate_bound_of_nonneg_gain γ e n i ≤ γ ^ 2 / (8 * e) * contractionFactor γ e ^ n * quadraticBarrier2 γ e i :=
+    fixedProfile γ e i - thresholdIterate γ e n i ≤ γ ^ 2 / (8 * e) * contractionFactor γ e ^ n * quadraticBarrier2 γ e i :=
   iterate_gap_le_through_cutoff_succ hγ he n i (by omega)
 
 def sampleCount (B : ℕ) : ℕ := ⌈2 * ((B : ℝ) + 4) ^ 2 * Real.log (24 * ((B : ℝ) + 4) ^ 4)⌉₊
@@ -276,10 +276,10 @@ end Auxiliary33
 
 theorem scaled_iterate_quadratic_bounds {B : ℕ} (hB : 2 ≤ B) {e γ : ℝ} (he : e = 1 / (2 * B + 2)) (hNonneg37 : 0 ≤ γ)
     (hγ : γ ≤ 7 / 3) (hGamma7 : γ / (4 * e) ≤ ((B : ℝ) + 5) / 2) {n : ℕ} (hn : sampleCount B ≤ n) (i : ℕ) :
-    (max (γ - 4 * e * (i + 1 / 2) - e) 0) ^ 2 ≤ 8 * e * iterate_bound_of_nonneg_gain γ e n i ∧
-      8 * e * iterate_bound_of_nonneg_gain γ e n i ≤ (max (γ - 4 * e * i) 0) ^ 2 := by
+    (max (γ - 4 * e * (i + 1 / 2) - e) 0) ^ 2 ≤ 8 * e * thresholdIterate γ e n i ∧
+      8 * e * thresholdIterate γ e n i ≤ (max (γ - 4 * e * i) 0) ^ 2 := by
   have he0 : 0 < e := by rw [he]; positivity
-  have hTermNonneg5 : 0 ≤ iterate_bound_of_nonneg_gain γ e n i := iterateBound_nonneg γ e n i
+  have hTermNonneg5 : 0 ≤ thresholdIterate γ e n i := iterateBound_nonneg γ e n i
   refine ⟨?_, le_trans (mul_le_mul_of_nonneg_left (iterateBound_le_fixedProfile hNonneg37 he0 n i) (by positivity))
     (scaled_fixedProfile_le_positive_part_sq hNonneg37 he0 i)⟩
   have hsq := positive_part_sq_le_scaled_fixedProfile hNonneg37 he0 i
@@ -294,9 +294,9 @@ theorem scaled_iterate_quadratic_bounds {B : ℕ} (hB : 2 ≤ B) {e γ : ℝ} (h
     · have hr := iterate_gap_le_through_cutoff hNonneg37 he0 n hib
       have hBound := pow_mul_iterate_le_sq hB he hNonneg37 hγ hGamma7 hn hib
       have hCancel5 : 8 * e * (γ ^ 2 / (8 * e)) = γ ^ 2 := by field_simp
-      have hDiffBound : 8 * e * (fixedProfile γ e i - iterate_bound_of_nonneg_gain γ e n i) ≤
+      have hDiffBound : 8 * e * (fixedProfile γ e i - thresholdIterate γ e n i) ≤
           γ ^ 2 * contractionFactor γ e ^ n * quadraticBarrier2 γ e i := by
-        calc 8 * e * (fixedProfile γ e i - iterate_bound_of_nonneg_gain γ e n i)
+        calc 8 * e * (fixedProfile γ e i - thresholdIterate γ e n i)
             ≤ 8 * e * (γ ^ 2 / (8 * e) * contractionFactor γ e ^ n * quadraticBarrier2 γ e i) :=
               mul_le_mul_of_nonneg_left hr (by positivity)
           _ = 8 * e * (γ ^ 2 / (8 * e)) * (contractionFactor γ e ^ n * quadraticBarrier2 γ e i) := by ring

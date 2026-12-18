@@ -9,7 +9,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 import P.AbelianHeights.A.AbelianHeightAndReductionStatements
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
 abbrev spec (k R : Type) [CommRing k] [CommRing R] [Algebra k R] : Over (Spec (.of k)) :=
@@ -99,7 +99,7 @@ def CharTorsionReduction : Prop :=
 def TorusTorsionReduction : Prop := BaseChangePointsEquiv → TorusTorsion
 def SemiabelianTorsionReduction : Prop := TorsionFinitenessPrimeToCharacteristic → CharacteristicTorsionFiniteness → TorusTorsion → TorsionFiniteFromOpenSubgroup → SemiabelianTorsionFinite
 def CommutativityReduction : Prop := BaseChangePointsEquiv → GenericFiberCommutativity
-def SemistableBoundReduction : Prop := BaseChangePointsEquiv → TorsionFinitenessPrimeToCharacteristic → SemiabelianTorsionFinite → GenericFiberCommutativity → QuasiFiniteOfFiniteFibers → SemistableModelBound
+def SemistableBoundReduction : Prop := BaseChangePointsEquiv → TorsionFinitenessPrimeToCharacteristic → SemiabelianTorsionFinite → GenericFiberCommutativity → QuasiFiniteOfFiniteFibers → SemistableOfSemiabelianReduction
 def UniqueGroupLawReduction : Prop := BaseChangePointsEquiv → UniqueCompatibleGroupLaw
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

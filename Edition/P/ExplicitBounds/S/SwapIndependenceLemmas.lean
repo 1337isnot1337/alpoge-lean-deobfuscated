@@ -1,7 +1,7 @@
 /- Reading edition
-Overwrites coordinates on a finite set to show swapped renamings keep independence from
-fixed coordinates, and that independent renamed copies displace a fixed point by equal
-distances.
+Overwrites coordinates on a finite set to show a renamed copy is independent of the
+original and of the fixed coordinates. Independent renamed copies then displace a point
+by equal distances, through a conjugating element that fixes the comparison law.
 -/
 
 import P.ExplicitBounds.S.SymmetrizationLawStatements
@@ -39,14 +39,14 @@ private theorem prob_restrict_eq_pos (I : Finset CoordSlot) (t : (n : I) → Fin
     (Locality.restrict_extend I t)
 
 theorem swap_indep_law : SwapIndepLaw := by
-  intro Γ E I K K' g hDisjointUnion hKAux hDepthPos hex hind
+  intro Γ E I K K' g hDisjointUnion hDisjointKPrimeK hEDependsOnUnion hex hind
   classical
   have hIK : Disjoint I K := hDisjointUnion.mono_right Finset.subset_union_left
   have hRenameRestrict : rename2 g (restrictTo I) = restrictTo I :=
     Renaming.rename_eq_of_disjoint (isInvolutiveSwap.renaming hex).1 hDisjointUnion.symm (Locality.restrict_dependsOn I)
   have hB : ∀ (b : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
       DependsOn (fun ω => E (overwriteOn I t ω) = b) (K : Set CoordSlot) := fun b t =>
-    Locality.dependsOn_of_determined (dependsOn_overwrite hDepthPos t)
+    Locality.dependsOn_of_determined (dependsOn_overwrite hEDependsOnUnion t)
       (Locality.determined_comp _ (· = b))
   have hgB : ∀ (a : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
       DependsOn (rename2 g fun ω => E (overwriteOn I t ω) = a) (K' : Set CoordSlot) := fun a t => by
@@ -85,7 +85,7 @@ theorem swap_indep_law : SwapIndepLaw := by
         rw [overwriteOn_eq_self x']
       rw [hg, overwriteOn_eq_self x, and_comm]
     rw [hProbEq, Locality.prob_and_of_disjoint (hT t) hKK' hDisjointUnion,
-      Locality.prob_and_of_disjoint (hB b t) (hgB a t) hKAux.symm,
+      Locality.prob_and_of_disjoint (hB b t) (hgB a t) hDisjointKPrimeK.symm,
       prob_rename g ⟨K, hB a t⟩, pB a t, pB b t, mul_comm (prob fun ω => E ω = b)]
   have hJointValue : ∀ a b : Γ, prob (fun ω => rename2 g E ω = a ∧ E ω = b) =
       prob (fun ω => E ω = a) * prob (fun ω => E ω = b) := fun a b => by
@@ -94,7 +94,7 @@ theorem swap_indep_law : SwapIndepLaw := by
     rw [← Locality.sum_prob_eq_and_eq_prob (Locality.loc_restrict I) hJointLocal (s := Finset.univ)
         fun _ _ => Finset.mem_univ _,
       Finset.sum_congr rfl fun t _ => triple a b t, ← Finset.sum_mul,
-      Locality.sum_projections_eq_self (Locality.loc_restrict I) fun _ => Finset.mem_univ _, one_mul]
+      Locality.sum_prob_eq_one (Locality.loc_restrict I) fun _ => Finset.mem_univ _, one_mul]
   have law : ∀ a : Γ, prob (fun ω => rename2 g E ω = a) = prob (fun ω => E ω = a) := fun a =>
     prob_rename g (hind.1.comp (· = a))
   refine ⟨⟨hind.1.rename2 g, hind.1, fun a b => by rw [hJointValue, law]⟩,
@@ -109,7 +109,7 @@ theorem swap_indep_law : SwapIndepLaw := by
 
 theorem indep_dist_equal : IndepDistEqual := by
   intro X _ _ _ Γ E w g g' hfix h1 h2
-  have law : ApproxEqualJointLaws (rename2 g E) (rename2 g' E) := fun c =>
+  have law : SameLaw (rename2 g E) (rename2 g' E) := fun c =>
     (Locality.same_law_of_action h1.2.1 g c).trans (Locality.same_law_of_action h1.2.1 g' c).symm
   obtain ⟨γ, hγ, hGammaSpec⟩ := Locality.conj_pair (h1.1.pair2 h1.2.1) (h2.1.pair2 h2.2.1)
     (Locality.same_law_pair_of_indep h1 h2 law fun _ => rfl)

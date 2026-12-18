@@ -8,7 +8,7 @@ import P.PureShimura.U.UnitaryRepresentationCompletions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open MeasureTheory Filter Topology Set BoundedContinuousFunction RealInnerProductSpace
 
 theorem rep : boundedFrameRescaling := by
@@ -16,7 +16,7 @@ theorem rep : boundedFrameRescaling := by
   subst h0
   have hLeZero : ∀ j, Λ j ≤ Λ 0 := fun j => hAnti (Nat.zero_le j)
   have hDiscrete : ∀ j, DiscreteTopology (Λ j) := fun j => DiscreteTopology.of_subset hLambdaSub (hLeZero j)
-  have cn := fun j => left_independent_input_proof (Λ j)
+  have cn := fun j => countable_discrete_subgroup (Λ j)
   obtain ⟨F, rfl, fd⟩ : ∃ F : ℕ → Set 𝒢, F 0 = F₀ ∧ ∀ j, IsFundamentalDomain (Λ j) (F j) ν :=
     ⟨fun j => j.casesOn F₀ fun j => (exists_fundamentalDomain ν (Λ (j + 1))).choose, rfl, fun j => j.casesOn hInitialSpec fun j => (exists_fundamentalDomain ν _).choose_spec⟩
   have t : ∀ j, ν (F j) ≠ ⊤ := fun j => by
@@ -156,4 +156,4 @@ theorem rep : boundedFrameRescaling := by
   exact mul_left_cancel₀ (Nat.cast_ne_zero.2 q0.ne') (mul_right_cancel₀ (hMeasNe 0) ((hCardSum g).trans ((Finset.sum_congr rfl fun q _ =>
     (co _).trans (co _).symm).trans (hCardSum g').symm)))
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

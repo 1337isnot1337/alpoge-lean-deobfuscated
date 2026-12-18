@@ -20,28 +20,28 @@ section Blocks
 variable {R : Type} [CommRing R] {ι κ J J' : Type} [Fintype ι] [Fintype κ] [Fintype J] [Fintype J']
 
 omit [Fintype κ] in
-theorem arithmeticAction_blockDiagonal {W : Type u} [AddCommGroup W] [Module R W] [DecidableEq J] (t : Matrix κ ι R)
+theorem matrixAction_blockDiagonal {W : Type u} [AddCommGroup W] [Module R W] [DecidableEq J] (t : Matrix κ ι R)
     (x : ι × J → W) (j : J) :
-    (fun k => act2 W (Matrix.blockDiagonal fun _ : J => t) x (k, j)) = act2 W t fun i => x (i, j) := by
+    (fun k => matrixAction W (Matrix.blockDiagonal fun _ : J => t) x (k, j)) = matrixAction W t fun i => x (i, j) := by
   funext k
-  simp [arithmeticAction_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply]
+  simp [matrixAction_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply]
 
 theorem map_stack_block_diagonal {M : SubmoduleModel.{u} R} [DecidableEq J] (t : Matrix κ ι R) (A : J → M.Sub ι) :
     (Sub.stack A).map (Matrix.blockDiagonal fun _ : J => t) = Sub.stack fun j => (A j).map t := by
   refine Sub.ext fun y => ⟨?_, fun hy => ?_⟩
   · rintro ⟨x, hx, rfl⟩
-    exact mem_pi2.2 fun j => ⟨_, mem_pi2.1 hx j, (arithmeticAction_blockDiagonal t x j).symm⟩
+    exact mem_pi2.2 fun j => ⟨_, mem_pi2.1 hx j, (matrixAction_blockDiagonal t x j).symm⟩
   · choose x hx e using fun j => mem_map2.1 (mem_pi2.1 hy j)
     exact ⟨fun p => x p.2 p.1, mem_pi2.2 hx, funext fun p =>
-      (congrFun (arithmeticAction_blockDiagonal t (fun p => x p.2 p.1) p.2) p.1).trans (congrFun (e p.2) p.1)⟩
+      (congrFun (matrixAction_blockDiagonal t (fun p => x p.2 p.1) p.2) p.1).trans (congrFun (e p.2) p.1)⟩
 
 theorem map_stack_kronecker_identity_le {M : SubmoduleModel.{u} R} [DecidableEq ι] (P : Matrix J' J R) (A : M.Sub ι) :
     (Sub.stack fun _ : J => A).map ((1 : Matrix ι ι R) ⊗ₖ P) ≤ Sub.stack fun _ : J' => A := by
   rintro _ ⟨x, hx, rfl⟩
   refine mem_pi2.2 fun j' => ?_
-  have e : (fun i => act2 M.W ((1 : Matrix ι ι R) ⊗ₖ P) x (i, j')) = ∑ j, P j' j • fun i => x (i, j) := by
+  have e : (fun i => matrixAction M.W ((1 : Matrix ι ι R) ⊗ₖ P) x (i, j')) = ∑ j, P j' j • fun i => x (i, j) := by
     funext i
-    simp [arithmeticAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
+    simp [matrixAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
   rw [e]
   exact A.1.sum_mem fun j _ => A.1.smul_mem _ (mem_pi2.1 hx j)
 
@@ -65,16 +65,16 @@ theorem mul_selection_matrix_equiv (t : Matrix J κ R) (e : κ ≃ ι) : t * sel
   · simp [selectionMatrix, ← e.symm_apply_eq, h.symm]
 
 theorem dim_map_of_left_inverse {M : FiniteRankModel.{u} R} [DecidableEq ι] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : s * t = 1)
-    (A : M.Sub ι) : size2 (A.map t : M.Sub κ) = size2 A := by
+    (A : M.Sub ι) : relativeDimension (A.map t : M.Sub κ) = relativeDimension A := by
   rw [dim_eq_map_add_ker t A, comap_bot_of_leftInverse h, inf_bot_eq, dim_bot, add_zero]
 
-theorem dim_map_selection_equiv {M : FiniteRankModel.{u} R} (e : κ ≃ ι) (A : M.Sub ι) : size2 (A.map (selectionMatrix R e) : M.Sub κ) = size2 A := by
+theorem dim_map_selection_equiv {M : FiniteRankModel.{u} R} (e : κ ≃ ι) (A : M.Sub ι) : relativeDimension (A.map (selectionMatrix R e) : M.Sub κ) = relativeDimension A := by
   classical
   refine dim_map_of_left_inverse (s := selectionMatrix R e.symm) ?_ A
   rw [selection_mul_selection, e.self_comp_symm, selection_id]
 end Blocks
 
-section weightedSimplex
+section RestrictionOfScalars
 variable {K F E : Type} [Field K] [Field F] [Field E] [Algebra K F] [Algebra K E]
   {n m m' ι κ : Type} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m] [Fintype m'] [DecidableEq m']
 
@@ -101,7 +101,7 @@ theorem restrict_matrix_change_basis [DecidableEq ι] [DecidableEq κ] (c : Modu
   simpa [restrictMatrix, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, Algebra.leftMulMatrix_apply] using h.symm
 
 theorem dim_map_restrict_matrix_basis_indep (c : Module.Basis m K E) (c' : Module.Basis m' K E) (t : Matrix κ ι E) (A : M.Sub ι) :
-    size2 (M := M) ((Sub.stack fun _ : m => A).map (restrictMatrix c t)) = size2 (M := M) ((Sub.stack fun _ : m' => A).map (restrictMatrix c' t)) := by
+    relativeDimension (M := M) ((Sub.stack fun _ : m => A).map (restrictMatrix c t)) = relativeDimension (M := M) ((Sub.stack fun _ : m' => A).map (restrictMatrix c' t)) := by
   classical
   rw [restrict_matrix_change_basis c c', ← map_map2, ← map_map2, stack_map_kronecker (Module.Basis.toMatrix_mul_toMatrix_flip c' c)]
   refine dim_map_of_left_inverse (s := (1 : Matrix κ κ K) ⊗ₖ c'.toMatrix c) ?_ _
@@ -109,8 +109,8 @@ theorem dim_map_restrict_matrix_basis_indep (c : Module.Basis m K E) (c' : Modul
 
 theorem dim_map_restrict_matrix_tower [Algebra F E] [IsScalarTower K F E] (b : Module.Basis n K F) (d : Module.Basis m F E)
     (t : Matrix κ ι F) (A : M.Sub ι) :
-    size2 (M := M) ((Sub.stack fun _ : n × m => A).map (restrictMatrix (b.smulTower d) (t.map (algebraMap F E)))) =
-      Fintype.card m * size2 (M := M) ((Sub.stack fun _ : n => A).map (restrictMatrix b t)) := by
+    relativeDimension (M := M) ((Sub.stack fun _ : n × m => A).map (restrictMatrix (b.smulTower d) (t.map (algebraMap F E)))) =
+      Fintype.card m * relativeDimension (M := M) ((Sub.stack fun _ : n => A).map (restrictMatrix b t)) := by
   have hA : (Sub.stack fun _ : n × m => A).map (selectionMatrix K (Equiv.prodAssoc ι n m)) =
       Sub.stack fun _ : m => Sub.stack fun _ : n => A := by
     refine Sub.ext fun y => mem_map_reindex.trans ⟨?_, fun hy => ?_⟩
@@ -127,8 +127,8 @@ theorem dim_map_restrict_matrix_tower [Algebra F E] [IsScalarTower K F E] (b : M
 
 theorem card_mul_dim_restrict_matrix_embed (φ : F →ₐ[K] E) (b : Module.Basis n K F) (c : Module.Basis m K E)
     (t : Matrix κ ι F) (A : M.Sub ι) :
-    Fintype.card n * size2 (M := M) ((Sub.stack fun _ : m => A).map (restrictMatrix c (t.map φ))) =
-      Fintype.card m * size2 (M := M) ((Sub.stack fun _ : n => A).map (restrictMatrix b t)) := by
+    Fintype.card n * relativeDimension (M := M) ((Sub.stack fun _ : m => A).map (restrictMatrix c (t.map φ))) =
+      Fintype.card m * relativeDimension (M := M) ((Sub.stack fun _ : n => A).map (restrictMatrix b t)) := by
   let _ : Algebra F E := φ.toAlgebra
   have : IsScalarTower K F E := .of_algHom φ
   have : Module.Finite K E := .of_basis c
@@ -150,6 +150,6 @@ theorem map_stack_restrict_matrix_eq_iSup (b : Module.Basis n K F) (t : Matrix �
     · exact ⟨y ∘ (Equiv.prodAssoc Unit ι n).symm, mem_pi2.2 fun p => mem_pi2.1 (mem_pi2.1 hy p.2) p.1, rfl⟩
   rw [iSup_scaled_eq_map, ← hU, map_map2, mul_selection_matrix_equiv]
   rfl
-end weightedSimplex
+end RestrictionOfScalars
 
 end AuxiliaryTheory.ScalarExtension

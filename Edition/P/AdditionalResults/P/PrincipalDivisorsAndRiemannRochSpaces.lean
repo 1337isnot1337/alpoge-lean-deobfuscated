@@ -84,14 +84,14 @@ theorem mem_principal_divisors_iff {D : Divisor3 k F} : D ∈ principalDivisors 
     obtain ⟨f, hfNeZero3, rfl⟩ := h
     exact ⟨f ^ n, zpow_ne_zero _ hfNeZero3, principal_divisor_zpow f n⟩
 
-theorem mem_riemann_roch_iff_effective {D : Divisor3 k F} {f : F} (hf : f ≠ 0) : f ∈ combinedStageValue D ↔ 0 ≤ principalDivisorOfFunction k f + D := by
+theorem mem_riemann_roch_iff_effective {D : Divisor3 k F} {f : F} (hf : f ≠ 0) : f ∈ riemannRochSpace D ↔ 0 ≤ principalDivisorOfFunction k f + D := by
   rw [mem_riemann_roch_iff_neg_le_order hf, Finsupp.le_def]
   exact forall_congr' fun P => by
     rw [Finsupp.add_apply, principal_divisor_apply, Finsupp.zero_apply, neg_le_iff_add_nonneg', add_comm]
 
-instance finiteDimensionalRiemannRoch (D : Divisor3 k F) : FiniteDimensional k (combinedStageValue D) := exists_transcendental_parameter.elim fun _ h => h.finite_dimensional D
+instance finiteDimensionalRiemannRoch (D : Divisor3 k F) : FiniteDimensional k (riemannRochSpace D) := exists_transcendental_parameter.elim fun _ h => h.finite_dimensional D
 
-theorem riemann_roch_eq_bot_of_degree_neg {D : Divisor3 k F} (hD : D.degree < 0) : combinedStageValue D = ⊥ := exists_transcendental_parameter.elim fun _ h => h.riemann_roch_eq_bot_of_degree_neg hD
+theorem riemann_roch_eq_bot_of_degree_neg {D : Divisor3 k F} (hD : D.degree < 0) : riemannRochSpace D = ⊥ := exists_transcendental_parameter.elim fun _ h => h.riemann_roch_eq_bot_of_degree_neg hD
 
 theorem riemann_roch_dim_zero : divisorSpaceDimension (0 : Divisor3 k F) = 1 := by
   obtain ⟨t, h⟩ := exists_transcendental_parameter (k := k) (F := F)
@@ -115,7 +115,7 @@ theorem dim_add_principal {D : Divisor3 k F} (hD : D ∈ principalDivisors k F) 
   exact (Submodule.equivMapOfInjective _ (mul_right_injective₀ (inv_ne_zero hfNeZero3)) _).finrank_eq.symm
 
 theorem principal_of_degree_zero_dim_pos {D : Divisor3 k F} (hD : D.degree = 0) (h : 0 < divisorSpaceDimension D) : D ∈ principalDivisors k F := by
-  obtain ⟨f, hf, hfNeZero3⟩ := (Submodule.ne_bot_iff (combinedStageValue D)).1 fun e => by
+  obtain ⟨f, hf, hfNeZero3⟩ := (Submodule.ne_bot_iff (riemannRochSpace D)).1 fun e => by
     rw [divisorSpaceDimension, e, finrank_bot] at h; exact h.false
   have := eq_of_le_of_degree_ge2 ((mem_riemann_roch_iff_effective hfNeZero3).1 hf) (by rw [map_add, degree_principal_divisor, hD, map_zero, add_zero])
   rw [eq_neg_of_add_eq_zero_right this.symm]

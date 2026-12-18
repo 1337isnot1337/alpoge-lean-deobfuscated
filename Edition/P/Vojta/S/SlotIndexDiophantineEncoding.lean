@@ -1,7 +1,10 @@
 /- Reading edition
-Characterizes the slot index predicate through an explicit per-slot condition on quotient
-tuples and proves both the condition and the slot index predicate are uniformly
-Diophantine.
+Unfolds HasBoundedScaledRatios by definition into a nonzero factor and a bounded
+per index condition. That condition is a zero product alternative or an
+approximation condition. The encoded condition is decidable Diophantine, and
+HasBoundedScaledRatios itself is Diophantine as a relation.
+Warning: slot names do not describe the predicate. The name modulusPair doubles an
+index and takes no modulus.
 -/
 
 import P.Vojta.D.DiophantineClosureCombinators
@@ -24,8 +27,8 @@ theorem slot_condition_diophantine (T : AuxiliaryInputs) : IsDecidableDiophantin
   have pa : Primrec fun p : SlotParams => p.1.1.1 := Primrec.fst.comp (Primrec.fst.comp Primrec.fst)
   have pr : Primrec fun p : SlotParams => p.1.1.1.1 := Primrec.fst.comp pa
   have pm : Primrec fun p : SlotParams => p.1.1.1.2.1 := Primrec.fst.comp (Primrec.snd.comp pa)
-  have hProjA : Primrec fun p : SlotParams => p.1.1.1.2.2.1 := Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp pa))
-  have hProjB : Primrec fun p : SlotParams => p.1.1.1.2.2.2 := Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp pa))
+  have hProjN : Primrec fun p : SlotParams => p.1.1.1.2.2.1 := Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp pa))
+  have hProjCapN : Primrec fun p : SlotParams => p.1.1.1.2.2.2 := Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp pa))
   have pi : Primrec fun p : SlotParams => p.1.1.2 := Primrec.snd.comp (Primrec.fst.comp Primrec.fst)
   have pj : Primrec fun p : SlotParams => p.1.2 := Primrec.snd.comp Primrec.fst
   have pl : Primrec fun p : SlotParams => p.2 := Primrec.snd
@@ -42,9 +45,9 @@ theorem slot_condition_diophantine (T : AuxiliaryInputs) : IsDecidableDiophantin
       (Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd).to_comp
   have hy : HasDefinableGraph fun (p : SlotParams) w => w 1 * w (2 * (2 * p.2 + 1)) ^ (p.1.1.1.2.1 * p.1.1.1.2.2.1 + 1) /
       (w (2 * (2 * p.1.1.2)) ^ (p.1.1.1.2.1 * p.1.1.1.2.2.1) * prepend 1 (fun k => w (2 * k)) p.1.2 ^ p.1.1.1.2.2.1) :=
-    T.term.div (T.term.mul hf (T.term.pow hxl (Primrec.succ.comp (Primrec.nat_mul.comp pm hProjA)).to_comp))
-      (T.term.mul (T.term.pow hxi (Primrec.nat_mul.comp pm hProjA).to_comp) (T.term.pow hcj hProjA.to_comp))
-  have hEvenPart : HasDefinableGraph fun (q : SlotParams × ℕ) w => Vojta.truncateCoordinates q.1.1.1.1.1 (fun k => w (2 * k)) q.2 :=
+    T.term.div (T.term.mul hf (T.term.pow hxl (Primrec.succ.comp (Primrec.nat_mul.comp pm hProjN)).to_comp))
+      (T.term.mul (T.term.pow hxi (Primrec.nat_mul.comp pm hProjN).to_comp) (T.term.pow hcj hProjN.to_comp))
+  have hTruncateEval : HasDefinableGraph fun (q : SlotParams × ℕ) w => Vojta.truncateCoordinates q.1.1.1.1.1 (fun k => w (2 * k)) q.2 :=
     T.term.comp (term_cutOut T) (f := fun q : SlotParams × ℕ => (q.1.1.1.1.1, q.2)) (v := fun s : (SlotParams × ℕ) × ℕ => 2 * s.2)
       (Primrec.pair (pr.comp Primrec.fst) Primrec.snd).to_comp modulusPair.to_comp
   have hcc : HasDefinableGraph fun (q : SlotParams × ℕ) w => prepend 1 (Vojta.truncateCoordinates q.1.1.1.1.1 fun k => w (2 * k)) (q.2 / 2) :=
@@ -62,9 +65,9 @@ theorem slot_condition_diophantine (T : AuxiliaryInputs) : IsDecidableDiophantin
         prepend 1 (fun k => w (2 * k)) q.1.1.2 :=
     T.term.ite (b := fun q : SlotParams × ℕ => q.2 % 2 = 0)
       (Primrec.eq.comp (Primrec.nat_mod.comp Primrec.snd (Primrec.const 2)) (Primrec.const 0)).computablePred
-      (T.term.div hEvenPart hIndexEval) (T.term.div hcc hPrependTree)
+      (T.term.div hTruncateEval hIndexEval) (T.term.div hcc hPrependTree)
   have h0 := decidable_eq_zero2 T (T.term.mul hxi hcj)
-  have hc := decidable_growthParameters T (N := fun p : SlotParams => p.1.1.1.2.2.2) hProjB.to_comp hy hz
+  have hc := decidable_growthParameters T (N := fun p : SlotParams => p.1.1.1.2.2.2) hProjCapN.to_comp hy hz
   exact definable_predicate_congr (T.term.or h0 hc) fun p w => Iff.rfl
 
 theorem slot_index_diophantine (T : AuxiliaryInputs) : IsDiophantineRel fun (a : ℕ × ℕ × ℕ × ℕ) x => Vojta.HasBoundedScaledRatios a.1 x a.2.1 a.2.2.1 a.2.2.2 := by

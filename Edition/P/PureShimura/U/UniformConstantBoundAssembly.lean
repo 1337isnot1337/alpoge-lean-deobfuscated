@@ -8,7 +8,7 @@ import P.SpecialPoints.U.UniformConstantSchedule
 
 set_option autoImplicit false
 open PureShimuraBounds2.UniformConstantBounds (ExistsAckBounded hPos13 add_le_pow_add_succ2 mul_le_pow_add9 pow_le_pow_mul7 le_add_two_pow_one le_add_two_pow_self)
-variable {R₀ : ℕ} (B₀ : PureShimuraBounds2.ContainsSpecialLinear2 R₀)
+variable {R₀ : ℕ} (B₀ : PureShimuraBounds2.ScaleAtLeast65536 R₀)
 
 section
 
@@ -41,7 +41,7 @@ section
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 IntermediateField
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds IntermediateField
 variable {g : ℕ}
 open ThetaMatrixArithmetic in
 theorem exists_near_integer_galois_period (routing_lower_bound : GramDeterminantBounds) (hMulLeftLe : GaloisCompositionAndLevelFourAction) (d : ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) {g M : ℕ} {c₁ : ℝ} {𝒯 : _} (hM : 0 < M) (hPullData : 4 ∣ M) (B : Base g M c₁ 𝒯)
@@ -59,7 +59,7 @@ theorem exists_near_integer_galois_period (routing_lower_bound : GramDeterminant
     · exact (dl.mul_right ((1 : Matrix _ _ ℤ) i j)).trans (dvd_of_eq (sub_one_mul _ _))
     all_goals simp [-fromBlocks_one]
   obtain ⟨κ, hKappaMem7, h⟩ := mk.val
-  replace h : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ * bound_of_combined_polynomial_families M τ' c := fun c => by
+  replace h : ∀ c, σ (thetaConstantAtLevel M τ c) = κ * thetaConstantAtLevel M τ' c := fun c => by
     have p := (c2 _ _ _ _ ((d g).2 τ' mk.tgt).1).1 M hM 0
     rw [shift_survives_zero_eq_self] at p
     rw [theta_level_eq_shifted d hk.1, theta_level_eq_shifted d mk.tgt, ← theta_rational_eq_shifted d hk.1, h M _ (by positivity) dvd_rfl, theta_rational_eq_shifted d mk.tgt, ← p, ← p]
@@ -72,9 +72,9 @@ theorem exists_near_integer_galois_period (routing_lower_bound : GramDeterminant
   obtain ⟨c₀, hc⟩ := Finset.card_pos.1 (B.card T hT ▸ (by positivity) : 0 < T.card)
   have n0 := Finset.prod_ne_zero_iff.1 hTSpec3 c₀ hc
   have n1 := (map_ne_zero σ).2 n0
-  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * bound_of_combined_polynomial_families M τ c₀ / σ (bound_of_combined_polynomial_families M τ c₀), div_ne_zero (mul_ne_zero hKappaMem7 n0) n1, funext fun c => by
+  obtain ⟨γ, hγ, rfl⟩ := B.sep τ' mk.tgt τ hk.1 ⟨κ * thetaConstantAtLevel M τ c₀ / σ (thetaConstantAtLevel M τ c₀), div_ne_zero (mul_ne_zero hKappaMem7 n0) n1, funext fun c => by
     have := hσ _ (hk.2.2.2 c₀ c)
-    rw [ratio_const_of_sq_eq, map_div₀, h c, div_eq_div_iff n1 n0] at this
+    rw [valueRatio, map_div₀, h c, div_eq_div_iff n1 n0] at this
     rw [Pi.smul_apply, smul_eq_mul]
     field_simp
     linear_combination -this⟩
@@ -219,9 +219,9 @@ section
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 IntermediateField
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds IntermediateField
 variable {g : ℕ}
-open Siegel2.hErrorNonneg2.T in
+open Siegel2.ThetaAndLieBounds.T in
 theorem bounded_constant_of_level_base (h2 : GramDeterminantBounds) (d1 : ThetaStandardAndRational) (f1 : ThetaMatrixArithmetic.pairedRowProduct) {M : ℕ} {c : ℝ} {𝒯 : _} (b : Base g M c 𝒯) (hM : 0 < M) (m₀ : M ≤ R₀)
     (io : Fintype.card (SymplecticIndex g) ≤ R₀) : ExistsAckBounded 9 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionDegreeConst g M) := by
   classical
@@ -233,8 +233,8 @@ theorem bounded_constant_of_level_base (h2 : GramDeterminantBounds) (d1 : ThetaS
       Fintype.card_fin, (isPrimitiveRoot_level hM).card_nthRootsFinset]
     exact (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | with_reducible (first | apply PureShimuraBounds2.Setup6.ad B₀ | apply PureShimuraBounds2.Setup6.segmentProfile B₀ | apply PureShimuraBounds2.Setup6.scale2 B₀ | apply PureShimuraBounds2.Setup6.toPoint2 B₀ | apply PureShimuraBounds2.UniformConstantBounds.orbitPoint) | exact PureShimuraBounds2.Setup6.constantLift B₀ (by decide)), fun τ k S hk hζ H => ?_⟩
   obtain ⟨_, _, -, m, -⟩ := H (RingEquiv.refl ℂ) fun _ _ => rfl
-  obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => ratio_const_of_sq_eq M p.1 τ p.2) ((F ×ˢ S).image
-    fun w p => w.1.2 p.2 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.2) / (w.1.2 p.1 * bound_of_combined_polynomial_families M w.2 (w.1.1 p.1))) fun σ hσ => by
+  obtain ⟨k₁, a1, a2, a3, hMulLeftLe⟩ := f1 k (LayeredIndex g M × LayeredIndex g M) (fun p => valueRatio M p.1 τ p.2) ((F ×ˢ S).image
+    fun w p => w.1.2 p.2 * thetaConstantAtLevel M w.2 (w.1.1 p.2) / (w.1.2 p.1 * thetaConstantAtLevel M w.2 (w.1.1 p.1))) fun σ hσ => by
       obtain ⟨τ', u, γ, m, hS⟩ := H σ hσ
       obtain ⟨κ, hKappaMem7, v⟩ := m.val
       obtain ⟨π, ζ, hTraceBounds, -, hTopGram⟩ := b.mono γ
@@ -242,17 +242,17 @@ theorem bounded_constant_of_level_base (h2 : GramDeterminantBounds) (d1 : ThetaS
       have s0 : s ≠ 0 := fun h => (((h2 g).2.1 γ).2 τ' m.tgt).1 (pow_eq_zero_iff hMPos.ne' |>.1 (by
         rw [← s1, h, zero_pow (by positivity)]))
       choose f ξ x1 scaled_C_zero_add_beta_le_C_zero_aux using fun c : LayeredIndex g M => shift d1 hM m.tgt (u (2 * M ^ 2) *ᵥ fun i => (c i : ℕ))
-      have k : ∀ c, σ (bound_of_combined_polynomial_families M τ c) = κ / s * (ξ c / ζ (f c) * bound_of_combined_polynomial_families M (Siegel2.act2 γ.1 τ') (π (f c))) := fun c => by
+      have k : ∀ c, σ (thetaConstantAtLevel M τ c) = κ / s * (ξ c / ζ (f c) * thetaConstantAtLevel M (Siegel2.act2 γ.1 τ') (π (f c))) := fun c => by
         have := v M _ (by positivity) dvd_rfl fun i => (c i : ℕ)
         have z0 : ζ (f c) ≠ 0 := fun h => by simpa [h, hM.ne'] using hTraceBounds (f c)
         rw [scaled_C_zero_add_beta_le_C_zero_aux] at this
-        rw [s2, show σ (bound_of_combined_polynomial_families M τ c) = _ from this]
+        rw [s2, show σ (thetaConstantAtLevel M τ c) = _ from this]
         field_simp
       refine Finset.mem_image.2 ⟨((fun c => π (f c), fun c => ξ c / ζ (f c)), Siegel2.act2 γ.1 τ'),
         Finset.mem_product.2 ⟨Finset.mem_product.2 ⟨Finset.mem_univ _, Fintype.mem_piFinset.2 fun c =>
           (Polynomial.mem_nthRootsFinset hMPos _).2 (by rw [div_pow, x1, hTraceBounds, div_one])⟩, hS⟩,
         funext fun p => ?_⟩
-      rw [ratio_const_of_sq_eq, map_div₀, k, k, mul_div_mul_left _ _ (div_ne_zero hKappaMem7 s0)]
+      rw [valueRatio, map_div₀, k, k, mul_div_mul_left _ _ (div_ne_zero hKappaMem7 s0)]
   exact ⟨k₁, a2, ⟨m.src, a1, a2 hζ, fun c₀ c => hMulLeftLe (c₀, c)⟩, a3.trans (Nat.mul_le_mul_left _
     (Finset.card_image_le.trans (Finset.card_product _ _).le))⟩
 end PureShimura2.HasPermutationExpansion
@@ -263,7 +263,7 @@ section
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 IntermediateField
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds IntermediateField
 variable {g : ℕ}
 theorem bounded_constant_of_theta_dependence (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hThetaAux24 : ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) {g : ℕ} (z₀ : PureShimuraBounds2.UniformConstantBounds.CellAssignment g R₀) : ExistsAckBounded 10 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionAuxConst g) := by
   obtain ⟨M, m₀, hM, d, ⟨_, 𝒯, b⟩, a1, -⟩ := z₀.level2
@@ -289,7 +289,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints IntermediateField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 ValuationMatrixBounds frobeniusData_and2 isPrimitiveRoot_level)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 ValuationMatrixBounds frobeniusData_and2 isPrimitiveRoot_level)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 theorem sizeCeiling_field_degree {g M : ℕ} (hM : 0 < M) (m₀ : M ≤ R₀) (zilber_pink_of_orthogonal_to_both : ExistsAckBounded 9 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionDegreeConst g M)) : ExistsAckBounded 10 R₀ fun C => ∀ (k : ComplexSubfield) (τ : CoordinateFamily g),
@@ -316,10 +316,10 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints IntermediateField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 ValuationMatrixBounds frobeniusData_and2 isPrimitiveRoot_level)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 ValuationMatrixBounds frobeniusData_and2 isPrimitiveRoot_level)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
-theorem sizeCeiling_of_components (routing_lower_bound : GramDeterminantBounds) (locUnif : LocalUniformization) (energyBounds : SubvarietyBasicProperties) (minLie : MinimalLieDomainProperties) (hBlock5 : BlockLieProducts) (hThetaAux24 : hErrorNonneg2.ThetaStandardAndRational) (f1 : ThetaMatrixArithmetic.pairedRowProduct) {g : ℕ} (z₀ : PureShimuraBounds2.UniformConstantBounds.CellAssignment g R₀) :
+theorem sizeCeiling_of_components (routing_lower_bound : GramDeterminantBounds) (locUnif : LocalUniformization) (energyBounds : SubvarietyBasicProperties) (minLie : MinimalLieDomainProperties) (hBlock5 : BlockLieProducts) (hThetaAux24 : ThetaAndLieBounds.ThetaStandardAndRational) (f1 : ThetaMatrixArithmetic.pairedRowProduct) {g : ℕ} (z₀ : PureShimuraBounds2.UniformConstantBounds.CellAssignment g R₀) :
     ExistsAckBounded 25 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionDenomConst g) := by
   obtain ⟨M, m₀, hM, -, ⟨_, 𝒯, hTSpec2⟩, -, a, a₀, b, b₀, finalCost⟩ := z₀.level2
   obtain ⟨C, c₀, dg⟩ := sizeCeiling_field_degree B₀ hM m₀ (bounded_constant_of_level_base B₀ routing_lower_bound hThetaAux24 f1 hTSpec2 hM m₀ z₀.io)
@@ -332,9 +332,9 @@ theorem sizeCeiling_of_components (routing_lower_bound : GramDeterminantBounds) 
   obtain ⟨m1, rho_inv_mul_rho⟩ := (locUnif g).2.2.2.2 τ i.1
   have n1 := ((hBlock5 g τ).2.1 _ h1).1
   have hComponent11 := ((hBlock5 g τ).2.1 _ m1).1
-  have mono : ∀ {x y : Lie g}, x ≤ y → scheme_bound_of_auxiliary_inputs x τ ⊆ scheme_bound_of_auxiliary_inputs y τ := fun l _ p =>
+  have mono : ∀ {x y : Lie g}, x ≤ y → lieLocus x τ ⊆ lieLocus y τ := fun l _ p =>
     ⟨p.1, Submodule.span_mono (Set.image_mono l) p.2⟩
-  have w : scheme_bound_of_auxiliary_inputs (Siegel2.partner τ) τ = scheme_bound_of_auxiliary_inputs 𝔥 τ := ((((energyBounds g _ τ hComponent11).2.2.2.1 _ n1).2 (mono (rho_inv_mul_rho _ h1.2.2))).2 h2.le)
+  have w : lieLocus (Siegel2.partner τ) τ = lieLocus 𝔥 τ := ((((energyBounds g _ τ hComponent11).2.2.2.1 _ n1).2 (mono (rho_inv_mul_rho _ h1.2.2))).2 h2.le)
   obtain ⟨ambientLie, hOneLeI, hThreeLeTwoPow, hOneLeCo, hKCoLe⟩ := (minLie g 𝔥 τ).1 n1
   obtain ⟨-, p1, p2⟩ := (minLie g ambientLie τ).2 hThreeLeTwoPow
   obtain ⟨-, hTSpec, hScalarsFormula⟩ := (minLie g 𝔩 τ).2 t
@@ -356,7 +356,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints
-open Siegel2.hErrorNonneg2 (ComplexSubfield ValuationMatrixBounds ThetaStandardAndRational trace_form_nondegenerate frobeniusData_and2)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield ValuationMatrixBounds ThetaStandardAndRational trace_form_nondegenerate frobeniusData_and2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ} (k : ComplexSubfield) (τ : CoordinateFamily g) {N N' : ℕ}
 variable {k τ}
@@ -380,7 +380,7 @@ theorem bounded_constant_of_full_framework (l1 : coefficientNorm2) (routing_lowe
     choose! F hFirstFamily A hA hF using hn
     have p : 0 < ∏ b ∈ Finset.Icc 1 ((Module.finrank ℚ k + 2) ^ c'), F b :=
       Finset.prod_pos fun b h => hFirstFamily b (Finset.mem_Icc.1 h).1 (Finset.mem_Icc.1 h).2
-    obtain ⟨b, exists_injective_family_of_distinct_fibers, b1, b2⟩ := exists_power_series_correction l1 routing_lower_bound locUnif overflow_le_bucket_capacity map_arithmeticAction2 a1 k1_2 (fun τ 𝔩 => d2 k' τ 𝔩 k2) o' t m p
+    obtain ⟨b, exists_injective_family_of_distinct_fibers, b1, b2⟩ := exists_pos_smul_mem_galoisLevelSubring l1 routing_lower_bound locUnif overflow_le_bucket_capacity map_arithmeticAction2 a1 k1_2 (fun τ 𝔩 => d2 k' τ 𝔩 k2) o' t m p
     replace b1 := b1.trans ((Nat.pow_le_pow_left (Nat.add_le_add_right hLower8 2) e).trans (hc _))
     exact hF b exists_injective_family_of_distinct_fibers b1 (levelRing_antitone p (Finset.dvd_prod_of_mem _ (Finset.mem_Icc.2 ⟨exists_injective_family_of_distinct_fibers, b1⟩)) (b2 _ (hA b exists_injective_family_of_distinct_fibers b1)))
   refine ⟨b * n, by rw [pow_add]; exact Nat.mul_le_mul b1 n1, ⟨by positivity, fun A => ?_⟩, fun A a N h0 =>
@@ -403,7 +403,7 @@ theorem bounded_constant_of_scheme_data (a3 : Siegel2.GaloisInverseAndCommutantT
     ExistsAckBounded 9 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionStatementConst S D g) := by
   obtain ⟨M, m₀, hM, d₀, -, a1, -⟩ := z₀.level2
   obtain ⟨ζ, ⟨exists_central_inv_casimir, mk⟩, z₁⟩ : ∃ ζ, PureShimuraBounds2.UniformConstantBounds.expansionHeightConst g ζ ∧ Module.finrank ℚ ℚ⟮ζ⟯ ≤ 2 * M ^ 2 := ⟨_, level_root_bound_of_normalized_galois hM (dvd_trans ⟨4, rfl⟩ d₀) a1,
-    PureShimuraBounds2.UniformConstantBounds.survives (by exact_mod_cast Siegel2.hErrorNonneg2.isPrimitiveRoot_ex_inv (n := 2 * M ^ 2) (by positivity)) (by positivity)⟩
+    PureShimuraBounds2.UniformConstantBounds.survives (by exact_mod_cast Siegel2.ThetaAndLieBounds.isPrimitiveRoot_ex_inv (n := 2 * M ^ 2) (by positivity)) (by positivity)⟩
   obtain ⟨_, hControl5⟩ := hControl5 D g
   have := adjoin.finiteDimensional exists_central_inv_casimir
   refine ⟨Module.finrank ℚ ℚ⟮ζ⟯, z₁.trans (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | with_reducible (first | apply PureShimuraBounds2.Setup6.ad B₀ | apply PureShimuraBounds2.Setup6.segmentProfile B₀ | apply PureShimuraBounds2.Setup6.scale2 B₀ | apply PureShimuraBounds2.Setup6.toPoint2 B₀ | apply PureShimuraBounds2.UniformConstantBounds.orbitPoint) | exact PureShimuraBounds2.Setup6.constantLift B₀ (by decide)), fun y U ρ τ i un k hk => ?_⟩

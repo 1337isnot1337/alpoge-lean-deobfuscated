@@ -2,6 +2,9 @@
 Proves explicit budget inequalities and scaling, nonnegativity and parameter bounds for
 torus conjugate quantities, combining them to bound such a quantity by a level term times
 a norm height.
+Warning: the `torus_conjugate` names concern the indicator weight, its scaling,
+nonnegativity and an additive bound. No torus conjugate appears. `hJPos` says
+0 < J. It binds no index. Those plain archive names stay unchanged.
 -/
 
 import P.ExplicitBounds.A.ArithmeticEncodingAndHeightEstimates
@@ -51,14 +54,14 @@ private theorem degree_budget_ineq {d κ G S h o μ c m N : ℝ} (hd : 1 ≤ d) 
     mul_le_mul_of_nonneg_left hμ' (by positivity : 0 ≤ d * κ),
     mul_le_mul_of_nonneg_left hEightDMulKappaLeG h0, mul_le_mul_of_nonneg_left hEightLeG h0, mul_nonneg h0 hS0]
 
-theorem torus_conjugate_div (d r s l m κ : ℕ) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) {J : ℝ} (hIndexJ : 0 < J)
-    (j : ℕ) : ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ (fun x => τ x / J) j = ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ j / J := by
+theorem nullWeightBound_div (d r s l m κ : ℕ) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) {J : ℝ} (hJPos : 0 < J)
+    (j : ℕ) : ArithmeticCore.HeightElimination.nullWeightBound d r s l m κ (fun x => τ x / J) j = ArithmeticCore.HeightElimination.nullWeightBound d r s l m κ τ j / J := by
   cases j with
-  | zero => simp only [ArithmeticCore.HeightElimination.indicatorWeight]; ring
-  | succ j => simp only [ArithmeticCore.HeightElimination.indicatorWeight, max_div_div_right hIndexJ.le]; ring
+  | zero => simp only [ArithmeticCore.HeightElimination.nullWeightBound]; ring
+  | succ j => simp only [ArithmeticCore.HeightElimination.nullWeightBound, max_div_div_right hJPos.le]; ring
 
-theorem torus_conjugate_nonneg {d : ℕ} (hd : 1 ≤ d) (r s l m κ : ℕ) {τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ}
-    (hτ : ∀ x, 0 ≤ τ x) (j : ℕ) : 0 ≤ ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ j := by
+theorem nullWeightBound_nonneg {d : ℕ} (hd : 1 ≤ d) (r s l m κ : ℕ) {τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ}
+    (hτ : ∀ x, 0 ≤ τ x) (j : ℕ) : 0 ≤ ArithmeticCore.HeightElimination.nullWeightBound d r s l m κ τ j := by
   have := hτ ArithmeticCore.HeightElimination.AuxVar2.prodA
   have := hτ ArithmeticCore.HeightElimination.AuxVar2.prodB
   have := hτ ArithmeticCore.HeightElimination.AuxVar2.unitA
@@ -68,7 +71,7 @@ theorem torus_conjugate_nonneg {d : ℕ} (hd : 1 ≤ d) (r s l m κ : ℕ) {τ :
   have : 0 ≤ max (τ ArithmeticCore.HeightElimination.AuxVar2.a) (max (τ ArithmeticCore.HeightElimination.AuxVar2.b) (τ ArithmeticCore.HeightElimination.AuxVar2.c)) :=
     (hτ _).trans (le_max_left _ _)
   have : (0 : ℝ) ≤ d - 1 := sub_nonneg.2 (Nat.one_le_cast.2 hd)
-  cases j <;> simp only [ArithmeticCore.HeightElimination.indicatorWeight] <;> positivity
+  cases j <;> simp only [ArithmeticCore.HeightElimination.nullWeightBound] <;> positivity
 
 theorem eight_mul_le_deg_param (d t : ℕ) : 8 * d ≤ ArithmeticCore.HeightElimination.exponentR d t := by
   have : d < 2 ^ d := Nat.lt_two_pow_self
@@ -83,14 +86,14 @@ theorem two_mul_add_one_le_level_param (s d t : ℕ) :
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
+theorem nullWeightBound_add_le {s m κ d t : ℕ} {h o : ℝ}
     {z : ArithmeticCore.HeightElimination.AuxVar2 (ArithmeticCore.HeightElimination.exponentR d t) → 𝓞 F} (hd : 1 ≤ d)
     (fd : ArithmeticCore.HeightElimination.FactorizationData d (ArithmeticCore.HeightElimination.exponentR d t) (1 / (t + 2) / 2 ^ (d + 2)) h o z) (ho : 0 ≤ o)
     (hr : ArithmeticCore.HeightElimination.exponentR d t * o ≤ h) (j : ℕ) :
-    ArithmeticCore.HeightElimination.indicatorWeight d (ArithmeticCore.HeightElimination.exponentR d t) s (ArithmeticCore.HeightElimination.certificateScaleIndex s d t) m κ (fun x => ArithmeticCore.HeightElimination.logHouse (z x)) j +
+    ArithmeticCore.HeightElimination.nullWeightBound d (ArithmeticCore.HeightElimination.exponentR d t) s (ArithmeticCore.HeightElimination.certificateScaleIndex s d t) m κ (fun x => ArithmeticCore.HeightElimination.logHouse (z x)) j +
         h ≤
       ArithmeticCore.HeightElimination.vanishingOrders d s (ArithmeticCore.HeightElimination.certificateScaleIndex s d t) m κ j *
-        ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (ArithmeticCore.HeightElimination.sum_product_of_injective_placement (ArithmeticCore.HeightElimination.exponentR d t) j))) := by
+        ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (ArithmeticCore.HeightElimination.vanishingVariable (ArithmeticCore.HeightElimination.exponentR d t) j))) := by
   have hd' : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
   cases j with
   | zero =>
@@ -105,8 +108,8 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
     have hy0 : 0 ≤ y := ho.trans hoLeY
     have hwy : y ≤ w * y := le_mul_of_one_le_left hy0 hw1
     have hhEqProduct : h = 22 * w * y := by rw [hy]; field_simp
-    have h1 := fd.hundred_le_lam ArithmeticCore.HeightElimination.AuxVar2.prodA (by simp)
-    have h2 := fd.hundred_le_lam ArithmeticCore.HeightElimination.AuxVar2.prodB (by simp)
+    have h1 := fd.logHouse_le_height_add_error ArithmeticCore.HeightElimination.AuxVar2.prodA (by simp)
+    have h2 := fd.logHouse_le_height_add_error ArithmeticCore.HeightElimination.AuxVar2.prodB (by simp)
     obtain ⟨h3, h4⟩ := fd.unit
     have h5 := fd.lo
     rw [hDegParamEq, ← hy] at h3 h4
@@ -117,7 +120,7 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
       Nat.one_le_cast.2 (Nat.succ_le_of_lt (by unfold ArithmeticCore.HeightElimination.baseMultiplicity; positivity))
     have := level_budget_ineq (S := ArithmeticCore.HeightElimination.logHouse (z .prodA) + ArithmeticCore.HeightElimination.logHouse (z .prodB))
       (a := ArithmeticCore.HeightElimination.logHouse (z .unitA) + ArithmeticCore.HeightElimination.logHouse (z .unitB))
-      (N := ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z .energy))) hd' hT (Nat.cast_nonneg s) hw1 hy0
+      (N := ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z .excessFactorVar))) hd' hT (Nat.cast_nonneg s) hw1 hy0
       (by linarith) (by linarith)
       ((mul_le_mul_of_nonneg_left (by linarith) (by linarith)).trans h5)
     have hCastProductEq : ((ArithmeticCore.HeightElimination.baseMultiplicity m * (ArithmeticCore.HeightElimination.certificateScaleIndex s d t - (2 * s + 1)) : ℕ) : ℝ) =
@@ -125,18 +128,18 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
       rw [Nat.cast_mul, Nat.cast_sub (two_mul_add_one_le_level_param s d t), el]
       push_cast
       ring
-    dsimp only [ArithmeticCore.HeightElimination.indicatorWeight, ArithmeticCore.HeightElimination.vanishingOrders, ArithmeticCore.HeightElimination.sum_product_of_injective_placement]
+    dsimp only [ArithmeticCore.HeightElimination.nullWeightBound, ArithmeticCore.HeightElimination.vanishingOrders, ArithmeticCore.HeightElimination.vanishingVariable]
     rw [hCastProductEq, hDegParamEq, el]
     linarith
   | succ j =>
-    have h1 := fd.hundred_le_lam ArithmeticCore.HeightElimination.AuxVar2.a (by simp)
-    have h2 := fd.hundred_le_lam ArithmeticCore.HeightElimination.AuxVar2.b (by simp)
-    have h3 := fd.hundred_le_lam ArithmeticCore.HeightElimination.AuxVar2.c (by simp)
+    have h1 := fd.logHouse_le_height_add_error ArithmeticCore.HeightElimination.AuxVar2.a (by simp)
+    have h2 := fd.logHouse_le_height_add_error ArithmeticCore.HeightElimination.AuxVar2.b (by simp)
+    have h3 := fd.logHouse_le_height_add_error ArithmeticCore.HeightElimination.AuxVar2.c (by simp)
     have h4 : (8 * d : ℝ) ≤ ArithmeticCore.HeightElimination.exponentR d t := by exact_mod_cast eight_mul_le_deg_param d t
-    dsimp only [ArithmeticCore.HeightElimination.indicatorWeight, ArithmeticCore.HeightElimination.vanishingOrders, ArithmeticCore.HeightElimination.sum_product_of_injective_placement]
+    dsimp only [ArithmeticCore.HeightElimination.nullWeightBound, ArithmeticCore.HeightElimination.vanishingOrders, ArithmeticCore.HeightElimination.vanishingVariable]
     rw [Finset.sum_range_succ]
-    exact degree_budget_ineq hd' κ.cast_nonneg (by exact_mod_cast weight_succ_lower_bound hd κ j)
-      (by exact_mod_cast scaled_sum_le_next_weight hd κ j) (by positivity) ho
+    exact degree_budget_ineq hd' κ.cast_nonneg (by exact_mod_cast degreeStepFactor_succ_lower_bound hd κ j)
+      (by exact_mod_cast scaled_sum_le_next_degreeStepFactor hd κ j) (by positivity) ho
       ((mul_le_mul_of_nonneg_right h4 ho).trans hr) (max_le h1 (max_le h2 h3)) h3
       fd.small fd.nc
 

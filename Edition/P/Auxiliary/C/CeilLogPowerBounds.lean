@@ -14,7 +14,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 abbrev ceilLogPow (b : ℕ) (J : ℝ) : ℕ := ⌈Real.log J ^ b⌉₊
 
@@ -73,4 +73,4 @@ theorem tendsto_div_ceil_log_pow (hb : b ≠ 0) (m : ℕ) {f : ℝ → ℝ} {κ 
   simp only [Pi.div_apply]
   rw [div_pow, div_div_div_cancel_right₀ (pow_pos hJNonneg m).ne']
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+end AuxiliaryTheory.GrowthScaleModels.ScaleAssembly

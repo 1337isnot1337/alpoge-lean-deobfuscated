@@ -34,7 +34,7 @@ theorem mem_theta_cone_of_polynomial_zeros (Z : ThetaCoordinateUniformization c 
     exact e i a
   have theta (z : Fin g → ℂ) (b : LayeredIndex (Fin g) 4) : ψ z (.inr b) = thetaLevel 4 Z.Ω ((4 : ℂ) • z) b := by
     obtain ⟨a, rfl⟩ := R.surjective z
-    have h2 : mul_vec_eq_of_cm_fixed_torsion 4 Z.Ω (4 • a) =
+    have h2 : scaledTranslatedThetaChar 4 Z.Ω (4 • a) =
         ex (((256 : ℝ) : ℂ) * (hcLe2 a.1 ⬝ᵥ remaining_condition Z.Ω a)) • thetaLevel 4 Z.Ω ((4 : ℂ) • remaining_condition Z.Ω a) := by
       rw [← Nat.cast_smul_eq_nsmul ℝ, Z.siegelProof.shifted_eq_exp_smul, Prod.smul_fst, complexify_smul, periodMap_smul]
       congr 2

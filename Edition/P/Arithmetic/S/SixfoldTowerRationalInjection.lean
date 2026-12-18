@@ -18,7 +18,7 @@ def OddPowerInjectionFromTower (z : ℕ) : Prop := ∀ n : ℕ, Odd n → (fun x
 theorem radical_bound_of_constant_le {A : ℕ → ℕ → ℕ → ℕ} (hA : UniformZeroSumRadicalBound A) {B : ℕ} (hB : ∀ n ≤ 3, A n 1 0 ≤ B) : PrimitiveSumRadicalBound B := by
   intro r x hr hsum hArg hg i
   obtain ⟨n, rfl, two, three⟩ : ∃ n, r = n + 1 ∧ 2 ≤ n ∧ n ≤ 3 := ⟨r - 1, by omega, by omega, by omega⟩
-  have h := radical_estimate_of_explicit_constant hA dependent_int_input primitive_pair_input
+  have h := radical_estimate_of_explicit_constant hA primitive_integer_height_radical_bounds primitive_pair_input
     n 0 two x hsum hg hArg i
   have hR : ((StatementData.abcRadical (∏ j, x j).natAbs : ℕ) : ℝ) = ∏ p ∈ (∏ j, x j).natAbs.primeFactors, (p : ℝ) := by
     rw [← Nat.cast_prod]

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing MvPowerSeries
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L M N d : ℕ} {r : IsRegularCoweight e.toLoc} {𝔞 : firstCoordsSubmodule r N}
   {P P' Q Q' Q₁ Q₂ : CoordinateFamily e} {γ : IntGL D.n}
 variable (𝔞) in
@@ -63,9 +63,9 @@ theorem uniform_pairDeformation_of_goodHash (k : consistentBlockSum LiftingHypot
 theorem level_three_of_congruent_hom {j α κ} (h : IsBoundedIsogeny D D (p ^ j) α) (c : congruentModAwayFromP (3 * L) (auxWidth p α) κ) (m : κ ∈ levelCongruenceSet D p 3) : auxWidth p α ∈ levelCongruenceSet D p 3 :=
   padic_mem_levelSet_of_pPower h (eqv_of_congr three_pos (congruentMod_iff_entry_bounds.2 fun q => adelic_map_one (p := p) (n := D.n) ▸
     ((congruentMod_iff_entry_bounds.1 c q).mono (norm_natCast_le_of_dvd q (dvd_mul_right 3 L))).trans (congruentMod_iff_entry_bounds.1 m.2.1 q)))
-theorem triv : P.y = translateWitt 1 P.y ∧ P.a = auxWidth p 1 * P.a ∧ P.E * criterion_of_coordinate_denominators (1 : SquareMatrix D.n ℚ) = P.E :=
+theorem triv : P.y = translateWitt 1 P.y ∧ P.a = auxWidth p 1 * P.a ∧ P.E * ratMatrixToComplex (1 : SquareMatrix D.n ℚ) = P.E :=
   ⟨(rational_action_one _).symm, by rw [adelic_map_one, one_mul], by rw [rat_cast_single_one, Matrix.mul_one]⟩
-theorem trivial_action_triple : P.y = translateWitt 1 P.y ∧ P.a = auxWidth p 1 * P.a * 1 ∧ P.E * criterion_of_coordinate_denominators (1 : SquareMatrix D.n ℚ) = P.E := ⟨triv.1, triv.2.1.trans (mul_one _).symm, triv.2.2⟩
+theorem trivial_action_triple : P.y = translateWitt 1 P.y ∧ P.a = auxWidth p 1 * P.a * 1 ∧ P.E * ratMatrixToComplex (1 : SquareMatrix D.n ℚ) = P.E := ⟨triv.1, triv.2.1.trans (mul_one _).symm, triv.2.2⟩
 theorem comp_injective2 {R : Type} [CommRing R] {x x' : R →+* e.W} (h : e.ι.comp x = e.ι.comp x') : x = x' :=
   RingHom.ext fun r => injective11 _ (DFunLike.congr_fun h r)
 theorem pairRelation_congr (h : 𝔞.FieldInequalityAt M P Q) (u : Eq P P') (v : Eq Q Q') : 𝔞.FieldInequalityAt M P' Q' :=
@@ -90,11 +90,11 @@ namespace PairDeformationHypotheses
 variable (κ : PairDeformationHypotheses e) (cp : L.Coprime p)
 include κ
 theorem forward_step_extend_right (s : 𝔞.ForwardStep a a' x x' P Q) (hb : b ∈ e.𝒜 _) {η g α} (h : IsBoundedIsogeny D D 1 α) (o : Over a' b η g α) (m : Q'.a ∈ levelCongruenceSet D p 3)
-    (v : Q'.y = translateWitt α Q.y ∧ Q'.a = auxWidth p α * Q.a ∧ Q'.E * criterion_of_coordinate_denominators α = Q.E) : 𝔞.ForwardStep a b x (x'.comp η) P Q' :=
+    (v : Q'.y = translateWitt α Q.y ∧ Q'.a = auxWidth p α * Q.a ∧ Q'.E * ratMatrixToComplex α = Q.E) : 𝔞.ForwardStep a b x (x'.comp η) P Q' :=
   κ.forward_step_transport (θ := 1) s s.1 hb (Nat.coprime_one_left p) (by simp) absoluteHeight_self h over_refl o s.2.2.1 m trivial_action_triple
     ⟨v.1, v.2.1.trans (mul_one _).symm, v.2.2⟩
 theorem forward_step_extend_left (s : 𝔞.ForwardStep a a' x x' P Q) (hb : b ∈ e.𝒜 _) {η g α} (h : IsBoundedIsogeny D D 1 α) (o : Over a b η g α) (m : P'.a ∈ levelCongruenceSet D p 3)
-    (v : P'.y = translateWitt α P.y ∧ P'.a = auxWidth p α * P.a ∧ P'.E * criterion_of_coordinate_denominators α = P.E) : 𝔞.ForwardStep b a' (x.comp η) x' P' Q :=
+    (v : P'.y = translateWitt α P.y ∧ P'.a = auxWidth p α * P.a ∧ P'.E * ratMatrixToComplex α = P.E) : 𝔞.ForwardStep b a' (x.comp η) x' P' Q :=
   κ.forward_step_transport (θ := 1) s hb s.2.1 (Nat.coprime_one_left p) (by simp) h absoluteHeight_self o over_refl m s.2.2.2.1 ⟨v.1, v.2.1.trans (mul_one _).symm, v.2.2⟩ trivial_action_triple
 theorem lift_unique_of_constantCoeff (ha : a ∈ e.𝒜 _) {f k f' k'} (T : LiesOverIdeal a r P 𝔞.h 𝔞.G f k) (T' : LiesOverIdeal a r P 𝔞.h 𝔞.G f' k')
     (h : constantCoeff.comp f' = constantCoeff.comp f) : f' = f ∧ k' = k := by
@@ -116,7 +116,7 @@ theorem exists_forwardStep_of_eq (s : 𝔞.ForwardStep a a' x x' P Q) (t : Eq Q 
 theorem pre (s₁ : 𝔞.ForwardStep a a₁ x x₁ P Q₁) (s₂ : 𝔞.ForwardStep a a₂ x x₂ P Q₂) {i I π} (R : LevelFunction (d := d) 𝔞 i I π) : ∃ f₁ k₁ z₁ Y₁ f₂ k₂ z₂ Y₂,
     LiftCondition 𝔞 Q₁ a₁ x₁ i I π f₁ k₁ z₁ Y₁ ∧ LiftCondition 𝔞 Q₂ a₂ x₂ i I π f₂ k₂ z₂ Y₂ ∧ ∀ t ev, r.consistentBlockSum d t ev → ∃ γ ∈ D.level2 3,
       congruentModAwayFromP (3 * L) (auxWidth p (castMap2 γ)) (Q₂.a * Q₁.a⁻¹) ∧ ∃ y E E', a₁.On2 (ev.comp z₁) y E ∧ a₂.On2 (ev.comp z₂) (translateWitt (castMap2 γ) y) E' ∧
-        E' * criterion_of_coordinate_denominators (castMap2 γ) = ((Y₂ * k₂⁻¹.map i * (Y₁ * k₁⁻¹.map i)⁻¹).map ev).map e.w.V.subtype * E := by
+        E' * ratMatrixToComplex (castMap2 γ) = ((Y₂ * k₂⁻¹.map i * (Y₁ * k₁⁻¹.map i)⁻¹).map ev).map e.w.V.subtype * E := by
   obtain ⟨ha, h₁, hMem, m₁, f, k, f₁, k₁, rfl, rfl, T, ⟨F₁, W₁⟩, l₁⟩ := s₁
   obtain ⟨-, h₂, -, m₂, f', k', f₂, k₂, q, rfl, T', ⟨F₂, W₂⟩, l₂⟩ := s₂
   obtain ⟨rfl, rfl⟩ := κ.lift_unique_of_constantCoeff ha T T' q
@@ -140,7 +140,7 @@ theorem pre (s₁ : 𝔞.ForwardStep a a₁ x x₁ P Q₁) (s₂ : 𝔞.ForwardS
   obtain ⟨γ, g, rfl⟩ := exists_congruence_of_height h (Nat.coprime_one_left p) three_pos (finiteness_branch_of_auxiliary_results κ.monic_relation_bound) (level_three_of_congruent_hom h c (levelSet_mul_mem m₂ (levelSet_inv_mem κ.monic_relation_bound m₁)))
   exact ⟨γ, g, c, y, E, E', o, o', (one_smul ℂ _).symm.trans w⟩
 theorem equiv_scaled_of_close_steps {x₁ x₂ : a'.R →+* e.W} (s₁ : 𝔞.ForwardStep a a' x x₁ P Q₁) (s₂ : 𝔞.ForwardStep a a' x x₂ P Q₂)
-    (m : AsympMonotone (maximalIdeal _) (e.ι.comp x₁) (e.ι.comp x₂)) (c : congruentModAwayFromP (3 * L) Q₁.a Q₂.a) : ∃ k ∈ levelCongruenceSet D p (3 * L), Eq Q₁ (Q₂.height_properties_of_number_field_eq k) := by
+    (m : AsympMonotone (maximalIdeal _) (e.ι.comp x₁) (e.ι.comp x₂)) (c : congruentModAwayFromP (3 * L) Q₁.a Q₂.a) : ∃ k ∈ levelCongruenceSet D p (3 * L), Eq Q₁ (Q₂.rightMulA k) := by
   obtain ⟨d, i, I, π, R⟩ := κ.hDecompose4 r N 𝔞
   obtain ⟨f₁, k₁, z₁, Y₁, f₂, k₂, z₂, Y₂, H₁, H₂, h⟩ := κ.pre cp s₁ s₂ R
   have m₁ := s₁.2.2.2.1
@@ -179,7 +179,7 @@ theorem equiv_scaled_of_close_steps {x₁ x₂ : a'.R →+* e.W} (s₁ : 𝔞.Fo
   exact ⟨_, (congr_iff_mem_levelSet κ.monic_relation_bound hLift m₂).1 (congruentMod_iff_entry_bounds.2 fun l => one_mul Q₂.a ▸ (congruentMod_iff_entry_bounds.1 (congruence_image_mem_levelSet u).2.1 l).computable_nat_mul (congruentMod_iff_entry_bounds.1 c l) (norm_nonneg _)
     (entry_bound_one_castInt _) (entry_bound_one_of_mem_levelSet m₂)), eq_of_congruence_translate u ⟨y, (mul_assoc _ _ _).symm.trans (by rw [gen_mul_inv κ.monic_relation_bound m₂.1, one_mul]),
       show Q₂.E * _ = _ by rw [w₂, w₁, Matrix.mul_assoc, w]⟩⟩
-theorem equiv_scaled_of_common_source (s₁ : 𝔞.ForwardStep a a₁ x x₁ P Q₁) (s₂ : 𝔞.ForwardStep a a₂ x x₂ P Q₂) : ∃ k ∈ levelCongruenceSet D p (3 * L), Eq Q₁ (Q₂.height_properties_of_number_field_eq k) := by
+theorem equiv_scaled_of_common_source (s₁ : 𝔞.ForwardStep a a₁ x x₁ P Q₁) (s₂ : 𝔞.ForwardStep a a₂ x x₂ P Q₂) : ∃ k ∈ levelCongruenceSet D p (3 * L), Eq Q₁ (Q₂.rightMulA k) := by
   obtain ⟨d, i, I, π, R⟩ := κ.hDecompose4 r N 𝔞
   obtain ⟨_, _, _, _, _, _, _, _, H₁, H₂, h⟩ := κ.pre cp s₁ s₂ R
   obtain ⟨t, ev, v⟩ := R.ex

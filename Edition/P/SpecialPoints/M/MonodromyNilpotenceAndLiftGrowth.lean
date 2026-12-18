@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.HeightSizeComparisons.UniformResiduesBelowDepth
 open PureShimura2 PureShimura2.Datum2 PureShimura2.FinitenessEstimates.encodedChartWitness Matrix Complex Filter Topology Metric Asymptotics
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893 hFrame7 le_ack_six_of_scale_bound double_ack_level_le_ack_six)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le hFrame7 le_ack_six_of_scale_bound double_ack_level_le_ack_six)
 open PureShimura2.L (hgZero2 harm)
 open PureShimura2.N (isAutomorphismMatrix)
 open Siegel2.AnalyticUniformization (upperHalf SchwarzPickUpperHalfPlane)
@@ -131,7 +131,7 @@ section
 variable {K : Type} [CommRing K] [LinearOrder K] [IsStrictOrderedRing K] {s : Sc} {i j : ℕ} {x x' : K} {P P' : SquareMatrix n K}
 def ExpansionTermIndex (s : Sc) (j : ℕ) (x : K) : Prop := |x| ≤ (s.affineLineGrading j : K)
 def mulSpec (s : Sc) (j : ℕ) (P : SquareMatrix n K) : Prop := ∀ p q, ExpansionTermIndex s j (P p q)
-theorem ExpansionTermIndex.of_dist_le2 (m : ℕ) [levelPowerOperator s m i] (h : |x| ≤ m) (l : i ≤ j := by first | decide | omega) : ExpansionTermIndex s j x := h.trans (Nat.cast_le.2 (o097893 s m j l))
+theorem ExpansionTermIndex.of_dist_le2 (m : ℕ) [levelPowerOperator s m i] (h : |x| ≤ m) (l : i ≤ j := by first | decide | omega) : ExpansionTermIndex s j x := h.trans (Nat.cast_le.2 (le_affineLineGrading_of_le s m j l))
 theorem ExpansionTermIndex.up (h : ExpansionTermIndex s i x) (l : i ≤ j := by omega) : ExpansionTermIndex s j x := .of_dist_le2 (s.affineLineGrading i) h l
 theorem mulSpec.up (h : mulSpec s i P) (l : i ≤ j := by omega) : mulSpec s j P := fun p q => (h p q).up l
 theorem ExpansionTermIndex.mul (h : ExpansionTermIndex s j x) (h' : ExpansionTermIndex s j x') : ExpansionTermIndex s (j + 1) (x * x') := .of_dist_le2 (s.affineLineGrading j * s.affineLineGrading j) (by
@@ -142,7 +142,7 @@ theorem ExpansionTermIndex.neg2 (h : ExpansionTermIndex s j x) : ExpansionTermIn
 theorem ExpansionTermIndex.sub2 (h : ExpansionTermIndex s j x) (h' : ExpansionTermIndex s j x') : ExpansionTermIndex s (j + 1) (x - x') := sub_eq_add_neg x x' ▸ h.add h'.neg2
 theorem ExpansionTermIndex.splitting_map {z : ℤ} (h : ExpansionTermIndex s j z) : ExpansionTermIndex s j (z : K) := by unfold ExpansionTermIndex at *; exact_mod_cast h
 theorem mulSpec.one2 : mulSpec s j (1 : SquareMatrix n K) := fun p q => .of_dist_le2 1 (by rw [one_apply]; split_ifs <;> simp)
-theorem ExpansionTermIndex.bound_of_expansion_term_index {R : ℕ} {b : ContainsSpecialLinear2 R} (h : ExpansionTermIndex (hFrame7 b) j x) (l : j ≤ 9999 := by omega) : |x| ≤ A 1 R := le_trans h (Nat.cast_le.2 (double_ack_level_le_ack_six b j l))
+theorem ExpansionTermIndex.bound_of_expansion_term_index {R : ℕ} {b : ScaleAtLeast65536 R} (h : ExpansionTermIndex (hFrame7 b) j x) (l : j ≤ 9999 := by omega) : |x| ≤ A 1 R := le_trans h (Nat.cast_le.2 (double_ack_level_le_ack_six b j l))
 variable [levelPowerOperator s n 0]
 theorem ExpansionTermIndex.sum2 {f : Fin n → K} (h : ∀ k, ExpansionTermIndex s j (f k)) : ExpansionTermIndex s (j + 1) (∑ k, f k) := .of_dist_le2 (n * s.affineLineGrading j)
   ((Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun k _ => h k).trans_eq (by simp)))
@@ -285,7 +285,7 @@ theorem hLeU (p : PeriodicAnalyticData M y T) (hEstimate13 : ∀ j, T j ∈ D.le
     refine ⟨γ * γ', mul_mem l l', rfl, m' + m, fun j => ⟨by rw [Pi.add_apply, add_im, (r j).1, (r' j).1, add_zero],
       add_nonneg (r' j).2 (r j).2⟩, fun z h => ?_⟩
     rw [← add_assoc, e (z + m') fun j => by rw [Pi.add_apply, add_im, (r' j).1, add_zero]; exact h j, e' z h, arithmeticAction_mul_apply]
-theorem exists_bounded_nilpotent_family (b : ContainsSpecialLinear2 R) [levelPowerOperator (hFrame7 b) D.n 0] (hc : ∀ i, mulSpec (hFrame7 b) 0 (D.L.c i)) (haLeR : a ≤ R) (idealUnit : ∀ j, IsAut2 D.L D.y₀ (T j))
+theorem exists_bounded_nilpotent_family (b : ScaleAtLeast65536 R) [levelPowerOperator (hFrame7 b) D.n 0] (hc : ∀ i, mulSpec (hFrame7 b) 0 (D.L.c i)) (haLeR : a ≤ R) (idealUnit : ∀ j, IsAut2 D.L D.y₀ (T j))
     (cm : ∀ i j, Commute (T i).1 (T j).1) (weightedTracePairing : ∀ j, mulSpec (hFrame7 b) 13 (T j).1)
     (h : ∀ i j k, ((T k).1 - 1) * (((T j).1 - 1) * ((T i).1 - 1)) = 0) :
     ∃ N, BoundedNilpotentFamily (A 1 R) N ∧ ∀ j, EntrywiseAnalyticAt.domainActionMatrix D (T j) = D.e2 (permutationTags (countable_algebraicClosure_rat (N j))) := by

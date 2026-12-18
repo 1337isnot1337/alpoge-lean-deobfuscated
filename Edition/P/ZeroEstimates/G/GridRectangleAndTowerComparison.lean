@@ -210,7 +210,7 @@ theorem rect_tower_entropy_bound {g : ExtendedGridPoint} {L : ℕ} (hConstants2 
     (∫ μ in Set.Ioc 0 (r * a / P), depth F hConstants2.depthProfile j₀ vr μ / μ) -
         4 * hConstants2.n * (g.β * Real.exp (iA * g.η)) / P - ϑ * Real.log (r * a / g.β) -
         4 * g.η * s * (g.K * g.η) ≤
-      (g.intervalRect iA tA).auxiliary_structure_of_components (r * a) s P + (hConstants2.towerRect iA).auxiliary_structure_of_components (g.β * Real.exp (iA * g.η)) s P -
+      (g.intervalRect iA tA).cappedRectangleSumAboveCutoff (r * a) s P + (hConstants2.towerRect iA).cappedRectangleSumAboveCutoff (g.β * Real.exp (iA * g.η)) s P -
         s * Real.log P := by
   have hβ := g.betaPos
   have hη := g.etaPos

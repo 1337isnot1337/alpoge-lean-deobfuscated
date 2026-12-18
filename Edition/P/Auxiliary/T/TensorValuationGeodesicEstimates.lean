@@ -1,6 +1,6 @@
 /- Reading edition
-Derives squared distance convexity, uniqueness up to zero distance, constant speed, and
-endpoint variation bounds for geodesics associated with tensor valuations.
+For GeodesicValuation, proves uniqueness up to distance 0, constant speed, endpoint
+bounds, convexity, and a differentiability point in any nonempty (r₀, r₁) ⊆ [0, 1].
 -/
 
 module

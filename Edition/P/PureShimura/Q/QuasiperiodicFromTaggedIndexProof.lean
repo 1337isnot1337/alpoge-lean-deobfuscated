@@ -13,17 +13,17 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.N
+namespace PureShimura2.FrobeniusChartsAndTransfer.N
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.A
 open Datum2 hiding mk
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open MvPolynomial (eval₂Hom)
 open Ideal.Quotient (mk)
 section
 variable {p m n l : ℕ} {W A : Type} [CommRing W] [CommRing A] {U : degreeFactor2 p W m} {H : Transfer4.WeightedLieData n l} {μ : Fin l → ℤ} {g g' G G' : SquareMatrix n A}
 end
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L L' L'' d j N : ℕ} {a a' : LevelStructure2 e L} {b b' : LevelStructure2 e L'} {c : LevelStructure2 e L''}
-  {α α' β β' : SquareMatrix D.n ℚ} {U : LocalChart4 e} {A : Type} [CommRing A] {y y' y'' : Vec2 D.n ℝ} {k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {E E' : hFLe3 e}
+  {α α' β β' : SquareMatrix D.n ℚ} {U : LocalChart4 e} {A : Type} [CommRing A] {y y' y'' : Vec2 D.n ℝ} {k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {E E' : EnvironmentMatrix e}
   {ξ : a.R →+* e.w.V} {baseHom2 : a'.R →+* e.w.V} {Γ : SquareMatrix e.s.N e.w.V} {η : b.R →+* a.R} {η' : b'.R →+* a'.R}
   {g : GL (Fin e.s.N) a.R} {g' : GL (Fin e.s.N) a'.R}
 variable (κ : X.KeyAssumptions e) (three_dvd_three_mul : 3 ∣ L)
@@ -70,4 +70,4 @@ theorem quasiperiodic_lift_from_tagged_index (output : boundedFiberWitnesses) (q
   obtain rfl := gadget_param_unique κ three_dvd_three_mul hDetermining t t' e'
   obtain ⟨_, _, fa⟩ := fiberwise_lift_transport κ three_dvd_three_mul m ha m' ha' e3 cd l' h h' q q' r r' fa t'.2.1
   exact ⟨_, _, _, _, fa, w, s, rfl, rfl, gadget_transport κ three_dvd_three_mul cd l' h h' q q' r r' t congr_refl2 (mul_supported (x := x₁) (x' := x₂) (e.ι.comp w) _ _)⟩)
-end PureShimura2.hCoordBounds.N
+end PureShimura2.FrobeniusChartsAndTransfer.N

@@ -47,13 +47,13 @@ private theorem homogeneous_pow_mul_X_pow {q : MvPolynomial (Fin (r + 1)) k} {n 
 private theorem law_family_homogeneous {ι₁ : Type} {m g : ℕ} {o : Fin (r + 1)}
     {law : ι₁ → Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k} {σ : Fin m → MvPolynomial (Fin (r + 1)) k}
     (hHomog32 : ∀ j, ∃ n, (diagonal2 (law j o)).IsHomogeneous n) (hLawDeg : ∀ j, (diagonal2 (law j o)).totalDegree ≤ g)
-    (hσ : Homogeneous2 σ) (hmBound4 : ∀ i, (σ i).totalDegree ≤ g) (κ) :
+    (hσ : Homogeneous2 σ) (hSigmaDeg : ∀ i, (σ i).totalDegree ≤ g) (κ) :
     (paddedGenerators g o law σ κ).IsHomogeneous (2 * g) := by
   rcases κ with ⟨j, b⟩ | ⟨i, l⟩
   · obtain ⟨n, hn⟩ := hHomog32 j
     exact homogeneous_pow_mul_X_pow hn 2 (2 * g) b (by norm_num) (by have := hLawDeg j; omega)
   · obtain ⟨n, hn⟩ := hσ i
-    have := homogeneous_pow_mul_X_pow hn 1 (2 * g) l one_pos (by have := hmBound4 i; omega)
+    have := homogeneous_pow_mul_X_pow hn 1 (2 * g) l one_pos (by have := hSigmaDeg i; omega)
     simpa [paddedGenerators] using this
 
 private theorem exists_law_family_eval_ne_zero (S : ProductCompatibility) {m : ℕ} {σ : Fin m → MvPolynomial (Fin (S.r + 1)) S.k}
@@ -109,7 +109,7 @@ private theorem differential_sum_eq_weighted_laws {ι₁ : Type} [Fintype ι₁]
 end AdditionLawIdentities
 
 open MvPolynomial NumberField Module AdditionLawIdentities in
-theorem addition_law_result_of_identities : AdditionLawIdentitiesStatement := by
+theorem addition_law_result_of_identities : ChartCompatibilityOfDifferenceLaw := by
   intro G G' hIndexJ hLift S g m n σ law hΛ hσ hDataZ hL hg hmBound4 hLawDeg
   classical
   let ι₁ := Fin n × Fin (g + 1) × Fin (g + 1)

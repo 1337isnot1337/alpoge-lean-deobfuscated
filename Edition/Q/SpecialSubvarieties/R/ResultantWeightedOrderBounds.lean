@@ -1,7 +1,37 @@
 /- Reading edition
-Shows Taylor shifts preserve high coefficients and resultants. Bounds Sylvester entries
-and resultants in weighted order, weighted degree and subring membership, and proves
-coprime polynomials over a factorial domain have nonzero resultant.
+Q.M07981 (project-zilber-pink) · Taylor invariance, Sylvester weight bounds and resultant nonzero
+
+In `WittAuxiliary.Elimination`. As in Q.M32042, `WeightedDegeneration w N` (`w821299`) is a
+weighted-degree upper bound (`≤ N`) and `WeightedOrderAtLeast w s` (`w423888`) is a weighted-order
+lower bound (`≥ s`).
+
+· Taylor shifts over `[CommRing R]`: `taylor_coeff_of_natDegree_le` (`w252437`, source lines
+  11–17) preserves `f.coeff j` for every `j ≥ f.natDegree`; `resultant_taylor_eq` (`w644223`,
+  18–29) gives `resultant (taylor r f) (taylor r g) m n = resultant f g m n` whenever
+  `f.natDegree ≤ m` and `g.natDegree ≤ n` (m and n may be 0).
+· Sylvester-matrix bounds (m, n, s, W, N : ℕ may be 0; `w : σ → ℕ` needs no positivity; truncated
+  ℕ subtraction): private `sylvester_entry_of_low_coeffs` (`w675101`, 31–42, over `[Semiring R]`)
+  shows a predicate `p` holding at `0` and at `F.coeff k`, `G.coeff k` for all `k ≤ i` holds on
+  row `i` of `sylvester F G m n`. Over `[CommRing k]`:
+  - `sylvester_entry_weight_ge` (`w000740`, 46–51): if all `F.coeff i` and `G.coeff i` have
+    weighted order `≥ s - i * W`, then every entry in row `i` has weighted order `≥ s - i * W`.
+  - `resultant_weight_ge_sum` (`w748020`, 52–64): under the same coefficient-order hypotheses
+    (`WeightedOrderAtLeast w (s - i * W)` on all `F.coeff i` and `G.coeff i`), `resultant F G m n`
+    has weighted order at least `∑ i ∈ range (m + n), (s - i * W)` via the Leibniz expansion
+    `Matrix.det_apply'`.
+  - `resultant_weighted_degree_le` (`w439877`, 65–77): if all `F.coeff i` and `G.coeff i` satisfy
+    `WeightedDegeneration w N`, then `resultant F G m n` satisfies
+    `WeightedDegeneration w ((m + n) * N)`.
+  - `resultant_mem_subring` (`w610613`, 78–83, over `[CommRing S]`): if all coefficients of `F`
+    and `G` lie in a subring `A`, then `resultant F G m n ∈ A`.
+· Nonvanishing: `resultant_ne_zero_of_isRelPrime` (`w462185`, 84–119) assumes `[CommRing B]`,
+  `[IsDomain B]`, `[UniqueFactorizationMonoid B]`, `f ≠ 0` and `IsRelPrime f g` (g may be 0, in
+  which case f is a unit), and proves `resultant f g ≠ 0` at default degrees `f.natDegree` and
+  `g.natDegree`. It maps to `(FractionRing B)[X]`, applies `resultant_eq_zero_iff` to extract a
+  non-unit common divisor `d`, clears denominators with `IsLocalization.integerNormalization`
+  (choosing an arbitrary `NormalizedGCDMonoid B`), uses `f ≠ 0` to rule out `p = 0`, pulls back
+  divisibility of `p.primPart` via Gauss's lemma to get `IsUnit p.primPart`, and contradicts
+  `¬ IsUnit d`.
 -/
 
 module

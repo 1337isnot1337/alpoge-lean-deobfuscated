@@ -26,7 +26,7 @@ private theorem mem_of_mem_pow {M : SubmoduleModel.{0} ℚ} {X : M.Sub Unit} {x 
     (mem_map2.2 ⟨x, hx, funext fun _ => by simp [arithmeticAction_apply]⟩)
 
 private theorem pow_le_cut_sup_right {M : SubmoduleModel.{0} ℚ} (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit)
-    (X : M.Sub Unit) : pow μ X ≤ importedIteratedJumpAckermannBound p fun k => K k ⊔ X :=
+    (X : M.Sub Unit) : pow μ X ≤ matrixComapInf p fun k => K k ⊔ X :=
   le_iff_pointwise.2 fun _ hx => mem_product_iff.2 fun k => le_iff_pointwise.1 le_sup_right (mem_of_mem_pow hx p k)
 
 section IntervalModel3
@@ -61,7 +61,7 @@ theorem read_sigma_sup (q : Matrix μ ι ℚ) {U : ι → M.toSubmoduleModel.Sub
     exact sup_le ((mapVector_le_sigma q U i).trans le_sup_left) ((mapVector_le_pow _ _).trans le_sup_right)
 
 theorem read_inf_jump (p : Matrix κ μ ℚ) {K : κ → M.toSubmoduleModel.Sub Unit} (hB : ∀ k, B ≤ K k)
-    (hA : ∀ k, K k ≤ A) : W.read μ (pow μ A ⊓ importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound p fun k => W.read Unit (K k) := by
+    (hA : ∀ k, K k ≤ A) : W.read μ (pow μ A ⊓ matrixComapInf p K) = matrixComapInf p fun k => W.read Unit (K k) := by
   classical
   have hSubPow := SubmoduleModel.Sub.pow_mono (ι := μ) hBA
   have hr k : pow μ B ≤ (K k).comap2 fun _ m => p k m :=
@@ -112,14 +112,14 @@ variable {a : ι → C} {b : κ → R} (ha : ∀ i, r.ColumnDominatedBy (a i) c�
 
 include hb in
 theorem sigma_inf_le_jump :
-    span2 q (ρ.U ∘ level2 0 a) ⊓ pow μ (ρ.K ⟨r₀, 0⟩) ≤ importedIteratedJumpAckermannBound p (ρ.K ∘ level2 0 b) :=
+    span2 q (ρ.U ∘ level2 0 a) ⊓ pow μ (ρ.K ⟨r₀, 0⟩) ≤ matrixComapInf p (ρ.K ∘ level2 0 b) :=
   le_iff_pointwise.2 fun _ hx => mem_product_iff.2 fun k => le_iff_pointwise.1 (ρ.K_inf_high_le_of_row_relation (hb k) 0 (level2 0 a))
     ⟨mem_of_mem_pow hx.2 p k, arith_action_mem_high ρ _ q p k hx.1⟩
 
 include hb in
 theorem rank_mul_add_rel_eq [DecidableEq μ] :
     r.N (level2 0 b) (level2 0 a) (p * q) +
-      ρ.M.rel (span2 q (ρ.U ∘ level2 0 a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ level2 0 b)) (pow μ (ρ.K ⟨r₀, 0⟩)) =
+      ρ.M.rel (span2 q (ρ.U ∘ level2 0 a) ⊓ matrixComapInf p (ρ.K ∘ level2 0 b)) (pow μ (ρ.K ⟨r₀, 0⟩)) =
       r.N (level2 0 fun _ => r₀) (level2 0 a) q := by
   have h := ρ.M.rel_add (le_inf inf_le_left (sigma_inf_le_jump ρ (a := a) hb q p)) inf_le_left
   rw [ρ.M.rel_refl, ρ.M.rel_refl, rel_column_span_pow_eq_rank ρ, ρ.rel_eq,
@@ -130,8 +130,8 @@ theorem rank_mul_add_rel_eq [DecidableEq μ] :
 include ha hb in
 theorem sigma_sup_inf_jump_eq :
     (span2 q (ρ.U ∘ level2 0 a) ⊔ pow μ (ρ.K ⟨r₀, 0⟩)) ⊓
-        importedIteratedJumpAckermannBound p (fun k => ρ.U ⟨c₀, 0⟩ ⊓ ρ.K ⟨b k, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩) =
-      span2 q (ρ.U ∘ level2 0 a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ level2 0 b) ⊔ pow μ (ρ.K ⟨r₀, 0⟩) := by
+        matrixComapInf p (fun k => ρ.U ⟨c₀, 0⟩ ⊓ ρ.K ⟨b k, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩) =
+      span2 q (ρ.U ∘ level2 0 a) ⊓ matrixComapInf p (ρ.K ∘ level2 0 b) ⊔ pow μ (ρ.K ⟨r₀, 0⟩) := by
   rw [sup_comm, sup_inf_assoc_of_le _ (pow_le_cut_sup_right p _ _), sup_comm]
   congr 1
   refine le_antisymm (le_inf inf_le_left (le_iff_pointwise.2 fun x hx => mem_product_iff.2 fun k => ?_))
@@ -160,17 +160,17 @@ abbrev UnitIntervalModel (c₀ : C) (r₀ : R) := IntervalDimensionModel ρ.M (�
 
 variable {ρ} (W : UnitIntervalModel ρ c₀ r₀)
 
-def commutant_bound_of_pow_sub (u : C) : W.N.Sub Unit := W.read Unit (ρ.U ⟨u, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩)
-def nsmul_eq_zero_of_mem_kernel (τ : R) : W.N.Sub Unit := W.read Unit (ρ.U ⟨c₀, 0⟩ ⊓ ρ.K ⟨τ, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩)
+def colRead (u : C) : W.N.Sub Unit := W.read Unit (ρ.U ⟨u, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩)
+def rowRead (τ : R) : W.N.Sub Unit := W.read Unit (ρ.U ⟨c₀, 0⟩ ⊓ ρ.K ⟨τ, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩)
 
-theorem col_read_base_eq_top : commutant_bound_of_pow_sub W c₀ = ⊤ := by rw [commutant_bound_of_pow_sub, ← W.read_upper_eq_top Unit, pow_unit]
+theorem col_read_base_eq_top : colRead W c₀ = ⊤ := by rw [colRead, ← W.read_upper_eq_top Unit, pow_unit]
 
-theorem row_read_base_eq_bot : nsmul_eq_zero_of_mem_kernel W r₀ = ⊥ := by
-  rw [nsmul_eq_zero_of_mem_kernel, sup_eq_right.2 (inf_le_right (a := ρ.U ⟨c₀, 0⟩)), ← W.read_lower_eq_bot Unit, pow_unit]
+theorem row_read_base_eq_bot : rowRead W r₀ = ⊥ := by
+  rw [rowRead, sup_eq_right.2 (inf_le_right (a := ρ.U ⟨c₀, 0⟩)), ← W.read_lower_eq_bot Unit, pow_unit]
 
 include ha hb in
 theorem dim_sigma_inf_jump_eq_rank :
-    FiniteRankModel.size2 (M := W.N) (span2 q (fun i => commutant_bound_of_pow_sub W (a i)) ⊓ importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k)) =
+    FiniteRankModel.size2 (M := W.N) (span2 q (fun i => colRead W (a i)) ⊓ matrixComapInf p fun k => rowRead W (b k)) =
       r.N (level2 0 fun _ => r₀) (level2 0 a) q - r.N (level2 0 b) (level2 0 a) (p * q) := by
   classical
   have hU i : (ρ.U ∘ level2 0 a) i ≤ ρ.U ⟨c₀, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩ := U_le_base_sup_K_of_col_dominated ρ (ha i) 0 _
@@ -178,8 +178,8 @@ theorem dim_sigma_inf_jump_eq_rank :
   have hC := sup_le (sigma_le_pow q hU) hP
   have e := rank_mul_add_rel_eq ρ (a := a) hb q p
   have hSummandNeTop := ne_top_of_le_ne_top ENNReal.coe_ne_top (le_add_self.trans_eq e)
-  rw [show (span2 q fun i => commutant_bound_of_pow_sub W (a i)) = _ from (read_sigma_sup W le_sup_right q hU).symm,
-    show (importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k)) = _ from (read_inf_jump W le_sup_right p (K := fun k =>
+  rw [show (span2 q fun i => colRead W (a i)) = _ from (read_sigma_sup W le_sup_right q hU).symm,
+    show (matrixComapInf p fun k => rowRead W (b k)) = _ from (read_inf_jump W le_sup_right p (K := fun k =>
       ρ.U ⟨c₀, 0⟩ ⊓ ρ.K ⟨b k, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩) (fun _ => le_sup_right)
       fun _ => sup_le_sup_right inf_le_left _).symm,
     ← W.read_inf_eq μ _ _ le_sup_right hC (le_inf hP (pow_le_cut_sup_right p _ _)) inf_le_left, ← inf_assoc,
@@ -192,12 +192,12 @@ theorem dim_sigma_inf_jump_eq_rank :
 
 include ha in
 theorem dim_sigma_col_read_eq_rank :
-    FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (a i)) = r.N (level2 0 fun _ => r₀) (level2 0 a) q := by
+    FiniteRankModel.size2 (M := W.N) (span2 q fun i => colRead W (a i)) = r.N (level2 0 fun _ => r₀) (level2 0 a) q := by
   have h := dim_sigma_inf_jump_eq_rank (b := Empty.elim) (hb := fun k => k.elim) (p := 0) (W := W) ha q
   rwa [cutOut_of_isEmpty, inf_top_eq, Matrix.zero_mul, r.zero, NNReal.coe_zero, sub_zero] at h
 
 include hb in
-theorem dim_jump_row_read_eq_rank [DecidableEq μ] : FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k)) =
+theorem dim_jump_row_read_eq_rank [DecidableEq μ] : FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => rowRead W (b k)) =
     r.N (level2 0 fun _ => r₀) (level2 0 fun _ => c₀) (1 : Matrix μ μ ℚ) -
       r.N (level2 0 b) (level2 0 fun _ => c₀) p := by
   have h := dim_sigma_inf_jump_eq_rank (a := fun _ : μ => c₀) (ha := fun _ => col_dominated_refl c₀) (hb := hb)

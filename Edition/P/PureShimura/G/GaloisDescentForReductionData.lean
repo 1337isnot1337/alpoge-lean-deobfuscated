@@ -10,7 +10,7 @@ import P.PureShimura.A.ArithmeticGroupCellStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open E (ComplexSubfield)
 
@@ -961,4 +961,4 @@ theorem reduction_extension_holds : ResiduePowerLifting := by
   exact ⟨fun K _ κ => exists_group_hom_ext b hε K κ, fun A₀ hA₀ hF => exists_rational_lift b hε A₀ hA₀ hF,
     fun σ k hk => exists_restricted_conj_element b hε σ k hk⟩
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

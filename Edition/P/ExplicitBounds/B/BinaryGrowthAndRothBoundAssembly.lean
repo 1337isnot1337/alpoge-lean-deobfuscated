@@ -1,6 +1,8 @@
 /- Reading edition
-Combines uniform integer vanishing, parameter existence, and binary growth reductions to
-obtain explicit and computable bounds for coprime forms and rational approximation.
+Combines uniform integer vanishing with assumed parameter existence and binary growth
+reductions. The conclusions are explicit bounds for coprime forms and rational
+approximation. Computability also assumes a computable vanishing bound and a computable
+final bounds statement.
 -/
 
 import P.Roth.R.RothParameterStatements
@@ -42,7 +44,7 @@ theorem binary_growth_mono_beta {d : ℕ} {κ β β' C : ℝ} {F : MvPolynomial 
 
 theorem binary_growth_of_prime_selection {adm : ℕ → ℕ → ℝ → Prop} {J₀ Q : ℕ → ℕ → ℕ}
     (hC : ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d →
-      PrimeSelectionBound (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t)
+      PrimeSelectionVanishing (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t)
           (J₀ n (polynomialRothIndexBound n d t)) (Q n (polynomialRothIndexBound n d t)))
     (hP : RothParametersExistWith polynomialRothIndexBound adm) (hL : SelectionImpliesRestrictedRangeBound) (hS :
         RestrictedRangeImpliesFullBound) :
@@ -55,7 +57,7 @@ theorem binary_growth_of_prime_selection {adm : ℕ → ℕ → ℝ → Prop} {J
     (fun F' hF' ha => hL n d _ K h e t₀ _ _ _ hd hG hN (hC n d t hn hd) F' hF' ha) F hF)
 
 theorem binary_prime_selection_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (n d t : ℕ) (hn : 2 ≤ n) :
-    PrimeSelectionBound (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t) (B (polynomialRothIndexBound n d t))
+    PrimeSelectionVanishing (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t) (B (polynomialRothIndexBound n d t))
         (B (polynomialRothIndexBound n d t)) :=
   hB (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t)
     (by rw [Fintype.card_fin]; exact (binary_degree_bound_lower_bounds n d t).2.1)
@@ -87,20 +89,20 @@ theorem coprime_form_bound_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVa
       (fun n d t hn _ => binary_prime_selection_of_vanishing hB n d t hn)
     hP hL hS
 
-theorem roth_bound_seq_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hAuxiliaryEstimate :
+theorem roth_bound_seq_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hParameters :
     RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissibleChernoff)
     (hL : SelectionImpliesRestrictedRangeBound)
     (hS : RestrictedRangeImpliesFullBound) (hR : ChernoffImpliesRothApproximation) :
         RothTypeApproximationWithConstant (rothConstantFromChernoff (polynomialRothConstantFromSelection B)) :=
   hR _ (binary_growth_of_prime_selection (J₀ := fun _ k => B k) (Q := fun _ k => B k)
-    (fun n d t hn _ => binary_prime_selection_of_vanishing hB n d t hn) hAuxiliaryEstimate hL hS)
+    (fun n d t hn _ => binary_prime_selection_of_vanishing hB n d t hn) hParameters hL hS)
 
 theorem computable_roth_bound_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (modelInst : Computable B)
     (hc : computableFinalBoundsStatement)
-    (hAuxiliaryEstimate : RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissibleChernoff) (hL :
+    (hParameters : RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissibleChernoff) (hL :
         SelectionImpliesRestrictedRangeBound) (hS : RestrictedRangeImpliesFullBound)
         (hR : ChernoffImpliesRothApproximation) : ComputableRothTypeApproximation :=
-  ⟨_, (hc B modelInst).2, roth_bound_seq_of_vanishing hB hAuxiliaryEstimate hL hS hR⟩
+  ⟨_, (hc B modelInst).2, roth_bound_seq_of_vanishing hB hParameters hL hS hR⟩
 
 theorem computable_form_bound_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (modelInst : Computable B)
     (hc : computableFinalBoundsStatement) (hP : RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissible)

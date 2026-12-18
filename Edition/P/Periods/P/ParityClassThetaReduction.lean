@@ -30,7 +30,7 @@ theorem iff_dominant_above {n g : ℕ} {y : LayeredIndex (Fin g) 8 → AlgNumber
     simp only [nsmul_eq_mul]
     push_cast
     exact ⟨fun h => by linarith, fun h => by linarith⟩
-  have controlled_approx_of_same_point (b b' : LayeredIndex (Fin g) 8) (t) : hBetaLe5.up b' = hBetaLe5.up b + 2 • t ↔ 4 • (point2 b' - point2 b) = localShiftPoint t := by
+  have controlled_approx_of_same_point (b b' : LayeredIndex (Fin g) 8) (t) : PiIExponential.up b' = PiIExponential.up b + 2 • t ↔ 4 • (point2 b' - point2 b) = localShiftPoint t := by
     simp only [Prod.ext_iff, funext_iff]
     exact and_congr (forall_congr' fun i => one _ _ _) (forall_congr' fun i => one _ _ _)
   refine ⟨fun h p _ ι lt b => ?_, fun h a b p _ ι lt => ?_⟩

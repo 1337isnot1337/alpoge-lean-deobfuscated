@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 Orthogonal2 GaussianFiltrationData coordLevel coordinatesOverSlots ratIndicator atomCount atomCount_map)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 StripData GaussianFiltrationData coordLevel coordinatesOverSlots finsetIndicator atomCount atomCount_map)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex CoordPolynomial truncatedSpace integerWittPoint weightAtMost weightBelow translatedWeightAbove indicatorWeight2 ev mem_weightAtMost_iff mem_weight_lt_iff mem_weight_gt_iff)
 
 section Spaces
@@ -61,20 +61,20 @@ private theorem map_shift_join_atoms {V V' : Type} (e : ℝ) (g : V → V') (w :
 private theorem prelim_valid_of_shift_map {V : Type} (e : ℝ) (g : V → ι → ℤ) {k : ℕ} {K : LatticeExpression (Constraint ι V)}
     (hK : K.everyAtom (Constraint.withinBounds k)) : ((K.map (contractAtom e)).map (G.mapConstraint g)).everyAtom Admissible3 := by
   have h : (K.map (contractAtom e)).everyAtom fun a => Admissible3 (G.mapConstraint g a) :=
-    LatticeExpression.everyAtom.compose_sum (fun a ha => by
+    LatticeExpression.everyAtom.substituteAtoms (fun a ha => by
       cases a with
       | t z T θ => exact ha.1
       | c ω γ => exact ha.1) hK
-  exact LatticeExpression.everyAtom.compose_sum (fun _ ha => ha) h
+  exact LatticeExpression.everyAtom.substituteAtoms (fun _ ha => ha) h
 end CMFieldProperties2
 
 section Prime
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
-  {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
+  {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ}
   {X : G.IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
 
 private theorem eval_expr_eq_initial_node_eval (d : GaussianFiltrationData ζ κ (coordLevel dep) X) (Y : TailControlledPoint p W.M (coordLevel dep) κ)
-    (hY : Y.toGeometricPoint2 = d.interp) {s : InfiniteDepthScaling} {P : Orthogonal2} {σ : ℝ} (hNonzero : Nonempty (G.SignedDigitExpansion dep))
+    (hY : Y.toGeometricPoint2 = d.toGeometricPoint) {s : InfiniteDepthScaling} {P : StripData} {σ : ℝ} (hNonzero : Nonempty (G.SignedDigitExpansion dep))
     (hA : P.A = s.A * σ) (hN : P.N = s.N * σ) (hΔ : P.Δ = s.ε * P.N) {V : Type} (y : V → ι → ℤ)
     (x : LatticeExpression (Constraint ι V)) :
     G.evalConstraintExpr s ζ X σ y x =

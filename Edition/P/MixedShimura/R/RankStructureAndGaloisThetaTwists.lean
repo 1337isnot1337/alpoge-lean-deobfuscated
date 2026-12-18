@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace MixedShimura2.IsKeyConsistent
-open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints Siegel2.hMulBound6 MixedShimura2.Special2
+open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints Siegel2.CongruenceAndGaloisLifting MixedShimura2.Special2
 open Siegel2.uniformHeightOrSubspace (AuxVar2 toFamily2 signMatrix basisThreePointLimit intToComplex hShiftIndep2)
 variable {g r M : ℕ}
 
@@ -64,13 +64,13 @@ theorem target_matches {T : CoordinateFamily (g + r)} (h : T.IsSymm) {N : ℕ} (
     (d : ∀ i, ((2 * N ^ 2 : ℕ) : ℤ) ∣ a i - b i) (e : segmentProfile a = segmentProfile b) :
     (rankStructure T fun i => (a i : ℚ) / N) = rankStructure T fun i => (b i : ℚ) / N := by
   rw [rankStructure_eq_scaled h, rankStructure_eq_scaled h, Rat.cast_natCast, mixedTheta_congr_of_dvd T h0 d e]
-def charVector (k : PreservesUpper g r M) : AuxVar2 (g + r) := Sum.elim (Fin.addCases (fun i => hCardEq7 k.2 (.inl i)) fun _ => 0)
-  (Fin.addCases (fun i => hCardEq7 k.2 (.inr i)) fun j => k.1.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then -M else 0)
+def charVector (k : PreservesUpper g r M) : AuxVar2 (g + r) := Sum.elim (Fin.addCases (fun i => liftToIntegerVector k.2 (.inl i)) fun _ => 0)
+  (Fin.addCases (fun i => liftToIntegerVector k.2 (.inr i)) fun j => k.1.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then -M else 0)
 theorem coeff_eq_theta (h : 0 < M) (T : CoordinateFamily (g + r)) (k : PreservesUpper g r M) : MixedShimura2.co M T k = rankStructure T fun i => (charVector k i : ℚ) / M := by
   refine congrArg (rankStructure T) (funext fun i => ?_)
   obtain ⟨o, c⟩ := k
   rcases i with i | i <;> induction i using Fin.addCases <;> simp only [charVector, Sum.elim_inl, Sum.elim_inr, Fin.addCases_left,
-    Fin.addCases_right, hCardEq7, Int.cast_natCast, Int.cast_zero, zero_div]
+    Fin.addCases_right, liftToIntegerVector, Int.cast_natCast, Int.cast_zero, zero_div]
   cases o
   · simp
   · simp only [Option.elim]

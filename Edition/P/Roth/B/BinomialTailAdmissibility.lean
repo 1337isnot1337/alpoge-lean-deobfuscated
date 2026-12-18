@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds the binomial upper tail on [0, 1/2] by (4s(1−s))ⁿ and deduces that simple
-admissible exponents satisfy the binomial admissibility condition.
+Bounds the binomial upper tail on [0, 1/2] by (4s(1−s))ⁿ. It deduces that the
+Chernoff admissibility condition, which includes 2 ≤ κ, implies the binomial
+admissibility condition.
 -/
 
 module
@@ -67,13 +68,13 @@ private theorem binomial_upper_tail_le_pow {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (h
         ring
 
 theorem admissible_kappa_of_simple {n d : ℕ} {κ : ℝ} (h : ThueSiegelAdmissibleChernoff n d κ) : ThueSiegelAdmissible n d κ := by
-  obtain ⟨witness, hd⟩ := h
-  refine ⟨witness, ?_⟩
+  obtain ⟨hTwoLeKappa, hd⟩ := h
+  refine ⟨hTwoLeKappa, ?_⟩
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [binomialUpperTail]
   have hKappaPos : 0 < κ := by linarith
   have hs0 : 0 ≤ 1 / κ := by positivity
-  have hInvKappaLe : 1 / κ ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) witness
+  have hInvKappaLe : 1 / κ ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hTwoLeKappa
   have hI := binomial_upper_tail_le_pow hn hs0 hInvKappaLe
   have hq : (4 * (1 / κ) * (1 - 1 / κ)) ^ n = (4 * (κ - 1)) ^ n / κ ^ (2 * n) := by
     rw [pow_mul, ← div_pow]

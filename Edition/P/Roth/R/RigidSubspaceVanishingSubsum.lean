@@ -40,7 +40,7 @@ theorem exists_separating_dot_product {K : Type} [Field K] {n : ℕ} {T : Submod
     rwa [hf, Submodule.mem_bot] at hMem
   · rwa [← linear_map_apply_eq_dot_product]
 
-theorem exists_dual_vectors_of_linear_independent2 {K : Type} [Field K] {n k : ℕ} {u : Fin k → Fin n → K}
+theorem exists_dual_vectors_of_linear_independent {K : Type} [Field K] {n k : ℕ} {u : Fin k → Fin n → K}
     (hu : LinearIndependent K u) :
     ∃ F : Fin k → Fin n → K, ∀ a b, F a ⬝ᵥ u b = if a = b then 1 else 0 := by
   classical
@@ -130,7 +130,7 @@ theorem exists_vanishing_subsum_of_rigid {K : Type} [Field K] [NumberField K] {n
       rw [Finset.mul_sum, ← hi]
       exact Finset.sum_congr rfl fun b _ => by ring
     exact (mul_eq_zero.mp hi').resolve_left (ht i)
-  obtain ⟨F, hF⟩ := exists_dual_vectors_of_linear_independent2 hIndepAlt
+  obtain ⟨F, hF⟩ := exists_dual_vectors_of_linear_independent hIndepAlt
   have hinv : ∀ b, u' b ∈ T := by
     intro b
     by_contra hb

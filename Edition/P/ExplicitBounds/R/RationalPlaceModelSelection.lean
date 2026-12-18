@@ -1,6 +1,9 @@
 /- Reading edition
 Combines rational valuation formulas, bounded normalizing exponents and finite local
-configurations to select arithmetic models satisfying local logarithmic estimates.
+configurations to select arithmetic models satisfying local logarithmic estimates. The
+name `stageFactor` is a place absolute value, not a stage factor. The field
+`base_proof` is a determinant value, not a proof. The hypothesis `coordinateSetoid`
+is an admissibility proof, not a setoid.
 -/
 
 import P.ExplicitBounds.R.RadialScalingOfLeadingMinors
@@ -69,73 +72,73 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} {𝓛 : Ration
   {V : Matrix σ (σ ⊕ Fin r) ℚ} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ}
   {ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ}
 
-theorem local_model_log_estimate (hLocalModel4 : 𝓛.FieldInequalityAt x V A) (w : AbsoluteValue ℚ ℝ) (integerShift :
+theorem local_model_log_estimate (hLocalModel : 𝓛.FieldInequalityAt x V A) (w : AbsoluteValue ℚ ℝ) (rayAgreement :
     GaussianRayAgreement σ s 𝓛.s r)
     (u : Bool × Bool → ℚˣ) (D l' : ℕ)
-    {W : ℕ} (coordinateSetoid : integerShift.isAdmissibleKind W) (hu : ∀ b, w (u (b, integerShift.real)) ≤ 1)
-    (hw : if integerShift.real then w 2 = 2 else IsNonarchimedean w)
-    (hk : integerShift.kind = 1 → w (integerShift.e integerShift.i₀) = 1 ∧ ∀ l, w (integerShift.e l) ≤ 1)
-    (hx : ∀ l, w (x l / 1 * (u (false, integerShift.real) : ℚ) ^ (-integerShift.e l)) ≤ 1 ∧
-      w (1 / x l * (u (false, integerShift.real) : ℚ) ^ (integerShift.e l + if integerShift.kind = 2 then 1 else 0)) ≤ 1)
-    (hB : (A.submatrix id integerShift.B).det ≠ 0 ∧ ∀ b y, (∀ j, (ν b + Matrix.vecMul y A) (integerShift.B j) = 0) →
-      ∀ l, w (u (true, integerShift.real) * ((ν b + Matrix.vecMul y A) l / x l)) ≤ 1) {O : ℝ}
+    {W : ℕ} (coordinateSetoid : rayAgreement.isAdmissibleKind W) (hu : ∀ b, w (u (b, rayAgreement.real)) ≤ 1)
+    (hw : if rayAgreement.real then w 2 = 2 else IsNonarchimedean w)
+    (hk : rayAgreement.kind = 1 → w (rayAgreement.e rayAgreement.i₀) = 1 ∧ ∀ l, w (rayAgreement.e l) ≤ 1)
+    (hx : ∀ l, w (x l / 1 * (u (false, rayAgreement.real) : ℚ) ^ (-rayAgreement.e l)) ≤ 1 ∧
+      w (1 / x l * (u (false, rayAgreement.real) : ℚ) ^ (rayAgreement.e l + if rayAgreement.kind = 2 then 1 else 0)) ≤ 1)
+    (hB : (A.submatrix id rayAgreement.B).det ≠ 0 ∧ ∀ b y, (∀ j, (ν b + Matrix.vecMul y A) (rayAgreement.B j) = 0) →
+      ∀ l, w (u (true, rayAgreement.real) * ((ν b + Matrix.vecMul y A) l / x l)) ≤ 1) {O : ℝ}
     (hO : ∀ C : Matrix σ σ ℚ, C.det ≠ 0 →
-      (∀ a, ∃ ρ : ℚ, w (u (false, integerShift.real) * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧ ∀ l,
-        w ((C * V) a l / x l - ρ * integerShift.e l) ≤ 1) → O ≤ -log (w C.det)) :
+      (∀ a, ∃ ρ : ℚ, w (u (false, rayAgreement.real) * ρ) ≤ 1 ∧ (rayAgreement.kind ≠ 1 → ρ = 0) ∧ ∀ l,
+        w ((C * V) a l / x l - ρ * rayAgreement.e l) ≤ 1) → O ≤ -log (w C.det)) :
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 (normalizedColumns ε x V A ν) W ∧
       (∀ i, w (differenceQuotient u κ.real (κ.chartCoordinate (normalizedColumns ε x V A ν) i)) ≤ 1) ∧
-      log (w (differenceQuotient u κ.real (κ.auxiliary_structure_of_components (normalizedColumns ε x V A ν) D W l'))) + l' * O ≤
+      log (w (differenceQuotient u κ.real (κ.scaledQuotientTuple (normalizedColumns ε x V A ν) D W l'))) + l' * O ≤
         D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
-          (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, integerShift.real))) +
-          (integerShift.chartDegree D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
-  have x0 := hLocalModel4.ne_zero
+          (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, rayAgreement.real))) +
+          (rayAgreement.chartDegree D W - if rayAgreement.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, rayAgreement.real))) := by
+  have x0 := hLocalModel.ne_zero
   have hV : ∀ a b, (normalizedColumns ε x V A ν).x (.inl (ε b)) * (normalizedColumns ε x V A ν).V (.inl (ε b)) a =
       if a = b then 1 else 0 :=
-    fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hLocalModel4.dual _ _).trans (by simp))
-  have base : integerShift.base_proof (normalizedColumns ε x V A ν) ≠ 0 := by
+    fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hLocalModel.dual _ _).trans (by simp))
+  have base : rayAgreement.base_proof (normalizedColumns ε x V A ν) ≠ 0 := by
     refine ne_of_eq_of_ne ?_ (mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) =>
-      inv_ne_zero (x0 (integerShift.B i))) hB.1)
+      inv_ne_zero (x0 (rayAgreement.B i))) hB.1)
     rw [← Matrix.det_transpose, ← Matrix.det_mul_column]
     exact congrArg Matrix.det (Matrix.ext fun i j => div_eq_inv_mul _ _)
   have col : ∀ a c l, (normalizedColumns ε x V A ν).ν l a + ∑ k, (normalizedColumns ε x V A ν).A l k * c k =
       (ν a + Matrix.vecMul c A) l / x l := fun a c l => by
     simp only [normalizedColumns, Pi.add_apply, Matrix.vecMul, dotProduct, add_div, Finset.sum_div]
     exact congrArg _ (Finset.sum_congr rfl fun _ _ => by ring)
-  obtain ⟨τ, p0, he, C, hC, hρ⟩ := exists_local_pivot_order w integerShift (normalizedColumns ε x V A ν) ε
-      (u (false, integerShift.real)).ne_zero (hu false)
+  obtain ⟨τ, p0, he, C, hC, hρ⟩ := exists_local_pivot_order w rayAgreement (normalizedColumns ε x V A ν) ε
+      (u (false, rayAgreement.real)).ne_zero (hu false)
     (hu true) hV hw hk hx base fun a c h l => by
       rw [col]
       exact hB.2 a c (fun j => (div_eq_zero_iff.1 ((col a c _).symm.trans (h j))).resolve_right
           (x0 _)) l
-  refine ⟨{integerShift with τ := τ}, ⟨coordinateSetoid, base.isUnit, fun i => (p0 i).isUnit⟩, he, ?_⟩
-  have h₁ := congrArg log (GaussianRayAgreement.abs_final_lead_mul_coord_prod {integerShift with τ := τ} _ w ε (fun h => (hk h).1) hV)
+  refine ⟨{rayAgreement with τ := τ}, ⟨coordinateSetoid, base.isUnit, fun i => (p0 i).isUnit⟩, he, ?_⟩
+  have h₁ := congrArg log (GaussianRayAgreement.abs_final_lead_mul_coord_prod {rayAgreement with τ := τ} _ w ε (fun h => (hk h).1) hV)
   have h₂ := congrArg (fun y => log (w y)) hC
   have C0 := right_ne_zero_of_mul_eq_one hC
   have h₃ := hO (C.submatrix ε.symm ε.symm) (by rwa [Matrix.det_submatrix_equiv_self]) fun a => by
     obtain ⟨ρ, ρ₁, ρ₂, hRhoBound⟩ := hρ (ε.symm a)
     refine ⟨ρ, ρ₁, ρ₂, fun l => (congrArg (fun y => w (y - _)) ?_).trans_le (hRhoBound l)⟩
     simp [Matrix.mul_apply, ← ε.sum_comp, Finset.sum_div, normalizedColumns, mul_div_assoc]
-  have hScaleMulEq : (GaussianRayAgreement.radial2 {integerShift with τ := τ} (s + r) : ℝ) * l' = if integerShift.kind =
+  have hScaleMulEq : (GaussianRayAgreement.radial2 {rayAgreement with τ := τ} (s + r) : ℝ) * l' = if rayAgreement.kind =
       1 then (l' : ℝ) else 0 := by
     simp [GaussianRayAgreement.radial2]
   have a₁ := w.pos (Finset.prod_ne_zero_iff.2 fun l (_ : l ∈ Finset.univ) => x0 l)
   have a₂ := w.pos (Finset.prod_ne_zero_iff.2 fun l (_ : l ∈ Finset.univ) => x0 (.inl l))
   have a₃ := w.pos (p0 (Fin.last _))
   have a₄ := w.pos (p0 ⟨s, by omega⟩)
-  have a₅ := w.pos (u (false, integerShift.real)).ne_zero
-  have a₆ := w.pos (u (true, integerShift.real)).ne_zero
+  have a₅ := w.pos (u (false, rayAgreement.real)).ne_zero
+  have a₆ := w.pos (u (true, rayAgreement.real)).ne_zero
   have a₇ := w.pos C0
   clear hO hB hx hk hw hu hρ he col base hV coordinateSetoid hC
   rw [Matrix.det_submatrix_equiv_self] at h₃
   replace h₁ := (log_mul a₃.ne' a₂.ne').symm.trans (h₁.trans log_one)
   simp only [map_mul, map_zpow₀, map_one, log_one] at h₂
   rw [log_mul (by positivity) a₇.ne', log_mul (by positivity) a₄.ne', log_zpow] at h₂
-  change log (w ((∏ l, x l) ^ D * _ ^ l' / _ ^ l' * _ ^ (_ - (integerShift.chartDegree D W : ℤ)) * _ ^ _)) + _ ≤ _
+  change log (w ((∏ l, x l) ^ D * _ ^ l' / _ ^ l' * _ ^ (_ - (rayAgreement.chartDegree D W : ℤ)) * _ ^ _)) + _ ≤ _
   rw [← hScaleMulEq, map_mul, map_mul, map_div₀, map_mul, map_pow, map_pow, map_pow, map_zpow₀, map_zpow₀,
     log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
         log_div (by positivity) (by positivity),
     log_mul (by positivity) (by positivity), log_pow, log_pow, log_pow, log_zpow, log_zpow]
-  simp only [GaussianRayAgreement.auxiliary_structure_of_components]
+  simp only [GaussianRayAgreement.scaledQuotientTuple]
   push_cast
   linear_combination (l' : ℝ) * h₁ - (l' : ℝ) * h₂ + mul_le_mul_of_nonneg_left h₃
       (Nat.cast_nonneg (α := ℝ) l')
@@ -179,11 +182,11 @@ theorem exists_nat_with_prescribed_place_logs (T : Finset Nat.Primes) (k : Nat.P
 
 theorem chartSelection_holds : localModelReduction := by
   classical
-  rintro - - σ _ _ r r' s K k D W l' 𝓛 ε x V A ν J Λ hr hK hk hLD hDLeW hl hLocalModel4
+  rintro - - σ _ _ r r' s K k D W l' 𝓛 ε x V A ν J Λ hr hK hk hLD hDLeW hl hLocalModel
       ⟨-, -, m₀, m₁, m0, m1, hΛ, hB⟩ hIndexJ hH
-    ⟨S, o, o', hVanish23, hG, ho⟩ z
+    ⟨S, o, o', hOVanish, hG, ho⟩ z
   choose B hB using hB
-  have x0 := hLocalModel4.ne_zero
+  have x0 := hLocalModel.ne_zero
   have hCardSumLe : Fintype.card (σ ⊕ Fin r) ≤ K := by
     rwa [Fintype.card_sum, ← Fintype.card_congr ε, Fintype.card_fin, Fintype.card_fin]
   have hWPos : 0 < W := lt_of_lt_of_le (by positivity) (hl.trans (hLD.trans hDLeW))
@@ -241,7 +244,7 @@ theorem chartSelection_holds : localModelReduction := by
       (Units.mk0 ((if b.1 then m₁ else M : ℕ) : ℚ) (by split_ifs <;> positivity))⁻¹
     else Units.mk0 ((if b.1 then m₀ else U : ℕ) : ℚ) (by split_ifs <;> positivity)
   have u₁ : (u (false, false) : ℚ) = U := rfl
-  have hTrueFalseEq : (u (true, false) : ℚ) = m₀ := rfl
+  have hUnitTrueFalse : (u (true, false) : ℚ) = m₀ := rfl
   have u₃ : (u (false, true) : ℚ) = (M : ℚ)⁻¹ := rfl
   have u₄ : (u (true, true) : ℚ) = (m₁ : ℚ)⁻¹ := rfl
   clear_value u
@@ -256,7 +259,7 @@ theorem chartSelection_holds : localModelReduction := by
   have key : ∀ w, ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W ∧
       (∀ i, RationalHeights.RationalPlaces.stageFactor w (differenceQuotient u κ.real (κ.chartCoordinate z i)) ≤ 1) ∧ log
           (RationalHeights.RationalPlaces.stageFactor w
-        (differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l'))) + l' * w.elim o' (fun q => o q * log (q : ℕ)) ≤
+        (differenceQuotient u κ.real (κ.scaledQuotientTuple z D W l'))) + l' * w.elim o' (fun q => o q * log (q : ℕ)) ≤
             D * log (RationalHeights.RationalPlaces.stageFactor w (∏ l, x l)) - l' * log (RationalHeights.RationalPlaces.stageFactor w
                 (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (RationalHeights.RationalPlaces.stageFactor w m₀) - (K + 1)
@@ -269,7 +272,7 @@ theorem chartSelection_holds : localModelReduction := by
       choose e e₁ e₂ using fun l => exists_exponent_normalizing (RationalHeights.RationalPlaces.stageFactor none)
           (inv_ne_zero (Nat.cast_ne_zero.2 M0)) (x0 l)
         (by rwa [inv, neg_neg]) (by rw [inv, neg_neg]; exact (hAbsLogLe _ l).trans M₂)
-      obtain ⟨κ, κ₁, κ₂, κ₃⟩ := local_model_log_estimate ε hLocalModel4 (RationalHeights.RationalPlaces.stageFactor none)
+      obtain ⟨κ, κ₁, κ₂, κ₃⟩ := local_model_log_estimate ε hLocalModel (RationalHeights.RationalPlaces.stageFactor none)
           ⟨2, true, e, .inr ⟨0, hr⟩, τ₀, B none⟩ u D l'
         ⟨e₁, nofun, nofun⟩ (by
           rintro (_ | _) <;> simp only [u₃, u₄, map_inv₀, nat_cast_infinite_place_eq] <;>
@@ -299,7 +302,7 @@ theorem chartSelection_holds : localModelReduction := by
       have h₄ := mul_le_mul h₃ hΛ hLogSumNonneg (by positivity)
       have h₅ := mul_le_mul_of_nonneg_left h₂ (by positivity : (0 : ℝ) ≤ (K + 1) * W)
       have h₆ := mul_le_mul_of_nonneg_left M₃ (by positivity : (0 : ℝ) ≤ K + 1)
-      have hLamPos2 := hLogSumNonneg.trans hΛ
+      have hLambdaNonneg := hLogSumNonneg.trans hΛ
       have h₇ : 0 ≤ (K + 1) * (6 * W ^ 2 + 14 * W + 8) + (W + 1) *
           (8 * (K + 1) * W + 7 * K + 8) * Λ := by positivity
       have h₈ := mul_nonneg (by linarith : (0 : ℝ) ≤ D - l' + K + 1) (n0 none)
@@ -314,12 +317,12 @@ theorem chartSelection_holds : localModelReduction := by
       have main := fun (kind : Fin 3) e i₀ coordinateSetoid hk hx
           (hq : kind = 1 → -log (RationalHeights.RationalPlaces.stageFactor (some q) U) = log (q : ℕ) ∧ e = fun l =>
               padicValRat q (x l)) =>
-        local_model_log_estimate ε hLocalModel4 (RationalHeights.RationalPlaces.stageFactor (some q)) ⟨kind, false, e, i₀, τ₀, B (some q)⟩
+        local_model_log_estimate ε hLocalModel (RationalHeights.RationalPlaces.stageFactor (some q)) ⟨kind, false, e, i₀, τ₀, B (some q)⟩
             u D l' (W := W) coordinateSetoid
-          (by rintro (_ | _) <;> simp only [u₁, hTrueFalseEq, nat_cast_place_le_one])
+          (by rintro (_ | _) <;> simp only [u₁, hUnitTrueFalse, nat_cast_place_le_one])
               (RationalHeights.RationalPlaces.rational_places_facts_holds.2.1 q) hk hx
           ⟨(hB _).1,
-              fun b y h l => by rw [hTrueFalseEq, RationalHeights.RationalPlaces.rational_places_facts_holds.1]; exact (hB _).2 b y h l⟩
+              fun b y h l => by rw [hUnitTrueFalse, RationalHeights.RationalPlaces.rational_places_facts_holds.1]; exact (hB _).2 b y h l⟩
               (O := o q * log (q : ℕ)) fun C C0 h => by
             rw [log_stageFactor_prime q C0, neg_neg]
             refine mul_le_mul_of_nonneg_right ((ho C C0).1 q fun a => ?_) lq.le
@@ -336,8 +339,8 @@ theorem chartSelection_holds : localModelReduction := by
                       neg_eq_iff_eq_neg, h₃])
               rw [map_mul, map_mul, u₁, e]
             · exact ⟨0, by simp, fun l => val_nonneg q (by simpa [h₁ hk] using h₂ l)⟩
-      simp only [u₁, hTrueFalseEq] at main
-      clear ho hB hG hVanish23 hH hIndexJ hΛ hl hSumNLe hn hU₁ fin M₁ M₂ M₃ u₃ u₄ hK hk hCardSumLe hLD hDLeW
+      simp only [u₁, hUnitTrueFalse] at main
+      clear ho hB hG hOVanish hH hIndexJ hΛ hl hSumNLe hn hU₁ fin M₁ M₂ M₃ u₃ u₄ hK hk hCardSumLe hLD hDLeW
       have exact : ∀ e : σ ⊕ Fin r → ℤ, (∀ l, log (RationalHeights.RationalPlaces.stageFactor (some q) (x l)) =
           e l * log (RationalHeights.RationalPlaces.stageFactor (some q) U)) → ∀ l, RationalHeights.RationalPlaces.stageFactor (some
               q) (x l / 1 * (U : ℚ) ^ (-e l)) ≤ 1 ∧
@@ -415,11 +418,11 @@ theorem chartSelection_holds : localModelReduction := by
         rw [hUq]
         linarith [mul_le_mul_of_nonneg_left h₂ (by positivity : (0 : ℝ) ≤ K + 1)]
   choose κ κ₁ κ₂ κ₃ using key
-  clear ho hB hH hn hAbsLogLe pole hU hK hCardSumLe hDLeW τ₀ hLocalModel4 hr hN
+  clear ho hB hH hn hAbsLogLe pole hU hK hCardSumLe hDLeW τ₀ hLocalModel hr hN
   obtain ⟨e, he⟩ := RationalHeights.ArithmeticFoundations.rational_finite_place_equivalence
   have hLambdaBounds : 8 * (1 + Λ) ≤ J ∧ 0 ≤ Λ := by
-    have hLamPos2 : 0 ≤ Λ := le_trans (by exact_mod_cast log_natCast_nonneg (m₀ * m₁)) hΛ
-    refine ⟨le_trans (mul_le_mul_of_nonneg_right ?_ (by linarith)) hIndexJ, hLamPos2⟩
+    have hLambdaNonneg : 0 ≤ Λ := le_trans (by exact_mod_cast log_natCast_nonneg (m₀ * m₁)) hΛ
+    refine ⟨le_trans (mul_le_mul_of_nonneg_right ?_ (by linarith)) hIndexJ, hLambdaNonneg⟩
     exact_mod_cast (Nat.le_mul_of_pos_right _ (by positivity)).trans_eq (mul_assoc _ _ _).symm
   have hJNonneg : 0 ≤ J := by linarith
   have hKJNonneg := mul_nonneg K0 hJNonneg
@@ -442,16 +445,16 @@ theorem chartSelection_holds : localModelReduction := by
           (le_of_mul_le_mul_left (a := (W : ℝ)) ?_ (by linarith))
       linarith [mul_le_mul_of_nonneg_right hOneLeW hKJNonneg,
           mul_le_mul_of_nonneg_left (by linarith : 2 ≤ J) W.cast_nonneg]
-    · exact hTrueFalseEq ▸ (PeriodBounds.height_nat_cast_and_inv_le_log ℚ m₀ m0.ne').1.trans (by linarith [log_natCast_nonneg m₁])
+    · exact hUnitTrueFalse ▸ (PeriodBounds.height_nat_cast_and_inv_le_log ℚ m₀ m0.ne').1.trans (by linarith [log_natCast_nonneg m₁])
     · exact u₄ ▸ (PeriodBounds.height_nat_cast_and_inv_le_log ℚ m₁ m1.ne').2.trans (by linarith [log_natCast_nonneg m₀])
   · rintro _ (⟨_, rfl⟩ | ⟨_, rfl⟩) <;> exact κ₁ _
   · exact ((Rat.infinitePlace_apply w _).trans
       (by rw [RationalHeights.RationalPlaces.rational_places_facts_holds.1, Rat.cast_abs]; rfl)).trans_le
         (κ₂ none i)
   · exact (((he w).2 _).trans (RationalHeights.RationalPlaces.rational_places_facts_holds.1 _ _).symm).trans_le (κ₂ _ i)
-  clear κ₂ hU₁ fin u₁ hTrueFalseEq u₃ u₄ M₁ M₂ M₃ nN hIndexJ hΛ n0 hLambdaBounds
+  clear κ₂ hU₁ fin u₁ hUnitTrueFalse u₃ u₄ M₁ M₂ M₃ nN hIndexJ hΛ n0 hLambdaBounds
   obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → ℚ, β = fun κ => differenceQuotient u κ.real
-      (κ.auxiliary_structure_of_components z D W l') :=
+      (κ.scaledQuotientTuple z D W l') :=
       ⟨_, rfl⟩
   simp only [← congrFun hβ] at κ₃ ⊢
   have fβ : (Function.support fun w => log (RationalHeights.RationalPlaces.stageFactor w (β (κ w)))).Finite :=
@@ -480,7 +483,7 @@ theorem chartSelection_holds : localModelReduction := by
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     zero _ (Finset.prod_ne_zero_iff.2 fun l _ => x0 l) s₂,
     zero _ (Finset.prod_ne_zero_iff.2 fun l _ => x0 _) s₃, zero _ (Nat.cast_ne_zero.2 m0.ne') s₄,
-    zero _ P0 s₅, elim _ _ fun q h => mul_eq_zero_of_left (hVanish23 q h) _, elim _ _ fun _ _ => rfl,
+    zero _ P0 s₅, elim _ _ fun q h => mul_eq_zero_of_left (hOVanish q h) _, elim _ _ fun _ _ => rfl,
     Finset.sum_const_zero] at total
   have ord : ArithBounds.negativeLocalLogSum β (fun _ => κ none) (fun w => κ (some (e w))) = -∑ w ∈ T,
       log (RationalHeights.RationalPlaces.stageFactor w (β (κ w))) := by

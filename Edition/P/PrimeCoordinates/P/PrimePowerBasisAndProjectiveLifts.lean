@@ -22,22 +22,22 @@ namespace SignedCoordinate
 theorem two_le_prime_pow_succ : 2 ≤ p ^ (j + 1) :=
   (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow (Nat.succ_ne_zero j) p)
 
-theorem slot_compression_zero_nat_cast2 (n : ℕ) (hn : n < p) : slotCompression p 0 ((n : ℕ) : ZMod (p ^ (j + 1))) = n := by
+theorem digit_zero_nat_cast (n : ℕ) (hn : n < p) : basePDigit p 0 ((n : ℕ) : ZMod (p ^ (j + 1))) = n := by
   have : n < p ^ (j + 1) := hn.trans_le (Nat.le_self_pow (Nat.succ_ne_zero j) p)
-  rw [slotCompression, ZMod.val_cast_of_lt this, pow_zero, Nat.div_one]
+  rw [basePDigit, ZMod.val_cast_of_lt this, pow_zero, Nat.div_one]
 
-theorem digit_zero_cast_val (c : ZMod p) : slotCompression p 0 ((c.val : ℕ) : ZMod (p ^ (j + 1))) = c := by
-  rw [slot_compression_zero_nat_cast2 _ (ZMod.val_lt c), ZMod.natCast_zmod_val]
+theorem digit_zero_cast_val (c : ZMod p) : basePDigit p 0 ((c.val : ℕ) : ZMod (p ^ (j + 1))) = c := by
+  rw [digit_zero_nat_cast _ (ZMod.val_lt c), ZMod.natCast_zmod_val]
 
 theorem reduce_coeffs_basis (l : ℕ) : reduceCoeffs (basisVector l : LevelVector p j) = Finsupp.single l 1 := by
-  have one : slotCompression p 0 (1 : ZMod (p ^ (j + 1))) = 1 := by
-    simpa using slot_compression_zero_nat_cast2 (j := j) 1 (Fact.out : p.Prime).one_lt
+  have one : basePDigit p 0 (1 : ZMod (p ^ (j + 1))) = 1 := by
+    simpa using digit_zero_nat_cast (j := j) 1 (Fact.out : p.Prime).one_lt
   rw [reduceCoeffs, Finsupp.mapRange_single, one]
 
 theorem reduce_coeffs_add (a b : LevelVector p j) : reduceCoeffs (a + b) = reduceCoeffs a + reduceCoeffs b :=
   Finsupp.ext fun l => digit_zero_add (a l) (b l)
 
-theorem reduce_coeffs_smul (c : ZMod (p ^ (j + 1))) (a : LevelVector p j) : reduceCoeffs (c • a) = slotCompression p 0 c • reduceCoeffs a :=
+theorem reduce_coeffs_smul (c : ZMod (p ^ (j + 1))) (a : LevelVector p j) : reduceCoeffs (c • a) = basePDigit p 0 c • reduceCoeffs a :=
   Finsupp.ext fun l => digit_zero_mul c (a l)
 
 theorem reduce_coeffs_surjective2 (d : CoordSpace p) : ∃ a : LevelVector p j, reduceCoeffs a = d :=
@@ -48,9 +48,9 @@ theorem exists_finitary_gl_reduce_coeffs (g : LinearGroup p j) : ∃ c : finitar
   ⟨⟨(b g).1, (b g).2⟩, hb g⟩
 
 omit [Fact p.Prime] in
-theorem basis_image_one (l : ℕ) : survives (1 : LinearGroup p j) l = basisVector l := rfl
+theorem basis_image_one (l : ℕ) : basisImage (1 : LinearGroup p j) l = basisVector l := rfl
 
-theorem reduce_basis_image_ne_zero (g : LinearGroup p j) (i : ℕ) : reduceCoeffs (survives g i) ≠ 0 := by
+theorem reduce_basis_image_ne_zero (g : LinearGroup p j) (i : ℕ) : reduceCoeffs (basisImage g i) ≠ 0 := by
   obtain ⟨c, hc⟩ := exists_finitary_gl_reduce_coeffs g
   rw [← hc, reduce_coeffs_basis]
   simp
@@ -65,7 +65,7 @@ theorem linear_independent_basis_pair {i i' : ℕ} (h : i ≠ i') :
   exact ⟨e₁, e₂⟩
 
 theorem exists_basis_image_fixing_prefix {i : ℕ} {a : LevelVector p j} (ha : ¬ supportBelow p i (reduceCoeffs a)) :
-    ∃ g : LinearGroup p j, survives g i = a ∧ ∀ l < i, survives g l = basisVector l := by
+    ∃ g : LinearGroup p j, basisImage g i = a ∧ ∀ l < i, basisImage g l = basisVector l := by
   have ind : LinearIndependent (ZMod p) fun l : Fin (i + 1) =>
       reduceCoeffs ((Fin.snoc (fun l : Fin i => basisVector l) a : Fin (i + 1) → LevelVector p j) l) := by
     have e := Fin.comp_snoc (reduceCoeffs : LevelVector p j → CoordSpace p) (fun l : Fin i => basisVector l) a
@@ -77,7 +77,7 @@ theorem exists_basis_image_fixing_prefix {i : ℕ} {a : LevelVector p j} (ha : �
       rintro _ ⟨l, rfl⟩
       exact Finsupp.single_mem_supported _ _ (by simp)
     exact Finset.coe_subset.1 (le h)
-  obtain ⟨g, hg⟩ := exists_partition_chain_coordinates _ ind Fin.valEmbedding
+  obtain ⟨g, hg⟩ := exists_basis_extension _ ind Fin.valEmbedding
   exact ⟨g, by simpa using hg (Fin.last i), fun l hl =>
     (hg (Fin.castSucc ⟨l, hl⟩)).trans (by rw [Fin.snoc_castSucc])⟩
 
@@ -87,7 +87,7 @@ theorem ne_zero_of_not_supported_in_prefix {i : ℕ} {d : CoordSpace p} (h : ¬ 
   rintro rfl
   exact h (by simp [supportBelow])
 
-theorem exists_first_basis_image {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : ∃ g : LinearGroup p j, survives g 0 = a :=
+theorem exists_first_basis_image {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : ∃ g : LinearGroup p j, basisImage g 0 = a :=
   (exists_basis_image_fixing_prefix (i := 0) (by rwa [support_in_zero_iff_eq_zero])).imp fun _ h => h.1
 
 theorem eventually_support_subset_range {R : Type} [Zero R] (a : ℕ →₀ R) : ∀ᶠ n in atTop, a.support ⊆ Finset.range n :=
@@ -101,7 +101,7 @@ theorem span_le_prefix_of_support_subset {d : CoordSpace p} {n : ℕ} (h : d.sup
 theorem eventually_span_le_prefix (d : CoordSpace p) : ∀ᶠ n in atTop, Submodule.span (ZMod p) {d} ≤ firstCoordsSubmodule p n :=
   (eventually_support_subset_range d).mono fun _ => span_le_prefix_of_support_subset
 
-theorem exists_homogeneous_chart_numerator {d : CoordSpace p} (hd : d ≠ 0) : ∃ φ : CoordDual p, IsAdmissibleForm p φ ∧ φ d ≠ 0 := by
+theorem exists_admissible_form_ne_zero {d : CoordSpace p} (hd : d ≠ 0) : ∃ φ : CoordDual p, IsAdmissibleForm p φ ∧ φ d ≠ 0 := by
   obtain ⟨i, hi⟩ := Finsupp.ne_iff.1 hd
   refine ⟨Finsupp.lapply i, ⟨fun e => hi ?_, (eventually_gt_atTop i).mono fun n hn => ?_⟩, hi⟩
   · exact DFunLike.congr_fun e d
@@ -128,7 +128,7 @@ theorem dual_fixed_by_reduced_action {g : LinearGroup p j} {i : ℕ} (hg : finit
     change φ (c.1 (Finsupp.single l 1)) = φ (Finsupp.single l 1)
     rw [← reduce_coeffs_basis (j := j), hc]
     rcases lt_or_ge l i with hl | hl
-    · rw [hPhiVanish (reduceCoeffs (survives g l)) (Finsupp.support_mapRange.trans (hg.2 l hl)), reduce_coeffs_basis, hφ l hl]
+    · rw [hPhiVanish (reduceCoeffs (basisImage g l)) (Finsupp.support_mapRange.trans (hg.2 l hl)), reduce_coeffs_basis, hφ l hl]
     · rw [hg.1 l hl]
   refine LinearMap.ext fun d => ?_
   simpa using (DFunLike.congr_fun e (c.1.symm d)).symm
@@ -167,9 +167,9 @@ theorem projective_lifts_support_subset (v : OnePoint (ZMod p)) :
     exact ⟨Finsupp.support_add.trans (Finset.union_subset (s 0 two_pos) (Finsupp.support_smul.trans (s 1 one_lt_two))),
       s 1 one_lt_two⟩
 
-theorem exists_basis_change_projective_lifts (v : OnePoint (ZMod p)) : ∃ g : LinearGroup p j, survives g 0 = projectiveLift j v ∧ survives g 1 = projectiveCompanionLift j v ∧
-    Submodule.span (ZMod (p ^ (j + 1))) (survives g '' (({0, 1} : Finset ℕ) : Set ℕ)) =
-      Submodule.span (ZMod (p ^ (j + 1))) (survives (1 : LinearGroup p j) '' (({0, 1} : Finset ℕ) : Set ℕ)) := by
+theorem exists_basis_change_projective_lifts (v : OnePoint (ZMod p)) : ∃ g : LinearGroup p j, basisImage g 0 = projectiveLift j v ∧ basisImage g 1 = projectiveCompanionLift j v ∧
+    Submodule.span (ZMod (p ^ (j + 1))) (basisImage g '' (({0, 1} : Finset ℕ) : Set ℕ)) =
+      Submodule.span (ZMod (p ^ (j + 1))) (basisImage (1 : LinearGroup p j) '' (({0, 1} : Finset ℕ) : Set ℕ)) := by
   have ind : LinearIndependent (ZMod p) fun l : Fin 2 => reduceCoeffs ((![projectiveLift j v, projectiveCompanionLift j v] : Fin 2 → LevelVector p j) l) := by
     have e : (fun l : Fin 2 => reduceCoeffs ((![projectiveLift j v, projectiveCompanionLift j v] : Fin 2 → LevelVector p j) l)) =
         ![reduceCoeffs (projectiveLift j v), reduceCoeffs (projectiveCompanionLift j v)] := by
@@ -184,9 +184,9 @@ theorem exists_basis_change_projective_lifts (v : OnePoint (ZMod p)) : ∃ g : L
       have e₂ := DFunLike.congr_fun e 1
       simp [pencilLine, projectiveCompanionLift, reduce_coeffs_basis] at e₁ e₂
       exact ⟨e₁, by simpa [e₁] using e₂⟩
-  obtain ⟨g, hg⟩ := exists_partition_chain_coordinates _ ind Fin.valEmbedding
-  have h₀ : survives g 0 = projectiveLift j v := hg 0
-  have h₁ : survives g 1 = projectiveCompanionLift j v := hg 1
+  obtain ⟨g, hg⟩ := exists_basis_extension _ ind Fin.valEmbedding
+  have h₀ : basisImage g 0 = projectiveLift j v := hg 0
+  have h₁ : basisImage g 1 = projectiveCompanionLift j v := hg 1
   refine ⟨g, h₀, h₁, ?_⟩
   simp only [Finset.coe_insert, Finset.coe_singleton, Set.image_pair, h₀, h₁, basis_image_one]
   cases v with

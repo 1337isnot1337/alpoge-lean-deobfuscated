@@ -30,7 +30,7 @@ variable {w : Setup2 L} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {σ�
   [Fintype σ₁] [DecidableEq σ₁] {bound12 indexType2 : Type} [Fintype bound12] [DecidableEq bound12] [Fintype indexType2] [DecidableEq indexType2]
   {N : ℕ} [NeZero N] {AlgNumbers : σ₀ ⊕ σ₁ → ℕ} [∀ γ, NeZero (AlgNumbers γ)]
 
-def model_integral_pos {c c₁ : ℕ} (transfer16 : ProfilePerturbationData w sc g c σ₀ σ₁ bound12 indexType2 N AlgNumbers) (hcc : c₁ ≤ c) (hY : 0 ≤ sc.Y)
+def relaxExponentBound {c c₁ : ℕ} (transfer16 : ProfilePerturbationData w sc g c σ₀ σ₁ bound12 indexType2 N AlgNumbers) (hcc : c₁ ≤ c) (hY : 0 ≤ sc.Y)
     (hOneLeBetaT6 : 1 ≤ g.β * sc.T) (hT : 1 ≤ sc.T) : ProfilePerturbationData w sc g c₁ σ₀ σ₁ bound12 indexType2 N AlgNumbers :=
   { transfer16 with
     qBounds := fun γ => ⟨le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeBetaT6 hcc) (pow_nonneg hY _))
@@ -38,8 +38,8 @@ def model_integral_pos {c c₁ : ℕ} (transfer16 : ProfilePerturbationData w sc
     cardBounds := ⟨le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hT hcc) (Nat.cast_nonneg _)) transfer16.cardBounds.1,
       transfer16.cardBounds.2⟩ }
 
-def raise_order_of_vanishing {c c₁ : ℕ} {transfer16 : ProfilePerturbationData w sc g c σ₀ σ₁ bound12 indexType2 N AlgNumbers} {hcc : c₁ ≤ c} {hY : 0 ≤ sc.Y}
-    {hOneLeBetaT6 : 1 ≤ g.β * sc.T} {hT : 1 ≤ sc.T} {F : Finset (𝓞 L)} (FrobeniusProjectiveFiltration : IntegerShiftWitness (model_integral_pos transfer16 hcc hY hOneLeBetaT6 hT) F) :
+def transportShiftWitness {c c₁ : ℕ} {transfer16 : ProfilePerturbationData w sc g c σ₀ σ₁ bound12 indexType2 N AlgNumbers} {hcc : c₁ ≤ c} {hY : 0 ≤ sc.Y}
+    {hOneLeBetaT6 : 1 ≤ g.β * sc.T} {hT : 1 ≤ sc.T} {F : Finset (𝓞 L)} (FrobeniusProjectiveFiltration : IntegerShiftWitness (relaxExponentBound transfer16 hcc hY hOneLeBetaT6 hT) F) :
     IntegerShiftWitness transfer16 F :=
   { FrobeniusProjectiveFiltration with }
 
@@ -72,8 +72,8 @@ theorem exists_profile_perturbation_bound (hH : BandApproximantExists L) :
     have : (0 : ℝ) ≤ (P : ℕ) := Nat.cast_nonneg _
     linarith
   obtain ⟨frobFilt⟩ := hc₁ w sc g (Setup2.HasBalancedWitness.mono w (le_max_left _ _) hApply) σ₀ σ₁ bound12 indexType2 N AlgNumbers
-    (ProfileExponentTransfer.model_integral_pos transfer16 (le_max_left _ _) hYNonneg hOneLeBetaT hOneLeT) {transfer16.τ • u, transfer16.τ • u'} Finset.card_le_two
-  let FrobeniusProjectiveFiltration : IntegerShiftWitness transfer16 {transfer16.τ • u, transfer16.τ • u'} := ProfileExponentTransfer.raise_order_of_vanishing frobFilt
+    (ProfileExponentTransfer.relaxExponentBound transfer16 (le_max_left _ _) hYNonneg hOneLeBetaT hOneLeT) {transfer16.τ • u, transfer16.τ • u'} Finset.card_le_two
+  let FrobeniusProjectiveFiltration : IntegerShiftWitness transfer16 {transfer16.τ • u, transfer16.τ • u'} := ProfileExponentTransfer.transportShiftWitness frobFilt
   clear hc₁ hH
   have hTPowLeK : sc.T ^ 60 ≤ (FrobeniusProjectiveFiltration.k : ℝ) := by rw [FrobeniusProjectiveFiltration.hk]; exact Nat.le_ceil _
   have hTwoLeK : 2 ≤ FrobeniusProjectiveFiltration.k := by

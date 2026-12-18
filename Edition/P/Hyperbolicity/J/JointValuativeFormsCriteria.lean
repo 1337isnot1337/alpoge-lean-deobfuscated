@@ -10,7 +10,7 @@ open ArithmeticCore.V.SchemeSetting2
 
 namespace ArithmeticCore.Hyperbolic2
 
-structure AuxiliaryParameterEstimates : Prop where
+structure HyperbolicityProofSteps : Prop where
   base20 : leviFormCalculus
   secondaryInput : diskGreenFormulas
   pointwiseInput : holomorphicMeanValueAndMontel
@@ -40,7 +40,7 @@ structure AuxiliaryParameterEstimates : Prop where
   joint_comparison : JointComparisonStep
   pointwise : PointwiseEstimateStep2
   pointwise_conclusion : PointwiseConclusionStep
-  idempotenceInput : ConeGeometry3
+  coneGeometry : ConeGeometry3
   idempotenceCondition : MetricMatrixExistsOfBaseAndIdempotence
   weightNormalization : FormInputOfBaseAndIdempotence
   independent_condition2 : DiscEnergyMeanValueBound
@@ -63,14 +63,14 @@ structure AuxiliaryParameterEstimates : Prop where
   separate_condition : RescaledEnergyVariationBound
   joint_initial_condition : JointInitialConditionStep
   baseSecondaryStep : NearMaximizerWeightLowerBoundStep
-  discriminantBound4 : DiscRestrictionHeightBoundStep
-  initial_idempotence_condition : InitialIdempotenceConditionStep
-  leftIdempotenceStep : AdmissibleWeightMinorantStep
+  potentialLowerBound : DiscRestrictionHeightBoundStep
+  smallTransversePerturbation : InitialIdempotenceConditionStep
+  weightMinorant : AdmissibleWeightMinorantStep
   leftCompanionStep : StrictLocalMinorantStep
   extend : TensorValuationExtension
   leftExtensionStep : ChartEnvelopeViscosityStep
   auxStep : BrodyStep
-  gramCondition : LocalBoundOfConstantEntireCurvesStep
+  constantEntireCurveLocalBound : LocalBoundOfConstantEntireCurvesStep
   secondaryConsequence2 : PolynomialGrowthLowerLengthStep
   twoCoordinateStep : PeriodWeightExistenceStep
   companionStep : DiscChainBoundFromConeGeometry
@@ -85,7 +85,7 @@ structure AuxiliaryParameterEstimates : Prop where
   thirdInput : ValuativeFormsOfLowDegreeSection
   terminal_input : DominationIffBoundedMonicRelation
   terminal_consequence : TerminalConsequenceStep
-  slopeOneCover : ExistsPeriodRepresentationWithDenominator
+  periodRepresentationWithDenominator : ExistsPeriodRepresentationWithDenominator
   right_terminal_condition : BranchDerivativeCompatibility
   common_pointwise_consequence : PeriodPolynomialComparisonStep
   penultimateInput : PrincipalOpenApproximation
@@ -97,7 +97,7 @@ structure AuxiliaryParameterEstimates : Prop where
   valuative_forms_of_constant_curves : ValuativeFormsOfConstantCurvesStep
   left_conclusion : LeftConclusionOfModelAndBirational
 
-theorem conclusions_of_inputs_and_proofs (s : AuxiliaryParameterEstimates) (hData12 : ModelExists) :
+theorem conclusions_of_inputs_and_proofs (s : HyperbolicityProofSteps) (hData12 : ModelExists) :
     ValuativeFormsOfConstantCurves ∧ ValuativeFormsOfChainSeparation := by
   have base20 : leviFormCalculus := s.base20
   have secondaryInput : diskGreenFormulas := s.secondaryInput
@@ -131,46 +131,46 @@ theorem conclusions_of_inputs_and_proofs (s : AuxiliaryParameterEstimates) (hDat
     intermediate_comparison
   have pointwise : LowerDegreeGradientBound := s.pointwise pointwiseInput exists_local_sheets_of_covering
   have pointwise_conclusion : independentPolynomialFamily := s.pointwise_conclusion joint_comparison pointwise paired_pointwise_condition
-  have idempotenceInput : ConeGeometry3 := s.idempotenceInput
-  have idempotenceCondition : MetricMatrixExists := s.idempotenceCondition base20 gramExistence idempotenceInput
-  have weightNormalization : FormRepresentationInput := s.weightNormalization base20 secondaryInput gramExistence idempotenceInput
+  have coneGeometry : ConeGeometry3 := s.coneGeometry
+  have idempotenceCondition : MetricMatrixExists := s.idempotenceCondition base20 gramExistence coneGeometry
+  have weightNormalization : FormRepresentationInput := s.weightNormalization base20 secondaryInput gramExistence coneGeometry
   have independent_condition2 : DiscEnergyMeanValueBound := s.independent_condition2
   have initialBase : DiscRescalingEstimates := s.initialBase gramExistence weightNormalization
   have companionInput2 : DiscBezoutIdentity := s.companionInput2
   have idempotent : DiscIdempotentTrivialization := s.idempotent
-  have idempotence_consequence : RescaledDiscFrameExistence := s.idempotence_consequence idempotenceInput companionInput2 idempotent
-  have pointwiseIndependent : SmallPenaltyMaximizerExistence := s.pointwiseIndependent pointwiseInput gramExistence idempotenceInput weightNormalization independent_condition2 initialBase
+  have idempotence_consequence : RescaledDiscFrameExistence := s.idempotence_consequence coneGeometry companionInput2 idempotent
+  have pointwiseIndependent : SmallPenaltyMaximizerExistence := s.pointwiseIndependent pointwiseInput gramExistence coneGeometry weightNormalization independent_condition2 initialBase
     idempotence_consequence
   have regular : Regular2 := s.regular gramExistence independent_condition2 initialBase
   have sharedInput : AnalyticCircleDecomposition := s.sharedInput
   have additional_condition : PositiveMatrixSpectralFactorization := s.additional_condition
-  have secondaryCondition : GaussianWitnessBoundaryNormalization := s.secondaryCondition secondaryInput idempotenceInput sharedInput
-  have leftBaseStep : AdmissibleWeightStability := s.leftBaseStep gramExistence idempotenceInput weightNormalization
-  have certificate2 : Certificate := s.certificate2 gramExistence idempotenceInput weightNormalization
+  have secondaryCondition : GaussianWitnessBoundaryNormalization := s.secondaryCondition secondaryInput coneGeometry sharedInput
+  have leftBaseStep : AdmissibleWeightStability := s.leftBaseStep gramExistence coneGeometry weightNormalization
+  have certificate2 : Certificate := s.certificate2 gramExistence coneGeometry weightNormalization
   have initial_base_condition : LogHermitianFormLeviLowerBound := s.initial_base_condition base20 gramExistence
-  have finalCondition : NormalizedDiscFrameEstimates := s.finalCondition base20 secondaryInput gramExistence idempotenceInput weightNormalization additional_condition certificate2
+  have finalCondition : NormalizedDiscFrameEstimates := s.finalCondition base20 secondaryInput gramExistence coneGeometry weightNormalization additional_condition certificate2
     initial_base_condition
-  have chart2 : AdmissibleCondition2 := s.chart2 idempotenceInput
-  have families : Consequences2 := s.families idempotenceInput chart2
-  have secondaryStep : WeightedDiscVariationBound := s.secondaryStep secondaryInput gramExistence idempotenceInput weightNormalization
+  have chart2 : AdmissibleCondition2 := s.chart2 coneGeometry
+  have families : Consequences2 := s.families coneGeometry chart2
+  have secondaryStep : WeightedDiscVariationBound := s.secondaryStep secondaryInput gramExistence coneGeometry weightNormalization
     chart2
   have separate_condition : RescaledEnergyVariationBound := s.separate_condition
   have joint_initial_condition : EnergyVariationCorrection := s.joint_initial_condition base20 secondaryInput gramExistence sharedInput
-  have baseSecondaryStep : NearMaximizerWeightLowerBound := s.baseSecondaryStep base20 secondaryInput gramExistence idempotenceInput weightNormalization
+  have baseSecondaryStep : NearMaximizerWeightLowerBound := s.baseSecondaryStep base20 secondaryInput gramExistence coneGeometry weightNormalization
     secondaryCondition finalCondition families secondaryStep separate_condition joint_initial_condition
-  have discriminantBound4 : AdmissiblePotentialLowerBound := s.discriminantBound4 gramExistence initialBase idempotence_consequence pointwiseIndependent regular baseSecondaryStep
-  have initial_idempotence_condition : SmallTransversePerturbation := s.initial_idempotence_condition base20 gramExistence idempotenceInput
-  have leftIdempotenceStep : AdmissibleWeightMinorant := s.leftIdempotenceStep base20 gramExistence idempotenceInput weightNormalization leftBaseStep initial_idempotence_condition
-  have leftCompanionStep : StrictMinorantOfLocalApproximation := s.leftCompanionStep base20 gramExistence idempotenceInput weightNormalization leftBaseStep leftIdempotenceStep
+  have potentialLowerBound : AdmissiblePotentialLowerBound := s.potentialLowerBound gramExistence initialBase idempotence_consequence pointwiseIndependent regular baseSecondaryStep
+  have smallTransversePerturbation : SmallTransversePerturbation := s.smallTransversePerturbation base20 gramExistence coneGeometry
+  have weightMinorant : AdmissibleWeightMinorant := s.weightMinorant base20 gramExistence coneGeometry weightNormalization leftBaseStep smallTransversePerturbation
+  have leftCompanionStep : StrictMinorantOfLocalApproximation := s.leftCompanionStep base20 gramExistence coneGeometry weightNormalization leftBaseStep weightMinorant
   have extend : TensorValuationExtension := s.extend
-  have leftExtensionStep : ChartEnvelopeViscosityCondition := s.leftExtensionStep base20 gramExistence idempotenceInput weightNormalization leftBaseStep leftCompanionStep
+  have leftExtensionStep : ChartEnvelopeViscosityCondition := s.leftExtensionStep base20 gramExistence coneGeometry weightNormalization leftBaseStep leftCompanionStep
     extend
   have auxStep : Brody2 := s.auxStep base20 pointwiseInput gramExistence sharedInput
-  have gramCondition : LocalBoundOfConstantEntireCurves := s.gramCondition gramExistence auxStep
-  have secondaryConsequence2 : LowerLengthBoundOfPolynomialGrowth := s.secondaryConsequence2 base20 secondaryInput gramExistence idempotenceInput
+  have constantEntireCurveLocalBound : LocalBoundOfConstantEntireCurves := s.constantEntireCurveLocalBound gramExistence auxStep
+  have secondaryConsequence2 : LowerLengthBoundOfPolynomialGrowth := s.secondaryConsequence2 base20 secondaryInput gramExistence coneGeometry
   have twoCoordinateStep : PeriodWeightExistence := s.twoCoordinateStep pointwiseInput gramExistence exists_local_sheets_of_covering idempotenceCondition leftBaseStep
-    discriminantBound4 leftExtensionStep
-  have companionStep : LocalBoundOfDiscChainSeparation := s.companionStep gramExistence idempotenceInput
+    potentialLowerBound leftExtensionStep
+  have companionStep : LocalBoundOfDiscChainSeparation := s.companionStep gramExistence coneGeometry
   have extensionCompanion : ModelSchemeExistence := s.extensionCompanion
   have pointwiseCompanion : CommonDegreeIdealGenerators := s.pointwiseCompanion
   have smoothInput : ModelRealizationAfterModification := s.smoothInput pointwiseCompanion
@@ -182,19 +182,19 @@ theorem conclusions_of_inputs_and_proofs (s : AuxiliaryParameterEstimates) (hDat
   have thirdInput : ValuativeFormsOfLowDegreeSection := s.thirdInput
   have terminal_input : DominationIffBoundedMonicRelation := s.terminal_input
   have terminal_consequence : SectionExistenceAndDimensionBound := s.terminal_consequence terminal_input
-  have slopeOneCover : ExistsPeriodRepresentationWithDenominator := s.slopeOneCover
+  have periodRepresentationWithDenominator : ExistsPeriodRepresentationWithDenominator := s.periodRepresentationWithDenominator
   have right_terminal_condition : BranchDerivativeCompatibility := s.right_terminal_condition
   have common_pointwise_consequence : EvaluationBoundOfDomination := s.common_pointwise_consequence exists_local_sheets_of_covering
   have penultimateInput : PrincipalOpenApproximation := s.penultimateInput
   have penultimate_consequence : DominationOfLinearCombinationBound := s.penultimate_consequence penultimateInput
-  have leftTerminalStep : PeriodFrameAvoidingZeroLocus := s.leftTerminalStep gramExistence exists_local_sheets_of_covering slopeOneCover right_terminal_condition
+  have leftTerminalStep : PeriodFrameAvoidingZeroLocus := s.leftTerminalStep gramExistence exists_local_sheets_of_covering periodRepresentationWithDenominator right_terminal_condition
     common_pointwise_consequence
   have pointwiseConsequence : GenericLowerLengthBoundOfSection := s.pointwiseConsequence common_pointwise_consequence secondaryConsequence2
   have sectionFamily_exists : QuantitativeMatrixDescent := s.sectionFamily_exists penultimate_consequence
   have finalStep : ValuativeFormsOfLocalDiscBounds := s.finalStep secondStep thirdInput
     terminal_consequence leftTerminalStep pointwiseConsequence sectionFamily_exists twoCoordinateStep pointwise_conclusion
   have valuative_forms_of_constant_curves : ValuativeFormsOfConstantCurves := s.valuative_forms_of_constant_curves hData12 smoothModel
-    left_extension_condition birational gramCondition finalStep
+    left_extension_condition birational constantEntireCurveLocalBound finalStep
   have left_conclusion : ValuativeFormsOfChainSeparation := s.left_conclusion hData12 smoothModel left_extension_condition
     birational companionStep finalStep
   exact ⟨valuative_forms_of_constant_curves, left_conclusion⟩

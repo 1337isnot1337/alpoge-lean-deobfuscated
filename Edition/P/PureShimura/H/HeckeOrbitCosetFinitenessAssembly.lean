@@ -13,7 +13,7 @@ open Matrix NumberField PureShimura2.normProduct CompatibleTransport pointAtSix
 open Subring (inclusion)
 
 theorem ringHom_congr_apply {A B : Type} [CommRing A] [CommRing B] {f g : A →+* B} (h : f = g) (a : A) : f a = g a := RingHom.congr_fun h a
-theorem finite_coset_reps (hKindsBound : heckeOperatorAxioms) {D : Datum2} {d L : ℕ} (𝓗 : Set (SquareMatrix D.n ℚ)) (h : ∀ α ∈ 𝓗, IsBoundedIsogeny D D d α) (l : FrobeniusData L) : ∃ (I : Type) (_ : Finite I)
+theorem finite_coset_reps (hKindsBound : heckeOperatorAxioms) {D : Datum2} {d L : ℕ} (𝓗 : Set (SquareMatrix D.n ℚ)) (h : ∀ α ∈ 𝓗, IsBoundedIsogeny D D d α) (l : IsPositiveMultipleOfThree L) : ∃ (I : Type) (_ : Finite I)
     (α : I → SquareMatrix D.n ℚ), (∀ i, α i ∈ 𝓗) ∧ ∀ β ∈ 𝓗, ∃ i, ∃ γ ∈ D.level2 L, β = queryKey γ.1 * α i := by
   obtain ⟨𝒮, k⟩ := (hKindsBound D).2.2.1 d L l
   choose α a γ b c using fun i : {β : 𝒮 // ∃ α ∈ 𝓗, ∃ γ ∈ D.level2 L, α = queryKey γ.1 * β} => i.2
@@ -26,7 +26,7 @@ theorem exists_root_of_pow_eq {n : ℕ} (h : n ≠ 0) (V : ValuationSubring ℂ)
   ⟨⟨_, AsympMonotone.T.mem_valuation_subring_of_integral3 (R := ℤ) i V fun n => by simp⟩, ⟨_, mem_algebraicClosure_iff'.2 i.tower_top⟩,
     .of_map_of_injective (f := V.subtype) k Subtype.val_injective, rfl⟩
 theorem relation_of_congruence_translate {p L : ℕ} [Fact p.Prime] {v : Place2 p} {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {a : GaussianRayAgreement v C s L} {γ x y E} (g : γ ∈ D.level2 L)
-    (h : a.On2 x (act2 γ y) E) : a.On2 x y (E * criterion_of_coordinate_denominators (queryKey γ.1)) :=
+    (h : a.On2 x (act2 γ y) E) : a.On2 x y (E * ratMatrixToComplex (queryKey γ.1)) :=
   ((a.fr _ _ _ h).2.2 _ _).2 ⟨γ⁻¹, inv_mem g, by rw [← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply], by
     rw [← complexCast_intCast, Matrix.mul_assoc, ← complexCast_mul, ← cast_mul_val, mul_inv_cancel, Units.val_one, cast_one2, complexCast_one, Matrix.mul_one]⟩
 section
@@ -141,7 +141,7 @@ theorem hPowerLower2 (pushout_with_derivations_exists : PushoutProperties) (shif
     have r : ∀ k, (ζ ^ k).1 = x₀ (w ^ k) := fun k => by rw [map_pow, hx0Card, hω]; rfl
     obtain ⟨y₁, c1, rfl, c2⟩ := hCompat (flattenMatrix v x) x₀ (flattenMatrix v x') hx0Mem hx0Val (fun τ => (congrArg _ (τ.2.2 x _ _ b)).trans (r _))
       fun τ => (congrArg _ (τ.2.2 x' _ _ b')).trans (r _)
-    refine ⟨(y₁.comp B.subtype).codRestrict v.V fun r => AsympMonotone.T.mem_valuation_subring_of_integral3 (hCoordBounds.hInitialBound3.isIntegral_of_finite_subring fin (y₁.comp B.subtype) v.V.toSubring
+    refine ⟨(y₁.comp B.subtype).codRestrict v.V fun r => AsympMonotone.T.mem_valuation_subring_of_integral3 (FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts.isIntegral_of_finite_subring fin (y₁.comp B.subtype) v.V.toSubring
       (fun _ m => (sup_le (fun _ ⟨r, e⟩ => e ▸ (congrArg (· ∈ v.V) (ringHom_congr_apply c1 r)).mpr (x r).2) fun _ ⟨r, e⟩ => e ▸
         (congrArg (· ∈ v.V) (ringHom_congr_apply c2 r)).mpr (x' r).2 : j.range ⊔ j'.range ≤ v.V.toSubring.comap (y₁.comp B.subtype)) m) r) v.V fun r => r.2,
       Subtype.ext (hx0Card.trans hω), RingHom.ext fun r => Subtype.ext (ringHom_congr_apply c1 r), RingHom.ext fun r => Subtype.ext (ringHom_congr_apply c2 r), ?_⟩

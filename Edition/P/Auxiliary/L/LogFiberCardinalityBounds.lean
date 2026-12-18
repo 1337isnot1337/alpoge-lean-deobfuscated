@@ -35,7 +35,7 @@ theorem log_support_card_le_of_cover (h0 : T ≠ 0) {v : Bool ⊕ E} {α : Type}
 end sumFamily
 
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
 theorem card_words_eq_exp_mul_log (A : Type) [Fintype A] [Nonempty A] (n : ℕ) :
     (Fintype.card (Fin n → A) : ℝ) = Real.exp (n * Real.log (Fintype.card A)) := by
@@ -58,7 +58,7 @@ theorem column_log_support_card_le (hn : 0 < n) (h : typeModel s I E j n τ ≠ 
       Real.exp_add]
 
 private theorem row_log_support_le_of_cover (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0)
-    (W : Finset (Fin n → ρ)) (hW : ∀ r, left_independent_input_proof (fun a => a) r = trueRowMultiplicity τ → r ∈ W) {c : ℝ}
+    (W : Finset (Fin n → ρ)) (hW : ∀ r, labelCount (fun a => a) r = trueRowMultiplicity τ → r ∈ W) {c : ℝ}
     (hc : #W ≤ Real.exp c) :
     logFiberCard (typeModel s I E j n τ) (.inl true) ≤ n * logBalancedWordCount I j + c := by
   obtain ⟨-, -, hω⟩ := nonempty_of_scheme_slice_ne_zero hn h
@@ -72,7 +72,7 @@ private theorem row_log_support_le_of_cover (hn : 0 < n) (h : typeModel s I E j 
 theorem row_log_support_le_entropy (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0) :
     logFiberCard (typeModel s I E j n τ) (.inl true) ≤
       n * logBalancedWordCount I j + n * ∑ r, Real.negMulLog (trueRowMultiplicity τ r / n) :=
-  row_log_support_le_of_cover hn h {u | left_independent_input_proof (fun a => a) u = trueRowMultiplicity τ}
+  row_log_support_le_of_cover hn h {u | labelCount (fun a => a) u = trueRowMultiplicity τ}
     (fun r hr => mem_filter.2 ⟨mem_univ r, hr⟩)
     (card_type_class_le_exp_entropy hn _ _ fun u hu => (mem_filter.1 hu).2)
 
@@ -88,7 +88,7 @@ theorem balanced_log_count_le_row_support (h : typeModel s I E j n τ ≠ 0) :
   obtain ⟨r, i, -, hr⟩ := exists_admissible_of_slice_ne_zero h
   rw [logFiberCard, filter_congr_decidable]
   refine Eq.trans_le ?_ (log_natCast_mono (card_le_card_of_injOn (s := univ)
-    (fun ω => int_matrix_ext_of_mod_mul_vec s E r i ω (.inl true))
+    (fun ω => assignmentWord s E r i ω (.inl true))
     (fun ω _ => mem_coe.2 (mem_filter.2 ⟨mem_univ _, _, hr.slice_apply_ne_zero ω, rfl⟩))
     fun ω _ ω' _ e => (row_assignment_eq_imp e).2))
   rw [card_univ, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow, logBalancedWordCount]
@@ -98,7 +98,7 @@ theorem path_log_support_card_le (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0)
       n * Real.log (Fintype.card κ) + ∑ c, colCount τ c * logClassWordCount (s.x c e) I j := by
   obtain ⟨-, hκ, hω⟩ := nonempty_of_scheme_slice_ne_zero hn h
   simp only [mul_comm (colCount τ _ : ℝ)]
-  refine log_support_card_le_of_cover h (({i | left_independent_input_proof (fun a => a) i = colCount τ} : Finset (Fin n → κ)).sigma
+  refine log_support_card_le_of_cover h (({i | labelCount (fun a => a) i = colCount τ} : Finset (Fin n → κ)).sigma
     fun i => Fintype.piFinset fun k => univ.image (CMFieldProperties2.component2 (s.x (i k) e)))
     (fun p k => (.inl (p.1 k), p.2 k)) (fun x hx => ?_) ?_
   · obtain ⟨r, i, ω, hr, rfl⟩ := exists_admissible_of_apply_ne_zero hx

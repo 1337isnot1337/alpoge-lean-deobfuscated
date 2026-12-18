@@ -13,7 +13,7 @@ public import P.Analytic.L.LibraryRootAggregator
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 class GramCone (X : Type*) extends MetricSpace X, Zero X, MulAction ℝ≥0 X where
   box : X → X → X
@@ -260,4 +260,4 @@ theorem exists_combination_of_coefficients {κ : Type*} [Fintype κ] [DecidableE
   simp [Pi.single_apply]
 end GramCombination
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

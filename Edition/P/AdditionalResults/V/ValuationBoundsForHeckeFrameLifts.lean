@@ -31,7 +31,7 @@ theorem torsion_value_mem_of_j_mem (h : (6 * p : ℂ)⁻¹ ∈ O) {τ : ℍ} (c 
   obtain ⟨P, rfl⟩ := exists_frame_over τ
   have c := mem_of_pow_mem3 (n := 3) (by simp) (j_eq_c4_cube P ▸ c)
   rw [scaledTorsionX_eq]
-  exact mul_mem (mul_mem (mul_mem (mul_mem (natCast_mem O 12) (natCast_mem O p)) c) (c6_mem_of_c4_mem c)) (thetaVar2 h c ha)
+  exact mul_mem (mul_mem (mul_mem (mul_mem (natCast_mem O 12) (natCast_mem O p)) c) (c6_mem_of_c4_mem c)) (torsion_x_mem h c ha)
 theorem valuation_twelve_mul (h : (6 * p : ℂ)⁻¹ ∈ O) : O.valuation (12 * p) = 1 := by
   rw [show (12 * p : ℂ) = 2 * 2 * 3 * p by ring]; simp only [map_mul, valuation_two_three_p_eq_one h, mul_one]
 
@@ -68,7 +68,7 @@ theorem j_frobenius_bound_of_torsion (hl : l.Prime) (h : (6 * p : ℂ)⁻¹ ∈ 
   have s := torsion_x_sub_not_mem_nonunits h (mem_maxIdeal_iff hValC4_2.le) (a := ![0, 1]) (b := ![1, 1]) (n 1 (by simp)) (n 1 (by simp))
     (fun z => by simpa using congrFun z 0) fun z => by simpa using congrFun z 0
   rw [ValuationSubring.mem_nonunits_iff, not_lt] at s
-  have s := le_antisymm (valuation_le_one_of_mem3 (sub_mem (thetaVar2 h (mem_maxIdeal_iff hValC4_2.le) (n 1 (by simp))) (thetaVar2 h (mem_maxIdeal_iff hValC4_2.le) (n 1 (by simp))))) s
+  have s := le_antisymm (valuation_le_one_of_mem3 (sub_mem (torsion_x_mem h (mem_maxIdeal_iff hValC4_2.le) (n 1 (by simp))) (torsion_x_mem h (mem_maxIdeal_iff hValC4_2.le) (n 1 (by simp))))) s
   have u : IsUnit ((6 * p) ^ 3 * (⟨_, torsion_value_mem_of_j_mem h hJMem9 (n (a := ![0, 1]) 1 (by simp))⟩ -
       ⟨_, torsion_value_mem_of_j_mem h hJMem9 (n (a := ![1, 1]) 1 (by simp))⟩) * (⟨_, hJMem9⟩ * (⟨_, hJMem9⟩ - 1728)) : O) := by
     rw [ValuationSubring.valuation_eq_one_iff]
@@ -197,7 +197,7 @@ theorem hecke_reduction_lift (Φ : ModularPolynomialCongruence) (hl : l.Prime) (
   have hValUnit := eventually_eq_of_pow hProductMap (hQc6 ▸ t1)
   have n' := Valuation.map_sub_lt _ n (show O.valuation (12 * p * P'.x p (M *ᵥ a) * (Q.c₄ * Q.c₆ - P'.c₄ * P'.c₆)) < 1 by
     rw [map_mul, map_mul, valuation_twelve_mul h, one_mul]
-    exact (mul_le_of_le_one_left' (valuation_le_one_of_mem3 (thetaVar2 h (mem_maxIdeal_iff hValC4.le) ha))).trans_lt (valuation_mul_sub_mul_lt_one3 u4.le hProductMap.le (hQc4 ▸ t1) (hQc6 ▸ t1)))
+    exact (mul_le_of_le_one_left' (valuation_le_one_of_mem3 (torsion_x_mem h (mem_maxIdeal_iff hValC4.le) ha))).trans_lt (valuation_mul_sub_mul_lt_one3 u4.le hProductMap.le (hQc4 ▸ t1) (hQc6 ▸ t1)))
   rw [← ex, scaledTorsionX_eq Q, scaledTorsionX_eq P'] at n'
   refine lt_of_eq_of_lt ?_ n'
   rw [← one_mul (O.valuation (_ - _)), ← show O.valuation (12 * p * Q.c₄ * Q.c₆) = 1 by

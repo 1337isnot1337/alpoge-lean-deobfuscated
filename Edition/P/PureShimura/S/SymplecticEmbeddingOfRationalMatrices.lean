@@ -67,59 +67,59 @@ def conjAlgHom2 {R a b : Type} [CommRing R] [Fintype a] [DecidableEq a] [Fintype
       change Q' * (x * y) * Q = Q' * x * Q * (Q' * y * Q)
       rw [Matrix.mul_assoc _ Q, ← Matrix.mul_assoc Q, ← Matrix.mul_assoc Q, h1, Matrix.one_mul]
       simp only [Matrix.mul_assoc]
-abbrev mul_le_shifted_ack_pow {a b : Type} (R : Type) [Field R] [CharZero R] (A : Matrix a b ℚ) : Matrix a b R := A.map Rat.cast
+abbrev castRatMatrix {a b : Type} (R : Type) [Field R] [CharZero R] (A : Matrix a b ℚ) : Matrix a b R := A.map Rat.cast
 theorem ratEmbed_mul {a b c : Type} [Fintype b] (R : Type) [Field R] [CharZero R] (A : Matrix a b ℚ) (B : Matrix b c ℚ) :
-    mul_le_shifted_ack_pow R (A * B) = mul_le_shifted_ack_pow R A * mul_le_shifted_ack_pow R B := Matrix.map_mul (f := Rat.castHom R)
-theorem ratEmbed_one {a : Type} [DecidableEq a] (R : Type) [Field R] [CharZero R] : mul_le_shifted_ack_pow R (1 : Matrix a a ℚ) = 1 :=
+    castRatMatrix R (A * B) = castRatMatrix R A * castRatMatrix R B := Matrix.map_mul (f := Rat.castHom R)
+theorem ratEmbed_one {a : Type} [DecidableEq a] (R : Type) [Field R] [CharZero R] : castRatMatrix R (1 : Matrix a a ℚ) = 1 :=
   Matrix.map_one _ Rat.cast_zero Rat.cast_one
-theorem ratCast_self {a b : Type} (A : Matrix a b ℚ) : mul_le_shifted_ack_pow ℚ A = A := rfl
+theorem ratCast_self {a b : Type} (A : Matrix a b ℚ) : castRatMatrix ℚ A = A := rfl
 structure SymplecticEmbedding (S : Matrix ι ι ℚ) (G : ℕ) where
   Ψ : ∀ (R : Type) [Field R] [CharZero R], Matrix ι ι R →ₐ[R] MatrixFamily G R
-  map : ∀ (R : Type) [Field R] [CharZero R] x, mul_le_shifted_ack_pow R (Ψ ℚ x) = Ψ R (mul_le_shifted_ack_pow R x)
+  map : ∀ (R : Type) [Field R] [CharZero R] x, castRatMatrix R (Ψ ℚ x) = Ψ R (castRatMatrix R x)
   inj : ∀ (R : Type) [Field R] [CharZero R], Function.Injective (Ψ R)
   sp : ∀ x, xᵀ * S + S * x = 0 → IsInfinitesimallySymplectic (Ψ ℚ x)
-  pos : ∀ x, (-(mul_le_shifted_ack_pow ℝ S * x)).PosDef → (-(J (Fin G) ℝ * Ψ ℝ x)).PosDef
+  pos : ∀ x, (-(castRatMatrix ℝ S * x)).PosDef → (-(J (Fin G) ℝ * Ψ ℝ x)).PosDef
 theorem induction_on_ratCast_smul {K : Type} [Field K] [CharZero K] {P : Matrix ι ι K → Prop} (add : ∀ x y, P x → P y → P (x + y))
-    (h : ∀ (c : K) x, P (c • mul_le_shifted_ack_pow K x)) (x : Matrix ι ι K) : P x :=
+    (h : ∀ (c : K) x, P (c • castRatMatrix K x)) (x : Matrix ι ι K) : P x :=
   Matrix.induction_on' x (by simpa using h 0 0) add fun i j c => by
     convert h c (single i j 1); ext a b; simp [single_apply, apply_ite (Rat.cast : ℚ → K)]
 theorem Wi2.mem_hom_iff_intertwines {a b K : Type} [Field K] [CharZero K] {x : Matrix a b ℚ} (h : Wi2 x) (Γ : Subring K) (i : a) (j : b) :
-    mul_le_shifted_ack_pow K x i j ∈ Γ := by
+    castRatMatrix K x i j ∈ Γ := by
   obtain ⟨n, e⟩ := h i j
   change ((x i j : ℚ) : K) ∈ Γ
   rw [← e, eq_intCast, Rat.cast_intCast]; exact intCast_mem Γ n
 theorem copyIndex (S S' : Matrix ι ι ℚ) (z : Wi2 S) (h : Sᵀ = -S) (hi : S' * S = 1) : ∃ E : SymplecticEmbedding S (4 * Fintype.card ι),
-    ∀ (K : Type) [Field K] [CharZero K] (Γ : Subring K), ∀ x ∈ Γ.matrix, mul_le_shifted_ack_pow K S * x * mul_le_shifted_ack_pow K S' ∈ Γ.matrix → E.Ψ K x ∈ Γ.matrix := by
+    ∀ (K : Type) [Field K] [CharZero K] (Γ : Subring K), ∀ x ∈ Γ.matrix, castRatMatrix K S * x * castRatMatrix K S' ∈ Γ.matrix → E.Ψ K x ∈ Γ.matrix := by
   obtain ⟨G, Q, Q', hGCondition, hQCondition, hDeltaLe, -, -, -, -, -, -, T, T', u, v, ⟨hTCondition, hOtherTCondition, huCondition, hvCondition⟩, hBaseCertificate⟩ := base_witness_of_siegel_input S S' z h hi
   obtain rfl : G = 4 * Fintype.card ι := by
     have t1 := trace_mul_comm Q Q'
     rw [hGCondition, hQCondition, trace_one, trace_one, Nat.cast_inj] at t1
     simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin] at t1
     omega
-  have r1 : ∀ (R : Type) [Field R] [CharZero R], mul_le_shifted_ack_pow R Q * mul_le_shifted_ack_pow R Q' = 1 := fun R _ _ => by rw [← ratEmbed_mul, hGCondition, ratEmbed_one]
+  have r1 : ∀ (R : Type) [Field R] [CharZero R], castRatMatrix R Q * castRatMatrix R Q' = 1 := fun R _ _ => by rw [← ratEmbed_mul, hGCondition, ratEmbed_one]
   let e := Equiv.refl (ι × EightIndex)
-  have j : ∀ (R : Type) [Field R] [CharZero R] x, J _ R * (mul_le_shifted_ack_pow R Q' * generatorPencil e R x * mul_le_shifted_ack_pow R Q) =
-      (mul_le_shifted_ack_pow R Q)ᵀ * generatorPencil e R (mul_le_shifted_ack_pow R S * x) * mul_le_shifted_ack_pow R Q := fun R _ _ x => by
+  have j : ∀ (R : Type) [Field R] [CharZero R] x, J _ R * (castRatMatrix R Q' * tensorEmbed e R x * castRatMatrix R Q) =
+      (castRatMatrix R Q)ᵀ * tensorEmbed e R (castRatMatrix R S * x) * castRatMatrix R Q := fun R _ _ x => by
     rw [← Matrix.map_J _ (Rat.castHom R), ← hDeltaLe, map_mul, ← tensor_embed_map e _ Rat.cast_zero]
-    change mul_le_shifted_ack_pow R (Qᵀ * generatorPencil e ℚ S * Q) * _ = _
-    rw [ratEmbed_mul, ratEmbed_mul, Matrix.mul_assoc _ (mul_le_shifted_ack_pow R Q), ← Matrix.mul_assoc (mul_le_shifted_ack_pow R Q), ← Matrix.mul_assoc (mul_le_shifted_ack_pow R Q), r1,
+    change castRatMatrix R (Qᵀ * tensorEmbed e ℚ S * Q) * _ = _
+    rw [ratEmbed_mul, ratEmbed_mul, Matrix.mul_assoc _ (castRatMatrix R Q), ← Matrix.mul_assoc (castRatMatrix R Q), ← Matrix.mul_assoc (castRatMatrix R Q), r1,
       Matrix.one_mul]
     simp only [Matrix.mul_assoc]; rfl
-  refine ⟨⟨fun R _ _ => (conjAlgHom2 (mul_le_shifted_ack_pow R Q) (mul_le_shifted_ack_pow R Q') (r1 R) (by rw [← ratEmbed_mul, hQCondition, ratEmbed_one])).comp (generatorPencil e R), fun R _ _ x => ?_,
+  refine ⟨⟨fun R _ _ => (conjAlgHom2 (castRatMatrix R Q) (castRatMatrix R Q') (r1 R) (by rw [← ratEmbed_mul, hQCondition, ratEmbed_one])).comp (tensorEmbed e R), fun R _ _ x => ?_,
     fun R _ _ x y a => tensor_embed_injective e (fun _ => .inl 0) ?_, fun x a => ?_, fun x a => ?_⟩, fun K _ _ Γ x a b => ?_⟩
-  · change mul_le_shifted_ack_pow R (Q' * generatorPencil e ℚ x * Q) = mul_le_shifted_ack_pow R Q' * generatorPencil e R (mul_le_shifted_ack_pow R x) * mul_le_shifted_ack_pow R Q
+  · change castRatMatrix R (Q' * tensorEmbed e ℚ x * Q) = castRatMatrix R Q' * tensorEmbed e R (castRatMatrix R x) * castRatMatrix R Q
     rw [ratEmbed_mul, ratEmbed_mul, ← tensor_embed_map e _ Rat.cast_zero]
-  · have := congrArg (mul_le_shifted_ack_pow R Q * · * mul_le_shifted_ack_pow R Q') (show mul_le_shifted_ack_pow R Q' * generatorPencil e R x * mul_le_shifted_ack_pow R Q = mul_le_shifted_ack_pow R Q' * generatorPencil e R y * mul_le_shifted_ack_pow R Q from a)
-    simpa only [← Matrix.mul_assoc, r1, Matrix.one_mul, Matrix.mul_assoc _ (mul_le_shifted_ack_pow R Q), Matrix.mul_one] using this
-  · change (mul_le_shifted_ack_pow ℚ Q' * generatorPencil e ℚ x * mul_le_shifted_ack_pow ℚ Q)ᵀ * _ + _ * (mul_le_shifted_ack_pow ℚ Q' * generatorPencil e ℚ x * mul_le_shifted_ack_pow ℚ Q) = 0
+  · have := congrArg (castRatMatrix R Q * · * castRatMatrix R Q') (show castRatMatrix R Q' * tensorEmbed e R x * castRatMatrix R Q = castRatMatrix R Q' * tensorEmbed e R y * castRatMatrix R Q from a)
+    simpa only [← Matrix.mul_assoc, r1, Matrix.one_mul, Matrix.mul_assoc _ (castRatMatrix R Q), Matrix.mul_one] using this
+  · change (castRatMatrix ℚ Q' * tensorEmbed e ℚ x * castRatMatrix ℚ Q)ᵀ * _ + _ * (castRatMatrix ℚ Q' * tensorEmbed e ℚ x * castRatMatrix ℚ Q) = 0
     have : (S * x)ᵀ = S * x := by rw [transpose_mul, h, mul_neg, neg_eq_of_add_eq_zero_right a]
     rw [add_eq_zero_iff_neg_eq, ← mul_neg, ← J_transpose, ← transpose_mul, j, transpose_mul, transpose_mul, tensor_embed_transpose, ratCast_self S, this,
       transpose_transpose, Matrix.mul_assoc]
-  · change (-(_ * (mul_le_shifted_ack_pow ℝ Q' * generatorPencil e ℝ x * mul_le_shifted_ack_pow ℝ Q))).PosDef
+  · change (-(_ * (castRatMatrix ℝ Q' * tensorEmbed e ℝ x * castRatMatrix ℝ Q))).PosDef
     rw [j, ← Matrix.neg_mul, ← Matrix.mul_neg, ← map_neg]
-    exact (tensor_embed_pos_def e a).conjTranspose_mul_mul_same (Function.LeftInverse.injective (g := (mul_le_shifted_ack_pow ℝ Q').mulVec) fun v =>
-      (mulVec_mulVec v _ (mul_le_shifted_ack_pow ℝ Q)).trans (by rw [← ratEmbed_mul, hQCondition, ratEmbed_one, one_mulVec]))
-  · have : mul_le_shifted_ack_pow K Q' * generatorPencil e K x * mul_le_shifted_ack_pow K Q = mul_le_shifted_ack_pow K T' * ((mul_le_shifted_ack_pow K S * x * mul_le_shifted_ack_pow K S') ⊗ₖ mul_le_shifted_ack_pow K u + x ⊗ₖ mul_le_shifted_ack_pow K v) * mul_le_shifted_ack_pow K T := by
+    exact (tensor_embed_pos_def e a).conjTranspose_mul_mul_same (Function.LeftInverse.injective (g := (castRatMatrix ℝ Q').mulVec) fun v =>
+      (mulVec_mulVec v _ (castRatMatrix ℝ Q)).trans (by rw [← ratEmbed_mul, hQCondition, ratEmbed_one, one_mulVec]))
+  · have : castRatMatrix K Q' * tensorEmbed e K x * castRatMatrix K Q = castRatMatrix K T' * ((castRatMatrix K S * x * castRatMatrix K S') ⊗ₖ castRatMatrix K u + x ⊗ₖ castRatMatrix K v) * castRatMatrix K T := by
       clear a b
       induction x using induction_on_ratCast_smul with
       | add x y p q =>
@@ -127,10 +127,10 @@ theorem copyIndex (S S' : Matrix ι ι ℚ) (z : Wi2 S) (h : Sᵀ = -S) (hi : S'
           add_kronecker, add_add_add_comm]
       | h c x =>
         simp only [map_smul, Matrix.mul_smul, Matrix.smul_mul, smul_kronecker, ← smul_add]
-        rw [← tensor_embed_map e _ Rat.cast_zero, ← ratEmbed_mul, ← ratEmbed_mul, show Q' * generatorPencil e ℚ x * Q = _ from hBaseCertificate x, ratEmbed_mul, ratEmbed_mul, ← ratEmbed_mul K S,
+        rw [← tensor_embed_map e _ Rat.cast_zero, ← ratEmbed_mul, ← ratEmbed_mul, show Q' * tensorEmbed e ℚ x * Q = _ from hBaseCertificate x, ratEmbed_mul, ratEmbed_mul, ← ratEmbed_mul K S,
           ← ratEmbed_mul K (S * x)]
         congr 3; ext; simp
-    change mul_le_shifted_ack_pow K Q' * generatorPencil e K x * mul_le_shifted_ack_pow K Q ∈ _
+    change castRatMatrix K Q' * tensorEmbed e K x * castRatMatrix K Q ∈ _
     rw [this]
     exact fun i j => Γ.sum_mem fun k _ => Γ.mul_mem (Γ.sum_mem fun l _ => Γ.mul_mem (hOtherTCondition.mem_hom_iff_intertwines Γ _ _) (Γ.add_mem
       (Γ.mul_mem (b _ _) (huCondition.mem_hom_iff_intertwines Γ _ _)) (Γ.mul_mem (a _ _) (hvCondition.mem_hom_iff_intertwines Γ _ _)))) (hTCondition.mem_hom_iff_intertwines Γ _ _)

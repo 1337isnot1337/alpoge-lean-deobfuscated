@@ -19,7 +19,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 variable {k K : Type} [Field k] [IsAlgClosed k] [Field K] [Algebra k K] [hasGraphSizeBound k K] {σ : RectangleRepresentation} {ξ υ : K}
   {x : σ.ChartParameterIndex → k}
 
-private theorem chartX_pole_divisor_le {A : Divisor3 k K} {s : Fin 3 → K} (h0 : s 0 ∈ combinedStageValue A) (h1 : s 1 ∈ combinedStageValue A)
+private theorem chartX_pole_divisor_le {A : Divisor3 k K} {s : Fin 3 → K} (h0 : s 0 ∈ riemannRochSpace A) (h1 : s 1 ∈ riemannRochSpace A)
     (hs0 : s 0 ≠ 0) (hx : chartX s ≠ 0) : (principalDivisorOfFunction k (chartX s))⁻ ≤ principalDivisorOfFunction k (s 0) + A := by
   have hmul : chartX s * s 0 = s 1 := div_mul_cancel₀ _ hs0
   have hs1 : s 1 ≠ 0 := hmul ▸ mul_ne_zero hx hs0
@@ -50,7 +50,7 @@ namespace RectangleRepresentation
 
 private theorem Core.chartTriple_mem_four_canonical (h : Core x) (hc : σ.PlaneChartConditions ξ υ (equation2 x) (baseNumerator x))
     (c : σ.Γ) (j : Fin 3) :
-    σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c j ∈ combinedStageValue (((4 : ℕ) : ℤ) • differentialDivisor k ξ) := by
+    σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c j ∈ riemannRochSpace (((4 : ℕ) : ℤ) • differentialDivisor k ξ) := by
   have hm := h.sectionValue_mem_pluricanonicalSpace hc (σ.s c j)
   simp only [sectionValue3, σ.sectionWeight] at hm
   exact hm
@@ -153,7 +153,7 @@ theorem Core.realizes_atlas_of_plane_model (h : Core x) (hk : NonzeroNatCastsThr
   have hp := h.to_chart_system hk hc
   obtain ⟨-, hsep, -⟩ := hp.base_chart_properties
   have hNegDegreeEq : ∀ c, (principalDivisorOfFunction k (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c))⁻.degree = σ.chartDegree2 := fun c => by
-    rw [degree_pole_divisor_eq_finrank (hp.importedPlaneHeightTheorem c).transcendental, ← (hp.importedPlaneHeightTheorem c).natDegree_eq, hp.natDegree_eq c]
+    rw [degree_pole_divisor_eq_finrank (hp.isPlaneModel c).transcendental, ← (hp.isPlaneModel c).natDegree_eq, hp.natDegree_eq c]
   have hdx := (degree_and_dimension_differentialDivisor hsep).1
   have hg := σ.two_le
   have hGenusEq : genus2 k K = σ.g := by
@@ -163,9 +163,9 @@ theorem Core.realizes_atlas_of_plane_model (h : Core x) (hk : NonzeroNatCastsThr
     omega
   have hPointwiseOr : ∀ c P, AttainsDivisorBound (((4 : ℕ) : ℤ) • differentialDivisor k ξ) (σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c 0) P ∨
       AttainsDivisorBound (((4 : ℕ) : ℤ) • differentialDivisor k ξ) (σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c 1) P := fun c =>
-    attains_or_of_pole_divisor_eq (hp.ne_zero c) (hp.importedPlaneHeightTheorem c).transcendental.ne_zero <|
+    attains_or_of_pole_divisor_eq (hp.ne_zero c) (hp.isPlaneModel c).transcendental.ne_zero <|
       eq_of_le_of_degree_ge2 (chartX_pole_divisor_le (h.chartTriple_mem_four_canonical hp c 0) (h.chartTriple_mem_four_canonical hp c 1) (hp.ne_zero c)
-        (hp.importedPlaneHeightTheorem c).transcendental.ne_zero) <| by
+        (hp.isPlaneModel c).transcendental.ne_zero) <| by
         have h1 := hNegDegreeEq c
         simp only [chartX3] at h1
         rw [h1, map_add, degree_principal_divisor, map_zsmul, hdx, hGenusEq, chartDegree2]
@@ -177,9 +177,9 @@ theorem Core.realizes_atlas_of_plane_model (h : Core x) (hk : NonzeroNatCastsThr
       chart2 := fun c =>
         { mem := h.chartTriple_mem_four_canonical hp c
           free := hPointwiseOr c
-          transcendental := (hp.importedPlaneHeightTheorem c).transcendental
-          heightBound22 := (hp.importedPlaneHeightTheorem c).heightBound22
-          importedPlaneHeightTheorem := hp.importedPlaneHeightTheorem c
+          transcendental := (hp.isPlaneModel c).transcendental
+          heightBound22 := (hp.isPlaneModel c).heightBound22
+          isPlaneModel := hp.isPlaneModel c
           isDeg := by rw [hp.natDegree_eq c]; exact hp.isDeg c
           is_separating_parameter2 := hp.is_separating_parameter2 c }
       xEq := hp.xEq

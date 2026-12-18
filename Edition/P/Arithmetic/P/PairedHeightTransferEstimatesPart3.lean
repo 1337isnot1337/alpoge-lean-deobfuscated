@@ -9,7 +9,7 @@ import P.Auxiliary.C.ConeMetricInnerProductLemmas
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.PairedHeightTransfer
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem paired_estimate_of_height_transfer (hT : HeightTransfer2) : PairedHeightTransfer := by
   intro A d n S σ _ _ Z w y e p m w' y' e' m' h h' hy hy'

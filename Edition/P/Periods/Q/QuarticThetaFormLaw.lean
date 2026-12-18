@@ -25,7 +25,7 @@ theorem exists_form_ne_zero (a : V (Fin g)) : ∃ i, Z.form i a ≠ 0 := by
 
 theorem exists_scalar_of_label_symmetry {σ : RingAut ℂ} {x x' : V (Fin g)} (h : Z.HasLabelSymmetry σ x x') :
     ∃ w : ℂ, w ≠ 0 ∧ ∀ i, σ (Z.form i x) = w * Z.form i x' := by
-  have hx : (toProjectiveCoordCover4 c).FieldInequalityAt (specMap2 (σ : ℂ →+* ℂ) ≫ (Z.cover x).exists_morphism_of_point_map) fun i => σ (Z.form i x) :=
+  have hx : (toProjectiveCoordCover4 c).FieldInequalityAt (specMap2 (σ : ℂ →+* ℂ) ≫ (Z.cover x).schemeHom) fun i => σ (Z.form i x) :=
     Torsion5.ProjectiveCoordCover.FieldInequalityAt.map (toProjectiveCoordCover4 c) (σ : ℂ →+* ℂ) (Z.unitFactor2 x)
   rw [← h] at hx
   obtain ⟨w, hw⟩ := (Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul (toProjectiveCoordCover4 c) (Z.unitFactor2 x')).1 hx
@@ -36,14 +36,14 @@ theorem label_symmetry_of_scalar {σ : AbelianVarietyGalois.Invariant2 (e '' K)}
   have fix : (σ.1 : ℂ →+* ℂ).comp (e.comp (algebraMap K AlgNumbers)) = e.comp (algebraMap K AlgNumbers) :=
     RingHom.ext fun z => σ.2 _ ⟨_, z.2, rfl⟩
   set Q := CoordinateFamily.map A (σ.1 : ℂ →+* ℂ) fix (Z.cover x)
-  have hQ : Q.exists_morphism_of_point_map = specMap2 (σ.1 : ℂ →+* ℂ) ≫ (Z.cover x).exists_morphism_of_point_map := rfl
-  have h₁ : (toProjectiveCoordCover4 c).FieldInequalityAt Q.exists_morphism_of_point_map fun i => σ.1 (Z.form i x) :=
+  have hQ : Q.schemeHom = specMap2 (σ.1 : ℂ →+* ℂ) ≫ (Z.cover x).schemeHom := rfl
+  have h₁ : (toProjectiveCoordCover4 c).FieldInequalityAt Q.schemeHom fun i => σ.1 (Z.form i x) :=
     hQ ▸ Torsion5.ProjectiveCoordCover.FieldInequalityAt.map (toProjectiveCoordCover4 c) (σ.1 : ℂ →+* ℂ) (Z.unitFactor2 x)
-  have h₂ : (toProjectiveCoordCover4 c).FieldInequalityAt Q.exists_morphism_of_point_map (Z.form · x') :=
+  have h₂ : (toProjectiveCoordCover4 c).FieldInequalityAt Q.schemeHom (Z.form · x') :=
     (Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul (toProjectiveCoordCover4 c) h₁).2 ⟨(Units.mk0 w w₀)⁻¹, funext fun i => by
       simp [h i, Units.smul_def, w₀]⟩
   have e₁ : Q.hom = (Z.cover x').hom := Torsion5.ProjectiveCoordCover.FieldInequalityAt.ext (toProjectiveCoordCover4 c) h₂ (Z.unitFactor2 x')
-  show (Z.cover x').exists_morphism_of_point_map = _
+  show (Z.cover x').schemeHom = _
   rw [← hQ]
   exact (congrArg (fun P => P.left) e₁).symm
 

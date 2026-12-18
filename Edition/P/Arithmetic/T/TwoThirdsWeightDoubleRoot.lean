@@ -1,6 +1,6 @@
 /- Reading edition
-Classifies the monomials of weight four at slope 2/3 and uses a positive double root to
-isolate the leading part of the second partial derivative.
+Classify the monomials of weight four at slope 2/3. Use a positive double root of the edge
+polynomial to isolate the leading part of the first derivative with respect to the second variable.
 -/
 
 module

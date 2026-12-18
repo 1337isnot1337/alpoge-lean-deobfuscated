@@ -10,34 +10,34 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem fiber_identity_gram_estimate : fiberIdentityGramEstimate := by
   intro n σ _ _ α γ hGamma a ha k p _ _ W η Λ 𝒥 l hK hη hJSpec hl hp E N β χ s hE hN hβ hs
   obtain ⟨b, c, hc, hb, hbc, parts⟩ := ElementaryShear.exists_pair_decomposition_of_interlace hGamma ha
-  have dep : ∀ (l : Λ) m, level2 (fun j => ElementaryShear.patchState η Λ a (α, l, j)) (m + 1) ≤
-      level2 (fun j => ElementaryShear.patchState η Λ a (γ, l, j)) m := fun l m => by
+  have dep : ∀ (l : Λ) m, tailWeight (fun j => ElementaryShear.patchWeights η Λ a (α, l, j)) (m + 1) ≤
+      tailWeight (fun j => ElementaryShear.patchWeights η Λ a (γ, l, j)) m := fun l m => by
     rw [ElementaryShear.tail_sum_patch_weights, ElementaryShear.tail_sum_patch_weights]
     exact mul_le_mul_left (ha m).2.2 _
-  have label : ∀ v, schemeTensor 𝒥 (Function.update E α fun ω => E α ω + N v * E γ ω) a =
-      𝒥.comb (ElementaryShear.joinedRays E α γ (reduceModPrime (N v))) (ElementaryShear.patchState η Λ a) := fun v => by
+  have label : ∀ v, combinationFromSystem 𝒥 (Function.update E α fun ω => E α ω + N v * E γ ω) a =
+      𝒥.comb (ElementaryShear.singleShear E α γ (reduceModPrime (N v))) (ElementaryShear.patchWeights η Λ a) := fun v => by
     obtain ⟨χ', h⟩ := ElementaryShear.exists_digit_decomp_one (N v)
     simpa only [one_mul, ElementaryShear.tensor_eq_comb_patch] using ElementaryShear.comb_update_eq_shear_of_shifted_tail_le hE hGamma 𝒥 isUnit_one h dep
-  obtain ⟨χ', hχ⟩ := ElementaryShear.nonempty_lift_int hs
+  obtain ⟨χ', hχ⟩ := ElementaryShear.exists_digit_decomp hs
   simp only [label]
   rw [ElementaryShear.tensor_eq_comb_patch, ElementaryShear.tensor_eq_comb_patch, ElementaryShear.comb_update_eq_shear_of_shifted_tail_le hE hGamma 𝒥 hβ hχ dep,
       ElementaryShear.norm_sq_comb_eq_triple_form 𝒥 hE, hbc,
-    ElementaryShear.combine_fin_eq_point_combine hN fun t => 𝒥.comb (ElementaryShear.joinedRays E α γ t) (ElementaryShear.patchState η Λ a)]
+    ElementaryShear.combine_fin_eq_point_combine hN fun t => 𝒥.comb (ElementaryShear.singleShear E α γ t) (ElementaryShear.patchWeights η Λ a)]
   have card : (Finset.univ.map ⟨_, hN⟩).card = k := by simp
-  have main := ElementaryShear.decomposed_pair_estimate 𝒥 hE hGamma hK hη hJSpec hl (b := ElementaryShear.patchState η Λ b)
-    (fun l m => by simp only [ElementaryShear.importedHeightGapProof, ElementaryShear.tail_sum_patch_weights, hb, sub_self]) hc (parts η Λ)
+  have main := ElementaryShear.decomposed_pair_estimate 𝒥 hE hGamma hK hη hJSpec hl (b := ElementaryShear.patchWeights η Λ b)
+    (fun l m => by simp only [ElementaryShear.tailWeightDifference, ElementaryShear.tail_sum_patch_weights, hb, sub_self]) hc (parts η Λ)
         (card.symm ▸ hp) s
   have size := (ElementaryShear.norm_point_combine_le (Finset.univ.map ⟨_, hN⟩) _ s).trans
       (Finset.sum_le_card_nsmul _ _ _ fun t _ =>
-    ElementaryShear.norm_comb_patch_le 𝒥 (ElementaryShear.nondegenerate_shear hE hGamma t) hη hJSpec hl a)
+    ElementaryShear.norm_comb_patch_le 𝒥 (ElementaryShear.uniform_singleShear hE hGamma t) hη hJSpec hl a)
   rw [card] at main size
   refine le_trans ?_ main
-  have hκ : 0 ≤ ∑ x ∈ Λ, PrimeCoordinates.lo η x ^ 2 * PrimeCoordinates.dyadicScale η :=
+  have hκ : 0 ≤ ∑ x ∈ Λ, PrimeCoordinates.lo η x ^ 2 * PrimeCoordinates.windowLogWidth η :=
     Finset.sum_nonneg fun x _ => mul_nonneg (sq_nonneg _) (ElementaryShear.log_nonneg2 hη hJSpec)
   have hsum : (∑ j, c j : ℝ) ≤ n := by
     simpa using Finset.sum_le_card_nsmul Finset.univ (fun j => (c j : ℝ)) 1 fun j _ => hc j

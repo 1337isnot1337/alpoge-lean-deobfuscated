@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425
+open MvPolynomial IntermediateField Filter ArithmeticBackground
 noncomputable section
 variable {k K L Ω ι : Type} [Field k] [Field K] [Field L] [Field Ω]
 
@@ -741,10 +741,10 @@ theorem exists_nonzero_order_image (hφ : 0 < growthRate φ) (w : IndexSet k L) 
   by_contra hcon
   push Not at hcon
   have : FiniteDimensional φ.fieldRange L := Module.finite_of_finrank_pos hφ
-  have hx0 : w.exists_uniform_multiplier_of_lifts ≠ 0 := w.uniformizer_ne_zero3
-  have hx1 : w.OrderGE w.exists_uniform_multiplier_of_lifts 1 := (w.ordGe_iff_le_ord hx0).2 (by simp)
-  have hint : IsIntegral φ.fieldRange w.exists_uniform_multiplier_of_lifts := IsIntegral.of_finite _ _
-  have hc0 : (minpoly φ.fieldRange w.exists_uniform_multiplier_of_lifts).coeff 0 ≠ 0 := minpoly.coeff_zero_ne_zero hint hx0
+  have hx0 : w.uniformizer ≠ 0 := w.uniformizer_ne_zero3
+  have hx1 : w.OrderGE w.uniformizer 1 := (w.ordGe_iff_le_ord hx0).2 (by simp)
+  have hint : IsIntegral φ.fieldRange w.uniformizer := IsIntegral.of_finite _ _
+  have hc0 : (minpoly φ.fieldRange w.uniformizer).coeff 0 ≠ 0 := minpoly.coeff_zero_ne_zero hint hx0
   have hF : ∀ c : φ.fieldRange, c ≠ 0 → w.ord2 (algebraMap φ.fieldRange L c) = 0 := by
     intro c _
     obtain ⟨a, ha⟩ := AlgHom.mem_fieldRange.1 c.2
@@ -754,19 +754,19 @@ theorem exists_nonzero_order_image (hφ : 0 < growthRate φ) (w : IndexSet k L) 
     by_cases hc : c = 0
     · simp [hc]
     · exact (w.ordGe_iff_le_ord (by simpa using hc)).2 (by rw [hF c hc])
-  have hMinpolyAeval := minpoly.aeval φ.fieldRange w.exists_uniform_multiplier_of_lifts
+  have hMinpolyAeval := minpoly.aeval φ.fieldRange w.uniformizer
   rw [Polynomial.aeval_eq_sum_range, Finset.sum_range_succ'] at hMinpolyAeval
-  have hS : w.OrderGE (∑ i ∈ Finset.range (minpoly φ.fieldRange w.exists_uniform_multiplier_of_lifts).natDegree,
-      (minpoly φ.fieldRange w.exists_uniform_multiplier_of_lifts).coeff (i+1) • w.exists_uniform_multiplier_of_lifts ^ (i+1)) 1 := by
+  have hS : w.OrderGE (∑ i ∈ Finset.range (minpoly φ.fieldRange w.uniformizer).natDegree,
+      (minpoly φ.fieldRange w.uniformizer).coeff (i+1) • w.uniformizer ^ (i+1)) 1 := by
     apply IndexSet.OrderGE.sum2
     intro i _
     rw [Algebra.smul_def]
-    have := (hF0 ((minpoly φ.fieldRange w.exists_uniform_multiplier_of_lifts).coeff (i+1))).mul
+    have := (hF0 ((minpoly φ.fieldRange w.uniformizer).coeff (i+1))).mul
       ((hx1.pow (i+1)).mono (m := 1) (by push_cast; omega))
     simpa using this
   rw [pow_zero, Algebra.smul_def, mul_one] at hMinpolyAeval
-  have h0 : algebraMap φ.fieldRange L ((minpoly φ.fieldRange w.exists_uniform_multiplier_of_lifts).coeff 0) = -(∑ i ∈ Finset.range (minpoly φ.fieldRange w.exists_uniform_multiplier_of_lifts).natDegree,
-      (minpoly φ.fieldRange w.exists_uniform_multiplier_of_lifts).coeff (i+1) • w.exists_uniform_multiplier_of_lifts ^ (i+1)) := by
+  have h0 : algebraMap φ.fieldRange L ((minpoly φ.fieldRange w.uniformizer).coeff 0) = -(∑ i ∈ Finset.range (minpoly φ.fieldRange w.uniformizer).natDegree,
+      (minpoly φ.fieldRange w.uniformizer).coeff (i+1) • w.uniformizer ^ (i+1)) := by
     linear_combination hMinpolyAeval
   have h1 := hS.neg2
   rw [← h0, w.ordGe_iff_le_ord (by simpa using hc0), hF _ hc0] at h1
@@ -776,16 +776,16 @@ theorem lies_over_unique2 (w : IndexSet k L) (v v' : IndexSet k K) (e e' : ℕ) 
     (h' : liesOverWithRamification φ w v' e') : v = v' ∧ e = e' := by
   obtain ⟨he, h⟩ := h
   obtain ⟨hePos2, h'⟩ := h'
-  have h1 := (h v.exists_uniform_multiplier_of_lifts).symm.trans (h' v.exists_uniform_multiplier_of_lifts)
-  have h2 := (h v'.exists_uniform_multiplier_of_lifts).symm.trans (h' v'.exists_uniform_multiplier_of_lifts)
+  have h1 := (h v.uniformizer).symm.trans (h' v.uniformizer)
+  have h2 := (h v'.uniformizer).symm.trans (h' v'.uniformizer)
   rw [v.ord_uniformizer] at h1
   rw [v'.ord_uniformizer] at h2
   have he0 : (0:ℤ) < e := by exact_mod_cast he
   have heIntPos : (0:ℤ) < e' := by exact_mod_cast hePos2
   have hee : e = e' := by
-    have hn : 0 < v'.ord2 v.exists_uniform_multiplier_of_lifts := by
+    have hn : 0 < v'.ord2 v.uniformizer := by
       by_contra hn; push Not at hn; nlinarith
-    have hm : 0 < v.ord2 v'.exists_uniform_multiplier_of_lifts := by
+    have hm : 0 < v.ord2 v'.uniformizer := by
       by_contra hm; push Not at hm; nlinarith
     have : (e:ℤ) = e' := by nlinarith
     exact_mod_cast this
@@ -1063,16 +1063,16 @@ theorem exists_liesOver_of_comap_eq (hφ : 0 < growthRate φ) (v : IndexSet k K)
     have e' : γ ^ (growthRate φ).factorial = δ ^ (growthRate φ).factorial := congrArg Subtype.val e
     exact pow_left_injective (Nat.factorial_ne_zero _) e'
   have : IsCyclic (O.ValueGroup)ˣ := isCyclic_of_injective (θ.comp P) (hθ.comp hP)
-  have hunif : v.val v.exists_uniform_multiplier_of_lifts ≠ 1 := by simp [v.val_uniformizer]
-  have hπ : ψ (Units.mk0 v.exists_uniform_multiplier_of_lifts v.uniformizer_ne_zero3) ≠ 1 := by
+  have hunif : v.val v.uniformizer ≠ 1 := by simp [v.val_uniformizer]
+  have hπ : ψ (Units.mk0 v.uniformizer v.uniformizer_ne_zero3) ≠ 1 := by
     intro e
     apply hunif
     refine (hAux _ v.uniformizer_ne_zero3).1 ?_
     have e' := congrArg Units.val e
     rwa [hψ, Units.val_mk0, Units.val_one] at e'
   have : Nontrivial (MonoidWithZeroHom.valueGroup (MonoidWithZeroHom.ofClass O.valuation)) :=
-    ⟨⟨⟨ψ (Units.mk0 v.exists_uniform_multiplier_of_lifts v.uniformizer_ne_zero3),
-      MonoidWithZeroHom.mem_valueGroup _ ⟨φ v.exists_uniform_multiplier_of_lifts, rfl⟩⟩, 1, fun e => hπ (congrArg Subtype.val e)⟩⟩
+    ⟨⟨⟨ψ (Units.mk0 v.uniformizer v.uniformizer_ne_zero3),
+      MonoidWithZeroHom.mem_valueGroup _ ⟨φ v.uniformizer, rfl⟩⟩, 1, fun e => hπ (congrArg Subtype.val e)⟩⟩
   have : O.valuation.IsRankOneDiscrete := Valuation.IsRankOneDiscrete.mk' _
   have hE := Valuation.IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_strictMono O.valuation
   let E := Valuation.IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt O.valuation
@@ -1336,13 +1336,13 @@ theorem prime_over_place_liesOver [Algebra K L] [IsScalarTower k K L] (v : Index
     rw [Ideal.mem_comap, ValuationSubring.valuation_lt_one_iff, hequiv]
     rfl
   have hprime : P0.IsPrime := Ideal.comap_isPrime σ _
-  have hUnifLeOne : v.val v.exists_uniform_multiplier_of_lifts ≤ 1 := v.ordGe_zero_iff.1 (v.ordGe_iff.2 (Or.inr (by simp)))
-  have hUnifLtOne : v.val v.exists_uniform_multiplier_of_lifts < 1 := v.ordGe_one_iff.1 (v.ordGe_iff.2 (Or.inr (by simp)))
+  have hUnifLeOne : v.val v.uniformizer ≤ 1 := v.ordGe_zero_iff.1 (v.ordGe_iff.2 (Or.inr (by simp)))
+  have hUnifLtOne : v.val v.uniformizer < 1 := v.ordGe_one_iff.1 (v.ordGe_iff.2 (Or.inr (by simp)))
   have hNonzero : P0 ≠ ⊥ := by
     intro hbot
-    have hm : algebraMap (placeRing v) S ⟨v.exists_uniform_multiplier_of_lifts, hUnifLeOne⟩ ∈ P0 := by
+    have hm : algebraMap (placeRing v) S ⟨v.uniformizer, hUnifLeOne⟩ ∈ P0 := by
       rw [hmem, hAlgMapComp]
-      exact (hWitness v.exists_uniform_multiplier_of_lifts).2.1 hUnifLtOne
+      exact (hWitness v.uniformizer).2.1 hUnifLtOne
     rw [hbot, Ideal.mem_bot] at hm
     have := congrArg (algebraMap S L) hm
     rw [hAlgMapComp, map_zero, map_eq_zero_iff _ (algebraMap K L).injective] at this
@@ -1369,8 +1369,8 @@ theorem prime_over_place_liesOver [Algebra K L] [IsScalarTower k K L] (v : Index
     exact ha
   have hne_top : placeRing w ≠ ⊤ := by
     intro htop
-    have hx : w.exists_uniform_multiplier_of_lifts⁻¹ ∈ placeRing w := htop ▸ ValuationSubring.mem_top _
-    have h1 : w.OrderGE w.exists_uniform_multiplier_of_lifts⁻¹ 0 := w.ordGe_zero_iff.2 hx
+    have hx : w.uniformizer⁻¹ ∈ placeRing w := htop ▸ ValuationSubring.mem_top _
+    have h1 : w.OrderGE w.uniformizer⁻¹ 0 := w.ordGe_zero_iff.2 hx
     rcases w.ordGe_iff.1 h1 with h2 | h2
     · exact inv_ne_zero w.uniformizer_ne_zero3 h2
     · simp at h2
@@ -1529,8 +1529,8 @@ theorem sum_ramification_inertia_eq_finrank3 [Algebra K L] [IsScalarTower k K L]
       refine ⟨Finset.mem_image.2 ⟨⟨P.asIdeal, hPMemT⟩, Finset.mem_attach _ _, ?_⟩, ?_⟩
       · congr 1
       · have hl := ramification_eq_of_prime_over v P (W P) (hW P)
-        have h1 := h.2 v.exists_uniform_multiplier_of_lifts
-        have h2 := hl.2 v.exists_uniform_multiplier_of_lifts
+        have h1 := h.2 v.uniformizer
+        have h2 := hl.2 v.uniformizer
         beta_reduce
         rw [hAsIdealEq P]
         simp only [IndexSet.ord_uniformizer, mul_one] at h1 h2
@@ -1758,17 +1758,17 @@ theorem place_valuationSubring_isDVR {k K : Type} [Field k] [Field K] [Algebra k
     rw [(Valuation.valuationSubring.integers v.val).isPrincipalIdealRing_iff_not_denselyOrdered,
       WithZero.denselyOrdered_set_iff_subsingleton]
     intro h
-    have h1 := h (Set.mem_range_self (1 : K)) (Set.mem_range_self v.exists_uniform_multiplier_of_lifts)
+    have h1 := h (Set.mem_range_self (1 : K)) (Set.mem_range_self v.uniformizer)
     rw [map_one, v.val_uniformizer] at h1
     have h2 := congrArg WithZero.log h1
     rw [WithZero.log_exp] at h2
     simp at h2
   refine { toIsPrincipalIdealRing := hP, toIsLocalRing := inferInstance, not_a_field' := ?_ }
   intro h
-  have hle : v.val v.exists_uniform_multiplier_of_lifts ≤ 1 := by rw [v.val_uniformizer]; decide
-  have hu : (⟨v.exists_uniform_multiplier_of_lifts, hle⟩ : placeRing v) ∈ IsLocalRing.maximalIdeal (placeRing v) := by
+  have hle : v.val v.uniformizer ≤ 1 := by rw [v.val_uniformizer]; decide
+  have hu : (⟨v.uniformizer, hle⟩ : placeRing v) ∈ IsLocalRing.maximalIdeal (placeRing v) := by
     rw [Valuation.mem_maximalIdeal_iff]
-    change v.val v.exists_uniform_multiplier_of_lifts < 1
+    change v.val v.uniformizer < 1
     rw [v.val_uniformizer]; decide
   rw [h, Ideal.mem_bot] at hu
   exact v.uniformizer_ne_zero3 (congrArg Subtype.val hu)
@@ -1938,9 +1938,9 @@ theorem sum_e_f_eq_degree_places [Algebra K L] [IsScalarTower k K L] [FiniteDime
   have hmem : ∀ w (hw : w ∈ s) (b : B), b ∈ Ideal.comap (ρ w hw) (IsLocalRing.maximalIdeal (placeRing w)) ↔
       w.val (algebraMap B L b) < 1 := fun w hw b => by
     rw [Ideal.mem_comap]; exact Valuation.mem_maximalIdeal_iff _ _
-  have hu : v.exists_uniform_multiplier_of_lifts ∈ placeRing v := (Valuation.mem_valuationSubring_iff _ _).2 (by rw [v.val_uniformizer]; decide)
-  let c0 : B := algebraMap (placeRing v) B ⟨v.exists_uniform_multiplier_of_lifts, hu⟩
-  have hc0 : algebraMap B L c0 = algebraMap K L v.exists_uniform_multiplier_of_lifts := by
+  have hu : v.uniformizer ∈ placeRing v := (Valuation.mem_valuationSubring_iff _ _).2 (by rw [v.val_uniformizer]; decide)
+  let c0 : B := algebraMap (placeRing v) B ⟨v.uniformizer, hu⟩
+  have hc0 : algebraMap B L c0 = algebraMap K L v.uniformizer := by
     rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply (placeRing v) K L]; rfl
   have hcNeZero : c0 ≠ 0 := by
     intro h0
@@ -1950,7 +1950,7 @@ theorem sum_e_f_eq_degree_places [Algebra K L] [IsScalarTower k K L] [FiniteDime
   have hValLtOne : ∀ w ∈ s, w.val (algebraMap B L c0) < 1 := fun w hw => by
     obtain ⟨e, he⟩ := (hs w).1 hw
     rw [hc0]
-    exact ((liesOver_iff_comap v w e he v.exists_uniform_multiplier_of_lifts).2).1 (by rw [v.val_uniformizer]; decide)
+    exact ((liesOver_iff_comap v w e he v.uniformizer).2).1 (by rw [v.val_uniformizer]; decide)
   let HasBoundedPullbacks : ∀ w ∈ s, IsDedekindDomain.HeightOneSpectrum B := fun w hw =>
     ⟨Ideal.comap (ρ w hw) (IsLocalRing.maximalIdeal (placeRing w)), Ideal.comap_isPrime _ _, by
       intro hbot
@@ -2231,12 +2231,12 @@ theorem exists_nonneg_neg_of_ne (v w : IndexSet k K) (h : v ≠ w) :
     have h2 := H u⁻¹ (inv_ne_zero hu) (by rw [IndexSet.order_inv2]; omega)
     rw [IndexSet.order_inv2] at h2
     omega
-  have hCoeffNe16 : v.exists_uniform_multiplier_of_lifts ≠ 0 := v.uniformizer_ne_zero3
-  have hPiOrd : v.ord2 v.exists_uniform_multiplier_of_lifts = 1 := v.ord_uniformizer
-  have he : ∀ z : K, z ≠ 0 → w.ord2 z = v.ord2 z * w.ord2 v.exists_uniform_multiplier_of_lifts := by
+  have hCoeffNe16 : v.uniformizer ≠ 0 := v.uniformizer_ne_zero3
+  have hPiOrd : v.ord2 v.uniformizer = 1 := v.ord_uniformizer
+  have he : ∀ z : K, z ≠ 0 → w.ord2 z = v.ord2 z * w.ord2 v.uniformizer := by
     intro z hz
-    have hu : z * v.exists_uniform_multiplier_of_lifts ^ (-v.ord2 z) ≠ 0 := mul_ne_zero hz (zpow_ne_zero _ hCoeffNe16)
-    have hvu : v.ord2 (z * v.exists_uniform_multiplier_of_lifts ^ (-v.ord2 z)) = 0 := by
+    have hu : z * v.uniformizer ^ (-v.ord2 z) ≠ 0 := mul_ne_zero hz (zpow_ne_zero _ hCoeffNe16)
+    have hvu : v.ord2 (z * v.uniformizer ^ (-v.ord2 z)) = 0 := by
       rw [v.order_mul6 hz (zpow_ne_zero _ hCoeffNe16), IndexSet.order_zpow2, hPiOrd]; ring
     have hwu := h0 _ hu hvu
     rw [w.order_mul6 hz (zpow_ne_zero _ hCoeffNe16), IndexSet.order_zpow2] at hwu
@@ -2247,9 +2247,9 @@ theorem exists_nonneg_neg_of_ne (v w : IndexSet k K) (h : v ≠ w) :
     rw [map_zero] at hz
     exact WithZero.exp_ne_zero hz.symm
   have hwz : w.ord2 z = 1 := by simp [IndexSet.ord2, hz]
-  have hpos : 0 ≤ w.ord2 v.exists_uniform_multiplier_of_lifts := H v.exists_uniform_multiplier_of_lifts hCoeffNe16 (by omega)
-  have h1 : v.ord2 z * w.ord2 v.exists_uniform_multiplier_of_lifts = 1 := by rw [← he z hNeZero74, hwz]
-  have hOrdEqOne : w.ord2 v.exists_uniform_multiplier_of_lifts = 1 := Int.eq_one_of_mul_eq_one_left hpos h1
+  have hpos : 0 ≤ w.ord2 v.uniformizer := H v.uniformizer hCoeffNe16 (by omega)
+  have h1 : v.ord2 z * w.ord2 v.uniformizer = 1 := by rw [← he z hNeZero74, hwz]
+  have hOrdEqOne : w.ord2 v.uniformizer = 1 := Int.eq_one_of_mul_eq_one_left hpos h1
   apply IndexSet.ext
   refine Valuation.ext fun u => ?_
   by_cases hu : u = 0
@@ -2268,7 +2268,7 @@ theorem exists_pos_at_neg_on_finset (v : IndexSet k K) (T : Finset (IndexSet k K
     ∃ z : K, z ≠ 0 ∧ 0 < v.ord2 z ∧ ∀ w ∈ T, w.ord2 z < 0 := by
   classical
   induction T using Finset.induction_on with
-  | empty => exact ⟨v.exists_uniform_multiplier_of_lifts, v.uniformizer_ne_zero3, by simp, by simp⟩
+  | empty => exact ⟨v.uniformizer, v.uniformizer_ne_zero3, by simp, by simp⟩
   | insert w' T hw' ih =>
     obtain ⟨z, hz, hPosAt, hNegOn⟩ := ih fun w hw => hT w (Finset.mem_insert_of_mem hw)
     obtain ⟨y, hy, hvy, hOtherVal⟩ :=
@@ -2653,7 +2653,7 @@ theorem finite_places_order_ne_zero (a : K) (ha : a ∈ Algebra.adjoin k (Set.ra
     v.ordGe_zero_iff.mpr (integral_mem_placeRing t v hWitness.1 _ (isIntegral_algebraMap (x := (⟨x i, hxA i⟩ :
       Algebra.adjoin k (Set.range t)))))
   have hle : ∀ v : IndexSet k K, isDivisorialOver t v → ∀ h : MvPolynomial (Fin n) k, v.val (aeval x h) ≤ 1 :=
-    fun v hWitness h => v.ordGe_zero_iff.mp (E291425.IndexSet.OrderGE.aeval (hxv v hWitness) h)
+    fun v hWitness h => v.ordGe_zero_iff.mp (ArithmeticBackground.IndexSet.OrderGE.aeval (hxv v hWitness) h)
   have hValLt14 : ∀ v : IndexSet k K, isDivisorialOver t v → v.val a < 1 → v.val (aeval x c) < 1 := by
     intro v hWitness hva
     have := hfin
@@ -2704,7 +2704,7 @@ theorem finite_places_order_ne_zero (a : K) (ha : a ∈ Algebra.adjoin k (Set.ra
         have hr : ∀ g : MvPolynomial (Fin n) k, v.val (aeval x g) < 1 →
             aeval (fun i => reduce2 v (x i)) g = 0 := fun g hg => by
           rw [← residueMap_aeval v x (hxv v hWitness) g,
-            residueMap_eq_zero_iff v _ (E291425.IndexSet.OrderGE.aeval (hxv v hWitness) g)]
+            residueMap_eq_zero_iff v _ (ArithmeticBackground.IndexSet.OrderGE.aeval (hxv v hWitness) g)]
           exact hg
         refine hypersurface_trdeg_eq f hirr (fun i => reduce2 v (x i)) (hr f hvf) ?_ h (hr h hh)
         have h1 : (n : Cardinal) ≤ Algebra.trdeg k K := by
@@ -3486,7 +3486,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
   obtain ⟨i, hi, j, hj, hij, heq⟩ := hex
   have hci : p.coeff i ≠ 0 := Polynomial.mem_support_iff.mp hi
   have hcj : p.coeff j ≠ 0 := Polynomial.mem_support_iff.mp hj
-  obtain ⟨m768693, hmi⟩ := hF _ hci
+  obtain ⟨mi, hmi⟩ := hF _ hci
   obtain ⟨mj, hmj⟩ := hF _ hcj
   set x := w a with hx
   have hx0 : x ≠ 0 := by simpa [hx] using ha
@@ -3501,7 +3501,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
       rw [← hx] at this
       rw [this, show x ^ j = x ^ i * x ^ d by rw [← pow_add, ← hjEqAdd]]; ac_rfl
     exact mul_right_cancel₀ (pow_ne_zero _ hx0) h1
-  have hxPowEq : x ^ (d * M) = g ^ (m768693 - mj) := by
+  have hxPowEq : x ^ (d * M) = g ^ (mi - mj) := by
     rw [zpow_sub₀ hg, ← hmi, ← hmj, key, mul_pow, pow_mul]
     field_simp
   have hDPos14 : 0 < d := by omega
@@ -3509,7 +3509,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
     have := Polynomial.le_natDegree_of_mem_supp j hj
     omega
   obtain ⟨q, hq⟩ := Nat.dvd_factorial hDPos14 hdLeN
-  refine ⟨(m768693 - mj) * q, ?_⟩
+  refine ⟨(mi - mj) * q, ?_⟩
   rw [hq, show d * q * M = d * M * q by ring, pow_mul, hxPowEq, zpow_mul, zpow_natCast]
 
 theorem aeval_option_eq3 {σ : Type} (s : σ → K) (z : K) (P : MvPolynomial (Option σ) k) :
@@ -3961,10 +3961,10 @@ theorem exists_integral_denominator (u : IndexSet k K) (ht : ∀ i, u.OrderGE (t
     by_cases hs0 : s = 0
     · simp [hs0]
     rw [map_div₀, hA r hr hr0, hA s hs hs0, div_one]
-  have hint : IsIntegral (adjoin k (Set.range t)) u.exists_uniform_multiplier_of_lifts⁻¹ := IsIntegral.of_finite _ _
+  have hint : IsIntegral (adjoin k (Set.range t)) u.uniformizer⁻¹ := IsIntegral.of_finite _ _
   obtain ⟨p, hp, hpa⟩ := hint
   have hle := root_val_le_one_of_monic u (p.map (algebraMap _ K)) (hp.map _) (fun i => by
-    rw [Polynomial.coeff_map]; exact hF _ (p.coeff i).2) (x := u.exists_uniform_multiplier_of_lifts⁻¹) (by rwa [Polynomial.eval_map])
+    rw [Polynomial.coeff_map]; exact hF _ (p.coeff i).2) (x := u.uniformizer⁻¹) (by rwa [Polynomial.eval_map])
   rw [map_inv₀, u.val_uniformizer] at hle
   have h1 : 1 < (WithZero.exp (-1 : ℤ))⁻¹ := by
     rw [← WithZero.exp_neg, neg_neg, ← WithZero.exp_zero, WithZero.exp_lt_exp]; norm_num
@@ -4006,7 +4006,7 @@ theorem exists_val_le_one_one_lt (u w : IndexSet k K) (h : u ≠ w) : ∃ a : K,
     have h2 := key e⁻¹ (inv_ne_zero he) (by rw [IndexSet.order_inv2]; omega)
     rw [IndexSet.order_inv2] at h2
     omega
-  set π := u.exists_uniform_multiplier_of_lifts with hπ
+  set π := u.uniformizer with hπ
   have hCoeffNe16 : π ≠ 0 := u.uniformizer_ne_zero3
   have hUnifOne : u.ord2 π = 1 := u.ord_uniformizer
   have lin : ∀ a : K, a ≠ 0 → w.ord2 a = u.ord2 a * w.ord2 π := by
@@ -4019,7 +4019,7 @@ theorem exists_val_le_one_one_lt (u w : IndexSet k K) (h : u ≠ w) : ∃ a : K,
     rw [w.order_mul6 ha hp, IndexSet.order_zpow2] at hw
     linarith
   have hm : 0 ≤ w.ord2 π := key π hCoeffNe16 (by omega)
-  have hρ := lin w.exists_uniform_multiplier_of_lifts w.uniformizer_ne_zero3
+  have hρ := lin w.uniformizer w.uniformizer_ne_zero3
   rw [IndexSet.ord_uniformizer] at hρ
   have m1 : w.ord2 π = 1 := Int.eq_one_of_dvd_one hm (Dvd.intro_left _ hρ.symm)
   apply IndexSet.ext
@@ -4049,7 +4049,7 @@ theorem exists_neg_at_place_nonneg_elsewhere (v : IndexSet k K) (s : Finset (Ind
     ∃ y : K, y ≠ 0 ∧ v.ord2 y < 0 ∧ ∀ u ∈ s, 0 < u.ord2 y := by
   classical
   induction s using Finset.induction_on with
-  | empty => exact ⟨v.exists_uniform_multiplier_of_lifts⁻¹, inv_ne_zero v.uniformizer_ne_zero3, by simp, by simp⟩
+  | empty => exact ⟨v.uniformizer⁻¹, inv_ne_zero v.uniformizer_ne_zero3, by simp, by simp⟩
   | insert u' s hu' ih =>
     have hvu : v ≠ u' := fun e => hs (e ▸ Finset.mem_insert_self _ _)
     obtain ⟨y, hy0, hyv, hBoundE2⟩ := ih (fun e => hs (Finset.mem_insert_of_mem e))
@@ -4374,7 +4374,7 @@ theorem place_eq_of_valuation_le (v w : IndexSet k K) (H : ∀ g, v.val g ≤ 1 
     intro g hg hpos
     by_contra hc
     have hw0 : w.ord2 g = 0 := by have := H0 g hg hpos.le; omega
-    obtain ⟨h, hh⟩ : ∃ h : K, h = w.exists_uniform_multiplier_of_lifts⁻¹ := ⟨_, rfl⟩
+    obtain ⟨h, hh⟩ : ∃ h : K, h = w.uniformizer⁻¹ := ⟨_, rfl⟩
     have hhNeZero3 : h ≠ 0 := by rw [hh]; exact inv_ne_zero w.uniformizer_ne_zero3
     have hOrdNegOne : w.ord2 h = -1 := by rw [hh, IndexSet.order_inv2, IndexSet.ord_uniformizer]
     have hOrdNeg : v.ord2 h < 0 := by
@@ -4394,7 +4394,7 @@ theorem place_eq_of_valuation_le (v w : IndexSet k K) (H : ∀ g, v.val g ≤ 1 
     have a2 := H0 g⁻¹ (inv_ne_zero hg) (by rw [IndexSet.order_inv2]; omega)
     rw [IndexSet.order_inv2] at a2
     omega
-  have key : ∀ g : K, g ≠ 0 → w.ord2 g = v.ord2 g * w.ord2 v.exists_uniform_multiplier_of_lifts := by
+  have key : ∀ g : K, g ≠ 0 → w.ord2 g = v.ord2 g * w.ord2 v.uniformizer := by
     intro g hg
     have hu := zpow_ne_zero (-v.ord2 g) v.uniformizer_ne_zero3
     have e1 := v.order_mul6 hg hu
@@ -4404,7 +4404,7 @@ theorem place_eq_of_valuation_le (v w : IndexSet k K) (H : ∀ g, v.val g ≤ 1 
     have h3 := H2 _ (mul_ne_zero hg hu) (by rw [e1]; ring)
     rw [e2] at h3
     linear_combination h3
-  have ha : w.ord2 v.exists_uniform_multiplier_of_lifts = 1 := by
+  have ha : w.ord2 v.uniformizer = 1 := by
     have hpos := H1 _ v.uniformizer_ne_zero3 (by simp)
     have h4 := key _ w.uniformizer_ne_zero3
     rw [IndexSet.ord_uniformizer] at h4
@@ -4860,11 +4860,11 @@ theorem card_extensions_le_degree (KernelContext LocalRealization : Type) [Field
 
 
 theorem place_of_over_valuationSubring (LocalRealization : Type) [Field LocalRealization] [Algebra k LocalRealization] (O' : ValuationSubring LocalRealization) (w : IndexSet k LocalRealization)
-    (hw : placeRing w = O') : ∀ y : LocalRealization, y ≠ 0 → ∃ j : ℤ, O'.valuation y = O'.valuation w.exists_uniform_multiplier_of_lifts ^ j := by
+    (hw : placeRing w = O') : ∀ y : LocalRealization, y ≠ 0 → ∃ j : ℤ, O'.valuation y = O'.valuation w.uniformizer ^ j := by
   intro y hy
   refine ⟨w.ord2 y, ?_⟩
-  have hu0 : w.exists_uniform_multiplier_of_lifts ≠ 0 := w.uniformizer_ne_zero3
-  set u : LocalRealization := y / w.exists_uniform_multiplier_of_lifts ^ (w.ord2 y) with hu
+  have hu0 : w.uniformizer ≠ 0 := w.uniformizer_ne_zero3
+  set u : LocalRealization := y / w.uniformizer ^ (w.ord2 y) with hu
   have hUNeZero : u ≠ 0 := div_ne_zero hy (zpow_ne_zero _ hu0)
   have hwu : w.val u = 1 := by
     rw [hu, map_div₀, map_zpow₀, w.val_uniformizer, w.val_eq_measure hy, ← WithZero.exp_zsmul]
@@ -4882,10 +4882,10 @@ theorem place_of_over_valuationSubring (LocalRealization : Type) [Field LocalRea
     calc (1 : O'.ValueGroup) = O'.valuation u * O'.valuation u⁻¹ := hm.symm
       _ ≤ O'.valuation u * 1 := by gcongr
       _ = O'.valuation u := mul_one _
-  have hy' : y = u * w.exists_uniform_multiplier_of_lifts ^ (w.ord2 y) := by
+  have hy' : y = u * w.uniformizer ^ (w.ord2 y) := by
     rw [hu, div_mul_cancel₀]; exact zpow_ne_zero _ hu0
-  calc O'.valuation y = O'.valuation (u * w.exists_uniform_multiplier_of_lifts ^ (w.ord2 y)) := by rw [← hy']
-    _ = O'.valuation w.exists_uniform_multiplier_of_lifts ^ (w.ord2 y) := by rw [map_mul, hValEq14, one_mul, map_zpow₀]
+  calc O'.valuation y = O'.valuation (u * w.uniformizer ^ (w.ord2 y)) := by rw [← hy']
+    _ = O'.valuation w.uniformizer ^ (w.ord2 y) := by rw [map_mul, hValEq14, one_mul, map_zpow₀]
 
 theorem place_restriction_tower (KernelContext LocalRealization : Type) [Field KernelContext] [Field LocalRealization] [Algebra k LocalRealization] [Algebra KernelContext LocalRealization]
     [FiniteDimensional KernelContext LocalRealization] (S : IntermediateField k LocalRealization) (hS : ∀ b : KernelContext, algebraMap KernelContext LocalRealization b ∈ S) :
@@ -4919,38 +4919,38 @@ theorem valuation_of_place_eq (LocalRealization : Type) [Field LocalRealization]
 
 theorem place_reduction_mod (ModPReduction LocalRealization : Type) [Field ModPReduction] [Field LocalRealization] [Algebra k ModPReduction] [Algebra k LocalRealization]
     (φ : ModPReduction →ₐ[k] LocalRealization) (w : IndexSet k LocalRealization) (v : IndexSet k ModPReduction) (h : (placeRing w).comap φ.toRingHom = placeRing v) :
-    ∃ e : ℕ, liesOverWithRamification φ w v e ∧ (e : ℤ) = w.ord2 (φ v.exists_uniform_multiplier_of_lifts) := by
+    ∃ e : ℕ, liesOverWithRamification φ w v e ∧ (e : ℤ) = w.ord2 (φ v.uniformizer) := by
   have hmem : ∀ a, φ a ∈ placeRing w ↔ a ∈ placeRing v := fun a => by rw [← h]; rfl
   have hNegOne2 : ∀ {M : Type} [Field M] [Algebra k M] (u : IndexSet k M) (x : M), x ≠ 0 →
       (x ∈ placeRing u ↔ 0 ≤ u.ord2 x) := by
     intro M _ _ u x hx
     rw [Valuation.mem_valuationSubring_iff, ← u.ordGe_zero_iff, u.ordGe_iff_le_ord hx]
-  have hMultNeZero : v.exists_uniform_multiplier_of_lifts ≠ 0 := v.uniformizer_ne_zero3
-  have hpos : 0 < w.ord2 (φ v.exists_uniform_multiplier_of_lifts) := by
-    have h1 : v.exists_uniform_multiplier_of_lifts⁻¹ ∉ placeRing v := by
+  have hMultNeZero : v.uniformizer ≠ 0 := v.uniformizer_ne_zero3
+  have hpos : 0 < w.ord2 (φ v.uniformizer) := by
+    have h1 : v.uniformizer⁻¹ ∉ placeRing v := by
       rw [hNegOne2 v _ (inv_ne_zero hMultNeZero), IndexSet.order_inv2, IndexSet.ord_uniformizer]; norm_num
-    have h2 : φ v.exists_uniform_multiplier_of_lifts⁻¹ ∉ placeRing w := fun hh => h1 ((hmem _).1 hh)
+    have h2 : φ v.uniformizer⁻¹ ∉ placeRing w := fun hh => h1 ((hmem _).1 hh)
     rw [hNegOne2 w _ ((map_ne_zero φ).2 (inv_ne_zero hMultNeZero)), map_inv₀, IndexSet.order_inv2] at h2
     omega
-  have key : ∀ a, w.ord2 (φ a) = w.ord2 (φ v.exists_uniform_multiplier_of_lifts) * v.ord2 a := by
+  have key : ∀ a, w.ord2 (φ a) = w.ord2 (φ v.uniformizer) * v.ord2 a := by
     intro a
     by_cases ha : a = 0
     · simp [ha]
-    have hMultPowNeZero : v.exists_uniform_multiplier_of_lifts ^ v.ord2 a ≠ 0 := zpow_ne_zero _ hMultNeZero
-    have hu0 : a / v.exists_uniform_multiplier_of_lifts ^ v.ord2 a ≠ 0 := div_ne_zero ha hMultPowNeZero
-    have hvu : v.ord2 (a / v.exists_uniform_multiplier_of_lifts ^ v.ord2 a) = 0 := by
+    have hMultPowNeZero : v.uniformizer ^ v.ord2 a ≠ 0 := zpow_ne_zero _ hMultNeZero
+    have hu0 : a / v.uniformizer ^ v.ord2 a ≠ 0 := div_ne_zero ha hMultPowNeZero
+    have hvu : v.ord2 (a / v.uniformizer ^ v.ord2 a) = 0 := by
       rw [v.order_div2 ha hMultPowNeZero, IndexSet.order_zpow2, IndexSet.ord_uniformizer]; ring
-    have h1 : φ (a / v.exists_uniform_multiplier_of_lifts ^ v.ord2 a) ∈ placeRing w := (hmem _).2 ((hNegOne2 v _ hu0).2 hvu.ge)
-    have h2 : φ (a / v.exists_uniform_multiplier_of_lifts ^ v.ord2 a)⁻¹ ∈ placeRing w :=
+    have h1 : φ (a / v.uniformizer ^ v.ord2 a) ∈ placeRing w := (hmem _).2 ((hNegOne2 v _ hu0).2 hvu.ge)
+    have h2 : φ (a / v.uniformizer ^ v.ord2 a)⁻¹ ∈ placeRing w :=
       (hmem _).2 ((hNegOne2 v _ (inv_ne_zero hu0)).2 (by rw [IndexSet.order_inv2, hvu]; simp))
     rw [hNegOne2 w _ ((map_ne_zero φ).2 hu0)] at h1
     rw [hNegOne2 w _ ((map_ne_zero φ).2 (inv_ne_zero hu0)), map_inv₀, IndexSet.order_inv2] at h2
-    have hwu : w.ord2 (φ (a / v.exists_uniform_multiplier_of_lifts ^ v.ord2 a)) = 0 := by omega
-    have hau : φ a = φ (a / v.exists_uniform_multiplier_of_lifts ^ v.ord2 a) * φ v.exists_uniform_multiplier_of_lifts ^ v.ord2 a := by
+    have hwu : w.ord2 (φ (a / v.uniformizer ^ v.ord2 a)) = 0 := by omega
+    have hau : φ a = φ (a / v.uniformizer ^ v.ord2 a) * φ v.uniformizer ^ v.ord2 a := by
       rw [← map_zpow₀, ← map_mul, div_mul_cancel₀ _ hMultPowNeZero]
     rw [hau, w.order_mul6 ((map_ne_zero φ).2 hu0) (zpow_ne_zero _ ((map_ne_zero φ).2 hMultNeZero)), IndexSet.order_zpow2, hwu]
     ring
-  refine ⟨(w.ord2 (φ v.exists_uniform_multiplier_of_lifts)).toNat, ⟨by omega, fun a => ?_⟩, by omega⟩
+  refine ⟨(w.ord2 (φ v.uniformizer)).toNat, ⟨by omega, fun a => ?_⟩, by omega⟩
   rw [key a, Int.toNat_of_nonneg hpos.le]
 
 def placeComap (KernelContext LocalRealization : Type) [Field KernelContext] [Field LocalRealization] [Algebra k KernelContext] [Algebra k LocalRealization] [Algebra KernelContext LocalRealization]
@@ -5096,7 +5096,7 @@ theorem placeMap_residue (KernelContext LocalRealization : Type) [Field KernelCo
     [IsScalarTower k KernelContext LocalRealization] [FiniteDimensional KernelContext LocalRealization] [IsGalois KernelContext LocalRealization] (O' : ValuationSubring LocalRealization)
     (v : IndexSet k KernelContext) (hWitness : O'.comap (algebraMap KernelContext LocalRealization) = placeRing v) (w : IndexSet k LocalRealization) (hw : placeRing w = O')
     (F : IntermediateField KernelContext LocalRealization) :
-    ∃ d, 0 < d ∧ (∃ b ∈ F, O'.valuation (w.exists_uniform_multiplier_of_lifts ^ d) = O'.valuation b) ∧
+    ∃ d, 0 < d ∧ (∃ b ∈ F, O'.valuation (w.uniformizer ^ d) = O'.valuation b) ∧
       d ≤ (Finset.univ.filter fun σ : LocalRealization ≃ₐ[KernelContext] LocalRealization => (∀ x, O'.valuation (σ x) = O'.valuation x ∧ (O'.valuation x ≤ 1 → O'.valuation (σ x - x) < 1)) ∧ ∀ x ∈ F, σ x = x).card := by
   classical
   have := placeMap_injective (k := k) KernelContext LocalRealization F
@@ -5123,9 +5123,9 @@ theorem placeMap_residue (KernelContext LocalRealization : Type) [Field KernelCo
   set H := Finset.univ.filter fun σ : LocalRealization ≃ₐ[KernelContext] LocalRealization => ∀ x ∈ F, σ x = x with hH
   set D := H.filter fun σ => ∀ x, w.val (σ x) = w.val x with hD
   set I := Finset.univ.filter fun σ : LocalRealization ≃ₐ[KernelContext] LocalRealization => (∀ x, O'.valuation (σ x) = O'.valuation x ∧ (O'.valuation x ≤ 1 → O'.valuation (σ x - x) < 1)) ∧ ∀ x ∈ F, σ x = x with hI
-  refine ⟨e, hExtensionSpec.1, ⟨φ otherPlace.exists_uniform_multiplier_of_lifts, otherPlace.exists_uniform_multiplier_of_lifts.2, ?_⟩, ?_⟩
+  refine ⟨e, hExtensionSpec.1, ⟨φ otherPlace.uniformizer, otherPlace.uniformizer.2, ?_⟩, ?_⟩
 
-  · have h0 : φ otherPlace.exists_uniform_multiplier_of_lifts ≠ 0 := (map_ne_zero φ).2 otherPlace.uniformizer_ne_zero3
+  · have h0 : φ otherPlace.uniformizer ≠ 0 := (map_ne_zero φ).2 otherPlace.uniformizer_ne_zero3
     apply hAuxW.eq_iff.1
     rw [w.val_eq_measure h0, w.val_eq_measure (pow_ne_zero _ w.uniformizer_ne_zero3), IndexSet.order_pow_mul, IndexSet.ord_uniformizer, ← he, mul_one]
   have hact : ∀ σ ∈ H, placeComap KernelContext LocalRealization σ w ∈ s ∧ e' (placeComap KernelContext LocalRealization σ w) = e ∧
@@ -5300,7 +5300,7 @@ theorem compositum_valuation_aux [Algebra k Ω] (O : ValuationSubring Ω) (hO : 
   set F₂ : IntermediateField E G' := (extendScalars h₂).comap G'.val with hF₂
   intro a ha
   have haG : a ∈ G := (sup_le h₁' h₂') ha
-  have key := card_extensions_le_degree E G' O' hn w.exists_uniform_multiplier_of_lifts w.uniformizer_ne_zero3 hπ F₁ F₂
+  have key := card_extensions_le_degree E G' O' hn w.uniformizer w.uniformizer_ne_zero3 hπ F₁ F₂
     (placeMap_residue E G' O' v hv' w hw F₁) (placeMap_residue E G' O' v hv' w hw F₂)
     (by
       intro y hy
@@ -5361,7 +5361,7 @@ theorem exists_uniformizer_in_subfield_of_comap_eq_placeRing [Algebra k Ω] (O :
     (∀ a ∈ E, a ∈ O → O.valuation a < 1 → a / π ∈ O) ∧ (∀ a ∈ E, ∃ j : ℕ, π ^ j * a ∈ O) := by
   have hmem := place_restrict_valuation_eq O E v hWitness
   have hlt := place_restrict_residue O E v hWitness
-  refine ⟨(v.exists_uniform_multiplier_of_lifts : Ω), v.exists_uniform_multiplier_of_lifts.2, by exact_mod_cast v.uniformizer_ne_zero3, ?_, ?_, ?_⟩
+  refine ⟨(v.uniformizer : Ω), v.uniformizer.2, by exact_mod_cast v.uniformizer_ne_zero3, ?_, ?_, ?_⟩
   · rw [hlt, v.val_uniformizer, ← WithZero.exp_zero, WithZero.exp_lt_exp]
     norm_num
   · intro a hAMem2 hAInt hACond
@@ -5371,7 +5371,7 @@ theorem exists_uniformizer_in_subfield_of_comap_eq_placeRing [Algebra k Ω] (O :
     rw [hlt] at hACond
     by_cases h0 : a' = 0
     · rw [h0]; simp
-    have e2 : ((a' : Ω) / (v.exists_uniform_multiplier_of_lifts : Ω)) = ((a' / v.exists_uniform_multiplier_of_lifts : E) : Ω) := by norm_cast
+    have e2 : ((a' : Ω) / (v.uniformizer : Ω)) = ((a' / v.uniformizer : E) : Ω) := by norm_cast
     rw [e2, hmem, ← v.ordGe_zero_iff, v.ordGe_iff_le_ord (div_ne_zero h0 v.uniformizer_ne_zero3), v.order_div2 h0 v.uniformizer_ne_zero3,
       v.ord_uniformizer]
     have h3 := (v.ordGe_one_iff (u := a')).mpr hACond
@@ -5384,7 +5384,7 @@ theorem exists_uniformizer_in_subfield_of_comap_eq_placeRing [Algebra k Ω] (O :
     · refine ⟨0, ?_⟩
       rw [e1, h0]; simp
     refine ⟨(-(v.ord2 a')).toNat, ?_⟩
-    have e2 : (v.exists_uniform_multiplier_of_lifts : Ω) ^ (-(v.ord2 a')).toNat * a = ((v.exists_uniform_multiplier_of_lifts ^ (-(v.ord2 a')).toNat * a' : E) : Ω) := by
+    have e2 : (v.uniformizer : Ω) ^ (-(v.ord2 a')).toNat * a = ((v.uniformizer ^ (-(v.ord2 a')).toNat * a' : E) : Ω) := by
       rw [e1]; norm_cast
     rw [e2, hmem, ← v.ordGe_zero_iff, v.ordGe_iff_le_ord (mul_ne_zero (pow_ne_zero _ v.uniformizer_ne_zero3) h0),
       v.order_mul6 (pow_ne_zero _ v.uniformizer_ne_zero3) h0, v.order_pow_mul, v.ord_uniformizer]

@@ -62,10 +62,10 @@ def IsGenericScaledPresentation {K : Type} [Field K] [CharZero K] (c : γ → �
     𝒮.coord2 (algebraMap ℚ K ∘ c) t ϑ = ξ
 
 def IsBoundedScaledTangentDirection {F : Type} [Field F] [NumberField F] (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → F) (t : Fin s → F)
-    (ϑ : F) (z : γ → F) (Λ : ℝ) : Prop := 𝒮.isScaledTangentDirection ρ c t ϑ z ∧ ∀ I v, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 →
+    (ϑ : F) (z : γ → F) (Λ : ℝ) : Prop := 𝒮.isScaledTangentDirection ρ c t ϑ z ∧ ∀ I v, 𝒮.logDerivMinor c t ϑ I ≠ 0 →
   (∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim z v) (I j) = 0) → ∀ l,
-    (∀ w : FinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) → w (𝒮.logDeriv4 c t ϑ (Sum.elim z v) l) ≤ 1) ∧
-    ∀ w : InfinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+    (∀ w : FinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) → w (𝒮.logDeriv4 c t ϑ (Sum.elim z v) l) ≤ 1) ∧
+    ∀ w : InfinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
       w (𝒮.logDeriv4 c t ϑ (Sum.elim z v) l) ≤ Real.exp Λ
 
 def HasBoundedTangentGeneratorData (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → ℚ) (N : ℕ) (h : ℝ) : Prop :=
@@ -96,7 +96,7 @@ def ScaledPresentationSpecialization : Prop := ∀ (F γ σ : Type) [Field F] [C
   𝒢.Admissible4 a X L 3 → 𝒢.NonexceptionalSUnitValuationBound a X L ξ → 𝒮.Size2 0 (size L) → (∀ k, ht (c k) ≤ size L * Real.log X) → 𝒢.weightedSimplex X L ϑ →
   IsGenericScaledPresentation 𝒮 c (𝒢.T ∘ j) ϑ ξ → let c' := algebraMap ℚ F ∘ c; let t := 𝒢.z.val ∘ 𝒢.T ∘ j
     𝒮.Regular2 c' t (𝒢.z.val ϑ) ∧ 𝒮.coord2 c' t (𝒢.z.val ϑ) = 𝒢.z.val ∘ ξ ∧
-    (∀ i l, 𝒮.logDeriv4 c' t (𝒢.z.val ϑ) (Sum.elim 0 (Pi.single i 1)) l = 𝒢.importedIteratedJumpAckermannBound 𝒢.D ξ (j i) l / 𝒢.z.val (ξ l)) ∧
+    (∀ i l, 𝒮.logDeriv4 c' t (𝒢.z.val ϑ) (Sum.elim 0 (Pi.single i 1)) l = 𝒢.derivationEvalMatrix 𝒢.D ξ (j i) l / 𝒢.z.val (ξ l)) ∧
     ∀ z : Fin (card σ) → γ → ℤ, (∀ b k, ht (z b k : ℚ) ≤ size L * Real.log X) →
       (𝒮.TangentDirectionsSpan (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ fun b k => (z b k : 𝒢.K)) →
         𝒮.TangentDirectionsSpan c' t (𝒢.z.val ϑ) fun b k => (z b k : F)
@@ -151,7 +151,7 @@ def TangentDataGermLift : Prop := ∀ (F σ : Type) [Field F] [CharZero F] [Fint
     Small2 X (size L) (P i) ∧ aeval (x ∘ c) (P i) = 0 ∧ aeval (x ∘ c) (pderiv none (P i)) ≠ 0 ∧
       ∀ k, ∑ o, aeval (x ∘ c) (pderiv o (P i)) * A k (c o) = 0) →
     ∃ (𝒢 : Germ F) (j : Fin s ≃ Fin 𝒢.s) (ξ : σ ⊕ Fin r → 𝒢.K), 𝒢.NonexceptionalSUnitValuationBound a X (L + endpointCutWeight a 1) ξ ∧ 𝒢.z.val ∘ ξ = x ∧
-      ξ ∘ .inl ∘ e = 𝒢.T ∘ j ∧ (∀ i, aeval ξ (ρ i) = 0) ∧ (𝒢.Admissible4 a X L 3 → ∀ i, 𝒢.importedIteratedJumpAckermannBound 𝒢.D ξ (j i) = A i)
+      ξ ∘ .inl ∘ e = 𝒢.T ∘ j ∧ (∀ i, aeval ξ (ρ i) = 0) ∧ (𝒢.Admissible4 a X L 3 → ∀ i, 𝒢.derivationEvalMatrix 𝒢.D ξ (j i) = A i)
 
 def ParameterEvaluationAssembly : Prop := GermBasicProperties → RationalParameterEvaluationBound
 def GermChartLift : Prop := GrowthIterationProperties → (∀ a, EffectiveMonicGeneratorExists a (baseGrowth a)^[729]) → GermBasicProperties → HasTranscendenceBound → RationalParameterEvaluationBound → ScaledPresentationExistence

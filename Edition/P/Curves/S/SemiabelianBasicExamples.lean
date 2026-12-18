@@ -1,7 +1,7 @@
 /- Reading edition
-Combines finite generation and function field hypotheses about curves over a field to
-establish a basic example statement, whose precise content depends on predicates defined
-elsewhere.
+For a smooth curve over a perfect field, identify its function
+field, regular differentials and Riemann–Roch genus. Relate
+rational points to rational places through their local rings.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

@@ -1,7 +1,7 @@
 /- Reading edition
-Uses iterated geodesic averages along random group orbits in a complete CAT(0) space to
-show finite group fixed points behave well, with mean squared distance to the projection
-decaying like 1/(n+1).
+For a finite isometric action on a complete CAT(0) space, proves fixedPoints is
+closed convex and derives an orbit variance bound at the fixed-point projection p of
+y. Bounds the uniform mean of dist(randomWalkMean y g, p)^2 by dist(y, p)^2/(n+1).
 -/
 
 module
@@ -45,7 +45,7 @@ theorem dist_geodesic_sq_le {s u p : X} {α : ℝ} (hα : α ∈ Set.Icc (0:ℝ)
 section Orbit
 variable {G : Type*} [Group G] [Fintype G] [MulAction G X] [IsIsometricSMul G X]
 
-theorem fixedPoints_projectable (y : X) : ClosedConvexSet (MulAction.fixedPoints G X) := by
+theorem fixedPoints_projectable (y : X) : NonemptyClosedConvexSet (MulAction.fixedPoints G X) := by
   obtain ⟨p, hp, -⟩ := exists_fixedPoint_of_bounded_orbit (G := G) y (∑ g : G, dist (g • y) y) fun g =>
     Finset.single_le_sum (f := fun g : G => dist (g • y) y) (fun _ _ => dist_nonneg) (Finset.mem_univ g)
   exact closedConvex_fixedPoints ⟨p, hp⟩
@@ -95,7 +95,7 @@ theorem randomWalkMean_snoc (y : X) {n : ℕ} (g : Fin (n + 1) → G) (a : G) :
     exact congrArg (· • y) (Fin.snoc_castSucc (α := fun _ => G) a g ⟨i, lt⟩)
   · exact congrArg (· • y) (Fin.snoc_last (α := fun _ => G) a g)
 
-theorem avg_dist_randomWalkMean_le (y : X) (n : ℕ) :
+theorem avg_dist_sq_randomWalkMean_le (y : X) (n : ℕ) :
     (∑ g : Fin (n + 1) → G, dist (randomWalkMean y g) (proj (MulAction.fixedPoints G X) y) ^ 2) /
       (Fintype.card G : ℝ) ^ (n + 1) ≤ dist y (proj (MulAction.fixedPoints G X) y) ^ 2 / (n + 1) := by
   have card : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos

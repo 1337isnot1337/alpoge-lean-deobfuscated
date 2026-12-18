@@ -1,7 +1,7 @@
 /- Reading edition
-Defines signed graded additive families, derives their diagonal scaling law, and uses
-coefficient uniqueness over infinite fields to prove the divided power multiplication
-formula.
+Defines SignedGradedFamily for upper and lower GradedSL2Data, proves diagonal scaling
+and stability, and over infinite fields uses polynomial coefficient vanishing to
+derive U l * U m = ((l + m).choose m) • U (l + m) and stable coefficient spans.
 -/
 
 module
@@ -56,10 +56,10 @@ variable {G : IntegerGrading M} {ε : ℤ} {U : ℕ → M.toSubmoduleModel.endom
 include h
 
 theorem cases (i j : ℤ) : ε * (j - i) < 0 ∨ ∃ l : ℕ, j = i + ε * l := by
-  rcases lt_or_ge (ε * (j - i)) 0 with hlt | hNegOne2
+  rcases lt_or_ge (ε * (j - i)) 0 with hlt | hnonneg
   · exact .inl hlt
   · refine .inr ⟨(ε * (j - i)).toNat, ?_⟩
-    rw [Int.toNat_of_nonneg hNegOne2]
+    rw [Int.toNat_of_nonneg hnonneg]
     rcases h.sign with rfl | rfl <;> ring
 
 theorem diagonal2 (α : K) (i : ℤ) : G.π i * u α * G.π i = G.π i := by
@@ -69,26 +69,26 @@ theorem eval_zero_eq_one : u 0 = 1 := by
   refine G.ext_blocks fun i j => ?_
   rw [mul_one]
   rcases h.cases i j with hlt | ⟨l, rfl⟩
-  · rw [h.off _ _ _ hlt, G.trace_zero_on_real_span i j (by rintro rfl; simp at hlt)]
+  · rw [h.off _ _ _ hlt, G.orthogonal_proj i j (by rintro rfl; simp at hlt)]
   · rcases l with _ | l
     · simp [h.diagonal2, G.idem]
-    · rw [h.matrixBlock, zero_pow l.succ_ne_zero, zero_smul, G.trace_zero_on_real_span]
+    · rw [h.matrixBlock, zero_pow l.succ_ne_zero, zero_smul, G.orthogonal_proj]
       rcases h.sign with rfl | rfl <;> omega
 
-def scaleParameter (α : K) : M.toSubmoduleModel.endomorphismAlgebraˣ where
+def evalUnit (α : K) : M.toSubmoduleModel.endomorphismAlgebraˣ where
   val := u α
   inv := u (-α)
   val_inv := by rw [← h.add, add_neg_cancel, h.eval_zero_eq_one]
   inv_val := by rw [← h.add, neg_add_cancel, h.eval_zero_eq_one]
 
-theorem scale_parameter_add (α β : K) : h.scaleParameter (α + β) = h.scaleParameter α * h.scaleParameter β := Units.ext (h.add α β)
+theorem evalUnit_add (α β : K) : h.evalUnit (α + β) = h.evalUnit α * h.evalUnit β := Units.ext (h.add α β)
 
-theorem scale_parameter_zero : h.scaleParameter 0 = 1 := Units.ext h.eval_zero_eq_one
+theorem evalUnit_zero : h.evalUnit 0 = 1 := Units.ext h.eval_zero_eq_one
 
-theorem scale_parameter_neg (α : K) : h.scaleParameter (-α) = (h.scaleParameter α)⁻¹ := Units.ext rfl
+theorem evalUnit_neg (α : K) : h.evalUnit (-α) = (h.evalUnit α)⁻¹ := Units.ext rfl
 
 theorem diagonal_mul_scaled_eval {τ : ℤ → K} {t : K} (hτ : ∀ i (l : ℕ), τ (i + ε * l) = τ i * t ^ l) (α : K) :
-    G.subst_computed_inputs τ * u (α * t) = u α * G.subst_computed_inputs τ := by
+    G.diagonal τ * u (α * t) = u α * G.diagonal τ := by
   refine G.ext_blocks fun i j => ?_
   rw [G.block_diagonal_mul, G.block_mul_diagonal]
   rcases h.cases i j with hlt | ⟨l, rfl⟩
@@ -97,11 +97,11 @@ theorem diagonal_mul_scaled_eval {τ : ℤ → K} {t : K} (hτ : ∀ i (l : ℕ)
     congr 1
     ring
 
-theorem diagonal_equalizer_stable {T : M.Sub Unit} (hπ : ∀ i, Stab (G.π i) T) (hU : ∀ l, Stab (U l) T) (α : K) : Stab (u α) T := by
+theorem eval_stable {T : M.Sub Unit} (hπ : ∀ i, Stab (G.π i) T) (hU : ∀ l, Stab (U l) T) (α : K) : Stab (u α) T := by
   refine G.stab_of_stab_blocks_and_proj (fun i j => ?_) hπ
   rcases h.cases i j with hlt | ⟨l, rfl⟩
   · rw [h.off _ _ _ hlt]
-    exact Stab.topPath T
+    exact Stab.zero_endo T
   · rw [h.matrixBlock]
     exact ((hU l).mul (hπ _)).smul _
 
@@ -142,7 +142,7 @@ theorem mul [Infinite K] (l m : ℕ) : U l * U m = ((l + m).choose m : K) • U 
     exact sub_eq_zero.2 e.symm
 
 theorem proj_span_eval_one_eq_coeff_span (s : Set ℤ) :
-    ⨆ i, ((G.leadingCoefficientSpace s).mapEnd (u 1)).mapEnd (G.π i) = ⨆ l ∈ s, ⨆ m, endoRange (U m * G.π l) := by
+    ⨆ i, ((G.gradedSpan s).mapEnd (u 1)).mapEnd (G.π i) = ⨆ l ∈ s, ⨆ m, endoRange (U m * G.π l) := by
   simp only [← Sub.mapEnd_mul]
   simp only [G.endo_map_graded_span]
   refine le_antisymm (iSup_le fun i => iSup₂_le fun l hl => ?_) (iSup₂_le fun l hl => iSup_le fun m => ?_)

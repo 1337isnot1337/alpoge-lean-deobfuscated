@@ -165,7 +165,7 @@ theorem gram_layer_nonpos_on_compl (hW : StandardWindowConventions) (hDataZ : Un
         positivity
     · simp [(ht i).2.2.2 m (not_lt.1 hm)]
   have hYAux := boxClosure_insert_fixed_fixed S hDataZ hq hY
-  have h1 := hEta15.gram_layer_le_cone_of_dominated S hDataZ ht hη hle u hDataZ.1 hYAux
+  have h1 := ShiftInvariantCone.gram_layer_le_cone_of_dominated S hDataZ ht hη hle u hDataZ.1 hYAux
   have hIndicatorEq : coneSum2 S n (fun _ : Fin (r + 1) => prefixProfile n (I.indicator fun _ => c)) Z =
       c • coneSum2 S n (fun _ : Fin (r + 1) => prefixProfile n (I.indicator fun _ => 1)) Z := by
     rw [← cone_sum_smul S (fun _ => prefixProfile_indicator_decreasing hI 1) c hDataZ]

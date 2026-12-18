@@ -11,7 +11,7 @@ import P.PureShimura.V.ValuationIntegralityCriterion
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hDom5
+namespace PureShimura2.extendLie.ThetaModelValuation
 open PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.AsympMonotone.T
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {A : Subgroup T.G} {ι : Type} {F : T.X → ℂ} {j p : ℕ}
 
@@ -22,9 +22,9 @@ theorem aeval_apply3 {R : Type} [CommRing R] [Algebra R ℂ] (y : ι → T.X →
     aeval y P x = aeval (y · x) P := comp_aeval_apply _ (Pi.evalAlgHom R (fun _ => ℂ) x) P
 def IsLocallyRational2 (y : ι → T.R) (u : T.R) (F : T.X → ℂ) : Prop := ∀ x₀, T.ev x₀ u ≠ 0 → ∃ P Q : MvPolynomial ι ℂ,
   aeval (fun i => T.ev x₀ (y i)) Q ≠ 0 ∧ ∀ x, T.ev x u ≠ 0 → F x * aeval (fun i => T.ev x (y i)) Q = aeval (fun i => T.ev x (y i)) P
-theorem exists_pow_eval_lower_bound [Finite ι] (o : A ∈ T.Op) (le : A ≤ m.Γ) {y : ι → T.R} (fx : ∀ i, y i ∈ T.perm_apply_eq_of_fixes_torsion A) {k₀ : m.κ} (h : IsLocallyRational2 y (m.z k₀) F) {c}
-    (k : c ∈ m.χ) : ∃ (n l : ℕ) (a : Fin l → ℂ) (f : Fin l → T.R), (∀ i, f i ∈ T.perm_apply_eq_of_fixes_torsion A) ∧
-      ∀ x, T.ev x ((m.degree_le_of_bounded_shear c * m.z k₀) ^ n) * F x = ∑ i, a i * T.ev x (f i) := by
+theorem exists_pow_eval_lower_bound [Finite ι] (o : A ∈ T.Op) (le : A ≤ m.Γ) {y : ι → T.R} (fx : ∀ i, y i ∈ T.fixedPoints A) {k₀ : m.κ} (h : IsLocallyRational2 y (m.z k₀) F) {c}
+    (k : c ∈ m.χ) : ∃ (n l : ℕ) (a : Fin l → ℂ) (f : Fin l → T.R), (∀ i, f i ∈ T.fixedPoints A) ∧
+      ∀ x, T.ev x ((m.generatorMonomial c * m.z k₀) ^ n) * F x = ∑ i, a i * T.ev x (f i) := by
   let Y : ι ⊕ m.κ → T.R := Sum.elim y m.z
   have hYMem : ∀ i, Y i ∈ IsTrivialOn A := by rintro (i | i); exacts [fx i, fun g a => m.z_mem_invariants i g (le a)]
   let ε : MvPolynomial _ ℂ →ₐ[ℂ] (T.X → ℂ) := aeval fun i x => T.ev x (Y i)
@@ -54,7 +54,7 @@ theorem exists_pow_eval_lower_bound [Finite ι] (o : A ∈ T.Op) (le : A ≤ m.�
   rw [P.support.equivFin.symm.sum_comp fun d => P.coeff d * T.ev x (∏ l ∈ d.1.support, Y l ^ d.1 l),
     Finset.sum_coe_sort _ fun d => P.coeff d * T.ev x (∏ l ∈ d.support, Y l ^ d l)]
   have := (congrFun e x).trans ((aeval_apply3 _ P x).trans ((aeval_def _ _).trans (eval₂_eq _ _ _)))
-  simpa [ε, Y, termModel.degree_le_of_bounded_shear, Finsupp.prod] using this
+  simpa [ε, Y, termModel.generatorMonomial, Finsupp.prod] using this
 theorem eq_sum_coeff [Fintype ι] {a : ι → ℂ} {b : ι → T.R} (h : harm j F) (e : ∀ x, F x = ∑ i, a i * T.ev x (b i)) (x : T.X) :
     F x = ∑ i, a i * T.ev x ((T.indicatorWeight (b i)).coeff j) := by
   have := Polynomial.eq_of_infinite_eval_eq (.monomial j (F x)) (∑ i, .C (a i) * (T.indicatorWeight (b i)).map (T.ev x : T.R →+* ℂ))
@@ -68,9 +68,9 @@ def placeDividesInt (S : Subring T.R) (Z : T.R) : Submonoid T.R where
   one_mem' := ⟨0, 1, one_mem _, by simp⟩
   mul_mem' := fun ⟨n, r, a, u⟩ ⟨n', r', b, v⟩ => ⟨n + n', _, mul_mem a b, by rw [pow_add, u, v]; ring⟩
 theorem change_support_weight_bound [Finite ι] (invariant_integrality_holds : FrobeniusNorm.invariantIntegralityAtPrimes) (hRelation3 : ModPFrobenius.TaggedIndex m V p) (o : A ∈ T.Op) (le : A ≤ m.Γ) (intervalProjection2 : m.EtaleIdentityChart V A) {y : ι → T.R}
-    (fx : ∀ i, y i ∈ T.perm_apply_eq_of_fixes_torsion A) {k₀ : m.κ} (h : IsLocallyRational2 y (m.z k₀) F) (hm : harm 0 F) (pt : ∃ x, m.CoordinateFamily V x ∧ V.valuation (T.ev x (m.z k₀)) = 1)
+    (fx : ∀ i, y i ∈ T.fixedPoints A) {k₀ : m.κ} (h : IsLocallyRational2 y (m.z k₀) F) (hm : harm 0 F) (pt : ∃ x, m.CoordinateFamily V x ∧ V.valuation (T.ev x (m.z k₀)) = 1)
     (rowSchedule : ∀ x, m.CoordinateFamily V x → V.valuation (T.ev x (m.z k₀)) = 1 → F x ∈ V) {c} (k : c ∈ m.χ) {Z : T.R} (hRule3 : T.extendedDegree j Z)
-    (d₀ : m.z k₀ ∈ placeDividesInt (m.A V ⊤) Z) (d₁ : m.degree_le_of_bounded_shear c ∈ placeDividesInt (m.A V ⊤) Z) : ∃ (n r : ℕ) (a : Fin r → V) (b : Fin r → T.R),
+    (d₀ : m.z k₀ ∈ placeDividesInt (m.A V ⊤) Z) (d₁ : m.generatorMonomial c ∈ placeDividesInt (m.A V ⊤) Z) : ∃ (n r : ℕ) (a : Fin r → V) (b : Fin r → T.R),
       (∀ i, b i ∈ m.B V A ∧ T.extendedDegree (j * n) (b i)) ∧ ∀ x, T.ev x Z ^ n * F x = ∑ i, (a i).1 * T.ev x (b i) := by
   obtain ⟨n, r, c', f, fx, e⟩ := exists_pow_eval_lower_bound o le fx h k
   obtain ⟨N, r, c', f, e'⟩ := invariant_integrality_holds T m V p hRelation3 A o le intervalProjection2 _ (m.z_mem2 V k₀) pt r c' f fx
@@ -120,7 +120,7 @@ theorem upper_of_model (m : T.termModel) (x₀ : T.X) : ForAlmostAllPrimes fun _
     (valuation_eq_one_iff6 V (a p hp n V l (.inl (k, i)))).2 fun r => ((valuation_lt_one_iff5 V).1 r).elim (fun s => b i q (by simpa using s)) fun s =>
       s (by simpa using a p hp n V l (.inr (k, i)))
   exact ⟨x, ⟨fun i => congrFun e i ▸ a p hp n V l (.inl (k, i)), c, hc, by
-    simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+    simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow]
     exact Finset.prod_eq_one fun i q => by rw [u i (.inr q), one_pow]⟩, u k (.inl rfl)⟩
 theorem exists_pow_div_p_in_B (binaryEncode : ModPFrobenius.totalVGram) (hRelation3 : ModPFrobenius.TaggedIndex m V p) {f : T.R} (a : f ∈ m.B V A) (h : ∀ w, m.IsAdaptedValuation2 V w → w.valuation (T.ι f) < 1) :
     ∃ n : ℕ, ∃ g ∈ m.B V A, p * g = f ^ n ∧ ∀ j, T.extendedDegree j f → T.extendedDegree (j * n) g := by
@@ -194,4 +194,4 @@ theorem upper_companion {v : normProduct.Place2 p} (h : normProduct.isRulePieceV
   rw [e, hJSpec, map_inv₀, norm_inv] at z
   exact z.not_gt ((one_lt_inv₀ (norm_pos_iff.2 ((map_ne_zero J).2 n))).2 this)
 
-end PureShimura2.extendLie.hDom5
+end PureShimura2.extendLie.ThetaModelValuation

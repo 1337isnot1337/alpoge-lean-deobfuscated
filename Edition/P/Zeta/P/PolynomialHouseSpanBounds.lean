@@ -35,10 +35,10 @@ theorem house_add_le3 (x y : 𝓞 L) : integerHouse2 (x + y) ≤ integerHouse2 x
 theorem house_neg5 (x : 𝓞 L) : integerHouse2 (-x) = integerHouse2 x := by
   simp [integerHouse2, NumberField.house]
 
-def right_independent_of_basis_change (P : (𝓞 L)[X]) (k D m : ℕ) : (𝓞 L)[X] := P ^ ((D - m) / k) * X ^ m
+def spanGenerator (P : (𝓞 L)[X]) (k D m : ℕ) : (𝓞 L)[X] := P ^ ((D - m) / k) * X ^ m
 
 def HasBoundedExpansion (P : (𝓞 L)[X]) (k D : ℕ) (B : ℝ) (G : (𝓞 L)[X]) : Prop :=
-  ∃ q : ℕ → 𝓞 L, G = ∑ m ∈ range (D + 1), C (q m) * right_independent_of_basis_change P k D m ∧ ∑ m ∈ range (D + 1), integerHouse2 (q m) ≤ B
+  ∃ q : ℕ → 𝓞 L, G = ∑ m ∈ range (D + 1), C (q m) * spanGenerator P k D m ∧ ∑ m ∈ range (D + 1), integerHouse2 (q m) ≤ B
 
 variable {P : (𝓞 L)[X]} {k D : ℕ}
 
@@ -72,7 +72,7 @@ theorem HasBoundedExpansion.smul {B : ℝ} {G : (𝓞 L)[X]} (c : 𝓞 L) (h : H
       _ = integerHouse2 c * ∑ m ∈ range (D + 1), integerHouse2 (q m) := (mul_sum _ _ _).symm
       _ ≤ integerHouse2 c * B := mul_le_mul_of_nonneg_left b (integer_house_nonneg2 c)
 
-theorem weighted_span_bound_generator3 {m : ℕ} (hm : m ≤ D) : HasBoundedExpansion P k D 1 (right_independent_of_basis_change P k D m) := by
+theorem weighted_span_bound_generator3 {m : ℕ} (hm : m ≤ D) : HasBoundedExpansion P k D 1 (spanGenerator P k D m) := by
   refine ⟨fun m' => if m' = m then 1 else 0, ?_, ?_⟩
   · rw [sum_eq_single m]
     · simp
@@ -120,22 +120,22 @@ theorem div_succ_jump_and_sub_stable {k t : ℕ} (hk : 0 < k) (h : (t + 1) / k �
 theorem span_bound_generator_mul_linear (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : ℕ → 𝓞 L}
     (hP : P = C π₀ + X * ∑ l ∈ range k, C (lam l) * X ^ l) {m : ℕ} (hm : m ≤ D) (a b : 𝓞 L) :
     HasBoundedExpansion P k (D + 1) (integerHouse2 π₀ * integerHouse2 a + integerHouse2 b * (integerHouse2 π₀ + 1 + ∑ l ∈ range k, integerHouse2 (lam l)))
-      (C π₀ * right_independent_of_basis_change P k D m * (C a * X + C b)) := by
-  have e1 : right_independent_of_basis_change P k (D + 1) (m + 1) = P ^ ((D - m) / k) * X ^ (m + 1) := by
-    simp only [right_independent_of_basis_change, show D + 1 - (m + 1) = D - m by omega]
-  have split : C π₀ * right_independent_of_basis_change P k D m * (C a * X + C b) =
-      C (π₀ * a) * right_independent_of_basis_change P k (D + 1) (m + 1) + C b * (C π₀ * right_independent_of_basis_change P k D m) := by
+      (C π₀ * spanGenerator P k D m * (C a * X + C b)) := by
+  have e1 : spanGenerator P k (D + 1) (m + 1) = P ^ ((D - m) / k) * X ^ (m + 1) := by
+    simp only [spanGenerator, show D + 1 - (m + 1) = D - m by omega]
+  have split : C π₀ * spanGenerator P k D m * (C a * X + C b) =
+      C (π₀ * a) * spanGenerator P k (D + 1) (m + 1) + C b * (C π₀ * spanGenerator P k D m) := by
     rw [e1]
-    simp only [right_independent_of_basis_change, C_mul, pow_succ]
+    simp only [spanGenerator, C_mul, pow_succ]
     ring
   rw [split]
-  have h1 : HasBoundedExpansion P k (D + 1) (integerHouse2 (π₀ * a) * 1) (C (π₀ * a) * right_independent_of_basis_change P k (D + 1) (m + 1)) :=
+  have h1 : HasBoundedExpansion P k (D + 1) (integerHouse2 (π₀ * a) * 1) (C (π₀ * a) * spanGenerator P k (D + 1) (m + 1)) :=
     (weighted_span_bound_generator3 (by omega)).smul _
   have hS : 0 ≤ ∑ l ∈ range k, integerHouse2 (lam l) := sum_nonneg fun l _ => integer_house_nonneg2 (lam l)
   have hSuccSubEq : D + 1 - m = D - m + 1 := by omega
   by_cases hj : (D - m + 1) / k = (D - m) / k
-  · have e2 : C b * (C π₀ * right_independent_of_basis_change P k D m) = C (b * π₀) * right_independent_of_basis_change P k (D + 1) m := by
-      simp only [right_independent_of_basis_change, hSuccSubEq, hj, C_mul]
+  · have e2 : C b * (C π₀ * spanGenerator P k D m) = C (b * π₀) * spanGenerator P k (D + 1) m := by
+      simp only [spanGenerator, hSuccSubEq, hj, C_mul]
       ring
     rw [e2]
     refine (h1.add ((weighted_span_bound_generator3 (by omega)).smul (b * π₀))).mono ?_
@@ -153,22 +153,22 @@ theorem span_bound_generator_mul_linear (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : �
     have hπ : C π₀ = P - X * ∑ l ∈ range k, C (lam l) * X ^ l := by
       rw [hP]
       ring
-    have hsum : ∑ l ∈ range k, C (-lam l) * right_independent_of_basis_change P k (D + 1) (m + 1 + l) =
+    have hsum : ∑ l ∈ range k, C (-lam l) * spanGenerator P k (D + 1) (m + 1 + l) =
         -((X * ∑ l ∈ range k, C (lam l) * X ^ l) * (P ^ ((D - m) / k) * X ^ m)) := by
       rw [mul_sum, sum_mul, ← sum_neg_distrib]
       refine sum_congr rfl fun l hl => ?_
       have hl' : l < k := mem_range.1 hl
-      simp only [right_independent_of_basis_change, show D + 1 - (m + 1 + l) = D - m - l by omega, hRemainderBound l hl', C_neg]
+      simp only [spanGenerator, show D + 1 - (m + 1 + l) = D - m - l by omega, hRemainderBound l hl', C_neg]
       ring
-    have hExpEqPow2 : C π₀ * right_independent_of_basis_change P k D m =
-        right_independent_of_basis_change P k (D + 1) m + ∑ l ∈ range k, C (-lam l) * right_independent_of_basis_change P k (D + 1) (m + 1 + l) := by
+    have hExpEqPow2 : C π₀ * spanGenerator P k D m =
+        spanGenerator P k (D + 1) m + ∑ l ∈ range k, C (-lam l) * spanGenerator P k (D + 1) (m + 1 + l) := by
       rw [hsum]
-      simp only [right_independent_of_basis_change, hSuccSubEq, hQuotientStep]
+      simp only [spanGenerator, hSuccSubEq, hQuotientStep]
       rw [hπ]
       ring
     rw [hExpEqPow2]
     have h2 : HasBoundedExpansion P k (D + 1) (1 + ∑ l ∈ range k, integerHouse2 (-lam l) * 1)
-        (right_independent_of_basis_change P k (D + 1) m + ∑ l ∈ range k, C (-lam l) * right_independent_of_basis_change P k (D + 1) (m + 1 + l)) :=
+        (spanGenerator P k (D + 1) m + ∑ l ∈ range k, C (-lam l) * spanGenerator P k (D + 1) (m + 1 + l)) :=
       (weighted_span_bound_generator3 (by omega)).add (HasBoundedExpansion.sum2 _ fun l hl =>
         (weighted_span_bound_generator3 (by have := mem_range.1 hl; omega)).smul _)
     refine (h1.add (h2.smul b)).mono ?_
@@ -178,7 +178,7 @@ theorem span_bound_generator_mul_linear (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : �
     have := integer_house_nonneg2 π₀
     nlinarith
 
-theorem HasBoundedExpansion.exists_power_series_correction (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : ℕ → 𝓞 L}
+theorem HasBoundedExpansion.mul_const_linear (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : ℕ → 𝓞 L}
     (hP : P = C π₀ + X * ∑ l ∈ range k, C (lam l) * X ^ l) {B K : ℝ} {G : (𝓞 L)[X]}
     (h : HasBoundedExpansion P k D B G) (a b : 𝓞 L)
     (hK : integerHouse2 π₀ * integerHouse2 a + integerHouse2 b * (integerHouse2 π₀ + 1 + ∑ l ∈ range k, integerHouse2 (lam l)) ≤ K) :
@@ -188,7 +188,7 @@ theorem HasBoundedExpansion.exists_power_series_correction (hk : 1 ≤ k) {π₀
     (mul_nonneg (integer_house_nonneg2 _) (add_nonneg (add_nonneg (integer_house_nonneg2 _) zero_le_one)
       (sum_nonneg fun l _ => integer_house_nonneg2 (lam l))))) hK
   have e' : C π₀ * G * (C a * X + C b) =
-      ∑ m ∈ range (D + 1), C (q m) * (C π₀ * right_independent_of_basis_change P k D m * (C a * X + C b)) := by
+      ∑ m ∈ range (D + 1), C (q m) * (C π₀ * spanGenerator P k D m * (C a * X + C b)) := by
     rw [e, mul_sum, sum_mul]
     exact sum_congr rfl fun m _ => by ring
   rw [e']
@@ -202,14 +202,14 @@ def DegreeCompatible (P : (𝓞 L)[X]) (k D : ℕ) (π₀ : 𝓞 L) (B : ℝ) (F
 
 theorem degree_compatible_one (π₀ : 𝓞 L) : DegreeCompatible P k 0 π₀ 1 1 := by
   have := weighted_span_bound_generator3 (P := P) (k := k) (D := 0) (m := 0) le_rfl
-  simpa [DegreeCompatible, right_independent_of_basis_change] using this
+  simpa [DegreeCompatible, spanGenerator] using this
 
 theorem DegreeCompatible.mul_linear (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : ℕ → 𝓞 L}
     (hP : P = C π₀ + X * ∑ l ∈ range k, C (lam l) * X ^ l) {B K : ℝ} {F : (𝓞 L)[X]}
     (h : DegreeCompatible P k D π₀ B F) (a b : 𝓞 L)
     (hK : integerHouse2 π₀ * integerHouse2 a + integerHouse2 b * (integerHouse2 π₀ + 1 + ∑ l ∈ range k, integerHouse2 (lam l)) ≤ K) :
     DegreeCompatible P k (D + 1) π₀ (B * K) (F * (C a * X + C b)) := by
-  have := HasBoundedExpansion.exists_power_series_correction hk hP h a b hK
+  have := HasBoundedExpansion.mul_const_linear hk hP h a b hK
   unfold DegreeCompatible
   convert this using 1
   rw [pow_succ]

@@ -47,16 +47,16 @@ theorem dist_gather_neg_le {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {sc 
   have hH : H (fun _ : SampleDomain => ()) ≤ sc.T ^ 2 := by
     rw [Uniform2.H hU]; simp only [Fintype.card_unit, Nat.cast_one, Real.log_one]; positivity
   have hpr : prob (fun o => w.galoisIntegerLift 1 (fun o => -X o) o ≠ (-1 : 𝓞 L) * w.galoisIntegerLift 1 X o +
-      ∑ j, (q : ℤ) • w.right_independent_of_basis_change 1 j) ≤ sc.τ / 8 := by
+      ∑ j, (q : ℤ) • w.galoisConjugateBasis 1 j) ≤ sc.τ / 8 := by
     refine le_trans (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono ?_) hz
     intro o ho
     by_contra hNonzero
     push Not at hNonzero
     apply ho
-    change ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (-X o) = -1 * ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X o) + ∑ j, (q : ℤ) • w.right_independent_of_basis_change 1 j
-    rw [integer_lift_neg_of_coords_ne_zero (w.right_independent_of_basis_change 1) (X o) hNonzero, neg_one_mul]
+    change ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (-X o) = -1 * ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X o) + ∑ j, (q : ℤ) • w.galoisConjugateBasis 1 j
+    rw [integer_lift_neg_of_coords_ne_zero (w.galoisConjugateBasis 1) (X o) hNonzero, neg_one_mul]
   have h := R.dist_shift_box_add_partition_le hc ha hq hq hXZ hX' hH (-1) (Or.inr (Or.inl rfl))
-    (fun _ : Unit => ∑ j, (q : ℤ) • w.right_independent_of_basis_change 1 j) hpr
+    (fun _ : Unit => ∑ j, (q : ℤ) • w.galoisConjugateBasis 1 j) hpr
   simpa only [partitionElement_const, box_zero] using h
 
 theorem zero_coord_exception_rate_le : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ (e : ℕ) (X : SampleDomain → ResidueVector E.w.D (E.P ^ e * E.Υ ^ 2)),

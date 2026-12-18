@@ -31,7 +31,7 @@ def HasInfinitesimalDecomposition (c' : Fin (ambientDimension r t + 1) → Fin (
       ∑ m, aeval ξ (P m) * compositeMap m +
         ∑ j, algebraMap k R (κ j) * ((U j : DualNumber R).snd * (((U j)⁻¹ : (DualNumber R)ˣ) : DualNumber R).fst)
 
-theorem diagonal_weight_coord_ne_zero (hT : ∀ j, T.degreeBound30 j) (hHomog25 : Homogeneous2 ρ') (hC : D.LiftSurjective ρ') {L : Type} [Field L]
+theorem diagonal_weight_coord_ne_zero (hT : ∀ j, T.IsChartIndex j) (hHomog25 : Homogeneous2 ρ') (hC : D.LiftSurjective ρ') {L : Type} [Field L]
     [Algebra k L] {x : Fin (ambientDimension r t + 1) → L} (hx : ∀ i, aeval x (ρ' i) = 0) {b₀ : Fin (r + 1)}
     (hb₀ : x (coord2 r t b₀ b₀ none) ≠ 0) {c : Fin (ambientDimension r t + 1)} (hc : x c ≠ 0)
     (ε : Option (Fin t × Bool)) : x (coord2 r t (index r t c).2.1 (index r t c).2.1 ε) ≠ 0 := by
@@ -44,7 +44,7 @@ theorem diagonal_weight_coord_ne_zero (hT : ∀ j, T.degreeBound30 j) (hHomog25 
   rw [key, D.restrict_coordinates_ne_zero_iff hT u h1 hXiBound] at hc' ⊢
   exact ⟨hc'.2, hc'.2⟩
 
-theorem tangent_value_of_decomposition (hT : ∀ j, T.degreeBound30 j) (hHomog25 : Homogeneous2 ρ') (hC : D.LiftSurjective ρ') {M : ℕ}
+theorem tangent_value_of_decomposition (hT : ∀ j, T.IsChartIndex j) (hHomog25 : Homogeneous2 ρ') (hC : D.LiftSurjective ρ') {M : ℕ}
     {c' : Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) →
       MvPolynomial (Fin (ambientDimension r t + 1)) k} (hhom : ∀ a b l, (c' a b l).IsHomogeneous M)
     (hRelation47 : ∀ a b, ∑ l, c' a b l * X l = 0) {a : Fin (ambientDimension r t + 1)} {l : Fin (r + 1)}

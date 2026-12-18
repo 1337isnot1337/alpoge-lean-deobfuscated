@@ -25,12 +25,12 @@ theorem coordinate_aeval_is_integral (m : T.termModel) : (aeval (R := AlgNumbers
   obtain ⟨Q, rfl, -, k⟩ := Polynomial.lifts_and_natDegree_eq_and_monic ((Polynomial.lifts_iff_coeff_lifts
     (f := (aeval (R := AlgNumbers) m.z).toRingHom) P).2 fun n => (Algebra.adjoin_range_eq_range_aeval _ _).le ((m.full _).1 (r n).1)) p
   exact ⟨Q, k, (Polynomial.eval_map _ _).symm.trans q⟩
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem val (id : LatticeIndexBound) : DiscreteValueAndLogHeightBounds (hxPolar F) := fun T m R h ξ x f d gen fx n r => by
   let s := scaleOfGrowthBound g h.1
   have : levelPowerOperator s (Fintype.card m.κ) 1 := ⟨h.2.1.trans (s.up (i := 0))⟩
-  have lc := compare_of_coordinate_dependence (s := s) (τ := Unit) (c := fun _ => T.ev ξ f / T.ev ξ d) g id (o097893 s _ _) (o097893 s _ _) (predicate_bound_mono h.2.2.2.2.2 (s.up (i := 0))) ⟨ξ, rfl⟩ (spec gen)
+  have lc := map_mem_ideal_span_of_aeval_eq_zero (s := s) (τ := Unit) (c := fun _ => T.ev ξ f / T.ev ξ d) g id (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (predicate_bound_mono h.2.2.2.2.2 (s.up (i := 0))) ⟨ξ, rfl⟩ (spec gen)
     fun _ => (r ()).imp fun _ q => ⟨permutation_expansion_mono q.1 (s.up (i := 0)), q.2⟩
   have n' : T.ev ξ d ≠ 0 := fun z => n (by rw [(map_eq_zero_iff _ gen).1 z, map_zero])
   have := fun Q : {Q // productCoeff (s.affineLineGrading 12) Q ∧ eval (Sum.elim (hCrossIntegral m ξ) fun _ : Unit => T.ev ξ f / T.ev ξ d) Q = 0} => (Place2.of_dist_le2 (s := s) (bounded_polynomial_eval3 Q.2.1)).comp
@@ -70,21 +70,21 @@ theorem algebraic_over_selected_coordinates {x I τ} (n : T.ev x (m.z (I 0) * m.
     exact d'.curve_valuation_ratio_cases (A := m.A ⊤ ⊤) iota_injective (fun a => (e _).2.symm.trans (congrArg TrivSqZeroExt.snd (m.aLeM
       (S := ψ.eqLocus ((TrivSqZeroExt.inlHom _ _).comp T.ι)) (fun c _ => TrivSqZeroExt.ext (e _).1 ((e _).2.trans (importedConstantZero.derivation_algebraMap_eq_zero3 d c)))
       (fun i => TrivSqZeroExt.ext (e _).1 ((e _).2.trans (k D d z i))) a.2))) (m.isIntegral_over_A_top f).isAlgebraic
-theorem binomialMatrix (noether_normalization2 : PrimeAvoidanceFiniteness F) (partitionEntropy : BoundedIntegralProps F) (boundedDenominator_holds2 : BoundedDenominator F) : AnalyticRelationPropagation (hxPolar F) := fun T m R h x I τ f b xs n t sf => by
+theorem binomialMatrix (noether_normalization2 : PrimeAvoidanceFiniteness F) (partitionEntropy : BoundedIntegralProps F) (boundedDenominator_holds2 : IntegralEvaluationRangeCoefficientBound F) : AnalyticRelationPropagation (hxPolar F) := fun T m R h x I τ f b xs n t sf => by
   classical
   let s := scaleOfGrowthBound g h.1
   have : levelPowerOperator s (Fintype.card m.κ) 0 := ⟨h.2.1⟩
   have : levelPowerOperator s T.n 0 := ⟨h.2.2.2.1⟩
   have := adjugateTracePairing (s := s) g
   obtain ⟨ξ, gen⟩ := (noether_normalization2 T m R h).2.1
-  have := (IsBoundedDefinable.of_dist_le2 (s := s) (R := s.affineLineGrading 1) (boundedDenominator_holds2 T m R h Unit (fun _ => f) (o097893 s _ 0) fun _ => sf)).comp
+  have := (IsBoundedDefinable.of_dist_le2 (s := s) (R := s.affineLineGrading 1) (boundedDenominator_holds2 T m R h Unit (fun _ => f) (le_affineLineGrading_of_le s _ 0) fun _ => sf)).comp
   obtain ⟨P, p1, p2, y, hySpec⟩ := output (s := s) g (fun w : (Fin (T.n + 1) → ℂ) × ℂ => ∃ v : m.κ → ℂ,
     (v, fun _ : Unit => w.2) ∈ Set.range (fun x => (hCrossIntegral m x, fun _ : Unit => T.ev x f)) ∧ v ∘ I = w.1) 20 ⟨_, ⟨ξ, rfl⟩, rfl⟩
     ((eval2 (algebraic_over_selected_coordinates n t f) gen).countable.mono (by
       rintro y ⟨v, ⟨x, e⟩, u⟩
       obtain rfl : hCrossIntegral m x = v := congrArg Prod.fst e
       exact ⟨T.ev x, fun a v => AlgHom.eqOn_adjoin_iff.2 (by rintro _ ⟨i, rfl⟩; exact congrFun u i) v, congrFun (congrArg Prod.snd e) ()⟩)) (by decide) ()
-  refine jets (s := s) g (o097893 s _ _) (y := hCrossIntegral m x ∘ I) (fun i => alg_bound_mono (xs (I i.1, ())) (s.up (i := 0))) (t.1 f ▸ bounded_values_of_bounded_dependence (s := s) (j := 1) g
+  refine jets (s := s) g (le_affineLineGrading_of_le s _ _) (y := hCrossIntegral m x ∘ I) (fun i => alg_bound_mono (xs (I i.1, ())) (s.up (i := 0))) (t.1 f ▸ bounded_values_of_bounded_dependence (s := s) (j := 1) g
     (fun i => alg_bound_mono (xs i) (s.up (i := 0))) (((partitionEntropy T m R h f).2 sf).1 x)) p1 hySpec ?_ (b, ())
   obtain ⟨P, rfl⟩ := lift p1
   have : aeval (Sum.elim (fun i => m.z (I i.1)) fun _ => f) P = 0 := (map_eq_zero_iff _ gen).1 ((comp_aeval_apply _ _ _).trans
@@ -110,7 +110,7 @@ theorem shiftDerivation (id : LatticeIndexBound) (mem_roots_map_of_eval_eq_zero 
   have hEvalMap : ∀ P : MvPolynomial _ AlgNumbers, eval (Sum.elim (hCrossIntegral m ξ) fun l => e (c (.inr l))) (map (algebraMap AlgNumbers ℂ) P) = E (aeval c P) := fun P =>
     (eval_map _ _ _).trans ((congrArg (aeval · P) (funext (Sum.rec (fun i => (he _).symm) fun _ => rfl))).trans
       (comp_aeval_apply _ E P).symm)
-  have lc := compare_of_coordinate_dependence (s := s) g id (o097893 s _ _) (o097893 s _ _) (predicate_bound_mono h.2.2.2.2.2 (s.up (i := 0))) ⟨ξ, rfl⟩ (spec gen) (r' 1)
+  have lc := map_mem_ideal_span_of_aeval_eq_zero (s := s) g id (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (predicate_bound_mono h.2.2.2.2.2 (s.up (i := 0))) ⟨ξ, rfl⟩ (spec gen) (r' 1)
   generalize hN : (of fun a b => T.d a (t b)) = N at d0
   have ex : ∀ a, ∃ D, IsDerivationAlong2 (RingHom.id _) D ∧ ∀ y, D (T.φ y) = T.φ (N⁻¹ a ⬝ᵥ fun l => T.d l y) := fun a => by
     obtain ⟨ψ, p⟩ := IsDerivationAlong2.hom (i := T.φ) (δ := fun y => T.φ (N⁻¹ a ⬝ᵥ fun l => T.d l y))
@@ -130,7 +130,7 @@ theorem shiftDerivation (id : LatticeIndexBound) (mem_roots_map_of_eval_eq_zero 
     have := congrFun₂ (nonsing_inv_mul N (Ne.isUnit d0)) a b
     rw [show c (.inr (.inl b)) = T.φ (t b) from rfl, d2, show (N⁻¹ a ⬝ᵥ fun l => T.d l (t b)) = (N⁻¹ * N) a b by rw [← hN]; rfl, this]
     simp [one_apply, apply_ite]
-  refine mem_roots_map_of_eval_eq_zero _ _ (s.affineLineGrading 98) (s.exists_model_with_given_periods _) (o097893 s _ _) (o097893 s _ _) _ _ _ (r' 98) (output (s := s) g
+  refine mem_roots_map_of_eval_eq_zero _ _ (s.affineLineGrading 98) (s.exists_model_with_given_periods _) (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) _ _ _ (r' 98) (output (s := s) g
     (fun w : ((m.κ → ℂ) × (Fin T.n ⊕ Fin T.n → ℂ)) × ℂ => ∃ V : Fin T.n → m.κ ⊕ Fin T.n ⊕ Fin T.n → ℂ,
       (∀ a (Q : {Q // productCoeff (s.affineLineGrading 12) Q ∧ eval (Sum.elim (hCrossIntegral m ξ) fun l => e (c (.inr l))) Q = 0}),
         ∑ l, V a l * eval (Sum.elim w.1.1 w.1.2) (pderiv l Q.1) = 0) ∧ (∀ a b, V a (.inr (.inl b)) = (1 : Matrix _ _ ℂ) a b) ∧

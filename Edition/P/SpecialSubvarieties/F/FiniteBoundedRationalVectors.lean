@@ -44,7 +44,7 @@ theorem monotone_constant_exists (a : OptimalSubvarietyInputs) (y : LieAndAnalyt
   obtain ⟨T₀, s₀, z₀⟩ := hAlg.1
   choose k Q cartanForm_map_one complement_mul_add theta_structure_properties using fun f : T₀ => s₀ f.2
   obtain ⟨T, q⟩ := exists_finite_nonvanishing_subfamily Q
-  have hUniform : ∀ {c P}, CoordDual univ c P → ∀ μ ∈ hermitianDomain2 D μ₀, ∀ z ∈ relfinrank_bounds_of_orbit_card M {e.σ μ},
+  have hUniform : ∀ {c P}, CoordDual univ c P → ∀ μ ∈ hermitianDomain2 D μ₀, ∀ z ∈ levelOrbit M {e.σ μ},
       (eval (stateAt (MixedShimura2.co M) θ z) P = 0 ↔ eval (stateAt (MixedShimura2.co M) θ (e.σ μ)) P = 0) := fun ⟨⟨_, _, h⟩, h'⟩ μ m z u =>
     MixedShimura2.eq_zero_iff_of_proportional ⟨_, _, h, h', rfl⟩ (proportional_of_mem_orbit y (a.b.hMLeB2 g r M c hWitness hWeightedBound) b (X μ m) u).1
   choose N h using fun δ => eventually_atTop.1 (((sp δ).and (T.eventually_all.2 fun j _ => eventually_ge_atTop (k j))).and
@@ -57,8 +57,8 @@ theorem monotone_constant_exists (a : OptimalSubvarietyInputs) (y : LieAndAnalyt
   refine ⟨fun V ⟨S, s, w⟩ => ?_, fun Z ⟨𝒢, s, w⟩ => ⟨{F ∈ formsLe2 D.trivialValue2 μ₀ Γ _ | ∀ μ ∈ hermitianDomain2 D μ₀, e.σ μ ∈ Z → F μ = 0}, fun _ u => u.1,
     Set.ext fun p => and_congr_right fun m => ⟨fun u F v => v.2 p m u, fun u => w.ge ⟨X p m, fun P v => by_contra fun z =>
       let ⟨F, i, j, l⟩ := h3 P (s P v) p m z; j (u F ⟨i, fun μ m o => l μ m ((w.le o).2 P v)⟩)⟩⟩⟩⟩
-  have o := fun z (u : z ∈ relfinrank_bounds_of_orbit_card M (e.σ '' V)) => z₀.le (orbit_hull_mono (image_mono fun μ m => (w.le m).1) u)
-  refine ⟨{P | CoordDual univ _ P ∧ ∀ z ∈ relfinrank_bounds_of_orbit_card M (e.σ '' V), eval (stateAt (MixedShimura2.co M) θ z) P = 0}, fun _ u => u.1, Set.ext fun z =>
+  have o := fun z (u : z ∈ levelOrbit M (e.σ '' V)) => z₀.le (orbit_hull_mono (image_mono fun μ m => (w.le m).1) u)
+  refine ⟨{P | CoordDual univ _ P ∧ ∀ z ∈ levelOrbit M (e.σ '' V), eval (stateAt (MixedShimura2.co M) θ z) P = 0}, fun _ u => u.1, Set.ext fun z =>
     ⟨fun u => ⟨(o z u).1, fun P v => v.2 z u⟩, fun ⟨m, u⟩ => ?_⟩⟩
   obtain ⟨γ, i, β, j, _, ⟨p, m', rfl⟩, l⟩ := z₀.ge ⟨m, fun f v => by_contra fun x =>
     let ⟨j, hFirstCond, hSum8⟩ := q _ ⟨f, v⟩ ((congrFun (theta_structure_properties ⟨f, v⟩) z).symm.trans_ne x)

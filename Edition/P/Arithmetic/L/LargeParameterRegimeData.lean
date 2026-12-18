@@ -10,9 +10,9 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
-structure ContainsSpecialLinear2 (n b C : ℕ) (c₀ J t : ℝ) : Prop where
+structure LargeParameterBounds (n b C : ℕ) (c₀ J t : ℝ) : Prop where
   hLogLe46 : Real.log J ≤ t
   powerBound3 : 20 ≤ J
   twentyLeB : 20 ≤ b
@@ -26,7 +26,7 @@ structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   c₀ : ℝ
   J : ℝ
   hA : d.DegreeEstimates c₀
-  special_linear : ContainsSpecialLinear2 n b C c₀ J (Real.log J)
+  special_linear : LargeParameterBounds n b C c₀ J (Real.log J)
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   hScheme2 : ScaleHypotheses d b C J (geometricGrid (1 / 2) (etaOfScale J) (Real.log J ^ b)) ζ
@@ -40,8 +40,8 @@ def t (W : Setup2 d n) : ℝ := Real.log W.J
 def Λ (W : Setup2 d n) : Finset ℝ := geometricGrid (1 / 2) (etaOfScale W.J) (Real.log W.J ^ W.b)
 end Setup2
 
-def ten_pow_eight_le_T : ℝ := 10 ^ 30
-def hundred_le_lam {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) : Filter (Setup2 d n) := Filter.principal {W | ten_pow_eight_le_T ≤ W.t}
+def largeParameterThreshold : ℝ := 10 ^ 30
+def largeTFilter {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) : Filter (Setup2 d n) := Filter.principal {W | largeParameterThreshold ≤ W.t}
 
 class Control (Q x : ℝ) (w : outParam ℤ) : Prop where
   le : |x| ≤ Q ^ w

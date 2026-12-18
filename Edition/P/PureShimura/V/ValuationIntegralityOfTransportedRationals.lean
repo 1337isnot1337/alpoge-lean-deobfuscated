@@ -9,10 +9,10 @@ import P.PureShimura.Q.QuasiperiodicLiftTransportLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.On2
+namespace PureShimura2.FrobeniusChartsAndTransfer.On2
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open FiniteGrowthAlgebra.SecondAuxIndex (torusElement2 selectCoordinateBlock)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel queryKey)
 variable {p : ℕ} (v : normProduct.Place2 p)
 theorem exists_inv_of_coprime {z : ℤ} (c : IsCoprime z p) : ∃ w ∈ v.V, w * z = 1 := by
   obtain ⟨r, s, t⟩ := c.map (Int.castRingHom v.V)
@@ -36,11 +36,11 @@ theorem isUnit_coprime_natCast {F : Type} [Field F] (f : F →+* ℂ) (d : ℕ) 
   exact IsUnit.of_mul_eq_one ⟨(d : F)⁻¹, show f _ ∈ v.V by rwa [map_inv₀, inv_eq_of_mul_eq_one_left q]⟩
     (Subtype.ext (by simpa using mul_inv_cancel₀ (a := (d : F)) fun z => by simp [z] at q))
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {α α' β : SquareMatrix D.n ℚ} {d j N : ℕ}
-theorem supportedOn_scaled_rational (h : IsBoundedIsogeny D D d α) : Support2 v.V ((d : ℂ) • criterion_of_coordinate_denominators α) := fun a b => by
+theorem supportedOn_scaled_rational (h : IsBoundedIsogeny D D d α) : Support2 v.V ((d : ℂ) • ratMatrixToComplex α) := fun a b => by
   obtain ⟨Z, z⟩ := (absoluteHeight_iff.1 h).2.2.2.2.1
   have z' : (Z a b : ℂ) = d * α a b := by exact_mod_cast (congrFun₂ z a b : (Z a b : ℚ) = d * α a b)
   exact (z' ▸ intCast_mem v.V (Z a b) : (d : ℂ) * α a b ∈ v.V)
-theorem supportedOn_of_coprime_denominator : SubmoduleModel D p α → Support2 v.V (criterion_of_coordinate_denominators α) := fun ⟨d, c, h⟩ => by
+theorem supportedOn_of_coprime_denominator : SubmoduleModel D p α → Support2 v.V (ratMatrixToComplex α) := fun ⟨d, c, h⟩ => by
   obtain ⟨w, m, q⟩ := exists_inv_of_coprime v (Nat.isCoprime_iff_coprime.2 c)
   have := (supportedOn_scaled_rational v h).smul m
   rwa [smul_smul, ← Int.cast_natCast, q, one_smul] at this
@@ -49,9 +49,9 @@ theorem mul43 : SubmoduleModel D p α → SubmoduleModel D p β → SubmoduleMod
 theorem subsystem_of_congruence_element {γ} (h : γ ∈ D.level2 N) : SubmoduleModel D p (castMap2 γ) := ⟨1, Nat.coprime_one_left p, height_of_mem_congruence h⟩
 variable [Fact p.Prime]
 theorem projection_zero_of_neg_eigenvector (j : ℕ) : (p : ℂ) ^ j ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 fact_prime.ne_zero)
-theorem height_pow_of_bounded (h : IsBoundedIsogeny D D d α) (k : auxWidth p α ∈ levelCongruenceSet D p 3) (u : Support2 v.V (((p ^ j : ℕ) : ℂ) • criterion_of_coordinate_denominators α)) (u' : Support2 v.V (((p ^ j : ℕ) : ℂ) • criterion_of_coordinate_denominators α⁻¹)) :
+theorem height_pow_of_bounded (h : IsBoundedIsogeny D D d α) (k : auxWidth p α ∈ levelCongruenceSet D p 3) (u : Support2 v.V (((p ^ j : ℕ) : ℂ) • ratMatrixToComplex α)) (u' : Support2 v.V (((p ^ j : ℕ) : ℂ) • ratMatrixToComplex α⁻¹)) :
     IsBoundedIsogeny D D (p ^ j) α := by
-  have t : ∀ α : SquareMatrix D.n ℚ, (∀ q, densityProperty q 1 (auxWidth p α)) → Support2 v.V (((p ^ j : ℕ) : ℂ) • criterion_of_coordinate_denominators α) → ∃ A, queryKey A = ((p ^ j : ℕ) : ℚ) • α := fun α i u =>
+  have t : ∀ α : SquareMatrix D.n ℚ, (∀ q, densityProperty q 1 (auxWidth p α)) → Support2 v.V (((p ^ j : ℕ) : ℂ) • ratMatrixToComplex α) → ∃ A, queryKey A = ((p ^ j : ℕ) : ℚ) • α := fun α i u =>
     mem_all_valuation_iff_integral.1 fun a b => Nat.eq_one_iff_not_exists_prime_dvd.2 fun l pl ld => by
       by_cases z : l = p
       · exact not_dvd_den v (by simpa using u a b) (z ▸ ld)
@@ -114,23 +114,23 @@ theorem supportedOn_weight_projector (w : TorsionApproximation p e.W) (hjPos3 : 
     rw [← map_sub, ← map_mul, ← map_one (complexEmbedding4 e), ← q]; simp [a]⟩
 
 variable (F S) in
-def conjugatedMatrix (α : SquareMatrix D.n ℚ) : SquareMatrix e.s.N ℂ := netParams e F * criterion_of_coordinate_denominators α * netParams e S
+def conjugatedMatrix (α : SquareMatrix D.n ℚ) : SquareMatrix e.s.N ℂ := netParams e F * ratMatrixToComplex α * netParams e S
 theorem supportedOn_scaled_transport (h : IsBoundedIsogeny D D d α) : Support2 e.w.V ((d : ℂ) • conjugatedMatrix F S α) := by
   rw [conjugatedMatrix, ← Matrix.smul_mul, ← Matrix.mul_smul]; exact ((supportedOn_complexify F).mul (supportedOn_scaled_rational _ h)).mul (supportedOn_complexify S)
-variable (hS : F * S = 1 ∧ ∀ d α, IsBoundedIsogeny D D d α → Commute (criterion_of_coordinate_denominators α) (netParams e (S * F)))
+variable (hS : F * S = 1 ∧ ∀ d α, IsBoundedIsogeny D D d α → Commute (ratMatrixToComplex α) (netParams e (S * F)))
 include hS
 theorem mul_eq_one2 : netParams e F * netParams e S = 1 := by rw [← complexify_mul2, hS.1, map_one6]
 theorem cancel_right_transport (h : g * netParams e F = g' * netParams e F) : g = g' := by
   simpa only [Matrix.mul_assoc, mul_eq_one2 hS, mul_one] using congrArg (· * netParams e S) h
-theorem mul_intertwine (h : IsBoundedIsogeny D D d α) : conjugatedMatrix F S α * netParams e F = netParams e F * criterion_of_coordinate_denominators α := by
+theorem mul_intertwine (h : IsBoundedIsogeny D D d α) : conjugatedMatrix F S α * netParams e F = netParams e F * ratMatrixToComplex α := by
   rw [conjugatedMatrix, Matrix.mul_assoc, Matrix.mul_assoc, ← complexify_mul2, hS.2 d α h, complexify_mul2, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_eq_one2 hS, Matrix.one_mul]
 theorem transport_mul2 (h : IsBoundedIsogeny D D d α) : conjugatedMatrix F S α * conjugatedMatrix F S β = conjugatedMatrix F S (α * β) := by
-  rw [conjugatedMatrix.eq_1 F S β, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_intertwine hS h, conjugatedMatrix, rat_cast_int_matrix_mulVec, Matrix.mul_assoc _ (criterion_of_coordinate_denominators α)]
+  rw [conjugatedMatrix.eq_1 F S β, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_intertwine hS h, conjugatedMatrix, rat_cast_int_matrix_mulVec, Matrix.mul_assoc _ (ratMatrixToComplex α)]
 theorem transport_mul_inv (h : IsBoundedIsogeny D D d α) : conjugatedMatrix F S α * conjugatedMatrix F S α⁻¹ = 1 := by rw [transport_mul2 hS h, admissible_mul_inv h, conjugatedMatrix, rat_cast_single_one, Matrix.mul_one, mul_eq_one2 hS]
 variable (f : EtaleIdentityChart e F)
 include f
 theorem transport_hom_rep (h : IsBoundedIsogeny D D d α) : L.harm e.H.L (conjugatedMatrix F S α) := fun x => cancel_right_transport hS (by
-  have k : ∀ z, criterion_of_coordinate_denominators α * ad D.L ℂ z = ad D.L ℂ (criterion_of_coordinate_denominators α *ᵥ z) * criterion_of_coordinate_denominators α := B.isHom_intMatrixToReal (Rat.castHom ℂ) h.2.1.1
+  have k : ∀ z, ratMatrixToComplex α * ad D.L ℂ z = ad D.L ℂ (ratMatrixToComplex α *ᵥ z) * ratMatrixToComplex α := B.isHom_intMatrixToReal (Rat.castHom ℂ) h.2.1.1
   have r := f.fr.1.2.1
   rw [← e.hH.2.1] at r
   rw [← one_mulVec x, ← mul_eq_one2 hS, ← mulVec_mulVec, mulVec_mulVec _ (conjugatedMatrix F S α), Matrix.mul_assoc, ← r, ← Matrix.mul_assoc, Matrix.mul_assoc _ (conjugatedMatrix F S α),
@@ -139,12 +139,12 @@ theorem transport_mem_fixed_field (h : IsBoundedIsogeny D D d α) (i j) : conjug
   have a : (netParams e F).map e.v.σ.toRingHom = netParams e F := by
     conv_rhs => rw [← f.fr.2.1]
     exact Matrix.ext fun i j => (e.hK.1 (F i j).1).symm
-  have b : (criterion_of_coordinate_denominators α).map e.v.σ.toRingHom = criterion_of_coordinate_denominators α := Matrix.ext fun _ _ => map_ratCast e.v.σ.toRingHom _
+  have b : (ratMatrixToComplex α).map e.v.σ.toRingHom = ratMatrixToComplex α := Matrix.ext fun _ _ => map_ratCast e.v.σ.toRingHom _
   refine ⟨show _ ∈ e.K from ?_, congrFun₂ (cancel_right_transport (g := (conjugatedMatrix F S α).map e.v.σ.toRingHom) (g' := conjugatedMatrix F S α) hS ?_) i j⟩
   · simp only [conjugatedMatrix, Matrix.mul_apply]
     exact sum_mem fun k _ => mul_mem (sum_mem fun l _ => mul_mem (F i l).1.2 (SubfieldClass.ratCast_mem _ (α l k))) (S k j).1.2
   conv_lhs => rw [← a, ← Matrix.map_mul, mul_intertwine hS h, Matrix.map_mul, a, b, ← mul_intertwine hS h]
-theorem exists_torus_frobenius_relation : ∃ u, (torusElement2 e.H u).map e.frobeniusOnValuationRing = torusElement2 e.H u ∧ (p : ℂ) • (netParams e F * criterion_of_coordinate_denominators e.δ) = netParams e (torusElement2 e.H u * hCofWeight p e.H e.μ e.W) * netParams e F := by
+theorem exists_torus_frobenius_relation : ∃ u, (torusElement2 e.H u).map e.frobeniusOnValuationRing = torusElement2 e.H u ∧ (p : ℂ) • (netParams e F * ratMatrixToComplex e.δ) = netParams e (torusElement2 e.H u * hCofWeight p e.H e.μ e.W) * netParams e F := by
   obtain ⟨-, ν, t, ⟨ht, st⟩, l, v⟩ := f.ty1 1 1 ⟨0, ⟨⟨0, absoluteHeight_self⟩, fun a _ => one_mulVec a, ⟨0, 0, by simp⟩, fun x i l n u v => by
     rw [L.ad_zero, zero_mulVec, eq_comm, smul_eq_zero_iff_left n, Int.cast_eq_zero] at u
     rw [rat_cast_single_one, one_mulVec] at v
@@ -171,30 +171,30 @@ theorem exists_torus_frobenius_relation : ∃ u, (torusElement2 e.H u).map e.fro
   rw [this, mul_smul_comm, complexify_pow_smul, Matrix.smul_mul, two_mul, pow_add, mul_smul, pow_one, pow_one] at v
   exact ⟨u, st, smul_right_injective _ (Nat.cast_ne_zero.2 fact_prime.ne_zero) v⟩
 theorem supportedOn_ratio_of_comparison {d'} (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIsogeny D D d' α') (o : PreservesIntegralityOnKernel e.w D α) (o' : PreservesIntegralityOnKernel e.w D α')
-    (r : UniformPowerComparison e.w.V (netParams e F * criterion_of_coordinate_denominators α) (netParams e F * criterion_of_coordinate_denominators α')) : Support2 e.w.V (criterion_of_coordinate_denominators (α' * α⁻¹)) := by
-  obtain ⟨k, -, u, -, -, r⟩ := r.mul (criterion_of_coordinate_denominators α⁻¹)
+    (r : UniformPowerComparison e.w.V (netParams e F * ratMatrixToComplex α) (netParams e F * ratMatrixToComplex α')) : Support2 e.w.V (ratMatrixToComplex (α' * α⁻¹)) := by
+  obtain ⟨k, -, u, -, -, r⟩ := r.mul (ratMatrixToComplex α⁻¹)
   rw [Matrix.mul_assoc, Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, ratMatrix_mul_inv_of_isogeny h, Matrix.mul_one] at r
-  rw [← mul_one (criterion_of_coordinate_denominators _), ← add_sub_cancel (netParams e (S * F)) 1, mul_add, hS.2 _ _ (isogeny_trans h' (admissible_inv h))]
+  rw [← mul_one (ratMatrixToComplex _), ← add_sub_cancel (netParams e (S * F)) 1, mul_add, hS.2 _ _ (isogeny_trans h' (admissible_inv h))]
   refine .add ?_ fun a b => (renamingAway_mul (admissible_inv h) o' (inv6 h o) (fun i => (1 - netParams e (S * F)) i b) ((f.fr.1.2.2.1 _).1
     (funext fun i => ?_))).1 (fun i => supportedOn_one2.sub2 (supportedOn_complexify _) i b) a
   · rw [complexify_mul2, Matrix.mul_assoc, r]; exact (supportedOn_complexify S).mul (u.mul (supportedOn_complexify F))
-  · change (netParams e F * (1 - netParams e (S * F) : SquareMatrix D.n ℂ) : hFLe3 e) i b = 0
+  · change (netParams e F * (1 - netParams e (S * F) : SquareMatrix D.n ℂ) : EnvironmentMatrix e) i b = 0
     rw [Matrix.mul_sub, complexify_mul2, ← Matrix.mul_assoc, mul_eq_one2 hS, Matrix.one_mul, Matrix.mul_one, sub_self]; rfl
 theorem inj {d'} (h3 : 3 < p) (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIsogeny D D d' α') (o : PreservesIntegralityOnKernel e.w D α) (o' : PreservesIntegralityOnKernel e.w D α') (k : auxWidth p α ∈ levelCongruenceSet D p 3)
-    (k' : auxWidth p α' ∈ levelCongruenceSet D p 3) (r : UniformPowerComparison e.w.V (netParams e F * criterion_of_coordinate_denominators α) (netParams e F * criterion_of_coordinate_denominators α')) : ∃ γ ∈ D.level2 3, α' = castMap2 γ * α := by
+    (k' : auxWidth p α' ∈ levelCongruenceSet D p 3) (r : UniformPowerComparison e.w.V (netParams e F * ratMatrixToComplex α) (netParams e F * ratMatrixToComplex α')) : ∃ γ ∈ D.level2 3, α' = castMap2 γ * α := by
   have q : auxWidth p (α' * α⁻¹) ∈ levelCongruenceSet D p 3 := by rw [adelic_map_mul, ← padic_inv_eq_of_admissible h]; exact levelSet_mul_mem k' (levelSet_inv_mem h3 k)
   obtain ⟨γ, m, z⟩ := exists_congruence_of_height (height_pow_of_bounded e.w (j := 0) (isogeny_trans h' (admissible_inv h)) q (by simpa using supportedOn_ratio_of_comparison hS f h h' o o' r) (by
     rw [inv_eq_right_inv (FiniteGrowthAlgebra.SecondAuxIndex.mul_inv_pair (admissible_mul_inv h') (admissible_inv_mul h))]
     simpa using supportedOn_ratio_of_comparison hS f h' h o' o r.symm)) (by simp) three_pos (finiteness_branch_of_auxiliary_results h3) q
   exact ⟨γ, m, by rw [← z, mul_assoc, admissible_inv_mul h, mul_one]⟩
-theorem compare_of_coordinate_dependence (w : TorsionApproximation p e.W) (K : ∀ A A' : SquareMatrix e.s.N (hFirstFamily e), L.harm e.H.L A → A * A' = 1 →
+theorem exists_frobenius_fixed_upper_comparison (w : TorsionApproximation p e.W) (K : ∀ A A' : SquareMatrix e.s.N (hFirstFamily e), L.harm e.H.L A → A * A' = 1 →
       Support2 (e.w.V.comap (hFirstFamily e).subtype) (A * HasIntegralGrading _ e.H e.μ 1 * A') → Support2 (e.w.V.comap (hFirstFamily e).subtype) (A * HasIntegralGrading _ e.H (-e.μ) 1 * A') →
       ∃ m m', L.harm e.H.L m' ∧ m' * m = 1 ∧ m' ∈ FiniteGrowthAlgebra.TaggedSlotIndex e.H _ (FiniteGrowthAlgebra.hPrimeCase ⊤ e.μ) ∧ Support2 (e.w.V.comap (hFirstFamily e).subtype) (A * m) ∧
         Support2 (e.w.V.comap (hFirstFamily e).subtype) (m' * A')) (h : IsBoundedIsogeny D D d α) (h1 : IsBoundedIsogeny D D (p ^ N) (α * (e.δ ^ N)⁻¹)) (hjPos3 : 0 < j)
     (h2 : IsBoundedIsogeny D D (p ^ j) (α * e.δ ^ j * α⁻¹)) : ∃ Γ, Upper p e.H (FiniteGrowthAlgebra.hPrimeCase ⊤ e.μ) N Γ ∧ Γ.map e.frobeniusOnValuationRing = Γ ∧
-      UniformPowerComparison e.w.V (netParams e (Γ * hCofWeight p e.H e.μ e.W ^ N) * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators α)) := by
+      UniformPowerComparison e.w.V (netParams e (Γ * hCofWeight p e.H e.μ e.W ^ N) * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * ratMatrixToComplex α)) := by
   obtain ⟨u, hUCondition, dl⟩ := exists_torus_frobenius_relation hS f
-  have hScaledDeltaPow : ∀ j, (p : ℂ) ^ j • (netParams e F * criterion_of_coordinate_denominators (e.δ ^ j)) = netParams e (torusElement2 e.H u * hCofWeight p e.H e.μ e.W) ^ j * netParams e F := fun j => by
+  have hScaledDeltaPow : ∀ j, (p : ℂ) ^ j • (netParams e F * ratMatrixToComplex (e.δ ^ j)) = netParams e (torusElement2 e.H u * hCofWeight p e.H e.μ e.W) ^ j * netParams e F := fun j => by
     induction j with
     | zero => simp
     | succ j ih => rw [pow_succ', mul_smul, pow_succ e.δ, rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc, ← Matrix.smul_mul, ih, Matrix.mul_assoc,
@@ -253,4 +253,4 @@ theorem compare_of_coordinate_dependence (w : TorsionApproximation p e.W) (K : �
   · rw [← hMapUPow, mul_assoc Γ, ← Commute.mul_pow (commute_diagonal _ _), complexify_mul2 Γ, c1, complexify_pow, smul_mul_assoc, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.mul_assoc (s m'), ← Matrix.mul_assoc (_ * s m), mul_assoc, mul_eq_one_comm.1 hMPrimeCondition, mul_one]
 
-end PureShimura2.hCoordBounds.On2
+end PureShimura2.FrobeniusChartsAndTransfer.On2

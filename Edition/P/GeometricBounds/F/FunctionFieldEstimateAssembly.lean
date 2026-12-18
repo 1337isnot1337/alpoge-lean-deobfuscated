@@ -10,7 +10,7 @@ import P.GeometricBounds.P.PoleBoundedDimensionLowerBound
 
 namespace ArithmeticCore.MilnorWood2.Field.PoleBoundedDimension
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem riemann_roch_genus_steps : RiemannRochGenusSteps where
   slope := pole_bounded_finrank_bounds
   hCurve3 := ideal_dimension_from_cells
   riemann_roch_genus_realization := genus_realization_of_inputs

@@ -135,7 +135,7 @@ theorem graph_square_eq_neg_one : MixedShimura2.inducedMap (e.σ μ).1 * MixedSh
   have u := (M g r _ (sigma_complex_coordinates e h).1).1.isUnit
   have d : (fromBlocks (I • 1) 0 0 (-I • 1) * fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -1 := by
     rw [fromBlocks_multiply, ← fromBlocks_one, fromBlocks_neg]; simp [smul_smul]
-  rw [MixedShimura2.inducedMap, mul_assoc, mul_assoc (MixedShimura2.left_supplement_of_base _) _ (MixedShimura2.left_supplement_of_base _)⁻¹, nonsing_inv_mul_cancel_left _ _ u, mul_assoc, ← mul_assoc (fromBlocks _ _ _ _), d,
+  rw [MixedShimura2.inducedMap, mul_assoc, mul_assoc (MixedShimura2.periodBasisMatrix _) _ (MixedShimura2.periodBasisMatrix _)⁻¹, nonsing_inv_mul_cancel_left _ _ u, mul_assoc, ← mul_assoc (fromBlocks _ _ _ _), d,
     neg_mul, one_mul, mul_neg, mul_nonsing_inv _ u]
 theorem graph_mul_period_columns : MixedShimura2.inducedMap (e.σ μ).1 * periodGraphInclusion (e.σ μ).1 = I • periodGraphInclusion (e.σ μ).1 := (((M g r _ (sigma_complex_coordinates e h).1).2.1 _).2 rfl).1
 include e in

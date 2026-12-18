@@ -20,7 +20,7 @@ theorem exists_cyclotomic_character (K : ComplexSubfield) : ∃ χ : absoluteGal
 
 theorem exists_torsion_galois_representation {κ G Γ : Type} [Fintype κ] [DecidableEq κ] [AddCommGroup G] [Monoid Γ] [DistribMulAction Γ G]
     {π : (κ → ℚ) →+ G} (ker : ∀ q, π q = 0 ↔ ∃ m : κ → ℤ, q = fun i => (m i : ℚ))
-    (jet_block_map_eq_top : ∀ (N : ℕ+) P, (N : ℕ) • P = 0 → P ∈ π.range) : ∃ ρ : Γ →* Matrix κ κ ProfiniteIntegers2,
+    (torsionMemRange : ∀ (N : ℕ+) P, (N : ℕ) • P = 0 → P ∈ π.range) : ∃ ρ : Γ →* Matrix κ κ ProfiniteIntegers2,
       ∀ (s : Γ) (N : ℕ+) (m m' : κ → ℤ), s • π (fun i => m i / N) = π (fun i => m' i / N) ↔
         (ρ s).map (· N) *ᵥ (fun i => (m i : ZMod N)) = fun i => (m' i : ZMod N) := by
   have z (N : ℕ+) : ((N : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 N.ne_zero
@@ -35,7 +35,7 @@ theorem exists_torsion_galois_representation {κ G Γ : Type} [Fintype κ] [Deci
   choose c hc using fun (s : Γ) (N : ℕ+) (j : κ) => show ∃ m, s • ν N (Pi.single j 1) = ν N m by
     have t : (N : ℕ) • s • ν N (Pi.single j 1) = 0 := by
       rw [smul_comm, ← map_nsmul, (eq N _ 0).2 (by ext; simp), map_zero, smul_zero]
-    obtain ⟨q, e⟩ := jet_block_map_eq_top N _ t
+    obtain ⟨q, e⟩ := torsionMemRange N _ t
     obtain ⟨m, k⟩ := (ker _).1 ((π.map_nsmul _ _).trans (e ▸ t))
     exact ⟨m, e.symm.trans (congrArg π (funext fun i => (eq_div_iff (z N)).2 (by simpa [mul_comm] using congrFun k i)))⟩
   let r (s : Γ) : Matrix κ κ ProfiniteIntegers2 := of fun i j N => c s N j i
@@ -90,7 +90,7 @@ theorem exists_period_data_and_finite_fixers : AdelicRepresentationExists := fun
           subst o
           exact congrArg _ (funext fun i => by simp)⟩)
     choose τ hτ using fun q => show ∃ R : GeometricPoint2 A, CoordinateFamily.map A e rfl R = w q by
-      refine Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl
+      refine Hypotheses.exists_geometric_torsion_lift (A := diagonalEqualizer.stepFiber.model5 A) (Hypotheses.torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl
         (Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) => (q i).den_nz) ((w.map_nsmul _ _).symm.trans
           ((ker _).2 ⟨fun i => (∏ l ∈ Finset.univ.erase i, (q l).den : ℕ) * (q i).num, funext fun i => ?_⟩))
       rw [Pi.smul_apply, ← Finset.prod_erase_mul _ _ (Finset.mem_univ i), nsmul_eq_mul, Nat.cast_mul, mul_assoc,
@@ -107,7 +107,7 @@ theorem exists_period_data_and_finite_fixers : AdelicRepresentationExists := fun
         exact congrArg _ (funext fun i => by simp [mul_div_cancel₀])
     exact ⟨⟨U, t, u, P, j, π, ρ, rfl, x, p, k, hτ, hρ⟩⟩
   · have inj : Function.Injective (CoordinateFamily.map A (i := algebraMap K AlgNumbers) e rfl) := Hypotheses.map_injective_of_field (diagonalEqualizer.stepFiber.model5 A) e rfl
-    refine (Hypotheses.GeometricPointStabilizers.exists_common_finite_support (Hypotheses.GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (diagonalEqualizer.stepFiber.model5 A) N.ne_zero)).imp fun Z h s f =>
+    refine (Hypotheses.GeometricPointStabilizers.exists_common_finite_support (Hypotheses.GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (diagonalEqualizer.stepFiber.model5 A) N.ne_zero)).imp fun Z h s f =>
       ext_iff_mulVec.2 fun v => ?_
     have := (F.torsionSmulIff s N (fun i => (v i).cast) _).1 (h s f _ (show (N : ℕ) • F.torsion _ = 0 from inj (by
       rw [map_zero, ← F.torsion.map_nsmul, F.map_torsion, F.kernel]

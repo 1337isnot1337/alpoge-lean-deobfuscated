@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.LocalDivisibility2
-open MvPolynomial IntermediateField E291425 Matrix SupplementaryConditions.TraceForms SupplementaryConditions.W
+open MvPolynomial IntermediateField ArithmeticBackground Matrix SupplementaryConditions.TraceForms SupplementaryConditions.W
 open BoundContext (embed2 translateWitt defectIdeal)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 ConjugateDefinedOver Lift SpecializationProperty LiftDescentStatement IterateDescentStatement)
 noncomputable section
@@ -164,7 +164,7 @@ theorem exists_descended_selfMap_conjugate [IsAlgClosed κ] [IsAlgClosed k] [Cha
     (eval_map _ _ _).trans (he ▸ (map_aeval t (Ψ : W →+* W) _).symm)))
   obtain ⟨D, hDNe6, hD⟩ := inj (h.pr j).2
   have yi : AlgebraicIndependent Ω y := hy ▸ algebraicIndependent_map _ (ht ▸ algebraicIndependent_map _ hw)
-  obtain ⟨μ, hμ⟩ := admissible_of_choice (u := y) (v := M *ᵥ (Ψ ∘ t)) (fun z => yi.ne_zero 0 (congrFun z 0)) ((mul_eq_zero.1 (hD W y _ (a / c)
+  obtain ⟨μ, hμ⟩ := exists_eq_smul_of_mul_sub_mul_eq_zero (u := y) (v := M *ᵥ (Ψ ∘ t)) (fun z => yi.ne_zero 0 (congrFun z 0)) ((mul_eq_zero.1 (hD W y _ (a / c)
     (div_ne_zero a0 c0) (by rw [hModelEq, hx, hct, smul_smul, div_mul_cancel₀ _ c0]))).resolve_left
       fun z => hDNe6 (yi.eq_zero_of_aeval_eq_zero _ z))
   have hPsiT : Ψ ∘ t = M₀.map e *ᵥ (Ψ ∘ w) := _root_.funext fun l => by

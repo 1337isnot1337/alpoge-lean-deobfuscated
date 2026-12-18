@@ -19,8 +19,8 @@ variable {K : Type*} [Field K] [NumberField K]
 def toZetaCharacter (c : Deduction2.HeckeCharacter K) : ZetaTheory.HeckeCharacter K where
   toFun := c.toFun
   modulus := c.modulus
-  supportSet2 := c.supportSet2
-  mapBot := c.mapBot
+  realSignPlaces := c.realSignPlaces
+  modulus_ne_bot := c.modulus_ne_bot
   map_top := c.map_top
   map_mul := c.map_mul
   norm_le_one := c.norm_le_one
@@ -30,15 +30,15 @@ def toZetaCharacter (c : Deduction2.HeckeCharacter K) : ZetaTheory.HeckeCharacte
 def fromZetaCharacter (c : ZetaTheory.HeckeCharacter K) : Deduction2.HeckeCharacter K where
   toFun := c.toFun
   modulus := c.modulus
-  supportSet2 := c.supportSet2
-  mapBot := c.mapBot
+  realSignPlaces := c.realSignPlaces
+  modulus_ne_bot := c.modulus_ne_bot
   map_top := c.map_top
   map_mul := c.map_mul
   norm_le_one := c.norm_le_one
   eq_zero_iff := c.eq_zero_iff
   map_span := c.map_span
 
-theorem base_analytic_result : ZetaTheory.dedekindZetaFunctionalEquation := Deduction2.base_analytic_result
+theorem dedekind_zeta_functional_equation : ZetaTheory.dedekindZetaFunctionalEquation := Deduction2.dedekind_zeta_functional_equation
 
 theorem character_result : ZetaTheory.heckeAnalyticContinuation :=
   fun K _ _ c => Deduction2.character_result K (fromZetaCharacter c)

@@ -26,8 +26,8 @@ theorem gram_inclusion_eventually_eq (hF : PlaneEquationFacts) {B : Subalgebra �
   refine hsep.mono fun T hs => ?_
   have h₁ := (hT T).2.2 hs
   have h₂ := ((hu' 0 (c, Fin.elim0) hc').2 T).2.2 hs
-  have hr : BijOn (fun w : B →ₐ[ℂ] ℂ => w.comp (Subalgebra.inclusion i)) (periodPoints2 (Subalgebra.inclusion i φ) T)
-      (periodPoints2 φ T) := by
+  have hr : BijOn (fun w : B →ₐ[ℂ] ℂ => w.comp (Subalgebra.inclusion i)) (algHomFiber (Subalgebra.inclusion i φ) T)
+      (algHomFiber φ T) := by
     refine ⟨fun _ hw => hw, fun w hw w' hw' e => h₂.injOn hw hw' (DFunLike.congr_fun e f), fun x hx => ?_⟩
     obtain ⟨w, hw, e⟩ := h₂.surjOn (h₁.mapsTo hx)
     exact ⟨w, hw, h₁.injOn hw hx e⟩

@@ -27,19 +27,19 @@ theorem _root_.ArithmeticCore.Scales.sumProductState_mono {s : Sc} (hs : Arithme
   have hl := mul_le_mul_of_nonneg_right hε hs.eventually_lam_pos.le
   ⟨h.rat.mono hR hD, h.hDistLeInvLamSq, h.shadow.mono hε fun _ ⟨yo, sh, range, controlled_approx_of_same_point⟩ =>
     ⟨yo, sh.mono hl, range.mono hR, controlled_approx_of_same_point.trans hl⟩⟩
-theorem _root_.ArithmeticCore.Scales.box_prime_shift_estimate {s : Sc} {p : Nat.Primes} (S : ImportedHeightTransferSite (p := p) (A.res p) n s.lam (ArithmeticCore.Scales.etaOfScale s)) {q q' : ℕ} [NeZero q]
+theorem _root_.ArithmeticCore.Scales.box_prime_shift_estimate {s : Sc} {p : Nat.Primes} (S : TowerTransport (p := p) (A.res p) n s.lam (ArithmeticCore.Scales.etaOfScale s)) {q q' : ℕ} [NeZero q]
     [NeZero q'] (hq : 2 ≤ q) (hq' : 2 ≤ q') (B : Box q q') {j : ℕ} (hj : j ≤ n) {y G : (A.res p).M.F}
-    {yo : (SampleDomain → ZMod q) → S.W.M.F} (eqv : Eqv yo) {δ ε e : ℝ} (controlled_approx_of_same_point : dist y (S.shiftIncrement (yo B.X)) ≤ δ)
-    (lift : ∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist G (S.shiftIncrement (S.T.G j E)) ≤ ε)
+    {yo : (SampleDomain → ZMod q) → S.W.M.F} (eqv : Eqv yo) {δ ε e : ℝ} (controlled_approx_of_same_point : dist y (S.pushforward (yo B.X)) ≤ δ)
+    (lift : ∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist G (S.pushforward (S.T.G j E)) ≤ ε)
     (move : dist (B.g p • (y ⊞₂ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • G)) (y ⊞₂ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • G) ≤ e) :
     ApproxPrimeShift S.T s j (e + 2 * δ + 2 * (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ε)) q' yo := by
   set ϱ := upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam
   have hX := nondegenerate_coord2 hq B.firstIndex
   have hY := loc_integerLift (nondegenerate_coord2 hq' B.secondIndex).1
-  have close : ∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist (y ⊞₂ ϱ • G) (S.shiftIncrement (yo B.X ⊞₂ ϱ • S.T.G j E)) ≤ δ + ϱ * ε := by
+  have close : ∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist (y ⊞₂ ϱ • G) (S.pushforward (yo B.X ⊞₂ ϱ • S.T.G j E)) ≤ δ + ϱ * ε := by
     intro E hE
     rw [S.pushforward_add, S.pushforward_smul]
-    refine (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add controlled_approx_of_same_point ?_)
+    refine (dist_box_le_add_dist _ _ _ _).trans (add_le_add controlled_approx_of_same_point ?_)
     rw [MetricCone.dist_smul_smul]
     exact mul_le_mul_of_nonneg_left (lift E hE) ϱ.2
   have box : ∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist (yo (rename2 (B.g p) B.X) ⊞₂ ϱ • S.T.G j E) (yo B.X ⊞₂ ϱ • S.T.G j E) ≤
@@ -50,14 +50,14 @@ theorem _root_.ArithmeticCore.Scales.box_prime_shift_estimate {s : Sc} {p : Nat.
       rwa [show rename2 (B.g p)⁻¹ (lift2 B.Y) = lift2 B.Y from
         congrArg lift2 ((congrArg (rename2 (B.g p)⁻¹) (B.rename_invariant p).symm).trans (rename_inv_rename _ _))] at this
     have hRenameSmulEq : yo (rename2 (B.g p) B.X) ⊞₂ ϱ • S.T.G j E = B.g p • (yo B.X ⊞₂ ϱ • S.T.G j (rename2 (B.g p)⁻¹ E)) := by
-      rw [smul_box2, smul_comm, eqv _ _ hX, (S.T.up_symmetric j hj).eqv _ _ hRenamed.1, rename_rename_inv]
+      rw [smul_box2, smul_comm, eqv _ _ hX, (S.T.G_equivariant j hj).eqv _ _ hRenamed.1, rename_rename_inv]
     have h₁ := close _ hRenamed
     rw [← dist_smul (B.g p), dist_comm] at h₁
     rw [hRenameSmulEq, ← S.dist_pushforward, S.pushforward_group_smul]
-    linarith [close E hE, dist_triangle4 (B.g p • S.shiftIncrement (yo B.X ⊞₂ ϱ • S.T.G j (rename2 (B.g p)⁻¹ E)))
-      (B.g p • (y ⊞₂ ϱ • G)) (y ⊞₂ ϱ • G) (S.shiftIncrement (yo B.X ⊞₂ ϱ • S.T.G j E))]
+    linarith [close E hE, dist_triangle4 (B.g p • S.pushforward (yo B.X ⊞₂ ϱ • S.T.G j (rename2 (B.g p)⁻¹ E)))
+      (B.g p • (y ⊞₂ ϱ • G)) (y ⊞₂ ϱ • G) (S.pushforward (yo B.X ⊞₂ ϱ • S.T.G j E))]
   intro X Y E hXY hE
-  obtain ⟨g, hg⟩ := conj' (B.exists_uniform_multiplier_of_lifts hq hq').1 hXY.1 fun c => ((B.exists_uniform_multiplier_of_lifts hq hq').2 c).trans (hXY.2 c).symm
+  obtain ⟨g, hg⟩ := conj' (B.uniform_coordinate_pair hq hq').1 hXY.1 fun c => ((B.uniform_coordinate_pair hq hq').2 c).trans (hXY.2 c).symm
   obtain rfl : X = rename2 g B.X := funext fun ω => (congrArg Prod.fst (congrFun hg ω)).symm
   obtain rfl : Y = rename2 g B.Y := funext fun ω => (congrArg Prod.snd (congrFun hg ω)).symm
   have hRenamed : PrimePowerApproximation s (rename2 g⁻¹ E) (lift2 B.Y) := rename_inv_rename g (lift2 B.Y) ▸ hE.rename2 (hY.rename2 g) g⁻¹
@@ -65,15 +65,15 @@ theorem _root_.ArithmeticCore.Scales.box_prime_shift_estimate {s : Sc} {p : Nat.
     rw [B.hRenameShift]
     rfl
   have := box _ hRenamed
-  rwa [← dist_smul g, smul_box2, smul_box2, smul_comm, eqv _ _ hX, eqv _ _ (hX.rename2 _), (S.T.up_symmetric j hj).eqv _ _ hRenamed.1,
+  rwa [← dist_smul g, smul_box2, smul_box2, smul_comm, eqv _ _ hX, eqv _ _ (hX.rename2 _), (S.T.G_equivariant j hj).eqv _ _ hRenamed.1,
     rename_rename_inv, ← shift] at this
 include h₀
 theorem _root_.ArithmeticCore.Scales.remaining_condition
     [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n → ∀ (B : BudgetBox s n C₀ j) (G y : A.M.F)
     (R D D' ε ε' ς e : ℝ), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ε' D' → ArithmeticCore.Scales.SumProductState d 𝒮 B y R D ε → ArithmeticCore.Scales.HasLabelSymmetry B y G ς e →
-    ForMostGoodPrimes (ε + ε' + ς) fun p => ∃ yo, TaggedSlotIndex (𝒮 p).T j (ε * s.lam) yo ∧
+    ForMostGoodPrimes (ε + ε' + ς) fun p => ∃ yo, TowerApproxBounds (𝒮 p).T j (ε * s.lam) yo ∧
       ApproxPrimeShift (𝒮 p).T s j (e + 2 * ε * s.lam + 4 * ε' * s.lam) (s.budget n C₀ (ex n j)) yo ∧
-      dist (A.restrictValue p.1 y) ((𝒮 p).shiftIncrement (yo B.X)) ≤ ε * s.lam := by
+      dist (A.reduceFiltration p.1 y) ((𝒮 p).pushforward (yo B.X)) ≤ ε * s.lam := by
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds,
     ArithmeticCore.Scales.eventually_coord_primePowerApprox n h₀] with s hs hat 𝒮 j hj B G y R D D' ε ε' ς e hG hy move
   refine ((hy.shadow.conj2 hG.lift).conj2 move).mono le_rfl ?_
@@ -104,33 +104,33 @@ theorem _root_.ArithmeticCore.Scales.iterate (b : ℕ) (hb : 0 < b)
   have hl := hs.eventually_lam_pos
   have ht := hs.t
   have hε0 : 0 < ε := hs.errorBound_pos _
-  set M := ⌊2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2)⌋₊ + 1 with hM
-  have hOneLePow : 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2) := one_le_pow₀ (by linarith)
-  have hMLt : 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2) < M := by rw [hM]; push_cast; exact Nat.lt_floor_add_one _
-  have hMLe : (M : ℝ) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 3) := by
-    have := Nat.floor_le (a := 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2)) (by linarith)
-    rw [hM, pow_succ (ArithmeticCore.Scales.encoding_of_combined_input s) (2 * b + 2)]
+  set M := ⌊2 * (ArithmeticCore.Scales.tOfScale s) ^ (2 * b + 2)⌋₊ + 1 with hM
+  have hOneLePow : 1 ≤ (ArithmeticCore.Scales.tOfScale s) ^ (2 * b + 2) := one_le_pow₀ (by linarith)
+  have hMLt : 2 * (ArithmeticCore.Scales.tOfScale s) ^ (2 * b + 2) < M := by rw [hM]; push_cast; exact Nat.lt_floor_add_one _
+  have hMLe : (M : ℝ) ≤ (ArithmeticCore.Scales.tOfScale s) ^ (2 * b + 3) := by
+    have := Nat.floor_le (a := 2 * (ArithmeticCore.Scales.tOfScale s) ^ (2 * b + 2)) (by linarith)
+    rw [hM, pow_succ (ArithmeticCore.Scales.tOfScale s) (2 * b + 2)]
     push_cast
     nlinarith
-  have hStep : ∀ i < M, s.lam ^ 2 + i * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ s.lam ^ 3 ∧
+  have hStep : ∀ i < M, s.lam ^ 2 + i * (4 * s.lam * (ArithmeticCore.Scales.tOfScale s)) ≤ s.lam ^ 3 ∧
       s.lam ^ C₁ + i * s.lam ^ C₂ ≤ s.lam ^ (C₁ + C₂ + 2) ∧ (i + 1) * ε ≤ (ArithmeticCore.Scales.invLogPow s) b := by
     intro i hi
-    have hi₁ : (i : ℝ) + 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 3) := le_trans (by exact_mod_cast hi) hMLe
+    have hi₁ : (i : ℝ) + 1 ≤ (ArithmeticCore.Scales.tOfScale s) ^ (2 * b + 3) := le_trans (by exact_mod_cast hi) hMLe
     have hi₂ : (i : ℝ) ≤ s.lam := by linarith
     refine ⟨?_, ?_, (mul_le_mul_of_nonneg_right hi₁ hε0.le).trans_eq (hs.t_pow_mul_errorBound_add _ _)⟩
-    · have h₁ : (i : ℝ) * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ s.lam * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) := by gcongr
-      have h₂ : s.lam ^ 2 * (100 * (ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ s.lam ^ 2 * s.lam := by gcongr; nlinarith [hs.lam]
+    · have h₁ : (i : ℝ) * (4 * s.lam * (ArithmeticCore.Scales.tOfScale s)) ≤ s.lam * (4 * s.lam * (ArithmeticCore.Scales.tOfScale s)) := by gcongr
+      have h₂ : s.lam ^ 2 * (100 * (ArithmeticCore.Scales.tOfScale s)) ≤ s.lam ^ 2 * s.lam := by gcongr; nlinarith [hs.lam]
       linarith [hs.hundred_mul_lam_pow_le_of_lt (show 2 < 3 by omega), hs.one_le_lam_pow 3]
     · have h₁ : (i : ℝ) * s.lam ^ C₂ ≤ s.lam ^ (C₂ + 1) := by rw [pow_succ']; gcongr
       linarith [hs.add_lam_pow_le_of_lt (show C₁ < C₁ + C₂ + 2 by omega)    (show C₂ + 1 < C₁ + C₂ + 2 by omega)]
   have sq : (ArithmeticCore.Scales.invLogPow s) b ^ 2 = (ArithmeticCore.Scales.invLogPow s) (2 * b) := by rw [ArithmeticCore.Scales.invLogPow, ArithmeticCore.Scales.invLogPow, ← pow_mul, mul_comm]
-  refine (exists_of_finite_descent (M := M) (N := fun y => norm2 y ^ 2) (N₀ := ((ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam) ^ 2)
+  refine (exists_of_finite_descent (M := M) (N := fun y => norm2 y ^ 2) (N₀ := ((ArithmeticCore.Scales.tOfScale s) * s.lam) ^ 2)
     (κ := (ArithmeticCore.Scales.invLogPow s) (2 * b) * s.lam ^ 2 / 2)
-    (St := fun i y => ArithmeticCore.Scales.SumProductState d 𝒮 B y (s.lam ^ 2 + i * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s))) (s.lam ^ C₁ + i * s.lam ^ C₂) ((i + 1) * ε))
+    (St := fun i y => ArithmeticCore.Scales.SumProductState d 𝒮 B y (s.lam ^ 2 + i * (4 * s.lam * (ArithmeticCore.Scales.tOfScale s))) (s.lam ^ C₁ + i * s.lam ^ C₂) ((i + 1) * ε))
     (Good := fun y => ArithmeticCore.Scales.HasLabelSymmetry B y G ((ArithmeticCore.Scales.invLogPow s) b) (3 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam) + 1))
     (by have := hs.errorBound_pos (2 * b); positivity) (fun _ => sq_nonneg _) ?_ ?_ ?_).elim
     fun i ⟨hi, y, hy, move⟩ => ⟨y, ArithmeticCore.Scales.sumProductState_mono hs hy (hStep i hi).1 (hStep i hi).2.1 (hStep i hi).2.2, move⟩
-  · have h₁ : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2) * (ArithmeticCore.Scales.invLogPow s) (2 * b) = (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by
+  · have h₁ : (ArithmeticCore.Scales.tOfScale s) ^ (2 * b + 2) * (ArithmeticCore.Scales.invLogPow s) (2 * b) = (ArithmeticCore.Scales.tOfScale s) ^ 2 := by
       have := hs.t_pow_mul_errorBound_add (2 * b) 0
       rw [zero_add, ArithmeticCore.Scales.invLogPow, ArithmeticCore.Scales.invLogPow, pow_zero] at this
       rw [pow_add, mul_right_comm, ArithmeticCore.Scales.invLogPow, this, one_mul]
@@ -142,7 +142,7 @@ theorem _root_.ArithmeticCore.Scales.iterate (b : ℕ) (hb : 0 < b)
     exact ⟨y, by simpa using hy, pow_le_pow_left₀ (normOf_nonneg _) hGramBound6 2⟩
   · intro i hi y hy hGramBound6
     obtain ⟨hR, hD, he⟩ := hStep i hi
-    have hNormLe : norm2 y ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam := (abs_le_of_sq_le_sq' hGramBound6 (by positivity)).2
+    have hNormLe : norm2 y ≤ (ArithmeticCore.Scales.tOfScale s) * s.lam := (abs_le_of_sq_le_sq' hGramBound6 (by positivity)).2
     obtain ⟨y', Ψ, hΨ, hy', hYSpec, move⟩ := hStepDistLe 𝒮 j hj B G y _ _ _ (ArithmeticCore.Scales.offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega))) hy hR
       (by linarith) (by linarith [hs.hundred_mul_errorBound_le_one hb]) (by nlinarith)
     rcases le_or_gt Ψ (((ArithmeticCore.Scales.invLogPow s) b * s.lam) ^ 2) with small | hLogLarge

@@ -34,7 +34,7 @@ theorem hScaledBound (d : DifferentiableOn ℂ G (closedBall a (4 * r))) (b : �
     (z := 1) (subset_closure ⟨by norm_num, by norm_num⟩)
   rw [inv_one, one_smul, add_sub_cancel, norm_mul, ← sq] at this
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg M0 t) two_ne_zero).1 this
-theorem normalize_with_positions [NormedSpace ℝ E] (hConvex7 : Convex ℝ Ω) (d : DifferentiableOn ℂ G Ω) (b : ∀ v, ball v ρ ⊆ Ω → ‖G v‖ ≤ M) (hu : ball u (2 * ρ) ⊆ Ω)
+theorem norm_le_mul_of_nearby_small_on_closedBall [NormedSpace ℝ E] (hConvex7 : Convex ℝ Ω) (d : DifferentiableOn ℂ G Ω) (b : ∀ v, ball v ρ ⊆ Ω → ‖G v‖ ≤ M) (hu : ball u (2 * ρ) ⊆ Ω)
     (hw : ball w (2 * ρ) ⊆ Ω) {n : ℕ} (n0 : 0 < n) (l : ‖w - u‖ ≤ n * r) (hrPos7 : 0 < r) (q : 4 * r ≤ ρ) (t : 0 ≤ θ) (t' : θ ≤ 1)
     (s : ∀ v ∈ closedBall u r, ∃ v' ∈ closedBall v (r * θ ^ 2 ^ n / 4), ‖G v'‖ ≤ M * θ ^ 2 ^ n / 2) : ‖G w‖ ≤ M * θ := by
   have n1 : (0 : ℝ) < n := Nat.cast_pos.2 n0

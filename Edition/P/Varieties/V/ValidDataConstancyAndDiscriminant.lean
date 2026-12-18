@@ -13,7 +13,7 @@ open Matrix hiding vec
 open scoped ContDiff ComplexOrder InnerProductSpace
 open SmoothHypersurfaces2 SmoothHypersurfaces2.OperatorModel
 namespace ProjectiveVarieties2.OperatorModel
-theorem valid_data_const_and_discriminant : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.const J D.ν ∧ Cert.iteratedDerivative_ne_zero J D.ϑ := by
+theorem valid_data_const_and_discriminant : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.const J D.ν ∧ Cert.LiftVanishesOfZeroDerivative J D.ϑ := by
   intro o σ J J' _ _ D hD
   refine ⟨fun p U G G' P hc y hy => ?_, fun p U G G' P hc y hy z => ?_⟩
   · have h := fun t ht => (hD (G' t) (o.holomorphicCharts _ _ _ _ 0 0 J' U G' hc.top t ht)).2.2 (G t) (P t) (hc.patch t ht)

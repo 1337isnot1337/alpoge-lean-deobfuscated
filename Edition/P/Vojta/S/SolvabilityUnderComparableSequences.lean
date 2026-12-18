@@ -10,7 +10,7 @@ namespace ArithmeticCore.Vojta
 namespace ComplexShadow
 open MvPolynomial V.SchemeSetting2 SearchHeights2
 
-theorem solvable_of_mutuallyComparable (E : List SearchProcedure2) (x x' : ℕ → ℂ) (h : MutuallyComparable x x')
+theorem solvable_of_mutuallyComparable (E : List SignedPolynomialCode) (x x' : ℕ → ℂ) (h : MutuallyComparable x x')
     (hs : HasAuxiliarySolution E x) : HasAuxiliarySolution E x' := by
   obtain ⟨y, hy⟩ := hs
   let f : MvPolynomial ℕ ℤ →+* ℂ := (aeval (R := ℤ) x).toRingHom
@@ -37,7 +37,7 @@ theorem solvable_of_mutuallyComparable (E : List SearchProcedure2) (x x' : ℕ �
   obtain ⟨y', hy', -⟩ := transfer ι₁ ι₂ a E y (by simpa only [e₁, mix_rows_eq_interleave2] using hy)
   exact ⟨y', by simpa only [e₂, mix_rows_eq_interleave2] using hy'⟩
 
-theorem exists_algebraic_solution (E : List SearchProcedure2) (x : ℕ → ℂ) (hs : HasAuxiliarySolution E x) : ∃ y,
+theorem exists_algebraic_solution (E : List SignedPolynomialCode) (x : ℕ → ℂ) (hs : HasAuxiliarySolution E x) : ∃ y,
     (∀ c ∈ E, c.val (interleave6 x y) = 0) ∧
     ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range x)) (y i) := by
   obtain ⟨y, hy⟩ := hs

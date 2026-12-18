@@ -11,31 +11,31 @@ noncomputable section
 namespace PureShimura2.matrixSubring2.P
 open Matrix Finset Complex Filter Topology PureShimura2.L
 open scaleFactor5 (LocalAlgebraicChart)
-open normProduct (criterion_of_coordinate_denominators GradedPairingData)
+open normProduct (ratMatrixToComplex GradedPairingData)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents)
 variable {D : Datum2} {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {n N : ℕ} {c c' : FiniteCoords μ n} {A A' F : Type} [CommRing A] [CommRing A'] [CommRing F]
   {P : isChartPlace A N n} {P' : isChartPlace A' N n} {𝓔 ePrime : Matrix (Fin N) (Fin D.n) μ.M}
 
-theorem real_pull {φ : A →+* μ.M} (re : Real c P φ 𝓔) {α : SquareMatrix D.n ℚ} (h : D.Hom D α) (u : IsUnit (criterion_of_coordinate_denominators α).det) {π} (p : μ.IsPullback2 α π) :
-    Real (pull c u p) P ((π : μ.M →+* μ.M).comp φ) (𝓔.map π * (criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M)) := by
+theorem real_pull {φ : A →+* μ.M} (re : Real c P φ 𝓔) {α : SquareMatrix D.n ℚ} (h : D.Hom D α) (u : IsUnit (ratMatrixToComplex α).det) {π} (p : μ.IsPullback2 α π) :
+    Real (pull c u p) P ((π : μ.M →+* μ.M).comp φ) (𝓔.map π * (ratMatrixToComplex α).map (algebraMap ℂ μ.M)) := by
   obtain ⟨Y, e⟩ := exists_right_inverse_of_full_rank re.lie.1
-  have l : ∀ x, (criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M) * ad D.L μ.M x = ad D.L μ.M ((criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M) *ᵥ x) *
-      (criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M) := by
+  have l : ∀ x, (ratMatrixToComplex α).map (algebraMap ℂ μ.M) * ad D.L μ.M x = ad D.L μ.M ((ratMatrixToComplex α).map (algebraMap ℂ μ.M) *ᵥ x) *
+      (ratMatrixToComplex α).map (algebraMap ℂ μ.M) := by
     have := intertwining_map_ringHom h.1 ((algebraMap ℂ μ.M).comp (Rat.castHom ℂ))
     simp only [Matrix.map_map, Function.comp_def, map_intCast] at this
     exact this
   refine ⟨fun b => ⟨congrArg π (re.co b).1, fun a => (congrArg π ((re.co b).2.1 a)).trans (conjDerivation_apply2 _ _).symm, ?_, ?_⟩,
-    rank_eq_of_right_inverse (X := (criterion_of_coordinate_denominators α)⁻¹.map (algebraMap ℂ μ.M) * Y.map π) ?_, fun x => ?_⟩
+    rank_eq_of_right_inverse (X := (ratMatrixToComplex α)⁻¹.map (algebraMap ℂ μ.M) * Y.map π) ?_, fun x => ?_⟩
   · rw [pull_row_eq, ← (re.co b).2.2.1, ← vecMul_vecMul]
     exact congrArg (· ᵥ* _) (funext fun k => ((π : μ.M →+* μ.M).map_vecMul _ _ k).symm)
   · refine (derivation_map_mul2 (((pull c u p).δ b).restrictScalars ℤ) _ _).trans ?_
-    rw [show ((criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M)).map (((pull c u p).δ b).restrictScalars ℤ) = 0 from Matrix.ext fun _ _ =>
+    rw [show ((ratMatrixToComplex α).map (algebraMap ℂ μ.M)).map (((pull c u p).δ b).restrictScalars ℤ) = 0 from Matrix.ext fun _ _ =>
       ((pull c u p).δ b).map_algebraMap _, Matrix.mul_zero, add_zero, ← Matrix.mul_assoc]
     exact congrArg (· * _) ((Matrix.ext fun _ _ => conjDerivation_apply2 _ _ : _ = (𝓔.map (c.δ b)).map π).trans
       ((congrArg (·.map π) (re.co b).2.2.2).trans Matrix.map_mul))
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ _ (Y.map π), ← Matrix.map_mul, mul_nonsing_inv _ u,
       Matrix.map_one _ (map_zero _) (map_one _), Matrix.one_mul, ← Matrix.map_mul, e, Matrix.map_one _ (map_zero _) (map_one _)]
-  · have := intertwining_map_ringHom re.lie.2 (π : μ.M →+* μ.M) ((criterion_of_coordinate_denominators α).map (algebraMap ℂ μ.M) *ᵥ x)
+  · have := intertwining_map_ringHom re.lie.2 (π : μ.M →+* μ.M) ((ratMatrixToComplex α).map (algebraMap ℂ μ.M) *ᵥ x)
     simp only [Matrix.map_map, Function.comp_def, map_intCast] at this
     rw [Matrix.mul_assoc, l, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← mulVec_mulVec]
     exact congrArg (· * _) this
@@ -189,7 +189,7 @@ theorem tau2 (a2 : Siegel2.F.GaloisTransitivity) (frameworkInput : PureShimura2.
     have hCountable : Countable AlgNumbers.toSubfield :=
       ((Algebraic.countable ℚ ℂ).mono fun x (a : x ∈ AlgNumbers) => mem_algebraicClosure_iff.1 a).to_subtype
     have b : _ ∈ algebraicClosure AlgNumbers ℂ := mem_algebraicClosure_iff.2 ((a2 _ hCountable).2.1 ((hbStep (Int.castRingHom ℂ) g Q).coeff j)
-      ((𝒟.finite_toSet.image fun δ => (hbStep (Int.castRingHom ℂ) (criterion_of_coordinate_denominators δ * g) Q).coeff j).countable.mono (by
+      ((𝒟.finite_toSet.image fun δ => (hbStep (Int.castRingHom ℂ) (ratMatrixToComplex δ * g) Q).coeff j).countable.mono (by
         rintro _ ⟨σ, f, rfl⟩
         have g' := comp_map gi σ.toRingHom
         rw [show σ.toRingHom.comp ε = ε from RingHom.ext fun b => f _ (mem_algebraicClosure_iff.2
@@ -231,7 +231,7 @@ theorem tau2 (a2 : Siegel2.F.GaloisTransitivity) (frameworkInput : PureShimura2.
       (congrArg (fun x : MvPolynomial (Fin s.N) μ.M => x.coeff j) (by
       have fx := fun f : L => automorphism_fixes_image hIgnore va p t ((hL _).1 f.2).choose_spec
       obtain ⟨β, b1, hBetaSpec⟩ := hIgnore.level2 γ p
-      have e : 𝓔.map (π : μ.M →+* μ.M) * (criterion_of_coordinate_denominators (o.mat γ)).map (algebraMap ℂ μ.M) = 𝓔 := realization_map_fixed ok re fx
+      have e : 𝓔.map (π : μ.M →+* μ.M) * (ratMatrixToComplex (o.mat γ)).map (algebraMap ℂ μ.M) = 𝓔 := realization_map_fixed ok re fx
         (row_invariant_of_fixed_coords (isUnit_det_group_matrix γ) t fun b => (re.co b).1 ▸ fx _)
       have e' : W.map (π : μ.M →+* μ.M) * 𝓔 = (E₀ * EntrywiseAnalyticAt.domainActionMatrix D β).map (algebraMap ℂ μ.M) := by
         rw [← e, ← Matrix.mul_assoc, ← Matrix.map_mul, w, hBetaSpec, Matrix.map_mul]

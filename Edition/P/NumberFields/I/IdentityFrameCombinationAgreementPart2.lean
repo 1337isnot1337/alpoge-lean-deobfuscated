@@ -8,7 +8,7 @@ import P.NumberFields.O.OrbitFrameTransformationLawsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
     AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -27,21 +27,21 @@ private theorem tagged_basisVector_apply_zero {p : ℕ} [Fact p.Prime] (m : ℕ)
 
 private theorem tagged_basisVector_primitive {p : ℕ} [Fact p.Prime] (m : ℕ) {σ : Type} [Fintype σ] (α : σ) :
     IsPrimitive2 (basisVector (positiveIndex σ α) : LevelVector p m) :=
-  basis_image_of_coord_eq_one (l := positiveIndex σ α) (by simp)
+  isPrimitive2_of_coord_eq_one (l := positiveIndex σ α) (by simp)
 
 private theorem smul_extended_rep_linear_combo2 {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D :
-    WeightedSupportSystem W} [W.IsDense] (S : Scheme2 D)
-    {U : Set ℝ} {lam : ℝ≥0} (ok : withinBounds p (indicatorWeight U) lam) {m : ℕ} (g : finiteRenamingGroup) {a :
+    WeightedSupportSystem W} [W.IsDense] (S : WindowWeightScheme D)
+    {U : Set ℝ} {lam : ℝ≥0} (ok : withinBounds p (identityIndicatorWeight U) lam) {m : ℕ} (g : finiteRenamingGroup) {a :
         LevelVector p m} (ha : IsPrimitive2 a) {i : ℕ}
     (hi : i ≤ m + 1) :
-    g • S.extendedRep (indicatorWeight U) lam (Function.Embedding.refl ℕ) (linearCombo a i) =
-      S.G (indicatorWeight U) (m + 1) i (rename2 g (coordForm (Function.Embedding.refl ℕ) a)) := by
+    g • S.extendedRep (identityIndicatorWeight U) lam (Function.Embedding.refl ℕ) (cyclicSubmodule a i) =
+      S.G (identityIndicatorWeight U) (m + 1) i (rename2 g (coordForm (Function.Embedding.refl ℕ) a)) := by
   rw [S.extendedRep_of_fg (linePoint_fg a i), S.finiteBlockFiltration_linePoint ok.pf ha hi,
       (S.up_symmetric ok.pf hi).eqv g _ (nondegenerate_of_primitive ha)]
 
 theorem orbit_frame_base_of_renaming : OrbitFrameBaseLaw := by
   intro hC p _ _ W _ D S U lam m _ _ ok R σ _ _ E a hE
-  unfold orbitFrameCombination Scheme2.trivial_of_quartic_vanish
+  unfold orbitFrameCombination WindowWeightScheme.windowGeneratorSum
   rw [PrimeCoordinates.smul_finset_box_sum]
   refine PrimeCoordinates.finsetBoxSum_congr fun α _ => ?_
   rw [PrimeCoordinates.smul_finset_box_sum]

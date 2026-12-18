@@ -1,7 +1,7 @@
 /- Reading edition
-Proves coefficient height and degree bounds for homogenized polynomials and auxiliary
-relations, then shows the lowered system is bounded and vanishes at the explicit rational
-point built from q-adic division data.
+Bounds degree and log-height of homogenized polynomials and auxiliary relations,
+proving loweredSystem satisfies PolynomialBound (sizeBound k) Q' (4*k*J) and vanishes
+at the q-power division point under arithmeticHypotheses and parameter bounds.
 -/
 
 import P.ExplicitBounds.L.LoweredSystemConstruction
@@ -147,7 +147,7 @@ private theorem aeval_intCast_eq_eval {ι : Type} (z : ι → ℤ) (U : MvPolyno
     aeval (fun i => (z i : ℚ)) U = ((eval z U : ℤ) : ℚ) := by
   induction U using MvPolynomial.induction_on <;> simp [*]
 
-private theorem bound_le3 {ι : Type} {n k : ℕ} {τ : ι → ℝ} (hτ : ∀ l, τ l ≤ 1 / 4)
+private theorem scaledWeight_le {ι : Type} {n k : ℕ} {τ : ι → ℝ} (hτ : ∀ l, τ l ≤ 1 / 4)
     (l : ι) :
     scaledWeight n k τ l ≤ (n + 1) * k ^ 2 := by
   rw [scaledWeight, Nat.ceil_le, scaleFactor2]
@@ -187,10 +187,10 @@ end Values
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
 omit [Fintype ι] [Fintype κ] in
-private theorem loweredSystem_bounded {degreeBound7 Q' : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
+private theorem loweredSystem_bounded {heightMultiplier Q' : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
     {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ}
-    (hk : 1 ≤ k) (hnk : n ≤ k) (hQLeJ : (Q' : ℝ) ≤ J) (hQ : Q' ≤ degreeBound7)
-    (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) (i : LiftedEqIdx κ φ s) :
+    (hk : 1 ≤ k) (hnk : n ≤ k) (hQLeJ : (Q' : ℝ) ≤ J) (hQ : Q' ≤ heightMultiplier)
+    (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightMultiplier J z ρ u g τ γ) (i : LiftedEqIdx κ φ s) :
     ArithmeticCore.PolynomialBound (sizeBound k) Q' (fourK k * J) (loweredSystem n k τ ρ u i) := by
   have hCastQNonneg : (0 : ℝ) ≤ Q' := Nat.cast_nonneg _
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
@@ -212,11 +212,11 @@ private theorem loweredSystem_bounded {degreeBound7 Q' : ℕ} {J : ℝ} {z : ι 
     rw [sizeBound]
     have := Nat.one_le_pow 8 k hk
     omega
-  have hhom : ∀ P : MvPolynomial ι ℤ, ArithmeticCore.PolynomialBound k degreeBound7 J P →
+  have hhom : ∀ P : MvPolynomial ι ℤ, ArithmeticCore.PolynomialBound k heightMultiplier J P →
       ArithmeticCore.PolynomialBound (sizeBound k) Q' J (homogenizeWith (φ := φ) (s := s) (scaledWeight n k τ)
         (weightedDegree (scaledWeight n k τ) P) P) := fun P hP =>
     ⟨(homogenize_totalDegree_le _ _ _ hP.1).trans <| (Nat.add_le_add_left
-      (weightedDegree_le2 _ (bound_le3 fun l => (hC.1 l).2) _ hP.1) k).trans hKSumBound,
+      (weightedDegree_le2 _ (scaledWeight_le fun l => (hC.1 l).2) _ hP.1) k).trans hKSumBound,
       fun m => by
         rcases homogenize_coeff_cases (scaledWeight n k τ) (weightedDegree (scaledWeight n k τ) P) P m
           with h | ⟨a, h⟩
@@ -250,9 +250,9 @@ private theorem loweredSystem_bounded {degreeBound7 Q' : ℕ} {J : ℝ} {z : ι 
       nlinarith
 
 omit [Fintype ι] [Fintype κ] in
-private theorem loweredSystem_vanishes {degreeBound7 : ℕ} {J : ℝ} {z : ι → ℤ}
+private theorem loweredSystem_vanishes {heightMultiplier : ℕ} {J : ℝ} {z : ι → ℤ}
     {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ}
-    {γ : ℕ → ℝ} {q : ℕ} (hq : q ≠ 0) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ)
+    {γ : ℕ → ℝ} {q : ℕ} (hq : q ≠ 0) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightMultiplier J z ρ u g τ γ)
     (i : LiftedEqIdx κ φ s) :
     aeval (fun l => (numeratorValue n k q J z u l : ℚ) / (q : ℚ) ^ exponentValue n k q J τ z u l)
       (loweredSystem n k τ ρ u i) = 0 := by
@@ -279,10 +279,10 @@ private theorem loweredSystem_vanishes {degreeBound7 : ℕ} {J : ℝ} {z : ι �
       exact division_identity q _ _ hCastQNeZero _ ((hC.2.2 j j.isLt).1 f).2.2.1.ne'
 
 theorem loweredSystem_valid (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)
-    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {degreeBound7 Q' : ℕ} {J : ℝ}
+    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {heightMultiplier Q' : ℕ} {J : ℝ}
     {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ}
-    {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hIndexJ : ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) ≤ J)
-    (hQ : Q' + 1 ≤ degreeBound7) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) (hq : q.Prime)
+    {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hJLower : ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) ≤ J)
+    (hQ : Q' + 1 ≤ heightMultiplier) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightMultiplier J z ρ u g τ γ) (hq : q.Prime)
     (hqLe : (q : ℝ) ≤ 2 * (fourK k * J) ^ 10) (i : LiftedEqIdx κ φ s) :
     ArithmeticCore.PolynomialBound (sizeBound k) Q' (fourK k * J) (loweredSystem n k τ ρ u i) ∧
       aeval (fun l => (numeratorValue n k q J z u l : ℚ) / (q : ℚ) ^ exponentValue n k q J τ z u l)
@@ -291,7 +291,7 @@ theorem loweredSystem_valid (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ
   have hN : Q' ≤ (10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 :=
     (Nat.le_succ _).trans ((Nat.le_mul_of_pos_left _ (by positivity)).trans
       (Nat.le_self_pow two_ne_zero _))
-  exact ⟨loweredSystem_bounded hk hnk (le_trans (by exact_mod_cast hN) hIndexJ) (by omega) hC i,
+  exact ⟨loweredSystem_bounded hk hnk (le_trans (by exact_mod_cast hN) hJLower) (by omega) hC i,
     loweredSystem_vanishes hq.ne_zero hC i⟩
 
 omit [Fintype ι] [Fintype κ] [Fintype φ] in

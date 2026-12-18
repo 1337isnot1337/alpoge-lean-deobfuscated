@@ -1,7 +1,7 @@
 /- Reading edition
-Characterizes cancellation for opposite filtrations by valuation inequalities and
-decompositions at atomless levels, then proves closure under lattice operations and
-compatible reparametrizations.
+For IsOpposite x x', equates CancelsOnSteps to pairing2 z x + pairing2 z x' = 0 and
+IsCellSplit to valuation subadditivity on opposite steps or atomless splitting.
+Proves closure under ⊥, ⊤, ⊔, ⊓, valClosure, and reflected reparametrization.
 -/
 
 module
@@ -21,8 +21,8 @@ variable {x x' : Filtration2 L}
 
 theorem compatible_iff_inner_add_eq_zero (h : IsOpposite x x') (z : Filtration2 L) : CancelsOnSteps x x' z ↔
     pairing2 z x + pairing2 z x' = 0 := by
-  have split : ∀ a, (pairing2 (indicator2 (z.step a)) x - if a ≤ 0 then x.mean2 else 0) +
-      (pairing2 (indicator2 (z.step a)) x' - if a ≤ 0 then x'.mean2 else 0) =
+  have split : ∀ a, (pairing2 (indicator2 (z.step a)) x - if a ≤ 0 then x.firstMoment else 0) +
+      (pairing2 (indicator2 (z.step a)) x' - if a ≤ 0 then x'.firstMoment else 0) =
       pairing2 (indicator2 (z.step a)) x + pairing2 (indicator2 (z.step a)) x' := fun a => by
     rw [firstMoment_eq_neg h]
     split_ifs <;> ring
@@ -57,7 +57,7 @@ private theorem gram_boolIndicator_add_eq_integral (x x' : Filtration2 L) (S : L
   rw [← integral_congr_ae ae, integral_add int hCompNeg, inner_indicator_eq_integral, inner_indicator_eq_integral,
     integral_neg_eq_self fun a => val (S ⊓ x'.step a) - if a ≤ 0 then val S else 0]
 
-private theorem val_sup_inf_steps_of_no_atom (h : IsOpposite x x') (S : L) {a : ℝ} (ha : x.extendedGroupLaw {a} = 0) :
+private theorem val_sup_inf_steps_of_no_atom (h : IsOpposite x x') (S : L) {a : ℝ} (ha : x.marginalMeasure {a} = 0) :
     val (S ⊓ x.step a ⊔ S ⊓ x'.step (-a)) = val (S ⊓ x.step a) + val (S ⊓ x'.step (-a)) := by
   rw [← ValuedLattice.val_sup_add_val_inf2, ← inf_inf_distrib_left, (isCompl_step_of_no_atom2 h ha).inf_eq_bot,
       inf_bot_eq, CompleteValuedLattice.val_bot, add_zero]
@@ -78,7 +78,7 @@ theorem isCellSplit_iff_val_le (h : IsOpposite x x') (S : L) :
   linarith
 
 theorem isCellSplit_iff (h : IsOpposite x x') (S : L) : IsCellSplit x x' S ↔
-    ∀ a, x.extendedGroupLaw {a} = 0 → S = (S ⊓ x.step a) ⊔ (S ⊓ x'.step (-a)) := by
+    ∀ a, x.marginalMeasure {a} = 0 → S = (S ⊓ x.step a) ⊔ (S ⊓ x'.step (-a)) := by
   refine ⟨fun k a ha => ?_, fun k => (inner_add_nonpos_of_box_eq_zero h _).antisymm ?_⟩
   · refine (ValuedLattice.eq_of_le_of_val_le (sup_le inf_le_left inf_le_left) ?_).symm
     rw [val_sup_inf_steps_of_no_atom h S ha]
@@ -114,7 +114,7 @@ private theorem val_le_add_of_split_step_bounds (h : IsOpposite x x') {S A B : L
     ((tendsto_val_inf_step_left S x t).add_const _)
   exact ((isCellSplit_iff_val_le h S).1 hS c).trans (add_le_add_right (val_mono (inf_le_inf_left S (hB c hc))) _)
 
-theorem compatible_element_comp (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : FrobeniusData φ) (hφ' : FrobeniusData fun a => -φ (-a))
+theorem compatible_element_comp (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hφ' : MonotoneWithLinearGrowth fun a => -φ (-a))
     {S : L} (hS : IsCellSplit x x' S) : IsCellSplit (Filtration2.comp φ hφ x) (Filtration2.comp _ hφ' x') S := by
   refine (isCellSplit_iff_val_le (isOpposite_comp_reflected h φ hφ hφ') S).2 fun a => ?_
   have up : ∀ b, a ≤ φ b → x.step b ≤ (Filtration2.comp φ hφ x).step a := fun b hb =>

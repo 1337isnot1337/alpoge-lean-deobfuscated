@@ -8,7 +8,7 @@ import P.PureShimura.F.FrobeniusLiftsAndPowerSeriesStrips
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.LatticeModel.hVolumeBound
+namespace PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts
 open MvPowerSeries
 variable {B : Type} [CommRing B] {z π : B}
 
@@ -68,4 +68,4 @@ theorem weierstrass_decomp_of_not_dvd (h : ∀ c, ¬ π ∣ c → IsUnit c) {s :
   obtain ⟨i, -, q⟩ := product_theta_system h (m 0) s (by rwa [show Finsupp.single 0 (m 0) = m from (Finsupp.unique_single m).symm])
   exact ⟨i, q⟩
 
-end PureShimura2.LatticeModel.hVolumeBound
+end PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts

@@ -1,7 +1,13 @@
 /- Reading edition
-Defines a recursive Newton iteration for higher Witt coordinates using the inverse reduced
-Jacobian raised to p powers, and proves its defining equation, filtration membership and
-evaluation correctness.
+Defines the reduced Jacobian, its inverse entries raised to prime powers, and a recursive
+Newton solution for higher Witt coordinates. It proves the defining equation, a general
+coefficient filtration estimate for Witt evaluation, filtration membership of the solution,
+Witt evaluation coefficient and map lemmas, an adjugate Frobenius solve, evaluation
+correctness, and a generic point lift specification.
+Name warnings: `eval2_coeff_succ_mem_filtration` is that coefficient filtration estimate, with no polar family
+involved. `hPsiPrimeMonic` is monotonicity of `psiPrime.F`, not monicity. `hPsiNonneg` is
+the defining equation of `phiAlg`, not a nonnegativity statement. `hkNonneg` in one proof
+is the case split on whether the index is zero, although elsewhere it binds nonnegativity.
 -/
 
 import P.ExplicitBounds.W.WeightedWittPerturbationAndAuxiliaryBounds
@@ -45,7 +51,7 @@ def newtonStep (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (m : ℕ)
         s m :=
   ∑ l, C (inverseJacobianPower p f k i l) * (coordinateVariable m k l -
     (eval₂ (constantLift p K (Construction6.WittChartPoly F s m))
-        (fun l' => EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e l')) (f l)).coeff (k + 1))
+        (fun l' => FilteredWittAux.truncWitt k (wittLiftVector (K := K) p m e l')) (f l)).coeff (k + 1))
 
 def newtonSolution (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (m : ℕ) : ℕ → Fin s →
     Construction6.WittChartPoly F s m :=
@@ -54,8 +60,8 @@ def newtonSolution (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (m : �
 omit [Fact p.Prime] [CharP K p] [Algebra K F] [IsScalarTower K (MvPolynomial (Fin s) K) F] in
 theorem translate_lift_congr (m : ℕ) {e e' : ℕ → Fin s → Construction6.WittChartPoly F s m} {k : ℕ}
     (h : ∀ n < k, e n = e' n) (l : Fin s) :
-    EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e l) =
-        EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e' l) := by
+    FilteredWittAux.truncWitt k (wittLiftVector (K := K) p m e l) =
+        FilteredWittAux.truncWitt k (wittLiftVector (K := K) p m e' l) := by
   refine WittVector.ext fun n => ?_
   rw [WittDegree.DegreeBounds2.coeff_translateWitt, WittDegree.DegreeBounds2.coeff_translateWitt]
   split_ifs with hn
@@ -74,14 +80,14 @@ theorem newtonSolution_eq (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) 
   unfold newtonSolution
   refine WittDegree.DegreeBounds2.recursiveSeq_eq _ (fun e e' k h => ?_) k
   unfold newtonStep
-  have ht : (fun l' => EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e l')) =
-      fun l' => EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e' l') :=
+  have ht : (fun l' => FilteredWittAux.truncWitt k (wittLiftVector (K := K) p m e l')) =
+      fun l' => FilteredWittAux.truncWitt k (wittLiftVector (K := K) p m e' l') :=
     funext (translate_lift_congr p m h)
   rw [ht]
 
 omit [CharP K p] in
-theorem hPolarFamily {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Filtration2 S)
-    (hMono14 : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K S r ∈ Ψ.F 0) (κ α β g : ℕ)
+theorem eval2_coeff_succ_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Filtration2 S)
+    (hMono : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K S r ∈ Ψ.F 0) (κ α β g : ℕ)
     (P : MvPolynomial (Fin s) (WittVector p K)) (hP : P.totalDegree ≤ g)
     (b : Fin s → WittVector p S)
     (j : ℕ) (hConstMem : ∀ l, (b l).coeff 0 ∈ Ψ.F κ)
@@ -92,16 +98,16 @@ theorem hPolarFamily {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Fil
   classical
   have ball : ∀ a : ℕ, ∃ Φ : Filtration2 (WittVector p S), Monotone Φ.F ∧
       ∀ γ w, w ∈ Φ.F γ ↔ CoeffFiltrationBound p Ψ a γ (j + 1) w := fun a =>
-    ⟨slopedWittFiltration p hMono14 a (j + 1), sloped_witt_filtration_mono hMono14, fun _ _ => mem_sloped_witt_filtration_iff hMono14⟩
+    ⟨slopedWittFiltration p hMono a (j + 1), sloped_witt_filtration_mono hMono, fun _ _ => mem_sloped_witt_filtration_iff hMono⟩
   obtain ⟨Ψ₁, hPsiOneProp, hPsiOneLift⟩ := ball α
   obtain ⟨psiPrime, hPsiPrimeMonic, hPsiLift⟩ := ball 0
   have hp : (0 : ℤ) ≤ (p : ℤ) := Int.natCast_nonneg p
   have hSubsetPsiOne : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ Ψ₁.F γ :=
-    fun γ w h => (hPsiOneLift γ w).2 (CoeffFiltrationBound.of_hasWittDegreeBound hMono14 h)
+    fun γ w h => (hPsiOneLift γ w).2 (CoeffFiltrationBound.of_hasWittDegreeBound hMono h)
   have hSubsetPsiPrime : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ psiPrime.F γ :=
-    fun γ w h => (hPsiLift γ w).2 (CoeffFiltrationBound.of_hasWittDegreeBound hMono14 h)
+    fun γ w h => (hPsiLift γ w).2 (CoeffFiltrationBound.of_hasWittDegreeBound hMono h)
   have shift : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w.coeff 0 = 0 → w ∈ Ψ₁.F (γ - α) :=
-    fun γ w h h0 => (hPsiOneLift _ w).2 (CoeffFiltrationBound.of_hasWittDegreeBound_coeff_zero hMono14 h h0)
+    fun γ w h h0 => (hPsiOneLift _ w).2 (CoeffFiltrationBound.of_hasWittDegreeBound_coeff_zero hMono h h0)
   have hPsiPrimeSubset : ∀ (γ : ℤ) w, w ∈ psiPrime.F γ → HasWittDegreeBound Ψ γ (j + 1) w := fun γ w h k hk => by
     simpa using (hPsiLift γ w).1 h k hk
   have hTeichmuller : ∀ (γ : ℤ) (t : S), t ∈ Ψ.F γ → HasWittDegreeBound Ψ γ (j + 1) (WittVector.teichmuller p t) := by
@@ -148,7 +154,7 @@ theorem hPolarFamily {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Fil
         push_cast; ring
       · rw [hbz o (n + 1) (by omega)]
         exact zero_mem _
-  obtain ⟨hPa, hPDegree⟩ := filtered_eval_and_taylor_remainder c Ψ₁ κ β g a h P hPsiOneProp hc₁
+  obtain ⟨hPa, hTaylorRemainderMem⟩ := filtered_eval_and_taylor_remainder c Ψ₁ κ β g a h P hPsiOneProp hc₁
     (fun o => ⟨ha₁ o, hh₁ o⟩) hP
   have hDegreeBound : ∀ Q : MvPolynomial (Fin s) (WittVector p K), Q.totalDegree ≤ g →
       eval₂ c a Q ∈ psiPrime.F ((κ * g : ℕ) : ℤ) := fun Q hQ =>
@@ -166,7 +172,7 @@ theorem hPolarFamily {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Fil
     change WittVector.constantCoeff (p := p) (eval₂ c a (pderiv o P) - tt o) = 0
     rw [map_sub, httProp]
     exact sub_eq_zero.2 rfl
-  obtain ⟨gradedPiece, hp1, hp2, hp3, hGradedSum⟩ : ∃ gradedPiece : Bool × Option (Fin s) → WittVector p S,
+  obtain ⟨gradedPiece, hp1, hp2, hp3, hGradedPieceFormula⟩ : ∃ gradedPiece : Bool × Option (Fin s) → WittVector p S,
       gradedPiece (false, none) = eval₂ c a P ∧
       gradedPiece (true, none) = eval₂ c (a + h) P - eval₂ c a P - ∑ o, eval₂ c a (pderiv o P) * h o ∧
       (∀ o, gradedPiece (false, some o) = tt o * h o) ∧
@@ -177,9 +183,9 @@ theorem hPolarFamily {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Fil
       (fun o => cond x.1 ((eval₂ c a (pderiv o P) - tt o) * h o) (tt o * h o)),
       rfl, rfl, fun _ => rfl, fun _ => rfl⟩
   have hsum : eval₂ c (a + h) P = ∑ x, gradedPiece x := by
-    rw [Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_option (fun index2 => gradedPiece (true, index2)),
-      Fintype.sum_option (fun index2 => gradedPiece (false, index2)), hp1, hp2]
-    simp only [hp3, hGradedSum]
+    rw [Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_option (fun index => gradedPiece (true, index)),
+      Fintype.sum_option (fun index => gradedPiece (false, index)), hp1, hp2]
+    simp only [hp3, hGradedPieceFormula]
     have e1 : ∑ o, eval₂ c a (pderiv o P) * h o =
         ∑ o, tt o * h o + ∑ o, (eval₂ c a (pderiv o P) - tt o) * h o := by
       rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun o _ => by ring
@@ -193,28 +199,28 @@ theorem hPolarFamily {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Fil
     · rw [hp1]; exact (hPsiOneLift _ _).1 hPa
     · rw [hp3]
       exact (hPsiOneLift _ _).1 (hPsiOneProp (by linarith) (Ψ₁.mul (hSubsetPsiOne _ _ (httBound o)) (hh₁ o)))
-    · rw [hp2]; exact (hPsiOneLift _ _).1 (hPsiOneProp (by linarith) hPDegree)
-    · rw [hGradedSum]; exact (hPsiOneLift _ _).1 (hPsiOneProp (by linarith) (Ψ₁.mul (hd o) (hh₁ o)))
-  have hSumBound := CoeffFiltrationBound.sum_coeff_sub_mem hMono14 Finset.univ gradedPiece hball le_rfl
+    · rw [hp2]; exact (hPsiOneLift _ _).1 (hPsiOneProp (by linarith) hTaylorRemainderMem)
+    · rw [hGradedPieceFormula]; exact (hPsiOneLift _ _).1 (hPsiOneProp (by linarith) (Ψ₁.mul (hd o) (hh₁ o)))
+  have hSumBound := CoeffFiltrationBound.sum_coeff_sub_mem hMono Finset.univ gradedPiece hball le_rfl
   have hLevelShift : ∀ (γ : ℤ) w, w ∈ Ψ₁.F γ → γ + α * ((j + 1 : ℕ) : ℤ) ≤ μ →
       w.coeff (j + 1) ∈ Ψ.F (μ * (p : ℤ) ^ (j + 1)) := by
     intro γ w hw hγ
-    exact hMono14 (mul_le_mul_of_nonneg_right hγ (pow_nonneg hp _)) ((hPsiOneLift γ w).1 hw (j + 1) le_rfl)
+    exact hMono (mul_le_mul_of_nonneg_right hγ (pow_nonneg hp _)) ((hPsiOneLift γ w).1 hw (j + 1) le_rfl)
   have hCoeffMem : ∀ x, (gradedPiece x).coeff (j + 1) ∈ Ψ.F (μ * (p : ℤ) ^ (j + 1)) := by
     rintro ⟨_ | _, _ | o⟩
     · rw [hp1]
       have h0 := hPsiPrimeSubset _ _ (hDegreeBound P hP) (j + 1) le_rfl
-      exact hMono14 (mul_le_mul_of_nonneg_right (by rw [hCastMul]; exact h1) (pow_nonneg hp _)) h0
+      exact hMono (mul_le_mul_of_nonneg_right (by rw [hCastMul]; exact h1) (pow_nonneg hp _)) h0
     · rw [hp3, httProp, WittAuxiliary.teichmuller_mul_coeff2, hh]
       simp [hbz o (j + 1) (by omega)]
-    · rw [hp2]; exact hLevelShift _ _ hPDegree (by push_cast at h3 ⊢; linarith)
-    · rw [hGradedSum]; exact hLevelShift _ _ (Ψ₁.mul (hd o) (hh₁ o)) (by push_cast at h2 ⊢; linarith)
+    · rw [hp2]; exact hLevelShift _ _ hTaylorRemainderMem (by push_cast at h3 ⊢; linarith)
+    · rw [hGradedPieceFormula]; exact hLevelShift _ _ (Ψ₁.mul (hd o) (hh₁ o)) (by push_cast at h2 ⊢; linarith)
   have hle : (((κ * g : ℕ) : ℤ) - α + α * ((j + 1 : ℕ) : ℤ)) * (p : ℤ) ^ (j + 1) ≤
       μ * (p : ℤ) ^ (j + 1) :=
     mul_le_mul_of_nonneg_right (by push_cast at h2 ⊢; linarith) (pow_nonneg hp _)
   have hCoeffSub : (∑ x, gradedPiece x).coeff (j + 1) - ∑ x, (gradedPiece x).coeff (j + 1) +
       ∑ x, (gradedPiece x).coeff (j + 1) ∈ Ψ.F (μ * (p : ℤ) ^ (j + 1)) :=
-    add_mem (hMono14 hle hSumBound) (sum_mem fun x _ => hCoeffMem x)
+    add_mem (hMono hle hSumBound) (sum_mem fun x _ => hCoeffMem x)
   rw [sub_add_cancel] at hCoeffSub
   rw [show b = a + h from funext hbEq, hsum]
   exact hCoeffSub
@@ -223,7 +229,7 @@ omit [CharP K p] [IsScalarTower K (MvPolynomial (Fin s) K) F] in
 theorem newtonSolution_mem_filtration (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (g : ℕ)
     (hf : ∀ i, (f i).totalDegree ≤ g) (m : ℕ) [CharP (Construction6.WittChartPoly F s m) p] (Ψ : Filtration2
         (Construction6.WittChartPoly F s m))
-    (hMono14 : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K (Construction6.WittChartPoly F s m) r ∈ Ψ.F 0) (κ α
+    (hMono : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K (Construction6.WittChartPoly F s m) r ∈ Ψ.F 0) (κ α
         β τ : ℕ)
     (h0 : ∀ l, C (algebraMap _ F (X l : MvPolynomial (Fin s) K)) ∈ Ψ.F κ)
     (hM : ∀ k i l, C (inverseJacobianPower p f k i l) ∈ Ψ.F (τ * (p : ℤ) ^ (k + 1)))
@@ -243,7 +249,7 @@ theorem newtonSolution_mem_filtration (f : Fin s → MvPolynomial (Fin s) (WittV
       (τ : ℤ) * (p : ℤ) ^ (k + 1) + (α * (k + 1) - β - τ : ℤ) * (p : ℤ) ^ (k + 1) := by ring
   rw [hsplit]
   refine sum_mem fun l _ => Ψ.mul (hM k i l) (sub_mem (hY k l hk) ?_)
-  refine hPolarFamily p Ψ hMono14 hc κ α β g (f l) (hf l) _ k ?_ ?_ ?_ _ ?_ ?_ ?_
+  refine eval2_coeff_succ_mem_filtration p Ψ hMono hc κ α β g (f l) (hf l) _ k ?_ ?_ ?_ _ ?_ ?_ ?_
   · intro l'
     rw [WittDegree.DegreeBounds2.coeff_translateWitt, ite_eq_left_of_eq_true _ _ (eq_true (Nat.zero_le k))]
     exact h0 l'
@@ -318,22 +324,22 @@ theorem adjugate_frobenius_solve {L : Type} [Field L] [CharP L p] (n : ℕ) (d :
 theorem newtonSolution_eval_spec (f : Fin s → MvPolynomial (Fin s) (WittVector p K))
     {F : Type} [Field F] [Algebra (MvPolynomial (Fin s) K) F] [Algebra K F]
     [IsScalarTower K (MvPolynomial (Fin s) K) F]
-    {L : Type} [Field L] [Algebra K L] (liftHom4 : F →+* L) (x : Fin s → WittVector p L)
-    (hLiftEval3 : ∀ a : MvPolynomial (Fin s) K, liftHom4 (algebraMap _ F a) = aeval (fun l => (x l).coeff 0) a)
+    {L : Type} [Field L] [Algebra K L] (liftHom : F →+* L) (x : Fin s → WittVector p L)
+    (hLiftEval : ∀ a : MvPolynomial (Fin s) K, liftHom (algebraMap _ F a) = aeval (fun l => (x l).coeff 0) a)
     (hΔ : aeval (fun l => (x l).coeff 0) (reducedJacobian p f).det ≠ 0) (m : ℕ) :
-    ∀ k < m, ∀ i, eval₂ liftHom4
+    ∀ k < m, ∀ i, eval₂ liftHom
         (fun v : Fin s × Fin m => (Construction6.wittEval p K x (f v.1)).coeff (v.2 + 1))
       (newtonSolution (F := F) p f m k i) = (x i).coeff (k + 1) := by
   classical
   have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
   set y : Fin s × Fin m → L := fun v => (Construction6.wittEval p K x (f v.1)).coeff (v.2 + 1) with hy
-  set φ : Construction6.WittChartPoly F s m →+* L := eval₂Hom liftHom4 y with hφ
-  have hEvalEq : ∀ Q, eval₂ liftHom4 y Q = φ Q := fun Q => rfl
-  have hPhiC : ∀ r, φ (C r) = liftHom4 r := fun r => eval₂_C _ _ _
+  set φ : Construction6.WittChartPoly F s m →+* L := eval₂Hom liftHom y with hφ
+  have hEvalEq : ∀ Q, eval₂ liftHom y Q = φ Q := fun Q => rfl
+  have hPhiC : ∀ r, φ (C r) = liftHom r := fun r => eval₂_C _ _ _
   have hPhiX : ∀ v, φ (X v) = y v := fun v => eval₂_X _ _ _
-  have hAlgebraMap : ∀ r : K, liftHom4 (algebraMap K F r) = algebraMap K L r := by
+  have hAlgebraMap : ∀ r : K, liftHom (algebraMap K F r) = algebraMap K L r := by
     intro r
-    rw [IsScalarTower.algebraMap_apply K (MvPolynomial (Fin s) K) F, hLiftEval3,
+    rw [IsScalarTower.algebraMap_apply K (MvPolynomial (Fin s) K) F, hLiftEval,
       MvPolynomial.algebraMap_eq, aeval_C]
   have hMapLift : ∀ w : WittVector p K, WittVector.map φ (constantLift p K (Construction6.WittChartPoly F s m) w) =
       constantLift p K L w := by
@@ -341,21 +347,21 @@ theorem newtonSolution_eval_spec (f : Fin s → MvPolynomial (Fin s) (WittVector
     refine WittVector.ext fun n => ?_
     rw [constantLift, constantLift, WittVector.map_coeff, WittVector.map_coeff, WittVector.map_coeff,
       MvPolynomial.algebraMap_apply, hPhiC, hAlgebraMap]
-  set phiAlg2 : MvPolynomial (Fin s) K →+* L := (aeval fun l => (x l).coeff 0).toRingHom with hPsiNonneg
+  set phiAlg : MvPolynomial (Fin s) K →+* L := (aeval fun l => (x l).coeff 0).toRingHom with hPsiNonneg
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
   intro hk i
   rw [hEvalEq]
-  have hTranslate : ∀ l', EquivariantBasisChanges.translateWitt k (x l') =
-      WittVector.map φ (EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m (newtonSolution (F := F) p f m) l')) := by
+  have hTranslate : ∀ l', FilteredWittAux.truncWitt k (x l') =
+      WittVector.map φ (FilteredWittAux.truncWitt k (wittLiftVector (K := K) p m (newtonSolution (F := F) p f m) l')) := by
     intro l'
     refine WittVector.ext fun n => ?_
     rw [WittVector.map_coeff, WittDegree.DegreeBounds2.coeff_translateWitt, WittDegree.DegreeBounds2.coeff_translateWitt]
     split_ifs with hn
     · rcases n with _ | n
       · change (x l').coeff 0 = φ (C (algebraMap _ F (X l' : MvPolynomial (Fin s) K)))
-        rw [hPhiC, hLiftEval3, aeval_X]
+        rw [hPhiC, hLiftEval, aeval_X]
       · have hnm : n < m := by omega
         change (x l').coeff (n + 1) = φ (if h : n < m then newtonSolution (F := F) p f m n l' else 0)
         simp only [hnm, ↓reduceDIte]
@@ -363,29 +369,29 @@ theorem newtonSolution_eval_spec (f : Fin s → MvPolynomial (Fin s) (WittVector
     · rw [map_zero]
   have hL := witt_eval_coeff_succ_expansion p (constantLift p K L) x
   have hPhiEval : ∀ l, φ ((eval₂ (constantLift p K (Construction6.WittChartPoly F s m))
-      (fun l' => EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m (newtonSolution (F :=
+      (fun l' => FilteredWittAux.truncWitt k (wittLiftVector (K := K) p m (newtonSolution (F :=
           F) p f m) l')) (f l)).coeff (k + 1)) =
-      (eval₂ (constantLift p K L) (fun l' => EquivariantBasisChanges.translateWitt k (x l')) (f l)).coeff (k + 1) := by
+      (eval₂ (constantLift p K L) (fun l' => FilteredWittAux.truncWitt k (x l')) (f l)).coeff (k + 1) := by
     intro l
     rw [← WittVector.map_coeff, eval₂_comp_left]
     congr 2
     · exact RingHom.ext hMapLift
     · funext l'
       exact (hTranslate l').symm
-  have hCoeffZero : ∀ l l', (eval₂ (constantLift p K L) x (pderiv l' (f l))).coeff 0 = phiAlg2 (reducedJacobian p f l l') :=
+  have hCoeffZero : ∀ l l', (eval₂ (constantLift p K L) x (pderiv l' (f l))).coeff 0 = phiAlg (reducedJacobian p f l l') :=
     fun l l' => coeff_zero_witt_eval p x _
   have hCoeffDiff : ∀ l, y (l, ⟨k, hk⟩) -
-      (eval₂ (constantLift p K L) (fun l' => EquivariantBasisChanges.translateWitt k (x l')) (f l)).coeff (k + 1) =
-      ∑ l', phiAlg2 (reducedJacobian p f l l') ^ p ^ (k + 1) * (x l').coeff (k + 1) := by
+      (eval₂ (constantLift p K L) (fun l' => FilteredWittAux.truncWitt k (x l')) (f l)).coeff (k + 1) =
+      ∑ l', phiAlg (reducedJacobian p f l l') ^ p ^ (k + 1) * (x l').coeff (k + 1) := by
     intro l
     have h := hL (f l) k
     simp only [hCoeffZero] at h
     change (eval₂ (constantLift p K L) x (f l)).coeff (k + 1) - _ = _
     rw [h]
     ring
-  have hAdjugate : ((reducedJacobian p f).adjugate.map phiAlg2) * ((reducedJacobian p f).map phiAlg2) =
-      phiAlg2 (reducedJacobian p f).det • 1 := by
-    have h := congrArg (RingHom.mapMatrix phiAlg2) (Matrix.adjugate_mul (reducedJacobian p f))
+  have hAdjugate : ((reducedJacobian p f).adjugate.map phiAlg) * ((reducedJacobian p f).map phiAlg) =
+      phiAlg (reducedJacobian p f).det • 1 := by
+    have h := congrArg (RingHom.mapMatrix phiAlg) (Matrix.adjugate_mul (reducedJacobian p f))
     rw [map_mul] at h
     refine h.trans ?_
     ext a b
@@ -393,14 +399,14 @@ theorem newtonSolution_eval_spec (f : Fin s → MvPolynomial (Fin s) (WittVector
   rw [newtonSolution_eq, newtonStep, map_sum]
   have hPhiTerm : ∀ l, φ (C (inverseJacobianPower p f k i l) * (coordinateVariable m k l -
       (eval₂ (constantLift p K (Construction6.WittChartPoly F s m))
-        (fun l' => EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m (newtonSolution (F := F) p f m) l'))
+        (fun l' => FilteredWittAux.truncWitt k (wittLiftVector (K := K) p m (newtonSolution (F := F) p f m) l'))
         (f l)).coeff (k + 1))) =
-      ((phiAlg2 (reducedJacobian p f).det)⁻¹ * ((reducedJacobian p f).adjugate.map phiAlg2) i l) ^ p ^ (k + 1) *
-        ∑ l', ((reducedJacobian p f).map phiAlg2) l l' ^ p ^ (k + 1) * (x l').coeff (k + 1) := by
+      ((phiAlg (reducedJacobian p f).det)⁻¹ * ((reducedJacobian p f).adjugate.map phiAlg) i l) ^ p ^ (k + 1) *
+        ∑ l', ((reducedJacobian p f).map phiAlg) l l' ^ p ^ (k + 1) * (x l').coeff (k + 1) := by
     intro l
     rw [map_mul, map_sub, hPhiEval, hPhiC, coordinateVariable]
     simp only [hk, ↓reduceDIte]
-    rw [hPhiX, hCoeffDiff, inverseJacobianPower, map_pow, map_mul, map_inv₀, hLiftEval3, hLiftEval3]
+    rw [hPhiX, hCoeffDiff, inverseJacobianPower, map_pow, map_mul, map_inv₀, hLiftEval, hLiftEval]
     rfl
   simp only [hPhiTerm]
   exact adjugate_frobenius_solve p (k + 1) _ hΔ _ _ hAdjugate _ i
@@ -442,14 +448,14 @@ theorem newtonSolution_lift_spec (f : Fin s → MvPolynomial (Fin s) (WittVector
     | mul_X a l ha =>
       simp only [map_mul, aeval_X, rename_X]
       rw [ha, hx0]
-  have hLiftEval3 : ∀ a : MvPolynomial (Fin s) K,
+  have hLiftEval : ∀ a : MvPolynomial (Fin s) K,
       IsFractionRing.lift hι (algebraMap _ (FractionRing (MvPolynomial (Fin s) K)) a) =
       aeval (fun l => (genericPoint l).coeff 0) a := by
     intro a
     rw [IsFractionRing.lift_algebraMap, hAevalEq]
     rfl
   have hDetNeZero : aeval (fun l => (genericPoint l).coeff 0) (reducedJacobian p f).det ≠ 0 := by
-    rw [← hLiftEval3]
+    rw [← hLiftEval]
     exact fun h => hΔ ((injective_iff_map_eq_zero
       (algebraMap _ (FractionRing (MvPolynomial (Fin s) K)))).1
       (IsFractionRing.injective _ _) _ ((map_eq_zero _).1 h))
@@ -462,7 +468,7 @@ theorem newtonSolution_lift_spec (f : Fin s → MvPolynomial (Fin s) (WittVector
       U →+* L) (genericWittVector p s l)) (f v.1)).coeff _
     rw [← map_witt_eval3, WittVector.map_coeff]
     rfl
-  rw [hy, newtonSolution_eval_spec p f _ genericPoint hLiftEval3 hDetNeZero m k hk i]
+  rw [hy, newtonSolution_eval_spec p f _ genericPoint hLiftEval hDetNeZero m k hk i]
   change (WittVector.map (algebraMap U L) (genericWittVector p s i)).coeff (k + 1) = _
   rw [WittVector.map_coeff]
   rfl

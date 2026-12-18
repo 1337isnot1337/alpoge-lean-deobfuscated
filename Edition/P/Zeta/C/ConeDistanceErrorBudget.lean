@@ -1,7 +1,11 @@
 /- Reading edition
-Defines a polynomial error budget in the scale parameters and, assuming band approximants,
-bounds distances of node fibers by t times small terms plus a normalized square root of
-that budget.
+Defines a polynomial error budget in the scale parameters. Assuming band approximants,
+it constructs adapted local data whose filtration defect is bounded by that budget. It
+also bounds the distance from each scaled transformed family to the corresponding
+filtration value by t times small terms plus a normalized square root of the budget.
+The names `errorBudget2`, `ApproximationBounds2`, `ScaleBounds7`, `lowerBound7`,
+`heightBound7` and `hScaleBound32` are shared. The field `threshold_le_half` bounds a
+scale parameter. It states no half. The name `log_square_le_of_size` involves no square.
 -/
 
 module
@@ -52,14 +56,14 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
           t * (ε + 9 * ϖ + 20 / sc.T) * Real.sqrt (Fintype.card σ) +
             Real.sqrt (errorBudget2 c₀ Θ (Fintype.card σ) ⌊sc.T ^ (1 / 100 : ℝ)⌋₊ h ϖ t sc.T) /
               ⌊sc.T ^ (1 / 100 : ℝ)⌋₊ := by
-  obtain ⟨cx, hcx⟩ := exists_opposite_cell_data hS
+  obtain ⟨cOpposite, hcx⟩ := exists_opposite_cell_data hS
   obtain ⟨ce, hce⟩ := IsAdmissibleZeta.exact hS
-  obtain ⟨cn, hCn⟩ := ShearedStackApproximation.sheared_stack_approx_opposite_cell hS
-  obtain ⟨cs, hcs⟩ := exists_moduli_for_stage (cx + ce + cn + 1)
-  refine ⟨5 * (cx + ce + cn + 1) + 2 + cs, fun c hc => ?_⟩
+  obtain ⟨cn, hSheared⟩ := ShearedStackApproximation.sheared_stack_approx_opposite_cell hS
+  obtain ⟨cs, hcs⟩ := exists_moduli_for_stage (cOpposite + ce + cn + 1)
+  refine ⟨5 * (cOpposite + ce + cn + 1) + 2 + cs, fun c hc => ?_⟩
   intro w sc h η m k₀ k₁ lo U zc z Θ σ Pl Rest _ _ _ _ _ _ e f A q _ a k ν Hn J ϖ lam t D R o ε hH hE htc hSup
     hfl hlo hU hUT hqz hEAux9 hmLeTheta hApproxAux s X₀ hXZero2
-  set c' := cx + ce + cn + 1 with hc'
+  set c' := cOpposite + ce + cn + 1 with hc'
   have hTLower : (10 : ℝ) ^ 5000 ≤ sc.T := hH.prime_power_scale_of_bounds.1
   have hTGeOne : (1 : ℝ) ≤ sc.T := le_trans (one_le_pow₀ (by norm_num)) hTLower
   have hTPos : (0 : ℝ) < sc.T := lt_of_lt_of_le one_pos hTGeOne
@@ -89,18 +93,18 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
     linarith
   have hOneLeHn : (1 : ℝ) ≤ Hn := by
     have h3 := hH.kLowerBound
-    have hFirstNodeBounds := hH.nodes ⟨0, by omega⟩
-    exact le_trans (by exact_mod_cast hFirstNodeBounds.1) hFirstNodeBounds.2
+    have hFirstNodeBound := hH.nodes ⟨0, by omega⟩
+    exact le_trans (by exact_mod_cast hFirstNodeBound.1) hFirstNodeBound.2
   have hCsLogTLeCLogT : (cs : ℝ) * Real.log sc.T ≤ c * Real.log sc.T :=
     mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : cs ≤ c)) hLogTNonneg
   have hLogQLower : ∀ α, ((m : ℝ) + 1) * Real.log 5 + cs * Real.log sc.T ≤ Real.log (q α) := fun α => by
     linarith [hfl α]
   have hU' : ∀ α, 20 * Θ + cs * Real.log sc.T ≤ U - Real.log (q α) - Real.log Hn := fun α => by
     linarith [hU α]
-  obtain ⟨g, Q, hQ, hβ, hη, hBalance, hG, hCS, hQb, hBound⟩ :=
+  obtain ⟨g, Q, hQ, hβ, hη, hBalance, hG, hCS, hQb, hVanishingExists⟩ :=
     hcs hH (ScaleBounds7.mono (by omega) hE) hSup hLogQLower hlo hU' hUT hOneLeHn
   haveI := hQ
-  let witnesses : ∀ α, w.VanishingWeights sc (Q α) (boundedStepFamily h η (scaledIndicatorWeights A f) α) := fun α => (hBound α).some
+  let vanishingWeights : ∀ α, w.VanishingWeights sc (Q α) (boundedStepFamily h η (scaledIndicatorWeights A f) α) := fun α => (hVanishingExists α).some
   set k' := ⌊sc.T ^ (1 / 100 : ℝ)⌋₊ with hk'
   have hThreeLeKPrime : 3 ≤ k' := Nat.le_floor (by push_cast; exact le_trans (le_trans (by norm_num : (3 : ℝ) ≤ 10) (le_self_pow₀ (by norm_num) (by norm_num))) hTPowLower)
   have hkPrimeLe : (k' : ℝ) ≤ sc.T ^ ((1 : ℝ) / 100) := Nat.floor_le (by positivity)
@@ -119,7 +123,7 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
     exact hb
   have hJNonneg : (0 : ℝ) ≤ J := by linarith [hH.lowerBound7]
   have hJCondition : IsAdmissibleZeta.scaleGap e q 1 J := fun π => by
-    have h1 := hH.importedHeightGapProof π
+    have h1 := hH.pairRatioLowerBound π
     have h2 : (1 : ℝ) * J * q (e.lo π) ≤ Hn * J * q (e.lo π) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hOneLeHn hJNonneg) (Nat.cast_nonneg _)
     linarith
@@ -146,11 +150,11 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
     linarith
   obtain ⟨α₀⟩ := (inferInstance : Nonempty σ)
   have hLogBetaTUpper : Real.log (g.β * sc.T) ≤ 12 * Θ := by
-    have hAlphaBound := hCS.alphaBound2 α₀
+    have hBetaTPowLeQ := hCS.alphaBound2 α₀
     have hOneLeYPowN : 1 ≤ sc.Y ^ sc.n := one_le_pow₀ (by linarith [(ZeroEstimates.InfiniteDepthScaling.seven_le_scale_y sc).1])
     have hb1 : 1 ≤ g.β * sc.T := by rw [hβ]; exact one_le_mul_of_one_le_of_one_le hOneLeH hTGeOne
     have h2 : (g.β * sc.T) ^ c' ≤ Q α₀ :=
-      le_trans (le_mul_of_one_le_left (by positivity) hOneLeYPowN) hAlphaBound
+      le_trans (le_mul_of_one_le_left (by positivity) hOneLeYPowN) hBetaTPowLeQ
     have hl := Real.log_le_log (by positivity) h2
     rw [Real.log_pow] at hl
     have hLogBetaTNonneg : 0 ≤ Real.log (g.β * sc.T) := Real.log_nonneg hb1
@@ -168,9 +172,9 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
     linarith
   have hOneLeG : 1 ≤ sc.G := le_trans hTGeOne sc.threshold_le_half
   have hΛ : ((t : ℝ) * sc.G * sc.T) ^ c' ≤ sc.ω.Λ := by
-    have hOneLeHT3 : 1 ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hTGeOne
+    have hOneLeHT : 1 ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hTGeOne
     have hHLeG : h ≤ sc.G :=
-      le_trans (le_trans (le_mul_of_one_le_right hh.le hTGeOne) (le_self_pow₀ hOneLeHT3 (by omega))) hE.scaleCondition
+      le_trans (le_trans (le_mul_of_one_le_right hh.le hTGeOne) (le_self_pow₀ hOneLeHT (by omega))) hE.scaleCondition
     have hTLeG2 : (t : ℝ) ≤ sc.G := le_trans hH.heightBound7 hHLeG
     have h3 : (t : ℝ) * sc.G * sc.T ≤ sc.G ^ 3 := by
       have := sc.threshold_le_half
@@ -188,9 +192,9 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
   have hRxLeGPowSeven : (Rx : ℝ) ≤ sc.G ^ 7 := by
     have h1 := Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ (t : ℝ) * sc.G ^ 5)
     have hTLeG2 : (t : ℝ) ≤ sc.G := by
-      have hOneLeHT3 : 1 ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hTGeOne
+      have hOneLeHT : 1 ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hTGeOne
       exact le_trans hH.heightBound7 (le_trans (le_trans (le_mul_of_one_le_right hh.le hTGeOne)
-        (le_self_pow₀ hOneLeHT3 (by omega))) hE.scaleCondition)
+        (le_self_pow₀ hOneLeHT (by omega))) hE.scaleCondition)
     have h2 : (t : ℝ) * sc.G ^ 5 ≤ sc.G ^ 6 := by
       have : (t : ℝ) * sc.G ^ 5 ≤ sc.G * sc.G ^ 5 := mul_le_mul_of_nonneg_right hTLeG2 (by positivity)
       linarith [show sc.G * sc.G ^ 5 = sc.G ^ 6 by ring]
@@ -200,13 +204,13 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
     rw [hRescale]
     push_cast
     linarith
-  obtain ⟨construction, hKey, hDAux, hDz⟩ := hcx c' (by omega) w sc g hBalance hG e (boundedStepFamily h η (scaledIndicatorWeights A f)) m 0 k₁.toNat 5
-    q Q (Hn + k') hCS witnesses (StageShiftBounds.consecutiveShift Hn) (StageShiftBounds.consecutive_shift_injective Hn)
+  obtain ⟨adaptedData, hKey, hDAux, hDz⟩ := hcx c' (by omega) w sc g hBalance hG e (boundedStepFamily h η (scaledIndicatorWeights A f)) m 0 k₁.toNat 5
+    q Q (Hn + k') hCS vanishingWeights (StageShiftBounds.consecutiveShift Hn) (StageShiftBounds.consecutive_shift_injective Hn)
     (fun u => StageShiftBounds.abs_consecutive_shift_le hOneLeHn u) t hOneLeT Rx hR1 hRxLeGPowSeven X₀ hXZero2
-  obtain ⟨exactWitness, hExactSpec⟩ := hce c' (by omega) w sc g hBalance hG e (boundedStepFamily h η (scaledIndicatorWeights A f)) m 0 k₁.toNat 5 q Q
+  obtain ⟨defectBound, hExactSpec⟩ := hce c' (by omega) w sc g hBalance hG e (boundedStepFamily h η (scaledIndicatorWeights A f)) m 0 k₁.toNat 5 q Q
     (Hn + k') hCS h (19 / 10 * h) hsupp (le_refl _) (by linarith) J (by linarith [hH.lowerBound7]) hJCondition (12 * Θ) hMLeTwelveTheta
-    hLogQLePrime hNLogY hLogSumLe2 hLogBetaTUpper witnesses (StageShiftBounds.consecutiveShift Hn) (StageShiftBounds.consecutive_shift_injective Hn) hThreeLeKPrime hkPrimeLe
-    (fun u => StageShiftBounds.abs_consecutive_shift_le hOneLeHn u) hNodesNeZeroOne t hOneLeT hH.heightBound7 hFourLe5 hΛ X₀ hXZero2 construction hKey
+    hLogQLePrime hNLogY hLogSumLe2 hLogBetaTUpper vanishingWeights (StageShiftBounds.consecutiveShift Hn) (StageShiftBounds.consecutive_shift_injective Hn) hThreeLeKPrime hkPrimeLe
+    (fun u => StageShiftBounds.abs_consecutive_shift_le hOneLeHn u) hNodesNeZeroOne t hOneLeT hH.heightBound7 hFourLe5 hΛ X₀ hXZero2 adaptedData hKey
     (fun u => by rw [hDAux u]; exact ⟨hR1, hRxLeGPowSeven⟩) hDz
   have hsq : Real.sqrt (10 * Real.log J / J) = ϖ := by
     rw [← hH.hWidthSq]
@@ -217,7 +221,7 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
     rw [hsq] at hx
     exact hx.trans (StageShiftBounds.graded_piece_map_le hTwelveLe2 (by omega) (Fintype.card σ) k' t (by positivity) (by linarith)
       hH.hVarpiNonneg hTPos)
-  refine ⟨construction, fun v => ?_, fun ℓ p => hXBound _ (exactWitness ℓ p), fun v => ?_⟩
+  refine ⟨adaptedData, fun v => ?_, fun ℓ p => hXBound _ (defectBound ℓ p), fun v => ?_⟩
   · refine ⟨fun h0 => by simpa using congrArg Prod.snd h0, fun u => ?_⟩
     have hlt : (ν v : ℝ) < (StageShiftBounds.consecutiveShift Hn u : ℝ) :=
       lt_of_le_of_lt (hH.nodes v).2 (StageShiftBounds.lt_consecutive_shift Hn u)
@@ -248,32 +252,32 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
     have d1 : dist ((e.transformedFamily2 (ν v) s.y).Y X₀) ((e.transformedFamily2 (ν v) (StructuralData.stack fun α => (s.ζ α).toStructuralData)).Y X₀) ≤
         ε * Real.sqrt (Fintype.card σ) :=
       (TransferCertificate.ControlledApprox.reweight 1 _ (TransferCertificate.ControlledApprox.comap2 _ s.controlled_approx_of_same_point)) X₀ hXZero2
-    have d2 := hCn c' (by omega) w sc g hBalance hG e (boundedStepFamily h η (scaledIndicatorWeights A f)) m 0 k₁.toNat 5 q Q (Hn + k') hCS witnesses
-      s.ζ s.good (v := ν v) (by have := hv1.1; omega) hv1.2 (by linarith) hH.lowerBound7 hH.importedHeightGapProof hH.hWidthSq hH.hVarpiNonneg X₀ hXZero2
+    have d2 := hSheared c' (by omega) w sc g hBalance hG e (boundedStepFamily h η (scaledIndicatorWeights A f)) m 0 k₁.toNat 5 q Q (Hn + k') hCS vanishingWeights
+      s.ζ s.good (v := ν v) (by have := hv1.1; omega) hv1.2 (by linarith) hH.lowerBound7 hH.pairRatioLowerBound hH.hWidthSq hH.hVarpiNonneg X₀ hXZero2
     have d3 := le_trans (le_abs_self _) (Real.abs_le_sqrt hF)
     have hkPrimeNe : (k' : ℝ≥0) ≠ 0 := by exact_mod_cast (by omega : k' ≠ 0)
-    have hC : t • (IsAdmissibleZeta.gradedComponent e (fun α => (witnesses α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀ =
-        (k' : ℝ≥0)⁻¹ • (((k' : ℝ≥0) * t) • (IsAdmissibleZeta.gradedComponent e (fun α => (witnesses α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀) := by
+    have hC : t • (IsAdmissibleZeta.gradedComponent e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀ =
+        (k' : ℝ≥0)⁻¹ • (((k' : ℝ≥0) * t) • (IsAdmissibleZeta.gradedComponent e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀) := by
       rw [smul_smul, ← mul_assoc, inv_mul_cancel₀ hkPrimeNe, one_mul]
     have hDistTriangle := dist_triangle4 (t • (e.transformedFamily2 (ν v) s.y).Y X₀)
       (t • (e.transformedFamily2 (ν v) (StructuralData.stack fun α => (s.ζ α).toStructuralData)).Y X₀)
-      (t • (IsAdmissibleZeta.gradedComponent e (fun α => (witnesses α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀)
-      ((k' : ℝ≥0)⁻¹ • construction.supportFiltration.eval2 ((ν v : ℚ), (1 : ℚ)))
+      (t • (IsAdmissibleZeta.gradedComponent e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀)
+      ((k' : ℝ≥0)⁻¹ • adaptedData.supportFiltration.eval2 ((ν v : ℚ), (1 : ℚ)))
     have e1 := AuxiliaryTheory.MetricCone.dist_smul_smul t ((e.transformedFamily2 (ν v) s.y).Y X₀)
       ((e.transformedFamily2 (ν v) (StructuralData.stack fun α => (s.ζ α).toStructuralData)).Y X₀)
     have e2 := AuxiliaryTheory.MetricCone.dist_smul_smul t ((e.transformedFamily2 (ν v) (StructuralData.stack fun α => (s.ζ α).toStructuralData)).Y X₀)
-      ((IsAdmissibleZeta.gradedComponent e (fun α => (witnesses α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀)
-    have hScaledDist : dist (t • (IsAdmissibleZeta.gradedComponent e (fun α => (witnesses α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀)
-        ((k' : ℝ≥0)⁻¹ • construction.supportFiltration.eval2 ((ν v : ℚ), (1 : ℚ))) =
-        (k' : ℝ)⁻¹ * dist (construction.supportFiltration.eval2 ((ν v : ℚ), (1 : ℚ)))
-          (((k' : ℝ≥0) * t) • (IsAdmissibleZeta.gradedComponent e (fun α => (witnesses α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀) := by
+      ((IsAdmissibleZeta.gradedComponent e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀)
+    have hScaledDist : dist (t • (IsAdmissibleZeta.gradedComponent e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀)
+        ((k' : ℝ≥0)⁻¹ • adaptedData.supportFiltration.eval2 ((ν v : ℚ), (1 : ℚ))) =
+        (k' : ℝ)⁻¹ * dist (adaptedData.supportFiltration.eval2 ((ν v : ℚ), (1 : ℚ)))
+          (((k' : ℝ≥0) * t) • (IsAdmissibleZeta.gradedComponent e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀) := by
       rw [hC, AuxiliaryTheory.MetricCone.dist_smul_smul, dist_comm]
       simp
     rw [e1, e2, hScaledDist] at hDistTriangle
     have hTNonneg : (0 : ℝ) ≤ t := t.2
-    have hScaledDistOne := mul_le_mul_of_nonneg_left d1 hTNonneg
-    have hScaledDistTwo := mul_le_mul_of_nonneg_left d2 hTNonneg
-    have hInvScaledDistThree := mul_le_mul_of_nonneg_left d3 (inv_nonneg.2 hkPrimeNonneg)
+    have hScaledDistEps := mul_le_mul_of_nonneg_left d1 hTNonneg
+    have hScaledDistApprox := mul_le_mul_of_nonneg_left d2 hTNonneg
+    have hInvScaledDistBudget := mul_le_mul_of_nonneg_left d3 (inv_nonneg.2 hkPrimeNonneg)
     have eq : (t : ℝ) * (ε * Real.sqrt (Fintype.card σ)) +
         t * (9 * ϖ * Real.sqrt (Fintype.card σ) + 20 * Real.sqrt (Fintype.card σ) / sc.T) +
         (k' : ℝ)⁻¹ * Real.sqrt (errorBudget2 (5 * c' + 2 + cs) Θ (Fintype.card σ) k' h ϖ t sc.T) =

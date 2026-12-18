@@ -46,20 +46,20 @@ theorem eq_zero_of_evalBounded_eq_zero {s : B → ℕ} {x : BoundedWittIndex p j
   rw [← ext_apply_bounded x I, h0]
   rfl
 open Classical in
-def IntervalDimensionModel.degree4 (w : IntervalDimensionModel M j c) (s d : B → ℕ) : Matrix (BoundedWittIndex p j s) (BoundedWittIndex p j s) M.toSubmoduleModel.endomorphismAlgebra :=
-  Matrix.diagonal fun I => w.G.prob {h | ∀ β, h β * p ^ j β + s β = d β + WittPolynomials.slotDegree p I.1 β}
+def IntervalDimensionModel.degreeProjectionMatrix (w : IntervalDimensionModel M j c) (s d : B → ℕ) : Matrix (BoundedWittIndex p j s) (BoundedWittIndex p j s) M.toSubmoduleModel.endomorphismAlgebra :=
+  Matrix.diagonal fun I => w.G.setProj {h | ∀ β, h β * p ^ j β + s β = d β + WittPolynomials.slotDegree p I.1 β}
 
 structure GradedTranslationSpace (w : IntervalDimensionModel M j c) (s : B → ℕ) where
   𝕄 : M.Sub (BoundedWittIndex p j fun β => s β + c * p ^ j β)
   τ : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Matrix (BoundedWittIndex p j fun β => s β + c * p ^ j β) (BoundedWittIndex p j fun β => s β + c * p ^ j β) M.toSubmoduleModel.endomorphismAlgebra
   base : ∀ x, (∀ I, ¬ (∀ β, WittPolynomials.slotDegree p I.1 β ≤ s β) → x I = 0) → x ∈ 𝕄.1
-  diagonal_equalizer_stable : ∀ J, 𝕄.mapEndMatrix (τ J) ≤ 𝕄
+  translation_invariant : ∀ J, 𝕄.mapEndMatrix (τ J) ≤ 𝕄
   zero : ∀ x ∈ 𝕄.1, endMatrixAction (τ 0) x = x
   val : ∀ x ∈ 𝕄.1, ∀ ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p),
     evalBounded ξ (τ.sum fun J t => WittPolynomials.ev (PrimeFieldClosure2 p) (slotLengths j) ε (MvPolynomial.monomial J 1) • endMatrixAction t x) =
       ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) x)
-  blockOfSubmodules : ∀ d, 𝕄.mapEndMatrix (w.degree4 _ d) ≤ 𝕄
-  hom : ∀ x ∈ 𝕄.1, ∀ J d, endMatrixAction (τ J) (endMatrixAction (w.degree4 _ d) x) = endMatrixAction (w.degree4 _ (d + WittPolynomials.slotDegree p J)) (endMatrixAction (τ J) x)
+  degree_invariant : ∀ d, 𝕄.mapEndMatrix (w.degreeProjectionMatrix _ d) ≤ 𝕄
+  hom : ∀ x ∈ 𝕄.1, ∀ J d, endMatrixAction (τ J) (endMatrixAction (w.degreeProjectionMatrix _ d) x) = endMatrixAction (w.degreeProjectionMatrix _ (d + WittPolynomials.slotDegree p J)) (endMatrixAction (τ J) x)
 
 section Proof
 open ProjectorBlocks
@@ -69,9 +69,9 @@ private theorem diagonal_matrix_apply {_ : DecidableEq (BoundedWittIndex p j b)}
     (I : BoundedWittIndex p j b) : endMatrixAction (Matrix.diagonal f) x I = (f I).1 (x I) := by
   rw [endMatrixAction_apply, Finset.sum_eq_single I (fun I' _ h => by simp [Matrix.diagonal_apply_ne' _ h]) (by simp),
     Matrix.diagonal_apply_eq]
-private theorem degree_matrix_apply (d : B → ℕ) (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) (I : BoundedWittIndex p j b) : endMatrixAction (w.degree4 b d) x I =
-    (w.G.prob {h | ∀ β, h β * p ^ j β + b β = d β + WittPolynomials.slotDegree p I.1 β}).1 (x I) := by
-  rw [IntervalDimensionModel.degree4, diagonal_matrix_apply]
+private theorem degree_matrix_apply (d : B → ℕ) (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) (I : BoundedWittIndex p j b) : endMatrixAction (w.degreeProjectionMatrix b d) x I =
+    (w.G.setProj {h | ∀ β, h β * p ^ j β + b β = d β + WittPolynomials.slotDegree p I.1 β}).1 (x I) := by
+  rw [IntervalDimensionModel.degreeProjectionMatrix, diagonal_matrix_apply]
 
 private def matrixActionAt (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) :
     Matrix (BoundedWittIndex p j b) (BoundedWittIndex p j b) M.toSubmoduleModel.endomorphismAlgebra →ₗ[PrimeFieldClosure2 p] (BoundedWittIndex p j b → M.toSubmoduleModel.W) where
@@ -86,16 +86,16 @@ private def matrixActionAt (x : BoundedWittIndex p j b → M.toSubmoduleModel.W)
 variable (b) in
 open Classical in
 private def coefficientMatrices : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Matrix (BoundedWittIndex p j b) (BoundedWittIndex p j b) M.toSubmoduleModel.endomorphismAlgebra :=
-  Finsupp.onFinset (Finset.univ.biUnion fun I : BoundedWittIndex p j b => (mapVector w I.1).support)
-    (fun J => Matrix.of fun I' I => mapVector w I.1 J I'.1) fun J h => by
+  Finsupp.onFinset (Finset.univ.biUnion fun I : BoundedWittIndex p j b => (shiftedCoeffTable w I.1).support)
+    (fun J => Matrix.of fun I' I => shiftedCoeffTable w I.1 J I'.1) fun J h => by
       by_contra hIndexJ
       refine h (Matrix.ext fun I' I => ?_)
-      have : mapVector w I.1 J = 0 := by
+      have : shiftedCoeffTable w I.1 J = 0 := by
         by_contra hNonzero
         exact hIndexJ (Finset.mem_biUnion.2 ⟨I, Finset.mem_univ I, Finsupp.mem_support_iff.2 hNonzero⟩)
       rw [Matrix.of_apply, this]
       rfl
-private theorem tau_entry (J : WittPolynomials.WittMultiIndex (slotLengths j)) (I' I : BoundedWittIndex p j b) : coefficientMatrices w b J I' I = mapVector w I.1 J I'.1 := rfl
+private theorem tau_entry (J : WittPolynomials.WittMultiIndex (slotLengths j)) (I' I : BoundedWittIndex p j b) : coefficientMatrices w b J I' I = shiftedCoeffTable w I.1 J I'.1 := rfl
 
 private def translationOperator (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : Module.End (PrimeFieldClosure2 p) (BoundedWittIndex p j b → M.toSubmoduleModel.W) := endMatrixAction (evalCoeffs ε (coefficientMatrices w b))
 
@@ -110,10 +110,10 @@ private def applyEndomorphism (v : M.toSubmoduleModel.W) : M.toSubmoduleModel.en
   LinearMap.applyₗ v ∘ₗ M.toSubmoduleModel.endomorphismAlgebra.val.toLinearMap
 
 private def translatedCoefficients (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) : WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.W :=
-  ∑ I, Finsupp.mapRange (applyEndomorphism (y I)) (map_zero _) (evalCoeffs ε (mapVector w I.1))
+  ∑ I, Finsupp.mapRange (applyEndomorphism (y I)) (map_zero _) (evalCoeffs ε (shiftedCoeffTable w I.1))
 
 private theorem translated_coeffs_apply (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) (I' : WittPolynomials.WittMultiIndex (slotLengths j)) :
-    translatedCoefficients w ε y I' = ∑ I, (evalCoeffs ε (mapVector w I.1) I').1 (y I) := by
+    translatedCoefficients w ε y I' = ∑ I, (evalCoeffs ε (shiftedCoeffTable w I.1) I').1 (y I) := by
   rw [translatedCoefficients, Finsupp.finsetSum_apply]
   rfl
 
@@ -127,7 +127,7 @@ private theorem translation_apply_eq_coeff (ε : WittPolynomials.CoordinateFamil
   rw [translated_coeffs_apply, translationOperator, endMatrixAction_apply]
   refine Finset.sum_congr rfl fun I _ => ?_
   have e : Matrix.entryLinearMap (PrimeFieldClosure2 p) M.toSubmoduleModel.endomorphismAlgebra I' I (evalCoeffs ε (coefficientMatrices w b)) =
-      Finsupp.lapply (R := PrimeFieldClosure2 p) I'.1 (evalCoeffs ε (mapVector w I.1)) := by
+      Finsupp.lapply (R := PrimeFieldClosure2 p) I'.1 (evalCoeffs ε (shiftedCoeffTable w I.1)) := by
     rw [map_eval_coeffs, map_eval_coeffs]
     exact congrArg (evalCoeffs ε) (Finsupp.ext fun J => tau_entry w J I' I)
   exact congrArg (fun a : M.toSubmoduleModel.endomorphismAlgebra => a.1 (y I)) e
@@ -187,7 +187,7 @@ private theorem compatible_of_small_support {s : B → ℕ} (hb : ∀ β, s β +
   by_cases hI : ∀ β, WittPolynomials.slotDegree p I.1 β ≤ s β
   · obtain ⟨β, hβ⟩ := not_forall.1 hI'
     have hlt : WittPolynomials.slotDegree p I.1 β + c * p ^ j β < WittPolynomials.slotDegree p I' β := by have := hI β; have := hb β; omega
-    have h0 : evalCoeffs ε (mapVector w I.1) I' = 0 :=
+    have h0 : evalCoeffs ε (shiftedCoeffTable w I.1) I' = 0 :=
       map_eval_coeffs_mem (N := ⊥) (Finsupp.lapply (R := PrimeFieldClosure2 p) I') (fun J => shift_coeff_eq_zero_of_slot_gap w hlt J) ε
     rw [h0]
     rfl
@@ -195,8 +195,8 @@ private theorem compatible_of_small_support {s : B → ℕ} (hb : ∀ β, s β +
 
 open Classical in
 private theorem degree_projection_tau_apply (J : WittPolynomials.WittMultiIndex (slotLengths j)) (d : B → ℕ) (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) :
-    endMatrixAction (w.degree4 b d) (endMatrixAction (coefficientMatrices w b J) x) = endMatrixAction (coefficientMatrices w b J) fun I =>
-      (w.G.prob {h | ∀ β, h β * p ^ j β + WittPolynomials.slotDegree p J β + b β = d β + WittPolynomials.slotDegree p I.1 β}).1 (x I) := by
+    endMatrixAction (w.degreeProjectionMatrix b d) (endMatrixAction (coefficientMatrices w b J) x) = endMatrixAction (coefficientMatrices w b J) fun I =>
+      (w.G.setProj {h | ∀ β, h β * p ^ j β + WittPolynomials.slotDegree p J β + b β = d β + WittPolynomials.slotDegree p I.1 β}).1 (x I) := by
   funext I'
   rw [degree_matrix_apply, endMatrixAction_apply, endMatrixAction_apply, map_sum]
   refine Finset.sum_congr rfl fun I _ => ?_
@@ -241,7 +241,7 @@ private theorem generated_le_of_tau_apply_mem {s : B → ℕ} {N : Submodule (Pr
   exact h x hx J
 end Proof
 
-theorem exists_renaming_of_fiberCount_eq (w : IntervalDimensionModel M j c) (s : B → ℕ) : Nonempty (GradedTranslationSpace w s) := by
+theorem exists_gradedTranslationSpace (w : IntervalDimensionModel M j c) (s : B → ℕ) : Nonempty (GradedTranslationSpace w s) := by
   have hSmallSubset : ∀ x ∈ (small M s fun β => s β + c * p ^ j β).1, x ∈ translationCompatibleSubmodule w _ := fun x hx =>
     compatible_of_small_support w (fun _ => le_rfl) (mem_small_iff.1 hx)
   refine ⟨⟨coefficientImageSup w _ s, coefficientMatrices w _, fun x hx => ?_, fun J => ?_, fun x _ => tau_zero_apply w x, fun x hx ξ ε => ?_,

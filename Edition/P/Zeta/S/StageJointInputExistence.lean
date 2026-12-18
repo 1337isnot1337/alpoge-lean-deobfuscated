@@ -1,6 +1,17 @@
 /- Reading edition
-Proves there is an exponent c such that stage hypotheses, an environment, size bounds and
-an admissible weight yield the joint input property for each plane with tolerance Θ√η/2.
+Proves `exists_stage_joint_input_bound`: there is `c : ℕ` such that, for all parameters in
+the statement, `satisfiesStageHypotheses sc h η m k₀ k₁ e f A q a ν Hn J ϖ lam t`,
+`ScaleBounds7 c Θ sc h η (Fintype.card σ)`, `(m : ℝ) ≤ Θ`, `sc.T ^ c ≤ (t : ℝ)`, and
+`AdmissibleWeight a ν Hn wi` imply, for every `π`, `PrimeInterpolationBound w sc ν a wi t`
+for `boundedStepFamily h η (scaledIndicatorWeights A f) (e.up π)`,
+`boundedStepFamily h η (scaledIndicatorWeights A f) (e.lo π)`,
+`boundedStepFamily h η (transferredIndicatorWeights e h η lam A f) (e.up π)`, and
+`boundedStepFamily h η (transferredIndicatorWeights e h η lam A f) (e.lo π)`, with
+tolerance `Θ * Real.sqrt η / 2`. Warning:
+`DigitPartitions.nondegenerate_unit_matrix_transform` supplies a `Uniform2` statement, not
+nondegeneracy. Warning: `hH.pairStepBounds` is a field of a hypothesis, not an
+imported theorem. Warning: `EvaluationPoints.forty_sigma_le_two_hundred_sq` is used for a
+vanishing statement, not the inequality its name states.
 -/
 
 module
@@ -70,7 +81,7 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
     rcases le_or_gt μ 0 with hμ | hμ
     · simp [step_weights_of_nonpos _ hμ]
     · rw [step_base_weights_of_pos _ _ hμ, step_base_weights_of_pos _ _ hμ, step_base_weights_of_pos _ _ hμ]
-      obtain ⟨p1, p2⟩ := hH.importedPlaneHeightTheorem π (⌈Real.log (μ / h) / η⌉ - 1)
+      obtain ⟨p1, p2⟩ := hH.pairStepBounds π (⌈Real.log (μ / h) / η⌉ - 1)
       constructor
       · apply mul_le_mul_of_nonneg_left _ bot_le
         split_ifs <;> first | exact le_rfl | exact zero_le_one | (exfalso; omega)
@@ -88,7 +99,7 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
     rcases le_or_gt μ 0 with hμ | hμ
     · left; simp [step_weights_of_nonpos _ hμ]
     simp only [Pi.smul_apply, smul_eq_mul, step_base_weights_of_pos _ _ hμ]
-    obtain ⟨p1, p2⟩ := hH.importedPlaneHeightTheorem π (⌈Real.log (μ / h) / η⌉ - 1)
+    obtain ⟨p1, p2⟩ := hH.pairStepBounds π (⌈Real.log (μ / h) / η⌉ - 1)
     by_cases hu : j < f (e.up π) (⌈Real.log (μ / h) / η⌉ - 1) <;>
       by_cases hl : j < f (e.lo π) (⌈Real.log (μ / h) / η⌉ - 1)
     · left; simp [hu, hl]
@@ -98,11 +109,11 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
       obtain ⟨-, hJSpec2, hEntryRelation, -⟩ := active_transfer_layer_window hH π j hμ hD
       simp only [hu, hl, if_true, if_false, mul_one, mul_zero, NNReal.coe_mul, NNReal.coe_zero, sub_zero]
       have hA1 : (A : ℝ) ≤ 1 := by exact_mod_cast hH.a_le_one
-      have hCardNe2 : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
+      have hKPos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
       have hLamEqKT : lam = k * (t : ℝ) := hH.logBalancedWordCount_eq_sum
       have hSixteenHLeLam : 16 * h ≤ lam := hH.hScaleBound32
       constructor
-      · rw [div_le_iff₀ hCardNe2]
+      · rw [div_le_iff₀ hKPos]
         have : (t : ℝ) * A * k = A * lam := by rw [hLamEqKT]; ring
         rw [this]
         nlinarith
@@ -145,19 +156,19 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
       w.cone2 P sc.n b E = (w.core P).shiftIncrement (layeredDigitSum (w.sys P h7) sc.n b E) := fun b E => by
     simp only [Setup2.cone2, dif_pos h7]
   have hNuModInjective : Function.Injective fun v => ((ν v : ℤ) : ZMod (P : ℕ)) := by
-    intro v v' hImageEq10
+    intro v v' hImageEq
     apply hEAux
-    have := congrArg (algebraMap (ZMod (P : ℕ)) (AlgebraicClosure (ZMod (P : ℕ)))) hImageEq10
+    have := congrArg (algebraMap (ZMod (P : ℕ)) (AlgebraicClosure (ZMod (P : ℕ)))) hImageEq
     simpa [map_intCast] using this
   have hNcard : (Finset.univ.image fun v => (((ν v : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ)))).card = k := by
-    rw [Finset.card_image_of_injective _ (fun v v' hImageEq10 => hNuModInjective (OnePoint.coe_injective hImageEq10))]
+    rw [Finset.card_image_of_injective _ (fun v v' hImageEq => hNuModInjective (OnePoint.coe_injective hImageEq))]
     simp
   have hAModNeZero : ((a : ℕ) : ZMod (P : ℕ)) ≠ 0 := by
     intro h0
     apply ha0
     have := congrArg (algebraMap (ZMod (P : ℕ)) (AlgebraicClosure (ZMod (P : ℕ)))) h0
     simpa [map_natCast] using this
-  have hScaledMapNondeg : Uniform2 (fun ω => ((a : ℕ) : ZMod ((P : ℕ) ^ sc.n)) *
+  have hScaledMapUniform : Uniform2 (fun ω => ((a : ℕ) : ZMod ((P : ℕ) ^ sc.n)) *
       (E₁ ω + ((wi : ℤ) : ZMod ((P : ℕ) ^ sc.n)) * E₂ ω) + E₂ ω) := by
     have haU : IsUnit ((a : ℕ) : ZMod ((P : ℕ) ^ sc.n)) := by
       have hnd : ¬ (P : ℕ) ∣ a := fun hd => hAModNeZero ((ZMod.natCast_eq_zero_iff a P).2 hd)
@@ -173,7 +184,7 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
     funext ω
     simp [ratio_scalar_descends, Fin.sum_univ_two]
     ring
-  have hETwoNondeg : Uniform2 E₂ := hU.snd
+  have hETwoUniform : Uniform2 E₂ := hU.snd
   have hZOnNu : ∀ v, z (((ν v : ℤ) : algClosureZMod P) : OnePoint (algClosureZMod P)) =
       (w.core P).shiftIncrement (Cone.pairedCone (w.sys P h7) sc.n (t • boundedStepFamily h η (scaledIndicatorWeights A f) (e.up π))
         (t • boundedStepFamily h η (scaledIndicatorWeights A f) (e.lo π)) E₁ E₂ (((ν v : ℤ) : ZMod (P : ℕ)) : OnePoint (ZMod (P : ℕ)))) := by
@@ -183,7 +194,7 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
     rw [hz v, Cone.projective_eq_digit_sums_of_frame (w.sys P h7) (isDecreasingProfile_smul3 hsa t) (isDecreasingProfile_smul3 hLowerFamilySpec t)
       (fun m' μ _ => hScaledEndpoints m' μ) hU hF, hcone, hcone, Cone.layeredDigitSum_smul (w.sys P h7) hsa t hL.toPaired,
       Cone.layeredDigitSum_smul (w.sys P h7) hLowerFamilySpec t hL.snd, ← MetricCone.smul_box, Core.pushforward_smul, Core.pushforward_add]
-  have hCoreEstimate := fibreInterp_eq_core_map (w.core P) ν
+  have hCoreEq := fibreInterp_eq_core_map (w.core P) ν
     (fun u => Cone.pairedCone (w.sys P h7) sc.n (t • boundedStepFamily h η (scaledIndicatorWeights A f) (e.up π))
         (t • boundedStepFamily h η (scaledIndicatorWeights A f) (e.lo π)) E₁ E₂ u) z hZOnNu
     ((wi : ZMod (P : ℕ)) + ((a : ℕ) : ZMod (P : ℕ))⁻¹)
@@ -199,17 +210,17 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
   simp only [box_zero] at hcs
   rw [hNcard, show fibreInterp (P : ℕ) _ (fun _ => (0 : (w.core P).W'.M.F)) _ = 0 from EvaluationPoints.forty_sigma_le_two_hundred_sq _ _,
     box_zero] at hcs
-  rw [hShiftedPointEq, hCoreEstimate, hcs, ← Core.pushforward_smul, smul_smul]
+  rw [hShiftedPointEq, hCoreEq, hcs, ← Core.pushforward_smul, smul_smul]
   have hInvKTMulK : ((k : ℝ≥0) * t)⁻¹ * (k : ℝ≥0) = t⁻¹ := by
-    have hCardNe2 : (k : ℝ≥0) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
+    have hKPos : (k : ℝ≥0) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
     field_simp
   rw [hInvKTMulK, layered_pair_at_add_inv (w.sys P h7) hComparisonFirst hComparisonSecond (fun i μ _ => hGapEstimate i μ) hU wi a hAModNeZero, MetricCone.smul_box,
-    ← Cone.layeredDigitSum_smul (w.sys P h7) hComparisonFirst _ hScaledMapNondeg, ← Cone.layeredDigitSum_smul (w.sys P h7) hComparisonSecond _ hETwoNondeg, hcone, hcone, ← Core.pushforward_add,
+    ← Cone.layeredDigitSum_smul (w.sys P h7) hComparisonFirst _ hScaledMapUniform, ← Cone.layeredDigitSum_smul (w.sys P h7) hComparisonSecond _ hETwoUniform, hcone, hcone, ← Core.pushforward_add,
     (w.core P).isometry_pushforward.dist_eq]
   refine (dist_box_eq_of_compatible _ _ _ _).trans (le_trans (add_le_add ?_ ?_) hfin)
-  · exact dist_layeredDigitSum_le (w.sys P h7) (isDecreasingProfile_smul3 hComparisonFirst _) hX hScaledMapNondeg hHPos (by linarith) (by linarith)
+  · exact dist_layeredDigitSum_le (w.sys P h7) (isDecreasingProfile_smul3 hComparisonFirst _) hX hScaledMapUniform hHPos (by linarith) (by linarith)
       (fun i μ => (upper_transfer_step_error hH π i μ).1) (fun i μ hNonzero => (upper_transfer_step_error hH π i μ).2 hNonzero)
-  · exact dist_layeredDigitSum_le (w.sys P h7) (isDecreasingProfile_smul3 hComparisonSecond _) hY hETwoNondeg hHPos (by linarith) (by linarith)
+  · exact dist_layeredDigitSum_le (w.sys P h7) (isDecreasingProfile_smul3 hComparisonSecond _) hY hETwoUniform hHPos (by linarith) (by linarith)
       (fun i μ => (lower_transfer_step_error hH π i μ).1) (fun i μ hNonzero => (lower_transfer_step_error hH π i μ).2 hNonzero)
 
 end ZetaTheory.WeightedStepFiberCompatibility.StageJointInput

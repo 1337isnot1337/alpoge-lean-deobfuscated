@@ -36,7 +36,7 @@ import P.Arithmetic.R.RatioFinitenessToOpenPoints
 
 namespace ArithmeticCore.ImportedLogarithmicSpecialAck
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem log_descent_height_steps : LogDescentHeightSteps where
   initialData2 := decomposition_fixed_log_descent
   auxiliaryData := logDeriv_mem_unitSublattice
   uniformizer_step := algebraic_log_descent_of_galois
@@ -57,11 +57,11 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   exceptional_place_non_density := non_density_of_projective_height_bound
   number_field_density_obstruction := density_obstruction_of_non_density
 
-theorem projective_height_bound : ProjectiveHeightBound := (conclusions_of_inputs_and_proofs slope_one_ingredients frames_of_log_jacobian_bounds).1
+theorem projective_height_bound : ProjectiveHeightBound := (conclusions_of_inputs_and_proofs log_descent_height_steps frames_of_log_jacobian_bounds).1
 
-theorem exceptional_place_non_density : ExceptionalPlaceNonDensity := (conclusions_of_inputs_and_proofs slope_one_ingredients frames_of_log_jacobian_bounds).2.1
+theorem exceptional_place_non_density : ExceptionalPlaceNonDensity := (conclusions_of_inputs_and_proofs log_descent_height_steps frames_of_log_jacobian_bounds).2.1
 
-theorem number_field_density_obstruction : NumberFieldDensityObstruction := (conclusions_of_inputs_and_proofs slope_one_ingredients frames_of_log_jacobian_bounds).2.2
+theorem number_field_density_obstruction : NumberFieldDensityObstruction := (conclusions_of_inputs_and_proofs log_descent_height_steps frames_of_log_jacobian_bounds).2.2
 
 theorem local_normal_crossing_frame : ExistsMaximalLogJacobian := local_frame_of_log_retraction (log_retraction_of_algebraic_and_simple
   (augmented_descent_of_log_descent (algebraic_log_descent_of_galois decomposition_fixed_log_descent logDeriv_mem_unitSublattice)) simple_transcendental_retraction)

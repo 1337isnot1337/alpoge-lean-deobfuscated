@@ -16,9 +16,9 @@ theorem source_hypotheses : UniformProjectiveBound :=
       different_annihilates_differentials taylor_generation_cubic_scaling) divisible_trace_dual_frame_exists
 
 theorem source_slope_two_with : sourceSlopeTwoWith ExplicitAbc.slopeTwoGrowth (NumberFields.ExplicitAbc.projectiveExponent 2) :=
-  (slope_two_abc_of_projective_bound source_hypotheses explicit_abc_inputs ExplicitAbc.slope_one_ingredients).1
+  (slope_two_abc_of_projective_bound source_hypotheses explicit_abc_inputs ExplicitAbc.slope_two_ingredients).1
 
 theorem slopeTwoProof : sourceSlopeTwoExplicit := (slope_two_abc_of_projective_bound source_hypotheses
-    explicit_abc_inputs ExplicitAbc.slope_one_ingredients).2
+    explicit_abc_inputs ExplicitAbc.slope_two_ingredients).2
 
 end ArithmeticCore.Flat

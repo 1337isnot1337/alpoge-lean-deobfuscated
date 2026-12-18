@@ -158,7 +158,7 @@ theorem localHeightDefect_nonneg (ℓ : Nat.Primes) (t : Matrix κ ι ℤ) (hS :
   have hK : (A.pl ℓ).T.isIntegralSaturated (A.placeImage ℓ S ⊓ SubmoduleModel.Sub.comap2 t ⊥) := by
     rw [← ArithmeticModel.lift_kernel]
     exact (A.pure2 ℓ _).1
-  have := (A.pl ℓ).T.heightAt_le_kernel_add (n := n.pt.1) t (A.pure2 ℓ S).1 hK (A.pure2 ℓ (ArithmeticModel.commutant_bound_of_pow_sub t S)).1
+  have := (A.pl ℓ).T.heightAt_le_kernel_add (n := n.pt.1) t (A.pure2 ℓ S).1 hK (A.pure2 ℓ (ArithmeticModel.mapIntMatrix t S)).1
     (A.map_frobenius_lift2 ℓ t S) (ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable t S hS)) n.pt.2
   rw [← ArithmeticModel.lift_kernel] at this
   simp only [ArithmeticModel.localHeightDefect, ArithmeticModel.localHeight, ArithmeticModel.localDefect]
@@ -168,7 +168,7 @@ theorem _root_.AuxiliaryTheory.ArithmeticModel.localHeightDefect_eq_zero_of_spli
   simp [ArithmeticModel.localHeightDefect, ArithmeticModel.localDefect_eq_toReal, ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ h, ArithmeticModel.kernel_eq_bot_of_left_inverse h, ArithmeticModel.localHeight_bot,
     ArithmeticModel.localHeight_map_of_left_inverse ℓ h]
 theorem volume_eq_adjustedDegree_defects (t : Matrix κ ι ℤ) (hS : A.Generated S) :
-    d.volume3 S t = d.adjustedDegree2 ν S - d.adjustedDegree2 ν (nsmul_eq_zero_of_mem_kernel t S) - d.adjustedDegree2 ν (ArithmeticModel.commutant_bound_of_pow_sub t S) +
+    d.volume3 S t = d.adjustedDegree2 ν S - d.adjustedDegree2 ν (infKer t S) - d.adjustedDegree2 ν (ArithmeticModel.mapIntMatrix t S) +
       (∑ ℓ ∈ ν.supp, Real.log ℓ * A.localHeightDefect ℓ t S (ν.n ℓ) +
         ∑' ℓ : {ℓ : Nat.Primes // ℓ ∉ ν.supp}, Real.log ℓ.1 * A.localDefect ℓ.1 t S) := by
   have h2 := (ArithmeticModel.summable_log_mul_localDefect (d.summable t S hS)).sum_add_tsum_compl (s := ν.supp)
@@ -177,7 +177,7 @@ theorem volume_eq_adjustedDegree_defects (t : Matrix κ ι ℤ) (hS : A.Generate
     Finset.sum_sub_distrib]
   ring
 theorem adjustedDegree_add_defects_le_volume (t : Matrix κ ι ℤ) (hS : A.Generated S) (s : Finset Nat.Primes) (hs : Disjoint s ν.supp) :
-    d.adjustedDegree2 ν S - d.adjustedDegree2 ν (nsmul_eq_zero_of_mem_kernel t S) - d.adjustedDegree2 ν (ArithmeticModel.commutant_bound_of_pow_sub t S) + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ t S ≤
+    d.adjustedDegree2 ν S - d.adjustedDegree2 ν (infKer t S) - d.adjustedDegree2 ν (ArithmeticModel.mapIntMatrix t S) + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ t S ≤
       d.volume3 S t := by
   have hsum := ArithmeticModel.summable_log_mul_localDefect (d.summable t S hS)
   have h1 := hsum.sum_le_tsum (ν.supp ∪ s) fun ℓ _ =>
@@ -198,7 +198,7 @@ theorem adjustedDegree_bot : d.adjustedDegree2 ν (⊥ : A.M.Sub ι) = 0 := by
 theorem adjustedDegree_top : d.adjustedDegree2 ν (⊤ : A.M.Sub ι) = 0 := by
   simp [adjustedDegree2, deg_top, ArithmeticModel.localHeight_top_of_volume_zero _ (ν.volume3 _)]
 theorem volume_eq_add_of_split [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) (hS : A.Generated S) :
-    d.volume3 S t = d.adjustedDegree2 ν S - d.adjustedDegree2 ν (ArithmeticModel.commutant_bound_of_pow_sub t S) := by
+    d.volume3 S t = d.adjustedDegree2 ν S - d.adjustedDegree2 ν (ArithmeticModel.mapIntMatrix t S) := by
   simp [volume3, adjustedDegree2, ArithmeticModel.kernel_eq_bot_of_left_inverse h, deg_bot, ArithmeticModel.localHeight_map_of_left_inverse _ h, ArithmeticModel.tau2, ArithmeticModel.localDefect_eq_toReal,
     ArithmeticModel.extendedLocalDefect_of_left_inverse _ h]
 theorem adjustedDegree_blockSum {S' : A.M.Sub κ} (hS : A.Generated S) (hS' : A.Generated S') :
@@ -240,13 +240,13 @@ theorem adjustedD_boxplus_le {C : ℝ} (hC : d.BoxDefectLowerBound C) (hδ : 0 <
   simp only [adjustedD, boxDegreeDefect] at hb ⊢
   linarith
 theorem _root_.AuxiliaryTheory.ArithmeticModel.valuationPairing_eq_finite_sum {u : ℤ} (hu : u ≠ 0) (y z : A.M.F) (s : Finset Nat.Primes)
-    (hs : ∀ ℓ : Nat.Primes, ((ℓ : ℕ) : ℤ) ∣ u → ℓ ∈ s) : A.auxiliary_structure_of_components u y z = ∑ ℓ ∈ s, A.localValuationPairing ℓ u y z :=
+    (hs : ∀ ℓ : Nat.Primes, ((ℓ : ℕ) : ℤ) ∣ u → ℓ ∈ s) : A.valuationPairingSum u y z = ∑ ℓ ∈ s, A.localValuationPairing ℓ u y z :=
   finsum_eq_sum_of_support_subset _ fun ℓ hℓ =>
     Classical.byContradiction fun hns => Function.mem_support.1 hℓ <| by
     rw [ArithmeticModel.localValuationPairing, padicValInt.eq_zero_of_not_dvd fun hdvd => hns (hs ℓ hdvd), Nat.cast_zero,
       ((A.pl ℓ).center_properties z z).2.2.2.1, IndexSet.busemann_origin, mul_zero]
 theorem _root_.AuxiliaryTheory.ArithmeticModel.abs_valuationPairing_le {u : ℤ} (hu : u ≠ 0) (y z : A.M.F) :
-    |A.auxiliary_structure_of_components u y z| ≤ Real.log |(u : ℝ)| * (norm2 z.center2 * norm2 y.center2) := by
+    |A.valuationPairingSum u y z| ≤ Real.log |(u : ℝ)| * (norm2 z.center2 * norm2 y.center2) := by
   classical
   set s : Finset Nat.Primes := u.natAbs.primeFactors.subtype Nat.Prime
   have hs : ∀ ℓ : Nat.Primes, ((ℓ : ℕ) : ℤ) ∣ u → ℓ ∈ s := fun ℓ hℓ =>

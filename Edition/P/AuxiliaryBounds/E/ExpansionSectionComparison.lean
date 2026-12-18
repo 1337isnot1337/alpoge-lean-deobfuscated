@@ -45,8 +45,8 @@ theorem generic_fiber_with_radii_eq2 (E : h.ExpansionData k) (R : Fin k → ℕ)
 
 theorem sections_eq_jointVertexSub (E : h.ExpansionData k) (s : Fin k → ℕ) (n : ℕ)
     (hR : ∀ v, LocalModels.IsIntegerStep (E.z v) (n * s v)) (e : ℕ) :
-    (withRadii E (fun v => n * s v) hR).product_le_sections e = jointVertexSub E s n e := by
-  simp only [LocalModels.Data2.product_le_sections, jointVertexSub, vertexSymPowSub, withRadii]
+    (withRadii E (fun v => n * s v) hR).sectionSubmodule e = jointVertexSub E s n e := by
+  simp only [LocalModels.Data2.sectionSubmodule, jointVertexSub, vertexSymPowSub, withRadii]
   push_cast
   rfl
 

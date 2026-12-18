@@ -57,7 +57,7 @@ theorem left_tail_of_total_degree_le_two (hL : QuadraticCaseTrichotomy) {g : Bin
   · exact Or.inr (Or.inl ht)
   · exact left_tail_of_first_degree_le_one hd
 
-theorem hExpFormula (hT : CoordinateChangeTransport) (hL : QuadraticCaseTrichotomy) (hM : Quantitative2) (f : BinaryPolynomial2) (a b : ℤ) (ha : a * a = 1)
+theorem signed_quadrant_dichotomy (hT : CoordinateChangeTransport) (hL : QuadraticCaseTrichotomy) (hM : Quantitative2) (f : BinaryPolynomial2) (a b : ℤ) (ha : a * a = 1)
     (hb : b * b = 1) : SectorExceptionalCase f Set.univ ∨ HasPowerSavingCount f (automorphismPointMap (signAutomorphism a b ha hb) '' firstQuadrant) := by
   have ha' : (a : ℚ) * a = 1 := by exact_mod_cast ha
   have hb' : (b : ℚ) * b = 1 := by exact_mod_cast hb
@@ -90,7 +90,7 @@ theorem assemble_four_quadrants : WholePlaneAssembly := by
   have key : ∀ a b : ℤ, a * a = 1 → b * b = 1 →
       SectorExceptionalCase f Set.univ ∨ HasPowerSavingCount f {z : ℚ × ℚ | 0 ≤ (a : ℚ) * z.1 ∧ 0 ≤ (b : ℚ) * z.2} :=
     fun a b ha hb =>
-      (hExpFormula hT hL hM f a b ha hb).imp_right ((hS f).1 _ _ (quadrant_subset_signed_image a b ha hb))
+      (signed_quadrant_dichotomy hT hL hM f a b ha hb).imp_right ((hS f).1 _ _ (quadrant_subset_signed_image a b ha hb))
   rcases key 1 1 (by norm_num) (by norm_num) with h₁ | h₁
   · exact Or.inr h₁
   rcases key 1 (-1) (by norm_num) (by norm_num) with h₂ | h₂

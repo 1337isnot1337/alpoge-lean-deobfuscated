@@ -145,9 +145,9 @@ theorem Setup2.generator_section_swap (hNondegPair14 : Uniform2 fun o k => (X k 
 
 theorem Setup2.gram_reduced_generator_le (hNondegPair14 : Uniform2 fun o k => (X k o, V k o)) (hDataZ : Indep (fun o k => (X k o, V k o)) Z)
     (hS : InFixedPolar S ∧ Invariant2 Z S) (N₀ : ℕ) {θ : ℝ}
-    (hθ : ∀ k, pairing2 (w.sumVanishingWeights (J k) (X k)) (partitionValue w.W (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o))) ≤ θ) :
+    (hθ : ∀ k, pairing2 (w.sumVanishingWeights (J k) (X k)) (partitionValue w.W (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o))) ≤ θ) :
     pairing2 ((w.combinedConjugateBoxSum J X ⊞₂ S) ⊞₂ partitionValue w.W (fun o k => V k o))
-             (partitionValue w.W (fun o k => (coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o))) ≤
+             (partitionValue w.W (fun o k => (coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o))) ≤
       ∑ k, Real.log (Fintype.card (Θ k)) + Fintype.card κ * θ := by
   rw [← w.generator_section_swap J X V Z S hNondegPair14 hDataZ hS]
   obtain ⟨hU, hE⟩ := nondegenerate_family_iff.mp hNondegPair14
@@ -155,9 +155,9 @@ theorem Setup2.gram_reduced_generator_le (hNondegPair14 : Uniform2 fun o k => (X
   have hIndepXV : ∀ k, Indep (X k) (V k) := fun k => Uniform2.linear_independent_of_cover (E := X k) (E' := V k) (hU k)
   have hXSpec := (w.generator_sums_fixed_and_polar J X hNondegX7).1
   obtain ⟨hyA, hPolar6, -⟩ := w.digit_pair_fixed_polar_and_indep J X V hNondegPair14
-  have hiv : ∀ k, determinedBy (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (X k) := fun k ω ω' hω => by
+  have hiv : ∀ k, determinedBy (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (X k) := fun k ω ω' hω => by
     simp only [Setup2.galoisIntegerLift, hω]
-  have hPairDetermined : ∀ k, determinedBy (pair2 (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k))
+  have hPairDetermined : ∀ k, determinedBy (pair2 (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k))
       (fun o => (X k o, V k o)) := fun k ω ω' hω => by
     obtain ⟨h1, h2⟩ := Prod.ext_iff.mp hω
     exact Prod.ext (hiv k ω ω' h1) h2
@@ -165,16 +165,16 @@ theorem Setup2.gram_reduced_generator_le (hNondegPair14 : Uniform2 fun o k => (X
   have hXE : ∀ k, determinedBy (X k) (fun o => (X k o, V k o)) := fun k ω ω' hω => congrArg Prod.fst hω
   have hLE : ∀ k, Loc (fun o => (X k o, V k o)) := fun k => (hU k).1
   have hLocV : ∀ k, Loc (V k) := fun k => Loc.of_determined (hLE k) (hVPairDetermined k)
-  have hPairLoc : ∀ k, Loc (pair2 (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k)) := fun k =>
+  have hPairLoc : ∀ k, Loc (pair2 (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k)) := fun k =>
     Loc.of_determined (hLE k) (hPairDetermined k)
-  have hLocProj : ∀ k, Loc (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) := fun k => Loc.of_determined (hNondegX7 k).1 (hiv k)
+  have hLocProj : ∀ k, Loc (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) := fun k => Loc.of_determined (hNondegX7 k).1 (hiv k)
   have hVIndep : mutuallyIndep V := mutually_indep_of_determined hE hVPairDetermined
-  have hPairIndep : mutuallyIndep fun k => pair2 (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k) :=
+  have hPairIndep : mutuallyIndep fun k => pair2 (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k) :=
     mutually_indep_of_determined hE hPairDetermined
   have hPartV : partitionValue w.W (fun o k => V k o) = coneSum Finset.univ fun k => partitionValue w.W (V k) :=
     (finset_box_sum_partition_eq_joint w.toLocalExpansionData hVIndep hLocV).symm
-  have hF' : partitionValue w.W (fun o k => (coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o)) =
-      coneSum Finset.univ fun k => partitionValue w.W (pair2 (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k)) :=
+  have hF' : partitionValue w.W (fun o k => (coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o)) =
+      coneSum Finset.univ fun k => partitionValue w.W (pair2 (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k)) :=
     (finset_box_sum_partition_eq_joint w.toLocalExpansionData hPairIndep hPairLoc).symm
   have hFixedPolar : ∀ k, Invariant2 (fun o => (X k o, V k o)) (w.sumVanishingWeights (J k) (X k)) ∧ InFixedPolar (w.sumVanishingWeights (J k) (X k)) := fun k =>
     ⟨(hXSpec k).1.mono (hXE k), (hXSpec k).2⟩
@@ -187,25 +187,25 @@ theorem Setup2.gram_reduced_generator_le (hNondegPair14 : Uniform2 fun o k => (X
   have hPc : Invariant2 (fun o k => (X k o, V k o)) (w.combinedConjugateBoxSum J X ⊞₂ partitionValue w.W (fun o k => V k o)) ∧
       InFixedPolar (w.combinedConjugateBoxSum J X ⊞₂ partitionValue w.W (fun o k => V k o)) :=
     (tangent_realization_stabilizer_slice w.toLocalExpansionData _).box _ hyA _ hPolar6
-  have hLocJoint : Loc (fun o k => (coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o)) :=
+  have hLocJoint : Loc (fun o k => (coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o)) :=
     Loc.of_determined hNondegPair14.1 fun ω ω' hω => funext fun k => hPairDetermined k ω ω' (congrFun hω k)
-  have hJointFixed : Invariant2 (fun o k => (X k o, V k o)) (partitionValue w.W (fun o k => (coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o))) ∧
-      InFixedPolar (partitionValue w.W (fun o k => (coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o))) :=
+  have hJointFixed : Invariant2 (fun o k => (X k o, V k o)) (partitionValue w.W (fun o k => (coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o))) ∧
+      InFixedPolar (partitionValue w.W (fun o k => (coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o), V k o))) :=
     ⟨(partitionElement_fixedByStabilizer hLocJoint).mono fun ω ω' hω => funext fun k => hPairDetermined k ω ω' (congrFun hω k), polar_partitionElement hLocJoint⟩
   have e1 := LocalEstimates9.gram_box_of_indep2 w.toLocalExpansionData hDataZ hPc hJointFixed ⟨hS.2, hS.1⟩ (LocalEstimates9.zero_fixed_and_in_fixed_polar w.toLocalExpansionData Z)
   rw [box_zero, LocalEstimates9.gram_zero_right, add_zero] at e1
   rw [e1, hP, hF']
   have hPairFixed : ∀ k, Invariant2 (fun o => (X k o, V k o))
-      (partitionValue w.W (pair2 (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k))) ∧
-      InFixedPolar (partitionValue w.W (pair2 (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k))) := fun k =>
+      (partitionValue w.W (pair2 (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k))) ∧
+      InFixedPolar (partitionValue w.W (pair2 (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k))) := fun k =>
     ⟨(partitionElement_fixedByStabilizer (hPairLoc k)).mono (hPairDetermined k), polar_partitionElement (hPairLoc k)⟩
   rw [LocalEstimates9.gram_finset_box_sum_of_indep w.toLocalExpansionData hE _ _ (fun k => (tangent_realization_stabilizer_slice w.toLocalExpansionData _).box _ (hFixedPolar k) _ (hWFixedPolar k))
     hPairFixed]
   have hk : ∀ k, pairing2 (w.sumVanishingWeights (J k) (X k) ⊞₂ partitionValue w.W (V k))
-      (partitionValue w.W (pair2 (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k))) ≤
+      (partitionValue w.W (pair2 (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k))) ≤
       θ + Real.log (Fintype.card (Θ k)) := by
     intro k
-    have hProjIndep : Indep (fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k) :=
+    have hProjIndep : Indep (fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (w.galoisIntegerLift 1 (X k) o)) (V k) :=
       (hIndepXV k).mono (hiv k) fun _ _ h => h
     rw [(partitionElement_pair_of_indep (W := w.W) hProjIndep).1]
     rw [LocalEstimates9.gram_box_of_indep2 w.toLocalExpansionData (hIndepXV k) (hXSpec k) ⟨partitionElement_fixedByStabilizer (hLocProj k) |>.mono (hiv k), polar_partitionElement (hLocProj k)⟩

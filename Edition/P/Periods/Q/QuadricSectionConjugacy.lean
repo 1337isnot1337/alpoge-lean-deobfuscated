@@ -25,10 +25,10 @@ theorem quadric_eq_product_of_translates (c : ℝ) (y : V (Fin g)) :
     (fun x => normalize_to_quadric F₁ F₂ G₁ G₂ x y) = translateWitt c y F₁ * translateWitt c y F₂ * (translateWitt c (-y) G₁ * translateWitt c (-y) G₂) := by
   funext x
   have e : ex ((c : ℂ) * ((sym y x : ℝ) : ℂ)) * ex ((c : ℂ) * ((sym (-y) x : ℝ) : ℂ)) = 1 := by
-    rw [← hBetaLe5.ex_add, hBetaLe5.sym_neg_left]
+    rw [← PiIExponential.ex_add, PiIExponential.sym_neg_left]
     push_cast
     ring_nf
-    exact hBetaLe5.ex_zero
+    exact PiIExponential.ex_zero
   simp only [normalize_to_quadric, translateWitt, Pi.mul_apply, sub_eq_add_neg]
   linear_combination (-(F₁ (x + y) * F₂ (x + y) * (G₁ (x + -y) * G₂ (x + -y))) *
     (1 + ex ((c : ℂ) * ((sym y x : ℝ) : ℂ)) * ex ((c : ℂ) * ((sym (-y) x : ℝ) : ℂ)))) * e
@@ -37,7 +37,7 @@ theorem mul31 {c c' : ℝ} {F G : V (Fin g) → ℂ} (h : IsHolomorphicAtIdentit
   obtain ⟨f, hf, e⟩ := h
   obtain ⟨f', hf', e'⟩ := h'
   refine ⟨f * f', hf.mul hf', fun x => ?_⟩
-  simp only [Pi.mul_apply, e, e', Complex.ofReal_add, add_mul, hBetaLe5.ex_add]
+  simp only [Pi.mul_apply, e, e', Complex.ofReal_add, add_mul, PiIExponential.ex_add]
   ring
 
 theorem quadric_section_left (hPos22 : CellAssignment Ω) (h₁ : IsLatticeSection Ω L q F₁) (h₂ : IsLatticeSection Ω L q F₂)
@@ -58,7 +58,7 @@ theorem quadric_section_left (hPos22 : CellAssignment Ω) (h₁ : IsLatticeSecti
   have key : ex ((((4 * q : ℕ) : ℝ) : ℂ) * ((sym (withTensor l) x : ℝ) : ℂ)) =
       ex (((q : ℝ) : ℂ) * ((sym (withTensor l) (x + y) : ℝ) : ℂ)) * ex (((q : ℝ) : ℂ) * ((sym (withTensor l) (x + y) : ℝ) : ℂ)) *
         (ex (((q : ℝ) : ℂ) * ((sym (withTensor l) (x - y) : ℝ) : ℂ)) * ex (((q : ℝ) : ℂ) * ((sym (withTensor l) (x - y) : ℝ) : ℂ))) := by
-    rw [← hBetaLe5.ex_add, ← hBetaLe5.ex_add, ← hBetaLe5.ex_add]
+    rw [← PiIExponential.ex_add, ← PiIExponential.ex_add, ← PiIExponential.ex_add]
     congr 1
     have s' := congrArg (fun t : ℝ => (t : ℂ)) s
     push_cast at s' ⊢

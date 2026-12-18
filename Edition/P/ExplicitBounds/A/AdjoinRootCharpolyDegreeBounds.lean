@@ -39,7 +39,7 @@ private theorem left_mul_matrix_eq_coeff_mod_by_monic {G : K[X][X]} (hG : G.Moni
   rfl
 
 private theorem weighted_bound_left_mul_charpoly {a N n : ℕ} {G u : K[X][X]} (hG : G.Monic)
-    (hN : G.natDegree = N) (hGBound8 : HasWeightedDegreeBound a (a * N) G) (hu : HasWeightedDegreeBound a n u) :
+    (hN : G.natDegree = N) (hGBound : HasWeightedDegreeBound a (a * N) G) (hu : HasWeightedDegreeBound a n u) :
     HasWeightedDegreeBound n (N * n : ℕ)
       (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.mk G u)).charpoly := by
   set M := Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.mk G u) with hM
@@ -49,7 +49,7 @@ private theorem weighted_bound_left_mul_charpoly {a N n : ℕ} {G u : K[X][X]} (
     rw [hM, left_mul_matrix_eq_coeff_mod_by_monic] at h ⊢
     have hX : HasWeightedDegreeBound a (a * (j : ℕ) : ℕ) ((X : K[X][X]) ^ (j : ℕ)) := by
       simpa using HasWeightedDegreeBound.const_X_pow_mul_X_pow (K := K) (a := a) 0 j
-    simpa using ((HasWeightedDegreeBound.mod_by_monic_and_div_by_monic hG hN hGBound8 (hu.mul hX)).1 i h)
+    simpa using ((HasWeightedDegreeBound.mod_by_monic_and_div_by_monic hG hN hGBound (hu.mul hX)).1 i h)
   have hchar : ∀ i j : Fin _,
       HasWeightedDegreeBound n (n + a * (j : ℕ) - a * (i : ℕ)) (M.charmatrix i j) := by
     intro i j
@@ -77,11 +77,11 @@ private theorem weighted_bound_left_mul_charpoly {a N n : ℕ} {G u : K[X][X]} (
   · simpa [h] using hCharSum.neg2
 
 theorem left_mul_charpoly_coeff_degree_le {K : Type} [Field K] {a N n : ℕ} {G u : K[X][X]}
-    (hG : G.Monic) (hN : G.natDegree = N) (hGBound8 : HasWeightedDegreeBound a (a * N : ℕ) G)
+    (hG : G.Monic) (hN : G.natDegree = N) (hGBound : HasWeightedDegreeBound a (a * N : ℕ) G)
     (hu : HasWeightedDegreeBound a (n : ℕ) u) {i : ℕ} (hi : i ≤ N) :
     ((Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.mk G u)).charpoly.coeff
       (N - i)).natDegree ≤ i * n := by
-  have h := weighted_bound_left_mul_charpoly hG hN (by exact_mod_cast hGBound8) hu
+  have h := weighted_bound_left_mul_charpoly hG hN (by exact_mod_cast hGBound) hu
   set P := (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.mk G u)).charpoly
   by_cases h0 : P.coeff (N - i) = 0
   · simp [h0]

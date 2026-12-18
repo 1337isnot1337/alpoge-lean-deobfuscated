@@ -1,7 +1,7 @@
 /- Reading edition
-Shows reductions are stable under relabeling and auxiliary variables, defines a routing
-predicate realizing port equalities via Cayley-style shift constraints, and lifts such
-routings to states with controlled decodability.
+Extends HasLocalFactorNetwork to HasLocalAuxiliaryExpansion and proves exists_routing
+from HasBoundedTranslationRouting under degree bound h. Under decodable size bounds,
+route_lift turns port equalities into EndpointsAgreeOnPrefix and shiftConsistent.
 -/
 
 module
@@ -42,8 +42,8 @@ lemma exists_aux_extension {g : (V → Λ ⊕ U₀ → 𝓦.W) → LaurentPoly} 
     (T : (V → U₀ → 𝓦.W) → Prop) {f : (V → Λ → 𝓦.W) → LaurentPoly}
     (hf : ∀ x, f x = ∑ y : V → U₀ → 𝓦.W, g (fun v => Sum.elim (x v) (y v)) * indicator2 (T y)) :
     ∃ lv, ∃ op : V → Fin z → _, HasLocalAuxiliaryExpansion (U := U ⊕ (P × Fin z ⊕ Fin z)) (card V * (card U₀ + N)) f
-      (fun w => GroundRelation en n (fun v s => w v (.inr (.inr (.inl s)))) ∧ T fun v u => w v (.inr (.inl (e u)))) lv op := by
-  obtain ⟨lv, op, h1, h2, h3⟩ := (reduction_reindex h (Sum.map id e)).outputMatrix hn hN
+      (fun w => EndpointsAgreeOnPrefix en n (fun v s => w v (.inr (.inr (.inl s)))) ∧ T fun v u => w v (.inr (.inl (e u)))) lv op := by
+  obtain ⟨lv, op, h1, h2, h3⟩ := (reduction_reindex h (Sum.map id e)).exists_linkedLocalExpansion hn hN
   let ρ : (Λ ⊕ U) ⊕ (P × Fin z ⊕ Fin z) → Λ ⊕ U ⊕ (P × Fin z ⊕ Fin z) := Equiv.sumAssoc ..
   refine ⟨fun v => Sum.elim (fun u => ∃ a, e a = u) (lv v), fun v c w => op v c fun l => w (ρ l),
     fun v c => LocalFunctionFamily.comp (h1 v c) _, ?_, fun x => ?_⟩
@@ -80,7 +80,7 @@ def routingRealizes {P₀ : Type} [Fintype P₀] (f₁ : G₁ → Equiv.Perm H) 
       (card H * (2 * β * card H + 1) * (C * (∑ p, al p + 1)))
       (fun x : H → Λ → 𝓦.W => indicator2 (∀ p (j : Fin z), j < al p →
         x (endpoints p false) (cl p false j) = x (endpoints p true) (cl p true j)))
-      (fun w => GroundRelation (permutationEdgeEndpoint f₁) be (fun v s => w v (.inr (.inr (.inl s)))) ∧
+      (fun w => EndpointsAgreeOnPrefix (permutationEdgeEndpoint f₁) be (fun v s => w v (.inr (.inr (.inl s)))) ∧
         shiftConsistent (fun _ u t => Sum.inr (Sum.inl (u, t))) r w) lv op
 
 lemma exists_routing {P₀ : Type} [Fintype P₀] {endpoints : P₀ → Bool → H} {h : ℕ} (hC : HasBoundedTranslationRouting f₁ d β ld lam)
@@ -93,7 +93,7 @@ lemma exists_routing {P₀ : Type} [Fintype P₀] {endpoints : P₀ → Bool →
   obtain ⟨r, be, h0, h1, h2, h3⟩ := hC (Σ p, Fin (al p)) (endpoints ·.1 false) (endpoints ·.1 true)
   simp only [Fintype.card_sigma, Fintype.card_fin] at h0 h1 h3
   refine ⟨r, be, h0, h1, h2.trans ?_, fun 𝓦 Λ z cl hz hz' => ?_⟩
-  · have k : ∀ b, ∑ u, o097893 (fun t : Σ p, Fin (al p) => endpoints t.1 b = u) ^ 2 ≤ h * ∑ p, al p ^ 2 := fun b => by
+  · have k : ∀ b, ∑ u, countSatisfying (fun t : Σ p, Fin (al p) => endpoints t.1 b = u) ^ 2 ≤ h * ∑ p, al p ^ 2 := fun b => by
       rw [← Nat.cast_le (α := ℝ)]
       push_cast
       refine (sum_le_sum fun u _ => (le_of_eq ?_).trans ((filtered_sum_sq_le (endpoints · b = u) fun p => (al p : ℝ)).trans
@@ -104,7 +104,7 @@ lemma exists_routing {P₀ : Type} [Fintype P₀] {endpoints : P₀ → Bool →
     nlinarith [Nat.mul_le_mul_left lam (add_le_add (k false) (k true))]
   obtain ⟨g, hg, he⟩ := h3 𝓦 Λ (fun t => cl t.1 false (t.2.castLE (hz _))) fun t => cl t.1 true (t.2.castLE (hz _))
   have hr := h0.trans hz'
-  obtain ⟨lv, op, boundExponent, hKAddTwo, hExtensionBound⟩ := exists_aux_extension hg (fun p => (h1 p).trans hz') hz'
+  obtain ⟨lv, op, hOpMem, hBudgetLe, hExpandEq⟩ := exists_aux_extension hg (fun p => (h1 p).trans hz') hz'
     (((Fin.castLEEmb hr).prodMap (.refl H)).prodMap (.refl (Bool × Fin β)))
     (fun y => ∀ (q : Fin r × H) v t, y v (q, true, t) = y (v + q.2) (q, false, t))
     (f := fun x => indicator2 (∀ p (j : Fin z), j < al p → x (endpoints p false) (cl p false j) = x (endpoints p true) (cl p true j)))
@@ -112,7 +112,7 @@ lemma exists_routing {P₀ : Type} [Fintype P₀] {endpoints : P₀ → Bool →
       simp only [prod_boolIndicator] at he
       refine Eq.trans (bool_indicator_congr ⟨fun h t => ?_, fun h p j hj => ?_⟩) (he x)
       exacts [h _ _ t.2.2, h ⟨p, j, hj⟩]
-  refine ⟨lv, op, boundExponent, hKAddTwo.trans ?_, fun x => (hExtensionBound x).trans (sum_congr rfl fun y _ => ?_)⟩
+  refine ⟨lv, op, hOpMem, hBudgetLe.trans ?_, fun x => (hExpandEq x).trans (sum_congr rfl fun y _ => ?_)⟩
   · rw [mul_assoc]
     refine Nat.mul_le_mul_left _ ?_
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
@@ -126,25 +126,25 @@ lemma decodable_dependent_map [Fact (2 ≤ z)] {Γ : ValueContext (Fin z) z} {R 
 
 lemma route_lift {P₀ : Type} [Fintype P₀] {endpoints : P₀ → Bool → H} {C : ℕ} {shiftLength : (P₀ → ℕ) → ℕ}
     {be : (P₀ → ℕ) → H × G₁ → ℕ} (hp : ∀ al, routingRealizes f₁ endpoints β C al (shiftLength al) (be al)) {𝒜 : ExpansionContext} {X X' R Λ : Type}
-    [Fintype X] [Fintype X'] [Fintype R] [Fintype Λ] (ε : X' × H ≃ X) {c c₁ N N' : ℕ} {TaggedIndex : (R → F) → Prop}
+    [Fintype X] [Fintype X'] [Fintype R] [Fintype Λ] (ε : X' × H ≃ X) {c c₁ N N' : ℕ} {valid : (R → F) → Prop}
     {V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly} {q : (R → F) → (X → Λ → 𝒜.W) → Prop} {al : X' → (R → F) → P₀ → ℕ}
     (ho : ∀ o, IsCheapDecodable 𝒜.Γ c₁ (al o)) {cl : X' → P₀ → Bool → Fin 𝒜.z → Λ} (h1 : ∀ o ω p, al o ω p ≤ 𝒜.z)
-    (h2 : ∀ o ω, C * (∑ p, al o ω p + 1) ≤ 𝒜.z) (hN : ∀ ω, TaggedIndex ω → ∑ o, C * (∑ p, al o ω p + 1) ≤ N')
-    (h : HasLocalProductExpansion 𝒜 c N TaggedIndex V fun ω a => indicator2 (q ω a ∧ ∀ o p (j : Fin 𝒜.z), j < al o ω p →
+    (h2 : ∀ o ω, C * (∑ p, al o ω p + 1) ≤ 𝒜.z) (hN : ∀ ω, valid ω → ∑ o, C * (∑ p, al o ω p + 1) ≤ N')
+    (h : HasLocalProductExpansion 𝒜 c N valid V fun ω a => indicator2 (q ω a ∧ ∀ o p (j : Fin 𝒜.z), j < al o ω p →
       a (ε (o, endpoints p false)) (cl o p false j) = a (ε (o, endpoints p true)) (cl o p true j))) :
-    ∃ (Λ' : Type) (_ : Fintype Λ') (μ : Λ → Λ') (card_fin_fun_le_pow_self : H → (H × G₁) × Fin 𝒜.z → Λ')
+    ∃ (Λ' : Type) (_ : Fintype Λ') (μ : Λ → Λ') (edgeLabel : H → (H × G₁) × Fin 𝒜.z → Λ')
       (slotLabel : H → Fin 𝒜.z × H → Bool × Fin β → Λ'),
-      HasLocalProductExpansion 𝒜 (c + c₁ + (2 * card H + 2 * β + card (H × G₁) + 9)) (N + card H * (2 * β * card H + 1) * N') TaggedIndex V
+      HasLocalProductExpansion 𝒜 (c + c₁ + (2 * card H + 2 * β + card (H × G₁) + 9)) (N + card H * (2 * β * card H + 1) * N') valid V
         fun ω (a : X → Λ' → 𝒜.W) => indicator2 ((q ω (fun x l => a x (μ l)) ∧
-          ∀ o, GroundRelation (permutationEdgeEndpoint f₁) (be (al o ω)) fun v s => a (ε (o, v)) (card_fin_fun_le_pow_self v s)) ∧
+          ∀ o, EndpointsAgreeOnPrefix (permutationEdgeEndpoint f₁) (be (al o ω)) fun v s => a (ε (o, v)) (edgeLabel v s)) ∧
           ∀ o, shiftConsistent slotLabel (shiftLength (al o ω)) fun v => a (ε (o, v))) := by
   choose lv op hg using fun o (s : P₀ → ℕ) (hs : (∀ p, s p ≤ 𝒜.z) ∧ C * (∑ p, s p + 1) ≤ 𝒜.z) =>
     hp s 𝒜.currentFamily Λ 𝒜.z (cl o) hs.1 hs.2
-  have hU : Condition 𝒜.z (card H + 2 * β + card (H × G₁) + 6) (routeSlots 𝒜.z β H G₁) :=
-    (Condition.sum2 (Condition.abelianProd (Condition.abelianProd Condition.fin (Condition.constantLift H)) (Condition.constantLift _)) (Condition.sum2 (Condition.abelianProd (Condition.constantLift _) Condition.fin) Condition.fin)).mono
+  have hU : CardLePow 𝒜.z (card H + 2 * β + card (H × G₁) + 6) (routeSlots 𝒜.z β H G₁) :=
+    (CardLePow.sum2 (CardLePow.prod_bound (CardLePow.prod_bound CardLePow.fin (CardLePow.of_card H)) (CardLePow.of_card _)) (CardLePow.sum2 (CardLePow.prod_bound (CardLePow.of_card _) CardLePow.fin) CardLePow.fin)).mono
       (by simp; omega)
-  have s := HasLocalProductExpansion.expand_local_factors (Q := Unit) (shareChannel := fun ω a => indicator2 (q ω a)) (N' := card H * (2 * β * card H + 1) * N') hU
-    (Condition.fin.mono (by omega)) (fun _ v o => ε (o, v)) (fun _ _ _ _ h => congrArg Prod.fst (ε.injective h))
+  have s := HasLocalProductExpansion.expand_local_factors (Q := Unit) (residualFactor := fun ω a => indicator2 (q ω a)) (N' := card H * (2 * β * card H + 1) * N') hU
+    (CardLePow.fin.mono (by omega)) (fun _ v o => ε (o, v)) (fun _ _ _ _ h => congrArg Prod.fst (ε.injective h))
     (fun _ o v u => decodable_dependent_map (ho o) (fun ω => ⟨h1 o ω, h2 o ω⟩) fun s hs => lv o s hs v u)
     (fun _ o v u => decodable_dependent_map (ho o) (fun ω => ⟨h1 o ω, h2 o ω⟩) fun s hs => op o s hs v u)
     (fun _ o ω => hg o (al o ω) ⟨h1 o ω, h2 o ω⟩)

@@ -1,7 +1,7 @@
 /- Reading edition
-Shows measures whose nonnegative linear combinations are centered Gaussians are jointly
-Gaussian with covariance given by the Gram pairing, yielding product Gaussian laws for
-orthogonal families and matched cancellation results.
+Gaussian laws for nonnegative combinations yield joint Gaussian laws with Gram
+covariance on cell-split couplings, hence product laws under orthogonality. Step
+cancellation transfers Gaussianity of sums to the opposite filtration.
 -/
 
 module
@@ -42,15 +42,15 @@ theorem eq_pi_gaussian {ι : Type} [Fintype ι] (μ : Measure (ι → ℝ)) [IsP
 
 variable {L : Type} [CompleteValuedLattice L]
 
-theorem MatchedGenerated.of_eventually_measure_eq {y : Filtration2 L} {v : ℝ≥0} (h : y.extendedGroupLaw = gaussianReal 0 v) : MatchedGenerated y := by
-  rw [MatchedGenerated, Filtration2.norm_sq_eq_integral_sq, h, CenteredGaussianCombinations.integral_sq_gaussianReal_zero, Real.toNNReal_coe]
-theorem MatchedGenerated.pairSub {y : Filtration2 L} (h : MatchedGenerated y) (h0 : y ≠ 0) (a : ℝ) : y.extendedGroupLaw {a} = 0 := by
+theorem IsCenteredGaussian.of_eq_gaussianReal {y : Filtration2 L} {v : ℝ≥0} (h : y.marginalMeasure = gaussianReal 0 v) : IsCenteredGaussian y := by
+  rw [IsCenteredGaussian, Filtration2.norm_sq_eq_integral_sq, h, CenteredGaussianCombinations.integral_sq_gaussianReal_zero, Real.toNNReal_coe]
+theorem IsCenteredGaussian.marginalMeasure_singleton_eq_zero {y : Filtration2 L} (h : IsCenteredGaussian y) (h0 : y ≠ 0) (a : ℝ) : y.marginalMeasure {a} = 0 := by
   have pos : 0 < norm2 y ^ 2 := pow_pos ((normOf_nonneg y).lt_of_ne' (mt normOf_eq_zero.1 h0)) 2
   have := nullSingletonClass_gaussianReal (μ := 0) (Real.toNNReal_pos.2 pos).ne'
   rw [h, measure_singleton]
-theorem MatchedGenerated.mass2 {y : Filtration2 L} (h : MatchedGenerated y) : mass2 L = 1 := by
+theorem IsCenteredGaussian.mass2 {y : Filtration2 L} (h : IsCenteredGaussian y) : mass2 L = 1 := by
   rw [← Filtration2.distribution_univ y, h, probReal_univ]
-theorem MatchedGenerated.gaussian_moments_and_box {y : Filtration2 L} (h : MatchedGenerated y) : PrimeCoordinates.HasGaussianMoments y := fun k => by
+theorem IsCenteredGaussian.hasGaussianEvenMomentBounds {y : Filtration2 L} (h : IsCenteredGaussian y) : PrimeCoordinates.HasGaussianEvenMomentBounds y := fun k => by
   rw [h, CenteredGaussianCombinations.gaussianReal_eq_map_mul, integrable_map_measure (by fun_prop) (by fun_prop),
     integral_map (by fun_prop) (by fun_prop)]
   simp only [Function.comp_def, mul_pow, integral_const_mul, gaussian_even_moment_eq_doubleFactorial]
@@ -79,9 +79,9 @@ private theorem joint_law : Filtration2.jointMeasure (C.level2 g) z = μ.map fun
     rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), C.filtration_step g hg eg]
     exact hUpperRectangle _ _ (hg measurableSet_Ici)
 
-private theorem distribution_smul_add_eq_map (b : ℝ≥0) : (b • z ⊞₂ C.level2 g).extendedGroupLaw = μ.map fun q => g' q.1 + b * q.2 := by
+private theorem distribution_smul_add_eq_map (b : ℝ≥0) : (b • z ⊞₂ C.level2 g).marginalMeasure = μ.map fun q => g' q.1 + b * q.2 := by
   have scale := Filtration2.jointMeasure_scale 1 b (C.level2 g) z
-  rw [Filtration2.scale_one, ← Filtration2.smul_eq_actOn, joint_law hUpperRectangle hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
+  rw [Filtration2.scale_one, ← Filtration2.smul_eq_scaleFiltration, joint_law hUpperRectangle hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
   rw [box_comm, Filtration2.distribution_box, scale, Measure.map_map (by fun_prop) (by fun_prop)]
   simp only [Function.comp_def, NNReal.coe_one, one_mul]
 
@@ -110,7 +110,7 @@ end RepresentsPoint
 
 theorem exists_joint_gaussian {J : Type} [Fintype J] (C : MeasureLattice (J → ℝ) L) {x : J → Filtration2 L} {f : J → Lp ℝ 2 C.ν}
     (hf : ∀ j, f j =ᵐ[C.ν] fun q => q j) (hx : ∀ j, C.level2 (f j) = x j) {z : Filtration2 L} (hz : ∀ a, C.IsCellSplit (z.step a))
-    (h : ∀ (a : J → ℝ≥0) (b : ℝ≥0), MatchedGenerated (b • z ⊞₂ PrimeCoordinates.coneSum Finset.univ fun j => a j • x j)) :
+    (h : ∀ (a : J → ℝ≥0) (b : ℝ≥0), IsCenteredGaussian (b • z ⊞₂ PrimeCoordinates.coneSum Finset.univ fun j => a j • x j)) :
     ∃ μ : Measure ((J → ℝ) × ℝ), IsProbabilityMeasure μ ∧ μ.map Prod.fst = C.ν ∧
       (∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a)) ∧
       ∀ (c : J → ℝ) (b : ℝ), μ.map (fun q => ∑ j, c j * q.1 j + b * q.2) = gaussianReal 0
@@ -125,7 +125,7 @@ theorem exists_joint_gaussian {J : Type} [Fintype J] (C : MeasureLattice (J → 
     intro a
     obtain ⟨g, eg, level2⟩ := exists_lp_combination C hf hx fun j => a (some j)
     have normal := h (fun j => a (some j)) (a none)
-    rw [MatchedGenerated, ← level2, distribution_smul_add_eq_map hUpperRectangle (by fun_prop) eg] at normal
+    rw [IsCenteredGaussian, ← level2, distribution_smul_add_eq_map hUpperRectangle (by fun_prop) eg] at normal
     exact ⟨_, by simpa only [Fintype.sum_option, X, Option.elim, add_comm] using normal⟩
   have hFirstMomentsGram : ∀ j k, ∫ q, q.1 j * q.1 k ∂μ = pairing2 (x j) (x k) := fun j k => by
     rw [← integral_mul_eq_gram C hf hx, ← fst, integral_map (by fun_prop) (by fun_prop)]
@@ -145,25 +145,25 @@ theorem exists_joint_gaussian {J : Type} [Fintype J] (C : MeasureLattice (J → 
 
 theorem law_eq_pi_gaussian {J : Type} [Fintype J] (C : MeasureLattice (J → ℝ) L) {x : J → Filtration2 L} {f : J → Lp ℝ 2 C.ν}
     (hf : ∀ j, f j =ᵐ[C.ν] fun q => q j) (hx : ∀ j, C.level2 (f j) = x j)
-    (h : ∀ a : J → ℝ≥0, MatchedGenerated (PrimeCoordinates.coneSum Finset.univ fun j => a j • x j))
-    (trace_zero_on_real_span : ∀ j k, j ≠ k → pairing2 (x j) (x k) = 0) :
+    (h : ∀ a : J → ℝ≥0, IsCenteredGaussian (PrimeCoordinates.coneSum Finset.univ fun j => a j • x j))
+    (hOrth : ∀ j k, j ≠ k → pairing2 (x j) (x k) = 0) :
     C.ν = Measure.pi fun j => gaussianReal 0 (norm2 (x j) ^ 2).toNNReal := by
   have := isProbabilityMeasure_of_mass_one C (h 0).mass2
   refine eq_pi_gaussian _ _ fun c => (gaussian_of_nonneg_combos C.ν (fun a => ?_) c).trans ?_
   · obtain ⟨g, eg, level2⟩ := exists_lp_combination C hf hx a
     have normal := h a
-    rw [MatchedGenerated, ← level2, C.law_eq_map, Measure.map_congr eg] at normal
+    rw [IsCenteredGaussian, ← level2, C.law_eq_map, Measure.map_congr eg] at normal
     exact ⟨_, normal⟩
   · have diag : ∀ j, ∑ k, c j * c k * pairing2 (x j) (x k) = c j ^ 2 * norm2 (x j) ^ 2 := fun j => by
-      rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ j) fun k _ hk => by rw [trace_zero_on_real_span j k hk.symm, mul_zero],
+      rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ j) fun k _ hk => by rw [hOrth j k hk.symm, mul_zero],
         inner_self, ← sq]
     simp only [integral_mul_eq_gram C hf hx, diag, ← Real.toNNReal_mul (sq_nonneg _)]
     rw [Real.toNNReal_sum_of_nonneg fun j _ => by positivity]
 
-theorem matched_of_cancel {V V' z : Filtration2 L} (o : Filtration2.IsOpposite V V') (k : Filtration2.CancelsOnSteps V V' z)
-    (h : ∀ a b : ℝ≥0, MatchedGenerated (a • z ⊞₂ b • V)) (c : ℝ≥0) : MatchedGenerated (z ⊞₂ c • V') := by
+theorem isCenteredGaussian_of_cancel {V V' z : Filtration2 L} (o : Filtration2.IsOpposite V V') (k : Filtration2.CancelsOnSteps V V' z)
+    (h : ∀ a b : ℝ≥0, IsCenteredGaussian (a • z ⊞₂ b • V)) (c : ℝ≥0) : IsCenteredGaussian (z ⊞₂ c • V') := by
   have comm : Filtration2.CompatibleOppositePairs (fun _ : Unit => V) fun _ => V' := ⟨fun _ => o, fun _ _ => ⟨o.compatible_left, o.compatible_right⟩⟩
-  obtain ⟨C, coord, hCoord⟩ := comm.exists_cellDecomposition
+  obtain ⟨C, coord, hCoord⟩ := comm.exists_jointMeasureLattice
   obtain ⟨f, hCoordinate, level2, hCoordinateAux⟩ := Filtration2.exists_lp_coordinate_of_cells C coord ()
   obtain ⟨μ, _, -, hUpperRectangle, law⟩ := exists_joint_gaussian C (x := fun _ => V) (f := fun _ => f) (fun _ => hCoordinate) (fun _ => level2)
     (fun a => hCoord _ fun _ => k a) fun a b => by simpa using h b (a ())
@@ -173,6 +173,6 @@ theorem matched_of_cancel {V V' z : Filtration2 L} (o : Filtration2.IsOpposite V
     simp
   have box := distribution_smul_add_eq_map hUpperRectangle (by fun_prop) eg 1
   rw [one_smul, C.filtration_smul, hCoordinateAux] at box
-  exact .of_eventually_measure_eq (box.trans (law (fun _ => -c) _))
+  exact .of_eq_gaussianReal (box.trans (law (fun _ => -c) _))
 
 end AuxiliaryTheory.CoordinateModels

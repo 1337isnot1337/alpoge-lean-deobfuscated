@@ -18,10 +18,10 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem exists_admissible_two_copy_data : ∀ c : ℕ, ∃ c' : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c' →
     ∀ (m r : ℕ) (component2 : ℕ → (L ≃ₐ[ℚ] L)), 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n → 1 ≤ r → (r : ℝ) ≤ E.Z ^ 3 →
-      ∃ G : ChainGluingData (E.w.right_independent_of_basis_change 1) E.w.supportedSet, (G.q₀ : ℕ) = E.P ∧ G.n = r ∧ G.N = 2 ∧
+      ∃ G : ChainGluingData (E.w.galoisConjugateBasis 1) E.w.supportedSet, (G.q₀ : ℕ) = E.P ∧ G.n = r ∧ G.N = 2 ∧
         (∀ k, G.π k = ((G.q₀ : ℕ) : 𝓞 L)) ∧ G.M 0 = E.top ∧
         GluingChainConditions E.w G c (InfiniteDepthScaling.depth E.sc m) E.g E.p component2 ∧
-        ∀ k < G.n, IsAdmissibleExtension E.w E.sc m (G.modulus_eq_step_mul_succ2 k) ∧ IsAdmissibleExtension E.w E.sc m (G.M k) := by
+        ∀ k < G.n, IsAdmissibleExtension E.w E.sc m (G.stepModulus k) ∧ IsAdmissibleExtension E.w E.sc m (G.M k) := by
   intro c
   refine ⟨c + 12, ?_⟩
   intro E hWithin m r component2 hm1 hMoment hmn hr1 hRankLe
@@ -63,7 +63,7 @@ theorem exists_admissible_two_copy_data : ∀ c : ℕ, ∃ c' : ℕ, ∀ E : Zer
       _ ≤ _ := pow_le_pow_right₀ hP1 (by rw [hTwoUpsilonAssoc]; omega)
   have hdvd : (E.p.1.P : ℕ) ^ E.υ ∣ E.P ^ (⌈E.Z ^ 5⌉₊ - 2 * E.υ * r) :=
     pow_dvd_pow _ (by rw [hTwoUpsilonAssoc]; omega)
-  obtain ⟨G, hq, he, hn, hN, hB, hR, hπ, -, -⟩ := ChainGluingData.exists_nondegenerate_indep (b := E.w.right_independent_of_basis_change 1) (c := E.w.supportedSet)
+  obtain ⟨G, hq, he, hn, hN, hB, hR, hπ, -, -⟩ := ChainGluingData.exists_nondegenerate_indep (b := E.w.galoisConjugateBasis 1) (c := E.w.supportedSet)
     E.p.1.P E.υ r 2 (E.P ^ (⌈E.Z ^ 5⌉₊ - 2 * E.υ * r)) (E.P ^ ⌈E.Z ^ 2⌉₊)
     (fun _ => ((E.P : ℕ) : 𝓞 L)) (E.P : ℝ) (E.w.growthBound4.conjugate_basis_bound 1) hOneLeUpsilon (by linarith) hHousePCast hScaledPLePrimePow hScaledPProductLe hdvd
     (fun _ : SampleDomain => ()) ⟨∅, fun _ _ _ => rfl⟩
@@ -164,7 +164,7 @@ theorem exists_admissible_two_copy_data : ∀ c : ℕ, ∃ c' : ℕ, ∀ E : Zer
   · intro k hk
     rw [hn] at hk
     refine ⟨?_, ?_⟩
-    · simp only [ChainGluingData.modulus_eq_step_mul_succ2, hq, he, hn, hB]
+    · simp only [ChainGluingData.stepModulus, hq, he, hn, hB]
       apply hadm
       have : 1 + 2 * (r - k - 1) ≤ 2 * r := by omega
       calc E.υ + 2 * E.υ * (r - k - 1) = E.υ * (1 + 2 * (r - k - 1)) := by ring

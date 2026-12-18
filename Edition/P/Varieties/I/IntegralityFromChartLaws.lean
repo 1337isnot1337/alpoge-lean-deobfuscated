@@ -61,10 +61,10 @@ theorem integral_of_chart_laws : DirectionsIncluded → UniformBoundInputs → T
   obtain ⟨D', M, m1, hDSpec, hMSpec⟩ := exists_dual_derivations_det_factor D _ (dt.trans_ne d1)
   simp only [dt] at hMSpec
   obtain ⟨W, hW⟩ : ∃ W : Set L, W = (range y ∪ range fun u : I × Fin N => x' u.1 u.2) ∪
-    range fun i => (eval₂ φ (x' i) (exists_eval_det_ne_zero_of_indep G (ι i) (κ i)))⁻¹ := ⟨_, rfl⟩
+    range fun i => (eval₂ φ (x' i) (jacobianMinor G (ι i) (κ i)))⁻¹ := ⟨_, rfl⟩
   have hRangeSubset : range y ⊆ W := hW ▸ subset_union_left.trans subset_union_left
   have hxMemW : ∀ i j, x' i j ∈ W := fun i j => hW ▸ Or.inl (Or.inr ⟨(i, j), rfl⟩)
-  have hInvEvalMemW : ∀ i, (eval₂ φ (x' i) (exists_eval_det_ne_zero_of_indep G (ι i) (κ i)))⁻¹ ∈ W := fun i => hW ▸ Or.inr ⟨i, rfl⟩
+  have hInvEvalMemW : ∀ i, (eval₂ φ (x' i) (jacobianMinor G (ι i) (κ i)))⁻¹ ∈ W := fun i => hW ▸ Or.inr ⟨i, rfl⟩
   have fr := rescaleUnit (k := k) (W := W) (top_unique (top.ge.trans (IntermediateField.adjoin_le_iff.2 (union_subset
     (hRangeSubset.trans (IntermediateField.subset_adjoin k W)) (range_subset_iff.2 fun u => by
       have := div_mem (IntermediateField.subset_adjoin k W (hxMemW u.1 u.2)) (IntermediateField.subset_adjoin k W (hxMemW u.1 l))

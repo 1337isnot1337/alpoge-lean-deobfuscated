@@ -10,30 +10,30 @@ import P.Arithmetic.I.IntegerCoordinateLawsAndModularApproximation
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
 
-def StructuralData (S : FrobeniusData d n) (Z : σ → IntegerObservable) (p m : ℝ) : Prop :=
+def StructuralData (S : PrimePowerApproximationData d n) (Z : σ → IntegerObservable) (p m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => ∃ E, ModApprox ((P : ℕ) ^ n) Z E p
 
 abbrev PrimewiseCoordinateMap (A : ArithmeticModel) (n : ℕ) (σ : Type) := ∀ P : Nat.Primes, (σ → SampleDomain → ZMod ((P : ℕ) ^ n)) → (A.res P).M.F
 
-def IsEquivariant (S : FrobeniusData d n) (w : PrimewiseCoordinateMap A n σ) : Prop :=
+def IsEquivariant (S : PrimePowerApproximationData d n) (w : PrimewiseCoordinateMap A n σ) : Prop :=
   ∀ P ∈ S.W, ∀ E (g : finiteRenamingGroup), Uniform2 (fun ω α => E α ω) → g • w P E = w P fun α => rename2 g (E α)
 
-def ApproximatesOnMostPrimes (S : FrobeniusData d n) (Z : σ → IntegerObservable) (w : PrimewiseCoordinateMap A n σ) (y : A.M.F) (e p m : ℝ) : Prop :=
-  S.ForMostGoodPrimes m fun P => ∀ E, ModApprox ((P : ℕ) ^ n) Z E p → dist (A.restrictValue P y) (w P E) ≤ e
+def ApproximatesOnMostPrimes (S : PrimePowerApproximationData d n) (Z : σ → IntegerObservable) (w : PrimewiseCoordinateMap A n σ) (y : A.M.F) (e p m : ℝ) : Prop :=
+  S.ForMostGoodPrimes m fun P => ∀ E, ModApprox ((P : ℕ) ^ n) Z E p → dist (A.reduceFiltration P y) (w P E) ≤ e
 
-def IsWittRepresentation (S : FrobeniusData d n) (Z : σ → IntegerObservable) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p m : ℝ) : Prop :=
+def IsWittRepresentation (S : PrimePowerApproximationData d n) (Z : σ → IntegerObservable) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p m : ℝ) : Prop :=
   ApproximatesOnMostPrimes S Z (fun P E => S.ζ P E a) y e p m
 
-def product_le_sections (S : FrobeniusData d n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
+def blockMinGramForm (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
 
-def hRelation3 (S : FrobeniusData d n) (a b : σ × Fin n → ℝ≥0) : ℝ :=
-  √(product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
+def hRelation3 (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ≥0) : ℝ :=
+  √(blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
 
-def weightedDegreeBudget (S : FrobeniusData d n) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ :=
+def weightedDegreeBudget (S : PrimePowerApproximationData d n) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ :=
   ∑ x, (a x : ℝ) * ((1 + S.hL) * ((x.2 : ℕ) + 1) * S.κ * z x.1 + S.bounds_spec) +
     Fintype.card (σ × Fin n) * (2 * S.c₀ * (S.depth5 : ℝ) ^ 2)
 

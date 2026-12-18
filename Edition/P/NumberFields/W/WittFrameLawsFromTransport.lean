@@ -12,8 +12,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace FrameGramOfTransport
 
@@ -74,7 +74,7 @@ theorem frame_gram_of_transport : FrameGramOfTransport := by
       (fun _ => (1 : Matrix σ σ (ResidueClosureWittVectors p)))
     (fun i => if i then a else b) hDataZ hw fun _ => isFrame_one σ
   have hG := hZeta.gram E a b hE
-  set G := ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b y
+  set G := ∑ x, ∑ y, (a x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b y
   have key : ∀ ε > 0, ε ≤ 1 → |pairing2 (ξ Z w a) (ξ Z w b) - G| ≤
       (norm2 (ξ Z w a) + norm2 (ξ Z w b)) * ε + 1 * ε * ε := by
     intro ε hε _
@@ -86,7 +86,7 @@ theorem frame_gram_of_transport : FrameGramOfTransport := by
     have hCoeffA := hApproxTransfer a (by simpa using hN true)
     have hCoeffB := hApproxTransfer b (by simpa using hN false)
     have hip : pairing2 (mapFilt hΦ (ζ E a)) (mapFilt hΦ (ζ E b)) = G := by
-      rw [FiniteRankModel.inner_isoTransfer]; exact hG
+      rw [FiniteRankModel.inner_mapFiltration]; exact hG
     have := abs_gram_sub_le_of_dist_le (ξ Z w a) (ξ Z w b) _ _ hCoeffA hCoeffB
     rw [hip] at this
     nlinarith
@@ -105,8 +105,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace RowRestrictionOfTransport
 
@@ -200,8 +200,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace LeftInvarianceOfTransport
 
@@ -254,7 +254,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 open AuxiliaryTheory.CoordinateModels (ControlledApprox unitAction2 GradingRep)
 
 namespace TeichmullerDiagonalOfTransport
@@ -309,7 +309,7 @@ theorem limit_eq_of_controlled_approx (lim : FiltrationApproximationLaws) {M : F
     (s : ℕ → (PrimeCoordinates.PrimeFieldClosure p)ˣ) (h : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (s D)) • y) z) :
         z = y := by
   have fix : (fun D => unitAction2 (N.tor p D (s D)) • y) = fun _ => y :=
-    funext fun D => AuxiliaryTheory.CoordinateModels.smul_eq_self_of_stab fun a => GradingRep.stab_diagonal (hy a) _
+    funext fun D => AuxiliaryTheory.CoordinateModels.smul_eq_self_of_stab fun a => GradingRep.stab_calc (hy a) _
   rw [fix] at h
   have const : HasGeometricApproximation p (fun _ => y) y := ⟨0, .of_forall fun _ => ControlledApprox.refl2 y (by simp)⟩
   exact (lim p M fun _ => y).2.1 z y h const
@@ -342,7 +342,7 @@ section
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace AdmissibleRowAdditionInvariance
 

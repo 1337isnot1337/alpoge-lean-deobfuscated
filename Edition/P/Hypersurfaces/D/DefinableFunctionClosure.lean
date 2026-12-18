@@ -9,7 +9,7 @@ import P.AdditionalResults.D.DefinabilityRulesForIndexedFamilies
 import P.Hypersurfaces.D.DefinableComplexDeterminants
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.Vojta.hQZero2
+namespace SmoothHypersurfaces2.Vojta.DefinableComplexFunctions
 open Complexes.FirstOrder3 Complexes.IndexedDefinability
 variable (K : GaloisBasis) {Γ : EncodedContext} {p : Γ.α → ℕ}
 include K
@@ -46,9 +46,9 @@ theorem det (hp : bigN Γ p) {M : ∀ a, Fin (p a) × Fin (p a) → ℂ} (h : Ve
     is_scalar_vandermonde_det K hp (u := fun a j => (((j : ℕ) : ℤ) : ℂ)) (is_scalar_int_cast_nat_cast K (hSplitBound K (isIndex_snd K Γ fun a => Fin (p a))) :)
   have t : IsPrimrecBoundedIndex Γ fun a => Fin (p a) → Fin (p a) := ((K.sort_closure_properties Γ (fun a => Fin (p a)) (fun a => Fin (p a)) p).2.2.1 (sort_fin2 K hp)).2.1 hp
   exact isScalar_congr (is_scalar_div2 K (scaleChain K t (segmentProfile K a1 a2)) a3) fun a => det_eq_sum_vandermonde_div (M a)
-end SmoothHypersurfaces2.Vojta.hQZero2
+end SmoothHypersurfaces2.Vojta.DefinableComplexFunctions
 
 open Complexes.FirstOrder3 Complexes.IndexedDefinability in
 theorem SmoothHypersurfaces2.Vojta.definable_closure_properties : GaloisBasis → SmoothHypersurfaces2.Vojta.FormulaClosureProperties := fun K =>
-  ⟨fun _ _ _ h h' => ⟨isFormula_or2 K h h', isFormula_imp K h h'⟩, fun _ _ _ h h' => ⟨hQZero2.is_scalar_inv2 K h, hQZero2.is_scalar_div2 K h h'⟩,
-    fun _ _ _ _ t => ⟨fun _ h => (isFormula_exists_index2 K t h :), fun _ h => (isFormula_exists_point K t h :)⟩, fun _ _ _ hp h => hQZero2.det K hp h⟩
+  ⟨fun _ _ _ h h' => ⟨isFormula_or2 K h h', isFormula_imp K h h'⟩, fun _ _ _ h h' => ⟨DefinableComplexFunctions.is_scalar_inv2 K h, DefinableComplexFunctions.is_scalar_div2 K h h'⟩,
+    fun _ _ _ _ t => ⟨fun _ h => (isFormula_exists_index2 K t h :), fun _ h => (isFormula_exists_point K t h :)⟩, fun _ _ _ hp h => DefinableComplexFunctions.det K hp h⟩

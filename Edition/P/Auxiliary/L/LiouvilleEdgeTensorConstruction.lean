@@ -26,15 +26,15 @@ abbrev EdgeCopyIndex (E : Finset (Λ × Λ)) (len : Λ × Λ → ℝ) (ρ : ℝ)
 
 noncomputable def liouvilleTensor (E : Finset (Λ × Λ)) (len : Λ × Λ → ℝ) (ℓ : ∀ i, (∀ p, A i p) → ℚ) (a : ℕ) (ρ : ι → ℝ) :
     (∀ p, Σ i, (Fin a → A i p) × EdgeCopyIndex E len (ρ i)) → ℚ :=
-  sigmaTensor (X := fun i p => (Fin a → A i p) × EdgeCopyIndex E len (ρ i)) fun i => tensor2 (scale2 a (ℓ i)) (weightedEdgeTensor E len (ρ i))
+  sigmaTensor (X := fun i p => (Fin a → A i p) × EdgeCopyIndex E len (ρ i)) fun i => tensor2 (tensorPow a (ℓ i)) (weightedEdgeTensor E len (ρ i))
 
 variable {ℓ : ∀ i, (∀ p, A i p) → ℚ} {a : ℕ} {ρ : ι → ℝ}
 
 theorem integral_liouvilleTensor (h : ∀ i, Integral (ℓ i)) : Integral (liouvilleTensor E len ℓ a ρ) :=
-  Integral.sigmaTensor fun i => ((h i).scale2 a).tensor2 integral_weighted_edge_tensor
+  Integral.sigmaTensor fun i => ((h i).tensorPow a).tensor2 integral_weighted_edge_tensor
 
 theorem liouvilleTensor_ne_zero [Nonempty Λ] (hE : E.Nonempty) {i : ι} (h : ℓ i ≠ 0) : liouvilleTensor E len ℓ a ρ ≠ 0 :=
-  (IntRestricts.le_sigma_component _ i).upper_companion.ne_zero_of_ne_zero (tensor_ne_zero (tensorPow_ne_zero h a) (weighted_edge_tensor_ne_zero hE))
+  (IntRestricts.le_sigma_component _ i).toRatRestricts.ne_zero_of_ne_zero (tensor_ne_zero (tensorPow_ne_zero h a) (weighted_edge_tensor_ne_zero hE))
 
 theorem abs_liouvilleTensor_le_exp [Nonempty Λ] (z) : |(liouvilleTensor E len ℓ a ρ z : ℝ)| ≤ Real.exp ((∑ i, coeffAbsSum2 (ℓ i)) * a) := by
   by_cases hz : liouvilleTensor E len ℓ a ρ z = 0
@@ -82,17 +82,17 @@ theorem val_liouvilleTensor_le (F : TensorValuation Λ) {L Γ : ℝ} (hL : 0 ≤
     F.val (mkLabeled (liouvilleTensor E len ℓ a ρ) id) ≤
       Γ + (L + F.g (id : Λ → Λ) * Real.log #E + F.g (id : Λ → Λ) * Real.log (Fintype.card ι)) := by
   have h0 : 0 ≤ F.g (id : Λ → Λ) * Real.log #E := mul_nonneg (F.g_nonneg2 _) (Real.log_natCast_nonneg _)
-  refine (F.val_pi_le _ id (s := Γ + L + F.g (id : Λ → Λ) * Real.log #E) (by positivity) fun i => ?_).trans_eq
+  refine (F.val_sigmaTensor_le _ id (s := Γ + L + F.g (id : Λ → Λ) * Real.log #E) (by positivity) fun i => ?_).trans_eq
     (by ring)
-  have h1 := F.val_prod_le_add (scale2 a (ℓ i)) (weightedEdgeTensor E len (ρ i)) id
+  have h1 := F.val_prod_le_add (tensorPow a (ℓ i)) (weightedEdgeTensor E len (ρ i)) id
   rw [F.pow] at h1
   linarith [F.weighted_edge_tensor_val_le (hρ i).1 hL hE, (hρ i).2]
 
 theorem val_liouvilleTensor_ge (f : TensorValuation Λ) (hE : E.Nonempty) {i : ι} (h : ℓ i ≠ 0) :
     a * f.val (mkLabeled (ℓ i) id) + f.val (mkLabeled (weightedEdgeTensor E len (ρ i)) id) ≤ f.val (mkLabeled (liouvilleTensor E len ℓ a ρ) id) := by
   rw [← f.pow, ← f.mul _ _ _ (tensorPow_ne_zero h a) (weighted_edge_tensor_ne_zero hE)]
-  exact f.val_le_pi (W := fun i p => (Fin a → A i p) × EdgeCopyIndex E len (ρ i))
-    (fun i => tensor2 (scale2 a (ℓ i)) (weightedEdgeTensor E len (ρ i))) id i
+  exact f.val_le_sigmaTensor (W := fun i p => (Fin a → A i p) × EdgeCopyIndex E len (ρ i))
+    (fun i => tensor2 (tensorPow a (ℓ i)) (weightedEdgeTensor E len (ρ i))) id i
 
 theorem exists_liouville_witness [Nonempty Λ] (F : TensorValuation Λ) (hE : E.Nonempty) (hlen : ∀ e ∈ E, 0 < len e)
     (hF : ∀ e ∈ E, F.d e.1 e.2 ≤ len e) (hℓ : ∀ i, Integral (ℓ i)) {i₀ : ι} (h₀ : ℓ i₀ ≠ 0) :
@@ -138,7 +138,7 @@ theorem exists_liouville_witness [Nonempty Λ] (F : TensorValuation Λ) (hE : E.
   · refine (val_liouvilleTensor_le F hL hGammaNonneg (fun e he => ⟨hlen e he, ?_, hF e he⟩)
       fun i => ⟨sub_nonneg.2 (hΓ i), by linarith⟩).trans (by linarith)
     exact single_le_sum (fun e he => (hlen e he).le) he
-  · obtain ⟨s, hs, hd, hg⟩ := f.exists_edge_slope_lower_bound hlen
+  · obtain ⟨s, hs, hd, hg⟩ := f.exists_max_edge_slope_and_val_lower_bound hlen
     refine ⟨s, hs, hd, fun i hi => (add_le_add le_rfl (hg _ (sub_nonneg.2 (hΓ i)))).trans ?_⟩
     exact val_liouvilleTensor_ge (ρ := fun i => Γ - a * F.val (mkLabeled (ℓ i) id)) f hE hi
 

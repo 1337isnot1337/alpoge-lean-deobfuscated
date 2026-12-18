@@ -22,7 +22,7 @@ theorem CanonicalHeights2.P.gen (projective_chart_result_of_embedding : Canonica
   have top := hbStep _ _ s.e s.Λ s.u b _ H ϑ s.y _ (n₁ * n₀) t1 t2 hEmbSpec hEmbExtra (mul_ne_zero n1 n0) (fun z hz => Submodule.span_mono s1 (s2 z hz)) fun a e q hq =>
     ((projective_chart_result_of_embedding K A m c).2.2 s.y s.emb.projective_chart_result_of_embedding).2.2.2.2 {Q | n₀ • Q ∈ CanonicalHeights2.module S} den a e q (by
       rintro _ ⟨Q, hQ, rfl⟩
-      refine hq _ (controlled_approx_of_same_point (fun f => (N f).mulVecLin) φ U b.ker.1 hN' b.jet_block_map_eq_top (up A '' S) n₁ (fun z a ha h => (hUSpec z a h).2 (AddSubgroup.subset_closure ha)) n₀ _ ?_)
+      refine hq _ (exists_pair_nsmul_sub_mem_iSup_map (fun f => (N f).mulVecLin) φ U b.ker.1 hN' b.jet_block_map_eq_top (up A '' S) n₁ (fun z a ha h => (hUSpec z a h).2 (AddSubgroup.subset_closure ha)) n₀ _ ?_)
       rw [← map_nsmul]
       refine AddSubgroup.mem_comap.1 ((AddSubgroup.closure_le ((AddSubgroup.closure {b | ∃ f, ∃ c ∈ up A '' S, b = φ f c}).comap (up A))).2 ?_ hQ)
       rintro _ ⟨R, hR, f, hf, rfl⟩

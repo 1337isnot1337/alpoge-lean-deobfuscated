@@ -1,6 +1,6 @@
 /- Reading edition
-Expresses polynomial pair scores through vanishing deficits and relates the resulting
-total defect to degree bounds for pairs satisfying prescribed vanishing conditions.
+Defines pairDefect with pairScore = ∑ a - 2 * pairDefect and, for injective b on N,
+proves pairDefect = D for coprime pairs matching complementary-degree solutions.
 -/
 
 module
@@ -40,10 +40,10 @@ theorem target_natDegree_le_pairDegree (l : OnePoint k) (f g : k[X]) : (targetPo
 
 variable {a : ι → ℕ} {N : Finset ι} {b l : ι → OnePoint k} {D D' : ℕ} {x y x' y' f g : k[X]}
 
-theorem exists_multiple_in_coefficientSpace (a : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) (f g : k[X]) :
-    ∃ c : k[X], c ≠ 0 ∧ coefficientSpace a N b l (pairDefect a N b l f g) (c * f) (c * g) := by
+theorem exists_multiple_satisfying_vanishing (a : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) (f g : k[X]) :
+    ∃ c : k[X], c ≠ 0 ∧ SatisfiesVanishing a N b l (pairDefect a N b l f g) (c * f) (c * g) := by
   classical
-  have h : coefficientSpace (fun v => a v - localPairDefect (a v) (b v) (l v) f g) N b l (pairDegree f g) f g := by
+  have h : SatisfiesVanishing (fun v => a v - localPairDefect (a v) (b v) (l v) f g) N b l (pairDegree f g) f g := by
     refine ⟨le_max_left _ _, le_max_right _ _, fun v _ => (vanishes_iff_zero_or_le_order (target_natDegree_le_pairDegree _ f g)).2 ?_⟩
     unfold localPairDefect
     split_ifs with h0
@@ -53,10 +53,10 @@ theorem exists_multiple_in_coefficientSpace (a : ι → ℕ) (N : Finset ι) (b 
       vanishesToOrder_vanishingProduct _ b hWitness)
     fun v _ => by omega⟩
 
-theorem sum_le_defect_add_degree_of_det_ne (hb : Set.InjOn b N) (h : coefficientSpace a N b l D x y) (hNonzero : f * y ≠ g * x) :
+theorem sum_le_defect_add_degree_of_det_ne (hb : Set.InjOn b N) (h : SatisfiesVanishing a N b l D x y) (hNonzero : f * y ≠ g * x) :
     ∑ v ∈ N, a v ≤ pairDefect a N b l f g + D := by
-  obtain ⟨c, hc, hs⟩ := exists_multiple_in_coefficientSpace a N b l f g
-  refine hs.val_sum_le_log_card hb h fun e => mul_ne_zero hc (sub_ne_zero.2 hNonzero) ?_
+  obtain ⟨c, hc, hs⟩ := exists_multiple_satisfying_vanishing a N b l f g
+  refine hs.sum_order_le_add_deg_of_det_ne hb h fun e => mul_ne_zero hc (sub_ne_zero.2 hNonzero) ?_
   rw [← e]
   ring
 
@@ -76,7 +76,7 @@ theorem pairDegree_mul_of_coprime {c : k[X]} (hc : c ≠ 0) (hfg : IsCoprime f g
   omega
 
 theorem pairDefect_le_degree_of_multiple (hb : Set.InjOn b N) (hfg : IsCoprime f g) {c : k[X]} (hc : c ≠ 0)
-    (h : coefficientSpace a N b l D (c * f) (c * g)) : pairDefect a N b l f g ≤ D := by
+    (h : SatisfiesVanishing a N b l D (c * f) (c * g)) : pairDefect a N b l f g ≤ D := by
   have hD : c.natDegree + pairDegree f g ≤ D := pairDegree_mul_of_coprime hc hfg ▸ max_le h.hDegX3 h.hDegY4
   obtain ⟨E, rfl⟩ : ∃ E, D = E + pairDegree f g := ⟨D - pairDegree f g, by omega⟩
   have hE : c.natDegree ≤ E := by omega
@@ -85,15 +85,15 @@ theorem pairDefect_le_degree_of_multiple (hb : Set.InjOn b N) (hfg : IsCoprime f
     split_ifs with h0
     · exact vanishesToOrder_zero_order _ _ _
     · have h1 := (vanishes_iff_le_order_of_ne_zero (targetPolynomial_mul (l v) c f g ▸ mul_ne_zero hc h0)
-        (h.generatorPencil v)).1 (h.transfer_coefficient_sum_vanishing v hWitness)
+        (h.natDegree_target_le v)).1 (h.vanishes v hWitness)
       rw [targetPolynomial_mul, projectiveVanishingOrder_mul _ hE (target_natDegree_le_pairDegree _ f g) hc h0] at h1
       exact (vanishes_iff_le_order_of_ne_zero hc hE).2 (by omega)
   obtain ⟨e, -, he, -⟩ := exists_vanishingProduct_quotient _ b N hb hc hE hWitness
   unfold pairDefect
   omega
 
-theorem pairDefect_eq_of_complementary_degrees (hb : Set.InjOn b N) (h : coefficientSpace a N b l D x y) (h' :
-    coefficientSpace a N b l D' x' y')
+theorem pairDefect_eq_of_complementary_degrees (hb : Set.InjOn b N) (h : SatisfiesVanishing a N b l D x y) (h' :
+    SatisfiesVanishing a N b l D' x' y')
     (hD : D + D' = ∑ v ∈ N, a v) (hd : x * y' - y * x' ≠ 0) (hfg : IsCoprime f g) (e : f * y = g * x) :
     pairDefect a N b l f g = D := by
   obtain ⟨c, rfl, rfl⟩ := exists_multiple_of_coprime_cross_eq hfg e
@@ -103,13 +103,13 @@ theorem pairDefect_eq_of_complementary_degrees (hb : Set.InjOn b N) (h : coeffic
   have h2 := pairDefect_le_degree_of_multiple hb hfg hc h
   omega
 
-theorem exists_model_for_weighted_support (x y : k[X]) : ∃ f g : k[X], IsCoprime f g ∧ f * y = g * x := by
+theorem exists_coprime_cross_eq (x y : k[X]) : ∃ f g : k[X], IsCoprime f g ∧ f * y = g * x := by
   classical
   obtain ⟨f, g, hf, hg, hu⟩ := extract_gcd x y
   exact ⟨f, g, (gcd_isUnit_iff f g).1 hu, by linear_combination f * hg - g * hf⟩
 
-theorem ratio_mul_left_of_ne_zero {u : k} (hu : u ≠ 0) (s t : k) : ratio_const_of_sq_eq (u * s) (u * t) = ratio_const_of_sq_eq s t := by
-  unfold ratio_const_of_sq_eq
+theorem ratio_mul_left_of_ne_zero {u : k} (hu : u ≠ 0) (s t : k) : projectiveRatio (u * s) (u * t) = projectiveRatio s t := by
+  unfold projectiveRatio
   by_cases hs : s = 0
   · simp [hs]
   · rw [ite_eq_right hs, ite_eq_right (mul_ne_zero hu hs), mul_div_mul_left _ _ hu]

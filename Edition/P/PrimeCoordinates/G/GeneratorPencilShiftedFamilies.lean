@@ -43,7 +43,7 @@ theorem generator_pencil_ne_zero (g : LinearGroup p j) (s) : generatorPencil g s
 theorem EventuallyMatchesGrowth.mem_growth_matching_closure {g : LinearGroup p j} {β} {u : W.M.F} (hu : EventuallyMatchesGrowth G g β u) : u ∈ growthMatchingClosure G g :=
   AuxiliaryTheory.PrimeCoordinates.EventuallyMatchesGrowth.mem_hom_iff_intertwines hu
 
-variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 
 abbrev V' (g : LinearGroup p j) : O.T.N.F := O.G' (survives g 0) ⊞₂ O.G' (survives g 1)
 

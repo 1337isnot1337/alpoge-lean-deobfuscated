@@ -10,7 +10,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem fiber_identity_gram_estimate : fiberIdentityGramEstimate := by
   intro n σ _ _ α γ hNonzero a ha k p _ _ W η Λ 𝒥 l hK hη hJSpec hl hp E N β χ s hE hN hβ hs
@@ -29,7 +29,7 @@ theorem fiber_identity_gram_estimate : fiberIdentityGramEstimate := by
     ElementaryShear.combine_fin_eq_point_combine hN fun t => 𝒥.comb (ElementaryShear.joinedRays E α γ t) (ElementaryShear.patchState η Λ a)]
   have card : (Finset.univ.map ⟨_, hN⟩).card = k := by simp
   have main := ElementaryShear.decomposed_pair_estimate 𝒥 hE hNonzero hK hη hJSpec hl (b := ElementaryShear.patchState η Λ b)
-    (fun l m => by simp only [ElementaryShear.importedHeightGapProof, ElementaryShear.tail_sum_patch_weights, hb, sub_self]) hc (parts η Λ) (card.symm ▸ hp) s
+    (fun l m => by simp only [ElementaryShear.levelDifference, ElementaryShear.tail_sum_patch_weights, hb, sub_self]) hc (parts η Λ) (card.symm ▸ hp) s
   have size := (ElementaryShear.norm_point_combine_le (Finset.univ.map ⟨_, hN⟩) _ s).trans (Finset.sum_le_card_nsmul _ _ _ fun t _ =>
     ElementaryShear.norm_comb_patch_le 𝒥 (ElementaryShear.nondegenerate_shear hE hNonzero t) hη hJSpec hl a)
   rw [card] at main size

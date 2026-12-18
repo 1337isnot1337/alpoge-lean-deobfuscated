@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the idempotence hypothesis and compatible arithmetic data with a cone presented
-by homogeneous equations vanishing at the model coordinates.
+Use product compatibility and the dual lattice data to evaluate tangent vectors on the cone.
+Prove the rank formula and characterize when the evaluated vectors span the tangent space.
 -/
 
 import P.Hyperbolicity.A.ArithmeticChartData

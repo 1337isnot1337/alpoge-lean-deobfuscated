@@ -14,7 +14,7 @@ import P.PureShimura.M.MatrixExponentialProperties
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open MvPolynomial hiding funext
 open Matrix Complex Filter Topology Metric PureShimura2.Z.logT PureShimura2.scaleFactor5.K
 open PureShimura2.L (hgZero2 cayley_param_bijection lie_domain_chart_structure canonical_heights_holds3)
@@ -25,39 +25,39 @@ open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.scaleFactor5 (certificateBoxes)
 open PureShimura2.W (CoordinateRankEmbedding)
 open Siegel2.F (coordForm embed2 hSegment)
-variable {D : Datum2} {M w r Δ k : ℕ} {x y : Vec2 D.n ℝ} {V : ShiftedBaseIndex D.n} {z : Vec2 D.n ℝ → Fin r → ℂ} {f F : Vec2 D.n ℝ → ℂ} {g : SquareMatrix D.n ℝ}
+variable {D : Datum2} {M w r Δ k : ℕ} {x y : Vec2 D.n ℝ} {V : RationalSubspace D.n} {z : Vec2 D.n ℝ → Fin r → ℂ} {f F : Vec2 D.n ℝ → ℂ} {g : SquareMatrix D.n ℝ}
   {B : Set (Vec2 D.n ℝ)} {β β' γ : IntGL D.n}
 
 theorem image_eq_of_mem_image_generalPosition (h : D.GeneralPosition2 B x) (g : γ ∈ D.level2 3) (b : β ∈ D.level2 3) (m : act2 γ x ∈ act2 β '' B) : act2 β '' B = act2 γ '' B := by
   obtain ⟨y, n, e⟩ := m
   rw [← mul_inv_cancel_left β γ, L.arithmeticAction_mul_apply, h.2 _ (mul_mem (inv_mem b) g) (by rwa [arithmeticAction_mul_apply, ← e, arithmetic_action_inv_apply2])]
-theorem slice_is_closed : IsClosed (D.scheme_bound_of_auxiliary_inputs V y) := (cayley_param_bijection _ _ _ D.mem).2.2.2.1.inter
+theorem slice_is_closed : IsClosed (D.subspaceSlice V y) := (cayley_param_bijection _ _ _ D.mem).2.2.2.1.inter
   ((project2 V).closed_of_finiteDimensional.preimage (continuous_sub_right y))
 theorem ne_zero_of_mem2 (E : CoordinateRankEmbedding D 3 w z Δ) (m : y ∈ D.X) : z y ≠ 0 := fun e => (E.exists_uniform_bound8 y m).elim fun a h => h.1 (by rw [e, dotProduct_zero])
-theorem section_norm_le_coord_pow (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (h : D.hFLe3 M (w * k) f) : ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k :=
+theorem section_norm_le_coord_pow (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (h : D.IsAutomorphicForm M (w * k) f) : ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k :=
   let ⟨_, a, b, c⟩ := E.int M k f M0 h
   (root_norm_le_of_monic_homogeneous a fun m => (b m).1).imp fun _ e => ⟨e.1, fun y m => e.2 _ _ (ne_zero_of_mem2 E m) (c y m)⟩
-theorem compare_of_coordinate_dependence (hLocalFinite2 : PureShimura2.F.LocalFinitenessAndTranslateLifting) (h : D.TorsionMatrixCompatibility V y) (ge : D.GeneralPosition2 (D.scheme_bound_of_auxiliary_inputs V y) x) :
-    ∀ᶠ x' in 𝓝 x, x' ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs V y) → x' ∈ D.scheme_bound_of_auxiliary_inputs V y := by
+theorem compare_of_coordinate_dependence (hLocalFinite2 : PureShimura2.F.LocalFinitenessAndTranslateLifting) (h : D.TorsionMatrixCompatibility V y) (ge : D.GeneralPosition2 (D.subspaceSlice V y) x) :
+    ∀ᶠ x' in 𝓝 x, x' ∈ orbitSet (D.level2 3) (D.subspaceSlice V y) → x' ∈ D.subspaceSlice V y := by
   have fin := ((hLocalFinite2 D V y h).1 _ Set.inter_subset_right ((isCompact_closedBall x 1).inter_right
     (cayley_param_bijection _ _ _ D.mem).2.2.2.1)).subset (Set.sep_subset _ fun Y => IsClosed Y ∧ x ∉ Y)
   filter_upwards [closedBall_mem_nhds x one_pos, (eventually_all_finite fin).2 fun Y m =>
     m.2.1.isOpen_compl.eventually_mem m.2.2] with _ a b ⟨γ, u, x', m, e⟩
   by_contra n
   obtain ⟨U, -, c⟩ := slotDegree u h
-  refine b (act2 γ '' D.scheme_bound_of_auxiliary_inputs V y) ⟨⟨⟨γ, (((canonical_heights_holds3 D 3).1 γ).1 u).1, rfl⟩, _, ⟨x', m, e.symm⟩, a, e ▸ action_mem_domain2 u m.1⟩,
+  refine b (act2 γ '' D.subspaceSlice V y) ⟨⟨⟨γ, (((canonical_heights_holds3 D 3).1 γ).1 u).1, rfl⟩, _, ⟨x', m, e.symm⟩, a, e ▸ action_mem_domain2 u m.1⟩,
     c ▸ slice_is_closed, fun s => n ?_⟩ ⟨x', m, e.symm⟩
   exact ((image_eq_of_mem_image_generalPosition ge (one_mem _) u (by rwa [EntrywiseAnalyticAt.P.arithmeticAction_one_apply])).trans (L.arithmeticAction_one_apply _)).le ⟨x', m, e.symm⟩
 theorem exists_nonvanishing_invariant_section (red : AdaptedPolynomialBasis) (periodLinearMap : PureShimura2.F.FiniteTranslatesMeetingReducedSet) (generalPosition : PureShimura2.F.GeneralPositionDensity) (energyBounds : PureShimura2.F.SubvarietyBasicProperties) (hDistLe6 : ThetaBaseExistence) (al : ThetaAlgebraicityFromTorsion) (h : D.TorsionMatrixCompatibility V y) :
-    ∃ j, ∃ χ ∈ modularFormSet D (D.level2 3) j, (∃ x ∈ D.scheme_bound_of_auxiliary_inputs V y, χ x ≠ 0) ∧ ∀ x ∈ D.scheme_bound_of_auxiliary_inputs V y, χ x ≠ 0 → D.GeneralPosition2 (D.scheme_bound_of_auxiliary_inputs V y) x := by
+    ∃ j, ∃ χ ∈ modularFormSet D (D.level2 3) j, (∃ x ∈ D.subspaceSlice V y, χ x ≠ 0) ∧ ∀ x ∈ D.subspaceSlice V y, χ x ≠ 0 → D.GeneralPosition2 (D.subspaceSlice V y) x := by
   obtain ⟨y₀, -, ge⟩ := generalPosition D V y _ h isOpen_univ ⟨y, trivial, self_mem_slice h.1⟩
   obtain ⟨c, PP, c0, red⟩ := red D
   have fin := (PP.finite_toSet.biUnion fun P _ => periodLinearMap D P c V y c0 h).subset
-    (Set.sep_subset _ fun Y => ∃ β ∈ D.level2 3, Y = act2 β '' D.scheme_bound_of_auxiliary_inputs V y)
+    (Set.sep_subset _ fun Y => ∃ β ∈ D.level2 3, Y = act2 β '' D.subspaceSlice V y)
   obtain ⟨j, χ, a, b, e⟩ := exists_function_vanishing_on_union (inducedMap D (D.level2 3)) (y := y₀) (((fin.prod fin).subset (Set.sep_subset _ fun p => p.1 ≠ p.2 ∧
-      (p.1 ∩ p.2).Nonempty)).image fun p => relfinrank_bounds_of_orbit_card (D.level2 3) (p.1 ∩ p.2)) (by
+      (p.1 ∩ p.2).Nonempty)).image fun p => orbitSet (D.level2 3) (p.1 ∩ p.2)) (by
     rintro _ ⟨⟨_, _⟩, ⟨⟨⟨-, β, u, rfl⟩, -, β', u', rfl⟩, ne, x, m, m'⟩, rfl⟩
-    have n : y₀ ∉ relfinrank_bounds_of_orbit_card (D.level2 3) (act2 β '' D.scheme_bound_of_auxiliary_inputs V y ∩ act2 β' '' D.scheme_bound_of_auxiliary_inputs V y) := fun ⟨γ, v, x', s, e⟩ => ne
+    have n : y₀ ∉ orbitSet (D.level2 3) (act2 β '' D.subspaceSlice V y ∩ act2 β' '' D.subspaceSlice V y) := fun ⟨γ, v, x', s, e⟩ => ne
       ((image_eq_of_mem_image_generalPosition ge (inv_mem v) u (by rw [e, arithmetic_action_inv_apply2]; exact s.1)).trans
         (image_eq_of_mem_image_generalPosition ge (inv_mem v) u' (by rw [e, arithmetic_action_inv_apply2]; exact s.2)).symm)
     obtain ⟨U, a, e⟩ := slotDegree u h
@@ -65,23 +65,23 @@ theorem exists_nonvanishing_invariant_section (red : AdaptedPolynomialBasis) (pe
     dsimp only at m m' ⊢
     rw [e] at m
     rw [e'] at m'
-    rw [e, e', ← PrimeFiltrationFamily.lie_domain_eq_of_admissible m.2, ← PrimeFiltrationFamily.lie_domain_eq_of_admissible m'.2, show D.scheme_bound_of_auxiliary_inputs U x ∩ D.scheme_bound_of_auxiliary_inputs U' x = D.scheme_bound_of_auxiliary_inputs (U ⊓ U') x from Set.ext fun s => by
-      simp only [Datum2.scheme_bound_of_auxiliary_inputs, L.realSpan_inf, Set.mem_inter_iff, Set.mem_setOf_eq, Submodule.mem_inf]; tauto] at n ⊢
+    rw [e, e', ← PrimeFiltrationFamily.lie_domain_eq_of_admissible m.2, ← PrimeFiltrationFamily.lie_domain_eq_of_admissible m'.2, show D.subspaceSlice U x ∩ D.subspaceSlice U' x = D.subspaceSlice (U ⊓ U') x from Set.ext fun s => by
+      simp only [Datum2.subspaceSlice, L.realSpan_inf, Set.mem_inter_iff, Set.mem_setOf_eq, Submodule.mem_inf]; tauto] at n ⊢
     exact exists_separating_section hDistLe6 al three_pos dvd_rfl (L.compatible_inf ((energyBounds D _ _ a).1 x m).1 ((energyBounds D _ _ a').1 x m').1) ge.1.1 n)
   refine ⟨j, χ, a, ⟨y₀, ge.1, e⟩, fun x m n => ⟨m, fun γ u s => by_contra fun ne => n (b x ?_)⟩⟩
   obtain ⟨β, v, P, p, q⟩ := red x m.1
-  have k : ∀ β' ∈ D.level2 3, act2 β x ∈ act2 β' '' D.scheme_bound_of_auxiliary_inputs V y → act2 β' '' D.scheme_bound_of_auxiliary_inputs V y ∈ {Y ∈ ⋃ P ∈ (PP : Set (IntGL D.n)),
-      D.translatesMeeting (D.scheme_bound_of_auxiliary_inputs V y) {x | D.IntegralChangeOfBasis P c x} | ∃ β ∈ D.level2 3, Y = act2 β '' D.scheme_bound_of_auxiliary_inputs V y} := fun β' v' t =>
+  have k : ∀ β' ∈ D.level2 3, act2 β x ∈ act2 β' '' D.subspaceSlice V y → act2 β' '' D.subspaceSlice V y ∈ {Y ∈ ⋃ P ∈ (PP : Set (IntGL D.n)),
+      D.translatesMeeting (D.subspaceSlice V y) {x | D.IntegralChangeOfBasis P c x} | ∃ β ∈ D.level2 3, Y = act2 β '' D.subspaceSlice V y} := fun β' v' t =>
     ⟨Set.mem_biUnion p ⟨⟨β', (((canonical_heights_holds3 D 3).1 β').1 v').1, rfl⟩, _, t, q⟩, β', v', rfl⟩
-  have t : act2 β x ∈ act2 (β * γ⁻¹) '' D.scheme_bound_of_auxiliary_inputs V y := ⟨_, s, by rw [arithmeticAction_mul_apply, arithmetic_action_inv_apply2]⟩
+  have t : act2 β x ∈ act2 (β * γ⁻¹) '' D.subspaceSlice V y := ⟨_, s, by rw [arithmeticAction_mul_apply, arithmetic_action_inv_apply2]⟩
   refine ⟨_, ⟨(_, _), ⟨⟨k β v ⟨x, m, rfl⟩, k _ (mul_mem v (inv_mem u)) t⟩, fun e => ne ?_, _, ⟨x, m, rfl⟩, t⟩, rfl⟩,
     β⁻¹, inv_mem v, _, ⟨⟨x, m, rfl⟩, t⟩, (arithmetic_action_inv_apply2 β x).symm⟩
-  have : act2 (γ * β⁻¹) '' (act2 β '' D.scheme_bound_of_auxiliary_inputs V y) = act2 (γ * β⁻¹) '' (act2 (β * γ⁻¹) '' D.scheme_bound_of_auxiliary_inputs V y) := congrArg _ e
+  have : act2 (γ * β⁻¹) '' (act2 β '' D.subspaceSlice V y) = act2 (γ * β⁻¹) '' (act2 (β * γ⁻¹) '' D.subspaceSlice V y) := congrArg _ e
   rwa [← L.arithmeticAction_mul_apply, ← L.arithmeticAction_mul_apply, inv_mul_cancel_right, show γ * β⁻¹ * (β * γ⁻¹) = 1 by group, L.arithmeticAction_one_apply] at this
 
 theorem exists_norm_bound_of_dominant (cn : ProjectiveThetaImageInvariance) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily) (c : ThetaCoordinateChange D) (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (a : D.NilpotentConeData) (hZero5 : hasFamilySizeWithAdvice D g)
-    (fx : ∀ j, g *ᵥ countable_algebraicClosure_rat (matrixCentralizer (a.N j)) = countable_algebraicClosure_rat (matrixCentralizer (a.N j))) {k' f'} (hK6 : 0 < k') (h' : D.hFLe3 M k' f') (lo : EntrywiseAnalyticAt.ActiveKeysBounded a k' f')
-    (h : D.hFLe3 M (w * k) f) : ∃ C : ℝ, ∀ x ∈ a.set, ‖certificateBoxes D g (w * k) f x‖ ≤ C * ‖z x‖ ^ k := by
+    (fx : ∀ j, g *ᵥ countable_algebraicClosure_rat (matrixCentralizer (a.N j)) = countable_algebraicClosure_rat (matrixCentralizer (a.N j))) {k' f'} (hK6 : 0 < k') (h' : D.IsAutomorphicForm M k' f') (lo : EntrywiseAnalyticAt.ActiveKeysBounded a k' f')
+    (h : D.IsAutomorphicForm M (w * k) f) : ∃ C : ℝ, ∀ x ∈ a.set, ‖certificateBoxes D g (w * k) f x‖ ≤ C * ‖z x‖ ^ k := by
   have hImageCompact := a.hCompact2.1.image (continuous_const.matrix_mulVec continuous_id : Continuous (g *ᵥ ·))
   have kX : (g *ᵥ ·) '' a.K ⊆ D.X := Set.image_subset_iff.2 fun x m => hZero5.2 x (a.hCompact2.2 m)
   obtain ⟨η, hEtaProp, O, -, hOProp, -, ext⟩ := guardedPhi D M a _ M0 hImageCompact kX
@@ -135,8 +135,8 @@ def IsBoundedModularForm2 (M w k : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (B 
   ∃ C : ℝ, 0 ≤ C ∧ ∀ x, D.GeneralPosition2 B x → ‖F x‖ ≤ C * ‖z x‖ ^ k
 theorem binaryEquiv (cn : ProjectiveThetaImageInvariance) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily) (hYProperty5 : EntrywiseAnalyticAt.Y.FiniteCuspCover) (hFamilyProp3 : EntrywiseAnalyticAt.localSliceParametrization) (c : ThetaCoordinateChange D) (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (hCubeMul : 3 ∣ M)
     (n : D.TorsionMatrixCompatibility V y) (hZero5 : hasFamilySizeWithAdvice D g) (fx : ∀ v ∈ project2 V, g *ᵥ v = v)
-    (cm : ∀ γ ∈ D.level2 3, act2 γ '' D.scheme_bound_of_auxiliary_inputs V y = D.scheme_bound_of_auxiliary_inputs V y → g * hgZero2 ℝ γ = hgZero2 ℝ γ * g) (h : D.hFLe3 M (w * k) f) :
-    IsBoundedModularForm2 M w k z (D.scheme_bound_of_auxiliary_inputs V y) (certificateBoxes D g (w * k) f) := by
+    (cm : ∀ γ ∈ D.level2 3, act2 γ '' D.subspaceSlice V y = D.subspaceSlice V y → g * hgZero2 ℝ γ = hgZero2 ℝ γ * g) (h : D.IsAutomorphicForm M (w * k) f) :
+    IsBoundedModularForm2 M w k z (D.subspaceSlice V y) (certificateBoxes D g (w * k) f) := by
   have law := fun γ (u : γ ∈ D.level2 M) s x (m : x ∈ D.X) => slash_equivariance cn hZero5 hZero5 u (cm γ (roundedWeight_le_scaled hCubeMul u) s) (h.2 γ u) m
   obtain ⟨𝒞, fin, hCover, lo⟩ := hYProperty5 D M V y M0 n
   choose! C hC using fun a (m : a ∈ 𝒞) => show ∃ C : ℝ, ∀ x ∈ a.set, ‖certificateBoxes D g (w * k) f x‖ ≤ C * ‖z x‖ ^ k from
@@ -153,29 +153,29 @@ theorem binaryEquiv (cn : ProjectiveThetaImageInvariance) (guardedPhi : Entrywis
     (EntrywiseAnalyticAt.P.finite_coord_valuations_below_one cn (((canonical_heights_holds3 D M).1 γ).1 u).1 ge.1.1).1)) k)
 
 theorem exists_monic_relation_for_section (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (ignoreExtra : Z.BoundedResidueBasisDegree) (ry : Z.TameAnalyticIsRational) (ib : Z.BoundedQuotientIntegralOver) (k2 : Siegel2.F.OperatorAnticommutators) (hDistLe6 : ThetaBaseExistence) (al : ThetaAlgebraicityFromTorsion) (hLocalFinite2 : PureShimura2.F.LocalFinitenessAndTranslateLifting)
-    (c : ThetaCoordinateChange D) (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (n : D.TorsionMatrixCompatibility V y) (ir : IsIntegralZeroSet (modularFormSet D (D.level2 M)) (D.scheme_bound_of_auxiliary_inputs V y)) {j χ y₀}
-    (c1 : χ ∈ modularFormSet D (D.level2 M) j) (hyPos : y₀ ∈ D.scheme_bound_of_auxiliary_inputs V y) (c2 : χ y₀ ≠ 0) (finiteness_branch_of_auxiliary_results : ∀ x ∈ D.scheme_bound_of_auxiliary_inputs V y, χ x ≠ 0 → D.GeneralPosition2 (D.scheme_bound_of_auxiliary_inputs V y) x)
-    (h : IsBoundedModularForm2 M w k z (D.scheme_bound_of_auxiliary_inputs V y) F) : ∃ j, ∃ H ∈ modularFormSet D (D.level2 M) j, ∃ G ∈ modularFormSet D (D.level2 M) (j + w * k), (∃ x ∈ D.scheme_bound_of_auxiliary_inputs V y, H x ≠ 0) ∧
-      ∃ P : Polynomial (MvPolynomial (Fin r) ℂ), P.Monic ∧ ∀ x ∈ D.scheme_bound_of_auxiliary_inputs V y, H x ≠ 0 → G x = F x * H x ∧
+    (c : ThetaCoordinateChange D) (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (n : D.TorsionMatrixCompatibility V y) (ir : IsIntegralZeroSet (modularFormSet D (D.level2 M)) (D.subspaceSlice V y)) {j χ y₀}
+    (c1 : χ ∈ modularFormSet D (D.level2 M) j) (hyPos : y₀ ∈ D.subspaceSlice V y) (c2 : χ y₀ ≠ 0) (finiteness_branch_of_auxiliary_results : ∀ x ∈ D.subspaceSlice V y, χ x ≠ 0 → D.GeneralPosition2 (D.subspaceSlice V y) x)
+    (h : IsBoundedModularForm2 M w k z (D.subspaceSlice V y) F) : ∃ j, ∃ H ∈ modularFormSet D (D.level2 M) j, ∃ G ∈ modularFormSet D (D.level2 M) (j + w * k), (∃ x ∈ D.subspaceSlice V y, H x ≠ 0) ∧
+      ∃ P : Polynomial (MvPolynomial (Fin r) ℂ), P.Monic ∧ ∀ x ∈ D.subspaceSlice V y, H x ≠ 0 → G x = F x * H x ∧
         ∀ t : ℂ, P.eval₂ (eval (t • z x)) (t ^ k * F x) = 0 := by
   obtain ⟨_, θ, 𝒯, b⟩ := hDistLe6 D M M0 hCubeMul
   obtain ⟨K, G⟩ := exists_graded_framework b
   obtain ⟨K, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero G.hFinMod.2.1.ne'
   obtain ⟨-, -, -, -, hPeriodModel⟩ := hFinMod D c
   obtain ⟨hF, law, C, C0, hCBound⟩ := h
-  have hBoundedX : D.scheme_bound_of_auxiliary_inputs V y ⊆ D.X := fun _ a => a.1
+  have hBoundedX : D.subspaceSlice V y ⊆ D.X := fun _ a => a.1
   have lc := fun x => compare_of_coordinate_dependence (x := x) hLocalFinite2 n
   have hAlData := (al D M _ θ 𝒯 M0 hCubeMul b V y n).1
-  generalize D.scheme_bound_of_auxiliary_inputs V y = B at *
+  generalize D.subspaceSlice V y = B at *
   have finite_coord_valuations_below_one : ∀ i, (z · i) ∈ modularFormSet D (D.level2 M) w := fun i => weighted_sections_antitone (roundedWeight_le_scaled hCubeMul) (E.coordForm i)
   have hModel := G.hFinMod.2.2
   obtain ⟨c₀, n0⟩ := Function.ne_iff.1 (b.model.ne _ (hBoundedX hyPos))
   obtain ⟨i₀, n1⟩ := Function.ne_iff.1 (ne_zero_of_mem2 E (hBoundedX hyPos))
   obtain ⟨T, hT, hTProp⟩ := b.model.ratIndicator _ (hBoundedX hyPos)
   obtain ⟨⟨pr, hz, -⟩, k2⟩ := ((k2 _ _ _ θ 𝒯 b.model).2 c₀).imp (fun a => a _ hAlData ⟨y₀, mem_orbit_self2 hyPos, n0⟩) fun a =>
-    (a (hSegment θ c₀ (relfinrank_bounds_of_orbit_card (D.level2 M) B)) (vanishingIdeal_anti_mono (Set.image_mono fun x m => ⟨(closed_iff.1 hAlData.1).1 m.1, m.2⟩))).1
+    (a (hSegment θ c₀ (orbitSet (D.level2 M) B)) (vanishingIdeal_anti_mono (Set.image_mono fun x m => ⟨(closed_iff.1 hAlData.1).1 m.1, m.2⟩))).1
   rw [hz] at k2
-  have hZeroLocusMem : ∀ x ∈ B, θ x c₀ ≠ 0 → embed2 θ c₀ x ∈ zeroLocus ℂ (hSegment θ c₀ (relfinrank_bounds_of_orbit_card (D.level2 M) B)) := fun x m a p q =>
+  have hZeroLocusMem : ∀ x ∈ B, θ x c₀ ≠ 0 → embed2 θ c₀ x ∈ zeroLocus ℂ (hSegment θ c₀ (orbitSet (D.level2 M) B)) := fun x m a p q =>
     q _ ⟨x, ⟨mem_orbit_self2 m, a⟩, rfl⟩
   have toP : ∀ j, ∀ f ∈ modularFormSet D (D.level2 M) ((K + 1) * j), ∃ p : MvPolynomial _ ℂ, p.IsHomogeneous j ∧
       ∀ x ∈ D.X, eval (embed2 θ c₀ x) p = (θ x c₀)⁻¹ ^ j * f x := fun j f a =>
@@ -185,7 +185,7 @@ theorem exists_monic_relation_for_section (hFinMod : FunctionalTranscendence.Def
   obtain ⟨l, hl⟩ : ∃ l : Vec2 D.n ℝ → ℂ, ∀ x, l x = (θ x c₀)⁻¹ ^ w * z x i₀ ^ K := ⟨_, fun _ => rfl⟩
   replace a2 : ∀ x ∈ D.X, (fun i => eval (embed2 θ c₀ x) (A i)) = l x • z x := fun x m => funext fun i => by
     rw [a2 i x m, ← mul_assoc, ← hl]; rfl
-  have hEvalNonzero : ∀ u ∈ zeroLocus ℂ (hSegment θ c₀ (relfinrank_bounds_of_orbit_card (D.level2 M) B)), eval u (p * ∏ i ∈ T, MvPolynomial.X i) ≠ 0 →
+  have hEvalNonzero : ∀ u ∈ zeroLocus ℂ (hSegment θ c₀ (orbitSet (D.level2 M) B)), eval u (p * ∏ i ∈ T, MvPolynomial.X i) ≠ 0 →
       ∃ x, D.GeneralPosition2 B x ∧ θ x c₀ ≠ 0 ∧ embed2 θ c₀ x = u := fun u m a => by
     simp only [map_mul, map_prod, eval_X, mul_ne_zero_iff] at a
     obtain ⟨_, ⟨γ, v, x, s, rfl⟩, e, rfl⟩ := k2 u m ⟨T, hT, a.2⟩
@@ -287,7 +287,7 @@ theorem trace_mul_neg (cn : ProjectiveThetaImageInvariance) (ch : FunctionalTran
   have hZero5 : hasFamilySizeWithAdvice D (NormedSpace.exp (ad D.L ℝ Y)) := L.exp_ad_preserves_domain D Y
   have fx : ∀ v ∈ project2 V, NormedSpace.exp (ad D.L ℝ Y) *ᵥ v = v := fun v b => by
     rw [(N.MatrixExponential.exp_properties.1 _ _).1 0 v ((z0 Y hYMem v b).trans (zero_smul ℝ v).symm), Real.exp_zero, one_smul]
-  have cm : ∀ γ ∈ D.level2 3, act2 γ '' D.scheme_bound_of_auxiliary_inputs V y₁ = D.scheme_bound_of_auxiliary_inputs V y₁ →
+  have cm : ∀ γ ∈ D.level2 3, act2 γ '' D.subspaceSlice V y₁ = D.subspaceSlice V y₁ →
       NormedSpace.exp (ad D.L ℝ Y) * hgZero2 ℝ γ = hgZero2 ℝ γ * NormedSpace.exp (ad D.L ℝ Y) := fun γ u s => by
     obtain ⟨V₀, le, t, e⟩ := (hBranchExists2 D V y₁).1 n1
     have a := L.cast_matrix_intertwines_ad (((canonical_heights_holds3 D 3).1 γ).1 u).1 Y
@@ -307,14 +307,14 @@ theorem trace_mul_neg (cn : ProjectiveThetaImageInvariance) (ch : FunctionalTran
   have binaryEquiv := fun i => binaryEquiv cn guardedPhi hYProperty5 hFamilyProp3 c E M0 hCubeMul n1 hZero5 fx cm (hf i)
   choose j H h1 G h2 h3 P h4 h5 using fun i => exists_monic_relation_for_section hFinMod ignoreExtra ry ib k2 hDistLe6 al hLocalFinite2 c E M0 hCubeMul n1 hInterior (weighted_sections_antitone (roundedWeight_le_scaled hCubeMul) c1) hyPos finiteness_branch_of_auxiliary_results hRest (binaryEquiv i)
   have hH := abelianProd (inducedMap D _) Finset.univ fun i _ => h1 i
-  have H0 : ∀ s : Finset _, ¬ ∀ x ∈ D.scheme_bound_of_auxiliary_inputs V y₁, ∏ i ∈ s, H i x = 0 := fun s => by
+  have H0 : ∀ s : Finset _, ¬ ∀ x ∈ D.subspaceSlice V y₁, ∏ i ∈ s, H i x = 0 := fun s => by
     induction s using Finset.induction_on with
     | empty => exact fun a => one_ne_zero (a y₀ hyPos)
     | insert i s b ih =>
       simp only [Finset.prod_insert b]
       exact fun a => (hInterior.2 _ _ _ (h1 i) _ (abelianProd (inducedMap D _) s fun i _ => h1 i) a).elim
         (fun a => (h3 i).elim fun x q => q.2 (a x q.1)) ih
-  have e1 : ∀ i, ∀ x ∈ D.scheme_bound_of_auxiliary_inputs V y₁, ∏ i, H i x ≠ 0 → G i x * ∏ l ∈ Finset.univ.erase i, H l x =
+  have e1 : ∀ i, ∀ x ∈ D.subspaceSlice V y₁, ∏ i, H i x ≠ 0 → G i x * ∏ l ∈ Finset.univ.erase i, H l x =
       certificateBoxes D g (w * k) (f i) x * ∏ i, H i x := fun i x q a => by
     rw [(h5 i x q (Finset.prod_ne_zero_iff.1 a i (Finset.mem_univ _))).1, mul_assoc,
       Finset.mul_prod_erase _ (fun l => H l x) (Finset.mem_univ i)]
@@ -339,4 +339,4 @@ theorem trace_mul_neg (cn : ProjectiveThetaImageInvariance) (ch : FunctionalTran
   simp only [Pi.smul_apply, smul_eq_mul, certificateBoxes, hMulInv, mul_div_assoc', ← Finset.sum_div] at this
   exact (div_eq_zero_iff.1 this).resolve_right (pow_ne_zero _ (spliceComm cn hZero5 hQMem18).1)
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

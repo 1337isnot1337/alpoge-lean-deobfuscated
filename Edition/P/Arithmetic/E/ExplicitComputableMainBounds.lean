@@ -13,7 +13,7 @@ namespace ArithmeticCore.D
 
 def explicitMainBound : ℕ → ℕ → ℕ → ℕ := mainBoundFromLift cubicBound
 
-theorem coordinate_update_gram_bound : WeightedCurveHeightBoundFamily explicitMainBound :=
+theorem explicit_weighted_curve_height_bound : WeightedCurveHeightBoundFamily explicitMainBound :=
     mainBoundFromLift_holds explicit_lift_bound_holds
 
 theorem auxiliary_arithmetic_input : weightedCurveHeightBoundExists := exists_real_bound_of_lift explicit_lift_bound_holds

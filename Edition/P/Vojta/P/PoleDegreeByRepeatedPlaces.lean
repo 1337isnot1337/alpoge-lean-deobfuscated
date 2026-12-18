@@ -50,7 +50,7 @@ theorem pole_degree_le_iff_exists_places (f : K) (e : ℕ) : functionDegree k f 
     obtain ⟨P0⟩ : Nonempty (Place5 k K) := inferInstance
     by_cases hf : f = 0
     · exact ⟨fun _ => P0, fun P => ⟨∅, by simp, Or.inl hf⟩⟩
-    let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support
+    let s := (ValuedFunctionFields.principalDivisor k f).support
     have hs : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h => mem_support_principal_of_ord_ne_zero L hf h
     let M : Multiset (Place5 k K) := ∑ P ∈ s, Multiset.replicate (-P.order3 f).toNat P
     have hcard : Multiset.card M ≤ e := by
@@ -60,7 +60,7 @@ theorem pole_degree_le_iff_exists_places (f : K) (e : ℕ) : functionDegree k f 
         push_cast
         exact Finset.sum_congr rfl fun P _ => by simp only [max_def]; split_ifs <;> omega
       omega
-    have hCountBound : ∀ P, (-P.order3 f).toNat ≤ Multiset.count P M := by
+    have hPoleCountLeCount : ∀ P, (-P.order3 f).toNat ≤ Multiset.count P M := by
       intro P
       by_cases hP : P ∈ s
       · have hle : Multiset.replicate (-P.order3 f).toNat P ≤ M :=
@@ -85,12 +85,12 @@ theorem pole_degree_le_iff_exists_places (f : K) (e : ℕ) : functionDegree k f 
         simp only [l, ← Multiset.coe_add, Multiset.coe_toList]
         exact Multiset.le_add_right _ _
       rwa [Multiset.coe_count] at this
-    have := hCountBound P
+    have := hPoleCountLeCount P
     omega
   · rintro ⟨Q, hQ⟩
     by_cases hf : f = 0
     · rw [hf, functionDegree_zero]; exact Nat.zero_le _
-    let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support
+    let s := (ValuedFunctionFields.principalDivisor k f).support
     have hs : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h => mem_support_principal_of_ord_ne_zero L hf h
     choose A hA1 hA2 using hQ
     have h1 : (functionDegree k f : ℤ) ≤ ∑ P ∈ s, ((Finset.univ.filter fun i => Q i = P).card : ℤ) := by

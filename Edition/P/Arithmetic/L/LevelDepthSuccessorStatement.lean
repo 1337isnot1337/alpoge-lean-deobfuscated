@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the packaged statement that, under the standing parameter hypotheses, a level
-function dominated by scaled partition elements reaches the next depth, starting from a
-nondegenerate independent extension of the coordinates.
+Proves ShiftLevelLowerBound at fixed level j ≤ n under CutParameters,
+ShiftModelParameters, shift model Y, and dominated r with shift error d. An independent
+uniform pair bounds wraparound entropy error by 1 to compare r with Y using d.
 -/
 
 import P.Arithmetic.P.PreliminaryComparisonPrinciples
@@ -13,22 +13,22 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoord
 
 theorem compare_approximation_to_model : ShiftLevelLowerBound := by
   intro p _ _ W _ n j Q _ Δ l θ R t J m d Z x a Y r hN hj hS hY hr hle hlo
-  obtain ⟨P, hPairNondegenerate, hPairIndep⟩ := exists_nondegenerate_indep (ZMod (p ^ j) × ZMod (p ^ j)) hS.loc
+  obtain ⟨P, hPairNondegenerate, hPairIndep⟩ := exists_uniform_indep (ZMod (p ^ j) × ZMod (p ^ j)) hS.loc
   set A : SampleDomain → ZMod (p ^ j) := fun ω => (P ω).1
   set E : SampleDomain → ZMod (p ^ j) := fun ω => (P ω).2
   have hP : pair2 A E = P := rfl
   rw [← hP] at hPairNondegenerate hPairIndep
   refine approx_le_of_one_uniform_pair hr.eqv hY.1 hPairNondegenerate ?_
-  obtain ⟨hANondegenerate, hENondegenerate, hAEIndep⟩ := nondegenerate_pair_iff.1 hPairNondegenerate
+  obtain ⟨hANondegenerate, hENondegenerate, hAEIndep⟩ := uniform_pair_iff.1 hPairNondegenerate
   have iA : Indep A (pair2 E Z) := indep_pair_of_pair_indep hAEIndep hPairIndep
   have hEDetermined : determinedBy E (pair2 E Z) := TowerApproximation.fst_factors_through_pair _ _
   have hZDetermined : determinedBy Z (pair2 E Z) := TowerApproximation.snd_factors_through_pair _ _
   set X : SampleDomain → ZMod Q := x ∘ Z with hX
-  set shifted : SampleDomain → ZMod Q := shift2 X (lift2 E) with hWProduct
+  set shifted : SampleDomain → ZMod Q := shift2 X (lift2 E) with hShifted
   set F : W.M.F := l • partitionValue W shifted with hF
   have hShiftedDetermined : determinedBy shifted (pair2 E Z) := fun ω ω' h => by
     simp only [pair2, Prod.mk.injEq] at h
-    simp [hWProduct, hX, shift2, lift2, h.1, h.2]
+    simp [hShifted, hX, shift2, lift2, h.1, h.2]
   have fa : Invariant2 (pair2 E Z) a := hS.fix.mono hZDetermined
   have hFFixed : Invariant2 (pair2 E Z) F := fixed_smul ((partitionElement_fixedByStabilizer ((hENondegenerate.1.pair2 hS.loc).of_determined hShiftedDetermined)).mono hShiftedDetermined) l
   have hAddFFixed : Invariant2 (pair2 E Z) (a ⊞₂ F) := fixed_box fa hFFixed
@@ -40,8 +40,8 @@ theorem compare_approximation_to_model : ShiftLevelLowerBound := by
   have proj : ∀ S : SampleDomain → ZMod (p ^ j), Uniform2 S → Indep S (pair2 E Z) →
       stabilizerProj (pair2 S E) (r S ⊞₂ (a ⊞₂ F)) = r S ⊞₂ Y E := fun S uS hSIndep => by
     rw [hYE]
-    exact pair_proj_box_of_indep hSIndep hEDetermined (hr.outputNode S uS) (hr.eqv.perm_apply_eq_of_fixes_torsion uS) hAddFFixed
-  obtain ⟨-, -, -, ⟨hlog, ht, htJ⟩, hNAux⟩ := hN
+    exact pair_proj_box_of_indep hSIndep hEDetermined (hr.inFixedPolar S uS) (hr.eqv.invariant_of_uniform uS) hAddFFixed
+  obtain ⟨-, -, -, ⟨hlog, ht, htJ⟩, hEntropyBound⟩ := hN
   have hSixteenLeJ : 16 ≤ J := by nlinarith
   have hJPos : 0 < J := by linarith
   have hQ : (0 : ℝ) < Q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne Q)
@@ -62,14 +62,14 @@ theorem compare_approximation_to_model : ShiftLevelLowerBound := by
     have sub : ∀ ω, lift2 (shift2 X (lift2 E)) ω = lift2 X ω + lift2 E ω → A ω + E ω = D ω + κ (shifted ω) := fun ω hw => by
       have h2 := congrArg (Int.cast : ℤ → ZMod (p ^ j)) hw
       simp only [lift2, Int.cast_add, Int.cast_natCast, ZMod.natCast_zmod_val] at h2
-      simp only [hD, hκ, hRxDef, hWProduct, hX]
+      simp only [hD, hκ, hRxDef, hShifted, hX]
       rw [show ((shift2 (x ∘ Z) (lift2 E) ω).val : ZMod (p ^ j)) = ((x (Z ω)).val : ZMod (p ^ j)) + E ω from h2]
       ring
     refine (TowerApproximation.prob_mono (B := fun ω => lift2 (shift2 X (lift2 E)) ω ≠ lift2 X ω + lift2 E ω)
       fun ω hNotMem hw => hNotMem (sub ω hw)).trans ?_
     have iX : Indep X (lift2 E) := TowerApproximation.indep_of_determined_right (TowerApproximation.indep_of_determined_left hPairIndep.symm fun ω ω' h => by simp [hX, h])
       fun ω ω' h => by simp [pair2, lift2] at h ⊢; rw [h.2]
-    refine (shift_wraparound_prob_le hS.exists_uniform_multiplier_of_lifts iX (m := m) fun ω => (TowerApproximation.abs_integerLift_le_modulus E ω).trans ?_).trans ?_
+    refine (shift_wraparound_prob_le hS.uniform iX (m := m) fun ω => (TowerApproximation.abs_integerLift_le_modulus E ω).trans ?_).trans ?_
     · push_cast; linarith [hS.size.1]
     · rw [div_le_iff₀ hQ]
       have e : J⁻¹ ^ 5 * J ^ 5 = 1 := by rw [← mul_pow, inv_mul_cancel₀ hJPos.ne', one_pow]
@@ -87,16 +87,16 @@ theorem compare_approximation_to_model : ShiftLevelLowerBound := by
       gcongr
     have hLNonneg : (0 : ℝ) ≤ l := l.coe_nonneg
     nlinarith [Real.sqrt_nonneg (Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J)]
-  have hRD := hr.outputNode D uD
+  have hRD := hr.inFixedPolar D uD
   have c2 : r (fun ω => D ω + κ (shifted ω)) ⊞₂ (a ⊞₂ F) = (r D ⊞₂ a) ⊞₂ F := by
     calc r (fun ω => D ω + κ (shifted ω)) ⊞₂ (a ⊞₂ F) = r (fun ω => D ω + κ (shifted ω)) ⊞₂ (F ⊞₂ a) := by rw [box_comm a F]
       _ = (r (fun ω => D ω + κ (shifted ω)) ⊞₂ F) ⊞₂ a :=
-          (dist_box_and_assoc_of_indep hShiftDIndep (hr.outputNode _ hShiftDNondegenerate) (hr.eqv.perm_apply_eq_of_fixes_torsion hShiftDNondegenerate) hFFixed fa).2
+          (dist_box_and_assoc_of_indep hShiftDIndep (hr.inFixedPolar _ hShiftDNondegenerate) (hr.eqv.invariant_of_uniform hShiftDNondegenerate) hFFixed fa).2
       _ = (r D ⊞₂ F) ⊞₂ a := by rw [hF, shift_eq_of_le_partition hr.eqv hle uD (TowerApproximation.indep_of_determined_right hDIndep hShiftedDetermined)             κ]
-      _ = r D ⊞₂ (a ⊞₂ F) := by rw [← (dist_box_and_assoc_of_indep hDIndep hRD (hr.eqv.perm_apply_eq_of_fixes_torsion uD) hFFixed fa).2, box_comm F a]
-      _ = (r D ⊞₂ a) ⊞₂ F := (dist_box_and_assoc_of_indep hDIndep hRD (hr.eqv.perm_apply_eq_of_fixes_torsion uD) fa hFFixed).2
+      _ = r D ⊞₂ (a ⊞₂ F) := by rw [← (dist_box_and_assoc_of_indep hDIndep hRD (hr.eqv.invariant_of_uniform uD) hFFixed fa).2, box_comm F a]
+      _ = (r D ⊞₂ a) ⊞₂ F := (dist_box_and_assoc_of_indep hDIndep hRD (hr.eqv.invariant_of_uniform uD) fa hFFixed).2
   have hDistLeD : dist ((r D ⊞₂ a) ⊞₂ F) (r A ⊞₂ (a ⊞₂ F)) ≤ d := by
-    rw [(dist_box_and_assoc_of_indep iA (hr.outputNode A hANondegenerate) (hr.eqv.perm_apply_eq_of_fixes_torsion hANondegenerate) fa hFFixed).2]
+    rw [(dist_box_and_assoc_of_indep iA (hr.inFixedPolar A hANondegenerate) (hr.eqv.invariant_of_uniform hANondegenerate) fa hFFixed).2]
     refine (dist_box_le_left _ _ _).trans ?_
     have back : (fun ω => D ω + ((x (Z ω)).val : ZMod (p ^ j))) = A := funext fun ω => by simp [hD, hRxDef]
     have := hlo D uD (TowerApproximation.indep_of_determined_right hDIndep hZDetermined)

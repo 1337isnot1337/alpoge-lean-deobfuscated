@@ -13,10 +13,10 @@ open MatrixGroup.AuxiliaryBounds (iota_injective eq_of_agree_on_eigenvectors ext
 theorem alpha_vanishes_on_grade_two (a1 : FirstAuxIndex) (normExponent : transferAcrossDomain) (norm2 : H.GaloisEquivThetaRatios) (exceptionRateNNReal : FrobeniusNorm.ModularFormStatement) : SecondAuxIndex := fun D C T o m is => by
   classical
   obtain ⟨ζ, hZetaAlg2, positivePowerValues_transport⟩ := is.positivePowerValues_transport
-  obtain ⟨ζ', hZetaAuxAlg, hZetaAuxSpec⟩ : ∃ ζ' : ℂ, IsAlgebraic ℚ ζ' ∧ ((∀ i, D.hFLe3 3 T.k fun y => C.θ 3 y i) → ∀ σ x x' x'' u u'' α β, σ ζ' = ζ' →
+  obtain ⟨ζ', hZetaAuxAlg, hZetaAuxSpec⟩ : ∃ ζ' : ℂ, IsAlgebraic ℚ ζ' ∧ ((∀ i, D.IsAutomorphicForm 3 T.k fun y => C.θ 3 y i) → ∀ σ x x' x'' u u'' α β, σ ζ' = ζ' →
       D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → C.GaloisCompatibleData σ x x' u → C.GaloisCompatibleData σ (translateWitt α x) x'' u'' → IsRationallyIntertwined u u'' α β → ∀ i j,
-        σ (C.θ 3 (translateWitt α x) i / (D.idx5 (criterion_of_coordinate_denominators α) x ^ T.k * C.θ 3 x j)) = C.θ 3 (translateWitt β x') i / (D.idx5 (criterion_of_coordinate_denominators β) x' ^ T.k * C.θ 3 x' j)) := by
-    by_cases h : ∀ i, D.hFLe3 3 T.k fun y => C.θ 3 y i
+        σ (C.θ 3 (translateWitt α x) i / (D.idx5 (ratMatrixToComplex α) x ^ T.k * C.θ 3 x j)) = C.θ 3 (translateWitt β x') i / (D.idx5 (ratMatrixToComplex β) x' ^ T.k * C.θ 3 x' j)) := by
+    by_cases h : ∀ i, D.IsAutomorphicForm 3 T.k fun y => C.θ 3 y i
     · exact (norm2 D C T.k h).imp fun _ p => ⟨p.1, fun _ => p.2⟩
     · exact ⟨0, isAlgebraic_zero, fun p => (h p).elim⟩
   refine ⟨.adjoin ℚ {ζ, ζ', C.ζ 3}, IntermediateField.finiteDimensional_adjoin (by
@@ -39,7 +39,7 @@ theorem alpha_vanishes_on_grade_two (a1 : FirstAuxIndex) (normExponent : transfe
   have hFixGenerators : ∀ c ∈ ({ζ, ζ', C.ζ 3} : Set ℂ), σ c = c := fun c p => fx c (le (IntermediateField.subset_adjoin _ _ p))
   obtain ⟨Φ, scaleChain, hPhiSpec, mv⟩ := positivePowerValues_transport σ _ _ u (hFixGenerators _ (.inl rfl)) m₀ (C.wf _ _ _ _ m₀).2.2.1
   obtain ⟨Ψ, hΨ⟩ := lift (W := W) (ψ := ψ) scaleChain.2.1
-  have hPsiCompat : ∀ {M a}, FrobeniusData M → a ∈ W.logT M → W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := powAct hInput m₀ scaleChain.2.1 mv hΨ
+  have hPsiCompat : ∀ {M a}, IsPositiveMultipleOfThree M → a ∈ W.logT M → W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := powAct hInput m₀ scaleChain.2.1 mv hΨ
   have hFiniteExtension : ∀ (a b : W.F) (S : Finset W.F) (L : ℕ), 0 < L → (∀ x x' v, (∀ c ∈ S, ∃ z, W.consistentBlockSum x c z) → C.GaloisCompatibleData σ x x' v →
       sameValueAt L (v L) (u L) → ∃ z, W.consistentBlockSum x' (Ψ a) z ∧ W.consistentBlockSum x' b z) → Ψ a = b := fun a b S L p h => by
     obtain ⟨M, l, q⟩ := hValSpec (a - Ψ.symm b)

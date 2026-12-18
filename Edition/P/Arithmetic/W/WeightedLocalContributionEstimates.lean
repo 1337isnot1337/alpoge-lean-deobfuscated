@@ -15,8 +15,8 @@ private theorem cast_sub_le_cast_nat_sub (a b : ℕ) : (a : ℝ) - b ≤ ((a - b
   exact_mod_cast le_tsub_add
 
 private theorem auxiliary_exponent_bounds {r : ℕ} (f : RelationIndex3 r) (s l m : ℕ) :
-    (baseMultiplicity m : ℝ) * (((f.e : ℝ) - 1) * l - s * f.e) - (f.e + (m + 1)) ≤ f.auxiliary_structure_of_components s l m ∧
-      (f.auxiliary_structure_of_components s l m : ℝ) ≤ baseMultiplicity m * (f.e * l) := by
+    (baseMultiplicity m : ℝ) * (((f.e : ℝ) - 1) * l - s * f.e) - (f.e + (m + 1)) ≤ f.multiplicityExponent s l m ∧
+      (f.multiplicityExponent s l m : ℝ) ≤ baseMultiplicity m * (f.e * l) := by
   constructor
   · have h₁ := cast_sub_le_cast_nat_sub (baseMultiplicity m * ((f.e - 1) * l - s * f.e)) (f.e + m + 1)
     have h₂ := cast_sub_le_cast_nat_sub ((f.e - 1) * l) (s * f.e)
@@ -25,7 +25,7 @@ private theorem auxiliary_exponent_bounds {r : ℕ} (f : RelationIndex3 r) (s l 
     rw [Nat.cast_mul, Nat.cast_mul] at h₂
     rw [Nat.cast_one] at h₃
     have h₄ := mul_le_mul_of_nonneg_left ((sub_le_sub_right h₃ ((s : ℝ) * f.e)).trans h₂) (Nat.cast_nonneg (α := ℝ) (baseMultiplicity m))
-    unfold RelationIndex3.auxiliary_structure_of_components
+    unfold RelationIndex3.multiplicityExponent
     linarith
   · exact_mod_cast (Nat.sub_le _ _).trans
       (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans (Nat.mul_le_mul_right _ (Nat.sub_le _ _))))
@@ -136,8 +136,8 @@ theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S
     (lower : d * (3 * h - 20) ≤ ∑ v ∈ S₀, o v * μ v + ∑ v, mult v * hLogDiffLe v)
     (upper : ∑ v ∈ S₀, o v * μ v + ∑ v, mult v * hLogDiffLe v ≤ d * (3 * (h + ν)))
     (hMassSum2 : ∑ v ∈ S₀, μ v ≤ d * N) (hWeightedSum9 : ∑ v ∈ S₀, δ v * μ v ≤ d * L) (hL : 4 * L ≤ ν) (hν : (clippedFloor t : ℝ) ≤ ν)
-    (size : ratio_const_of_sq_eq t * ν ≤ h) (hN : N ≤ (1 - 1 / (t + 1)) * h) :
-    let g : RelationIndex3 (clippedFloor t) → ℕ := fun f => f.auxiliary_structure_of_components (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t))
+    (size : heightBoundFactor t * ν ≤ h) (hN : N ≤ (1 - 1 / (t + 1)) * h) :
+    let g : RelationIndex3 (clippedFloor t) → ℕ := fun f => f.multiplicityExponent (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t))
     let C : ℕ := depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t))
     let V : Q → ℝ := fun v => g (j v, none) * hLogDiffLe v / clippedFloor t - 2 * clippedFloor t * C
     ∑ v ∈ S, ((g (cls v) * y v : ℕ) : ℝ) * μ v + ∑ v, mult v * |V v| ≤ d * ((certificateWeightBound t : ℝ) ^ 3 * (h + ν)) ∧
@@ -165,7 +165,7 @@ theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S
       Nat.cast_mul, hD, hn]
     push_cast; ring
   have hk : 20 * (clippedFloor t : ℝ) ^ 2 * C ≤ certificateWeightBound t := by exact_mod_cast Nat.le_add_right _ _
-  have hOrderCast : (ratio_const_of_sq_eq t : ℝ) = clippedFloor t * (clippedFloor t ^ 2 + n) := by rw [ratio_const_of_sq_eq, order, hn]; push_cast; ring
+  have hOrderCast : (heightBoundFactor t : ℝ) = clippedFloor t * (clippedFloor t ^ 2 + n) := by rw [heightBoundFactor, order, hn]; push_cast; ring
   have hg : ∀ f, T * (((f.e : ℝ) - 1) * certificateLevel t - 61 * f.e) - (f.e + n) ≤ g f ∧ (g f : ℝ) ≤ T * (f.e * certificateLevel t) :=
     fun f => by rw [hT, hn, ← hs]; exact auxiliary_exponent_bounds f _ _ _
   have hg' : ∀ v, T * (((clippedFloor t : ℝ) - 1) * certificateLevel t - 61 * clippedFloor t) - (clippedFloor t + n) ≤ g (j v, none) ∧

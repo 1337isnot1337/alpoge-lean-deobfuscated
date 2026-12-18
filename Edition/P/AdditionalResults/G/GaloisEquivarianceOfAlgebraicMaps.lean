@@ -26,7 +26,7 @@ noncomputable def hat (A : AbelianVariety3 K) (g : absoluteGaloisGroup K) :
 
 noncomputable def pointToPullback (P : GeometricPoint2 A) :
     Spec (.of AlgNumbers) ⟶ pullback A.X.hom (specMap2 (algebraMap K AlgNumbers)) :=
-  pullback.lift P.exists_morphism_of_point_map (𝟙 _) ((PointMorphisms.point_comp_structure_map P).trans (Category.id_comp _).symm)
+  pullback.lift P.schemeHom (𝟙 _) ((PointMorphisms.point_comp_structure_map P).trans (Category.id_comp _).symm)
 
 theorem basePoint_smul_comp_hat (g : absoluteGaloisGroup K) (P : GeometricPoint2 A) :
     pointToPullback (g • P) ≫ hat A g = specMap2 (g.1 : AlgNumbers →+* AlgNumbers) ≫ pointToPullback P := by
@@ -91,7 +91,7 @@ theorem exists_galois_equivariant_generic_point (A : AbelianVariety3 K) : ∃ (�
     (σ : absoluteGaloisGroup K → Ω →+* Ω), (∀ g, specMap2 (σ g) ≫ η = η ≫ hat A g) ∧
       ∀ x : Ω, ∃ S : Finset AlgNumbers, ∀ g : absoluteGaloisGroup K, (∀ z ∈ S, g.1 z = z) → σ g x = x := by
   classical
-  obtain ⟨R, j, _, a, b, -, hb, -⟩ := exists_affine_chart_finiteType A (0 : GeometricPoint2 A).exists_morphism_of_point_map
+  obtain ⟨R, j, _, a, b, -, hb, -⟩ := exists_affine_chart_finiteType A (0 : GeometricPoint2 A).schemeHom
   let _ : Algebra K R := b.hom.toAlgebra
   have := isIntegral_baseChange A
   have : Nontrivial (R ⊗[K] AlgNumbers) := by
@@ -171,7 +171,7 @@ theorem exists_finset_galois_equivariant {φ : GeometricPoint2 A →+ GeometricP
   have := isIntegral_baseChange A
   have e2 : hat A g ≫ f = f := ext_of_isDominant_of_isSeparated B.X.hom valuation_condition_algebraic_iff η (by
     rw [← reassoc_of% h1 g, ← ha, ← Category.assoc, ← Spec.map_comp, e1])
-  show _ = specMap2 (g.1 : AlgNumbers →+* AlgNumbers) ≫ (φ P).exists_morphism_of_point_map
+  show _ = specMap2 (g.1 : AlgNumbers →+* AlgNumbers) ≫ (φ P).schemeHom
   rw [h P (pointToPullback P) (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _),
     h _ (pointToPullback (g • P)) (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _), ← Category.assoc,
     ← basePoint_smul_comp_hat, Category.assoc, e2]

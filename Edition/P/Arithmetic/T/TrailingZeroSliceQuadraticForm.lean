@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that when the weight-two edge polynomial has trailing degree zero, f equals c·y² +
-y·b(x) + g(x), then a translation y ↦ y + d(x) yields the quadratic normal form.
+At a positive slope with maximal weight two, trailing degree zero of the edge polynomial gives f
+= cy² + yb(x) + g(x) with c ≠ 0. Translate y by a polynomial in x to reach quadratic normal form.
 -/
 
 module

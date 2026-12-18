@@ -1,6 +1,6 @@
 /- Reading edition
-Transfers approximation bounds through bounded integer multipliers, coordinate renaming,
-tensoring with bounded integral arrays and regrouping indices through a map.
+Transfers SignedDyadicApprox via bounded integer multipliers, renamings, bounded
+integral tensor2 and push, and derives BoundedExpansion from a diagonalIndicator factor.
 -/
 
 module
@@ -100,7 +100,7 @@ protected theorem SignedDyadicApprox.push [Nonempty V] [Fintype V'] [DecidableEq
     (by simp [push]) fun A => by simpa using exists_push_sign_contraction f A T
   rwa [mul_one] at this
 
-theorem SignedDyadicApprox.transfer_tensor_factor [Nonempty V] {A : Type} [Fintype A] [DecidableEq A] {H : ℝ}
+theorem SignedDyadicApprox.toBoundedExpansion_of_tensor_diagonal [Nonempty V] {A : Type} [Fintype A] [DecidableEq A] {H : ℝ}
     (h : SignedDyadicApprox θ acc J S (tensor2 (diagonalIndicator (A := A) univ) T)) (hH : 1 ≤ H) (hT : ∑ y, |(T y : ℝ)| ≤ H) :
     BoundedExpansion θ acc (J * Fintype.card A) H S T := by
   obtain ⟨B, e, W, h⟩ := h

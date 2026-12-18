@@ -74,15 +74,15 @@ def HasPrimitiveChart [Fintype σ] [Fintype ι] (u : σ → B) (b : ι → B) (C
   adjoin (adjoin F (range u)) {θ} = ⊤ ∧ φ ≠ 0 ∧ ∀ O, Over F O → O.valuation φ * ht b O ≤ ht u O ^ C ∧ ((∀ i, u i ∈ O) → O.valuation (MvPolynomial.aeval u p) = 1 → IsEtaleGenerator O θ χ)
 theorem height_conductor_bound_of_product {Λ P Q : Type} [Algebra F L] [Fintype σ] [DecidableEq σ] [Fintype Λ] [Fintype Q] {D : σ → Derivation F L L} {O : ValuationSubring L} (o : Over F O) {m c C : ℕ}
     (α : Λ ⊕ Fin (c * C + c) → B →ₐ[F] L) (ρ : P → B) (x : Q → L) {f v : Λ ⊕ Fin (c * C + c) → L} (v0 : ∀ l, v l ≠ 0) (h2 : ∀ l, ∃ f' ∈ Submodule.span F (range ρ) ^ C, α l f' = f l * v l)
-    {G : L} {h : O.ValueGroup} (g1 : FieldInequalityAt D O m G (h ^ c)) (g2 : ∀ q, FieldInequalityAt D O m (G * x q) (h ^ c)) (hProdBound12 : ∀ π : _ → P, FieldInequalityAt D O m (G * ∏ l, α l (ρ (π l))) (h ^ c))
-    (hb : ∀ l, h ≤ O.valuation (v (.inr l))) : FieldInequalityAt D O (C * m + m) (G ^ C * (∏ l, f l) * G) (ht x O * ∏ l, O.valuation (v (.inl l)))⁻¹ := by
+    {G : L} {h : O.ValueGroup} (g1 : HasLogJacobianValuationBound D O m G (h ^ c)) (g2 : ∀ q, HasLogJacobianValuationBound D O m (G * x q) (h ^ c)) (hProdBound12 : ∀ π : _ → P, HasLogJacobianValuationBound D O m (G * ∏ l, α l (ρ (π l))) (h ^ c))
+    (hb : ∀ l, h ≤ O.valuation (v (.inr l))) : HasLogJacobianValuationBound D O (C * m + m) (G ^ C * (∏ l, f l) * G) (ht x O * ∏ l, O.valuation (v (.inl l)))⁻¹ := by
   obtain ⟨u, hu, u0, huSpec⟩ := exists_mem_valuation_eq_height x O
-  have h1 : FieldInequalityAt D O m (G * u) (h ^ c) := by
+  have h1 : HasLogJacobianValuationBound D O m (G * u) (h ^ c) := by
     rcases hu with e | ⟨π, e⟩
     · rw [e, mul_one]; exact g1
     · rw [← e]; exact g2 π
   choose f' hf' hFactorEq17 using h2
-  have h3 : FieldInequalityAt D O (C * m) (G ^ C * ∏ l, α l (f' l)) ((h ^ c) ^ C) := pow_le_boundedSubmodule (o := o) le_rfl C (pow_mul_prod_mem_pow α ρ G (boundedSubmodule2 D m (h ^ c) F o) hProdBound12 C f' hf')
+  have h3 : HasLogJacobianValuationBound D O (C * m) (G ^ C * ∏ l, α l (f' l)) ((h ^ c) ^ C) := pow_le_boundedSubmodule (o := o) le_rfl C (pow_mul_prod_mem_pow α ρ G (boundedSubmodule2 D m (h ^ c) F o) hProdBound12 C f' hf')
   have h4 := (h3.mul h1).smul (g' := (u * ∏ l, v l)⁻¹) (γ' := (ht x O * ∏ l, O.valuation (v (.inl l)))⁻¹) (by
     rw [map_inv₀, map_mul, map_prod, huSpec, Fintype.prod_sum_type, ← pow_mul, ← pow_add]
     refine inv_mul_le_inv_of_le ?_ (Finset.prod_ne_zero_iff.2 fun l _ => (map_ne_zero _).2 (v0 _))
@@ -116,7 +116,7 @@ theorem reduction_main (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightB
     {m l s C : ℕ} (c : ℕ) (hm : 0 < m) (b : Fin l → Ω) (hs : 4 ≤ s) (j : Fin s × Fin r → R →ₐ[Ω] B) (pj : IsIndependentCompositum j) (al : Algebra.IsAlgebraic (Φ F ψ j) B) {u : σ₀ → B}
     (hu : ∀ i, ∃ π : Equiv.Perm _, commutator3 ψ (j ∘ π) / commutator3 ψ j = u i) (hSpanCert : HasPrimitiveChart F u (algebraMap Ω B ∘ b) C) :
     ForAllIndependentEmbeddings F Ω R (((Fin ((C + 1) * m + m) ⊕ Fin (c * (C + 1) + c)) × Fin s) × Fin r) fun L _ _ _ _ ι => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → L) (D : σ → Derivation F L L)
-      (g : Ω), g ≠ 0 → hFLe3 z D → (∀ π : Equiv.Perm _, TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) (g • commutator3 ψ (ι ∘ π))) → GeneralType2 F (Φ F ψ ι) ∧ Algebra.IsAlgebraic (Φ F ψ ι) L := by
+      (g : Ω), g ≠ 0 → TranscendenceBasisWithDualDerivations z D → (∀ π : Equiv.Perm _, TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) (g • commutator3 ψ (ι ∘ π))) → GeneralType2 F (Φ F ψ ι) ∧ Algebra.IsAlgebraic (Φ F ψ ι) L := by
   intro L _ _ _ _ ι hFix8 σ _ _ z D g hGSpec22 hDSpec hg
   obtain ⟨hCBound19, -⟩ := hC F Ω R hFinGen3 ge r ψ bi _ B j pj
   obtain ⟨p, θ, φ, χ, hfNe34, dp, hPhiSpec2, hPhiNe11, hSpanCert⟩ := hSpanCert
@@ -148,10 +148,10 @@ theorem reduction_main (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightB
     refine (hSpanCert O o).2 (fun i => h (some i)) (le_antisymm ((O.valuation_le_one_iff _).2 (MvPolynomial.eval₂_mem (fun _ _ => o _) fun i => h (some i))) ?_)
     have := (O.valuation_le_one_iff _).2 (h none)
     rwa [Option.elim, map_inv₀, inv_le_one₀ (O.valuation.pos_iff.2 hfNe34)] at this
-  have h0 : ∀ π : Equiv.Perm _, FieldInequalityAt D O m (g • commutator3 ψ ι * (commutator3 ψ (ι ∘ π) / commutator3 ψ ι)) (ht (algebraMap Ω L ∘ b) O ^ c) := fun π => by
+  have h0 : ∀ π : Equiv.Perm _, HasLogJacobianValuationBound D O m (g • commutator3 ψ ι * (commutator3 ψ (ι ∘ π) / commutator3 ψ ι)) (ht (algebraMap Ω L ∘ b) O ^ c) := fun π => by
     rw [smul_mul_assoc, mul_div_cancel₀ _ hFix]
     exact hg π O o
-  have h3 : FieldInequalityAt D O m (g • commutator3 ψ ι) (ht (algebraMap Ω L ∘ b) O ^ c) := by
+  have h3 : HasLogJacobianValuationBound D O m (g • commutator3 ψ ι) (ht (algebraMap Ω L ∘ b) O ^ c) := by
     have := hg 1 O o
     rwa [Equiv.Perm.coe_one, Function.comp_id] at this
   have q := fun l => one2 h1 h2 hfNe34 (aeval_mem_pow_of_totalDegree_le h1 h2 dp) hPhiNe11 (α l) (w := algebraMap _ L ∘ fun a => β l (w a)) (hBetaEq l) (b' := algebraMap Ω L ∘ b) (fun i => cα l (b i)) (hSpanCert _ (hOverComap l o.2)).1
@@ -160,12 +160,12 @@ theorem reduction_main (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightB
   simp only [← v2]
   exact height_conductor_bound_of_product o.2 α _ (algebraMap _ L ∘ x) (v := Sum.elim v v') (Sum.forall.2 ⟨v0, w0⟩) (Sum.forall.2 ⟨v1, hWidthBound⟩) h3
     (fun π => by rw [Function.comp_apply, hx]; exact h0 π) (fun π => by rw [prod_map_monoElt_ratio α hα π]; exact h0 _) two_mul_dist_le_of_geodesics
-theorem fin (hF : AnalyticFrameCoordinates) (hR : BoundedSeminormKernelGenerators) (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightBounds) (hN : generalTypePureTranscendentalDescent) (hC : ProductEmbeddingStructure) {k Ω R τ κ : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R]
+theorem fin (hF : DualDerivationsAndJacobianChange) (hR : BoundedSeminormKernelGenerators) (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightBounds) (hN : generalTypePureTranscendentalDescent) (hC : ProductEmbeddingStructure) {k Ω R τ κ : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R]
     [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] {t : τ → Ω} {y : κ → R} (hFinGenBase : FinitelyGeneratedExtension k Ω) (tb : IsTranscendenceBasis k t) (hFinGen3 : FinitelyGeneratedExtension Ω R) (ty : IsTranscendenceBasis Ω y) (ge : FinitenessOverClosure Ω R)
     {m c r l N₀ : ℕ} (hm : 0 < m) {b : Fin l → Ω} (hRangeSub8 : range b ⊆ range t) {ψ : Fin r → R} (bi : RatioGeneratingBasis Ω ψ)
     (hb : ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ∃ g ≠ (0 : Ω), ForAllIndependentEmbeddings k Ω R (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m c b (g • commutator3 ψ ι)) (h4 : 4 ≤ N₀) (C : ℕ → ℕ)
     (hB : ∀ N ≥ N₀, ∀ (A : Set τ) [Fintype ↥Aᶜ] (F : IntermediateField k Ω), F = adjoin k (t '' A) → ForAllIndependentEmbeddings F Ω R (Fin N × Fin r) fun B _ _ _ _ j => let z := Z (fun i : ↥Aᶜ => t i) y j
-      Algebra.IsAlgebraic (adjoin Ω (Φ F ψ j : Set B)) B ∧ ∀ D, hFLe3 (k := F) z D → ∀ u : ↥Aᶜ ⊕ (Fin N × Fin r) × κ → B, IsTranscendenceBasis F u →
+      Algebra.IsAlgebraic (adjoin Ω (Φ F ψ j : Set B)) B ∧ ∀ D, TranscendenceBasisWithDualDerivations (k := F) z D → ∀ u : ↥Aᶜ ⊕ (Fin N × Fin r) × κ → B, IsTranscendenceBasis F u →
         (∀ i, ∃ g g', TaggedIndex D m (fun O => ht z O ^ c) g ∧ TaggedIndex D m (fun O => ht z O ^ c) g' ∧ g / g' = u i) → HasPrimitiveChart F u z (C N)) :
     ∃ i ≤ card τ, ForAllIndependentEmbeddings k Ω R (Fin ((growthStep C m c)^[i + 1] N₀ * r)) fun L _ _ _ _ _ => ∃ W : IntermediateField k L, GeneralType2 k W ∧ Algebra.IsAlgebraic (adjoin Ω (W : Set L)) L := by
   classical
@@ -186,7 +186,7 @@ theorem fin (hF : AnalyticFrameCoordinates) (hR : BoundedSeminormKernelGenerator
   have hAlg : ∀ (L : Type) [Field L] [Algebra Ω L] (E : IntermediateField F L), ∀ i ∈ A, IsAlgebraic E (algebraMap Ω L (t i)) := fun L _ _ E i hi => by
     obtain ⟨a, ha⟩ := hAlgMem L i hi
     exact isAlgebraic_of_mem (ha ▸ E.algebraMap_mem a)
-  have hUniformBound : ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ForAllIndependentEmbeddings k Ω R (Λ × Fin r) fun L _ _ _ _ ι => ∃ g ≠ (0 : Ω), ∃ D, hFLe3 (k := F) (Z (fun i : ↥Aᶜ => t i) y ι) D ∧
+  have hUniformBound : ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ForAllIndependentEmbeddings k Ω R (Λ × Fin r) fun L _ _ _ _ ι => ∃ g ≠ (0 : Ω), ∃ D, TranscendenceBasisWithDualDerivations (k := F) (Z (fun i : ↥Aᶜ => t i) y ι) D ∧
       ∀ π : Equiv.Perm _, TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) (g • commutator3 ψ (ι ∘ π)) := fun Λ _ _ L _ _ _ _ ι hFix8 => by
     obtain ⟨g, hGSpec22, hg⟩ := hb Λ
     obtain ⟨fL, -, -, hLAlg, -⟩ := hP.2 Ω R hFinGen3 ge L _ ι hFix8
@@ -242,7 +242,7 @@ theorem fin (hF : AnalyticFrameCoordinates) (hR : BoundedSeminormKernelGenerator
   obtain ⟨S, hS, hSBasis⟩ := exists_isTranscendenceBasis_subset (R := F) (range fun π : Equiv.Perm (Fin N × Fin r) => commutator3 ψ (j ∘ π) / commutator3 ψ j)
   obtain ⟨η⟩ := Cardinal.eq.1 (hDSpec2.tb.cardinalMk_eq hSBasis)
   have hu := fun i => hS (η i).2
-  have hg' := fun π O (o : RelativeDerivation F O) => (hg π O o).mono (pow_le_pow_left' (hz O o.2) c)
+  have hg' := fun π O (o : IsDiscreteValuationRingOver F O) => (hg π O o).mono (pow_le_pow_left' (hz O o.2) c)
   obtain ⟨p, θ, φ, χ, hLinearP, hLinearD, hLinearV, hBSpec, hBLast⟩ := hB D hDSpec2 _ (hSBasis.comp_equiv η) fun i => let ⟨π, e⟩ := hu i; ⟨_, _, hg' π, hg' 1, by
     rw [Algebra.smul_def, Algebra.smul_def, mul_div_mul_left _ _ ((map_ne_zero _).2 hGSpec22)]; exact e⟩
   have hMain41 := reduction_main hP hD hC hFinGen3 ge bi c hm b (h4.trans h5) j pj al hu ⟨p, θ, φ, χ, hLinearP, hLinearD, hLinearV, hBSpec, fun O o => ⟨(mul_le_mul' le_rfl (hz O o)).trans (hBLast O o).1, (hBLast O o).2⟩⟩

@@ -8,7 +8,7 @@ import P.PureShimura.P.PolynomialSizeAndChartStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.F
+namespace PureShimura2.ModelValuationsAndHeights.H.F
 open MvPolynomial W W.Closure4 A V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -43,7 +43,7 @@ theorem SizeAtMost2.abelianProd {s : Finset Λ} {f : Λ → MvPolynomial κ Alge
   | empty => exact ⟨by simp, by simp⟩
   | cons a s n ih => simpa only [Finset.prod_cons, Finset.card_cons, Nat.cast_add, Nat.cast_one, add_one_mul, add_comm] using SizeAtMost2.mul (h a) ih
 instance : Algebra.IsIntegral ℤ AlgebraicIntegers := ⟨fun x => (isIntegral_algHom_iff AlgebraicIntegers.subtype.toIntAlgHom Subtype.val_injective).1 x.2⟩
-theorem hValNe (h : ∀ o, IntegralRootBound B Q (ω o) (ω ∘ j)) (importedConstantZero : 0 ≤ B) (m : v ∈ paddedTensor ω) {n : Fin e → ℕ} {G : ℕ} (l : ∀ i, n i ≤ G)
+theorem hValNe (h : ∀ o, IntegralRootBound B Q (ω o) (ω ∘ j)) (hBNonneg : 0 ≤ B) (m : v ∈ paddedTensor ω) {n : Fin e → ℕ} {G : ℕ} (l : ∀ i, n i ≤ G)
     (a : v ∘ j = fun i => (n i : ℂ)) (s : SizeAtMost2 B' Q' f) : IsBoundedAlgebraic (B' + Q' * (B + Q * G + 1)) (evalAlgebraic v f) := by
   have z : ∀ {τ : Type} [Fintype τ] (u : τ → AlgebraicIntegers), evalAlgebraic (fun i => (u i : ℂ)) = AlgebraicIntegers.subtype.comp (eval u) := fun u =>
     ringHom_ext (by simp) fun i => (eval₂Hom_X' _ _ i).trans (congrArg AlgebraicIntegers.subtype (eval_X i)).symm
@@ -165,7 +165,7 @@ theorem growth_and_integrality [Fintype Λ] (hi : AlgebraicIndependent AlgNumber
       IsNondegenerate2 (paddedTensor ω) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) ∧ Int (paddedTensor ω) Set.univ k (evalAlgebraic · a) fun v => ignoreExtra M fun i => evalAlgebraic v (b i) := by
   have : IsDomain (CoordinateRing5 (paddedTensor ω) w0 parameterCoord) := cone_ring_isDomain (by
     rw [show parameterCoord = fun v (o : Option κ) => eval v (o.elim 1 X) by funext v o; cases o <;> simp]
-    exact exists_torsion_mul_eval_ne_zero ω w0 _) ⟨_, self_mem ω⟩
+    exact isAnalyticallyIrreducible_eval ω w0 _) ⟨_, self_mem ω⟩
   have : Algebra.FiniteType ℂ (CoordinateRing5 (paddedTensor ω) w0 parameterCoord) := .of_surjective _ cone_hom_surjective
   obtain ⟨M, m1, rho_inv_mul_rho⟩ := proj (τ := Fin (e + 1)) (fun i => Φ ω (homogenizeWithVar 1 (b i))) ((e + 1) * (Δ * (e + 1) ^ e * 1)) (fun M i => by
     obtain ⟨F, f1, f2, -, hFSpec⟩ := count2 dg 1 (fun o => o.elim (X i) (ignoreExtra M X)) fun o => by
@@ -193,24 +193,24 @@ theorem growth_and_integrality [Fintype Λ] (hi : AlgebraicIndependent AlgNumber
 
 section
 variable {R : Type} [CommSemiring R] (e r c : ℕ) (Y : R)
-def generatorPencil : R := Y ^ r * (Y * r * Y + 1) ^ e
-def b1 : R := Y * (2 * ((e + 1) * (generatorPencil e r Y * (e + 1) ^ e * 1) + 1))
-def inducedMap : R := (e + 1) * (generatorPencil e r Y * (e + 1) ^ e * (generatorPencil e r Y + Y + 2) ^ c)
-def rowSchedule : R := (generatorPencil e r Y + Y + (e + 1) + (b1 e r Y + (Y + Y * (Y + Y * inducedMap e r c Y + 1))) + 2) ^ c + Y * b1 e r Y
+def specializationGrowthFactor : R := Y ^ r * (Y * r * Y + 1) ^ e
+def b1 : R := Y * (2 * ((e + 1) * (specializationGrowthFactor e r Y * (e + 1) ^ e * 1) + 1))
+def inducedMap : R := (e + 1) * (specializationGrowthFactor e r Y * (e + 1) ^ e * (specializationGrowthFactor e r Y + Y + 2) ^ c)
+def rowSchedule : R := (specializationGrowthFactor e r Y + Y + (e + 1) + (b1 e r Y + (Y + Y * (Y + Y * inducedMap e r c Y + 1))) + 2) ^ c + Y * b1 e r Y
 end
-theorem normalize_with_positions (e : ℕ) : ∃ c : ℕ, ∀ (κ Λ : Type) [Fintype κ] [Fintype Λ] (ω : κ → ℂ) (j : Fin e → κ) (Y k k' : ℕ)
+theorem exists_bounded_algebraic_multiplier_of_growthDominated (e : ℕ) : ∃ c : ℕ, ∀ (κ Λ : Type) [Fintype κ] [Fintype Λ] (ω : κ → ℂ) (j : Fin e → κ) (Y k k' : ℕ)
     (a p h : MvPolynomial κ AlgebraicIntegers) (b : Option Λ → MvPolynomial κ AlgebraicIntegers), Fintype.card (Option Λ) ≤ Y → 0 < k → k ≤ Y →
     AlgebraicIndependent AlgNumbers (ω ∘ j) → (∀ o, firstRadius Y (ω ∘ j) (ω o)) → (∀ o, IntegralRootBound Y Y (ω o) (ω ∘ j)) → SizeAtMost2 Y Y a → (∀ o, SizeAtMost2 Y Y (b o)) →
     evalAlgebraic ω (b none) ≠ 0 → evalAlgebraic ω p ≠ 0 → (∀ i, ∃ l l', evalAlgebraic ω (b l') ≠ 0 ∧ evalAlgebraic ω ((b l' - b l) * X (j i) - b l') = 0) → GrowthDominated ω a p h b k k' →
     ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic (rowSchedule e (Fintype.card κ) c Y : ℕ) d ∧ Le (rowSchedule e (Fintype.card κ) c Y : ℕ) k (d * evalAlgebraic ω a) fun o => evalAlgebraic ω (b o) := by
   refine (rel e).imp fun c rel κ Λ _ _ ω j Y k k' a p h b l hBnd kY hi hr hd haStep hbStep exists_injective_family_of_distinct_fibers p0 hx H => ?_
-  obtain ⟨M, m1, rho_inv_mul_rho, hMBound⟩ := growth_and_integrality (Δ := generatorPencil e (Fintype.card κ) Y) hi hd (by
-    simpa only [eval_map_algInt_eq, generatorPencil, Nat.cast_id] using degree4 _ ω hr (wt := 1) (p := fun o => domainActionMatrix (b o)) fun o => totalDegree_map_algInt_le ((hbStep o).1.trans (mul_one Y).ge)) exists_injective_family_of_distinct_fibers p0 hx H
+  obtain ⟨M, m1, rho_inv_mul_rho, hMBound⟩ := growth_and_integrality (Δ := specializationGrowthFactor e (Fintype.card κ) Y) hi hd (by
+    simpa only [eval_map_algInt_eq, specializationGrowthFactor, Nat.cast_id] using degree4 _ ω hr (wt := 1) (p := fun o => domainActionMatrix (b o)) fun o => totalDegree_map_algInt_le ((hbStep o).1.trans (mul_one Y).ge)) exists_injective_family_of_distinct_fibers p0 hx H
   have hM : ∀ t, ∑ i, |(M t i : ℝ)| ≤ Real.exp (b1 e (Fintype.card κ) Y : ℕ) := fun t => by
     have := m1 t
     rw [b1]
     simp only [Nat.cast_id]
-    generalize (e + 1) * (generatorPencil e (Fintype.card κ) Y * (e + 1) ^ e * 1) = δ at this ⊢
+    generalize (e + 1) * (specializationGrowthFactor e (Fintype.card κ) Y * (e + 1) ^ e * 1) = δ at this ⊢
     rw [Nat.cast_mul, Real.exp_nat_mul]
     refine (show _ ≤ ((2 * (δ + 1) : ℕ) : ℝ) ^ Fintype.card (Option Λ) by exact_mod_cast this).trans ((pow_le_pow_right₀ (by
       exact_mod_cast (by omega : 1 ≤ 2 * (δ + 1))) l).trans ?_)
@@ -222,10 +222,10 @@ theorem normalize_with_positions (e : ℕ) : ∃ c : ℕ, ∀ (κ Λ : Type) [Fi
   have hDegreeBound : ∀ o, (q o).totalDegree ≤ Y * optionWeights k o := fun o => by
     cases o
     exacts [totalDegree_map_algInt_le (haStep.1.trans (Nat.le_mul_of_pos_right Y hBnd)), totalDegree_int_combo_le M (fun i => totalDegree_map_algInt_le ((hbStep i).1.trans (mul_one Y).ge)) _]
-  have hWeightedEval := exists_torsion_mul_eval_ne_zero ω (optionWeights k) q
+  have hWeightedEval := isAnalyticallyIrreducible_eval ω (optionWeights k) q
   have hEvalRelation := degree4 _ ω hr hDegreeBound
   rw [hq] at hWeightedEval hEvalRelation
-  obtain ⟨d, d0, d1, hDRelation⟩ := rel _ _ (paddedTensor ω) (evalAlgebraic · a) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) k (generatorPencil e (Fintype.card κ) Y)
+  obtain ⟨d, d0, d1, hDRelation⟩ := rel _ _ (paddedTensor ω) (evalAlgebraic · a) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) k (specializationGrowthFactor e (Fintype.card κ) Y)
     ((b1 e (Fintype.card κ) Y : ℕ) + (Y + Y * (Y + Y * (inducedMap e (Fintype.card κ) c Y : ℕ) + 1))) (by positivity)
     ⟨hWeightedEval, hEvalRelation, {v ∈ paddedTensor ω | ∃ n : Fin e → ℕ, (∀ i, n i ≤ inducedMap e (Fintype.card κ) c Y) ∧ v ∘ j = fun i => (n i : ℂ)},
       fun _ m => m.1, fun v ⟨m, n, n1, neg_one_zpow_mul_self3⟩ => ⟨1, one_ne_zero, fun o => by
@@ -241,7 +241,7 @@ theorem normalize_with_positions (e : ℕ) : ∃ c : ℕ, ∀ (κ Λ : Type) [Fi
   rw [rowSchedule]
   generalize b1 e (Fintype.card κ) Y = hBOne at *
   generalize inducedMap e (Fintype.card κ) c Y = G at *
-  generalize generatorPencil e (Fintype.card κ) Y = Δ at *
+  generalize specializationGrowthFactor e (Fintype.card κ) Y = Δ at *
   rw [Fintype.card_fin] at d1 d3
   push_cast at d1 d3 ⊢
   refine ⟨d, d0, CramerKernelSpan.mono d1 (le_add_of_le_of_nonneg (by gcongr) (by positivity)), fun O ρ r => d2 O ρ fun t => ?_, fun φ => (d3 φ).trans ?_⟩
@@ -284,9 +284,9 @@ theorem heightLe_prod_option [Fintype Λ] {β d : Option Λ → ℂ} {α t : ℂ
 theorem Le.mono [Fintype Λ] {β : Λ → ℂ} {α : ℂ} {k : ℕ} (h : Le B k α β) (l : B ≤ B') : Le B' k α β := ⟨h.1, fun φ => (h.2 φ).trans (by gcongr)⟩
 theorem rescaleUnit : EmbeddingValuationEquidistribution := fun e n => by
   classical
-  obtain ⟨c, core⟩ := normalize_with_positions e
+  obtain ⟨c, core⟩ := exists_bounded_algebraic_multiplier_of_growthDominated e
   obtain ⟨c', hc⟩ := exists_uniform_of_eventually_forall_le (fun r => show Place2 fun x => x * rowSchedule e r c (x * (x * x + x * x)) by
-    simp only [rowSchedule, inducedMap, b1, generatorPencil]
+    simp only [rowSchedule, inducedMap, b1, specializationGrowthFactor]
     with_reducible_and_instances repeat' first | exact Place2.identity5 | exact Place2.const _ | apply Place2.add | apply Place2.mul | apply Place2.pow) n
   refine ⟨2 * c', fun κ Λ _ _ ω j Q k k' B a a' p h b b' ln hLnSpec hLnAux _ importedConstantZero hi hr haStep sa' a0 p0 hbStep hx H => ?_⟩
   obtain ⟨Y, hQSuccLeY, y2, hYAddTwoBound⟩ : ∃ Y : ℕ, Q + 1 ≤ Y ∧ B ≤ Y ∧ (Y : ℝ) + 2 ≤ (Q + B + 2) ^ 2 := ⟨Q + 1 + ⌊B⌋₊, by omega, by
@@ -344,10 +344,10 @@ theorem rescaleUnit : EmbeddingValuationEquidistribution := fun e n => by
       exact (mul_le_mul this (pow_le_pow_left₀ (norm_nonneg _) (r o) N) (by positivity) ((by positivity : _ ≤ _).trans this)).trans_eq (by ring)
   simp only [(hEvalProductIdentities ω mω _).1, (hEvalProductIdentities ω mω _).2] at d2
   have : (Fintype.card (Option Λ) : ℝ) * (rowSchedule e (Fintype.card κ) c (Y * (Y * Y + Y * Y)) : ℕ) ≤ (Q + B + 2) ^ (2 * c') := by
-    refine (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hOptionCardLeY) (Nat.cast_nonneg _)).trans (Eq.trans_le (by simp [rowSchedule, inducedMap, b1, generatorPencil])
+    refine (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hOptionCardLeY) (Nat.cast_nonneg _)).trans (Eq.trans_le (by simp [rowSchedule, inducedMap, b1, specializationGrowthFactor])
       ((le_abs_self _).trans ((hc _ ln Y Y.cast_nonneg).trans ?_)))
     rw [pow_mul]; gcongr
   exact ⟨∏ o, d o, Finset.prod_ne_zero_iff.2 fun o _ => d0 o, CramerKernelSpan.mono (CramerKernelSpan.abelianProd _ d _ fun o _ => d1 o) (by simpa using this),
     Le.mono (heightLe_prod_option ((nz ω).2 mω) rfl d1 d2) this⟩
 
-end PureShimura2.hLtMulDivSucc.H.F
+end PureShimura2.ModelValuationsAndHeights.H.F

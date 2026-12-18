@@ -10,15 +10,15 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def CoordinateFiltrationRenaming : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) [W.IsDense] (D : WeightedSupportSystem W)
-    (S : Scheme2 D)
-  (U : Set ℝ) (lam : ℝ≥0) (m : ℕ) (ι : ℕ ↪ ℕ) (l : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam →
-    S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) l) =
-        S.co (indicatorWeight U) lam (m + 1) (coordForm ι (basisVector l : LevelVector p m)) ⊞₂ lam • PrimeCoordinates.indexElement W {pairIndex p m ι l} ∧
-      PrimeCoordinates.SupportedOn {pairIndex p m ι l} (S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) l))
+    (S : WindowWeightScheme D)
+  (U : Set ℝ) (lam : ℝ≥0) (m : ℕ) (ι : ℕ ↪ ℕ) (l : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam →
+    S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) l) =
+        S.co (identityIndicatorWeight U) lam (m + 1) (coordForm ι (basisVector l : LevelVector p m)) ⊞₂ lam • PrimeCoordinates.indexElement W {pairIndex p m ι l} ∧
+      PrimeCoordinates.SupportedOn {pairIndex p m ι l} (S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) l))
 
 def ColumnTorusRenaming : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) (n : ℕ)
     (ζ : PrimePowerCombination W n)
@@ -41,7 +41,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 private theorem isFrame_scaleWittColumn {p : ℕ} [Fact p.Prime] [NeZero p] {A σ : Type}
@@ -83,7 +83,7 @@ theorem column_torus_compatibility_rename : ColumnTorusRenaming := by
   · have hk : FiniteRankModel.PreservesDim (W.act.hom h) := W.hActDim h
     show (GradingRep.map hk N).CancelsOnSteps (ζ (fun α => rename2 h (Z α)) a)
     rw [← hζ a]
-    exact FiniteRankModel.mapFiltration_cancelsOnSteps_iff _ (hk Unit) N.of_equiv2 (hStruct a)
+    exact FiniteRankModel.mapFiltration_cancelsOnSteps _ (hk Unit) N.up_down_opposite (hStruct a)
   · obtain ⟨c, hc⟩ := tor w a t hw
     refine ⟨c, hc.mono fun D hD => ?_⟩
     have hTransfer := controlled_approx_rename_tor W h N D (inverseFrobeniusUnit D t) hD

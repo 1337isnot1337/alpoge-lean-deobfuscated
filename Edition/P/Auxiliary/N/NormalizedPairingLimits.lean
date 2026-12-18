@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -40,8 +40,8 @@ theorem dist_prod_place_map_le (Ps : ℕ → Finset ℕ) (x y : S.X) (e : ℝ) (
 private theorem exists_pairing_difference_bound {v : ℕ → ℕ} (hWitness : R.ExpBounded (constantLift v)) {x z x' z' : S.X} {y w y' w' : ℕ → S.A.M.F}
     (hy : S.DegreeCompatible y x.1) (hw : S.DegreeCompatible w z.1) (hy' : S.DegreeCompatible y' x'.1) (hw' : S.DegreeCompatible w' z'.1) :
     ∃ f : ℕ → ℝ, Tendsto f (R.U : Filter ℕ) (𝓝 ((Place2.fin v).depth R * (dist x x' * norm2 z + norm2 x' * dist z z'))) ∧
-      ∀ᶠ i in (R.U : Filter ℕ), S.A.auxiliary_structure_of_components (v i) (y i) (w i) / ((S.lam i : ℝ) ^ 2 * R.J i) -
-        S.A.auxiliary_structure_of_components (v i) (y' i) (w' i) / ((S.lam i : ℝ) ^ 2 * R.J i) ≤ f i := by
+      ∀ᶠ i in (R.U : Filter ℕ), S.A.valuationPairingSum (v i) (y i) (w i) / ((S.lam i : ℝ) ^ 2 * R.J i) -
+        S.A.valuationPairingSum (v i) (y' i) (w' i) / ((S.lam i : ℝ) ^ 2 * R.J i) ≤ f i := by
   have hLogRatioTendsto : Tendsto (fun i => Real.log (v i) / R.J i) (R.U : Filter ℕ) (𝓝 ((Place2.fin v).depth R)) :=
     hWitness.tendsto_log_div.1
   refine ⟨_, hLogRatioTendsto.mul (((DegreeCompatible.tendsto_dist_div_lam hy hy').mul (DegreeCompatible.tendsto_norm_div_lam hw)).add
@@ -56,7 +56,7 @@ private theorem exists_pairing_difference_bound {v : ℕ → ℕ} (hWitness : R.
   field_simp
 
 theorem tendsto_finitePair_limit {v : ℕ → ℕ} (hWitness : R.ExpBounded (constantLift v)) {x z : S.X} {y y'} (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' z.1) :
-    Tendsto (fun i => S.A.auxiliary_structure_of_components (v i) (y i) (y' i) / ((S.lam i : ℝ) ^ 2 * R.J i)) (R.U : Filter ℕ)
+    Tendsto (fun i => S.A.valuationPairingSum (v i) (y i) (y' i) / ((S.lam i : ℝ) ^ 2 * R.J i)) (R.U : Filter ℕ)
       (𝓝 (S.normalizedPairLimit v x z)) := by
   have hr := S.rep_spec2 x
   have hr' := S.rep_spec2 z
@@ -67,7 +67,7 @@ theorem tendsto_finitePair_limit {v : ℕ → ℕ} (hWitness : R.ExpBounded (con
     ⟨_, (t₁.eventually (gt_mem_nhds (lt_add_one _))).mono fun _ h => h.le⟩
   obtain ⟨C₂, hC₂⟩ : ∃ C, ∀ᶠ i in (R.U : Filter ℕ), f₂ i ≤ C :=
     ⟨_, (t₂.eventually (gt_mem_nhds (lt_add_one _))).mono fun _ h => h.le⟩
-  have hlim : Tendsto (fun i => S.A.auxiliary_structure_of_components (v i) (S.rep x i) (S.rep z i) / ((S.lam i : ℝ) ^ 2 * R.J i))
+  have hlim : Tendsto (fun i => S.A.valuationPairingSum (v i) (S.rep x i) (S.rep z i) / ((S.lam i : ℝ) ^ 2 * R.J i))
       (R.U : Filter ℕ) (𝓝 (S.normalizedPairLimit v x z)) := by
     refine GrowthScale.tendsto_ultralimit_of_bounded (C := max C₁ C₂) ?_
     filter_upwards [b₁, b₂, hC₁, hC₂] with i h1 h2 h3 h4
@@ -99,7 +99,7 @@ theorem finitePair_mul_pow_eq (v v' u : ℕ → ℕ) (r : ℕ) (y z : S.X) (e : 
   obtain ⟨hEventually34, hν⟩ := hL.hBounded18 ((r : ℝ≥0) • z) w hw
   have hRepRelation := hL.hTendsto15 y (S.rep y) _ hRepY hEventually34
   rw [← hν] at hRepRelation
-  have hAuxLimit := S.tendsto_div_lam_sq_J hu (f := fun i => S.A.auxiliary_structure_of_components (u i) (S.rep y i) (w i)) (hRepRelation.congr' (by
+  have hAuxLimit := S.tendsto_div_lam_sq_J hu (f := fun i => S.A.valuationPairingSum (u i) (S.rep y i) (w i)) (hRepRelation.congr' (by
     filter_upwards [hu2] with i hi
     have hCastUNeZero : ((u i : ℕ) : ℤ) ≠ 0 := by exact_mod_cast (show u i ≠ 0 by omega)
     rw [ArithmeticModel.valuationPairing_eq_finite_sum hCastUNeZero _ _ (supportFunction (u i)) fun ℓ hℓ =>
@@ -119,8 +119,8 @@ theorem finitePair_mul_pow_eq (v v' u : ℕ → ℕ) (r : ℕ) (y z : S.X) (e : 
       (tendsto_const_nhds.div_atTop S.tendsto_lam_atTop2)
   have hb := (t₁.mul (hNormYLimit.mul hNormZLimit)).add (t₂.mul (hNormYLimit.mul hScaledDistTendstoZero))
   rw [zero_mul, mul_zero, mul_zero, add_zero] at hb
-  have hdiff : Tendsto (fun i => S.A.auxiliary_structure_of_components (v i) (S.rep y i) (S.rep z i) / ((S.lam i : ℝ) ^ 2 * R.J i) -
-      S.A.auxiliary_structure_of_components (u i) (S.rep y i) (w i) / ((S.lam i : ℝ) ^ 2 * R.J i)) (R.U : Filter ℕ) (𝓝 0) := by
+  have hdiff : Tendsto (fun i => S.A.valuationPairingSum (v i) (S.rep y i) (S.rep z i) / ((S.lam i : ℝ) ^ 2 * R.J i) -
+      S.A.valuationPairingSum (u i) (S.rep y i) (w i) / ((S.lam i : ℝ) ^ 2 * R.J i)) (R.U : Filter ℕ) (𝓝 0) := by
     refine squeeze_zero_norm' ?_ hb
     filter_upwards [hu2, h0, S.eventually_one_le_lam_and_J] with i hi hNz2 hs
     have hl : (S.lam i : ℝ) ≠ 0 := by linarith [hs.1]
@@ -259,4 +259,4 @@ theorem laurent_limit_eq_depth_mul_pairing (u : ℕ → ℕ) (ξ : ℝ≥0) (y z
   exact tendsto_nhds_unique hl (((S.additionLawsExistIff hu).tendsto_pairing_truncate ξ y z).const_mul _)
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

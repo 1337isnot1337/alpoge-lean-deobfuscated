@@ -40,7 +40,7 @@ theorem standard_certificates_of_bounds {β S : ℕ → ℕ} (s : ∀ n, Generat
   simp only [periodEnumerationHeightBound]
   refine ⟨m, C, valid, small, hCover, dvd, fun a ⟨t, ht⟩ => classes a ?_, e, X.Ω, c⁻¹, he, X.siegelProof,
     inv_ne_zero c₀, table⟩
-  rw [ht, ← natCast_zsmul, hBetaLe5.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul]
+  rw [ht, ← natCast_zsmul, PiIExponential.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul]
   exact Y.exponent t
 
 end PeriodLatticeRealization.PeriodEncodingEnumeration

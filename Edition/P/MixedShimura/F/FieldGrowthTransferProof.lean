@@ -10,14 +10,14 @@ set_option pp.maxSteps 22
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar reduce2)
+open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar reduce2)
 
 theorem field_growth_transfer_of_paired (f1 : ThetaMatrixArithmetic.pairedRowProduct) : HeightTransfer4 := by
   intro ι _ _
   refine ⟨3 * (Fintype.card ι * Fintype.card ι + Fintype.card ι + 1), fun E J θ k _ w N T h hσ => ?_⟩
   classical
   haveI : NeZero (2 * N ^ 2) := ⟨by positivity⟩
-  let G : (ι → ℤ) → (ι → ℤ) → ℂ := fun y b => ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N y) (survives N b) / 2) * shift_invariant_of_le E (survives N (b + y)) θ w
+  let G : (ι → ℤ) → (ι → ℤ) → ℂ := fun y b => ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N y) (survives N b) / 2) * twistedTranslate E (survives N (b + y)) θ w
   let F : (ι → ι → ZMod (2 * N ^ 2)) × (ι → ZMod (2 * N ^ 2)) → (ι → Fin N) → ℂ := fun p a =>
     G ((of fun i j => ((p.1 i j).cast : ℤ)) *ᵥ fun i => ((a i : ℕ) : ℤ)) fun i => (p.2 i).cast
   obtain ⟨k', h1, h2, h3, h4⟩ := f1 k _ (fun p : (ι → Fin N) × (ι → Fin N) => valClosure E θ N w p.1 / valClosure E θ N w p.2)

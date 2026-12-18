@@ -6,7 +6,7 @@ and projection formulas, and derives weight bounds for their ordered products.
 import P.PrimeSelection.G.GradedProjectionWeightCalculusPart2
 
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 respectsWeights coordinatesOverSlots)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 ProjectorGrading coordinatesOverSlots)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial dualIndexWeight indicatorWeight2)
 
 noncomputable section
@@ -27,7 +27,7 @@ def operatorVariable (β : CoordIndex dep) : OperatorPolynomial Z := AddMonoidAl
 
 def remainderOperator (β : CoordIndex dep) : Z.N.toSubmoduleModel.endomorphismAlgebra := ∑ s ∈ (Z.r β).support, Z.r β s
 
-def slice (β : CoordIndex dep) (v : ℕ) : Z.N.toSubmoduleModel.endomorphismAlgebra := Z.G.prob {t | t β = v}
+def slice (β : CoordIndex dep) (v : ℕ) : Z.N.toSubmoduleModel.endomorphismAlgebra := Z.G.setProj {t | t β = v}
 
 def exponentCutoff (p h : ℕ) (β : CoordIndex dep) : ℕ := p ^ β.1.2 * h
 
@@ -91,7 +91,7 @@ theorem corrected_factor_commute_generator {j k : CoordIndex dep} (hjk : j ≠ k
       (remainder_commute_slice Z hj v).symm
 
 theorem slice_mul_nu (β : CoordIndex dep) (v : ℕ) :
-    slice Z β v * Z.ν β = Z.ν β * Z.G.prob {t | t β + 1 = v} := by
+    slice Z β v * Z.ν β = Z.ν β * Z.G.setProj {t | t β + 1 = v} := by
   rw [slice, set_proj_mul_of_shift Z.G (Z.exists_uniform_gram_eq β)]
   congr 2
   ext t; simp

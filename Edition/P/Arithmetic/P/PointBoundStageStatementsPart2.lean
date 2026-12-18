@@ -11,7 +11,7 @@ import P.Arithmetic.T.TangentSystemHeightReductionsPart2
 noncomputable section
 namespace ArithmeticCore.PointBounds2
 open MvPolynomial NumberField Module Height ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2 HasBoundedMatchedGenerators HasHeightGap)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt height2 HasBoundedMatchedGenerators HasHeightGap)
 open StatementData (ht expTower)
 open Fintype (card)
 
@@ -30,7 +30,7 @@ variable (a : ℕ) (G : ℕ → ℕ)
 
 def AuxiliaryOrTangentAlternative (Y : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ)
   (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (g : ℕ) (x : σ ⊕ Fin r → F) V A, (card σ + r + 1) ^ (card σ + 1) ≤ a →
-  (∀ i, ∃ f, 𝓛.ρ i = rename .inr f) → 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → Exceptional2 (Y g) (x ∘ .inl) ∨
+  (∀ i, ∃ f, 𝓛.ρ i = rename .inr f) → 𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A → Exceptional2 (Y g) (x ∘ .inl) ∨
     (HasBoundedRelation (G g) (Y g * (height2 c₀ + fieldConstant2 F)) fun i => x (.inl (𝓛.e i))) ∨
     HasBoundedMatchedGenerators 𝓛 c₀ x A (G g) (Y g * (height2 c₀ + fieldConstant2 F))
 
@@ -41,16 +41,16 @@ def SpecialisedGeneratorBounds : Prop := ∀ (F γ σ E : Type) [Field F] [Numbe
   (∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (y : Set E)) → ∃ z' : Fin (card σ) → γ → F,
     (∀ b k, ht (z' b k) ≤ (N + 2) ^ 6 * (h + fieldConstant2 F)) ∧
     𝒮.TangentDirectionsSpan (algebraMap F E ∘ c) t₀ hRatePos (fun b k => algebraMap F E (z' b k)) ∧
-    ∀ (t : Fin s → F) (ϑ : F), 𝒮.Regular2 c t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (z' b) ∧ ∀ I v, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 →
+    ∀ (t : Fin s → F) (ϑ : F), 𝒮.Regular2 c t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (z' b) ∧ ∀ I v, 𝒮.logDerivMinor c t ϑ I ≠ 0 →
       (∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) (I j) = 0) → ∀ l,
-        (∀ w : FinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+        (∀ w : FinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
           w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ 1) ∧
-        ∀ w : InfinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+        ∀ w : InfinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
           w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ Real.exp ((N + 2) ^ 6 * (h + fieldConstant2 F))
 
 def KernelGeneratorAlternative : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ)
   (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (g : ℕ) (x : σ ⊕ Fin r → F) V A (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ), card σ + r ≤ a →
-  (∀ i, 𝓛.ρ i = rename .inr (ρ i)) → 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A →
+  (∀ i, 𝓛.ρ i = rename .inr (ρ i)) → 𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A →
   let t := fun i => x (.inl (𝓛.e i))
   HasBoundedRelation (G g) (G g * height2 c₀) t ∨ ∃ (γ : Type) (_ : Fintype γ) (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r)) (c : γ → F) (ϑ : F),
     𝒮.Size2 ρ (G g) ∧ (∀ k, ht (c k) ≤ G g * height2 c₀) ∧ 𝒮.IsStandard ρ c 𝓛.e ∧ 𝒮.Regular2 c t ϑ ∧ 𝒮.coord2 c t ϑ = x ∧
@@ -61,28 +61,28 @@ def KernelGeneratorAlternative : Prop := ∀ (F : Type) [Field F] [NumberField F
         HasBoundedRelation (G g) (G g * (height2 c₀ + |h|)) t ∨ 𝒮.TangentDirectionsSpan c t ϑ z
 
 def TangentParameterReduction : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ)
-  (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A (h : ℝ), card σ ≤ a → 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A →
+  (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A (h : ℝ), card σ ≤ a → 𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A →
   (HasBoundedRelation g h fun i => x (.inl (𝓛.e i))) → ∃ (extendedLattice : RationalPolynomialData σ r) (c' : extendedLattice.γ → F) (A' : _), extendedLattice.Size2 (G g) ∧
-    FieldInequalityAt extendedLattice c' x V A' ∧ extendedLattice.s < 𝓛.s ∧ height2 c' ≤ height2 c₀ + G g * h ∧ ∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f
+    IsTangentFrameAt extendedLattice c' x V A' ∧ extendedLattice.s < 𝓛.s ∧ height2 c' ≤ height2 c₀ + G g * h ∧ ∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f
 
 def ZeroParameterHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ)
-  (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A, card σ + r ≤ a → 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → 𝓛.s = 0 →
+  (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A, card σ + r ≤ a → 𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A → 𝓛.s = 0 →
   ∑ l, ht (x l) ≤ G g * height2 c₀
 
 def InitialTangentSystemExists : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ)
   (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (x : σ ⊕ Fin r → F) (v : σ → σ ⊕ Fin r → F), (∀ i, Bounded2 g (ρ i)) →
   (∀ l, x l ≠ 0) → IsTangentData ρ x v → ∃ (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F), 𝓛.Size2 g ∧
-    FieldInequalityAt 𝓛 c₀ x (Matrix.of v) A ∧ 𝓛.s = card σ ∧ height2 c₀ = 1 ∧ ∀ i, 𝓛.ρ i = rename .inr (ρ i)
+    IsTangentFrameAt 𝓛 c₀ x (Matrix.of v) A ∧ 𝓛.s = card σ ∧ height2 c₀ = 1 ∧ ∀ i, 𝓛.ρ i = rename .inr (ρ i)
 
 def IsGrowthBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ]
   (r K k δ l y g Q : ℕ) (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin r) F)
   (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F) (H η : ℝ), 0 < r → 0 < 𝓛.s → 0 < k → card σ + r ≤ K →
   (∀ i, ∃ f : MvPolynomial (σ ⊕ Fin r) ℤ, 𝓛.ρ i = rename .inr f ∧ f.totalDegree ≤ 2 ^ δ) →
   (K + 1) * (2 * l + δ + 10 * K + 20) ≤ 2 ^ y → 100 * k * (K + 1) ^ 2 * (y + K + 1) ≤ l → 2 ^ (l + 1) ≤ a →
-  𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → ∑ i, ht (x i) = H → HasHeightGap x V (H / k) → logDegreeDiscScale (G (G g)) F ≤ η →
+  𝓛.Size2 g → IsTangentFrameAt 𝓛 c₀ x V A → ∑ i, ht (x i) = H → HasHeightGap x V (H / k) → logDegreeDiscScale (G (G g)) F ≤ η →
   ((Q : ℝ) + 2) ^ G (G g) * (1 + 2 ^ G g) * (height2 c₀ + η) ≤ H →
     Exceptional2 (2 ^ G g) (x ∘ .inl) ∨ ∃ (extendedLattice : RationalPolynomialData σ r) (c' : extendedLattice.γ → F) (A' : Matrix (Fin extendedLattice.s) (σ ⊕ Fin r) F),
-      extendedLattice.Size2 (G^[3] g) ∧ FieldInequalityAt extendedLattice c' x V A' ∧ extendedLattice.s < 𝓛.s ∧ (∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f) ∧
+      extendedLattice.Size2 (G^[3] g) ∧ IsTangentFrameAt extendedLattice c' x V A' ∧ extendedLattice.s < 𝓛.s ∧ (∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f) ∧
       height2 c' ≤ height2 c₀ + G^[3] g * max (2 ^ G g * (height2 c₀ + η)) (H / ((Q : ℝ) + 1))
 
 def TangentRelationFromHeightGap : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r K k δ l y g : ℕ)

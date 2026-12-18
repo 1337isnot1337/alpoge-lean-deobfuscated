@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction.S
 open Matrix Complex PureShimura2.L PureShimura2.LT.M
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData FrameworkConditions)
-open hPowDiv2 (hMem8 complexRho Intertwining2)
+open SubdataAndModularForms (hMem8 complexRho Intertwining2)
 open LT.A (IsIntegralAutomorph Place2)
 open Top.U (padicVal hqMem3)
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : TriBits} {ι : Type} [Fintype ι] [DecidableEq ι] {h : ι → ℂ} {ν : IsIntegralAutomorph → ι → ℤ}
@@ -64,7 +64,7 @@ theorem mem_adjoin_of_galois_determined_eigen (R : IsRootOfBoundedPoly D J E h �
       Finset.sum_add_distrib]
   | monomial j w v => rw [pow_succ, ← mul_assoc, map_mul, Polynomial.aeval_X, ← mulVec_mulVec, ← v, bracket2, bracket2, galois_comp_ratMatrix_mulVec, b, galoisMatrix_smul,
       smul_smul, Polynomial.eval_mul_X]
-theorem derive_bound_from_cut (lieCenter : ValuationCenterCountBound) (cut : EquationHeightBound) : TermModelProperties := fun D J E ι _ _ h ν 𝔪 ρ m β ϱ ψ a z n M => by
+theorem derive_bound_from_cut (lieCenter : IntegralPreimagesAndRealScalarGenerators) (cut : EquationHeightBound) : TermModelProperties := fun D J E ι _ _ h ν 𝔪 ρ m β ϱ ψ a z n M => by
   obtain ⟨K, γ, α, δ, k⟩ := codeBit_closed M
   have R := M.hControl5.1
   have s := R.mem.2.1.2.2

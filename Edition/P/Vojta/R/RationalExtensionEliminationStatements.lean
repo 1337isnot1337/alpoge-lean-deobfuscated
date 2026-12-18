@@ -23,7 +23,7 @@ def backwardMultiplicityBound (a A L m n : ℕ) : ℕ → ℕ
   | 0 => m + 1
   | k + 1 => 2 * (backwardMultiplicityBound a A L m n k + 2) ^ size (A * (importedProjectiveLevelBound a A L (n - k) + endpointCutWeight a 1))
 
-def ratio_const_of_sq_eq (a A L m n i : ℕ) : ℕ := backwardMultiplicityBound a A L m n (n - i)
+def forwardMultiplicityBound (a A L m n i : ℕ) : ℕ := backwardMultiplicityBound a A L m n (n - i)
 
 def AvoidsBoundedRelations (N m : ℕ) (J : ℝ) {ι : Type} (y : ι → ℚ) : Prop :=
   ∀ H : MvPolynomial ι ℤ, H ≠ 0 → ArithmeticCore.SmallHeight N m J H → aeval y H ≠ 0
@@ -59,9 +59,9 @@ def TerminalExtensionLevelBound : Prop := ∀ a A L n : ℕ, endpointCutWeight a
 
 def RatioConstraintStatement : Prop := ∀ (a A L m n X : ℕ) (J : ℝ), endpointCutWeight a 3 ≤ A → 0 < L → 2 ≤ X → n ≤ a →
   ((m + 2) ^ size (A ^ (2 * n + 2) * L) : ℕ) * Real.log X ≤ J → ∀ i ≤ n,
-    0 < ratio_const_of_sq_eq a A L m n i ∧ m ≤ ratio_const_of_sq_eq a A L m n i ∧
-    4 * ((ratio_const_of_sq_eq a A L m n i + 2) ^ size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) : ℕ) * Real.log X ≤ J ∧
-    (i < n → ratio_const_of_sq_eq a A L m n i = 2 * (ratio_const_of_sq_eq a A L m n (i + 1) + 2) ^ size (A * (importedProjectiveLevelBound a A L (i + 1) + endpointCutWeight a 1)))
+    0 < forwardMultiplicityBound a A L m n i ∧ m ≤ forwardMultiplicityBound a A L m n i ∧
+    4 * ((forwardMultiplicityBound a A L m n i + 2) ^ size (A * (importedProjectiveLevelBound a A L i + endpointCutWeight a 1)) : ℕ) * Real.log X ≤ J ∧
+    (i < n → forwardMultiplicityBound a A L m n i = 2 * (forwardMultiplicityBound a A L m n (i + 1) + 2) ^ size (A * (importedProjectiveLevelBound a A L (i + 1) + endpointCutWeight a 1)))
 
 def RegularExtensionSelection : Prop := ∀ (s : ℕ) (τ : Type) [Fintype τ] [DecidableEq τ] (a X L A m : ℕ) (J : ℝ) (p : Fin s → ℚ)
   (ω : τ → ℚ), s + card τ ≤ a → endpointCutWeight a 3 ≤ A → a ≤ L → 0 < L → 2 ≤ X →

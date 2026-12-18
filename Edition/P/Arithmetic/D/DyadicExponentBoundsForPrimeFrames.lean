@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem nat_lt_two_pow_self : ∀ x : ℕ, x < 2 ^ x
   | 0 => Nat.one_pos
@@ -62,7 +62,7 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
     rw [pow_mul, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   have hMove := hML.mv g y hyMem.1
   have hMovedSandwich : K.TowerSandwichBounds (g • y) := hMove.2.2.2.2 hyMem
-  have hY : 0 ≤ norm2 y.center2 := normOf_nonneg _
+  have hY : 0 ≤ norm2 y.centerByFirstMoment := normOf_nonneg _
   have hSBound : 2 ^ (2 * k) * (K.Q ^ 10 * K.ρ) ≤ K.S.depth5 :=
     calc 2 ^ (2 * k) * (K.Q ^ 10 * K.ρ) ≤ K.Q ^ 50 * (K.Q ^ 10 * K.ρ) :=
           Nat.mul_le_mul_right _ ((le_mul_of_one_le_right (Nat.zero_le _) (by norm_num)).trans hPowLe)
@@ -99,14 +99,14 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
   have ha' : 0 ≤ K.invLogPow 60 * K.J := mul_nonneg (hN.errorBound_pos 60).le hN.j_pos.le
   have hμ : 0 ≤ K.J / (K.Q : ℝ) ^ 60 := div_nonneg hN.j_pos.le (hN.prime_pow_real_pos 60).le
   have main : -localFiltrationValue d q (R.point2 q m) (g • y) ≤
-      ((K.Q : ℝ) ^ 8 * K.lam * K.J / Real.sqrt 2 ^ (2 * k) + 2 * (K.invLogPow 60 * K.J)) * norm2 (g • y).center2 +
+      ((K.Q : ℝ) ^ 8 * K.lam * K.J / Real.sqrt 2 ^ (2 * k) + 2 * (K.invLogPow 60 * K.J)) * norm2 (g • y).centerByFirstMoment +
         4 * ((2 * k : ℕ) : ℝ) * ((K.Q : ℝ) ^ 8 * K.lam * K.J + 2 * (K.invLogPow 60 * K.J)) * (e + K.S.translateWitt) +
         K.J / (K.Q : ℝ) ^ 60 :=
     hPatchRelation K.S R.I _ _ _ _ (hSecondary K dep τ hN hS R q m hG) ha ha' hμ hN.levelBounds3.1 (2 * k) (g • y)
       (K.Q ^ 10 * K.ρ) _ e _ hMovedSandwich.1 hMovedSandwich.2.1 hMovedSandwich.2.2 hSBound hSSqBound hBound he hcard
   rw [hSqrtPow, hMove.2.1] at main
-  have hvol : (A.pl q).volume3 (R.point2 q m) = 0 := ((A.pl q).center_properties ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.y₀)).2.1
-  have hVolZero : (A.pl q).volume3 (g • R.point2 q m) = 0 := (A.height_smul_origin_fixed q g _).1.trans hvol
+  have hvol : (A.pl q).relativeVolume (R.point2 q m) = 0 := ((A.pl q).centeredLift_bounds ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.y₀)).2.1
+  have hVolZero : (A.pl q).relativeVolume (g • R.point2 q m) = 0 := (A.height_smul_origin_fixed q g _).1.trans hvol
   have hInvariant : localFiltrationValue d q (g • R.point2 q m) (g • y) = localFiltrationValue d q (R.point2 q m) y :=
     (hScaling.exact.t1 A d q g (R.point2 q m)).2.2.1 y hyMem.1
   have hExact := (hScaling.exact.t2 A d q (g • R.point2 q m) (R.point2 q m) hVolZero hvol).2.1 (g • y)
@@ -120,16 +120,16 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
     calc K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) = 2 * (K.Q : ℝ) ^ 2 * (K.L * K.lam) := by ring
       _ = 2 * ((K.Q : ℝ) ^ 2 * K.invLogPow 13) * K.J := by rw [h1]; ring
       _ = 2 * K.invLogPow 11 * K.J := by rw [h2]
-  have hLogDist : Real.log (q : ℕ) * (norm2 y.center2 * dist (g • R.point2 q m) (R.point2 q m)) ≤ 2 * K.invLogPow 11 * K.J * norm2 y.center2 :=
-    calc Real.log (q : ℕ) * (norm2 y.center2 * dist (g • R.point2 q m) (R.point2 q m))
-        ≤ Real.log (q : ℕ) * (norm2 y.center2 * (m * (2 * (K.Q : ℝ) ^ 2 * K.lam))) :=
+  have hLogDist : Real.log (q : ℕ) * (norm2 y.centerByFirstMoment * dist (g • R.point2 q m) (R.point2 q m)) ≤ 2 * K.invLogPow 11 * K.J * norm2 y.centerByFirstMoment :=
+    calc Real.log (q : ℕ) * (norm2 y.centerByFirstMoment * dist (g • R.point2 q m) (R.point2 q m))
+        ≤ Real.log (q : ℕ) * (norm2 y.centerByFirstMoment * (m * (2 * (K.Q : ℝ) ^ 2 * K.lam))) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hdist hY) hLogQNonneg
-      _ = ((m : ℝ) * Real.log (q : ℕ)) * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.center2 := by ring
-      _ ≤ K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.center2 :=
+      _ = ((m : ℝ) * Real.log (q : ℕ)) * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.centerByFirstMoment := by ring
+      _ ≤ K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.centerByFirstMoment :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hMLogQLeL
             (mul_nonneg (by positivity) hN.eventually_lam_pos.le)) hY
-      _ = 2 * K.invLogPow 11 * K.J * norm2 y.center2 := by rw [hScaledLEq]
-  have s1 : -localFiltrationValue d q (R.point2 q m) y ≤ -localFiltrationValue d q (R.point2 q m) (g • y) + 2 * K.invLogPow 11 * K.J * norm2 y.center2 := by
+      _ = 2 * K.invLogPow 11 * K.J * norm2 y.centerByFirstMoment := by rw [hScaledLEq]
+  have s1 : -localFiltrationValue d q (R.point2 q m) y ≤ -localFiltrationValue d q (R.point2 q m) (g • y) + 2 * K.invLogPow 11 * K.J * norm2 y.centerByFirstMoment := by
     have := (abs_le.1 hExact).1
     rw [hInvariant] at this
     linarith
@@ -140,8 +140,8 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
       _ = K.invLogPow 11 * K.J := by
           rw [ValueContext.Admissible6.inv_log_pow_eq_div]
           field_simp
-  have c1 : ((K.Q : ℝ) ^ 8 * K.lam * K.J / 2 ^ k + 2 * (K.invLogPow 60 * K.J) + 2 * K.invLogPow 11 * K.J) * norm2 y.center2 ≤
-      K.invLogPow 10 * K.J * norm2 y.center2 := by
+  have c1 : ((K.Q : ℝ) ^ 8 * K.lam * K.J / 2 ^ k + 2 * (K.invLogPow 60 * K.J) + 2 * K.invLogPow 11 * K.J) * norm2 y.centerByFirstMoment ≤
+      K.invLogPow 10 * K.J * norm2 y.centerByFirstMoment := by
     apply mul_le_mul_of_nonneg_right _ hY
     have a1 := hN.hundred_mul_inv_log_pow_le_of_lt (i := 11) (j := 60) (by norm_num)
     have a2 := hN.hundred_mul_inv_log_pow_le_of_lt (i := 10) (j := 11) (by norm_num)

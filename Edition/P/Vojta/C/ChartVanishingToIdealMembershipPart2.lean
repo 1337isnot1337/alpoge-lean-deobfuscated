@@ -1,7 +1,13 @@
 /- Reading edition
-Relates chart Jacobians and Witt coordinates, evaluates chart transforms explicitly, and
-shows that high chart weight monomials evaluate into the span of exact weight filtration
-pieces, concluding the membership statement.
+Identifies the determinant of the reindexed Jacobian matrix with a renamed Jacobian and
+computes Witt-variable coefficients. Evaluates `reducedCoeffs` as a weighted sum, and
+shows that monomials, and chart polynomials supported on such monomials, whose row
+prime-power weights are large in every row evaluate into the ideal spanned by evaluations
+of polynomials of weight at least `card ν * L`. It concludes with
+`witt_specialization_statement_holds`, proving `WittSpecializationStatement` by exhibiting
+exponent `2 * w` in `MemJacobianSaturatedWittIdeal`. Warning: `mem_weightedDegGeOne` is
+used here as the general threshold characterization of `weightAtLeast … γ`, not only for
+threshold `1`.
 -/
 
 module
@@ -14,7 +20,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open Fintype (card)
 
 private lemma eval_witt_polynomial_rename {p : ℕ} [Fact p.Prime] {K S α β : Type} [Field K] [CommRing S]
@@ -188,7 +194,7 @@ private lemma eval_mem_weighted_witt_ideal {p : ℕ} [Fact p.Prime] {K σ ν A :
 theorem witt_specialization_statement_holds : WittSpecializationStatement := by
   intro p _ K σ ν _ _ _ _ _ _ ρ l y D w e η hη q _ hw hQAux
   set U := wittVariables p (fun _ : σ ⊕ ν => 2 ^ l + 1) K with hU
-  set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
+  set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (UniformCoordPolynomial K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
   have hxe : x ∘ e = U := funext fun a => by simp [hx]
   have hΔ : (evalWittPolynomial p K x (Matrix.of fun i j => pderiv j (reindexPolynomials e ρ i)).det).coeff 0 =
       (evalWittPolynomial p K U (jacobian5 ρ)).coeff 0 := by
@@ -205,7 +211,7 @@ theorem witt_specialization_statement_holds : WittSpecializationStatement := by
     congr 1
     unfold homogenizedWittLift
     refine Finset.sum_congr rfl fun b _ => ?_
-    have hAevalReindex : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) : JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν))) =
+    have hAevalReindex : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) : UniformCoordPolynomial K (2 ^ l + 1) (σ ⊕ ν))) =
         rename fun i => zeroCoordIdx5 (2 ^ l) (e.symm i) := algHom_ext fun i => by simp
     simp only [hx, hU, witt_variables_coeff_zero7, witt_variables_coeff_succ, hAevalReindex]
   unfold MemJacobianSaturatedWittIdeal

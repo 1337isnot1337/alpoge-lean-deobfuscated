@@ -1,7 +1,12 @@
 /- Reading edition
 Defines a hypothesis bundle for a mixing step with weight profiles p, g, g′ and top, two
 moduli q and q′, a parameter λ ≤ 1, scale window conditions, and existence of good
-approximants.
+approximants. Field names left unchanged assert false mathematics. The field
+`prime_power_scale_of_bounds` states admissibility of the scaling. The field
+`width_params_exist` is a width inequality, not an existence statement. The field
+`toBoundedStep` states the four profiles decrease. The field `tiles` states the four
+profiles are band constant. The field `qq` states q′ times T to the tenth power does not
+exceed q.
 -/
 
 module

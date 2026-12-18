@@ -52,7 +52,7 @@ theorem exists_imported_model_of_base_coordinates (lv : PureShimura2.F.Canonical
     (hHomogEval y t p (mp p).1).trans_ne (mul_ne_zero (pow_ne_zero _ (mul_ne_zero t0 n)) n)
   have : ∀ s, ∃ f, IsForm2 D.L D.y₀ (D.level2 M) (k * 2) f ∧
       ∀ y F, IsAdaptedFrame2 D.L D.y₀ y F → f F = Θ y s / d F ^ (k * 2) := fun s => by
-    have hThetaHomog : D.hFLe3 M (k * 2) (Θ · s) := by
+    have hThetaHomog : D.IsAutomorphicForm M (k * 2) (Θ · s) := by
       simp only [hΘ]
       exact ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth b.holomorphic _, fun γ u y v => (congrArg (eval · (μ s)) (funext fun i => (hAtZero3 i).2 γ u y v)).trans
         ((MixedShimura2.toFiltration_smul2 (hMuHomog s) _ (θ y)).trans (congrArg (· * _) (pow_mul _ _ _).symm))⟩
@@ -162,7 +162,7 @@ theorem predicate_bound_mono2 {K α : Type} [Field K] [FiniteCoords K α] {T : t
   fun w a w' a' e => h w a w' a' fun P Q p q => e P Q (polynomial_bound_mono2 p l) (polynomial_bound_mono2 q l)
 theorem bounded_map_dup_snd {K α β : Type} [Field K] [FiniteCoords K α] [FiniteCoords K β] {b : ℕ} (l : 1 ≤ b) : ArithmeticCompatibleForms K b fun a : α × β => (a.2, a.2) := by
   rintro (j | j) <;> refine ⟨X (.inr j), poly_bound_X l _, fun a => ?_⟩ <;> rw [ev, eval_X] <;> rfl
-theorem homogeneous_vanishing_of_bounded_tests (closureProps : K.polynomialClosureProperties ℂ) (defectIdeal : K.LatticeIndexBound) {α : Type} {Y : Set α} {n b b₀ : ℕ} {θ : α → Fin n → ℂ} (B : ContainsSpecialLinear2 b) (f : b₀ ≤ b)
+theorem homogeneous_vanishing_of_bounded_tests (closureProps : K.polynomialClosureProperties ℂ) (defectIdeal : K.LatticeIndexBound) {α : Type} {Y : Set α} {n b b₀ : ℕ} {θ : α → Fin n → ℂ} (B : ScaleAtLeast65536 b) (f : b₀ ≤ b)
     (r1 : n ≤ b) (d : coeffBound2 b₀ (scaledThetaPairs Y θ θ)) (u : Fin n → ℂ)
     (hu : ∀ G, productCoeff (A 11 b) G → (∀ y ∈ Y, ∀ s : ℂ, s ≠ 0 → eval (s • θ y) G = 0) → eval u G = 0)
     (j : ℕ) (P : MvPolynomial (Fin n) ℂ) (p : P.IsHomogeneous j) (v : ∀ y ∈ Y, eval (θ y) P = 0) : eval u P = 0 := by
@@ -196,8 +196,8 @@ theorem period_model_of_bounded_equations (lv : PureShimura2.F.CanonicalHeights2
   obtain ⟨r1, ⟨k, hK, bs⟩, -, hSecondBound, -⟩ := nm.nm D M R sd l
   have d := bounded_theta_pair_relation nm sd l
   have f := g.hAtZero3 R
-  have B : ContainsSpecialLinear2 (F R) := le_trans (Setup6.hundred_le_lam (j := 9) sd.1) (g.le R)
-  have N : A (15 + 1) (F R) ≤ hxPolar F R := Setup6.nat_le_iterate_of_bound g.toGroundRelation (by decide)
+  have B : ScaleAtLeast65536 (F R) := le_trans (Setup6.hundred_le_lam (j := 9) sd.1) (g.le R)
+  have N : A (15 + 1) (F R) ≤ hxPolar F R := Setup6.nat_le_iterate_of_bound g.toMonotoneWithAckermannLowerBound (by decide)
   generalize hFirstFamily R = b₀ at d f r1 hK hSecondBound
   generalize hxPolar F R = R' at N ⊢
   generalize F R = b at f B N

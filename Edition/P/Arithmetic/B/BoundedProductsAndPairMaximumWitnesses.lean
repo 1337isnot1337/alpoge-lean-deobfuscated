@@ -38,7 +38,7 @@ theorem log_deriv_ratio_mem_cone_generators2 (δ : F → F) (u : Fin 4 → F) (i
 
 noncomputable def weightedLogDerivSeventhPower (D : Derivation K F F) (u : Fin 4 → F) (i j n : Fin 4) : F :=
   (u n)⁻¹ ^ 2 * (u i * (u j * logDeriv2 D (u i / u j) ^ 7))
-theorem pp_eq_valuation_of_maximal_coord {w : Valuation F Γ} {u : Fin 4 → F} {n : Fin 4} (h : w (u n) = n746359 w u) (i j : Fin 4) :
+theorem pp_eq_valuation_of_maximal_coord {w : Valuation F Γ} {u : Fin 4 → F} {n : Fin 4} (h : w (u n) = supCoordValuation w u) (i j : Fin 4) :
     pp D w u i j = w (weightedLogDerivSeventhPower D u i j n) := by
   unfold pp weightedLogDerivSeventhPower
   rw [← h, ← map_pow, ← map_div₀]; congr 1; ring
@@ -47,24 +47,24 @@ theorem weighted_log_deriv_mem_bounded_products (δ : F → F) {u : Fin 4 → F}
   have m := fun i => mem_bounded_products_of_mem4 one_pos (coord_mem_comparison_list D δ u i)
   bounded_products_mul (N := 1 * 2) (M := 1 + (1 + 1 * 7)) (by simp [hu]) (bounded_products_pow 2 (bounded_products_inv (m n)))
     (bounded_products_mul (hu i) (m i) (bounded_products_mul (hu j) (m j) (bounded_products_pow 7 (mem_bounded_products_of_mem4 one_pos (log_deriv_ratio_mem_cone_generators2 δ u i j)))))
-theorem pp_le_pair_max (w : Valuation F Γ) (u : Fin 4 → F) (i j : Fin 4) : pp D w u i j ≤ f670928 D w u :=
+theorem pp_le_pair_max (w : Valuation F Γ) (u : Fin 4 → F) (i j : Fin 4) : pp D w u i j ≤ pairValuationSup D w u :=
   Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (i, j))
-theorem exists_nonzero_pair_max_witness {u : Fin 4 → F} (s : NondegenerateSolution D u) (w : Valuation F Γ) : ∃ i j n, w (u n) = n746359 w u ∧
-    f670928 D w u = w (weightedLogDerivSeventhPower D u i j n) ∧ weightedLogDerivSeventhPower D u i j n ≠ 0 := by
+theorem exists_nonzero_pair_max_witness {u : Fin 4 → F} (s : NondegenerateSolution D u) (w : Valuation F Γ) : ∃ i j n, w (u n) = supCoordValuation w u ∧
+    pairValuationSup D w u = w (weightedLogDerivSeventhPower D u i j n) ∧ weightedLogDerivSeventhPower D u i j n ≠ 0 := by
   obtain ⟨n, hn⟩ := exists_coordinate_eq_sup2 w u
   obtain ⟨c, -, hc⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2
-  have e : f670928 D w u = w (weightedLogDerivSeventhPower D u c.1 c.2 n) := hc.trans (pp_eq_valuation_of_maximal_coord hn _ _)
+  have e : pairValuationSup D w u = w (weightedLogDerivSeventhPower D u c.1 c.2 n) := hc.trans (pp_eq_valuation_of_maximal_coord hn _ _)
   refine ⟨_, _, n, hn, e, fun z => ?_⟩
   obtain ⟨i, j, h⟩ := s.exists_nondegenerate_index
   have := pp_le_pair_max (D := D) w u i j
   rw [e, z, pp_eq_valuation_of_maximal_coord hn] at this
   simp [weightedLogDerivSeventhPower, logDeriv2, s.ne, h] at this
-theorem pair_max_eq_of_witness_dominates {u : Fin 4 → F} {w : Valuation F Γ} {i j n} (hn : w (u n) = n746359 w u)
-    (h : ∀ k l, w (weightedLogDerivSeventhPower D u k l n) ≤ w (weightedLogDerivSeventhPower D u i j n)) : f670928 D w u = w (weightedLogDerivSeventhPower D u i j n) :=
+theorem pair_max_eq_of_witness_dominates {u : Fin 4 → F} {w : Valuation F Γ} {i j n} (hn : w (u n) = supCoordValuation w u)
+    (h : ∀ k l, w (weightedLogDerivSeventhPower D u k l n) ≤ w (weightedLogDerivSeventhPower D u i j n)) : pairValuationSup D w u = w (weightedLogDerivSeventhPower D u i j n) :=
   le_antisymm (Finset.sup_le fun c _ => (pp_eq_valuation_of_maximal_coord hn c.1 c.2).trans_le (h _ _)) ((pp_eq_valuation_of_maximal_coord hn i j).symm.trans_le (pp_le_pair_max w u i j))
 
-theorem pair_witness_order_nonneg {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {v : Valuation F Γ} {i j n} (hn : secondaryOrder (v (u n)) = secondaryOrder (n746359 v u))
+theorem pair_witness_order_nonneg {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {v : Valuation F Γ} {i j n} (hn : secondaryOrder (v (u n)) = secondaryOrder (supCoordValuation v u))
     (h1 : ∀ g, D g ≠ 0 → (0 ≤ secondaryOrder (v g) → 0 ≤ secondaryOrder (v (D g))) ∧ -1 ≤ secondaryOrder (v (D g)) - secondaryOrder (v g))
     (f : ∀ i, normalizedCoordOrder v u i = 0 ∨ 7 ≤ normalizedCoordOrder v u i) (n0 : weightedLogDerivSeventhPower D u i j n ≠ 0) : 0 ≤ secondaryOrder (v (weightedLogDerivSeventhPower D u i j n)) := by
   have hVectorNeZero : logDeriv2 D (u i / u j) ≠ 0 := fun z => n0 (by simp [weightedLogDerivSeventhPower, z])
@@ -90,12 +90,12 @@ theorem plane_curve_bound_of_image_bound : ActivePairReduction := by
   rintro ⟨⟨⟨hF, -⟩, -⟩, -, -, -, -, -, -, -, -, hE⟩ ho K F _ _ _ _ _ D u s f B hB C I hI ⟨-, ty⟩
   by_contra no
   have sub : ∀ δ q, pairing_radical_bound D δ u ⊆ extendedComparisonSet D δ q u := fun δ q => (hE K F D u s 1 1 δ q).2.1
-  have cont : ∀ x d, f670928 D ((C.S x).w d) u ≠ 0 ∧ size2 (f670928 D ((C.S x).w d) u) = size2 (f670928 D (C.S x).projectedUnitValuation u) := fun x d => by
+  have cont : ∀ x d, pairValuationSup D ((C.S x).w d) u ≠ 0 ∧ size2 (pairValuationSup D ((C.S x).w d) u) = size2 (pairValuationSup D (C.S x).projectedUnitValuation u) := fun x d => by
     obtain ⟨i, j, n, hn, e, n0⟩ := exists_nonzero_pair_max_witness s ((C.S x).w d)
     rw [e, pair_max_eq_of_witness_dominates (valuation_eq_max_iff.2 fun k => DirectionalValuationSystem.base_indicator_le_of_direction_le _ d (valuation_eq_max_iff.1 hn k)) fun k l =>
       DirectionalValuationSystem.base_indicator_le_of_direction_le _ d ((pp_eq_valuation_of_maximal_coord hn k l).symm.trans_le ((pp_le_pair_max _ u k l).trans e.le))]
     exact ⟨by simpa using n0, (C.S x).size _ _⟩
-  have stop : ∀ x, (∀ d, 0 ≤ secondaryOrder (f670928 D ((C.S x).w d) u)) → ¬ HasNonconstantReduction u (C.S x) := fun x h m => by
+  have stop : ∀ x, (∀ d, 0 ≤ secondaryOrder (pairValuationSup D ((C.S x).w d) u)) → ¬ HasNonconstantReduction u (C.S x) := fun x h m => by
     obtain ⟨t, b, -⟩ := C.localSpec x
     obtain ⟨q, hq⟩ := hF K F D u s _ _ t (by simpa using (C.S x).small) (C.S x).generatorPencil2 b.1
     obtain ⟨i, j, n, -, e, n0⟩ := exists_nonzero_pair_max_witness s (C.S x).projectedUnitValuation
@@ -104,10 +104,10 @@ theorem plane_curve_bound_of_image_bound : ActivePairReduction := by
     exact no ⟨σ, x, m, z⟩
   obtain ⟨x, m⟩ := C.exists_nondegenerate_index s hB
   obtain ⟨d0⟩ := C.nonempty_dir s hB x
-  obtain ⟨Y, -, hMaxAttained, hY⟩ := C.max (fun e => f670928 D ((C.S e.1).w e.2) u) (fun _ => True) (fun _ _ _ _ => trivial)
+  obtain ⟨Y, -, hMaxAttained, hY⟩ := C.max (fun e => pairValuationSup D ((C.S e.1).w e.2) u) (fun _ => True) (fun _ _ _ _ => trivial)
     (fun x d _ _ => ⟨fun d' => ⟨(cont x d').1, (cont x d').2.trans (cont x d).2.symm⟩, fun h d' => by
       obtain ⟨i, j, n, hn, e, n0⟩ := exists_nonzero_pair_max_witness s (C.S x).projectedUnitValuation
-      have le : ∀ a, secondaryOrder (f670928 D ((C.S x).w a) u) ≤ secondaryOrder ((C.S x).w a (weightedLogDerivSeventhPower D u i j n)) := fun a => by
+      have le : ∀ a, secondaryOrder (pairValuationSup D ((C.S x).w a) u) ≤ secondaryOrder ((C.S x).w a (weightedLogDerivSeventhPower D u i j n)) := fun a => by
         have := (pp_eq_valuation_of_maximal_coord (direction_max_of_base_max_no_symmetry s.ne _ (stop x h) hn a) i j).symm.trans_le (pp_le_pair_max (D := D) _ u i j)
         rw [le_iff_dim_lt_or_eq_and_order_ge2 (by simpa using n0) (cont x a).1, (cont x a).2, e, (C.S x).size] at this
         exact (this.resolve_left (lt_irrefl _)).2

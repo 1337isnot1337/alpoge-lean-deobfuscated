@@ -62,10 +62,10 @@ theorem Enumerates.truncatedSupportFiber_eq_filtration (R : ℕ) : truncatedSupp
 theorem Enumerates.rescaledSupportFiber_eq_approxFibre (Λ : FrobeniusData K) : rescaledSupportFiber Λ N z s = approxFibre Λ nd (fun v => z (nd v)) s := by
   classical
   funext f
-  have key := (h.imported_height_final_tail (frobIterEmbedding Λ f)).truncatedSupportFiber_eq_filtration (fun v => Λ.Q f • z (Λ.up f v)) (Λ.exists_root_of_pow_eq f s) (f * Λ.q ^ f)
+  have key := (h.imported_height_final_tail (frobIterEmbedding Λ f)).truncatedSupportFiber_eq_filtration (fun v => Λ.Q f • z (Λ.up f v)) (Λ.onePointInverseIterate f s) (f * Λ.q ^ f)
   refine congrArg (fun x => (Λ.Q f)⁻¹ • x) (key.trans (congrArg
-    (fun y => chartInterp (nd.trans (frobIterEmbedding Λ f)) y (f * Λ.q ^ f) (Λ.exists_root_of_pow_eq f s)) (funext fun v => ?_)))
-  show Λ.Q f • z (Λ.up f (Λ.exists_root_of_pow_eq f (nd v))) = Λ.Q f • z (nd v)
+    (fun y => chartInterp (nd.trans (frobIterEmbedding Λ f)) y (f * Λ.q ^ f) (Λ.onePointInverseIterate f s)) (funext fun v => ?_)))
+  show Λ.Q f • z (Λ.up f (Λ.onePointInverseIterate f (nd v))) = Λ.Q f • z (nd v)
   rw [Λ.up_down2]
 
 theorem Enumerates.supportFiberLimit_add_weighted (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p] :

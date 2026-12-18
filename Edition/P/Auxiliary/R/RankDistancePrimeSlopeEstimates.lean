@@ -42,7 +42,7 @@ theorem DegreeTheory.boxDegreeDefect_le_sub_local_sums {A : ArithmeticModel} (d 
   simp only [DegreeTheory.boxDegreeDefect]
   linarith
 
-namespace EffectiveMixedShimuraModelForm
+namespace GrowthScaleModels
 
 def Place2.primeDivisors : Place2 → ℕ → Finset Nat.Primes
   | .fin u, i => FinitePlace2.supportFunction (u i)
@@ -233,5 +233,5 @@ theorem sum_weighted_defects_le (x z : S.X) :
   linarith
 
 end FinitePlace2
-end EffectiveMixedShimuraModelForm
+end GrowthScaleModels
 end AuxiliaryTheory

@@ -56,7 +56,7 @@ theorem hLowerBound6 (etale_coordinate_ring_properties : EtaleCoordinateProperti
       exact ⟨n, _, (isLinearApproach_add_mul B (isLinearApproach_const2 (b l))).2, fun y ε t => by
         simp only [Pi.mul_apply, e y ε t, map_mul, eval₂Hom_X']; push_cast; ring⟩
   obtain ⟨n', f, hf, hfVal⟩ := key
-  have hExistsY : ∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, LocalAlgebraicChart v C (W.i δ.j) y ∧ v.V.valuation ((f * G) y) = 1 := by
+  have hExistsY : ∃ y ∈ D.subspaceSlice U c, LocalAlgebraicChart v C (W.i δ.j) y ∧ v.V.valuation ((f * G) y) = 1 := by
     have c := ch (ε := (x.comp ι).comp δ.lam) t
     obtain ⟨z, hzMem, hzVal⟩ := (mem_preimageSubring_iff c.1).1 (inv_mem_of_isIntegral (intClosure_chart_le_preimage A c hkMem.2) (intClosure_mono (sup_le (le_preimageSubring_of_evalHom (ε := (x.comp ι).comp δ.lam) t) (constantLift_le_preimage A c.1)) hkLe))
     have g1 := valuation_eq_one_of_mul_left (ArithmeticPeriodModelExists.1 y c) hzMem (by rw [((hGVal y c.1 c.2.1).mul hzVal).model_hom_ext_of_projection (mul_inv_cancel₀ hkVal ▸ consistentBlockSum_one c.1), map_one])

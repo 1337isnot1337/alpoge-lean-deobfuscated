@@ -72,7 +72,7 @@ private def normalizedRatioModel {ι : Type} [Fintype ι] [DecidableEq ι] (f : 
   x j := f (enumerateFrom i₀ j) / f i₀
   x_zero := by simp [enumerate_from_zero, div_self (hf i₀)]
   x_ne j := div_ne_zero (hf _) (hf i₀)
-  auxProof := by
+  coordinatesGenerateField := by
     rw [← hgen]
     congr 1
     ext y
@@ -161,7 +161,7 @@ theorem local_model_of_jacobian_hypotheses : LocalModelFromJacobianHypotheses :=
   let F : Fintype.piFinset V → K := fun α => ∏ s, α.1 s
   have hF : ∀ α, F α ≠ 0 := fun α => Finset.prod_ne_zero_iff.mpr fun s _ => hAlphaNe α.1 α.2 s
   have hgen : IntermediateField.adjoin k (Set.range fun α => F α / F ⟨α₀, hα₀⟩) = ⊤ := by
-    rw [eq_top_iff, ← W.auxProof, IntermediateField.adjoin_le_iff]
+    rw [eq_top_iff, ← W.coordinatesGenerateField, IntermediateField.adjoin_le_iff]
     rintro _ ⟨a, rfl⟩
     apply IntermediateField.subset_adjoin
     refine ⟨⟨Function.update α₀ 0 (W.x a), hUpdateMem _ hα₀ 0 _ (by simp [V])⟩, ?_⟩
@@ -293,10 +293,10 @@ theorem local_model_of_jacobian_hypotheses : LocalModelFromJacobianHypotheses :=
       · rw [hPivot2]; exact hD
       · rw [hPivot2]; exact hU
   refine ⟨z, a, ![idx1, idx2, routing_lower_bound, idx4, idx5], ⟨fun i => ⟨(hz i).1, (hz i).2.1⟩, hSpan, fun i => (hz i).2.2, ?_⟩, ?_⟩
-  · have hValNegOne : importedHeightGapProof (fun j : Fin (0 + 2) => (![0, 1] : Fin (0 + 2) → K) j / ![0, 1] 1) = -1 := by
+  · have hValNegOne : pairwiseDiffProduct (fun j : Fin (0 + 2) => (![0, 1] : Fin (0 + 2) → K) j / ![0, 1] 1) = -1 := by
       have h0 : (Finset.univ : Finset (Fin (0 + 2))).erase 0 = {1} := by ext j; fin_cases j <;> simp
       have h1 : (Finset.univ : Finset (Fin (0 + 2))).erase 1 = {0} := by ext j; fin_cases j <;> simp
-      rw [importedHeightGapProof, Fin.prod_univ_two, h0, h1]
+      rw [pairwiseDiffProduct, Fin.prod_univ_two, h0, h1]
       simp
     refine ⟨1, by simp, fun j => ?_, ?_, ?_⟩
     · show _ ∈ S

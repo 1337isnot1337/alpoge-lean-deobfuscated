@@ -125,7 +125,7 @@ theorem exists_dynamical_model [IsAlgClosed Q] [Algebra ℚ k] {M δ e : ℕ} (t
     rintro x hx rfl
     obtain ⟨i, a, b⟩ := ((S1 hx).and σ.rep_zero_eventually).exists
     exact ((A i).mem _ a).1 (funext fun _ => b)
-  have nd : ∀ x, (∀ P ∈ transfer_coefficient_sum_vanishing S, eval x P = 0) → weightedCopies F x = 0 → x = 0 := fun x hx h => by_contra fun x0 => by
+  have nd : ∀ x, (∀ P ∈ coneVanishingIdeal S, eval x P = 0) → weightedCopies F x = 0 → x = 0 := fun x hx h => by_contra fun x0 => by
     have : ∀ i, ∃ P : MvPolynomial (Fin (M + 1)) k, P.IsHomogeneous e ∧ (∀ y ∈ (A i).S, eval y P = 0) ∧
         (r x i ≠ 0 ∧ weightedCopies (A i).g (r x i) = 0 → eval (r x i) P ≠ 0) := fun i => by
       by_cases c : r x i ≠ 0 ∧ weightedCopies (A i).g (r x i) = 0
@@ -174,15 +174,15 @@ theorem exists_dynamical_model [IsAlgClosed Q] [Algebra ℚ k] {M δ e : ℕ} (t
     filter_upwards [hFIterate x, it m x] with i a b
     rw [hEq6 i] at a
     exact a.trans b.symm
-  have hNilIter : ∀ m x, (∀ P ∈ transfer_coefficient_sum_vanishing S, eval x P = 0) → (weightedCopies F)^[m] x = 0 → x = 0 := fun m => by
+  have hNilIter : ∀ m x, (∀ P ∈ coneVanishingIdeal S, eval x P = 0) → (weightedCopies F)^[m] x = 0 → x = 0 := fun m => by
     induction m with
     | zero => exact fun _ _ h => h
     | succ m ih => exact fun x a h => nd x a (ih _ (fun P b => (eval_bind4 F x P).symm.trans (a _ (bind_mem_cone_ideal_of_mapsTo hF st P b))) h)
   rw [← hFIterEq] at st'
   have mp := bind_mem_cone_ideal_of_mapsTo hF' st'
-  have hNilF : ∀ x, (∀ P ∈ transfer_coefficient_sum_vanishing S', eval x P = 0) → weightedCopies F' x = 0 → x = 0 := fun x a h =>
+  have hNilF : ∀ x, (∀ P ∈ coneVanishingIdeal S', eval x P = 0) → weightedCopies F' x = 0 → x = 0 := fun x a h =>
     hNilIter m x (fun P b => a P (vanishing_antitone sub b)) (hFIterEq ▸ h)
-  refine ⟨δ ^ m, κ, f, F', transfer_coefficient_sum_vanishing S', two.trans (Nat.le_self_pow m0.ne' δ), hf, co, pr, homogeneous_component_mem_cone_ideal3 S', mp, hNilF, hKappaLe, hKappaSpec, ?_, ?_⟩
+  refine ⟨δ ^ m, κ, f, F', coneVanishingIdeal S', two.trans (Nat.le_self_pow m0.ne' δ), hf, co, pr, homogeneous_component_mem_cone_ideal3 S', mp, hNilF, hKappaLe, hKappaSpec, ?_, ?_⟩
   · rintro x ⟨x0, on, hRightInv3, pre⟩
     refine ⟨fun a => x0 (hNilF x on a), fun P b => (eval_bind4 F' x P).symm.trans (on _ (mp P b)), fun j => ?_,
       fun l => ((pre (δ ^ m * (l + 1))).and (hFIterate x)).mono fun i a => ?_⟩

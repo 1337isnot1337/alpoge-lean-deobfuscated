@@ -15,7 +15,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm
+open GrowthScaleModels
 
 private theorem exists_rat_nnreal_between {x y : ℝ} (h0 : 0 ≤ x) (h : x < y) :
     ∃ t : ℝ≥0, x < t ∧ (t : ℝ) < y ∧ ∃ q : ℚ, (t : ℝ) = q := by

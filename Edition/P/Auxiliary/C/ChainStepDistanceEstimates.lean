@@ -14,7 +14,7 @@ import P.Auxiliary.A.AuxiliarySummandShearComparison
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open GrowthScale Density2
 
@@ -73,7 +73,7 @@ theorem dist_sq_le_of_linear_relation {𝔭 : Place2} (hWithinBounds3 : 𝔭.wit
   have hs := (hd.box_and_indep_add_smul hV hiV).1
   have hJointBox : R.JointBoxLaw ![V, X] ![z 0, hXAux] := box_pair_of_indep_family hV hd.compare_of_coordinate_dependence hiV 0 hX
   have key := fun V' (h1 : R.BoxLaw V' (z 0)) (h2 : R.ApproxIndependent V' ![X, L, Y]) => by
-    have hst := hd.exists_power_series_correction W hWithinBounds3 hc hl h1 h2
+    have hst := hd.dist_sq_le W hWithinBounds3 hc hl h1 h2
     rwa [lex_key_independent_of_auxiliary W hWithinBounds3 hJointBox (box_pair_of_indep_family h1 hd.compare_of_coordinate_dependence h2 0 hX) hs] at hst
   have hnn := (sq_nonneg _).trans (key V hV hiV)
   have hle := dist_le_of_auxiliary_sum_bound W hWithinBounds3 hc hX hL hX' hL' hY (hl.1 0 (Nat.zero_le _)).2 (hl.1 0
@@ -171,7 +171,7 @@ theorem dist_le_of_approx_congruence {𝔖} {P : ℕ → ℕ} (hP : ∀ᶠ i in 
   have hClosed4 := hg.2.1 ![V, X] _ hJointBox (fun α => by fin_cases α; exacts [hz (r + 1 - 0), hz.mem4]) (by
     filter_upwards [hEventually17] with i hi
     simpa using hi)
-  have hst := hd.exists_power_series_correction W hPoly8 hg.1 (W.tower_of_log_shift_closure hP hg hz hs r) hV hiV
+  have hst := hd.dist_sq_le W hPoly8 hg.1 (W.tower_of_log_shift_closure hP hg hz hs r) hV hiV
   have hcd : W.lexKey (.fin P) (W.ζ 1 V) (W.ζ r (V + X)) = 0 := hClosed4 _ (zeta_mem_range_K W hF (r : ℝ≥0) 0) _ (zeta_mem_range_K
       W hF 1 1)
   rw [e1, hcd, mul_zero, add_zero] at hst
@@ -280,4 +280,4 @@ theorem tendsto_family_error_zero (n : ℕ) : Tendsto (secondErrorBound n) atTop
   convert h4 using 2
   simp
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

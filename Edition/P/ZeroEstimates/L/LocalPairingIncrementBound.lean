@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone LocalModels
 
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
 
-theorem auxiliary_structure_of_components (s : OnePoint K) (θ ε : ℝ≥0) (hThetaPos9 : 0 < θ) (hThetaLeOne : θ < 1) (hε : 0 < ε) {m o hThirdOpposite : ℝ}
+theorem le_local_pairing_add_smul_sub (s : OnePoint K) (θ ε : ℝ≥0) (hThetaPos9 : 0 < θ) (hThetaLeOne : θ < 1) (hε : 0 < ε) {m o hThirdOpposite : ℝ}
     {z₀ y : M.F} {ζ : FrobeniusProjectiveFiltration p M}
     (h1 : m / θ - o ≤ ProjectiveFiltration.localPairing s (θ⁻¹ • z₀) ζ)
     (h2 : (ε / (1 - θ) : ℝ≥0) * norm2 y ^ 2 - o ≤ ProjectiveFiltration.localPairing s ((ε / (1 - θ)) • y) ζ)

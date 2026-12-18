@@ -44,7 +44,7 @@ theorem point_frame_integrality_proof : DirectionsIncluded → UniformBoundInput
   obtain ⟨hKey, -, hFinal⟩ := cc N n a b e d E E R J (algebraMap E R) G γ l S x D hG can o hp.one
     (fun i c => (D i).map_algebraMap c) hp.frame.dual
   have key : ∀ (k : ℕ) (f : Poly2 N E) (O : ValuationSubring R), f.IsHomogeneous (b * k) → Over E O →
-      UniformBounds2.FieldInequalityAt D O (a * k) (aeval x f / aeval x (diagonalChartPolynomial γ l S) ^ k) 1 := by
+      UniformBounds2.HasLogJacobianValuationBound D O (a * k) (aeval x f / aeval x (diagonalChartPolynomial γ l S) ^ k) 1 := by
     intro k f O hf hAlgMem7
     have : Nonempty (Fin N) := ⟨l⟩
     obtain ⟨l', hl⟩ := Finite.exists_max fun j => O.valuation (x j)

@@ -18,7 +18,7 @@ local notation "ι" => algebraMap F E
 theorem algebraMap_mem_integralClosure {a : F} (h : a ∈ A) : ι a ∈ B := (B).algebraMap_mem ⟨a, h⟩
 theorem val {x : E} (h : x ∉ B) : ∃ O : ValuationSubring E, (∀ b ∈ B, b ∈ O) ∧ x ∉ O :=
   Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn (R := (B).toSubring) h
-theorem compare_of_coordinate_dependence [FiniteDimensional F E] (O : ValuationSubring E) {y : E} (hy : y ∈ O) :
+theorem exists_mul_mem_not_valuation_lt_one [FiniteDimensional F E] (O : ValuationSubring E) {y : E} (hy : y ∈ O) :
     ∃ s ∈ B, s * y ∈ B ∧ ¬ O.valuation s < 1 := by
   have i := IsIntegral.of_finite F y
   obtain ⟨j, hjMem, hjMax⟩ := (minpoly F y).support.exists_max_image (fun n => A.valuation ((minpoly F y).coeff n))
@@ -77,7 +77,7 @@ theorem mul_mem_of_trace_mul_mem {x : E} (h : ∀ g ∈ B, trace F E (x * g) ∈
     obtain ⟨b, e⟩ := (IsIntegrallyClosed.isIntegral_iff (R := O)).1 ⟨p.map ((ι).codRestrict O f), p1.map _, by
       rw [eval₂_map]; exact p2⟩
     exact e ▸ b.2)
-  obtain ⟨s, s1, s2, hSumEq39⟩ := compare_of_coordinate_dependence A O ((O.mem_or_inv_mem _).resolve_left c)
+  obtain ⟨s, s1, s2, hSumEq39⟩ := exists_mul_mem_not_valuation_lt_one A O ((O.mem_or_inv_mem _).resolve_left c)
   have x0 : x ≠ 0 := fun z => c (by simp [z])
   have ac : ∀ (g : Gal(E/F)), ∀ b ∈ B, g b ∈ B := fun g b hb => IsIntegral.map (g.restrictScalars A) hb
   let I : Ideal B :=

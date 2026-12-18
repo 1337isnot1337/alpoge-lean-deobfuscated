@@ -16,7 +16,7 @@ theorem skeleton_assembly : SectionExistenceStep := by
   intro T h1 h2 h3 L Ω F _ _ _ _ _ _ t₀ hB hg X b S M hM hS n
   have hC := T.point_bound_inputs.saturated_of_lift_base
   have sk := T.loc.skel L S
-  have key : 2 ≤ n → ∀ y ∈ S.gluedDifferentials n 0, ∃ s ∈ forall_mem_countable X b.1 n, ∀ β : S.ComponentPlace, β.2.OrderAtLeast3 0 (y β.1 * S.gen β ^ (n : ℤ)) ∧
+  have key : 2 ≤ n → ∀ y ∈ S.gluedDifferentials n 0, ∃ s ∈ gaussSupNormUnitBall X b.1 n, ∀ β : S.ComponentPlace, β.2.OrderAtLeast3 0 (y β.1 * S.gen β ^ (n : ℤ)) ∧
       ∃ u, u ≠ 0 ∧ β.2.order3 u = 0 ∧ (β ∈ S.nodeSupport2 → β.2.val u = 1) ∧ sectionReduction X M n β s = y β.1 * S.gen β ^ (n : ℤ) * u :=
     fun hn y hy => by
     obtain ⟨q, hJetPreds, hScalarsForm, rfl⟩ := T.point_bound_inputs.form.map_inl3 L Ω F t₀ hB hg X b S M hM hS n (by omega) y hy

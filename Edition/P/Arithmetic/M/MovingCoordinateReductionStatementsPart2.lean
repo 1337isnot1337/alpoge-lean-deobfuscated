@@ -25,7 +25,7 @@ def MovingCoordinatesActionFormula : Prop :=
 def MovingDerivativeExponentBound : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] [Infinite K] (m q : ℕ)
     (θ : Fin q → WittVector p K) (μ₁ μ₂ T : ℕ) (Q : CoordPolynomial K (constantDepth 2 (m + 1))),
-    WittAuxiliary.AuxVar (fun v => parameterMatrix (θ v)) m μ₁ μ₂ T (rename (fun v : CoordIndex (constantDepth 2 (m + 1)) => v.1) Q) →
+    WittAuxiliary.IsAuxiliaryPolynomial (fun v => parameterMatrix (θ v)) m μ₁ μ₂ T (rename (fun v : CoordIndex (constantDepth 2 (m + 1)) => v.1) Q) →
     ∀ (v : Fin q) (e : ℕ), ¬ p ∣ e → ∀ (I : WittMultiIndex (constantDepth 2 (m + 1))) (a : WittMultiIndex (constantDepth 3 (m + 1))),
       a ∈ (ev K _ (wittShear p K m (θ v) e) (D p K I Q)).support →
       μ₁ * e - (μ₂ + 2 * T * e) - (e + m + 1) * SectorVanishing.wt p I ≤ a (parameterCoord m)

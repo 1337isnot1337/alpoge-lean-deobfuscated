@@ -24,12 +24,12 @@ variable (pure : ∀ a, T.isIntegralSaturated (V a))
 include pure
 
 theorem combine_mem {ρ : Type} [Fintype ρ] (v : Matrix ρ κ ℤ) (a : κ → A) :
-    (span_bounded_elements_eq_top v fun i => V (a i)) ∈ T.C ρ ∧ (span_bounded_elements_eq_top v fun i => V (a i)) ≤ T.o.pow ρ :=
+    (columnImageSpan v fun i => V (a i)) ∈ T.C ρ ∧ (columnImageSpan v fun i => V (a i)) ≤ T.o.pow ρ :=
   ⟨Finset.sup_induction (T.bot_mem' ρ) (fun _ h _ => (T.C ρ).sup_mem h) fun i _ =>
     T.mapMem _ _ (pure (a i)).1, columnSpan_le_pow v fun i => (pure (a i)).2.1.trans_eq (Closed2.pow_unit _)⟩
 
 omit pure in
-theorem eval_eq_map_inf_kernel (d : MatrixPresentation A ι) : d.eval V = ((span_bounded_elements_eq_top d.v fun i => V (d.a i)) ⊓ comap2 d.k ⊥).map d.p := by
+theorem eval_eq_map_inf_kernel (d : MatrixPresentation A ι) : d.eval V = ((columnImageSpan d.v fun i => V (d.a i)) ⊓ comap2 d.k ⊥).map d.p := by
   simp only [MatrixPresentation.eval, castMatrix_int]
 
 theorem eval_mem2 (d : MatrixPresentation A ι) : d.eval V ∈ T.C ι ∧ d.eval V ≤ T.o.pow ι := by
@@ -38,8 +38,8 @@ theorem eval_mem2 (d : MatrixPresentation A ι) : d.eval V ∈ T.C ι ∧ d.eval
     map_le_pow_of_le _ (inf_le_left.trans ho)⟩
 
 theorem growthRate_saturated_eval_eq_sub (d : MatrixPresentation A ι) : T.growthRate (T.hom_isSaturated (d.eval V)) =
-    T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top (fromRows d.k d.p * d.v) fun i => V (d.a i))) -
-      T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top (d.k * d.v) fun i => V (d.a i))) := by
+    T.growthRate (T.hom_isSaturated (columnImageSpan (fromRows d.k d.p * d.v) fun i => V (d.a i))) -
+      T.growthRate (T.hom_isSaturated (columnImageSpan (d.k * d.v) fun i => V (d.a i))) := by
   obtain ⟨hC, ho⟩ := combine_mem pure d.v d.a
   have h₁ := growth_rate_saturation_rank_nullity (fromRows d.k d.p) hC ho
   have h₂ := growth_rate_saturation_rank_nullity d.k hC ho
@@ -70,12 +70,12 @@ theorem valDist_map_le (t : Matrix κ ι ℚ) (S S' : M.Sub ι) :
       linarith [FiniteRankModel.dim_eq_map_add_ker t X, FiniteRankModel.dim_eq_map_add_ker t Y, FiniteRankModel.dim_mono (inf_le_inf_right (comap2 t (⊥ : M.Sub κ)) h)]) S S'
 
 private theorem columnSpan_eq_span_intMatrixCast {ρ μ : Type} [Fintype ρ] [Fintype μ] (v : Matrix ρ μ ℤ) (W : μ → M.Sub Unit) :
-    columnSpan v W = span_bounded_elements_eq_top (intMatrixCast ℚ v) W := by rw [FiniteRankModel.combine_eq_iSup]; rfl
+    columnSpan v W = columnImageSpan (intMatrixCast ℚ v) W := by rw [FiniteRankModel.combine_eq_iSup]; rfl
 
 theorem exists_val_preserving_lift (gen : ∀ (ι : Type) [Fintype ι], M.approxClosure (Set.range U) ι = Set.univ)
     (pure : ∀ a, T.isIntegralSaturated (V a)) (top : ∃ a, U a = ⊤)
     (rk : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → A),
-      T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v fun i => V (a i))) = FiniteRankModel.size2 (columnSpan v fun i => U (a i))) :
+      T.growthRate (T.hom_isSaturated (columnImageSpan v fun i => V (a i))) = FiniteRankModel.size2 (columnSpan v fun i => U (a i))) :
     ∃ f : ∀ (ι : Type) [Fintype ι], M.Sub ι → IntegralSaturatedSub T ι, (∀ a, (f Unit (U a)).1 = V a) ∧
       (∀ (ι : Type) [Fintype ι] (S : M.Sub ι), T.growthRate (f ι S).1 = FiniteRankModel.size2 S) ∧
       (∀ (ι : Type) [Fintype ι] (S S' : M.Sub ι), f ι (S ⊓ S') = f ι S ⊓ f ι S') ∧

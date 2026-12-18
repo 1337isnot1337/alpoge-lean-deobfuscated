@@ -53,7 +53,7 @@ theorem pderiv_coeff_shift (P : Poly2 s) (l : List (Fin s)) : ∀ α, ∃ c ≠ 
   | cons a l ih => exact fun α => (ih (α + .single a 1)).elim fun c h => ⟨c * (α a + 1), mul_ne_zero h.1 (Nat.cast_add_one_ne_zero _),
       by rw [List.foldr_cons, coeff_pderiv, h.2, List.map_cons, List.sum_cons, add_assoc, mul_assoc]⟩
 theorem monomialWronskian_ne_zero {x : smallCols s → smallCols s} (hx : AnalyticAt ℂ x p) (x0 : x p = 0) (x1 : fderiv ℂ x p = 1) :
-    local_constancy_of_analytic_ring (standard_statement s) (fun (μ : MultiIndex2 s i) w => eval (x w) (monomial (multiIndexToFinsupp μ) 1)) p ≠ 0 := by
+    generalizedWronskian (standard_statement s) (fun (μ : MultiIndex2 s i) w => eval (x w) (monomial (multiIndexToFinsupp μ) 1)) p ≠ 0 := by
   obtain ⟨A, hA, e⟩ : ∃ A : smallCols s → Fin s → smallCols s, AnalyticAt ℂ A p ∧ ∀ᶠ w in 𝓝 p, ∀ a, fderiv ℂ x w (A w a) = Pi.single a 1 :=
     ⟨fun w a => Ring.inverse (fderiv ℂ x w) (Pi.single a 1), analyticAt_pi_iff.2 fun a => (((analyticAt_inverse 1).comp_of_eq
       hx.fderiv x1).contDiffAt.clm_apply (n := ⊤) contDiffAt_const).analyticAt, (hx.fderiv.continuousAt.eventually
@@ -67,7 +67,7 @@ theorem monomialWronskian_ne_zero {x : smallCols s → smallCols s} (hx : Analyt
   refine right_ne_zero_of_mul ((hm A (fun _ => 1) (fun μ w => eval (x w) (monomial (multiIndexToFinsupp μ) 1)) p hA analyticAt_const fun μ =>
     AnalyticAt.aeval_mvPolynomial (analyticAt_pi_iff.1 hx) _).symm.trans_ne ?_)
   simp only [one_mul]
-  rw [local_constancy_of_analytic_ring, show of _ = diagonal fun ν => c ν (monomial (multiIndexToFinsupp ν) 1) from Matrix.ext fun ν μ => (k _ _).self_of_nhds.trans (by
+  rw [generalizedWronskian, show of _ = diagonal fun ν => c ν (monomial (multiIndexToFinsupp ν) 1) from Matrix.ext fun ν μ => (k _ _).self_of_nhds.trans (by
     beta_reduce
     rw [x0, eval_zero, constantCoeff_eq]
     refine (hc ν _).trans ?_

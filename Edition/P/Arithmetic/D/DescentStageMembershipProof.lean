@@ -115,7 +115,7 @@ theorem eq_zero_of_weightAtLeast_one_of_isEmpty [IsEmpty (CoordIndex dep)] {ω :
   rw [eq_C_of_isEmpty P]
   by_cases h : P.coeff 0 = 0
   · rw [h, map_zero]
-  · have h' := (mem_weightedDegGeOne.1 hP) 0 (mem_support_iff.2 h)
+  · have h' := (mem_weightAtLeast_iff.1 hP) 0 (mem_support_iff.2 h)
     rw [indexWeight, map_zero] at h'
     linarith
 end WittWeights
@@ -189,17 +189,17 @@ theorem homogeneous_eq_sum_coeff_monomials [Fintype μ] {κ : ℕ} (mon : μ →
 end forms2
 
 def auxCoeffCombination (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ μ : Type} {d : ℕ} [Fintype μ]
-    (mon : μ → σ →₀ ℕ) (h : MvPolynomial σ K) (b : μ) (i : Fin d) : JetCoeffIndex K n (AuxiliaryRelationVar α β μ × Fin d) :=
+    (mon : μ → σ →₀ ℕ) (h : MvPolynomial σ K) (b : μ) (i : Fin d) : UniformCoordPolynomial K n (AuxiliaryRelationVar α β μ × Fin d) :=
   ∑ j, h.coeff (mon j) • wittFrobeniusSubstitution p _ K (X ((.inr (.inr (.inr (b, j, false))) : AuxiliaryRelationVar α β μ), i))
 
-def partialStageProduct {K : Type} [Field K] {n d : ℕ} {ι : Type} (g : JetCoeffIndex K n ι) (h ℓ w : Fin d → JetCoeffIndex K n ι) (a : ℕ)
-    (G : ℕ → ℕ) (j : ℕ) : JetCoeffIndex K n ι :=
+def partialStageProduct {K : Type} [Field K] {n d : ℕ} {ι : Type} (g : UniformCoordPolynomial K n ι) (h ℓ w : Fin d → UniformCoordPolynomial K n ι) (a : ℕ)
+    (G : ℕ → ℕ) (j : ℕ) : UniformCoordPolynomial K n ι :=
   g * ∏ i : Fin d, if (i : ℕ) < j then ℓ i ^ (a + G i) * ∏ i' ∈ Finset.univ.erase i, w i' ^ G i else h i ^ a
 
 section degrees
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d : ℕ}
 
-theorem partialStageProduct_mem_weightAtMost {ι : Type} {n : ℕ} (ω : ι → ℝ) (g : JetCoeffIndex K n ι) (h ℓ w : Fin d → JetCoeffIndex K n ι) (a : ℕ)
+theorem partialStageProduct_mem_weightAtMost {ι : Type} {n : ℕ} (ω : ι → ℝ) (g : UniformCoordPolynomial K n ι) (h ℓ w : Fin d → UniformCoordPolynomial K n ι) (a : ℕ)
     (G : ℕ → ℕ) (j : ℕ) {cg ch cs2 logBound11 : ℝ} (hg : g ∈ weightAtMost p _ K ω cg) (hh : ∀ i, h i ∈ weightAtMost p _ K ω ch)
     (hℓ : ∀ i, ℓ i ∈ weightAtMost p _ K ω cs2) (hw : ∀ i, w i ∈ weightAtMost p _ K ω logBound11) :
     partialStageProduct g h ℓ w a G j ∈ weightAtMost p _ K ω (cg + ∑ i : Fin d,
@@ -280,7 +280,7 @@ theorem formCoeffCombination_mem_of_basic_relations [CharP K p] (placeEmbedding 
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (hrel j)
 end replicate2
 
-section slope_one_ingredients
+section StageFactorWeightBounds
 variable {p : ℕ} {K : Type} [Field K] {n : ℕ}
 
 theorem null_one_le_weightAtMost {ι κ φ : Type} {k : ℕ} (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)) (τ : ι → ℝ) (γ : ℕ → ℝ)
@@ -300,7 +300,7 @@ variable [Fact p.Prime]
 
 theorem mem_null_stage_of_weight_bounds [Fintype μ] {k' a E : ℕ} {den : Fin d → MvPolynomial α (WittVector p K)}
     {num : Fin d → β → MvPolynomial α (WittVector p K)} {e : σ → α} {u : α} {mon : μ → σ →₀ ℕ}
-    {τ : AuxiliaryRelationVar α β μ → ℝ} {γ : ℕ → ℝ} {G : ℕ → ℕ} {j : ℕ} {y : JetCoeffIndex K n (AuxiliaryRelationVar α β μ × Fin d)}
+    {τ : AuxiliaryRelationVar α β μ → ℝ} {γ : ℕ → ℝ} {G : ℕ → ℕ} {j : ℕ} {y : UniformCoordPolynomial K n (AuxiliaryRelationVar α β μ × Fin d)}
     (h1 : y ∈ weightAtMost p _ K 1 k') (h2 : y ∈ weightAtMost p _ K (fun q : AuxiliaryRelationVar α β μ × Fin d => τ q.1) (γ (j + 1)))
     (h3 : y ∈ (Submodule.span K {stageFactor (α := α) (β := β) (μ := μ) (d := d) p K n G (j + 1) ()} ⊔
       relationSpace p K n k' (stackedRelationFamily p K n den num e u a E mon) ⊔ scaledGermValuation p K n k' den num e u a E mon τ γ G (j + 1)) *
@@ -310,7 +310,7 @@ theorem mem_null_stage_of_weight_bounds [Fintype μ] {k' a E : ℕ} {den : Fin d
   rw [null]
   exact Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩,
     Submodule.mem_iInf _ |>.2 fun _ => h3⟩)
-end slope_one_ingredients
+end StageFactorWeightBounds
 
 end DescentStageMembership
 
@@ -346,7 +346,7 @@ theorem descent_from_product_chain_holds : DescentFromProductChain := by
         have : IsEmpty (CoordIndex fun _ : (β ⊕ Bool ⊕ μ × μ) × Fin 0 => m + 1) := ⟨fun v => v.1.1.2.elim0⟩
         rw [eq_zero_of_weightAtLeast_one_of_isEmpty (Submodule.mem_inf.1 hP).1, map_zero, add_zero, constantCoeff_eq]
         exact coeff_zero_eq_zero_of_negative_weight (lt_of_not_ge hGammaNonneg22) (null_one_le_weightAtMost _ _ _ _ hy₁)
-      have h1 : constantCoeff (1 : JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin 0)) = 0 :=
+      have h1 : constantCoeff (1 : UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin 0)) = 0 :=
         Submodule.mul_induction_on hstart (fun y hy z _ => by rw [map_mul, hS y hy, zero_mul])
           (fun y z hy hz => by rw [map_add, hy, hz, add_zero])
       simp at h1
@@ -360,15 +360,15 @@ theorem descent_from_product_chain_holds : DescentFromProductChain := by
         (1 : AuxiliaryRelationVar α β μ × Fin d → ℝ) q ≤ ((d * (E * (N + 1)) + κ + 1 : ℕ) : ℝ) :=
       fun q => ⟨(hOneBounds q).1, (hOneBounds q).2.trans hc⟩
     let g := denominatorProductPower (β := β) (μ := μ) p K (m + 1) den E
-    let hb : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
+    let hb : Fin d → UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => copyFormFrobenius (β := β) (μ := μ) p K (m + 1) e (h i) i
-    let ℓ : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
+    let ℓ : Fin d → UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => formCoeffCombination (β := β) p K (m + 1) mon (h i) (b i) i
-    let tb : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
+    let tb : Fin d → UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => wittFrobeniusSubstitution p _ K (X ((.inr (.inr (.inl (b i))) : AuxiliaryRelationVar α β μ), i))
-    let stageFamily : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
+    let stageFamily : Fin d → UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => auxVariableFrobenius (α := α) (β := β) (μ := μ) p K (m + 1) 3 i
-    let vb : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
+    let vb : Fin d → UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => auxCoeffCombination p K (m + 1) mon (h i) (b i) i
     have hg : g ∈ weightAtMost p _ K 1 ((d * (E * (N + 1)) + κ + 1 : ℕ) : ℝ) := by
       refine weight_at_most_mono9 ?_ (denominatorProductPower_mem_weightAtMost 1 zero_le_one hOneBounds den hden E)

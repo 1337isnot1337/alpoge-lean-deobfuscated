@@ -68,7 +68,7 @@ theorem LevelBounded.mul (h : LevelBounded N x) (h' : LevelBounded N' y) : Level
 theorem LevelBounded.inv2 (h : LevelBounded N x) : LevelBounded N x⁻¹ := levelBounded_iff.2 ⟨h.1, fun q => ((levelBounded_iff.1 h).2 q).symm⟩
 theorem LevelBounded.of_dist_le2 (h : LevelBounded N x) (e : x = y) (e' : N = N' := by ring) : LevelBounded N' y := e ▸ e' ▸ h
 variable (p) in
-def toAdelicUnits : (SquareMatrix n ℚ)ˣ →* U n p := Units.map (paired_bounds_of_height_and_growth p).mapMatrix.toMonoidHom
+def toAdelicUnits : (SquareMatrix n ℚ)ˣ →* U n p := Units.map (diagonalRatCastHom p).mapMatrix.toMonoidHom
 theorem scaled_bound_of_int_multiple {α : SquareMatrix n ℚ} (h : ∃ A, queryKey A = (N : ℚ) • α) : densityProperty q 1 ((N : HasBoundedProjectiveCoords p) • auxWidth p α) :=
   let ⟨A, e⟩ := h; complexify_natCast_smul (p := p) N α ▸ e ▸ int_matrix_entries_norm_le_one A
 theorem denominator_bound_of_rat {α : (SquareMatrix n ℚ)ˣ} (h : Lower2 N α.1) : LevelBounded N (toAdelicUnits p α) := let ⟨a, _, A, B, c, d⟩ := h

@@ -38,7 +38,7 @@ variable {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {σ : Type} [Fin
   [∀ α, NeZero (q α)]
 
 private theorem errorTerm_le_three_div_T {x T : ℝ} (hT : 100 ≤ T) (h0 : 0 ≤ x) (hx : x ≤ 4 * (T ^ 4)⁻¹) :
-    conditionalEntropy_le_error_bound x T ≤ 3 / T := by
+    entropyScale x T ≤ 3 / T := by
   have hTPos4 : 0 < T := by linarith
   have hFourInvLe : 4 * (T ^ 4)⁻¹ ≤ 1 / 2 := by
     rw [← div_eq_mul_inv, div_le_iff₀ (by positivity)]
@@ -55,7 +55,7 @@ private theorem errorTerm_le_three_div_T {x T : ℝ} (hT : 100 ≤ T) (h0 : 0 �
       _ ≤ 3 / T ^ 2 := by
         rw [div_le_div_iff₀ (by positivity) (by positivity)]
         nlinarith [pow_pos hTPos4 2]
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   calc √(Real.binEntropy x + x * T) ≤ √((3 / T) ^ 2) := by
         apply Real.sqrt_le_sqrt
         have : (3 / T) ^ 2 = 6 / T ^ 2 + 3 / T ^ 2 := by field_simp; ring
@@ -99,8 +99,8 @@ private theorem tailError_le_three_div_T {τ S T : ℝ} (hT : 100 ≤ T) (h0 : 0
 
 theorem weight_test_cost_bound (hT : isAdmissible2 sc) {M : ℝ} (hSizeNonneg3 : 0 ≤ M) (hM : M ≤ sc.T ^ (1 / 1000 : ℝ)) {τ S : ℝ}
     (hTauLower : 0 ≤ τ) (hτ : τ ≤ 2 * M * (sc.T ^ 4)⁻¹) (hS0 : 0 ≤ S) (hS : S ≤ sc.T) :
-    M * (70 * sc.e + 40 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) +
-      2 * (M * (50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T)) + M * sc.T ^ (-10 : ℝ) +
+    M * (70 * sc.e + 40 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) +
+      2 * (M * (50 * sc.e + 4 * entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T)) + M * sc.T ^ (-10 : ℝ) +
       100 * M * √sc.T * hKBound6 τ S ≤ lowDigitSum sc 1 * √M := by
   set T := sc.T with hTEq4
   have hHundredLeT : 100 ≤ T := sc.hundred_le_T
@@ -119,9 +119,9 @@ theorem weight_test_cost_bound (hT : isAdmissible2 sc) {M : ℝ} (hSizeNonneg3 :
       _ ≤ 1 / 2 * (T ^ 4)⁻¹ := by gcongr
       _ = (T ^ 4)⁻¹ / 2 := by ring
   have hTLeTPowTen : (T ^ 10)⁻¹ ≤ (T ^ 4)⁻¹ := inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT5 (by norm_num))
-  have hErrorBound : conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T ≤ 3 / T :=
+  have hErrorBound : entropyScale (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T ≤ 3 / T :=
     errorTerm_le_three_div_T hHundredLeT (by positivity) (by linarith)
-  have hErrorBoundFour : conditionalEntropy_le_error_bound (2 * (T ^ 4)⁻¹ + sc.τ) T ≤ 3 / T :=
+  have hErrorBoundFour : entropyScale (2 * (T ^ 4)⁻¹ + sc.τ) T ≤ 3 / T :=
     errorTerm_le_three_div_T hHundredLeT (by positivity) (by linarith)
   have hRpowLe : T ^ (-10 : ℝ) ≤ 1 / T := by
     calc T ^ (-10 : ℝ) ≤ T ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hOneLeT5 (by norm_num)
@@ -140,23 +140,23 @@ theorem weight_test_cost_bound (hT : isAdmissible2 sc) {M : ℝ} (hSizeNonneg3 :
   have hr1 : 1 ≤ r := by
     rw [hrDef2, show (1:ℝ) = √1 from Real.sqrt_one.symm]
     exact Real.sqrt_le_sqrt hOneLeT5
-  have hsum : M * (70 * sc.e + 40 * conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T) +
-      2 * (M * (50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (T ^ 4)⁻¹ + sc.τ) T)) + M * T ^ (-10 : ℝ) +
+  have hsum : M * (70 * sc.e + 40 * entropyScale (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T) +
+      2 * (M * (50 * sc.e + 4 * entropyScale (2 * (T ^ 4)⁻¹ + sc.τ) T)) + M * T ^ (-10 : ℝ) +
       100 * M * r * hKBound6 τ S ≤ 615 * M / r := by
-    have a1 : M * (70 * sc.e + 40 * conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T) ≤ M * (190 / T) := by
+    have a1 : M * (70 * sc.e + 40 * entropyScale (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T) ≤ M * (190 / T) := by
       apply mul_le_mul_of_nonneg_left _ hSizeNonneg3
       have : 70 * sc.e ≤ 70 / T := by
         calc 70 * sc.e ≤ 70 * (1 / T) := by gcongr
           _ = 70 / T := by ring
-      have : 40 * conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T ≤ 120 / T := by
-        calc 40 * conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T ≤ 40 * (3 / T) := by gcongr
+      have : 40 * entropyScale (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T ≤ 120 / T := by
+        calc 40 * entropyScale (2 * (T ^ 10)⁻¹ + 2 * sc.τ) T ≤ 40 * (3 / T) := by gcongr
           _ = 120 / T := by ring
       have : (190 : ℝ) / T = 70 / T + 120 / T := by ring
       linarith
-    have a2 : 2 * (M * (50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (T ^ 4)⁻¹ + sc.τ) T)) ≤ M * (124 / T) := by
-      have : 50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (T ^ 4)⁻¹ + sc.τ) T ≤ 62 / T := by
+    have a2 : 2 * (M * (50 * sc.e + 4 * entropyScale (2 * (T ^ 4)⁻¹ + sc.τ) T)) ≤ M * (124 / T) := by
+      have : 50 * sc.e + 4 * entropyScale (2 * (T ^ 4)⁻¹ + sc.τ) T ≤ 62 / T := by
         have hFiftyE : 50 * sc.e ≤ 50 * (1 / T) := by gcongr
-        have hFourError : 4 * conditionalEntropy_le_error_bound (2 * (T ^ 4)⁻¹ + sc.τ) T ≤ 4 * (3 / T) := by gcongr
+        have hFourError : 4 * entropyScale (2 * (T ^ 4)⁻¹ + sc.τ) T ≤ 4 * (3 / T) := by gcongr
         have : (62 : ℝ) / T = 50 * (1 / T) + 4 * (3 / T) := by ring
         linarith
       have := mul_le_mul_of_nonneg_left this hSizeNonneg3
@@ -228,7 +228,7 @@ private theorem prob_integerLift_ne_le3 {m : ℕ} (X X' : SampleDomain → ZMod 
   AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono fun ω h heq => h (by unfold lift2; rw [heq])
 
 private theorem scaled_error_le_sqrt_tail (hT : isAdmissible2 sc) {τ S : ℝ} (h0 : 0 ≤ τ) (h1 : τ ≤ 1 / 4) (hS : 0 ≤ S) :
-    20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ + 2 * sc.τ) sc.T ≤ sc.T ^ (-10 : ℝ) + 100 * √sc.T * hKBound6 τ S := by
+    20 * sc.e + 20 * entropyScale (2 * τ + 2 * sc.τ) sc.T ≤ sc.T ^ (-10 : ℝ) + 100 * √sc.T * hKBound6 τ S := by
   have hThousandLeT : (1000 : ℝ) ≤ sc.T := le_trans (by
     rw [show (1000 : ℝ) = 10 ^ 3 by norm_num]; exact pow_le_pow_right₀ (by norm_num) (by norm_num)) hT.1
   have hTPos4 : (0 : ℝ) < sc.T := by linarith
@@ -274,8 +274,8 @@ private theorem scaled_error_le_sqrt_tail (hT : isAdmissible2 sc) {τ S : ℝ} (
     have hXLeT2 : (2 * τ + 2 * sc.τ) * sc.T ≤ 4 * u ^ 8 := by
       have : sc.e ^ 4 ≤ (u ^ 2) ^ 4 := pow_le_pow_left₀ he0.le he 4
       nlinarith [mul_le_mul_of_nonneg_right hTauLe5 hTPos4.le]
-    have hf : conditionalEntropy_le_error_bound (2 * τ + 2 * sc.τ) sc.T ≤ u / 40 := by
-      unfold conditionalEntropy_le_error_bound
+    have hf : entropyScale (2 * τ + 2 * sc.τ) sc.T ≤ u / 40 := by
+      unfold entropyScale
       rw [show u / 40 = √((u / 40) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
       refine Real.sqrt_le_sqrt ?_
       have h4 : u ^ 8 ≤ u ^ 4 := pow_le_pow_of_le_one hu0.le (by linarith) (by norm_num)
@@ -300,8 +300,8 @@ private theorem scaled_error_le_sqrt_tail (hT : isAdmissible2 sc) {τ S : ℝ} (
     have hr : τ ≤ τ ^ ((3 : ℝ) / 4) := by
       have := Real.rpow_le_rpow_of_exponent_ge hTauPos (by linarith : τ ≤ 1) (show ((3 : ℝ) / 4) ≤ 1 by norm_num)
       simpa using this
-    have hf : conditionalEntropy_le_error_bound (2 * τ + 2 * sc.τ) sc.T ≤ 5 * √sc.T * hKBound6 τ S := by
-      unfold conditionalEntropy_le_error_bound hKBound6
+    have hf : entropyScale (2 * τ + 2 * sc.τ) sc.T ≤ 5 * √sc.T * hKBound6 τ S := by
+      unfold entropyScale hKBound6
       have heq : √(25 * sc.T * (3 * τ ^ ((3 : ℝ) / 4) + τ * S)) =
           5 * √sc.T * √(3 * τ ^ ((3 : ℝ) / 4) + τ * S) := by
         rw [Real.sqrt_mul (by positivity), Real.sqrt_mul (by norm_num),
@@ -334,12 +334,12 @@ theorem stack_asympMonotone_bound (hT : isAdmissible2 sc) {Q₀ : σ → ℕ} [�
   · obtain ⟨hXNondeg, -⟩ := (nondegenerate_family_iff (E := fun α ω => X ω α)).1 hX
     obtain ⟨hXPrimeNondeg, -⟩ := (nondegenerate_family_iff (E := fun α ω => X' ω α)).1 hX'
     have hDistEach : ∀ α, dist ((J₀ α).Y fun o => X o α) ((J₀ α).Y fun o => X' o α) ≤
-        20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ + 2 * sc.τ) sc.T := fun α =>
+        20 * sc.e + 20 * entropyScale (2 * τ + 2 * sc.τ) sc.T := fun α =>
       Setup2.VanishingWeights.dist_le_of_disagreement w (J₀ α) (J₀ α) (hXNondeg α) (hXPrimeNondeg α) hτ
         ((prob_integerLift_ne_le3 _ _).trans ((AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono fun ω h heq => h (congrFun heq α)).trans hpr))
     calc _ ≤ _ := hDistLe
-      _ ≤ ∑ _α : σ, (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ + 2 * sc.τ) sc.T) := Finset.sum_le_sum fun α _ => hDistEach α
-      _ = Fintype.card σ * (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ + 2 * sc.τ) sc.T) := by
+      _ ≤ ∑ _α : σ, (20 * sc.e + 20 * entropyScale (2 * τ + 2 * sc.τ) sc.T) := Finset.sum_le_sum fun α _ => hDistEach α
+      _ = Fintype.card σ * (20 * sc.e + 20 * entropyScale (2 * τ + 2 * sc.τ) sc.T) := by
         simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ ≤ Fintype.card σ * (sc.T ^ (-10 : ℝ) + 100 * √sc.T * hKBound6 τ S) :=
         mul_le_mul_of_nonneg_left (scaled_error_le_sqrt_tail hT hTauLower hτ hS0) hSizeNonneg3

@@ -1,6 +1,6 @@
 /- Reading edition
-Converts a normalized height inequality into explicit Galois image bounds and proves
-monotonicity and a numerical double exponential estimate.
+Clears the field degree from the normalized logarithmic height inequality.
+Monotonicity and a double exponential estimate control the resulting bounds.
 -/
 
 module

@@ -1,6 +1,9 @@
 /- Reading edition
-Relates Frobenius lifts to evaluation on universal Witt variables and controls weighted
-degrees of products, differences of powers and products modulo submodules.
+Bounds Frobenius substitutions and products in Witt weight submodules. The first
+Frobenius weight bound is a wrapper around an imported theorem with the same name.
+It defines the Frobenius constant coefficient and rewrites its value on Witt
+variables. It also bounds products and power differences modulo submodule sums.
+Warning: the namespace name states quotient and determinant bounds not proved here.
 -/
 
 import P.ExplicitBounds.F.FrobeniusLiftConstructionBounds

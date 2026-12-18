@@ -37,7 +37,7 @@ theorem integralMatrixOp_add_le (t t' : Matrix κ ι (𝓞 𝔽)) (X : T'.Sub ι
   intro y hy
   obtain ⟨x, hx, rfl⟩ := SubmoduleModel.Sub.mem_map2.1 hy
   let _ : Module ℤ T.W := T.mod
-  rw [arithmeticAction_add_apply]
+  rw [matrixAction_add_apply]
   exact add_mem (SubmoduleModel.Sub.le_iff_pointwise.1 le_sup_left (SubmoduleModel.Sub.mem_map2.2 ⟨x, hx, rfl⟩))
     (SubmoduleModel.Sub.le_iff_pointwise.1 le_sup_right (SubmoduleModel.Sub.mem_map2.2 ⟨x, hx, rfl⟩))
 
@@ -53,7 +53,7 @@ theorem integralMatrixOp_restrict_le (t : Matrix κ ι (𝓞 𝔽)) (S : E.B.M.S
   change (h.e κ).symm ((h.e ι (E.restrictScalarsSub ℓ h ι S)).map (restrictScalarsMatrix ω t)) ≤
     (h.e κ).symm (A.placeImage ℓ (E.st.e κ (S.map (toFieldMatrix t))))
   rw [transport_restrictScalarsSub, (h.e κ).symm.le_iff_le, E.st.map, restrict_scalars_matrix_to_field E.b_eq]
-  exact A.map_frobenius_lift2 ℓ _ _
+  exact A.map_placeImage_le ℓ _ _
 
 end EquivariantScalarExtension
 end ArithmeticCore.NumberFields

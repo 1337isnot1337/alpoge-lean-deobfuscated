@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem congruenceStep_holds : CongruenceStepReduction := by
   intro hPrimary hSecondary A d n K hK σ _ _ Z a b y y' e e' i i' c c' hF hy hy' hi hi' hc
@@ -62,6 +62,6 @@ theorem congruenceStep_holds : CongruenceStepReduction := by
     have h₁ : e' * norm2 y ≤ e' * (hRelation3 K.S a 0 + e) := mul_le_mul_of_nonneg_left hny heNonneg
     have h₂ : K.S.translateWitt ^ 2 / 2 ≤ 1 := by nlinarith
     nlinarith
-  · simp [hRelation3, product_le_sections]
+  · simp [hRelation3, blockMinGramForm]
 
 end ArithmeticCore.E.InfiniteDepthScaling

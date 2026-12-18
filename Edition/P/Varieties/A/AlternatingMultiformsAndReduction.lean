@@ -102,7 +102,7 @@ structure InvariantCertificate (s N c d : ℕ) where
     (GoodReduction3 c d O F ↔ (∀ α, F.coeff α ∈ O) ∧ ∃ l, O.valuation (coeffEval F (φ l)) = 1)
   arch : ∃ (B : ℝ) (e : ℕ), 0 < B ∧ ∀ (l) (F : MultiForm s N ℂ) (R : ℝ), IsMultihomogeneous d F → 1 ≤ R → (∀ α, ‖F.coeff α‖ ≤ R) →
     ∀ x ∈ vanishingLocus2 (components3 d F), ‖x‖ = 1 → ∃ (ι : Fin c → multiDegreeIndex s N d) (κ : Fin c → Fin N),
-      ‖coeffEval F (φ l)‖ ≤ B * R ^ e * ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) ι κ)‖
+      ‖coeffEval F (φ l)‖ ≤ B * R ^ e * ‖eval x (jacobianMinor (components3 d F) ι κ)‖
 
 def EliminationExists : Prop := ∀ s N c d, Nonempty (InvariantCertificate s N c d)
 

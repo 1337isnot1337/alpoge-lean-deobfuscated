@@ -97,7 +97,7 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : IsSeparatingElemen
       rw [← hW]
       nlinarith
   set θ := x ^ (p - 1) + derivativeWrt k x hh with hθ
-  have hThetaMem : θ ∈ combinedStageValue (((m : ℤ) + 1) • Z + (1 - (p : ℤ)) • W) := by
+  have hThetaMem : θ ∈ riemannRochSpace (((m : ℤ) + 1) • Z + (1 - (p : ℤ)) • W) := by
     intro P
     have hsplit : θ = (x ^ (p - 1) + derivativeWrt k x (ε P)) - derivativeWrt k x (ε P - hh) := by
       rw [hθ, map_sub]

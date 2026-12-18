@@ -12,7 +12,7 @@ import P.PureShimura.P.PolynomialGrowthHolomorphicAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.Auxiliary56.hEPos8
+namespace PureShimura2.Auxiliary56.BoundMonotonicityAndRationalAction
 open Matrix Complex Asymptotics PureShimura2.Z.logT PureShimura2.AlgebraicIdempotentExists PureShimura2.AlgebraicIdempotentExists.Q
 open Transfer4 (RulePiece queryKey ForwardStep)
 open W (reindexRat HasBoundedRepresentative IntegralBoundedRelation CoordinateRankEmbedding GaussianRayAgreement)
@@ -61,4 +61,4 @@ theorem gaussianRayAgreement_bounds {r : ℕ} {z : Vec2 D.n ℝ → Fin r → �
   rw [o, show (RingEquiv.refl ℂ) ∘ (0 : Fin (complexDimension2 D.L D.y₀ + 1) → ℂ) = 0 from rfl, norm_zero, pow_one, mul_zero] at this
   exact (mul_eq_zero.1 (norm_le_zero_iff.1 this)).resolve_left d0
 
-end PureShimura2.Auxiliary56.hEPos8
+end PureShimura2.Auxiliary56.BoundMonotonicityAndRationalAction

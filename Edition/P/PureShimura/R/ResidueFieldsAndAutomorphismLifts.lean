@@ -142,7 +142,7 @@ def pull (τ : IsIntegralAutomorph) : Upper p where
   den a ε l := (u.den (τ a) ε l).elim fun b d => ⟨τ.symm b, algebraicElements.to (algebraicElements.map (algebraicElements.of_dist_le2 (f := u.K.subtype) d.1 fun x m => ⟨⟨x, m⟩, rfl⟩)
     τ.symm.toRingHom) fun x => (congrArg (· ∈ u.K) (τ.apply_symm_apply _)).mpr x.2, (congrArg u.v.ν (by simp)).trans_lt d.2⟩
   hTransfer5 a := (iff_of_eq (congrArg (· ∈ u.K) (τ.apply_symm_apply _))).trans (u.hTransfer5 (τ a))
-theorem compare_of_coordinate_dependence (output : LatticeModel.boundedFiberWitnesses) (e : LatticeModel.Loc p) : ∃ u : Upper p, u.v = e.v ∧ u.K = e.K := by
+theorem exists_upper_of_loc (output : LatticeModel.boundedFiberWitnesses) (e : LatticeModel.Loc p) : ∃ u : Upper p, u.v = e.v ∧ u.K = e.K := by
   obtain ⟨_, J, hCharPoly⟩ := e.cp
   obtain ⟨⟨-, m, d⟩, -, -, -, -, -, r, -⟩ := output.2 p e
   obtain ⟨j, hj⟩ : ∃ j : ℚ_[p] →+* ℂ, j = (J.symm.toRingHom.comp (algebraMap (PadicAlgCl p) ℂ_[p])).comp (algebraMap ℚ_[p] _) :=
@@ -174,7 +174,7 @@ theorem compare_of_coordinate_dependence (output : LatticeModel.boundedFiberWitn
     (congrArg Subtype.val (e.σ.apply_symm_apply ⟨_, c⟩))))).mp (e.σ.symm ⟨_, c⟩).2
 theorem main_of_countable_algebraicClosure (output : LatticeModel.boundedFiberWitnesses) : universeConstructionInputs := by
   have hCountableClosure : Countable (algebraicClosure ℚ ℂ) := ((Algebraic.countable ℚ ℂ).mono fun _ => mem_algebraicClosure_iff.1).to_subtype
-  refine ⟨fun _ _ => compare_of_coordinate_dependence output, fun p _ u => ⟨fun τ => ⟨pull u τ, fun _ => rfl, fun _ => Iff.rfl⟩, ⟨V u.v, (congrArg _
+  refine ⟨fun _ _ => exists_upper_of_loc output, fun p _ u => ⟨fun τ => ⟨pull u τ, fun _ => rfl, fun _ => Iff.rfl⟩, ⟨V u.v, (congrArg _
     (map_natCast (V u.v).subtype p)).symm.trans_lt (((V u.v).valuation_lt_one_iff p).1 ((residue_eq_zero_iff _).1 shifted_power_root_bound))⟩,
     fun _ => Iff.rfl, isAdicComplete_of_complete (K := ⊤) (V u.v).subtype_injective u.v.hp.2 (fun a => ⟨fun ⟨x, e⟩ => ⟨trivial, e ▸ x.2⟩,
       fun c => ⟨⟨a, c.2⟩, rfl⟩⟩) u.v.add7 fun x _ c => (u.torsion_bound_of_projection_inputs x c).imp fun _ d => ⟨trivial, d.1⟩⟩, fun s =>

@@ -1,6 +1,6 @@
 /- Reading edition
-Derives tensor valuation laws for trivially graded tensors and realizes products of binary
-weighted contractions as a single contraction of a larger tensor power.
+For G > 0, restricts a graded valuation on trivial gradings to a TensorValuation
+and writes a product of m {0,1}-weighted ν-power contractions as one of power m*ν.
 -/
 
 module
@@ -37,15 +37,15 @@ theorem le_of_nat_mul_le_add_log {a b C : ℝ} (D : ℕ) (hC : 0 ≤ C) (h : ∀
 
 theorem val_trivialGrading_tensor {Y : V → Type} [∀ v, Fintype (Y v)] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (hS : S ≠ 0)
     (hT : T ≠ 0) (y : V → P) :
-    ψ.val (StructuralData.trivialGrading B (tensor2 S T)) y = ψ.val (StructuralData.trivialGrading B S) y +
-        ψ.val (StructuralData.trivialGrading B T) y := by
+    ψ.val (GradedTensor.trivialGrading B (tensor2 S T)) y = ψ.val (GradedTensor.trivialGrading B S) y +
+        ψ.val (GradedTensor.trivialGrading B T) y := by
   rw [← ψ.mul y (trivialGrading_ne_zero_iff.2 hS) (trivialGrading_ne_zero_iff.2 hT)]
   exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _).symm default (g :=
       id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
     (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
 
 theorem val_trivialGrading_bigTensor {n : ℕ} {T : Fin n → (∀ v, X v) → ℚ} (h : ∀ i, T i ≠ 0) (y : V → P) :
-    ψ.val (StructuralData.trivialGrading B (bigTensor (X := fun _ => X) T)) y = ∑ i, ψ.val (StructuralData.trivialGrading B (T i)) y := by
+    ψ.val (GradedTensor.trivialGrading B (bigTensor (X := fun _ => X) T)) y = ∑ i, ψ.val (GradedTensor.trivialGrading B (T i)) y := by
   rw [← val_gradedBigTensor ψ _ (fun i => trivialGrading_ne_zero_iff.2 (h i))]
   exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.ofUnique ..) default (g :=
       id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
@@ -64,19 +64,19 @@ theorem exists_perm_of_eq_true_count {n : ℕ} {σ τ : Fin n → Bool} (h : tru
     Equiv.ofFiberEquiv_map _⟩
 
 theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y : V → P) (hS : S ≠ 0) (hT : T ≠ 0) (h : S + T ≠ 0) :
-    ψ.val (StructuralData.trivialGrading B (S + T)) y ≤ max (ψ.val (StructuralData.trivialGrading B S) y)
-        (ψ.val (StructuralData.trivialGrading B T) y) +
-      ψ.val (StructuralData.trivialGrading B (diagonalIndicator (A := Bool) (univ : Finset V))) y := by
+    ψ.val (GradedTensor.trivialGrading B (S + T)) y ≤ max (ψ.val (GradedTensor.trivialGrading B S) y)
+        (ψ.val (GradedTensor.trivialGrading B T) y) +
+      ψ.val (GradedTensor.trivialGrading B (diagonalIndicator (A := Bool) (univ : Finset V))) y := by
   rcases isEmpty_or_nonempty V with _ | _
-  · rw [ψ.preservesRelation2 _ y fun u => isEmptyElim u]
+  · rw [ψ.trivialGrading_constLabel_zero _ y fun u => isEmptyElim u]
     exact add_nonneg (le_max_of_le_left (nonneg2 ..)) (nonneg2 ..)
   refine le_of_nat_mul_le_add_log 1 hG.le fun n => ?_
   let t : (Fin n → Bool) → (∀ v, Fin n → X v) → ℚ := fun σ => bigTensor (X := fun _ => X) fun i => cond (σ i) S T
   have hc : ∀ β : Bool, cond β S T ≠ 0 := fun β => by cases β <;> assumption
-  have expand : StructuralData.trivialGrading B (bigTensor (X := fun _ => X) fun _ : Fin n => S + T) =
-      ∑ k : Fin (n + 1), StructuralData.trivialGrading B (∑ σ : {σ // trueCount σ = k}, t σ) := by
+  have expand : GradedTensor.trivialGrading B (bigTensor (X := fun _ => X) fun _ : Fin n => S + T) =
+      ∑ k : Fin (n + 1), GradedTensor.trivialGrading B (∑ σ : {σ // trueCount σ = k}, t σ) := by
     funext z w x
-    simp only [Finset.sum_apply, StructuralData.trivialGrading, Fintype.sum_fiberwise trueCount fun σ => t σ x]
+    simp only [Finset.sum_apply, GradedTensor.trivialGrading, Fintype.sum_fiberwise trueCount fun σ => t σ x]
     simp only [t, bigTensor]
     rw [← Fintype.piFinset_univ, ← prod_univ_sum (fun _ => univ) fun i β => cond β S T fun v => x v i]
     simp
@@ -87,8 +87,8 @@ theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y :
   rw [← h1, one_mul]
   refine (val_sum_le_log_card ψ hG _ y (fun k hk => ?_) h0).trans_eq (by rw [Fintype.card_fin])
   obtain ⟨σ₀⟩ : Nonempty {σ // trueCount σ = k} := by
-    by_contra hNonzero
-    rw [not_nonempty_iff] at hNonzero
+    by_contra hEmpty
+    rw [not_nonempty_iff] at hEmpty
     exact hk (by rw [sum_of_isEmpty]; rfl)
   have : Nonempty {σ // trueCount σ = k} := ⟨σ₀⟩
   have r1 : ∀ σ : {σ // trueCount σ = k}, RatRestricts (t σ) (t σ₀) := fun σ => by
@@ -97,8 +97,8 @@ theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y :
     simp only [t, bigTensor, ← he]
     exact (e.prod_comp fun i => cond (σ.1 i) S T fun v => x v i).symm
   have r2 : RatRestricts (diagonalIndicator (A := {σ // trueCount σ = k}) (univ : Finset V))
-      (scale2 n (diagonalIndicator (A := Bool) univ)) :=
-    (diagonal_le_of_card_le _ (Fintype.card_subtype_le _)).upper_companion.trans (tensorPow_diagonal univ n).2.upper_companion
+      (tensorPow n (diagonalIndicator (A := Bool) univ)) :=
+    (diagonal_le_of_card_le _ (Fintype.card_subtype_le _)).toRatRestricts.trans (tensorPow_diagonal univ n).2.toRatRestricts
   refine (val_mono2 ψ (LocallyRestricts.trivialGrading_of_ratRestricts (RatRestricts.sum2 r1))).trans ?_
   rw [val_trivialGrading_tensor ψ (diagonal_ne_zero _) (bigTensor_ne_zero fun i => hc _), mul_add, add_comm]
   refine add_le_add ?_ ((val_mono2 ψ (LocallyRestricts.trivialGrading_of_ratRestricts r2)).trans_eq ?_)
@@ -108,22 +108,22 @@ theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y :
     exacts [le_max_right .., le_max_left ..]
   · rw [tensorPow_eq_bigTensor, val_trivialGrading_bigTensor ψ fun _ => diagonal_ne_zero _]; simp
 
-theorem exists_tensorValuation_of_point (hG : 0 < G) : ∃ F : TensorValuation P, ψ.ExtendsTensorValuation F id id :=
-  ⟨{ val := fun x => ψ.val (StructuralData.trivialGrading B x.T) x.y
+theorem exists_extended_tensorValuation (hG : 0 < G) : ∃ F : TensorValuation P, ψ.ExtendsTensorValuation F id id :=
+  ⟨{ val := fun x => ψ.val (GradedTensor.trivialGrading B x.T) x.y
      zero := fun y => ψ.zero y
      mono := fun _ _ _ h _ => val_mono2 ψ (LocallyRestricts.trivialGrading_of_ratRestricts h)
      mul := fun _ _ y hS hT => val_trivialGrading_tensor ψ hS hT y
      push := fun h _ y h0 => ψ.push h y (trivialGrading_ne_zero_iff.2 h0)
      add := fun _ _ y hS hT h => val_trivialGrading_add_le ψ hG y hS hT h
-     preservesRelation2 := fun T y h => ψ.preservesRelation2 T y h }, fun _ _ => rfl⟩
+     constLabel_zero := fun T y h => ψ.trivialGrading_constLabel_zero T y h }, fun _ _ => rfl⟩
 
 omit [Fintype W] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] in
-theorem eval_tensorPow_eq_prod (T : StructuralData B Z W V X) (m ν : ℕ)
+theorem exists_weightedContraction_tensorPow_eq_prod (T : GradedTensor B Z W V X) (m ν : ℕ)
     (u : Fin m → B → (Fin ν → Z) → Fin ν → W) (θ : Fin m → B → (Fin ν → Z) → ℚ)
     (hθ : ∀ s b z, θ s b z = 0 ∨ θ s b z = 1) :
     ∃ u' θ', (∀ b z, θ' b z = 0 ∨ θ' b z = 1) ∧ ∀ x : ∀ v, Fin (m * ν) → X v,
-      (T.scale2 (m * ν)).weightedContraction u' θ' x =
-        ∏ s, (T.scale2 ν).weightedContraction (u s) (θ s) fun v i => x v (finProdFinEquiv (s, i)) := by
+      (T.tensorPow (m * ν)).weightedContraction u' θ' x =
+        ∏ s, (T.tensorPow ν).weightedContraction (u s) (θ s) fun v i => x v (finProdFinEquiv (s, i)) := by
   classical
   refine ⟨fun b z k => u (finProdFinEquiv.symm k).1 b (fun i => z (finProdFinEquiv ((finProdFinEquiv.symm k).1, i)))
     (finProdFinEquiv.symm k).2, fun b z => ∏ s, θ s b fun i => z (finProdFinEquiv (s, i)), fun b z => ?_,
@@ -137,7 +137,7 @@ theorem eval_tensorPow_eq_prod (T : StructuralData B Z W V X) (m ν : ℕ)
         invFun := fun z b k => z (finProdFinEquiv.symm k).1 b (finProdFinEquiv.symm k).2
         left_inv := fun z => by funext b k; simp only [Prod.mk.eta, Equiv.apply_symm_apply]
         right_inv := fun z => by funext s b i; simp only [Equiv.symm_apply_apply] }
-    simp only [StructuralData.weightedContraction, StructuralData.scale2]
+    simp only [GradedTensor.weightedContraction, GradedTensor.tensorPow]
     rw [prod_univ_sum, Fintype.piFinset_univ, ← e.sum_comp]
     refine sum_congr rfl fun z _ => ?_
     rw [prod_mul_distrib, prod_comm (s := (univ : Finset B)), ← finProdFinEquiv.prod_comp, Fintype.prod_prod_type]

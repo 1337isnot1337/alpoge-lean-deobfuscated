@@ -159,7 +159,7 @@ theorem exists_orderStructureConstants {f : ℤ[X]} (m : f.Monic) (r : (f.aroots
     Matrix.ext fun k l => by simp only [of_apply, ← map_mul (Algebra.leftMulMatrix b), t, mul_apply, conjTranspose_apply, hV, star_trivial, map_mul (φ _)]]
   exact .conjTranspose_mul_self _ (mulVec_injective_iff_isUnit.2 ((isUnit_iff_isUnit_det _).2 u))
 open Matrix in
-theorem normalize_with_positions {F E : Type} [Field F] [Field E] [Algebra F E] {n m d : ℕ} {f : F[X]} (hMonic37 : f.Monic) (ir : Irreducible f) {θ : E}
+theorem exists_intertwining_matrix_of_irreducible_root {F E : Type} [Field F] [Field E] [Algebra F E] {n m d : ℕ} {f : F[X]} (hMonic37 : f.Monic) (ir : Irreducible f) {θ : E}
     (z : aeval θ f = 0) (hd : f.natDegree = d) {O : Matrix (Fin m) (Fin m) F} {I : Matrix (Fin m) (Fin n) F}
     {S : Fin d → Matrix (Fin n) (Fin m) F} (r : aeval O f = 0) (t1 : ∑ k : Fin d, O ^ (k : ℕ) * I * S k = 1)
     (t2 : ∀ l k : Fin d, S l * (O ^ (k : ℕ) * I) = if l = k then 1 else 0) : ∃ Q : Matrix (Fin n) (Fin m) E,

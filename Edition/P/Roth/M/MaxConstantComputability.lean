@@ -1,7 +1,7 @@
 /- Reading edition
-Rewrites a supremum over an initial range as a primitive recursion, deduces computability
-of running maxima of computable functions, and concludes that the recursive bound
-construction is computable.
+Rewrites a supremum over an initial range as a primitive recursion. It deduces
+computability of a running maximum with the third argument of `A` fixed at zero. It
+concludes that the recursive bound construction is computable.
 -/
 
 module

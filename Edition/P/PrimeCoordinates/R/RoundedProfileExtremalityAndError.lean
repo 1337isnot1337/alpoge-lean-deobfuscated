@@ -128,7 +128,7 @@ private theorem extremal_witness_of_sq_error_eq {γ δ : GaloisWeightFamily} (h�
   have hx : γ.roundingErrorIntegral B.m = (∫ μ, ((p + 1) * γ.1 μ - 2 * δ.1 μ : ℝ) ^ 2 ∂B.m) / 2 := by
     rw [GaloisWeightFamily.roundingErrorIntegral, ← integral_div]
     exact B.integral_congr_on_interval fun μ hμ => by rw [← h μ hμ]; ring
-  change (B.weight3 γ).S ^ 2 = importedHeightGapProof (B.weight3 γ) (B.weight3 δ) ^ 2
+  change (B.weight3 γ).S ^ 2 = scaledInftyDist (B.weight3 γ) (B.weight3 δ) ^ 2
   rw [S_sq_eq_rounding_error_integral hM B, hx, B.integral_scaled_sub_sq_eq, scaled_coordinate_dist_sq (B.realizations_compatible γ δ), ← pairing_self, ← pairing_self]
   ring
 theorem rounded_profile_extremal_witness (γ : GaloisWeightFamily) : IsExtremalWitness (B.weight3 γ) (B.weight3 γ.roundedProfile) :=

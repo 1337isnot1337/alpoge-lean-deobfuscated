@@ -77,19 +77,19 @@ open ThetaMatrixArithmetic MixedShimura2.levelCount.ZeroCountingInterpolation
 theorem defining_ideal_field_descent : MixedShimura2.Special2.hMulBound6 := by
   intro ι _ _ E J f β a q w R hf hb hs hR hz t ht
   have hβ : 0 ≤ β := le_trans (norm_nonneg _) (hb 0)
-  obtain ⟨F, hF⟩ : ∃ F : ℂ → ℂ, F = fun z => ThetaMatrixArithmetic.shift_invariant_of_le E q f (ThetaMatrixArithmetic.degreeBlock J z w) *
+  obtain ⟨F, hF⟩ : ∃ F : ℂ → ℂ, F = fun z => ThetaMatrixArithmetic.twistedTranslate E q f (ThetaMatrixArithmetic.degreeBlock J z w) *
       Complex.exp ((Real.pi * ‖z‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) := ⟨_, rfl⟩
   have hFDifferentiable : Differentiable ℂ F := hF ▸ hf.partitionEntropy q w
   have hNormFBound : ∀ z, ‖F z‖ ≤ β * Real.exp (Real.pi * ‖z‖ ^ 2 * normSq2 E J w / 2) := by
     intro z
     rw [hF, norm_mul, Complex.norm_exp_ofReal]
     refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
-    rw [ThetaMatrixArithmetic.shift_invariant_of_le, norm_mul, norm_exp_two_pi_I2, one_mul]
+    rw [ThetaMatrixArithmetic.twistedTranslate, norm_mul, norm_exp_two_pi_I2, one_mul]
     exact hb _
   have hNormFRealEq : ∀ x : ℝ, ‖F x‖ = ‖f (q + x • w)‖ * Real.exp (Real.pi * x ^ 2 * normSq2 E J w / 2) := by
     intro x
     rw [hF]
-    simp only [real_param_action_eq_smul, ThetaMatrixArithmetic.shift_invariant_of_le, norm_mul, norm_exp_two_pi_I2, one_mul, Complex.norm_exp_ofReal,
+    simp only [real_param_action_eq_smul, ThetaMatrixArithmetic.twistedTranslate, norm_mul, norm_exp_two_pi_I2, one_mul, Complex.norm_exp_ofReal,
       Complex.norm_real, Real.norm_eq_abs, sq_abs]
     rw [add_comm (x • w) q]
   have hOneLeExp : 1 ≤ Real.exp (Real.pi * t ^ 2 * normSq2 E J w / 2) := Real.one_le_exp (by positivity)
@@ -137,7 +137,7 @@ theorem defining_ideal_field_descent : MixedShimura2.Special2.hMulBound6 := by
       intro c hc
       obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hc
       rw [hF]
-      simp only [real_param_action_eq_smul, ThetaMatrixArithmetic.shift_invariant_of_le]
+      simp only [real_param_action_eq_smul, ThetaMatrixArithmetic.twistedTranslate]
       rw [add_comm _ q, hz j (hAbsAddLeR j hj)]
       simp
     obtain ⟨G, hG, hFG⟩ := exists_factor_of_zeros F hFDifferentiable S hVanishOnS

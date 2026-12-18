@@ -11,10 +11,10 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def totalZeroEvalDefect (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (ℓ : Nat.Primes) : ℝ :=
-  ∑ e ∈ Finset.range (2 * E.degree2), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal
+  ∑ e ∈ Finset.range (2 * E.totalRadius), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1))).toReal
 
 end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
 
@@ -27,15 +27,15 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def DegreeIndexWeightSum : Prop :=
   ∀ (A : LocalExpansionData) (y : A.M.F) (R : ℕ), A.isFiniteBasic y → LocalModels.IsIntegerStep y R →
     A.D y = -∑ i ∈ Finset.Ioc (-(R : ℤ)) R, A.indexWeight (y.step i)
 
 def SectionDegreeLowerBound : Prop :=
-  ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ), e ≤ 2 * E.degree2 + 1 → 1 ≤ E.degree2 →
-    ∑ v, -A.D (E.z v) - 300 * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2) ≤ A.dg.deg (E.product_le_sections e)
+  ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ), e ≤ 2 * E.totalRadius + 1 → 1 ≤ E.totalRadius →
+    ∑ v, -A.D (E.z v) - 300 * (E.totalRadius : ℝ) ^ 2 * Real.log (2 * E.H * E.totalRadius) ≤ A.dg.deg (E.sectionSpace e)
 
 def ZeroEvalDegreeInequality : Prop :=
   ∀ (A : LocalExpansionData) {e : ℕ} (S : A.M.Sub (Fin e)), A.B.toEquivariantModel.Generated S →
@@ -49,14 +49,14 @@ def ZeroShiftDegreeUpperBound : Prop :=
 
 def ZeroEvalStepDefectBound : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k), E.IsAdapted (0, 1) → ∀ (s : Finset Nat.Primes) (e : ℕ),
-    ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ ≤
-      A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1)) + A.indexWeight ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) +
+    ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1))).toReal * Real.log ℓ ≤
+      A.dg.deg (E.sectionSpace e) - A.dg.deg (E.sectionSpace (e + 1)) + A.indexWeight ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - e)) +
         4 * sizeLogCost (2 * e + 2)
 
 def TotalZeroEvalDefectBound : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k), E.IsAdapted (0, 1) → ∀ s : Finset Nat.Primes,
     ∑ ℓ ∈ s, totalZeroEvalDefect A E ℓ * Real.log ℓ ≤
-      ∑ v, A.D (E.z v) - A.D (E.eval2 (0, 1)) + 400 * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2)
+      ∑ v, A.D (E.z v) - A.D (E.eval2 (0, 1)) + 400 * (E.totalRadius : ℝ) ^ 2 * Real.log (2 * E.H * E.totalRadius)
 
 end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
 
@@ -145,11 +145,11 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace ZeroEvalStepDefectBound
 
-theorem tower_section_generated (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.product_le_sections e) :=
+theorem tower_section_generated (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.sectionSpace e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
 
 theorem cast_ev_zero_eq_evalRow (F : Type) [Field F] (e : ℕ) : intMatrixCast F (EvaluationDefects.ev 0 e) =
@@ -162,20 +162,20 @@ theorem cast_zero_shift (F : Type) [Field F] (e : ℕ) : intMatrixCast F (Evalua
   simp [shiftMatrix]
 
 theorem sections_inf_eval_zero_ker_eq_shift (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (h₀ : E.IsAdapted (0, 1)) (e : ℕ) :
-    E.product_le_sections (e + 1) ⊓ (⊥ : A.M.Sub Unit).comap2 (intMatrixCast A.F (EvaluationDefects.ev 0 (e + 1))) =
-      (E.product_le_sections e).map (intMatrixCast A.F (EvaluationDefects.zeroShift e)) := by
-  have off : E.IsAdapted (0, -1) := ⟨by simp, fun v => by simpa [Data2.ratio_scalar_descends] using h₀.2 v⟩
+    E.sectionSpace (e + 1) ⊓ (⊥ : A.M.Sub Unit).comap2 (intMatrixCast A.F (EvaluationDefects.ev 0 (e + 1))) =
+      (E.sectionSpace e).map (intMatrixCast A.F (EvaluationDefects.zeroShift e)) := by
+  have off : E.IsAdapted (0, -1) := ⟨by simp, fun v => by simpa [Data2.formValue] using h₀.2 v⟩
   rw [cast_ev_zero_eq_evalRow, cast_zero_shift, comap_evalRow_bot_eq_map_shiftMatrix (by simp), neg_zero, ← E.sections_comap_linear off e,
       SubmoduleModel.Sub.map_comap_eq2,
     inf_comm]
 
 theorem map_eval_zero_eq_fiber_step (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (h₀ : E.IsAdapted (0, 1)) (e : ℕ) :
-    (E.product_le_sections (e + 1)).map (intMatrixCast A.F (EvaluationDefects.ev 0 (e + 1))) =
-        (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e) := by
-  have hidx : E.stepIndex ((E.degree2 : ℝ) - e) = e + 1 := by
-    show ((E.degree2 : ℤ) - ⌈(E.degree2 : ℝ) - e⌉ + 1).toNat = e + 1
-    have : ⌈(E.degree2 : ℝ) - e⌉ = (E.degree2 : ℤ) - e := by
-      rw [show (E.degree2 : ℝ) - e = (((E.degree2 : ℤ) - e : ℤ) : ℝ) by push_cast; ring, Int.ceil_intCast]
+    (E.sectionSpace (e + 1)).map (intMatrixCast A.F (EvaluationDefects.ev 0 (e + 1))) =
+        (E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - e) := by
+  have hidx : E.stepIndex ((E.totalRadius : ℝ) - e) = e + 1 := by
+    show ((E.totalRadius : ℤ) - ⌈(E.totalRadius : ℝ) - e⌉ + 1).toNat = e + 1
+    have : ⌈(E.totalRadius : ℝ) - e⌉ = (E.totalRadius : ℤ) - e := by
+      rw [show (E.totalRadius : ℝ) - e = (((E.totalRadius : ℤ) - e : ℤ) : ℝ) by push_cast; ring, Int.ceil_intCast]
     omega
   rw [E.eval_step_eq_map h₀, hidx, cast_ev_zero_eq_evalRow]
 
@@ -184,8 +184,8 @@ end ZeroEvalStepDefectBound
 open ZeroEvalStepDefectBound in
 theorem step_defect_of_eval_and_shift : ∀ (_ : ZeroEvalDegreeInequality) (_ : ZeroShiftDegreeUpperBound), ZeroEvalStepDefectBound := by
   intro hAdd hMul A k E h₀ s e
-  have part : ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ ≤
-      A.B.tau2 (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1)) := by
+  have part : ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1))).toReal * Real.log ℓ ≤
+      A.B.tau2 (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1)) := by
     have sum := ENNReal.summable_toReal (A.dg.summable (EvaluationDefects.ev 0 (e + 1)) _
         (tower_section_generated A E (e + 1)))
     simp only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.log_natCast_nonneg _)] at sum
@@ -210,12 +210,12 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace TotalZeroEvalDefectBound
 variable {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k)
 
-theorem tower_section_generated (e : ℕ) : A.B.Generated (E.product_le_sections e) :=
+theorem tower_section_generated (e : ℕ) : A.B.Generated (E.sectionSpace e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
 
 theorem finite_basic_data_fiber (h₀ : E.IsAdapted (0, 1)) : A.isFiniteBasic (E.eval2 (0, 1)) := by
@@ -225,10 +225,10 @@ theorem finite_basic_data_fiber (h₀ : E.IsAdapted (0, 1)) : A.isFiniteBasic (E
   rw [LocalModels.Data2.supportFiltration_eval_step, E.eval_generatedFamily_eq_diagonal _ h₀.1]
   exact SubmoduleModel.Generated.map _ (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) _ _).1
 
-theorem supportFiltration_eval_boundedBy (h₀ : E.IsAdapted (0, 1)) : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.degree2 :=
+theorem supportFiltration_eval_boundedBy (h₀ : E.IsAdapted (0, 1)) : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.totalRadius :=
   E.supportFiltration_eval_of_adapted h₀ ▸ E.supportFiltration_eval_boundedBy h₀.1
 
-theorem one_le_height_of_totalRadius_pos (hR : 1 ≤ E.degree2) : 1 ≤ E.H := by
+theorem one_le_height_of_totalRadius_pos (hR : 1 ≤ E.totalRadius) : 1 ≤ E.H := by
   obtain ⟨v, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (Nat.one_le_iff_ne_zero.1 hR)
   by_contra h
   have zero : E.mappedLift v = 0 := by
@@ -285,32 +285,32 @@ open TotalZeroEvalDefectBound in
 theorem torsionSum (hBase90 : ZeroEvalStepDefectBound) (hSectionDegree : SectionDegreeLowerBound) (hZeroDefect : DegreeIndexWeightSum) :
     TotalZeroEvalDefectBound := by
   intro A k E h₀ s
-  have hD := hZeroDefect A _ E.degree2 (finite_basic_data_fiber E h₀) (supportFiltration_eval_boundedBy E h₀)
-  have lhs : ∑ ℓ ∈ s, totalZeroEvalDefect A E ℓ * Real.log ℓ = ∑ e ∈ Finset.range (2 * E.degree2),
-      ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ := by
+  have hD := hZeroDefect A _ E.totalRadius (finite_basic_data_fiber E h₀) (supportFiltration_eval_boundedBy E h₀)
+  have lhs : ∑ ℓ ∈ s, totalZeroEvalDefect A E ℓ * Real.log ℓ = ∑ e ∈ Finset.range (2 * E.totalRadius),
+      ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1))).toReal * Real.log ℓ := by
     simp only [totalZeroEvalDefect, Finset.sum_mul]
     exact Finset.sum_comm
   have hz : 0 ≤ ∑ v, A.D (E.z v) := Finset.sum_nonneg fun v _ => A.D_nonneg (E.fin v)
   rw [lhs]
-  rcases Nat.eq_zero_or_pos E.degree2 with hR | hR
+  rcases Nat.eq_zero_or_pos E.totalRadius with hR | hR
   · have hDAtZeroOne : A.D (E.eval2 (0, 1)) = 0 := by
       rw [hD, hR]
       simp
     rw [hDAtZeroOne, hR]
     simp only [mul_zero, Finset.range_zero, Finset.sum_empty, Nat.cast_zero]
     nlinarith
-  · have one : ∀ e ∈ Finset.range (2 * E.degree2),
-        ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ ≤
-          (A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1))) + A.indexWeight
-              ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) +
-            4 * sizeLogCost (4 * E.degree2) := fun e he => by
+  · have one : ∀ e ∈ Finset.range (2 * E.totalRadius),
+        ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.sectionSpace (e + 1))).toReal * Real.log ℓ ≤
+          (A.dg.deg (E.sectionSpace e) - A.dg.deg (E.sectionSpace (e + 1))) + A.indexWeight
+              ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - e)) +
+            4 * sizeLogCost (4 * E.totalRadius) := fun e he => by
       have step := hBase90 A E h₀ s e
-      have exponent_le_vanishing_bound : sizeLogCost (2 * e + 2) ≤ sizeLogCost (4 * E.degree2) :=
+      have exponent_le_vanishing_bound : sizeLogCost (2 * e + 2) ≤ sizeLogCost (4 * E.totalRadius) :=
           sizeLogCost_mono (by have := Finset.mem_range.1 he; omega)
       linarith
-    have hDegreeSumTelescopes : ∑ e ∈ Finset.range (2 * E.degree2), (A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1))) =
-        A.dg.deg (E.product_le_sections 0) - A.dg.deg (E.product_le_sections (2 * E.degree2)) := Finset.sum_range_sub' _ _
-    have steps : ∑ e ∈ Finset.range (2 * E.degree2), A.indexWeight ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) =
+    have hDegreeSumTelescopes : ∑ e ∈ Finset.range (2 * E.totalRadius), (A.dg.deg (E.sectionSpace e) - A.dg.deg (E.sectionSpace (e + 1))) =
+        A.dg.deg (E.sectionSpace 0) - A.dg.deg (E.sectionSpace (2 * E.totalRadius)) := Finset.sum_range_sub' _ _
+    have steps : ∑ e ∈ Finset.range (2 * E.totalRadius), A.indexWeight ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - e)) =
         -A.D (E.eval2 (0, 1)) := by
       rw [sum_range_step_eq_sum_Ioc, hD, neg_neg]
     have sum := Finset.sum_le_sum one
@@ -318,16 +318,16 @@ theorem torsionSum (hBase90 : ZeroEvalStepDefectBound) (hSectionDegree : Section
         Finset.card_range,
       nsmul_eq_mul] at sum
     push_cast at sum
-    have hDegreeSumBound := hSectionDegree A E (2 * E.degree2) (by omega) hR
+    have hDegreeSumBound := hSectionDegree A E (2 * E.totalRadius) (by omega) hR
     rw [Finset.sum_neg_distrib] at hDegreeSumBound
     have top := A.dg.nonpos _ (tower_section_generated E 0)
     have hH := one_le_height_of_totalRadius_pos E hR
     have exponent_le_vanishing_bound := tower_error_le hR hH
-    have hLogRadiusNonneg : 0 ≤ Real.log (2 * E.H * E.degree2) := Real.log_nonneg (by
+    have hLogRadiusNonneg : 0 ≤ Real.log (2 * E.H * E.totalRadius) := Real.log_nonneg (by
       have : (1 : ℝ) ≤ E.H := Nat.one_le_cast.2 hH
-      have : (1 : ℝ) ≤ E.degree2 := Nat.one_le_cast.2 hR
+      have : (1 : ℝ) ≤ E.totalRadius := Nat.one_le_cast.2 hR
       nlinarith)
-    have hsq : 0 ≤ (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2) := mul_nonneg (by positivity) hLogRadiusNonneg
+    have hsq : 0 ≤ (E.totalRadius : ℝ) ^ 2 * Real.log (2 * E.H * E.totalRadius) := mul_nonneg (by positivity) hLogRadiusNonneg
     nlinarith
 
 end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
@@ -341,24 +341,24 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def SectionEvalLocalHeightLowerBound : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (ℓ : Nat.Primes) {u : ℤ} {z : A.M.F} {R : ℕ},
       E.IsAdapted (0, 1) → u ≠ 0 →
     E.IsAdapted ((u : A.F), 1) → A.isFiniteBasic z → LocalModels.IsIntegerStep z R → ∀ e : ℕ,
-    padicValInt ℓ u * ((E.generatedFamily e).truncatedLocalPairing 1 z R - z.mean2 * E.rho2 e) -
-        2 * R * (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 e) (E.product_le_sections e)).toReal ≤
-      A.B.localHeight ℓ ((E.product_le_sections e).map (intMatrixCast A.F (EvaluationDefects.ev u e)))
-          ((A.bracket2 ℓ).nu2 ((padicValInt ℓ u : ℝ≥0) • z))
+    padicValInt ℓ u * ((E.generatedFamily e).truncatedLocalPairing 1 z R - z.firstMoment * E.sectionLengthIncrement e) -
+        2 * R * (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 e) (E.sectionSpace e)).toReal ≤
+      A.B.localHeight ℓ ((E.sectionSpace e).map (intMatrixCast A.F (EvaluationDefects.ev u e)))
+          ((A.bracket2 ℓ).centeredLift ((padicValInt ℓ u : ℝ≥0) • z))
 
 def FiberLocalPairingLowerBound : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (ℓ : Nat.Primes) {u : ℤ} {z : A.M.F} {R : ℕ},
       E.IsAdapted (0, 1) → u ≠ 0 →
     E.IsAdapted ((u : A.F), 1) → A.isFiniteBasic z → LocalModels.IsIntegerStep z R →
-    padicValInt ℓ u * ((E.h A.mass2).truncatedLocalPairing 1 z R - z.mean2 * ∑ v, (E.z v).mean2) - 2 * R *
+    padicValInt ℓ u * ((E.h A.mass2).truncatedLocalPairing 1 z R - z.firstMoment * ∑ v, (E.z v).firstMoment) - 2 * R *
         totalZeroEvalDefect A E ℓ ≤
-      (A.bracket2 ℓ).b (E.eval2 ((u : A.F), 1)) ((A.bracket2 ℓ).nu2 ((padicValInt ℓ u : ℝ≥0) • z))
+      (A.bracket2 ℓ).b (E.eval2 ((u : A.F), 1)) ((A.bracket2 ℓ).centeredLift ((padicValInt ℓ u : ℝ≥0) • z))
 
 end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
 
@@ -371,21 +371,21 @@ section
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def SectionsLeShearedFiberSteps : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (s : A.F) (j : ℕ), 2 ≤ k → E.IsAdapted (s, 1) →
-    E.product_le_sections (j + 1) ≤ (LocalModels.productSub fun i : Fin (j + 1) =>
-      (E.eval2 (s, 1)).step ((E.degree2 : ℝ) - j - (i : ℕ) * k)).map (LocalModels.symPowMatrix !![1, -s; 0, 1] (j + 1))
+    E.sectionSpace (j + 1) ≤ (LocalModels.productSub fun i : Fin (j + 1) =>
+      (E.eval2 (s, 1)).step ((E.totalRadius : ℝ) - j - (i : ℕ) * k)).map (LocalModels.symPowMatrix !![1, -s; 0, 1] (j + 1))
 
 def ShiftedFiberRelDefectBound : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (ℓ : Nat.Primes) (s u : A.CoordPolynomial) (j G : ℕ), 2 ≤ k →
       s ≠ 0 → u ∣ s →
     E.IsAdapted (0, 1) → E.IsAdapted ((s : A.F), 1) →
-    (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j)))
-      (A.B.placeImage ℓ ((E.eval2 ((s : A.F), 1)).step ((E.degree2 : ℝ) - j - G * k)) ⊔
+    (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - j)))
+      (A.B.placeImage ℓ ((E.eval2 ((s : A.F), 1)).step ((E.totalRadius : ℝ) - j - G * k)) ⊔
         A.B.op ℓ (Matrix.of fun _ _ : Unit => u ^ G) (A.bracket2 ℓ).T.o) ≤
-      A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))
+      A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSpace (j + 1))
 
 end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
 

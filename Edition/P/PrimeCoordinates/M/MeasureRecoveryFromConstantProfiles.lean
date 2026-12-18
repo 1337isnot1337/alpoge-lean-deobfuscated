@@ -1,6 +1,6 @@
 /- Reading edition
-Expands constant profile rounding integrals using weighted measures and recovers their
-tail differences to prove that equal rounding tests determine the original measures.
+For finite measures on [1, p) with p prime, expands constant-profile rounding
+integrals via wt m tails and a log p bound to prove m = m' from equal constant tests.
 -/
 
 module
@@ -86,7 +86,7 @@ theorem integrable_inv_of_Ico_support : Integrable (fun a => a⁻¹) m :=
 variable [Fact p.Prime]
 omit h in
 theorem pair_score_sq_eq_sub_pos_part {l μ : ℝ} (hl : l ∈ Icc (1 : ℝ) p) (hμ : μ ∈ Ico (1 : ℝ) p) :
-    pairScore p l μ ^ 2 = ((p + 1) * l / 2 - p * μ) ^ 2 - (p + 1) * (p - 1) * (μ * max (μ - l) 0) := by
+    ceilMidpointDeviation p l μ ^ 2 = ((p + 1) * l / 2 - p * μ) ^ 2 - (p + 1) * (p - 1) * (μ * max (μ - l) 0) := by
   have hp : (1 : ℝ) < p := one_lt_prime_cast2
   have hl₀ : 0 < l := one_pos.trans_le hl.1
   rw [pair_score_sq]
@@ -109,7 +109,7 @@ theorem const_rounding_integral_expansion {l : ℝ≥0} (hl : (l : ℝ) ∈ Icc 
     rw [integral_wt h, rounding_integral_eq_score_integral]
     refine integral_congr_ae ((show ∀ᵐ a ∂m, a ∈ Ico (1 : ℝ) p from h).mono fun a ha => ?_)
     have ha₀ : a ≠ 0 := (one_pos.trans_le ha.1).ne'
-    change _ = 2 * pairScore p l a ^ 2
+    change _ = 2 * ceilMidpointDeviation p l a ^ 2
     rw [pair_score_sq_eq_sub_pos_part hl ha]
     field_simp
     ring

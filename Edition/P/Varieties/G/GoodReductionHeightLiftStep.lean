@@ -35,7 +35,7 @@ theorem good_reduction_bound_of_conductor_bound : CoreFoundations → conductorH
   have p : (1 : ℝ) ≤ (2 * finrank ℚ K) ^ (g σ + 1) := one_le_pow₀ (one_le_two.trans r2)
   have d0 := Real.log_nonneg D1
   rw [pow_add, mul_assoc, Nat.cast_mul, Nat.cast_prod, Real.log_mul (Nat.cast_ne_zero.2 t0.ne') (Finset.prod_ne_zero_iff.2
-    fun w m => Nat.cast_ne_zero.2 (nz w m)), Real.log_prod fun w m => Nat.cast_ne_zero.2 (nz w m), SmoothHypersurfaces2.EffectiveCase2.discriminantBound5, pow_succ _ (g σ + 1)]
+    fun w m => Nat.cast_ne_zero.2 (nz w m)), Real.log_prod fun w m => Nat.cast_ne_zero.2 (nz w m), SmoothHypersurfaces2.EffectiveCase2.logConductorSize, pow_succ _ (g σ + 1)]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   generalize ((2 * finrank ℚ K : ℝ)) ^ (g σ + 1) = A at p q ⊢
   generalize ∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) = s at s0 ⊢

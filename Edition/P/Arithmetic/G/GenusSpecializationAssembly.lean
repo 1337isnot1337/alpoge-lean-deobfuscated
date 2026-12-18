@@ -10,8 +10,8 @@ public import P.Arithmetic.S.SmoothBasisGenusReduction
 
 @[expose] public section
 
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 theorem genus_specialization_reduction : ArithmeticResults.Curves2.GenusSpecializationReduction := genus_reduction_of_basis_inputs establish_basis_specialization derive_curve_specialization
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

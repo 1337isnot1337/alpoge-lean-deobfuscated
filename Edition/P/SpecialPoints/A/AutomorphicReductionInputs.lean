@@ -13,7 +13,7 @@ namespace PureShimuraBounds2
 open PureShimura2 PureShimura2.Datum2 Matrix
 
 def hFirstFamily : ℕ → ℕ := ack 13
-structure StrongGrowth (F : ℕ → ℕ) : Prop extends GroundRelation F where
+structure StrongGrowth (F : ℕ → ℕ) : Prop extends MonotoneWithAckermannLowerBound F where
   hAtZero3 : ∀ R, hFirstFamily R ≤ F R
 def SourceSlot {D : Datum2} (C : D.ThetaFamilyData) : Prop := ∃ h : existsAdmissibleThetaChoice hFirstFamily, C = h.choose.C D
 theorem SourceSlot.rankStructure {D D' : Datum2} {C : D.ThetaFamilyData} {C' : D'.ThetaFamilyData} (h : SourceSlot C) (h' : SourceSlot C') : ∃ S, ExplicitInequalities2 hFirstFamily S ∧ S.C D = C ∧ S.C D' = C' :=
@@ -28,8 +28,8 @@ theorem of_leastWitness_le {P : ℕ → Prop} (m : ∀ a b, a ≤ b → P a → 
 
 variable (F : ℕ → ℕ)
 def forAllGenerators (P : ∀ D : Datum2, D.ThetaFamilyData → ℕ → ℕ → Prop) : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M R, isBoundedDatum D R → SourceSlot C → logT M R → P D C M R
-def ArithmeticFormBounds : Prop := forAllGenerators fun D C M R => PureShimuraBounds2.F.GaussianFiltrationData D M (C.θ M) (F R) (local_constancy_of_analytic_ring D.n (F R))
-def eventualGaussianFiltration : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M, 0 < M → 3 ∣ M → ∃ b₀, ∀ b ≥ b₀, PureShimuraBounds2.F.GaussianFiltrationData D M (C.θ M) b (local_constancy_of_analytic_ring D.n b)
+def ArithmeticFormBounds : Prop := forAllGenerators fun D C M R => PureShimuraBounds2.F.GaussianFiltrationData D M (C.θ M) (F R) (countingSlotDegree D.n (F R))
+def eventualGaussianFiltration : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M, 0 < M → 3 ∣ M → ∃ b₀, ∀ b ≥ b₀, PureShimuraBounds2.F.GaussianFiltrationData D M (C.θ M) b (countingSlotDegree D.n b)
 def sourceThreeBounds : Prop := forAllGenerators fun _ C _ R => kernelLevelBound C (F R) ∧ heightOrSubspaceAlt C (F R) ∧ dimensionDescentStep C (F R)
 def sourceTorsionLevel : Prop := forAllGenerators fun D C M R => PureShimuraBounds2.F.polyTorsionLevelBound D M (C.θ M) (F R)
 def torsionLevelOfIterate : Prop := ∀ F, StrongGrowth F → sourceThreeBounds F → sourceTorsionLevel (hxPolar F)
@@ -39,12 +39,12 @@ def transferAcrossDomain : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPo
   (HasComponentBounds L J' Γ c → HasComponentBounds L J Γ c)) ∧ ∀ M R r (θ' : Fin r → Frame2 L J' → ℂ) ζ c k, ImportedModel L J' θ' M R ζ → UniformCoordinateBounds L J' θ' M ζ c k →
     ∃ θ : Fin r → Frame2 L J → ℂ, ImportedModel L J θ M R ζ ∧ UniformCoordinateBounds L J θ M ζ c k
 structure ReductionInputs : Prop where
-  inducedMap : StrongGrowth F ∧ ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R
+  inducedMap : StrongGrowth F ∧ ∀ R, ScaleAtLeast65536 R → F R ≤ ack 18 R
   hFinMod : existsAdmissibleThetaChoice hFirstFamily
   hyPos : approxPoint F
   chartData2 : ArithmeticFormBounds F
   hcLe2 : sourceTorsionLevel F
-def AutomorphicZilberPinkReduction : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.frameExistence2 → transferAcrossDomain → ∀ F, ReductionInputs F → PeriodCoordinatesSatisfyDomain F → CombinedExplicitBoundsForm ∧ BoundedCoordinatesExist
-def nonuniformReduction : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.frameExistence2 → PureShimuraBounds2.F.sourceTorsionLevel → PureShimuraBounds2.F.PeriodCoordinatesSatisfyDomain → (∃ S, PureShimura2.torsionLevelFromThreeBounds S) → eventualGaussianFiltration → UniformPointCoordinateBounds
+def AutomorphicZilberPinkReduction : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.OptimalFinitenessFromThetaBounds → transferAcrossDomain → ∀ F, ReductionInputs F → PeriodCoordinatesSatisfyDomain F → CombinedExplicitBoundsForm ∧ BoundedCoordinatesExist
+def nonuniformReduction : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.OptimalFinitenessFromThetaBounds → PureShimuraBounds2.F.sourceTorsionLevel → PureShimuraBounds2.F.PeriodCoordinatesSatisfyDomain → (∃ S, PureShimura2.torsionLevelFromThreeBounds S) → eventualGaussianFiltration → UniformPointCoordinateBounds
 
 end PureShimuraBounds2

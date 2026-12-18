@@ -1,7 +1,7 @@
 /- Reading edition
-Reduces Witt-polynomial evaluations at translated or perturbed coordinates modulo a
-high-index ideal, and shows that evaluated monomials lie in weighted filtrations and that
-column evaluations and tangent substitutions respect filtration bounds.
+Test translated Witt coefficients for submodule membership with dual
+linear functionals. Bound monomial evaluations in the filtration and reduce
+perturbed evaluations to translated ones modulo the high-index ideal.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions
@@ -153,7 +153,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -165,7 +165,7 @@ theorem tangent_substitution_filtration : BoundedWittTranslationInverse → Acti
   · obtain ⟨a', ha', -⟩ := hu.2
     have hApplied := hAux p m t k K S σ ν ρ Q x hkLt5 hSmall36 (IsUnit.of_mul_eq_one _ ha')
     subst hApplied
-    have h0 : segmentPoint p m x v (0 : JetCoeffIndex K (m + 1) (σ ⊕ ν)) = 0 := by simp [segmentPoint]
+    have h0 : segmentPoint p m x v (0 : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)) = 0 := by simp [segmentPoint]
     rw [h0, MvPolynomial.coeff_zero]
     exact Submodule.zero_mem _
   · have hTLeK : t ≤ k := Nat.le_of_not_lt hkLt5
@@ -187,7 +187,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 namespace PerturbedEquationReduction
@@ -412,7 +412,7 @@ omit [Fact p.Prime] in
 private theorem ev_sub_ev_mem_of_coeff_sub_mem {Γ T : ℕ} {K S κ ν : Type} [Field K] [CommRing S] [Algebra K S]
     (a b : CoordinateFamily p ν (CoordPolynomial S fun _ : κ => m + 1))
     (h : ∀ i, ∀ j ≤ m, (a i).coeff j - (b i).coeff j ∈ highIndexIdeal2 p m Γ T κ S)
-    (M : JetCoeffIndex K (m + 1) ν) :
+    (M : WittCoordinatePolynomial K (m + 1) ν) :
     ev K _ a M - ev K _ b M ∈ highIndexIdeal2 p m Γ T κ S := by
   have hab : (fun v : CoordIndex fun _ : ν => m + 1 => (a v.1.1).coeff v.1.2) =
       (fun v => (b v.1.1).coeff v.1.2) + fun v =>

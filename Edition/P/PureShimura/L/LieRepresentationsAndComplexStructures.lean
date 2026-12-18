@@ -31,7 +31,7 @@ theorem sq_eq_zero_of_commutator (j : J * J = -1) {s : K} (s0 : s ≠ 0) (h : J 
   linear_combination (norm := noncomm_ring) b + c + a * E - E * a
 end
 
-variable {D : Datum2} {g g' : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g g' : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
 section
 variable {K : Type} [Field K] [CharZero K]
 theorem cast_mem_span {x : Vec2 D.n ℚ} (h : x ∈ U) : (fun j => (x j : K)) ∈ scalarExtensionSpan U K := Submodule.subset_span ⟨x, h, rfl⟩

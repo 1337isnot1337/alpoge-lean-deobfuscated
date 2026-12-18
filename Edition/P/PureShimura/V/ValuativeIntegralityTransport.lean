@@ -9,7 +9,7 @@ import P.PureShimura.I.IntegerMatrixCastsAndCongruences
 import P.PureShimura.D.DeterminantCastAndLogBoundLemmas
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.SpanProof
+namespace PureShimura2.ModelValuationsAndHeights.H.SpanProof
 open Matrix W
 
 section
@@ -38,8 +38,8 @@ theorem exists_shift_invariant_of_basis_change (jac : existsUnitJacobianMinor) {
     ∃ J, shift_invariant_of_le D D' β β' (reindexRat α) J (N ^ 2 * (killingMatrix2 D'.L ℤ).det.natAbs) := by
   obtain ⟨s, e, J, hFirstCond, hSum, hCubic, hEstimate⟩ := jac D D' α N β β' h d hPos13 b b'
   refine ⟨fun y => (J y).det, ⟨h.2.2.2, s⟩, ⟨hFirstCond, hSum, fun f u => (hCubic f u).1⟩, ⟨e, fun s u y m => ?_⟩, fun M k f u => mul_assoc M _ _ ▸ hEstimate M k f u⟩
-  refine .trans ?_ (det_cons_linear_map_cast e (s (reindexRat α y)) (fun j i => posDef_succ_smul_sub_of_form_le D (β i) (s · j) (reindexRat α y)) (J y))
-  simp only [local_constancy_of_analytic_ring, fun j => (hCubic _ (u j)).2 y m]
+  refine .trans ?_ (det_cons_linear_map_cast e (s (reindexRat α y)) (fun j i => directionalDeriv D (β i) (s · j) (reindexRat α y)) (J y))
+  simp only [directionalJetDet, fun j => (hCubic _ (u j)).2 y m]
 
 theorem jacobian_mul_inverse_eq_one {D D' : Datum2} {β β' π π' J J' L L' r M w Δ} {z' : _ → Fin r → ℂ} (t : shift_invariant_of_le D D' β β' π J L) (t' : shift_invariant_of_le D' D β' β π' J' L')
     (i : ∀ y, π' (π y) = y) (e' : CoordinateRankEmbedding D' M w z' Δ) (b : ExpansionTermIndex D' β') : ∀ y ∈ D'.X, J y * J' (π y) = 1 := fun y u => by
@@ -76,9 +76,9 @@ theorem isBoundedAlgebraic_mul2 {B B₁ B₂ : ℝ} {d d' : ℂ} (hd : IsBounded
 theorem sum_pow_log_le_pow {Δ N ν k k' : ℕ} (c : ℕ) {B : ℝ} (b : 0 ≤ B) (hPos13 : 0 < N) (hNuPos7 : 0 < ν) (hK6 : 0 < k) (hKPrimePos : 0 < k') (q : k ≤ Δ) (q' : k' ≤ Δ) :
     (Δ + B + Real.log ((N ^ 2 * k' : ℕ) * ν) + 2) ^ c + (Δ + B + Real.log (((N ^ 2 * k') ^ 2 * k : ℕ) * ν) + 2) ^ c ≤
       (Δ + B + Real.log (N * ν) + 2) ^ (3 * c + 1) := by
-  have n1 := discriminant_estimates_le_bound (c := c) b hPos13 hNuPos7 (mul_pos (pow_pos hPos13 2) hKPrimePos) (Nat.mul_le_mul (Nat.pow_le_pow_right hPos13 (by norm_num))
+  have n1 := two_mul_add_log_pow_le_pow (c := c) b hPos13 hNuPos7 (mul_pos (pow_pos hPos13 2) hKPrimePos) (Nat.mul_le_mul (Nat.pow_le_pow_right hPos13 (by norm_num))
     (q'.trans (Nat.le_self_pow three_ne_zero _)))
-  have hBound := discriminant_estimates_le_bound (c := c) (Δ := Δ) b hPos13 hNuPos7 (mul_pos (pow_pos (mul_pos (pow_pos hPos13 2) hKPrimePos) 2) hK6)
+  have hBound := two_mul_add_log_pow_le_pow (c := c) (Δ := Δ) b hPos13 hNuPos7 (mul_pos (pow_pos (mul_pos (pow_pos hPos13 2) hKPrimePos) 2) hK6)
     ((Nat.mul_le_mul (Nat.pow_le_pow_left (Nat.mul_le_mul_left _ q') 2) q).trans_eq (by ring))
   linarith
 
@@ -114,4 +114,4 @@ theorem transfer_theorem : HeightDecreaseFromInputs := by
     spanProducts_combine (J' := fun y => J' (reindexRat α y)) (h _ J t c1) (fun j => span_products_comap_mono (h' _ J' t' hAux j) le_rfl t.on.1 fun y _ => by rw [reindex_rat_left_inverse alpha_add_three_le_two_pow_I_two])
       hd hd' le a.2.1 a'.2.1 hρ (jacobian_mul_inverse_eq_one t t' (reindex_rat_left_inverse alpha_add_three_le_two_pow_I_two) e' a'.1)⟩
 
-end PureShimura2.hLtMulDivSucc.H.SpanProof
+end PureShimura2.ModelValuationsAndHeights.H.SpanProof

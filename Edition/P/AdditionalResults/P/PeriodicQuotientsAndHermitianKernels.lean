@@ -54,13 +54,13 @@ variable {i : M →+* ℂ} {U : B.X.left.Opens} {t : Fin g → Γ(B.X.left, U)} 
 include hu
 
 theorem frequently_point_mem_nonempty_open {O : B.X.left.Opens} (hO : (O : Set B.X.left).Nonempty) (z : Fin g → ℂ) :
-    ∃ᶠ w in 𝓝 z, ⊤ ≤ (u w).exists_morphism_of_point_map ⁻¹ᵁ O := by
+    ∃ᶠ w in 𝓝 z, ⊤ ≤ (u w).schemeHom ⁻¹ᵁ O := by
   by_contra k
-  have op : IsOpen {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).exists_morphism_of_point_map ⁻¹ᵁ O} := isOpen_setOfPred_eventually_nhds
-  have cl : IsClosed {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).exists_morphism_of_point_map ⁻¹ᵁ O} := by
+  have op : IsOpen {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).schemeHom ⁻¹ᵁ O} := isOpen_setOfPred_eventually_nhds
+  have cl : IsClosed {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).schemeHom ⁻¹ᵁ O} := by
     refine isClosed_of_closure_subset fun x hx => ?_
     obtain ⟨W, hW, huInChart, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
-      (x := (u x).exists_morphism_of_point_map default) trivial
+      (x := (u x).schemeHom default) trivial
     obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.holomorphic W 0).1 x (top_le_preimage_iff_default_mem.2 huInChart)
     obtain ⟨y, hyInChartBall, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
     refine Eventually.mono (Metric.ball_mem_nhds x ε0) fun v hWitness c => ?_
@@ -80,17 +80,17 @@ theorem frequently_point_mem_nonempty_open {O : B.X.left.Opens} (hO : (O : Set B
 theorem exists_local_section_fraction (k : Fin g) (x : Fin g → ℂ) : ∃ (V : Set (Fin g → ℂ)) (b p : (Fin g → ℂ) → ℂ),
     IsOpen V ∧ x ∈ V ∧ DifferentiableOn ℂ b V ∧ DifferentiableOn ℂ p V ∧
     (∀ z ∈ V, ∃ᶠ w in 𝓝 z, b w ≠ 0) ∧
-    ∀ z ∈ V, b z ≠ 0 → ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ U ∧ p z = b z * Hypotheses.ev (u z).exists_morphism_of_point_map U (t k) := by
+    ∀ z ∈ V, b z ≠ 0 → ⊤ ≤ (u z).schemeHom ⁻¹ᵁ U ∧ p z = b z * Hypotheses.ev (u z).schemeHom U (t k) := by
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
   obtain ⟨W, hW, huInChart, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
-    (x := (u x).exists_morphism_of_point_map default) trivial
+    (x := (u x).schemeHom default) trivial
   obtain ⟨q, hqInChart, hqInU⟩ := nonempty_preirreducible_inter W.2 U.2 ⟨_, huInChart⟩ ⟨_, top_le_preimage_iff_default_mem.1 hu.mem⟩
   obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hqInU⟩ hqInChart
   have := hW.isLocalization_basicOpen s
   obtain ⟨n, p, hp⟩ := IsLocalization.Away.surj s (B.X.left.presheaf.map (homOfLE s1).op (t k))
   have o := (hu.holomorphic W 0).1
-  refine ⟨_, fun z => Hypotheses.ev (u z).exists_morphism_of_point_map W s ^ (n + 1), fun z => Hypotheses.ev (u z).exists_morphism_of_point_map W p *
-    Hypotheses.ev (u z).exists_morphism_of_point_map W s, o, top_le_preimage_iff_default_mem.2 huInChart, (hu.holomorphic W s).2.pow _,
+  refine ⟨_, fun z => Hypotheses.ev (u z).schemeHom W s ^ (n + 1), fun z => Hypotheses.ev (u z).schemeHom W p *
+    Hypotheses.ev (u z).schemeHom W s, o, top_le_preimage_iff_default_mem.2 huInChart, (hu.holomorphic W s).2.pow _,
     (hu.holomorphic W _).2.mul (hu.holomorphic W s).2, fun z hz =>
       (frequently_point_mem_nonempty_open hu ⟨q, s2⟩ z).mono fun w hw => pow_ne_zero _
         ((preimage_basic_open_iff_ev_ne_zero (fun a ha => B.X.left.basicOpen_le s (hw ha)) s).1 hw), fun z hz h0 => ?_⟩
@@ -214,9 +214,9 @@ theorem exists_posDef_integral_on_kernel {i : M →+* ℂ} {U : B.X.left.Opens} 
       fun a _ => (h1 a).dotProduct_mulVec_nonneg v] at c
     have d : HasDerivAt (fun s : ℂ => s • v) v 0 := by simpa using (hasDerivAt_id (0 : ℂ)).smul_const v
     have d1 := HasFDerivAt.comp_hasDerivAt_of_eq 0 hu.deriv d (zero_smul _ _).symm
-    have m : ∀ᶠ s : ℂ in 𝓝 0, s • v ∈ {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ U} :=
+    have m : ∀ᶠ s : ℂ in 𝓝 0, s • v ∈ {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ U} :=
       d.continuousAt (o.mem_nhds (by rw [zero_smul]; exact hu.mem))
-    exact d1.unique ((hasDerivAt_const (0 : ℂ) fun a => Hypotheses.ev (u 0).exists_morphism_of_point_map U (t a)).congr_of_eventuallyEq
+    exact d1.unique ((hasDerivAt_const (0 : ℂ) fun a => Hypotheses.ev (u 0).schemeHom U (t a)).congr_of_eventuallyEq
       (m.mono fun s hs => funext fun a => h3 a _ hs (by
         rw [mulVec_smul, (h1 a).dotProduct_mulVec_zero_iff.1 (c a (Finset.mem_univ a)),
           smul_zero])))

@@ -13,9 +13,9 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hInitialBound3
+namespace PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L N k : ℕ} {a a' : LevelStructure2 e L}
   {S B A : Type} [CommRing S] [CommRing B] [CommRing A] {𝓗 : Set (SquareMatrix D.n ℚ)} (ι : a.R →+* B) (ι' : a'.R →+* B) {ω : B} {ζ : e.w.V} (c : SquareMatrix e.s.N B)
   (x : a.R →+* S) (x' : a'.R →+* S) (Γ : SquareMatrix e.s.N S)
@@ -43,7 +43,7 @@ theorem witt_pair_statement_of_count_bound (output : boundedFiberWitnesses) : An
       by rw [RingHom.map_det]; exact det_unit_and_eq_inv_mul_vec o' t1 t⟩
   have v := @eq_zero_of_closure e.W _ (Fin e.s.m) _ _ (fun u => ∀ (A : Type) [CommRing A] (s : _ →+* A) β, IsCompatibleSpecialization2 (2 * N) k ι ι' c x x' Γ s β → s u = 0)
     (fun u h => Subtype.ext (Subtype.ext (h ℂ _ _ b))) fun u i hu A _ s β o => by
-    obtain ⟨j, d, o'⟩ := exists_power_series_correction T ((h.2 p _ fact_prime l (Witness.coe_add_le_add2 e.toTaggedSlotIndex)).2 _ _ a.torsion_bound_of_projection_inputs (Ideal.mem_span_singleton_self _)) m m'
+    obtain ⟨j, d, o'⟩ := exists_sqZeroDerivationHom_compatibleSpecialization T ((h.2 p _ fact_prime l (Witness.coe_add_le_add2 e.toTaggedSlotIndex)).2 _ _ a.torsion_bound_of_projection_inputs (Ideal.mem_span_singleton_self _)) m m'
       (AuxiliaryHypothesis.mvPowerSeries (output.2 p e.toLoc).2.1) f fl (ofDerivation (pderiv i)) i (fun j => by
         obtain ⟨c, h⟩ := ht j
         show pderiv i _ = _
@@ -52,4 +52,4 @@ theorem witt_pair_statement_of_count_bound (output : boundedFiberWitnesses) : An
   refine ⟨fun i => v fun A _ s β o => ?_, fun i j => v fun A _ s β o => ?_⟩ <;> rw [Polynomial.hom_eval₂, o.1]
   · exact hP (.inl i) A β _ (congrArg _ (RingHom.congr_fun o.2.1 _))
   · exact hP (.inr (i, j)) A β _ (by simpa using congrFun₂ o.2.2.1 i j)⟩
-end PureShimura2.hCoordBounds.hInitialBound3
+end PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts

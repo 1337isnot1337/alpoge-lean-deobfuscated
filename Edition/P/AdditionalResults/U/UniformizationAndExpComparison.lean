@@ -27,12 +27,12 @@ namespace IsLevelStructure
 
 open Filter Topology
 
-theorem coords_ne_zero {σ : K →+* ℂ} {P : CoordinateFamily A σ} {x : ι → ℂ} (h : c.FieldInequalityAt P.exists_morphism_of_point_map x) : x ≠ 0 := by
+theorem coords_ne_zero {σ : K →+* ℂ} {P : CoordinateFamily A σ} {x : ι → ℂ} (h : c.FieldInequalityAt P.schemeHom x) : x ≠ 0 := by
   obtain ⟨j, -, h, -⟩ := h
   rintro rfl
   exact h.ne_zero rfl
 
-theorem eq_iff_exists_smul_coords {σ : K →+* ℂ} {P Q : CoordinateFamily A σ} {x y : ι → ℂ} (h : c.FieldInequalityAt P.exists_morphism_of_point_map x) (k : c.FieldInequalityAt Q.exists_morphism_of_point_map y) :
+theorem eq_iff_exists_smul_coords {σ : K →+* ℂ} {P Q : CoordinateFamily A σ} {x y : ι → ℂ} (h : c.FieldInequalityAt P.schemeHom x) (k : c.FieldInequalityAt Q.schemeHom y) :
     P = Q ↔ ∃ a : ℂ, x = a • y := by
   refine ⟨fun e => ?_, fun ⟨a, e⟩ => ?_⟩
   · obtain ⟨a, ha⟩ := (ProjectiveCoordCover.FieldInequalityAt.smul c k).1 (e ▸ h)
@@ -56,12 +56,12 @@ theorem holomorphic (h : ThetaCoordinateProperties e Λ f) (k : ProjectiveUnifor
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (h.ne 0)
   have d : ∀ i, DifferentiableAt ℂ (fun z => f z i) 0 := differentiableAt_pi.1 (h.diff 0)
   have n : ∀ᶠ z in 𝓝 0, f z j ≠ 0 := (d j).continuousAt.eventually_ne hj
-  have m : ∀ z, f z j ≠ 0 → ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ c.U j := fun z hz =>
+  have m : ∀ z, f z j ≠ 0 → ⊤ ≤ (u z).schemeHom ⁻¹ᵁ c.U j := fun z hz =>
     (ProjectiveCoordCover.FieldInequalityAt.chart2 c (k.co z) j).1.2 hz.isUnit
   choose Z hzMem14 hMulVec8 using fun z hz => optionVariable (c.isAffineOpen_chart j) (m z hz)
   let Z' : E → Γ(A.X.left, c.U j) →+* ℂ := fun z => if hz : f z j ≠ 0 then Z z hz else Z 0 hj
-  have e1 : ∀ᶠ z in 𝓝 0, (∀ s, Z' z s = ev (u z).exists_morphism_of_point_map (c.U j) s) ∧
-      (u z).exists_morphism_of_point_map = specMap2 (Z' z) ≫ (c.isAffineOpen_chart j).fromSpec := n.mono fun z hz => by
+  have e1 : ∀ᶠ z in 𝓝 0, (∀ s, Z' z s = ev (u z).schemeHom (c.U j) s) ∧
+      (u z).schemeHom = specMap2 (Z' z) ≫ (c.isAffineOpen_chart j).fromSpec := n.mono fun z hz => by
     simp only [Z', dif_pos hz]
     exact ⟨hzMem14 z hz, hMulVec8 z hz⟩
   have e2 : ∀ s, DifferentiableAt ℂ (fun z => Z' z s) 0 := fun s => by
@@ -137,7 +137,7 @@ theorem ProjectiveUniformization.exists_geometric_point_iff_algebraic_coords (k 
     ∃ (c : ℂ) (y : ι → AlgNumbers), f z = c • fun i => e (y i) := by
   constructor
   · rintro ⟨P, hP⟩
-    obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring P.exists_morphism_of_point_map
+    obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring P.schemeHom
     obtain ⟨a, ha⟩ := (eq_iff_exists_smul_coords (k.co z) (Q := CoordinateFamily.map A e rfl P) (ProjectiveCoordCover.FieldInequalityAt.map c e hy)).1 hP.symm
     exact ⟨a, y, ha⟩
   · rintro ⟨a, y, h⟩

@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds the heights of ratios of solutions whose coordinates are eighth powers away from
-finitely many places, reducing three term and vanishing coordinate cases to given height
-bounds.
+Outside a finite set of places, every nonzero coordinate has valuation exponent divisible
+by eight. The tuple height bound and the finite exceptional set give finiteness for
+sums of two eighth powers, with a condition at a place over two in the projective case.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -98,27 +98,27 @@ theorem finite_of_bounded_ratios {F : Type} [Field F] [NumberField F]
   linarith
 
 
-def isEighthPowerAt {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) (w : F) : Prop :=
+def hasOrderDivisibleByEightAt {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) (w : F) : Prop :=
   ∃ n : ℤ, v.valuation F w = WithZero.exp (8 * n)
 
-def isEighthPowerOutside {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F))) (w : F) :
+def zeroOrOrderDivisibleByEightOutside {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F))) (w : F) :
     Prop :=
-  ∀ v ∉ S, w = 0 ∨ isEighthPowerAt v w
+  ∀ v ∉ S, w = 0 ∨ hasOrderDivisibleByEightAt v w
 
-theorem pow_eight_isEighthPower {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) {x : F}
-    (hx : x ≠ 0) : isEighthPowerAt v (x ^ 8) := by
+theorem eight_dvd_order_of_eighth_power {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) {x : F}
+    (hx : x ≠ 0) : hasOrderDivisibleByEightAt v (x ^ 8) := by
   obtain ⟨k, hk⟩ := ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.valuation_eq_exp_of_ne_zero v hx
   refine ⟨k, ?_⟩
   rw [map_pow, hk, ← WithZero.exp_nsmul, nsmul_eq_mul]
   norm_cast
 
-theorem neg_isEighthPower {F : Type} [Field F] [NumberField F] {v : HeightOneSpectrum (𝓞 F)} {w : F}
-    (h : isEighthPowerAt v w) : isEighthPowerAt v (-w) := by
+theorem eight_dvd_order_neg {F : Type} [Field F] [NumberField F] {v : HeightOneSpectrum (𝓞 F)} {w : F}
+    (h : hasOrderDivisibleByEightAt v w) : hasOrderDivisibleByEightAt v (-w) := by
   obtain ⟨n, hn⟩ := h
   exact ⟨n, by rw [Valuation.map_neg, hn]⟩
 
-theorem div_isEighthPower {F : Type} [Field F] [NumberField F] {v : HeightOneSpectrum (𝓞 F)} {w w' : F}
-    (h : isEighthPowerAt v w) (h' : isEighthPowerAt v w') : isEighthPowerAt v (w / w') := by
+theorem eight_dvd_order_div {F : Type} [Field F] [NumberField F] {v : HeightOneSpectrum (𝓞 F)} {w w' : F}
+    (h : hasOrderDivisibleByEightAt v w) (h' : hasOrderDivisibleByEightAt v w') : hasOrderDivisibleByEightAt v (w / w') := by
   obtain ⟨n, hn⟩ := h
   obtain ⟨m, hm⟩ := h'
   refine ⟨n - m, ?_⟩
@@ -128,24 +128,24 @@ theorem div_isEighthPower {F : Type} [Field F] [NumberField F] {v : HeightOneSpe
 
 theorem pow_eight_outside {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
     (x : F) :
-    isEighthPowerOutside S (x ^ 8) := by
+    zeroOrOrderDivisibleByEightOutside S (x ^ 8) := by
   intro v _
   by_cases hx : x = 0
   · left
     rw [hx]
     ring
-  · exact Or.inr (pow_eight_isEighthPower v hx)
+  · exact Or.inr (eight_dvd_order_of_eighth_power v hx)
 
 theorem neg_outside {F : Type} [Field F] [NumberField F] {S : Set (HeightOneSpectrum (𝓞 F))} {w : F}
-    (h : isEighthPowerOutside S w) : isEighthPowerOutside S (-w) := by
+    (h : zeroOrOrderDivisibleByEightOutside S w) : zeroOrOrderDivisibleByEightOutside S (-w) := by
   intro v hWitness
   rcases h v hWitness with h0 | h0
   · left
     rw [h0, neg_zero]
-  · exact Or.inr (neg_isEighthPower h0)
+  · exact Or.inr (eight_dvd_order_neg h0)
 
 theorem two_mul_outside {F : Type} [Field F] [NumberField F] {S : Set (HeightOneSpectrum (𝓞 F))}
-    (h2 : ∀ v ∉ S, v.valuation F 2 = 1) {w : F} (h : isEighthPowerOutside S w) : isEighthPowerOutside S (2 * w) := by
+    (h2 : ∀ v ∉ S, v.valuation F 2 = 1) {w : F} (h : zeroOrOrderDivisibleByEightOutside S w) : zeroOrOrderDivisibleByEightOutside S (2 * w) := by
   intro v hWitness
   rcases h v hWitness with h0 | ⟨n, hn⟩
   · left
@@ -153,7 +153,7 @@ theorem two_mul_outside {F : Type} [Field F] [NumberField F] {S : Set (HeightOne
   · exact Or.inr ⟨n, by rw [map_mul, h2 v hWitness, one_mul, hn]⟩
 
 theorem full_of_forall_eighth_power_outside {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
-    (a : Fin 4 → F) (h : ∀ i, isEighthPowerOutside S (a i)) : ValuationAdmissibility S a := by
+    (a : Fin 4 → F) (h : ∀ i, zeroOrOrderDivisibleByEightOutside S (a i)) : ValuationAdmissibility S a := by
   intro v hWitness k hk i
   rw [map_div₀]
   rcases h i v hWitness with h0 | ⟨n, hn⟩
@@ -175,7 +175,7 @@ theorem full_of_forall_eighth_power_outside {F : Type} [Field F] [NumberField F]
     omega
 
 theorem no_sq_eq_neg32 {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
-    (hWitness : v.valuation F 2 = WithZero.exp (-1 : ℤ)) (g q : F) (hg : g ≠ 0) (hq : isEighthPowerAt v q)
+    (hWitness : v.valuation F 2 = WithZero.exp (-1 : ℤ)) (g q : F) (hg : g ≠ 0) (hq : hasOrderDivisibleByEightAt v q)
     (h : g ^ 2 = -32 * q) : False := by
   obtain ⟨m, hm⟩ := ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.valuation_eq_exp_of_ne_zero v hg
   obtain ⟨n, hn⟩ := hq
@@ -212,7 +212,7 @@ theorem three_term_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
       ∃ j, planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) = 0) →
       logHeight₁ r ≤ B ∧ logHeight₁ (-1 - r) ≤ B)
     (b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) (hs : b + c + d = 0) (hbc3 : b + c ≠ 0)
-    (hNonzero13 : b + d ≠ 0) (hbOutside : isEighthPowerOutside S b) (hcOutside : isEighthPowerOutside S c) (wd : isEighthPowerOutside S d) :
+    (hNonzero13 : b + d ≠ 0) (hbOutside : zeroOrOrderDivisibleByEightOutside S b) (hcOutside : zeroOrOrderDivisibleByEightOutside S c) (wd : zeroOrOrderDivisibleByEightOutside S d) :
     logHeight₁ (c / b) ≤ B ∧ logHeight₁ (d / b) ≤ B := by
   have hdb : d / b = -1 - c / b := by
     field_simp
@@ -306,15 +306,15 @@ theorem zero_coord_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
       ∃ j, planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) = 0) →
       logHeight₁ r ≤ B ∧ logHeight₁ (-1 - r) ≤ B)
     (a : Fin 4 → F) (z : Fin 4) (hz : a z = 0) (hs : ∑ i, a i = 0)
-    (hp : ∀ i j, i ≠ j → a i + a j ≠ 0) (hw : ∀ i, isEighthPowerOutside S (a i)) :
+    (hp : ∀ i j, i ≠ j → a i + a j ≠ 0) (hw : ∀ i, zeroOrOrderDivisibleByEightOutside S (a i)) :
     ∀ i j, logHeight₁ (a i / a j) ≤ 2 * B := by
   have hNonzero : ∀ k, k ≠ z → a k ≠ 0 := fun k hk h => hp z k (Ne.symm hk) (by rw [hz, h, add_zero])
   rw [Fin.sum_univ_four] at hs
   have key : ∀ b c d : Fin 4, b ≠ z → c ≠ z → d ≠ z → a b + a c + a d = 0 → b ≠ c → b ≠ d →
       ∀ i j, (i = z ∨ i = b ∨ i = c ∨ i = d) → (j = z ∨ j = b ∨ j = c ∨ j = d) →
       logHeight₁ (a i / a j) ≤ 2 * B := by
-    intro b c d hb hc hd hAuxBound hbc hCond i j hi hj
-    obtain ⟨h1, hRatioBound⟩ := three_term_ratio_bound S h2 B hA hR (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc) (hNonzero d hd) hAuxBound
+    intro b c d hb hc hd hThreeSumZero hbc hCond i j hi hj
+    obtain ⟨h1, hRatioBound⟩ := three_term_ratio_bound S h2 B hA hR (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc) (hNonzero d hd) hThreeSumZero
       (hp b c hbc) (hp b d hCond) (hw b) (hw c) (hw d)
     rcases hi with rfl | hi
     · rw [hz, zero_div, logHeight₁_zero]
@@ -338,8 +338,8 @@ theorem zero_coord_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
 
 theorem normalize_dyadic_solution {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
     (hWitness : v.valuation F 2 = WithZero.exp (-1 : ℤ)) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0)
-    (hE : ∀ i, isEighthPowerAt v (a i)) (hs : ∑ i, a i = 0) (j : Fin 3) (hj : planeOcticForm (a ∘ swapOneSucc j) = 0) :
-    ∃ u : Fin 4 → F, (u 3 = -32 ∧ ∑ i, u i = 0 ∧ planeOcticForm u = 0 ∧ u ∉ ellipticToOctic '' hScale11 F) ∧
+    (hE : ∀ i, hasOrderDivisibleByEightAt v (a i)) (hs : ∑ i, a i = 0) (j : Fin 3) (hj : planeOcticForm (a ∘ swapOneSucc j) = 0) :
+    ∃ u : Fin 4 → F, (u 3 = -32 ∧ ∑ i, u i = 0 ∧ planeOcticForm u = 0 ∧ u ∉ ellipticToOctic '' affineEllipticPoints F) ∧
       ∀ i k, a i / a k = u (swapOneSucc j i) / u (swapOneSucc j k) := by
   have hσ : ∀ i, swapOneSucc j (swapOneSucc j i) = i := fun i => Equiv.swap_apply_self _ _ _
   set σ := swapOneSucc j
@@ -360,7 +360,7 @@ theorem normalize_dyadic_solution {F : Type} [Field F] [NumberField F] (v : Heig
     have hg : (P.1 ^ 2 + 3 - 2 * P.2) ^ 2 = -32 * (a (σ 0) / a (σ 3)) := by
       rw [h0, hcEq]
       ring
-    refine no_sq_eq_neg32 v hWitness (P.1 ^ 2 + 3 - 2 * P.2) (a (σ 0) / a (σ 3)) ?_ (div_isEighthPower (hE _) (hE _)) hg
+    refine no_sq_eq_neg32 v hWitness (P.1 ^ 2 + 3 - 2 * P.2) (a (σ 0) / a (σ 3)) ?_ (eight_dvd_order_div (hE _) (hE _)) hg
     intro h
     apply mul_ne_zero hc (ha (σ 0))
     rw [← h0, h]
@@ -377,14 +377,14 @@ theorem height_ratio_signed_powers {F : Type} [Field F] [NumberField F] (x : Fin
   fin_cases i <;> fin_cases j <;> simp [neg_div, div_neg, logHeight₁_neg]
 
 theorem reduction_main : EighthPowerFinitenessFromDescent := by
-  intro hWeightBase hWeightStep F _ _ hWitness
-  obtain ⟨v0, hHeightLe⟩ := hWitness
+  intro hTupleHeightBound hWeightStep F _ _ hWitness
+  obtain ⟨v0, hv0Two⟩ := hWitness
   set S : Set (HeightOneSpectrum (𝓞 F)) := {v | v.valuation F 2 ≠ 1} with hSDef15
   have hS : S.Finite := ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.finite_nonunit_valuations2 (2 : F) two_ne_zero
   have h2 : ∀ v ∉ S, v.valuation F 2 = 1 := fun v hWitness => by simpa [hSDef15] using hWitness
   obtain ⟨heightBound, hA⟩ : ∃ heightBound : ℝ, ∀ a : Fin 4 → F, NondegenerateZeroSum a → ValuationAdmissibility S a →
       OnPermutedOctic a ∨ logHeight a ≤ heightBound :=
-    ⟨_, fun a hp hf => hWeightBase F S hS a hp hf⟩
+    ⟨_, fun a hp hf => hTupleHeightBound F S hS a hp hf⟩
   have hHeightLeSum : ∀ (u : Fin 4 → F) (i k : Fin 4),
       logHeight₁ (u i / u k) ≤ ∑ i', ∑ k', logHeight₁ (u i' / u k') := by
     intro u i k
@@ -459,7 +459,7 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
            | exact hProp4 (by linear_combination h + heq)
            | exact hProp4 (by linear_combination -h + heq)
 )
-  have hAllProp : ∀ i, isEighthPowerOutside S (a i) := by
+  have hAllProp : ∀ i, zeroOrOrderDivisibleByEightOutside S (a i) := by
     intro i
     fin_cases i
     exacts [pow_eight_outside S _, pow_eight_outside S _, neg_outside (pow_eight_outside S _),
@@ -473,16 +473,16 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
     intro i
     fin_cases i <;> simp [a]
   have hx : ∀ i, x i ≠ 0 := fun i h => hz i ((e0 i).2 h)
-  have hE : ∀ i, isEighthPowerAt v0 (a i) := by
+  have hE : ∀ i, hasOrderDivisibleByEightAt v0 (a i) := by
     intro i
     fin_cases i
-    exacts [pow_eight_isEighthPower v0 (hx 0), pow_eight_isEighthPower v0 (hx 1), neg_isEighthPower (pow_eight_isEighthPower v0 (hx 2)),
-      neg_isEighthPower (pow_eight_isEighthPower v0 (hx 3))]
+    exacts [eight_dvd_order_of_eighth_power v0 (hx 0), eight_dvd_order_of_eighth_power v0 (hx 1), eight_dvd_order_neg (eight_dvd_order_of_eighth_power v0 (hx 2)),
+      eight_dvd_order_neg (eight_dvd_order_of_eighth_power v0 (hx 3))]
   intro i j
-  rcases hA' a ⟨hsum, hz, hPairSumNe⟩ (full_of_forall_eighth_power_outside S a hAllProp) with ⟨halfSymbol, hRankSpec2⟩ | hh
-  · obtain ⟨u, hu, huSpec⟩ := normalize_dyadic_solution v0 hHeightLe a hz hE hsum halfSymbol hRankSpec2
+  rcases hA' a ⟨hsum, hz, hPairSumNe⟩ (full_of_forall_eighth_power_outside S a hAllProp) with ⟨permIdx, hOcticZero⟩ | hh
+  · obtain ⟨u, hu, huSpec⟩ := normalize_dyadic_solution v0 hv0Two a hz hE hsum permIdx hOcticZero
     rw [huSpec]
-    have h1 := (hHeightLeSum u (swapOneSucc halfSymbol i) (swapOneSucc halfSymbol j)).trans (hSumBound u hu)
+    have h1 := (hHeightLeSum u (swapOneSucc permIdx i) (swapOneSucc permIdx j)).trans (hSumBound u hu)
     have := le_abs_self sumBound
     have := abs_nonneg heightBound
     have := abs_nonneg rBound

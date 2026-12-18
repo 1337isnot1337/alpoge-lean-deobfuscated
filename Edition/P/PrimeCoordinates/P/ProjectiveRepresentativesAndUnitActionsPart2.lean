@@ -24,31 +24,31 @@ theorem projective_rep_infty_eq_product : weylOrUnipotent (K := K) OnePoint.inft
   change _ = (lowerUnipotent (1 : K)).1 * (upperUnipotent (-1⁻¹ : K)).1 * (lowerUnipotent (1 : K)).1
   simp [lowerUnipotent, upperUnipotent]
 
-theorem inv_projective_rep_mul_entry_eq_zero (g : SpecialLinearGroup (Fin 2) K) : ((weylOrUnipotent (ratio_const_of_sq_eq (g 0 0) (g 1 0)))⁻¹ * g) 1 0 = 0 := by
+theorem inv_projective_rep_mul_entry_eq_zero (g : SpecialLinearGroup (Fin 2) K) : ((weylOrUnipotent (projectiveRatio (g 0 0) (g 1 0)))⁻¹ * g) 1 0 = 0 := by
   by_cases h : g 0 0 = 0
-  · rw [show ratio_const_of_sq_eq (g 0 0) (g 1 0) = OnePoint.infty by simp [ratio_const_of_sq_eq, h]]
+  · rw [show projectiveRatio (g 0 0) (g 1 0) = OnePoint.infty by simp [projectiveRatio, h]]
     simp [projective_rep_infty_val, adjugate_fin_two, Matrix.mul_apply, h]
-  · rw [show ratio_const_of_sq_eq (g 0 0) (g 1 0) = ((g 1 0 / g 0 0 : K) : OnePoint K) by simp [ratio_const_of_sq_eq, h]]
+  · rw [show projectiveRatio (g 0 0) (g 1 0) = ((g 1 0 / g 0 0 : K) : OnePoint K) by simp [projectiveRatio, h]]
     simp [projective_rep_coe_val, adjugate_fin_two, Matrix.mul_apply]
     field_simp
     ring
 
 theorem exists_sl2_of_distinct_column_ratios {s s' : OnePoint K} (h : s ≠ s') :
-    ∃ g : SpecialLinearGroup (Fin 2) K, ratio_const_of_sq_eq (g 0 0) (g 1 0) = s ∧ ratio_const_of_sq_eq (g 0 1) (g 1 1) = s' := by
+    ∃ g : SpecialLinearGroup (Fin 2) K, projectiveRatio (g 0 0) (g 1 0) = s ∧ projectiveRatio (g 0 1) (g 1 1) = s' := by
   induction s using OnePoint.rec with
   | infty =>
     induction s' using OnePoint.rec with
     | infty => exact absurd rfl h
     | coe b =>
-      exact ⟨⟨!![0, -1; 1, -b], by simp [det_fin_two]⟩, by simp [ratio_const_of_sq_eq], by simp [ratio_const_of_sq_eq]⟩
+      exact ⟨⟨!![0, -1; 1, -b], by simp [det_fin_two]⟩, by simp [projectiveRatio], by simp [projectiveRatio]⟩
   | coe a =>
     induction s' using OnePoint.rec with
-    | infty => exact ⟨lowerUnipotent a, by simp [ratio_const_of_sq_eq, lowerUnipotent], by simp [ratio_const_of_sq_eq, lowerUnipotent]⟩
+    | infty => exact ⟨lowerUnipotent a, by simp [projectiveRatio, lowerUnipotent], by simp [projectiveRatio, lowerUnipotent]⟩
     | coe b =>
       have hab : b - a ≠ 0 := sub_ne_zero.2 fun e => h (by rw [e])
       refine ⟨⟨!![1, (b - a)⁻¹; a, (b - a)⁻¹ * b], by simp [det_fin_two]; field_simp⟩, ?_, ?_⟩
-      · simp [ratio_const_of_sq_eq]
-      · simp [ratio_const_of_sq_eq, hab]
+      · simp [projectiveRatio]
+      · simp [projectiveRatio, hab]
         field_simp
 
 theorem unit_action_zero (u : M.toSubmoduleModel.endomorphismAlgebraˣ) : unitAction u (0 : M.F) = 0 := FiniteRankModel.isoTransfer_zero _ _

@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes eventual bounds for variance, prime sizes, evaluation multiplicities, budget
-growth and exception rates used in iterated contraction estimates.
+Shows windowLogWidth η ≤ η on [0, 1], J^2 ≤ p (10 ≤ C₀), castSuccIndex fiber bounds,
+and scaleFilter bounds on upperScaleNN, budgets, log p^n, exception rates, sqrt error.
 -/
 
 module
@@ -15,13 +15,13 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 open MetricCone
 
-theorem variance_le_two {η : ℝ} (h₀ : 0 ≤ η) (h₁ : η ≤ 1) : dyadicScale η ≤ η := by
+theorem dyadicScale_le_self {η : ℝ} (h₀ : 0 ≤ η) (h₁ : η ≤ 1) : windowLogWidth η ≤ η := by
   have pos : 0 < 1 - η / 4 := by linarith
   refine (Real.log_le_sub_one_of_pos (by positivity)).trans ?_
   rw [sub_le_iff_le_add, div_le_iff₀ pos]
   nlinarith
 
-theorem eventually_variance_and_scale_le : ∀ᶠ s : Sc in scaleFilter, dyadicScale s.etaOfScale ≤ 1 / 100 ∧
+theorem eventually_dyadicScale_and_upperScale_le : ∀ᶠ s : Sc in scaleFilter, windowLogWidth s.etaOfScale ≤ 1 / 100 ∧
     (upperScaleNN s.etaOfScale s.lam : ℝ) ≤ 2 * s.lam := by
   filter_upwards [eventually_le_log 10, eventually_le_lambda 0] with s ht hl
   have h₀ : 0 ≤ s.etaOfScale := sq_nonneg _
@@ -29,12 +29,12 @@ theorem eventually_variance_and_scale_le : ∀ᶠ s : Sc in scaleFilter, dyadicS
     calc s.etaOfScale ≤ (10 : ℝ)⁻¹ ^ 2 := pow_le_pow_left₀ (inv_nonneg.2 (le_trans (by norm_num) ht))
           (inv_anti₀ (by norm_num) ht) 2
       _ = 1 / 100 := by norm_num
-  refine ⟨(variance_le_two h₀ (by linarith)).trans h₁, ?_⟩
+  refine ⟨(dyadicScale_le_self h₀ (by linarith)).trans h₁, ?_⟩
   rw [upperScaleNN, Real.coe_toNNReal _ (by unfold upperWindow; positivity), upperWindow]
   nlinarith
 
-theorem sq_le_good_prime {C₀ : ℕ} (h₀ : 10 ≤ C₀) {J : ℝ} (hIndexJ : 1 ≤ J) (p : PowerOfTwoConstraints C₀ J) : J ^ 2 ≤ (p.1 : ℕ) :=
-  (pow_le_pow_right₀ hIndexJ (by omega)).trans p.2.1
+theorem sq_le_good_prime {C₀ : ℕ} (h₀ : 10 ≤ C₀) {J : ℝ} (hOneLeJ : 1 ≤ J) (p : PrimeInDyadicInterval C₀ J) : J ^ 2 ≤ (p.1 : ℕ) :=
+  (pow_le_pow_right₀ hOneLeJ (by omega)).trans p.2.1
 
 open Classical in
 theorem cast_succ_fiber_card_le (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] (m : ℕ) (c : K) :
@@ -48,9 +48,9 @@ theorem cast_succ_fiber_card_le (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [C
       rw [← Nat.div_add_mod (i + 1) p, ← Nat.div_add_mod (j + 1) p, mod, show (i + 1) / p = (j + 1) / p from e]
     exact Fin.ext (by omega)
 
-theorem eventually_cast_succ_frequency_bound {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
+theorem eventually_cast_succ_frequency_bound {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PrimeInDyadicInterval C₀ s.J,
     HasBoundedFibers (castSuccIndex (AlgebraicClosure (ZMod (p.1 : ℕ))) (m := s.floorJPower C₀)) s.J⁻¹ := by
-  filter_upwards [eventually_le_J 2] with s hIndexJ p c
+  filter_upwards [eventually_le_J 2] with s hJGeTwo p c
   have pos : 0 < s.J := by linarith
   have hp : 2 * s.J ≤ (p.1 : ℕ) := le_trans (by nlinarith) (sq_le_good_prime h₀ (by linarith) p)
   have hm : 2 * s.J ≤ (s.floorJPower C₀ + 1 : ℕ) :=
@@ -70,12 +70,12 @@ theorem eventually_log_budget_le (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (k 
     100 * Real.log (s.budget n C₀ k') ≤ s.t ^ 3 := by
   filter_upwards [eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_le_log (100 * (k * ((n +
       4) * C₀ + 21) + 2)), eventually_le_log 1, eventually_le_J 1]
-    with s ⟨_, hD, _⟩ ht h1 hIndexJ k' hk
-  have base : (1 : ℝ) ≤ s.base_proof n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
-  have house_pow_le2 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
+    with s ⟨_, hD, _⟩ ht h1 hOneLeJ k' hk
+  have base : (1 : ℝ) ≤ s.baseSizeBound n C₀ := (one_le_pow₀ hOneLeJ).trans (Nat.le_ceil _)
+  have hOneLeBasePow : (1 : ℝ) ≤ (s.baseSizeBound n C₀ : ℝ) ^ k := one_le_pow₀ base
   have hLogThreeLeTwo : Real.log 3 ≤ 2 := (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
   have : Real.log (s.budget n C₀ k') ≤ (k * ((n + 4) * C₀ + 21) + 2) * s.t :=
-    calc Real.log (s.budget n C₀ k') ≤ Real.log (3 * (s.base_proof n C₀ : ℝ) ^ k) := by
+    calc Real.log (s.budget n C₀ k') ≤ Real.log (3 * (s.baseSizeBound n C₀ : ℝ) ^ k) := by
           refine Real.log_le_log (by exact_mod_cast Nat.succ_pos _) ?_
           rw [Sc.budget]
           push_cast
@@ -87,9 +87,9 @@ theorem eventually_log_budget_le (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (k 
     _ ≤ s.t * s.t := by gcongr
     _ ≤ s.t ^ 3 := by rw [← sq]; exact pow_le_pow_right₀ h1 (by norm_num)
 
-theorem eventually_log_prime_power_le (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
+theorem eventually_log_prime_power_le (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PrimeInDyadicInterval C₀ s.J,
     Real.log (((p.1 : ℕ) ^ n : ℕ)) ≤ s.J := by
-  filter_upwards [eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1, eventually_scale_pos] with s hl ⟨ht, _, hIndexJ⟩ p
+  filter_upwards [eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1, eventually_scale_pos] with s hl ⟨ht, _, hJLower⟩ p
   have hTwoLeJ : 2 ≤ s.J := by linarith
   have : Real.log (p.1 : ℕ) ≤ (C₀ + 1) * s.t :=
     calc Real.log (p.1 : ℕ) ≤ Real.log (s.J ^ (C₀ + 1)) := by
@@ -103,33 +103,33 @@ theorem eventually_log_prime_power_le (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFil
 
 theorem eventually_budget_ratio_le (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ k,
     ((s.floorJPower C₀ + 1 : ℕ) * (s.budget n C₀ k : ℝ)) / s.budget n C₀ (k + 1) ≤ s.J⁻¹ ^ 4 := by
-  filter_upwards [eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_le_J 1] with s ⟨_, _, hb⟩ hIndexJ k
-  have one : 1 ≤ s.J ^ C₀ := one_le_pow₀ hIndexJ
-  have base : (1 : ℝ) ≤ s.base_proof n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
-  have house_pow_le2 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
+  filter_upwards [eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_le_J 1] with s ⟨_, _, hb⟩ hOneLeJ k
+  have one : 1 ≤ s.J ^ C₀ := one_le_pow₀ hOneLeJ
+  have base : (1 : ℝ) ≤ s.baseSizeBound n C₀ := (one_le_pow₀ hOneLeJ).trans (Nat.le_ceil _)
+  have hOneLeBasePow : (1 : ℝ) ≤ (s.baseSizeBound n C₀ : ℝ) ^ k := one_le_pow₀ base
   have nodes : ((s.floorJPower C₀ + 1 : ℕ) : ℝ) ≤ 2 * (s.J ^ C₀) ^ 3 := by
     have : (s.floorJPower C₀ : ℝ) ≤ s.J ^ (3 * C₀) := Nat.floor_le (by positivity)
     rw [pow_mul'] at this
     push_cast
     linarith [one_le_pow₀ (n := 3) one]
-  have hJPowersBound : 6 * (s.J ^ C₀) ^ 3 * s.J ^ 4 ≤ s.base_proof n C₀ :=
+  have hJPowersBound : 6 * (s.J ^ C₀) ^ 3 * s.J ^ 4 ≤ s.baseSizeBound n C₀ :=
     calc _ ≤ (2 * s.J ^ C₀) ^ 3 * s.J ^ 4 := by gcongr; nlinarith [one_le_pow₀ (n := 3) one]
       _ ≤ (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 := by gcongr <;> linarith
       _ ≤ _ := hb
   rw [inv_pow, ← one_div, div_le_div_iff₀ (by exact_mod_cast Nat.succ_pos _) (by positivity), one_mul]
   simp only [Sc.budget, Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat] at nodes ⊢
-  calc _ ≤ 2 * (s.J ^ C₀) ^ 3 * (3 * (s.base_proof n C₀ : ℝ) ^ k) * s.J ^ 4 := by gcongr; linarith
-    _ = (s.base_proof n C₀ : ℝ) ^ k * (6 * (s.J ^ C₀) ^ 3 * s.J ^ 4) := by ring
-    _ ≤ (s.base_proof n C₀ : ℝ) ^ k * s.base_proof n C₀ := by gcongr
+  calc _ ≤ 2 * (s.J ^ C₀) ^ 3 * (3 * (s.baseSizeBound n C₀ : ℝ) ^ k) * s.J ^ 4 := by gcongr; linarith
+    _ = (s.baseSizeBound n C₀ : ℝ) ^ k * (6 * (s.J ^ C₀) ^ 3 * s.J ^ 4) := by ring
+    _ ≤ (s.baseSizeBound n C₀ : ℝ) ^ k * s.baseSizeBound n C₀ := by gcongr
     _ ≤ _ := by rw [pow_succ]; linarith
 
 theorem eventually_exception_rate_bounds : ∀ᶠ s : Sc in scaleFilter, (s.exceptionRateNNReal 16 : ℝ) =
     s.invLambdaPow 16 ∧ s.invLambdaPow 16 * s.lam ^ 4 ≤ 1 ∧ s.invLambdaPow 16 ≤ 1 ∧ s.invLambdaPow 17 ≤ 1 / 2 ∧
     ∀ r : ℕ, r * s.invLambdaPow 16 ≤ s.lam ^ 4 → 80 * (r : ℝ) ^ 3 * s.J⁻¹ ≤ 1 ∧ 9 * √r * s.invLambdaPow 16 ≤ 1 / 2 := by
   filter_upwards [eventually_le_lambda 1, eventually_mul_lambda_pow_le_J 80 60,
-      eventually_lambda_power_absorption 324 4 11, eventually_lambda_power_absorption 2 0 16] with s hl hIndexJ h₁ h₂
+      eventually_lambda_power_absorption 324 4 11, eventually_lambda_power_absorption 2 0 16] with s hl hLamPowLeJ h₁ h₂
   have pos : 0 < s.lam := by linarith
-  have hJPos : 0 < s.J := lt_of_lt_of_le (by positivity) hIndexJ
+  have hJPos : 0 < s.J := lt_of_lt_of_le (by positivity) hLamPowLeJ
   have hInvLambdaPowPos : ∀ c, 0 < s.invLambdaPow c := fun c => by unfold Sc.invLambdaPow; positivity
   have ti₁ : ∀ c, s.invLambdaPow c ≤ 1 := fun c => pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ hl)
   have small : s.invLambdaPow 16 * s.lam ^ 4 ≤ 1 / 324 := by linarith [ti₁ 11]

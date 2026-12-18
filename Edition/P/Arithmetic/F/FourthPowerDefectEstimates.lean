@@ -11,7 +11,7 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 variable {C : CurveData K t} {μ φ a δ : nuUnitBall K t}
 namespace NormalForm2
@@ -28,8 +28,8 @@ theorem fourth_pow_difference_factorization (N : NormalForm2 C μ φ a δ) : ∃
   exact ⟨r, by linear_combination hr + μ ^ 2 * r * N.two⟩
 
 theorem hSlice (N : NormalForm2 C μ φ a δ) (k₀ : A) :
-    o153732 (quarticPolynomial C.x C.z * C.p - k₀ * (T ^ 4 * (C.x ^ 5 * C.z) - C.x * C.z ^ 5) - (T ^ 7 * -(T * C.p) + C.p)) ≤
-      max (o153732 (μ ^ 8 * φ ^ 4)) (o153732 (C.p - k₀ * C.x * C.z)) := by
+    unitBallNu (quarticPolynomial C.x C.z * C.p - k₀ * (T ^ 4 * (C.x ^ 5 * C.z) - C.x * C.z ^ 5) - (T ^ 7 * -(T * C.p) + C.p)) ≤
+      max (unitBallNu (μ ^ 8 * φ ^ 4)) (unitBallNu (C.p - k₀ * C.x * C.z)) := by
   obtain ⟨r, he⟩ := N.fourth_pow_difference_factorization
   have hP := N.z_pow_four_sub_one_factor
   have e1 : quarticPolynomial C.x C.z * C.p - k₀ * (T ^ 4 * (C.x ^ 5 * C.z) - C.x * C.z ^ 5) - (T ^ 7 * -(T * C.p) + C.p) =

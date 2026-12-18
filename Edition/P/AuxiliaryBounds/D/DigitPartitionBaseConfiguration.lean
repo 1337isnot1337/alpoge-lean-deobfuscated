@@ -63,13 +63,13 @@ theorem even_form_determined_by_pair_of_mem {g : LinearGroup p j} {a b : ℕ} {x
 abbrev residueLift3 (j : ℕ) (s : ZMod p) : ZMod (p ^ (j + 1)) := (s.val : ℕ)
 def baseMatrix2 (p j : ℕ) [Fact p.Prime] : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1))) :=
   !![1, residueLift3 j (6 : ZMod p); 1, residueLift3 j (2 : ZMod p)]
-theorem is_unit_lift_six_sub_lift_two (h : Orthogonal2 p η l) : IsUnit (residueLift3 j (6 : ZMod p) - residueLift3 j (2 : ZMod p)) := by
+theorem is_unit_lift_six_sub_lift_two (h : WindowBounds p η l) : IsUnit (residueLift3 j (6 : ZMod p) - residueLift3 j (2 : ZMod p)) := by
   rw [isUnit_iff_digit_zero_ne_zero]
   intro z
   have e := digit_zero_add (p := p) (residueLift3 j (6 : ZMod p) - residueLift3 j (2 : ZMod p)) (residueLift3 j (2 : ZMod p))
   rw [sub_add_cancel, z, zero_add, slot_compression_zero_val_cast, slot_compression_zero_val_cast] at e
   exact four_ne_zero2 h (by linear_combination e)
-theorem is_unit_base_matrix (h : Orthogonal2 p η l) : IsUnit (baseMatrix2 p j) := by
+theorem is_unit_base_matrix (h : WindowBounds p η l) : IsUnit (baseMatrix2 p j) := by
   rw [Matrix.isUnit_iff_isUnit_det, baseMatrix2, Matrix.det_fin_two_of]
   convert (is_unit_lift_six_sub_lift_two (j := j) h).neg using 1
   ring
@@ -78,7 +78,7 @@ structure Base (g : LinearGroup p j) : Prop where
   two : basisImage g 0 + residueLift3 j (2 : ZMod p) • basisImage g 1 = basisVector 1
   sp : SubFamily g {0, 1} = SubFamily 1 {0, 1}
 
-theorem exists_base (h : Orthogonal2 p η l) : ∃ g : LinearGroup p j, Base g := by
+theorem exists_base (h : WindowBounds p η l) : ∃ g : LinearGroup p j, Base g := by
   obtain ⟨u, hu⟩ := is_unit_lift_six_sub_lift_two (j := j) h
   set sixCoeff := residueLift3 j (6 : ZMod p)
   set c2 := residueLift3 j (2 : ZMod p)
@@ -207,7 +207,7 @@ structure SaturatedFiltration (O : GrowthLiftData D η l G) (c : ℝ≥0) (a a' 
 theorem nondegenerate_pair_input_var_coord_two : Uniform2 (pair2 (evenBasisPair p j 0 1) (evenBasisForm p j 2)) := by
   exact ((generalPosition_pair_evenBasisForm (p := p) (j := j) zero_ne_one).pair2 (generalPosition_evenBasisForm 2)
     (by simp [pairDigitIndices, evenDigitIndex_inj])).exists_uniform_multiplier_of_lifts
-variable [W.IsDense] (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem box_sum_eq_graph_subgroup_pair (g : LinearGroup p j) {a b : ℕ} (hab : a ≠ b) :
     O.G' (basisImage g a) ⊞₂ O.G' (basisImage g b) = O.inducedMap (basisLiftSum G g {a, b}) := by
@@ -217,7 +217,7 @@ variable {O}
 theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb : ThresholdWeightSplit p η l lowerWeight2 upperWeight) {S : Set ℝ} (hS : MeasurableSet S)
     {x : DigitFamily W (j + 1)}
     (hx : O.Lift l.toNNReal (S.indicator fun _ => l.toNNReal) x) {g : LinearGroup p j} (hg : Base g) :
-    SaturatedFiltration O (residue_zero_iff_exists_nsmul p l) (S.indicator lowerWeight2) (S.indicator upperWeight) (fibreInterp p (zeroTwoThreePoints p)
+    SaturatedFiltration O (zeroTwoThreeWeight p l) (S.indicator lowerWeight2) (S.indicator upperWeight) (fibreInterp p (zeroTwoThreePoints p)
       (component2 x (fun E => l.toNNReal • G.up (j + 1) E) (evenForm (basisImage g 0)) (evenForm (basisImage g 1))) (6 : ZMod p)) := by
   have hE := nondegenerate_pair_evenLinearForm g zero_ne_one
   have hy := O.lift_smul_up h hG l.toNNReal
@@ -234,7 +234,7 @@ theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb 
       (fun v _ => (hx.shifted_step_matches_growth_and_map h hG g v).1) (6 : ZMod p)
     refine eventually_matches_growth_of_subfamily_eq h hG hg.sp ?_
     convert fib using 1
-    rw [constant_weight_pair zero_ne_one, Finset.sum_const, residue_zero_iff_exists_nsmul, card_zeroTwoThree h]
+    rw [constant_weight_pair zero_ne_one, Finset.sum_const, zeroTwoThreeWeight, card_zeroTwoThree h]
     ext i
     simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, NNReal.coe_mul,
       NNReal.coe_natCast, nsmul_eq_mul]
@@ -249,8 +249,8 @@ theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb 
     have n₁ := (hx.fibre_interp_shifted_step_approx_and_polar2 h hG hE (zeroTwoThreePoints p) (card_zeroTwoThree h).ge (six_not_mem_zeroTwoThreePoints h)).1
     rw [hb.smul_pairedWindowLift_box_endpoint D h hS _ hE, familyResidueSum, finsetBoxSum_split_pair] at n₁
     have n₂ := controlledApprox_unit_matrix D (le_trans (by norm_num) h.hSevenLeP4) hE (is_unit_base_matrix (j := j) h)
-      (γ := degreeWeight η l j (residue_zero_iff_exists_nsmul p l) (S.indicator lowerWeight2))
-      (γ' := degreeWeight η l j (residue_zero_iff_exists_nsmul p l) (S.indicator upperWeight))
+      (γ := degreeWeight η l j (zeroTwoThreeWeight p l) (S.indicator lowerWeight2))
+      (γ' := degreeWeight η l j (zeroTwoThreeWeight p l) (S.indicator upperWeight))
       (fun i => is_admissible_weight_degree_weight (hb.hp.indicator3 hS) i)
       (fun i => is_admissible_weight_degree_weight (hb.hm.indicator3 hS) i)
     rw [hg.stepIntegral_eq_zero, hg.base_matrix_second_row_eq_input_coord_one] at n₂
@@ -286,7 +286,7 @@ theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb 
     have t₂ : rename2 τ (evenBasisForm p j 2) = evenBasisForm p j 2 := by rw [act]; funext; simp
     refine ⟨τ, by rw [act]; funext; simp, by rw [act]; funext; simp, t₂, ?_⟩
     have K : fibreInterp p (zeroTwoThreePoints p) (fun _ => l.toNNReal • partitionValue W (evenBasisForm p j 2)) (6 : ZMod p) =
-        residue_zero_iff_exists_nsmul p l • partitionValue W (evenBasisForm p j 2) := by
+        zeroTwoThreeWeight p l • partitionValue W (evenBasisForm p j 2) := by
       let B := coordinateExpansion evenEmbedding (1 : LinearGroup p j) 2
       have top : B.top W = partitionValue W (evenBasisForm p j 2) := (coordinate_expansion_is_even_linear_form 1 2).top
       have := support_fiber_add_smul p ((zeroTwoThreePoints p).map (embed2 p)) (fun _ => (0 : W.M.F))
@@ -298,7 +298,7 @@ theorem saturated_of_lift_base {lowerWeight2 upperWeight : ℝ → ℝ≥0} (hb 
     have box := hx.fibre_interp_shifted_step_box_of_indep h hG hE (zeroTwoThreePoints p) ind (fun _ => l.toNNReal • partitionValue W (evenBasisForm p j 2))
       (fun _ _ => (stabilizer_fixed_closed_subcone _).1.smul _ _ (partitionElement_fixedByStabilizer hTwoNondeg.1)) (6 : ZMod p)
     rw [K] at box
-    rw [box_comm (residue_zero_iff_exists_nsmul p l • _), ← box, smul_fibre_interp]
+    rw [box_comm (zeroTwoThreeWeight p l • _), ← box, smul_fibre_interp]
     exact congrArg (fibreInterp p (zeroTwoThreePoints p) · _) (funext (smul_shifted_step_box_partition_eq_self hx.symmetric2 hy.symmetric2 hx.le hy.le
       (nondegenerate_pair_iff.2 ⟨hE, hTwoNondeg, ind⟩) (by rw [act, S0]; funext; simp)
       (by rw [act, S1]; funext; simp) t₂))

@@ -37,7 +37,7 @@ theorem total_radius_eq_card_mul_radius : F.E.degree2 = k * F.radius8 := by
 
 theorem shifted_fiber_step_eq_map {p : ℚ × ℚ} (hp : F.E.IsAdapted p) (a : ℝ) :
     ((F.E.eval2 p).translate2 F.E.degree2).step a =
-      (F.E.product_le_sections ((2 * (F.E.degree2 : ℤ) - ⌈a⌉ + 1).toNat)).map (evalRow p _) := by
+      (F.E.sectionSubmodule ((2 * (F.E.degree2 : ℤ) - ⌈a⌉ + 1).toNat)).map (evalRow p _) := by
   rw [Filtration2.step_translate, F.E.toData2.eval_step_eq_map hp]
   have h : F.E.toData2.stepIndex (a - (F.E.degree2 : ℝ)) = (2 * (F.E.degree2 : ℤ) - ⌈a⌉ + 1).toNat := by
     simp only [LocalModels.Data2.stepIndex, Int.ceil_sub_natCast]

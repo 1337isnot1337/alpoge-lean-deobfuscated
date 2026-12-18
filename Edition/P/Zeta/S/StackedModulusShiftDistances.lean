@@ -171,7 +171,7 @@ theorem dist_sq_scaled_partition_shift_le {q₀ qScale2 : ℕ} [NeZero q₀] [Ne
   have hModelComponent := (gram_pair_of_indep_fixed (W := w.A.toEquivariantModel) hXZIndep hXFixed).1
   rw [← e1] at iA
   rw [← e2] at hModelComponent
-  have n746359 := hFirstModel.norm_sq_eq_weighted_step_sum _ hShiftedZNondeg
+  have hWeightedStepBound := hFirstModel.norm_sq_eq_weighted_step_sum _ hShiftedZNondeg
   have hShiftedZEstimate := hFirstModel.hGramClose _ hShiftedZNondeg
   have hNormSq12 := hZetaEq2.norm_sq_eq_weighted_step_sum _ hXNondeg
   have pB := hZetaEq2.hGramClose _ hXNondeg
@@ -180,7 +180,7 @@ theorem dist_sq_scaled_partition_shift_le {q₀ qScale2 : ℕ} [NeZero q₀] [Ne
   have hT : 0 < sc.T := by linarith [sc.hundred_le_T]
   have hThetaNonneg7 : (0 : ℝ) ≤ θ := θ.2
   have hThetaLeOne : (θ : ℝ) ≤ 1 := by exact_mod_cast hθ
-  rw [abs_le] at n746359 hShiftedZEstimate hNormSq12 pB
+  rw [abs_le] at hWeightedStepBound hShiftedZEstimate hNormSq12 pB
   have hInvTBound3 : 0 < 1 / sc.T := by positivity
   have hSixDivTEq : 6 / sc.T = 6 * (1 / sc.T) := by ring
   rw [hSixDivTEq]

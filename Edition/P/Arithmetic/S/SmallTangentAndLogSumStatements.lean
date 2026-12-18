@@ -21,7 +21,7 @@ def SmallTangentOfZeroCodimension : Prop := ∀ (F : Type) [Field F] [NumberFiel
 def LargeCoordinateOfNoSmallTangent : Prop := GrowthIterationProperties → IntegralScalingEstimates →
     QuotientHeightBound (importedProjectiveLevelBound 0 1) →
   ∀ (F : Type) [Field F] [NumberField F] (k s r g : ℕ) (𝓛 : RationalPolynomialData (Fin s) r) (c : 𝓛.γ → F)
-    (x : Fin s ⊕ Fin r → F) V A (J : ℝ), 0 < k → 0 < s → k ≤ g → s + r ≤ g → FieldInequalityAt 𝓛 c x V A →
+    (x : Fin s ⊕ Fin r → F) V A (J : ℝ), 0 < k → 0 < s → k ≤ g → s + r ≤ g → IsTangentFrameAt 𝓛 c x V A →
     (∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)) →
     (importedProjectiveLevelBound 0 2 g : ℝ) * (height2 c + fieldConstant2 F) ≤ J → ¬ hasSmallTangentRelation x V (J / k) →
     ∃ l, J ≤ importedProjectiveLevelBound 0 2 g * ht (x l)

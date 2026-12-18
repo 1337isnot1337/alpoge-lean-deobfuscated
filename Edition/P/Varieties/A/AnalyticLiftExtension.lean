@@ -28,7 +28,7 @@ theorem jacobian_pairing_sub (x u v : E N) (j : J) : dirDerivAt G x (u - v) j = 
 variable {Z : KahlerManifold n} {ε : Z.M → SquareMatrix N} {w : Z.M → E n} {f : Z.M → ℂ} {c c' : ComplexChart n Z.M} {p p' : E n → E N} {m : Z.M} {v v' : E N}
 variable (G ξ w f c p) in
 def T (y : E n) (v : E N) : Prop := (∀ j, dirDerivAt G (p y) v j = eval (p y) (ξ j)) ∧ pairing2 (p y) v = f (c.symm y) * pairing2 (p y) (p y) ∧ tangentProjection2 p (fun _ => v) y = chartVector w c y
-theorem eq_of_unique_solution (fl : pullbackMetricFacts) (h : Orthogonal2 G ε c p m) (t : T G ξ w f c p (c m) v) (t' : T G ξ w f c p (c m) v') : v = v' := by
+theorem eq_of_unique_solution (fl : pullbackMetricFacts) (h : IsRegularProjectiveLiftAt G ε c p m) (t : T G ξ w f c p (c m) v) (t' : T G ξ w f c p (c m) v') : v = v' := by
   obtain ⟨i, -, -, k⟩ := h.2.self_of_nhds
   obtain ⟨a, u, e⟩ := (k (v - v')).1 (_root_.funext fun j => (jacobian_pairing_sub _ _ _ j).trans (sub_eq_zero.2 ((t.1 j).trans (t'.1 j).symm)))
   have s := projection_affine_combination fl i (fun _ => v') (fun _ => v) a 1 u (by rw [one_smul, add_assoc, ← e, add_sub_cancel])
@@ -39,7 +39,7 @@ theorem eq_of_unique_solution (fl : pullbackMetricFacts) (h : Orthogonal2 G ε c
   rwa [(mul_eq_zero.1 q).resolve_right (nz (ne_zero_of_immersion i)), zero_smul, sub_eq_zero] at e
 theorem graphDefect_smul_eq (hG : ∀ j, (G j).IsHomogeneous d) (hξ : ∀ j, (ξ j).IsHomogeneous d) {x : E N} (a : ℂ) (h : ∀ j, dirDerivAt G x v j = eval x (ξ j)) (j : J) :
     dirDerivAt G (a • x) (a • v) j = eval (a • x) (ξ j) := (hHomogeneousDeriv (hG j) a x v).trans ((congrArg _ (h j)).trans (hom (hξ j) a x).symm)
-theorem exists_scale_of_chart_change (fl : pullbackMetricFacts) (pt : liftChartCompatibility) (hG : ∀ j, (G j).IsHomogeneous d) (hξ : ∀ j, (ξ j).IsHomogeneous d) (hc : IsHolomorphicChart c) (h : Orthogonal2 G ε c p m) (h' : Orthogonal2 G ε c' p' m)
+theorem exists_scale_of_chart_change (fl : pullbackMetricFacts) (pt : liftChartCompatibility) (hG : ∀ j, (G j).IsHomogeneous d) (hξ : ∀ j, (ξ j).IsHomogeneous d) (hc : IsHolomorphicChart c) (h : IsRegularProjectiveLiftAt G ε c p m) (h' : IsRegularProjectiveLiftAt G ε c' p' m)
     (t : T G ξ w f c p (c m) v) : ∃ s : ℂ, p' (c' m) = s • p (c m) ∧ T G ξ w f c' p' (c' m) (s • v) := by
   obtain ⟨-, hPt, s, as, hs⟩ := (pt n N d J Z.M G ε c c' p p' m).2 ((pt n N d J Z.M G ε c c' p p' m).1 h).1 ((pt n N d J Z.M G ε c' c p' p m).1 h').1
   have e : (c' ∘ c.symm) (c m) = c' m := congrArg c' (c.left_inv h.1)
@@ -57,7 +57,7 @@ theorem exists_scale_of_chart_change (fl : pullbackMetricFacts) (pt : liftChartC
     rw [k]
     simp only [chartVector, fromChartDeriv, translateWitt, c.left_inv h.1, c'.left_inv h'.1]
     exact fderiv_transition_comp _ c c' (mem_chart_source _ m) h.1 (hc m m ⟨h.1, mem_chart_source _ m⟩).2 hPt.differentiableAt _
-theorem exists_analytic_tangent_solution (hAnalytic2 : holomorphicImpliesAnalytic) (fl : pullbackMetricFacts) {μ : Z.M → E n →L[ℝ] E n} (pr : IsProjectiveEmbedding d G Z ε) (conjLinearPart : IsDeformationClass d G ξ ε μ) (hc : IsHolomorphicChart c) (h : Orthogonal2 G ε c p m)
+theorem exists_analytic_tangent_solution (hAnalytic2 : holomorphicImpliesAnalytic) (fl : pullbackMetricFacts) {μ : Z.M → E n →L[ℝ] E n} (pr : IsProjectiveEmbedding d G Z ε) (conjLinearPart : IsDeformationClass d G ξ ε μ) (hc : IsHolomorphicChart c) (h : IsRegularProjectiveLiftAt G ε c p m)
     (hw : ∀ x ∈ c.source, IsLocalRepresentative μ c (chartVector w c) x ∧ ContDiffAt ℝ ∞ (f ∘ c.symm) (c x) ∧ ∀ l, antiholomorphicPartial l (f ∘ c.symm) (c x) = ∑ j, chartVector w c (c x) j * chartMetric Z.g c (c x) j l) :
     ∃ V, AnalyticAt ℂ V (c m) ∧ ∀ᶠ y in 𝓝 (c m), T G ξ w f c p y (V y) := by
   obtain ⟨Y, L⟩ := conjLinearPart.2.1 c p m hc h
@@ -92,11 +92,11 @@ theorem exists_analytic_tangent_solution (hAnalytic2 : holomorphicImpliesAnalyti
   · rw [projection_affine_combination fl i.1 Y _ a (-1) (-H y) (show a • p y - W y = _ by rw [hWEq, map_neg, neg_one_smul]; abel), hHEq, neg_one_smul]
     abel
 variable (G ξ ε w f) in
-def S (x v : E N) : Prop := ∃ (c : ComplexChart n Z.M) (p : E n → E N) (m : Z.M) (a : ℂ) (u : E N), a ≠ 0 ∧ IsHolomorphicChart c ∧ Orthogonal2 G ε c p m ∧ x = a • p (c m) ∧ v = a • u ∧ T G ξ w f c p (c m) u
+def S (x v : E N) : Prop := ∃ (c : ComplexChart n Z.M) (p : E n → E N) (m : Z.M) (a : ℂ) (u : E N), a ≠ 0 ∧ IsHolomorphicChart c ∧ IsRegularProjectiveLiftAt G ε c p m ∧ x = a • p (c m) ∧ v = a • u ∧ T G ξ w f c p (c m) u
 theorem S.eq_of_unique_solution (fl : pullbackMetricFacts) (pt : liftChartCompatibility) (pr : IsProjectiveEmbedding d G Z ε) (hξ : ∀ j, (ξ j).IsHomogeneous d) {x : E N} (s : S G ξ ε w f x v) (s' : S G ξ ε w f x v') : v = v' := by
   obtain ⟨c, p, m, a, u, a0, hc, h, e, rfl, t⟩ := s
   obtain ⟨c', p', m', a', u', hPrime, -, h', e', rfl, t'⟩ := s'
-  have k : ∀ {c : ComplexChart n Z.M} {p m} {a : ℂ}, a ≠ 0 → Orthogonal2 G ε c p m → projectorMatrix (a • p (c m)) = ε m := fun {c p m a} a0 h =>
+  have k : ∀ {c : ComplexChart n Z.M} {p m} {a : ℂ}, a ≠ 0 → IsRegularProjectiveLiftAt G ε c p m → projectorMatrix (a • p (c m)) = ε m := fun {c p m a} a0 h =>
     (Matrix.ext fun i j => projEntry_smul_invariant _ a0 i j).trans (h.2.self_of_nhds.2.2.1.trans (congrArg ε (c.left_inv h.1)))
   obtain rfl : m = m' := pr.lines.1.injective ((k a0 h).symm.trans ((congrArg projectorMatrix (e.symm.trans e')).trans (k hPrime h')))
   obtain ⟨s, q, r⟩ := exists_scale_of_chart_change fl pt pr.form hξ hc h h' t

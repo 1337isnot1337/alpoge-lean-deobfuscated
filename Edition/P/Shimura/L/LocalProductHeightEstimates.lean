@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.MatrixPresentation
 open Matrix Module PureShimura2 PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 LaurentPoly isInertConjugate IsInertiaOnAlgebraic HasBoundedDuplicationModel WeightedTensor GlobalSections2)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht logRootDiscriminant2 LaurentPoly isInertConjugate IsInertiaOnAlgebraic HasBoundedDuplicationModel WeightedTensor GlobalSections2)
 
 def UniformFixingOfAlgebraics : Prop := ∀ ζ : ℂ, IsAlgebraic ℚ ζ → ∃ N : ℕ, 0 < N ∧ ∀ O σ, IsInertiaOnAlgebraic O σ → O.valuation (N : ℂ) < 1 ∨ σ ζ = ζ
 
@@ -33,7 +33,7 @@ theorem hPos12 {κ : Type} [Fintype κ] (ξ : κ → k) : 0 ≤ ht ξ :=
   div_nonneg (Finset.sum_nonneg fun _ _ => Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
 end
 
-theorem discriminant_estimates_le_bound {r c c' W q A A' B L H d n t : ℝ} (hrNonneg3 : 0 ≤ r) (c0 : 0 ≤ c) (hcNonneg : 0 ≤ c') (hOneLeQ8 : 1 ≤ q) (A1 : 1 ≤ A) (importedConstantZero : 0 ≤ B)
+theorem mul_add_le_div_add_of_linear_bound {r c c' W q A A' B L H d n t : ℝ} (hrNonneg3 : 0 ≤ r) (c0 : 0 ≤ c) (hcNonneg : 0 ≤ c') (hOneLeQ8 : 1 ≤ q) (A1 : 1 ≤ A) (hBNonneg : 0 ≤ B)
     (hLNonneg18 : 0 ≤ L) (t0 : 0 ≤ t) (d1 : 1 ≤ d) (n0 : 0 ≤ n) (w : 2 * r * c + 2 + c' + n ≤ W) (hA : W * q ^ 3 * A ≤ A')
     (ht : t = r * H / A' + B) (h : H ≤ c * (L + (c' + 1) * (d * q) ^ 2 + q * t)) :
     q ^ 3 * t + n ≤ L / A + W * q ^ 3 * (d ^ 2 + B) := by
@@ -70,12 +70,12 @@ theorem discriminant_estimates_le_bound {r c c' W q A A' B L H d n t : ℝ} (hrN
 
 theorem exists_uniform_theta_ratio_bound (wt : WeightedTensor) (h0 : GlobalSections2) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (un : UniformFixingOfAlgebraics) (powAct : GaloisTransportOfLieDomains) (m0 : FrobeniusNorm) (hK : K) (commutatorPreimage_eq : SelfCorrespondencePreservesLeafSpace) (hSecondary3 : RootDiscriminantBound) {S : Scheme2}
     (sz : HeightBoundByDiscriminant S) (D : Datum2) : ∃ W : ℕ, ∀ y y' x (k₀ k : ComplexSubfield) [NumberField k₀] [NumberField k] b (Q : Finset (Vec2 D.n ℝ))
-      (A A' B q : ℝ), (S.C D).Support2 k₀ y → k₀ ≤ k → (S.C D).Support2 k y' → D.IsMinimalLie b x → y ∈ D.scheme_bound_of_auxiliary_inputs b x →
+      (A A' B q : ℝ), (S.C D).Support2 k₀ y → k₀ ≤ k → (S.C D).Support2 k y' → D.IsMinimalLie b x → y ∈ D.subspaceSlice b x →
       (∀ σ u, (S.C D).GaloisCompatibleData σ y y u → ∃ x' ∈ Q, ∃ v, (S.C D).GaloisCompatibleData σ x x' v) →
       (∀ x' (k : ComplexSubfield) [NumberField k] ξ, ThetaCoordinatesOver (S.C D) x k ξ → (S.C D).Support2 k x' → LaurentPoly k (fun O => H.errorSubspace (S.C D) x O ∨
-        (isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 x)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 x')) O ∧ x' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {x})) (ht ξ / A' + B)) →
-      1 ≤ A → 0 ≤ A' → 0 ≤ B → Q.card + 1 ≤ q → W * q ^ 3 * A ≤ A' → y' ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs b x) ∨
-        LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y'))) (logRootDiscriminant2 k₀ / A + W * q ^ 3 * ((finrank ℚ k : ℝ) ^ 2 + B)) := by
+        (isInertConjugate (coordinateRatio ((S.C D).θ 3 x)) (coordinateRatio ((S.C D).θ 3 x')) O ∧ x' ∉ orbitSet (D.level2 3) {x})) (ht ξ / A' + B)) →
+      1 ≤ A → 0 ≤ A' → 0 ≤ B → Q.card + 1 ≤ q → W * q ^ 3 * A ≤ A' → y' ∈ orbitSet (D.level2 3) (D.subspaceSlice b x) ∨
+        LaurentPoly k (isInertConjugate (coordinateRatio ((S.C D).θ 3 y)) (coordinateRatio ((S.C D).θ 3 y'))) (logRootDiscriminant2 k₀ / A + W * q ^ 3 * ((finrank ℚ k : ℝ) ^ 2 + B)) := by
   classical
   obtain ⟨c₂, sz⟩ := sz D
   obtain ⟨c₃, hSecondary3⟩ := hSecondary3
@@ -88,7 +88,7 @@ theorem exists_uniform_theta_ratio_bound (wt : WeightedTensor) (h0 : GlobalSecti
   refine ⟨⌈2 * r * |c₂| + 2 + |c₃| + Real.log N⌉₊, fun y y' x k₀ k _ _ b Q A A' B q i₀ levelStepCount i' hIndexCond hy hQ radius A1 hCoeffEstimates importedConstantZero hq hA => ?_⟩
   refine or_iff_not_imp_left.2 fun nb => ?_
   have hx := hIndexCond.1.1
-  let ρ := fun z => mem_roots_map_of_eval_eq_zero (C.θ 3 z)
+  let ρ := fun z => coordinateRatio (C.θ 3 z)
   have G : ∀ σ : ℂ ≃+* ℂ, σ (C.ζ 3) = C.ζ 3 → (ρ y = fun i => σ (ρ y i)) → ∃ x' ∈ Q, x' ∈ D.X ∧ ρ x' = fun i => σ (ρ x i) :=
     fun σ h e => by
       obtain ⟨u, m⟩ := exists_galois_lift_of_theta_eq m0 h hy.1 hy.1 e
@@ -164,7 +164,7 @@ theorem exists_uniform_theta_ratio_bound (wt : WeightedTensor) (h0 : GlobalSecti
       exact hDProp powAct m0 hK commutatorPreimage_eq hIndexCond hy s.1 m' i'.1 s.2)
     fun O _ ⟨σ, a, s⟩ => ⟨_, Finset.mem_filter.2 ⟨hT σ s, σ, s, rfl⟩, σ, a, rfl⟩
   refine localProduct_mono (localProduct_union wt hWtFilter ((wt k).2.1 N hNBound) fun O ⟨σ, a, e⟩ => (un O σ a).symm.imp_left fun z => ⟨σ, a, z, e⟩) (fun _ => id)
-    (le_trans ?_ (discriminant_estimates_le_bound hrNonneg3 (abs_nonneg _) (abs_nonneg _) (by linarith) A1 importedConstantZero rootDiscriminant_nonneg t0 (Nat.one_le_cast.2 finrank_pos)
+    (le_trans ?_ (mul_add_le_div_add_of_linear_bound hrNonneg3 (abs_nonneg _) (abs_nonneg _) (by linarith) A1 importedConstantZero rootDiscriminant_nonneg t0 (Nat.one_le_cast.2 finrank_pos)
       (Real.log_natCast_nonneg N) (Nat.le_ceil _) hA ht' e3))
   rw [Finset.sum_const, nsmul_eq_mul, ← mul_assoc]
   refine add_le_add (mul_le_mul_of_nonneg_right (le_trans ?_ (pow_le_pow_left₀ q0 (by linarith) 3)) t0) le_rfl

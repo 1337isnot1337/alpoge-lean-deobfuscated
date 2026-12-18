@@ -60,7 +60,7 @@ section
 variable {L : Type} [Field L] (o : DenseThetaOrbit g N L)
 
 theorem DenseThetaOrbit.zero_smul_eq_thetaNull : trivialAbelianVariety N o.Ω ((0 : ℕ) • o.a) = thetaNullValue N o.Ω := _root_.funext fun b => by
-  simp [theta_const_eq_translate o.siegelProof, translateWitt, sym_zero_right, hBetaLe5.ex_zero, thetaNullValue]
+  simp [theta_const_eq_translate o.siegelProof, translateWitt, sym_zero_right, PiIExponential.ex_zero, thetaNullValue]
 
 theorem DenseThetaOrbit.shiftConsistent_nsmul (hN : Even N) (N₀ : N ≠ 0) {k k' : ℕ} (hk : k ≤ k') :
     IsZariskiDenseOrbit N k o.Ω fun j : Fin (thetaSectionDimBound g N k') => j.1 • o.a :=

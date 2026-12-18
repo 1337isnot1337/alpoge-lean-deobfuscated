@@ -13,7 +13,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem normalized_distance_le_of_sq_le {D δ c l L : ℝ} (hl : 0 < l) (hδ : 0 ≤ δ) (hL : L ≤ c * l)
@@ -30,15 +30,15 @@ theorem normalized_distance_le_of_sq_le {D δ c l L : ℝ} (hl : 0 < l) (hδ : 0
         nlinarith [mul_le_mul_of_nonneg_left s hδ]
     _ = _ := by rw [Real.sqrt_mul' _ (sq_nonneg l), Real.sqrt_sq hl.le]
 
-namespace FinitePlace2
-variable {R : GrowthScale} (S : FinitePlace2 R) (q l₁ l₂ : ℕ → ℕ)
+namespace AdmissibleModelData
+variable {R : GrowthScale} (S : AdmissibleModelData R) (q l₁ l₂ : ℕ → ℕ)
 def AsympMonotone (c : ℝ) : Prop := 0 ≤ c ∧
   ∀ᶠ i in (R.U : Filter ℕ), 3 ≤ q i ∧ Odd (q i) ∧ l₁ i ≠ l₂ i ∧ Real.log (q i) ≤ c * S.lam i
 abbrev coordinateApproximation (v : Fin 3) (i : ℕ) : S.A.M.F := scaledCoordinateSumTriple S.A (S.lam i) (q i) (l₁ i) (l₂ i) (R.rho2 i) v
 variable {S q l₁ l₂} {c : ℝ}
 
 theorem AsympMonotone.ResidueVector (h : S.AsympMonotone q l₁ l₂ c) : ∀ᶠ i in (R.U : Filter ℕ),
-    ((S.lam i : ℝ≥0) : ℝ) ^ 2 * Real.log (q i) ≤ c * R.encoding_of_combined_input i ^ 3 := by
+    ((S.lam i : ℝ≥0) : ℝ) ^ 2 * Real.log (q i) ≤ c * R.twentiethRoot i ^ 3 := by
   filter_upwards [h.2, S.eventually_lambda_bounds] with i ⟨_, _, _, hq⟩ ⟨_, hl⟩
   have := h.1
   rw [NNReal.coe_natCast]
@@ -55,7 +55,7 @@ theorem AsympMonotone.delta (h : S.AsympMonotone q l₁ l₂ c) : ∀ᶠ i in (R
   linarith
 
 theorem AsympMonotone.coordinate_bounds_and_support (h : S.AsympMonotone q l₁ l₂ c) (v : Fin 3) : S.HasEventualStepAndDegreeBounds 1 (S.coordinateApproximation q l₁ l₂ v) ∧ ∀ᶠ i in (R.U : Filter ℕ),
-    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 S.A.F (coordinatePairSupport (q i) (l₁ i) (l₂ i))) Unit ((S.coordinateApproximation q l₁ l₂ v i).step a) := by
+    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted S.A.F (coordinatePairSupport (q i) (l₁ i) (l₂ i))) Unit ((S.coordinateApproximation q l₁ l₂ v i).step a) := by
   refine (eventually_and.1 ?_ :)
   filter_upwards [h.2, h.ResidueVector, S.tendsto_lambda_ultrafilter.eventually_gt_atTop 0, R.eventually_le_twentieth_root c, R.eventually_le_twentieth_root (2 * S.c₀), R.eventually_le_twentieth_root 1] with
     i ⟨hDeltaLe4, _, hl, _⟩ hc relativeMass hScaledBound hcPrimePos t1
@@ -63,13 +63,13 @@ theorem AsympMonotone.coordinate_bounds_and_support (h : S.AsympMonotone q l₁ 
     (triple_dependsOn_support (q := q i) (l₁ := l₁ i) (l₂ := l₂ i) v)
   rw [← triple_eq_shiftedStep] at f hD w
   refine ⟨⟨f, by rw [one_mul]; exact isIntegerStep_discretize _ _, hD.trans ?_⟩, w⟩
-  have hNormLe : MetricCone.norm2 (flipFirstBlock S.A.toEquivariantModel (S.lam i) (q i) (l₁ i) (l₂ i) v) ≤ R.encoding_of_combined_input i ^ 2 := by
+  have hNormLe : MetricCone.norm2 (tripleFiltration S.A.toEquivariantModel (S.lam i) (q i) (l₁ i) (l₂ i) v) ≤ R.twentiethRoot i ^ 2 := by
     refine (pow_le_pow_iff_left₀ (normOf_nonneg _) (by positivity) two_ne_zero).1 ?_
     rw [((triple_pair_norms_and_gram _ _ (by omega) hl).2 v).1, ← pow_mul]
     exact hc.trans (mul_pow_le_pow_of_lt hScaledBound t1 (by norm_num))
   have c0 := S.hA.nonneg
-  calc _ ≤ S.c₀ * (R.encoding_of_combined_input i ^ 2 + R.encoding_of_combined_input i ^ 2) := by gcongr; exact one_le_pow₀ t1
-    _ = 2 * S.c₀ * R.encoding_of_combined_input i ^ 2 := by ring
+  calc _ ≤ S.c₀ * (R.twentiethRoot i ^ 2 + R.twentiethRoot i ^ 2) := by gcongr; exact one_le_pow₀ t1
+    _ = 2 * S.c₀ * R.twentiethRoot i ^ 2 := by ring
     _ ≤ _ := mul_pow_le_pow_of_lt hcPrimePos t1 (by norm_num)
 
 theorem AsympMonotone.triple_pair_dist_isLittleO (h : S.AsympMonotone q l₁ l₂ c) : (fun i => dist (rationalTripleFiltration S.A (S.coordinateApproximation q l₁ l₂ · i))
@@ -85,11 +85,11 @@ theorem AsympMonotone.triple_pair_dist_isLittleO (h : S.AsympMonotone q l₁ l�
   rw [Real.norm_of_nonneg dist_nonneg, Real.norm_natCast]
   exact (normalized_distance_le_of_sq_le relativeMass (by linarith [h.1]) hq (triple_pair_dist_sq_le S.hA hDeltaLe4 odd hl r hδ)).trans (by gcongr)
 
-theorem AsympMonotone.residue_zero_iff_exists_nsmul (h : S.AsympMonotone q l₁ l₂ c) {y : Fin 3 → ℕ → S.A.M.F} (hy : ∀ v, S.IsAdmissibleExtension (y v)) {I : ℕ → Finset CoordSlot}
+theorem AsympMonotone.residue_zero_iff_exists_nsmul (h : S.AsympMonotone q l₁ l₂ c) {y : Fin 3 → ℕ → S.A.M.F} (hy : ∀ v, S.IsAdmissibleSeq (y v)) {I : ℕ → Finset CoordSlot}
     (hI : ∀ i, Disjoint (I i) (coordinatePairSupport (q i) (l₁ i) (l₂ i)))
-    (copyTailWeight : ∀ i v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 S.A.F (I i)) Unit ((y v i).step a)) {w : Fin 3 → S.PrimeFiltrationFamily}
-    (hw : ∀ v, S.ControlledApprox (fun p => S.A.restrictValue p.2 (y v p.1)) (w v)) :
-    S.ControlledApprox (fun p => residueTripleFiltration S.A p.2 fun v => w v p ⊞₂ flipFirstBlock (S.A.res p.2) (S.lam p.1) (q p.1) (l₁ p.1) (l₂ p.1) v)
+    (copyTailWeight : ∀ i v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted S.A.F (I i)) Unit ((y v i).step a)) {w : Fin 3 → S.PrimeFiltrationFamily}
+    (hw : ∀ v, S.ControlledApprox (fun p => S.A.reduceFiltration p.2 (y v p.1)) (w v)) :
+    S.ControlledApprox (fun p => residueTripleFiltration S.A p.2 fun v => w v p ⊞₂ tripleFiltration (S.A.res p.2) (S.lam p.1) (q p.1) (l₁ p.1) (l₂ p.1) v)
       fun p => residueTripleFiltration S.A p.2 (w · p) ⊞₂ scaledPairFiltration (S.A.res p.2) (S.lam p.1) (q p.1) (l₁ p.1) (l₂ p.1) := by
   have my := fun v => growth_bounds_of_admissible (hy v)
   have hRow := fun v => (h.coordinate_bounds_and_support v).1
@@ -103,7 +103,7 @@ theorem AsympMonotone.residue_zero_iff_exists_nsmul (h : S.AsympMonotone q l₁ 
   have hTwoLe := (triple_growth_and_reduction_bounds one_le_two hRow).1
   simp only [one_mul] at ty hTwoLe
   have h₃ := eventually_reduce_box_dist_le_one ty hTwoLe
-  have small : (fun p : ℕ × Nat.Primes => 2 * ∑ v, dist (S.A.restrictValue p.2 (y v p.1)) (w v p) + (6 + 3 * (2 + 2 * c) +
+  have small : (fun p : ℕ × Nat.Primes => 2 * ∑ v, dist (S.A.reduceFiltration p.2 (y v p.1)) (w v p) + (6 + 3 * (2 + 2 * c) +
       dist (rationalTripleFiltration S.A (S.coordinateApproximation q l₁ l₂ · p.1)) (scaledPairFiltration S.A.toEquivariantModel (S.lam p.1) (q p.1) (l₁ p.1) (l₂ p.1))))
       =o[R.indexedPrimeFilter] fun p => (S.lam p.1 : ℝ) :=
     ((IsLittleO.fun_sum fun v _ => hw v).const_mul_left 2).add
@@ -114,6 +114,6 @@ theorem AsympMonotone.residue_zero_iff_exists_nsmul (h : S.AsympMonotone q l₁ 
   rw [one_mul, Real.norm_of_nonneg dist_nonneg, ← reduce_scaledPairFiltration]
   simp only [← reduce_triple_filtration]
   exact (reduced_triple_box_dist_le p.2 add (fun v => (coordinate_approx_dist_le (by omega) hl r v).trans hδ) h₁ h₂ h₃ h₄).trans (le_abs_self _)
-end FinitePlace2
+end AdmissibleModelData
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

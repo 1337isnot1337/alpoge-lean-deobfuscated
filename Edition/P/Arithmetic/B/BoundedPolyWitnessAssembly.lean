@@ -15,7 +15,7 @@ open MvPolynomial V.SchemeSetting2 V.Vojta PolyClosureStep CoordinateRelationSea
 theorem bounded_poly_witness_package : CoordinateRelationSearchStep := by
   intro hC hB hCProp hE
   obtain ⟨E, hComponent, hSpecialized⟩ := hCProp.enumerate
-  obtain ⟨t, htc, hCombine⟩ := hE.enumeration (β := SearchProcedure2)
+  obtain ⟨t, htc, hCombine⟩ := hE.enumeration (β := SignedPolynomialCode)
   have hn : Computable fun q : (ℕ × ℕ) × ℕ => 2 ^ q.2 * q.2 + q.1.2 + 1 :=
     Computable2.tailComplementSum.add (Computable2.tailComplementSum.add (Computable2.tailComplementSum.mul (Computable2.tailComplementSum.pow (Computable.const 2) Computable.snd) Computable.snd)
       (Computable.snd.comp Computable.fst)) (Computable.const 1)

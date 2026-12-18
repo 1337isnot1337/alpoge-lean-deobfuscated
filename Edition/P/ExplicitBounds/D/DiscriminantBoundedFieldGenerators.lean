@@ -109,7 +109,7 @@ theorem exists_discriminant_bound_generators : SmallConjugateFieldGenerators := 
       linarith
     have hHouseLeExp : house (θ : K) ≤ Real.exp ((IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) : ℝ) *
         D) := by
-      have h1 := hT.hLogHouseLe3
+      have h1 := hT.generatorLogHouseBound
       unfold HeightElimination.onePlusLogAbsDiscriminant at h1
       calc house (θ : K) ≤ max 1 (house (θ : K)) := le_max_right _ _
         _ = Real.exp (Real.log (max 1 (house (θ : K)))) :=

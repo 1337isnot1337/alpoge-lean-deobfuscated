@@ -34,7 +34,7 @@ structure ScalarExtensionData2 (L : Type) [Field L] [NumberField L] {D : Type} [
     e κ ((W.act.hom g).app κ S) = (A.act.hom g).app (κ × D) (e κ S)
   ext : ∀ (κ : Type) [Fintype κ], A.M.Sub κ →o W.M.Sub κ
   cellMap : ∀ {κ : Type} [Fintype κ] (U : A.M.Sub κ), e κ (ext κ U) = SubmoduleModel.Sub.stack fun _ : D => U
-  filtrationStep : ∀ (x : PartitionPath CoordSlot) (a : ℝ), x.IsAdapted2 → (W.F x).step a = ext Unit ((A.F x).step a)
+  filtrationStep : ∀ (x : PartitionPath CoordSlot) (a : ℝ), x.IsFinitelyAdapted → (W.F x).step a = ext Unit ((A.F x).step a)
 
 def ScalarExtensionData2.reduceSub2 {L : Type} [Field L] [NumberField L] {D : Type} [Fintype D] [DecidableEq D]
     {b : Module.Basis D ℚ L} {A : ArithmeticModel} (DimensionMeasure : ScalarExtensionData2 L b A) (ω : Module.Basis D ℤ (𝓞 L)) {P : Nat.Primes}

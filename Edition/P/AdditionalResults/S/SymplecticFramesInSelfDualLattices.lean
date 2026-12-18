@@ -32,7 +32,7 @@ theorem LatticeSymplecticFrame.indicator2 (alt : ∀ x y, β x y = -β y x) (G :
   · simpa [LinearMap.sum_apply, G.vIsotropic, G.pairingDelta] using congrArg (fun x => β x (v i)) ha
   · simpa [G.uIsotropic, G.pairingDelta] using congrArg (β (u i)) ha
 
-theorem LatticeSymplecticFrame.exists_power_series_correction (alt : ∀ x y, β x y = -β y x) (nd : ∀ x, (∀ y ∈ Λ, β x y = 0) → x = 0)
+theorem LatticeSymplecticFrame.exists_lattice_frame_on_option (alt : ∀ x y, β x y = -β y x) (nd : ∀ x, (∀ y ∈ Λ, β x y = 0) → x = 0)
     (du : ∀ a, a ∈ Λ ↔ ∀ b ∈ Λ, ∃ z : ℤ, β a b = z) (G : LatticeSymplecticFrame β Λ u v) {w : W} (hΛ : w ∈ Λ)
     (hw : T.symplecticRemainder β u v w ≠ 0) : ∃ u' v' : Option κ → W, LatticeSymplecticFrame β Λ u' v' := by
   have hDualVU : ∀ i j, β (v i) (u j) = if j = i then -1 else 0 := fun i j => by
@@ -88,7 +88,7 @@ theorem exists_frame_with_zero_remainder [Module.Finite ℚ W] (alt : ∀ x y, �
     | succ n ih =>
       obtain ⟨κ, _, _, u, v, G, hn⟩ := ih
       obtain ⟨w, h1, h2⟩ := h κ _ _ u v G
-      obtain ⟨u', v', G'⟩ := G.exists_power_series_correction alt nd du h1 h2
+      obtain ⟨u', v', G'⟩ := G.exists_lattice_frame_on_option alt nd du h1 h2
       exact ⟨_, inferInstance, inferInstance, u', v', G', by simpa using hn⟩
   obtain ⟨κ, _, _, u, v, G, hn⟩ := key (Module.finrank ℚ W + 1)
   have := (G.indicator2 alt).fintype_card_le_finrank

@@ -17,7 +17,7 @@ def SmallModelOfManyPoints (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F] 
     ∃ (P : F[X][X]) (t y : K), importedIsModel P t y ∧ DegreeLe2 P (12 * genus2 F K ^ 3) ∧
       height2 P ≤ G (genus2 F K + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
-def ModelHeightBounds2 : Prop := HasGaussianFiltrationModel modelDegreeBound → ∀ G G', Lift G G' →
+def ModelHeightBounds2 : Prop := HasPlaneModelOfBoundedDegree modelDegreeBound → ∀ G G', Lift G G' →
     LargeHeightPointCountBound G → SmallModelAndPointExistence G →
   UnrestrictedDenseHeightBound G → SmallModelOfManyPoints G'
 

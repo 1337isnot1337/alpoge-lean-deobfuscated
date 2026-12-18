@@ -1,7 +1,7 @@
 /- Reading edition
-Proves a midpoint pairing lower bound under approximate invariance, a log-square
-inequality, existence of weighted expansion points, and combines them into midpoint,
-height and filtration data reductions.
+Derive a midpoint pairing bound from approximate invariance and bound c R
+log(2R) by 2 c R². The tower-height and weighted-filtration arguments use
+these estimates to control the value and construct frame evaluation data.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy
@@ -17,7 +17,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -70,7 +70,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence := by
       (IsPlaneNorm dep × K.C → ZMod ((P.1 : ℕ) ^ n)) ≃ (IsPlaneNorm dep × K.C → ZMod ((P.1 : ℕ) ^ n)) :=
     fun c => Equiv.piCongrRight fun α => (Units.mulLeft (w α)).trans (Equiv.addLeft (s c α))
   have he : ∀ c x α, e c x α = s c α + (w α : ZMod ((P.1 : ℕ) ^ n)) * x α := fun _ _ _ => rfl
-  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.shearMatrix hE.1 hind e
+  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.uniform_and_indep_fiberwise_equiv hE.1 hind e
   let E₁ : IsPlaneNorm dep × K.C → SampleDomain → ZMod ((P.1 : ℕ) ^ n) := fun α ω =>
     e (PrimeCoordinates.restrictTo R.I ω) (fun α => E α ω) α
   have key : ∀ ω, (∀ α, E α ω = ((R.Z (e₀ α) ω : ℤ) : ZMod ((P.1 : ℕ) ^ n))) → ∀ β,
@@ -147,7 +147,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace FrobeniusValueBound
 variable {A : LocalExpansionData} {q : Nat.Primes}
@@ -155,23 +155,23 @@ theorem midpoint_pairing_lower_bound (midpoint : BusemannDistance) {c : ℝ} (sl
     {R N : ℕ} {μ : ℝ≥0}
     {B θ η ε : ℝ} (fin : A.isFiniteBasic U) (component2 : LocalModels.IsIntegerStep U R) (hθ : 0 < θ) (hθ₁ : θ ≤ 1)
     (hN : (N : ℝ) * θ ^ 4 = 1)
-    (hB : μ * norm2 U.center2 ≤ B) (hη : μ * η ≤ B ^ 2 * θ ^ 4 / 2)
+    (hB : μ * norm2 U.centerByFirstMoment ≤ B) (hη : μ * η ≤ B ^ 2 * θ ^ 4 / 2)
     (c₁ : A.B.mapVector q ((N : ℝ≥0) • U) (h • U) ≤ η)
     (c₂ : A.B.mapVector q ((N : ℝ≥0) • h • U) U ≤ η) (hT : dist T (h • T) ≤ ε) :
-    (A.bracket2 q).b T ((A.bracket2 q).nu2 (μ • U)) - ε * B - 2 * θ * B * norm2 T.center2 ≤
-      (A.bracket2 q).b T ((A.bracket2 q).nu2 ((2⁻¹ * μ) • (U ⊞₂ h • U))) := by
+    (A.bracket2 q).b T ((A.bracket2 q).centeredLift (μ • U)) - ε * B - 2 * θ * B * norm2 T.centerByFirstMoment ≤
+      (A.bracket2 q).b T ((A.bracket2 q).centeredLift ((2⁻¹ * μ) • (U ⊞₂ h • U))) := by
   have hNPos : 0 < N := Nat.pos_of_ne_zero fun e => by simp [e] at hN
-  have s0 : 0 ≤ μ * norm2 U.center2 := mul_nonneg μ.2 (normOf_nonneg _)
+  have s0 : 0 ≤ μ * norm2 U.centerByFirstMoment := mul_nonneg μ.2 (normOf_nonneg _)
   have hBNonneg30 : 0 ≤ B := s0.trans hB
-  have hNuEquivariant : ∀ y z : A.M.F, (A.bracket2 q).nu2 (h • y) = h • (A.bracket2 q).nu2 y ∧
-      (A.bracket2 q).b (h • z) (h • (A.bracket2 q).nu2 y) = (A.bracket2 q).b z ((A.bracket2 q).nu2 y) :=
+  have hNuEquivariant : ∀ y z : A.M.F, (A.bracket2 q).centeredLift (h • y) = h • (A.bracket2 q).centeredLift y ∧
+      (A.bracket2 q).b (h • z) (h • (A.bracket2 q).centeredLift y) = (A.bracket2 q).b z ((A.bracket2 q).centeredLift y) :=
           fun y z => A.placeData_actOn q h y z _
-  have norm : norm2 (h • U).center2 = norm2 U.center2 := by
-    rw [← (A.bracket2 q).dist_center_origin, ← (A.bracket2 q).dist_center_origin, (hNuEquivariant U U).1,
-        ← _root_.dist_smul h ((A.bracket2 q).nu2 U),
-      (A.height_smul_origin_fixed q h ImportedChain.o).2]
-  have cross : ∀ w Θ : A.M.F, A.isFiniteBasic w → A.isFiniteBasic Θ → LocalModels.IsIntegerStep w R → LocalModels.IsIntegerStep Θ R → norm2 Θ.center2 =
-      norm2 U.center2 →
+  have norm : norm2 (h • U).centerByFirstMoment = norm2 U.centerByFirstMoment := by
+    rw [← (A.bracket2 q).dist_centeredLift_origin, ← (A.bracket2 q).dist_centeredLift_origin, (hNuEquivariant U U).1,
+        ← _root_.dist_smul h ((A.bracket2 q).centeredLift U),
+      (A.height_smul_origin_fixed q h IntegrableChain.o).2]
+  have cross : ∀ w Θ : A.M.F, A.isFiniteBasic w → A.isFiniteBasic Θ → LocalModels.IsIntegerStep w R → LocalModels.IsIntegerStep Θ R → norm2 Θ.centerByFirstMoment =
+      norm2 U.centerByFirstMoment →
       A.B.mapVector q ((N : ℝ≥0) • w) Θ ≤ η → A.B.localPairingDefect q (μ • Θ) (μ • w) ≤ B ^ 2 * θ ^ 4 :=
           fun w Θ f f' l l' e hc => by
     refine (slotDegree.cross q w Θ R N μ f f' l l' hNPos).trans ?_
@@ -181,27 +181,27 @@ theorem midpoint_pairing_lower_bound (midpoint : BusemannDistance) {c : ℝ} (sl
     rw [e, div_eq_mul_inv, inv]
     linarith
   have main := midpoint (A.bracket2 q) (μ • U) (μ • h • U) T _
-    (cross U (h • U) fin (fin.modularAction h) component2 (FiltrationApproximation.isIntegerStep_modularAction component2 h) norm c₁)
-    (cross (h • U) U (fin.modularAction h) fin (FiltrationApproximation.isIntegerStep_modularAction component2 h) component2 rfl c₂)
-  have err : √(2 * (B ^ 2 * θ ^ 4) + norm2 (μ • U).center2 * √(B ^ 2 * θ ^ 4)) ≤ 2 * θ * B := by
+    (cross U (h • U) fin (fin.modularAction h) component2 (FiltrationApproximation.isIntegerStep_actOn component2 h) norm c₁)
+    (cross (h • U) U (fin.modularAction h) fin (FiltrationApproximation.isIntegerStep_actOn component2 h) component2 rfl c₂)
+  have err : √(2 * (B ^ 2 * θ ^ 4) + norm2 (μ • U).centerByFirstMoment * √(B ^ 2 * θ ^ 4)) ≤ 2 * θ * B := by
     rw [show B ^ 2 * θ ^ 4 = (B * θ ^ 2) ^ 2 by
-        ring, Real.sqrt_sq (by positivity), Filtration2.truncation_smul, normOf_smul]
+        ring, Real.sqrt_sq (by positivity), Filtration2.centerByFirstMoment_smul, normOf_smul]
     refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
     have h₁ := mul_le_mul_of_nonneg_right hB (show 0 ≤ B * θ ^ 2 by positivity)
     have h₂ := mul_le_mul_of_nonneg_left (pow_le_one₀ hθ.le hθ₁ (n := 2))
         (show 0 ≤ (θ * B) ^ 2 by positivity)
     nlinarith [sq_nonneg (θ * B)]
   have swap : (μ • h • U : A.M.F) = h • μ • U := (A.toEquivariantModel.actOn_smul h μ U).symm
-  have distBound2 := (abs_le.1 (((A.bracket2 q).center_properties T (h • T)).2.2.2.2 ((A.bracket2 q).nu2 (μ • h • U)) ImportedChain.o
-    ((A.bracket2 q).center_properties _ T).2.1 (A.bracket2 q).height_origin)).1
-  rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, (A.bracket2 q).dist_center_origin, Filtration2.truncation_smul, normOf_smul, norm] at distBound2
-  have hScaledPairEq : (A.bracket2 q).b (h • T) ((A.bracket2 q).nu2 (μ • h • U)) =
-      (A.bracket2 q).b T ((A.bracket2 q).nu2 (μ • U)) := by
+  have distBound2 := (abs_le.1 (((A.bracket2 q).centeredLift_bounds T (h • T)).2.2.2.2 ((A.bracket2 q).centeredLift (μ • h • U)) IntegrableChain.o
+    ((A.bracket2 q).centeredLift_bounds _ T).2.1 (A.bracket2 q).height_origin)).1
+  rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, (A.bracket2 q).dist_centeredLift_origin, Filtration2.centerByFirstMoment_smul, normOf_smul, norm] at distBound2
+  have hScaledPairEq : (A.bracket2 q).b (h • T) ((A.bracket2 q).centeredLift (μ • h • U)) =
+      (A.bracket2 q).b T ((A.bracket2 q).centeredLift (μ • U)) := by
     rw [swap, (hNuEquivariant (μ • U) T).1, (hNuEquivariant (μ • U) T).2]
-  have prod := mul_le_mul ((Filtration2.dist_truncation_le (L := A.M.Sub Unit) A.mass2 T (h • T)).trans hT) hB s0
+  have prod := mul_le_mul ((Filtration2.dist_centerByFirstMoment_le (L := A.M.Sub Unit) A.mass2 T (h • T)).trans hT) hB s0
       (dist_nonneg.trans hT)
   have e0 := mul_nonneg (dist_nonneg.trans hT) hBNonneg30
-  have := mul_le_mul_of_nonneg_left err (normOf_nonneg T.center2)
+  have := mul_le_mul_of_nonneg_left err (normOf_nonneg T.centerByFirstMoment)
   rw [mul_smul, smul_box μ]
   linarith
 end FrobeniusValueBound
@@ -224,7 +224,7 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
   have hLamLeQPow : K.lam ≤ (K.Q : ℝ) ^ 21 * K.lam := le_mul_of_one_le_left hLamPos.le (hN.one_le_lam_pow 21)
   have root : ∀ l : ℕ, (1 : ℝ) ≤ √2 ^ l ∧ √2 ^ l * √2 ^ l = 2 ^ l := fun l =>
     ⟨one_le_pow₀ (Real.one_le_sqrt.2 one_le_two), by rw [← mul_pow, Real.mul_self_sqrt zero_le_two]⟩
-  have size : ∀ l ≤ K.j₀, ((2⁻¹ ^ l * m : ℝ≥0) : ℝ) * norm2 (R.U l).center2 ≤
+  have size : ∀ l ≤ K.j₀, ((2⁻¹ ^ l * m : ℝ≥0) : ℝ) * norm2 (R.U l).centerByFirstMoment ≤
       m * (g / √2 ^ l + 2 * K.invLogPow 60) := fun l hl => by
     have s0 := one_pos.trans_le (root l).1
     refine (mul_le_mul_of_nonneg_left (hRSpec l hl).2 (NNReal.coe_nonneg _)).trans_eq ?_
@@ -248,13 +248,13 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
     have h₅ := mul_le_mul h₁ hN.eta_le_one K.S.inv_sq_pos.le (zero_le_one.trans m1)
     rw [h₂]
     nlinarith
-  have steps : ∀ l ≤ K.j₀, (A.bracket2 q).b T (R.point2 q m) - l * (ε * B + 2 * θ * B * norm2 T.center2) ≤
-      (A.bracket2 q).b T ((A.bracket2 q).nu2 ((2⁻¹ ^ l * m : ℝ≥0) • R.U l)) := fun l hl => by
+  have steps : ∀ l ≤ K.j₀, (A.bracket2 q).b T (R.point2 q m) - l * (ε * B + 2 * θ * B * norm2 T.centerByFirstMoment) ≤
+      (A.bracket2 q).b T ((A.bracket2 q).centeredLift ((2⁻¹ ^ l * m : ℝ≥0) • R.U l)) := fun l hl => by
     induction l with
     | zero => simp [u₀, ReductionData4.point2]
     | succ l ih =>
       have lt : l < K.j₀ := hl
-      have bound : ((2⁻¹ ^ l * m : ℝ≥0) : ℝ) * norm2 (R.U l).center2 ≤ B := by
+      have bound : ((2⁻¹ ^ l * m : ℝ≥0) : ℝ) * norm2 (R.U l).centerByFirstMoment ≤ B := by
         refine (size l lt.le).trans (hB ▸ mul_le_mul_of_nonneg_left ?_ (zero_le_one.trans m1))
         linarith [div_le_self hWeightNonneg (root l).1]
       have step := FrobeniusValueBound.midpoint_pairing_lower_bound midpoint K.S.additionLawsExistIff.twist (hRSpec l lt.le).1.1
@@ -264,8 +264,8 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
             (hT l lt)
       rw [succ, pow_succ', mul_assoc (2⁻¹ : ℝ≥0), Nat.cast_succ]
       linarith [ih lt.le]
-  have last := (abs_le.1 ((A.bracket2 q).abs_busemann_le T ((A.bracket2 q).nu2 ((2⁻¹ ^ K.j₀ * m : ℝ≥0) • R.U K.j₀)))).2
-  rw [(A.bracket2 q).dist_center_origin, Filtration2.truncation_smul, normOf_smul] at last
+  have last := (abs_le.1 ((A.bracket2 q).abs_busemann_le T ((A.bracket2 q).centeredLift ((2⁻¹ ^ K.j₀ * m : ℝ≥0) • R.U K.j₀)))).2
+  rw [(A.bracket2 q).dist_centeredLift_origin, Filtration2.centerByFirstMoment_smul, normOf_smul] at last
   have deep : (K.Q : ℝ) ^ 21 ≤ √2 ^ K.j₀ := by
     refine (mul_self_le_mul_self_iff (by positivity) (by positivity)).2 ?_
     rw [(root _).2, ← pow_add]
@@ -275,16 +275,16 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
       rw [div_le_iff₀ (one_pos.trans_le (root _).1)]
       nlinarith
     linarith
-  have hTSpec := normOf_nonneg T.center2
+  have hTSpec := normOf_nonneg T.centerByFirstMoment
   have hJ0LeQSq : (K.j₀ : ℝ) ≤ (K.Q : ℝ) ^ 2 := by exact_mod_cast hN.depth.2.2
   have hBNonneg30 : 0 ≤ B := hB ▸ by positivity
   have tot : (A.bracket2 q).b T (R.point2 q m) ≤ m *
-      ((K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
+      ((K.lam + 2 * K.invLogPow 2) * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
     have h₁ := mul_le_mul_of_nonneg_left
         ((size _ le_rfl).trans (mul_le_mul_of_nonneg_left small (zero_le_one.trans m1))) hTSpec
-    have h₂ := mul_le_mul_of_nonneg_right hJ0LeQSq (show 0 ≤ ε * B + 2 * θ * B * norm2 T.center2 by positivity)
-    have h₃ : (K.Q : ℝ) ^ 2 * (ε * B + 2 * θ * B * norm2 T.center2) =
-        m * (2 * K.invLogPow 2 * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
+    have h₂ := mul_le_mul_of_nonneg_right hJ0LeQSq (show 0 ≤ ε * B + 2 * θ * B * norm2 T.centerByFirstMoment by positivity)
+    have h₃ : (K.Q : ℝ) ^ 2 * (ε * B + 2 * θ * B * norm2 T.centerByFirstMoment) =
+        m * (2 * K.invLogPow 2 * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
       rw [hB, hθ, ValueContext.Admissible6.invLogPow_eq]
       field_simp
       ring
@@ -300,13 +300,13 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
         (hN.hundred_mul_invLogPow_le (i := 11) (j := 15) (by norm_num)) hN.j_pos.le
     have h₅ := mul_pos (hN.errorBound_pos 11) hN.j_pos
     linarith
-  calc _ ≤ Real.log (q : ℕ) * (m * ((K.lam + 2 * K.invLogPow 2) * norm2 T.center2 +
+  calc _ ≤ Real.log (q : ℕ) * (m * ((K.lam + 2 * K.invLogPow 2) * norm2 T.centerByFirstMoment +
         (K.Q : ℝ) ^ 23 * K.lam * ε)) :=
         mul_le_mul_of_nonneg_left tot (Real.log_natCast_nonneg _)
-    _ ≤ K.L * ((K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
+    _ ≤ K.L * ((K.lam + 2 * K.invLogPow 2) * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
         rw [← mul_assoc, mul_comm _ (m : ℝ)]
         exact mul_le_mul_of_nonneg_right hMLogLeL (by positivity)
-    _ = K.L * (K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε := by
+    _ = K.L * (K.lam + 2 * K.invLogPow 2) * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε := by
         rw [← hN.Q_pow_thirteen_mul_L]
         ring
     _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_right fst hTSpec) le_rfl
@@ -322,7 +322,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IsAdapted renameFamily2)
 
 namespace TowerHeightBound2
@@ -342,7 +342,7 @@ end TowerHeightBound2
 theorem tower_height_reduction : valueBoundConsequence := by
   intro lattice hOther A n ι _ _ K dep τ hK hS R q m hG
   obtain ⟨-, hfix, -⟩ := lattice K dep τ hK hS R q m hG
-  have hvol : (A.bracket2 q).volume3 (R.point2 q m) = 0 := ((A.bracket2 q).center_properties _ 0).2.1
+  have hvol : (A.bracket2 q).relativeVolume (R.point2 q m) = 0 := ((A.bracket2 q).centeredLift_bounds _ 0).2.1
   have slotDegree := K.S.additionLawsExistIff.twist
   refine ⟨?_, ?_, ?_⟩
   · intro y z hy hz
@@ -367,7 +367,7 @@ theorem tower_height_reduction : valueBoundConsequence := by
     have hdist : dist (g⁻¹ • R.point2 q m) (R.point2 q m) = dist (g • R.point2 q m) (R.point2 q m) := by
       rw [← dist_smul g, smul_inv_smul, dist_comm]
     have hLogQNonneg : 0 ≤ Real.log ((q : ℕ) : ℝ) := Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
-    have hn : 0 ≤ norm2 y.center2 := dist_nonneg
+    have hn : 0 ≤ norm2 y.centerByFirstMoment := dist_nonneg
     have preliminary_input_proof : 0 ≤ K.invLogPow 60 := (hK.errorBound_pos 60).le
     have hThreeMLogQLeJ : 3 * (m * Real.log ((q : ℕ) : ℝ)) ≤ K.J := by
       have h13 : (100 : ℝ) ≤ (K.Q : ℝ) ^ 13 := by
@@ -376,15 +376,15 @@ theorem tower_height_reduction : valueBoundConsequence := by
       have hLp := hK.L_pos
       have hThreeKLLe : 3 * K.L ≤ (K.Q : ℝ) ^ 13 * K.L := mul_le_mul_of_nonneg_right (by linarith) hLp.le
       linarith [hG.hi, hK.xs2.1]
-    have hLogQDistLe : Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * dist (g⁻¹ • R.point2 q m) (R.point2 q m)) ≤
-        K.invLogPow 60 * K.J * norm2 y.center2 := by
+    have hLogQDistLe : Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * dist (g⁻¹ • R.point2 q m) (R.point2 q m)) ≤
+        K.invLogPow 60 * K.J * norm2 y.centerByFirstMoment := by
       rw [hdist]
-      calc Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * dist (g • R.point2 q m) (R.point2 q m))
-          ≤ Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * (m * (3 * K.invLogPow 60))) :=
+      calc Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * dist (g • R.point2 q m) (R.point2 q m))
+          ≤ Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * (m * (3 * K.invLogPow 60))) :=
             mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hn) hLogQNonneg
-        _ = K.invLogPow 60 * norm2 y.center2 * (3 * (m * Real.log ((q : ℕ) : ℝ))) := by ring
-        _ ≤ K.invLogPow 60 * norm2 y.center2 * K.J := mul_le_mul_of_nonneg_left hThreeMLogQLeJ (mul_nonneg preliminary_input_proof hn)
-        _ = K.invLogPow 60 * K.J * norm2 y.center2 := by ring
+        _ = K.invLogPow 60 * norm2 y.centerByFirstMoment * (3 * (m * Real.log ((q : ℕ) : ℝ))) := by ring
+        _ ≤ K.invLogPow 60 * norm2 y.centerByFirstMoment * K.J := mul_le_mul_of_nonneg_left hThreeMLogQLeJ (mul_nonneg preliminary_input_proof hn)
+        _ = K.invLogPow 60 * K.J * norm2 y.centerByFirstMoment := by ring
     rw [e1]
     have := (abs_le.1 e2).2
     linarith
@@ -405,15 +405,15 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 private theorem exists_weighted_expansion_point (hR : layeredChainIndexLaws) (hG : layeredWeightEstimates) (hK' : hasBoundedWittRepresentatives) (hLemma : ValueRepresentation)
     (hB : ProfileRenaming) (hD : representationMetricEstimates) {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0} (a : LocalGeodesicModel K dep τ) (hK : K.Std)
     (hS : RectangleRepresentation K dep τ) (s t : SignedDigitExpansion dep → ℝ≥0) (hst : ∀ β, s β ≤ 1 ∧ t β ≤ 1) :
-    ∃ y : A.M.F, A.isFiniteBasic y ∧ K.UniformlyBounded y ∧ K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep s t) y (K.invLogPow 60) 100 1 ∧
-      A.D y ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 y.center2 ≤ K.Q * K.lam ∧
+    ∃ y : A.M.F, A.isFiniteBasic y ∧ K.UniformlyBounded y ∧ K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep s t) y (K.invLogPow 60) 100 1 ∧
+      A.D y ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 y.centerByFirstMoment ≤ K.Q * K.lam ∧
       A.localFiltrationValue a.q a.Λ y ≤ 2 * K.invLogPow 9 * K.lam * K.J := by
   have hN := hK.num
   have hRAtK := hR K dep τ hN hS
@@ -426,15 +426,15 @@ private theorem exists_weighted_expansion_point (hR : layeredChainIndexLaws) (hG
     (fun α => (a.size α).1) hRAtK.card.2.2 hsum
   have hSizeBound47 : K.S.StructuralData a.F ((10 : ℕ) * K.π) :=
     ((hB K hN).2 a.F a.finiteBlockFiltration a.hCoordFamily hRAtK.card.2.2).1 (fun α => (a.size α).2) 10 (by norm_num)
-  have hDiagonalEstimate := (hD K hN a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep s t) (G.wt dep s t) y y (K.invLogPow 60) (K.invLogPow 60)
+  have hDiagonalEstimate := (hD K hN a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep s t) (G.wt dep s t) y y (K.invLogPow 60) (K.invLogPow 60)
     100 100 1 1 hSizeBound47 hrp hrp (by norm_num) (by norm_num)
     (le_trans (by norm_num) (hN.hundred_mul_pow_le_pow_nat (i := 0) (j := 59) (by norm_num)))).2.2.1
   have hgd := hw.1
   simp only [Nat.cast_one, one_smul, one_mul] at hgd
-  have hUnitWeightEstimate : K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (((1 : ℕ) : ℝ≥0) • G.wt dep s t) y ((1 : ℕ) * K.invLogPow 50) 10
+  have hUnitWeightEstimate : K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (((1 : ℕ) : ℝ≥0) • G.wt dep s t) y ((1 : ℕ) * K.invLogPow 50) 10
       (K.Q ^ 10) := by
     simp only [Nat.cast_one, one_smul, one_mul]
-    exact (hLemma K hN a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))).mono _ y _ _ _ _ _ _ hrp (hN.errorBound_antitone (by norm_num))
+    exact (hLemma K hN a.F (K.indexedBlockRow (IsPlaneNorm dep))).mono _ y _ _ _ _ _ _ hrp (hN.errorBound_antitone (by norm_num))
       (by norm_num) (hN.one_le_Q_pow 10)
   have hYUnitBound := a.auxiliary_structure_of_components 1 s t y one_pos hst hUnitWeightEstimate
   simp only [Nat.cast_one, one_mul] at hYUnitBound
@@ -453,8 +453,8 @@ theorem weighted_filtration_data_construction : frameEvaluationReduction := by
   intro hR hG hK' hLemma hB hD hEstimateInput hT A n ι _ _ K dep τ a hK hS
   have hN := hK.num
   have hx : ∀ s t : SignedDigitExpansion dep → ℝ≥0, ∃ y : A.M.F, A.isFiniteBasic y ∧ ((∀ β, s β ≤ 1 ∧ t β ≤ 1) →
-      K.UniformlyBounded y ∧ K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep s t) y (K.invLogPow 60) 100 1 ∧
-      A.D y ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 y.center2 ≤ K.Q * K.lam ∧
+      K.UniformlyBounded y ∧ K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep s t) y (K.invLogPow 60) 100 1 ∧
+      A.D y ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 y.centerByFirstMoment ≤ K.Q * K.lam ∧
       A.localFiltrationValue a.q a.Λ y ≤ 2 * K.invLogPow 9 * K.lam * K.J) := by
     intro s t
     by_cases hst : ∀ β, s β ≤ 1 ∧ t β ≤ 1

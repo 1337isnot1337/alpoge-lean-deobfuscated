@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.UniformizationLift
 open Filter Topology Matrix Complex Siegel2 MixedShimura2.Special2
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding act5 heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords act5 heightSubmodule)
 open Siegel2.uniformHeightOrSubspace (IsCharacteristicCover Control)
 open Siegel2.uniformHeightOrSubspace.R (sym_of_isSymm)
 variable {g r M m G : ℕ}
@@ -27,7 +27,7 @@ def symmetrizeMap (G : ℕ) : Point3 G →L[ℂ] Fin G → Fin G → ℂ := Line
 theorem analyticAt_sym_apply2 (v : Point3 G) (i j) : AnalyticAt ℂ (fun v => sym v i j) v :=
   analyticAt_pi_iff.1 (analyticAt_pi_iff.1 ((symmetrizeMap G).analyticAt v) i) j
 
-theorem continuous_sym_submatrix {G' : ℕ} (f : Fin G' → Fin G) : Continuous fun v : Point3 G => projective_chart_result_of_embedding ((sym v).submatrix f f) :=
+theorem continuous_sym_submatrix {G' : ℕ} (f : Fin G' → Fin G) : Continuous fun v : Point3 G => upperTriangularCoords ((sym v).submatrix f f) :=
   continuous_pi fun _ => continuous_iff_continuousAt.2 fun v => (analyticAt_sym_apply2 v _ _).continuousAt
 
 theorem arithmetic_action_domain_and_fiber (routing_lower_bound : GramDeterminantBounds) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) {γ : SubFamily (g + r)} (hγ : FixesLowVectors γ) {T} (h : T ∈ siegelBlockMatrices g r) :
@@ -53,8 +53,8 @@ theorem wittVariables (routing_lower_bound : GramDeterminantBounds) (hSum8 : Ana
   have cs := fun v => ((hSum8 (g + r)).2.1 v).1
   have hyPolar := fun v => ((hSum8 (g + r)).2.1 v).2
   refine ⟨?_, hAnalytic, fun v hWitness h => ((b.off _ hWitness).2 none).elim fun c hc => hc (congrFun h _), fun γ hγ v hWitness => ?_,
-    fun v hWitness v' hv' p => (b.sep _ hWitness _ hv' p).imp fun γ h => ⟨h.1, (cs v').symm.trans (congrArg projective_chart_result_of_embedding h.2)⟩,
-    fun v hWitness w s e => (cs w).symm.trans (congrArg projective_chart_result_of_embedding (b.theta_tangent_eq_zero_of_proportional _ hWitness _ s (hyPolar w) fun k => ?_)), ?_⟩
+    fun v hWitness v' hv' p => (b.sep _ hWitness _ hv' p).imp fun γ h => ⟨h.1, (cs v').symm.trans (congrArg upperTriangularCoords h.2)⟩,
+    fun v hWitness w s e => (cs w).symm.trans (congrArg upperTriangularCoords (b.theta_tangent_eq_zero_of_proportional _ hWitness _ s (hyPolar w) fun k => ?_)), ?_⟩
   · convert (hStep53 g).1.preimage (continuous_sym_submatrix (Fin.castAdd r)) using 1
     ext v
     simp only [Set.mem_preimage, heightSubmodule, siegelBlockMatrices, Set.mem_ofPred_eq, hyPolar, true_and, sym_of_isSymm ((hyPolar v).submatrix _)]
@@ -73,13 +73,13 @@ theorem wittVariables (routing_lower_bound : GramDeterminantBounds) (hSum8 : Ana
       (continuousAt_apply k.1 (s • MixedShimura2.co M (sym v))).eventually_ne (mul_ne_zero s0 k.2))
     obtain ⟨K', a1, a2, a3⟩ := b.proper K hKCompact fun x hx => ⟨⟨U, hU, Finset.prod_ne_zero_iff.2 fun c hc =>
       hKSub hx ⟨_, Finset.prod_ne_zero_iff.1 h1 c hc⟩⟩, fun o => ⟨c o, hKSub hx ⟨_, hc o⟩⟩⟩
-    refine ⟨projective_chart_result_of_embedding '' K', Set.forall_mem_image.2 fun T hT => show sym (projective_chart_result_of_embedding T) ∈ _ from (sym_of_isSymm (a1 hT).1).symm ▸ a1 hT,
-      a2.image (continuous_pi fun p => by unfold projective_chart_result_of_embedding; fun_prop), mem_of_superset hKNhds ?_⟩
+    refine ⟨upperTriangularCoords '' K', Set.forall_mem_image.2 fun T hT => show sym (upperTriangularCoords T) ∈ _ from (sym_of_isSymm (a1 hT).1).symm ▸ a1 hT,
+      a2.image (continuous_pi fun p => by unfold upperTriangularCoords; fun_prop), mem_of_superset hKNhds ?_⟩
     rintro _ hy v' hv' ⟨t, -, rfl⟩
     obtain ⟨γ, hγ, T, hT, e⟩ := a3 _ hv' t hy
     exact ⟨γ, hγ, _, ⟨T, hT, rfl⟩, by rw [act5, sym_of_isSymm (a1 hT).1, ← e, cs]⟩
 
-def pairBlockSum (v : Bool → Point3 (g + r)) : Point3 (augmentedCoordinates g r) := projective_chart_result_of_embedding (reindexedBlockDiagonal (sym (v false)) (sym (v true)))
+def pairBlockSum (v : Bool → Point3 (g + r)) : Point3 (augmentedCoordinates g r) := upperTriangularCoords (reindexedBlockDiagonal (sym (v false)) (sym (v true)))
 
 theorem sym_spliceInputs (hSum8 : AnalyticUniformization.hLambdaBounds) (v : Bool → Point3 (g + r)) : sym (pairBlockSum v) = reindexedBlockDiagonal (sym (v false)) (sym (v true)) :=
   sym_of_isSymm ((IsSymm.fromBlocks ((hSum8 _).2.1 _).2 transpose_zero ((hSum8 _).2.1 _).2).submatrix _)
@@ -161,9 +161,9 @@ theorem scaled_adjoint_product_nonneg {A : Matrix (Fin r) (Fin r) ℝ} (h : A.Is
 theorem exists_support_and_log_weight_bound {I : RefinementWitness g r M m} {C X : ℕ} {t} {s : Fin m → ℂ} (h : Is I C X s t) (hC : 0 < C) (hz : s I.z ≠ 0) {β : ℝ}
     (hβ : 0 ≤ β) (hs : ∀ i, ‖s i‖ ≤ Real.exp β) (j : Bool) : ∃ (U : Finset (PreservesUpper g r M)) (μ : ℝ), isCoveringSet U ∧ 0 ≤ μ ∧
       (∀ c ∈ U, s (cond j I.u' I.u c) ≠ 0 ∧ -((Fintype.card (PreservesUpper g r M) + 1) * β + μ / C) ≤
-        Real.log ‖s (cond j I.u' I.u c)‖ + μ * (mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ) ∧ -((Fintype.card (PreservesUpper g r M) + 1) * β +
+        Real.log ‖s (cond j I.u' I.u c)‖ + μ * (pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ) ∧ -((Fintype.card (PreservesUpper g r M) + 1) * β +
           X * |Real.log ‖s I.z‖|) ≤ Real.log ‖s (cond j I.u' I.u c)‖) ∧ ∀ c, s (cond j I.u' I.u c) ≠ 0 →
-      Real.log ‖s (cond j I.u' I.u c)‖ + μ * (mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ) ≤ (Fintype.card (PreservesUpper g r M) + 1) * β + μ / C := by
+      Real.log ‖s (cond j I.u' I.u c)‖ + μ * (pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ) ≤ (Fintype.card (PreservesUpper g r M) + 1) * β + μ / C := by
   classical
   have l : ∀ i, s i ≠ 0 → Real.log ‖s i‖ ≤ β := fun i h => (Real.log_le_iff_le_exp (norm_pos_iff.2 h)).2 (hs i)
   have lm : ∀ {a b : ℂ}, a ≠ 0 → b ≠ 0 → Real.log ‖a * b‖ = Real.log ‖a‖ + Real.log ‖b‖ := fun a b => by
@@ -201,9 +201,9 @@ theorem exists_support_and_log_weight_bound {I : RefinementWitness g r M m} {C X
         nlinarith [(abs_le.1 (k c (d c hc)).2).1, mul_nonneg (a c).cast_nonneg z]) (by linarith)
       constructor <;> linarith [zero_div (C : ℝ)]
     · have C0 : (0 : ℝ) < C := Nat.cast_pos.2 hC
-      have k' : ∀ c ∉ Z, |Real.log ‖s (I.u c)‖ + N * -Real.log ‖s I.z‖ * (mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ)| ≤
+      have k' : ∀ c ∉ Z, |Real.log ‖s (I.u c)‖ + N * -Real.log ‖s I.z‖ * (pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ)| ≤
           β + N * -Real.log ‖s I.z‖ / C := fun c hc => by
-        have e : |(a c : ℝ) - N * a (none, c₁) * (mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ)| ≤ N / C :=
+        have e : |(a c : ℝ) - N * a (none, c₁) * (pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ)| ≤ N / C :=
           (le_div_iff₀' C0).2 (by exact_mod_cast h7 c hc)
         refine (le_mul_of_one_le_left (abs_nonneg _) (a1.trans (le_abs_self _))).trans ?_
         refine le_trans (le_of_eq ?_) ((abs_add_le _ _).trans (add_le_add (k c hc).2 (((abs_mul _ _).trans_le
@@ -231,11 +231,11 @@ theorem exists_pos_def_im_shift_bound (base_ad_cube_mul_vec : MixedCoordinateSta
   obtain ⟨a1, a2, a3, hRatBound, -⟩ := (base_ad_cube_mul_vec g r).2.1 (tau2 T) h.2 (lowerUnit T) _ hyPolar
   generalize point2 _ _ _ = T' at a1 a2 a3 hRatBound
   have n : ∀ c, ‖MixedShimura2.co M T' c‖ = ‖MixedShimura2.co M T c₀‖ * (‖s (cond j I.u' I.u c)‖ *
-      Real.exp (μ * (mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ))) := fun c => by
+      Real.exp (μ * (pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ))) := fun c => by
     rw [← mul_assoc, ← norm_mul, ← show _ = s (cond j I.u' I.u c) from congrFun e c, F.embed2, mul_div_cancel₀ _ h0,
       (((b1 g r).1 T h).2.2.2 M c).1, (((b1 g r).1 T' a1).2.2.2 M c).1, a2, a3, hRatBound, add_mulVec, dotProduct_add,
       add_div, GaloisActionOnDomainPoints.ex_add, ← mul_assoc, norm_mul, GaloisActionOnDomainPoints.norm_ex2, smul_mulVec, one_mulVec, dotProduct_smul,
-      show (fun j => (mul_vec_eq_of_cm_fixed_torsion c.1 j : ℂ)) ⬝ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion c.1 j : ℂ)) = (((mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ) : ℝ) : ℂ) by
+      show (fun j => (pairIndicator c.1 j : ℂ)) ⬝ᵥ (fun j => (pairIndicator c.1 j : ℂ)) = (((pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ) : ℝ) : ℂ) by
         simp [dotProduct]]
     congr 2
     simp only [smul_eq_mul, neg_mul, mul_assoc, ← ofReal_mul, div_ofNat_im, neg_im, I_mul_im, ofReal_re]

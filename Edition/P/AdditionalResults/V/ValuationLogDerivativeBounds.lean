@@ -13,20 +13,20 @@ noncomputable section
 variable {k L ι : Type} [Field k] [Field L] [Algebra k L] (D : ι → Derivation k L L) {O : ValuationSubring L}
   {N : Submodule O (ι → L)} {a c x : L}
 def coordWeight (c : L) : ι → L := fun i => D i c
-def generatorPencil (c : L) : ι → L := fun i => D i c / c
+def logDerivativeFamily (c : L) : ι → L := fun i => D i c / c
 variable {D}
 theorem smul_mem_of_mem_valuationSubring (h : x ∈ O) {w : ι → L} (m : w ∈ N) : x • w ∈ N := N.smul_mem ⟨x, h⟩ m
-theorem scaleChain (m : generatorPencil D a ∈ N) (h : x * a ∈ O) : x • coordWeight D a ∈ N := by
+theorem scaleChain (m : logDerivativeFamily D a ∈ N) (h : x * a ∈ O) : x • coordWeight D a ∈ N := by
   convert smul_mem_of_mem_valuationSubring h m using 1
   ext i
-  by_cases z : a = 0 <;> simp [coordWeight, generatorPencil, z, mul_assoc, mul_div_cancel₀]
-theorem generatorPencil_eq_inv_smul : generatorPencil D a = a⁻¹ • coordWeight D a := funext fun _ => div_eq_inv_mul _ _
-theorem generatorPencil_mul (h : a ≠ 0) (h' : c ≠ 0) : generatorPencil D (a * c) = generatorPencil D a + generatorPencil D c := funext fun i => by
-  simp only [generatorPencil, Derivation.leibniz, smul_eq_mul, Pi.add_apply]
+  by_cases z : a = 0 <;> simp [coordWeight, logDerivativeFamily, z, mul_assoc, mul_div_cancel₀]
+theorem logDerivativeFamily_eq_inv_smul : logDerivativeFamily D a = a⁻¹ • coordWeight D a := funext fun _ => div_eq_inv_mul _ _
+theorem logDerivativeFamily_mul (h : a ≠ 0) (h' : c ≠ 0) : logDerivativeFamily D (a * c) = logDerivativeFamily D a + logDerivativeFamily D c := funext fun i => by
+  simp only [logDerivativeFamily, Derivation.leibniz, smul_eq_mul, Pi.add_apply]
   field_simp
   ring
-theorem logDeriv_zpow2 (h : a ≠ 0) (m : ℤ) : generatorPencil D (a ^ m) = m • generatorPencil D a := funext fun i => by
-  simp only [generatorPencil, Derivation.leibniz_zpow, smul_eq_mul, Pi.smul_apply, zsmul_eq_mul, zpow_sub_one₀ h]
+theorem logDeriv_zpow2 (h : a ≠ 0) (m : ℤ) : logDerivativeFamily D (a ^ m) = m • logDerivativeFamily D a := funext fun i => by
+  simp only [logDerivativeFamily, Derivation.leibniz_zpow, smul_eq_mul, Pi.smul_apply, zsmul_eq_mul, zpow_sub_one₀ h]
   field_simp
 theorem gradient_polynomial_eval (P : L[X]) (e : L) : coordWeight D (P.eval e) = P.sum (fun i a => e ^ i • coordWeight D a) + P.derivative.eval e • coordWeight D e := by
   ext j
@@ -35,10 +35,10 @@ theorem gradient_polynomial_eval (P : L[X]) (e : L) : coordWeight D (P.eval e) =
     ← Finset.sum_add_distrib, Derivation.leibniz, Derivation.leibniz_pow, nsmul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
-theorem exists_root_of_pow_eq [IsAlgClosed L] [CharZero L] (q : ∀ m : ℕ, (m : L)⁻¹ ∈ O) {P : L[X]} {e : L} (h : ∀ i, generatorPencil D (P.coeff i) ∈ N)
-    (r : P.eval e = 0) (s : P.derivative.eval e ≠ 0) (t : ∀ ρ ∈ P.derivative.roots, e / (e - ρ) ∈ O) : generatorPencil D e ∈ N := by
+theorem exists_root_of_pow_eq [IsAlgClosed L] [CharZero L] (q : ∀ m : ℕ, (m : L)⁻¹ ∈ O) {P : L[X]} {e : L} (h : ∀ i, logDerivativeFamily D (P.coeff i) ∈ N)
+    (r : P.eval e = 0) (s : P.derivative.eval e ≠ 0) (t : ∀ ρ ∈ P.derivative.roots, e / (e - ρ) ∈ O) : logDerivativeFamily D e ∈ N := by
   by_cases e0 : e = 0
-  · exact (show generatorPencil D e = 0 from funext fun _ => by simp [generatorPencil, e0]) ▸ zero_mem N
+  · exact (show logDerivativeFamily D e = 0 from funext fun _ => by simp [logDerivativeFamily, e0]) ▸ zero_mem N
   obtain ⟨β, hβ⟩ : ∃ β, β = P.derivative.eval e := ⟨_, rfl⟩
   have k1_2 : C β⁻¹ * P.derivative.comp (C e * X) ∈ lifts O.subtype := by
     have f := (IsAlgClosed.splits P.derivative).eq_prod_roots
@@ -74,7 +74,7 @@ theorem exists_root_of_pow_eq [IsAlgClosed L] [CharZero L] (q : ∀ m : ℕ, (m 
   have hScaled := congrArg ((β * e)⁻¹ • ·) (gradient_polynomial_eval (D := D) P e)
   simp only [r, show coordWeight D 0 = 0 from funext fun i => map_zero (D i), smul_zero, smul_add, ← hβ, smul_smul, Polynomial.sum,
     Finset.smul_sum] at hScaled
-  rw [generatorPencil_eq_inv_smul, show e⁻¹ = (β * e)⁻¹ * β by rw [← hβ] at s; field_simp, eq_neg_of_add_eq_zero_right hScaled.symm]
+  rw [logDerivativeFamily_eq_inv_smul, show e⁻¹ = (β * e)⁻¹ * β by rw [← hβ] at s; field_simp, eq_neg_of_add_eq_zero_right hScaled.symm]
   exact neg_mem (sum_mem fun i _ => scaleChain (h i) (hCoeffMem40 i))
 
 theorem exists_ratio_mem_valuationSubring (O : ValuationSubring L) (c : L) (S : Finset L) (h : S.Nonempty) : ∃ ρ ∈ S, ∀ ρ' ∈ S, (c - ρ) / (c - ρ') ∈ O := by
@@ -82,14 +82,14 @@ theorem exists_ratio_mem_valuationSubring (O : ValuationSubring L) (c : L) (S : 
   exact ⟨ρ, m, fun ρ' m' => (O.valuation_le_one_iff _).1 ((map_div₀ _ _ _).trans_le (div_le_one_of_le₀ (l ρ' m') zero_le))⟩
 
 theorem pairModel_property [IsAlgClosed L] [CharZero L] (q : ∀ m : ℕ, (m : L)⁻¹ ∈ O) {K : Type} [Field K] [Algebra K L]
-    (h : ∀ a : K, generatorPencil D (algebraMap K L a) ∈ N) (hc : IsAlgebraic K c) : generatorPencil D c ∈ N := by
+    (h : ∀ a : K, logDerivativeFamily D (algebraMap K L a) ∈ N) (hc : IsAlgebraic K c) : logDerivativeFamily D c ∈ N := by
   have := (algebraMap K L).charZero
   induction hn : (minpoly K c).natDegree using Nat.strong_induction_on generalizing c with | _ n ih => ?_
   classical
   have s := (minpoly.irreducible hc.isIntegral).separable.aeval_derivative_ne_zero (minpoly.aeval K c)
   have d0 : (minpoly K c).derivative ≠ 0 := fun z => s (by rw [z, map_zero])
   obtain ⟨ρ, m, l⟩ := exists_ratio_mem_valuationSubring O c (insert 0 ((minpoly K c).derivative.aroots L).toFinset) (Finset.insert_nonempty _ _)
-  have k1_2 : ∀ a ∈ K⟮ρ⟯, generatorPencil D a ∈ N := fun a b => by
+  have k1_2 : ∀ a ∈ K⟮ρ⟯, logDerivativeFamily D a ∈ N := fun a b => by
     rcases Finset.mem_insert.1 m with rfl | m
     · obtain ⟨a, rfl⟩ := adjoin_zero.le b
       exact h a
@@ -112,7 +112,7 @@ theorem pairModel_property [IsAlgClosed L] [CharZero L] (q : ∀ m : ℕ, (m : L
     exact l _ (Finset.mem_insert_of_mem (Multiset.mem_toFinset.2 (mem_aroots.2 ⟨d0, (ev _ _).symm.trans (de ▸ isRoot_of_mem_roots u)⟩)))
   have hCoeffMem40 := l 0 (Finset.mem_insert_self _ _)
   rw [sub_zero, div_eq_inv_mul] at hCoeffMem40
-  rw [generatorPencil_eq_inv_smul, show coordWeight D c = coordWeight D (c - ρ) + coordWeight D ρ from funext fun i => by simp [coordWeight], smul_add]
+  rw [logDerivativeFamily_eq_inv_smul, show coordWeight D c = coordWeight D (c - ρ) + coordWeight D ρ from funext fun i => by simp [coordWeight], smul_add]
   refine add_mem (scaleChain hShiftedCoeffMem hCoeffMem40) (scaleChain (k1_2 ρ (mem_adjoin_simple_self K ρ)) ?_)
   rw [show c⁻¹ * ρ = c / c - c⁻¹ * (c - ρ) by ring]
   exact sub_mem ((O.valuation_le_one_iff _).1 ((map_div₀ _ _ _).trans_le (div_self_le_one _))) hCoeffMem40
@@ -179,7 +179,7 @@ theorem valuation_pos (h : a ≠ 0) : 0 < 𝐯 O a := zero_lt_iff.2 ((𝐯 O).ne
 theorem valuation_le_comparison (O : ValuationSubring L) (z : h ≠ 0) : 𝐯 O a ≤ 𝐯 O h ↔ a / h ∈ O := by
   rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ (valuation_pos z)]
 variable (D) in
-abbrev hLabel (u : Fin n → L) : L := (Matrix.of (generatorPencil D ∘ u)).det
+abbrev hLabel (u : Fin n → L) : L := (Matrix.of (logDerivativeFamily D ∘ u)).det
 theorem Top.top_of_pow_valuation_le {x : L} (t : Top O x) (a0 : a ≠ 0) {m : ℕ} (l : 𝐯 O a ^ m ≤ 𝐯 O x) : Top O a :=
   ⟨a0, not_le.1 fun q => (l.trans_lt t.2.1).not_ge (one_le_pow₀ q), fun y hyMem => (t.2.2 y hyMem).elim fun j q =>
     ⟨m * j, (pow_mul _ _ _).trans_le ((pow_le_pow_left' l j).trans q)⟩⟩
@@ -267,7 +267,7 @@ theorem Top.exists_power_normalization (t : Top O a) (h0 : h ≠ 0) : ∃ m : �
   exact (not_le.1 fun l => by have := v _ l; omega).le
 variable {E : IntermediateField k L}
 theorem Top.split (t : Top O a) (m : a ∈ E) (H : Finset L) (hH : ∀ h ∈ H, h ∈ E ∧ h ≠ 0) : ∃ (ι : Type) (_ : Fintype ι) (e : ι → L),
-    (∀ j, e j ∈ E ∧ e j ≠ 0 ∧ e j ∈ O) ∧ ∏ j, e j = a ∧ ∀ h ∈ H, generatorPencil D h ∈ span O ((generatorPencil D ∘ e) '' Set.univ) := by
+    (∀ j, e j ∈ E ∧ e j ≠ 0 ∧ e j ∈ O) ∧ ∏ j, e j = a ∧ ∀ h ∈ H, logDerivativeFamily D h ∈ span O ((logDerivativeFamily D ∘ e) '' Set.univ) := by
   classical
   induction H using Finset.induction_on with
   | empty => exact ⟨Unit, inferInstance, fun _ => a, fun _ => ⟨m, t.1, (O.valuation_le_one_iff _).1 t.2.1.le⟩, by simp, by simp⟩
@@ -282,29 +282,29 @@ theorem Top.split (t : Top O a) (m : a ∈ E) (H : Finset L) (hH : ∀ h ∈ H, 
     have z0 := zpow_ne_zero μ (p j).2.1
     have hRhoNe : ρ ≠ 0 := hρ ▸ div_ne_zero h0 z0
     rw [← hρ] at u v
-    have g : ∀ o : Option ι, generatorPencil D (o.elim ρ (update e j (e j / ρ))) ∈ span O ((generatorPencil D ∘ fun o : Option ι =>
+    have g : ∀ o : Option ι, logDerivativeFamily D (o.elim ρ (update e j (e j / ρ))) ∈ span O ((logDerivativeFamily D ∘ fun o : Option ι =>
       o.elim ρ (update e j (e j / ρ))) '' Set.univ) := fun o => subset_span ⟨o, trivial, rfl⟩
     refine ⟨Option ι, inferInstance, fun o => o.elim ρ (update e j (e j / ρ)), Option.forall.2 ⟨⟨hRhoMem, hRhoNe, u⟩,
       (forall_update_iff e fun _ x => x ∈ E ∧ x ≠ 0 ∧ x ∈ O).2 ⟨⟨div_mem (p j).1 hRhoMem, div_ne_zero (p j).2.1 hRhoNe, v⟩, fun i _ => p i⟩⟩, ?_, ?_⟩
     · simp only [Fintype.prod_option, Option.elim]
       rw [prod_update_of_mem (mem_univ j), ← mul_assoc, mul_div_cancel₀ _ hRhoNe, ← q, prod_eq_mul_prod_sdiff_singleton_of_mem (mem_univ j)]
     generalize span O (_ '' (Set.univ : Set (Option ι)) : Set (Fin n → L)) = N at g ⊢
-    have g' : ∀ i, generatorPencil D (e i) ∈ N := fun i => by
+    have g' : ∀ i, logDerivativeFamily D (e i) ∈ N := fun i => by
       have := g (some i)
       by_cases c : i = j
       · rw [c, Option.elim, update_self] at this
-        rw [c, ← mul_div_cancel₀ (e j) hRhoNe, generatorPencil_mul hRhoNe (div_ne_zero (p j).2.1 hRhoNe)]
+        rw [c, ← mul_div_cancel₀ (e j) hRhoNe, logDerivativeFamily_mul hRhoNe (div_ne_zero (p j).2.1 hRhoNe)]
         exact add_mem (g none) this
       · rwa [Option.elim, update_of_ne c] at this
     refine forall_mem_insert _ _ _ |>.2 ⟨?_, fun h m => span_le.2 (Set.image_subset_iff.2 fun i _ => g' i) (r h m)⟩
-    rw [← mul_div_cancel₀ h z0, ← hρ, generatorPencil_mul z0 hRhoNe, logDeriv_zpow2 (p j).2.1]
+    rw [← mul_div_cancel₀ h z0, ← hρ, logDerivativeFamily_mul z0 hRhoNe, logDeriv_zpow2 (p j).2.1]
     exact add_mem (zsmul_mem (g' j) μ) (g none)
 theorem ne_zero_of_logJacobian_ne_zero2 {u : Fin n → L} (z : hLabel D u ≠ 0) (i : Fin n) : u i ≠ 0 := fun e =>
-  z (Matrix.det_eq_zero_of_row_eq_zero i fun a => by simp [generatorPencil, e])
+  z (Matrix.det_eq_zero_of_row_eq_zero i fun a => by simp [logDerivativeFamily, e])
 theorem exists_unit_tuple_of_gradient_det {e : Fin n → L} (p : ∀ i, e i ∈ E ∧ e i ∈ O) (z : (Matrix.of fun i => coordWeight D (e i)).det ≠ 0) :
     ∃ u : Fin n → L, (∀ i, u i ∈ E ∧ 𝐯 O (u i) = 1) ∧ 𝐯 O (Matrix.of fun i => coordWeight D (e i)).det ≤ 𝐯 O (hLabel D u) := by
-  refine hermitianDomain2 (T := {u | u ∈ E ∧ 𝐯 O u = 1}) (generatorPencil D) _ (fun i => ?_) z
-  have k : ∀ u ∈ E, 𝐯 O u = 1 → coordWeight D u ∈ span O (generatorPencil D '' {u | u ∈ E ∧ 𝐯 O u = 1}) := fun u a b => one_smul L (coordWeight D u) ▸
+  refine hermitianDomain2 (T := {u | u ∈ E ∧ 𝐯 O u = 1}) (logDerivativeFamily D) _ (fun i => ?_) z
+  have k : ∀ u ∈ E, 𝐯 O u = 1 → coordWeight D u ∈ span O (logDerivativeFamily D '' {u | u ∈ E ∧ 𝐯 O u = 1}) := fun u a b => one_smul L (coordWeight D u) ▸
     scaleChain (subset_span ⟨u, ⟨a, b⟩, rfl⟩) ((O.valuation_le_one_iff _).1 (by rw [one_mul, b]))
   refine ((O.valuation_le_one_iff _).2 (p i).2).eq_or_lt.elim (k _ (p _).1) fun c => ?_
   convert k _ (add_mem (one_mem E) (p _).1) ((𝐯 O).map_one_add_of_lt c) using 1
@@ -315,8 +315,8 @@ theorem Top.exists_unit_logJacobian_ge (t : Top O a) (m : a ∈ E) {h : Fin n �
   obtain ⟨ι, _, e, p, q, r⟩ := t.split (D := D) m (univ.image h) (forall_mem_image.2 fun i _ => ⟨hE i, ne_zero_of_logJacobian_ne_zero2 z i⟩)
   obtain ⟨j, -, l⟩ := hermitianDomain2 _ _ (fun i => r _ (mem_image_of_mem h (mem_univ i))) z
   have z' := (𝐯 O).ne_zero_iff.1 ((valuation_pos z).trans_le l).ne'
-  have hjInj : Injective j := fun i i' c => by_contra fun d => z' (Matrix.det_zero_of_row_eq d (congrArg (generatorPencil D ∘ e) c))
-  have e1 : (Matrix.of fun i => coordWeight D (e (j i))).det = (∏ i, e (j i)) * (Matrix.of ((generatorPencil D ∘ e) ∘ j)).det :=
+  have hjInj : Injective j := fun i i' c => by_contra fun d => z' (Matrix.det_zero_of_row_eq d (congrArg (logDerivativeFamily D ∘ e) c))
+  have e1 : (Matrix.of fun i => coordWeight D (e (j i))).det = (∏ i, e (j i)) * (Matrix.of ((logDerivativeFamily D ∘ e) ∘ j)).det :=
     ((Matrix.det_mul_column _ _).symm.trans (congrArg Matrix.det (Matrix.ext fun i a => mul_div_cancel₀ _ (p (j i)).2.1))).symm
   obtain ⟨u, s, l'⟩ := exists_unit_tuple_of_gradient_det (fun i => (p (j i)).imp_right And.right) (e1 ▸ mul_ne_zero (prod_ne_zero_iff.2 fun i _ => (p _).2.1) z')
   refine ⟨u, s, le_trans ?_ l'⟩
@@ -376,7 +376,7 @@ theorem exists_unit_logJacobian_bound [CharZero k] [IsAlgClosed L] {y : Fin n �
   obtain ⟨O₁, le, ne, hOOneProp⟩ := t.exists_coarsening_top
   have o₁ := fun c => le (o c)
   obtain ⟨z, z0, lt⟩ := logJacobian_approx_holds j O₁ o₁ ne
-  obtain ⟨h, hE, l1⟩ := hermitianDomain2 (O := O₁) (T := (E : Set L)) (generatorPencil D) (generatorPencil D ∘ z) (fun i => pairModel_property (K := E) (fun m => by simpa using o₁ (m : k)⁻¹)
+  obtain ⟨h, hE, l1⟩ := hermitianDomain2 (O := O₁) (T := (E : Set L)) (logDerivativeFamily D) (logDerivativeFamily D ∘ z) (fun i => pairModel_property (K := E) (fun m => by simpa using o₁ (m : k)⁻¹)
     (fun a => subset_span ⟨a, a.2, rfl⟩) ((tb.isAlgebraic_field.1 (z i)).tower_top_of_subalgebra_le (B := E.toSubalgebra)
       (adjoin_le_iff.2 (Set.range_subset_iff.2 hy)))) z0
   have h0 := (𝐯 O₁).ne_zero_iff.1 ((valuation_pos z0).trans_le l1).ne'

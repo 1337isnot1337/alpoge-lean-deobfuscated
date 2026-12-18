@@ -23,16 +23,16 @@ theorem trace_le_of_scaled_idempotent {κ : Type} [Fintype κ] [DecidableEq κ] 
 
 theorem _root_.TorsionPoints2.P.joint_input_proof : ReducedFormGeneratorBound := by
   intro ι _ _ R N c Q w U hModel l hc hR hW adj ⟨hAux, pr⟩
-  obtain ⟨c₂, hc2Pos, hc₂, h₁⟩ := explicit_inverse_weighted_estimate ι c hc R hModel l hR
+  obtain ⟨c₂, hc2InvLe, hc₂, h₁⟩ := explicit_inverse_weighted_estimate ι c hc R hModel l hR
   have hc₃ : 0 < min c c₂ := lt_min hc hc₂
   have hMinBound : (min c c₂ ^ 2)⁻¹ ≤ E 2 R := real_le_E_succ_of_abs_le (k := 1) hModel
-    (AbsLe.inv_pow2 (AbsLe.mkLabeled (inv_min_le (real_le_E_of_le_base 1 hR) hc2Pos) (by positivity)) Le.discriminant_estimates_le_bound)
+    (AbsLe.inv_pow2 (AbsLe.mkLabeled (inv_min_le (real_le_E_of_le_base 1 hR) hc2InvLe) (by positivity)) Le.discriminant_estimates_le_bound)
   have sq := card_self_prod_le_E_one hModel l
   obtain ⟨_, -, -, h₂⟩ := explicit_inverse_weighted_estimate (ι × ι) _ (by positivity) _ (hModel.E 2) (up sq) hMinBound
-  obtain ⟨C, hCPos, h₅⟩ := explicit_integer_entry_trace_bound (ι × ι) _ (by positivity) _ (hModel.E 2) (up sq) hMinBound
-  rw [E_comp] at hCPos
+  obtain ⟨C, hCLe, h₅⟩ := explicit_integer_entry_trace_bound (ι × ι) _ (by positivity) _ (hModel.E 2) (up sq) hMinBound
+  rw [E_comp] at hCLe
   obtain ⟨F, hF, hFBound⟩ : ∃ F : ℕ, C ≤ F ∧ (card (ι × ι) + 1) * (F * (card (ι × ι) + 1)) + 2 ≤ E 12 R :=
-    ⟨_, hCPos, up (exists_power_series_correction (k := 7) hModel (Le.add (Le.mul (Le.add (Le.pairSub (up sq)) Le.discriminant_estimates_le_bound)
+    ⟨_, hCLe, up (le_E_succ_of_Le (k := 7) hModel (Le.add (Le.mul (Le.add (Le.pairSub (up sq)) Le.discriminant_estimates_le_bound)
       (Le.mul (Le.pairSub le_rfl) (Le.add (Le.pairSub (up sq)) Le.discriminant_estimates_le_bound))) Le.discriminant_estimates_le_bound))⟩
   obtain ⟨pd, hW'⟩ := h₁ _ _ hW
   have hK := ((dominance_closure_properties ι ι _ Q _ hc₃ ((dominance_closure_properties ι ι c Q _ hc hW).1 _ hc₃ (min_le_left _ _))).2 Q⁻¹ _
@@ -43,7 +43,7 @@ theorem _root_.TorsionPoints2.P.joint_input_proof : ReducedFormGeneratorBound :=
   obtain ⟨v, hv⟩ : ∃ v : Matrix (ι × ι) (ι × ι) ℤ, ∀ q p, v q p = y p q.1 q.2 := ⟨of fun q p => _, fun _ _ => rfl⟩
   have key : ∀ a ∈ U, (fun q : ι × ι => (a q.1 q.2 : ℝ)) ᵥ* (kroneckerMap (· * ·) Q Q⁻¹ * intMatrixToReal2 v) =
       (N : ℝ) • (fun q : ι × ι => (a q.1 q.2 : ℝ)) ᵥ* kroneckerMap (· * ·) Q Q⁻¹ := fun a m => by
-    obtain ⟨k, b, hbMem, hkSpec, e⟩ := adj a m
+    obtain ⟨k, b, hkPos, hkSpec, e⟩ := adj a m
     have e' : intMatrixCast4 ℝ b = k • (Q⁻¹ * ((intMatrixCast4 ℝ a)ᵀ * Q)) := by
       rw [← Matrix.mul_smul, ← e, nonsing_inv_mul_cancel_left _ _ pd.det_pos.ne'.isUnit]
     have f : ∀ q, k * ((fun q : ι × ι => (a q.1 q.2 : ℝ)) ᵥ* kroneckerMap (· * ·) Q Q⁻¹) q = b q.2 q.1 := fun q => by
@@ -56,7 +56,7 @@ theorem _root_.TorsionPoints2.P.joint_input_proof : ReducedFormGeneratorBound :=
     ext p
     have := tr p b hkSpec
     rw [sub_mul, trace_sub, sub_eq_zero, Matrix.smul_mul, trace_smul, trace_single_mul, one_smul, nsmul_eq_mul] at this
-    refine mul_left_cancel₀ (Nat.cast_pos.2 hbMem).ne' ?_
+    refine mul_left_cancel₀ (Nat.cast_pos.2 hkPos).ne' ?_
     rw [Pi.smul_apply, smul_eq_mul, mul_left_comm, f, ← Int.cast_natCast N, ← Int.cast_mul, this]
     simp only [vecMul, dotProduct, Finset.mul_sum, ← mul_assoc, f, intMatrixToReal2, map_apply, hv, trace, diag, Matrix.mul_apply,
       Fintype.sum_prod_type, Int.cast_sum, Int.cast_mul]

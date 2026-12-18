@@ -133,17 +133,17 @@ theorem isHomogeneous_of_mul_cancel {j l : ℕ} {a g : T.R} (hg0 : g ≠ 0) (hg 
   · rw [ha, Finset.sum_eq_zero (fun i hi => hCoeffZero i hi (fun h => hl (h ▸ hi)))]
     exact isHomogeneous_zero5 l
 
-theorem invariant_mul4 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (hg : g ∈ T.perm_apply_eq_of_fixes_torsion A) : f * g ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_mul4 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.fixedPoints A) (hg : g ∈ T.fixedPoints A) : f * g ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_mul, hf γ hγ, hg γ hγ]
-theorem invariant_add3 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (hg : g ∈ T.perm_apply_eq_of_fixes_torsion A) : f + g ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_add3 {A : Subgroup T.G} {f g : T.R} (hf : f ∈ T.fixedPoints A) (hg : g ∈ T.fixedPoints A) : f + g ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_add, hf γ hγ, hg γ hγ]
-theorem invariant_neg3 {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) : -f ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_neg3 {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.fixedPoints A) : -f ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_neg, hf γ hγ]
-theorem invariant_one3 {A : Subgroup T.G} : (1 : T.R) ∈ T.perm_apply_eq_of_fixes_torsion A := fun γ _ => map_one _
-theorem invariant_zero3 {A : Subgroup T.G} : (0 : T.R) ∈ T.perm_apply_eq_of_fixes_torsion A := fun γ _ => map_zero _
-theorem invariant_pow3 {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion A) (n : ℕ) : f ^ n ∈ T.perm_apply_eq_of_fixes_torsion A :=
+theorem invariant_one3 {A : Subgroup T.G} : (1 : T.R) ∈ T.fixedPoints A := fun γ _ => map_one _
+theorem invariant_zero3 {A : Subgroup T.G} : (0 : T.R) ∈ T.fixedPoints A := fun γ _ => map_zero _
+theorem invariant_pow3 {A : Subgroup T.G} {f : T.R} (hf : f ∈ T.fixedPoints A) (n : ℕ) : f ^ n ∈ T.fixedPoints A :=
   fun γ hγ => by rw [map_pow, hf γ hγ]
-theorem mem_invariant_bot (f : T.R) : f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun γ hγ => by
+theorem mem_invariant_bot (f : T.R) : f ∈ T.fixedPoints ⊥ := fun γ hγ => by
   rw [Subgroup.mem_bot.1 hγ, map_one, AlgEquiv.one_apply]
 
 variable {A : Subgroup T.G} {x : T.X}
@@ -425,7 +425,7 @@ theorem fieldAction_derivation_invariant2 (m : T.termModel) (I : Fin (T.n + 1) �
 theorem exists_invariant_numerator_derivation (m : T.termModel) (I : Fin (T.n + 1) → m.κ) (t : Fin T.n → T.F) (d : Fin T.n → Derivation ℤ T.F T.F)
     (ht : ∀ b, T.φ (t b) = T.ι (m.z (I b.succ)) / T.ι (m.z (I 0)))
     (hdt : ∀ i b, d i (t b) = if i = b then 1 else 0) (x : T.X) (hx : T.ev x (m.z (I 0) * m.J I) ≠ 0)
-    (i : Fin T.n) (l : m.κ) : ∃ r, r ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧ T.extendedDegree (T.k * (T.n + 1) + 1) r ∧
+    (i : Fin T.n) (l : m.κ) : ∃ r, r ∈ T.fixedPoints m.Γ ∧ T.extendedDegree (T.k * (T.n + 1) + 1) r ∧
       T.φ (d i (coordRatio m (I 0) l)) * T.ι (m.J I) = T.ι r := by
   set u := coordRatio m (I 0) l with hu
   have hEvJNe : T.ev x (m.J I) ≠ 0 := right_ne_zero_of_mul (by rwa [map_mul] at hx)
@@ -459,7 +459,7 @@ theorem exists_invariant_numerator_derivation (m : T.termModel) (I : Fin (T.n + 
           rw [Nat.sub_add_cancel T.kpos]
       _ = _ := by ring
   obtain ⟨integralPreimage, hr0⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint
-  have hInvariantMem : integralPreimage ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := by
+  have hInvariantMem : integralPreimage ∈ T.fixedPoints m.Γ := by
     intro γ hγ
     apply IsFractionRing.injective T.R T.Ω
     rw [← fractionAction_iota2, hr0, map_mul, fractionAction_iota2, m.hJMem5 I γ hγ, ← phi_fieldAction3,
@@ -545,7 +545,7 @@ theorem isHomogeneous_prod {ι : Type} (s : Finset ι) (j : ι → ℕ) (g : ι 
     rw [Finset.sum_insert ha, Finset.prod_insert ha]
     exact isHomogeneous_mul (h a (Finset.mem_insert_self a s)) (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-theorem exists_homogeneous_poly_of_invariant (m : T.termModel) {j : ℕ} {f : T.R} (hf : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) (hfGraded : T.extendedDegree j f) :
+theorem exists_homogeneous_poly_of_invariant (m : T.termModel) {j : ℕ} {f : T.R} (hf : f ∈ T.fixedPoints m.Γ) (hfGraded : T.extendedDegree j f) :
     ∃ P : MvPolynomial m.κ AlgNumbers, P.IsHomogeneous j ∧ MvPolynomial.aeval m.z P = f := by
   obtain ⟨P, hP⟩ : ∃ P : MvPolynomial m.κ AlgNumbers, MvPolynomial.aeval m.z P = f := by
     have h1 : f ∈ (MvPolynomial.aeval (R := AlgNumbers) m.z).range := by
@@ -624,7 +624,7 @@ theorem exists_chart_algebra_containing : jetCombinationExtension := by
   have hZNe : T.ι (m.z (I 0)) ≠ 0 := iota_ne_zero_of_ev_ne_zero2 hEvZNe
   have hIotaJNe : T.ι (m.J I) ≠ 0 := iota_ne_zero_of_ev_ne_zero2 hJx
   have hJDegree := isHomogeneous_jacobian m I t hPhiT (fun h => hJx (by rw [h, map_zero]))
-  have hS' : ∀ f ∈ S, ∃ (j : ℕ) (F G : T.R), F ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧ G ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧ T.extendedDegree j F ∧ T.extendedDegree j G ∧
+  have hS' : ∀ f ∈ S, ∃ (j : ℕ) (F G : T.R), F ∈ T.fixedPoints m.Γ ∧ G ∈ T.fixedPoints m.Γ ∧ T.extendedDegree j F ∧ T.extendedDegree j G ∧
       T.ev x G ≠ 0 ∧ T.φ f * T.ι G = T.ι F := by
     intro f hf
     obtain ⟨z, j, F, hF, G, hG, hFirstAtX, hSecondAtX, hGAtX, he, -⟩ := hS f hf
@@ -636,7 +636,7 @@ theorem exists_chart_algebra_containing : jetCombinationExtension := by
   have hRepresentation8 : ∀ f ∈ S, ∃ P : MvPolynomial m.κ AlgNumbers, P.IsHomogeneous (idx5 f) ∧ MvPolynomial.aeval m.z P = denom9 f :=
     fun f hf => exists_homogeneous_poly_of_invariant m (hGf f hf) (hSecondAtX f hf)
   choose! liftPoly13 hPGHom hPG using hRepresentation8
-  have hr' : ∀ idx27 : Fin T.n × m.κ, ∃ r, r ∈ T.perm_apply_eq_of_fixes_torsion m.Γ ∧ T.extendedDegree (T.k * (T.n + 1) + 1) r ∧
+  have hr' : ∀ idx27 : Fin T.n × m.κ, ∃ r, r ∈ T.fixedPoints m.Γ ∧ T.extendedDegree (T.k * (T.n + 1) + 1) r ∧
       T.φ (d idx27.1 (coordRatio m (I 0) idx27.2)) * T.ι (m.J I) = T.ι r :=
     fun idx27 => exists_invariant_numerator_derivation m I t d hPhiT hdt x hx' idx27.1 idx27.2
   choose rr hRRMem hRRDegree hRREq using hr'
@@ -645,18 +645,18 @@ theorem exists_chart_algebra_containing : jetCombinationExtension := by
   choose chosenPoly hPRHom hPBound using hExistsHomogeneous
   obtain ⟨polyJ, hPJHom, hPJ⟩ := exists_homogeneous_poly_of_invariant m (m.hJMem5 I) hJDegree
   obtain ⟨⟨c', hcDegree, hCEval⟩, -⟩ := (m.periodPoints2 (fun i => T.ev x (m.z i))).1 ⟨x, rfl⟩
-  have hMonomEval : MvPolynomial.aeval m.z (MvPolynomial.monomial c' (1 : AlgNumbers)) = m.degree_le_of_bounded_shear c' := by
+  have hMonomEval : MvPolynomial.aeval m.z (MvPolynomial.monomial c' (1 : AlgNumbers)) = m.generatorMonomial c' := by
     rw [MvPolynomial.aeval_monomial, map_one, one_mul]; rfl
   have hMonomialHom : (MvPolynomial.monomial c' (1 : AlgNumbers)).IsHomogeneous m.e :=
     MvPolynomial.isHomogeneous_monomial _ (m.mapSub.2 c' hcDegree)
   have hXHomog : (MvPolynomial.X (I 0) : MvPolynomial m.κ AlgNumbers).IsHomogeneous 1 := MvPolynomial.isHomogeneous_X _ _
   have hX : MvPolynomial.aeval m.z (MvPolynomial.X (I 0) : MvPolynomial m.κ AlgNumbers) = m.z (I 0) :=
     MvPolynomial.aeval_X _ _
-  have hEvalMonomialNe : T.ev x (m.degree_le_of_bounded_shear c') ≠ 0 := by
-    unfold AuxiliaryBounds.termModel.degree_le_of_bounded_shear
+  have hEvalMonomialNe : T.ev x (m.generatorMonomial c') ≠ 0 := by
+    unfold AuxiliaryBounds.termModel.generatorMonomial
     rw [Finsupp.prod, map_prod]
     exact Finset.prod_ne_zero_iff.2 fun i hi => by rw [map_pow]; exact pow_ne_zero _ (hCEval i hi)
-  have hIotaMonomialNe : T.ι (m.degree_le_of_bounded_shear c') ≠ 0 := iota_ne_zero_of_ev_ne_zero2 hEvalMonomialNe
+  have hIotaMonomialNe : T.ι (m.generatorMonomial c') ≠ 0 := iota_ne_zero_of_ev_ne_zero2 hEvalMonomialNe
   have hDenNe : ∀ f ∈ S, T.ι (denom9 f) ≠ 0 := fun f hf => iota_ne_zero_of_ev_ne_zero2 (hGAtX f hf)
   let Ps : Finset (MvPolynomial m.κ AlgNumbers) := ((S.image ValuationLowerBound2 ∪ S.image liftPoly13) ∪ Finset.univ.image chosenPoly) ∪
     {polyJ, MvPolynomial.monomial c' 1, MvPolynomial.X (I 0)}
@@ -673,16 +673,16 @@ theorem exists_chart_algebra_containing : jetCombinationExtension := by
   have hMonomialMem : MvPolynomial.monomial c' (1 : AlgNumbers) ∈ Ps := Finset.mem_union_right _ (by simp)
   have hXMemPs : (MvPolynomial.X (I 0) : MvPolynomial m.κ AlgNumbers) ∈ Ps := Finset.mem_union_right _ (by simp)
   let u' : T.R := ∏ f ∈ S, denom9 f
-  let u : T.R := m.z (I 0) * m.J I * m.degree_le_of_bounded_shear c' * u'
+  let u : T.R := m.z (I 0) * m.J I * m.generatorMonomial c' * u'
   let e : ℕ := 1 + (T.k * (T.n + 1) + 1) + m.e + ∑ f ∈ S, idx5 f
-  have hMonomialDegree : T.extendedDegree m.e (m.degree_le_of_bounded_shear c') := by rw [← hMonomEval]; exact isHomogeneous_aeval2 m hMonomialHom
+  have hMonomialDegree : T.extendedDegree m.e (m.generatorMonomial c') := by rw [← hMonomEval]; exact isHomogeneous_aeval2 m hMonomialHom
   have hdu : T.extendedDegree e u :=
     isHomogeneous_mul (isHomogeneous_mul (isHomogeneous_mul (m.hOneLeZ2 _) hJDegree) hMonomialDegree) (isHomogeneous_prod S idx5 denom9 hSecondAtX)
   have hEvNe : T.ev x u ≠ 0 := by
     simp only [u, u', map_mul, map_prod]
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero hEvZNe hJx) hEvalMonomialNe) (Finset.prod_ne_zero_iff.2 fun f hf => hGAtX f hf)
   have hIotaUNe : T.ι u ≠ 0 := iota_ne_zero_of_ev_ne_zero2 hEvNe
-  have hIotaUProd : T.ι u = T.ι (m.z (I 0)) * T.ι (m.J I) * T.ι (m.degree_le_of_bounded_shear c') * ∏ f ∈ S, T.ι (denom9 f) := by
+  have hIotaUProd : T.ι u = T.ι (m.z (I 0)) * T.ι (m.J I) * T.ι (m.generatorMonomial c') * ∏ f ∈ S, T.ι (denom9 f) := by
     simp only [u, u', map_mul, map_prod]
   let genSet : Set T.Ω := insert (T.ι (m.z (I 0)) ^ e / T.ι u)
     ((fun q => T.ι (algebraMap AlgNumbers T.R q)) '' (cs : Set AlgNumbers) ∪ Set.range fun i => T.ι (m.z i) / T.ι (m.z (I 0)))
@@ -709,7 +709,7 @@ theorem exists_chart_algebra_containing : jetCombinationExtension := by
   have hGenMemC : T.ι (m.z (I 0)) ^ e / T.ι u ∈ C := Subring.subset_closure (Set.mem_insert _ _)
   have hZQuotMem : T.ι (m.z (I 0)) / T.ι (m.z (I 0)) ^ 1 ∈ C := hfac _ hXMemPs hXHomog hX
   have hJQuotMem : T.ι (m.J I) / T.ι (m.z (I 0)) ^ (T.k * (T.n + 1) + 1) ∈ C := hfac _ hPJMem hPJHom hPJ
-  have hMf : T.ι (m.degree_le_of_bounded_shear c') / T.ι (m.z (I 0)) ^ m.e ∈ C := hfac _ hMonomialMem hMonomialHom hMonomEval
+  have hMf : T.ι (m.generatorMonomial c') / T.ι (m.z (I 0)) ^ m.e ∈ C := hfac _ hMonomialMem hMonomialHom hMonomEval
   have hFDivMem : ∀ f ∈ S, T.ι (denom9 f) / T.ι (m.z (I 0)) ^ (idx5 f) ∈ C := fun f hf =>
     hfac _ (hPGMem f hf) (hPGHom f hf) (hPG f hf)
   have hGDivMem : ∀ f ∈ S, T.ι (numer4 f) / T.ι (m.z (I 0)) ^ (idx5 f) ∈ C := fun f hf =>
@@ -727,7 +727,7 @@ theorem exists_chart_algebra_containing : jetCombinationExtension := by
       Finset.prod_ne_zero_iff.2 fun f' hf' => hDenNe f' (Finset.mem_of_mem_erase hf')
     have key : T.φ f = (T.ι (numer4 f) / T.ι (m.z (I 0)) ^ idx5 f) * (T.ι (m.z (I 0)) ^ e / T.ι u) *
         ((T.ι (m.z (I 0)) / T.ι (m.z (I 0)) ^ 1) * (T.ι (m.J I) / T.ι (m.z (I 0)) ^ (T.k * (T.n + 1) + 1)) *
-          (T.ι (m.degree_le_of_bounded_shear c') / T.ι (m.z (I 0)) ^ m.e) * ∏ f' ∈ S.erase f, (T.ι (denom9 f') / T.ι (m.z (I 0)) ^ idx5 f')) := by
+          (T.ι (m.generatorMonomial c') / T.ι (m.z (I 0)) ^ m.e) * ∏ f' ∈ S.erase f, (T.ι (denom9 f') / T.ι (m.z (I 0)) ^ idx5 f')) := by
       rw [hPhiF, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, hIotaUProd, ← Finset.mul_prod_erase S _ hf]
       have he_eq : e = 1 + (T.k * (T.n + 1) + 1) + m.e + (idx5 f + ∑ f' ∈ S.erase f, idx5 f') := by
         simp only [e]; rw [Finset.add_sum_erase S idx5 hf]
@@ -745,7 +745,7 @@ theorem exists_chart_algebra_containing : jetCombinationExtension := by
       rw [eq_div_iff hIotaJNe]; exact hRREq (i, l)
     have key : T.φ (d i (coordRatio m (I 0) l)) =
         (T.ι (rr (i, l)) / T.ι (m.z (I 0)) ^ (T.k * (T.n + 1) + 1)) * (T.ι (m.z (I 0)) ^ e / T.ι u) *
-        ((T.ι (m.z (I 0)) / T.ι (m.z (I 0)) ^ 1) * (T.ι (m.degree_le_of_bounded_shear c') / T.ι (m.z (I 0)) ^ m.e) *
+        ((T.ι (m.z (I 0)) / T.ι (m.z (I 0)) ^ 1) * (T.ι (m.generatorMonomial c') / T.ι (m.z (I 0)) ^ m.e) *
           ∏ f ∈ S, (T.ι (denom9 f) / T.ι (m.z (I 0)) ^ idx5 f)) := by
       rw [hPhiD, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, hIotaUProd]
       simp only [e]

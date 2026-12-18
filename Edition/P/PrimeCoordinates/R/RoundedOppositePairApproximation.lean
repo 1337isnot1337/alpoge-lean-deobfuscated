@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs rounded approximations to opposite filtration pairs, bounds their rescaled
-distances, and proves compatibility with dimension-preserving maps and group actions
-fixing both filtrations.
+For opposite filtrations and k ≠ 0, RoundedOppositePair gives dist (k⁻¹•c.z) b ≤
+√M.mass2/k + dist b (b.truncate2 k). The source lemma dist_le' proves the opposite
+error is equal. Pushforward preserves cancellation and commutes with the stabilizer.
 -/
 
 module
@@ -18,16 +18,16 @@ namespace AuxiliaryTheory.PrimeCoordinates.OppositeApproximation
 open MetricCone CompleteCATZeroSpace
 variable {K : Type} [Field K] {M N : FiniteRankModel.{0} K} (c : LocalModels.CellDecomposition M)
 
-theorem cancelsOnSteps_pushforward (x : M.F) : Filtration2.CancelsOnSteps c.z c.z' (c.pushforward2.toFiltration3 x) := fun _ => c.isCellSplit_cellClosure _
+theorem cancelsOnSteps_pushforward (x : M.F) : Filtration2.CancelsOnSteps c.z c.z' (c.pushforward2.toFiltration3 x) := fun _ => c.isCellSplit_cellSplit _
 theorem pushforward_eq_self_of_cancels {x : M.F} (h : Filtration2.CancelsOnSteps c.z c.z' x) : c.pushforward2.toFiltration3 x = x :=
-  Filtration2.ext (funext fun a => c.cellClosure_of_isCellSplit (h a))
+  Filtration2.ext (funext fun a => c.cellSplit_of_isCellSplit (h a))
 
 theorem cancelsOnSteps_box_large_smul {x : M.F} {B : ℝ} (hx : Filtration2.SupportedIn x B) {Λ : ℝ≥0} (h₀ : Λ ≠ 0) (hΛ : 2 * B ≤ Λ) :
     Filtration2.CancelsOnSteps c.z c.z' (x ⊞₂ Λ • c.z) := fun s => by
   have pos : (0 : ℝ) < Λ := NNReal.coe_pos.2 (pos_iff_ne_zero.2 h₀)
   obtain ⟨low, high⟩ := box_step_bounds_of_bounded hx (Λ • c.z) s
   rw [Filtration2.smul_step_of_ne_zero h₀] at low high
-  refine isCellSplit_of_comparable_steps c.of_equiv2 fun a => ?_
+  refine isCellSplit_of_comparable_steps c.isOpposite fun a => ?_
   rw [c.int.1 a]
   rcases le_or_gt ⌈a⌉ ⌈(s - B) / Λ⌉ with le | lt
   · rw [c.int.1] at high
@@ -43,26 +43,26 @@ theorem cancelsOnSteps_box_large_smul {x : M.F} {B : ℝ} (hx : Filtration2.Supp
 
 theorem pushforward_box_large_smul_eq {x : M.F} {B : ℝ} (hx : Filtration2.SupportedIn x B) {Λ : ℝ≥0} (h₀ : Λ ≠ 0) (hΛ : 2 * B ≤ Λ) :
     c.pushforward2.toFiltration3 x ⊞₂ Λ • c.z = x ⊞₂ Λ • c.z := by
-  have fix : c.pushforward2.toFiltration3 (Λ • c.z) = Λ • c.z := by rw [c.pushforward2.transfer_smul, pushforward_eq_self_of_cancels c c.of_equiv2.compatible_left]
+  have fix : c.pushforward2.toFiltration3 (Λ • c.z) = Λ • c.z := by rw [c.pushforward2.transfer_smul, pushforward_eq_self_of_cancels c c.isOpposite.compatible_left]
   rw [← pushforward_eq_self_of_cancels c (cancelsOnSteps_box_large_smul c hx h₀ hΛ), c.pushforward2.transfer_add_of_inner_eq, fix]
   rw [fix, inner_smul_right2, inner_smul_right2, c.inner_toFiltration_cell]
 
 theorem map_pushforward_eq_of_bounded (d : FiniteRankModel.DimensionPreservingMap M N) (hd : Filtration2.IsOpposite (d.toFiltration3 c.z) (d.toFiltration3 c.z')) {x : M.F} {B : ℝ≥0}
     (hx : Filtration2.SupportedIn x B) (hip : pairing2 (d.toFiltration3 x) (d.toFiltration3 c.z) = pairing2 x c.z)
     (hk : Filtration2.CancelsOnSteps (d.toFiltration3 c.z) (d.toFiltration3 c.z') (d.toFiltration3 x)) : d.toFiltration3 (c.pushforward2.toFiltration3 x) = d.toFiltration3 x := by
-  obtain ⟨admissibleMultiplicityFamilies, hConstructionProp, -⟩ := map_cancellation_and_gram d hd (cancelsOnSteps_pushforward c x)
+  obtain ⟨hCancelsPushforward, hPairingPushforward, -⟩ := map_cancellation_and_gram d hd (cancelsOnSteps_pushforward c x)
   have box : ∀ (Λ : ℝ≥0) {y}, pairing2 (d.toFiltration3 y) (d.toFiltration3 c.z) = pairing2 y c.z →
       d.toFiltration3 (y ⊞₂ Λ • c.z) = d.toFiltration3 y ⊞₂ Λ • d.toFiltration3 c.z := fun Λ y hy => by
     rw [d.transfer_add_of_inner_eq, d.transfer_smul]
     rw [d.transfer_smul, inner_smul_right2, inner_smul_right2, hy]
-  refine (hd.smul (2 * B + 1)).field_point_ext_of_base_change (hd.compatible_smul_pair admissibleMultiplicityFamilies _) (hd.compatible_smul_pair hk _) ?_
-  rw [← box _ hip, ← box _ hConstructionProp, pushforward_box_large_smul_eq c hx (by positivity) (by push_cast; linarith)]
+  refine (hd.smul (2 * B + 1)).box_right_cancel (hd.compatible_smul_pair hCancelsPushforward _) (hd.compatible_smul_pair hk _) ?_
+  rw [← box _ hip, ← box _ hPairingPushforward, pushforward_box_large_smul_eq c hx (by positivity) (by push_cast; linarith)]
 
 theorem map_pushforward_eq_of_cancels (d : FiniteRankModel.DimensionPreservingMap M N) (hd : Filtration2.IsOpposite (d.toFiltration3 c.z) (d.toFiltration3 c.z')) {x : M.F}
     (hip : pairing2 (d.toFiltration3 x) (d.toFiltration3 c.z) ≤ pairing2 x c.z) (hk : Filtration2.CancelsOnSteps (d.toFiltration3 c.z) (d.toFiltration3 c.z') (d.toFiltration3 x)) :
     d.toFiltration3 (c.pushforward2.toFiltration3 x) = d.toFiltration3 x := by
   have clip : ∀ A : ℝ≥0, d.toFiltration3 (c.pushforward2.toFiltration3 (x.truncate2 A)) = d.toFiltration3 (x.truncate2 A) := fun A => by
-    refine map_pushforward_eq_of_bounded c d hd (Filtration2.truncate_supportedIn x A) ?_ (((truncate_usesStepsOf A x).pushforward2 d).eval_pairing_cancels hd hk)
+    refine map_pushforward_eq_of_bounded c d hd (Filtration2.truncate_supportedIn x A) ?_ (((truncate_usesStepsOf A x).pushforward2 d).cancelsOnSteps hd hk)
     rw [inner_comm, inner_comm (x.truncate2 A)]
     exact (truncate_usesStepsOf A x).inner_toFiltration_cell d (by rwa [inner_comm, inner_comm c.z])
   have lim := Filtration2.tendsto_truncate x
@@ -83,12 +83,12 @@ theorem pushforward_commutes_with_action {G : Type} [Group G] (a : GroupAction2 
 
 structure RoundedOppositePair (b b' : M.F) (k : ℕ) (c : LocalModels.CellDecomposition M) : Prop where
   z : c.z = LocalModels.normalizeTrunc (k * k) ((k : ℝ≥0) • b)
-  eval_pairing_cancels : ∀ x, Filtration2.CancelsOnSteps b b' x → Filtration2.CancelsOnSteps c.z c.z' x
+  cancelsOnSteps_mono : ∀ x, Filtration2.CancelsOnSteps b b' x → Filtration2.CancelsOnSteps c.z c.z' x
 
 theorem exists_roundedOppositePair {b b' : M.F} (h : Filtration2.IsOpposite b b') {k : ℕ} (hk : k ≠ 0) : ∃ c, RoundedOppositePair b b' k c := by
-  obtain ⟨c, -, hz, eval_pairing_cancels⟩ := LocalModels.exists_cellDecomposition h (δ := (k : ℝ≥0)⁻¹) (by positivity) 0 (k * k)
+  obtain ⟨c, -, hz, hInheritsCancels⟩ := LocalModels.exists_cellDecomposition h (δ := (k : ℝ≥0)⁻¹) (by positivity) 0 (k * k)
   rw [inv_inv, Filtration2.translate_zero] at hz
-  exact ⟨c, hz, fun x hx a => eval_pairing_cancels _ (hx a)⟩
+  exact ⟨c, hz, fun x hx a => hInheritsCancels _ (hx a)⟩
 
 theorem map_normalizeTrunc (d : FiniteRankModel.DimensionPreservingMap M N) (R : ℕ) (x : M.F) : d.toFiltration3 (LocalModels.normalizeTrunc R x) = LocalModels.normalizeTrunc R (d.toFiltration3 x) :=
   congrArg (Filtration2.discretize 1 0 one_pos) (Filtration2.map_truncate _ _ _ R x)
@@ -114,42 +114,42 @@ theorem dist_le2 : dist ((k : ℝ≥0)⁻¹ • c.z) b ≤ √M.mass2 / k + dist
 
 omit hk in
 include h in
-theorem admissibleMultiplicityFamilies : Filtration2.CancelsOnSteps b b' c.z ∧ Filtration2.CancelsOnSteps b b' c.z' :=
-  cancelsOnSteps_swap_opposite_pairs h c.of_equiv2 (hc.eval_pairing_cancels b h.compatible_left) (hc.eval_pairing_cancels b' h.compatible_right)
+theorem cancelsOnSteps_pair : Filtration2.CancelsOnSteps b b' c.z ∧ Filtration2.CancelsOnSteps b b' c.z' :=
+  cancelsOnSteps_swap_opposite_pairs h c.isOpposite (hc.cancelsOnSteps_mono b h.compatible_left) (hc.cancelsOnSteps_mono b' h.compatible_right)
 
 omit hk in
 include h in
 theorem dist_le' : dist ((k : ℝ≥0)⁻¹ • c.z') b' = dist ((k : ℝ≥0)⁻¹ • c.z) b :=
-  dist_opposites_eq_of_cancels h (c.of_equiv2.smul _) (h.compatible_smul (hc.admissibleMultiplicityFamilies h).2 _) (c.of_equiv2.compatible_smul_pair (hc.eval_pairing_cancels b h.compatible_left) _)
+  dist_opposites_eq_of_cancels h (c.isOpposite.smul _) (h.compatible_smul (hc.cancelsOnSteps_pair h).2 _) (c.isOpposite.compatible_smul_pair (hc.cancelsOnSteps_mono b h.compatible_left) _)
 
 theorem pushforward2 (d : FiniteRankModel.DimensionPreservingMap M N) (hd : Filtration2.IsOpposite (d.toFiltration3 b) (d.toFiltration3 b')) :
     ∃ e, RoundedOppositePair (d.toFiltration3 b) (d.toFiltration3 b') k e ∧ e.z = d.toFiltration3 c.z ∧ e.z' = d.toFiltration3 c.z' := by
   obtain ⟨e, he⟩ := exists_roundedOppositePair hd hk
   have hz : e.z = d.toFiltration3 c.z := by rw [he.z, hc.z, map_normalizeTrunc, d.transfer_smul]
-  obtain ⟨admissibleMultiplicityFamilies, hip, -⟩ := map_cancellation_and_gram d hd (hc.admissibleMultiplicityFamilies (opposite_of_toFiltration_opposite d hd)).2
+  obtain ⟨hCancelsZPrime, hip, -⟩ := map_cancellation_and_gram d hd (hc.cancelsOnSteps_pair (opposite_of_toFiltration_opposite d hd)).2
   have of_equiv2 : Filtration2.IsOpposite (d.toFiltration3 c.z') (d.toFiltration3 c.z) :=
-    isOpposite_of_eventually_isOpposite d c.of_equiv2.symm ((hc.compatible_z_of_normalize_trunc hk).inner_toFiltration_cell d hip.le).le
-  exact ⟨e, he, hz, (opposite_unique_of_cancelsOnSteps e.of_equiv2 (hz ▸ of_equiv2.symm) (he.eval_pairing_cancels _ admissibleMultiplicityFamilies)).symm⟩
+    isOpposite_toFiltration_of_pairing_le d c.isOpposite.symm ((hc.compatible_z_of_normalize_trunc hk).inner_toFiltration_cell d hip.le).le
+  exact ⟨e, he, hz, (opposite_unique_of_cancelsOnSteps e.isOpposite (hz ▸ of_equiv2.symm) (he.cancelsOnSteps_mono _ hCancelsZPrime)).symm⟩
 
 theorem map_pushforward_eq_of_cancels (d : FiniteRankModel.DimensionPreservingMap M N) (hd : Filtration2.IsOpposite (d.toFiltration3 b) (d.toFiltration3 b')) {x : M.F}
     (hip : pairing2 (d.toFiltration3 x) (d.toFiltration3 b) ≤ pairing2 x b) (hx : Filtration2.CancelsOnSteps (d.toFiltration3 b) (d.toFiltration3 b') (d.toFiltration3 x)) :
     d.toFiltration3 (c.pushforward2.toFiltration3 x) = d.toFiltration3 x := by
   obtain ⟨e, he, hz, hz'⟩ := hc.pushforward2 hk d hd
-  exact OppositeApproximation.map_pushforward_eq_of_cancels c d (hz ▸ hz' ▸ e.of_equiv2) ((hc.compatible_z_of_normalize_trunc hk).inner_toFiltration_cell d hip).le (hz ▸ hz' ▸ he.eval_pairing_cancels _ hx)
+  exact OppositeApproximation.map_pushforward_eq_of_cancels c d (hz ▸ hz' ▸ e.isOpposite) ((hc.compatible_z_of_normalize_trunc hk).inner_toFiltration_cell d hip).le (hz ▸ hz' ▸ he.cancelsOnSteps_mono _ hx)
 
 omit hk in
 include h in
-theorem fix_target_keys {G : Type} [Group G] (a : GroupAction2 G M) (g : G) (hb : a.toFiltration3 g b = b) (hb' : a.toFiltration3 g b' = b') :
+theorem fixes_cell_pair {G : Type} [Group G] (a : GroupAction2 G M) (g : G) (hb : a.toFiltration3 g b = b) (hb' : a.toFiltration3 g b' = b') :
     a.toFiltration3 g c.z = c.z ∧ a.toFiltration3 g c.z' = c.z' := by
   have hz : a.toFiltration3 g c.z = c.z := by
     conv_rhs => rw [hc.z, ← hb]
     rw [hc.z]
     exact congrArg (Filtration2.discretize 1 0 one_pos) ((isoTransfer_truncate _ _ _ _).trans (congrArg _ (isoTransfer_smul _ _ _ _)))
-  have of_equiv2 : Filtration2.IsOpposite (a.toFiltration3 g c.z) (a.toFiltration3 g c.z') := (isoTransfer_equiv _ _).2 c.of_equiv2
-  have admissibleMultiplicityFamilies : Filtration2.CancelsOnSteps (a.toFiltration3 g b) (a.toFiltration3 g b') (a.toFiltration3 g c.z') := (mapFiltration_cancelsOnSteps_iff _ _).2 (hc.admissibleMultiplicityFamilies h).2
+  have of_equiv2 : Filtration2.IsOpposite (a.toFiltration3 g c.z) (a.toFiltration3 g c.z') := (mapFiltration_isOpposite_iff _ _).2 c.isOpposite
+  have hActionCancels : Filtration2.CancelsOnSteps (a.toFiltration3 g b) (a.toFiltration3 g b') (a.toFiltration3 g c.z') := (mapFiltration_cancelsOnSteps_iff _ _).2 (hc.cancelsOnSteps_pair h).2
   rw [hz] at of_equiv2
-  rw [hb, hb'] at admissibleMultiplicityFamilies
-  exact ⟨hz, opposite_unique_of_cancelsOnSteps c.of_equiv2 of_equiv2 (hc.eval_pairing_cancels _ admissibleMultiplicityFamilies)⟩
+  rw [hb, hb'] at hActionCancels
+  exact ⟨hz, opposite_unique_of_cancelsOnSteps c.isOpposite of_equiv2 (hc.cancelsOnSteps_mono _ hActionCancels)⟩
 end RoundedOppositePair
 
 end AuxiliaryTheory.PrimeCoordinates.OppositeApproximation

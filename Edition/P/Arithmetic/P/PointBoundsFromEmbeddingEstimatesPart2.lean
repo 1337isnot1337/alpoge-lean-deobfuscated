@@ -12,7 +12,7 @@ namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
 open ArithmeticCore.V.FourPointHypotheses.GenericSpecialization ArithmeticCore.V.FourPointHypotheses.PolynomialTransfer
 open ArithmeticCore.V.Main7.SubstMap (subst)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt height2)
 open Fintype (card)
 
 namespace LocalNotation
@@ -80,8 +80,8 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
   have hValComp : z₀.val ∘ c₀ = c₀ := funext fun k => by simp [ArithmeticCore.V.RationalPoint2.val, z₀]
   have het := hBound F σ r 𝓛 c₀ x V A hBound27
   obtain ⟨K', _, _, x', z', -, hF, hx', hzSpec, hind, -⟩ := hSizeAux F F 𝓛.γ (σ ⊕ Fin r) z₀ c₀
-    (Finset.univ.map (linear_combination_not_torsion 𝓛)) (jacobianMatrix 𝓛) x (fun k => trivial) (by simp [z₀]) (by rw [hValComp]; exact het)
-  set T := Finset.univ.map (linear_combination_not_torsion 𝓛) with hT
+    (Finset.univ.map (leftIndexEmbedding 𝓛)) (jacobianMatrix 𝓛) x (fun k => trivial) (by simp [z₀]) (by rw [hValComp]; exact het)
+  set T := Finset.univ.map (leftIndexEmbedding 𝓛) with hT
   have hφ : ∀ {y : K'} (h : y ∈ z'.A), z'.φ ⟨y, h⟩ = z'.val y := fun h => by
     simp [ArithmeticCore.V.RationalPoint2.val, h]
   let xA : σ ⊕ Fin r → z'.A := fun l => ⟨x' l, (hx' l).1⟩
@@ -95,9 +95,9 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
       (fun i hi => ?_) het
     rw [← MappedSolutionTransfer.eval_split_eq_aeval_subst2]
     exact hzSpec i hi
-  have hAlgIndep : AlgebraicIndependent F (x' ∘ linear_combination_not_torsion 𝓛) :=
-    hind.comp (fun j => ⟨linear_combination_not_torsion 𝓛 j, Finset.mem_map_of_mem _ (Finset.mem_univ j)⟩)
-      (fun i j h => (linear_combination_not_torsion 𝓛).injective (congrArg Subtype.val h))
+  have hAlgIndep : AlgebraicIndependent F (x' ∘ leftIndexEmbedding 𝓛) :=
+    hind.comp (fun j => ⟨leftIndexEmbedding 𝓛 j, Finset.mem_map_of_mem _ (Finset.mem_univ j)⟩)
+      (fun i j h => (leftIndexEmbedding 𝓛).injective (congrArg Subtype.val h))
   have hJacDeg : ∀ i, Bounded2 g (jacobianMatrix 𝓛 i) := by
     rintro (i | i)
     · exact PolynomialBoundProperties.bounded_rename25 (hsize.2.1 i) _
@@ -107,7 +107,7 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
     simp only [Fintype.card_fin] at this
     omega
   obtain ⟨γ', _, c', j, θ, W, B, A', hParamData, hθ, hFrame, hBb, hAStep, hMon, hgen⟩ := hRepr g 𝓛.s F K' 𝓛.γ (σ ⊕ Fin r) c₀
-    (linear_combination_not_torsion 𝓛) (jacobianMatrix 𝓛) x' (by simpa [Fintype.card_sum] using ha) hsize.1 hJacDeg hRel hAlgIndep
+    (leftIndexEmbedding 𝓛) (jacobianMatrix 𝓛) x' (by simpa [Fintype.card_sum] using ha) hsize.1 hJacDeg hRel hAlgIndep
   obtain ⟨hGenFst, hGenSnd, hB0, hAx⟩ := hgen
   set evalMap := evaluationHom2 (algebraMap F K' ∘ c') x' θ with hThetaAux9
   have hHeightPos : 1 ≤ height2 c₀ := by
@@ -121,7 +121,7 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
     have : (1 : ℝ) ≤ G g := by exact_mod_cast hGLower
     nlinarith
   obtain ⟨δ, _, d, W₁, embeddingData, hδ, hDeltaSpec8, hd, hWOneRelation, hWOneRel, hEmbed⟩ := exists_embedding_data a G hG hGrowth2 hFH F K' γ' 𝓛.s (G g) c'
-    (x' ∘ linear_combination_not_torsion 𝓛) evalMap W (G g * height2 c₀) hsa hParamData.2.1 hMon hFrame hH hc' hAlgIndep hGenFst hGenSnd
+    (x' ∘ leftIndexEmbedding 𝓛) evalMap W (G g * height2 c₀) hsa hParamData.2.1 hMon hFrame hH hc' hAlgIndep hGenFst hGenSnd
   set c'' : γ' ⊕ δ → F := Sum.elim c' d with hRep13
   set B₁ := B.map (rename (Sum.map Sum.inl id) : MvPolynomial (γ' ⊕ Fin 𝓛.s) ℤ →ₐ[ℤ] _).toRingHom with hB₁
   set A₁ := fun l => (A' l).map (rename (Sum.map Sum.inl id) :
@@ -129,37 +129,37 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
   set θ₁ : MvPolynomial ((γ' ⊕ δ) ⊕ (σ ⊕ Fin r)) ℤ := rename (Sum.map Sum.inl id) θ with hθ₁
   have hThetaEval7 : evaluationHom2 (algebraMap F K' ∘ c'') x' θ₁ = evalMap := by
     rw [hθ₁, eval_split_rename_inl]; rfl
-  have hDenEvalNeZero : evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap B₁ ≠ 0 := by
+  have hDenEvalNeZero : evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap B₁ ≠ 0 := by
     rw [hB₁, eval_univariate_map_rename_inl]; exact hB0
-  have hScaledCoords : ∀ l, evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap B₁ * x' l =
-      evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap (A₁ l) := fun l => by
+  have hScaledCoords : ∀ l, evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap B₁ * x' l =
+      evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap (A₁ l) := fun l => by
     rw [hB₁, hA₁, eval_univariate_map_rename_inl, eval_univariate_map_rename_inl]; exact hAx l
   set ϑ : F := evaluationHom2 c'' x θ₁ with hTheta13
   let combinedOffset : γ' ⊕ δ → z'.A := fun k => algMapA (c'' k)
   let evalTheta : z'.A := evaluationHom2 combinedOffset xA θ₁
-  have hsub : ∀ P, ((evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalTheta P : z'.A) : K') =
-      evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap P := fun P => by
-    have h1 := map_evalCoeffPoly5 z'.A.subtype combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalTheta P
+  have hsub : ∀ P, ((evalCoeffPoly combinedOffset (xA ∘ leftIndexEmbedding 𝓛) evalTheta P : z'.A) : K') =
+      evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap P := fun P => by
+    have h1 := map_evalCoeffPoly5 z'.A.subtype combinedOffset (xA ∘ leftIndexEmbedding 𝓛) evalTheta P
     have h2 := map_evalParamsVars4 z'.A.subtype combinedOffset xA θ₁
     simp only [Subring.coe_subtype] at h1 h2
     rw [h1, h2, ← hThetaEval7]; rfl
   have hPhiComp : z'.φ ∘ combinedOffset = c'' := funext fun k => hPhiEmb _
   have hxφ : z'.φ ∘ xA = x := funext hxA
-  have hspec : ∀ P, z'.φ (evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalTheta P) = evalCoeffPoly c'' t ϑ P := fun P => by
+  have hspec : ∀ P, z'.φ (evalCoeffPoly combinedOffset (xA ∘ leftIndexEmbedding 𝓛) evalTheta P) = evalCoeffPoly c'' t ϑ P := fun P => by
     rw [map_evalCoeffPoly5, map_evalParamsVars4, hPhiComp, ← Function.comp_assoc, hxφ]; rfl
-  have hEvalImp : ∀ P, evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap P = 0 → evalCoeffPoly c'' t ϑ P = 0 := by
+  have hEvalImp : ∀ P, evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap P = 0 → evalCoeffPoly c'' t ϑ P = 0 := by
     intro P h
-    have : evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalTheta P = 0 := Subtype.ext (by rw [hsub]; exact h)
+    have : evalCoeffPoly combinedOffset (xA ∘ leftIndexEmbedding 𝓛) evalTheta P = 0 := Subtype.ext (by rw [hsub]; exact h)
     rw [← hspec, this, map_zero]
   have hRelation : ∀ l, evalCoeffPoly c'' t ϑ B₁ * x l = evalCoeffPoly c'' t ϑ (A₁ l) := fun l => by
-    have : evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalTheta B₁ * xA l = evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalTheta (A₁ l) :=
+    have : evalCoeffPoly combinedOffset (xA ∘ leftIndexEmbedding 𝓛) evalTheta B₁ * xA l = evalCoeffPoly combinedOffset (xA ∘ leftIndexEmbedding 𝓛) evalTheta (A₁ l) :=
       Subtype.ext (by push_cast; rw [hsub, hsub]; exact hScaledCoords l)
     have := congrArg z'.φ this
     rwa [map_mul, hspec, hspec, hxA] at this
   have hWOneZero : evalCoeffPoly c'' t ϑ W₁ = 0 := hEvalImp W₁ hWOneRelation
-  have hEvalCoe : ∀ q, ((evaluationHom2 combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) q : z'.A) : K') = evaluationHom2 (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) q :=
+  have hEvalCoe : ∀ q, ((evaluationHom2 combinedOffset (xA ∘ leftIndexEmbedding 𝓛) q : z'.A) : K') = evaluationHom2 (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) q :=
     fun q => by rw [← Subring.coe_subtype, map_evalParamsVars4]; rfl
-  have hPhiEval : ∀ q, z'.φ (evaluationHom2 combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) q) = evaluationHom2 c'' t q := fun q => by
+  have hPhiEval : ∀ q, z'.φ (evaluationHom2 combinedOffset (xA ∘ leftIndexEmbedding 𝓛) q) = evaluationHom2 c'' t q := fun q => by
     rw [map_evalParamsVars4, hPhiComp, ← Function.comp_assoc, hxφ]; rfl
   have h12 : G g ≤ G (G g) := iterate_growth_mono hG g (i := 1) (j := 2) (by norm_num)
   have h23 : (G (G g) + 2) ^ 2 ≤ G^[3] g := iterate_add_two_sq_le_next hG g 2
@@ -189,17 +189,17 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
     nlinarith [mul_le_mul_of_nonneg_right hcard h0]
   have hGNineLe : G^[9] g ≤ G' g := hOcticSplit.2 g
   have hGSevenLeNine : G^[7] g ≤ G^[9] g := iterate_growth_mono hG g (by norm_num)
-  have hrel : ∀ b, UnivariateCoefficientBound (2 * G (G g)) b → evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap b ≠ 0 →
+  have hrel : ∀ b, UnivariateCoefficientBound (2 * G (G g)) b → evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap b ≠ 0 →
       evalCoeffPoly c'' t ϑ b = 0 → HasBoundedRelation (G' g) (G' g * height2 c₀) t := by
     intro b hb' hbBound hz
     obtain ⟨q, b'', hqb, -, hqSpec, hDecomp⟩ := hInv (2 * G (G g)) K' (γ' ⊕ δ) (Fin 𝓛.s) _ _ evalMap W₁ b embeddingData
       (univariate_coefficient_bound_mono hDeltaSpec8 (by omega)) hb' hWOneRelation hWOneRel hbBound
     have hqt : evaluationHom2 c'' t q = 0 := by
-      have e1 : evaluationHom2 combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) q = evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalTheta b'' * evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalTheta b :=
+      have e1 : evaluationHom2 combinedOffset (xA ∘ leftIndexEmbedding 𝓛) q = evalCoeffPoly combinedOffset (xA ∘ leftIndexEmbedding 𝓛) evalTheta b'' * evalCoeffPoly combinedOffset (xA ∘ leftIndexEmbedding 𝓛) evalTheta b :=
         Subtype.ext (by push_cast; rw [hEvalCoe, hsub, hsub]; exact hDecomp)
       have e2 := congrArg z'.φ e1
       rwa [map_mul, hspec, hspec, hz, mul_zero, hPhiEval] at e2
-    have hR := hRatio G hGrowth2 F (γ' ⊕ δ) K' 𝓛.s _ c'' (x' ∘ linear_combination_not_torsion 𝓛) q t hqb hqSpec hqt
+    have hR := hRatio G hGrowth2 F (γ' ⊕ δ) K' 𝓛.s _ c'' (x' ∘ leftIndexEmbedding 𝓛) q t hqb hqSpec hqt
     have hGFourBound : G (2 * G (G g)) ≤ G^[4] g := hG.1 h2n
     have hGFiveBound : G (G (2 * G (G g))) ≤ G^[5] g := hG.1 hGFourBound
     have hGMulLeSix : G^[3] g * G^[5] g ≤ G^[6] g := mul_iterates_le_iterate_succ hG g (by norm_num) (by norm_num)
@@ -230,7 +230,7 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
   have hRhoDeg : ∀ i, Bounded2 g (ρ i) := fun i => bounded_of_rename_injective Sum.inr_injective (hρ i ▸ hsize.2.2 i)
   have hreg : ScaledEmbedding.Regular2 ⟨W₁, B₁, A₁, embeddingData⟩ c'' t ϑ := ⟨hWOneZero, hEvalNeZero28, fun l => by rw [hReconstruct]; exact hBound27.ne_zero l⟩
   have hRhoZero : ∀ i, aeval x' (ρ i) = 0 := fun i => by
-    have := hzSpec (.inr i) (by simp [hT, linear_combination_not_torsion])
+    have := hzSpec (.inr i) (by simp [hT, leftIndexEmbedding])
     simpa [jacobianMatrix, hρ i, aeval_rename] using this
   have h1 : G g ≤ G^[3] g := iterate_growth_mono hG g (i := 1) (j := 3) (by norm_num)
   have hEmbeddingSize : ScaledEmbedding.Size2 ⟨W₁, B₁, A₁, embeddingData⟩ ρ (G^[3] g) :=
@@ -248,8 +248,8 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
     intro S _ _ t' θ' hTheta hTRel
     let A₂ : (γ' ⊕ δ) ⊕ (σ ⊕ Fin r) → Polynomial (MvPolynomial ((γ' ⊕ δ) ⊕ Fin 𝓛.s) ℤ) :=
       Sum.elim (fun k => B₁ * Polynomial.C (X (.inl k))) A₁
-    have hRatioEq : (fun l => evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap (A₂ l) /
-        evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap B₁) = Sum.elim (algebraMap F K' ∘ c'') x' := by
+    have hRatioEq : (fun l => evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap (A₂ l) /
+        evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap B₁) = Sum.elim (algebraMap F K' ∘ c'') x' := by
       funext l
       rcases l with k | l
       · simp only [A₂, Sum.elim_inl, evalCoeffPoly, Polynomial.eval₂_mul, Polynomial.eval₂_C] at hDenEvalNeZero ⊢
@@ -266,7 +266,7 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
         rw [mul_comm (Polynomial.eval₂ _ _ B₁), mul_assoc, hWitness, mul_one]; simp [evaluationHom2]
       · rfl
     refine ⟨fun i => ?_, fun i => ?_⟩
-    · by_cases hi : i ∈ Set.range (linear_combination_not_torsion 𝓛)
+    · by_cases hi : i ∈ Set.range (leftIndexEmbedding 𝓛)
       · exact Or.inr hi
       left
       have hNotMem : i ∉ T := by
@@ -279,18 +279,18 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
           · simp [c'', ← hParamData.1]
           · rfl
         rw [heq]; exact hzSpec i hNotMem
-      have hgen : evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap
+      have hgen : evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap
           (homogeneousSubstitution2 B₁ A₂ (rename (Sum.map (Sum.inl ∘ j) id) (jacobianMatrix 𝓛 i))) = 0 := by
         rw [eval_homogenized_comp _ _ _ _ _ _ hDenEvalNeZero, hRatioEq, hAevalZero, mul_zero]
-      have h := hMapMem F (γ' ⊕ δ) (Fin 𝓛.s) K' S c'' (x' ∘ linear_combination_not_torsion 𝓛) evalMap W₁ _ hAlgIndep embeddingData hWOneRel hWOneRelation hgen t' θ' hTheta
+      have h := hMapMem F (γ' ⊕ δ) (Fin 𝓛.s) K' S c'' (x' ∘ leftIndexEmbedding 𝓛) evalMap W₁ _ hAlgIndep embeddingData hWOneRel hWOneRelation hgen t' θ' hTheta
       rw [eval_cleared_substitution2 _ _ _ _ _ _ hTRel, hScaledEq] at h
       exact (hTRel.pow _).mul_right_eq_zero.1 h
-    · have hgen : evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ linear_combination_not_torsion 𝓛) evalMap
-          (A₁ (linear_combination_not_torsion 𝓛 i) - B₁ * Polynomial.C (X (.inr i))) = 0 := by
-        have := hScaledCoords (linear_combination_not_torsion 𝓛 i)
+    · have hgen : evalCoeffPoly (algebraMap F K' ∘ c'') (x' ∘ leftIndexEmbedding 𝓛) evalMap
+          (A₁ (leftIndexEmbedding 𝓛 i) - B₁ * Polynomial.C (X (.inr i))) = 0 := by
+        have := hScaledCoords (leftIndexEmbedding 𝓛 i)
         simp only [evalCoeffPoly, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_C] at this ⊢
         rw [← this]; simp [evaluationHom2]
-      have h := hMapMem F (γ' ⊕ δ) (Fin 𝓛.s) K' S c'' (x' ∘ linear_combination_not_torsion 𝓛) evalMap W₁ _ hAlgIndep embeddingData hWOneRel hWOneRelation hgen t' θ' hTheta
+      have h := hMapMem F (γ' ⊕ δ) (Fin 𝓛.s) K' S c'' (x' ∘ leftIndexEmbedding 𝓛) evalMap W₁ _ hAlgIndep embeddingData hWOneRel hWOneRelation hgen t' θ' hTheta
       simp only [evalCoeffPoly, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_C] at h
       have hWitness := Ring.mul_inverse_cancel _ hTRel
       simp only [evalCoeffPoly] at hWitness ⊢
@@ -302,7 +302,7 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
       have : (1 : ℝ) ≤ G^[5] g := by exact_mod_cast hGLower.trans (iterate_growth_mono hG g (i := 1) (j := 5) (by norm_num))
       nlinarith
     rcases hEmbeddingStep hMapMem a G hG (hGrowthInput hMapMem a G hG hInv hGrowth2) F (γ' ⊕ δ) σ 𝓛.s r (G^[3] g) ⟨W₁, B₁, A₁, embeddingData⟩ ρ c'' t ϑ
-        (G^[5] g * height2 c₀) K' (x' ∘ linear_combination_not_torsion 𝓛) evalMap ha hEmbeddingSize hHeightProd hHeightLe hreg hAlgIndep hWOneRelation hEmbed E z t₀ hE h hz hzProp
+        (G^[5] g * height2 c₀) K' (x' ∘ leftIndexEmbedding 𝓛) evalMap ha hEmbeddingSize hHeightProd hHeightLe hreg hAlgIndep hWOneRelation hEmbed E z t₀ hE h hz hzProp
         hzAux with hR | hR
     · left
       have h7 : G^[4] (G^[3] g) = G^[7] g := (Function.iterate_add_apply G 4 3 g).symm

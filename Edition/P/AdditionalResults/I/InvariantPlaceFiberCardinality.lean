@@ -10,7 +10,7 @@ import P.AdditionalResults.D.DynamicalHeightAndTorsionBounds
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial TwoEmbeddingInterpolation
+open ArithmeticBackground MvPolynomial TwoEmbeddingInterpolation
 noncomputable section
 variable {K : Type} [Field K] [NumberField K]
 
@@ -57,7 +57,7 @@ theorem exists_minimal_pole_element (P : CoordinateFamily k 2) (O : IndexSet k P
   (exists_prime_valuation_of_not_integral P (Finset.notMem_singleton.1 h)).imp fun _ e => e.1
 theorem exists_regular_with_pole_order (P : CoordinateFamily k 2) (O : IndexSet k P.Φ) (l : ℕ) (h : 1 - (l : ℤ) < ratIndicator k P.Φ) : ∃ a, weightedSimplex O a ∧ O.ord2 a = -l :=
   let ⟨_, hx⟩ := exists_minimal_pole_element P O
-  by_contra fun n => (importedHeightGapProof hx fun a _ r e => n ⟨a, r, e⟩).not_gt h
+  by_contra fun n => (ratIndicator_le_one_sub hx fun a _ r e => n ⟨a, r, e⟩).not_gt h
 def NoSimplePole (P : CoordinateFamily k 2) : Prop := ∀ (O : IndexSet k P.Φ) a, weightedSimplex O a → O.ord2 a ≠ -1
 theorem ratIndicator_eq_two_of_not {P : CoordinateFamily k 2} (h : ¬ NoSimplePole P) : ratIndicator k P.Φ = 2 := by
   by_contra n
@@ -102,7 +102,7 @@ theorem eq_smul_of_valuations_eq {Φ : Type} [Field Φ] [Algebra k Φ] [OneVaria
   exact ⟨c, fun s => div_ne_zero a0 base_specialization (by rw [e, s, map_zero]), by rw [← e, div_mul_cancel₀ _ base_specialization]⟩
 end
 
-variable {P P' : CoordinateFamily (PrimeFieldClosure K) 2} {f : E291425.HomogeneousSelfMap (PrimeFieldClosure K) 2}
+variable {P P' : CoordinateFamily (PrimeFieldClosure K) 2} {f : ArithmeticBackground.HomogeneousSelfMap (PrimeFieldClosure K) 2}
 theorem Invariant2.reg2 {O : IndexSet (PrimeFieldClosure K) P.Φ} (hO : Invariant2 P O) {σ : PrimeFieldClosure K ≃ₐ[K] PrimeFieldClosure K} {τ : P.Φ →+* P.Φ} (t : AuxiliaryBounds P σ τ) {y : P.Φ}
     (h : weightedSimplex O y) : weightedSimplex O (τ y) := fun v hWitness => h (t.bracket2 v) fun e => hWitness (IndexSet.eq_of_regular_imp_regular fun u hu => by
   obtain ⟨u, rfl⟩ := t.surjective4 u
@@ -288,7 +288,7 @@ theorem card_invariant_fiber_le_of_not_reduced {B : ℕ} (pp : PreperiodicCountB
     obtain ⟨τ, t⟩ := d σ
     have t0 := (map_ne_zero τ').2 u0
     have a : ∀ v, v ≠ v₀ → v ≠ v₁ → v.ord2 (τ' u) = 0 := fun v a b => by
-      obtain ⟨s, hs⟩ := t.surjective4 (upper_companion o.φ v).exists_uniform_multiplier_of_lifts
+      obtain ⟨s, hs⟩ := t.surjective4 (upper_companion o.φ v).uniformizer
       have s1 : v.ord2 (τ' (o.φ s)) = _ := order_map o.φ (t'.bracket2 v) s
       rw [map_phi_comm hf o t' t, hs, order_map, un v a b, IndexSet.ord_uniformizer] at s1
       have s2 : ramificationBound o.φ (t'.bracket2 v) = 1 := by

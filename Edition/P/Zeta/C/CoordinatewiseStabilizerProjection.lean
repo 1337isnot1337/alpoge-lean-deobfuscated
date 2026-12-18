@@ -1,7 +1,13 @@
 /- Reading edition
-Uses independence of nondegenerate coordinate pairs to show that stabilizer projection
-distributes over box sums of centered points fixed by their respective coordinate
-stabilizers.
+Stabilizer projection distributes over the cone sum of centered points. Each point `y α` has
+mean zero and is invariant under the coordinate pair `(X α, U α)`. The pair family satisfies
+`Uniform2`. The conclusion identifies the projection of the full cone sum under `X` with the
+cone sum of the coordinate projections. A private lemma gives independence of one coordinate
+from the restriction to a finset not containing it, under the same uniformity hypothesis.
+
+Warning: `nondegenerate_family_iff` characterizes `Uniform2` uniformity and mutual
+independence. The hypothesis here is uniformity, not a nondegeneracy condition stated in the
+module.
 -/
 
 module
@@ -30,12 +36,12 @@ variable {w : ZeroEstimates.Setup2} {σ : Type} [Fintype σ] [DecidableEq σ] {�
 
 private theorem indep_coord_restrict_of_not_mem {Θ : σ → Type} [∀ α, Fintype (Θ α)] {V : SampleDomain → ∀ α, Θ α} (hV : Uniform2 V) {b : σ}
     {s : Finset σ} (hb : b ∉ s) : Indep (fun ω => V ω b) (fun ω (β : s) => V ω β) := by
-  obtain ⟨g, I, hd, hgSpec⟩ := mutuallyIndep.exists_injective_variable_code ((nondegenerate_family_iff (E := fun α ω => V ω α)).1 hV).2
-  have h1 : DependsOn (rename2 g (fun ω => V ω b)) (I b : Set CoordSlot) := hgSpec b
+  obtain ⟨g, I, hd, hDependsOn⟩ := mutuallyIndep.exists_injective_variable_code ((nondegenerate_family_iff (E := fun α ω => V ω α)).1 hV).2
+  have h1 : DependsOn (rename2 g (fun ω => V ω b)) (I b : Set CoordSlot) := hDependsOn b
   have h2 : DependsOn (rename2 g (fun ω (β : s) => V ω β)) ((s.biUnion I : Finset CoordSlot) : Set CoordSlot) := by
     intro ω ω' h
     funext β
-    exact hgSpec β fun n hn => h n (by simp only [Finset.coe_biUnion, Set.mem_iUnion]; exact ⟨β, β.2, hn⟩)
+    exact hDependsOn β fun n hn => h n (by simp only [Finset.coe_biUnion, Set.mem_iUnion]; exact ⟨β, β.2, hn⟩)
   have hdisj : Disjoint (I b) (s.biUnion I) := by
     rw [Finset.disjoint_biUnion_right]
     intro β hβ
@@ -47,11 +53,11 @@ private theorem stabilizer_proj_zero {Θ : Type} (Z : SampleDomain → Θ) : sta
   EquivariantIndependence.proj_eq_of_gram_bounds (stabilizer_fixed_closed_subcone Z).1 (stabilizer_fixed_closed_subcone Z).2 (stabilizer_fixed_closed_subcone Z).1.zero (fun v _ => le_rfl) (inner_self _).ge
 
 theorem stabilizer_proj_box_sum (y : σ → w.A.M.F) (X : SampleDomain → ∀ α, Γ α) (U : SampleDomain → ∀ α, Φ α)
-    (hPairNondeg16 : Uniform2 fun ω α => (X ω α, U ω α))
+    (hPairUniform : Uniform2 fun ω α => (X ω α, U ω α))
     (hy : ∀ α, (y α).mean2 = 0 ∧ Invariant2 (fun ω => (X ω α, U ω α)) (y α)) :
     stabilizerProj X (coneSum Finset.univ y) = coneSum Finset.univ fun α => stabilizerProj (fun ω => X ω α) (y α) := by
   classical
-  have hV := (nondegenerate_family_iff (E := fun α ω => (X ω α, U ω α))).1 hPairNondeg16
+  have hV := (nondegenerate_family_iff (E := fun α ω => (X ω α, U ω α))).1 hPairUniform
   set z : σ → w.A.M.F := fun α => stabilizerProj (fun ω => X ω α) (y α) with hz
   have hfst : ∀ α, determinedBy (fun ω => X ω α) (fun ω => (X ω α, U ω α)) := fun α ω ω' e => congrArg Prod.fst e
   have hYPolarFixed : ∀ α, InFixedPolar (y α) ∧ Invariant2 (fun ω => (X ω α, U ω α)) (y α) := fun α =>
@@ -83,7 +89,7 @@ theorem stabilizer_proj_box_sum (y : σ → w.A.M.F) (X : SampleDomain → ∀ �
             exact congrFun e ⟨β, Finset.mem_insert_of_mem β.2⟩
       rw [hc]
       have hind : Indep (fun ω => (X ω b, U ω b)) (fun ω (β : s) => (X ω β, U ω β)) :=
-        indep_coord_restrict_of_not_mem hPairNondeg16 hb
+        indep_coord_restrict_of_not_mem hPairUniform hb
       have hfix : Invariant2 (fun ω (β : s) => (X ω β, U ω β)) (coneSum s y) := by
         intro g hg
         rw [smul_finset_box_sum]

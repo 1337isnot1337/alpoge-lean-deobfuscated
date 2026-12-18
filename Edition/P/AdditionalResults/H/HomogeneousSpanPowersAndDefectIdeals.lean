@@ -9,7 +9,7 @@ import P.AdditionalResults.E.EffectiveAlgebraBoundsViaAckermann
 set_option autoImplicit false
 
 namespace ValuationHeights3.HeightGapAssembly
-open MvPolynomial IntermediateField BoundContext BoundContext.Generation2 E291425 DerivationHeights DerivationHeights.MinpolyAux SupplementaryConsequences Pointwise
+open MvPolynomial IntermediateField BoundContext BoundContext.Generation2 ArithmeticBackground DerivationHeights DerivationHeights.MinpolyAux SupplementaryConsequences Pointwise
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 section
@@ -43,7 +43,7 @@ theorem top_iff_adjoin_eq_top : Top k x ↔ adjoin k (Set.range x) = ⊤ := by
 theorem hundred_le_lam (U : Submodule k L) (φ : L →ₗ[k] L) (δ : ℕ) : ∃ V ≤ U, V.map φ ≤ V ^ δ ∧ ∀ W ≤ U, W.map φ ≤ W ^ δ → W ≤ V :=
   ⟨sSup {W | W ≤ U ∧ W.map φ ≤ W ^ δ}, sSup_le fun _ h => h.1, Submodule.map_le_iff_le_comap.2 (sSup_le fun _ h =>
     Submodule.map_le_iff_le_comap.1 (h.2.trans (pow_le_pow_left' (le_sSup h) δ))), fun _ a b => le_sSup ⟨a, b⟩⟩
-theorem eventual_base_mem {Y : Set (ι → k)} (V : Submodule k L) [Module.Finite k V] (hWitness : ∀ p ∈ Y, ∀ b ∈ V, ∃ c, (b, c) ∈ consistentBlockSum x p)
+theorem exists_basis_repr_mem {Y : Set (ι → k)} (V : Submodule k L) [Module.Finite k V] (hWitness : ∀ p ∈ Y, ∀ b ∈ V, ∃ c, (b, c) ∈ consistentBlockSum x p)
     (hd : ∀ b ∈ V, b ≠ 0 → ∃ p ∈ Y, ∀ c, (b, c) ∈ consistentBlockSum x p → c ≠ 0) : ∃ (n : ℕ) (w : Module.Basis (Fin n) k V) (p : Fin n → ι → k),
     ∀ i, p i ∈ Y ∧ ∀ b : V, ((b : L), w.repr b i) ∈ consistentBlockSum x (p i) := by
   let S : Set (V →ₗ[k] k) := {f | ∃ p ∈ Y, ∀ b : V, ((b : L), f b) ∈ consistentBlockSum x p}
@@ -128,9 +128,9 @@ theorem exists_bounded_spanning_subfamily {L ι κ : Type} [Field L] [Algebra Qb
 
 variable {M κ δ k G : ℕ} {D : depth4 M κ δ} (ok : D.withinBounds k G)
 include ok
-theorem den {H : hFLe3 M Qbar} {e : ℕ} (h : H.IsHomogeneous e) (l : e ≤ G) (z : ∀ p ∈ D.P G, aeval p H = 0) : H ∈ D.I := by_contra fun n =>
+theorem den {H : FinSuccPolynomial M Qbar} {e : ℕ} (h : H.IsHomogeneous e) (l : e ≤ G) (z : ∀ p ∈ D.P G, aeval p H = 0) : H ∈ D.I := by_contra fun n =>
   let ⟨p, a, b⟩ := ok.dense H ⟨n, e, l, h⟩; b (z p a)
-theorem map_automorphism_mem_ideal (l : k ≤ G) (τ : Qbar ≃+* Qbar) {P : hFLe3 M Qbar} (hP : P ∈ D.I) : MvPolynomial.map τ.toRingHom P ∈ D.I := by
+theorem map_automorphism_mem_ideal (l : k ≤ G) (τ : Qbar ≃+* Qbar) {P : FinSuccPolynomial M Qbar} (hP : P ∈ D.I) : MvPolynomial.map τ.toRingHom P ∈ D.I := by
   haveI := D.prime
   rw [← IsPrime.vanishingIdeal_zeroLocus (K := Qbar) D.I, mem_vanishingIdeal_iff]
   intro v hWitness

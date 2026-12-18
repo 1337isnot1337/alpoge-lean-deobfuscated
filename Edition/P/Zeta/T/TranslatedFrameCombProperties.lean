@@ -37,7 +37,7 @@ theorem sum_range_ite_sub_succ (f : ℕ → ℝ) (i : ℕ) : ∀ n, i ≤ n →
       rw [Finset.sum_eq_zero fun j hj => if_neg (by simp only [Finset.mem_range] at hj; omega)]
       ring
 
-theorem left_independent_input_proof {n j k : ℕ} (hj : j < n) (hk : k < n) :
+theorem min_add_one_eq_sum_ite {n j k : ℕ} (hj : j < n) (hk : k < n) :
     ((min j k : ℕ) : ℝ) + 1 = ∑ i ∈ Finset.range n, if i ≤ j then (if i ≤ k then (1 : ℝ) else 0) else 0 := by
   have e : ∀ i, (if i ≤ j then (if i ≤ k then (1 : ℝ) else 0) else 0) = if i ≤ min j k then 1 else 0 := by
     intro i
@@ -59,7 +59,7 @@ theorem abel (n : ℕ) (f g : ℕ → ℝ) (hFLe6 : f n = 0) (hgn : g n = 0) :
       (f j - f (j + 1)) * (((min j k : ℕ) : ℝ) + 1) * (g k - g (k + 1)) =
         ∑ i ∈ Finset.range n, (if i ≤ j then f j - f (j + 1) else 0) * (if i ≤ k then g k - g (k + 1) else 0) := by
     intro j hj k hk
-    rw [left_independent_input_proof (Finset.mem_range.1 hj) (Finset.mem_range.1 hk), Finset.mul_sum, Finset.sum_mul]
+    rw [min_add_one_eq_sum_ite (Finset.mem_range.1 hj) (Finset.mem_range.1 hk), Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     split_ifs <;> ring
   calc _ = ∑ j ∈ Finset.range n, ∑ k ∈ Finset.range n, ∑ i ∈ Finset.range n,
@@ -120,16 +120,16 @@ theorem gram_translated_frame_comb (hU : IsOpen U) (hUI : U ⊆ admissibleWindow
   refine Finset.sum_congr rfl fun α _ => ?_
   simp only [Fintype.sum_prod_type]
   have h1 : ∀ j : Fin (m + 1), ∑ β : Fin (r + 1), ∑ k : Fin (m + 1), (shiftIncrement (m + 1) c (α, j) : ℝ) *
-      EffectiveMixedShimuraModelForm.blockMinGram (Fin (r + 1)) (m + 1) (logInner p (indicatorWeight U) (indicatorWeight U)) (α, j) (β, k) * (shiftIncrement (m + 1) c' (β, k) : ℝ) =
+      GrowthScaleModels.blockMinGram (Fin (r + 1)) (m + 1) (logInner p (indicatorWeight U) (indicatorWeight U)) (α, j) (β, k) * (shiftIncrement (m + 1) c' (β, k) : ℝ) =
       ∑ k : Fin (m + 1), (shiftIncrement (m + 1) c (α, j) : ℝ) *
         ((((min (j : ℕ) (k : ℕ) : ℕ) : ℝ) + 1) * logInner p (indicatorWeight U) (indicatorWeight U)) * (shiftIncrement (m + 1) c' (α, k) : ℝ) := by
     intro j
     rw [Finset.sum_eq_single α]
     · refine Finset.sum_congr rfl fun k _ => ?_
-      rw [EffectiveMixedShimuraModelForm.blockMinGram, if_pos rfl]
+      rw [GrowthScaleModels.blockMinGram, if_pos rfl]
     · intro β _ hβ
       refine Finset.sum_eq_zero fun k _ => ?_
-      rw [EffectiveMixedShimuraModelForm.blockMinGram, if_neg (Ne.symm hβ)]
+      rw [GrowthScaleModels.blockMinGram, if_neg (Ne.symm hβ)]
       ring
     · intro h
       exact absurd (Finset.mem_univ α) h

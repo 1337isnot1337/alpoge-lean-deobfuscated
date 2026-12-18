@@ -27,24 +27,24 @@ section Degrees
 variable {R : Type} [CommRing R] (hG : Good G) (hb : s.PolynomialSizeBound (G^[0] b)) (t : ChartBranchData s R)
 include hG hb
 
-private theorem equation_trivial_size_le (c : s.σ.Γ) : (trivialSize R).importedPlaneHeightTheorem.size (t.equation2 c) ≤ G^[8] b :=
+private theorem equation_trivial_size_le (c : s.σ.Γ) : (trivialSize R).bivariatePolySize.size (t.equation2 c) ≤ G^[8] b :=
   (trivialSize R).monic_bivariate_of_coeffs_size_le hG (hb.model.plane_degree_le_iterate hG) fun _ => trivialSize_le _
 
 private theorem line_restriction_trivial_size_le (η : s.LineIndex) : (trivialSize R).doubleCoverPoly.size (t.linePolynomial2 η) ≤ G^[1] b :=
   (trivialSize_poly_eq_natDegree _).trans_le ((t.restrict_to_line_monic_of_degree η).2.trans (hb.lineDegree_le_iterate hG η))
 
 private theorem derivative_pow_trivial_size_le (c : s.σ.Γ) :
-    (trivialSize R).importedPlaneHeightTheorem.size (derivative (t.equation2 c) ^ s.σ.chartDegree2) ≤ G^[13] b :=
-  (trivialSize R).importedPlaneHeightTheorem.twice_pow_le hG ((trivialSize R).doubleCoverPoly.size_derivative_le_iterate hG (equation_trivial_size_le hG hb t c))
+    (trivialSize R).bivariatePolySize.size (derivative (t.equation2 c) ^ s.σ.chartDegree2) ≤ G^[13] b :=
+  (trivialSize R).bivariatePolySize.twice_pow_le hG ((trivialSize R).doubleCoverPoly.size_derivative_le_iterate hG (equation_trivial_size_le hG hb t c))
     (hG.up (hb.model.plane_degree_le_iterate hG) (by norm_num))
 
-private theorem auxiliary_numerator_trivial_size_le (η : s.LineIndex) : (trivialSize R).importedPlaneHeightTheorem.size (t.auxiliaryNumerator2 η) ≤ G^[13] b := by
+private theorem auxiliary_numerator_trivial_size_le (η : s.LineIndex) : (trivialSize R).bivariatePolySize.size (t.auxiliaryNumerator2 η) ≤ G^[13] b := by
   rcases η with c | v
   · exact derivative_pow_trivial_size_le hG hb t c
   · have hc : (trivialSize R).doubleCoverPoly.size (t.coordPoly3 (.inr v)) ≤ G^[3] b :=
       (trivialSize R).doubleCoverPoly.val_prod_le_add hG ((trivialSize R).polySize_C_le_iterate hG (trivialSize_le _))
         ((trivialSize R).doubleCoverPoly.scheme_sub_le_sum_pair hG (line_restriction_trivial_size_le hG hb t _) ((trivialSize R).polySize_C_le_iterate hG (trivialSize_le _)))
-    have hSizeLe : (trivialSize R).doubleCoverPoly.size (markedSetPolynomial t.ratio_const_of_sq_eq v) ≤ G^[5] b :=
+    have hSizeLe : (trivialSize R).doubleCoverPoly.size (markedSetPolynomial t.branchDiffRatio v) ≤ G^[5] b :=
       (trivialSize R).indexed_polynomial_size_le hG (hG.natCard_fin_le_iterate hb.branch.values) (fun _ => trivialSize_le _) v
     exact hG.up ((trivialSize R).doubleCoverPoly.polySize_C_le_iterate hG ((trivialSize R).bounded_comp hG hSizeLe (hG.up hc (by norm_num))))
       (by norm_num)
@@ -60,7 +60,7 @@ private theorem exists_bounded_derivative_multiplier (hG : Good G) (hb : s.Polyn
     ∃ (U : V.coefficientRing[X][Y]) (D : V.coefficientRing[X]), (∀ o, D.map (V.value2 o) ≠ 0) ∧ t.equation2 (s.lineChart η) ∣
       U * (derivative (t.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * Polynomial.C (derivative (t.linePolynomial2 η))) -
         Polynomial.C (D.comp (t.coordPoly3 η)) ∧
-      (trivialSize _).importedPlaneHeightTheorem.size U ≤ (jump2 G)^[64] b ∧ D.natDegree ≤ (jump2 G)^[64] b := by
+      (trivialSize _).bivariatePolySize.size U ≤ (jump2 G)^[64] b ∧ D.natDegree ≤ (jump2 G)^[64] b := by
   have hH : Good (jump2 G) := hG.jump_iterate_step_bounded 1
   have hSizeBound44 : s.PolynomialSizeBound ((jump2 G)^[0] b) := hb
   have hρ : t.lineScale η * t.inverseOffset η = 1 := by
@@ -87,9 +87,9 @@ private theorem exists_bounded_derivative_multiplier (hG : Good G) (hb : s.Polyn
       have := derivative_eq_zero.1 hD
       have := s.β.d_pos
       omega
-  have hE : (trivialSize _).importedPlaneHeightTheorem.size
+  have hE : (trivialSize _).bivariatePolySize.size
       (derivative (t.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * Polynomial.C (derivative (t.linePolynomial2 η))) ≤ (jump2 G)^[14] b :=
-    (trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH (derivative_pow_trivial_size_le hH hSizeBound44 t _)
+    (trivialSize _).bivariatePolySize.val_prod_le_add hH (derivative_pow_trivial_size_le hH hSizeBound44 t _)
       (hH.up ((trivialSize _).doubleCoverPoly.polySize_C_le_iterate hH ((trivialSize _).size_derivative_le_iterate hH (line_restriction_trivial_size_le hH hSizeBound44 t η)))
         (by norm_num))
   obtain ⟨U, D, hU, hDDegree, hdvd, hD⟩ := (trivialSize _).exists_coordinate_denominator2 hH (c := t.lineOffset η) hn (s.line_degree_pos η)
@@ -123,9 +123,9 @@ theorem ReducedBasisFamily.exists_bounded_chart_branch_data (hG : Good G) (hs : 
   let t : ChartBranchData s V.coefficientRing := ⟨x, y, hGaloisLift, U, invU, q, scale33,
     fun η => Polynomial.C (Polynomial.C (t₀.lineScale η)) * t₀.auxiliaryNumerator2 η * Uc η, D, l, fun η => (D η).natDegree⟩
   have hDataValid : t.Valid2 := ⟨hKey, hSecondAux, hLAux, hU, hq, hl, key⟩
-  have hSizeBound : ∀ η, (trivialSize V.coefficientRing).importedPlaneHeightTheorem.size (t.numer3 η) ≤ (jump2 G)^[66] b := fun η =>
-    (trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH
-      ((trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH ((trivialSize _).doubleCoverPoly.polySize_C_le_iterate hH ((trivialSize _).polySize_C_le_iterate hH (trivialSize_le _)))
+  have hSizeBound : ∀ η, (trivialSize V.coefficientRing).bivariatePolySize.size (t.numer3 η) ≤ (jump2 G)^[66] b := fun η =>
+    (trivialSize _).bivariatePolySize.val_prod_le_add hH
+      ((trivialSize _).bivariatePolySize.val_prod_le_add hH ((trivialSize _).doubleCoverPoly.polySize_C_le_iterate hH ((trivialSize _).polySize_C_le_iterate hH (trivialSize_le _)))
         (hH.up (auxiliary_numerator_trivial_size_le hH hSizeBound44 t₀ η) (by norm_num)))
       (hH.up (hEta8 η) (by norm_num))
   have hj : ∀ {n : ℕ}, n ≤ (jump2 G)^[66] b → n ≤ jump2^[2] G b := fun h => hG.le_next_jump_of_billion_iterates (k := 1) (by norm_num) h

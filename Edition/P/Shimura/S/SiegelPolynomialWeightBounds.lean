@@ -21,7 +21,7 @@ structure hDivMul2 (D : Datum2) (π : CoordinateFamily g → Vec2 D.n ℝ) (n : 
   mem : ∀ τ ∈ siegelProof g, π τ ∈ D.X
   nil : ∀ S, ad D.L ℂ (n S) ^ 3 = 0
   add : ∀ S S', D.e2 (n (S + S')) = D.e2 (n S) * D.e2 (n S')
-  tr : ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, D.shift_invariant_of_le (n (τ' - τ)) (π τ) (π τ')
+  tr : ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, D.IsAdjointDomainShift (n (τ' - τ)) (π τ) (π τ')
   int : ∀ S : CoordinateFamily g, S.IsSymm → (∀ i j, S i j ∈ (⊥ : Subring ℂ)) → ∀ i, n S i ∈ (⊥ : Subring ℂ)
   rowSchedule : ∀ c : ℝ, 0 < c → ∃ C : ℝ, ∀ τ, Siegel2.IsReduced3 c τ → ‖n τ + (2 * I) • permutationTags (π τ)‖ ≤ C
   inj : ∀ τ ∈ siegelProof g, ∀ S : CoordinateFamily g, S.IsSymm → D.pm (π τ) *ᵥ n S = 0 → S = 0

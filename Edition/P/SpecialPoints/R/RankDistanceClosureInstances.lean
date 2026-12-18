@@ -21,7 +21,7 @@ theorem degreeBlock (s : Sc) (n : ℕ) {b : β} {j : ℕ} [h : polyQbar K s (fun
 instance polyQbar.of_dist_le2 {f : α → β} [h : Place2 K s f i] : polyQbar K s f i := ⟨h⟩
 namespace Place2
 theorem up {f : α → β} (h : Place2 K s f i) (l : i ≤ j := by omega) : Place2 K s f j := ⟨h.c.trans (s.up l), mono h.h (s.up l)⟩
-theorem of_dist_le2 {f : α → β} [levelPowerOperator s (lexKey K α) i] {R : ℕ} (h : ArithmeticCompatibleForms K R f) [levelPowerOperator s R j] : Place2 K s f (max i j) := ⟨o097893 s _ _, mono h (o097893 s _ _)⟩
+theorem of_dist_le2 {f : α → β} [levelPowerOperator s (lexKey K α) i] {R : ℕ} (h : ArithmeticCompatibleForms K R f) [levelPowerOperator s R j] : Place2 K s f (max i j) := ⟨le_affineLineGrading_of_le s _ _, mono h (le_affineLineGrading_of_le s _ _)⟩
 theorem hxPolar {f : α → β} (c : lexKey K α ≤ s.affineLineGrading i) (h : ArithmeticCompatibleForms K (scale2^[k] (s.affineLineGrading i)) f) (l : k ≤ 99 := by omega) : Place2 K s f (i + 1) :=
   ⟨c.trans s.up, mono h (s.intStep i k l)⟩
 theorem isFormula_congr {f g : α → β} (h : Place2 K s f i) (e : ∀ a, g a = f a) : Place2 K s g i := funext e ▸ h
@@ -30,7 +30,7 @@ theorem comp {g : β → γ} (h : Place2 K s g i) (α : Type) [FiniteCoords K α
 section
 variable [Fintype σ] [Fintype τ]
 local instance (priority := 20) stack {f : α → σ → β} [levelPowerOperator s (lexKey K α) i] [h : ∀ x, Place2 K s (fun a => f a x) j] : Place2 K s f (max i j) :=
-  ⟨o097893 s _ _, fun y => (h y.1).up.h y.2⟩
+  ⟨le_affineLineGrading_of_le s _ _, fun y => (h y.1).up.h y.2⟩
 instance (priority := 30) map_mem2 {f : α → σ → β} {x : σ} [h : Place2 K s f i] : Place2 K s (fun a => f a x) i := ⟨h.c, fun y => h.h (x, y)⟩
 instance (priority := 30) row {f : α → Matrix σ τ β} {x : σ} [h : Place2 K s f i] : Place2 K s (fun a => (f a x : τ → β)) i :=
   ⟨h.c, fun y => h.h (x, y)⟩
@@ -58,7 +58,7 @@ instance (priority := 2000) id' [h : levelPowerOperator s (lexKey K α) i] : Pla
 instance idFun [h : levelPowerOperator s (lexKey K α) i] : Place2 K s (id : α → α) i := id'
 instance prodFst [h : levelPowerOperator s (lexKey K (α × β)) i] : Place2 K s (Prod.fst : α × β → α) i := toPaired (h := id')
 instance prodSnd [h : levelPowerOperator s (lexKey K (α × β)) i] : Place2 K s (Prod.snd : α × β → β) i := snd (h := id')
-instance (priority := 2000) const {b : β} [h : smallCols K s b j] [levelPowerOperator s (lexKey K α) i] : Place2 K s (fun _ : α => b) (max i j) := ⟨o097893 s _ _, constantLift h.up⟩
+instance (priority := 2000) const {b : β} [h : smallCols K s b j] [levelPowerOperator s (lexKey K α) i] : Place2 K s (fun _ : α => b) (max i j) := ⟨le_affineLineGrading_of_le s _ _, constantLift h.up⟩
 theorem comp₂ {g : β → γ → δ} (h : Place2 K s (fun p : β × γ => g p.1 p.2) i) (α : Type) [FiniteCoords K α] (f : α → β) (f' : α → γ) (j k : ℕ)
     [u : polyQbar K s f j] [v : polyQbar K s f' k] : Place2 K s (fun a => g (f a) (f' a)) (max i (max j k) + 1) :=
   h.comp α (fun a => (f a, f' a)) _ (h' := ⟨mk' (h := u.p) (h' := v.p)⟩)
@@ -69,7 +69,7 @@ theorem sum' {t : Finset ι} {f : ι → α → β} (c : lexKey K α ≤ s.affin
   simpa only [← Finset.sum_apply, ← fun a => show FiniteCoords.e _ = ∑ x ∈ t, FiniteCoords.e (f x a) from map_sum (AddMonoidHom.mk' _ v.add) _ t] using
     P.sum2 u fun x m => co (h x m).h y)
 local instance sum2 {t : Finset ι} {f : α → ι → β} [levelPowerOperator s (lexKey K α) i] [levelPowerOperator s t.card k] [h : ∀ x, Place2 K s (fun a => f a x) j] :
-    Place2 K s (fun a => t.sum (f a)) (max i (max k j) + 1) := sum' (o097893 s _ _) (o097893 s _ _) fun x _ => (h x).up
+    Place2 K s (fun a => t.sum (f a)) (max i (max k j) + 1) := sum' (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) fun x _ => (h x).up
 variable [h : Place2 K s f i] [h' : Place2 K s g j]
 local instance add : Place2 K s (fun a => f a + g a) (max i j + 1) := (sum' (t := univ) (f := fun b a => cond b (f a) (g a)) h.up.c (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods _) (k := 2))
   fun | true, _ => h.up | false, _ => h'.up).isFormula_congr fun _ => by simp
@@ -83,12 +83,12 @@ variable [CommRing E] [r : generatedSubalgebra K E]
 theorem finset_prod5 {t : Finset ι} {f : ι → α → E} (c : lexKey K α ≤ s.affineLineGrading i) (u : t.card ≤ s.affineLineGrading i) (h : ∀ x ∈ t, Place2 K s (f x) i) :
     Place2 K s (fun a => ∏ x ∈ t, f x a) (i + 1) := hxPolar c (r.prod (s.exists_model_with_given_periods i) c u fun x m => (h x m).h)
 instance abelianProd {t : Finset ι} {f : α → ι → E} [levelPowerOperator s (lexKey K α) i] [levelPowerOperator s t.card k] [h : ∀ x, Place2 K s (fun a => f a x) j] :
-    Place2 K s (fun a => t.prod (f a)) (max i (max k j) + 1) := finset_prod5 (o097893 s _ _) (o097893 s _ _) fun x _ => (h x).up
+    Place2 K s (fun a => t.prod (f a)) (max i (max k j) + 1) := finset_prod5 (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) fun x _ => (h x).up
 instance mul {f g : α → E} [h : Place2 K s f i] [h' : Place2 K s g j] : Place2 K s (fun a => f a * g a) (max i j + 1) :=
   (finset_prod5 (t := univ) (f := fun b a => cond b (f a) (g a)) h.up.c (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods _) (k := 2)) fun | true, _ => h.up | false, _ => h'.up).isFormula_congr
     fun _ => by simp
 instance pow {f : α → E} [h : Place2 K s f i] [levelPowerOperator s n j] : Place2 K s (fun a => f a ^ n) (max i j + 1) :=
-  (finset_prod5 (t := range n) (f := fun _ => f) h.up.c (o097893 s _ _) fun _ _ => h.up).isFormula_congr fun _ => by simp
+  (finset_prod5 (t := range n) (f := fun _ => f) h.up.c (le_affineLineGrading_of_le s _ _) fun _ _ => h.up).isFormula_congr fun _ => by simp
 instance isBetweenAt_of_affine {E : Type} [FiniteCoords K E] [Field E] [generatedSubalgebra K E] {f : α → E} {c : E} [smallCols K s c j] [h : Place2 K s f i] :
     Place2 K s (fun a => f a / c) (max i (max i (j + 1)) + 1) :=
   have : levelPowerOperator s (lexKey K α) i := ⟨h.c⟩
@@ -96,7 +96,7 @@ instance isBetweenAt_of_affine {E : Type} [FiniteCoords K E] [Field E] [generate
 section
 variable [Fintype σ] [Fintype τ] [Fintype υ] [levelPowerOperator s (Fintype.card τ) k]
 local instance ofReal_dotProduct {f g : α → τ → E} [h : Place2 K s f i] [Place2 K s g j] : Place2 K s (fun a => f a ⬝ᵥ g a) (max k (max i j + 1) + 1) :=
-  sum' h.up.c (o097893 s (Fintype.card τ) _) fun _ _ => mul.up
+  sum' h.up.c (le_affineLineGrading_of_le s (Fintype.card τ) _) fun _ _ => mul.up
 local instance modularAction {f : α → Matrix σ τ E} {g : α → τ → E} [h : Place2 K s f i] [Place2 K s g j] :
     Place2 K s (fun a => f a *ᵥ g a) (max k (max i j + 1) + 1) := ⟨h.up.c, fun y => (ofReal_dotProduct (h := row (h := h))).h y.2⟩
 local instance vecMul2 {f : α → τ → E} {g : α → Matrix τ σ E} [h : Place2 K s f i] [Place2 K s g j] :
@@ -104,7 +104,7 @@ local instance vecMul2 {f : α → τ → E} {g : α → Matrix τ σ E} [h : Pl
 instance matrix_mul2 {f : α → Matrix σ τ E} {g : α → Matrix τ υ E} [h : Place2 K s f i] [h' : Place2 K s g j] :
     Place2 K s (fun a => f a * g a) (max k (max i j + 1) + 1) := matrixSubring h.up.c fun x y => ofReal_dotProduct (f := fun a => f a x) (g := fun a => (g a)ᵀ y)
 instance transfer_bound {f : α → Matrix τ τ E} [h : Place2 K s f i] : Place2 K s (fun a => (f a).trace) (max k i + 1) :=
-  sum' h.up.c (o097893 s (Fintype.card τ) _) fun _ _ => (map_mem2 (h := row (h := h))).up
+  sum' h.up.c (le_affineLineGrading_of_le s (Fintype.card τ) _) fun _ _ => (map_mem2 (h := row (h := h))).up
 variable [DecidableEq τ]
 instance matrixMul {f g : α → Matrix τ τ E} [Place2 K s f i] [Place2 K s g j] :
     Place2 K s (fun a => @HMul.hMul _ _ _ instHMul (f a) (g a)) (max k (max i j + 1) + 1) := matrix_mul2
@@ -113,7 +113,7 @@ instance ResidueVector {f : α → Matrix τ τ E} [Place2 K s f i] : Place2 K s
   matrix_mul2.isFormula_congr fun _ => pow_three _
 instance det {f : α → Matrix τ τ E} [h : Place2 K s f i] : Place2 K s (fun a => (f a).det) (max k i + 3) :=
   have : levelPowerOperator s (lexKey K α) i := ⟨h.c⟩
-  (sum' h.up.c (Fintype.card_perm.trans_le (o097893 s _ _)) fun p _ =>
+  (sum' h.up.c (Fintype.card_perm.trans_le (le_affineLineGrading_of_le s _ _)) fun p _ =>
     have : levelPowerOperator s (Equiv.Perm.sign p : ℤ).natAbs 0 := ⟨(Int.units_natAbs _).trans_le (eq_zero_of_zsmul_eq_zero s.hundred_le_lam)⟩
     mul.up).isFormula_congr fun _ => det_apply' _
 omit [levelPowerOperator s (Fintype.card τ) k]

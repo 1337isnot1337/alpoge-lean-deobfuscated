@@ -26,7 +26,7 @@ theorem map_mem_of_mem_span {k : Type} [Field k] (f : k →+* ℂ) {S : Set (Vec
   ((show f ∘ (0 : Vec2 n k) = 0 from funext fun _ => map_zero f) ▸ W.zero_mem)
   (fun x y _ _ p q => (show f ∘ (x + y) = f ∘ x + f ∘ y from funext fun _ => map_add f _ _) ▸ W.add_mem p q)
   (fun c x _ p => (show f ∘ (c • x) = f c • f ∘ x from funext fun _ => map_mul f _ _) ▸ W.smul_mem _ p) hx
-theorem span_eq_span_bounded_points {U : ShiftedBaseIndex n} (h : LatticeExpressionJoinBound.hasBoundedSpanningSet R U) : Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 n ℝ))) =
+theorem span_eq_span_bounded_points {U : RationalSubspace n} (h : LatticeExpressionJoinBound.hasBoundedSpanningSet R U) : Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 n ℝ))) =
     Submodule.span ℂ (Set.range fun t : {x // x ∈ U ∧ LatticeExpressionJoinBound.IsIrreducibleClosed R x} => permutationTags (countable_algebraicClosure_rat t.1)) := by
   refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_mono ?_)
   · rintro _ ⟨y, hy, rfl⟩
@@ -36,14 +36,14 @@ theorem span_eq_span_bounded_points {U : ShiftedBaseIndex n} (h : LatticeExpress
       (Set.mem_range_self (f := fun t : {x // x ∈ U ∧ LatticeExpressionJoinBound.IsIrreducibleClosed R x} => permutationTags (countable_algebraicClosure_rat t.1)) ⟨x, a⟩)) (h hx)
   · rintro _ ⟨t, rfl⟩
     exact ⟨_, Submodule.subset_span ⟨_, t.2.1, rfl⟩, rfl⟩
-theorem exists_bounded_coords_of_invariant2 {β : Type} [FiniteCoords ℂ β] {S : Unit × β → Prop} (b : ContainsSpecialLinear2 R) (c : lexKey ℂ β ≤ R) (h : coeffBound2 R S) {x} (hx : S ((), x)) :
+theorem exists_bounded_coords_of_invariant2 {β : Type} [FiniteCoords ℂ β] {S : Unit × β → Prop} (b : ScaleAtLeast65536 R) (c : lexKey ℂ β ≤ R) (h : coeffBound2 R S) {x} (hx : S ((), x)) :
     ∃ y, S ((), y) ∧ hasBoundedCoords ℂ (A 3 R) y :=
   have z : ∀ R, lexKey ℂ Unit ≤ R := fun _ => Fintype.card_empty.trans_le (Nat.zero_le _)
   let ⟨y, p, q⟩ := (everyAtom.complex_fiber_witnesses Unit β R b (z _) c _ h () () x hx).1
   ⟨y, p, fun j => alg_bound_mono (everyAtom.coordinate_height_transfer.1 Unit β _ (Setup6.hundred_le_lam b) (z _) (Setup6.standardProductBasis c) () y (fun j => j.elim) q j) Setup6.A_comp_eq_add.le⟩
 set_option synthInstance.maxSize 99999 in
 set_option synthInstance.maxHeartbeats 300000 in
-theorem adjoint_intertwiner_predicate_bound (b : ContainsSpecialLinear2 R) (H : Transfer4.WeightedLieData n l) (L : LieLattice2 n) (h1 : Small2 H.L R) (h2 : Small2 L R) (hWitness : ∀ t, LatticeExpressionJoinBound.IsIrreducibleClosed R (v t)) :
+theorem adjoint_intertwiner_predicate_bound (b : ScaleAtLeast65536 R) (H : Transfer4.WeightedLieData n l) (L : LieLattice2 n) (h1 : Small2 H.L R) (h2 : Small2 L R) (hWitness : ∀ t, LatticeExpressionJoinBound.IsIrreducibleClosed R (v t)) :
     lexKey ℂ (SquareMatrix n ℂ) ≤ A 30 R ∧ coeffBound2 (A 30 R) fun p : Unit × SquareMatrix n ℂ => p.2.det ≠ 0 ∧
       (∀ x, p.2 * ad H.L ℂ x = ad L ℂ (p.2 *ᵥ x) * p.2) ∧
       ∀ x : Vec2 n ℂ, (∀ i, H.wt i ≠ 0 → x i = 0) → ∀ φ : Vec2 n ℂ, (∀ t, φ ⬝ᵥ v t = 0) → φ ⬝ᵥ p.2 *ᵥ x = 0 := by
@@ -56,7 +56,7 @@ theorem adjoint_intertwiner_predicate_bound (b : ContainsSpecialLinear2 R) (H : 
   have : ∀ t, smallCols ℂ (hcLe3 b) (v t) 0 := fun t => ⟨fun y => hWitness t y.1⟩
   clear z
   unfold ad
-  exact ⟨o097893 (hcLe3 b) _ 30, predicate_bound_at_level (hcLe3 b) 30⟩
+  exact ⟨le_affineLineGrading_of_le (hcLe3 b) _ 30, predicate_bound_at_level (hcLe3 b) 30⟩
 theorem bounded_lie_model_of_period_domain (model_bound_of_growth_and_coordinates : LatticeModel.PeriodCoordinatesSatisfyDomain) : BoundedLieModelExists (A 34) := fun D 𝔱 R selectionMatrix b => by
   obtain ⟨-, l, H, P, m1, hRhoInvMul, -, hBoundTwo, hMul⟩ := model_bound_of_growth_and_coordinates D 𝔱 selectionMatrix b.2.1
   have B := b.1.1
@@ -71,7 +71,7 @@ theorem bounded_lie_model_of_period_domain (model_bound_of_growth_and_coordinate
         (fun z => mul_eq_zero_of_left (sh i j (by rwa [z, sub_zero])) _) fun z => mul_eq_zero_of_right _ (hx j (e ▸ z)))⟩
   exact ⟨l, H', P', small_lie_lattice_mono s' (Setup6.ack_iterate_mono_index (by omega)), fun i j => alg_bound_mono (a (i, j, ())) (by rw [Setup6.A_comp_eq_add, Setup6.A_comp_eq_add]), σ,
     (isUnit_iff_isUnit_det _).2 p1.isUnit, p2, fun x hx => mem_span_iff_dot_product_vanishes.2 (hPEq x hx)⟩
-theorem norm_sq_variation_bounds {F : ℕ → ℕ} {S : Scheme2} (output : LatticeModel.boundedFiberWitnesses) (model_bound_of_growth_and_coordinates : LatticeModel.PeriodCoordinatesSatisfyDomain) (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (sl : LatticeExpressionJoinBound.ChartStatements F)
+theorem norm_sq_variation_bounds {F : ℕ → ℕ} {S : Scheme2} (output : LatticeModel.boundedFiberWitnesses) (model_bound_of_growth_and_coordinates : LatticeModel.PeriodCoordinatesSatisfyDomain) (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (sl : LatticeExpressionJoinBound.BoundedToriAndFrameReductions F)
     (mod : M.DefiningMatrixHeightBound F S fun R 𝒢 => ∀ a ∈ 𝒢, PureShimuraBounds2.C.RankPresentation R a) (all : M.GoodReductionAndHeckeBounds F S) : hasUniformReductionData (hxPolar F) S :=
   environment_bound_of_lie_models g everyAtom.algebraic_height_properties everyAtom.kerFixedField output (fun D R s => (nm.nm D 3 R s ⟨by omega, dvd_rfl, P.eq_zero_of_zsmul_eq_zero s.1⟩).r) sl (bounded_lie_model_of_period_domain model_bound_of_growth_and_coordinates) (aLeM g (by omega)) mod all
 

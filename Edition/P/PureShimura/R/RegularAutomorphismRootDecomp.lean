@@ -9,7 +9,7 @@ import P.PureShimura.R.RootSystemBlocksAndLocalBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix PureShimura2.L LieModule LieAlgebra
 
 section Relations2
@@ -433,16 +433,16 @@ end Delta
 section KernelTestBounds
 variable {n : ℕ}
 
-def TaggedMatrixRank.criterion_of_coordinate_denominators (x : Fin n → ℚ) : Fin n → ℂ := fun i => ((x i : ℝ) : ℂ)
+def TaggedMatrixRank.ratVecToComplex (x : Fin n → ℚ) : Fin n → ℂ := fun i => ((x i : ℝ) : ℂ)
 
-theorem TaggedMatrixRank.ratVecToComplex_apply (x : Fin n → ℚ) (i : Fin n) : TaggedMatrixRank.criterion_of_coordinate_denominators x i = (x i : ℂ) := by
-  simp [TaggedMatrixRank.criterion_of_coordinate_denominators]
+theorem TaggedMatrixRank.ratVecToComplex_apply (x : Fin n → ℚ) (i : Fin n) : TaggedMatrixRank.ratVecToComplex x i = (x i : ℂ) := by
+  simp [TaggedMatrixRank.ratVecToComplex]
 
 theorem TaggedMatrixRank.rat_cast_mul_eq_smul (q : ℚ) (z : ℂ) : (q : ℂ) * z = q • z := by
   rw [Rat.smul_def]
 
 theorem TaggedMatrixRank.mem_span_rat_ker_of_mulVec_eq_zero {ι : Type} [Fintype ι] (M : Matrix ι (Fin n) ℚ) (v : Fin n → ℂ) (h : M.map (Rat.cast : ℚ → ℂ) *ᵥ v = 0) :
-    v ∈ Submodule.span ℂ (TaggedMatrixRank.criterion_of_coordinate_denominators '' {a | M *ᵥ a = 0}) := by
+    v ∈ Submodule.span ℂ (TaggedMatrixRank.ratVecToComplex '' {a | M *ᵥ a = 0}) := by
   classical
   let b := Module.Free.chooseBasis ℚ ℂ
   let F := Finset.univ.biUnion fun i => (b.repr (v i)).support
@@ -454,7 +454,7 @@ theorem TaggedMatrixRank.mem_span_rat_ker_of_mulVec_eq_zero {ι : Type} [Fintype
       TaggedMatrixRank.rat_cast_mul_eq_smul, map_sum, map_smul, Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
       smul_eq_mul] at this
     exact this
-  have hWitness : v = ∑ k ∈ F, b k • TaggedMatrixRank.criterion_of_coordinate_denominators (w k) := by
+  have hWitness : v = ∑ k ∈ F, b k • TaggedMatrixRank.ratVecToComplex (w k) := by
     funext i
     have e := b.linearCombination_repr (v i)
     rw [Finsupp.linearCombination_apply, Finsupp.sum_of_support_subset (b.repr (v i)) (s := F)
@@ -467,7 +467,7 @@ theorem TaggedMatrixRank.mem_span_rat_ker_of_mulVec_eq_zero {ι : Type} [Fintype
   exact Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨w k, hw k, rfl⟩)
 
 theorem TaggedMatrixRank.linearIndependent_ratVecToComplex {r : ℕ} (u : Fin r → Fin n → ℚ) (hu : LinearIndependent ℚ u) :
-    LinearIndependent ℂ fun k => TaggedMatrixRank.criterion_of_coordinate_denominators (u k) := by
+    LinearIndependent ℂ fun k => TaggedMatrixRank.ratVecToComplex (u k) := by
   rw [Fintype.linearIndependent_iff] at hu ⊢
   intro g hg k
   rw [← Module.forall_dual_apply_eq_zero_iff ℚ (g k)]
@@ -482,7 +482,7 @@ theorem TaggedMatrixRank.linearIndependent_ratVecToComplex {r : ℕ} (u : Fin r 
   rw [mul_comm (g k), TaggedMatrixRank.rat_cast_mul_eq_smul, map_smul, smul_eq_mul, mul_comm]
 
 theorem TaggedMatrixRank.finrank_le_finrank_complexSpan (W : Submodule ℚ (Fin n → ℚ)) :
-    Module.finrank ℚ W ≤ Module.finrank ℂ (Submodule.span ℂ (TaggedMatrixRank.criterion_of_coordinate_denominators '' (W : Set (Fin n → ℚ)))) := by
+    Module.finrank ℚ W ≤ Module.finrank ℂ (Submodule.span ℂ (TaggedMatrixRank.ratVecToComplex '' (W : Set (Fin n → ℚ)))) := by
   let basisW := Module.finBasis ℚ W
   have hli := TaggedMatrixRank.linearIndependent_ratVecToComplex (fun k => (basisW k : Fin n → ℚ)) (basisW.linearIndependent.map' W.subtype W.ker_subtype)
   have h1 := finrank_span_eq_card hli
@@ -511,15 +511,15 @@ structure TaggedMatrixRank.HasLocalProductExpansion : Prop where
 
 variable {L δ 𝔱}
 
-def TaggedMatrixRank.T (𝔱 : Submodule ℚ (Fin n → ℚ)) : Submodule ℂ (Fin n → ℂ) := Submodule.span ℂ (TaggedMatrixRank.criterion_of_coordinate_denominators '' (𝔱 : Set (Fin n → ℚ)))
+def TaggedMatrixRank.T (𝔱 : Submodule ℚ (Fin n → ℚ)) : Submodule ℂ (Fin n → ℂ) := Submodule.span ℂ (TaggedMatrixRank.ratVecToComplex '' (𝔱 : Set (Fin n → ℚ)))
 
-theorem TaggedMatrixRank.coordinateCast_eq (x : Fin n → ℚ) : TaggedMatrixRank.criterion_of_coordinate_denominators x = fun i => (x i : ℂ) := funext fun i => TaggedMatrixRank.ratVecToComplex_apply x i
+theorem TaggedMatrixRank.coordinateCast_eq (x : Fin n → ℚ) : TaggedMatrixRank.ratVecToComplex x = fun i => (x i : ℂ) := funext fun i => TaggedMatrixRank.ratVecToComplex_apply x i
 
-theorem TaggedMatrixRank.ad_ratVecToComplex (x : Fin n → ℚ) : ad L ℂ (TaggedMatrixRank.criterion_of_coordinate_denominators x) = (ad L ℚ x).map (Rat.cast : ℚ → ℂ) := by
+theorem TaggedMatrixRank.ad_ratVecToComplex (x : Fin n → ℚ) : ad L ℂ (TaggedMatrixRank.ratVecToComplex x) = (ad L ℚ x).map (Rat.cast : ℚ → ℂ) := by
   ext i j
   simp [ad, TaggedMatrixRank.ratVecToComplex_apply, Matrix.sum_apply]
 
-theorem TaggedMatrixRank.complexMat_mulVec_ratVecToComplex (x : Fin n → ℚ) : TaggedMatrixRank.complexifiedMatrix δ *ᵥ TaggedMatrixRank.criterion_of_coordinate_denominators x = TaggedMatrixRank.criterion_of_coordinate_denominators (δ *ᵥ x) := by
+theorem TaggedMatrixRank.complexMat_mulVec_ratVecToComplex (x : Fin n → ℚ) : TaggedMatrixRank.complexifiedMatrix δ *ᵥ TaggedMatrixRank.ratVecToComplex x = TaggedMatrixRank.ratVecToComplex (δ *ᵥ x) := by
   rw [TaggedMatrixRank.coordinateCast_eq, TaggedMatrixRank.coordinateCast_eq]
   funext i
   have h := (Rat.castHom ℂ).map_mulVec δ x i
@@ -531,7 +531,7 @@ theorem TaggedMatrixRank.complexMat_mul_ad (hs : TaggedMatrixRank.HasLocalProduc
   have hfg : f = g := by
     apply (Pi.basisFun ℂ (Fin n)).ext
     intro i
-    have e : (Pi.basisFun ℂ (Fin n)) i = TaggedMatrixRank.criterion_of_coordinate_denominators (Pi.single i 1) := by
+    have e : (Pi.basisFun ℂ (Fin n)) i = TaggedMatrixRank.ratVecToComplex (Pi.single i 1) := by
       funext j; simp only [Pi.basisFun_apply, TaggedMatrixRank.ratVecToComplex_apply, Pi.single_apply]; split_ifs <;> simp
     simp only [f, g, LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply, Matrix.toLin'_apply,
       e, ← ad_eq_ad_linear, TaggedMatrixRank.complexMat_mulVec_ratVecToComplex, TaggedMatrixRank.ad_ratVecToComplex]
@@ -596,7 +596,7 @@ theorem TaggedMatrixRank.torus_ne_bot (hs : TaggedMatrixRank.HasLocalProductExpa
 
 theorem TaggedMatrixRank.one_mem_roots (hs : TaggedMatrixRank.HasLocalProductExpansion L δ 𝔱) : (1 : ℂ) ∈ TaggedMatrixRank.toFamily2 δ := by
   obtain ⟨a, ha, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (TaggedMatrixRank.torus_ne_bot hs)
-  refine TaggedMatrixRank.eigen_mem_roots hs (v := TaggedMatrixRank.criterion_of_coordinate_denominators a) ?_ ?_
+  refine TaggedMatrixRank.eigen_mem_roots hs (v := TaggedMatrixRank.ratVecToComplex a) ?_ ?_
   · intro h0; apply ha0; funext i
     have := congrFun h0 i
     rw [TaggedMatrixRank.ratVecToComplex_apply] at this
@@ -726,7 +726,7 @@ theorem TaggedMatrixRank.lieCenter (hs : TaggedMatrixRank.HasLocalProductExpansi
   let M : Matrix (Fin (Module.finrank ℚ 𝔱) × Fin n) (Fin n) ℚ := Matrix.of fun p j => ad L ℚ (basisT p.1 : Fin n → ℚ) p.2 j
   have h1 : M.map (Rat.cast : ℚ → ℂ) *ᵥ y = 0 := by
     funext p
-    have := congrFun (hy (TaggedMatrixRank.criterion_of_coordinate_denominators (basisT p.1)) (Submodule.subset_span ⟨_, (basisT p.1).2, rfl⟩)) p.2
+    have := congrFun (hy (TaggedMatrixRank.ratVecToComplex (basisT p.1)) (Submodule.subset_span ⟨_, (basisT p.1).2, rfl⟩)) p.2
     rw [TaggedMatrixRank.ad_ratVecToComplex] at this
     simpa [M, Matrix.mulVec, dotProduct, Matrix.map_apply] using this
   have h2 := TaggedMatrixRank.mem_span_rat_ker_of_mulVec_eq_zero M y h1
@@ -1003,21 +1003,21 @@ theorem TaggedMatrixRank.conjIdx_ne_self (hy : TaggedMatrixRank.PointCountHypoth
   rw [h] at this
   exact hne' (by linear_combination this / 2)
 
-def TaggedMatrixRank.coe_coeff_ne_zero (L : LieLattice2 n) (δ : SquareMatrix n ℚ) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : Fin n → ℂ :=
+def TaggedMatrixRank.conjugateEigenvectorBracket (L : LieLattice2 n) (δ : SquareMatrix n ℚ) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : Fin n → ℂ :=
   ad L ℂ (TaggedMatrixRank.traceOrthogonalCenter δ (TaggedMatrixRank.lam δ i)) *ᵥ TaggedMatrixRank.traceOrthogonalCenter δ (TaggedMatrixRank.lam δ (TaggedMatrixRank.conjIndex2 δ i))
-def TaggedMatrixRank.corootSelfPairing (L : LieLattice2 n) (δ : SquareMatrix n ℚ) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : ℂ := TaggedMatrixRank.eigenvalueFunctional L δ (TaggedMatrixRank.lam δ i) (TaggedMatrixRank.coe_coeff_ne_zero L δ i)
+def TaggedMatrixRank.corootSelfPairing (L : LieLattice2 n) (δ : SquareMatrix n ℚ) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : ℂ := TaggedMatrixRank.eigenvalueFunctional L δ (TaggedMatrixRank.lam δ i) (TaggedMatrixRank.conjugateEigenvectorBracket L δ i)
 
 theorem TaggedMatrixRank.selfPairing_ne_zero_and_integral (hy : TaggedMatrixRank.PointCountHypotheses L δ 𝔱) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) :
-    TaggedMatrixRank.corootSelfPairing L δ i ≠ 0 ∧ ∀ k, ∃ a : ℤ, 2 * TaggedMatrixRank.eigenvalueFunctional L δ (TaggedMatrixRank.lam δ k) (TaggedMatrixRank.coe_coeff_ne_zero L δ i) = a * TaggedMatrixRank.corootSelfPairing L δ i ∧ |a| ≤ n :=
+    TaggedMatrixRank.corootSelfPairing L δ i ≠ 0 ∧ ∀ k, ∃ a : ℤ, 2 * TaggedMatrixRank.eigenvalueFunctional L δ (TaggedMatrixRank.lam δ k) (TaggedMatrixRank.conjugateEigenvectorBracket L δ i) = a * TaggedMatrixRank.corootSelfPairing L δ i ∧ |a| ≤ n :=
   (TaggedMatrixRank.exists_scaled_trace_projection hy.hs).root_pairing_bound hy.hKillingDet i (TaggedMatrixRank.conjIndex2 δ i) (TaggedMatrixRank.eigenFunctional_conjIndex_eq_neg hy i) (TaggedMatrixRank.bounded_generated_field_properties hy i)
 
-theorem TaggedMatrixRank.corootVec_mem_torus (hy : TaggedMatrixRank.PointCountHypotheses L δ 𝔱) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : TaggedMatrixRank.coe_coeff_ne_zero L δ i ∈ TaggedMatrixRank.T 𝔱 := by
+theorem TaggedMatrixRank.corootVec_mem_torus (hy : TaggedMatrixRank.PointCountHypotheses L δ 𝔱) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : TaggedMatrixRank.conjugateEigenvectorBracket L δ i ∈ TaggedMatrixRank.T 𝔱 := by
   have := TaggedMatrixRank.ad_mulVec_mem_eigenspace_mul hy.hs (TaggedMatrixRank.eigenvector_mem_eigenspace hy.hs.hsep (TaggedMatrixRank.lam_mem_roots i)) (TaggedMatrixRank.eigenvector_mem_eigenspace hy.hs.hsep (TaggedMatrixRank.lam_mem_roots (TaggedMatrixRank.conjIndex2 δ i)))
   rw [TaggedMatrixRank.lam_mul_lam_conjIdx hy, TaggedMatrixRank.eigenspace_one_eq_torus hy.hs] at this; exact this
 
 theorem TaggedMatrixRank.corootScale_conjIdx (hy : TaggedMatrixRank.PointCountHypotheses L δ 𝔱) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : TaggedMatrixRank.corootSelfPairing L δ (TaggedMatrixRank.conjIndex2 δ i) = TaggedMatrixRank.corootSelfPairing L δ i := by
-  have e : TaggedMatrixRank.coe_coeff_ne_zero L δ (TaggedMatrixRank.conjIndex2 δ i) = -TaggedMatrixRank.coe_coeff_ne_zero L δ i := by
-    simp only [TaggedMatrixRank.coe_coeff_ne_zero]; rw [TaggedMatrixRank.conjIdx_conjIdx hy, ad_mul_vec_antisymm]
+  have e : TaggedMatrixRank.conjugateEigenvectorBracket L δ (TaggedMatrixRank.conjIndex2 δ i) = -TaggedMatrixRank.conjugateEigenvectorBracket L δ i := by
+    simp only [TaggedMatrixRank.conjugateEigenvectorBracket]; rw [TaggedMatrixRank.conjIdx_conjIdx hy, ad_mul_vec_antisymm]
   simp only [TaggedMatrixRank.corootSelfPairing]; rw [e, map_neg, TaggedMatrixRank.eigenFunctional_conjIndex_eq_neg hy i _ (TaggedMatrixRank.corootVec_mem_torus hy i), neg_neg]
 
 def TaggedMatrixRank.rankWeight (L : LieLattice2 n) (δ : SquareMatrix n ℚ) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : ℂ :=
@@ -1042,8 +1042,8 @@ theorem TaggedMatrixRank.rootVector_mem_eigenspace (hy : TaggedMatrixRank.PointC
   Submodule.smul_mem _ _ (TaggedMatrixRank.eigenvector_mem_eigenspace hy.hs.hsep (TaggedMatrixRank.lam_mem_roots i))
 
 theorem TaggedMatrixRank.ad_rootVector_conjIndex (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) :
-    ad L ℂ (TaggedMatrixRank.z L δ i) *ᵥ TaggedMatrixRank.z L δ (TaggedMatrixRank.conjIndex2 δ i) = (TaggedMatrixRank.rankWeight L δ i * TaggedMatrixRank.rankWeight L δ (TaggedMatrixRank.conjIndex2 δ i)) • TaggedMatrixRank.coe_coeff_ne_zero L δ i := by
-  simp only [TaggedMatrixRank.z, TaggedMatrixRank.coe_coeff_ne_zero, ad_smul, smul_mulVec, mulVec_smul, smul_smul]; rw [mul_comm]
+    ad L ℂ (TaggedMatrixRank.z L δ i) *ᵥ TaggedMatrixRank.z L δ (TaggedMatrixRank.conjIndex2 δ i) = (TaggedMatrixRank.rankWeight L δ i * TaggedMatrixRank.rankWeight L δ (TaggedMatrixRank.conjIndex2 δ i)) • TaggedMatrixRank.conjugateEigenvectorBracket L δ i := by
+  simp only [TaggedMatrixRank.z, TaggedMatrixRank.conjugateEigenvectorBracket, ad_smul, smul_mulVec, mulVec_smul, smul_smul]; rw [mul_comm]
 
 def TaggedMatrixRank.A (hy : TaggedMatrixRank.PointCountHypotheses L δ 𝔱) (i j : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : ℤ := Classical.choose ((TaggedMatrixRank.selfPairing_ne_zero_and_integral hy i).2 j)
 
@@ -1054,7 +1054,7 @@ theorem TaggedMatrixRank.root_bracket_eq_cartan_and_abs_le (hy : TaggedMatrixRan
   rw [TaggedMatrixRank.ad_rootVector_conjIndex, map_smul, smul_eq_mul]
   have hm := TaggedMatrixRank.degree_mul3 hy i
   have h0 := (TaggedMatrixRank.selfPairing_ne_zero_and_integral hy i).1
-  have e' : 2 * TaggedMatrixRank.eigenvalueFunctional L δ (TaggedMatrixRank.lam δ j) (TaggedMatrixRank.coe_coeff_ne_zero L δ i) = (TaggedMatrixRank.A hy i j : ℂ) * TaggedMatrixRank.corootSelfPairing L δ i := e
+  have e' : 2 * TaggedMatrixRank.eigenvalueFunctional L δ (TaggedMatrixRank.lam δ j) (TaggedMatrixRank.conjugateEigenvectorBracket L δ i) = (TaggedMatrixRank.A hy i j : ℂ) * TaggedMatrixRank.corootSelfPairing L δ i := e
   linear_combination (TaggedMatrixRank.rankWeight L δ i * TaggedMatrixRank.rankWeight L δ (TaggedMatrixRank.conjIndex2 δ i) / 2) * e' + ((TaggedMatrixRank.A hy i j : ℂ) / 2) * hm
 
 theorem TaggedMatrixRank.cartan_diag_eq_two3 (hy : TaggedMatrixRank.PointCountHypotheses L δ 𝔱) (i : Fin (TaggedMatrixRank.WeightedSlTwoNormEstimate δ).card) : TaggedMatrixRank.A hy i i = 2 := by
@@ -1108,7 +1108,7 @@ section Maps
 open PureShimura2 Polynomial
 variable {n : ℕ} {L : LieLattice2 n} {δ : SquareMatrix n ℚ} {𝔱 : Submodule ℚ (Fin n → ℚ)}
 
-theorem TaggedMatrixRank.spectralProj_mem_adjoin (l : ℂ) : TaggedMatrixRank.blockProjectionMatrix (TaggedMatrixRank.complexifiedMatrix δ) (TaggedMatrixRank.toFamily2 δ) l ∈ Algebra.adjoin ℂ {hPowDiv2.hMem8 δ} :=
+theorem TaggedMatrixRank.spectralProj_mem_adjoin (l : ℂ) : TaggedMatrixRank.blockProjectionMatrix (TaggedMatrixRank.complexifiedMatrix δ) (TaggedMatrixRank.toFamily2 δ) l ∈ Algebra.adjoin ℂ {SubdataAndModularForms.hMem8 δ} :=
   Polynomial.aeval_mem_adjoin_singleton ℂ (TaggedMatrixRank.complexifiedMatrix δ)
 
 theorem TaggedMatrixRank.map_mulVec_comp4 (σ : ℂ →+* ℂ) (M : SquareMatrix n ℂ) (w : Fin n → ℂ) : M.map σ *ᵥ (σ ∘ w) = σ ∘ (M *ᵥ w) :=
@@ -1460,7 +1460,7 @@ theorem TaggedMatrixRank.upper_companion (hA : A.map (Int.cast : ℤ → ℚ) = 
 
 end AlgebraicEstimates
 
-section GroundRelation
+section LieLatticeRootSpaces
 open PureShimura2
 variable {n : ℕ} {L : LieLattice2 n} {𝔱 : Submodule ℚ (Fin n → ℚ)}
 
@@ -1544,7 +1544,7 @@ theorem TaggedMatrixRank.inducedMap (R : RootDecomposition L (K := ℂ) (TaggedM
     refine TaggedMatrixRank.mulVec_mem_subfield K (fun p r => ?_) hWitness j
     rw [TaggedMatrixRank.killingMatrix_inv_eq_map hDetNe28, Matrix.map_apply]; exact SubfieldClass.ratCast_mem K _
 
-end GroundRelation
+end LieLatticeRootSpaces
 
 section IsSpecialPoint
 open PureShimura2 Polynomial
@@ -1636,7 +1636,7 @@ theorem TaggedMatrixRank.perm_apply_eq_of_fixes_torsion {n : ℕ} {δ : SquareMa
   induction hx using Submodule.span_induction with
   | mem v hWitness =>
     obtain ⟨a, ha, rfl⟩ := hWitness
-    have e : permutationTags (countable_algebraicClosure_rat a) = TaggedMatrixRank.criterion_of_coordinate_denominators a := rfl
+    have e : permutationTags (countable_algebraicClosure_rat a) = TaggedMatrixRank.ratVecToComplex a := rfl
     rw [e, TaggedMatrixRank.complexMat_mulVec_ratVecToComplex, (ht a).1 ha]
   | zero =>
     have e : permutationTags (0 : Fin n → ℝ) = 0 := by funext i; simp [permutationTags]
@@ -1706,4 +1706,4 @@ theorem exists_bounded_root_decomp : BoundedDenominatorStatement := by
 
 end Main
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

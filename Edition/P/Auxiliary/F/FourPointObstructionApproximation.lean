@@ -1,7 +1,7 @@
 /- Reading edition
-Relates the absence of four-point metric violations to efficient sign-table approximations
-of diagonal indicators, using cubic polynomial growth classes, and shows hard fine
-approximation forces a violation.
+Shows ¬FourPointViolation O gives approxBySignTables with J ≤ exp(η n) and error exp(-C
+n) above some n₀ in O. Hence hardFineApprox forces FourPointViolation allFunctions, and
+¬FourPointViolation cubicGrowth yields DiagonalApproximationHypothesis.
 -/
 
 module
@@ -30,7 +30,7 @@ theorem exists_approx_of_not_violation {O : GrowthClass} (h : ¬ FourPointViolat
   refine ((GrowthClass.HoldsAbove.scale_transfer_props (cross_pairing_asymp_restricts (Q :=
       Fin (2 ^ L)) h _ hEtaThirdPos) (K := 2 * L) (by linarith)).conj2
     (O.holdsAbove_const_le (4 ^ L / (η / 3)))).mono ?_
-  rintro C hC n ⟨⟨hCOne, H⟩, hn⟩ θ
+  rintro C hC n ⟨⟨hNGeScale, H⟩, hn⟩ θ
   obtain ⟨l, r, hr, rfl⟩ : ∃ l r, r < L ∧ n = L * l + r := ⟨n / L, n % L, Nat.mod_lt _ hLOne, (Nat.div_add_mod n L).symm⟩
   set n := L * l + r with hnl
   have hn' : (n : ℝ) = L * l + r := by simp [hnl]
@@ -62,8 +62,8 @@ theorem exists_approx_of_not_violation {O : GrowthClass} (h : ¬ FourPointViolat
 theorem hardFineApprox.violation_of_hardFineApprox (h : hardFineApprox) : FourPointViolation GrowthClass.allFunctions := by
   obtain ⟨δ, C, hδ, H⟩ := h
   by_contra hc
-  have routing_lower_bound : 0 < Real.log 2 := Real.log_pos one_lt_two
-  obtain ⟨n₀, -, h1⟩ := exists_approx_of_not_violation hc (mul_pos hδ routing_lower_bound)
+  have hLogTwoPos : 0 < Real.log 2 := Real.log_pos one_lt_two
+  obtain ⟨n₀, -, h1⟩ := exists_approx_of_not_violation hc (mul_pos hδ hLogTwoPos)
   obtain ⟨N, hN, hN'⟩ := (H.and_eventually (eventually_ge_atTop ⌈n₀ (2 * C + 1)⌉₊)).exists
   obtain ⟨J, hIndexJ, hI⟩ := h1 (2 * C + 1) (by linarith [Nat.cast_nonneg (α := ℝ) C]) N (Nat.ceil_le.1 hN')
     (1 / 2 ^ (C * N))
@@ -83,8 +83,8 @@ abbrev cubicGrowth : GrowthClass := GrowthClass.polynomialGrowth 3 (by norm_num)
 open FourCycleApproximation in
 private theorem diagonal_approx_step {n J J' lo hi acc z : ℕ} (hhi : 0 < hi) (hIndexJ : J ≤ J') (hJ' : J' ≤ 2 ^ n)
     (hlo : acc + 3 * n + 1 ≤ lo) (hz : 3 * n + 2 ≤ z) (h : approxBySignTables n J (1 / 2 ^ hi) (1 / 2 ^ (hi + acc + 1))) :
-    HasDyadicApproximation (diagonalIndicator2 n) (fun t => ∃ p ≤ n, IsSignNetwork (CellSide := fun _ =>
-        Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] t)
+    HasDyadicApproximation (diagonalIndicator2 n) (fun t => ∃ p ≤ n, IsSignNetwork (VertexInput := fun _ =>
+        Fin (2 ^ n)) fourCycleEndpoints ![p, p, n - p, n - p] t)
       J' lo hi acc z := by
   obtain ⟨t, Z, h⟩ := h
   refine has_dyadic_approx_of_scaled_error ⟨0, n.zero_le, fun _ _ _ => 0, fun _ _ _ _ _ => rfl, fun x => by simp⟩ hhi
@@ -103,7 +103,7 @@ private theorem diagonal_approx_step {n J J' lo hi acc z : ℕ} (hhi : 0 < hi) (
 
 theorem main_of_not_violation_cubic (h : ¬ FourPointViolation cubicGrowth) : DiagonalApproximationHypothesis := by
   intro ρ hρ
-  have routing_lower_bound : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hLogTwoPos : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hRhoPos : (0 : ℝ) < ρ := by exact_mod_cast hρ
   obtain ⟨f, ⟨a, ha⟩, H⟩ := exists_approx_of_not_violation h (η := Real.log 2 / (2 * ρ)) (by positivity)
   refine ⟨8 * ⌈a⌉₊ + ρ, 5, fun C C' n hC hC' hn => ?_⟩

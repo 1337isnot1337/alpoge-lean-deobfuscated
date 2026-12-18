@@ -9,7 +9,7 @@ import P.NumberFields.O.OppositeTorusActionComparisonPart3
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 
 theorem cross_level_torus_approx_of_bounds (comm : CrossLevelOppositeCompatibility) (eval_pairing_cancels : CrossLevelSumCancellation) (agreeOn : LowerGradingFiltrationBound) : CrossLevelTorusApproximation := by
   intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c t hTCond N N' hc hReductionBound hunif hNSpec hNBound hDivMulLe hNPrimeAux

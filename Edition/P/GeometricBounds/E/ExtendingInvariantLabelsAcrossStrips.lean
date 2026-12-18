@@ -159,8 +159,8 @@ private lemma horizontal_label_unique (hP : RootCoveringProps) (hk : 0 < k) {S :
 
 private lemma eventually_has_horizontal_label (hP : RootCoveringProps) (hk : 0 < k) (S : Frame k d)
     (u : WeightedPlaneAndMonicCoefficients k d) {a b : ℝ} (l : Fin k → ℂ) {z : ℂ × ℂ}
-    (hz : z ∈ u.saturated_of_lift_base {T | T.re ∈ Ioo a b}) :
-    ∃ j, ∀ᶠ z' in 𝓝[u.saturated_of_lift_base univ] z, HasHorizontalLabel S u a b l z' (l j) := by
+    (hz : z ∈ u.separableRootLocus {T | T.re ∈ Ioo a b}) :
+    ∃ j, ∀ᶠ z' in 𝓝[u.separableRootLocus univ] z, HasHorizontalLabel S u a b l z' (l j) := by
   obtain ⟨hzs, hsep, hIsRoot5⟩ := hz
   obtain ⟨δ, hδ, σ, hSigmaCont, hσ, hSigmaSpec, hSigmaProp5⟩ := exists_locally_unique_root_section hP hk u hsep hIsRoot5
   have hlt : max a (z.1.re - δ / 2) < z.1.re := max_lt hzs.1 (by linarith)

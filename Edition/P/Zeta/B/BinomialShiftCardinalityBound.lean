@@ -24,7 +24,7 @@ variable {κ m N : ℕ} {𝓔 : Finset (CoordIndex2 κ m → ℤ)}
 theorem scaled_entropy_error_bounds {c : ℕ} (hc : 10 ≤ c) {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} (hE : ScaleBounds7 c sc g) {κ m : ℕ} (hκ : 1 ≤ κ)
     (hKappaMLe2 : (κ : ℝ) * (m + 1) ≤ sc.T ^ (1 / 2000 : ℝ)) :
     (m : ℝ) / (g.β * sc.T) ^ c ≤ 1 / 4 ∧ 1 ≤ (g.β * sc.T) ^ c ∧
-    (m : ℝ) * (((κ * (m + 1) : ℕ) : ℝ) * (50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * ((m : ℝ) / (g.β * sc.T) ^ c)
+    (m : ℝ) * (((κ * (m + 1) : ℕ) : ℝ) * (50 * sc.e + (20 * sc.e + 20 * entropyScale (2 * ((m : ℝ) / (g.β * sc.T) ^ c)
       + 2 * sc.τ) sc.T))) ≤ PrimePowerApproximation.lowDigitSum sc 5 := by
   set T := sc.T with hTEq4
   have hHundredLeT : (100 : ℝ) ≤ T := sc.hundred_le_T
@@ -102,8 +102,8 @@ theorem scaled_entropy_error_bounds {c : ℕ} (hc : 10 ≤ c) {sc : InfiniteDept
         gcongr
         exact inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT)
       _ = 4 * (T ^ 4)⁻¹ := by ring
-  have hEntropyErrorBound : conditionalEntropy_le_error_bound t T ≤ 4 * (T ^ 2)⁻¹ := by
-    unfold conditionalEntropy_le_error_bound
+  have hEntropyErrorBound : entropyScale t T ≤ 4 * (T ^ 2)⁻¹ := by
+    unfold entropyScale
     rw [Real.sqrt_le_left (by positivity)]
     calc Real.binEntropy t + t * T ≤ 10 * (T ^ 4)⁻¹ := by linarith
       _ ≤ (4 * (T ^ 2)⁻¹) ^ 2 := by
@@ -116,7 +116,7 @@ theorem scaled_entropy_error_bounds {c : ℕ} (hc : 10 ≤ c) {sc : InfiniteDept
       _ ≤ (T ^ 2)⁻¹ := by
         apply inv_anti₀ (by positivity)
         exact pow_le_pow_right₀ hOneLeT (by omega)
-  have hTermBound9 : 50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound t T) ≤ 150 * (T ^ 2)⁻¹ := by linarith
+  have hTermBound9 : 50 * sc.e + (20 * sc.e + 20 * entropyScale t T) ≤ 150 * (T ^ 2)⁻¹ := by linarith
   have hMKappaSuccMulBound : (m : ℝ) * ((κ * (m + 1) : ℕ) : ℝ) ≤ T ^ (1 / 1000 : ℝ) := by
     push_cast
     have h2 : T ^ (1 / 1000 : ℝ) = T ^ (1 / 2000 : ℝ) * T ^ (1 / 2000 : ℝ) := by
@@ -146,10 +146,10 @@ theorem scaled_entropy_error_bounds {c : ℕ} (hc : 10 ≤ c) {sc : InfiniteDept
       _ = 150 * (T ^ (1 / 2 : ℝ) * T ^ (1 / 2 : ℝ)) * (T ^ 2)⁻¹ := by ring
       _ = 150 / T := by rw [hSqrtMul2]; field_simp
       _ ≤ 1 := by rw [div_le_one hTPos4]; exact hOneFiftyLeT
-  calc (m : ℝ) * (((κ * (m + 1) : ℕ) : ℝ) * (50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound t T)))
-      = ((m : ℝ) * ((κ * (m + 1) : ℕ) : ℝ)) * (50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound t T)) := by ring
+  calc (m : ℝ) * (((κ * (m + 1) : ℕ) : ℝ) * (50 * sc.e + (20 * sc.e + 20 * entropyScale t T)))
+      = ((m : ℝ) * ((κ * (m + 1) : ℕ) : ℝ)) * (50 * sc.e + (20 * sc.e + 20 * entropyScale t T)) := by ring
     _ ≤ T ^ (1 / 1000 : ℝ) * (150 * (T ^ 2)⁻¹) := by
-      have hEntropyErrorNonneg : 0 ≤ conditionalEntropy_le_error_bound t T := Real.sqrt_nonneg _
+      have hEntropyErrorNonneg : 0 ≤ entropyScale t T := Real.sqrt_nonneg _
       apply mul_le_mul hMKappaSuccMulBound hTermBound9 (by linarith) (Real.rpow_nonneg hTPos4.le _)
     _ ≤ PrimePowerApproximation.lowDigitSum sc 5 := hfin
 

@@ -1,7 +1,11 @@
 /- Reading edition
-Shows that the norm of the push-forward of the box approximants to the residue lattice
-stays close to an expected value, given injective encodings and moduli large relative to
-the height bound.
+Combines three estimates for the push-forward of box approximants to the residue
+lattice, given injective encodings and moduli large relative to the height bound. The
+squared family norm is close to the sum of cross energies when the index set is
+nonempty. The cut-out weight norm is small. A residual shift bound holds against any
+cell stable family satisfying the stated bounds.
+Warning: suffixes in shared names such as `Setup2`, `CoordIndex2`, and `ScaleBounds7`
+carry no meaning.
 -/
 
 module
@@ -25,10 +29,10 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 
 theorem pushForward_norm_close (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
     ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+      FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), Function.Injective (gridLiftInt 𝓔 N) →
-    ∀ radius9 : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) → Real.log radius9 ≤ Θ ^ 2 →
-    ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)], (∀ i, radius9 * sc.T ^ c ≤ Q i) →
+    ∀ radius : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius) → Real.log radius ≤ Θ ^ 2 →
+    ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)], (∀ i, radius * sc.T ^ c ≤ Q i) →
       (∀ i, Real.log (Q i) ≤ sc.T ^ (1 / 1000 : ℝ) / 2) →
     ∀ J : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q α.2) (windowIndicatorSum g i₀ kl logTwoSteps α),
       (𝓔.Nonempty → |TransferCertificate.familyNorm (pushForward (N := N) 𝓔 fun α => (J α).toRationalApproximantFamily.toStructuralData) ^ 2 -
@@ -44,16 +48,16 @@ theorem pushForward_norm_close (hH : BandApproximantExists) : ∃ C c : ℕ, ∀
   obtain ⟨cIndex, cc, hc⟩ := cutOut_pushForward_norm_le hH
   obtain ⟨lIndex, cl, hl⟩ := digitShift_le_of_box_and_approximants hH
   refine ⟨nIndex + cIndex + lIndex, cn + cc + cl, ?_⟩
-  generalize hTensorRewrite : nIndex + cIndex + lIndex = C
+  generalize hCEq : nIndex + cIndex + lIndex = C
   generalize hcEq : cn + cc + cl = c
-  intro w sc g hE ε Θ r κ m N hNBound ϖ i₀ kl logTwoSteps hS 𝓔 hinj radius9 hMemRange hLogBound Q hQNonneg hQLower hQBound J
-  refine ⟨fun hEAux => hn w sc g (hE.mono (by omega)) ε Θ r κ m N ϖ i₀ kl logTwoSteps (hS.mono (by omega) (by omega)) 𝓔 hEAux hinj radius9
-      hMemRange hLogBound Q (fun i => mul_T_pow_le_of_le sc (Nat.cast_nonneg _) (by omega) (hQLower i)) hQBound J,
-    hc w sc g (hE.mono (by omega)) ε Θ r κ m N ϖ i₀ kl logTwoSteps (hS.mono (by omega) (by omega)) 𝓔 hinj radius9
-      hMemRange hLogBound Q (fun i => mul_T_pow_le_of_le sc (Nat.cast_nonneg _) (by omega) (hQLower i)) hQBound J, ?_⟩
-  intro N₁ nAux hN₁ hN₁' hNAux ζ hζ
-  exact hl w sc g (hE.mono (by omega)) ε Θ r κ m N ϖ i₀ kl logTwoSteps (hS.mono (by omega) (by omega)) 𝓔 hinj radius9
-    hMemRange hLogBound Q (fun i => mul_T_pow_le_of_le sc (Nat.cast_nonneg _) (by omega) (hQLower i)) hQBound J N₁ hN₁
-    (le_trans (div_eps_pow_mul_T_pow_mono sc hS.ε_pos (by omega) (by omega)) hN₁') hNAux ζ hζ
+  intro w sc g hE ε Θ r κ m N hNBound ϖ i₀ kl logTwoSteps hS 𝓔 hinj radius hEntryBound hLogBound Q hQNonneg hQLower hQBound J
+  refine ⟨fun hENonempty => hn w sc g (hE.mono (by omega)) ε Θ r κ m N ϖ i₀ kl logTwoSteps (hS.mono (by omega) (by omega)) 𝓔 hENonempty hinj radius
+      hEntryBound hLogBound Q (fun i => mul_T_pow_le_of_le sc (Nat.cast_nonneg _) (by omega) (hQLower i)) hQBound J,
+    hc w sc g (hE.mono (by omega)) ε Θ r κ m N ϖ i₀ kl logTwoSteps (hS.mono (by omega) (by omega)) 𝓔 hinj radius
+      hEntryBound hLogBound Q (fun i => mul_T_pow_le_of_le sc (Nat.cast_nonneg _) (by omega) (hQLower i)) hQBound J, ?_⟩
+  intro N₁ nAux hN₁ hN₁' hVanishingSupply ζ hζ
+  exact hl w sc g (hE.mono (by omega)) ε Θ r κ m N ϖ i₀ kl logTwoSteps (hS.mono (by omega) (by omega)) 𝓔 hinj radius
+    hEntryBound hLogBound Q (fun i => mul_T_pow_le_of_le sc (Nat.cast_nonneg _) (by omega) (hQLower i)) hQBound J N₁ hN₁
+    (le_trans (div_eps_pow_mul_T_pow_mono sc hS.ε_pos (by omega) (by omega)) hN₁') hVanishingSupply ζ hζ
 
 end ZetaTheory.Filter

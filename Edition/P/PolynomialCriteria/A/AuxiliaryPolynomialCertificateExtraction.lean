@@ -12,10 +12,10 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 private theorem mem_vanishing_conditions_of_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m : ℕ} {v : Fin 3} {e : ℕ} {g g' : ℝ}
-    {P : CoordPolynomial K (constantDepth 2 (m + 1))} (h : P ∈ vanishingConditions p K m v e g) (hg : g' ≤ g) :
-        P ∈ vanishingConditions p K m v e g' := by
-  refine mem_vanishingConditions_iff.2 fun I => ?_
-  have hI := mem_vanishingConditions_iff.1 h I
+    {P : CoordPolynomial K (constantDepth 2 (m + 1))} (h : P ∈ localVanishingSpace p K m v e g) (hg : g' ≤ g) :
+        P ∈ localVanishingSpace p K m v e g' := by
+  refine mem_local_jet_space_iff.2 fun I => ?_
+  have hI := mem_local_jet_space_iff.1 h I
   rw [supportLowerBound, mem_restrictSupport_iff] at hI ⊢
   intro a ha
   exact (sub_le_sub_right hg _).trans (hI ha)
@@ -23,7 +23,7 @@ private theorem mem_vanishing_conditions_of_le {p : ℕ} [Fact p.Prime] {K : Typ
 private theorem derivative_mem_certificate_space {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m d i N : ℕ}
     {P : CoordPolynomial K (constantDepth 2 (m + 1))} (hr : r < p) (hi : 1 ≤ i) (hPN : P ∈ exactWeight p _ K 1 N)
     (hMemFiltration2 : ∀ j : Fin 2, P ∈ weightAtMost p _ K (indicatorWeight2 {j}) (N - d - i))
-    (hVanish21 : ∀ (v : Fin 3) (e : ℕ), ¬ p ∣ e → P ∈ vanishingConditions p K m v e ((e - 1) * d))
+    (hVanish21 : ∀ (v : Fin 3) (e : ℕ), ¬ p ∣ e → P ∈ localVanishingSpace p K m v e ((e - 1) * d))
     {I : WittMultiIndex (constantDepth 2 (m + 1))} (hI : indexWeight p 1 I ≤ 4 * m + 3) : D p K I P ∈ certificateSpace p K r m d N := by
   have h1 : 0 ≤ indexWeight p 1 I := indexWeight_nonneg (fun _ => zero_le_one) I
   have hi' : (1 : ℝ) ≤ i := by exact_mod_cast hi
@@ -36,7 +36,7 @@ private theorem derivative_mem_certificate_space {p : ℕ} [Fact p.Prime] {K : T
     have hD := deriv_mem_weightedDegLe I (hMemFiltration2 j)
     exact mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hD a ha).trans (by linarith)
   · have hpe : ¬ p ∣ e := fun hd => by have := Nat.le_of_dvd (by omega) hd; omega
-    refine mem_vanishing_conditions_of_le (derivative_vanishingConditions (hVanish21 v e hpe) I) ?_
+    refine mem_vanishing_conditions_of_le (diff_mem_local_jet_space (hVanish21 v e hpe) I) ?_
     have : (0 : ℝ) ≤ e + m + 1 := by positivity
     nlinarith
 

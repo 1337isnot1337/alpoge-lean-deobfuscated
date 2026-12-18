@@ -1,6 +1,6 @@
 /- Reading edition
-Represents finite joins of paired filtration steps by unions of upper rectangles and
-proves that the representation respects meets, joins, measurability and valuation.
+Represents finite joins of paired Filtration2 meets by upper-rectangle unions, proving
+⊥, ⊤, ⊔, ⊓ closure, sublattice membership, and val U = (jointMeasure x y).real A.
 -/
 
 module
@@ -37,15 +37,15 @@ theorem measurable_set_upper_ray (a : WithBot ℝ) : MeasurableSet (upperRay a) 
   induction a <;> simp
 
 abbrev RectangleThreshold := WithBot ℝ × WithBot ℝ
-def normalize_to_quadric (p : RectangleThreshold) : Set (ℝ × ℝ) := upperRay p.1 ×ˢ upperRay p.2
+def upperRectangle (p : RectangleThreshold) : Set (ℝ × ℝ) := upperRay p.1 ×ˢ upperRay p.2
 def gridCorner (x y : Filtration2 L) (p : RectangleThreshold) : L := x.extendedStep2 p.1 ⊓ y.extendedStep2 p.2
 
-theorem measurable_set_upper_rectangle (p : RectangleThreshold) : MeasurableSet (normalize_to_quadric p) := (measurable_set_upper_ray _).prod (measurable_set_upper_ray _)
-theorem upper_rectangle_sup (p q : RectangleThreshold) : normalize_to_quadric (p ⊔ q) = normalize_to_quadric p ∩ normalize_to_quadric q := by
-  rw [normalize_to_quadric, normalize_to_quadric, normalize_to_quadric, prod_inter_prod, ← upper_ray_max, ← upper_ray_max]; rfl
-theorem measure_upper_rectangle_eq_val (x y : Filtration2 L) (p : RectangleThreshold) : (jointMeasure x y).real (normalize_to_quadric p) = val (gridCorner x y p) := by
+theorem measurable_set_upper_rectangle (p : RectangleThreshold) : MeasurableSet (upperRectangle p) := (measurable_set_upper_ray _).prod (measurable_set_upper_ray _)
+theorem upper_rectangle_sup (p q : RectangleThreshold) : upperRectangle (p ⊔ q) = upperRectangle p ∩ upperRectangle q := by
+  rw [upperRectangle, upperRectangle, upperRectangle, prod_inter_prod, ← upper_ray_max, ← upper_ray_max]; rfl
+theorem measure_upper_rectangle_eq_val (x y : Filtration2 L) (p : RectangleThreshold) : (jointMeasure x y).real (upperRectangle p) = val (gridCorner x y p) := by
   obtain ⟨a, b⟩ := p
-  induction a <;> induction b <;> simp only [normalize_to_quadric, gridCorner, upper_ray_bot, upper_ray_coe, extended_step_bot, extended_step_coe, inf_top_eq,
+  induction a <;> induction b <;> simp only [upperRectangle, gridCorner, upper_ray_bot, upper_ray_coe, extended_step_bot, extended_step_coe, inf_top_eq,
     top_inf_eq, jointMeasure_Ici_prod_Ici, jointMeasure_Ici_prod_univ, jointMeasure_univ_prod_Ici]
   rw [univ_prod_univ, jointMeasure_univ, mass2]
 
@@ -54,7 +54,7 @@ theorem inf_sup_paired_steps (x y : Filtration2 L) (s t : Finset RectangleThresh
   sup_inf_sup_antitone_prod x.extended_step_antitone y.extended_step_antitone s t
 
 theorem val_sup_eq_measure_union (x y : Filtration2 L) {J : Type*} (s : Finset J) (p : J → RectangleThreshold) :
-    val (s.sup fun j => gridCorner x y (p j)) = (jointMeasure x y).real (⋃ j ∈ s, normalize_to_quadric (p j)) := by
+    val (s.sup fun j => gridCorner x y (p j)) = (jointMeasure x y).real (⋃ j ∈ s, upperRectangle (p j)) := by
   classical
   induction s using Finset.induction_on generalizing p with
   | empty => simp [CompleteValuedLattice.val_bot]
@@ -63,10 +63,10 @@ theorem val_sup_eq_measure_union (x y : Filtration2 L) {J : Type*} (s : Finset J
       have := inf_sup_paired_steps x y (s.image p) {p j}
       rwa [Finset.sup_image, Finset.sup_singleton, Finset.product_singleton, Finset.sup_map, Finset.sup_image]
         at this
-    have inter : (⋃ i ∈ s, normalize_to_quadric (p i)) ∩ normalize_to_quadric (p j) = ⋃ i ∈ s, normalize_to_quadric (p i ⊔ p j) := by
+    have inter : (⋃ i ∈ s, upperRectangle (p i)) ∩ upperRectangle (p j) = ⋃ i ∈ s, upperRectangle (p i ⊔ p j) := by
       simp only [upper_rectangle_sup, iUnion_inter]
     have h₁ := ValuedLattice.val_sup_add_val_inf2 (s.sup fun i => gridCorner x y (p i)) (gridCorner x y (p j))
-    have h₂ := measureReal_union_add_inter (μ := jointMeasure x y) (s := ⋃ i ∈ s, normalize_to_quadric (p i)) (measurable_set_upper_rectangle (p j))
+    have h₂ := measureReal_union_add_inter (μ := jointMeasure x y) (s := ⋃ i ∈ s, upperRectangle (p i)) (measurable_set_upper_rectangle (p j))
       (measure_ne_top _ _) (measure_ne_top _ _)
     rw [meet, ih, ih, ← measure_upper_rectangle_eq_val] at h₁
     rw [inter] at h₂
@@ -74,13 +74,13 @@ theorem val_sup_eq_measure_union (x y : Filtration2 L) {J : Type*} (s : Finset J
     linarith
 
 def RectangleRepresentation (x y : Filtration2 L) (U : L) (A : Set (ℝ × ℝ)) : Prop :=
-  ∃ s : Finset RectangleThreshold, U = s.sup (gridCorner x y) ∧ A = ⋃ p ∈ s, normalize_to_quadric p
+  ∃ s : Finset RectangleThreshold, U = s.sup (gridCorner x y) ∧ A = ⋃ p ∈ s, upperRectangle p
 
 namespace RectangleRepresentation
 variable {x y : Filtration2 L} {U V : L} {A B : Set (ℝ × ℝ)}
-theorem map_const_bot : RectangleRepresentation x y ⊥ ∅ := ⟨∅, rfl, by simp⟩
-theorem single_rectangle (p : RectangleThreshold) : RectangleRepresentation x y (gridCorner x y p) (normalize_to_quadric p) := ⟨{p}, by simp, by simp⟩
-theorem top : RectangleRepresentation x y ⊤ univ := by simpa [gridCorner, normalize_to_quadric] using single_rectangle (x := x) (y := y) (⊥, ⊥)
+theorem bot_empty : RectangleRepresentation x y ⊥ ∅ := ⟨∅, rfl, by simp⟩
+theorem single_rectangle (p : RectangleThreshold) : RectangleRepresentation x y (gridCorner x y p) (upperRectangle p) := ⟨{p}, by simp, by simp⟩
+theorem top : RectangleRepresentation x y ⊤ univ := by simpa [gridCorner, upperRectangle] using single_rectangle (x := x) (y := y) (⊥, ⊥)
 theorem sup2 (h : RectangleRepresentation x y U A) (h' : RectangleRepresentation x y V B) : RectangleRepresentation x y (U ⊔ V) (A ∪ B) := by
   classical
   obtain ⟨s, rfl, rfl⟩ := h
@@ -103,7 +103,7 @@ theorem val_eq_measure (h : RectangleRepresentation x y U A) : val U = (jointMea
 theorem measurable_set (h : RectangleRepresentation x y U A) : MeasurableSet A := by
   obtain ⟨s, rfl, rfl⟩ := h
   exact s.measurableSet_biUnion fun p _ => measurable_set_upper_rectangle p
-theorem mem_hom_iff_intertwines (h : RectangleRepresentation x y U A) {𝒜 : Sublattice L} (bot : ⊥ ∈ 𝒜) (top : ⊤ ∈ 𝒜) (hx : ∀ a, x.step a ∈ 𝒜)
+theorem mem_sublattice (h : RectangleRepresentation x y U A) {𝒜 : Sublattice L} (bot : ⊥ ∈ 𝒜) (top : ⊤ ∈ 𝒜) (hx : ∀ a, x.step a ∈ 𝒜)
     (hy : ∀ a, y.step a ∈ 𝒜) : U ∈ 𝒜 := by
   obtain ⟨s, rfl, -⟩ := h
   have key : ∀ z : Filtration2 L, (∀ a, z.step a ∈ 𝒜) → ∀ a, z.extendedStep2 a ∈ 𝒜 := fun z hz a => by

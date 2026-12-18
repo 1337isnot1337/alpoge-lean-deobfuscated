@@ -1,6 +1,6 @@
 /- Reading edition
-Factors coprime polynomial pairs into Frobenius powers of pairs with nonzero Wronskian and
-isolates the exceptional monomials in a three-point score bound.
+For coprime f,g over 𝔽ₚ and constant weight a at three points, five times the diagonal
+score is ≤ 3a unless g = f X^(p^e) and 2p^e < 3a < 4p^e. Use Frobenius and the Wronskian.
 -/
 
 module
@@ -43,8 +43,8 @@ theorem exists_frobenius_pair_wronskian_ne {f g : (ZMod p)[X]} (h : IsCoprime f 
     have hDegNeZero : pairDegree f₁ g₁ ≠ 0 := right_ne_zero_of_mul hD
     have h₁ : IsCoprime f₁ g₁ := (IsCoprime.pow_iff (by omega) (by omega)).1 h
     have hlt : pairDegree f₁ g₁ < n := hn ▸ lt_mul_of_one_lt_left (Nat.pos_of_ne_zero hDegNeZero) hp
-    obtain ⟨i, f₀, g₀, rfl, rfl, h₀, hPairNeZero2⟩ := ih _ hlt h₁ hDegNeZero rfl
-    exact ⟨i + 1, f₀, g₀, by rw [← pow_mul, pow_succ], by rw [← pow_mul, pow_succ], h₀, hPairNeZero2⟩
+    obtain ⟨i, f₀, g₀, rfl, rfl, h₀, hW0⟩ := ih _ hlt h₁ hDegNeZero rfl
+    exact ⟨i + 1, f₀, g₀, by rw [← pow_mul, pow_succ], by rw [← pow_mul, pow_succ], h₀, hW0⟩
 
 theorem target_order_frobenius {f g : (ZMod p)[X]} (h : IsCoprime f g) (hD : pairDegree f g ≠ 0) (i : ℕ)
     (v : OnePoint (ZMod p)) : projectiveVanishingOrder v (pairDegree (f ^ p ^ i) (g ^ p ^ i))
@@ -55,7 +55,7 @@ theorem target_order_frobenius {f g : (ZMod p)[X]} (h : IsCoprime f g) (hD : pai
 theorem three_point_frobenius_score_bound (a : ℕ) {N : Finset (OnePoint (ZMod p))} (h3 : N.card = 3) {f g : (ZMod p)[X]}
     (h : IsCoprime f g) (hW : wronskian f g ≠ 0) (i : ℕ) :
     (2 * pairDegree f g + 1) * diagonalPairScore (fun _ => a) N (f ^ p ^ i) (g ^ p ^ i) ≤ 3 * a := by
-  have hReduce := natDegree_wronskian_add_two_le hW
+  have hWronskianDegLe := natDegree_wronskian_add_two_le hW
   have hD : pairDegree f g ≠ 0 := by omega
   have hq : p ^ i ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
   have hsum := sum_target_order_add_two_le hW N
@@ -65,7 +65,7 @@ theorem three_point_frobenius_score_bound (a : ℕ) {N : Finset (OnePoint (ZMod 
   set D := pairDegree f g
   set q := p ^ i
   set o : OnePoint (ZMod p) → ℕ := fun v => projectiveVanishingOrder v D (targetPolynomial v f g)
-  have hValLe7 : ∀ v ∈ N, (2 * D + 1 : ℤ) * min (a : ℤ) (2 * (q * o v : ℕ) - a) ≤ a + 2 * D * q * o v := by
+  have hTermBound : ∀ v ∈ N, (2 * D + 1 : ℤ) * min (a : ℤ) (2 * (q * o v : ℕ) - a) ≤ a + 2 * D * q * o v := by
     intro v _
     have h₁ := min_le_left (a : ℤ) (2 * (q * o v : ℕ) - a)
     have h₂ := min_le_right (a : ℤ) (2 * (q * o v : ℕ) - a)
@@ -73,7 +73,7 @@ theorem three_point_frobenius_score_bound (a : ℕ) {N : Finset (OnePoint (ZMod 
     have h₄ := mul_le_mul_of_nonneg_left h₂ (show (0 : ℤ) ≤ D by positivity)
     push_cast at h₃ h₄ ⊢
     linarith
-  have hs := Finset.sum_le_sum hValLe7
+  have hs := Finset.sum_le_sum hTermBound
   rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, h3, ← Finset.mul_sum] at hs
   have hsum' : (∑ v ∈ N, (o v : ℤ)) ≤ 2 * D + 1 := by
     have : ∑ v ∈ N, o v ≤ 2 * D + 1 := by
@@ -86,17 +86,17 @@ theorem three_point_frobenius_score_bound (a : ℕ) {N : Finset (OnePoint (ZMod 
   linarith
 
 theorem three_point_score_nonpos_of_order_zero {k : Type} [Field k] (a : ℕ) {N : Finset (OnePoint k)} (h3 : N.card = 3)
-    {f g : k[X]} (h : IsCoprime f g) (hD : pairDegree f g ≠ 0) {v : OnePoint k} (hWitness : v ∈ N)
+    {f g : k[X]} (h : IsCoprime f g) (hD : pairDegree f g ≠ 0) {v : OnePoint k} (hvSpec : v ∈ N)
     (ho : projectiveVanishingOrder v (pairDegree f g) (targetPolynomial v f g) = 0) : diagonalPairScore (fun _ => a) N f g ≤ 0 := by
   classical
-  rw [diagonalScore_eq_of_degree_ne_zero a N h hD, ← Finset.add_sum_erase N _ hWitness, ho]
-  have hValLe7 : ∀ w ∈ N.erase v, min (a : ℤ) (2 * projectiveVanishingOrder w (pairDegree f g)
+  rw [diagonalScore_eq_of_degree_ne_zero a N h hD, ← Finset.add_sum_erase N _ hvSpec, ho]
+  have hTermLeDeg : ∀ w ∈ N.erase v, min (a : ℤ) (2 * projectiveVanishingOrder w (pairDegree f g)
       (targetPolynomial w f g) - a) ≤ pairDegree f g := by
     intro w _
     have := target_order_le_pairDegree h hD w
     omega
-  have hs := Finset.sum_le_sum hValLe7
-  rw [Finset.sum_const, Finset.card_erase_of_mem hWitness, h3] at hs
+  have hs := Finset.sum_le_sum hTermLeDeg
+  rw [Finset.sum_const, Finset.card_erase_of_mem hvSpec, h3] at hs
   simp only [nsmul_eq_mul] at hs
   push_cast at hs ⊢
   omega
@@ -127,10 +127,10 @@ theorem three_point_score_le_or_frobenius (a : ℕ) {N : Finset (OnePoint (ZMod 
     omega
   obtain ⟨i, f₀, g₀, rfl, rfl, h₀, hW⟩ := exists_frobenius_pair_wronskian_ne h hD
   have hq : p ^ i ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
-  have hPairNeZero : pairDegree f₀ g₀ ≠ 0 := fun e => hD (by rw [pairDegree_pow, e, mul_zero])
+  have hDeg0NeZero : pairDegree f₀ g₀ ≠ 0 := fun e => hD (by rw [pairDegree_pow, e, mul_zero])
   by_cases h₁ : pairDegree f₀ g₀ = 1
-  · have hfix : ∀ v ∈ N, projectiveVanishingOrder v 1 (targetPolynomial v f₀ g₀) ≠ 0 := fun v hWitness e =>
-      hneg (three_point_score_nonpos_of_order_zero a h3 h hD hWitness (by rw [target_order_frobenius h₀ hPairNeZero, h₁, e, mul_zero]))
+  · have hfix : ∀ v ∈ N, projectiveVanishingOrder v 1 (targetPolynomial v f₀ g₀) ≠ 0 := fun v hvSpec e =>
+      hneg (three_point_score_nonpos_of_order_zero a h3 h hD hvSpec (by rw [target_order_frobenius h₀ hDeg0NeZero, h₁, e, mul_zero]))
     obtain rfl := eq_mul_X_of_three_fixed_targets h₁ h3 hfix
     rw [mul_pow] at h hneg ⊢
     have := three_point_score_mul_X_pow_le a h3 hq h
@@ -159,7 +159,7 @@ theorem projectivePairEval_one_X_prime_pow (e : ℕ) : projectivePairEval (1 : (
   have hD : pairDegree (1 : (ZMod p)[X]) (X ^ p ^ e) = p ^ e := by simp [pairDegree]
   funext s
   induction s using OnePoint.rec with
-  | infty => simp [projectivePairEval, hD, ratio_const_of_sq_eq, coeff_one, (Fact.out : p.Prime).ne_zero]
-  | coe v => simp [projectivePairEval, ratio_const_of_sq_eq, ZMod.pow_card_pow]
+  | infty => simp [projectivePairEval, hD, projectiveRatio, coeff_one, (Fact.out : p.Prime).ne_zero]
+  | coe v => simp [projectivePairEval, projectiveRatio, ZMod.pow_card_pow]
 
 end AuxiliaryTheory.PrimeCoordinates.ProjectivePairScores

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines frequent approximability of tensor powers by bounded rational tensors with small
-cost, proves stability lemmas, and deduces a logarithmic lower bound on cost via a
-substitution argument.
+Approximable controls θx^⊗l modulo ℤ for all θ at arbitrarily large l. The source name
+hpos identifies the transformed basis labels. For |Q| ≥ 2, Flat.subst uses restriction
+to x ⊗ b, integral b and the size and error bounds to obtain 32 log |Q| ≤ s + F(b).
 -/
 
 module
@@ -23,12 +23,12 @@ variable {Λ : Type} [Fintype Λ] [DecidableEq Λ] {X Y : Λ → Type} [∀ v, F
 
 def TensorValuation.Approximable {P : Type} (F : TensorValuation P) (x : (∀ v, X v) → ℚ) (y : Λ → P) (s H c : ℝ) : Prop :=
   ∃ᶠ l : ℕ in atTop, ∀ θ : ℝ, ∃ (D : (∀ v, Fin l → X v) → ℚ) (Z : (∀ v, Fin l → X v) → ℤ),
-    (∀ z, |θ * scale2 l x z - D z - Z z| ≤ Real.exp (-c * l)) ∧ (∀ z, |(D z : ℝ)| ≤ Real.exp (H * l)) ∧
+    (∀ z, |θ * tensorPow l x z - D z - Z z| ≤ Real.exp (-c * l)) ∧ (∀ z, |(D z : ℝ)| ≤ Real.exp (H * l)) ∧
       F.val (mkLabeled D y) ≤ s * l
 
-private theorem tensorPow_diagonal3 (Q : Type) [DecidableEq Q] (l : ℕ) : scale2 l (oppositeSideDelta Q) = oppositeSideDelta (Fin l → Q) := by
+private theorem tensorPow_oppositeSideDelta (Q : Type) [DecidableEq Q] (l : ℕ) : tensorPow l (oppositeSideDelta Q) = oppositeSideDelta (Fin l → Q) := by
   funext z
-  simp only [scale2, oppositeSideDelta, prod_ite_zero, mem_univ, forall_const, prod_const_one, funext_iff]
+  simp only [tensorPow, oppositeSideDelta, prod_ite_zero, mem_univ, forall_const, prod_const_one, funext_iff]
   exact if_congr forall_comm rfl rfl
 
 private theorem large_alphabet_lower_bound (K ε : ℝ) (hε : 0 < ε) : ∃ q₀ : ℕ, ∀ (Q : Type) [Fintype Q] [DecidableEq Q],
@@ -52,15 +52,15 @@ private theorem subst_aux (F : Flat) (pos : Λ → EuclideanPlane) (e : CellSide
     [Nonempty Q] {x : (∀ v, X v) → ℚ} {b : (∀ v, Y v) → ℚ} (hb : Integral b) {B s H c η acc : ℝ} {l J : ℕ}
     (hX : ∑ v, Real.log (Fintype.card (X v)) ≤ B) (hY : ∑ v, Real.log (Fintype.card (Y v)) ≤ B)
     (hb' : ∀ z, |(b z : ℝ)| ≤ Real.exp B) (hη : 0 ≤ η) (hIndexJ : (J : ℝ) ≤ Real.exp (η * l))
-    (h : SignedDyadicApprox (1 / 2) acc J (scale2 l (push e (oppositeSideDelta Q))) (scale2 l (tensor2 x b)))
-    (ha : ∀ θ, F.ControlledApprox (scale2 l x) pos θ (Real.exp (-c * l)) (Real.exp (H * l)) (s * l)) :
+    (h : SignedDyadicApprox (1 / 2) acc J (tensorPow l (push e (oppositeSideDelta Q))) (tensorPow l (tensor2 x b)))
+    (ha : ∀ θ, F.ControlledApprox (tensorPow l x) pos θ (Real.exp (-c * l)) (Real.exp (H * l)) (s * l)) :
     F.ControlledApprox (oppositeSideDelta (Fin l → Q)) (pos ∘ e) (1 / 2) (acc + Real.exp ((η + 3 * B - c) * l))
       (Real.exp ((η + 3 * B + H) * l)) ((s + F.val (mkLabeled b pos) + F.g pos * η) * l) := by
   have hcard := TensorPowerBounds.card_paired_power_le_exp hX hY l
   have hLogJLe : Real.log J ≤ η * l := by
-    rcases J.eq_zero_or_pos with rfl | hJNonneg
+    rcases J.eq_zero_or_pos with rfl | hJPos
     · simpa using mul_nonneg hη l.cast_nonneg
-    · exact (Real.log_le_iff_le_exp (Nat.cast_pos.2 hJNonneg)).2 hIndexJ
+    · exact (Real.log_le_iff_le_exp (Nat.cast_pos.2 hJPos)).2 hIndexJ
   have hExpProductBound : ∀ a : ℝ, J * (Fintype.card (∀ v, Fin l → X v × Y v) * (Real.exp (a * l) * Real.exp B ^ l)) ≤
       Real.exp ((η + 3 * B + a) * l) := fun a => by
     calc _ ≤ Real.exp (η * l) * (Real.exp (2 * B * l) * (Real.exp (a * l) * Real.exp B ^ l)) := by gcongr
@@ -68,8 +68,8 @@ private theorem subst_aux (F : Flat) (pos : Λ → EuclideanPlane) (e : CellSide
         simp only [← Real.exp_nat_mul, ← Real.exp_add]
         ring_nf
   have h1 := TensorValuation.ControlledApprox.of_signedDyadicApprox h fun θ => (ha θ).tensorPow_tensor hb hb'
-  have h2 := h1.sub2 (S := push e (oppositeSideDelta (Fin l → Q))) (fun _ w i index => w index i) fun z => by
-    rw [← tensorPow_diagonal3]
+  have h2 := h1.pullback (S := push e (oppositeSideDelta (Fin l → Q))) (fun _ w i index => w index i) fun z => by
+    rw [← tensorPow_oppositeSideDelta]
     rfl
   refine (h2.of_push e fun _ _ => Classical.arbitrary Q).mono ?_ (hExpProductBound H) ?_
   · simpa only [sub_eq_add_neg] using add_le_add_right (hExpProductBound (-c)) acc
@@ -136,7 +136,7 @@ theorem Flat.ModularTensorApproximation.to_approximable {F : Flat} {x : LabeledT
   have hs0 : 0 ≤ max s 0 * m := mul_nonneg (le_max_right ..) m.cast_nonneg
   have key := TensorValuation.ControlledApprox.of_coprime_family (F := F.toTensorValuation) (y := x.y) (δ := Real.exp (-c * m)) S (q := fun p => p ^ b p)
     (fun p hp => pow_pos (hS p hp).pos _)
-    (fun p hp p' hp' hPrimesNe => Nat.coprime_pow_primes _ _ (hS p hp) (hS p' hp') hPrimesNe) (hx.scale2 m)
+    (fun p hp p' hp' hPrimesNe => Nat.coprime_pow_primes _ _ (hS p hp) (hS p' hp') hPrimesNe) (hx.tensorPow m)
     (fun p hp z => by simpa only [Nat.cast_pow] using (hw p hp).2.2.1 z) (fun p hp => (hw p hp).2.1) hs0
     (fun p hp => ?_) (fun z => ?_) θ
   · refine key.mono le_rfl ?_ (by linarith)
@@ -152,7 +152,7 @@ theorem Flat.ModularTensorApproximation.to_approximable {F : Flat} {x : LabeledT
 theorem TensorValuation.Approximable.restrict2 {P : Type} {F : TensorValuation P} {x : (∀ v, X v) → ℚ} {y : Λ → P} {s H c : ℝ}
     (h : F.Approximable x y s H c) (A : ∀ v, Finset (X v)) :
     F.Approximable (fun z : ∀ v, A v => x fun v => z v) y s H c :=
-  Frequently.mono h fun _ hl θ => TensorValuation.ControlledApprox.sub2 (hl θ) (fun _ w i => w i) fun _ => rfl
+  Frequently.mono h fun _ hl θ => TensorValuation.ControlledApprox.pullback (hl θ) (fun _ w i => w i) fun _ => rfl
 
 theorem TensorValuation.Approximable.move {P : Type} {F : TensorValuation P} {x : (∀ v, X v) → ℚ} {y : Λ → P} {s H c N r : ℝ}
     (h : F.Approximable x y s H c) (hN : ∑ v, Real.log (Fintype.card (X v)) ≤ N) (y' : Λ → P) (hr : 0 ≤ r)
@@ -165,9 +165,9 @@ theorem TensorValuation.Approximable.push {P Λ' : Type} [Fintype Λ'] [Decidabl
     F.Approximable (AuxiliaryTheory.push f x) y s H c :=
   Frequently.mono h fun _ hl θ => TensorValuation.ControlledApprox.reindex_pullback f (hl θ) (fun v w i => w i v) fun _ => rfl
 
-theorem TensorValuation.Approximable.scale2 {P : Type} {F : TensorValuation P} {x : (∀ v, X v) → ℚ} (hx : Integral x) {y : Λ → P} {s H c : ℝ}
+theorem TensorValuation.Approximable.tensorPow {P : Type} {F : TensorValuation P} {x : (∀ v, X v) → ℚ} (hx : Integral x) {y : Λ → P} {s H c : ℝ}
     (h : F.Approximable x y s H c) {ϱ : ℕ} (hRhoPos5 : 0 < ϱ) {ε : ℝ} (hε : 0 < ε) :
-    F.Approximable (AuxiliaryTheory.scale2 ϱ x) y (ϱ * s + ε) (ϱ * H + ε) (ϱ * c - ε) := by
+    F.Approximable (AuxiliaryTheory.tensorPow ϱ x) y (ϱ * s + ε) (ϱ * H + ε) (ϱ * c - ε) := by
   obtain ⟨A, hA, hxA⟩ := TensorPowerBounds.exists_exp_entry_bound x
   set K := ϱ * (|s| + |H| + |c| + A + F.val (mkLabeled x y)) with hK
   obtain ⟨L₀, hLargeL⟩ := eventually_atTop.1 (eventually_le_mul K hε)

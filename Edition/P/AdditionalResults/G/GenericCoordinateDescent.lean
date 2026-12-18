@@ -205,7 +205,7 @@ theorem generic_at_zero {F : Type} [Field F] [CharZero F] (δ : ℕ) (ξ : Fin 1
   rw [hG', aeval_C]
   simpa using hc
 
-theorem exists_power_series_correction (hInverse6 : ShearMakesLeading) (h1b : ShearPreservesBounds) {F : Type} [Field F] [CharZero F] (x : Fin 10 → F)
+theorem exists_elimination_descent_step (hInverse6 : ShearMakesLeading) (h1b : ShearPreservesBounds) {F : Type} [Field F] [CharZero F] (x : Fin 10 → F)
     (z δ : ℕ) (hz : z + 1 ≤ 10) (hδ : 1024 ≤ δ) (ξ : Fin 10 → F)
     (lam mu m : Fin 10 → MvPolynomial (Fin 10) ℤ)
     (hS : IsEliminationSetup x (z + 1) δ ξ lam mu m) (hm : ∀ j : Fin 10, z + 1 ≤ j.val → mvPolynomialCoeffNorm (m j) ≤ 2 ^ δ)
@@ -375,7 +375,7 @@ theorem exists_bounded_elimination (hInverse6 : ShearMakesLeading) (h1b : ShearP
     · exact ⟨z + 1, δ, hDeltaMul3, hδ.trans (Nat.pow_le_pow_right (by omega)
         (Nat.pow_le_pow_right (by norm_num) (by omega))), ξ, lam, mu, m, hS, hg, hm, hl⟩
     · obtain ⟨baseHom2, hLamBound8, mu', m', hS', hm', hl'⟩ :=
-        exists_power_series_correction hInverse6 h1b x z δ hz (hK.trans hDeltaMul3) ξ lam mu m hS hm hl hg
+        exists_elimination_descent_step hInverse6 h1b x z δ hz (hK.trans hDeltaMul3) ξ lam mu m hS hm hl hg
       refine ih (by omega) (δ ^ 50000) (hDeltaMul3.trans (Nat.le_self_pow (by norm_num) δ)) ?_
         baseHom2 hLamBound8 mu' m' hS' hm' hl'
       have e : 10 - z = 10 - (z + 1) + 1 := by omega

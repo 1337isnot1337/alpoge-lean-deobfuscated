@@ -23,22 +23,22 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoord
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-def optionModulus {M : ℕ} (n746359 secondMod : ℕ) : Option (Fin M) → ℕ
-  | none => n746359
+def optionModulus {M : ℕ} (firstMod secondMod : ℕ) : Option (Fin M) → ℕ
+  | none => firstMod
   | some _ => secondMod
 
-instance instNeZeroOptionModulus {M n746359 secondMod : ℕ} [NeZero n746359] [NeZero secondMod] :
-    ∀ i : Option (Fin M), NeZero (optionModulus (M := M) n746359 secondMod i)
+instance instNeZeroOptionModulus {M firstMod secondMod : ℕ} [NeZero firstMod] [NeZero secondMod] :
+    ∀ i : Option (Fin M), NeZero (optionModulus (M := M) firstMod secondMod i)
   | none => ‹_›
   | some _ => ‹_›
 
-def optionSample {D : Type} {M n746359 secondMod : ℕ} (U : SampleDomain → ResidueVector D n746359) (T : Fin M → SampleDomain → ResidueVector D secondMod) :
-    ∀ i : Option (Fin M), SampleDomain → ResidueVector D (optionModulus n746359 secondMod i)
+def optionSample {D : Type} {M firstMod secondMod : ℕ} (U : SampleDomain → ResidueVector D firstMod) (T : Fin M → SampleDomain → ResidueVector D secondMod) :
+    ∀ i : Option (Fin M), SampleDomain → ResidueVector D (optionModulus firstMod secondMod i)
   | none => U
   | some k => T k
 
-def optionSampleEquiv (D : Type) (M n746359 secondMod : ℕ) :
-    (ResidueVector D n746359 × (Fin M → ResidueVector D secondMod)) ≃ ∀ i : Option (Fin M), ResidueVector D (optionModulus n746359 secondMod i) where
+def optionSampleEquiv (D : Type) (M firstMod secondMod : ℕ) :
+    (ResidueVector D firstMod × (Fin M → ResidueVector D secondMod)) ≃ ∀ i : Option (Fin M), ResidueVector D (optionModulus firstMod secondMod i) where
   toFun p i := match i with
     | none => p.1
     | some k => p.2 k

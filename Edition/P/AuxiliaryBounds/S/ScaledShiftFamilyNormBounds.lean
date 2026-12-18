@@ -69,7 +69,7 @@ theorem scaled_shifted_step_apply (c : ℝ≥0) (v : OnePoint (ZMod p)) :
     generatorShiftedStep G c v = c • prependDigit G (evenForm (projectiveLineVector j v)) ⊞₂ c • G.up (j + 1) (evenForm (projectiveCompanionVector j v)) := by
   rw [even_linear_form_projective_line_vector, even_linear_form_projective_companion]
   rfl
-variable (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 
 theorem norm_sq_fibre_interp_scaled_shifted_step_le (c : ℝ≥0) : norm2 (fibreInterp p Finset.univ (generatorShiftedStep G c) OnePoint.infty) ^ 2 ≤
@@ -109,7 +109,7 @@ theorem eventually_matches_growth_scaled_step (c : ℝ≥0) (v : OnePoint (ZMod 
 end DenseLattice
 
 namespace GrowthLiftData
-variable (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 open DenseLattice
 include h hG
 

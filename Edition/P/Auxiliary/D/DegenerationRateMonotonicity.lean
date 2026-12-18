@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that weighted rates are monotone under polynomial degenerations, builds optional
-kernels and patched states to rewrite sums, and gives constructors for forward
-degeneration steps from matchings or reindexings.
+Shows weightedValue and eval3 F are monotone under DegeneratesWith, PolynomialForwardStep,
+ForwardStep, and Reaches for nonzero tensors, via optionKernel and patchState sum
+rewrites. Also builds ForwardStep from unique matches, factorizations, or reindexings.
 -/
 
 module
@@ -71,15 +71,15 @@ theorem sum_kernel_eq [CommSemiring K] [Fintype V'] [DecidableEq V'] [DecidableE
   · simp only [kernel_patchState, patchState_some, Fintype.prod_option, Option.elim, one_mul]
 end PlanarFamilies
 
-theorem filtrationScore.ne_zero_of_ne_zero (h : a.filtrationScore b) (h0 : a.T ≠ 0) : b.T ≠ 0 := by
+theorem PolynomialForwardStep.ne_zero_of_ne_zero (h : a.PolynomialForwardStep b) (h0 : a.T ≠ 0) : b.T ≠ 0 := by
   obtain ⟨S, e, hT, -⟩ := h
   intro hb
   refine h0 (funext fun x => ?_)
   simpa [hb] using (hT x e le_rfl).symm
 
-theorem filtrationScore.value_le (F : Flat) (h : a.filtrationScore b) (h0 : a.T ≠ 0) : a.eval3 F ≤ b.eval3 F := by
+theorem PolynomialForwardStep.value_le (F : Flat) (h : a.PolynomialForwardStep b) (h0 : a.T ≠ 0) : a.eval3 F ≤ b.eval3 F := by
   classical
-  have hb := filtrationScore.ne_zero_of_ne_zero h h0
+  have hb := PolynomialForwardStep.ne_zero_of_ne_zero h h0
   obtain ⟨S, e, hT, hw⟩ := h
   obtain ⟨x₀, -⟩ := Function.ne_iff.1 hb
   let y : Option S.Z → EuclideanPlane := fun o => o.elim 0 S.place
@@ -105,13 +105,13 @@ theorem filtrationScore.value_le (F : Flat) (h : a.filtrationScore b) (h0 : a.T 
         rw [eq_patchState_of_kernel_ne_zero S hA, kernel_patchState] at hz
         exact hz
       rw [hWeightAux, hWeightAux]
-      unfold UpperStack at this
+      unfold totalWeight at this
       linarith
   rw [ha', hb'] at key
   unfold eval3
   linarith
 
-theorem ForwardStep.indexWeight (h : a.ForwardStep b) : a.filtrationScore b := by
+theorem ForwardStep.toPolynomialForwardStep (h : a.ForwardStep b) : a.PolynomialForwardStep b := by
   obtain ⟨S, hT, hw⟩ := h
   refine ⟨{ S with
     A := fun z x x' => Polynomial.C (S.A z x x')
@@ -123,21 +123,21 @@ theorem ForwardStep.indexWeight (h : a.ForwardStep b) : a.filtrationScore b := b
 theorem Reaches.ne_zero_of_ne_zero (h : a.Reaches b) (h0 : a.T ≠ 0) : b.T ≠ 0 := by
   induction h with
   | refl => exact h0
-  | tail _ h ih => exact filtrationScore.ne_zero_of_ne_zero (ForwardStep.indexWeight h) ih
+  | tail _ h ih => exact PolynomialForwardStep.ne_zero_of_ne_zero (ForwardStep.toPolynomialForwardStep h) ih
 
 theorem Reaches.value_le (F : Flat) (h : a.Reaches b) (h0 : a.T ≠ 0) : a.eval3 F ≤ b.eval3 F := by
   induction h with
   | refl => exact le_rfl
-  | tail h₁ h ih => exact ih.trans (filtrationScore.value_le F (ForwardStep.indexWeight h) (Reaches.ne_zero_of_ne_zero h₁ h0))
+  | tail h₁ h ih => exact ih.trans (PolynomialForwardStep.value_le F (ForwardStep.toPolynomialForwardStep h) (Reaches.ne_zero_of_ne_zero h₁ h0))
 
 theorem ForwardStep.value_le (F : Flat) (h : a.ForwardStep b) (h0 : a.T ≠ 0) : a.eval3 F ≤ b.eval3 F :=
-    filtrationScore.value_le F (ForwardStep.indexWeight h) h0
+    PolynomialForwardStep.value_le F (ForwardStep.toPolynomialForwardStep h) h0
 
 theorem ForwardStep.ne_zero_of_ne_zero (h : a.ForwardStep b) (h0 : a.T ≠ 0) : b.T ≠ 0 :=
-    filtrationScore.ne_zero_of_ne_zero (ForwardStep.indexWeight h) h0
+    PolynomialForwardStep.ne_zero_of_ne_zero (ForwardStep.toPolynomialForwardStep h) h0
 
 theorem ForwardStep.of_unique_match (S : LocalKernel Prop a.X b.X a.y b.y)
-    (hT : ∀ x x', b.T x' ≠ 0 → (∀ z, S.A z x x') → a.T x = b.T x' ∧ a.UpperStack x ≤ b.UpperStack x')
+    (hT : ∀ x x', b.T x' ≠ 0 → (∀ z, S.A z x x') → a.T x = b.T x' ∧ a.totalWeight x ≤ b.totalWeight x')
     (huniq : ∀ x x₁ x₂, b.T x₁ ≠ 0 → b.T x₂ ≠ 0 → (∀ z, S.A z x x₁) → (∀ z, S.A z x x₂) → x₁ = x₂)
     (hex : ∀ x, a.T x ≠ 0 → ∃ x', b.T x' ≠ 0 ∧ ∀ z, S.A z x x') : a.ForwardStep b := by
   classical
@@ -148,17 +148,17 @@ theorem ForwardStep.of_unique_match (S : LocalKernel Prop a.X b.X a.y b.y)
   simp only [Fintype.prod_boole, ite_mul, one_mul, zero_mul]
   by_cases h : ∃ x', b.T x' ≠ 0 ∧ ∀ z, S.A z x x'
   · obtain ⟨x', hx', hA⟩ := h
-    rw [sum_eq_single x' (fun x₂ _ hNonzero => ?_) (by simp), ite_eq_left hA, (hT x x' hx' hA).1]
+    rw [sum_eq_single x' (fun x₂ _ hxNe => ?_) (by simp), ite_eq_left hA, (hT x x' hx' hA).1]
     by_contra h2
     obtain ⟨h3, h4⟩ := ite_ne_right_iff.1 h2
-    exact hNonzero (huniq x _ _ h4 hx' h3 hA)
+    exact hxNe (huniq x _ _ h4 hx' h3 hA)
   · rw [not_not.1 fun hx => h (hex x hx)]
     exact (sum_eq_zero fun x' _ => not_not.1 fun h2 =>
       h ⟨x', (ite_ne_right_iff.1 h2).2, (ite_ne_right_iff.1 h2).1⟩).symm
 
 theorem ForwardStep.of_local_factorization (h : b.V → a.V) (hy : ∀ v, b.y v = a.y (h v)) (f : ∀ v, a.X v → ℚ)
     (r : ∀ v, a.X (h v) → b.X v) (hT : ∀ z, a.T z = (∏ v, f v (z v)) * b.T fun v => r v (z (h v)))
-    (hw : ∀ z, a.T z ≠ 0 → a.UpperStack z ≤ b.UpperStack fun v => r v (z (h v))) : a.ForwardStep b := by
+    (hw : ∀ z, a.T z ≠ 0 → a.totalWeight z ≤ b.totalWeight fun v => r v (z (h v))) : a.ForwardStep b := by
   classical
   have hA (x : ∀ v, a.X v) (x' : ∀ v, b.X v) :
       ∏ u, (f u (x u) * if ∀ v, h v = u → x' v = r v (x (h v)) then 1 else 0) =
@@ -178,7 +178,7 @@ theorem ForwardStep.of_local_factorization (h : b.V → a.V) (hy : ∀ v, b.y v 
 theorem ForwardStep.of_predicate_reindex (h : b.V → a.V) (hy : ∀ v, b.y v = a.y (h v)) (p : ∀ v, a.X v → Prop)
     (r : ∀ v, a.X (h v) → b.X v) (hT : ∀ z, (∀ v, p v (z v)) → a.T z = b.T fun v => r v (z (h v)))
     (h0 : ∀ z, a.T z ≠ 0 → ∀ v, p v (z v))
-    (hw : ∀ z, a.T z ≠ 0 → a.UpperStack z ≤ b.UpperStack fun v => r v (z (h v))) : a.ForwardStep b := by
+    (hw : ∀ z, a.T z ≠ 0 → a.totalWeight z ≤ b.totalWeight fun v => r v (z (h v))) : a.ForwardStep b := by
   classical
   refine ForwardStep.of_local_factorization h hy (fun v x => if p v x then 1 else 0) r (fun z => ?_) hw
   rw [Fintype.prod_boole]
@@ -187,11 +187,11 @@ theorem ForwardStep.of_predicate_reindex (h : b.V → a.V) (hy : ∀ v, b.y v = 
   · rw [zero_mul]
     exact not_not.1 fun hx => hz (h0 z hx)
 
-theorem upper_stack_mul (a b : WeightedTensor) (z : ∀ v, (a.mul b).X v) :
-    (a.mul b).UpperStack z = a.UpperStack (fun v => z (.inl v)) + b.UpperStack fun v => z (.inr v) := by
-  have : (a.mul b).UpperStack z = ∑ v : a.V ⊕ b.V, (a.mul b).wt v (z v) + (a.w0 + b.w0) := rfl
+theorem totalWeight_mul (a b : WeightedTensor) (z : ∀ v, (a.mul b).X v) :
+    (a.mul b).totalWeight z = a.totalWeight (fun v => z (.inl v)) + b.totalWeight fun v => z (.inr v) := by
+  have : (a.mul b).totalWeight z = ∑ v : a.V ⊕ b.V, (a.mul b).wt v (z v) + (a.w0 + b.w0) := rfl
   rw [this, Fintype.sum_sum_type]
-  simp only [UpperStack, mul]
+  simp only [totalWeight, mul]
   ring
 
 end AuxiliaryTheory.PlanarValuation.StackedPowers

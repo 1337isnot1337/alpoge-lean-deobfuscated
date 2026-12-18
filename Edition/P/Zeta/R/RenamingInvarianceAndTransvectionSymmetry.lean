@@ -82,7 +82,7 @@ theorem exists_uniform_gram_eq (hH : Quantitative2.BandApproximantExists L) : �
   refine ⟨?_, fun u => ?_⟩
   · funext o
     simp only [zero_mul, shiftByElement, coordReduce_zero, add_zero]
-  let b := E.w.right_independent_of_basis_change 1
+  let b := E.w.galoisConjugateBasis 1
   let Φ : (∀ z, ResidueVector E.w.D (q z)) ≃ (∀ z, ResidueVector E.w.D (q z)) :=
     { toFun := fun v => Function.update v x (v x + coordReduce b (q x) (u * lift2 b (v y)))
       invFun := fun v => Function.update v x (v x - coordReduce b (q x) (u * lift2 b (v y)))

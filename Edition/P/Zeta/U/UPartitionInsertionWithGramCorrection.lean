@@ -1,6 +1,7 @@
 /- Reading edition
-Separates one U coordinate from the remaining data and combines moment and Gram identities
-to bound the B evaluation after inserting the weighted U partition sum.
+Separates one U coordinate from the remaining data. It proves zero moments and Gram
+pairing preservation for the corrected partition sum, then bounds the B evaluation from
+below after inserting the weighted U partition sum, up to an inverse power error.
 -/
 
 module
@@ -114,23 +115,23 @@ theorem zero_moments_and_gram_preserved (F : E.DescentStepData) (hr : F.S.r ≠ 
   have hP := nondegenerate_residual_digit_pair2 F
   have hZU : ∀ j : Fin F.S.r, Uniform2 fun ω => (residualDigit F j ω, F.X.U ω j) := fun j => (nondegenerate_family_iff.1 hP).1 j
   have hLocComp : ∀ j : Fin F.S.r, Loc (residualDigit F j) := fun j => (Uniform2.toPaired (hZU j)).1
-  have hNondegComp : ∀ j : Fin F.S.r, Uniform2 fun ω => F.X.U ω j := fun j => Uniform2.snd (hZU j)
-  have hLU : ∀ j : Fin F.S.r, Loc fun ω => F.X.U ω j := fun j => (hNondegComp j).1
-  have hFData := nondegenerate_initial_x F
+  have hUUniform : ∀ j : Fin F.S.r, Uniform2 fun ω => F.X.U ω j := fun j => Uniform2.snd (hZU j)
+  have hLU : ∀ j : Fin F.S.r, Loc fun ω => F.X.U ω j := fun j => (hUUniform j).1
+  have hInitialUniform := nondegenerate_initial_x F
   have hParams : ShiftChainCondition E.w E.sc E.depth6 E.B F.m (E.weight3 F.v) :=
     ⟨F.initialSizeParams.1, F.initialSizeParams.2.1, E.g, E.width_params_exist, E.hAdmit, F.initialSizeParams.2.2.2.1⟩
-  have hBN : InFixedPolar F.B := E.ℛ.outputNode (F.X.X 0) hParams F.initialSizeParams.2.2.2.2 hFData
-  have hExtSpec := Ext.polar_weighted_box E.w.toExt
+  have hBN : InFixedPolar F.B := E.ℛ.outputNode (F.X.X 0) hParams F.initialSizeParams.2.2.2.2 hInitialUniform
+  have hPolarBoxOps := Ext.polar_weighted_box E.w.toExt
   have hPolarSet : IsBoxCone {x : E.w.W.M.F | InFixedPolar x} := ⟨by
       have h0 := polar_partitionElement (W := E.w.W)
         (Loc.of_determined (hLU ⟨0, Nat.pos_of_ne_zero hr⟩) (Z' := fun _ : SampleDomain => ()) (fun _ _ _ => rfl))
-      rwa [partitionElement_const] at h0, fun c x hx => hExtSpec.2.2 c x hx, fun x hx y hy => hExtSpec.2.1 x y hx hy⟩
+      rwa [partitionElement_const] at h0, fun c x hx => hPolarBoxOps.2.2 c x hx, fun x hx y hy => hPolarBoxOps.2.1 x y hx hy⟩
   have hShiftChainEach : ∀ j : Fin F.S.r, ShiftChainCondition E.w E.sc E.depth6 E.B F.m' (F.e j) := fun j =>
     ⟨le_trans F.hOneLeM6 F.mLeN, F.hMPrimeLeN, E.g, E.width_params_exist, E.hAdmit, Auxiliary28.AdjacentStep.profile_on_grid F j⟩
   have hTermsInFixedPolar : ∀ j : Fin F.S.r, InFixedPolar (E.ℛ.evalOrZero (F.e j) F.S.sizeBound3 fun ω => F.X.U ω j) := fun j =>
-    E.ℛ.outputNode _ (hShiftChainEach j) F.hUpperAdmissible (hNondegComp j)
+    E.ℛ.outputNode _ (hShiftChainEach j) F.hUpperAdmissible (hUUniform j)
   have hUFixesTerms : ∀ j : Fin F.S.r, Invariant2 (fun ω => F.X.U ω j) (E.ℛ.evalOrZero (F.e j) F.S.sizeBound3 fun ω => F.X.U ω j) := fun j =>
-    E.ℛ.fix _ (hShiftChainEach j) F.hUpperAdmissible (hNondegComp j)
+    E.ℛ.fix _ (hShiftChainEach j) F.hUpperAdmissible (hUUniform j)
   have hBoxPolar : InFixedPolar (correctedUPartitionSum F) :=
     hPolarSet.box _ (hPolarSet.coneSum fun j _ => hTermsInFixedPolar j) _
       (hPolarSet.smul _ _ (hPolarSet.coneSum fun j _ => hPolarSet.smul _ _ (polar_partitionElement (hLocComp j))))
@@ -186,7 +187,7 @@ theorem b_add_u_partitions_ge_with_gram (hH : Quantitative2.BandApproximantExist
     rw [h0, box_zero, inner_zero_right2]
     linarith
   obtain ⟨witnessData, nu, hNuSpec⟩ := hN E (hE.mono (le_max_left _ _)) F
-  obtain ⟨witnessData2, mu, hMuSpec, hMuBound⟩ := UPartitionGramCorrection.zero_moments_and_gram_preserved F hr
+  obtain ⟨hBMeanZero, mu, hScaledMeanZero, hPairingPreserved⟩ := UPartitionGramCorrection.zero_moments_and_gram_preserved F hr
   have hA := UPartitionGramCorrection.scale_pos5 E
   have hSmulInv : ∀ y : E.w.W.M.F, E.A • (E.A⁻¹ • y) = y := fun y => by
     rw [← mul_smul, mul_inv_cancel₀ hA.ne', one_smul]
@@ -201,9 +202,9 @@ theorem b_add_u_partitions_ge_with_gram (hH : Quantitative2.BandApproximantExist
       mul_inv_cancel₀ (NNReal.coe_ne_zero.2 hA.ne'), one_mul]
   have hGramDiff : pairing2 (E.S.reduce2 (UPartitionGramCorrection.correctedUPartitionSum F)) (E.S.reduce2 (E.A⁻¹ • DiscretizationSteps.auxPartitionSum F)) -
       pairing2 (UPartitionGramCorrection.correctedUPartitionSum F) (E.A⁻¹ • DiscretizationSteps.auxPartitionSum F) ≤ (E.Z ^ k')⁻¹ := by
-    rw [hMuBound, sub_self]
+    rw [hPairingPreserved, sub_self]
     exact inv_nonneg.2 (pow_nonneg (by linarith) _)
-  have h := hR E (hE.mono (le_max_right _ _)) F.B (UPartitionGramCorrection.correctedUPartitionSum F) (E.A⁻¹ • DiscretizationSteps.auxPartitionSum F) witnessData2 mu hMuSpec witnessData nu
+  have h := hR E (hE.mono (le_max_right _ _)) F.B (UPartitionGramCorrection.correctedUPartitionSum F) (E.A⁻¹ • DiscretizationSteps.auxPartitionSum F) hBMeanZero mu hScaledMeanZero witnessData nu
     hNuSpec hGramDiff
   rw [hBoxAssoc, ex, hGramScale]
   exact h

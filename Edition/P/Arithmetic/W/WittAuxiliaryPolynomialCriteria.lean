@@ -29,13 +29,13 @@ def UniformPowerFourMassGap : Prop := ∀ n q b c' : ℕ, PowerFourMassGapCriter
 
 def WittMatrixAuxiliaryExistence (n q c m l : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (T : ℕ), (m + 1) * (m + 2) * p ^ m ≤ T → ∀ (k : Type) [Field k] [CharP k p]
-    (B' : Fin q → Matrix (Fin n) (Fin n) (WittVector p k)), ∃ P, WittAuxiliary.AuxVar B' m (l * T) ((l + c) * T) T P
+    (B' : Fin q → Matrix (Fin n) (Fin n) (WittVector p k)), ∃ P, WittAuxiliary.IsAuxiliaryPolynomial B' m (l * T) ((l + c) * T) T P
 
 def MatrixAuxiliaryOfMassGap : Prop := ∀ n q c m l : ℕ, WeightedMassGap n (q + 1) c m l → WittMatrixAuxiliaryExistence n q c m l
 
 def NonzeroSizeBoundedExistence (s m l : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] [CharP K p] (r T : ℕ), r < p →
-    (m + 1) * (m + 2) ≤ T → ∃ P, P ≠ 0 ∧ P ∈ hasSizeBound p K m r l T s
+    (m + 1) * (m + 2) ≤ T → ∃ P, P ≠ 0 ∧ P ∈ auxiliarySpace p K m r l T s
 
 def SizeBoundedOfMatrixAuxiliary : Prop := ∀ c m l : ℕ, WittMatrixAuxiliaryExistence 2 3 c m l → NonzeroSizeBoundedExistence (c + 2) m l
 

@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 open MvPolynomial
 
-namespace SmoothHypersurfaces2.Vojta.hTwoLeC
+namespace SmoothHypersurfaces2.Vojta.AlgebraicElementRelations
 variable {ι L : Type} [Field L] [CharZero L] (y : ι → L)
 
 theorem exists_aeval_fraction_of_mem_adjoin {t : L} (h : t ∈ IntermediateField.adjoin ℚ (Set.range y)) :
@@ -116,4 +116,4 @@ theorem aeval_pderiv_add_eq_derivation_aeval [DecidableEq ι] (t : L) (D : Deriv
     simp only [map_add, map_mul, smul_eq_mul]
     ring
 
-end SmoothHypersurfaces2.Vojta.hTwoLeC
+end SmoothHypersurfaces2.Vojta.AlgebraicElementRelations

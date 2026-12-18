@@ -70,19 +70,19 @@ namespace MarkedBlowupSequence
 
 theorem order_locus_subset_preimage_step (hGeom : OrderPreservedOffExceptional.{u})
     (T : ResolutionProblem.{u}) (s : T.Resolution3)
-    (hStandard9 : ∀ i ≤ s.toBlowupSequence2.length, (T.importedProjectiveLevelBound s i).Valid3)
+    (hStandard9 : ∀ i ≤ s.toBlowupSequence2.length, (T.stageProblem s i).Valid3)
     (i : ℕ) (hi : i < s.toBlowupSequence2.length) (c : ℕ) (hc : c ≤ T.mult) :
     orderLocus (s.ideal (i + 1)) c ⊆
       ⇑(s.toBlowupSequence2.stepMap2 i) ⁻¹' orderLocus (s.ideal i) c := by
   have hBound := hStandard9 i (le_of_lt hi)
-  exact controlled_order_locus_subset_preimage hGeom (T.importedProjectiveLevelBound s i) hBound
+  exact controlled_order_locus_subset_preimage hGeom (T.stageProblem s i) hBound
     (s.toBlowupSequence2.center i) (s.toBlowupSequence2.obj2 (i + 1)) (s.toBlowupSequence2.stepMap2 i)
     (s.toBlowupSequence2.step_center_spec i hi) (s.ideal i) T.mult (s.stepValid i hi)
     (s.ideal (i + 1)) (s.idealStep i hi) c hc
 
 theorem order_locus_subset_preimage_stage (hGeom : OrderPreservedOffExceptional.{u})
     (T : ResolutionProblem.{u}) (s : T.Resolution3)
-    (hStandard9 : ∀ i ≤ s.toBlowupSequence2.length, (T.importedProjectiveLevelBound s i).Valid3)
+    (hStandard9 : ∀ i ≤ s.toBlowupSequence2.length, (T.stageProblem s i).Valid3)
     (c : ℕ) (hc : c ≤ T.mult) (i j : ℕ) (hij : i ≤ j) (hj : j ≤ s.toBlowupSequence2.length) :
     orderLocus (s.ideal j) c ⊆ ⇑(s.toBlowupSequence2.dropUnit hij) ⁻¹' orderLocus (s.ideal i) c := by
   revert hj

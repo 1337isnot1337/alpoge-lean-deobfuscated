@@ -1,6 +1,6 @@
 /- Reading edition
-Combines cell representations, approximate lifts, coefficient projections, scale
-inequalities and measure bounds to establish the auxiliary height estimate.
+Combine the Witt lift, projection bounds and measure estimates in
+assembleLocalEstimate to obtain the local estimate at auxiliaryHeight.
 -/
 
 import P.PrimeSelection.G.GradedCoordinateBlockEstimates
@@ -31,11 +31,11 @@ import P.PrimeSelection.W.WittCoefficientOperatorConstruction
 namespace ArithmeticCore.PrimeBounds
 
 theorem local_estimate : AuxiliaryEstimate auxiliaryHeight :=
-  @assembleLocalEstimate extendWithThresholds uniformLiftScale traceOfCellSets assembleApproximateLifts
-      constructCellRepresentation monomialShiftAndUnits
-    constructCoefficientProjections liftLengthBounds scaleInequalities slabMeasureBound boxMeasureBounds
+  @assembleLocalEstimate extendWithThresholds approx_lift_exists translate_respects_grading assembleApproximateLifts
+      constructCoarsenedWittLift monomialShiftAndUnits
+    constructCoefficientOperators liftLengthBounds scaleInequalities slabMeasureBound boxMeasureBounds
         liftWeightBounds liftThresholdBounds liftWordBounds coordinateKernelBound
-    boxKernelLowerBound lowWeightProjectionVanishes pointInTranslatedSpan upperRelativeBound lowerRelativeBound
+    boxGapLowerBound lowWeightProjectionVanishes pointInTranslatedSpan upperRelativeBound lowerRelativeBound
         localDivision transferCongruentPoints explicitHeightBounds combineLocalBounds
 
 end ArithmeticCore.PrimeBounds

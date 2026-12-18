@@ -17,7 +17,7 @@ open Finset Filter Topology
 
 namespace AuxiliaryTheory
 
-theorem FourPointViolation.importedPlaneHeightTheorem {O : GrowthClass} (h : FourPointViolation O) : RealizableByFlat O := by
+theorem FourPointViolation.realizableByFlat {O : GrowthClass} (h : FourPointViolation O) : RealizableByFlat O := by
   obtain ⟨F, hF, hlt⟩ := h
   obtain ⟨Q, G, i, rfl, hG⟩ := F.exists_geodesic_embedding_of hF
   by_cases hn : FourPointGeometry.FullGeodesicSlope G

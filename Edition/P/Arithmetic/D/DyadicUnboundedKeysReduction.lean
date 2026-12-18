@@ -115,7 +115,7 @@ end local_to_unbounded_keys_sub
 theorem local_to_unbounded_keys_sub : LocalToUnboundedKeysSub := by
   intro hL K F _ _ _ _ _ D u hu S q0 q hB hF0 hFAll hNotBounded
   obtain ⟨_, hLocal, hFoundation, hFoundationAux, hLocalSpec, _⟩ := hL
-  simp only [ActiveKeysBounded, not_forall, not_lt, exists_prop] at hNotBounded
+  simp only [AuxiliaryValuesBelowRadius, not_forall, not_lt, exists_prop] at hNotBounded
   obtain ⟨perm, E, hE, hRE⟩ := hNotBounded
   have hMatchedPerm : NondegenerateSolution D (u ∘ perm) := local_to_unbounded_keys_sub.matched_basic_comp_perm2 hu perm
   obtain ⟨h0, hSAux⟩ := local_to_unbounded_keys_sub.base_two_lt_one_and_dim_neg S

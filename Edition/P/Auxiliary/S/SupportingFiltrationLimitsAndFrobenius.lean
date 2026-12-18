@@ -108,7 +108,7 @@ theorem Q_succ (f : ℕ) : Λ.Q (f + 1) = Λ.q * Λ.Q f := by
   ring
 
 omit [Infinite K] in
-theorem frobeniusRoot_injective (f : ℕ) : Function.Injective (Λ.exists_root_of_pow_eq f) := fun a b hab => by
+theorem frobeniusRoot_injective (f : ℕ) : Function.Injective (Λ.onePointInverseIterate f) := fun a b hab => by
   rw [← Λ.up_down2 f a, hab, Λ.up_down2]
 
 theorem genericFiber_iterate_frobenius (f : ℕ) (ξ : ProjectiveFiltration Λ M) (s : OnePoint K) : (ProjectiveFiltration.iterateFrobenius2^[f] ξ).eval2 s = ξ.eval2 (Λ.up f s) :=
@@ -145,9 +145,9 @@ theorem filtration_score_insert {s : OnePoint K} (hs : s ∉ N) {y' : OnePoint K
   ring
 
 theorem filtrationScore_iterate_frobenius (f : ℕ) (N : Finset (OnePoint K)) (y : OnePoint K → M.F) (ξ : ProjectiveFiltration Λ M) :
-    ProjectiveFiltration.filtrationScore (N.image (Λ.exists_root_of_pow_eq f)) (fun v => Λ.Q f • y (Λ.up f v)) (ProjectiveFiltration.iterateFrobenius2^[f] ξ) = Λ.Q f * ProjectiveFiltration.filtrationScore N y ξ :=
+    ProjectiveFiltration.filtrationScore (N.image (Λ.onePointInverseIterate f)) (fun v => Λ.Q f • y (Λ.up f v)) (ProjectiveFiltration.iterateFrobenius2^[f] ξ) = Λ.Q f * ProjectiveFiltration.filtrationScore N y ξ :=
       by
-  have hc : ∀ v, ProjectiveFiltration.localPairing (Λ.exists_root_of_pow_eq f v) (Λ.Q f • y (Λ.up f (Λ.exists_root_of_pow_eq f v))) (ProjectiveFiltration.iterateFrobenius2^[f] ξ) =
+  have hc : ∀ v, ProjectiveFiltration.localPairing (Λ.onePointInverseIterate f v) (Λ.Q f • y (Λ.up f (Λ.onePointInverseIterate f v))) (ProjectiveFiltration.iterateFrobenius2^[f] ξ) =
       Λ.Q f * ProjectiveFiltration.localPairing v (y v) ξ := fun v => by
     rw [(iterate_frobenius_pairing_and_degree f ξ ξ _ _).2.2, Λ.up_down2]
   have hd : (ProjectiveFiltration.iterateFrobenius2^[f] ξ).degree4 = Λ.Q f * ξ.degree4 := by
@@ -158,7 +158,7 @@ theorem filtrationScore_iterate_frobenius (f : ℕ) (N : Finset (OnePoint K)) (y
   ring
 
 theorem descend_filtration_condition (f : ℕ) {g : ProjectiveFiltration Λ M}
-    (H : ProjectiveFiltration.IsSupportingFiltration (N.image (Λ.exists_root_of_pow_eq f)) (fun v => Λ.Q f • y (Λ.up f v)) (Λ.Q f • ProjectiveFiltration.iterateFrobenius2^[f] g)) :
+    (H : ProjectiveFiltration.IsSupportingFiltration (N.image (Λ.onePointInverseIterate f)) (fun v => Λ.Q f • y (Λ.up f v)) (Λ.Q f • ProjectiveFiltration.iterateFrobenius2^[f] g)) :
     ProjectiveFiltration.IsSupportingFiltration N y g := by
   have hQ : (0 : ℝ) < Λ.Q f := by exact_mod_cast Λ.qpow_pos f
   have hIterateDegreeScale : ∀ ξ : ProjectiveFiltration Λ M, (ProjectiveFiltration.iterateFrobenius2^[f] ξ).extendedDegree = Λ.Q f * ξ.extendedDegree :=

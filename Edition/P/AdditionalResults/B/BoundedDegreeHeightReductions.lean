@@ -22,20 +22,20 @@ def BoundedDegreeOrderOrJHeight : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A →
     ∀ (K : Type) [Field K] [NumberField K], BoundedDegreeHeightInequality (6 * Module.finrank ℚ K) A B →
     ∀ (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ), HasStableCyclicSubgroup W N →
-        N ≤ stripRegion A B (Module.finrank ℚ K) ^ k1_2 ∨
-          affineHeight2 W.j ≤ (stripRegion A B (Module.finrank ℚ K) : ℝ) ^ k1_2 * Real.log (6 * N)
+        N ≤ isogenyBoundFactor A B (Module.finrank ℚ K) ^ k1_2 ∨
+          affineHeight2 W.j ≤ (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) ^ k1_2 * Real.log (6 * N)
 
 def BoundedDegreeIsogenyOrderBound : Prop :=
   ∀ (A : ℝ) (B : ℕ) (c κ : ℝ), 1 ≤ A → 1 ≤ c → 1 ≤ κ → IsogenyHeightBound c κ →
     ∀ (K : Type) [Field K] [NumberField K], BoundedDegreeHeightInequality (6 * Module.finrank ℚ K) A B →
     ∀ (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ), ¬ HasNonScalarRationalEndomorphism W → HasStableCyclicSubgroup W N →
-        (N : ℝ) ≤ 6 * c ^ 2 * (2 * κ * (stripRegion A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * κ)
+        (N : ℝ) ≤ 6 * c ^ 2 * (2 * κ * (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * κ)
 
 def BoundedDegreeExplicitOrderBound : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A →
     ∀ (K : Type) [Field K] [NumberField K], BoundedDegreeHeightInequality (6 * Module.finrank ℚ K) A B →
     ∀ (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ), ¬ HasNonScalarRationalEndomorphism W → HasStableCyclicSubgroup W N →
-        (N : ℝ) ≤ 6 * isogenyHeightConstant ^ 2 * (2 * isogenyHeightExponent * (stripRegion A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * isogenyHeightExponent)
+        (N : ℝ) ≤ 6 * isogenyHeightConstant ^ 2 * (2 * isogenyHeightExponent * (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * isogenyHeightExponent)
 
 theorem bounded_degree_height_of_uniform {A : ℝ} {B : ℕ} (h : UniformHeightInequality A B) (D : ℕ) : BoundedDegreeHeightInequality D A B :=
   fun F _ _ _ t h0 h1 => h F t h0 h1

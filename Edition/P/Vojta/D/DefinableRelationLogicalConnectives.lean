@@ -74,7 +74,7 @@ theorem definable_exists_le (hG : ShiftChainCondition G) (L : DefinabilityClosur
 
 theorem definable_exists_ext_type (hG : ShiftChainCondition G) (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} {Y : ∀ π, Γ.X π → Type 1} {W : Γ.P → Type}
     {r : ∀ π x, Y π x → (W π → ℂ) → Prop} {hh : ∀ π x a, ∃ y, r π x a y} {R : ∀ π x, Y π x → Prop}
-    (h1 : UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => ∃ a, r π x.1 a x.2) (h2 : UniformlyDefinable (Γ.ext Y W r hh) fun π x => R π x.1 x.2) :
+    (h1 : UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => ∃ a, r π x.1 a x.2) (h2 : UniformlyDefinable (Γ.ext Y W r hh) fun π x => R π x.1 x.2) :
     UniformlyDefinable Γ fun π x => ∃ a, R π x a := by
   obtain ⟨c, hc, h1⟩ := h1
   obtain ⟨d, hd, h2⟩ := h2
@@ -93,7 +93,7 @@ theorem definable_exists_ext_type (hG : ShiftChainCondition G) (L : Definability
 
 theorem definable_ext_of_iff {Γ : GaussianRayAgreement} {Y : ∀ π, Γ.X π → Type 1} {W : Γ.P → Type}
     {r : ∀ π x, Y π x → (W π → ℂ) → Prop} {hh : ∀ π x a, ∃ y, r π x a y} {R : ∀ π x, Y π x → Prop}
-    {R' : ∀ π, Γ.X π → (W π → ℂ) → Prop} (h : UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => R' π x.1 x.2)
+    {R' : ∀ π, Γ.X π → (W π → ℂ) → Prop} (h : UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => R' π x.1 x.2)
     (e : ∀ π x a y, r π x a y → (R π x a ↔ R' π x y)) : UniformlyDefinable (Γ.ext Y W r hh) fun π x => R π x.1 x.2 := by
   obtain ⟨c, hc, h⟩ := h
   refine ⟨c, hc, fun π => ?_⟩
@@ -101,7 +101,7 @@ theorem definable_ext_of_iff {Γ : GaussianRayAgreement} {Y : ∀ π, Γ.X π �
   exact ⟨firstRel, d1, fun x y hr => (e π x.1 x.2 _ hr.2).trans (e1 (x.1, y ∘ Sum.inr) y ⟨hr.1, rfl⟩)⟩
 
 theorem definable_exists_vec (hG : ShiftChainCondition G) (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} {W : Γ.P → Type} {R : ∀ π, Γ.X π → (W π → ℂ) → Prop}
-    (h : UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => R π x.1 x.2) : UniformlyDefinable Γ fun π x => ∃ a, R π x a := by
+    (h : UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => R π x.1 x.2) : UniformlyDefinable Γ fun π x => ∃ a, R π x a := by
   obtain ⟨c, hc, h⟩ := h
   refine ⟨fun π => G (c π), hG.comp hc, fun π => ?_⟩
   obtain ⟨R', d, e⟩ := h π
@@ -110,27 +110,27 @@ theorem definable_exists_vec (hG : ShiftChainCondition G) (L : DefinabilityClosu
       fun ⟨w, hw⟩ => ⟨w, (e (x, w) (Sum.elim y w) ⟨r, rfl⟩).2 hw⟩⟩⟩
 
 theorem definable_forall_vec (hG : ShiftChainCondition G) (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} {W : Γ.P → Type} {R : ∀ π, Γ.X π → (W π → ℂ) → Prop}
-    (h : UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => R π x.1 x.2) : UniformlyDefinable Γ fun π x => ∀ a, R π x a :=
+    (h : UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => R π x.1 x.2) : UniformlyDefinable Γ fun π x => ∀ a, R π x a :=
   (definable_not hG L (definable_exists_vec hG L (definable_not hG L h))).congr fun _ _ => not_exists_not.symm
 
-theorem definableFamily_ext_coords (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} (W : Γ.P → Type) : IsDefinableFamily (Γ.discriminant_estimates_le_bound W) W fun _ x => x.2 :=
+theorem definableFamily_ext_coords (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} (W : Γ.P → Type) : IsDefinableFamily (Γ.adjoinCoordinates W) W fun _ x => x.2 :=
   ⟨fun _ => G (polynomialSize3 (X true - X false : MvPolynomial Bool ℤ)), .const _, fun p =>
     ⟨fun y => y (.inr ()) = y (.inl (.inr p.2)), boundedDiophantine_eq_coords L _ _, fun _ _ r =>
       Eq.congr (congrFun r.2 ()) (congrFun r.1.2 p.2)⟩⟩
 
-theorem definableValue_ext_var (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} : IsDefinableValue (Γ.discriminant_estimates_le_bound fun _ => Unit) fun _ x => x.2 () :=
+theorem definableValue_ext_var (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} : IsDefinableValue (Γ.adjoinCoordinates fun _ => Unit) fun _ x => x.2 () :=
   (definableFamily_ext_coords L (Γ := Γ) fun _ => Unit).pullback4 (.identity4 _) fun _ => ()
 
 theorem definable_exists_scalar (hG : ShiftChainCondition G) (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} {R : ∀ π, Γ.X π → ℂ → Prop}
-    (h : UniformlyDefinable (Γ.discriminant_estimates_le_bound fun _ => Unit) fun π x => R π x.1 (x.2 ())) : UniformlyDefinable Γ fun π x => ∃ a, R π x a :=
+    (h : UniformlyDefinable (Γ.adjoinCoordinates fun _ => Unit) fun π x => R π x.1 (x.2 ())) : UniformlyDefinable Γ fun π x => ∃ a, R π x a :=
   (definable_exists_vec hG L h).congr fun _ _ => ⟨fun ⟨a, ha⟩ => ⟨fun _ => a, ha⟩, fun ⟨a, ha⟩ => ⟨a (), ha⟩⟩
 
 theorem definable_forall_scalar (hG : ShiftChainCondition G) (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} {R : ∀ π, Γ.X π → ℂ → Prop}
-    (h : UniformlyDefinable (Γ.discriminant_estimates_le_bound fun _ => Unit) fun π x => R π x.1 (x.2 ())) : UniformlyDefinable Γ fun π x => ∀ a, R π x a :=
+    (h : UniformlyDefinable (Γ.adjoinCoordinates fun _ => Unit) fun π x => R π x.1 (x.2 ())) : UniformlyDefinable Γ fun π x => ∀ a, R π x a :=
   (definable_not hG L (definable_exists_scalar hG L (definable_not hG L h))).congr fun _ _ => not_exists_not.symm
 
 theorem tower_submodules_aeval_eq_zero (hG : ShiftChainCondition G) (L : DefinabilityClosure G) {Γ : GaussianRayAgreement} {W : Γ.P → Type} (p : ∀ π, MvPolynomial (W π) ℤ)
-    (hp : ShiftChainCondition fun π => polynomialSize3 (p π)) : UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => aeval x.2 (p π) = 0 :=
+    (hp : ShiftChainCondition fun π => polynomialSize3 (p π)) : UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => aeval x.2 (p π) = 0 :=
   ⟨fun π => G (polynomialSize3 (p π)), hG.comp hp, fun π =>
     ⟨_, (L.zero (W π) (p π) _ le_rfl).reindex2 Sum.inr, fun _ _ r =>
       Iff.of_eq (congrArg (fun z => aeval z (p π) = 0) r.2)⟩⟩

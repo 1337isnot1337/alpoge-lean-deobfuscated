@@ -23,10 +23,10 @@ abbrev kroneckerIdentity (κ : Type) (t : Matrix ι' ι R) : Matrix (ι' × κ) 
 
 omit [Fintype ι'] in
 theorem kronecker_identity_action_apply (t : Matrix ι' ι R) (x : ι × κ → M.W) :
-    act2 M.W (kroneckerIdentity κ t) x = fun p => act2 M.W t (fun i => x (i, p.2)) p.1 := by
+    matrixAction M.W (kroneckerIdentity κ t) x = fun p => matrixAction M.W t (fun i => x (i, p.2)) p.1 := by
   classical
   funext p
-  simp [arithmeticAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
+  simp [matrixAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
 
 theorem map_stack_kroneckerIdentity (t : Matrix ι' ι R) (Y : J → M.Sub ι) :
     (Sub.stack Y).map (kroneckerIdentity J t) = Sub.stack fun j => (Y j).map t := by
@@ -46,7 +46,7 @@ theorem replicate_mono {A B : M.Sub κ} (h : B ≤ A) : B.rowProductSubmodule ι
   fun _ hx => mem_product_iff.2 fun i => h (mem_product_iff.1 hx i)
 
 theorem pow_sum_eq_block_sum (U : M.Sub Unit) : U.pow (ι ⊕ κ) = (U.pow ι).blockSum (U.pow κ) :=
-  Sub.ext fun x => by simp only [mem_step_iff_fixed, mem_prod2, Sum.forall]
+  Sub.ext fun x => by simp only [mem_pow, mem_prod2, Sum.forall]
 
 omit [Fintype ι] in
 theorem selection_mul_selection_symm [DecidableEq ι] (e : ι ≃ κ) : selectionMatrix R e * selectionMatrix R e.symm = 1 := by
@@ -85,7 +85,7 @@ theorem mem_up_iff {A : M.Sub ι} {x} : x ∈ (up ι A).1 ↔ (fun i => x (i, ()
 theorem up_eq_stack (A : M.Sub ι) : up ι A = Sub.stack fun _ : Unit => A :=
   Sub.ext fun _ => mem_up_iff.trans ⟨fun h => mem_pi2.2 fun _ => h, fun h => mem_pi2.1 h ()⟩
 theorem up_pow_eq_replicate (U : M.Sub Unit) : up ι (U.pow ι) = U.rowProductSubmodule ι :=
-  Sub.ext fun _ => mem_up_iff.trans (mem_step_iff_fixed.trans mem_product_iff.symm)
+  Sub.ext fun _ => mem_up_iff.trans (mem_pow.trans mem_product_iff.symm)
 theorem up_map (t : Matrix ι' ι R) (A : M.Sub ι) : up ι' (A.map t) = (up ι A).map (kroneckerIdentity Unit t) := by
   rw [up_eq_stack, up_eq_stack, map_stack_kroneckerIdentity]
 theorem up_comap (t : Matrix ι' ι R) (A : M.Sub ι') : up ι (A.comap2 t) = (up ι' A).comap2 (kroneckerIdentity Unit t) := by
@@ -99,7 +99,7 @@ theorem matrix_block_mono {Y Z : J → M.Sub ι} (h : ∀ j, Y j ≤ Z j) : matr
 theorem matrixBlock_pow_eq_replicate_stack (U : J → M.Sub Unit) : (matrixBlock fun j => (U j).pow ι) =
     (Sub.stack U).rowProductSubmodule ι :=
   Sub.ext fun x => by
-    simp only [mem_matrix_block_iff, mem_step_iff_fixed, mem_product_iff, mem_pi2]
+    simp only [mem_matrix_block_iff, mem_pow, mem_product_iff, mem_pi2]
     exact forall_comm
 theorem rel_matrixBlock (N : MeasuredSystem.{u} R) (Y Z : J → N.toSubmoduleModel.Sub ι) : N.rel (matrixBlock Y)
     (matrixBlock Z) = ∑ j, N.rel (Y j) (Z j) := by
@@ -119,26 +119,26 @@ theorem gradedPiece_sum (S : M.Sub ι) (T : M.Sub κ) (a b : M.Sub Unit) : S.blo
   rw [pow_sum_eq_block_sum, pow_sum_eq_block_sum, prod_inf_prod, prod_sup]
 
 theorem rel_gradedPiece_eq_sub_dim {N : FiniteRankModel.{u} R} (S : N.Sub ι) {a b : N.Sub ι} (h : b ≤ a) :
-    (N.rel (S ⊓ a ⊔ b) b).toReal = FiniteRankModel.size2 (S ⊓ a) - FiniteRankModel.size2 (S ⊓ b) := by
-  rw [N.rel_sup_left, ← N.rel_refl, FiniteRankModel.rel_toReal_eq_dim_sub inf_le_left, inf_assoc, inf_eq_right.2 h]
+    (N.rel (S ⊓ a ⊔ b) b).toReal = FiniteRankModel.relativeDimension (S ⊓ a) - FiniteRankModel.relativeDimension (S ⊓ b) := by
+  rw [N.rel_sup_left, ← N.rel_inf_right, FiniteRankModel.rel_toReal_eq_dim_sub inf_le_left, inf_assoc, inf_eq_right.2 h]
 
-section SubmoduleSequence
+section Subquotient
 variable {A B : M.Sub κ} {hBA : B ≤ A}
-theorem quotient_embed_le_upper (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) :
+theorem quotient_embed_le_upper (S : (SubmoduleModel.subquotientModel A B hBA).Sub ι) :
     quotientEmbed S ≤ A.rowProductSubmodule ι := by
   rw [← quotientEmbed_top (hBA := hBA)]; exact quotientEmbed_le_iff.2 le_top
-theorem lower_le_quotient_embed (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) :
+theorem lower_le_quotient_embed (S : (SubmoduleModel.subquotientModel A B hBA).Sub ι) :
     B.rowProductSubmodule ι ≤ quotientEmbed S := by
   rw [← quotientEmbed_bot (hBA := hBA)]; exact quotientEmbed_le_iff.2 bot_le
 theorem quotient_embed_of_interval {X : M.Sub (ι × κ)} (h₁ : B.rowProductSubmodule ι ≤ X) (h₂ : X ≤ A.rowProductSubmodule ι) :
     quotientEmbed (quotientOf hBA X) = X := by rw [quotientEmbed_quotientOf, inf_eq_left.2 h₂, sup_eq_left.2 h₁]
-theorem mem_quotientEmbed_blockSum {S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι} {T :
-    (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι'} {x} :
+theorem mem_quotientEmbed_blockSum {S : (SubmoduleModel.subquotientModel A B hBA).Sub ι} {T :
+    (SubmoduleModel.subquotientModel A B hBA).Sub ι'} {x} :
     x ∈ (quotientEmbed (S.blockSum T)).1 ↔
       (fun p => x (.inl p.1, p.2)) ∈ (quotientEmbed S).1 ∧ (fun p => x (.inr p.1, p.2)) ∈ (quotientEmbed T).1 :=
   ⟨fun ⟨h, l, r⟩ => ⟨⟨fun i => h (.inl i), l⟩, fun i => h (.inr i), r⟩,
     fun ⟨⟨h, l⟩, h', r⟩ => ⟨Sum.rec h h', l, r⟩⟩
-end SubmoduleSequence
+end Subquotient
 
 theorem quotientEmbed_quotientOf_up {a b : M.Sub Unit} (h : b ≤ a) (S : M.Sub ι) :
     quotientEmbed (quotientOf h (up ι S)) = up ι (S ⊓ a.pow ι ⊔ b.pow ι) := by

@@ -18,7 +18,7 @@ variable {R R' a b j x : ℕ} {F : ℕ → ℕ} {D : Datum2}
 theorem criterion_of_coordinate_denominators (h : a ≤ A j R) : a ≤ (x + 2) ^ A j R := h.trans (Nat.lt_pow_self (by omega)).le
 theorem le_shifted_pow_of_exponent_le {c : ℕ} (h : a ≤ (x + 2) ^ c) (l : c ≤ b) : a ≤ (x + 2) ^ b := h.trans (Nat.pow_le_pow_right (by omega) l)
 section
-variable (exists_model_with_given_periods : ContainsSpecialLinear2 R)
+variable (exists_model_with_given_periods : ScaleAtLeast65536 R)
 include exists_model_with_given_periods
 theorem le_triple_iterate_of_tower_bound (h : a ≤ GrowthBounds.E j R) (l : j ≤ 999 := by decide) : a ≤ A 3 R :=
   h.trans ((GrowthBounds.iterate_le_ack_five (lt_ack_right 5 R).le j).trans ((ack_le_ack (Nat.le_succ 5)
@@ -31,13 +31,13 @@ theorem mul_le_shifted_ack_pow (p : a ≤ (x + 2) ^ A j R) (q : b ≤ (x + 2) ^ 
 theorem cartan_form_lie_y (p : a ≤ (x + 2) ^ A j R) (q : b ≤ A j R) : a ^ b ≤ (x + 2) ^ A (j + 1) R :=
   le_shifted_pow_of_exponent_le ((Nat.pow_le_pow_left p b).trans_eq (pow_mul ..).symm) (segmentProfile exists_model_with_given_periods le_rfl q)
 end
-theorem le_apply_of_ground_relation (g : GroundRelation F) (R : ℕ) : R ≤ F R := (standardProductBasis le_rfl).trans (g.le R)
-theorem ground_le_iterated_scale (g : GroundRelation F) (i R : ℕ) : R ≤ F^[i] R := Function.id_le_iterate_of_id_le (le_apply_of_ground_relation g) i R
-theorem ackIterate_le_iterate (g : GroundRelation F) (i R : ℕ) : A (9 * i) R ≤ F^[i] R := by
+theorem le_apply_of_ground_relation (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : R ≤ F R := (standardProductBasis le_rfl).trans (g.le R)
+theorem ground_le_iterated_scale (g : MonotoneWithAckermannLowerBound F) (i R : ℕ) : R ≤ F^[i] R := Function.id_le_iterate_of_id_le (le_apply_of_ground_relation g) i R
+theorem ackIterate_le_iterate (g : MonotoneWithAckermannLowerBound F) (i R : ℕ) : A (9 * i) R ≤ F^[i] R := by
   induction i with
   | zero => exact le_rfl
   | succ i h => rw [Function.iterate_succ_apply', mul_add, add_comm, ← A_comp_eq_add]; exact (g.le _).trans (g.mono h)
-theorem outputMatrix (g : GroundRelation F) {i : ℕ} (h : a ≤ A j (F^[i] R)) (l : j ≤ 450 := by decide) (l' : i ≤ 49 := by decide) : a ≤ hxPolar F R :=
+theorem outputMatrix (g : MonotoneWithAckermannLowerBound F) {i : ℕ} (h : a ≤ A j (F^[i] R)) (l : j ≤ 450 := by decide) (l' : i ≤ 49 := by decide) : a ≤ hxPolar F R :=
   (up h l).trans ((ackIterate_le_iterate g 50 _).trans ((Function.iterate_add_apply F 50 i R).ge.trans
     (Function.monotone_iterate_of_id_le (le_apply_of_ground_relation g) (by omega) R)))
 theorem bounded_coords_mono3 {K β : Type} [Field K] [FiniteCoords K β] {z : β} (h : hasBoundedCoords K R z) (l : R ≤ R') : hasBoundedCoords K R' z := fun i => AlgebraicHeight.alg_bound_mono (h i) l

@@ -16,7 +16,7 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 
 open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
-open ArithmeticCore.hData34 (copyTaylorCoeff inversePowerTaylorCoeff kernelCorrectionTaylorCoeff dualBasisKernel regularKernelCoeff)
+open ArithmeticCore.HankelDeterminantsAndCurves (copyTaylorCoeff inversePowerTaylorCoeff kernelCorrectionTaylorCoeff dualBasisKernel regularKernelCoeff)
 
 namespace MixedDerivativeRestriction
 
@@ -333,12 +333,12 @@ private theorem algebra_map_rat_mem (hz : CompatibleSpecialization P z (Sum.elim
 
 private theorem inverse_entry_same_value (hPl : ∀ j, IsGoodPoint 𝓑 y H (q j)) (hN : IsAdmissiblePointFamily 𝓑 q)
     (hz : CompatibleSpecialization P z (Sum.elim q x)) (a j : 𝓑.Index2) : sameValueAt z ((Matrix.of fun j b =>
-      mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j) (algebraMap F P.L (inverseEvaluationMatrix 𝓑 q a j)) := by
+      coordinateValue P (.inl j) b)⁻¹ a j) (algebraMap F P.L (inverseEvaluationMatrix 𝓑 q a j)) := by
   have hs : ∀ j b, 𝓑.s b ∈ (q j).1 := fun j b => mul_mem (_root_.pow_mem
     ((hPl j).2.2 𝓑.t (Or.inl rfl)).1 _) ((hPl j).2.2 _ (Or.inr (Or.inr (Or.inr ⟨b.1, rfl⟩)))).1
-  have hm : ∀ j b, mul_vec_eq_of_cm_fixed_torsion P (.inl j) b ∈ z.A := fun j b => (hz.mem (.inl j) _ (hs j b)).1
-  let N : Matrix 𝓑.Index2 𝓑.Index2 z.A := Matrix.of fun j b => ⟨mul_vec_eq_of_cm_fixed_torsion P (.inl j) b, hm j b⟩
-  have hN1 : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = z.A.subtype.mapMatrix N := by ext; rfl
+  have hm : ∀ j b, coordinateValue P (.inl j) b ∈ z.A := fun j b => (hz.mem (.inl j) _ (hs j b)).1
+  let N : Matrix 𝓑.Index2 𝓑.Index2 z.A := Matrix.of fun j b => ⟨coordinateValue P (.inl j) b, hm j b⟩
+  have hN1 : (Matrix.of fun j b => coordinateValue P (.inl j) b) = z.A.subtype.mapMatrix N := by ext; rfl
   have hN2 : (Matrix.of fun j b => residueValue (q j) (𝓑.s b)) = z.φ.mapMatrix N := by
     ext j b
     simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, N]
@@ -360,7 +360,7 @@ private theorem weighted_sum_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x 
     (hPl : ∀ j, IsGoodPoint 𝓑 y H (q j)) (hN : IsAdmissiblePointFamily 𝓑 q) (hΓ : IsAdmissibleFunctionSet 𝓑 q Γ)
     (hT : SpecializationRestrictions 𝓑 q x Γ S) (hz : CompatibleSpecialization P z (Sum.elim q x)) (l : M) (n : ℕ) (j : 𝓑.Index2) :
     sameValueAt z (kernelCorrectionTaylorCoeff P l n j) (copyTaylorCoeff P (.inr l) (dualEvaluationElement 𝓑 q j) n) := by
-  set C := (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹
+  set C := (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹
   have hCoeffEval : ∀ a, coordinateDerivation P a (P.x (.inl j) 𝓑.t) = C a j := by
     intro a
     simp only [coordinateDerivation, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
@@ -369,7 +369,7 @@ private theorem weighted_sum_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x 
       ((n.factorial : ℚ)⁻¹) • ∑ a, C a j * P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a)) := by
     rw [kernelCorrectionTaylorCoeff, kernelCorrectionCoeff]
     congr 1
-    have e : ∑ a, mul_vec_eq_of_cm_fixed_torsion P (.inr l) a * coordinateDerivation P a (P.x (.inl j) 𝓑.t) =
+    have e : ∑ a, coordinateValue P (.inr l) a * coordinateDerivation P a (P.x (.inl j) 𝓑.t) =
         ∑ a, C a j * P.x (.inr l) (𝓑.s a) :=
       sum_congr rfl fun a _ => by rw [hCoeffEval, mul_comm]; rfl
     rw [e, iterate_deriv_sum_const_mul2 _ _ _ _ fun a => right_partial_zero_on_left_field l (TaylorHomAndHankelProperties.inverse_eval_matrix_mem_left_sub P a j)]
@@ -511,7 +511,7 @@ end MixedDerivativeRestriction
 open MixedDerivativeRestriction in
 theorem mixed_derivative_restriction_bound : MixedDerivativeRestriction := by
   intro _ hSumIntDet F K _ _ _ _ 𝓑 y H q Γ M _ _ x L S P z Y 𝒪 hPl hN hΓ hx hz hT l n i j hL
-  rw [ArithmeticCore.hData34.regular_kernel_part_coeff_spec F K 𝓑 M P Y 𝒪 l n i j]
+  rw [ArithmeticCore.HankelDeterminantsAndCurves.regular_kernel_part_coeff_spec F K 𝓑 M P Y 𝒪 l n i j]
   exact mixed_coefficient_mem_pull hSumIntDet hx hPl hN hΓ hT hz l n i j hL
 
 end ArithmeticResults.Curves2

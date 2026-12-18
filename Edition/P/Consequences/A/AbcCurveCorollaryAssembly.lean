@@ -77,7 +77,7 @@ theorem conductor_height_corollary (hInput45 : SecondarySharpOfUniformInputs)
     (h : SecondaryThirdOfSharpCompanion) : UniformAbcImpliesSecondaryThird :=
   fun A hA ↦ h A (disc_j_height_corollary hInput45 A hA).2
 
-theorem density_route_corollary (hPeriod9 : ComplexPeriodUpperBound2) (hMinimalCurve : MinimalCurveBoundOfPeriodBounds)
+theorem natural_inequality_via_minimal_curve (hPeriod9 : ComplexPeriodUpperBound2) (hMinimalCurve : MinimalCurveBoundOfPeriodBounds)
     (h : NaturalInequalityOfMinimalCurveBound) : NaturalInequalityOfFifthPrimary :=
   h (hMinimalCurve exists_minimal_triple_curve complex_period_lower_bound hPeriod9)
 

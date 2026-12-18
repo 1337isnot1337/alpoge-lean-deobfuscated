@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.ZilberPinkStatement2
 open MvPolynomial Set
 open Siegel2.F hiding Closed2 Subvariety2 dim sectionMassDefect Optimal2 chains2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel4.FiniteIndexZilberPink (closed_iff2 PeriodRepresentation)
 variable {A κ : Type} {X : Set A} {𝓕 𝓕' : Set (A → ℂ)} {SpecialSet2 isSpecial : Set A → Prop} {V S : Set A}
 
@@ -93,15 +93,15 @@ theorem pow_bound_le_counting_bound (C : ℝ) (c k : ℕ) : ∃ D : ℕ, ∀ d :
   rw [mul_assoc]
   exact Nat.mul_le_mul_left _ (by nlinarith)
 variable {θ : A → κ → ℂ} {p q : A} {σ : ℂ ≃+* ℂ}
-theorem orthogonal_symm3 {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x :=
+theorem orthogonal_symm3 {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x :=
   let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
-theorem orthogonal_trans2 {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem orthogonal_trans2 {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, a, e⟩ := h; let ⟨t, b, e'⟩ := h'; ⟨t * s, mul_ne_zero b a, by rw [e', e, mul_smul]⟩
-theorem supportDegreeAtMost_of_proj_equiv {E d} {x y : κ → ℂ} (h : BoundedAlgebraicDegree E d x) (e : Orthogonal2 x y) : BoundedAlgebraicDegree E d y := by
+theorem supportDegreeAtMost_of_proj_equiv {E d} {x y : κ → ℂ} (h : BoundedAlgebraicDegree E d x) (e : NonzeroScalarProportional x y) : BoundedAlgebraicDegree E d y := by
   obtain ⟨s, a, rfl⟩ := e
   exact h.imp fun L b => ⟨b.1, b.2.1, fun i j => (congrArg (· ∈ L) (mul_div_mul_left (x j) (x i) a)).mpr (b.2.2 i j)⟩
-theorem proportional_normalized2 {c₀} (h : θ p c₀ ≠ 0) : Orthogonal2 (θ p) (embed2 θ c₀ p) := ⟨_, inv_ne_zero h, funext fun _ => div_eq_inv_mul _ _⟩
-theorem eval_homogeneous_eq_zero_iff {x y : κ → ℂ} (e : Orthogonal2 x y) {P : MvPolynomial κ ℂ} {k} (h : P.IsHomogeneous k) : eval y P = 0 ↔ eval x P = 0 := by
+theorem proportional_normalized2 {c₀} (h : θ p c₀ ≠ 0) : NonzeroScalarProportional (θ p) (embed2 θ c₀ p) := ⟨_, inv_ne_zero h, funext fun _ => div_eq_inv_mul _ _⟩
+theorem eval_homogeneous_eq_zero_iff {x y : κ → ℂ} (e : NonzeroScalarProportional x y) {P : MvPolynomial κ ℂ} {k} (h : P.IsHomogeneous k) : eval y P = 0 ↔ eval x P = 0 := by
   obtain ⟨s, a, rfl⟩ := e
   rw [TranscendenceData.toFiltration_smul2 h, mul_eq_zero, or_iff_right (pow_ne_zero _ a)]
 theorem symm6 (h : GaloisRelated X θ σ p q) : GaloisRelated X θ σ.symm q p := by
@@ -111,7 +111,7 @@ theorem eval_map_homogeneous_eq_zero_iff (h : GaloisRelated X θ σ p q) {P : Mv
     eval (θ q) (map σ.toRingHom P) = 0 ↔ eval (θ p) P = 0 := by
   rw [eval_homogeneous_eq_zero_iff h.2.2 (a.map _), ← σ.map_eq_zero_iff (x := eval (θ p) P)]
   exact Eq.congr_left (map_eval σ.toRingHom (θ p) P).symm
-theorem mem_algClosure_of_gradedTranslation (h : GaloisRelated X θ σ p q) {x y} (h' : GaloisRelated X θ σ x y) (m : x ∈ compare_of_coordinate_dependence X θ AlgNumbers p) : y ∈ compare_of_coordinate_dependence X θ AlgNumbers q := ⟨h'.2.1, by
+theorem mem_algClosure_of_gradedTranslation (h : GaloisRelated X θ σ p q) {x y} (h' : GaloisRelated X θ σ x y) (m : x ∈ pointClosureOver X θ AlgNumbers p) : y ∈ pointClosureOver X θ AlgNumbers q := ⟨h'.2.1, by
   rintro _ ⟨k, P, a, b, rfl⟩ z
   exact (eval_map_homogeneous_eq_zero_iff (symm6 h') a).1 (m.2 _ ⟨k, _, a.map _, fun μ => by
     rw [coeff_map]

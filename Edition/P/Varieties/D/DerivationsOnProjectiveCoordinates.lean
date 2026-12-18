@@ -26,7 +26,7 @@ theorem hom {δ : Derivation k E E} {f g : MvPolynomial (Fin N) E} {m : ℕ} (h 
 
 variable [Algebra k R] {δ : Derivation k E E} {D : Derivation k R R}
 
-theorem shiftDerivation (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (x : Fin N → R) (f : MvPolynomial (Fin N) E) : ∀ g : MvPolynomial (Fin N) E,
+theorem derivation_aeval_eq_add_sum_pderiv (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (x : Fin N → R) (f : MvPolynomial (Fin N) E) : ∀ g : MvPolynomial (Fin N) E,
     (∀ α, g.coeff α = δ (f.coeff α)) → D (aeval x f) = aeval x g + ∑ i, aeval x (pderiv i f) * D (x i) := by
   induction f using MvPolynomial.induction_on with
   | C c =>
@@ -35,20 +35,20 @@ theorem shiftDerivation (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c
     simp [this, hD]
   | add p q hp hq =>
     intro g h
-    obtain ⟨p', f670928⟩ : ∃ p' : MvPolynomial (Fin N) E, ∀ α, p'.coeff α = δ (p.coeff α) := ⟨_, co δ p⟩
+    obtain ⟨p', hPCoeff⟩ : ∃ p' : MvPolynomial (Fin N) E, ∀ α, p'.coeff α = δ (p.coeff α) := ⟨_, co δ p⟩
     obtain ⟨q', eq⟩ : ∃ q' : MvPolynomial (Fin N) E, ∀ α, q'.coeff α = δ (q.coeff α) := ⟨_, co δ q⟩
-    have : g = p' + q' := MvPolynomial.ext _ _ fun α => by simp [h, f670928, eq]
-    rw [this, map_add, map_add, hp _ f670928, hq _ eq, map_add]
+    have : g = p' + q' := MvPolynomial.ext _ _ fun α => by simp [h, hPCoeff, eq]
+    rw [this, map_add, map_add, hp _ hPCoeff, hq _ eq, map_add]
     simp only [map_add, add_mul, Finset.sum_add_distrib]
     ring
   | mul_X p j hp =>
     intro g h
-    obtain ⟨p', f670928⟩ : ∃ p' : MvPolynomial (Fin N) E, ∀ α, p'.coeff α = δ (p.coeff α) := ⟨_, co δ p⟩
-    have : g = p' * X j := MvPolynomial.ext _ _ fun α => by rw [h, coeff_mul_X', coeff_mul_X', apply_ite δ, map_zero, f670928]
+    obtain ⟨p', hPCoeff⟩ : ∃ p' : MvPolynomial (Fin N) E, ∀ α, p'.coeff α = δ (p.coeff α) := ⟨_, co δ p⟩
+    have : g = p' * X j := MvPolynomial.ext _ _ fun α => by rw [h, coeff_mul_X', coeff_mul_X', apply_ite δ, map_zero, hPCoeff]
     have e : ∀ i, aeval x (pderiv i (p * X j)) * D (x i) = x j * (aeval x (pderiv i p) * D (x i)) + if j = i then aeval x p * D (x i) else 0 := fun i => by
       rw [Derivation.leibniz, pderiv_X, Pi.single_apply]
       split_ifs <;> simp <;> ring
-    rw [this, map_mul, Derivation.leibniz, map_mul, hp _ f670928, aeval_X]
+    rw [this, map_mul, Derivation.leibniz, map_mul, hp _ hPCoeff, aeval_X]
     simp only [e, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq, Finset.mem_univ, if_true, smul_eq_mul]
     ring
 
@@ -60,7 +60,7 @@ theorem exists_scalar_homogeneous_derivative_relation [CharZero R] (hD : ∀ c, 
       aeval x' f = D (aeval x' f') + D ν / ν * aeval x' f' := fun f' h => by
     obtain ⟨f, hf, e⟩ := h1 f' h
     obtain ⟨g, hg, e'⟩ := h2 _ (hom (co δ f) hf)
-    have := shiftDerivation hD x f _ (co δ f)
+    have := derivation_aeval_eq_add_sum_pderiv hD x f _ (co δ f)
     simp only [hx, mul_zero, Finset.sum_const_zero, add_zero] at this
     refine ⟨g, hg, ?_⟩
     rw [e', ← this, e, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
@@ -90,7 +90,7 @@ theorem exists_derivation_killing_basis [IsScalarTower k E R] {n : ℕ} (hD : �
 theorem aeval_euler_derivation_relation (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (x : Fin N → R) {f g : MvPolynomial (Fin N) E} {d : ℕ} (h : f.IsHomogeneous d)
     (cf : ∀ α, g.coeff α = δ (f.coeff α)) (z : aeval x f = 0) (m : Fin N) (K : ℕ) (μ : R) (q : Fin N → MvPolynomial (Fin N) E)
     (eq : ∀ i, aeval x (q i) = -(x m ^ K * (D (x i) + μ * x i))) : aeval x (∑ i, pderiv i f * q i - X m ^ K * g) = 0 := by
-  have e1 := shiftDerivation hD x _ _ cf
+  have e1 := derivation_aeval_eq_add_sum_pderiv hD x _ _ cf
   have e2 := congrArg (aeval x) h.sum_X_mul_pderiv
   rw [z, map_zero] at e1
   simp only [map_sum, map_mul, aeval_X, map_nsmul, z, smul_zero] at e2

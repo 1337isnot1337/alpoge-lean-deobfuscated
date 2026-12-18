@@ -31,7 +31,7 @@ theorem level2 (h : CartanDualPairing M N) (e : N p' p' = δ ^ 2 * n) (z : δ �
   have l : (0 : ℚ) < δ ^ 2 := by positivity
   rw [h.mem_roots_map_of_eval_eq_zero, h.mem_roots_map_of_eval_eq_zero, e, a, neg_smul, ← sub_eq_add_neg, ← mulVec_smul] at k
   push_cast at k
-  exact ⟨by nlinarith [h.o153732 (M *ᵥ δ • m - (2 : ℤ) • p')], fun t => sub_eq_zero.1 (h.topPath (by nlinarith))⟩
+  exact ⟨by nlinarith [h.cartanPairing_self_nonneg (M *ᵥ δ • m - (2 : ℤ) • p')], fun t => sub_eq_zero.1 (h.topPath (by nlinarith))⟩
 omit [Fintype I] in
 theorem repr_lie_of_eigenbasis {e : I → ℂ} (h : ∀ j, ⁅y, B j⁆ = e j • B j) (u : V) (j : I) : B.repr ⁅y, u⁆ j = e j * B.repr u j := by
   classical

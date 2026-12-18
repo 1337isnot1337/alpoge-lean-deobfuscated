@@ -109,17 +109,17 @@ end Weight
 variable (p : ℕ) [Fact p.Prime]
 
 theorem map_wittOfCoords {A B : Type} [CommRing A] [CommRing B] (g : A →+* B) {m : ℕ} (x₀ : A) (y : Fin m → A) :
-    WittVector.map g (mul_vec_eq_of_cm_fixed_torsion p x₀ y) = mul_vec_eq_of_cm_fixed_torsion p (g x₀) (fun j => g (y j)) := by
+    WittVector.map g (zeroPaddedWittVector p x₀ y) = zeroPaddedWittVector p (g x₀) (fun j => g (y j)) := by
   ext j
   rw [WittVector.map_coeff]
   rcases j with _ | j
-  · simp [mul_vec_eq_of_cm_fixed_torsion]
-  · simp only [mul_vec_eq_of_cm_fixed_torsion, WittVector.coeff_mk]
+  · simp [zeroPaddedWittVector]
+  · simp only [zeroPaddedWittVector, WittVector.coeff_mk]
     split_ifs <;> simp
 
 def substitutionFactor {A : Type} [CommRing A] {s m : ℕ} (y : Fin s × Fin m → A) (n : ℕ) (i₀ i : Fin s) :
     WittVector p A :=
-  mul_vec_eq_of_cm_fixed_torsion p 1 (fun j => y (i₀, j)) ^ n * (if i = i₀ then 1 else mul_vec_eq_of_cm_fixed_torsion p 1 fun j => y (i, j))
+  zeroPaddedWittVector p 1 (fun j => y (i₀, j)) ^ n * (if i = i₀ then 1 else zeroPaddedWittVector p 1 fun j => y (i, j))
 
 theorem map_substitutionFactor {A B : Type} [CommRing A] [CommRing B] (g : A →+* B) {s m : ℕ}
     (y : Fin s × Fin m → A) (n : ℕ) (i₀ i : Fin s) :
@@ -136,11 +136,11 @@ theorem wittPowerSubstitution_eq_aeval (R : Type) [CommRing R] {s : ℕ} (m : �
   rfl
 
 theorem varsWitt_mem_filteredShifted {R : Type} [CommRing R] {s m : ℕ} (i : Fin s) :
-    WittFilteredShifted (weightFiltration5 (R := R) (chartVariableWeight p (s := s) (m := m))) 0 m (mul_vec_eq_of_cm_fixed_torsion p (A := ChartPolynomial R s m) 1 fun j => X (i, j)) := by
+    WittFilteredShifted (weightFiltration5 (R := R) (chartVariableWeight p (s := s) (m := m))) 0 m (zeroPaddedWittVector p (A := ChartPolynomial R s m) 1 fun j => X (i, j)) := by
   intro j _
   rcases j with _ | j
-  · simpa [mul_vec_eq_of_cm_fixed_torsion] using (weightFiltration5 (R := R) (chartVariableWeight p (s := s) (m := m))).one
-  · simp only [mul_vec_eq_of_cm_fixed_torsion, WittVector.coeff_mk]
+  · simpa [zeroPaddedWittVector] using (weightFiltration5 (R := R) (chartVariableWeight p (s := s) (m := m))).one
+  · simp only [zeroPaddedWittVector, WittVector.coeff_mk]
     split_ifs with h
     · refine weighted_filtration_monotone _ (le_of_eq ?_) (variable_mem_weight_bound (R := R) (chartVariableWeight p (s := s) (m := m)) (i, ⟨j, h⟩))
       simp only [chartVariableWeight]
@@ -154,7 +154,7 @@ theorem coeff_substitutionFactor_mem_weight {R : Type} [CommRing R] {s m : ℕ} 
       admissible2 (chartVariableWeight p) (chartVariableWeight p v : ℤ) := by
   have hm := weighted_filtration_monotone (R := R) (chartVariableWeight p (s := s) (m := m))
   have h1 : WittFilteredShifted (weightFiltration5 (R := R) (chartVariableWeight p (s := s) (m := m))) 0 m
-      (if v.1 = i₀ then 1 else mul_vec_eq_of_cm_fixed_torsion p (A := ChartPolynomial R s m) 1 fun j => X (v.1, j)) := by
+      (if v.1 = i₀ then 1 else zeroPaddedWittVector p (A := ChartPolynomial R s m) 1 fun j => X (v.1, j)) := by
     split_ifs
     · exact HasWittDegreeBound.toR hm HasWittDegreeBound.one2
     · exact varsWitt_mem_filteredShifted p v.1

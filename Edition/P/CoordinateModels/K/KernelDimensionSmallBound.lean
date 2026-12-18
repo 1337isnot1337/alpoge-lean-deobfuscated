@@ -83,7 +83,7 @@ private theorem second_nonneg_lt_y {ω : logT (WittPolynomials.CoordIndex dep)} 
     (β : WittPolynomials.CoordIndex dep) : 0 ≤ (ω β).2 ∧ (ω β).2 < S.P.y ω β := by
   have := (h.1 β).2
   unfold lowerUnit at this
-  exact ⟨(h.2 β).1, by unfold Orthogonal2.y; linarith⟩
+  exact ⟨(h.2 β).1, by unfold AuxiliaryEstimateParameters.y; linarith⟩
 private theorem dim_cell_inf_shift_le (β : WittPolynomials.CoordIndex dep) :
     size2 (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) ⊓
       S.X.Y (Pi.single β (S.p ^ β.1.2)) (Pi.single β 1) 0 (S.P.A + S.P.Δ - 5 - S.sizeCeiling)) ≤
@@ -97,12 +97,12 @@ private theorem dim_cell_inf_shift_le (β : WittPolynomials.CoordIndex dep) :
     have hk : (1 : ℝ) ≤ coordLevel dep β + 1 := le_add_of_nonneg_left (Nat.cast_nonneg _)
     have e : (coordLevel dep β * (ω β).1 + (ω β).2 : ℝ) / (coordLevel dep β + 1) +
         (S.P.A + S.P.Δ) / (coordLevel dep β + 1) = (ω β).1 + ((ω β).2 + S.P.y ω β) / (coordLevel dep β + 1) := by
-      unfold Orthogonal2.y
+      unfold AuxiliaryEstimateParameters.y
       field_simp
       ring
     have := div_le_self (a := (ω β).2 + S.P.y ω β) (by linarith) hk
     have hYDef : S.P.y ω β = S.P.A + S.P.Δ - (ω β).1 := rfl
-    exact ⟨by linarith [hy β], by linarith [hy β, S.ok.importedHeightGapProof β]⟩
+    exact ⟨by linarith [hy β], by linarith [hy β, S.ok.s_le_level_bound β]⟩
   have hf := (abs_le.1 (S.ok.hBoxMeasLo (Set.Icc 0 fun _ => 3 * S.P.N) measurableSet_Icc fun x hx β =>
     ⟨hx.1 β, (hx.2 β).trans (by linarith : 3 * S.P.N ≤ 4 * S.P.N)⟩)).2
   rw [measureReal_def (μ := volume), Real.volume_Icc_pi_toReal fun _ => by simp; linarith] at hf
@@ -242,7 +242,7 @@ private theorem dim_prod_kernel_inf_graded_le (T : Finset (WittPolynomials.Coord
       · subst hb
         linarith [hd.1 β' (Finset.mem_insert_self _ _)]
       · exact (e₂ β' hb).trans_le (hd.2 β')
-theorem kernel : size2 (S.nsmul_eq_zero_of_mem_kernel ⊓ S.m.a.G.sub2 {d | ∀ β, S.relativeDimensionGain d β ≤ S.sizeCeiling}) ≤
+theorem kernel : size2 (S.monomialKernel ⊓ S.m.a.G.sub2 {d | ∀ β, S.relativeDimensionGain d β ≤ S.sizeCeiling}) ≤
     5 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ^ 2 *
       (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
   refine le_trans ?_ ((S.dim_prod_kernel_inf_graded_le Finset.univ).trans_eq (by rw [Finset.card_univ]; ring))

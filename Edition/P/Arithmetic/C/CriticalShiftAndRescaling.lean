@@ -1,7 +1,7 @@
 /- Reading edition
-Proves nearest critical-point shift assembly for power-series polynomials, monotonicity of
-inverse factorial absolute values across Archimedean and non-Archimedean cases, and affine
-rescaling of roots and critical distances via Hasse derivatives.
+Shift a polynomial to a nearest critical point, compare
+roots under affine rescaling and show that max(1, |m!|⁻¹)
+is nondecreasing in m for the given absolute value.
 -/
 
 import P.Arithmetic.P.PowerSeriesRootFactorizationBounds

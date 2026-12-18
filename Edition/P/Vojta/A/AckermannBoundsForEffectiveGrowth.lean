@@ -77,7 +77,7 @@ theorem imported_base_tower_bound (k : ℕ) : ImportedBelow 6 (k + 20) 170 (impo
   rw [Finset.card_range, smul_eq_mul] at hsum
   have hBound : ImportedBelow 6 (k + 20) _ _ := ((small (by omega : k + 1 ≤ k + 2)).mul
     (show ImportedBelow 6 (k + 20) 164 (2 ^ 2 ^ expTower 6 (k + 20 + 164)) from le_rfl)).of_le2 hsum
-  exact ((((small le_rfl).compare_rescaled_matrices (small (h := 5) le_rfl))).add hBound).mono (by decide)
+  exact ((((small le_rfl).pow_of_lower_tower_bound (small (h := 5) le_rfl))).add hBound).mono (by decide)
 
 theorem imported_base_le_ack_four_iterate (k : ℕ) : importedBaseBound importedConstantZero importedBlockSize k ≤ (ack 4)^[5] k := by
   refine le_trans (imported_base_tower_bound k) (le_trans (tower_le_ack_four 8 (k + 20 + 170)) ?_)
@@ -98,9 +98,9 @@ theorem imported_vojta_le_ack_twelve (g : ℕ) : importedVojtaBound importedCons
   exact (iterate_amplify_le_ack_iterate imported_base_le_ack_four_iterate 7 g).trans (iterate_ack_le_ack_succ 11 5 g)
 
 theorem effective_statement_above_vojta_bound (base : PrimeSelectionGrowthOfVanishing) (next : StateReductionOfLift) (size : SizeBoundsOfThreeJumps) (gate : ModelRelationOfPrimeSelection) (step : DescentAlternativesOfModelRelation)
-    (sectionFamily_exists : TangentExceptionOfStateDescent) (effective_height_results : HeightBoundsOfTangentException) {B importedBlockSize : ℕ → ℕ} (hBase47 : uniformIntegerVanishing B) (pass : numberFieldVanishingReduction importedBlockSize) :
+    (hTangentException : TangentExceptionOfStateDescent) (effective_height_results : HeightBoundsOfTangentException) {B importedBlockSize : ℕ → ℕ} (hBase : uniformIntegerVanishing B) (pass : numberFieldVanishingReduction importedBlockSize) :
     HoldsAbove (importedVojtaBound B importedBlockSize) EffectiveHeightBounds2 := by
-  obtain ⟨h₀, hc⟩ := base B importedBlockSize hBase47 pass
+  obtain ⟨h₀, hc⟩ := base B importedBlockSize hBase pass
   unfold importedVojtaBound
   generalize importedBaseBound B importedBlockSize = G at h₀ hc
   have mid : ∀ i j, IteratedLift j (jump2^[i] G) (jump2^[j + i] G) := fun i j =>
@@ -110,6 +110,6 @@ theorem effective_statement_above_vojta_bound (base : PrimeSelectionGrowthOfVani
   have hn : RegularStateReduction (jump2^[4] G) := next _ _ (IteratedLift.lift (i := 0) ⟨h₀, h₀.jump_iterate_mono 1 3⟩)
   exact fun _ hG => effective_height_results _ _ ⟨h₀.jump_iterate_step_bounded 6, fun b => ((mid 6 1).2 b).trans (hG b)⟩
     (fun _ h => size _ _ ⟨h₀, fun b => (h₀.jump_iterate_mono 3 3 b).trans (h b)⟩)
-    fun _ h => sectionFamily_exists _ _ ⟨h₀.jump_iterate_step_bounded 4, fun b => ((mid 4 2).2 b).trans (h b)⟩ hn hs
+    fun _ h => hTangentException _ _ ⟨h₀.jump_iterate_step_bounded 4, fun b => ((mid 4 2).2 b).trans (h b)⟩ hn hs
 
 end ArithmeticCore.V.Vojta

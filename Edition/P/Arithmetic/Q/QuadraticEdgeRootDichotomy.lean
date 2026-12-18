@@ -17,10 +17,10 @@ open MvPolynomial ConjugateFactorReduction
 theorem quadratic_edge_root_dichotomy : EvenCaseReduction := by
   intro f k a htop ha hk hm
   obtain ⟨c, R, hc, hR, hfR⟩ := exists_quadratic_power_remainder f k a (by omega) htop ha hm
-  obtain ⟨K, τ, α, α', hαa, hαα', hTauAlpha, hTauAux, hfix, hsum, hHeightBound⟩ := exists_quadratic_conjugation a ha
+  obtain ⟨K, τ, α, α', hαa, hαα', hTauAlpha, hTauAux, hfix, hsum, hRootProductEq⟩ := exists_quadratic_conjugation a ha
   have hq : map (algebraMap ℚ K) (homogenizedQuadraticMinpoly a) = (X 0 - C α * X 1) * (X 0 - C α' * X 1) := by
     have h1 : algebraMap ℚ K ((minpoly ℚ a).coeff 1) = -(α + α') := by rw [hsum, neg_neg]
-    simp only [homogenizedQuadraticMinpoly, map_add, map_mul, map_pow, map_X, map_C, h1, ← hHeightBound]
+    simp only [homogenizedQuadraticMinpoly, map_add, map_mul, map_pow, map_X, map_C, h1, ← hRootProductEq]
     simp only [C_neg, C_add]
     ring
   have hf : map (algebraMap ℚ K) f =

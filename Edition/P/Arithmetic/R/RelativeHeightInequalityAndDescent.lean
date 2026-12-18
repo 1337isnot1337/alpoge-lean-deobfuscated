@@ -25,7 +25,7 @@ def PairedTorsionHypotheses (d : HeightSetup F s r) (k θ g : ℕ) (𝓛 : Ratio
   0 < k ∧ 0 < s ∧ 0 < r ∧ s + r ≤ d.K ∧ d.D + 1 ≤ d.T ∧ d.T ≤ d.W ∧ (d.K + 1) ^ d.K ≤ d.W ∧
   r * d.T + 3 ≤ θ + d.y ∧
   20 * k * (d.K + 1) ^ 2 * (2 ^ s * (s + 2).factorial * (d.y + 12 * (d.K + 1))) ≤ d.T ∧
-  d.W ≤ g ∧ 𝓛.Size2 g ∧ FieldInequalityAt 𝓛 c d.x V A ∧ (importedProjectiveLevelBound 0 2 g : ℝ) * (parameterHeight c + fieldConstant2 F) ≤ d.J ∧
+  d.W ≤ g ∧ 𝓛.Size2 g ∧ IsTangentFrameAt 𝓛 c d.x V A ∧ (importedProjectiveLevelBound 0 2 g : ℝ) * (parameterHeight c + fieldConstant2 F) ≤ d.J ∧
   ∑ l, ht (d.x l) ≤ d.K * d.J ∧ ¬ hasSmallTangentRelation d.x V (d.J / k) ∧
   (∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c d.x) (V a l)) ∧
   RectangleScalingConditions d.K d.D d.W d.x d.J d.u d.integerShift d.κ₁ S ∧
@@ -41,7 +41,7 @@ def AdmissibleChartChoices (d : HeightSetup F s r) (g : ℕ) (ch : StageChoices 
 def finiteKindOneLogSum (d : HeightSetup F s r) (S : Finset (FinitePlace F)) : ℝ :=
   -(∑ w ∈ S with (d.κ₁ w).kind = 1, Real.log (w (d.u false)))
 
-def HeightSetup.auxiliary_structure_of_components (d : HeightSetup F s r) [Fintype φ] (ch : StageChoices s r φ) (j : Fin (s + 1)) :
+def HeightSetup.negLogDiagonalSum (d : HeightSetup F s r) [Fintype φ] (ch : StageChoices s r φ) (j : Fin (s + 1)) :
     ℝ :=
   -(∑ w : InfinitePlace F, w.mult * ∑ i : Fin (s + r) with j.val ≤ i.val,
       Real.log (w ((d.stageFactorization ch (d.infinitePlaceClass ch w) j).2 i i)) +
@@ -82,17 +82,17 @@ def TorsionChartEquationsVanish : Prop := ∀ (F : Type) [Field F] [NumberField 
 
 def InfinitePlaceChartBound : Prop := LeadingMinorPivotBounds → TriangularFactorization → ForAllAdmissibleTorsionData
   fun F _ _ _ _ _ _ d _ _ _ ch _ => ∀ e j (w : InfinitePlace F) i,
-    w ((d.exists_routing ch).int_matrix_ext_of_mod_mul_vec (d.evaluationData3 ch e) j (d.infinitePlaceClass ch w) i) ≤ 1
+    w ((d.exists_routing ch).variableAssignment (d.evaluationData3 ch e) j (d.infinitePlaceClass ch w) i) ≤ 1
 
 def FinitePlaceChartBound : Prop := LeadingMinorPivotBounds → TriangularFactorization → ForAllAdmissibleTorsionData
   fun F _ _ _ _ _ _ d _ _ _ ch _ => ∀ e j (w : FinitePlace F) i,
-    w ((d.exists_routing ch).int_matrix_ext_of_mod_mul_vec (d.evaluationData3 ch e) j (d.finitePlaceClass ch w) i) ≤ 1
+    w ((d.exists_routing ch).variableAssignment (d.evaluationData3 ch e) j (d.finitePlaceClass ch w) i) ≤ 1
 
 def DiagonalLogSumLowerBound : Prop := LeadingMinorPivotBounds → TriangularFactorization → ForAllAdmissibleTorsionData
   fun F _ _ s r _ _ d _ _ _ ch S => ∀ j : Fin (s + 1), finiteKindOneLogSum d S +
     finrank ℚ F * (∑ k : Fin s with k.val < j.val, d.L k +
       ∑ i : Fin (s + r) with j.val ≤ i.val, d.size j i * d.logScale5 -
-      (((s + r) ^ 2 : ℕ) * Real.log 2 + 2 * (s + r + 1) ^ 2 * fieldConstant2 F)) ≤ d.auxiliary_structure_of_components ch j
+      (((s + r) ^ 2 : ℕ) * Real.log 2 + 2 * (s + r + 1) ^ 2 * fieldConstant2 F)) ≤ d.negLogDiagonalSum ch j
 
 def SectionMassInequality : Prop := ForAllAdmissibleTorsionData fun F _ _ s r _ _ d _ _ _ _ _ => ∀ j : Fin (s + 1),
   d.first ≤ j.val → ∀ R Γ : ℝ, 0 ≤ R → R ≤ 2 * d.K * d.J →

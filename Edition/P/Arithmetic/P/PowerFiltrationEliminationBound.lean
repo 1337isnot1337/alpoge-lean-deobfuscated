@@ -11,7 +11,7 @@ import P.Arithmetic.W.WittPolynomialSingleSlotExtraction
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 open LayeredLineStatement
@@ -83,9 +83,9 @@ private lemma pow_coeff_mem_base_mul {K S : Type} [Field K] [CommRing S] [Algebr
         mul_le_mul' le_rfl hle
       exact hle' hm
 
-private lemma imported_level_step_bound (additionLawsExistIff : GrowthIterationProperties) (m d e : ℕ) (he : e ≤ importedProjectiveLevelBound (m + 2) 1 (4 * (m + 1) * d)) :
+private lemma imported_level_step_bound (hGrowthProps : GrowthIterationProperties) (m d e : ℕ) (he : e ≤ importedProjectiveLevelBound (m + 2) 1 (4 * (m + 1) * d)) :
     e + 4 * (m + 1) * d + 1 ≤ importedProjectiveLevelBound (m + 2) 2 d := by
-  obtain ⟨hF, -, hG⟩ := additionLawsExistIff (m + 2)
+  obtain ⟨hF, -, hG⟩ := hGrowthProps (m + 2)
   obtain ⟨hFirst2, -, hsum, -⟩ := hG _ hF
   unfold importedProjectiveLevelBound at he ⊢
   rw [pow_one] at he
@@ -186,15 +186,15 @@ theorem one_var_elimination_bound : LayeredLineStatement := by
       push_cast
       ring
   have hep : e < p := by omega
-  obtain ⟨M, J, A, h, hHeight, hDegreeBound, hFrob, hExists⟩ := H p hep K (f ^ (4 * (m + 1))) (pow_ne_zero _ hf)
+  obtain ⟨M, J, A, h, hhNeZero, hDegreeBound, hFrob, hExists⟩ := H p hep K (f ^ (4 * (m + 1))) (pow_ne_zero _ hf)
     (by simpa [mul_assoc] using hPowMem (4 * (m + 1)))
   obtain ⟨y, hyDef⟩ : ∃ y : CoordinateFamily p (Fin 1) S, y = fun _ => x l := ⟨_, rfl⟩
   obtain ⟨z, hzDef⟩ : ∃ z : S, z = (x l).coeff 0 ^ p ^ m := ⟨_, rfl⟩
-  obtain ⟨hSpan, hYBound, hYAux, hGenTop3, -, -, -, hSpanY⟩ := span p K (m + 1) (Fin 1) S y
+  obtain ⟨hSpan, hOneMemY, hYAux, hGenTop3, -, -, -, hSpanY⟩ := span p K (m + 1) (Fin 1) S y
   obtain ⟨-, -, -, hGenTop, -, -, -, hSpanY2⟩ := span p K (m + 1) ι S x
   obtain ⟨basisVec, hBasisVec⟩ : ∃ basisVec : Unit → WittVector p S,
       basisVec = fun _ => WittVector.teichmuller p ((x l).coeff 0) := ⟨_, rfl⟩
-  obtain ⟨hPowMono, hFirst3, hSpanAux, hGen, -, -, -, -⟩ := span p K (m + 1) Unit S basisVec
+  obtain ⟨hPowMono, hOneMemBasis, hSpanAux, hGen, -, -, -, -⟩ := span p K (m + 1) Unit S basisVec
   have hYX : ∀ k : ℝ, evalSpace p K (m + 1) y k ≤ evalSpace p K (m + 1) x k := by
     intro k
     have := hSpanY2 (Fin 1) y 1 k (fun _ => by simpa [hyDef] using hGenTop l)
@@ -213,7 +213,7 @@ theorem one_var_elimination_bound : LayeredLineStatement := by
     have h0 := hGen () 0 (Nat.succ_pos m)
     have e0 : (basisVec ()).coeff 0 = (x l).coeff 0 := by rw [hBasisVec, WittVector.teichmuller_coeff_zero]
     rw [e0] at h0
-    have := pow_mem_filtration _ hFirst3 hSpanAux h0 (p ^ m * k)
+    have := pow_mem_filtration _ hOneMemBasis hSpanAux h0 (p ^ m * k)
     rw [hzDef, ← pow_mul]
     convert this using 2
     have hp0 : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.Prime.ne_zero Fact.out)
@@ -239,7 +239,7 @@ theorem one_var_elimination_bound : LayeredLineStatement := by
     rw [← hAlphaDef] at this
     push_cast at this ⊢
     linarith
-  have hBound := pow_coeff_mem_base_mul _ hSpan hYBound hYAux 𝔅 d P hPN hCoeffMem (4 * m + 3)
+  have hBound := pow_coeff_mem_base_mul _ hSpan hOneMemY hYAux 𝔅 d P hPN hCoeffMem (4 * m + 3)
   have h4 : 4 * m + 3 + 1 = 4 * (m + 1) := by ring
   rw [h4] at hBound
   have hEvalEq : ev K (fun _ : Fin 1 => m + 1) y (wittFrobeniusSubstitution p _ K h) = aeval (fun _ : Fin 1 => z) h := by
@@ -266,7 +266,7 @@ theorem one_var_elimination_bound : LayeredLineStatement := by
     have := mul_mem_base_mul_filtration _ hYAux 𝔅 hA (hBound (J i) (by push_cast at hIndexJ ⊢; linarith))
     simpa [mul_assoc] using this
   obtain ⟨s₀, hs₀, hMin⟩ := h.support.exists_min_image (fun s => s 0)
-    (Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hHeight))
+    (Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hhNeZero))
   have hc₀ : h.coeff s₀ ≠ 0 := mem_support_iff.mp hs₀
   have hsum : ∀ s : Fin 1 →₀ ℕ, (s.sum fun _ n => n) = s 0 := by
     intro s
@@ -310,7 +310,7 @@ theorem one_var_elimination_bound : LayeredLineStatement := by
         z ^ e = z ^ (e + n) * q + β := by
     intro n
     induction n with
-    | zero => exact ⟨1, by simpa using hFirst3, 0, Submodule.zero_mem _, by simp⟩
+    | zero => exact ⟨1, by simpa using hOneMemBasis, 0, Submodule.zero_mem _, by simp⟩
     | succ n ih =>
       obtain ⟨q, hq, β, hβ, hSpec70⟩ := ih
       obtain ⟨k, hk⟩ : ∃ k, k = e + n - s₀ 0 := ⟨_, rfl⟩

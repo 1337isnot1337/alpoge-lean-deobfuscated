@@ -15,7 +15,7 @@ open ArithmeticCore.MilnorWood2.Field ArithmeticCore.MilnorWood2.Genus2
 
 namespace sextic_bounds_from_local_estimates
 
-def o153732 (t : ℤ) : ℤ := 6 * t * (t + 1) * (3 * t - 1) * (t - 3)
+def sexticDegeneracyFactor (t : ℤ) : ℤ := 6 * t * (t + 1) * (3 * t - 1) * (t - 3)
 
 theorem map_sextic_family {Λ Λ' : Type} [CommRing Λ] [CommRing Λ'] (f : Λ →+* Λ') (t : Λ) :
     (sexticFamily t).map f = sexticFamily (f t) := by
@@ -39,7 +39,7 @@ theorem bezout_power_add {Λ : Type} [CommRing Λ] {N : Λ} {G : Λ[X]} {a : ℕ
   exact Ideal.mul_mem_right _ _ h
 
 theorem exists_common_sextic_bezout_power (rev : ReciprocalPresentation) (radical3 : DerivativeIdealPowerOfFiberwiseSeparable) (regular5 : SexticFamilyGeometry) :
-    ∃ e : ℕ, ∀ t : ℤ, ConstantInDerivativeIdeal (o153732 t ^ e) (sexticFamily t) ∧ ConstantInDerivativeIdeal (o153732 t ^ e) (reflect 6 (sexticFamily t)) := by
+    ∃ e : ℕ, ∀ t : ℤ, ConstantInDerivativeIdeal (sexticDegeneracyFactor t ^ e) (sexticFamily t) ∧ ConstantInDerivativeIdeal (sexticDegeneracyFactor t ^ e) (reflect 6 (sexticFamily t)) := by
   set N : ℤ[X] := 6 * X * (X + 1) * (3 * X - 1) * (X - 3) with hN
   have hNonzeroImp : ∀ (κ : Type) [Field κ] (ρ : ℤ[X] →+* κ), ρ N ≠ 0 →
       IsSplitEvenHyperellipticPolynomial 2 ((sexticFamily (X : ℤ[X])).map ρ) := by
@@ -55,7 +55,7 @@ theorem exists_common_sextic_bezout_power (rev : ReciprocalPresentation) (radica
     rw [← reflect_map]
     exact (rev κ κ 2 _ (hNonzeroImp κ ρ h)).1
   refine ⟨e₁ + e₂, fun t => ?_⟩
-  have hφ : Polynomial.evalRingHom t N = o153732 t := by simp [hN, o153732]
+  have hφ : Polynomial.evalRingHom t N = sexticDegeneracyFactor t := by simp [hN, sexticDegeneracyFactor]
   have hf : (sexticFamily (X : ℤ[X])).map (Polynomial.evalRingHom t) = sexticFamily t := by
     rw [map_sextic_family]; simp
   constructor
@@ -109,11 +109,11 @@ theorem valuation_six_mul_add_unit (hSixVal : O.valuation (6 : L) < 1) (m : ℤ)
   exact lt_of_le_of_lt (mul_le_of_le_one_right' (valuation_intCast_le_one9 O m)) hSixVal
 
 theorem valuation_scaled_sextic_factor (hSixVal : O.valuation (6 : L) < 1) (t : ℤ) (ht : t % 12 = 1) (e : ℕ) (w : L) :
-    O.valuation (((48 ^ e : ℕ) : L) * w) = O.valuation (algebraMap ℤ L (o153732 t ^ e) * w) := by
+    O.valuation (((48 ^ e : ℕ) : L) * w) = O.valuation (algebraMap ℤ L (sexticDegeneracyFactor t ^ e) * w) := by
   obtain ⟨k, rfl⟩ : ∃ k, t = 12 * k + 1 := ⟨t / 12, by omega⟩
-  have hfac : o153732 (12 * k + 1) =
+  have hfac : sexticDegeneracyFactor (12 * k + 1) =
       48 * ((6 * (2 * k) + 1) * (6 * k + 1) * (6 * (3 * k) + 1) * (6 * k + -1)) := by
-    unfold o153732; ring
+    unfold sexticDegeneracyFactor; ring
   have hValOne : O.valuation (1 : L) = 1 := map_one _
   have hValNegOne : O.valuation (-1 : L) = 1 := by rw [Valuation.map_neg, map_one]
   rw [algebraMap_int_eq, eq_intCast, hfac]
@@ -164,13 +164,13 @@ end residue
 theorem sextic_bound_at_places_over_six (res : ScaledDifferentialDecomposition) {L : Type} [Field L] (D : Derivation ℤ L L)
     (O : ValuationSubring L) (e : ℕ) (t : ℤ) (x y : L) (ht : t % 12 = 1) (hy : y ≠ 0)
     (hxy : y ^ 2 = aeval x (sexticFamily t))
-    (hk : ConstantInDerivativeIdeal (o153732 t ^ e) (sexticFamily t) ∧ ConstantInDerivativeIdeal (o153732 t ^ e) (reflect 6 (sexticFamily t)))
+    (hk : ConstantInDerivativeIdeal (sexticDegeneracyFactor t ^ e) (sexticFamily t) ∧ ConstantInDerivativeIdeal (sexticDegeneracyFactor t ^ e) (reflect 6 (sexticFamily t)))
     (hSixVal : O.valuation (6 : L) < 1) (p : ℤ[X]) (hp : p.natDegree + 1 ≤ 2) :
     HasLogDerivativeValuationBound O D x y (((48 ^ e : ℕ) : L) * (aeval x p / y * D x)) := by
   obtain ⟨a, ha, b, hb, u, hu, v, hWitness, huc, hvc, heq⟩ :=
-    res ℤ L L D O 2 (sexticFamily t) p (o153732 t ^ e) x y (fun c => by simp [intCast_mem])
+    res ℤ L L D O 2 (sexticFamily t) p (sexticDegeneracyFactor t ^ e) x y (fun c => by simp [intCast_mem])
       (sextic_natDegree_le_six t) hp hk.1 hk.2 hy hxy
-  have hDivisorial2 : HasLogDerivativeValuationBound O D x y (algebraMap ℤ L (o153732 t ^ e) * (aeval x p / y * D x)) := by
+  have hDivisorial2 : HasLogDerivativeValuationBound O D x y (algebraMap ℤ L (sexticDegeneracyFactor t ^ e) * (aeval x p / y * D x)) := by
     refine divisorial_bound_of_two_derivatives O D ha hb hu hWitness huc hvc ?_
     rw [← smul_eq_mul a, ← smul_eq_mul b, ← heq, smul_eq_mul]
     ring

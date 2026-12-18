@@ -15,10 +15,10 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.FrameApproximation
-open EffectiveMixedShimuraModelForm MetricCone
+open GrowthScaleModels MetricCone
 
-theorem lattice_unitDim_eq (n : ℕ) (κ : ℝ) (a : Fin n → ℝ≥0) : EffectiveMixedShimuraModelForm.mass2 n κ a = EffectiveMixedShimuraModelForm.mass2 n 1 a * κ := by
-  simp [EffectiveMixedShimuraModelForm.mass2, Finset.sum_mul]
+theorem lattice_unitDim_eq (n : ℕ) (κ : ℝ) (a : Fin n → ℝ≥0) : GrowthScaleModels.mass2 n κ a = GrowthScaleModels.mass2 n 1 a * κ := by
+  simp [GrowthScaleModels.mass2, Finset.sum_mul]
 
 section Prime
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -37,7 +37,7 @@ theorem coordinate_gram_bound_of_close {ζ ζ' : PrimePowerCombination W n} {κ 
     (controlled_approx_of_same_point : ∀ E : σ → SampleDomain → ZMod (p ^ n), (Uniform2 fun ω α => E α ω) → dist (ζ' E a) (ζ E a) ≤ δ)
     (size : ∀ E : σ → SampleDomain → ZMod (p ^ n), (Uniform2 fun ω α => E α ω) → norm2 (ζ E a) ≤ r)
     (h : CoordinateUpdateGramBound ζ κ α γ a k e) :
-    CoordinateUpdateGramBound ζ' κ' α γ a k (e + (EffectiveMixedShimuraModelForm.mass2 n 1 (fun j => a (α, j)) - EffectiveMixedShimuraModelForm.mass2 n 1 fun j => a (γ, j)) * (κ - κ') +
+    CoordinateUpdateGramBound ζ' κ' α γ a k (e + (GrowthScaleModels.mass2 n 1 (fun j => a (α, j)) - GrowthScaleModels.mass2 n 1 fun j => a (γ, j)) * (κ - κ') +
       2 * k * (δ * (2 * r + δ))) := by
   intro E N β χ s hE hN hβ hs
   have key := h E N β χ s hE hN hβ hs
@@ -121,7 +121,7 @@ theorem eventually_coordinate_gram_bound {numerator : ℕ → ℝ} (lim : Tendst
     ∀ᶠ p in R.indexedPrimeFilter, CoordinateUpdateGramBound (ζ p) (numerator p.1) α γ a k (ε * (S.lam p.1 : ℝ) ^ 2) := by
   obtain ⟨c, hc⟩ := eventually_frame_norm_le_scale S a
   obtain ⟨totalMass, hsa⟩ : ∃ totalMass, ∑ q, (a q : ℝ) = totalMass := ⟨_, rfl⟩
-  obtain ⟨D, hD⟩ : ∃ D, (EffectiveMixedShimuraModelForm.mass2 R.n 1 fun j => a (α, j)) - EffectiveMixedShimuraModelForm.mass2 R.n 1 (fun j => a (γ, j)) = D :=
+  obtain ⟨D, hD⟩ : ∃ D, (GrowthScaleModels.mass2 R.n 1 fun j => a (α, j)) - GrowthScaleModels.mass2 R.n 1 (fun j => a (γ, j)) = D :=
     ⟨_, rfl⟩
   have hSumNonneg15 : 0 ≤ totalMass := hsa ▸ Finset.sum_nonneg fun q _ => (a q).2
   obtain ⟨M, hM⟩ : ∃ M, 2 * k * totalMass * (2 * |c| + totalMass) + 1 = M := ⟨_, rfl⟩

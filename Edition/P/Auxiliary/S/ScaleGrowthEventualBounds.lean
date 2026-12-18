@@ -13,7 +13,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 namespace FinitePlace2
 variable {R : GrowthScale} (S : FinitePlace2 R)
 
@@ -30,7 +30,7 @@ theorem eventually_pos_lam_sq_mul_J : ∀ᶠ i in (R.U : Filter ℕ), 0 < (S.lam
   filter_upwards [S.eventually_scale_bounds2] with i ⟨hl, hIndexJ, _⟩
   exact mul_pos (pow_pos (by linarith) 2) (by linarith)
 
-theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.GrowthScale.eventually_mul_rpow_le_mul_rpow (R : GrowthScale) (K : ℝ) {s t ε : ℝ} (h : s < t) (hε : 0 < ε) :
+theorem _root_.AuxiliaryTheory.GrowthScaleModels.GrowthScale.eventually_mul_rpow_le_mul_rpow (R : GrowthScale) (K : ℝ) {s t ε : ℝ} (h : s < t) (hε : 0 < ε) :
     ∀ᶠ i in (R.U : Filter ℕ), K * R.J i ^ s ≤ ε * R.J i ^ t := by
   have hT := R.hU (((tendsto_rpow_atTop (sub_pos.2 h)).comp R.hIndexJ).eventually_ge_atTop (|K| / ε))
   filter_upwards [R.hU (R.hIndexJ.eventually_gt_atTop 0), hT] with i hi hk
@@ -127,4 +127,4 @@ theorem eventually_le_mul_lambda_of_tendsto {f : ℕ → ℝ} {c c' : ℝ} (h : 
   exact ((div_lt_iff₀ h2).1 h1).le
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

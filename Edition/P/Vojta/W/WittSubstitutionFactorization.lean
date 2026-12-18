@@ -1,6 +1,5 @@
 /- Reading edition
-Uses a maximal nonzero minor and polynomial coefficient estimates to find a Witt
-substitution with nonzero determinant at an integer at most n².
+Proves the imported Vandermonde twist statement: for a row independent matrix over a field where positive naturals up to `n ^ 2` are nonzero, a maximal nonzero minor and determinant coefficient estimates give a nonzero determinant at some natural at most `n ^ 2`. No Witt substitution is defined in this file. Warnings: `imported_bound_spec` binds negated existence statements, not an imported bound; `hNonzero` binds inequality and determinant nonvanishing hypotheses in different proofs.
 -/
 
 module
@@ -159,7 +158,7 @@ theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
         rw [coeff_C_mul_X_pow, ite_eq_right_iff]
         exact fun h => absurd (Fin.ext h.symm) hl
       · simp
-  obtain ⟨polyFamily, hcoeff⟩ := det_degree_bound_and_coeff (E.map C * N) (fun r => (τ r : ℕ)) fun r j =>
+  obtain ⟨hDetDegreeLe, hcoeff⟩ := det_degree_bound_and_coeff (E.map C * N) (fun r => (τ r : ℕ)) fun r j =>
     (hentry r j).1
   have hP : (E.map C * N).det ≠ 0 := by
     intro h0
@@ -191,7 +190,7 @@ theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
       rw [← det_mul, ← Matrix.mul_assoc, hAdjugateMul, Matrix.smul_mul, det_smul, Fintype.card_fin]
     rw [hi, mul_zero] at key
     exact (mul_eq_zero.1 key).resolve_left hτ
-  · calc (E.map C * N).det.natDegree ≤ ∑ r, (τ r : ℕ) := polyFamily
+  · calc (E.map C * N).det.natDegree ≤ ∑ r, (τ r : ℕ) := hDetDegreeLe
       _ ≤ ∑ _r : Fin m, n := Finset.sum_le_sum fun r _ => (τ r).isLt.le
       _ = m * n := by simp
       _ ≤ n * n := Nat.mul_le_mul_right n hmn

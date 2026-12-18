@@ -98,17 +98,17 @@ lemma SubFamily.two_rpow_le_triple_eq (h : SubFamily φ) {r : ℝ} (hr : 2 ^ r �
 lemma le_of_two_rpow_le_two_rpow {a b : ℝ} (h : (2:ℝ) ^ a ≤ 2 ^ b) : a ≤ b :=
   (Real.rpow_le_rpow_left_iff one_lt_two).1 h
 
-lemma RatRestricts.move (u v : V) (G : X → (V → Y) → K) : RatRestricts (controlledTensor u G) (tensor2 (wittVariables K X u v v) (controlledTensor v G)) := by
+lemma TensorRestricts.move (u v : V) (G : X → (V → Y) → K) : TensorRestricts (controlledTensor u G) (tensor2 (wittVariables K X u v v) (controlledTensor v G)) := by
   rcases eq_or_ne u v with rfl | huv
-  · exact RatRestricts.sub' (fun _ p => (p.1, p)) fun z => by simp [tensor2, controlledTensor, wittVariables]
-  · exact (RatRestricts.of_linear_combination_eq v (fun _ _ => 1) (G := fun t z => indicator2 ((z u).1 = t) * G t fun w => (z w).2)
+  · exact TensorRestricts.sub' (fun _ p => (p.1, p)) fun z => by simp [tensor2, controlledTensor, wittVariables]
+  · exact (TensorRestricts.of_linear_combination_eq v (fun _ _ => 1) (G := fun t z => indicator2 ((z u).1 = t) * G t fun w => (z w).2)
       fun z => by simp [controlledTensor]).trans
-      (RatRestricts.sub' (fun w p => (if w = u then p.2.1 else p.1, p.1, p.2.2)) fun z => by
+      (TensorRestricts.sub' (fun w p => (if w = u then p.2.1 else p.1, p.1, p.2.2)) fun z => by
         simp [controlledTensor, tensor2, wittVariables, Ne.symm huv])
 
 lemma SubFamily.move (h : SubFamily φ) {r : ℝ} (hr : (Fintype.card X : ℝ) ≤ 2 ^ r) (u v : V)
     (G : X → (V → Y) → K) : φ (ofFunction (controlledTensor u G)) ≤ 2 ^ (r * d φ u v) * φ (ofFunction (controlledTensor v G)) :=
-  (h.upper_companion (RatRestricts.move u v G)).trans <| (h.mul' _ _).trans_le <|
+  (h.upper_companion (TensorRestricts.move u v G)).trans <| (h.mul' _ _).trans_le <|
     mul_le_mul_of_nonneg_right (h.triple_eq_le_two_rpow hr u v v) (h.nonneg2 _)
 
 lemma d_comm (u v) : d φ u v = d φ v u := by
@@ -123,7 +123,7 @@ lemma SubFamily.d_le_one (h : SubFamily φ) (u v) : d φ u v ≤ 1 := by
   have := h.val_sum_le_log_card (G := wittVariables K Bool u v v)
     (fun b x => indicator2 (x u = b) * indicator2 (x v = b))
     (fun x => by simp only [wittVariables, Fintype.sum_bool]; cases x u <;> cases x v <;> simp)
-    fun b => (h.upper_companion (RatRestricts.compare_of_coordinate_dependence u (fun t => indicator2 (t = b)) (fun _ t => t) fun x => rfl)).trans
+    fun b => (h.upper_companion (TensorRestricts.compare_of_coordinate_dependence u (fun t => indicator2 (t = b)) (fun _ t => t) fun x => rfl)).trans
       (h.single_coordinate_le_one v fun t : Bool => indicator2 (t = b))
   exact le_of_two_rpow_le_two_rpow ((h.triple_eq_bool_eq_two_rpow u v v).symm.trans_le (by simpa using this))
 
@@ -141,7 +141,7 @@ lemma SubFamily.degree_blockSum_ge (h : SubFamily φ) (u v w) : d φ u w ≤ d �
 
 lemma SubFamily.exists_basis_rank_le_card_sq (h : SubFamily φ) {r : ℝ} (hr : (Fintype.card X : ℝ) ≤ 2 ^ r) (p q : V) (a b : Y → X → K) :
     φ (ofFunction fun z : V → Y => ∑ i, a (z p) i * b (z q) i) ≤ 2 ^ (r * d φ p q) :=
-  (h.upper_companion (RatRestricts.linear_combination2 p a fun t z => b (z q) t)).trans ((h.move hr p q _).trans
+  (h.upper_companion (TensorRestricts.linear_combination2 p a fun t z => b (z q) t)).trans ((h.move hr p q _).trans
     (mul_le_of_le_one_right (by positivity) (h.single_coordinate_le_one q fun pr : X × Y => b pr.2 pr.1)))
 
 end TensorRestrictions

@@ -54,7 +54,7 @@ theorem projectedComplement_mono (hx : EquivariantPolarFamily x) (hy : Equivaria
   have hPairSumNondeg : Uniform2 (pair2 (pair2 (fun ω => E ω + V ω) fun ω => (B ω).1 + (B ω).2)
     (pair2 V fun ω => (B ω).2)) := all.pair_add_function_of_snd id
   have step := le_comp_addEquiv (changeCoordinates3 Γ) (product_mono hx F hy.eqv F.eqv h (partition_element_le_self.smul c)) _ _ all
-  simp only [eq_zero_of_zsmul_eq_zero, Function.comp_def, changeCoordinates3, AddEquiv.coe_mk, Equiv.coe_fn_mk] at step
+  simp only [productLevelFunction, Function.comp_def, changeCoordinates3, AddEquiv.coe_mk, Equiv.coe_fn_mk] at step
   rw [← projection_add_eq_meet_add_meet hx hy c hx' hy' all, ← projection_add_eq_meet_add_meet hx hy c hx' hy' hPairSumNondeg, stabilizerProj_add_left]
   exact congrArg (stabilizerProj (pair2 E V)) step
 

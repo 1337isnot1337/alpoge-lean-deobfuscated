@@ -133,12 +133,12 @@ theorem lagrange_sum_coeff_eq_zero {s : ℕ} (b r : Fin s → k) (I : Finset (Fi
   rw [coeff_C_mul, coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
 
 theorem lagrange_poly_split {s : ℕ} (b r : Fin s → k) (p : Fin s → Prop) [DecidablePred p] :
-    is_fraction_ring_of_adjoin_eq_top2 b r = (∑ i ∈ univ.filter p, C (r i) * ∏ j ∈ (univ.filter p).erase i, (X - C (b j))) *
+    partialFractionNumerator b r = (∑ i ∈ univ.filter p, C (r i) * ∏ j ∈ (univ.filter p).erase i, (X - C (b j))) *
         ∏ j ∈ univ.filter (fun i => ¬p i), (X - C (b j)) +
       (∑ i ∈ univ.filter (fun i => ¬p i),
           C (r i) * ∏ j ∈ (univ.filter (fun i => ¬p i)).erase i, (X - C (b j))) *
         ∏ j ∈ univ.filter p, (X - C (b j)) := by
-  rw [is_fraction_ring_of_adjoin_eq_top2, ← sum_filter_add_sum_filter_not univ p, sum_mul, sum_mul]
+  rw [partialFractionNumerator, ← sum_filter_add_sum_filter_not univ p, sum_mul, sum_mul]
   congr 1
   · refine sum_congr rfl fun i hi => ?_
     have hi' : p i := (mem_filter.1 hi).2
@@ -160,9 +160,9 @@ theorem gauss_norm_taylor_shift {c : k} (Hc : GaussNormProperties β c ρ) (H0 :
     exact Hc.coeff p j
 
 theorem taylor_lagrange_poly {s : ℕ} (b r : Fin s → k) (c : k) :
-    taylor c (is_fraction_ring_of_adjoin_eq_top2 b r) = is_fraction_ring_of_adjoin_eq_top2 (fun i => b i - c) r := by
+    taylor c (partialFractionNumerator b r) = partialFractionNumerator (fun i => b i - c) r := by
   have e : ∀ q : k[X], taylor c q = taylorAlgHom c q := fun q => rfl
-  rw [is_fraction_ring_of_adjoin_eq_top2, is_fraction_ring_of_adjoin_eq_top2, e, map_sum]
+  rw [partialFractionNumerator, partialFractionNumerator, e, map_sum]
   refine sum_congr rfl fun i _ => ?_
   rw [map_mul, map_prod, ← e, taylor_C]
   congr 1

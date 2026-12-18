@@ -37,13 +37,13 @@ variable {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}} [AlgebraicGeometry
   {hDimY : Y ⟶ Spec (CommRingCat.of k)} [AlgebraicGeometry.LocallyOfFiniteType hDimY]
   (S : AffineSpaceEmbedding k Y hDimY)
 
-def levelStructureMap (i : ℕ) : S.importedProjectiveLevelBound i ⟶ Spec (CommRingCat.of k) :=
+def levelStructureMap (i : ℕ) : S.stageScheme i ⟶ Spec (CommRingCat.of k) :=
   S.blowupSequence.structureMap2 i ≫ S.ambientStructureMap
 
 @[simp] theorem levelStructureMap_eq (i : ℕ) :
     S.levelStructureMap i = S.blowupSequence.structureMap2 i ≫ S.ambientStructureMap := rfl
 
-def boundary2 (i : ℕ) : List (S.importedProjectiveLevelBound i).IdealSheafData := S.principalization2.boundary i
+def boundary2 (i : ℕ) : List (S.stageScheme i).IdealSheafData := S.principalization2.boundary i
 
 theorem boundary_eq (i : ℕ) : S.boundary2 i = S.principalization2.boundary i := rfl
 
@@ -107,15 +107,15 @@ def DroppedComponentsOffBoundary : Prop :=
   ∀ i, i < S.length3 → ∀ (j : ℕ) (hj : j < (S.boundary2 i).length),
     ∀ C ∈ irreducibleComponents ↥(S.droppedSubscheme i),
       ¬ ((S.droppedInclusion i ≫ S.strictInclusion i).base '' C ⊆
-        ((((S.boundary2 i).get ⟨j, hj⟩).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) :
-          Set ↥(S.importedProjectiveLevelBound i)))
+        ((((S.boundary2 i).get ⟨j, hj⟩).support : TopologicalSpace.Closeds ↥(S.stageScheme i)) :
+          Set ↥(S.stageScheme i)))
 
 def DroppedSingularEqBoundary : Prop :=
   ∀ i, i < S.length3 →
     (S.droppedToY i).base ⁻¹' ((nonSmoothLocus hDimY : TopologicalSpace.Closeds ↥Y) : Set ↥Y) =
       (S.droppedInclusion i ≫ S.strictInclusion i).base ⁻¹'
         (⋃ D ∈ S.boundary2 i,
-          ((D.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i)))
+          ((D.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) : Set ↥(S.stageScheme i)))
 
 def CentersNormalCrossings : Prop :=
   ∀ i, i < S.length3 → CenterHasNormalCrossings (S.levelStructureMap i) (S.centerAt2 i) (S.boundary2 i)
@@ -509,11 +509,11 @@ private theorem isSnc_dropped_singular {k : Type u} [Field k] [CharZero k]
       (S.droppedInclusion i ≫ S.strictInclusion i).base (e.inv.base x)
         = (T.ι ≫ (S.centerAt2 i).subschemeι).base x := by
     intro x
-    have hh := congrArg (fun f : T.toScheme ⟶ S.importedProjectiveLevelBound i => f.base x) hInvComm
+    have hh := congrArg (fun f : T.toScheme ⟶ S.stageScheme i => f.base x) hInvComm
     simpa using hh
   have hIrredCompT : ∀ D ∈ S.boundary2 i, ∀ C ∈ irreducibleComponents ↥(T.toScheme),
       ¬ ((T.ι ≫ (S.centerAt2 i).subschemeι).base '' C ⊆
-        ((D.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i))) := by
+        ((D.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) : Set ↥(S.stageScheme i))) := by
     intro D hD C hC hsub
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hD
     have hC' : e.inv.base '' C ∈ irreducibleComponents ↥(S.droppedSubscheme i) :=
@@ -526,9 +526,9 @@ private theorem isSnc_dropped_singular {k : Type u} [Field k] [CharZero k]
     have hoff := hComponentOff i hi j hj (e.inv.base '' C) hC'
     rw [List.get_eq_getElem] at hoff
     exact hoff (by rw [hImageComp]; exact hsub)
-  have hStageRes := hCenterBoundary k (S.importedProjectiveLevelBound i) (S.levelStructureMap i) (S.boundary2 i) (S.centerAt2 i)
+  have hStageRes := hCenterBoundary k (S.stageScheme i) (S.levelStructureMap i) (S.boundary2 i) (S.centerAt2 i)
       (hCenterData i (le_of_lt hi)) (hLevelData i hi) T hT hIrredCompT
-  have hpre : ∀ W : Set ↥(S.importedProjectiveLevelBound i),
+  have hpre : ∀ W : Set ↥(S.stageScheme i),
       (T.ι ≫ (S.centerAt2 i).subschemeι).base ⁻¹' W
         = e.inv.base ⁻¹' ((S.droppedInclusion i ≫ S.strictInclusion i).base ⁻¹' W) := by
     intro W
@@ -540,7 +540,7 @@ private theorem isSnc_dropped_singular {k : Type u} [Field k] [CharZero k]
           TopologicalSpace.Closeds ↥(T.toScheme)) : Set ↥(T.toScheme))
       = (T.ι ≫ (S.centerAt2 i).subschemeι).base ⁻¹'
         (⋃ D ∈ S.boundary2 i,
-          ((D.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i))) := by
+          ((D.support : TopologicalSpace.Closeds ↥(S.stageScheme i)) : Set ↥(S.stageScheme i))) := by
     rw [support_comap2, support_list_prod2]
   have hrp : preimageVanishingIdeal (e.inv ≫ S.droppedToY i) (nonSmoothLocus hDimY)
       = ((S.boundary2 i).prod.comap (T.ι ≫ (S.centerAt2 i).subschemeι)).radical := by
@@ -655,11 +655,11 @@ private theorem isResolution_induced {k : Type u} [Field k] [CharZero k]
       ((S.inducedSequence h).structureMap2 j) (S.droppedToY j) (coprod.inr_desc _ _) (hInducedStrMap j) (hDroppedInlComp j)
   have hFinalEmpty : IsEmpty ↥(S.strictSubscheme S.length3) := by
     have h2 : Set.range ⇑(S.strictInclusion S.length3)
-        = (((S.strictIdeal S.length3).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound S.length3)) :
-          Set ↥(S.importedProjectiveLevelBound S.length3)) :=
+        = (((S.strictIdeal S.length3).support : TopologicalSpace.Closeds ↥(S.stageScheme S.length3)) :
+          Set ↥(S.stageScheme S.length3)) :=
       AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι _
-    have h3 : (((S.strictIdeal S.length3).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound S.length3)) :
-        Set ↥(S.importedProjectiveLevelBound S.length3)) = ∅ := by
+    have h3 : (((S.strictIdeal S.length3).support : TopologicalSpace.Closeds ↥(S.stageScheme S.length3)) :
+        Set ↥(S.stageScheme S.length3)) = ∅ := by
       have h1 : S.strictIdeal S.length3 = ⊤ := hProjectiveData
       simp [h1, AlgebraicGeometry.Scheme.IdealSheafData.support_top]
     rw [h3] at h2

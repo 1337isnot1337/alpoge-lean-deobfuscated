@@ -67,13 +67,13 @@ theorem map_conj_smul (c : ℂ) (M : MatrixFamily g ℂ) :
     (c • M).map (starRingEnd ℂ) = (starRingEnd ℂ c) • M.map (starRingEnd ℂ) := by
   ext i j; simp
 
-theorem realSliceMatrix_mem_anticommuting {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) (s : CoordinateFamily g) : realSliceMatrix τ s ∈ lower_left_trace_eq_zero τ := by
+theorem realSliceMatrix_mem_anticommuting {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) (s : CoordinateFamily g) : realSliceMatrix τ s ∈ anticommutingSubmodule τ := by
   have e1 := J_mul_residue h s
   have e2 := residue_mul_J h s
   have e3 := congrArg (fun M : MatrixFamily g ℂ => M.map (starRingEnd ℂ)) e1
   have hConj := congrArg (fun M : MatrixFamily g ℂ => M.map (starRingEnd ℂ)) e2
   simp only [map_conj_toC_mul, map_conj_mul_toC, map_conj_smul, map_neg, conj_I, neg_neg] at e3 hConj
-  simp only [lower_left_trace_eq_zero, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply,
+  simp only [anticommutingSubmodule, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.mulLeft_apply,
     LinearMap.mulRight_apply]
   apply toC_injective2
   rw [toC_add2, to_complex_mul, to_complex_mul, toC_realSlice_eq_add_conj, mul_add, add_mul, e1, e3, e2, hConj]
@@ -92,9 +92,9 @@ theorem residueSum_eq_real_add_imag {τ : CoordinateFamily g} (h : τ ∈ siegel
 
 
 theorem complexStructure_mul_mem_of_anticommuting {𝔩 : Lie g} {τ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ) {Y : MatrixFamily g ℝ} (hY : Y ∈ project2 𝔩)
-    (hA : Y ∈ lower_left_trace_eq_zero τ) : hcLe2 τ * Y ∈ project2 𝔩 := by
+    (hA : Y ∈ anticommutingSubmodule τ) : hcLe2 τ * Y ∈ project2 𝔩 := by
   have hz : hcLe2 τ * Y + Y * hcLe2 τ = 0 := by
-    simpa [lower_left_trace_eq_zero, LinearMap.mem_ker] using hA
+    simpa [anticommutingSubmodule, LinearMap.mem_ker] using hA
   have e : hcLe2 τ * Y = (1 / 2 : ℝ) • (hcLe2 τ * Y - Y * hcLe2 τ) := by
     rw [eq_neg_of_add_eq_zero_right hz]; module
   rw [e]; exact Submodule.smul_mem _ _ (complexStructure_commutator_mem h hY)
@@ -146,10 +146,10 @@ theorem realSliceMatrix_injective {τ : CoordinateFamily g} (h : τ ∈ siegelPr
   exact (hy.mul_left_cancel (hy.mul_right_cancel e2)).symm
 
 theorem finrank_real_eq_two_mul_slice {𝔩 : Lie g} {τ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ)
-    (hex : ∀ Y ∈ lower_left_trace_eq_zero τ, IsInfinitesimallySymplectic Y → ∃ s : CoordinateFamily g, s.IsSymm ∧ realSliceMatrix τ s = Y) :
-    Module.finrank ℝ ↥(project2 𝔩 ⊓ lower_left_trace_eq_zero τ) = 2 * Module.finrank ℂ ↥(symmSlice 𝔩 τ) := by
+    (hex : ∀ Y ∈ anticommutingSubmodule τ, IsInfinitesimallySymplectic Y → ∃ s : CoordinateFamily g, s.IsSymm ∧ realSliceMatrix τ s = Y) :
+    Module.finrank ℝ ↥(project2 𝔩 ⊓ anticommutingSubmodule τ) = 2 * Module.finrank ℂ ↥(symmSlice 𝔩 τ) := by
   rw [← finrank_real_of_complex]
-  let f : ↥(symmSlice 𝔩 τ) →ₗ[ℝ] ↥(project2 𝔩 ⊓ lower_left_trace_eq_zero τ) :=
+  let f : ↥(symmSlice 𝔩 τ) →ₗ[ℝ] ↥(project2 𝔩 ⊓ anticommutingSubmodule τ) :=
     { toFun := fun s => ⟨realSliceMatrix τ s.1, (tangent_mem_complexSpan_iff_real h s.1).1 s.2.2, realSliceMatrix_mem_anticommuting h.1 s.1⟩
       map_add' := fun s t => Subtype.ext (realSliceMatrix_add τ s.1 t.1)
       map_smul' := fun c s => Subtype.ext (real_smul_right τ s.1 c) }
@@ -161,11 +161,11 @@ theorem finrank_real_eq_two_mul_slice {𝔩 : Lie g} {τ : CoordinateFamily g} (
   exact (LinearEquiv.ofBijective f hf).finrank_eq.symm
 
 theorem slice_characterization_and_dimension {τ₀ : CoordinateFamily g} (𝔩 : Lie g) (h : TorsionMatrixCompatibility 𝔩 τ₀)
-    (hex : ∀ Y ∈ lower_left_trace_eq_zero τ₀, IsInfinitesimallySymplectic Y → ∃ s : CoordinateFamily g, s.IsSymm ∧ realSliceMatrix τ₀ s = Y) :
+    (hex : ∀ Y ∈ anticommutingSubmodule τ₀, IsInfinitesimallySymplectic Y → ∃ s : CoordinateFamily g, s.IsSymm ∧ realSliceMatrix τ₀ s = Y) :
     (∀ s, s ∈ slice 𝔩 τ₀ ↔ s.IsSymm ∧ realSliceMatrix τ₀ s ∈ project2 𝔩) ∧
     (∀ s, s ∈ slice 𝔩 τ₀ ↔ s.IsSymm ∧ residue_partition_sum_mem τ₀ s ∈ degreeBlock 𝔩) ∧
     Module.finrank ℂ (slice 𝔩 τ₀) = hFinMod 𝔩 τ₀ ∧
-      Module.finrank ℝ ↥(project2 𝔩 ⊓ lower_left_trace_eq_zero τ₀) = 2 * hFinMod 𝔩 τ₀ := by
+      Module.finrank ℝ ↥(project2 𝔩 ⊓ anticommutingSubmodule τ₀) = 2 * hFinMod 𝔩 τ₀ := by
   have hr := finrank_real_eq_two_mul_slice h hex
   refine ⟨fun s => ?_, fun s => ?_, ?_, ?_⟩
   · rw [slice_eq_span]; exact and_congr_right fun _ => tangent_mem_complexSpan_iff_real h s

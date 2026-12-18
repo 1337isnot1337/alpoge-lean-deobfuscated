@@ -1,7 +1,14 @@
 /- Reading edition
-Relates chart Jacobians and Witt coordinates, evaluates chart transforms explicitly, and
-shows that high chart weight monomials evaluate into the span of exact weight filtration
-pieces, concluding the membership statement.
+Proves WittSpecializationStatement in witt_specialization_statement_holds. Private lemmas
+compute the constant and successor coefficients of wittVariables, relate aeval of the constant
+coefficients to the constant coefficient of evalWittPolynomial, and identify the determinant of
+the reindexed Jacobian matrix with rename e (jacobian5 ρ). Under the η evaluation relation and
+the WittAuxiliary.WeightedDegreeAtMost hypothesis on q, reducedCoeffs evaluates as an explicit
+weighted sum. When g matches the successor coefficients of R, a monomial whose every row weight
+is at least L * p ^ M evaluates into Ideal.span of the ev-image of weightAtLeast at threshold
+card ν * L. This is an at-least weight condition, not an exact-weight piece. The final proof
+uses the support hypothesis to rule out a small row weight for each support exponent b, and
+concludes MemJacobianSaturatedWittIdeal with saturation exponent 2 * w.
 -/
 
 module
@@ -14,7 +21,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open Fintype (card)
 
 private lemma eval_witt_polynomial_rename {p : ℕ} [Fact p.Prime] {K S α β : Type} [Field K] [CommRing S]
@@ -49,7 +56,7 @@ private lemma det_reindexed_jacobian_eq_rename {p : ℕ} [Fact p.Prime] {K σ ν
   rw [h, Matrix.det_fromBlocks_zero₁₂, Matrix.det_one, one_mul, jacobian5, AlgHom.map_det]
   rfl
 
-private lemma witt_variables_coeff_zero7 {p : ℕ} {K ι : Type} [Field K] (m : ℕ) (a : ι) :
+private lemma witt_variables_coeff_zero {p : ℕ} {K ι : Type} [Field K] (m : ℕ) (a : ι) :
     (wittVariables p (fun _ : ι => m + 1) K a).coeff 0 = X (zeroCoordIdx5 m a) := by
   simp only [wittVariables, WittVector.coeff_mk, Nat.succ_pos, ↓reduceDIte]
   rfl
@@ -65,7 +72,7 @@ private lemma eval_chart_substitution_eq_weighted_sum {p : ℕ} {K A : Type} [Fi
     (η : Fin n × Fin M → ChartPolynomial (MvPolynomial (Fin n) K) n M) (q : ChartPolynomial (MvPolynomial (Fin n) K) n M)
     (x₀ : Fin n → A) (g y : Fin n × Fin M → A)
     (hη : ∀ v, aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v = eval₂ (aeval x₀).toRingHom g (η v))
-    (hw : WittAuxiliary.WeightedDegeneration (chartVariableWeight p) w q) :
+    (hw : WittAuxiliary.WeightedDegreeAtMost (chartVariableWeight p) w q) :
     eval₂ (aeval x₀).toRingHom g (reducedCoeffs p K D w Δ η q) = aeval x₀ Δ ^ (2 * w) *
       ∑ b ∈ q.support, aeval x₀ (q.coeff b) *
         (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (rowPrimePowerWeight p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
@@ -94,13 +101,13 @@ section Degree
 
 variable {p : ℕ} [Fact p.Prime] {K ι : Type} [Field K] {dep : ι → ℕ} {ω : ι → ℝ}
 
-private lemma mem_weight_at_least_of_le2 {γ γ' : ℝ} (h : γ' ≤ γ) {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtLeast p dep K ω γ) :
+private lemma mem_weight_at_least_of_le {γ γ' : ℝ} (h : γ' ≤ γ) {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtLeast p dep K ω γ) :
     Q ∈ weightAtLeast p dep K ω γ' :=
-  mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 private lemma one_mem_weight_at_least_zero : (1 : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω 0 := by
   classical
-  refine mem_weightedDegGeOne.2 fun a ha => ?_
+  refine mem_weightAtLeast_iff.2 fun a ha => ?_
   have ha0 : a = 0 := by
     by_contra h
     exact (mem_support_iff.1 ha) (by rw [← C_1, coeff_C]; simp [Ne.symm h])
@@ -119,7 +126,7 @@ private lemma prod_mem_weight_at_least {α : Type} (s : Finset α) (f : α → C
 private lemma X_pow_mem_weight_at_least (v : CoordIndex dep) (c : ℕ) :
     (X v ^ c : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω (c * (ω v.1.1 * coordWeight p v)) := by
   classical
-  refine mem_weightedDegGeOne.2 fun a ha => ?_
+  refine mem_weightAtLeast_iff.2 fun a ha => ?_
   rw [X_pow_eq_monomial, support_monomial] at ha
   simp only [one_ne_zero, ↓reduceIte, Finset.mem_singleton] at ha
   subst ha
@@ -163,7 +170,7 @@ private lemma eval_monomial_mem_weighted_witt_ideal {p : ℕ} [Fact p.Prime] {K 
     Fintype.prod_sum_type]
   refine Ideal.mul_mem_left _ _ (Ideal.subset_span
     ⟨∏ k, ∏ j : Fin M, X (succCoordIdx M (k, j)) ^ b (e (.inr k), j), ?_, ?_⟩)
-  · refine mem_weight_at_least_of_le2 ?_ (prod_mem_weight_at_least _ _ _ fun k _ => prod_mem_weight_at_least _ _ _ fun j _ =>
+  · refine mem_weight_at_least_of_le ?_ (prod_mem_weight_at_least _ _ _ fun k _ => prod_mem_weight_at_least _ _ _ fun j _ =>
       X_pow_mem_weight_at_least (succCoordIdx M (k, j)) (b (e (.inr k), j)))
     calc ((card ν * L : ℕ) : ℝ) = ∑ _k : ν, (L : ℝ) := by simp [Finset.card_univ]
       _ ≤ _ := Finset.sum_le_sum fun k _ => (key (e (.inr k))).trans (le_of_eq
@@ -186,9 +193,9 @@ private lemma eval_mem_weighted_witt_ideal {p : ℕ} [Fact p.Prime] {K σ ν A :
   exact Ideal.mul_mem_left _ _ (eval_monomial_mem_weighted_witt_ideal e R f g hg L b (hT b hb))
 
 theorem witt_specialization_statement_holds : WittSpecializationStatement := by
-  intro p _ K σ ν _ _ _ _ _ _ ρ l y D w e η hη q _ hw hQAux
+  intro p _ K σ ν _ _ _ _ _ _ ρ l y D w e η hη q _ hw hCoeffZeroOfSmallRowWeight
   set U := wittVariables p (fun _ : σ ⊕ ν => 2 ^ l + 1) K with hU
-  set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
+  set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (UniformCoordPolynomial K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
   have hxe : x ∘ e = U := funext fun a => by simp [hx]
   have hΔ : (evalWittPolynomial p K x (Matrix.of fun i j => pderiv j (reindexPolynomials e ρ i)).det).coeff 0 =
       (evalWittPolynomial p K U (jacobian5 ρ)).coeff 0 := by
@@ -205,9 +212,9 @@ theorem witt_specialization_statement_holds : WittSpecializationStatement := by
     congr 1
     unfold homogenizedWittLift
     refine Finset.sum_congr rfl fun b _ => ?_
-    have hAevalReindex : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) : JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν))) =
+    have hAevalEqRename : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) : UniformCoordPolynomial K (2 ^ l + 1) (σ ⊕ ν))) =
         rename fun i => zeroCoordIdx5 (2 ^ l) (e.symm i) := algHom_ext fun i => by simp
-    simp only [hx, hU, witt_variables_coeff_zero7, witt_variables_coeff_succ, hAevalReindex]
+    simp only [hx, hU, witt_variables_coeff_zero, witt_variables_coeff_succ, hAevalEqRename]
   unfold MemJacobianSaturatedWittIdeal
   refine ⟨2 * w, ?_⟩
   rw [hlift]
@@ -217,7 +224,7 @@ theorem witt_specialization_statement_holds : WittSpecializationStatement := by
     rw [show reindexPolynomials e ρ (e (.inr k)) = rename e (ρ k) by simp [reindexPolynomials],
       eval_witt_polynomial_rename, hxe]
   · have hNoSmallWeight : ¬ ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l :=
-      fun h => (mem_support_iff.1 hb) (hQAux b h)
+      fun h => (mem_support_iff.1 hb) (hCoeffZeroOfSmallRowWeight b h)
     simp only [not_exists, not_lt] at hNoSmallWeight
     rw [Nat.sub_sub, Nat.sub_mul]
     exact Nat.sub_le_iff_le_add.2 (hNoSmallWeight i)

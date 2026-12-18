@@ -15,7 +15,7 @@ def arithmeticLatticeEstimates : Prop :=
   WeightedShiftedRelationBounds ∧ WeightedShiftedRelationTriangle ∧ degreeAndJoinDefectBounds ∧ GeneratedEvalDegreeBound ∧ extendLie ∧ PrimeSubsetSelection ∧ ExpressionDefectExceptionalPrimesBound ∧ ReductionSupInfDistBound ∧ ReductionEvalDistBound ∧ admissibleRegion ∧ UnipotentCriterion ∧ totalVGram ∧ HasBoundedEqualityExpansion ∧ reducedFiltrationStepEstimate
 
 theorem reduced_filtration_step_estimate : reducedStepFromStepEstimate := fun h A P y w v e r b hB hr hl hd =>
-    h _ (A.restrictValue P y) w v e r b hB hr hl hd
+    h _ (A.reduceFiltration P y) w v e r b hB hr hl hd
 
 theorem assemble_arithmetic_lattice_estimates (e1 : WeightedShiftedRelationBounds) (e2 : WeightedShiftedRelationTriangle) (one_le_I_two : degreeAndJoinDefectBounds) (hEvalDegree2 : evalDegreeFromPairBounds) (mk : extendLie) (hPrimeSelection : PrimeSubsetSelection) (hCertificate8 : conjugationReduction)
     (r1 : ReductionSupInfDistBound)

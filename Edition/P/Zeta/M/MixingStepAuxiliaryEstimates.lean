@@ -1,7 +1,9 @@
 /- Reading edition
-Collects auxiliary estimates for the mixing step, including log lower bounds, scale
-existence, cross-energy bounds, partition reflection invariance, orthogonality from
-independence, and squared distance bounds for doubled approximants.
+Collects auxiliary estimates for the mixing step, including log lower bounds, scale existence,
+cross-energy bounds, partition reflection invariance, orthogonality from independence, and squared
+distance bounds for doubled approximants. Warnings: `hqLeExp` bounds `Real.log q`, not `q` by an
+exponential. `hZNondegenerate`, `hForNondegeneratePair`, and `nondegenerate_shift_split` state
+`Uniform2` uniformity, not nondegeneracy.
 -/
 
 module
@@ -280,8 +282,8 @@ theorem cut_out_shifted_dist_le (H : ProfileTransferHypotheses w sc inducedMap q
       invFun := fun v => (-1 - v.1, v.2)
       left_inv := fun v => by simp
       right_inv := fun v => by simp }
-  have hShiftedPairNondegenerate : Uniform2 fun o => (-1 - Z o, X' o) := nondegenerate_comp_balanced (TransferCertificate.uniform_fibers_equiv e0) P hIndep
-  have hc := PrimePowerApproximation.dist_coarsen_modulus_le hq4 hQ hLogQBound4 H.prime_power_scale_of_bounds J hApproxQGPrime hApproxQPrimeGPrime hShiftedPairNondegenerate
+  have hShiftedPairUniform : Uniform2 fun o => (-1 - Z o, X' o) := nondegenerate_comp_balanced (TransferCertificate.uniform_fibers_equiv e0) P hIndep
+  have hc := PrimePowerApproximation.dist_coarsen_modulus_le hq4 hQ hLogQBound4 H.prime_power_scale_of_bounds J hApproxQGPrime hApproxQPrimeGPrime hShiftedPairUniform
   rw [partitionElement_neg_one_sub] at hc
   have hShiftedSumEq : (fun o => (-1 - Z o) + ((X' o).val : ZMod q)) =
       fun o => -1 - (Z o - ((X' o).val : ZMod q)) := by

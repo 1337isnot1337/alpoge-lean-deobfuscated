@@ -58,7 +58,7 @@ theorem defectIdeal_isPrime (o : DirectionsIncluded) {k : Type} [Field k] [CharZ
   obtain ⟨P, e, u, hSplitData3, le, hu, u₀, hs⟩ := split {x | On2 (gen (components3 d F)) (RingHom.id k) x} (defectIdeal d F) hI (fun x x0 h => ⟨x0, fun f hf => h f (st.1 hf)⟩)
     (fun x hx c c0 => (hGen _).1.2 ⟨smul_ne_zero c0 hx.1, fun j => (eval_smul_of_isHomogeneous31 (hG j) c x).trans (mul_eq_zero_of_left (((hGen x).1.1 hx).2 j) _)⟩) (fun x hx => by
       obtain ⟨ι, κ, h, h1, h2⟩ := hNice k _ x hx
-      have h3 : eval x h * eval x (exists_eval_det_ne_zero_of_indep (components3 d F) ι κ) ≠ 0 := (map_mul (eval x) _ _).symm.trans_ne h2
+      have h3 : eval x h * eval x (jacobianMinor (components3 d F) ι κ) ≠ 0 := (map_mul (eval x) _ _).symm.trans_ne h2
       obtain ⟨P, hSplitData3, hP⟩ := o.hCramerAux N _ k (components3 d F ∘ ι) κ x (fun i => ((hGen x).1.1 hx).2 _) (right_ne_zero_of_mul h3)
       refine ⟨P, hSplitData3, fun f => (hP f).trans ⟨fun ⟨g, g1, g2⟩ => ⟨g, g1, st.1 (Ideal.span_mono (Set.range_comp_subset_range _ _) g2)⟩, fun ⟨g, g1, g2⟩ => ?_⟩⟩
       obtain ⟨l, hl⟩ := Function.ne_iff.1 hx.1

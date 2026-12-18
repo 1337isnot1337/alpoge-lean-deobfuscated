@@ -9,14 +9,14 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 theorem uniform_models_of_witt_translation (hAffineReduction : AffineTorusApproximationReduction) (hShearApprox2 : TorusPairApproximationOfShears)
     (product : WittTranslationApproximation) (levels : EmbeddedCoordPairCompatibility) (base : EmbeddedPairLastDigitAgreement) :
     ForAllAdmissibleSchemes fun S U lam _ => WittProductLineApproximation S U lam := by
   intro p _ _ W _ Dg S U lam _ hU hI ok o ξ ι Ω X φ hφ hξ e z
-  have odd : p ≠ 2 := by have := S.hScaledBound8; omega
+  have odd : p ≠ 2 := by have := S.seven_le_prime; omega
   obtain ⟨hLevelInput, hLevelAux⟩ := levels p W Dg S U lam o hU hI ok ξ ι Ω X φ hφ hξ e
   have T := hAffineReduction p W (o + 1) _ ξ _ (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) (fun y => (X.slopeGrading y).map hφ)
     hξ.2 hξ.1.1 hLevelInput hLevelAux

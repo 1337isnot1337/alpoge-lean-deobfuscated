@@ -35,12 +35,12 @@ theorem le_of_le2 (h : DimensionAtMost V Z m) (e : m ≤ m') (e' : Z' ⊆ Z) : D
 theorem bounded_zero8 : hControl4 V Z 0 := ⟨Fin.elim0, fun i => i.elim0, fun _ _ => Subsingleton.elim _ _⟩
 def IsNonZeroDivisor (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (f : A → ℂ) : Prop := ∀ k, ∀ g ∈ 𝓕 k, (∀ y ∈ Z, f y * g y = 0) → ∀ y ∈ Z, g y = 0
 section
-variable (G : GroundRelation 𝓕)
+variable (G : IsGradedFunctionAlgebra 𝓕)
 include G
 theorem trivial_of_quartic_vanish [Fintype ι] {g : ι → A → ℂ} (h : ∀ i, g i ∈ 𝓕 k) (c : ι → ℂ) : (fun y => ∑ i, c i * g i y) ∈ 𝓕 k := by
   have := (sub2 G k).sum_mem (t := Finset.univ) fun i _ => (sub2 G k).smul_mem (c i) (h i)
   exact (funext fun y => by simp : ∑ i, c i • g i = fun y => ∑ i, c i * g i y) ▸ this
-theorem exists_power_series_correction (hf : f ∈ 𝓕 w) (n : IsNonZeroDivisor 𝓕 Z f) (e : Z' ⊆ Z) (z : ∀ y ∈ Z', f y = 0) (h : hControl4 (𝓕 k) Z a) (h' : hControl4 (𝓕 (w + k)) Z' b) :
+theorem add_of_nonZeroDivisor_vanish (hf : f ∈ 𝓕 w) (n : IsNonZeroDivisor 𝓕 Z f) (e : Z' ⊆ Z) (z : ∀ y ∈ Z', f y = 0) (h : hControl4 (𝓕 k) Z a) (h' : hControl4 (𝓕 (w + k)) Z' b) :
     hControl4 (𝓕 (w + k)) Z (a + b) := by
   obtain ⟨g, g1, g2⟩ := h
   obtain ⟨t, t1, t2⟩ := h'
@@ -56,7 +56,7 @@ theorem exists_power_series_correction (hf : f ∈ 𝓕 w) (n : IsNonZeroDivisor
 theorem up (hf : f ∈ 𝓕 w) (n : IsNonZeroDivisor 𝓕 Z f) (h : hControl4 (𝓕 k) Z a) (i : ℕ) : hControl4 (𝓕 (i * w + k)) Z a := by
   induction i with
   | zero => simpa using h
-  | succ i ih => rw [show (i + 1) * w + k = w + (i * w + k) by ring]; exact exists_power_series_correction G hf n (Set.empty_subset _) (by simp) ih bounded_zero8
+  | succ i ih => rw [show (i + 1) * w + k = w + (i * w + k) by ring]; exact add_of_nonZeroDivisor_vanish G hf n (Set.empty_subset _) (by simp) ih bounded_zero8
 theorem chain_of_normal (hf : f ∈ 𝓕 w) (n : IsNonZeroDivisor 𝓕 Z f) (e : Z' ⊆ Z) (z : ∀ y ∈ Z', f y = 0) (p : 0 < w₀) (i : ℕ)
     (h : ∀ j ≤ i, hControl4 (𝓕 (j * w * w₀ + k)) Z' b) : hControl4 (𝓕 (i * w * w₀ + k)) Z (i * b) := by
   obtain ⟨v, rfl⟩ := Nat.exists_eq_succ_of_ne_zero p.ne'
@@ -67,7 +67,7 @@ theorem chain_of_normal (hf : f ∈ 𝓕 w) (n : IsNonZeroDivisor 𝓕 Z f) (e :
     have := h _ le_rfl
     rw [q] at this ⊢
     rw [add_one_mul]
-    exact exists_power_series_correction G hf n e z (up G hf n (ih fun j hj => h j (by omega)) v) this
+    exact add_of_nonZeroDivisor_vanish G hf n e z (up G hf n (ih fun j hj => h j (by omega)) v) this
 end
 
 theorem cut2 : EquationHeightBound := by

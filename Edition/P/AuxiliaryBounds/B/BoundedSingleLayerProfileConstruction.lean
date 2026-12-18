@@ -197,8 +197,8 @@ theorem Setup2.exists_bounded_single_layer_profiles (L : Type) [Field L] [Number
     have hSPowBound2 : S ^ 20 ≤ S ^ 60 := pow_le_pow_right₀ (by linarith) (by norm_num)
     simp only [pow_one]
     nlinarith
-  have hDataZ : Uniform2 (w.shiftByIntegralVector β X fun o => 6 * w.galoisIntegerLift β Y o) := nondegenerate_shift_mul (w.right_independent_of_basis_change β) hXY 6
-  have hV₂ : Loc (w.galoisIntegerLift β (w.shiftByIntegralVector β X fun o => 2 * w.galoisIntegerLift β Y o)) := loc_lift_shift_mul (w.right_independent_of_basis_change β) hXYAux 2
+  have hDataZ : Uniform2 (w.shiftByIntegralVector β X fun o => 6 * w.galoisIntegerLift β Y o) := nondegenerate_shift_mul (w.galoisConjugateBasis β) hXY 6
+  have hV₂ : Loc (w.galoisIntegerLift β (w.shiftByIntegralVector β X fun o => 2 * w.galoisIntegerLift β Y o)) := loc_lift_shift_mul (w.galoisConjugateBasis β) hXYAux 2
   have hS1 : (1 : ℝ) ≤ S := by linarith
   have hBase : ∀ h : Nat.Primes → ℝ → ℝ≥0, (∀ P, Measurable (h P)) → (∀ P μ, (h P μ : ℝ) ≤ 3) →
       HasUniformProfileBounds ω S 1 (fun P (_ : Unit) => singleLayerProfile (h P)) := by
@@ -248,10 +248,10 @@ theorem Setup2.exists_bounded_single_layer_profiles (L : Type) [Field L] [Number
       simpa using (by exact_mod_cast this : (P : ℕ) ≤ scaleCeil)
     set ρ : 𝓞 L →+* ZMod ((P : ℕ) ^ 1) := w.reduction_exists P hSp 1 with hRhoDef
     have hrd : ∀ a, w.primePowerReduction P 1 a = ρ a := fun a => w.prime_power_reduction_eq_of_mem hSp 1 a
-    have hρ : ∃ j, IsUnit (ρ (w.right_independent_of_basis_change β j)) := by
+    have hρ : ∃ j, IsUnit (ρ (w.galoisConjugateBasis β j)) := by
       obtain ⟨j, hj⟩ := w.exists_is_unit_basis_image hSp β 1
       exact ⟨j, by rw [← hrd]; exact hj⟩
-    obtain ⟨E₆, E', hu, hi, hESixProp, hEPrimeProp⟩ := exists_residue_approx_shift_six (w.right_independent_of_basis_change β) hXY ρ hρ hm₁ hPrimePowOneLeCeil
+    obtain ⟨E₆, E', hu, hi, hESixProp, hEPrimeProp⟩ := exists_residue_approx_shift_six (w.galoisConjugateBasis β) hXY ρ hρ hm₁ hPrimePowOneLeCeil
     have hQRealPos : (0 : ℝ) < q₁ := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q₁)
     have hScaleCeilRealPos : (0 : ℝ) < scaleCeil := by exact_mod_cast hScaleCeilPos
     have hSPowTwentyPos : (0 : ℝ) < S ^ 20 := by positivity
@@ -285,12 +285,12 @@ theorem Setup2.exists_bounded_single_layer_profiles (L : Type) [Field L] [Number
       calc 12 * (Fintype.card w.D : ℝ) * (scaleCeil : ℝ) ≤ 12 * S * scaleCeil := by gcongr
         _ ≤ (scaleCeil : ℝ) * S ^ 20 / 2 := by nlinarith
         _ ≤ (S ^ 20)⁻¹ / 2 * q₁ := by rw [← hInvPowCeilProduct]; exact this
-    have hτ : prob (fun ω => E₆ ω ≠ ρ (lift2 (w.right_independent_of_basis_change β) (shiftByElement (w.right_independent_of_basis_change β) (X ω) (6 * lift2 (w.right_independent_of_basis_change β) (Y ω))))) +
-        prob (fun ω => E' ω ≠ ρ (lift2 (w.right_independent_of_basis_change β) (Y ω))) + 12 * Fintype.card w.D * (scaleCeil : ℝ) / q₁ ≤ tau2 S := by
+    have hτ : prob (fun ω => E₆ ω ≠ ρ (lift2 (w.galoisConjugateBasis β) (shiftByElement (w.galoisConjugateBasis β) (X ω) (6 * lift2 (w.galoisConjugateBasis β) (Y ω))))) +
+        prob (fun ω => E' ω ≠ ρ (lift2 (w.galoisConjugateBasis β) (Y ω))) + 12 * Fintype.card w.D * (scaleCeil : ℝ) / q₁ ≤ tau2 S := by
       rw [ht]
       have h0 : (0 : ℝ) ≤ (S ^ 20)⁻¹ := by positivity
       linarith
-    obtain ⟨hH, hI⟩ := residueApprox_two_with_indep (w.right_independent_of_basis_change β) hXY (hP P hP').1 ρ hu hi hτ
+    obtain ⟨hH, hI⟩ := residueApprox_two_with_indep (w.galoisConjugateBasis β) hXY (hP P hP').1 ρ hu hi hτ
     have h2 : (((2 : ℕ) : ℤ) : 𝓞 L) = 2 := by norm_num
     simp only [h2] at hH
     refine ⟨fun _ => E₆, fun _ o => E₆ o - 4 * E' o, ?_, hI⟩

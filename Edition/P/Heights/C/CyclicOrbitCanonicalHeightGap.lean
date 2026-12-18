@@ -1,6 +1,8 @@
 /- Reading edition
-Combines generation by dense cyclic orbits with a height gap for generating sets to bound
-canonical heights under rationality and polynomial vanishing hypotheses.
+Combines generation by dense cyclic orbits with a height gap for generating sets to lower
+bound canonical heights under rationality and polynomial vanishing hypotheses.
+Warning: `is_galois_of_algebraic_alg_closed` is the Galois action input, not an
+if-and-only-if statement about algebraic closure.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds
@@ -27,16 +29,16 @@ theorem importedHeightGapProof (hk : ProjectiveHeightLaws) (extended_group_law_c
     ForAllProjectiveHeightData fun {_ T _} _ _ _ k _ _ x _ => ∀ (h : ℕ) (a : T), {b : T | 2 • b = 0}.encard = (4 ^ h : ℕ) → a ≠ 0 → (∀ m : ℤ, Corresponds k (x (m • a))) →
       (∀ p q, VanishesToOrder (fun m : ℤ => x (m • a)) (p * q) → VanishesToOrder (fun m : ℤ => x (m • a)) p ∨ VanishesToOrder (fun m : ℤ => x (m • a)) q) →
       ∃ g ≤ h, 1 ≤ (2 * Module.finrank ℚ k : ℝ) ^ ack 11 g * canonicalHeight3 (ht ∘ x) a := by
-  intro ι T D _ _ _ k R β x ξ τ M h a two a0 hAux ir
+  intro ι T D _ _ _ k R β x ξ τ M h a two a0 hCorresponds ir
   obtain ⟨L, G, eq, -⟩ := mod ι T D k R β x ξ τ M
   obtain ⟨Γ, hΓ⟩ := (extended_group_law_consequences ι T x L eq.ResidueVector).1 (AddSubgroup.zmultiples a)
   have := Fintype.card_pos_iff.1 (two_pos.trans_le M.le.2.2)
-  obtain ⟨m0, s1, s2, hGamma⟩ := sub2 (fun e R h => (ThetaLevelComparison.exists_coeffVector_of_homogeneous Q (Equiv.refl ι) h).imp fun _ o => o.2) M.cut (is_galois_of_algebraic_alg_closed ι T D k R β x ξ τ M) hAux ir hΓ
+  obtain ⟨m0, s1, s2, hGamma⟩ := sub2 (fun e R h => (ThetaLevelComparison.exists_coeffVector_of_homogeneous Q (Equiv.refl ι) h).imp fun _ o => o.2) M.cut (is_galois_of_algebraic_alg_closed ι T D k R β x ξ τ M) hCorresponds ir hΓ
   have := M.fd
   have : NumberField k := ⟨⟩
   obtain ⟨A, c, θ, σ, v1, v2, v3⟩ := var k ι Γ (fun b => x b) L ⟨fun a => eq.ResidueVector.ne a, fun a b => eq.ResidueVector.add a b⟩ eq.hSupported6
     (fun a b o => Subtype.ext (M.inj _ _ o)) s1 s2 hGamma
-  obtain ⟨P, hP⟩ := v2 ⟨a, m0⟩ (by simpa only [one_smul] using hAux 1)
+  obtain ⟨P, hP⟩ := v2 ⟨a, m0⟩ (by simpa only [one_smul] using hCorresponds 1)
   obtain ⟨s⟩ := base_witness_of_siegel_input k A _ c
   have z : A.dim ≠ 0 := fun o => a0 (congrArg Subtype.val (hP.symm.trans ((congrArg θ (topPath k A _ c s o _)).trans (map_zero θ))))
   have e : c.canonicalHeight8 P = canonicalHeight3 (ht ∘ x) a := by

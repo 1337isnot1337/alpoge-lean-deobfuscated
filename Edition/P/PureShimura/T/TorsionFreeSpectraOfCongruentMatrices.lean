@@ -188,8 +188,8 @@ def nonarchValuationSubring (ν : AbsoluteValue ℂ ℝ) (add7 : IsNonarchimedea
     · exact Or.inl h
     · right; show ν x⁻¹ ≤ 1; rw [map_inv₀]; exact inv_le_one_of_one_le₀ h
 
-theorem no_torsion_spectrum_of_abs_congr {n : ℕ} (l : ℕ) [Fact l.Prime] (v : hEAux7.Place2 l) (g : SquareMatrix n ℂ)
-    (hg : hEAux7.RationalPeriodMap v.toVal (v.ν l ^ 2) (g - 1)) : IsNeat g := by
+theorem no_torsion_spectrum_of_abs_congr {n : ℕ} (l : ℕ) [Fact l.Prime] (v : PadicLevelBounds.Place2 l) (g : SquareMatrix n ℂ)
+    (hg : PadicLevelBounds.RationalPeriodMap v.toVal (v.ν l ^ 2) (g - 1)) : IsNeat g := by
   have lp : l.Prime := Fact.out
   have hNuL : v.ν (l : ℂ) = (l : ℝ)⁻¹ := by
     have := v.nm (l : ℚ_[l]); rw [map_natCast] at this; rw [this, Padic.norm_p]

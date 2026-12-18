@@ -70,7 +70,7 @@ theorem coeff_embDomain_taylor [CharZero L] (e : σ ↪ σ') (φ : K →+* L) {�
     rw [h, p, d, embDomain_apply_self, map_mul, map_add, map_natCast, map_one] at this
     rw [embDomain_add, embDomain_single, this]
   · rw [embDomain_zero, coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply, c, c']
-theorem transfer_coefficient_sum_vanishing [CharZero K] {i : σ} (d : ∀ α, coeff α (0 : MvPowerSeries σ K) = (α i + 1) * coeff (α + single i 1) s) (n : γ i ≠ 0) : coeff γ s = 0 := by
+theorem coeff_eq_zero_of_mul_coeff_add_single [CharZero K] {i : σ} (d : ∀ α, coeff α (0 : MvPowerSeries σ K) = (α i + 1) * coeff (α + single i 1) s) (n : γ i ≠ 0) : coeff γ s = 0 := by
   obtain ⟨δ, rfl⟩ := exists_add_of_le (single_le_iff.2 (Nat.one_le_iff_ne_zero.2 n))
   rw [add_comm]
   exact (mul_eq_zero_iff_left (Nat.cast_add_one_ne_zero (δ i))).1 ((d δ).symm.trans (map_zero _))

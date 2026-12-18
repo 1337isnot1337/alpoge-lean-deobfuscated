@@ -13,7 +13,7 @@ noncomputable section
 
 namespace ArithBounds.SubspaceTheorem2
 open ArithmeticCore ArithmeticCore.Roth2.Subspace2
-open _root_.NumberField Matrix hHouse4
+open _root_.NumberField Matrix FiltrationPlaceBounds
 
 theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ : SecondMinkowskiBound C₃) : LargeGapForcesRigidWedge (wedgeRigidityConstant
     C₃) := by
@@ -98,7 +98,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     intro w g l
     have := abs_det_le_factorial_bound_mul_prod (sum_bound_card w.1) (Matrix.of fun a b => L (g b) (minorIndices n k l a))
       (fun _ => Real.exp h₁) (fun _ => 1) (fun _ => (Real.exp_pos _).le) (fun _ => zero_le_one)
-      (fun a b => by rw [mul_one]; exact (hHouse4.infinite_place_le_house2 w _).trans (hL _ _).2)
+      (fun a b => by rw [mul_one]; exact (FiltrationPlaceBounds.infinite_place_le_house2 w _).trans (hL _ _).2)
     exact this.trans (le_of_eq (by simp))
   have hc1 : (1 : ℝ) ≤ (k.factorial : ℝ) * Real.exp h₁ ^ k :=
     one_le_mul_of_one_le_of_one_le (by exact_mod_cast Nat.factorial_pos k) (one_le_pow₀ he1)
@@ -196,7 +196,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
   have hinf := fun w : InfinitePlace K => weighted_wedge_coordinate_bound (sum_bound_card w.1)
     (fun m => Nat.cast_nonneg m) L (fI w) (hInfiniteDetNeZero w) x (fun i => Real.exp (b w i)) lam
     (fun i => Real.exp_pos _) hLamPos (hInfiniteMulVecBound w) (Real.exp_pos h₁).le
-    (fun r l => (hHouse4.infinite_place_le_house2 w _).trans (hL r l).2) hk.le hOmegaNeZero y hDotZeroTransfer I
+    (fun r l => (FiltrationPlaceBounds.infinite_place_le_house2 w _).trans (hL r l).2) hk.le hOmegaNeZero y hDotZeroTransfer I
   choose wIndex hInfPlaceLe hJAux3 using hinf
   have hfin := fun (v : FinitePlace K) (hWitness : v ∈ T) => weighted_wedge_coordinate_bound
     (sum_bound_one_of_ultrametric v.1 (FinitePlace.add_le v)) (fun _ => zero_le_one) L (fF v) (hFiniteDetNeZero v hWitness) x
@@ -268,7 +268,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     exact Real.exp_le_exp.mpr (abs_le.mp hM).2
   have hΔ : 1 ≤ (∏ w : InfinitePlace K, w (δ I) ^ w.mult) * ∏ v ∈ T, v (δ I) := by
     have h := one_le_partial_prod_of_integral hDeltaINeZero hDeltaIIntegral (house_nonneg (δ I))
-      (fun w => hHouse4.infinite_place_le_house2 w _) Finset.univ T
+      (fun w => FiltrationPlaceBounds.infinite_place_le_house2 w _) Finset.univ T
     rwa [Finset.sdiff_self, Finset.prod_empty, mul_one] at h
   set detBound : ℝ := (n.factorial : ℝ) * Real.exp h₁ ^ n with hDenPos5
   have hOneLeDetBound : 1 ≤ detBound := one_le_mul_of_one_le_of_one_le
@@ -304,7 +304,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
           (fun _ => Real.exp h₁) (fun _ => 1) (fun _ => (Real.exp_pos _).le)
           (fun _ => zero_le_one)
           (fun i j => by
-            rw [mul_one]; exact (hHouse4.infinite_place_le_house2 w _).trans (hL _ _).2)).trans
+            rw [mul_one]; exact (FiltrationPlaceBounds.infinite_place_le_house2 w _).trans (hL _ _).2)).trans
           (le_of_eq (by simp [hDenPos5]))
       have h1 := one_le_partial_prod_of_integral hz hzi (by linarith) hzw
         (Finset.univ.filter fun w => fI w = γ) (T.filter fun v => fF v = γ)
@@ -363,7 +363,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
         intro w
         have h := sum_bound_card w.1 (Fin (n.choose k)) (fun l => selectedWedge L γ l * ω l)
           ((k.factorial : ℝ) * Real.exp h₁ ^ k * infiniteNorm2 w ω)
-          (mul_nonneg (by positivity) (hHouse4.infinite_norm_nonneg w ω)) (fun l => by
+          (mul_nonneg (by positivity) (FiltrationPlaceBounds.infinite_norm_nonneg w ω)) (fun l => by
             rw [map_mul]
             exact mul_le_mul (hInfiniteFormBound w γ l) (infinite_place_apply_le_infinite_norm w ω l) (apply_nonneg _ _) (by positivity))
         calc w (selectedWedge L γ ⬝ᵥ ω) = w.1 (∑ l, selectedWedge L γ l * ω l) := rfl
@@ -372,7 +372,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       have hFiniteDotBound : ∀ v : FinitePlace K, v (selectedWedge L γ ⬝ᵥ ω) ≤ finiteNorm2 v ω := by
         intro v
         have h := sum_bound_one_of_ultrametric v.1 (FinitePlace.add_le v) (Fin (n.choose k))
-          (fun l => selectedWedge L γ l * ω l) (finiteNorm2 v ω) (hHouse4.finite_norm_nonneg v ω) (fun l => by
+          (fun l => selectedWedge L γ l * ω l) (finiteNorm2 v ω) (FiltrationPlaceBounds.finite_norm_nonneg v ω) (fun l => by
             rw [map_mul]
             calc v.1 (selectedWedge L γ l) * v.1 (ω l) ≤ 1 * finiteNorm2 v ω :=
                   mul_le_mul (finite_place_le_one_of_is_integral4 v ((hMemIffIntegral _).mp (hFormCoordsMemS γ l)))
@@ -408,7 +408,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     (fun v => fun a => fF v (minorIndices n k (vIndex v) a)) (fun w => infiniteNorm2 w ω)
     (fun w => w (selectedWedge L (fun a => fI w (minorIndices n k (wIndex w) a)) ⬝ᵥ ω)) (fun v => finiteNorm2 v ω)
     (fun v => v (selectedWedge L (fun a => fF v (minorIndices n k (vIndex v) a)) ⬝ᵥ ω)) hGroupedFormProd
-    (fun w => hHouse4.infinite_norm_nonneg w ω) (fun v => hHouse4.finite_norm_nonneg v ω)
+    (fun w => FiltrationPlaceBounds.infinite_norm_nonneg w ω) (fun v => FiltrationPlaceBounds.finite_norm_nonneg v ω)
   have hOmegaPlaceEstimate := height_le_partial_prod_of_integral hOmegaNeZero hOmegaIntegral T
   have hLamRatioPos : 0 < lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩ := div_pos (hLamPos _) (hLamPos _)
   have hRhoMulRatioLeOne : ρ * (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) ≤ 1 := by

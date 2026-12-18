@@ -24,7 +24,7 @@ theorem uniform_canonical_height_bound : UniformCanonicalHeightBound :=
   height_bounds_of_tower_majorant ExplicitTowerBounds.level_step_le_tower_bound AtlasAssembly.explicit_atlas_point_bounds
 
 theorem uniform_log_divisor_height_bound : UniformLogDivisorHeightBound :=
-    truncated_bounds_from_place_facts arithmetic_proof_inputs.slot_optional_label_card_le _ _
+    truncated_bounds_from_place_facts arithmetic_proof_inputs.productFormulaProperties _ _
     uniform_canonical_height_bound
 
 end ArithmeticCore.VarietyHeights

@@ -19,15 +19,15 @@ open LaurentBasics
 variable {A : Subalgebra ℂ ℂ⸨X⸩} {k : ℕ} {φ a : A} {b : Fin k → A}
 
 theorem fiber_vanishes_of_trace_tendsto_zero (hb : IsPolyBasis φ b) (hk : 0 < k)
-    (hCardEventually2 : ∀ᶠ T in cofinite, (periodPoints2 φ T).ncard = k) {β : ℂ}
-    (h : ∀ y, Tendsto (fun T => ∑ᶠ x ∈ periodPoints2 φ T, x y * x a) (𝓝[≠] β) (𝓝 0)) : ∀ x ∈ periodPoints2 φ β, x a = 0 := by
+    (hCardEventually2 : ∀ᶠ T in cofinite, (algHomFiber φ T).ncard = k) {β : ℂ}
+    (h : ∀ y, Tendsto (fun T => ∑ᶠ x ∈ algHomFiber φ T, x y * x a) (𝓝[≠] β) (𝓝 0)) : ∀ x ∈ algHomFiber φ β, x a = 0 := by
   intro x hx
   by_contra hxa
   have hβ := hb.periodPoints_finite β
   obtain ⟨y, hy, hy'⟩ := exists_separator_of_finite (hβ.subset (sdiff_subset (t := {x}))) (x := x) (by simp)
   set v : A := algebraMap ℂ A (x a)⁻¹ * y with hWitness
   have h₁ : x (v * a) = 1 := by simp [hWitness, hy, hxa]
-  have h₀ : ∀ q ∈ periodPoints2 φ β, 0 ≤ (q (v * a)).re := fun q hq => by
+  have h₀ : ∀ q ∈ algHomFiber φ β, 0 ≤ (q (v * a)).re := fun q hq => by
     rcases eq_or_ne q x with rfl | hNonzero
     · simp [h₁]
     · simp [hWitness, hy' q ⟨hq, hNonzero⟩]
@@ -53,7 +53,7 @@ theorem fiber_vanishes_of_trace_tendsto_zero (hb : IsPolyBasis φ b) (hk : 0 < k
   rw [h₁, Complex.one_re] at hSum
   linarith
 
-theorem mem_fiber_radical_of_vanishing (hb : IsPolyBasis φ b) {β : ℂ} (h : ∀ x ∈ periodPoints2 φ β, x a = 0) :
+theorem mem_fiber_radical_of_vanishing (hb : IsPolyBasis φ b) {β : ℂ} (h : ∀ x ∈ algHomFiber φ β, x a = 0) :
     a ∈ (Ideal.span {φ - algebraMap ℂ A β}).radical := by
   rw [Ideal.radical_eq_sInf]
   refine Ideal.mem_sInf.2 fun {P} hP => ?_

@@ -8,9 +8,9 @@ import P.SpecialPoints.T.TransportedWittPolynomialSolutions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -125,4 +125,4 @@ theorem exists_trivial_correspondence (d : HasBoundedDuplicationModel D) (hEmbed
   rwa [mulVec_mulVec, mulVec_sub, mulVec_mulVec, sub_eq_zero] at this
 end
 
-end PureShimuraBounds2.hBetaLe5.CoordPolynomial
+end PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial

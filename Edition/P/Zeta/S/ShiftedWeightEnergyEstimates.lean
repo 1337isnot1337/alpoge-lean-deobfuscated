@@ -60,7 +60,7 @@ theorem shifted_step_eq_one_and_support {h η : ℝ} (hh : 0 < h) (hη : 0 < η)
   unfold WeightSystem.toBoundedStep at hNonzero ⊢
   split_ifs at hNonzero ⊢ with hμ
   · set k : ℤ := ⌈Real.log (μ / h) / η⌉ - 1 with hk
-    unfold shiftedWeightSystem WeightSystem.exists_weights_halve_of_truncate at hNonzero ⊢
+    unfold shiftedWeightSystem WeightSystem.indicatorBelow at hNonzero ⊢
     split_ifs at hNonzero ⊢ with hj
     · have hs := α.2.isLt
       have hd : f α.1 k ≠ 0 := by

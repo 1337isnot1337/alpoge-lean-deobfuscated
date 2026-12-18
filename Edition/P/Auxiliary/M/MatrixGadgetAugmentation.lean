@@ -1,7 +1,7 @@
 /- Reading edition
-Builds matrix gadgets from a family of compatibility tensors, embeds their states into a
-reweighted product construction, computes the resulting exponent, and shows augmentation
-by an identity block degenerates suitably.
+For G > 0, mutual reachability gives the exponential valuation of the matrix pairing
+with a zero-shifted constant family as exp(−s log|A| / G) times the gadget valuation
+at (s,s). Extending states takes its blank-block augmentation to the [v, I] gadget.
 -/
 
 module
@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.PlanarValuation.BlockCalculus
 variable {A ι ρ : Type} [Fintype A] [Fintype ι] [Fintype ρ]
 
 open Classical in
-@[reducible] def combinedLabels (a : ι → Compatibility A) : LabelSpace where
+@[reducible] def combinedLabels (a : ι → WeightedTensorFamily A) : LabelSpace where
   L := Σ i, (a i).L
   X p := Option ((a p.1).X p.2)
   d p := (a p.1).d p.2
@@ -25,16 +25,16 @@ open Classical in
   blank _ := none
   weight_blank _ := rfl
 
-@[reducible] def matrixGadget (a : ι → Compatibility A) (v : Matrix ρ ι ℚ) : Condition (combinedLabels a) (ρ × A) where
+@[reducible] def matrixGadget (a : ι → WeightedTensorFamily A) (v : Matrix ρ ι ℚ) : Condition (combinedLabels a) (ρ × A) where
   O := ι
   Z := Unit
   T i _ k x := v k.1 i * WeightedTensor.embedBranch (X := fun i => (a i).X) i ((a i).T k.2) x
   w i := (a i).w0
 
-def constantFamily (ρ A : Type) [Fintype A] (c : ℝ) : ρ → Compatibility A := fun _ => (Compatibility.basis2 A).up c
+def constantFamily (ρ A : Type) [Fintype A] (c : ℝ) : ρ → WeightedTensorFamily A := fun _ => (WeightedTensorFamily.basis2 A).up c
 
 open Classical in
-def indicatorPoint (c : ℝ) (k : ρ × A) : ∀ l, (Compatibility.matrixBlock (constantFamily ρ A c)).X l :=
+def indicatorPoint (c : ℝ) (k : ρ × A) : ∀ l, (WeightedTensorFamily.matrixBlock (constantFamily ρ A c)).X l :=
   Option.rec k.1 fun p => if p.1 = k.1 then some k.2 else none
 
 theorem indicatorPoint_injective (c : ℝ) : Function.Injective (indicatorPoint (ρ := ρ) (A := A) c) := by
@@ -44,11 +44,11 @@ theorem indicatorPoint_injective (c : ℝ) : Function.Injective (indicatorPoint 
   have key : ∀ ω : A, indicatorPoint c (r, ω) (some ⟨r, ()⟩) = some ω := fun _ => ite_eq_left rfl
   rw [Option.some_injective _ ((key ω).symm.trans ((congrFun e _).trans (key ω')))]
 
-theorem T_indicatorPoint (c : ℝ) (k : ρ × A) : (Compatibility.matrixBlock (constantFamily ρ A c)).T k (indicatorPoint c k) = 1 := by
+theorem T_indicatorPoint (c : ℝ) (k : ρ × A) : (WeightedTensorFamily.matrixBlock (constantFamily ρ A c)).T k (indicatorPoint c k) = 1 := by
   refine (ite_eq_left rfl).trans ((single_eq (X := fun r => (constantFamily ρ A c r).X) (x := fun _ => k.2)
     (fun j _ hj => ite_eq_right hj) fun _ => ite_eq_left rfl).trans (ite_eq_left rfl))
 
-theorem eq_indicatorPoint_of_T_ne_zero {c : ℝ} {k : ρ × A} {z} (h : (Compatibility.matrixBlock
+theorem eq_indicatorPoint_of_T_ne_zero {c : ℝ} {k : ρ × A} {z} (h : (WeightedTensorFamily.matrixBlock
     (constantFamily ρ A c)).T k z ≠ 0) : z = indicatorPoint c k := by
   classical
   obtain ⟨h1, h2⟩ := ite_ne_right_iff.1 h
@@ -62,7 +62,7 @@ theorem eq_indicatorPoint_of_T_ne_zero {c : ℝ} {k : ρ × A} {z} (h : (Compati
       exact (hx l).trans ((congrArg some h5).trans (ite_eq_left rfl).symm)
     · exact (h3 r l hr).trans (ite_eq_right hr).symm
 
-variable (s c : ℝ) (a : ι → Compatibility A) (v : Matrix ρ ι ℚ)
+variable (s c : ℝ) (a : ι → WeightedTensorFamily A) (v : Matrix ρ ι ℚ)
 
 def embedState (i : ι) (k : ρ × A) (x : ∀ l, (combinedLabels a).X l) : ∀ l, (matrixPair s (constantFamily ρ A c) a v).X l :=
   Sum.rec (indicatorPoint c k) (Option.rec i x)
@@ -89,14 +89,14 @@ theorem exists_embedState_of_T_ne_zero (z) (h : (matrixPair s (constantFamily ρ
   rintro (l | _ | p)
   exacts [congrFun h3 l, rfl, rfl]
 
-theorem weight_embedState (i k x) : (matrixPair s (constantFamily ρ A c) a v).UpperStack (embedState s c a v i k x) =
+theorem weight_embedState (i k x) : (matrixPair s (constantFamily ρ A c) a v).totalWeight (embedState s c a v i k x) =
     c + ((a i).w0 + ∑ l, (combinedLabels a).wt l (x l)) - s * Real.log (Fintype.card A) := by
-  have h1 : ∑ l, (Compatibility.matrixBlock (constantFamily ρ A c)).wt l (indicatorPoint c k l) = c := by
+  have h1 : ∑ l, (WeightedTensorFamily.matrixBlock (constantFamily ρ A c)).wt l (indicatorPoint c k l) = c := by
     refine (Fintype.sum_option _).trans
       ((congrArg₂ (· + ·) (zero_add c) (sum_eq_zero fun p _ => ?_)).trans (add_zero c))
     change Option.elim (indicatorPoint c k (some p)) 0 (fun _ => (0 : ℝ)) = 0
     cases indicatorPoint c k (some p) <;> rfl
-  have h2 : ∑ l, (Compatibility.matrixBlock a).wt l (Option.rec (motive := (Compatibility.matrixBlock a).X) i x l) =
+  have h2 : ∑ l, (WeightedTensorFamily.matrixBlock a).wt l (Option.rec (motive := (WeightedTensorFamily.matrixBlock a).X) i x l) =
       (a i).w0 + ∑ l, (combinedLabels a).wt l (x l) := Fintype.sum_option _
   refine (congrArg₂ (· + ·) ((Fintype.sum_sum_type _).trans (congrArg₂ (· + ·) h1 h2)) rfl).trans ?_
   change _ + (0 + 0 + -(s * Real.log (Fintype.card A))) = _
@@ -107,12 +107,12 @@ theorem ex_eq_exp_mul_ex_matrixGadget (F : Flat) {c G : ℝ} (hc : c = 0) (hG : 
   let b := ((matrixGadget a v).toTensor3 s s).up (-(s * Real.log (Fintype.card A)))
   have key : b.Reaches (matrixPair s (constantFamily ρ A c) a v) ∧ (matrixPair s (constantFamily ρ A c) a v).Reaches b := by
     refine degenerates_both_of_injective (fun x => embedState s c a v (x .o) (x .t) fun l =>
-        x (.auxiliaryBlockCompatibility l)) ?_ (fun x x' e => ?_)
+        x (.label l)) ?_ (fun x x' e => ?_)
       (fun x => (matrix_pair_tensor_apply s c a v _ _ _).symm) (fun z hz => ?_) fun x _ => ?_
     · rintro (l | _ | p) x₁ x₂ e
       · have : x₁ .t = x₂ .t := e .t (by rcases l with _ | p <;> exact (zero_add _).symm)
         exact congrFun (congrArg (indicatorPoint c) this) l
-      exacts [e .o rfl, e (.auxiliaryBlockCompatibility p) rfl]
+      exacts [e .o rfl, e (.label p) rfl]
     · funext l
       rcases l with _ | _ | _ | p
       exacts [congrFun e (.inr none), rfl, indicatorPoint_injective c (funext fun l => congrFun e (.inl l)),
@@ -122,7 +122,7 @@ theorem ex_eq_exp_mul_ex_matrixGadget (F : Flat) {c G : ℝ} (hc : c = 0) (hG : 
     · obtain ⟨i, _, k, x, rfl⟩ := CellSide.exists_assemble_eq x
       refine Eq.trans ?_ (weight_embedState s c a v i k x).symm
       have := (matrixGadget a v).weight_toTensor_assemble s s i () k x
-      simp only [WeightedTensor.UpperStack, add_zero] at this
+      simp only [WeightedTensor.totalWeight, add_zero] at this
       refine (congrArg₂ (· + ·) this rfl).trans ?_
       change _ + (0 + -(s * Real.log (Fintype.card A))) = _
       rw [hc]
@@ -135,12 +135,12 @@ theorem ex_eq_exp_mul_ex_matrixGadget (F : Flat) {c G : ℝ} (hc : c = 0) (hG : 
   T := Sum.elim (matrixGadget a v).T (Condition.leftBlankBlock (combinedLabels a) (ρ × A)).T
   w := Sum.elim (matrixGadget a v).w fun _ => 0
 
-theorem intervalModel_restricts_augmented : (Condition.leftBlankBlock (combinedLabels a) (ρ × A)).RatRestricts (augmentedGadget a v) :=
+theorem leftBlankBlock_ratRestricts_augmented : (Condition.leftBlankBlock (combinedLabels a) (ρ × A)).RatRestricts (augmentedGadget a v) :=
   .of_maps .inr id (fun _ _ => rfl) fun _ => le_rfl
 
-theorem augmented_sub_inl : (augmentedGadget a v).sub2 .inl = matrixGadget a v := rfl
+theorem augmented_sub_inl : (augmentedGadget a v).reindexRows .inl = matrixGadget a v := rfl
 
-def appendConstant (ρ : Type) (a : ι → Compatibility A) : ι ⊕ ρ → Compatibility A := Sum.elim a (constantFamily ρ A 0)
+def appendConstant (ρ : Type) (a : ι → WeightedTensorFamily A) : ι ⊕ ρ → WeightedTensorFamily A := Sum.elim a (constantFamily ρ A 0)
 
 open Classical in
 def extendState (o : ι ⊕ ρ × A) (x : ∀ l, (combinedLabels a).X l) : ∀ l, (combinedLabels (appendConstant ρ a)).X l
@@ -164,7 +164,7 @@ theorem single_eq_single_extend (i : ι) (T : (∀ l, (a i).X l) → ℚ) (x) :
 
 open Classical in
 theorem single_inr_extend (k : ρ × A) (ω : A) (x) :
-    WeightedTensor.embedBranch (X := fun j => (appendConstant ρ a j).X) (.inr k.1) ((Compatibility.basis2 A).T ω)
+    WeightedTensor.embedBranch (X := fun j => (appendConstant ρ a j).X) (.inr k.1) ((WeightedTensorFamily.basis2 A).T ω)
         (extendState a (.inr k) x) =
       if k.2 = ω ∧ x = (combinedLabels a).blank then 1 else 0 := by
   by_cases hx : x = (combinedLabels a).blank
@@ -186,11 +186,11 @@ theorem augmented_degenerates_fromCols [DecidableEq ρ] (h : ℝ) :
     ((augmentedGadget a v).toTensor3 h s).Reaches ((matrixGadget (appendConstant ρ a) (Matrix.fromCols v 1)).toTensor3 h s) := by
   classical
   refine comparison_of_local_map (fun x => CellSide.assemble2 (Sum.map id Prod.fst (x .o)) () (x .t)
-      (extendState a (x .o) fun l => x (.auxiliaryBlockCompatibility l)))
+      (extendState a (x .o) fun l => x (.label l)))
     ?_ (fun x => ?_) fun x _ => ?_
   · rintro (_ | _ | _ | ⟨i | r, l⟩) x₁ x₂ e
-    exacts [congrArg (Sum.map id Prod.fst) (e .o rfl), rfl, e .t rfl, e (.auxiliaryBlockCompatibility ⟨i, l⟩) rfl,
-      congrArg (fun o => extendState a o (fun l => x₁ (.auxiliaryBlockCompatibility l)) ⟨.inr r, l⟩) (e .o rfl)]
+    exacts [congrArg (Sum.map id Prod.fst) (e .o rfl), rfl, e .t rfl, e (.label ⟨i, l⟩) rfl,
+      congrArg (fun o => extendState a o (fun l => x₁ (.label l)) ⟨.inr r, l⟩) (e .o rfl)]
   · obtain ⟨o, _, k, x, rfl⟩ := CellSide.exists_assemble_eq x
     rcases o with i | k'
     · exact congrArg (v k.1 i * ·) (single_eq_single_extend a i _ x)

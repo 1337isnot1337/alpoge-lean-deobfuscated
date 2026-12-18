@@ -19,8 +19,8 @@ open scoped Classical
 variable {T : AuxiliaryBounds} {m : T.termModel} {R b N n : ℕ} {F : ℕ → ℕ} {x : T.X}
 
 theorem embedInterval (s : FrobeniusNorm m b) (k : RingHom.ker (aeval m.z : MvPolynomial m.κ AlgNumbers →ₐ[AlgNumbers] T.R) = .span {P | productCoeff R P ∧ aeval m.z P = 0}) (l : R ≤ b)
-    {u v : Fin n → T.R} (unitaryLieAlgebra : ∀ j, SubFamily m b (u j)) (hvMem7 : ∀ j, v j ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) {c} (h : c ∈ m.χ) {e : ℕ} (w : m.degree_le_of_bounded_shear c ^ e = ∑ j, v j * u j) :
-    ∃ (e : ℕ) (v : Fin n → T.R), (∀ j, SubFamily m (A 15 b) (v j)) ∧ m.degree_le_of_bounded_shear c ^ e = ∑ j, v j * u j := by
+    {u v : Fin n → T.R} (unitaryLieAlgebra : ∀ j, SubFamily m b (u j)) (hvMem7 : ∀ j, v j ∈ T.fixedPoints m.Γ) {c} (h : c ∈ m.χ) {e : ℕ} (w : m.generatorMonomial c ^ e = ∑ j, v j * u j) :
+    ∃ (e : ℕ) (v : Fin n → T.R), (∀ j, SubFamily m (A 15 b) (v j)) ∧ m.generatorMonomial c ^ e = ∑ j, v j * u j := by
   choose U hNeg MatrixInvDetDerivative using unitaryLieAlgebra
   choose V UniformBoundStatement using fun j => (AlgHom.mem_range _).1 ((Algebra.adjoin_range_eq_range_aeval AlgNumbers m.z).le ((m.full _).1 (hvMem7 j)))
   obtain ⟨r, y, g, p⟩ := Submodule.mem_span_set'.1 (k.le (show monomial c 1 ^ e - ∑ j, V j * U j ∈ _ by
@@ -52,7 +52,7 @@ theorem exists_bounded_det_numerator (s : HasBoundedModelData m b) (hNPos4 : N �
       det_smul, card_fin, ← pow_mul, mul_comm]
 
 theorem assemble_local_coordinate_estimates (c2 : scaleFactor5.LocalChartsExist) (el : LinearGroup.SpecialPointFixingAutomorphism) (unipotentCriterion_holds : AlgebraicRelationProperty) (fs : BoundedFrameMatrixExists) (va : DiscreteValueAndLogHeightBounds) (pt : DomainPointsHaveHermitianLifts) (hMeasureExists : ChartDerivations2) (ln : BoundedLocalDataPrimes) (fr : LocalStructureStatement) (ta : SemisimpleTorsionApproximation) (hk : equivariantFrameComparison)
-    (gb : existsNormalizedJetFrame) (kl : realizedFrameIdentities) (g : GroundRelation F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (partitionEntropy : M.BoundedIntegralProps F) (generic_derivative_bound_of_inputs : genericDerivativeBound F) (hFirstCond : boundedPairingNumerators F) (hSum8 : boundedTransformNumerators F) : boundedFrameReductionCover (hxPolar F) := by
+    (gb : existsNormalizedJetFrame) (kl : realizedFrameIdentities) (g : MonotoneWithAckermannLowerBound F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (partitionEntropy : M.BoundedIntegralProps F) (generic_derivative_bound_of_inputs : genericDerivativeBound F) (hFirstCond : boundedPairingNumerators F) (hSum8 : boundedTransformNumerators F) : boundedFrameReductionCover (hxPolar F) := by
   intro T D o C m is R s l H ν 𝒬 E₀ R' q hScaleChain sh hPairing lR sq hFinalCondition
   obtain ⟨K⟩ := c2 D
   obtain ⟨μ⟩ := hMeasureExists D K
@@ -108,7 +108,7 @@ theorem assemble_local_coordinate_estimates (c2 : scaleFactor5.LocalChartsExist)
   replace hULast : T.φ Z.det * T.ι u = T.ι (m.z (a₀.I 0) * m.J a₀.I) ^ (b * s.N) := by rw [← hULast, ← mul_assoc, ← map_mul, fd, map_one, one_mul]
   obtain ⟨k, hRingInput, hKSpec⟩ := ((m.periodPoints2 _).1 ⟨x, rfl⟩).1
   obtain ⟨a, ρ, υ, rfl, hPointCondition, unitaryLieAlgebra, cs, hRingHomBound, r1, r2, h⟩ := ring pt hBConditions a₀ hBasePoint hRingInput (by
-      rw [AuxiliaryBounds.termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod]
+      rw [AuxiliaryBounds.termModel.generatorMonomial, Finsupp.prod, map_prod]
       exact Finset.prod_ne_zero_iff.2 fun i p => (map_pow _ _ _).trans_ne (pow_ne_zero _ (hKSpec i p)))
     (((hL _).1 hOneLeZ2).elim fun _ v => right_ne_zero_of_mul ((val_mul52 v (hULast.trans (map_pow _ _ _).symm)).trans_ne
       ((map_pow _ _ _).trans_ne (pow_ne_zero _ hBasePoint)))) u1 (Setup6.segmentProfile hBConditions.1.1 (j := 0) le_rfl (hNLeR.trans (by omega : R ≤ b))) hUMiddle (hAIterLeIterNinetyNine.trans lR)

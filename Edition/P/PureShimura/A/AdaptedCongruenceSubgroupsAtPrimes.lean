@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.GoodParams
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet)
 open LinearGroup (congr_iff_reduce_eq2 congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds)
 open LinearGroup.CoordinateAgreement (ratio_eq_of_proportional2)
 open LatticeModel.K (absoluteHeight_iff admissible_mul_inv admissible_inv_mul admissible_inv mem_principalCongruence_iff roundedWeight_le_scaled conj_mem_congruence_of_admissible)
@@ -123,7 +123,7 @@ def placeDividesInt (V : ValuationSubring ℂ) (r : ℂ) : AddSubgroup ℂ where
   add_mem' := by rintro _ _ ⟨a, h, rfl⟩ ⟨b, k, rfl⟩; exact ⟨_, add_mem h k, (mul_add _ _ _).symm⟩
   zero_mem' := ⟨0, zero_mem _, (mul_zero _).symm⟩
   neg_mem' := by rintro _ ⟨a, h, rfl⟩; exact ⟨_, neg_mem h, (mul_neg _ _).symm⟩
-abbrev paired_bounds_of_height_and_growth : SquareMatrix n ℚ →+* SquareMatrix n ℂ := (Rat.castHom ℂ).mapMatrix
+abbrev ratCastComplexMatrix : SquareMatrix n ℚ →+* SquareMatrix n ℂ := (Rat.castHom ℂ).mapMatrix
 abbrev intCastRatMatrix : SquareMatrix n ℤ →+* SquareMatrix n ℚ := (Int.castRingHom ℚ).mapMatrix
 def intGLToRatMatrix : IntGL n →* SquareMatrix n ℚ := (intCastRatMatrix (n := n)).toMonoidHom.comp (Units.coeHom _)
 section
@@ -135,33 +135,33 @@ theorem mulVec_mem_ideal_of_matrix_mem (h : ∀ i k, A i k ∈ placeDividesInt V
   sum_mem (t := .univ) (f := fun j => A i j * x j) fun j _ => mul_comm (x j) _ ▸ dvd_mulVec_apply (k j) (h i j)
 theorem mulVec_mem_of_entries_mem (h : ∀ i k, A i k ∈ V) (k : ∀ i, x i ∈ V) (i) : (A *ᵥ x) i ∈ V :=
   sum_mem (t := .univ) fun j _ => mul_mem (h i j) (k j)
-theorem intMatrix_entry_mem (A : SquareMatrix n ℤ) (i k) : paired_bounds_of_height_and_growth (intCastRatMatrix A) i k ∈ V := by simp
-theorem congr_sub_entry_mem_ideal {A B : SquareMatrix n ℤ} (c : sameValueAt N A B) (i k) : (paired_bounds_of_height_and_growth (intCastRatMatrix A) - paired_bounds_of_height_and_growth (intCastRatMatrix B)) i k ∈ placeDividesInt V N :=
+theorem intMatrix_entry_mem (A : SquareMatrix n ℤ) (i k) : ratCastComplexMatrix (intCastRatMatrix A) i k ∈ V := by simp
+theorem congr_sub_entry_mem_ideal {A B : SquareMatrix n ℤ} (c : sameValueAt N A B) (i k) : (ratCastComplexMatrix (intCastRatMatrix A) - ratCastComplexMatrix (intCastRatMatrix B)) i k ∈ placeDividesInt V N :=
   let ⟨w, e⟩ := c i k; ⟨w, intCast_mem V w, by simpa using congrArg (Int.cast : ℤ → ℂ) e⟩
 theorem monoidHom_map_inv_eq_inv {G : Type} [Group G] (f : G →* SquareMatrix n ℚ) (g : G) : f g⁻¹ = (f g)⁻¹ :=
   (inv_eq_right_inv (by rw [← map_mul, mul_inv_cancel, map_one])).symm
-theorem cast_mulVec (α : SquareMatrix n ℚ) (x : Vec2 n ℚ) : permutationTags (countable_algebraicClosure_rat (α *ᵥ x)) = paired_bounds_of_height_and_growth α *ᵥ permutationTags (countable_algebraicClosure_rat x) := funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, mulVec, dotProduct]
+theorem cast_mulVec (α : SquareMatrix n ℚ) (x : Vec2 n ℚ) : permutationTags (countable_algebraicClosure_rat (α *ᵥ x)) = ratCastComplexMatrix α *ᵥ permutationTags (countable_algebraicClosure_rat x) := funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, mulVec, dotProduct]
 end
 def IsInAdjointKernel (D : Datum2) (x : Vec2 D.n ℂ) : Prop := ∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0
-def PreservesIntegralCutOut (V : ValuationSubring ℂ) (β : SquareMatrix D.n ℚ) : Prop := ∀ x, (∀ i, x i ∈ V) → IsInAdjointKernel D x → ∀ i, (paired_bounds_of_height_and_growth β *ᵥ x) i ∈ V
+def PreservesIntegralCutOut (V : ValuationSubring ℂ) (β : SquareMatrix D.n ℚ) : Prop := ∀ x, (∀ i, x i ∈ V) → IsInAdjointKernel D x → ∀ i, (ratCastComplexMatrix β *ᵥ x) i ∈ V
 variable {x : Vec2 D.n ℂ}
-theorem isAdapted_iff_forall_mem : IsAdapted v D j α β ↔ ∀ x, (∀ i, x i ∈ v.V) → IsInAdjointKernel D x → ∀ i, (paired_bounds_of_height_and_growth α *ᵥ x - paired_bounds_of_height_and_growth β *ᵥ x) i ∈ placeDividesInt v.V (p ^ j : ℕ) := by
+theorem isAdapted_iff_forall_mem : IsAdapted v D j α β ↔ ∀ x, (∀ i, x i ∈ v.V) → IsInAdjointKernel D x → ∀ i, (ratCastComplexMatrix α *ᵥ x - ratCastComplexMatrix β *ᵥ x) i ∈ placeDividesInt v.V (p ^ j : ℕ) := by
   simp only [← sub_mulVec, ← map_sub, Nat.cast_pow]; rfl
-theorem adapted_one_iff : IsAdapted v D j α 1 ↔ ∀ x, (∀ i, x i ∈ v.V) → IsInAdjointKernel D x → ∀ i, (paired_bounds_of_height_and_growth α *ᵥ x - x) i ∈ placeDividesInt v.V (p ^ j : ℕ) := by
+theorem adapted_one_iff : IsAdapted v D j α 1 ↔ ∀ x, (∀ i, x i ∈ v.V) → IsInAdjointKernel D x → ∀ i, (ratCastComplexMatrix α *ᵥ x - x) i ∈ placeDividesInt v.V (p ^ j : ℕ) := by
   simp only [isAdapted_iff_forall_mem, map_one, one_mulVec]
 theorem adapted_of_congr {A B : SquareMatrix D.n ℤ} (c : sameValueAt (p ^ j) A B) : IsAdapted v D j (intCastRatMatrix A) (intCastRatMatrix B) :=
-  isAdapted_iff_forall_mem.2 fun x a _ => sub_mulVec (paired_bounds_of_height_and_growth (intCastRatMatrix A)) _ x ▸ mulVec_mem_ideal_of_matrix_mem (congr_sub_entry_mem_ideal c) a
-theorem preservesLie_complexify (h : L.harm D.L α) : L.harm D.L (paired_bounds_of_height_and_growth α) := fun y => by
-  have e : ∀ x, paired_bounds_of_height_and_growth (ad D.L ℚ x) = ad D.L ℂ (permutationTags (countable_algebraicClosure_rat x)) := fun x => Matrix.ext fun i j => by simp [ad, Matrix.sum_apply, permutationTags, countable_algebraicClosure_rat]
+  isAdapted_iff_forall_mem.2 fun x a _ => sub_mulVec (ratCastComplexMatrix (intCastRatMatrix A)) _ x ▸ mulVec_mem_ideal_of_matrix_mem (congr_sub_entry_mem_ideal c) a
+theorem preservesLie_complexify (h : L.harm D.L α) : L.harm D.L (ratCastComplexMatrix α) := fun y => by
+  have e : ∀ x, ratCastComplexMatrix (ad D.L ℚ x) = ad D.L ℂ (permutationTags (countable_algebraicClosure_rat x)) := fun x => Matrix.ext fun i j => by simp [ad, Matrix.sum_apply, permutationTags, countable_algebraicClosure_rat]
   rw [pi_eq_sum_univ' y, mulVec_sum, L.ad_sum, L.ad_sum, Finset.sum_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have := congrArg paired_bounds_of_height_and_growth (h (Pi.single i 1))
+  have := congrArg ratCastComplexMatrix (h (Pi.single i 1))
   rw [map_mul, map_mul, e, e, cast_mulVec, show permutationTags (countable_algebraicClosure_rat (Pi.single i 1)) = Pi.single i 1 from funext fun k => by
     by_cases c : k = i <;> simp [permutationTags, countable_algebraicClosure_rat, c]] at this
   rw [mulVec_smul, L.ad_smul, L.ad_smul, mul_smul_comm, smul_mul_assoc, this]
-theorem inv_mulVec (h : α * β = 1) (x : Vec2 D.n ℂ) : paired_bounds_of_height_and_growth α *ᵥ paired_bounds_of_height_and_growth β *ᵥ x = x := by rw [mulVec_mulVec, ← map_mul, h, map_one, one_mulVec]
-theorem cutOut_mulVec_of_height (h : IsBoundedIsogeny D D d α) (c : IsInAdjointKernel D x) : IsInAdjointKernel D (paired_bounds_of_height_and_growth α *ᵥ x) := fun y u => by
-  have t : paired_bounds_of_height_and_growth α⁻¹ *ᵥ permutationTags y = permutationTags (translateWitt α⁻¹ y) := funext fun i => by simp [translateWitt, permutationTags, mulVec, dotProduct]
+theorem inv_mulVec (h : α * β = 1) (x : Vec2 D.n ℂ) : ratCastComplexMatrix α *ᵥ ratCastComplexMatrix β *ᵥ x = x := by rw [mulVec_mulVec, ← map_mul, h, map_one, one_mulVec]
+theorem cutOut_mulVec_of_height (h : IsBoundedIsogeny D D d α) (c : IsInAdjointKernel D x) : IsInAdjointKernel D (ratCastComplexMatrix α *ᵥ x) := fun y u => by
+  have t : ratCastComplexMatrix α⁻¹ *ᵥ permutationTags y = permutationTags (translateWitt α⁻¹ y) := funext fun i => by simp [translateWitt, permutationTags, mulVec, dotProduct]
   rw [Datum2.complexAdjoint, ← inv_mulVec (admissible_mul_inv h) (permutationTags y), ← (preservesLie_complexify h.2.1.1).monoElt, t]
   exact (congrArg _ (c _ ((admissible_inv h).2.1.2 y u))).trans (mulVec_zero _)
 theorem cutOut_ratCast_iff {a : Vec2 D.n ℚ} : IsInAdjointKernel D (permutationTags (countable_algebraicClosure_rat a)) ↔ ∀ y ∈ D.X, LinearGroup.IsKilledByAd D y a := forall₂_congr fun y _ => by
@@ -175,9 +175,9 @@ theorem preservesIntegral_of_coprime_degree (h : IsBoundedIsogeny D D d α) (c :
 theorem isAdapted_conj (p0 : p ≠ 0) (h : IsBoundedIsogeny D D d β) (k : PreservesIntegralCutOut v.V β) (k' : PreservesIntegralCutOut v.V β⁻¹) (a : IsBoundedIsogeny D D N α) (o : IsAdapted v D j α 1) :
     IsAdapted v D j (β⁻¹ * α * β) 1 := adapted_one_iff.2 fun x m c i => by
   choose w hw e using adapted_one_iff.1 o _ (k x m c) (cutOut_mulVec_of_height h c)
-  replace e : paired_bounds_of_height_and_growth α *ᵥ paired_bounds_of_height_and_growth β *ᵥ x - paired_bounds_of_height_and_growth β *ᵥ x = ((p ^ j : ℕ) : ℂ) • w := funext e
+  replace e : ratCastComplexMatrix α *ᵥ ratCastComplexMatrix β *ᵥ x - ratCastComplexMatrix β *ᵥ x = ((p ^ j : ℕ) : ℂ) • w := funext e
   refine ⟨_, k' w hw (fun y u => (smul_eq_zero.1 ?_).resolve_left ((Nat.cast_ne_zero (R := ℂ)).2 (pow_ne_zero j p0))) i,
-    congrFun (g := ((p ^ j : ℕ) : ℂ) • paired_bounds_of_height_and_growth β⁻¹ *ᵥ w) ?_ i⟩
+    congrFun (g := ((p ^ j : ℕ) : ℂ) • ratCastComplexMatrix β⁻¹ *ᵥ w) ?_ i⟩
   · rw [← mulVec_smul, ← e, mulVec_sub, cutOut_mulVec_of_height a (cutOut_mulVec_of_height h c) y u, cutOut_mulVec_of_height h c y u, sub_zero]
   · rw [← mulVec_smul, ← e, mulVec_sub, inv_mulVec (admissible_inv_mul h), map_mul, map_mul, ← mulVec_mulVec, ← mulVec_mulVec]
 def adaptedCongruenceSubgroup (v : Place2 p) (D : Datum2) (M j : ℕ) : Subgroup (IntGL D.n) where
@@ -185,7 +185,7 @@ def adaptedCongruenceSubgroup (v : Place2 p) (D : Datum2) (M j : ℕ) : Subgroup
   mul_mem' {γ δ} a b := ⟨mul_mem a.1 b.1, adapted_one_iff.2 fun x m c i => by
     have := add_mem (mulVec_mem_ideal_of_vec_mem (intMatrix_entry_mem γ.1) (adapted_one_iff.1 b.2 x m c) i) (adapted_one_iff.1 a.2 x m c i)
     rw [mulVec_sub, mulVec_mulVec, ← map_mul] at this
-    exact (congrArg (· ∈ _) ((sub_add_sub_cancel _ _ _).trans (congrArg (fun t => (paired_bounds_of_height_and_growth t *ᵥ x - x) i) (intGLToRatMatrix.map_mul γ δ).symm))).mp this⟩
+    exact (congrArg (· ∈ _) ((sub_add_sub_cancel _ _ _).trans (congrArg (fun t => (ratCastComplexMatrix t *ᵥ x - x) i) (intGLToRatMatrix.map_mul γ δ).symm))).mp this⟩
   one_mem' := ⟨one_mem _, (map_one intCastRatMatrix) ▸ adapted_of_congr congr_refl2⟩
   inv_mem' {γ} a := ⟨inv_mem a.1, adapted_one_iff.2 fun x m c i => by
     have := neg_mem (mulVec_mem_ideal_of_vec_mem (intMatrix_entry_mem γ⁻¹.1) (adapted_one_iff.1 a.2 x m c) i)
@@ -210,8 +210,8 @@ theorem exists_preimage_of_mem_congruence (o : TorsionExponents T D) (h : γ ∈
 theorem separates2 (l : Enumerates2 v o M j A) (e : o.mat g = intGLToRatMatrix γ) : g ∈ A ↔ γ ∈ affineLineGrading v D M j :=
   (l g).trans ⟨fun ⟨_, a, b⟩ => mappedLift_injective (e.symm.trans b) ▸ a, fun a => ⟨γ, a, e⟩⟩
 theorem pr_smul_eq_action (e : o.mat g = intGLToRatMatrix γ) (x : T.X) : o.pr (g • x) = act2 γ (o.pr x) := by rw [o.eqv, e]; exact LatticeModel.K.mulVec_castInt_eq γ _
-theorem z_mem_invariants (m : T.termModel) (i : m.κ) : m.z i ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := (m.full _).2 (Algebra.subset_adjoin ⟨i, rfl⟩)
+theorem z_mem_invariants (m : T.termModel) (i : m.κ) : m.z i ∈ T.fixedPoints m.Γ := (m.full _).2 (Algebra.subset_adjoin ⟨i, rfl⟩)
 theorem rho_mul_apply (g g' : T.G) (f : T.R) : T.ρ (g * g') f = T.ρ g (T.ρ g' f) := by rw [map_mul]; rfl
-theorem sector_and_auxiliary_inputs (op : A ∈ T.Op) (le : A ≤ m.Γ) (h : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ρ g f = f) (x : T.X) : ∃ a ∈ A, g • x = a • x :=
+theorem sector_and_auxiliary_inputs (op : A ∈ T.Op) (le : A ≤ m.Γ) (h : ∀ f ∈ T.fixedPoints A, T.ρ g f = f) (x : T.X) : ∃ a ∈ A, g • x = a • x :=
   m.sep A op le x _ fun f r => (congrArg (T.ev (g • x)) (h f r).symm).trans (T.ev_smul_action g f x)
 end PureShimura2.Lattice3.GoodParams

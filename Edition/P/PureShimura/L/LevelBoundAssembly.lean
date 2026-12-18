@@ -18,7 +18,7 @@ open Siegel2.uniformHeightOrSubspace (Control IsShortProduct IsSpanQuotient IsAf
 
 theorem level_bound_of_sub_lemmas : QuadraticFieldExtensionBound := by
   classical
-  have pos : Siegel2.uniformHeightOrSubspace.GlobalPositivityFromOnePoint := Siegel2.uniformHeightOrSubspace.scaled_adjoint_product_nonneg Siegel2.uniformHeightOrSubspace.nonvanishing_short_word Siegel2.uniformHeightOrSubspace.exists_torsion_mul_eval_ne_zero
+  have pos : Siegel2.uniformHeightOrSubspace.GlobalPositivityFromOnePoint := Siegel2.uniformHeightOrSubspace.scaled_adjoint_product_nonneg Siegel2.uniformHeightOrSubspace.nonvanishing_short_word Siegel2.uniformHeightOrSubspace.common_nonvanishing_element
   intro n
   let p := Fin n × Fin n
   obtain ⟨c₀, hc₀⟩ := Siegel2.uniformHeightOrSubspace.blockMinGram p

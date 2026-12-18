@@ -1,7 +1,14 @@
 /- Reading edition
-Proves monotonicity and multiplicativity of weight-bounded polynomial spaces, Frobenius
-lift weights, relation memberships, and combines them to reduce an exact-weight evaluation
-into a relation ideal plus bounded-weight part.
+This module proves private lemmas about weight-bounded polynomial spaces. The weight
+spaces are monotone in the bound. Products of weight spaces land in the weight space
+for the sum of the bounds. Frobenius lifts of variables have weight at most one. Two
+explicit combinations lie in the relation space. The module then proves the
+exact-weight evaluation reduction, assuming a derivative vanishing-order loss lemma.
+It also assumes the prime does not divide the integer parameter, a determinant
+coefficient is nonzero, and the stated evaluation weight bound holds. The evaluation
+then lies in a supremum of two products. One product is the span of a Frobenius-lift
+power times a bounded-weight space. The other is the relation space times a
+bounded-weight space. The final weight bound is `relationMultiplierWeightBound`.
 -/
 
 module
@@ -74,7 +81,7 @@ variable (p : ℕ) [Fact p.Prime] {K : Type} [Field K] {ι : Type} {dep : ι →
 private theorem weight_at_most_one_mono {a b : ℝ} (h : a ≤ b) : weightAtMost p dep K 1 a ≤ weightAtMost p dep K 1 b :=
   fun _ hQ => mem_weightAtMost_iff.2 fun c hc => (mem_weightAtMost_iff.1 hQ c hc).trans h
 
-private theorem weight_at_most_mul_le7 (a b : ℝ) : weightAtMost p dep K 1 a * weightAtMost p dep K 1 b ≤ weightAtMost p dep K 1 (a + b) :=
+private theorem weight_at_most_mul_le (a b : ℝ) : weightAtMost p dep K 1 a * weightAtMost p dep K 1 b ≤ weightAtMost p dep K 1 (a + b) :=
   Submodule.mul_le.2 fun _ hx _ hy => mul_mem_weightAtMost hx hy
 
 private theorem span_mul_weight_sup_mono (v : CoordPolynomial K dep) (J : Submodule K (CoordPolynomial K dep)) {D D' : ℝ} (h : D ≤ D') :
@@ -87,7 +94,7 @@ private theorem frobenius_lift_X_eq_zeroth_coord_pow (m : ℕ) (l : ι) :
   rw [wittFrobeniusSubstitution, aeval_X, Nat.add_sub_cancel]
   congr 1
 
-private theorem frobenius_lift_X_mem_weight_at_most_one4 (m : ℕ) (l : ι) : wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) ∈ weightAtMost p _ K 1 1 := by
+private theorem frobenius_lift_X_mem_weight_at_most_one (m : ℕ) (l : ι) : wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) ∈ weightAtMost p _ K 1 1 := by
   rw [frobenius_lift_X_eq_zeroth_coord_pow, X_pow_eq_monomial, mem_weightAtMost_iff]
   intro a ha
   rw [Finset.mem_singleton.1 (support_monomial_subset ha), index_weight_single_pow_eq_one2]
@@ -219,11 +226,11 @@ private theorem pow_mul_mem_span_sup_of_mul_relation (J : Submodule K (CoordPoly
               J * (weightAtMost p dep K 1 (T * (1 + S)) * weightAtMost p dep K 1 D) := by rw [Submodule.sup_mul, mul_assoc]
         _ ≤ _ := by
           refine sup_le_sup (mul_le_mul' le_rfl (weight_at_most_one_mono p (by linarith))) (mul_le_mul' le_rfl ?_)
-          refine (weight_at_most_mul_le7 p _ _).trans (weight_at_most_one_mono p (by linarith))
+          refine (weight_at_most_mul_le p _ _).trans (weight_at_most_one_mono p (by linarith))
     · calc Submodule.span K {ψ' ^ T} * (J * weightAtMost p dep K 1 D) = J * (Submodule.span K {ψ' ^ T} * weightAtMost p dep K 1 D) := by
             rw [← mul_assoc, mul_comm (Submodule.span K {ψ' ^ T}) J, mul_assoc]
         _ ≤ J * weightAtMost p dep K 1 (T + D) := by
-            refine mul_le_mul' le_rfl ((mul_le_mul' ?_ le_rfl).trans (weight_at_most_mul_le7 p _ _))
+            refine mul_le_mul' le_rfl ((mul_le_mul' ?_ le_rfl).trans (weight_at_most_mul_le p _ _))
             rw [Submodule.span_le, Set.singleton_subset_iff]
             exact hPsiPowWeight
         _ ≤ _ := le_sup_of_le_right (mul_le_mul' le_rfl (weight_at_most_one_mono p (by nlinarith)))
@@ -259,20 +266,20 @@ private theorem prod_frobenius_lift_pow_mem_weight_at_most (i : Fin d) (s : Fins
   classical
   induction s using Finset.induction_on with
   | empty =>
-    simpa using (pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one4 p (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t)
+    simpa using (pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one p (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t)
       (VariableIndex2.energy, i)) 0 :)
   | insert g s hg ih =>
     rw [Finset.prod_insert hg, Finset.sum_insert hg]
-    have h := pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one4 p (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t)
+    have h := pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one p (K := PrimeCoordinates.PrimeFieldClosure p) (ι := VariableIndex2 N q d (rankBound2 N t) × Fin d) (wittLength N q t)
       (VariableIndex2.u g, i)) (controlExponent N q t g)
     rw [mul_one] at h
     exact mul_mem_weightAtMost h ih
 
-private theorem exact_weight_eval_mem_relation_mul_weight (hRelationLemma : DerivativeVanishingOrderLoss) (hM : ¬ (p : ℤ) ∣ M)
-    (hDetCoeff2 : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
+private theorem exact_weight_eval_mem_span_sup_relation_mul_weight (hRelationLemma : DerivativeVanishingOrderLoss) (hM : ¬ (p : ℤ) ∣ M)
+    (hDetCoeff : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1) (γ : ℝ) (hP : P ∈ exactWeight p _ _ 1 γ)
-    (hGammaNonneg9 : 0 ≤ γ) (hγ : γ ≤ totalSize N q d t u)
-    (hEvalVanish3 : ∀ f (e : Fin N → ℕ), e ≠ 0 → (∀ j, e j ≤ rankBound2 N t) →
+    (hGammaNonneg : 0 ≤ γ) (hγ : γ ≤ totalSize N q d t u)
+    (hEvalVanish : ∀ f (e : Fin N → ℕ), e ≠ 0 → (∀ j, e j ≤ rankBound2 N t) →
       ev (PrimeCoordinates.PrimeFieldClosure p) _ (weightedHomogenizedWittFamily p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t) N e)
           (ev (PrimeCoordinates.PrimeFieldClosure p) _ (matrixWittFamily p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t) N (inverseMappedMatrix p N q d σ B i f)) P) ∈
         firstCoordinateWeightAtLeast p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t) N ((exponentScale N q t * ((∑ j, e j : ℕ) - 1 : ℝ) - logOffset2 N q) * relationDegree N q d t +
@@ -289,12 +296,12 @@ private theorem exact_weight_eval_mem_relation_mul_weight (hRelationLemma : Deri
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
   have hr0 : (0 : ℝ) ≤ (rankBound2 N t : ℝ) + 1 := by positivity
   have hr1 : (0 : ℝ) ≤ (rankBound2 N t : ℝ) := Nat.cast_nonneg _
-  have hWeightMem7 : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 hP b hb).le
+  have hWeightMem : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 hP b hb).le
   have hPx : ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittRowCombination p N q d t (wittLength N q t + 1) i a) P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := by
     have h := ev_mem_weight_at_most_scale (fun _ : Fin N => wittLength N q t + 1)
       (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
       (wittRowCombination p N q d t (wittLength N q t + 1) i a) zero_le_one
-      (fun j l hl => by simpa using wittRowCombination_coeff_mem p N q d t i a j hl) hWeightMem7
+      (fun j l hl => by simpa using wittRowCombination_coeff_mem p N q d t i a j hl) hWeightMem
     simpa using h
   by_cases hG : controlExponent N q t g = 0
   · rw [hG, zero_mul, pow_zero]
@@ -325,7 +332,7 @@ private theorem exact_weight_eval_mem_relation_mul_weight (hRelationLemma : Deri
     ring
   have hx : ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittRowCombination p N q d t (wittLength N q t + 1) i a) P =
       ev (PrimeCoordinates.PrimeFieldClosure p) _ (multiIndexInverseTwistFamily p N q d t σ B M i g a + evaluatedMultiIndexCorrection p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a) P :=
-    DFunLike.congr_fun (ev_eq_of_truncate_eq fun j => truncate_rowCombination_decomposition p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hM hDetCoeff2 i g a j) P
+    DFunLike.congr_fun (ev_eq_of_truncate_eq fun j => truncate_rowCombination_decomposition p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hM hDetCoeff i g a j) P
   have hsplit := ev_sub_low_weight_sum_mem_relation_mul (k := totalSize N q d t u) P hP hγ hr0
     (multiIndexInverseTwistFamily p N q d t σ B M i g a) (evaluatedMultiIndexCorrection p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a)
     (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1)) (multiIndexRelationCombination p N q d t σ B M i g a)
@@ -341,7 +348,7 @@ private theorem exact_weight_eval_mem_relation_mul_weight (hRelationLemma : Deri
   have hI1 : indexWeight p 1 I < 1 := (Finset.mem_filter.1 hI).2
   have hI0 : 0 ≤ indexWeight p 1 I := indexWeight_nonneg (fun _ => zero_le_one) I
   have hEvalEstimate := hRelationLemma p (PrimeCoordinates.PrimeFieldClosure p) N (rankBound2 N t) (wittLength N q t) 1 (inverseMappedMatrix p N q d σ B i g.1) e P _
-    (inverseMappedMatrix_det_coeff_ne_zero (p := p) (N := N) (q := q) (d := d) σ B hDetCoeff2 i g.1) hELeKappa (hEvalVanish3 g.1 e he0 hELeKappa) I
+    (inverseMappedMatrix_det_coeff_ne_zero (p := p) (N := N) (q := q) (d := d) σ B hDetCoeff i g.1) hELeKappa (hEvalVanish g.1 e he0 hELeKappa) I
     (by exact_mod_cast hI1.le)
   have hEvalE : ev (PrimeCoordinates.PrimeFieldClosure p) _ (weightedHomogenizedWittFamily p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t) N e)
       (ev (PrimeCoordinates.PrimeFieldClosure p) _ (matrixWittFamily p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t) N (inverseMappedMatrix p N q d σ B i g.1))
@@ -385,14 +392,14 @@ end type
 section top
 
 theorem exact_weight_evaluation_reduction : DerivativeLossRelationMembership := by
-  intro hRelationLemma N q d t u hN hd p _ hkp R _ σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hM hDetCoeff2 i a P γ hP hγ hEvalVanish3
+  intro hRelationLemma N q d t u hN hd p _ hkp R _ σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hM hDetCoeff i a P γ hP hγ hEvalVanish
   classical
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
   by_cases hP0 : P = 0
   · rw [hP0, energyWeightedEvaluation2, map_zero, mul_zero]
     exact zero_mem _
-  have hGammaNonneg9 : 0 ≤ γ := by
+  have hGammaNonneg : 0 ≤ γ := by
     obtain ⟨b, hb⟩ := MvPolynomial.ne_zero_iff.1 hP0
     rw [← mem_exactWeight_iff.1 hP b (mem_support_iff.2 hb)]
     exact indexWeight_nonneg (fun _ => zero_le_one) b
@@ -402,11 +409,11 @@ theorem exact_weight_evaluation_reduction : DerivativeLossRelationMembership := 
     (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1)) with hIndexJ
   set D : ℝ := ((rankBound2 N t : ℝ) + 1) * (γ + 1) with hD
   have hPx : ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittRowCombination p N q d t (wittLength N q t + 1) i a) P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D := by
-    have hWeightMem7 : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 hP b hb).le
+    have hWeightMem : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 hP b hb).le
     have h := ev_mem_weight_at_most_scale (fun _ : Fin N => wittLength N q t + 1)
       (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
       (wittRowCombination p N q d t (wittLength N q t + 1) i a) zero_le_one
-      (fun j l hl => by simpa using wittRowCombination_coeff_mem p N q d t i a j hl) hWeightMem7
+      (fun j l hl => by simpa using wittRowCombination_coeff_mem p N q d t i a j hl) hWeightMem
     refine weight_at_most_one_mono p ?_ h
     nlinarith
   have hc : ((M : PrimeCoordinates.PrimeFieldClosure p) ^ maxExponent2 N q t) ≠ 0 :=
@@ -414,9 +421,9 @@ theorem exact_weight_evaluation_reduction : DerivativeLossRelationMembership := 
   have h4 := pow_mem_weightAtMost_sup_of_relation p J
     (fun g => wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.u g, i)))
     (fun g => wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.A g, i)))
-    (controlExponent N q t) (relationDegree N q d t) _ hc (fun g => frobenius_lift_X_mem_weight_at_most_one4 p _ _) (fun g => frobenius_lift_X_mem_weight_at_most_one4 p _ _)
+    (controlExponent N q t) (relationDegree N q d t) _ hc (fun g => frobenius_lift_X_mem_weight_at_most_one p _ _) (fun g => frobenius_lift_X_mem_weight_at_most_one p _ _)
     (sum_lift_mul_erased_prod_sub_mem_relations p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i) hPx
-    (fun g => exact_weight_eval_mem_relation_mul_weight p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hRelationLemma hM hDetCoeff2 i a P γ hP hGammaNonneg9 hGammaLe hEvalVanish3 g)
+    (fun g => exact_weight_eval_mem_span_sup_relation_mul_weight p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hRelationLemma hM hDetCoeff i a P γ hP hGammaNonneg hGammaLe hEvalVanish g)
   rw [Nat.cast_sum] at h4
   have hS0 : (0 : ℝ) ≤ ∑ g : ControlIndex N q (rankBound2 N t), (controlExponent N q t g : ℝ) :=
     Finset.sum_nonneg fun g _ => Nat.cast_nonneg _
@@ -424,7 +431,7 @@ theorem exact_weight_evaluation_reduction : DerivativeLossRelationMembership := 
       (1 + ∑ g : ControlIndex N q (rankBound2 N t), (controlExponent N q t g : ℝ)) := by
     have hD0 : 0 ≤ D := mul_nonneg (by linarith) (by linarith)
     exact add_nonneg hD0 (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (by linarith))
-  have h5 := pow_mul_mem_span_sup_of_mul_relation p J (relationDegree N q d t) hS0 hDegreeSumNonneg (frobenius_lift_X_mem_weight_at_most_one4 p _ _) (frobenius_lift_X_mem_weight_at_most_one4 p _ _)
+  have h5 := pow_mul_mem_span_sup_of_mul_relation p J (relationDegree N q d t) hS0 hDegreeSumNonneg (frobenius_lift_X_mem_weight_at_most_one p _ _) (frobenius_lift_X_mem_weight_at_most_one p _ _)
     (prod_frobenius_lift_pow_mem_weight_at_most p N q d t i Finset.univ) (square_interp_sub_energy_prod_mem_relations p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i) h4
   rw [Submodule.sup_mul]
   refine span_mul_weight_sup_mono p _ _ ?_ h5

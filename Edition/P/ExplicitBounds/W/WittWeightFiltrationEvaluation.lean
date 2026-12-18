@@ -1,7 +1,16 @@
 /- Reading edition
-Proves membership lemmas for weight-bounded and exact-weight polynomial subspaces in Witt
-coordinates, including products and monomials, and shows evaluation at suitably weighted
-Witt families scales weights, with a first-order remainder estimate.
+Proves membership lemmas for the weight-bounded subspace `weightAtMost` and the
+exact-weight subspace `exactWeight` in Witt coordinates:
+`indexWeight_eq_sum_coordWeight` writes the index weight as a sum of coordinate
+weights, `prod_pow_mem` and `prod_pow_mem_exactWeight` close both subspaces
+under products of powers, `mem_weightAtMost_of_exact` embeds exact weight into
+weight-at-most, and `eq_zero_of_exactWeight_neg` kills negative exact weight.
+Evaluation at a Witt family whose coefficients are weighted by a factor `c`
+scales weights by `c`: `ev_mem_weightAtMost_of_scaled` for `weightAtMost`
+(assuming `0 ≤ c`) and `ev_mem_exactWeight_of_scaled` for `exactWeight`. The
+final theorem, `ev_add_sub_linear_mem_relation`, subtracts the Taylor terms of
+index weight below `1` from the evaluation at a perturbed family and shows the
+remainder lies in `relationSpace p K n k r * weightAtMost p _ K 1 (c * γ)`.
 -/
 
 import P.Arithmetic.A.ArithmeticConstraintAndVanishingData
@@ -24,7 +33,7 @@ private theorem indexWeight_eq_sum_coordWeight (a : WittMultiIndex dep) :
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [nsmul_eq_mul, Pi.one_apply, one_mul]
 
-private theorem one_mem2 : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K 1 0 := by
+private theorem one_mem_weightAtMost_zero : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K 1 0 := by
   simpa using pow_mem_weight_le (Submodule.zero_mem (weightAtMost p dep K 1 0)) 0
 
 private theorem one_mem_exactWeight_zero : (1 : CoordPolynomial K dep) ∈ exactWeight p dep K 1 0 := by
@@ -35,7 +44,7 @@ private theorem prod_pow_mem {σ : Type} (s : Finset σ) (f : σ → CoordPolyno
     ∏ v ∈ s, f v ^ e v ∈ weightAtMost p dep K 1 (∑ v ∈ s, e v * β v) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using one_mem2
+  | empty => simpa using one_mem_weightAtMost_zero
   | insert v s hWitness ih =>
     rw [Finset.prod_insert hWitness, Finset.sum_insert hWitness]
     exact mul_mem_weightAtMost (pow_mem_weight_le (h v (Finset.mem_insert_self v s)) (e v))
@@ -109,17 +118,17 @@ section taylor
 variable {K : Type} [Field K] {ι κ : Type} {N n k : ℕ}
 
 theorem ev_add_sub_linear_mem_relation (Q : CoordPolynomial K fun _ : Fin N => n) {γ c : ℝ} (hQ : Q ∈ exactWeight p _ K 1 γ)
-    (hγ : γ ≤ k) (hc : 0 ≤ c) (evalFamily2 ε : CoordinateFamily p (Fin N) (CoordPolynomial K fun _ : ι => n))
+    (hγ : γ ≤ k) (hc : 0 ≤ c) (evalFamily ε : CoordinateFamily p (Fin N) (CoordPolynomial K fun _ : ι => n))
     (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)) (E : CoordinateFamily p (Fin N) (CoordPolynomial K fun _ : κ => n))
-    (hCoeffWeightBound : ∀ j, ∀ l < n, (evalFamily2 j).coeff l ∈ weightAtMost p _ K 1 (c * ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ n)))
+    (hCoeffWeightBound : ∀ j, ∀ l < n, (evalFamily j).coeff l ∈ weightAtMost p _ K 1 (c * ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ n)))
     (hE : ∀ j, ∀ l < n, (E j).coeff l ∈ exactWeight p _ K 1 ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ n))
     (hε : ∀ j,
       WittVector.truncate n (ε j) = WittVector.truncate n (CoordinateFamily.map (ev K _ r).toRingHom E j)) :
-    ev K _ (evalFamily2 + ε) Q - ∑ I ∈ (wittAdditionPullback p _ K Q).support with indexWeight p 1 I < 1,
-        ev K _ evalFamily2 (D p K I Q) * ev K _ ε (monomial I 1) ∈
+    ev K _ (evalFamily + ε) Q - ∑ I ∈ (wittAdditionPullback p _ K Q).support with indexWeight p 1 I < 1,
+        ev K _ evalFamily (D p K I Q) * ev K _ ε (monomial I 1) ∈
       relationSpace p K n k r * weightAtMost p _ K 1 (c * γ) := by
   classical
-  rw [AuxiliaryTheory.CoordinateModels.WittPolynomials.ev_add_taylor evalFamily2 ε Q subset_rfl,
+  rw [AuxiliaryTheory.CoordinateModels.WittPolynomials.ev_add_taylor evalFamily ε Q subset_rfl,
     ← Finset.sum_filter_add_sum_filter_not _ (fun I => indexWeight p 1 I < 1), add_sub_cancel_left]
   refine Submodule.sum_mem _ fun I hI => ?_
   rw [Finset.mem_filter, not_lt] at hI
@@ -132,13 +141,13 @@ theorem ev_add_sub_linear_mem_relation (Q : CoordPolynomial K fun _ : Fin N => n
       have h := ev_mem_exactWeight_of_scaled (fun _ : Fin N => n) (fun _ : κ => n) E (c := 1)
         (fun j l hl => by rw [one_mul]; exact hE j l hl) (monomial_mem_exactWeight2 I)
       rwa [one_mul] at h
-    rw [mul_comm (ev K (fun _ : Fin N => n) evalFamily2 (D p K I Q))]
+    rw [mul_comm (ev K (fun _ : Fin N => n) evalFamily (D p K I Q))]
     refine Submodule.mul_mem_mul ?_ ?_
     · rw [hEvalMonomialComp]
       refine Submodule.mem_map_of_mem (f := (ev K (fun _ : κ => n) r).toLinearMap) ⟨?_, ?_⟩
-      · exact mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).symm ▸ hI.2
+      · exact mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).symm ▸ hI.2
       · exact mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).trans_le (hWeightLeGamma.trans hγ)
-    · refine mem_mono ?_ (ev_mem_weightAtMost_of_scaled (fun _ : Fin N => n) (fun _ : ι => n) evalFamily2 hc hCoeffWeightBound
+    · refine mem_mono ?_ (ev_mem_weightAtMost_of_scaled (fun _ : Fin N => n) (fun _ : ι => n) evalFamily hc hCoeffWeightBound
         (mem_weightAtMost_of_exact hD))
       exact mul_le_mul_of_nonneg_left
         (sub_le_self _ (indexWeight_nonneg (ω := 1) (fun _ => zero_le_one) I)) hc

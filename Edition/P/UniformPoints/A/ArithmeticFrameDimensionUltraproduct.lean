@@ -12,11 +12,11 @@ open MvPolynomial DerivationHeights.Frame2.J
 
 namespace UniformPoints2.ArithmeticFrameBounds
 
-theorem up (irreducible_ideal_facts_proof : UniformPoints2.irreducibleIdealFacts) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.DimensionUltraproduct := by
+theorem up (irreducible_ideal_facts_proof : UniformPoints2.irreducibleIdealFacts) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.DimensionUltraproduct := by
   rintro k F L _ _ _ _ _ _ _ _ K _ _ j cl ⟨hj, hTotalDegLe⟩ σ _ _ u m f ⟨η, q, χ, A, B, i, D, top, coordForm, ir, e1, e2, hDualPairing, hAlgProjection, hCentralizer, hTwistedBlockNe⟩
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
   have top' := ValuationEvaluationLemmas.top (F := F) j η top hj
-  obtain ⟨D', hDerivSpec, -⟩ := (left_supplement_of_base F L (IntermediateField.fg_def.2 ⟨_, Set.finite_range (j ∘ η), top'⟩) σ (j ∘ η ∘ some)
+  obtain ⟨D', hDerivSpec, -⟩ := (hDualDerivations F L (IntermediateField.fg_def.2 ⟨_, Set.finite_range (j ∘ η), top'⟩) σ (j ∘ η ∘ some)
     (UniformBounds2.ValuationDescent2.vertexProduct hj hTotalDegLe coordForm.tb)).1
   have J : map_log_jacobian_det D' (j ∘ u) = j (map_log_jacobian_det D u) := by
     rw [map_log_jacobian_det, map_log_jacobian_det, AlgHom.map_det]

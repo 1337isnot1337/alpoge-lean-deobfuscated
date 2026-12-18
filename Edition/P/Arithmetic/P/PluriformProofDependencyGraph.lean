@@ -77,7 +77,7 @@ structure Inputs : Prop where
   heightLeftTail : PluriFormAlgebraicityAndLocalBounds
   differentials : DifferentialBasisAndEvaluation
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PluriformReductionSteps : Prop where
   trdeg : ModelHasFiniteTrdeg
   centre : ExistsClosedPointLocalRingSubset
   discrete : ModelDivisorHasUniformizerAndConstants
@@ -137,7 +137,7 @@ theorem empty_system_integral_points_eq {L K F : Type} [Field L] [Field K] [Alge
 theorem number_field_top_fg (F : Type) [Field F] [NumberField F] : (⊤ : IntermediateField ℚ F).FG :=
   IntermediateField.fg_of_noetherian ⊤
 
-theorem conclusions_of_inputs_and_proofs (i : Inputs) (s : AuxiliaryParameterEstimates) : NumberFieldDensityObstruction ∧ BoundedFormsImageNonDense ∧ WeightedDensityObstruction ∧ WeightedImageFiniteness ∧
+theorem conclusions_of_inputs_and_proofs (i : Inputs) (s : PluriformReductionSteps) : NumberFieldDensityObstruction ∧ BoundedFormsImageNonDense ∧ WeightedDensityObstruction ∧ WeightedImageFiniteness ∧
     ProjectiveHeightBound2 ∧ WeightedFormCriterion ∧ BoundedFormCriterion ∧ DenseWeightedExample ∧ SexticTranscendentalCriterion ∧ LocalGlobalCriteriaAgree := by
   have trdeg : ModelHasFiniteTrdeg := s.trdeg
   have centre : ExistsClosedPointLocalRingSubset := s.centre

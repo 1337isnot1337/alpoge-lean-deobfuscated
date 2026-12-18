@@ -12,7 +12,7 @@ namespace Siegel4.ThetaZerosAsModularZeros
 open Matrix Complex Siegel2
 variable {g : ℕ}
 
-def encoding_of_combined_input (τ : CoordinateFamily g) : ℝ := 1 + ((hcLe2 τ)ᵀ * hcLe2 τ).trace
+def growthWeight (τ : CoordinateFamily g) : ℝ := 1 + ((hcLe2 τ)ᵀ * hcLe2 τ).trace
 lemma one_le_trace_and_entry_le {n : Type} [Fintype n] (Y : Matrix n n ℝ) : 1 ≤ 1 + (Yᵀ * Y).trace ∧ ∀ i j, |Y i j| ≤ 1 + (Yᵀ * Y).trace := by
   have e : (Yᵀ * Y).trace = ∑ j, ∑ i, Y i j * Y i j := rfl
   have p : ∀ j, 0 ≤ ∑ i, Y i j * Y i j := fun j => Finset.sum_nonneg fun i _ => mul_self_nonneg _
@@ -75,8 +75,8 @@ lemma entry_and_posDef_bounds_of_siegel {x y : Matrix (Fin g) (Fin g) ℝ} (hxSy
     refine le_of_mul_le_mul_left ?_ K0
     nlinarith [mul_le_mul_of_nonneg_right K1 c]
 
-def HasPolynomialGrowth6 (F : CoordinateFamily g → ℝ) : Prop := ∃ (C : ℝ) (n : ℕ), 0 ≤ C ∧ ∀ τ ∈ siegelProof g, |F τ| ≤ C * encoding_of_combined_input τ ^ n
-lemma one_le_heightWeight (τ : CoordinateFamily g) : 1 ≤ encoding_of_combined_input τ := (one_le_trace_and_entry_le _).1
+def HasPolynomialGrowth6 (F : CoordinateFamily g → ℝ) : Prop := ∃ (C : ℝ) (n : ℕ), 0 ≤ C ∧ ∀ τ ∈ siegelProof g, |F τ| ≤ C * growthWeight τ ^ n
+lemma one_le_heightWeight (τ : CoordinateFamily g) : 1 ≤ growthWeight τ := (one_le_trace_and_entry_le _).1
 lemma HasPolynomialGrowth6.mul {F F' : CoordinateFamily g → ℝ} (h : HasPolynomialGrowth6 F) (h' : HasPolynomialGrowth6 F') : HasPolynomialGrowth6 fun τ => F τ * F' τ := by
   obtain ⟨C, n, c, h⟩ := h
   obtain ⟨C', n', c', h'⟩ := h'
@@ -87,8 +87,8 @@ lemma HasPolynomialGrowth6.pow {F : CoordinateFamily g → ℝ} (h : HasPolynomi
   induction k with
   | zero => exact ⟨1, 0, zero_le_one, fun τ _ => by simp⟩
   | succ k ih => simpa only [pow_succ] using ih.mul h
-lemma budget {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) : (∀ i j, |(τ.map im) i j| ≤ encoding_of_combined_input τ ∧ |(τ.map re) i j| ≤ g * (encoding_of_combined_input τ * encoding_of_combined_input τ)) ∧
-    ∀ m : Fin g → ℝ, m ⬝ᵥ m ≤ (g + 1) * (encoding_of_combined_input τ * encoding_of_combined_input τ) * (m ⬝ᵥ τ.map im *ᵥ m) :=
+lemma budget {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) : (∀ i j, |(τ.map im) i j| ≤ growthWeight τ ∧ |(τ.map re) i j| ≤ g * (growthWeight τ * growthWeight τ)) ∧
+    ∀ m : Fin g → ℝ, m ⬝ᵥ m ≤ (g + 1) * (growthWeight τ * growthWeight τ) * (m ⬝ᵥ τ.map im *ᵥ m) :=
   entry_and_posDef_bounds_of_siegel (h.1.map _) (h.1.map _) h.2 (one_le_heightWeight τ) (fun i j => (one_le_trace_and_entry_le (hcLe2 τ)).2 (.inl i) (.inl j))
     (fun i j => (abs_neg _).symm.trans_le ((one_le_trace_and_entry_le (hcLe2 τ)).2 (.inl i) (.inr j)))
     fun i j => (one_le_trace_and_entry_le (hcLe2 τ)).2 (.inr i) (.inl j)
@@ -101,8 +101,8 @@ lemma polyBounded_norm_theta (hSum8 : AnalyticUniformization.hLambdaBounds) (m0 
   have e := (hSum8 g).1 τ m
   have t := one_le_heightWeight τ
   have hStepAux5 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
-  have t2 : encoding_of_combined_input τ ≤ encoding_of_combined_input τ * encoding_of_combined_input τ := by nlinarith
-  have := h (AnalyticUniformization.projective_chart_result_of_embedding τ) (by change AnalyticUniformization.sym (AnalyticUniformization.projective_chart_result_of_embedding τ) ∈ siegelProof g; rwa [e]) ((g + 1) * (encoding_of_combined_input τ * encoding_of_combined_input τ)) (by nlinarith)
+  have t2 : growthWeight τ ≤ growthWeight τ * growthWeight τ := by nlinarith
+  have := h (AnalyticUniformization.upperTriangularCoords τ) (by change AnalyticUniformization.sym (AnalyticUniformization.upperTriangularCoords τ) ∈ siegelProof g; rwa [e]) ((g + 1) * (growthWeight τ * growthWeight τ)) (by nlinarith)
     ⟨fun p => by
       obtain ⟨a, b⟩ := (budget m).1 p.1.1 p.1.2
       refine (norm_le_abs_re_add_abs_im _).trans ((add_le_add b (a.trans t2)).trans (le_of_eq (by ring))),
@@ -112,7 +112,7 @@ lemma polyBounded_norm_theta (hSum8 : AnalyticUniformization.hLambdaBounds) (m0 
   rw [abs_norm, mul_assoc, pow_mul, ← mul_pow, sq]
   exact this.trans (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity))
 lemma polyBounded_norm_eval_theta (hSum8 : AnalyticUniformization.hLambdaBounds) (m0 : AnalyticUniformization.ThetaModerateGrowth) (M : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ) :
-    HasPolynomialGrowth6 fun τ => ‖MvPolynomial.eval (bound_of_combined_polynomial_families M τ) P‖ := by
+    HasPolynomialGrowth6 fun τ => ‖MvPolynomial.eval (thetaConstantAtLevel M τ) P‖ := by
   induction P using MvPolynomial.induction_on with
   | C a => exact ⟨‖a‖, 0, norm_nonneg _, fun τ _ => by simp⟩
   | add p q hp hq =>
@@ -185,7 +185,7 @@ theorem thetaZerosAsModularZeros_proved (ac : BoundedThetaActionMatrices) (l1 : 
     exact ⟨_, hp, fun τ h => (p.2 τ h).1⟩
   · rintro _ ⟨k, P, hP, -, rfl⟩
     have F := st k P hP
-    refine ⟨fun τ => (MvPolynomial.eval (bound_of_combined_polynomial_families M τ) P ^ (2 * e)) ^ w, ⟨e * k, (F.1.mono fun τ h => h.1).pow w, ?_, ?_⟩,
+    refine ⟨fun τ => (MvPolynomial.eval (thetaConstantAtLevel M τ) P ^ (2 * e)) ^ w, ⟨e * k, (F.1.mono fun τ h => h.1).pow w, ?_, ?_⟩,
       fun τ _ => ?_⟩
     · rintro _ ⟨p, hp, rfl⟩ τ h
       have i := F.2 _ hp τ h.1

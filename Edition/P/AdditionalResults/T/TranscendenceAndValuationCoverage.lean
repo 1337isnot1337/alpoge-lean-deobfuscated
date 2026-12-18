@@ -253,7 +253,7 @@ theorem exists_residually_independent_spanning_set {y : ι → Ω} {n : ℕ} (hn
   have hSum := (add_le_add hCard le_rfl).trans hTrdeg
   norm_cast at hSum
   omega
-theorem normalize_with_positions [Infinite k] [Finite ι] (y : ι → Ω) (n : ℕ) (hn : Algebra.trdeg k (adjoin E (Set.range y)) ≤ (n + 1 : ℕ)) :
+theorem exists_finite_set_valuation_expChar_pow_eq_base [Infinite k] [Finite ι] (y : ι → Ω) (n : ℕ) (hn : Algebra.trdeg k (adjoin E (Set.range y)) ≤ (n + 1 : ℕ)) :
     ∃ s : Set E, s.Finite ∧ 0 ∉ s ∧ ∀ (O : ValuationSubring Ω) (I : Ideal (MvPolynomial ι k)), IsValuationCenter O y I →
       (n : Cardinal) ≤ Algebra.trdeg k (MvPolynomial ι k ⧸ I) → (∀ a ∈ s, O.valuation (algebraMap E Ω a) = 1) →
       ∀ a₀ : E, a₀ ≠ 0 → O.valuation (algebraMap E Ω a₀) ≠ 1 → ∀ a ∈ adjoin E (Set.range y),

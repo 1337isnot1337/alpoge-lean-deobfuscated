@@ -1,6 +1,6 @@
 /- Reading edition
-Develops localization criteria using coordinate encodings and recovery maps, then applies
-them to products and finite stacks of compatibility matrix blocks.
+Uses encodings, recovery maps and zero-label indices to establish local compatibility
+of matrix blocks with block products, their tag extensions and block stacks.
 -/
 
 module
@@ -12,19 +12,19 @@ public import P.Auxiliary.P.PairingProductFactorization
 open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.ControlledTensorSubstitution
-open Compatibility
-variable {A B ι : Type} [Fintype ι] {c : ι → Compatibility A} {e : Compatibility (ι × A)}
+open WeightedTensorFamily
+variable {A B ι : Type} [Fintype ι] {c : ι → WeightedTensorFamily A} {e : WeightedTensorFamily (ι × A)}
 
 theorem loc_matrixBlock_of_encoding (n : ∀ i, (∀ l, (c i).X l) → ∀ l, e.X l)
-    (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (c ω.1).T ω.2 y) (hw : ∀ i y, e.UpperStack (n i y) ≤ (c i).UpperStack y)
+    (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (c ω.1).T ω.2 y) (hw : ∀ i y, e.totalWeight (n i y) ≤ (c i).totalWeight y)
     (g : (Σ i, (c i).L) → e.L) (hd : ∀ q, e.d (g q) = (c q.1).d q.2) (r : ∀ q, (c q.1).X q.2 → e.X (g q))
-    (hr : ∀ i y l, n i y (g ⟨i, l⟩) = r ⟨i, l⟩ (y l)) (shiftedVertexProduct : ∀ l, ι → e.X l)
-    (hbl : ∀ l, e.d l = 0 ∨ ∀ i j, shiftedVertexProduct l i = shiftedVertexProduct l j) (hn : ∀ i y l, (∀ l',
-        g ⟨i, l'⟩ ≠ l) → n i y l = shiftedVertexProduct l i) :
+    (hr : ∀ i y l, n i y (g ⟨i, l⟩) = r ⟨i, l⟩ (y l)) (defaultVal : ∀ l, ι → e.X l)
+    (hbl : ∀ l, e.d l = 0 ∨ ∀ i j, defaultVal l i = defaultVal l j) (hn : ∀ i y l, (∀ l',
+        g ⟨i, l'⟩ ≠ l) → n i y l = defaultVal l i) :
     e.Loc (matrixBlock c) := by
   refine Loc.of_matrix_block_relations n hT hw (J := (Σ i, (c i).L) ⊕ e.L) (Sum.elim (fun q => e.d (g q)) e.d)
     (Sum.elim (fun q x x' => ∀ v, x' (some q) = some v → x (g q) = r q v)
-      fun l x x' => (∀ q, g q = l → x' (some q) = none) → x l = shiftedVertexProduct l (x' none)) ?_
+      fun l x x' => (∀ q, g q = l → x' (some q) = none) → x l = defaultVal l (x' none)) ?_
     fun i y x => ⟨fun h => funext fun l => ?_, ?_⟩
   · rintro (q | l) x₁ x₂ x₁' x₂' h h'
     · exact congrArg₂ (fun (a : e.X (g q)) (o : Option _) => ∀ v, o = some v → a = r q v) (h (g q) rfl)
@@ -32,7 +32,7 @@ theorem loc_matrixBlock_of_encoding (n : ∀ i, (∀ l, (c i).X l) → ∀ l, e.
     · refine congrArg₂ (· → ·) (forall_congr fun q => propext (imp_congr_right fun hq => ?_))
         (congrArg₂ (· = ·) (h l rfl) ?_)
       · rw [h' (some q) ((hd q).symm.trans (congrArg e.d hq))]
-      · exact (hbl l).elim (fun h0 => congrArg (shiftedVertexProduct l) (h' none h0.symm)) fun hb => hb _ _
+      · exact (hbl l).elim (fun h0 => congrArg (defaultVal l) (h' none h0.symm)) fun hb => hb _ _
   · by_cases hl : ∃ l', g ⟨i, l'⟩ = l
     · obtain ⟨l', rfl⟩ := hl
       exact (h (.inl ⟨i, l'⟩) _ (copy_index_same y l')).trans (hr i y l').symm
@@ -50,7 +50,7 @@ theorem loc_matrixBlock_of_encoding (n : ∀ i, (∀ l, (c i).X l) → ∀ l, e.
       exact hn i y l fun l' hl => by cases (copy_index_same y l').symm.trans (h ⟨i, l'⟩ hl)
 
 theorem matrixBlock_loc_of_recovery (n : ∀ i, (∀ l, (c i).X l) → ∀ l, e.X l)
-    (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (c ω.1).T ω.2 y) (hw : ∀ i y, (c i).UpperStack y ≤ e.UpperStack (n i y))
+    (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (c ω.1).T ω.2 y) (hw : ∀ i y, (c i).totalWeight y ≤ e.totalWeight (n i y))
     (φ : (∀ l, e.X l) → ∀ o, (matrixBlock c).X o)
     (hφ : ∀ o x x', (∀ l, e.d l = (matrixBlock c).d o → x l = x' l) → φ x o = φ x' o)
     (hn : ∀ i y, φ (n i y) = copyIndex c i y) : (matrixBlock c).Loc e := by
@@ -59,16 +59,16 @@ theorem matrixBlock_loc_of_recovery (n : ∀ i, (∀ l, (c i).X l) → ∀ l, e.
     (fun ω x => by simp only [hn, matrix_block_tensor_expansion]) fun ω x y _ h => ?_
   · simp only [hφ o x x' h', h o rfl]
   · obtain rfl := (rat_indicator_ne_zero_iff.1 h).trans (hn _ _)
-    exact (upper_stack_copy_index y).trans_le (hw _ y)
+    exact (totalWeight_copyIndex y).trans_le (hw _ y)
 
 theorem matrixBlock_loc_step_of_decoding (n : ∀ i, (∀ l, (c i).X l) → ∀ l, e.X l)
-    (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (c ω.1).T ω.2 y) (hw : ∀ i y, (c i).UpperStack y ≤ e.UpperStack (n i y))
+    (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (c ω.1).T ω.2 y) (hw : ∀ i y, (c i).totalWeight y ≤ e.totalWeight (n i y))
     (g : (Σ i, (c i).L) → e.L) (hd : ∀ q, e.d (g q) = (c q.1).d q.2) (ρ : ∀ q, e.X (g q) → Option ((c q.1).X q.2))
     (hρ : ∀ i y l, ρ ⟨i, l⟩ (n i y (g ⟨i, l⟩)) = some (y l)) {l₀ : e.L} (h₀ : e.d l₀ = 0) :
-    (matrixBlock c).Loc (e.component2 id Prod.fst e.d) := by
+    (matrixBlock c).Loc (e.attachColorCopies id Prod.fst e.d) := by
   classical
-  refine matrixBlock_loc_of_recovery (e := e.component2 id Prod.fst e.d) (fun i y => Sum.rec (n i y) fun _ => i) (fun ω x => ?_)
-    (fun i y => (hw i y).trans (upper_stack_shifted_step e id Prod.fst e.d (Sum.rec (n i y) fun _ => i)).ge)
+  refine matrixBlock_loc_of_recovery (e := e.attachColorCopies id Prod.fst e.d) (fun i y => Sum.rec (n i y) fun _ => i) (fun ω x => ?_)
+    (fun i y => (hw i y).trans (totalWeight_attachColorCopies e id Prod.fst e.d (Sum.rec (n i y) fun _ => i)).ge)
     (fun x => Option.rec (x (.inr l₀)) fun q => if x (.inr (g q)) = q.1 then ρ q (x (.inl (g q))) else none)
     ?_ fun i y => (eq_copy_index_iff _).2 ⟨rfl, fun j l hj => ite_eq_right hj.symm,
       fun l => (ite_eq_left rfl).trans (hρ i y l)⟩
@@ -84,20 +84,20 @@ theorem matrixBlock_loc_step_of_decoding (n : ∀ i, (∀ l, (c i).X l) → ∀ 
         (h (.inl (g q)) (hd q))
 
 theorem zero_step_loc_of_index (idx : (∀ l, e.X l) → ι) (hi : ∀ x x', (∀ l, e.d l = 0 → x l = x' l) → idx x = idx x')
-    (h : ∀ ω x, e.T ω x ≠ 0 → idx x = ω.1) : (e.component2 id Prod.fst fun _ : Unit => 0).Loc e := by
+    (h : ∀ ω x, e.T ω x ≠ 0 → idx x = ω.1) : (e.attachColorCopies id Prod.fst fun _ : Unit => 0).Loc e := by
   refine Loc.of_weighted_pullback (fun x l => x (.inl l)) (fun l _ _ h => h (.inl l) rfl)
     (fun x => ratIndicator (x (.inr ()) = idx fun l => x (.inl l)))
-    (DependsOnLabel.mem_hom_iff_intertwines (z := 0) fun _ _ _ _ h _ => by rw [h (.inr ()) rfl, hi _ _ fun l hl => h (.inl l) hl])
-    (fun ω x => ?_) fun _ x _ => (upper_stack_shifted_step e id Prod.fst (fun _ : Unit => 0) x).le
+    (DependsOnLabel.mem_localKernelMonoid (z := 0) fun _ _ _ _ h _ => by rw [h (.inr ()) rfl, hi _ _ fun l hl => h (.inl l) hl])
+    (fun ω x => ?_) fun _ x _ => (totalWeight_attachColorCopies e id Prod.fst (fun _ : Unit => 0) x).le
   by_cases h0 : e.T ω (fun l => x (.inl l)) = 0
   · exact (mul_eq_zero_of_right _ h0).trans (mul_eq_zero_of_right _ h0).symm
   · rw [h _ _ h0]
     exact congrArg (ratIndicator · * _) (propext Unique.forall_iff)
 
 section mul
-variable {ι' : Type} [Fintype ι'] (a : ι → Compatibility A) (a' : ι' → Compatibility B)
+variable {ι' : Type} [Fintype ι'] (a : ι → WeightedTensorFamily A) (a' : ι' → WeightedTensorFamily B)
 
-def blockProduct2 : Compatibility ((ι × ι') × A × B) :=
+def blockProduct2 : WeightedTensorFamily ((ι × ι') × A × B) :=
   ((matrixBlock a).mul (matrixBlock a')).comap2 fun ω => ((ω.1.1, ω.2.1), (ω.1.2, ω.2.2))
 
 private def copyProductIndex (p : ι × ι') (y : ∀ l, ((a p.1).mul (a' p.2)).X l) : ∀ l, (blockProduct2 a a').X l :=
@@ -118,17 +118,17 @@ private theorem blockProduct_tensor_eq_sum (ω x) : (blockProduct2 a a').T ω x 
   · rintro rfl
     exact ⟨rfl, rfl⟩
 
-private theorem upperStack_blockProduct_copy (p y) : (blockProduct2 a a').UpperStack (copyProductIndex a a' p y) =
-    ((a p.1).mul (a' p.2)).UpperStack y :=
-  (upper_stack_mul (matrixBlock a) (matrixBlock a') _).trans ((congrArg₂ (· + ·) (upper_stack_copy_index _)
-      (upper_stack_copy_index _)).trans (upper_stack_mul ..).symm)
+private theorem totalWeight_blockProduct_copy (p y) : (blockProduct2 a a').totalWeight (copyProductIndex a a' p y) =
+    ((a p.1).mul (a' p.2)).totalWeight y :=
+  (totalWeight_mul (matrixBlock a) (matrixBlock a') _).trans ((congrArg₂ (· + ·) (totalWeight_copyIndex _)
+      (totalWeight_copyIndex _)).trans (totalWeight_mul ..).symm)
 
 private theorem blockProduct_label_eq (q) : (blockProduct2 a a').d (blockProductLabel a a' q) = ((a q.1.1).mul (a' q.1.2)).d q.2 := by
   rcases q with ⟨p, l | l⟩ <;> rfl
 
 theorem blockProduct_loc_matrixBlock : (blockProduct2 a a').Loc (matrixBlock fun p : ι × ι' => (a p.1).mul (a' p.2)) := by
   refine loc_matrixBlock_of_encoding (copyProductIndex a a') (blockProduct_tensor_eq_sum a a') (fun p y =>
-      (upperStack_blockProduct_copy a a' p y).le) (blockProductLabel a a')
+      (totalWeight_blockProduct_copy a a' p y).le) (blockProductLabel a a')
     (blockProduct_label_eq a a') (fun | ⟨_, .inl _⟩ => some | ⟨_, .inr _⟩ => some) ?_
     (fun | .inl none => Prod.fst | .inr none => Prod.snd | .inl (some _) => fun _ => none
          | .inr (some _) => fun _ => none) ?_ ?_
@@ -143,14 +143,14 @@ theorem blockProduct_loc_matrixBlock : (blockProduct2 a a').Loc (matrixBlock fun
     · exact copy_index_ne _ (by rintro rfl; exact h (.inr l) rfl) l
 
 theorem matrixBlock_loc_blockProduct_step : (matrixBlock fun p : ι × ι' => (a p.1).mul (a' p.2)).Loc
-    ((blockProduct2 a a').component2 id Prod.fst (blockProduct2 a a').d) := by
+    ((blockProduct2 a a').attachColorCopies id Prod.fst (blockProduct2 a a').d) := by
   refine matrixBlock_loc_step_of_decoding (copyProductIndex a a') (blockProduct_tensor_eq_sum a a') (fun p y =>
-      (upperStack_blockProduct_copy a a' p y).ge) (blockProductLabel a a')
+      (totalWeight_blockProduct_copy a a' p y).ge) (blockProductLabel a a')
     (blockProduct_label_eq a a') (fun | ⟨_, .inl _⟩ => id | ⟨_, .inr _⟩ => id) ?_ (l₀ := .inl none) rfl
   rintro p y (l | l)
   exacts [copy_index_same _ l, copy_index_same _ l]
 
-theorem zero_step_loc_blockProduct : ((blockProduct2 a a').component2 id Prod.fst fun _ : Unit => 0).Loc (blockProduct2 a a') :=
+theorem zero_step_loc_blockProduct : ((blockProduct2 a a').attachColorCopies id Prod.fst fun _ : Unit => 0).Loc (blockProduct2 a a') :=
   zero_step_loc_of_index (fun x => (x (.inl none), x (.inr none)))
     (fun _ _ h => Prod.ext (h (.inl none) rfl) (h (.inr none) rfl)) fun _ _ h => Prod.ext
       (not_not.1 fun hx => left_ne_zero_of_mul h (matrix_block_tensor_zero_of_tag_ne hx))
@@ -158,18 +158,18 @@ theorem zero_step_loc_blockProduct : ((blockProduct2 a a').component2 id Prod.fs
 end mul
 
 section pi
-variable {P : Type} [Fintype P] [DecidableEq P] (a : ι → Compatibility A)
+variable {P : Type} [Fintype P] [DecidableEq P] (a : ι → WeightedTensorFamily A)
 
-def blockStack (P : Type) [Fintype P] : Compatibility ((P → ι) × (P → A)) :=
-  (Compatibility.stack fun _ : P => matrixBlock a).comap2 fun ω p => (ω.1 p, ω.2 p)
+def blockStack (P : Type) [Fintype P] : WeightedTensorFamily ((P → ι) × (P → A)) :=
+  (WeightedTensorFamily.stack fun _ : P => matrixBlock a).comap2 fun ω p => (ω.1 p, ω.2 p)
 
 omit [DecidableEq P] in
-private def blockStackCopy (f : P → ι) (y : ∀ l, (Compatibility.stack fun p => a (f p)).X l) : ∀ l, (blockStack a P).X l :=
+private def blockStackCopy (f : P → ι) (y : ∀ l, (WeightedTensorFamily.stack fun p => a (f p)).X l) : ∀ l, (blockStack a P).X l :=
   fun l => copyIndex a (f l.1) (fun l' => y ⟨l.1, l'⟩) l.2
 
 omit [DecidableEq P] in
 private theorem blockStack_tensor_eq_sum (ω : (P → ι) × (P → A)) (x) : (blockStack a P).T ω x =
-    ∑ y, ratIndicator (x = blockStackCopy a ω.1 y) * (Compatibility.stack fun p => a (ω.1 p)).T ω.2 y := by
+    ∑ y, ratIndicator (x = blockStackCopy a ω.1 y) * (WeightedTensorFamily.stack fun p => a (ω.1 p)).T ω.2 y := by
   classical
   refine (prod_congr rfl fun p _ => matrix_block_tensor_expansion a (ω.1 p, ω.2 p) fun l => x ⟨p,
       l⟩).trans ((Fintype.prod_sum _).trans ?_)
@@ -178,13 +178,13 @@ private theorem blockStack_tensor_eq_sum (ω : (P → ι) × (P → A)) (x) : (b
   exact propext ⟨fun h => funext fun l => congrFun (h l.1) l.2, fun h p => h ▸ rfl⟩
 
 omit [DecidableEq P] in
-private theorem upperStack_blockStack_copy (f : P → ι) (y) : (blockStack a P).UpperStack (blockStackCopy a f y) =
-    (Compatibility.stack fun p => a (f p)).UpperStack y :=
-  (upper_stack_stack (fun _ : P => matrixBlock a) (blockStackCopy a f y)).trans
-    ((sum_congr rfl fun p _ => upper_stack_copy_index fun l' => y ⟨p, l'⟩).trans (upper_stack_stack (fun p => a (f p)) y).symm)
+private theorem totalWeight_blockStack_copy (f : P → ι) (y) : (blockStack a P).totalWeight (blockStackCopy a f y) =
+    (WeightedTensorFamily.stack fun p => a (f p)).totalWeight y :=
+  (totalWeight_stack (fun _ : P => matrixBlock a) (blockStackCopy a f y)).trans
+    ((sum_congr rfl fun p _ => totalWeight_copyIndex fun l' => y ⟨p, l'⟩).trans (totalWeight_stack (fun p => a (f p)) y).symm)
 
-theorem blockStack_loc_matrixBlock : (blockStack a P).Loc (matrixBlock fun f : P → ι => Compatibility.stack fun p => a (f p)) := by
-  refine loc_matrixBlock_of_encoding (blockStackCopy a) (blockStack_tensor_eq_sum a) (fun f y => (upperStack_blockStack_copy a f y).le)
+theorem blockStack_loc_matrixBlock : (blockStack a P).Loc (matrixBlock fun f : P → ι => WeightedTensorFamily.stack fun p => a (f p)) := by
+  refine loc_matrixBlock_of_encoding (blockStackCopy a) (blockStack_tensor_eq_sum a) (fun f y => (totalWeight_blockStack_copy a f y).le)
     (fun q => ⟨q.2.1, some ⟨q.1 q.2.1, q.2.2⟩⟩) (fun _ => rfl) (fun _ => some) (fun f y l => copy_index_same _ l.2)
     (fun | ⟨p, none⟩ => fun f => f p | ⟨_, some _⟩ => fun _ => none) ?_ ?_
   · rintro ⟨p, _ | q⟩

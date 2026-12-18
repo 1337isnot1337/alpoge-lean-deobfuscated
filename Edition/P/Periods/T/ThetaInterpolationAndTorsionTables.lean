@@ -55,16 +55,16 @@ private theorem isPrimitiveRoot_iff_exists_embedding [NeZero M] {ζ : AlgNumbers
 
 private theorem theta_value_eq_scaled_theta_sum (hM : M ≠ 0) (hN : N ∣ M) {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω)
     (l : (Fin g → ℤ) × (Fin g → ℤ)) (b : LayeredIndex (Fin g) N) :
-    trivialAbelianVariety N Ω (torsion_of_smooth_case M l) b = twistedThetaSum (ex (1 / M ^ 2)) (thetaNullValue M Ω) l ((M / N) • hBetaLe5.up b) := by
+    trivialAbelianVariety N Ω (scaledShiftPoint M l) b = twistedThetaSum (ex (1 / M ^ 2)) (thetaNullValue M Ω) l ((M / N) • PiIExponential.up b) := by
   obtain ⟨j, rfl⟩ := hN
   have N₀ := left_ne_zero_of_mul hM
   have j₀ : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul hM)
-  rw [theta_sum_eq_translate_at_torsion _ _ hM h, theta_const_eq_translate h, hBetaLe5.torsionPoint_eq_inv_smul, Nat.mul_div_cancel_left _ N₀.bot_lt, ← natCast_zsmul,
-    torsion_of_smooth_case.eq_1 _ (_ • _), hBetaLe5.latticePoint_zsmul, smul_smul, Nat.cast_mul, Int.cast_natCast, mul_inv, inv_mul_cancel_right₀ j₀]
+  rw [theta_sum_eq_translate_at_torsion _ _ hM h, theta_const_eq_translate h, PiIExponential.torsionPoint_eq_inv_smul, Nat.mul_div_cancel_left _ N₀.bot_lt, ← natCast_zsmul,
+    scaledShiftPoint.eq_1 _ (_ • _), PiIExponential.latticePoint_zsmul, smul_smul, Nat.cast_mul, Int.cast_natCast, mul_inv, inv_mul_cancel_right₀ j₀]
 
 theorem IsAlgebraicThetaNull.is_theta_value_table (hL : reductionConstant g ≤ M) (h₄ : 4 ∣ M) (hN : N ∣ M) {R : Type} [CommRing R] [DecidableEq R]
     {φ : R →+* AlgNumbers} (hφ : Function.Injective φ) {ζ : R} {y : LayeredIndex (Fin g) M → R} (h : IsAlgebraicThetaNull ζ y) :
-    IsThetaValueTable (N := N) (M := M) (s := s) fun l b => φ (twistedThetaSum ζ y (hBetaLe5.up l) ((M / N) • hBetaLe5.up b)) := by
+    IsThetaValueTable (N := N) (M := M) (s := s) fun l b => φ (twistedThetaSum ζ y (PiIExponential.up l) ((M / N) • PiIExponential.up b)) := by
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
   have := NeZero.mk hM
   obtain ⟨e, he⟩ := isPrimitiveRoot_iff_exists_embedding.1 ((h.isPrimitiveRoot hM).map_of_injective hφ)
@@ -76,7 +76,7 @@ theorem IsAlgebraicThetaNull.is_theta_value_table (hL : reductionConstant g ≤ 
 theorem consequence_of_theta_value_table [DecidableEq AlgNumbers] (hL : reductionConstant g ≤ M) (h₄ : 4 ∣ M) (hN : N ∣ M) (hs : M ≤ s)
     {w : LayeredIndex (Fin g) s → LayeredIndex (Fin g) N → AlgNumbers} (h : IsThetaValueTable (M := M) w) : ∃ (ζ : AlgNumbers) (y : LayeredIndex (Fin g) M → AlgNumbers),
       ζ ^ (2 * M ^ 2) = 1 ∧ (∀ r, ∃ l b, y r = w l b) ∧ IsAlgebraicThetaNull ζ y ∧
-        ∀ l b, w l b = twistedThetaSum ζ y (hBetaLe5.up l) ((M / N) • hBetaLe5.up b) := by
+        ∀ l b, w l b = twistedThetaSum ζ y (PiIExponential.up l) ((M / N) • PiIExponential.up b) := by
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
   have := NeZero.mk hM
   have := NeZero.mk (ne_zero_of_dvd_ne_zero hM hN)
@@ -90,7 +90,7 @@ theorem consequence_of_theta_value_table [DecidableEq AlgNumbers] (hL : reductio
   let y (r : LayeredIndex (Fin g) M) : AlgNumbers := w (fun i => (r.1 i).castLE hs, fun i => (r.2 i).castLE hs) 0
   have hy : thetaNullValue M Ω = κ • (e ∘ y) := funext fun r => by
     refine Eq.trans ?_ (h _ 0)
-    rw [theta_const_eq_translate hPos22, show point2 (0 : LayeredIndex (Fin g) N) = 0 by ext <;> simp [point2], hBetaLe5.translate_zero2, thetaNullValue, hBetaLe5.torsionPoint_eq_inv_smul]
+    rw [theta_const_eq_translate hPos22, show point2 (0 : LayeredIndex (Fin g) N) = 0 by ext <;> simp [point2], PiIExponential.translate_zero2, thetaNullValue, PiIExponential.torsionPoint_eq_inv_smul]
     rfl
   refine ⟨ζ, y, (isPrimitiveRoot_iff_exists_embedding.2 ⟨e, hζ⟩).pow_eq_one, fun r => ⟨_, _, rfl⟩,
     (theta_criterion_iff_proportional_theta hL h₄ e.injective hζ).2 ⟨Ω, hPos22, κ, hKappaNe6, hy⟩, fun l b => e.injective (mul_left_cancel₀ hKappaNe6 ?_)⟩

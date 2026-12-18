@@ -13,8 +13,8 @@ namespace PureShimura2.TangentSymplecticCorrespondence.AuxiliaryHypothesis
 open Matrix MvPowerSeries LatticeModel LatticeModel.TriBits LatticeModel.AuxiliaryHypothesis
 open W (IsBoundedAlgebraic)
 open W.CramerKernelSpan (mono topPath one2 mul signOf abelianProd ratio_scalar_descends hSizeBound18 representativeOrZero)
-open PureShimuraBounds2 (A ContainsSpecialLinear2)
-open PureShimuraBounds2.QuantitativeReduction (matrix_entry_bounds_of_series_coeff_bounds two_mul_A_le_A_succ A_monotone_level discriminant_estimates_le_bound pow_le_two_pow_cube n746359 ad_cube_zero_real_cast)
+open PureShimuraBounds2 (A ScaleAtLeast65536)
+open PureShimuraBounds2.QuantitativeReduction (matrix_entry_bounds_of_series_coeff_bounds two_mul_A_le_A_succ A_monotone_level pow_le_two_pow_pow_seven pow_le_two_pow_cube tower_bounds_le_A_one ad_cube_zero_real_cast)
 
 section
 variable (ρ α β : Type) [Fintype ρ] [Fintype α] [Fintype β]
@@ -100,13 +100,13 @@ theorem kernelConstant_le_cube {t : ℕ} (a : Fintype.card ρ ≤ t) (b : Fintyp
   simp only [linearSystemCardBound, Fintype.card_prod]
   nlinarith
 end
-theorem activeIndexCard_le (s : TaggedSlotIndex) {d R : ℕ} (b : ContainsSpecialLinear2 R) (n : s.s.N ≤ R) (l : d ≤ R) :
+theorem activeIndexCard_le (s : TaggedSlotIndex) {d R : ℕ} (b : ScaleAtLeast65536 R) (n : s.s.N ≤ R) (l : d ≤ R) :
     linearSystemCardBound (NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d) ≤ A 1 R ∧ optionCardBound (NegWeightIndex s d ⊕ NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d) ≤ A 1 R := by
   have b' : 65536 ≤ R := b
-  obtain ⟨r1, -, hR1Spec⟩ := n746359 b
+  obtain ⟨r1, -, hR1Spec⟩ := tower_bounds_le_A_one b
   have c1 : Fintype.card (extendedDegree d) ≤ 2 ^ R ^ 3 := (Fintype.card_le_of_injective (fun ν i => (⟨ν.1 i, (Finsupp.le_degree i _).trans_lt ν.2⟩ : Fin 3))
     fun _ _ e => Subtype.ext (Finsupp.ext fun i => congrArg Fin.val (congrFun e i))).trans (by simpa using pow_le_two_pow_cube b (by omega) (by omega))
-  have n1 := (discriminant_estimates_le_bound b le_rfl (show 10 ≤ R ^ 3 by have := ad_cube_zero_real_cast b; omega)).trans ((Nat.le_mul_of_pos_left _ four_pos).trans hR1Spec)
+  have n1 := (pow_le_two_pow_pow_seven b le_rfl (show 10 ≤ R ^ 3 by have := ad_cube_zero_real_cast b; omega)).trans ((Nat.le_mul_of_pos_left _ four_pos).trans hR1Spec)
   clear hR1Spec
   generalize 2 ^ R ^ 3 = u at *
   have c2 : Fintype.card (NegWeightIndex s d) ≤ u * u := (Fintype.card_prod _ _).trans_le
@@ -125,7 +125,7 @@ theorem slot_parameter_bound_holds : PureShimuraBounds2.QuantitativeReduction.Sl
   have hK := fun d => exists_bounded_kernel_matrix (NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d)
   have hK' := fun d => coords_bounded_of_kernel_line (NegWeightIndex s d ⊕ NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d)
   refine ⟨A 3 R, A_monotone_level R (by omega), fun X Λ q W Z hTwoLeX hq hW fibreInterpInt h0 inj f hW' => ?_⟩
-  have n1 := activeIndexCard_le s b hbProp.1 (d := generatorPencil s Λ) (((Finite.card_subtype_le _).trans (Nat.card_fin _).le).trans hbProp.1)
+  have n1 := activeIndexCard_le s b hbProp.1 (d := negOneWeightCard s Λ) (((Finite.card_subtype_le _).trans (Nat.card_fin _).le).trans hbProp.1)
   have hTwoA1LeA3 : 2 * A 1 R ≤ A 3 R := (two_mul_A_le_A_succ 1 R).trans (A_monotone_level R (by omega))
   have hOneLeX : 1 ≤ X := by linarith
   have hScaledPowLe : ∀ k : ℕ, A 1 R + k ≤ A 3 R → k * X ^ A 1 R ≤ X ^ A 3 R := fun k h => by

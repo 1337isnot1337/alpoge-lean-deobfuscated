@@ -8,10 +8,10 @@ import P.SpecialPoints.R.RationalIntertwinerTransport
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
-open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
-open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds
+open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.logDisc Function
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
+open SubdataAndModularForms (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
 variable {D : Datum2} {m : ℕ} {E : Fin m → Datum2} {π : ∀ j, Matrix (Fin (E j).n) (Fin D.n) ℚ} {ι : ∀ j, Matrix (Fin D.n) (Fin (E j).n) ℚ}
@@ -36,7 +36,7 @@ theorem projection_mul_identity (hy : y ∈ D.X) (φ : ℝ →ₗ[ℚ] ℚ) : �
   simp only [← functional_comp_realMatrix_mulVec]
   exact (map_sum (φ.compLeft (Fin D.n)) _ _).symm.trans (congrArg (φ ∘ ·) (c.p y hy))
 theorem k2 (j x) : ad D.L ℚ x * ι j = ι j * ad (E j).L ℚ (π j *ᵥ x) := by
-  obtain ⟨G, g1, g2, hGSum⟩ : ∃ G : ShiftedBaseIndex D.n, D.y₀ ∈ project2 G ∧ (∀ x, ∀ v ∈ G, ad D.L ℚ x *ᵥ v ∈ G) ∧ ∀ v ∈ G, ∑ j, ι j *ᵥ π j *ᵥ v = v := by
+  obtain ⟨G, g1, g2, hGSum⟩ : ∃ G : RationalSubspace D.n, D.y₀ ∈ project2 G ∧ (∀ x, ∀ v ∈ G, ad D.L ℚ x *ᵥ v ∈ G) ∧ ∀ v ∈ G, ∑ j, ι j *ᵥ π j *ᵥ v = v := by
     have a : scaleFactor5.SpanProjection.fourPermutations D ≤ project2 (sInf {U | ∀ y ∈ D.X, y ∈ project2 U}) := Submodule.span_le.2 fun y m => mem_realSpan_sInf_iff.2 fun _ k => k y m
     have b : ∀ V, (∀ y ∈ D.X, y ∈ project2 V) → sInf {U | ∀ y ∈ D.X, y ∈ project2 U} ≤ V := fun _ k => sInf_le k
     exact ⟨_, a (Submodule.subset_span base_point_mem_domain), fun x _ w => Submodule.mem_comap.1 (b (Submodule.comap (ad D.L ℚ x).mulVecLin _) (fun y m =>
@@ -69,7 +69,7 @@ theorem hSizeLower2 (j x) : ad D.L ℝ x * realMatrix (ι j) = realMatrix (ι j)
   (realSpan_le_iff (W := LinearMap.eqLocus ((mulLinearMap ℝ).flip (realMatrix (ι j)) ∘ₗ adLinear D.L ℝ)
     (mulLinearMap ℝ (realMatrix (ι j)) ∘ₗ adLinear (E j).L ℝ ∘ₗ (realMatrix (π j)).mulVecLin))).2 (fun x _ =>
       show ad D.L ℝ _ * realMatrix (ι j) = realMatrix (ι j) * ad (E j).L ℝ (realMatrix (π j) *ᵥ _) by rw [realMatrix_mulVec_cast, ad_rat_cast_real, ad_rat_cast_real, ← ratMatrixToReal_mul, ← ratMatrixToReal_mul, c.k2]) mem_realSpan_top
-theorem e721402 (hy : y ∈ D.X) (j) : IsEquivariantEmbedding2 (E j) D (realMatrix (ι j)) (y - realMatrix (ι j) *ᵥ realMatrix (π j) *ᵥ y) 1 := by
+theorem isEquivariantEmbedding_component (hy : y ∈ D.X) (j) : IsEquivariantEmbedding2 (E j) D (realMatrix (ι j)) (y - realMatrix (ι j) *ᵥ realMatrix (π j) *ᵥ y) 1 := by
   have hLeftInv6 : ∀ v, realMatrix (π j) *ᵥ realMatrix (ι j) *ᵥ v = v := fun v => by rw [mulVec_mulVec, c.o', one_mulVec]
   have a : ∀ x, ad D.L ℝ (realMatrix (ι j) *ᵥ x) * realMatrix (ι j) = realMatrix (ι j) * ad (E j).L ℝ x := fun x => by rw [c.hSizeLower2, hLeftInv6]
   have b : ad D.L ℝ (y - realMatrix (ι j) *ᵥ realMatrix (π j) *ᵥ y) * realMatrix (ι j) = 0 := by rw [c.hSizeLower2, mulVec_sub, hLeftInv6, sub_self, ad_zero, Matrix.mul_zero]
@@ -93,7 +93,7 @@ theorem update_eq (j t) : toOptionMvPolynomial ι (update x j t) = realMatrix (�
     add_sub_cancel_left]
   exact congrArg _ (Finset.sum_congr rfl fun i m => by rw [update_of_ne (Finset.ne_of_mem_erase m)])
 theorem combine_mem3 (h : ∀ j, x j ∈ (E j).X) : toOptionMvPolynomial ι x ∈ D.X := indicator2 (P := fun u => toOptionMvPolynomial ι u ∈ D.X) (x₀ := fun j => realMatrix (π j) *ᵥ D.y₀)
-  ((congrArg (· ∈ D.X) (c.p _ base_point_mem_domain)).mpr base_point_mem_domain) fun y j m => (congrArg (· ∈ D.X) (c.update_eq j _)).mpr ((c.e721402 m j).mem _ (h j))
+  ((congrArg (· ∈ D.X) (c.p _ base_point_mem_domain)).mpr base_point_mem_domain) fun y j m => (congrArg (· ∈ D.X) (c.update_eq j _)).mpr ((c.isEquivariantEmbedding_component m j).mem _ (h j))
 theorem action_eq_product (a : IsAut2 D.L D.y₀ γ) (r : ∀ j, queryKey (g j) * π j = π j * queryKey γ) (hy : y ∈ D.X) :
     act2 γ y = toOptionMvPolynomial ι fun j => act2 (g j) (realMatrix (π j) *ᵥ y) :=
   (c.p _ (arithmeticAction_mem_of_terms a hy)).symm.trans (Finset.sum_congr rfl fun j _ => congrArg _ (arithmetic_action_intertwines (r j) y).symm)
@@ -113,13 +113,13 @@ theorem automorphy_factor_eq_prod (r : ∀ j, queryKey (g j) * π j = π j * que
   simp only [Datum2.complexAdjoint, ad_complexify, ← complexMatrix_mul]
   refine (map_sum ofRealHom.mapMatrix _ _).symm.trans (congrArg (Matrix.map · ofReal) ?_)
   exact (Finset.sum_congr rfl fun j _ => by rw [hLower8 (c.hSizeLower2 j), real_ad_intertwine (c.h j)]).trans ((ad_sum _ _).symm.trans (congrArg _ (c.p _ base_point_mem_domain)))
-theorem sum_le2 : ∑ j, expTwoPiIDeriv (E j) ≤ expTwoPiIDeriv D := (Nat.le_div_iff_mul_le two_pos).2 (by
+theorem sum_le2 : ∑ j, domainComplexDimension (E j) ≤ domainComplexDimension D := (Nat.le_div_iff_mul_le two_pos).2 (by
   rw [Finset.sum_mul]
   exact (Finset.sum_le_sum fun j _ => Nat.div_mul_le_self _ _).trans (sum_rank_le_rank_of_intertwining (π := fun j => realMatrix (π j)) (ι := fun j => realMatrix (ι j))
     c.o' c.z' fun j => (c.hSizeLower2 j _).trans (by rw [← c.b j])))
 theorem card_le_dim : m ≤ D.n := by
-  simpa using (Finset.card_nsmul_le_sum _ _ 1 fun j _ => (hDivMulLe.GradedRelations.exists_domainDim_eq_succ (c.s j)).elim fun _ e => by omega).trans
-    (c.sum_le2.trans hDivMulLe.GradedRelations.dimension_le)
+  simpa using (Finset.card_nsmul_le_sum _ _ 1 fun j _ => (ModularFunctionBounds.GradedRelations.exists_domainDim_eq_succ (c.s j)).elim fun _ e => by omega).trans
+    (c.sum_le2.trans ModularFunctionBounds.GradedRelations.dimension_le)
 theorem isSpecialPoint_prod (h : ∀ j, (E j).IsSpecialPoint (x j)) : D.IsSpecialPoint (toOptionMvPolynomial ι x) := (iff_ad_rational (c.combine_mem3 fun j => (h j).1)).2 fun φ ψ => by
   rw [← c.projection_mul_identity (c.combine_mem3 fun j => (h j).1) ψ, mulVec_sum]
   exact Finset.sum_eq_zero fun j _ => by
@@ -131,7 +131,7 @@ theorem down2 (t : 3 ∣ N) (h : γ ∈ D.level2 (N * (d * d))) (j) : ∃ g ∈ 
     have := smooth_hypersurfaces_result (c.h j) (arithmeticAction_mem_of_terms a (c.combine_mem3 (hRowEq (X := fun i => (E i).X) (fun i => base_point_mem_domain) hx)))
     rwa [show realMatrix (π j) *ᵥ act2 γ _ = _ from (intertwines_mulVec (show realMatrix A * realMatrix (π j) = realMatrix (π j) * hgZero2 ℝ γ by
       rw [← cast_intGL_eq, ← ratMatrixToReal_mul, ← ratMatrixToReal_mul, e]) _).symm, c.proj_combine, update_self] at this) h
-    (hDivMulLe.IntegralityLevel2.commute_of_mem_congruenceSubgroup (t.mul_right _) h _ fun z => by
+    (ModularFunctionBounds.IntegralityLevel2.commute_of_mem_congruenceSubgroup (t.mul_right _) h _ fun z => by
       rw [Matrix.mul_assoc, (c.h j).1, ← Matrix.mul_assoc, ← c.k2, Matrix.mul_assoc]).symm).imp fun _ u => ⟨u.1, u.2.2⟩
 theorem up (h : ∀ j, g j ∈ (E j).level2 (N * (d * d))) : ∃ γ ∈ D.level2 N, ∀ j, queryKey (g j) * π j = π j * queryKey γ := by
   have k : ∀ g : ∀ j, IntGL (E j).n, (∀ j, g j ∈ (E j).level2 (N * (d * d))) → ∃ A, (∀ j, queryKey (g j) * π j = π j * A) ∧
@@ -191,7 +191,7 @@ theorem action_compat_update (cn : ProjectiveThetaImageInvariance) (hx : ∀ i, 
 theorem certificateBoxes (cn : ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (d0 : 0 < d) {Γ B} (l : GradingRep D Γ B) (j) : ∃ Γ', GradingRep (E j) Γ' (B * (3 * (d * d)) ^ (E j).n ^ 2) ∧
     ∀ k, ∀ f ∈ CorrespondenceActsOnThetaBases D Γ k, ∀ x, (∀ i, x i ∈ (E i).X) → (fun t => f (toOptionMvPolynomial ι (update x j t))) ∈ CorrespondenceActsOnThetaBases (E j) Γ' k := by
   obtain ⟨Γ', p, q⟩ := c.exists_factor_lattice hd hd' d0 l j
-  refine ⟨Γ', p, fun k f F x hx => And.intro (EntrywiseAnalyticAt.P.mem_polynomialGrowth_of_eqOn ((c.e721402 (c.combine_mem3 hx) j).polynomialGrowthFunctions tensor2 F.1) fun t _ => congrArg f (c.update_eq j t))
+  refine ⟨Γ', p, fun k f F x hx => And.intro (EntrywiseAnalyticAt.P.mem_polynomialGrowth_of_eqOn ((c.isEquivariantEmbedding_component (c.combine_mem3 hx) j).polynomialGrowthFunctions tensor2 F.1) fun t _ => congrArg f (c.update_eq j t))
     fun a m t ht => ?_⟩
   obtain ⟨γ, m, r⟩ := q a m
   obtain ⟨u, v⟩ := c.action_compat_update cn hx ht (la (l.1 m)) r
@@ -199,4 +199,4 @@ theorem certificateBoxes (cn : ProjectiveThetaImageInvariance) (tensor2 : ModelD
   rw [u, v]
   exact F.2 γ m _ (c.combine_mem3 (hRowEq (X := fun i => (E i).X) hx ht))
 end IsProductDecomp
-end PureShimuraBounds2.hBetaLe5.IntegralityBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds

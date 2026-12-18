@@ -8,23 +8,23 @@ import P.NumberFields.G.GaussianWittApproximationCriteriaPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
 
 namespace OrderedProductIndicatorEstimate
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {κ : ℝ}
   {σ : Type} [Fintype σ] [DecidableEq σ] {j : σ → ℕ} {E : σ × Bool → SampleDomain → ZMod (p ^ n)}
 
 omit [Fintype σ] in
-theorem rat_indicator_insert2 {β : σ} {T : Finset σ} (h : β ∉ T) : ratIndicator (insert β T) = Pi.single β 1 + ratIndicator T := by
+theorem rat_indicator_insert2 {β : σ} {T : Finset σ} (h : β ∉ T) : finsetIndicator (insert β T) = Pi.single β 1 + finsetIndicator T := by
   ext β' : 1
   by_cases e : β' = β
-  · simp [ratIndicator, e, h]
-  · simp [ratIndicator, e]
+  · simp [finsetIndicator, e, h]
+  · simp [finsetIndicator, e]
 
 omit [Fintype σ] in
-theorem rat_indicator_empty : ratIndicator (∅ : Finset σ) = 0 := by
+theorem rat_indicator_empty : finsetIndicator (∅ : Finset σ) = 0 := by
   ext β : 1
-  simp [ratIndicator]
+  simp [finsetIndicator]
 
 theorem sheared_filtration_zero_weights (d : GaussianFiltrationData ζ κ j E) : shearedFiltration ζ j E 0 0 0 = 0 := by
   obtain ⟨_, _, zeta⟩ := d.ex.zeta
@@ -36,12 +36,12 @@ theorem sheared_filtration_zero_weights (d : GaussianFiltrationData ζ κ j E) :
   exact h
 
 theorem sheared_filtration_zero_indicator_insert (d : GaussianFiltrationData ζ κ j E) {β : σ} {T : Finset σ} (h : β ∉ T) :
-    shearedFiltration ζ j E 0 (ratIndicator (insert β T)) 0 = (d.shearedGrading β 0).up ⊞₂ shearedFiltration ζ j E 0 (ratIndicator T) 0 := by
+    shearedFiltration ζ j E 0 (finsetIndicator (insert β T)) 0 = (d.shearedGrading β 0).up ⊞₂ shearedFiltration ζ j E 0 (finsetIndicator T) 0 := by
   have single := d.shearedFiltration_single_left 0 β
   simp only [Pi.zero_apply, Int.cast_zero] at single
   rw [← single, ← d.shearedFiltration_add, rat_indicator_insert2 h, add_zero]
 
-theorem is_eigen_zero {K : Type} [Field K] {M : FiniteRankModel.{0} K} (φ : Compatibility M) : IsEigen φ 0 0 0 := fun a => by
+theorem is_eigen_zero {K : Type} [Field K] {M : FiniteRankModel.{0} K} (φ : EndomorphismAlgebra M) : EndoShift φ 0 0 0 := fun a => by
   rw [sub_zero, Filtration2.zero_step]
   split_ifs
   · exact le_top
@@ -49,9 +49,9 @@ theorem is_eigen_zero {K : Type} [Field K] {M : FiniteRankModel.{0} K} (φ : Com
 
 theorem ordered_prod_is_eigen_of_component (d : GaussianFiltrationData ζ κ j E) {D : ℕ} {c : ℝ} (u : ∀ β, WittOperatorExpansion (d.shearedGrading β) D c)
     (ξ : WittPolynomials.CoordinateFamily p σ (PrimeFieldClosure2 p)) (β : σ) {y : W.M.F} {ε : ℝ}
-    (h : IsEigen ((u β).U (ξ β)).1 (d.shearedGrading β 0).up y ε) :
-    IsEigen (orderedProd fun β => ((u β).U (ξ β)).1) (d.shearedGrading β 0).up y ε := by
-  set f : σ → Compatibility W.M := fun β => ((u β).U (ξ β)).1
+    (h : EndoShift ((u β).U (ξ β)).1 (d.shearedGrading β 0).up y ε) :
+    EndoShift (orderedProd fun β => ((u β).U (ξ β)).1) (d.shearedGrading β 0).up y ε := by
+  set f : σ → EndomorphismAlgebra W.M := fun β => ((u β).U (ξ β)).1
   have hfCommute : ∀ a b, Commute (f a) (f b) := fun a b => by
     rcases eq_or_ne a b with rfl | ne
     · exact Commute.refl _
@@ -67,7 +67,7 @@ theorem ordered_prod_is_eigen_of_component (d : GaussianFiltrationData ζ κ j E
       have ne : β' ≠ β := (nd.mem_erase_iff.1 hβ').1
       exact (u β').stab_of_cellSplit (ξ β') fun z => (d.sheared_gradings_cancel_of_ne ne z 0).1 a
   rw [split]
-  simpa using h.mul (IsEigen.of_stab hProdStab)
+  simpa using h.mul (EndoShift.of_stab hProdStab)
 
 end OrderedProductIndicatorEstimate
 

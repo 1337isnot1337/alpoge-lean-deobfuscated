@@ -144,14 +144,14 @@ theorem exists_swapped_interval_data {K : Type} [Field K] {s s' : K →+* L} {p�
   ⟨{ S := Λ.S, p := Λ.p, prime := Λ.prime, hundred_le_lam := Λ.hundred_le_lam, small := Λ.small,
      law := fun _ hw a ha => P.place_sub_lt_one_of_law Λ hw a ha }, rfl⟩
 
-theorem unitB_degree_eq_zero {K : Type} [Field K] [NumberField K] (S : PairedEmbeddingData K L) (τ : AffineShift K L) (x : K) :
-    S.pairDistance τ (S.degree4 x) = 0 := by
+theorem pairDistance_pairedImage_eq_zero {K : Type} [Field K] [NumberField K] (S : PairedEmbeddingData K L) (τ : AffineShift K L) (x : K) :
+    S.pairDistance τ (S.pairedImage x) = 0 := by
   unfold PairedEmbeddingData.pairDistance CongruencePlaces.averageDistance
   refine Finset.sum_eq_zero fun w hw => ?_
-  have hst : τ.u S.s (S.degree4 x).1 w = S.s ((x - τ.a w) / τ.c w) := by
-    simp [AffineShift.u, PairedEmbeddingData.degree4, map_div₀, map_sub]
-  have hU : τ.u S.s' (S.degree4 x).2 w = S.s' ((x - τ.a w) / τ.c w) := by
-    simp [AffineShift.u, PairedEmbeddingData.degree4, map_div₀, map_sub]
+  have hst : τ.u S.s (S.pairedImage x).1 w = S.s ((x - τ.a w) / τ.c w) := by
+    simp [AffineShift.u, PairedEmbeddingData.pairedImage, map_div₀, map_sub]
+  have hU : τ.u S.s' (S.pairedImage x).2 w = S.s' ((x - τ.a w) / τ.c w) := by
+    simp [AffineShift.u, PairedEmbeddingData.pairedImage, map_div₀, map_sub]
   rw [hst, hU]
   have h := P.chordalDist_pow_le_prime S.Λ S.hD hw ((x - τ.a w) / τ.c w)
   have hp0 : 0 < w ((S.Λ.p w : ℕ) : L) :=

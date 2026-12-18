@@ -38,7 +38,7 @@ theorem Setup2.PathApproximation.g {x : w.W.M.F} {R B e : ℝ} (h : w.PathApprox
   obtain ⟨y, hy, hd⟩ := h
   exact ⟨g • y, Setup2.IsRat.g w hy g, by rw [_root_.dist_smul]; exact hd⟩
 
-theorem pathApprox_of_adapted {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) {N e : ℝ} (hN : 1 ≤ N) (he : 0 < e) (he1 : e ≤ 1)
+theorem pathApprox_of_adapted {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) {N e : ℝ} (hN : 1 ≤ N) (he : 0 < e) (he1 : e ≤ 1)
     (hn : norm2 (w.W.F x) ≤ N) : w.PathApproximation (w.W.F x) (10 * N ^ 2 / e) (w.supportedSet * (N + 1)) e := by
   set z := w.W.F x
   have hFirstMomentZero : z.mean2 = 0 := (w.W.degree_norm_embed hx).1

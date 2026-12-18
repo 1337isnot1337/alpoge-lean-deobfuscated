@@ -35,7 +35,7 @@ theorem choose_prime_power_block_eq {q J k n i : ℕ} (hn : n < p ^ J) {H : ℤ}
 
 variable (T : ThreePointData M) (G : IntegerGrading M) {Lower : ℤ → M.Sub Unit} {N : ℤ} {q J k n W : ℕ}
 
-theorem map_val_le_shift_sup_error (h₁ : ∀ i, G.positive_part_diff_le_log_diff i ≤ Lower i) (h₂ : ∀ i, Lower i ≤ G.positive_part_diff_le_log_diff (i + 1)) (hn : n < p ^ J)
+theorem map_val_le_shift_sup_error (h₁ : ∀ i, G.lowerTail i ≤ Lower i) (h₂ : ∀ i, Lower i ≤ G.lowerTail (i + 1)) (hn : n < p ^ J)
     (hR : T.R = p ^ q * (p ^ J * k))
     (hSumLe23 : ∀ H ∈ Finset.Ico (-N) N, T.x₀.step (((p ^ q : ℕ) * (H + 1) : ℤ)) ≤ G.upperTail (H + 1))
     (hStepLe12 : ∀ H ∈ Finset.Ico (-N) N, T.x'.step ((1 - ((p ^ q : ℕ) * H + W) : ℤ)) ≤ Lower H) {d : ℕ} (hd : d ≤ W)
@@ -95,7 +95,7 @@ structure AffineWeightedSystem (M : FiniteRankModel.{0} K) where
   h : ℝ
   compl : ∀ a, IsCompl (L₀.step a) (L'.step (-a))
   ge : ∀ i : ℤ, G.upperTail i = L₀.step (i * h)
-  lt : ∀ i : ℤ, G.positive_part_diff_le_log_diff i = L'.step (-(i * h))
+  lt : ∀ i : ℤ, G.lowerTail i = L'.step (-(i * h))
 
 namespace AffineWeightedSystem
 variable (S : AffineWeightedSystem M)
@@ -127,8 +127,8 @@ theorem rel_binomial_map_le_norm_defect {Λ : ℝ≥0} (hΛ : Λ ≠ 0) {θ β :
   have hθ : 0 < θ := pos_of_mul_pos_right (by rw [← hW]; exact_mod_cast hMonic10) hLambdaPos.le
   have hThetaLeH : θ ≤ S.h := le_of_mul_le_mul_left (by rw [← hW, ← hQ]; exact_mod_cast hWLe8) hLambdaPos
   have hWCastLe : (W : ℤ) ≤ (p ^ q : ℕ) := by exact_mod_cast hWLe8
-  have h₁ : ∀ i, S.G.positive_part_diff_le_log_diff i ≤ S.Lower θ i := fun i => (S.lt i).le.trans (S.L'.anti (by linarith))
-  have h₂ : ∀ i, S.Lower θ i ≤ S.G.positive_part_diff_le_log_diff (i + 1) := fun i => (S.L'.anti (by push_cast; linarith)).trans (S.lt (i + 1)).ge
+  have h₁ : ∀ i, S.G.lowerTail i ≤ S.Lower θ i := fun i => (S.lt i).le.trans (S.L'.anti (by linarith))
+  have h₂ : ∀ i, S.Lower θ i ≤ S.G.lowerTail (i + 1) := fun i => (S.L'.anti (by push_cast; linarith)).trans (S.lt (i + 1)).ge
   have hSumLe23 : ∀ H ∈ Finset.Ico (-N) N, T.x₀.step (((p ^ q : ℕ) * (H + 1) : ℤ)) ≤ S.G.upperTail (H + 1) := fun H hH => by
     have := mul_le_mul_of_nonneg_left (Finset.mem_Ico.1 hH).1 (Int.natCast_nonneg (p ^ q))
     refine (normalizeTrunc_step_le (R := R) (Λ • S.L₀) (by linarith)).trans_eq ?_

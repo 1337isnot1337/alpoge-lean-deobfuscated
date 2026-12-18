@@ -1,6 +1,6 @@
 /- Reading edition
-Uses filtrations with signed degree weights and level weights to show that frame
-substitution preserves total slot degree and cannot increase level weight.
+Proves FrameSubstitutionWeightBounds in characteristic p via signed degree and
+level filtrations, preserving total slot degree without increasing level weight.
 -/
 
 import P.AuxiliaryPolynomials.W.WittEvaluationWeightFiltration

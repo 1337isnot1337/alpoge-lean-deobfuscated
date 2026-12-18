@@ -1,6 +1,6 @@
 /- Reading edition
-Proves periodicity of integer binomial coefficients in characteristic p and reduces lower
-indices divisible by powers of p using integer division.
+In char p, proves Ring.choose (m + p ^ J) n = Ring.choose m n for integer m and
+n < p ^ J, and reduces Ring.choose m (p ^ j * i) to Ring.choose (m / p ^ j) i.
 -/
 
 module
@@ -16,11 +16,11 @@ theorem cast_choose_add_prime_pow (m : ℤ) {J n : ℕ} (hn : n < p ^ J) :
     ((Ring.choose (m + (p ^ J : ℕ)) n : ℤ) : K) = ((Ring.choose m n : ℤ) : K) := by
   rw [Ring.add_choose_eq n (Commute.all _ _), Int.cast_sum, Finset.sum_eq_single (n, 0)]
   · simp
-  · rintro ⟨a, b⟩ hab hMem
+  · rintro ⟨a, b⟩ hab hne
     have hab : a + b = n := by simpa using hab
     have hb : b ≠ 0 := by
       rintro rfl
-      exact hMem (by simpa using hab)
+      exact hne (by simpa using hab)
     have hdvd : p ∣ (p ^ J).choose b := (Fact.out : p.Prime).dvd_choose_pow hb (by omega)
     rw [Ring.choose_natCast, Int.cast_mul, Int.cast_natCast, (CharP.cast_eq_zero_iff K p _).2 hdvd, mul_zero]
   · simp

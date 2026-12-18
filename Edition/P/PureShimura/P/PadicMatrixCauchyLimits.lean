@@ -9,12 +9,12 @@ import P.PureShimura.P.PadicLimitsOfIntegerSequences
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 open Filter Topology
 variable {n l : ℕ} [Fact l.Prime]
 theorem special_sets_and_minimal_closure {f : ℕ → ℚ_[l]} {x : ℚ_[l]} (h : ∀ j, ‖x - f j‖ ≤ ‖(l : ℚ_[l])‖ ^ j) : Tendsto f atTop (𝓝 x) :=
@@ -52,7 +52,7 @@ theorem main_step_holds : LocalAlignmentMatrices := fun D C k y R σ p v r₀ γ
   refine ⟨W, fun M m => ?_, ⟨⟨.of_mul_eq_one _ i, fun z => tendsto_nhds_unique (a.mul_const _) (((((adLinear D.L ℚ_[l]).continuous_of_finiteDimensional.tendsto
     _).comp (mv z a)).mul a).congr fun j => ((q j).1 z).symm)⟩, b (hW 0), inv_eq_right_inv i ▸ b (hW' 0)⟩, fun ω h => tendsto_nhds_unique
       (a.mul_const _) ((a.const_mul _).congr fun j => (q j).2 _ (map_commute_ad (Rat.castHom ℚ_[l]) h)), sub_eq_zero.1 (tendsto_nhds_unique
-        ((a.mul_const _).sub ((g.pow _).mul a)) (zilber_pink_main fun j => ?_)), fun z h => hEAux7.HasTaggedMatrixLimit.span_cast_le_of_int (K := ℚ_[l]) (P := ((R.ϱ l σ).mulVecLin ∘ₗ
+        ((a.mul_const _).sub ((g.pow _).mul a)) (zilber_pink_main fun j => ?_)), fun z h => PadicLevelBounds.HasTaggedMatrixLimit.span_cast_le_of_int (K := ℚ_[l]) (P := ((R.ϱ l σ).mulVecLin ∘ₗ
           W.mulVecLin).eqLocus W.mulVecLin) (fun z h => ?_) (Submodule.subset_span ⟨z, h, rfl⟩)⟩
   · have u := lv (M.factorization l)
     have u' : logT p (3 * l ^ M.factorization l * M) := ⟨mul_pos u.1 m.1, m.2.1.mul_left _, u.2.2.mul_left m.2.2⟩
@@ -66,7 +66,7 @@ theorem main_step_holds : LocalAlignmentMatrices := fun D C k y R σ p v r₀ γ
     rw [zero_sub, ← map_pow φ, ← map_mul φ]
     exact this
   · refine (mulVec_mulVec _ _ _).trans (sub_eq_zero.1 (tendsto_nhds_unique ((mv _ (g.mul a)).sub (mv _ a))
-      (tendsto_pi_nhds.2 fun s => special_sets_and_minimal_closure fun j => le_trans (le_of_eq ?_) ((hEAux7.HasTaggedMatrixLimit.auxNode (hIgnore.fix _ (lv j) z h s)).trans (hNormPow j)))))
+      (tendsto_pi_nhds.2 fun s => special_sets_and_minimal_closure fun j => le_trans (le_of_eq ?_) ((PadicLevelBounds.HasTaggedMatrixLimit.auxNode (hIgnore.fix _ (lv j) z h s)).trans (hNormPow j)))))
     rw [Pi.zero_apply, zero_sub, norm_neg, ← map_mul, mulVec_mulVec]
-    simp [φ, mulVec, dotProduct, hEAux7.HasTaggedMatrixLimit.augmentedCoords]
+    simp [φ, mulVec, dotProduct, PadicLevelBounds.HasTaggedMatrixLimit.augmentedCoords]
 end PureShimura2.EffectiveLieBound.B

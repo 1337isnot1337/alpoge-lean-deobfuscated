@@ -23,12 +23,12 @@ private theorem sym_pow_mul_shift_matrix {R : Type} [CommRing R] (g : Matrix (Fi
   ext i j
   have hc : (multMatrix (C α * linearForm g 0 + C β * linearForm g 1) e (e + 1) * symPowMatrix g e) i j =
       (multMatrix (C α * linearForm g 0 + C β * linearForm g 1) e (e + 1) *ᵥ
-        PolynomialAction2.conjugationEndomorphism e (linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j))) i := rfl
+        PolynomialAction2.coeffVector e (linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j))) i := rfl
   have h₁ : e + 1 - 1 - (j + 1) = e - 1 - j := by omega
   have h₂ : e + 1 - 1 - j = e - 1 - j + 1 := by omega
   rw [shiftMatrix_eq_multMatrix (α * g 0 0 + β * g 1 0), hl, hc,
     PolynomialAction2.multMatrix_mulVec_coeffVector _ (PolynomialAction2.degree_linearForm_pow_mul_pow_lt g j), mul_shiftMatrix_apply]
-  simp only [symPowMatrix, PolynomialAction2.conjugationEndomorphism, Fin.val_succ, Fin.val_castSucc, h₁, h₂, ← coeff_mul_C, ← coeff_add]
+  simp only [symPowMatrix, PolynomialAction2.coeffVector, Fin.val_succ, Fin.val_castSucc, h₁, h₂, ← coeff_mul_C, ← coeff_add]
   exact congrArg (coeff · i) (by ring)
 
 theorem exists_coprime_eval_basis_change : EvalShiftChangeOfBasis := by

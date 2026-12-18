@@ -79,7 +79,7 @@ structure IsSeparatingReduction (z : L) : Prop where
   mapDeriv : ∀ f ∈ R.W, R.residueMap8 (derivativeWrt k z f) = derivativeWrt residueField6 (R.residueMap8 z) (R.residueMap8 f)
 
 def preservesStageValues (sp : Place2 k L → Place2 residueField6 boundedField) : Prop :=
-  ∀ D : Divisor3 k L, ∀ f ∈ combinedStageValue D, R.residueMap8 f ∈ combinedStageValue (D.mapDomain sp)
+  ∀ D : Divisor3 k L, ∀ f ∈ riemannRochSpace D, R.residueMap8 f ∈ riemannRochSpace (D.mapDomain sp)
 
 end FrobeniusPointReduction
 

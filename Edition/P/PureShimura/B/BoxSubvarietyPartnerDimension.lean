@@ -45,22 +45,22 @@ variable {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {x : Vec2 D.n ℝ} (h : IsProduc
   {𝓕' : Set (Vec2 D'.n ℝ → ℂ)} {𝓖 : Set (Vec2 E.n ℝ → ℂ)} (g : IsProductSubgroup e Γ Γ' Δ) (a : ArithmeticFamilyModel D Γ 𝓕) (a' : ArithmeticFamilyModel D' Γ' 𝓕') (b : ArithmeticFamilyModel E Δ 𝓖)
   {V : Set (Vec2 D'.n ℝ)} (u : x ∈ D.X) (w : Siegel2.F.Subvariety2 D'.X 𝓕' V)
 include h g a a' b u w
-theorem box_weakly_special_dim_le : Siegel2.F.Subvariety2 E.X 𝓖 (productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) V) ∧ Siegel2.F.dim E.X 𝓖 (productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) V) ≤ Siegel2.F.dim D'.X 𝓕' V ∧
-    ∀ W, Siegel2.F.Closed2 E.X 𝓖 W → V ⊆ certificateBoxes e x W → productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) V ⊆ W := by
+theorem box_weakly_special_dim_le : Siegel2.F.Subvariety2 E.X 𝓖 (productSet3 e (orbitSet Γ {x}) V) ∧ Siegel2.F.dim E.X 𝓖 (productSet3 e (orbitSet Γ {x}) V) ≤ Siegel2.F.dim D'.X 𝓕' V ∧
+    ∀ W, Siegel2.F.Closed2 E.X 𝓖 W → V ⊆ certificateBoxes e x W → productSet3 e (orbitSet Γ {x}) V ⊆ W := by
   have mv : ∀ W, Siegel2.F.Closed2 E.X 𝓖 W → ∀ γ ∈ Γ, ∀ s t, hJT e s t ∈ W → hJT e (act2 γ s) t ∈ W := fun W c γ m s t k => by
     have := b.inv2 c ((g _).2 ⟨γ, m, 1, one_mem _, rfl⟩) k
     rwa [action_pair_concat, arithmeticAction_one_apply] at this
-  have le : ∀ Y W, Siegel2.F.Closed2 E.X 𝓖 W → Y ⊆ certificateBoxes e x W → productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) Y ⊆ W := by
+  have le : ∀ Y W, Siegel2.F.Closed2 E.X 𝓖 W → Y ⊆ certificateBoxes e x W → productSet3 e (orbitSet Γ {x}) Y ⊆ W := by
     rintro Y W c l _ ⟨_, ⟨γ, m, _, rfl, rfl⟩, y, t, rfl⟩
     exact mv W c γ m _ y (l t)
-  have ge : ∀ W, Siegel2.F.Closed2 E.X 𝓖 W → W ⊆ productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) V → W ⊆ productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) (certificateBoxes e x W) := fun W c l z t => by
+  have ge : ∀ W, Siegel2.F.Closed2 E.X 𝓖 W → W ⊆ productSet3 e (orbitSet Γ {x}) V → W ⊆ productSet3 e (orbitSet Γ {x}) (certificateBoxes e x W) := fun W c l z t => by
     obtain ⟨_, ⟨γ, m, s, rfl, rfl⟩, y, -, rfl⟩ := l t
     have := mv W c _ (inv_mem m) _ y t
     rw [arithmetic_action_inv_apply2] at this
     exact append_mem_productSet_iff.2 ⟨⟨γ, m, _, rfl, rfl⟩, this⟩
-  have o : x ∈ relfinrank_bounds_of_orbit_card Γ {x} := subset_arithmetic_saturation _ _ rfl
+  have o : x ∈ orbitSet Γ {x} := subset_arithmetic_saturation _ _ rfl
   have cl := fun Y => closed_product_set h v g a a' b (V := Y) (a.point2 u).1.1
-  have s : Siegel2.F.Subvariety2 E.X 𝓖 (productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) V) := ⟨cl V w.1, w.2.1.elim fun y t => ⟨_, append_mem_productSet_iff.2 ⟨o, t⟩⟩,
+  have s : Siegel2.F.Subvariety2 E.X 𝓖 (productSet3 e (orbitSet Γ {x}) V) := ⟨cl V w.1, w.2.1.elim fun y t => ⟨_, append_mem_productSet_iff.2 ⟨o, t⟩⟩,
     fun A B p q l => (w.2.2 _ _ (closed_fiber_slice h v g a' b p u) (closed_fiber_slice h v g a' b q u) fun y t => l (append_mem_productSet_iff.2 ⟨o, t⟩)).imp
       (le V A p) (le V B q)⟩
   obtain ⟨c, c1, c2⟩ := ((v.n1 _ _ _ b.n).2.2.2.2 _ s).1.1
@@ -72,12 +72,12 @@ theorem box_weakly_special_dim_le : Siegel2.F.Subvariety2 E.X 𝓖 (productSet3 
     (l t).imp (fun t => ⟨s, m, y, t, k⟩) fun t => ⟨s, m, y, t, k⟩).imp (fun l y t => (append_mem_productSet_iff.1 (l t)).2) fun l y t => (append_mem_productSet_iff.1 (l t)).2
 include zp
 theorem exists_partner_of_degree_closure (d : ∀ W, Siegel2.F.Closed2 D'.X 𝓕' W → {y | E.sd (hJT e x y) ≤ D.sd x} ∩ V ⊆ W → V ⊆ W) :
-    ∃ U y, D'.TorsionMatrixCompatibility U y ∧ V = relfinrank_bounds_of_orbit_card Γ' (D'.scheme_bound_of_auxiliary_inputs U y) := by
+    ∃ U y, D'.TorsionMatrixCompatibility U y ∧ V = orbitSet Γ' (D'.subspaceSlice U y) := by
   obtain ⟨s, s1, s2⟩ := box_weakly_special_dim_le v h g a a' b u w
   obtain ⟨Z, hZMem, hNotSubset, hZRest⟩ := b.exists_closed_defect_bound v zp s
   obtain ⟨y, ⟨hSdLe, y2⟩, hYNotMem⟩ := not_subset.1 fun l => hNotSubset (s2 Z hZMem (d _ (closed_fiber_slice h v g a' b hZMem u) l))
   obtain ⟨T, t⟩ := (b.snd v).2 _ s
-  have o : ∀ y ∈ V, hJT e x y ∈ productSet3 e (relfinrank_bounds_of_orbit_card Γ {x}) V := fun y m => append_mem_productSet_iff.2 ⟨subset_arithmetic_saturation _ _ rfl, m⟩
+  have o : ∀ y ∈ V, hJT e x y ∈ productSet3 e (orbitSet Γ {x}) V := fun y m => append_mem_productSet_iff.2 ⟨subset_arithmetic_saturation _ _ rfl, m⟩
   have k := hZRest _ (o y y2) hYNotMem
   rw [defect_eq_of_isLeast v.n1 b.n t] at k
   obtain ⟨G, m, rfl, l⟩ := change_support_weight_bound h v g a' b t.1.1 w (fun y m => t.1.2 (o y m)) y2

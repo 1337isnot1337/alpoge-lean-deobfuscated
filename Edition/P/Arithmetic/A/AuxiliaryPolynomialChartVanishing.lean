@@ -53,9 +53,9 @@ private lemma totalDegree_coeff_prod_le {ι : Type} (t : Finset ι)
 end Degrees
 
 private lemma weightedDegeneration_pow {ι R : Type} [CommRing R] {w : ι → ℕ} {N : ℕ} {P : MvPolynomial ι R}
-    (h : WeightedDegeneration w N P) (k : ℕ) : WeightedDegeneration w (k * N) (P ^ k) := by
+    (h : WeightedDegreeAtMost w N P) (k : ℕ) : WeightedDegreeAtMost w (k * N) (P ^ k) := by
   induction k with
-  | zero => simpa using WeightedDegeneration.C (w := w) 0 (1 : R)
+  | zero => simpa using WeightedDegreeAtMost.C (w := w) 0 (1 : R)
   | succ k ih => rw [pow_succ, Nat.succ_mul]; exact ih.mul h
 
 section Spaces
@@ -244,12 +244,12 @@ private lemma totalDegree_coeff_reducedCoeffs_le (p : ℕ) (K : Type) [Field K] 
 
 private lemma weightedDegeneration_reducedCoeffs (p : ℕ) (K : Type) [Field K] {n m : ℕ} (D w N : ℕ)
     (Δ : MvPolynomial (Fin n) K) (η : Fin n × Fin m → ChartPolynomial (MvPolynomial (Fin n) K) n m)
-    (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) (hη : ∀ v, WeightedDegeneration (chartVariableWeight p) (chartVariableWeight p v) (η v))
+    (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) (hη : ∀ v, WeightedDegreeAtMost (chartVariableWeight p) (chartVariableWeight p v) (η v))
     (hwt : ∀ b ∈ q.support, Finsupp.weight (chartVariableWeight p) b ≤ N) :
-    WeightedDegeneration (chartVariableWeight p) N (reducedCoeffs p K D w Δ η q) := by
+    WeightedDegreeAtMost (chartVariableWeight p) N (reducedCoeffs p K D w Δ η q) := by
   unfold reducedCoeffs
-  refine WeightedDegeneration.sum2 fun b hb => ?_
-  refine ((WeightedDegeneration.C 0 _).mul (WeightedDegeneration.abelianProd fun v _ => weightedDegeneration_pow (hη v) (b v))).mono ?_
+  refine WeightedDegreeAtMost.sum2 fun b hb => ?_
+  refine ((WeightedDegreeAtMost.C 0 _).mul (WeightedDegreeAtMost.finset_prod fun v _ => weightedDegeneration_pow (hη v) (b v))).mono ?_
   rw [zero_add, ← weight_homogenizedWittCoeff_eq_sum]
   exact hwt b hb
 
@@ -303,7 +303,7 @@ theorem chart_count_le_double_exponential (g δ l y n B : ℕ) (hn : n ≤ g) (h
 theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
     (hChartCount : WeightedChartCountBound) (n l y g A : ℕ) (J : Type) [Fintype J] (Δ : J → MvPolynomial (Fin n) K)
     (η : J → Fin n × Fin (2 ^ l) → ChartPolynomial (MvPolynomial (Fin n) K) n (2 ^ l))
-    (hη : ∀ j v, WeightedDegeneration (chartVariableWeight p) (chartVariableWeight p v) (η j v) ∧
+    (hη : ∀ j v, WeightedDegreeAtMost (chartVariableWeight p) (chartVariableWeight p v) (η j v) ∧
       ∀ b, ((η j v).coeff b).totalDegree ≤ 4 * (n + 1) * (A + 1) * chartVariableWeight p v)
     (hΔ : ∀ j, (Δ j).totalDegree ≤ n * A) (hn : 0 < n) (hg : n ≤ g) (hp : 2 * 2 ^ l ≤ p)
     (hDoubleExpBound : 64 * n * ((7 * (g + 1) * (A + 1) * (g * 2 ^ l * (l + 10 * g + 10))) ^ n *
@@ -311,8 +311,8 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
     ∃ q : ChartPolynomial (MvPolynomial (Fin n) K) n (2 ^ l), q ≠ 0 ∧
       (∀ b, q.coeff b ∈ wittCoeffSpace p K n (2 ^ l)) ∧
       (∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 10 * n + 10) * p ^ 2 ^ l) ∧
-      WeightedDegeneration (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) q ∧
-      (∀ (e' : Fin n → ℤ) i₀, WeightedDegeneration (rowPrimePowerWeight p i₀) ((l + 10 * n + 10 + ∑ i, (e' i).natAbs) * p ^ 2 ^ l)
+      WeightedDegreeAtMost (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) q ∧
+      (∀ (e' : Fin n → ℤ) i₀, WeightedDegreeAtMost (rowPrimePowerWeight p i₀) ((l + 10 * n + 10 + ∑ i, (e' i).natAbs) * p ^ 2 ^ l)
         (wittPowerSubstitution p _ (2 ^ l) e' i₀ q)) ∧
       ∀ j b, (∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) →
         (reducedCoeffs p K (l + 10 * g + 10) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) (Δ j)

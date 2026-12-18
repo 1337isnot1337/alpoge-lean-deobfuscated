@@ -1,6 +1,6 @@
 /- Reading edition
-Uses minimal subadditive minorants obtained by Zorn’s lemma to construct an additive
-functional satisfying prescribed lower bounds compatible with all finite multiset sums.
+For subadditive p with p 0 ≤ 0 on an abelian group, Zorn's lemma and odd minimal
+minorants give additive f ≤ p with c i ≤ f (e i) if all multisets obey ∑ c ≤ p (∑ e).
 -/
 
 module

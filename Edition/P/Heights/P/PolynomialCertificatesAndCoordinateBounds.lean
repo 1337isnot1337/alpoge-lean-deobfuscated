@@ -1,7 +1,9 @@
 /- Reading edition
 Constructs polynomial identities certifying absence of common zeros, specializes
 homogeneous systems over algebraically closed fields, and uses normalized identities to
-bound coordinate absolute values.
+bound coordinate absolute values. The theorem names point2, ext, spec, hOff2 and int are
+archive names. They give a rational point, an extension of a point, a specialization
+subalgebra, homogeneous scaling of evaluation, and integrality of an inverse.
 -/
 
 import Mathlib

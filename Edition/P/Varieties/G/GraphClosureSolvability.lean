@@ -25,7 +25,7 @@ theorem graphLimit_iff_mem_closedGraph {X : Module.End ℂ S} {u a : Completion 
   exact ⟨s, (continuous_fst.tendsto _).comp t, (continuous_snd.tendsto _).comp t⟩
 
 theorem solve {X X' : Module.End ℂ S} (ad : IsAdjointPair2 X X') (sq : X * X = 0) {K : Submodule ℂ (Completion S)} [FiniteDimensional ℂ K]
-    (hK : ∀ u, u ∈ K ↔ IsOrthogonalToRange (X + X') u) (st : ∀ u ∈ K, InClosedGraph X u 0) {C : ℝ} (importedHeightGapProof : ∀ s : S, ∃ k ∈ K, ‖(s : Completion S) - k‖ ≤ C * ‖(X + X') s‖)
+    (hK : ∀ u, u ∈ K ↔ IsOrthogonalToRange (X + X') u) (st : ∀ u ∈ K, InClosedGraph X u 0) {C : ℝ} (hApproximation : ∀ s : S, ∃ k ∈ K, ‖(s : Completion S) - k‖ ≤ C * ‖(X + X') s‖)
     {a : Completion S} (ha : a ∈ Kᗮ) (pa : IsOrthogonalToRange X' a) : ∃ u ∈ Kᗮ, InClosedGraph X u a := by
   have e : K = (LinearMap.range (toCompletionLinear ∘ₗ (X + X')))ᗮ := Submodule.ext fun u => (hK u).trans ⟨fun h _ ⟨s, e⟩ => e ▸ h s, fun h s => h _ ⟨s, rfl⟩⟩
   obtain ⟨y, m, t⟩ := mem_closure_iff_seq_limit.1 ((Submodule.orthogonal_orthogonal_eq_closure _).le (e ▸ ha))
@@ -42,7 +42,7 @@ theorem solve {X X' : Module.End ℂ S} (ad : IsAdjointPair2 X X') (sq : X * X =
     rw [sub_zero] at this
     exact this.congr fun j => by rw [← hs, LinearMap.add_apply, Completion.coe_add, add_sub_cancel_right]
   have g : ∀ v : S, ‖Kᗮ.starProjection v‖ ≤ C * ‖(X + X') v‖ := fun v => by
-    obtain ⟨k, m, l⟩ := importedHeightGapProof v
+    obtain ⟨k, m, l⟩ := hApproximation v
     have := (Kᗮ.norm_starProjection_apply_le (v - k)).trans l
     rwa [map_sub, (Submodule.starProjection_apply_eq_zero_iff _).2 (K.le_orthogonal_orthogonal m), sub_zero] at this
   have c : CauchySeq fun j => Kᗮ.starProjection (s j) := by

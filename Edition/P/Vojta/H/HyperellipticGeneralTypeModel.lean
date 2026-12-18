@@ -390,7 +390,7 @@ private noncomputable def hyperellipticModel : ImportedModel ℚ HyperellipticFi
   x_ne := by
     intro b
     fin_cases b <;> simp [curve_x_ne_zero, curve_y_ne_zero]
-  auxProof := adjoin_curve_coordinates_eq_top
+  coordinatesGenerateField := adjoin_curve_coordinates_eq_top
 
 private lemma curve_forms_regular_on_model (i : Fin 2) (b : Fin (hyperellipticModel.M + 1))
     (q : PrimeSpectrum (hyperellipticModel.chart2 b)) :

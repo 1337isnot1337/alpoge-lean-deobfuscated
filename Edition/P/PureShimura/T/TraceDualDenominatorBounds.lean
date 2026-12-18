@@ -6,7 +6,7 @@ multiplying by the field degree and an irreducible element, controlling denomina
 import P.PureShimura.Z.ZilberPinkSubdatumAndModularFormStatements
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.TraceDualIntegrality
+namespace PureShimura2.SubdataAndModularForms.TraceDualIntegrality
 open Algebra Module nonZeroDivisors
 section
 variable {A K L : Type} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A] [Field K] [CharZero K] [Field L]
@@ -166,4 +166,4 @@ theorem weightedProductSum : heightSubmodule := by
     convert ((ih _ (by omega) f p.1 rfl (by omega) hf).mul (ih _ (by omega) (e i) p.2 rfl (by omega) (hBasisIntegral i))).mul (hScaledTraceDualIntegral i) using 1
     rw [show 2 * d - 1 = 2 * p.1.degree - 1 + (2 * p.2.degree - 1) + 1 by omega]
     ring
-end PureShimura2.hPowDiv2.TraceDualIntegrality
+end PureShimura2.SubdataAndModularForms.TraceDualIntegrality

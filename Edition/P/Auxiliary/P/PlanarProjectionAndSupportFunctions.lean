@@ -78,15 +78,15 @@ theorem projection_le_support (hK : IsBounded K) {p : EuclideanPlane} (hp : p �
     directionalProjection θ p ≤ supportFunction K θ :=
   le_csSup (bdd_above_projection_image hK θ) ⟨p, hp, rfl⟩
 
-theorem support_le_of_projection_le (hNonzero : K.Nonempty) {c : ℝ} (h : ∀ p ∈ K, directionalProjection θ p ≤ c) :
+theorem support_le_of_projection_le (hKNonempty : K.Nonempty) {c : ℝ} (h : ∀ p ∈ K, directionalProjection θ p ≤ c) :
     supportFunction K θ ≤ c :=
-  csSup_le (hNonzero.image _) (by rintro _ ⟨p, hp, rfl⟩; exact h p hp)
+  csSup_le (hKNonempty.image _) (by rintro _ ⟨p, hp, rfl⟩; exact h p hp)
 
 theorem support_empty : supportFunction ∅ = fun _ => 0 := by
   funext θ; simp [supportFunction]
 
-theorem support_mono2 (h : K ⊆ K') (hNonzero : K.Nonempty) (hK' : IsBounded K') (θ : ℝ) : supportFunction K θ ≤ supportFunction K' θ :=
-  support_le_of_projection_le hNonzero fun _ hp => projection_le_support hK' (h hp) θ
+theorem support_mono2 (h : K ⊆ K') (hKNonempty : K.Nonempty) (hK' : IsBounded K') (θ : ℝ) : supportFunction K θ ≤ supportFunction K' θ :=
+  support_le_of_projection_le hKNonempty fun _ hp => projection_le_support hK' (h hp) θ
 
 theorem support_singleton (p : EuclideanPlane) (θ : ℝ) : supportFunction {p} θ = directionalProjection θ p := by simp [supportFunction]
 
@@ -96,10 +96,10 @@ theorem support_periodic (K : Set EuclideanPlane) : Function.Periodic (supportFu
   rw [supportFunction, supportFunction, this]
 
 theorem continuous_supportFun (hK : IsBounded K) : Continuous (supportFunction K) := by
-  rcases K.eq_empty_or_nonempty with rfl | hNonzero
+  rcases K.eq_empty_or_nonempty with rfl | hKNonempty
   · rw [support_empty]; exact continuous_const
   obtain ⟨R, hR⟩ := hK.exists_norm_le
-  refine (LipschitzWith.of_le_add_mul' (2 * R) fun θ θ' => support_le_of_projection_le hNonzero fun p hp => ?_).continuous
+  refine (LipschitzWith.of_le_add_mul' (2 * R) fun θ θ' => support_le_of_projection_le hKNonempty fun p hp => ?_).continuous
   have h1 := projection_le_add_angle_error θ θ' p
   have h2 := projection_le_support hK hp θ'
   have h3 := mul_le_mul_of_nonneg_right (hR p hp) (dist_nonneg (x := θ) (y := θ'))
@@ -123,11 +123,11 @@ theorem support_nonneg_smul (K : Set EuclideanPlane) {t : ℝ} (ht : 0 ≤ t) (�
   rfl
 
 theorem support_convex_hull (hK : IsBounded K) : supportFunction (convexHull ℝ K) = supportFunction K := by
-  rcases K.eq_empty_or_nonempty with rfl | hNonzero
+  rcases K.eq_empty_or_nonempty with rfl | hKNonempty
   · rw [convexHull_empty]
   funext θ
-  refine le_antisymm (support_le_of_projection_le hNonzero.convexHull fun p hp => ?_)
-    (support_mono2 (subset_convexHull ℝ K) hNonzero (isBounded_convexHull.2 hK) θ)
+  refine le_antisymm (support_le_of_projection_le hKNonempty.convexHull fun p hp => ?_)
+    (support_mono2 (subset_convexHull ℝ K) hKNonempty (isBounded_convexHull.2 hK) θ)
   have hThetaLinear : IsLinearMap ℝ (directionalProjection θ) := ⟨directional_projection_add θ, directional_projection_smul θ⟩
   exact convexHull_min (fun q hq => projection_le_support hK hq θ) (convex_halfSpace_le hThetaLinear (supportFunction K θ)) hp
 

@@ -13,7 +13,7 @@ open Matrix hiding inv_zpow
 open PureShimura2.LatticeModel PureShimura2.LatticeModel.K Filter
 open MvPolynomial hiding funext
 open Transfer4 (RulePiece Eqv queryKey CoordDual digitIndex IsAdaptedPoint)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open EntrywiseAnalyticAt.P (relMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d M k κ j : ℕ} {α β : SquareMatrix D.n ℚ} {f : Vec2 D.n ℝ → ℂ} {x : Vec2 D.n ℝ}
 
@@ -22,7 +22,7 @@ theorem height_degree_relation (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
   have b := (C.base M m h3).1
   obtain ⟨k', hKPrimeSpec, w'⟩ := b.full
   have p0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 v.hp.1.ne_zero
-  have sc : ∀ κ f, D.hFLe3 M (k * κ) f → ∀ᶠ j : ℕ in atTop, CoordDual C v M κ ((p : ℂ) ^ j • f) := fun κ f a =>
+  have sc : ∀ κ f, D.IsAutomorphicForm M (k * κ) f → ∀ᶠ j : ℕ in atTop, CoordDual C v M κ ((p : ℂ) ^ j • f) := fun κ f a =>
     (boundedStepPoints v cn sl hyPolar w m a).mono fun j h => (coordDual_iff_homogeneous_and_bound v (homogeneousCoefficients_component w) h3).2 ⟨⟨(relMatrix D).smul_mem a.1 _, fun γ c y q => by
       simp only [Pi.smul_apply, a.2 γ c y q, smul_eq_mul]; ring⟩, fun y q => by
         rw [Pi.smul_apply, smul_eq_mul, map_mul, map_pow, v.hp.2, inv_pow, inv_mul_le_iff₀
@@ -32,7 +32,7 @@ theorem height_degree_relation (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
     ⟨_, pow_ne_zero j p0, h⟩⟩, fun y q => ?_, fun S c y q n => ?_, fun u κ f i hu a => ⟨fun y c => (hu _).2 ?_,
       fun y₀ q n => ?_⟩⟩
   · obtain ⟨i, e⟩ := Function.ne_iff.1 (b.model.ne y q)
-    obtain ⟨j, h⟩ := (eventually_all.2 fun a => sc k' _ ((congrArg (D.hFLe3 M · _) (by
+    obtain ⟨j, h⟩ := (eventually_all.2 fun a => sc k' _ ((congrArg (D.IsAutomorphicForm M · _) (by
       rw [← Nat.mul_succ, Nat.succ_pred_eq_of_pos w.1, mul_comm])).mp
         (homogeneousCoefficients_mul2 (homogeneousCoefficients_pow2 (homogeneousCoefficients_component ⟨hKPrimeSpec, w'⟩ i) k.pred) (homogeneousCoefficients_component ⟨hKPrimeSpec, w'⟩ a)))).exists
     exact ⟨k', fun x => p ^ j * C.θ M x i ^ k.pred, mul_ne_zero (pow_ne_zero j p0) (pow_ne_zero _ e), fun a =>
@@ -52,9 +52,9 @@ theorem height_degree_relation (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
       ((map_div₀ v.ν _ _).symm.trans_le ((hu _).1 (c.2.2.1 l))))) κ)
   have t := homogeneous_of_dvd_level (homogeneousCoefficients_component w i) h3
   obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hKPrimeSpec.ne'
-  obtain ⟨P, p1, p2⟩ := (w' (k * κ) _).1 ((congrArg (D.hFLe3 M · _) (by rw [Nat.succ_eq_add_one]; ring)).mp
+  obtain ⟨P, p1, p2⟩ := (w' (k * κ) _).1 ((congrArg (D.IsAutomorphicForm M · _) (by rw [Nat.succ_eq_add_one]; ring)).mp
     (homogeneousCoefficients_mul2 ((coordDual_iff_homogeneous_and_bound v (homogeneousCoefficients_component w) h3).1 a).1 (homogeneousCoefficients_pow2 t (κ * l))))
-  obtain ⟨Q, hBoundedPreds, hQSpec⟩ := (w' (k * κ) _).1 ((congrArg (D.hFLe3 M · _) (by rw [Nat.succ_eq_add_one]; ring)).mp
+  obtain ⟨Q, hBoundedPreds, hQSpec⟩ := (w' (k * κ) _).1 ((congrArg (D.IsAutomorphicForm M · _) (by rw [Nat.succ_eq_add_one]; ring)).mp
     (homogeneousCoefficients_pow2 t (κ + κ * l)))
   exact ⟨_, P, Q, p1, hBoundedPreds, (hQSpec y₀ q).symm.trans_ne (pow_ne_zero _ n), fun y c z => by
     rw [← p2 y c, ← hQSpec y c]
@@ -75,7 +75,7 @@ theorem hNonneg6 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl :
         (mul_le_mul_of_nonneg_right q (pos_valuation v z).1.le)
       rw [le_inv_mul_iff₀ (v.ν.pos c0), ← map_mul, ← pow_one (digitIndex C v y)]
       exact h.2.1 y z)).exists
-  have u : ∀ α, IsBoundedIsogeny D D (p ^ j) α → ∀ y ∈ D.X, digitIndex C v (translateWitt α y) ≤ p ^ a * digitIndex C v y * v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k := fun α b y z => by
+  have u : ∀ α, IsBoundedIsogeny D D (p ^ j) α → ∀ y ∈ D.X, digitIndex C v (translateWitt α y) ≤ p ^ a * digitIndex C v y * v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k := fun α b y z => by
     obtain ⟨β, c, γ, g, e⟩ := t α b
     have b' : IsBoundedIsogeny D D (p ^ j) β := by
       have := isogeny_trans (height_of_mem_congruence (inv_mem g)) b
@@ -92,7 +92,7 @@ theorem hNonneg6 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl :
   have n1 := (pos_valuation (C := C) v z).1
   have hBound62 := (pos_valuation (C := C) v z').1
   refine (mul_le_mul (u α b y z) (mul_le_mul_of_nonneg_left hPointBound (by positivity)) (by positivity) (by positivity)).trans_eq ?_
-  linear_combination (-(p : ℝ) ^ (a + a) * (digitIndex C v (translateWitt α y') * (v.ν (D.idx5 (criterion_of_coordinate_denominators α) y) ^ k * digitIndex C v y))) * c⟩
+  linear_combination (-(p : ℝ) ^ (a + a) * (digitIndex C v (translateWitt α y') * (v.ν (D.idx5 (ratMatrixToComplex α) y) ^ k * digitIndex C v y))) * c⟩
 
 theorem densityProperty_complexify_of_height (hp : p.Prime) (h : IsBoundedIsogeny D D (p ^ j) α) {q} : densityProperty q 1 (auxWidth p α) := by
   simpa only [Nat.cast_pow, norm_pow, hNormLeR hp, one_pow, inv_one] using entry_bound_of_admissible (q := q) h
@@ -113,9 +113,9 @@ theorem pairing5 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl :
   have hBaseMemX : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
   have hNormLeR := fun x q => (pos_valuation (C := C) v (x := x) q).1
   have hXInvariant : ∀ β ∈ diagonalEqualizer D j M u, ∀ y ∈ D.X, translateWitt β y ∈ D.X := fun β b => b.1.2.1.2
-  obtain ⟨R, hR⟩ : ∃ R : SquareMatrix D.n ℚ → Vec2 D.n ℝ → ℝ, ∀ β y, R β y = digitIndex C v (translateWitt β y) / (v.ν (D.idx5 (criterion_of_coordinate_denominators β) y) ^ k * digitIndex C v y) :=
+  obtain ⟨R, hR⟩ : ∃ R : SquareMatrix D.n ℚ → Vec2 D.n ℝ → ℝ, ∀ β y, R β y = digitIndex C v (translateWitt β y) / (v.ν (D.idx5 (ratMatrixToComplex β) y) ^ k * digitIndex C v y) :=
     ⟨_, fun _ _ => rfl⟩
-  have dp : ∀ β ∈ diagonalEqualizer D j M u, ∀ y ∈ D.X, 0 < v.ν (D.idx5 (criterion_of_coordinate_denominators β) y) ^ k * digitIndex C v y := fun β b y q =>
+  have dp : ∀ β ∈ diagonalEqualizer D j M u, ∀ y ∈ D.X, 0 < v.ν (D.idx5 (ratMatrixToComplex β) y) ^ k * digitIndex C v y := fun β b y q =>
     mul_pos (pow_pos (v.ν.pos (factor_ne_zero_and_cocycle cn b.1 q).1) k) (hNormLeR y q)
   have sc : ∀ β ∈ diagonalEqualizer D j M u, ∃ c : ℂ, ∀ y ∈ D.X, v.ν c * R β y ≤ 1 ∧ 1 ≤ p ^ (a + 1) * (v.ν c * R β y) := fun β b => by
     have o : ∀ y ∈ D.X, ∀ y' ∈ D.X, R β y ≤ p ^ a * R β y' := fun y q y' q' => by
@@ -178,7 +178,7 @@ theorem pairing5 (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl :
       fun β b => (s1 _ (h β b) y q).symm]
     ring
   · have hContinuous := fun f h => ((ho D).2.1 f h).1 y q
-    have c1 : ContinuousWithinAt (fun x => c (ρ β) ^ κ / D.idx5 (criterion_of_coordinate_denominators β) x ^ (k * κ) *
+    have c1 : ContinuousWithinAt (fun x => c (ρ β) ^ κ / D.idx5 (ratMatrixToComplex β) x ^ (k * κ) *
         ∏ β ∈ T.erase (ρ β), c β ^ κ * exists_lattice_matrix_factorization (k * κ) β f x) D.X y := (continuousWithinAt_const.div
       ((hContinuous _ ((ho D).1 _)).pow _) (pow_ne_zero _ (factor_ne_zero_and_cocycle cn b.1 q).1)).mul (tendsto_finsetProd _ fun β b =>
         hContinuous _ (hTermInSpace β (Finset.mem_of_mem_erase b)).1)

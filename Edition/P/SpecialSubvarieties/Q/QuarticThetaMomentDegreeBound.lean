@@ -15,7 +15,7 @@ open Siegel2.AnalyticUniformization (Point3 sym heightSubmodule)
 variable {g M : ℕ}
 
 def Q (c : LayeredIndex g M) (b : ℕ) (F : Point3 g → sameValueAt g → ℂ) : Prop :=
-  (∀ v ∈ LevelFunction g, HasExpGrowthOnReals (F v)) ∧ Place2 (hCoeffZeroNe M) b fun v => InputCodeIndex M c (F v) v / ten_pow_eight_le_T M v
+  (∀ v ∈ LevelFunction g, HasExpGrowthOnReals (F v)) ∧ Place2 (hCoeffZeroNe M) b fun v => InputCodeIndex M c (F v) v / zeroCharTheta M v
 def partner (M : ℕ) (v : Point3 g) (i : Option (Fin g)) (u : sameValueAt g) : ℂ := i.elim 1 fun i => hLt2 M v i u
 variable {c : LayeredIndex g M} {b b' : ℕ} {F F' : Point3 g → sameValueAt g → ℂ}
 theorem Q.mono (h : Q c b F) (hb : b ≤ b' := by norm_num) : Q c b' F := ⟨h.1, h.2.mono hb⟩
@@ -58,7 +58,7 @@ theorem quartic_product_expansion (aevalTower_aeval_scaled : GrowthStatement) (h
     ⟨fun v _ => exp_growth_inverse_column_form profileMoment M v i, Place2.coord3 (φ := hCoeffZeroNe M) (.inl (.inr (.inl (c, i))))⟩
   have p2 : ∀ i j, Q c 90 fun v u => periodVector3 M v i j u := fun i j =>
     ⟨fun v _ => expGrowth_quadratic_hermite profileMoment v i j, r (aevalTower_aeval_scaled g M hM c i j i i).1⟩
-  have hQTriple : ∀ i j k, Q c 90 fun v u => cube_apply_eq_zero M v i j k u := fun i j k =>
+  have hQTriple : ∀ i j k, Q c 90 fun v u => correctedCubicProduct M v i j k u := fun i j k =>
     ⟨fun v _ => expGrowth_cubic_hermite profileMoment v i j k, r (aevalTower_aeval_scaled g M hM c i j k i).2.1⟩
   have hQQuadruple : ∀ i j k l, Q c 90 fun v u => hScaleLe4 M v i j k l u := fun i j k l =>
     ⟨fun v _ => expGrowth_quartic_hermite profileMoment v i j k l, r (aevalTower_aeval_scaled g M hM c i j k l).2.2⟩
@@ -66,7 +66,7 @@ theorem quartic_product_expansion (aevalTower_aeval_scaled : GrowthStatement) (h
     ((p2 i j).add profileMoment (q0.h profileMoment i j).mono).congr fun v _ u => by simp only [periodVector3]; ring
   have hQPiNormTriple : ∀ i j k, Q c 90 fun v u => hLt2 M v i u * hLt2 M v j u * hLt2 M v k u := fun i j k =>
     ((hQTriple i j k).add profileMoment ((((hQPiNorm k).h profileMoment i j).add profileMoment ((hQPiNorm j).h profileMoment i k)).add profileMoment ((hQPiNorm i).h profileMoment j k)).mono).congr
-      fun v _ u => by simp only [cube_apply_eq_zero]; ring
+      fun v _ u => by simp only [correctedCubicProduct]; ring
   have s : ∀ i j k l, Q c 91 fun v u => logHeight2 M v i j * periodVector3 M v k l u + logHeight2 M v k l * periodVector3 M v i j u +
       logHeight2 M v i j * (logHeight2 M v k l * 1) := fun i j k l =>
     (((p2 k l).h profileMoment i j).add profileMoment ((p2 i j).h profileMoment k l)).add profileMoment ((q0.h profileMoment k l).h profileMoment i j).mono

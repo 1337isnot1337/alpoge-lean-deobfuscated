@@ -40,15 +40,15 @@ theorem _root_.TorsionPoints2.P.fourth_supplement_of_torsion_coords : TorsionPoi
   intro K _ A _ g Φ X hD hS hP n hn H hH
   obtain ⟨m, rfl⟩ : ∃ m : ℕ+, (m : ℕ) = n := ⟨⟨n, Nat.pos_of_ne_zero hn⟩, rfl⟩
   have hst := diagonal_equalizer_stable Φ m H (fun P h s => (hH P h).2 s)
-  obtain ⟨hSpec, -, -, hNBound, hThetaBound13, -⟩ := hS 1 ⊥ (fun s p hp => by
+  obtain ⟨hSpec, -, -, hNBound, hNX0, -⟩ := hS 1 ⊥ (fun s p hp => by
     rw [AddSubgroup.mem_bot] at hp ⊢; rw [hp, Matrix.mulVec_zero])
-  have hX : 1 ≤ X := le_trans hNBound hThetaBound13
+  have hX : 1 ≤ X := le_trans hNBound hNX0
   by_cases hpr : (m : ℕ).Prime ∧ X < m
   · obtain ⟨u, hu, h1, h2⟩ := hP m (pre Φ m H) hst hpr.1 hpr.2
     obtain ⟨f, hf⟩ := hD.mor u hu
     refine ⟨1, f, one_pos, hX, ?_, ?_, fun _ _ P hPMem14 => ?_⟩
-    · intro P hPrimePowLe
-      obtain ⟨p, rfl⟩ := point2 Φ m P hPrimePowLe
+    · intro P hMTorsion
+      obtain ⟨p, rfl⟩ := point2 Φ m P hMTorsion
       exact (congrArg (· ∈ H) (hf m p)).mpr (h1 p)
     · intro P hPMem14
       obtain ⟨p, rfl⟩ := point2 Φ m P (hH P hPMem14).1
@@ -60,8 +60,8 @@ theorem _root_.TorsionPoints2.P.fourth_supplement_of_torsion_coords : TorsionPoi
   · obtain ⟨N, u, hu, hN, hNX, h1, h2⟩ := hS m (pre Φ m H) hst
     obtain ⟨f, hf⟩ := hD.mor u hu
     refine ⟨N, f, hN, hNX, ?_, ?_, fun hLeft h2' => absurd ⟨hLeft, h2'⟩ hpr⟩
-    · intro P hPrimePowLe
-      obtain ⟨p, rfl⟩ := point2 Φ m P hPrimePowLe
+    · intro P hMTorsion
+      obtain ⟨p, rfl⟩ := point2 Φ m P hMTorsion
       exact (congrArg (· ∈ H) (hf m p)).mpr (h1 p)
     · intro P hPMem14
       obtain ⟨p, rfl⟩ := point2 Φ m P (hH P hPMem14).1

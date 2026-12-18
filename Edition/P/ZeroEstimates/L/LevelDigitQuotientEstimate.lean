@@ -37,15 +37,15 @@ theorem exists_level_data_digit_bound (hR : PerturbationDistanceBound) : ∃ c :
     (t : TowerConstants2 g Lp) (L : LevelData) (G₀ e₀ ε₀ : ℝ), L.AdmissibleScale c sc' g t G₀ e₀ ε₀ →
     sc'.T = sc.T ^ 20 → sc.T ^ 8 ≤ (L.N : ℝ) → (L.N : ℝ) ≤ 2 * sc.T ^ 8 → sc.T ^ 20 ≤ g.β → sc'.e ≤ (sc'.T ^ 2)⁻¹ → 0 < L.n →
     Real.log (((L.q₀ : ℕ) : ℝ) ^ (2 * L.b * L.n + L.b₀)) ≤ sc.T →
-    ∀ (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.modulus_eq_step_mul_succ2 k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
+    ∀ (shiftedFamily4 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.stepModulus k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
       (stepFamily2 : ∀ r k, w.RationalApproximantFamily sc'.ω (L.M k) sc'.n (t.trunc r).toBoundedStep G₀ G₀ e₀ sc'.τ ε₀),
-    (∀ r k (X : SampleDomain → ZMod (L.modulus_eq_step_mul_succ2 k)), Uniform2 X → norm2 ((shiftedFamily4 r k).Y X) ≤ 2 * √sc.T) →
+    (∀ r k (X : SampleDomain → ZMod (L.stepModulus k)), Uniform2 X → norm2 ((shiftedFamily4 r k).Y X) ≤ 2 * √sc.T) →
     ∀ (n' : ℕ), L.n ≤ n' → n' ≤ 2 * L.b * L.n + L.b₀ → ∀ κ : ℝ, 0 ≤ κ → 16 * (L.n : ℝ) * κ * sc.T ≤ 1 →
     (∀ k, 0 < k → k < L.n → -κ ≤ pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-          (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
-      ((stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.hundred_le_lam k)))) →
+          (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
+      ((stepFamily2 (L.n - k) k).Y (project2 (L.M k) (L.largeRecursionAtLevel k)))) →
     pairing2 (partitionValue w.A.toEquivariantModel fun ω =>
-          (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.hundred_le_lam 0))) ≤ 1 / (2 * sc.T) := by
+          (((project2 (L.M 0) (L.largeRecursionAtLevel 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n')))) ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.largeRecursionAtLevel 0))) ≤ 1 / (2 * sc.T) := by
   obtain ⟨c₁, hFirstConstant⟩ := dist_chain_affine_le_of_perturbation hR
   obtain ⟨c₂, hBoundC2⟩ := dist_rename_affine_le_of_perturbation hR
   refine ⟨max (max c₁ c₂) 3, ?_⟩
@@ -142,7 +142,7 @@ theorem exists_level_data_digit_bound (hR : PerturbationDistanceBound) : ∃ c :
         ≤ norm2 (g.β.toNNReal • L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4) := Filtration2.norm_truncation_le (w.A.pl L.q₀).mass_eq_one _
       _ = g.β * norm2 (L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4) := by
           rw [MetricCone.normOf_smul, Real.coe_toNNReal _ hBetaNonneg]
-  have hErrLe : conditionalEntropy_le_error_bound (((L.n : ℝ) + 2) / L.u) sc'.T ≤ 3 * (sc.T ^ 3)⁻¹ := by
+  have hErrLe : entropyScale (((L.n : ℝ) + 2) / L.u) sc'.T ≤ 3 * (sc.T ^ 3)⁻¹ := by
     have hT12Le : sc.T ^ 12 ≤ sc'.T ^ 2 := by
       rw [hT', ← pow_mul]; exact pow_le_pow_right₀ hOneLeT (by norm_num)
     apply entropy_error_le hx0 (by positivity) hu
@@ -155,7 +155,7 @@ theorem exists_level_data_digit_bound (hR : PerturbationDistanceBound) : ∃ c :
     · apply mul_le_sqrt_of_sq_le_one hx0 (by positivity)
       have := mul_le_mul_of_nonneg_right hRatioLe (sq_nonneg sc'.T)
       rwa [inv_mul_cancel₀ (by positivity)] at this
-  have hF0 : 0 ≤ conditionalEntropy_le_error_bound (((L.n : ℝ) + 2) / L.u) sc'.T := Real.sqrt_nonneg _
+  have hF0 : 0 ≤ entropyScale (((L.n : ℝ) + 2) / L.u) sc'.T := Real.sqrt_nonneg _
   exact alpha_le_inv_two_T_of_main_bound hHundredLeT hT' hN1 hN2 hβ heBound (Nat.cast_nonneg _) hTwentyFourNLe hKappaAux hF0 hErrLe dist_nonneg hX dist_nonneg hD
     le_rfl le_rfl hsum
 

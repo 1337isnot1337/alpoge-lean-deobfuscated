@@ -1,7 +1,7 @@
 /- Reading edition
-Defines rational coefficients by the recurrence for exp of ∑ X^{pʲ}/pʲ and proves by
-strong induction, comparing pth powers with expansion, that all coefficients are p-adic
-integers.
+For prime p, defines artinHasseCoeff in ℚ_[p] via the ghostLogSeries recurrence.
+By strong induction comparing pth powers with expand p and exp(pX), lifts them
+to ℤ_[p] coefficients satisfying IsLogDerivMod at every p^J.
 -/
 
 module
@@ -16,40 +16,40 @@ open Polynomial
 variable {p : ℕ} [hp : Fact p.Prime]
 
 variable (p) in
-def shiftOverlap (m : ℕ) : ℚ_[p] := (ghostLogSeries p (fun _ => (1 : ℚ_[p])) m).coeff m
+def ghostLogCoeff (m : ℕ) : ℚ_[p] := (ghostLogSeries p (fun _ => (1 : ℚ_[p])) m).coeff m
 
 variable (p) in
 def artinHasseCoeff : ℕ → ℚ_[p]
   | 0 => 1
-  | n + 1 => (∑ i : Fin (n + 1), artinHasseCoeff i * shiftOverlap p (n + 1 - i)) / (n + 1)
+  | n + 1 => (∑ i : Fin (n + 1), artinHasseCoeff i * ghostLogCoeff p (n + 1 - i)) / (n + 1)
 decreasing_by exact i.2
 
 theorem artinHasseCoeff_zero : artinHasseCoeff p 0 = 1 := by rw [artinHasseCoeff]
 
-theorem shiftOverlap_zero : shiftOverlap p 0 = 0 := ghostLogSeries_coeff_zero hp.out.ne_zero _ _
+theorem ghostLogCoeff_zero : ghostLogCoeff p 0 = 0 := ghostLogSeries_coeff_zero hp.out.ne_zero _ _
 
-theorem shiftOverlap_one : shiftOverlap p 1 = 1 := by simp [shiftOverlap, ghostLogSeries]
+theorem ghostLogCoeff_one : ghostLogCoeff p 1 = 1 := by simp [ghostLogCoeff, ghostLogSeries]
 
 theorem artinHasseCoeff_one : artinHasseCoeff p 1 = 1 := by
   rw [artinHasseCoeff]
-  simp [artinHasseCoeff_zero, shiftOverlap_one]
+  simp [artinHasseCoeff_zero, ghostLogCoeff_one]
 
-theorem ghostLogSeries_coeff_eq {m J : ℕ} (h : m < p ^ J) : (ghostLogSeries p (fun _ => (1 : ℚ_[p])) J).coeff m = shiftOverlap p m := by
+theorem ghostLogSeries_coeff_eq {m J : ℕ} (h : m < p ^ J) : (ghostLogSeries p (fun _ => (1 : ℚ_[p])) J).coeff m = ghostLogCoeff p m := by
   have := X_pow_dvd_iff.1 (ghostLogSeries_sub_dvd (N := m + 1) hp.out.ne_zero (fun _ => (1 : ℚ_[p])) h
     (Nat.lt_pow_self hp.out.one_lt)) m (Nat.lt_succ_self m)
   rwa [coeff_sub, sub_eq_zero] at this
 
 theorem artinHasseCoeff_recurrence (m : ℕ) : m * artinHasseCoeff p m = ∑ i ∈ Finset.range (m + 1),
-    artinHasseCoeff p i * shiftOverlap p (m - i) := by
-  rw [Finset.sum_range_succ, Nat.sub_self, shiftOverlap_zero, mul_zero, add_zero]
+    artinHasseCoeff p i * ghostLogCoeff p (m - i) := by
+  rw [Finset.sum_range_succ, Nat.sub_self, ghostLogCoeff_zero, mul_zero, add_zero]
   cases m with
   | zero => simp
   | succ n =>
-    rw [artinHasseCoeff, Finset.sum_range (fun i => artinHasseCoeff p i * shiftOverlap p (n + 1 - i))]
+    rw [artinHasseCoeff, Finset.sum_range (fun i => artinHasseCoeff p i * ghostLogCoeff p (n + 1 - i))]
     push_cast
     exact mul_div_cancel₀ _ (by exact_mod_cast Nat.succ_ne_zero n)
 
-theorem artinHasse_isLogDerivMod {N J : ℕ} (h : N ≤ p ^ J) : IsLogDerivMod N (cut2 (artinHasseCoeff p) N)
+theorem artinHasse_isLogDerivMod {N J : ℕ} (h : N ≤ p ^ J) : IsLogDerivMod N (truncSeries (artinHasseCoeff p) N)
     (ghostLogSeries p (fun _ => 1) J) := by
   refine isLogDerivMod_of_recurrence fun m hm => ?_
   rw [artinHasseCoeff_recurrence, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
@@ -57,7 +57,7 @@ theorem artinHasse_isLogDerivMod {N J : ℕ} (h : N ≤ p ^ J) : IsLogDerivMod N
   exact Finset.sum_congr rfl fun i _ => by rw [ghostLogSeries_coeff_eq (by omega)]
 
 theorem expPX_isLogDerivMod (N : ℕ) :
-    IsLogDerivMod N (cut2 (fun i => (p : ℚ_[p]) ^ i / i.factorial) N) ((p : ℚ_[p][X]) * X) := by
+    IsLogDerivMod N (truncSeries (fun i => (p : ℚ_[p]) ^ i / i.factorial) N) ((p : ℚ_[p][X]) * X) := by
   refine isLogDerivMod_of_recurrence fun m _ => ?_
   cases m with
   | zero => simp
@@ -89,9 +89,9 @@ theorem exists_padicInt_pow_div_factorial (n : ℕ) :
   omega
 
 theorem expPX_trunc_eq_one_add_p_mul (N : ℕ) : ∃ E : ℤ_[p][X],
-    cut2 (fun i => (p : ℚ_[p]) ^ i / i.factorial) (N + 1) = 1 + p * E.map (algebraMap ℤ_[p] ℚ_[p]) := by
+    truncSeries (fun i => (p : ℚ_[p]) ^ i / i.factorial) (N + 1) = 1 + p * E.map (algebraMap ℤ_[p] ℚ_[p]) := by
   induction N with
-  | zero => exact ⟨0, by simp [cut2]⟩
+  | zero => exact ⟨0, by simp [truncSeries]⟩
   | succ N ih =>
     obtain ⟨E, hE⟩ := ih
     obtain ⟨e, he⟩ := exists_padicInt_pow_div_factorial (p := p) N
@@ -102,8 +102,8 @@ theorem expPX_trunc_eq_one_add_p_mul (N : ℕ) : ∃ E : ℤ_[p][X],
       PadicInt.algebraMap_apply]
     ring
 
-theorem artinHasse_pow_p_dvd (N : ℕ) : X ^ (N + 1) ∣ cut2 (artinHasseCoeff p) (N + 1) ^ p -
-    expand ℚ_[p] p (cut2 (artinHasseCoeff p) (N + 1)) * cut2 (fun i => (p : ℚ_[p]) ^ i / i.factorial) (N + 1) := by
+theorem artinHasse_pow_p_dvd (N : ℕ) : X ^ (N + 1) ∣ truncSeries (artinHasseCoeff p) (N + 1) ^ p -
+    expand ℚ_[p] p (truncSeries (artinHasseCoeff p) (N + 1)) * truncSeries (fun i => (p : ℚ_[p]) ^ i / i.factorial) (N + 1) := by
   have hN : N + 1 ≤ p ^ N := Nat.lt_pow_self hp.out.one_lt
   have hN' : N + 1 ≤ p ^ (N + 1) := (Nat.lt_pow_self hp.out.one_lt).le
   have h1 := (artinHasse_isLogDerivMod hN').pow p
@@ -129,9 +129,9 @@ theorem pow_p_eq_expand_add_p_mul (B : ℤ_[p][X]) : ∃ D : ℤ_[p][X], B ^ p =
 theorem artinHasseCoeff_succ_integral (n : ℕ) (b : ℕ → ℤ_[p]) (hb : ∀ i < n + 1, (b i : ℚ_[p]) = artinHasseCoeff p i) :
     ∃ c : ℤ_[p], (c : ℚ_[p]) = artinHasseCoeff p (n + 1) := by
   obtain ⟨E, hE⟩ := expPX_trunc_eq_one_add_p_mul (p := p) (n + 1)
-  obtain ⟨D, hD⟩ := pow_p_eq_expand_add_p_mul (cut2 b (n + 1))
-  set B : ℚ_[p][X] := cut2 (artinHasseCoeff p) (n + 1) with hB
-  have hMapEqB : (cut2 b (n + 1)).map (algebraMap ℤ_[p] ℚ_[p]) = B := by
+  obtain ⟨D, hD⟩ := pow_p_eq_expand_add_p_mul (truncSeries b (n + 1))
+  set B : ℚ_[p][X] := truncSeries (artinHasseCoeff p) (n + 1) with hB
+  have hMapEqB : (truncSeries b (n + 1)).map (algebraMap ℤ_[p] ℚ_[p]) = B := by
     rw [map_truncSeries]
     exact Finset.sum_congr rfl fun i hi => by
       simp only [PadicInt.algebraMap_apply, hb i (Finset.mem_range.1 hi)]
@@ -154,7 +154,7 @@ theorem artinHasseCoeff_succ_integral (n : ℕ) (b : ℕ → ℤ_[p]) (hb : ∀ 
   have h3 := artinHasse_pow_p_dvd (p := p) (n + 1)
   rw [hE, truncSeries_succ, map_add, ← hB] at h3
   have h4 : X ^ (n + 2) ∣ (p : ℚ_[p][X]) * (C a * X ^ (n + 1) -
-      (expand ℤ_[p] p (cut2 b (n + 1)) * E - D).map (algebraMap ℤ_[p] ℚ_[p])) := by
+      (expand ℤ_[p] p (truncSeries b (n + 1)) * E - D).map (algebraMap ℤ_[p] ℚ_[p])) := by
     convert dvd_add (dvd_sub h3 h1)
       (h2.mul_right (1 + (p : ℚ_[p][X]) * E.map (algebraMap ℤ_[p] ℚ_[p]))) using 1
     rw [Polynomial.map_sub, Polynomial.map_mul, map_expand, hMapEqB, hD']
@@ -175,7 +175,7 @@ theorem artinHasseCoeff_integral (n : ℕ) : ∃ c : ℤ_[p], (c : ℚ_[p]) = ar
 
 variable (p) in
 theorem exists_integral_artinHasse_coeffs : ∃ b : ℕ → ℤ_[p], b 0 = 1 ∧ b 1 = 1 ∧
-    ∀ J : ℕ, IsLogDerivMod (p ^ J) (cut2 b (p ^ J)) (ghostLogSeries p (fun _ => 1) J) := by
+    ∀ J : ℕ, IsLogDerivMod (p ^ J) (truncSeries b (p ^ J)) (ghostLogSeries p (fun _ => 1) J) := by
   choose b hb using artinHasseCoeff_integral (p := p)
   refine ⟨b, Subtype.ext ((hb 0).trans artinHasseCoeff_zero), Subtype.ext ((hb 1).trans artinHasseCoeff_one), fun J => ?_⟩
   refine IsLogDerivMod.of_map_injective (algebraMap ℤ_[p] ℚ_[p]) Subtype.val_injective ?_

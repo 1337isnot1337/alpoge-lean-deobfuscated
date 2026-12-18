@@ -153,8 +153,8 @@ theorem log_mul_sq_le_band_lintegral {m μ a : ℝ} (hm : 0 < m) (hμ : 0 < μ) 
 
 theorem band_iterate_quadratic_bounds (B₁ : ℕ) {B : ℕ} (hB : 2 ≤ B) {μ : ℝ} (hμ : 0 < μ) (i : ℕ) :
     (max (adjustedBandGain B₁ B μ - 4 * bandStep B * (i + 1 / 2) - bandStep B) 0) ^ 2 ≤
-        8 * bandStep B * iterate_bound_of_nonneg_gain (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i ∧
-      8 * bandStep B * iterate_bound_of_nonneg_gain (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i ≤
+        8 * bandStep B * thresholdIterate (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i ∧
+      8 * bandStep B * thresholdIterate (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i ≤
         (max (adjustedBandGain B₁ B μ - 4 * bandStep B * i) 0) ^ 2 := by
   have hBLower2 : (2 : ℝ) ≤ B := by exact_mod_cast hB
   have hS : 0 ≤ 4 * B * μ / rectangleScale B₁ := by
@@ -181,7 +181,7 @@ theorem log_one_add_inv_nat_nonneg (B : ℕ) : 0 ≤ Real.log (1 + 1 / (B : ℝ)
 
 theorem weighted_band_iterate_nonneg (B₁ B : ℕ) (μ : ℝ) (i : ℕ) :
     0 ≤ Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) *
-      iterate_bound_of_nonneg_gain (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i := by
+      thresholdIterate (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i := by
   have := scale_pos4 B
   exact mul_nonneg (mul_nonneg (log_one_add_inv_nat_nonneg B) (by positivity))
     (iterateBound_nonneg _ _ _ i)

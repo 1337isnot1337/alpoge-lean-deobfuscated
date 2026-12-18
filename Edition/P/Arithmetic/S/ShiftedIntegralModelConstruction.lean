@@ -42,8 +42,8 @@ theorem shifted_integral_model_exists : ImportedModel := by
   have hN2 := hD.N2
   have haPos := hD.a1
   have hN1 : 1 ≤ N := by omega
-  have hD1 : MonicRelationDegreeConditions a N 0 (shearMatrix (l : F) G) := data_shear_zero hD
-  have hEvalZero2 : D.evalBivariate8 (shearMatrix (l : F) G) t (s + l * t) = 0 := by rw [eval_shear_shift]; exact hat
+  have hD1 : MonicRelationDegreeConditions a N 0 (taylorShear (l : F) G) := data_shear_zero hD
+  have hEvalZero2 : D.evalBivariate8 (taylorShear (l : F) G) t (s + l * t) = 0 := by rw [eval_shear_shift]; exact hat
   have hIrrMap := irreducible_map_shear (algebraMap F (AlgebraicClosure F)) hirr (l : F)
   obtain ⟨j, hjBound, -, hw⟩ := ArithmeticCore.D.ReductionOrSmallHeightStatement.exists_shift_weighted_dist_le t (1 : F[X]) one_ne_zero
   have hjLeRank2 : j ≤ Module.finrank ℚ F := by simpa using hjBound
@@ -81,14 +81,14 @@ theorem shifted_integral_model_exists : ImportedModel := by
       rw [hz, mul_zero, h0]
       exact ⟨S.zero_mem, (Real.exp_pos _).le⟩
   have hScaledDegreeLe2 : (C (C c) * G).natDegree ≤ N := (natDegree_C_mul_le _ _).trans hDeg2.le
-  have hShearCoeff : ∀ i k, c * ((shearMatrix (l : F) G).coeff i).coeff k ∈ S ∧
-      house (c * ((shearMatrix (l : F) G).coeff i).coeff k) ≤ (N + 1) * ((2 * (l + 1)) ^ N * Real.exp heightBound) := by
+  have hShearCoeff : ∀ i k, c * ((taylorShear (l : F) G).coeff i).coeff k ∈ S ∧
+      house (c * ((taylorShear (l : F) G).coeff i).coeff k) ≤ (N + 1) * ((2 * (l + 1)) ^ N * Real.exp heightBound) := by
     intro i k
     have h := shear_coeff_mem_and_house_le (l := l) S hScaledDegreeLe2 (Real.exp_pos heightBound).le
       (fun i k => by rw [coeff_C_mul, coeff_C_mul]; exact (hCoeffMem i k).1)
       (fun i k => by rw [coeff_C_mul, coeff_C_mul]; exact (hCoeffMem i k).2) i k
     rwa [shear_mul, shear_C, coeff_C_mul, coeff_C_mul] at h
-  set shiftedPoly := shearMatrix (l : F) G with hGOne
+  set shiftedPoly := taylorShear (l : F) G with hGOne
   have hDeg := hD1.shape.deg
   have hShapeMonic := hD1.shape.monic
   set r : F := -(j : F) with hr
@@ -122,13 +122,13 @@ theorem shifted_integral_model_exists : ImportedModel := by
     · rw [hCoeffEq2, coeff_eq_zero_of_natDegree_lt (p := shiftedPoly) (n := i) (by omega), map_zero, coeff_zero, zero_mul]
       exact S.zero_mem
   set coeffBound : ℝ := (N + 1) * ((2 * (l + 1)) ^ N * Real.exp heightBound) with hB1
-  have hMinorsNonneg : 0 ≤ coeffBound := by positivity
+  have hCoeffBoundNonneg : 0 ≤ coeffBound := by positivity
   have hHouseCoeff : ∀ i k, i < N → house ((scaledPoly.coeff i).coeff k) ≤
       ((a * N : ℕ) + 1) * ((2 * (j + 1)) ^ (a * N) * coeffBound) * Real.exp heightBound ^ (N - 1) := by
     intro i k hi
     rw [hfac i k hi]
     refine (house_mul_le _ _).trans (mul_le_mul ?_ ?_ (house_nonneg _) (by positivity))
-    · refine house_coeff_taylor_neg_nat_le ?_ hMinorsNonneg (fun n => ?_) j k
+    · refine house_coeff_taylor_neg_nat_le ?_ hCoeffBoundNonneg (fun n => ?_) j k
       · exact (natDegree_C_mul_le _ _).trans ((hD1.shape.wt i).trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)))
       · rw [coeff_C_mul]
         exact (hShearCoeff i n).2

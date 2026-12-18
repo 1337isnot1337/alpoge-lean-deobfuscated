@@ -1,6 +1,14 @@
 /- Reading edition
-Combines bounds for weighted sums of minors with the Gram determinant identity to obtain a
-two-sided comparison and derives independence from nonvanishing.
+In the comparison, each vector in vectorFamily has Q coordinates, while y has
+M + 1. A nonzero weighted sum of the products y a * columnMinor vectorFamily α
+requires a nonzero minor. The Gram determinant is then positive, so the vectors
+are linearly independent.
+
+By the Gram identity, the squared norms of these products sum to
+(n + 1)! * normSq2 y * blockMinGram vectorFamily. Summing the individual bounds
+bounds normSq2 y times the Gram determinant by a multiple of ‖z‖² * normSq2 v.
+Since v 0 = 1, the zeroth pairing is z. Cauchy–Schwarz on each pairing gives
+the reverse bound. The last lemma extends row representations to their span.
 -/
 
 import P.Hyperbolicity.H.HyperbolicProofDependencyChain
@@ -55,54 +63,54 @@ theorem independent_of_weighted_sum_ne_zero (hG : GramExistenceAndDeterminantCha
 theorem exists_two_sided_gram_bound (hG : GramExistenceAndDeterminantChange) {n M Q : ℕ}
     (c : Fin (n + 1) → Fin (M + 1) → (Fin (n + 1) → Fin Q) → ℂ)
     (B : Fin (M + 1) → (Fin (n + 1) → Fin Q) → ℝ) :
-    ∃ B' : ℝ, ∀ (y : ComplexVec (M + 1)) (importedIteratedJumpAckermannBound : Fin (n + 1) → ComplexVec Q) (v : ComplexVec (n + 1)) (z : ℂ),
-      v 0 = 1 → (∀ i, partner_orientation_spec (c i) y importedIteratedJumpAckermannBound = v i * z) →
-      (∀ a α, ‖y a * columnMinor importedIteratedJumpAckermannBound α‖ ^ 2 ≤ B a α * normSq2 fun i => v i * z) →
-      normSq2 y * blockMinGram importedIteratedJumpAckermannBound ≤ B' * (‖partner_orientation_spec (c 0) y importedIteratedJumpAckermannBound‖ ^ 2 * normSq2 v) ∧
-        ‖partner_orientation_spec (c 0) y importedIteratedJumpAckermannBound‖ ^ 2 * normSq2 v ≤ B' * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) := by
+    ∃ B' : ℝ, ∀ (y : ComplexVec (M + 1)) (vectorFamily : Fin (n + 1) → ComplexVec Q) (v : ComplexVec (n + 1)) (z : ℂ),
+      v 0 = 1 → (∀ i, partner_orientation_spec (c i) y vectorFamily = v i * z) →
+      (∀ a α, ‖y a * columnMinor vectorFamily α‖ ^ 2 ≤ B a α * normSq2 fun i => v i * z) →
+      normSq2 y * blockMinGram vectorFamily ≤ B' * (‖partner_orientation_spec (c 0) y vectorFamily‖ ^ 2 * normSq2 v) ∧
+        ‖partner_orientation_spec (c 0) y vectorFamily‖ ^ 2 * normSq2 v ≤ B' * (normSq2 y * blockMinGram vectorFamily) := by
   refine ⟨max (∑ p : Fin (M + 1) × (Fin (n + 1) → Fin Q), |B p.1 p.2|)
     ((∑ i, ∑ p : Fin (M + 1) × (Fin (n + 1) → Fin Q), ‖c i p.1 p.2‖ ^ 2) *
       ((n + 1).factorial : ℝ)), ?_⟩
-  intro y importedIteratedJumpAckermannBound v z hzProp hc hB
-  obtain ⟨hfac, -, -⟩ := (hG Q (n + 1)).1 importedIteratedJumpAckermannBound
+  intro y vectorFamily v z hzProp hc hB
+  obtain ⟨hfac, -, -⟩ := (hG Q (n + 1)).1 vectorFamily
   have hK : (1 : ℝ) ≤ ((n + 1).factorial : ℝ) := by
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hz : partner_orientation_spec (c 0) y importedIteratedJumpAckermannBound = z := by rw [hc 0, hzProp, one_mul]
+  have hz : partner_orientation_spec (c 0) y vectorFamily = z := by rw [hc 0, hzProp, one_mul]
   have hNormSqSmul : normSq2 (fun i => v i * z) = ‖z‖ ^ 2 * normSq2 v := by
     simp only [normSq2, norm_mul, mul_pow, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-  have hS : normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound) = ((n + 1).factorial : ℝ) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) := by
+  have hS : normSq2 y * normSq2 (columnMinor vectorFamily) = ((n + 1).factorial : ℝ) * (normSq2 y * blockMinGram vectorFamily) := by
     rw [← hfac]; ring
   have hy := normSq_nonneg11 y
-  have hNonneg : 0 ≤ blockMinGram importedIteratedJumpAckermannBound := by
+  have hNonneg : 0 ≤ blockMinGram vectorFamily := by
     by_contra hneg
     have := mul_neg_of_pos_of_neg (by positivity : (0 : ℝ) < ((n + 1).factorial : ℝ))
       (not_le.mp hneg)
     rw [hfac] at this
-    linarith [normSq_nonneg11 (columnMinor importedIteratedJumpAckermannBound)]
+    linarith [normSq_nonneg11 (columnMinor vectorFamily)]
   have hX : 0 ≤ ‖z‖ ^ 2 * normSq2 v := mul_nonneg (by positivity) (normSq_nonneg11 v)
   rw [hz]
   constructor
-  · have h1 : normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound) ≤
+  · have h1 : normSq2 y * normSq2 (columnMinor vectorFamily) ≤
         (∑ p : Fin (M + 1) × (Fin (n + 1) → Fin Q), |B p.1 p.2|) * (‖z‖ ^ 2 * normSq2 v) := by
       rw [sq_norm_mul_minor_sq_norm, Finset.sum_mul]
       refine Finset.sum_le_sum fun p _ => (hB p.1 p.2).trans ?_
       rw [hNormSqSmul]
       exact mul_le_mul_of_nonneg_right (le_abs_self _) hX
-    calc normSq2 y * blockMinGram importedIteratedJumpAckermannBound ≤ ((n + 1).factorial : ℝ) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) :=
+    calc normSq2 y * blockMinGram vectorFamily ≤ ((n + 1).factorial : ℝ) * (normSq2 y * blockMinGram vectorFamily) :=
           le_mul_of_one_le_left (mul_nonneg hy hNonneg) hK
-      _ = normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound) := hS.symm
+      _ = normSq2 y * normSq2 (columnMinor vectorFamily) := hS.symm
       _ ≤ _ := h1
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) hX
-  · have hsum : normSq2 (fun i => v i * z) = ∑ i, ‖partner_orientation_spec (c i) y importedIteratedJumpAckermannBound‖ ^ 2 := by simp only [normSq2, hc]
+  · have hsum : normSq2 (fun i => v i * z) = ∑ i, ‖partner_orientation_spec (c i) y vectorFamily‖ ^ 2 := by simp only [normSq2, hc]
     have h2 : ‖z‖ ^ 2 * normSq2 v ≤
         (∑ i, ∑ p : Fin (M + 1) × (Fin (n + 1) → Fin Q), ‖c i p.1 p.2‖ ^ 2) *
-          (normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound)) := by
+          (normSq2 y * normSq2 (columnMinor vectorFamily)) := by
       rw [← hNormSqSmul, hsum, Finset.sum_mul]
-      exact Finset.sum_le_sum fun i _ => norm_sq_weighted_minor_sum_le (c i) y importedIteratedJumpAckermannBound
+      exact Finset.sum_le_sum fun i _ => norm_sq_weighted_minor_sum_le (c i) y vectorFamily
     calc ‖z‖ ^ 2 * normSq2 v ≤ _ := h2
       _ = ((∑ i, ∑ p : Fin (M + 1) × (Fin (n + 1) → Fin Q), ‖c i p.1 p.2‖ ^ 2) *
-            ((n + 1).factorial : ℝ)) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) := by
+            ((n + 1).factorial : ℝ)) * (normSq2 y * blockMinGram vectorFamily) := by
           rw [hS]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg hy hNonneg)
 

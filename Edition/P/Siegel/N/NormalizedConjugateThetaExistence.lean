@@ -13,7 +13,7 @@ namespace Siegel2.GaloisActionOnDomainPoints
 open Matrix Complex
 variable {g : ℕ} {σ : ℂ ≃+* ℂ}
 
-def DiagonalGaloisThetaExistence : Prop := ∀ g, FrobeniusData fun L => ∀ (σ : ℂ ≃+* ℂ) (k : ℤ),
+def DiagonalGaloisThetaExistence : Prop := ∀ g, EventuallyOnPositiveMultiples fun L => ∀ (σ : ℂ ≃+* ℂ) (k : ℤ),
   σ (ex (1 / (2 * L ^ 2))) = ex (k / (2 * L ^ 2)) → ∀ τ ∈ siegelProof g, ∃ τ' ∈ siegelProof g, ∃ κ : ℂ, κ ≠ 0 ∧
     ∀ y : SymplecticIndex g → ℤ, σ (exceptionRateNNReal τ fun i => (y i : ℚ) / L) =
       κ * exceptionRateNNReal τ' fun i => ((((fromBlocks (k • 1) 0 0 1 : MatrixFamily g ℤ) *ᵥ y) i : ℤ) : ℚ) / L
@@ -46,8 +46,8 @@ theorem theta_neg (τ : CoordinateFamily g) (y : SymplecticIndex g → ℂ) : co
   have e1 : (-y) ∘ .inl = -(y ∘ Sum.inl) := rfl
   have e2 : (-y) ∘ .inr = -(y ∘ Sum.inr) := rfl
   simp only [term, Equiv.neg_apply, e1, e2, map_neg, ← neg_sub', mulVec_neg, neg_dotProduct_neg]
-theorem theta_eq_phase_mul_constant (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) : bound_of_combined_polynomial_families M τ c = complexEquality τ ((M : ℂ)⁻¹ • matrixCentralizer fun i => (c i : ℕ)) := by
-  rw [← theta_rational_eq2, bound_of_combined_polynomial_families]; simp
+theorem theta_eq_phase_mul_constant (M : ℕ) (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaConstantAtLevel M τ c = complexEquality τ ((M : ℂ)⁻¹ • matrixCentralizer fun i => (c i : ℕ)) := by
+  rw [← theta_rational_eq2, thetaConstantAtLevel]; simp
 theorem natCast_smul_inv_mem {M : ℕ} (hM : 0 < M) (m : SymplecticIndex g → ℤ) : (M : ℂ) • (M : ℂ)⁻¹ • matrixCentralizer m ∈ integerLattice4 (SymplecticIndex g) := by
   rw [smul_inv_smul₀ (by exact_mod_cast hM.ne')]; exact cast_mem_lattice m
 
@@ -189,8 +189,8 @@ theorem thetaForms_mono_of_dvd (M M' : ℕ) (h : 0 < M') (hd : M ∣ M') :
   obtain ⟨e, rfl⟩ := hd
   have he := Nat.pos_of_mul_pos_left h
   let φ : LayeredIndex g M → LayeredIndex g (M * e) := fun c i => ⟨c i * e, Nat.mul_lt_mul_of_pos_right (c i).2 he⟩
-  have hφ : ∀ τ, bound_of_combined_polynomial_families (M * e) τ ∘ φ = bound_of_combined_polynomial_families M τ := fun τ => by
-    ext c; simp only [bound_of_combined_polynomial_families, Function.comp, φ]; congr 1; ext i
+  have hφ : ∀ τ, thetaConstantAtLevel (M * e) τ ∘ φ = thetaConstantAtLevel M τ := fun τ => by
+    ext c; simp only [thetaConstantAtLevel, Function.comp, φ]; congr 1; ext i
     push_cast; exact mul_div_mul_right _ _ (by exact_mod_cast he.ne')
   refine ⟨?_, Subgroup.closure_mono fun γ hγ τ hτ => ?_⟩
   · rintro f ⟨k, P, hP, -, rfl⟩

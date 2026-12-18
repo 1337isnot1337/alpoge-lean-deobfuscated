@@ -13,8 +13,8 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.LocalHeightComparison
-variable {R : GrowthScale} (S : FinitePlace2 R)
+namespace AuxiliaryTheory.GrowthScaleModels.LocalHeightComparison
+variable {R : GrowthScale} (S : AdmissibleModelData R)
 
 theorem eventually_scale_pos2 : ∀ᶠ i in (R.U : Filter ℕ), (0 : ℝ) < S.lam i :=
   ((tendsto_natCast_atTop_atTop.comp S.tendsto_lambda_atTop).mono_left R.hU).eventually_gt_atTop 0
@@ -60,11 +60,11 @@ theorem tendsto_evaluationError_div_lam_sq_J (C : ℝ) (k H : ℕ) (h : ∀ᶠ i
   push_cast
   ring
 
-theorem eventually_ceil_mul_lambda_le (S : FinitePlace2 R) (a : ℝ≥0) :
+theorem eventually_ceil_mul_lambda_le (S : AdmissibleModelData R) (a : ℝ≥0) :
     ∀ᶠ i in (R.U : Filter ℕ), ((⌈(a : ℝ) * S.lam i⌉₊ : ℕ) : ℝ) ≤ (a + 1) * S.lam i := by
   filter_upwards [eventually_scale_pos2 S] with i hl
   have one : (1 : ℝ) ≤ S.lam i := by exact_mod_cast Nat.succ_le_of_lt (Nat.cast_pos.1 hl)
   have := Nat.ceil_lt_add_one (show 0 ≤ (a : ℝ) * S.lam i by positivity)
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.LocalHeightComparison
+end AuxiliaryTheory.GrowthScaleModels.LocalHeightComparison

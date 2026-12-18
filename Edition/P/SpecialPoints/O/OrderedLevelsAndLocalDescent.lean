@@ -15,9 +15,9 @@ open PureShimura2
 
 theorem allFunctions (lv : PureShimura2.F.CanonicalHeights2) (fr : HasLocalProductExpansion.LocalStructureStatement) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (coordForm : HasLocalProductExpansion.AnalyticFrameCoordinates) (exists_bezout_on_zero_locus : B.HasBoundedEqualityExpansion) (n1 : Siegel2.F.hNPos4) (a : UniformExplicitBoundsForm) (b : OrderedLevels) : uniformBoundsForModels :=
     fun n L J M s m scaleChain M0 hMono l r θ ζ weightedMonomial => by
-  have hModelMono := F.hMulLe17.imported_model_mono weightedMonomial (le_ackermann_bound s)
+  have hModelMono := F.TowerBounds.imported_model_mono weightedMonomial (le_ackermann_bound s)
   have e : Eqns2 L J θ M fun ω => ackermannBound2 (ω + s) := fun Γ u v S => by
-    have k : ∀ W, S = relfinrank_bounds_of_orbit_card Γ W → relfinrank_bounds_of_orbit_card (level2 L J M) S = S := by
+    have k : ∀ W, S = orbitSet Γ W → orbitSet (level2 L J M) S = S := by
       rintro W rfl
       exact HasLocalProductExpansion.orbit_eq_saturation.2 fun γ h => HasLocalProductExpansion.orbit_eq_saturation.1 (HasLocalProductExpansion.orbit_is_invariant_family (D := ⟨n, L, J, m⟩) le_rfl W) γ (u h)
     obtain ⟨p, q⟩ := (b n L J M s m scaleChain M0 hMono l r θ ζ weightedMonomial).2 Γ (Q.admissible_of_index (D := ⟨n, L, J, m⟩) lv M0 u v) S

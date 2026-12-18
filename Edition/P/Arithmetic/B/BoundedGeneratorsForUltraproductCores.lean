@@ -24,7 +24,7 @@ theorem exists_transcendental_finrank_succ (h : LargeDegreeDimensionAndApproxima
   have a := (h K L).1 (Finsupp.single P (n : ℤ)) (by rw [Finsupp.degree_single]; omega)
   have b := (h K L).1 (Finsupp.single P (n + 1 : ℤ)) (by rw [Finsupp.degree_single]; omega)
   rw [Finsupp.degree_single] at a b
-  have le : combinedStageValue (Finsupp.single P (n : ℤ)) ≤ combinedStageValue (Finsupp.single P (n + 1 : ℤ)) :=
+  have le : riemannRochSpace (Finsupp.single P (n : ℤ)) ≤ riemannRochSpace (Finsupp.single P (n + 1 : ℤ)) :=
     divisor_space_mono (Finsupp.single_le_single.2 (by omega))
   obtain ⟨x, x1, hxNotMem9⟩ := SetLike.exists_of_lt (le.lt_of_ne fun e => by
     rw [divisorSpaceDimension, ← e, ← divisorSpaceDimension] at b

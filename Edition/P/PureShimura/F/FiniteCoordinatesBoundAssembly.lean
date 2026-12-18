@@ -26,7 +26,7 @@ theorem lattice_statement_of_bounds (hProd5 : GaloisEquivThetaRatios) (formChar 
   have up : ∀ {s' : Finset ℂ} {d' y}, c.IsDefinedOverDegree s' d' y → s' ⊆ s ∪ t → d' ≤ d + 1 → HasBoundedDuplicationModel (s ∪ t : Finset ℂ) (d + 1) (u y) := fun w l l' =>
     (boundedDuplication_of_supportDegree (p.ne _ w.1) ((q _ _ _).1 w).2).imp fun _ o => ⟨o.1.trans l', fun σ f => o.2 σ fun z k => f z (l k)⟩
   have cp := fun T (k : IsSpecialSet E.L E.y₀ Δ T) => (v.n1 _ _ _ a.n).2.1 _ (closed_fiber_slice h v g a b ((b.snd v).1 T k).1 i)
-  refine ⟨_, ((((finite_bounded_generated_subspaces E.n (((d + 1) * (d + 1) + 2) ^ m)).image fun U => relfinrank_bounds_of_orbit_card Δ (domain2 E.L E.y₀ U)).inter_of_left
+  refine ⟨_, ((((finite_bounded_generated_subspaces E.n (((d + 1) * (d + 1) + 2) ^ m)).image fun U => orbitSet Δ (domain2 E.L E.y₀ U)).inter_of_left
     {T | IsSpecialSet E.L E.y₀ Δ T}).biUnion fun T k => (cp T k.2).1).image fun Y => Classical.epsilon (· ∈ Y), fun y j w => ?_⟩
   have z := (concat_mem_domain_iff h x y).2 ⟨i, w.1⟩
   obtain ⟨γ, o, k⟩ := ga _ _ z ((funext (product_theta_concat_apply u u)).symm ▸ boundedDuplication_tensor (up r Finset.subset_union_right le_add_self)
@@ -45,7 +45,7 @@ theorem lattice_statement_of_bounds (hProd5 : GaloisEquivThetaRatios) (formChar 
   have hTrans := (dim_mono9 v.n1 a.n hGSpec).trans (a.finite_orbit_dim_eq _ _ (secondSlice_fiber_eq h g1).1).2.le
   obtain ⟨β, hBetaBound, _, rfl, hBetaMem⟩ := (eq_of_subset_of_dim_le v.n1 a.n (a.point2 w.1).1 hOneLeY.1.1 (a.orbitSet_subset_of_closed hOneLeY.1.1.1 (singleton_subset_iff.2 y2))
     (by omega)).ge (Classical.epsilon_spec (p := (· ∈ Y)) hOneLeY.1.1.2.1)
-  exact ⟨β, hBetaBound, Y, mem_biUnion ⟨⟨_, k, (congrArg (relfinrank_bounds_of_orbit_card Δ) (admissible_compatible_and_domain_eq z').2).trans f⟩, l.1.1⟩ hOneLeY, hBetaMem⟩
+  exact ⟨β, hBetaBound, Y, mem_biUnion ⟨⟨_, k, (congrArg (orbitSet Δ) (admissible_compatible_and_domain_eq z').2).trans f⟩, l.1.1⟩ hOneLeY, hBetaMem⟩
 theorem finiteOptimal_of_uniform (h : OptimalFiniteness D.L D.y₀ Γ) : UniformMaximalSpecialCount D.L D.y₀ Γ := fun δ => (h.2 δ).imp fun C c V u => by
   have a := grading_rep v ar
   replace c := (c V u).1
@@ -62,7 +62,7 @@ theorem finiteOptimal_of_uniform (h : OptimalFiniteness D.L D.y₀ Γ) : Uniform
     rw [defect_eq_of_isLeast v.n1 a.n t]
     omega
   · obtain ⟨p1, p2⟩ := a.point2 (subset_of_closed3 w.1 j.1)
-    obtain ⟨γ, g, _, rfl, z⟩ := Classical.epsilon_spec (p := (· ∈ relfinrank_bounds_of_orbit_card Γ {J})) p1.2.1
+    obtain ⟨γ, g, _, rfl, z⟩ := Classical.epsilon_spec (p := (· ∈ orbitSet Γ {J})) p1.2.1
     refine ⟨γ, g, _, ⟨p1, a.orbitSet_subset_of_closed w.1 (singleton_subset_iff.2 j.1), fun W i k k' => ?_⟩, z⟩
     have := ((v.n1 _ _ _ a.n).2.2.2.2 _ p1).2 W i k
     have := defect_le_dim_sub2 (X := D.X) (𝓕 := adjugateTracePairing D Γ) t (a.orbitSet_subset_of_closed ((a.snd v).1 T t).1 (singleton_subset_iff.2 j.2))

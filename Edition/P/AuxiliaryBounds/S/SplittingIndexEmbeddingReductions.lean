@@ -114,7 +114,7 @@ theorem skipIndexEmbed_ne_skipped {k : ℕ} (hk : k < G.n) (γ : Fin k ⊕ Fin (
 
 end SkipReductions
 
-variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet}
+variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet}
   {c : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {p₀ : Place2 L} {τ₀ τ₁ : L ≃ₐ[ℚ] L} {G₀ e₀ ε₀ : ℝ}
 
 theorem exists_split_reductions (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) {k : ℕ} (hk : k < G.n) {P : Nat.Primes}
@@ -126,8 +126,8 @@ theorem exists_split_reductions (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ�
   haveI : NeZero ((P : ℕ) ^ sc.n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
   obtain ⟨E₀, hDistLeE2, hpr⟩ := G.exists_large_coord_reduction hk.le ((P : ℕ) ^ sc.n)
   have hU := SkipReductions.nondegenerate_comp_injective hDistLeE2 (SkipReductions.skipIndexEmbed_injective G hk)
-  have hCover18 := nondegenerate_galois_frame (w.hPrimeCondition4 P hP') (w.reduction_exists P hP' sc.n) (w.right_independent_of_basis_change 1) hU
-  refine ⟨fun p o => evalBasisCoords (w.right_independent_of_basis_change 1) (galoisReduction (w.reduction_exists P hP' sc.n)) (E₀ o (SkipReductions.skipIndexEmbed G hk p.1)) p.2,
+  have hCover18 := nondegenerate_galois_frame (w.hPrimeCondition4 P hP') (w.reduction_exists P hP' sc.n) (w.galoisConjugateBasis 1) hU
+  refine ⟨fun p o => evalBasisCoords (w.galoisConjugateBasis 1) (galoisReduction (w.reduction_exists P hP' sc.n)) (E₀ o (SkipReductions.skipIndexEmbed G hk p.1)) p.2,
     ?_, ?_⟩
   · convert hCover18
   · intro α τ'
@@ -143,7 +143,7 @@ theorem exists_split_reductions (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ�
       have hu : (0 : ℝ) < G.u := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
       exact SkipReductions.error_sum_le_quarter (by positivity) (by positivity) (by positivity) hQ hu hQLeB2 h1 h2
     · have hiv : w.galoisIntegerLift 1 (encodedDigit G k α) o = G.digitPrefix k (stepIndex G k α) o := congrFun (integerLift_encodedDigit_eq G hk α) o
-      show evalBasisCoords (w.right_independent_of_basis_change 1) (galoisReduction (w.reduction_exists P hP' sc.n)) (E₀ o (SkipReductions.skipIndexEmbed G hk α)) τ' =
+      show evalBasisCoords (w.galoisConjugateBasis 1) (galoisReduction (w.reduction_exists P hP' sc.n)) (E₀ o (SkipReductions.skipIndexEmbed G hk α)) τ' =
         w.primePowerReduction P sc.n (τ' • w.galoisIntegerLift 1 (encodedDigit G k α) o)
       rw [heq, frame_map_coord_reduce, galois_reduction_apply, hiv]
       simp only [Setup2.primePowerReduction, dif_pos hP']
@@ -158,8 +158,8 @@ theorem exists_cut_reductions (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ 
   haveI : NeZero ((P : ℕ) ^ sc.n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
   obtain ⟨E₀, hDistLeE2, hpr⟩ := G.exists_small_coord_reduction hc hk.le ((P : ℕ) ^ sc.n)
   have hU := SkipReductions.nondegenerate_comp_injective hDistLeE2 (SkipReductions.skipIndexEmbed_injective G hk)
-  have hCover18 := nondegenerate_galois_frame (w.hPrimeCondition4 P hP') (w.reduction_exists P hP' sc.n) (w.right_independent_of_basis_change 1) hU
-  refine ⟨fun p o => evalBasisCoords (w.right_independent_of_basis_change 1) (galoisReduction (w.reduction_exists P hP' sc.n)) (E₀ o (SkipReductions.skipIndexEmbed G hk p.1)) p.2,
+  have hCover18 := nondegenerate_galois_frame (w.hPrimeCondition4 P hP') (w.reduction_exists P hP' sc.n) (w.galoisConjugateBasis 1) hU
+  refine ⟨fun p o => evalBasisCoords (w.galoisConjugateBasis 1) (galoisReduction (w.reduction_exists P hP' sc.n)) (E₀ o (SkipReductions.skipIndexEmbed G hk p.1)) p.2,
     ?_, ?_⟩
   · convert hCover18
   · intro α τ'
@@ -177,7 +177,7 @@ theorem exists_cut_reductions (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ 
       exact SkipReductions.error_sum_three_le_quarter (by positivity) hN (by positivity) hQ hu hQLeB2 h1 h2
     · have hiv : w.galoisIntegerLift 1 (encodedSmall G c₀ k α) o = G.smallWithTop c₀ k (stepIndex G k α) o :=
         congrFun (integerLift_encodedSmall_eq G hc hk α) o
-      show evalBasisCoords (w.right_independent_of_basis_change 1) (galoisReduction (w.reduction_exists P hP' sc.n)) (E₀ o (SkipReductions.skipIndexEmbed G hk α)) τ' =
+      show evalBasisCoords (w.galoisConjugateBasis 1) (galoisReduction (w.reduction_exists P hP' sc.n)) (E₀ o (SkipReductions.skipIndexEmbed G hk α)) τ' =
         w.primePowerReduction P sc.n (τ' • w.galoisIntegerLift 1 (encodedSmall G c₀ k α) o)
       rw [heq, frame_map_coord_reduce, galois_reduction_apply, hiv]
       simp only [Setup2.primePowerReduction, dif_pos hP']

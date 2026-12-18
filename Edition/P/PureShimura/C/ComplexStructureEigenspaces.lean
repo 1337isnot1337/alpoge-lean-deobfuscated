@@ -16,11 +16,11 @@ variable {n : ℕ} {D : Datum2} {y b : Vec2 D.n ℝ} {w : Vec2 D.n ℂ}
 
 theorem upperProj_fixed_iff_eigen_I (h : y ∈ periodPoints2 D.L) : D.bracket2 y *ᵥ w = w ↔ D.complexAdjoint y *ᵥ w = I • w := ⟨fun e => by
   have := Upper.wt (tripotent_of_mem_period h) (v := w) (upperProj_eq D y ▸ e :)
-  rw [scaling_zero_iff_components, smul_mulVec, ← Datum2.complexAdjoint] at this
+  rw [iSmulAd, smul_mulVec, ← Datum2.complexAdjoint] at this
   linear_combination (norm := module) -I • this + I_mul_I • D.complexAdjoint y *ᵥ w, fun e => (projectors_on_I_eigen e).2⟩
 theorem eigen_neg_I_of_lowerProj_fixed (h : y ∈ periodPoints2 D.L) (e : D.pm y *ᵥ w = w) : D.complexAdjoint y *ᵥ w = -I • w := by
-  have : scaling_zero_iff_components D.L (permutationTags y) *ᵥ D.pm y *ᵥ w = D.pm y *ᵥ w := by rw [mulVec_mulVec, pm_eq_lowerProj, mul_posProj (tripotent_of_mem_period h)]
-  rw [e, scaling_zero_iff_components, smul_mulVec, ← Datum2.complexAdjoint] at this
+  have : iSmulAd D.L (permutationTags y) *ᵥ D.pm y *ᵥ w = D.pm y *ᵥ w := by rw [mulVec_mulVec, pm_eq_lowerProj, mul_posProj (tripotent_of_mem_period h)]
+  rw [e, iSmulAd, smul_mulVec, ← Datum2.complexAdjoint] at this
   linear_combination (norm := module) -I • this + I_mul_I • D.complexAdjoint y *ᵥ w
 theorem odd_realPart_of_eigen_neg_I (e : D.complexAdjoint y *ᵥ w = -I • w) : weightAt D.L y (fun i => (w i).re) ∧ Lie.residue_partition_sum_mem D.L y (fun i => (w i).re) = w := by
   obtain ⟨u, v, rfl⟩ : ∃ u v, w = permutationTags u + I • permutationTags v := ⟨fun i => (w i).re, fun i => (w i).im, funext fun i => by

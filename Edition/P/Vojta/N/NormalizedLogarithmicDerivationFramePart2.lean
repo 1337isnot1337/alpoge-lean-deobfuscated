@@ -148,9 +148,9 @@ theorem normalized_log_frame_assembly : DualFrameReduction := by
   have hExtendedRealization : 𝒢.Admissible4 a X (L + endpointCutWeight a 2 + endpointCutWeight a 1) 2 := locally_realizable_of_weighted_level_le2 𝒢 hBezout (by omega) (by omega)
   obtain ⟨-, hMProp, hMDet⟩ := (hHoms F 𝒢 a X _ hExtendedRealization).2.1 κ M hcard hMMem
   have hDetUnit : IsUnit M.det := isUnit_iff_ne_zero.mpr hBound
-  have hMapEq : M.map 𝒢.z.val = ratioMinorMatrix (𝒢.z.val ∘ t) (𝒢.importedIteratedJumpAckermannBound v t) id := by
+  have hMapEq : M.map 𝒢.z.val = ratioMinorMatrix (𝒢.z.val ∘ t) (𝒢.derivationEvalMatrix v t) id := by
     ext b k
-    simp only [Matrix.map_apply, M, Matrix.of_apply, ratioMinorMatrix, Germ.importedIteratedJumpAckermannBound, Function.comp, id, div_eq_mul_inv]
+    simp only [Matrix.map_apply, M, Matrix.of_apply, ratioMinorMatrix, Germ.derivationEvalMatrix, Function.comp, id, div_eq_mul_inv]
     rw [mem_and_val_mul _ (hvt b k).1 (hInvMem k).1, val_inv_of_ne_zero2 _ (ht k).1.1 (hInvMem k).1 (htNeZero k)]
   have hMulInv : M.map 𝒢.z.val * M⁻¹.map 𝒢.z.val = 1 := by
     rw [← val_matrix_mul_of_mem _ _ _ (fun i j => (hMMem i j).1) (fun i j => (hMProp i j).1), Matrix.mul_nonsing_inv _ hDetUnit]

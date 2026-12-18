@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace DerivationHeights.ModPReduction.Construction22
 open MvPolynomial Function Filter
-open DerivationHeights.Frame2.Construction22 hiding consistentBlockSum snd_unique exists_witness_for_specialization_map exists_linear_specialization exists_cartier_mem uniformResidues_and_exists_lift shiftDerivation base_proof pre normalize_with_positions
+open DerivationHeights.Frame2.Construction22 hiding consistentBlockSum snd_unique exists_witness_for_specialization_map exists_linear_specialization exists_cartier_mem uniformResidues_and_exists_lift shiftDerivation base_proof pre exists_trace_separating_submodule
 
 variable {σ k K L : Type} [Field k] [Field K] [Field L] [Algebra k K] {u : σ → K} {i : σ} {x y : K}
 section
@@ -132,7 +132,7 @@ theorem finiteDimensional_separable_of_eq_top [CharZero K] {S : IntermediateFiel
   have : FiniteDimensional S K := .of_surjective (Algebra.linearMap _ K) fun x => ⟨⟨x, htPos2.ge trivial⟩, rfl⟩
   exact ⟨this, inferInstance⟩
 variable [Algebra k L] [Algebra K L] [IsScalarTower k K L] [DecidableEq σ]
-theorem shiftDerivation (top : IntermediateField.adjoin k (Set.range u) = ⊤) (D : Derivation k L L)
+theorem exists_dual_derivation_of_adjoin_eq_top (top : IntermediateField.adjoin k (Set.range u) = ⊤) (D : Derivation k L L)
     (h : ∀ j, D (algebraMap K L (u j)) = if i = j then 1 else 0) : ∃ D' : Derivation k K K, ∀ j, D' (u j) = if i = j then 1 else 0 := by
   have inj := (algebraMap K L).injective
   choose d hd using fun x : K => show D (algebraMap K L x) ∈ (algebraMap K L).range by
@@ -147,7 +147,7 @@ theorem shiftDerivation (top : IntermediateField.adjoin k (Set.range u) = ⊤) (
   exact ⟨.mk' ⟨⟨d, fun a b => inj (by simp [hd])⟩, fun c a => inj (by simp [hd, Algebra.smul_def, ← IsScalarTower.algebraMap_apply])⟩
     fun a b => inj (by simp [hd]), fun j => inj (by simp [hd, h])⟩
 variable [CharZero K] [CharZero L] [FiniteDimensional K L]
-theorem normalize_with_positions (O : ValuationSubring L) (q₀ : ∀ c, algebraMap k L c ∈ O) {π : K} (u : UniformResiduesBelowDepth (O.comap (algebraMap K L)) π) {G : Submodule k L}
+theorem exists_fg_trace_separating_submodule (O : ValuationSubring L) (q₀ : ∀ c, algebraMap k L c ∈ O) {π : K} (u : UniformResiduesBelowDepth (O.comap (algebraMap K L)) π) {G : Submodule k L}
     {H : ℕ → Submodule k L} (I : Finset ℕ) (fg : G.FG) (hFinite42 : ∀ r, (H r).FG) {s : ℕ} (s0 : 0 < s) {J g w : L} (w0 : w ≠ 0)
     (hy : (∀ g ∈ G, O.valuation g < O.valuation w) ∨ ((∀ g ∈ G, O.valuation g ≤ O.valuation w) ∧ ∀ r ∈ I, ∀ η ∈ H r,
       O.valuation (η * J * algebraMap K L π) ^ s < O.valuation w ^ r)) (hValLe19 : O.valuation w ≤ O.valuation (g * J * algebraMap K L π) ^ s) :
@@ -254,7 +254,7 @@ theorem pre [Finite σ] (ind : AlgebraicIndependent k u)
       (IsScalarTower.toAlgHom k K L) P)).trans (ga P n)
     exact (((O.comap (algebraMap K L)).valuation_le_one_iff _).2 ((O.valuation_le_one_iff _).1 e.le)).eq_of_not_lt fun z =>
       e.not_lt ((comap_valuation_lt_one_iff10 ..).1 z)
-  obtain ⟨h, n, N, ⟨m, rfl⟩, hUniformizerLt, n1, hTermBound⟩ := normalize_with_positions O q un I fg hFinite42 s0 w0 hy hValLe19
+  obtain ⟨h, n, N, ⟨m, rfl⟩, hUniformizerLt, n1, hTermBound⟩ := exists_fg_trace_separating_submodule O q un I fg hFinite42 s0 w0 hy hValLe19
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : L →ₗ[k] K, ∀ x, Λ x = Algebra.trace K L (h * J * x) :=
     ⟨(Algebra.trace K L).restrictScalars k ∘ₗ LinearMap.mulLeft k _, fun _ => rfl⟩
   obtain ⟨_, ⟨g₁, m₁, rfl⟩, hMin⟩ := exists_max_valuation_of_fg (O.comap (algebraMap K L)) q' (coordForm.map Λ)

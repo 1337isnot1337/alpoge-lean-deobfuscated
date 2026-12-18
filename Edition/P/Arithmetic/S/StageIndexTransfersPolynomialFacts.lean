@@ -138,15 +138,15 @@ theorem dvd_map_of_monicOfDegree (h : BoundedKernelInclusion ν (G^[i + 14] b) �
   rwa [map_monicTruncation_eq π hπ] at hd'
 
 theorem bivariate_dvd_map_of_monic (h : BoundedKernelInclusion ν (G^[i + 10] b) π φ) {P E : R[X][Y]} (hm :
-    P.Monic) (hP : ν.importedPlaneHeightTheorem.size P ≤ G^[i] b)
-    (hE : ν.importedPlaneHeightTheorem.size E ≤ G^[i] b) (hd : P.map (mapRingHom φ) ∣ E.map (mapRingHom φ)) :
+    P.Monic) (hP : ν.bivariatePolySize.size P ≤ G^[i] b)
+    (hE : ν.bivariatePolySize.size E ≤ G^[i] b) (hd : P.map (mapRingHom φ) ∣ E.map (mapRingHom φ)) :
     P.map (mapRingHom π) ∣ E.map (mapRingHom π) := by
   exact (h.doubleCoverPoly hG (i := i + 9)).dvd_map_of_monic hG hm hP hE hd
 
 theorem coefficient_pairing (h : BoundedKernelInclusion ν (G^[i + 6] b) π φ) {α : Type} [DecidableEq α] {d : ℕ} {L : α →
     BivariateCoeffIndex d → R}
     {v : α → R[X][Y]} (hd : d ≤ G^[i] b) (hL : ∀ a t, ν.size (L a t) ≤ G^[i] b)
-    (hWitness : ∀ a, ν.importedPlaneHeightTheorem.size (v a) ≤ G^[i] b)
+    (hWitness : ∀ a, ν.bivariatePolySize.size (v a) ≤ G^[i] b)
     (hφ : IsCoefficientDual (fun a t => φ (L a t)) fun a => (v a).map (mapRingHom φ)) :
     IsCoefficientDual (fun a t => π (L a t)) fun a => (v a).map (mapRingHom π) := by
   intro a c

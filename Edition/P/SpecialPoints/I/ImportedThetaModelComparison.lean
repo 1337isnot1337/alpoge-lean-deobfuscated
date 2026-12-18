@@ -30,8 +30,8 @@ theorem imported_model_basepoint_transfer : importedModelBasepointTransfer := fu
   rwa [show cone2 L J' θ' = cone2 L J θ from q, h, congruence_subgroup_eq_of_domain_eq h, closed_eq_of_domain_eq h h2, optimal_eq_of_domain_eq h h2, component_eq_of_domain_eq h h2,
     special_set_eq_of_domain_eq h, complexity_eq_of_domain_eq h] at b
 
-theorem homogeneous_coefficients_eval {D : Datum2} {M w j : ℕ} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.hFLe3 M w (θ · i)) {P : MvPolynomial κ ℂ}
-    (p : P.IsHomogeneous j) : D.hFLe3 M (w * j) fun y => eval (θ y) P := ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth (fun i => (h i).1) P, fun γ g y u => by
+theorem homogeneous_coefficients_eval {D : Datum2} {M w j : ℕ} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.IsAutomorphicForm M w (θ · i)) {P : MvPolynomial κ ℂ}
+    (p : P.IsHomogeneous j) : D.IsAutomorphicForm M (w * j) fun y => eval (θ y) P := ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth (fun i => (h i).1) P, fun γ g y u => by
   have e : θ (act2 γ y) = D.idx5 (γ.1.map (Int.cast : ℤ → ℂ)) y ^ w • θ y := funext fun i => (h i).2 γ g y u
   simp only [e, MixedShimura2.toFiltration_smul2 p, pow_mul]⟩
 theorem projective_inverse_mul_pow {B κ μ : Type} {Y : Set B} {θ : B → κ → ℂ} {Θ : B → μ → ℂ} {p : B → μ × μ → ℂ} {l : ℕ} (h : IsAdmissible14 Y θ Θ)
@@ -46,14 +46,14 @@ theorem projective_inverse_mul_pow {B κ μ : Type} {Y : Set B} {θ : B → κ �
       ⟨fun i => ?_, fun n => (c y v).2 (right_ne_zero_of_mul ((k y v t).symm.trans_ne n))⟩⟩
   rw [k y v, k y v, mul_left_comm, (c y v).1 i, mul_left_comm]
 variable {R r l : ℕ} {ζ : ℂ}
-theorem complex_coeff_bound_of_integer_size {σ : Type} {P : MvPolynomial σ ℤ} (B : ContainsSpecialLinear2 R) (h : SizeAtMost2 R P) : productCoeff R (map (algebraMap ℤ ℂ) P) :=
+theorem complex_coeff_bound_of_integer_size {σ : Type} {P : MvPolynomial σ ℤ} (B : ScaleAtLeast65536 R) (h : SizeAtMost2 R P) : productCoeff R (map (algebraMap ℤ ℂ) P) :=
   ⟨(Finset.sup_mono (support_map_subset _ _)).trans h.1, fun m => coeff_map (algebraMap ℤ ℂ) P m ▸ AlgebraicHeight.of_int_cast_abs_le (h.2 m) (le_trans (by omega) B)⟩
-theorem bounded_root_of_integer_equation (B : ContainsSpecialLinear2 R) {P : MvPolynomial Unit ℤ} (o : P ≠ 0) (h : SizeAtMost2 R P) (e : aeval (fun _ => ζ) P = 0) : flagWeightsSatisfy (A 2 R) ζ := by
+theorem bounded_root_of_integer_equation (B : ScaleAtLeast65536 R) {P : MvPolynomial Unit ℤ} (o : P ≠ 0) (h : SizeAtMost2 R P) (e : aeval (fun _ => ζ) P = 0) : flagWeightsSatisfy (A 2 R) ζ := by
   have := Place2.eval_poly (s := hFrame7 B) (complex_coeff_bound_of_integer_size B h) (Unit × ℂ) (fun a _ => a.2) _
   refine everyAtom.coordinate_height_transfer.1 Unit ℂ _ (Setup6.hundred_le_lam (j := 1) B) (le_ack_six_of_scale_bound B _) (le_ack_six_of_scale_bound B _) () ζ (·.elim)
     (dependent_of_nontrivial_root (K.P.mono this.h (double_ack_level_le_ack_six B _ (by decide))) ((eval_map _ _ _).trans e) (not_forall.1 fun k => o ?_)) ()
   exact map_injective (algebraMap ℤ ℂ) Int.cast_injective ((MvPolynomial.funext fun x => (k (x ())).trans (map_zero _).symm).trans (map_zero _).symm)
-theorem complex_invariant_of_bounded_image (B : ContainsSpecialLinear2 R) (c : r ≤ R) (c' : l ≤ R) (z : flagWeightsSatisfy R ζ) {𝓔 𝓧 : Set (MvPolynomial (Option (Fin r)) ℤ)} (h : ∀ P ∈ 𝓔 ∪ 𝓧, SizeAtMost2 R P) :
+theorem complex_invariant_of_bounded_image (B : ScaleAtLeast65536 R) (c : r ≤ R) (c' : l ≤ R) (z : flagWeightsSatisfy R ζ) {𝓔 𝓧 : Set (MvPolynomial (Option (Fin r)) ℤ)} (h : ∀ P ∈ 𝓔 ∪ 𝓧, SizeAtMost2 R P) :
     coeffBound2 (A 1 R) fun u : Fin r × Fin r → ℂ => ∃ (v : Option (Fin r) → ℂ) (s : ℂ), v none = ζ ∧
       ((∀ P : 𝓔, eval v (map (algebraMap ℤ ℂ) P.1) = 0) ∧ ∃ P : 𝓧, eval v (map (algebraMap ℤ ℂ) P.1) ≠ 0) ∧
         s ≠ 0 ∧ ∀ m, u m = s * (v (some m.1) * v (some m.2) ^ l) := by
@@ -74,7 +74,7 @@ theorem inv2 (lv : PureShimura2.F.CanonicalHeights2) (fr : HasLocalProductExpans
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one.2 hKCondition
   choose φ p1 p2 using fun i => up _ _ (f1 i)
   obtain ⟨Θ, rfl⟩ : ∃ Θ : Vec2 D.n ℝ → Fin r → ℂ, φ = fun i y => Θ y i := ⟨fun y i => φ i y, rfl⟩
-  have hThetaCoord : ∀ i, D.hFLe3 M (k + 1) (Θ · i) := fun i => ⟨(hOrderAux D _ le).1 ⟨_, p1 i⟩, (p1 i).2.1⟩
+  have hThetaCoord : ∀ i, D.IsAutomorphicForm M (k + 1) (Θ · i) := fun i => ⟨(hOrderAux D _ le).1 ⟨_, p1 i⟩, (p1 i).2.1⟩
   have hThetaScale : ∀ y F, IsAdaptedFrame2 D.L D.y₀ y F → Θ y = d F ^ (k + 1) • (θ' · F) := fun y F h => funext fun i => (p2 i y F h).symm.trans (mul_comm _ _)
   have hScalePowNeZero := fun y F h => pow_ne_zero (k + 1) (d0 y F h)
   have cn : ∀ W ⊆ D.X, cone2 D.L D.y₀ θ' W = natSmulCancels W Θ := fun W hW => Set.ext fun x =>

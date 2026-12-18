@@ -9,10 +9,10 @@ import P.PureShimura.P.PolynomialGrowthAutomorphicForms
 import P.PureShimura.G.GeneratingSectionsAndDimension
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5.Morphism3
+namespace PureShimuraBounds2.ThetaCoordinateBounds.Morphism3
 open PureShimura2 MvPolynomial
-open hPowDiv2 (coefficientSpace GradingRep)
-open hPowDiv2.J (mem_coefficientSpace_iff2)
+open SubdataAndModularForms (coefficientSpace GradingRep)
+open SubdataAndModularForms.J (mem_coefficientSpace_iff2)
 variable {D : Datum2} {κ : Type} [Fintype κ] {k : ℕ} {a b : Vec2 D.n ℝ → κ → ℂ}
 
 theorem hermitianDomain2 {r w : ℕ} {θ : Vec2 D.n ℝ → Fin r → ℂ} (W : HasLocalProductExpansion.LaurentPoly D 3 θ w) (d : Db D k b) :
@@ -70,4 +70,4 @@ theorem proportional_of_cross_products_eq2 (lv : F.CanonicalHeights2) (hDistLe6 
   simpa using p 0 x v
 theorem eval_homogeneous_scaling (lv : F.CanonicalHeights2) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) : GlobalProportionalityOfForms := fun _ _ _ _ _ _ _ => proportional_of_cross_products_eq2 lv hDistLe6 it ho
 
-end PureShimuraBounds2.hBetaLe5.Morphism3
+end PureShimuraBounds2.ThetaCoordinateBounds.Morphism3

@@ -51,16 +51,16 @@ def RationalPlaceCrossTermBound : Prop := ∀ (ι κ : Type) [Fintype ι] [Finty
 def ContactApproximationTransfer : Prop := ∀ (𝒢 : Germ ℚ) (a X L R r c : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (f : ι → 𝒢.K)
   (f₀ g₀ : κ → 𝒢.K) (b : (Fin r ⊕ Fin c) ⊕ Unit → Derivation ℚ 𝒢.K 𝒢.K) (ϑ : ℚ) (Λ : ℝ) (S : Finset Nat.Primes),
   𝒢.Admissible4 a X L 4 → 𝒢.NonexceptionalSUnitValuationBound a X L f → 𝒢.NonexceptionalSUnitValuationBound a X L f₀ → (∀ i, 𝒢.weightedSimplex X L (g₀ i)) → 𝒢.GridBoundary X L b →
-  LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound b f).row → ContactDerivationFrame f₀ g₀ b → ϑ ≠ 0 → 0 < R →
-  IsBoundedTangentFunctional (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound b f) (Real.exp (-Λ)) (fun x => ϑ * 𝒢.z.val (logDerivPairing f₀ g₀ (b x))) →
+  LinearIndependent ℚ (𝒢.derivationEvalMatrix b f).row → ContactDerivationFrame f₀ g₀ b → ϑ ≠ 0 → 0 < R →
+  IsBoundedTangentFunctional (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix b f) (Real.exp (-Λ)) (fun x => ϑ * 𝒢.z.val (logDerivPairing f₀ g₀ (b x))) →
   (∀ w, ∃ (I : κ → ι) (γ : κ → 𝒢.K), (∀ x, logDerivPairing (f ∘ I) γ (b x) = logDerivPairing f₀ g₀ (b x)) ∧ ratioCombinationsInRange R f γ ∧
     ∀ i, 𝒢.weightedSimplex X L (γ i) ∧ (placeNorm w (ϑ * 𝒢.z.val (γ i)) ≤ w.elim (Real.exp (-Λ)) fun _ => 1) ∧
       ∀ q ∉ S, |padicValRat (q : ℕ) (𝒢.z.val (f (I i)))| ≤ R) →
-    DeterminantDecayBound (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound (b ∘ .inl ∘ .inl) f) (𝒢.importedIteratedJumpAckermannBound (Sum.elim (b ∘ .inl ∘ .inr) (b ∘ .inr)) f)
+    DeterminantDecayBound (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix (b ∘ .inl ∘ .inl) f) (𝒢.derivationEvalMatrix (Sum.elim (b ∘ .inl ∘ .inr) (b ∘ .inr)) f)
       ((c / 2 + 1) * Λ - c / 2 * ∑ q ∈ S, Real.log (q : ℕ) - 9 * (a + 1) ^ 2)
 
 def InverseJacobianHeightBound : Prop := ∀ (𝒢 : Germ ℚ) (a X L R : ℕ) (h : ℝ) (ι κ : Type) [Fintype ι] [Fintype κ] [DecidableEq κ]
-  (f : ι → 𝒢.K) (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (g : κ → 𝒢.K), let x := 𝒢.z.val ∘ f; let V := 𝒢.importedIteratedJumpAckermannBound v f
+  (f : ι → 𝒢.K) (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (g : κ → 𝒢.K), let x := 𝒢.z.val ∘ f; let V := 𝒢.derivationEvalMatrix v f
   𝒢.Admissible4 a X L 4 → R ≤ a → 𝒢.NonexceptionalSUnitValuationBound a X L f → 𝒢.GridBoundary X L v → (∀ i, 𝒢.weightedSimplex X L (g i)) →
   (∀ I, (ratioMinorMatrix x V I).det ≠ 0 → logHeight ((ratioMinorMatrix x V I)⁻¹ *ᵥ (𝒢.z.val ∘ g)) ≤ h) →
     ∃ (n : ℕ) (f' : Fin n → 𝒢.K), 𝒢.NonexceptionalSUnitValuationBound (card κ * (card ι * (2 * R + 1)) ^ card κ) X (L + endpointCutWeight a 4) f' ∧

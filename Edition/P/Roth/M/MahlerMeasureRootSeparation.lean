@@ -1,7 +1,11 @@
 /- Reading edition
-Uses resultants, irreducible factors and derivative estimates to bound the distance
-between distinct complex roots of an integer polynomial in terms of its degree and Mahler
-measure.
+Root separation by Mahler measure. For a nonzero integer polynomial `P` of
+degree at most `k` and distinct complex roots `a` and `b` of `P`, proves
+`Real.exp (-(k * (k + 2))) * M ^ (-k) ≤ ‖a - b‖`, where `M` is the Mahler
+measure of `P` over the complex numbers. The roots are assigned normalized
+irreducible factors of `P`. Equal factors are separated by the resultant of
+the factor with its derivative. Distinct factors are separated by their
+resultant. Evaluation and derivative bounds use the Mahler measure.
 -/
 
 module
@@ -79,7 +83,7 @@ private lemma eval_eq_leading_coeff_mul_roots (p : ℂ[X]) (x : ℂ) :
     p.eval x = p.leadingCoeff * (p.roots.map fun β => x - β).prod :=
   (IsAlgClosed.splits p).eval_eq_prod_roots x
 
-private lemma norm_eval_le_mul_mahler_measure2 (p : ℂ[X]) (x : ℂ) :
+private lemma norm_eval_le_mul_mahler_measure (p : ℂ[X]) (x : ℂ) :
     ‖p.eval x‖ ≤ 2 ^ Multiset.card p.roots * max 1 ‖x‖ ^ Multiset.card p.roots * p.mahlerMeasure := by
   rw [eval_eq_leading_coeff_mul_roots, norm_mul, norm_prod_sub_eq_prod_norm, mahlerMeasure_eq_leadingCoeff_mul_prod_roots]
   calc _ ≤ ‖p.leadingCoeff‖ * (2 ^ Multiset.card p.roots * max 1 ‖x‖ ^ Multiset.card p.roots *
@@ -242,12 +246,12 @@ private lemma int_resultant_eq_complex_root_prod (f g : ℤ[X]) :
   have hGSplit : G = C G.leadingCoeff * G₁ := (IsAlgClosed.splits G).eq_prod_roots
   have hcF : Multiset.card F.roots = f.natDegree := by
     rw [IsAlgClosed.card_roots_eq_natDegree, hFDeg]
-  have hCardRoots2 : Multiset.card G.roots = g.natDegree := by
+  have hCardRoots : Multiset.card G.roots = g.natDegree := by
     rw [IsAlgClosed.card_roots_eq_natDegree, hGDeg]
   have hF1Deg : F₁.natDegree = f.natDegree := by
     rw [hF₁, natDegree_multiset_prod_X_sub_C_eq_card, hcF]
   have hGDegEq : G₁.natDegree = g.natDegree := by
-    rw [hG₁, natDegree_multiset_prod_X_sub_C_eq_card, hCardRoots2]
+    rw [hG₁, natDegree_multiset_prod_X_sub_C_eq_card, hCardRoots]
   have h1 : resultant F G f.natDegree g.natDegree =
       F.leadingCoeff ^ g.natDegree * G.leadingCoeff ^ f.natDegree *
         resultant F₁ G₁ f.natDegree g.natDegree := by
@@ -379,7 +383,7 @@ private lemma separation_bound_of_pow_bound {D M : ℝ} (hD : 0 ≤ D) (hM : 1 �
 theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
   classical
   intro k P hP hk a b ha hb hab
-  have hFactorAux := one_le_int_mahler_measure hP
+  have hOneLeMahlerP := one_le_int_mahler_measure hP
   obtain ⟨f, hfP, hfRoot⟩ := exists_normalized_factor_root hP ha
   obtain ⟨g, hgFactor, hgb⟩ := exists_normalized_factor_root hP hb
   have hfi := UniqueFactorizationMonoid.irreducible_of_normalized_factor f hfP
@@ -392,7 +396,7 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
   have haF := mem_complex_roots_of_aeval_zero hfNe hfRoot
   have hMf := one_le_int_mahler_measure hfNe
   have hMfNonneg : 0 ≤ (f.map (Int.castRingHom ℂ)).mahlerMeasure := zero_le_one.trans hMf
-  have hMPNonneg : 0 ≤ (P.map (Int.castRingHom ℂ)).mahlerMeasure := zero_le_one.trans hFactorAux
+  have hMPNonneg : 0 ≤ (P.map (Int.castRingHom ℂ)).mahlerMeasure := zero_le_one.trans hOneLeMahlerP
   have hcF : Multiset.card (f.map (Int.castRingHom ℂ)).roots = f.natDegree := by
     rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_map_eq_of_injective Int.cast_injective]
   have hlc : ‖(f.map (Int.castRingHom ℂ)).leadingCoeff‖ *
@@ -423,7 +427,7 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
     set m := Multiset.card (f.map (Int.castRingHom ℂ)).roots with hm
     have hn' : (derivative f).natDegree ≤ m := by
       rw [hcF]; exact (natDegree_derivative_le f).trans (Nat.sub_le _ _)
-    have hmLe15 : m ≤ k := hcF ▸ hfDeg
+    have hmLeK : m ≤ k := hcF ▸ hfDeg
     set Mf := (f.map (Int.castRingHom ℂ)).mahlerMeasure with hMfDef
     have hRootBound10 := prod_le_of_two_scaled_factors haF hbMem
       (fun α => ‖(derivative (f.map (Int.castRingHom ℂ))).eval α‖)
@@ -441,7 +445,7 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
     have e1 : ((2 : ℝ) ^ m) ^ m ≤ 2 ^ (k ^ 2) := by
       rw [← pow_mul]; exact pow_le_pow_right₀ one_le_two (by nlinarith)
     have e2 : Mf ^ m ≤ (P.map (Int.castRingHom ℂ)).mahlerMeasure ^ k :=
-      (pow_le_pow_right₀ hMf hmLe15).trans (pow_le_pow_left₀ hMfNonneg hfFactor k)
+      (pow_le_pow_right₀ hMf hmLeK).trans (pow_le_pow_left₀ hMfNonneg hfFactor k)
     have key : 1 ≤ ‖a - b‖ ^ 2 * 2 ^ (k ^ 2) * (P.map (Int.castRingHom ℂ)).mahlerMeasure ^ (2 * k) := by
       calc (1 : ℝ) ≤ _ := h1
         _ ≤ ‖(f.map (Int.castRingHom ℂ)).leadingCoeff‖ ^ m *
@@ -457,13 +461,13 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
             exact mul_le_mul e1 (mul_le_mul e2 e2 (pow_nonneg hMfNonneg _) (pow_nonneg hMPNonneg _))
               (mul_nonneg (pow_nonneg hMfNonneg _) (pow_nonneg hMfNonneg _)) (by positivity)
         _ = _ := by ring
-    exact separation_bound_of_pow_bound (norm_nonneg _) hFactorAux k 2 (by norm_num) key
+    exact separation_bound_of_pow_bound (norm_nonneg _) hOneLeMahlerP k 2 (by norm_num) key
   ·
     have hgd := nat_degree_ne_zero_of_root hg0 hgb
     have hbG := mem_complex_roots_of_aeval_zero hg0 hgb
     have hMg := one_le_int_mahler_measure hg0
     have hMgNonneg : 0 ≤ (g.map (Int.castRingHom ℂ)).mahlerMeasure := zero_le_one.trans hMg
-    have hCardRoots2 : Multiset.card (g.map (Int.castRingHom ℂ)).roots = g.natDegree := by
+    have hCardRoots : Multiset.card (g.map (Int.castRingHom ℂ)).roots = g.natDegree := by
       rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_map_eq_of_injective Int.cast_injective]
     have hc := coprime_rat_of_distinct_factors hfP hgFactor hfp hfg hfq
     have h1 := one_le_resultant_norm_prod f g hc
@@ -480,7 +484,7 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
       rw [← mahlerMeasure_mul, ← Polynomial.map_mul]; exact mahler_measure_le_of_dvd hP hfgDvd
     set m := Multiset.card (f.map (Int.castRingHom ℂ)).roots with hm
     set n := Multiset.card (g.map (Int.castRingHom ℂ)).roots with hn
-    have hmLe15 : m ≤ k := by omega
+    have hmLeK : m ≤ k := by omega
     have hnk : n ≤ k := by omega
     set Mf := (f.map (Int.castRingHom ℂ)).mahlerMeasure with hMfDef
     set mahlerG := (g.map (Int.castRingHom ℂ)).mahlerMeasure with hMgDef
@@ -488,7 +492,7 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
       (fun α => ‖(g.map (Int.castRingHom ℂ)).eval α‖)
       (fun α => (2 ^ n * mahlerG) * max 1 ‖α‖ ^ n) ‖a - b‖
       (fun _ _ => norm_nonneg _)
-      (fun α _ => (norm_eval_le_mul_mahler_measure2 _ α).trans_eq (by ring))
+      (fun α _ => (norm_eval_le_mul_mahler_measure _ α).trans_eq (by ring))
       ((norm_eval_le_root_dist_mul_mahler _ a hbG).trans_eq (by ring))
     rw [prod_scaled_max_norm_pow, ← hm] at hRootBound10
     have hF0 : 0 ≤ ((f.map (Int.castRingHom ℂ)).roots.map
@@ -500,7 +504,7 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
       rw [← pow_mul]; exact pow_le_pow_right₀ one_le_two (by nlinarith)
     have e2 : mahlerG ^ m * Mf ^ n ≤ (P.map (Int.castRingHom ℂ)).mahlerMeasure ^ k := by
       calc mahlerG ^ m * Mf ^ n ≤ mahlerG ^ k * Mf ^ k :=
-            mul_le_mul (pow_le_pow_right₀ hMg hmLe15) (pow_le_pow_right₀ hMf hnk) (pow_nonneg hMfNonneg _)
+            mul_le_mul (pow_le_pow_right₀ hMg hmLeK) (pow_le_pow_right₀ hMf hnk) (pow_nonneg hMfNonneg _)
               (pow_nonneg hMgNonneg _)
         _ = (Mf * mahlerG) ^ k := by ring
         _ ≤ _ := pow_le_pow_left₀ (mul_nonneg hMfNonneg hMgNonneg) hMahlerMulLe k
@@ -509,7 +513,7 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
         _ ≤ ‖(f.map (Int.castRingHom ℂ)).leadingCoeff‖ ^ n *
               (‖a - b‖ * ((2 ^ n * mahlerG) ^ m *
                 ((f.map (Int.castRingHom ℂ)).roots.map fun α => max 1 ‖α‖).prod ^ n)) := by
-            rw [← hCardRoots2]
+            rw [← hCardRoots]
             exact mul_le_mul_of_nonneg_left hRootBound10 (by positivity)
         _ = ‖a - b‖ * ((2 ^ n) ^ m * (mahlerG ^ m * (‖(f.map (Int.castRingHom ℂ)).leadingCoeff‖ *
               ((f.map (Int.castRingHom ℂ)).roots.map fun α => max 1 ‖α‖).prod) ^ n)) := by ring
@@ -518,6 +522,6 @@ theorem root_separation_mahler_measure : MahlerRootSeparationBound := by
             refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
             exact mul_le_mul e1 e2 (mul_nonneg (pow_nonneg hMgNonneg _) (pow_nonneg hMfNonneg _)) (by positivity)
         _ = _ := by ring
-    exact separation_bound_of_pow_bound (norm_nonneg _) hFactorAux k 1 le_rfl key
+    exact separation_bound_of_pow_bound (norm_nonneg _) hOneLeMahlerP k 1 le_rfl key
 
 end ArithmeticCore.Roth2.Subspace2

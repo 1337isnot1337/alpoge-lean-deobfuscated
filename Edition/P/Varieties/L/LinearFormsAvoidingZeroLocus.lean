@@ -9,5 +9,5 @@ import P.Varieties.H.HomogeneousEvaluationAndNullstellensatz
 set_option autoImplicit false
 
 namespace ProjectiveVarieties2.E
-theorem exists_linear_forms_avoiding_zeros : DirectionsIncluded → ArithmeticToolkit → LinearNormalizationExists := fun _ _ _ _ _ _ _ I a b => hNPos4.exists_linear_forms_avoiding_zeros2 I a b
+theorem exists_linear_forms_avoiding_zeros : DirectionsIncluded → ArithmeticToolkit → LinearNormalizationExists := fun _ _ _ _ _ _ _ I a b => HomogeneousEvaluation.exists_linear_forms_avoiding_zeros2 I a b
 end ProjectiveVarieties2.E

@@ -109,7 +109,7 @@ def survives {A M : Type} [SMul A M] [Add M] {n : ℕ} (y : CoordinateFamily A) 
 
 def wt {n : ℕ} (s t : SignedDigitExpansion n → ℝ≥0) : LaurentPoly n := fun q =>
   if (q.2 : ℕ) = q.1.1.depth3 then (if q.1.2 then t q.1.1 else s q.1.1) else 0
-def o097893 (n : ℕ) (T : Finset (Fin 7)) : ℕ := (Finset.univ.filter fun β : SignedDigitExpansion n => β.slot ∈ T).card
+def sevenSlotCoordinateCount (n : ℕ) (T : Finset (Fin 7)) : ℕ := (Finset.univ.filter fun β : SignedDigitExpansion n => β.slot ∈ T).card
 
 structure StageDatum (V : Type) (n : ℕ) where
   y : V
@@ -119,8 +119,8 @@ structure StageDatum (V : Type) (n : ℕ) where
 def StageDatum.map {V V' : Type} {n : ℕ} (f : V → V') (x : StageDatum V n) : StageDatum V' n := ⟨f x.y, x.s, x.t, x.β⟩
 def StageDatum.SlotIndex {V : Type} {n : ℕ} (x : StageDatum V n) : Prop := x.s ≠ 0 ∨ x.t ≠ 0
 
-def stageSubspace {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n)
-    (E : IsPlaneNorm n → EffectiveMixedShimuraModelForm.SampleDomain → ZMod (p ^ n)) (σ : ℝ) (x : StageDatum (CoordinateFamily (ZMod (p ^ n))) n) :
+def stageSubspace {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} (ζ : GrowthScaleModels.PrimePowerCombination W n)
+    (E : IsPlaneNorm n → GrowthScaleModels.SampleDomain → ZMod (p ^ n)) (σ : ℝ) (x : StageDatum (CoordinateFamily (ZMod (p ^ n))) n) :
     W.M.Sub Unit :=
   (ζ (survives x.y E) (wt x.s x.t)).step (x.β * σ)
 
@@ -146,8 +146,8 @@ def N : ℝ := s.ε / s.A
 theorem N_pos : 0 < s.N := div_pos s.ε_pos s.A_pos
 def volume3 (β : SignedDigitExpansion n) (α : ℝ) : StageDatum V n := ⟨0, Pi.single β 1, Pi.single β 1, α⟩
 def cut2 (ω : Fin 7 → ℝ≥0) (γ : ℝ) : StageDatum V n := ⟨0, 0, fun β => ω β.slot, γ * s.N⟩
-def controlled_approx_of_same_point (z : V) (T : Finset (Fin 7)) (θ : ℝ) : StageDatum V n :=
-  ⟨z, fun β => if β.slot ∈ T then 1 else 0, 0, o097893 n T * s.A - θ * s.N⟩
+def slotSubsetStageDatum (z : V) (T : Finset (Fin 7)) (θ : ℝ) : StageDatum V n :=
+  ⟨z, fun β => if β.slot ∈ T then 1 else 0, 0, sevenSlotCoordinateCount n T * s.A - θ * s.N⟩
 def M : LatticeExpression (StageDatum V n) :=
   .infList (.atom (volume3 n none s.A)) ((Finset.univ : Finset (SignedDigitExpansion n)).toList.map fun β =>
     .atom (volume3 n β s.A) ⊓ .atom ⟨0, 0, Pi.single β 1, 0⟩)
@@ -155,7 +155,7 @@ def CoordPolynomial : LatticeExpression (StageDatum V n) :=
   s.M n ⊓ .joinExpressions (.atom (s.cut2 n 1 1)) ((Finset.univ : Finset (SignedDigitExpansion n)).toList.map fun β =>
     .atom (volume3 n β (s.A + s.ε * s.N)))
 def S : Constraint V → LatticeExpression (StageDatum V n)
-  | .t z T θ => (s.M n ⊓ .atom (s.controlled_approx_of_same_point n z T θ)) ⊔ s.CoordPolynomial n
+  | .t z T θ => (s.M n ⊓ .atom (s.slotSubsetStageDatum n z T θ)) ⊔ s.CoordPolynomial n
   | .c ω γ => (s.M n ⊓ .atom (s.cut2 n ω γ)) ⊔ s.CoordPolynomial n
 end InfiniteDepthScaling
 

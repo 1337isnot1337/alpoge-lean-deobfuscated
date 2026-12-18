@@ -9,12 +9,12 @@ import P.PureShimura.S.SeparablePolynomialDenominatorBounds
 set_option autoImplicit false
 set_option pp.maxSteps 400
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hBOne
-open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.hEAux7 Polynomial
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.PadicLevelBounds Polynomial
 open Algebra (adjoin)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open GeometricPointStabilizers.SpecialPointTorsion (PolynomiallyBounded)
-variable {D : Datum2} {x : Vec2 D.n ℝ} {η : SquareMatrix D.n ℚ} {V : ShiftedBaseIndex D.n}
+variable {D : Datum2} {x : Vec2 D.n ℝ} {η : SquareMatrix D.n ℚ} {V : RationalSubspace D.n}
 
 theorem complexMatrix_natSmul {n : ℕ} (N : ℕ) (A : SquareMatrix n ℚ) : hMem8 ((N : ℚ) • A) = (N : ℂ) • hMem8 A := Matrix.ext fun _ _ => by simp [hMem8]
 theorem shiftOverlap (hx : x ∈ D.X) (h : harm D.L η) (c : Commute (realMatrix η) (ad D.L ℝ x)) (u : η.det ≠ 0) : extendedDegree (hMem8 η) ∧ ∀ N : ℕ,
@@ -96,4 +96,4 @@ theorem main_of_bounds (hScaledBound : CentralIdempotentDecomposition) : Central
     have := intCast_le_one4 (v := v) (N' * A i j)
     rwa [← e, map_mul, o, one_mul] at this
 
-end PureShimura2.EffectiveLieBound.hBOne
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants

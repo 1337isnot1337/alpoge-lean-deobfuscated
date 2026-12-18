@@ -22,8 +22,8 @@ open AuxiliaryTheory.AuxiliaryBounds
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
-open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
+open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem genericFiberInterp_eq_of_chart {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (hM : M.mass2 = 1) {k : ℕ} (D : LocalModels.Data2 M k)
@@ -67,8 +67,8 @@ private theorem truncate_smul2 {c : ℝ≥0} (hc : c ≠ 0) (B : ℝ≥0) (y : A
 theorem localRules_shiftedStep_props {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) (hl : l ≠ 0) (h : DependsOn Z (I : Set CoordSlot)) :
     A.isFiniteBasic (normalizedFiltration ρ (component2 A.toEquivariantModel l Z)) ∧
     d.D (normalizedFiltration ρ (component2 A.toEquivariantModel l Z)) ≤ C * (MetricCone.norm2 (component2 A.toEquivariantModel l Z) + 1) ∧
-    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit ((normalizedFiltration ρ (component2 A.toEquivariantModel l Z)).step a) := by
-  have on : (PartitionPath.F (Setoid.ker Z)).Adapted2 I := PartitionPath.supported_F (PrimeCoordinates.dependsOn_iff_kerOn.1 h)
+    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I) Unit ((normalizedFiltration ρ (component2 A.toEquivariantModel l Z)).step a) := by
+  have on : (PartitionPath.F (Setoid.ker Z)).AdaptedTo I := PartitionPath.supported_F (PrimeCoordinates.dependsOn_iff_kerOn.1 h)
   have hl' : (0 : ℝ) < 1 / (l : ℝ) := by positivity
   obtain ⟨fin, hD⟩ := hA.scaledPartitionFamily _ (1 / l) 0 hl' (ρ / l) ⟨I, on⟩
   have e : normalizedFiltration ρ (component2 A.toEquivariantModel l Z) =
@@ -117,4 +117,4 @@ theorem norm_genericFiber_le_projectiveInterp {d : DegreeTheory A} {C : ℝ} (hA
   exact (pow_le_pow_iff_left₀ (MetricCone.normOf_nonneg _) (MetricCone.normOf_nonneg _) two_ne_zero).1
     (by rw [e]; linarith [reductionData P])
 
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels

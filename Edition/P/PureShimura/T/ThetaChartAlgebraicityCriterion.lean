@@ -11,13 +11,13 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 FrobeniusData HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace PrimeFiltrationFamily
 open Siegel2.F
 variable {A κ : Type} [Fintype κ] {X Y : Set A} {θ : A → κ → ℂ}
 
 theorem eval_smul_of_isHomogeneous6 {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) :
-    eval (s • x) P = s ^ k * eval x P := Siegel2.hMulBound6.evalTwo_smul_of_isHomogeneous h (RingHom.id ℂ) s x
+    eval (s • x) P = s ^ k * eval x P := Siegel2.CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous h (RingHom.id ℂ) s x
 theorem exists_homogenization4 (P : MvPolynomial κ ℂ) (c₀ : κ) {e : ℕ} (he : P.totalDegree ≤ e) : ∃ Q : MvPolynomial κ ℂ,
     Q.IsHomogeneous e ∧ ∀ x : κ → ℂ, x c₀ ≠ 0 → eval x Q = x c₀ ^ e * eval (fun c => x c / x c₀) P := by
   refine ⟨∑ k ∈ Finset.range (P.totalDegree + 1), MvPolynomial.X c₀ ^ (e - k) * homogeneousComponent k P,
@@ -40,7 +40,7 @@ theorem mem_chart_vanishing_ideal_iff {c₀ : κ} {P : MvPolynomial κ ℂ} :
 theorem level_locus_subvariety_and_dim (fill : Siegel2.AlgebraicLocusFromLocalCharts) (hCover35 : Siegel2.DominatesNineAckIterates) (k1_2 : AdjointPairs) (k2 : OperatorAnticommutators) (tensor2 : ModelDimensionFormula) {𝒯 : Finset (Finset κ)} (hModel18 : ImportedModel X θ 𝒯)
     {m : ℕ} (sub : Y ⊆ X) (ne : Y.Nonempty)
     (exists_torsion_mul_eval_ne_zero : ∀ f ∈ coordForm θ, ∀ f' ∈ coordForm θ, (∀ y ∈ Y, f y * f' y = 0) → (∀ y ∈ Y, f y = 0) ∨ ∀ y ∈ Y, f' y = 0)
-    (sat : ∀ y ∈ Y, ∀ x ∈ X, Orthogonal2 (θ y) (θ x) → x ∈ Y)
+    (sat : ∀ y ∈ Y, ∀ x ∈ X, NonzeroScalarProportional (θ y) (θ x) → x ∈ Y)
     (rk : ∀ c₀ (q : Fin (m + 1) → MvPolynomial κ ℂ), ∃ R : MvPolynomial (Fin (m + 1)) ℂ, R ≠ 0 ∧ aeval q R ∈ hSegment θ c₀ Y)
     (cl : ∀ c₀, ∀ T ∈ 𝒯, ∀ x ∈ closure (embed2 θ c₀ '' {y ∈ Y | θ y c₀ ≠ 0}), ∏ i ∈ T, x i ≠ 0 →
       x ∈ embed2 θ c₀ '' {y ∈ Y | θ y c₀ ≠ 0})
@@ -102,7 +102,7 @@ theorem chart_dependence_of_dimension_bound (h : F.IndependentFormCountBound) : 
   choose Q hQ hQEq12 using fun α : Fin (m + 1) → Fin (d + 1) => exists_homogenization4 (∏ i, q i ^ (α i : ℕ)) c₀ (e := (m + 1) * (d * e))
     ((totalDegree_finsetProd _ _).trans ((Finset.sum_le_card_nsmul _ _ (d * e) fun i _ =>
       (totalDegree_pow _ _).trans (Nat.mul_le_mul (Nat.lt_succ_iff.1 (α i).2) (he i))).trans (by simp)))
-  have dep : ¬LinearIndependent ℂ fun α (x : D.scheme_bound_of_auxiliary_inputs U y) => eval (θ x) (Q α) := fun li => by
+  have dep : ¬LinearIndependent ℂ fun α (x : D.subspaceSlice U y) => eval (θ x) (Q α) := fun li => by
     have := hC _ _ (fun α x => eval (θ x) (Q α)) (fun α => (hFull _ _).2 ⟨Q α, hQ α, fun _ _ => rfl⟩) li
     have a : k * ((m + 1) * (d * e)) + 1 ≤ (k * ((m + 1) * e) + 1) * (d + 1) := by nlinarith [Nat.zero_le (k * ((m + 1) * e))]
     have c := this.trans (Nat.mul_le_mul_left C (Nat.pow_le_pow_left a m))

@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura3.FinalAssembly.shift_invariant_of_le
 open Matrix Complex PureShimura2 PureShimura2.L
 open Siegel2 (MatrixFamily CoordinateFamily IsInfinitesimallySymplectic hcLe2 siegelProof coefficientNorm2)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget group_compatibility_of_lifts matrixBlock e3 local_rules low siegelBlockMatrices hSignSq tau2 lowerUnit point2 LieBlockAlgebraStatement JacobiGroupLiftStatement MixedCoordinateStatement ComplexStructureEquivariance IsPowerProductForm ReducedFourVertexData)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget jacobiBlockMatrix matrixBlock e3 local_rules low siegelBlockMatrices hSignSq tau2 lowerUnit point2 LieBlockAlgebraStatement JacobiGroupLiftStatement MixedCoordinateStatement ComplexStructureEquivariance IsPowerProductForm ReducedFourVertexData)
 variable {n g r : ℕ}
 
 section
@@ -69,7 +69,7 @@ theorem realCoordinates_mulVec (a : SquareMatrix n ℝ) (μ : Vec2 n ℂ) : resi
 theorem zero_mem_symplectic_lie2 : IsInfinitesimallySymplectic (0 : MatrixFamily g ℝ) := by simp [IsInfinitesimallySymplectic]
 
 variable {ρ : Vec2 n ℚ →ₗ[ℚ] MatrixFamily (g + r) ℚ} {T : CoordinateFamily (g + r)} {μ : Vec2 n ℂ} {p : MatrixFamily (g + r) ℝ} {a : SquareMatrix n ℝ}
-theorem period_lift_iff_real_coordinates (hLinear10 : LieBlockAlgebraStatement) (hwLe : ComplexStructureEquivariance) : FieldInequalityAt ρ T μ ↔ T ∈ siegelBlockMatrices g r ∧ growthRate ρ ℝ (xr μ) = imagBlockMatrix (hcLe2 (tau2 T)) (lowerUnit T) ((hSignSq T).map im) ∧
+theorem period_lift_iff_real_coordinates (hLinear10 : LieBlockAlgebraStatement) (hwLe : ComplexStructureEquivariance) : IsSiegelLift ρ T μ ↔ T ∈ siegelBlockMatrices g r ∧ growthRate ρ ℝ (xr μ) = imagBlockMatrix (hcLe2 (tau2 T)) (lowerUnit T) ((hSignSq T).map im) ∧
     growthRate ρ ℝ (residue_partition_sum_mem μ) = realBlockMatrix (lowerUnit T) ((hSignSq T).map re) := and_congr_right fun h => by
   have k : ∀ x : Vec2 n ℝ, growthRate ρ ℂ (permutationTags x) = local_rules (growthRate ρ ℝ x) := fun x => by
     ext; simp [growthRate, local_rules, permutationTags, Fintype.linearCombination_apply, Matrix.sum_apply]
@@ -85,8 +85,8 @@ theorem period_lift_iff_real_coordinates (hLinear10 : LieBlockAlgebraStatement) 
   simp [← Matrix.ext_iff, local_rules, Complex.ext_iff, forall_and]
 
 theorem modularAction (l : coefficientNorm2) (hLinear10 : LieBlockAlgebraStatement) (M2 : JacobiGroupLiftStatement) (hCubeMul : MixedCoordinateStatement) (hwLe : ComplexStructureEquivariance) {γ : MatrixFamily g ℝ} (s : γ ∈ symplecticGroup (Fin g) ℝ) {b : IsPowerProductForm g r ℝ}
-    {c : ReducedFourVertexData r ℝ} (cs : c.IsSymm) (A : IsSymplecticIntertwiner ρ ℝ (group_compatibility_of_lifts γ b c) a) (h : FieldInequalityAt ρ T μ) {τ : CoordinateFamily g} (t : τ ∈ siegelProof g) (e : hcLe2 τ = γ * hcLe2 (tau2 T) * γ⁻¹) :
-    FieldInequalityAt ρ (point2 τ (γ * lowerUnit T + b) (hSignSq T + local_rules (c + (2 : ℝ)⁻¹ • scaledBoxBudget b (γ * lowerUnit T)))) (a.map ofReal *ᵥ μ) := by
+    {c : ReducedFourVertexData r ℝ} (cs : c.IsSymm) (A : IsSymplecticIntertwiner ρ ℝ (jacobiBlockMatrix γ b c) a) (h : IsSiegelLift ρ T μ) {τ : CoordinateFamily g} (t : τ ∈ siegelProof g) (e : hcLe2 τ = γ * hcLe2 (tau2 T) * γ⁻¹) :
+    IsSiegelLift ρ (point2 τ (γ * lowerUnit T + b) (hSignSq T + local_rules (c + (2 : ℝ)⁻¹ • scaledBoxBudget b (γ * lowerUnit T)))) (a.map ofReal *ᵥ μ) := by
   obtain ⟨m, x, y⟩ := (period_lift_iff_real_coordinates hLinear10 hwLe).1 h
   obtain ⟨m', p1, p2, hParamRelation, -⟩ := (hCubeMul g r).2.1 τ t (γ * lowerUnit T + b) _ (((hCubeMul g r).1 T m).2.1.add
     ((cs.add (((hLinear10 g r).1 ℝ 0 0 0 0 0 b (γ * lowerUnit T) 0 0).2.2.2.1.smul (2 : ℝ)⁻¹)).map ofReal))
@@ -125,7 +125,7 @@ theorem transfer_of_lie_inputs (l : coefficientNorm2) (hLinear10 : LieBlockAlgeb
       have := hTauAux.conjTranspose_mul_mul_same (B := γ⁻¹) (mulVec_injective_iff_isUnit.2 (.of_mul_eq_one _ (inv_mul3 s)))
       rwa [conjTranspose_eq_transpose_of_trivial, Siegel2.extendModuli, mul_neg, neg_mul, ← mul_assoc, ← j_mul_eq_inv_transpose_mul_j s, mul_assoc (J _ _), mul_assoc (J _ _)] at this)
     exact (hMuAux _).2 ⟨_, modularAction l hLinear10 M2 hCubeMul hwLe s cs A h t e⟩
-  have hAdImageEq : ∀ T μ, FieldInequalityAt ρ T μ → growthRate ρ ℝ (ad D.L ℝ (residue_partition_sum_mem μ) *ᵥ xr μ) = toSubmodule2 0 0 0 ((4 : ℝ) • (hSignSq T).map im) := fun T μ h => by
+  have hAdImageEq : ∀ T μ, IsSiegelLift ρ T μ → growthRate ρ ℝ (ad D.L ℝ (residue_partition_sum_mem μ) *ᵥ xr μ) = toSubmodule2 0 0 0 ((4 : ℝ) • (hSignSq T).map im) := fun T μ h => by
     obtain ⟨m, x, y⟩ := (period_lift_iff_real_coordinates hLinear10 hwLe).1 h
     rw [hActionProperty, x, y, imagBlockMatrix, realBlockMatrix, ((hLinear10 g r).1 ℝ _ _ 0 _ _ _ _ _ _).2.2.2.2 zero_mem_symplectic_lie2 ((l g).1 (tau2 T) m.2).2.1, pairing_neg_right]
     congr 1
@@ -163,13 +163,13 @@ theorem transfer_of_lie_inputs (l : coefficientNorm2) (hLinear10 : LieBlockAlgeb
       ⟨(hSignSq T₀ - hSignSq T).map re - _, ((((hCubeMul g r).1 _ h₀.1).2.1.sub ((hCubeMul g r).1 _ h.1).2.1).map re).sub ((bs _ _).smul _), by
         rw [sub_add_cancel]
         exact Matrix.ext fun i j => Complex.ext (by simp [local_rules]) (by simpa [local_rules] using congrFun₂ e i j)⟩
-    have k : ∀ x, ∃ y, growthRate ρ ℝ y * group_compatibility_of_lifts γ b c = group_compatibility_of_lifts γ b c * growthRate ρ ℝ x := fun x => by
+    have k : ∀ x, ∃ y, growthRate ρ ℝ y * jacobiBlockMatrix γ b c = jacobiBlockMatrix γ b c * growthRate ρ ℝ x := fun x => by
       obtain ⟨t, X, v, S, a, a', q⟩ := (hMapProperty _).1 ⟨x, rfl⟩
       rw [q, (((M2 g r).1 ℝ).2.2 γ s b c).2.2 _ _ _ _ a]
       exact ((hMapProperty _).2 ⟨_, _, _, _, infinitesimally_symplectic_conj s a, ((a'.add (bs _ _)).sub ((bs _ _).smul _)).add (cs.smul _), rfl⟩).imp fun _ z => by rw [z]
     choose y hy using fun i => k (Pi.single i 1)
     have q := (((M2 g r).1 ℝ).1 _).2 ⟨γ, s, b, c, cs, rfl⟩
-    have A : IsSymplecticIntertwiner ρ ℝ (group_compatibility_of_lifts γ b c) (of y)ᵀ := ⟨q.1, q.2, fun x => by
+    have A : IsSymplecticIntertwiner ρ ℝ (jacobiBlockMatrix γ b c) (of y)ᵀ := ⟨q.1, q.2, fun x => by
       conv_rhs => rw [pi_eq_sum_univ' x]
       rw [show (of y)ᵀ *ᵥ x = ∑ i, x i • y i from by ext; simp [mulVec, dotProduct, mul_comm]]
       simp only [map_sum, map_smul, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm, hy]⟩

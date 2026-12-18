@@ -54,9 +54,9 @@ def boundedAdeleSpace (D : Divisor3 k F) : Submodule k (Place2 k F → F) where
     · simp
     · simpa [Algebra.smul_def, P.2.2 c hc] using ha P
 
-def combinedStageValue (D : Divisor3 k F) : Submodule k F := (boundedAdeleSpace D).comap (LinearMap.pi fun _ => LinearMap.id)
+def riemannRochSpace (D : Divisor3 k F) : Submodule k F := (boundedAdeleSpace D).comap (LinearMap.pi fun _ => LinearMap.id)
 
-def divisorSpaceDimension (D : Divisor3 k F) : ℕ := finrank k (combinedStageValue D)
+def divisorSpaceDimension (D : Divisor3 k F) : ℕ := finrank k (riemannRochSpace D)
 
 variable (k F) in
 def Genus2 (g : ℕ) : Prop := ∃ N : ℤ, ∀ D : Divisor3 k F, N ≤ D.degree → (divisorSpaceDimension D : ℤ) + g = D.degree + 1

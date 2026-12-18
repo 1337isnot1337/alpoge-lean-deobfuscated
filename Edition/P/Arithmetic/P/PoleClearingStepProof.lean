@@ -81,7 +81,7 @@ end
 
 theorem logJacobian_algebraMap {P : Pair} {L : Type} [Field L] [CharZero L] [Algebra P.K L]
     (D : Fin P.n → Derivation ℚ L L)
-    (hD : ∀ j a, D j (algebraMap P.K L a) = algebraMap P.K L (P.shiftDerivation j a)) (u : Fin P.n → P.K) :
+    (hD : ∀ j a, D j (algebraMap P.K L a) = algebraMap P.K L (P.basisOfQDerivations j a)) (u : Fin P.n → P.K) :
     LogJacobianBounds.logJacobian2 D (fun i => algebraMap P.K L (u i)) = algebraMap P.K L (P.logJacobian2 u) := by
   simp only [LogJacobianBounds.logJacobian2, Pair.logJacobian2]
   rw [RingHom.map_det]
@@ -182,7 +182,7 @@ theorem pole_clearing_step : EffectiveTranscendence.PoleClearingStep := by
   have hProdNeZero : projHeight ≠ 0 := mul_ne_zero hbNeZero (pow_ne_zero _ hLogJacNeZero)
   obtain ⟨O', hOAux⟩ := EffectiveDerivationBounds.HasBoundedGaussianWitness.exists_extension_valuationSubring O
   have hTB := EffectiveDerivationBounds.HasBoundedGaussianWitness.transcendenceBasis_algClosure hBControl
-  choose D hD using fun j => lift P.K (P.shiftDerivation j)
+  choose D hD using fun j => lift P.K (P.basisOfQDerivations j)
   set φ := algebraMap P.K (AlgebraicClosure P.K)
   set y := φ ∘ P.x ∘ T
   have hQ' : ∀ q : ℚ, (q : AlgebraicClosure P.K) ∈ O' := fun q => by

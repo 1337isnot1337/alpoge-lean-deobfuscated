@@ -228,7 +228,7 @@ theorem gridWeight_shifted_eq_integral (D : ProfileCodeData F) (component2 : ι 
     {η β₀ h x : ℝ} (hDepthParams : AdmissibleProfileHyp D depth2 K0 η β₀) (hx : 0 < x) (hK : (K : ℝ) * η = Real.log x)
     (hs : ∀ k, start k + depth2 ≤ K) (k : ι) (a : F) (r : Fin (D.Q (num k))) :
     shiftedHeight3 h η K (start k) depth2 * ∑ ν : Fin (D.rowCount (num k)) ⊕ Fin (D.GaloisTransferData (num k)),
-        ∑ τ' : L ≃ₐ[ℚ] L, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
+        ∑ τ' : L ≃ₐ[ℚ] L, WeightSystem.wt (WeightSystem.indicatorBelow (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
           η (num k) 0 depth2 =
       h * x * ∑ ν : Fin (D.rowCount (num k)) ⊕ Fin (D.GaloisTransferData (num k)), ∑ τ' : L ≃ₐ[ℚ] L,
         ∫ u in (0 : ℝ)..Real.log x,

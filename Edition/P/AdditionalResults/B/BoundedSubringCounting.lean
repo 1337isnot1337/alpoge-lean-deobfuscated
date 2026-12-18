@@ -1,7 +1,7 @@
 /- Reading edition
-Encodes integer matrices with entries in [−X, X] by finite codes and uses this to bound
-the number of saturated subrings and rational Lie subalgebras with bounded structure
-constants.
+Counts pairs of a rational matrix Lie algebra and an integer
+matrix. The bound comes from encoding generators of the integral
+part of the algebra and the extra matrix by entries in [−X, X].
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -203,9 +203,9 @@ theorem encard_boundedLieData_le (X : ℕ) :
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin]
     ring
 
-theorem pow_bound_le_counting_bound (R X n : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R) (hn : n ≤ R) : (2 * X + 1) ^ (n * n * (n * n + 1)) ≤ scale2 1 R X := by
+theorem pow_bound_le_counting_bound (R X n : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R) (hn : n ≤ R) : (2 * X + 1) ^ (n * n * (n * n + 1)) ≤ scale2 1 R X := by
   have h1 : 2 * (n * n * (n * n + 1)) ≤ GrowthBounds.E 1 R := by
-    apply GrowthBounds.cross_layer_cons_zero hR
+    apply GrowthBounds.le_E_one_of_Le hR
     have a : GrowthBounds.Le 0 R n := GrowthBounds.Le.pairSub hn
     have b : GrowthBounds.Le 1 R (n * n) := a.mul a
     have c : GrowthBounds.Le 2 R (n * n + 1) := b.add GrowthBounds.Le.discriminant_estimates_le_bound
@@ -219,7 +219,7 @@ theorem pow_bound_le_counting_bound (R X n : ℕ) (hR : GrowthBounds.ContainsSpe
 
 end TorsionPoints2.P.SubringCounting
 
-theorem TorsionPoints2.P.left_independent_input_proof : TorsionPoints2.SmallPointGapAndCounting := by
+theorem TorsionPoints2.P.saturated_subring_and_lie_data_count_bound : TorsionPoints2.SaturatedSubringAndLieDataCountBound := by
   intro ι _ _ R X hR hι
   have hb := TorsionPoints2.P.SubringCounting.pow_bound_le_counting_bound R X (Fintype.card ι) hR hι
   have hm : (2 * X + 1) ^ (Fintype.card ι * Fintype.card ι * (Fintype.card ι * Fintype.card ι)) ≤

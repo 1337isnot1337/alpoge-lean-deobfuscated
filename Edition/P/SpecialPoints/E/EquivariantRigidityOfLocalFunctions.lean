@@ -8,9 +8,9 @@ import P.SpecialPoints.V.VectorFieldChainRuleAndCorrespondences
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -18,7 +18,7 @@ open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_cong
 section
 variable {D : Datum2} {K : LocalAlgebraicChart D} (H : PointCountHypotheses) {k w r M : ℕ} {θ θ' θ₂ : Vec2 D.n ℝ → Fin r → ℂ} {ψ ψ₂ : Vec2 D.n ℝ → Vec2 D.n ℝ} {J J₂ f f' : ComplexFunction2 D}
   {x y : Vec2 D.n ℝ} {z z' : ℂ × Vec2 D.n ℂ} {ξ : Vec2 D.n ℂ} {d d₂ : HasBoundedDuplicationModel D} {g e : SquareMatrix D.n ℝ} {σ : ℂ ≃+* ℂ} {γ : IntGL D.n}
-theorem rigidity_of_contracting (li : GaloisAnnihilatorHeightBound) (Λ : SquareMatrix r ℂ) {O : ValuationSubring ℂ} {π : ℂ} (p0 : π ≠ 0) (p1 : O.valuation π < 1)
+theorem rigidity_of_contracting (li : AnalyticDilationRigidity) (Λ : SquareMatrix r ℂ) {O : ValuationSubring ℂ} {π : ℂ} (p0 : π ≠ 0) (p1 : O.valuation π < 1)
     (s : ⊤ ≤ Submodule.span ℂ {v | ∃ l, O.valuation l = O.valuation π ∧ Λ *ᵥ v = l • v}) :
     (∀ (f : _ → ℂ) a, AnalyticAt ℂ f 0 → f 0 ≠ 0 → (∀ᶠ v in 𝓝 0, f (Λ *ᵥ v) = a * f v) → ∀ᶠ v in 𝓝 0, f v = f 0) ∧
       ∀ Φ, AnalyticAt ℂ Φ 0 → (∀ᶠ v in 𝓝 0, Φ (Λ *ᵥ v) = Λ *ᵥ Φ v) → ∃ L : Vec2 r ℂ →L[ℂ] Vec2 r ℂ, Φ =ᶠ[𝓝 0] L := by
@@ -42,7 +42,7 @@ theorem rigidity_of_contracting (li : GaloisAnnihilatorHeightBound) (Λ : Square
   · rw [m, ← T.symm_apply_apply (Φ v), ← e, T.apply_symm_apply, T.apply_symm_apply]; rfl
 theorem map_mul_map_inv_eq_one (a : hasFamilySizeWithAdvice D g) : g.map ofReal * g⁻¹.map ofReal = 1 := by rw [← genericFiberMap, mul_nonsing_inv g a.1.1]; simp
 theorem proportional_of_power_proportional {κ : Type} {j a : ℕ} {u : _ → κ → ℂ} (a0 : 0 < a) (p : HasScaledHomogeneousExpansion D (fun z => σ z = z) j θ (hVertical D a u)) (hx : x ∈ D.X) (hy : y ∈ D.X)
-    (n : u x ≠ 0) : Orthogonal2 (σ ∘ θ y) (θ x) → Orthogonal2 (σ ∘ u y) (u x) := fun ⟨s, _, e⟩ => by
+    (n : u x ≠ 0) : NonzeroScalarProportional (σ ∘ θ y) (θ x) → NonzeroScalarProportional (σ ∘ u y) (u x) := fun ⟨s, _, e⟩ => by
   obtain ⟨t, P, t0, p⟩ := p
   refine proportional_of_products_eq (t := t * s ^ j / σ t) a0 n fun I => ((p I).2.2 x hx).trans ?_
   have := (map_prod σ _ _).symm.trans ((congrArg σ ((p I).2.2 y hy)).trans ((map_mul _ _ _).trans
@@ -121,9 +121,9 @@ theorem exists_linearizing_data (K : LocalAlgebraicChart D) {α} (hx : x ∈ D.X
   obtain ⟨l1, routing_lower_bound⟩ := rigidity_of_contracting H.li (K.A * β.map ofReal * K.B) p0 p1 fun w _ => by
     have := (s.trans (iSup₂_le fun l u v o => (Submodule.mem_comap (f := (K.A * g⁻¹.map ofReal).mulVecLin)).2 (Submodule.subset_span
       (s := {v | ∃ l, O.valuation l = O.valuation π ∧ (K.A * β.map ofReal * K.B) *ᵥ v = l • v}) ⟨l, u, by
-        rw [mulVecLin_apply, ← mulVec_smul, ← show criterion_of_coordinate_denominators D α *ᵥ v = _ from Module.End.mem_eigenspace_iff.1 o, mulVec_mulVec, mulVec_mulVec,
+        rw [mulVecLin_apply, ← mulVec_smul, ← show ratMatrixToComplex D α *ᵥ v = _ from Module.End.mem_eigenspace_iff.1 o, mulVec_mulVec, mulVec_mulVec,
           Matrix.mul_assoc _ K.B, ← Matrix.mul_assoc K.B, K.exists_fourth_roots.2, Matrix.mul_assoc, ← mul_assoc, (ModPFrobenius.CayleyParametrization.equivariant_conj_projectors (isAutomorphism_map_ofReal b.1).2 hEq).1, ← K.exists_fourth_roots.2,
-          mul_assoc, ← genericFiberMap, hMulCancel, genericFiberMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc, K.exists_fourth_roots.1, Matrix.one_mul, criterion_of_coordinate_denominators]⟩)))
+          mul_assoc, ← genericFiberMap, hMulCancel, genericFiberMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc, K.exists_fourth_roots.1, Matrix.one_mul, ratMatrixToComplex]⟩)))
       ⟨g.map ofReal *ᵥ K.B *ᵥ w, rfl⟩
     rwa [Submodule.mem_comap, mulVecLin_apply, mulVecLin_apply, mulVec_mulVec _ (D.pm _), ← (ModPFrobenius.CayleyParametrization.equivariant_conj_projectors (isAutomorphism_map_ofReal a.1).2 (L.complexify_mulVec2 g _).symm).1,
       ← mulVec_mulVec _ _ (D.pm _), proj_basepoint_B_mulVec, mulVec_mulVec, Matrix.mul_assoc _ _ (g.map ofReal), mul_eq_one_comm.1 (map_mul_map_inv_eq_one a), Matrix.mul_one, mulVec_mulVec, K.exists_fourth_roots.1,
@@ -144,4 +144,4 @@ theorem rigidity_from_chart_input (c2 : LocalChartsExist) : LocalConstancyOfEige
       simpa [certificateBoxes, ← s] using (congrArg u (mulVec_mulVec y (realMatrix α) g)).symm.trans m))
 end
 
-end PureShimuraBounds2.hBetaLe5.CoordPolynomial
+end PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial

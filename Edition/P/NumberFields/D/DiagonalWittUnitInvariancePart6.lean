@@ -10,7 +10,7 @@ import P.NumberFields.D.DiagonalWittUnitInvariancePart5
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace PrincipalUnitDiagonalReduction
 
@@ -177,7 +177,7 @@ section Points
 variable [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {ξ : WittFrameCombination W n}
 
 def blockGramEnergy {σ : Type} [Fintype σ] [DecidableEq σ] (κ : ℝ) (a : σ × Fin n → ℝ≥0) : ℝ :=
-  ∑ β, ∑ j, ∑ j', (a (β, j) : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ (β, j) (β, j') * a (β, j')
+  ∑ β, ∑ j, ∑ j', (a (β, j) : ℝ) * GrowthScaleModels.blockMinGram σ n κ (β, j) (β, j') * a (β, j')
 
 def extendWeightsByZero2 {σ B : Type} (a : σ × Fin n → ℝ≥0) : (σ ⊕ B) × Fin n → ℝ≥0 :=
   fun q => Sum.elim (fun β => a (β, q.2)) (fun _ => 0) q.1
@@ -229,18 +229,18 @@ theorem diagonal_combination_extend_zero (h : WittFrameBaseLaws ζ ξ) (hsub : F
   · simp [L, Matrix.diagonal_apply, Matrix.mul_apply]
 
 theorem block_min_gram_sum_eq_sum_blocks {ρ : Type} [Fintype ρ] [DecidableEq ρ] (κ : ℝ) (c : ρ × Fin n → ℝ≥0) :
-    ∑ x, ∑ y, (c x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram ρ n κ x y * c y =
-      ∑ r, ∑ j, ∑ j', (c (r, j) : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram ρ n κ (r, j) (r, j') * c (r, j') := by
+    ∑ x, ∑ y, (c x : ℝ) * GrowthScaleModels.blockMinGram ρ n κ x y * c y =
+      ∑ r, ∑ j, ∑ j', (c (r, j) : ℝ) * GrowthScaleModels.blockMinGram ρ n κ (r, j) (r, j') * c (r, j') := by
   rw [Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ => ?_
   rw [Fintype.sum_prod_type, Fintype.sum_eq_single r fun r' hr' =>
-    Finset.sum_eq_zero fun j' _ => by simp [EffectiveMixedShimuraModelForm.blockMinGram, Ne.symm hr']]
+    Finset.sum_eq_zero fun j' _ => by simp [GrowthScaleModels.blockMinGram, Ne.symm hr']]
 
 theorem gram_sum_scaled_copy_weights {σ : Type} [Fintype σ] [DecidableEq σ] (κ : ℝ) (a : σ × Fin n → ℝ≥0) (N : ℕ) (t : ℝ≥0) :
-    ∑ x, ∑ y, (scaledCopyWeights (B := Fin N) a t x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram (σ ⊕ σ × Fin N) n κ x y *
+    ∑ x, ∑ y, (scaledCopyWeights (B := Fin N) a t x : ℝ) * GrowthScaleModels.blockMinGram (σ ⊕ σ × Fin N) n κ x y *
       scaledCopyWeights (B := Fin N) a t y = (t : ℝ) ^ 2 * N * blockGramEnergy κ a := by
   rw [block_min_gram_sum_eq_sum_blocks, Fintype.sum_sum_type, Fintype.sum_prod_type]
-  simp [scaledCopyWeights, blockGramEnergy, EffectiveMixedShimuraModelForm.blockMinGram, Finset.mul_sum]
+  simp [scaledCopyWeights, blockGramEnergy, GrowthScaleModels.blockMinGram, Finset.mul_sum]
   refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
   ring
 

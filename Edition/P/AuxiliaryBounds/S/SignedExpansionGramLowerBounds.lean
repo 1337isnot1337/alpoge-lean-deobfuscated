@@ -49,7 +49,7 @@ private theorem gram_model_neg_lower_bound (W : ZeroEstimates.Setup2) (P : Nat.P
 private theorem row_shear_nondegenerate {σ : Type} [Fintype σ] {_ : DecidableEq σ} {m : ℕ} [NeZero m]
     {E : σ → SampleDomain → ZMod m} (hE : Uniform2 fun o α => E α o) {i j' : σ} (hij : i ≠ j') (s : ZMod m) :
     Uniform2 fun o α => rowShear2 E i j' s α o := by
-  have h := AuxiliaryTheory.EffectiveMixedShimuraModelForm.SignedDigits.nondegenerate_update_unimodular hE hij (isUnit_one (M := ZMod m)) s
+  have h := AuxiliaryTheory.GrowthScaleModels.SignedDigits.nondegenerate_update_unimodular hE hij (isUnit_one (M := ZMod m)) s
   simpa only [rowShear2, one_mul] using h
 
 private theorem norm_neg_eq_norm_top {K : Type} [Field K] (W : EquivariantModel K) (hSignedDigits : SignedDigitExpansion) :

@@ -63,7 +63,7 @@ structure DirectionsIncluded : Prop extends FormLaws where
   localInput : SmoothHypersurfaces2.BoundedGaloisExtensionDegree
 
 structure UniformBoundInputs : Prop where
-  left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates
+  left_supplement_of_base : UniformBounds2.DualDerivationsAndJacobianChange
   valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis
   dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties
   hOrderBound9 : UniformBounds2.localJacobianBoundProperties

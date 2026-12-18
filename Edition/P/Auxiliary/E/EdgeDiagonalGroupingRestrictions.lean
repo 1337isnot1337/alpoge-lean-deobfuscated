@@ -1,7 +1,7 @@
 /- Reading edition
-Groups non-loop edges by endpoint pairs, proves finite product encoding and logarithmic
-cardinality bounds, and establishes integral restrictions from edge-diagonal tensors to
-grouped big tensor products.
+Shows T^m restricts to smaller powers when T y0 = 1, proves edgeDiagonal is an
+integral restriction of pair-diagonal tensors when E covers non-loop edges with fiber
+products at most N^m, and gives log-sum product and nonnegative fiber-sum bounds.
 -/
 
 module
@@ -19,7 +19,7 @@ set_option linter.unusedSectionVars false
 variable {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)]
 
 theorem intRestricts_bigTensor_of_eq_one {κ : Type} [Fintype κ] [DecidableEq κ] {T : (∀ v, X v) → ℚ} (y₀ : ∀ v, X v) (h₀ : T y₀ = 1)
-    {m : ℕ} (hm : Fintype.card κ ≤ m) : IntRestricts (bigTensor (X := fun _ : κ => X) fun _ => T) (scale2 m T) := by
+    {m : ℕ} (hm : Fintype.card κ ≤ m) : IntRestricts (bigTensor (X := fun _ : κ => X) fun _ => T) (tensorPow m T) := by
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := κ) (β := Fin m) (by simpa using hm)
   refine IntRestricts.sub' (fun v x => Function.extend e x fun _ => y₀ v) fun x => ?_
   refine Fintype.prod_of_injective e e.injective _ _ (fun i hi => ?_) fun k => ?_

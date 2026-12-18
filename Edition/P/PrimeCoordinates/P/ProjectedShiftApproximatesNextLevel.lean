@@ -20,46 +20,46 @@ open MetricCone
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n j : ℕ} (hj : j < n)
 include hj
 variable {s : Sc} {C₀ : ℕ} (h : ArithmeticCore.Scales.ParameterSet s n C₀ p) {T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)} {q : ℕ} [NeZero q] {δ : ℝ}
-  {yo : (SampleDomain → ZMod q) → W.M.F} (hS : TaggedSlotIndex T j δ yo) {ρ : ℝ≥0}
+  {yo : (SampleDomain → ZMod q) → W.M.F} (hS : TowerApproxBounds T j δ yo) {ρ : ℝ≥0}
 include h hS
 theorem _root_.ArithmeticCore.Scales.approx_next_level_of_projected_shift (hPowLe23 : (p : ℝ) ^ n / q ≤ s.J⁻¹ ^ 5) (hρ : 1 ≤ ρ) {D ν : ℝ}
     (hD : ∀ E E' : SampleDomain → ZMod (p ^ n), Uniform2 E → Uniform2 E' → norm2 (ρ • T.q j E ⊞₂ s.lambdaNNReal • partitionValue W E') ≤ D)
     (hν : ∀ E : SampleDomain → ZMod (p ^ n), Uniform2 E → norm2 (fixedProj (projectedShift s.lambdaNNReal ρ yo E)) ≤ ν) :
     ApproxLe (ρ * (δ + 1) + 2 * (√(2 * D * ν) + √(s.lam ^ 2 / ρ))) (fun E => s.lambdaNNReal • T.G (j + 1) E) (projectedShift s.lambdaNNReal ρ yo) :=
     fun E' E hu => by
-  obtain ⟨hNondeg, hRep11, hPairSpec⟩ := nondegenerate_pair_iff.1 hu
-  obtain ⟨X, hNondegX, iX⟩ := exists_nondegenerate_indep (ZMod q) hu.1
-  have hPair := nondegenerate_pair_linear_forms hNondegX hRep11 (indep_of_determined_right iX (snd_factors_through_pair _ _))
-  obtain ⟨B, hNondegB2, hBIndepPair⟩ := exists_nondegenerate_indep (ZMod (p ^ n)) (hNondeg.1.pair2 hPair.1)
+  obtain ⟨hNondeg, hRep11, hPairSpec⟩ := uniform_pair_iff.1 hu
+  obtain ⟨X, hNondegX, iX⟩ := exists_uniform_indep (ZMod q) hu.1
+  have hPair := uniform_pair_of_indep hNondegX hRep11 (indep_of_determined_right iX (snd_factors_through_pair _ _))
+  obtain ⟨B, hNondegB2, hBIndepPair⟩ := exists_uniform_indep (ZMod (p ^ n)) (hNondeg.1.pair2 hPair.1)
   have hStepJ := T.q_equivariant j hj
   have hValAux := nondegenerate_neg_lift_shift hPair
   set shiftedX := shift2 X fun ω => -lift2 E ω with hShiftedDef
   have hShiftedDetermined : determinedBy shiftedX (pair2 X E) := by rw [hShiftedDef]; prove_determined_by
   have step : ∀ {B₁ A : SampleDomain → ZMod (p ^ n)}, Uniform2 (pair2 B₁ A) → Indep (pair2 B₁ A) (pair2 X E) →
-      dist (stabilizerProj (pair2 A E) ((ρ • T.q j B₁ ⊞₂ s.lambdaNNReal • partitionValue W fun ω => A ω + B₁ ω) ⊞₂ upperUnit s.lambdaNNReal ρ yo X E))
+      dist (stabilizerProj (pair2 A E) ((ρ • T.q j B₁ ⊞₂ s.lambdaNNReal • partitionValue W fun ω => A ω + B₁ ω) ⊞₂ shiftSum s.lambdaNNReal ρ yo X E))
         (s.lambdaNNReal • T.G (j + 1) A ⊞₂ projectedShift s.lambdaNNReal ρ yo E) ≤ √(2 * D * ν) + √(s.lam ^ 2 / ρ) ∧
-      (ρ • T.q j B₁ ⊞₂ s.lambdaNNReal • partitionValue W fun ω => A ω + B₁ ω) ⊞₂ upperUnit s.lambdaNNReal ρ yo X E =
+      (ρ • T.q j B₁ ⊞₂ s.lambdaNNReal • partitionValue W fun ω => A ω + B₁ ω) ⊞₂ shiftSum s.lambdaNNReal ρ yo X E =
         ρ • (T.q j B₁ ⊞₂ yo shiftedX) ⊞₂ s.lambdaNNReal • partitionValue W (pair2 (fun ω => A ω + B₁ ω) X) := fun {B₁ A} hIndepBA quotientMap2 => by
-    obtain ⟨hNondegB, hSnd, i₁⟩ := nondegenerate_pair_iff.1 hIndepBA
+    obtain ⟨hNondegB, hSnd, i₁⟩ := uniform_pair_iff.1 hIndepBA
     obtain ⟨uS, hShiftIndep⟩ := shift hSnd i₁.symm (factors_through_self B₁)
-    have hScaledOutput := (hStepJ.outputNode _ hNondegB).smul ρ
+    have hScaledOutput := (hStepJ.inFixedPolar _ hNondegB).smul ρ
     have hScaledPolar := (polar_partitionElement (W := W) uS.1).smul s.lambdaNNReal
     have hScaledQFixed : Invariant2 (pair2 B₁ A) (ρ • T.q j B₁) := fixed_smul_of_determined_by hStepJ.eqv hNondegB (fst_factors_through_pair _ _) ρ
     have hSpan : Invariant2 (pair2 B₁ A) (s.lambdaNNReal • partitionValue W fun ω => A ω + B₁ ω) := fixed_smul_of_determined_by partitionElement_equivariant uS (by prove_determined_by) _
     have hEquiv := (invariantPart_and_polar_box_of_indep hShiftIndep.symm hScaledOutput (fixed_smul_of_determined_by hStepJ.eqv hNondegB (factors_through_self _) ρ) (fixed_smul (partitionElement_fixedByStabilizer uS.1) s.lambdaNNReal)).2 hScaledPolar
     constructor
-    · have e := projected_shift_eq_of_pair (eqv_smul hStepJ.eqv ρ) s.lambdaNNReal (nondegenerate_pair_linear_forms hSnd hNondegB i₁.symm)
+    · have e := projected_shift_eq_of_pair (eqv_smul hStepJ.eqv ρ) s.lambdaNNReal (uniform_pair_of_indep hSnd hNondegB i₁.symm)
       obtain ⟨n₄, hNodeSpec⟩ := T.scaled_q_bounds j hj ρ hρ A hSnd
       have e' := projected_shift_eq_of_nondegenerate s.lambdaNNReal ρ hS.eqv hPair
       have := dist_proj_box_le_of_indep quotientMap2 (snd_factors_through_pair _ _) (snd_factors_through_pair _ _) (fixed_box hScaledQFixed hSpan) (shift_sum_fixed_by_pair s.lambdaNNReal ρ hS.eqv hPair) hEquiv (e ▸ n₄)
         (hD _ _ hNondegB uS) (e' ▸ hν E hRep11)
       rw [← e, ← e'] at this
       exact (dist_triangle _ _ _).trans (add_le_add this ((dist_box_le_right _ _ _).trans (Real.le_sqrt_of_sq_le hNodeSpec)))
-    · rw [upperUnit, ← (indep_product_formulas quotientMap2 hScaledOutput hScaledPolar hEquiv hScaledQFixed hSpan (fixed_smul_of_determined_by hS.eqv hValAux hShiftedDetermined ρ)
+    · rw [shiftSum, ← (indep_product_formulas quotientMap2 hScaledOutput hScaledPolar hEquiv hScaledQFixed hSpan (fixed_smul_of_determined_by hS.eqv hValAux hShiftedDetermined ρ)
         (fixed_smul_of_determined_by partitionElement_equivariant hNondegX (fst_factors_through_pair _ _) _)).2.2, (partitionElement_pair_of_indep (quotientMap2.mono (by prove_determined_by) (fst_factors_through_pair _ _))).1, smul_box,
         smul_box]
-  have i₀ : Indep (pair2 B E') (pair2 X E) := (hBIndepPair.box_assoc2 (iX.box_assoc2 hPairSpec).2).1
-  have u₀ := nondegenerate_pair_linear_forms hNondegB2 hNondeg (indep_of_determined_right hBIndepPair (fst_factors_through_pair _ _))
+  have i₀ : Indep (pair2 B E') (pair2 X E) := (hBIndepPair.pair_reassoc (iX.pair_reassoc hPairSpec).2).1
+  have u₀ := uniform_pair_of_indep hNondegB2 hNondeg (indep_of_determined_right hBIndepPair (fst_factors_through_pair _ _))
   obtain ⟨u₁, i₁⟩ : Uniform2 (pair2 (fun ω => B ω + (project2 _ (lift2 X) ω - E ω)) fun ω => E' ω + E ω) ∧
       Indep (pair2 (fun ω => B ω + (project2 _ (lift2 X) ω - E ω)) fun ω => E' ω + E ω) (pair2 X E) :=
     shift (f := fun ω => (project2 _ (lift2 X) ω - E ω, E ω)) u₀ i₀ (by prove_determined_by)
@@ -75,10 +75,10 @@ theorem _root_.ArithmeticCore.Scales.approx_next_level_of_projected_shift (hPowL
     simp only [pair2, Prod.mk.injEq] at e ⊢
     exact ⟨by simpa [e.2] using e.1, e.2⟩
   have hBIndepShifted : Indep B shiftedX := indep_of_determined_right hBIndepPair (determined_by_trans hShiftedDetermined (snd_factors_through_pair _ _))
-  have down2 := hS.down2 shiftedX hValAux B hNondegB2 hBIndepShifted
+  have down2 := hS.approx_shift_inv shiftedX hValAux B hNondegB2 hBIndepShifted
   have wrap := (shift_wraparound_prob_le hNondegX (V := fun ω => -lift2 E ω) (indep_of_determined_right iX (by prove_determined_by)) (m := (p : ℝ) ^ n)
     fun ω => by simpa using abs_integerLift_le_modulus E ω).trans hPowLe23
-  have dq := controlled_approx_of_same_point h.two_le_J h.log_card_prime_power_le_J hStepJ.eqv (app_le_app_iff.1 (T.q_le_integrated_column_dimension j hj)) (nondegenerate_pair_iff.1 u₁).1
+  have dq := dist_apply_le_of_disagreement h.two_le_J h.log_card_prime_power_le_J hStepJ.eqv (app_le_app_iff.1 (T.q_le_scaled_partition j hj)) (uniform_pair_iff.1 u₁).1
     (shift (f := fun ω => ((shiftedX ω).val : ZMod (p ^ n))) hNondegB2 hBIndepShifted (by prove_determined_by)).1
     ((prob_mono fun ω hNonzero hw => hNonzero (by
       have := congrArg (Int.cast : ℤ → ZMod (p ^ n)) hw
@@ -103,7 +103,7 @@ theorem _root_.ArithmeticCore.Scales.dist_proj_to_projected_shift_le (hq : Real.
     dist (stabilizerProj X' (ρ • yo X ⊞₂ s.lambdaNNReal • partitionValue W (shift2 X (lift2 X')))) (projectedShift s.lambdaNNReal ρ yo E) ≤ ρ * (3 * δ + 1) := by
   classical
   obtain ⟨hValAux, hShiftNondeg⟩ := nondegenerate_indep_integer_shift (V := lift2 X') hNondegX hi (by prove_determined_by)
-  have hLinearFormsNondeg := nondegenerate_pair_linear_forms hValAux hRep11 (indep_of_determined_right hShiftNondeg (fst_factors_through_pair _ _))
+  have hLinearFormsNondeg := uniform_pair_of_indep hValAux hRep11 (indep_of_determined_right hShiftNondeg (fst_factors_through_pair _ _))
   have hXDetermined : determinedBy X (pair2 (shift2 X (lift2 X')) X') := fun ω ω' e => by
     simp only [pair2, Prod.mk.injEq, shift2, lift2] at e
     simpa [e.2] using e.1
@@ -126,7 +126,7 @@ theorem _root_.ArithmeticCore.Scales.dist_proj_to_projected_shift_le (hq : Real.
       · rw [Int.cast_sub, abs_le]
         constructor <;> linarith
     · exact ⟨dvd_zero _, by rw [Int.cast_zero, abs_zero]; linarith⟩
-  have up := controlled_approx_of_same_point h.two_le_J hq hS.eqv hS.up (nondegenerate_indep_integer_shift hNondegX hi hVDetermined).1 (nondegenerate_neg_lift_shift hLinearFormsNondeg)
+  have up := dist_apply_le_of_disagreement h.two_le_J hq hS.eqv hS.up (nondegenerate_indep_integer_shift hNondegX hi hVDetermined).1 (nondegenerate_neg_lift_shift hLinearFormsNondeg)
     ((prob_mono fun ω hNonzero e => hNonzero (by simp only [shift2, hV, ite_eq_left e]; push_cast; ring)).trans hat)
   linarith [dist_triangle_left (yo X) (yo (shift2 (shift2 X (lift2 X')) fun ω => -lift2 E ω)) (yo (shift2 X V)),
     h.four_mul_scale_bound_le_one h.upper_scale_bounds.2]

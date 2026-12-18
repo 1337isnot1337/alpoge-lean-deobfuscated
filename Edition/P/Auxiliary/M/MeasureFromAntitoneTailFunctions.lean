@@ -56,11 +56,11 @@ theorem exists_model_at_tower_stage {Ω : Type*} [MeasurableSpace Ω] {E : ℚ �
   split_ifs at hq' with hm
   exacts [mono _ _ (Rat.cast_le.1 (EReal.coe_lt_coe_iff.1 hq').le) hm, absurd hq' not_lt_bot]
 
-def exists_uniform_multiplier_of_lifts : Measure ℝ := volume.restrict (Ioo 0 1)
+def unitIntervalMeasure : Measure ℝ := volume.restrict (Ioo 0 1)
 
-instance : IsFiniteMeasure exists_uniform_multiplier_of_lifts := ⟨by simp [exists_uniform_multiplier_of_lifts]⟩
+instance : IsFiniteMeasure unitIntervalMeasure := ⟨by simp [unitIntervalMeasure]⟩
 
-theorem unitIntervalMeasure_ofReal_lt {c : ℝ≥0∞} (hc : c ≤ 1) : exists_uniform_multiplier_of_lifts {u | ENNReal.ofReal u < c} = c := by
+theorem unitIntervalMeasure_ofReal_lt {c : ℝ≥0∞} (hc : c ≤ 1) : unitIntervalMeasure {u | ENNReal.ofReal u < c} = c := by
   lift c to NNReal using ne_top_of_le_ne_top ENNReal.one_ne_top hc
   have hOfRealInterIooEq : {u : ℝ | ENNReal.ofReal u < c} ∩ Ioo 0 1 = Ioo 0 (c : ℝ) := by
     have : (c : ℝ) ≤ 1 := mod_cast hc
@@ -68,7 +68,7 @@ theorem unitIntervalMeasure_ofReal_lt {c : ℝ≥0∞} (hc : c ≤ 1) : exists_u
     simp only [mem_inter_iff, mem_ofPred_eq, mem_Ioo, ← ENNReal.ofReal_coe_nnreal,
       ENNReal.ofReal_lt_ofReal_iff']
     grind
-  rw [exists_uniform_multiplier_of_lifts, Measure.restrict_apply' measurableSet_Ioo, hOfRealInterIooEq, Real.volume_Ioo, sub_zero,
+  rw [unitIntervalMeasure, Measure.restrict_apply' measurableSet_Ioo, hOfRealInterIooEq, Real.volume_Ioo, sub_zero,
     ENNReal.ofReal_coe_nnreal]
 
 def nestedBound_self (m μ : Measure ℝ) : Set (ℝ × ℝ) := {p | ENNReal.ofReal p.2 < m.rnDeriv μ p.1}
@@ -80,7 +80,7 @@ theorem measurableSet_rnDerivSubgraph (m μ : Measure ℝ) : MeasurableSet (nest
 variable {μ : Measure ℝ} [IsFiniteMeasure μ]
 
 theorem prod_measure_inter_rnDerivSubgraph {m : Measure ℝ} (h : m ≤ μ) {A : Set ℝ} (hA : MeasurableSet A) :
-    μ.prod exists_uniform_multiplier_of_lifts (A ×ˢ univ ∩ nestedBound_self m μ) = m A := by
+    μ.prod unitIntervalMeasure (A ×ˢ univ ∩ nestedBound_self m μ) = m A := by
   have := isFiniteMeasure_of_le μ h
   rw [Measure.prod_apply ((hA.prod MeasurableSet.univ).inter (measurableSet_rnDerivSubgraph m μ)),
     ← Measure.setLIntegral_rnDeriv (Measure.absolutelyContinuous_of_le h) A,
@@ -89,7 +89,7 @@ theorem prod_measure_inter_rnDerivSubgraph {m : Measure ℝ} (h : m ≤ μ) {A :
   by_cases hx' : x ∈ A <;> simp [hx', nestedBound_self, unitIntervalMeasure_ofReal_lt hx]
 
 theorem ae_rnDerivSubgraph_mono {m m' : Measure ℝ} (h : m ≤ m') (h' : m' ≤ μ) :
-    ∀ᵐ p ∂μ.prod exists_uniform_multiplier_of_lifts, p ∈ nestedBound_self m μ → p ∈ nestedBound_self m' μ := by
+    ∀ᵐ p ∂μ.prod unitIntervalMeasure, p ∈ nestedBound_self m μ → p ∈ nestedBound_self m' μ := by
   have := isFiniteMeasure_of_le μ h'
   have := isFiniteMeasure_of_le μ (h.trans h')
   have hle : m.rnDeriv μ ≤ᵐ[μ] m'.rnDeriv μ :=
@@ -106,7 +106,7 @@ theorem exists_renaming_transport {m : ℝ → Measure ℝ} (le : ∀ b, m b ≤
     ∃ ν : Measure (ℝ × ℝ), IsFiniteMeasure ν ∧ ∀ A, MeasurableSet A → ∀ b,
       m b A ≤ ν (A ×ˢ Ici b) ∧ ∀ c < b, ν (A ×ˢ Ici b) ≤ m c A := by
   classical
-  set P := μ.prod exists_uniform_multiplier_of_lifts with hP
+  set P := μ.prod unitIntervalMeasure with hP
   let F : ℚ → Set (ℝ × ℝ) := fun q => ⋃ q' : ℚ, ⋃ (_ : q ≤ q'), nestedBound_self (m q') μ
   have hF : ∀ q, MeasurableSet (F q) := fun q =>
     .iUnion fun q' => .iUnion fun _ => measurableSet_rnDerivSubgraph _ _
@@ -129,7 +129,7 @@ theorem exists_renaming_transport {m : ℝ → Measure ℝ} (le : ∀ b, m b ≤
         _ = μ univ - m q univ := by
           rw [measure_compl (measurableSet_rnDerivSubgraph _ _) (measure_ne_top _ _), hMeasureNestedEq, hP,
             ← univ_prod_univ, Measure.prod_prod]
-          simp [exists_uniform_multiplier_of_lifts]
+          simp [unitIntervalMeasure]
     rw [ae_iff, ← nonpos_iff_eq_zero]
     calc P {p | ¬∃ q, p ∈ F q} ≤ ⨅ q : ℚ, (μ univ - m q univ) := le_iInf hq
       _ = μ univ - ⨆ q : ℚ, m q univ := (ENNReal.sub_iSup (measure_ne_top _ _)).symm

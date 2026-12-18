@@ -57,15 +57,15 @@ private theorem exists_pow_eq_zpow_of_finrank (s : FinitePlace5) (L : Subfield A
     exact hj0 this.symm
   have hci : p.coeff i ≠ 0 := fun h => hj0 (by rw [← heq]; simp [a, h])
   have hcj : p.coeff j ≠ 0 := fun h => hj0 (by simp [a, h])
-  obtain ⟨m768693, hmi⟩ := hcoeff i hci
+  obtain ⟨expI, hmi⟩ := hcoeff i hci
   obtain ⟨expJ, hExpJ⟩ := hcoeff j hcj
-  have heq' : s.v π ^ m768693 * s.v y ^ i = s.v π ^ expJ * s.v y ^ j := by
+  have heq' : s.v π ^ expI * s.v y ^ i = s.v π ^ expJ * s.v y ^ j := by
     simpa [a, map_mul, map_pow, hmi, hExpJ] using heq
   have hiLeD : i ≤ D := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
   have hjLeD : j ≤ D := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
   rcases lt_or_gt_of_ne hij with h | h
-  · exact ⟨j - i, by omega, by omega, m768693 - expJ, pow_sub_eq_of_mul_pow_eq hvPiNe hvy heq' h⟩
-  · exact ⟨i - j, by omega, by omega, expJ - m768693, pow_sub_eq_of_mul_pow_eq hvPiNe hvy heq'.symm h⟩
+  · exact ⟨j - i, by omega, by omega, expI - expJ, pow_sub_eq_of_mul_pow_eq hvPiNe hvy heq' h⟩
+  · exact ⟨i - j, by omega, by omega, expJ - expI, pow_sub_eq_of_mul_pow_eq hvPiNe hvy heq'.symm h⟩
 
 public theorem exists_discrete_subfield_extension : ExtendRepresentingSubfield := by
   intro s L π C hUnif2

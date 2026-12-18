@@ -7,7 +7,7 @@ infinitesimally symplectic.
 import P.PureShimura.I.IdempotentBlockCoordinateBounds
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset Polynomial
 
 def BoundedSymplecticBasisExists (m c : ℕ) : Prop := ∀ (ψ e : Matrix (Fin m) (Fin m) ℚ) g B, ψᵀ = -ψ → ψ.det ≠ 0 → Db B ψ → Db B ψ⁻¹ → Db B e → e * e = e →
@@ -118,4 +118,4 @@ theorem transportModel [NeZero d] {C : Matrix (Fin d) (Fin d) ℚ} {G : Matrix (
     exact (hEntryBound i j).trans (Nat.cast_le.2 (by omega))
   · convert hTraceBounds.pull (cast_mul_eq_one s1) using 1
     simp only [← ratReal_symplecticJ, ← hTransform18, cast_mul4, ratReal_transpose, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (R σ') (R σ), cast_mul_eq_one s2, Matrix.one_mul]
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

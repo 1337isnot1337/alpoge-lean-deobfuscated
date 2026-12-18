@@ -62,7 +62,7 @@ def HeightSizeComparisons : Prop := ∀ (g : ℕ) (m d : Type) [Fintype m] [Fint
     (∀ p ∈ S, p.2.1 ∈ U.Ω) → ContinuousAt s w0 → matrixAnalyticOn ℂ hgZero2 {w0} → hgZero2 w0 = C.G (s w0) →
     (∀ᶠ w in 𝓝 w0, (w, s w, fun e : hNLeMul3 g × hNLeMul3 g => hgZero2 w e.1 e.2) ∈ S ∧ s w ∈ C.W ∧ hgZero2 w * (C.G (s w))⁻¹ ∈ HeightAtMost2 𝔥) →
     ∀ γ ∈ Γ, isInertConjugate 𝔥 (conjAction3 ℂ γ)
-def modular_relation_of_countable_zeros : Prop := hNeg → IdentityPrincipleOnCover → HeightSizeComparisons
+def CoverInertConjugateImplication : Prop := hNeg → IdentityPrincipleOnCover → HeightSizeComparisons
 def hMulLe17 : Prop := ∀ (g : ℕ) (Γ : Subgroup (SubFamily g)) (𝔥 : Submodule ℂ (MatrixFamily g ℂ)) (N : Set (MatrixFamily g ℚ)), isLieSubalgebra 𝔥 →
   (∀ γ ∈ Γ, ∀ b ∈ norm2 𝔥, conjAction3 ℂ γ b - b ∈ 𝔥) → (∀ a ∈ N, isCommutatorInGammaSpan ℂ Γ a) →
     ∀ z ∈ minimalBreakpoints (realSpan2 N : Set (MatrixFamily g ℝ)), z.map ofReal ∈ 𝔥
@@ -71,7 +71,7 @@ def hBetaLe5 : Prop := ∀ (g : ℕ) (α : ℂ → Point3 g) (Δ : Set ℂ) (L :
     (∀ a ∈ L, ∀ b ∈ L, a * b - b * a ∈ L) → (∀ᶠ u in 𝓝 hLeMul3, imagPartMatrix (α u) - imagPartMatrix (α hLeMul3) ∈ L) →
     ∀ u ∈ Δ, IsCommutatorStable (imagPartMatrix (α u)) L ∧ imagPartMatrix (α u) - imagPartMatrix (α hLeMul3) ∈ L ∧
       Module.finrank ℝ ↥(L ⊓ pp (imagPartMatrix (α u))) = Module.finrank ℝ ↥(L ⊓ pp (imagPartMatrix (α hLeMul3)))
-def torsion_values_of_inputs2 : Prop := hOneLeJ → hJCube → ConstantFinrankOnConnected → hBetaLe5
+def CommutatorStabilityPropagationFromInputs : Prop := hOneLeJ → hJCube → ConstantFinrankOnConnected → hBetaLe5
 def uniformLevelBound : Prop := ∀ (g : ℕ) (m d1 d2 : Type) [Fintype m] [Fintype d1] [Fintype d2] [DecidableEq d1]
   [DecidableEq d2] (U : Uniform2 g m) (v1 : Point3 g) (C : LocalChartModel U v1) (α : ℂ → Point3 g) (ρ : ℝ) (a : ℂ → d1 ⊕ d2 → ℂ),
     FrameReduction C α ρ a → ∀ X : GaussianRayAgreement C α ρ a, ∃ hLeMul3 ∈ X.Δ, ∃ (S : Set (ParameterFiberPair g (d1 ⊕ d2) (hNLeMul3 g × hNLeMul3 g)))
@@ -95,7 +95,7 @@ theorem analytic_arc_lie_bound_of_inputs (mon : CanonicalHeightBoundForInducedHo
     (a3 : hHost) (hDerivationInput : ConstantFinrankOnConnected) (hDescentInput : FinrankBoundFromInputs) (n0 : hPos13) (n1 : hNPos4) (hInputA2 : relationFromInverseFunction) (hRayInput : algebraicityFromClosure) (hUniformization2 : existsTranscendenceBasis)
     (hAnalyticInput3 : existsSeparableSystem) (hPeriod2 : derivativeAlgebraicityFromInputs) (hPeriod3 : EvaluationBoundFromTransfer) (hAnalyticComparison : ImplicitDataFromInputs) (hComparisonAux3 : SectionDataFromInputs) (hSmallInput : SectionDataPropertiesFromInputs) (hSmall : TransitionMatrixFromInputs) (exists_injective_family_of_distinct_fibers : importedConstantZero)
     (hUniform4 : logDerivPropsFromCalculus) (hPeriodic3 : localFrameFromInputs) (hMonodromy : spanConstancyFromODE) (b1 : logDerivLieAlgebraFromInputs) (b2 : monodromyMembershipFromInputs) (hFrame11 : FlagDerivativeVanishingFromInputs) (hFrameBound2 : normSliceDecomposition)
-    (t1 : modular_relation_of_countable_zeros) (t2 : hMulLe17) (hEstimate13 : torsion_values_of_inputs2) (core : levelBoundFromInputs) (zilber_pink_of_orthogonal_to_both : bounded_projection_tensor_assembly) (analytic_arc_lie_bound : arcLieBoundAssembly) : analyticArcLieAlgebraBound :=
+    (t1 : CoverInertConjugateImplication) (t2 : hMulLe17) (hEstimate13 : CommutatorStabilityPropagationFromInputs) (core : levelBoundFromInputs) (zilber_pink_of_orthogonal_to_both : bounded_projection_tensor_assembly) (analytic_arc_lie_bound : arcLieBoundAssembly) : analyticArcLieAlgebraBound :=
   have hCubicApp := hStep53 u1 hFirstCond hSum8
   have a' := hAuxResult c0 hUniformizationInput
   have hUnif := hInputA2 hUniformizationInput

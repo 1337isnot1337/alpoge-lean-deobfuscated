@@ -14,8 +14,8 @@ def hasCoherentConjugatorFamily (D : Datum2) (e : SquareMatrix D.n ℝ) (N₀ : 
     (∀ N N', 0 < N' → N ∣ N' → sameValueAt N (u N) (u N')) ∧ ∀ N : ℕ, 0 < N → (∀ a, sameValueAt N (u N * ad D.L ℤ a) (ad D.L ℤ (u N *ᵥ a) * u N) ∧
       ((∀ x ∈ D.X, ad D.L ℝ x *ᵥ countable_algebraicClosure_rat (matrixCentralizer a) = 0) → ∀ i, (N : ℤ) ∣ (u N *ᵥ a - a) i)) ∧ (∃ v : SquareMatrix D.n ℤ, sameValueAt N (v * u N) 1) ∧
       ∀ γ ∈ D.level2 3, ∀ β : IntGL D.n, 3 ∣ N → ν N (castMap2 γ) = castMap2 β → sameValueAt N (u N * γ.1) (β.1 * u N)
-theorem coherent_conjugators_of_projection (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) {D : Datum2} {e : SquareMatrix D.n ℝ} {π : SquareMatrix D.n ℚ}
-    {V} (t : D.IsMinimalLie V D.y₀) (s : D.scheme_bound_of_auxiliary_inputs V D.y₀ = D.X) (h : RationalProjectionPair e π) (hFlatRep : ∀ v, π *ᵥ v ∈ V) {n : Fin D.n → ℕ} {c : ∀ i, Fin (n i) → ℚ}
+theorem coherent_conjugators_of_projection (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity) {D : Datum2} {e : SquareMatrix D.n ℝ} {π : SquareMatrix D.n ℚ}
+    {V} (t : D.IsMinimalLie V D.y₀) (s : D.subspaceSlice V D.y₀ = D.X) (h : RationalProjectionPair e π) (hFlatRep : ∀ v, π *ᵥ v ∈ V) {n : Fin D.n → ℕ} {c : ∀ i, Fin (n i) → ℚ}
     {g : ∀ i, Fin (n i) → SquareMatrix D.n ℚ} {γ : ∀ i, Fin (n i) → IntGL D.n} (hg : ∀ i, ∑ j, c i j • g i j = ad D.L ℚ (π *ᵥ Pi.single i 1))
     (gammaMatrix : ∀ i j, γ i j ∈ D.level2 3) (embed12 : ∀ i j, castMap2 (γ i j) - 1 = g i j) {N₀ : ℕ} (hPos13 : 0 < N₀) {C : ∀ i, Fin (n i) → SquareMatrix D.n ℤ}
     (hC : ∀ i j, queryKey ℚ (C i j) = (N₀ * c i j) • (killingMatrix2 D.L ℚ)⁻¹) : hasCoherentConjugatorFamily D e N₀ := by
@@ -49,7 +49,7 @@ theorem coherent_conjugators_of_projection (f670928 : AlgebraicIdempotentExists)
       nsmul_eq_mul, Nat.cast_mul _ N] at this
     exact Int.dvd_of_mul_dvd_mul_left (Nat.cast_ne_zero.2 hProdPos.ne') this
   have hDvdFactorial : ∀ N, 0 < N → ∀ᶠ m : ℕ in atTop, N ∣ m.factorial := fun N a => (eventually_ge_atTop N).mono fun m => Nat.dvd_factorial a
-  obtain ⟨w, hWidthBound, hDistBound, hWeightsSpec⟩ := powAct f670928 flip_conjugate_holds el fx slotDegree minLie frameworkInput h t s hFlatRep T (fun m => N₀ * M * m.factorial)
+  obtain ⟨w, hWidthBound, hDistBound, hWeightsSpec⟩ := powAct hIdempotentExists flip_conjugate_holds el fx slotDegree minLie frameworkInput h t s hFlatRep T (fun m => N₀ * M * m.factorial)
     (fun m => ⟨mul_pos hProdPos m.factorial_pos, hThreeDvd.mul_right _⟩) fun N a => (hDvdFactorial N a).mono fun m d => d.mul_left _
   have hIntertwine : ∀ γ ∈ D.level2 3, matrix_point_norm_two_sided.mapMatrix (matrixOfSequence fun m => (B (N₀ * M * m.factorial) γ).1) * w = w * queryKey ReducedSequenceQuotient γ.1 := fun γ m =>
     (hWeightsSpec _ ((el D).2.2.1 γ m) (intSequenceHom.mapMatrix (matrixOfSequence _)) fun k => (hB _ (mul_pos hProdPos k.factorial_pos) (hThreeDvd.mul_right _) γ m).symm).trans

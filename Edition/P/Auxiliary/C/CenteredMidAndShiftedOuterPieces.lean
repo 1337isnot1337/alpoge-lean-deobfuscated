@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+namespace AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel
 open MetricCone Filtration2
 
 section Shift
@@ -117,7 +117,7 @@ theorem isIntegerStep_shiftedOuter (hm : AuxiliaryTheory.mass2 (M.Sub Unit) = 1)
 
 end AdmissibleFamily
 
-section EffectiveMixedShimuraModelForm
+section FiniteBasicPieces
 variable {R : GrowthScale} {S : FinitePlace2 R} {y : S.A.M.F} {ρ : ℕ} (a : ℤ) (k : ℕ)
 
 theorem isFiniteBasic_centeredMid (h : S.A.isFiniteBasic y) : S.A.isFiniteBasic (centeredMid a k y) :=
@@ -152,6 +152,6 @@ theorem exists_step_degree_le_centered (fin : S.A.isFiniteBasic y) (h : LocalMod
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.Ioc_subset_Ioc_left (by omega))
       fun x hx hx' => by simp at hx hx'; simp [g, step_mid, show x ≤ 0 by omega, S.d.deg_top]
 
-end EffectiveMixedShimuraModelForm
+end FiniteBasicPieces
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+end AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel

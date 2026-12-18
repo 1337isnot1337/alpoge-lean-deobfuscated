@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs nonsingular column choices by descending induction, analyzes rectangle matrices
-at finite places, and derives the unindexed beta log sum lower bound from the product
-configuration.
+Derive a coordinate height lower bound when there is no small tangent
+relation. Choose nonsingular columns by descending induction and use rectangle
+matrices at finite places to bound the unindexed beta log sum from below.
 -/
 
 import P.Arithmetic.P.PairedTorsionStageConstruction

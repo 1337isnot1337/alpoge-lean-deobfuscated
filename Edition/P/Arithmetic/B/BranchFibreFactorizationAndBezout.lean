@@ -46,11 +46,11 @@ private theorem valuation_monic_aeval_at_simple_pole (P : Place2 k K) {x : K} (h
   exact hlt
 
 private theorem exists_attains_of_degree_ge_two_genus {A : Divisor3 k K} (hA : 2 * (genus2 k K : ℤ) ≤ A.degree) (Q : Place2 k K) :
-    ∃ f ∈ combinedStageValue A, AttainsDivisorBound A f Q := by
+    ∃ f ∈ riemannRochSpace A, AttainsDivisorBound A f Q := by
   have h1 := riemann_roch_eq_of_degree_ge (D := A) (by omega)
   have h2 := riemann_roch_eq_of_degree_ge (D := A - point2 Q) (by rw [map_sub, Finsupp.degree_single]; omega)
   rw [map_sub, Finsupp.degree_single] at h2
-  have hlt : combinedStageValue (A - point2 Q) < combinedStageValue A := Submodule.lt_of_le_of_finrank_lt_finrank
+  have hlt : riemannRochSpace (A - point2 Q) < riemannRochSpace A := Submodule.lt_of_le_of_finrank_lt_finrank
     (divisor_space_mono (sub_le_self _ (by simp))) (by change divisorSpaceDimension _ < divisorSpaceDimension _; omega)
   obtain ⟨f, hf, hf'⟩ := SetLike.exists_of_lt hlt
   exact ⟨f, hf, valuation_eq_of_mem_not_mem_sub_point hf hf'⟩
@@ -154,7 +154,7 @@ theorem IsBranchedProjectionData.exists_fibre_power_decomposition (h : IsBranche
     have := congrArg (fun D : Divisor3 k K => D P) h.chart_x_pole_divisor_eq
     simp only [neg_part_apply, Finsupp.add_apply, Finsupp.smul_apply, principal_divisor_apply, smul_eq_mul] at this
     rw [this]; push_cast; ring
-  have hPowMem : ∀ n : ℕ, s ^ n ∈ combinedStageValue (((4 * n : ℕ) : ℤ) • W) := fun n =>
+  have hPowMem : ∀ n : ℕ, s ^ n ∈ riemannRochSpace (((4 * n : ℕ) : ℤ) • W) := fun n =>
     (mem_riemann_roch_iff_neg_le_order (pow_ne_zero _ hs0)).2 fun P => by
       rw [← zpow_natCast, P.order_zpow2, Finsupp.smul_apply, smul_eq_mul]
       have h1 : -(4 * W P) ≤ P.ord2 s := by have := hsP P; have := le_max_right (-P.ord2 ξ) 0; linarith
@@ -176,7 +176,7 @@ theorem IsBranchedProjectionData.exists_fibre_power_decomposition (h : IsBranche
       have hOrdS : P.ord2 s + 4 * W P = 0 := by rw [e2]; exact max_eq_right (by omega)
       have hOrdU : P.ord2 U + 4 * d * W P = P.ord2 τ := by linear_combination e1 + (d : ℤ) * hOrdS
       exact ⟨by rw [hOrdU]; exact hOrdP, fun h' => by rw [hOrdU]; omega⟩
-  have hUMem : U ∈ combinedStageValue (((4 * d : ℕ) : ℤ) • W) := (mem_riemann_roch_iff_neg_le_order hUNeZero).2 fun P => by
+  have hUMem : U ∈ riemannRochSpace (((4 * d : ℕ) : ℤ) • W) := (mem_riemann_roch_iff_neg_le_order hUNeZero).2 fun P => by
     rw [Finsupp.smul_apply, smul_eq_mul]; push_cast; linarith [(hUValNonneg P).1]
   let J : Fin c → ℤ := fun e => b e - 4 * d - 2
   let lowerIndex : ℤ := 4 * M - 4 * d - 2
@@ -188,15 +188,15 @@ theorem IsBranchedProjectionData.exists_fibre_power_decomposition (h : IsBranche
     push_cast at this ⊢
     simp only [J, lowerIndex]
     linarith
-  let φ : ((e : Fin c) → combinedStageValue (J e • W)) →ₗ[k] K :=
-    ∑ e, (LinearMap.mulLeft k (T e * D e)).comp ((combinedStageValue (J e • W)).subtype.comp (LinearMap.proj e))
+  let φ : ((e : Fin c) → riemannRochSpace (J e • W)) →ₗ[k] K :=
+    ∑ e, (LinearMap.mulLeft k (T e * D e)).comp ((riemannRochSpace (J e • W)).subtype.comp (LinearMap.proj e))
   have hφ : ∀ u, φ u = ∑ e, T e * D e * u e := fun u => by simp [φ, mul_assoc]
-  have hRangeLe2 : LinearMap.range φ ≤ combinedStageValue (lowerIndex • W) := by
+  have hRangeLe2 : LinearMap.range φ ≤ riemannRochSpace (lowerIndex • W) := by
     rintro _ ⟨u, rfl⟩
     rw [hφ]
     exact Submodule.sum_mem _ fun e _ => hDivisorSum e ▸ mul_mem_combinedStageValue (mul_mem_combinedStageValue (hT e) (hD e)) (u e).2
   have hS : {P : Place2 k K | P.1 τ < 1}.Finite := Set.finite_coe_iff.1 hfin
-  have hnot : ∀ Q ∈ hS.toFinset, ¬LinearMap.range φ ≤ combinedStageValue (lowerIndex • W - point2 Q) := by
+  have hnot : ∀ Q ∈ hS.toFinset, ¬LinearMap.range φ ≤ riemannRochSpace (lowerIndex • W - point2 Q) := by
     intro Q hQ hle'
     rw [Set.Finite.mem_toFinset] at hQ
     have hn := (valuation_lt_one_iff_order_pos Q hTauNe6).1 hQ
@@ -249,7 +249,7 @@ theorem IsBranchedProjectionData.exists_fibre_power_decomposition (h : IsBranche
     rw [← sub_smul, ← sub_smul, map_zsmul, hW, smul_eq_mul]
     have : ((4 * M : ℕ) : ℤ) - ((4 * d : ℕ) : ℤ) - lowerIndex = 2 := by simp only [lowerIndex]; push_cast; ring
     rw [this]; omega)
-  have hPowMMem : s ^ M ∈ combinedStageValue (((4 * M : ℕ) : ℤ) • W) := hPowMem M
+  have hPowMMem : s ^ M ∈ riemannRochSpace (((4 * M : ℕ) : ℤ) • W) := hPowMem M
   rw [hsup] at hPowMMem
   obtain ⟨y, ⟨al, hAl, rfl⟩, z, ⟨be, hbe, rfl⟩, hyz⟩ := Submodule.mem_sup.1 hPowMMem
   obtain ⟨u, rfl⟩ := hV

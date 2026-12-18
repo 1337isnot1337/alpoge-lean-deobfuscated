@@ -17,7 +17,7 @@ open Matrix Module Topology
 open EntrywiseAnalyticAt.P (holomorphic_iff_chart)
 
 theorem exists_tangent_subspace (local_chart_from_base : HasLocalProductExpansion.LocalWeakSpecialCharts) {D : Datum2} (C : D.ThetaFamilyData) (c : FunctionalTranscendence.ThetaCoordinateChange D) {U y} (n : D.TorsionMatrixCompatibility U y) : ∃ T : Submodule ℂ (Fin c.N → ℂ),
-    finrank ℂ T = D.hFinMod U y ∧ ∀ g, D.IsHolomorphicAtIdentity g → (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, g x = 0) → ∀ v ∈ T, fderiv ℂ (fun v => g (c.pt v)) (c.cd y) v = 0 := by
+    finrank ℂ T = D.hFinMod U y ∧ ∀ g, D.IsHolomorphicAtIdentity g → (∀ x ∈ D.subspaceSlice U y, g x = 0) → ∀ v ∈ T, fderiv ℂ (fun v => g (c.pt v)) (c.cd y) v = 0 := by
   have b := (C.base 3 three_pos dvd_rfl).1
   obtain ⟨r, Φ, hPhiCondition, e, m, d, i⟩ := local_chart_from_base D 3 _ _ _ three_pos dvd_rfl b U y n
   have B := Metric.ball_mem_nhds (0 : Fin (D.hFinMod U y) → ℂ) hPhiCondition
@@ -48,8 +48,8 @@ theorem jacobian_det_ne_zero_of_relations {S : Scheme2} (local_chart_from_base :
   obtain ⟨ω, hω⟩ := exists_chart_preimages c L.cayley_param_bijection L.lie_domain_chart_structure ch.bounded_wronskian_power_expansion.1
   have ho := fun r => ((hHomogeneous12 D M w).2.1 r).1
   obtain ⟨P, hP⟩ : ∃ P : ℕ → Prop, ∀ m, P m ↔ ∃ (g : Fin m → ModularFunctionAlgebra D M w) (j : Fin m → heightFactor D), (∀ a, (∃ k, g a ∈ Point3 M w Γ k) ∧
-      ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₀, evalAtOne3 (g a) y = 0) ∧ ∃ y ∈ D.scheme_bound_of_auxiliary_inputs U y₀, evalAtOne3 (of fun a b => δ (j b) (g a)).det y ≠ 0 := ⟨_, fun _ => .rfl⟩
-  have hAddLeBound : ∀ m, P m → m + D.hFinMod U y₀ ≤ W.expTwoPiIDeriv D := fun m p => by
+      ∀ y ∈ D.subspaceSlice U y₀, evalAtOne3 (g a) y = 0) ∧ ∃ y ∈ D.subspaceSlice U y₀, evalAtOne3 (of fun a b => δ (j b) (g a)).det y ≠ 0 := ⟨_, fun _ => .rfl⟩
+  have hAddLeBound : ∀ m, P m → m + D.hFinMod U y₀ ≤ W.domainComplexDimension D := fun m p => by
     obtain ⟨g, j, g1, y, u, z⟩ := (hP m).1 p
     obtain ⟨n', e⟩ := (energyBounds D U y₀ n).1 y u
     obtain ⟨T, t1, t2⟩ := exists_tangent_subspace local_chart_from_base (S.C D) c n'
@@ -59,11 +59,11 @@ theorem jacobian_det_ne_zero_of_relations {S : Scheme2} (local_chart_from_base :
       rw [subst_computed_eq_eval_one u.1, AlgHom.map_det] at z
       refine congrFun (eq_zero_of_vecMul_eq_zero z (funext fun b => ?_))
       choose k hk using fun a => (g1 a).1
-      have o' : ∑ i, a i • (Fin.cons (k i * evalAtOne3 (g i) y) fun p => W.posDef_succ_smul_sub_of_form_le D (β p) (evalAtOne3 (g i)) y : heightFactor D → ℂ) = 0 := funext
+      have o' : ∑ i, a i • (Fin.cons (k i * evalAtOne3 (g i) y) fun p => W.directionalDeriv D (β p) (evalAtOne3 (g i)) y : heightFactor D → ℂ) = 0 := funext
         (Fin.cases (by simp [fun i => (g1 i).2 y u]) fun p => by
           simpa [← hω, fun i => directional_deriv_eq_fderiv_chart c u.1 (ω p) (((holomorphic_iff_chart c).1 (ho (g i))).differentiableAt
             (c.op.1.mem_nhds (c.bij.2 y u.1).1))] using congrArg (·.1 (ω p)) o)
-      have := congrArg (fun v => h y * cramer (of fun j => (Fin.cons (s y j) fun p => W.posDef_succ_smul_sub_of_form_le D (β p) (s · j) y : heightFactor D → ℂ))ᵀ v (j b)) o'
+      have := congrArg (fun v => h y * cramer (of fun j => (Fin.cons (s y j) fun p => W.directionalDeriv D (β p) (s · j) y : heightFactor D → ℂ))ᵀ v (j b)) o'
       simp only [map_sum, map_smul, map_zero, Finset.sum_apply, Pi.smul_apply, Pi.zero_apply, mul_zero, Finset.mul_sum,
         smul_eq_mul] at this
       refine (Finset.sum_congr rfl fun i _ => ?_).trans this
@@ -75,7 +75,7 @@ theorem jacobian_det_ne_zero_of_relations {S : Scheme2} (local_chart_from_base :
     simp only [Fintype.card_fin, finrank_fin_fun] at *
     omega
   obtain ⟨m, p, q⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists (p := fun m => ¬ P m) (not_not.2 ((hP 0).2 ⟨default, default,
-    fun a => a.elim0, y₀, ⟨n.1, sub_self y₀ ▸ zero_mem _⟩, by rw [subst_computed_eq_eval_one n.1]; simp⟩)) ⟨W.expTwoPiIDeriv D + 1, fun p => by have := hAddLeBound _ p; omega⟩
+    fun a => a.elim0, y₀, ⟨n.1, sub_self y₀ ▸ zero_mem _⟩, by rw [subst_computed_eq_eval_one n.1]; simp⟩)) ⟨W.domainComplexDimension D + 1, fun p => by have := hAddLeBound _ p; omega⟩
   obtain ⟨g, j, g1, y, u, z⟩ := (hP m).1 (not_not.1 p)
   refine ⟨Finset.univ.image j, (Nat.add_le_add_right (Finset.card_image_le.trans_eq (Finset.card_fin m)) _).trans
     (hAddLeBound m (not_not.1 p)), fun k g₀ a b i => ((overflow_le_bucket_capacity D U y₀ n).2.2.2.2.2.2.2.1 _ _ (ho _) (ho _) fun y u => by_contra fun o =>

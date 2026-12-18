@@ -1,6 +1,6 @@
 /- Reading edition
-Defines auxiliary representations with variable and norm bounds and proves closure under
-coordinate substitutions, products, summation over assignments, and finite sums.
+Proves hasSizeBound for negated indicators and one-hot sums. BoundedRepresentation adds
+VarsInRange i (i+1), weightedCoeffNorm ≤ 2^(2s), with indicator, comp, mul, sum closure.
 -/
 
 module
@@ -62,14 +62,14 @@ lemma auxiliary_space_finset_sum [Fintype J] {Φ : J → (ι → F) → LaurentP
   exact sum_one_hot_products fun j => Φ j x
 
 def BoundedRepresentation (D i s : ℕ) (Φ : (ι → F) → LaurentPoly) : Prop :=
-  hasSizeBound s Φ ∧ ∀ y, VarsInRange i (i + 1) (Φ y) ∧ norm2 D (Φ y) ≤ 2 ^ (2 * s)
+  hasSizeBound s Φ ∧ ∀ y, VarsInRange i (i + 1) (Φ y) ∧ weightedCoeffNorm D (Φ y) ≤ 2 ^ (2 * s)
 
 namespace BoundedRepresentation
 lemma mono (h : BoundedRepresentation D i s Φ) (hs : s ≤ s') (e : ∀ x, Φ x = Ψ x) : BoundedRepresentation D i s' Ψ :=
   ⟨h.1.mono hs e, fun y => e y ▸ ⟨(h.2 y).1, (h.2 y).2.trans (by gcongr; norm_num)⟩⟩
 lemma of_indicator {p : (ι → F) → Prop} (h : hasSizeBound s fun x => indicator2 (p x)) :
     BoundedRepresentation D i s fun x => indicator2 (p x) :=
-  ⟨h, fun _ => ⟨(IsSign.indicator2 _).f670928, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩⟩
+  ⟨h, fun _ => ⟨(IsSign.indicator2 _).varsInRange, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩⟩
 lemma comp {κ : Type} (h : BoundedRepresentation D i s Φ) {g : (κ → F) → ι → F} (hg : ∀ j, DependsOnOneCoord fun x => g x j) :
     BoundedRepresentation D i s fun x => Φ (g x) := ⟨h.1.comp hg, fun _ => h.2 _⟩
 lemma mul (h : BoundedRepresentation D i s Φ) (h' : BoundedRepresentation D i s' Ψ) : BoundedRepresentation D i (s +
@@ -78,9 +78,9 @@ lemma mul (h : BoundedRepresentation D i s Φ) (h' : BoundedRepresentation D i s
     rw [mul_add, pow_add]
     exact mul_le_mul (h.2 y).2 (h'.2 y).2 (normOf_nonneg ..) (by positivity))⟩⟩
 omit [Val] in
-private lemma norm_sum_le_two_pow [Fintype J] {n : ℕ} (hn : card J ≤ 2 ^ n) {f : J → LaurentPoly} (h : ∀ j, norm2 D (f j) ≤ 2 ^ s)
-    (hs : n + s ≤ s') : norm2 D (∑ j, f j) ≤ 2 ^ s' :=
-  calc norm2 D (∑ j, f j) ≤ card J * 2 ^ s := (norm_sum_le2 ..).trans
+private lemma norm_sum_le_two_pow [Fintype J] {n : ℕ} (hn : card J ≤ 2 ^ n) {f : J → LaurentPoly} (h : ∀ j, weightedCoeffNorm D (f j) ≤ 2 ^ s)
+    (hs : n + s ≤ s') : weightedCoeffNorm D (∑ j, f j) ≤ 2 ^ s' :=
+  calc weightedCoeffNorm D (∑ j, f j) ≤ card J * 2 ^ s := (norm_sum_le2 ..).trans
         ((sum_le_card_nsmul _ _ _ fun j _ => h j).trans_eq (by simp))
     _ ≤ 2 ^ n * 2 ^ s := by gcongr; exact_mod_cast hn
     _ ≤ 2 ^ s' := by rw [← pow_add]; gcongr; norm_num

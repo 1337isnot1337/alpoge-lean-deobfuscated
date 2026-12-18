@@ -16,8 +16,8 @@ def BoundedFrobeniusPrime : Prop := ∀ (K L : Type) [Field K] [NumberField K] [
   (σ : L ≃ₐ[K] L) (r : ℕ), 0 < r → ∃ (p : ℕ) (Q : Ideal (𝓞 L)), p.Prime ∧ ¬ p ∣ r ∧ Q.IsMaximal ∧
     Ideal.absNorm (Q.under (𝓞 K)) = p ∧ IsArithFrobAt (𝓞 K) σ Q ∧
     (p : ℝ) ≤ (Module.finrank ℚ L + Real.log |(discr L : ℝ)| + Real.log r + 2) ^ 24
-structure OrthogonalToBoth : Prop where
-  finite_coord_valuations_below_one : UniformDedekindZetaZeroFreeRegion
+structure ExplicitZetaAndFrobeniusBounds : Prop where
+  zeroFreeRegion : UniformDedekindZetaZeroFreeRegion
   ch : BoundedFrobeniusPrime
 
 end AnalyticNumberTheoryHypotheses

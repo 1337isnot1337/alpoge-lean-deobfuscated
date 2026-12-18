@@ -1,6 +1,6 @@
 /- Reading edition
-Combines uniform bounds for tensor power expansions with tagged support constructions to
-establish asymptotic restrictions for finite sums and dependent direct sums of tensors.
+Only zero asymptotically restricts to zero. For nonempty V and nonzero integral T, if S and S′
+asymptotically restrict to J and J′ diagonal copies of T, their sum does so to J + J′ copies.
 -/
 
 module
@@ -28,13 +28,13 @@ theorem AsympRestricts.eq_zero_of_restricts_zero {S : (∀ v, X v) → ℚ} (h :
   obtain ⟨f, -, hf⟩ := h 1 one_pos
   obtain ⟨n, hn⟩ := exists_nat_ge (f 1)
   obtain ⟨J, -, C, k, Z, hTensorEstimate⟩ := hf 1 le_rfl (n + 1) (hn.trans (by simp)) (1 / 2 / (S x : ℝ) ^ (n + 1))
-  have hTensorPowZero : scale2 (n + 1) (0 : (∀ v, Y v) → ℚ) = 0 := funext fun z => by simp [scale2]
+  have hTensorPowZero : tensorPow (n + 1) (0 : (∀ v, Y v) → ℚ) = 0 := funext fun z => by simp [tensorPow]
   have hz := hTensorEstimate fun v _ => x v
   have he : Real.exp (-1 * ((n + 1 : ℕ) : ℝ)) < 1 / 2 := by
     refine lt_of_le_of_lt (Real.exp_le_exp.2 (show _ ≤ -1 by simp)) ?_
     linarith [Real.exp_neg_one_lt_d9]
   rw [hTensorPowZero] at hz
-  simp only [signedLocalApply, localApply, mul_zero, scale2, prod_const, card_univ, Fintype.card_fin, Rat.cast_pow, Pi.zero_apply,
+  simp only [signedLocalApply, localApply, mul_zero, tensorPow, prod_const, card_univ, Fintype.card_fin, Rat.cast_pow, Pi.zero_apply,
     Rat.cast_zero, zero_div, sum_const_zero, sub_zero, div_mul_cancel₀ _ (pow_ne_zero _ hx')] at hz
   obtain ⟨h₁, h₂⟩ := abs_lt.1 (hz.trans_lt he)
   have h₁' : (Z fun v _ => x v) < 1 := by exact_mod_cast (show ((Z fun v _ => x v : ℤ) : ℝ) < 1 by linarith)
@@ -48,7 +48,7 @@ variable [Nonempty V]
 theorem uniform_bounded_expansion_tensor_pow {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (hT : Integral T) (h0 :
     T ≠ 0) (h : AsympRestricts O S T) :
     ∃ r : ℝ, ∀ η : ℝ, 0 < η → ∀ L : ℝ, 1 ≤ L → O.HoldsAbove fun C n => ∀ k ≤ n, ∀ θ : ℝ,
-      BoundedExpansion θ (Real.exp (-(L * C) * n)) (Real.exp (η * n)) (Real.exp (r * n)) (scale2 k S) (scale2 k T) := by
+      BoundedExpansion θ (Real.exp (-(L * C) * n)) (Real.exp (η * n)) (Real.exp (r * n)) (tensorPow k S) (tensorPow k T) := by
   obtain ⟨r, hr, h⟩ := h.approx
   have ht := coeffAbsSum_nonneg T
   refine ⟨r + coeffAbsSum2 T, fun η hη L hL => ?_⟩
@@ -59,7 +59,7 @@ theorem uniform_bounded_expansion_tensor_pow {S : (∀ v, X v) → ℚ} {T : (�
   refine (GrowthClass.HoldsAbove.scale_transfer_props (h η hη) (one_le_mul_of_one_le_of_one_le hK1 hL)).mono ?_
   rintro C hC n ⟨-, h⟩ k hk θ
   have hk' : (k : ℝ) ≤ n := Nat.cast_le.2 hk
-  have hKNonneg : (0 : ℝ) ≤ k := k.cast_nonneg
+  have hkNonneg : (0 : ℝ) ≤ k := k.cast_nonneg
   rcases le_total (n : ℝ) (K * k) with hn | hn
   · have hn' : (n : ℝ) ≤ K * L * k := hn.trans (by gcongr; exact le_mul_of_one_le_right (by linarith) hL)
     refine (h k hn' θ).mono ?_ (by gcongr) (by gcongr; linarith)
@@ -74,7 +74,7 @@ theorem uniform_bounded_expansion_tensor_pow {S : (∀ v, X v) → ℚ} {T : (�
     have h2 : η * (K * k) = η * k + c * k := by rw [hK]; field_simp
     nlinarith
 
-theorem DisjointSupport.asymp_restricts_add {S T R : (∀ v, X v) → ℚ} (hA : DisjointSupport T R) (hT :
+theorem VertexDisjointSupport.asymp_restricts_add {S T R : (∀ v, X v) → ℚ} (hA : VertexDisjointSupport T R) (hT :
     Integral T) (h0 : T ≠ 0) (hR : Integral R)
     (hTR : Integral (T + R)) (h : AsympRestricts O S T) : AsympRestricts O (S + R) (T + R) := by
   obtain ⟨r, h⟩ := uniform_bounded_expansion_tensor_pow hT h0 h
@@ -83,7 +83,7 @@ theorem DisjointSupport.asymp_restricts_add {S T R : (∀ v, X v) → ℚ} (hA :
   refine ((h _ (half_pos hη) (2 + coeffAbsSum2 R) (by linarith)).conj2
     ((O.holdsAbove_const_le 1).conj2 (O.holdsAbove_const_le (2 * 2 / (η / 2) ^ 2)))).mono ?_
   rintro C hC n ⟨h, hn1, hn2⟩ θ
-  have key := BoundedExpansion.compose_sum (θ := θ) (acc := 0) (S := scale2 n (S + R)) (W := 0) (S' :=
+  have key := BoundedExpansion.compose_sum (θ := θ) (acc := 0) (S := tensorPow n (S + R)) (W := 0) (S' :=
       fun k : Fin (n + 1) => tensorPowBinomTerm n k S R)
     (c := fun _ => θ) (fun x => by simp [tensorPow_add_eq_sum_binomTerm, mul_sum])
     fun k => hA.boundedExpansion_binomTerm hR (Nat.le_of_lt_succ k.2) (h k (Nat.le_of_lt_succ k.2) θ)
@@ -124,7 +124,7 @@ theorem asymp_restricts_sum_of_tagged_support {S T : ι → (∀ v, X v) → ℚ
       rw [← add_sum_erase _ _ (mem_univ j), piecewise_insert_self, hPiecewiseEraseSum] at hnew
       rw [← add_sum_erase _ _ (mem_univ j), ← add_sum_erase _ _ (mem_univ j), piecewise_insert_self, hPiecewiseEraseSum,
         piecewise_eq_of_notMem _ _ _ hj]
-      refine DisjointSupport.asymp_restricts_add ⟨fun v x => μ v x = some j, hSome2 j, fun x hx v hWitness => ?_⟩ (hT j).1 (hT j).2
+      refine VertexDisjointSupport.asymp_restricts_add ⟨fun v x => μ v x = some j, hSome2 j, fun x hx v hWitness => ?_⟩ (hT j).1 (hT j).2
         (integral_finset_sum2 _ (hint s)) hnew (h j)
       rw [Finset.sum_apply] at hx
       obtain ⟨i, hi, hx⟩ := exists_ne_zero_of_sum_ne_zero hx
@@ -160,17 +160,17 @@ theorem sum_restricts_sigma_of_integral {W : ι → V → Type} [∀ i v, Fintyp
   choose w₀ _ using fun i => Function.ne_iff.1 (hT i).2
   let S' : ι → (∀ v, Option ι × X v × ∀ i, W i v) → ℚ := fun i => taggedTensor none (fun _ a => a.1) (S i)
   let T' : ι → (∀ v, Option ι × X v × ∀ i, W i v) → ℚ := fun i => taggedTensor (some i) (fun _ a => a.2 i) (T i)
-  have hT' : ∀ i, Integral (T' i) := fun i => tagged_tensor_int_restricts.curve_coordinates_integral_over_x (hT i).1
+  have hT' : ∀ i, Integral (T' i) := fun i => tagged_tensor_int_restricts.preserves_integral (hT i).1
   have back : ∀ i, RatRestricts (T i) (T' i) := fun i =>
     RatRestricts.sub' (fun v y => (some i, x₀ v, Function.update (fun j => w₀ j v) i y)) fun y => by
       simp only [T', tagged_tensor_apply_same_tag, Function.update_self]
   have main : AsympRestricts O (∑ i, S' i) (∑ i, T' i) :=
-    asymp_restricts_sum_of_tagged_support (fun _ z => z.1) (fun i => tagged_tensor_int_restricts.curve_coordinates_integral_over_x (hS i))
+    asymp_restricts_sum_of_tagged_support (fun _ z => z.1) (fun i => tagged_tensor_int_restricts.preserves_integral (hS i))
       (fun i => ⟨hT' i, (back i).ne_zero_of_ne_zero (hT i).2⟩) (fun _ _ => tag_eq_of_tagged_tensor_ne_zero) (fun _ _ =>
           tag_eq_of_tagged_tensor_ne_zero)
-      fun i => ((h i).trans_ratRestricts (hT' i) (back i)).ratRestricts_trans (hT' i) tagged_tensor_int_restricts.upper_companion
+      fun i => ((h i).trans_ratRestricts (hT' i) (back i)).ratRestricts_trans (hT' i) tagged_tensor_int_restricts.toRatRestricts
   refine (main.trans_ratRestricts hD (RatRestricts.sum_le_sigma fun i =>
-      tagged_tensor_int_restricts.upper_companion)).ratRestricts_trans hD ?_
+      tagged_tensor_int_restricts.toRatRestricts)).ratRestricts_trans hD ?_
   refine RatRestricts.sub' (fun v x => (none, x, fun j => w₀ j v)) fun x => ?_
   simp only [Finset.sum_apply, S', tagged_tensor_apply_same_tag]
 
@@ -198,7 +198,7 @@ theorem asymp_restricts_add {S S' : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → 
   have hsum := sum_asymp_restricts_sigma_tensor (S := fun b => cond b S S') (T := fun b => tensor2 (diagonalIndicator (A := A b) univ) T)
     (fun b => ⟨(integral_diagonal _).tensor2 hT, tensor_ne_zero (diagonal_ne_zero _) h0⟩) (by rintro (_ | _); exacts [h', h])
   rw [Fintype.sum_bool] at hsum
-  refine hsum.trans_ratRestricts ((integral_diagonal _).tensor2 hT) (IntRestricts.upper_companion ?_)
+  refine hsum.trans_ratRestricts ((integral_diagonal _).tensor2 hT) (IntRestricts.toRatRestricts ?_)
   obtain ⟨D, hD, hres⟩ := sigma_eq_sum fun b => tensor2 (diagonalIndicator (A := A b) (univ : Finset V)) T
   choose R hR hRT using fun b => (hres b).of_tensor_diagonal
   have hsplit : sigmaTensor (fun b => tensor2 (diagonalIndicator (A := A b) (univ : Finset V)) T) = ∑ p : Σ b, A b, R p.1 p.2 := by

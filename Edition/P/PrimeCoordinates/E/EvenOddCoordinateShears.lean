@@ -1,7 +1,7 @@
 /- Reading edition
-Defines shear renamings that add each odd coordinate to its paired even coordinate, proves
-they exist and commute with even–odd group actions, and constructs an involutive digit
-reflection swapping even and odd indices.
+Defines finite-set even-odd shear renamings IsPairShear, proves for q >= 2 their
+existence and commutation with the diagonal product of even and odd rho2 actions
+below d, and lifts an involutive digit swap to a renaming intertwining those actions.
 -/
 
 module
@@ -52,19 +52,19 @@ theorem renaming_ext_of_agree_coords (hq : 2 ≤ q) {g g' : RenamingGroup} {I : 
 
 theorem rename_tripleForm_linear {ι : ℕ ↪ ℕ} {g : RenamingGroup} {a : ℕ →₀ ZMod q} {f : ℕ → SampleDomain → ZMod q}
     (h : ∀ l ∈ a.support, rename2 g (coord2 q (ι l)) = f l) :
-    rename2 g (tripleForm q ι a) = fun ω => a.sum fun l c => c * f l ω :=
+    rename2 g (coordLinearForm q ι a) = fun ω => a.sum fun l c => c * f l ω :=
   funext fun ω => Finset.sum_congr rfl fun l hl => congrArg (a l * ·) (congrFun (h l hl) ω)
 
 theorem nondegenerate_pair_swap [Fintype Γ] [Fintype Δ] {A : SampleDomain → Γ} {B : SampleDomain →
     Δ} (h : Uniform2 (pair2 A B)) : Uniform2 (pair2 B A) :=
-  let ⟨hA, hB, hi⟩ := nondegenerate_pair_iff.1 h
-  nondegenerate_pair_iff.2 ⟨hB, hA, hi.symm⟩
+  let ⟨hA, hB, hi⟩ := uniform_pair_iff.1 h
+  uniform_pair_iff.2 ⟨hB, hA, hi.symm⟩
 theorem nondegenerate_update_unimodular [Fintype Γ] [AddCommGroup Γ] {A B : SampleDomain → Γ} (h : Uniform2 (pair2 A B)) :
     Uniform2 (pair2 (fun ω => A ω + B ω) B) :=
-  let ⟨hA, hB, hi⟩ := nondegenerate_pair_iff.1 h
-  let ⟨hA', hi'⟩ := hi.shearMatrix hA Equiv.addRight
-  nondegenerate_pair_iff.2 ⟨hA', hB, hi'⟩
-theorem same_law_of_nondegenerate [Fintype Γ] {A B : SampleDomain → Γ} (hA : Uniform2 A) (hB : Uniform2 B) : ApproxEqualJointLaws A B :=
+  let ⟨hA, hB, hi⟩ := uniform_pair_iff.1 h
+  let ⟨hA', hi'⟩ := hi.uniform_and_indep_fiberwise_equiv hA Equiv.addRight
+  uniform_pair_iff.2 ⟨hA', hB, hi'⟩
+theorem same_law_of_nondegenerate [Fintype Γ] {A B : SampleDomain → Γ} (hA : Uniform2 A) (hB : Uniform2 B) : SameLaw A B :=
   fun c => (hA.2 c).trans (hB.2 c).symm
 
 def both (q : ℕ) (s : Finset ℕ) : Finset CoordSlot := (s.image fun l => digitIndex q (evenEmbedding l)) ∪ s.image fun l =>
@@ -89,8 +89,8 @@ theorem nondegenerate_even_odd_coords [NeZero q] (hq : 2 ≤ q) (s : Finset ℕ)
   have dep : ∀ ι : ℕ ↪ ℕ, DependsOn (fun ω (l : s) => coord2 q (ι l) ω)
       ((s.image fun l => digitIndex q (ι l) : Finset CoordSlot) : Set CoordSlot) := fun ι _ _ e =>
     funext fun l => coord_dependsOn_of_mem (Finset.mem_image_of_mem (fun l => digitIndex q (ι l)) l.2) e
-  refine nondegenerate_pair_iff.2 ⟨nondegenerate_coord_family hq ((Function.Embedding.subtype _).trans evenEmbedding),
-    nondegenerate_coord_family hq ((Function.Embedding.subtype _).trans oddEmbedding),
+  refine uniform_pair_iff.2 ⟨uniform_coord_family hq ((Function.Embedding.subtype _).trans evenEmbedding),
+    uniform_coord_family hq ((Function.Embedding.subtype _).trans oddEmbedding),
         indep_of_disjoint_supports (dep evenEmbedding) (dep oddEmbedding) ?_⟩
   simp only [Finset.disjoint_left, Finset.mem_image]
   rintro _ ⟨a, -, rfl⟩ ⟨b, -, e⟩
@@ -113,35 +113,35 @@ namespace IsPairShear
 variable {s t : Finset ℕ} {σ σ' : RenamingGroup}
 
 theorem pairShear_rename_even_form (h : IsPairShear q s σ) {a : ℕ →₀ ZMod q} (ha : a.support ⊆ s) :
-    rename2 σ (tripleForm q evenEmbedding a) = fun ω => tripleForm q evenEmbedding a ω + tripleForm q oddEmbedding a ω := by
+    rename2 σ (coordLinearForm q evenEmbedding a) = fun ω => coordLinearForm q evenEmbedding a ω + coordLinearForm q oddEmbedding a ω := by
   rw [rename_tripleForm_linear fun l hl => (h.2 l (ha hl)).1]
-  simp only [tripleForm, Finsupp.sum, mul_add, Finset.sum_add_distrib]
+  simp only [coordLinearForm, Finsupp.sum, mul_add, Finset.sum_add_distrib]
 theorem pairShear_rename_odd_form (h : IsPairShear q s σ) {a : ℕ →₀ ZMod q} (ha : a.support ⊆ s) :
-    rename2 σ (tripleForm q oddEmbedding a) = tripleForm q oddEmbedding a :=
+    rename2 σ (coordLinearForm q oddEmbedding a) = coordLinearForm q oddEmbedding a :=
   rename_tripleForm_linear fun l hl => (h.2 l (ha hl)).2
 end IsPairShear
 
 theorem rename_rho_coord (hq : 2 ≤ q) (ι : ℕ ↪ ℕ) (g : finitaryLinearGroup (ZMod q)) (l : ℕ) :
-    rename2 (rho2 q ι g) (coord2 q (ι l)) = tripleForm q ι (g.1 (Finsupp.single l 1)) := by
+    rename2 (rho2 q ι g) (coord2 q (ι l)) = coordLinearForm q ι (g.1 (Finsupp.single l 1)) := by
   rw [← linear_form_single_one, rho_apply_linear_form ι hq]
 
 theorem IsPairShear.commute_even_odd_rho_prod (hq : 2 ≤ q) {d : ℕ} {σ : RenamingGroup} (h :
     IsPairShear q (Finset.range d) σ) {g : finitaryLinearGroup (ZMod q)}
     (hg : finitaryLinearGroup.Support2 g d) : σ * (rho2 q evenEmbedding g * rho2 q oddEmbedding g) =
         rho2 q evenEmbedding g * rho2 q oddEmbedding g * σ := by
-  have hRenameLeft := rho_renaming_of_supportedOn evenEmbedding hq hg
-  have hOAux2 := rho_renaming_of_supportedOn oddEmbedding hq hg
+  have hRenameEven := rho_renaming_of_supportedOn evenEmbedding hq hg
+  have hRenameOdd := rho_renaming_of_supportedOn oddEmbedding hq hg
   have r : Renaming (rho2 q evenEmbedding g * rho2 q oddEmbedding g).1 (both q (Finset.range d)) :=
-    (hRenameLeft.mono Finset.subset_union_left).mul (hOAux2.mono Finset.subset_union_right)
+    (hRenameEven.mono Finset.subset_union_left).mul (hRenameOdd.mono Finset.subset_union_right)
   have hLeftCoord : ∀ l < d, rename2 (rho2 q evenEmbedding g * rho2 q oddEmbedding g) (coord2 q (evenEmbedding l)) =
-      tripleForm q evenEmbedding (g.1 (Finsupp.single l 1)) :=
+      coordLinearForm q evenEmbedding (g.1 (Finsupp.single l 1)) :=
     fun l hl => by
-      rw [rename_mul, Renaming.rename_eq_of_disjoint hOAux2 (disjoint_even_odd_initialCoordSet d d).symm
+      rw [rename_mul, Renaming.rename_eq_of_disjoint hRenameOdd (disjoint_even_odd_initialCoordSet d d).symm
           (coord_dependsOn_of_mem (mem_initialCoordSet_iff.2 ⟨l, hl, rfl⟩)),
         rename_rho_coord hq]
   have hRightCoord : ∀ l < d, rename2 (rho2 q evenEmbedding g * rho2 q oddEmbedding g) (coord2 q (oddEmbedding l)) =
-      tripleForm q oddEmbedding (g.1 (Finsupp.single l 1)) :=
-    fun l hl => by rw [rename_mul, rename_rho_coord hq, Renaming.rename_eq_of_disjoint hRenameLeft
+      coordLinearForm q oddEmbedding (g.1 (Finsupp.single l 1)) :=
+    fun l hl => by rw [rename_mul, rename_rho_coord hq, Renaming.rename_eq_of_disjoint hRenameEven
         (disjoint_even_odd_initialCoordSet d d) (linear_form_dependsOn_initial oddEmbedding (hg.2 l hl))]
   refine renaming_ext_of_agree_coords hq (h.1.mul r) (r.mul h.1) fun n hn => ?_
   obtain ⟨l, hl, e | e⟩ := mem_both_iff.1 hn <;> refine ⟨_, e, ?_⟩ <;> have hl' := Finset.mem_range.1 hl
@@ -150,27 +150,27 @@ theorem IsPairShear.commute_even_odd_rho_prod (hq : 2 ≤ q) {d : ℕ} {σ : Ren
     rfl
   · rw [rename_mul, hRightCoord l hl', h.pairShear_rename_odd_form (hg.2 l hl'), rename_mul _ σ, (h.2 l hl).2, hRightCoord l hl']
 
-def coordinateTransform (q d : ℕ) (n : CoordSlot) : CoordSlot :=
+def reflectEvenOdd (q d : ℕ) (n : CoordSlot) : CoordSlot :=
   if n.1 = q - 2 ∧ n.2 < 2 * d then (n.1, if n.2 % 2 = 0 then n.2 + 1 else n.2 - 1) else n
-theorem reflect_even_digit {d l : ℕ} (h : l < d) : coordinateTransform q d (digitIndex q (evenEmbedding l)) =
+theorem reflect_even_digit {d l : ℕ} (h : l < d) : reflectEvenOdd q d (digitIndex q (evenEmbedding l)) =
     digitIndex q (oddEmbedding l) := by
   refine (ite_eq_left ⟨rfl, show 2 * l < 2 * d by omega⟩).trans (Prod.ext rfl (ite_eq_left ?_))
   exact Nat.mul_mod_right 2 l
-theorem reflect_odd_digit {d l : ℕ} (h : l < d) : coordinateTransform q d (digitIndex q (oddEmbedding l)) =
+theorem reflect_odd_digit {d l : ℕ} (h : l < d) : reflectEvenOdd q d (digitIndex q (oddEmbedding l)) =
     digitIndex q (evenEmbedding l) := by
   refine (ite_eq_left ⟨rfl, show 2 * l + 1 < 2 * d by omega⟩).trans (Prod.ext rfl (ite_eq_right ?_))
   change ¬(2 * l + 1) % 2 = 0
   omega
-theorem reflect_fst (d : ℕ) (n : CoordSlot) : (coordinateTransform q d n).1 = n.1 := by
+theorem reflect_fst (d : ℕ) (n : CoordSlot) : (reflectEvenOdd q d n).1 = n.1 := by
   by_cases h : n.1 = q - 2 ∧ n.2 < 2 * d
-  · rw [show coordinateTransform q d n = _ from ite_eq_left h]
-  · rw [show coordinateTransform q d n = _ from ite_eq_right h]
-theorem reflect_of_not_mem_both {d : ℕ} {n : CoordSlot} (h : n ∉ both q (Finset.range d)) : coordinateTransform q d n = n := by
+  · rw [show reflectEvenOdd q d n = _ from ite_eq_left h]
+  · rw [show reflectEvenOdd q d n = _ from ite_eq_right h]
+theorem reflect_of_not_mem_both {d : ℕ} {n : CoordSlot} (h : n ∉ both q (Finset.range d)) : reflectEvenOdd q d n = n := by
   refine ite_eq_right fun hn => h (mem_both_iff.2 ⟨n.2 / 2, Finset.mem_range.2 (by omega), ?_⟩)
   rcases Nat.mod_two_eq_zero_or_one n.2 with e | e
   · exact .inl (Prod.ext hn.1.symm (by change 2 * (n.2 / 2) = n.2; omega))
   · exact .inr (Prod.ext hn.1.symm (by change 2 * (n.2 / 2) + 1 = n.2; omega))
-theorem reflect_involutive (q d : ℕ) : Function.Involutive (coordinateTransform q d) := fun n => by
+theorem reflect_involutive (q d : ℕ) : Function.Involutive (reflectEvenOdd q d) := fun n => by
   by_cases hn : n ∈ both q (Finset.range d)
   · obtain ⟨l, hl, rfl | rfl⟩ := mem_both_iff.1 hn <;> rw [Finset.mem_range] at hl
     · rw [reflect_even_digit hl, reflect_odd_digit hl]
@@ -185,22 +185,22 @@ theorem exists_renaming_swapping_even_odd (hq : 2 ≤ q) (d : ℕ) : ∃ τ : Re
   obtain ⟨t, ht, hTSpec, move⟩ := exists_renaming_of_index_perm (reflect_involutive q d).toPerm
     (fun n => congrArg (· + 2) (reflect_fst d n)) _ fun _ => reflect_of_not_mem_both
   let τ : RenamingGroup := ⟨t, _, ht⟩
-  have co : ∀ {a b}, coordinateTransform q d (digitIndex q a) = digitIndex q b → rename2 τ (coord2 q a) =
+  have co : ∀ {a b}, reflectEvenOdd q d (digitIndex q a) = digitIndex q b → rename2 τ (coord2 q a) =
       coord2 q b := fun {a b} e => funext fun ω => by
     have := hTSpec (t.symm ω) (digitIndex q a)
     rw [t.apply_symm_apply] at this
     exact congrArg Nat.cast (this.symm.trans (congrArg (fun n => (ω n : ℕ)) e))
   refine ⟨τ, fun g hg => ?_, fun l hl => ?_⟩
-  · have hRenameLeft := rho_renaming_of_supportedOn evenEmbedding hq hg
-    have hOAux2 := rho_renaming_of_supportedOn oddEmbedding hq hg
-    refine renaming_ext_of_agree_coords hq (ht.mul (hRenameLeft.mono Finset.subset_union_left))
-        ((hOAux2.mono Finset.subset_union_right).mul ht)
+  · have hRenameEven := rho_renaming_of_supportedOn evenEmbedding hq hg
+    have hRenameOdd := rho_renaming_of_supportedOn oddEmbedding hq hg
+    refine renaming_ext_of_agree_coords hq (ht.mul (hRenameEven.mono Finset.subset_union_left))
+        ((hRenameOdd.mono Finset.subset_union_right).mul ht)
       fun n hn => ?_
     obtain ⟨l, hl, e | e⟩ := mem_both_iff.1 hn <;> refine ⟨_, e, ?_⟩ <;> rw [Finset.mem_range] at hl
     · rw [rename_mul, rename_mul, co (reflect_even_digit hl), rename_rho_coord hq, rename_rho_coord hq]
       exact rename_tripleForm_linear fun m hm => co (reflect_even_digit (Finset.mem_range.1 (hg.2 l hl hm)))
-    · rw [rename_mul, rename_mul, rename_coord_of_not_mem hRenameLeft (odd_digit_not_mem_even_initial d l), co (reflect_odd_digit hl),
-        Renaming.rename_eq_of_disjoint hOAux2 (disjoint_even_odd_initialCoordSet d d).symm (coord_dependsOn_of_mem
+    · rw [rename_mul, rename_mul, rename_coord_of_not_mem hRenameEven (odd_digit_not_mem_even_initial d l), co (reflect_odd_digit hl),
+        Renaming.rename_eq_of_disjoint hRenameOdd (disjoint_even_odd_initialCoordSet d d).symm (coord_dependsOn_of_mem
             (mem_initialCoordSet_iff.2 ⟨l, hl, rfl⟩))]
   · have := move {digitIndex q (evenEmbedding l)}
     rwa [Finset.image_singleton, Function.Involutive.coe_toPerm, reflect_even_digit hl] at this

@@ -32,7 +32,7 @@ theorem map_join_expressions (g : α → β) (x₀ : LatticeExpression α) (l : 
   | cons y l ih => exact congrArg (LatticeExpression.sup (y.map g)) ih
 
 theorem map_compose {γ : Type} (g : α → LatticeExpression β) (h : β → γ) (x : LatticeExpression α) :
-    (x.compose_sum g).map h = x.compose_sum fun a => (g a).map h :=
+    (x.substituteAtoms g).map h = x.substituteAtoms fun a => (g a).map h :=
   LatticeExpression.compose_compose _ _ _
 end CMFieldProperties2
 

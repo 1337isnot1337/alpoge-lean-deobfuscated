@@ -34,8 +34,8 @@ theorem renaming_symm {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I) 
 
 theorem admissible_of_step_conditions (mono : Monotone x) (finite : (Set.range x).Finite)
     (left : ∀ t, 0 < t → ∃ ε > 0, ∀ s ∈ Set.Ioc (t - ε) t, x s = x t) (high : ∃ t, x t = ⊤)
-    (pos : ∀ t, 0 < t → CoordIndex.On2 (x t) I) (neg : ∀ t ≤ 0, x t = ⊥) : IsAdmissible I x := by
-  have hon : x.Adapted2 I := by
+    (pos : ∀ t, 0 < t → ConfigPartition.DependsOnlyOn (x t) I) (neg : ∀ t ≤ 0, x t = ⊥) : IsAdmissible I x := by
+  have hon : x.AdaptedTo I := by
     refine ⟨mono, finite, fun t => ?_, ⟨0, neg 0 le_rfl⟩, high, pos, fun t ht => ?_⟩
     · rcases lt_or_ge 0 t with ht | ht
       · exact left t ht
@@ -49,11 +49,11 @@ theorem admissible_of_step_conditions (mono : Monotone x) (finite : (Set.range x
 
 theorem admissible_mono (h : IsAdmissible I x) (hI : I ⊆ I') : IsAdmissible I' x := ⟨h.1, PartitionPathRenaming.mono8 h.2 hI⟩
 
-theorem adapted_chain_top_path (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.topPath :=
+theorem adapted_chain_top_path (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.zeroPath :=
   ⟨⟨⟨∅, PartitionPathRenaming.topPath_adapted⟩, fun t ht => by simp [PartitionPathRenaming.top_path_apply, ht]⟩,
     PartitionPathRenaming.mono8 PartitionPathRenaming.topPath_adapted (Finset.empty_subset I)⟩
 
-theorem admissible_scale_of_pos (h : IsAdmissible I x) {y : ℝ} (hy : 0 < y) : IsAdmissible I (x.scale_transfer_props y) := by
+theorem admissible_scale_of_pos (h : IsAdmissible I x) {y : ℝ} (hy : 0 < y) : IsAdmissible I (x.rescaleTime y) := by
   refine admissible_of_step_conditions (fun s t hst => h.2.mono (div_le_div_of_nonneg_right hst hy.le))
     (h.2.finite.subset (Set.range_comp_subset_range (· / y) x)) (fun t _ => ?_) ?_
     (fun t ht => h.2.pos _ (div_pos ht hy))
@@ -63,15 +63,15 @@ theorem admissible_scale_of_pos (h : IsAdmissible I x) {y : ℝ} (hy : 0 < y) : 
     rw [sub_lt_comm, ← sub_div, div_lt_iff₀ hy]
     linarith [hs.1]
   · obtain ⟨t, ht⟩ := h.2.high
-    exact ⟨t * y, by simp [PartitionPath.scale_transfer_props, hy.ne', ht]⟩
+    exact ⟨t * y, by simp [PartitionPath.rescaleTime, hy.ne', ht]⟩
 
-theorem scaled_path_zero (x : PartitionPath BinaryIndex) : shift3 x 0 = PartitionPath.topPath := by simp [shift3]
+theorem scaled_path_zero (x : PartitionPath BinaryIndex) : shift3 x 0 = PartitionPath.zeroPath := by simp [shift3]
 
 theorem admissible_shift (h : IsAdmissible I x) (y : ℝ) : IsAdmissible I (shift3 x y) := by
   unfold shift3; split_ifs with hy
   exacts [adapted_chain_top_path I, admissible_scale_of_pos h (not_le.1 hy)]
 
-theorem importedChain_shift (h : x.ImportedChain) (y : ℝ) : (shift3 x y).ImportedChain :=
+theorem importedChain_shift (h : x.IsPosAdapted) (y : ℝ) : (shift3 x y).IsPosAdapted :=
   let ⟨_, hI⟩ := h.1; (admissible_shift ⟨h, hI⟩ y).1
 
 private theorem admissible_add_same_support (h : IsAdmissible I x) (h' : IsAdmissible I x') : IsAdmissible I (x.add x') := by
@@ -104,10 +104,10 @@ theorem admissible_move (h : IsAdmissible I x) {g : Equiv.Perm (Config BinaryInd
   show PartitionPathRenaming.moveOrderIso g (x t) = ⊥
   rw [h.1.2 t ht, map_bot]
 
-theorem add_topPath_and_topPath_add (x : PartitionPath BinaryIndex) : x.add PartitionPath.topPath = x ∧ PartitionPath.topPath.add x = x := by
+theorem add_topPath_and_topPath_add (x : PartitionPath BinaryIndex) : x.add PartitionPath.zeroPath = x ∧ PartitionPath.zeroPath.add x = x := by
   constructor <;> funext t <;> unfold PartitionPath.add <;> split_ifs <;> simp [PartitionPathRenaming.top_path_apply, *]
 
-theorem move_top_path (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.topPath : PartitionPath BinaryIndex).move g = PartitionPath.topPath := by
+theorem move_top_path (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.zeroPath : PartitionPath BinaryIndex).move g = PartitionPath.zeroPath := by
   funext t
   show PartitionPathRenaming.moveOrderIso g _ = _
   rw [PartitionPathRenaming.top_path_apply]
@@ -122,9 +122,9 @@ theorem shift_add2 (x x' : PartitionPath BinaryIndex) (y : ℝ) : shift3 (x.add 
   unfold shift3; split_ifs with hy
   · exact (add_topPath_and_topPath_add _).1.symm
   · funext t
-    simp [PartitionPath.add, PartitionPath.scale_transfer_props, div_le_iff₀ (not_le.1 hy)]
+    simp [PartitionPath.add, PartitionPath.rescaleTime, div_le_iff₀ (not_le.1 hy)]
 
-theorem compatible_self (h : x.Adapted2 I) : PartitionPath.Comparable3 I x x :=
+theorem compatible_self (h : x.AdaptedTo I) : PartitionPath.ComparableOn I x x :=
   ⟨h, h, fun s t => (le_total s t).imp (fun hst => sup_le_sup_right (h.mono hst) _)
     (fun hLe => sup_le_sup_right (h.mono hLe) _)⟩
 

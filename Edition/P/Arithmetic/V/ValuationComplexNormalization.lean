@@ -15,7 +15,7 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 def Statement2.CommonUnitResidueForFlatStep : Prop := ∀ (K F : Type) [NormedField K] [IsUltrametricDist K] [IsAlgClosed K] [CharZero K]
   [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (b : Fin 4 → F) (X L : Γ) (basePoint46 : K),
-  OcticBounds.NondegenerateSolution D b → isNormCompatible K S.projectedUnitValuation → Nonempty S.Dir → OcticBounds.Flat S b X → OcticBounds.normalizedField S b L →
+  OcticBounds.NondegenerateSolution D b → isNormCompatible K S.projectedUnitValuation → Nonempty S.Dir → OcticBounds.Flat S b X → OcticBounds.HasCommonMinorBoundAndLamApprox S b L →
   S.projectedUnitValuation (algebraMap K F basePoint46) = L → ∃ c : K, ‖c‖ = 1 ∧ HasMaximalPairResidue D b basePoint46 c S.projectedUnitValuation ∧ ∀ d, HasMaximalPairResidue D b basePoint46 c (S.w d)
 
 theorem finite_bounded_exponent_products {F : Type} [Field F] (N : ℕ) (L : List F) : (boundedLaurentProducts N L).Finite := by
@@ -26,7 +26,7 @@ theorem finite_bounded_exponent_products {F : Type} [Field F] (N : ℕ) (L : Lis
 
 section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} {B : Set F} {T T' : (F → F) → Set F}
-theorem finite_base_test_set (a : Fin 4 → F) : (OcticBounds.base_proof D a).Finite := by
+theorem finite_base_test_set (a : Fin 4 → F) : (OcticBounds.octicBaseSet D a).Finite := by
   refine (Set.finite_iUnion fun q : Fin 4 × Fin 4 => Set.toFinite
     ({a q.1, a q.1 ^ 8 + a q.2 ^ 8, a q.1 ^ 8 - a q.2 ^ 8, derivativeBracket D a q.1 q.2} : Set F)).subset ?_
   rintro g ⟨i, j, h⟩
@@ -74,21 +74,21 @@ def IsDominantScale (D : Derivation K F F) (b : Fin 4 → F) (k : K) (w : Valuat
 variable {b : Fin 4 → F} {k : K} {w w' : Valuation F Γ}
 theorem IsDominantScale.of_isEquiv (h : IsDominantScale D b k w) (e : w'.IsEquiv w) : IsDominantScale D b k w' :=
   ⟨fun i j => (e _ _).2 (h.1 i j), h.2.imp fun _ z => z.imp fun _ z => (e _ _).2 z⟩
-theorem IsDominantScale.f670928 (h : IsDominantScale D b k w) (h0 : b 3 ≠ 0) (h3 : w (b 3) = n746359 w b) : f670928 D w b = w (algebraMap K F k) := by
+theorem IsDominantScale.normalizedBracketSup_eq (h : IsDominantScale D b k w) (h0 : b 3 ≠ 0) (h3 : w (b 3) = supCoordValuation w b) : normalizedBracketSup D w b = w (algebraMap K F k) := by
   obtain ⟨h1, i, j, h2⟩ := h
-  rw [ValuationComplexes.f670928, ← h3, div_eq_iff (pow_ne_zero 2 (w.ne_zero_iff.2 h0)), ← map_pow, ← map_mul]
+  rw [ValuationComplexes.normalizedBracketSup, ← h3, div_eq_iff (pow_ne_zero 2 (w.ne_zero_iff.2 h0)), ← map_pow, ← map_mul]
   exact le_antisymm (Finset.sup_le fun q _ => h1 q.1 q.2) (h2.trans
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, j))))
 theorem IsDominantScale.ne_zero5 (h : IsDominantScale D b k w) (s : OcticBounds.NondegenerateSolution D b) : k ≠ 0 := by
   rintro rfl
-  exact s.exists_nondegenerate_index 0 1 (by decide) (by simpa using h.1 0 1)
+  exact s.bracket_ne_zero 0 1 (by decide) (by simpa using h.1 0 1)
 theorem exists_scalar_attaining_minor_bound (S : DirectionalValuationSystem 2 K F D) (h0 : b 3 ≠ 0) : ∃ k, IsDominantScale D b k S.projectedUnitValuation := by
   obtain ⟨⟨i, j⟩, h⟩ := Finite.exists_max fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D b q.1 q.2)
   obtain ⟨k, hk⟩ := S.scale (derivativeBracket D b i j / b 3 ^ 2)
   rw [map_div₀, div_eq_iff (S.projectedUnitValuation.ne_zero_iff.2 (pow_ne_zero 2 h0)), ← map_mul] at hk
   exact ⟨k, fun i' j' => (h (i', j')).trans hk.le, i, j, hk.ge⟩
-theorem val_digitCombo_div_le (h0 : b 3 ≠ 0) (h3 : w (b 3) = n746359 w b) (i j : Fin 4) : w (derivativeBracket D b i j / b 3 ^ 2) ≤ f670928 D w b := by
-  rw [map_div₀, map_pow, h3, ValuationComplexes.f670928, div_eq_mul_inv, div_eq_mul_inv]
+theorem val_digitCombo_div_le (h0 : b 3 ≠ 0) (h3 : w (b 3) = supCoordValuation w b) (i j : Fin 4) : w (derivativeBracket D b i j / b 3 ^ 2) ≤ normalizedBracketSup D w b := by
+  rw [map_div₀, map_pow, h3, ValuationComplexes.normalizedBracketSup, div_eq_mul_inv, div_eq_mul_inv]
   exact mul_le_mul' (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, j))) le_rfl
 end
 
@@ -97,12 +97,12 @@ variable {K F : Type} [NormedField K] [IsUltrametricDist K] [IsAlgClosed K] [Cha
 theorem last_coord_max_and_scale_sq_eq (p1 : Statement2.NoSmallSelectedBlock) (p2 : Statement2.BalancedCaseBound) (S : DirectionalValuationSystem 2 K F D) {a : Fin 4 → F} {ζ : F} {X : Γ}
     (hMapZetaPow : ζ ^ 8 = -1) (hs : OcticBounds.NondegenerateSolution D a) (hd : Nonempty S.Dir) (hO : ∀ d, OcticBounds.IsSelectionBound D (S.w d) (S.δ d) a ζ X)
     {w : Valuation F Γ} (hw : w ∈ gaussValuations K (a 1 / a 3)) (he : S.projectedUnitValuation.IsEquiv w) :
-    S.projectedUnitValuation (a 3) = n746359 S.projectedUnitValuation a ∧ f670928 D S.projectedUnitValuation a ^ 2 = X := by
+    S.projectedUnitValuation (a 3) = supCoordValuation S.projectedUnitValuation a ∧ normalizedBracketSup D S.projectedUnitValuation a ^ 2 = X := by
   haveI : CharZero F := (RingHom.charZero_iff (algebraMap K F).injective).1 inferInstance
-  have up : ∀ d i, S.w d (a i) = n746359 (S.w d) a → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := fun d i h => by
+  have up : ∀ d i, S.w d (a i) = supCoordValuation (S.w d) a → S.projectedUnitValuation (a i) = supCoordValuation S.projectedUnitValuation a := fun d i h => by
     obtain ⟨k, hk⟩ := exists_coord_valuation_eq_max S.projectedUnitValuation a
     exact le_antisymm (coord_valuation_le_max _ _ _) (hk ▸ base_indicator_le_of_direction_le2 S d (h ▸ coord_valuation_le_max _ _ _))
-  have hOthersMax : ∀ m, S.projectedUnitValuation (a m) ≠ n746359 S.projectedUnitValuation a → ∀ d i, i ≠ m → S.w d (a i) = n746359 (S.w d) a := fun m h d i hi => by
+  have hOthersMax : ∀ m, S.projectedUnitValuation (a m) ≠ supCoordValuation S.projectedUnitValuation a → ∀ d i, i ≠ m → S.w d (a i) = supCoordValuation (S.w d) a := fun m h d i hi => by
     have := max_pair_eq_maxValuation hMapZetaPow (p1 K F D _ _ a _ X (dir_lt_one_of_base_lt_one S d base_two_lt_one) hMapZetaPow hs (hO d)).1 i m hi
     rcases max_choice (S.w d (a i)) (S.w d (a m)) with b | b
     · exact b.symm.trans this
@@ -110,8 +110,8 @@ theorem last_coord_max_and_scale_sq_eq (p1 : Statement2.NoSmallSelectedBlock) (p
   have t1 : S.projectedUnitValuation (a 1) = S.projectedUnitValuation (a 3) := by
     have := he.eq_one_iff_eq_one.2 (gauss_valuation_parameter_eq_one hw)
     rwa [map_div₀, div_eq_one_iff_eq (S.projectedUnitValuation.ne_zero_iff.2 (hs.ne 3))] at this
-  have h3 : S.projectedUnitValuation (a 3) = n746359 S.projectedUnitValuation a := by_contra fun h => h (t1.symm.trans (up hd.some 1 (hOthersMax 3 h _ 1 (by decide))))
-  have all : ∀ m, S.projectedUnitValuation (a m) = n746359 S.projectedUnitValuation a := fun m => by_contra fun h => by
+  have h3 : S.projectedUnitValuation (a 3) = supCoordValuation S.projectedUnitValuation a := by_contra fun h => h (t1.symm.trans (up hd.some 1 (hOthersMax 3 h _ 1 (by decide))))
+  have all : ∀ m, S.projectedUnitValuation (a m) = supCoordValuation S.projectedUnitValuation a := fun m => by_contra fun h => by
     obtain ⟨c, hc⟩ := S.regular (a 1 / a 3) fun d => by
       rw [map_div₀, hOthersMax m h d 1 (fun z => h (z ▸ t1.trans h3)), ← hOthersMax m h d 3 (fun z => h (z ▸ h3)),
         div_self ((S.w d).ne_zero_iff.2 (hs.ne 3))]
@@ -122,21 +122,21 @@ theorem last_coord_max_and_scale_sq_eq (p1 : Statement2.NoSmallSelectedBlock) (p
     refine le_trans ?_ (Finset.le_sup (b := 1) (by simp))
     simp
   obtain ⟨e, hESpec⟩ := growthFunction_holds K F D S ((finite_base_test_set (D := D) a).toFinset.erase 0) (Finset.notMem_erase _ _) hd
-  have cmp : ∀ g ∈ OcticBounds.base_proof D a, S.w e g = S.projectedUnitValuation g := fun g hg => by
+  have cmp : ∀ g ∈ OcticBounds.octicBaseSet D a, S.w e g = S.projectedUnitValuation g := fun g hg => by
     rcases eq_or_ne g 0 with rfl | hNeZero97
     · simp
     · exact dirValuation_eq_base_of_order_zero S e (hESpec g (Finset.mem_erase.2 ⟨hNeZero97, (Set.Finite.mem_toFinset _).2 hg⟩))
   have c1 : ∀ i, S.w e (a i) = S.projectedUnitValuation (a i) := fun i => cmp _ ⟨i, i, Or.inl rfl⟩
-  have hLocalMaxEq : n746359 (S.w e) a = n746359 S.projectedUnitValuation a := by simp only [n746359, c1]
+  have hLocalMaxEq : supCoordValuation (S.w e) a = supCoordValuation S.projectedUnitValuation a := by simp only [supCoordValuation, c1]
   have hValEqBase : ∀ i j, S.w e (derivativeBracket D a i j) = S.projectedUnitValuation (derivativeBracket D a i j) := fun i j => cmp _ ⟨i, j, Or.inr (Or.inr (Or.inr rfl))⟩
   have b := (p2 K F D _ _ a _ X (dir_lt_one_of_base_lt_one S e base_two_lt_one) hMapZetaPow hs (hO e) fun i => by rw [c1, hLocalMaxEq, all]).2.1
-  simp only [f670928, hLocalMaxEq, hValEqBase] at b ⊢
+  simp only [normalizedBracketSup, hLocalMaxEq, hValEqBase] at b ⊢
   exact ⟨h3, b⟩
 omit [IsUltrametricDist K] [IsAlgClosed K] in
 theorem finite_place_of_cover_estimates {V : Type} [Finite V] (S : V → DirectionalValuationSystem 2 K F D) {b : Fin 4 → F} {l : K} (W : OcticBounds.OcticMinorNonvanishingAndPlaceRegularity) (hf : RegularDerivationWithConstantKernel D)
     (hc : IsCurveFunctionField K F) (s : OcticBounds.NondegenerateSolution D b) (hlNeZero7 : l ≠ 0) (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation)
     (hCenteredValuationCover : ∀ w ∈ gaussValuations K (b 1 / b 3), ∃ x, (S x).projectedUnitValuation.IsEquiv w)
-    (h : ∀ x, (∃ w ∈ gaussValuations K (b 1 / b 3), (S x).projectedUnitValuation.IsEquiv w) → (S x).projectedUnitValuation (b 3) = n746359 (S x).projectedUnitValuation b ∧
+    (h : ∀ x, (∃ w ∈ gaussValuations K (b 1 / b 3), (S x).projectedUnitValuation.IsEquiv w) → (S x).projectedUnitValuation (b 3) = supCoordValuation (S x).projectedUnitValuation b ∧
       (∀ i j, (S x).projectedUnitValuation (derivativeBracket D b i j / b 3 ^ 2) ≤ (S x).projectedUnitValuation (algebraMap K F l)) ∧
       (S x).projectedUnitValuation (derivativeBracket D b 2 0 / (b 3 ^ 2 * algebraMap K F l) - b 0 / b 3 * (b 2 / b 3)) < 1) :
     BaseHypotheses D (fun j => b j / b 3) l := by
@@ -165,7 +165,7 @@ theorem normalization_reduction_of_local_data (p1 : Statement2.NoSmallSelectedBl
     obtain ⟨C, ⟨c⟩, h1, -⟩ := hW {1, b i 1 / b i 3} (fun _ => {b i 1 / b i 3}) (Set.toFinite _) fun _ => Set.toFinite _
     obtain ⟨x, hx⟩ := CoverLemmas.exists_gauss_vertex C c (fun x => (h1 x).2) (Or.inl rfl) (Or.inr rfl) (fun _ => rfl) fun z => by
       rw [D.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul] at z
-      exact (hMatchedB i).exists_nondegenerate_index 3 1 (by decide)
+      exact (hMatchedB i).bracket_ne_zero 3 1 (by decide)
         ((mul_eq_zero.1 z).resolve_left (pow_ne_zero 2 (inv_ne_zero ((hMatchedB i).ne 3))))
     obtain ⟨k, hk⟩ := exists_scalar_attaining_minor_bound (C.S x) ((hMatchedB i).ne 3)
     exact ⟨k, _, hx, hk⟩
@@ -177,7 +177,7 @@ theorem normalization_reduction_of_local_data (p1 : Statement2.NoSmallSelectedBl
       fun i j l => ⟨Set.mem_iUnion.2 ⟨(i, j, l), Or.inl rfl⟩, Set.mem_iUnion.2 ⟨(i, j, l), Or.inr (Or.inl rfl)⟩,
         Set.mem_iUnion.2 ⟨(i, j, l), Or.inr (Or.inr (Or.inl rfl))⟩,
         Set.mem_iUnion.2 ⟨(i, j, l), Or.inr (Or.inr (Or.inr rfl))⟩⟩⟩
-  obtain ⟨C, ⟨c⟩, h1, h3, h4⟩ := hW (OcticBounds.base_proof D a ∪ Set.range fun q : Fin 3 × Fin 4 => b q.1 q.2)
+  obtain ⟨C, ⟨c⟩, h1, h3, h4⟩ := hW (OcticBounds.octicBaseSet D a ∪ Set.range fun q : Fin 3 × Fin 4 => b q.1 q.2)
     (fun δ => OcticBounds.pairing_radical_bound D δ a (algebraMap K F ζ) ∪ E) ((finite_base_test_set a).union (Set.finite_range _))
     fun _ => (finite_bounded_exponent_products _ _).union hEFinite
   haveI := C.finite
@@ -202,7 +202,7 @@ theorem normalization_reduction_of_local_data (p1 : Statement2.NoSmallSelectedBl
     obtain ⟨y, hy⟩ := hW0 _ hw0
     have hX : ∀ x, (C.S x).projectedUnitValuation (algebraMap K F (k 0)) ^ 2 = X := fun x => by
       obtain ⟨g1, g2⟩ := last_coord_max_and_scale_sq_eq p1 p2 (C.S y) hMapZetaPow hs (hd y) (hO y) hw0 hy
-      rw [ce, ← ce 0 y, ← (hZ0.of_isEquiv hy).f670928 (hs.ne 3) g1, g2]
+      rw [ce, ← ce 0 y, ← (hZ0.of_isEquiv hy).normalizedBracketSup_eq (hs.ne 3) g1, g2]
     have mv : ∀ {shifts2 secondCoords : Fin 4 → K} {v : Valuation F Γ}, (∀ y : K, ‖y‖ < 1 → v (algebraMap K F y) < 1) →
         logDerivShiftApprox D a (k 0) shifts2 v → (∀ i, ‖shifts2 i - secondCoords i‖ < 1) → logDerivShiftApprox D a (k 0) secondCoords v := fun hWitness h r i j hi hj => by
       convert Valuation.map_sub_lt _ (Valuation.map_add_lt _ (h i j hi hj) (hWitness _ (r j))) (hWitness _ (r i)) using 2
@@ -231,11 +231,11 @@ theorem normalization_reduction_of_local_data (p1 : Statement2.NoSmallSelectedBl
       hF (hAuxW K F D a ζ _ (restrictComplexTests C sub) hζ hs ms Set.subset_union_left (restrictCoreTests c sub) X i L hF)
     have e : OcticBounds.reorderCoordinates (algebraMap K F ζ) i a = b i := by rw [hb]
     rw [e] at hF hCase
-    replace hF : ∀ x, OcticBounds.Flat (C.S x) (b i) X ∧ OcticBounds.normalizedField (C.S x) (b i) L := hF
+    replace hF : ∀ x, OcticBounds.Flat (C.S x) (b i) X ∧ OcticBounds.HasCommonMinorBoundAndLamApprox (C.S x) (b i) L := hF
     have s := hMatchedB i
     have hValNe := fun x => (C.S x).projectedUnitValuation.ne_zero_iff.2 (s.ne 3)
     have hEquivImp : ∀ x, (∃ w ∈ gaussValuations K (b i 1 / b i 3), (C.S x).projectedUnitValuation.IsEquiv w) →
-        (∀ j, (C.S x).projectedUnitValuation (b i j) = n746359 (C.S x).projectedUnitValuation (b i)) ∧ f670928 D (C.S x).projectedUnitValuation (b i) = L ∧
+        (∀ j, (C.S x).projectedUnitValuation (b i j) = supCoordValuation (C.S x).projectedUnitValuation (b i)) ∧ normalizedBracketSup D (C.S x).projectedUnitValuation (b i) = L ∧
         (C.S x).projectedUnitValuation (b i 2 / b i 3 - 1) < 1 ∧ (C.S x).projectedUnitValuation (b i 0 / b i 3 - b i 1 / b i 3) < 1 := by
       rintro x ⟨w, hw, he⟩
       have t1 := he.eq_one_iff_eq_one.2 (gauss_valuation_parameter_eq_one hw)
@@ -248,7 +248,7 @@ theorem normalization_reduction_of_local_data (p1 : Statement2.NoSmallSelectedBl
     obtain ⟨y, hy⟩ := hCenteredValuationCover i _ (hw i)
     have hL : ∀ x, (C.S x).projectedUnitValuation (algebraMap K F (k i)) = L := fun x => by
       obtain ⟨g1, g2, -⟩ := hEquivImp y ⟨_, hw i, hy⟩
-      rw [ce, ← ce i y, ← ((hz i).of_isEquiv hy).f670928 (s.ne 3) (g1 3), g2]
+      rw [ce, ← ce i y, ← ((hz i).of_isEquiv hy).normalizedBracketSup_eq (s.ne 3) (g1 3), g2]
     obtain ⟨⟨m, m1⟩, hm⟩ := hMapsIntegerSteps K F D _ _ C {m : K // ‖m‖ = 1} (fun x θ => HasMaximalPairResidue D (b i) (k i) θ.1 (C.S x).projectedUnitValuation)
       (fun e θ => HasMaximalPairResidue D (b i) (k i) θ.1 ((C.S e.1).w e.2)) (fun θ θ' => ‖θ.1 - θ'.1‖ < 1)
       ⟨fun _ => by simp, fun h => by rwa [norm_sub_rev], hTriangle⟩

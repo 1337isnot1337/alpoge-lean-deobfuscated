@@ -2,6 +2,15 @@
 Defines chart representations and local estimates for logarithmic forms and assembles
 conditional reductions to specialization height bounds, radical inequalities and
 hypersurface non-density.
+Warnings: structure fields keep their archive names. In `PeriodRepresentation`, `hPair6`
+is the number of charts, `pairing_radical_bound` is the number of expansion terms, and
+`chart2` assigns each term its chart. In `ImportedModel`, the field
+`aeval_sum_eq_zero_iff_coeffs_eq_zero` states that e sends zero to zero,
+`jet_block_map_eq_top` states that e is surjective,
+`algebra_map_mem_gen_of_primitive_element` states that every value of the embedding lies
+in every chart, `empty` states that each defining polynomial is one, and `generic2`
+states that the kernel of evaluation is the principal ideal. `chartEval2`, `logNorm2`,
+and the namespace `importedCharts` have meaningless suffixes.
 -/
 
 module
@@ -108,7 +117,7 @@ structure ImportedModel {K : Type} [Field K] (P : Pair) (F : MvPolynomial (Fin (
   algebra_map_mem_gen_of_primitive_element : ∀ b c, ι c ∈ P.chart2 b
   empty : ∀ j, P.g j = 1
   generic2 : ∀ (d : ℕ) (p : MvPolynomial (Fin (P.n + 2)) K), p.IsHomogeneous d → (eval₂ ι z p = 0 ↔ F ∣ p)
-  dual : ∀ i j : Fin P.n, P.shiftDerivation j (z i.succ.castSucc) = if i = j then 1 else 0
+  dual : ∀ i j : Fin P.n, P.basisOfQDerivations j (z i.succ.castSucc) = if i = j then 1 else 0
 
 def HypersurfaceModelExistence : Prop := ∀ (K : Type) [Field K] [NumberField K] (n N : ℕ) (F : MvPolynomial (Fin (n + 2)) K),
   2 ≤ N → F.IsHomogeneous N → Prime F → pderiv (Fin.last _) F ≠ 0 →
@@ -122,8 +131,8 @@ def HypersurfaceResidueLogForms : Prop := ∀ (K : Type) [Field K] [NumberField 
 def NonDensityFromHypersurfaceModel : Prop := ExtensionOfHomogeneousPoints → SmoothHomogeneousPolynomialPrime → HypersurfaceModelExistence → HypersurfaceResidueLogForms → ConductorConsequence
 
 theorem height_consequences_of_chart_bounds (cover : LogFormChartCover) (bounds2 : LocalBoundsFromChartCover) (sum : HeightBoundFromLocalEstimates) (count : TruncatedCountProperties)
-    (forms2 : SpecializationFromChartEstimates) (hCount7 : HeightConsequencesFromSpecialization) : HeightToPairBoundStep ∧ AdditiveErrorToSharpBound :=
-  hCount7 count (forms2 cover bounds2 sum count)
+    (forms2 : SpecializationFromChartEstimates) (hHeightConsequences : HeightConsequencesFromSpecialization) : HeightToPairBoundStep ∧ AdditiveErrorToSharpBound :=
+  hHeightConsequences count (forms2 cover bounds2 sum count)
 
 theorem radical_reduction_of_pair (pair : RadicalInequalityPair) (glue : RadicalReductionFromPair) : CombinedConsequences := glue pair
 

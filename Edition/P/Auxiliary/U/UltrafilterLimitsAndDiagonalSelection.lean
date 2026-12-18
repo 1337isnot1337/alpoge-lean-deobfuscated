@@ -1,7 +1,7 @@
 /- Reading edition
-Defines real ultrafilter limits, proves convergence for eventually bounded functions, and
-constructs growing cutoffs satisfying countably many eventual conditions on initial
-segments.
+Defines real ultrafilter limits via limUnder, proving convergence when |f| <= C
+eventually by compactness. For countably many eventual properties, builds diagonal
+cutoffs in ENat generally and in Nat diverging to atTop when U <= atTop on Nat.
 -/
 
 module
@@ -16,27 +16,27 @@ noncomputable section
 namespace AuxiliaryTheory
 universe u
 
-def exists_ultrafilter_limit {I : Type*} (𝒰 : Ultrafilter I) (f : I → ℝ) : ℝ := limUnder (𝒰 : Filter I) f
+def ultrafilterLimit {I : Type*} (𝒰 : Ultrafilter I) (f : I → ℝ) : ℝ := limUnder (𝒰 : Filter I) f
 theorem tendsto_ultrafilterLimit_of_bounded {I : Type*} (𝒰 : Ultrafilter I) {f : I → ℝ} {C : ℝ} (h : ∀ᶠ i in (𝒰 : Filter I), |f i| ≤ C) :
-    Tendsto f 𝒰 (𝓝 (exists_ultrafilter_limit 𝒰 f)) := by
+    Tendsto f 𝒰 (𝓝 (ultrafilterLimit 𝒰 f)) := by
   obtain ⟨a, -, ha⟩ := (isCompact_Icc (a := -C) (b := C)).ultrafilter_le_nhds (𝒰.map f)
     (le_principal_iff.2 (h.mono fun _ hi => abs_le.1 hi))
   exact tendsto_nhds_limUnder ⟨a, ha⟩
 section
 variable {I : Type*} {𝒰 : Ultrafilter I} {f g : I → ℝ}
-theorem ultrafilterLimit_eq_of_tendsto {a : ℝ} (h : Tendsto f 𝒰 (𝓝 a)) : exists_ultrafilter_limit 𝒰 f = a := h.limUnder_eq
-theorem ultrafilterLimit_congr (h : f =ᶠ[𝒰] g) : exists_ultrafilter_limit 𝒰 f =
-    exists_ultrafilter_limit 𝒰 g := by simp only [exists_ultrafilter_limit, limUnder, map_congr h]
-@[simp] theorem ultrafilterLimit_const (a : ℝ) : exists_ultrafilter_limit 𝒰 (fun _ => a) = a :=
+theorem ultrafilterLimit_eq_of_tendsto {a : ℝ} (h : Tendsto f 𝒰 (𝓝 a)) : ultrafilterLimit 𝒰 f = a := h.limUnder_eq
+theorem ultrafilterLimit_congr (h : f =ᶠ[𝒰] g) : ultrafilterLimit 𝒰 f =
+    ultrafilterLimit 𝒰 g := by simp only [ultrafilterLimit, limUnder, map_congr h]
+@[simp] theorem ultrafilterLimit_const (a : ℝ) : ultrafilterLimit 𝒰 (fun _ => a) = a :=
     ultrafilterLimit_eq_of_tendsto tendsto_const_nhds
 end
 private theorem exists_enat_cutoff_aux {I : Type*} (𝒰 : Ultrafilter I) (p : ℕ → I → Prop)
     (hp : ∀ n, ∀ᶠ i in (𝒰 : Filter I), p n i) : ∃ m : I → ℕ∞, (∀ n : ℕ, ∀ᶠ i in (𝒰 : Filter I), n ≤ m i) ∧
       ∀ i, ∀ n : ℕ, n < m i → p n i := by
   refine ⟨fun i => ⨆ (n : ℕ) (_ : ∀ k < n, p k i), (n : ℕ∞), fun n => ?_, fun i n hn => ?_⟩
-  · have hEventuallyBelow : ∀ᶠ i in (𝒰 : Filter I), ∀ k ∈ Set.Iio n, p k i :=
+  · have hEventuallyLt : ∀ᶠ i in (𝒰 : Filter I), ∀ k ∈ Set.Iio n, p k i :=
       (eventually_all_finite (Set.finite_Iio n)).2 fun k _ => hp k
-    exact hEventuallyBelow.mono fun i hi => le_iSup₂_of_le (f := fun (n : ℕ) (_ : ∀ k < n, p k i) => (n : ℕ∞)) n hi le_rfl
+    exact hEventuallyLt.mono fun i hi => le_iSup₂_of_le (f := fun (n : ℕ) (_ : ∀ k < n, p k i) => (n : ℕ∞)) n hi le_rfl
   · obtain ⟨n', hn'⟩ := lt_iSup_iff.1 hn
     obtain ⟨hp', hlt⟩ := lt_iSup_iff.1 hn'
     exact hp' n (Nat.cast_lt.1 hlt)

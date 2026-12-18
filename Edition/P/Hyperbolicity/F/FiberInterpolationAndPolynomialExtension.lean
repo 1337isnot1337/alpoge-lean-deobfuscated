@@ -89,7 +89,7 @@ private theorem norm_sq_le_dim_mul_one_add_norm_sq (ξ : ComplexVec n) : normSq2
     _ ≤ n * (1 + ‖ξ‖) ^ 2 := by gcongr
 
 private theorem exists_root_bound_and_local_branch (hS : RootMonodromy) (Z : PeriodRepresentation n) : ∃ a₀ : ℕ, ∀ p ∈ Z.periodPoints2,
-    ‖p.2‖ ≤ (2 + normSq2 p.1) ^ a₀ ∧ ∃ t, Z.IsLocalSection (ball p.1 (Z.importedHeightGapProof a₀ p.1)) t ∧ t p.1 = p.2 := by
+    ‖p.2‖ ≤ (2 + normSq2 p.1) ^ a₀ ∧ ∃ t, Z.IsLocalSection (ball p.1 (Z.scaledEvalPower a₀ p.1)) t ∧ t p.1 = p.2 := by
   obtain ⟨-, -, hNonempty⟩ := hS n 0 0 Z Fin.elim0
   obtain ⟨a₀, ha₀⟩ := hNonempty.exists
   refine ⟨a₀, fun p hp => ⟨(ha₀ p hp).2.1, ?_⟩⟩
@@ -187,11 +187,11 @@ private theorem differentiableAt_fiber_coeff (hS : RootMonodromy) (Z : PeriodRep
     DifferentiableAt ℂ (weightedFiberRootSum Z b h j) point7 := by
   obtain ⟨a₀, ha₀⟩ := exists_root_bound_and_local_branch hS Z
   obtain ⟨R, hR⟩ : ∃ R, R = (specializePolynomial3 Z.eqn point7).roots.toFinset := ⟨_, rfl⟩
-  obtain ⟨ρ, hRhoDef⟩ : ∃ ρ, ρ = Z.importedHeightGapProof a₀ point7 := ⟨_, rfl⟩
+  obtain ⟨ρ, hRhoDef⟩ : ∃ ρ, ρ = Z.scaledEvalPower a₀ point7 := ⟨_, rfl⟩
   have hρ : 0 < ρ := by
     have h1 : 0 < ‖MvPolynomial.eval point7 Z.additional_joint_input_proof‖ := norm_pos_iff.2 hξ
     have h2 : 0 < 2 + normSq2 point7 := by linarith [norm_sq_nonneg9 point7]
-    rw [hRhoDef, PeriodRepresentation.importedHeightGapProof]
+    rw [hRhoDef, PeriodRepresentation.scaledEvalPower]
     positivity
   have hcard : R.card = Z.eqn.natDegree := by
     rw [hR, Multiset.toFinset_card_of_nodup (Polynomial.nodup_roots (fiber_separable_of_eval_ne_zero Z hξ)),

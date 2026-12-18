@@ -33,7 +33,7 @@ private theorem Good.add_mul_le_apply {G : ℕ → ℕ} (hG : Good G) {x y m : �
   · nlinarith [Nat.mul_le_mul hx hy]
   · exact h₄
 
-private theorem Good.iterate_le_iterate4 {G : ℕ → ℕ} (hG : Good G) {i j : ℕ} (h : i ≤ j) (b : ℕ) :
+private theorem Good.iterate_le_iterate_of_le {G : ℕ → ℕ} (hG : Good G) {i j : ℕ} (h : i ≤ j) (b : ℕ) :
     G^[i] b ≤ G^[j] b :=
   Function.monotone_iterate_of_id_le (fun x => (hG.lt_apply x).le) h b
 
@@ -55,7 +55,7 @@ theorem local_unit_bound_assembly_holds : AllDegreesTransferOfDegreeOne := by
   intro lift G G' hL sum base form h γ σ ν ζ φ _ _ _ _ _ 𝒜 I n k e d g δ C r _ hn hAux hPointProp hg hsize
     hδ hC hr
   have hG : Good G := hL.1
-  have hgLeIter : ∀ i, g ≤ G^[i] g := fun i => hG.iterate_le_iterate4 (Nat.zero_le i) g
+  have hgLeIter : ∀ i, g ≤ G^[i] g := fun i => hG.iterate_le_iterate_of_le (Nat.zero_le i) g
   have hsq : 4 * (g + 1) ^ 2 ≤ G g := (hG.add_mul_le_apply le_rfl le_rfl).2.2
   have hFourLe : 4 * g ≤ 4 * (g + 1) ^ 2 := by nlinarith
   have hN : 𝒜.W.natDegree ≤ g := hsize.2.1.1
@@ -72,13 +72,13 @@ theorem local_unit_bound_assembly_holds : AllDegreesTransferOfDegreeOne := by
     exact hG.1 h₃
   obtain ⟨ℬ, hℬs, hℬ⟩ := base γ σ ν ζ φ 𝒜 g (G^[4] g) τ
     (by
-      have := hG.iterate_le_iterate4 (show 1 ≤ 4 by omega) g
+      have := hG.iterate_le_iterate_of_le (show 1 ≤ 4 by omega) g
       simp only [Function.iterate_one] at this
       omega)
     (hsize.mono (hgLeIter 4)) (hTauBound.mono h₄)
   rw [← Function.iterate_succ_apply' G] at hℬs
   have et' : ℬ.Unramified2 I := fun S _ c x Θ _ _ _ => by simp [hℬ.trivial, evalCoeffPoly]
-  have hProp : ℬ.HasBoundedCoordDualDecomposition I n k' e := fun p _ hp c hc => by
+  have hDualDecomp : ℬ.HasBoundedCoordDualDecomposition I n k' e := fun p _ hp c hc => by
     obtain ⟨m, Q, A, R, q, h₀, he, hq, hR⟩ := hPointProp p (hk.trans_lt hp) c hc
     choose R' h₁ h₂ using fun i f => form γ σ ν ζ φ 𝒜 I τ ℬ rfl hM hAux hτ hℬ p c f (Q i) hc
       fun S _ _ _ x hD => ⟨R i f, ((hR i).2 f).1, fun Θ β Z => ((hR i).2 f).2 S x Θ β Z hD⟩
@@ -89,8 +89,8 @@ theorem local_unit_bound_assembly_holds : AllDegreesTransferOfDegreeOne := by
     have hζ : (card ζ + 1) * (g + 1) ≤ (g + 1) ^ 2 := by nlinarith
     have h₃' : G^[2] g + 4 * (g + 1) ^ 2 ≤ G^[3] g := by
       rw [Function.iterate_succ_apply']
-      exact (hG.add_mul_le_apply le_rfl (hsq.trans (hG.iterate_le_iterate4 (show 1 ≤ 2 by omega) g))).1
-    have := hG.iterate_le_iterate4 (show 3 ≤ 5 by omega) g
+      exact (hG.add_mul_le_apply le_rfl (hsq.trans (hG.iterate_le_iterate_of_le (show 1 ≤ 2 by omega) g))).1
+    have := hG.iterate_le_iterate_of_le (show 3 ≤ 5 by omega) g
     simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
       Fintype.card_unit]
     omega
@@ -102,7 +102,7 @@ theorem local_unit_bound_assembly_holds : AllDegreesTransferOfDegreeOne := by
     nlinarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
   have hgLeIterReal : (g : ℝ) ≤ (G^[5] g : ℕ) := by exact_mod_cast hgLeIter 5
   obtain ⟨ρ, hρ, hc⟩ := h γ σ (Option ν) _ φ ℬ I n k' e d (G^[5] g) δ C r (by simp [hℬ.trivial])
-    hn et' hProp hcard hℬs (hδ.trans (mul_le_mul_of_nonneg_right hgLeIterReal hδ₀)) (hC.trans hgLeIterReal)
+    hn et' hDualDecomp hcard hℬs (hδ.trans (mul_le_mul_of_nonneg_right hgLeIterReal hδ₀)) (hC.trans hgLeIterReal)
     (hr.trans (mul_le_mul_of_nonneg_right hgLeIterReal hr₀))
   refine ⟨ρ, ?_, lift γ σ ν ζ φ 𝒜 I g E τ ℬ d e δ C r ρ hE hAux hτ hℬ hc⟩
   have hRhoNonneg : 0 ≤ ρ := by
@@ -110,7 +110,7 @@ theorem local_unit_bound_assembly_holds : AllDegreesTransferOfDegreeOne := by
     nlinarith [(Nat.cast_nonneg (G (G^[5] g)) : (0 : ℝ) ≤ _)]
   have hG' : G (G^[5] g) ≤ G' g := by
     rw [← Function.iterate_succ_apply' G]
-    exact (hG.iterate_le_iterate4 (by omega) g).trans (hL.2 g)
+    exact (hG.iterate_le_iterate_of_le (by omega) g).trans (hL.2 g)
   exact hρ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hG') hRhoNonneg)
 
 end TransferCertificate

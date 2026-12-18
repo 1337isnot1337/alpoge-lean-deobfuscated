@@ -1,7 +1,7 @@
 /- Reading edition
-Computes the forward shear on torus evaluations, represents shifted terms through sign
-vectors, and uses divisibility with an exponent inequality to show supports of sheared
-polynomials are admissible.
+Rewrites shearForward (ev torusPairFamily P) via shiftedWittPair and specialization
+maps sig. For 2 ≤ r, 2s+1 ≤ l, r^2 < p, and P in auxiliarySpace, Taylor expansion,
+vanishing bounds, and divisibility prove sheared quotient supports are admissible.
 -/
 
 import P.ExplicitBounds.A.AlgebraicStepDefinitions
@@ -56,7 +56,7 @@ private theorem coeff_zero_pow_dvd_ev_sig2 {S : Type} [CommRing S] [Algebra K S]
     (hQ : ev K _ (localJetTuple p K m v e) Q ∈ supportLowerBound p K m g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
     (z 1).coeff 0 ^ M ∣ ev K (constantDepth 2 (m + 1)) (fun k => sig v e z (SevenSlotEmbedding.selectedCoordinates k)) Q := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.exists_X_pow_mul_of_support_le fun a ha => by
+  have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.X_pow_dvd_of_le_support fun a ha => by
     have h2 : g ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m := hQ ha
     rw [le_div_iff₀ (by positivity)] at h2
     exact_mod_cast hM.trans h2
@@ -140,11 +140,11 @@ private theorem exists_sig_representation (v : Fin 3) (j : Fin (r ^ 2 + 1)) :
   obtain ⟨c, hc⟩ : ∃ c, aeval w (ArithmeticCore.HeightElimination.scale2 r v) = w (ArithmeticCore.HeightElimination.AuxVar2.u v j) ^ ex r j * c := by
     rw [ArithmeticCore.HeightElimination.scale2, ← Finset.mul_prod_erase _ _ (Finset.mem_univ j), map_mul, map_pow, aeval_X]
     exact ⟨_, rfl⟩
-  have hEvalTensorZeroMul : aeval w (shiftPolyFirst r) = aeval w (ArithmeticCore.HeightElimination.scale2 r 0) *
+  have hShiftPolyFirst : aeval w (shiftPolyFirst r) = aeval w (ArithmeticCore.HeightElimination.scale2 r 0) *
       (aeval w (ArithmeticCore.HeightElimination.scale2 r 2) * w (ArithmeticCore.HeightElimination.AuxVar2.q 1) + w ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * aeval w
           (ArithmeticCore.HeightElimination.scale2 r 1) * w (ArithmeticCore.HeightElimination.AuxVar2.q 2)) := by
     simp [shiftPolyFirst]
-  have hEvalTensorOneMul : aeval w (shiftPolySecond r) = aeval w (ArithmeticCore.HeightElimination.scale2 r 1) *
+  have hShiftPolySecond : aeval w (shiftPolySecond r) = aeval w (ArithmeticCore.HeightElimination.scale2 r 1) *
       (aeval w (ArithmeticCore.HeightElimination.scale2 r 2) * w (ArithmeticCore.HeightElimination.AuxVar2.q 0) - w ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * aeval w
           (ArithmeticCore.HeightElimination.scale2 r 0) * w (ArithmeticCore.HeightElimination.AuxVar2.q 2)) := by
     simp [shiftPolySecond]
@@ -159,21 +159,21 @@ private theorem exists_sig_representation (v : Fin 3) (j : Fin (r ^ 2 + 1)) :
       ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r *
       (aeval w (ArithmeticCore.HeightElimination.scale2 r 2) * w (ArithmeticCore.HeightElimination.AuxVar2.q 1) + w ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * aeval w
           (ArithmeticCore.HeightElimination.scale2 r 1) * w (ArithmeticCore.HeightElimination.AuxVar2.q 2))], rfl, ?_⟩
-    rw [(sig_eq _ _ _ _).1, shiftedWittPair, hEvalTensorZeroMul, hc]
+    rw [(sig_eq _ _ _ _).1, shiftedWittPair, hShiftPolyFirst, hc]
     refine congrArg₂ Matrix.vecCons ?_ rfl
     ring
   · refine ⟨![w ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * aeval w (shiftPolyFirst r), w (ArithmeticCore.HeightElimination.AuxVar2.u 1 j), c *
       w ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r *
       (aeval w (ArithmeticCore.HeightElimination.scale2 r 2) * w (ArithmeticCore.HeightElimination.AuxVar2.q 0) - w ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * aeval w
           (ArithmeticCore.HeightElimination.scale2 r 0) * w (ArithmeticCore.HeightElimination.AuxVar2.q 2))], rfl, ?_⟩
-    rw [(sig_eq _ _ _ _).2.1, shiftedWittPair, hEvalTensorOneMul, hc]
+    rw [(sig_eq _ _ _ _).2.1, shiftedWittPair, hShiftPolySecond, hc]
     refine congrArg₂ Matrix.vecCons rfl (congrArg₂ Matrix.vecCons ?_ rfl)
     ring
   · refine ⟨![w ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * aeval w (shiftPolySecond r), w (ArithmeticCore.HeightElimination.AuxVar2.u 2 j), c *
       (w ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * aeval w (ArithmeticCore.HeightElimination.scale2 r 0) * w (ArithmeticCore.HeightElimination.AuxVar2.q 1) + w
           ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * aeval w (ArithmeticCore.HeightElimination.scale2 r 1) *
         w (ArithmeticCore.HeightElimination.AuxVar2.q 0))], rfl, ?_⟩
-    rw [(sig_eq _ _ _ _).2.2, shiftedWittPair, hEvalTensorZeroMul, hEvalTensorOneMul, hc]
+    rw [(sig_eq _ _ _ _).2.2, shiftedWittPair, hShiftPolyFirst, hShiftPolySecond, hc]
     refine congrArg₂ Matrix.vecCons ?_ rfl
     ring
 
@@ -205,13 +205,13 @@ private theorem admissibleMonomial.of_single_add {s l : ℕ} {y : ArithmeticCore
     simpa [Finsupp.single_eq_of_ne ne] using h v j hj
 
 theorem admissible_support_of_ev_eq (p : ℕ) [Fact p.Prime] (r s l m : ℕ)
-    (P : CoordPolynomial (PrimeFieldClosure p) (constantDepth 2 (m + 1))) (CoordinateFamily : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m)) (hr : 2 ≤ r)
-    (hl : 2 * s + 1 ≤ l) (hp : r ^ 2 < p) (hP : P ∈ hasSizeBound p (PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ)
+    (P : CoordPolynomial (PrimeFieldClosure p) (constantDepth 2 (m + 1))) (auxPoly : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m)) (hr : 2 ≤ r)
+    (hl : 2 * s + 1 ≤ l) (hp : r ^ 2 < p) (hP : P ∈ auxiliarySpace p (PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ)
         : ℝ) s)
     (hE : ev (p := p) (PrimeFieldClosure p) (constantDepth 2 (m + 1)) (torusPairFamily p (PrimeFieldClosure p) r m) P =
       (frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitA * frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitB) ^ gapExponent
-          r s l m * CoordinateFamily) :
-    ∀ a ∈ (shearForward p (PrimeFieldClosure p) r m CoordinateFamily).support, admissibleMonomial p r s l m a := by
+          r s l m * auxPoly) :
+    ∀ a ∈ (shearForward p (PrimeFieldClosure p) r m auxPoly).support, admissibleMonomial p r s l m a := by
   classical
   intro a ha
   have h1 := congrArg (shearForward p (PrimeFieldClosure p) r m) hE
@@ -236,7 +236,7 @@ theorem admissible_support_of_ev_eq (p : ℕ) [Fact p.Prime] (r s l m : ℕ)
     have h3 := SevenSlotEmbedding.translate_ev_monomial_mem_weightAtLeast (dep := uniformDepth r m) (fun _ => le_rfl)
       (torusPair_witt_degree_bound (p := p) (K := PrimeFieldClosure p) (r := r) (m := m)) I
     rw [translate_witt_zero, AlgHom.id_apply] at h3
-    have h4 := mem_weightedDegGeOne.1 h3 c hc
+    have h4 := mem_weightAtLeast_iff.1 h3 c hc
     have h5 := indexWeight_nonneg (p := p) (SevenSlotEmbedding.indicatorWeight_nonneg ({ArithmeticCore.HeightElimination.AuxVar2.prodA,
         ArithmeticCore.HeightElimination.AuxVar2.prodB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r))) b
     rw [multiIndexWeight_add]
@@ -244,7 +244,7 @@ theorem admissible_support_of_ev_eq (p : ℕ) [Fact p.Prime] (r s l m : ℕ)
   · right
     intro v j hj
     obtain ⟨z, hz, hb⟩ := exists_sig_representation (p := p) (K := PrimeFieldClosure p) (m := m) v j
-    have h3 := mem_vanishingConditions_iff.1 ((mem_auxiliary_space_iff.1 hP).2 v (ex r j) (by omega) (ex_bounds (by omega) j).2) I
+    have h3 := mem_local_jet_space_iff.1 ((mem_auxiliary_space_iff.1 hP).2 v (ex r j) (by omega) (ex_bounds (by omega) j).2) I
     have h4 := coeff_zero_pow_dvd_ev_sig2
       (M := (ex r j - 1) * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l - (2 * s + 1))) * p ^ m) z h3 (by
       rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (by omega),

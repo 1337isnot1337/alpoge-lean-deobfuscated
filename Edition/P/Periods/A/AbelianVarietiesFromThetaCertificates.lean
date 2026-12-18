@@ -11,20 +11,20 @@ import P.Periods.T.ThetaSpanningProof
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois
 
 open CategoryTheory in
 private theorem exists_galois_action_on_points {K : ComplexSubfield} (A : AbelianVariety3 K) (e : AlgNumbers →+* ℂ) :
     ∃ φ : AbelianVarietyGalois.Invariant2 (e '' K) →* Module.End ℤ (CoordinateFamily A (e.comp (algebraMap K AlgNumbers))),
-      ∀ σ P, (φ σ P).exists_morphism_of_point_map = specMap2 (σ.1 : ℂ →+* ℂ) ≫ P.exists_morphism_of_point_map :=
+      ∀ σ P, (φ σ P).schemeHom = specMap2 (σ.1 : ℂ →+* ℂ) ≫ P.schemeHom :=
   ⟨{ toFun σ := (CoordinateFamily.map A (σ.1 : ℂ →+* ℂ) (RingHom.ext fun z => σ.2 _ ⟨z, z.2, rfl⟩)).toIntLinearMap
      map_one' := LinearMap.ext fun P => Hypotheses.CoordinateFamily.ext (A := diagonalEqualizer.stepFiber.model5 A) (by
-       change Hypotheses.specMap2 (RingHom.id ℂ) ≫ P.exists_morphism_of_point_map = _
+       change Hypotheses.specMap2 (RingHom.id ℂ) ≫ P.schemeHom = _
        simp [Hypotheses.specMap2]
        rfl)
      map_mul' σ τ := LinearMap.ext fun P => Hypotheses.CoordinateFamily.ext (A := diagonalEqualizer.stepFiber.model5 A) (by
-       change Hypotheses.specMap2 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.exists_morphism_of_point_map =
-         Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (τ.1 : ℂ →+* ℂ) ≫ P.exists_morphism_of_point_map
+       change Hypotheses.specMap2 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.schemeHom =
+         Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (τ.1 : ℂ →+* ℂ) ≫ P.schemeHom
        simp [Hypotheses.specMap2]) }, fun _ _ => rfl⟩
 
 open CategoryTheory in
@@ -33,8 +33,8 @@ private theorem exists_abelianVariety_of_galois_stable_theta (K : ComplexSubfiel
       (∃ a : ℂ, σ.1 ∘ f 0 = a • f 0) ∧ ∀ z, ∃ z', ∃ a : ℂ, σ.1 ∘ f z = a • f z') :
     ∃ (A : AbelianVariety3 K) (F : UniformizationData A e g) (c : importedCharts A.X (Fin m)) (T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ)),
       (∀ z, F.exp (T z) = 0 ↔ z ∈ Λ) ∧ (∀ y z, LatticeDescription e y (f z) → ∃ P, CoordinateFamily.map A e rfl P = F.exp (T z)) ∧
-        (∀ (P : GeometricPoint2 A) y z, CoordinateFamily.map A e rfl P = F.exp (T z) → (c.IsChartCoordinates P.exists_morphism_of_point_map y ↔ LatticeDescription e y (f z))) ∧
-        ∀ (σ : ℂ →+* ℂ) z z', (F.exp (T z')).exists_morphism_of_point_map = specMap2 σ ≫ (F.exp (T z)).exists_morphism_of_point_map →
+        (∀ (P : GeometricPoint2 A) y z, CoordinateFamily.map A e rfl P = F.exp (T z) → (c.IsChartCoordinates P.schemeHom y ↔ LatticeDescription e y (f z))) ∧
+        ∀ (σ : ℂ →+* ℂ) z z', (F.exp (T z')).schemeHom = specMap2 σ ≫ (F.exp (T z)).schemeHom →
           ∃ a : ℂ, ∀ i, σ (f z i) = a * f z' i := by
   obtain ⟨B, c, u, hu⟩ := tor.exists_abelian_variety_uniformization K fun σ hσ => by
     let τ : AbelianVarietyGalois.Invariant2 (e '' K) := ⟨σ, by rintro _ ⟨x, hx, rfl⟩; exact hσ x hx⟩
@@ -62,7 +62,7 @@ private theorem exists_abelianVariety_of_galois_stable_theta (K : ComplexSubfiel
     exact hQ
   · rw [rep, rep] at q
     have k := Torsion5.ProjectiveCoordCover.FieldInequalityAt.map c σ (hu.co z)
-    obtain ⟨a, ha⟩ := (hu.co z').smul.1 (show c.FieldInequalityAt (u z').exists_morphism_of_point_map _ from (congrArg (c.FieldInequalityAt · _) q).mpr k)
+    obtain ⟨a, ha⟩ := (hu.co z').smul.1 (show c.FieldInequalityAt (u z').schemeHom _ from (congrArg (c.FieldInequalityAt · _) q).mpr k)
     exact ⟨a, congrFun ha⟩
 
 theorem ThetaCertificate.IsValidCertificate2.exists_embedded_cover_of_isStandard {K : ComplexSubfield} [NumberField K] {g k m n q R : ℕ} {c : ThetaCertificate g k m} {ζ : AlgNumbers}
@@ -76,7 +76,7 @@ theorem ThetaCertificate.IsValidCertificate2.exists_embedded_cover_of_isStandard
   obtain ⟨Ω, κ, hPeriod, hPeriodMod, table⟩ := hCertificate2.table.exists_period_matrix_of_lattice M₀ ⟨2 * k, by ring⟩ (dvd_mul_right _ _) he
   have := NeZero.mk (show 16 * k * certificateDenominator g k ≠ 0 by positivity)
   obtain ⟨origin, null⟩ := v.zero 0 rfl
-  have t₀ : torsion_of_smooth_case (certificateDenominator g k) (up (0 : LayeredIndex (Fin g) (16 * k * certificateDenominator g k))) = 0 :=
+  have t₀ : scaledShiftPoint (certificateDenominator g k) (up (0 : LayeredIndex (Fin g) (16 * k * certificateDenominator g k))) = 0 :=
     (congrArg _ latticePoint_zero).trans (smul_zero _)
   have hy (b) : PeriodLatticeRealization.thetaNullValue 8 Ω b = κ * e (c.thetaNullValue b) := by
     obtain ⟨b', q⟩ := exists_rescaled_characteristic (s := 2 * k) (t := 16 * k) (by positivity) (by ring) b
@@ -133,7 +133,7 @@ theorem ThetaCertificate.IsValidCertificate2.exists_embedded_cover_of_isStandard
       (lattice_theta_spanning _ _ _ _ X _ (theta.1 (ThetaCoverData.is_lattice_theta_translate_value b)))⟩, fun σ a a' q => ?_⟩,
     ⟨ch, (coord 0 _ 0 (by simp)).2 hOrigin, fun y => ?_⟩,
     ⟨⟨LinearMap.toMatrix' T.toLinearMap, ?_, fun a => ?_⟩, mor⟩, val⟩
-  · obtain ⟨t, ht⟩ := conj σ.1 (P a) (P a') ((congrArg CoordinateFamily.exists_morphism_of_point_map q).symm.trans (mor σ _))
+  · obtain ⟨t, ht⟩ := conj σ.1 (P a) (P a') ((congrArg CoordinateFamily.schemeHom q).symm.trans (mor σ _))
     obtain ⟨b, b₀, hb⟩ := h.value a
     obtain ⟨b', -, hb'⟩ := h.value a'
     refine ⟨(σ.1 b)⁻¹ * t * b', fun i => ?_⟩

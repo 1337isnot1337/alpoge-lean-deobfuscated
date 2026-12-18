@@ -18,7 +18,7 @@ open Siegel2.F (embed2)
 open PureShimura2.FunctionalTranscendence (ActionDatum ParameterFiberPair StepFiber IsEquivariantSheetCover actFiber act5 SubFamily Point3)
 
 set_option maxHeartbeats 800000 in
-theorem _root_.MixedShimura3.R.level_bound (hPeriodChart : PeriodRepresentationOfChartBounds) (hSourceThree : sourceThreeBounds) (hSourceAux : GeneratedFieldDegreeBound) (hHeightComparison2 : HomogeneousHeightComparison) (hHeightAux6 : AuxiliaryVanishing) (hComparison41 : TaggedLimitProperty) (hOptimalBound : LocalStructure3)
+theorem _root_.MixedShimura3.R.level_bound (hPeriodChart : PeriodRepresentationOfChartBounds) (hSourceThree : sourceThreeBounds) (hSourceAux : GeneratedFieldDegreeBound) (hHeightComparison2 : HomogeneousHeightComparison) (hHeightAux6 : AuxiliaryVanishing) (hComparison41 : TaggedLimitProperty) (hOptimalBound : TranslationBoundsAndSubmoduleCriterion)
     (exists_binary_field : Siegel2.uniformHeightOrSubspace.EmbeddingValuationEquidistribution) (exists_small_sol : Siegel2.uniformHeightOrSubspace.AlgebraicFunctionHasExpOrder) (exists_unit_lift : Siegel2.uniformHeightOrSubspace.GenericPointWithCuspValuation) (hSolve3 : Siegel2.uniformHeightOrSubspace.QuotientDensityBound) (hCover41 : Siegel2.uniformHeightOrSubspace.UnionDensityBound) (hRec : FunctionalTranscendence.recursive_bound_spec) : MixedShimura3.R.MainReduction10 := by
   intro exists_remaining_witness D C ζ hZeta m n hDim
   classical

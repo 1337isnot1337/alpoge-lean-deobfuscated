@@ -11,18 +11,18 @@ import P.PureShimura.P.PullbackOfFixedSubspacesAlongEmbedding
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial NumberField
 open E (ComplexSubfield)
 open Transfer4 (Lower2)
 open W (reindexRat)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 theorem effective_stabilizer_core_bound (hO : GeometricPointStabilizers.SubgroupClosureAndRationality) (hE : ResiduePowerLifting) (hA : arithmeticGroupFacts) : PureShimuraBounds2.EffectiveStabilizerBounds.simpleDomainStabilizerBound := by
   rintro hC D R₀ paramN hDBound hLevel25 _ hDomination ⟨hCard, _, hT⟩ ⟨hSqTermNonneg, _, hR⟩ hf
   have fx : ∀ (F : ComplexSubfield) [FiniteDimensional ℚ F] z, (∀ σ : IsIntegralAutomorph, IsRelated2 F σ (.refl ℂ) → σ z = z) → z ∈ F := fun _ _ _ => CayleyChart.hPartitionFixed
   obtain ⟨q₀, _, q0, hC⟩ : ∃ q ≤ PureShimuraBounds2.A 4 R₀, PureShimuraBounds2.Setup6.rowSchedule (fun h : GeometricPointStabilizers.ModularNonmembershipWitness => h D.n) q := ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hLevel25 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hLevel25 | apply PureShimuraBounds2.Setup6.segmentProfile hLevel25 | apply PureShimuraBounds2.Setup6.scale2 hLevel25 | apply PureShimuraBounds2.Setup6.toPoint2 hLevel25, hC D.n⟩
   obtain ⟨⟨hDPos, _, hD⟩, hWitness, hBounds, hB⟩ := hf ((D.n + q₀ + 1) ^ (D.n + q₀ + 1)) (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hLevel25 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hLevel25 | apply PureShimuraBounds2.Setup6.segmentProfile hLevel25 | apply PureShimuraBounds2.Setup6.scale2 hLevel25 | apply PureShimuraBounds2.Setup6.toPoint2 hLevel25)
-  replace hLevel25 : PureShimuraBounds2.ContainsSpecialLinear2 paramN := le_trans hLevel25 hDomination
+  replace hLevel25 : PureShimuraBounds2.ScaleAtLeast65536 paramN := le_trans hLevel25 hDomination
   refine ⟨hWitness, hBounds, (((hCard + 2) * hSqTermNonneg + 2) * hDPos + 2) * hWitness + ((hCard + 2) * hSqTermNonneg + (((hCard + 2) * hSqTermNonneg + 2) * hDPos + 2) * hWitness) + 1, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hLevel25 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hLevel25 | apply PureShimuraBounds2.Setup6.segmentProfile hLevel25 | apply PureShimuraBounds2.Setup6.scale2 hLevel25 | apply PureShimuraBounds2.Setup6.toPoint2 hLevel25, fun y U B am hUMem hMax2 => ?_⟩
   obtain ⟨x, 𝔱, δ, tr, le⟩ := hT y U B am hUMem hMax2
   obtain ⟨R, q, hq, hRoots, dg, hRest⟩ := hR _ _ _ _ _ _ _ tr
@@ -127,9 +127,9 @@ theorem effective_stabilizer_core_bound (hO : GeometricPointStabilizers.Subgroup
   rw [modularAction, mulVec_mulVec, ← (commutes_proj_of_commutes_ad R (fun s _ => lie_center_map_aut σ hε s) j).1, ← termIndex b, show σ ∘ Rat.castHom ℂ ∘ a = Rat.castHom ℂ ∘ a from
     funext fun _ => map_ratCast σ _, ← mulVec_mulVec, ← mulVec_mulVec] at this
   exact this.trans (mulVec_zero _).symm
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment
 namespace PureShimura2.GeometricPointStabilizers.PullbackFixedSpaces
-open Matrix PureShimura2.Z.logT hFamilyBound2
+open Matrix PureShimura2.Z.logT OrbitClosuresAndStabilizers
 open PureShimura2.LinearGroup (roundedWeight_le_scaled arithmetic_action_inv_apply2)
 open PureShimura2.EntrywiseAnalyticAt.P (arithmeticAction_mul_apply arithmeticAction_one_apply)
 open PureShimura2.H (modularAction)
@@ -146,13 +146,13 @@ theorem effective_stabilizer_scheme_bound (cn : EntrywiseAnalyticAt.ProjectiveTh
     have := PureShimuraBounds2.Setup6.killing_det_le_ack hLevel25 hCore8
     exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hLevel25 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hLevel25 | apply PureShimuraBounds2.Setup6.segmentProfile hLevel25 | apply PureShimuraBounds2.Setup6.scale2 hLevel25 | apply PureShimuraBounds2.Setup6.toPoint2 hLevel25
   generalize ((killingMatrix2 D.L ℤ).det.natAbs + 3 + 2) ^ c₂ = Δ at E₀ hDetBound2
-  refine ⟨Δ + (3 + c₁ * 2) * D.n ^ 2 + (2 * n * w₀ + (c₁ + 3) * c₂) * W.expTwoPiIDeriv D ^ 2, by
+  refine ⟨Δ + (3 + c₁ * 2) * D.n ^ 2 + (2 * n * w₀ + (c₁ + 3) * c₂) * W.domainComplexDimension D ^ 2, by
     have := (le_self_add.trans E₀.pos.2.2.2.2).trans hDetBound2
     have := hCore8.1
     have := (PureShimuraBounds2.EffectiveStabilizerBounds.B.half_period_rank_le_dimension D).trans this
     exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hLevel25 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hLevel25 | apply PureShimuraBounds2.Setup6.segmentProfile hLevel25 | apply PureShimuraBounds2.Setup6.scale2 hLevel25 | apply PureShimuraBounds2.Setup6.toPoint2 hLevel25, fun y U B M₀ a d hMax2 m0 hMem => ?_⟩
   obtain ⟨D₁, ι, X, N, s, τ, s₁, n₁, quarterMin, sz, hSize, ht, hU, ex⟩ := ta y U B a d hMax2
-  obtain rfl : U = exists_eval_le_pow ι τ := Submodule.ext fun v => (hU v).trans mem_fixedSubmodule_iff.symm
+  obtain rfl : U = pullbackFixedSubspace ι τ := Submodule.ext fun v => (hU v).trans mem_fixedSubmodule_iff.symm
   obtain ⟨w, E, -⟩ := (hZSpec D₁ ι (X + 3) 3 s₁ (by omega) ⟨quarterMin.1.imp fun _ p => ⟨p.1, by omega, p.2.2⟩, quarterMin.2.1, quarterMin.2.2.1, quarterMin.2.2.2.1,
     quarterMin.2.2.2.2.1.trans (by push_cast; omega), quarterMin.2.2.2.2.2⟩ three_pos dvd_rfl (by omega)).1
   obtain ⟨e, j, e0, en, hjSpec, re⟩ := re D D₁ ι X X hCutProp s₁ quarterMin
@@ -188,9 +188,9 @@ theorem effective_stabilizer_scheme_bound (cn : EntrywiseAnalyticAt.ProjectiveTh
       exact ⟨fun p => ⟨im x m, fun f q => (mul_eq_zero.1 (p q)).resolve_left (pow_ne_zero _ (hjSpec x m))⟩,
         fun p f q => mul_eq_zero_of_right _ (p.2 f q)⟩
   obtain ⟨t1, t2⟩ := A ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
-  rw [show relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
+  rw [show orbitSet (D.level2 M) (D.subspaceSlice ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
     fun y n => mem_orbit_self2 ⟨n, L.mem_realSpan_top⟩] at t1 t2
-  replace t2 : Siegel2.F.dim D.X (coordForm θ) D.X = W.expTwoPiIDeriv D := by rw [t2, Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
+  replace t2 : Siegel2.F.dim D.X (coordForm θ) D.X = W.domainComplexDimension D := by rw [t2, Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
   obtain ⟨-, -, -, hPosAux, wd⟩ := E.pos
   refine fun k => dimBound_mono (hOrbit6 _ _ _ θ 𝒯 _ K G _ _ (e * (w + w)) w₀ (Δ * M ^ D.n ^ 2) _ t1 (fun k f a => by_contra fun n => ?_)
     (Set.image_subset_iff.2 fun f q => re _ (roundedWeight_le_scaled hThreeDvd) _ (roundedWeight_le_scaled hThreeDvd) (ex M M0 hThreeDvd) _ f (u q)) (by positivity) E₀.pos.2.2.2.1
@@ -208,8 +208,8 @@ theorem effective_stabilizer_scheme_bound (cn : EntrywiseAnalyticAt.ProjectiveTh
     exact ⟨ε * β₁⁻¹, mul_mem t1 (inv_mem p), by rw [q, t2, (ws.subset n).2, arithmeticAction_mul_apply, arithmetic_action_inv_apply2]⟩
   · haveI : Countable (SquareMatrix D₁.n ℤ) := inferInstanceAs (Countable (Fin D₁.n → Fin D₁.n → ℤ))
     haveI : Countable (IntGL D₁.n) := Units.val_injective.countable
-    obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := left_independent_input_proof hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D₁.n | (∀ j, γ j ∈ D₁.level2 3) ∧
-        ∃ y ∈ D.X, ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}).image fun γ => relfinrank_bounds_of_orbit_card (D.level2 M)
+    obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := exists_mem_superset_of_countable_closed_cover hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D₁.n | (∀ j, γ j ∈ D₁.level2 3) ∧
+        ∃ y ∈ D.X, ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}).image fun γ => orbitSet (D.level2 M)
           {y ∈ D.X | ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}) (by
       rintro _ ⟨γ, ⟨g, y, n, e⟩, rfl⟩
       obtain ⟨p, q⟩ := ignoreExtra quarterMin.2.2.1 (fun j => basisChange_mul (basisChange_of_mem_congruence (g j)) (I j)) n (im y n) e

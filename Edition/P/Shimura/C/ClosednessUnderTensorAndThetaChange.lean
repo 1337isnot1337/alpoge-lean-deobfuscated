@@ -11,7 +11,7 @@ noncomputable section
 namespace MixedShimura3.T
 open MvPolynomial PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace
 open Finsupp (mapDomain)
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (Closed2 coordForm)
 open MixedShimura2.C (normExponent eval_monomial_eq_mul)
 variable {A κ κ' ι : Type} {X W : Set A} {φ : A → κ → ℂ} {φ' : A → κ' → ℂ} {ψ : A → ι → ℂ}
@@ -41,7 +41,7 @@ theorem closed_tensor_of_ne_zero (c : Closed2 X (coordForm φ) W) (h : ∀ p ∈
   ⟨1, fun q => ψ q j, v, fun i => ⟨MvPolynomial.X (i, j), isHomogeneous_X _ _, fun _ _ => (eval_X _).trans (mul_comm _ _)⟩⟩
 theorem closed_of_const_left_factor {v : κ → ℂ} (c : Closed2 X (coordForm fun p => htPos2 v (ψ p)) W) : Closed2 X (coordForm ψ) W := lift c fun _ _ =>
   ⟨1, 1, one_ne_zero, fun i => ⟨C (v i.1) * MvPolynomial.X i.2, isHomogeneous_C_mul_X _ _, fun _ _ => by simp⟩⟩
-theorem weightLevelSet {v : κ → ℂ} (v0 : v ≠ 0) (h : ∀ p ∈ X, φ p ≠ 0) : Closed2 X (coordForm φ) {p ∈ X | Orthogonal2 v (φ p)} :=
+theorem weightLevelSet {v : κ → ℂ} (v0 : v ≠ 0) (h : ∀ p ∈ X, φ p ≠ 0) : Closed2 X (coordForm φ) {p ∈ X | NonzeroScalarProportional v (φ p)} :=
   closed_iff2.2 ⟨fun _ h => h.1, fun p a b => by_contra fun c => by
     obtain ⟨i, u⟩ := Function.ne_iff.1 v0
     have e : φ p = (φ p i / v i) • v := _root_.funext fun j => by_contra fun n => c ⟨1, C (v i) * MvPolynomial.X j - C (v j) * MvPolynomial.X i,
@@ -51,7 +51,7 @@ theorem weightLevelSet {v : κ → ℂ} (v0 : v ≠ 0) (h : ∀ p ∈ X, φ p �
         rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff u]
         linear_combination z)⟩
     exact b ⟨a, _, fun z => h p a (by rw [e, z, zero_smul]), e⟩⟩
-theorem mem_of_proportional (c : Closed2 X (coordForm φ) W) {p q : A} (m : p ∈ W) (a : q ∈ X) (h : Orthogonal2 (φ p) (φ q)) : q ∈ W := by
+theorem mem_of_proportional (c : Closed2 X (coordForm φ) W) {p q : A} (m : p ∈ W) (a : q ∈ X) (h : NonzeroScalarProportional (φ p) (φ q)) : q ∈ W := by
   obtain ⟨T, s, rfl⟩ := c
   exact ⟨a, fun f u => (MixedShimura2.eq_zero_iff_of_proportional (s u) h).2 (m.2 f u)⟩
 theorem closed_coefficients_of_theta {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} (D : MixedShimura2.AsympMonotone g r M 𝔲) (t : A → CoordinateFamily (g + r)) (h : ∀ p ∈ X, MixedShimura2.co M (t p) ≠ 0 ∧ ψ p ≠ 0)
@@ -61,8 +61,8 @@ theorem closed_coefficients_of_theta {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} 
     ⟨monomial (D.α i) 1, isHomogeneous_monomial _ (hN i), fun _ _ => eval_monomial_eq_mul _ _ _⟩⟩
 variable (x : LieAndAnalyticInputs) {D E : Datum2} {e : Fin D.n ⊕ Fin D.n ≃ Fin E.n} (h : IsProductDatum e) {M : ℕ} (base_ad_cube_mul_vec : 3 ∣ M)
 include x h base_ad_cube_mul_vec
-theorem homogeneous_coefficients_external_mul {w : ℕ} {f f' : Vec2 D.n ℝ → ℂ} (u : D.hFLe3 M w f) (u' : D.hFLe3 M w f') :
-    E.hFLe3 M w fun z => f (fun i => z (e (.inl i))) * f' fun i => z (e (.inr i)) :=
+theorem homogeneous_coefficients_external_mul {w : ℕ} {f f' : Vec2 D.n ℝ → ℂ} (u : D.IsAutomorphicForm M w f) (u' : D.IsAutomorphicForm M w f') :
+    E.IsAutomorphicForm M w fun z => f (fun i => z (e (.inl i))) * f' fun i => z (e (.inr i)) :=
   ⟨EntrywiseAnalyticAt.P.mem_polynomialGrowth_of_eqOn ((EntrywiseAnalyticAt.P.relMatrix E).mul_mem (x := fun z => f fun i => z (e (.inl i))) (y := fun z => f' fun i => z (e (.inr i)))
     (growth_pullback_left h x.ch u.1) (growth_pullback_right h x.ch u'.1)) fun _ _ => rfl, fun γ g z b => by
     obtain ⟨α, a, β, a', rfl⟩ := (mem_congruence_product_iff h x.lv base_ad_cube_mul_vec γ).1 g
@@ -83,7 +83,7 @@ theorem closed_product_theta_of_pair [Fintype κ] [Fintype κ'] {θ : Vec2 D.n �
   refine ⟨B₂.model.ne _ (m p a), (hy p a).2.2, (P ^ l).support, fun d => (P ^ l).coeff d, j * l, k * j, 1, one_ne_zero,
     fun d w => ⟨degree_eq_of_mem_support2 (hP.pow _) w, ?_⟩, fun q w => by rw [← eval_eq_sum_coeff_mul_monomial, map_pow, z q w, zero_pow hLMem.ne'],
     by rw [← eval_eq_sum_coeff_mul_monomial, map_pow]; exact pow_ne_zero _ z0⟩
-  have f : ∀ π : κ × κ → κ, D.hFLe3 M (k * (j * l)) fun u => normExponent (θ u) (mapDomain π (mapDomain Prod.fst d)) := fun π => (hKFull _ _).2
+  have f : ∀ π : κ × κ → κ, D.IsAutomorphicForm M (k * (j * l)) fun u => normExponent (θ u) (mapDomain π (mapDomain Prod.fst d)) := fun π => (hKFull _ _).2
     ⟨_, isHomogeneous_monomial 1 ((degree_map_domain _ _).trans ((degree_map_domain _ d).trans (degree_eq_of_mem_support2 (hP.pow _) w))), fun _ _ => by rw [eval_monomial_eq_mul, one_mul]⟩
   have f := homogeneous_coefficients_external_mul x h base_ad_cube_mul_vec (f Prod.fst) (f Prod.snd)
   rw [show k * (j * l) = l * (k * j) by ring] at f

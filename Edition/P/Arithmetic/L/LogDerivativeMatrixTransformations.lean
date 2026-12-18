@@ -22,18 +22,18 @@ def logDerivMatrix {K L : Type} [Field K] [Field L] [CharZero L] [Algebra K L] {
 theorem derivation_eq_sum_shift_deriv (ext : LogJacobianBounds.DerivationBasisExtensionality) {g : ℕ} {P : Pair}
     {T : Fin P.n → Fin (P.M + 1)} (hP : PairBounded2 g P T) (hT : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) {L : Type} [Field L]
     [CharZero L] [Algebra P.K L] (F : Derivation ℚ L L) (w : P.K) :
-    F (algebraMap P.K L w) = ∑ c, F (algebraMap P.K L (P.x (T c))) * algebraMap P.K L (P.shiftDerivation c w) := by
+    F (algebraMap P.K L w) = ∑ c, F (algebraMap P.K L (P.x (T c))) * algebraMap P.K L (P.basisOfQDerivations c w) := by
   classical
   have hTransBasis := (LogJacobianBounds.ChangeOfDerivations.isTranscendenceBasis_bot_iff_rat _).2 (transcendence_basis_of_pair_bounded hP)
-  let d₁ : Fin P.n → Derivation ℚ P.K L := fun c => (Algebra.linearMap P.K L).compDer (P.shiftDerivation c)
-  have hd₁ : ∀ c v, d₁ c v = algebraMap P.K L (P.shiftDerivation c v) := fun _ _ => rfl
+  let d₁ : Fin P.n → Derivation ℚ P.K L := fun c => (Algebra.linearMap P.K L).compDer (P.basisOfQDerivations c)
+  have hd₁ : ∀ c v, d₁ c v = algebraMap P.K L (P.basisOfQDerivations c v) := fun _ _ => rfl
   let d : Derivation ℚ P.K L :=
     F.compAlgebraMap P.K - ∑ c, F (algebraMap P.K L (P.x (T c))) • d₁ c
   have hd : ∀ v, d v = F (algebraMap P.K L v) -
-      ∑ c, F (algebraMap P.K L (P.x (T c))) * algebraMap P.K L (P.shiftDerivation c v) := by
+      ∑ c, F (algebraMap P.K L (P.x (T c))) * algebraMap P.K L (P.basisOfQDerivations c v) := by
     intro v
     have hs : ∀ s : Finset (Fin P.n), (∑ c ∈ s, F (algebraMap P.K L (P.x (T c))) • d₁ c) v =
-        ∑ c ∈ s, F (algebraMap P.K L (P.x (T c))) * algebraMap P.K L (P.shiftDerivation c v) := by
+        ∑ c ∈ s, F (algebraMap P.K L (P.x (T c))) * algebraMap P.K L (P.basisOfQDerivations c v) := by
       intro s
       induction s using Finset.induction_on with
       | empty => simp

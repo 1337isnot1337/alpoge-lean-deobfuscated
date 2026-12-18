@@ -41,14 +41,14 @@ theorem ideal_sheaf_inputs : IdealHeightPrerequisites where
   input_bound_double_exp := remove_auxiliary_ideal
 
 theorem explicit_inequalities_hold : ExplicitInequalities2 :=
-  explicit_atlas_bounds_holds readCoordinate ExplicitBoundAssembly.readCoordinate EffectiveDerivationBounds.slope_one_ingredients basicSubs ideal_sheaf_inputs intermediate_growth_bound combined_computable_growth_bound
+  explicit_atlas_bounds_holds counting_prerequisites ExplicitBoundAssembly.counting_prerequisites EffectiveDerivationBounds.derivation_height_steps basicSubs ideal_sheaf_inputs intermediate_growth_bound combined_computable_growth_bound
 
-theorem sharp_ideal_pair_inequality : SharpIdealPairInequality := (ideal_inequalities_of_explicit_bounds readCoordinate basicSubs ideal_sheaf_inputs Complete2.explicit_inequalities_hold explicit_inequalities_hold).1
+theorem sharp_ideal_pair_inequality : SharpIdealPairInequality := (ideal_inequalities_of_explicit_bounds counting_prerequisites basicSubs ideal_sheaf_inputs Complete2.explicit_inequalities_hold explicit_inequalities_hold).1
 
 theorem uniform_ideal_pair_inequality : UniformIdealPairInequality :=
-  (ideal_inequalities_of_explicit_bounds readCoordinate basicSubs ideal_sheaf_inputs Complete2.explicit_inequalities_hold explicit_inequalities_hold).2.1
+  (ideal_inequalities_of_explicit_bounds counting_prerequisites basicSubs ideal_sheaf_inputs Complete2.explicit_inequalities_hold explicit_inequalities_hold).2.1
 
-theorem sharp_ideal_inequality : SharpIdealInequality := (ideal_inequalities_of_explicit_bounds readCoordinate basicSubs ideal_sheaf_inputs Complete2.explicit_inequalities_hold explicit_inequalities_hold).2.2
+theorem sharp_ideal_inequality : SharpIdealInequality := (ideal_inequalities_of_explicit_bounds counting_prerequisites basicSubs ideal_sheaf_inputs Complete2.explicit_inequalities_hold explicit_inequalities_hold).2.2
 
 theorem effective_bound_le_ack (g : ℕ) : weakAckermannBound g ≤ ack 17 (g + 5) := ExplicitBoundAssembly.iterate_jump_le_ack 3 g
 
@@ -58,10 +58,10 @@ theorem unit_weight_criterion : UnitWeightLogCanonicalCriterion :=
   derive_unit_weight_criterion normal_crossing_divisor_exists_holds canonical_divisor_exists basicSubs.embedCoordVars basicSubs.rank
     (basicSubs.slotData (basicSubs.localFrame basicSubs.localData14 basicSubs.localModel basicSubs.localCoordinates
       basicSubs.localBasis basicSubs.frameData3) basicSubs.fieldData3 (basicSubs.transcendenceBasis basicSubs.first3)
-      basicSubs.parameters basicSubs.rank readCoordinate.wedge)
+      basicSubs.parameters basicSubs.rank counting_prerequisites.wedge)
 
 theorem cotangent_independence_criterion : CotangentLogCanonicalCriterion :=
   derive_cotangent_criterion basicSubs.fieldData3 basicSubs.parameters basicSubs.embedCoordVars
-    (basicSubs.transcendenceBasis basicSubs.first3) readCoordinate.wedge basicSubs.frameData3 basicSubs.rank ideal_support_and_generators
+    (basicSubs.transcendenceBasis basicSubs.first3) counting_prerequisites.wedge basicSubs.frameData3 basicSubs.rank ideal_support_and_generators
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds

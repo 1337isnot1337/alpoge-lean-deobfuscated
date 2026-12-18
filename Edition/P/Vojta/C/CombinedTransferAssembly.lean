@@ -1,6 +1,5 @@
 /- Reading edition
-Obtains a transfer statement by directly applying a combining lemma to several previously
-established component results.
+Applies `kernel_series_reduction_of_ratios` to five imported ratio results: derivative growth, lift to algebraic closure, log Jacobian size from box estimates, unit maximizer bounds, and valuation transfer. The file proves no component result itself.
 -/
 
 module

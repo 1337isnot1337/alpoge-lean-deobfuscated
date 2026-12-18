@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs generators with expansion and sum-restriction bounds. Under absence of a
-four-point violation for cubic growth, derives the permutation approximation hypothesis
-with K = 5.
+Uses spanning binary Cayley expanders and closure of sign networks under sums.
+Without a cubic-growth four-point violation, asymptotic restrictions yield uniform
+dyadic approximations and the permutation approximation hypothesis with K = 5.
 -/
 
 module
@@ -26,12 +26,12 @@ theorem exists_expander_generators (a : ℕ) : ∃ g : Fin (4 ^ a) → Fin (a * 
         2 * #{p : (Fin (a * a) → BinaryField) × Fin (4 ^ a) | ¬ (S p.1 ↔ S (p.1 + g p.2))} :=
   ExpansionBounds.exists_expander_generators a
 
-theorem sum_restricts_bound {V P : Type} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] [Nonempty P]
-    {CellSide : V → Type} (en : P → Bool → V)
+theorem isSignNetwork_sum {V P : Type} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] [Nonempty P]
+    {VertexInput : V → Type} (en : P → Bool → V)
     (hc : ∀ S : V → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v) {l w J : ℕ} (hIndexJ : J ≤ 2 ^ w)
-    (t : Fin J → (∀ v, CellSide v) → ℤ) (s : Finset (Fin J)) (ht : ∀ j, IsSignNetwork en (fun _ => l) (t j)) :
+    (t : Fin J → (∀ v, VertexInput v) → ℤ) (s : Finset (Fin J)) (ht : ∀ j, IsSignNetwork en (fun _ => l) (t j)) :
     IsSignNetwork en (fun _ => l + w) (∑ j ∈ s, t j) :=
-  ExpansionBounds.sum_restricts_bound hc hIndexJ t s ht
+  ExpansionBounds.isSignNetwork_sum hc hIndexJ t s ht
 
 private theorem exp_neg_le_inv_pow {m : ℕ} (hm : 0 < m) : Real.exp (-(2 * m)) ≤ 1 / 2 ^ (m + 1) := by
   rw [Real.exp_neg, one_div]
@@ -47,8 +47,8 @@ open ExpansionBounds in
 private theorem signed_approx_implies_bound
     (hc : ∀ S : V → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v) (π : Equiv.Perm V)
     {β l C C' n J : ℕ} (hC' : 0 < C') (hn : 0 < n) (hIndexJ : J ≤ 2 ^ n)
-    (h : SignedDyadicApprox (1 / 2 ^ (C' * n)) (1 / 2 ^ (C' * n + C * n + 1)) J (scale2 n (segmentPoint π (Fin (2 ^ β))))
-      (scale2 n (incidenceDiagonal en (Fin (2 ^ l))))) :
+    (h : SignedDyadicApprox (1 / 2 ^ (C' * n)) (1 / 2 ^ (C' * n + C * n + 1)) J (tensorPow n (permTensor π (Fin (2 ^ β))))
+      (tensorPow n (incidenceDiagonal en (Fin (2 ^ l))))) :
     HasDyadicApproximation (X := V → Fin (2 ^ (β * n)) × Fin (2 ^ (β * n))) (fun x => if ∀ v, (x v).2 = (x (π v)).1 then 1 else 0)
       (IsSignNetwork en fun _ => (l + 1) * n) ((C + C' + (l * Fintype.card P + 3)) * n)
       ((C + (l * Fintype.card P + 3)) * n) (C' * n) (C * n) ((l * Fintype.card P + 3) * n) := by
@@ -59,10 +59,10 @@ private theorem signed_approx_implies_bound
   have hSignNetworks : ∀ j, IsSignNetwork en (fun _ => l * n) (t j) := fun j =>
     sign_network_iff_uniform.2 ((ht j).of_card_eq2 (by simp [pow_mul]))
   have : Nonempty V := ⟨en (Classical.arbitrary P) false⟩
-  have hSignNetworkZero : IsSignNetwork (CellSide := fun _ => Fin (2 ^ (β * n)) × Fin (2 ^ (β * n))) en (fun _ => l * n) 0 :=
+  have hSignNetworkZero : IsSignNetwork (VertexInput := fun _ => Fin (2 ^ (β * n)) × Fin (2 ^ (β * n))) en (fun _ => l * n) 0 :=
     sign_network_iff_uniform.2 uniform_sign_network_zero
   rw [show (C + C' + (l * Fintype.card P + 3)) * n = (C + (l * Fintype.card P + 3)) * n + C' * n by ring, add_one_mul]
-  refine HasDyadicApproximation.of_sum_closed (J := 2 ^ n) (fun t s ht => sum_restricts_bound en hc le_rfl t s ht) ?_
+  refine HasDyadicApproximation.of_sum_closed (J := 2 ^ n) (fun t s ht => isSignNetwork_sum en hc le_rfl t s ht) ?_
   refine has_dyadic_approx_of_scaled_error (b := l * n * Fintype.card P + n) hSignNetworkZero (by positivity) t hSignNetworks e
     (fun x => Z fun v => r (x v)) (fun x => ⟨?_, ?_⟩) (by nlinarith) (by nlinarith) hIndexJ fun x => ?_
   · exact le_trans (by split_ifs <;> simp) (one_le_pow₀ one_le_two)
@@ -73,12 +73,12 @@ private theorem signed_approx_implies_bound
     exact_mod_cast hIndexJ
   · have := h fun v => r (x v)
     simp only [hA, r, tensor_pow_permutation_eq] at this
-    simpa [segmentPoint, apply_ite] using this
+    simpa [permTensor, apply_ite] using this
 
 open ExpansionBounds in
 private theorem eventually_bound_of_asympRestricts
     (hc : ∀ S : V → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v) (π : Equiv.Perm V) {β l : ℕ}
-    (h : AsympRestricts cubicGrowth (segmentPoint π (Fin (2 ^ β))) (incidenceDiagonal en (Fin (2 ^ l)))) :
+    (h : AsympRestricts cubicGrowth (permTensor π (Fin (2 ^ β))) (incidenceDiagonal en (Fin (2 ^ l)))) :
     ∃ n₀ : ℕ, ∀ C C' n : ℕ, 1 ≤ C → 1 ≤ C' → n₀ * (C + C') ^ 3 ≤ n →
       HasDyadicApproximation (X := V → Fin (2 ^ (β * n)) × Fin (2 ^ (β * n)))
         (fun x => if ∀ v, (x v).2 = (x (π v)).1 then 1 else 0) (IsSignNetwork en fun _ => (l + 1) * n)
@@ -104,14 +104,14 @@ end
 theorem of_not_fourPointViolation (h : ¬ FourPointViolation cubicGrowth) : PermutationApproximationHypothesis := by
   refine ⟨5, fun ν k₀ => ?_⟩
   set a := 2 * ν + k₀ + 1 with ha
-  obtain ⟨g, hGenSize, hGenExpander⟩ := exists_expander_generators a
+  obtain ⟨g, hGenSpan, hGenExpander⟩ := exists_expander_generators a
   have hD : 0 < 4 ^ a := by positivity
   have : Nonempty (Fin (4 ^ a)) := ⟨⟨0, hD⟩⟩
   let en : (Fin (a * a) → BinaryField) × Fin (4 ^ a) → Bool → Fin (a * a) → BinaryField := fun p c => cond c (p.1 + g p.2) p.1
   have hc : ∀ S : (Fin (a * a) → BinaryField) → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v :=
     fun S hS => ExpansionBounds.connected_of_cut_expansion hD hGenExpander S fun u p => hS (u, p)
   choose n₀ hn₀ using fun π => eventually_bound_of_asympRestricts hc π (ExpansionBounds.permutation_asymp_restricts_of_expansion h en hGenExpander π)
-  refine ⟨a * a, by nlinarith, 4 ^ a, g, 4 ^ a, 5, hD, ?_, le_rfl, hGenSize, le_rfl, univ.sup n₀, _,
+  refine ⟨a * a, by nlinarith, 4 ^ a, g, 4 ^ a, 5, hD, ?_, le_rfl, hGenSpan, le_rfl, univ.sup n₀, _,
     fun C C' n hC hC' hn π => hn₀ π C C' n hC hC' (le_trans ?_ hn)⟩
   · rw [show 4 = 2 ^ 2 from rfl, ← pow_mul, ← pow_mul]
     exact Nat.pow_le_pow_right two_pos (by nlinarith)

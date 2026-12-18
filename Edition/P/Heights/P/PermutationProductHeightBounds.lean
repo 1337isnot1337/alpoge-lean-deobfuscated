@@ -1,6 +1,8 @@
 /- Reading edition
 Bounds heights of vectors with entries zero or ±1 and of permutation products of matrix
-entries, then assembles the supplementary linear algebra input.
+entries. The final theorem, `ratio_scalar_descends`, proves the Galois annihilator
+height bound from a normalized annihilator matrix. No ratio or scalar descent appears
+in its statement.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -11,7 +13,7 @@ open Matrix Equiv
 namespace CanonicalHeights2.P.UniformizationHoms
 
 theorem height_le_zero_of_zero_or_sq_eq_one (hk : ProjectiveHeightLaws) {κ : Type} [Fintype κ] {y : κ → Q} (h : ∀ j, y j = 0 ∨ y j ^ 2 = 1) : ht y ≤ 0 :=
-  ((hk _ κ (degree_le_of_bounded_shear 0 (1 : Unit → Q)) y).2.2.2.2.2.1 fun j => (h j).imp id fun e => ⟨Fin.elim0, y j, isOfFinOrder_iff_pow_eq_one.2 ⟨2, two_pos, e⟩, by simp [degree_le_of_bounded_shear]⟩).trans_eq
+  ((hk _ κ (tensorPower 0 (1 : Unit → Q)) y).2.2.2.2.2.1 fun j => (h j).imp id fun e => ⟨Fin.elim0, y j, isOfFinOrder_iff_pow_eq_one.2 ⟨2, two_pos, e⟩, by simp [tensorPower]⟩).trans_eq
     (((hk Unit κ 1 y).2.2.2.2.1 0).trans (by simp))
 
 theorem height_perm_products_le_card_mul (hk : ProjectiveHeightLaws) {ι : Type} [Fintype ι] [DecidableEq ι] {M : Matrix ι ι Q} {H : ℝ} (H0 : 0 ≤ H) (h : ∀ l, ht (M l) ≤ H) (s : Finset ι) :

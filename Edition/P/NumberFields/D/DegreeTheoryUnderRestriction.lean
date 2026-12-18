@@ -19,9 +19,9 @@ section ModuleBasics
 variable {R W : Type} [CommRing R] [AddCommGroup W] [Module R W] {ι κ n : Type} [DecidableEq n]
 
 theorem arithmeticAction_tensor_identity [Fintype ι] [Fintype n] (t : Matrix κ ι ℤ) (y : ι × n → W) :
-    act2 W (intMatrixCast R (matrixTensorIdentity n t)) y = fun p => act2 W (intMatrixCast R t) (fun i => y (i, p.2)) p.1 := by
+    matrixAction W (intMatrixCast R (matrixTensorIdentity n t)) y = fun p => matrixAction W (intMatrixCast R t) (fun i => y (i, p.2)) p.1 := by
   funext p
-  rw [arithmeticAction_apply, arithmeticAction_apply, Fintype.sum_prod_type]
+  rw [matrixAction_apply, matrixAction_apply, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_eq_single p.2 (fun c _ hc => by simp [intMatrixCast, matrixTensorIdentity, Ne.symm hc]) (by simp)]
   simp [intMatrixCast, matrixTensorIdentity]
@@ -65,35 +65,35 @@ variable {A : ArithmeticModel} {𝔽 n : Type} [Field 𝔽] [Algebra ℚ 𝔽] [
 include st
 
 theorem e_map_int_matrix_cast (t : Matrix κ ι ℤ) (S : N.Sub ι) :
-    st.e κ (S.map (intMatrixCast 𝔽 t)) = ArithmeticModel.commutant_bound_of_pow_sub (matrixTensorIdentity n t) (st.e ι S) := by
+    st.e κ (S.map (intMatrixCast 𝔽 t)) = ArithmeticModel.integerMatrixImage (matrixTensorIdentity n t) (st.e ι S) := by
   rw [st.map, restrict_scalars_int_matrix_cast2]
 
 theorem embed_map_permMatrix (e : ι ≃ κ) (S : N.Sub ι) :
-    st.e κ (S.map (equivMatrix 𝔽 e)) = ArithmeticModel.perm_matrix (e.prodCongr (Equiv.refl n)) (st.e ι S) := by
+    st.e κ (S.map (equivMatrix 𝔽 e)) = ArithmeticModel.reindexSub (e.prodCongr (Equiv.refl n)) (st.e ι S) := by
   rw [st.map, expand_permMatrix]
 
 theorem e_block_sum (S : N.Sub ι) (S' : N.Sub κ) :
     st.e (ι ⊕ κ) (S.blockSum S') =
-      ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n).symm (ArithmeticModel.blockSum2 (st.e ι S) (st.e κ S')) := by
+      ArithmeticModel.reindexSub (Equiv.sumProdDistrib ι κ n).symm (ArithmeticModel.blockSum2 (st.e ι S) (st.e κ S')) := by
   have h : (S.blockSum S' : N.Sub (ι ⊕ κ)) = S.comap2 (selectionMatrix 𝔽 Sum.inl) ⊓ S'.comap2 (selectionMatrix 𝔽 Sum.inr) :=
     SubmoduleModel.Sub.ext2 fun x => by
-      simp only [SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2, arithmeticAction_selection_apply]; rfl
+      simp only [SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2, matrixAction_selection_apply]; rfl
   rw [h, map_inf, st.comap, st.comap, restrict_scalars_selection_matrix2, restrict_scalars_selection_matrix2]
   refine SubmoduleModel.Sub.ext2 fun x => ?_
-  simp only [SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2, arithmeticAction_selection_apply, MatrixAndDegreeTheory.mem_reindex, SubmoduleModel.Sub.mem_prod2]
+  simp only [SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2, matrixAction_selection_apply, MatrixAndDegreeTheory.mem_reindex, SubmoduleModel.Sub.mem_prod2]
   rfl
 
 theorem embed_comap_inclusion (S : N.Sub (ι ⊕ κ)) :
-    st.e κ (S.comap2 (intMatrixCast 𝔽 (inclRight ι κ))) = ArithmeticModel.flat (ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n) (st.e (ι ⊕ κ) S)) := by
+    st.e κ (S.comap2 (intMatrixCast 𝔽 (inclRight ι κ))) = ArithmeticModel.flat (ArithmeticModel.reindexSub (Equiv.sumProdDistrib ι κ n) (st.e (ι ⊕ κ) S)) := by
   rw [st.comap, restrict_scalars_int_matrix_cast2]
   refine SubmoduleModel.Sub.ext2 fun y => ?_
-  simp only [SubmoduleModel.Sub.mem_comap2, arithmeticAction_tensor_identity, MatrixAndDegreeTheory.arithmeticAction_sndInclusion, MatrixAndDegreeTheory.mem_reindex]
+  simp only [SubmoduleModel.Sub.mem_comap2, arithmeticAction_tensor_identity, MatrixAndDegreeTheory.matrixAction_sndInclusion, MatrixAndDegreeTheory.mem_reindex]
   refine Iff.of_eq (congrArg (fun z => z ∈ (st.e (ι ⊕ κ) S).1) ?_)
   funext p
   rcases p with ⟨i | k, c⟩ <;> rfl
 
 theorem embed_map_projLeft (S : N.Sub (ι ⊕ κ)) :
-    st.e ι (S.map (intMatrixCast 𝔽 (projLeft ι κ))) = ArithmeticModel.sharp_inequalities_and_all_degrees (ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n) (st.e (ι ⊕ κ) S)) := by
+    st.e ι (S.map (intMatrixCast 𝔽 (projLeft ι κ))) = ArithmeticModel.leftProjectionImage (ArithmeticModel.reindexSub (Equiv.sumProdDistrib ι κ n) (st.e (ι ⊕ κ) S)) := by
   rw [st.map, restrict_scalars_int_matrix_cast2]
   refine SubmoduleModel.Sub.ext2 fun y => ?_
   rw [SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_map2]
@@ -101,17 +101,17 @@ theorem embed_map_projLeft (S : N.Sub (ι ⊕ κ)) :
   · rintro ⟨x, hx, rfl⟩
     refine ⟨fun q => x ((Equiv.sumProdDistrib ι κ n).symm q), MatrixAndDegreeTheory.mem_reindex.2 (by simpa using hx), ?_⟩
     funext ⟨i, c⟩
-    simp [arithmeticAction_tensor_identity, MatrixAndDegreeTheory.arithmeticAction_fstProjection]
+    simp [arithmeticAction_tensor_identity, MatrixAndDegreeTheory.matrixAction_fstProjection]
   · rintro ⟨x, hx, rfl⟩
     rw [MatrixAndDegreeTheory.mem_reindex] at hx
     refine ⟨_, hx, ?_⟩
     funext ⟨i, c⟩
-    simp [arithmeticAction_tensor_identity, MatrixAndDegreeTheory.arithmeticAction_fstProjection]
+    simp [arithmeticAction_tensor_identity, MatrixAndDegreeTheory.matrixAction_fstProjection]
 end Stable
 
 theorem tau_projLeft_sumProdDistrib {A : ArithmeticModel} {ι κ n : Type} [Fintype ι] [Fintype κ] [Fintype n] [DecidableEq n]
     (X : A.M.Sub ((ι ⊕ κ) × n)) :
-    A.tau2 (projLeft (ι × n) (κ × n)) (ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n) X) = A.tau2 (matrixTensorIdentity n (projLeft ι κ)) X := by
+    A.tau2 (projLeft (ι × n) (κ × n)) (ArithmeticModel.reindexSub (Equiv.sumProdDistrib ι κ n) X) = A.tau2 (matrixTensorIdentity n (projLeft ι κ)) X := by
   have h : (matrixTensorIdentity n (projLeft ι κ)).submatrix (Equiv.refl (ι × n)).symm (Equiv.sumProdDistrib ι κ n).symm =
       projLeft (ι × n) (κ × n) := by
     funext ⟨i, a⟩ q
@@ -314,7 +314,7 @@ theorem finrank_rat_cast_pos9 : (0 : ℝ) < finrank ℚ 𝔽 := by exact_mod_cas
 
 include hBAdmissible2 in
 theorem embed_map_integral {ι : Type} [Fintype ι] (g : Matrix ι ι (𝓞 𝔽)) (S : B.M.Sub ι) :
-    hBAdmissible2.st.e ι (S.map (toFieldMatrix g)) = ArithmeticModel.commutant_bound_of_pow_sub (expandIntegralMatrix ω g) (hBAdmissible2.st.e ι S) := by
+    hBAdmissible2.st.e ι (S.map (toFieldMatrix g)) = ArithmeticModel.integerMatrixImage (expandIntegralMatrix ω g) (hBAdmissible2.st.e ι S) := by
   rw [hBAdmissible2.st.map, restrict_scalars_integral_matrix ω hBAdmissible2.b_eq]
 
 include d good hBAdmissible2 in
@@ -333,10 +333,10 @@ theorem deg_map_lower_bound {ι : Type} [Fintype ι] (g : Matrix ι ι (𝓞 �
   set m : ℝ := (Fintype.card ι : ℝ)
   set s : ℝ := (1 + Real.log (finrank ℚ 𝔽)) ^ 2
   have hX := hBAdmissible2.word ι S hS
-  have h := d.commutant_bound_of_pow_sub (expandIntegralMatrix ω g) X hX (expandIntegralMatrix_injective ω hg)
+  have h := d.degree_image_lower_bound (expandIntegralMatrix ω g) X hX (expandIntegralMatrix_injective ω hg)
   rw [← embed_map_integral hBAdmissible2] at h
   have hCoordBound := GeneratedSubmoduleCone.tau_nonneg (expandIntegralMatrix ω g) hX
-  have hlg : FiniteRankModel.size2 X ≤ m * D := by
+  have hlg : FiniteRankModel.relativeDimension X ≤ m * D := by
     refine (FiniteRankModel.dim_strictMono.monotone le_top).trans_eq ?_
     rw [FiniteRankModel.dim_top, A.mass, Fintype.card_prod, Fintype.card_fin]
     push_cast
@@ -351,7 +351,7 @@ theorem deg_map_lower_bound {ι : Type} [Fintype ι] (g : Matrix ι ι (𝓞 �
     rw [← Real.log_mul (by positivity) (by positivity)]
     exact Real.log_le_log (by positivity) (by nlinarith)
   have hs : Real.log D ≤ s := by nlinarith [sq_nonneg (Real.log D + 1 / 2)]
-  have hLogProdLe : FiniteRankModel.size2 X * Real.log (matrixHeight (expandIntegralMatrix ω g)) ≤
+  have hLogProdLe : FiniteRankModel.relativeDimension X * Real.log (matrixHeight (expandIntegralMatrix ω g)) ≤
       m * D * (c + 8 * s + logRootDiscriminant 𝔽) :=
     mul_le_mul hlg hGoodCoeff hLogNonneg (by positivity)
   have hMDNonneg : 0 ≤ m * D := by positivity
@@ -377,7 +377,7 @@ def restrictedDegreeTheory : ArithmeticDegreeTheory d B where
   commutant_bound_of_pow_sub g S hS hg := by
     have hD := finrank_rat_cast_pos9 (𝔽 := 𝔽)
     have : Nonempty (Fin (finrank ℚ 𝔽)) := ⟨⟨0, Module.finrank_pos⟩⟩
-    have h := d.commutant_bound_of_pow_sub (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) g) (hBAdmissible2.st.e _ S) (hBAdmissible2.word _ S hS) (tensor_identity_mulVec_injective hg)
+    have h := d.degree_image_lower_bound (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) g) (hBAdmissible2.st.e _ S) (hBAdmissible2.word _ S hS) (tensor_identity_mulVec_injective hg)
     rw [← e_map_int_matrix_cast hBAdmissible2.st, matrixHeight_tensor_identity, logRowSupport_tensor_identity, tau_blockExpand_embed hBAdmissible2, hBAdmissible2.st.size2, Fintype.card_fin] at h
     rw [div_add' _ _ _ hD.ne', div_sub' hD.ne', div_sub' hD.ne', div_le_div_iff_of_pos_right hD]
     linarith

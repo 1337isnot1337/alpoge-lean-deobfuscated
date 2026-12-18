@@ -1,7 +1,7 @@
 /- Reading edition
-Combines maximizer integral identities, Gram indicator estimates and truncation arguments
-to show a degree function bounded on finite filtrations is dominated by Gram pairings with
-a single filtration of controlled norm.
+Under DegreeConditions P d and integratedDegree d ≤ B * norm2 on finite P-valued
+filtrations, uses maximizer integrals, truncations, and Fatou to build a filtration h
+with norm2 h ≤ |B|, d S ≤ pairing2 (indicator2 S) h on P, and equality at h.step a ∈ P.
 -/
 
 module
@@ -104,7 +104,7 @@ theorem gram_indicator_le_deg {a : ℝ} (h₁ : -R < a) (h₂ : a ≤ R) :
     have e₂ := maximizer_sub_eq_integral x.anti (isMaximizer_step x) h₂
     have h₃ := (max R).2 ⊥ hd.bot_mem
     have h₄ : pairing2 (indicator2 (s R)) x ≤ R * val (s R) := by
-      refine (inner_indicator_mono _ (y := const R) fun b => ?_).trans_eq (by rw [inner_comm, inner_const_left, degree_indicator])
+      refine (inner_indicator_mono _ (y := const R) fun b => ?_).trans_eq (by rw [inner_comm, inner_const_left, firstMoment_indicator])
       rcases le_or_gt b R with h | h
       · rw [step_const_of_le h]; exact le_top
       · rw [hx.high b h]; exact bot_le
@@ -159,7 +159,7 @@ theorem integrableOn_moments_of_bounded {s : ℝ → L} (anti : Antitone s) {C :
     exact mid n a (by linarith [neg_abs_le a]) (by linarith [le_abs_self a])
   have hValMeasurable : ∀ t : ℝ → L, Antitone t → Measurable fun a => val (t a) := fun t ht =>
     Antitone.measurable fun a b h => val_mono (ht h)
-  have hMeasurableEstimate : ∀ (F : ℕ → ℝ → ℝ) (G : ℝ → ℝ), (∀ n, Measurable (F n)) → Measurable G → (∀ a > 0, 0 ≤ G a) →
+  have hFatouIntegrableOn : ∀ (F : ℕ → ℝ → ℝ) (G : ℝ → ℝ), (∀ n, Measurable (F n)) → Measurable G → (∀ a > 0, 0 ≤ G a) →
       (∀ a, ∀ᶠ n in atTop, F n a = G a) →
       (∀ n, ∫⁻ a in Ioi 0, ENNReal.ofReal (F n a) ≤ ENNReal.ofReal (norm2 (x n) ^ 2)) → IntegrableOn G (Ioi 0) :=
     fun F G hF hG pos ev bound => by
@@ -171,10 +171,10 @@ theorem integrableOn_moments_of_bounded {s : ℝ → L} (anti : Antitone s) {C :
             lintegral_liminf_le fun n => (hF n).ennreal_ofReal
         _ ≤ ENNReal.ofReal (C ^ 2) := liminf_le_of_frequently_le' (.of_forall fun n => (bound n).trans
             (ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (normOf_nonneg _) (hx n) 2)))
-  refine ⟨hMeasurableEstimate (fun n a => a * val ((x n).step a)) _ (fun n => measurable_id.mul (hValMeasurable _ (x n).anti))
+  refine ⟨hFatouIntegrableOn (fun n a => a * val ((x n).step a)) _ (fun n => measurable_id.mul (hValMeasurable _ (x n).anti))
     (measurable_id.mul (hValMeasurable _ anti)) (fun a ha => mul_nonneg ha.le (val_nonneg _))
     (fun a => (ev a).mono fun n hn => by rw [hn]) fun n => upper_tail_le_normFromZero_sq _, ?_⟩
-  have neg := hMeasurableEstimate (fun n a => a * (mass2 L - val ((x n).step (-a)))) (fun a => a * (mass2 L - val (s (-a))))
+  have neg := hFatouIntegrableOn (fun n a => a * (mass2 L - val ((x n).step (-a)))) (fun a => a * (mass2 L - val (s (-a))))
     (fun n => measurable_id.mul (((hValMeasurable _ (x n).anti).comp measurable_neg).const_sub _))
     (measurable_id.mul (((hValMeasurable _ anti).comp measurable_neg).const_sub _))
     (fun a ha => mul_nonneg ha.le (sub_nonneg.2 (val_le_total _)))
@@ -248,14 +248,14 @@ theorem deg_le_bound_mul_sqrt (h0 : d ⊥ = 0) (bot : ⊥ ∈ P) (top : ⊤ ∈ 
   have := hB (indicator2 S) (finite_range_boolIndicator S) fun a => by rw [step_indicator]; split_ifs <;> assumption
   rwa [integratedDegree_boolIndicator h0, ← Real.sqrt_sq (normOf_nonneg _), norm_indicator_sq] at this
 
-theorem DegreeConditions.exists_filtration_ultralimit (hd : DegreeConditions P d) {B : ℝ}
+theorem DegreeConditions.exists_dominating_filtration (hd : DegreeConditions P d) {B : ℝ}
     (hB : ∀ y : Filtration2 L, (range y.step).Finite → (∀ a, y.step a ∈ P) → integratedDegree d y ≤ B * norm2 y) :
     ∃ h : Filtration2 L, (∀ S ∈ P, d S ≤ pairing2 (indicator2 S) h) ∧ (∀ a, h.step a ∈ P ∧ d (h.step a) =
         pairing2 (indicator2 (h.step a)) h) ∧
       norm2 h ≤ |B| := by
   obtain ⟨s, anti, left, top, bot, max⟩ := hd.exists_maximizing_filtration
   have pos : ∀ n : ℕ, (0 : ℝ) < n + 1 := fun n => by positivity
-  let x : ℕ → Filtration2 L := fun n => .of_dist_le2 _ (isFiltration_truncated anti left (pos n).le)
+  let x : ℕ → Filtration2 L := fun n => .ofIsFiltration _ (isFiltration_truncated anti left (pos n).le)
   have hStepProperties : ∀ n, SupportedIn (x n) (n + 1) := fun n => ⟨fun a ha => ite_eq_left ha, fun a ha =>
     (ite_eq_right (by linarith [pos n])).trans (ite_eq_right ha.not_ge)⟩
   have mid : ∀ (n : ℕ) a, -(n + 1 : ℝ) < a → a ≤ n + 1 → (x n).step a = s a := fun n a h₁ h₂ =>

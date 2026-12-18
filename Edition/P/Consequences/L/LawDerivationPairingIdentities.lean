@@ -1,7 +1,7 @@
 /- Reading edition
-Uses tensor product embeddings and derivation extensions to show that law polynomials are
-proportional along a fixed identity coordinate, and relates log form values to derivation
-pairings of the law at points on the variety.
+On the diagonal, use vanishing at base points to show proportionality of the
+difference law coordinates to those of the identity. Relate the resulting pairing
+to the logarithmic form and prove the cross-multiplied identity for two laws.
 -/
 
 module
@@ -260,13 +260,13 @@ private theorem derivPairing_eq_zero_of_vanishing {F : MvPolynomial (Fin (S.r + 
       aeval (Sum.elim a b) F = 0)
     {x : Fin (S.r + 1) → L} (hx0 : x ≠ 0) (hx : ∀ i, aeval x (σ i) = 0) (D : Derivation S.E L L) :
     ∑ m, aeval (Sum.elim x x) (pderiv (Sum.inl m) F) * D (x m) = 0 := by
-  obtain ⟨K2, _, _, _, _, i, i', D', hi, hD1, hJointSurj⟩ := exists_tensor_embeddings_derivation S D
+  obtain ⟨K2, _, _, _, _, i, i', D', hi, hD1, hD2Zero⟩ := exists_tensor_embeddings_derivation S D
   have hT := tensor_aeval_eq_zero S hF hx0 hx hx0 hx
   have hK : aeval (Sum.elim (fun l => i (x l)) fun l => i' (x l)) F = 0 := by
     rw [← productMap_aeval_tensor S i i', hT, map_zero]
   have hDApplied := congrArg D' hK
   rw [FieldDerivations.map_aeval_of_intertwining, map_zero, Fintype.sum_sum_type] at hDApplied
-  simp only [Sum.elim_inl, Sum.elim_inr, hD1, hJointSurj, smul_zero, smul_eq_mul, mul_zero, Finset.sum_const_zero,
+  simp only [Sum.elim_inl, Sum.elim_inr, hD1, hD2Zero, smul_zero, smul_eq_mul, mul_zero, Finset.sum_const_zero,
     add_zero] at hDApplied
   let tt : L ⊗[S.E] L := ∑ m, aeval (Sum.elim (fun l => x l ⊗ₜ[S.E] (1 : L)) fun l => (1 : L) ⊗ₜ[S.E] x l)
     (pderiv (Sum.inl m) F) * (D (x m) ⊗ₜ[S.E] (1 : L))

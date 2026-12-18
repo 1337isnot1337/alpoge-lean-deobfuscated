@@ -239,13 +239,13 @@ theorem pass (good : unipotentGrowth) (grp : compatibleLevelsExist) (red : Adapt
   have hHeightRel : RightTriangularEquivalent e.H e.μ (ϱ * w) (g' * Δ.k.map fun f => (ev f).1) :=
     ((RightTriangularEquivalent.of_dist_le2 (hSigmaT1.mul (isUnit_of_mem_group σ hw.1)) hSigmaMul (by rw [← Matrix.mul_assoc]; exact hzPartition)).trans (RightTriangularEquivalent.of_dist_le2 hSigmaOn hSigmaMul fg).symm).trans
       ⟨hSigmaOn, _, Δ.iso.1.1.map (e.w.V.subtype.comp ev).mapMatrix, Δ.iso.2.1.map (e.w.V.subtype.comp ev), rfl⟩
-  have hHeightTransfer : ∀ η ∈ e.hImageMem4, ∀ c x h, FieldInequalityAt (Z.height_properties_of_number_field_eq η) c x h → RightTriangularEquivalent e.H e.μ h (ϱ * w) := fun η m c x h a =>
+  have hHeightTransfer : ∀ η ∈ e.hImageMem4, ∀ c x h, FieldInequalityAt (Z.rightMulA η) c x h → RightTriangularEquivalent e.H e.μ h (ϱ * w) := fun η m c x h a =>
     let ⟨k, a, b, d⟩ := (hReduction _ _ _ _ az).2.2.2.2 η m c x h a
     RightTriangularEquivalent.trans ⟨isUnit_of_mul_isUnit_left (d ▸ hHeightRel.u), k, isUnit_of_mem_group σ a, b, d⟩ hHeightRel.symm
   have hGammaPowMem : ∀ n : ℕ, γ ^ n ∈ e.hImageMem4 ∧ γ ^ n ∈ levelCongruenceSet D p 3 := fun n => by
     have : γ ^ n ∈ levelCongruenceSet D p 3 := Nat.rec (pow_zero γ ▸ K.one_mem_levelSet) (fun n ih => pow_succ γ n ▸ K.levelSet_mul_mem ih hLeftData) n
     exact ⟨mem_good_of_mem_levelSet this, this⟩
-  have it : ∀ n : ℕ, ∃ Q', HasBoundedDuplicationModel (e.v.σ ^ n) Q Q' ∧ Y (c * (B + 1)) (P.height_properties_of_number_field_eq (γ ^ n)) (h₁.map (e.σ ^ n : e.K ≃+* e.K)) Q' := fun n => by
+  have it : ∀ n : ℕ, ∃ Q', HasBoundedDuplicationModel (e.v.σ ^ n) Q Q' ∧ Y (c * (B + 1)) (P.rightMulA (γ ^ n)) (h₁.map (e.σ ^ n : e.K ≃+* e.K)) Q' := fun n => by
     induction n with
     | zero =>
       obtain ⟨-, _, _, a, -⟩ := hYMem

@@ -26,7 +26,7 @@ theorem center_data_property : GluedNonvanishingStep := by
     rw [GaussianRayAgreement.gen, if_pos n1, (hc e).coord, div_eq_inv_mul (M.par e.1) (algebraMap Ω F _), ← map_inv₀,
       ← Algebra.smul_def, X.D.map_smul, Algebra.smul_def, Algebra.smul_def,
       mul_div_mul_left _ _ ((map_ne_zero _).mpr (inv_ne_zero c0))]
-  obtain ⟨κ, hGenMul, hKappaOne, hProjector⟩ : ∃ κ, (M.modelWithSpecializationAndParameters I sp p).gen X (S.gadget_inputs_of_ingredients C e l) = M.gen X e.1 * κ ∧ (C e).m κ = 1 ∧
+  obtain ⟨κ, hGenMul, hKappaOne, hProjector⟩ : ∃ κ, (M.modelWithSpecializationAndParameters I sp p).gen X (S.insertedLinePlace C e l) = M.gen X e.1 * κ ∧ (C e).m κ = 1 ∧
       ((C e).pt l).order3 ((C e).red κ) = 0 := by
     have r1 : (C e).red 1 = 1 := hV.red_one ()
     have g1 : ∀ γ ∈ I.toSkeleton.nodeSupport2, (M.modelWithSpecializationAndParameters I sp p).gen X γ = p γ / X.D (p γ) := fun γ h =>
@@ -54,7 +54,7 @@ theorem center_data_property : GluedNonvanishingStep := by
         rw [if_neg h, map_zero, sub_zero] at this
         rw [show (C e).red (C e).z⁻¹ = ((C e).red (C e).z)⁻¹ from hV.red_inv (i := ()) hMidOne,
           Place5.valuation_order_inv _ hC.existence3 ((hV.val_eq_one_iff_reduce_ne_zero (i := ()) hMidOne.le).mp hMidOne),
-          show (C e).underlying_model_of_model.red () (C e).z = (C e).X.x from (hV.frame ()).2, this, neg_zero]
+          show (C e).toReductionData.red () (C e).z = (C e).X.x from (hV.frame ()).2, this, neg_zero]
   have m1 := (hc e).mid.2 _ hO
   have hTSpec := (T.localBounds2 L Ω F t₀ hB X b S M hM e.1 _ _ c0 (hc e).lower_bound (hc e).mid).1 _ hO
   have hValTrans := ((hV.red_eq_red_iff (i := ()) m1 ((hV.ext () _).trans_le (b.valuation_algebra_map_le_one12 _))).mpr hTSpec).trans
@@ -65,7 +65,7 @@ theorem center_data_property : GluedNonvanishingStep := by
       algebraMap L (C e).K (e.1.2.val (sectionReduction X M n e.1 s)) * (C e).red κ ^ n := by
     rw [mul_pow, ← mul_assoc]
     exact (hV.addLe () _ _ m1 hPowLe).trans (congrArg₂ (· * ·) hValTrans (hV.red_pow (i := ()) hKappaOne.le n))
-  change ((C e).pt l).val ((C e).red (s * (M.modelWithSpecializationAndParameters I sp p).gen X (S.gadget_inputs_of_ingredients C e l) ^ n)) ≠ 0
+  change ((C e).pt l).val ((C e).red (s * (M.modelWithSpecializationAndParameters I sp p).gen X (S.insertedLinePlace C e l) ^ n)) ≠ 0
   have hPtZero : ((C e).pt l).order3 (algebraMap L (C e).K (e.1.2.val (sectionReduction X M n e.1 s)) * (C e).red κ ^ n) = 0 := by
     rw [Place5.order_const_mul _ hC.existence3 hC.valZero h, Place5.order_pow18 _ hC.existence3 hRedNe, hProjector, mul_zero]
   rw [hGenMul, hRedEq]

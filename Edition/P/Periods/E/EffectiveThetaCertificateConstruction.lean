@@ -44,19 +44,19 @@ theorem ThetaCoverData.IsAdapted5.exists_bounded_witnesses (s : X.IsAdapted5 ψ)
 theorem ThetaCoverData.exists_extension_containing_torsion_values {M : ℕ} (M₀ : M ≠ 0) (d : 16 * k ∣ M) (L : ComplexSubfield) [NumberField L]
     (low : ∀ b x, X.map ((M * k) • x) = 0 → ∃ y ∈ L, e y = c * X.val_translate b x ∧ LowHeight B (e y)) :
     ∃ (L' : ComplexSubfield) (_ : NumberField L'), L ≤ L' ∧ finrank ℚ L' ≤ finrank ℚ L * (2 * M ^ 2) ∧
-      ∀ l b, ∃ y ∈ L', e y = c * trivialAbelianVariety (16 * k) X.Ω (torsion_of_smooth_case M l) b ∧ LowHeight B (e y) := by
+      ∀ l b, ∃ y ∈ L', e y = c * trivialAbelianVariety (16 * k) X.Ω (scaledShiftPoint M l) b ∧ LowHeight B (e y) := by
   have := NeZero.mk (ne_zero_of_dvd_ne_zero M₀ d)
   obtain ⟨ε, hε⟩ := diagonalEqualizer.K.exists_rational_exponential_lift e
   obtain ⟨ζ, hζ⟩ : ∃ ζ, e ζ = ex (1 / M ^ 2) := ⟨ε (1 / M ^ 2), (hε _).trans (by simp)⟩
   have one : ζ ^ (2 * M ^ 2) = 1 := e.injective (by
     have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 M₀
     rw [map_pow, hζ, map_one, ← zpow_natCast, ← ex_int_mul,
-      hBetaLe5.ex_eq_of_sub_even (t := 0) 1 (by push_cast; field_simp; ring), hBetaLe5.ex_zero])
+      PiIExponential.ex_eq_of_sub_even (t := 0) 1 (by push_cast; field_simp; ring), PiIExponential.ex_zero])
   obtain ⟨L', _, le, mem, deg, -⟩ := FieldOfDefinitionBounds.exists_root_of_unity_field (K := L) (by positivity) one
   refine ⟨L', ‹_›, le, deg, fun l b => ?_⟩
   obtain ⟨j, r, v⟩ := theta_division_eq_phase_mul_value X.siegelProof M₀ d l b
   obtain ⟨y, hy, q, a⟩ := low 0 (point2 r) (by
-    rw [hBetaLe5.torsionPoint_eq_inv_smul, mul_comm, mul_smul, ← Nat.cast_smul_eq_nsmul ℝ M, smul_inv_smul₀ (Nat.cast_ne_zero.2 M₀), X.exponent])
+    rw [PiIExponential.torsionPoint_eq_inv_smul, mul_comm, mul_smul, ← Nat.cast_smul_eq_nsmul ℝ M, smul_inv_smul₀ (Nat.cast_ne_zero.2 M₀), X.exponent])
   have p0 : point2 (0 : LayeredIndex (Fin g) (16 * k)) = 0 := by ext <;> simp [point2]
   have root : LowHeight 0 (e (ζ ^ j)) := ⟨L', _, _, e.comp (algebraMap L' AlgNumbers), ⟨ζ, mem⟩ ^ j, by simp, by
     rw [logHeight₁_zpow, (mul_eq_zero.1 ((logHeight₁_pow _ (2 * M ^ 2)).symm.trans (by
@@ -65,21 +65,21 @@ theorem ThetaCoverData.exists_extension_containing_torsion_values {M : ℕ} (M�
   refine ⟨ζ ^ j * y, mul_mem (zpow_mem mem j) (le hy), ?_, by simpa only [map_mul, zero_add] using root.mul a⟩
   rw [map_mul, map_zpow₀, hζ, q, v, mul_left_comm, ThetaCoverData.val_translate, p0,
     if_pos (show IsDualLatticeVector _ _ from fun _ _ => ⟨0, by simp [sym]⟩)]
-  simp [translateWitt, sym, hBetaLe5.ex_zero, thetaNullValue]
+  simp [translateWitt, sym, PiIExponential.ex_zero, thetaNullValue]
 
 theorem ThetaCoverData.dual_mem_iff_pairing_dvd (b : LayeredIndex (Fin g) (16 * k)) : IsDualLatticeVector X.map.ker ((16 : ℝ) • point2 b) ↔ ∀ a : LayeredIndex (Fin g) k,
-    X.map (localShiftPoint (hBetaLe5.up a)) = 0 → (k : ℤ) ∣ (hBetaLe5.up b).1 ⬝ᵥ (hBetaLe5.up a).2 - (hBetaLe5.up b).2 ⬝ᵥ (hBetaLe5.up a).1 := by
+    X.map (localShiftPoint (PiIExponential.up a)) = 0 → (k : ℤ) ∣ (PiIExponential.up b).1 ⬝ᵥ (PiIExponential.up a).2 - (PiIExponential.up b).2 ⬝ᵥ (PiIExponential.up a).1 := by
   have := NeZero.mk X.ne_zero
   have k₀ : (k : ℝ) ≠ 0 := NeZero.ne _
-  have key (l) : (∃ n : ℤ, sym ((16 : ℝ) • point2 b) (localShiftPoint l) = n) ↔ (k : ℤ) ∣ (hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1 := by
-    rw [hBetaLe5.torsionPoint_eq_inv_smul, smul_smul, hBetaLe5.sym_smul_left, hBetaLe5.sym_latticePoint, show (16 : ℝ) * _ = (k : ℝ)⁻¹ by push_cast; field_simp]
+  have key (l) : (∃ n : ℤ, sym ((16 : ℝ) • point2 b) (localShiftPoint l) = n) ↔ (k : ℤ) ∣ (PiIExponential.up b).1 ⬝ᵥ l.2 - (PiIExponential.up b).2 ⬝ᵥ l.1 := by
+    rw [PiIExponential.torsionPoint_eq_inv_smul, smul_smul, PiIExponential.sym_smul_left, PiIExponential.sym_latticePoint, show (16 : ℝ) * _ = (k : ℝ)⁻¹ by push_cast; field_simp]
     exact exists_congr fun n => (inv_mul_eq_iff_eq_mul₀ k₀).trans (by norm_cast)
   refine ⟨fun h a o => (key _).1 (h _ o), fun h y o => ?_⟩
   obtain ⟨l, rfl⟩ := X.integral y o
-  obtain ⟨a, ha⟩ := hBetaLe5.reduce2 (m := k) l
+  obtain ⟨a, ha⟩ := PiIExponential.reduce2 (m := k) l
   obtain ⟨q, hq⟩ := ha 0
-  rw [show hBetaLe5.up (0 : LayeredIndex (Fin g) k) = 0 from rfl, zero_add, zero_add] at hq
-  rw [hq, AddMonoidHom.mem_ker, hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul, map_add, X.exponent,
+  rw [show PiIExponential.up (0 : LayeredIndex (Fin g) k) = 0 from rfl, zero_add, zero_add] at hq
+  rw [hq, AddMonoidHom.mem_ker, PiIExponential.latticePoint_add, PiIExponential.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul, map_add, X.exponent,
     add_zero] at o
   rw [key, hq, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, dotProduct_add, dotProduct_add,
     dotProduct_smul, dotProduct_smul, add_sub_add_comm, ← smul_sub]
@@ -87,7 +87,7 @@ theorem ThetaCoverData.dual_mem_iff_pairing_dvd (b : LayeredIndex (Fin g) (16 * 
 
 def ThetaCertificate.HasThetaDataAndFixedRatios (C : ThetaCertificate g k m) (A : AbelianVariety3 K) : Prop := (∃ (e : _) (F : UniformizationData A e g) (Ω : _),
   IsPeriodLatticeCommensurable F.exp.ker Ω k ∧ LatticeDescription e C.thetaNullValue (PeriodLatticeRealization.thetaNullValue 8 Ω)) ∧ ∀ l, ∀ a ∈ C.classes, ∀ t,
-    hBetaLe5.up l = (4 * certificateDenominator g k) • (hBetaLe5.up a + k • t) → ∀ i j (s : absoluteGaloisGroup K),
+    PiIExponential.up l = (4 * certificateDenominator g k) • (PiIExponential.up a + k • t) → ∀ i j (s : absoluteGaloisGroup K),
       (∀ P : GeometricPoint2 A, 4 ^ 2 • P = 0 → s • P = P) → s.1 (C.value i l / C.value j l) = C.value i l / C.value j l
 
 theorem exists_small_standard_certificate (frames : AdelicRepresentationExists) (linear : TateIsogenyStatement) (thetaReduction : ThetaReductionCriterion)
@@ -113,8 +113,8 @@ theorem exists_small_standard_certificate (frames : AdelicRepresentationExists) 
     hm.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by omega)))
   have hr := theta_dimension_bound_mono (N := 16 * k) (by omega) hg
   have T₀ : certificateDenominator g k ≠ 0 := left_ne_zero_of_mul M₀
-  have tor (l) : X.map (presentationTorsionLevel g k • torsion_of_smooth_case (certificateDenominator g k) l) = 0 := by
-    rw [torsion_of_smooth_case, show presentationTorsionLevel g k = k * certificateDenominator g k from mul_comm _ _, mul_smul,
+  have tor (l) : X.map (presentationTorsionLevel g k • scaledShiftPoint (certificateDenominator g k) l) = 0 := by
+    rw [scaledShiftPoint, show presentationTorsionLevel g k = k * certificateDenominator g k from mul_comm _ _, mul_smul,
       ← Nat.cast_smul_eq_nsmul ℝ (certificateDenominator g k), smul_inv_smul₀ (Nat.cast_ne_zero.2 T₀), X.exponent]
   obtain ⟨L₀, _, -, hLowBound, mem⟩ := exists_numberField_containing_fixed e h.low.isAlgebraic2 h.orbit
   obtain ⟨L, _, le, deg, table⟩ := X.exists_extension_containing_torsion_values (B := B) (c := c) T₀ (dvd_mul_right _ _) L₀ fun a x hx =>
@@ -124,41 +124,41 @@ theorem exists_small_standard_certificate (frames : AdelicRepresentationExists) 
   choose v v₁ v₂ using fun i l => mem _ ((hψ i).low _ (tor l)).isAlgebraic2 fun σ q =>
     ((s.galois_one σ i).eval_eq_of_fixed_torsion M₀ (h.fixed σ q) (tor l)).symm
   obtain ⟨S, len, rat, ker⟩ := s.exists_bounded_witnesses M₀ dvd_rfl h hψ
-  have t0 : torsion_of_smooth_case (ν := Fin g) (certificateDenominator g k) 0 = 0 := by ext <;> simp [torsion_of_smooth_case, localShiftPoint]
-  have hEvalEq (a : LayeredIndex (Fin g) 8) (a') (q : hBetaLe5.up a' = (2 * k) • hBetaLe5.up a) : e (w 0 a') = c * thetaNullValue 8 X.Ω a := by
+  have t0 : scaledShiftPoint (ν := Fin g) (certificateDenominator g k) 0 = 0 := by ext <;> simp [scaledShiftPoint, localShiftPoint]
+  have hEvalEq (a : LayeredIndex (Fin g) 8) (a') (q : PiIExponential.up a' = (2 * k) • PiIExponential.up a) : e (w 0 a') = c * thetaNullValue 8 X.Ω a := by
     have : point2 a' = point2 a := by
-      rw [hBetaLe5.torsionPoint_eq_inv_smul, hBetaLe5.torsionPoint_eq_inv_smul, q, ← natCast_zsmul, hBetaLe5.latticePoint_zsmul, smul_smul]
+      rw [PiIExponential.torsionPoint_eq_inv_smul, PiIExponential.torsionPoint_eq_inv_smul, q, ← natCast_zsmul, PiIExponential.latticePoint_zsmul, smul_smul]
       congr 1
       push_cast
       field_simp
       norm_num
-    simp [w₂, t0, theta_const_eq_translate X.siegelProof, translateWitt, sym, hBetaLe5.ex_zero, thetaNullValue, this]
+    simp [w₂, t0, theta_const_eq_translate X.siegelProof, translateWitt, sym, PiIExponential.ex_zero, thetaNullValue, this]
   have lt (a : Fin 8) : 2 * k * a < 16 * k := by nlinarith [a.2, k₀.bot_lt]
   choose y hy using fun a : LayeredIndex (Fin g) 8 => (⟨_, hEvalEq a (fun i => ⟨_, lt (a.1 i)⟩, fun i => ⟨_, lt (a.2 i)⟩)
-    (by ext <;> simp [hBetaLe5.up])⟩ : ∃ y, e y = c * thetaNullValue 8 X.Ω a)
-  let R := LinearMap.funLeft ℂ ℂ fun l : LayeredIndex (Fin g) (16 * k * certificateDenominator g k) => torsion_of_smooth_case (certificateDenominator g k) (hBetaLe5.up l)
-  have col (a) (d : IsDualLatticeVector X.map.ker ((16 : ℝ) • point2 a)) : (e ∘ fun l => w (hBetaLe5.up l) a) = c • R (X.val_translate a) :=
+    (by ext <;> simp [PiIExponential.up])⟩ : ∃ y, e y = c * thetaNullValue 8 X.Ω a)
+  let R := LinearMap.funLeft ℂ ℂ fun l : LayeredIndex (Fin g) (16 * k * certificateDenominator g k) => scaledShiftPoint (certificateDenominator g k) (PiIExponential.up l)
+  have col (a) (d : IsDualLatticeVector X.map.ker ((16 : ℝ) • point2 a)) : (e ∘ fun l => w (PiIExponential.up l) a) = c • R (X.val_translate a) :=
     funext fun l => (w₂ _ _).trans (by rw [theta_const_eq_translate X.siegelProof, ThetaCoverData.val_translate, if_pos d]; rfl)
-  have val (i) : (e ∘ fun l => v i (hBetaLe5.up l)) = R (ψ i) := funext fun l => v₂ _ _
+  have val (i) : (e ∘ fun l => v i (PiIExponential.up l)) = R (ψ i) := funext fun l => v₂ _ _
   have form (u : (Fin (relationDegree2 g (16 * k)) → Fin m) → AlgNumbers) (z : Fin m → AlgNumbers) :
       e (∑ μ, u μ * ∏ j, z (μ j)) = ∑ μ, e (u μ) * ∏ j, (e ∘ z) (μ j) := by simp
   have := NeZero.mk k₀
   have rep : LatticeDescription e y (thetaNullValue 8 X.Ω) := ⟨c⁻¹, inv_ne_zero c₀, funext fun a => by simp [hy, c₀]⟩
-  have fix (l : LayeredIndex (Fin g) (16 * k * certificateDenominator g k)) (a : LayeredIndex (Fin g) k) (ha : X.map (localShiftPoint (hBetaLe5.up a)) = 0) (t)
-      (q : hBetaLe5.up l = (4 * certificateDenominator g k) • (hBetaLe5.up a + k • t)) (i j) (γ : absoluteGaloisGroup K)
+  have fix (l : LayeredIndex (Fin g) (16 * k * certificateDenominator g k)) (a : LayeredIndex (Fin g) k) (ha : X.map (localShiftPoint (PiIExponential.up a)) = 0) (t)
+      (q : PiIExponential.up l = (4 * certificateDenominator g k) • (PiIExponential.up a + k • t)) (i j) (γ : absoluteGaloisGroup K)
       (p : ∀ P : GeometricPoint2 A, 4 ^ 2 • P = 0 → γ • P = P) :
-      γ.1 (v i (hBetaLe5.up l) / v j (hBetaLe5.up l)) = v i (hBetaLe5.up l) / v j (hBetaLe5.up l) := by
-    have z (i) := cover.fix_target_keys (s.galois_one · i) (x := localShiftPoint (hBetaLe5.up a + k • t)) (by
-      rw [hBetaLe5.latticePoint_add, ← natCast_zsmul, hBetaLe5.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul, map_add, X.exponent,
+      γ.1 (v i (PiIExponential.up l) / v j (PiIExponential.up l)) = v i (PiIExponential.up l) / v j (PiIExponential.up l) := by
+    have z (i) := cover.fix_target_keys (s.galois_one · i) (x := localShiftPoint (PiIExponential.up a + k • t)) (by
+      rw [PiIExponential.latticePoint_add, ← natCast_zsmul, PiIExponential.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul, map_add, X.exponent,
         add_zero]
-      exact ha) ((v₂ i (hBetaLe5.up l)).trans (congrArg _ (by
-        rw [q, torsion_of_smooth_case, ← natCast_zsmul, hBetaLe5.latticePoint_zsmul, smul_smul, ← Nat.cast_smul_eq_nsmul ℝ 4]
+      exact ha) ((v₂ i (PiIExponential.up l)).trans (congrArg _ (by
+        rw [q, scaledShiftPoint, ← natCast_zsmul, PiIExponential.latticePoint_zsmul, smul_smul, ← Nat.cast_smul_eq_nsmul ℝ 4]
         congr 1
         push_cast
         field_simp))) γ p
     rw [map_div₀, z, z]
-  refine ⟨m, ⟨{a | X.map (localShiftPoint (hBetaLe5.up a)) = 0}, fun l => w (hBetaLe5.up l), y, fun i l => v i (hBetaLe5.up l), fun i => o i, S⟩,
-    ⟨k₀, ⟨0, (congrArg _ (by ext <;> simp [localShiftPoint, hBetaLe5.up])).trans (map_zero _), rfl⟩,
+  refine ⟨m, ⟨{a | X.map (localShiftPoint (PiIExponential.up a)) = 0}, fun l => w (PiIExponential.up l), y, fun i l => v i (PiIExponential.up l), fun i => o i, S⟩,
+    ⟨k₀, ⟨0, (congrArg _ (by ext <;> simp [localShiftPoint, PiIExponential.up])).trans (map_zero _), rfl⟩,
       ⟨e, _, c⁻¹, X.siegelProof, inv_ne_zero c₀, fun l a => by rw [w₂, inv_mul_cancel_left₀ c₀]⟩,
       le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_), fun u => .trans ⟨fun z x => ?_, fun z l => ?_⟩ (ker u),
       ⟨fun i => (o i).2, fun Q q μ => (rat Q q μ).elim fun x p => p.1 ▸ x.2⟩, fun l q => ?_,

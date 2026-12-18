@@ -18,7 +18,7 @@ namespace PureShimuraBounds2.ValuationMatrixBounds.PolynomialFiberBounds
 open PureShimura2 PureShimura2.Z PureShimura2.H Matrix K Filter Real
 variable {F : ℕ → ℕ} {S : Scheme2} {D : Datum2} {α : SquareMatrix D.n ℚ} {R r b : ℕ} {y : Vec2 D.n ℝ}
 
-theorem singleton_domination_relation_bounds (𝒯 : Finset (Finset (Fin r))) {G : (Fin r → ℂ) × (Fin r → ℂ) → Prop} (B : ContainsSpecialLinear2 R) (l : r ≤ R) (h : coeffBound2 R G) :
+theorem singleton_domination_relation_bounds (𝒯 : Finset (Finset (Fin r))) {G : (Fin r → ℂ) × (Fin r → ℂ) → Prop} (B : ScaleAtLeast65536 R) (l : r ≤ R) (h : coeffBound2 R G) :
     (PointedDifferentialAlgebra (A 60 R) fun p : ℝ × ℝ => ∀ u, G u → baseDim 𝒯 p.1 u.2 → baseDim 𝒯 p.2 u.1) ∧ PointedDifferentialAlgebra (A 60 R) fun t : ℝ => ∀ u, G u → baseDim 𝒯 t u.2 := by
   have := everyAtom.real_equivalence_extension.hcLe3 B
   have : levelPowerOperator (hcLe3 B) r 0 := ⟨l⟩
@@ -29,7 +29,7 @@ theorem squareZeroMap (h : D.EquivariantBasisChanges D α) : SymplecticGrowth D 
   have b : D.Sub ⊥ := fun _ _ b hb => by rw [(Submodule.mem_bot ℚ).1 hb, mulVec_zero]; exact zero_mem _
   rw [o, (Submodule.mem_bot ℚ).1 ((sInf_le ⟨b, zero_mem _⟩ : D.partner 0 ≤ ⊥) u), mulVec_zero]
 theorem realCast_zero : realMatrix (0 : SquareMatrix D.n ℚ) = 0 := Matrix.map_zero _ Rat.cast_zero
-theorem three_admissible (B : ContainsSpecialLinear2 R) : logT 3 R := ⟨by decide, dvd_rfl, le_trans (by decide) B⟩
+theorem three_admissible (B : ScaleAtLeast65536 R) : logT 3 R := ⟨by decide, dvd_rfl, le_trans (by decide) B⟩
 theorem norm_action_le {K : ℝ} (o : 0 ≤ K) (h : ∀ i j, |(α i j : ℝ)| ≤ K) : ‖modularAction D α y‖ ≤ D.n * (K * ‖y‖) :=
   (pi_norm_le_iff_of_nonneg (by positivity)).2 (Lattice5.abs_mulVec_le (M := α.map Rat.cast) h y)
 variable (C : D.ThetaFamilyData)
@@ -58,10 +58,10 @@ theorem low (zero_add_shift_eq_mixed_add_zero : H.growthProp) (sys : AdaptedProf
   gcongr
 theorem ev (c : ℝ) : ∀ᶠ s in atTop, ∀ x, exp (-c) ≤ x → (r : ℝ) ≤ s * x := (eventually_ge_atTop (r * exp c)).mono fun s l x h =>
   le_trans (by rw [mul_assoc, ← exp_add, add_neg_cancel, exp_zero, mul_one]) (mul_le_mul l h (exp_pos _).le (le_trans (by positivity) l))
-theorem le_iterate_succ_of_le_tensorPow (g : GroundRelation F) (s : ContainsSpecialLinear2 R) (j : ℕ) {x : ℕ} (h : x ≤ AlgebraicHeight.scale2 (AlgebraicHeight.scale2 (F^[j] R))) : x ≤ F^[j + 1] R :=
+theorem le_iterate_succ_of_le_tensorPow (g : MonotoneWithAckermannLowerBound F) (s : ScaleAtLeast65536 R) (j : ℕ) {x : ℕ} (h : x ≤ AlgebraicHeight.scale2 (AlgebraicHeight.scale2 (F^[j] R))) : x ≤ F^[j + 1] R :=
   h.trans ((AlgebraicHeight.iterate_le_A_one_of_large (k := 2) (s.trans (J.ground_iterate_mono_count g j.zero_le R))).trans (A_iterate_le_iterate g R))
 
-theorem ad_diagonal_mulVec_basis (zero_add_shift_eq_mixed_add_zero : H.growthProp) (sys : AdaptedProfileScheme) (hSystem5 : ThetaRatioExponentialBounds) (g : GroundRelation F) (nm : ExplicitInequalities2 F S) : HeightNormalization (hxPolar F) S := fun D R b s l α a y m => by
+theorem ad_diagonal_mulVec_basis (zero_add_shift_eq_mixed_add_zero : H.growthProp) (sys : AdaptedProfileScheme) (hSystem5 : ThetaRatioExponentialBounds) (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) : HeightNormalization (hxPolar F) S := fun D R b s l α a y m => by
   have n := nm.nm D 3 R s (three_admissible s.1)
   have B := (bounded_datum_iterate g s 1).1
   have G := nm.inducedMap D D α 0 3 3 R s s (three_admissible s.1) (three_admissible s.1) a.2 (fun _ => AlgebraicHeight.bounded_zero3 (le_trans (by decide) s.1)) (squareZeroMap a.1)
@@ -82,7 +82,7 @@ theorem ad_diagonal_mulVec_basis (zero_add_shift_eq_mixed_add_zero : H.growthPro
     have k := dominated_pos_and_bound ((standardProductBasis C).model.ne _ (logT.mapsTo2 a.1 m)) ((dominated_smul_iff z').1 d)
     exact (dominated_smul_iff z).2 (dominated_of_weight_lower n.one (scaled_adjoint_product_nonneg C m) (e _ (h x m k.1.le (exp_neg_le_of_one_le_mul k.1 k.2))))
 
-theorem lo (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (nu : FrameDeterminantBounds F S) (he : HeightNormalization F S) (growthBound_scale : boundedPointVanishingCriterion F) (iso : LinearDescentOfTrivialTorsionFiber F) (cm : IsSpecialPoint F) (hCover29 : ThetaModularProducts F) (cn : scaleFactor5 F) :
+theorem lo (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (nu : FrameDeterminantBounds F S) (he : HeightNormalization F S) (growthBound_scale : boundedPointVanishingCriterion F) (iso : LinearDescentOfTrivialTorsionFiber F) (cm : IsSpecialPoint F) (hCover29 : ThetaModularProducts F) (cn : scaleFactor5 F) :
     unitCombination (hxPolar F) S := fun D R b s l y m => by
   have n := nm.nm D 3 R s (three_admissible s.1)
   obtain ⟨k, hKBounds, -, -, hKSpec, -⟩ := n.bs
@@ -111,7 +111,7 @@ theorem lo (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (nu : FrameDe
     hp ▸ mul_pow_le_exp (by positivity) (u' j 9 h) (by linarith [u' 1 9 (by omega)])
   have Q : ∀ w ∈ boundedLocus D (F^[1] R), 1 ≤ exp p * ‖C.θ 3 w‖ := fun w e =>
     (nu w e.1).2.trans (mul_le_mul_of_nonneg_right (P 1 (by omega) w (e.2.trans (lt_add_one _).le)) (norm_nonneg _))
-  obtain ⟨i, m768693, hi⟩ := exists_singleton_norm_lower_bound n.one (exp_neg_le_of_one_le_mul d.1 d.2) (Q z hChart) hAuxBound9
+  obtain ⟨i, hIMem, hi⟩ := exists_singleton_norm_lower_bound n.one (exp_neg_le_of_one_le_mul d.1 d.2) (Q z hChart) hAuxBound9
   obtain ⟨α, a1, a2, a3⟩ : ∃ α, HasBoundedDenominator2 D (F^[2] R) α ∧ ‖modularAction D α x - x‖ ≤ 1 / (F^[1] R : ℕ) ∧
       exp (-((F^[9] R : ℕ) + (F^[9] R : ℕ) + p + p + 1)) ≤ ‖C.θ 3 (modularAction D α x) i‖ := by
     by_contra! c
@@ -121,7 +121,7 @@ theorem lo (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (nu : FrameDe
     linarith
   have hActionNormLe : ‖modularAction D α x‖ ≤ (F^[1] R : ℕ) + 1 := (norm_le_insert' _ x).trans
     (add_le_add hXMem.2 (a2.trans ((one_div _).trans_le (Nat.cast_inv_le_one _))))
-  obtain ⟨j, hJMem, hj⟩ := exists_singleton_norm_lower_bound n.one (exp_neg_mul_le_of_div_pow_le (routing_lower_bound m768693 a3 ((nu _ (logT.mapsTo2 a1.1 hXMem.1)).1.trans (P 1 (by omega) _ hActionNormLe)))
+  obtain ⟨j, hJMem, hj⟩ := exists_singleton_norm_lower_bound n.one (exp_neg_mul_le_of_div_pow_le (routing_lower_bound hIMem a3 ((nu _ (logT.mapsTo2 a1.1 hXMem.1)).1.trans (P 1 (by omega) _ hActionNormLe)))
     (he.at g s 2 9 (by omega) α a1 x hXMem.1) (hOneLeIterate 9)) (Q x hXMem) hAuxBound9
   have ValuationCoefficientBounds := B 9
   obtain ⟨β, c1, c2⟩ := iso.at g s (9 + 1) 11 (by omega) k (hKBounds.trans (u 1 _ (by omega))) _ 1 a (boundedCoordinates_mono cs (u 1 _ (by omega))) (hKSpec j)

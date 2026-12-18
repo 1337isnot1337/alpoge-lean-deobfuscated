@@ -25,16 +25,16 @@ abbrev laurentDerivative (y : ℂ⸨X⸩) : ℂ⸨X⸩ := LaurentSeries.derivati
 
 def forms2 (A : Subalgebra ℂ ℂ⸨X⸩) : Set ℂ⸨X⸩ := {ω | (∀ n < 0, ω.coeff n = 0) ∧ ∀ y ∈ A, (y * ω).coeff (-1) = 0}
 
-def scaled_adjoint_product_nonneg (C : SaturatedFiltration ℂ g) (a : Fin g) : ℕ := Nat.nth (· ∈ C.order_nonpos_and_gap_encard_eq) a
+def nthGap (C : SaturatedFiltration ℂ g) (a : Fin g) : ℕ := Nat.nth (· ∈ C.order_nonpos_and_gap_encard_eq) a
 
 def gapDifferential (C : SaturatedFiltration ℂ g) (a : Fin g) : ℂ⸨X⸩ := HahnSeries.ofPowerSeries ℤ ℂ
-  (PowerSeries.mk fun n => (if n + 1 = scaled_adjoint_product_nonneg C a then 1 else 0) - (C.f (n + 1)).coeff (-(scaled_adjoint_product_nonneg C a : ℤ)))
+  (PowerSeries.mk fun n => (if n + 1 = nthGap C a then 1 else 0) - (C.f (n + 1)).coeff (-(nthGap C a : ℤ)))
 
-def columnMinor (C C' : SaturatedFiltration ℂ g) : ℂ := (Matrix.of fun a b => (gapDifferential C a).coeff (scaled_adjoint_product_nonneg C' b - 1 : ℤ)).det
+def columnMinor (C C' : SaturatedFiltration ℂ g) : ℂ := (Matrix.of fun a b => (gapDifferential C a).coeff (nthGap C' b - 1 : ℤ)).det
 
 def RepresentsDifferential (φ a : A) (D : ℂ[X]) (ω : ℂ⸨X⸩) : Prop := D ≠ 0 ∧ a.1 * laurentDerivative φ.1 = (aeval φ D).1 * ω
 
-def differentialNormSq (φ a : A) (D : ℂ[X]) : ℝ≥0∞ := ∫⁻ T : ℂ, ∑' x : periodPoints2 φ T, ‖x.1 a / D.eval T‖ₑ ^ 2
+def differentialNormSq (φ a : A) (D : ℂ[X]) : ℝ≥0∞ := ∫⁻ T : ℂ, ∑' x : algHomFiber φ T, ‖x.1 a / D.eval T‖ₑ ^ 2
 
 def IsDifferentialGramMatrix (C : SaturatedFiltration ℂ g) (H : Matrix (Fin g) (Fin g) ℂ) : Prop := H.PosDef ∧ ∀ (c : Fin g → ℂ) (φ a : C.ring)
   (D : ℂ[X]), φ.1.order < 0 → RepresentsDifferential φ a D (∑ i, c i • gapDifferential C i) → differentialNormSq φ a D = ENNReal.ofReal (star c ⬝ᵥ H.mulVec c).re
@@ -42,21 +42,21 @@ def IsDifferentialGramMatrix (C : SaturatedFiltration ℂ g) (H : Matrix (Fin g)
 end
 
 def FormRepresentationInput : Prop := ∀ (g : ℕ) (C : SaturatedFiltration ℂ g), C.IsStandard →
-  (∀ a b, (gapDifferential C a).coeff (scaled_adjoint_product_nonneg C b - 1 : ℤ) = if a = b then 1 else 0) ∧
-  (∀ ω : ℂ⸨X⸩, ω ∈ forms2 C.ring ↔ ω = ∑ a, ω.coeff (scaled_adjoint_product_nonneg C a - 1 : ℤ) • gapDifferential C a) ∧
-  (∑ a, scaled_adjoint_product_nonneg C a = ∑ i ∈ C.order_nonpos_and_gap_encard_eq, i ∧ StrictMono (scaled_adjoint_product_nonneg C) ∧ range (scaled_adjoint_product_nonneg C) = C.order_nonpos_and_gap_encard_eq) ∧
+  (∀ a b, (gapDifferential C a).coeff (nthGap C b - 1 : ℤ) = if a = b then 1 else 0) ∧
+  (∀ ω : ℂ⸨X⸩, ω ∈ forms2 C.ring ↔ ω = ∑ a, ω.coeff (nthGap C a - 1 : ℤ) • gapDifferential C a) ∧
+  (∑ a, nthGap C a = ∑ i ∈ C.order_nonpos_and_gap_encard_eq, i ∧ StrictMono (nthGap C) ∧ range (nthGap C) = C.order_nonpos_and_gap_encard_eq) ∧
   ∀ (C' : SaturatedFiltration ℂ g) (μ : ℂˣ) Φ, C.EquivariantBasisChanges C' μ Φ → (∀ y, laurentDerivative (Φ y) = Φ (laurentDerivative y) * laurentDerivative (Φ (HahnSeries.single 1 1))) ∧
     ∀ ω ∈ forms2 C.ring, Φ ω * laurentDerivative (Φ (HahnSeries.single 1 1)) ∈ forms2 C'.ring
 
 def FiberTraceResidueFormula : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k : ℕ) (φ f y : A), HasGapCount A γ → 0 < k → IsMonicPole k φ.1 →
-  IsMonicPole (k + 1) f.1 → ∃ Q : ℂ[X], (∀ T, (periodPoints2 φ T).ncard = k → ∑ᶠ x ∈ periodPoints2 φ T, x y = Q.eval T) ∧
+  IsMonicPole (k + 1) f.1 → ∃ Q : ℂ[X], (∀ T, (algHomFiber φ T).ncard = k → ∑ᶠ x ∈ algHomFiber φ T, x y = Q.eval T) ∧
     ∀ n : ℤ, (y.1 * laurentDerivative φ.1 * φ.1 ^ (-n - 1)).coeff (-1) = if 0 ≤ n then -Q.coeff n.toNat else 0
 
 def ResidueDualityAndRepresentation : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k : ℕ) (φ f : A) (ω : ℂ⸨X⸩), HasGapCount A γ → 0 < k → IsMonicPole k φ.1 →
   IsMonicPole (k + 1) f.1 → ((∀ y ∈ A, (y * ω).coeff (-1) = 0) → (∀ D, DetectsGeometricGoodReduction k φ D → ∃ a, RepresentsDifferential φ a D ω) ∧
     ∀ a D y, RepresentsDifferential φ a D ω → ∃ Q : ℂ[X], Q.coeff 0 = -(y.1 * ω / φ.1).coeff (-1) ∧
-      ∀ᶠ T in cofinite, ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = D.eval T * Q.eval T) ∧
-  ∀ a D, RepresentsDifferential φ a D ω → (∀ y, ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ periodPoints2 φ T, x y * x a = D.eval T * Q.eval T) →
+      ∀ᶠ T in cofinite, ∑ᶠ x ∈ algHomFiber φ T, x y * x a = D.eval T * Q.eval T) ∧
+  ∀ a D, RepresentsDifferential φ a D ω → (∀ y, ∃ Q : ℂ[X], ∀ᶠ T in cofinite, ∑ᶠ x ∈ algHomFiber φ T, x y * x a = D.eval T * Q.eval T) →
     ∀ y ∈ A, (y * ω).coeff (-1) = 0
 
 def PoleOrderGrowthComparison : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k n : ℕ) (φ a : A), HasGapCount A γ → 0 < k → IsMonicPole k φ.1 → a ≠ 0 →
@@ -71,7 +71,7 @@ def DifferentialMassIndependence : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (
 
 def GramExistenceAndDeterminantChange : Prop := ∀ (g : ℕ) (C : SaturatedFiltration ℂ g), C.IsStandard → IsIntegrallyClosed C.ring → (∃ H, IsDifferentialGramMatrix C H) ∧
   ∀ (C' : SaturatedFiltration ℂ g) (μ : ℂˣ) Φ H H', C.IsAdmissibleZeta → C'.IsStandard → C.EquivariantBasisChanges C' μ Φ → IsDifferentialGramMatrix C H → IsDifferentialGramMatrix C' H' →
-    H.det.re * ‖columnMinor C' C‖ ^ 2 = ‖(μ : ℂ)‖ ^ (2 * ∑ a, scaled_adjoint_product_nonneg C a) * H'.det.re
+    H.det.re * ‖columnMinor C' C‖ ^ 2 = ‖(μ : ℂ)‖ ^ (2 * ∑ a, nthGap C a) * H'.det.re
 
 def IsAnalyticFixedGapFamily {g : ℕ} (C : ℂ → SaturatedFiltration ℂ g) : Prop := ∃ r > (0 : ℝ),
   (∀ j w, DifferentiableOn ℂ (fun s => (C s).c j w) (ball 0 r)) ∧ ∀ s ∈ ball (0 : ℂ) r, (C s).order_nonpos_and_gap_encard_eq = (C 0).order_nonpos_and_gap_encard_eq ∧ (C s).IsStandard
@@ -88,7 +88,7 @@ def LocalCoordinateAndGramGrowth : Prop := ∀ (g N : ℕ) (e : ℤ) (C C' : ℂ
   (∀ s, (C s).IsStandard ∧ (C s).IsAdmissibleZeta ∧ (C s).MatchedGenerated ∧ (C s).order_nonpos_and_gap_encard_eq = (C 0).order_nonpos_and_gap_encard_eq ∧ IsIntegrallyClosed (C s).ring) →
   ∃ v ≥ (0 : ℝ), (∀ j w : ℕ, ∃ M, ∀ᶠ s in 𝓝[≠] (0 : ℂ), ‖(C s).c j w‖ * ‖s‖ ^ (w * (e / N + v)) ≤ M) ∧
     ∃ c > (0 : ℝ), ∀ᶠ s in 𝓝[≠] (0 : ℂ), ∀ H, IsDifferentialGramMatrix (C s) H →
-      c * ‖s‖ ^ (2 * ((∑ a, scaled_adjoint_product_nonneg (C 0) a : ℕ) * (e / N) - v)) ≤ H.det.re
+      c * ‖s‖ ^ (2 * ((∑ a, nthGap (C 0) a : ℕ) * (e / N) - v)) ≤ H.det.re
 
 section
 variable {B Y : Type}
@@ -158,7 +158,7 @@ def ExponentSumNonnegOfWeightedSections : Prop := ∀ (B : Type) [TopologicalSpa
 def FiberGramBasisOfRepresentations : Prop := ∀ (g k : ℕ) (C : SaturatedFiltration ℂ g) (φ f : C.ring) (a : Fin g → C.ring) (D : ℂ[X]) H (Y : Type)
   [TopologicalSpace Y] (F : BranchedDomain Y 1) (x : Y → C.ring →ₐ[ℂ] ℂ) (h : Fin g → Y → ℂ), C.IsStandard →
   IsIntegrallyClosed C.ring → 0 < k → IsMonicPole k φ.1 → IsMonicPole (k + 1) f.1 → (∀ i, RepresentsDifferential φ (a i) D (gapDifferential C i)) →
-  IsDifferentialGramMatrix C H → F.IsFiniteCover → (∀ T, MvPolynomial.eval T F.Δ ≠ 0 → BijOn x (F.stableLead T) (periodPoints2 φ (T 0))) →
+  IsDifferentialGramMatrix C H → F.IsFiniteCover → (∀ T, MvPolynomial.eval T F.Δ ≠ 0 → BijOn x (F.stableLead T) (algHomFiber φ (T 0))) →
   F.IsRegularFunction (fun y => x y f) → (∀ i, F.IsRegularAlong (h i) ∧ ∀ y ∈ F.Ω, h i y = x y (a i) / D.eval (F.p y 0)) → IsFiberGramBasis F h H
 
 def AnalyticFamilyFiberRealization : Prop := ∀ (g : ℕ) (B : Type) [TopologicalSpace B] (U : BranchedDomain B 1) (C : B → SaturatedFiltration ℂ g) (G : Finset ℕ),
@@ -244,7 +244,7 @@ def CoefficientEffectivityOfCuspGrowth : Prop := BoxEstimates → FieldArithmeti
 
 def CurveRigidityOfCuspGrowth : Prop := BoxEstimates → CuspCoefficientGrowthBudget → CurveRigidityOfNonpositiveWeight
 
-structure AuxiliaryParameterEstimates : Prop where
+structure DifferentialMetricSteps : Prop where
   formNormalization2 : FormNormalizationOfArithmetic
   dualInput2 : FiberTraceOfArithmetic
   weightCount : DifferentialRepresentationFromArithmetic
@@ -268,7 +268,7 @@ structure AuxiliaryParameterEstimates : Prop where
   excessLower : CoefficientEffectivityOfCuspGrowth
   excessUpper : CurveRigidityOfCuspGrowth
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (e : FieldArithmeticInputs) (x : L2ExtensionFromSlice) :
+theorem DifferentialMetricSteps.top (s : DifferentialMetricSteps) (l : BoxEstimates) (e : FieldArithmeticInputs) (x : L2ExtensionFromSlice) :
     WeightedCoefficientEffectivity ∧ CurveRigidityOfNonpositiveWeight := by
   have formNormalization2 := s.formNormalization2 e
   have dualInput2 := s.dualInput2 e

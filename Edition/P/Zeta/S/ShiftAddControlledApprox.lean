@@ -42,12 +42,12 @@ private theorem dist_partition_sums_le_entropy_error {sc : InfiniteDepthScaling}
     (hIndepXPrimeC : Indep X' c) (κ : Δ → ℤ) {X : SampleDomain → ZMod q} (hX : Uniform2 X) {τ₀ : ℝ} (hSmallTermBound : τ₀ + sc.τ ≤ 1 / 2)
     (hpr : prob (fun o => lift2 X o ≠ κ (c o) + lift2 X' o) ≤ τ₀) :
     dist (J.Y X ⊞₂ partitionValue w.A.toEquivariantModel c) (J'.Y X' ⊞₂ partitionValue w.A.toEquivariantModel c) ≤
-      50 * sc.e + 4 * conditionalEntropy_le_error_bound (τ₀ + sc.τ) sc.T := by
+      50 * sc.e + 4 * entropyScale (τ₀ + sc.τ) sc.T := by
   have hτ : 0 < sc.τ := sc.tauPos
   have hqPrimePos : (0 : ℝ) < q' := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q')
   have hDistEventually : sc.ω.ForMostGoodPrimes (1 / 2) fun P =>
       dist (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel c))
-        (w.A.restrictValue P (J'.Y X') ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel c)) ≤ 2 * sc.e + 4 * conditionalEntropy_le_error_bound (τ₀ + sc.τ) sc.T := by
+        (w.A.restrictValue P (J'.Y X') ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel c)) ≤ 2 * sc.e + 4 * entropyScale (τ₀ + sc.τ) sc.T := by
     have n₁ : sc.ω.ForMostGoodPrimes sc.e _ := J.names X hX
     have n₂ : sc.ω.ForMostGoodPrimes sc.e _ := J'.names X' hX'
     refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω n₁ n₂)
@@ -101,7 +101,7 @@ private theorem dist_partition_sums_le_entropy_error {sc : InfiniteDepthScaling}
           dist (w.cone2 P sc.n a E₀ ⊞₂ partitionValue (w.A.res P) c) (w.cone2 P sc.n a E ⊞₂ partitionValue (w.A.res P) c) +
           dist (w.cone2 P sc.n a E ⊞₂ partitionValue (w.A.res P) c) (w.A.restrictValue P (J'.Y X') ⊞₂ partitionValue (w.A.res P) c) :=
           dist_triangle4 _ _ _ _
-      _ ≤ (sc.e + 0) + (4 * conditionalEntropy_le_error_bound (τ₀ + sc.τ) sc.T + 0) + (sc.e + 0) := by
+      _ ≤ (sc.e + 0) + (4 * entropyScale (τ₀ + sc.τ) sc.T + 0) + (sc.e + 0) := by
           refine add_le_add (add_le_add ?_ ?_) ?_
           · refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
             rw [dist_self]; exact add_le_add d₁ le_rfl
@@ -110,7 +110,7 @@ private theorem dist_partition_sums_le_entropy_error {sc : InfiniteDepthScaling}
           · rw [hcone]
             refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
             rw [dist_self, dist_comm]; exact add_le_add d₂ le_rfl
-      _ = 2 * sc.e + 4 * conditionalEntropy_le_error_bound (τ₀ + sc.τ) sc.T := by ring
+      _ = 2 * sc.e + 4 * entropyScale (τ₀ + sc.τ) sc.T := by ring
   have hH : H c ≤ sc.G := by
     have h1 := entropy_le_log_card hc
     have h2 : Real.log (Fintype.card Δ) ≤ sc.T := by
@@ -199,7 +199,7 @@ private def piProdZModEquiv (Q₀ Q : σ → ℕ) : (∀ α, ZMod (Q₀ α) × Z
 private theorem upper_tail_le_div_of_nondegenerate {M m : ℕ} [NeZero M] (hmM : m ≤ M) {W : SampleDomain → ZMod M} (hW : Uniform2 W) :
     prob (fun o => M - m ≤ (W o).val) ≤ (m : ℝ) / M := by
   classical
-  have h := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.prob_mem_le_card_ratio hW (Finset.univ.filter fun c : ZMod M => M - m ≤ c.val)
+  have h := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.prob_mem_le_card_ratio hW (Finset.univ.filter fun c : ZMod M => M - m ≤ c.val)
   have hc : (Finset.univ.filter fun c : ZMod M => M - m ≤ c.val).card ≤ m := by
     have := Finset.card_le_card_of_injOn (s := Finset.univ.filter fun c : ZMod M => M - m ≤ c.val)
       (t := Finset.Ico (M - m) M) ZMod.val (fun c hc => by
@@ -217,7 +217,7 @@ theorem controlledApprox_modulus_change (_hT : isAdmissible2 sc) (hCardSigmaLe :
     (J : ∀ α, w.VanishingWeights sc (Q α) (a α)) :
     ControlledApprox (reweight 1 Prod.fst (comap2 _ (isBalancedMap_coord_add_val (Q₀ := Q₀) (Q := Q)) (StructuralData.stack fun α => (J₀ α).toRationalApproximantFamily.toStructuralData)))
       (reweight 1 Prod.fst (comap2 Prod.snd snd_isBalanced (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData)))
-      (Fintype.card σ * (50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T)) := by
+      (Fintype.card σ * (50 * sc.e + 4 * entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T)) := by
   intro Z hZ
   have one : ∀ x : w.A.M.F, (1 : ℝ≥0) • x = x := fun x => by simp
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
@@ -237,7 +237,7 @@ theorem controlledApprox_modulus_change (_hT : isAdmissible2 sc) (hCardSigmaLe :
   have hDistBound : ∀ α, dist ((J₀ α).Y (fun ω => (Z ω).1 α + ((((Z ω).2 α).val : ℕ) : ZMod (Q₀ α))) ⊞₂
         partitionValue w.A.toEquivariantModel (fun ω => (Z ω).1 α))
       ((J α).Y (fun ω => (Z ω).2 α) ⊞₂ partitionValue w.A.toEquivariantModel (fun ω => (Z ω).1 α)) ≤
-      50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T := fun α => by
+      50 * sc.e + 4 * entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T := fun α => by
     have hcard : (Fintype.card (ZMod (Q₀ α)) : ℝ) ≤ Real.exp sc.T := by
       rw [ZMod.card]
       have hQPos9 : (0 : ℝ) < Q₀ α := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
@@ -314,7 +314,7 @@ theorem controlledApprox_modulus_change (_hT : isAdmissible2 sc) (hCardSigmaLe :
   calc ∑ α ∈ Finset.univ, dist ((J₀ α).Y (fun ω => (Z ω).1 α + ((((Z ω).2 α).val : ℕ) : ZMod (Q₀ α))) ⊞₂
           partitionValue w.A.toEquivariantModel (fun ω => (Z ω).1 α))
         ((J α).Y (fun ω => (Z ω).2 α) ⊞₂ partitionValue w.A.toEquivariantModel (fun ω => (Z ω).1 α))
-      ≤ ∑ _α : σ, (50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T) :=
+      ≤ ∑ _α : σ, (50 * sc.e + 4 * entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T) :=
         Finset.sum_le_sum fun α _ => hDistBound α
     _ = _ := by simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 

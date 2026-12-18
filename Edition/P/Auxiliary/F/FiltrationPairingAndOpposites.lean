@@ -57,8 +57,8 @@ theorem IsOpposite.isCompl_step_iSup_gt {x x' : Filtration2 L} (h : IsOpposite x
     IsCompl (x.step a) (⨆ b ∈ Set.Ioi (-a), x'.step b) := FiltrationGeometry.isCompl_step_iSup_gt_neg h a
 theorem opposite_of_dense_isCompl {x x' : Filtration2 L} {D : Set ℝ} (hD : Dense D)
     (h : ∀ a ∈ D, IsCompl (x.step a) (x'.step (-a))) : IsOpposite x x' := FiltrationGeometry.opposite_of_dense_isCompl hD h
-theorem IsOpposite.comp {x x' : Filtration2 L} (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : FrobeniusData φ)
-    (hφ' : FrobeniusData fun a => -φ (-a)) :
+theorem IsOpposite.comp {x x' : Filtration2 L} (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ)
+    (hφ' : MonotoneWithLinearGrowth fun a => -φ (-a)) :
     IsOpposite (comp φ hφ x) (comp _ hφ' x') := FiltrationGeometry.isOpposite_comp_reflected h φ hφ hφ'
 theorem IsOpposite.inner_add_inner_nonpos {x x' : Filtration2 L} (h : IsOpposite x x') (z : Filtration2 L) : pairing2 z x + pairing2 z x' ≤ 0 :=
   inner_add_nonpos_of_box_eq_zero h z
@@ -75,8 +75,8 @@ theorem CancelsOnSteps.symm {x x' z : Filtration2 L} (h : CancelsOnSteps x x' z)
 theorem IsOpposite.compatible_elements_closed {x x' : Filtration2 L} (h : IsOpposite x x') : IsCellSplit x x' ⊥ ∧ IsCellSplit x x' ⊤ ∧
     SupClosed {S | IsCellSplit x x' S} ∧ InfClosed {S | IsCellSplit x x' S} ∧
     ValuedLattice.valClosure {S | IsCellSplit x x' S} ⊆ {S | IsCellSplit x x' S} := FiltrationGeometry.compatible_elements_closed h
-theorem IsOpposite.compatible_element_comp {x x' : Filtration2 L} (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : FrobeniusData φ)
-    (hφ' : FrobeniusData fun a => -φ (-a)) {S : L} (hS : IsCellSplit x x' S) :
+theorem IsOpposite.compatible_element_comp {x x' : Filtration2 L} (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ)
+    (hφ' : MonotoneWithLinearGrowth fun a => -φ (-a)) {S : L} (hS : IsCellSplit x x' S) :
     IsCellSplit (Filtration2.comp φ hφ x) (Filtration2.comp _ hφ' x') S :=
   FiltrationGeometry.compatible_element_comp h φ hφ hφ' hS
 section Shift

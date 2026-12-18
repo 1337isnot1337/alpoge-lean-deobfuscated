@@ -33,13 +33,13 @@ theorem FrameExistence2.frames (frameIntegrality : RationalFrameIntegrality) : F
     · rw [z, map_zero] at e
       exact zero_ne_one e
     · exact (O.valuation_le_one_iff _).1 (by rw [map_inv₀, e, inv_one])
-  obtain ⟨M, f, hFrame30, h⟩ := frameIntegrality K p m _ τ π (IntermediateField.fg_def.2 ⟨_, Set.finite_range x, top⟩)
+  obtain ⟨M, f, hfNeZero, h⟩ := frameIntegrality K p m _ τ π (IntermediateField.fg_def.2 ⟨_, Set.finite_range x, top⟩)
     ((Set.toFinite {l | aeval x (ψ l) ≠ 0}).image fun l => insert (aeval x (ψ l))⁻¹ (Set.range x)) (by
       rintro _ ⟨l, -, rfl⟩
       exact ⟨(Set.finite_range x).insert _, top_unique (top.ge.trans
         (IntermediateField.adjoin.mono _ _ _ (Set.subset_insert _ _)))⟩) hAlgIndep20 hPiNe11 fun O hOValid => by
       simpa only [hT O hOValid, Good] using fr O hOValid
-  exact ⟨M, f, hFrame30, fun O hOValid => by simpa only [hT O hOValid] using h O hOValid⟩
+  exact ⟨M, f, hfNeZero, fun O hOValid => by simpa only [hT O hOValid] using h O hOValid⟩
 
 theorem log_frame_bound_of_frames (frameIntegrality : RationalFrameIntegrality) (genericBound : GenericHeightBoundHolds) : FramedHeightBoundHolds := by
   intro K ι _ _ _ s p m x ψ τ π top hAlgIndep20 hPiNe11 fr

@@ -11,7 +11,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scale3 (logT tOfScale etaOfScale invLogPow residueRatio)
 
 namespace EnergyStep
 
@@ -57,18 +57,18 @@ private theorem translation_data_adapted {K : Type} [Field K] {M : FiniteRankMod
   ⟨fun e => by simpa using congrArg Prod.snd e, fun a => by
     have := hx a
     push_cast at this
-    simpa [translationData, LocalModels.Data2.ratio_scalar_descends, intMatrixCast, sub_eq_add_neg] using this⟩
+    simpa [translationData, LocalModels.Data2.formValue, intMatrixCast, sub_eq_add_neg] using this⟩
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n k : ℕ} {lam η : ℝ}
 
-private theorem fiber_zero_dist_le_sum (S : ImportedHeightTransferSite target3 n lam η) {v : Fin k → ℕ}
+private theorem fiber_zero_dist_le_sum (S : TowerTransport target3 n lam η) {v : Fin k → ℕ}
     (hWitness : Function.Injective fun a => ((v a : ℤ) : AlgebraicClosure (ZMod p))) (z : Fin k → target3.M.F)
     (R : Fin k → ℕ)
     (hz : ∀ a, LocalModels.IsIntegerStep (z a) (R a)) (h0 : ∀ a, ((v a : ℤ) : AlgebraicClosure (ZMod p)) ≠ 0)
     (y : Fin k → S.W.M.F) :
     dist ((translationData v hWitness z R hz).eval2 (((0 : ℤ) : AlgebraicClosure (ZMod p)),
         ((1 : ℤ) : AlgebraicClosure (ZMod p))))
-      (S.shiftIncrement (hDataZ p (fun a => (v a : ℤ)) y 0)) ≤ ∑ a, dist (z a) (S.shiftIncrement (y a)) := by
+      (S.pushforward (fiberInterpInt p (fun a => (v a : ℤ)) y 0)) ≤ ∑ a, dist (z a) (S.pushforward (y a)) := by
   set D := translationData v hWitness z R hz
   have hQ : D.IsAdapted (((0 : ℤ) : AlgebraicClosure (ZMod p)), ((1 : ℤ) : AlgebraicClosure (ZMod p))) :=
     translation_data_adapted v hWitness z R hz fun a => by simpa using h0 a
@@ -77,9 +77,9 @@ private theorem fiber_zero_dist_le_sum (S : ImportedHeightTransferSite target3 n
     ext i j
     fin_cases i <;> fin_cases j <;> simp [D, translationData, LocalModels.chartMatrix, intMatrixCast]
   have e : D.eval2 (((0 : ℤ) : AlgebraicClosure (ZMod p)), ((1 : ℤ) : AlgebraicClosure (ZMod p))) =
-      hDataZ p (fun a => (v a : ℤ)) D.z 0 := by
+      fiberInterpInt p (fun a => (v a : ℤ)) D.z 0 := by
     rw [eval_int_eq_generic_fiber p hWitness target3.mass D hg, ← D.supportFiltration_eval_of_adapted hQ, Int.cast_one]
-  rw [e, ImportedHeightTransferSite.shiftIncrement, ← eval_int_map p hWitness]
+  rw [e, TowerTransport.pushforward, ← eval_int_map p hWitness]
   exact dist_eval_int_le_sum p hWitness _ _ 0
 
 private def translationIntegralSupportData {A : ArithmeticModel} {k : ℕ} (E : LocalModels.Data2 A.M k) (v : Fin k → ℕ) (H : ℕ)
@@ -87,7 +87,7 @@ private def translationIntegralSupportData {A : ArithmeticModel} {k : ℕ} (E : 
     (hH : ∀ a, v a ≤ H)
     (h1 : 1 ≤ H) : ArithmeticModel.IntegralSupportData A k where
   toData2 := E
-  mappedLift a := !![1, -(v a : ℤ); 0, 1]
+  integralMatrices a := !![1, -(v a : ℤ); 0, 1]
   cast := hg
   one a := by simp [Matrix.det_fin_two]
   fin := hf
@@ -99,17 +99,17 @@ private def translationIntegralSupportData {A : ArithmeticModel} {k : ℕ} (E : 
 private theorem centered_fiber_rat_and_first_moment {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) {k R₀ : ℕ}
     (hk : 0 < k)
     (E : ArithmeticModel.IntegralSupportData A k) (incidentLineFiber : E.IsAdapted (intPairToRat (0, 1))) (hR : ∀ a, E.R a = R₀) {B L μ : ℝ}
-    (hD : ∀ a, d.D (E.z a) ≤ B) (hμ : ∀ a, (E.z a).mean2 = μ) (hAbsMuLeTwo : |μ| ≤ 2)
+    (hD : ∀ a, d.D (E.z a) ≤ B) (hμ : ∀ a, (E.z a).firstMoment = μ) (hAbsMuLeTwo : |μ| ≤ 2)
     (hL : C * ((k : ℝ) * R₀) ^ 2 * Real.log (2 * E.H * (k * R₀)) ≤ k * L) :
-    IsRat d ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))).center2 (R₀ + 2) (B + L) ∧
-      ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))).mean2 = μ := by
+    IsRat d ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))).centerByFirstMoment (R₀ + 2) (B + L) ∧
+      ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))).firstMoment = μ := by
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
   have ne : intPairToRat (0, 1) ≠ 0 := incidentLineFiber.1
-  have degree2 : (E.degree2 : ℝ) = k * R₀ := by
-    simp [LocalModels.Data2.degree2, hR]
+  have degree2 : (E.totalRadius : ℝ) = k * R₀ := by
+    simp [LocalModels.Data2.totalRadius, hR]
   have fib := E.supportFiltration_eval_of_adapted incidentLineFiber
-  have mean : ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))).mean2 = μ := by
-    rw [Filtration2.degree_smul, ← fib, LocalModels.Data2.supportFiltration_degree_eq_sum _ ne]
+  have mean : ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))).firstMoment = μ := by
+    rw [Filtration2.firstMoment_smul, ← fib, LocalModels.Data2.supportFiltration_degree_eq_sum _ ne]
     simp only [hμ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     push_cast
     field_simp
@@ -121,7 +121,7 @@ private theorem centered_fiber_rat_and_first_moment {A : ArithmeticModel} {d : D
     push_cast
     field_simp
   have fin := (ArithmeticModel.finite_basic_data_fiber E.toData2 E.fin (intPairToRat (0, 1))).smul (k : ℝ≥0)⁻¹
-  refine ⟨(IsRat.center2 hA fin range).mono (by rw [mean]; linarith) ?_, mean⟩
+  refine ⟨(IsRat.centerByFirstMoment hA fin range).mono (by rw [mean]; linarith) ?_, mean⟩
   have hHeightZeroOne : ht ((0 : ℤ), (1 : ℤ)) = 0 := by simp [ht]
   have h₁ := hA.evaluationDegree E (0, 1) (isCoprime_zero_left.2 isUnit_one) incidentLineFiber
   have hs : d.D ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))) = (k : ℝ)⁻¹ * d.D (E.eval2 (intPairToRat (0, 1))) := by
@@ -135,13 +135,13 @@ private theorem centered_fiber_rat_and_first_moment {A : ArithmeticModel} {d : D
 private theorem most_primes_separate_nodes {C₀ : ℕ} {J ε V : ℝ} {k : ℕ} {v : Fin k → ℕ} (hWitness : Function.Injective v)
     (hOneLeV4 : ∀ a, 1 ≤ v a) (hV : ∀ a, (v a : ℝ) ≤ V) (hLogBound28 : 2 * Real.log V ≤ ε * goodPrimeCount C₀ J)
     (hε : 0 ≤ ε) :
-    ForMostGoodPrimes ((k * k + k) * ε) fun p : PowerOfTwoConstraints C₀ J =>
+    ForMostGoodPrimes ((k * k + k) * ε) fun p : PrimeInDyadicInterval C₀ J =>
       (∀ a b, a ≠ b → ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) - v b) ∧ ∀ a,
           ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) := by
   have hTwiceLogAbsLe : ∀ m : ℤ, m ≠ 0 → |(m : ℝ)| ≤ V → 2 * Real.log |(m : ℝ)| ≤ ε * goodPrimeCount C₀ J :=
       fun m hm h =>
     le_trans (by gcongr) hLogBound28
-  have pair : ∀ a b : Fin k, ForMostGoodPrimes ε fun p : PowerOfTwoConstraints C₀ J => a ≠ b →
+  have pair : ∀ a b : Fin k, ForMostGoodPrimes ε fun p : PrimeInDyadicInterval C₀ J => a ≠ b →
       ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) - v b := fun a b => by
     by_cases hab : a = b
     · exact ForMostGoodPrimes.of_forall2 hε fun _ h => absurd hab h
@@ -154,7 +154,7 @@ private theorem most_primes_separate_nodes {C₀ : ℕ} {J ε V : ℝ} {k : ℕ}
     push_cast
     rw [abs_le]
     constructor <;> linarith
-  have one : ∀ a : Fin k, ForMostGoodPrimes ε fun p : PowerOfTwoConstraints C₀ J => ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) := fun a => by
+  have one : ∀ a : Fin k, ForMostGoodPrimes ε fun p : PrimeInDyadicInterval C₀ J => ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) := fun a => by
     have hm : (v a : ℤ) ≠ 0 := by have := hOneLeV4 a; omega
     refine ForMostGoodPrimes.not_dvd_of_log_bound hm (hTwiceLogAbsLe _ hm ?_)
     push_cast
@@ -279,24 +279,24 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
   classical
   have ok := hs.ok
   obtain ⟨-, -, -, -, -, -, hScaleBound, -⟩ := hScaleOk2 hs
-  have hEncodingLower : (10 : ℝ) ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans ok.1
+  have hEncodingLower : (10 : ℝ) ^ 6 ≤ tOfScale s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans ok.1
   have hExponentLower : 57 ≤ ArithmeticCore.Scale3.logT.al := by
     have := hs.exponent
     have := hs.order
     have := hs.accuracy
     nlinarith
-  have hTLeL : encoding_of_combined_input s ^ 57 ≤ s.lam := ok.pow_le_lam hExponentLower
+  have hTLeL : tOfScale s ^ 57 ≤ s.lam := ok.pow_le_lam hExponentLower
   have hLamPowLe : s.lam ^ 530 ≤ s.J := ok.lam_pow_le_J ArithmeticCore.Scale3.logT.be_lower_bound
-  have hLogJLe4 : Real.log s.J ≤ encoding_of_combined_input s := ok.2.2.2
-  have hC : 198 * C ≤ encoding_of_combined_input s :=
+  have hLogJLe4 : Real.log s.J ≤ tOfScale s := ok.2.2.2
+  have hC : 198 * C ≤ tOfScale s :=
     (ArithmeticCore.Scale3.le_T_of_le_mul (by linarith only [(inferInstance : ArithmeticCore.Scale3.Control C).le,
                                                 (ArithmeticCore.Scale3.logT.m).cast_nonneg (α := ℝ)])).trans ok.1
   have C0 : 0 ≤ C := hA.nonneg
-  have t1 : (1 : ℝ) ≤ encoding_of_combined_input s := le_trans (by norm_num) hEncodingLower
-  have hEncodingSixLeLam : encoding_of_combined_input s ^ 6 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hTLeL
-  have hEncodingLeLam : encoding_of_combined_input s ≤ s.lam := (le_self_pow₀ t1 (by norm_num)).trans hTLeL
-  have hEncodingSqLeLam : encoding_of_combined_input s ^ 2 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hEncodingSixLeLam
-  have t11 : 11 * encoding_of_combined_input s ≤ s.lam := by nlinarith only [hEncodingSqLeLam, hEncodingLower, t1]
+  have t1 : (1 : ℝ) ≤ tOfScale s := le_trans (by norm_num) hEncodingLower
+  have hEncodingSixLeLam : tOfScale s ^ 6 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hTLeL
+  have hEncodingLeLam : tOfScale s ≤ s.lam := (le_self_pow₀ t1 (by norm_num)).trans hTLeL
+  have hEncodingSqLeLam : tOfScale s ^ 2 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hEncodingSixLeLam
+  have t11 : 11 * tOfScale s ≤ s.lam := by nlinarith only [hEncodingSqLeLam, hEncodingLower, t1]
   have hSixLeLam : (10 : ℝ) ^ 6 ≤ s.lam := hEncodingLower.trans hEncodingLeLam
   have hLNonneg6 : 0 < s.lam := by linarith only [hSixLeLam]
   have l1 : (1 : ℝ) ≤ s.lam := by linarith only [hSixLeLam]
@@ -348,15 +348,15 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
     by_contra hab
     exact E.pairwise_first_rows_independent hab (by simp [hE2, intMatrixCast, h])
   have hOneLeKm : 1 ≤ k * m' := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero hK6.ne' m0.ne')
-  set Z := EnergyStep.translationIntegralSupportData E v (k * m') hE2 (fun a => by rw [hPairAux]; exact hCubeSignFinite.modularAction _)
+  set Z := EnergyStep.translationIntegralSupportData E v (k * m') hE2 (fun a => by rw [hPairAux]; exact hCubeSignFinite.actOn _)
       (fun a => (hWitness a).2) hOneLeKm with hZDef
   have incidentLineFiber : Z.IsAdapted (intPairToRat (0, 1)) := ⟨by simp [intPairToRat], fun a => by
     have := (hWitness a).1
-    simp [Z, EnergyStep.translationIntegralSupportData, LocalModels.Data2.ratio_scalar_descends, hE2, intMatrixCast, intPairToRat]
+    simp [Z, EnergyStep.translationIntegralSupportData, LocalModels.Data2.formValue, hE2, intMatrixCast, intPairToRat]
     omega⟩
-  have hLamEncodingSqLower : 2 ≤ s.lam * encoding_of_combined_input s ^ 2 :=
+  have hLamEncodingSqLower : 2 ≤ s.lam * tOfScale s ^ 2 :=
     le_trans (by linarith only [hSixLeLam]) (le_mul_of_one_le_right hLNonneg6.le (one_le_pow₀ t1))
-  have hRadiusUpper : (R₀ : ℝ) ≤ 3 * s.lam * encoding_of_combined_input s ^ 2 := by linarith only [hFloorRadiusLe, hR, hLamEncodingSqLower]
+  have hRadiusUpper : (R₀ : ℝ) ≤ 3 * s.lam * tOfScale s ^ 2 := by linarith only [hFloorRadiusLe, hR, hLamEncodingSqLower]
   have hH : (Z.H : ℝ) ≤ 9 * s.J ^ 10 := by
     show (((k * m' : ℕ)) : ℝ) ≤ _
     push_cast
@@ -365,30 +365,30 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
   have hEnergyAux := EnergyStep.log_le_eleven_mul (by positivity) hX hOneLeJ hLogJLe4
   have hL : C * ((k : ℝ) * R₀) ^ 2 * Real.log (2 * Z.H * (k * R₀)) ≤ k * s.lam ^ 4 :=
     EnergyStep.degree_cost_le_mul_fourth_pow C0 hC t1 hEncodingSixLeLam (Nat.cast_nonneg _) hku (Nat.cast_nonneg _) hRadiusUpper hEnergyAux
-  have hTotalRadiusEq : (Z.degree2 : ℝ) = k * R₀ := by simp [LocalModels.Data2.degree2, Z, EnergyStep.translationIntegralSupportData, hBounds]
+  have hTotalRadiusEq : (Z.totalRadius : ℝ) = k * R₀ := by simp [LocalModels.Data2.totalRadius, Z, EnergyStep.translationIntegralSupportData, hBounds]
   obtain ⟨meanWitness, mean'⟩ := EnergyStep.centered_fiber_rat_and_first_moment hA hK6 Z incidentLineFiber (fun a => hBounds a) (B := B) (L := s.lam ^ 4)
-      (μ := w.mean2)
-    (fun a => by show d.D (E.z a) ≤ B; rw [hPairAux]; exact (d.D_modularAction _ hCubeSignFinite).trans_le hChartRowWeight)
-    (fun a => by show (E.z a).mean2 = w.mean2; rw [hPairAux]; exact (smul_preserves_law_moment _ _).2)
+      (μ := w.firstMoment)
+    (fun a => by show d.D (E.z a) ≤ B; rw [hPairAux]; exact (d.D_actOn _ hCubeSignFinite).trans_le hChartRowWeight)
+    (fun a => by show (E.z a).firstMoment = w.firstMoment; rw [hPairAux]; exact (smul_preserves_law_moment _ _).2)
         (by linarith only [hwApprox]) hL
 
   set y := (k : ℝ≥0)⁻¹ • Z.eval2 (intPairToRat (0, 1)) with hy
-  have hTotalRadiusLe : (Z.degree2 : ℝ) ≤ s.lam ^ 5 := by
+  have hTotalRadiusLe : (Z.totalRadius : ℝ) ≤ s.lam ^ 5 := by
     rw [hTotalRadiusEq]
-    calc (k : ℝ) * R₀ ≤ (2 * s.lam) * (3 * s.lam * encoding_of_combined_input s ^ 2) :=
+    calc (k : ℝ) * R₀ ≤ (2 * s.lam) * (3 * s.lam * tOfScale s ^ 2) :=
           mul_le_mul hku hRadiusUpper (Nat.cast_nonneg _) (by positivity)
-      _ = 6 * s.lam ^ 2 * encoding_of_combined_input s ^ 2 := by ring
+      _ = 6 * s.lam ^ 2 * tOfScale s ^ 2 := by ring
       _ ≤ s.lam * s.lam ^ 2 * s.lam := by
           gcongr
           linarith only [hSixLeLam]
       _ = s.lam ^ 4 := by ring
       _ ≤ s.lam ^ 5 := pow_le_pow_right₀ l1 (by norm_num)
-  have hLogRadiusLe : Real.log (2 * Z.H * Z.degree2) ≤ s.lam ^ 5 := by
+  have hLogRadiusLe : Real.log (2 * Z.H * Z.totalRadius) ≤ s.lam ^ 5 := by
     rw [hTotalRadiusEq]
     exact hEnergyAux.trans (t11.trans (le_self_pow₀ l1 (by norm_num)))
   have hSumDLe : ∑ a, d.D (Z.z a) ≤ s.J ^ 4 := by
     have hle : ∀ a, d.D (Z.z a) ≤ B := fun a => by
-      show d.D (E.z a) ≤ B; rw [hPairAux]; exact (d.D_modularAction _ hCubeSignFinite).trans_le hChartRowWeight
+      show d.D (E.z a) ≤ B; rw [hPairAux]; exact (d.D_actOn _ hCubeSignFinite).trans_le hChartRowWeight
     have := Finset.sum_le_card_nsmul Finset.univ (fun a => d.D (Z.z a)) B fun a _ => hle a
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
     calc ∑ a, d.D (Z.z a) ≤ k * B := this
@@ -418,10 +418,10 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
     have := EnergyStep.combined_exception_rate_le hSixLeLam (Nat.cast_nonneg k) hku
     unfold Sc.invLambdaPow
     linarith only [this]
-  set Q : PowerOfTwoConstraints 10 s.J → Prop := fun p => ((∀ a b, a ≠ b → ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) - v b) ∧
+  set Q : PrimeInDyadicInterval 10 s.J → Prop := fun p => ((∀ a b, a ≠ b → ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) - v b) ∧
     ∀ a, ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ)) ∧ RationalPairAbove (T.low p) c I δ (uo p) with hQ
   set fibreAverage : ∀ p, (𝒮 p).W.M.F := fun p => if Q p then
-    (k : ℝ≥0)⁻¹ • hDataZ (p.1 : ℕ) (fun a => (v a : ℤ)) (fun a => g (v a) • uo p) 0 else 0 with hQCase
+    (k : ℝ≥0)⁻¹ • fiberInterpInt (p.1 : ℕ) (fun a => (v a : ℤ)) (fun a => g (v a) • uo p) 0 else 0 with hQCase
 
   obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : ℝ, Ψ = 𝔼 t : Fin (k * m'),
       dist (g ((t : ℕ) + 1) • w) ((k : ℝ≥0)⁻¹ • E.supportFiltration.eval2 ((((t : ℕ) + 1 : ℕ) : ℚ), 1)) ^ 2 :=
@@ -439,12 +439,12 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
     push_cast
     exact inv_le_one_of_one_le₀ (by exact_mod_cast hK6)
   have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hK6
-  have hPrimeDistCondition : ∀ p : PowerOfTwoConstraints 10 s.J, ((dist (A.restrictValue p.1 u) ((𝒮 p).shiftIncrement (uo p)) ≤ e ∧
+  have hPrimeDistCondition : ∀ p : PrimeInDyadicInterval 10 s.J, ((dist (A.reduceFiltration p.1 u) ((𝒮 p).pushforward (uo p)) ≤ e ∧
       RationalPairAbove (T.low p) c I δ (uo p)) ∧
       (∀ E' : LocalModels.Data2 (A.res p.1).M k, Z.IsReduction p.1 E' → ∀ x : ℤ × ℤ, E'.IsAdapted (x.1, x.2) →
-        dist (A.restrictValue p.1 (Z.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ s.invLambdaPow 5)) ∧
+        dist (A.reduceFiltration p.1 (Z.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ s.invLambdaPow 5)) ∧
       ((∀ a b, a ≠ b → ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) - v b) ∧ ∀ a, ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ)) →
-      Q p ∧ dist (A.restrictValue p.1 y.center2) ((𝒮 p).shiftIncrement (fibreAverage p)) ≤ e + 5 ∧
+      Q p ∧ dist (A.reduceFiltration p.1 y.centerByFirstMoment) ((𝒮 p).pushforward (fibreAverage p)) ≤ e + 5 ∧
         dist (g p.1 • uo p) (uo p) ≤ 3 * √Ψ + 2 * e + 5 := by
     rintro p ⟨⟨⟨hd, hab⟩, hf⟩, hnd⟩
     have hq : Q p := ⟨hnd, hab⟩
@@ -453,38 +453,38 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
       EnergyStep.cast_injective_of_not_dvd_sub (P : ℕ) hnd.1
     have h0 : ∀ a, ((v a : ℤ) : AlgebraicClosure (ZMod P)) ≠ 0 := fun a h =>
       hnd.2 a ((CharP.intCast_eq_zero_iff _ (P : ℕ) _).1 h)
-    set E' := EnergyStep.translationData (M := (A.res P).M) v hc (fun a => A.restrictValue P (E.z a)) E.R
+    set E' := EnergyStep.translationData (M := (A.res P).M) v hc (fun a => A.reduceFiltration P (E.z a)) E.R
       (fun a => ArithmeticModel.bounded_by_reduce _ (E.int a)) with hRenamed
     have hCompatible : Z.IsReduction P E' := ⟨fun _ => rfl, fun _ => rfl, rfl⟩
-    have hDistLeTwoAddE : dist (A.restrictValue P w) ((𝒮 p).shiftIncrement (uo p)) ≤ 2 + e :=
-      (dist_triangle _ (A.restrictValue P u) _).trans
+    have hDistLeTwoAddE : dist (A.reduceFiltration P w) ((𝒮 p).pushforward (uo p)) ≤ 2 + e :=
+      (dist_triangle _ (A.reduceFiltration P u) _).trans
           (add_le_add ((lipschitz_reduce P w u).trans (by linarith only [hwBound])) hd)
     have e0 : 0 ≤ e := dist_nonneg.trans hd
     refine ⟨hq, ?_, ?_⟩
-    · have e1 : dist (A.restrictValue P y.center2) (A.restrictValue P y) ≤ 2 := by
+    · have e1 : dist (A.reduceFiltration P y.centerByFirstMoment) (A.reduceFiltration P y) ≤ 2 := by
         refine (lipschitz_reduce P _ _).trans ?_
-        rw [show y.center2 = y.translate2 (-y.mean2) from rfl, Filtration2.dist_translate_self (mass_sub_eq_one A),
+        rw [show y.centerByFirstMoment = y.translate2 (-y.firstMoment) from rfl, Filtration2.dist_translate_self (mass_sub_eq_one A),
             abs_neg, mean']
         linarith only [hwApprox]
       have hEAtZero : E'.IsAdapted (((0 : ℤ) : AlgebraicClosure (ZMod P)),
           ((1 : ℤ) : AlgebraicClosure (ZMod P))) :=
         EnergyStep.translation_data_adapted _ _ _ _ _ fun a => by simpa using h0 a
       have f1 := hf E' hCompatible (0, 1) hEAtZero
-      have f2 := EnergyStep.fiber_zero_dist_le_sum (𝒮 p) hc (fun a => A.restrictValue P (E.z a)) E.R
+      have f2 := EnergyStep.fiber_zero_dist_le_sum (𝒮 p) hc (fun a => A.reduceFiltration P (E.z a)) E.R
         (fun a => ArithmeticModel.bounded_by_reduce _ (E.int a)) h0 (fun a => g (v a) • uo p)
-      have hSumDistLe : ∑ a, dist (A.restrictValue P (E.z a)) ((𝒮 p).shiftIncrement (g (v a) • uo p)) ≤ k * (2 + e) := by
+      have hSumDistLe : ∑ a, dist (A.reduceFiltration P (E.z a)) ((𝒮 p).pushforward (g (v a) • uo p)) ≤ k * (2 + e) := by
         have := Finset.sum_le_card_nsmul Finset.univ
-          (fun a => dist (A.restrictValue P (E.z a)) ((𝒮 p).shiftIncrement (g (v a) • uo p))) (2 + e) fun a _ => by
-          rw [hPairAux, reduce_smul_action, ImportedHeightTransferSite.pushforward_group_smul, _root_.dist_smul]
+          (fun a => dist (A.reduceFiltration P (E.z a)) ((𝒮 p).pushforward (g (v a) • uo p))) (2 + e) fun a _ => by
+          rw [hPairAux, reduce_smul_action, TowerTransport.pushforward_group_smul, _root_.dist_smul]
           exact hDistLeTwoAddE
         rwa [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
-      have e2 : dist (A.restrictValue P y) ((𝒮 p).shiftIncrement (fibreAverage p)) ≤ s.invLambdaPow 5 + (2 + e) := by
+      have e2 : dist (A.reduceFiltration P y) ((𝒮 p).pushforward (fibreAverage p)) ≤ s.invLambdaPow 5 + (2 + e) := by
         simp only [hQCase, hq, ↓reduceIte]
-        rw [ImportedHeightTransferSite.pushforward_smul, hy, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul]
+        rw [TowerTransport.pushforward_smul, hy, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul]
         have := (dist_triangle _ _ _).trans (add_le_add f1 (f2.trans hSumDistLe))
         rw [NNReal.coe_inv, NNReal.coe_natCast, inv_mul_le_iff₀ (by linarith only [hOneLeK])]
         linarith only [this, mul_nonneg (sub_nonneg.2 hOneLeK) hInvLamPowNonneg]
-      linarith only [dist_triangle (A.restrictValue P y.center2) (A.restrictValue P y) ((𝒮 p).shiftIncrement (fibreAverage p)), e1, e2, hInvLamPowLeHalf]
+      linarith only [dist_triangle (A.reduceFiltration P y.centerByFirstMoment) (A.reduceFiltration P y) ((𝒮 p).pushforward (fibreAverage p)), e1, e2, hInvLamPowLeHalf]
     · have hEightKLeP : 8 * k ≤ (P : ℕ) := by
         have : (8 * k : ℝ) ≤ (P : ℕ) := by
           calc (8 * k : ℝ) ≤ 8 * s.J := by linarith only [hku, hJ2]
@@ -498,11 +498,11 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
         have : (4 * (P : ℕ) : ℝ) ≤ k * m' := by linarith only [p.2.2, hKmLower]
         exact_mod_cast this
       have hξ : ∀ x : ℕ, (∀ a, (x : algClosureZMod P) ≠ ((v a : ℕ) : algClosureZMod P)) →
-          dist (A.restrictValue P ((k : ℝ≥0)⁻¹ • E.supportFiltration.eval2 ((x : ℚ), 1)))
+          dist (A.reduceFiltration P ((k : ℝ≥0)⁻¹ • E.supportFiltration.eval2 ((x : ℚ), 1)))
               ((k : ℝ≥0)⁻¹ • E'.supportFiltration.eval2 ((x : algClosureZMod P), 1)) ≤
             s.invLambdaPow 5 := fun x hx => by
         have hAdaptedX : E.IsAdapted ((x : ℚ), 1) := ⟨by simp, fun a h => hx a (by
-          rw [LocalModels.Data2.ratio_scalar_descends, hE2] at h
+          rw [LocalModels.Data2.formValue, hE2] at h
           simp [intMatrixCast] at h
           have : x = v a := by exact_mod_cast
                                  (sub_eq_zero.1 (by linarith only [h] : (x : ℚ) - v a = 0))
@@ -523,16 +523,16 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
         (fun a => ((v a : ℕ) : algClosureZMod P)) hξ
       have hTelescope := EnergyStep.expect_fin_congr_card hm1.symm
         (fun t : ℕ => dist (g (t + 1) • w) ((k : ℝ≥0)⁻¹ • E.supportFiltration.eval2 (((t + 1 : ℕ) : ℚ), 1)) ^ 2)
-      have hMoveBound : dist (g P • A.restrictValue P w) (A.restrictValue P w) ≤ 3 * √Ψ + 2 * s.invLambdaPow 5 := by
+      have hMoveBound : dist (g P • A.reduceFiltration P w) (A.reduceFiltration P w) ≤ 3 * √Ψ + 2 * s.invLambdaPow 5 := by
         rw [hΨ, ← hTelescope]
         exact mv
-      rw [← ImportedHeightTransferSite.dist_pushforward (𝒮 p), ImportedHeightTransferSite.pushforward_group_smul]
-      have t1 : dist (g P • (𝒮 p).shiftIncrement (uo p)) (g P • A.restrictValue P w) ≤ 2 + e := by
+      rw [← TowerTransport.dist_pushforward (𝒮 p), TowerTransport.pushforward_group_smul]
+      have t1 : dist (g P • (𝒮 p).pushforward (uo p)) (g P • A.reduceFiltration P w) ≤ 2 + e := by
         rw [_root_.dist_smul, dist_comm]
         exact hDistLeTwoAddE
-      linarith only [dist_triangle4 (g P • (𝒮 p).shiftIncrement (uo p)) (g P • A.restrictValue P w) (A.restrictValue P w)
-          ((𝒮 p).shiftIncrement (uo p)),
-        dist_comm (A.restrictValue P w) ((𝒮 p).shiftIncrement (uo p)), t1, hMoveBound, hDistLeTwoAddE, hInvLamPowLeHalf]
+      linarith only [dist_triangle4 (g P • (𝒮 p).pushforward (uo p)) (g P • A.reduceFiltration P w) (A.reduceFiltration P w)
+          ((𝒮 p).pushforward (uo p)),
+        dist_comm (A.reduceFiltration P w) ((𝒮 p).pushforward (uo p)), t1, hMoveBound, hDistLeTwoAddE, hInvLamPowLeHalf]
   set I' := insert (c.name n) I with hI'
   have sub : I ⊆ I' := Finset.subset_insert _ _
   have : ∀ j, NeZero (size n s j) := fun j => ⟨by simp [size, Sc.budget]⟩
@@ -558,13 +558,13 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
     have hinj : Function.Injective fun a => ((v a : ℕ) : ZMod (p.1 : ℕ)) := fun a b h =>
       EnergyStep.cast_injective_of_not_dvd_sub (K := ZMod (p.1 : ℕ)) (p.1 : ℕ) hq.1.1 (by simpa using h)
     exact hBoxAverage (T.low p) c i v num.1 num.2.1 hSizeDecay hSizeGeTwo le_rfl hmem
-      ((st.fix p).mono (SupportedStabilizerProjections.pair_index_mutual_dependence sub))
-      (fun E hE hind => hq.2 E hE (hind.mono (fun _ _ h => h) (SupportedStabilizerProjections.pair_index_mutual_dependence sub))) h3 hlk
+      ((st.fix p).mono (SupportedStabilizerProjections.restrict_determinedBy_of_subset sub))
+      (fun E hE hind => hq.2 E hE (hind.mono (fun _ _ h => h) (SupportedStabilizerProjections.restrict_determinedBy_of_subset sub))) h3 hlk
           hVLePow hinj
-  have hnorm : norm2 y.center2 ^ 2 ≤ norm2 u ^ 2 - Ψ + 23 * s.lam * encoding_of_combined_input s ^ 2 := by
-    have hy0 : norm2 y.center2 ^ 2 ≤ norm2 y ^ 2 := by
-      rw [Filtration2.normOf_truncation_sq (mass_sub_eq_one A)]
-      linarith only [sq_nonneg y.mean2]
+  have hnorm : norm2 y.centerByFirstMoment ^ 2 ≤ norm2 u ^ 2 - Ψ + 23 * s.lam * tOfScale s ^ 2 := by
+    have hy0 : norm2 y.centerByFirstMoment ^ 2 ≤ norm2 y ^ 2 := by
+      rw [Filtration2.normOf_centerByFirstMoment_sq (mass_sub_eq_one A)]
+      linarith only [sq_nonneg y.firstMoment]
     have hDiscrZeroOne : intPairToRat (0, 1) = ((0 : ℚ), (1 : ℚ)) := by simp [intPairToRat]
     have hYEq : y = (k : ℝ≥0)⁻¹ • E.supportFiltration.eval2 (0, 1) := by
       rw [hy, hDiscrZeroOne, E.supportFiltration_eval_of_adapted (hDiscrZeroOne ▸ incidentLineFiber)]
@@ -575,7 +575,7 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
     rw [← hYEq] at hPsiUpper
     exact EnergyStep.norm_sq_le_sub_energy_add_error (normOf_nonneg u) (normOf_nonneg w) hr hu hLamLeK hSixLeLam
         (by linarith only [hEncodingLower]) hPsiUpper hy0
-  refine ⟨Ψ, y.center2, fibreAverage, ⟨meanWitness.mono (by linarith only [hFloorRadiusLe]) le_rfl, fun j hj =>
+  refine ⟨Ψ, y.centerByFirstMoment, fibreAverage, ⟨meanWitness.mono (by linarith only [hFloorRadiusLe]) le_rfl, fun j hj =>
       Finset.mem_insert_of_mem (st.mem j hj),
     fun p => ?_, good.mono hε fun p hp => ⟨(hPrimeDistCondition p hp).2.1, (hWitnessSpec p (hPrimeDistCondition p hp).1).2⟩⟩, hnorm,
     good.mono hε fun p hp => (hPrimeDistCondition p hp).2.2⟩

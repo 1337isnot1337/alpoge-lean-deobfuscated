@@ -199,7 +199,7 @@ theorem base_pair_reduction : BasePairReduction := by
     linarith [hqLe3 w, hP₁ w, hMPos w]
   have hCoordEq : ∀ j : Fin 3, joinedRays j (u * (q₁ - 2 * p₁)) (u * q₁) =
       ![u * q₁, u * (2 * p₁), u * (2 * (q₁ - p₁))] j := by
-    intro j; fin_cases j <;> simp [joinedRays, exists_root_of_pow_eq] <;> ring
+    intro j; fin_cases j <;> simp [joinedRays, periodSlopes] <;> ring
   refine ⟨u * (q₁ - 2 * p₁), u * q₁, ⟨⟨?_, ?_⟩, ⟨dvd_mul_of_dvd_left huSpec _, dvd_mul_of_dvd_left huSpec _, hΔ, ?_⟩,
     ⟨log_house_le_of_infinite_place_le_exp2 hThetaNonneg fun w => hSmallBound w _ (hba w), ?_⟩, ?_⟩, ?_⟩
   · have e1 : ((u * q₁ - u * (q₁ - 2 * p₁) : 𝓞 F) : F) = 2 * ((u : F) * p₁) := by rw [← hTwoCast]; norm_cast; ring

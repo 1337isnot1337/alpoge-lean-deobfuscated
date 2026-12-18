@@ -65,7 +65,7 @@ theorem low (a : T) (n : ¬ IsOfFinAddOrder a) : 1 ≤ B ^ 3 * q a := by
     _ = B ^ 3 * q a := by ring
     _ ≤ 1 := (not_le.1 l).le
 
-theorem left_independent_input_proof (hp : ∀ a b, q (a + b) + q (a - b) = 2 * q a + 2 * q b) (ht : ∀ a b, IsOfFinAddOrder b → q (a + b) = q a) (r t : ℕ) (Γ : AddSubgroup T)
+theorem encard_subgroup_sublevel_le_of_rank_le (hp : ∀ a b, q (a + b) + q (a - b) = 2 * q a + 2 * q b) (ht : ∀ a b, IsOfFinAddOrder b → q (a + b) = q a) (r t : ℕ) (Γ : AddSubgroup T)
     (h : Module.rank ℤ Γ ≤ r) : {a ∈ Γ | q a ≤ t}.encard ≤ (B * ((4 * B ^ 3 * t).sqrt + 1) ^ r : ℕ) := fin fun s hs => by
   classical
   have sq : ((4 * B ^ 3 * t : ℕ) : ℝ) < ((((4 * B ^ 3 * t).sqrt + 1) ^ 2 : ℕ) : ℝ) := Nat.cast_lt.2 (Nat.lt_succ_sqrt' _)

@@ -69,7 +69,7 @@ theorem series_bound : HarmonicTermRecurrenceAndBounds := by
       change graphNorm h.D h.D' β ≤ _
       simp [graphNorm, hDBeta, hDPrimeBeta]
     | succ k ih =>
-      have g := h.importedHeightGapProof (h.term A (k + 1) β)
+      have g := h.remainderBound (h.term A (k + 1) β)
       have b := N.bound (h.term A k β)
       have m := mul_le_mul_of_nonneg_left ih N.nonneg
       rw [r1, r2, hHTerm, sub_zero, norm_neg, norm_zero] at g

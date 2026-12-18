@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that morphisms of schemes over a field are determined by geometric points, and that
-maps of proper geometrically integral group schemes multiplicative on points are
-homomorphisms.
+Maps from a reduced scheme locally of finite type over a field to a separated
+target agree if they coincide on geometric points. Apply this to prove that a
+map of group schemes preserving multiplication on points is a homomorphism.
 -/
 
 import Mathlib

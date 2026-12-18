@@ -33,7 +33,7 @@ theorem exists_SL_of_jComplex_eq (hJFiber : JFiberIsOrbit) {w z : ℂ} (hw : w �
   rw [← changeCoordinates_eq_smul] at h2
   exact h2
 
-theorem normalize_with_positions (hJFiber : JFiberIsOrbit) {n : ℕ} (V : AlgebraicCurveData n) (i : Fin n) (hi : i ∈ V.S) (A B : analyticGerms)
+theorem exists_upperHalfPlaneParametrization_cover_of_isGenericPair (hJFiber : JFiberIsOrbit) {n : ℕ} (V : AlgebraicCurveData n) (i : Fin n) (hi : i ∈ V.S) (A B : analyticGerms)
     (hGenericPair : IsGenericPair A B) :
     ∃ (M : ℕ+) (minShift : ℝ), 0 ≤ minShift ∧ ∀ heightShift : ℝ, minShift ≤ heightShift →
       ∀ (baseExponent : ℕ) (baseChart : ℂ → ℂ), DifferentiableOn ℂ baseChart (ball 0 1) →

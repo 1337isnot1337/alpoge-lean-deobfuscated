@@ -68,7 +68,7 @@ theorem value_group_and_residue_action {O : ValuationSubring Ω} {J : Ideal (Pol
 end FieldTower
 open FieldTower in
 theorem inertia_lifts_agree_of_inputs : GeometricHypotheses → centeredValuationExists → derivationsPreserveValuation → uniqueValuationGeneralType → inertiaAutomorphismTrivial → inertiaLiftsAgree := by
-  intro o ga hClosedSmul ua tt N n d K Ω R _ _ _ _ _ _ _ _ T I I' x x' O σ α β hGood21 hBoundBeta f f' hT u i h k
+  intro o ga hDerivVal ua tt N n d K Ω R _ _ _ _ _ _ _ _ T I I' x x' O σ α β hGood21 hBoundBeta f f' hT u i h k
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap K Ω).injective
   obtain ⟨J, z, l, m, hComapGood, hzSpec, one, fx, t, hz⟩ := exists_twisted_model_point o.move o.hEquationTransfer o.additionLawsExistIff hGood21 (O := O.comap (algebraMap K Ω)) hT f (α := α)
     (fun c => (h _).1.trans (congrArg _ (σ.commutes c))) fun a b => (k a b).1
@@ -77,17 +77,17 @@ theorem inertia_lifts_agree_of_inputs : GeometricHypotheses → centeredValuatio
   obtain ⟨a1, a2, a3⟩ := exists_reduction_over_field (L := Ω) (Ω := Ω) (j := RingHom.id R) o.sat o.field o.closure o.additionLawsExistIff (fun _ => rfl) O m hComapGood one t hz
   obtain ⟨hScaledLe, hTagCapacity, hFirstCardLe⟩ := exists_reduction_over_field (L := Ω) (Ω := Ω) (j := RingHom.id R) o.sat o.field o.closure o.additionLawsExistIff (fun _ => rfl) O m' hJSpec one' t' hz'
   rw [show O.comap (algebraMap Ω Ω) = O from ValuationSubring.ext _ _ fun _ => Iff.rfl] at a2 hTagCapacity
-  obtain ⟨jetMatrix, hJetSpec⟩ := ValuationExtension7.trdeg_and_generalType_baseChange o.gen o.field (reduction_frame_consequence o.toDirectionsIncluded o.toUniformBoundInputs o.patchData) (integral_input_of_directions o.toDirectionsIncluded o.toUniformBoundInputs) o.areaExport m hzSpec
+  obtain ⟨hTrdeg, hGeneralType⟩ := ValuationExtension7.trdeg_and_generalType_baseChange o.gen o.field (reduction_frame_consequence o.toDirectionsIncluded o.toUniformBoundInputs o.patchData) (integral_input_of_directions o.toDirectionsIncluded o.toUniformBoundInputs) o.areaExport m hzSpec
     (Function.ne_iff.2 ⟨l, one.trans_ne one_ne_zero⟩) a3
-  obtain ⟨w, hw⟩ := exists_fin_transcendenceBasis2 jetMatrix
+  obtain ⟨w, hw⟩ := exists_fin_transcendenceBasis2 hTrdeg
   obtain ⟨D, hD⟩ := (o.left_supplement_of_base Ω R (Homogenize3.fg_of_adjoin_ratios a3.2) (Fin n) w hw).1.exists
   obtain ⟨V, g⟩ := ga N n d 0 0 Ω O _ a1 a2 R z a3
   obtain ⟨V', g'⟩ := ga N n d 0 0 Ω O _ hScaledLe hTagCapacity R z' hFirstCardLe
   obtain ⟨v, iA⟩ := value_group_and_residue_action g one i fx fun c => (h c).1
   obtain ⟨v', hvSpec⟩ := value_group_and_residue_action g' one' i fx' fun c => (h c).2
-  obtain rfl : V = V' := ua n Ω R O (fun b => cond b V V') w D hD hJetSpec fun b => by
+  obtain rfl : V = V' := ua n Ω R O (fun b => cond b V V') w D hD hGeneralType fun b => by
     cases b
-    exacts [⟨g'.1, hClosedSmul N n d 0 0 Ω O _ hScaledLe hTagCapacity R z' V' w D hFirstCardLe g' hD, v'⟩, ⟨g.1, hClosedSmul N n d 0 0 Ω O _ a1 a2 R z V w D a3 g hD, v⟩]
+    exacts [⟨g'.1, hDerivVal N n d 0 0 Ω O _ hScaledLe hTagCapacity R z' V' w D hFirstCardLe g' hD, v'⟩, ⟨g.1, hDerivVal N n d 0 0 Ω O _ a1 a2 R z V w D a3 g hD, v⟩]
   obtain ⟨u0, -, hu0Eq⟩ := (valuation_eq_one_iff8 O).1 u
   have e := tt Ω R V (AlgEquiv.ofRingEquiv (f := β.trans α.symm) fun c => α.symm_apply_eq.2 ((h c).2.trans (h c).1.symm)) _ v (valuation_trans_symm_sub_lt_one iA hvSpec) pow_card_eq_one' (by
     rw [← map_natCast (algebraMap Ω R)]

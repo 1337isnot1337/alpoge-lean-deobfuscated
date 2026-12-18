@@ -1,6 +1,17 @@
 /- Reading edition
-Bounds heights of polynomial evaluations uniformly over number fields and shows how
-clearing denominators preserves ideal vanishing and yields bounded polynomial relations.
+Bounds heights of polynomial evaluations uniformly over number fields, proves basic
+ht inequalities and a scaling identity for evaluations, and shows how clearing
+denominators preserves ideal vanishing and yields bounded polynomial relations. It also
+proves a gridCofactorSum identity and the integer log height formula for positive
+naturals.
+Warning: independent_section_bound proves preservation of VanishesOnIdeal, not a
+bound. sections_of_period_bounds proves the gridCofactorSum identity, with no sections
+or period bounds. eval_homogeneous_scale assumes only totalDegree at most D, not
+homogeneity. additionLawsExistIff is a HouseBoundsStatement, not an iff about addition
+laws. HasBoundedProjectiveCoords is a real height bound constant. hRatioNonneg13 and
+hqPos3 are nonnegativity of bound constants, with no ratio and no strict positivity.
+hHNonneg is H nonzero. hIndexWeightEq is used both for a.degree at most D and for
+a.degree equal to kappa.
 -/
 
 module
@@ -221,10 +232,10 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
       rw [hIndexWeightEq b hb] at h2
       omega
     | some l => rw [← Finsupp.some_apply, hab, Finsupp.some_apply]
-  set H' : MvPolynomial σ F := ∑ a ∈ H.support, monomial a.some (algebraMap (𝓞 F) F (H.coeff a)) with hOneLeH3
+  set H' : MvPolynomial σ F := ∑ a ∈ H.support, monomial a.some (algebraMap (𝓞 F) F (H.coeff a)) with hHPrimeDef
   have hcoeff : ∀ b, H'.coeff b = 0 ∨ ∃ a ∈ H.support, H'.coeff b = algebraMap (𝓞 F) F (H.coeff a) := by
     intro b
-    rw [hOneLeH3, coeff_sum]
+    rw [hHPrimeDef, coeff_sum]
     by_cases hb : ∃ a ∈ H.support, a.some = b
     · obtain ⟨a0, ha0, hab⟩ := hb
       refine Or.inr ⟨a0, ha0, ?_⟩
@@ -240,7 +251,7 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
   refine ⟨H', ?_, ?_, ?_, ?_⟩
   · intro h0
     have hc : H'.coeff a0.some = (0 : MvPolynomial σ F).coeff a0.some := by rw [h0]
-    rw [hOneLeH3, coeff_sum, Finset.sum_eq_single_of_mem a0 ha0 fun a ha hNonzero => ?_, coeff_monomial, ite_eq_left rfl] at hc
+    rw [hHPrimeDef, coeff_sum, Finset.sum_eq_single_of_mem a0 ha0 fun a ha hNonzero => ?_, coeff_monomial, ite_eq_left rfl] at hc
     · exact (mem_support_iff.mp ha0) (IsFractionRing.injective (𝓞 F) F (by rw [hc]; simp))
     · rw [coeff_monomial, ite_eq_right fun h => hNonzero (hinj a ha a0 ha0 h)]
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun a ha => (totalDegree_monomial_le _ _).trans ?_)
@@ -252,7 +263,7 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
     · rw [h, HeightEstimates2.ht_zero]; exact hr
     · rw [h]; exact (((additionLawsExistIff F).2 (H.coeff a) 0).2.2.2.2.2.1).trans (hHEstimate a)
   · have key : algebraMap (𝓞 F) F (eval P H) = algebraMap (𝓞 F) F N ^ κ * eval t H' := by
-      rw [eval_eq', map_sum, hOneLeH3, map_sum, Finset.mul_sum]
+      rw [eval_eq', map_sum, hHPrimeDef, map_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun a ha => ?_
       rw [eval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), map_mul, map_prod, Fintype.prod_option]
       simp only [map_pow, hP0, hPs, hy, Finsupp.some_apply, mul_pow, Finset.prod_mul_distrib,

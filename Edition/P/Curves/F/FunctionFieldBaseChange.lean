@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that extending constants of a curve function field along an algebraic extension
-gives a pushout, preserves transcendental parameters and their degrees, and keeps
-constants algebraically closed.
+For an algebraic extension of constants, assumes the tensor product is a domain and the
+two fields generate the target. Proves the pushout property, relative algebraic closedness
+of the new constants and preservation of degrees over a transcendental parameter.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

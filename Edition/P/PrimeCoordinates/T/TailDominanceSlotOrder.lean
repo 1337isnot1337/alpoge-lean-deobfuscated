@@ -1,7 +1,7 @@
 /- Reading edition
-Introduces coordinate tails of weight arrays and a tagged shear relation on level
-functions, proving tail-dominance induction and deducing order relations between weighted
-generator sums and the scaled top element.
+Defines tail sums and κ-shear absorption on LevelFunction, proving tail-dominance
+induction. For dense W and SeparatedWindows, lifts shifted tail dominance (i < 2) to
+weightedGeneratorSum and bounds it in Le by ϱ • partitionValue if ∑ j, a (l, j) ≤ ϱ.
 -/
 
 module
@@ -15,23 +15,23 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.DigitCombination
 open MetricCone
 
-section AdmissiblePathPair
+section TailDominance
 variable {ι : Type} {n : ℕ}
-def aggregate (A : ι × Fin n → ℝ≥0) (l : ι) (m : ℕ) : ℝ≥0 := ∑ j : Fin n, if m ≤ (j : ℕ) then A (l, j) else 0
+def coordinateTail (A : ι × Fin n → ℝ≥0) (l : ι) (m : ℕ) : ℝ≥0 := ∑ j : Fin n, if m ≤ (j : ℕ) then A (l, j) else 0
 
-theorem coordinate_tail_add (A B : ι × Fin n → ℝ≥0) (l : ι) (m : ℕ) : aggregate (A + B) l m = aggregate A l m + aggregate B l m := by
-  simp only [aggregate, ← Finset.sum_add_distrib, Pi.add_apply]
+theorem coordinate_tail_add (A B : ι × Fin n → ℝ≥0) (l : ι) (m : ℕ) : coordinateTail (A + B) l m = coordinateTail A l m + coordinateTail B l m := by
+  simp only [coordinateTail, ← Finset.sum_add_distrib, Pi.add_apply]
   exact Finset.sum_congr rfl fun j _ => by split_ifs <;> simp
-theorem le_coordinateTail (A : ι × Fin n → ℝ≥0) (l : ι) {m : ℕ} {j : Fin n} (h : m ≤ j) : A (l, j) ≤ aggregate A l m :=
+theorem le_coordinateTail (A : ι × Fin n → ℝ≥0) (l : ι) {m : ℕ} {j : Fin n} (h : m ≤ j) : A (l, j) ≤ coordinateTail A l m :=
   (ite_eq_left h).ge.trans (Finset.single_le_sum (f := fun j : Fin n => if m ≤ (j : ℕ) then A (l, j) else 0)
     (fun _ _ => zero_le) (Finset.mem_univ j))
 theorem coordinateTail_eq_zero {A : ι × Fin n → ℝ≥0} {l : ι} {m : ℕ} (h : ∀ j : Fin n, m ≤ j → A (l, j) = 0) :
-    aggregate A l m = 0 := Finset.sum_eq_zero fun j _ => ite_eq_right_iff.2 (h j)
+    coordinateTail A l m = 0 := Finset.sum_eq_zero fun j _ => ite_eq_right_iff.2 (h j)
 
 variable [DecidableEq ι]
 theorem coordinateTail_single (l₀ : ι) (j₀ : Fin n) (t : ℝ≥0) (l : ι) (m : ℕ) :
-    aggregate (Pi.single (l₀, j₀) t) l m = if l = l₀ ∧ m ≤ j₀ then t else 0 := by
-  rw [aggregate, Finset.sum_eq_single j₀ (fun j _ e => by simp [e]) (by simp)]
+    coordinateTail (Pi.single (l₀, j₀) t) l m = if l = l₀ ∧ m ≤ j₀ then t else 0 := by
+  rw [coordinateTail, Finset.sum_eq_single j₀ (fun j _ e => by simp [e]) (by simp)]
   by_cases e : l = l₀ <;> simp [e]
 
 private theorem exists_split_off_single {κ : Type} [DecidableEq κ] (A : κ → ℝ≥0) (q : κ) {t : ℝ≥0} (h : t ≤ A q) :
@@ -58,7 +58,7 @@ theorem tail_dominance_induction (i : ℕ) {P : (ι × Fin n → ℝ≥0) → (�
     (add : ∀ A B A' B', P A B → P A' B' → P (A + A') (B + B')) (zero : ∀ B, P 0 B)
     (low : ∀ l (j : Fin n) t, (j : ℕ) < i → P (Pi.single (l, j) t) 0)
     (pair : ∀ l (j j' : Fin n) t, (j : ℕ) ≤ j' + i → P (Pi.single (l, j) t) (Pi.single (l, j') t))
-    {A B : ι × Fin n → ℝ≥0} (h : ∀ l m, aggregate A l (m + i) ≤ aggregate B l m) : P A B := by
+    {A B : ι × Fin n → ℝ≥0} (h : ∀ l m, coordinateTail A l (m + i) ≤ coordinateTail B l m) : P A B := by
   induction hs : size A + size B using Nat.strong_induction_on generalizing A B with
   | _ N ih =>
   rcases (Finset.univ.filter fun q => A q ≠ 0).eq_empty_or_nonempty with e | ne
@@ -96,25 +96,25 @@ theorem tail_dominance_induction (i : ℕ) {P : (ι × Fin n → ℝ≥0) → (�
     rw [a₂ _ fun e => hk'.ne' (congrArg Prod.snd e)]
     by_contra hA
     exact (max (l', k) (by simpa using hA)).not_gt hk'
-end AdmissiblePathPair
+end TailDominance
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
 
-def TaggedSlotIndex (κ : ZMod (p ^ n)) (x y : LevelFunction W n) : Prop :=
+def ShearInvariant (κ : ZMod (p ^ n)) (x y : LevelFunction W n) : Prop :=
   ∀ E E', Uniform2 (pair2 E E') → x (fun ω => E ω + κ * E' ω) ⊞₂ y E' = x E ⊞₂ y E'
 
 theorem nondegenerate_update_unimodular {E E' : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 (pair2 E E')) (β : (ZMod (p ^ n))ˣ) (κ : ZMod (p ^ n)) :
     Uniform2 (pair2 (fun ω => β * E ω + κ * E' ω) E') := by
-  obtain ⟨h, h', ind⟩ := nondegenerate_pair_iff.1 hE
-  have := ind.shearMatrix h fun y => β.mulLeft.trans (Equiv.addRight (κ * y))
-  exact nondegenerate_pair_iff.2 ⟨this.1, h', this.2⟩
+  obtain ⟨h, h', ind⟩ := uniform_pair_iff.1 hE
+  have := ind.uniform_and_indep_fiberwise_equiv h fun y => β.mulLeft.trans (Equiv.addRight (κ * y))
+  exact uniform_pair_iff.2 ⟨this.1, h', this.2⟩
 theorem nondegenerate_shear2 {E E' : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 (pair2 E E')) (κ : ZMod (p ^ n)) :
     Uniform2 (pair2 (fun ω => E ω + κ * E' ω) E') := by simpa using nondegenerate_update_unimodular hE 1 κ
 
-theorem TaggedSlotIndex.smul {κ : ZMod (p ^ n)} {x y : LevelFunction W n} (h : TaggedSlotIndex κ x y) (t : ℝ≥0) :
-    TaggedSlotIndex κ (fun E => t • x E) fun E => t • y E := fun E E' hE => by rw [← smul_box, h E E' hE, smul_box]
-theorem TaggedSlotIndex.mul {κ : ZMod (p ^ n)} {x y : LevelFunction W n} (h : TaggedSlotIndex κ x y) (χ : ZMod (p ^ n)) : TaggedSlotIndex (κ * χ) x y := by
-  have nat : ∀ m : ℕ, TaggedSlotIndex (κ * (m : ZMod (p ^ n))) x y := fun m => by
+theorem ShearInvariant.smul {κ : ZMod (p ^ n)} {x y : LevelFunction W n} (h : ShearInvariant κ x y) (t : ℝ≥0) :
+    ShearInvariant κ (fun E => t • x E) fun E => t • y E := fun E E' hE => by rw [← smul_box, h E E' hE, smul_box]
+theorem ShearInvariant.mul {κ : ZMod (p ^ n)} {x y : LevelFunction W n} (h : ShearInvariant κ x y) (χ : ZMod (p ^ n)) : ShearInvariant (κ * χ) x y := by
+  have nat : ∀ m : ℕ, ShearInvariant (κ * (m : ZMod (p ^ n))) x y := fun m => by
     induction m with
     | zero => exact fun E E' _ => by simp
     | succ m ih =>
@@ -122,19 +122,19 @@ theorem TaggedSlotIndex.mul {κ : ZMod (p ^ n)} {x y : LevelFunction W n} (h : T
       rw [← ih E E' hE, ← h _ E' (nondegenerate_shear2 hE (κ * m))]
       simp only [Nat.cast_succ, mul_add, mul_one, add_mul, add_assoc]
   exact ZMod.natCast_zmod_val χ ▸ nat χ.val
-theorem TaggedSlotIndex.congr {κ : ZMod (p ^ n)} {x y x' y' : LevelFunction W n} (h : TaggedSlotIndex κ x y) (hx : ∀ E, Uniform2 E → x' E = x E)
-    (hy : ∀ E, Uniform2 E → y' E = y E) : TaggedSlotIndex κ x' y' := fun E E' hE => by
-  rw [hx _ (nondegenerate_pair_iff.1 (nondegenerate_shear2 hE κ)).1, hx _ (nondegenerate_pair_iff.1 hE).1, hy _ (nondegenerate_pair_iff.1 hE).2.1,
+theorem ShearInvariant.congr {κ : ZMod (p ^ n)} {x y x' y' : LevelFunction W n} (h : ShearInvariant κ x y) (hx : ∀ E, Uniform2 E → x' E = x E)
+    (hy : ∀ E, Uniform2 E → y' E = y E) : ShearInvariant κ x' y' := fun E E' hE => by
+  rw [hx _ (uniform_pair_iff.1 (nondegenerate_shear2 hE κ)).1, hx _ (uniform_pair_iff.1 hE).1, hy _ (uniform_pair_iff.1 hE).2.1,
     h E E' hE]
-theorem taggedSlot_one_iff_le {x y : LevelFunction W n} : TaggedSlotIndex 1 x y ↔ Le x y := by simp only [TaggedSlotIndex, Le, one_mul]
+theorem shearInvariant_one_iff_le {x y : LevelFunction W n} : ShearInvariant 1 x y ↔ Le x y := by simp only [ShearInvariant, Le, one_mul]
 
-theorem tower_taggedSlot {l : ℝ} (T : IntervalDimensionModel D n η l) (i : Fin 2) (χ : ZMod (p ^ n)) {j j' : ℕ} (hj : j ≤ n) (hj' : j' ≤ n)
-    (h : j ≤ j' + i) : TaggedSlotIndex ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (T.G j) (T.G j') := by
+theorem tower_shearLe {l : ℝ} (T : IntervalDimensionModel D n η l) (i : Fin 2) (χ : ZMod (p ^ n)) {j j' : ℕ} (hj : j ≤ n) (hj' : j' ≤ n)
+    (h : j ≤ j' + i) : ShearInvariant ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (T.G j) (T.G j') := by
   rcases le_or_gt j j' with hle | hlt
-  · simpa using (taggedSlot_one_iff_le.2 (T.generator_mono j j' hle hj')).mul ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ)
+  · simpa using (shearInvariant_one_iff_le.2 (T.generator_mono j j' hle hj')).mul ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ)
   · obtain rfl : i = 1 := by omega
     obtain rfl : j = j' + 1 := by omega
-    simpa using TaggedSlotIndex.mul (κ := p) (T.shiftAdd j' hj) χ
+    simpa using ShearInvariant.mul (κ := p) (T.shiftAdd j' hj) χ
 
 variable [W.IsDense] (T : ∀ l : Λ, IntervalDimensionModel D n η l) (h : SeparatedWindows p η Λ)
 include h
@@ -142,30 +142,30 @@ omit T in
 theorem box_translation_interchange {T : ∀ l : Λ, IntervalDimensionModel D n η l} {E E' : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 (pair2 E E')) {x x' y y' : W.M.F}
     (hx : x ∈ cone2 T E) (hx' : x' ∈ cone2 T E) (hy : y ∈ cone2 T E') (hy' : y' ∈ cone2 T E') :
     (x ⊞₂ x') ⊞₂ (y ⊞₂ y') = (x ⊞₂ y) ⊞₂ (x' ⊞₂ y') := by
-  obtain ⟨h₁, h₂, ind⟩ := nondegenerate_pair_iff.1 hE
+  obtain ⟨h₁, h₂, ind⟩ := uniform_pair_iff.1 hE
   exact (indep_product_formulas ind (mem_cone_polar_and_fixed h₁ h hx).1 (mem_cone_polar_and_fixed h₁ h hx').1
     (mem_cone_polar_and_fixed h₁ h ((cone_flat T h₁ h).box _ hx _ hx')).1 (mem_cone_polar_and_fixed h₁ h hx).2 (mem_cone_polar_and_fixed h₁ h hx').2
     (mem_cone_polar_and_fixed h₂ h hy).2 (mem_cone_polar_and_fixed h₂ h hy').2).2.2.symm
 
 open Classical in
-theorem weightedGeneratorSum_taggedSlot (i : Fin 2) (χ : ZMod (p ^ n)) {A B : Λ × Fin n → ℝ≥0} (hAB : ∀ l m, aggregate A l (m + i) ≤ aggregate B l m) :
-    TaggedSlotIndex ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (weightedGeneratorSum T A) (weightedGeneratorSum T B) := by
+theorem weightedGeneratorSum_shearLe (i : Fin 2) (χ : ZMod (p ^ n)) {A B : Λ × Fin n → ℝ≥0} (hAB : ∀ l m, coordinateTail A l (m + i) ≤ coordinateTail B l m) :
+    ShearInvariant ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (weightedGeneratorSum T A) (weightedGeneratorSum T B) := by
   have single : ∀ l j t E, Uniform2 E → weightedGeneratorSum T (Pi.single (l, j) t) E = t • (T l).G (j + 1) E := fun l j t E hE => by
     rw [weightedGeneratorSum_single T hE h (l, j) fun _ e => by simp [e], Pi.single_eq_same]
-  refine tail_dominance_induction (P := fun A B => TaggedSlotIndex ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (weightedGeneratorSum T A) (weightedGeneratorSum T B)) i
+  refine tail_dominance_induction (P := fun A B => ShearInvariant ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (weightedGeneratorSum T A) (weightedGeneratorSum T B)) i
     (fun A B A' B' s s' E E' hE => ?_) (fun B E E' _ => by rw [digit_combination_zero, digit_combination_zero]) (fun l j t hj => ?_)
     (fun l j j' t hj => ?_) hAB
-  · have hScaledChar := nondegenerate_shear2 hE ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ)
-    have m := convex_combination_mem_Icc T
-    rw [weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hScaledChar).1 h, weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hE).1 h,
-      weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hE).2.1 h, box_translation_interchange h hScaledChar (m _ _) (m _ _) (m _ _) (m _ _),
+  · have hShearedPair := nondegenerate_shear2 hE ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ)
+    have m := weightedGeneratorSum_mem_cone2 T
+    rw [weightedGeneratorSum_add T (uniform_pair_iff.1 hShearedPair).1 h, weightedGeneratorSum_add T (uniform_pair_iff.1 hE).1 h,
+      weightedGeneratorSum_add T (uniform_pair_iff.1 hE).2.1 h, box_translation_interchange h hShearedPair (m _ _) (m _ _) (m _ _) (m _ _),
       box_translation_interchange h hE (m _ _) (m _ _) (m _ _) (m _ _), s E E' hE, s' E E' hE]
-  · exact ((tower_taggedSlot (T l) i χ j.2 n.zero_le (by omega)).smul t).congr (single l j t) fun E _ => by
+  · exact ((tower_shearLe (T l) i χ j.2 n.zero_le (by omega)).smul t).congr (single l j t) fun E _ => by
       rw [digit_combination_zero, (T l).generator_zero_level, MetricCone.smul_zero2]
-  · exact ((tower_taggedSlot (T l) i χ j.2 j'.2 (by omega)).smul t).congr (single l j t) (single l j' t)
+  · exact ((tower_shearLe (T l) i χ j.2 j'.2 (by omega)).smul t).congr (single l j t) (single l j' t)
 
 theorem weightedGeneratorSum_le_self (a : Λ × Fin n → ℝ≥0) : Le (weightedGeneratorSum T a) (weightedGeneratorSum T a) := by
-  simpa [taggedSlot_one_iff_le] using weightedGeneratorSum_taggedSlot T h 0 1 (A := a) fun _ _ => le_rfl
+  simpa [shearInvariant_one_iff_le] using weightedGeneratorSum_shearLe T h 0 1 (A := a) fun _ _ => le_rfl
 
 private def topLevelWeights (Λ : Finset ℝ) (n : ℕ) (ϱ : ℝ≥0) : Λ × Fin n → ℝ≥0 := fun q => if (q.2 : ℕ) + 1 = n then ϱ else 0
 
@@ -183,11 +183,11 @@ private theorem weightedGeneratorSum_topLevel (ϱ : ℝ≥0) {E : SampleDomain �
 
 theorem weightedGeneratorSum_le_top (a : Λ × Fin n → ℝ≥0) {ϱ : ℝ≥0} (ha : ∀ l, ∑ j, a (l, j) ≤ ϱ) :
     Le (weightedGeneratorSum T a) fun E => ϱ • partitionValue W E := fun E E' hE => by
-  have h₂ := (nondegenerate_pair_iff.1 hE).2.1
+  have h₂ := (uniform_pair_iff.1 hE).2.1
   have top : weightedGeneratorSum T a (fun ω => E ω + E' ω) ⊞₂ weightedGeneratorSum T (topLevelWeights Λ n ϱ) E' =
       weightedGeneratorSum T a E ⊞₂ weightedGeneratorSum T (topLevelWeights Λ n ϱ) E' := by
-    refine taggedSlot_one_iff_le.1 ?_ E E' hE
-    simpa using weightedGeneratorSum_taggedSlot T h 0 1 (A := a) (B := topLevelWeights Λ n ϱ) fun l m => by
+    refine shearInvariant_one_iff_le.1 ?_ E E' hE
+    simpa using weightedGeneratorSum_shearLe T h 0 1 (A := a) (B := topLevelWeights Λ n ϱ) fun l m => by
       rcases le_or_gt n m with hm | hm
       · exact (coordinateTail_eq_zero fun j hj => absurd (j.2.trans_le (hm.trans hj)) (lt_irrefl _)).trans_le zero_le
       · have last := le_coordinateTail (topLevelWeights Λ n ϱ) l (j := ⟨n - 1, Nat.sub_one_lt hm.ne_zero⟩) (Nat.le_sub_one_of_lt hm)
@@ -196,10 +196,10 @@ theorem weightedGeneratorSum_le_top (a : Λ × Fin n → ℝ≥0) {ϱ : ℝ≥0}
         split_ifs <;> simp
   have assoc : ∀ L, Uniform2 (pair2 L E') → weightedGeneratorSum T a L ⊞₂ ϱ • partitionValue W E' =
       (weightedGeneratorSum T a L ⊞₂ weightedGeneratorSum T (topLevelWeights Λ n ϱ) E') ⊞₂ ϱ • complementWindowLevel D n η Λ E' := fun L hL => by
-    obtain ⟨h₁, -, ind⟩ := nondegenerate_pair_iff.1 hL
-    have mem := mem_cone_polar_and_fixed h₁ h (convex_combination_mem_Icc T L a)
+    obtain ⟨h₁, -, ind⟩ := uniform_pair_iff.1 hL
+    have mem := mem_cone_polar_and_fixed h₁ h (weightedGeneratorSum_mem_cone2 T L a)
     rw [← box_generators_complement_eq_top T h₂ h, smul_box, ← weightedGeneratorSum_topLevel T h ϱ h₂]
-    exact (dist_box_and_assoc_of_indep ind mem.1 mem.2 (mem_cone_polar_and_fixed h₂ h (convex_combination_mem_Icc T E' _)).2
+    exact (dist_box_and_assoc_of_indep ind mem.1 mem.2 (mem_cone_polar_and_fixed h₂ h (weightedGeneratorSum_mem_cone2 T E' _)).2
       ((stabilizer_fixed_closed_subcone E').1.smul ϱ _ (digit_combination_fixed_by_stabilizer h₂))).2
   beta_reduce
   rw [assoc E hE, assoc _ (by simpa using nondegenerate_shear2 hE 1), top]

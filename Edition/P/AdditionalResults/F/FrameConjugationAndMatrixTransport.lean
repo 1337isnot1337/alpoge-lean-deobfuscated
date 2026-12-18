@@ -87,7 +87,7 @@ theorem invariants_ne_zero_of_noCM (c : WithoutComplexMultiplication2 P.τ) : P.
     obtain ⟨k, r⟩ := invariant_scaling_is_integer c Complex.I_ne_zero (by simp) (by simp [g])
     simpa using congrArg Complex.im r
 
-theorem frame_eq_of_invariants (n₄ : P.c₄ ≠ 0) (hSummable : P.c₆ ≠ 0) (t : P.τ = Q.τ) (h₄ : P.c₄ = Q.c₄) (h₆ : P.c₆ = Q.c₆) : P = Q := by
+theorem frame_eq_of_invariants (n₄ : P.c₄ ≠ 0) (hc6NeZero : P.c₆ ≠ 0) (t : P.τ = Q.τ) (h₄ : P.c₄ = Q.c₄) (h₆ : P.c₆ = Q.c₆) : P = Q := by
   have a := u_ne_zero P
   have b := u_ne_zero Q
   obtain ⟨τ, u, d⟩ := P
@@ -95,7 +95,7 @@ theorem frame_eq_of_invariants (n₄ : P.c₄ ≠ 0) (hSummable : P.c₆ ≠ 0) 
   subst t
   simp only [SixthRootPoint.c₄, SixthRootPoint.c₆, ne_eq, div_eq_zero_iff, not_or] at *
   obtain ⟨n₄, -⟩ := n₄
-  obtain ⟨hSummable, -⟩ := hSummable
+  obtain ⟨hc6NeZero, -⟩ := hc6NeZero
   field_simp at h₄ h₆
   obtain rfl : u = u' := mul_left_cancel₀ (pow_ne_zero 2 a) (by linear_combination u' * h₄ - h₆)
   rfl
@@ -129,10 +129,10 @@ theorem exists_conjugate_period_pair (h₄ : σ P.c₄ = P'.c₄) (h₆ : σ P.c
   · rw [(w z).1, e, map_div₀, div_eq_iff a, eq_comm]; ring_nf
 
 theorem exists_conjugate_isogeny (h : IsMobiusTransform X P.τ Q.τ) (p₄ : σ P.c₄ = P'.c₄) (p₆ : σ P.c₆ = P'.c₆) (hQc4 : σ Q.c₄ = Q'.c₄)
-    (hQOneSpec4 : σ Q.c₆ = Q'.c₆) : ∃ X', IsMobiusTransform X' P'.τ Q'.τ ∧ ∀ N M M', 1 < N → GaloisTorsionMatrix σ P P' N M → GaloisTorsionMatrix σ Q Q' N M' →
+    (hQC6Map : σ Q.c₆ = Q'.c₆) : ∃ X', IsMobiusTransform X' P'.τ Q'.τ ∧ ∀ N M M', 1 < N → GaloisTorsionMatrix σ P P' N M → GaloisTorsionMatrix σ Q Q' N M' →
       reduceMod N X' * M = M' * reduceMod N X ∨ reduceMod N X' * M = -(M' * reduceMod N X) := by
   obtain ⟨c, M₁, c0, m₁, a₂, a₃, w₁⟩ := exists_conjugate_period_pair p₄ p₆
-  obtain ⟨d, M₂, d0, m₂, b₂, b₃, w₂⟩ := exists_conjugate_period_pair hQc4 hQOneSpec4
+  obtain ⟨d, M₂, d0, m₂, b₂, b₃, w₂⟩ := exists_conjugate_period_pair hQc4 hQC6Map
   obtain ⟨β, hBetaNeZero4, hβ⟩ := exists_scalar_of_compatible h
   obtain ⟨k₁, k₂⟩ := galois_conjugate_lattice_map (σ : ℂ →+* ℂ) a₂ a₃ b₂ b₃ hBetaNeZero4 hβ.mul_mem_lattice
   simp only [RingHom.coe_coe] at k₁ k₂
@@ -254,9 +254,9 @@ theorem non_cm_of_affine_compatible2 {τ' : ℍ} (c : WithoutComplexMultiplicati
   rw [e2, smul_smul]
   simpa using congrArg (· • (1 : EntrywiseBound)) (hEntryEq 0 0).symm
 
-theorem conjugate_matrix_transport : GaloisTransportOfMatrices := fun σ P Q P' Q' X c h hPEq polyEval2 => by
+theorem conjugate_matrix_transport : GaloisTransportOfMatrices := fun σ P Q P' Q' X c h hPEq hQJMap => by
   obtain ⟨P₁, hPOneFrame, p₄, p₆⟩ := exists_frame_of_conjugate_j hPEq
-  obtain ⟨Q₁, hQOneFrame, hQc4, hQOneSpec4⟩ := exists_frame_of_conjugate_j polyEval2
+  obtain ⟨Q₁, hQOneFrame, hQc4, hQOneSpec4⟩ := exists_frame_of_conjugate_j hQJMap
   obtain ⟨X', h', k⟩ := exists_conjugate_isogeny h p₄ p₆ hQc4 hQOneSpec4
   have hCNeZero := invariants_ne_zero_of_noCM c
   have hNonCmCNeZero := invariants_ne_zero_of_noCM (non_cm_of_affine_compatible2 c h)

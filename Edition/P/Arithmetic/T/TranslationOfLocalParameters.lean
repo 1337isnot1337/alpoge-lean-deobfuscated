@@ -13,7 +13,7 @@ open coordinateData.V IsLocalRing
 namespace LocalParameterTranslation
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {W : ValuationSubring K} {f : L}
 
-theorem gen_le_compare {U : ValuationSubring L} (hf : f ∈ U) : gen W.toSubring {f} ≤ compare_of_coordinate_dependence W f U := fun x hx =>
+theorem gen_le_compare {U : ValuationSubring L} (hf : f ∈ U) : gen W.toSubring {f} ≤ localizedCoordinateSubring W f U := fun x hx =>
   Subring.subset_closure ⟨f, .inl rfl, hf, 1, one_mem _, map_one _, by
     rw [one_mul]
     exact mem_integralClosureOfGenerator_iff.2 (isIntegral_algebraMap (R := gen W.toSubring {f}) (x := ⟨x, hx⟩))⟩
@@ -35,7 +35,7 @@ theorem local_parameter_result_of_basic_data (h : WithFiniteGeneration) : CurveH
   have lw := h.valuationBounds K L W hW f ν.tr
   have lb := lw _ (hb (ν.points9 i)).1
   have hQ : isAboveMarked ν i (Q i) := (ν.centre i).symm
-  have only : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = markedSubring ν i → b = ν.points9 i := fun b hbCover e =>
+  have only : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = markedSubring ν i → b = ν.points9 i := fun b hbCover e =>
     by_contra fun ne => ν.off i (huniq _ b on hbCover e.symm (Ne.symm ne)).1
   have hMarkedSubV : ∀ z ∈ markedSubring ν i, z ∈ (ν.points9 i).1.V ∧ (ν.points9 i).2.1 ((ν.points9 i).1.reduce2 z) ≤ 1 := fun z hz =>
     ((hb _).2 z).2.1.1 (lb.2.2.1 hz)
@@ -69,7 +69,7 @@ theorem local_parameter_result_of_basic_data (h : WithFiniteGeneration) : CurveH
       rw [LocalParameterTranslation.centered_eq_of_sub_constant P a hCenterEq, centerAt, (ν.points9 i).1.reduce_sub5 hDiffMemV (((ν.points9 i).1.above _).2 hCoeffMemW),
         (ν.points9 i).1.reduce_algebraMap3 ⟨_, hCoeffMemW⟩,
         (residue_eq_zero_iff _).2 ((W.valuation_lt_one_iff _).2 ((small P e _ hSubMem7).2 lt)), map_zero, sub_zero]
-  have par := fun P (e : isAboveMarked ν i P) => ((h.surjective_to_field K L W hW f m Q ν).2 _ on (ν.off i) P e).2 _ (ce P e f hfMemMarked)
+  have par := fun P (e : isAboveMarked ν i P) => ((h.residueGluingAndLifting K L W hW f m Q ν).2 _ on (ν.off i) P e).2 _ (ce P e f hfMemMarked)
     (by rw [red P e, o]) (P.valuation_sub_ev_lt_one (hAboveBounded P e f hfMemMarked).1)
   have away : ∀ P, isAboveMarked ν i P → P ≠ Q i → P.1 (centerAt (Q i) f) = 1 := fun P e ne =>
     (hAboveBounded P e _ (ce _ hQ f hfMemMarked)).1.eq_of_not_lt fun s => ne ((par _ hQ).2 P e s)

@@ -14,7 +14,7 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels MetricCone PrimeCoordinates
 
 private def ofSharedIntervalData2 {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {n : ℕ} {η l : ℝ}
-    (T : IntervalDimensionModel D n η l) (h : PrimeCoordinates.Orthogonal2 p η l) : TowerConstants2 W n l η where
+    (T : IntervalDimensionModel D n η l) (h : PrimeCoordinates.WindowParameterBounds p η l) : TowerConstants2 W n l η where
   G := T.G
   q := T.q
   f := T.f
@@ -88,7 +88,7 @@ private theorem interval_union_scheme_dist_sq_le [W.IsDense] {D : WeightedSuppor
     (hI : ∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) {lam : ℝ≥0} (ok : withinBounds p (indicatorWeight (intervalUnion η Λ)) lam) (hl : ∀ l ∈ Λ, upperWindow η l ≤ lam)
     {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Fin n → ℝ≥0)
     (hE : Uniform2 (fun ω α => E α ω)) :
-    dist (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) n E a) (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) ^ 2 ≤
+    dist (S.primePowerCombination (indicatorWeight (intervalUnion η Λ)) n E a) (GrowthScaleModels.schemeTensor 𝒥 E a) ^ 2 ≤
       n * (∑ q, (a q : ℝ)) ^ 2 * ((η * lam) ^ 2 * (Λ.card * dyadicScale η)) := by
   obtain ⟨-, -, hLinkProp⟩ := routing_union_moments h hl
   have link : ∀ (l : Λ) (j : Fin n) E, Uniform2 E → 𝒥.comb (fun _ : Unit => E)
@@ -108,7 +108,7 @@ theorem interval_combination_of_scheme : ReductionToCoreAuxiliaryEstimates := by
   obtain ⟨c⟩ := exists_dense_core (exists_ne_zero_and_ne_one p) W
   obtain ⟨D⟩ := exists_pow_two_decay_bound (W := c.W')
   obtain ⟨S⟩ := scheme_nonempty D hp
-  have h : ∀ l ∈ Λ, PrimeCoordinates.Orthogonal2 p η l := fun l h => ⟨hp, h0, h4, (hl l h).1, (hl l h).2⟩
+  have h : ∀ l ∈ Λ, PrimeCoordinates.WindowParameterBounds p η l := fun l h => ⟨hp, h0, h4, (hl l h).1, (hl l h).2⟩
   have L : ∀ l : Λ, OrderedLevels D η l := fun l => (exists_lp_isometry_of_opposite_pairs (h l l.2)).some
   choose T hT using fun l : Λ => exists_lifted_interval_model (h l l.2) (L l) (m + 1)
   obtain ⟨𝒥, hK, e⟩ := exists_system_recovering_tower h hd T hp ⟨h0, h4⟩
@@ -122,8 +122,8 @@ theorem interval_combination_of_scheme : ReductionToCoreAuxiliaryEstimates := by
   have zeta := S.scheme_tensor_admissible (n := m + 1) ok.pf ok.le
   rw [hwFst, hwSnd] at zeta
   rw [hwFst] at hξ
-  refine ⟨pushforwardFrame c (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) (m + 1)), ξ, frame_laws_pushforward c zeta, hξ, fun E a hE => ?_⟩
-  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor hKBase E a = c.shiftIncrement (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e' _ _
+  refine ⟨pushforwardFrame c (S.primePowerCombination (indicatorWeight (intervalUnion η Λ)) (m + 1)), ξ, frame_laws_pushforward c zeta, hξ, fun E a hE => ?_⟩
+  have schemeTensor : GrowthScaleModels.schemeTensor hKBase E a = c.shiftIncrement (GrowthScaleModels.schemeTensor 𝒥 E a) := e' _ _
   rw [schemeTensor]
   exact (congrArg (· ^ 2) (c.isometry_pushforward.dist_eq _ _)).trans_le
     (interval_union_scheme_dist_sq_le S hw L 𝒥 (fun l j E hE => by rw [e l j E hE, hT]) hI ok hLam E a hE)

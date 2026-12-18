@@ -11,18 +11,18 @@ import P.SpecialPoints.A.AckermannGrowthAndDefinableCoordinates
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Matrix Complex MeasureTheory Metric PureShimura2 PureShimura2.hPowDiv2
-open W (norm2 realSquareMatrix reindexRat IsReduced2 IsTrivialOn FrameworkConditions isLieEmbeddingWithBasepoint isIrreducibleDatum AdmissibleExtension ExponentVector boundedIntegralGeneratorData expTwoPiIDeriv)
+open Matrix Complex MeasureTheory Metric PureShimura2 PureShimura2.SubdataAndModularForms
+open W (norm2 realSquareMatrix reindexRat IsReduced2 IsTrivialOn FrameworkConditions isLieEmbeddingWithBasepoint isIrreducibleDatum AdmissibleExtension ExponentVector boundedIntegralGeneratorData domainComplexDimension)
 open EntrywiseAnalyticAt (blockMinGram)
-open hDivMulLe (Lift)
+open ModularFunctionBounds (Lift)
 
 def X (k : ℕ) (R : ℝ) : ℝ := Real.exp^[k] R
-def hDivMul2 (c : ℕ) (D : Datum2) : Prop := ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + derivation_div_self_sub D y x / c) ≤ 1 ∧
-  1 ≤ rho2 D x y * (1 + derivation_div_self_sub D y x) ^ c ∧ (∀ v, hPolar D x v ≤ (1 + √(derivation_div_self_sub D y x)) ^ c * hPolar D y v) ∧
-  (∀ T : ℝ, (∀ v, hPolar D x v ≤ T * hPolar D y v) → 0 ≤ T → derivation_div_self_sub D y x ≤ c * (1 + T)) ∧
-  ‖star (D.co y x) ⬝ᵥ (D.twistedKillingForm y).map ofReal *ᵥ D.co y x‖ ≤ c * min 1 (derivation_div_self_sub D y x) ∧ hPolar D y y ≤ c ∧
+def hDivMul2 (c : ℕ) (D : Datum2) : Prop := ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + domainSeparation D y x / c) ≤ 1 ∧
+  1 ≤ rho2 D x y * (1 + domainSeparation D y x) ^ c ∧ (∀ v, hPolar D x v ≤ (1 + √(domainSeparation D y x)) ^ c * hPolar D y v) ∧
+  (∀ T : ℝ, (∀ v, hPolar D x v ≤ T * hPolar D y v) → 0 ≤ T → domainSeparation D y x ≤ c * (1 + T)) ∧
+  ‖star (D.co y x) ⬝ᵥ (D.twistedKillingForm y).map ofReal *ᵥ D.co y x‖ ≤ c * min 1 (domainSeparation D y x) ∧ hPolar D y y ≤ c ∧
   ∀ v w, hPolar D y (ad D.L ℝ v *ᵥ w) ≤ hPolar D y v * hPolar D y w ∧ (v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ w) ^ 2 ≤ hPolar D y v * hPolar D y w
-def LocalStatement (c : ℕ) (D : Datum2) : Prop := ∀ t y, IsAdmissible14 D t y → ∃ d ≤ expTwoPiIDeriv D, (t = 1 → d = expTwoPiIDeriv D) ∧ ∃ β χ, LocalAlgebraicChart c D t y (d := d) β χ
+def LocalStatement (c : ℕ) (D : Datum2) : Prop := ∀ t y, IsAdmissible14 D t y → ∃ d ≤ domainComplexDimension D, (t = 1 → d = domainComplexDimension D) ∧ ∃ β χ, LocalAlgebraicChart c D t y (d := d) β χ
 theorem specialization_eq : NumericalBounds = forAllBoundedDimensions hDivMul2 := rfl
 theorem localCharts_eq_forAllBoundedDimensions : RankStatement = forAllBoundedDimensions LocalStatement := rfl
 def SourceSlot (R n : ℕ) : Prop := 8192 ≤ R ∧ n ≤ R ∧ ∃ c ≤ R, ∃ c' ≤ R, 0 < c ∧ ∀ D : Datum2, D.n ≤ n → hDivMul2 c D ∧ LocalStatement c' D
@@ -36,13 +36,13 @@ def EffectiveBoundStatement : Prop := ∀ n (Q : SquareMatrix n ℝ) (K : Set (S
 def TwistedTorsionFiberOfHeightBounds : Prop := ∀ (D : Datum2) ν (R : ℕ), isInvariantGroupMeasure D ν → SourceSlot R D.n → ∀ k : ℕ, X 2 R ≤ k →
   let w := fun g : hasGraphSizeBound D.n => blockMinGram D (of g *ᵥ D.y₀) ^ k
   Integrable (fun g => √(w g)) ν ∧ 0 < ∫ g, w g ∂ν ∧ ∫ g, √(w g) ∂ν ≤ X 2 R * ∫ g, w g ∂ν ∧ ∀ ρ : ℝ, 1 ≤ ρ →
-    ∫ g in {g | ρ ≤ k * derivation_div_self_sub D D.y₀ (of g *ᵥ D.y₀)}, √(w g) ∂ν ≤ X 2 R / ρ * ∫ g, w g ∂ν
+    ∫ g in {g | ρ ≤ k * domainSeparation D D.y₀ (of g *ᵥ D.y₀)}, √(w g) ∂ν ≤ X 2 R / ρ * ∫ g, w g ∂ν
 def HasBoundedAnnihilator {n : ℕ} {K : Type} [CommRing K] (R : ℕ) (T : SquareMatrix n K) : Prop :=
   ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ R ∧ (∀ i, |P.coeff i| ≤ R) ∧ Polynomial.aeval T P = 0
 def ZeroEstimates : Prop := ∀ (D : Datum2) y (t : Fin 2 → SquareMatrix D.n ℝ) (η : ℝ) (R c : ℕ), SourceSlot R D.n → (∀ i, IsAdmissible14 D (t i) y) →
-  (∀ v ∈ D.pp y, (∀ i, t i *ᵥ v = -v) → v = 0) → HasBoundedAnnihilator R (1 + t 0 + (1 + t 1)) → 1 ≤ R * η → X 6 R ≤ c → hDivMulLe.Std.archimedeanSum c η D y t
+  (∀ v ∈ D.pp y, (∀ i, t i *ᵥ v = -v) → v = 0) → HasBoundedAnnihilator R (1 + t 0 + (1 + t 1)) → 1 ≤ R * η → X 6 R ≤ c → ModularFunctionBounds.Std.archimedeanSum c η D y t
 def ConditionalTransferStatement : Prop := EntrywiseAnalyticAt.ProjectiveThetaImageInvariance → FunctionalTranscendence.PeriodCoordinateTopology → HasPairedFlagTransfer → ModelDimensionFormula → QuadraticFieldExtensionBound → liftStatement → LocalIntegrality2 → EffectiveBoundStatement → TwistedTorsionFiberOfHeightBounds → ZeroEstimates
-def BoundedRationalMatrixIsAlgebraic : Prop := ∀ n R (T : SquareMatrix n ℚ), ContainsSpecialLinear2 R → n ≤ R → (∀ i j, (T i j).den ≤ R ∧ |(T i j).num| ≤ R) → HasBoundedAnnihilator (A 1 R) T
+def BoundedRationalMatrixIsAlgebraic : Prop := ∀ n R (T : SquareMatrix n ℚ), ScaleAtLeast65536 R → n ≤ R → (∀ i j, (T i j).den ≤ R ∧ |(T i j).num| ≤ R) → HasBoundedAnnihilator (A 1 R) T
 def BoundedAnnihilatorTransfer : Prop := ∀ D₀ D ι N Y R (s : SquareMatrix _ ℚ) (T : SquareMatrix _ ℚ), AdmissibleExtension D₀ D ι N Y → T * ι = ι * s → (∀ ω ∈ boundedIntegralGeneratorData D, ω * T = T * ω) → HasBoundedAnnihilator R s →
   HasBoundedAnnihilator R (realSquareMatrix T)
 
@@ -53,7 +53,7 @@ def scaledIdealSubmodule : Prop := ∀ W : Submodule ℝ (Vec2 D.n ℝ), W ≠ �
 def IsAdStable : Prop := P ≠ 0 ∧ P * P = P ∧ ∀ x, P * ad D.L ℝ x = ad D.L ℝ x * P
 end
 def BoxRow (R : ℕ) (D : Datum2) : Prop := D.n ≤ R ∧ ∀ i j k, |ad D.L ℤ (Pi.single i 1) j k| ≤ R
-def AvoidsKernels (F : ℕ → ℕ) : Prop := ∀ (D : Datum2) y t P R, ContainsSpecialLinear2 R → BoxRow R D → hasBoundedCoords ℝ R y → hasBoundedCoords ℝ R t → y ∈ D.X → IsAdStable D P →
+def AvoidsKernels (F : ℕ → ℕ) : Prop := ∀ (D : Datum2) y t P R, ScaleAtLeast65536 R → BoxRow R D → hasBoundedCoords ℝ R y → hasBoundedCoords ℝ R t → y ∈ D.X → IsAdStable D P →
   (∀ W : Submodule ℝ (Vec2 D.n ℝ), (∀ x ∈ W, P *ᵥ x = x ∧ x ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x = 0 ∧ ∀ v ∈ D.pp y, t *ᵥ v = v → ad D.L ℝ v *ᵥ x ∈ W) →
     W = ⊥) → ∃ P', IsAdStable D P' ∧ scaledIdealSubmodule (F R) D y t P'
 def BoundedWitnessTransfer : Prop := ∀ D₀ D ι N Y b y (s : SquareMatrix _ ℚ) (t : SquareMatrix _ ℚ) P, isIrreducibleDatum D₀ → isIrreducibleDatum D → AdmissibleExtension D₀ D ι N Y → y ∈ D₀.X → t * ι = ι * s →
@@ -87,7 +87,7 @@ def SpreadTransportUnderAutomorphism : Prop := ∀ (D : Datum2) b y t l P α, N.
   IsAdStable D (α * P * α⁻¹) ∧ scaledIdealSubmodule b D (α *ᵥ y) l (α * P * α⁻¹)
 def PositiveNormalMemFramework : Prop := ∀ (D : Datum2) y (g g' : SquareMatrix D.n ℝ), y ∈ D.X → N.isAutomorphismMatrix D g → gᵀ * D.twistedKillingForm y = D.twistedKillingForm y * g' → g * g' = g' * g →
   (∀ v, v ≠ 0 → 0 < v ⬝ᵥ D.twistedKillingForm y *ᵥ g *ᵥ v) → g ∈ FrameworkConditions D
-def LocalImmersionStatement (F : ℕ → ℕ) : Prop := ∀ (D : Datum2) m (ρ : Fin D.n → SquareMatrix m ℚ) ψ a y z t e R, ContainsSpecialLinear2 R → BoxRow R D → m ≤ R → hasBoundedCoords ℝ R y →
+def LocalImmersionStatement (F : ℕ → ℕ) : Prop := ∀ (D : Datum2) m (ρ : Fin D.n → SquareMatrix m ℚ) ψ a y z t e R, ScaleAtLeast65536 R → BoxRow R D → m ≤ R → hasBoundedCoords ℝ R y →
   hasBoundedCoords ℝ R (fun i => realSquareMatrix (ρ i), realSquareMatrix ψ, realSquareMatrix a, fun i => realSquareMatrix (t i), fun i => realSquareMatrix (e i)) → GaussianFiltrationData ρ ψ a y z t e →
   ∃ p ∈ Algebra.adjoin ℝ {realSquareMatrix a}, p ≠ 0 ∧ p * p = p ∧ ∀ (g : Fin 2 → _) (A : Fin 2 → SquareMatrix m ℝ), (∀ i, g i ∈ FrameworkConditions D ∧
     Lift ρ ψ a (g i) (A i) ∧ ∀ u, F R * hPolar D y ((g i * realSquareMatrix (t i) * (g i)⁻¹ - realSquareMatrix (t i)) *ᵥ u) ≤ hPolar D y u) →

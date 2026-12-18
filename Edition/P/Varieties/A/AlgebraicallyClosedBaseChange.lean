@@ -135,9 +135,9 @@ theorem mem_span_of_integral_everywhere [CharZero k] [Finite σ] (j : E →ₐ[k
     (x : L) (hx : ∀ O : ValuationSubring L, (∀ c, algebraMap F L c ∈ O) → range j ⊆ O → x ∈ O) :
     x ∈ Submodule.span F (range j) := by
   let m : MvPolynomial σ k →+* MvPolynomial σ F := map (algebraMap k F)
-  have m768693 : Function.Injective m := map_injective _ (algebraMap k F).injective
+  have hMInj : Function.Injective m := map_injective _ (algebraMap k F).injective
   let M : Submonoid (MvPolynomial σ F) := (MvPolynomial σ k)⁰.map m
-  have hM : M ≤ (MvPolynomial σ F)⁰ := map_le_nonZeroDivisors_of_injective m m768693 le_rfl
+  have hM : M ≤ (MvPolynomial σ F)⁰ := map_le_nonZeroDivisors_of_injective m hMInj le_rfl
   let R := Localization M
   have _i : IsDomain R := IsLocalization.isDomain_localization hM
   have _i : IsIntegrallyClosed R := isIntegrallyClosed_of_isLocalization R M hM

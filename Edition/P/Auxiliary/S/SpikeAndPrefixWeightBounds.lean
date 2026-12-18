@@ -1,6 +1,6 @@
 /- Reading edition
-Computes sums and tails of single spikes and prefix weights, then bounds their difference
-in the quadratic form with kernel min(j,j′) + 1.
+Computes weighted sums and tail sums for levelWeight and prefixWeight, showing
+their difference has min(j, j') + 1 quadratic form at most o^2 * n / 2.
 -/
 
 module
@@ -11,15 +11,15 @@ public import P.Auxiliary.L.LevelWeightsAndLocalPairingConditions
 
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleChainCancellation
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleChainCancellation
 
 variable {n : ℕ} (o : Fin n)
 
 theorem sum_spike_mul (t : ℝ≥0) (f : Fin n → ℝ) : ∑ j, (levelWeight o t j : ℝ) * f j = t * f o := by
   simp [levelWeight, apply_ite NNReal.toReal]
 
-theorem tail_sum_spike (t : ℝ≥0) (l : ℕ) : level2 (levelWeight o t) l = if l ≤ (o : ℕ) then t else 0 := by
-  rw [level2, Finset.sum_eq_single o (fun j _ hj => by simp [levelWeight, hj]) (by simp)]
+theorem tail_sum_spike (t : ℝ≥0) (l : ℕ) : tailWeight (levelWeight o t) l = if l ≤ (o : ℕ) then t else 0 := by
+  rw [tailWeight, Finset.sum_eq_single o (fun j _ hj => by simp [levelWeight, hj]) (by simp)]
   simp [levelWeight]
 
 theorem prefix_weight_succ (i : ℕ) : prefixWeight o (i + 1) = prefixWeight o i + levelWeight o 1 := by
@@ -27,7 +27,7 @@ theorem prefix_weight_succ (i : ℕ) : prefixWeight o (i + 1) = prefixWeight o i
   simp only [prefixWeight, levelWeight, Pi.add_apply]
   split_ifs <;> simp
 
-theorem tail_sum_prefix_eq_zero_of_lt (i : ℕ) {l : ℕ} (h : (o : ℕ) < l) : level2 (prefixWeight o i) l = 0 := by
+theorem tail_sum_prefix_eq_zero_of_lt (i : ℕ) {l : ℕ} (h : (o : ℕ) < l) : tailWeight (prefixWeight o i) l = 0 := by
   refine Finset.sum_eq_zero fun j _ => ?_
   simp only [prefixWeight, Fin.ext_iff, Fin.lt_def]
   split_ifs <;> first | omega | rfl
@@ -66,4 +66,4 @@ theorem prefix_sub_spike_quadratic_le (i : ℕ) : ∑ j : Fin n, ∑ j' : Fin n,
       positivity
     linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleChainCancellation
+end AuxiliaryTheory.GrowthScaleModels.ScaleChainCancellation

@@ -69,7 +69,7 @@ theorem is_algebraic_of_mem_hull [CharZero L] {x : κ → L} (h : ∀ i, IsAlgeb
 theorem hMulEvalBound [CharZero L] [Fintype κ] {m X Y Z N : ℕ} {S : Fin m → ℂ} {T : σ → L} {ξ : Fin m → L} {ev : integralClosureSubring T →+* ℂ}
     (h : ImportedModel S X Z T ξ ev N) (e : κ → Fin m) {f : MvPolynomial κ ℤ} (hf : HasPermutationExpansion f Y (2 ^ Y)) :
     diagonalEqualizer T (N ^ Y * aeval (fun c => ξ (e c)) f) (X * Y) (2 ^ (X * Y + (Y + X * Y))) := by
-  refine ⟨pow_mul_aeval_mem2 _ (fun c => (h.hs (e c)).1) (hTwoLeShift.weight_polynomial_matrix_bound _ f _ _ hf).1, fun φ ρ h1 h2 => ?_⟩
+  refine ⟨pow_mul_aeval_mem2 _ (fun c => (h.hs (e c)).1) (PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ f _ _ hf).1, fun φ ρ h1 h2 => ?_⟩
   have a1 := fun c => Siegel2.uniformHeightOrSubspace.I.coord_mem_integralClosure h (e c)
   have := hf _ _ (one_le_mul_of_one_le_of_one_le (one_le_pow₀ one_le_two) (one_le_pow₀ h1)) fun c => Siegel2.uniformHeightOrSubspace.I.norm_eval_coord_le h φ h1 h2 (e c)
   rw [val_mul52 φ (pow_mem (natCast_mem _ N) _) (aeval_mem _ a1 f), valuation_pow2 φ (natCast_mem _ N), val_aeval6 φ a1, val_natCast2,

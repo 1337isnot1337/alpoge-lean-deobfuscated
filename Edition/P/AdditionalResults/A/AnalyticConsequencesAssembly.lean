@@ -684,7 +684,7 @@ def swapMiddleEquiv (Λ I R Index12 : Type) : (Λ ⊕ I) ⊕ (R ⊕ Index12) ≃
   left_inv := by intro x; rcases x with (a | i) | (k | j) <;> rfl
   right_inv := by intro x; rcases x with (a | k) | (i | j) <;> rfl
 
-def projective_chart_result_of_embedding {Λ R I Index12 : Type} (w : (Λ → ℂ) × (R → ℂ) × (I → ℂ) × (Index12 → ℂ)) :
+def joinNestedQuad {Λ R I Index12 : Type} (w : (Λ → ℂ) × (R → ℂ) × (I → ℂ) × (Index12 → ℂ)) :
     (Λ ⊕ R) ⊕ (I ⊕ Index12) → ℂ :=
   Sum.elim (Sum.elim w.1 w.2.1) (Sum.elim w.2.2.1 w.2.2.2)
 
@@ -728,7 +728,7 @@ theorem monomial_relation_decomposition (hMajorant : normSeminormProps) (hMulMem
     fun b hb => mul_mem_boundedSeries hMulMem (mul_mem_boundedSeries hMulMem (hSliceImageConv b) (hMonomialConv b)) (hUMem b hb)
   refine ⟨A.map Finsupp.sumFinsuppEquivProdFinsupp.toEmbedding,
     fun q p => ev (slice Ψ (Finsupp.sumFinsuppEquivProdFinsupp.symm q)) (Sum.elim p.1 p.2),
-    fun q w => ev (U (Finsupp.sumFinsuppEquivProdFinsupp.symm q)) (projective_chart_result_of_embedding w), ?_, ?_, ?_⟩
+    fun q w => ev (U (Finsupp.sumFinsuppEquivProdFinsupp.symm q)) (joinNestedQuad w), ?_, ?_, ?_⟩
   · intro x hx y hy hxy
     obtain ⟨xPre, hxMem, rfl⟩ := hx
     obtain ⟨yPre, hyMem, rfl⟩ := hy
@@ -756,12 +756,12 @@ theorem monomial_relation_decomposition (hMajorant : normSeminormProps) (hMulMem
         (fun p : (Λ → ℂ) × (Fin r → ℂ) => Sum.elim p.1 p.2)
         (fun x y => by funext k; rcases k with i | i <;> rfl)
         (fun c x => by funext k; rcases k with i | i <;> rfl),
-      analyticAt_comp_linear (analyticAt_eval4 hCompAux6 (hU b hb).1) projective_chart_result_of_embedding
+      analyticAt_comp_linear (analyticAt_eval4 hCompAux6 (hU b hb).1) joinNestedQuad
         (fun x y => by funext k; rcases k with (i | i) | (i | i) <;> rfl)
         (fun c x => by funext k; rcases k with (i | i) | (i | i) <;> rfl), ?_⟩
-    have hc0 : projective_chart_result_of_embedding (0 : (Λ → ℂ) × (Fin r → ℂ) × (I → ℂ) × (Index12 → ℂ)) = 0 := by
+    have hc0 : joinNestedQuad (0 : (Λ → ℂ) × (Fin r → ℂ) × (I → ℂ) × (Index12 → ℂ)) = 0 := by
       funext k; rcases k with (i | i) | (i | i) <;> rfl
-    show ev (U b) (projective_chart_result_of_embedding 0) = 1
+    show ev (U b) (joinNestedQuad 0) = 1
     rw [hc0, ev_at_zero]
     have h1 : MvPowerSeries.coeff (sumMultiIndex 0 0) (U b) =
         MvPowerSeries.coeff 0 (1 : MvPowerSeries ((Λ ⊕ Fin r) ⊕ (I ⊕ Index12)) ℂ) :=
@@ -799,18 +799,18 @@ theorem monomial_relation_decomposition (hMajorant : normSeminormProps) (hMulMem
       (fun j => lt_of_le_of_lt ((norm_le_pi_norm ν j).trans hNuNorm) hm1)
       (fun i => ((norm_le_pi_norm l i).trans hLNorm).trans hNormLtPow.le)
       (fun i => by rw [← mono_eq_monomialEval, ← mono_eq_monomialEval]; exact hrel i)
-    have hCoordBound : ∀ k, ‖projective_chart_result_of_embedding (a, l, t, ν) k‖ ≤ ((fun _ => δ) k : ℝ) := by
+    have hCoordBound : ∀ k, ‖joinNestedQuad (a, l, t, ν) k‖ ≤ ((fun _ => δ) k : ℝ) := by
       intro k; rcases k with (i | i) | (i | i)
       · exact ((norm_le_pi_norm a i).trans n1).trans hNormLtDelta.le
       · exact ((norm_le_pi_norm l i).trans hLNorm).trans hNormLtDelta.le
       · exact ((norm_le_pi_norm t i).trans hTNorm).trans hNormLtDelta.le
       · exact ((norm_le_pi_norm ν i).trans hNuNorm).trans hNormLtDelta.le
-    have hEvPsi : ev Ψ (projective_chart_result_of_embedding (a, l, t, ν)) = ev psiPoly (Sum.elim (Sum.elim a t) (Sum.elim l ν)) := by
+    have hEvPsi : ev Ψ (joinNestedQuad (a, l, t, ν)) = ev psiPoly (Sum.elim (Sum.elim a t) (Sum.elim l ν)) := by
       rw [hΨ, hProdClosed.2.2]
       congr 1
       funext k; rcases k with (i | i) | (i | i) <;> rfl
-    have hEvExpand : ev Ψ (projective_chart_result_of_embedding (a, l, t, ν)) = ∑ b ∈ A, ev (slice Ψ b) (Sum.elim a l) *
-        monomialValue5 (Sum.elim t ν) b * ev (U b) (projective_chart_result_of_embedding (a, l, t, ν)) := by
+    have hEvExpand : ev Ψ (joinNestedQuad (a, l, t, ν)) = ∑ b ∈ A, ev (slice Ψ b) (Sum.elim a l) *
+        monomialValue5 (Sum.elim t ν) b * ev (U b) (joinNestedQuad (a, l, t, ν)) := by
       conv_lhs => rw [hDecomp]
       rw [ev_finset_sum hMajorant hClosure5 hCoordBound A (fun b => embedLeft (X := I ⊕ Index12) (slice Ψ b) * monomialSeries b * U b)
         hTermConv]

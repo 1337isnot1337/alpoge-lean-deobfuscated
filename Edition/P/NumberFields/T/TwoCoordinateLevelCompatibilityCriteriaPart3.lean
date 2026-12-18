@@ -11,9 +11,9 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
 open ArithmeticCore.NumberFields
 
-theorem two_coordinate_compat_of_estimates (importedIteratedJumpAckermannBound : IntegralRowLevelCompatibility) (levels : CrossLevelGradingReduction) (comm : CrossLevelOppositeCompatibility)
+theorem two_coordinate_compat_of_estimates (hIntegralRowCompat : IntegralRowLevelCompatibility) (levels : CrossLevelGradingReduction) (comm : CrossLevelOppositeCompatibility)
     (eval_pairing_cancels : CrossLevelSumCancellation) (agreeOn : LowerGradingFiltrationBound) (preliminary_hypotheses : StandardPairCompatibilityReduction) (standard : TwoCoordinateRowReduction)
     (move : ColumnTorusRenaming) (coordinate_filtration_renaming : CoordinateFiltrationRenaming) : TwoCoordinateLevelCompatibility :=
-  fun lim => standard (preliminary_hypotheses lim importedIteratedJumpAckermannBound (levels move coordinate_filtration_renaming) (cross_level_torus_approx_of_bounds comm eval_pairing_cancels agreeOn))
+  fun lim => standard (preliminary_hypotheses lim hIntegralRowCompat (levels move coordinate_filtration_renaming) (cross_level_torus_approx_of_bounds comm eval_pairing_cancels agreeOn))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

@@ -14,7 +14,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.LT.A.K
 open Matrix PureShimura2.L PureShimura2.Lie Complex Module
-open PureShimura2.GeometricPointStabilizers (centralizerSet wt smul_up_eq_self left_combined_of_linear_input SupportingConsequences center2 IsOptimalLieSubalgebra PrimitiveProjectionPairStatement)
+open PureShimura2.GeometricPointStabilizers (centralizerSet wt integerAdjointEigenspaceSum lieNormalizer SupportingConsequences center2 IsOptimalLieSubalgebra PrimitiveProjectionPairStatement)
 variable {n : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ}
 
 section
@@ -32,9 +32,9 @@ theorem ad_coordMap (x : Vec2 n K) : ad L K' (mapSemilinear τ x) = (ad L K x).m
 theorem ad_coordMap_mulVec (x y : Vec2 n K) : ad L K' (mapSemilinear τ x) *ᵥ mapSemilinear τ y = mapSemilinear τ (ad L K x *ᵥ y) := by rw [coordMap_mulVec, ad_coordMap]
 theorem killing_coordMap (x y : Vec2 n K) : killingForm2 L (mapSemilinear τ x) (mapSemilinear τ y) = τ (killingForm2 L x y) :=
   show (τ ∘ x) ⬝ᵥ killingMatrix2 L K' *ᵥ (τ ∘ y) = τ (x ⬝ᵥ killingMatrix2 L K *ᵥ y) by simp [killingMatrix2, mulVec, dotProduct]
-theorem coordMap_mem_zeroWeight (m : x ∈ smul_up_eq_self L h) : mapSemilinear τ x ∈ smul_up_eq_self L (mapSemilinear τ h) := Submodule.mem_comap.1 (weightSum_le_of_eigen _ (fun i _ v e => Submodule.mem_comap.2
+theorem coordMap_mem_zeroWeight (m : x ∈ integerAdjointEigenspaceSum L h) : mapSemilinear τ x ∈ integerAdjointEigenspaceSum L (mapSemilinear τ h) := Submodule.mem_comap.1 (weightSum_le_of_eigen _ (fun i _ v e => Submodule.mem_comap.2
   (mem_fullWeight_iff.2 (mem_weightSum_of_eigen (i := i) trivial (by rw [ad_coordMap_mulVec, e, Int.cast_smul_eq_zsmul, Int.cast_smul_eq_zsmul, map_zsmul])))) (mem_fullWeight_iff.1 m))
-theorem coordMap_mem_zeroWeight_iff : mapSemilinear τ x ∈ smul_up_eq_self L (mapSemilinear τ h) ↔ x ∈ smul_up_eq_self L h := ⟨fun m => by simpa only [coordMap_symm_apply] using coordMap_mem_zeroWeight τ.symm m, coordMap_mem_zeroWeight τ⟩
+theorem coordMap_mem_zeroWeight_iff : mapSemilinear τ x ∈ integerAdjointEigenspaceSum L (mapSemilinear τ h) ↔ x ∈ integerAdjointEigenspaceSum L h := ⟨fun m => by simpa only [coordMap_symm_apply] using coordMap_mem_zeroWeight τ.symm m, coordMap_mem_zeroWeight τ⟩
 theorem SameCharpolyInReps.map (e : SameCharpolyInReps L x y) : SameCharpolyInReps L (mapSemilinear τ x) (mapSemilinear τ y) := fun m ρ k => by
   obtain ⟨φ, f⟩ : ∃ φ : Vec2 n K →ₗ[K] SquareMatrix m K, ∀ v, φ v = τ.symm.toRingHom.mapMatrix (ρ (mapSemilinear τ v)) :=
     ⟨⟨⟨fun v => τ.symm.toRingHom.mapMatrix (ρ (mapSemilinear τ v)), fun u v => by simp only [map_add]⟩, fun c v => Matrix.ext fun i j =>
@@ -52,7 +52,7 @@ structure isDefinedAtLevel (ε : SquareMatrix n K) : Prop where
   exists_fourth_roots : ∀ x, (ad L K a *ᵥ ad L K a *ᵥ x = 0 → ad L K a *ᵥ x = 0) ∧
     ∀ y, x ∈ U → ad L K a *ᵥ x = 0 → ad L K a *ᵥ y = 0 → ad L K x *ᵥ y = 0
   hMaxSpectrum : ∀ x, x ∈ V → (∀ y, y ∈ V → ad L K a *ᵥ y = 0 → ad L K x *ᵥ y = 0) → ad L K a *ᵥ x = 0
-  sp : ∀ W : centralizerSet n K, (∀ s, s ∈ V → ad L K a *ᵥ s = 0 → (∀ v, v ∈ smul_up_eq_self L s) → s ∈ W) → ∀ x, x ∈ V → ad L K a *ᵥ x = 0 → x ∈ W
+  sp : ∀ W : centralizerSet n K, (∀ s, s ∈ V → ad L K a *ᵥ s = 0 → (∀ v, v ∈ integerAdjointEigenspaceSum L s) → s ∈ W) → ∀ x, x ∈ V → ad L K a *ᵥ x = 0 → x ∈ W
 theorem isDefinedAtLevel.map {ε : SquareMatrix n K} (p : isDefinedAtLevel L U V a ε) : isDefinedAtLevel L (U.comap (mapSemilinear τ.symm)) (V.comap (mapSemilinear τ.symm)) (mapSemilinear τ a) (ε.map τ) := by
   refine ⟨?_, fun W => ?_, ?_, ?_, ?_, ?_, fun W => ?_⟩ <;>
     simp only [(coordMap_surjective2 τ).forall, Submodule.mem_comap, ad_coordMap_mulVec, ← coordMap_mulVec τ ε, coordMap_symm_apply, coordMap_eq_zero_iff, killing_coordMap, coordMap_mem_zeroWeight_iff, map_eq_zero]
@@ -64,7 +64,7 @@ theorem isDefinedAtLevel.mulVec_ad_eq {ε : SquareMatrix n K} (p : isDefinedAtLe
   rw [p.monoElt, (p.pr x).2.2, (p.pr x).2.2, (p.pr _).2.1 (p.pr y).1]
 theorem isDefinedAtLevel.id2 {ε : SquareMatrix n K} (p : isDefinedAtLevel L U V a ε) : IsAdStable L U := fun x y m => by rw [← (p.pr y).2.1 m, ← (p.pr x).2.2]; exact (p.pr _).1
 variable (L U V a) in
-def SegmentOutputs : Prop := ∃ x, x ∈ V ∧ ad L K a *ᵥ x = 0 ∧ (¬ ∀ v, v ∈ U → v ∈ smul_up_eq_self L x) ∧ ∃ W : centralizerSet n K, (∀ v, v ∈ W → v ∈ U ∧ v ∈ smul_up_eq_self L x) ∧
+def SegmentOutputs : Prop := ∃ x, x ∈ V ∧ ad L K a *ᵥ x = 0 ∧ (¬ ∀ v, v ∈ U → v ∈ integerAdjointEigenspaceSum L x) ∧ ∃ W : centralizerSet n K, (∀ v, v ∈ W → v ∈ U ∧ v ∈ integerAdjointEigenspaceSum L x) ∧
   (∀ u v, u ∈ V → v ∈ W → ad L K u *ᵥ v ∈ W) ∧ ∃ z, z ∈ W ∧ ¬ z = 0 ∧ IsNilpotent (ad L K z)
 theorem SegmentOutputs.map (o : SegmentOutputs L (U.comap (mapSemilinear τ.symm)) (V.comap (mapSemilinear τ.symm)) (mapSemilinear τ a)) : SegmentOutputs L U V a := by
   simp only [SegmentOutputs, (coordMap_surjective2 τ).forall, (coordMap_surjective2 τ).exists, Submodule.mem_comap, ad_coordMap_mulVec, coordMap_symm_apply, coordMap_eq_zero_iff, coordMap_mem_zeroWeight_iff] at o
@@ -163,7 +163,7 @@ theorem spectrum_cube_eq_self (σ : IsIntegralAutomorph) {c : ℂ} (e : c ∈ sp
   simp only [galoisMap_bracket, galoisMap_galoisMap_symm] at t
   rw [bracket_apply, bracket_apply, bracket_apply, p.mulVec_ad_eq, p.mulVec_ad_eq, ← p.monoElt, g, mulVec_smul, g, mulVec_smul, mulVec_smul, g, smul_smul, smul_smul] at t
   exact (pow_three' c).trans (smul_left_injective ℂ v0 t)
-theorem segment_outputs_of_nonabelian (hModLoc : quotient_mul_inclusion) (hFinMod : DefiningMatrixHeightBound) {E r} {A : Matrix (Fin r) (Fin r) ℤ} (P : RationalSlTwoFrame L J E A ⊤) (cm : IsSpecialPoint E)
+theorem segment_outputs_of_nonabelian (hModLoc : NormalizedKillingSubalgebraExists) (hFinMod : DefiningMatrixHeightBound) {E r} {A : Matrix (Fin r) (Fin r) ℤ} (P : RationalSlTwoFrame L J E A ⊤) (cm : IsSpecialPoint E)
     (add7 : ¬ Ab A (Set.range P.μ)) {σ₀ : IsIntegralAutomorph} (u : P.μ σ₀ ≠ 0) (ne : ∀ i, ε *ᵥ P.e i ≠ 0)
     (e : ∀ σ, ∃ x, x ∈ V ∧ PureShimura2.ad L ℂ a *ᵥ x = 0 ∧ SameCharpolyInReps L (ε *ᵥ S σ (-I • permutationTags J)) x) : SegmentOutputs L U V a := by
   obtain ⟨G, _, _, _, _, _, j, π, hFirstCond, hJPi, hBracket, hLieHom⟩ := exists_simple_killing_factor hIndexJ p (ne ⟨0, P.isActiveSlot.2⟩)
@@ -181,7 +181,7 @@ theorem segment_outputs_of_nonabelian (hModLoc : quotient_mul_inclusion) (hFinMo
     fun y f => by
       obtain ⟨c, rfl⟩ := hJSurjU a p.le.2.2.1
       exact (hH y).2 ((p.exists_fourth_roots _).1 (by rw [← hBracket, ← hBracket, f c ((hH c).2 (ad_mulVec_self _)), map_zero]))
-  have hMemIff : ∀ x v, v ∈ perm_apply_eq_of_fixes_torsion x ↔ j v ∈ smul_up_eq_self L (j x) := fun x v => ⟨fun f => Submodule.mem_comap.1 (iSup_le (a := (smul_up_eq_self L (j x)).comap j)
+  have hMemIff : ∀ x v, v ∈ adIntEigenspaceSum x ↔ j v ∈ integerAdjointEigenspaceSum L (j x) := fun x v => ⟨fun f => Submodule.mem_comap.1 (iSup_le (a := (integerAdjointEigenspaceSum L (j x)).comap j)
     (fun i w g => Submodule.mem_comap.2 (mem_fullWeight_iff.2 (mem_weightSum_of_eigen (i := i) trivial (by
       rw [← hBracket, ← map_smul]; exact congrArg j (End.mem_eigenspace_iff.1 g))))) f), fun f => by
     rw [← hFirstCond v]
@@ -265,7 +265,7 @@ theorem same_charpoly_domain_points {x y : Vec2 D.n ℝ} (a : x ∈ D.X) (b : y 
     refine Submodule.smul_mem _ _ (neg_mem (mem_weightSum_of_eigen (i := 1) one_pos ?_))
     rw [ad_smul, smul_mulVec, show ad D.L ℂ (permutationTags _) *ᵥ _ = _ from cayley_shift_eigen (mem_periods_of_mem_domain b) c, smul_smul]; simp
 
-theorem primitive_projection_pair_holds (l1 : Siegel2.coefficientNorm2) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (fix_advice : boundedFullFrameExists) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (hFinMod : DefiningMatrixHeightBound) (hModLoc : quotient_mul_inclusion) : PrimitiveProjectionPairStatement := by
+theorem primitive_projection_pair_holds (l1 : Siegel2.coefficientNorm2) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (fix_advice : boundedFullFrameExists) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (hFinMod : DefiningMatrixHeightBound) (hModLoc : NormalizedKillingSubalgebraExists) : PrimitiveProjectionPairStatement := by
   intro D l _ ε U a haMem14 h V y hy hVSpec hStep ⟨e1, e2, e3⟩ H ht
   obtain ⟨J, hFirstCond, E, r, A, cm, P, -⟩ := fix_advice D.n D.L D.y₀ D.mem ⟨Nat.pos_of_ne_zero fun z => hVSpec.1
     (funext fun i => (Fin.cast z i).elim0), hVSpec.2⟩

@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.Lattice3.Reduction25
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
-open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
+open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
 
 section
 variable {P : ℕ → ValuationSubring ℂ → Prop} {R R' : ∀ p, Place2 p → Prop} {N : ℕ}
@@ -111,7 +111,7 @@ theorem exists_coord_valuation_eq_one2 (h : m.CoordinateFamily V x) : ∃ i, V.v
   obtain ⟨c, k, u⟩ := h.2
   obtain ⟨i, r⟩ := support_nonempty_of_mem_characters k
   refine ⟨i, ((V.valuation_le_one_iff _).2 (h.1 i)).antisymm (not_lt.1 fun l => u.not_lt ?_)⟩
-  rw [termModel.degree_le_of_bounded_shear, ← Finsupp.mul_prod_erase c i _ r, map_mul, map_mul, map_pow, map_pow]
+  rw [termModel.generatorMonomial, ← Finsupp.mul_prod_erase c i _ r, map_mul, map_mul, map_pow, map_pow]
   exact mul_lt_one_of_nonneg_of_lt_one_left zero_le (pow_lt_one₀ zero_le l (Finsupp.mem_support_iff.1 r))
     ((V.valuation_le_one_iff _).2 (m.ev_mem_of_coords_mem (K := ⊤) h.1 _ (m.monomial_mem2 V _)))
 theorem valuation_le_one_of_smul_mem (h : m.CoordinateFamily V x) {s : ℂ} (k : ∀ i, s * T.ev x (m.z i) ∈ V) : V.valuation s ≤ 1 := by

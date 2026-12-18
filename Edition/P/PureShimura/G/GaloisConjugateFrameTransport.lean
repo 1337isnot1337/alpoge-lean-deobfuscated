@@ -12,17 +12,17 @@ noncomputable section
 namespace PureShimura2.Top.U
 open Matrix Complex PureShimura2.L PureShimura2.Lie
 variable {n m r : ℕ} {L : LieLattice2 n} {L' : LieLattice2 m} {α : Matrix (Fin m) (Fin n) ℚ} {J : Vec2 n ℝ} {J' : Vec2 m ℝ} {E : TriBits}
-  {A : Matrix (Fin r) (Fin r) ℤ} {U : ShiftedBaseIndex n}
+  {A : Matrix (Fin r) (Fin r) ℤ} {U : RationalSubspace n}
 
 theorem signMatrix (σ : ℂ ≃+* ℂ) (v : Vec2 n ℂ) : σ ∘ (hqMem3 ℂ α *ᵥ v) = hqMem3 ℂ α *ᵥ (σ ∘ v) :=
   funext fun i => by simp [hqMem3, mulVec, dotProduct]
 theorem intStep (v : Vec2 n ℂ) : star (hqMem3 ℂ α *ᵥ v) = hqMem3 ℂ α *ᵥ star v := funext fun i => by simp [hqMem3, mulVec, dotProduct]
-theorem span_image_map {R : Type} [Field R] [CharZero R] : Submodule.span R (padicVal R '' (U.map α.mulVecLin : ShiftedBaseIndex m)) =
+theorem span_image_map {R : Type} [Field R] [CharZero R] : Submodule.span R (padicVal R '' (U.map α.mulVecLin : RationalSubspace m)) =
     (Submodule.span R (padicVal R '' U)).map (hqMem3 R α).mulVecLin := by
   rw [Submodule.map_span, Submodule.map_coe, Set.image_image, Set.image_image]
   simp only [mulVecLin_apply, ratCastMatrix_mulVec]
 theorem transport_along_embedding (P : RationalSlTwoFrame L J E A U) (h : IsAdjointIntertwiner L L' α) (hIndexJ : realMatrix α * ad L ℝ J = ad L' ℝ J' * realMatrix α) (ne : ∀ i, hqMem3 ℂ α *ᵥ P.e i ≠ 0)
-    {U' : ShiftedBaseIndex m} (e : U.map α.mulVecLin = U') : ∃ P' : RationalSlTwoFrame L' J' E A U', P'.μ = P.μ ∧ (P.IsGaloisCompatible2 → P'.IsGaloisCompatible2) := by
+    {U' : RationalSubspace m} (e : U.map α.mulVecLin = U') : ∃ P' : RationalSlTwoFrame L' J' E A U', P'.μ = P.μ ∧ (P.IsGaloisCompatible2 → P'.IsGaloisCompatible2) := by
   subst e
   have b : ∀ x y, monoElt L' ℂ (hqMem3 ℂ α *ᵥ x) (hqMem3 ℂ α *ᵥ y) = hqMem3 ℂ α *ᵥ monoElt L ℂ x y := fun x y => ((h.splitting_map ℂ).monoElt x y).symm
   have j : ∀ y, monoElt L' ℂ (permutationTags J') (hqMem3 ℂ α *ᵥ y) = hqMem3 ℂ α *ᵥ monoElt L ℂ (permutationTags J) y := fun y => by

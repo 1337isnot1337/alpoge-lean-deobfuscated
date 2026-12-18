@@ -100,13 +100,13 @@ theorem nonvanishing_set_open_dense {Ω : Matrix (Fin G) (Fin G) ℂ} (hPos22 : 
 theorem exists_countable_dense_open_generic {K : ComplexSubfield} {A : AbelianVariety3 K} {σ : K →+* ℂ} {g : ℕ} {U : A.X.left.Opens}
     {t : Fin g → Γ(A.X.left, U)} {u : (Fin g → ℂ) →+ CoordinateFamily A σ} (hu : IsNormalizedExponential t u) :
     ∃ (ι : Type) (_ : Countable ι) (S : ι → Set (Fin g → ℂ)), (∀ i, IsOpen (S i)) ∧ (∀ i, Dense (S i)) ∧
-      ∀ z, (∀ i, z ∈ S i) → ∀ O : A.X.left.Opens, Nonempty O → ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ O := by
+      ∀ z, (∀ i, z ∈ S i) → ∀ O : A.X.left.Opens, Nonempty O → ⊤ ≤ (u z).schemeHom ⁻¹ᵁ O := by
   have hu' : Hypotheses.IsNormalizedExponential (X := diagonalEqualizer.stepFiber.model5 A) t u := ⟨hu.1, hu.2, hu.3, hu.4⟩
   have : IsIntegral A.X.left := GeometricallyIntegral.isIntegral_of_subsingleton A.X.hom
-  obtain ⟨W₀, hW0Affine, w₁, -⟩ := exists_isAffineOpen_mem_and_subset (X := A.X.left) (U := ⊤) (x := (u 0).exists_morphism_of_point_map default) trivial
+  obtain ⟨W₀, hW0Affine, w₁, -⟩ := exists_isAffineOpen_mem_and_subset (X := A.X.left) (U := ⊤) (x := (u 0).schemeHom default) trivial
   have := PeriodLatticeRealization.countable_sections (A := diagonalEqualizer.stepFiber.model5 A) hW0Affine
   refine ⟨Γ(A.X.left, W₀), inferInstance, fun s => {z | (A.X.left.basicOpen s : Set A.X.left).Nonempty →
-    ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ A.X.left.basicOpen s}, fun s => ?_, fun s => ?_, fun z hz O hO => ?_⟩
+    ⊤ ≤ (u z).schemeHom ⁻¹ᵁ A.X.left.basicOpen s}, fun s => ?_, fun s => ?_, fun z hz O hO => ?_⟩
   · by_cases h : (A.X.left.basicOpen s : Set A.X.left).Nonempty
     · simpa [h] using (hu.holomorphic (A.X.left.basicOpen s) 0).1
     · simp [h]

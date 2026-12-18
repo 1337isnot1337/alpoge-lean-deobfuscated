@@ -71,7 +71,7 @@ theorem fiber_power_reduction_step_proof : UniformBounds2.FiberPowerReductionBun
     · exact ⟨{g | g ∈ E ∧ g ∈ W R p}, fun g => ⟨And.intro, fun a => ⟨hELeV a.1, a.2⟩⟩, fun a => (h a).elim⟩
   choose G hG slotDegree using key
   have ex : ∀ᶠ p in primesAtTop, p % m = 1 → AuxiliaryBounds W t y m N ρ E V K p (G p) := by
-    filter_upwards [ev, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Ω R).1, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Qbar R).1, (DerivationHeights.ModPReduction.residue_degree_trace_compat W hW R R).2 _ _ D' f'.survives, DerivationHeights.ModPReduction.hPos13.eventually_prime2,
+    filter_upwards [ev, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Ω R).1, (DerivationHeights.ModPReduction.reductionAxioms_holds W hW Qbar R).1, (DerivationHeights.ModPReduction.residue_degree_trace_compat W hW R R).2 _ _ D' f'.survives, DerivationHeights.ModPReduction.GradedModuleValuations.eventually_prime2,
       (eventually_ge_atTop (m * N + 1)).filter_mono (inf_le_left : primesAtTop ≤ atTop)] with p a ⟨⟨_⟩, _⟩ ⟨⟨_⟩, _, _⟩ c pp size2 h
     obtain ⟨D₁, fr, -⟩ := c
     obtain ⟨C, hC⟩ := DerivationHeights.Frame2.exists_cartier_operator p (upperThreshold (W Qbar p)) _ _ _ D₁ pp fr

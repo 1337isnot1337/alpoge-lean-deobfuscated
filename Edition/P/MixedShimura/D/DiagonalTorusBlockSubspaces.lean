@@ -63,13 +63,13 @@ def firstColLinear (ι : Type) (n : ℕ) : (ι → R) →ₗ[R] Matrix ι (Fin (
     ext i j
     refine Fin.cases ?_ (fun j => ?_) j <;> simp [firstColumnMatrix]
 variable (R) in
-def cast_finrank_pos (n : ℕ) : (Fin n → R) →ₗ[R] ReducedFourVertexData (n + 1) R where
+def fiberDiagonalLinearMap (n : ℕ) : (Fin n → R) →ₗ[R] ReducedFourVertexData (n + 1) R where
   toFun := fiberDiagonal 0
   map_add' w w' := by rw [fiber_diagonal_add, add_zero]
   map_smul' t w := by rw [smul_fiber_diagonal, mul_zero]; rfl
 theorem mem_span_single_sup_map_iff {L : Submodule R (Fin n → R)} {s : ReducedFourVertexData (n + 1) R} :
-    s ∈ Submodule.span R {(single 0 0 1 : ReducedFourVertexData (n + 1) R)} ⊔ L.map (cast_finrank_pos R n) ↔ ∃ w ∈ L, ∃ a, s = fiberDiagonal a w := by
-  have k : ∀ (a : R) (w : Fin n → R), a • (single 0 0 1 : ReducedFourVertexData (n + 1) R) + cast_finrank_pos R n w = fiberDiagonal a w := fun a w => by
+    s ∈ Submodule.span R {(single 0 0 1 : ReducedFourVertexData (n + 1) R)} ⊔ L.map (fiberDiagonalLinearMap R n) ↔ ∃ w ∈ L, ∃ a, s = fiberDiagonal a w := by
+  have k : ∀ (a : R) (w : Fin n → R), a • (single 0 0 1 : ReducedFourVertexData (n + 1) R) + fiberDiagonalLinearMap R n w = fiberDiagonal a w := fun a w => by
     rw [smul_single_eq_torusDiag]
     exact (fiber_diagonal_add a 0 0 w).trans (by rw [add_zero, zero_add])
   rw [Submodule.mem_sup]
@@ -116,11 +116,11 @@ theorem mem_spanOver_top {ι : Type} [Fintype ι] (x : ι → R) : x ∈ spanOve
     ⟨fun j => if i = j then 1 else 0, trivial, funext fun j => ?_⟩)
   by_cases e : i = j <;> simp [e]
 end
-def fiberDiagonalSubspace (L : Submodule ℚ (Fin n → ℚ)) : Sub (n + 1) := hENondegenerate2 n ⊔ L.map (cast_finrank_pos ℚ n)
+def fiberDiagonalSubspace (L : Submodule ℚ (Fin n → ℚ)) : Sub (n + 1) := hENondegenerate2 n ⊔ L.map (fiberDiagonalLinearMap ℚ n)
 theorem mem_torusSubspace_iff {L : Submodule ℚ (Fin n → ℚ)} {s} : s ∈ fiberDiagonalSubspace L ↔ ∃ w ∈ L, ∃ a, s = fiberDiagonal a w := mem_span_single_sup_map_iff
 theorem mem_complex_torusSubspace_iff {L : Submodule ℚ (Fin n → ℚ)} {s} :
     s ∈ baseChangeSubmodule ℂ (fiberDiagonalSubspace L) ↔ ∃ w ∈ spanOver2 ℂ (L : Set (Fin n → ℚ)), ∃ a, s = fiberDiagonal a w := by
-  rw [fiberDiagonalSubspace, rationalSpanOver_sup, rationalSpanOver_cornerLine, rationalSpanOver_map_linear (cast_finrank_pos ℚ n) (cast_finrank_pos ℂ n) fun b =>
+  rw [fiberDiagonalSubspace, rationalSpanOver_sup, rationalSpanOver_cornerLine, rationalSpanOver_map_linear (fiberDiagonalLinearMap ℚ n) (fiberDiagonalLinearMap ℂ n) fun b =>
     (map_fiber_diagonal (Rat.castHom ℂ) 0 b).trans (congrArg (fun a => fiberDiagonal a fun j => (b j : ℂ)) Rat.cast_zero)]
   exact mem_span_single_sup_map_iff
 theorem mem_real_firstColSpan_iff {B : Submodule ℚ (SymplecticIndex g → ℚ)} {v} :
@@ -161,14 +161,14 @@ theorem exists_int_shift_logDiag_exp (u : Fin n → ℂ) : ∃ k : Fin n → ℤ
   rw [hIdem4, hk j, div_eq_iff this, Pi.add_apply]
   ring
 theorem ex_eq_of_integer_shift (o : Option {p : Fin (n + 1) × Fin (n + 1) // p.1 ≤ p.2}) (s : CoordinateFamily (n + 1)) (k : Fin n → ℤ) :
-    ex ((fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) ⬝ᵥ (s + fiberDiagonal 0 fun j => (k j : ℂ)) *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) / 2) =
-      ex ((fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) ⬝ᵥ s *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) / 2) := by
-  obtain ⟨m, hm⟩ : ∃ m : Fin (n + 1) → ℤ, (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) = fun j => (m j : ℂ) := by
+    ex ((fun j => (pairIndicator o j : ℂ)) ⬝ᵥ (s + fiberDiagonal 0 fun j => (k j : ℂ)) *ᵥ (fun j => (pairIndicator o j : ℂ)) / 2) =
+      ex ((fun j => (pairIndicator o j : ℂ)) ⬝ᵥ s *ᵥ (fun j => (pairIndicator o j : ℂ)) / 2) := by
+  obtain ⟨m, hm⟩ : ∃ m : Fin (n + 1) → ℤ, (fun j => (pairIndicator o j : ℂ)) = fun j => (m j : ℂ) := by
     cases o with
-    | none => exact ⟨0, funext fun j => by simp [mul_vec_eq_of_cm_fixed_torsion]⟩
+    | none => exact ⟨0, funext fun j => by simp [pairIndicator]⟩
     | some p =>
       refine ⟨fun j => if j = p.1.1 ∨ j = p.1.2 then 1 else 0, funext fun j => ?_⟩
-      by_cases e : j = p.1.1 ∨ j = p.1.2 <;> simp [mul_vec_eq_of_cm_fixed_torsion, e]
+      by_cases e : j = p.1.1 ∨ j = p.1.2 <;> simp [pairIndicator, e]
   rw [hm]
   refine Complex.exp_eq_exp_iff_exists_int.2 ⟨∑ j, m j.succ * k j * m j.succ, ?_⟩
   have : (fun j => (m j : ℂ)) ⬝ᵥ (fiberDiagonal 0 fun j => (k j : ℂ)) *ᵥ (fun j => (m j : ℂ)) =

@@ -42,7 +42,7 @@ lemma mid_one_coord [Nonempty ι] (hm : ∀ i t, DependsOnOneCoord (m · i t)) (
   simp only [mid_apply]
   exact DependsOnOneCoord.dite2 (fun _ => hm i (G.φ t)) fun _ => ⟨Classical.arbitrary ι, fun _ => i.1 t, fun _ => rfl⟩
 
-def eq_zero_of_zsmul_eq_zero (col : (NodeSpace T η → BinaryVector T) → NodeSpace T η → BinaryVector η) (s : Bool) : NodeSpace T η → BinaryVector η :=
+def twoLayerNames (col : (NodeSpace T η → BinaryVector T) → NodeSpace T η → BinaryVector η) (s : Bool) : NodeSpace T η → BinaryVector η :=
   cond s (col (G.mid (col Prod.fst))) (col Prod.fst)
 
 lemma exists_two_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintype CodeBit] (hT : 5 ≤ T) (hη : η ≤ T) :
@@ -53,7 +53,7 @@ lemma exists_two_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintyp
   obtain ⟨col, hpc, hcol⟩ := exists_coloring_of_claim hc (NodeSpace T η) CodeBit (Fin T) (σ := 2 * T) (η := η)
     (by rw [card_node_space, two_mul, pow_add]; exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num) hη))
     (by omega)
-  have hColorSpec : ∀ c, hasOppositePairs c → G.withinBounds c (G.eq_zero_of_zsmul_eq_zero (col c)) := by
+  have hColorSpec : ∀ c, hasOppositePairs c → G.withinBounds c (G.twoLayerNames (col c)) := by
     intro c hWitness
     have h0 : EncodesPermutation c Prod.fst (col c Prod.fst) :=
       (hcol c _ hWitness).2 Prod.snd fun i j _ _ h1 _ h2 => Prod.ext h1 h2
@@ -62,11 +62,11 @@ lemma exists_two_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintyp
     · exact (hcol c _ hWitness).1 i a
     · exact h0
     · exact (hcol c _ hWitness).2 _ (G.mid_names_distinct h0)
-  refine ⟨fun c => G.eq_zero_of_zsmul_eq_zero (col c), hColorSpec, ?_⟩
+  refine ⟨fun c => G.twoLayerNames (col c), hColorSpec, ?_⟩
   intro ι c o hExistsIndex hIndexCondition
   have : Nonempty ι := let ⟨i, _⟩ := hExistsIndex 0 (.inl true); ⟨i⟩
   let f : (ι → F) → Option Bool × NodeSpace T η × Fin η → F := fun x b =>
-    b.1.elim (lead (c x) (G.shiftedName true (G.eq_zero_of_zsmul_eq_zero (col (c x)) true)) b.2.1 b.2.2) fun s => G.eq_zero_of_zsmul_eq_zero (col (c x)) s b.2.1 b.2.2
+    b.1.elim (lead (c x) (G.shiftedName true (G.twoLayerNames (col (c x)) true)) b.2.1 b.2.2) fun s => G.twoLayerNames (col (c x)) s b.2.1 b.2.2
   have hc' : ∀ j t, DependsOnOneCoord fun y : ι ⊕ (Option Bool × NodeSpace T η × Fin η) → F => c (fun i => y (.inl i)) j t :=
     fun j t => depends_on_one_coord_inl2 (hExistsIndex j t)
   have hm : ∀ s i t, DependsOnOneCoord fun y : ι ⊕ (Option Bool × NodeSpace T η × Fin η) → F => y (.inr (some s, i, t)) :=
@@ -99,7 +99,7 @@ lemma exists_two_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintyp
     (fun p t => depends_on_one_coord_inl2 (hIndexCondition s p t)) (le_of_eq (by rw [card_node_space, card_labeled_node]; ring))
     (by rw [pow_add, two_mul, pow_add]; nlinarith [Nat.pow_le_pow_right (n := 2) (by norm_num) hη, Nat.one_le_two_pow (n := T)])
     (by simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit, Fintype.card_bool]; omega)
-  have H := elim_unique_witness (q := fun x => o x = G.boxRowCode2 (c x) (G.eq_zero_of_zsmul_eq_zero (col (c x))) ∧ hasOppositePairs (c x)) (H1.conj2 (H2.conj2 hSumIndexEstimate)) f ?_
+  have H := elim_unique_witness (q := fun x => o x = G.boxRowCode2 (c x) (G.twoLayerNames (col (c x))) ∧ hasOppositePairs (c x)) (H1.conj2 (H2.conj2 hSumIndexEstimate)) f ?_
   · refine H.mono ?_ fun _ => rfl
     simp only [Fintype.card_bool, Fintype.card_prod, Fintype.card_option, Fintype.card_fin, Fintype.card_fun,
       ZMod.card]
@@ -124,14 +124,14 @@ lemma exists_two_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintyp
     obtain ⟨hw, hWitness⟩ := isLeadOutput_iff.1 hLogD
     have e0 : (fun i t => b (some false, i, t)) = col (c x) Prod.fst := hcs false
     have e1 : (fun i t => b (some true, i, t)) = col (c x) (G.mid fun i t => b (some false, i, t)) := hcs true
-    have ht : (fun i t => b (some true, i, t)) = G.eq_zero_of_zsmul_eq_zero (col (c x)) true := by rw [e1, e0]; rfl
-    have hmp : ∀ s i t, b (some s, i, t) = G.eq_zero_of_zsmul_eq_zero (col (c x)) s i t := by
+    have ht : (fun i t => b (some true, i, t)) = G.twoLayerNames (col (c x)) true := by rw [e1, e0]; rfl
+    have hmp : ∀ s i t, b (some s, i, t) = G.twoLayerNames (col (c x)) s i t := by
       intro s i t; cases s
       · exact congrFun (congrFun e0 i) t
       · exact congrFun (congrFun ht i) t
-    have hw' : (fun i t => b (none, i, t)) = lead (c x) (G.shiftedName true (G.eq_zero_of_zsmul_eq_zero (col (c x)) true)) := by
+    have hw' : (fun i t => b (none, i, t)) = lead (c x) (G.shiftedName true (G.twoLayerNames (col (c x)) true)) := by
       rw [← ht]; exact hw
-    have hwp : ∀ i t, b (none, i, t) = lead (c x) (G.shiftedName true (G.eq_zero_of_zsmul_eq_zero (col (c x)) true)) i t :=
+    have hwp : ∀ i t, b (none, i, t) = lead (c x) (G.shiftedName true (G.twoLayerNames (col (c x)) true)) i t :=
       fun i t => congrFun (congrFun hw' i) t
     refine ⟨funext fun ⟨o', i, t⟩ => ?_, funext fun s => ?_, hWitness⟩
     · cases o' <;> simp only [f, Option.elim, hmp, hwp]

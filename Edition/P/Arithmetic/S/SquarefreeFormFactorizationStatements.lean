@@ -49,7 +49,7 @@ structure FactorizationDataConditions (d q r K' : ℕ) (G : MvPolynomial (Fin 2)
   norm_a : d * (h - o) ≤ integerLogHeight (Algebra.norm ℤ (z Constraint.denominatorVar))
   mean : 0 ≤ A ∧ A ≤ q * h + o
   beta : logHouse (z Constraint.beta) ≤ (q * h - A + o) / r
-  core : logHouse (z Constraint.normalize_with_positions) ≤ A + o
+  core : logHouse (z Constraint.coreVar) ≤ A + o
   lead : d * (K' * (h - o) + (1 - 2 / (r : ℝ)) * A - N - o) ≤ integerLogHeight (Algebra.norm ℤ (z Constraint.lead))
   all : ∀ x, logHouse (z x) ≤ (2 * K' + 9 * d * q) * h
 

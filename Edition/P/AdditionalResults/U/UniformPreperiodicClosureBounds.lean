@@ -43,7 +43,7 @@ def HasNullstellensatzCertificate (f : ProjectiveEndomorphism ℂ N d) : Prop :=
 def isGoodExceptionalSubvariety (f : ProjectiveEndomorphism ℂ N d) (Y Z : Set (CoordinateFamily N)) : Prop := IsBoundedProjectiveVariety b Z ∧ Z ⊆ Y ∧ IsLocallyBoundedCovered b f Z ∧
   ∃ v ≤ b, HasNullstellensatzCertificate v f ∧ ∀ x ∈ Y, x ∈ Z ∨ ∃ l ≤ b, HasSmallMonomialRelation b ((v + 2) ^ (v + 5) + 1) (f.map_mem2^[l] x)
 def IsAlgebraicHomogeneous (g : Place2 ι) : Prop := (∀ m, IsAlgebraic ℚ (g.coeff m)) ∧ ∃ e, g.IsHomogeneous e
-def compare_of_coordinate_dependence (x : ι → ℂ) : Set (ι → ℂ) := {y | y ≠ 0 ∧ ∀ g, IsAlgebraicHomogeneous g → eval x g = 0 → eval y g = 0}
+def algebraicHomogeneousClosure (x : ι → ℂ) : Set (ι → ℂ) := {y | y ≠ 0 ∧ ∀ g, IsAlgebraicHomogeneous g → eval x g = 0 → eval y g = 0}
 def isAlgebraicPoint (y : ι → ℂ) : Prop := ∀ i, IsAlgebraic ℚ (y i)
 end cmFieldPropertiesProof
 def ForAllAdmissibleSystems (k : ℕ) (P : ∀ {N d : ℕ}, ProjectiveEndomorphism ℂ N d → Set (CoordinateFamily N) → Prop) : Prop := ∀ N d (f : ProjectiveEndomorphism ℂ N d) Y, isBoundedMap k f → IsBoundedProjectiveVariety k Y → P f Y
@@ -79,11 +79,11 @@ def EventualHeightComparison : Prop := ∀ N d (f : ProjectiveEndomorphism ℂ N
 def SupportPointHeightLowerBound : Prop := ∀ (A : HeightStructure) (ι : Type) [Fintype ι] b Λ (y : ι → ℂ), HasSmallMonomialRelation b Λ y → Λ ≤ A.h y
 def CanonicalHeightComparison2 : Prop := ∀ N d (f : ProjectiveEndomorphism ℂ N d), 2 ≤ d → (∀ A b x, HasNullstellensatzCertificate b f → x ≠ 0 → A.h x ≤ logHeight2 A (toConeEndomorphism f) x + ((b + 2) ^ (b + 5) : ℕ)) ∧ ((∀ i, IsAlgebraicHomogeneous (f.F i)) → ∃ b, HasNullstellensatzCertificate b f)
 def EffectiveSmallHeightDichotomy : Prop := ∀ n, ∃ c : ℝ, ∀ A, PairingMatrix.IsGaloisInvariantHeight A → ∀ (x : Fin n → ℂ) (Λ : ℕ), x ≠ 0 → (∃ b, HasSmallMonomialRelation b Λ x) ∨
-  ∀ g, IsAlgebraicHomogeneous g → eval x g ≠ 0 → ∃ y ∈ compare_of_coordinate_dependence x, isAlgebraicPoint y ∧ eval y g ≠ 0 ∧ A.h y ≤ c * (Λ + 1)
-def PointClosureVarietyAndDensity : Prop := ∀ N (x : CoordinateFamily N), x ≠ 0 → IsConeVariety (compare_of_coordinate_dependence x) ∧ ∀ P : Set (CoordinateFamily N), (∀ y ∈ P, ∀ c : ℂ, c ≠ 0 → c • y ∈ P) →
-  (∀ g, IsAlgebraicHomogeneous g → eval x g ≠ 0 → ∃ y ∈ P ∩ compare_of_coordinate_dependence x, isAlgebraicPoint y ∧ eval y g ≠ 0) → IsDenseIn P (compare_of_coordinate_dependence x)
-def IterateSupportOrSmallPointsDense : Prop := ∀ A N d (f : ProjectiveEndomorphism ℂ N d) (x : CoordinateFamily N) Λ, PairingMatrix.IsGaloisInvariantHeight A → 2 ≤ d → (∀ i, IsAlgebraicHomogeneous (f.F i)) → x ≠ 0 → (∃ l b, HasSmallMonomialRelation b Λ (f.map_mem2^[l] x)) ∨ hasDenseSmallPoints A f (compare_of_coordinate_dependence x)
-def EventuallyUniformOfLocal : Prop := ∀ n (P : ℕ → (Fin n → ℂ) → Prop), (∀ x ≠ 0, ∃ g, IsAlgebraicHomogeneous g ∧ eval x g ≠ 0 ∧ ∀ᶠ b in atTop, ∀ y ∈ compare_of_coordinate_dependence x, eval y g ≠ 0 → P b y) →
+  ∀ g, IsAlgebraicHomogeneous g → eval x g ≠ 0 → ∃ y ∈ algebraicHomogeneousClosure x, isAlgebraicPoint y ∧ eval y g ≠ 0 ∧ A.h y ≤ c * (Λ + 1)
+def PointClosureVarietyAndDensity : Prop := ∀ N (x : CoordinateFamily N), x ≠ 0 → IsConeVariety (algebraicHomogeneousClosure x) ∧ ∀ P : Set (CoordinateFamily N), (∀ y ∈ P, ∀ c : ℂ, c ≠ 0 → c • y ∈ P) →
+  (∀ g, IsAlgebraicHomogeneous g → eval x g ≠ 0 → ∃ y ∈ P ∩ algebraicHomogeneousClosure x, isAlgebraicPoint y ∧ eval y g ≠ 0) → IsDenseIn P (algebraicHomogeneousClosure x)
+def IterateSupportOrSmallPointsDense : Prop := ∀ A N d (f : ProjectiveEndomorphism ℂ N d) (x : CoordinateFamily N) Λ, PairingMatrix.IsGaloisInvariantHeight A → 2 ≤ d → (∀ i, IsAlgebraicHomogeneous (f.F i)) → x ≠ 0 → (∃ l b, HasSmallMonomialRelation b Λ (f.map_mem2^[l] x)) ∨ hasDenseSmallPoints A f (algebraicHomogeneousClosure x)
+def EventuallyUniformOfLocal : Prop := ∀ n (P : ℕ → (Fin n → ℂ) → Prop), (∀ x ≠ 0, ∃ g, IsAlgebraicHomogeneous g ∧ eval x g ≠ 0 ∧ ∀ᶠ b in atTop, ∀ y ∈ algebraicHomogeneousClosure x, eval y g ≠ 0 → P b y) →
   ∀ᶠ b in atTop, ∀ x ≠ 0, P b x
 def PreperiodicPointsAlgebraicBounded : Prop := (∀ N d (f : ProjectiveEndomorphism ℂ N d), 2 ≤ d → (∀ i, IsAlgebraicHomogeneous (f.F i)) → ∀ x ∈ f.preperiodicPoints, ∃ y, ∃ c : ℂ, isAlgebraicPoint y ∧ x = c • y) ∧
   ∀ N (T : Set (CoordinateFamily N)), (∀ x ∈ T, (∀ c : ℂ, c ≠ 0 → c • x ∈ T) ∧ ∃ y, ∃ c : ℂ, isAlgebraicPoint y ∧ x = c • y) → ∀ᶠ b in atTop, IsBoundedProjectiveVariety b (Bound2.V.polynomialZeroLocus T \ {0})

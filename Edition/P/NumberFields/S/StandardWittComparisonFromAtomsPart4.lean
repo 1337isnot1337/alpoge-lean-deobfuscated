@@ -10,7 +10,7 @@ open Filter MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (ResidueClosureModel)
 
 section Points
@@ -85,13 +85,13 @@ theorem standard_comparison_of_atom_models : standardFrameComparisonReduction :=
     simp only [evalScaledStage, normalizedDimensionGain, LatticeExpression.eval_compose]
     rw [hScaledNEq, base d D m h]
     refine key.trans (mul_le_mul_of_nonneg_right ?_ S.relativeMass_pos.le)
-    change ArithmeticCore.E.UniformDimensionBounds.errorConstant (ArithmeticCore.E.UniformDimensionBounds.o097893 dep) * _ * P.ε ≤ 1 / (k : ℝ)
+    change ArithmeticCore.E.UniformDimensionBounds.errorConstant (ArithmeticCore.E.UniformDimensionBounds.coordIndexCard dep) * _ * P.ε ≤ 1 / (k : ℝ)
     rw [hEpsEq]
     have hw' : ((atomCount x : ℝ) + atomCount x') ≤ k := by exact_mod_cast hw
     have hw0 : (0 : ℝ) ≤ (atomCount x : ℝ) + atomCount x' := by positivity
-    rcases le_or_gt 0 (ArithmeticCore.E.UniformDimensionBounds.errorConstant (ArithmeticCore.E.UniformDimensionBounds.o097893 dep)) with hDefaultNonneg | hDefaultNonneg
+    rcases le_or_gt 0 (ArithmeticCore.E.UniformDimensionBounds.errorConstant (ArithmeticCore.E.UniformDimensionBounds.coordIndexCard dep)) with hDefaultNonneg | hDefaultNonneg
     · exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hw' hDefaultNonneg) hε.le).trans hOneLeK
-    · have : ArithmeticCore.E.UniformDimensionBounds.errorConstant (ArithmeticCore.E.UniformDimensionBounds.o097893 dep) * ((atomCount x : ℝ) + atomCount x') * ε ≤ 0 :=
+    · have : ArithmeticCore.E.UniformDimensionBounds.errorConstant (ArithmeticCore.E.UniformDimensionBounds.coordIndexCard dep) * ((atomCount x : ℝ) + atomCount x') * ε ≤ 0 :=
         mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hDefaultNonneg.le hw0) hε.le
       exact this.trans (by positivity)
 

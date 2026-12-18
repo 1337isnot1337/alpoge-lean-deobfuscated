@@ -153,9 +153,9 @@ private theorem sq_norm_smul {N : ℕ} (c : ℂ) (y : ComplexVec N) : normSq2 (c
   simp only [normSq2, Pi.smul_apply, smul_eq_mul, norm_mul, mul_pow, Finset.mul_sum]
 
 private theorem period_frame_first_coord_eq_one {M n : ℕ} {C : Pair (M + 1) n} {Z : PeriodRepresentation n} (u : PeriodFrame C Z) {p : ComplexVec n × ℂ}
-    (hp : p ∈ Z.periodPoints2) : Z.ratio_const_of_sq_eq u.num 1 p 0 = 1 := by
+    (hp : p ∈ Z.periodPoints2) : Z.normalizedPolynomialEval u.num 1 p 0 = 1 := by
   have h := hp.2
-  simp only [PeriodRepresentation.ratio_const_of_sq_eq, u.num_zero, evalAt4]
+  simp only [PeriodRepresentation.normalizedPolynomialEval, u.num_zero, evalAt4]
   rw [Polynomial.eval₂_C, map_pow]
   exact div_self (pow_ne_zero _ h)
 
@@ -180,16 +180,16 @@ private theorem minor_pairing_smul {N k P : ℕ} (l : Fin N → (Fin k → Fin P
 
 private theorem minor_comparison_of_scaled_frame (hG : GramExistenceAndDeterminantChange) (hPL : PairFrameProperties) {M n : ℕ} {C : Pair (M + 1) n} {Z : PeriodRepresentation n}
     (u : PeriodFrame C Z) {constC6 : ℝ}
-    (hBc : ∀ p ∈ Z.periodPoints2, ∀ W, W = C.valueFrame (Z.ratio_const_of_sq_eq u.num 1 p) (fun j => Z.ratio_const_of_sq_eq (u.lift j) 1 p) →
-      normSq2 (Z.ratio_const_of_sq_eq u.num 1 p) * blockMinGram W ≤ constC6 * (‖partner_orientation_spec u.coeff (Z.ratio_const_of_sq_eq u.num 1 p) W‖ ^ 2 * (1 + normSq2 p.1)) ∧
-      ‖partner_orientation_spec u.coeff (Z.ratio_const_of_sq_eq u.num 1 p) W‖ ^ 2 * (1 + normSq2 p.1) ≤ constC6 * (normSq2 (Z.ratio_const_of_sq_eq u.num 1 p) * blockMinGram W))
+    (hBc : ∀ p ∈ Z.periodPoints2, ∀ W, W = C.valueFrame (Z.normalizedPolynomialEval u.num 1 p) (fun j => Z.normalizedPolynomialEval (u.lift j) 1 p) →
+      normSq2 (Z.normalizedPolynomialEval u.num 1 p) * blockMinGram W ≤ constC6 * (‖partner_orientation_spec u.coeff (Z.normalizedPolynomialEval u.num 1 p) W‖ ^ 2 * (1 + normSq2 p.1)) ∧
+      ‖partner_orientation_spec u.coeff (Z.normalizedPolynomialEval u.num 1 p) W‖ ^ 2 * (1 + normSq2 p.1) ≤ constC6 * (normSq2 (Z.normalizedPolynomialEval u.num 1 p) * blockMinGram W))
     {y : ComplexVec (M + 1)} {c : Fin n → ComplexVec C.R} (hy : C.IsPolyBasis y c) {q : ComplexVec n × ℂ}
-    (hq : q ∈ Z.periodPoints2) (hyEq8 : y = y 0 • Z.ratio_const_of_sq_eq u.num 1 q) :
+    (hq : q ∈ Z.periodPoints2) (hyEq8 : y = y 0 • Z.normalizedPolynomialEval u.num 1 q) :
     normSq2 y * blockMinGram (C.valueFrame y c) ≤ constC6 * (‖partner_orientation_spec u.coeff y (C.valueFrame y c)‖ ^ 2 * (1 + normSq2 q.1)) ∧
       ‖partner_orientation_spec u.coeff y (C.valueFrame y c)‖ ^ 2 * (1 + normSq2 q.1) ≤ constC6 * (normSq2 y * blockMinGram (C.valueFrame y c)) := by
   obtain ⟨hyp, -⟩ := hy
-  set x := Z.ratio_const_of_sq_eq u.num 1 q with hxDef
-  set L : Fin n → ComplexVec C.R := fun j => Z.ratio_const_of_sq_eq (u.lift j) 1 q with hLDef
+  set x := Z.normalizedPolynomialEval u.num 1 q with hxDef
+  set L : Fin n → ComplexVec C.R := fun j => Z.normalizedPolynomialEval (u.lift j) 1 q with hLDef
   set F := C.valueFrame x L with hFDef
   have hxb : C.IsPolyBasis x L := (u.basis q hq).2
   have hl : y 0 ≠ 0 := fun h => hyp.1 (by rw [hyEq8, h, zero_smul])
@@ -254,20 +254,20 @@ private theorem minor_comparison_of_scaled_frame (hG : GramExistenceAndDetermina
 private theorem weighted_minor_bound_of_growth (hG : GramExistenceAndDeterminantChange) (hPL : PairFrameProperties) {M n e m j : ℕ} {C : Pair (M + 1) n}
     {Z : PeriodRepresentation n} (u : PeriodFrame C Z) {A B : MvPolynomial (Fin (M + 1)) ℂ} {c constC6 : ℝ}
     (hA : A.IsHomogeneous e) (hB : B.IsHomogeneous e) (hc : 0 ≤ c)
-    (hBc : ∀ p ∈ Z.periodPoints2, ∀ W, W = C.valueFrame (Z.ratio_const_of_sq_eq u.num 1 p) (fun j => Z.ratio_const_of_sq_eq (u.lift j) 1 p) →
-      normSq2 (Z.ratio_const_of_sq_eq u.num 1 p) * blockMinGram W ≤ constC6 * (‖partner_orientation_spec u.coeff (Z.ratio_const_of_sq_eq u.num 1 p) W‖ ^ 2 * (1 + normSq2 p.1)) ∧
-      ‖partner_orientation_spec u.coeff (Z.ratio_const_of_sq_eq u.num 1 p) W‖ ^ 2 * (1 + normSq2 p.1) ≤ constC6 * (normSq2 (Z.ratio_const_of_sq_eq u.num 1 p) * blockMinGram W))
-    (hcov : ∀ y ∈ C.periodPoints2, MvPolynomial.eval y B ≠ 0 → ∃ p ∈ Z.periodPoints2, y = y 0 • Z.ratio_const_of_sq_eq u.num 1 p)
-    (hbound : ∀ p ∈ Z.periodPoints2, ‖MvPolynomial.eval (Z.ratio_const_of_sq_eq u.num 1 p) A‖ ^ 2 *
-        normSq2 (Z.ratio_const_of_sq_eq u.num 1 p) ^ (((n + 1) * (C.k + 1) + 1) * m) ≤
-      c * ‖MvPolynomial.eval (Z.ratio_const_of_sq_eq u.num 1 p) B‖ ^ 2 * (1 + normSq2 p.1) ^ j)
+    (hBc : ∀ p ∈ Z.periodPoints2, ∀ W, W = C.valueFrame (Z.normalizedPolynomialEval u.num 1 p) (fun j => Z.normalizedPolynomialEval (u.lift j) 1 p) →
+      normSq2 (Z.normalizedPolynomialEval u.num 1 p) * blockMinGram W ≤ constC6 * (‖partner_orientation_spec u.coeff (Z.normalizedPolynomialEval u.num 1 p) W‖ ^ 2 * (1 + normSq2 p.1)) ∧
+      ‖partner_orientation_spec u.coeff (Z.normalizedPolynomialEval u.num 1 p) W‖ ^ 2 * (1 + normSq2 p.1) ≤ constC6 * (normSq2 (Z.normalizedPolynomialEval u.num 1 p) * blockMinGram W))
+    (hcov : ∀ y ∈ C.periodPoints2, MvPolynomial.eval y B ≠ 0 → ∃ p ∈ Z.periodPoints2, y = y 0 • Z.normalizedPolynomialEval u.num 1 p)
+    (hbound : ∀ p ∈ Z.periodPoints2, ‖MvPolynomial.eval (Z.normalizedPolynomialEval u.num 1 p) A‖ ^ 2 *
+        normSq2 (Z.normalizedPolynomialEval u.num 1 p) ^ (((n + 1) * (C.k + 1) + 1) * m) ≤
+      c * ‖MvPolynomial.eval (Z.normalizedPolynomialEval u.num 1 p) B‖ ^ 2 * (1 + normSq2 p.1) ^ j)
     {y : ComplexVec (M + 1)} {b : Fin n → ComplexVec C.R} (hy : C.IsPolyBasis y b) (hEvalNe44 : MvPolynomial.eval y B ≠ 0) :
     ‖MvPolynomial.eval y A‖ ^ 2 * ‖partner_orientation_spec u.coeff y (C.valueFrame y b)‖ ^ (2 * j) *
         normSq2 y ^ (((n + 1) * (C.k + 1) + 1) * m) ≤
       c * constC6 ^ j * ‖MvPolynomial.eval y B‖ ^ 2 * ‖y 0‖ ^ (2 * (((n + 1) * (C.k + 1) + 1) * m)) *
         (normSq2 y * blockMinGram (C.valueFrame y b)) ^ j := by
   obtain ⟨q, hq, hyEq8⟩ := hcov y hy.1 hEvalNe44
-  set x := Z.ratio_const_of_sq_eq u.num 1 q with hxDef
+  set x := Z.normalizedPolynomialEval u.num 1 q with hxDef
   set E := ((n + 1) * (C.k + 1) + 1) * m with hE
   have hEvalAScale : MvPolynomial.eval y A = y 0 ^ e * MvPolynomial.eval x A := by
     rw [show MvPolynomial.eval y A = MvPolynomial.eval (y 0 • x) A from congrArg (MvPolynomial.eval · A) hyEq8]
@@ -313,13 +313,13 @@ set_option maxHeartbeats 400000 in
 theorem extension_input : PolynomialGrowthLowerLengthStep := by
   intro hL hD hG hPL M n e m j C Z u A B δ c hA hB hm hj hcov hbound p hp hAB
   obtain ⟨constC6, hBc⟩ := u.compare
-  set x := Z.ratio_const_of_sq_eq u.num 1 p with hxDef
-  have hxb : C.IsPolyBasis x fun j => Z.ratio_const_of_sq_eq (u.lift j) 1 p := (u.basis p hp).2
+  set x := Z.normalizedPolynomialEval u.num 1 p with hxDef
+  have hxb : C.IsPolyBasis x fun j => Z.normalizedPolynomialEval (u.lift j) 1 p := (u.basis p hp).2
   have hx0 : x 0 = 1 := period_frame_first_coord_eq_one u hp
   rw [map_mul] at hAB
   obtain ⟨hAx, hBx⟩ := mul_ne_zero_iff.1 hAB
   have hnx : 0 < normSq2 x := sq_norm_pos_of_ne_zero hxb.1.1
-  have hgp : 0 < blockMinGram (C.valueFrame x fun j => Z.ratio_const_of_sq_eq (u.lift j) 1 p) := ((hG _ _).1 _).2.1.2 hxb.2
+  have hgp : 0 < blockMinGram (C.valueFrame x fun j => Z.normalizedPolynomialEval (u.lift j) 1 p) := ((hG _ _).1 _).2.1.2 hxb.2
   have hnp : 0 < 1 + normSq2 p.1 := by linarith [sq_norm_nonneg p.1]
   set E := ((n + 1) * (C.k + 1) + 1) * m with hE
   have hc : 0 < c := by
@@ -334,7 +334,7 @@ theorem extension_input : PolynomialGrowthLowerLengthStep := by
     have h1 := (hBc p hp _ rfl).1
     by_contra h
     push Not at h
-    have : constC6 * (‖partner_orientation_spec u.coeff x (C.valueFrame x fun j => Z.ratio_const_of_sq_eq (u.lift j) 1 p)‖ ^ 2 * (1 + normSq2 p.1)) ≤ 0 :=
+    have : constC6 * (‖partner_orientation_spec u.coeff x (C.valueFrame x fun j => Z.normalizedPolynomialEval (u.lift j) 1 p)‖ ^ 2 * (1 + normSq2 p.1)) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg h (mul_nonneg (by positivity) hnp.le)
     linarith [mul_pos hnx hgp]
   set κ := c * constC6 ^ j with hκ

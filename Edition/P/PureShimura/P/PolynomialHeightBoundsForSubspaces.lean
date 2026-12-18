@@ -15,7 +15,7 @@ namespace PureShimura2.LinearGroup.HeightBoundedSubspaces
 open Matrix PureShimura2.L PureShimura2.Datum2
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat)
 open ThetaMatrixArithmetic (queryKey)
-variable {n : ℕ} {U V W : ShiftedBaseIndex n} {X Y : ℕ}
+variable {n : ℕ} {U V W : RationalSubspace n} {X Y : ℕ}
 
 theorem exists_eval_le_pow (p : Polynomial ℕ) : ∃ c, ∀ x, p.eval x ≤ (x + 2) ^ c := by
   induction p using Polynomial.induction_on' with
@@ -44,8 +44,8 @@ theorem rowSchedule {f g : Fin n → ℤ} {a b : ℕ} (hf : ∀ i, |f i| ≤ a) 
   rw [Fintype.card_fin] at this
   exact_mod_cast this
 
-def CutOutInWeight2 (U : ShiftedBaseIndex n) (X : ℕ) : Prop := ∃ S : Set (Vec2 n ℤ), (∀ s ∈ S, ∀ i, |s i| ≤ X) ∧ ∀ x, x ∈ U ↔ ∀ s ∈ S, x ⬝ᵥ matrixCentralizer s = 0
-theorem nsmul_eq_zero_of_mem_kernel (n : ℕ) : ∃ c, ∀ (W : ShiftedBaseIndex n) X, CutOutInWeight2 W X → SpannedByBounded W ((X + 2) ^ c) := by
+def CutOutInWeight2 (U : RationalSubspace n) (X : ℕ) : Prop := ∃ S : Set (Vec2 n ℤ), (∀ s ∈ S, ∀ i, |s i| ≤ X) ∧ ∀ x, x ∈ U ↔ ∀ s ∈ S, x ⬝ᵥ matrixCentralizer s = 0
+theorem nsmul_eq_zero_of_mem_kernel (n : ℕ) : ∃ c, ∀ (W : RationalSubspace n) X, CutOutInWeight2 W X → SpannedByBounded W ((X + 2) ^ c) := by
   obtain ⟨c, H⟩ := ThetaMatrixArithmetic.Z.hOneLeZ2 (Fin n)
   refine ⟨c, fun W X ⟨S, b, e⟩ x hx => ?_⟩
   have t : ∀ (A : SquareMatrix n ℚ) s, (A * diagonal s).trace = A.diag ⬝ᵥ s := fun A s => by simp [trace, dotProduct]
@@ -64,8 +64,8 @@ theorem nsmul_eq_zero_of_mem_kernel (n : ℕ) : ∃ c, ∀ (W : ShiftedBaseIndex
   rintro _ ⟨m, z, rfl, b'⟩
   exact Submodule.subset_span ⟨(e _).2 fun s k => (t (queryKey z) (matrixCentralizer s)).symm.trans (m _ (Submodule.subset_span ⟨s, k, rfl⟩)), z.diag, rfl,
     fun i => by exact_mod_cast b' i i⟩
-def ofReal_dotProduct (x : Vec2 n ℚ) : ShiftedBaseIndex n := LinearMap.ker (dotProductBilin ℚ ℚ x)
-theorem cut2 (n : ℕ) : ∃ c, ∀ (V : ShiftedBaseIndex n) X, SpannedByBounded V X → CutOutInWeight2 V ((X + 2) ^ c) := by
+def ofReal_dotProduct (x : Vec2 n ℚ) : RationalSubspace n := LinearMap.ker (dotProductBilin ℚ ℚ x)
+theorem cut2 (n : ℕ) : ∃ c, ∀ (V : RationalSubspace n) X, SpannedByBounded V X → CutOutInWeight2 V ((X + 2) ^ c) := by
   obtain ⟨c, H⟩ := nsmul_eq_zero_of_mem_kernel n
   refine ⟨c, fun V X h => ?_⟩
   have m : ∀ w, w ∈ ⨅ x ∈ V, ofReal_dotProduct x ↔ ∀ x ∈ V, x ⬝ᵥ w = 0 := fun w => by simp only [Submodule.mem_iInf]; rfl
@@ -83,7 +83,7 @@ variable {D : Datum2}
 theorem ad_cast_int (a : Vec2 D.n ℤ) : ad D.L ℚ (matrixCentralizer a) = queryKey (ad D.L ℤ a) := by
   ext p q
   simp only [ad, matrixCentralizer, queryKey, Matrix.sum_apply, map_apply, Matrix.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul, Int.cast_id]
-theorem mem_commutatorPreimage_iff {U V : ShiftedBaseIndex D.n} {z : Vec2 D.n ℚ} : z ∈ commutatorPreimage D U V ↔ ∀ x ∈ U, ad D.L ℚ x *ᵥ z ∈ V := by
+theorem mem_commutatorPreimage_iff {U V : RationalSubspace D.n} {z : Vec2 D.n ℚ} : z ∈ commutatorPreimage D U V ↔ ∀ x ∈ U, ad D.L ℚ x *ᵥ z ∈ V := by
   simp only [commutatorPreimage, Submodule.mem_iInf]; rfl
 theorem exists_ad_entry_bound (D : Datum2) : ∃ C : ℕ, ∀ (a : Vec2 D.n ℤ) (X : ℕ), (∀ i, |a i| ≤ X) → ∀ i j, |ad D.L ℤ a i j| ≤ (D.n * (X * C) : ℕ) := by
   obtain ⟨C, h⟩ := Finite.exists_le fun p : Fin D.n × Fin D.n × Fin D.n => (D.L.c p.1 p.2.1 p.2.2).natAbs

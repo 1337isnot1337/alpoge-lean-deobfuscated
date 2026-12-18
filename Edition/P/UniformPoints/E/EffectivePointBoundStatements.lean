@@ -15,7 +15,7 @@ open MvPolynomial IntermediateField Set GT Module NumberField
 open UniformBounds2 (ForAllAlgClosedCharZero ForAllFieldExtensions ForAllBaseChangeEmbeddings PrimeDefects FinitelyGeneratedExtension GridBoundary FinitenessOverClosure)
 open UniformBounds2.GeneralPosition2 (CutOutInWeight2 points2)
 open UniformPoints2.W (ackIterate)
-open UniformPoints2.S (lastGeneratorDegree mem_roots_map_of_eval_eq_zero)
+open UniformPoints2.S (lastGeneratorDegree ratioOfLinearForms)
 open ImportedFramework (productCoeff BoundedDefectTuple FrameworkConditions U)
 open BoundContext (defectIdeal)
 open Fintype (card)
@@ -41,7 +41,7 @@ def GeneralTypeFromSpecialization : Prop := PrimeDefects fun k F L _ _ _ _ _ _ =
       map (aeval p).toRingHom R ≠ 0 → R.degreeOf none ≤ lastGeneratorDegree F' w' → GeneralType2 F' L' → GeneralType2 F L
 def DominanceTransferToParameters : Prop := CertificateWiring.generalTypeRatiosGenerate → HasUniformBound 7 3 fun s C => ForBoundedPolynomialFamilies s fun K ι _ _ _ _ T κ => ∀ η : ι → K, BoundedDefectTuple s η → FrameworkConditions C (defectIdeal Qbar η) κ → (∃ e, UniformBounds2.GeneralPosition2.Dominates2 e (parameterFiber T κ)) → ∃ e, UniformBounds2.GeneralPosition2.Dominates2 e (parameterFiber T η)
 def ConstancyOfGeneralTypeSubfields : Prop := ForAllAlgClosedCharZero fun k _ => ∀ (L π ρ σ : Type) [Field L] [Algebra k L] [Fintype π] [Fintype ρ] [Fintype σ] (β : ρ → L) (i : Option (Option σ) → ρ → π) (R : MvPolynomial (Option σ) (MvPolynomial π k))
-  (Z : Set (π → k)), let w := fun p : π → k => mem_roots_map_of_eval_eq_zero β fun o l => p (i o l)
+  (Z : Set (π → k)), let w := fun p : π → k => ratioOfLinearForms β fun o l => p (i o l)
   let G := {p ∈ Z | ∑ l, p (i none l) • β l ≠ 0 ∧ map (eval p) R ≠ 0 ∧ AlgebraicIndependent k (w p ∘ some) ∧ R.degreeOf none ≤ lastGeneratorDegree k (w p)}
   FinitelyGeneratedExtension k L → Irred2 univ Z → (∀ p ∈ Z, ∑ l, p (i none l) • β l ≠ 0 → aeval (w p) (map (eval p) R) = 0) → ∀ p ∈ G, ∀ p' ∈ G, GeneralType2 k (adjoin k (range (w p))) → adjoin k (range (w p)) = adjoin k (range (w p'))
 def MinimalPrimeBoundedPoints : Prop := HasUniformBound 7 3 fun s C => ∀ (K ι π : Type) [Field K] [Algebra Qbar K] [IsAlgClosed K] [Uncountable K] [Fintype ι] [Fintype π] (S : Set (ι ⊕ π → K)) (κ : ι → K), card ι + card π ≤ s → ImportedFramework.sectionDefect s S →
@@ -68,6 +68,6 @@ def UniformBoxBoundFromDominance : Prop := CertificateWiring.generalTypeRatiosGe
   (∃ e, UniformBounds2.GeneralPosition2.Dominates2 e X) → PointsInBoundedHypersurface C Ω X
 def ComponentAndLinearImageBounds : Prop := HasUniformBound 7 3 fun s C => ForAllAlgClosedCharZero fun k _ => ∀ N ≤ s, ∀ X : Set (Fin N → k), CutOutInWeight2 s X → (∃ 𝒵 : Set (Set _), 𝒵.encard ≤ C ∧ ⋃₀ 𝒵 = X ∧ ∀ Z ∈ 𝒵, Irred2 X Z ∧ CutOutInWeight2 C Z) ∧
   ∀ M ≤ s, ∀ f : (Fin N → k) →ₗ[k] Fin M → k, CutOutInWeight2 C {y | ∀ P, (∀ x ∈ X, eval (f x) P = 0) → eval y P = 0}
-def PeriodRepresentationOfChartBounds : Prop := CertificateWiring.generalTypeRatiosGenerate → generalTypeSubfieldInPowers → UniformOverIndependentParameters 21 1 fun s C Ω X => CutOutInWeight2 s X → ∃ 𝒵 : Set (Set _), 𝒵.encard ≤ C ∧ points2 Ω X ⊆ ⋃₀ 𝒵 ∧ ∀ Z ∈ 𝒵, Irred2 X Z ∧ CutOutInWeight2 C Z ∧ ∀ e, ¬ UniformBounds2.GeneralPosition2.Dominates2 e Z
+def BoundedNondominatingIrreducibleCover : Prop := CertificateWiring.generalTypeRatiosGenerate → generalTypeSubfieldInPowers → UniformOverIndependentParameters 21 1 fun s C Ω X => CutOutInWeight2 s X → ∃ 𝒵 : Set (Set _), 𝒵.encard ≤ C ∧ points2 Ω X ⊆ ⋃₀ 𝒵 ∧ ∀ Z ∈ 𝒵, Irred2 X Z ∧ CutOutInWeight2 C Z ∧ ∀ e, ¬ UniformBounds2.GeneralPosition2.Dominates2 e Z
 def PointBoundsFromFieldInputs : Prop := CertificateWiring.generalTypeRatiosGenerate → generalTypeSubfieldInPowers → PointBounds2.Uniform3 ∧ PointBounds2.Lang2 ∧ PointBounds2.Count2
 end UniformPoints2.Y

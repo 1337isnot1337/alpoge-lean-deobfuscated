@@ -1,7 +1,9 @@
 /- Reading edition
-Builds the localized adjoined root ring for a monic equation over residue parameters, and
-states that the chart map sends constant polynomials to the corresponding algebra map
-image.
+Builds the localized adjoined root ring for a monic equation over residue parameters.
+The chart map sends constant polynomials to the corresponding algebra map image. A Witt
+point lifts the adjoined root, and a frame solution gives a map out of the root algebra.
+Warning: `hEvalZero23` names a coefficient formula in one proof and an evaluation equal
+to zero in another. `iterate_verschiebung_mul2` carries a suffix with no second statement.
 -/
 
 import P.ExplicitBounds.W.WittRootExpansionWeightBounds
@@ -208,28 +210,28 @@ theorem exists_witt_point_lifting_adjoined_root {I : Ideal (MvPolynomial γ ℤ)
 theorem exists_root_algebra_hom_of_witt_point {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S]
     {T : Fin s → WittVector p S}
     {Θ : WittVector p S} {v : Φ → WittVector p S}
-    (hModelCondition3 : WittPerturbations.IsFrameSolution 𝓜
+    (hFrameSolution : WittPerturbations.IsFrameSolution 𝓜
         (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T Θ v) :
     ∃ φ : RootAlgebra 𝓜 c →+* S,
-      (∀ q, φ (coordinateRingToRootAlgebra 𝓜 c q) = eval₂ (algebraMap (PrimeFieldClosure p) S) (fun index5 =>
-          (T index5.1).coeff index5.2) q) ∧
+      (∀ q, φ (coordinateRingToRootAlgebra 𝓜 c q) = eval₂ (algebraMap (PrimeFieldClosure p) S) (fun index =>
+          (T index.1).coeff index.2) q) ∧
         φ (AdjoinRoot.root (specializedPolynomial 𝓜 c)) = Θ.coeff 0 := by
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)
-  let β₀ : WittCoordinateRing p s →+* S := eval₂Hom (algebraMap (PrimeFieldClosure p) S) fun index5 => (T index5.1).coeff index5.2
+  let β₀ : WittCoordinateRing p s →+* S := eval₂Hom (algebraMap (PrimeFieldClosure p) S) fun index => (T index.1).coeff index.2
   have hBetaCompC : β₀ ∘ parameterConstants c = WittVector.constantCoeff ∘ cS := by
     funext g; simp [β₀, parameterConstants, cS, WittVector.map_coeff]
   have hBetaCompT : β₀ ∘ zeroCoordVariables p s = WittVector.constantCoeff ∘ T := by
     funext i; simp [β₀, zeroCoordVariables]
   have hBetaIsUnit : IsUnit (β₀ (specializedDenominator 𝓜 c)) := by
     rw [specializedDenominator, map_eval_parameters, hBetaCompC, hBetaCompT, ← map_eval_parameters]
-    exact hModelCondition3.1.map _
+    exact hFrameSolution.1.map _
   let μ : LocalizedCoordinateRing 𝓜 c →+* S := IsLocalization.Away.lift (specializedDenominator 𝓜 c) hBetaIsUnit
   have hμ : μ.comp (algebraMap (WittCoordinateRing p s) (LocalizedCoordinateRing 𝓜 c)) = β₀ :=
     IsLocalization.Away.lift_comp _ hBetaIsUnit
   have hEvalZero23 : (specializedPolynomial 𝓜 c).eval₂ μ (Θ.coeff 0) = 0 := by
     rw [eval_specialized_polynomial, hμ, hBetaCompC, hBetaCompT]
     have := map_eval_univariate WittVector.constantCoeff cS T Θ 𝓜.W
-    rw [hModelCondition3.2.1, map_zero] at this
+    rw [hFrameSolution.2.1, map_zero] at this
     exact this.symm
   refine ⟨AdjoinRoot.lift μ (Θ.coeff 0) hEvalZero23, fun q => ?_, AdjoinRoot.lift_root hEvalZero23⟩
   simp only [coordinateRingToRootAlgebra, RingHom.comp_apply, AdjoinRoot.lift_of]

@@ -64,7 +64,7 @@ variable {L : Type} [Field L] {e n : ℕ} [NeZero n] (Z : PolynomialCycle L e n)
 def theta8 (S : Finset (ZMod n)) : L :=
   (∏ j, Z.pairFactor3 (j, S.image (· + j))) * (1 - Z.convolveMatrix⁻¹) ^ (n - (e + 3))
 def weightedThetaProduct (S : Finset (ZMod n)) : L := Z.theta8 S ^ #(admissiblePairs e n) * ∏ p ∈ admissiblePairs e n, Z.pairFactor3 p
-def o153732 (a : ZMod n) : ℝ := ⨅ b : {b // b ≠ a}, v (Z.x a - Z.x b)
+def minCyclePointDistance (a : ZMod n) : ℝ := ⨅ b : {b // b ≠ a}, v (Z.x a - Z.x b)
 def HasGoodReduction5 : Prop := (∀ k, v (Z.f.coeff k) ≤ 1) ∧ v Z.f.leadingCoeff = 1 ∧ (∀ a, v (Z.x a) ≤ 1) ∧
   ∀ a b, a ≠ b → v (Z.x a - Z.x b) = 1
 end PolynomialCycle
@@ -90,7 +90,7 @@ def imported_height_final_tail (z : L) (s : ℝ) : ℝ := s * Z.diskExpansionFac
 def criticalPointCount (z : L) (s : ℝ) : ℕ := #{j | v (z - Z.c j) ≤ s}
 def bound : ℝ := v Z.f.leadingCoeff ^ 2 * (∏ j, Z.criticalValueSeparation v j) / (v Z.convolveMatrix * v Z.criticalVandermonde)
 def pairExpansionProduct (p : ZMod n × Finset (ZMod n)) : ℝ :=
-  Z.diskExpansionFactor v (Z.x p.1) (v (Z.x p.1 - Z.x (p.1 + 1))) * ∏ t ∈ PolynomialCycle.remainingIndices p, Z.diskExpansionFactor v (Z.x t) (Z.o153732 v t)
+  Z.diskExpansionFactor v (Z.x p.1) (v (Z.x p.1 - Z.x (p.1 + 1))) * ∏ t ∈ PolynomialCycle.remainingIndices p, Z.diskExpansionFactor v (Z.x t) (Z.minCyclePointDistance v t)
 def HasBalancedDiskCounts (S : Finset (ZMod n)) : Prop := ∀ a s, 0 < s →
   #{b ∈ S | v (Z.x a - Z.x b) ≤ s} = Z.criticalPointCount v (Z.x a) s ∨ #{b ∈ S | v (Z.x a - Z.x b) ≤ s} = Z.criticalPointCount v (Z.x a) s + 1
 def Top (r : ZMod n → L) (M : ℝ) (a : ZMod n) (s : ℝ) : Prop :=
@@ -121,7 +121,7 @@ structure WeightedCycleHypotheses (q W : ℝ) : Prop where
   le : W ≤ Z.bound v
   good : Z.HasGoodReduction5 v → W ≤ q
 def size (W : ℝ) (p : ZMod n × Finset (ZMod n)) : ℝ :=
-  W * v (Z.differenceProduct2 p.2) * ∏ t ∈ PolynomialCycle.remainingIndices p, Z.diskExpansionFactor v (Z.x t) (Z.o153732 v t)
+  W * v (Z.differenceProduct2 p.2) * ∏ t ∈ PolynomialCycle.remainingIndices p, Z.diskExpansionFactor v (Z.x t) (Z.minCyclePointDistance v t)
 def IsResidueCycleWithMultiplierBound (q : ℝ) (m : ℕ) : Prop := m ∣ n ∧ e + 1 ≤ m ∧ m < n ∧ (∀ a, v (Z.x a) ≤ 1) ∧ (∀ a, v (Z.orbitDerivative a) = 1) ∧
   (∀ a b, v (Z.x a - Z.x b) < 1 ↔ ∃ k : ℕ, b = a + (k * m : ℕ)) ∧ v (Z.convolveMatrix - 1) ≤ q ^ (n / m)
 end CycleWithMarkedCriticalPoints

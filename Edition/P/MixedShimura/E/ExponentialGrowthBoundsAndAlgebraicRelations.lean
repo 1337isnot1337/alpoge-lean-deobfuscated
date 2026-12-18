@@ -12,24 +12,24 @@ noncomputable section
 namespace MixedShimura2.AnalyticUniformization.P
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.AnalyticUniformization
 
-def GroundRelation (φ : ℂ → ℝ) : Prop := ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ upperHalf, φ u ≤ C * Real.exp (C * u.im)
+def HasExpGrowthOnUpperHalf (φ : ℂ → ℝ) : Prop := ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ upperHalf, φ u ≤ C * Real.exp (C * u.im)
 
 theorem exp_bound_mono {C C' t : ℝ} (h : C ≤ C') (h0 : 0 ≤ C') (ht : 0 ≤ t) :
     C * Real.exp (C * t) ≤ C' * Real.exp (C' * t) :=
   mul_le_mul h (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right h ht)) (Real.exp_pos _).le h0
 
-theorem ground_of_bound {φ : ℂ → ℝ} {C : ℝ} (h : ∀ u ∈ upperHalf, φ u ≤ C * Real.exp (C * u.im)) : GroundRelation φ :=
+theorem ground_of_bound {φ : ℂ → ℝ} {C : ℝ} (h : ∀ u ∈ upperHalf, φ u ≤ C * Real.exp (C * u.im)) : HasExpGrowthOnUpperHalf φ :=
   ⟨|C|, abs_nonneg C, fun u hu => (h u hu).trans (exp_bound_mono (le_abs_self C) (abs_nonneg C) (le_of_lt hu))⟩
 
-theorem GroundRelation.mono {φ ψ : ℂ → ℝ} (h : GroundRelation ψ) (k : ∀ u ∈ upperHalf, φ u ≤ ψ u) : GroundRelation φ :=
+theorem HasExpGrowthOnUpperHalf.mono {φ ψ : ℂ → ℝ} (h : HasExpGrowthOnUpperHalf ψ) (k : ∀ u ∈ upperHalf, φ u ≤ ψ u) : HasExpGrowthOnUpperHalf φ :=
   let ⟨C, h0, h1⟩ := h
   ⟨C, h0, fun u hu => (k u hu).trans (h1 u hu)⟩
 
-theorem ground_const (c : ℝ) : GroundRelation fun _ => c :=
+theorem ground_const (c : ℝ) : HasExpGrowthOnUpperHalf fun _ => c :=
   ⟨|c|, abs_nonneg c, fun u hu => (le_abs_self c).trans (le_mul_of_one_le_right (abs_nonneg c)
     (Real.one_le_exp (mul_nonneg (abs_nonneg c) (le_of_lt hu))))⟩
 
-theorem GroundRelation.add {φ ψ : ℂ → ℝ} (h : GroundRelation φ) (k : GroundRelation ψ) : GroundRelation fun u => φ u + ψ u := by
+theorem HasExpGrowthOnUpperHalf.add {φ ψ : ℂ → ℝ} (h : HasExpGrowthOnUpperHalf φ) (k : HasExpGrowthOnUpperHalf ψ) : HasExpGrowthOnUpperHalf fun u => φ u + ψ u := by
   obtain ⟨C, h0, h1⟩ := h
   obtain ⟨D, hK6, k1_2⟩ := k
   refine ⟨C + D, add_nonneg h0 hK6, fun u hu => ?_⟩
@@ -38,7 +38,7 @@ theorem GroundRelation.add {φ ψ : ℂ → ℝ} (h : GroundRelation φ) (k : Gr
   have b : Real.exp (D * u.im) ≤ Real.exp ((C + D) * u.im) := Real.exp_le_exp.2 (by nlinarith)
   nlinarith [h1 u hu, k1_2 u hu, mul_le_mul_of_nonneg_left a h0, mul_le_mul_of_nonneg_left b hK6]
 
-theorem GroundRelation.mul {φ ψ : ℂ → ℝ} (h : GroundRelation φ) (k : GroundRelation ψ) (p : ∀ u, 0 ≤ ψ u) : GroundRelation fun u => φ u * ψ u := by
+theorem HasExpGrowthOnUpperHalf.mul {φ ψ : ℂ → ℝ} (h : HasExpGrowthOnUpperHalf φ) (k : HasExpGrowthOnUpperHalf ψ) (p : ∀ u, 0 ≤ ψ u) : HasExpGrowthOnUpperHalf fun u => φ u * ψ u := by
   obtain ⟨C, h0, h1⟩ := h
   obtain ⟨D, hK6, k1_2⟩ := k
   have cd := mul_nonneg h0 hK6
@@ -48,14 +48,14 @@ theorem GroundRelation.mul {φ ψ : ℂ → ℝ} (h : GroundRelation φ) (k : Gr
   rw [mul_mul_mul_comm, ← Real.exp_add]
   exact mul_le_mul (by linarith) (Real.exp_le_exp.2 (by nlinarith)) (Real.exp_pos _).le (by linarith)
 
-theorem ground_sum {ι : Type} (s : Finset ι) (φ : ι → ℂ → ℝ) (h : ∀ i, GroundRelation (φ i)) : GroundRelation fun u => ∑ i ∈ s, φ i u := by
+theorem ground_sum {ι : Type} (s : Finset ι) (φ : ι → ℂ → ℝ) (h : ∀ i, HasExpGrowthOnUpperHalf (φ i)) : HasExpGrowthOnUpperHalf fun u => ∑ i ∈ s, φ i u := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using ground_const 0
   | insert i s hi ih => simpa [Finset.sum_insert hi] using (h i).add ih
 
-theorem eval_ground {d : Type} [Fintype d] {a : ℂ → d → ℂ} (h : GroundRelation fun u => ‖a u‖) (R : MvPolynomial d ℂ) :
-    GroundRelation fun u => ‖MvPolynomial.eval (a u) R‖ := by
+theorem eval_ground {d : Type} [Fintype d] {a : ℂ → d → ℂ} (h : HasExpGrowthOnUpperHalf fun u => ‖a u‖) (R : MvPolynomial d ℂ) :
+    HasExpGrowthOnUpperHalf fun u => ‖MvPolynomial.eval (a u) R‖ := by
   induction R using MvPolynomial.induction_on with
   | C c => simpa using ground_const ‖c‖
   | add p q hp hq => exact (hp.add hq).mono fun u _ => by rw [map_add]; exact norm_add_le _ _
@@ -89,9 +89,9 @@ theorem norm_root_le3 {d : Type} (P : Polynomial (MvPolynomial d ℂ)) (q : MvPo
 theorem exists_root_of_pow_eq : TranscendenceStatement := by
   intro G m d e _ _ _ U Q S β hS hβ
   obtain ⟨C, hC⟩ := hβ.pairModel_property
-  have g1 : GroundRelation fun u => ‖(β u).1‖ := ground_of_bound fun u hu => (hC u hu).1
-  have g2 : GroundRelation fun u => ‖MvPolynomial.eval (β u).1 Q.h‖⁻¹ := ground_of_bound fun u hu => (hC u hu).2
-  have hCoordNormCondition : ∀ j, GroundRelation fun u => ‖Sum.elim (U.x (β u).2.1) (β u).2.2 j‖ := by
+  have g1 : HasExpGrowthOnUpperHalf fun u => ‖(β u).1‖ := ground_of_bound fun u hu => (hC u hu).1
+  have g2 : HasExpGrowthOnUpperHalf fun u => ‖MvPolynomial.eval (β u).1 Q.h‖⁻¹ := ground_of_bound fun u hu => (hC u hu).2
+  have hCoordNormCondition : ∀ j, HasExpGrowthOnUpperHalf fun u => ‖Sum.elim (U.x (β u).2.1) (β u).2.2 j‖ := by
     intro j
     obtain ⟨q, hq⟩ := Q.lc j
     refine (((ground_sum (Finset.range (Q.P j).natDegree) _ fun i => eval_ground g1 ((Q.P j).coeff i)).mul

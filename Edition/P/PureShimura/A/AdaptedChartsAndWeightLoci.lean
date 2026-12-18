@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix Complex PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.L Filter Topology
 variable {D : Datum2} {s : TaggedSlotIndex} {E : Frame2 s D} {S : Matrix (Fin D.n) (Fin s.s.N) ℂ} {q : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ}
-  {Z Z' a : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l} {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ}
+  {Z Z' a : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ}
 
 theorem activeKeys_neg2 (h : ActiveKeysBounded s.H s.μ Λ Z) : ActiveKeysBounded s.H s.μ Λ (-Z) := fun i e => h i (neg_ne_zero.1 e)
 theorem activeKeysBounded_add (h : ActiveKeysBounded s.H s.μ Λ Z) (k : ActiveKeysBounded s.H s.μ Λ Z') : ActiveKeysBounded s.H s.μ Λ (Z + Z') :=
@@ -68,7 +68,7 @@ theorem adjointProjector_mul_pm_eq (p : productCoeff s E 0 x) (v : Vec2 D.n ℂ)
   refine ⟨by rw [pm_eq_lowerProj, (h.mul_scaling_components_comm _ _).2, mulVec_mulVec, b], fun e => (smul_eq_zero.1 ((FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.adjoint_holoProj_eigen
     (connectedComponentIn_subset _ _ m) v).symm.trans ((h.ker _).1 ?_ x m))).resolve_left (neg_ne_zero.2 I_ne_zero)⟩
   rw [pm_eq_lowerProj, (h.mul_scaling_components_comm _ _).2, ← a, ← mulVec_mulVec, e, mulVec_zero]
-theorem jacobian_det_ne_zero_of_relations (A : IsAdaptedChartData s U t y Λ E) (l : ActiveKeysBounded s.H s.μ Λ Z) (p : productCoeff s E Z x) (n : x ∈ D.scheme_bound_of_auxiliary_inputs U y) (b : Vec2 D.n ℂ) :
+theorem jacobian_det_ne_zero_of_relations (A : IsAdaptedChartData s U t y Λ E) (l : ActiveKeysBounded s.H s.μ Λ Z) (p : productCoeff s E Z x) (n : x ∈ D.subspaceSlice U y) (b : Vec2 D.n ℂ) :
     D.pm x *ᵥ b ∈ degreeBlock U ↔ adjointProjector s.H s.μ ℂ *ᵥ ex s.H (-Z) *ᵥ E *ᵥ b ∈ perm2 s Λ := by
   have k := adjointProjector_mul_pm_eq (productCoeff_exp_neg_mul_iff.2 p)
   simp only [← mulVec_mulVec] at k
@@ -83,22 +83,22 @@ theorem adaptedChart_mul (A : IsAdaptedChartData s U t y Λ E) (h : isLatticeAut
   ⟨A.1, frame_mul_automorphism A.2.1 h.1 f, Set.Subset.antisymm (Set.forall_mem_image.2 fun b m => mulVec_mulVec b q E ▸
     mulVec_mem_weightSupported h.2 (A.2.2.le ⟨b, m, rfl⟩)) fun a m => (A.2.2.ge (mulVec_mem_weightSupported (nonsing_inv h).2 m)).imp fun b e => ⟨e.1, by
       rw [← mulVec_mulVec, e.2, mulVec_mulVec, mul_nonsing_inv _ (bounded_det2 h), one_mulVec]⟩⟩
-theorem exists_iterated_contraction (p : productCoeff s E 0 y) : ∃ n, ActiveKeysBounded s.H (-s.μ) ⊤ n ∧ isWeightTriangular s.H s.μ (ex s.H n) ∧ ex s.H n *ᵥ coe_coeff_ne_zero s = E *ᵥ permutationTags y ∧
-    n = -I • (coe_coeff_ne_zero s - E *ᵥ permutationTags y) := by
+theorem exists_iterated_contraction (p : productCoeff s E 0 y) : ∃ n, ActiveKeysBounded s.H (-s.μ) ⊤ n ∧ isWeightTriangular s.H s.μ (ex s.H n) ∧ ex s.H n *ᵥ scaledGradingVec s = E *ᵥ permutationTags y ∧
+    n = -I • (scaledGradingVec s - E *ᵥ permutationTags y) := by
   have u := (productCoeff_zero_iff2.1 p).2.2
-  have l : ActiveKeysBounded s.H (-s.μ) ⊤ (-I • (coe_coeff_ne_zero s - E *ᵥ permutationTags y)) := fun i e => supported_of_projector_mulVec (Λ := ⊤) (upper_iff_projection_fixed.1 u) (fun _ _ => trivial) i
+  have l : ActiveKeysBounded s.H (-s.μ) ⊤ (-I • (scaledGradingVec s - E *ᵥ permutationTags y)) := fun i e => supported_of_projector_mulVec (Λ := ⊤) (upper_iff_projection_fixed.1 u) (fun _ _ => trivial) i
     (right_ne_zero_of_mul e)
-  have e : ex s.H (-I • (coe_coeff_ne_zero s - E *ᵥ permutationTags y)) *ᵥ coe_coeff_ne_zero s = E *ᵥ permutationTags y := by
+  have e : ex s.H (-I • (scaledGradingVec s - E *ᵥ permutationTags y)) *ᵥ scaledGradingVec s = E *ᵥ permutationTags y := by
     have w := u.wt projector_scaling_spec.1
-    generalize coe_coeff_ne_zero s = c at w ⊢
-    rw [scaling_zero_iff_components, smul_mulVec] at w
+    generalize scaledGradingVec s = c at w ⊢
+    rw [iSmulAd, smul_mulVec] at w
     have w' : ad s.H.L ℂ (-I • (c - E *ᵥ permutationTags y)) *ᵥ c = -(c - E *ᵥ permutationTags y) := by
       rw [ad_mul_vec_antisymm, mulVec_smul, neg_smul, neg_neg, w]
     rw [ex, add_mulVec, add_mulVec, one_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec, w', mulVec_neg, ad_smul, smul_mulVec,
       ad_mulVec_self, smul_zero, neg_zero, smul_zero, add_zero, neg_sub, add_sub_cancel]
   have a := (hRelation3 s).neg2.exp_isLatticeAutomorphism l
   exact ⟨_, l, (weightTriangular_iff_upper a.1.2 (mul_nonsing_inv _ (bounded_det2 a))).2 (e.symm ▸ u), e, rfl⟩
-theorem chart2 (ch : N.BoundedFrobeniusPrime) (p : productCoeff s E 0 y) (e : E *ᵥ permutationTags y = coe_coeff_ne_zero s) (m : x ∈ D.X) :
+theorem chart2 (ch : N.BoundedFrobeniusPrime) (p : productCoeff s E 0 y) (e : E *ᵥ permutationTags y = scaledGradingVec s) (m : x ∈ D.X) :
     ActiveKeysBounded s.H s.μ ⊤ (E *ᵥ D.co y x) ∧ productCoeff s E (E *ᵥ D.co y x) x := by
   obtain ⟨k, ⟨S, h⟩, u⟩ := productCoeff_zero_iff2.1 p
   obtain ⟨c1, c2, -⟩ := ((ch D).1 y k).2 x m
@@ -109,15 +109,15 @@ theorem chart2 (ch : N.BoundedFrobeniusPrime) (p : productCoeff s E 0 y) (e : E 
     simp only [ex, Datum2.e2, Ring.inverse_eq_inv', add_mulVec, one_mulVec, smul_mulVec, pow_two, ← mulVec_mulVec, h.as,
       mulVec_add, mulVec_smul], h.isFormula_set_eq k]
   exact c2
-theorem binaryEquiv (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capacity : F.SpecialLieStructure) (A : IsAdaptedChartData s U t y Λ E) : ∃ k, isLatticeAutomorphism s.H Λ k ∧ isWeightTriangular s.H s.μ k ∧ (k * E) *ᵥ permutationTags y = coe_coeff_ne_zero s ∧
-    ∀ x ∈ D.X, x ∈ D.scheme_bound_of_auxiliary_inputs U y ↔ ActiveKeysBounded s.H s.μ Λ ((k * E) *ᵥ D.co y x) := by
+theorem binaryEquiv (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capacity : F.SpecialLieStructure) (A : IsAdaptedChartData s U t y Λ E) : ∃ k, isLatticeAutomorphism s.H Λ k ∧ isWeightTriangular s.H s.μ k ∧ (k * E) *ᵥ permutationTags y = scaledGradingVec s ∧
+    ∀ x ∈ D.X, x ∈ D.subspaceSlice U y ↔ ActiveKeysBounded s.H s.μ Λ ((k * E) *ᵥ D.co y x) := by
   obtain ⟨n, l, f, e, d⟩ := exists_iterated_contraction A.2.1
   have n1 : IsIrreducibleClosed s.H Λ (hRelation3 s).h := fun i b => (show s.H.wt i = 0 from (hRelation3 s).gradingElement_weight_zero i b) ▸ Λ.zero_mem
   have hLatticeMem : IsIrreducibleClosed s.H Λ (E *ᵥ permutationTags y) := A.2.2.le ⟨_, mem_genericFiber_of_mem_block A.1 (span_reduceInteger_eq_degreeBlock.le (Submodule.subset_span ⟨y, A.1.1.2.2, rfl⟩)), rfl⟩
   have hLatticeMemN : IsIrreducibleClosed s.H Λ n := by rw [d, sub_eq_add_neg]; exact ((n1.smul I).add hLatticeMem.neg2).smul _
   have a := (hRelation3 s).neg2.exp_isLatticeAutomorphism (Λ := Λ) fun i b => ⟨(l i b).1, hLatticeMemN i b⟩
   have B := adaptedChart_mul A (nonsing_inv a) (inv10 f (bounded_det2 a))
-  have c : ((ex s.H n)⁻¹ * E) *ᵥ permutationTags y = coe_coeff_ne_zero s := by
+  have c : ((ex s.H n)⁻¹ * E) *ᵥ permutationTags y = scaledGradingVec s := by
     rw [← mulVec_mulVec, ← e, mulVec_mulVec, nonsing_inv_mul _ (bounded_det2 a), one_mulVec]
   refine ⟨_, nonsing_inv a, inv10 f (bounded_det2 a), c, fun x m => ?_⟩
   have c1 := (((ch D).1 y B.2.1.1).2 x m).1
@@ -145,7 +145,7 @@ theorem chartFillsSpecialLocus_of_inputs (ch : N.BoundedFrobeniusPrime) (overflo
     simpa only [EntrywiseAnalyticAt.P.arithmeticAction_one_apply, Set.image_id'] using h
   · have z := jacobian_det_ne_zero_of_relations A (Z := 0) (fun _ e => (e rfl).elim) A.2.1 ⟨m, by simp⟩
     simp only [neg_zero, exp_zero2, one_mulVec] at z
-    rw [← (overflow_le_bucket_capacity D U y o).2.2.2.2.2.2.1, show generatorPencil s Λ = Module.finrank ℂ (boundedSublattice s Λ) from Pi.dim_spanSubset.symm]
+    rw [← (overflow_le_bucket_capacity D U y o).2.2.2.2.2.2.1, show negOneWeightCard s Λ = Module.finrank ℂ (boundedSublattice s Λ) from Pi.dim_spanSubset.symm]
     refine (LinearEquiv.ofBijective (((adjointProjector s.H s.μ ℂ).mulVecLin ∘ₗ E.mulVecLin).restrict (p := D.slice U y) (q := boundedSublattice s Λ)
       fun v b => mem_spanSubset_iff_activeKeys.2 (projector_mulVec_activeKeys (A.2.2.le ⟨v, mem_genericFiber_of_mem_block A.1 b.1, rfl⟩))) ⟨(injective_iff_map_eq_zero _).2 ?_,
         fun ⟨Z, l⟩ => ?_⟩).finrank_eq.symm
@@ -249,7 +249,7 @@ variable {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D C p
 theorem exists_frame_of_height_bound {c x h} (a : FieldInequalityAt P c x h) : ∃ E, productCoeff e.toTaggedSlotIndex E 0 P.y ∧ P.E = h * E := by
   obtain ⟨-, -, Q, ⟨d, -, α, k, b, -, g⟩, -, E, o, f⟩ := a
   obtain ⟨⟨i, m, -⟩, r, -⟩ := c.fr _ _ _ o
-  have := frame_isogeny_translate (s := e.toTaggedSlotIndex) (E' := E * normProduct.criterion_of_coordinate_denominators α) ⟨m, by rwa [neg_zero, exp_zero2, Matrix.one_mul]⟩ (admissible_inv k) (by
+  have := frame_isogeny_translate (s := e.toTaggedSlotIndex) (E' := E * normProduct.ratMatrixToComplex α) ⟨m, by rwa [neg_zero, exp_zero2, Matrix.one_mul]⟩ (admissible_inv k) (by
     rw [Matrix.mul_assoc, ← K.rat_cast_int_matrix_mulVec, admissible_mul_inv k, K.rat_cast_single_one, Matrix.mul_one])
   rw [b, ← rational_action_mul, admissible_inv_mul k, rational_action_one] at this
   exact ⟨_, this, by rw [← g, f, Matrix.mul_assoc]⟩

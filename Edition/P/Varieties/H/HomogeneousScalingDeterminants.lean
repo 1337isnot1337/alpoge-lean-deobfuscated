@@ -7,7 +7,7 @@ relation matrices into products with derivation determinants.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.C.hOneLe11
+namespace ProjectiveVarieties2.C.HomogeneousMatrixScaling
 open MvPolynomial Matrix
 variable {k R : Type} [Field k] [Field R] [Algebra k R] {N n : ℕ}
 
@@ -94,4 +94,4 @@ theorem det_derivation_ratios_eq_unit_mul {J : Type} {x : Fin N → R} {y : Fin 
       · simp [one_apply, show κ i = κ j ↔ i = j from (b.1.comp Sum.inr_injective).eq_iff])
     rw [this, det_fromBlocks_zero₂₁, det_mul, det_fromBlocks_zero₁₂, det_fromBlocks_zero₂₁, det_smul]
     simp [pow_succ', mul_assoc]
-end ProjectiveVarieties2.C.hOneLe11
+end ProjectiveVarieties2.C.HomogeneousMatrixScaling

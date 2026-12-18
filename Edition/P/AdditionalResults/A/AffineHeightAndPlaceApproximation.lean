@@ -15,7 +15,7 @@ import P.AdditionalResults.P.PolynomialTaylorBoundsAndJacobianCovers
 import P.AdditionalResults.F.FinitePlaceHeightsAndOrbitZeros
 import P.AdditionalResults.C.CoordinatewisePolynomialOrbitReturns
 set_option autoImplicit false
-open Polynomial Filter IntermediateField E291425
+open Polynomial Filter IntermediateField ArithmeticBackground
 open scoped ENNReal
 noncomputable section
 namespace SupportingFramework

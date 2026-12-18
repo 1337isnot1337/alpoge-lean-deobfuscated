@@ -8,7 +8,7 @@ import P.PureShimura.M.ModPReductionsAndEtaleCharts
 import P.PureShimura.S.SeparableRootsAndEtaleNeighborhoods
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.AuxiliaryHypothesis
+namespace PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis
 open LatticeModel LatticeModel.AuxiliaryHypothesis Polynomial
 open MvPowerSeries (constantCoeff)
 open Ideal (span mem_span_singleton)
@@ -114,7 +114,7 @@ theorem base_proof (N : ℕ) (P : U.S[X]) (y : U.S) : Good U (firstRadius N P y 
     linear_combination -b1 - p * hs - θ' (π c) * b2 - (θ' (π b) + p * eval₂ (θ'.comp π) (θ' (v₀ ())) Q) * hEval24))]
 
 include el ex e1 e2 w d in
-theorem exists_power_series_correction (N n : ℕ) (ih : ∀ V : degreeFactor2 p W m, V.Db → ∀ P y, Good V (firstRadius N P y (n + 1))) (P : U.S[X]) (y : U.S) :
+theorem good_firstRadius_of_succ (N n : ℕ) (ih : ∀ V : degreeFactor2 p W m, V.Db → ∀ P y, Good V (firstRadius N P y (n + 1))) (P : U.S[X]) (y : U.S) :
     Good U (firstRadius N P y n) := by
   have hIntegral56 : TorsionApproximation p (FormalCoordinateData m W) := mvPowerSeries w.2.1
   set Q := P.comp (C y + C ((p : U.S) ^ n) * X) with hQ
@@ -192,7 +192,7 @@ theorem gauss_lemma2 : RootAdjunctionStatement := fun p W _ m U w d P P0 => by
   have all : ∀ N j n, n + j = N → ∀ V : degreeFactor2 p W m, V.Db → ∀ P y, Good V (firstRadius N P y n) := fun N j => by
     induction j with
     | zero => rintro n rfl V d; exact base_proof e1 e2 w d n
-    | succ j ih => exact fun n e V d => exists_power_series_correction el ex e1 e2 w d N n (ih (n + 1) (by omega))
+    | succ j ih => exact fun n e V d => good_firstRadius_of_succ el ex e1 e2 w d N n (ih (n + 1) (by omega))
   haveI := hermitianDomain2 U.pad d
   haveI := hermitianDomain2 w.2.1 w.2.2.1.isPrime
   haveI : IsDomain (FormalCoordinateData m W) := NoZeroDivisors.to_isDomain _
@@ -221,4 +221,4 @@ theorem gauss_lemma2 : RootAdjunctionStatement := fun p W _ m U w d P P0 => by
   obtain rfl := e.2.1
   exact c θ u r e (MvPowerSeries.isUnit_iff_constantCoeff.2 un)
 
-end PureShimura2.hCoordBounds.AuxiliaryHypothesis
+end PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis

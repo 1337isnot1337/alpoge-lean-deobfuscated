@@ -1,6 +1,15 @@
 /- Reading edition
-Combines model size estimates, a covering hypothesis and general height bounds to derive a
-height relation after a growth step.
+Proves height_relation_from_decomposition, the LaurentFrameAuxiliaryReduction statement.
+The reduction hypotheses are assumed, not proved here: a growth step, a family
+decomposition, a covering input, and a product/concavity input, together with size,
+height, and place bounds on the given data. Private lemmas supply growth estimates,
+monotonicity of the model, period-representation, and Laurent-frame size bounds, a
+normalized-value bound at a maximal index, and elementary height estimates. The proof
+assembles these inputs to produce the conclusion tuple.
+Warning: hIndexJ is not an index statement; in the main proof it bounds
+((Q + 2) ^ G' g) * (1 + Real.log |(discr F : ℝ)|) by J, and in the private real
+inequality lemma it is the hypothesis Y * z ≤ J. hWitness is not an existential
+witness; it bounds StatementData.ht (v f) by g * J for each f.
 -/
 
 module
@@ -101,16 +110,16 @@ private theorem laurent_frame_size_mono {Φ η ψ ζ : Type} [Fintype η] [Finty
 
 public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReduction := by
   intro sizes a G G' step family cover product γ Φ η ψ ζ _ _ _ _ _ s 𝓜 I 𝒞 n g Q hvalid hsize hs hn
-    hgen F _ _ hdim J c t ϑ v u f₀ f₁ hIndexJ hReciprocalBound hI hInputConditions hWitness hu hinf hfin horder
-  have hStepFirst := step.1
+    hgen F _ _ hdim J c t ϑ v u f₀ f₁ hIndexJ hScaledHeightLeJ hI hInputConditions hWitness hu hinf hfin horder
+  have hGrowthFunction := step.1
   set d := finrank ℚ F with hdEq2
   obtain ⟨D, hDBound, hD⟩ := family γ Φ η ψ ζ s 𝓜 I 𝒞 n g hvalid hn (by omega)
   set b : ℕ := g * (D * g ^ 2 * d + 1) with hbEq
   obtain ⟨hValidFirst, -⟩ := hvalid.2.2
   have hSizeFirst := hsize.1
   set N := G g with hN
-  have hGLeN : g ≤ N := (by omega : g ≤ a + g + 2).trans (param_add_add_two_le_growth2 hStepFirst g)
-  have haN : a ≤ N := (by omega : a ≤ a + g + 2).trans (param_add_add_two_le_growth2 hStepFirst g)
+  have hGLeN : g ≤ N := (by omega : g ≤ a + g + 2).trans (param_add_add_two_le_growth2 hGrowthFunction g)
+  have haN : a ≤ N := (by omega : a ≤ a + g + 2).trans (param_add_add_two_le_growth2 hGrowthFunction g)
   have hDLeSucc : d ≤ N + 1 := by omega
   have hBLe : b ≤ 2 * (N + 1) ^ 6 := by
     have h1 : b ≤ (N + 1) * ((N + 1) * (N + 1) ^ 2 * (N + 1) + (N + 1) ^ 5) := by
@@ -126,16 +135,16 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
     omega
   have hSuccLePow : N + 1 ≤ (N + 1) ^ 6 := Nat.le_self_pow (by norm_num) _
   have hg₁ : g + b + D ≤ G N := by
-    have := thousand_mul_sixth_pow_le_growth hStepFirst N
+    have := thousand_mul_sixth_pow_le_growth hGrowthFunction N
     omega
   set M := G (G N) with hM
-  have hGNLeM : G N ≤ M := (by omega : G N ≤ a + G N + 2).trans (param_add_add_two_le_growth2 hStepFirst _)
+  have hGNLeM : G N ≤ M := (by omega : G N ≤ a + G N + 2).trans (param_add_add_two_le_growth2 hGrowthFunction _)
   set E := G (g + b) with hE
-  have hELeM : E ≤ M := hStepFirst.1 (by omega)
-  have hGLtE : g < E := (by omega : g < a + (g + b) + 2).trans_le (param_add_add_two_le_growth2 hStepFirst _)
+  have hELeM : E ≤ M := hGrowthFunction.1 (by omega)
+  have hGLtE : g < E := (by omega : g < a + (g + b) + 2).trans_le (param_add_add_two_le_growth2 hGrowthFunction _)
   set g' := G M with hg'
-  have hMAddLe : M + a + 2 ≤ g' := (by omega : M + a + 2 ≤ a + M + 2).trans (param_add_add_two_le_growth2 hStepFirst _)
-  have hGrowthM := thousand_mul_sixth_pow_le_growth hStepFirst M
+  have hMAddLe : M + a + 2 ≤ g' := (by omega : M + a + 2 ≤ a + M + 2).trans (param_add_add_two_le_growth2 hGrowthFunction _)
+  have hGrowthM := thousand_mul_sixth_pow_le_growth hGrowthFunction M
   have hMSqLe : M * M ≤ (M + 1) ^ 6 := by
     calc M * M ≤ (M + 1) ^ 2 := by nlinarith
       _ ≤ (M + 1) ^ 6 := Nat.pow_le_pow_right (by omega) (by omega)
@@ -145,34 +154,34 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
     have : M + 1 ≤ (M + 1) ^ 6 := Nat.le_self_pow (by norm_num) _
     omega
   have hGIterLe : G g' ≤ G' g := by
-    have hIterMono := iterate_growth_le_of_le hStepFirst (by norm_num : 5 ≤ 9) g
+    have hIterMono := iterate_growth_le_of_le hGrowthFunction (by norm_num : 5 ≤ 9) g
     exact hIterMono.trans (step.2 g)
   have hELeG : E ≤ G' g := by
-    have hIterThreeLeNine : G^[3] g ≤ G^[9] g := iterate_growth_le_of_le hStepFirst (by norm_num) g
+    have hIterThreeLeNine : G^[3] g ≤ G^[9] g := iterate_growth_le_of_le hGrowthFunction (by norm_num) g
     exact hELeM.trans (hIterThreeLeNine.trans (step.2 g))
   obtain ⟨𝒜, hcov, hLimit, hCoverCard, hPeriod⟩ := cover γ Φ η ψ ζ s 𝓜 𝒞 b D (g + b + D)
     (imported_model_bound_mono hvalid.2.2 (by omega)) (laurent_frame_size_mono hsize (by omega)) (by omega)
-  have hcov' : periodRepresentationBound g' 𝒜 := period_representation_bound_mono3 hcov ((hStepFirst.1 hg₁).trans (by omega))
+  have hcov' : periodRepresentationBound g' 𝒜 := period_representation_bound_mono3 hcov ((hGrowthFunction.1 hg₁).trans (by omega))
   have hReduction : ∀ (p : ℕ) [Fact p.Prime], E < p → ∀ c', VanishesOnIdeal I c' → HasWeightedPeriodRepresentation 𝒜 p n E E c' :=
     fun p _ hp c' hc' => hCoverCard p n E c' (hD b p hp c' hc' (hgen p (hGLtE.trans hp) c' hc'))
-  set C : ℝ := 2 * g + 1 with hgEq3
+  set C : ℝ := 2 * g + 1 with hCEq
   have hC : C ≤ (g' : ℝ) := by
     have : 2 * g + 1 ≤ g' := by omega
-    rw [hgEq3]; exact_mod_cast this
+    rw [hCEq]; exact_mod_cast this
   have hQAddOnePos : (0 : ℝ) < (Q : ℝ) + 1 := by positivity
   obtain ⟨ρ, hρ, hConcavity⟩ :=
     product γ (Fin s) η (ζ ⊕ Option Φ) (ψ × Φ) 𝒜 I n E E d g' Q 1 C ((Q : ℝ) + 1)⁻¹
     trivial hn (by rw [Fintype.card_fin]; omega) (hLimit I hvalid.1) hReduction hSumLe hcov'
     (by rw [mul_one]; exact_mod_cast (by omega : 1 ≤ g')) hC
     (le_of_eq (mul_inv_cancel₀ hQAddOnePos.ne').symm)
-  obtain ⟨-, hinv, hValidThird, -, -⟩ := hvalid.1 F c t ϑ v hI hInputConditions.1 hInputConditions.2.1 hInputConditions.2.2
+  obtain ⟨-, hinv, hFrameValEq, -, -⟩ := hvalid.1 F c t ϑ v hI hInputConditions.1 hInputConditions.2.1 hInputConditions.2.2
   obtain ⟨a₁, a₂, _b₁, _e₁, hcomp⟩ := hvalid.2.1
   have hDiffEq : v a₁ - v a₂ = ϑ := (hcomp F c t ϑ v hI hInputConditions.1 hInputConditions.2.1 hInputConditions.2.2).1
   have hVNeZero : ∀ f, v f ≠ 0 := fun f h0 => by
     have h1 := hinv f
     rw [h0, zero_mul] at h1
     exact zero_ne_one h1
-  have hScaledNeZero : ∀ f, 𝒞.auxiliary_structure_of_components v u f ≠ 0 := fun f => mul_ne_zero (hVNeZero _) (Units.ne_zero _)
+  have hScaledNeZero : ∀ f, 𝒞.evalBeta v u f ≠ 0 := fun f => mul_ne_zero (hVNeZero _) (Units.ne_zero _)
   obtain ⟨hD0, hWNeZero, hz, hβ⟩ := hPeriod F c t ϑ v u hInputConditions
   set x : Fin s ⊕ η → F := Sum.elim t fun j => (u j : F) with hx
   have hmax : ∀ ν : F → ℝ, ∃ y : Φ, ∀ f, ν (v f) ≤ ν (v y) := fun ν => by
@@ -196,13 +205,13 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
   have hXY : ((Q : ℝ) + 2) ^ G g' ≤ ((Q : ℝ) + 2) ^ G' g := pow_le_pow_right₀ hOneLeQAdd hGIterLe
   have hDPos : (0 : ℝ) < d := by rw [hdEq2]; exact_mod_cast Module.finrank_pos
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
-  have hGJLe : (g : ℝ) * J ≤ C * J := mul_le_mul_of_nonneg_right (by rw [hgEq3]; linarith) hJNonneg
+  have hGJLe : (g : ℝ) * J ≤ C * J := mul_le_mul_of_nonneg_right (by rw [hCEq]; linarith) hJNonneg
   have hJLe : 1 * J ≤ negativeLocalLogSum (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D) a' b' := by
     have hFunEq : (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D) =
-        fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1 ^ b * v f.2 ^ D := funext fun f => by rw [hβ f]; rfl
-    rw [hFunEq, AuxiliaryTower.negative_local_log_sum_pow_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
+        fun f : ψ × Φ => 𝒞.evalBeta v u f.1 ^ b * v f.2 ^ D := funext fun f => by rw [hβ f]; rfl
+    rw [hFunEq, AuxiliaryTower.negative_local_log_sum_pow_mul_pow (fun f : ψ × Φ => 𝒞.evalBeta v u f.1) (fun f => v f.2)
       (fun f => hScaledNeZero _) (fun f => hVNeZero _) b D a' b']
-    have hS : negativeLocalLogSum (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) a' b' = negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := rfl
+    have hS : negativeLocalLogSum (fun f : ψ × Φ => 𝒞.evalBeta v u f.1) a' b' = negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁ := rfl
     have hT : -(∑ f, logHeight₁ (v f)) ≤ negativeLocalLogSum (fun f : ψ × Φ => v f.2) a' b' := by
       have := AuxiliaryTower.selected_local_log_sum_le_sum_log_height sizes v hVNeZero y₀ y₁
       change -(∑ f, logHeight₁ (v f)) ≤
@@ -222,12 +231,12 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
     rw [hS]
     have hBEq : (b : ℝ) = g * (D * g ^ 2 * d + 1) := by rw [hbEq]; push_cast; ring
     have hK : (0 : ℝ) ≤ D * g ^ 2 * d := by positivity
-    have h1 : (D * g ^ 2 * d + 1) * J ≤ (b : ℝ) * negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := by
+    have h1 : (D * g ^ 2 * d + 1) * J ≤ (b : ℝ) * negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁ := by
       rw [hBEq]
       calc ((D : ℝ) * g ^ 2 * d + 1) * J
-          ≤ (D * g ^ 2 * d + 1) * (g * negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁) :=
+          ≤ (D * g ^ 2 * d + 1) * (g * negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁) :=
             mul_le_mul_of_nonneg_left horder (by linarith)
-        _ = g * (D * g ^ 2 * d + 1) * negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := by ring
+        _ = g * (D * g ^ 2 * d + 1) * negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁ := by ring
     have h2 : -((D : ℝ) * (g * (d * (g * J)))) ≤ D * negativeLocalLogSum (fun f : ψ × Φ => v f.2) a' b' := by
       have := mul_le_mul_of_nonneg_left (hT.trans' (neg_le_neg hH)) (Nat.cast_nonneg D)
       linarith
@@ -236,11 +245,11 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
     linarith
   have hdisc : 1 + Real.log |(discr F : ℝ)| ≤ ρ * J := le_mul_of_one_le_mul_of_mul_le hPowPos hXY hρ (by linarith) hIndexJ
   have hHtBound : ∀ j, StatementData.ht (c j) ≤ ρ * J :=
-    fun j => le_mul_of_one_le_mul_of_mul_le hPowPos hXY hρ (ht_nonneg _) (hReciprocalBound j)
+    fun j => le_mul_of_one_le_mul_of_mul_le hPowPos hXY hρ (ht_nonneg _) (hScaledHeightLeJ j)
   have hxC : ∀ l, StatementData.ht (x l) ≤ C * J := by
     rintro (i | j)
     · change StatementData.ht (t i) ≤ C * J
-      rw [← hValidThird i]
+      rw [← hFrameValEq i]
       exact (hWitness _).trans hGJLe
     · exact (hu j).trans hGJLe
   have hThetaHtLe : StatementData.ht ϑ ≤ C * J := by
@@ -251,7 +260,7 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
       linarith
     have h3 := hWitness a₁
     have h4 := hWitness a₂
-    rw [hgEq3]
+    rw [hCEq]
     linarith
   have hEvalNeZero : ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) ≠ 0 := by
     intro f h0

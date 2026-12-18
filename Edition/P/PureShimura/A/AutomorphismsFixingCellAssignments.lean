@@ -7,12 +7,12 @@ import P.PureShimura.I.IntegralLatticeKillingFormTools
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 variable {D : Datum2} {T C : ℕ} {x y h : Vec2 D.n ℝ} {t : SquareMatrix D.n ℚ}
 
 theorem mulVec_fix_of_cell_assignment (c : 3 ≤ C) (s : CellAssignment D T C y x h) (a : N.isAutomorphismMatrix D (realSquareMatrix t)) (d : hasBoundedDenominator T t) (e : realSquareMatrix t *ᵥ y = y) : realSquareMatrix t *ᵥ h = h := by
@@ -83,9 +83,9 @@ theorem torsion_coset_definable_holds (u : cellCoverExists) : nearbyBoundedFixed
   have k1_2 := (quadForm_le_scaled_of_spreadGain S k y).trans (mul_le_pow_add5 Y (mul_le_pow_add5 Y (i := 1) (by rw [pow_one]; linarith) hTLe T.cast_nonneg)
     ((hodge_self_le_dim (mem_periods_of_mem_domain m.1)).trans (natCast_le_pow2 l Y)) ((height_bound_of_offdiag m.1).nonneg8 _))
   have k2 := add_bound Y k1_2 (((hodge_self_le_dim (mem_periods_of_mem_domain K.1)).trans (natCast_le_pow2 l Y)).trans (pow_le_pow_of_le6 Y (by omega)))
-  rw [derivation_div_self_sub, domainPairMatrix_eq_quadForm]
+  rw [domainSeparation, domainPairMatrix_eq_quadForm]
   linarith [add_bound Y k2 k2, (height_bound_of_offdiag K.1).norm_sub_le3 y x]
 
 theorem core_statement_holds : nearbyFixedPointAssembly := fun _ u _ => torsion_coset_definable_holds u
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

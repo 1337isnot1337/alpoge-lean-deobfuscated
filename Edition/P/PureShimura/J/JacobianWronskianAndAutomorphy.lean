@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FunctionalTranscendence
 open Matrix Complex Filter Topology Metric Siegel2.AnalyticUniformization MixedShimura2.AnalyticUniformization
-open Siegel2 (Orthogonal2 HasTranscendenceDegreeAtMost)
+open Siegel2 (NonzeroScalarProportional HasTranscendenceDegreeAtMost)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix)
 
 theorem rescaleUnit {κ : Type} [Fintype κ] {Ω : Set (κ → ℂ)} (op : IsOpen Ω) {𝓗 : Subalgebra ℂ ((κ → ℂ) → ℂ)}
@@ -161,7 +161,7 @@ theorem IsAutomorphicOfWeight.det {G : (Fin c.N → ℂ) → SquareMatrix D.n �
     rw [domainActionMatrix, ← Int.cast_det, ← Int.cast_pow, Int.isUnit_sq (Matrix.isUnits_det_units _), Int.cast_one]
   rw [Pi.pow_apply, Pi.pow_apply, e γ v hWitness, det_smul, det_mul, Fintype.card_fin, mul_pow, mul_pow, this, one_mul, ← pow_mul,
     ← pow_mul]⟩
-theorem IsAutomorphicOfWeight.discriminant_estimates_le_bound {h φ : (Fin c.N → ℂ) → ℂ} {e : ℕ} (x : IsAutomorphicOfWeight a 𝓗 w h) (m : F ∈ 𝓗) (b : ∀ v ∈ c.Ω, h v ≠ 0 → φ v * h v ^ e = F v)
+theorem IsAutomorphicOfWeight.mul_left_of_invariant_quotient {h φ : (Fin c.N → ℂ) → ℂ} {e : ℕ} (x : IsAutomorphicOfWeight a 𝓗 w h) (m : F ∈ 𝓗) (b : ∀ v ∈ c.Ω, h v ≠ 0 → φ v * h v ^ e = F v)
     (i : ∀ γ, ∀ v ∈ c.Ω, h v ≠ 0 → a γ v ∈ c.Ω ∧ h (a γ v) ≠ 0 ∧ φ (a γ v) = φ v) : IsAutomorphicOfWeight a 𝓗 (w * (e + 1)) (F * h) :=
   ⟨mul_mem m x.1, fun γ v hWitness => by
     rw [Pi.mul_apply, Pi.mul_apply]
@@ -189,7 +189,7 @@ theorem pre (hFrame33 : EntrywiseAnalyticAt.existsEquivariantMatrixForm) (hFinMo
     ((hPeriodModelAux _).1 ((hH F).1 h).1).congr c.op.1 fun v hWitness => congrArg F (c.bij.1 v hWitness).2
   have up : ∀ φ ∈ D.polynomialGrowthFunctions, (fun v => φ (c.pt v)) ∈ 𝓗 := fun φ h =>
     (hH _).2 (mem_polynomialGrowth_of_eqOn h fun y hy => congrArg φ (c.bij.2 y hy).2.1)
-  have f1 : ∀ {w φ}, D.hFLe3 M w φ → IsAutomorphicOfWeight a 𝓗 w fun v => φ (c.pt v) := fun {_ φ} h => ⟨up _ h.1, fun γ v hWitness =>
+  have f1 : ∀ {w φ}, D.IsAutomorphicForm M w φ → IsAutomorphicOfWeight a 𝓗 w fun v => φ (c.pt v) := fun {_ φ} h => ⟨up _ h.1, fun γ v hWitness =>
     (congrArg φ (hWeightCtrl.point2 γ hWitness)).trans (h.2 _ γ.2 _ (hPointMem v hWitness))⟩
   obtain ⟨k₀, hWeightCondition, full⟩ := hB.full
   have f2 : ∀ {w F}, IsAutomorphicOfWeight a 𝓗 (k₀ * w) F → ∃ Q : MvPolynomial κ ℂ, ∀ v ∈ c.Ω, θ (c.pt v) c₀ ≠ 0 →
@@ -200,7 +200,7 @@ theorem pre (hFrame33 : EntrywiseAnalyticAt.existsEquivariantMatrixForm) (hFinMo
     refine ⟨Q, fun v hWitness n => ?_⟩
     rw [← MixedShimura2.AnalyticUniformization.toFiltration_smul2 hDerivClosed, ← congrArg F (c.bij.1 v hWitness).2, hInvariant16 _ (hPointMem v hWitness)]
     exact congrArg (MvPolynomial.eval · Q) (funext fun k => (mul_div_cancel₀ _ n).symm)
-  have hThetaWeight : ∀ k, D.hFLe3 M k₀ fun y => θ y k := fun k => mul_one k₀ ▸ (full 1 _).2
+  have hThetaWeight : ∀ k, D.IsAutomorphicForm M k₀ fun y => θ y k := fun k => mul_one k₀ ▸ (full 1 _).2
     ⟨.X k, MvPolynomial.isHomogeneous_X ℂ k, fun y _ => (MvPolynomial.eval_X k).symm⟩
   have hThetaTransform : ∀ k γ, ∀ v ∈ c.Ω, θ (c.pt (a γ v)) k = D.idx5 (domainActionMatrix D γ.1) (c.pt v) ^ k₀ * θ (c.pt v) k := fun k => (f1 (hThetaWeight k)).2
   have hThetaRegularity := fun k => (f1 (hThetaWeight k)).1
@@ -240,7 +240,7 @@ theorem pre (hFrame33 : EntrywiseAnalyticAt.existsEquivariantMatrixForm) (hFinMo
     exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ g2) x) (pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ x) y.ne_zero))
   obtain ⟨a1, -, e, F, mF, hFSpec⟩ := hDerivClosed _ (base_ad_cube_mul_vec k i l)
   obtain ⟨Q', p2⟩ := f2 (mul_assoc (k' + 1) w (e + 1) ▸ hWeightedForm.pow (e + 1))
-  obtain ⟨Q, p1⟩ := f2 (mul_assoc (k' + 1) w (e + 1) ▸ hWeightedForm.discriminant_estimates_le_bound mF hFSpec fun γ v hWitness n => by
+  obtain ⟨Q, p1⟩ := f2 (mul_assoc (k' + 1) w (e + 1) ▸ hWeightedForm.mul_left_of_invariant_quotient mF hFSpec fun γ v hWitness n => by
     have n' : h (a γ v) ≠ 0 := (hWeightedForm.2 γ v hWitness).trans_ne (mul_ne_zero (pow_ne_zero _ (hMatrixPointMapNeZero γ v hWitness)) n)
     have k := fun u hu z => And.intro (hThetaPowAndDetNeZero u hu z).2.1 (And.intro (hThetaPowAndDetNeZero u hu z).2.2
       (And.intro (fun k => (hDerivClosed _ (m1 k)).1 u hu z) fun i l => (hDerivClosed _ (rho_inv_mul_rho i l)).1 u hu z))

@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that support fiber limits preserve orthogonality, respect represented sums and
-renamings, and commute with compatible growth actions under specified support conditions.
+Shows supportFiberLimit preserves orthogonality, represented sums, renamings, shear,
+and growth, commuting with O.inducedMap at embed2 p s or off support if 3 ≤ C.card.
 -/
 
 module
@@ -21,11 +21,11 @@ variable {p : ℕ} [Fact p.Prime]
 section Curves2
 variable {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {N : Finset (OnePoint (PrimeFieldClosure p))} {z z' : OnePoint (PrimeFieldClosure p) → M.F}
 
-theorem supportFiberLimit_orthogonal {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk : ∀ v ∈ N, MetricCone.Orthogonal2 n n' (z v)) (s) :
-    MetricCone.Orthogonal2 n n' (supportFiberLimit p N z s) :=
+theorem supportFiberLimit_orthogonal {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk : ∀ v ∈ N, MetricCone.PairingSumZero n n' (z v)) (s) :
+    MetricCone.PairingSumZero n n' (supportFiberLimit p N z s) :=
   (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero hn _).1 (support_fiber_cancels_on_steps p N z s hn fun v hWitness => (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero hn _).2 (hk v hWitness))
 
-theorem supportFiberLimit_even_weights {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk : ∀ v ∈ N, MetricCone.Orthogonal2 n n' (z v))
+theorem supportFiberLimit_add_smul {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk : ∀ v ∈ N, MetricCone.PairingSumZero n n' (z v))
     (a : OnePoint (PrimeFieldClosure p) → ℝ≥0) (s) :
     supportFiberLimit p N (fun v => z v ⊞₂ a v • n) s = supportFiberLimit p N z s ⊞₂ (∑ v ∈ N, a v) • n :=
   support_fiber_add_smul p N z s hn (fun v hWitness => (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero hn _).2 (hk v hWitness)) a
@@ -38,18 +38,18 @@ theorem supportFiberLimit_add_represented {P : Set M.F} (hP : IsBoxCone P) {x : 
       supportFiberLimit p N (fun v => if v ∈ D then z v ⊞₂ x v else z v) s = supportFiberLimit p N z s ⊞₂ y := by
     intro D
     induction D using Finset.induction_on with
-    | empty => exact fun _ => ⟨0, RepresentsWithOpposite.topPath hP, by simp⟩
+    | empty => exact fun _ => ⟨0, RepresentsWithOpposite.zero_represents_zero hP, by simp⟩
     | insert a D ha ih =>
       intro hD
       obtain ⟨y, hy, e⟩ := ih ((Finset.subset_insert a D).trans hD)
-      obtain ⟨n', hnSpec, par⟩ := (hx a).exists_opposite_orthogonal_on
+      obtain ⟨n', hnSpec, par⟩ := (hx a).exists_opposite_pairingSumZero
       have mem : ∀ v ∈ N, (if v ∈ D then z v ⊞₂ x v else z v) ∈ P := fun v hWitness => by
         split_ifs
         exacts [hP.box _ (hz v hWitness) _ (hx v).mem, hz v hWitness]
-      have one := supportFiberLimit_even_weights hnSpec (fun v hWitness => par _ (mem v hWitness)) (fun v => if v = a then 1 else 0) s
+      have one := supportFiberLimit_add_smul hnSpec (fun v hWitness => par _ (mem v hWitness)) (fun v => if v = a then 1 else 0) s
       rw [Finset.sum_ite_eq', ite_eq_left (hD (Finset.mem_insert_self a D)), one_smul] at one
       refine ⟨y ⊞₂ x a, (hy.box hP (hx a)).congr fun u _ => by rw [Finset.sum_insert ha, add_comm], ?_⟩
-      rw [← MetricCone.Orthogonal2.box_assoc2 hnSpec (supportFiberLimit_orthogonal hnSpec (fun v hWitness => par _ (hz v hWitness)) s) (par y hy.mem), ← e, ← one]
+      rw [← MetricCone.PairingSumZero.box_assoc2 hnSpec (supportFiberLimit_orthogonal hnSpec (fun v hWitness => par _ (hz v hWitness)) s) (par y hy.mem), ← e, ← one]
       refine supportFiberLimit_congr p _ _ _ _ fun v _ => ?_
       by_cases hWitness : v = a
       · simp [hWitness, ha]
@@ -61,7 +61,7 @@ theorem supportFiberLimit_add_represented {P : Set M.F} (hP : IsBoxCone P) {x : 
 theorem projectiveLimit_eq_of_eq_off_support (h : ∀ s ∉ N, supportFiberLimit p N z s = supportFiberLimit p N z' s) : projectiveLimit p N z = projectiveLimit p N z' := by
   have off : ∀ᶠ s in cofinite, s ∉ N := N.eventually_cofinite_notMem
   have prod : ∀ r, (∀ s ∉ N, norm2 (supportFiberLimit p N z s) = r) → pairing2 (projectiveLimit p N z) (projectiveLimit p N z') = r ^ 2 := fun r hr =>
-    tendsto_nhds_unique ((projectiveLimit p N z).tendsto_gram_genericFiber (projectiveLimit p N z')) (tendsto_const_nhds.congr' (off.mono fun s hs => by
+    tendsto_nhds_unique ((projectiveLimit p N z).tendsto_gram_eval (projectiveLimit p N z')) (tendsto_const_nhds.congr' (off.mono fun s hs => by
       simp only [generic_fiber_projective_limit, ← h s hs, inner_self, hr s hs]))
   have left := prod _ fun s _ => (norm_projective_limit_eq_fiber p N z s).symm
   have right := prod _ fun s hs => (congrArg norm2 (h s hs)).trans (norm_projective_limit_eq_fiber p N z' s).symm
@@ -95,7 +95,7 @@ theorem supportFiberLimit_shear_compatible {d : ℕ} {N : Finset (OnePoint (Prim
       (represents_signedCoordinateSum_finset_sum oddEmbedding g N β), smul_supportFiberLimit]
     exact supportFiberLimit_congr p _ _ _ _ fun v hWitness => (isShearCompatible_iff.1 (hz v hWitness)).2.2 σ hσ
 
-variable {D : WeightedSupportSystem W} {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable {D : WeightedSupportSystem W} {η l : ℝ} (h : PrimeCoordinates.WindowParams p η l) {G : LevelFunction W j} (hG : Good D η l j G)
 include h hG
 
 theorem supportFiberLimit_matches_growth {N : Finset (OnePoint (PrimeFieldClosure p))} (hz : ∀ v ∈ N, EventuallyMatchesGrowth G g (β v) (z v)) (s) :

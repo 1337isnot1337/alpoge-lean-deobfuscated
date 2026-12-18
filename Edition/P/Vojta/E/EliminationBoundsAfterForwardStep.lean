@@ -13,7 +13,7 @@ open MvPolynomial
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Lifts3.TruncCongr ArithmeticCore.V.Lifts3.Affine
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex pull)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial pull)
 open ArithmeticCore.UniformSelection.IsSplitGadget (coordMap6)
 open ArithmeticCore.PolynomialElimination (certificateDegreeBound)
 
@@ -84,7 +84,7 @@ private theorem le_iterate_nine_of_admissible {a : ℕ} {G : ℕ → ℕ} (hG : 
   exact Function.id_le_iterate_of_id_le hIdLeG 8 (G b)
 
 private theorem rename_mem_exactWeight {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {σ ι : Type}
-    {e : σ → ι} (he : Function.Injective e) {γ : ℝ} {A : JetCoeffIndex K n σ} (hA : A ∈ exactWeight p _ K 1 γ) :
+    {e : σ → ι} (he : Function.Injective e) {γ : ℝ} {A : WittCoordinatePolynomial K n σ} (hA : A ∈ exactWeight p _ K 1 γ) :
     rename (coordMap6 n e) A ∈ exactWeight p _ K 1 γ := by
   refine mem_exactWeight_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := ArithmeticCore.UniformSelection.IsSplitGadget.exists_of_mem_support_rename he hb
@@ -92,7 +92,7 @@ private theorem rename_mem_exactWeight {p : ℕ} [Fact p.Prime] {K : Type} [Fiel
   exact mem_exactWeight_iff.1 hA a ha
 
 private theorem pull_mem_derivativeIdeal {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {σ ι : Type}
-    {e : σ → ι} (he : Function.Injective e) {c : ℝ} {A R : JetCoeffIndex K n σ} (hR : R ∈ derivativeIdeal p c A) :
+    {e : σ → ι} (he : Function.Injective e) {c : ℝ} {A R : WittCoordinatePolynomial K n σ} (hR : R ∈ derivativeIdeal p c A) :
     pull p K n e R ∈ derivativeIdeal p c (pull p K n e A) := by
   have hle : derivativeIdeal p c A ≤ (derivativeIdeal p c (pull p K n e A)).comap (pull p K n e).toRingHom := by
     refine Ideal.span_le.2 ?_
@@ -115,7 +115,7 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
   classical
   obtain ⟨Qs, hQsBound, hQsEval⟩ := clear p K (Fin s) (m + 1) k Q hn hQCondition
   have hEvalEq : ev K _ (affineChart p K s (m + 1)) Qs = Q := by
-    have h1 := hQsEval (JetCoeffIndex K (m + 1) (Fin s)) 1 (wittVariables p _ K)
+    have h1 := hQsEval (WittCoordinatePolynomial K (m + 1) (Fin s)) 1 (wittVariables p _ K)
     simp only [mul_one, WittVector.one_coeff_zero, one_pow, one_mul, ev_witt_variables] at h1
     exact h1
   have hQsNeZero : Qs ≠ 0 := fun h => hQNeZero (by rw [← hEvalEq, h, map_zero])
@@ -146,8 +146,8 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
     convert h1 using 2
     push_cast
     ring
-  have hHomFamilyBound := mem_span_derivative_products hQsBound (homogeneous_lift_exactWeight (fun _ => hn) hhom) hTransformedHMem
-  obtain ⟨gridSet, hG⟩ : ∃ gridSet : Set (JetCoeffIndex K (m + 1) (Fin s)), gridSet = {x | ∃ J : WittMultiIndex fun _ : Fin s => m + 1,
+  have hHomFamilyMem := mem_span_derivative_products hQsBound (homogeneous_lift_exactWeight (fun _ => hn) hhom) hTransformedHMem
+  obtain ⟨gridSet, hG⟩ : ∃ gridSet : Set (WittCoordinatePolynomial K (m + 1) (Fin s)), gridSet = {x | ∃ J : WittMultiIndex fun _ : Fin s => m + 1,
       indexWeight p 1 J ≤ ((2 * (s + 1) * (m + 1) : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => m + 1) K 1 ((κ + 2 * (s + 1) * (m + 1) : ℕ) : ℝ),
         x = A * D p K J Q} :=
@@ -181,7 +181,7 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
   have hσ : ev K _ (affineChart p K s (m + 1)) (wittFrobeniusSubstitution p (fun _ : Option (Fin s) => m + 1) K h) ∈
       Submodule.span K gridSet := by
     refine (Submodule.span_le
-      (p := (Submodule.span K gridSet).comap (ev K _ (affineChart p K s (m + 1))).toLinearMap)).2 ?_ hHomFamilyBound
+      (p := (Submodule.span K gridSet).comap (ev K _ (affineChart p K s (m + 1))).toLinearMap)).2 ?_ hHomFamilyMem
     rintro _ ⟨I, hI, A, hA, rfl⟩
     exact key I hI A hA
   rw [ev_affineChart_frobeniusLift hn] at hσ
@@ -189,7 +189,7 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
   obtain ⟨r, f, g, hfg⟩ := Submodule.mem_span_set'.1 hσ
   have hg : ∀ i, ∃ J : WittMultiIndex fun _ : Fin s => m + 1, indexWeight p 1 J ≤ ((2 * (s + 1) * (m + 1) : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => m + 1) K 1 ((κ + 2 * (s + 1) * (m + 1) : ℕ) : ℝ),
-        (g i : JetCoeffIndex K (m + 1) (Fin s)) = A * D p K J Q := fun i => (g i).2
+        (g i : WittCoordinatePolynomial K (m + 1) (Fin s)) = A * D p K J Q := fun i => (g i).2
   choose J hIndexJ A hA hgA using hg
   refine ⟨r, J, fun i => f i • A i, dehomogenize7 K s h, dehomogenize_ne_zero hhom hHNeZero,
     (totalDegree_dehomogenize_le hhom).trans (hDeltaLeKappa.trans (Nat.le_add_right _ _)), ?_,

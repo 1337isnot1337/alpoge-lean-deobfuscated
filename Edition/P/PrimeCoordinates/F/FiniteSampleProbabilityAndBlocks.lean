@@ -18,10 +18,10 @@ namespace AuxiliaryTheory.PrimeCoordinates
 
 abbrev SampleDomain := Config CoordSlot
 abbrev RenamingGroup := finiteRenamingGroup CoordSlot
-def pairConsistencyIndicator : Measure SampleDomain :=
+def uniformProductMeasure : Measure SampleDomain :=
   Measure.infinitePi fun m => (PMF.uniformOfFintype (Fin (SizedIndex.size m))).toMeasure
-instance : IsProbabilityMeasure pairConsistencyIndicator := by unfold pairConsistencyIndicator; infer_instance
-def prob (A : SampleDomain → Prop) : ℝ := pairConsistencyIndicator.real {ω | A ω}
+instance : IsProbabilityMeasure uniformProductMeasure := by unfold uniformProductMeasure; infer_instance
+def prob (A : SampleDomain → Prop) : ℝ := uniformProductMeasure.real {ω | A ω}
 open Classical in
 def finiteProb (I : Finset CoordSlot) (A : SampleDomain → Prop) : ℝ :=
   FiniteEntropy.prob fun x : (n : I) → Fin (SizedIndex.size (n : CoordSlot)) => A (extend2 I x)
@@ -40,7 +40,7 @@ def mutuallyIndep {σ : Type} [Fintype σ] {Γ : σ → Type} (Z : ∀ α, Sampl
 def condIndep (Z : SampleDomain → Γ) (Z' : SampleDomain → Δ) (E : SampleDomain → Θ) : Prop :=
   Loc Z ∧ Loc Z' ∧ Loc E ∧ ∀ c z e, prob (fun ω => Z ω = c ∧ Z' ω = z ∧ E ω = e) * prob (fun ω => E ω = e) =
     prob (fun ω => Z ω = c ∧ E ω = e) * prob (fun ω => Z' ω = z ∧ E ω = e)
-def ApproxEqualJointLaws (Z Z' : SampleDomain → Γ) : Prop := ∀ c, prob (fun ω => Z ω = c) = prob (fun ω => Z' ω = c)
+def SameLaw (Z Z' : SampleDomain → Γ) : Prop := ∀ c, prob (fun ω => Z ω = c) = prob (fun ω => Z' ω = c)
 def determinedBy (Z' : SampleDomain → Δ) (Z : SampleDomain → Γ) : Prop := ∀ ω ω', Z ω = Z ω' → Z' ω = Z' ω'
 def H (Z : SampleDomain → Γ) : ℝ := ∑ᶠ c, Real.negMulLog (prob fun ω => Z ω = c)
 def isBalancedMap [Fintype Γ] [Fintype Δ] (f : Γ → Δ) : Prop :=
@@ -59,23 +59,23 @@ def isInvolutiveSwap (g : RenamingGroup) (I I' : Finset CoordSlot) : Prop :=
   ∃ τ : ℕ → Equiv.Perm ℕ, g.1 = permuteSample τ ∧ (∀ n, permuteIndex τ (permuteIndex τ n) = n) ∧ I.image (permuteIndex τ) = I' ∧
     ∀ n, n ∉ I → n ∉ I' → permuteIndex τ n = n
 
-structure SignedDigitExpansion where
+structure CoordBlock where
   g : RenamingGroup
   I : Finset CoordSlot
-namespace SignedDigitExpansion
-def coord3 (B : SignedDigitExpansion) : CoordIndex CoordSlot := CoordIndex.move B.g.1 (agreeOn B.I)
-def cast_val_of_dvd (B : SignedDigitExpansion) : CoordIndex CoordSlot := CoordIndex.move B.g.1 (agreeOff B.I)
-def Is {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := Setoid.ker Z = B.coord3
-def refinesBlock {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := B.coord3 ≤ Setoid.ker Z
-def isLocalOffBlock {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := Loc Z ∧ B.cast_val_of_dvd ≤ Setoid.ker Z
-def move (g : RenamingGroup) (B : SignedDigitExpansion) : SignedDigitExpansion := ⟨g * B.g, B.I⟩
-def copySupport (I : Finset CoordSlot) : SignedDigitExpansion := ⟨1, I⟩
-def Split2 (B B₁ B₂ : SignedDigitExpansion) : Prop :=
-  ∃ (g : RenamingGroup) (I₁ I₂ : Finset CoordSlot), Disjoint I₁ I₂ ∧ B₁.coord3 = (SignedDigitExpansion.mk g I₁).coord3 ∧
-      B₁.cast_val_of_dvd = (SignedDigitExpansion.mk g I₁).cast_val_of_dvd ∧
-    B₂.coord3 = (SignedDigitExpansion.mk g I₂).coord3 ∧ B₂.cast_val_of_dvd = (SignedDigitExpansion.mk g I₂).cast_val_of_dvd ∧
-    B.coord3 = (SignedDigitExpansion.mk g (I₁ ∪ I₂)).coord3 ∧ B.cast_val_of_dvd = (SignedDigitExpansion.mk g (I₁ ∪ I₂)).cast_val_of_dvd
-end SignedDigitExpansion
+namespace CoordBlock
+def agreeOnRel (B : CoordBlock) : ConfigPartition CoordSlot := ConfigPartition.move B.g.1 (agreeOn B.I)
+def agreeOffRel (B : CoordBlock) : ConfigPartition CoordSlot := ConfigPartition.move B.g.1 (agreeOff B.I)
+def Is {Γ : Type} (B : CoordBlock) (Z : SampleDomain → Γ) : Prop := Setoid.ker Z = B.agreeOnRel
+def refinesBlock {Γ : Type} (B : CoordBlock) (Z : SampleDomain → Γ) : Prop := B.agreeOnRel ≤ Setoid.ker Z
+def isLocalOffBlock {Γ : Type} (B : CoordBlock) (Z : SampleDomain → Γ) : Prop := Loc Z ∧ B.agreeOffRel ≤ Setoid.ker Z
+def move (g : RenamingGroup) (B : CoordBlock) : CoordBlock := ⟨g * B.g, B.I⟩
+def ofFinset (I : Finset CoordSlot) : CoordBlock := ⟨1, I⟩
+def Split2 (B B₁ B₂ : CoordBlock) : Prop :=
+  ∃ (g : RenamingGroup) (I₁ I₂ : Finset CoordSlot), Disjoint I₁ I₂ ∧ B₁.agreeOnRel = (CoordBlock.mk g I₁).agreeOnRel ∧
+      B₁.agreeOffRel = (CoordBlock.mk g I₁).agreeOffRel ∧
+    B₂.agreeOnRel = (CoordBlock.mk g I₂).agreeOnRel ∧ B₂.agreeOffRel = (CoordBlock.mk g I₂).agreeOffRel ∧
+    B.agreeOnRel = (CoordBlock.mk g (I₁ ∪ I₂)).agreeOnRel ∧ B.agreeOffRel = (CoordBlock.mk g (I₁ ∪ I₂)).agreeOffRel
+end CoordBlock
 
 def digitIndex (q l : ℕ) : CoordSlot := (q - 2, l)
 def coord2 (q l : ℕ) : SampleDomain → ZMod q := fun ω => ((ω (digitIndex q l) : ℕ) : ZMod q)

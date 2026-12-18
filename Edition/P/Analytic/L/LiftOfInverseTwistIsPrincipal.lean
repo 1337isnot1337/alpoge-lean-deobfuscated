@@ -12,7 +12,7 @@ Assumes a Galois extension `K'/K` of number fields (45–46), `hr : galoisCharac
 a * b = b * a`, a character `c` on `K` and its base change `c'` on `K'` with `c'.toFun I =
 c.toFun (Ideal.relNorm (𝓞 K) I)`, a character `χ : Gal(K'/K) →* ℂˣ`, a nonzero ideal
 `a : Ideal (𝓞 K)` (`ha : a ≠ ⊥`), and `c.toFun p * (realizingHeckeCharacter hr χ).toFun p = 1`
-for every maximal ideal `p` with `¬ a ≤ p`. Proves `c'.isPrincipal2` (`v137734`).
+for every maximal ideal `p` with `¬ a ≤ p`. Proves `c'.IsPrincipalCharacter` (`v137734`).
 Unused hypothesis: `hab` is accepted in the signature (line 49) but never referenced in the proof
 body, since `IsArithFrobAt.exists_of_isInvariant`, `hr`, and `frob_pow_inertiaDeg_mem_inertia` do
 not require `Gal(K'/K)` to be abelian.
@@ -91,7 +91,7 @@ theorem lift_isPrincipal_of_inverse_twist (hr : galoisCharacterRealization) (hhk
     (χ : Gal(K'/K) →* ℂˣ) (a : Ideal (𝓞 K)) (ha : a ≠ ⊥)
     (h : ∀ p : Ideal (𝓞 K), p.IsMaximal → ¬ a ≤ p →
       c.toFun p * (Chebotarev.realizingHeckeCharacter hr χ).toFun p = 1) :
-    c'.isPrincipal2 := by
+    c'.IsPrincipalCharacter := by
   classical
   set a' : Ideal (𝓞 K') := a.map (algebraMap (𝓞 K) (𝓞 K')) with haPrimeDef
   have ha' : a' ≠ ⊥ := by

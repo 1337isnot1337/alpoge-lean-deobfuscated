@@ -8,7 +8,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -31,13 +31,13 @@ theorem paired_representation_reduction : transferChainReduction := by
   intro hSlopeInput hSlopeBase hFirstConsequence hStageInput A n K hK σ _ _ _ τ _ _ _ f Z a b y e i c hFibreInput hf hint hab
     hZeroTerm hrep
   have hrows := (hStageInput K).1 σ
-  have hsub : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ ∘ f) b y e i c := by
-    have h := (hFirstConsequence K hK (Z ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ)).carry Z (fun v => v ∘ Prod.map f id)
-      (K.importedIteratedJumpAckermannBound σ ∘ f) 1 b y e i 0 c (fun _ => hFibreInput _) (LocalFactorNetworkZeroExtension.adapted_prod_reindex_zero f Z _)
+  have hsub : K.WittRepresentable Z (K.indexedBlockRow σ ∘ f) b y e i c := by
+    have h := (hFirstConsequence K hK (Z ∘ Prod.map f id) (K.indexedBlockRow τ)).carry Z (fun v => v ∘ Prod.map f id)
+      (K.indexedBlockRow σ ∘ f) 1 b y e i 0 c (fun _ => hFibreInput _) (LocalFactorNetworkZeroExtension.adapted_prod_reindex_zero f Z _)
       (hrows.comp f hf hint) hrep
     rwa [one_smul] at h
   refine ⟨hsub.1, (hSlopeInput K.S).mono hsub.2 le_rfl fun P hP hPExtra => ⟨hrows.frame P, fun E hE => ?_⟩⟩
-  rw [((hSlopeBase K.S P (K.importedIteratedJumpAckermannBound σ) E hP (hrows.frame P) hE.1).sub f a b hf hab hZeroTerm).2]
+  rw [((hSlopeBase K.S P (K.indexedBlockRow σ) E hP (hrows.frame P) hE.1).sub f a b hf hab hZeroTerm).2]
   exact hPExtra.2 E hE
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

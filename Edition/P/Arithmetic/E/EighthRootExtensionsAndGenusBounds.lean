@@ -1125,8 +1125,8 @@ theorem extension_derivation_preserves_place (K F L : Type) [Field K] [IsAlgClos
   have hA := hEightDvd5 v' hv' ⟨π, hπ⟩
   have hMulLe33 : ∀ i, (8 : ℤ) ∣ secondaryOrder (v' (u i)) := by
     intro i
-    have hi : (8 : ℤ) ∣ secondaryOrder (v' (u i)) - secondaryOrder (n746359 v' u) := hA i
-    have h0 : (8 : ℤ) ∣ secondaryOrder (v' (u 0)) - secondaryOrder (n746359 v' u) := hA 0
+    have hi : (8 : ℤ) ∣ secondaryOrder (v' (u i)) - secondaryOrder (supCoordValuation v' u) := hA i
+    have h0 : (8 : ℤ) ∣ secondaryOrder (v' (u 0)) - secondaryOrder (supCoordValuation v' u) := hA 0
     rw [hu0, map_one, valuation_order_one, zero_sub, dvd_neg] at h0
     simpa using dvd_add hi h0
   obtain ⟨b, hb, hy⟩ := exists_unit_denominator_in_root_ring K F L v' hv' π hπ hres u hu hMulLe33 a ha hgen O hOIff

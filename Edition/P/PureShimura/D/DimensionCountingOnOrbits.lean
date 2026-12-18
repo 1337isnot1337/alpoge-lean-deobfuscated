@@ -19,7 +19,7 @@ variable {G A ι : Type} [Group G] [MulAction G A] [Fintype ι] {T : AuxiliaryBo
 theorem homogDense_of_scaled_cover {τ : Type} {s s' : A → τ → ℂ} (h : IsHomogeneouslyDense W s) (l : ∀ y ∈ W, ∃ y' ∈ W', ∃ c : ℂ, s y = c • s' y') : IsHomogeneouslyDense W' s' :=
   fun j P p q => h j P p fun y m => by
     obtain ⟨y', m', c, e⟩ := l y m
-    rw [e]; exact (hFamilyBound2.degree_scaleCols_le p c _).trans (mul_eq_zero_of_right _ (q y' m'))
+    rw [e]; exact (OrbitClosuresAndStabilizers.degree_scaleCols_le p c _).trans (mul_eq_zero_of_right _ (q y' m'))
 def HasRankCoordinates (z : A → ι → ℂ) (W : Set A) (n : ℕ) : Prop := ∃ I : Fin n → ι, IsHomogeneouslyDense W fun y => z y ∘ I
 theorem HasRankCoordinates.mono (h : HasRankCoordinates z W n) (l : W ⊆ W') : HasRankCoordinates z W' n := h.imp fun _ p => homogDense_of_scaled_cover p fun y m => ⟨y, l m, 1, (one_smul _ _).symm⟩
 theorem smul_mem_orbit_of_translate (l : g ∈ T.normFiltration r) (e : a + 2 * r ≤ b) (h : ∀ x ∈ B, g • x ∈ hbMem (T.Γ a) Y) : ∀ x ∈ hbMem (T.Γ b) B, g • x ∈ hbMem (T.Γ a) Y := by
@@ -60,7 +60,7 @@ theorem exists_dimension_transfer {H : Subgroup G} (w0 : 0 < w) (hALeB2 : a ≤ 
       (fun q q' u => Subtype.ext (hTrace8 _ _ u)) (closed_subset_ambient2 s.1 hYMem18)) w w0
   refine ⟨C, fun K m u => le_of_le2 (m := Fintype.card {q // σ q ∈ H} * m) (fun f hf => ?_) (Nat.mul_le_mul_right _ (card_le_relIndex_of_injective
     (T.relIndex_ne_zero3 (H := T.Γ a ⊓ H) (fun g p => T.gammaMemZero a g p.1) b) (fun q : {q // σ q ∈ H} => σ q) (fun q => ⟨r1 _, q.2⟩) fun q q' u => Subtype.ext (hTrace8 _ _ u))) subset_rfl⟩
-  obtain ⟨c, c0, v⟩ := hFamilyBound2.exists_common_relation_of_card_gt u _ (fun i t => trace r1 r2 hTrace8 ((T.hFinMod b).inducedMap.mul _ _ _ (hf t) _ (x i).1)) (by simp)
+  obtain ⟨c, c0, v⟩ := OrbitClosuresAndStabilizers.exists_common_relation_of_card_gt u _ (fun i t => trace r1 r2 hTrace8 ((T.hFinMod b).inducedMap.mul _ _ _ (hf t) _ (x i).1)) (by simp)
   have hAtZero3 := trivial_of_quartic_vanish (T.hFinMod b).inducedMap hf c
   have := eq_zero_of_triangular (T.hFinMod N).inducedMap (subvariety_integral_zero_set (T.hFinMod N) s) (fun i j : {q // σ q ∈ H} => translate_mem (T.gammaMemZero a _ (r1 j)) bN (x i).1)
     (fun j => translate_mem (T.gammaMemZero a _ (r1 j)) bN hAtZero3) hYMem18 (fun i j => (translate_eq_zero_iff (closed_subset_ambient2 s.1 hYMem18)).trans ((x i).2.2 j)) fun y m i => by
@@ -113,7 +113,7 @@ theorem rank_translate (s : T.IsIrreducibleClosed N B) (l : g ∈ T.normFiltrati
   have v := u.2.2 _ (T.mem g y o)
   rw [translate_smul2 o, inv_mul_cancel, pow_mul, show z (g • y) = T.J g y ^ w • fun i => T.certificateBoxes g w (z · i) y from
     funext fun i => (mul_div_cancel₀ _ hNeZero45).symm, show T.certificateBoxes 1 (w * w) f y = f y by simp [certificateBoxes, hJOne]] at v
-  exact (mul_eq_zero.1 ((hFamilyBound2.sc₂ u.2.1 _ _ _).symm.trans v)).resolve_left (pow_ne_zero _ hNeZero45)
+  exact (mul_eq_zero.1 ((OrbitClosuresAndStabilizers.sc₂ u.2.1 _ _ _).symm.trans v)).resolve_left (pow_ne_zero _ hNeZero45)
 theorem exists_controlled_dimension {H : Subgroup G} {β : G} {r' : ℕ} (s : T.IsIrreducibleClosed N B) (l : ∀ h ∈ H, h ∈ T.normFiltration r ∧ β * h * β⁻¹ ∈ T.Γ 0 ∧ ∀ x ∈ B, h • x ∈ Y)
     (l' : β ∈ T.normFiltration r') (e1 : 2 * r' ≤ b) (e2 : b + 2 * r ≤ N) (rk : HasRankCoordinates z B (e + 1)) :
     ∃ C, ∀ k, hControl4 (T.F b (w * k + w * C)) Y ((T.Γ b).relIndex H * (k + e).choose e) := by
@@ -134,7 +134,7 @@ theorem exists_controlled_dimension {H : Subgroup G} {β : G} {r' : ℕ} (s : T.
     (Eq.trans (Finset.sum_congr rfl fun i _ => ?_) u))).resolve_left (by simp [hNeZero45])
   rw [Pi.mul_apply, ev, ev, show (fun i => T.certificateBoxes β w (z · (I i)) (ρ j • y)) = T.J (ρ j) y ^ w • fun i => T.certificateBoxes β w (z · (I i)) y from
     funext fun i => translate_equivariant (Z.coordForm _) (l _ (r1 j)).2.1 o]
-  refine Eq.trans ?_ (congrArg (· * _) (hFamilyBound2.degree_scaleCols_le (h i) _ _)).symm
+  refine Eq.trans ?_ (congrArg (· * _) (OrbitClosuresAndStabilizers.degree_scaleCols_le (h i) _ _)).symm
   rw [certificateBoxes, mul_mul_mul_comm, mul_div_cancel₀ _ (pow_ne_zero _ hNeZero45), mul_comm]; rfl
 def IsStabilizerBounded (T : AuxiliaryBounds G A) (a : ℕ) (W : Set A) : Prop := ∃ r, ∀ (α : G) N B, a ≤ N → T.IsIrreducibleClosed N B → B ⊆ W → W ⊆ hbMem (T.Γ a) B →
   (∀ x ∈ B, α • x ∈ W) → α ∈ T.normFiltration r

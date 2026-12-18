@@ -51,15 +51,15 @@ end
 
 def LocalDropMinorBound : Prop := ForAllBranchFrames fun L Ω F _ _ _ _ _ X β s b => ∀ (r : ℕ) (u : Fin r → Fin s → Ω)
   (ξ : Fin r → F →ₗ[Ω] Ω), (∀ a, ∀ η ∈ X.R 2 0, ξ a η = pair2 X b (u a) η) →
-    HasLocalDropBound L X β ξ ((2 * genus2 Ω F - 2) * exists_prime_valuation_of_not_integral (fun a => β a) b u r)
+    HasLocalDropBound L X β ξ ((2 * genus2 Ω F - 2) * logSupDividedDifferenceDet (fun a => β a) b u r)
 
 def WeightedLocalDropBound : Prop := ∀ g : ℕ, ∃ n₀ n₁ : ℕ, 2 ≤ n₀ ∧ 2 ≤ n₁ ∧ Odd n₁ ∧ ∃ A : ℝ,
   ForAllBranchFrames fun L Ω F _ _ _ _ _ X β s b => genus2 Ω F = g → ∀ (r ν : ℕ) (m : ℕ → ℕ) (u : Fin r → Fin s → Ω)
     (ξ : Fin r → F →ₗ[Ω] Ω) (G : ∀ w, Fin (dim g w) → F) (q : Ω) (α δ θ : ℝ), ν ≤ dim g 2 → (∀ i, 0 < m i) →
     0 ≤ α → α ≤ 1 → 0 ≤ δ → 0 ≤ θ → (∀ a, ∀ η ∈ X.R 2 0, ξ a η = pair2 X b (u a) η) →
     ApproximationCondition (fun a => β a) X b n₀ n₁ G q ν u δ θ → ValuationSeparation2 (fun a => β a) X n₀ n₁ G q ν m δ →
-      HasLocalDropBound L X β ξ ((2 * g - 2) * (max θ (exists_prime_valuation_of_not_integral (fun a => β a) b u 1 - α * localContribution2 (fun a => β a) q) +
-        exists_prime_valuation_of_not_integral (fun a => β a) b u r - exists_prime_valuation_of_not_integral (fun a => β a) b u 1) +
+      HasLocalDropBound L X β ξ ((2 * g - 2) * (max θ (logSupDividedDifferenceDet (fun a => β a) b u 1 - α * localContribution2 (fun a => β a) q) +
+        logSupDividedDifferenceDet (fun a => β a) b u r - logSupDividedDifferenceDet (fun a => β a) b u 1) +
           3 * (α ^ 2 * ∑ i ∈ Finset.range ν, (1 / m i : ℝ)) * localContribution2 (fun a => β a) q + A * δ)
 
 def WeightedLocalEstimates : Prop := TracePairingAndDerivation ∧ BranchNormAgreement ∧ LocalDropMinorBound ∧ WeightedLocalDropBound

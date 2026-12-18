@@ -11,7 +11,7 @@ open Filter MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (ResidueClosureModel)
 
 private theorem eval_congr_of_every_atom {α L : Type} [Lattice L] {f g : α → L} {x : LatticeExpression α} (h : x.everyAtom fun a => f a = g a) :
@@ -54,8 +54,8 @@ private theorem map_zero_base {V V' : Type} [Zero V] [Zero V'] (s : InfiniteDept
 private theorem map_zero_cutoff {V V' : Type} [Zero V] [Zero V'] (s : InfiniteDepthScaling) :
     (G.InfiniteDepthScaling.CoordPolynomial dep s (V := V)).map (G.StageDatum.map fun _ => (0 : V')) = G.InfiniteDepthScaling.CoordPolynomial dep s (V := V') := by
   unfold G.InfiniteDepthScaling.CoordPolynomial
-  show LatticeExpression.compose_sum _ (LatticeExpression.inf _ _) = LatticeExpression.inf _ _
-  rw [LatticeExpression.compose_sum]
+  show LatticeExpression.substituteAtoms _ (LatticeExpression.inf _ _) = LatticeExpression.inf _ _
+  rw [LatticeExpression.substituteAtoms]
   congr 1
   · exact map_zero_base s
   · rw [LatticeExpression.supList_compose, List.map_map]
@@ -221,10 +221,10 @@ end Values
 theorem translated_stage_dimension_eq : translatedStageDimensionEquality := by
   intro ι _ _ dep p _ _ W n ζ ξ κ l E d P hF hC ok z T a hT
   have hξ := hC.spanningFamily
-  have hE := d.exists_uniform_multiplier_of_lifts
+  have hE := d.uniform
   have hB : Nonempty (G.SignedDigitExpansion dep) := ⟨hT.choose⟩
   have hEpsDelta : P.ε * P.Δ = P.ε ^ 2 * P.N := by rw [ok.delta_eq_eps_mul_N]; ring
-  have hN : 0 < P.N := pos_of_mul_pos_right (by linarith [ok.hundred_le_lam] : 0 < P.ε ^ 2 * P.N) (sq_nonneg _)
+  have hN : 0 < P.N := pos_of_mul_pos_right (by linarith [ok.eight_le_eps_mul_delta] : 0 < P.ε ^ 2 * P.N) (sq_nonneg _)
   have hε := ok.ε_pos
   have hOk := ok.A_pos
   have hq : 0 < P.ε * P.A / P.N := by positivity
@@ -243,22 +243,22 @@ theorem translated_stage_dimension_eq : translatedStageDimensionEquality := by
     field_simp
   have hΔ : P.Δ = s.ε * P.N := ok.delta_eq_eps_mul_N
   let x : LatticeExpression (G.StageDatum dep (ι → ResidueClosureWittVectors p)) :=
-    G.InfiniteDepthScaling.M dep s ⊓ .atom ⟨0, ratIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ ⊔ G.InfiniteDepthScaling.CoordPolynomial dep s
-  have IsAdmissibleUniformization : (G.InfiniteDepthScaling.M dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (standardFrame dep p) σ) = d.interp.M P :=
+    G.InfiniteDepthScaling.M dep s ⊓ .atom ⟨0, finsetIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ ⊔ G.InfiniteDepthScaling.CoordPolynomial dep s
+  have IsAdmissibleUniformization : (G.InfiniteDepthScaling.M dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (standardFrame dep p) σ) = d.toGeometricPoint.M P :=
     (eval_base_congr_on_zero s (stageSubmodule2 ξ E (standardFrame dep p) σ) (G.stageSubspace ζ E σ) (standard_stage_eq_subspace_at_zero hξ hE σ)).trans (G.ScaleEvaluation.eval_M_eq_geometric_M d hB hA)
-  have hWittEval : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (standardFrame dep p) σ) = d.interp.CoordPolynomial P :=
+  have hWittEval : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (standardFrame dep p) σ) = d.toGeometricPoint.exceptionalCell P :=
     (eval_cutoff_congr_on_zero s (stageSubmodule2 ξ E (standardFrame dep p) σ) (G.stageSubspace ζ E σ) (standard_stage_eq_subspace_at_zero hξ hE σ)).trans (G.ScaleEvaluation.eval_lower_eq_geometric_lower d hB hA hNEq hΔ)
-  have hMEval : (G.InfiniteDepthScaling.M dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) = d.interp.M P := by
+  have hMEval : (G.InfiniteDepthScaling.M dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) = d.toGeometricPoint.M P := by
     rw [← IsAdmissibleUniformization]
     exact eval_congr_of_every_atom (LatticeExpression.everyAtom.mono (fun ⟨y, a, b, e⟩ ⟨hy, hab⟩ => by subst hy; exact sheared_stage_eq_standard_of_le hξ hE σ z hab e)
       (every_atom_scaling_m s))
-  have hWittEvalSurv : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) = d.interp.CoordPolynomial P := by
+  have hWittEvalSurv : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) = d.toGeometricPoint.exceptionalCell P := by
     rw [← hWittEval]
     exact eval_congr_of_every_atom (LatticeExpression.everyAtom.mono (fun ⟨y, a, b, e⟩ ⟨hy, hab⟩ => by subst hy; exact sheared_stage_eq_standard_of_le hξ hE σ z hab e)
       (every_atom_scaling_expression s))
-  have hStageEval2 : (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) ⟨0, ratIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ = translatedStage ξ E z T a := by
+  have hStageEval2 : (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) ⟨0, finsetIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ = translatedStage ξ E z T a := by
     simp only [stageSubmodule2, translatedStage, shear_zero2, div_mul_cancel₀ a hSigmaNe2, mul_one]
-  have hStageEval : (stageSubmodule2 ξ E (standardFrame dep p) σ) ⟨0, ratIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ = d.interp.Y 0 (ratIndicator (coordinatesOverSlots dep T)) 0 a := by
+  have hStageEval : (stageSubmodule2 ξ E (standardFrame dep p) σ) ⟨0, finsetIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ = d.toGeometricPoint.Y 0 (finsetIndicator (coordinatesOverSlots dep T)) 0 a := by
     rw [standard_stage_eq_subspace_at_zero hξ hE σ, G.ScaleEvaluation.frame_step_eq_geometric_step d, div_mul_cancel₀ a hSigmaNe2]
     congr 1
     funext β

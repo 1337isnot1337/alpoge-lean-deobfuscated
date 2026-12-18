@@ -36,7 +36,7 @@ theorem branchSelector {φ : Matrix (Fin n) (Fin m) ℚ} {χ : Matrix (Fin n) (F
     (h : ∀ i, ∃ y, φ *ᵥ y = χ *ᵥ Pi.single i 1) :
     φ * (ψ * χ) = χ := ext_of_mulVec_single fun i => (h i).elim fun y q => by
   rw [← mulVec_mulVec, ← mulVec_mulVec, ← q, mulVec_mulVec y, e, one_mulVec]
-theorem bounded_subdatum_basis (l : GaloisAnnihilatorHeightBound F) (h : DominatesIterates F G) (hSignSq : tripleNormLimit F) : BoundedSubdatumBasis G := by
+theorem bounded_subdatum_basis (l : BoundedLinearSystemSolutions F) (h : DominatesIterates F G) (hSignSq : tripleNormLimit F) : BoundedSubdatumBasis G := by
   intro D H R φ y s hMapEq hLogHouse hPathValue hRatSymp e
   have g := h.1
   have b := s.1

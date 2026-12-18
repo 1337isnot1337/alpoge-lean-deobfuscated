@@ -1,6 +1,6 @@
 /- Reading edition
-Specifies a wiring construction on binary vectors with fixed additive moves and bounds on
-cumulative squared edge loads and individual final vertex loads.
+Specifies that for k ≤ a², fixed 2·4ᵃ shifts on BinaryVector k and m, C route any
+finite map in m steps so 4ᵃ∑(edge total)² and each 2ᵏ(final)² ≤ 1000∑(initial)² + C.
 -/
 
 module

@@ -94,7 +94,7 @@ theorem linear_box_lift_bound_of_degree_estimates (hA : d.DegreeEstimates C) (h�
 theorem eventually_level_bound (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) (C₁ : ℝ) [Control C₁] (hAlLower : 17 * 1755 ^ n ≤ K.al)
     {c : ℕ} (hc : 1729 * 2 ^ n ≤ c) (hbe : c ≤ K.be) : ∀ᶠ s : Sc in scaleFilter, ∀ j : Fin n,
     ∀ (𝒮 : StructuralData A n C₀ s) (z : ℝ), 10 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J →
-      HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) z (s.invLogPow 5) (s.residueRatio * ((j : ℕ) + 1 : ℕ) * z + s.lam ^ c) := by
+      HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) z (s.invLogPow 5) (s.degreeSlope * ((j : ℕ) + 1 : ℕ) * z + s.lam ^ c) := by
   refine eventually_all.2 fun j => ?_
   have h₁ : 1755 ^ ((j : ℕ) + 1) ≤ 1755 ^ n := Nat.pow_le_pow_right (by norm_num) j.2
   have h₂ : 2 ^ ((j : ℕ) + 1) ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) j.2
@@ -112,16 +112,16 @@ def HasFiltrationApproximation {A : ArithmeticModel} (d : DegreeTheory A)
         CombinationSystem (p := p) (A.res p) n ((Real.log J)⁻¹ ^ 2) Λ,
       (∀ p h h', (𝒥 p h h').SatisfiesFiberIdentity ∧ Q p _ _ _ (𝒥 p h h')) ∧
       ∀ (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → ℤ), C * Real.log J ≤ z → z ≤ C₁ * J → BoxLaw J z L →
-        ∃ (y : A.M.F) (badLocus : Finset ℕ), A.isFiniteBasic y ∧ y.mean2 = 0 ∧
+        ∃ (y : A.M.F) (badLocus : Finset ℕ), A.isFiniteBasic y ∧ y.firstMoment = 0 ∧
           y.step (Real.log J + 2) = ⊥ ∧ y.step (-(Real.log J + 2)) = ⊤ ∧
-          d.D y ≤ (1 + 3 / √(Real.log J)) * (j + 1) * lo ((Real.log J)⁻¹ ^ 2) l * dyadicScale ((Real.log J)⁻¹ ^ 2) * z +
+          d.D y ≤ (1 + 3 / √(Real.log J)) * (j + 1) * lo ((Real.log J)⁻¹ ^ 2) l * windowLogWidth ((Real.log J)⁻¹ ^ 2) * z +
             Real.log J ^ C ∧
           (badLocus.card : ℝ) ≤ (Real.log J)⁻¹ ^ 5 *
             ((Finset.Icc ⌈J ^ C₀⌉₊ ⌊2 * J ^ C₀⌋₊).filter Nat.Prime).card ∧
           ∀ (p : Nat.Primes) h h', p.1 ∉ badLocus → ∀ (E : SampleDomain → ZMod ((p : ℕ) ^ n)) (I : Finset CoordSlot), Uniform2 E →
-            CoordIndex.On2 (Setoid.ker E) I → CoordIndex.On2 (Setoid.ker L) I →
+            ConfigPartition.DependsOnlyOn (Setoid.ker E) I → ConfigPartition.DependsOnlyOn (Setoid.ker L) I →
             finiteProb I (fun ω => E ω ≠ L ω) ≤ J⁻¹ ^ 4 →
-            dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
+            dist (A.reduceFiltration p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
               2 * (Real.log J)⁻¹ ^ 5
 
 theorem filtration_approximation_of_degree_estimates {A : ArithmeticModel} (d : DegreeTheory A) {C : ℝ} (h : d.DegreeEstimates C) {n C₀ m b c : ℕ} {C₁ J : ℝ} (h₀ : 10 ≤ C₀)
@@ -180,7 +180,7 @@ theorem filtration_approximation_of_degree_estimates {A : ArithmeticModel} (d : 
   · have h1 : (l : ℝ) ^ c ≤ Real.log J ^ max (b * c) (10 * ((n + 4) * C₀ + 21)) :=
       (pow_le_pow_left₀ (by linarith [k₁.trans k₂]) (hΛ l l.2).2 c).trans
         (by rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (le_max_left _ _))
-    simp only [Sc.residueRatio, Sc.t, Sc.etaOfScale]
+    simp only [Sc.degreeSlope, Sc.t, Sc.etaOfScale]
     push_cast
     nlinarith [h1]
   · intro p h₁ h₂ hp E I hE hI hI' hpr

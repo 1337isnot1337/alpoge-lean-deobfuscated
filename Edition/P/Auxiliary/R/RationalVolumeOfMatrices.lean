@@ -96,7 +96,7 @@ theorem rationalVolume_smul (hS : A.Generated S) (t : Matrix κ ι ℚ) {q : ℚ
   ring
 theorem rationalVolume_one [DecidableEq ι] (hS : A.Generated S) : d.rationalVolume S (1 : Matrix ι ι ℚ) = 0 := by
   rw [← MatrixAndDegreeTheory.intMatrixCast_one, d.rationalVolume_intMatrixCast hS, MatrixAndDegreeTheory.volume_eq_add_of_split d (s := 1) (Matrix.one_mul _)]
-  simp only [ArithmeticModel.commutant_bound_of_pow_sub, MatrixAndDegreeTheory.intMatrixCast_one, SubmoduleModel.Sub.map_one2, sub_self]
+  simp only [ArithmeticModel.mapIntMatrix, MatrixAndDegreeTheory.intMatrixCast_one, SubmoduleModel.Sub.map_one2, sub_self]
 theorem rationalVolume_eq_zero_of_map_bot (hS : A.Generated S) {t : Matrix κ ι ℚ} (h : (S.map t : A.M.Sub κ) = ⊥) : d.rationalVolume S t = 0 := by
   unfold rationalVolume
   rw [h, FiniteRankModel.dim_bot, MatrixAndDegreeTheory.volume_zero_of_image_bot d (by rw [MatrixAndDegreeTheory.int_image_eq_map_of_smul (denominatorProduct_cast_ne_zero t) (MatrixAndDegreeTheory.intMatrixCast_clearDenominators t)]; exact h)]; simp

@@ -51,7 +51,7 @@ theorem normalized_model_identities (h : TowerGrowthStatement) (c : AnalyticUnif
     (hn : 5 ≤ n) : DistanceBounds (n + 1) :=
   have go := growthFunctionExists_of_tower h (hn.trans n.le_succ)
   have al := MixedShimura2.C.dimension_formula_of_inputs G l b.hB1 go b.hMLeB2 b.reductionBound b.hThetaSum b.hBoundInput4 b.hDepth8 b.hBoundInput3
-  have fa := MixedShimura2.AnalyticUniformization.lower_bound_and_monodromy MixedShimura2.AnalyticUniformization.importedIteratedJumpAckermannBound (MixedShimura2.AnalyticUniformization.ext_of_inputs c m G l k b) go
+  have fa := MixedShimura2.AnalyticUniformization.lower_bound_and_monodromy MixedShimura2.AnalyticUniformization.jetIndex_package (MixedShimura2.AnalyticUniformization.ext_of_inputs c m G l k b) go
   have ju := MixedShimura2.curve_lift_criterion_of_inputs G l k b (MixedShimura2.AnalyticUniformization.analytic_inputs c m G l k b).1 go al fa.1
   have aevalTower_aeval_scaled := MixedShimura2.lift_invariance_of_inputs G l b go al
   ⟨go, MixedShimura2.C.level_statement_of_inputs G l b.hB1 go b.hMLeB2 b.hDepth8, al, MixedShimura2.C.successor_statement_of_inputs G l b.hB1 (growthFunctionExists_of_tower h hn) b.hMLeB2 b.hThetaSum b.hDepth8, fa.1, fa.2,

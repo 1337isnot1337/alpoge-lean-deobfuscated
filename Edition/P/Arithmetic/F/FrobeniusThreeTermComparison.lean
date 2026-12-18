@@ -11,33 +11,33 @@ import P.Auxiliary.F.FiltrationTruncationGeometry
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.ThreeTermComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem three_term_comparison_of_reduction_bound (hCoordUpdate2 : modApproxCoordinateUpdate) (hTransfer48 : modApproxTransferByDisagreement) (hDisagreeSymm2 : disagreementSymmetry) (hCA : PrimePowerCombinationApproximation)
     {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F}
     {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n)
     (s : ℤ × ℤ)
     (a : σ × Fin n → ℝ≥0) (e p : ℝ) (P : Nat.Primes) (hP : P ∈ S.W)
     (hn : 0 < n) (hαγ : α ≠ γ) (hk : 0 < k) (hPminLarge : 2 * k + 8 ≤ S.pmin)
     (hint : InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)))
     (hDistLe33 : ∀ (g : finiteRenamingGroup) E, ModApprox ((P : ℕ) ^ n) (renameFamily2 g Z) E p →
-        dist (A.restrictValue P (g • y)) (S.ζ P E a) ≤ e)
+        dist (A.reduceFiltration P (g • y)) (S.ζ P E a) ≤ e)
     (hnd : ¬ ((P : ℕ) : ℤ) ∣ s.2) (hinj : Function.Injective (fun v => (N v : ZMod P)))
-    (hDistLe17 : dist (A.restrictValue P (F.eval2 s)) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P
+    (hDistLe17 : dist (A.reduceFiltration P (F.eval2 s)) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P
         (fun v => residueProjectivePoint (N v : ZMod P))
-        (fun v => A.restrictValue P (F.E.z v)) (residueProjectivePoint ((s.1 : ZMod P) / s.2))) ≤ √(4 * (k * ρ) * S.η))
+        (fun v => A.reduceFiltration P (F.E.z v)) (residueProjectivePoint ((s.1 : ZMod P) / s.2))) ≤ √(4 * (k * ρ) * S.η))
     (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (hE : ModApprox ((P : ℕ) ^ n) Z E (p - π')) :
     let updatedE := Function.update E α fun ω =>
         (s.2 : ZMod ((P : ℕ) ^ n)) * E α ω + (s.1 : ZMod ((P : ℕ) ^ n)) * E γ ω
     let r := norm2 (S.ζ P E a)
     let δ := k * e + √(4 * (k * ρ) * S.η)
-    let μ := mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) + S.sizeBound21 k
+    let μ := weightedLevelMass n S.κ (fun j => a (α, j)) - weightedLevelMass n S.κ (fun j => a (γ, j)) + S.sizeBound21 k
         (∑ x, (a x : ℝ))
-    k * r ^ 2 - μ - δ * r ≤ pairing2 (A.restrictValue P (F.eval2 s)) (S.ζ P updatedE a) ∧
-      dist ((k : ℝ≥0)⁻¹ • A.restrictValue P (F.eval2 s)) (S.ζ P updatedE a) ≤ δ / k + √(2 * μ / k) ∧
-      norm2 (A.restrictValue P (F.eval2 s)) ≤ k * r + δ := by
-  have hu : ∀ v, dist (A.restrictValue P (F.E.z v))
+    k * r ^ 2 - μ - δ * r ≤ pairing2 (A.reduceFiltration P (F.eval2 s)) (S.ζ P updatedE a) ∧
+      dist ((k : ℝ≥0)⁻¹ • A.reduceFiltration P (F.eval2 s)) (S.ζ P updatedE a) ≤ δ / k + √(2 * μ / k) ∧
+      norm2 (A.reduceFiltration P (F.eval2 s)) ≤ k * r + δ := by
+  have hu : ∀ v, dist (A.reduceFiltration P (F.E.z v))
       (S.ζ P (Function.update E α fun ω => E α ω + (N v : ZMod ((P : ℕ) ^ n)) * E γ ω) a) ≤ e := by
     intro v
     have h1 := hCoordUpdate2 ((P : ℕ) ^ n) Z E (p - π') α γ 1 (N v) hE hαγ
@@ -49,7 +49,7 @@ theorem three_term_comparison_of_reduction_bound (hCoordUpdate2 : modApproxCoord
     rw [F.component2 v]
     exact h3
   exact hCA (P : ℕ) (A.res P) n (S.ζ P) S.κ S.κ₁ S.lam α γ a k (S.sizeBound21 k (∑ x, (a x : ℝ))) e
-    (√(4 * (k * ρ) * S.η)) E N s.1 s.2 (fun v => A.restrictValue P (F.E.z v)) (A.restrictValue P (F.eval2 s))
+    (√(4 * (k * ρ) * S.η)) E N s.1 s.2 (fun v => A.reduceFiltration P (F.E.z v)) (A.reduceFiltration P (F.eval2 s))
     (S.scheme_tensor_admissible P hP) (S.mem8 P hP α γ a k hαγ hint hPminLarge) hn hαγ hk hE.1 hinj hnd hu hDistLe17
 
 theorem is_unit_int_cast_prime_pow_of_not_dvd (P : Nat.Primes) (n : ℕ) (b : ℤ) (h : ¬ ((P : ℕ) : ℤ) ∣ b) :
@@ -83,7 +83,7 @@ theorem three_term_comparison_of_estimates : FiberComparisonOfIntermediateBounds
     have hc := three_term_comparison_of_reduction_bound hCoordUpdate2 hTransfer48 hDisagreeSymm2 hCA F S s a e p P hP hn hαγ hk hPminLarge hint hDistLe33 hnd hinj
         hDistLe17 E hE
     dsimp only at hc
-    show dist (A.restrictValue P ((k : ℝ≥0)⁻¹ • F.eval2 s)) _ ≤ _
+    show dist (A.reduceFiltration P ((k : ℝ≥0)⁻¹ • F.eval2 s)) _ ≤ _
     rw [ArithmeticModel.reduce_smul]
     exact hc.2.1
   · obtain ⟨P, hP, ⟨hDistLe33, hnd, hinj, -, hDistLe17⟩, E, hE⟩ :=
@@ -99,16 +99,16 @@ theorem three_term_comparison_of_estimates : FiberComparisonOfIntermediateBounds
     have hr : norm2 (S.ζ P E a) = weightDist S a 0 := (hRAux S P E a a hP hE.1).2.1
     have hrs := (hRAux S P _ a a hP hPartial).2.1
     have hMeanApplied := (S.scheme_tensor_admissible P hP).mean _ a hPartial
-    have hip := Filtration2.inner_truncation (L := (A.res P).M.Sub Unit) (A.res P).mass (A.restrictValue P (F.eval2 s))
+    have hip := Filtration2.inner_centerByFirstMoment (L := (A.res P).M.Sub Unit) (A.res P).mass (A.reduceFiltration P (F.eval2 s))
         (S.ζ P updatedE a)
     rw [hMeanApplied, mul_zero, sub_zero] at hip
-    have e2 : norm2 (A.restrictValue P (F.eval2 s)).center2 = norm2 (F.eval2 s).center2 := by
+    have e2 : norm2 (A.reduceFiltration P (F.eval2 s)).centerByFirstMoment = norm2 (F.eval2 s).centerByFirstMoment := by
       rw [← PrimeCoordinates.Lift.reduce_centered, ArithmeticModel.norm_reduce]
     rw [hr] at c1 hc1Spec
-    refine ⟨c1.trans ?_, (Filtration2.norm_truncation_le (L := A.M.Sub Unit) A.mass _).trans ?_⟩
+    refine ⟨c1.trans ?_, (Filtration2.norm_centerByFirstMoment_le (L := A.M.Sub Unit) A.mass _).trans ?_⟩
     · rw [← hip, ← e2, ← hrs]
       refine (le_abs_self _).trans ((abs_inner_le_norm_mul_norm _ _).trans ?_)
-      exact mul_le_mul_of_nonneg_left (Filtration2.norm_truncation_le (L := (A.res P).M.Sub Unit) (A.res P).mass _)
+      exact mul_le_mul_of_nonneg_left (Filtration2.norm_centerByFirstMoment_le (L := (A.res P).M.Sub Unit) (A.res P).mass _)
           (normOf_nonneg _)
     · rw [← ArithmeticModel.norm_reduce P (F.eval2 s)]
       exact hc1Spec

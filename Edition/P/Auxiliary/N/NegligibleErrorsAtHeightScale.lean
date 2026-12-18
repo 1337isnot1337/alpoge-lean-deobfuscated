@@ -13,9 +13,9 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
-namespace FinitePlace2
-variable {R : GrowthScale} (S : FinitePlace2 R)
+namespace AuxiliaryTheory.GrowthScaleModels
+namespace AdmissibleModelData
+variable {R : GrowthScale} (S : AdmissibleModelData R)
 
 theorem tendsto_lambda_real_atTop : Tendsto (fun i => (S.lam i : ℝ)) (R.U : Filter ℕ) atTop :=
   tendsto_natCast_atTop_atTop.comp (S.tendsto_lambda_atTop.mono_left R.hU)
@@ -29,7 +29,7 @@ theorem eventually_pos_lam_sq_mul_J : ∀ᶠ i in (R.U : Filter ℕ), 0 < (S.lam
   filter_upwards [S.eventually_scale_bounds2] with i ⟨hl, hIndexJ, _⟩
   positivity
 
-theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.GrowthScale.eventually_mul_rpow_le_mul_rpow (R : GrowthScale) (K : ℝ) {s t ε : ℝ} (h : s < t) (hε : 0 < ε) :
+theorem _root_.AuxiliaryTheory.GrowthScaleModels.GrowthScale.eventually_mul_rpow_le_mul_rpow (R : GrowthScale) (K : ℝ) {s t ε : ℝ} (h : s < t) (hε : 0 < ε) :
     ∀ᶠ i in (R.U : Filter ℕ), K * R.J i ^ s ≤ ε * R.J i ^ t := by
   have lim : Tendsto (fun i => K * R.J i ^ (-(t - s))) (R.U : Filter ℕ) (𝓝 (K * 0)) :=
     ((tendsto_rpow_neg_atTop (sub_pos.2 h)).comp GrowthScale.tendsto_scale_atTop).const_mul K
@@ -111,5 +111,5 @@ theorem eventually_le_mul_lambda_of_tendsto {f : ℕ → ℝ} {c c' : ℝ} (h : 
   filter_upwards [h.eventually_le_const hc, S.eventually_scale_bounds2] with i hi ⟨hl, _, _⟩
   rwa [div_le_iff₀ (by positivity)] at hi
 
-end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AdmissibleModelData
+end AuxiliaryTheory.GrowthScaleModels

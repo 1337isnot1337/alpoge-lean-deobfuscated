@@ -1,7 +1,8 @@
 /- Reading edition
 Rewrites finite sums over the zero places of a function as sums over an explicit
-enumeration, bounds their number by degree, and proves such sums of definable weights are
-definable.
+enumeration and bounds their number by degree. It proves that the degree bound and such
+sums of definable weights are definable. The name `hRadius3` is a morphism between
+models, not a radius.
 -/
 
 import P.Vojta.D.DefinabilityOfGenusViaDifferentials
@@ -48,17 +49,17 @@ theorem finsum_zeros_iff_exists_enum (pl : degreeAxiomsHold) {K : Type} [Field K
 variable {Γ : GaussianRayAgreement} {C : ∀ π, Γ.X π → PlaneCurveField} {φ : ∀ π x, (C π x).K}
 
 theorem definable_degree_le (L : FunctionFieldInputs) (dl : DefinableLogic) (pl : degreeAxiomsHold) (fd : frameDifferentialAxiomsHold) (kl : DefinableFieldArithmetic)
-    (pb : DefinablePlaces) {e : Γ.P → ℕ} (hc : UniformlyFilteredDefinable Γ C) (hGrowth63 : ShiftChainCondition e) (hφ : definableFunctionFamily Γ C φ) :
+    (pb : DefinablePlaces) {e : Γ.P → ℕ} (hc : UniformlyFilteredDefinable Γ C) (hGrowth : ShiftChainCondition e) (hφ : definableFunctionFamily Γ C φ) :
     UniformlyDefinable Γ fun π x => functionDegree ℂ (φ π x) ≤ e π := by
   refine UniformlyDefinable.congr ?_ fun π x => (pl ℂ (C π x).K).list (φ π x) (e π)
-  refine pb.ex (W := fun π => Fin (e π)) hc (IsAdmissible8.fin hGrowth63) fun Γ' ρ Qs hQs => ?_
+  refine pb.ex (W := fun π => Fin (e π)) hc (IsAdmissible8.fin hGrowth) fun Γ' ρ Qs hQs => ?_
   refine definable_forall_place dl pb (hc.pull ρ) fun Γ'' ρ' P hP => ?_
-  refine dl.existsIndex (IsAdmissible8.fin (hGrowth63.comp (ρ'.trans ρ).components2)).finset fun model4 modelMap A => ?_
-  refine dl.and (dl.forallIndex (IsAdmissible8.fin (hGrowth63.comp ((modelMap.trans ρ').trans ρ).components2)) fun targetModel2 targetMap i =>
+  refine dl.existsIndex (IsAdmissible8.fin (hGrowth.comp (ρ'.trans ρ).components2)).finset fun model4 modelMap A => ?_
+  refine dl.and (dl.forallIndex (IsAdmissible8.fin (hGrowth.comp ((modelMap.trans ρ').trans ρ).components2)) fun targetModel2 targetMap i =>
     dl.imp (dl.pure _) (definable_place_eq fd dl kl pb ((hc.pull ρ).pull ((targetMap.trans modelMap).trans ρ'))
       (hQs.pullback4 ((targetMap.trans modelMap).trans ρ') i) (hP.pull (targetMap.trans modelMap)))) ?_
   exact definable_ge_family L dl fd kl pb ((hc.pull ρ).pull (modelMap.trans ρ'))
-    (ShiftChainCondition.int_neg2 (ShiftChainCondition.natCast_int (ShiftChainCondition.of_le2 (hGrowth63.comp ((modelMap.trans ρ').trans ρ).components2)
+    (ShiftChainCondition.int_neg2 (ShiftChainCondition.natCast_int (ShiftChainCondition.of_le2 (hGrowth.comp ((modelMap.trans ρ').trans ρ).components2)
       fun π => (Finset.card_le_univ _).trans_eq (Fintype.card_fin _))))
     (hP.pull modelMap) ((hφ.pull ρ).pull (modelMap.trans ρ'))
 
@@ -68,10 +69,10 @@ theorem definable_finsum_over_zeros (L : FunctionFieldInputs) (dl : DefinableLog
     (hψ : ∀ (Γ' : GaussianRayAgreement) (ρ : Hom Γ' Γ) Q, definablePlaceFamily Γ' (ρ.pullback5 C) Q →
       IsDefinableValue Γ' fun π x => ψ (ρ.par π) (ρ.pt x) (Q π x)) :
     IsDefinableValue Γ fun π x => ∑ᶠ (y : Place5 ℂ (C π x).K) (_ : y.OrderAtLeast3 1 (φ π x)), ψ π x y := by
-  obtain ⟨e, hGrowth63, he⟩ := hφ.1
+  obtain ⟨e, hGrowth, he⟩ := hφ.1
   refine complexFns.graph fun Γ' ρ a ha => ?_
   refine UniformlyDefinable.congr ?_ fun π x => finsum_zeros_iff_exists_enum pl (h0 _ _) (he _ _) _ (a π x)
-  refine dl.existsBoundedNat (hGrowth63.comp ρ.components2) fun hGammaEntry2 hLane m tm => ?_
+  refine dl.existsBoundedNat (hGrowth.comp ρ.components2) fun hGammaEntry2 hLane m tm => ?_
   have hPull := hc.pull (hLane.trans ρ)
   refine pb.ex (W := fun π => Fin (m π)) hPull (IsAdmissible8.fin tm) fun model4 modelMap Qs hQs => ?_
   have hc3 := hPull.pull modelMap

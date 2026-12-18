@@ -58,14 +58,14 @@ theorem mixRows_mem_adapted_path_range {h : LocalExpansionData L} (Z : ∀ j, Sa
     rw [smul_finset_box_sum]
     refine finsetBoxSum_congr fun j _ => ?_
     rw [smul_nnreal_comm, smul_partitionElement g (hDataZ.1 j)]
-  have key : ∀ l : List ι, l.Nodup → ∃ (p : PartitionPath CoordSlot) (J : Finset CoordSlot), p.Adapted2 J ∧
+  have key : ∀ l : List ι, l.Nodup → ∃ (p : PartitionPath CoordSlot) (J : Finset CoordSlot), p.AdaptedTo J ∧
       (∀ j, j ∉ l → Disjoint J (I j)) ∧
       h.W.F p = (l.map fun j => t j • partitionValue h.W (rename2 g (Z j))).foldr (· ⊞₂ ·) 0 := by
     intro l
     induction l with
     | nil =>
       intro _
-      exact ⟨PartitionPath.topPath, ∅, PartitionPath.topPath_adapted, fun _ _ => Finset.disjoint_empty_left _, h.W.embed_base_eq_zero⟩
+      exact ⟨PartitionPath.zeroPath, ∅, PartitionPath.topPath_adapted, fun _ _ => Finset.disjoint_empty_left _, h.W.embed_base_eq_zero⟩
     | cons a l ih =>
       intro hnd
       obtain ⟨p, J, hp, hJSpec, hListSpec6⟩ := ih (List.nodup_cons.1 hnd).2
@@ -74,12 +74,12 @@ theorem mixRows_mem_adapted_path_range {h : LocalExpansionData L} (Z : ∀ j, Sa
       by_cases h0 : t a = 0
       · refine ⟨p, J, hp, hJ', ?_⟩
         rw [List.map_cons, List.foldr_cons, h0, MetricCone.zero_smul2, zero_box, hListSpec6]
-      · have hon : (PartitionPath.F (Setoid.ker (rename2 g (Z a)))).Adapted2 (I a) :=
+      · have hon : (PartitionPath.F (Setoid.ker (rename2 g (Z a)))).AdaptedTo (I a) :=
           PartitionPath.supported_F ((dependsOn_iff_kerOn).1 (hGSpec a))
         have hTaPos : (0 : ℝ) < t a := lt_of_le_of_ne (t a).2 (fun h => h0 (NNReal.coe_eq_zero.1 h.symm))
-        have hOnAux := hon.scale_transfer_props hTaPos
+        have hOnAux := hon.rescaleTime hTaPos
         have hd : Disjoint (I a) J := (hJSpec a ha).symm
-        refine ⟨((PartitionPath.F (Setoid.ker (rename2 g (Z a)))).scale_transfer_props (t a)).add p, I a ∪ J, hOnAux.add hp hd, ?_, ?_⟩
+        refine ⟨((PartitionPath.F (Setoid.ker (rename2 g (Z a)))).rescaleTime (t a)).add p, I a ∪ J, hOnAux.add hp hd, ?_, ?_⟩
         · intro j hj
           have hANeJ : a ≠ j := fun h => hj (h ▸ List.mem_cons_self)
           exact Finset.disjoint_union_left.2 ⟨hI hANeJ, hJ' j hj⟩
@@ -87,7 +87,7 @@ theorem mixRows_mem_adapted_path_range {h : LocalExpansionData L} (Z : ∀ j, Sa
             List.map_cons, List.foldr_cons]
           rfl
   obtain ⟨p, J, hp, -, hListSpec6⟩ := key Finset.univ.toList (Finset.nodup_toList _)
-  have hPSupported : p.IsAdapted2 := ⟨J, hp⟩
+  have hPSupported : p.IsFinitelyAdapted := ⟨J, hp⟩
   refine ⟨p.move (g⁻¹).1, hPSupported.move (g⁻¹).2, ?_⟩
   rw [← smul_F_of_adapted (W := h.W) g⁻¹ hPSupported, hListSpec6]
   have : mixRows h.W (fun j => rename2 g (Z j)) t =

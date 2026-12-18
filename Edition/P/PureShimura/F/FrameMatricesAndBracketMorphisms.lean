@@ -12,11 +12,11 @@ import P.AdditionalResults.C.ComplexEmbeddingsAndIndependentTuples
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel Complex
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt)
+open normProduct (ratMatrixToComplex translateWitt)
 variable {n N m l l₀ : ℕ} {L : LieLattice2 n} {L' : LieLattice2 N} {L'' : LieLattice2 m} {Q : Matrix (Fin N) (Fin n) ℂ}
 
 theorem exists_rat_of_galois_fixed {c : ℂ} (h : ∀ σ : IsIntegralAutomorph, σ c = c) : ∃ q : ℚ, (q : ℂ) = c := PureShimura2.scaleFactor5.SpecialPointStructure.rational_of_galois_fixed (Siegel2.F.complex_automorphism_toolkit Siegel2.F.complex_extensions_and_independence) h
@@ -109,7 +109,7 @@ theorem Frame2.co (f : Frame2 s y E) (c : E *ᵥ (-I • permutationTags y) ∈ 
     obtain ⟨p1, p2⟩ := frame_projection_entries f.lm e c x a
     rw [u, show basisVec3 a a = 1 from Pi.single_eq_same _ _] at p1 p2
     have : s.H.wt a ⬝ᵥ s.μ ≤ 0 → diagEntryForm s.H a z + diagEntryForm s.H a z ^ 2 = 0 := fun b => by linear_combination 2 * (f.up x).1 a b.not_gt - 2 * p1
-    exact ⟨this, fun b => by linear_combination (f.up x).2 a (not_not.2 (o097893.not_right.2 b.not_ge)) - p2 + this b.le / 2⟩
+    exact ⟨this, fun b => by linear_combination (f.up x).2 a (not_not.2 (not_mem_positiveHalfspace_neg_iff.not_right.2 b.not_ge)) - p2 + this b.le / 2⟩
   refine ⟨c, fun a => ?_⟩
   obtain ⟨b, u⟩ := SecondAuxIndex.of_equiv2 s.hH.1 a
   have v := k b
@@ -121,7 +121,7 @@ theorem Frame2.co (f : Frame2 s y E) (c : E *ᵥ (-I • permutationTags y) ∈ 
   · rw [t, Int.cast_zero]; linear_combination (k a).1 t.le / 2 - v.1 (by omega) / 2
   · rw [show s.H.wt a ⬝ᵥ s.μ = 1 by omega, Int.cast_one]; linear_combination -v.2 (by omega)
 
-variable {𝔱 : ShiftedBaseIndex D.n} {H₀ : WeightedLieData D.n l₀} {P : SquareMatrix D.n ℂ}
+variable {𝔱 : RationalSubspace D.n} {H₀ : WeightedLieData D.n l₀} {P : SquareMatrix D.n ℂ}
 namespace termModel
 variable (d : termModel D 𝔱 H₀ P)
 include d
@@ -222,4 +222,4 @@ theorem tor {g g' : SquareMatrix D.n ℂ} (a : RationalPeriodMap D.L D.L g) (e :
   exact ⟨u, by rw [← k, ← mul_assoc, d.r, one_mul]⟩
 end termModel
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

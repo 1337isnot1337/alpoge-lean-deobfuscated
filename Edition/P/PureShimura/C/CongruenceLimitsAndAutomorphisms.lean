@@ -12,7 +12,7 @@ namespace PureShimura2.E7
 open Matrix PureShimura2.L PureShimura2.GeometricPointStabilizers PureShimura2.E.Estimates31 PureShimura2.Top.U Module Filter Topology PureShimura2.LinearGroup
 open PureShimura2.E.TorsionApproximation hiding ad_map_ringHom mapMatrix_mulVec
 open scoped PureShimura2.E.TorsionApproximation
-open E (ComplexSubfield absoluteGaloisGroup FormAlgebra proj_mul_centralizer_eq_mul_proj UniformResiduesBelowDepth)
+open E (ComplexSubfield absoluteGaloisGroup FormAlgebra toPadicSquareMatrix UniformResiduesBelowDepth)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum)
 variable {l : ℕ} [Fact l.Prime] {n m r : ℕ} {L : LieLattice2 n} {S : Scheme2}
 abbrev padicAlgebraMap (l : ℕ) [Fact l.Prime] : ℚ_[l] →+* isPrimrecApproximation l := algebraMap ℚ_[l] (isPrimrecApproximation l)
@@ -31,7 +31,7 @@ theorem isAutomorphismMatrix_inv {K : Type} [Field K] {g : SquareMatrix n K} (h 
 omit [Fact l.Prime] in
 theorem mono21 {D₀ D : Datum2} {ι N N' X X'} (h : AdmissibleExtension D₀ D ι N X) (a : N ≤ N') (b : X ≤ X') : AdmissibleExtension D₀ D ι N' X' :=
   ⟨h.1.imp fun _ q => ⟨q.1, q.2.1.trans a, q.2.2⟩, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1.trans (Int.ofNat_le.2 b), h.2.2.2.2.2⟩
-variable {D : Datum2} {U₀ 𝔱 : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {k : ComplexSubfield} {p E : ℕ} {v : Transfer4.RulePiece p} {w : ℕ → IntGL D.n} {W : SquareMatrix D.n ℚ_[l]}
+variable {D : Datum2} {U₀ 𝔱 : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {k : ComplexSubfield} {p E : ℕ} {v : Transfer4.RulePiece p} {w : ℕ → IntGL D.n} {W : SquareMatrix D.n ℚ_[l]}
   {ε : SquareMatrix D.n (isPrimrecApproximation l)}
 omit [Fact l.Prime] in
 theorem congruence_commutes_with_centralizer2 (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (C : D.ThetaFamilyData) {γ : IntGL D.n} (h : γ ∈ D.level2 3) (z : SquareMatrix D.n ℤ) (q : ∀ x, z * ad D.L ℤ x = ad D.L ℤ x * z)
@@ -49,11 +49,11 @@ theorem affine_system_integralAut (h : LimitWitness S U₀ y k v E x w 𝔱 W) :
 theorem affine_system_uniformization (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (h : LimitWitness S U₀ y k v E x w 𝔱 W) : CommutesWithGenerators D W :=
   uniformizationHoms_of_limit (caseIndex_of_affine_system h) fun z q j => congruence_commutes_with_centralizer2 eq_zero_of_posDef_conj (S.C D) (h.hIgnore j).1 z q _ (integerLogHeight j)
 omit [Fact l.Prime] in
-theorem isIrreducibleDatum_of_adicLift (h : hPowDiv2.hasBoundedRepresentationData D) : isIrreducibleDatum D := let ⟨_, _, _, _, _, _, _, _, d⟩ := h; d.cut.chartData2.1
-theorem scalarSpan_le_of_mem {V : Set (Vec2 D.n ℚ_[l])} {N : centralizerSet D.n (isPrimrecApproximation l)} (h : ∀ a ∈ V, ε *ᵥ (padicAlgebraMap l ∘ a) ∈ N) : ackermann_bound_add_one_le_of_lt ε V ≤ N :=
+theorem isIrreducibleDatum_of_adicLift (h : SubdataAndModularForms.hasBoundedRepresentationData D) : isIrreducibleDatum D := let ⟨_, _, _, _, _, _, _, _, d⟩ := h; d.cut.chartData2.1
+theorem scalarSpan_le_of_mem {V : Set (Vec2 D.n ℚ_[l])} {N : centralizerSet D.n (isPrimrecApproximation l)} (h : ∀ a ∈ V, ε *ᵥ (padicAlgebraMap l ∘ a) ∈ N) : matrixImageSpan ε V ≤ N :=
   Submodule.span_le.2 fun _ ⟨a, u, e⟩ => e ▸ h a u
-theorem mem_scalarSpan_of_mem {V : Set (Vec2 D.n ℚ_[l])} {a} (h : a ∈ V) : ε *ᵥ (padicAlgebraMap l ∘ a) ∈ ackermann_bound_add_one_le_of_lt ε V := Submodule.subset_span ⟨a, h, rfl⟩
-theorem inv_mem_span_of_torus (c : ε ∈ adCentralizer D.L (isPrimrecApproximation l)) (e : D.lieCenter 𝔱 = 𝔱) (h : Lie.isAutomorphismMatrix D.L W) {a} (m : a ∈ ackermann_bound_add_one_le_of_lt ε (W.mulVec '' (indexMap2 '' (𝔱 : Set _)))) :
+theorem mem_scalarSpan_of_mem {V : Set (Vec2 D.n ℚ_[l])} {a} (h : a ∈ V) : ε *ᵥ (padicAlgebraMap l ∘ a) ∈ matrixImageSpan ε V := Submodule.subset_span ⟨a, h, rfl⟩
+theorem inv_mem_span_of_torus (c : ε ∈ adCentralizer D.L (isPrimrecApproximation l)) (e : D.lieCenter 𝔱 = 𝔱) (h : Lie.isAutomorphismMatrix D.L W) {a} (m : a ∈ matrixImageSpan ε (W.mulVec '' (indexMap2 '' (𝔱 : Set _)))) :
     (W.map (padicAlgebraMap l))⁻¹ *ᵥ a ∈ Submodule.span (isPrimrecApproximation l) (padicVal (isPrimrecApproximation l) '' (𝔱 : Set _)) := by
   rw [← mulVecLin_apply, ← Submodule.mem_comap]
   refine scalarSpan_le_of_mem ?_ m

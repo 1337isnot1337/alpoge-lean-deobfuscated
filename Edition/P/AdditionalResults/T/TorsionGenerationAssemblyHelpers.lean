@@ -9,7 +9,7 @@ import P.AdditionalResults.D.DegreeBoundedValuesAndWedgeRelations
 set_option autoImplicit false
 
 namespace ValuationHeights3.P.EqualityExpansion
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Set
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Set
 open Matrix hiding map map_injective
 open Fintype (card)
 open SupplementaryConsequences.B.Counting5 (reindex2)
@@ -17,27 +17,27 @@ noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree SupplementaryConsequences.T
 variable {Ω L σ τ ι ι' : Type} [Field Ω] [Field L] {g g' n m : ℕ}
 
-theorem ratio_scalar_descends [Algebra Ω L] [Fintype ι] {M κ d : ℕ} {I : Ideal (hFLe3 M Ω)} (hm : Hom I) (t : Algebra.trdeg Ω (hFLe3 M Ω ⧸ I) = (κ + 1 : ℕ))
+theorem ratio_scalar_descends [Algebra Ω L] [Fintype ι] {M κ d : ℕ} {I : Ideal (FinSuccPolynomial M Ω)} (hm : Hom I) (t : Algebra.trdeg Ω (FinSuccPolynomial M Ω ⧸ I) = (κ + 1 : ℕ))
     (K : IntermediateField Ω L) (p : (I.map (map (algebraMap Ω K))).IsPrime) {z : Fin (M + 1) → L} (h : I ≤ defectIdeal Ω z) {o} (e : z o = 1)
-    {f : Fin κ → _} (a : AlgebraicIndependent K (z ∘ f)) {P : ι → hFLe3 M Ω} (m : ∀ l, (P l).IsHomogeneous d)
+    {f : Fin κ → _} (a : AlgebraicIndependent K (z ∘ f)) {P : ι → FinSuccPolynomial M Ω} (m : ∀ l, (P l).IsHomogeneous d)
     (i : LinearIndependent Ω fun l => Ideal.Quotient.mk I (P l)) : LinearIndependent K fun l => aeval z (P l) := by
   refine Fintype.linearIndependent_iff.2 fun c u l => (Module.forall_dual_apply_eq_zero_iff Ω _).1 fun φ =>
     Fintype.linearIndependent_iff.1 i (fun l => φ (c l)) ?_ l
-  have := (hErrorNonneg2.mem_map_iff_forall_linear I _).1 (mem_hom_iff_intertwines ((hErrorNonneg2.trdeg_quotient_eq_of_map_isPrime I p).symm.trans t) (Ideal.map_le_iff_le_comap (K := RingHom.ker (aeval (R := K) _)).2
+  have := (TensorHeightEstimates.mem_map_iff_forall_linear I _).1 (mem_hom_iff_intertwines ((TensorHeightEstimates.trdeg_quotient_eq_of_map_isPrime I p).symm.trans t) (Ideal.map_le_iff_le_comap (K := RingHom.ker (aeval (R := K) _)).2
     fun Q q => ?_) e a (F := ∑ l, C (c l) * map (algebraMap Ω K) (P l)) (.sum _ _ _ fun l _ => ((m l).map _).C_mul _)
     (by simpa [aeval_map_algebraMap, Algebra.smul_def] using u)) φ
-  · rw [show hErrorNonneg2.conjugationEndomorphism φ _ = _ from map_sum (AddMonoidHom.mk' _ (hErrorNonneg2.conjugation_add φ)) _ _] at this
+  · rw [show TensorHeightEstimates.conjugationEndomorphism φ _ = _ from map_sum (AddMonoidHom.mk' _ (TensorHeightEstimates.conjugation_add φ)) _ _] at this
     refine Eq.trans ?_ ((map_sum _ _ _).symm.trans (Ideal.Quotient.eq_zero_iff_mem.2 this))
     exact Finset.sum_congr rfl fun l _ => congrArg (Ideal.Quotient.mk I) (by
-      rw [AddMonoidHom.mk'_apply, hErrorNonneg2.conjugation_mul_map, hErrorNonneg2.project_coefficients_C]; exact smul_eq_C_mul _ _)
+      rw [AddMonoidHom.mk'_apply, TensorHeightEstimates.conjugation_mul_map, TensorHeightEstimates.project_coefficients_C]; exact smul_eq_C_mul _ _)
   refine (aeval_map_algebraMap K _ Q).trans ?_
   rw [← sum_homogeneousComponent Q, map_sum]
   exact Finset.sum_eq_zero fun j _ => (homogeneousEvaluation (homogeneousComponent_isHomogeneous j Q) _ _).trans (mul_eq_zero_of_left
     ((comp_aeval_apply z (IsScalarTower.toAlgHom Ω L _) _).symm.trans ((congrArg _ (h (hm Q q j))).trans (map_zero _))) _)
 theorem vectorToMatrix [Fintype ι] [Fintype ι'] (e : ι ≃ ι') (O : ValuationSubring L) (s : ι' → L) : maxValuation2 O (s ∘ e) = maxValuation2 O s := by
   rw [maxValuation2, maxValuation2, ← Finset.univ_map_equiv_to_embedding e, Finset.sup_map]; rfl
-theorem exists_homogeneous_form_coeffs [Algebra Ω L] {M e : ℕ} {P : hFLe3 M Ω} (h : P.IsHomogeneous e) : ∃ α : (Fin (M + 1) → Fin (e + 1)) → _, ∀ x : Fin (M + 1) → L,
-    aeval x P = hFixedPair (fun μ => algebraMap Ω L (P.coeff (α μ))) x := (left_supplement_of_base h).imp fun α u x => by
+theorem exists_homogeneous_form_coeffs [Algebra Ω L] {M e : ℕ} {P : FinSuccPolynomial M Ω} (h : P.IsHomogeneous e) : ∃ α : (Fin (M + 1) → Fin (e + 1)) → _, ∀ x : Fin (M + 1) → L,
+    aeval x P = hFixedPair (fun μ => algebraMap Ω L (P.coeff (α μ))) x := (exists_fin_expansion_of_isHomogeneous h).imp fun α u x => by
   rw [← aeval_supplement_eq_formEval]; exact congrArg (aeval x) u.symm
 theorem orbitPoint [Algebra Ω L] {M e : ℕ} {v : σ ⊕ τ → L} {c : (Fin (M + 1) → Fin (e + 1)) → MvPolynomial σ Ω} (h : ∀ μ, (c μ).totalDegree ≤ g)
     (s : Fin (M + 1) → τ) : isChartPlace Ω v (g + e) (hFixedPair (fun μ => aeval (v ∘ .inl) (c μ)) fun l => v (.inr (s l))) := by
@@ -100,7 +100,7 @@ theorem _root_.ValuationHeights3.P.gen (al : AlgebraicDependenceBound4) (hFlatRe
   obtain ⟨n, ⟨S⟩⟩ : ∃ n, Nonempty (Fin (n + 1) ≃ Fin R.q ⊕ Fin m × Fin κ) := ⟨_, ⟨(Fintype.equivFinOfCardEq (Nat.succ_pred_eq_of_pos
     (Fintype.card_pos_iff.2 ⟨.inr (⟨0, by omega⟩, ⟨0, D.pos⟩)⟩)).symm).symm⟩⟩
   have hTransBasis := (isTranscendenceBasis_equiv S).2 ty
-  choose IsUniformizingCoord hD using fun a => hErrorNonneg2.exists_derivation_of_transcendenceBasis3 hTransBasis fun b => if a = b then 1 else 0
+  choose IsUniformizingCoord hD using fun a => TensorHeightEstimates.exists_derivation_of_transcendenceBasis3 hTransBasis fun b => if a = b then 1 else 0
   have cr : DualTranscendenceBasis ℚ IsUniformizingCoord (v ∘ finiteIndex R m ∘ S) := ⟨hTransBasis, hD⟩
   let P := fun a l i => aeval (x i) (A.P a l)
   have hAlgebraic : ∀ i l, IsAlgebraic (Algebra.adjoin R.Ω (range fun p : Fin κ => x i (R.e p.succ))) (x i l) := fun i l => by

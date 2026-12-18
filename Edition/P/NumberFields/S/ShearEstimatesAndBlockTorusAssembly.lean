@@ -14,7 +14,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 open ResidueBasisFrames in
@@ -40,7 +40,7 @@ theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReducti
   set e : Unit × Fin (m + 1) → ℝ≥0 := Pi.single ((), ⟨o, ho⟩) 1
   set e' : Unit × Fin (o + 1) → ℝ≥0 := Pi.single ((), Fin.last o) 1 with hOneLeE4
   set initialMatrix : Matrix Unit Bool (ResidueClosureWittVectors p) := pairRow ((p : ResidueClosureWittVectors p) ^ c) with hw0
-  have hUniform : Uniform2 fun ω b => V' b ω := nondegenerate_coord_reduction hunif (k := fun _ => o + 1) fun _ => by omega
+  have hUniform : Uniform2 fun ω b => V' b ω := uniform_coord_reduction hunif (k := fun _ => o + 1) fun _ => by omega
   obtain ⟨⟨N, hN, hNLeft, hNRight⟩, N', hN', hNPrimeLeft, hNPrimeRight⟩ :=
     levels p W D S U lam m hU hI ok o ho ξ compositeMap ι coordHeightBlock hξ hXi hReductionBound hoff hunif
   obtain ⟨C, hC⟩ := hAffineReduction2 p W D S U lam m hU hI ok o ho ι c u coordHeightBlock N N' hcLe hReductionBound hunif hNLeft hNRight
@@ -50,7 +50,7 @@ theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReducti
       cases k
       · exact ⟨1, by simp [hw0, pairRow]⟩
       · exact ⟨(p : ℤ) ^ c, by simp [hw0, pairRow]⟩
-  have hy : compositeMap V' initialMatrix e' = S.G (indicatorWeight U) (o + 1) (o + 1)
+  have hy : compositeMap V' initialMatrix e' = S.G (identityIndicatorWeight U) (o + 1) (o + 1)
       (fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordHeightBlock ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)) := by
     set L : Bool → ℤ := fun b => if b then (p : ℤ) ^ c else 1 with hL
     have hLFalse : L false = 1 := rfl
@@ -70,7 +70,7 @@ theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReducti
         map_natCast]
     ring
   have htu : ((u : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p) = t := rfl
-  have hx : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (inverseFrobeniusUnit D u)) • S.G (indicatorWeight U) (o + 1) (o + 1)
+  have hx : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (inverseFrobeniusUnit D u)) • S.G (identityIndicatorWeight U) (o + 1) (o + 1)
       (fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordHeightBlock ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)))
       (ξ V (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t)) e) := by
     have h : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (inverseFrobeniusUnit D u)) • ξ V initialMatrix e)
@@ -81,7 +81,7 @@ theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReducti
       cases b <;> simp [scaleWittColumn, hw0, pairRow, htu, mul_comm]
     rw [hTrueEq, ← hint, hy] at h
     exact h
-  have hx' : HasGeometricApproximation p (fun D => unitAction2 (N'.tor p D (inverseFrobeniusUnit D u⁻¹)) • S.G (indicatorWeight U)
+  have hx' : HasGeometricApproximation p (fun D => unitAction2 (N'.tor p D (inverseFrobeniusUnit D u⁻¹)) • S.G (identityIndicatorWeight U)
       (o + 1) (o + 1)
       (fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordHeightBlock ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)))
       (compositeMap V' (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t)) e') := by
@@ -119,7 +119,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def AffineTorusApproximationReduction : Prop :=
@@ -144,19 +144,19 @@ def WittTranslationApproximation : Prop :=
 
 def EmbeddedCoordPairCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam o =>
   ∀ (ξ : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p))
-      (X : TorusOrbits o Ω (logInner p (indicatorWeight U) (indicatorWeight U)))
+      (X : EquivariantGaussianEmbedding o Ω (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)))
     (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ), IsAdmissibleFrameCombination S U lam o ξ →
-    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
+    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) →
     Uniform2 (fun ω b => shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0 b ω) ∧
-    ∀ z, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) ξ
+    ∀ z, ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (o + 1)) ξ
         (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) z) false
       ((X.slopeGrading z).map hφ)
 
 def EmbeddedPairLastDigitAgreement : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam o =>
   ∀ (ξ : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p))
-      (X : TorusOrbits o Ω (logInner p (indicatorWeight U) (indicatorWeight U)))
+      (X : EquivariantGaussianEmbedding o Ω (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)))
     (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ), IsAdmissibleFrameCombination S U lam o ξ →
-    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
+    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) →
     ((X.slopeGrading 0).map hφ).up =
       ξ (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0) (pairRow 0)
           (Pi.single ((), Fin.last o) 1)
@@ -164,7 +164,7 @@ def EmbeddedPairLastDigitAgreement : Prop := ForAllAdmissibleSchemes fun {p} _ _
 def BlockTorusOfUniformModels : Prop := ForAllAdmissibleSchemes fun {p} _ _ _ _ S U lam m =>
   (∀ o, ∃ compositeMap, IsAdmissibleFrameCombination S U lam o compositeMap) → (RowLevelCompatibility S U lam m fun _ => True) →
       WittProductLineApproximation S U lam →
-    ∀ ξ, IsAdmissibleFrameCombination S U lam m ξ → blockTorusApproximation (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U))
+    ∀ ξ, IsAdmissibleFrameCombination S U lam m ξ → blockTorusApproximation (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) ξ (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 
@@ -178,14 +178,14 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 theorem uniform_models_of_witt_translation (hAffineReduction2 : AffineTorusApproximationReduction) (hTorusPair : TorusPairApproximationOfShears)
     (product : WittTranslationApproximation) (levels : EmbeddedCoordPairCompatibility) (base : EmbeddedPairLastDigitAgreement) :
     ForAllAdmissibleSchemes fun S U lam _ => WittProductLineApproximation S U lam := by
   intro p _ _ W _ Dg S U lam _ hU hI ok o ξ ι Ω X φ hφ hξ e z
-  have odd : p ≠ 2 := by have := S.hScaledBound8; omega
+  have odd : p ≠ 2 := by have := S.seven_le_prime; omega
   obtain ⟨hLevelInput, hLevelAux⟩ := levels p W Dg S U lam o hU hI ok ξ ι Ω X φ hφ hξ e
   have T := hAffineReduction2 p W (o + 1) _ ξ _ (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o))
       (fun y => (X.slopeGrading y).map hφ)
@@ -216,7 +216,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace AffineTorusApproximationReduction
@@ -311,7 +311,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure ResidueClosureModel)
 
 namespace TorusPairApproximationOfShears

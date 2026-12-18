@@ -1,7 +1,7 @@
 /- Reading edition
-Identifies subobjects indexed by a single point with ordinary submodules and records
-membership criteria for infima, suprema, top, bottom, images under matrices and
-pushforwards or pullbacks along maps.
+Maps M.Sub Unit into Submodule R M.W via toSubmodule2, preserving and reflecting
+order, and characterizes membership for infima, suprema, top, bottom, matrix
+images A.map t, and endomorphism pushforwards and pullbacks.
 -/
 
 module
@@ -37,7 +37,7 @@ theorem mem_top_toSubmodule (w : M.W) : w ∈ (⊤ : M.Sub Unit).toSubmodule2 :=
 theorem mem_bot_toSubmodule_iff : w ∈ (⊥ : M.Sub Unit).toSubmodule2 ↔ w = 0 :=
   mem_bot2.trans ⟨fun h => congrFun h (), fun h => funext fun _ => h⟩
 theorem mem_map_toSubmodule {t : Matrix Unit ι R} {A : M.Sub ι} :
-    w ∈ (A.map t).toSubmodule2 ↔ ∃ x ∈ A.1, act2 M.W t x () = w :=
+    w ∈ (A.map t).toSubmodule2 ↔ ∃ x ∈ A.1, matrixAction M.W t x () = w :=
   ⟨fun ⟨x, hx, e⟩ => ⟨x, hx, congrFun e ()⟩, fun ⟨x, hx, e⟩ => ⟨x, hx, funext fun _ => e⟩⟩
 theorem mem_pushforward_toSubmodule {f : M.endomorphismAlgebra} : w ∈ (U.mapEnd f).toSubmodule2 ↔ ∃ v ∈ U.toSubmodule2, f.1 v = w :=
   ⟨fun ⟨x, hx, e⟩ => ⟨x (), hx, congrFun e ()⟩, fun ⟨v, hV, e⟩ => ⟨fun _ => v, hV, funext fun _ => e⟩⟩

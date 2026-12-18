@@ -26,7 +26,7 @@ theorem Local2.move {x : PartitionPath BinaryIndex} (hx : Local2 I E x) {g : Equ
 section aux
 variable {ρ κ ρ' κ' : Type} [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ']
 
-private theorem score_le_of_raw_score_le {φ : WeightedValuationBounds (SchemeVertex E)} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {j : ℕ}
+private theorem score_le_of_raw_score_le {φ : WeightedValuationBounds (SchemeVertex E)} {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} {j : ℕ}
     {L c : ℝ} (hc : Fintype.card ρ' = Fintype.card ρ)
     (h : Nonempty ρ → weightedSchemeValue φ s' I j ≤ weightedSchemeValue φ s I j + c) :
     normalizedSchemeValue φ s' I j L ≤ normalizedSchemeValue φ s I j L + Fintype.card ρ * c := by
@@ -38,7 +38,7 @@ private theorem score_le_of_raw_score_le {φ : WeightedValuationBounds (SchemeVe
     dsimp only [weightedSchemeValue] at this
     exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
 
-private theorem score_eq_of_raw_score_eq {φ : WeightedValuationBounds (SchemeVertex E)} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {j : ℕ}
+private theorem score_eq_of_raw_score_eq {φ : WeightedValuationBounds (SchemeVertex E)} {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} {j : ℕ}
     {L : ℝ} (hc : Fintype.card ρ' = Fintype.card ρ)
     (h : Nonempty ρ → weightedSchemeValue φ s' I j = weightedSchemeValue φ s I j) :
     normalizedSchemeValue φ s' I j L = normalizedSchemeValue φ s I j L := by
@@ -49,7 +49,7 @@ private theorem score_eq_of_raw_score_eq {φ : WeightedValuationBounds (SchemeVe
   · congr 2
     exact h hρ
 
-private theorem raw_score_eq_normalized_score_add [Nonempty ρ] (φ : WeightedValuationBounds (SchemeVertex E)) (s : Scheme2 BinaryIndex ρ κ) (j : ℕ) (L : ℝ) :
+private theorem raw_score_eq_normalized_score_add [Nonempty ρ] (φ : WeightedValuationBounds (SchemeVertex E)) (s : PathScheme BinaryIndex ρ κ) (j : ℕ) (L : ℝ) :
     weightedSchemeValue φ s I j =
     normalizedSchemeValue φ s I j L / Fintype.card ρ + L * (Real.log (Fintype.card ρ) + logBalancedWordCount I j) := by
   rw [normalizedSchemeValue, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 Fintype.card_ne_zero)]
@@ -57,13 +57,13 @@ private theorem raw_score_eq_normalized_score_add [Nonempty ρ] (φ : WeightedVa
 
 variable [DecidableEq ρ] [DecidableEq ρ'] (Φ : BoundedValuationFamily F I E)
 
-private theorem BoundedValuationFamily.q_eq_zero_of_empty_rows [IsEmpty ρ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
+private theorem BoundedValuationFamily.q_eq_zero_of_empty_rows [IsEmpty ρ] {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
     Φ.q s = 0 :=
   limit_eq_of_eventually_eq (Φ.tendsto_score_q hs) tendsto_const_nhds (.of_forall fun _ => by simp [normalizedSchemeValue])
 
-private theorem BoundedValuationFamily.q_sum_of_empty_rows {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
+private theorem BoundedValuationFamily.q_sum_of_empty_rows {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'}
     (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E)) (h : IsEmpty ρ ∨ IsEmpty ρ') :
-    Φ.q (s.sum2 s') = Φ.q s + Φ.q s' := by
+    Φ.q (s.directSum s') = Φ.q s + Φ.q s' := by
   have hss := is_standard_sum3 hs hs'
   rcases h with hρ | hρ
   · have hWitness : s.v = 0 := Subsingleton.elim _ _

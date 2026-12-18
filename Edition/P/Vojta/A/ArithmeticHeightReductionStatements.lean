@@ -117,7 +117,7 @@ def LogFormReduction : Prop := RegularFormLocalGenerator → LogFormLocalExpansi
 def TopFormLogEstimate : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : SmoothProjModel k)
     (D : V.X.IdealSheafData), IsStrictNormalCrossingsDivisor D → ∀ (d : V.ArithmeticData D)
-    (E : ⋀[V.K]^V.dim Ω[V.K⁄k] →ₗ[V.K] V.K), IsDetPairing d.shiftDerivation E →
+    (E : ⋀[V.K]^V.dim Ω[V.K⁄k] →ₗ[V.K] V.K), IsDetPairing d.basisOfQDerivations E →
     ∀ (a : ℕ) (ω : ⋀[V.K]^V.dim Ω[V.K⁄k]), V.IsSaturatedForm D a ω →
     d.toPair2.IsLogForm2 1 a (E ω)
 

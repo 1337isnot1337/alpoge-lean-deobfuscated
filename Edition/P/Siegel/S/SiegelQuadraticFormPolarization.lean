@@ -315,7 +315,7 @@ theorem remaining_condition : CuspLimitReduction := by
     funext p
     show cuspFunction (m : ℝ) (fun u => β' u p) (qParam (m : ℝ) I) = _
     rw [eq_cuspFunction hh.ne' (hPeriodicComp p) I, hEq12 I (by simp)]
-  have hAnalytic : (⟨0, 1, F⟩ : SubmoduleReindexing g).bounded_descent_of_flatness := ⟨one_pos, hDiffOnF.analyticOnNhd isOpen_ball, hMapsTo5⟩
+  have hAnalytic : (⟨0, 1, F⟩ : SubmoduleReindexing g).IsAnalyticDisc := ⟨one_pos, hDiffOnF.analyticOnNhd isOpen_ball, hMapsTo5⟩
   have hE := estimate_on_disc g ⟨0, 1, F⟩ hAnalytic t hTMem
   dsimp only at hE
   simp only [sub_zero] at hE

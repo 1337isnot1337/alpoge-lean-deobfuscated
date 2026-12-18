@@ -99,7 +99,7 @@ theorem GaloisUniformization.exists_arithmetic_theta_model [NumberField M] {j : 
     have d0 : d ≠ 0 := fun c => (map_ne_zero σ).2 hNeAt (by rw [hSigmaN, c, zero_mul])
     rw [map_div₀, hSigmaK, hSigmaN, mul_div_mul_left _ _ d0]
   choose E hE using fun t : ℚ => mem_range_of_is_algebraic e (x := ex t)
-    (let _ := e.toAlgebra; (hBetaLe5.isAlgebraic_ex_rat t).tower_top AlgNumbers)
+    (let _ := e.toAlgebra; (PiIExponential.isAlgebraic_ex_rat t).tower_top AlgNumbers)
   obtain ⟨S, hS⟩ := exists_finset_fixing_torsion h (n := 2 * n₀ ^ 2) (by positivity)
   have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ ((S₀ ∪ S : Finset AlgNumbers) : Set AlgNumbers)) :=
     IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x

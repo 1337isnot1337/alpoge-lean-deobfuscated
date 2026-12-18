@@ -11,9 +11,9 @@ namespace ArithmeticCore.MilnorWood2.StepBounds.Size2
 
 open Set Filter Topology Metric
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 
 theorem cusp_chart_is_adapted_lift {B : Type} [TopologicalSpace B] {U : BranchedDomain B 1} {k : ℕ}
     {β : Fin k → Option ℂ} {e : Fin k → ℕ} {σ : Fin k → ℂ → B} {r : ℝ} (hE : U.HasCuspCharts β e σ r)
@@ -58,7 +58,7 @@ theorem size_estimate_of_etale : CuspGrowthOfDeterminantEstimates := by
       exact h)
   choose H hH using fun x =>
     ((hEtale.jointEstimate g (M x).toSaturatedFiltration (hCorrelation x).1.1.1 (hCorrelation x).2).1)
-  have hwt : ∀ x, ((∑ a, scaled_adjoint_product_nonneg (M x).toSaturatedFiltration a : ℕ) : ℝ) = ((∑ i ∈ S₀, i : ℕ) : ℝ) := by
+  have hwt : ∀ x, ((∑ a, nthGap (M x).toSaturatedFiltration a : ℕ) : ℝ) = ((∑ i ∈ S₀, i : ℕ) : ℝ) := by
     intro x
     rw [(hEtale.formNormalization2 g (M x).toSaturatedFiltration (hCorrelation x).1.1.1).2.2.1.1]
     exact_mod_cast congrArg (fun G => ∑ i ∈ G, i) (hBaseEq x)

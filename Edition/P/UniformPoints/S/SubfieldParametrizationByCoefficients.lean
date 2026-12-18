@@ -17,8 +17,8 @@ open MvPolynomial Set IntermediateField
 open Coordinates4 (Qbar)
 open ImportedFramework (productCoeff Condition U)
 open Fintype (card)
-open UniformPoints2.ScaledLocalCharts.S (gen generalPosition_image_iff)
-open UniformPoints2.S (mem_roots_map_of_eval_eq_zero lastGeneratorDegree)
+open UniformPoints2.ScaledLocalCharts.S (gen map_eval_gen)
+open UniformPoints2.S (ratioOfLinearForms lastGeneratorDegree)
 open UniformPoints2.W (ackIterate Control)
 
 section fn
@@ -62,7 +62,7 @@ theorem sup2 [Fintype ν] {a : MvPolynomial ν K} {n : ℕ} (h : a.totalDegree �
 
 theorem fin [Fintype ν] {N d n : ℕ} (h : d ≤ N) (hV : ∀ l ∈ V, ∑ i, l i ≤ n) (ξ : ν → L) (c : Option (Option (Fin d)) → V → K) (b : ∑ l, c none l • tagInput V ξ l ≠ 0) {Φ : K → Prop}
     (z : Φ 0) (y : ∀ o l, Φ (c o l)) : ∃ a : Option (Fin (N + 1)) → MvPolynomial ν K, (∀ o, (a o).totalDegree ≤ n ∧ ∀ α, Φ ((a o).coeff α)) ∧ aeval ξ (a none) ≠ 0 ∧
-      adjoin K (range (mem_roots_map_of_eval_eq_zero (tagInput V ξ) c)) = adjoin K (range fun i => aeval ξ (a (some i)) / aeval ξ (a none)) := by
+      adjoin K (range (ratioOfLinearForms (tagInput V ξ) c)) = adjoin K (range fun i => aeval ξ (a (some i)) / aeval ξ (a none)) := by
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := Option (Fin d)) (β := Fin (N + 1)) (by simpa)
   refine ⟨fun o => polyOfCoeffs V (c (o.map (Function.invFun e))), fun o => ⟨totalDegree_polyOfCoeffs_le V _ hV, fun α => ?_⟩, (aeval_polyOfCoeffs V _ ξ).trans_ne b, congrArg _ ?_⟩
   · by_cases m : α ∈ V
@@ -156,8 +156,8 @@ include hPolynomialClosure
 theorem transfer_ratio_relation {σ : Type} [Fintype σ] (V : Finset (Fin N →₀ ℕ)) (τ : Finset (σ →₀ ℕ)) {D : ℕ} (hV : ∀ l ∈ V, ∑ i, l i ≤ D) (hτ : ∀ γ ∈ τ, ∑ i, γ i ≤ D)
     (c : card ((ι ⊕ (Option σ × V) ⊕ τ) ⊕ Fin N) + (card V + card τ + card σ + card (Fin N) + D + 2) ≤ g) {p p' : (Option σ × V) ⊕ τ → K}
     (h : Condition (U 18 g) (Sum.elim κ p) (Sum.elim κ p')) (b : ∑ l, p (.inl (none, l)) • tagInput V ξ l ≠ 0) (n : polyOfCoeffs τ (p ∘ .inr) ≠ 0)
-    (r : aeval (mem_roots_map_of_eval_eq_zero (tagInput V ξ) fun o l => p (.inl (o, l))) (polyOfCoeffs τ (p ∘ .inr)) = 0) :
-    ∑ l, p' (.inl (none, l)) • tagInput V ξ l ≠ 0 ∧ polyOfCoeffs τ (p' ∘ .inr) ≠ 0 ∧ aeval (mem_roots_map_of_eval_eq_zero (tagInput V ξ) fun o l => p' (.inl (o, l))) (polyOfCoeffs τ (p' ∘ .inr)) = 0 := by
+    (r : aeval (ratioOfLinearForms (tagInput V ξ) fun o l => p (.inl (o, l))) (polyOfCoeffs τ (p ∘ .inr)) = 0) :
+    ∑ l, p' (.inl (none, l)) • tagInput V ξ l ≠ 0 ∧ polyOfCoeffs τ (p' ∘ .inr) ≠ 0 ∧ aeval (ratioOfLinearForms (tagInput V ξ) fun o l => p' (.inl (o, l))) (polyOfCoeffs τ (p' ∘ .inr)) = 0 := by
   have u := ImportedFramework.le_U 9 g
   have s := equiv_append_generic_point hEquivalenceExtension (fun A m => (hT A m).mono u) hGenericPoint (by rw [← Fintype.card_sum]; omega) (by omega) (h.lower_left_trace_eq_zero (ImportedFramework.uniform_comp_le le_rfl))
   have l1 : ∀ {ν : Type} [Fintype ν] {γ : ν →₀ ℕ}, ∑ i, γ i ≤ D → ∀ i, γ i ≤ D := fun h i => (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans h
@@ -169,11 +169,11 @@ theorem transfer_ratio_relation {σ : Type} [Fintype σ] (V : Finset (Fin N →�
     (HasBoundedPolynomialRepresentation.sum_and_prod hPolynomialClosure (by omega) fun γ => .mul hPolynomialClosure (by omega) (.coordinate (by omega) _) (.mul hPolynomialClosure (by omega)
       (HasBoundedPolynomialRepresentation.sum_and_prod hPolynomialClosure (by omega) fun o => .pow hPolynomialClosure (by have := l1 (hτ _ γ.2) o; omega) (ha _)).2 (.pow hPolynomialClosure (by omega) (ha _).mono))).1
   have hNonvanish : ∀ p : (Option σ × V) ⊕ τ → K, ∑ l, p (.inl (none, l)) • tagInput V ξ l ≠ 0 → (∑ γ : τ, algebraMap K L (p (.inr γ)) * ((∏ o, (∑ l, p (.inl (some o, l)) • tagInput V ξ l) ^ γ.1 o) *
-      (∑ l, p (.inl (none, l)) • tagInput V ξ l) ^ (D - ∑ o, γ.1 o)) = 0 ↔ aeval (mem_roots_map_of_eval_eq_zero (tagInput V ξ) fun o l => p (.inl (o, l))) (polyOfCoeffs τ (p ∘ .inr)) = 0) := fun p b => by
+      (∑ l, p (.inl (none, l)) • tagInput V ξ l) ^ (D - ∑ o, γ.1 o)) = 0 ↔ aeval (ratioOfLinearForms (tagInput V ξ) fun o l => p (.inl (o, l))) (polyOfCoeffs τ (p ∘ .inr)) = 0) := fun p b => by
     rw [← mul_eq_zero_iff_left (pow_ne_zero D b) (b := aeval _ _), aeval_polyOfCoeffs, Finset.mul_sum]
     refine Eq.congr_left (Finset.sum_congr rfl fun γ _ => ?_)
     rw [Algebra.smul_def, tagInput, Finsupp.prod_pow]
-    simp only [mem_roots_map_of_eval_eq_zero, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, Function.comp_apply, pow_sub₀ _ b (hτ _ γ.2)]
+    simp only [ratioOfLinearForms, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, Function.comp_apply, pow_sub₀ _ b (hτ _ γ.2)]
     ring
   have b' := ((ha none).mono.zero_iff_of_equiv s).not
   have r' := hH.zero_iff_of_equiv s
@@ -181,10 +181,10 @@ theorem transfer_ratio_relation {σ : Type} [Fintype σ] (V : Finset (Fin N →�
   refine ⟨b'.1 b, fun z => n (Finset.sum_eq_zero fun γ _ => monomial_eq_zero.2 ?_), (hNonvanish p' (b'.1 b)).1 (r'.1 ((hNonvanish p b).2 r))⟩
   exact ((HasBoundedPolynomialRepresentation.coordinate (by omega) (Sum.inr (Sum.inr γ))).zero_iff_of_equiv h).2 ((coeff_polyOfCoeffs τ (p' ∘ .inr) γ).symm.trans (by rw [z]; rfl))
 
-theorem normalize_with_positions (hMinimalRelationDegree : UniformPoints2.S.minimalRelationDegreeBound) (hRationalBasis : UniformPoints2.S.boundedRationalTranscendenceBasis) (va : UniformPoints2.CertificateWiring.generalTypeRatiosGenerate) (c0 : card ι + N ≤ g) (top : adjoin K (range ξ) = ⊤) {W : IntermediateField K L} (gt : GT.GeneralType2 K W) :
+theorem exists_bounded_parametrization_of_general_type (hMinimalRelationDegree : UniformPoints2.S.minimalRelationDegreeBound) (hRationalBasis : UniformPoints2.S.boundedRationalTranscendenceBasis) (va : UniformPoints2.CertificateWiring.generalTypeRatiosGenerate) (c0 : card ι + N ≤ g) (top : adjoin K (range ξ) = ⊤) {W : IntermediateField K L} (gt : GT.GeneralType2 K W) :
     ∃ d ≤ N, ∃ (V : Finset (Fin N →₀ ℕ)) (τ : Finset (Option (Fin d) →₀ ℕ)) (p₀ : (Option (Option (Fin d)) × V) ⊕ τ → K), card ι + card ((Option (Option (Fin d)) × V) ⊕ τ) ≤ ackIterate 7 12 g ∧
-      (∀ l ∈ V, ∑ i, l i ≤ ackIterate 7 12 g) ∧ (∀ γ ∈ τ, ∑ i, γ i ≤ ackIterate 7 12 g) ∧ adjoin K (range (mem_roots_map_of_eval_eq_zero (tagInput V ξ) fun o l => p₀ (.inl (o, l)))) = W ∧
-      ∀ p, Condition (U 27 (ackIterate 7 12 g)) (Sum.elim κ p₀) (Sum.elim κ p) → let w := mem_roots_map_of_eval_eq_zero (tagInput V ξ) fun o l => p (.inl (o, l)); (∑ l, p (.inl (none, l)) • tagInput V ξ l ≠ 0 ∧ map (eval p) (gen K _ τ) ≠ 0 ∧
+      (∀ l ∈ V, ∑ i, l i ≤ ackIterate 7 12 g) ∧ (∀ γ ∈ τ, ∑ i, γ i ≤ ackIterate 7 12 g) ∧ adjoin K (range (ratioOfLinearForms (tagInput V ξ) fun o l => p₀ (.inl (o, l)))) = W ∧
+      ∀ p, Condition (U 27 (ackIterate 7 12 g)) (Sum.elim κ p₀) (Sum.elim κ p) → let w := ratioOfLinearForms (tagInput V ξ) fun o l => p (.inl (o, l)); (∑ l, p (.inl (none, l)) • tagInput V ξ l ≠ 0 ∧ map (eval p) (gen K _ τ) ≠ 0 ∧
         AlgebraicIndependent K (w ∘ some) ∧ (gen K (Option (Option (Fin d)) × V) τ).degreeOf none ≤ lastGeneratorDegree K w) ∧ aeval w (map (eval p) (gen K _ τ)) = 0 := by
   classical
   have := charZero_of_injective_algebraMap (algebraMap Qbar K).injective
@@ -219,9 +219,9 @@ theorem normalize_with_positions (hMinimalRelationDegree : UniformPoints2.S.mini
     rintro (_ | o)
     exacts [hScaledLe, a1 o]
   obtain ⟨p, p1, p2⟩ : ∃ p : (Option (Option (Fin d)) × V) ⊕ R.support → K, (∀ o, ∑ l : V, p (.inl (o, l)) • tagInput V ξ l = aeval ξ (o.elim b a)) ∧ polyOfCoeffs _ (p ∘ .inr) = R :=
-    ⟨Sum.elim (fun q => (q.1.elim b a).coeff q.2) fun γ => R.coeff γ, fun o => UniformPoints2.ScaledLocalCharts.S.hStep18 V (R := o.elim b a) (fun γ m => (v1 γ).2 (sup2 (hDegLe o) γ m)) ξ,
+    ⟨Sum.elim (fun q => (q.1.elim b a).coeff q.2) fun γ => R.coeff γ, fun o => UniformPoints2.ScaledLocalCharts.S.sum_coeff_smul_eq_aeval V (R := o.elim b a) (fun γ m => (v1 γ).2 (sup2 (hDegLe o) γ m)) ξ,
       UniformPoints2.ScaledLocalCharts.S.rep _ subset_rfl⟩
-  have q : mem_roots_map_of_eval_eq_zero (tagInput V ξ) (fun o l => p (.inl (o, l))) = fun o => aeval ξ (a o) / aeval ξ b := funext fun o => congrArg₂ (· / ·) (p1 (some o)) (p1 none)
+  have q : ratioOfLinearForms (tagInput V ξ) (fun o l => p (.inl (o, l))) = fun o => aeval ξ (a o) / aeval ξ b := funext fun o => congrArg₂ (· / ·) (p1 (some o)) (p1 none)
   rw [← q] at f1 f2 hModelIds r1
   have k' : card (ι ⊕ (Option (Option (Fin d)) × V) ⊕ R.support) + y ≤ G := by
     have := k R hRProp4
@@ -231,7 +231,7 @@ theorem normalize_with_positions (hMinimalRelationDegree : UniformPoints2.S.mini
   obtain ⟨n0, n1⟩ := nz r1 f2
   obtain ⟨b', n', r'⟩ := t R hRProp4 (h.lower_left_trace_eq_zero ImportedFramework.uniform_mono) ((p1 none).trans_ne hProdB) (p2.trans_ne n0) (p2.symm ▸ n1)
   have := independent_and_degree_ge_of_relation_bounds (D := D) (fun m f => ?_) (degreeOf_none_pos_of_independent f1 n0 n1) (fun i => n' (algebraicIndependent_iff.1 i _ r')) fun Q n h' r => ?_
-  · rw [generalPosition_image_iff]
+  · rw [map_eval_gen]
     exact ⟨⟨b', n', this.1, (UniformPoints2.ScaledLocalCharts.S.degreeOf_generic_family_le _ fun γ m => monomial_le_degreeOf none m).trans this.2⟩, r'⟩
   · have := hBoundedPrincipalRelation _ (fun o => polyOfCoeffs V fun l => p' (.inl (some (f o), l))) (polyOfCoeffs V fun l => p' (.inl (none, l))) (fun o => totalDegree_polyOfCoeffs_le V _ fun l => (v1 l).1) (totalDegree_polyOfCoeffs_le V _ fun l => (v1 l).1)
     simp only [aeval_polyOfCoeffs] at this

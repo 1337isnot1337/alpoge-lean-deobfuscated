@@ -11,9 +11,9 @@ noncomputable section
 namespace PureShimuraBounds2
 open MvPolynomial
 
-def ContainsSpecialLinear2 (R : ℕ) : Prop := 65536 ≤ R
+def ScaleAtLeast65536 (R : ℕ) : Prop := 65536 ≤ R
 def A (k R : ℕ) : ℕ := (ack 6)^[k] R
-structure GroundRelation (F : ℕ → ℕ) : Prop where
+structure MonotoneWithAckermannLowerBound (F : ℕ → ℕ) : Prop where
   mono : Monotone F
   le : ∀ R, A 9 R ≤ F R
 def hxPolar (F : ℕ → ℕ) : ℕ → ℕ := F^[99]

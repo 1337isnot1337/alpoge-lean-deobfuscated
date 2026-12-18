@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the root mean square of a finite real family and proves monotonicity, nonnegative
-homogeneity, the triangle inequality and an additive error estimate.
+Proves monotonicity of the root mean square when 0 ≤ f i ≤ g i for every i,
+nonnegative homogeneity, the triangle inequality and an additive error estimate.
 -/
 
 module

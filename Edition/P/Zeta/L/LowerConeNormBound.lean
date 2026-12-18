@@ -1,6 +1,11 @@
 /- Reading edition
-Assuming band approximants, shows the transferred energy minus a controlled error is
-bounded by the norm of the cone input fiber at the point (1,0).
+Assuming `BandApproximantExists`, there is a threshold `c₀` such that for `c₀ ≤ c`, under the stated
+scale, approximation, and size hypotheses, two bounds hold. Each `vectors v` has `norm2` at most `t`
+times the sum of the square root of the `totalSelfEnergy` of the `boundedStepFamily` and an error
+term. Also `lam` times the difference between the square root of the `totalSelfEnergy` of the
+transferred family and an error term is at most `norm2 ((chartData hH.inj vectors R'
+hz).supportFiltration.eval2 ((1 : ℚ), 0))`. Warning: `hOneLeScale4` binds an upper bound on `(t : ℝ)
+* (R + 100 * Real.sqrt ((Fintype.card σ : ℝ) * z) * Real.log S₁ + 5)`, not a lower bound on a scale.
 -/
 
 module
@@ -50,8 +55,8 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
         norm2 ((chartData hH.inj vectors R' hz).supportFiltration.eval2 ((1 : ℚ), 0)) := by
   obtain ⟨threshold, hI⟩ := controlled_approx_sheared_stack hS
   refine ⟨threshold + 2, fun c hc => ?_⟩
-  intro w sc h η m k₀ k₁ lo U zc z Θ σ Pl Rest hPlCondition leftPart rightPart partData e f A q iq a aAux k ν Hn J ϖ lam t D R o ε S S₁ deltaR
-    hH hScaleBounds2 hHeightAux14 hSup hlo hLogQGap hqz hZCastSucc2 hParameterAux2 hmLeTheta hEAux9 hErrorAux3 hApproxAux hRationalBounds hδr hRS hRadiusAux4 hDataEq hLeTheta hM1 hCoeffBound15 hErrorNonneg18 ho hε0 hkAux4
+  intro w sc h η m k₀ k₁ lo U zc z Θ σ Pl Rest hFintypeSigma leftPart rightPart partData e f A q iq a aAux k ν Hn J ϖ lam t D R o ε S S₁ deltaR
+    hH hScaleBounds2 hHeightAux14 hSup hlo hLogQGap hqz hOneLeZ hParameterAux2 hmLeTheta hEAux9 hErrorAux3 hApproxAux hRationalBounds hδr hRS hRadiusAux4 hDLeSDivTenPowTen hLeTheta hM1 hCoeffAddOneNeZero hErrorNonneg18 ho hε0 hEpsLeOne
     hPowBound9 hOrderAux2 hLogQAux2 hU s R' hOneLeScale4 hRBound8 X₀ hXZero2 vectors hzI hDistToScaled
   classical
   have hT : PrimePowerApproximation.isAdmissible2 sc := hH.prime_power_scale_of_bounds
@@ -88,7 +93,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
   have hTInvNonneg : 0 ≤ (t : ℝ)⁻¹ := by positivity
   have hTMulInv : (t : ℝ) * (t : ℝ)⁻¹ = 1 := mul_inv_cancel₀ hTRealPos.ne'
   have hCardSigmaLeTRoot : (Fintype.card σ : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ) :=
-    le_trans (le_mul_of_one_le_right (by positivity) hZCastSucc2) hParameterAux2
+    le_trans (le_mul_of_one_le_right (by positivity) hOneLeZ) hParameterAux2
   have hTRootLeT : sc.T ^ (1 / 1000 : ℝ) ≤ sc.T := by
     calc sc.T ^ (1 / 1000 : ℝ) ≤ sc.T ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
       _ = sc.T := Real.rpow_one _
@@ -116,7 +121,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
   have hWiNonneg : 0 ≤ wi := by have := hFirstNodeBounds.1; omega
   have hWiLeHn : (wi : ℝ) ≤ Hn := hFirstNodeBounds.2
   have hOneLeHn : (1 : ℝ) ≤ Hn := le_trans (by exact_mod_cast hFirstNodeBounds.1) hWiLeHn
-  have hWiCondition : AdmissibleWeight a ν Hn wi := ⟨hWiNonneg, hWiLeHn, fun v => hCoeffBound15 _ v⟩
+  have hWiCondition : AdmissibleWeight a ν Hn wi := ⟨hWiNonneg, hWiLeHn, fun v => hCoeffAddOneNeZero _ v⟩
   have hOneLeH : (1 : ℝ) ≤ h := le_trans (one_le_pow₀ hOneLeT) hScaleBounds2.threshold_le_half
   have hHTLeG : h * sc.T ≤ sc.G :=
     le_trans (le_self_pow₀ (one_le_mul_of_one_le_of_one_le hOneLeH hOneLeT) (by omega)) hScaleBounds2.scaleCondition
@@ -159,7 +164,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
   have hThetaLeT : Θ ≤ sc.T := le_trans (le_self_pow₀ (by linarith) (by omega)) hScaleBounds2.powerBound2
   have hSqrtCardLeT : Real.sqrt (Fintype.card σ : ℝ) ≤ sc.T :=
     (CopyNormBounds.sqrt_le_self_of_one_le2 hOneLeCardSigma).trans hCardLeT2
-  have hOneLeCardMulZ : (1 : ℝ) ≤ (Fintype.card σ : ℝ) * z := one_le_mul_of_one_le_of_one_le hOneLeCardSigma hZCastSucc2
+  have hOneLeCardMulZ : (1 : ℝ) ≤ (Fintype.card σ : ℝ) * z := one_le_mul_of_one_le_of_one_le hOneLeCardSigma hOneLeZ
   have hSqrtCardZLeT : Real.sqrt ((Fintype.card σ : ℝ) * z) ≤ sc.T :=
     (CopyNormBounds.sqrt_le_self_of_one_le2 hOneLeCardMulZ).trans (hParameterAux2.trans hTRootLeT)
   have hLogSOneNonneg : 0 ≤ Real.log S₁ := Real.log_nonneg (by linarith)
@@ -181,7 +186,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
   have hRLogSumLeRPrimeDivT : R + 100 * Real.sqrt ((Fintype.card σ : ℝ) * z) * Real.log S₁ ≤ (R' : ℝ) / t := by
     rw [le_div_iff₀ hTRealPos]; linarith
   have hyR : ∀ v, HasUniformBoundedApproximation (e.transformedFamily2 (ν v) s.y) ((R' : ℝ) / t) (o + 3 * deltaR) := fun v =>
-    ZetaTheory.SieveParams.FilteredShiftedMono.filteredShifted_mono_radius (filtered_shifted_of_witt_inputs (witt_inputs_shear_reweight e (ν v) hRationalBounds (fun α => (hqz α).2.1) hZCastSucc2 hRadiusAux4 hRS hDataEq s.rat)) hRLogSumLeRPrimeDivT
+    ZetaTheory.SieveParams.FilteredShiftedMono.filteredShifted_mono_radius (filtered_shifted_of_witt_inputs (witt_inputs_shear_reweight e (ν v) hRationalBounds (fun α => (hqz α).2.1) hOneLeZ hRadiusAux4 hRS hDLeSDivTenPowTen s.rat)) hRLogSumLeRPrimeDivT
   set o' : ℝ := o + 3 * deltaR + (Fintype.card σ + 3) / sc.T with ho'
   have hOAddDeltaLe : o + 3 * deltaR ≤ o' := by rw [ho']; have : 0 ≤ ((Fintype.card σ : ℝ) + 3) / sc.T := by positivity
                                                 linarith
@@ -254,12 +259,12 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
     have h2 : (a : ℤ) = 0 := by exact_mod_cast h1
     omega
   have hYNormBound : norm2 ((e.transformedShearFamily hH.inj wi t R' hH.admissibleScale_weightTarget s.y).Y X) ≤
-      norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y fun o => e.ex a wi (X o)) + Real.sqrt (2 * Fintype.card Pl) * ϖ :=
-    ZetaTheory.WeightedStepFiberCompatibility.SplitBoxComparison.transformed_norm_le_comparison_norm hH.admissibleScale_weightTarget hH.aPrime_le_add hWiNonneg hWiLeHn hOneLeHn hH.lowerBound7 hH.importedHeightGapProof hH.hWidthSq
+      norm2 ((averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y fun o => e.ex a wi (X o)) + Real.sqrt (2 * Fintype.card Pl) * ϖ :=
+    ZetaTheory.WeightedStepFiberCompatibility.SplitBoxComparison.transformed_norm_le_comparison_norm hH.admissibleScale_weightTarget hH.aPrime_le_add hWiNonneg hWiLeHn hOneLeHn hH.lowerBound7 hH.pairRatioLowerBound hH.hWidthSq
     hH.hVarpiNonneg hH.inj t R' s.y X hX
-  have hLiftEstimate := normFromZero_eq_of_nondegenerate (saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)) (fun o => e.ex a wi (X o)) X₀
+  have hLiftEstimate := normFromZero_eq_of_nondegenerate (averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)) (fun o => e.ex a wi (X o)) X₀
     (nondegenerate_comp_balanced (e.ex_balanced hH.admissibleScale_weightTarget wi) X hX) hXZero2
-  have hKTNormBound : ((k : ℝ) * t) * norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀) ≤
+  have hKTNormBound : ((k : ℝ) * t) * norm2 ((averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀) ≤
       norm2 ((truncatedChartData hH.inj t R' (fun v => e.transformedFamily2 (ν v) s.y) X₀).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) := by
     change ((k : ℝ) * t) * norm2 (((k : ℝ≥0) * t)⁻¹ •
       ((truncatedChartData hH.inj t R' (fun v => e.transformedFamily2 (ν v) s.y) X₀).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2) ≤ _
@@ -325,7 +330,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
   have hId' := hId
   have hC : Real.sqrt (IsAdmissibleZeta.totalSelfEnergy sc.n (boundedStepFamily h η (transferredIndicatorWeights e h η lam A f))) -
       (ε + Θ ^ (threshold + 2) * (Real.sqrt ϖ + η ^ (1 / 4 : ℝ) + Real.sqrt (o₁ sc))) * Real.sqrt (Fintype.card σ : ℝ) ≤
-      norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀) - (3 * (o + 3 * deltaR) + 5 * (t : ℝ)⁻¹) := by
+      norm2 ((averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀) - (3 * (o + 3 * deltaR) + 5 * (t : ℝ)⁻¹) := by
     rw [ho'] at hLogNCopy
     rw [hTenDivTEqMulInv] at hLogNCopy
     rw [hCardAddThreeDivT] at hLogNCopy
@@ -334,7 +339,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
   have hLamNonneg : 0 ≤ lam := by rw [hH.logBalancedWordCount_eq_sum]; positivity
   have hfin := mul_le_mul_of_nonneg_left hC hLamNonneg
   have hLamMulEqKTMul : ∀ N : ℝ, lam * N = (k : ℝ) * t * N := fun N => by rw [hH.logBalancedWordCount_eq_sum]
-  have hLamMulNormEq := hLamMulEqKTMul (norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀))
+  have hLamMulNormEq := hLamMulEqKTMul (norm2 ((averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀))
   have hScaleAux24 : lam * (3 * (o + 3 * deltaR) + 5 * (t : ℝ)⁻¹) = (k : ℝ) * (3 * (t * (o + 3 * deltaR)) + 5) := by
     rw [hH.logBalancedWordCount_eq_sum]; linear_combination (5 * (k : ℝ)) * hTMulInv
   refine ⟨hPointwise5, ?_⟩

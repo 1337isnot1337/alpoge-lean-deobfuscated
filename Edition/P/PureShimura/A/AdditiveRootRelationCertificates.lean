@@ -16,7 +16,7 @@ open Polynomial Filter Finset
 variable {d : ℕ}
 
 set_option maxHeartbeats 800000 in
-theorem exists_explicit_relation_certificate (a2 : Siegel2.F.GaloisTransitivity) {dimN : ℕ} (hSpecialLinear6 : PureShimuraBounds2.ContainsSpecialLinear2 dimN) (hn : d ≤ dimN) (T : Set (Fin d × Fin d × Fin d)) (B : ℕ) (r : Fin d → ℂ)
+theorem exists_explicit_relation_certificate (a2 : Siegel2.F.GaloisTransitivity) {dimN : ℕ} (hSpecialLinear6 : PureShimuraBounds2.ScaleAtLeast65536 dimN) (hn : d ≤ dimN) (T : Set (Fin d × Fin d × Fin d)) (B : ℕ) (r : Fin d → ℂ)
     (inj : Function.Injective r) (hT : ∀ a b c, (a, b, c) ∈ T ↔ r a + r b = r c)
     (hr : ∀ a, IsIntegral ℤ (r a) ∧ ‖r a‖ ≤ B ∧ ∀ σ : ℂ ≃+* ℂ, ∃ b, r b = σ (r a)) :
     ∃ P q m z₀, BoundedEquationFamily (12 ^ PureShimuraBounds2.A 6 dimN) B (Set.range r) P q m z₀ := by
@@ -106,7 +106,7 @@ theorem exists_explicit_relation_certificate (a2 : Siegel2.F.GaloisTransitivity)
 
 end PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
 
-theorem PureShimuraBounds2.EffectiveBounds3.EquivariantExponentBounds.finite_doubleCosets_of_bound (a2 : Siegel2.F.GaloisTransitivity) : PureShimuraBounds2.EffectiveBounds3.uniformDimensionWitnessBound2 := fun n R b hn => by
+theorem PureShimuraBounds2.EffectiveBounds3.EquivariantExponentBounds.finite_doubleCosets_of_bound (a2 : Siegel2.F.GaloisTransitivity) : PureShimuraBounds2.EffectiveBounds3.BoundedStabilizerConstant := fun n R b hn => by
   refine ⟨12 ^ PureShimuraBounds2.A 6 R, PureShimuraBounds2.Setup6.up (PureShimuraBounds2.Setup6.scale2 b (PureShimuraBounds2.Setup6.constantLift b (by norm_num)) le_rfl), fun S B f l k => ?_⟩
   obtain ⟨d, r, i, rfl⟩ := f.fin_param
   rw [Set.ncard_range_of_injective i, Nat.card_fin] at l

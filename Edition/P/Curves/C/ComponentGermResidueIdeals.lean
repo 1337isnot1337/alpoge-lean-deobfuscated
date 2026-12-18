@@ -13,7 +13,7 @@ namespace ArithmeticCore.SmoothCurveData
 open MilnorWood2
 
 section
-variable {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
+variable {M : ImportedModel} {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
 
 theorem residue_eq_zero_iff_valuation_lt_one3 (f : Γ.V) : Γ.ρ f = 0 ↔ Γ.V.valuation f < 1 := by
   rw [← Γ.V.valuation_lt_one_iff, ← RingHom.mem_ker,

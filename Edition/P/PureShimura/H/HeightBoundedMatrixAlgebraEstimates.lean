@@ -14,9 +14,9 @@ namespace PureShimura2.CommutantLifting
 open Matrix Finset
 open PureShimuraBounds2 (HeightAtMost2)
 open PureShimuraBounds2.B (tracedHeight matrixTracedHeight heightAtMost_mono)
-open GrowthBounds (ContainsSpecialLinear2 E le_E_of_le)
+open GrowthBounds (ScaleAtLeast65536 E le_E_of_le)
 open scoped Pointwise
-def PseudoInverseHeightBound : Prop := ∀ (a b : Type) [Fintype a] [Fintype b] R (A : Matrix a b ℚ), ContainsSpecialLinear2 R → Fintype.card a ≤ R → Fintype.card b ≤ R →
+def PseudoInverseHeightBound : Prop := ∀ (a b : Type) [Fintype a] [Fintype b] R (A : Matrix a b ℚ), ScaleAtLeast65536 R → Fintype.card a ≤ R → Fintype.card b ≤ R →
   (∀ i j, HeightAtMost2 R (A i j)) → ∃ G : Matrix b a ℚ, A * G * A = A ∧ ∀ i j, HeightAtMost2 (E 1 R) (G i j)
 def EntriesBounded {α β : Type} (k Q : ℕ) (x : Matrix α β ℚ) : Prop := ∀ i j, HeightAtMost2 (E k Q) (x i j)
 variable {n k l Q : ℕ} {α β γ : Type} {ψ a : M n ℚ} {U : Submodule ℚ (M n ℚ)} {S : Set (M n ℚ)}
@@ -32,9 +32,9 @@ theorem smallCols.sum_eq2 {ι κ : Type} [Fintype ι] [Fintype κ] {b b' : ι �
 theorem span_pow_eq_adjoin (S : Set (M n ℚ)) : Submodule.span ℚ (insert 1 S ^ (n * n)) = (Algebra.adjoin ℚ S).toSubmodule :=
   le_antisymm (Submodule.span_le.2 (induction_pow (P := fun _ x => x ∈ Algebra.adjoin ℚ S) (one_mem _) (fun _ _ _ r p =>
     mul_mem p (r.elim (fun e => e ▸ one_mem _) fun e => Algebra.subset_adjoin e)) _)) (diagonal_equalizer_stable S (by simp [Module.finrank_matrix]))
-variable (g : ContainsSpecialLinear2 Q)
+variable (g : ScaleAtLeast65536 Q)
 include g
-theorem exponent_arith_bound {x : Matrix α β ℚ} {j : ℕ} (h : matrixTracedHeight j (E k Q) x) (e : j ≤ 99 := by omega) : EntriesBounded (k + 1) Q x := fun i j => (h i j).exists_power_series_correction g e
+theorem exponent_arith_bound {x : Matrix α β ℚ} {j : ℕ} (h : matrixTracedHeight j (E k Q) x) (e : j ≤ 99 := by omega) : EntriesBounded (k + 1) Q x := fun i j => (h i j).heightAtMost_E_succ g e
 theorem mul_rect [Fintype β] (c : Fintype.card β ≤ Q) {x : Matrix α β ℚ} {y : Matrix β γ ℚ} (u : EntriesBounded k Q x) (v : EntriesBounded k Q y) :
     EntriesBounded (k + 1) Q (x * y) := exponent_arith_bound g (matrixTracedHeight.mul (g.E k) (le_E_of_le k c) u.smooth_hypersurfaces_result v.smooth_hypersurfaces_result)
 theorem sum4 {r : ℕ} (c : r ≤ Q) {f : Fin r → Matrix α β ℚ} (u : ∀ i, EntriesBounded k Q (f i)) : EntriesBounded (k + 1) Q (∑ i, f i) :=
@@ -48,7 +48,7 @@ omit g in
 theorem dist_sq_le_of_segment : Fintype.card (Fin n) ≤ Q := (Fintype.card_fin n).trans_le ((Nat.le_mul_self n).trans hnSqLe)
 theorem mul15 {x y : M n ℚ} (u : EntriesBounded k Q x) (v : EntriesBounded k Q y) : EntriesBounded (k + 1) Q (x * y) := mul_rect g (dist_sq_le_of_segment hnSqLe) u v
 theorem hStepError {x : M n ℚ} (u : EntriesBounded k Q x) : HeightAtMost2 (E (k + 1) Q) x.trace :=
-  (tracedHeight.sum2 (g.E k) (.pairSub (le_E_of_le k (dist_sq_le_of_segment hnSqLe))) fun i => u.smooth_hypersurfaces_result i i).exists_power_series_correction g
+  (tracedHeight.sum2 (g.E k) (.pairSub (le_E_of_le k (dist_sq_le_of_segment hnSqLe))) fun i => u.smooth_hypersurfaces_result i i).heightAtMost_E_succ g
 theorem dyadicScale (h : ∀ s ∈ S, EntriesBounded 0 Q s) : ∀ x ∈ insert 1 S ^ (n * n), EntriesBounded 2 Q x := fun x p i j => heightAtMost_mono
   ((induction_pow (P := fun j x => matrixTracedHeight (4 * j) Q x) matrixTracedHeight.one2 (fun _ _ _ r p => matrixTracedHeight.mul g (dist_sq_le_of_segment hnSqLe) p (r.elim (fun e => e ▸ matrixTracedHeight.one2) fun e =>
     (h _ e).smooth_hypersurfaces_result.mono (Nat.zero_le _))) _ x p i j).outputMatrix g) ((GrowthBounds.tower_mono_height (by omega) Q).trans (GrowthBounds.ultrafilterProd g hnSqLe))

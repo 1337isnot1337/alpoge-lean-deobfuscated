@@ -22,7 +22,7 @@ theorem main_bounds_of_marked_point_data (h : WithEveryAtom) : CurveHeightHypoth
   obtain ⟨J, hJ⟩ := e1.1 o
   choose! z hConstReduction hProductReduction hzSpec18 using h.hExistsWitness3 K L W hW f _ Q ν ht 0 J hJ
   have ins := fun k hk => h.hWitnessBound4 K L W hW f _ Q ν ht 0 J hJ k _ (hConstReduction k hk) (hzSpec18 k hk)
-  have e : compare_of_coordinate_dependence W f (compositeValuationSubring W (Q 0)) = markedSubring ν 0 := (ν.centre 0).symm
+  have e : localizedCoordinateSubring W f (compositeValuationSubring W (Q 0)) = markedSubring ν 0 := (ν.centre 0).symm
   obtain ⟨n, w, q, hSysFirst, hSysSecond, hSysThird, sys⟩ := h.hSystem2 K L W hW f ν.tr (Q 0) (centerAt (Q 0) f)
     (fun c => by simp [c, Place2.ord2] at o) (fun a ha => by rw [e] at ha ⊢; exact (r a ha).2.1)
     ((Finset.Icc (2 * genus2 K L) (4 * genus2 K L + 1)).image fun k => z k * centerAt (Q 0) f ^ k) fun a ha => by

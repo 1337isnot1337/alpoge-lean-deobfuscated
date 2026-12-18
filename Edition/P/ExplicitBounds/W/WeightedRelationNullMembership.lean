@@ -1,6 +1,9 @@
 /- Reading edition
-Combines weighted submodule product bounds and monotonicity of relation spaces to
-establish a criterion for membership in the third null space.
+Proves `null_membership_of_relations : NullMembershipOfRelations`. Weighted submodule product
+bounds for `weightAtMost` and monotonicity of `ArithmeticCore.relationSpace` build membership
+stepwise through `mem_null_succ2`: first `Y` in `ArithmeticCore.null` at level `1` under joint
+weight and relation hypotheses, then `𝒳` below `ArithmeticCore.null` at level `2`, and finally
+`ℓ` in `ArithmeticCore.null` at level `3`.
 -/
 
 import P.ExplicitBounds.A.ArithmeticAuxiliaryPolynomialData
@@ -57,14 +60,14 @@ theorem mem_span_one_sup_sup_mul_weight_at_most {ω : ι → ℝ} (S S' : Submod
 
 private theorem mem_span_sup_mul_of_mul_mem {N M : Submodule K (CoordPolynomial K dep)} (hNM : N ≤ M)
     {v a g Y : CoordPolynomial K dep} {k q s b : ℝ} (hWitness : v - (1 + a * g) ∈ N * weightAtMost p dep K 1 k)
-    (ha : a ∈ weightAtMost p dep K 1 1) (hY : Y ∈ weightAtMost p dep K 1 q) (hMul10 : g * Y ∈ M * weightAtMost p dep K 1 s)
+    (ha : a ∈ weightAtMost p dep K 1 1) (hY : Y ∈ weightAtMost p dep K 1 q) (hGYMemMulWeightAtMost : g * Y ∈ M * weightAtMost p dep K 1 s)
     (hq : q ≤ b) (hs : s + 1 ≤ b) (hkqLe : k + q ≤ b) :
     Y ∈ (Submodule.span K {v} ⊔ M) * weightAtMost p dep K 1 b := by
   rw [show Y = v * Y - (g * Y) * a - (v - (1 + a * g)) * Y by ring]
   refine sub_mem (sub_mem ?_ ?_) ?_
   · exact mem_mul_of_le_of_le le_sup_left (weightAtMost_mono6 hq)
       (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self v) hY)
-  · exact mem_product_weightAtMost_mono le_sup_right hs (mul_mem_product_weightAtMost2 hMul10 ha)
+  · exact mem_product_weightAtMost_mono le_sup_right hs (mul_mem_product_weightAtMost2 hGYMemMulWeightAtMost ha)
   · exact mem_product_weightAtMost_mono (hNM.trans le_sup_right) hkqLe (mul_mem_product_weightAtMost2 hWitness hY)
 
 end
@@ -86,20 +89,20 @@ theorem relationSpace_mono2 {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ
   Submodule.map_mono (inf_le_inf_left _ (weightAtMost_mono6 (Nat.cast_le.2 hk)))
 
 theorem null_membership_of_relations : NullMembershipOfRelations := by
-  intro p _ K _ ι κ φ n k k' r τ γ v a g h t w ℓ u 𝒳 hk _ hWitness ha hg ht hw _ hℓ hEllMem hCurve hXSpec hX hgh hFMem
+  intro p _ K _ ι κ φ n k k' r τ γ v a g h t w ℓ u 𝒳 hk _ hWitness ha hg ht hw _ hℓ hEllMem hCurve hXSpec hX hgh hResidualMemRelationSpace
   have hk' : (2 * k + 2 : ℝ) ≤ k' := by exact_mod_cast hk
   have hKCastNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hN := relationSpace_mono2 (K := K) (ι := ι) (n := n) (show k ≤ k' by omega) r
-  have hJointWeight : ∀ Y, Y ∈ weightAtMost p _ K 1 k → Y ∈ weightAtMost p _ K τ (γ 0) →
+  have hNullOneOfJointWeightAndRelation : ∀ Y, Y ∈ weightAtMost p _ K 1 k → Y ∈ weightAtMost p _ K τ (γ 0) →
       g * Y ∈ ArithmeticCore.relationSpace p K n k r * weightAtMost p _ K 1 k →
           Y ∈ ArithmeticCore.null p K n k' r τ γ (alternatingNullFamily v
           u) 1 := by
-    intro Y hY hWeightY hMul10
+    intro Y hY hWeightY hGYMemMulWeightAtMost
     refine mem_null_succ2 (j := 0) (weightAtMost_mono6 (by linarith) hY) hWeightY ?_
     rintro (_ | _)
     · refine mem_product_weightAtMost_mono (sup_le (le_sup_left.trans le_sup_left)
         (hN.trans (le_sup_right.trans le_sup_left))) le_rfl ?_
-      exact mem_span_sup_mul_of_mul_mem le_rfl hWitness ha hY hMul10 (by linarith) (by linarith)
+      exact mem_span_sup_mul_of_mul_mem le_rfl hWitness ha hY hGYMemMulWeightAtMost (by linarith) (by linarith)
         (by linarith)
     · exact mem_span_one_sup_sup_mul_weight_at_most _ _ (weightAtMost_mono6 (by linarith) hY)
   have hXLeNull : 𝒳 ≤ ArithmeticCore.null p K n k' r τ γ (alternatingNullFamily v u) 2 := by
@@ -107,10 +110,10 @@ theorem null_membership_of_relations : NullMembershipOfRelations := by
     refine mem_null_succ2 (j := 1) (weightAtMost_mono6 (by linarith) (hCurve hXMem)) (hXSpec hXMem) ?_
     rintro (_ | f)
     · exact mem_span_one_sup_sup_mul_weight_at_most _ _ (weightAtMost_mono6 (by linarith) (hCurve hXMem))
-    obtain ⟨B, hB, hY, hWeightY, hMul10⟩ := hX f X hXMem
+    obtain ⟨B, hB, hY, hWeightY, hGYMemMulWeightAtMost⟩ := hX f X hXMem
     rw [show X = u f * B + (X - u f * B) by ring]
     refine add_mem ?_ (mem_product_weightAtMost_mono le_sup_right le_rfl
-      (mem_product_weightAtMost_of_mem (by linarith) (hJointWeight _ hY hWeightY hMul10)))
+      (mem_product_weightAtMost_of_mem (by linarith) (hNullOneOfJointWeightAndRelation _ hY hWeightY hGYMemMulWeightAtMost)))
     exact mem_mul_of_le_of_le (le_sup_left.trans le_sup_left) (weightAtMost_mono6 (by linarith))
       (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self (u f)) hB)
   refine mem_null_succ2 (j := 2) (weightAtMost_mono6 (by linarith) hℓ) hEllMem ?_
@@ -123,7 +126,7 @@ theorem null_membership_of_relations : NullMembershipOfRelations := by
       · exact mem_mul_of_le_of_le le_sup_right le_rfl
           (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self v) (mul_mem_weightAtMost hg hw))
       · exact mem_product_weightAtMost_mono (le_sup_right.trans le_sup_left) (by linarith)
-          (Submodule.mul_mem_mul hFMem hg)
+          (Submodule.mul_mem_mul hResidualMemRelationSpace hg)
     refine mem_product_weightAtMost_mono ?_ le_rfl (mem_span_sup_mul_of_mul_mem
       (le_sup_right.trans le_sup_left) hWitness ha hℓ hMulEllMem (by linarith) (by linarith) (by linarith))
     exact sup_le (le_sup_left.trans le_sup_left) (sup_le (sup_le (hXLeNull.trans le_sup_right)

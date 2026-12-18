@@ -1,6 +1,11 @@
 /- Reading edition
-Uses squarefreeness and dehomogenization to exclude common prime factors of a homogenized
-polynomial and a directional derivative, yielding a degree-zero common divisor criterion.
+Proves `common_divisor_totalDegree_zero`: over a characteristic-zero field, for squarefree
+`f`, `n` equal to `f.natDegree` or one more, `1 ≤ N`, and `β` not a root of `f`, any common
+divisor `h` of the `normInAdjoinRoot` norms of `derivative (superellipticEquation f n N)` and
+`weightedDirectionalDerivative (superellipticEquation f n N) 1 β 0` has `h.totalDegree = 0`.
+The proof reduces through those norms to a prime dividing `homogenizeSwap f n` and its
+directional derivative sum, which `no_common_prime_directional_deriv` excludes using
+squarefreeness and dehomogenization.
 -/
 
 import P.ExplicitBounds.S.SuperellipticHomogenisation
@@ -29,7 +34,7 @@ private theorem coord_derivative_superelliptic (f : F[X]) (n : ℕ) {N : ℕ} (h
   by_cases hk : k = 0
   · subst hk
     simp [show (0 : ℕ) ≠ N by omega]
-  · by_cases hkEq4 : k = N <;> simp [hk, hkEq4, show N ≠ 0 by omega]
+  · by_cases hkEqN : k = N <;> simp [hk, hkEqN, show N ≠ 0 by omega]
 
 private theorem dehomogenize_pderiv_one (P : BinaryPolynomial F) :
     dehomogenize (MvPolynomial.pderiv 1 P) = derivative (dehomogenize P) := by
@@ -168,7 +173,7 @@ theorem common_divisor_totalDegree_zero {F : Type} [Field F] [CharZero F] {f : F
     rw [← map_pow, hRootPow, hnorm]
   have hDerivative : derivative (superellipticEquation f n N) = C (N : BinaryPolynomial F) * X ^ (N - 1) := by
     simp [superellipticEquation, derivative_X_pow]
-  have hDerivativeCompanion : normInAdjoinRoot (superellipticEquation f n N) (derivative (superellipticEquation f n N)) =
+  have hNormDerivativeEq : normInAdjoinRoot (superellipticEquation f n N) (derivative (superellipticEquation f n N)) =
       (N : BinaryPolynomial F) ^ N * Algebra.norm (BinaryPolynomial F) (AdjoinRoot.root (superellipticEquation f n N)) ^ (N - 1) := by
     rw [normInAdjoinRoot, hDerivative, map_mul, AdjoinRoot.mk_C, map_pow, AdjoinRoot.mk_X, map_mul, map_pow, hnorm]
   have hDirectionalDerivative : weightedDirectionalDerivative (superellipticEquation f n N) 1 β 0 =
@@ -179,13 +184,13 @@ theorem common_divisor_totalDegree_zero {F : Type} [Field F] [CharZero F] {f : F
         ← Polynomial.C_add]
     congr 1
     ring
-  have hDirectionalCompanion : normInAdjoinRoot (superellipticEquation f n N) (weightedDirectionalDerivative
+  have hNormDirectionalDerivativeEq : normInAdjoinRoot (superellipticEquation f n N) (weightedDirectionalDerivative
       (superellipticEquation f n N) 1 β 0) =
       (-(MvPolynomial.pderiv 0 (homogenizeSwap f n) +
       MvPolynomial.C β * MvPolynomial.pderiv 1 (homogenizeSwap f n))) ^ N := by
     rw [normInAdjoinRoot, hDirectionalDerivative, AdjoinRoot.mk_C, hnorm]
-  rw [hDerivativeCompanion] at h1
-  rw [hDirectionalCompanion] at h2
+  rw [hNormDerivativeEq] at h1
+  rw [hNormDirectionalDerivativeEq] at h2
   have hfNeZero2 : f ≠ 0 := hf.ne_zero
   have hg0 : homogenizeSwap f n ≠ 0 := homogenize_swap_ne_zero hfNeZero2 (by omega)
   have hr0 : Algebra.norm (BinaryPolynomial F) (AdjoinRoot.root (superellipticEquation f n N)) ≠ 0 := by
@@ -219,7 +224,7 @@ theorem common_divisor_totalDegree_zero {F : Type} [Field F] [CharZero F] {f : F
     refine hπ.dvd_of_dvd_pow (n := N) ?_
     rw [← hrN]
     exact dvd_pow hPiDvdNorm (by omega)
-  have hPiDvdOfNegPow := dvd_neg.mp (hπ.dvd_of_dvd_pow (hPiDvd.trans h2))
-  exact no_common_prime_directional_deriv hf hn hβ hπ hPiDvdHomogenization hPiDvdOfNegPow
+  have hPiDvdDirectionalDerivativeSum := dvd_neg.mp (hπ.dvd_of_dvd_pow (hPiDvd.trans h2))
+  exact no_common_prime_directional_deriv hf hn hβ hπ hPiDvdHomogenization hPiDvdDirectionalDerivativeSum
 
 end ArithBounds.EffectiveMordell2

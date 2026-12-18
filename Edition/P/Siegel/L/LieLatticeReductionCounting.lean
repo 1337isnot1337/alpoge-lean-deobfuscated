@@ -7,7 +7,7 @@ import P.Siegel.M.MatrixCastAndRealSpan
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -42,7 +42,7 @@ theorem finrank_int_lattice_eq (𝔩 : Lie g) : Module.finrank ℤ (localShiftPo
     (LinearMap.ker_eq_bot.2 fun a b h => Subtype.ext (intToRat_injective h)))
   have h2 : Submodule.span ℚ (Set.range (f ∘ b)) = 𝔩.toSubmodule := le_antisymm
     (Submodule.span_le.2 (Set.range_subset_iff.2 fun i => (b i).2)) fun A hA => by
-      obtain ⟨m, B, hm, e⟩ := scale_transfer_props A
+      obtain ⟨m, B, hm, e⟩ := exists_int_multiple A
       have hB : intToRat B ∈ 𝔩.toSubmodule := e ▸ Submodule.smul_mem _ _ hA
       rw [← Submodule.smul_mem_iff _ hm, ← e]
       change f ⟨B, hB⟩ ∈ _
@@ -101,8 +101,8 @@ theorem eq_zero_of_posDef_adjoint_trace {N : ℕ} {a a' x x' y y' : MatrixFamily
 theorem k1_2 : AdjointPairs := fun g u u' 𝔩 liePrime h hc hr => by
   refine ⟨eq_of_comp_equiv_symm_eq h hc hr, fun X D ⟨hX, dX⟩ ⟨hD, hDData⟩ => ⟨hX, fun A' => ?_⟩⟩
   obtain ⟨liftElt, hLiftMem, hLiftSpec⟩ := hDData A'
-  obtain ⟨importedConst, m0, hZeroBounded⟩ := dX (u' D * A' * u D)
-  obtain ⟨actionMinors, m1, c1⟩ := hc D hD importedConst m0
+  obtain ⟨traceWitness, m0, hZeroBounded⟩ := dX (u' D * A' * u D)
+  obtain ⟨actionMinors, m1, c1⟩ := hc D hD traceWitness m0
   have hDNeZero : (D : ℤ) ≠ 0 := Int.natCast_ne_zero.2 hD.ne'
   have hSmulMem : (X : ℤ) • liftElt ∈ localShiftPoint liePrime := Submodule.smul_mem _ _ hLiftMem
   have mZ := sub_mem hSmulMem (Submodule.smul_mem (localShiftPoint liePrime) (D : ℤ) (x := actionMinors) m1)
@@ -127,4 +127,4 @@ theorem k1_2 : AdjointPairs := fun g u u' 𝔩 liePrime h hc hr => by
   rw [← smul_eq_zero_iff_right (show (D : ℚ) ≠ 0 from Nat.cast_ne_zero.2 hD.ne'), ← trace_smul,
     ← smul_mul_assoc, smul_sub, ← hW, smul_comm, ← smul_sub, smul_mul_assoc, trace_smul, hLiftSpec Y hY, smul_zero]
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

@@ -1,27 +1,27 @@
 /- Reading edition
-Shows that at every prime in the window the scale combination satisfies prime-power
-combination laws, spread bounds, closeness to its companion combination and invariance
-under unit rescaling.
+For each prime in the scale interval, compare the prime power combination with the
+admissible family. For a uniform input the distance is at most the frame error times the
+sum of the weights, and multiplying the coordinates by units preserves the combination.
 -/
 
 import P.ExplicitBounds.E.ExplicitScaleAndFrameErrorData
 
 open scoped NNReal
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
+    AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 def ScaleCombinationLaws : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleFrameData d n),
   ∀ P ∈ scalePrimes W.scale,
-  PrimePowerCombinationLaws (W.spanningFamily P) (ackermannBound2 W.scale W.sizeSet) (linearBudget W.scale W.sizeSet)
-    (ceilLogPow W.exponent3 W.scale) ∧
-  CoordinateModels.IsAdmissibleZeta (W.frame2 P) (CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet) ∧
+  PrimePowerCombinationLaws (W.primePowerCombination P) (quadraticScaleSum W.scale W.sizeSet) (linearBudget W.scale W.sizeSet)
+    (ceilLogPow W.gridExponent W.scale) ∧
+  CoordinateModels.IsAdmissibleZeta (W.admissibleFamily P) (CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet) ∧
   (∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n))
     (a : σ × Fin n → ℝ≥0), Uniform2 (fun ω α => E α ω) →
-    dist (W.frame2 P E a) (W.spanningFamily P E a) ≤ W.frameApproximationError * ∑ q, (a q : ℝ)) ∧
+    dist (W.admissibleFamily P E a) (W.primePowerCombination P E a) ≤ W.frameApproximationError * ∑ q, (a q : ℝ)) ∧
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) a
     (β : σ → (ZMod ((P : ℕ) ^ n))ˣ), Uniform2 (fun ω α => E α ω) →
-    W.spanningFamily P (fun α ω => β α * E α ω) a = W.spanningFamily P E a
+    W.primePowerCombination P (fun α ω => β α * E α ω) a = W.primePowerCombination P E a
 
 theorem scale_combination_laws : ScaleCombinationLaws := by
   intro A d n W P hP
@@ -36,7 +36,7 @@ theorem scale_combination_laws : ScaleCombinationLaws := by
   · rw [hIntervalRight]
     exact schemeTensor_bound _ _ (eta_of_scale_bounds W.scaleHyp.hLogLarge) fun x hx =>
       ⟨(W.scaleHyp.mem x hx).1, (W.scaleHyp.mem x hx).2.trans log_pow_le_ceil⟩
-  · refine (hSplitExact.controlled_approx_of_same_point E a hE).trans_eq ?_
+  · refine (hSplitExact.dist_le E a hE).trans_eq ?_
     rw [ScaleFrameData.frameApproximationError]
     push_cast
     ring

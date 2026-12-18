@@ -25,7 +25,7 @@ theorem prob_reduce_shear_ne_add_le (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ 
     [NeZero q'] {κ : Type} [Fintype κ] [DecidableEq κ] (Y : SampleDomain → ResidueVector w.D q') (X : κ → SampleDomain → ResidueVector w.D q)
     (hU : Uniform2 (pair2 Y fun o k => X k o)) (k : κ) (τ : L ≃ₐ[ℚ] L) :
     prob (fun o => w.evalOrZero P n (τ • w.galoisIntegerLift 1 (X k) o) ≠
-      w.evalOrZero P n (τ • lift2 (w.right_independent_of_basis_change 1) (w.shiftByIntegralVector 1 (X k) (fun o' => -w.galoisIntegerLift 1 Y o') o)) + w.evalOrZero P n (τ • w.galoisIntegerLift 1 Y o)) ≤
+      w.evalOrZero P n (τ • lift2 (w.galoisConjugateBasis 1) (w.shiftByIntegralVector 1 (X k) (fun o' => -w.galoisIntegerLift 1 Y o') o)) + w.evalOrZero P n (τ • w.galoisIntegerLift 1 Y o)) ≤
       (Fintype.card w.D : ℝ) * q' / q := by
   classical
   set A : SampleDomain → ResidueVector w.D q := w.shiftByIntegralVector 1 (X k) (fun o' => -w.galoisIntegerLift 1 Y o') with hA
@@ -38,8 +38,8 @@ theorem prob_reduce_shear_ne_add_le (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ 
   have hw := ZeroEstimates.Field.Quantitative2.LowerBound.ModelAction.prob_lift_transvection_ne_add_le w hPairAYNondeg 1
   have hTransvectionEq : w.shiftByIntegralVector 1 A (fun o => ((1 : ℤ) : 𝓞 L) * w.galoisIntegerLift 1 Y o) = X k := by
     funext o j
-    show (X k o + coordReduce (w.right_independent_of_basis_change 1) q (-lift2 (w.right_independent_of_basis_change 1) (Y o))) j +
-      coordReduce (w.right_independent_of_basis_change 1) q (((1 : ℤ) : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (Y o)) j = X k o j
+    show (X k o + coordReduce (w.galoisConjugateBasis 1) q (-lift2 (w.galoisConjugateBasis 1) (Y o))) j +
+      coordReduce (w.galoisConjugateBasis 1) q (((1 : ℤ) : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (Y o)) j = X k o j
     simp only [coordReduce, Int.cast_one, one_mul, Pi.add_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
       Int.cast_neg]
     ring

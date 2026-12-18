@@ -52,7 +52,7 @@ theorem general_position_of_frame_relations (_h : HypWithCentreChoice) : Existen
   choose b hb using fun j => ex (le h (fr j))
   have a0 := (ne_zero_iff_isUnitAt3 (ha i₀)).2 (isUnitAt_of_specializes h us)
   have hBMemJ := (ne_zero_iff_isUnitAt3 (hb j₀)).2 (isUnitAt_of_specializes h hPresentation)
-  have key : ∀ f e f' e', Φ.WittWeightAtLeast (Φ.chartRatio y) f e → HasValueAt S.q f f' → HasValueAt S.q e e' → ∀ i j,
+  have key : ∀ f e f' e', Φ.HasDifferentialCoefficient (Φ.chartRatio y) f e → HasValueAt S.q f f' → HasValueAt S.q e e' → ∀ i j,
       S.A i * (e' ^ Φ.k * b j) = d f' ^ Φ.k * a i * S.B j := fun f e f' e' s v v' i j => by
     refine S.cross u f (e * Φ.chartRatio y) f' _ _ i j s v (ha i) ?_
     convert mul (pow v' Φ.k) (hb j) using 1

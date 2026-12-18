@@ -50,7 +50,7 @@ theorem exists_local_theta_linear_combination : ThetaRatioFunctionExpansion := b
         rw [show z = ι (algebraMap K L ⟨z, m⟩) from (ι.commutes ⟨z, m⟩).symm, he, hτ]
       have fixed (Q) (o : (4 * M ^ 2) • Q = 0) : conjugateMap B hσ Q = Q := by
         obtain ⟨γ, hγ⟩ := exists_restriction_to_algebraic e hσ
-        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl (by positivity) o
+        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl (by positivity) o
         exact ((FixingAutomorphisms.map_map_of_comp_eq2 rfl _ _ (comp_embedding_eq_of_fixes hσ) Q).trans (FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext fun z => (hγ z).symm) _ _ _ Q).symm).trans
           (congrArg _ (show γ • Q = Q from hyProp (.ofRingEquiv (f := γ.1) (map_ratCast γ.1)) (fun z => γ.2 z z.2)
             (fun z => e.injective ((hγ _).symm.trans (by rw [he, hτ]))) Q
@@ -63,17 +63,17 @@ theorem exists_local_theta_linear_combination : ThetaRatioFunctionExpansion := b
       rw [hP] at hb
       obtain ⟨d, hd⟩ := k b b (Hypotheses.CoordinateFamily.ext (by rw [hj, hb]; exact q))
       obtain ⟨κ, hKappaInj, hκ⟩ := exists_common_theta_series_factor (M := M) s ((M : ℝ) • b)
-      have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * mul_vec_eq_of_cm_fixed_torsion M Ω b c := by
-        rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
+      have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * scaledTranslatedThetaChar M Ω b c := by
+        rw [Transcendence.K.scaledTranslatedThetaChar, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
       have d₀ : d ≠ 0 := fun o => (theta_level_projective_immersion s (even_iff_two_dvd.2 (.trans (by decide) hBound)) hM.ne').2
         (remaining_condition Ω b) (funext fun c => by simpa [o] using congrFun hd c)
       simp only [Function.comp, T.symm_apply_apply, v, s.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, mul_assoc,
-        mul_div_mul_left _ _ hKappaInj, mul_left_comm (thetaCharacteristicPhase _), mul_div_mul_left _ _ (hBetaLe5.ex_ne_zero _), map_div₀, map_mul,
+        mul_div_mul_left _ _ hKappaInj, mul_left_comm (thetaCharacteristicPhase _), mul_div_mul_left _ _ (PiIExponential.ex_ne_zero _), map_div₀, map_mul,
         phase, congrFun hd, mul_div_mul_left _ _ d₀]
   refine ⟨n, a, fun k => (A.toOver.left.germToFunctionField O).hom (f k), fun V₀ o ⟨z₀, m⟩ =>
-    ⟨fun k z => ev (CoordinateFamily.exists_morphism_of_point_map (A := B) (u (T z))) O (f k),
+    ⟨fun k z => ev (CoordinateFamily.schemeHom (A := B) (u (T z))) O (f k),
       V₀ ∩ {z | thetaSeries M Ω z (zeroCharacteristic hM) ≠ 0} ∩
-      T ⁻¹' {w | ⊤ ≤ CoordinateFamily.exists_morphism_of_point_map (A := B) (u w) ⁻¹ᵁ O}, fun _ q => q.1.1, ?_, ?_,
+      T ⁻¹' {w | ⊤ ≤ CoordinateFamily.schemeHom (A := B) (u w) ⁻¹ᵁ O}, fun _ q => q.1.1, ?_, ?_,
       fun k => ⟨O, hfSpec, f k, rfl, fun z q => ⟨q.2, rfl⟩⟩,
       fun z q => ?_⟩⟩
   · exact (o.inter (isOpen_ne_fun (diff _).continuous continuous_const)).inter ((x.holomorphic O 0).1.preimage T.continuous)

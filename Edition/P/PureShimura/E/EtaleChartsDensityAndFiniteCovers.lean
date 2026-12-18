@@ -10,7 +10,7 @@ import P.PureShimura.F.FrobeniusIterateDivisibility
 import P.PureShimura.D.DerivationsOfFrobeniusLifts
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.TriBits TensorProduct
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -19,12 +19,12 @@ open Ideal.Quotient (mk)
 variable {p : ℕ} {R S A B W : Type} [CommRing R] [CommRing S] [CommRing A] [CommRing B] [CommRing W] {m : ℕ} {U V V' : degreeFactor2 p W m}
 
 theorem mk_eq_mk_iff_dvd {a b : A} : mk (pIdeal p A) a = mk (pIdeal p A) b ↔ (p : A) ∣ a - b := Ideal.Quotient.eq.trans mem_span_singleton
-abbrev mul_le_shifted_ack_pow (f : A →+* B) : A ⧸ pIdeal p A →+* B ⧸ pIdeal p B := Ideal.quotientMap _ f (PureShimura2.IsPrimrecBoundedIndex.span_le_comap f)
+abbrev mapModP (f : A →+* B) : A ⧸ pIdeal p A →+* B ⧸ pIdeal p B := Ideal.quotientMap _ f (PureShimura2.IsPrimrecBoundedIndex.span_le_comap f)
 theorem exists_factor_of_range (i : A →+* B) (h : Function.Injective i) (F : S →+* B) (k : ∀ v, F v ∈ i.range) : ∃ g : S →+* A, i.comp g = F :=
   let e := RingEquiv.ofBijective i.rangeRestrict ⟨fun _ _ c => h (congrArg Subtype.val c), i.rangeRestrict_surjective⟩
   ⟨e.symm.toRingHom.comp (F.codRestrict _ k), RingHom.ext fun v => congrArg Subtype.val (e.apply_symm_apply ⟨F v, k v⟩)⟩
 theorem branchSelector {β : A →+* B} (s : IsSaturated2 p β) (F : S →+* B ⧸ pIdeal p B) (k : ∀ v, ∃ a, F v = mk _ (β a)) :
-    ∃ g : S →+* A ⧸ pIdeal p A, (mul_le_shifted_ack_pow β).comp g = F :=
+    ∃ g : S →+* A ⧸ pIdeal p A, (mapModP β).comp g = F :=
   exists_factor_of_range _ (Ideal.quotientMap_injective' (f := β) (I := pIdeal p B) (J := pIdeal p A) fun a h => mem_span_singleton.2 (s a (mem_span_singleton.1 h))) F fun v =>
     (k v).elim fun a e => ⟨mk _ a, e.symm⟩
 theorem etaleModP_of_etale_reduction {i : A →+* B} {f : A ⧸ pIdeal p A →+* S} {q : B →+* S} (h : f.Etale) (s : Function.Surjective q)
@@ -133,11 +133,11 @@ theorem saturated_of_etale_coordinates (d : U.Db) [IsDomain (R ⧸ pIdeal p R)] 
     rw [MvPolynomial.ker_map, Ideal.mk_ker, Ideal.map_span, Set.image_singleton, map_natCast]
   haveI : (pIdeal p (MvPolynomial (Fin m) W)).IsPrime := ker ▸ RingHom.ker_isPrime _
   haveI := CharP.quotient W p fun u => w.2.2.1.ne_top (Ideal.span_singleton_eq_top.2 u)
-  haveI := RingHom.ker_isPrime (mul_le_shifted_ack_pow (p := p) x)
-  refine mem_span_singleton.1 (Ideal.Quotient.eq_zero_iff_mem.1 ((prime_eq_bot_of_comap_le_ker f1 (Q := RingHom.ker (mul_le_shifted_ack_pow x)) fun a u => ?_).le
-    (Ideal.Quotient.eq_zero_iff_mem.2 (mem_span_singleton.2 c) : mul_le_shifted_ack_pow x (mk _ r) = 0)))
+  haveI := RingHom.ker_isPrime (mapModP (p := p) x)
+  refine mem_span_singleton.1 (Ideal.Quotient.eq_zero_iff_mem.1 ((prime_eq_bot_of_comap_le_ker f1 (Q := RingHom.ker (mapModP x)) fun a u => ?_).le
+    (Ideal.Quotient.eq_zero_iff_mem.2 (mem_span_singleton.2 c) : mapModP x (mk _ r) = 0)))
   obtain ⟨a, rfl⟩ := MvPolynomial.map_surjective (Int.castRingHom (ZMod p)) ZMod.intCast_surjective a
-  have e : ((mul_le_shifted_ack_pow x).comp f).comp (MvPolynomial.map (Int.castRingHom _)) = (g.comp (mk _)).comp (MvPolynomial.map (Int.castRingHom _)) :=
+  have e : ((mapModP x).comp f).comp (MvPolynomial.map (Int.castRingHom _)) = (g.comp (mk _)).comp (MvPolynomial.map (Int.castRingHom _)) :=
     MvPolynomial.ringHom_ext' (Subsingleton.elim _ _) fun i => by simp [g2, f2, k]
   have := ker.ge (Ideal.Quotient.eq_zero_iff_mem.1 ((injective_iff_map_eq_zero g).1 (etale_injective_of_domain g1) _
     ((DFunLike.congr_fun e a).symm.trans u)))
@@ -154,8 +154,8 @@ theorem exists_int_lift_of_reduction (ex : liftExists4) (el : liftingProperty) {
   haveI : Algebra.Etale C R := c
   have intervalProjection2 : (algebraMap (U.S ⧸ pIdeal p U.S) ((U.S ⧸ pIdeal p U.S) ⊗[C] R)).Etale := RingHom.etale_algebraMap.2 inferInstance
   obtain ⟨B, _, i, q, hScaledLe, hTagCapacity, hIndexCard, hCostLe⟩ := ex p U.S _ _ U.pad.1 intervalProjection2
-  let M := Algebra.TensorProduct.productMap (R := C) ⟨mul_le_shifted_ack_pow π, DFunLike.congr_fun hχ⟩ ⟨y, fun _ => rfl⟩
-  have hM : ∀ u r, M (u ⊗ₜ r) = mul_le_shifted_ack_pow π u * y r := fun _ _ => rfl
+  let M := Algebra.TensorProduct.productMap (R := C) ⟨mapModP π, DFunLike.congr_fun hχ⟩ ⟨y, fun _ => rfl⟩
+  have hM : ∀ u r, M (u ⊗ₜ r) = mapModP π u * y r := fun _ _ => rfl
   obtain ⟨l, ⟨l1, hL⟩, -⟩ := el p U.S B V.S i w.1 hScaledLe (etaleModP_of_etale_reduction intervalProjection2 hTagCapacity hIndexCard hCostLe) _ V.pad.2 (Ideal.mem_span_singleton_self _) π
     (M.toRingHom.comp q) (by
       rw [RingHom.comp_assoc, hCostLe]
@@ -192,4 +192,4 @@ theorem lift_exists (G : LatticeModel.TriBits.TaggedIndex H μ A) (i : Function.
       simp only [Matrix.map_mul, killingMatrix_map2, transpose_map]; exact L.harm.killingMatrix2 h.2 (mul_nonsing_inv _ (isUnit_det2 h.1)))]
     exact G.k)), fun x => Matrix.map_injective i (by simp only [Matrix.map_mul, ← ad_map_ringHom, ← map_mulVec_comp3]; exact h.2 _)⟩
 
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

@@ -14,9 +14,9 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 variable {M k : ℕ} {μ : ReducedFourVertexData r ℚ} {f : CoordinateFamily (g + r) → ℂ} {Q : Set (ReducedFourVertexData r ℚ)} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
-def segmentProfile (o : UpperIndex r) : ReducedFourVertexData r ℚ := Matrix.of fun i j => mul_vec_eq_of_cm_fixed_torsion o i * mul_vec_eq_of_cm_fixed_torsion o j / 2
+def segmentProfile (o : UpperIndex r) : ReducedFourVertexData r ℚ := Matrix.of fun i j => pairIndicator o i * pairIndicator o j / 2
 theorem tailWitt_segmentProfile (o : UpperIndex r) (S : CoordinateFamily r) :
-    traceCharacter (segmentProfile o) S = ex ((fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) ⬝ᵥ S *ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion o j : ℂ)) / 2) := by
+    traceCharacter (segmentProfile o) S = ex ((fun j => (pairIndicator o j : ℂ)) ⬝ᵥ S *ᵥ (fun j => (pairIndicator o j : ℂ)) / 2) := by
   change ex _ = _
   congr 1
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, dotProduct, Matrix.mulVec, Finset.mul_sum, Finset.sum_div,
@@ -26,7 +26,7 @@ theorem tailWitt_segmentProfile (o : UpperIndex r) (S : CoordinateFamily r) :
 def IsNonnegativeIndex (μ : ReducedFourVertexData r ℚ) : Prop := μ.IsSymm ∧ ∀ Y : ReducedFourVertexData r ℝ, Y.PosDef → 0 ≤ (realMatrix μ * Y).trace
 theorem traceNonneg_scaled_profile (t : ℚ) (o : UpperIndex r) : IsNonnegativeIndex ((t * t) • segmentProfile o) := by
   refine ⟨Matrix.IsSymm.ext fun i j => by simp [segmentProfile, mul_comm], fun Y h => ?_⟩
-  have := h.posSemidef.dotProduct_mulVec_nonneg fun j => (t : ℝ) * mul_vec_eq_of_cm_fixed_torsion o j
+  have := h.posSemidef.dotProduct_mulVec_nonneg fun j => (t : ℝ) * pairIndicator o j
   refine (half_pos one_pos).le |> fun p => (mul_nonneg p this).trans_eq ?_
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, dotProduct, Matrix.mulVec, Finset.mul_sum, segmentProfile, realMatrix,
     Matrix.map_apply, Matrix.of_apply, Matrix.smul_apply, star_trivial, smul_eq_mul]
@@ -38,31 +38,31 @@ theorem respectsWeights_traceNonneg : respectsWeights fun _ => {μ : ReducedFour
 theorem respectsWeights_univ : respectsWeights fun _ => (Set.univ : Set (ReducedFourVertexData r ℚ)) := ⟨trivial, fun _ _ _ _ _ _ => trivial⟩
 
 theorem co_eq_theta_mul_trace_character (b1 : hBOne) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) (x : PreservesUpper g r M) :
-    co M T x = eval2 M (tau2 T) (lowerUnit T *ᵥ fun j => mul_vec_eq_of_cm_fixed_torsion x.1 j) x.2 * traceCharacter (segmentProfile x.1) (hSignSq T) := by
+    co M T x = eval2 M (tau2 T) (lowerUnit T *ᵥ fun j => pairIndicator x.1 j) x.2 * traceCharacter (segmentProfile x.1) (hSignSq T) := by
   rw [tailWitt_segmentProfile]; exact (((b1 g r).1 T h).2.2.2 M x).1
-theorem coord_none_eq_thetaNull (b1 : hBOne) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) (x : LayeredIndex g M) : co M T (none, x) = bound_of_combined_polynomial_families M (tau2 T) x :=
+theorem coord_none_eq_thetaNull (b1 : hBOne) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) (x : LayeredIndex g M) : co M T (none, x) = thetaConstantAtLevel M (tau2 T) x :=
   (((b1 g r).1 T h).2.2.2 M (none, x)).2
 theorem FiniteCoords.lowerUnit_add_corner (H : FiniteCoords) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) {S : CoordinateFamily r} (hS : S.IsSymm) :
     lowerUnit (T + idempotent_combination_mul g S) = lowerUnit T := by
   obtain ⟨τ, hτ, v, s, hs, rfl⟩ := H.rep hT
   rw [← H.point_to_model_add_corner hτ v hs, H.lowerUnit_pointToModel hτ v hs, H.lowerUnit_pointToModel hτ v (hs.add hS)]
-theorem theta_norm_lower_bound (G : Good g M c 𝒯) : ∃ δ : ℝ, 0 < δ ∧ ∀ τ : CoordinateFamily g, IsReduced3 c τ → δ ≤ ‖bound_of_combined_polynomial_families M τ‖ :=
+theorem theta_norm_lower_bound (G : Good g M c 𝒯) : ∃ δ : ℝ, 0 < δ ∧ ∀ τ : CoordinateFamily g, IsReduced3 c τ → δ ≤ ‖thetaConstantAtLevel M τ‖ :=
   let ⟨_, δ, p, h⟩ := G.base.decay
   ⟨δ, p, fun τ a => let ⟨i, b⟩ := (h τ a).1; b.trans (norm_le_pi_norm _ i)⟩
 
 theorem growth_bound_of_reduced_bound (H : FiniteCoords) (G : Good g M c 𝒯) {C : ℝ} (p : 0 ≤ C) (h : ∀ γ, FixesLowVectors γ → ∀ T, IsReducedMixedPoint c T →
     ‖f (act2 γ.1 T)‖ ^ 2 ≤ ‖(den γ.1 T).det‖ ^ k * (C * ‖traceCharacter μ (hSignSq T)‖) ^ 2) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖bound_of_combined_polynomial_families M (tau2 T)‖ ^ k * ‖traceCharacter μ (hSignSq T)‖ := by
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ T ∈ siegelBlockMatrices g r, ‖f T‖ ≤ C * ‖thetaConstantAtLevel M (tau2 T)‖ ^ k * ‖traceCharacter μ (hSignSq T)‖ := by
   obtain ⟨δ, d0, hd⟩ := theta_norm_lower_bound G
   refine ⟨C / δ ^ k, by positivity, fun T t => ?_⟩
   obtain ⟨γ, a, b⟩ := (H.base_ad_cube_mul_vec g r).2.2.2.2.2.2 c G.red.2 T t
   have e := H.action_mul_apply3 a (FixesLowVectors.inv2 a) t
-  rw [inv_mul_cancel, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound] at e
+  rw [inv_mul_cancel, CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound] at e
   have h1 := h _ (FixesLowVectors.inv2 a) _ b
   have h2 := H.theta_norm_transform G.grading_rep (FixesLowVectors.inv2 a) b.1 k
   rw [← e] at h1 h2
   rw [norm_tailWitt, H.im_fiber_arithmetic_action a t, ← norm_tailWitt] at h1
-  have h3 : δ ^ (2 * k) ≤ ‖bound_of_combined_polynomial_families M (tau2 (act2 γ.1 T))‖ ^ (2 * k) := pow_le_pow_left₀ d0.le (hd _ b.2.1) _
+  have h3 : δ ^ (2 * k) ≤ ‖thetaConstantAtLevel M (tau2 (act2 γ.1 T))‖ ^ (2 * k) := pow_le_pow_left₀ d0.le (hd _ b.2.1) _
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 (h1.trans ?_)
   rw [mul_pow, mul_pow, mul_pow, div_pow, ← pow_mul, ← pow_mul, mul_comm k, h2, ← mul_assoc]
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
@@ -94,7 +94,7 @@ theorem IsBoundedFourierJacobiFunction.is_fourier_jacobi_form (H : FiniteCoords)
   obtain ⟨C, C0, b⟩ := h.rowSchedule
   choose D hD using fun x : LayeredIndex g M => exceptionRateNNReal g (fun i => ((x i : ℕ) : ℚ) / M) c c0
   refine ⟨C * ‖D‖ ^ (2 * k), fun T t hT2 => (b _ (H.arithmetic_action_mem a t)).trans ?_⟩
-  have n1 : ‖bound_of_combined_polynomial_families M (tau2 T)‖ ≤ ‖D‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun x =>
+  have n1 : ‖thetaConstantAtLevel M (tau2 T)‖ ≤ ‖D‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun x =>
     (hD x _ t.2 (by
       convert hT2.submatrix (Fin.castAdd r) using 1
       ext i j; simp [Matrix.one_apply])).trans ((le_abs_self _).trans (norm_le_pi_norm D x))
@@ -223,7 +223,7 @@ theorem zero_set_closed_of_homogeneous (b1 : hBOne) (hSpecial3 : ClosedZeroLocus
     exact DifferentiableOn.fun_sum fun μ _ => (w μ).holomorphic
   · rw [Finset.sum_apply, Finset.sum_mul, Finset.sum_mul]
     refine norm_sum_le_of_le _ fun μ hμ => (hC μ T t).trans ?_
-    have n1 : ‖bound_of_combined_polynomial_families M (tau2 T)‖ ≤ ‖co M T‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i =>
+    have n1 : ‖thetaConstantAtLevel M (tau2 T)‖ ≤ ‖co M T‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i =>
       coord_none_eq_thetaNull b1 t i ▸ norm_le_pi_norm (co M T) _
     have x1 : 1 ≤ X := one_le_two.trans x
     have hNormBound35 : ‖traceCharacter μ (hSignSq T)‖ ≤ X ^ ∑ μ ∈ u.support, N μ := by
@@ -236,13 +236,13 @@ theorem zero_set_closed_of_homogeneous (b1 : hBOne) (hSpecial3 : ClosedZeroLocus
     gcongr
 
 theorem wt (H : FiniteCoords) (st : ModularAndThetaFormPowerComparison) (l : GradingRep g M 𝒯) {θ : CoordinateFamily (g + r) → PreservesUpper g r M → ℂ}
-    (h0 : ∀ T ∈ siegelBlockMatrices g r, ∀ x, θ T (none, x) = bound_of_combined_polynomial_families M (tau2 T) x) : ∃ e, 0 < e ∧ ∀ γ, FixesLowVectors γ →
-      (∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (θ T) (θ (act2 γ.1 T))) → ∀ T ∈ siegelBlockMatrices g r, ∀ s, θ (act2 γ.1 T) = s • θ T →
+    (h0 : ∀ T ∈ siegelBlockMatrices g r, ∀ x, θ T (none, x) = thetaConstantAtLevel M (tau2 T) x) : ∃ e, 0 < e ∧ ∀ γ, FixesLowVectors γ →
+      (∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (θ T) (θ (act2 γ.1 T))) → ∀ T ∈ siegelBlockMatrices g r, ∀ s, θ (act2 γ.1 T) = s • θ T →
         s ^ (2 * e) = (den γ.1 T).det ^ e := by
   obtain ⟨e, e0, -, h⟩ := st g M 𝒯 l
   refine ⟨e, e0, fun γ a p T t s hs => ?_⟩
   obtain ⟨γ₀, b, c, d⟩ := H.exists_scaled_trace_projection a
-  have k : ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, θ (act2 γ.1 T) = s • θ T → bound_of_combined_polynomial_families M (act2 γ₀.1 (tau2 T)) = s • bound_of_combined_polynomial_families M (tau2 T) :=
+  have k : ∀ T ∈ siegelBlockMatrices g r, ∀ s : ℂ, θ (act2 γ.1 T) = s • θ T → thetaConstantAtLevel M (act2 γ₀.1 (tau2 T)) = s • thetaConstantAtLevel M (tau2 T) :=
     fun T t s hs => funext fun x => by rw [← H.tau_arithmetic_action d t, ← h0 _ (H.arithmetic_action_mem a t), hs, Pi.smul_apply, h0 T t]; rfl
   have m : γ₀ ∈ diagonal_equalizer_stable g M := ((H.a2 g M 𝒯 l).1 γ₀).2 fun τ hτ => by
     obtain ⟨s, x, y⟩ := p _ (H.mem_hom_iff_intertwines hτ 0 isSymm_zero)

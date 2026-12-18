@@ -1,6 +1,8 @@
 /- Reading edition
 Shows box sums over flat cones are invariant under Unit reindexing and split along product
-indices, then uses this to relate stacked approximations of random modular families.
+indices, then uses this to relate stacked approximations of random modular families. Plain name
+`E2` is the equality of the two stacked values. It has no index pair, so it cannot be
+renamed.
 -/
 
 module
@@ -74,7 +76,7 @@ theorem approx_stack_unit_split {w : ZeroEstimates.Setup2} {m κ q' N₁ : ℕ} 
     TransferCertificate.nondegenerate_comp_balanced (TransferCertificate.uniform_fibers_equiv ((reindexEquiv _).prodCongr (reindexEquiv _))) _ hPairNondeg
   have hXPrimeNondeg : Uniform2 X' := (nondegenerate_pair_iff.mp hU').2.1
   have key := h2 A' X' hU'
-  have hForNondegB : ∀ B : SampleDomain → Fin κ → Unit × Fin (m + 1) → ZMod q', Uniform2 B →
+  have hStackYEq : ∀ B : SampleDomain → Fin κ → Unit × Fin (m + 1) → ZMod q', Uniform2 B →
       (StructuralData.stack fun _ : Fin κ => ξ).Y B =
         (TransferCertificate.comap2 (GradedFlag.splitByRowEquiv fun _ : (Unit × Fin κ) × Fin (m + 1) => q')
           (TransferCertificate.uniform_fibers_equiv (GradedFlag.splitByRowEquiv fun _ : (Unit × Fin κ) × Fin (m + 1) => q'))
@@ -118,7 +120,7 @@ theorem approx_stack_unit_split {w : ZeroEstimates.Setup2} {m κ q' N₁ : ℕ} 
           (StructuralData.smul s (StructuralData.stack ζ)).Y (fun o => X o j)) =
       c • partitionValue w.A.toEquivariantModel X' ⊞₂ s • coneSum Finset.univ (fun α : (Unit × Fin κ) × Fin (m + 1) => (ζ ((), α.2)).Y fun o => X' o α)
     rw [← hsplit, hStackBoxSum, hSmulStackBoxSum]
-  rw [hForNondegB A hA, hForNondegB (fun o j => liftAdd (A o j) (X o j)) hM, E2]
+  rw [hStackYEq A hA, hStackYEq (fun o j => liftAdd (A o j) (X o j)) hM, E2]
   exact key
 
 end ZetaTheory.Full2.ConeApproximationAssembly.StackedBoxSums

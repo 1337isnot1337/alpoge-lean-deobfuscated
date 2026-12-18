@@ -1,6 +1,8 @@
 /- Reading edition
 Uses linearity of logarithmic derivatives, reconstruction of tangent vectors, and a
 determinant identity to obtain a tangent complement from bounded spanning directions.
+Warning: `logDerivMinor` is a determinant value, not an existence
+statement. Its nonvanishing is what the proofs use.
 -/
 
 import P.Vojta.S.ScaledTangentGeneratorsAndPlaceBounds
@@ -99,9 +101,9 @@ theorem tangent_vecMul_eq_self {ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ} 
 theorem log_minor_eq_prod_inv_mul_det (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → F) (t : Fin s → F) (ϑ : F) (x : σ ⊕ Fin r → F)
     (A : Matrix (Fin s) (σ ⊕ Fin r) F)
     (hA : ∀ i l, 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single i 1)) l = A i l / x l) (I : Fin s → σ ⊕ Fin r) :
-    𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I = (∏ i, (x (I i))⁻¹) * (A.submatrix id I).det := by
+    𝒮.logDerivMinor c t ϑ I = (∏ i, (x (I i))⁻¹) * (A.submatrix id I).det := by
   rw [← Matrix.det_mul_row]
-  simp only [ScaledEmbedding.exists_eval_det_ne_zero_of_indep]
+  simp only [ScaledEmbedding.logDerivMinor]
   congr 1
   ext j i
   simp [hA, Matrix.submatrix, div_eq_inv_mul]
@@ -131,10 +133,10 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
     simp only [Matrix.vecMul, dotProduct, hAx, Finset.mul_sum]
     congr 1
     exact Finset.sum_congr rfl fun j _ => by ring
-  have hI₀ : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (Sum.inl ∘ e) ≠ 0 := by
+  have hI₀ : 𝒮.logDerivMinor c t ϑ (Sum.inl ∘ e) ≠ 0 := by
     rw [log_minor_eq_prod_inv_mul_det 𝒮 c t ϑ x A hA, he, Matrix.det_one, mul_one]
     exact Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hx _)
-  have hDetNe : ∀ I, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 → (A.submatrix id I).det ≠ 0 := fun I hI hd =>
+  have hDetNe : ∀ I, 𝒮.logDerivMinor c t ϑ I ≠ 0 → (A.submatrix id I).det ≠ 0 := fun I hI hd =>
     hI (by rw [log_minor_eq_prod_inv_mul_det 𝒮 c t ϑ x A hA, hd, mul_zero])
   have hZeroCols : ∀ b y (I : Fin s → σ ⊕ Fin r), (∀ j, ((Γ * V) b + y ᵥ* A) (I j) = 0) →
       ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) y) (I j) = 0 := fun b y I h j => by
@@ -154,9 +156,9 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
       add_mul, Finset.sum_mul]
     rw [add_comm]
     congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
-  · obtain ⟨I, -, hMaxImage2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
+  · obtain ⟨I, -, hMaxImage2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.logDerivMinor c t ϑ I))
       ⟨_, Finset.mem_univ (Sum.inl ∘ e)⟩
-    have hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 := by
+    have hI : 𝒮.logDerivMinor c t ϑ I ≠ 0 := by
       intro hz
       have h := hMaxImage2 _ (Finset.mem_univ (Sum.inl ∘ e))
       rw [hz, map_zero] at h
@@ -165,9 +167,9 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
     beta_reduce
     rw [h1, one_mul, hquot]
     exact ((hExtra b).2 I y hI (hZeroCols b y I hDZero10) l).1 w fun I' => hMaxImage2 I' (Finset.mem_univ _)
-  · obtain ⟨I, -, hMaxImage2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
+  · obtain ⟨I, -, hMaxImage2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.logDerivMinor c t ϑ I))
       ⟨_, Finset.mem_univ (Sum.inl ∘ e)⟩
-    have hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 := by
+    have hI : 𝒮.logDerivMinor c t ϑ I ≠ 0 := by
       intro hz
       have h := hMaxImage2 _ (Finset.mem_univ (Sum.inl ∘ e))
       rw [hz, map_zero] at h

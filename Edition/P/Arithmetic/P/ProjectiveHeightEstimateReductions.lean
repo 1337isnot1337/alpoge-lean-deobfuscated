@@ -1,7 +1,7 @@
 /- Reading edition
-Defines successive reductions from prime selection through Witt vanishing and period
-independence to height algebraicity, then combines them to obtain a Laurent frame height
-relation.
+Pass from prime selection through uniform Witt vanishing to weighted
+and unweighted small homogeneous relations. Use the degree-one and
+general period transfer bounds to obtain a bounded relation on t.
 -/
 
 import P.Vojta.P.ProjectiveLevelBoundAssembly
@@ -69,9 +69,9 @@ def LaurentFrameAuxiliaryBound : Prop := ∀ (γ Φ η ψ ζ : Type) [Fintype γ
     (v : Φ → F) (u : η → Fˣ) (f₀ : InfinitePlace F → ψ) (f₁ : FinitePlace F → ψ),
     (Q + 2) ^ G g * logDegreeDiscScale (G g) F ≤ J → (∀ j, (Q + 2) ^ G g * ht (c j) ≤ J) → VanishesOnIdeal I c →
     Lifts3.IsPoint2 𝓜 c t ϑ v → (∀ f, ht (v f) ≤ g * J) → (∀ j, ht (u j : F) ≤ g * J) →
-    (∀ (w : InfinitePlace F) i, w (𝒞.int_matrix_ext_of_mod_mul_vec v u (f₀ w) i) ≤ 1) →
-    (∀ (w : FinitePlace F) i, w (𝒞.int_matrix_ext_of_mod_mul_vec v u (f₁ w) i) ≤ 1) →
-    finrank ℚ F * J ≤ g * negLogPlaceSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ → HasBoundedRelation (G g) (J / (Q + 1)) t
+    (∀ (w : InfinitePlace F) i, w (𝒞.evalLaurentEntry v u (f₀ w) i) ≤ 1) →
+    (∀ (w : FinitePlace F) i, w (𝒞.evalLaurentEntry v u (f₁ w) i) ≤ 1) →
+    finrank ℚ F * J ≤ g * negLogPlaceSum (𝒞.evalBeta v u) f₀ f₁ → HasBoundedRelation (G g) (J / (Q + 1)) t
 
 def explicitPrimeSelectionBound : Prop := ∀ n b : ℕ, 0 < n → n ≤ b →
   ExplicitAbc.projectiveBoundHolds (fun F _ _ ι κ _ _ => nonzeroWittVanishing F ι κ) (ExplicitAbc.projectiveExponent n) n b (ExplicitAbc.nonzeroVanishingCoefficient n b)
@@ -95,7 +95,7 @@ structure LaurentFrameAuxiliaryInputs : Prop where
   hAuxTower : explicitToPrimeSelectionBound
   field : PolynomialGrowthBound
   wide : UniformAuxiliaryVanishingReduction
-  slope_one_ingredients : WeightedHomogeneousRelationReduction
+  homogeneousRelationReduction : WeightedHomogeneousRelationReduction
   hChainStep2 : DenominatorProductBound
   hHeightOne3 : DegreeOnePeriodReduction
   cover : PeriodDegreeReduction
@@ -114,7 +114,7 @@ theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs
   have hLevelAddBound : ∀ b Q, importedProjectiveLevelBound a 2 (b + Q) ≤ (Q + 2) ^ importedProjectiveLevelBound a 2 b := fun b Q => by
     have := card_weightLevel_sqrt_growth a (9 ^ 2 - 1) b Q
     rwa [Nat.sub_add_cancel (by norm_num)] at this
-  have st := s.slope_one_ingredients transferCost cancel a _ _ (up 2) hLevelAddBound
+  have st := s.homogeneousRelationReduction transferCost cancel a _ _ (up 2) hLevelAddBound
     (s.wide transferCost a _ _ (up 1) (leaf (s.hAuxTower hAuxTower) 0)) (leaf s.field.2.1 1) (leaf s.field.1 1) (leaf specializationHeight 1)
   have hDenomProp := s.hHeightOne3 transferCost denominator a _ _ (up 4) (s.hChainStep2 transferCost a _ _ (up 3) (leaf wittMembership 2) (leaf specializationHeight 2) st)
     (leaf s.field.2.2 3) (leaf jacobianMatrix 3) (leaf input 3) (leaf specializationHeight 3) (leaf height 3)

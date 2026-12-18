@@ -74,19 +74,19 @@ private theorem integral_mul_pow_and_embedding_bound {E : Type} [Field E] {B : �
 theorem scaled_embedding_monic_relation : ClearedCoordinateIntegralEquation := by
   intro F γ σ E _ _ _ _ _ _ _ _ _ s r n N 𝒮 ρ c B y z q t₀ hT0 D hW hN hz hq hD hy t ϑ hreg b I u hI hu l
   set baseEmbed := algebraMap F E
-  set m := 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ with hm
+  set m := 𝒮.logDerivMinor c t ϑ with hm
   set d : E := baseEmbed (D : F)
   have hPredMapped : 𝒮.Regular2 (algebraMap E E ∘ (baseEmbed ∘ c)) (baseEmbed ∘ t) (baseEmbed ϑ) :=
     ScaledEmbeddingDifferentials.regular_map2 𝒮 baseEmbed hreg
-  have hIE : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap E E ∘ (baseEmbed ∘ c)) (baseEmbed ∘ t) (baseEmbed ϑ) I ≠ 0 := by
-    change 𝒮.exists_eval_det_ne_zero_of_indep (baseEmbed ∘ c) (baseEmbed ∘ t) (baseEmbed ϑ) I ≠ 0
+  have hIE : 𝒮.logDerivMinor (algebraMap E E ∘ (baseEmbed ∘ c)) (baseEmbed ∘ t) (baseEmbed ϑ) I ≠ 0 := by
+    change 𝒮.logDerivMinor (baseEmbed ∘ c) (baseEmbed ∘ t) (baseEmbed ϑ) I ≠ 0
     rw [ScaledEmbeddingDifferentials.minor_map2]
     exact (map_ne_zero baseEmbed).2 hI
   have heq := (hW.2.2.2 E (baseEmbed ∘ t) (baseEmbed ϑ) hPredMapped b).2 I u hIE hu l
-  have hRatioEq : (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap E E ∘ (baseEmbed ∘ c)) (baseEmbed ∘ t) (baseEmbed ϑ) I' /
-      𝒮.exists_eval_det_ne_zero_of_indep (algebraMap E E ∘ (baseEmbed ∘ c)) (baseEmbed ∘ t) (baseEmbed ϑ) I) = baseEmbed ∘ fun I' => m I' / m I := by
+  have hRatioEq : (fun I' => 𝒮.logDerivMinor (algebraMap E E ∘ (baseEmbed ∘ c)) (baseEmbed ∘ t) (baseEmbed ϑ) I' /
+      𝒮.logDerivMinor (algebraMap E E ∘ (baseEmbed ∘ c)) (baseEmbed ∘ t) (baseEmbed ϑ) I) = baseEmbed ∘ fun I' => m I' / m I := by
     funext I'
-    change 𝒮.exists_eval_det_ne_zero_of_indep (baseEmbed ∘ c) (baseEmbed ∘ t) (baseEmbed ϑ) I' / 𝒮.exists_eval_det_ne_zero_of_indep (baseEmbed ∘ c) (baseEmbed ∘ t) (baseEmbed ϑ) I = _
+    change 𝒮.logDerivMinor (baseEmbed ∘ c) (baseEmbed ∘ t) (baseEmbed ϑ) I' / 𝒮.logDerivMinor (baseEmbed ∘ c) (baseEmbed ∘ t) (baseEmbed ϑ) I = _
     simp only [ScaledEmbeddingDifferentials.minor_map2, Function.comp_apply, map_div₀, hm]
   set v := 𝒮.logDeriv4 (baseEmbed ∘ c) (baseEmbed ∘ t) (baseEmbed ϑ) (Sum.elim (z b) u) l
   have heq' : v ^ n + ∑ k : Fin n, aeval (baseEmbed ∘ fun I' => m I' / m I) (q b I l k) * v ^ (k : ℕ) = 0 := by

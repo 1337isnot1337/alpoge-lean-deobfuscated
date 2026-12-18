@@ -22,15 +22,15 @@ def ExpansionDataFromGrowth : Prop := forAllLargePrimesEnv (degree18 := (PureShi
 def ExpansionTermSymmetries : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 14)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {_ _ p _} e c => ∀ (P : CoordinateFamily e) b γ, ExpansionTermIndex P b γ → slashAction2 P γ ∧
   (∀ η j, HasLocalProductExpansion P η j → (∀ η' j', HasLocalProductExpansion P η' j' → HasLocalProductExpansion P (η * η') (j * j') ∧ (η = η' ↔ j = j')) ∧ (η * γ = γ * η →
     j ∈ FiniteGrowthAlgebra.G e.H ⊤ e.W.toSubring ∧ j.map e.σ = j ∧ j * b = b * j ∧ ∃ m, 0 < m ∧ m ≤ p ^ c ∧ weightAt P γ (η ^ m) (j ^ m))) ∧
-  ∀ η ∈ e.hImageMem4, IntegralChangeOfBasis P (P.height_properties_of_number_field_eq η) → ∃ j, HasLocalProductExpansion P η j
+  ∀ η ∈ e.hImageMem4, IntegralChangeOfBasis P (P.rightMulA η) → ∃ j, HasLocalProductExpansion P η j
 def ExpansionCoordinatesSeparable : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 15)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => ∀ (P : CoordinateFamily e) b γ, ExpansionTermIndex P b γ → ∀ q, tripleNormLimit (γ.map (· q))
 def ExpansionBaseSeparable : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 36)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => ∀ (P : CoordinateFamily e) b γ, ExpansionTermIndex P b γ → tripleNormLimit b ∧ ∀ η j, weightAt P γ η j → tripleNormLimit j
 def ThetaBoundForTorusVectors : Prop := ∀ D : Datum2, PureShimuraBounds2.Y.ExponentVector (PureShimuraBounds2.Y.Condition D) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun (c : ℕ) => ∀ y ∈ D.X, ∀ (t : Vec2 D.n ℤ) (B : ℕ), (∀ i, |t i| ≤ B) → ad D.L ℝ y *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0 →
   ∃ θ, ∃ N ≤ (B + 2) ^ c, thetaChar D t θ N
 def AuxiliaryPrimeCommutingElements : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 16)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D C p _} e c => ∀ (q : {q : Nat.Primes // q.1 ≠ p}) (P : CoordinateFamily e) b γ u, 2 < q.1.1 → ExpansionTermIndex P b γ →
   C.GaloisCompatibleData e.v.σ P.y P.y u → HasTaggedMatrixLimit u γ → SourceHypotheses.Condition D q.1.1 P.y → sameValueAt q.1.1 (u q.1.1) 1 →
-  (∃ η ∈ e.hImageMem4, IntegralChangeOfBasis P (P.height_properties_of_number_field_eq η) ∧ η * γ = γ * η ∧ fixedVectorsCommuteAt D q η) ∧ ∀ t θ N, Nat.Coprime N p → thetaChar D t θ N →
-    ad D.L ℝ P.y *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0 → SourceHypotheses.weightedSimplex q.1.1 u t → ∃ η ∈ e.hImageMem4, IntegralChangeOfBasis P (P.height_properties_of_number_field_eq η) ∧ η * γ = γ * η ∧ fixedVectorsCommuteAt D q η ∧
+  (∃ η ∈ e.hImageMem4, IntegralChangeOfBasis P (P.rightMulA η) ∧ η * γ = γ * η ∧ fixedVectorsCommuteAt D q η) ∧ ∀ t θ N, Nat.Coprime N p → thetaChar D t θ N →
+    ad D.L ℝ P.y *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0 → SourceHypotheses.weightedSimplex q.1.1 u t → ∃ η ∈ e.hImageMem4, IntegralChangeOfBasis P (P.rightMulA η) ∧ η * γ = γ * η ∧ fixedVectorsCommuteAt D q η ∧
       η *ᵥ alpha_coroot p (matrixCentralizer t) = alpha_coroot p (matrixCentralizer t) ∧ scaledPowersIntegral ((q.1.1 * N) ^ (q.1.1 * N * p) ^ c) η ∧ ∃ j, hasDenominatorBound ((q.1.1 * N) ^ j) η
 def SimultaneousDiagonalisationExists : Prop := forAllLargePrimesLoc (degree18 := (PureShimuraBounds2.Y.affineLineGrading 5)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => ∀ (b : SquareMatrix e.s.N e.K) (s : Finset (SquareMatrix e.s.N e.K)), b ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ → tripleNormLimit b → b.map e.σ = b →
   (∀ j ∈ s, j ∈ FiniteGrowthAlgebra.G e.H ⊤ e.W.toSubring ∧ tripleNormLimit j ∧ j.map e.σ = j ∧ j * b = b * j ∧ (∀ j' ∈ s, j * j' = j' * j) ∧
@@ -38,9 +38,9 @@ def SimultaneousDiagonalisationExists : Prop := forAllLargePrimesLoc (degree18 :
 def SlotIndexFromFrameBound : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 14)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {_ _ p _} e c => ∀ c₀ Y, TransitionSystem e c₀ Y → ∀ Λ P b γ ϱ (B : ℕ), ExpansionTermIndex P b γ → e.modularRelationBound Λ e.μ b 1 → e.DiagonalTorsion Λ ϱ →
   e.isFixedTorusConjugate ϱ b → (∀ i j, e.v.ν (ϱ i j) ≤ p ^ B) → ∃ f h₁ Q Z Δ, FrobeniusStepData Y c Λ P b γ ϱ (c * (B + 1)) f h₁ Q Z Δ
 def RationalTorusFromCommuting : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 11)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ (Z : CoordinateFamily e) c x h η j q, FieldInequalityAt Z c x h → Lie.isAutomorphismMatrix e.H.L h → η ∈ e.hImageMem4 →
-  j ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ → Eq (Z.height_properties_of_number_field_eq η) (Z.survives j) →
+  j ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤ → Eq (Z.rightMulA η) (Z.survives j) →
   fixedVectorsCommuteAt D q η → ∃ 𝔱 δ d, isAdmissibleTorusPoint D 𝔱 Z.y ∧ isFixedTorusConjugate D 𝔱 δ ∧ Nat.Coprime d p ∧ normProduct.IsBoundedIsogeny D D d δ ∧ auxWidth p δ * Z.a = Z.a * η ∧
-    e.C j * Z.E = Z.E * normProduct.criterion_of_coordinate_denominators δ ∧ (∀ a, δ *ᵥ a = a → a ∈ 𝔱) ∧ D.n ≤ ((η - 1).map (· q)).rank + Module.finrank ℚ 𝔱 ∧
+    e.C j * Z.E = Z.E * normProduct.ratMatrixToComplex δ ∧ (∀ a, δ *ᵥ a = a → a ∈ 𝔱) ∧ D.n ≤ ((η - 1).map (· q)).rank + Module.finrank ℚ 𝔱 ∧
     (∀ g ∈ e.hImageMem4, g * η = η * g → ∀ a ∈ 𝔱, (Z.a * g) *ᵥ Z.a⁻¹ *ᵥ alpha_coroot p a = alpha_coroot p a) ∧
     ∀ ϱ, e.DiagonalTorsion ⊤ ϱ → e.isFixedTorusConjugate ϱ j → (∀ i, e.H.wt i ≠ 0 → (ϱ⁻¹ * e.C j * ϱ) i i ≠ 1) ∧
       ∀ j' ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤, j'.map e.σ = j' → j' * j = j * j' → e.isFixedTorusConjugate ϱ j'
@@ -61,7 +61,7 @@ def PolynomialHeightBound3 (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D
 def ArithmeticForwardStepsExist : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 19)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D C p _} e c => ∀ c₀ c₁ Y U t Λ P b γ ϱ N f h₁ Q Z Δ a, 0 < c₀ → 0 < c₁ → TransitionSystem e c₀ Y →
   GeneralPosition2 D U t P.y → genericFiberImageIsWeightSpace U t Λ P →
   ExpansionTermIndex P b γ → (∃ k ∈ FiniteGrowthAlgebra.G e.H Λ e.W.toSubring, b = k * e.H.scale2 e.μ e.ϖ) → FrobeniusStepData Y c₁ Λ P b γ ϱ N f h₁ Q Z Δ → HeightBounded C e.v (2 * N) a →
-  ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U P.y, ∃ (w : ℕ → IntGL D.n) (w' : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (E : hFLe3 e), w' ∈ levelCongruenceSet D p 3 ∧ HasTaggedMatrixLimit (fun M => (w M).1) w' ∧
+  ∃ x ∈ D.subspaceSlice U P.y, ∃ (w : ℕ → IntGL D.n) (w' : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (E : EnvironmentMatrix e), w' ∈ levelCongruenceSet D p 3 ∧ HasTaggedMatrixLimit (fun M => (w M).1) w' ∧
     SingleStepContraction (p ^ (2 * N)) ⟨x, w'⁻¹, E⟩ Z ∧ ∀ M, logT p M → (w M ∈ D.level2 3 ∧ (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧
       ∀ E', (c₀ * c₁ * (a + 1) * p ^ (N + 1)) ^ c ≤ E' →
         Transfer4.ForwardStep C e.v E' M P.y (act2 (w M) x) ∧ Transfer4.ForwardStep C e.v E' M (act2 (w M) x) P.y

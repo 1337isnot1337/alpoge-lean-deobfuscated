@@ -1,7 +1,7 @@
 /- Reading edition
-Proves membership of polynomial evaluations in intermediate fields, relates bivariate
-evaluation over empty-sum variables to univariate polynomial evaluation, and derives an
-effective monic relation statement from auxiliary size hypotheses.
+Dropping the empty summand from the coefficient variables commutes with
+evaluation. The proof uses this identity and closure of intermediate fields
+under polynomial evaluation to establish the effective monic relation.
 -/
 
 module
@@ -108,7 +108,7 @@ theorem effective_monic_relation : EffectiveMonicRelation := by
     · change Fintype.card (Fin n) + Fintype.card Empty + Fintype.card (Fin s) + n ≤ 3 * g + 1
       simp only [Fintype.card_fin, Fintype.card_empty]
       omega
-  obtain ⟨ϑ, W, hComparisonStep, hFrame, hWAux, hRoot, hDerivative, -, hrep⟩ := hmonic (3 * g + 1) X _ _ _ z c w hFieldData
+  obtain ⟨ϑ, W, hThetaSize, hFrame, hWAux, hRoot, hDerivative, -, hrep⟩ := hmonic (3 * g + 1) X _ _ _ z c w hFieldData
   have hbound : G (3 * g + 1) ≤ G' g := by
     have h1 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h2 : 3 * g + 1 ≤ (g + 2) ^ 2 := by nlinarith
@@ -136,7 +136,7 @@ theorem effective_monic_relation : EffectiveMonicRelation := by
     exact div_mem (hEvalMem p) (EffectiveMonicRelation.eval₂_mem L _ hcz q)
   refine ⟨ϑ, W.map (rename (R := ℤ) (Equiv.emptySum Empty (Fin n))).toRingHom,
     ⟨hWAux.map _, ?_, ?_, htop⟩, ⟨?_, fun k => ?_⟩,
-    EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 hbound hComparisonStep⟩
+    EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 hbound hThetaSize⟩
   · rw [EffectiveMonicRelation.eval_map_emptySum_eq c]
     exact hRoot
   · rw [Polynomial.derivative_map, EffectiveMonicRelation.eval_map_emptySum_eq c]

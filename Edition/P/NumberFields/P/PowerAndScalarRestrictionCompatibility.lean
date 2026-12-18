@@ -73,6 +73,6 @@ end RestrictionOfScalars
 theorem map_nonzero_scalar_eq {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type} [Fintype ι] [DecidableEq ι] {a : K}
     (ha : a ≠ 0) (S : M.Sub ι) : S.map (a • (1 : Matrix ι ι K)) = S := by
   apply Subtype.ext
-  rw [SubmoduleModel.Sub.val_map, arithmeticAction_smul, arithmeticAction_one, Submodule.map_smul _ _ _ ha, Submodule.map_id]
+  rw [SubmoduleModel.Sub.val_map, matrixAction_smul, matrixAction_one, Submodule.map_smul _ _ _ ha, Submodule.map_id]
 
 end ArithmeticCore.NumberFields

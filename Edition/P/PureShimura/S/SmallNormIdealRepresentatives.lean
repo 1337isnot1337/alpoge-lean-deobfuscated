@@ -7,7 +7,7 @@ import P.PureShimura.P.PadicEmbeddingsAndNormBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -196,4 +196,4 @@ theorem weightLevelSet : SchemeClassFromZeroBound := fun d => ⟨_, fun F _ q �
   · simp only [map_pow]
   · simp only [map_pow, (le l i y).antisymm (not_lt.1 y2), one_pow, pow_zero, mul_one]⟩
 
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

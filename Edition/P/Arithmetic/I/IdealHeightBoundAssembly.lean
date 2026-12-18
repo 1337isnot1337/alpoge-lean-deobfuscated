@@ -26,7 +26,7 @@ structure IdealHeightPrerequisites : Prop where
   inputBound : IdealAtlasToHeightTransfer
   input_bound_double_exp : RemoveAuxiliaryIdeal
 
-theorem two_jump_valuation_witness (k : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.AuxiliaryParameterEstimates) (p : IdealHeightPrerequisites) {G : ℕ → ℕ} (h₀ : Good G)
+theorem two_jump_valuation_witness (k : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.DerivationHeightSteps) (p : IdealHeightPrerequisites) {G : ℕ → ℕ} (h₀ : Good G)
     (additionLawsExistIff : HoldsAbove G Size2.BoxEstimates) : HoldsAbove (jump2 (jump2 G))^[99 ^ 1] BoundedValuationJacobianWitness := by
   replace additionLawsExistIff : HoldsAbove G^[99 ^ 0] Size2.BoxEstimates := additionLawsExistIff
   have h₁ := h₀.jump2
@@ -34,13 +34,13 @@ theorem two_jump_valuation_witness (k : EffectiveDerivationBounds.CountingPrereq
   have hPole := l.pole (l.finite k.pole l.place)
   have ce := h₀.holds_above_succ_of_lift 0 fun _ h => k.alg_of_size_finite_card_le2 _ _ h
   have hCentre := h₀.holds_above_succ_of_lift 0 fun _ h => k.root _ _ h (additionLawsExistIff.at h₀ 0)
-  have m768693 := h₀.holds_above_succ_of_lift 0 fun _ h => k.minpoly _ _ h (additionLawsExistIff.at h₀ 0)
+  have hMinpoly := h₀.holds_above_succ_of_lift 0 fun _ h => k.minpoly _ _ h (additionLawsExistIff.at h₀ 0)
   have fa := h₀.holds_above_succ_of_lift 1 fun _ h => k.factor _ _ h (additionLawsExistIff.at h₀ 1) (hCentre.at h₀ 1)
-  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.logDeriv6 hPole _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
+  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.logDeriv6 hPole _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (hMinpoly.at h₀ 1)
   have hSimple := h₀.holds_above_succ_of_lift 2 fun _ h => l.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
   have hModel := h₁.holds_above_jump_of_iterated_lift fun _ h => l.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((hSimple.next h₀).at h₁ 0)
   have hTransfer := h₁.holds_above_jump_of_iterated_lift fun _ h => k.logDeriv6 _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((hCentre.next h₀).at h₁ 0)
-    ((m768693.next h₀).at h₁ 0)
+    ((hMinpoly.next h₀).at h₁ 0)
   exact h₂.holds_above_succ_of_lift 0 fun _ h => p.hInitialCondition3 k.dual k.ext (p.auxEstimate k.pole l.place p.comap) _ _ h
     (((additionLawsExistIff.next h₀).next h₁).at h₂ 0) (((ce.next h₀).next h₁).at h₂ 0) (hTransfer.at h₂ 0) (hModel.at h₂ 0)
 
@@ -66,7 +66,7 @@ theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : Preliminaries) (p
   refine ⟨top.2 (hFirstHolds.at h₁ 3), fun hTop => top.1 ?_⟩
   exact (h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).1 (hTop.at h₁ 1)).at h₁ 3
 
-theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (k' : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.AuxiliaryParameterEstimates) (s : Preliminaries) (p : IdealHeightPrerequisites) (w : WeakExplicitBoundStatement)
+theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (k' : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.DerivationHeightSteps) (s : Preliminaries) (p : IdealHeightPrerequisites) (w : WeakExplicitBoundStatement)
     (e : StrongExplicitBoundStatement) : ExplicitInequalities2 := by
   have three : ∀ (f : (ℕ → ℕ) → ℕ → ℕ) G, f^[3] G = f (f (f G)) := fun _ _ => rfl
   have up : ∀ {G P}, Good G → HoldsAbove G P → HoldsAbove (jump2 (jump2 G))^[99 ^ 0] P := fun h₀ h _ h' =>

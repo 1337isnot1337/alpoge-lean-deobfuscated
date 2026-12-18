@@ -73,7 +73,7 @@ theorem exists_specialization_of (symplecticMap : SpecializationCompatibility) {
   ⟨(g.all _).2 fun a => (f ⟨_, m _⟩ (is_algebraic_map_of_is_algebraic_int (x.comp g.o) a.isIntegral.isAlgebraic)).trans ((g.all x).1 ⟨y, E, o⟩ a),
     fun y' _ o' => symplecticMap D C p V t y y' g.i (fun j => ⟨_, m (g.f j)⟩) f q (chart_point_properties o).1 (chart_point_properties o').1 fun j =>
       ⟨((g.fr _ _ _ o).2.2.1 j).symm, ((g.fr _ _ _ o').2.2.1 j).symm⟩⟩
-variable {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : ShiftedBaseIndex D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)}
+variable {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : RationalSubspace D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)}
 theorem HasBoundedFrameCover.arithmetic_action_preserves_curve (A : HasBoundedFrameCover 𝒢 𝔱 𝒜) (scale2 : ValuationCompatible u w) (levelSubgroupEtaleReduction_holds : LatticeModel.LevelSubgroupEtaleReduction) (main_of_countable_algebraicClosure : universeConstructionInputs) (etale_reduction_holds : etaleLiftingProperty) (rep : boundedFrameRescaling) (symplecticMap : SpecializationCompatibility) (hS : MainAssembly2 S)
     (i : ∀ γ ∈ D.level2 3, Support2 Q (normProduct.queryKey γ.1)) {α : ℤ_[p]} (X : KernelTestBounds C S Q (u.j α)) {b} (hb : b ∈ 𝒜) {i₀ f₀} (c₀ : normProduct.ThetaRatioCoordinates b i₀ f₀)
     {e O} (ar : LocalModelGrowth u e O) {V : ValuationSubring ℂ} (l : O ≤ V.toSubring) {t : V.toSubring →+* ℂ} (finiteType_of_etale : fixesAlgebraics t)
@@ -83,7 +83,7 @@ theorem HasBoundedFrameCover.arithmetic_action_preserves_curve (A : HasBoundedFr
       IsInvariantValue C S Q u' (fun l => x (f₀ l)) q' → q' = u'.j q) {y θ} (hRepr8 : normProduct.inSomeLocalChart w C y) (v : Val C S u y θ) : aeval θ Q = u.j q := by
   obtain ⟨a, ha, g, -, j, x, E, hReindex9, o⟩ := A.hGlb y hRepr8
   have hXMemW : ∀ r, (x r : ℂ) ∈ u.W := fun r => (u.hW _).2 ⟨(X.horizontalPoints u _).1 fun σ h => congrArg Subtype.val (DFunLike.congr_fun
-    (A.perm_apply_eq_of_fixes_torsion ha hReindex9.projective_chart_result_of_embedding o (σ.restrict w.V w.V fun z => by rw [scale2, scale2, h.1]).toRingHom (fun z => (AdicBranch.A.lowerTail scale2).2 (by
+    (A.perm_apply_eq_of_fixes_torsion ha hReindex9.projective_chart_result_of_embedding o (σ.restrict w.V w.V fun z => by rw [scale2, scale2, h.1]).toRingHom (fun z => (AdicBranch.A.valuation_lt_one_iff scale2).2 (by
       obtain ⟨c, m, n⟩ := u.exists_poly_derivation_extends.2 z ((scale2 _).1 z.2)
       have := u.v.add7 (z - c) (-σ (z - c))
       rw [AbsoluteValue.map_neg, h.1, max_self, map_sub, h.2.1 c m, neg_sub, sub_add_sub_cancel] at this
@@ -105,7 +105,7 @@ theorem HasBoundedFrameCover.arithmetic_action_preserves_curve (A : HasBoundedFr
       Subtype.val_injective).1 ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).2 X.al)))).trans (by rw [PowerSeries.constantCoeff_C]; rfl)
   obtain ⟨ρ, hRhoRep, hRhoSpec⟩ := (rep D C p).2.2 𝔽 y₁ ⟨(chart_point_properties o₁).1, X.algRoot _ (hEConst ▸ hEMemField _), fun k k' => by
     have := (wittFamily_of_on o₁).isBetweenAt_of_affine k' k
-    rw [mem_roots_map_of_eval_eq_zero] at this
+    rw [thetaRatio] at this
     rw [this]; exact div_mem (hEMemField _) (hEMemField _)⟩
   rw [sF] at hRhoSpec
   replace hRhoRep : ∀ σ ∈ fixingAutomorphisms e, CombinedMaskIndex C σ y₁ y₁ (ρ σ) := fun σ h => hRhoRep σ (sF.ge h)

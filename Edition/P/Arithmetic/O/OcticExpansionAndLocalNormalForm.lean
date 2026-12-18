@@ -58,28 +58,28 @@ theorem CharTwoValuedField.valuation_mul_perturbed_t_eq_one {κ : Type} [Field �
   rw [map_mul]; exact mul_le_one' (G.const d m hm) h1
 
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
-theorem NormalForm2.one2 {C : CurveData K t} {μ φ a δ n : nuUnitBall K t} (N : NormalForm2 C μ φ a δ) (hφ : o153732 φ < 1) (ha : ¬ o153732 a < 1) (hn : IsConstant n)
-    (hσ : o153732 (μ * a - n * (1 + T)) < 1) (h : n = 0 ∧ o153732 μ < 1 ∨ o153732 n = 1 ∧ o153732 (1 + n) = 1) : o153732 μ < 1 ∧ ∃ v c g s, IsConstant v ∧
-      IsConstant c ∧ IsConstant g ∧ o153732 v = 1 ∧ a = (v - φ * (c + g)) * T + (v - φ * g) + φ * s ∧ o153732 (s ^ 2 - v * T) < 1 := by
+local notation "T" => tInUnitBall K t
+theorem NormalForm2.one2 {C : CurveData K t} {μ φ a δ n : nuUnitBall K t} (N : NormalForm2 C μ φ a δ) (hφ : unitBallNu φ < 1) (ha : ¬ unitBallNu a < 1) (hn : IsConstant n)
+    (hσ : unitBallNu (μ * a - n * (1 + T)) < 1) (h : n = 0 ∧ unitBallNu μ < 1 ∨ unitBallNu n = 1 ∧ unitBallNu (1 + n) = 1) : unitBallNu μ < 1 ∧ ∃ v c g s, IsConstant v ∧
+      IsConstant c ∧ IsConstant g ∧ unitBallNu v = 1 ∧ a = (v - φ * (c + g)) * T + (v - φ * g) + φ * s ∧ unitBallNu (s ^ 2 - v * T) < 1 := by
   have ga := N.ga
   have gp := C.gp
   have hNormSpec4 := N.hNormSpec4
   obtain ⟨v, hvSpec, -, ho⟩ := C.exists_single_reduction_coeff (f := 1 + T) (by gg) (fun R v => by
     rw [map_add, map_one]; exact CharTwoValuedField.one_add_t_ne_zero (R.rootAvoids v)) ga
   obtain ⟨e, f, s, ce, cf, hSBound14, hResidualFactor, rfl, hf⟩ : ∃ e f s, IsConstant e ∧ IsConstant f ∧ HasLevel 1 s ∧ a - v * (1 + T) = e * s ∧ φ = e * f ∧
-      (f = 1 ∨ o153732 f < 1 ∧ ¬ o153732 s < 1) := by
-    rcases le_or_gt (o153732 (a - v * (1 + T))) (o153732 φ) with b | b
+      (f = 1 ∨ unitBallNu f < 1 ∧ ¬ unitBallNu s < 1) := by
+    rcases le_or_gt (unitBallNu (a - v * (1 + T))) (unitBallNu φ) with b | b
     · obtain ⟨s, hScaledIdentity2, -, hSBound14⟩ := N.smulCancels.exists_factor_of_le b
       exact ⟨φ, 1, s, N.smulCancels, IsConstant.one2, hSBound14 1 (by gg), hScaledIdentity2, (mul_one _).symm, Or.inl rfl⟩
     · obtain ⟨e, ce, he⟩ := exists_constant_same_size (a - v * (1 + T))
       obtain ⟨s, hScaledIdentity2, -, hSBound14⟩ := ce.exists_factor_of_le he.ge
       obtain ⟨f, hefZero, cf, -⟩ := ce.exists_factor_of_le (b.le.trans he.ge)
-      exact ⟨e, f, s, ce, cf N.smulCancels, hSBound14 1 (by gg), hScaledIdentity2, hefZero, Or.inr ⟨ce.hSteps (((congrArg o153732 hefZero.symm).trans_lt b).trans_eq he.symm),
-        fun z => (ce.val_mul_lt_of_lt_one (ne_zero_of_size_pos (((val_nonneg2 _).trans_lt b).trans_eq he.symm)) z).ne ((congrArg o153732 hScaledIdentity2.symm).trans he.symm)⟩⟩
+      exact ⟨e, f, s, ce, cf N.smulCancels, hSBound14 1 (by gg), hScaledIdentity2, hefZero, Or.inr ⟨ce.hSteps (((congrArg unitBallNu hefZero.symm).trans_lt b).trans_eq he.symm),
+        fun z => (ce.val_mul_lt_of_lt_one (ne_zero_of_size_pos (((val_nonneg2 _).trans_lt b).trans_eq he.symm)) z).ne ((congrArg unitBallNu hScaledIdentity2.symm).trans he.symm)⟩⟩
   have e0 : e ≠ 0 := left_ne_zero_of_mul N.phi_ne_zero
-  have hMultipleSizeLt : ∀ (k : ℕ) (x w : nuUnitBall K t), x = e ^ k * (e * f * w) → o153732 x < o153732 (e ^ k) := fun k x w hx =>
-    (congrArg o153732 hx).trans_lt ((ce.pow k).val_mul_lt_of_lt_one (pow_ne_zero k e0) ((size_mul_le_left _ _).trans_lt hφ))
+  have hMultipleSizeLt : ∀ (k : ℕ) (x w : nuUnitBall K t), x = e ^ k * (e * f * w) → unitBallNu x < unitBallNu (e ^ k) := fun k x w hx =>
+    (congrArg unitBallNu hx).trans_lt ((ce.pow k).val_mul_lt_of_lt_one (pow_ne_zero k e0) ((size_mul_le_left _ _).trans_lt hφ))
   obtain ⟨c, cc, rfl⟩ := hvSpec.root4 two_pos
   obtain rfl : a = c ^ 2 * (1 + T) + e * s := by linear_combination hResidualFactor
   obtain ⟨w, hw⟩ := octic_fourth_power_expansion μ e f (c ^ 2) s T N.two
@@ -102,7 +102,7 @@ theorem NormalForm2.one2 {C : CurveData K t} {μ φ a δ n : nuUnitBall K t} (N 
     have := R.z hσ v
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
     exact sub_eq_zero.1 this
-  have f670928 : ∀ v, R.ρ v C.p = (R.T v + R.ρ v n * (1 + R.T v)) * (1 + R.ρ v n * (1 + R.T v)) := fun v => by
+  have hRhoPFactor : ∀ v, R.ρ v C.p = (R.T v + R.ρ v n * (1 + R.T v)) * (1 + R.ρ v n * (1 + R.T v)) := fun v => by
     have := R.z C.speed v
     rw [N.hx, N.hz] at this
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
@@ -116,9 +116,9 @@ theorem NormalForm2.one2 {C : CurveData K t} {μ φ a δ n : nuUnitBall K t} (N 
       exact sub_eq_zero.1 (pow_eq_zero_iff four_ne_zero |>.1 this)) (by
       have := e1 v
       simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
-      rwa [hScaledIdentity2 v, f670928 v] at this) (by
+      rwa [hScaledIdentity2 v, hRhoPFactor v] at this) (by
       have := e2 R v
-      rw [map_mul, map_add, map_mul, map_pow, map_pow, f670928 v] at this
+      rw [map_mul, map_add, map_mul, map_pow, map_pow, hRhoPFactor v] at this
       exact this)
   have key : ∀ j, IsConstant j → (∀ v, k v = R.ρ v j) → ∃ g, IsConstant g ∧ ∀ v, k' v = R.ρ v g ^ 4 := fun j hjSpec hj => by
     have hs' : R.Good 1 fun v => R.ρ v s := hs
@@ -137,7 +137,7 @@ theorem NormalForm2.one2 {C : CurveData K t} {μ φ a δ n : nuUnitBall K t} (N 
     exact ⟨g', cg', fun v => by rw [hg v, map_pow]⟩
   rcases hf with rfl | ⟨hf, hs1⟩
   · simp only [mul_one, map_one, one_mul, one_pow] at *
-    have hCSqSizeOne : o153732 (c ^ 2) = 1 := le_antisymm (size_le_one _) (le_of_not_gt fun b =>
+    have hCSqSizeOne : unitBallNu (c ^ 2) = 1 := le_antisymm (size_le_one _) (le_of_not_gt fun b =>
       ha (size_add_lt ((size_mul_le_left _ _).trans_lt b) ((size_mul_le_left _ _).trans_lt hφ)))
     rcases h with ⟨rfl, hμ⟩ | ⟨h1, h2⟩
     · have hkEq9 : ∀ v, k v = R.ρ v (c ^ 4) := fun v => (R.G v).eq_of_sq_eq (by

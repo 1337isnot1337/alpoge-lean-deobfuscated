@@ -51,7 +51,7 @@ theorem monomial_ratio_mem_fixedField {M : ℕ} {𝔲 : Sub r} (D : AsympMonoton
   rw [← mul_div_mul_right _ _ n0, ← monomialValue_add2, ← monomialValue_add2, e1, e2, monomialValue_sum, monomialValue_sum, ← Finset.prod_div_distrib]
   exact prod_mem fun i _ => coordinate_ratio_mem K (D.θ T) (j' i) (j i)
 theorem weightCompatible_mapDomain {r' M : ℕ} {𝔲 : Sub r} {otherSub : Sub r'} (f : PreservesUpper g r M → PreservesUpper g r' M)
-    (hf : ∀ S' ∈ otherSub, ∃ S ∈ 𝔲, ∀ k, mul_vec_eq_of_cm_fixed_torsion (f k).1 ⬝ᵥ S' *ᵥ mul_vec_eq_of_cm_fixed_torsion (f k).1 = mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1)
+    (hf : ∀ S' ∈ otherSub, ∃ S ∈ 𝔲, ∀ k, pairIndicator (f k).1 ⬝ᵥ S' *ᵥ pairIndicator (f k).1 = pairIndicator k.1 ⬝ᵥ S *ᵥ pairIndicator k.1)
     {β β' : PreservesUpper g r M →₀ ℕ} (h : IsWeightCompatible 𝔲 β β') : IsWeightCompatible otherSub (β.mapDomain f) (β'.mapDomain f) := by
   have dg : ∀ γ : PreservesUpper g r M →₀ ℕ, (γ.mapDomain f).degree = γ.degree := fun γ =>
     Finsupp.sum_mapDomain_index (h := fun _ e => e) (fun _ => rfl) fun _ _ _ => rfl
@@ -78,35 +78,35 @@ theorem mul_transpose_eq_one : A * Aᵀ = 1 := by
 theorem sandwich_transpose_cancel (S : Matrix (Fin r) (Fin r) R) : A * (Aᵀ * S * A) * Aᵀ = S := by
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_transpose_eq_one hA, Matrix.one_mul, Matrix.mul_assoc, mul_transpose_eq_one hA, Matrix.mul_one]
 end
-theorem embedMatrix_apply (n : ℕ) (i : Fin r) (j) : cast_finrank_pos r n i j = if Fin.castAdd n i = j then 1 else 0 := rfl
-theorem realMatrix_embed_apply (n : ℕ) (i : Fin r) (j) : realMatrix (cast_finrank_pos r n) i j = if Fin.castAdd n i = j then 1 else 0 := by
+theorem embedMatrix_apply (n : ℕ) (i : Fin r) (j) : leftProjMatrix r n i j = if Fin.castAdd n i = j then 1 else 0 := rfl
+theorem realMatrix_embed_apply (n : ℕ) (i : Fin r) (j) : realMatrix (leftProjMatrix r n) i j = if Fin.castAdd n i = j then 1 else 0 := by
   simp only [realMatrix, map_apply, embedMatrix_apply]; split_ifs <;> simp
-theorem complex_embed_apply (n : ℕ) (i : Fin r) (j) : local_rules (realMatrix (cast_finrank_pos r n)) i j = if Fin.castAdd n i = j then 1 else 0 := by
+theorem complex_embed_apply (n : ℕ) (i : Fin r) (j) : local_rules (realMatrix (leftProjMatrix r n)) i j = if Fin.castAdd n i = j then 1 else 0 := by
   simp only [local_rules, map_apply, realMatrix_embed_apply]; split_ifs <;> simp
 theorem castAdd_ne_natAdd2 {n : ℕ} (i : Fin r) (j : Fin n) : Fin.castAdd n i ≠ Fin.natAdd r j := by
   simp only [Ne, Fin.ext_iff, Fin.val_castAdd, Fin.val_natAdd]; omega
-theorem exists_restricted_index {n : ℕ} (o : UpperIndex (r + n)) : ∃ o₁ : UpperIndex r, ∀ i, mul_vec_eq_of_cm_fixed_torsion o (Fin.castAdd n i) = mul_vec_eq_of_cm_fixed_torsion o₁ i := by
+theorem exists_restricted_index {n : ℕ} (o : UpperIndex (r + n)) : ∃ o₁ : UpperIndex r, ∀ i, pairIndicator o (Fin.castAdd n i) = pairIndicator o₁ i := by
   rcases o with _ | ⟨⟨a, b⟩, h⟩
   · exact ⟨none, fun _ => rfl⟩
   induction a using Fin.addCases with
   | left a =>
     induction b using Fin.addCases with
-    | left b => exact ⟨some ⟨(a, b), h⟩, fun i => by simp [mul_vec_eq_of_cm_fixed_torsion]⟩
-    | right b => exact ⟨some ⟨(a, a), le_rfl⟩, fun i => by simp [mul_vec_eq_of_cm_fixed_torsion, castAdd_ne_natAdd2]⟩
+    | left b => exact ⟨some ⟨(a, b), h⟩, fun i => by simp [pairIndicator]⟩
+    | right b => exact ⟨some ⟨(a, a), le_rfl⟩, fun i => by simp [pairIndicator, castAdd_ne_natAdd2]⟩
   | right a =>
     induction b using Fin.addCases with
-    | left b => exact ⟨some ⟨(b, b), le_rfl⟩, fun i => by simp [mul_vec_eq_of_cm_fixed_torsion, castAdd_ne_natAdd2]⟩
-    | right b => exact ⟨none, fun i => by simp [mul_vec_eq_of_cm_fixed_torsion, castAdd_ne_natAdd2]⟩
-theorem exists_index_extension_by_zero (n : ℕ) (o₁ : UpperIndex r) : ∃ o : UpperIndex (r + n), (∀ i, mul_vec_eq_of_cm_fixed_torsion o (Fin.castAdd n i) = mul_vec_eq_of_cm_fixed_torsion o₁ i) ∧
-    ∀ j, mul_vec_eq_of_cm_fixed_torsion o (Fin.natAdd r j) = 0 := by
+    | left b => exact ⟨some ⟨(b, b), le_rfl⟩, fun i => by simp [pairIndicator, castAdd_ne_natAdd2]⟩
+    | right b => exact ⟨none, fun i => by simp [pairIndicator, castAdd_ne_natAdd2]⟩
+theorem exists_index_extension_by_zero (n : ℕ) (o₁ : UpperIndex r) : ∃ o : UpperIndex (r + n), (∀ i, pairIndicator o (Fin.castAdd n i) = pairIndicator o₁ i) ∧
+    ∀ j, pairIndicator o (Fin.natAdd r j) = 0 := by
   rcases o₁ with _ | ⟨⟨a, b⟩, h⟩
   · exact ⟨none, fun _ => rfl, fun _ => rfl⟩
-  · exact ⟨some ⟨(Fin.castAdd n a, Fin.castAdd n b), h⟩, fun i => by simp [mul_vec_eq_of_cm_fixed_torsion],
-      fun j => by simp [mul_vec_eq_of_cm_fixed_torsion, (castAdd_ne_natAdd2 _ _).symm]⟩
-theorem indexVector_zero_or_one (o : UpperIndex r) (j : Fin r) : mul_vec_eq_of_cm_fixed_torsion o j = 0 ∨ mul_vec_eq_of_cm_fixed_torsion o j = 1 := by
+  · exact ⟨some ⟨(Fin.castAdd n a, Fin.castAdd n b), h⟩, fun i => by simp [pairIndicator],
+      fun j => by simp [pairIndicator, (castAdd_ne_natAdd2 _ _).symm]⟩
+theorem indexVector_zero_or_one (o : UpperIndex r) (j : Fin r) : pairIndicator o j = 0 ∨ pairIndicator o j = 1 := by
   rcases o with _ | o
   · exact Or.inl rfl
-  · simp only [mul_vec_eq_of_cm_fixed_torsion, Option.elim]; split_ifs <;> simp
+  · simp only [pairIndicator, Option.elim]; split_ifs <;> simp
 
 theorem add_symm_block_coords (l : auxiliaryForms) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) {S : CoordinateFamily r} (hS : S.IsSymm) :
     T + idempotent_combination_mul g S ∈ siegelBlockMatrices g r ∧ tau2 (T + idempotent_combination_mul g S) = tau2 T ∧ lowerUnit (T + idempotent_combination_mul g S) = lowerUnit T ∧
@@ -122,9 +122,9 @@ theorem pull_coords (l : auxiliaryForms) {r' : ℕ} (D : Matrix (Fin r) (Fin r')
     (by simp only [Matrix.IsSymm, transpose_mul, transpose_transpose, a, Matrix.mul_assoc])
   exact ⟨c1, c2, finiteness_branch_of_auxiliary_results, slotLabels⟩
 theorem theta_coord_copyIndex (l : auxiliaryForms) (b1 : hBOne) {n M : ℕ} {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (w : Fin n → ℂ) {o : UpperIndex (r + n)}
-    {o₁ : UpperIndex r} (h : ∀ i, mul_vec_eq_of_cm_fixed_torsion o (Fin.castAdd n i) = mul_vec_eq_of_cm_fixed_torsion o₁ i) (c : LayeredIndex g M) : co M (copyIndex T w) (o, c) = co M T (o₁, c) *
-      ∏ j, ex ((mul_vec_eq_of_cm_fixed_torsion o (Fin.natAdd r j) : ℂ) * (w j * mul_vec_eq_of_cm_fixed_torsion o (Fin.natAdd r j)) / 2) := by
-  obtain ⟨p1, p2, hPairSpec, hPairConclusion⟩ := pull_coords l (cast_finrank_pos r n) hT
+    {o₁ : UpperIndex r} (h : ∀ i, pairIndicator o (Fin.castAdd n i) = pairIndicator o₁ i) (c : LayeredIndex g M) : co M (copyIndex T w) (o, c) = co M T (o₁, c) *
+      ∏ j, ex ((pairIndicator o (Fin.natAdd r j) : ℂ) * (w j * pairIndicator o (Fin.natAdd r j)) / 2) := by
+  obtain ⟨p1, p2, hPairSpec, hPairConclusion⟩ := pull_coords l (leftProjMatrix r n) hT
   obtain ⟨c1, c2, finiteness_branch_of_auxiliary_results, slotLabels⟩ := add_symm_block_coords l p1 (isSymm_diagonal (Fin.addCases (fun _ => 0) w))
   rw [copyIndex, (((b1 g (r + n)).1 _ c1).2.2.2 M (o, c)).1, (((b1 g r).1 _ hT).2.2.2 M (o₁, c)).1, c2, finiteness_branch_of_auxiliary_results, slotLabels, p2, hPairSpec, hPairConclusion,
     ← mulVec_mulVec, castAdd_mulVec (realMatrix_embed_apply n), add_mulVec, dotProduct_add, quadratic_form_pull (complex_embed_apply n), add_div, ex_add5, ← ex_sum6, mul_assoc]
@@ -194,14 +194,14 @@ theorem exists_shift_with_generated_lie_le (G : GeometricAndArithmeticHypotheses
     have hk := hn k
     generalize X' + idempotent_combination_mul g (∑ j, w k j • local_rules (realMatrix (E j))) = X at c1 c2 finiteness_branch_of_auxiliary_results slotLabels hk
     obtain ⟨v₀, s₀, hs₀, hw₀⟩ := (l.subvarSpec g r X c1).1
-    have hLiftSpec : IsLowFixingSymplectic (group_compatibility_of_lifts 1 v₀ s₀) := (((l.hOptimalInput g r).1 ℚ).1 _).2 ⟨1, one_mem _, v₀, s₀, hs₀, rfl⟩
+    have hLiftSpec : IsLowFixingSymplectic (jacobiBlockMatrix 1 v₀ s₀) := (((l.hOptimalInput g r).1 ℚ).1 _).2 ⟨1, one_mem _, v₀, s₀, hs₀, rfl⟩
     obtain ⟨-, t1, t2, -⟩ := l.subvar g r _ hLiftSpec
     have m1 := ((l.hMFourth g r X c1).2.2.2 _ hLiftSpec).1
     have A1 := (((l.hMatrixInput g r).2.2 _ m1).2.2.2.2.2 𝔲 hu).1
-    have hMemSup : lowerRightBlock2 g r ∈ specialHull 𝔲 (rationalSymplecticAction (group_compatibility_of_lifts 1 v₀ s₀) X) := (le_sup_left : _ ≤ specialHull 𝔲 _) hw₀
+    have hMemSup : lowerRightBlock2 g r ∈ specialHull 𝔲 (rationalSymplecticAction (jacobiBlockMatrix 1 v₀ s₀) X) := (le_sup_left : _ ≤ specialHull 𝔲 _) hw₀
     obtain ⟨subalgebra, le, eq, -⟩ := (l.subvarSpec g r _ m1).2.2.1 _ A1.2.1 (LieSubalgebra.le_normalizer _ hMemSup)
     have hSubalgebraSpec := (((l.subvarSpec g r _ m1).2.1 _ _ _ subalgebra).1.1 (eq hMemSup ▸ A1)).2.2
-    obtain ⟨j₀, hj⟩ : ∃ j, E j ∉ two_pow_mono (specialHull 𝔲 (rationalSymplecticAction (group_compatibility_of_lifts 1 v₀ s₀) X)) := by
+    obtain ⟨j₀, hj⟩ : ∃ j, E j ∉ two_pow_mono (specialHull 𝔲 (rationalSymplecticAction (jacobiBlockMatrix 1 v₀ s₀) X)) := by
       by_contra hc
       simp only [not_exists, not_not] at hc
       refine hk fun A hA => (t2 𝔲 X c1 A).2 (le ?_)
@@ -219,7 +219,7 @@ theorem exists_shift_with_generated_lie_le (G : GeometricAndArithmeticHypotheses
       refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
       rw [show single a b (S a b) = S a b • single a b (1 : ℚ) by simp, map_smul, smul_eq_mul]; push_cast; ring
     have hComplexOfRealMatrix : ∀ S : ReducedFourVertexData r ℚ, local_rules (realMatrix S) = S.map (Rat.cast : ℚ → ℂ) := fun S => by ext; simp [local_rules, realMatrix]
-    have z : Λ (hSignSq (rationalSymplecticAction (group_compatibility_of_lifts 1 v₀ s₀) X)) = 0 := by
+    have z : Λ (hSignSq (rationalSymplecticAction (jacobiBlockMatrix 1 v₀ s₀) X)) = 0 := by
       refine (Submodule.span_le (p := LinearMap.ker Λ)).2 ?_ hSubalgebraSpec
       rintro _ ⟨S, hS, rfl⟩
       have : f S = 0 := f2 hS

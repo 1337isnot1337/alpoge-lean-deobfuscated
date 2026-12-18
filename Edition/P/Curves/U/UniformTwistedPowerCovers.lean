@@ -13,7 +13,7 @@ open CategoryTheory AlgebraicGeometry Module NumberField KaehlerDifferential Hei
 open SmoothCurveData.MainAssembly
 
 def UniformTwistBound (Φ : NodalFamily2) (U : Φ.X.Opens) (S : Φ.K → Set Φ.K) (m : ℕ) : Prop := ∀ N : ℕ+, ∃ (M : ℕ) (N' : ℕ+),
-  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.RelativeHeightBounds E) (τ κ : φ.C.field), φ.IsDualisingForm (κ • D E _ τ) →
+  ∀ (E : Type) [Field E] [NumberField E] (φ : Φ.SmoothFiber E) (τ κ : φ.C.field), φ.IsDualisingForm (κ • D E _ τ) →
     ∃ Z : Finset (φ.C.field × φ.C.field), Z.card ≤ M ∧ (∀ z ∈ Z, IsDerivativeRatioWitness E τ M z) ∧ ∀ β (η : Φ.K) η', IsHomogeneousGauge β →
       HasValuesInOnOpen φ.q (β N) U (S η) → HasValueAt φ.q (η / Φ.c (pointImage φ.q) ^ m) η' →
         ∃ z ∈ Z, η' * κ ^ m * (z.1 / z.2) ^ m ∈ β (N * N')
@@ -60,7 +60,7 @@ theorem uniformTwistBound_of_unit_derivative (hK : CopyFamilyHypotheses) (Φ : N
   · obtain rfl := Finset.mem_singleton.1 hz
     refine ⟨?_, mul_ne_zero (mul_ne_zero hδ hε0) hκ, (hd E _ t ρ hgen hδ).2.trans d.le_succ⟩
     refine (hKappa.2 _ _ _ _ ?_ (hres.2.2 a) hResDelta).trans (smul_smul _ _ _)
-    rw [WittWeightAtLeast, mul_assoc, div_mul_cancel₀ _ hc]
+    rw [HasDifferentialCoefficient, mul_assoc, div_mul_cancel₀ _ hc]
     exact P.slope a
   · obtain ⟨w, hw1, hwSpec⟩ := hb.2 _ rfl
     have h1 : w * (ρ (P.δ a) * ε) ^ m = η' * ρ a ^ m := by

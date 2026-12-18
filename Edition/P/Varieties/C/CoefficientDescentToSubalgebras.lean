@@ -39,7 +39,7 @@ theorem map_coeffExtraction_comm (tb : SlicePolynomialLaws) {s N d : ℕ} {A B :
   ext α
   rw [quarterMin, hε, coeff_map, coeff_map, hε]
 
-theorem discriminant_estimates_le_bound {x z ψ w B R v : ℝ} {u u₁ p : ℕ} (hx : 0 ≤ x) (hψ : 0 ≤ ψ) (hw : 0 ≤ w) (h1 : ψ * w = 1) (h2 : w ≤ R)
+theorem le_mul_pow_of_mul_pow_le {x z ψ w B R v : ℝ} {u u₁ p : ℕ} (hx : 0 ≤ x) (hψ : 0 ≤ ψ) (hw : 0 ≤ w) (h1 : ψ * w = 1) (h2 : w ≤ R)
     (h : x * ψ ^ (u * 1) ≤ (B * R ^ u₁ * (p * v * R)) ^ 1 * z) : x ≤ B * p * R ^ (u₁ + u + 1) * v * z := by
   rw [mul_one, pow_one] at h
   calc x = x * ψ ^ u * w ^ u := by rw [mul_assoc, ← mul_pow, h1, one_pow, mul_one]
@@ -121,7 +121,7 @@ theorem bounded_iterated_model_of_components : DirectionsIncluded → ExistsIter
         have := ((o.linearSubst4 s N A F₁).2.2.2.2.2.1 E (A.val : A →+* E)).2.2.2.1 (el.φ t)
         rw [hF1] at this
         exact (congrArg (· * _) this.symm).trans (mul_inv_cancel₀ hNe))
-      refine discriminant_estimates_le_bound (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (by rw [← norm_mul, ← map_mul, w, map_one, norm_one]) (le _ (hy (.inl rfl)))
+      refine le_mul_pow_of_mul_pow_le (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (by rw [← norm_mul, ← map_mul, w, map_one, norm_one]) (le _ (hy (.inl rfl)))
         (interleave2 φ t 1 ![v] R (p * ‖v‖ * R) hSizeBound8 (by have := norm_pos_iff.2 v0; positivity) fun α => ⟨le _ (hy (.inr (.inr (.inl ⟨α, (cf α).symm⟩)))), fun i => ?_⟩)
       refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (‖v‖ * R) fun j _ => ?_).trans_eq (by simp [mul_assoc]))
       rw [norm_mul, Subsingleton.elim i 0]

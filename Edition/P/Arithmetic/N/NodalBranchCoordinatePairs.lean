@@ -35,8 +35,8 @@ theorem residue_sub_eq_of_lt (hx : x ∈ b.1.V) {a a' : W} (h : b.2.1 (b.1.reduc
   rw [reduce_sub_algebraMap hx] at h h' ⊢
   rw [reduce_sub_algebraMap hx, residue_representative_unique _ h h']
 
-theorem nodal_pair_unique (hb : b.1 ∈ residualTranscendenceLocus W f) (hb' : b'.1 ∈ residualTranscendenceLocus W f) (e : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f) (ne : b ≠ b') :
-    b ∈ ν.N ∧ ∀ b'' : GoodReductionData L W, b''.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = b''.compare_of_coordinate_dependence f → b'' = b ∨ b'' = b' :=
+theorem nodal_pair_unique (hb : b.1 ∈ residualTranscendenceLocus W f) (hb' : b'.1 ∈ residualTranscendenceLocus W f) (e : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f) (ne : b ≠ b') :
+    b ∈ ν.N ∧ ∀ b'' : GoodReductionData L W, b''.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = b''.localizedCoordinateSubring f → b'' = b ∨ b'' = b' :=
   (H.h.exact K L W H.rat f m Q ν).2.1 b b' hb hb' e ne
 
 variable (f b z) in
@@ -45,23 +45,23 @@ structure IsSeparatingUniformizer (a : W) : Prop where
   mem : z ∈ hScaleBound10 W.toSubring f
   lt : b.ring.valuation (f - algebraMap K L a) < 1
   one : b.2.ord2 (b.1.reduce2 z) = 1
-  two : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b' ≠ b → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f →
+  two : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b' ≠ b → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f →
     b'.2.1 (b'.1.reduce2 z) < b'.2.1 (b'.1.reduce2 (f - algebraMap K L a)) ∧
       b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1 ∧ b.2.ord2 (b.1.reduce2 (f - algebraMap K L a)) = 1
-  unit : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.ring.valuation (f - algebraMap K L a) < 1 → b.compare_of_coordinate_dependence f ≠ b'.compare_of_coordinate_dependence f →
+  unit : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.ring.valuation (f - algebraMap K L a) < 1 → b.localizedCoordinateSubring f ≠ b'.localizedCoordinateSubring f →
     b'.2.1 (b'.1.reduce2 z - 1) < b'.2.1 (b'.1.reduce2 (f - algebraMap K L a))
 
 theorem exists_separating_uniformizer (hb : b.1 ∈ residualTranscendenceLocus W f) (hr : f ∈ b.ring)
-    (hN : ∀ b' ∈ ν.N, b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f → ∃ a ∈ W, b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1) :
+    (hN : ∀ b' ∈ ν.N, b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f → ∃ a ∈ W, b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1) :
     ∃ z a, IsSeparatingUniformizer f z b a := by
   obtain ⟨a, ha⟩ := exists_scalar_approximation hr
-  have lt (b' : GoodReductionData L W) (e : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f) := val_lt_one_of_same_localRing ν.tr (branch_ring_above b) (branch_ring_above b') e
+  have lt (b' : GoodReductionData L W) (e : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f) := val_lt_one_of_same_localRing ν.tr (branch_ring_above b) (branch_ring_above b') e
     (closure_le_localRing ν.tr (branch_ring_above b) hr (f_sub_const_mem_closure a)) ha
-  have hN' (b') (h : b' ∈ ν.N) (e : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f) : b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1 := by
+  have hN' (b') (h : b' ∈ ν.N) (e : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f) : b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1 := by
     obtain ⟨a', m', h'⟩ := hN b' h e.symm
     rwa [residue_sub_eq_of_lt (ν.on b' h).1 (a' := ⟨a', m'⟩) (branch_val_lt_one_iff.1 (lt b' e)).2 (order_one_properties h').2.2]
   obtain ⟨z, hz, h⟩ := exists_integral_closure_approximation ν (branches_near_const_finite ν.tr a)
-    (fun b' => if b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f then if b' = b then b'.2.u else 0 else 1)
+    (fun b' => if b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f then if b' = b then b'.2.u else 0 else 1)
     (fun b' => if b' = b then b'.2.1 b'.2.u else b'.2.1 (b'.1.reduce2 (f - algebraMap K L a))) (fun b' h1 _ => by
       constructor
       · split_ifs <;> simp [(valuation_uniformizer_lt_one _).le]
@@ -70,7 +70,7 @@ theorem exists_separating_uniformizer (hb : b.1 ∈ residualTranscendenceLocus W
         split_ifs <;> simp [valuation_uniformizer_lt_one])
       have o (b' : GoodReductionData L W) : b'.2.ev 1 = 1 := b'.2.ev_eq_of_residue (by simp)
       rw [← e]
-      by_cases c : b.compare_of_coordinate_dependence f = b₁.compare_of_coordinate_dependence f
+      by_cases c : b.localizedCoordinateSubring f = b₁.localizedCoordinateSubring f
       · rw [if_pos c, if_pos c, z, z]
       · rw [if_neg c, if_neg c, o, o]
   refine ⟨z, a, hb, hz, ha, ?_, fun b' h1 ne e => ⟨?_, hN' b' (nodal_pair_unique ν h1 hb e.symm ne).1 e,
@@ -92,19 +92,19 @@ theorem IsSeparatingUniformizer.val_coordinate_lt_one : b.ring.valuation z < 1 :
   by_contra h; exact (order_one_properties c.one).1 (b.1.reduce_of_not_mem3 h), (order_one_properties c.one).2.2⟩
 
 theorem IsSeparatingUniformizer.unit' (h1 : b'.1 ∈ residualTranscendenceLocus W f) (h2 : b'.ring.valuation (f - algebraMap K L a) < 1)
-    (ne : b.compare_of_coordinate_dependence f ≠ b'.compare_of_coordinate_dependence f) : b'.2.1 (b'.1.reduce2 z) = 1 := by
+    (ne : b.localizedCoordinateSubring f ≠ b'.localizedCoordinateSubring f) : b'.2.1 (b'.1.reduce2 z) = 1 := by
   simpa using b'.2.1.map_eq_of_sub_lt (x := 1) (by simpa using (c.unit b' h1 h2 ne).trans (branch_val_lt_one_iff.1 h2).2)
 
 include ν
 
 theorem IsSeparatingUniformizer.flat (hx : x ∈ hScaleBound10 W.toSubring f) : ∃ (c₀ c₁ : W) (x' : L),
     x = algebraMap K L c₀ + (f - algebraMap K L a) * algebraMap K L c₁ + x' ∧ b.ring.valuation x' < 1 ∧
-      ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b' ≠ b → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f →
+      ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b' ≠ b → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f →
         b'.2.1 (b'.1.reduce2 x') < b'.2.1 (b'.1.reduce2 (f - algebraMap K L a)) := by
   have hl := closure_le_localRing ν.tr (branch_ring_above b) c.generator_mem_ring
   obtain ⟨c₀, h₀⟩ := exists_scalar_approximation (mem_valuation_subring_of_mem_local_ring ν.tr (branch_ring_above b) (hl hx))
   have m₀ := sub_mem hx (algebra_map_mem_integral_closure2 (R := W.toSubring) c₀.2)
-  by_cases h : ∃ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f ∧ b' ≠ b ∧ b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f
+  by_cases h : ∃ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f ∧ b' ≠ b ∧ b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f
   · obtain ⟨b', h1, ne, e⟩ := h
     have o := (c.two b' h1 ne e).2.1
     have l := branch_val_lt_one_iff.1 (val_lt_one_of_same_localRing ν.tr (branch_ring_above b) (branch_ring_above b') e (hl m₀) h₀)
@@ -132,7 +132,7 @@ theorem IsSeparatingUniformizer.split (hx : x ∈ hScaleBound10 W.toSubring f) :
     have := sub_mem hx (add_mem (algebra_map_mem_integral_closure2 (R := W.toSubring) c₀.2) (mul_mem ht (algebra_map_mem_integral_closure2 c₁.2)))
     rwa [e, add_sub_cancel_left] at this
   have r₀ := val_div_uniformizer_le_one2 c.one (branch_val_lt_one_iff.1 h1).2
-  set α : ∀ b' : GoodReductionData L W, b'.1.residueField4 := fun b' => if b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f ∧ b' ≠ b then
+  set α : ∀ b' : GoodReductionData L W, b'.1.residueField4 := fun b' => if b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f ∧ b' ≠ b then
     algebraMap _ _ (b.2.ev (b.1.reduce2 x' / b.1.reduce2 z)) else if b'.ring.valuation (f - algebraMap K L a) < 1 then
       b'.1.reduce2 x' / b'.1.reduce2 z else 0 with hα
   obtain ⟨v, hvSpec, h⟩ := exists_integral_closure_approximation ν (branches_near_const_finite ν.tr a) α (fun b' => b'.2.1 (b'.1.reduce2 (f - algebraMap K L a)))
@@ -140,38 +140,38 @@ theorem IsSeparatingUniformizer.split (hx : x ∈ hScaleBound10 W.toSubring f) :
       simp only [hα]
       split_ifs with one_le_I_two alpha_add_three_le_two_pow_I_two
       · exact valuation_constant_le_one _ _
-      · by_cases e : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f
+      · by_cases e : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f
         · obtain rfl : b' = b := by simpa [e] using one_le_I_two
           exact r₀
         · rw [map_div₀, c.unit' hSubGtOne alpha_add_three_le_two_pow_I_two e, div_one]; exact branch_residue_le_one ν.tr hSubEqOne hx'
       · simp, by simp [reduce_f_sub_const_ne_zero hSubGtOne]⟩) fun b₁ n₁ b₂ n₂ k e => by
-      by_cases i : b.compare_of_coordinate_dependence f = b₁.compare_of_coordinate_dependence f
-      · have (b' : GoodReductionData L W) (i : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f) : b'.2.ev (α b') = b.2.ev (b.1.reduce2 x' / b.1.reduce2 z) := by
+      by_cases i : b.localizedCoordinateSubring f = b₁.localizedCoordinateSubring f
+      · have (b' : GoodReductionData L W) (i : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f) : b'.2.ev (α b') = b.2.ev (b.1.reduce2 x' / b.1.reduce2 z) := by
           rcases eq_or_ne b' b with rfl | ne
           · simp [hα, c.lt]
           · exact b'.2.ev_eq_of_residue (by simp [hα, i, ne])
         rw [this _ i, this _ (i.trans e)]
-      · have i' : ¬ b.compare_of_coordinate_dependence f = b₂.compare_of_coordinate_dependence f := e ▸ i
+      · have i' : ¬ b.localizedCoordinateSubring f = b₂.localizedCoordinateSubring f := e ▸ i
         have l := closure_le_localRing ν.tr (branch_ring_above b₁) k ht
         simp only [hα, i, i', false_and, if_false]
         by_cases j : b₁.ring.valuation (f - algebraMap K L a) < 1
         · rw [if_pos j, if_pos (val_lt_one_of_same_localRing ν.tr (branch_ring_above b₁) (branch_ring_above b₂) e l j)]
           exact residue_ratio_eq_of_same ν.tr k e hx' c.mem (c.unit' (ν.on _ n₁) j i)
         · rw [if_neg j, if_neg fun j' => j (val_lt_one_of_same_localRing ν.tr (branch_ring_above b₂) (branch_ring_above b₁) e.symm
-            (show _ ∈ b₂.compare_of_coordinate_dependence f from e ▸ l) j'), (b₁.2.ev_eq_zero_iff_lt_one (by simp)).2 (by simp),
+            (show _ ∈ b₂.localizedCoordinateSubring f from e ▸ l) j'), (b₁.2.ev_eq_zero_iff_lt_one (by simp)).2 (by simp),
             (b₂.2.ev_eq_zero_iff_lt_one (by simp)).2 (by simp)]
   obtain ⟨u, hu, μ, hμ, r, hr, e'⟩ := exists_division_mod_maximal_ideal ν a (sub_mem hx' (mul_mem c.mem hvSpec)) fun b' hSubGtOne hSubEqOne => by
     have k := mem_ring_of_sub_lt_one hSubEqOne
     have := h b' ⟨hSubGtOne, hSubEqOne⟩ hSubGtOne k
     rw [b'.1.reduce_sub5 (mem_component_of_mem_integral_closure ν.tr hSubGtOne hx') (mem_component_of_mem_integral_closure ν.tr hSubGtOne (mul_mem c.mem hvSpec)),
       b'.1.residue_mul2 (mem_component_of_mem_integral_closure ν.tr hSubGtOne c.mem) (mem_component_of_mem_integral_closure ν.tr hSubGtOne hvSpec)]
-    by_cases i : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f ∧ b' ≠ b
+    by_cases i : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f ∧ b' ≠ b
     · refine b'.2.1.map_sub_lt (h2 b' hSubGtOne i.2 i.1) ?_
       rw [map_mul]
       exact (mul_le_of_le_one_right' (branch_residue_le_one ν.tr k hvSpec)).trans_lt (c.two b' hSubGtOne i.2 i.1).1
     · simp only [hα, i, hSubEqOne, if_true, if_false] at this
       have z0 : b'.1.reduce2 z ≠ 0 := by
-        by_cases e : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f
+        by_cases e : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f
         · obtain rfl : b' = b := by simpa [e] using i
           exact (order_one_properties c.one).1
         · exact fun z0 => by simpa [z0] using c.unit' hSubGtOne hSubEqOne e

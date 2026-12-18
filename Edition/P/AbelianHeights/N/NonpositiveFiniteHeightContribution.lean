@@ -1,13 +1,13 @@
 /- Reading edition
-Uses logarithmic lattice membership at every valuation ring to bound each finite-place
-contribution by zero and deduces nonpositivity of their sum.
+Shows that finite places contribute at most zero to the log norm. The archimedean
+volume estimate then gives a lower bound for the relative Faltings height.
 -/
 
 import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
@@ -94,4 +94,4 @@ theorem height_bound_of_log_lattice : HeightLowerBoundFromVolume := by
         congr 1
         ring
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

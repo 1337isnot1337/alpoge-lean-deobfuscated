@@ -30,12 +30,12 @@ def HasPairedWeightBound : Prop := ∀ h a m,
     (x * w - ∑ c : Fin (x + 2), (if m (h, c) = 1 then (c.1 * w : ℝ) else 0) + 2 * w)
     fun y => ∑ θ, ∏ b, A b (Sum.elim (Sum.elim (Sum.elim a m) θ)
       (Sum.elim (fun q => y (.inl (b, q))) fun q => y (.inr q)))
-def auxiliary_structure_of_components (x w : ℕ) (α : J × TransferRowIndex (x + 1) → F) : ℝ :=
+def transferWeightOffset (x w : ℕ) (α : J × TransferRowIndex (x + 1) → F) : ℝ :=
   (x + 2) * w * wt (fun r : J × Bool × Bool => α (r.1, .inl r.2)) - wt α * w / 4
 def HasTranslatedWeightBound (γ : ℝ) : Prop := ∀ (κ : Fin (x + 2)) (c : J × (Bool ⊕ CodeBit) → F), hasOppositePairs (fun j k => c (j, k))
     →
   ∀ α : J × TransferRowIndex (x + 1) → F, CutOutInWeight2 (fun r : J × BlockCoordinate κ w => decide (c (r.1, .inl false) = 1))
-    (wt (fun j => c (j, .inl true)) * (κ.1 * w / 2 + 2 * w) + γ + auxiliary_structure_of_components x w α)
+    (wt (fun j => c (j, .inl true)) * (κ.1 * w / 2 + 2 * w) + γ + transferWeightOffset x w α)
     fun z => ∑ y, indicator2 (∀ j, y (j, .inl (.inl true)) = α j) * (paddedTensor κ (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator
         y)
 def Core (m : J → CombinedMaskIndex x → F) (α : squareCoords x → J × TransferRowIndex (x + 1) → F) (z : BaseInputIndex J CodeBit x w → F) : LaurentPoly :=
@@ -68,7 +68,7 @@ def rowFactor (m : J → CombinedMaskIndex x → F) (z : BaseInputIndex J CodeBi
 variable {A paddedTensor c} {π : J → J} {m : J → CombinedMaskIndex x → F}
 lemma cut_out_inactive_row_sum (h : Bool) {j : J} (a : c j (.inl true) ≠ 1) (z : m j = 0) :
     CutOutInWeight2 (selectSide c h) (exists_rounded_average h (m j) w) fun y => ∑ θ, rowFactor A c m y j θ := by
-  refine (((CutOutInWeight2.abelianProd fun q : TaggedSlotIndex x w => CutOutInWeight2.compare_of_coordinate_dependence (sd := selectSide c h) (T := fun y => indicator2 (y (.inr (j,
+  refine (((CutOutInWeight2.abelianProd fun q : TaggedSlotIndex x w => CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side (sd := selectSide c h) (T := fun y => indicator2 (y (.inr (j,
       q)) = 0))
       (selectSide c h (.inr (j, q))) fun y y' hy => by rw [hy _ rfl]).mul
     (cut_out_block_equality (selectSide c h) fun q => .inl (.inr (q.1, j, q.2)))).mono ?_).congr fun y => ?_
@@ -101,7 +101,7 @@ lemma cut_out_paired_row_sum (h0 : TrueBranchIndependent A) (h2 : HasPairedWeigh
 lemma cut_out_translated_factor_sum (h3 : HasTranslatedWeightBound paddedTensor γ) (h : Bool) (κ : squareCoords x) (v : hasOppositePairs fun j k => replaceActivityBit c (fun j => m j (.inr
     κ)) (j, k))
     (α : J × TransferRowIndex (x + 1) → F) : CutOutInWeight2 (selectSide c h)
-      (if κ.1 = h then wt (fun j => m j (.inr κ)) * (κ.2.1 * w / 2 + 2 * w) + γ + auxiliary_structure_of_components x w α else 0)
+      (if κ.1 = h then wt (fun j => m j (.inr κ)) * (κ.2.1 * w / 2 + 2 * w) + γ + transferWeightOffset x w α else 0)
       fun y => ∑ Y, indicator2 (∀ j, Y (j, .inl (.inl true)) = α j) * (translateWitt paddedTensor c m (fun j q => y (.inr (j,
           q))) κ Y * pairConsistencyIndicator Y) := by
   by_cases hκ : κ.1 = h
@@ -109,7 +109,7 @@ lemma cut_out_translated_factor_sum (h3 : HasTranslatedWeightBound paddedTensor 
     exact (h3 κ.2 (replaceActivityBit c fun j => m j (.inr κ)) v α).reindex2 (propEquiv := selectSide c h)
       (fun p => .inr (p.1, (κ.1, ⟨κ.2, p.2⟩))) fun p => by simp [selectSide, replaceActivityBit, hκ]
   · rw [if_neg hκ]
-    exact CutOutInWeight2.compare_of_coordinate_dependence false fun y y' hy => by
+    exact CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side false fun y y' hy => by
       simp only [translateWitt, fun p : J × BlockCoordinate κ.2 w => hy (.inr (p.1, κ.1, ⟨κ.2, p.2⟩)) (by simp [selectSide, hκ])]
 
 lemma row_and_slot_weight_bound (h : Bool) (z : ∀ j, wt (fun κ => m j (.inr (h, κ))) ≤ 1) :
@@ -134,7 +134,7 @@ lemma cut_out_core (h0 : TrueBranchIndependent A) (h2 : HasPairedWeightBound A) 
     true)) (m j))
     (e : ∀ j, m j = m (partner2 c j)) (α : squareCoords x → J × TransferRowIndex (x + 1) → F) (h : Bool) :
     CutOutInWeight2 (Sum.elim (fun _ => false) fun q : Bool × J × BlockCoordinate x w => q.1 == h)
-      (card J * (x * w) + 3 * card J * w + (x + 2) * γ + ∑ κ, auxiliary_structure_of_components x w (α (h, κ))) (Core A paddedTensor c m
+      (card J * (x * w) + 3 * card J * w + (x + 2) * γ + ∑ κ, transferWeightOffset x w (α (h, κ))) (Core A paddedTensor c m
           α) := by
   have hCompat := chosen_pairing_is_involution c v
   have hP : ∀ j : {j // DegreeCompatible c j}, CutOutInWeight2 (selectSide c h)

@@ -28,7 +28,7 @@ private def enlargeRing (m : ImportedTopFormModel L K g) (R : Subalgebra L K) (h
     (hle : m.ring ≤ R) : ImportedTopFormModel L K g :=
   haveI := m.isFractionRing
   { ring := R
-    toAlgebra2 := hR
+    ringFinitelyGenerated := hR
     isFractionRing := isFractionRing_of_le hle
     coord := fun j ↦ Subalgebra.inclusion hle (m.coord j)
     isTranscendenceBasis := m.isTranscendenceBasis
@@ -43,7 +43,7 @@ end ImportedTopFormModel
 open ImportedTopFormModel in
 theorem common_ring_enlargement : commonRingEnlargement := by
   intro g L K _ _ _ m m'
-  have hfg : (m.ring ⊔ m'.ring).FG := Subalgebra.FG.sup m.toAlgebra2 m'.toAlgebra2
+  have hfg : (m.ring ⊔ m'.ring).FG := Subalgebra.FG.sup m.ringFinitelyGenerated m'.ringFinitelyGenerated
   refine ⟨m.enlargeRing _ hfg le_sup_left, m'.enlargeRing _ hfg le_sup_right, le_sup_left,
     fun _ ↦ rfl, rfl, le_sup_right, fun _ ↦ rfl, rfl, rfl⟩
 

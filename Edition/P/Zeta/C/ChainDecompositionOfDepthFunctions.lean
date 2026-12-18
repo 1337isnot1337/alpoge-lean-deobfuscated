@@ -1,7 +1,10 @@
 /- Reading edition
-Defines the chain of sites obtained by repeatedly shifting a site down by the step length,
-the induced depth and scale data along that chain, and a separation hypothesis bundle for
-families of depth functions.
+Defines the chain of sites obtained by repeatedly shifting a site down by the step
+length, the depth and scale data along that chain, the resulting chain profile and
+its dropped-tangent steps, pointwise sums of depth families, a separation hypothesis
+bundle for families of depth functions, and a remaining shift count. Nothing is
+proved here. Warnings: `chainLength3` and `index7` carry meaningless suffixes, and
+the separation bundle fields are structure fields, so their names stay.
 -/
 
 module

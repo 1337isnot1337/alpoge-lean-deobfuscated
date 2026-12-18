@@ -10,10 +10,10 @@ set_option autoImplicit false
 
 namespace UniformPoints2.IntermediateFieldBounds.C
 open UniformPoints2.C
-theorem graded_bound_of_base_extension (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.C.RemoveCompanionHypothesis := by
+theorem graded_bound_of_base_extension (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.C.RemoveCompanionHypothesis := by
   intro n B h k K _ _ _ _ fg σ _ _ z D hCoordForm _ μ l hRatQuot _ cd p hBoundsPull lw
   obtain ⟨F, _, _, _, _, _, _, f1, f2, ge, tb, hTranscBasis⟩ := exists_intermediate_field_preserving_bases Coordinates4.Qbar hRatQuot fg (GT.IntermediateFieldTheory.fg_of_le_of_fg le_top fg)
-  obtain ⟨D', hDSpec, -⟩ := (left_supplement_of_base F K f2 σ z ((tb _ z).1 hCoordForm.tb)).1
+  obtain ⟨D', hDSpec, -⟩ := (hDualDerivations F K f2 σ z ((tb _ z).1 hCoordForm.tb)).1
   obtain ⟨c, c0, hc⟩ := (weighted_section_properties k K fg σ z D hCoordForm).2.2 F σ z D' hDSpec
   have e : ∀ m g, g * c ^ m ∈ weightedSections D' μ m ↔ g ∈ weightedSections D μ m := fun m g => (((weighted_section_properties F K f2 σ z D' hDSpec).1 μ m).1 _).trans (Iff.trans (forall_congr' fun O =>
     (imp_congr_left (hTranscBasis O).symm).trans (imp_congr_right fun d => forall₂_congr fun π _ => by

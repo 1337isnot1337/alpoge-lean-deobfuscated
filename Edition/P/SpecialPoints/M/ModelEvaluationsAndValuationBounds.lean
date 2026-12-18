@@ -8,11 +8,11 @@ import P.PureShimura.M.ModularSectionsAndPrimeFieldClosure
 import P.PureShimura.V.ValuationAndHomogeneityToolkit
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.M.hLtMulDivSucc
+namespace PureShimuraBounds2.M.ModelEvaluationBounds
 open PureShimura2 Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius PureShimura2.Lattice3 AlgebraicHeight
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
 open PureShimura2.Lattice3.Reduction25 hiding splitData_of_large_primes valData_to_split_alias splitData_mono_imp splitData_forall splitData_and splitData_not_dvd algebraic_mem_valuationSubring_eventually splitData_valuation_eq_one splitData_pow_valid_act primeFieldClosure_eventually_of_isogeny
-open normProduct (Place2 IsBoundedIsogeny isAdaptedTripleBlock queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny isAdaptedTripleBlock queryKey ratMatrixToComplex translateWitt coprimeLevelSet inSomeLocalChart)
 open Filter Topology
 
 theorem right_independent_of_basis_change {n : ℕ} {W : Set (Fin n → ℂ)} (h : Submodule.span ℂ W = ⊤) : ∃ E E' : Matrix (Fin n) (Fin n) ℂ, (∀ i, E i ∈ W) ∧ E' * E = 1 := by
@@ -26,7 +26,7 @@ theorem right_independent_of_basis_change {n : ℕ} {W : Set (Fin n → ℂ)} (h
 theorem pow_bound_le_counting_bound {σ K : Type} [CommRing K] (x : σ → K) (P : MvPolynomial σ K) :
     MvPolynomial.bind₁ (fun i => MvPolynomial.C (σ := Empty) (x i)) P = .C (MvPolynomial.aeval x P) := by
   induction P using MvPolynomial.induction_on <;> simp [*]
-variable {F : ℕ → ℕ} {S : Scheme2} (inducedMap : GroundRelation F) {R M r : ℕ} {D : Datum2} {T T' : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {m' : T'.termModel} {x : T.X} {y : T'.X} {f : T.R}
+variable {F : ℕ → ℕ} {S : Scheme2} (inducedMap : MonotoneWithAckermannLowerBound F) {R M r : ℕ} {D : Datum2} {T T' : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {m' : T'.termModel} {x : T.X} {y : T'.X} {f : T.R}
 include inducedMap
 theorem polynomial_model_eval_bound (z : FrobeniusNorm m R) (h : HasBoundedAlgCoords m R x) (k : SubFamily m R f) : flagWeightsSatisfy (F R) (T.ev x f) := by
   obtain ⟨P, p, rfl⟩ := k
@@ -39,8 +39,8 @@ theorem polynomial_model_eval_bound (z : FrobeniusNorm m R) (h : HasBoundedAlgCo
   exact alg_bound_mono e ((iterate_le_A_one_of_large z.1).trans inducedMap.iter_le_of_le_nine)
 theorem integral_model_eval_bound (z : FrobeniusNorm m R) (h : HasBoundedAlgCoords m R x) (k : IsBoundedIntegral m R f) : flagWeightsSatisfy (F (F R)) (T.ev x f) := by
   obtain ⟨Q, a, b, c, e⟩ := k
-  have B : ContainsSpecialLinear2 (F R) := z.1.trans (inducedMap.m768693 R)
-  refine alg_bound_mono (bounded_of_root (p := Q.map (T.ev x : T.R →+* ℂ)) (K.P.eq_zero_of_zsmul_eq_zero B) (a.map _).ne_zero (Polynomial.natDegree_map_le.trans (b.trans (inducedMap.m768693 R)))
+  have B : ScaleAtLeast65536 (F R) := z.1.trans (inducedMap.le_apply_self R)
+  refine alg_bound_mono (bounded_of_root (p := Q.map (T.ev x : T.R →+* ℂ)) (K.P.eq_zero_of_zsmul_eq_zero B) (a.map _).ne_zero (Polynomial.natDegree_map_le.trans (b.trans (inducedMap.le_apply_self R)))
     (fun i => ?_) ?_) ((iterate_le_A_one_of_large B).trans inducedMap.iter_le_of_le_nine)
   · rw [Polynomial.coeff_map]; exact polynomial_model_eval_bound inducedMap z h (c i)
   · exact (Polynomial.eval_map_apply (T.ev x : T.R →+* ℂ) f).trans (by rw [e, map_zero])
@@ -50,7 +50,7 @@ theorem height_bound_of_mul_fourth_pow_eq_one {s : ℂ} {b : ℕ} (h : flagWeigh
     (Polynomial.expand_aeval ..).trans e⟩
   rw [Polynomial.coeff_expand exists_injective_family_of_distinct_fibers]
   split_ifs
-  · exact (c _).trans (Nat.cast_le.2 (inducedMap.m768693 R))
+  · exact (c _).trans (Nat.cast_le.2 (inducedMap.le_apply_self R))
   · simp
 theorem exists_bounded_rescaled_lift (L : RationalPeriodMap T T') (z : FrobeniusNorm m' R) (ry : HasBoundedAlgCoords m' R y) (hxBounded : HasBoundedAlgCoords m R x) (smul_of_isIntegral : BoxOutputIndex m' R m L) (lb : L.b ≤ R)
     (h : ∀ t : ℂˣ, ∃ u : ℂˣ, x = u • L.l (t • y)) :
@@ -66,9 +66,9 @@ theorem exists_bounded_rescaled_lift (L : RationalPeriodMap T T') (z : Frobenius
 theorem discriminant_eval_valuation_one (z : HasBoundedModelData m R) (h : HasBoundedAlgCoords m R x) {c I} (n : T.ev x (logHeight2 m c I) ≠ 0) : Ab (F R) fun _ V => V.valuation (T.ev x (logHeight2 m c I)) = 1 := by
   simp only [logHeight2, map_mul, mul_ne_zero_iff] at n ⊢
   intro p hp t V v
-  have l := (inducedMap.m768693 R).trans_lt t
+  have l := (inducedMap.le_apply_self R).trans_lt t
   rw [large_primes_valuation_eq_one (h.flagWeights_ev _) n.2.1 p hp l V v, large_primes_valuation_eq_one (polynomial_model_eval_bound inducedMap z.1 h (z.2 I)) n.2.2 p hp t V v, mul_one, mul_one]
-  simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+  simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow]
   exact Finset.prod_eq_one fun i q => by rw [large_primes_valuation_eq_one (h.flagWeights_ev i) ((m.map_monomial_ne_zero_iff (T.ev x : T.R →+* ℂ)).1 n.1 i q) p hp l V v, one_pow]
 theorem valuation_bound_prime_power_actions (coprime_similitude_spec_holds : CoprimeSimilitudeZpowersSpec F S) (al : GoodReductionAndHeckeBounds F S) (z : Z S r o (S.C D) M m) (hr : r.Prime) :
     ExpansionTermIndex (F r) fun _ v => ∀ Δ, (∀ η ∈ Δ, ∃ j, IsBoundedIsogeny D D (r ^ j) (o.mat η)) → PrimeFieldClosure2 m v.V Δ := by
@@ -79,9 +79,9 @@ theorem valuation_bound_prime_power_actions (coprime_similitude_spec_holds : Cop
     (Subgroup.mem_zpowers η)
 
 theorem assemble_model_valuation_bounds (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (hbMem : N.AdaptedValuationEstimates) (lv : PureShimura2.F.CanonicalHeights2) (tm : Lattice3.isBoundedMeasurable2.KummerInertiaRootGeneration) (etale_integrality_holds : Lattice3.integral_expansion_and_rigid_ring_maps) (u0 : ModPFrobenius.UniformConstantsImplication) (sub : ModPFrobenius.DensePeriodSubspaceIsTop) (inj : ModPFrobenius.GoodPointStatement)
-    (framework_mem_of_intertwine : Lattice3.exists_adapted_valuation_of_chart) (nilpotent_family_criterion_of_inputs : Lattice3.nilpotent_family_prime_criterion) (hTowerAux2 : Lattice3.BoundedSymplecticDiagonalization) (exists_dual_derivations9 : Lattice3.extension_transfers_reduction_props) (progression2 : Lattice3.BoundedWeightEigenbasis) (congruence_level_data_holds : Lattice3.CongruenceSubgroupLevelData) (ext : Lattice3.ResiduePowerLifting) (hDim10 : ExistsThetaCoordModel F S) (full_model_reduction_of_tower : FullModelReductionAbove F)
+    (framework_mem_of_intertwine : Lattice3.exists_adapted_valuation_of_chart) (nilpotent_family_criterion_of_inputs : Lattice3.nilpotent_family_prime_criterion) (hTowerAux2 : Lattice3.BoundedSymplecticDiagonalization) (exists_dual_derivations9 : Lattice3.extension_transfers_reduction_props) (progression2 : Lattice3.BoundedWeightEigenbasis) (congruence_level_data_holds : Lattice3.CongruenceSubgroupLevelData) (ext : Lattice3.ResiduePowerLifting) (hDim10 : ExistsThetaCoordModel F S) (full_model_reduction_of_tower : GoodReductionOutsideModelBound F)
     (exists_finite_fiber_values : ExistsBoundedBaseRep F) (cp : LimitStructureStatement F S) (exists_iterated_contraction : BoundedSymplecticDiagonalization F) (hDynamical : DynamicalSetting2 F S) (hModelChart : ModelChartReductionBridge F S) (bounded_subspace_datum : ExistsBoundedSubdomainData F) (hModelPullback : BoundedAffineModelPullback F S) (coprime_similitude_spec_holds : CoprimeSimilitudeZpowersSpec F S)
-    (al : GoodReductionAndHeckeBounds F S) (binomialMatrix : AnalyticRelationPropagation F) (level2 : uniformGeneralTypeBound) : AllSubspacesVanishingSpec (hxPolar F) S := by
+    (al : GoodReductionAndHeckeBounds F S) (binomialMatrix : AnalyticRelationPropagation F) (level2 : IntegralFamilyStabilizerIndexBound) : AllSubspacesVanishingSpec (hxPolar F) S := by
   intro D c 𝔱 M T o m R exists_model_with_given_periods traceOrthogonalCenter
   classical
   have := inducedMap.selectCoordinateBlock exists_model_with_given_periods.1.1
@@ -94,7 +94,7 @@ theorem assemble_model_valuation_bounds (ch : N.BoundedFrobeniusPrime) (idealUni
   obtain ⟨ρ, hRho⟩ := exists_finite_fiber_values _ _ _ l.one.1 b₁
   obtain ⟨T', m', e, L, -, ms, smul_of_isIntegral, lb, lp, hPeriods⟩ := hModelPullback _ _ _ _ o m (F (F R)) traceOrthogonalCenter.up _ _ _ _ o₁ m₁ _ z z₁ (matrix_bounded_mono hbSpec) (coords_bounded_mono sz) l.ignoreExtra.1
   refine splitData_mono_imp_gt (hDynamical _ _ ρ _ _ _ o₁ m₁ _ hRho z₁) fun r _ hr monoElt den x hx2 hxBounded I => ?_
-  have := inducedMap.selectCoordinateBlock (show ContainsSpecialLinear2 r from show 65536 ≤ r by omega)
+  have := inducedMap.selectCoordinateBlock (show ScaleAtLeast65536 r from show 65536 ≤ r by omega)
   have c1 : c = realMatrix (φ.map Int.cast) *ᵥ D₁.y₀ + z := realCast_intMatrix (φ := φ) ▸ l.pt.1
   obtain ⟨y, a, t₀, ry, hPr, e1, e2⟩ : ∃ (y : T'.X) (a : _) (t : ℂˣ), HasBoundedAlgCoords m' (F (F (F (F (F r))))) y ∧ o₁.pr (e.x y) = D₁.y₀ ∧
       t.1 = L.s a y ∧ x = t • L.l y := by
@@ -138,7 +138,7 @@ theorem assemble_model_valuation_bounds (ch : N.BoundedFrobeniusPrime) (idealUni
       (hp.dvd_factorial.1 (hp.dvd_of_dvd_pow (d.trans dA))))).1 y I τ c _
       (m'.mem_integral_iff.2 ⟨hACard _ (Finset.mem_image_of_mem _ (Finset.mem_univ (a, i))), (m'.mem_integral_iff.1 (b a _ (m.A_top_le_B bot_le (m.z_mem2 _ i)))).2⟩)
   obtain ⟨f1, f2, hFSpec⟩ := exists_dual_derivations9 _ _ m₁ m' e _ p G₁ G'
-  have ignoreExtra : ∀ y' ∈ D.scheme_bound_of_auxiliary_inputs U c, ∃ (y : T'.X) (a : _) (t : ℂˣ), m'.CoordinateFamily v.V y ∧ t.1 = L.s a y ∧ m.CoordinateFamily v.V (t • L.l y) ∧ o.pr (t • L.l y) = y' := fun y' k => by
+  have ignoreExtra : ∀ y' ∈ D.subspaceSlice U c, ∃ (y : T'.X) (a : _) (t : ℂˣ), m'.CoordinateFamily v.V y ∧ t.1 = L.s a y ∧ m.CoordinateFamily v.V (t • L.l y) ∧ o.pr (t • L.l y) = y' := fun y' k => by
     obtain ⟨y', k', rfl⟩ := l.pt.2.le k
     obtain ⟨s, h⟩ := hCompact2 (f2 cp) (e.x.symm (o₁.sec y'))
     obtain ⟨a, t, h1, h2⟩ := q _ h
@@ -148,7 +148,7 @@ theorem assemble_model_valuation_bounds (ch : N.BoundedFrobeniusPrime) (idealUni
     exact (monoElt _).2 ⟨1, by rwa [one_smul]⟩
   have c₁ : IsGoodPoint4 m' v.V y I₁ τ₁ := ⟨hValFst, ⟨u, u1, hValSnd⟩, c₀.2.2⟩
   have fn : ∀ j, ∀ f ∈ m.B v.V ⊥, T.extendedDegree j f → (∀ y I τ, IsGoodPoint4 m v.V y I τ → rescaleRange v.V (τ f)) → (∀ a, SmallAtGaussianPlaces m' v.V (L.lam a f)) →
-      (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.scheme_bound_of_auxiliary_inputs U c → v.V.valuation (T.ev y f) < 1) ∧ ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ Set.range fun k b =>
+      (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.subspaceSlice U c → v.V.valuation (T.ev y f) < 1) ∧ ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ Set.range fun k b =>
         coeff (.single k 1) (τ₁ (L.lam a (m.z (I b)))), v.V.valuation (∑ b, coeff (.single b 1) (τ f) * ξ b) < 1 := fun j f b1 d h hValLt =>
     ⟨fun y' P k => by
       obtain ⟨y, a, t, h1, h2, h3, h4⟩ := ignoreExtra _ k
@@ -187,7 +187,7 @@ theorem combine_good_reduction_bounds (hGoodReduction : ModPFrobenius.GoodReduct
   obtain ⟨x₀, hx0Mem, hx₀⟩ := (hModelChart _ _ _ _ o m _ traceOrthogonalCenter).1 c hSplit exists_model_with_given_periods.2.2.1
   obtain ⟨s₀, hs₀⟩ : ∃ s : ℂˣ, x₀ = s • o.sec c := (o.im.2 _ _).1 ((o.sc c hSplit.1).1.trans hx0Mem.symm)
   refine splitData_mono_imp_gt (reduction_of_canonical_inputs D c 𝔱 M T o m R exists_model_with_given_periods traceOrthogonalCenter) fun r _ hr monoElt hLr => ?_
-  have := inducedMap.selectCoordinateBlock (show ContainsSpecialLinear2 r from show 65536 ≤ r by omega)
+  have := inducedMap.selectCoordinateBlock (show ScaleAtLeast65536 r from show 65536 ≤ r by omega)
   choose W _ hGeneratorsAlg hCover33 hGraphInput using fun q : AdaptedSubspace c 𝔱 × LayeredIndex m => hLr q.1.1 q.1.2 x₀ hx0Mem hx₀.up q.2
   refine splitData_mono_imp (splitData_and (splitData_and (splitData_forall hGraphInput) (valuation_bound_prime_power_actions inducedMap coprime_similitude_spec_holds al traceOrthogonalCenter.up hr)) (splitData_and (splitData_and (valData_to_split_alias (hModelChart _ _ _ _ o m _ traceOrthogonalCenter).2) (splitData_of_large_primes hx₀.point2))
     (splitData_gt (F (F r))))) fun p v hp ⟨⟨h1, hTLe⟩, ⟨⟨hG3, _⟩, h5⟩, hDepthExpLower⟩ Δ x hΔ hxc hValuationAux => ?_
@@ -231,4 +231,4 @@ theorem combine_good_reduction_bounds (hGoodReduction : ModPFrobenius.GoodReduct
   exact hW τ hTauSpec (g i) hu
 
 
-end PureShimuraBounds2.M.hLtMulDivSucc
+end PureShimuraBounds2.M.ModelEvaluationBounds

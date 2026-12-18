@@ -1,6 +1,6 @@
 /- Reading edition
-Recovers polynomial coefficients from evaluations at consecutive rational nodes and proves
-linear comparison inequalities with constant or logarithmic error terms.
+Recovers coefficients of degree < N Q-polynomials via Lagrange interpolation at 0
+to N-1, and deduces a ≤ b from n a ≤ n b + c or + G log(D n + 1) for all n (G ≥ 0).
 -/
 
 module
@@ -13,14 +13,14 @@ open Finset Filter Topology Polynomial
 
 namespace AuxiliaryTheory.TensorDegeneration
 
-def branchSpace {N : ℕ} (ρ : Fin N) : ℚ := (ρ : ℕ)
+def rationalNode {N : ℕ} (ρ : Fin N) : ℚ := (ρ : ℕ)
 
-theorem node_injective {N : ℕ} : Function.Injective (branchSpace (N := N)) :=
+theorem node_injective {N : ℕ} : Function.Injective (rationalNode (N := N)) :=
   fun _ _ h => Fin.ext (Nat.cast_injective h)
 
-noncomputable def lagrangeBasis {N : ℕ} (j : Fin N) : ℚ[X] := Lagrange.basis univ branchSpace j
+noncomputable def lagrangeBasis {N : ℕ} (j : Fin N) : ℚ[X] := Lagrange.basis univ rationalNode j
 
-theorem eval_lagrange_basis_node {N : ℕ} (j k : Fin N) : (lagrangeBasis j).eval (branchSpace k) = if j = k then 1 else 0 := by
+theorem eval_lagrange_basis_node {N : ℕ} (j k : Fin N) : (lagrangeBasis j).eval (rationalNode k) = if j = k then 1 else 0 := by
   split_ifs with h
   · subst h
     exact Lagrange.eval_basis_self node_injective.injOn (mem_univ _)
@@ -31,7 +31,7 @@ theorem natDegree_lagrange_basis_le {N : ℕ} (j : Fin N) : (lagrangeBasis j).na
   simp
 
 theorem coeff_eq_sum_lagrange_evals {N : ℕ} (p : ℚ[X]) (hp : p.natDegree < N) (k : ℕ) :
-    p.coeff k = ∑ ρ : Fin N, (lagrangeBasis ρ).coeff k * p.eval (branchSpace ρ) := by
+    p.coeff k = ∑ ρ : Fin N, (lagrangeBasis ρ).coeff k * p.eval (rationalNode ρ) := by
   have hd : p.degree < (univ : Finset (Fin N)).card := by
     rw [card_univ, Fintype.card_fin]
     exact degree_le_natDegree.trans_lt (by exact_mod_cast hp)
@@ -40,7 +40,7 @@ theorem coeff_eq_sum_lagrange_evals {N : ℕ} (p : ℚ[X]) (hp : p.natDegree < N
   exact sum_congr rfl fun _ _ => mul_comm _ _
 
 theorem sum_basis_coeff_mul_node_pow {N m : ℕ} (hm : m < N) (k : ℕ) :
-    ∑ ρ : Fin N, (lagrangeBasis ρ).coeff k * branchSpace ρ ^ m = if k = m then 1 else 0 := by
+    ∑ ρ : Fin N, (lagrangeBasis ρ).coeff k * rationalNode ρ ^ m = if k = m then 1 else 0 := by
   have := coeff_eq_sum_lagrange_evals (X ^ m : ℚ[X]) (by simpa using hm) k
   simpa [coeff_X_pow] using this.symm
 

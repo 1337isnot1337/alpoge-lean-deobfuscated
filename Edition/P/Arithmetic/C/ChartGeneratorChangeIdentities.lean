@@ -37,13 +37,13 @@ theorem derivation_coordinate_substitution (D : Derivation k K K) : D (aeval x (
     derivative_C, sub_zero, map_mul, aeval_C, smul_eq_mul]
 
 theorem branch_ratio_eq_of_ne (h : BranchSetup.BranchParameterConditions b.branch b.core) {q : IndexQuadruple (Fin s.β.r)} (hq : q.2.2.1 ≠ q.2.2.2) :
-    b.ratio_const_of_sq_eq q = Difference.differenceRatio b.value2 q := by
+    b.branchDiffRatio q = Difference.differenceRatio b.value2 q := by
   have hi := h.inverse _ _ hq
   have hNonzero : b.value2 q.2.2.1 - b.value2 q.2.2.2 ≠ 0 := left_ne_zero_of_mul_eq_one hi
-  rw [ratio_const_of_sq_eq, Difference.differenceRatio, eq_div_iff hNonzero, mul_assoc, mul_comm (b.branch _), value2, value2, hi, mul_one]
+  rw [branchDiffRatio, Difference.differenceRatio, eq_div_iff hNonzero, mul_assoc, mul_comm (b.branch _), value2, value2, hi, mul_one]
 
 theorem branch_ratio_polynomial_eq (h : BranchSetup.BranchParameterConditions b.branch b.core) (v : MarkedBranchSet (Fin s.β.r)) :
-    markedSetPolynomial b.ratio_const_of_sq_eq v = markedSetPolynomial (Difference.differenceRatio b.value2) v := by
+    markedSetPolynomial b.branchDiffRatio v = markedSetPolynomial (Difference.differenceRatio b.value2) v := by
   obtain ⟨⟨T, i, j⟩, hij, hTMem, hTEq⟩ := v
   simp only [markedSetPolynomial, Difference.factorProduct2, Difference.chartFactor]
   refine Finset.prod_congr rfl fun l _ => ?_
@@ -61,7 +61,7 @@ theorem aeval_branch_substitution_eq_ratio (h : BranchSetup.BranchParameterCondi
   rw [mul_comm, ← mul_assoc, ← map_mul, value2, value2, hi, map_one, one_mul]
 
 theorem aeval_branch_auxiliary_eq (v : MarkedBranchSet (Fin s.β.r)) (x y : K) :
-    aevalAeval x y (b.auxiliaryNumerator2 (.inr v)) = aeval (aeval x (b.coordPoly3 (.inr v))) (markedSetPolynomial b.ratio_const_of_sq_eq v) := by
+    aevalAeval x y (b.auxiliaryNumerator2 (.inr v)) = aeval (aeval x (b.coordPoly3 (.inr v))) (markedSetPolynomial b.branchDiffRatio v) := by
   rw [auxiliaryNumerator2, aevalAeval_C, aeval_comp]
 
 private theorem Valid2.denom_ne_zero3 (hb : b.Valid2) : b.denom η ≠ 0 := by

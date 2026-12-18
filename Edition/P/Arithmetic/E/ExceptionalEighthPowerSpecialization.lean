@@ -184,9 +184,9 @@ theorem generic_relation_specialization : GenericRelationSpecialization := by
   let pl : Fin 4 → MvPolynomial (Fin 2) ℚ := fun i =>
     C (c i 0 : ℚ) + C (c i 1 : ℚ) * X 0 + C (c i 2 : ℚ) * X 1
   have hGeneric : ∀ {R : Type} [Field R] [CharZero R] (u v : R) i,
-      aeval ![u, v] (pl i) = ratio_scalar_descends c 1 u v i := by
+      aeval ![u, v] (pl i) = fourLinearForms c 1 u v i := by
     intro R _ _ u v i
-    simp [pl, ratio_scalar_descends]
+    simp [pl, fourLinearForms]
   have hAlgIndep : OctavicParametrization fun i => algebraMap (aeval a : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] L).range L
       (ringHomRange (pl i)) := by
     convert hLRest using 2 with i

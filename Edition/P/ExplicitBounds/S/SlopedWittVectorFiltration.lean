@@ -1,6 +1,8 @@
 /- Reading edition
-Constructs a multiplicative filtration on Witt vectors in characteristic p using sloped
-coefficient bounds and proves sharper filtration estimates for addition carries.
+Defines sloped coefficient bounds constraining Witt vector coefficients up to a fixed
+level by filtration levels that grow with the coefficient index. In characteristic p,
+for a monotone filtration, these bounds form a multiplicative filtration. The addition-
+carry difference for finite sums lies in a shifted level.
 -/
 
 import Q.AdditionalResults.S.ShiftedTeichmullerExpansions
@@ -118,8 +120,8 @@ private theorem add_coeff_sub_eq_select (j : ℕ) (a b : WittVector p S) :
     have hbSplit : WittVector.select P b + bRest = b := WittVector.select_add_select_not P b
     rw [← add_assoc, WittVector.select_add_select_not, hc]
     linear_combination -haSplit - hbSplit
-  have hab := EquivariantBasisChanges.add_coeff_of_low_zero (hi a) (hi b)
-  have hcab := EquivariantBasisChanges.add_coeff_of_low_zero (x := c2) (hi c) hab.1
+  have hab := FilteredWittAux.add_coeff_of_low_zero (hi a) (hi b)
+  have hcab := FilteredWittAux.add_coeff_of_low_zero (x := c2) (hi c) hab.1
   rw [e, WittVector.coeff_add_of_disjoint j, hcab.2, hab.2]
   · simp only [c2, hSelectCoeff, P, lt_irrefl, not_false_eq_true, ↓reduceIte]
     ring

@@ -9,7 +9,7 @@ import P.PureShimura.L.LieLatticeHodgeSpecifications
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 
@@ -40,7 +40,7 @@ def residualTerm2 (c : ℕ) (h : Vec2 n K) : Prop := ⨆ i ∈ Set.Icc (-c : ℤ
 def withinBounds (c : ℕ) (b : ℝ) : Prop := n + 2 ≤ c ∧ 1 ≤ b * v.ν ((2 * c).factorial * (killingMatrix2 L K).det)
 def lieCenter (K : Type) [Field K] : Set (SquareMatrix n K) := {z | ∀ x, z * ad L K x = ad L K x * z}
 def genericFiberMap (S : Set (SquareMatrix n K)) : Subgroup (GL (Fin n) K) := (Submonoid.centralizer S).units
-def smul_up_eq_self (x : Vec2 n K) : Subgroup (GL (Fin n) K) :=
+def vecStabilizer (x : Vec2 n K) : Subgroup (GL (Fin n) K) :=
   Submonoid.units ⟨⟨{g | g *ᵥ x = x}, fun a b => by rw [Set.mem_setOf_eq, ← mulVec_mulVec, b, a]⟩, one_mulVec x⟩
 def G (K : Type) [Field K] : Subgroup (GL (Fin n) K) :=
   Submonoid.units ⟨⟨{g | harm L g}, harm.mul⟩, fun x => by rw [one_mul, mul_one, one_mulVec]⟩ ⊓ genericFiberMap (lieCenter L K)
@@ -115,11 +115,11 @@ structure SameWeightHeightLe (l : ℕ) [Fact l.Prime] (c a β : ℕ) (B : Prop) 
   rowSchedule : (∀ y ∈ [h, h', x], logT (padicVal l) (l ^ β) y) ∧ RationalPeriodMap (padicVal l) (l ^ β) e ∧ RationalPeriodMap (padicVal l) (l ^ β) e₁ ∧ Control (padicVal l) (l ^ β) (t₀⁻¹ * t)
   cut : e₁ ∈ lieCenter L ℚ_[l] ∧ e₁ * e₁ = e₁ ∧ e₁ * e = e ∧ e₁ *ᵥ x = x ∧ e₁ *ᵥ h' = 0
   tt : t ∈ G L ℚ_[l] ⊓ genericFiberMap {δ.1, w.1} ∧ (B → t = t₀) ∧ ∀ i, ∀ y ∈ wt L x i, t₀.1 *ᵥ y = (l : ℚ_[l]) ^ (a * i) • y
-  ww : w ∈ G L ℚ_[l] ∧ w.1 * e = e ∧ ∀ k ∈ G L ℚ_[l], (k.1 * (1 - e₁) = 1 - e₁ → k ∈ smul_up_eq_self h → k ∈ genericFiberMap {δ.1}) ∧
-    (k ∈ genericFiberMap {δ.1} → k ∈ smul_up_eq_self h ⊓ smul_up_eq_self h') ∧ (B → k ∈ genericFiberMap {w.1} ⊓ smul_up_eq_self h → k ∈ genericFiberMap {e})
+  ww : w ∈ G L ℚ_[l] ∧ w.1 * e = e ∧ ∀ k ∈ G L ℚ_[l], (k.1 * (1 - e₁) = 1 - e₁ → k ∈ vecStabilizer h → k ∈ genericFiberMap {δ.1}) ∧
+    (k ∈ genericFiberMap {δ.1} → k ∈ vecStabilizer h ⊓ vecStabilizer h') ∧ (B → k ∈ genericFiberMap {w.1} ⊓ vecStabilizer h → k ∈ genericFiberMap {e})
 variable {L} {c a β : ℕ} {B : Prop} {δ w t : padicGL n l} (d : SameWeightHeightLe L l c a β B δ w t)
 def SameWeightHeightLe.K' : Subgroup (padicGL n l) := ProductExpansionNormBounds L l ⊓ filtrationApproxSubgroup L (padicVal l) d.h' (l ^ a)⁻¹
-def SameWeightHeightLe.P (C : ℕ) : Subgroup (padicGL n l) := congruenceSubgroup3 L (padicVal l) (l ^ (C * β))⁻¹ ⊓ genericFiberMap {d.e, w.1} ⊓ smul_up_eq_self (d.x - d.e *ᵥ d.x) ⊓
+def SameWeightHeightLe.P (C : ℕ) : Subgroup (padicGL n l) := congruenceSubgroup3 L (padicVal l) (l ^ (C * β))⁻¹ ⊓ genericFiberMap {d.e, w.1} ⊓ vecStabilizer (d.x - d.e *ᵥ d.x) ⊓
   filtrationApproxSubgroup L (padicVal l) d.h (l ^ (a + C * β))⁻¹ ⊓ filtrationApproxSubgroup L (padicVal l) d.h' (l ^ (a + C * β))⁻¹
 variable (L)
 structure Lower (K' P : Subgroup (padicGL n l)) (δ w t : padicGL n l) (e : SquareMatrix n ℚ_[l]) (m I J : ℕ) : Prop where
@@ -151,4 +151,4 @@ def BoundedSymplecticDiagonalization : Prop := UniformlyBoundedProperty fun C C'
     Control (padicVal l) (l ^ (4 * a + C' * β)) g ∧ RationalPeriodMap (padicVal l) (l ^ (C' * β)) (g.1 * (1 - d.e₁)) ∧ ∀ y ∈ lo L d.h' 0, logT (padicVal l) 1 y →
       ∃ y' ∈ lo L d.h' 0, logT (padicVal l) (l ^ (C' * β) / l ^ a) (g.1 *ᵥ y - y')) ∧
   ∀ y, ad L ℚ_[l] y * d.e = 0 → logT (padicVal l) 1 ((k * t)⁻¹.1 *ᵥ y) → logT (padicVal l) (l ^ (C' * β)) (d.t₀⁻¹.1 *ᵥ y)
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

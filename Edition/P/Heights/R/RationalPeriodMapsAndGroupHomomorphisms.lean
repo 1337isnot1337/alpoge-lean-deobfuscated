@@ -1,7 +1,14 @@
 /- Reading edition
 Extends rational linear maps to real coordinates and constructs compatible group
 homomorphisms from period matrices and lattice kernel conditions, with a separate
-injectivity criterion.
+injectivity criterion. Warning: several plain names mislead. `progression2` is the
+rational-to-real cast map; `hb` and `den` are basis and density steps for it;
+`ofList2` gives the period coordinate equivalence; `hfNeZero2` proves a rational
+number is zero; `one2` is uniqueness of the group point over a fixed coordinate;
+`exists_addMonoidHom_isLevelStructure` constructs the group homomorphism; `eq_zero_of_zsmul_eq_zero`
+is a matrix intertwining identity with no integer scalar multiple in its statement;
+`IsLevelStructure` is compatibility of a map with the period matrix, not a level
+structure in the usual sense.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements
@@ -68,7 +75,7 @@ variable {u Ω W ρ} {e : Q →+* ℂ} {x : T → LayeredIndex (Fin h) 4 → Q} 
 theorem one2 (B : Base Λ u) {z : Fin g → ℂ} {p p' : G} (a : (z, p) ∈ u) (b : (z, p') ∈ u) : p = p' :=
   sub_eq_zero.1 (B.ker.2 _ (by rw [← sub_self z]; exact u.sub_mem a b))
 
-theorem normalize_with_positions (theta_data_of_period_lattice_map : LevelFourThetaPullback) (alg : ThetaAlgebraicityFromTorsion) (theta_pair_coordinates_result : PairedCoordinatesCutOutByTorsion) (B : Base Λ u) (s : CellAssignment Ω) (s' : CellAssignment W) (periodPoints2 : PointsOverEmbedding e W x τ ρ) (hπ : ∀ a, (remaining_condition Ω (withTensor a), π a) ∈ u)
+theorem exists_addMonoidHom_isLevelStructure (theta_data_of_period_lattice_map : LevelFourThetaPullback) (alg : ThetaAlgebraicityFromTorsion) (theta_pair_coordinates_result : PairedCoordinatesCutOutByTorsion) (B : Base Λ u) (s : CellAssignment Ω) (s' : CellAssignment W) (periodPoints2 : PointsOverEmbedding e W x τ ρ) (hπ : ∀ a, (remaining_condition Ω (withTensor a), π a) ∈ u)
     (hΛ : ∀ a, remaining_condition Ω a ∈ Λ → a ∈ standardLattice2 g) {I : Type} [Fintype I] {y : G → I → Q} {H : Matrix (Fin g) (Fin g) ℂ} {ϑ : (Fin g → ℂ) → I → ℂ} (t0 : AuxIndex2 Λ H ϑ)
     (t1 : ∀ z, ϑ z ≠ 0) (t2 : ∀ z p, (z, p) ∈ u → ∃ κ : ℂ, ϑ z = κ • (e ∘ y p)) (hThetaLattice : ∀ z w (κ : ℂ), ϑ z = κ • ϑ w → z - w ∈ Λ)
     (hSurjTheta : ∀ z (κ : ℂ) η, ϑ z = κ • (e ∘ η) → ∃ p, (z, p) ∈ u) (hN : ∀ a, remaining_condition W (withTensor (ψ a)) = N *ᵥ remaining_condition Ω (withTensor a)) (hk : ∀ a, π a = 0 → ψ a ∈ intLattice _) :
@@ -84,13 +91,13 @@ theorem normalize_with_positions (theta_data_of_period_lattice_map : LevelFourTh
   obtain ⟨H', hHSpec, hEvalScalar, -, r1⟩ := theta_data_of_period_lattice_map g h Λ W N s' lt
   have nz : ∀ z, hHSpec z ≠ 0 := fun z => by
     obtain ⟨b, hb⟩ := hSurj (N *ᵥ z)
-    obtain ⟨κ, hK6, hCoordEq26⟩ := r1 z b hb
-    rw [hCoordEq26]
+    obtain ⟨κ, hK6, hThetaCoordEq⟩ := r1 z b hb
+    rw [hThetaCoordEq]
     exact smul_ne_zero hK6 (s'.thetaTorsion_ne_zero (by decide) (by decide) b)
   have hEvalProportional : ∀ z b t, remaining_condition W b = N *ᵥ z → ρ t = b → ∃ c : ℂ, hHSpec z = c • (e ∘ x t) := fun z b t hb a => by
-    obtain ⟨κ, -, hCoordEq26⟩ := r1 z b hb
+    obtain ⟨κ, -, hThetaCoordEq⟩ := r1 z b hb
     obtain ⟨c, hc⟩ := periodPoints2.val t b a
-    exact ⟨κ * c, by rw [hCoordEq26, hc, smul_smul]⟩
+    exact ⟨κ * c, by rw [hThetaCoordEq, hc, smul_smul]⟩
   have al := alg g G e Λ u B I _ H H' ϑ hHSpec y t0 hEvalScalar (fun z => ⟨t1 z, nz z⟩) t2 hThetaLattice fun z k hK6 m => by
     obtain ⟨v, rfl⟩ := P.surjective z
     rw [← map_nsmul, ← hP] at m
@@ -103,9 +110,9 @@ theorem normalize_with_positions (theta_data_of_period_lattice_map : LevelFourTh
   have ex : ∀ p, ∃ t, ∀ z (b : V (Fin h)), (z, p) ∈ u → remaining_condition W b = N *ᵥ z → ρ t = b := fun p => by
     obtain ⟨z₀, m₀⟩ := B.jet_block_map_eq_top p
     obtain ⟨b₀, h₀⟩ := hSurj (N *ᵥ z₀)
-    obtain ⟨κ, hK6, hCoordEq26⟩ := r1 z₀ b₀ h₀
+    obtain ⟨κ, hK6, hThetaCoordEq⟩ := r1 z₀ b₀ h₀
     obtain ⟨c, η, hc⟩ := al z₀ p m₀
-    obtain ⟨t, ht⟩ := periodPoints2.all b₀ (κ⁻¹ * c) η (by rw [← smul_smul, ← hc, hCoordEq26, inv_smul_smul₀ hK6])
+    obtain ⟨t, ht⟩ := periodPoints2.all b₀ (κ⁻¹ * c) η (by rw [← smul_smul, ← hc, hThetaCoordEq, inv_smul_smul₀ hK6])
     refine ⟨t, fun z b m hb => ht.trans (QuotientAddGroup.eq.2 ?_)⟩
     obtain ⟨b', m', e'⟩ := lt (z - z₀) ((B.ker.1 _).1 (by rw [← sub_self p]; exact u.sub_mem m m₀))
     rw [mulVec_sub, ← hb, ← h₀, hP', hP', hP', ← map_sub] at e'

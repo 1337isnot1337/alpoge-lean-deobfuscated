@@ -45,7 +45,7 @@ theorem ExtensionRequirement.of_affine_compatible {n : ℕ} {S : HasLocalProduct
 theorem exists_compatible_sequence_realizing (O : AdmissibleData K (finitaryGL p)) (X : EquivariantFiltrationPair O.a) (τ : ℕ → CoordinateGenerator) :
     ∃ (Ω : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a Ω.a) (Y : ℕ → EquivariantFiltrationPair Ω.a), d.AffineCompatible X (Y 0) ∧
       (∀ i j, Compatible3 (Y i) (Y j)) ∧ ∀ n, ExtensionRequirement Y n (τ n) := by
-  choose T e isActiveSlot done using fun n (S : HasLocalProductExpansion K p n) ↦ S.exists_power_series_correction
+  choose T e isActiveSlot done using fun n (S : HasLocalProductExpansion K p n) ↦ S.exists_extension
   let S : ∀ n, HasLocalProductExpansion K p n := fun n ↦
     Nat.rec ⟨O, fun _ ↦ X, fun _ _ _ _ ↦ X.compatible_refl⟩ (fun n S ↦ T n S (τ n)) n
   obtain ⟨Ω, l, Y, h⟩ := exists_dimension_preserving_extension S (fun n ↦ e n (S n) (τ n)) fun n ↦ isActiveSlot n (S n) (τ n)

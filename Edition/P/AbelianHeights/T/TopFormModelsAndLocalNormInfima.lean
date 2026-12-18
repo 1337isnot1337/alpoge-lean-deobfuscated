@@ -18,7 +18,7 @@ variable {g : ℕ} {L K : Type} [Field L] [Field K] [Algebra L K]
 
 def smul (m : ImportedTopFormModel L K g) (c : L) (hc : c ≠ 0) : ImportedTopFormModel L K g where
   ring := m.ring
-  toAlgebra2 := m.toAlgebra2
+  ringFinitelyGenerated := m.ringFinitelyGenerated
   isFractionRing := m.isFractionRing
   coord := m.coord
   isTranscendenceBasis := m.isTranscendenceBasis

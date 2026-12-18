@@ -23,7 +23,7 @@ theorem shiftedProfile_support_of_admissible {ω : PrimeWeights2} {n k N M : ℕ
     (hw : UnitIntervalModel ω n k f β₀ h η) {β : Fin N × Fin k × Fin M} {j : ℕ} {μ : ℝ}
     (hb : profile2 (n := k) f h η β j μ ≠ 0) : 2 * μ ≤ 3 * h := by
   obtain ⟨hh, hη, -, -, hBeta, hβ₀, -, -⟩ := hw
-  unfold profile2 WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate at hb
+  unfold profile2 WeightSystem.toBoundedStep WeightSystem.indicatorBelow at hb
   by_cases hμ : 0 < μ
   · rw [if_pos hμ] at hb
     by_cases hj : j < f β.1 (⌈Real.log (μ / h) / η⌉ - 1) - (β.2.1 : ℕ)

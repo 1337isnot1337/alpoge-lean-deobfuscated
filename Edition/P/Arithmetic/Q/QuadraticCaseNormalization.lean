@@ -1,6 +1,6 @@
 /- Reading edition
-Computes the value of a normalized general bivariate quadratic at integer points and
-reduces a bijective quadratic pairing polynomial to that explicit normal form.
+Evaluate a general bivariate quadratic at integer arguments. Use the line and sparsity
+hypotheses to reduce a quadratic pairing polynomial to the form 2f = (x + y)² + dx + ey + g.
 -/
 
 module
@@ -33,7 +33,7 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
     have := he x y
     rw [val_normalize_quadric] at this
     simpa using this
-  have hNotQuadricRepresentation : ¬ HasLinearRayFamily (binaryQuadratic A B C' D E G) firstQuadrant := by
+  have hNotLinearRayFamily : ¬ HasLinearRayFamily (binaryQuadratic A B C' D E G) firstQuadrant := by
     intro hL
     refine hData _ _ hL fun z hz w hw hzw => ?_
     obtain ⟨z₁, z₂⟩ := z
@@ -73,7 +73,7 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
   have hAbsTwoDLeK : |2 * D| ≤ K := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hK
   have hAbsTwoELeK : |2 * E| ≤ K := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hK
   have hKG : |2 * G| ≤ K := le_trans (le_max_right _ _) hK
-  have hDerivBounds := abs_le.1 hAbsTwoDLeK
+  have hTwoDBounds := abs_le.1 hAbsTwoDLeK
   have hKAuxBounds := abs_le.1 hAbsTwoELeK
   have hKGBounds := abs_le.1 hKG
   have hK0 : (0 : ℚ) ≤ K := by positivity
@@ -85,13 +85,13 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
       have hpos : (0 : ℚ) ≤ e ((K + 1 : ℕ), 0) := by positivity
       push_cast at hWitness
       have h1 : 2 * D * ((K : ℚ) + 1) ≤ K * ((K : ℚ) + 1) :=
-        mul_le_mul_of_nonneg_right hDerivBounds.2 (by positivity)
+        mul_le_mul_of_nonneg_right hTwoDBounds.2 (by positivity)
       have h2 : 2 * A * ((K : ℚ) + 1) ^ 2 ≤ -1 * ((K : ℚ) + 1) ^ 2 :=
         mul_le_mul_of_nonneg_right (by rw [ha]; exact h') (by positivity)
       nlinarith
     · exfalso
       subst h
-      refine hNotQuadricRepresentation (quadratic_reduction_of_isotropic A B C' D E G 1 0 0 1 (by norm_num) (by norm_num) le_rfl le_rfl
+      refine hNotLinearRayFamily (quadratic_reduction_of_isotropic A B C' D E G 1 0 0 1 (by norm_num) (by norm_num) le_rfl le_rfl
         (by norm_num) ?_)
       push_cast at ha
       linarith
@@ -110,7 +110,7 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
       nlinarith
     · exfalso
       subst h
-      refine hNotQuadricRepresentation (quadratic_reduction_of_isotropic A B C' D E G 0 1 1 0 (by norm_num) le_rfl (by norm_num)
+      refine hNotLinearRayFamily (quadratic_reduction_of_isotropic A B C' D E G 0 1 1 0 (by norm_num) le_rfl (by norm_num)
         (by norm_num) le_rfl ?_)
       push_cast at hc
       linarith
@@ -146,7 +146,7 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
     set r : ℚ := (-b - ((|s| : ℤ) : ℚ)) / a with hr
     have hMulREq : (a : ℚ) * r = -b - ((|s| : ℤ) : ℚ) := by rw [hr]; field_simp
     have hr0 : 0 ≤ r := by rw [hr]; exact div_nonneg (by linarith) (by linarith)
-    refine hNotQuadricRepresentation (quadratic_reduction_of_isotropic A B C' D E G r 1 1 0 (by norm_num) hr0 (by norm_num) (by norm_num)
+    refine hNotLinearRayFamily (quadratic_reduction_of_isotropic A B C' D E G r 1 1 0 (by norm_num) hr0 (by norm_num) (by norm_num)
       le_rfl ?_)
     have hz : (a : ℚ) * (A * r ^ 2 + B * r * 1 + C' * 1 ^ 2) = 0 := by
       rw [hb, show A = a / 2 by linarith, show C' = c / 2 by linarith]

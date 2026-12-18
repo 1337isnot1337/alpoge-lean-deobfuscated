@@ -34,9 +34,9 @@ theorem smul_inv_tor_of_preserves_grading {g : LinearGroup p m} (h : mapsLevels 
   rw [smul_inv_tor_eq_limit_smul, X.limitSmul_gradingOf h]
 theorem preserves_grading_mul {g g' : LinearGroup p m} (h : mapsLevels g k k) (h' : mapsLevels g' k k) : mapsLevels (g * g') k k :=
   fun w => by rw [actOn_mul, h' w, h w]
-abbrev eq_zero_of_zsmul_eq_zero (a c : ℕ) : ℕ →₀ ℤ := Finsupp.single a 1 + Finsupp.single c 1
+abbrev pairGrading (a c : ℕ) : ℕ →₀ ℤ := Finsupp.single a 1 + Finsupp.single c 1
 
-theorem paired_shear_preserves_pair_grading (h : FourPointHypotheses a b c d) : mapsLevels (pairedShear q a b c d) (eq_zero_of_zsmul_eq_zero a c) (eq_zero_of_zsmul_eq_zero a c) :=
+theorem paired_shear_preserves_pair_grading (h : FourPointHypotheses a b c d) : mapsLevels (pairedShear q a b c d) (pairGrading a c) (pairGrading a c) :=
   preserves_grading_mul (shear_preserves_grading (by simp [Finsupp.single_apply, h.ac, h.ac.symm]) q)
     (shear_preserves_grading (by simp [Finsupp.single_apply, h.selectedCoordinates, h.quarterMin.symm, h.ad, h.cd]) q)
 private theorem transvections_commute_of_distinct (h : FourPointHypotheses a b c d) :
@@ -55,10 +55,10 @@ theorem graded_of_isUnit (h : a ≠ b) (hs : IsUnit s) : X.levelCompatible (Fins
     (X.level_zero_unit_block_compatible f.cd hs)).map (paired_shear_preserves_pair_grading (q := p ^ i) f) (.inl fg)).proj (fg.map _) c).proj
       ((fg.map _).map _) d
   erw [erase_pair_pairedShear_slopeBlock f] at h1
-  rwa [eq_zero_of_zsmul_eq_zero, Finsupp.erase_add, Finsupp.erase_add, Finsupp.erase_single_ne f.ac.symm,
+  rwa [pairGrading, Finsupp.erase_add, Finsupp.erase_add, Finsupp.erase_single_ne f.ac.symm,
     Finsupp.erase_single, Finsupp.erase_zero, add_zero, Finsupp.erase_single_ne f.ad.symm] at h1
 def pairGradingTwist (a c : ℕ) (N : Condition p m) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) : Ω.F :=
-  unitAction2 ((X.leftComponent (eq_zero_of_zsmul_eq_zero a c)).tor p D t)⁻¹ • X.ζ N
+  unitAction2 ((X.leftComponent (pairGrading a c)).tor p D t)⁻¹ • X.ζ N
 
 theorem packed_pair_twist_single_twist (h : FourPointHypotheses a b c d) (hs : IsUnit s) (t : ι → (PrimeFieldClosure p)ˣ) :
     UniformGeometricApprox p (fun D x => pairGradingTwist X a c (twistedBlock i a b s) D (t x)) fun D x => X.inverseTorusTranslate i a b s D (t x) := by
@@ -84,7 +84,7 @@ theorem packed_paired_shear_twists (h : FourPointHypotheses a b c d) : UniformGe
       pairGradingTwist X a c (modularAction (pairedShear q a b c d) (twistedBlock 0 c d (-1))) D x.1.1)
     fun D x => pairGradingTwist X a c (modularAction (pairedShear q a b c d) (twistedBlock 0 c d 1)) D x.1.2 := by
   have hTwistSwap : ∀ N D t, pairGradingTwist X c a N D t = pairGradingTwist X a c N D t := fun _ _ _ => by
-    simp only [pairGradingTwist, eq_zero_of_zsmul_eq_zero, add_comm]
+    simp only [pairGradingTwist, pairGrading, add_comm]
   have e := fun (s : ZMod (p ^ (m + 1))) (hs : IsUnit s) (t : AdmissiblePathPair p → (PrimeFieldClosure p)ˣ) =>
     (UniformGeometricApprox.of_eq2 fun D x => hTwistSwap _ _ _).symm.trans (packed_pair_twist_single_twist X (i := 0) h.symm hs t)
   have r := ((e _ isUnit_one.neg fun x => x.1.1).smul fun _ _ =>
@@ -108,7 +108,7 @@ theorem pair_twist_eq_with_auxiliary_blocks (h : FourPointHypotheses a b c d) (h
   have e' := X.additionLawsExistIff.mod (modularAction (pairedShear (p ^ i) a b c d) (twistedBlock 0 c d s)) (bracket2 1 c d)
     (.inl ((slopeBlock_fg 0 c d s).map _)) (.inl scaledPlane_fg)
   rw [pairedShear_slopeBlock_sup_plane h, pairedShear_slopeBlock_inf_plane h hi] at e'
-  have := congrArg (unitAction2 ((X.leftComponent (eq_zero_of_zsmul_eq_zero a c)).tor p D t)⁻¹ • ·) (e'.trans e.symm)
+  have := congrArg (unitAction2 ((X.leftComponent (pairGrading a c)).tor p D t)⁻¹ • ·) (e'.trans e.symm)
   simpa only [pairGradingTwist, ValPreservingAut.smul_box, inv_tor_smul_eq_of_cancels (X.gradingOf_cancels_zeta (.inl scaledPlane_fg) (homogeneous_scaledPlane _))] using this
 theorem paired_shear_fixes_auxiliary_block (h : FourPointHypotheses a b c d) :
     X.a (transvectionElem a (basisVector b) * transvectionElem c (basisVector d)) • X.ζ (bracket2 q c d) = X.ζ (bracket2 q c d) := by

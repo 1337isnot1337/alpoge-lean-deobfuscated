@@ -1,7 +1,8 @@
 /- Reading edition
-Defines projective chart data, naive and canonical heights, regulators, and propositions
-asserting explicit Ackermann-sized height bounds for abelian varieties with generating
-points, plus Northcott finiteness.
+Defines projective chart data, naive and canonical heights, and regulators. States
+propositions giving Ackermann-sized bounds from generating points, a lower bound and
+count for points of bounded canonical height, and finiteness of isomorphism classes
+of abelian varieties below a height bound.
 -/
 
 import P.AbelianHeights.M.ModelMultiplierDegreeCriteria
@@ -63,7 +64,7 @@ def ImportedLangSilverman : Prop := UniformEmbeddingBound fun {_ _ A _} c B => A
 
 def heightBound_of_small_generators : Prop := UniformEmbeddingBound fun {_ _ A _} c B => A.dim ≠ 0 → ∀ t, IsContentGenerator {P | c.canonicalHeight8 P ≤ t} → ImportedBelow A (B * t)
 
-def DegreeBalance : Prop := UniformEmbeddingBound fun {_ _ A _} c B => (∀ P, ¬ IsOfFinAddOrder P → 1 ≤ B * c.canonicalHeight8 P) ∧
+def HeightGapAndSubgroupCount : Prop := UniformEmbeddingBound fun {_ _ A _} c B => (∀ P, ¬ IsOfFinAddOrder P → 1 ≤ B * c.canonicalHeight8 P) ∧
   ∀ (r T : ℕ) (Γ : AddSubgroup (RationalPoints A)), Module.rank ℤ Γ ≤ r →
     {P ∈ Γ | c.canonicalHeight8 P ≤ T}.encard ≤ (B * ((B * T).sqrt + 1) ^ r : ℕ)
 

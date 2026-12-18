@@ -1,7 +1,7 @@
 /- Reading edition
-Equips approximable families with a metric and proves continuity, Lipschitz, measurability
-and integrability properties of local pairings, sandwiching them between Gram pairings and
-controlling truncations.
+For infinite K, extends generated-filtration bounds by density to sandwich localPairing
+between Gram pairings, prove continuity in z and degreeIntegrand integrability, and
+show truncated ProjectiveFiltration pairings are continuous and converge.
 -/
 
 module
@@ -87,7 +87,7 @@ theorem integrable_centered_localPairing : Integrable (Filtration2.degreeIntegra
   refine Filtration2.integrable_degreeIntegrand_of_bounds (measurable_localPairing_step ξ s z) ?_ ?_
     fun a => ⟨gram_const_le_localPairing s z _, localPairing_le_gram_fiber s z _⟩
   · simpa only [local_pairing_top, ProjectiveFiltration.constantLift,
-      Filtration2.degree_map2] using Filtration2.integrable_centered_inner_step ξ (ProjectiveFiltration.constantLift Λ z)
+      Filtration2.firstMoment_map2] using Filtration2.integrable_centered_inner_step ξ (ProjectiveFiltration.constantLift Λ z)
   · simpa only [local_pairing_top] using! Filtration2.integrable_centered_inner_step (ξ.eval2 s) z
 
 private theorem abs_degreeIntegrand_le {z₁ z z₂ : M.F} (h₁ : z₁ ≤ z) (h₂ : z ≤ z₂) (a : ℝ) :

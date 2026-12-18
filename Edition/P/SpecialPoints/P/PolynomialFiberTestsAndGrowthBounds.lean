@@ -64,7 +64,7 @@ theorem ack_growth_of_bounded_parameters : algebraicAdmissibleGrowth := fun s ζ
   refine ⟨⟨fun x y h => (ack_mono_right 6).iterate 10 (Nat.add_le_add_right h R),
     fun t => Setup6.up (j := 9) ((ack_mono_right 6).iterate 9 le_self_add) (by decide)⟩,
     ⟨Setup6.standardProductBasis (l.trans le_add_self), fun i => (K.EqualityExpansion.algebraic_height_properties R _ (a i)).1.trans (g 0 R (le_add_self.trans (ground_le_iterated_scale _ _)))⟩, fun t P p z => ?_⟩
-  have b' : 2 ≤ t + R := by unfold ContainsSpecialLinear2 at b; omega
+  have b' : 2 ≤ t + R := by unfold ScaleAtLeast65536 at b; omega
   have q := (boundedPoly_bind (σ := Empty) (R := t + R) (f := fun i => C (ζ i)) (T := map (Int.castRingHom ℂ) P) (by simp)
     (by rw [Fintype.card_fin]; omega) b' (fun i => boundedPoly_C (alg_bound_mono (a i) le_add_self))
     ⟨(Finset.sup_mono (support_map_subset _ P)).trans (p.1.trans le_self_add), fun m => by

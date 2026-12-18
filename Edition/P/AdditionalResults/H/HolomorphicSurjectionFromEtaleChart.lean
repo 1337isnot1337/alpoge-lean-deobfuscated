@@ -15,8 +15,8 @@ open Algebra.TensorProduct (productMap includeLeft includeRight)
 theorem exists_holomorphic_lattice_cover {F : Type} [Field F] {n : ℕ} {A : AbelianVariety3 F} (C : EtaleIdentityChart A n) (σ : F →+* ℂ) :
     ∃ u : (Fin n → ℂ) →+ CoordinateFamily A σ, Function.Surjective u ∧ DiscreteTopology u.ker ∧
       Submodule.span ℝ (u.ker : Set (Fin n → ℂ)) = ⊤ ∧ ∀ z (W : A.X.left.Opens) (s : Γ(A.X.left, W)),
-        ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ W → (∀ᶠ x in 𝓝 z, ⊤ ≤ (u x).exists_morphism_of_point_map ⁻¹ᵁ W) ∧
-          DifferentiableAt ℂ (fun x => ev (u x).exists_morphism_of_point_map W s) z := by
+        ⊤ ≤ (u z).schemeHom ⁻¹ᵁ W → (∀ᶠ x in 𝓝 z, ⊤ ≤ (u x).schemeHom ⁻¹ᵁ W) ∧
+          DifferentiableAt ℂ (fun x => ev (u x).schemeHom W s) z := by
   let _ := σ.toAlgebra
   obtain ⟨o, hoEq⟩ : ∃ o : C.S →ₐ[F] ℂ, o = (Algebra.ofId F ℂ).comp C.o := ⟨_, rfl⟩
   have ho : 1 = translateWitt o ≫ C.θ := by rw [hoEq, specOverMap_comp, Category.assoc, ← C.one, MonObj.comp_one]

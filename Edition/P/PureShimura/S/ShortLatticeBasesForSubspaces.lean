@@ -9,12 +9,12 @@ import P.PureShimura.W.WeightFiltrationOfSplitSl2
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 open N.A (weightFiltration7 HasIntegralEigenvalues ev mem_realSpan_adjoin ArithmeticComputability IsSplitGadget IsAdInvariant IsInvariantSubmodule)
 open Module (finrank)
 variable {n : ℕ} {D : Datum2} {x u E w h : Vec2 D.n ℝ} {P : IntGL D.n} {T : ℝ} {S : Submodule ℝ (Vec2 D.n ℝ)}
@@ -23,7 +23,7 @@ theorem exists_int_trace_of_lattice {f : Module.End ℝ (Vec2 D.n ℝ)} (k : ∀
   choose m hm using fun i => basis_repr_int_of_mem_lattice (P := 1) (k _ (basis_mem_lattice (P := 1) i)) i
   exact ⟨∑ i, m i, by simp only [LinearMap.trace_eq_matrix_trace ℝ (coordinateVector2 1), trace, diag, LinearMap.toMatrix_apply, hm, Int.cast_sum]⟩
 
-theorem consequence_of_common_and_shared (r : IsInvariantSubmodule (N.hBound6.rho2 D) S) : ∃ π : Module.End ℝ (Vec2 D.n ℝ), (∀ v ∈ integralLattice3 D.n, π v ∈ integralLattice3 D.n) ∧
+theorem consequence_of_common_and_shared (r : IsInvariantSubmodule (N.NilpotentOrbitDegeneration.rho2 D) S) : ∃ π : Module.End ℝ (Vec2 D.n ℝ), (∀ v ∈ integralLattice3 D.n, π v ∈ integralLattice3 D.n) ∧
     ∀ v, π v ∈ S ∧ (v ∈ S → π v = v) := by
   obtain ⟨S', c⟩ := S.exists_isCompl
   obtain ⟨q, hq⟩ : ∃ q : Vec2 D.n ℤ →ₗ[ℤ] Vec2 D.n ℝ, ∀ a, q a = 0 ↔ frameZeroSet a ∈ S :=
@@ -37,7 +37,7 @@ theorem consequence_of_common_and_shared (r : IsInvariantSubmodule (N.hBound6.rh
   obtain ⟨A, e⟩ : ∃ A : SquareMatrix D.n ℤ, ∀ a, A *ᵥ a = a - g (q.rangeRestrict a) :=
     ⟨LinearMap.toMatrix' (LinearMap.id - g ∘ₗ q.rangeRestrict), fun a => by rw [← toLin'_apply, toLin'_toMatrix']; rfl⟩
   refine ⟨(A.map (Int.cast : ℤ → ℝ)).mulVecLin, fun _ => int_matrix_mulVec_mem_lattice A, fun v => ⟨?_, fun m =>
-    (realSpan_le_iff (W := LinearMap.eqLocus _ LinearMap.id)).2 (fun b p => ?_) ((N.hBound6.rationalPart_eq_of_defined r).ge m)⟩⟩
+    (realSpan_le_iff (W := LinearMap.eqLocus _ LinearMap.id)).2 (fun b p => ?_) ((N.NilpotentOrbitDegeneration.rationalPart_eq_of_defined r).ge m)⟩⟩
   · rw [← (coordinateVector2 1).sum_repr v, map_sum]
     refine sum_mem fun i _ => ?_
     rw [map_smul, basis_eq_cast_transpose_row, mulVecLin_apply, ← castVec_mulVec2, e]
@@ -69,12 +69,12 @@ theorem SpannedByShortVectors.map (t : 2 ≤ T) {f : Module.End ℝ (Vec2 D.n �
 
 def e3 (n : ℕ) : ℕ := 1 + (4 * n + 5 + hIdem4 n + 1 + 1) * n * 4
 theorem gen {a : Option (Fin D.n) → ℤ} {ψ : ℤ → ℝ} {γ : ℝ} (Z : SizeAtMost2 (killingBilin D) (twistTerm D x) (coordinateVector2 P) a ψ h γ) (B : BoundedSubdatumReduction D x P T) (l : D.n ≤ n)
-    (R : IsSplitGadget (twistTerm D x) x E w) (i : HasIntegralEigenvalues w) (st : ∀ z ∈ weightFiltration6 (coordinateVector2 P) a 0, IsAdInvariant z (ev w 2)) (hPolyEv : IsInvariantSubmodule (N.hBound6.rho2 D) (ev w 2)) (m : ℤ) :
+    (R : IsSplitGadget (twistTerm D x) x E w) (i : HasIntegralEigenvalues w) (st : ∀ z ∈ weightFiltration6 (coordinateVector2 P) a 0, IsAdInvariant z (ev w 2)) (hPolyEv : IsInvariantSubmodule (N.NilpotentOrbitDegeneration.rho2 D) (ev w 2)) (m : ℤ) :
     SpannedByShortVectors D x (T ^ e3 n) (weightFiltration7 w m) := by
   have M := (all_domains D).cartanDecompositionPoint x B.1
   have C := Z.C
   have t := B.2.1
-  obtain ⟨φ, r⟩ := N.hBound6.mem_roots_map_of_eval_eq_zero (D := D)
+  obtain ⟨φ, r⟩ := N.NilpotentOrbitDegeneration.mem_roots_map_of_eval_eq_zero (D := D)
   choose π p1 p2 using fun m => consequence_of_common_and_shared (N.A.weightFiltration_stable M R i r (fun φ ψ u x z => (PrimeFiltrationFamily.killing_pairing_rat_cast_real _ _).trans (by
     rw [killing_symm, rational_functional_pairing, show killingBilin D (countable_algebraicClosure_rat (ψ ∘ u)) x = 0 from z, map_zero, Rat.cast_zero])) hPolyEv m)
   have hAmbientLe : weightFiltration6 (coordinateVector2 P) a 0 ≤ weightFiltration7 w 0 := fun z k => (N.A.mem_weightFiltration_zero_iff M R i).2 (st z k)
@@ -84,7 +84,7 @@ theorem gen {a : Option (Fin D.n) → ℤ} {ψ : ℤ → ℝ} {γ : ℝ} (Z : Si
     rw [N.A.killing_trace_formula M R i p2 (hAmbientLe (weightSubmodule_antitone ((hs j).1 k) (basis_mem_weightSubmodule_self j)))]
     exact exists_int_trace_of_lattice fun v q => bracket_mem_lattice (basis_mem_lattice j) (sub_mem (sub_mem (add_mem (add_mem (add_mem (p1 2 v q) (p1 1 v q)) (p1 0 v q))
       (p1 (-1) v q)) q) q)) (castIntVec_mem_lattice _)
-  have hMemLevelOne : u - generatorPencil D • w ∈ weightFiltration6 (coordinateVector2 P) a 1 := by
+  have hMemLevelOne : u - killingDet D • w ∈ weightFiltration6 (coordinateVector2 P) a 1 := by
     rw [N.A.smul_eq_sum_dual_basis C (killing_pairing_dual_vector (P := P)), ← Finset.sum_add_sum_compl s, hu, sub_add_cancel_left, neg_mem_iff]
     exact sum_mem fun j k => Submodule.smul_mem _ _ (weightSubmodule_antitone (by have := mt (hs j).2 (Finset.mem_compl.1 k); omega) (dual_vector_mem_filtration Z j))
   have expMap := (R.expMap M).trans ((hodge_self_le_dim (mem_periods_of_mem_domain B.1)).trans (natCast_le_pow2 l t))
@@ -105,7 +105,7 @@ theorem gen {a : Option (Fin D.n) → ℤ} {ψ : ℤ → ℝ} {γ : ℝ} (Z : Si
         (Z.F.empty2 fun b v m => weightSubmodule_antitone (add_comm b 1).le (Z.F.monoElt _ _ _ hMemLevelOne _ m)), add_sub_cancel]
       refine ((ih (by omega)).map t (j := 4 * n + 5 + hIdem4 n + 1 + 1) (fun v m => ?_) _).mono (pow_le_pow_of_le6 t ?_)
       · rw [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, LieAlgebra.ad_apply]
-        refine ⟨sub_mem (bracket_mem_lattice u1 m) (int_smul_mem_lattice ⟨(k - 2) * (killingMatrix2 D.L ℤ).det, by rw [Int.cast_mul, generatorPencil]⟩ m), (C.norm_sub_le3 _ _).trans ?_⟩
+        refine ⟨sub_mem (bracket_mem_lattice u1 m) (int_smul_mem_lattice ⟨(k - 2) * (killingMatrix2 D.L ℤ).det, by rw [Int.cast_mul, killingDet]⟩ m), (C.norm_sub_le3 _ _).trans ?_⟩
         have hKLeFour : (k : ℝ) ≤ 4 := by exact_mod_cast k.le_succ.trans q
         have d := add_bound t hQuadLe4 (((mul_pow ((k - 2 : ℤ) : ℝ) _ 2).trans_le (mul_le_pow_add5 t (le_trans (by
           push_cast; nlinarith [k.cast_nonneg (α := ℝ)]) hNegFourSqLe) (B.dualValuation l).1 (sq_nonneg _))).trans (pow_le_pow_of_le6 t (by omega)))
@@ -151,11 +151,11 @@ theorem exists_short_basis (m : x ∈ D.X) (l : D.n ≤ n) (t : 2 ≤ T) {e : �
     rw [cartanForm_smul]
     linarith [add_bound t d d]
 
-def cusp_of_orders_11223 {W : ℤ → Submodule ℝ (Vec2 D.n ℝ)} (m0 : x ∈ D.X) (R : IsSplitGadget (twistTerm D x) x E w) (F : TriBits W) (F' : Dual (killingBilin D) W)
+def mkNilpotentConeData {W : ℤ → Submodule ℝ (Vec2 D.n ℝ)} (m0 : x ∈ D.X) (R : IsSplitGadget (twistTerm D x) x E w) (F : TriBits W) (F' : Dual (killingBilin D) W)
     (st : ∀ z ∈ W 0, IsAdInvariant z (ev w 2)) {m : ℕ} {ν : Fin m → Vec2 D.n ℤ} (li : LinearIndependent ℤ ν)
     (hN : ∀ j, frameZeroSet (ν j) ∈ ArithmeticComputability (killingBilin D) (twistTerm D x) x w 0) : D.NilpotentConeData :=
-  ⟨m, ν, ∅, ⟨isCompact_empty, Set.empty_subset _⟩, li, N.hBound6.stabilizer_proj_eq_of_cond_indep (all_domains D) m0 R hN,
-    ((all_domains D).curve_point_gives_solution m0 R F F' st).elim fun _ hWitnessSpec => N.hBound6.scaled_adjoint_product_nonneg (all_domains D) m0 R hN hWitnessSpec N.MatrixExponential.exp_properties, 0, fun _ _ _ h => h.elim⟩
+  ⟨m, ν, ∅, ⟨isCompact_empty, Set.empty_subset _⟩, li, N.NilpotentOrbitDegeneration.stabilizer_proj_eq_of_cond_indep (all_domains D) m0 R hN,
+    ((all_domains D).curve_point_gives_solution m0 R F F' st).elim fun _ hWitnessSpec => N.NilpotentOrbitDegeneration.scaled_adjoint_product_nonneg (all_domains D) m0 R hN hWitnessSpec N.MatrixExponential.exp_properties, 0, fun _ _ _ h => h.elim⟩
 
 theorem cell_eigenspace_bounds : cellEigenspaceBounds := fun n => by
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = 2 + (n + n + e3 n) + 1 + 1 := ⟨_, rfl⟩
@@ -165,7 +165,7 @@ theorem cell_eigenspace_bounds : cellEigenspaceBounds := fun n => by
   have C := Z.C
   have t := B.2.1
   have hCLogPos := mul_pos (Nat.cast_pos.2 C0) (Real.log_pos (show (1 : ℝ) < T by linarith))
-  obtain ⟨φ, r⟩ := N.hBound6.mem_roots_map_of_eval_eq_zero (D := D)
+  obtain ⟨φ, r⟩ := N.NilpotentOrbitDegeneration.mem_roots_map_of_eval_eq_zero (D := D)
   obtain ⟨_, e, b, -, O, F, -, hBaseCond, hBaseBound, hBaseAux⟩ := (all_domains D).eventual_base_mem r Z.F Z.D
     (fun b => reduce_integer_eq (P := P) a b ▸ fun φ _ m => cast_mem_realSpan (mem_real_span_iff_rho_add_central.1 m φ)) B.1
   obtain ⟨st, hPolyEv⟩ := hBaseAux Finset.univ (by simp)
@@ -174,9 +174,9 @@ theorem cell_eigenspace_bounds : cellEigenspaceBounds := fun n => by
   have e1 : ∑ i, e i ∈ weightFiltration6 (coordinateVector2 P) a 1 := sum_mem fun i _ => weightSubmodule_antitone (hBaseCond i).1 (hBaseCond i).2.2.1
   replace hBaseBound := hBaseBound.1
   rw [Finset.sum_add_distrib, ← map_sum] at hBaseBound
-  generalize ∑ i, e i = E, N.A.Frame2.scheme_bound_of_auxiliary_inputs e (twistTerm D x ∘ e) Finset.univ = w at R hPairIndep st hPolyEv e1 hBaseBound
+  generalize ∑ i, e i = E, N.A.Frame2.corootSum e (twistTerm D x ∘ e) Finset.univ = w at R hPairIndep st hPolyEv e1 hBaseBound
   have hScaleKappa : ∀ j, twistTerm D x (κ j) = -κ j := fun j => mem_lie_pp_iff.1 (hGCond.pos j).2.2.1
-  obtain ⟨ε, f1, f2⟩ := N.A.left_supplement_of_base M (τ := τ) hScaleKappa (fun j => by
+  obtain ⟨ε, f1, f2⟩ := N.A.exists_ad_eigenvector_decomp M (τ := τ) hScaleKappa (fun j => by
     have := (hGCond.pos j).2.2.2
     rwa [pow_three, ← mulVec_mulVec, ← mulVec_mulVec] at this) hGCond.kernel_iff_of_simple_factors
   rw [← hGCond.sum] at f1 f2
@@ -223,7 +223,7 @@ theorem cell_eigenspace_bounds : cellEigenspaceBounds := fun n => by
     rw [sub_add_cancel, cartanForm_smul, mul_pow, neg_sq] at this
     linarith [add_bound t d d]
   refine ⟨fun j => (Z.scaled_adjoint_product_nonneg (f1 j).1 (hGCond.pos j).1).2 fun z => (hGCond.pos j).2.1 (neg_eq_zero.1 ?_), fun μ => ?_,
-    ⟨cusp_of_orders_11223 B.1 R Z.F Z.D st li fun j => (N.A.mem_cone_of_close_to_E M R p (nm j) (by linarith [cn j])).1, ⟨⟨B.1, (mem_pp_iff_anti_fixed (mem_periods_of_mem_domain B.1)).2 killingBilin⟩, ?_,
+    ⟨mkNilpotentConeData B.1 R Z.F Z.D st li fun j => (N.A.mem_cone_of_close_to_E M R p (nm j) (by linarith [cn j])).1, ⟨⟨B.1, (mem_pp_iff_anti_fixed (mem_periods_of_mem_domain B.1)).2 killingBilin⟩, ?_,
       by simpa only [Pi.one_apply, one_smul] using hGCond.binaryValuation 1, fun v => (hMemEigTwoIff v).symm.trans (SetLike.ext_iff.1 sp v)⟩,
         fun j => (domainPairMatrix_eq_quadForm _ _).trans_le ((hNuQuadBound j).trans (pow_le_pow_of_le6 t (by omega)))⟩, fun α s0 u hMemLevelOne ⟨q, q0, hQCond, d⟩ hQuadLe4 u4 => ?_⟩
   · rw [← sq _ (hScaleKappa j), ← (f1 j).2, z, map_zero, sub_zero, zero_lie]
@@ -263,7 +263,7 @@ theorem cell_eigenspace_bounds : cellEigenspaceBounds := fun n => by
     rw [show frameZeroSet V - _ = (q : ℝ) • (z + realSquareMatrix α *ᵥ z) by rw [hV, hz, mulVec_sub, mulVec_smul, a1]; module, cartanForm_smul]
     nlinarith [mul_lt_mul_of_pos_left this (pow_pos q' 2),
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (a2 z) (C.nonneg8 x)) (sq_nonneg (q : ℝ))])
-  refine ⟨cusp_of_orders_11223 B.1 R Z.F Z.D st (ν := fun _ : Fin 1 => V) (linearIndependent_unique_iff.2 fun z => v3 hENeZero
+  refine ⟨mkNilpotentConeData B.1 R Z.F Z.D st (ν := fun _ : Fin 1 => V) (linearIndependent_unique_iff.2 fun z => v3 hENeZero
     ((congrArg frameZeroSet z).trans (map_zero (castIntVecHom _)))) fun _ => v2, (0 : Fin 1), ?_, ?_⟩
   · show realSquareMatrix α *ᵥ frameZeroSet V = frameZeroSet V
     rw [hV, mulVec_smul, mulVec_add, mulVec_mulVec, ← realSquareMatrix_mul2, hMemLevelOne, show realSquareMatrix 1 = 1 from realMatrix_one, one_mulVec, add_comm]
@@ -281,4 +281,4 @@ theorem cell_eigenspace_bounds : cellEigenspaceBounds := fun n => by
 
 theorem cell_eigenspace_bounds_of_inputs : cellEigenspaceAssembly := fun _ _ => cell_eigenspace_bounds
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

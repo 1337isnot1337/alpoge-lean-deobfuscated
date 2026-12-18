@@ -11,7 +11,7 @@ public import P.Consequences.W.WeightedFiltrationsAndHankelCriteria
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Module Polynomial IntermediateField ArithmeticCore.V Finset ArithmeticResults.Curves2
 
 structure IntegralBasisData2 (k K : Type) [Field k] [Field K] [Algebra k K] where
@@ -130,4 +130,4 @@ def TrdegFromDualBasis : Prop := RegularDualBasisExistence → DifferentialBasis
 def BridgeImplication : Prop := CurveBaseChangeWithDerivations → IndependentCurveCopiesExistence
 def DifferentialBasisImplication : Prop := TwoChartIntegralBasisExistence → TraceDualCriterion → DifferentialBasisProperties → HyperellipticGenusFormula ∧ PoleSpaceDimensionFormula
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

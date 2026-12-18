@@ -160,12 +160,12 @@ theorem bounded_relation_of_small_constants : HeightRelationOfTangentBounds := b
   have hT₀ : X.T = ι ∘ fun i => x₀ (.inl (invariantQuotient i)) := funext fun i => by simp [hT, hx']
   have hnB : card σ + card B ≤ G^[5] g :=
     (card_add_card_le_growth hG B (Fintype.card_subtype_le _) hcard).trans hGLeIterFive
-  obtain ⟨famData, hFamSpec, hrel⟩ := hSR (G^[5] g) X (S.U ⊕ S.T) S.γ (σ ⊕ ν) (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x'
+  obtain ⟨famData, hFamSpec, hrel⟩ := hSR (G^[5] g) X (S.U ⊕ S.T) S.γ (σ ⊕ ν) (S.restrictedCoordinates c' (x' ∘ .inl)) c' x'
     (sized_mono3 hS hGLeIterFive) K₀ hfg ι (card σ) shiftDerivation (fun i => x₀ (.inl (invariantQuotient i))) hT₀ B u hnB
     (fun a i => by rw [hIotaU]; exact alg_of_size_mono3 (hS.size.2.1 _) hGLeIterFive)
     (fun a => ⟨fun h0 => a.2 (by rw [← hIotaMinor, h0, map_zero]), by rw [hIotaMinor]; exact hTorusMulJ a.1⟩)
-  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hS.indep }
-  have hInvExceptional : ∀ l, AlgOfSize2 (G^[6] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) (x' l)⁻¹ := by
+  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.restrictedCoordinates c' (x' ∘ .inl), indep := hS.indep }
+  have hInvExceptional : ∀ l, AlgOfSize2 (G^[6] g) (S.restrictedCoordinates c' (x' ∘ .inl)) (x' l)⁻¹ := by
     intro l
     have h := (hL.1 E (G g) (x' l) (x' l) (hS.size.2.1 l) (hS.size.2.1 l)).2.2.2.1
     exact alg_of_size_mono3 h (by simpa using growth_iterate_mono_both3 hG (show 2 ≤ 6 by norm_num) (le_refl g))

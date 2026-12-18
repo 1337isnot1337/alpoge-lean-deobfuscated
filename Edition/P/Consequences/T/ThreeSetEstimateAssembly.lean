@@ -41,8 +41,8 @@ private theorem finite_valuation_order_support {K : Type} [Field K] [NumberField
 
 private theorem valuation_condition_mono {K : Type} [Field K] [NumberField K] {κ κ' K₁ K₁' : ℝ} {R₀ : ℕ} (hκ : κ' ≤ κ)
     (hK : K₁ ≤ K₁') (hT : LocalConcentration K κ K₁ R₀) : LocalConcentration K κ' K₁' R₀ := by
-  obtain ⟨T, wt, S, Δ, m, hPairingNeZero, hwt, hsum, hSchemeCriterion, hPowLe, hS⟩ := hT
-  refine ⟨T, wt, S, Δ, m, hPairingNeZero, hwt, hsum, hSchemeCriterion, hPowLe, fun q hq => ?_⟩
+  obtain ⟨T, wt, S, Δ, m, hNonemptyAndZeroNotMem, hwt, hsum, hValuationEqAndArchBound, hPowLe, hS⟩ := hT
+  refine ⟨T, wt, S, Δ, m, hNonemptyAndZeroNotMem, hwt, hsum, hValuationEqAndArchBound, hPowLe, fun q hq => ?_⟩
   obtain ⟨h1, h2, h3⟩ := hS q hq
   exact ⟨h1, h2.trans (mul_le_mul_of_nonneg_right hK (Nat.cast_nonneg _)), hκ.trans h3⟩
 
@@ -50,7 +50,7 @@ private theorem two_pow_mul_le_of_add_le {a b c : ℕ} (h : a + b ≤ c) : 2 ^ a
   (Nat.mul_le_mul_left _ Nat.lt_two_pow_self.le).trans (by rw [← pow_add]; exact Nat.pow_le_pow_right (by norm_num) h)
 
 theorem three_set_estimate_of_inputs : EntropyToObstructionReduction := by
-  intro hCopyEntropyInput patchState exists_dyadic_scale_sum_le exists_delta_and_scale hSumProductInput n u R₀ hu hR₀ K _ _ hHomogenizeMonicRelation A B C N hA hB hC hNonneg hCNonneg hAN hBN hScaled hN
+  intro hCopyEntropyInput hCopySeparationInput exists_dyadic_scale_sum_le exists_delta_and_scale hSumProductInput n u R₀ hu hR₀ K _ _ hFinrankLeU A B C N hA hB hC hNonneg hCNonneg hAN hBN hScaled hN
     hAB hAC
   obtain ⟨s, hs⟩ : ∃ s, s = 70 * (n + 1) := ⟨_, rfl⟩
   obtain ⟨t, ht⟩ : ∃ t, t = 2 ^ (16000 * s ^ 2) := ⟨_, rfl⟩
@@ -99,7 +99,7 @@ theorem three_set_estimate_of_inputs : EntropyToObstructionReduction := by
   have hOneLeInvPowMulT : 1 ≤ 1 / 2 ^ (50 * s) * (t : ℝ) := by
     rw [one_div_mul_eq_div, le_div_iff₀ (by positivity), one_mul]; exact_mod_cast hPowLeT3
   have hCopyBound : CopyEntropyBound (η / 70) (1 / 2 ^ (50 * s)) := hCopyEntropyInput s (η / 70) hEtaDivSeventyLeOne hOneLeEtaDivMulS
-  have hPatchBound2 : CopySeparationOrVanishing (η / 70) (1 / (t : ℝ)) t := by rw [hTCastEq]; exact patchState s (η / 70) hEtaDivSeventyLeOne hOneLeEtaDivMulS
+  have hCopySepBound : CopySeparationOrVanishing (η / 70) (1 / (t : ℝ)) t := by rw [hTCastEq]; exact hCopySeparationInput s (η / 70) hEtaDivSeventyLeOne hOneLeEtaDivMulS
   have hU : (1 : ℝ) ≤ u := by exact_mod_cast (Nat.one_le_two_pow.trans hY)
   have hTwoPowCubeLeN : 2 ^ (u + 2) ^ 3 ≤ N := (Nat.le_mul_of_pos_right _ (pow_pos (by omega) _)).trans hN
   have hScaledRPowLeN : (10 * R₀) ^ (10 * (n + 1)) ≤ N := (Nat.le_mul_of_pos_left _ (by positivity)).trans hN
@@ -118,7 +118,7 @@ theorem three_set_estimate_of_inputs : EntropyToObstructionReduction := by
   have hHalfULeLogN : (u : ℝ) / 2 ≤ Real.log N := by
     have h1 : (u : ℝ) + 2 ≤ ((u : ℝ) + 2) ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
     linarith
-  have hd : (finrank ℚ K : ℝ) ≤ u := by exact_mod_cast hHomogenizeMonicRelation
+  have hd : (finrank ℚ K : ℝ) ≤ u := by exact_mod_cast hFinrankLeU
   have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ K := Nat.cast_nonneg _
   have hLogFinrankNonneg : 0 ≤ Real.log (2 * (finrank ℚ K : ℝ) + 2) := Real.log_nonneg (by linarith)
   have hLogFinrankLe : Real.log (2 * (finrank ℚ K : ℝ) + 2) ≤ 2 * u + 1 := by
@@ -156,7 +156,7 @@ theorem three_set_estimate_of_inputs : EntropyToObstructionReduction := by
     hEtaPos hEtaLeOne hInvPowPos hInvPowLeHalf hR₀ hA hB hC hNonneg hCNonneg hAN hBN hScaled hP hVanishOutsideP hR hInvEtaScaleLeLogN hstart hAB hAC
   have hParameterResult := local_concentration_of_stuck (η / 70) (1 / 2 ^ (50 * s)) (1 / t) t (1 / 2 ^ 2 ^ (200 * t ^ 3)) R₀ K P A B C σ hInvPowPos hInvPowLeHalf hR₀
     hB hC hNonneg hCNonneg hVanishOutsideP hStateSpec2 hσ fun q hq => by
-      obtain ⟨Δ, m', hΔ⟩ := exists_delta_and_scale (η / 70) (1 / 2 ^ (50 * s)) (1 / t) t hε0 hEtaDivSeventyLeOne (by positivity) hTCastPos hPatchBound2 R₀ K P
+      obtain ⟨Δ, m', hΔ⟩ := exists_delta_and_scale (η / 70) (1 / 2 ^ (50 * s)) (1 / t) t hε0 hEtaDivSeventyLeOne (by positivity) hTCastPos hCopySepBound R₀ K P
         A B C σ hB hC hNonneg hCNonneg hσ q hq
       exact ⟨Δ, m', hΔ, hSumProductInput t (η / 70) (1 / 2 ^ (50 * s)) hOneLeEtaDivMulT hOneLeInvPowMulT hCopyBound R₀ K P A B C σ hB hC hCNonneg hσ q hq Δ m' hΔ⟩
   refine valuation_condition_mono ?_ (by exact_mod_cast hTLeU) hParameterResult

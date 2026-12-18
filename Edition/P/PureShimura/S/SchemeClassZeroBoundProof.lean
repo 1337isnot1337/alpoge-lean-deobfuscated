@@ -11,7 +11,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -20,7 +20,7 @@ variable {K : Type} [Field K]
 open E.CompletionExtension mixedEmbedding
 open scoped NNReal nonZeroDivisors IntermediateField
 variable [NumberField K]
-theorem scheme_class_zero_bound_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.T.SchemeClassFromZeroBound := fun d => ⟨d + 1 + (1 + (d + (1 + (1 + d) * d))) * d, fun F _ q 𝓛 a v hd q0 hq => by
+theorem scheme_class_zero_bound_core [PureShimuraBounds2.T.Sc] : PureShimura2.PadicLevelBounds.T.SchemeClassFromZeroBound := fun d => ⟨d + 1 + (1 + (d + (1 + (1 + d) * d))) * d, fun F _ q 𝓛 a v hd q0 hq => by
   classical
   have le : ∀ l (i : F →+* ℂ) (y : 𝓞 F), (v l).ν (i y) ≤ 1 := fun l i y => nu_le_one_of_isIntegral _ (map_isIntegral_int i y.isIntegral_coe)
   have nn : ∀ l (n : ℕ), (v l).ν n = ‖(n : ℚ_[l])‖ := fun l n => by rw [← (v l).nm, map_natCast (v l).κ]
@@ -85,4 +85,4 @@ theorem scheme_class_zero_bound_core [PureShimuraBounds2.T.Sc] : PureShimura2.hE
   refine lo (y ^ N) (fun _ => (le_div_iff₀ p').1 (le_of_eq_of_le ?_ hN.le)) ?_
   · simp only [map_pow]
   · simp only [map_pow, (le l i y).antisymm (not_lt.1 y2), one_pow, pow_zero, mul_one]⟩
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

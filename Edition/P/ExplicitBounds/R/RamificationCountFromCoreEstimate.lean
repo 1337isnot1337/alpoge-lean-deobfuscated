@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds the absolute discriminant by a power of the ramification modulus and rescales the
-core counting exponent to obtain the restricted ramification estimate.
+Bounds the absolute discriminant by a power of the ramification modulus, assuming
+a discriminant divisibility input. It then rescales the core counting exponent,
+assuming the core estimate, to obtain the restricted ramification count.
 -/
 
 import P.ExplicitBounds.F.FieldCountingReductionStatements

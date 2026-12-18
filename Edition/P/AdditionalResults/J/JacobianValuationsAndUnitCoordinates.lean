@@ -43,7 +43,7 @@ theorem exists_units_with_log_jacobian_val {O : ValuationSubring K} (h : ∀ j, 
   have t : O.valuation (logJacobianDet2 D y) = O.valuation (map_log_jacobian_det D u) := (log_jacobian_val_eq_of_units one_le_y).trans (congrArg _ e)
   exact ⟨y, (Valuation.pos_iff _).1 (((Valuation.pos_iff _).2 h0).trans_eq t.symm), one_le_y, t⟩
 
-theorem exists_integral_nonzero_jacobian (f : UniformBounds2.hFLe3 z D) (O : ValuationSubring K) : ∃ u : Fin n → K, (∀ j, u j ∈ O) ∧ map_log_jacobian_det D u ≠ 0 := by
+theorem exists_integral_nonzero_jacobian (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) (O : ValuationSubring K) : ∃ u : Fin n → K, (∀ j, u j ∈ O) ∧ map_log_jacobian_det D u ≠ 0 := by
   have : ∀ j, ∃ y, y ∈ O ∧ ∃ c : K, c ≠ 0 ∧ ∀ a, D a y = c * D a (z j) := fun j => by
     rcases O.mem_or_inv_mem (z j) with h | h
     · exact ⟨z j, h, 1, one_ne_zero, fun a => (one_mul _).symm⟩
@@ -59,15 +59,15 @@ theorem exists_integral_nonzero_jacobian (f : UniformBounds2.hFLe3 z D) (O : Val
   rw [map_log_jacobian_det, d, Matrix.det_diagonal]
   exact Finset.prod_ne_zero_iff.2 fun j _ => c0 j
 
-theorem exists_prime_valuation_of_not_integral (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.hFLe3 z D) {V : ValuationSubring K} (relativeDimensionGain : RelativeDerivation k V) (w : Fin n → K) {y : K}
-    (hy : 1 < V.valuation y) : FieldInequalityAt D V 1 (logJacobianDet2 D w) (V.valuation y) := by
-  obtain h | ⟨u, i, coordWeight, un⟩ := coordinate_bound_of_frame k K f.fg _ z D f V relativeDimensionGain
+theorem exists_prime_valuation_of_not_integral (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (hJacobianOrBasis : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) {V : ValuationSubring K} (relativeDimensionGain : IsDiscreteValuationRingOver k V) (w : Fin n → K) {y : K}
+    (hy : 1 < V.valuation y) : HasLogJacobianValuationBound D V 1 (logJacobianDet2 D w) (V.valuation y) := by
+  obtain h | ⟨u, i, coordWeight, un⟩ := hJacobianOrBasis k K f.fg _ z D f V relativeDimensionGain
   · exact (h _).mono hy.le
   by_cases w0 : logJacobianDet2 D w = 0
   · exact ⟨0, fun _ => zero_mem V, by rw [w0, map_zero]; exact zero_le⟩
-  obtain ⟨-, hUSpec, -, -, j, -⟩ := dvr_of_transcendence_center k K f.fg _ V u i coordWeight
-  obtain ⟨E, d⟩ := (left_supplement_of_base k K f.fg _ u coordWeight.1).1.exists
-  have c : map_log_jacobian_det D w = map_log_jacobian_det D u * map_log_jacobian_det E w := ((left_supplement_of_base k K f.fg _ u coordWeight.1).2 z D f).2 E d w
+  obtain ⟨-, hUSpec, -, -, j, -⟩ := hAdaptedBasisProps k K f.fg _ V u i coordWeight
+  obtain ⟨E, d⟩ := (hDualDerivations k K f.fg _ u coordWeight.1).1.exists
+  have c : map_log_jacobian_det D w = map_log_jacobian_det D u * map_log_jacobian_det E w := ((hDualDerivations k K f.fg _ u coordWeight.1).2 z D f).2 E d w
   have l : V.valuation (map_log_jacobian_det E w * u i) ≤ ∏ j, V.valuation (w j) := (j E d w).1
   have hValYPos : 0 < V.valuation y := one_pos.trans hy
   have t : 1 ≤ V.valuation y * V.valuation (u i) := by
@@ -91,18 +91,18 @@ theorem exists_larger_val_of_not_adapted {V : ValuationSubring K} (hj : j ∈ J)
   by_contra! H
   exact o ⟨j, hj, H⟩
 
-theorem tagged_index_div_of_log (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.hFLe3 z D) (hL : Log2 D J x m a g) (hj : j ∈ J) (xj : x j ≠ 0) (l : α) :
+theorem tagged_index_div_of_log (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (hJacobianOrBasis : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) (hL : Log2 D J x m a g) (hj : j ∈ J) (xj : x j ≠ 0) (l : α) :
     TaggedIndex D m (fun V => UniformBounds2.ht (Sum.elim (fun i => x i / x j) fun l' => a l' / a l) V ^ (m + 1)) (g / a l) := by
   intro V relativeDimensionGain
   obtain ⟨l', w, hwMem14, h⟩ := hL V relativeDimensionGain.1 relativeDimensionGain.2
   replace h : V.valuation g ≤ V.valuation (a l' * logJacobianDet2 D w ^ m) := h
-  have key : FieldInequalityAt D V 1 (logJacobianDet2 D w) (UniformBounds2.ht (Sum.elim (fun i => x i / x j) fun l' => a l' / a l) V) := by
+  have key : HasLogJacobianValuationBound D V 1 (logJacobianDet2 D w) (UniformBounds2.ht (Sum.elim (fun i => x i / x j) fun l' => a l' / a l) V) := by
     by_cases o : IsAdapted J V.valuation x
     · refine ⟨w, fun i => (V.valuation_le_one_iff _).1 (hwMem14 o i).le, ?_⟩
       rw [pow_one, log_jacobian_val_eq_of_units (hwMem14 o)]
       exact le_mul_of_one_le_left' (one_le_height7 _ _)
     · obtain ⟨i, hi⟩ := exists_larger_val_of_not_adapted hj o
-      refine (exists_prime_valuation_of_not_integral left_supplement_of_base dvr_of_transcendence_center coordinate_bound_of_frame f relativeDimensionGain w (y := x i / x j) ?_).mono (valuation_le_inv_height (Sum.elim (fun i => x i / x j) fun l' => a l' / a l) V (Sum.inl i))
+      refine (exists_prime_valuation_of_not_integral hDualDerivations hAdaptedBasisProps hJacobianOrBasis f relativeDimensionGain w (y := x i / x j) ?_).mono (valuation_le_inv_height (Sum.elim (fun i => x i / x j) fun l' => a l' / a l) V (Sum.inl i))
       rwa [map_div₀, one_lt_div₀ ((Valuation.pos_iff _).2 xj)]
   obtain ⟨u, hU, e⟩ := key
   refine ⟨u, hU, ?_⟩
@@ -116,7 +116,7 @@ theorem tagged_index_div_of_log (left_supplement_of_base : AnalyticFrameCoordina
     _ = _ := by rw [mul_pow, ← mul_assoc, ← pow_succ']
 
 omit [Fintype ι] [Fintype α] in
-theorem normalize_with_positions {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {ν : Valuation K Γ} {M : Γ} {V : ValuationSubring K} (relativeDimensionGain : RelativeDerivation k V)
+theorem exists_valuation_pow_mul_lt_of_log_jacobian_bound {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {ν : Valuation K Γ} {M : Γ} {V : ValuationSubring K} (relativeDimensionGain : IsDiscreteValuationRingOver k V)
     (e : V.valuation.IsEquiv ν) (h : ∀ w : Fin n → K, ∃ t, ν (map_log_jacobian_det D w) = M * t ∧ t ≤ ν (∏ j, w j) ∧ ((∀ j, w j ∈ V) → t < 1))
     (hL : Log2 D J x m a g) (hj : j ∈ J) (xj : x j ≠ 0) (hStepAux5 : g ≠ 0) (m0 : 0 < m) (hAPos10 : 0 < A) :
     ∃ l i, ν (g ^ A * x j) < M ^ (m * A) * ν (a l ^ A * x i) := by
@@ -149,11 +149,11 @@ theorem normalize_with_positions {Γ : Type} [LinearOrderedCommGroupWithZero Γ]
 
 end
 
-theorem jacobian_factor_over_extension (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) [Algebra K L] [IsScalarTower k K L] [Algebra.IsAlgebraic K L] {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K}
-    (f : UniformBounds2.hFLe3 z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a))
+theorem jacobian_factor_over_extension (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) [Algebra K L] [IsScalarTower k K L] [Algebra.IsAlgebraic K L] {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K}
+    (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a))
     (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0)
     (p : U.valuation (u 0) < 1) (q : ∀ P : MvPolynomial (Fin n) k, P ≠ 0 → U.valuation (aeval (fun i => u i.succ) P) = 1) :
-    ∃ V : ValuationSubring K, RelativeDerivation k V ∧ (∀ a b, V.valuation a ≤ V.valuation b ↔ U.valuation (algebraMap K L a) ≤ U.valuation (algebraMap K L b)) ∧
+    ∃ V : ValuationSubring K, IsDiscreteValuationRingOver k V ∧ (∀ a b, V.valuation a ≤ V.valuation b ↔ U.valuation (algebraMap K L a) ≤ U.valuation (algebraMap K L b)) ∧
       ∀ w : Fin (n + 1) → K, ∃ t, U.valuation (algebraMap K L (map_log_jacobian_det D w)) = U.valuation (hLabel D' u) * t ∧
         t ≤ U.valuation (algebraMap K L (∏ j, w j)) ∧ ((∀ j, w j ∈ V) → t < 1) := by
   obtain ⟨R, hFinDim, huMem⟩ : ∃ R : IntermediateField K L, FiniteDimensional K R ∧ ∀ i, u i ∈ R :=
@@ -167,8 +167,8 @@ theorem jacobian_factor_over_extension (left_supplement_of_base : AnalyticFrameC
   obtain ⟨a, b⟩ := LogJacobianValuations.indicator2 (k := k) _ (fun h => u0 (congrArg Subtype.val h)) p' fun P h =>
     e.eq_one_iff_eq_one.2 ((congrArg _ (comp_aeval_apply _ (IsScalarTower.toAlgHom k R L) P)).trans (q P h))
   have tb := a.isTranscendenceBasis_of_trdeg_le_of_finite (f.tb.algebraMap_comp (A := R)).cardinalMk_eq_trdeg.ge
-  obtain ⟨relativeDimensionGain, -, -, -, j, -⟩ := dvr_of_transcendence_center k R fg _ _ v 0 ⟨tb, p', b⟩
-  obtain ⟨E, d⟩ := (left_supplement_of_base k R fg _ v tb).1.exists
+  obtain ⟨relativeDimensionGain, -, -, -, j, -⟩ := hAdaptedBasisProps k R fg _ _ v 0 ⟨tb, p', b⟩
+  obtain ⟨E, d⟩ := (hDualDerivations k R fg _ v tb).1.exists
   have := tb.isAlgebraic_field
   have := charZero_of_injective_algebraMap (algebraMap k R).injective
   have s : ∀ i : Fin n, U.valuation ((IsScalarTower.toAlgHom k R L ∘ v) i.succ) = 1 := fun i => (congrArg _ (aeval_X _ i).symm).trans (q _ (X_ne_zero i))

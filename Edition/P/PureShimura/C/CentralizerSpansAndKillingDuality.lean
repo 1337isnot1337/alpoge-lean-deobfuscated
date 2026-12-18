@@ -12,11 +12,11 @@ import P.PureShimura.E.ExponentialAdjointAutomorphisms
 set_option autoImplicit false
 set_option pp.maxSteps 400
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hBOne
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
 open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R Filter Topology
 open Algebra (adjoin commute_of_mem_adjoin_singleton_of_commute commute_of_mem_adjoin_self)
-open GeometricPointStabilizers (centralizerSet left_combined_of_linear_input spectrumCard toFamily2 HasExactLevel)
-open hPowDiv2 (hMem8)
+open GeometricPointStabilizers (centralizerSet lieNormalizer spectrumCard toFamily2 HasExactLevel)
+open SubdataAndModularForms (hMem8)
 variable {n : ℕ} {L : LieLattice2 n} {A B M N X e ω : SquareMatrix n ℂ} {S W : centralizerSet n ℂ} {a b u v w x : Vec2 n ℂ} {μ : ℂ}
 
 theorem isNilpotent_of_spectrum_zero (h : ∀ μ ∈ spectrum ℂ A, μ = 0) : IsNilpotent A := by
@@ -181,7 +181,7 @@ theorem mem_kernel_sup_centralizer (s : hasBoundedSpanningSet L S) (d : extended
   rw [add_mulVec, ← mulVec_mulVec, sub_mulVec, hZero34, zero_add, sub_zero, one_mulVec] at k
   exact hwNe ((hProjSup.mem_hom_iff_intertwines.1 (r w k)).symm.trans hZero34)
 
-variable {D : Datum2} {V : ShiftedBaseIndex D.n}
+variable {D : Datum2} {V : RationalSubspace D.n}
 theorem degreeBlock_center_eq : degreeBlock (D.lieCenter V) = natSmulCancels D.L (degreeBlock V) := by
   refine le_antisymm (fun x m => mem_centralizer_iff4.2 fun a k => (span_le_of_real_mem (S := ⊥)).2 (fun y (z : y = 0) => (congrArg _ z).trans (map_zero (hLowBound3 D.n)))
     (bracket_mem_complexSpan (W' := ⊥) (fun a k b m => mem_centralizer_iff2.1 m a k) a k x m)) fun x m => mem_rationalSpan_iff_forall_functional.2 fun φ => mem_centralizer_iff2.2 fun a k =>
@@ -263,4 +263,4 @@ theorem kernel_split_of_minimal (minLie : F.MinimalLieDomainProperties) (hScaled
   rw [sub_mul, (c ε r b).eq, mul_assoc, i, sub_eq_zero] at this
   exact this ▸ mul_mem (Algebra.adjoin_le (Set.singleton_subset_iff.2 (mul_mem g (Algebra.subset_adjoin (.inl rfl)))) p) g
 
-end PureShimura2.EffectiveLieBound.hBOne
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants

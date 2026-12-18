@@ -32,7 +32,7 @@ theorem ramificationIdx_eq_one_of_inertia_trivial [Algebra K L] (hKL : ∀ x : K
   rw [← hKL] at hy
   have h0 : t ≠ 0 := fun e => WithZero.exp_ne_zero (by rw [← ht, e, map_zero])
   have le {a b : L} (hb : b ≠ 0) (e : ‖E.e a‖ = ‖E.e b‖) : v.valuation L a ≤ v.valuation L b := by
-    rw [← div_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 hb)), ← map_div₀, Hypotheses.hFamilyEq.valuation_le_one_iff_norm_le_one3 E,
+    rw [← div_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 hb)), ← map_div₀, Hypotheses.PlaceValuationNormComparison.valuation_le_one_iff_norm_le_one3 E,
       IntermediateField.coe_div, map_div₀, norm_div, e]
     exact div_self_le_one _
   have e := le_antisymm (le h0 hy.symm) (le (fun e => h0 (by simpa [e] using hy)) hy)

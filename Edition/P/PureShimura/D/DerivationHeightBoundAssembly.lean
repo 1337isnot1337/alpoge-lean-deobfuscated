@@ -107,9 +107,9 @@ theorem polynomial_bound_map_int {P : MvPolynomial σ ℤ} (h : productCoeff R P
 theorem coe_aeval_subfield {k : ComplexSubfield} (x : σ → k) (P : MvPolynomial σ ℤ) : ((aeval x P : k) : ℂ) = aeval (fun i => (x i : ℂ)) P := by
   induction P using MvPolynomial.induction_on <;> simp [*]
 attribute [local irreducible] A
-variable (b : ContainsSpecialLinear2 R)
+variable (b : ScaleAtLeast65536 R)
 include b
-theorem discriminant_estimates_le_bound {m i e s t E : ℕ} (l : m + i + e ≤ R) (l' : s ≤ R) (hE : E = 3 ^ i * e) (ht : t = 2 * E * s + s + 1) :
+theorem le_A_one_of_eq_three_pow_mul {m i e s t E : ℕ} (l : m + i + e ≤ R) (l' : s ≤ R) (hE : E = 3 ^ i * e) (ht : t = 2 * E * s + s + 1) :
     t * i + 1 + (2 * s * E + (m * t + E)) + (t + E + (m * t + E)) ≤ A 1 R := by
   subst ht hE
   have : K.levelPowerOperator (K.hFrame7 b) m 0 := ⟨show m ≤ R by omega⟩
@@ -156,7 +156,7 @@ theorem top (h0 : MixedShimura2.Special2.GlobalSections2) (hAux51 : discLiftingC
     (u : ι → L) {c₀ : ι} (u0 : (u c₀).1 = 1) {Y : L → k} (hx : (fun q => (Y q : ℂ)) ∈ combinedVector fun a : L => RingHom.id ℂ a)
     (hI : ∀ a, I a ∈ Set.range u) {Q : L → MvPolynomial (Option (Fin s)) ℤ} (hQ : ∀ q, HasPermutationExpansion (Q q) R (2 ^ R) ∧
       aeval (fun o : Option _ => o.elim q.1 (Subtype.val ∘ I)) (Q q) = 0 ∧ aeval (fun o : Option _ => o.elim (Y q) (Y ∘ I)) (pderiv none (Q q)) ≠ 0)
-    {z : k} (z0 : z ≠ 0) (ht : t = 2 * E * s + s + 1) (b : ContainsSpecialLinear2 R) (l : s + Fintype.card L + a + m ≤ R) (ind : Indep (Y ∘ I) (A 4 R))
+    {z : k} (z0 : z ≠ 0) (ht : t = 2 * E * s + s + 1) (b : ScaleAtLeast65536 R) (l : s + Fintype.card L + a + m ≤ R) (ind : Indep (Y ∘ I) (A 4 R))
     (H : ∀ (v : AbsoluteValue k ℝ) (τ : ℝ), 0 ≤ τ → (∀ p q, v (p + q) ≤ Real.exp τ * max (v p) (v q)) → ∀ (x x₁ : Fin s → L) c (p q : L),
       IsNoetherNormal.withinBounds δ L₀ n (Subtype.val '' {q | v (Y q) ≤ 1}) (x ·) (x₁ ·) → p.1 = coeffwiseDerivative3 δ (x₁ ·) → q.1 = (coeffwiseDerivative3 δ (x ·))⁻¹ →
         v (z * (Y (u c) ^ t * Y p ^ E * Y q ^ a)) ≤ Real.exp (m * τ)) :

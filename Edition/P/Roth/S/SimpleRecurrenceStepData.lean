@@ -1,6 +1,8 @@
 /- Reading edition
-Combines specialized subspace and recurrence estimates with auxiliary inputs to establish
-two families of simple recurrence statements and their computable forms.
+Combines specialized subspace and recurrence estimates with auxiliary inputs. It
+establishes infinite place and finite place exponential sum bounds, their existence
+forms, and their computable forms. The shared constant name `kappa40_2` keeps its
+suffix.
 -/
 
 import P.Roth.S.SubspaceArithmeticCorollaries

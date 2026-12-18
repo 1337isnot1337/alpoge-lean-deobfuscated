@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace UniformPoints2.ValuationDerivation.Y
 open MvPolynomial Set UniformPoints2.W UniformPoints2.EffectiveAlgebraicCharts.W
-theorem bounded_coeff_X_sub_X {σ : Type} {g : ℕ} (o : 2 ≤ g) (i j : σ) : ImportedFramework.productCoeff g (X i - X j : MvPolynomial σ E291425.Qbar) := by
+theorem bounded_coeff_X_sub_X {σ : Type} {g : ℕ} (o : 2 ≤ g) (i j : σ) : ImportedFramework.productCoeff g (X i - X j : MvPolynomial σ ArithmeticBackground.Qbar) := by
   classical
   refine ⟨(totalDegree_sub _ _).trans (by simp; omega), fun m => ?_⟩
   rw [coeff_sub, coeff_X', coeff_X']
@@ -25,17 +25,17 @@ theorem cutOutInWeight_projection (equivExtension : ImportedFramework.equivalenc
   obtain ⟨T, d, hX⟩ := c
   obtain ⟨n, hn, g, hGSpec, hg⟩ := UniformPoints2.AlgebraicRelationBounds.exists_finite_defining_subset T d
   choose a ha using fun i => exists_expansion_in_exponent_box (d _ (hGSpec i))
-  have : Algebra.IsAlgebraic ℚ E291425.Qbar := AlgebraicClosure.isAlgebraic ℚ
-  let _ : Algebra E291425.Qbar k := (IsAlgClosed.lift (R := ℚ) (S := E291425.Qbar) (M := k)).toRingHom.toAlgebra
+  have : Algebra.IsAlgebraic ℚ ArithmeticBackground.Qbar := AlgebraicClosure.isAlgebraic ℚ
+  let _ : Algebra ArithmeticBackground.Qbar k := (IsAlgClosed.lift (R := ℚ) (S := ArithmeticBackground.Qbar) (M := k)).toRingHom.toAlgebra
   have p : (σ + 1) ^ N ≤ (σ + 1) ^ σ := Nat.pow_le_pow_right σ.succ_pos l
   have p2 := Nat.mul_le_mul (hn.trans p) p
   have hPowLeSelfMul := Nat.le_mul_self ((σ + 1) ^ σ)
   have hMulSigmaLe := Nat.mul_le_mul_right σ l
-  have hUniversalPolynomialBound : ∀ i : Fin n, ImportedFramework.productCoeff (budget σ) (map (Int.castRingHom E291425.Qbar) (universalPolynomial N σ i)) := fun i =>
+  have hUniversalPolynomialBound : ∀ i : Fin n, ImportedFramework.productCoeff (budget σ) (map (Int.castRingHom ArithmeticBackground.Qbar) (universalPolynomial N σ i)) := fun i =>
     ⟨(Finset.sup_mono (support_map_subset _ _)).trans ((universal_poly_total_degree_le i).trans (by unfold budget; omega)), fun m => by
       rw [coeff_map]
       exact ImportedFramework.boundedNum_int ((universal_poly_coeff_nat_abs_le i m).trans_lt (by unfold budget; omega))⟩
-  have ev : ∀ i x, aeval (Sum.elim (fun q : Fin n × (Fin N → Fin (σ + 1)) => a q.1 q.2) x) (map (Int.castRingHom E291425.Qbar) (universalPolynomial N σ i)) = eval x (g i) := fun i x => by
+  have ev : ∀ i x, aeval (Sum.elim (fun q : Fin n × (Fin N → Fin (σ + 1)) => a q.1 q.2) x) (map (Int.castRingHom ArithmeticBackground.Qbar) (universalPolynomial N σ i)) = eval x (g i) := fun i x => by
     rw [ha, generic_polynomial_eq_sum_monomials]
     simp
   have hLeMulSelf := Nat.le_mul_self σ
@@ -45,13 +45,13 @@ theorem cutOutInWeight_projection (equivExtension : ImportedFramework.equivalenc
     unfold budget
     omega
   have h := (hFiberIdealBounds k (Fin M) (Fin n × (Fin N → Fin (σ + 1))) (ImportedFramework.U 9 (budget σ)) (by rw [Fintype.card_fin]; omega) inferInstance).1
-    {w | ∃ z, (∀ i, aeval (Sum.elim (w ∘ .inl) z) (map (Int.castRingHom E291425.Qbar) (universalPolynomial N σ i)) = 0) ∧ ∀ j, z (π j) = w (.inr j)} (fun q => a q.1 q.2) u fun w w' s ⟨z, h, h'⟩ => by
+    {w | ∃ z, (∀ i, aeval (Sum.elim (w ∘ .inl) z) (map (Int.castRingHom ArithmeticBackground.Qbar) (universalPolynomial N σ i)) = 0) ∧ ∀ j, z (π j) = w (.inr j)} (fun q => a q.1 q.2) u fun w w' s ⟨z, h, h'⟩ => by
       obtain ⟨z', t⟩ := (equivExtension k _ (Fin N) (budget σ) (by rw [Fintype.card_sum, Fintype.card_fin M, Fintype.card_fin N]; omega) inferInstance).1 k w w' z s
       refine ⟨z', fun i => ?_, fun j => by simpa [sub_eq_zero] using (t _ (bounded_coeff_X_sub_X cd.2 (.inr (π j)) (.inl (.inr j)))).1 (by simp [h' j])⟩
       have v := t _ ((hUniversalPolynomialBound i).reindex2 (by omega) (Sum.inl_injective.sumMap Function.injective_id))
       rw [aeval_rename, aeval_rename, Sum.elim_comp_map, Sum.elim_comp_map] at v
       exact v.1 (h i)
-  have e : {y | Sum.elim (fun q : Fin n × (Fin N → Fin (σ + 1)) => a q.1 q.2) y ∈ {w : _ ⊕ Fin M → k | ∃ z, (∀ i, aeval (Sum.elim (w ∘ .inl) z) (map (Int.castRingHom E291425.Qbar) (universalPolynomial N σ i)) = 0) ∧
+  have e : {y | Sum.elim (fun q : Fin n × (Fin N → Fin (σ + 1)) => a q.1 q.2) y ∈ {w : _ ⊕ Fin M → k | ∃ z, (∀ i, aeval (Sum.elim (w ∘ .inl) z) (map (Int.castRingHom ArithmeticBackground.Qbar) (universalPolynomial N σ i)) = 0) ∧
       ∀ j, z (π j) = w (.inr j)}} = (· ∘ π) '' X :=
     Set.ext fun y => exists_congr fun x => and_congr ⟨fun r => hX.ge (hg x fun i => (ev i x).symm.trans (r i)), fun r i => (ev i x).trans (hX.le r _ (hGSpec i))⟩ funext_iff.symm
   rw [e] at h

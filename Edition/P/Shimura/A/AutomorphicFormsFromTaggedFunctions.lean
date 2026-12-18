@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura3.EmbeddingCompatibility
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MixedShimura3.LocalUniformization
 open Siegel2 (SymplecticIndex MatrixFamily CoordinateFamily IsInfinitesimallySymplectic siegelProof hcLe2 coefficientNorm2 periodGraphQuotient periodGraphInclusion)
-open Siegel2.AnalyticUniformization (projective_chart_result_of_embedding sym)
+open Siegel2.AnalyticUniformization (upperTriangularCoords sym)
 open MixedShimura2 (toSubmodule2 scaledBoxBudget LieBlockAlgebraStatement MixedCoordinateStatement ComplexStructureEquivariance local_rules tau2 lowerUnit hSignSq siegelBlockMatrices IsPowerProductForm ReducedFourVertexData e3)
 variable {n : ℕ} {D : ActionCompatibilityData n} {μ₀ : Vec2 n ℂ} {χ χ' : Vec2 n ℚ} {φ φ' : Vec2 n ℂ → ℂ}
 abbrev automorphismEntrySum (D : ActionCompatibilityData n) (μ₀ : Vec2 n ℂ) (a : {a // IsAut2 D μ₀ a}) : ℝ := ∑ i, ∑ j, |a.1 i j|
@@ -88,11 +88,11 @@ theorem character_pairing_eq {R : Type} [Field R] [CharZero R] (v : Vec2 r ℚ) 
   simp only [splitting_map, stepIndex, dotProduct, smul_eq_mul]
   push_cast; ring
 include a x
-theorem coord_tagged_character (M : ℕ) (k) : TaggedIndex D μ₀ (stepIndex e (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion k.1)) fun μ => MixedShimura2.co M (e.σ μ).1 k := by
+theorem coord_tagged_character (M : ℕ) (k) : TaggedIndex D μ₀ (stepIndex e (MixedShimura2.pairIndicator k.1)) fun μ => MixedShimura2.co M (e.σ μ).1 k := by
   obtain ⟨-, -, 𝓗, h1, -, -, h2, -⟩ := a.hMax2 g r
   have hH := (h1 _).1 (h2 M k)
   have c := fun μ m => sym_of_is_symm (point2 e (μ := μ) m).1.1
-  refine ⟨holomorphic (p := fun μ => projective_chart_result_of_embedding (e.σ μ).1) (fun p => (frame_entries_definable e a.G.f.hCoefficientNorm a.l.hML2 a.l.hMFourth idealUnit h₀ x.ch x.aut).1 _ _) fun μ m =>
+  refine ⟨holomorphic (p := fun μ => upperTriangularCoords (e.σ μ).1) (fun p => (frame_entries_definable e a.G.f.hCoefficientNorm a.l.hML2 a.l.hMFourth idealUnit h₀ x.ch x.aut).1 _ _) fun μ m =>
     ⟨hH.1 _ ((c μ m).symm ▸ (point2 e m).1 :), by rw [c μ m]⟩, fun μ m => ?_, fun s h μ m => ?_⟩
   · have := tagCoordMap a.l.hML2 a.l.hSymmetricInput a.l.hMFourth (fun b => (point2 e (inv_action_mem_domain idealUnit h₀ b m)).1) (by
       simp only [fun b => (point2 e (inv_action_mem_domain idealUnit h₀ b m)).2.2.2]

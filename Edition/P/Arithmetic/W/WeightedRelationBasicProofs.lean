@@ -14,13 +14,13 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Preliminaries
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory.GrowthScaleModels.AdmissibleModelData (primeFactorFinset)
 
 namespace Model5
 
 theorem log_mul_mul_eq_sum_factorization2 (m : ℕ) (φ r : ℝ) :
-    Real.log m * φ * r = ∑ ℓ ∈ supportFunction m, Real.log ℓ * (φ * m.factorization ℓ * r) := by
+    Real.log m * φ * r = ∑ ℓ ∈ primeFactorFinset m, Real.log ℓ * (φ * m.factorization ℓ * r) := by
   have e := Finset.sum_subtype_of_mem (s := m.primeFactors)
       (fun p : ℕ => Real.log p * (φ * m.factorization p * r))
     (p := Nat.Prime) fun p hp => Nat.prime_of_mem_primeFactors hp

@@ -51,17 +51,17 @@ def frobeniusRootMatrix (Λ : FrobeniusData K) (f : ℕ) (γ : GL (Fin 2) K) : G
 
 omit [DecidableEq K] in
 private theorem frobenius_root_eq_map_inv_pow (f : ℕ) (s : OnePoint K) :
-    Λ.exists_root_of_pow_eq f s = OnePoint.map (((Λ.φ.symm : K →+* K) ^ f : K →+* K)) s := by
-  rw [FrobeniusData.exists_root_of_pow_eq, RingHom.coe_pow]; rfl
+    Λ.onePointInverseIterate f s = OnePoint.map (((Λ.φ.symm : K →+* K) ^ f : K →+* K)) s := by
+  rw [FrobeniusData.onePointInverseIterate, RingHom.coe_pow]; rfl
 
 theorem frobeniusRoot_smul (f : ℕ) (γ : GL (Fin 2) K) (s : OnePoint K) :
-    Λ.exists_root_of_pow_eq f (γ • s) = frobeniusRootMatrix Λ f γ • Λ.exists_root_of_pow_eq f s := by
+    Λ.onePointInverseIterate f (γ • s) = frobeniusRootMatrix Λ f γ • Λ.onePointInverseIterate f s := by
   rw [frobenius_root_eq_map_inv_pow, frobenius_root_eq_map_inv_pow]
   exact OnePoint.map_smul _ γ s
 
 theorem changeCoordinates_at (γ : GL (Fin 2) K) (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) :
     (𝔟.changeCoordinates (frobeniusRootMatrix Λ f γ)).at Λ f s = 𝔟.at Λ f (γ • s) := by
-  obtain ⟨c, hc, e⟩ := exists_smul_pointToModel_action (frobeniusRootMatrix Λ f γ) (Λ.exists_root_of_pow_eq f s)
+  obtain ⟨c, hc, e⟩ := exists_smul_pointToModel_action (frobeniusRootMatrix Λ f γ) (Λ.onePointInverseIterate f s)
   simp only [SaturatedFamily.at]
   rw [SaturatedFamily.generic_fiber_change_coordinates, e, SaturatedFamily.eval_smul_of_ne_zero _ _ hc, frobeniusRoot_smul]
 
@@ -104,7 +104,7 @@ theorem pull_at (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : (𝔟.pu
   simp only [SaturatedFamily.at]
   rw [SaturatedFamily.up_add_eq_up_comp _ _ _ (pointToModel_ne_zero _), ← FrobeniusData.pointToModel_up_one, FrobeniusData.down_up_comm]
 
-theorem at_succ (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : 𝔟.at Λ (f + 1) s = 𝔟.at Λ f (Λ.exists_root_of_pow_eq 1 s) := by
+theorem at_succ (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : 𝔟.at Λ (f + 1) s = 𝔟.at Λ f (Λ.onePointInverseIterate 1 s) := by
   rcases s with _ | a <;> rfl
 
 theorem approx_pull {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ} (h : ControlledApprox Λ x f 𝔟 ε) :
@@ -112,7 +112,7 @@ theorem approx_pull {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedF
   ⟨(𝔟.pull_degree_eq Λ).2.1.2 h.1, fun s => by rw [pull_at]; exact h.2 _⟩
 
 theorem approx_succ {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ} (h : ControlledApprox Λ x f 𝔟 ε) :
-    ControlledApprox Λ (fun s => x (Λ.exists_root_of_pow_eq 1 s)) (f + 1) 𝔟 ε :=
+    ControlledApprox Λ (fun s => x (Λ.onePointInverseIterate 1 s)) (f + 1) 𝔟 ε :=
   ⟨h.1, fun s => by rw [at_succ]; exact h.2 _⟩
 
 theorem pull_frobeniusPairing_smul (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) (z : M.F) :
@@ -186,7 +186,7 @@ theorem dist_graphSubgroup_le (A B : M.Sub Unit) : dist2 (d.inducedMap Unit A) (
   valDist_map_le (d.inducedMap Unit).monotone (d.rank_split_eq Unit) A B
 
 omit [Infinite K] in
-private theorem frobenius_root_injective (f : ℕ) : Function.Injective (Λ.exists_root_of_pow_eq f) :=
+private theorem frobenius_root_injective (f : ℕ) : Function.Injective (Λ.onePointInverseIterate f) :=
   Option.map_injective (Λ.φ.symm.injective.iterate f)
 
 theorem tendsto_dist_pushforward_at {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (f : ℕ) :

@@ -16,8 +16,8 @@ class IsBoundedDefinable {K : Type} [Field K] (T : thetaChar K) (s : Sc) {α : T
   h : isTypeInvariant T (s.affineLineGrading j) S
 class CompatibleData {K : Type} [Field K] (T : thetaChar K) (s : Sc) : Prop where
   h : On2 K fun α β _ _ R => ∀ w (a : α) w' a', Eqv T (s.F R) w a w' a' → ∀ b : β, ∃ b', Eqv T R w (a, b) w' (a', b')
-theorem equivalenceExtension.hcLe3 (h : equivalenceExtension T) {R : ℕ} (b : ContainsSpecialLinear2 R) : CompatibleData T (hcLe3 b) := ⟨h⟩
-theorem equivalenceExtension.scaleOfGrowthBound (h : equivalenceExtension T) {F : ℕ → ℕ} (g : GroundRelation F) {R : ℕ} (b : ContainsSpecialLinear2 R) : CompatibleData T (scaleOfGrowthBound g b) :=
+theorem equivalenceExtension.hcLe3 (h : equivalenceExtension T) {R : ℕ} (b : ScaleAtLeast65536 R) : CompatibleData T (hcLe3 b) := ⟨h⟩
+theorem equivalenceExtension.scaleOfGrowthBound (h : equivalenceExtension T) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ScaleAtLeast65536 R) : CompatibleData T (scaleOfGrowthBound g b) :=
   ⟨fun α β _ _ R b n n' w a w' a' e => h α β R b n n' w a w' a' (eqv_of_le e ((le_ack_iterate2 8 _).trans (g.le R)))⟩
 variable (T) in
 class ZeroDetectedByRelation : Prop where h : ∀ w x, x = 0 ↔ T.r w x 0 ∧ T.r w 0 x
@@ -31,7 +31,7 @@ theorem coordWeight (s : Sc) (n : ℕ) {α : Type} [FiniteCoords ℂ α] {S : Va
 namespace IsBoundedDefinable
 variable {S S' : T.W → α → Prop}
 theorem up (h : IsBoundedDefinable T s S i) (l : i ≤ j := by omega) : IsBoundedDefinable T s S j := ⟨h.c.trans (s.up l), predicate_bound_mono h.h (s.up l)⟩
-theorem of_dist_le2 [levelPowerOperator s (lexKey K α) i] {R : ℕ} (h : isTypeInvariant T R S) [levelPowerOperator s R j] : IsBoundedDefinable T s S (max i j) := ⟨o097893 s _ _, predicate_bound_mono h (o097893 s _ _)⟩
+theorem of_dist_le2 [levelPowerOperator s (lexKey K α) i] {R : ℕ} (h : isTypeInvariant T R S) [levelPowerOperator s R j] : IsBoundedDefinable T s S (max i j) := ⟨le_affineLineGrading_of_le s _ _, predicate_bound_mono h (le_affineLineGrading_of_le s _ _)⟩
 theorem isFormula_congr (h : IsBoundedDefinable T s S i) (e : ∀ w a, S' w a ↔ S w a) : IsBoundedDefinable T s S' i := ⟨h.c, fun _ _ _ _ q k => (e _ _).2 (h.h _ _ _ _ q ((e _ _).1 k))⟩
 theorem comp {S : T.W → β → Prop} (h : IsBoundedDefinable T s S i) (α : Type) [FiniteCoords K α] (f : α → β) (j : ℕ) [h' : polyQbar K s f j] :
     IsBoundedDefinable T s (fun w a => S w (f a)) (max i j + 1) :=
@@ -40,9 +40,9 @@ theorem comp₂ {S : T.W → β → γ → Prop} (h : IsBoundedDefinable T s (fu
     (j k : ℕ) [polyQbar K s f j] [polyQbar K s g k] : IsBoundedDefinable T s (fun w a => S w (f a) (g a)) (max i (max j k) + 1) :=
   h.comp α (fun a => (f a, g a)) _ (h' := .mk')
 instance (priority := 50) hIntegralAux5 {ι : Sort*} {S : T.W → α → ι → Prop} [levelPowerOperator s (lexKey K α) i] [h : ∀ x, IsBoundedDefinable T s (fun w a => S w a x) j] :
-    IsBoundedDefinable T s (fun w a => ∀ x, S w a x) (max i j) := ⟨o097893 s _ _, fun _ _ _ _ e k x => (h x).up.h _ _ _ _ e (k x)⟩
+    IsBoundedDefinable T s (fun w a => ∀ x, S w a x) (max i j) := ⟨le_affineLineGrading_of_le s _ _, fun _ _ _ _ e k x => (h x).up.h _ _ _ _ e (k x)⟩
 instance (priority := 50) instSectionDefectForall {ι : Sort*} {S : T.W → α → ι → Prop} [levelPowerOperator s (lexKey K α) i] [h : ∀ x, IsBoundedDefinable T s (fun w a => S w a x) j] :
-    IsBoundedDefinable T s (fun w a => Exists (S w a)) (max i j) := ⟨o097893 s _ _, fun _ _ _ _ e => .imp fun x => (h x).up.h _ _ _ _ e⟩
+    IsBoundedDefinable T s (fun w a => Exists (S w a)) (max i j) := ⟨le_affineLineGrading_of_le s _ _, fun _ _ _ _ e => .imp fun x => (h x).up.h _ _ _ _ e⟩
 instance (priority := 2000) const {p : Prop} [h : levelPowerOperator s (lexKey K α) i] : IsBoundedDefinable T s (fun _ (_ : α) => p) i := ⟨h.le, fun _ _ _ _ _ => id⟩
 section
 variable [h : IsBoundedDefinable T s S i] [h' : IsBoundedDefinable T s S' j]
@@ -89,7 +89,7 @@ instance posDef_succ_smul_sub_of_form_le [CompatibleData realOrder s] {σ : Type
   (inferInstance : IsBoundedDefinable realOrder s (fun _ a => (f a)ᵀ = f a ∧ ∀ x, x ≠ 0 → 0 < x ⬝ᵥ f a *ᵥ x) _).up.isFormula_congr fun _ _ => posDef_iff_dotProduct_mulVec
 omit h [Place2 ℝ s g j]
 theorem realPeriodCoords [FiniteCoords ℂ α] [ComplexRealCoordsCompat α] {S : α → Prop} (h : IsBoundedDefinable complexEquality s (fun _ => S) i) [levelPowerOperator s (lexKey ℝ α) j] : IsBoundedDefinable realOrder s (fun _ => S) (max i j + 1) :=
-  ⟨o097893 s _ _, predicate_bound_mono (real_predicate_of_complex (s.exists_model_with_given_periods _) h.up.c (o097893 s _ _) h.up.h) (s.intStep _ 48)⟩
+  ⟨le_affineLineGrading_of_le s _ _, predicate_bound_mono (real_predicate_of_complex (s.exists_model_with_given_periods _) h.up.c (le_affineLineGrading_of_le s _ _) h.up.h) (s.intStep _ 48)⟩
 end
 variable {α : Type} [FiniteCoords ℂ α] {f g : α → ℂ}
 theorem intCast_mulVec_eq {S : α → Prop} (h : IsBoundedDefinable complexEquality s (fun _ => S) i) : IsBoundedDefinable valuationOrder s (fun _ => S) (i + 1) :=
@@ -124,7 +124,7 @@ theorem valuation_bound_of_prod_unit (s : Sc) (n : ℕ) {α : Type} [FiniteCoord
 section
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 200000
-variable {R n : ℕ} (b : ContainsSpecialLinear2 R) (l : n ≤ R)
+variable {R n : ℕ} (b : ScaleAtLeast65536 R) (l : n ≤ R)
 example (adjugateTracePairing : valuationEquivalenceExtension) (c : Fin n → Matrix (Fin n) (Fin n) ℤ) (h : ∀ i j k, (c i j k).natAbs ≤ R) :
     valuedInvariant (A 30 R) fun O (x : Fin n → ℂ) => ∀ g : Matrix (Fin n) (Fin n) ℂ, (∀ i j, g i j ∈ O) → g.det ≠ 0 → ∃ t : ℂ, O.valuation t < 1 ∧
       g *ᵥ x = t • x + ∑ i, x i • (fun j => (c i j j : ℂ)) ∧ ¬(g * g - 1).trace = 2 := by

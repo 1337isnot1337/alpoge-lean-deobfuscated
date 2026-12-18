@@ -39,7 +39,7 @@ theorem curve_valuation_ratio_cases (idealUnit : Siegel2.F.GaloisTransitivity) (
 theorem galois_transport_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (sp : BoundedSymplecticDiagonalization) (m0 : FrobeniusNorm) (k : K) (hIgnore : MatrixTransportAxioms) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (pc : hasSizeBound)
     (productCompatibility_holds : ProductCompatibility3) (inducedMap : PairedLeafTransport) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (fn : GaloisTransportOfHomomorphisms) : galoisDataTransportAlongEmbeddings := by
   refine ⟨fun D U y t => ?_, fun D₁ D C₁ C α y₁ y hPairConditions => ⟨fun σ u₁ u m₁ m => ?_, fun k₀ => ⟨fun i hk => curve_valuation_ratio_cases idealUnit hPairConditions.1.1.1 hk.2.1
-    (left_independent_input_proof (y := y)) fun σ x u₁ s m₁ => ?_, fun h e hk => curve_valuation_ratio_cases idealUnit hPairConditions.2.1 hk.2.1 (Set.countable_range
+    (countable_exists_fullRank_uniformPowerComparison (y := y)) fun σ x u₁ s m₁ => ?_, fun h e hk => curve_valuation_ratio_cases idealUnit hPairConditions.2.1 hk.2.1 (Set.countable_range
       fun β : Fin D.n → Fin D₁.n → ℚ => realMatrix (of β) *ᵥ y₁) fun σ x u s m => ?_⟩⟩⟩
   · obtain ⟨D₁, φ, inj, hom, la, z⟩ := exists_sub_domain_embedding overflow_le_bucket_capacity sp t.1 ((minLie D U y).2 t).2.1
     have iq := LinearMap.ker_eq_bot.1 (ker_ratCast_eq_bot inj)
@@ -136,23 +136,23 @@ theorem boundedModelEmbedding : rationalEmbeddingSplits := fun D D' α h i f => 
   letI := LT.hModLoc D'.L ℂ
   letI := LT.la D'.L ℂ
   have := LT.isKilling_of_period D'.L ℂ D'.mem
-  have hα : ∀ x y, criterion_of_coordinate_denominators α *ᵥ ad D.L ℂ x *ᵥ y = ⁅criterion_of_coordinate_denominators α *ᵥ x, criterion_of_coordinate_denominators α *ᵥ y⁆ := fun x y =>
+  have hα : ∀ x y, ratMatrixToComplex α *ᵥ ad D.L ℂ x *ᵥ y = ⁅ratMatrixToComplex α *ᵥ x, ratMatrixToComplex α *ᵥ y⁆ := fun x y =>
     (mulVec_mulVec _ _ _).trans ((congrArg (· *ᵥ y) (intertwine_ad_map (Rat.castHom ℂ) h x)).trans (mulVec_mulVec _ _ _).symm)
   obtain ⟨γ, e⟩ := exists_int_lift_of_reduction i
-  replace e : ∀ x, criterion_of_coordinate_denominators γ *ᵥ criterion_of_coordinate_denominators α *ᵥ x = x := fun x => by rw [mulVec_mulVec, ← ratCastMatrix_mul3, e, ratCastMatrix_one2, one_mulVec]
-  obtain ⟨J, c⟩ := exists_complement_ideal_of_span (𝔤 := Vec2 D'.n ℂ) ⟨LinearMap.range (criterion_of_coordinate_denominators α).mulVecLin, by
+  replace e : ∀ x, ratMatrixToComplex γ *ᵥ ratMatrixToComplex α *ᵥ x = x := fun x => by rw [mulVec_mulVec, ← ratCastMatrix_mul3, e, ratCastMatrix_one2, one_mulVec]
+  obtain ⟨J, c⟩ := exists_complement_ideal_of_span (𝔤 := Vec2 D'.n ℂ) ⟨LinearMap.range (ratMatrixToComplex α).mulVecLin, by
     rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩; exact ⟨_, hα x y⟩⟩ fun v _ => Submodule.span_le.2 (by
       rintro _ ⟨x, -, rfl⟩
       refine (Submodule.span_le (p := ((Submodule.span ℂ _).restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _))).2 ?_ (f.2 trivial)
       rintro _ ⟨ω, a, _, ⟨z, rfl⟩, rfl⟩
-      refine Submodule.subset_span ⟨(criterion_of_coordinate_denominators ω).mulVecLin, fun x y => (mulVec_mulVec y (criterion_of_coordinate_denominators ω) (ad D'.L ℂ x)).trans (.trans
-        (congrArg (· *ᵥ y) ?_) (mulVec_mulVec y (ad D'.L ℂ x) (criterion_of_coordinate_denominators ω)).symm), _, ⟨fun i => z i, rfl⟩, funext fun i => by
+      refine Submodule.subset_span ⟨(ratMatrixToComplex ω).mulVecLin, fun x y => (mulVec_mulVec y (ratMatrixToComplex ω) (ad D'.L ℂ x)).trans (.trans
+        (congrArg (· *ᵥ y) ?_) (mulVec_mulVec y (ad D'.L ℂ x) (ratMatrixToComplex ω)).symm), _, ⟨fun i => z i, rfl⟩, funext fun i => by
           simp [mulVec, dotProduct, -mulVec_mulVec]⟩
       refine (Commute.sum_right _ _ _ fun l _ => .smul_right (Matrix.ext fun s t => ?_) _).eq
       simpa [ad, Matrix.mul_apply, Matrix.sum_apply, Pi.single_apply] using
         congrArg (Rat.cast : ℚ → ℂ) (congrFun₂ (a (Pi.single l 1)) s t)) ((mem_span_iff_functionals (U := ⊤)).2 fun _ => trivial)
-  obtain ⟨β, b⟩ : ∃ β : Matrix (Fin D.n) (Fin D'.n) ℂ, ∀ a, ∀ z ∈ J, β *ᵥ (criterion_of_coordinate_denominators α *ᵥ a + z) = a :=
-    ⟨LinearMap.toMatrix' (LinearMap.ofIsCompl c ((criterion_of_coordinate_denominators γ).mulVecLin ∘ₗ Submodule.subtype _) 0), fun a z m =>
+  obtain ⟨β, b⟩ : ∃ β : Matrix (Fin D.n) (Fin D'.n) ℂ, ∀ a, ∀ z ∈ J, β *ᵥ (ratMatrixToComplex α *ᵥ a + z) = a :=
+    ⟨LinearMap.toMatrix' (LinearMap.ofIsCompl c ((ratMatrixToComplex γ).mulVecLin ∘ₗ Submodule.subtype _) 0), fun a z m =>
       (LinearMap.toMatrix'_mulVec _ _).trans ((map_add _ _ _).trans ((congrArg₂ _ (LinearMap.ofIsCompl_apply_left c ⟨_, a, rfl⟩)
         (LinearMap.ofIsCompl_apply_right c ⟨z, m⟩)).trans ((add_zero _).trans (e a))))⟩
   refine ⟨β, ext_iff_mulVec.2 fun a => by simpa using b a 0 J.zero_mem, fun x => ext_iff_mulVec.2 fun y => ?_⟩

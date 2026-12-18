@@ -14,7 +14,7 @@ namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex PureShimura2.L PureShimura2.BinaryPolynomial2
 open Lie (monoElt)
 section
-variable {n : ℕ} {ι : Type} (ρ : Vec2 n ℚ →ₗ[ℚ] Matrix ι ι ℚ) {U : ShiftedBaseIndex n} {L : LieLattice2 n}
+variable {n : ℕ} {ι : Type} (ρ : Vec2 n ℚ →ₗ[ℚ] Matrix ι ι ℚ) {U : RationalSubspace n} {L : LieLattice2 n}
 def guardedPhi (K : Type) [Field K] [CharZero K] : Vec2 n K →ₗ[K] Matrix ι ι K :=
   Fintype.linearCombination K fun i => (ρ (Pi.single i 1)).map Rat.cast
 theorem linearExtension_ratCast (K : Type) [Field K] [CharZero K] (x : Vec2 n ℚ) : guardedPhi ρ K (fun i => x i) = (ρ x).map Rat.cast := by
@@ -43,7 +43,7 @@ theorem bracket_span_mem {s : Set (Vec2 n ℂ)} {W : Submodule ℂ (Vec2 n ℂ)}
   | add _ _ _ _ p q => rw [monoElt, ad_add, add_mulVec]; exact add_mem p q
   | smul c _ _ p => rw [monoElt, ad_smul, smul_mulVec]; exact W.smul_mem c p
 end
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
 theorem complexBlock_isLieSub (h : D.Sub U) : Lie.Sub D.L (degreeBlock U) := bracket_span_mem (by
   rintro _ ⟨x, a, rfl⟩ _ ⟨z, b, rfl⟩
   rw [← complexify_ad, ad_cast_mulVec_cast]; exact complexify_mem_iff_mem_real.2 (cast_mem_realSpan (h x a z b)))
@@ -76,7 +76,7 @@ theorem complexBlock_span_square_zero : degreeBlock U = Submodule.span ℂ {x �
     have := W.smul_mem 2⁻¹ (sub_mem (a1 x a b z c d) (a1 (-x) (neg_mem a) (by rw [map_neg, neg_sq, b]) z c d))
     simp only [monoElt, ad_neg, neg_mulVec, mulVec_neg, neg_neg] at this ⊢
     convert this using 1; module) x (e ▸ a) z (e ▸ b)
-  obtain ⟨U', u⟩ : ∃ U' : ShiftedBaseIndex D.n, ∀ x, x ∈ U' ↔ permutationTags (countable_algebraicClosure_rat x) ∈ W :=
+  obtain ⟨U', u⟩ : ∃ U' : RationalSubspace D.n, ∀ x, x ∈ U' ↔ permutationTags (countable_algebraicClosure_rat x) ∈ W :=
     ⟨(W.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _), fun x => by rw [complexify_ratCast2]; rfl⟩
   have d : W ≤ degreeBlock U' := dual_apply_sum_mul_eval fx (fun τ x a => by
     rw [← e] at a

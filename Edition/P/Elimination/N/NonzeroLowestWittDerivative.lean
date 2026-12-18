@@ -1,6 +1,6 @@
 /- Reading edition
-Uses extraction of pth roots over a perfect field to show that an irreducible Witt
-polynomial has a nonzero first derivative in some lowest-level coordinate.
+Over an algebraically closed field of characteristic p, each irreducible Witt polynomial
+has a nonzero level-zero first derivative. Otherwise it would be a pth power.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly

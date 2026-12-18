@@ -14,12 +14,12 @@ set_option autoImplicit false
 set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 section
 variable {n : ℕ} (L : LieLattice2 n) {K : Type} [Field K] [CharZero K] (v : Val K)
 end
-theorem finiteness_branch_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimura2.hEAux7.T.GoodReductionBound2) (hE : PureShimura2.hEAux7.T.NilpotentExpEstimates) (hU : PureShimura2.hEAux7.T.UnipotentWordTranslation) (hF : PureShimura2.hEAux7.T.hasModularRealizations) : PureShimura2.hEAux7.T.factorization3 := by
+theorem finiteness_branch_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) (hE : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) (hU : PureShimura2.PadicLevelBounds.T.UnipotentWordTranslation) (hF : PureShimura2.PadicLevelBounds.T.hasModularRealizations) : PureShimura2.PadicLevelBounds.T.factorization3 := by
   intro c
   obtain ⟨gBound, hGBound⟩ := hG c
   obtain ⟨eBound, hCE⟩ := hE c
@@ -176,4 +176,4 @@ theorem finiteness_branch_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimura2
       have e : x - u.1 *ᵥ x = -((u.1 - 1) *ᵥ x) := by rw [sub_mulVec, one_mulVec]; abel
       rw [e]
       exact vec_bound_neg v (vec_bound_mono v (hUBound.mul_vec_eq_of_cm_fixed_torsion ht hScaledRNonneg t0) (mul_le_mul_of_nonneg_right hcu t0))
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 
 section
@@ -121,7 +121,7 @@ theorem exists_ball_uniform_image_equivalence (haAux6 : AnalyticDiscDistortion) 
   have h3 : ∀ t ∈ ball (0 : ℂ) 2, f (actFiber γ (σ (b + t • (w - b)))).1 ∈ heightSubmodule G' := fun t ht =>
     hf.mem (b + t • (w - b), actFiber γ (σ (b + t • (w - b)))) (hc.exists_stabilize_of_monotone γ hγ _ (hSigma _ (hl t ht)))
       ((norm_add_le _ _).trans (by linarith [hSmallBall t ht]))
-  have hContour : SubmoduleReindexing.bounded_descent_of_flatness ⟨0, 2, fun t => F (f (actFiber γ (σ (b + t • (w - b)))).1)⟩ :=
+  have hContour : SubmoduleReindexing.IsAnalyticDisc ⟨0, 2, fun t => F (f (actFiber γ (σ (b + t • (w - b)))).1)⟩ :=
     ⟨two_pos, hF.comp (hf.hAnalytic2.comp (analyticOnNhd_fst h2) (Set.mapsTo_univ _ _)) h3, fun t ht => hF' (h3 t ht)⟩
   have := haAux6 G'' _ hContour 1 (by simp)
   simp only [sub_zero, norm_one, zero_smul, add_zero, one_smul, add_sub_cancel] at this
@@ -252,7 +252,7 @@ theorem exists_line_monodromy_bound (hAnalyticInput9 : AnalyticUniformization.Ac
     IsEquivariantSheetCover h S Γ → EquivariantPeriodMap S Γ f π R → ‖b‖ + Real.exp (C * Y ^ 3) * ‖o‖ ≤ R → (hPrimeCase h b o).Finite → (hPrimeCase h b o).Nonempty →
     IsWellSeparated (hPrimeCase h b o) ρ → 1 ≤ Y → ((hPrimeCase h b o).ncard : ℝ) ≤ Y → Real.exp (-Y) ≤ ρ → IsFiniteUpToGroup Y S Γ → (∃ q, (b, q) ∈ S) →
     (∀ q q', (b, q) ∈ S → (b, q') ∈ S → JoinedIn (valuation_condition_algebraic_iff S b o Set.univ) (0, q) (0, q')) →
-    ∃ (σ : ℂ → StepFiber G e) (a : SubmoduleReindexing G') (k : ℕ), a.bounded_descent_of_flatness ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
+    ∃ (σ : ℂ → StepFiber G e) (a : SubmoduleReindexing G') (k : ℕ), a.IsAnalyticDisc ∧ a.c = 0 ∧ ρ ≤ a.R ∧ (k : ℝ) ≤ C * Y ^ 3 ∧
       (∀ t, a.β t = f (σ t).1) ∧ (∀ t ∈ ball (0 : ℂ) a.R, (b + t • o, σ t) ∈ S ∧ ‖b + t • o‖ ≤ R) ∧
       Submonoid.closure {γ : Γ | RelChain IntegralAdjoints k a (a.map (act5 (π γ)))} = ⊤ ∧
       ∀ q, (b, q) ∈ S → ∃ γ : Γ, ∃ a', RelChain IntegralAdjoints k a a' ∧ a'.β a'.c = act5 (π γ) (f q.1) := by
@@ -340,7 +340,7 @@ theorem exists_line_monodromy_bound (hAnalyticInput9 : AnalyticUniformization.Ac
     have := norm_sub_norm_le t s
     simp only [N] at hs
     linarith
-  have ok : ∀ x : valuation_condition_algebraic_iff S b o Set.univ, N x.1.1 ≤ 2 ^ K * Real.exp Y → (el x).bounded_descent_of_flatness := fun x hx =>
+  have ok : ∀ x : valuation_condition_algebraic_iff S b o Set.univ, N x.1.1 ≤ 2 ^ K * Real.exp Y → (el x).IsAnalyticDisc := fun x hx =>
     ⟨infDist_pos_of_not_mem hP hn (H1 _ x.2).1.1.1, hf.hAnalytic2.comp (analyticOnNhd_fst (H1 _ x.2).2.2.2.1) (Set.mapsTo_univ _ _),
       fun t ht => hf.mem _ ((H1 _ x.2).2.1 t ht) (nb _ hx t ht)⟩
   have up : ∀ k ≤ K, (2 : ℝ) ^ k * Real.exp Y ≤ 2 ^ K * Real.exp Y := fun k hk => by gcongr; exact one_le_two

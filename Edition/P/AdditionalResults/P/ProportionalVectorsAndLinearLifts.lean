@@ -40,8 +40,8 @@ theorem ne_zero_iff_of_proportional2 {x y : ι → ℂ} (h : IsProportional x y)
 
 theorem exists_polynomial_relation2 (k : IsNormalizedExponential t u) (s : Submodule.span ℝ (u.ker : Set (I → ℂ)) = ⊤) (e : Coordinates5.CoordinateRankEmbedding π f)
     (l : ∀ x, κ (u x) = π (M *ᵥ x)) : ∃ P : MvPolynomial (Option I) ℂ, P ≠ 0 ∧
-      ∀ Q : CoordinateFamily A σ, ⊤ ≤ Q.exists_morphism_of_point_map ⁻¹ᵁ V → ∀ w i j, π w = κ Q → f w j ≠ 0 →
-        MvPolynomial.eval (fun o => o.elim (f w i / f w j) fun r => ev Q.exists_morphism_of_point_map V (t r)) P = 0 := by
+      ∀ Q : CoordinateFamily A σ, ⊤ ≤ Q.schemeHom ⁻¹ᵁ V → ∀ w i j, π w = κ Q → f w j ≠ 0 →
+        MvPolynomial.eval (fun o => o.elim (f w i / f w j) fun r => ev Q.schemeHom V (t r)) P = 0 := by
   classical
   have hMulVecDiff : Differentiable ℂ fun z : I → ℂ => M *ᵥ z :=
     (LinearMap.toContinuousLinearMap (Matrix.mulVecLin M)).differentiable
@@ -52,9 +52,9 @@ theorem exists_polynomial_relation2 (k : IsNormalizedExponential t u) (s : Submo
   obtain ⟨C, hC, hCBound⟩ := exists_compact_reps_of_span_eq_top s
   have key : ∀ p : ι × ι, ∃ P : MvPolynomial (Option I) ℂ, P ≠ 0 ∧ ∀ z,
       ContinuousAt (fun (z : I → ℂ) (o : Option I) =>
-        o.elim (f (M *ᵥ z) p.1 / f (M *ᵥ z) p.2) fun r => ev (u z).exists_morphism_of_point_map V (t r)) z →
+        o.elim (f (M *ᵥ z) p.1 / f (M *ᵥ z) p.2) fun r => ev (u z).schemeHom V (t r)) z →
       MvPolynomial.eval (fun o : Option I =>
-        o.elim (f (M *ᵥ z) p.1 / f (M *ᵥ z) p.2) fun r => ev (u z).exists_morphism_of_point_map V (t r)) P = 0 := fun p => by
+        o.elim (f (M *ᵥ z) p.1 / f (M *ᵥ z) p.2) fun r => ev (u z).schemeHom V (t r)) P = 0 := fun p => by
     refine exists_relation_of_cocompact_periods (by simp) (fun o => ?_) hC fun z => ?_
     · cases o with
       | none => exact analytic_quotient_of_div (hCompAnalytic p.1) (hCompAnalytic p.2)
@@ -84,7 +84,7 @@ theorem exists_matrix_of_proportional_images (k : IsNormalizedExponential t u) (
     simp only [RingHom.comp_apply, RingHom.coe_coe] at this ⊢
     exact τ.symm_apply_eq.2 this.symm
   obtain ⟨M', hM⟩ := exists_matrix_lift_of_ratio_relation e' (m.comp (κ.comp ((CoordinateFamily.map A _ c').comp u)))
-    (τ := fun z r => ev (u z).exists_morphism_of_point_map V (t r)) (analyticAt_pi_iff.2 fun j =>
+    (τ := fun z r => ev (u z).schemeHom V (t r)) (analyticAt_pi_iff.2 fun j =>
       Transcendence.K.analyticOnNhd_of_differentiableOn2 (k.holomorphic V (t j)).1 (k.holomorphic V (t j)).2 0 k.mem) k.deriv
     (P := MvPolynomial.map (τ : ℂ →+* ℂ) P)
     (fun n => P0 (MvPolynomial.map_injective (τ : ℂ →+* ℂ) τ.injective (n.trans (map_zero _).symm)))
@@ -106,7 +106,7 @@ theorem exists_matrix_of_proportional_images (k : IsNormalizedExponential t u) (
   have : CoordinateFamily.map A _ c' (u x) = Q := by
     rw [← hx, map_map_of_comp_eq2 (χ := RingHom.id ℂ) (by ext; simp) c c' rfl]
     apply CoordinateFamily.ext
-    show Spec.map (CommRingCat.ofHom (RingHom.id ℂ)) ≫ Q.exists_morphism_of_point_map = _
+    show Spec.map (CommRingCat.ofHom (RingHom.id ℂ)) ≫ Q.schemeHom = _
     simp
   rw [← this]
   rfl

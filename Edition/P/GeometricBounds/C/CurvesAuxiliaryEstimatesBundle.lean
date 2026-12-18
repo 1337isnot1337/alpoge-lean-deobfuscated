@@ -14,7 +14,7 @@ import P.GeometricBounds.T.ThueToSuperellipticHeightBound
 
 namespace ArithmeticCore.MilnorWood2.Curves2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem superelliptic_bound_steps : SuperellipticBoundSteps where
   baseData14 := pair_score_bounds
   comparisonData5 := conductor_sum_lower_bound
   leftInput3 := discr_implies_twisted_reduction

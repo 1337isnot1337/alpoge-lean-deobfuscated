@@ -12,11 +12,11 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Preliminaries
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
 
 theorem degree_and_join_defect_bounds : degreeAndJoinDefectBounds := by
   intro A d U U' hU hU'
-  have sup := d.sup_left hU hU'
+  have sup := d.degree_defect_bound hU hU'
   rw [Fintype.card_unit, Nat.cast_one] at sup
   have h0 : 0 ≤ ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ U U' :=
     tsum_nonneg fun _ => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg

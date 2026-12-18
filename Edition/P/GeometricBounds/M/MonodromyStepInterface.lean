@@ -65,7 +65,7 @@ def PuiseuxMonodromyStep : Prop := ScaleActionProps → liftMonodromyProperties 
 
 def FinalMonodromyStep : Prop := rootChartExists → FramesExist → edgeLabelingExists → towerPullbackProperty → localMapExists → localMapPuiseuxMonodromy → TowerBoundsFromAdaptedLiftGrowth
 
-structure AuxiliaryParameterEstimates : Prop where
+structure RootMonodromySteps : Prop where
   hOrderData : TransportMonodromyStep
   liftStmt : InversionLiftStep
   hCells : monicPolynomialRootFacts
@@ -100,8 +100,8 @@ structure AuxiliaryParameterEstimates : Prop where
   hCombinedEstimate6 : PuiseuxMonodromyStep
   hFinalEstimate4 : FinalMonodromyStep
 
-theorem monodromy_inputs_of_steps (additionLawsExistIff : BoxEstimates) (o : Order.AuxiliaryParameterEstimates) (monodromy_package_assembled : MonodromyConclusions) (convexLift : ConvexDomainLiftExists)
-    (endpointContinuity : CoveringLiftEndpointContinuity) (h : AuxiliaryParameterEstimates) : TowerBoundsFromAdaptedLiftGrowth ∧ BranchCountFromCuspCharts ∧ RootCoveringProps ∧ ScaleActionProps ∧ monicPolynomialRootFacts := by
+theorem monodromy_inputs_of_steps (additionLawsExistIff : BoxEstimates) (o : Order.WordOrderAndAnalyticSteps) (monodromy_package_assembled : MonodromyConclusions) (convexLift : ConvexDomainLiftExists)
+    (endpointContinuity : CoveringLiftEndpointContinuity) (h : RootMonodromySteps) : TowerBoundsFromAdaptedLiftGrowth ∧ BranchCountFromCuspCharts ∧ RootCoveringProps ∧ ScaleActionProps ∧ monicPolynomialRootFacts := by
   have hOrderBase2 : Order.AdjacentSwapLiftProperties := o.hOrderBase2
   have hOrderStep : Order.AdjacentInversionInduction := o.hOrderStep
   have hOrderInput2 : Order.LocalTransportCoverExistence := o.hOrderInput2

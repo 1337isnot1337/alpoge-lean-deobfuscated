@@ -29,7 +29,7 @@ theorem frame_cover_of_chart_factor (filtered_jacobian_product_estimate : Unifor
       rw [map_mul]
       exact hSpec.mul 0 c 0 1 (Submodule.mul_mem_mul a1 a2)
   refine ⟨(l + 1) * (m * W) + W + W * l * m + N, fun J f hf => ?_⟩
-  have := normalize_with_positions (fun w => (Ψ w ((l + 1) * (m * W) + W + W * l * m + N)).comap (IsScalarTower.toAlgHom F K S).toLinearMap) (V := span F (range x)) (G := span F (range g))
+  have := pow_mul_mem_filtration_of_mem_pow (fun w => (Ψ w ((l + 1) * (m * W) + W + W * l * m + N)).comap (IsScalarTower.toAlgHom F K S).toLinearMap) (V := span F (range x)) (G := span F (range g))
     (X := X) (E := fun i => ∏ j, e i j ^ (δ i j / W)) (L := fun i => size2 D (e i) (h i)) (a := a) (p := l + 1) (q := lam + 1) (m := m) (W := W) (r := W * l) (N := N)
     (fun i ρ w c H v hWitness => by
       have := st (X i) l (e i) (h i) (δ i) lam W ρ w c _ hSpec hy top (ch i).1 (ch i).2.1 hW hFinal H 0 (fun _ => zero_le_one) v hWitness

@@ -25,7 +25,7 @@ structure RepresentsUpperLevels (K : Type) where
 namespace RepresentsUpperLevels
 variable (P : RepresentsUpperLevels K) {R : Subalgebra k K}
 
-def logNormSq (i : Fin 5) (φ : ComplexPoint R) : ℝ := Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w i)))
+def logNormSq (i : Fin 5) (φ : ComplexPoint R) : ℝ := Real.log (normSq2 (φ.evalFamily (P.w i)))
 def ψ : ComplexPoint R → ℝ := (P.m : ℝ)⁻¹ • (P.logNormSq 0 - P.logNormSq 1)
 def θ : ComplexPoint R → ℝ := P.logNormSq 2 - P.logNormSq 3
 
@@ -47,7 +47,7 @@ def WeightedFormValuationBound : Prop := ∀ (k K : Type) [Field k] [Algebra k �
 
 def System.HasWeightedFormRepresentation (Q : System) : Prop := ∀ (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L] (c : ℕ)
   (x : Fin Q.N → K), Q.IsPoint2 x → gen x = ⊤ → Q.IsSplitAlong (algebraMap K L ∘ x) →
-  (Q.forms2 (algebraMap K L ∘ x)).encard ≤ c → ∃ P : RepresentsUpperLevels K, P.m ∣ Q.importedProjectiveLevelBound c ∧ P.HasAdmissibleWeights ℚ Q.E ∧
+  (Q.forms2 (algebraMap K L ∘ x)).encard ≤ c → ∃ P : RepresentsUpperLevels K, P.m ∣ Q.valuationExponent c ∧ P.HasAdmissibleWeights ℚ Q.E ∧
     insert 0 (Set.range (P.w 4)) = insert 0 (Set.range (Q.pow x)) ∧ ∀ O : ValuationSubring L, (∀ a : ℚ, (a : L) ∈ O) →
       (∀ a, Q.ImportedBelow (algebraMap K L ∘ x) O a → ∀ l', ∃ l,
         O.valuation (a ^ P.m * algebraMap K L (P.w 1 l')) ≤ O.valuation (algebraMap K L (P.w 0 l))) ∧

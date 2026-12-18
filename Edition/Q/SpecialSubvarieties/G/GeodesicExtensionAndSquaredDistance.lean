@@ -39,9 +39,9 @@ lemma hom_isSaturated (h : Spec K Z D) : ∃ (Y : Type) (E : Y → Y → ℝ) (i
 lemma cat (h : Spec K Z D) {x v r c} (hr : r ∈ Set.Icc (0:ℝ) 1) (e : M.IsBetweenAt D x v r c) (z) :
     D c z ^ 2 ≤ (1 - r) * D x z ^ 2 + r * D v z ^ 2 - r * (1 - r) * D x v ^ 2 := by
   have I := metricClass_spec K
-  have c0 := I.o153732 h c z
+  have c0 := I.dist_nonneg h c z
   have r1 : 0 ≤ 1 - r := by linarith [hr.2]
-  rcases (I.o153732 h x v).eq_or_lt with hCase4 | hCase4
+  rcases (I.dist_nonneg h x v).eq_or_lt with hCase4 | hCase4
   · have a := I.degree_blockSum_ge h c x z; have b := I.degree_blockSum_ge h c v z
     rw [I.comm h c x, e.1, ← hCase4] at a; rw [e.2, ← hCase4] at b; rw [← hCase4]
     nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ c0 (by linarith : D c z ≤ D x z) 2) r1,
@@ -59,7 +59,7 @@ lemma cat (h : Spec K Z D) {x v r c} (hr : r ∈ Set.Icc (0:ℝ) 1) (e : M.IsBet
   have f1 : f 1 ≤ D v z := by
     rw [hf, ← hi]
     linarith [I.degree_blockSum_ge hY (m x v 1) (i v) (i z), (m1 x v 1 (Set.right_mem_Icc.2 zero_le_one)).2]
-  have fn : ∀ s, 0 ≤ f s := fun s => hf s ▸ I.o153732 hY _ _
+  have fn : ∀ s, 0 ≤ f s := fun s => hf s ▸ I.dist_nonneg hY _ _
   have hFContinuousOn : ContinuousOn f (Set.Icc 0 1) := by
     refine (LipschitzOnWith.of_dist_le_mul (K := ⟨D x v, hCase4.le⟩) fun a ha b hb => ?_).continuousOn
     rw [Real.dist_eq, Real.dist_eq]; change |f a - f b| ≤ D x v * |a - b|

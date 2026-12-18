@@ -1,7 +1,12 @@
 /- Reading edition
-Defines admissibility of a modulus relative to step and depth parameters, plus the
-single-site depth function and the weight profiles supported on one site or on all fixed
-sites.
+Defines a cone sum over j < r. The weights are the nonnegative parts of
+sigma j - sigma (j + 1). The summands are partition values of upper companions.
+Defines admissibility of q by two lower bounds and a cap at top. Also defines
+a depth function supported at one site, a weight profile supported at one site
+below level r, and a weight profile on fixed sites with index below index7 and
+level below r.
+Name warnings: piSuffixProd is a cone sum, not a product. The suffix in
+IsAdmissibleModulus3 and in index7 has no meaning here.
 -/
 
 module

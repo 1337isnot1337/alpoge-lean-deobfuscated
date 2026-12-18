@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -32,15 +32,15 @@ theorem IsIntegerMatrix.scaledBoxBudget {a b : IsPowerProductForm g r ℝ} (h : 
   simpa [MixedShimura2.scaledBoxBudget, sub_eq_add_neg] using ((h'.translateWitt.mul j).mul h).add (((h.translateWitt.mul j).mul h').smul (-1))
 end
 
-def IsBoundedRationalPoint (q Y : ℕ) (T : CoordinateFamily (g + r)) : Prop := T ∈ siegelBlockMatrices g r ∧ (∃ t : MatrixFamily g ℤ, IsInfinitesimallySymplectic t ∧ hErrorNonneg2.RationalSlTwoFrame ⊤ t (tau2 T) ∧
+def IsBoundedRationalPoint (q Y : ℕ) (T : CoordinateFamily (g + r)) : Prop := T ∈ siegelBlockMatrices g r ∧ (∃ t : MatrixFamily g ℤ, IsInfinitesimallySymplectic t ∧ ThetaAndLieBounds.RationalSlTwoFrame ⊤ t (tau2 T) ∧
   |(t * t).trace| ≤ Y) ∧ IsIntegerMatrix ((q : ℝ) • lowerUnit T) ∧ ∃ s, hSignSq T = local_rules s ∧ IsIntegerMatrix ((q : ℝ) • s)
 
 theorem ex_pow_eq_one_of_mul_eq_int {N : ℕ} {z : ℂ} (n : ℤ) (h : N * z = n) : ex z ^ N = 1 := by
   rw [ex, ← exp_nat_mul, mul_left_comm, h, mul_comm, exp_int_mul_two_pi_mul_I]
 
-theorem thetaFunction_eq (τ : CoordinateFamily g) : MixedShimura2.realOrder τ = hErrorNonneg2.realOrder τ := funext fun y => by unfold MixedShimura2.realOrder hErrorNonneg2.realOrder; rfl
+theorem thetaFunction_eq (τ : CoordinateFamily g) : MixedShimura2.realOrder τ = ThetaAndLieBounds.realOrder τ := funext fun y => by unfold MixedShimura2.realOrder ThetaAndLieBounds.realOrder; rfl
 
-variable (f : hErrorNonneg2.Frame)
+variable (f : ThetaAndLieBounds.Frame)
 include f
 
 theorem IsBoundedRationalPoint.act2 (routing_lower_bound : JacobiGroupLiftStatement) (hLevelProps : MixedCoordinateStatement) {q Y : ℕ} {T : CoordinateFamily (g + r)} (h : IsBoundedRationalPoint q Y T) {γ : SubFamily (g + r)} (i : FixesLowVectors γ) :
@@ -67,7 +67,7 @@ theorem IsBoundedRationalPoint.act2 (routing_lower_bound : JacobiGroupLiftStatem
     ring
 
 theorem IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound (b1 : hBOne) {M q R : ℕ} (G : GrowthBounds.Good g (M * q) R) (H : GrowthBounds.heightOrSubspaceAlt g (M * q) R) {T : CoordinateFamily (g + r)}
-    (h : IsBoundedRationalPoint q R T) : ∃ (k : hErrorNonneg2.ComplexSubfield) (s : ℂ), (FiniteDimensional ℚ k ∧ Module.finrank ℚ k ≤ GrowthBounds.E 9 R) ∧ s ≠ 0 ∧
+    (h : IsBoundedRationalPoint q R T) : ∃ (k : ThetaAndLieBounds.ComplexSubfield) (s : ℂ), (FiniteDimensional ℚ k ∧ Module.finrank ℚ k ≤ GrowthBounds.E 9 R) ∧ s ≠ 0 ∧
       ∀ i, s * MixedShimura2.co M T i ∈ k ∧ IsIntegral ℤ (s * MixedShimura2.co M T i) ∧ ∀ σ : ℂ ≃+* ℂ, ‖σ (s * MixedShimura2.co M T i)‖ ≤ Real.exp (GrowthBounds.E 17 R) := by
   obtain ⟨hT, ⟨t, t1, t2, hEstimate13⟩, ⟨v, hWitness⟩, S, s1, S', s2⟩ := h
   obtain ⟨k, hKCondition, hKBound, -, s, s0, hs⟩ := exists_field_degree_and_size_bound f G H hT.2 t1 t2 hEstimate13
@@ -75,25 +75,25 @@ theorem IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound (b1 
   have hM := G.grading_rep.1
   have M0 : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (mul_ne_zero_iff.1 hM.ne').1
   have q0 : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (mul_ne_zero_iff.1 hM.ne').2
-  have d1 := hErrorNonneg2.preliminary_hypotheses.hTwoPowLe6 f.hOneLeL4 f.hSetup (hErrorNonneg2.preliminary_hypotheses.hD1 f.hOneLeL4)
-  obtain ⟨m, hm⟩ : ∃ m : Fin r → ℤ, ∀ j, MixedShimura2.mul_vec_eq_of_cm_fixed_torsion i.1 j = m j :=
-    ⟨fun j => i.1.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then 1 else 0, fun j => by cases i.1 <;> simp [MixedShimura2.mul_vec_eq_of_cm_fixed_torsion]⟩
+  have d1 := ThetaAndLieBounds.preliminary_hypotheses.hTwoPowLe6 f.hOneLeL4 f.hSetup (ThetaAndLieBounds.preliminary_hypotheses.hD1 f.hOneLeL4)
+  obtain ⟨m, hm⟩ : ∃ m : Fin r → ℤ, ∀ j, MixedShimura2.pairIndicator i.1 j = m j :=
+    ⟨fun j => i.1.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then 1 else 0, fun j => by cases i.1 <;> simp [MixedShimura2.pairIndicator]⟩
   obtain ⟨c, ζ, hZetaCondition, hShiftEq⟩ := shift d1 hM hT.2 fun a => (i.2 a : ℕ) * q + M * (v *ᵥ m) a
-  have e1 : (lowerUnit T *ᵥ fun j => (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion i.1 j : ℝ)) = fun a => ((v *ᵥ m) a : ℝ) / q := funext fun a => by
+  have e1 : (lowerUnit T *ᵥ fun j => (MixedShimura2.pairIndicator i.1 j : ℝ)) = fun a => ((v *ᵥ m) a : ℝ) / q := funext fun a => by
     have : ∀ j, (v a j : ℝ) = q * lowerUnit T a j := fun j => congrFun (congrFun hWitness a) j
     rw [eq_div_iff q0]
     simp only [mulVec, dotProduct, hm, Int.cast_sum, Int.cast_mul, this, Finset.sum_mul, Rat.cast_intCast]
     exact Finset.sum_congr rfl fun j _ => by ring
   have e2 : MixedShimura2.realOrder (tau2 T) ((fun a => ((i.2 a : ℕ) : ℝ) / M) + fun a => ((v *ᵥ m) a : ℝ) / q) =
-      ζ * bound_of_combined_polynomial_families (M * q) (tau2 T) c := by
+      ζ * thetaConstantAtLevel (M * q) (tau2 T) c := by
     refine Eq.trans ?_ ((((d1 g).2 _ hT.2).2 _).trans hShiftEq)
     rw [thetaFunction_eq]
-    refine congrArg (hErrorNonneg2.realOrder (tau2 T)) (funext fun a => ?_)
+    refine congrArg (ThetaAndLieBounds.realOrder (tau2 T)) (funext fun a => ?_)
     rw [Pi.add_apply]
     generalize (v *ᵥ m) a = y
     push_cast
     field_simp
-  obtain ⟨ξ, x1, hCoeffEq⟩ : ∃ ξ : ℂ, ξ ^ (8 * (M * q) ^ 2) = 1 ∧ MixedShimura2.co M T i = ξ * bound_of_combined_polynomial_families (M * q) (tau2 T) c := by
+  obtain ⟨ξ, x1, hCoeffEq⟩ : ∃ ξ : ℂ, ξ ^ (8 * (M * q) ^ 2) = 1 ∧ MixedShimura2.co M T i = ξ * thetaConstantAtLevel (M * q) (tau2 T) c := by
     rw [(((b1 g r).1 T hT).2.2.2 M i).1, e1, eval2, MixedShimura2.lowerTail, e2]
     refine ⟨_, ?_, (mul_right_comm _ _ _).trans (mul_assoc _ _ _).symm⟩
     rw [mul_pow, mul_pow, hZetaCondition, ex_pow_eq_one_of_mul_eq_int (-(4 * (M * q) * ((fun a => ((i.2 a : ℕ) : ℤ)) ⬝ᵥ J (Fin g) ℤ *ᵥ v *ᵥ m))),
@@ -102,7 +102,7 @@ theorem IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound (b1 
         have h : (S' a b : ℝ) = q * S a b := congrFun (congrFun s2 a) b
         rw [s1]
         exact (show (S' a b : ℂ) = q * (S a b : ℝ) by exact_mod_cast h)
-      have hQuadraticFormEq : ((m ⬝ᵥ S' *ᵥ m : ℤ) : ℂ) = q * ((fun j => (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion i.1 j : ℂ)) ⬝ᵥ hSignSq T *ᵥ fun j => (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion i.1 j : ℂ)) := by
+      have hQuadraticFormEq : ((m ⬝ᵥ S' *ᵥ m : ℤ) : ℂ) = q * ((fun j => (MixedShimura2.pairIndicator i.1 j : ℂ)) ⬝ᵥ hSignSq T *ᵥ fun j => (MixedShimura2.pairIndicator i.1 j : ℂ)) := by
         simp only [mulVec, dotProduct, hm, Int.cast_sum, Int.cast_mul, this, Finset.mul_sum, Rat.cast_intCast]
         exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
       rw [Int.cast_mul, hQuadraticFormEq]
@@ -122,24 +122,24 @@ theorem IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound (b1 
       try ring
   have p : 0 < 8 * (M * q) ^ 2 := by positivity
   rw [hCoeffEq, mul_left_comm]
-  refine ⟨mul_mem (hErrorNonneg2.root_mem_subfield hM hKCondition.2.2.1 x1) (hs c).1, (IsIntegral.of_pow p (x1 ▸ isIntegral_one)).mul (hs c).2.1,
+  refine ⟨mul_mem (ThetaAndLieBounds.root_mem_subfield hM hKCondition.2.2.1 x1) (hs c).1, (IsIntegral.of_pow p (x1 ▸ isIntegral_one)).mul (hs c).2.1,
     fun σ => ?_⟩
   rw [map_mul, norm_mul, norm_eq_one_of_pow_eq_one (show σ ξ ^ _ = 1 by rw [← map_pow, x1, map_one]) p.ne', one_mul]
   exact (hs c).2.2 σ
 
-theorem admissible_set_parametrization (l : auxiliaryForms) {𝔩 liePrime : Lie (g + r)} {b : IsPowerProductForm g r ℚ} {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) (powAct : HasBoundedDuplicationModel (group_compatibility_of_lifts 1 b c) liePrime 𝔩)
+theorem admissible_set_parametrization (l : auxiliaryForms) {𝔩 liePrime : Lie (g + r)} {b : IsPowerProductForm g r ℚ} {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) (powAct : HasBoundedDuplicationModel (jacobiBlockMatrix 1 b c) liePrime 𝔩)
     (w : lowerRightBlock2 g r ∈ liePrime) {T₀} (h : MixedShimura2.IsAdmissibleExtension 𝔩 T₀) : (∀ S ∈ two_pow_mono liePrime, S.IsSymm) ∧ (∀ T, MixedShimura2.IsAdmissibleExtension 𝔩 T → ∃ τ v s, s.IsSymm ∧
-      (Siegel2.IsAdmissibleExtension (projection_zero_of_neg_eigenvector liePrime) τ ∧ v ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound liePrime) ∧ s ∈ baseChangeSubmodule ℂ (two_pow_mono liePrime)) ∧
+      (Siegel2.IsAdmissibleExtension (baseBlockLieSubalgebra liePrime) τ ∧ v ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound liePrime) ∧ s ∈ baseChangeSubmodule ℂ (two_pow_mono liePrime)) ∧
       T = point2 τ (v + realMatrix b) (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) v))) ∧ ∀ τ v s, s.IsSymm →
-      Siegel2.IsAdmissibleExtension (projection_zero_of_neg_eigenvector liePrime) τ ∧ v ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound liePrime) ∧ s ∈ baseChangeSubmodule ℂ (two_pow_mono liePrime) →
+      Siegel2.IsAdmissibleExtension (baseBlockLieSubalgebra liePrime) τ ∧ v ∈ baseChangeSubmodule ℝ (weight_polynomial_matrix_bound liePrime) ∧ s ∈ baseChangeSubmodule ℂ (two_pow_mono liePrime) →
       MixedShimura2.IsAdmissibleExtension 𝔩 (point2 τ (v + realMatrix b) (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) v))) := by
-  have hGeneratorMem : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) := (((l.hOptimalInput g r).1 ℚ).1 _).2 ⟨1, one_mem _, b, c, hc, rfl⟩
+  have hGeneratorMem : IsLowFixingSymplectic (jacobiBlockMatrix 1 b c) := (((l.hOptimalInput g r).1 ℚ).1 _).2 ⟨1, one_mem _, b, c, hc, rfl⟩
   have u := SymplecticGroup.symplectic_det hGeneratorMem.1
-  have e : ∀ τ ∈ siegelProof g, ∀ v s, s.IsSymm → rationalSymplecticAction (group_compatibility_of_lifts 1 b c) (point2 τ v s) =
+  have e : ∀ τ ∈ siegelProof g, ∀ v s, s.IsSymm → rationalSymplecticAction (jacobiBlockMatrix 1 b c) (point2 τ v s) =
       point2 τ (v + realMatrix b) (s + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) v)) := fun τ h v s hs => by
     rw [((l.hSymmetricInput g r).2.1 τ h v s hs).2.2.2.2 1 (one_mem _) b c hc, ((f.hL2 g).2.2.1 τ).1,
       show toR (1 : MatrixFamily g ℚ) = 1 from Matrix.map_one _ (by simp) (by simp), Matrix.one_mul]
-  generalize group_compatibility_of_lifts 1 b c = α at *
+  generalize jacobiBlockMatrix 1 b c = α at *
   have pq' := (l.subvar g r α hGeneratorMem).1
   have k := fun T (h : MixedShimura2.IsAdmissibleExtension 𝔩 T) => (((l.subvar g r _ pq').2.2.2 𝔩 liePrime fun A => by
     rw [powAct, nonsing_inv_nonsing_inv _ u, ← mul_assoc, mul_nonsing_inv_cancel_left _ _ u,

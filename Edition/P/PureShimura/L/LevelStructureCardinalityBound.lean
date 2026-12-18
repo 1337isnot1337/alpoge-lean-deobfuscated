@@ -9,7 +9,7 @@ import P.PureShimura.T.ThetaNonvanishingAndRationalCasts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
+namespace PureShimura2.SubdataAndModularForms.T
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
@@ -21,8 +21,8 @@ theorem level_structure_assembly : PureShimuraBounds2.B.GradingLevelBounds := fu
   · obtain ⟨π, ζ, hPiSpec, -, hMono⟩ := b.mono δ
     obtain ⟨t, t2, hT⟩ := hMono _ hτ
     obtain ⟨i, hi⟩ := exists_theta_ne_zero3 b hτ
-    have k : ∀ k : ℕ, (s ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ ((π ^ k : Equiv.Perm _) i) ^ (8 * M ^ 2) =
-        (t ^ (8 * M ^ 2)) ^ k * bound_of_combined_polynomial_families M τ i ^ (8 * M ^ 2) := fun k => by
+    have k : ∀ k : ℕ, (s ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ ((π ^ k : Equiv.Perm _) i) ^ (8 * M ^ 2) =
+        (t ^ (8 * M ^ 2)) ^ k * thetaConstantAtLevel M τ i ^ (8 * M ^ 2) := fun k => by
       induction k with
       | zero => simp
       | succ k ih =>
@@ -42,4 +42,4 @@ theorem level_structure_assembly : PureShimuraBounds2.B.GradingLevelBounds := fu
       mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hM.ne'), ex_intCast, one_mul, RingEquiv.refl_apply] at this
     rw [Pi.smul_apply, this, smul_eq_mul, inv_mul_cancel_left₀ hKappa]
 
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

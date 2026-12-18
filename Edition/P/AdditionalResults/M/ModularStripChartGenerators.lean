@@ -104,7 +104,7 @@ theorem mem_basic_function_list_iff {f : ℂ → ℂ} : f ∈ generatorList ↔ 
 
 theorem isOpen_upperHalf : IsOpen ModularUnlikelyIntersections.upperHalf := isOpen_lt continuous_const Complex.continuous_im
 
-theorem hasDerivAt_inv2 (hJCastNonneg : hJ8) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) :
+theorem hasDerivAt_inv2 (hJCastNonneg : ModularDifferentialIdentities) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) :
     HasDerivAt (fun z => (hBSize z)⁻¹) (-twoPiI * (hParam3 z * (hBSize z)⁻¹)) z := by
   obtain ⟨a1, a2, -, -, a3, -⟩ := hJCastNonneg.1 z hz
   refine (((a3.fun_pow 6).fun_inv (pow_ne_zero _ a1)).congr_deriv ?_).congr_of_eventuallyEq
@@ -113,7 +113,7 @@ theorem hasDerivAt_inv2 (hJCastNonneg : hJ8) {z : ℂ} (hz : z ∈ ModularUnlike
   · show (hBSize w)⁻¹ = (widthBound w ^ 6)⁻¹
     rw [(hJCastNonneg.1 w hw).2.1]
 
-theorem cont_diff_on_basic_function (hJCastNonneg : hJ8) {f : ℂ → ℂ} (hf : f ∈ generatorList) (k : ℕ) : ContDiffOn ℝ k f ModularUnlikelyIntersections.upperHalf := by
+theorem cont_diff_on_basic_function (hJCastNonneg : ModularDifferentialIdentities) {f : ℂ → ℂ} (hf : f ∈ generatorList) (k : ℕ) : ContDiffOn ℝ k f ModularUnlikelyIntersections.upperHalf := by
   have : DifferentiableOn ℂ f ModularUnlikelyIntersections.upperHalf := fun z hz => by
     obtain ⟨-, -, -, -, -, -, -, -, a1, a2, a3⟩ := hJCastNonneg.1 z hz
     rcases mem_basic_function_list_iff.1 hf with rfl | rfl | rfl | rfl | rfl
@@ -122,7 +122,7 @@ theorem cont_diff_on_basic_function (hJCastNonneg : hJ8) {f : ℂ → ℂ} (hf :
       (hasDerivAt_inv2 hJCastNonneg hz).differentiableAt.differentiableWithinAt]
   exact (this.contDiffOn isOpen_upperHalf).restrict_scalars ℝ
 
-theorem cont_diff_on_generator (hJCastNonneg : hJ8) {h : ℂ → ℝ} (hh : h ∈ FiniteGrowthAlgebra) (k : ℕ) : ContDiffOn ℝ k h ModularUnlikelyIntersections.upperHalf := by
+theorem cont_diff_on_generator (hJCastNonneg : ModularDifferentialIdentities) {h : ℂ → ℝ} (hh : h ∈ FiniteGrowthAlgebra) (k : ℕ) : ContDiffOn ℝ k h ModularUnlikelyIntersections.upperHalf := by
   have c1 : ContDiff ℝ k (fun z : ℂ => z.re) := Complex.reCLM.contDiff
   have c2 : ContDiff ℝ k (fun z : ℂ => z.im) := Complex.imCLM.contDiff
   rcases mem_generator_list_iff.1 hh with rfl | rfl | ⟨f, hf, rfl⟩ | ⟨f, hf, rfl⟩
@@ -148,7 +148,7 @@ theorem map_cast_comm {f g h : ℂ → ℂ} (hf : IsPolyMap upperHalfFrame 2 f) 
     (.add (mul5 (d := 0) (f := fun _ => a) (fun _ => .const _) hf l)
       (mul5 (d := 0) (f := fun _ => b) (fun _ => .const _) hg l)))
 
-theorem poly_map_fderiv_basic_function (hJCastNonneg : hJ8) {f : ℂ → ℂ} (hf : f ∈ generatorList) (e : ℂ) : IsPolyMap upperHalfFrame 3 (fun z => fderiv ℝ f z e) := by
+theorem poly_map_fderiv_basic_function (hJCastNonneg : ModularDifferentialIdentities) {f : ℂ → ℂ} (hf : f ∈ generatorList) (e : ℂ) : IsPolyMap upperHalfFrame 3 (fun z => fderiv ℝ f z e) := by
   have fd : ∀ {f : ℂ → ℂ} {w z : ℂ}, HasDerivAt f w z → fderiv ℝ f z e = e * w := fun h => by
     rw [(h.hasFDerivAt.restrictScalars ℝ).fderiv]; simp
   have P := poly_map_basic_function (mem_basic_function_list_iff.2 (Or.inr (Or.inl rfl)))
@@ -171,7 +171,7 @@ theorem chart_fn_im_shift : ArithmeticCompatibleForms upperHalfFrame 1 (fun z =>
 theorem chart_fn_re_weight : ArithmeticCompatibleForms upperHalfFrame 1 reDecay := .gen (mem_generator_list_iff.2 (Or.inl rfl))
 theorem chart_fn_im_weight : ArithmeticCompatibleForms upperHalfFrame 1 imDecay := .gen (mem_generator_list_iff.2 (Or.inr (Or.inl rfl)))
 
-theorem chart_fn_fderiv_generator (hJCastNonneg : hJ8) {h : ℂ → ℝ} (hh : h ∈ FiniteGrowthAlgebra) (e : ℂ) : ArithmeticCompatibleForms upperHalfFrame 3 (fun z => fderiv ℝ h z e) := by
+theorem chart_fn_fderiv_generator (hJCastNonneg : ModularDifferentialIdentities) {h : ℂ → ℝ} (hh : h ∈ FiniteGrowthAlgebra) (e : ℂ) : ArithmeticCompatibleForms upperHalfFrame 3 (fun z => fderiv ℝ h z e) := by
   have key : ∀ (a : ℂ → ℝ) (l : ℂ →L[ℝ] ℝ) (z : ℂ), HasFDerivAt a l z →
       fderiv ℝ (fun z => (1 + a z * a z)⁻¹) z e =
         (-2 * l e) * (a z * (1 + a z * a z)⁻¹ * (1 + a z * a z)⁻¹) := by
@@ -193,7 +193,7 @@ theorem chart_fn_fderiv_generator (hJCastNonneg : hJ8) {h : ℂ → ℝ} (hh : h
   · exact hl f hf Complex.reCLM
   · exact hl f hf Complex.imCLM
 
-theorem poly_map_j_invariant (hJCastNonneg : hJ8) : IsPolyMap upperHalfFrame 4 ModularUnlikelyIntersections.jComplex := by
+theorem poly_map_j_invariant (hJCastNonneg : ModularDifferentialIdentities) : IsPolyMap upperHalfFrame 4 ModularUnlikelyIntersections.jComplex := by
   have Q := poly_map_basic_function (mem_basic_function_list_iff.2 (Or.inr (Or.inr (Or.inl rfl))))
   have I := poly_map_basic_function (mem_basic_function_list_iff.2 (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
   refine fun l => .congr (fun z hz => congrArg l ?_) (mul5 (mul5 (mul5 Q Q) Q) I l)

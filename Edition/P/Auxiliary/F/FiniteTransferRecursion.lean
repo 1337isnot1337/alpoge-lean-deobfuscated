@@ -1,6 +1,6 @@
 /- Reading edition
-Expresses weighted sums over finite state paths by recursive transfer operations and
-proves preservation of exponent support and an explicit weighted norm bound.
+Uses transfer recursion for B-step Laurent polynomial path sums. Preserves variable ranges
+and bounds weighted norms by 2^(B(g+m)+m) when |S| ≤ 2^g and input norms are ≤ 2^m.
 -/
 
 module
@@ -49,16 +49,16 @@ lemma path_sum_eq_transfer {B : ℕ} (u : S → LaurentPoly) (transitionWeights2
 
 lemma transfer_support_bounds {B : ℕ} {transitionWeights2 : Fin B → S → S → LaurentPoly} {v : S →
     LaurentPoly} (h : ∀ c s s', VarsInRange lo hi (transitionWeights2 c s s'))
-    (hWitness : ∀ s, VarsInRange lo hi (v s)) (s : S) : VarsInRange lo hi (transfer2 transitionWeights2 v s) := by
+    (hvRange : ∀ s, VarsInRange lo hi (v s)) (s : S) : VarsInRange lo hi (transfer2 transitionWeights2 v s) := by
   induction B generalizing s with
-  | zero => exact hWitness s
+  | zero => exact hvRange s
   | succ B ih => exact VarsInRange.sum2 fun s' _ => (h 0 s s').mul (ih (fun c => h c.succ) s')
 
 lemma transfer_norm_bound {B g m : ℕ} {transitionWeights2 : Fin B → S → S → LaurentPoly} {v : S → LaurentPoly} (hS : card S ≤ 2 ^ g)
-    (h : ∀ c s s', norm2 D (transitionWeights2 c s s') ≤ 2 ^ m) (hWitness : ∀ s, norm2 D (v s) ≤ 2 ^ m) (s : S) :
-    norm2 D (transfer2 transitionWeights2 v s) ≤ 2 ^ (B * (g + m) + m) := by
+    (h : ∀ c s s', weightedCoeffNorm D (transitionWeights2 c s s') ≤ 2 ^ m) (hvNorm : ∀ s, weightedCoeffNorm D (v s) ≤ 2 ^ m) (s : S) :
+    weightedCoeffNorm D (transfer2 transitionWeights2 v s) ≤ 2 ^ (B * (g + m) + m) := by
   induction B generalizing s with
-  | zero => simpa [transfer2] using hWitness s
+  | zero => simpa [transfer2] using hvNorm s
   | succ B ih =>
     refine (norm_sum_le2 _ _).trans ((sum_norm_le_of_card_bound hS fun s' =>
       norm_mul_le_pow_add (h 0 s s') (ih (fun c => h c.succ) s')).trans (le_of_eq ?_))

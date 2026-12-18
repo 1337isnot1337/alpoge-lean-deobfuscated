@@ -206,11 +206,11 @@ theorem sheared_size_bounds_of_logHouse : IndeterminateBoundsFromEvalAndSize := 
       simp [Pi.single_apply, pow_ite]
     rw [e] at h1
     linarith
-  have hlead : logHouse (R.num ^ K' * R.auxiliary_structure_of_components) ≤ (2 * K' + (2 * q + 2)) * h := by
-    have h1 := (hClosure36 F (R.num ^ K') R.auxiliary_structure_of_components).1
+  have hlead : logHouse (R.num ^ K' * R.reducedPartPowerProduct) ≤ (2 * K' + (2 * q + 2)) * h := by
+    have h1 := (hClosure36 F (R.num ^ K') R.reducedPartPowerProduct).1
     have h2 := log_house_pow_le8 hClosure36 R.num K'
     have h3 := mul_le_mul_of_nonneg_left hnum (Nat.cast_nonneg K' : (0 : ℝ) ≤ K')
-    have h4 : logHouse R.auxiliary_structure_of_components ≤ logHouse (R.value2 G) + (r : ℝ) ^ 4 * L :=
+    have h4 : logHouse R.reducedPartPowerProduct ≤ logHouse (R.value2 G) + (r : ℝ) ^ 4 * L :=
       hR.monomialBound (fun j => ex r j - 1) (fun j => Nat.sub_le _ _)
     linarith
   have hHeightMid : logHouse R.bezoutFirst ≤ (2 * d + 1) * h := by

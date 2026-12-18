@@ -30,7 +30,7 @@ variable {F : Type} [Field F] [Algebra (MvPolynomial (Fin s) K) F] [Algebra K F]
 def truncatedCoeffVar (m k : ℕ) (l : Fin s) : ChartPolynomial F s m := if h : k < m then X (l, ⟨k, h⟩) else 0
 
 def wittVectorOfHigherCoeffs (m : ℕ) (e : ℕ → Fin s → ChartPolynomial F s m) (l : Fin s) : WittVector p (ChartPolynomial F s m) :=
-  mul_vec_eq_of_cm_fixed_torsion p (C (algebraMap _ F (X l : MvPolynomial (Fin s) K))) fun k : Fin m => e k l
+  wittVectorOfFiniteTail p (C (algebraMap _ F (X l : MvPolynomial (Fin s) K))) fun k : Fin m => e k l
 
 def frobeniusInverseJacobianEntry (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (k : ℕ) (i l : Fin s) : F :=
   ((algebraMap _ F (residueJacobian p f).det)⁻¹ * algebraMap _ F ((residueJacobian p f).adjugate i l)) ^ p ^ (k + 1)
@@ -38,7 +38,7 @@ def frobeniusInverseJacobianEntry (f : Fin s → MvPolynomial (Fin s) (WittVecto
 def inverseWittCoeffStep (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (m : ℕ)
     (e : ℕ → Fin s → ChartPolynomial F s m) (k : ℕ) (i : Fin s) : ChartPolynomial F s m :=
   ∑ l, C (frobeniusInverseJacobianEntry p f k i l) * (truncatedCoeffVar m k l -
-    (eval₂ (constantLift p K (ChartPolynomial F s m)) (fun l' => EquivariantBasisChanges.translateWitt k (wittVectorOfHigherCoeffs (K := K) p m e l')) (f l)).coeff (k + 1))
+    (eval₂ (constantLift p K (ChartPolynomial F s m)) (fun l' => FilteredWittAux.truncWitt k (wittVectorOfHigherCoeffs (K := K) p m e l')) (f l)).coeff (k + 1))
 
 def inverseWittCoeff (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (m : ℕ) : ℕ → Fin s → ChartPolynomial F s m :=
   prefixRecursion (inverseWittCoeffStep p f m)
@@ -46,7 +46,7 @@ def inverseWittCoeff (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (m : 
 omit [Fact p.Prime] [CharP K p] [Algebra K F] [IsScalarTower K (MvPolynomial (Fin s) K) F] in
 theorem translate_witt_eq_of_eq_below (m : ℕ) {e e' : ℕ → Fin s → ChartPolynomial F s m} {k : ℕ}
     (h : ∀ n < k, e n = e' n) (l : Fin s) :
-    EquivariantBasisChanges.translateWitt k (wittVectorOfHigherCoeffs (K := K) p m e l) = EquivariantBasisChanges.translateWitt k (wittVectorOfHigherCoeffs (K := K) p m e' l) := by
+    FilteredWittAux.truncWitt k (wittVectorOfHigherCoeffs (K := K) p m e l) = FilteredWittAux.truncWitt k (wittVectorOfHigherCoeffs (K := K) p m e' l) := by
   refine WittVector.ext fun n => ?_
   rw [truncate_through_coeff, truncate_through_coeff]
   split_ifs with hn
@@ -65,8 +65,8 @@ theorem inverse_witt_coeff_eq_step (f : Fin s → MvPolynomial (Fin s) (WittVect
   unfold inverseWittCoeff
   refine prefix_recursion_eq _ (fun e e' k h => ?_) k
   unfold inverseWittCoeffStep
-  have ht : (fun l' => EquivariantBasisChanges.translateWitt k (wittVectorOfHigherCoeffs (K := K) p m e l')) =
-      fun l' => EquivariantBasisChanges.translateWitt k (wittVectorOfHigherCoeffs (K := K) p m e' l') :=
+  have ht : (fun l' => FilteredWittAux.truncWitt k (wittVectorOfHigherCoeffs (K := K) p m e l')) =
+      fun l' => FilteredWittAux.truncWitt k (wittVectorOfHigherCoeffs (K := K) p m e' l') :=
     funext (translate_witt_eq_of_eq_below p m h)
   rw [ht]
 
@@ -328,8 +328,8 @@ theorem eval_inverse_witt_coeff (f : Fin s → MvPolynomial (Fin s) (WittVector 
   | _ k ih =>
   intro hk i
   rw [hEvalEq]
-  have hTranslate : ∀ l', EquivariantBasisChanges.translateWitt k (x l') =
-      WittVector.map φ (EquivariantBasisChanges.translateWitt k (wittVectorOfHigherCoeffs (K := K) p m (inverseWittCoeff (F := F) p f m) l')) := by
+  have hTranslate : ∀ l', FilteredWittAux.truncWitt k (x l') =
+      WittVector.map φ (FilteredWittAux.truncWitt k (wittVectorOfHigherCoeffs (K := K) p m (inverseWittCoeff (F := F) p f m) l')) := by
     intro l'
     refine WittVector.ext fun n => ?_
     rw [WittVector.map_coeff, truncate_through_coeff, truncate_through_coeff]
@@ -344,8 +344,8 @@ theorem eval_inverse_witt_coeff (f : Fin s → MvPolynomial (Fin s) (WittVector 
     · rw [map_zero]
   have hL := witt_coeff_formula_of_taylor_estimate p filtered_taylor_estimate (WittVector p K) L (Fin s) (constantLift p K L) x
   have hEvalMap : ∀ l, φ ((eval₂ (constantLift p K (ChartPolynomial F s m))
-      (fun l' => EquivariantBasisChanges.translateWitt k (wittVectorOfHigherCoeffs (K := K) p m (inverseWittCoeff (F := F) p f m) l')) (f l)).coeff (k + 1)) =
-      (eval₂ (constantLift p K L) (fun l' => EquivariantBasisChanges.translateWitt k (x l')) (f l)).coeff (k + 1) := by
+      (fun l' => FilteredWittAux.truncWitt k (wittVectorOfHigherCoeffs (K := K) p m (inverseWittCoeff (F := F) p f m) l')) (f l)).coeff (k + 1)) =
+      (eval₂ (constantLift p K L) (fun l' => FilteredWittAux.truncWitt k (x l')) (f l)).coeff (k + 1) := by
     intro l
     rw [← WittVector.map_coeff, eval₂_comp_left]
     congr 2
@@ -355,7 +355,7 @@ theorem eval_inverse_witt_coeff (f : Fin s → MvPolynomial (Fin s) (WittVector 
   have hCoeffZero : ∀ l l', (eval₂ (constantLift p K L) x (pderiv l' (f l))).coeff 0 = phiAlg2 (residueJacobian p f l l') :=
     fun l l' => coeff_zero_eval_witt_polynomial p x _
   have hCoeffDiff : ∀ l, y (l, ⟨k, hk⟩) -
-      (eval₂ (constantLift p K L) (fun l' => EquivariantBasisChanges.translateWitt k (x l')) (f l)).coeff (k + 1) =
+      (eval₂ (constantLift p K L) (fun l' => FilteredWittAux.truncWitt k (x l')) (f l)).coeff (k + 1) =
       ∑ l', phiAlg2 (residueJacobian p f l l') ^ p ^ (k + 1) * (x l').coeff (k + 1) := by
     intro l
     have h := hL (f l) k
@@ -372,7 +372,7 @@ theorem eval_inverse_witt_coeff (f : Fin s → MvPolynomial (Fin s) (WittVector 
   rw [inverse_witt_coeff_eq_step, inverseWittCoeffStep, map_sum]
   have hPhiTerm : ∀ l, φ (C (frobeniusInverseJacobianEntry p f k i l) * (truncatedCoeffVar m k l -
       (eval₂ (constantLift p K (ChartPolynomial F s m))
-        (fun l' => EquivariantBasisChanges.translateWitt k (wittVectorOfHigherCoeffs (K := K) p m (inverseWittCoeff (F := F) p f m) l'))
+        (fun l' => FilteredWittAux.truncWitt k (wittVectorOfHigherCoeffs (K := K) p m (inverseWittCoeff (F := F) p f m) l'))
         (f l)).coeff (k + 1))) =
       ((phiAlg2 (residueJacobian p f).det)⁻¹ * ((residueJacobian p f).adjugate.map phiAlg2) i l) ^ p ^ (k + 1) *
         ∑ l', ((residueJacobian p f).map phiAlg2) l l' ^ p ^ (k + 1) * (x l').coeff (k + 1) := by

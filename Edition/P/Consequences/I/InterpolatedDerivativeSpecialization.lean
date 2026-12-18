@@ -132,7 +132,7 @@ private theorem iterate_pd_coord (i : M) (f : K) (r : ℕ) :
   | succ r ih => simp only [Function.iterate_succ_apply', ih, P.pdOnVars, ↓reduceIte]
 
 private theorem coord_deriv_parameter_eq_inv_entry (a j : 𝓑.Index2) :
-    coordinateDerivation P a (P.x (.inl j) 𝓑.t) = (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j := by
+    coordinateDerivation P a (P.x (.inl j) 𝓑.t) = (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j := by
   simp only [coordinateDerivation, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
   simp only [Derivation.coeFnAddMonoidHom_apply, Derivation.coe_smul, Pi.smul_apply, smul_eq_mul, P.pdOnVars,
     Sum.inl.injEq, 𝓑.hTrans4, map_one]
@@ -140,10 +140,10 @@ private theorem coord_deriv_parameter_eq_inv_entry (a j : 𝓑.Index2) :
 
 private theorem iterate_partial_interpolation_sum (l : M) (j : 𝓑.Index2) (n : ℕ) :
     (P.pd (.inr l))^[n] (kernelCorrectionCoeff P l j) = ∑ a, P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a)) *
-      (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j := by
+      (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j := by
   rw [kernelCorrectionCoeff, iterate_derivation_sum]
   refine sum_congr rfl fun a _ => ?_
-  rw [coord_deriv_parameter_eq_inv_entry, iterate_deriv_mul_const _ (right_partial_zero_on_left_field2 P l (TaylorHomAndHankelProperties.inverse_eval_matrix_mem_left_sub P a j)), mul_vec_eq_of_cm_fixed_torsion,
+  rw [coord_deriv_parameter_eq_inv_entry, iterate_deriv_mul_const _ (right_partial_zero_on_left_field2 P l (TaylorHomAndHankelProperties.inverse_eval_matrix_mem_left_sub P a j)), coordinateValue,
     iterate_pd_coord]
 
 end Lemmas8
@@ -160,17 +160,17 @@ private theorem section_mem_point_ring (hPl : ∀ j, IsGoodPoint 𝓑 y H (q j))
   exact mul_mem (pow_mem ht _) hd
 
 private theorem mem_and_val_inverse_entry (hPl : ∀ j, IsGoodPoint 𝓑 y H (q j)) (hN : IsAdmissiblePointFamily 𝓑 q) (hz : CompatibleSpecialization P z (Sum.elim q x))
-    (a j : 𝓑.Index2) : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j ∈ z.A ∧
-      z.val ((Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j) = inverseEvaluationMatrix 𝓑 q a j := by
-  have hm : ∀ j b, mul_vec_eq_of_cm_fixed_torsion P (.inl j) b ∈ z.A := fun j b => (hz.mem (.inl j) _ (section_mem_point_ring hPl j b)).1
-  let N : Matrix 𝓑.Index2 𝓑.Index2 z.A := Matrix.of fun j b => ⟨mul_vec_eq_of_cm_fixed_torsion P (.inl j) b, hm j b⟩
-  have hN' : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = z.A.subtype.mapMatrix N := by
+    (a j : 𝓑.Index2) : (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j ∈ z.A ∧
+      z.val ((Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j) = inverseEvaluationMatrix 𝓑 q a j := by
+  have hm : ∀ j b, coordinateValue P (.inl j) b ∈ z.A := fun j b => (hz.mem (.inl j) _ (section_mem_point_ring hPl j b)).1
+  let N : Matrix 𝓑.Index2 𝓑.Index2 z.A := Matrix.of fun j b => ⟨coordinateValue P (.inl j) b, hm j b⟩
+  have hN' : (Matrix.of fun j b => coordinateValue P (.inl j) b) = z.A.subtype.mapMatrix N := by
     ext
     rfl
   have hV : z.φ.mapMatrix N = Matrix.of fun j b => residueValue (q j) (𝓑.s b) := by
     ext j b
     rw [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply]
-    show z.φ ⟨mul_vec_eq_of_cm_fixed_torsion P (.inl j) b, hm j b⟩ = _
+    show z.φ ⟨coordinateValue P (.inl j) b, hm j b⟩ = _
     rw [← val_eq_hom_of_mem2 z (hm j b)]
     exact (hz.mem (.inl j) _ (section_mem_point_ring hPl j b)).2
   have hValNeZero14 : z.φ N.det = (Matrix.of fun j b => residueValue (q j) (𝓑.s b)).det := by
@@ -185,7 +185,7 @@ private theorem mem_and_val_inverse_entry (hPl : ∀ j, IsGoodPoint 𝓑 y H (q 
     have h1 : z.val ((N.det : P.L)⁻¹ * N.det) = 1 := by rw [inv_mul_cancel₀ hDetNe]; exact val_one2 z
     rw [val_mul15 z hDetInvMem hDetMem, val_eq_hom_of_mem2 z hDetMem] at h1
     exact eq_inv_of_mul_eq_one_left h1
-  have hentry : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j = (N.det : P.L)⁻¹ * (N.adjugate a j : P.L) := by
+  have hentry : (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j = (N.det : P.L)⁻¹ * (N.adjugate a j : P.L) := by
     rw [hN', Matrix.inv_def, ← RingHom.map_det, ← RingHom.map_adjugate, Matrix.smul_apply,
       RingHom.mapMatrix_apply, Matrix.map_apply, smul_eq_mul, Ring.inverse_eq_inv']
     rfl
@@ -272,7 +272,7 @@ theorem interpolation_derivative_bound : InterpolationDerivativeRestriction := b
         z.val (P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a'))) = residueValue (x l) ((⇑𝓑.D)^[n] (𝓑.s a')) :=
       fun a' => hz.mem (.inr l) _ (hs a')
     have hmem : ∀ a' ∈ (univ : Finset 𝓑.Index2), P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a')) *
-        (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a' j ∈ z.A :=
+        (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a' j ∈ z.A :=
       fun a' _ => z.A.mul_mem (hBasisIterMem a').1 (mem_and_val_inverse_entry hPl hN hz a' j).1
     obtain ⟨hsA, hsVal⟩ := sum_mem_and_val_sum4 z _ _ hmem
     refine ⟨hsA, ?_⟩
@@ -283,13 +283,13 @@ theorem interpolation_derivative_bound : InterpolationDerivativeRestriction := b
       refine sum_congr rfl fun a' _ => ?_
       rw [mul_comm, iterate_deriv_mul_const _ (Derivation.map_algebraMap _ _)]
     have hValSumEq : ∑ a', z.val (P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a')) *
-        (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a' j) = residueValue (x l) ((⇑𝓑.D)^[n] (dualEvaluationElement 𝓑 q j)) := by
+        (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a' j) = residueValue (x l) ((⇑𝓑.D)^[n] (dualEvaluationElement 𝓑 q j)) := by
       rw [hIterExpand, value_sum_mul_constants hIntegralBasis2 (x l) _ _ _ hs]
       refine sum_congr rfl fun a' _ => ?_
       rw [val_mul15 z (hBasisIterMem a').1 (mem_and_val_inverse_entry hPl hN hz a' j).1, (hBasisIterMem a').2, (mem_and_val_inverse_entry hPl hN hz a' j).2]
     rw [hValSumEq]
     exact (hT.deriv l _ (hΓ.2.2.2.1 j).1).2 n (by omega)
-  have hentry := congrFun (congrFun (ArithmeticCore.hData34.kernel_correction_matrix_formula F K 𝓑 M P Y e Φ l n) a) b
+  have hentry := congrFun (congrFun (ArithmeticCore.HankelDeterminantsAndCurves.kernel_correction_matrix_formula F K 𝓑 M P Y e Φ l n) a) b
   rw [hentry]
   simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.map_apply, Matrix.sum_apply, smul_eq_mul]
   rw [Rat.smul_def]

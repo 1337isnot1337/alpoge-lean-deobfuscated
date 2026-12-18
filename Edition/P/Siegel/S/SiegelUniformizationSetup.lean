@@ -19,9 +19,9 @@ abbrev archimedeanSum (g : ℕ) := {p : Fin g × Fin g // p.1 ≤ p.2}
 abbrev Point3 (g : ℕ) := archimedeanSum g → ℂ
 def sym (v : Point3 g) : CoordinateFamily g :=
   of fun i j => if h : i ≤ j then v ⟨(i, j), h⟩ else v ⟨(j, i), le_of_not_ge h⟩
-def projective_chart_result_of_embedding (τ : CoordinateFamily g) : Point3 g := fun p => τ p.1.1 p.1.2
+def upperTriangularCoords (τ : CoordinateFamily g) : Point3 g := fun p => τ p.1.1 p.1.2
 def heightSubmodule (g : ℕ) : Set (Point3 g) := {v | sym v ∈ siegelProof g}
-def act5 (γ : SubFamily g) (v : Point3 g) : Point3 g := projective_chart_result_of_embedding (act2 γ.1 (sym v))
+def act5 (γ : SubFamily g) (v : Point3 g) : Point3 g := upperTriangularCoords (act2 γ.1 (sym v))
 def evalSup (τ : CoordinateFamily g) : MatrixFamily g ℝ :=
   fromBlocks (τ.map re * (τ.map im)⁻¹) (-(τ.map im + τ.map re * (τ.map im)⁻¹ * τ.map re))
     (τ.map im)⁻¹ (-((τ.map im)⁻¹ * τ.map re))

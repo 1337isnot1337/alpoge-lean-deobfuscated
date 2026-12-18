@@ -1,7 +1,7 @@
 /- Reading edition
-Combines specialization, projection and inertia inputs to show that ideals satisfying the
-model conditions over a finitely generated field fall into finitely many birational
-classes.
+Uses agreement of inertia lifts to obtain finitely many birational
+representatives. Combines this with finite projection polynomials and
+birational finiteness to prove the general projective finiteness statement.
 -/
 
 import P.Varieties.H.HypothesisPackagesAndMainAssembly

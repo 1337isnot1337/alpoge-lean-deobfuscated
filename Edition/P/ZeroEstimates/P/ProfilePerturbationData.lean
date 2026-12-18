@@ -23,7 +23,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 namespace Setup2
 variable (w : Setup2 L)
 
-def shift_invariant_of_le {ν : Type} [Fintype ν] (ω : PrimeWeights2) (n : ℕ) (ε e τ : ℝ) (a : ν × (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0)
+def GaloisConeSumApproximation {ν : Type} [Fintype ν] (ω : PrimeWeights2) (n : ℕ) (ε e τ : ℝ) (a : ν × (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0)
     (V : ν → SampleDomain → 𝓞 L) (x : w.W.M.F) : Prop :=
   ω.ForMostGoodPrimes ε fun P => ∀ E : ν × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n), w.conjugatesNearResidues P n τ E V →
     dist (w.reduce2 P x) (w.toBase5.coneSum2 P n a E) ≤ e
@@ -44,7 +44,7 @@ structure ProfilePerturbationData (w : Setup2 L) (sc : InfiniteDepthScaling) (g 
   betaLower : g.β ≤ betaScale2
   betaUpper : betaScale2 ≤ g.β * sc.T ^ 2
   int : ∀ m μ, a (some (.inr j), τ) m μ ≤ a (none, τ) m μ ∧ a (none, τ) (m + 1) μ ≤ a (some (.inr j), τ) m μ
-  importedHeightGapProof : ∀ m μ, (a (none, τ) m μ : ℝ) - a (some (.inr j), τ) m μ ≠ 0 →
+  scaledGapBounds : ∀ m μ, (a (none, τ) m μ : ℝ) - a (some (.inr j), τ) m μ ≠ 0 →
     g.β / sc.T ^ 2 ≤ betaScale2 * ((a (none, τ) m μ : ℝ) - a (some (.inr j), τ) m μ) ∧
     betaScale2 * ((a (none, τ) m μ : ℝ) - a (some (.inr j), τ) m μ) ≤ μ
   eq : ∀ τ', τ' ≠ τ → a (none, τ') = a (some (.inr j), τ')

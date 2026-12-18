@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the valuation of a partial tensor sum and uses a weighted decomposition to obtain
-an integral approximation modulo a sufficiently large power of ℓ.
+From PadicDecompBound F ℓ G y S r on integral S (F.g y ≤ G, 0 < G) and B, truncates
+at B and scales to get integral U ≡ S mod ℓ^b (b ≥ B) with F.val ≤ r + B if U ≠ 0.
 -/
 
 module
@@ -30,7 +30,7 @@ private theorem partial_sum_val_le_of_exp_bound (hG : F.g y ≤ G) (hGPos3 : 0 <
   rw [← Real.exp_add, ← add_div, Real.exp_le_exp]
   exact div_le_div_of_nonneg_right (by linarith [hs j hj]) hGPos3.le
 
-theorem PadicDecompBound.eventually_exists_integral_approx (hG : F.g y ≤ G) (hGPos3 : 0 < G) (h :
+theorem PadicDecompBound.exists_integral_approx (hG : F.g y ≤ G) (hGPos3 : 0 < G) (h :
     PadicDecompBound F ℓ G y S r) (hS : Integral S) (B : ℝ) :
     ∃ (b : ℕ) (U : (∀ v, X v) → ℚ), Integral U ∧ (∀ x, ∃ k : ℤ, S x - U x = ℓ ^ b * k) ∧ B ≤ b ∧
       (U ≠ 0 → F.val (mkLabeled U y) ≤ r + B) := by

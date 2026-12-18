@@ -1,6 +1,5 @@
 /- Reading edition
-Establishes invariance under nonzero scaling and closure of units outside a finite set
-under integer power products and division for an exponential sum reduction.
+Proves exponential_sum_unit_reduction, giving PartitionBoundOfNormalizedHeight A from the inputs hSumAux and hProductAux. The private lemma nondegenerate_sum_smul shows nonzero scaling preserves IsMinimalVanishingSubsum. The private lemmas unit_outside_pow_product and unit_outside_div show isUnitOutside is closed under integer power products and division.
 -/
 
 module
@@ -15,11 +14,11 @@ open NumberField
 private lemma nondegenerate_sum_smul {ι R : Type} [Field R] {y : ι → R} {I : Finset ι}
     (h : IsMinimalVanishingSubsum y I) {c : R} (hc : c ≠ 0) :
     IsMinimalVanishingSubsum (fun i => c * y i) I := by
-  obtain ⟨hcard, hTermsNeZero, hsum, hPartSpec2⟩ := h
+  obtain ⟨hcard, hTermsNeZero, hsum, hPartSpec⟩ := h
   refine ⟨hcard, fun i hi => mul_ne_zero hc (hTermsNeZero i hi), ?_, fun J hJSubset hJNe => ?_⟩
   · rw [← Finset.mul_sum, hsum, mul_zero]
   · rw [← Finset.mul_sum]
-    exact mul_ne_zero hc (hPartSpec2 J hJSubset hJNe)
+    exact mul_ne_zero hc (hPartSpec J hJSubset hJNe)
 
 private lemma unit_outside_pow_product {K : Type} [Field K] [NumberField K]
     {T : Finset (FinitePlace K)} {k : ℕ} {γ : Fin k → Kˣ}
@@ -38,8 +37,8 @@ private lemma unit_outside_div {K : Type} [Field K] [NumberField K]
 theorem exponential_sum_unit_reduction (A : ℕ → ℕ → ℕ) : PartitionBoundOfNormalizedHeight A := by
   intro hSumAux hProductAux K _ _ d hd T r k a β hβ n hn
   set y : Fin r → K := fun j => a j * (unitMonomial2 (β j) n : K) with hy
-  obtain ⟨P, hPartSpec2, hdisj, hcov⟩ := hSumAux K (Fin r) y hn
-  refine ⟨P, hPartSpec2, hdisj, fun j hj => hcov j (mul_ne_zero hj (Units.ne_zero _)), ?_⟩
+  obtain ⟨P, hPartSpec, hdisj, hcov⟩ := hSumAux K (Fin r) y hn
+  refine ⟨P, hPartSpec, hdisj, fun j hj => hcov j (mul_ne_zero hj (Units.ne_zero _)), ?_⟩
   intro I hI j₀ hjBaseMem j hj
   set x : Fin r → K := fun j' =>
     ((unitMonomial2 (β j') n / unitMonomial2 (β j₀) n : Kˣ) : K) with hx
@@ -54,7 +53,7 @@ theorem exponential_sum_unit_reduction (A : ℕ → ℕ → ℕ) : PartitionBoun
     ring
   have hWeightedSumProperty : IsMinimalVanishingSubsum (fun j' => a j' * x j') I := by
     rw [hax]
-    exact nondegenerate_sum_smul (hPartSpec2 I hI) (inv_ne_zero (Units.ne_zero _))
+    exact nondegenerate_sum_smul (hPartSpec I hI) (inv_ne_zero (Units.ne_zero _))
   exact hProductAux K d hd T r a x I j₀ hjBaseMem hx₀ hxProperty hWeightedSumProperty j hj
 
 end ArithmeticCore.Roth2.Subspace2

@@ -10,6 +10,6 @@ import P.Curves.S.SplittingAndGenusHeightReductions
 
 namespace ArithmeticCore.SmoothCurveData
 
-theorem importedDivisorForms : DivisorForms2 := tower_count_bound_of_inputs positive_genus_divisor_reduction genus_zero_line_reductions importedMixedShimuraHeightsProof
+theorem importedDivisorForms : DivisorForms2 := divisor_forms_of_inputs positive_genus_divisor_reduction genus_zero_line_reductions importedMixedShimuraHeightsProof
 
 end ArithmeticCore.SmoothCurveData

@@ -16,7 +16,7 @@ namespace ProjectiveVarieties2.OperatorModel.PullbackMetricConstruction
 open twistOp
 variable {n N : ℕ} {p p' : E n → E N} {y : E n}
 
-theorem o153732 {x : E N} (x0 : x ≠ 0) (u : E N) : 0 ≤ fubiniStudyForm x u u := by
+theorem fubiniStudyForm_self_nonneg {x : E N} (x0 : x ≠ 0) (u : E N) : 0 ≤ fubiniStudyForm x u u := by
   by_cases h : ∀ a : ℂ, a • x + u ≠ 0
   · exact (twistOp.det_pos_of_rightInverse x0 h).le
   · obtain ⟨a, z⟩ := not_forall.1 h
@@ -27,7 +27,7 @@ theorem o153732 {x : E N} (x0 : x ≠ 0) (u : E N) : 0 ≤ fubiniStudyForm x u u
 
 theorem posSemidef2 (h : p y ≠ 0) : (pullbackMetricMatrix p y).PosSemidef := by
   refine posSemidef_iff_dotProduct_mulVec.2 ⟨Matrix.ext fun i j => fubiniStudy_conj_symm _ _ _, fun w => ?_⟩
-  have := o153732 h (fderiv ℂ p y (star w))
+  have := fubiniStudyForm_self_nonneg h (fderiv ℂ p y (star w))
   rwa [transport_formula, star_star] at this
 
 theorem pull_metric_eq {τ : E n → E n} {s : E n → ℂ} {y' : E n} (h : AnalyticAt ℂ p y ∧ p y ≠ 0) (h' : AnalyticAt ℂ p' y') (t : τ y = y')

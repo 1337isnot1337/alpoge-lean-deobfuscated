@@ -11,9 +11,9 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight.TangentMultiplicativeRelations
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval X rename)
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
-open MixedShimura2.Special2 (ComplexSubfield weights5 eq_zero_of_posDef_conj derivation_div_self_sub)
+open MixedShimura2.Special2 (ComplexSubfield weights5 thetaCharAtLevel thetaRatioDirectionalDeriv)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (permutationTags)
 
@@ -89,11 +89,11 @@ theorem zpow_sum_eq_prod2 {x : ℂ} (h : x ≠ 0) (s : Finset κ) (e : κ → �
   | cons i s hi ih => rw [Finset.prod_cons, Finset.sum_cons, zpow_add₀ h, ih]
 
 variable {g r M : ℕ}
-theorem thetaDeriv_change_base {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) {c₀ c₁ : LayeredIndex g M} {z : Fin g → ℂ} (w : Fin g → ℂ) (h0 : eq_zero_of_posDef_conj M τ c₀ z ≠ 0)
-    (h1 : eq_zero_of_posDef_conj M τ c₁ z ≠ 0) (e : LayeredIndex g M) :
-    derivation_div_self_sub M τ c₀ z w e = eq_zero_of_posDef_conj M τ e z / eq_zero_of_posDef_conj M τ c₁ z * derivation_div_self_sub M τ c₀ z w c₁ + eq_zero_of_posDef_conj M τ c₁ z / eq_zero_of_posDef_conj M τ c₀ z * derivation_div_self_sub M τ c₁ z w e := by
-  have k : ∀ c e : LayeredIndex g M, eq_zero_of_posDef_conj M τ c z ≠ 0 → derivation_div_self_sub M τ c z w e = (deriv (fun s : ℂ => eq_zero_of_posDef_conj M τ e (z + s • w)) 0 * eq_zero_of_posDef_conj M τ c z -
-      eq_zero_of_posDef_conj M τ e z * deriv (fun s : ℂ => eq_zero_of_posDef_conj M τ c (z + s • w)) 0) / eq_zero_of_posDef_conj M τ c z ^ 2 := fun c e hc => by
+theorem thetaDeriv_change_base {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) {c₀ c₁ : LayeredIndex g M} {z : Fin g → ℂ} (w : Fin g → ℂ) (h0 : thetaCharAtLevel M τ c₀ z ≠ 0)
+    (h1 : thetaCharAtLevel M τ c₁ z ≠ 0) (e : LayeredIndex g M) :
+    thetaRatioDirectionalDeriv M τ c₀ z w e = thetaCharAtLevel M τ e z / thetaCharAtLevel M τ c₁ z * thetaRatioDirectionalDeriv M τ c₀ z w c₁ + thetaCharAtLevel M τ c₁ z / thetaCharAtLevel M τ c₀ z * thetaRatioDirectionalDeriv M τ c₁ z w e := by
+  have k : ∀ c e : LayeredIndex g M, thetaCharAtLevel M τ c z ≠ 0 → thetaRatioDirectionalDeriv M τ c z w e = (deriv (fun s : ℂ => thetaCharAtLevel M τ e (z + s • w)) 0 * thetaCharAtLevel M τ c z -
+      thetaCharAtLevel M τ e z * deriv (fun s : ℂ => thetaCharAtLevel M τ c (z + s • w)) 0) / thetaCharAtLevel M τ c z ^ 2 := fun c e hc => by
     have := ((differentiable_theta_line h e z w 0).hasDerivAt.fun_div (differentiable_theta_line h c z w 0).hasDerivAt (by rwa [zero_smul, add_zero])).deriv
     rwa [zero_smul, add_zero] at this
   rw [k _ _ h0, k _ _ h0, k _ _ h1]
@@ -114,7 +114,7 @@ theorem tangent_vector_lifting (local_tangent_of_computability : localAnalyticTa
   intro g r M k _ 𝒳 α γ _ _ _ D N κ ok hκ X' Y hN st v hvMem
   have hx : ∀ c j, permutationTags D.x (c, j) = hNormSmul c.1 D.e D.T j := ok.x
   obtain ⟨Δ, d1, d2, d3⟩ := ok.tan (permutationTags v ∘ fun p => (D.c₀, .inl p)) (by
-    have := mono_restrict (κ := fun o : Option (LayeredIndex g M) => o.elim (Special2.seq2 M) (ratio_const_of_sq_eq M (D.c₀.1 none) (tau2 D.T)))
+    have := mono_restrict (κ := fun o : Option (LayeredIndex g M) => o.elim (Special2.seq2 M) (valueRatio M (D.c₀.1 none) (tau2 D.T)))
       (local_tangent_of_computability _ _ k X' Y κ D.x st v hvMem) (hN.trans ((GrowthBounds.exponent_le_slotDegree 4 X').trans st.le)) (Option.forall.2
         ⟨(hκ ⟨.inr none, rfl⟩).imp fun j e => (congrArg Subtype.val e).trans ok.ζ,
           fun c => (hκ ⟨.inr (some (0, c)), rfl⟩).imp fun j e => (congrArg Subtype.val e).trans (ok.u c)⟩)
@@ -122,10 +122,10 @@ theorem tangent_vector_lifting (local_tangent_of_computability : localAnalyticTa
     rwa [show (permutationTags D.x ∘ fun p => (D.c₀, .inl p)) = fun p => MixedShimura2.co M D.T p / MixedShimura2.co M D.T (p.1, D.c₀.1 p.1) from
       funext fun p => hx _ _] at this)
   have hTagsMem : permutationTags v ∈ tangentSpace3 (slotDegree 4 X') (permutationTags D.x) := map_complex_mem_tangent (tangent_space_comp (mem_relative_tangent_iff.1 hvMem) Sum.inr)
-  have hCoNeZero : ∀ (c : NonvanishingCoordinateChoice M D.T) o, eq_zero_of_posDef_conj M (tau2 D.T) (c.1 o) (localLift D.T o) ≠ 0 := fun c o =>
+  have hCoNeZero : ∀ (c : NonvanishingCoordinateChoice M D.T) o, thetaCharAtLevel M (tau2 D.T) (c.1 o) (localLift D.T o) ≠ 0 := fun c o =>
     left_ne_zero_of_mul (co_eq_theta_mul_exp (M := M) ok.mem.1 o _ ▸ c.2 o)
   have x1 : ∀ (c : NonvanishingCoordinateChoice M D.T) o b, permutationTags D.x (c, .inl (o, b)) =
-      eq_zero_of_posDef_conj M (tau2 D.T) b (localLift D.T o) / eq_zero_of_posDef_conj M (tau2 D.T) (c.1 o) (localLift D.T o) := fun c o b => by
+      thetaCharAtLevel M (tau2 D.T) b (localLift D.T o) / thetaCharAtLevel M (tau2 D.T) (c.1 o) (localLift D.T o) := fun c o b => by
     rw [hx, hNormSmul, Sum.elim_inl, co_eq_theta_mul_exp ok.mem.1, co_eq_theta_mul_exp ok.mem.1, mul_div_mul_right _ _ (GaloisActionOnDomainPoints.ex_ne_zero _)]
   have hTagsProd : ∀ (c : NonvanishingCoordinateChoice M D.T) χ, permutationTags D.x (c, .inr χ) = ∏ o, MixedShimura2.co M D.T (o, c.1 o) ^ D.e χ o := fun c χ => hx c _
   have hTagsNeZero : ∀ (c : NonvanishingCoordinateChoice M D.T) χ, permutationTags D.x (c, .inr χ) ≠ 0 := fun c χ =>

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines weight bounds for local fibers into a bound for constrained products and applies
-it to restrict kernel sums over copied inputs.
+Extends CutRankBound from fibers to constrained products, turns weight gaps into
+rank bounds for copied inputs, and restricts kernel sums via two low-rank drops.
 -/
 
 module
@@ -18,25 +18,25 @@ open Comp (DependsOnOneCoord)
 open Fintype (card)
 noncomputable section
 
-lemma cut_out_in_weight_constrained_prod {PortIndex Λ A IsPlaneNorm : Type} [Fintype PortIndex] [Fintype A]
-    [Fintype IsPlaneNorm] {sd : Λ → Bool} (G : (Λ → F) → A → LaurentPoly)
-    (nm : (Λ → F) → A → IsPlaneNorm → F) (b : (IsPlaneNorm → F) → ℝ)
-    (hb : ∀ ν, CutOutInWeight2 sd (b ν) fun z => ∑ a, indicator2 (nm z a = ν) * G z a) (P : (PortIndex → Λ → F) → (PortIndex → A) → Prop)
+lemma cut_out_in_weight_constrained_prod {PortIndex Λ A FiberIdx : Type} [Fintype PortIndex] [Fintype A]
+    [Fintype FiberIdx] {sd : Λ → Bool} (G : (Λ → F) → A → LaurentPoly)
+    (nm : (Λ → F) → A → FiberIdx → F) (b : (FiberIdx → F) → ℝ)
+    (hb : ∀ ν, CutRankBound sd (b ν) fun z => ∑ a, indicator2 (nm z a = ν) * G z a) (P : (PortIndex → Λ → F) → (PortIndex → A) → Prop)
     (hP : ∀ z a z' a', (∀ t, nm (z t) (a t) = nm (z' t) (a' t)) → P z a → P z' a') {B : ℝ}
     (hB : ∀ z a, P z a → (∀ t, G (z t) (a t) ≠ 0) → ∑ t, b (nm (z t) (a t)) ≤ B) :
-    CutOutInWeight2 (fun p : PortIndex × Λ => sd p.2) (B + (card PortIndex * card IsPlaneNorm : ℕ)) fun z =>
+    CutRankBound (fun p : PortIndex × Λ => sd p.2) (B + (card PortIndex * card FiberIdx : ℕ)) fun z =>
       ∑ a : PortIndex → A, indicator2 (P (fun t l => z (t, l)) a) * ∏ t, G (fun l => z (t, l)) (a t) := by
-  let isGood : (PortIndex → IsPlaneNorm → F) → Prop := fun ν =>
+  let isGood : (PortIndex → FiberIdx → F) → Prop := fun ν =>
     ∃ z a, (∀ t, nm (z t) (a t) = ν t) ∧ P z a ∧ ∀ t, G (z t) (a t) ≠ 0
-  have one : ∀ ν, CutOutInWeight2 (fun p : PortIndex × Λ => sd p.2) B fun z => indicator2 (isGood ν) *
+  have one : ∀ ν, CutRankBound (fun p : PortIndex × Λ => sd p.2) B fun z => indicator2 (isGood ν) *
       ∏ t, ∑ a, indicator2 (nm (fun l => z (t, l)) a = ν t) * G (fun l => z (t, l)) a := fun ν => by
     by_cases hν : isGood ν
     · obtain ⟨z, a, e, p, g⟩ := id hν
-      refine ((CutOutInWeight2.abelianProd fun t => (hb (ν t)).reindex2 (t, ·) fun _ => rfl).mono ?_).congr fun _ => by
+      refine ((CutRankBound.finProd fun t => (hb (ν t)).reindex2 (t, ·) fun _ => rfl).mono ?_).congr fun _ => by
         rw [bool_indicator_of_true hν, one_mul]
       simpa only [e] using hB z a p g
-    · exact CutOutInWeight2.topPath.congr fun _ => by rw [bool_indicator_of_false hν, zero_mul]
-  refine (CutOutInWeight2.pairing_radical_bound (by simp [← pow_mul, mul_comm]) one).congr fun z => ?_
+    · exact CutRankBound.zeroTensor.congr fun _ => by rw [bool_indicator_of_false hν, zero_mul]
+  refine (CutRankBound.sum_of_card_le_two_pow (by simp [← pow_mul, mul_comm]) one).congr fun z => ?_
   simp only [← sum_prod_pi, mul_sum, prod_mul_distrib, prod_boolIndicator, ← funext_iff]
   rw [sum_comm]
   refine sum_congr rfl fun a _ => ?_
@@ -55,7 +55,7 @@ def copyInput (x : BinaryVector T → Q × Λ ⊕ Bool × Q × S → F) (t : Bin
 
 lemma copy_cut_bound_of_weight_gap [Fintype Q] [Fintype S] {Δ : ℕ} {B : ℝ} {Φ : ((BinaryVector T × Q) × (Λ ⊕ Bool × S) →
     F) → LaurentPoly} (c : Bool)
-    (H : CutOutInWeight2 (fun p => Sum.elim (fun _ => false) (fun q : Bool × S => q.1 == c) p.2) B Φ)
+    (H : CutRankBound (fun p => Sum.elim (fun _ => false) (fun q : Bool × S => q.1 == c) p.2) B Φ)
     (hB : B ≤ (card (Q × S) * 2 ^ T : ℕ) - Δ) :
     HasRankAtMost (card (BinaryVector T → Q × S → F) / 2 ^ Δ) (fun (q : (BinaryVector T → Q × Λ → F) × (BinaryVector T → Q × S → F)) b =>
       Φ fun p => copyInput (join2 q.1 (cond c q.2 b) (cond c b q.2)) p.1 p.2) := by
@@ -66,28 +66,28 @@ lemma copy_cut_bound_of_weight_gap [Fintype Q] [Fintype S] {Δ : ℕ} {B : ℝ} 
     simp [pow_mul]
   · rcases p with ⟨t, l | ⟨_ | _, s⟩⟩ <;> cases c <;> rfl
 
-lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A IsPlaneNorm : Type} [Fintype A]
-    [Fintype IsPlaneNorm] {Frame2 : Frame}
+lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A FiberIdx : Type} [Fintype A]
+    [Fintype FiberIdx] {Frame2 : Frame}
     {h i c m m' : ℕ} (hF : Frame2.Flat i (i + 1) h) (G : (Λ ⊕ Bool × S → F) → A → LaurentPoly)
-    (nm : (Λ ⊕ Bool × S → F) → A → IsPlaneNorm → F) (b : (IsPlaneNorm → F) → Bool → ℝ)
-    (hG : ∀ z a, VarsInRange 0 i (G z a) ∧ norm2 Frame2.D (G z a) ≤ 2 ^ m) (hA : card A ≤ 2 ^ m')
+    (nm : (Λ ⊕ Bool × S → F) → A → FiberIdx → F) (b : (FiberIdx → F) → Bool → ℝ)
+    (hG : ∀ z a, VarsInRange 0 i (G z a) ∧ weightedCoeffNorm Frame2.D (G z a) ≤ 2 ^ m) (hA : card A ≤ 2 ^ m')
     (hc : c + card (BinaryVector T × Q) * (m' + m) ≤ h)
-    (hb : ∀ ν c, CutOutInWeight2 (Sum.elim (fun _ => false) fun q : Bool × S => q.1 == c) (b ν c)
+    (hb : ∀ ν c, CutRankBound (Sum.elim (fun _ => false) fun q : Bool × S => q.1 == c) (b ν c)
       fun z => ∑ a, indicator2 (nm z a = ν) * G z a)
-    (Control TaggedIndex : (BinaryVector T × Q → Λ ⊕ Bool × S → F) → (BinaryVector T × Q → A) → Prop)
-    (hP : ∀ z a z' a', (∀ t, nm (z t) (a t) = nm (z' t) (a' t)) → (Control z a → Control z' a') ∧ (TaggedIndex z' a' → TaggedIndex z a))
-    (hB : ∀ z a, Control z a → ¬ TaggedIndex z a → (∀ t, G (z t) (a t) ≠ 0) →
+    (BasePred RestrictPred : (BinaryVector T × Q → Λ ⊕ Bool × S → F) → (BinaryVector T × Q → A) → Prop)
+    (hP : ∀ z a z' a', (∀ t, nm (z t) (a t) = nm (z' t) (a' t)) → (BasePred z a → BasePred z' a') ∧ (RestrictPred z' a' → RestrictPred z a))
+    (hB : ∀ z a, BasePred z a → ¬ RestrictPred z a → (∀ t, G (z t) (a t) ≠ 0) →
       ∑ t, (b (nm (z t) (a t)) false + b (nm (z t) (a t)) true) ≤
-        2 * ((card (Q × S) * 2 ^ T : ℕ) - Frame2.Δ - (card (BinaryVector T × Q) * card IsPlaneNorm : ℕ))) :
+        2 * ((card (Q × S) * 2 ^ T : ℕ) - Frame2.Δ - (card (BinaryVector T × Q) * card FiberIdx : ℕ))) :
     kernelApprox Frame2 h i 1 c
-      (fun z a a' => ∑ y, indicator2 (Control (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t))
-      fun z a a' => ∑ y, indicator2 (Control (copyInput (join2 z a a')) y ∧ TaggedIndex (copyInput (join2 z a a')) y) *
+      (fun z a a' => ∑ y, indicator2 (BasePred (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t))
+      fun z a a' => ∑ y, indicator2 (BasePred (copyInput (join2 z a a')) y ∧ RestrictPred (copyInput (join2 z a a')) y) *
         ∏ t, G (copyInput (join2 z a a') t) (y t) := by
   let sd : (BinaryVector T × Q → Λ ⊕ Bool × S → F) → (BinaryVector T × Q → A) → Bool := fun z a =>
     decide (∑ t, b (nm (z t) (a t)) true ≤ ∑ t, b (nm (z t) (a t)) false)
-  let P := fun c z a => Control z a ∧ ¬ TaggedIndex z a ∧ sd z a = c
+  let P := fun c z a => BasePred z a ∧ ¬ RestrictPred z a ∧ sd z a = c
   have cut := fun c => copy_cut_bound_of_weight_gap (Δ := Frame2.Δ) c (cut_out_in_weight_constrained_prod G nm (b · c) (hb · c) (P c)
-    (B := (card (Q × S) * 2 ^ T : ℕ) - Frame2.Δ - (card (BinaryVector T × Q) * card IsPlaneNorm : ℕ))
+    (B := (card (Q × S) * 2 ^ T : ℕ) - Frame2.Δ - (card (BinaryVector T × Q) * card FiberIdx : ℕ))
     (fun z a z' a' e p => ⟨(hP _ _ _ _ e).1 p.1, mt (hP _ _ _ _ e).2 p.2.1, by simpa only [sd, e] using p.2.2⟩)
     fun z a p g => by
       have := hB z a p.1 p.2.1 g
@@ -95,11 +95,11 @@ lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A
       rw [sum_add_distrib] at this
       cases c <;> simp only [sd, decide_eq_true_eq, decide_eq_false_iff_not, not_le] at e <;> linarith)
     (by linarith)
-  have f670928 : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _), VarsInRange 0 i (∑ y,
+  have hWeightedSumVars : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _), VarsInRange 0 i (∑ y,
       indicator2 (R y) * ∏ t, G (z t) (y t)) :=
-    fun R z => VarsInRange.sum2 fun _ _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun _ _ => (hG _ _).1)
-  have hEval : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _),
-      norm2 Frame2.D (∑ y, indicator2 (R y) * ∏ t, G (z t) (y t)) ≤ 2 ^ (card (BinaryVector T × Q) * (m' + m)) := fun R z => by
+    fun R z => VarsInRange.sum2 fun _ _ => (IsSign.indicator2 _).varsInRange.mul (VarsInRange.finset_prod fun _ _ => (hG _ _).1)
+  have hSumNormLe : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _),
+      weightedCoeffNorm Frame2.D (∑ y, indicator2 (R y) * ∏ t, G (z t) (y t)) ≤ 2 ^ (card (BinaryVector T × Q) * (m' + m)) := fun R z => by
     refine (norm_sum_le2 _ _).trans ((sum_le_card_nsmul _ _ ((2 ^ m) ^ card (BinaryVector T × Q)) fun y _ => ?_).trans ?_)
     · refine norm_mul_le2.trans ((mul_le_of_le_one_left (normOf_nonneg _ _) (norm_indicator_le_one _)).trans ?_)
       refine (norm_prod_le _ _).trans ((prod_le_prod₀ (fun _ _ => normOf_nonneg _ _) fun _ _ => (hG _ _).2).trans_eq ?_)
@@ -110,13 +110,13 @@ lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A
   refine kernelApprox.drop (dropPoly := fun z a a' => ∑ y, indicator2 (P false (copyInput (join2 z a a')) y) * ∏ t,
       G (copyInput (join2 z a a') t) (y t))
     (right2 := fun z a a' => ∑ y, indicator2 (P true (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t)) hF
-    (fun z a a' => ?_) (fun _ _ _ => ⟨f670928 _ _, f670928 _ _, f670928 _ _⟩) (fun _ _ _ => ⟨hEval _ _, hEval _ _⟩) hc (cut false).swap
+    (fun z a a' => ?_) (fun _ _ _ => ⟨hWeightedSumVars _ _, hWeightedSumVars _ _, hWeightedSumVars _ _⟩) (fun _ _ _ => ⟨hSumNormLe _ _, hSumNormLe _ _⟩) hc (cut false).swap
     (cut true)
   rw [← sum_add_distrib, ← sum_add_distrib]
   refine sum_congr rfl fun y _ => ?_
   rw [← add_mul, ← add_mul]
   generalize copyInput (join2 z a a') = x
-  by_cases h1 : Control x y <;> by_cases h2 : TaggedIndex x y <;> cases h3 : sd x y <;> simp [P, h1, h2, h3]
+  by_cases h1 : BasePred x y <;> by_cases h2 : RestrictPred x y <;> cases h3 : sd x y <;> simp [P, h1, h2, h3]
 
 end
 end AuxiliaryTheory.SignedSumProduct.ForwardStep

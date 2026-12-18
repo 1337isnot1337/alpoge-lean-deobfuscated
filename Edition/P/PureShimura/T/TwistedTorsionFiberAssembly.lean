@@ -13,16 +13,16 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open ChartSaturation (congr_iff_map_mk_eq congrMod_of_eq congrMod_symm congrMod_trans congrMod_mul_left congrMod_mul_right contraction_weightScaling contraction_map intMatrixCast3)
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open FiniteGrowthAlgebra (G T)
 open Ideal (mem_span_singleton mem_span_singleton_self)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p}
 theorem FactorialHypotheses.uniform_bound_of_power_cosets (κ : FactorialHypotheses e) (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : EffectiveTorusFromUnipotents) (hkLe3 : EffectiveAutomorphismFiniteIndex) {F t S α L} {a : LevelStructure2 e L} {ξ y E} {ε : MatrixGroup e} (f : EtaleIdentityChart e F) (ht : t ∈ T e.H ⊤)
-    (al : normProduct.IsAdmissibleIsogeny D e.r 3 S α) (ha : a ∈ e.𝒜 L) (o : a.On2 ξ y E) (b : isAutomorphismMatrix e.H.L ε) (u : netParams e ε * E * criterion_of_coordinate_denominators α = t * netParams e F) : isFiberwiseGroupValued e.H ε := by
+    (al : normProduct.IsAdmissibleIsogeny D e.r 3 S α) (ha : a ∈ e.𝒜 L) (o : a.On2 ξ y E) (b : isAutomorphismMatrix e.H.L ε) (u : netParams e ε * E * ratMatrixToComplex α = t * netParams e F) : isFiberwiseGroupValued e.H ε := by
   obtain ⟨⟨j, h⟩, q, -⟩ := al
   obtain ⟨g₁, m₁, e₁⟩ := B.frame_conj_mem_group_of_mem_U hkLe3 e (B.mem_localPreimage_iff.1 (B.mem_integral_of_close_to_one κ.monic_relation_bound hAlgebra2 coordStepRel_spec (mem_gen_of_admissible h) (q := ⟨⟨3, Nat.prime_three⟩, κ.monic_relation_bound.ne⟩) (j := 1)
     one_lt_two fun i j => by
@@ -36,14 +36,14 @@ theorem FactorialHypotheses.uniform_bound_of_power_cosets (κ : FactorialHypothe
   rw [← mul_nonsing_inv_cancel_right g₁ (netParams e ε) (isUnit_det2 (κ.complex_good_structure.mem_lieAut_of_mem_G m₁).1), this]
   exact mul_mem (mul_mem (FiniteGrowthAlgebra.T_le_G ht) (inv_mem7 κ.complex_good_structure m₀)) (inv_mem7 κ.complex_good_structure m₁)
 def SpecInstance {degreeBound24 : ℕ} {kernelBounds : PureShimuraBounds2.Y.KernelTestBounds} {X : Prop} {S : EnvironmentProperty} (_ : X = LevelledUniform (degree18 := degreeBound24) (Sₜ := kernelBounds) S) (e : Environment D 𝒞 p) : Prop := S e
-variable {M k : ℕ} {a : LevelStructure2 e (3 * M)} {φ : a.R →+* a.R} {U J : LocalChart4 e} {S : ShiftedBaseIndex D.n} {F : Matrix (Fin e.s.N) (Fin D.n) e.W} {t₀ : SquareMatrix e.s.N ℂ}
-  {y : Vec2 D.n ℝ} {E : hFLe3 e} {P : MatrixGroup e}
+variable {M k : ℕ} {a : LevelStructure2 e (3 * M)} {φ : a.R →+* a.R} {U J : LocalChart4 e} {S : RationalSubspace D.n} {F : Matrix (Fin e.s.N) (Fin D.n) e.W} {t₀ : SquareMatrix e.s.N ℂ}
+  {y : Vec2 D.n ℝ} {E : EnvironmentMatrix e} {P : MatrixGroup e}
 namespace FactorialHypotheses
 variable (κ : FactorialHypotheses e)
 include κ
 theorem twisted_fiber_statement_of_inputs (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : EffectiveTorusFromUnipotents) (hkLe3 : EffectiveAutomorphismFiniteIndex) (el : liftingProperty) (eps : EtaleDiagonalIdempotent) (auxInput5 : ThetaTruncationEstimates) (e3 : ChartDerivationBasis) (nb : SpecInstance (rfl : UniversalChartLiftData = LevelledUniform (degree18 := _) (Sₜ := _) _) e) (f : EtaleIdentityChart e F)
     (ht₀ : t₀ ∈ T e.H ⊤) (r : firstRadius e (t₀ * netParams e F)) (hCoprime18 : M.Coprime p) (ha : a ∈ e.𝒜 _) (ignoreExtra : normProduct.Lift a φ) (rk : normProduct.isAdaptedTripleBlock D.y₀ e.𝔱 S)
-    (hy : y ∈ D.scheme_bound_of_auxiliary_inputs S D.y₀) {x₀} (o : a.On2 (e.ι.comp x₀) y E) (hP : IsLiftedFrobeniusMatrix e a e.frobeniusOnValuationRing x₀ P) (hPBound14 : isWeightTriangular e.H e.μ P) (k : ℕ) :
+    (hy : y ∈ D.subspaceSlice S D.y₀) {x₀} (o : a.On2 (e.ι.comp x₀) y E) (hP : IsLiftedFrobeniusMatrix e a e.frobeniusOnValuationRing x₀ P) (hPBound14 : isWeightTriangular e.H e.μ P) (k : ℕ) :
     ∃ (U J : LocalChart4 e) (I : inductionData a J φ k) (ϖ : U.S →+* J.S), ∃ x, ∃ z ∈ J.coefficientSpace, IsUniversalChartMap I ϖ x ∧ levelPowerOperator a J I.x ∧ z.comp I.x = x₀ ∧
       ∀ b, (∀ z ∈ truncatedSpace I S (t₀ * netParams e F), (p : e.W) ∣ z b) → (p : e.W) ∣ z b := by
   have w := exists_rat_point_near κ.output e.toLoc
@@ -84,8 +84,8 @@ theorem twisted_fiber_levelled_of_saturation (k : LevelledUniform (degree18 := (
   obtain ⟨S, θ', l, π, y, hy, g, hg, rk, hRkSpec, sr, ⟨j, fj, hJSpec⟩, hθ⟩ := torusElement2 F f i wi hwi2
   have w := exists_rat_point_near κ.output e.toLoc
   have : NeZero (p ^ 1) := ⟨pow_ne_zero _ w.1.ne_zero⟩
-  let R : SquareMatrix e.s.N (ZMod (p ^ 1)) → SquareMatrix D.n ℚ → Prop := fun x θ => ∃ t ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧ netParams e F * criterion_of_coordinate_denominators θ = netParams e (t * F) ∧ tailComplementSum p 1 t (intMatrixCast3 _ x) ∧
-    Commute θ θ' ∧ (∀ x ∈ D.scheme_bound_of_auxiliary_inputs S D.y₀, translateWitt θ x = x) ∧ ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 S α → Commute α θ
+  let R : SquareMatrix e.s.N (ZMod (p ^ 1)) → SquareMatrix D.n ℚ → Prop := fun x θ => ∃ t ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧ netParams e F * ratMatrixToComplex θ = netParams e (t * F) ∧ tailComplementSum p 1 t (intMatrixCast3 _ x) ∧
+    Commute θ θ' ∧ (∀ x ∈ D.subspaceSlice S D.y₀, translateWitt θ x = x) ∧ ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 S α → Commute α θ
   choose! ϑ hStepData4 using fun x (h : ∃ θ, R x θ) => h
   obtain ⟨M, hCoprime18, a, ha, ξ, E, o, q⟩ := κ.deep eps ((e.exists_iterated_contraction.dense.2 S rk).2 y hy) (((Set.toFinite {x | ∃ θ, R x θ}).image ϑ).insert θ')
     (Set.forall_mem_insert.2 ⟨⟨sr.1, sr.2.1⟩, Set.forall_mem_image.2 fun x h => let ⟨_, _, a, _, _, _, b, _⟩ := hStepData4 x h; ⟨a, b y hy⟩⟩)
@@ -140,4 +140,4 @@ theorem twisted_fiber_levelled_of_saturation (k : LevelledUniform (degree18 := (
   rw [congr_iff_map_mk_eq, map_mul, map_mul, h₆]
   simp only [map_mul] at h₂ h₇
   exact swap (((κ.levelProduct.mem_lieAut_of_mem_G ge).1.map _).mul (hGammaSpec.1.map _)) h₇ h₂ (by rw [← map_mul, h₅, map_mul]))
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

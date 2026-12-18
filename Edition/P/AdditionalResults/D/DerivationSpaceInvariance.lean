@@ -14,16 +14,16 @@ open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set 
 variable {k K σ σ' ι : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] [Fintype σ'] [DecidableEq σ'] [Fintype ι]
   {z : σ → K} {D : σ → Derivation k K K} {z' : σ' → K} {D' : σ' → Derivation k K K} {m : ℕ} {g : K}
 
-theorem mem_cubicResidual_iff_forall_bound : g ∈ inWidth D m ↔ ∀ O, RelativeDerivation k O → FieldInequalityAt D O m g 1 := mem_weightedDerivationSpace_iff
+theorem mem_cubicResidual_iff_forall_bound : g ∈ inWidth D m ↔ ∀ O, IsDiscreteValuationRingOver k O → HasLogJacobianValuationBound D O m g 1 := mem_weightedDerivationSpace_iff
 theorem jacobian_comp_equiv (D : σ → Derivation k K K) (e : σ' ≃ σ) (u : σ → K) : map_log_jacobian_det (D ∘ e) (u ∘ e) = map_log_jacobian_det D u :=
   Matrix.det_submatrix_equiv_self e (Matrix.of fun a b => D a (u b))
 theorem heightConductorBound_comp_equiv_iff (D : σ → Derivation k K K) (e : σ' ≃ σ) {O : ValuationSubring K} {γ : O.ValueGroup} :
-    FieldInequalityAt (D ∘ e) O m g γ ↔ FieldInequalityAt D O m g γ :=
+    HasLogJacobianValuationBound (D ∘ e) O m g γ ↔ HasLogJacobianValuationBound D O m g γ :=
   ⟨fun ⟨u, p, q⟩ => ⟨u ∘ e.symm, fun _ => p _, by
       have : (u ∘ e.symm) ∘ e = u := funext fun i => congrArg u (e.symm_apply_apply i)
       rwa [← jacobian_comp_equiv D e, this]⟩,
     fun ⟨u, p, q⟩ => ⟨u ∘ e, fun _ => p _, by rwa [jacobian_comp_equiv]⟩⟩
-theorem homogeneousCoefficients_comp_equiv2 (h : hFLe3 z D) (e : σ' ≃ σ) : hFLe3 (z ∘ e) (D ∘ e) :=
+theorem homogeneousCoefficients_comp_equiv2 (h : TranscendenceBasisWithDualDerivations z D) (e : σ' ≃ σ) : TranscendenceBasisWithDualDerivations (z ∘ e) (D ∘ e) :=
   ⟨h.fg, h.tb.comp_equiv e, fun a b => (h.dual (e a) (e b)).trans (by simp)⟩
 theorem transcendenceBasis_equiv {α β : Type} {x : α → K} {y : β → K} (a : IsTranscendenceBasis k x) (b : IsTranscendenceBasis k y) :
     Nonempty (α ≃ β) := Cardinal.eq.1 (a.cardinalMk_eq_trdeg.trans b.cardinalMk_eq_trdeg.symm)
@@ -36,7 +36,7 @@ theorem tagged_inv_height_iff {x : ι → K} : TaggedIndex D m (fun O => (ht x O
   refine ⟨fun h => ⟨fun O o => (h O o).mono (inv_le_one_of_one_le₀ (one_le_height7 _ _)), fun i O o => (h O o).smul
     ((mul_inv_le_iff₀ (height_pos _ _)).2 (by rw [one_mul]; exact valuation_le_inv_height x O i))⟩, fun h O o => ?_⟩
   obtain ⟨β, hβ, hBetaMem, e⟩ := exists_mem_valuation_eq_height x O
-  have a : FieldInequalityAt D O m (β * g) 1 := by
+  have a : HasLogJacobianValuationBound D O m (β * g) 1 := by
     rcases hβ with rfl | ⟨i, rfl⟩
     · rw [one_mul]; exact h.1 O o
     · exact h.2 i O o
@@ -60,31 +60,31 @@ theorem filteredWindow_prod_eq_monomial (τ : K →ₐ[k] MvPowerSeries σ K) (y
   rw [← prod_monomial, ← Finset.prod_congr rfl fun i _ => e i, Finset.prod_univ_sum, Fintype.piFinset_univ]
   simp only [filteredWindow, _root_.map_prod, Finset.prod_mul_distrib]
 variable [CharZero k]
-theorem exists_scalar_heightConductorBound_iff (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (h : hFLe3 z D) (h' : hFLe3 z' D') :
-    ∃ c ≠ 0, ∀ (O : ValuationSubring K) m g γ, FieldInequalityAt D O m g γ ↔ FieldInequalityAt D' O m (c ^ m * g) γ := by
+theorem exists_scalar_heightConductorBound_iff (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (h : TranscendenceBasisWithDualDerivations z D) (h' : TranscendenceBasisWithDualDerivations z' D') :
+    ∃ c ≠ 0, ∀ (O : ValuationSubring K) m g γ, HasLogJacobianValuationBound D O m g γ ↔ HasLogJacobianValuationBound D' O m (c ^ m * g) γ := by
   obtain ⟨e⟩ := transcendenceBasis_equiv h.tb h'.tb
   obtain ⟨c, c0, hc⟩ : ∃ c ≠ 0, ∀ u, map_log_jacobian_det (D' ∘ e) u = c * map_log_jacobian_det D u :=
-    have := (left_supplement_of_base k K h.fg σ z h.tb).2 _ _ (homogeneousCoefficients_comp_equiv2 h' e)
+    have := (hDualDerivations k K h.fg σ z h.tb).2 _ _ (homogeneousCoefficients_comp_equiv2 h' e)
     ⟨_, this.1, this.2 D h⟩
   refine ⟨c, c0, fun O m g γ => ?_⟩
   rw [← heightConductorBound_comp_equiv_iff D' e]
   refine exists_congr fun u => and_congr_right fun _ => ?_
   rw [hc u, _root_.map_mul, _root_.map_mul, _root_.map_pow, mul_pow, mul_left_comm]
   exact (mul_le_mul_iff_right₀ (pow_pos (O.valuation.pos_iff.2 c0) m)).symm
-theorem logT_iff_exists_basis (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : hFLe3 z D) : HasNonzeroTaggedElement k K m ↔
+theorem logT_iff_exists_basis (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (f : TranscendenceBasisWithDualDerivations z D) : HasNonzeroTaggedElement k K m ↔
     ∃ y : σ → K, IsTranscendenceBasis k y ∧ ∃ g ≠ 0, g ∈ inWidth D m ∧ ∀ i, y i * g ∈ inWidth D m := by
   constructor
   · rintro ⟨σ', _, _, z', D', f', g, hGNe14, h⟩
-    obtain ⟨c, c0, hc⟩ := exists_scalar_heightConductorBound_iff left_supplement_of_base f' f
+    obtain ⟨c, c0, hc⟩ := exists_scalar_heightConductorBound_iff hDualDerivations f' f
     obtain ⟨e⟩ := transcendenceBasis_equiv f.tb f'.tb
     have := tagged_inv_height_iff.1 (show TaggedIndex D m (fun O => (ht z' O)⁻¹) (c ^ m * g) from fun O o => (hc O m g _).1 (h O o))
     exact ⟨z' ∘ e, f'.tb.comp_equiv e, c ^ m * g, mul_ne_zero (pow_ne_zero _ c0) hGNe14, this.1, fun i => this.2 _⟩
   · rintro ⟨y, tb, g, hGNe14, h⟩
-    obtain ⟨D', f', -⟩ := (left_supplement_of_base k K f.fg σ y tb).1
-    obtain ⟨c, c0, hc⟩ := exists_scalar_heightConductorBound_iff left_supplement_of_base f f'
+    obtain ⟨D', f', -⟩ := (hDualDerivations k K f.fg σ y tb).1
+    obtain ⟨c, c0, hc⟩ := exists_scalar_heightConductorBound_iff hDualDerivations f f'
     exact ⟨σ, _, _, y, D', f', c ^ m * g, mul_ne_zero (pow_ne_zero _ c0) hGNe14, fun O o => (hc O m g _).1 (tagged_inv_height_iff.2 h O o)⟩
 
-theorem derivation_space_properties_proof (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (fin : UniformBounds2.TaggedSpanBound) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (binomialMatrix : UniformBounds2.TaylorExpansionProperties) : UniformBounds2.DerivationSpaceProperties := by
+theorem derivation_space_properties_proof (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (fin : UniformBounds2.TaggedSpanBound) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (hTaylorExpansion : UniformBounds2.TaylorExpansionProperties) : UniformBounds2.DerivationSpaceProperties := by
   intro k K _ _ _ _ fg σ _ _ z D f m
   refine ⟨?_, fun m' => mul_le.2 fun a ha b hb => mem_cubicResidual_iff_forall_bound.2 fun O o => ?_, fun σ' _ _ z' D' f' => ?_, ⟨fun h => ?_, fun ⟨h, al⟩ => ?_⟩,
     fun h => ⟨fun j hjMem => ?_, ?_⟩, fun gt => ?_⟩
@@ -98,9 +98,9 @@ theorem derivation_space_properties_proof (left_supplement_of_base : UniformBoun
       (h m 0 g fun O o => (mem_cubicResidual_iff_forall_bound.1 hg O o).mono (pow_zero _).ge)
     rwa [inv_mul_cancel_left₀ (pow_ne_zero _ d0)] at this
   · exact ((mem_cubicResidual_iff_forall_bound.1 ha O o).mul (mem_cubicResidual_iff_forall_bound.1 hb O o)).mono (mul_one _).le
-  · obtain ⟨c, c0, hc⟩ := exists_scalar_heightConductorBound_iff left_supplement_of_base f f'
+  · obtain ⟨c, c0, hc⟩ := exists_scalar_heightConductorBound_iff hDualDerivations f f'
     exact ⟨c, c0, fun m g => by simp only [mem_cubicResidual_iff_forall_bound, hc]⟩
-  · obtain ⟨y, tb, g, hGNe14, h1, h2⟩ := (logT_iff_exists_basis left_supplement_of_base f).1 h
+  · obtain ⟨y, tb, g, hGNe14, h1, h2⟩ := (logT_iff_exists_basis hDualDerivations f).1 h
     refine ⟨(Submodule.ne_bot_iff _).2 ⟨g, h1, hGNe14⟩, isAlgebraic_mono3 (adjoin.mono k _ _ ?_) tb.isAlgebraic_field⟩
     rintro _ ⟨i, rfl⟩
     exact ⟨_, h2 i, g, h1, (mul_div_cancel_right₀ _ hGNe14).symm⟩
@@ -114,13 +114,13 @@ theorem derivation_space_properties_proof (left_supplement_of_base : UniformBoun
     have := isAlgebraic_adjoin_iff_top.1 a2
     obtain ⟨t, t1, t2⟩ := exists_isTranscendenceBasis_subset (R := k) {a | a * g ∈ inWidth D m}
     obtain ⟨e⟩ := transcendenceBasis_equiv f.tb t2
-    exact (logT_iff_exists_basis left_supplement_of_base f).2 ⟨_, t2.comp_equiv e, g, hGNe14, h1, fun i => t1 (e i).2⟩
+    exact (logT_iff_exists_basis hDualDerivations f).2 ⟨_, t2.comp_equiv e, g, hGNe14, h1, fun i => t1 (e i).2⟩
   · obtain ⟨σ', _, _, z', D', f', g, hGNe14, h⟩ := h
     exact ⟨σ', _, _, z', D', f', g ^ j, pow_ne_zero _ hGNe14, fun O o => ((h O o).pow j).mono
       (pow_le_of_le_one zero_le (inv_le_one_of_one_le₀ (one_le_height7 _ _)) hjMem.ne')⟩
-  · obtain ⟨y, tb, g, hGNe14, h1, h2⟩ := (logT_iff_exists_basis left_supplement_of_base f).1 h
-    obtain ⟨D', f', -⟩ := (left_supplement_of_base k K f.fg σ y tb).1
-    obtain ⟨⟨τ, T⟩, hτ⟩ := binomialMatrix.1 k K fg σ y D' f'
+  · obtain ⟨y, tb, g, hGNe14, h1, h2⟩ := (logT_iff_exists_basis hDualDerivations f).1 h
+    obtain ⟨D', f', -⟩ := (hDualDerivations k K f.fg σ y tb).1
+    obtain ⟨⟨τ, T⟩, hτ⟩ := hTaylorExpansion.1 k K fg σ y D' f'
     refine ⟨σ, inferInstance, inferInstance, y, D', τ, fun _ => 1, ∑ i, Finsupp.single i 1, T, fun i => ⟨one_pos, ?_⟩,
       monomial (∑ i, Finsupp.single i 1) (∏ _i : σ, g), ?_, ?_, fun γ' n1 hCoeffNe => (hCoeffNe (coeff_monomial_ne n1 _)).elim⟩
     · simp [Finsupp.finset_sum_apply, Finsupp.single_apply]

@@ -14,15 +14,15 @@ open MvPolynomial V.SchemeSetting2 V.Vojta Computable
 
 namespace UnimodularSectorStep
 
-abbrev SearchInput : Type := ((ℕ × List SearchProcedure2) × List ℕ × List SearchProcedure2) × ℕ
+abbrev SearchInput : Type := ((ℕ × List SignedPolynomialCode) × List ℕ × List SignedPolynomialCode) × ℕ
 
-abbrev SectorWitness : Type := List Certificate × List (List SearchProcedure2) × SearchProcedure2
+abbrev SectorWitness : Type := List Certificate × List (List SignedPolynomialCode) × SignedPolynomialCode
 
-def SurvivesExclusions (N : ℕ) (T : List ℕ) (Q : List SearchProcedure2) (cs : List Certificate) (certLists : List (List SearchProcedure2)) (η : ℕ → ℂ) :
+def SurvivesExclusions (N : ℕ) (T : List ℕ) (Q : List SignedPolynomialCode) (cs : List Certificate) (certLists : List (List SignedPolynomialCode)) (η : ℕ → ℂ) :
     Prop :=
   HasCoordinateRelations N T Q η ∧ (∀ L ∈ certLists, ∃ U ∈ L, ¬ ev N U η = 0) ∧ ∀ c ∈ cs, ¬ c.IsValidCertificate N T η
 
-def IsDegenerateSolution (N : ℕ) (E : List SearchProcedure2) (T : List ℕ) (Q : List SearchProcedure2) (certLists : List (List SearchProcedure2)) (x : ℕ → ℂ) : Prop :=
+def IsDegenerateSolution (N : ℕ) (E : List SignedPolynomialCode) (T : List ℕ) (Q : List SignedPolynomialCode) (certLists : List (List SignedPolynomialCode)) (x : ℕ → ℂ) : Prop :=
   HasAuxiliarySolution E x ∧ HasCoordinateRelations N T Q x ∧ ∃ L ∈ certLists, ∀ U ∈ L, ev N U x = 0
 
 def IsValidSearchWitness (σ : List ℕ × Certificate → ℕ) (y : SearchInput × SectorWitness) : Prop :=
@@ -40,13 +40,13 @@ instance instPrimcodableInputWitness : Primcodable (SearchInput × SectorWitness
 
 variable {α : Type} [Primcodable α]
 
-lemma definable_ev (hT : DefinableFunctionClosure) {n : α → ℕ} {U : α → SearchProcedure2} (hn : Computable n) (hU : Computable U) :
+lemma definable_ev (hT : DefinableFunctionClosure) {n : α → ℕ} {U : α → SignedPolynomialCode} (hn : Computable n) (hU : Computable U) :
     HasDefinableGraph fun a x => ev (n a) (U a) x :=
   hT.val (c := U) (φ := fun (p : α × ℕ) x => selectCoordinates (List.range (n p.1)) (fun i => x i) p.2) hU
     (hT.pick (T := fun a => List.range (n a)) (ψ := fun (p : α × ℕ) x => x p.2)
       (Primrec.list_range.to_comp.comp hn) (hT.var (f := fun p : α × ℕ => p.2) snd))
 
-lemma definable_val_select (hT : DefinableFunctionClosure) {T : α → List ℕ} {U : α → SearchProcedure2} (hT' : Computable T) (hU : Computable U) :
+lemma definable_val_select (hT : DefinableFunctionClosure) {T : α → List ℕ} {U : α → SignedPolynomialCode} (hT' : Computable T) (hU : Computable U) :
     HasDefinableGraph fun a x => (U a).val (selectCoordinates (T a) x) :=
   hT.val (c := U) (φ := fun (p : α × ℕ) x => selectCoordinates (T p.1) (fun i => x i) p.2) hU
     (hT.pick (T := T) (ψ := fun (p : α × ℕ) x => x p.2) hT' (hT.var (f := fun p : α × ℕ => p.2) snd))
@@ -67,8 +67,8 @@ lemma diophantine_survivesExclusions (hD : DiophantineRelationClosure) (hT : Def
   have hN : Computable fun y : SearchInput × SectorWitness => y.1.1.1.1 := fst.comp (fst.comp (fst.comp fst))
   have hProjComputable : Computable fun y : SearchInput × SectorWitness => y.1.1.2.1 := fst.comp (snd.comp (fst.comp fst))
   have hU : IsDiophantineRel fun (y : SearchInput × SectorWitness) η => ∀ L ∈ y.2.2.1, ∃ U ∈ L, ¬ ev y.1.1.1.1 U η = 0 :=
-    hD.all (l := fun y : SearchInput × SectorWitness => y.2.2.1) (hD.any (l := fun p : (SearchInput × SectorWitness) × List SearchProcedure2 => p.2)
-      (decidable_eq_zero hT (definable_ev hT (n := fun q : ((SearchInput × SectorWitness) × List SearchProcedure2) × SearchProcedure2 => q.1.1.1.1.1.1)
+    hD.all (l := fun y : SearchInput × SectorWitness => y.2.2.1) (hD.any (l := fun p : (SearchInput × SectorWitness) × List SignedPolynomialCode => p.2)
+      (decidable_eq_zero hT (definable_ev hT (n := fun q : ((SearchInput × SectorWitness) × List SignedPolynomialCode) × SignedPolynomialCode => q.1.1.1.1.1.1)
         (U := fun q => q.2) (hN.comp (fst.comp fst)) snd)).2 snd) (fst.comp (snd.comp snd))
   have hc : IsDiophantineRel fun (y : SearchInput × SectorWitness) η => ∀ c ∈ y.2.1, ¬ c.IsValidCertificate y.1.1.1.1 y.1.1.2.1 η :=
     hD.all (l := fun y : SearchInput × SectorWitness => y.2.1) (hD.comp hV.1.2
@@ -83,8 +83,8 @@ lemma diophantine_degenerate (hD : DiophantineRelationClosure) (hT : DefinableFu
   have hS : IsDiophantineRel fun (y : SearchInput × SectorWitness) x => HasAuxiliarySolution y.1.1.1.2 x :=
     ⟨fun y => y.1.1.1.2, snd.comp (fst.comp (fst.comp fst)), fun _ _ => Iff.rfl⟩
   have hU : IsDiophantineRel fun (y : SearchInput × SectorWitness) x => ∃ L ∈ y.2.2.1, ∀ U ∈ L, ev y.1.1.1.1 U x = 0 :=
-    hD.any (l := fun y : SearchInput × SectorWitness => y.2.2.1) (hD.all (l := fun p : (SearchInput × SectorWitness) × List SearchProcedure2 => p.2)
-      (decidable_eq_zero hT (definable_ev hT (n := fun q : ((SearchInput × SectorWitness) × List SearchProcedure2) × SearchProcedure2 => q.1.1.1.1.1.1)
+    hD.any (l := fun y : SearchInput × SectorWitness => y.2.2.1) (hD.all (l := fun p : (SearchInput × SectorWitness) × List SignedPolynomialCode => p.2)
+      (decidable_eq_zero hT (definable_ev hT (n := fun q : ((SearchInput × SectorWitness) × List SignedPolynomialCode) × SignedPolynomialCode => q.1.1.1.1.1.1)
         (U := fun q => q.2) (hN.comp (fst.comp fst)) snd)).1 snd) (fst.comp (snd.comp snd))
   exact hD.and hS (hD.and (diophantine_rootSystem hD hV) hU)
 

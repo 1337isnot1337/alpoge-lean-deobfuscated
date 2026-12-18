@@ -38,14 +38,14 @@ omit [NumberField F] in
 private theorem IntegralBasisData.inv_chart_polynomial_coeff_eq_zero (𝓑 : IntegralBasisData F K) (p : Fin (𝓑.m + 1) → F[X])
     (hp : ∑ a, aeval 𝓑.t⁻¹ (p a) * (𝓑.ω a / 𝓑.t ^ 𝓑.d a) = 0) (a : Fin (𝓑.m + 1)) :
     p a = 0 := by
-  have htNeZero13 : 𝓑.t ≠ 0 := ArithmeticCore.hData34.IntegralClosureAtInfinity.ne_zero_of_transcendental 𝓑.transcendental
+  have htNeZero13 : 𝓑.t ≠ 0 := ArithmeticCore.HankelDeterminantsAndCurves.IntegralClosureAtInfinity.ne_zero_of_transcendental 𝓑.transcendental
   let r : Fin (𝓑.m + 1) → F⟮𝓑.t⟯ := fun a =>
-    aeval (ArithmeticCore.hData34.IntegralClosureAtInfinity.inverseGenerator (k := F) 𝓑.t) (p a) /
+    aeval (ArithmeticCore.HankelDeterminantsAndCurves.IntegralClosureAtInfinity.inverseGenerator (k := F) 𝓑.t) (p a) /
       IntermediateField.AdjoinSimple.gen F 𝓑.t ^ 𝓑.d a
   have hr : ∀ a, algebraMap F⟮𝓑.t⟯ K (r a) = aeval 𝓑.t⁻¹ (p a) / 𝓑.t ^ 𝓑.d a := by
     intro a
     simp only [r, map_div₀, map_pow, IntermediateField.AdjoinSimple.algebraMap_gen]
-    rw [← ArithmeticCore.hData34.IntegralClosureAtInfinity.coe_aeval_inverse_generator]
+    rw [← ArithmeticCore.HankelDeterminantsAndCurves.IntegralClosureAtInfinity.coe_aeval_inverse_generator]
     rfl
   have hli := Fintype.linearIndependent_iff.mp 𝓑.ω.linearIndependent r (by
     simp only [Algebra.smul_def, hr]
@@ -57,7 +57,7 @@ private theorem IntegralBasisData.inv_chart_polynomial_coeff_eq_zero (𝓑 : Int
     rw [hli, map_zero] at this
     exact (div_eq_zero_iff.mp this.symm).resolve_right (pow_ne_zero _ htNeZero13)
   by_contra hNonzero
-  exact ArithmeticCore.hData34.IntegralClosureAtInfinity.transcendental_inv 𝓑.transcendental ⟨p a, hNonzero, h0⟩
+  exact ArithmeticCore.HankelDeterminantsAndCurves.IntegralClosureAtInfinity.transcendental_inv 𝓑.transcendental ⟨p a, hNonzero, h0⟩
 
 private def IntegralBasisData.reflectedTable (𝓑 : IntegralBasisData F K) (l l' a : Fin (𝓑.m + 1)) : F[X] :=
   reflect (𝓑.d l + 𝓑.d l' - 𝓑.d a) (𝓑.table l l' a)
@@ -66,14 +66,14 @@ omit [NumberField F] in
 private theorem IntegralBasisData.scaled_basis_mul_eq (𝓑 : IntegralBasisData F K) (l l' : Fin (𝓑.m + 1)) :
     𝓑.ω l / 𝓑.t ^ 𝓑.d l * (𝓑.ω l' / 𝓑.t ^ 𝓑.d l') =
       ∑ a, aeval 𝓑.t⁻¹ (𝓑.reflectedTable l l' a) * (𝓑.ω a / 𝓑.t ^ 𝓑.d a) := by
-  have htNeZero13 : 𝓑.t ≠ 0 := ArithmeticCore.hData34.IntegralClosureAtInfinity.ne_zero_of_transcendental 𝓑.transcendental
+  have htNeZero13 : 𝓑.t ≠ 0 := ArithmeticCore.HankelDeterminantsAndCurves.IntegralClosureAtInfinity.ne_zero_of_transcendental 𝓑.transcendental
   have hReflectedTableMulEq : ∀ a, aeval 𝓑.t⁻¹ (𝓑.reflectedTable l l' a) * (𝓑.ω a / 𝓑.t ^ 𝓑.d a) =
       aeval 𝓑.t (𝓑.table l l' a) * 𝓑.ω a / 𝓑.t ^ (𝓑.d l + 𝓑.d l') := by
     intro a
     by_cases hT : 𝓑.table l l' a = 0
     · simp [IntegralBasisData.reflectedTable, hT]
     have hle := 𝓑.tableIntegral l l' a hT
-    have key := ArithmeticCore.hData34.IntegralClosureAtInfinity.aeval_reflect_inv htNeZero13
+    have key := ArithmeticCore.HankelDeterminantsAndCurves.IntegralClosureAtInfinity.aeval_reflect_inv htNeZero13
       (N := 𝓑.d l + 𝓑.d l' - 𝓑.d a) (p := 𝓑.table l l' a) (by omega)
     have hPowSplit : 𝓑.t ^ (𝓑.d l + 𝓑.d l') = 𝓑.t ^ (𝓑.d l + 𝓑.d l' - 𝓑.d a) * 𝓑.t ^ 𝓑.d a := by
       rw [← pow_add]

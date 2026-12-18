@@ -92,7 +92,7 @@ theorem top_form_log_reduction : TopFormLogReduction := by
     · exact regularAt_of_specializes hxx' (hoff _ (hf (d.g j')) fun z hz hzNe =>
         d.gensVanish j' z hzNe j (hz.mem_open (V.chart2 ⟨j / 2, hj⟩).1.isOpen hx'))
   · have hCoordPow : (V.coord 0 / V.coord ⟨j / 2, hj⟩) ^ a * E ω =
-        ∑ τ, c τ * (Matrix.of fun i l => d.shiftDerivation l (u τ i) / u τ i).det := by
+        ∑ τ, c τ * (Matrix.of fun i l => d.basisOfQDerivations l (u τ i) / u τ i).det := by
       have h := congrArg E hsum
       rw [map_smul, smul_eq_mul, map_sum] at h
       rw [h]
@@ -102,7 +102,7 @@ theorem top_form_log_reduction : TopFormLogReduction := by
     have hb := V.coordNeZero ⟨j / 2, hj⟩
     change E ω / V.thetaInterleavedCoords d.θ j ^ a =
       ∑ τ, algebraMap k V.K (((d.θ : k) ^ (j.val % 2)) ^ a)⁻¹ * c τ *
-        ∏ _e : Fin 1, (Matrix.of fun i l => d.shiftDerivation l (u τ i) / u τ i).det
+        ∏ _e : Fin 1, (Matrix.of fun i l => d.basisOfQDerivations l (u τ i) / u τ i).det
     simp only [Fin.prod_univ_one, mul_assoc, ← Finset.mul_sum, ← hCoordPow, thetaInterleavedCoords, interleaveWithTheta, map_inv₀,
       map_pow]
     field_simp

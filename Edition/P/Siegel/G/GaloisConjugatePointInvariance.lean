@@ -24,17 +24,17 @@ private theorem eval_smul_of_isHomogeneous {κ : Type} [Fintype κ] {P : MvPolyn
     hSumDegreesEqK]
   ring
 
-private theorem proportional_symm8 {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x := by
+private theorem proportional_symm8 {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := by
   obtain ⟨s, hs, rfl⟩ := h
   exact ⟨s⁻¹, inv_ne_zero hs, by rw [smul_smul, inv_mul_cancel₀ hs, one_smul]⟩
 
-private theorem proportional_trans7 {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z := by
+private theorem proportional_trans7 {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z := by
   obtain ⟨s, hs, rfl⟩ := h
   obtain ⟨t, ht, rfl⟩ := h'
   exact ⟨t * s, mul_ne_zero ht hs, by rw [smul_smul]⟩
 
 private theorem form_zero_iff_of_proj_equiv {A κ : Type} [Fintype κ] {θ : A → κ → ℂ} {K : Set ℂ}
-    {f : A → ℂ} (hf : f ∈ formsOver θ K) {a b : A} (h : Orthogonal2 (θ a) (θ b)) : f a = 0 ↔ f b = 0 := by
+    {f : A → ℂ} (hf : f ∈ formsOver θ K) {a b : A} (h : NonzeroScalarProportional (θ a) (θ b)) : f a = 0 ↔ f b = 0 := by
   obtain ⟨k, P, hP, -, rfl⟩ := hf
   obtain ⟨s, hs, hab⟩ := h
   show eval (θ a) P = 0 ↔ eval (θ b) P = 0
@@ -43,7 +43,7 @@ private theorem form_zero_iff_of_proj_equiv {A κ : Type} [Fintype κ] {θ : A �
 
 private theorem closed_mem_iff_of_proj_equiv {A κ : Type} [Fintype κ] {X : Set A} {θ : A → κ → ℂ}
     {K : Set ℂ} {V : Set A} (hV : Closed2 X (formsOver θ K) V) {a b : A} (ha : a ∈ X) (hb : b ∈ X)
-    (h : Orthogonal2 (θ a) (θ b)) : a ∈ V ↔ b ∈ V := by
+    (h : NonzeroScalarProportional (θ a) (θ b)) : a ∈ V ↔ b ∈ V := by
   obtain ⟨T, hT, rfl⟩ := hV
   exact and_congr (iff_of_true ha hb) (forall₂_congr fun f hf => form_zero_iff_of_proj_equiv (hT hf) h)
 
@@ -113,7 +113,7 @@ theorem Siegel2.F.special_conjugation_invariance : Siegel2.F.hNPos4 → Siegel2.
   intro hN1 hTR hAuxTheorem hThree hP2 A κ _ X θ 𝒯 hFamilySpec sp hSpanAux ζ hM hS
   have dim_mono2 : ∀ W W', W ⊆ W' → dim X (coordForm θ) W ≤ dim X (coordForm θ) W' :=
     (hN1 A X (coordForm θ) (hAuxTheorem A κ X θ 𝒯 hM).1).2.2.2.1
-  have hCompareSubset : ∀ K : Set ℂ, (AlgNumbers : Set ℂ) ⊆ K → ∀ p ∈ X, compare_of_coordinate_dependence X θ K p ⊆ sp p := by
+  have hCompareSubset : ∀ K : Set ℂ, (AlgNumbers : Set ℂ) ⊆ K → ∀ p ∈ X, pointClosureOver X θ K p ⊆ sp p := by
     intro K hK p hp τ hτ
     have hLeast2 := (hS.least p hp).1
     obtain ⟨hsub, hSubRelation⟩ := hS.sub _ hLeast2.1
@@ -151,7 +151,7 @@ theorem Siegel2.F.special_conjugation_invariance : Siegel2.F.hNPos4 → Siegel2.
         have key := Siegel2.F.eval_map_zero_iff_of_conjugate h (hP.map σ.symm.toRingHom)
         rw [Siegel2.F.map_map_symm2] at key
         exact key.symm
-    have hOrthogonalSubset : ∀ a b, a ∈ X → b ∈ X → Orthogonal2 (θ a) (θ b) → sp a ⊆ sp b := by
+    have hOrthogonalSubset : ∀ a b, a ∈ X → b ∈ X → NonzeroScalarProportional (θ a) (θ b) → sp a ⊆ sp b := by
       intro a b ha hb h
       have hb' := (hS.least b hb).1
       have ha' : a ∈ sp b :=
@@ -160,7 +160,7 @@ theorem Siegel2.F.special_conjugation_invariance : Siegel2.F.hNPos4 → Siegel2.
     have hDimEq8 : ∀ p p', GaloisRelated X θ σ p p' → dim X (coordForm θ) (sp p') = dim X (coordForm θ) (sp p) := by
       intro p p' h
       obtain ⟨p'', h'', hd⟩ := hS.is_galois_of_algebraic_alg_closed σ hσ p h.1
-      have hThetaRelation : Orthogonal2 (θ p'') (θ p') := Siegel2.F.proportional_trans7 (Siegel2.F.proportional_symm8 h''.2.2) h.2.2
+      have hThetaRelation : NonzeroScalarProportional (θ p'') (θ p') := Siegel2.F.proportional_trans7 (Siegel2.F.proportional_symm8 h''.2.2) h.2.2
       have heq : sp p'' = sp p' := (hOrthogonalSubset _ _ h''.2.1 h.2.1 hThetaRelation).antisymm
         (hOrthogonalSubset _ _ h.2.1 h''.2.1 (Siegel2.F.proportional_symm8 hThetaRelation))
       rw [← heq, hd]
@@ -174,9 +174,9 @@ theorem Siegel2.F.special_conjugation_invariance : Siegel2.F.hNPos4 → Siegel2.
     rintro ⟨W, hW, hWCondition, hWV, hdim, hLeast2⟩
     have hTransformCondition := (hTR A X (coordForm θ) _ hCorresponding).1
     obtain ⟨-, hmem, -, hWProperty, hTransformSpec⟩ := (hTR A X (coordForm θ) _ hTransformCondition).2 W hW.1
-    have hDimTransformEq : dim X (coordForm θ) (commutant_bound_of_pow_sub (flip (GaloisRelated X θ σ)) W) = dim X (coordForm θ) W := by
+    have hDimTransformEq : dim X (coordForm θ) (relImage (flip (GaloisRelated X θ σ)) W) = dim X (coordForm θ) W := by
       simp only [dim, hTransformSpec]
-    refine ⟨commutant_bound_of_pow_sub (flip (GaloisRelated X θ σ)) W, hWProperty hW, (hmem p' p h).mp hWCondition, ?_, hDimTransformEq.symm ▸ hdim, ?_⟩
+    refine ⟨relImage (flip (GaloisRelated X θ σ)) W, hWProperty hW, (hmem p' p h).mp hWCondition, ?_, hDimTransformEq.symm ▸ hdim, ?_⟩
     · rintro τ ⟨y, hy, hR⟩
       exact (mem_iff V hV τ y hR).mpr (hWV hy)
     · rintro τ ⟨y, hy, hR⟩

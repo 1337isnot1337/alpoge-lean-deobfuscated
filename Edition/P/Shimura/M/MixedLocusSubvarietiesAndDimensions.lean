@@ -12,13 +12,13 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology
-open Siegel2 (Orthogonal2)
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2)
+open Siegel2 (NonzeroScalarProportional)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 
 theorem mem_vertical_locus_iff (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCharacterization) (hyPolar : MixedShimura2.Special2.depth4 𝔲) {x z : B.P r} (h : x ∈ B.X r) :
-    z ∈ scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x ↔ z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
+    z ∈ pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x ↔ z.1 ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
   have nu := (((a.l.hMatrixInput g r).2.2 _ h.1).2.2.2.2.2 𝔲 hyPolar).2.1
   have hLeBot : toGeometricPoint3 B (MixedShimura2.modular_uniform_below_budget g 𝔲) ≤ ⊥ := fun c hc => B.sum_single_mul_eq.1 (((LieSubalgebra.mem_bot _).1
     (project_lift_le a (block_projection_mono ((vertical_le_kernel_and_valid a nu.2.1).1.trans block_kernel_eq_lift_bot.le) hc))).trans (map_zero _).symm)
@@ -30,8 +30,8 @@ theorem bottom_generated_lie_le (a : OptimalSubvarietyInputs) (𝔩 : Siegel2.Li
   rintro _ ⟨S, u, rfl⟩
   rw [show S = 0 from u]; simp)
 theorem level_locus_subvariety_and_dim (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCharacterization) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (al : SliceSubvarietyAndDimension) : ForAllBaseCoordinates fun _ r M _ _ B _ _ θ => ∀ (l : B.L r) x, TorsionMatrixCompatibility l x →
-    Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧ dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) = hFinMod l x := fun g =>
-  FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (a.b.stabilizer2 g)) fun M _ ⟨⟨quadratic_limit_of_bounded_defect, al⟩, mu⟩ r _ _ h3 B κ _ θ 𝒯 b l x n => by
+    Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (levelOrbit M (pairedLocus l x)) ∧ dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (levelOrbit M (pairedLocus l x)) = hFinMod l x := fun g =>
+  EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (a.b.stabilizer2 g)) fun M _ ⟨⟨quadratic_limit_of_bounded_defect, al⟩, mu⟩ r _ _ h3 B κ _ θ 𝒯 b l x n => by
     obtain ⟨𝒟⟩ := mu r ⊥ fun S u => by rw [show S = 0 from u]; exact isSymm_zero
     have e : Closed2 (B.X r) (coordForm (stateAt 𝒟.θ θ)) = Closed2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) := funext fun W => propext
       ((((quadratic_limit_of_bounded_defect r _ 𝒟 h3 B κ θ 𝒯 b).2.1 ⊤).1 W).trans (and_iff_left_of_imp fun c p u z v => by
@@ -45,8 +45,8 @@ theorem level_locus_subvariety_and_dim (a : OptimalSubvarietyInputs) (heights_st
     simpa only [e1, e2, finrank_bot, add_zero] using al r _ 𝒟 h3 B κ θ 𝒯 b l x n (bottom_generated_lie_le a _)
 open MvPolynomial in
 theorem exists_finite_field_parameters_for_dim (G : MixedShimura2.GeometricAndArithmeticHypotheses) (k : MixedShimura2.Inputs2) {A κ : Type} [Fintype κ] {X : Set A} {θ : A → κ → ℂ} {𝒯} (m : ImportedModel X θ 𝒯) :
-    ∃ t : Finset ℂ, ∀ K : Subfield ℂ, IsAlgClosed K → ↑t ⊆ (K : Set ℂ) → ∀ p ∈ X, Subvariety2 X (coordForm θ) (compare_of_coordinate_dependence X θ K p) ∧
-      dim X (coordForm θ) (compare_of_coordinate_dependence X θ K p) = MixedShimura2.growthRate K (θ p) := by
+    ∃ t : Finset ℂ, ∀ K : Subfield ℂ, IsAlgClosed K → ↑t ⊆ (K : Set ℂ) → ∀ p ∈ X, Subvariety2 X (coordForm θ) (pointClosureOver X θ K p) ∧
+      dim X (coordForm θ) (pointClosureOver X θ K p) = MixedShimura2.growthRate K (θ p) := by
   classical
   choose s hs using fun c => IsNoetherian.noetherian (hSegment θ c X)
   refine ⟨Finset.univ.biUnion fun c => (s c).biUnion fun P => P.support.image fun j => P.coeff j, fun K hK ht p hp => ?_⟩
@@ -55,7 +55,7 @@ theorem exists_finite_field_parameters_for_dim (G : MixedShimura2.GeometricAndAr
   obtain ⟨p1, p2, hpThird⟩ := G.f.hScaledOrderBound κ K (embed2 θ c p)
   have ev : ∀ j (F : MvPolynomial κ ℂ), F.IsHomogeneous j → (eval (embed2 θ c p) F = 0 ↔ eval (θ p) F = 0) := fun j F h => by
     rw [MixedShimura2.normalized_coords_eq_inv_smul, MixedShimura2.toFiltration_smul2 h, mul_eq_zero, or_iff_right (pow_ne_zero _ (inv_ne_zero hc))]
-  have e : gradingPoly X θ (definingIdealOver K (embed2 θ c p)) = compare_of_coordinate_dependence X θ K p := Set.ext fun τ => and_congr_right fun _ =>
+  have e : gradingPoly X θ (definingIdealOver K (embed2 θ c p)) = pointClosureOver X θ K p := Set.ext fun τ => and_congr_right fun _ =>
     ⟨fun h => by rintro _ ⟨j, F, a, b, rfl⟩ z; exact h F (Ideal.subset_span ⟨b, (ev j F a).2 z⟩) j a, fun h Q a j b =>
       Submodule.span_induction (p := fun Q _ => eval (θ τ) Q = 0) (fun F u => h _ ⟨j, F, u.1, u.2.1, rfl⟩ ((ev j F u.1).1 u.2.2)) (map_zero _)
         (fun _ _ _ _ a b => by rw [map_add, a, b, add_zero]) (fun c _ _ a => by rw [smul_eval, a, mul_zero]) (p2 Q a j b)⟩
@@ -77,7 +77,7 @@ theorem exists_finite_field_parameters_for_dim (G : MixedShimura2.GeometricAndAr
 theorem assemble_mixed_model_consequence (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (heights_statement_holds : FormCharacterization) (routing_lower_bound : SpecialLocalParametrization) (normExponent : ProductModelAndOrbitCriterion) : GeometryFromTransportAndInverse := by
   classical
   intro hBase l1 hStep quadratic_limit_of_bounded_defect al w0 ge g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (FrobeniusData.conj2 (w0 g) (ge g))) (FrobeniusData.conj2 (normExponent g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (EventuallyOnPositiveMultiples.conj2 (w0 g) (ge g))) (EventuallyOnPositiveMultiples.conj2 (normExponent g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g))) ?_
   rintro M M0 ⟨⟨⟨quadratic_limit_of_bounded_defect, al⟩, w0, ge⟩, normExponent, a0⟩ r 𝔲 𝒟 h3 B κ _ θ 𝒯 b V hV
   obtain ⟨⟨model, m₀⟩, quadratic_limit_of_bounded_defect, -⟩ := quadratic_limit_of_bounded_defect r 𝔲 𝒟 h3 B κ θ 𝒯 b
   obtain ⟨⟨hmZero, m₁⟩, sep⟩ := normExponent r 𝔲 𝒟 h3 B κ θ 𝒯 b
@@ -120,7 +120,7 @@ theorem assemble_mixed_model_consequence (a : OptimalSubvarietyInputs) (x₀ : L
   obtain ⟨p', hpMem, hSubset2⟩ := (a.G.f.binaryTag _ _ _ _ _ m₀).1 _ K (a0 _ p (nu p hp)).1 k1_2
   have hp' := (hSubset2 hpMem).1
   have par := (sep p hp p' hp').2 hpMem
-  have hImageSub : scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) p' ⊆ compare_of_coordinate_dependence (B.X r) (stateAt (MixedShimura2.co M) θ) K p' := fun z u => hSubset2 (by
+  have hImageSub : pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) p' ⊆ pointClosureOver (B.X r) (stateAt (MixedShimura2.co M) θ) K p' := fun z u => hSubset2 (by
     have hz := (((l1 g r B).2 _ _).2 (nu p' hp')).2.1 u
     obtain ⟨s, s0, e⟩ := par
     obtain ⟨s', hsMem, e'⟩ := (sep p' hp' z hz).2 (mem_orbit_hull u)
@@ -136,7 +136,7 @@ theorem assemble_mixed_model_consequence (a : OptimalSubvarietyInputs) (x₀ : L
   have d₂ := defect_le_dim_sub3 (X := B.X r) (𝓕 := coordForm (stateAt (MixedShimura2.co M) θ)) (SpecialSet2 := uniformAuxiliaryCoordinateData M ⊥) ⟨l₀, y₀, hlZero, bottom_generated_lie_le a _, rfl⟩ (hBound.trans hSpec)
   have ul : MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 := by
     obtain ⟨⟨Ω, Φ, f1, f2, hCombined3, hConstraint, hSpec12, hRest, -⟩, -⟩ := routing_lower_bound g r B _ p' (nu p' hp')
-    obtain ⟨_, ⟨⟨γ, δ⟩, ⟨i, d⟩, rfl⟩, h⟩ := hStep g r B _ Ω Φ ((fun q : Siegel2.SubFamily (g + r) × IntGL B.D.n => modularAction q.1 q.2 '' scheme_bound_of_auxiliary_inputs l x) ''
+    obtain ⟨_, ⟨⟨γ, δ⟩, ⟨i, d⟩, rfl⟩, h⟩ := hStep g r B _ Ω Φ ((fun q : Siegel2.SubFamily (g + r) × IntGL B.D.n => modularAction q.1 q.2 '' pairedLocus l x) ''
       {q | MixedShimura2.FixesLowVectors q.1 ∧ q.2 ∈ B.D.level2 3}) f1 (f2.isConnected ⟨0, hCombined3⟩) hRest (hSpec12.le.trans (((l1 g r B).2 _ _).2 (nu p' hp')).2.1)
       ((Set.to_countable _).image _) (by
         rintro _ ⟨⟨γ, δ⟩, ⟨i, d⟩, rfl⟩

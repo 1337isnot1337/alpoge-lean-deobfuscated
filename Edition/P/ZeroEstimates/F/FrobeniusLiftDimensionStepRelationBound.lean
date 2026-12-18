@@ -69,9 +69,9 @@ theorem padicVal_mul_dim_step_le_rel_evalRow {A : ArithmeticModel} {k : ℕ} (E 
   have hBc : (formSpan2 E.toData2 (d + 1) (v ::ₘ m) (d + 1)).comap2 (shiftMatrix (p.2 : ℚ) (-(p.1 : ℚ)) d) =
       formSpan2 E.toData2 (d + 1) (v ::ₘ m) d :=
     comap_shiftMatrix_formSpan E.toData2 (α := (p.2 : ℚ)) (β := -(p.1 : ℚ)) hNegMem hcard
-  have hInfEq : ArithmeticModel.nsmul_eq_zero_of_mem_kernel (evalRow p (d + 1)) (formSpan2 E.toData2 (d + 1) (v ::ₘ m) (d + 1)) =
-      ArithmeticModel.commutant_bound_of_pow_sub (shiftMatrix p.2 (-p.1) d) (formSpan2 E.toData2 (d + 1) (v ::ₘ m) d) := by
-    simp only [ArithmeticModel.nsmul_eq_zero_of_mem_kernel, ArithmeticModel.commutant_bound_of_pow_sub]
+  have hInfEq : ArithmeticModel.infKer (evalRow p (d + 1)) (formSpan2 E.toData2 (d + 1) (v ::ₘ m) (d + 1)) =
+      ArithmeticModel.mapIntMatrix (shiftMatrix p.2 (-p.1) d) (formSpan2 E.toData2 (d + 1) (v ::ₘ m) d) := by
+    simp only [ArithmeticModel.infKer, ArithmeticModel.mapIntMatrix]
     rw [IntegralEvaluation.cast_evalRow_rat, comap_evalRow_bot_eq_map_shiftMatrix hoff.1 d, IntegralEvaluation.cast_shiftMatrix_rat, Int.cast_neg, ← hBc,
       SubmoduleModel.Sub.map_comap_eq2, inf_comm]
     rfl

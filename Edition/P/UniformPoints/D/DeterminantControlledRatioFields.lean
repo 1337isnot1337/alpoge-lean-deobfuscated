@@ -18,7 +18,7 @@ end
 def ForAllDualBasisDerivations (p : ∀ (n : ℕ) (k K : Type) [Field k] [Field K] [Algebra k K], (Fin n → Derivation k K K) → Prop) : Prop :=
   ∀ (n : ℕ) (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (z : Fin n → K) (D : Fin n → Derivation k K K),
     (⊤ : IntermediateField k K).FG → UniformBounds2.FinitenessOverClosure k K → IsTranscendenceBasis k z → (Matrix.of fun i j => D i (z j)) = 1 → p n k K D
-def AdmissiblePathPair : Prop := ForAllDualBasisDerivations fun n _ K _ _ _ D => ∀ (μ : ValuationSubring K → ℕ) (T : Finset K), (∀ O, (∀ t ∈ T, t ∈ O) → μ O = 1) →
+def ControlledRatioFieldGeneration : Prop := ForAllDualBasisDerivations fun n _ K _ _ _ D => ∀ (μ : ValuationSubring K → ℕ) (T : Finset K), (∀ O, (∀ t ∈ T, t ∈ O) → μ O = 1) →
   (∃ l, Algebra.IsAlgebraic (controlledRatioField D μ l) K) → ∀ m ≥ 2 ^ 2 ^ (n + 12), controlledRatioField D μ m = ⊤
 def generalTypeRatiosGenerate : Prop := ForAllDualBasisDerivations fun n k K _ _ _ D => GeneralType2 k K → ∀ m ≥ 2 ^ 2 ^ (n + 12), adjoin k {a | ∃ g g', Regular2 D m g ∧ Regular2 D m g' ∧ a = g / g'} = ⊤
 def automorphismCountBound : Prop := ForAllDualBasisDerivations fun n k K _ _ _ D => IsAlgClosed k → GeneralType2 k K → ∀ v : ℝ,

@@ -15,14 +15,14 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open FiniteGrowthAlgebra (G T)
 open FiniteGrowthAlgebra.ChevalleyLocal (G_map)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {A : Type} [CommRing A] {L L' L'' M : ℕ} {a : LevelStructure2 e L} {b : LevelStructure2 e L'}
-  {c : LevelStructure2 e L''} {α β θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : hFLe3 e} {ξ : a.R →+* e.w.V}
+  {c : LevelStructure2 e L''} {α β θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {ξ : a.R →+* e.w.V}
 theorem levelled_statement_of_saturation_aut (k : LevelledUniform (degree18 := (PureShimuraBounds2.Y.affineLineGrading 4)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) KeyAssumptions) (aut : FiniteGrowthAlgebra.automorphismDecompStatement) : LevelledUniform (degree18 := (PureShimuraBounds2.Y.affineLineGrading 5)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) FactorialHypotheses := PureShimura2.LatticeModel.X.LevelledUniform.up ( (k.conj2 (lift_from_index_family (degreeBound24 := PureShimuraBounds2.Y.affineLineGrading 3) (kernelBounds := .top) (Q := fun H c _ => isDefinedAtLevel H c) fun _ _ _ σ =>
   (exists_level_two_constant aut σ).imp_of_const fun _ h => ⟨h.1, fun _ => h.2⟩)).mono fun _ ⟨κ, c, l, u⟩ => ⟨κ, c, factorial_isUnit_of_lt_prime fact_prime l (GaloisTorusUnits.base_scale_input κ.hasFrobenius), u⟩)
 namespace FactorialHypotheses
@@ -78,10 +78,10 @@ theorem levelled_statement_with_regularity (k : LevelledUniform (degree18 := (Pu
   have hEpsilonAux := supported_of_mem_group κ.levelProduct hε
   have γ := κ.hRelation3 κ.hasFrobenius
   have sq := γ.mul_index_eq_index_mul_shift (p := p) (isWeightTriangular_map hEpsilonCondition e.frobeniusOnValuationRing)
-  have c₁ : Intertwining2 e.frobeniusOnValuationRing (hCofWeight p e.H e.μ _ * g₀) (hCofWeight p e.H e.μ _ * (mul_mem_zeroBlock_of_symm p e.H e.μ (ε.map e.frobeniusOnValuationRing) * g₀ * ε⁻¹)) ε := by
+  have c₁ : Intertwining2 e.frobeniusOnValuationRing (hCofWeight p e.H e.μ _ * g₀) (hCofWeight p e.H e.μ _ * (scaleByWeightDiffPower p e.H e.μ (ε.map e.frobeniusOnValuationRing) * g₀ * ε⁻¹)) ε := by
     rw [Intertwining2, mul_assoc, nonsing_inv_mul_cancel_right _ _ (bounded_det2 hEpsilonAux), ← mul_assoc, ← sq, mul_assoc]
   have hTripleProductBounded := bounded_mul4 (bounded_mul4 (γ.automorphism_of_shift_conj κ.hasFrobenius.1 (map_ringHom2 hEpsilonAux _) sq) a₀) (nonsing_inv hEpsilonAux)
-  generalize mul_mem_zeroBlock_of_symm p e.H e.μ _ * g₀ * ε⁻¹ = u at c₁ hTripleProductBounded
+  generalize scaleByWeightDiffPower p e.H e.μ _ * g₀ * ε⁻¹ = u at c₁ hTripleProductBounded
   have e₈ : diagonal (e.frobeniusOnValuationRing ∘ l) * u = u * diagonal l := pScaling_mul_left_cancel (H := e.H) (μ := e.μ) κ.hasFrobenius.1 (hEpsilonAux.1.1.mul_right_cancel (by
     have := trans9 cm c₁
     rw [e₇, Intertwining2, Matrix.map_mul, mul_assoc _ _ (_ * g₀), ← c₁, diagonal_map (map_zero _)] at this
@@ -94,4 +94,4 @@ theorem levelled_statement_with_regularity (k : LevelledUniform (degree18 := (Pu
   have h₁ := e.hH.2.2 i
   rw [s₂, ← e.hH.2.2, this] at h₁
   rw [sub_dotProduct]; omega)
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

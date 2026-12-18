@@ -10,11 +10,11 @@ namespace ArithmeticCore.SearchHeights2
 
 open NumberField Module Height V.SchemeSetting2
 
-def commonZerosAtParameter {R : Type} [CommRing R] (θ : R) (N : ℕ) (G : List SearchProcedure2) : Set (Fin N → R) :=
+def commonZerosAtParameter {R : Type} [CommRing R] (θ : R) (N : ℕ) (G : List SignedPolynomialCode) : Set (Fin N → R) :=
   {y | ∀ c ∈ G, c.val ((θ :: List.ofFn y).getD · 0) = 0}
 
-def PartialHeightSearchUnderHyperbolicity : Prop := ∃ f : (ℕ × SearchProcedure2 × List SearchProcedure2 × List SearchProcedure2) × ℕ →. ℕ, Partrec f ∧
-  ∀ (N : ℕ) (w : SearchProcedure2) (G H : List SearchProcedure2) (θ : ℂ), Irreducible (w.val fun _ => (Polynomial.X : Polynomial ℚ)) →
+def PartialHeightSearchUnderHyperbolicity : Prop := ∃ f : (ℕ × SignedPolynomialCode × List SignedPolynomialCode × List SignedPolynomialCode) × ℕ →. ℕ, Partrec f ∧
+  ∀ (N : ℕ) (w : SignedPolynomialCode) (G H : List SignedPolynomialCode) (θ : ℂ), Irreducible (w.val fun _ => (Polynomial.X : Polynomial ℚ)) →
     w.val (fun _ => θ) = 0 → (∀ c : ℂ, ∀ y ∈ commonZerosAtParameter θ N G, c • y ∈ commonZerosAtParameter θ N G) →
     (∀ c : ℂ, ∀ y ∈ commonZerosAtParameter θ N H, c • y ∈ commonZerosAtParameter θ N H) →
     Hyperbolic2.importedHyperbolicModulo (commonZerosAtParameter θ N G \ {0}) (commonZerosAtParameter θ N H) → ∀ d, ∃ C ∈ f ((N, w, G, H), d),

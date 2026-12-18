@@ -17,8 +17,8 @@ open AuxiliaryTheory.AuxiliaryBounds
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.SignedDigits
-open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.SignedDigits
+open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.GrowthScaleModels
 open MetricCone PrimeCoordinates Function
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ}
@@ -147,4 +147,4 @@ theorem comb_shear_swap {s t : ZMod p} (hst : s ≠ t)
     absurd ((Equiv.swap α γ).surjective q.1) hq
   rw [comb_shear_eq_doubleShear hE hNonzero 𝒥 hst.symm h, hsub]; simp only [Equiv.coe_toEmbedding]; rw [doubleShear_comp_swap hNonzero s t]
 
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.SignedDigits
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.SignedDigits

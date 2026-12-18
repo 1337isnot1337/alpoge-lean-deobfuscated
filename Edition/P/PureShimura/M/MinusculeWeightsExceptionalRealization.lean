@@ -66,7 +66,7 @@ theorem exponent_vector_of_e6_e7_data {n d : ℕ} {M : Matrix (Fin n) (Fin n) �
       obtain ⟨k, -, q⟩ := b l a
       exact hxBound3 l x ▸ q ▸ m k
     · exact (z (by rw [← hDecodeEncode x, q, ← List.ofFn_const, ofList_ofFn]; rfl)).elim
-    rw [left_independent_input_proof, S fun u => indicator2 (u ⬝ᵥ x = 1), ← q, ← sum_map_boolIndicator_eq_countP]
+    rw [indicatorSum, S fun u => indicator2 (u ⬝ᵥ x = 1), ← q, ← sum_map_boolIndicator_eq_countP]
     simp only [hxBound3, zero_dotProduct]
     rw [show indicator2 ((0 : ℤ) = 1) = 0 from if_neg zero_ne_one, mul_zero, zero_add]
   have := S fun _ => 1

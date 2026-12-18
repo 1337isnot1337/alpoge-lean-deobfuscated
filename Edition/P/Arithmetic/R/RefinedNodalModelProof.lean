@@ -49,11 +49,11 @@ theorem refined_nodal_model_exists : RefinedNodalModelStep := by
   refine ⟨S', ⟨V.v, V.red, V.z⟩, ⟨hV.ext, hV.inj, hV.mulLe, hV.addLe, hV.chartRegular, hV.regularMem, hV.evaluate3,
     hV.frame⟩, ⟨hT.full, fun β hβ => glue β ((nodes β).1 hβ), ?_⟩, rfl, fun β hβ => (more β ((nodes β).1 hβ)).2⟩
   change 2 * (genus2 Ω F + S.n) ≤ 2 * ∑ i, genus2 L (S.K i) + fin.toFinset.card + 2
-  have h1 : ∑ β ∈ R, ((V.o097893 Ω f β : ℤ) - 1) ≤ (R.filter fun β => o β ≠ β).card := by
+  have h1 : ∑ β ∈ R, ((V.identifiedPlaceCount Ω f β : ℤ) - 1) ≤ (R.filter fun β => o β ≠ β).card := by
     rw [Finset.card_filter]
     push_cast
     refine Finset.sum_le_sum fun β _ => ?_
-    have : V.o097893 Ω f β ≤ ({β, o β} : Finset S.ComponentPlace).card := by
+    have : V.identifiedPlaceCount Ω f β ≤ ({β, o β} : Finset S.ComponentPlace).card := by
       rw [← Set.ncard_coe_finset]
       refine Set.ncard_le_ncard (fun γ hγ => ?_) (Finset.finite_toSet _)
       by_cases h : γ = β

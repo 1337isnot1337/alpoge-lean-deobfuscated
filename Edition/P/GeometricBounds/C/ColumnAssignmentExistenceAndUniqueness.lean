@@ -56,7 +56,7 @@ theorem column_assignment_exists_holds : NearbyMarkedColumnStep := by
     rw [mem_preimage, hBetaLtSub i]; exact hβ _ (htm i)
   refine ⟨Prod.fst ⁻¹' O₁ ∩ O₂, inter_mem (continuous_fst.continuousAt.preimage_mem_nhds hOpenCond)
     (hOpenTwo.mem_nhds huMem), fun u hu => ?_⟩
-  obtain ⟨coloring, ⟨-, hColorSpec⟩, hc₀⟩ := hOpenSpec u.saturated_of_lift_base hu.1
+  obtain ⟨coloring, ⟨-, hColorSpec⟩, hc₀⟩ := hOpenSpec u.toRootMonodromyGood hu.1
   have hReMemIoo : ∀ i, (Q.R'.y (Q.all u) (Q.m u i)).re ∈ Ioo (a (tm i)) (a (tm i + 1)) := fun i => by
     rw [(Q.point u i).1]; exact mem_iInter.1 hu.2 i
   refine ⟨exists_column_assignment_of_monotone_re ha _ (sorted_points_re_monotone _ _) fun p => ?_, fun col ⟨hmono, hcol⟩ => ?_⟩
@@ -66,7 +66,7 @@ theorem column_assignment_exists_holds : NearbyMarkedColumnStep := by
       rw [Q.branch]; exact (hColorSpec i).2
     · obtain ⟨i, rfl⟩ := (Q.cover u p).1 hp
       exact ⟨tm i, htm i, hReMemIoo i⟩
-  have hj : IsMonotoneRootStripAssignment Q.R u.saturated_of_lift_base L a (col ∘ Q.j u) :=
+  have hj : IsMonotoneRootStripAssignment Q.R u.toRootMonodromyGood L a (col ∘ Q.j u) :=
     ⟨hmono.comp (Q.j u).monotone, fun i => ⟨(hcol _).1, by
       have := (hcol (Q.j u i)).2; rwa [Q.branch] at this⟩⟩
   have heq : col ∘ Q.j u = coloring := column_assignment_unique2 ha (fun i => hj.2 i |>.2) fun i => (hColorSpec i).2

@@ -13,7 +13,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {A : ArithmeticModel} {q l₁ l₂ ρ : ℕ} {l : ℝ≥0}
@@ -86,4 +86,4 @@ theorem reduced_triple_box_dist_le (P : Nat.Primes) {y f f' : Fin 3 → A.M.F} {
   simp only [Fin.sum_univ_three] at s₁ s₂ ⊢
   linarith [hDistAddLe 0, hDistAddLe 1, hDistAddLe 2, red (rationalTripleFiltration A f) u]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

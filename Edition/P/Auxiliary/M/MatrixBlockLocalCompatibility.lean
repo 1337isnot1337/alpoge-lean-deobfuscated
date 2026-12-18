@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs coordinate embeddings and local kernels for matrix blocks to prove that
-componentwise compatibility comparisons extend to the entire block.
+Proves local compatibility for slices and reindexings of matrix blocks. Lifting factored
+kernels under direction inclusion turns componentwise reachability into block reachability.
 -/
 
 module
@@ -11,16 +11,16 @@ public import P.Auxiliary.L.LocalCompatibilityTransformations
 
 open Finset
 noncomputable section
-namespace AuxiliaryTheory.PlanarValuation.Compatibility
+namespace AuxiliaryTheory.PlanarValuation.WeightedTensorFamily
 variable {A ι P : Type} [Fintype ι] [Fintype P]
 
 open Classical in
-def copyIndex (a : ι → Compatibility A) (i : ι) (y : ∀ l, (a i).X l) : ∀ o, (matrixBlock a).X o :=
+def copyIndex (a : ι → WeightedTensorFamily A) (i : ι) (y : ∀ l, (a i).X l) : ∀ o, (matrixBlock a).X o :=
   Option.rec i fun p => Function.update (fun j (l : (a j).L) => (none : Option ((a j).X l))) i (fun l => some (y l))
     p.1 p.2
 
 section emb
-variable {a : ι → Compatibility A} {i j : ι} (y : ∀ l, (a i).X l)
+variable {a : ι → WeightedTensorFamily A} {i j : ι} (y : ∀ l, (a i).X l)
 
 open Classical in
 theorem copy_index_same (l) : copyIndex a i y (some ⟨i, l⟩) = some (y l) :=
@@ -49,7 +49,7 @@ theorem eq_copy_index_iff {z : ∀ o, (matrixBlock a).X o} : z = copyIndex a i y
 theorem copy_index_injective : Function.Injective (copyIndex a i) := fun y y' h => funext fun l =>
   Option.some.inj ((copy_index_same y l).symm.trans ((congrFun h (some ⟨i, l⟩)).trans (copy_index_same y' l)))
 
-theorem upper_stack_copy_index : (matrixBlock a).UpperStack (copyIndex a i y) = (a i).UpperStack y := by
+theorem totalWeight_copyIndex : (matrixBlock a).totalWeight (copyIndex a i y) = (a i).totalWeight y := by
   classical
   have h₁ : ∑ p : Σ j, (a j).L, (matrixBlock a).wt (some p) (copyIndex a i y (some p)) = ∑ l, (a i).wt l (y l) := by
     rw [Fintype.sum_sigma, Fintype.sum_eq_single i fun j h => sum_eq_zero fun l _ => by rw [copy_index_ne y h l]; rfl]
@@ -59,7 +59,7 @@ theorem upper_stack_copy_index : (matrixBlock a).UpperStack (copyIndex a i y) = 
   exact add_comm _ _
 end emb
 
-theorem matrix_block_tensor_expansion (a : ι → Compatibility A) (ω : ι × A) (z) :
+theorem matrix_block_tensor_expansion (a : ι → WeightedTensorFamily A) (ω : ι × A) (z) :
     (matrixBlock a).T ω z = ∑ y, ratIndicator (z = copyIndex a ω.1 y) * (a ω.1).T ω.2 y := by
   refine (ite_eq_rat_indicator_mul _).trans ((congrArg _ ((ite_eq_rat_indicator_mul _).trans
     (congrArg _ (sum_congr rfl fun _ _ => ite_eq_rat_indicator_mul _)))).trans ?_)
@@ -68,26 +68,26 @@ theorem matrix_block_tensor_expansion (a : ι → Compatibility A) (ω : ι × A
   simp only [eq_copy_index_iff, rat_indicator_and, mul_assoc]
   rfl
 
-theorem matrix_block_tensor_copy_index (a : ι → Compatibility A) (i : ι) (ω : A) (y) : (matrixBlock a).T (i,
+theorem matrix_block_tensor_copy_index (a : ι → WeightedTensorFamily A) (i : ι) (ω : A) (y) : (matrixBlock a).T (i,
     ω) (copyIndex a i y) = (a i).T ω y := by
   simp only [matrix_block_tensor_expansion, copy_index_injective.eq_iff, sum_indicator_eq_mul_rev]
 
-theorem exists_copy_index_of_tensor_ne_zero {a : ι → Compatibility A} {ω : ι × A} {z} (h : (matrixBlock a).T ω z ≠ 0) :
+theorem exists_copy_index_of_tensor_ne_zero {a : ι → WeightedTensorFamily A} {ω : ι × A} {z} (h : (matrixBlock a).T ω z ≠ 0) :
     ∃ y, z = copyIndex a ω.1 y := by
   obtain ⟨y, -, hy⟩ := exists_ne_zero_of_sum_ne_zero (matrix_block_tensor_expansion a ω z ▸ h)
   exact ⟨y, rat_indicator_ne_zero_iff.1 (left_ne_zero_of_mul hy)⟩
 
-theorem matrix_block_tensor_zero_of_tag_ne {a : ι → Compatibility A} {ω : ι × A} {z : ∀ o, (matrixBlock a).X o}
+theorem matrix_block_tensor_zero_of_tag_ne {a : ι → WeightedTensorFamily A} {ω : ι × A} {z : ∀ o, (matrixBlock a).X o}
     (h : z none ≠ ω.1) : (matrixBlock a).T ω z = 0 :=
   not_not.1 fun h' => let ⟨_, hy⟩ := exists_copy_index_of_tensor_ne_zero h'; h (hy ▸ rfl)
 
-theorem matrix_block_sum_eq_selected_sum [Fintype A] (a : ι → Compatibility A) (f : ι × A → ℚ) (z : ∀ o, (matrixBlock a).X o) :
+theorem matrix_block_sum_eq_selected_sum [Fintype A] (a : ι → WeightedTensorFamily A) (f : ι × A → ℚ) (z : ∀ o, (matrixBlock a).X o) :
     ∑ α, f α * (matrixBlock a).T α z = ∑ ω, f (z none, ω) * (matrixBlock a).T (z none, ω) z := by
   rw [Fintype.sum_prod_type]
   refine Fintype.sum_eq_single (α := ι) (z none) fun i hi => sum_eq_zero fun ω _ => ?_
   rw [matrix_block_tensor_zero_of_tag_ne hi.symm, mul_zero]
 
-theorem copy_index_indicator_mem (a : ι → Compatibility A) (i : ι) :
+theorem copy_index_indicator_mem (a : ι → WeightedTensorFamily A) (i : ι) :
     (fun z y => ratIndicator (z = copyIndex a i y)) ∈ localKernelMonoid (matrixBlock a).X (a i).X (matrixBlock a).d (a i).d := by
   refine indicator_mem_of_local_forall (matrixBlock a).d (fun o z y => z o = copyIndex a i y o) (fun o _ _ y y' h h' =>
       ?_) fun _ _ => funext_iff
@@ -100,20 +100,20 @@ theorem copy_index_indicator_mem (a : ι → Compatibility A) (i : ι) :
       · rw [copy_index_ne y hj, copy_index_ne y' hj]
   simp only [e, h o rfl]
 
-theorem matrix_block_comap_loc_component (a : ι → Compatibility A) (i : ι) : ((matrixBlock a).comap2 (Prod.mk i)).Loc (a i) :=
+theorem matrix_block_comap_loc_component (a : ι → WeightedTensorFamily A) (i : ι) : ((matrixBlock a).comap2 (Prod.mk i)).Loc (a i) :=
   ⟨_, copy_index_indicator_mem a i, fun ω z => matrix_block_tensor_expansion a (i, ω) z, fun _ _ y _ h =>
-      (rat_indicator_ne_zero_iff.1 h).symm ▸ (upper_stack_copy_index y).le⟩
+      (rat_indicator_ne_zero_iff.1 h).symm ▸ (totalWeight_copyIndex y).le⟩
 
-theorem component_loc_matrix_block_comap (a : ι → Compatibility A) (i : ι) : (a i).Loc ((matrixBlock a).comap2 (Prod.mk i)) := by
+theorem component_loc_matrix_block_comap (a : ι → WeightedTensorFamily A) (i : ι) : (a i).Loc ((matrixBlock a).comap2 (Prod.mk i)) := by
   refine Loc.of_finite_expansion (fun _ => copyIndex a i) (a i).T (fun ω z => matrix_block_tensor_expansion a (i,
       ω) z) (local_kernel_swap (copy_index_indicator_mem a i))
     (fun ω y => ?_) fun ω y y' _ h => ?_
   · simp only [copy_index_injective.eq_iff, sum_indicator_eq_mul2]
   · obtain rfl : y' = y := copy_index_injective (rat_indicator_ne_zero_iff.1 h)
-    exact (upper_stack_copy_index y').ge
+    exact (totalWeight_copyIndex y').ge
 
-theorem Loc.of_matrix_block_relations {a : ι → Compatibility A} {e : Compatibility (ι × A)} (n : ∀ i, (∀ l, (a i).X l) → ∀ l, e.X l)
-    (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (a ω.1).T ω.2 y) (hw : ∀ i y, e.UpperStack (n i y) ≤ (a i).UpperStack y)
+theorem Loc.of_matrix_block_relations {a : ι → WeightedTensorFamily A} {e : WeightedTensorFamily (ι × A)} (n : ∀ i, (∀ l, (a i).X l) → ∀ l, e.X l)
+    (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (a ω.1).T ω.2 y) (hw : ∀ i y, e.totalWeight (n i y) ≤ (a i).totalWeight y)
     {J : Type} [Finite J] (z : J → EuclideanPlane) (R : J → (∀ l, e.X l) → (∀ o, (matrixBlock a).X o) → Prop)
     (hR : ∀ j, DependsOnLabel e.d (matrixBlock a).d (z j) (R j)) (h : ∀ i y x, (∀ j, R j x (copyIndex a i y)) ↔ x = n i y) :
     e.Loc (matrixBlock a) := by
@@ -121,12 +121,12 @@ theorem Loc.of_matrix_block_relations {a : ι → Compatibility A} {e : Compatib
       (indicator_mem_of_local_forall z R hR fun _ _ => Iff.rfl)
     (fun ω x => by simp only [hT, h]) fun ω x y _ hx => ?_
   obtain rfl := (h _ _ _).1 (rat_indicator_ne_zero_iff.1 hx)
-  exact (hw _ y).trans (upper_stack_copy_index y).ge
+  exact (hw _ y).trans (totalWeight_copyIndex y).ge
 
-theorem matrix_block_comap_loc_reindexed (a : ι → Compatibility A) (g : P → ι) : ((matrixBlock a).comap2
+theorem matrix_block_comap_loc_reindexed (a : ι → WeightedTensorFamily A) (g : P → ι) : ((matrixBlock a).comap2
     (Prod.map g id)).Loc (matrixBlock fun p => a (g p)) := by
   refine Loc.of_matrix_block_relations (fun p => copyIndex a (g p)) (fun ω => matrix_block_tensor_expansion a _)
-      (fun _ y => (upper_stack_copy_index y).le)
+      (fun _ y => (totalWeight_copyIndex y).le)
     (J := Option ((Σ p, (a (g p)).L) ⊕ Σ i, (a i).L))
     (fun o => o.elim 0 (Sum.elim (fun q => (a (g q.1)).d q.2) fun q => (a q.1).d q.2))
     (fun o z z' => o.elim (z none = g (z' none)) (Sum.elim
@@ -141,8 +141,8 @@ theorem matrix_block_comap_loc_reindexed (a : ι → Compatibility A) (g : P →
       subst e
       rw [h' (some q') rfl]
   · refine (h (some (.inr ⟨j, l⟩))).resolve_right ?_
-    rintro ⟨⟨p', l'⟩, e, hNotMem⟩
-    refine hNotMem (copy_index_ne (a := fun p => a (g p)) y (fun hp => hj ?_) l')
+    rintro ⟨⟨p', l'⟩, e, hNeNone⟩
+    refine hNeNone (copy_index_ne (a := fun p => a (g p)) y (fun hp => hj ?_) l')
     exact (congrArg Sigma.fst e).symm.trans (congrArg g hp)
   · have e := copy_index_same (a := fun p => a (g p)) y l
     exact ((h (some (.inl ⟨p, l⟩))).resolve_left fun e' => by cases e.symm.trans e').trans e
@@ -161,23 +161,23 @@ open Classical in
 private def choosePairValue {Y Y' : Type} (B : Y → Y' → ℚ) (Q : Y × Y' → Prop) : ℚ :=
   if h : ∃ p, Q p then B h.choose.1 h.choose.2 else 0
 
-private def blockActiveAt (a : ι → Compatibility A) (i : ι) (z : EuclideanPlane) (x : ∀ o, (matrixBlock a).X o) : Prop :=
+private def blockActiveAt (a : ι → WeightedTensorFamily A) (i : ι) (z : EuclideanPlane) (x : ∀ o, (matrixBlock a).X o) : Prop :=
   (z = 0 → x none = i) ∧ ∀ l, (a i).d l = z → x (some ⟨i, l⟩) ≠ none
 
-private def blockMatchesAt (a : ι → Compatibility A) (i : ι) (z : EuclideanPlane) (x : ∀ o, (matrixBlock a).X o) (y : ∀ l,
+private def blockMatchesAt (a : ι → WeightedTensorFamily A) (i : ι) (z : EuclideanPlane) (x : ∀ o, (matrixBlock a).X o) (y : ∀ l,
     (a i).X l) : Prop :=
   ∀ l, (a i).d l = z → x (some ⟨i, l⟩) = some (y l)
 
-private def blockEmptyAt (a : ι → Compatibility A) (i : ι) (z : EuclideanPlane) (x : ∀ o, (matrixBlock a).X o) : Prop :=
+private def blockEmptyAt (a : ι → WeightedTensorFamily A) (i : ι) (z : EuclideanPlane) (x : ∀ o, (matrixBlock a).X o) : Prop :=
   ∀ l, (a i).d l = z → x (some ⟨i, l⟩) = none
 
-private def liftBlockKernel (a a' : ι → Compatibility A) (i : ι) (B : (∀ l, (a i).X l) → (∀ l, (a' i).X l) → ℚ) (z : EuclideanPlane)
+private def liftBlockKernel (a a' : ι → WeightedTensorFamily A) (i : ι) (B : (∀ l, (a i).X l) → (∀ l, (a' i).X l) → ℚ) (z : EuclideanPlane)
     (x : ∀ o, (matrixBlock a).X o) (x' : ∀ o, (matrixBlock a').X o) : ℚ :=
   ratIndicator (blockActiveAt a' i z x') * choosePairValue B (fun p => blockMatchesAt a i z x p.1 ∧ blockMatchesAt a' i z x' p.2) +
     ratIndicator (¬blockActiveAt a' i z x') * ratIndicator (blockEmptyAt a i z x)
 
 section factor
-variable {a a' : ι → Compatibility A} {i : ι} {B : (∀ l, (a i).X l) → (∀ l, (a' i).X l) → ℚ} {z : EuclideanPlane}
+variable {a a' : ι → WeightedTensorFamily A} {i : ι} {B : (∀ l, (a i).X l) → (∀ l, (a' i).X l) → ℚ} {z : EuclideanPlane}
 
 private theorem block_predicates_congr {x₁ x₂ : ∀ o, (matrixBlock a).X o} (h : ∀ o, (matrixBlock a).d o = z → x₁ o = x₂ o) :
     blockActiveAt a i z x₁ = blockActiveAt a i z x₂ ∧ blockMatchesAt a i z x₁ = blockMatchesAt a i z x₂ ∧
@@ -219,31 +219,31 @@ private theorem exists_some_of_lift_kernel_ne_zero {x} {y'} (h : liftBlockKernel
   exact h ((lift_block_kernel_same_copy x y').trans (dite_eq_right fun ⟨p, hp, _⟩ => hc ⟨_, hp l hl⟩))
 end factor
 
-theorem matrix_block_directions_included {a a' : ι → Compatibility A} (h : ∀ i, (a i).DirectionsIncluded (a' i)) :
+theorem matrix_block_directions_included {a a' : ι → WeightedTensorFamily A} (h : ∀ i, (a i).DirectionsIncluded (a' i)) :
     (matrixBlock a).DirectionsIncluded (matrixBlock a') := by
   rintro (_ | ⟨i, l⟩)
   · exact Or.inl rfl
   · exact (h i l).imp_right fun ⟨l', hl⟩ => ⟨some ⟨i, l'⟩, hl⟩
 
-theorem matrix_block_loc {a a' : ι → Compatibility A} (ho : ∀ i, (a i).DirectionsIncluded (a' i)) (h : ∀ i, (a i).Loc (a' i)) :
+theorem matrix_block_loc {a a' : ι → WeightedTensorFamily A} (ho : ∀ i, (a i).DirectionsIncluded (a' i)) (h : ∀ i, (a i).Loc (a' i)) :
     (matrixBlock a).Loc (matrixBlock a') := by
   classical
   choose K hK hT hw using h
   let Z : ι → Finset EuclideanPlane := fun i => insert 0 (univ.image (a' i).d)
   have hMemZIff (i z) : z ∈ Z i ↔ z = 0 ∨ ∃ l, (a' i).d l = z := by simp [Z]
-  choose B hB hPreliminary using fun i => exists_label_factorization (hK i) (Z i) ((hMemZIff i 0).2 (Or.inl rfl))
+  choose B hB hFactor using fun i => exists_label_factorization (hK i) (Z i) ((hMemZIff i 0).2 (Or.inl rfl))
       (fun l => (hMemZIff i _).2 (ho i l))
     fun l => (hMemZIff i _).2 (Or.inr ⟨l, rfl⟩)
   let L : (∀ o, (matrixBlock a).X o) → (∀ o, (matrixBlock a').X o) → ℚ := fun x x' =>
     ratIndicator ((x none : ι) = x' none) * ∏ i, ∏ z ∈ Z i, liftBlockKernel a a' i (B i z) z x x'
   have hL : L ∈ localKernelMonoid (matrixBlock a).X (matrixBlock a').X (matrixBlock a).d (matrixBlock a').d :=
-    mul_mem_local_kernel_monoid (DependsOnLabel.mem_hom_iff_intertwines (z := 0) fun _ _ _ _ h h' => by rw [h none rfl, h' none rfl])
+    mul_mem_local_kernel_monoid (DependsOnLabel.mem_localKernelMonoid (z := 0) fun _ _ _ _ h h' => by rw [h none rfl, h' none rfl])
       (prod_mem_local_kernel_monoid _ fun i _ => prod_mem_local_kernel_monoid _ fun z _ =>
-          lift_block_kernel_local.mem_hom_iff_intertwines)
+          lift_block_kernel_local.mem_localKernelMonoid)
   have hLCopyIndexEqK (i y y') : L (copyIndex a i y) (copyIndex a' i y') = K i y y' := by
     refine (congrArg₂ (· * ·) (rat_indicator_of_true rfl) (Fintype.prod_eq_single i fun j hj => prod_eq_one fun z hz => ?_)).trans ?_
     · exact (lift_block_kernel_other_copy hj ((hMemZIff j z).1 hz) _ _).trans (rat_indicator_of_true fun l _ => copy_index_ne y hj l)
-    · rw [one_mul, hPreliminary]
+    · rw [one_mul, hFactor]
       exact prod_congr rfl fun z _ => lift_block_kernel_copy_copy (hB i z) y y'
   have hsupp (i x y') (h : L x (copyIndex a' i y') ≠ 0) : ∃ y, x = copyIndex a i y := by
     have hf (j l) := prod_ne_zero_iff.1 (prod_ne_zero_iff.1 (right_ne_zero_of_mul h) j (mem_univ j)) _
@@ -261,14 +261,14 @@ theorem matrix_block_loc {a a' : ι → Compatibility A} (ho : ∀ i, (a i).Dire
     · rw [not_not.1 (mt exists_copy_index_of_tensor_ne_zero hx)]
       exact (sum_eq_zero fun y' _ => by rw [not_not.1 (mt (hsupp _ x y') hx), zero_mul]).symm
   · obtain ⟨y, rfl⟩ := hsupp _ _ _ h'
-    rw [upper_stack_copy_index, upper_stack_copy_index]
+    rw [totalWeight_copyIndex, totalWeight_copyIndex]
     exact hw _ _ y y' h (hLCopyIndexEqK _ y y' ▸ h')
 
-theorem matrix_block_mono2 {a a' : ι → Compatibility A} (h : ∀ i, (a i).Reaches (a' i)) : (matrixBlock a).Reaches (matrixBlock a') :=
+theorem matrix_block_mono2 {a a' : ι → WeightedTensorFamily A} (h : ∀ i, (a i).Reaches (a' i)) : (matrixBlock a).Reaches (matrixBlock a') :=
   Relation.ReflTransGen.lift matrixBlock (fun _ _ h => forward_step_iff_directions_and_loc.2
       ⟨matrix_block_directions_included fun i => (forward_step_iff_directions_and_loc.1 (h i)).1,
     matrix_block_loc (fun i => (forward_step_iff_directions_and_loc.1 (h i)).1) fun i =>
         (forward_step_iff_directions_and_loc.1 (h i)).2⟩) _ _
     (refl_trans_gen_pi_of_finite (r := fun _ => ForwardStep) (fun _ => ForwardStep.refl2) h)
 
-end AuxiliaryTheory.PlanarValuation.Compatibility
+end AuxiliaryTheory.PlanarValuation.WeightedTensorFamily

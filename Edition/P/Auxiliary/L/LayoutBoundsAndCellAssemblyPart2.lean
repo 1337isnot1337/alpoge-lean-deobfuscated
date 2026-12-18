@@ -96,7 +96,7 @@ theorem construction_within_bounds {φ} (hφ : ∀ v, |(φ v).2| ≤ (P.D : ℤ)
 
 theorem construction_index_capacity_bound (φ) : card (P.combinedValue k choiceData φ).Index7 * 2 ^ (P.combinedValue k choiceData φ).a ≤ 2 ^ P.branchSize := by
   have hr : card (P.combinedValue k choiceData φ).Index7 = P.r k choiceData := by
-    show card (Fin ((P.H + 1) * (P.p k choiceData).f670928) ⊕ Fin (P.totalDepth k + 1)) = _
+    show card (Fin ((P.H + 1) * (P.p k choiceData).span) ⊕ Fin (P.totalDepth k + 1)) = _
     simp only [Fintype.card_sum, Fintype.card_fin, ParameterSet.r]; omega
   rw [hr]
   show P.r k choiceData * 2 ^ ((8 * P.n + 8) + (P.d + 1)) ≤ 2 ^ P.branchSize

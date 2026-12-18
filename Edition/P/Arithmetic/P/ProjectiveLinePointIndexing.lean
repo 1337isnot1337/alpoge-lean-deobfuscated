@@ -30,9 +30,9 @@ theorem exists_rational_places_of_generator : ParameterWitnessOfInputs := by
     simp only [principal_divisor_apply2 hC.finiteSupport2 hfNe] at h
     obtain ⟨P, hP, h1⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h.trans_ne one_ne_zero)
     rw [← Finset.add_sum_erase _ _ hP] at h
-    have h2 := Finset.sum_nonneg (s := (isBetweenAt_of_affine L f).support.erase P) fun Q _ => le_max_left 0 (-Q.order3 f)
+    have h2 := Finset.sum_nonneg (s := (principalDivisor L f).support.erase P) fun Q _ => le_max_left 0 (-Q.order3 f)
     refine ⟨P, by omega, fun Q hQ => not_lt.mp fun h3 => ?_⟩
-    have h4 := Finset.single_le_sum (s := (isBetweenAt_of_affine L f).support.erase P) (fun Q _ => le_max_left 0 (-Q.order3 f))
+    have h4 := Finset.single_le_sum (s := (principalDivisor L f).support.erase P) (fun Q _ => le_max_left 0 (-Q.order3 f))
       (Finset.mem_erase.mpr ⟨hQ, Finsupp.mem_support_iff.mpr (principal_divisor_apply2 hC.finiteSupport2 hfNe Q ▸ h3.ne)⟩)
     omega
   have z : ∀ c, T - algebraMap L K c ≠ 0 := fun c => sub_ne_zero.mpr (hNotConst T hT c)

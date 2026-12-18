@@ -14,7 +14,7 @@ import P.AdditionalResults.E.ExponentialTransferProof
 import P.AdditionalResults.G.GeometricBaseChangePointLifts
 import P.AdditionalResults.S.SpectrumCompositionAndPointStructure
 
-namespace Hypotheses.hSizeBound8
+namespace Hypotheses.GeometricBaseChange
 
 open AbelianVarietyArithmetic CategoryTheory AlgebraicGeometry Limits MonObj
 variable {K F : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariety3 F}
@@ -45,17 +45,17 @@ theorem ext_of_points {f g : baseChangedScheme A ⟶ B.X.left} (h : f ≫ B.X.ho
 
 variable {φ φ' : GeometricPoint2 A →+ GeometricPoint2 B}
 
-noncomputable def exists_morphism_of_point_map (h : IsAlgebraicPointMap φ) : baseChangedScheme A ⟶ B.X.left := h.choose
+noncomputable def pointMapMorphism (h : IsAlgebraicPointMap φ) : baseChangedScheme A ⟶ B.X.left := h.choose
 
 @[reassoc] theorem morphism_comp_structure (h : IsAlgebraicPointMap φ) :
-    exists_morphism_of_point_map h ≫ B.X.hom = pullback.snd _ _ ≫ specMap2 (algebraMap F AlgNumbers) := h.choose_spec.1
+    pointMapMorphism h ≫ B.X.hom = pullback.snd _ _ ≫ specMap2 (algebraMap F AlgNumbers) := h.choose_spec.1
 
-theorem basePoint_comp_morphism (h : IsAlgebraicPointMap φ) (P : GeometricPoint2 A) : pointToPullback (RingHom.id AlgNumbers) (id_comp_algebra_map K) P ≫ exists_morphism_of_point_map h = (φ P).exists_morphism_of_point_map :=
+theorem basePoint_comp_morphism (h : IsAlgebraicPointMap φ) (P : GeometricPoint2 A) : pointToPullback (RingHom.id AlgNumbers) (id_comp_algebra_map K) P ≫ pointMapMorphism h = (φ P).schemeHom :=
   (h.choose_spec.2 P _ (point_lift_fst _ _ _) (by rw [point_lift_snd, specMap_id2])).symm
 
 noncomputable def transportPoint (h : IsAlgebraicPointMap φ) (e : AlgNumbers →+* Ω) (ha : e.comp (algebraMap K AlgNumbers) = a)
     (hb : e.comp (algebraMap F AlgNumbers) = b) (P : CoordinateFamily A a) : CoordinateFamily B b :=
-  pointOfSpecMap (pointToPullback e ha P ≫ exists_morphism_of_point_map h) (by
+  pointOfSpecMap (pointToPullback e ha P ≫ pointMapMorphism h) (by
     rw [Category.assoc, morphism_comp_structure, point_lift_snd_assoc, PointMorphisms.specMap_comp, hb])
 
 theorem transportPoint_id (h : IsAlgebraicPointMap φ) (P : GeometricPoint2 A) : transportPoint h (RingHom.id AlgNumbers) (id_comp_algebra_map K) (id_comp_algebra_map F) P = φ P :=
@@ -66,7 +66,7 @@ variable {T : Scheme.{0}} (t : T ⟶ Spec (.of AlgNumbers))
 
 noncomputable def val (h : IsAlgebraicPointMap φ) (x : Over.mk (t ≫ specMap2 (algebraMap K AlgNumbers)) ⟶ A.X) :
     Over.mk (t ≫ specMap2 (algebraMap F AlgNumbers)) ⟶ B.X :=
-  Over.homMk (pullback.lift x.left t (Over.w x) ≫ exists_morphism_of_point_map h) ((Category.assoc _ _ _).trans (by
+  Over.homMk (pullback.lift x.left t (Over.w x) ≫ pointMapMorphism h) ((Category.assoc _ _ _).trans (by
     rw [morphism_comp_structure, pullback.lift_snd_assoc]; rfl))
 
 theorem comp_val_eq_transportPoint (h : IsAlgebraicPointMap φ) {e : AlgNumbers →+* Ω} (ha : e.comp (algebraMap K AlgNumbers) = a)
@@ -75,7 +75,7 @@ theorem comp_val_eq_transportPoint (h : IsAlgebraicPointMap φ) {e : AlgNumbers 
     overHomOfComp t hb s hs ≫ val t h x =
       (transportPoint h e ha hb (pointOfHom (overHomOfComp t ha s hs ≫ x))).hom := by
   apply Over.OverMorphism.ext
-  change s ≫ pullback.lift _ _ _ ≫ exists_morphism_of_point_map h = pointToPullback _ _ _ ≫ exists_morphism_of_point_map h
+  change s ≫ pullback.lift _ _ _ ≫ pointMapMorphism h = pointToPullback _ _ _ ≫ pointMapMorphism h
   rw [← Category.assoc]
   congr 1
   refine pullback.hom_ext ?_ ?_
@@ -133,7 +133,7 @@ theorem map_transport_comm (h : IsAlgebraicPointMap φ) {e : AlgNumbers →+* Ω
     (ha'' : e'.comp (algebraMap K AlgNumbers) = a') (hCompB2 : e'.comp (algebraMap F AlgNumbers) = b') (P : CoordinateFamily A a) :
     CoordinateFamily.map B ψ hb' (ext h e ha hb P) = ext h e' ha'' hCompB2 (CoordinateFamily.map A ψ ha' P) := by
   apply CoordinateFamily.ext
-  change specMap2 ψ ≫ pointToPullback _ _ _ ≫ exists_morphism_of_point_map h = pointToPullback _ _ _ ≫ exists_morphism_of_point_map h
+  change specMap2 ψ ≫ pointToPullback _ _ _ ≫ pointMapMorphism h = pointToPullback _ _ _ ≫ pointMapMorphism h
   rw [← Category.assoc]
   congr 1
   refine pullback.hom_ext ?_ ?_
@@ -158,16 +158,16 @@ theorem basePoint_comp_galoisTwist (g : absoluteGaloisGroup K) {e e' : AlgNumber
   · rw [slotDegree, Category.assoc, pullback.lift_snd, point_lift_snd_assoc, point_lift_snd, PointMorphisms.specMap_comp, he]
 
 theorem galoisTwist_comp_morphism_point (h : IsAlgebraicPointMap φ) {g : absoluteGaloisGroup K} {g' : absoluteGaloisGroup F} (hg : g.1 = g'.1) (P : GeometricPoint2 A) :
-    pointToPullback (RingHom.id AlgNumbers) (id_comp_algebra_map K) (g • P) ≫ slotDegree A g ≫ exists_morphism_of_point_map h = (g' • φ P).exists_morphism_of_point_map := by
+    pointToPullback (RingHom.id AlgNumbers) (id_comp_algebra_map K) (g • P) ≫ slotDegree A g ≫ pointMapMorphism h = (g' • φ P).schemeHom := by
   rw [← Category.assoc, basePoint_comp_galoisTwist g (e' := g.1) rfl (id_comp_algebra_map K) (galois_comp_algebra_map g)]
-  exact congrArg CoordinateFamily.exists_morphism_of_point_map ((ext_map_eq_map h (galois_comp_algebra_map g) (hg ▸ galois_comp_algebra_map g') P).trans (by
+  exact congrArg CoordinateFamily.schemeHom ((ext_map_eq_map h (galois_comp_algebra_map g) (hg ▸ galois_comp_algebra_map g') P).trans (by
     apply CoordinateFamily.ext
     change specMap2 _ ≫ _ = specMap2 _ ≫ _
     rw [hg]))
 
 theorem galoisTwist_morphism_comp_structure (h : IsAlgebraicPointMap φ) {g : absoluteGaloisGroup K} {g' : absoluteGaloisGroup F} (hg : g.1 = g'.1) :
-    (slotDegree A g ≫ exists_morphism_of_point_map h) ≫ B.X.hom = pullback.snd _ _ ≫ specMap2 (algebraMap F AlgNumbers) := by
+    (slotDegree A g ≫ pointMapMorphism h) ≫ B.X.hom = pullback.snd _ _ ≫ specMap2 (algebraMap F AlgNumbers) := by
   rw [Category.assoc, morphism_comp_structure, slotDegree, pullback.lift_snd_assoc, Category.assoc, PointMorphisms.specMap_comp, hg,
     galois_comp_algebra_map]
 
-end Hypotheses.hSizeBound8
+end Hypotheses.GeometricBaseChange

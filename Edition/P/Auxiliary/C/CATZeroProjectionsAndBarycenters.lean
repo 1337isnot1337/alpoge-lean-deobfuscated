@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs projections and weighted barycenters satisfying squared distance inequalities
-in complete CAT(0) spaces and defines families of sets compatible with intersections and
-projections.
+Defines proj for closed convex sets and weightedBarycenter for nonnegative weights
+summing to 1 in nonempty complete CAT(0) spaces by choice from MetricProjection
+squared-distance existence theorems, and defines ProjectionCompatibleFamily.
 -/
 
 module
@@ -20,7 +20,7 @@ universe u
 namespace CompleteCATZeroSpace
 variable {X : Type*} [MetricSpace X] [CompleteCATZeroSpace X]
 
-theorem exists_projection (K : Set X) (x : X) : ∃ p : X, ClosedConvexSet K →
+theorem exists_projection (K : Set X) (x : X) : ∃ p : X, NonemptyClosedConvexSet K →
     p ∈ K ∧ ∀ y ∈ K, dist x p ^ 2 + dist p y ^ 2 ≤ dist x y ^ 2 := MetricProjection.exists_projection K x
 def proj (K : Set X) (x : X) : X := (exists_projection K x).choose
 theorem exists_weighted_barycenter {ι : Type*} (s : Finset ι) (w : ι → ℝ) (x : ι → X) [Nonempty X] : ∃ b : X,
@@ -30,7 +30,7 @@ theorem exists_weighted_barycenter {ι : Type*} (s : Finset ι) (w : ι → ℝ)
 def weightedBarycenter {ι : Type*} (s : Finset ι) (w : ι → ℝ) (x : ι → X) [Nonempty X] : X :=
   (exists_weighted_barycenter s w x).choose
 structure ProjectionCompatibleFamily {r : Type} [DecidableEq r] (K : Finset r → Set X) : Prop where
-  cc : ∀ S, ClosedConvexSet (K S)
+  cc : ∀ S, NonemptyClosedConvexSet (K S)
   inter : ∀ S T, K S ∩ K T = K (S ∩ T)
   proj_mem : ∀ S T, ∀ y ∈ K T, proj (K S) y ∈ K (S ∩ T)
 end CompleteCATZeroSpace

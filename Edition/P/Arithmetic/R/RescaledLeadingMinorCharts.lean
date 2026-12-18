@@ -116,9 +116,9 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
       ∀ l, w (lam * (z.ν l a + ∑ k, z.A l k * c k)) ≤ 1) :
     ∃ τ, let κ : GaussianRayAgreement σ s s' r := {integerShift with τ := τ}
       (∀ i, κ.leadingMinor z i ≠ 0) ∧
-      (∀ i, w ((κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 *
-          u ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1 *
-          lam ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.2) ≤ 1) ∧
+      (∀ i, w ((κ.differenceQuotientData z i).1 / (κ.differenceQuotientData z i).2.1 *
+          u ^ (κ.differenceQuotientData z i).2.2.1 *
+          lam ^ (κ.differenceQuotientData z i).2.2.2) ≤ 1) ∧
       ∃ C : Matrix (Fin s) (Fin s) L, u ^ κ.kindOneTerm s * κ.leadingMinor z ⟨s, by omega⟩ * C.det = 1 ∧ ∀ a,
           ∃ ρ : L,
         w (u * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧ ∀ l, w (∑ b, C a b * z.V l b - ρ * integerShift.e l) ≤ 1 := by
@@ -141,7 +141,7 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
   have hWeightZeroLeOne : w 0 ≤ 1 := by simp
   refine ⟨p0, ?_, ?_⟩
   · rintro ((((_ | l) | l) | ⟨_ | l, a | j⟩) | (_ | j)) <;>
-      simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, zpow_zero, zpow_one, mul_one, div_self (one_ne_zero' L), one_mul,
+      simp only [GaussianRayAgreement.differenceQuotientData, zpow_zero, zpow_one, mul_one, div_self (one_ne_zero' L), one_mul,
           zero_div]
     · exact hu
     · exact (hx l).1

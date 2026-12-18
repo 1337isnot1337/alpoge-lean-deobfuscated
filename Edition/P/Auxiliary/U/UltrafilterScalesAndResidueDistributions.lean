@@ -1,7 +1,7 @@
 /- Reading edition
-Defines an ultrafilter growth scale, quantitative approximation predicates for
-integer-valued random variables, filters measuring prime exceptions and uniformity
-conditions for residue distributions.
+Defines GrowthScale (U <= atTop, J -> atTop), O(1/J) total-variation and
+tail-bound predicates for integer processes, prime-window [J^10, 2J^10] density
+filters proved by subadditivity, residue uniformity, and coordinate stabilizers.
 -/
 
 module
@@ -13,105 +13,105 @@ public import P.AdditionalResults.S.SevenModuleAggregateImport
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
-export AuxiliaryTheory.PrimeCoordinates (SampleDomain pairConsistencyIndicator Loc prob Uniform2 Indep rename2)
+export AuxiliaryTheory.PrimeCoordinates (SampleDomain uniformProductMeasure Loc prob Uniform2 Indep rename2)
 abbrev finiteRenamingGroup := AuxiliaryTheory.finiteRenamingGroup CoordSlot
 noncomputable def totalVariationDistance {α : Type*} [MeasurableSpace α] (p q : Measure α) : ℝ := ⨆ A : Set α, |p.real A - q.real A|
-noncomputable def box_estimate_of_components (z : ℝ) : Measure ℤ := ProbabilityTheory.uniformOn (Set.Icc (-⌊Real.exp z⌋) ⌊Real.exp z⌋)
+noncomputable def integerBoxLaw (z : ℝ) : Measure ℤ := ProbabilityTheory.uniformOn (Set.Icc (-⌊Real.exp z⌋) ⌊Real.exp z⌋)
 
 structure GrowthScale where
   U : Ultrafilter ℕ
   hU : (U : Filter ℕ) ≤ atTop
   J : ℕ → ℝ
-  hIndexJ : Tendsto J atTop atTop
+  tendsto_J : Tendsto J atTop atTop
   n : ℕ
 
 noncomputable def GrowthScale.P₀ (R : GrowthScale) (i : ℕ) : ℕ := ⌈R.J i ^ 10⌉₊
 noncomputable def GrowthScale.logSquaredScale (R : GrowthScale) (i : ℕ) : ℝ := Real.log (R.J i) ^ 2
 
 abbrev IntegerProcess := ℕ → SampleDomain → ℤ
-abbrev ProjectiveVarieties2 := ℕ → finiteRenamingGroup
+abbrev FiniteRenamingSequence := ℕ → finiteRenamingGroup
 abbrev IntegerSequence := ℕ → ℤ
 
 @[simp] theorem smul_process_apply (u : IntegerSequence) (Z : IntegerProcess) (i : ℕ) (ω : SampleDomain) :
     (u • Z) i ω = u i * Z i ω := rfl
-instance : MulAction ProjectiveVarieties2 IntegerProcess where
+instance : MulAction FiniteRenamingSequence IntegerProcess where
   smul g Z i := rename2 (g i) (Z i)
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
-abbrev constantLift (u : ℕ → ℕ) : IntegerSequence := fun i => (u i : ℤ)
+abbrev asIntegerSequence (u : ℕ → ℕ) : IntegerSequence := fun i => (u i : ℤ)
 instance (P : Nat.Primes) : Fact (P : ℕ).Prime := ⟨P.2⟩
 instance (P : Nat.Primes) (n : ℕ) : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
 
 namespace GrowthScale
 variable (R : GrowthScale)
 
-noncomputable def ultralimitFiltration (f : ℕ → ℝ) : ℝ := limUnder (R.U : Filter ℕ) f
+noncomputable def realUltralimit (f : ℕ → ℝ) : ℝ := limUnder (R.U : Filter ℕ) f
 def IsInverseScaleError (δ : ℕ → ℝ) : Prop := δ =O[(R.U : Filter ℕ)] fun i => 1 / R.J i
 def ApproxEqualProcesses (Z Z' : IntegerProcess) : Prop := R.IsInverseScaleError fun i =>
-    pairConsistencyIndicator.real {ω | Z i ω ≠ Z' i ω}
+    uniformProductMeasure.real {ω | Z i ω ≠ Z' i ω}
 def ApproxEqualJointLaws {σ : Type} [Fintype σ] (Z Z' : σ → IntegerProcess) : Prop :=
-  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α =>
-      Z α i ω) (pairConsistencyIndicator.map fun ω α => Z' α i ω)
-noncomputable def budget (z : ℕ → ℝ) : ℝ := R.ultralimitFiltration fun i => z i / R.J i
+  R.IsInverseScaleError fun i => totalVariationDistance (uniformProductMeasure.map fun ω α =>
+      Z α i ω) (uniformProductMeasure.map fun ω α => Z' α i ω)
+noncomputable def budget (z : ℕ → ℝ) : ℝ := R.realUltralimit fun i => z i / R.J i
 def AdmissibleLogWidth (z : ℕ → ℝ) : Prop :=
   (∀ᶠ i in (R.U : Filter ℕ), R.logSquaredScale i ≤ z i) ∧ ∃ c < 2, ∀ᶠ i in (R.U : Filter ℕ), z i ≤ c * R.J i
 def JointBoxLaw {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (z : σ → ℕ → ℝ) : Prop :=
   (∀ α i, Loc (Z α i)) ∧ (∀ α, R.AdmissibleLogWidth (z α)) ∧
-    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α =>
-        Z α i ω) (Measure.pi fun α => box_estimate_of_components (z α i))
+    R.IsInverseScaleError fun i => totalVariationDistance (uniformProductMeasure.map fun ω α =>
+        Z α i ω) (Measure.pi fun α => integerBoxLaw (z α i))
 def BoxLaw (Z : IntegerProcess) (z : ℕ → ℝ) : Prop := R.JointBoxLaw (fun _ : Unit => Z) fun _ => z
 def UniformResidues {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (Q : σ → ℕ → ℕ) : Prop :=
-  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α i ω % Q α i)
+  R.IsInverseScaleError fun i => totalVariationDistance (uniformProductMeasure.map fun ω α => Z α i ω % Q α i)
     (Measure.pi fun α => ProbabilityTheory.uniformOn (Set.Ico (0 : ℤ) (Q α i)))
 def ExpBounded (u : IntegerSequence) : Prop := ∃ C : ℝ, ∀ᶠ i in (R.U : Filter ℕ), (|u i| : ℝ) ≤ Real.exp (C * R.J i)
-def ImportedBelow (Y : IntegerProcess) (N : ℕ → ℝ) : Prop := R.IsInverseScaleError fun i =>
-    pairConsistencyIndicator.real {ω | N i < |(Y i ω : ℝ)|}
+def BoundedWithInverseScaleError (Y : IntegerProcess) (N : ℕ → ℝ) : Prop := R.IsInverseScaleError fun i =>
+    uniformProductMeasure.real {ω | N i < |(Y i ω : ℝ)|}
 
-noncomputable def joinShiftedUnit (i : ℕ) : Finset ℕ := (Finset.Icc (R.P₀ i) ⌊2 * R.J i ^ 10⌋₊).filter Nat.Prime
-noncomputable def exists_rounded_average (A : Set (ℕ × ℕ)) (i : ℕ) : ℝ :=
-  (({P | P ∈ R.joinShiftedUnit i ∧ (i, P) ∉ A} : Set ℕ).ncard : ℝ) / (R.joinShiftedUnit i).card
-theorem tendsto_exception_fraction_univ : Tendsto (R.exists_rounded_average Set.univ) (R.U : Filter ℕ) (𝓝 0) :=
-  tendsto_const_nhds.congr fun i => by simp [exists_rounded_average]
-theorem tendsto_exception_fraction_mono {A B : Set (ℕ × ℕ)} (h : Tendsto (R.exists_rounded_average A) (R.U :
+noncomputable def primeWindow (i : ℕ) : Finset ℕ := (Finset.Icc (R.P₀ i) ⌊2 * R.J i ^ 10⌋₊).filter Nat.Prime
+noncomputable def primeExceptionFraction (A : Set (ℕ × ℕ)) (i : ℕ) : ℝ :=
+  (({P | P ∈ R.primeWindow i ∧ (i, P) ∉ A} : Set ℕ).ncard : ℝ) / (R.primeWindow i).card
+theorem tendsto_exception_fraction_univ : Tendsto (R.primeExceptionFraction Set.univ) (R.U : Filter ℕ) (𝓝 0) :=
+  tendsto_const_nhds.congr fun i => by simp [primeExceptionFraction]
+theorem tendsto_exception_fraction_mono {A B : Set (ℕ × ℕ)} (h : Tendsto (R.primeExceptionFraction A) (R.U :
     Filter ℕ) (𝓝 0)) (hAB : A ⊆ B) :
-    Tendsto (R.exists_rounded_average B) (R.U : Filter ℕ) (𝓝 0) := by
-  refine squeeze_zero (fun i => by unfold exists_rounded_average; positivity) (fun i => ?_) h
+    Tendsto (R.primeExceptionFraction B) (R.U : Filter ℕ) (𝓝 0) := by
+  refine squeeze_zero (fun i => by unfold primeExceptionFraction; positivity) (fun i => ?_) h
   refine div_le_div_of_nonneg_right (Nat.cast_le.2 ?_) (Nat.cast_nonneg _)
   exact Set.ncard_le_ncard (fun P hP => ⟨hP.1, fun hA => hP.2 (hAB hA)⟩)
-    ((R.joinShiftedUnit i).finite_toSet.subset fun P hP => hP.1)
-theorem tendsto_exception_fraction_inter {A B : Set (ℕ × ℕ)} (h : Tendsto (R.exists_rounded_average A) (R.U : Filter ℕ) (𝓝 0))
-    (h' : Tendsto (R.exists_rounded_average B) (R.U : Filter ℕ) (𝓝 0)) : Tendsto (R.exists_rounded_average (A ∩
+    ((R.primeWindow i).finite_toSet.subset fun P hP => hP.1)
+theorem tendsto_exception_fraction_inter {A B : Set (ℕ × ℕ)} (h : Tendsto (R.primeExceptionFraction A) (R.U : Filter ℕ) (𝓝 0))
+    (h' : Tendsto (R.primeExceptionFraction B) (R.U : Filter ℕ) (𝓝 0)) : Tendsto (R.primeExceptionFraction (A ∩
         B)) (R.U : Filter ℕ) (𝓝 0) := by
-  refine squeeze_zero (fun i => by unfold exists_rounded_average; positivity) (fun i => ?_) (by simpa using h.add h')
-  have hsplit : ({P | P ∈ R.joinShiftedUnit i ∧ (i, P) ∉ A ∩ B} : Set ℕ) =
-      {P | P ∈ R.joinShiftedUnit i ∧ (i, P) ∉ A} ∪ {P | P ∈ R.joinShiftedUnit i ∧ (i, P) ∉ B} := by
+  refine squeeze_zero (fun i => by unfold primeExceptionFraction; positivity) (fun i => ?_) (by simpa using h.add h')
+  have hsplit : ({P | P ∈ R.primeWindow i ∧ (i, P) ∉ A ∩ B} : Set ℕ) =
+      {P | P ∈ R.primeWindow i ∧ (i, P) ∉ A} ∪ {P | P ∈ R.primeWindow i ∧ (i, P) ∉ B} := by
     ext P
     simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_union]
     tauto
-  unfold exists_rounded_average
+  unfold primeExceptionFraction
   rw [← add_div, hsplit]
   refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   exact_mod_cast Set.ncard_union_le _ _
 def primeDensityFilter : Filter (ℕ × ℕ) where
-  sets := {A | Tendsto (R.exists_rounded_average A) (R.U : Filter ℕ) (𝓝 0)}
+  sets := {A | Tendsto (R.primeExceptionFraction A) (R.U : Filter ℕ) (𝓝 0)}
   univ_sets := R.tendsto_exception_fraction_univ
   sets_of_superset := R.tendsto_exception_fraction_mono
   inter_sets := R.tendsto_exception_fraction_inter
 def indexedPrimeFilter : Filter (ℕ × Nat.Primes) := R.primeDensityFilter.comap fun p => (p.1, p.2.1)
 def UniformPrimePowerResidues {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) : Prop :=
-  (fun p : ℕ × ℕ => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α p.1 ω % (p.2 : ℤ) ^ R.n)
+  (fun p : ℕ × ℕ => totalVariationDistance (uniformProductMeasure.map fun ω α => Z α p.1 ω % (p.2 : ℤ) ^ R.n)
     (Measure.pi fun _ => ProbabilityTheory.uniformOn (Set.Ico (0 : ℤ) ((p.2 : ℤ) ^ R.n)))) =O[R.primeDensityFilter]
     fun p => 1 / R.J p.1
 
 def ApproxIndependent {τ : Type} [Fintype τ] (Z : IntegerProcess) (V : τ → IntegerProcess) : Prop :=
-  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, fun β =>
-      V β i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
-def CompatibleOrder (Q : ℕ → ℕ) (Z Z' : IntegerProcess) : Prop := R.IsInverseScaleError fun i =>
-    pairConsistencyIndicator.real {ω | ¬ Z i ω ≡ Z' i ω [ZMOD Q i]}
+  R.IsInverseScaleError fun i => totalVariationDistance (uniformProductMeasure.map fun ω => (Z i ω, fun β =>
+      V β i ω)) ((uniformProductMeasure.map (Z i)).prod (uniformProductMeasure.map fun ω β => V β i ω))
+def CongruentWithInverseScaleError (Q : ℕ → ℕ) (Z Z' : IntegerProcess) : Prop := R.IsInverseScaleError fun i =>
+    uniformProductMeasure.real {ω | ¬ Z i ω ≡ Z' i ω [ZMOD Q i]}
 def UniformResiduesBelowDepth {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (t : σ → ℝ) : Prop :=
-  ∀ Q : σ → ℕ → ℕ, (∀ α i, 1 ≤ Q α i) → (∀ α, R.ExpBounded (constantLift (Q α))) →
+  ∀ Q : σ → ℕ → ℕ, (∀ α i, 1 ≤ Q α i) → (∀ α, R.ExpBounded (asIntegerSequence (Q α))) →
     (∀ α, Q α = 1 ∨ R.budget (fun i => Real.log (Q α i)) < t α) → R.UniformResidues Z Q
 def PrimePowerApproximation {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerProcess)
     (E : ∀ p : ℕ × Nat.Primes, σ → SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)) : Prop :=
@@ -119,9 +119,9 @@ def PrimePowerApproximation {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ �
     (fun p : ℕ × Nat.Primes => prob fun ω => ∃ α, E p α ω ≠ (Z α p.1 ω : ZMod ((p.2 : ℕ) ^ R.n))) =O[R.indexedPrimeFilter]
       fun p => 1 / R.J p.1
 
-def DisjointCoordinateStabilizers {ι : Type} (H : ι → Set ProjectiveVarieties2) : Prop :=
-  ∃ (g : ProjectiveVarieties2) (I : ι → ℕ → Finset CoordSlot), (∀ i, Pairwise fun a b => Disjoint (I a i) (I b i)) ∧
+def DisjointCoordinateStabilizers {ι : Type} (H : ι → Set FiniteRenamingSequence) : Prop :=
+  ∃ (g : FiniteRenamingSequence) (I : ι → ℕ → Finset CoordSlot), (∀ i, Pairwise fun a b => Disjoint (I a i) (I b i)) ∧
     ∀ a, H a = {h | ∀ i ω, ∀ m ∈ I a i, ((g i)⁻¹ * h i * g i : finiteRenamingGroup).1 ω m = ω m}
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

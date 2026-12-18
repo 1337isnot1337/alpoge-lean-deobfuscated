@@ -70,10 +70,10 @@ theorem pairwise_bound_of_filtration : StableApproximationStep := by
     have := p2 β'
     rw [h, hβ', NodalConfiguration.next, if_pos (Set.mem_singleton _)] at this
     exact g2 this.symm
-  have len : M₂.branchLength β' = M.chain_of_normal β - size2 (b.1 c) := by
-    rw [hLast β' hBetaMemV, hβ', if_pos (Set.mem_singleton _), GaussianRayAgreement.chain_of_normal, hTopEq,
+  have len : M₂.branchLength β' = M.branchLengthPairSum β - size2 (b.1 c) := by
+    rw [hLast β' hBetaMemV, hβ', if_pos (Set.mem_singleton _), GaussianRayAgreement.branchLengthPairSum, hTopEq,
       ((K.coord L Ω F t hB X b S₁ M₁ h₁ _).2.2.2 hNodeMem).2, GaussianRayAgreement.branchLength, GaussianRayAgreement.branchLength, hProjUp, hCut, e.fst, e.v, R.par, R.par,
-      (hI L Ω F t hB X b S M hM _ c _ c0 mid (hm _ hTopMem)).2.2.2 f1, GaussianRayAgreement.chain_of_normal, add_sub_assoc]
+      (hI L Ω F t hB X b S M hM _ c _ c0 mid (hm _ hTopMem)).2.2.2 f1, GaussianRayAgreement.branchLengthPairSum, add_sub_assoc]
     rfl
   refine ⟨S₂, M₂, h₂, β', hBetaMemV, ?_, fun a => ?_, ?_, ?_⟩
   · rw [← e'.v, ← e'.fst, hβ', e.fst, e.v]

@@ -1,7 +1,7 @@
 /- Reading edition
-Builds a tangent cone at a base point from germs of sequences rescaled by n along an
-ultrafilter, and computes or bounds cone distances between rays, including a quadratic
-comparison estimate.
+Builds a tangent GeodesicValuation at z as a hyperfilter ultralimit of n-scaled
+germs, preserving AsympMonotone with G₁.val ≤ G.val at t = 1, and computes or bounds
+ray distances, with a quadratic bound when rescaled distance differences converge.
 -/
 
 module
@@ -55,10 +55,10 @@ theorem germ_ray_bounded (p : P) (t : ℝ) : ∃ b, ∀ n : ℕ, n * G.d z (G.in
   · simp
   · rw [abs_div, Nat.abs_cast, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hn.ne')]
 
-noncomputable def upperRay (p : P) (t : ℝ) : Germ G z := ⟨fun n => G.interp z p (clampUnit (t / n)), germ_ray_bounded G z p t⟩
+noncomputable def tangentRay (p : P) (t : ℝ) : Germ G z := ⟨fun n => G.interp z p (clampUnit (t / n)), germ_ray_bounded G z p t⟩
 
 def scaledGermValuation (n : ℕ) : TensorValuation (Germ G z) := (G.comap2 fun p : Germ G z =>
-    p.1 n).scale_transfer_props n (Nat.cast_nonneg n)
+    p.1 n).scale n (Nat.cast_nonneg n)
 
 theorem scaledGermValuation_d (n : ℕ) (p q : Germ G z) : (scaledGermValuation G z n).d p q = n * G.d (p.1 n) (q.1 n) := by
   rw [scaledGermValuation, TensorValuation.scale_d, TensorValuation.comap_d]
@@ -70,14 +70,14 @@ theorem eventually_ratio_mem_Icc {t : ℝ} (ht : 0 ≤ t) :
   have h0 : (0 : ℝ) < n := ht.trans_lt hn
   exact ⟨h0.ne', div_nonneg ht h0.le, (div_le_one h0).2 hn.le⟩
 
-def TangentRealization {Q : Type} (G₁ : TensorValuation Q) (upperRay : P → ℝ → Q) : Prop :=
+def TangentRealization {Q : Type} (G₁ : TensorValuation Q) (tangentRay : P → ℝ → Q) : Prop :=
   ∀ p p' s t, 0 ≤ s → 0 ≤ t → Tendsto (fun n : ℕ => n * G.d (G.interp z p (s / n)) (G.interp z p' (t / n)))
-    (hyperfilter ℕ) (𝓝 (G₁.d (upperRay p s) (upperRay p' t)))
+    (hyperfilter ℕ) (𝓝 (G₁.d (tangentRay p s) (tangentRay p' t)))
 
-theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (upperRay : P → ℝ → Q), (∀ O, G.AsympMonotone O →
+theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (tangentRay : P → ℝ → Q), (∀ O, G.AsympMonotone O →
     G₁.AsympMonotone O) ∧
-    (∀ x : LabeledTensor P, G₁.val { x with y := fun v => upperRay (x.y v) 1 } ≤ G.val x) ∧
-        TangentRealization G z G₁.toTensorValuation upperRay := by
+    (∀ x : LabeledTensor P, G₁.val { x with y := fun v => tangentRay (x.y v) 1 } ≤ G.val x) ∧
+        TangentRealization G z G₁.toTensorValuation tangentRay := by
   obtain ⟨F, hF, hFSpec⟩ := TensorValuation.exists_ultralimit (hyperfilter ℕ) (scaledGermValuation G z) fun p q => by
     obtain ⟨b, hb⟩ := p.2
     obtain ⟨b', hb'⟩ := q.2
@@ -93,46 +93,46 @@ theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (upper
       tendsto_nhds_unique (hd _ _) (((hd p q).const_mul (1 - r)).congr fun n => ?_)⟩
     · simp only [scaledGermValuation_d, germGeodesic, clampUnit_of_mem hr, d_left_geodesic G _ _ hr]; ring
     · simp only [scaledGermValuation_d, germGeodesic, clampUnit_of_mem hr, d_geodesic_right G _ _ hr]; ring
-  refine ⟨Germ G z, ⟨F, germGeodesic G z, hInterpDistances⟩, upperRay G z, fun O hO => ?_, fun x => ?_, fun p p' s t hs ht => ?_⟩
-  · exact hFSpec O (Eventually.of_forall fun n => TensorValuation.AsympMonotone.scale_transfer_props
+  refine ⟨Germ G z, ⟨F, germGeodesic G z, hInterpDistances⟩, tangentRay G z, fun O hO => ?_, fun x => ?_, fun p p' s t hs ht => ?_⟩
+  · exact hFSpec O (Eventually.of_forall fun n => TensorValuation.AsympMonotone.scale
       (TensorValuation.AsympMonotone.comap2 hO _) _ _)
   · refine le_of_tendsto (hF _) ?_
     filter_upwards [eventually_ratio_mem_Icc zero_le_one] with n ⟨hn, hr⟩
-    have h := G.isBetweenAt_of_affine x.T (fun _ => z) x.y (fun v => G.interp z (x.y v) (1 / n)) hr fun v => G.interp_distances _ _ _ hr
-    rw [G.preservesRelation2 x.T (fun _ => z) fun _ _ => rfl, mul_zero, zero_add] at h
+    have h := G.val_le_convex_of_segment x.T (fun _ => z) x.y (fun v => G.interp z (x.y v) (1 / n)) hr fun v => G.interp_distances _ _ _ hr
+    rw [G.constLabel_zero x.T (fun _ => z) fun _ _ => rfl, mul_zero, zero_add] at h
     have h' := mul_le_mul_of_nonneg_left h (Nat.cast_nonneg (α := ℝ) n)
     rw [← mul_assoc, mul_one_div_cancel hn, one_mul] at h'
     refine le_of_eq_of_le ?_ h'
     show n * G.val (mkLabeled x.T fun v => G.interp z (x.y v) (clampUnit (1 / n))) = _
     rw [clampUnit_of_mem hr]
-  · refine (hd (upperRay G z p s) (upperRay G z p' t)).congr' ?_
+  · refine (hd (tangentRay G z p s) (tangentRay G z p' t)).congr' ?_
     filter_upwards [eventually_ratio_mem_Icc hs, eventually_ratio_mem_Icc ht] with n hs' ht'
-    simp only [scaledGermValuation_d, upperRay, clampUnit_of_mem hs'.2, clampUnit_of_mem ht'.2]
+    simp only [scaledGermValuation_d, tangentRay, clampUnit_of_mem hs'.2, clampUnit_of_mem ht'.2]
 
 namespace TangentRealization
-variable {G z} {Q : Type} {G₁ : TensorValuation Q} {upperRay : P → ℝ → Q} (h : TangentRealization G z G₁ upperRay)
+variable {G z} {Q : Type} {G₁ : TensorValuation Q} {tangentRay : P → ℝ → Q} (h : TangentRealization G z G₁ tangentRay)
 include h
 
-theorem dist_ray_same (p : P) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) : G₁.d (upperRay p s) (upperRay p t) = |s - t| * G.d z p := by
+theorem dist_ray_same (p : P) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) : G₁.d (tangentRay p s) (tangentRay p t) = |s - t| * G.d z p := by
   refine tendsto_nhds_unique (h p p s t hs ht) (tendsto_const_nhds.congr' ?_)
   filter_upwards [eventually_ratio_mem_Icc hs, eventually_ratio_mem_Icc ht] with n hs' ht'
   rw [d_geodesic_geodesic G z p hs'.2 ht'.2, ← sub_div, abs_div, Nat.abs_cast]
   field_simp [hs'.1]
 
-theorem dist_ray_zero (p p' : P) {t : ℝ} (ht : 0 ≤ t) : G₁.d (upperRay p 0) (upperRay p' t) = t * G.d z p' := by
+theorem dist_ray_zero (p p' : P) {t : ℝ} (ht : 0 ≤ t) : G₁.d (tangentRay p 0) (tangentRay p' t) = t * G.d z p' := by
   refine tendsto_nhds_unique (h p p' 0 t le_rfl ht) (tendsto_const_nhds.congr' ?_)
   filter_upwards [eventually_ratio_mem_Icc ht] with n ht'
   rw [zero_div, d_eq_of_d_eq_zero_left _ (d_geodesic_zero_left G z p), d_left_geodesic G z p' ht'.2]
   field_simp [ht'.1]
 
-theorem dist_ray_one_le (p p' : P) : G₁.d (upperRay p 1) (upperRay p' 1) ≤ G.d p p' := by
+theorem dist_ray_one_le (p p' : P) : G₁.d (tangentRay p 1) (tangentRay p' 1) ≤ G.d p p' := by
   refine le_of_tendsto (h p p' 1 1 zero_le_one zero_le_one) ?_
   filter_upwards [eventually_ratio_mem_Icc zero_le_one] with n ⟨hn, hr⟩
   refine (mul_le_mul_of_nonneg_left (d_geodesic_same_left_le G z p p' hr) (Nat.cast_nonneg n)).trans_eq ?_
   field_simp
 
 theorem dist_ray_of_geodesic_triple {a b : P} (hab : G.d a b = G.d z a + G.d z b) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
-    G₁.d (upperRay a s) (upperRay b t) = s * G.d z a + t * G.d z b := by
+    G₁.d (tangentRay a s) (tangentRay b t) = s * G.d z a + t * G.d z b := by
   refine tendsto_nhds_unique (h a b s t hs ht) (tendsto_const_nhds.congr' ?_)
   filter_upwards [eventually_ratio_mem_Icc hs, eventually_ratio_mem_Icc ht] with n hs' ht'
   have t1 := G.d_triangle (G.interp z a (s / n)) z (G.interp z b (t / n))
@@ -147,7 +147,7 @@ theorem dist_ray_of_geodesic_triple {a b : P} (hab : G.d a b = G.d z a + G.d z b
 
 theorem dist_ray_sq_le (p q : P) {s t e : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     (he : Tendsto (fun n : ℕ => n * (G.d q (G.interp z p (t / n)) - G.d z q)) (hyperfilter ℕ) (𝓝 e)) :
-    G₁.d (upperRay q s) (upperRay p t) ^ 2 ≤ (t * G.d z p) ^ 2 + 2 * (s * G.d z q) * e + (s * G.d z q) ^ 2 := by
+    G₁.d (tangentRay q s) (tangentRay p t) ^ 2 ≤ (t * G.d z p) ^ 2 + 2 * (s * G.d z q) * e + (s * G.d z q) ^ 2 := by
   have hinv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) (hyperfilter ℕ) (𝓝 0) :=
     tendsto_inv_atTop_nhds_zero_nat.mono_left Nat.hyperfilter_le_atTop
   have hlim := ((((hinv.const_mul s).const_sub 1).mul_const ((t * G.d z p) ^ 2)).add

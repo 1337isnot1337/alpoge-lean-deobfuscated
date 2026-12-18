@@ -174,7 +174,7 @@ theorem equation_height_of_inputs (sc : ExplicitModelExistence) (re : uniformHei
   have hTwoLeR : 2 ≤ R := le_trans (by norm_num) hR
   obtain ⟨r, X, L, _, _, _, T, ξ, ev, N, -, hXLePow2, hXiSpec, hFinMod⟩ := hCBound ℂ (S ∘ e.symm) R hTwoLeR
   rw [E_comp] at C1
-  have hb : 9 * X ^ 3 ≤ E 5 R := exists_power_series_correction hR (Le.mono (j := 5) (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.of_le2 hXiSpec
+  have hb : 9 * X ^ 3 ≤ E 5 R := le_E_succ_of_Le hR (Le.mono (j := 5) (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.of_le2 hXiSpec
     (Le.pow (Le.pairSub (le_E 4 R)) (Le.pairSub C1))) Le.discriminant_estimates_le_bound)))
   have hRenameExpansion : ∀ {σ τ : Type} (k : σ → τ) (p : MvPolynomial σ ℤ) D B, HasPermutationExpansion p D B → HasPermutationExpansion (rename k p) D B :=
     fun k p D B hp t ρ h1 h2 => by rw [aeval_rename]; exact hp _ ρ h1 fun i => h2 _

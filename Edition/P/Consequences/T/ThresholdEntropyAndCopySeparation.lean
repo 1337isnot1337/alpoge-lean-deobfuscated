@@ -166,7 +166,7 @@ theorem tail_prob_le_twice_condEntropy (μ : FiniteDistribution Ω₁) (hμ : μ
     (fun ω _ h => ⟨h.2, by have : (0 : ℝ) < Z ω := hρ.trans h.1; exact_mod_cast this⟩)
   linarith
 
-theorem scale_transfer_props (ε θ : ℝ) (hε : 0 < ε) (hEpsLe15 : ε ≤ 1) (hθ : 0 < θ) (hThetaLe17 : θ ≤ 1 / 2) :
+theorem exists_copy_difference_probability_lower_bound (ε θ : ℝ) (hε : 0 < ε) (hEpsLe15 : ε ≤ 1) (hθ : 0 < θ) (hThetaLe17 : θ ≤ 1 / 2) :
     ∃ κ₁ : ℝ, 0 < κ₁ ∧ κ₁ ≤ 1 ∧
     ∀ {Ω₁ Ω₂ α β γ : Type} (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
       (W : Ω₁ × Ω₂ → γ), TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W → ∀ r : ℕ, 1 ≤ r → θ < totalAbsTailProb μ₁ μ₂ X Y (r - 1 : ℕ) →

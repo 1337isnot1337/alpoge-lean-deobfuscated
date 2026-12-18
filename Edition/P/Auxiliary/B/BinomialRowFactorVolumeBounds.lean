@@ -35,7 +35,7 @@ theorem binomial_row_factor_bounded_one {x : ℚ} (hx : 1 ≤ x) (j : ℕ) : ent
     exact_mod_cast h
   · simp
 theorem map_binomial_row_factor_le (hy : LocalModels.IsIntegerStep y R₀) (x : ℚ) (j : ℕ) :
-    (repr_aut_trace_dual_mul_aut_basis y R₀ e).map (binomialRowFactor x R₀ e j) ≤ stepTensor y R₀ := by
+    (stepProductSub y R₀ e).map (binomialRowFactor x R₀ e j) ≤ stepTensor y R₀ := by
   refine map_const_product_le fun k i hk => ?_
   have hk' : k.1 = 2 * R₀ - i.1 := by
     by_contra h
@@ -48,7 +48,7 @@ theorem map_binomial_row_factor_le (hy : LocalModels.IsIntegerStep y R₀) (x : 
   · rw [show ((k.1 : ℕ) : ℝ) - R₀ = -R₀ by rw [hk', Nat.sub_eq_zero_of_le h.le]; simp, hy.2.1]
     exact le_top
 theorem binomial_entry_eq_scaled_product {a c : ℚ} (ha : a ≠ 0) (hc : c ≠ 0) {q : ℕ} (h : q ≤ e) (j : Fin q) (i : Fin e) :
-    ev_add_taylor a c q e j i =
+    truncSymPowTriangular a c q e j i =
       scale_transfer_props c (c / a) R₀ e j * (laurentEvaluation (c / a) R₀ * binomialRowFactor (c / a) R₀ e j) () i := by
   have hx : (c / a : ℚ) ≠ 0 := div_ne_zero hc ha
   rw [truncSymPow_apply h, Matrix.mul_apply,
@@ -77,11 +77,11 @@ theorem log_row_scale {a c : ℕ} (ha : 0 < a) (hc : 0 < c) (j : ℕ) : Real.log
 variable (d : DegreeTheory A) {Γ : A.M.Sub (Fin e)}
 
 theorem exists_augmented_height_bound {a c : ℕ} (ha : 0 < a) (hac : a ≤ c) (he : 2 * R₁ ≤ e) (hΓ : A.Generated Γ)
-    (compatibility_of_successive_data : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y R₀) (hFixedPair : A.isFiniteBasic z) (le : Γ ≤ repr_aut_trace_dual_mul_aut_basis y R₀ e)
-    (top : Γ.map (ev_add_taylor (a : ℚ) c (2 * R₁) e) ⊔ LocalModels.jetStepSpace z R₁ = ⊤) {m : ℝ}
+    (compatibility_of_successive_data : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y R₀) (hFixedPair : A.isFiniteBasic z) (le : Γ ≤ stepProductSub y R₀ e)
+    (top : Γ.map (truncSymPowTriangular (a : ℚ) c (2 * R₁) e) ⊔ LocalModels.jetStepSpace z R₁ = ⊤) {m : ℝ}
     (hTower : d.rationalVolume (stepTensor y R₀) (laurentEvaluation (c / a) R₀) ≤ y.mean2 * Real.log (c / a) + m) :
     ∃ q : ℚ, 0 < q ∧
-    d.rationalVolume (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) (fromCols (ev_add_taylor (a : ℚ) c (2 * R₁) e) (q • 1)) -
+    d.rationalVolume (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) (fromCols (truncSymPowTriangular (a : ℚ) c (2 * R₁) e) (q • 1)) -
         FiniteRankModel.size2 (LocalModels.jetStepSpace z R₁) * Real.log q ≤
       ∑ j, codimProfile z R₁ j *
           (e * Real.log 2 + (e - 1 - j) * Real.log c - (R₀ - j - y.mean2) * Real.log (c / a)) -

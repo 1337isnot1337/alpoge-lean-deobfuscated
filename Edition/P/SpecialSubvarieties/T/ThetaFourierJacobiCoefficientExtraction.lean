@@ -170,13 +170,13 @@ theorem fourierJacobi_coefficient_proof (qs : ContDiffExponentialPowerSeries) (e
       G u = (fun u => optionalCoordinate a.2.1 u * optionalCoordinate a.2.2 u) fun i => u i.castSucc := fun u h => by
     rw [ch u K h]
     simp [F, combinedGenerator_map_castSucc, expDot, ex_zero, M0.ne']
-  have h0 : ∀ {g} (v : Point3 g), ten_pow_eight_le_T M v = scaleChain (M / 2) 0 0 1 v := fun v => by
-    rw [GrowthBounds.P.ten_pow_eight_le_T, thetaChar]; congr 1 <;> funext j <;> simp
+  have h0 : ∀ {g} (v : Point3 g), zeroCharTheta M v = scaleChain (M / 2) 0 0 1 v := fun v => by
+    rw [GrowthBounds.P.zeroCharTheta, thetaChar]; congr 1 <;> funext j <;> simp
   have hLastZeroOrSqPos : ∀ n, (1 : sameValueAt (g + 1) → ℂ) (ofRealVec (shiftedLattice (M / 2) 0 n)) ≠ 0 → n (last g) = 0 ∨ (0 : ℤ) ^ 2 < n (last g) ^ 2 :=
     fun n _ => (eq_or_ne _ 0).imp_right fun e => by rw [zero_pow two_ne_zero]; positivity
   refine ⟨fun q => κ * shiftedThetaSeries 1 A B G K (q.1, q.2) / shiftedThetaSeries (M / 2) 0 0 1 0 (q.1, q.2), c, fun τ z w => ⟨?_, fun l hl => ?_⟩⟩
   · rintro hτ ⟨l, hl⟩
-    have d0 : shiftedThetaSeries (M / 2) 0 0 1 0 (ignoreExtra τ z w, 0) = ten_pow_eight_le_T M τ := by
+    have d0 : shiftedThetaSeries (M / 2) 0 0 1 0 (ignoreExtra τ z w, 0) = zeroCharTheta M τ := by
       rw [shifted_theta_series_at_zero exists_int_lift_of_reduction rfl 0 hLastZeroOrSqPos τ z w M2 rfl (a := 0) (b := 0) (fun _ => rfl) (fun _ => rfl) (F := 1) fun _ _ => rfl, h0]
       simp only [Int.cast_zero, mul_zero, zero_smul, zero_pow two_ne_zero, zero_mul, zero_div, ex_zero, one_mul, expDot,
         dotProduct_zero, exp_zero, mul_one]
@@ -198,6 +198,6 @@ theorem fourierJacobi_coefficient_proof (qs : ContDiffExponentialPowerSeries) (e
     have e : ex (-p β) * ex (p β) = 1 := by rw [← ex_add, neg_add_cancel, ex_zero]
     rw [normExponent, show InputCodeIndex M _ _ _ = _ from hp β _]
     linear_combination (-(Real.exp (Real.pi * l * K ^ 2) * κ * y β *
-      scaleChain 1 A B (fun u => F u * expDot (W β) u) (ignoreExtra τ z (w + l * I)) / ten_pow_eight_le_T M (ignoreExtra τ z (w + l * I))) : ℂ) * e
+      scaleChain 1 A B (fun u => F u * expDot (W β) u) (ignoreExtra τ z (w + l * I)) / zeroCharTheta M (ignoreExtra τ z (w + l * I))) : ℂ) * e
 
 end ZilberPink3.C.LocalIntegrality2

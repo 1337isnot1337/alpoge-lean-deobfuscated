@@ -9,7 +9,7 @@ import P.Siegel.R.ReducedSiegelGeometryAndProjectionBounds
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -209,4 +209,4 @@ theorem exists_uniform_linear_system_bound : IntegerSolutionBoundStatement := by
       rw [← Int.sign_mul_self_eq_natAbs, eq_neg_of_add_eq_zero_right this]
       ring
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

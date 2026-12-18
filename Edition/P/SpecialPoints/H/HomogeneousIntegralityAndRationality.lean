@@ -13,10 +13,10 @@ import P.PureShimura.C.CongruenceIndexAndProjectiveAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
-open PureShimura2 PureShimura2.Datum2 MvPolynomial Matrix PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc.A PureShimura2.hLtMulDivSucc.K PureShimura2.hPowDiv2.FieldPredicate2 PureShimura2.EntrywiseAnalyticAt.P Filter Topology
-open W (Int IsNondegenerate2 expTwoPiIDeriv)
-open hPowDiv2.U (exists_common_denominator_of_finite cone_rename_of_unit_weights)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra
+open PureShimura2 PureShimura2.Datum2 MvPolynomial Matrix PureShimura2.W.Closure4 PureShimura2.ModelValuationsAndHeights.A PureShimura2.ModelValuationsAndHeights.K PureShimura2.SubdataAndModularForms.FieldPredicate2 PureShimura2.EntrywiseAnalyticAt.P Filter Topology
+open W (Int IsNondegenerate2 domainComplexDimension)
+open SubdataAndModularForms.U (exists_common_denominator_of_finite cone_rename_of_unit_weights)
 theorem hIL : HomogeneousEquationDegreeCutoff := by
   intro e Δ A κ _ Y z V hVInput hd ⟨M, ind⟩ x hx j P hP v
   classical
@@ -55,10 +55,10 @@ theorem rational_coord_of_unique_fibers {u : A → Option κ → ℂ} [IsDomain 
   haveI : Module.Finite S (CoordinateRing5 Y (optionWeights k) u) := Algebra.IsIntegral.finite
   haveI : CharZero S := charZero_of_injective_algebraMap (algebraMap ℂ S).injective
   obtain ⟨⟨_, R, rfl⟩, hrZeroCond, H⟩ := exists_common_denominator_of_finite S (CoordinateRing5 Y (optionWeights k) u)
-  obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux, hXConclusion⟩ := pt R (by rw [← hΦ]; exact fun z => hrZeroCond (Subtype.ext z))
+  obtain ⟨x, x1, hEvalNeZero, hXConclusion⟩ := pt R (by rw [← hΦ]; exact fun z => hrZeroCond (Subtype.ext z))
   obtain ⟨ψ, hψ⟩ : ∃ ψ : CoordinateRing5 Y (optionWeights k) u →+* ℂ, ∀ P, ψ (Φ P) = eval x P := ⟨Φ.toRingHom.liftOfSurjective unitaryLieAlgebra
     ⟨eval x, fun P z => (pi P).1 z x x1⟩, Φ.toRingHom.liftOfRightInverse_comp_apply _ _ _⟩
-  obtain ⟨⟨_, P, rfl⟩, ⟨_, Q, rfl⟩, q0, e⟩ := H ψ ((hψ _).trans_ne scaled_C_zero_add_beta_le_C_zero_aux) (fun ψ' c => by
+  obtain ⟨⟨_, P, rfl⟩, ⟨_, Q, rfl⟩, q0, e⟩ := H ψ ((hψ _).trans_ne hEvalNeZero) (fun ψ' c => by
     have e2 : ∀ Q, ψ' (Φ (rename some Q)) = eval x (rename some Q) := fun Q => (c ⟨_, Q, rfl⟩).trans (hψ _)
     have e3 : ∀ P, ψ' (Φ P) = eval (fun o => ψ' (Φ (X o))) P := RingHom.congr_fun (ringHom_ext (f := ψ'.comp Φ.toRingHom)
       (g := eval fun o => ψ' (Φ (X o))) (fun c => by
@@ -105,7 +105,7 @@ theorem integral_of_linear_coordinates {τ : Type} [Fintype τ] {M : Matrix τ �
     exact (congrArg (P.eval₂ · _) (RingHom.ext (eval_aeval_linearForm _ _))).trans (hStep16 y m)
 theorem norm_bound_of_integral (h : Int Y Set.univ k f z) (n : ∀ y ∈ Y, z y ≠ 0) : ∃ C : ℝ, ∀ y ∈ Y, ‖f y‖ ≤ C * ‖z y‖ ^ k := by
   obtain ⟨P, p1, p2, hStep16⟩ := h
-  obtain ⟨C, c⟩ := hLtMulDivSucc.V.boundedStepPoints P p1 0
+  obtain ⟨C, c⟩ := ModelValuationsAndHeights.V.boundedStepPoints P p1 0
   obtain ⟨ε, e0, c⟩ := Metric.nhds_basis_closedBall.eventually_iff.1 c
   refine ⟨C / ε ^ k, fun y m => ?_⟩
   have z0 := norm_pos_iff.2 (n y m)
@@ -117,7 +117,7 @@ theorem norm_bound_of_integral (h : Int Y Set.univ k f z) (n : ∀ y ∈ Y, z y 
 omit [Fintype κ] in
 theorem integral_of_monic_relation {n : ℕ} {p : Fin n → MvPolynomial κ ℂ} (h : ∀ i, (p i).IsHomogeneous ((n - i) * k))
     (e : ∀ y ∈ Y, f y ^ n + ∑ i, eval (z y) (p i) * f y ^ (i : ℕ) = 0) : Int Y Set.univ k f z := by
-  refine hDivMulLe.GradedRelations.hint (Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt p)) fun y m l _ => ?_
+  refine ModularFunctionBounds.GradedRelations.hint (Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt p)) fun y m l _ => ?_
   rw [← mul_zero ((l ^ k) ^ n), ← e y m, mul_add, Finset.mul_sum]
   simp only [Polynomial.eval₂_add, Polynomial.eval₂_finset_sum, Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow, mul_pow]
   refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
@@ -125,19 +125,19 @@ theorem integral_of_monic_relation {n : ℕ} {p : Fin n → MvPolynomial κ ℂ}
   ring
 end
 
-variable {D : Datum2} {M w r j d δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {f g : Vec2 D.n ℝ → ℂ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
+variable {D : Datum2} {M w r j d δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {f g : Vec2 D.n ℝ → ℂ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 variable (D M w z) in
 structure SeparatingHomogeneousCoordinates : Prop where
   m0 : 0 < M
   base_ad_cube_mul_vec : 3 ∣ M
   w0 : 0 < w
-  coordForm : ∀ i, D.hFLe3 M w (z · i)
+  coordForm : ∀ i, D.IsAutomorphicForm M w (z · i)
   ne : ∀ y ∈ D.X, z y ≠ 0
-  rowSchedule : ∀ k f, D.hFLe3 M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k
-  sep : ∀ x ∈ D.X, ∀ x' ∈ D.X, Siegel2.Orthogonal2 (z x) (z x') → ∃ γ ∈ D.level2 M, x' = act2 γ x
-theorem SeparatingHomogeneousCoordinates.ev (S : SeparatingHomogeneousCoordinates D M w z) {P : MvPolynomial (Fin r) ℂ} (h : P.IsHomogeneous j) : D.hFLe3 M (w * j) fun y => eval (z y) P := by
+  rowSchedule : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k
+  sep : ∀ x ∈ D.X, ∀ x' ∈ D.X, Siegel2.NonzeroScalarProportional (z x) (z x') → ∃ γ ∈ D.level2 M, x' = act2 γ x
+theorem SeparatingHomogeneousCoordinates.ev (S : SeparatingHomogeneousCoordinates D M w z) {P : MvPolynomial (Fin r) ℂ} (h : P.IsHomogeneous j) : D.IsAutomorphicForm M (w * j) fun y => eval (z y) P := by
   exact homogeneous_eval_weighted (wt := 1) (by simpa using S.coordForm) h
-theorem SeparatingHomogeneousCoordinates.hyPolar (S : SeparatingHomogeneousCoordinates D M w z) (hf : D.hFLe3 M (w * j) f) : hLtMulDivSucc.K.depth4 M w z (optionWeights j) (fun y o => o.elim (f y) (z y)) some := by
+theorem SeparatingHomogeneousCoordinates.hyPolar (S : SeparatingHomogeneousCoordinates D M w z) (hf : D.IsAutomorphicForm M (w * j) f) : ModelValuationsAndHeights.K.depth4 M w z (optionWeights j) (fun y o => o.elim (f y) (z y)) some := by
   exact ⟨fun o => by cases o; exacts [hf, by simpa using S.coordForm _], fun _ => rfl, fun _ _ => rfl⟩
 variable (c : complementDigitSum D β cd)
 include c
@@ -146,17 +146,17 @@ theorem le_of_le_on_nonvanishing_locus {a b : Vec2 D.n ℝ → ℝ} (ha : Contin
   intro y m
   obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := hStepAux5
   have o := c.op.mem_nhds (c.inv y m).1
-  have t : ∀ a : Vec2 D.n ℝ → ℝ, ContinuousOn a D.X → Tendsto (fun v => a (hLtMulDivSucc.point2 D β v)) (𝓝 (cd y)) (𝓝 (a y)) := fun a ha =>
+  have t : ∀ a : Vec2 D.n ℝ → ℝ, ContinuousOn a D.X → Tendsto (fun v => a (ModelValuationsAndHeights.point2 D β v)) (𝓝 (cd y)) (𝓝 (a y)) := fun a ha =>
     ((ha.comp c.cp fun v q => (c.mem v q).1).continuousAt o).tendsto.mono_right (congrArg (fun x => 𝓝 (a x)) (c.inv y m).2).le
   refine le_of_tendsto_of_tendsto_of_frequently (t a ha) (t b hb) fun n => scaled_C_zero_add_beta_le_C_zero_aux ?_
   rw [← (c.inv x x1).2]
   refine (c.hAnalytic2 hg).eqOn_zero_of_preconnected_of_eventuallyEq_zero c.intCast_mulVec_eq.isPreconnected (c.inv y m).1 ?_ (c.inv x x1).1
   filter_upwards [n, o] with v a q
   exact by_contra fun e => a (h _ (c.mem v q).1 e)
-theorem SeparatingHomogeneousCoordinates.left_supplement_of_base (S : SeparatingHomogeneousCoordinates D M w z) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : hDivMulLe.HolomorphicDivision2) {R 𝒟 : MvPolynomial (Fin r) ℂ} (hR : R.IsHomogeneous (δ + d))
+theorem SeparatingHomogeneousCoordinates.exists_quotient_of_integral (S : SeparatingHomogeneousCoordinates D M w z) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : ModularFunctionBounds.HolomorphicDivision2) {R 𝒟 : MvPolynomial (Fin r) ℂ} (hR : R.IsHomogeneous (δ + d))
     (hDenomDef : 𝒟.IsHomogeneous δ) (d0 : ∃ y ∈ D.X, eval (z y) 𝒟 ≠ 0)
     (h : Int {y ∈ D.X | eval (z y) 𝒟 ≠ 0} Set.univ d (fun y => eval (z y) R / eval (z y) 𝒟) z) :
-    ∃ φ, D.hFLe3 M (w * d) φ ∧ ∀ y ∈ D.X, eval (z y) R = φ y * eval (z y) 𝒟 := by
+    ∃ φ, D.IsAutomorphicForm M (w * d) φ ∧ ∀ y ∈ D.X, eval (z y) R = φ y * eval (z y) 𝒟 := by
   obtain ⟨C, hC⟩ := norm_bound_of_integral h fun y m => S.ne y m.1
   have a := S.ev hR
   have b := S.ev hDenomDef
@@ -180,7 +180,7 @@ theorem SeparatingHomogeneousCoordinates.left_supplement_of_base (S : Separating
         (Finset.mem_univ i))) (pow_le_pow_right₀ (le_add_of_nonneg_right (norm_nonneg _)) (Finset.single_le_sum
           (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))) (by positivity) (by positivity))) d) (by positivity) (abs_nonneg _)
   refine ⟨_, ⟨hQCompMem, fun γ m y x => ?_⟩, e⟩
-  have hMembershipConsequence := hPowDiv2.IsFreeSeparatingTheta.isAut_unipotent_real ((hDivMulLe.GradedRelations.grading_rep S.m0 S.base_ad_cube_mul_vec).1 m)
+  have hMembershipConsequence := SubdataAndModularForms.IsFreeSeparatingTheta.isAut_unipotent_real ((ModularFunctionBounds.GradedRelations.grading_rep S.m0 S.base_ad_cube_mul_vec).1 m)
   refine (div_eq_iff (pow_ne_zero _ (finite_coord_valuations_below_one cn hMembershipConsequence x).1)).1 (sub_eq_zero.1 ((c.eq_zero_of_eventually_zero_convex ((relMatrix D).sub_mem (((hEntrywiseAnalytic D).2.2 γ (w * d) _ hMembershipConsequence).1 hQCompMem) hQCompMem).1
     b.1.1 fun y x => ?_).resolve_right (fun n => d0.elim fun y m => m.2 (n y m.1)) y x)) |>.trans (mul_comm _ _)
   have hUnitAtX := (finite_coord_valuations_below_one cn hMembershipConsequence x).1
@@ -191,8 +191,8 @@ theorem SeparatingHomogeneousCoordinates.left_supplement_of_base (S : Separating
   field_simp
   linear_combination -(mul_left_cancel₀ (pow_ne_zero _ hUnitAtX) e1)
 omit c in
-theorem all_mem_of_integral_coordinates {r' k : ℕ} {u : _ → Option (Fin r) → ℂ} {θ : _ → Fin r' → ℂ} (hyPolar : hLtMulDivSucc.K.depth4 M w z (optionWeights j) u some) (w0 : 0 < w)
-    (it : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f z) (hCoordSpec12 : ∀ i, D.hFLe3 M k (θ · i)) (T) (t : approxClosure T)
+theorem all_mem_of_integral_coordinates {r' k : ℕ} {u : _ → Option (Fin r) → ℂ} {θ : _ → Fin r' → ℂ} (hyPolar : ModelValuationsAndHeights.K.depth4 M w z (optionWeights j) u some) (w0 : 0 < w)
+    (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f z) (hCoordSpec12 : ∀ i, D.IsAutomorphicForm M k (θ · i)) (T) (t : approxClosure T)
     (s : ∀ i, toCoordinateRing4 D.X (Sum.elim (fun o => w * optionWeights j o) fun _ => k) (fun y => Sum.elim (u y) (θ y)) (X (.inl (some i))) ∈ T) (x) : x ∈ T := by
   have hXWeightedHomogeneous := isWeightedHomogeneous_X ℂ (Sum.elim (fun o : Option (Fin r) => w * optionWeights j o) fun _ : Fin r' => k)
   have x1 := fun i => hXWeightedHomogeneous (.inl (some i))
@@ -215,13 +215,13 @@ theorem all_mem_of_integral_coordinates {r' k : ℕ} {u : _ → Option (Fin r) �
       rwa [Sum.elim_inr, smul_eq_mul] at this
     · simp only [map_pow, eval_X, Sum.elim_inl, Sum.elim_inr, hyPolar.eq]
       exact it _ _ (homogeneous_pow3 (hCoordSpec12 i) w)
-theorem SeparatingHomogeneousCoordinates.exists_principal_open_in_image2 (S : SeparatingHomogeneousCoordinates D M w z) (hDistLe6 : ThetaBaseExistence) (it : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f z) {u : _ → Option (Fin r) → ℂ}
-    (hyPolar : hLtMulDivSucc.K.depth4 M w z (optionWeights j) u some) : ∃ h i, (∃ x ∈ natSmulCancels D.X (optionWeights j) u, eval (x ∘ some) h ≠ 0) ∧ ∀ x ∈ transport2 D.X (optionWeights j) u,
+theorem SeparatingHomogeneousCoordinates.exists_principal_open_in_image2 (S : SeparatingHomogeneousCoordinates D M w z) (hThetaBase : ThetaBaseExistence) (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f z) {u : _ → Option (Fin r) → ℂ}
+    (hyPolar : ModelValuationsAndHeights.K.depth4 M w z (optionWeights j) u some) : ∃ h i, (∃ x ∈ natSmulCancels D.X (optionWeights j) u, eval (x ∘ some) h ≠ 0) ∧ ∀ x ∈ transport2 D.X (optionWeights j) u,
       eval (x ∘ some) h ≠ 0 → x ∈ natSmulCancels D.X (optionWeights j) u ∧ x (some i) ≠ 0 := by
-  obtain ⟨r', θ, 𝒯, b⟩ := hDistLe6 D M S.m0 S.base_ad_cube_mul_vec
+  obtain ⟨r', θ, 𝒯, b⟩ := hThetaBase D M S.m0 S.base_ad_cube_mul_vec
   obtain ⟨k, hKPos, hk⟩ := b.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hKPos.ne'
-  have hCoordSpec12 : ∀ i, D.hFLe3 M (k + 1) (θ · i) := fun i => by simpa using (hk 1 _).2 ⟨X i, isHomogeneous_X ℂ i, fun y _ => (eval_X i).symm⟩
+  have hCoordSpec12 : ∀ i, D.IsAutomorphicForm M (k + 1) (θ · i) := fun i => by simpa using (hk 1 _).2 ⟨X i, isHomogeneous_X ℂ i, fun y _ => (eval_X i).symm⟩
   have := c.hermitianDomain2 (k := 1) (wt := Sum.elim (fun o => w * optionWeights j o) fun _ => k + 1) (u := fun y => Sum.elim (u y) (θ y)) fun o => by
     rw [one_mul]
     cases o
@@ -257,8 +257,8 @@ theorem SeparatingHomogeneousCoordinates.exists_principal_open_in_image2 (S : Se
   have e3 := e2.symm.trans_ne e
   simp only [map_mul, map_prod, eval_X, mul_ne_zero_iff] at e3
   exact ⟨inl_mem_of_theta_nonvanishing hyPolar b.model (fun j f a => (hk j f).1 a) v1 e3.1.1 (Function.ne_iff.2 ⟨i₀, e3.1.2.1⟩) ⟨T, t1, e3.1.2.2⟩, e3.1.1⟩
-theorem SeparatingHomogeneousCoordinates.extra_coord_homogeneous_quotient (S : SeparatingHomogeneousCoordinates D M w z) (hDistLe6 : ThetaBaseExistence) (it : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f z) {u : _ → Option (Fin r) → ℂ}
-    (hyPolar : hLtMulDivSucc.K.depth4 M w z (optionWeights j) u some) : ∃ (i : ℕ) (P Q : MvPolynomial (Fin r) ℂ), P.IsHomogeneous (i + j) ∧ Q.IsHomogeneous i ∧
+theorem SeparatingHomogeneousCoordinates.extra_coord_homogeneous_quotient (S : SeparatingHomogeneousCoordinates D M w z) (hDistLe6 : ThetaBaseExistence) (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f z) {u : _ → Option (Fin r) → ℂ}
+    (hyPolar : ModelValuationsAndHeights.K.depth4 M w z (optionWeights j) u some) : ∃ (i : ℕ) (P Q : MvPolynomial (Fin r) ℂ), P.IsHomogeneous (i + j) ∧ Q.IsHomogeneous i ∧
       (∃ y ∈ D.X, eval (z y) Q ≠ 0) ∧ ∀ y ∈ D.X, u y none * eval (z y) Q = eval (z y) P := by
   simp only [show ∀ y, z y = u y ∘ some from fun y => funext fun i => (hyPolar.eq y i).symm]
   obtain ⟨h, i₁, ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩, hh⟩ := S.exists_principal_open_in_image2 c hDistLe6 it hyPolar
@@ -282,9 +282,9 @@ theorem SeparatingHomogeneousCoordinates.extra_coord_homogeneous_quotient (S : S
   have hCoordEq := hPointwiseEq i₁
   rw [show z _ i₁ = _ * z y i₁ from (S.coordForm i₁).2 γ a1 y m, ← mul_assoc, mul_left_inj' hFactorsNeZero.2] at hCoordEq
   exact funext fun o => by rw [show u _ o = _ * u y o from (hyPolar.coordForm o).2 γ a1 y m, ← hCoordEq, mul_pow, pow_mul, mul_assoc]
-theorem SeparatingHomogeneousCoordinates.form_homogeneous_quotient (S : SeparatingHomogeneousCoordinates D M w z) (hDistLe6 : ThetaBaseExistence) (it : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f z) (hf : D.hFLe3 M (w * j) f) :
+theorem SeparatingHomogeneousCoordinates.form_homogeneous_quotient (S : SeparatingHomogeneousCoordinates D M w z) (hDistLe6 : ThetaBaseExistence) (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f z) (hf : D.IsAutomorphicForm M (w * j) f) :
     ∃ (i : ℕ) (P Q : MvPolynomial (Fin r) ℂ), P.IsHomogeneous (i + j) ∧ Q.IsHomogeneous i ∧ (∃ y ∈ D.X, eval (z y) Q ≠ 0) ∧
       ∀ y ∈ D.X, f y * eval (z y) Q = eval (z y) P := by
   simpa only [Option.elim_none] using S.extra_coord_homogeneous_quotient c hDistLe6 it (S.hyPolar hf)
 
-end PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
+end PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra

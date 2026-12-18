@@ -30,12 +30,12 @@ open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportData W} {η l η' l' : ℝ} {j : ℕ}
   [W.IsDense] {G G' : DigitFamily W j} {O : GrowthLiftData D η l G} {O' : GrowthLiftData D η' l' G'}
 
-private theorem lift_const_indicator (O : GrowthLiftData D η l G) (h : PrimeCoordinates.Orthogonal2 p η l)
+private theorem lift_const_indicator (O : GrowthLiftData D η l G) (h : PrimeCoordinates.WindowBounds p η l)
     (hG : Good D η l j G) (c : ℝ≥0) :
     O.Lift c (Set.univ.indicator fun _ => c) fun E => c • prependDigit G E := by
   simpa [Pi.smul_def] using (O.lift_prepend_digit h hG).smul h hG c
 
-private theorem energy_le_upperThreshold_window (h' : PrimeCoordinates.Orthogonal2 p η' l') (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) {μ : ℝ}
+private theorem energy_le_upperThreshold_window (h' : PrimeCoordinates.WindowBounds p η' l') (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) {μ : ℝ}
     (hμ : 1 ≤ μ) : energy η' l' μ ≤ (upperThreshold η' l' • windowWeight η l) μ := by
   by_cases hA : μ ∈ joinShiftedUnit η l
   · simp only [Pi.smul_apply, windowWeight, Set.indicator_of_mem hA, Pi.one_apply, smul_eq_mul, mul_one]
@@ -43,10 +43,10 @@ private theorem energy_le_upperThreshold_window (h' : PrimeCoordinates.Orthogona
   · simp [nonpos_iff_eq_zero.1 (not_lt.1 fun e => hA (sub ((h'.energy_le_and_pos_iff μ).2.1 e)))]
 
 omit [Fact p.Prime] in
-private theorem toNNReal_le_upperThreshold (h : PrimeCoordinates.Orthogonal2 p η l) : l.toNNReal ≤ upperThreshold η l :=
+private theorem toNNReal_le_upperThreshold (h : PrimeCoordinates.WindowBounds p η l) : l.toNNReal ≤ upperThreshold η l :=
   Real.toNNReal_le_toNNReal (by rw [hi2]; nlinarith [h.hEtaPos, h.one_le_l])
 
-variable (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l') (hG : Good D η l j G)
+variable (h : PrimeCoordinates.WindowBounds p η l) (h' : PrimeCoordinates.WindowBounds p η' l') (hG : Good D η l j G)
   (hG' : Good D η' l' j G') (le : Le G' G)
 include h h' hG hG' le
 
@@ -65,7 +65,7 @@ private theorem exists_lift_ge2 (O : GrowthLiftData D η l G) {q' : DigitFamily 
     (fun E E' hE => ?_) (fun E => inFixedPolar_importedPlaneHeight hq'.symmetric2 r' _) (fun E => inFixedPolar_importedPlaneHeight hq.symmetric2 r _)
     (fun E => FiniteBound.fibre_interp_six_eq_energy_shifted_step h' hG' hq' .univ (Set.subset_univ _) hx'
       (E₁ := fun ω => (E ω).1))
-    (fun E => hqSpec (fun ω => (E ω).1) (fun ω => (E ω).2)) fun v => importedPlaneHeight_mono hx'.symmetric2 y' hx.symmetric2.eqv
+    (fun E => hqSpec (fun ω => (E ω).1) (fun ω => (E ω).2)) fun v => pairComponent_mono hx'.symmetric2 y' hx.symmetric2.eqv
       y.eqv ((prepend_digit_mono hG'.symmetric2.eqv (hG'.le_partition_element_bound h') hG.symmetric2.eqv le).smul c)
       ((FiniteBound.up_le_up j.le_succ le).smul c) v)⟩
   exact hx'.fibre_interp_shifted_step_box_of_indep h' hG' (E₁ := fun ω => (E ω).1) hE.of_pair_left _ hE.linear_independent_of_cover _

@@ -21,7 +21,7 @@ theorem val_nonneg (a : L) : 0 ≤ val a := CompleteValuedLattice.val_bot (L := 
 theorem val_le_total (a : L) : val a ≤ mass2 L := val_mono le_top
 
 instance (x y : Filtration2 L) : IsFiniteMeasure (jointMeasure x y) := (exists_joint_measure x y).choose_spec.1
-instance (x : Filtration2 L) : IsFiniteMeasure x.extendedGroupLaw := by unfold extendedGroupLaw; infer_instance
+instance (x : Filtration2 L) : IsFiniteMeasure x.marginalMeasure := by unfold marginalMeasure; infer_instance
 theorem jointMeasure_Ici_prod_Ici (x y : Filtration2 L) (a b : ℝ) : (jointMeasure x y).real (Ici a ×ˢ Ici b) = val (x.step a ⊓ y.step b) :=
   (exists_joint_measure x y).choose_spec.2 a b
 
@@ -97,28 +97,28 @@ theorem jointMeasure_univ_prod_Ici (x y : Filtration2 L) (b : ℝ) : (jointMeasu
 private theorem map_fst_jointMeasure_Ici (x y : Filtration2 L) (a : ℝ) : ((jointMeasure x y).map Prod.fst).real (Ici a) = val (x.step a) := by
   rw [map_measureReal_apply measurable_fst measurableSet_Ici, ← prod_univ, jointMeasure_Ici_prod_univ]
 
-theorem distribution_Ici (x : Filtration2 L) (a : ℝ) : x.extendedGroupLaw.real (Ici a) = val (x.step a) := map_fst_jointMeasure_Ici x x a
+theorem distribution_Ici (x : Filtration2 L) (a : ℝ) : x.marginalMeasure.real (Ici a) = val (x.step a) := map_fst_jointMeasure_Ici x x a
 
-theorem distribution_univ (x : Filtration2 L) : x.extendedGroupLaw.real univ = mass2 L := by
-  have lim := tendsto_measureReal_iUnion x.extendedGroupLaw monotone_Ici_neg_nat
+theorem distribution_univ (x : Filtration2 L) : x.marginalMeasure.real univ = mass2 L := by
+  have lim := tendsto_measureReal_iUnion x.marginalMeasure monotone_Ici_neg_nat
   rw [iUnion_Ici_neg_nat] at lim
   simp only [distribution_Ici] at lim
   exact tendsto_nhds_unique lim (tendsto_val_step_neg_nat x)
 
-theorem extendedGroupLaw_eq_of_tail (x : Filtration2 L) {μ : Measure ℝ} [IsFiniteMeasure μ] (h : ∀ a, μ.real (Ici a) = val (x.step a)) :
-    x.extendedGroupLaw = μ :=
+theorem filtrationLaw_eq_of_tail (x : Filtration2 L) {μ : Measure ℝ} [IsFiniteMeasure μ] (h : ∀ a, μ.real (Ici a) = val (x.step a)) :
+    x.marginalMeasure = μ :=
   Measure.ext_of_Ici _ _ fun a => (measureReal_eq_measureReal_iff).1 (by rw [distribution_Ici, h])
 
-theorem map_fst_jointMeasure (x y : Filtration2 L) : (jointMeasure x y).map Prod.fst = x.extendedGroupLaw := (extendedGroupLaw_eq_of_tail x (map_fst_jointMeasure_Ici x y)).symm
+theorem map_fst_jointMeasure (x y : Filtration2 L) : (jointMeasure x y).map Prod.fst = x.marginalMeasure := (filtrationLaw_eq_of_tail x (map_fst_jointMeasure_Ici x y)).symm
 
-theorem map_snd_jointMeasure (x y : Filtration2 L) : (jointMeasure x y).map Prod.snd = y.extendedGroupLaw := by
+theorem map_snd_jointMeasure (x y : Filtration2 L) : (jointMeasure x y).map Prod.snd = y.marginalMeasure := by
   rw [jointMeasure_swap y x, Measure.map_map measurable_snd measurable_swap]
   exact map_fst_jointMeasure y x
 
 theorem jointMeasure_univ (x y : Filtration2 L) : (jointMeasure x y).real univ = mass2 L := by
   rw [← distribution_univ x, ← map_fst_jointMeasure x y, map_measureReal_apply measurable_fst MeasurableSet.univ, preimage_univ]
 
-theorem distribution_Iio (x : Filtration2 L) (a : ℝ) : x.extendedGroupLaw.real (Iio a) = mass2 L - val (x.step a) := by
+theorem distribution_Iio (x : Filtration2 L) (a : ℝ) : x.marginalMeasure.real (Iio a) = mass2 L - val (x.step a) := by
   rw [← compl_Ici, measureReal_compl measurableSet_Ici, distribution_univ, distribution_Ici]
 
 private theorem lintegral_weighted_tail_lt_top {μ : Measure ℝ} [IsFiniteMeasure μ] {s : ℝ → Set ℝ} {g : ℝ → ℝ}
@@ -136,24 +136,24 @@ private theorem memLp_two_of_lintegral_sq_lt_top {μ : Measure ℝ} {f : ℝ →
   rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun a => sq_nonneg _)]
   simpa using h
 
-theorem memLp_two_id2 (x : Filtration2 L) : MemLp (fun a : ℝ => a) 2 x.extendedGroupLaw := by
+theorem memLp_two_id2 (x : Filtration2 L) : MemLp (fun a : ℝ => a) 2 x.marginalMeasure := by
   have m₁ : Measurable fun a : ℝ => max a 0 := by fun_prop
   have m₂ : Measurable fun a : ℝ => max (-a) 0 := by fun_prop
-  have pos : MemLp (fun a : ℝ => max a 0) 2 x.extendedGroupLaw := by
+  have pos : MemLp (fun a : ℝ => max a 0) 2 x.marginalMeasure := by
     refine memLp_two_of_lintegral_sq_lt_top m₁ ?_
     rw [lintegral_rpow_eq_lintegral_meas_le_mul _ (f := fun a => max a 0) (ae_of_all _ fun a => le_max_right a 0)
       m₁.aemeasurable two_pos]
-    refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (lintegral_weighted_tail_lt_top x.lowerIntegrable fun t ht => ?_)
+    refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (lintegral_weighted_tail_lt_top x.posTailIntegrable fun t ht => ?_)
     rw [← distribution_Ici]
     congr 2
     ext a
     simp [ht.not_ge]
-  have neg : MemLp (fun a : ℝ => max (-a) 0) 2 x.extendedGroupLaw := by
+  have neg : MemLp (fun a : ℝ => max (-a) 0) 2 x.marginalMeasure := by
     refine memLp_two_of_lintegral_sq_lt_top m₂ ?_
     rw [lintegral_rpow_eq_lintegral_meas_lt_mul _ (f := fun a => max (-a) 0)
       (ae_of_all _ fun a => le_max_right (-a) 0) m₂.aemeasurable two_pos]
     have int : IntegrableOn (fun t => -t * (mass2 L - val (x.step (-t)))) (Ioi 0) := by
-      have h := x.upperIntegrable
+      have h := x.negTailIntegrable
       rw [← neg_zero] at h
       exact h.comp_neg_Ioi
     refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (lintegral_weighted_tail_lt_top int.neg fun t ht => ?_)

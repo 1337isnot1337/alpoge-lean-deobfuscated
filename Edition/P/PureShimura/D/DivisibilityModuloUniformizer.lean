@@ -11,9 +11,9 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt DiagonalTorsion)
 open PureShimura2.ModPFrobenius
-open LinearGroup (IsCoherentSeq smooth_hypersurfaces_result mul_le_shifted_ack_pow limMatrix_mul preservesLie_complexify limMatrix_eq_of_congr limMatrix_const_one exists_int_of_limMatrix_eq_rat congr_iff_limMatrix_eq ratCongr_iff_limMatrix_intertwines ratEmbed_mul ratEmbed_one injective_restrict)
+open LinearGroup (IsCoherentSeq smooth_hypersurfaces_result ratMatrixToAlgebra limMatrix_mul preservesLie_complexify limMatrix_eq_of_congr limMatrix_const_one exists_int_of_limMatrix_eq_rat congr_iff_limMatrix_eq ratCongr_iff_limMatrix_intertwines ratEmbed_mul ratEmbed_one injective_restrict)
 
 section
 variable {p n : ℕ} {v : Place2 p} {π : ℂ} {l m o : Type}
@@ -50,7 +50,7 @@ theorem eventually_padic_expansion_of_field (K : TriBits) (f : FiniteDimensional
       rw [show y = (x - a) / p by rw [e, add_sub_cancel_left, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hp.ne_zero)]]
       exact div_mem (sub_mem m (intCast_mem _ _)) (natCast_mem _ _)) b
     exact ⟨a + p * a', y', b', by rw [e, e']; push_cast; ring⟩
-theorem exists_coprime_denominator2 (hp : p.Prime) {α : SquareMatrix n ℚ} (h : MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators α)) : ∃ d : ℕ, 0 < d ∧ d.Coprime p ∧ ∃ A, queryKey A = (d : ℚ) • α := by
+theorem exists_coprime_denominator2 (hp : p.Prime) {α : SquareMatrix n ℚ} (h : MultiIndex2 v.V.toSubring (ratMatrixToComplex α)) : ∃ d : ℕ, 0 < d ∧ d.Coprime p ∧ ∃ A, queryKey A = (d : ℚ) • α := by
   refine ⟨∏ s : _ × _, (α s.1 s.2).den, Finset.prod_pos fun _ _ => Rat.den_pos _, Nat.Coprime.prod_left fun s _ =>
     (hp.coprime_iff_not_dvd.2 fun ⟨c, e⟩ => hp.one_lt.ne' (Nat.eq_one_of_dvd_coprimes (α s.1 s.2).reduced ?_ ⟨c, e⟩)).symm, mem_all_valuation_iff_integral.1 fun i j => ?_⟩
   · refine Int.natCast_dvd.1 (dvd_of_valuation_lt_one (v := v) hp (Eq.trans_lt (congrArg _ ?_) (scaleChain (mul_mem (natCast_mem _ c) (h s.1 s.2)) v.lt)))
@@ -68,9 +68,9 @@ theorem isIntegralMatrix.r [Fintype m] {A : Matrix m o ℂ} (h : isIntegralMatri
   rw [isIntegralMatrix, ← Matrix.smul_mul]; exact MultiIndex2.mul h k
 theorem isIntegralMatrix.q [Fintype l] {A : Matrix o l ℂ} (h : isIntegralMatrix v π X) (k : MultiIndex2 v.V.toSubring A) : isIntegralMatrix v π (A * X) := by
   rw [isIntegralMatrix, ← Matrix.mul_smul]; exact MultiIndex2.mul k h
-theorem divisible_of_congruent {N : ℕ} {A B : SquareMatrix n ℤ} (h : sameValueAt N A B) : isIntegralMatrix v N (criterion_of_coordinate_denominators (queryKey A) - criterion_of_coordinate_denominators (queryKey B)) := fun i j => by
+theorem divisible_of_congruent {N : ℕ} {A B : SquareMatrix n ℤ} (h : sameValueAt N A B) : isIntegralMatrix v N (ratMatrixToComplex (queryKey A) - ratMatrixToComplex (queryKey B)) := fun i j => by
   obtain ⟨c, e⟩ := h i j
-  rw [show ((N : ℂ)⁻¹ • (criterion_of_coordinate_denominators (queryKey A) - criterion_of_coordinate_denominators (queryKey B))) i j = (N : ℂ)⁻¹ * (N * c) from congrArg ((N : ℂ)⁻¹ * ·)
+  rw [show ((N : ℂ)⁻¹ • (ratMatrixToComplex (queryKey A) - ratMatrixToComplex (queryKey B))) i j = (N : ℂ)⁻¹ * (N * c) from congrArg ((N : ℂ)⁻¹ * ·)
     (show ((A i j : ℚ) : ℂ) - (B i j : ℚ) = _ by simpa using congrArg (Int.cast : ℤ → ℂ) e)]
   by_cases z : (N : ℂ) = 0 <;> simp [z]
 theorem valuation_add_eq_one {x y : ℂ} (h : v.V.valuation x = 1) (k : v.V.valuation y < 1) : v.V.valuation (x + y) = 1 :=
@@ -78,7 +78,7 @@ theorem valuation_add_eq_one {x y : ℂ} (h : v.V.valuation x = 1) (k : v.V.valu
 theorem ne_zero_of_valuation_eq_one5 {x : ℂ} (h : v.V.valuation x = 1) : x ≠ 0 := fun e => by simp [e] at h
 end
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {p : ℕ} {v : Place2 p} {θ : SquareMatrix D.n ℚ} {a : Vec2 D.n ℚ}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {p : ℕ} {v : Place2 p} {θ : SquareMatrix D.n ℚ} {a : Vec2 D.n ℚ}
 theorem hasHomogeneousRepresentation_map5 {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) {g : SquareMatrix D.n R} (h : L.harm D.L g) : L.harm D.L (g.map f) := fun x => by
   have e : ∀ i, g.map f * adLinear D.L S (Pi.single i 1) = adLinear D.L S (g.map f *ᵥ Pi.single i 1) * g.map f := fun i => by
     have := congrArg f.mapMatrix (h (Pi.single i 1))
@@ -95,10 +95,10 @@ theorem hom_of_fixed {θ'} (m : D.y₀ ∈ project2 𝔱) (h : L.harm D.L θ) (i
       (fun a k => (realMatrix_mulVec_cast θ a).trans (congrArg countable_algebraicClosure_rat (f a k))) m⟩
     (Set.forall_mem_image.2 fun _ c => (hasHomogeneousRepresentation_map5 (Rat.castHom ℝ) h).periodPoints2 ((ratMatrixToReal_mul ..).symm.trans ((congrArg _ i).trans realMatrix_one))
       (connectedComponentIn_subset _ _ c)) ⟨y, b, rfl⟩⟩
-theorem permutationTags_mulVec (A : SquareMatrix D.n ℚ) (x) : permutationTags (countable_algebraicClosure_rat (A *ᵥ x)) = criterion_of_coordinate_denominators A *ᵥ permutationTags (countable_algebraicClosure_rat x) := (congrArg permutationTags (realMatrix_mulVec_cast A x)).symm.trans (complexify_action_mulVec A _)
-theorem cast_ad_eq_ad (x : Vec2 D.n ℚ) : criterion_of_coordinate_denominators (ad D.L ℚ x) = ad D.L ℂ (permutationTags (countable_algebraicClosure_rat x)) := ad_map_ringHom (Rat.castHom ℂ) x
-theorem mulVec_eq_on_degreeBlock {A B : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, A *ᵥ a = B *ᵥ a) : ∀ x ∈ degreeBlock 𝔱, criterion_of_coordinate_denominators A *ᵥ x = criterion_of_coordinate_denominators B *ᵥ x :=
-  (Submodule.span_le (p := LinearMap.eqLocus (criterion_of_coordinate_denominators A).mulVecLin (criterion_of_coordinate_denominators B).mulVecLin)).2 (by
+theorem permutationTags_mulVec (A : SquareMatrix D.n ℚ) (x) : permutationTags (countable_algebraicClosure_rat (A *ᵥ x)) = ratMatrixToComplex A *ᵥ permutationTags (countable_algebraicClosure_rat x) := (congrArg permutationTags (realMatrix_mulVec_cast A x)).symm.trans (complexify_action_mulVec A _)
+theorem cast_ad_eq_ad (x : Vec2 D.n ℚ) : ratMatrixToComplex (ad D.L ℚ x) = ad D.L ℂ (permutationTags (countable_algebraicClosure_rat x)) := ad_map_ringHom (Rat.castHom ℂ) x
+theorem mulVec_eq_on_degreeBlock {A B : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, A *ᵥ a = B *ᵥ a) : ∀ x ∈ degreeBlock 𝔱, ratMatrixToComplex A *ᵥ x = ratMatrixToComplex B *ᵥ x :=
+  (Submodule.span_le (p := LinearMap.eqLocus (ratMatrixToComplex A).mulVecLin (ratMatrixToComplex B).mulVecLin)).2 (by
     rintro _ ⟨a, m, rfl⟩
     exact (permutationTags_mulVec A a).symm.trans ((congrArg (fun x => permutationTags (countable_algebraicClosure_rat x)) (h a m)).trans (permutationTags_mulVec B a)))
 theorem homogeneousRep_mul_one_add_ad (ρ : firstRadius D 𝔱) {B} (i : B * (1 - ad D.L ℚ a) = 1) : L.harm D.L (B * (1 + ad D.L ℚ a)) := fun x => ext_iff_mulVec.2 fun y => by
@@ -149,20 +149,20 @@ theorem torus_similitude_padic_approx_holds (hBase55 : ExistsBoundedBaseRep) : T
   generalize p ^ (j + 1) = N at *
   have i' := mul_eq_one_comm.1 i
   have hDeg := fun σ => dg _ _ (ρ.wt σ)
-  have hFixed : ∀ x ∈ degreeBlock 𝔱, criterion_of_coordinate_denominators P *ᵥ x = x := fun x m => (mulVec_eq_on_degreeBlock (B := 1) (by simpa using p2) x m).trans (by rw [rat_cast_single_one, one_mulVec])
+  have hFixed : ∀ x ∈ degreeBlock 𝔱, ratMatrixToComplex P *ᵥ x = x := fun x m => (mulVec_eq_on_degreeBlock (B := 1) (by simpa using p2) x m).trans (by rw [rat_cast_single_one, one_mulVec])
   have hAdjoin : ∀ s' : Fin ρ.r → ℂ, (∀ σ, s' σ ∈ IntermediateField.adjoin ℚ s ∧ v.V.valuation (s' σ) = 1 ∧ v.V.valuation (s' σ + 1) = 1) →
       ∃ (d : ℕ) (θ : SquareMatrix D.n ℚ) (l : Fin ρ.r → ℂ), d.Coprime p ∧ IsBoundedIsogeny D D d θ ∧ (∀ a ∈ 𝔱, θ *ᵥ a = a) ∧
-        (∀ k, criterion_of_coordinate_denominators θ *ᵥ ρ.e k = l k.1 ^ (1 - (k.2.1 : ℤ)) • ρ.e k) ∧ ∀ σ, (N : ℂ)⁻¹ * (l σ - s' σ) ∈ v.V := fun s' h => by
+        (∀ k, ratMatrixToComplex θ *ᵥ ρ.e k = l k.1 ^ (1 - (k.2.1 : ℤ)) • ρ.e k) ∧ ∀ σ, (N : ℂ)⁻¹ * (l σ - s' σ) ∈ v.V := fun s' h => by
     let x := ∑ σ, ((s' σ - 1) / (s' σ + 1)) • ρ.e (σ, 1)
     choose b y m e using fun k => ap (∑ σ, _ * ρ.e (σ, 1) k) (sum_mem fun σ _ => mul_mem (div_mem (sub_mem (h σ).1 (one_mem _))
       (add_mem (h σ).1 (one_mem _))) (IntermediateField.subset_adjoin _ _ (.inr ⟨(_, k), rfl⟩))) (sum_mem fun σ _ =>
         mul_mem (mul_mem (sub_mem (mem_of_valuation_le_one2 (h σ).2.1.le) (one_mem _)) (mem_of_valuation_le_one2 (by simp [(h σ).2.2]))) (hIsFormula _ _))
     have hO := (o.1.2.1 _).1 (p1 (matrixCentralizer b))
-    obtain ⟨α, z⟩ : ∃ α : Fin ρ.r → ℂ, ∀ k, criterion_of_coordinate_denominators (ad D.L ℚ (P *ᵥ matrixCentralizer b)) *ᵥ ρ.e k = (α k.1 * (1 - (k.2.1 : ℂ))) • ρ.e k :=
+    obtain ⟨α, z⟩ : ∃ α : Fin ρ.r → ℂ, ∀ k, ratMatrixToComplex (ad D.L ℚ (P *ᵥ matrixCentralizer b)) *ᵥ ρ.e k = (α k.1 * (1 - (k.2.1 : ℂ))) • ρ.e k :=
       ⟨fun σ => ρ.e.repr (permutationTags (countable_algebraicClosure_rat (P *ᵥ matrixCentralizer b))) (σ, 1), fun k => cast_ad_eq_ad _ ▸ (IsIntegralAutomorph.tor ρ.wt fun σ => by
         rw [ad_mul_vec_antisymm, ← cast_ad_eq_ad, mulVec_eq_on_degreeBlock (B := 0) (by simpa using hO) _ (ρ.tor σ)]; simp).2 k.1 k.2⟩
     have c : ∀ σ, (N : ℂ)⁻¹ * ((s' σ - 1) / (s' σ + 1) - α σ) ∈ v.V := fun σ => by
-      have q : criterion_of_coordinate_denominators P *ᵥ y = (N : ℂ)⁻¹ • (x - permutationTags (countable_algebraicClosure_rat (P *ᵥ matrixCentralizer b))) := by
+      have q : ratMatrixToComplex P *ᵥ y = (N : ℂ)⁻¹ • (x - permutationTags (countable_algebraicClosure_rat (P *ᵥ matrixCentralizer b))) := by
         rw [permutationTags_mulVec, ← congrArg (· - _) (hFixed x (sum_mem fun σ _ => Submodule.smul_mem _ _ (ρ.tor σ))), ← mulVec_sub, ← mulVec_smul]
         exact congrArg _ (funext fun k => by simp [x, e, permutationTags, countable_algebraicClosure_rat, matrixCentralizer, hPowCastNe])
       have := MultiIndex2.ad (L := D.L) (inputVar.mul_vec_eq_of_cm_fixed_torsion m)
@@ -175,8 +175,8 @@ theorem torus_similitude_padic_approx_holds (hBase55 : ExistsBoundedBaseRep) : T
       exact ⟨Eq.trans (congrArg _ (by field_simp; ring)) (valuation_add_eq_one (x := 2 / (s' σ + 1)) (by simp [h2, hValTwo]) (πs (c σ))),
         Eq.trans (congrArg _ (by field_simp; ring)) (valuation_add_eq_one (x := 2 * s' σ / (s' σ + 1)) (by simp [h1, h2, hValTwo])
           ((v.V.valuation.map_neg _).trans_lt (πs (c σ))))⟩
-    have dt : ∀ (X : SquareMatrix D.n ℚ) (l : _ → ℂ), (∀ k, v.V.valuation (l k) = 1) → (∀ k, criterion_of_coordinate_denominators X *ᵥ ρ.e k = l k • ρ.e k) → X⁻¹ * X = 1 ∧
-        MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators X) ∧ ∀ k, criterion_of_coordinate_denominators X⁻¹ *ᵥ ρ.e k = (l k)⁻¹ • ρ.e k := fun X l h q => by
+    have dt : ∀ (X : SquareMatrix D.n ℚ) (l : _ → ℂ), (∀ k, v.V.valuation (l k) = 1) → (∀ k, ratMatrixToComplex X *ᵥ ρ.e k = l k • ρ.e k) → X⁻¹ * X = 1 ∧
+        MultiIndex2 v.V.toSubring (ratMatrixToComplex X) ∧ ∀ k, ratMatrixToComplex X⁻¹ *ᵥ ρ.e k = (l k)⁻¹ • ρ.e k := fun X l h q => by
       have r : X⁻¹ * X = 1 := nonsing_inv_mul X (Ne.isUnit fun z => by
         have := (Rat.castHom ℂ).map_det X
         rw [z, map_zero, show (Rat.castHom ℂ).mapMatrix X = _ from dg _ _ q, det_mul_right_comm, i', one_mul, det_diagonal] at this
@@ -186,13 +186,13 @@ theorem torus_similitude_padic_approx_holds (hBase55 : ExistsBoundedBaseRep) : T
     obtain ⟨r, -, r'⟩ := dt (1 - ad D.L ℚ (P *ᵥ matrixCentralizer b)) (fun k => 1 - α k.1 * (1 - (k.2.1 : ℂ))) (by
       rintro ⟨σ, k⟩
       fin_cases k <;> norm_num [n]) fun k => by
-        rw [show criterion_of_coordinate_denominators (1 - _) = criterion_of_coordinate_denominators 1 - criterion_of_coordinate_denominators _ from map_sub (Rat.castHom ℂ).mapMatrix _ _, rat_cast_single_one, sub_mulVec, z, sub_smul, one_mulVec, one_smul]
+        rw [show ratMatrixToComplex (1 - _) = ratMatrixToComplex 1 - ratMatrixToComplex _ from map_sub (Rat.castHom ℂ).mapMatrix _ _, rat_cast_single_one, sub_mulVec, z, sub_smul, one_mulVec, one_smul]
     have g := homogeneousRep_mul_one_add_ad ρ r
     have f : ∀ a ∈ 𝔱, ((1 - ad D.L ℚ (P *ᵥ matrixCentralizer b))⁻¹ * (1 + ad D.L ℚ (P *ᵥ matrixCentralizer b))) *ᵥ a = a := fun a m => by
       simpa only [← mulVec_mulVec, add_mulVec, sub_mulVec, hO a m, add_zero, sub_zero, one_mulVec] using congrArg (· *ᵥ a) r
-    have q : ∀ k, criterion_of_coordinate_denominators ((1 - ad D.L ℚ (P *ᵥ matrixCentralizer b))⁻¹ * (1 + ad D.L ℚ (P *ᵥ matrixCentralizer b))) *ᵥ ρ.e k =
+    have q : ∀ k, ratMatrixToComplex ((1 - ad D.L ℚ (P *ᵥ matrixCentralizer b))⁻¹ * (1 + ad D.L ℚ (P *ᵥ matrixCentralizer b))) *ᵥ ρ.e k =
         ((1 + α k.1) / (1 - α k.1)) ^ (1 - (k.2.1 : ℤ)) • ρ.e k := fun k => by
-      rw [rat_cast_int_matrix_mulVec, show criterion_of_coordinate_denominators (1 + _) = criterion_of_coordinate_denominators 1 + criterion_of_coordinate_denominators _ from map_add (Rat.castHom ℂ).mapMatrix _ _, rat_cast_single_one, ← mulVec_mulVec, add_mulVec, z,
+      rw [rat_cast_int_matrix_mulVec, show ratMatrixToComplex (1 + _) = ratMatrixToComplex 1 + ratMatrixToComplex _ from map_add (Rat.castHom ℂ).mapMatrix _ _, rat_cast_single_one, ← mulVec_mulVec, add_mulVec, z,
         one_mulVec, mulVec_add, mulVec_smul, r', smul_smul, ← add_smul]
       refine congrArg (· • _) ?_
       obtain ⟨σ, k⟩ := k
@@ -211,15 +211,15 @@ theorem torus_similitude_padic_approx_holds (hBase55 : ExistsBoundedBaseRep) : T
     exact neg_mem (mul_mem (c σ) (mem_of_valuation_le_one2 (by simp [n, (h σ).2.2])))
   have fx : ∀ k, smooth_hypersurfaces_result u *ᵥ LinearGroup.auxWidth (matrixCentralizer (P' *ᵥ Pi.single k 1)) = LinearGroup.auxWidth (matrixCentralizer (P' *ᵥ Pi.single k 1)) := fun k => (LinearGroup.transports_iff_limMatrix w.c).1 (hIgnore _ (by
     rw [LinearGroup.int_cast_mulVec_rat, hD0, smul_mulVec]; exact 𝔱.smul_mem _ (p1 _)))
-  have hCriterionEq : criterion_of_coordinate_denominators P = (d₀ : ℂ)⁻¹ • criterion_of_coordinate_denominators (queryKey P') := by
+  have hCriterionEq : ratMatrixToComplex P = (d₀ : ℂ)⁻¹ • ratMatrixToComplex (queryKey P') := by
     rw [show queryKey P' = _ from hD0, eq_inv_smul_iff₀ (Nat.cast_ne_zero.2 d0.ne')]; ext; simp
   have hInvMem : (d₀ : ℂ)⁻¹ ∈ v.V := mem_of_valuation_le_one2 (by simp [un d₀ d0 (by omega)])
   have mU := integral_castMatrix (S := v.V.toSubring) (u N)
-  have c1 : isIntegralMatrix v N ((criterion_of_coordinate_denominators (queryKey (u N)) - 1) * criterion_of_coordinate_denominators P) := by
+  have c1 : isIntegralMatrix v N ((ratMatrixToComplex (queryKey (u N)) - 1) * ratMatrixToComplex P) := by
     have := (divisible_of_congruent (v := v) (A := u N * P') (B := P') fun x y => by
       simpa [mul_apply, mulVec, dotProduct, Pi.single_apply] using (LinearGroup.congr_mulVec_iff_limMatrix w.c).2 (fx y) N hPowPos x).smul hInvMem
     rwa [smul_comm, intMatrixToRat_mul, rat_cast_int_matrix_mulVec, ← sub_one_mul, ← mul_smul_comm, ← hCriterionEq] at this
-  have c2 : ∀ σ, isIntegralMatrix v N (criterion_of_coordinate_denominators (queryKey (u N)) * ad D.L ℂ (ρ.e (σ, 1)) - ad D.L ℂ (ρ.e (σ, 1)) * criterion_of_coordinate_denominators (queryKey (u N))) := fun σ => by
+  have c2 : ∀ σ, isIntegralMatrix v N (ratMatrixToComplex (queryKey (u N)) * ad D.L ℂ (ρ.e (σ, 1)) - ad D.L ℂ (ρ.e (σ, 1)) * ratMatrixToComplex (queryKey (u N))) := fun σ => by
     rw [← hFixed _ (ρ.tor σ), hCriterionEq, pi_eq_sum_univ' (ρ.e _)]
     simp only [isIntegralMatrix, mulVec_sum, mulVec_smul, smul_mulVec, ad_sum, ad_smul, Finset.mul_sum, Finset.sum_mul, mul_smul_comm, smul_mul_assoc,
       ← Finset.sum_sub_distrib, ← smul_sub, Finset.smul_sum, smul_comm (N : ℂ)⁻¹]
@@ -229,21 +229,21 @@ theorem torus_similitude_padic_approx_holds (hBase55 : ExistsBoundedBaseRep) : T
     have e : queryKey (ad D.L ℤ (P' *ᵥ Pi.single k 1)) = ((1 : ℕ) : ℚ) • ad D.L ℚ (matrixCentralizer (P' *ᵥ Pi.single k 1)) :=
       (ad_map_ringHom (Int.castRingHom ℚ) _).trans (one_smul ℚ _).symm
     have := divisible_of_congruent (v := v) (congruent_of_intertwining w.c w.c (by rw [← LinearGroup.adjoint_ratEmbed, w.h, fx]) e e hPowPos)
-    rwa [intMatrixToRat_mul, intMatrixToRat_mul, rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, e, Nat.cast_one, one_smul, cast_ad_eq_ad, show permutationTags (countable_algebraicClosure_rat (matrixCentralizer (P' *ᵥ Pi.single k 1))) = criterion_of_coordinate_denominators (queryKey P') *ᵥ Pi.single k 1 from
+    rwa [intMatrixToRat_mul, intMatrixToRat_mul, rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, e, Nat.cast_one, one_smul, cast_ad_eq_ad, show permutationTags (countable_algebraicClosure_rat (matrixCentralizer (P' *ᵥ Pi.single k 1))) = ratMatrixToComplex (queryKey P') *ᵥ Pi.single k 1 from
       funext fun x => by simp [permutationTags, countable_algebraicClosure_rat, matrixCentralizer]] at this
-  have hCongr : isIntegralMatrix v N ((criterion_of_coordinate_denominators (queryKey (u N)))ᵀ * killingMatrix2 D.L ℂ * criterion_of_coordinate_denominators (queryKey (u N)) - killingMatrix2 D.L ℂ) := by
+  have hCongr : isIntegralMatrix v N ((ratMatrixToComplex (queryKey (u N)))ᵀ * killingMatrix2 D.L ℂ * ratMatrixToComplex (queryKey (u N)) - killingMatrix2 D.L ℂ) := by
     have := divisible_of_congruent (v := v) ((congr_iff_limMatrix_eq ((IsCoherentSeq.mul (u := fun N => (u N)ᵀ) (fun _ _ a b x y => w.c _ _ a b y x) (.const (killingMatrix2 D.L ℤ))).mul w.c)
-      (.const (killingMatrix2 D.L ℤ))).2 (by rw [limMatrix_mul, limMatrix_mul, preservesLie_complexify, show mul_le_shifted_ack_pow (LinearGroup.queryKey (killingMatrix2 D.L ℤ)) = _ from (LinearGroup.killingMatrix_ratEmbed D.L).symm]; exact w.h.killingMatrix2 w.i) N hPowPos)
+      (.const (killingMatrix2 D.L ℤ))).2 (by rw [limMatrix_mul, limMatrix_mul, preservesLie_complexify, show ratMatrixToAlgebra (LinearGroup.queryKey (killingMatrix2 D.L ℤ)) = _ from (LinearGroup.killingMatrix_ratEmbed D.L).symm]; exact w.h.killingMatrix2 w.i) N hPowPos)
     rwa [intMatrixToRat_mul, intMatrixToRat_mul, rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, map_ratCast_intCast (killingMatrix2 D.L ℤ)] at this
-  have hIntegralProd : MultiIndex2 (IntermediateField.adjoin ℚ s).toSubalgebra.toSubring (E' * criterion_of_coordinate_denominators (queryKey (u N)) * E) := (MultiIndex2.mul (fun x y =>
+  have hIntegralProd : MultiIndex2 (IntermediateField.adjoin ℚ s).toSubalgebra.toSubring (E' * ratMatrixToComplex (queryKey (u N)) * E) := (MultiIndex2.mul (fun x y =>
     IntermediateField.subset_adjoin _ _ (.inl (.inr ⟨(x, y), rfl⟩))) (integral_castMatrix _)).mul fun x y => IntermediateField.subset_adjoin _ _ (.inl (.inl ⟨(x, y), rfl⟩))
   have hProdIntegral := (a'.mul mU).mul a
-  obtain ⟨X, hXDef⟩ : ∃ X, X = E' * criterion_of_coordinate_denominators (queryKey (u N)) * E := ⟨_, rfl⟩
-  have hEq : criterion_of_coordinate_denominators (queryKey (u N)) = E * X * E' := by simp only [hXDef, ← mul_assoc, i', one_mul]; rw [mul_assoc, i', mul_one]
+  obtain ⟨X, hXDef⟩ : ∃ X, X = E' * ratMatrixToComplex (queryKey (u N)) * E := ⟨_, rfl⟩
+  have hEq : ratMatrixToComplex (queryKey (u N)) = E * X * E' := by simp only [hXDef, ← mul_assoc, i', one_mul]; rw [mul_assoc, i', mul_one]
   rw [← hXDef] at hIntegralProd hProdIntegral
   have lc : ∀ Y : SquareMatrix D.n ℂ, E' * (E * Y) = Y := fun Y => by rw [← mul_assoc, i, one_mul]
   have x1 : ∀ x y, (t y).2 = 1 → (N : ℂ)⁻¹ * (X - 1) x y ∈ v.V := fun x y h => by
-    have q : ∀ z, (criterion_of_coordinate_denominators P * E) z y = E z y := fun z => by
+    have q : ∀ z, (ratMatrixToComplex P * E) z y = E z y := fun z => by
       simp only [mul_apply, hEEq]
       exact congrFun (hFixed _ (h ▸ ρ.tor (t y).1 : ρ.e ((t y).1, (t y).2) ∈ _)) z
     have := ((c1.q a').r a) x y
@@ -321,7 +321,7 @@ theorem torus_similitude_padic_approx_holds (hBase55 : ExistsBoundedBaseRep) : T
     · refine Set.mem_of_eq_of_mem ?_ (neg_mem (mul_mem (add_mem (hLMem σ) (mul_mem hK (lv (σ, 2)))) (mem_of_valuation_le_one2 (x := y⁻¹) (by simp [hValProd]))))
       norm_num; field_simp; ring
   have z' := ((z.sub2 hOffDiag).q a).r a'
-  rw [sub_sub_sub_cancel_right, mul_sub, sub_mul, ← hEq, ← dg (criterion_of_coordinate_denominators (θ * θ')) _ fun k => by
+  rw [sub_sub_sub_cancel_right, mul_sub, sub_mul, ← hEq, ← dg (ratMatrixToComplex (θ * θ')) _ fun k => by
     rw [rat_cast_int_matrix_mulVec, ← mulVec_mulVec, hSecondSpecB, mulVec_smul, hSecondSpec, smul_smul, mul_zpow, mul_comm]] at z'
   obtain ⟨c, c0, cp, B, eB⟩ := exists_coprime_denominator2 (v := v) hp (α := (p ^ j : ℚ)⁻¹ • (θ * θ' - queryKey (u (p ^ j)))) (by
     have := (pj z').sub2 (divisible_of_congruent fin)

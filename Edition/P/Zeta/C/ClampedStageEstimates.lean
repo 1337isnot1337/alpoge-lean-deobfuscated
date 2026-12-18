@@ -1,7 +1,9 @@
 /- Reading edition
-Proves clamped affine maps are admissible reparametrizations, clamping reduces squared
-distances, and clamped floor rounding moves points by at most b. Bounds the distance from
-translated jets to the clamped combined stage.
+Proves clamped affine maps are admissible reparametrizations. Clamping a point into
+an interval brings it no farther from any point already in the interval. Clamped floor
+rounding of a shifted point stays within b of the clamped point. Bounds the distance
+from translated jets to the clamped combined stage. The local name `hOrder` states
+opposite inequalities in the two branches of one proof.
 -/
 
 module
@@ -32,7 +34,7 @@ open scoped NNReal
 
 namespace ClampedEstimates
 
-theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.FrobeniusData fun a : ℝ => (t : ℝ) * a + s := by
+theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.MonotoneWithLinearGrowth fun a : ℝ => (t : ℝ) * a + s := by
   refine ⟨fun x y hxy => ?_, ⟨t + |s|, fun a => ?_⟩⟩
   · have : (t : ℝ) * x ≤ t * y := mul_le_mul_of_nonneg_left hxy t.2
     linarith
@@ -41,7 +43,7 @@ theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.FrobeniusData fun
         _ = t * |a| + |s| := by rw [abs_mul, NNReal.abs_eq]
     nlinarith [abs_nonneg a, abs_nonneg s, t.2, mul_nonneg (abs_nonneg s) (abs_nonneg a)]
 
-theorem linear_isReparam (t : ℝ≥0) : Filtration2.FrobeniusData fun a : ℝ => (t : ℝ) * a := by
+theorem linear_isReparam (t : ℝ≥0) : Filtration2.MonotoneWithLinearGrowth fun a : ℝ => (t : ℝ) * a := by
   simpa using affine_isReparam t 0
 
 theorem comp_affine_eq_smul_translate {L : Type*} [CompleteValuedLattice L] (t : ℝ≥0) (s : ℝ) (x : Filtration2 L) :
@@ -64,7 +66,7 @@ theorem dist_box_add_sq_le_gram {X : Type*} [MetricSpace X] [MetricCone X] [Comp
   linarith
 
 theorem clampedAffine_isReparam (t : ℝ≥0) (s L : ℝ) (hL : 0 ≤ L) :
-    Filtration2.FrobeniusData fun a : ℝ => min (max ((t : ℝ) * a + s) 0) L := by
+    Filtration2.MonotoneWithLinearGrowth fun a : ℝ => min (max ((t : ℝ) * a + s) 0) L := by
   refine ⟨fun x y hxy => ?_, ⟨L, fun a => ?_⟩⟩
   · have : (t : ℝ) * x + s ≤ t * y + s := by
       have h : (t : ℝ) * x ≤ t * y := mul_le_mul_of_nonneg_left hxy t.2
@@ -75,17 +77,17 @@ theorem clampedAffine_isReparam (t : ℝ≥0) (s L : ℝ) (hL : 0 ≤ L) :
     rw [abs_of_nonneg h0]
     nlinarith [mul_nonneg hL (abs_nonneg a)]
 
-theorem sq_sub_clamp_le {u v L : ℝ} (hNz2 : 0 ≤ v) (hVLe5 : v ≤ L) :
+theorem sq_sub_clamp_le {u v L : ℝ} (hNz2 : 0 ≤ v) (hVLeL : v ≤ L) :
     (u - min (max u 0) L) ^ 2 ≤ (u - v) ^ 2 := by
   rcases le_total u 0 with hu | hu
-  · rw [max_eq_right hu, min_eq_left (hNz2.trans hVLe5), sub_zero]
+  · rw [max_eq_right hu, min_eq_left (hNz2.trans hVLeL), sub_zero]
     nlinarith [mul_nonneg hNz2 (by linarith : (0 : ℝ) ≤ v - 2 * u)]
   · rw [max_eq_left hu]
     rcases le_total u L with hOrder | hOrder
     · rw [min_eq_left hOrder, sub_self]
       nlinarith [sq_nonneg (u - v)]
     · rw [min_eq_right hOrder]
-      nlinarith [mul_nonneg (sub_nonneg.2 hVLe5) (by linarith : (0 : ℝ) ≤ 2 * u - v - L)]
+      nlinarith [mul_nonneg (sub_nonneg.2 hVLeL) (by linarith : (0 : ℝ) ≤ 2 * u - v - L)]
 
 theorem abs_clamp_sub_floor_le {y θ L : ℝ} {b : ℕ} (hb : 1 ≤ b) (hθ : 0 ≤ θ) (hNormEstimate : θ < b) :
     |min (max y 0) L - b * ⌊min (max (y + θ) 0) L / b⌋| ≤ b := by

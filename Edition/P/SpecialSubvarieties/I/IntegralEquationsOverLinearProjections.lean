@@ -59,7 +59,7 @@ theorem exists_local_minimal_denominator (ind : ∀ k (P : MvPolynomial (Fin d) 
   have iX : ∀ j, φ.IsIntegralElem (π (X j)) := Sum.rec
     (fun c => (hc c).imp fun R r => ⟨r.1, (ev R _).2 fun x m s _ => by simpa using r.degree_scaleCols_le m s⟩)
     fun _ => ⟨Q, q.1, (ev Q _).2 fun x m s _ => by simpa using q.degree_scaleCols_le m s⟩
-  obtain ⟨m, hMSpec, m0, coordWeight, hMProperty⟩ := instMin φ ((injective_iff_map_eq_zero φ).2 fun p z => hDivMulLe.GradedRelations.eq_zero_of_vanishing (Y := Y) (z := fun x => S *ᵥ θ x) ind
+  obtain ⟨m, hMSpec, m0, coordWeight, hMProperty⟩ := instMin φ ((injective_iff_map_eq_zero φ).2 fun p z => ModularFunctionBounds.GradedRelations.eq_zero_of_vanishing (Y := Y) (z := fun x => S *ᵥ θ x) ind
     fun x m s n => by simpa [mulVec_smul] using (ev (.C p) 0).1 ((Polynomial.eval₂_C _ _).trans z) x m s n) (fun p => by
       obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective p
       change φ.IsIntegralElem (π p)

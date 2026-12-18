@@ -91,14 +91,14 @@ theorem final_branch_from_inputs2 : FinalBranchFromInputs := by
   have hWs : ∀ τ ∈ W, τ ∈ siegelProof g := fun τ h => by
     obtain ⟨T, -, rfl⟩ := hW.1
     exact h.1
-  have hLiftSym : ∀ τ ∈ W, sym (projective_chart_result_of_embedding τ) = τ ∧ projective_chart_result_of_embedding τ ∈ heightSubmodule g := fun τ h => by
+  have hLiftSym : ∀ τ ∈ W, sym (upperTriangularCoords τ) = τ ∧ upperTriangularCoords τ ∈ heightSubmodule g := fun τ h => by
     have := (hSum g).1 τ (hWs τ h)
     exact ⟨this, by show sym _ ∈ siegelProof g; rw [this]; exact hWs τ h⟩
   obtain ⟨tauWitness, hτ1⟩ := hW.2.1
   obtain ⟨T, hT, hχ⟩ := hB.ratIndicator tauWitness (hWs _ hτ1)
   obtain ⟨c₀, hc₀⟩ : T.Nonempty := Finset.card_pos.1 (by rw [hB.card T hT]; positivity)
   obtain ⟨U, hΓ, hPos22, hx⟩ := hRhoInvMul g M 𝒯 hL c₀ T hT
-  obtain ⟨P, hP, hDataZ, hiff⟩ := hWeight g M 𝒯 hL c₀ T hT W hW ⟨projective_chart_result_of_embedding tauWitness, ⟨(hLiftSym _ hτ1).2, by
+  obtain ⟨P, hP, hDataZ, hiff⟩ := hWeight g M 𝒯 hL c₀ T hT W hW ⟨upperTriangularCoords tauWitness, ⟨(hLiftSym _ hτ1).2, by
     rw [(hLiftSym _ hτ1).1]
     exact ⟨Finset.prod_ne_zero_iff.1 hχ c₀ hc₀, hχ⟩⟩, by rw [(hLiftSym _ hτ1).1]; exact hτ1⟩
   obtain ⟨n, i, h, S, Γ, hle, hcov, hconn, hS, hSProp⟩ := hConnectedCover g _ U P hP (by rw [hPos22, hx]; exact hDataZ)
@@ -122,14 +122,14 @@ theorem final_branch_from_inputs2 : FinalBranchFromInputs := by
     have hSpecRw := h3.2.1
     rw [h1] at hSpecRw
     obtain ⟨γ, hγ, hh⟩ := hB.sep _ (hH p hp) τ (hWs τ hτ)
-      ⟨bound_of_combined_polynomial_families M τ c₀ / bound_of_combined_polynomial_families M (sym p.2.1) c₀, div_ne_zero hSpecRw h5, funext fun k => by
+      ⟨thetaConstantAtLevel M τ c₀ / thetaConstantAtLevel M (sym p.2.1) c₀, div_ne_zero hSpecRw h5, funext fun k => by
         have := congrFun hpx (some k)
-        simp only [thetaCoordinates3, Option.elim, ratio_const_of_sq_eq, h1] at this
+        simp only [thetaCoordinates3, Option.elim, valueRatio, h1] at this
         rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, this, div_mul_cancel₀ _ hSpecRw]⟩
     exact ⟨γ, hγ, _, ⟨p, hp, rfl⟩, hh⟩
   · rintro M' _ ⟨k, R, -, -, rfl⟩ _ ⟨k', R', -, -, rfl⟩ h0
     have han : ∀ R : MvPolynomial (LayeredIndex g M') ℂ, ∀ p ∈ S,
-        AnalyticAt ℂ (fun q : ParameterFiberPair g (Fin n) Empty => MvPolynomial.eval (bound_of_combined_polynomial_families M' (sym q.2.1)) R) p := fun R p hp =>
+        AnalyticAt ℂ (fun q : ParameterFiberPair g (Fin n) Empty => MvPolynomial.eval (thetaConstantAtLevel M' (sym q.2.1)) R) p := fun R p hp =>
       AnalyticAt.aeval_mvPolynomial (fun c => AnalyticAt.comp (f := fun q : ParameterFiberPair g (Fin n) Empty => q.2.1)
         ((hCommonInput g _).1.1 _ (hH p hp)) (analyticAt_fst.comp analyticAt_snd)) R
     refine (hModelAux g _ _ h S Γ hcov hconn.isPreconnected _ _

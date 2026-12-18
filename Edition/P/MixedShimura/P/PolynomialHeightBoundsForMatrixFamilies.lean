@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2.N
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 open MixedShimura2.Special2.MainReduction3 (imaginaryCornerShift hInitialBound3 EffectiveLiftStatement EffectiveReductionHeightStatement)
 variable {g r : ℕ}
@@ -78,7 +78,7 @@ theorem BoundedEntries.from_cols2 {F₁ : ι → Matrix m n E} {F₂ : ι → Ma
     BoundedEntries (a + b) B fun i => fromCols (F₁ i) (F₂ i) := by
   rintro p (q | q)
   exacts [(h₁ p q).mono hB (by omega), (h₂ p q).mono hB (by omega)]
-theorem BoundedEntries.importedIteratedJumpAckermannBound {F₁ : ι → Matrix m n E} {F₂ : ι → Matrix k n E} (h₁ : BoundedEntries a B F₁) (h₂ : BoundedEntries b B F₂) :
+theorem BoundedEntries.stackRows {F₁ : ι → Matrix m n E} {F₂ : ι → Matrix k n E} (h₁ : BoundedEntries a B F₁) (h₂ : BoundedEntries b B F₂) :
     BoundedEntries (a + b) B fun i => fromRows (F₁ i) (F₂ i) := by
   rintro (p | p) q
   exacts [(h₁ p q).mono hB (by omega), (h₂ p q).mono hB (by omega)]
@@ -105,11 +105,11 @@ theorem hcBound3 : ‖(2 : ℂ)⁻¹‖ ≤ 1 := by norm_num
 theorem hDivUpper : ‖(2 * I)⁻¹‖ ≤ 1 := by norm_num
 theorem hR5 : ‖(2 : ℝ)⁻¹‖ ≤ 1 := by norm_num
 theorem hTwoLe7 : ‖(2 : ℚ)⁻¹‖ ≤ 1 := by rw [← Rat.norm_cast_real]; norm_num
-theorem base_le_pow_of_two_le {B : ℝ} {R : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (h : 2 ≤ B) : B ≤ B ^ R ∧ 2 ≤ B ^ R ∧ (R : ℝ) ≤ B ^ R :=
+theorem base_le_pow_of_two_le {B : ℝ} {R : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (h : 2 ≤ B) : B ≤ B ^ R ∧ 2 ≤ B ^ R ∧ (R : ℝ) ≤ B ^ R :=
   have a := le_self_pow₀ (one_le_two.trans h) (lt_of_lt_of_le (by norm_num) hR).ne'
   ⟨a, h.trans a, le_trans (by exact_mod_cast Nat.lt_two_pow_self.le) (pow_le_pow_left₀ zero_le_two h R)⟩
-theorem mul_le_tower_of_le_65536 {R c : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (h : c ≤ 65536) : R * c ≤ GrowthBounds.E 1 R :=
-  GrowthBounds.cross_layer_cons_zero hR (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub le_rfl) (GrowthBounds.Le.of_nat2 h))
+theorem mul_le_tower_of_le_65536 {R c : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (h : c ≤ 65536) : R * c ≤ GrowthBounds.E 1 R :=
+  GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub le_rfl) (GrowthBounds.Le.of_nat2 h))
 
 theorem polynomial_bound_statement_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hSum8 : AnalyticUniformization.hLambdaBounds) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) : EffectiveLiftStatement := by
   intro g r R₀ hF₀
@@ -127,7 +127,7 @@ theorem polynomial_bound_statement_of_inputs (l1 : coefficientNorm2) (routing_lo
     have := sq_le_of_imag_bound l1 i.2.1 i.2.2.2.2 (Fin.append x 0) (Fin.castAdd r a)
     rwa [append_zero_quadratic_form, Fin.append_left] at this
   have hLowerBounded : BoundedEntries _ B fun i => traceOrthogonalCenter (T i) := p1.sub' _ _
-  have hUnitBounded : BoundedEntries _ B fun i => lowerUnit (T i) := BoundedEntries.importedIteratedJumpAckermannBound hB (hLowerBounded.map_re.sub2 hB (p2.map_re.mul hB (hStep16.mul hB hLowerBounded.map_im))) (hStep16.mul hB hLowerBounded.map_im).neg2
+  have hUnitBounded : BoundedEntries _ B fun i => lowerUnit (T i) := BoundedEntries.stackRows hB (hLowerBounded.map_re.sub2 hB (p2.map_re.mul hB (hStep16.mul hB hLowerBounded.map_im))) (hStep16.mul hB hLowerBounded.map_im).neg2
   have hBudgetBounded : BoundedEntries _ B fun i => local_rules (lowerUnit (T i)).toRows₂ := BoundedEntries.local_rules fun p q => hUnitBounded (.inr p) q
   have hSubspaceBounded : BoundedEntries _ B fun i => hSignSq (T i) := (p1.sub' _ _).add hB (((hBudgetBounded.translateWitt.mul hB hLowerBounded).add hB (hLowerBounded.translateWitt.mul hB hBudgetBounded)).smul hcBound3)
   obtain ⟨c, k₁, hc⟩ := (BoundedEntries.from_blocks hB (BoundedEntries.from_blocks hB p1 BoundedEntries.zero9 BoundedEntries.zero9 hSubspaceBounded) BoundedEntries.zero9 BoundedEntries.zero9
@@ -200,7 +200,7 @@ theorem exists_exponent_translated_height_bound (l1 : coefficientNorm2) (routing
   rw [up, a3 _ (isSymm_smul_one _)] at this ⊢
   exact H _ a1 lam B h1 h2 (upImagPosSemidef_of_mem this) h4
 
-theorem exists_bounded_symplectic_multiplier (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hInput39 : ExplicitReducedMetricBounds) (g : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem exists_bounded_symplectic_multiplier (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hInput39 : ExplicitReducedMetricBounds) (g : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀)
     (hg₀ : g ≤ R₀) (hc₀ : c⁻¹ ≤ R₀) : ∃ K : ℝ, K ≤ GrowthBounds.E 3 R₀ ∧ 1 ≤ K ∧ ∀ τ ∈ siegelProof g,
     ∀ (γ : SubFamily g) (B : ℝ), 1 ≤ B → Control B (hcLe2 τ) → IsReduced3 c (act2 γ.1 τ) → Control (K * B) (repMatrix ℝ γ) := by
   obtain ⟨c', k₁, h', hInput39⟩ := hInput39 g c hc R₀ hR₀ hg₀ hc₀
@@ -284,8 +284,8 @@ theorem reduced_bound_statement_of_inputs (l1 : coefficientNorm2) (routing_lower
   have hBounded25 : BoundedEntries _ B b := fun p q => (hStep16 p q).of_le2 fun i => (Rat.norm_cast_real _).ge
   have hBoundedS : BoundedEntries _ B s := fun p q => (hUnitBounded p q).of_le2 fun i => (Rat.norm_cast_real _).ge
   have hBoundedMul := hBounded25.translateWitt.mul hB (BoundedEntries.symplectic_form (g := g) (E := ℚ))
-  have hBoundedSub : BoundedEntries _ B fun i => group_compatibility_of_lifts (intToRat (γ₀ i).1) (b i) (s i) := BoundedEntries.sub' (BoundedEntries.from_blocks hB hEntryBound19 (BoundedEntries.from_cols2 hB BoundedEntries.zero9 hBounded25)
-    (BoundedEntries.importedIteratedJumpAckermannBound hB (hBoundedMul.mul hB hEntryBound19).neg2 BoundedEntries.zero9)
+  have hBoundedSub : BoundedEntries _ B fun i => jacobiBlockMatrix (intToRat (γ₀ i).1) (b i) (s i) := BoundedEntries.sub' (BoundedEntries.from_blocks hB hEntryBound19 (BoundedEntries.from_cols2 hB BoundedEntries.zero9 hBounded25)
+    (BoundedEntries.stackRows hB (hBoundedMul.mul hB hEntryBound19).neg2 BoundedEntries.zero9)
     (BoundedEntries.from_blocks hB BoundedEntries.one2 (hBoundedS.sub2 hB ((hBoundedMul.mul hB hBounded25).smul hTwoLe7)) BoundedEntries.zero9 BoundedEntries.one2)) _ _
   have hBoundedCoord : BoundedEntries _ B fun i => i.1.2.1.1 := fun p q => ((hBoundedSub.congr e1) p q).of_le2 fun i => (Int.norm_cast_rat _).ge
   have hBoundedInv : BoundedEntries _ B fun i => i.1.2.1⁻¹.1 := (BoundedEntries.symplectic_form.neg2.mul hB hBoundedCoord.translateWitt).mul hB BoundedEntries.symplectic_form
@@ -312,7 +312,7 @@ theorem conjugated_element_height_bound (routing_lower_bound : GramDeterminantBo
   rw [(E τ h).1] at a2
   exact a2.trans (mul_le_mul_of_nonneg_right (by nlinarith) (quadratic_form_nonneg τ h _))
 
-theorem exists_exponent_dominating_expression (c₀ c₁ c₂ c₄ : ℕ) (C : ℝ) (R₀ : ℕ) (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (k₀ : c₀ ≤ R₀) (k₁ : c₁ ≤ R₀) (k₂ : c₂ ≤ R₀)
+theorem exists_exponent_dominating_expression (c₀ c₁ c₂ c₄ : ℕ) (C : ℝ) (R₀ : ℕ) (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀) (k₀ : c₀ ≤ R₀) (k₁ : c₁ ≤ R₀) (k₂ : c₂ ≤ R₀)
     (k₄ : c₄ ≤ R₀) (h0 : 0 ≤ C) (hCLe23 : C ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧ ∀ X Y : ℝ, 2 ≤ X →
     Y = c₂ * ((X + X ^ c₁) ^ c₀ + X * X ^ c₁ + 1) + 4 * (X ^ c₁ + 2 * X + 2) + C → 2 * (Y + Y ^ c₄) ≤ X ^ c := by
   have hB : BaseLowerBound 0 fun i : {X : ℝ // 2 ≤ X} => i.1 := fun i => ⟨i.2, Nat.cast_zero.trans_le (zero_le_two.trans i.2)⟩
@@ -330,7 +330,7 @@ theorem exists_exponent_dominating_expression (c₀ c₁ c₂ c₄ : ℕ) (C : �
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₂)
     have hTowerLe := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₄)
     have hTowerLeRefl := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 (le_refl R₀))
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _

@@ -10,14 +10,14 @@ import P.Arithmetic.F.FrobeniusParametersAndExceptionalPrimes
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.QuantitativeTransfer
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem rpow_div_twenty_eq_pow2 {J : ℝ} (hIndexJ : 0 ≤ J) (m : ℕ) : J ^ ((m : ℝ) / 20) =
     (J ^ (1 / 20 : ℝ)) ^ m := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hIndexJ]; congr 1; ring
 
 theorem witt_representation_mono {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
-    (S : FrobeniusData d n)
+    (S : PrimePowerApproximationData d n)
     {Z : σ → IntegerObservable} {a : σ × Fin n → ℝ≥0} {y : A.M.F} {e e' p m m' : ℝ}
     (h : IsWittRepresentation S Z a y e p m) (he : e ≤ e') (hm : m ≤ m') : IsWittRepresentation S Z a y e' p m' := by
   obtain ⟨B, hB, hq⟩ := h
@@ -25,18 +25,18 @@ theorem witt_representation_mono {A : ArithmeticModel} {d : DegreeTheory A} {n :
 
 theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F}
     {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n)
     (b C : ℕ)
     (J t X : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ)
-    (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)
+    (hN : ParameterSet S b J t) (hB : LargeParameterBounds n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)
     (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkPos24 : 0 < k) (hkLe8 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)
     (hρ : (ρ : ℝ) ≤ X ^ (b + 16)) (hD : d.D y ≤ J ^ (5 / 4 : ℝ)) (htSpec : ht s ≤ J ^ (3 / 2 : ℝ))
-    (hLogSum5 : mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) ≤ n * S.κ)
+    (hLogSum5 : weightedLevelMass n S.κ (fun j => a (α, j)) - weightedLevelMass n S.κ (fun j => a (γ, j)) ≤ n * S.κ)
     (hfin : d.D (F.eval2 s) ≤ F.UpperStack S + (k * ρ : ℝ) ^ 2 * ht s)
     (hrep : ∀ T : ℝ, ht s + Real.log (H + 1) ≤ T → 2 * k + 8 ≤ S.pmin ∧ 2 * H < S.pmin →
       IsWittRepresentation S (transvectionElem Z α γ s.2 s.1) a ((k : ℝ≥0)⁻¹ • F.eval2 s)
         ((k * e + √(4 * (k * ρ) * S.η)) / k +
-            √(2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j))
+            √(2 * (weightedLevelMass n S.κ (fun j => a (α, j)) - weightedLevelMass n S.κ (fun j => a (γ, j))
           + S.sizeBound21 k (∑ x, (a x : ℝ))) / k)) (p - π')
               (m + 4 * (k * ρ) * F.UpperStack S / S.η + 2 * (k + 1) * T)) :
     F.UpperStack S ≤ J ^ (3 / 2 : ℝ) ∧ d.D (F.eval2 s) ≤ J ^ 2 ∧ ((k * ρ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) ∧
@@ -177,11 +177,11 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
       gcongr; nlinarith only [hTGe]
     have hNKappaLe : (n : ℝ) * S.κ ≤ n * (2 / 5 * (S.lam : ℝ) ^ 2) :=
         mul_le_mul_of_nonneg_left (hκκ'.trans hκ') hNNonneg
-    have hμ : 2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) + S.sizeBound21 k
+    have hμ : 2 * (weightedLevelMass n S.κ (fun j => a (α, j)) - weightedLevelMass n S.κ (fun j => a (γ, j)) + S.sizeBound21 k
         (∑ x, (a x : ℝ)))
         ≤ (S.lam : ℝ) ^ 2 * n := by
       linarith only [hLogSum5, hcb, hc1, hNKappaLe, hNLamSqNonneg]
-    have hsq : √(2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j))
+    have hsq : √(2 * (weightedLevelMass n S.κ (fun j => a (α, j)) - weightedLevelMass n S.κ (fun j => a (γ, j))
           + S.sizeBound21 k (∑ x, (a x : ℝ))) / k) ≤ S.lam * √(n / k) := by
       calc _ ≤ √((S.lam : ℝ) ^ 2 * n / k) := Real.sqrt_le_sqrt (by gcongr)
         _ = √((S.lam : ℝ) ^ 2 * (n / k)) := by rw [mul_div_assoc]

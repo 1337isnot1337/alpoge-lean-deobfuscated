@@ -56,7 +56,7 @@ theorem aeval_mul_of_isHomogeneous8 [Fintype σ] [Algebra A L] {d : ℕ} {p : Mv
   simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, this]
   ring
 
-theorem periodPoints2 {Ω : Type} [Field Ω] [IsDomain A] [Algebra A Ω] [Algebra.IsAlgebraic A Ω]
+theorem exists_ne_zero_linear_form_valuation_lower_bound {Ω : Type} [Field Ω] [IsDomain A] [Algebra A Ω] [Algebra.IsAlgebraic A Ω]
     (ex : ∀ (k : Type) [Field k] [IsAlgClosed k] (φ : A →+* k), ∃ ρ : integralClosure A Ω →+* k, ρ.comp (algebraMap A _) = φ) {N d : ℕ}
     {G : J → MvPolynomial (Fin N) A} (hG : ∀ j, (G j).IsHomogeneous d)
     (sp : ∀ l : Fin N → Ω, (∀ x, (∀ j, aeval x (G j) = 0) → ∑ i, l i * x i = 0) → l = 0) : ∃ t ≠ (0 : A), ∀ (L : Type) [Field L] (φ : A →+* L)

@@ -36,7 +36,7 @@ theorem exists_congruence_elt_of_activity {N u u₀ x'} (p : 0 < N) (h : C.IsCon
   have := sameValueAt_mul2 (congr_one_mul_comm (i N p)) (congr_refl2 (A := u₀ N))
   rw [one_mul, mul_assoc] at this
   exact ⟨γ, g, e, sameValueAt_trans (sameValueAt_symm (sameValueAt_mul2 c (q N p))) this⟩
-theorem discriminant_estimates_le_bound {ρ m E n w B d s Y : ℝ} {a b : ℕ} (hRhoPos10 : 0 < ρ) (hEPos8 : 0 < E) (n0 : 0 ≤ n) (w0 : 0 ≤ w) (importedConstantZero : 0 ≤ B) (d0 : 0 ≤ d)
+theorem le_mul_pow_of_div_sub_le {ρ m E n w B d s Y : ℝ} {a b : ℕ} (hRhoPos10 : 0 < ρ) (hEPos8 : 0 < E) (n0 : 0 ≤ n) (w0 : 0 ≤ w) (hBNonneg : 0 ≤ B) (d0 : 0 ≤ d)
     (s0 : 0 ≤ s) (hTwoLeY : 2 ≤ Y) (h1 : E ≤ Y) (h2 : d ≤ Y) (h3 : s ≤ Y ^ a)
     (h : ρ * m / E - E * (ρ * (n * w)) ≤ 2 * d * s * (ρ * (n * B) + ρ * (n * w) * Y ^ b)) :
     m ≤ n * (w + B) * Y ^ (a + b + 4) := by
@@ -49,7 +49,7 @@ theorem discriminant_estimates_le_bound {ρ m E n w B d s Y : ℝ} {a b : ℕ} (
   calc m ≤ Y * (n * (Y * Y ^ (a + b) * (w + B) + 2 * Y * Y ^ a * (B * Y ^ b + w * Y ^ b))) := by
         refine k.trans ?_
         gcongr
-        exacts [h1.trans (le_mul_of_one_le_right (by positivity) a1), le_add_of_nonneg_right importedConstantZero, le_mul_of_one_le_right importedConstantZero a2]
+        exacts [h1.trans (le_mul_of_one_le_right (by positivity) a1), le_add_of_nonneg_right hBNonneg, le_mul_of_one_le_right hBNonneg a2]
     _ = n * (w + B) * (Y ^ (a + b + 2) * 3) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left (show 3 ≤ Y ^ 2 by nlinarith) (by positivity)).trans_eq
         (by ring)) (by positivity)
@@ -61,7 +61,7 @@ theorem scheme_effective_galois_bound (S : Scheme2) : HeckeZeroFromIngredients S
   generalize S.C D = C at hc hFiniteIndex hYAux ho st h o
   obtain ⟨hLevelBound, hLevelSpec, cp⟩ := id lv
   obtain ⟨k₀, wt⟩ := (first_index_card_le_two_pow_T C).full
-  have hThetaCoords : ∀ i, D.hFLe3 N k₀ fun x => C.θ 3 x i := fun i =>
+  have hThetaCoords : ∀ i, D.IsAutomorphicForm N k₀ fun x => C.θ 3 x i := fun i =>
     ⟨(first_index_card_le_two_pow_T C).holomorphic i, fun γ g => (heightSubmodule.P.automorphic_of_tuple_coord wt i).2 γ (LinearGroup.roundedWeight_le_scaled hLevelSpec g)⟩
   obtain ⟨r, hRSpec, hTransport⟩ := continuous_automorphy_det D C N k₀ hLevelBound hLevelSpec wt
   obtain ⟨e, f, e0, hEBound, hf⟩ := hExistsAuxFunctions D _ (C.θ 3) N k₀ w n B ψ hThetaCoords h r hRSpec
@@ -76,7 +76,7 @@ theorem scheme_effective_galois_bound (S : Scheme2) : HeckeZeroFromIngredients S
   have := pf p v k _ _ s (fun g => f (reindexRat g y)) (fun g => C.θ 3 (reindexRat g y)) _ _ ((X + 2) ^ (2 * c))
     ((r * (e * m) : ℕ) / E - E * (r * (e * n * w) : ℕ)) hYAux.2.1 (by positivity) (by positivity) (fun g q => ⟨fun z => ?_,
       (hf _ (hReindexMemX g (s2 q))).1, ?_⟩) fun σ hσ => ?_
-  · refine (discriminant_estimates_le_bound (ρ := r * e) (by positivity) hEPos8 n.cast_nonneg w.cast_nonneg importedConstantZero d0 s.card.cast_nonneg (by linarith)
+  · refine (le_mul_pow_of_div_sub_le (ρ := r * e) (by positivity) hEPos8 n.cast_nonneg w.cast_nonneg importedConstantZero d0 s.card.cast_nonneg (by linarith)
       (by linarith) (by linarith) ((Nat.cast_le.2 s1).trans ((Nat.cast_pow _ _).trans_le
         (pow_le_pow_left₀ hEPos8.le (by linarith) _))) ?_).not_gt hFinalConstraint
     push_cast at this

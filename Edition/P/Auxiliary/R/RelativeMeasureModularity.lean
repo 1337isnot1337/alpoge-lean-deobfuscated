@@ -1,6 +1,6 @@
 /- Reading edition
-Proves modular identities for the relative measure, expressing the measure between nested
-subobjects as the sum over their joins and meets with another pair.
+For a ≤ A and b ≤ B in a MeasuredSystem, splits M.rel A a over join and meet with B
+and deduces M.rel A a + M.rel B b = M.rel (A ⊔ B) (a ⊔ b) + M.rel (A ⊓ B) (a ⊓ b).
 -/
 
 module
@@ -20,7 +20,7 @@ variable {R : Type} [CommRing R] (M : MeasuredSystem.{u} R) {ι : Type} [Fintype
 theorem rel_eq_rel_sup_add_rel_inf (h : a ≤ A) (B : M.toSubmoduleModel.Sub ι) :
     M.rel A a = M.rel (A ⊔ B) (a ⊔ B) + M.rel (A ⊓ B) (a ⊓ B) := by
   have h₁ : M.rel A (a ⊔ A ⊓ B) = M.rel (A ⊔ B) (a ⊔ B) := by
-    rw [inf_comm, ← sup_inf_assoc_of_le B h, inf_comm, M.rel_refl, ← M.rel_sup_left, ← sup_assoc, sup_eq_left.2 h]
+    rw [inf_comm, ← sup_inf_assoc_of_le B h, inf_comm, M.rel_inf_right, ← M.rel_sup_left, ← sup_assoc, sup_eq_left.2 h]
   have h₂ : M.rel (a ⊔ A ⊓ B) a = M.rel (A ⊓ B) (a ⊓ B) := by
     rw [M.rel_sup_left_comm]
     exact M.rel_eq_of_inf_eq (by rw [← inf_assoc, inf_right_comm _ a B, inf_assoc A B B, inf_idem])

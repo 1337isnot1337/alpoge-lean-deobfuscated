@@ -9,7 +9,7 @@ import P.NumberFields.I.IntervalDimensionApproximationModelPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -41,7 +41,7 @@ def WeightedBoundEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S :
 structure PointToModelLaws {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]
     [DecidableEq σ] (w : σ → 𝒜 → A.CoordPolynomial) (E : PrimePowerApproximation A n P 𝒜) : Prop where
   metric : ∀ a b, dist (S.point2 w a P E) (S.point2 w b P E) = hRelation3 S a b ∧ norm2 (S.point2 w a P E) = hRelation3 S a 0 ∧ (S.point2 w a P E).mean2 = 0 ∧
-    pairing2 (S.point2 w a P E) (S.point2 w b P E) = product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
+    pairing2 (S.point2 w a P E) (S.point2 w b P E) = blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
   fix : ∀ a (h : finiteRenamingGroup), (∀ α, rename2 h (E α) = E α) → h • S.point2 w a P E = S.point2 w a P E
   sub : ∀ {τ : Type} [Fintype τ] (f : τ → σ) (a : σ × Fin n → ℝ≥0) b, Function.Injective f → (∀ β j, a (f β, j) = b (β, j)) →
     (∀ x, x.1 ∉ Set.range f → a x = 0) → IsFrameAtPrime P (w ∘ f) ∧ S.point2 w a P E = S.point2 (w ∘ f) b P E
@@ -62,7 +62,7 @@ structure FrameApproximationAtPrimeLaws {A : LocalExpansionData} {n : ℕ} (S : 
   reset : ∀ {𝒜' : Type} [Fintype 𝒜'] [DecidableEq 𝒜'] (Z' : 𝒜' → IntegerObservable) (φ : (𝒜 → ℤ) → 𝒜' → ℤ) (w' : σ → 𝒜' → A.CoordPolynomial) (g : finiteRenamingGroup)
     (p' p'' : ℝ), (∀ α, Loc (Z α)) → (∃ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) Z E p) → IsAdapted (renameFamily2 g (map_mem2 φ Z)) Z' p' →
     IsRowFormPullback φ w' w → p + p' + p'' ≤ 1 / 2 →
-    S.IsFrameApproximationAtPrime P Z' w' a (g • y) (e + (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * S.conditionalEntropy_le_error_bound (p + p' + p'')) p''
+    S.IsFrameApproximationAtPrime P Z' w' a (g • y) (e + (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * S.entropyErrorBound (p + p' + p'')) p''
 def FrameApproximationLawsHold : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ), P ∈ S.W → S.IsFrameApproximationAtPrime P Z w a y e p →
   FrameApproximationAtPrimeLaws S P Z w a y e p
@@ -77,7 +77,7 @@ def ScaledSumProfileEstimates : Prop := ∀ {𝒜 : Type} [Fintype 𝒜] [Decida
 def WeightedPairingAndNormEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' p m m' : ℝ), S.StructuralData Z p → S.ActiveKeysBounded y → S.ActiveKeysBounded y' →
   S.IsWittRepresentation Z w a y e p m → S.IsWittRepresentation Z w b y' e' p m' → m + m' + S.levelBounds3 < S.card →
-  |dist y y' - hRelation3 S a b| ≤ e + e' + S.translateWitt ∧ |pairing2 y.center2 y'.center2 - product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
+  |dist y y' - hRelation3 S a b| ≤ e + e' + S.translateWitt ∧ |pairing2 y.center2 y'.center2 - blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
     e * hRelation3 S b 0 + e' * (hRelation3 S a 0 + 2 * e) + S.translateWitt ^ 2 / 2 ∧ |norm2 y.center2 - hRelation3 S a 0| ≤ e ∧ |norm2 y - hRelation3 S a 0| ≤ e ∧ |y.mean2| ≤ e
 def RepresentationDistanceTransfer : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] {ι : Type} [Fintype ι]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : ι → σ × Fin n → ℝ≥0) (y : ι → A.M.F) (R : ℕ) (D e : ι → ℝ) (p m : ℝ),
@@ -105,7 +105,7 @@ structure NearFixedApproxLaws {A : LocalExpansionData} {n : ℕ} (S : IntervalDi
   mono : ∀ y e p m e' p' m', S.HasModApproxInvariantApprox F y e p m → e ≤ e' → p' ≤ p → m ≤ m' → S.HasModApproxInvariantApprox F y e' p' m'
   box : ∀ y y' e e' p m m', S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F y' e' p m' → S.ActiveKeysBounded y → S.ActiveKeysBounded y' →
     S.HasModApproxInvariantApprox F (y ⊞₂ y') (e + e' + S.translateWitt) p (m + m' + S.levelBounds3)
-  comp : ∀ y e p m (φ : ℝ → ℝ) (hφ : Filtration2.FrobeniusData φ), LipschitzWith 1 φ → S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F (Filtration2.comp φ hφ y) e p m
+  comp : ∀ y e p m (φ : ℝ → ℝ) (hφ : Filtration2.MonotoneWithLinearGrowth φ), LipschitzWith 1 φ → S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F (Filtration2.comp φ hφ y) e p m
   move : ∀ (φ ψ : (𝒜 → ℤ) → 𝒜 → ℤ) (g : finiteRenamingGroup) y e p p' m, (∀ α, Loc (F α)) → IsAdapted (renameFamily2 g F) (map_mem2 φ F) p' → IsRightInvertible ψ →
     (∀ v, ψ (φ v) = v) → S.HasModApproxInvariantApprox F y e (p + p') m → S.HasModApproxInvariantApprox F (g⁻¹ • y) e p m
   sym : ∀ I (g : finiteRenamingGroup) y e p m m', S.HasModApproxInvariantApprox F y e p m → S.GridBoundary I F g p m' → S.HasIndependentInvariantApprox I (g • y) (2 * (norm2 y.center2 + e)) e (m + m')

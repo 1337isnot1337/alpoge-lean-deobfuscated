@@ -28,7 +28,7 @@ theorem coeff_mul_eq {x y : K⸨X⸩} (h : ∀ l < 0, x.coeff l = 0) (h' : ∀ l
   rw [e, LaurentSeries.coeff_coe_powerSeries, PowerSeries.coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp only [PowerSeries.coeff_mk]
 
-theorem exists_power_series_correction {ρ : K} {c : Fin n → K} {q : Fin n → Fin n → Fin n → K} {w : Fin n → K⸨X⸩}
+theorem coeff_zero_and_succ_of_isQuadraticRecursion {ρ : K} {c : Fin n → K} {q : Fin n → Fin n → Fin n → K} {w : Fin n → K⸨X⸩}
     (s : IsQuadraticRecursion (HahnSeries.single 1 ρ) c q w) (h : ∀ i, ∀ l < 0, (w i).coeff l = 0) (i : Fin n) :
     (w i).coeff (0 : ℕ) = c i ∧ ∀ l : ℕ, (w i).coeff (l + 1 : ℕ) =
       ρ * ∑ a, ∑ a', q i a a' * ∑ k ∈ range (l + 1), (w a).coeff k * (w a').coeff (l - k : ℕ) := by
@@ -109,14 +109,14 @@ theorem quadraticRecursionBounds_holds (_h : WithLinearRelation) : CurveHeightHy
   refine ⟨fun R hρ hc hq i l hl => ?_, fun χ hρ hn hc hq i l hl => ?_⟩
   · rcases cs l hl with e | ⟨k, rfl⟩
     · exact h i l e ▸ zero_mem R
-    · exact coeff_mem_of_scaled_recursion R N q (fun i l => (w i).coeff l) (fun i => by simpa only [(exists_power_series_correction s h i).1] using hc i) hq
-        (fun i l => hρ ▸ (exists_power_series_correction s h i).2 l) k i
+    · exact coeff_mem_of_scaled_recursion R N q (fun i l => (w i).coeff l) (fun i => by simpa only [(coeff_zero_and_succ_of_isQuadraticRecursion s h i).1] using hc i) hq
+        (fun i l => hρ ▸ (coeff_zero_and_succ_of_isQuadraticRecursion s h i).2 l) k i
   · rcases cs l hl with e | ⟨k, rfl⟩
     · simp [h i l e]
     · refine coeff_le_one_of_recursion N (by exact_mod_cast hN) (by exact_mod_cast hn) (fun i l => ‖χ ((w i).coeff l)‖)
-        (fun _ _ => norm_nonneg _) (fun i => by simpa only [(exists_power_series_correction s h i).1] using hc i) (fun i l => ?_) i k
+        (fun _ _ => norm_nonneg _) (fun i => by simpa only [(coeff_zero_and_succ_of_isQuadraticRecursion s h i).1] using hc i) (fun i l => ?_) i k
       have e : ‖χ ρ‖ = (8 * (N : ℝ) ^ 5)⁻¹ := by simp [hρ, map_ofNat]
-      rw [(exists_power_series_correction s h i).2 l, map_mul, norm_mul, e, map_sum]
+      rw [(coeff_zero_and_succ_of_isQuadraticRecursion s h i).2 l, map_mul, norm_mul, e, map_sum]
       refine mul_le_mul_of_nonneg_left (norm_sum_le_of_le _ fun a _ => ?_) (by positivity)
       rw [map_sum]
       refine norm_sum_le_of_le _ fun a' _ => ?_

@@ -1,7 +1,7 @@
 /- Reading edition
-Extends a shift-compatible correspondence between generating families to submodules using
-joins with shifted units, proving uniqueness and compatibility with order, shifts and
-matrix images.
+Extends a ShiftCompatibleCorrespondence between U and V from T.L to T.C via
+Corresponds2 on joinShiftedUnit pairs, proving existence, uniqueness, preservation of
+rel, order, sup, blockSum, scale2, matrix maps, and inf-comap when surjective onto T.C.
 -/
 
 module
@@ -31,19 +31,19 @@ theorem joinShiftedUnit_map (φ : ℝ) (t : Matrix κ ι ℤ) (S : T.Sub ι) :
     T.joinShiftedUnit φ (S.map t) = (T.joinShiftedUnit φ S).map t ⊔ T.scale2 φ (T.o.pow κ) := by
   have le : (T.scale2 φ (T.o.pow ι)).map t ≤ T.scale2 φ (T.o.pow κ) := by
     rw [← shift_map φ t base_pow_mem_closed]
-    exact (shift_le_shift_iff φ (T.mapMem t _ base_pow_mem_closed) base_pow_mem_closed).2 (SubmoduleModel.Sub.map_pow_le t _)
+    exact (scale_le_scale_iff φ (T.mapMem t _ base_pow_mem_closed) base_pow_mem_closed).2 (SubmoduleModel.Sub.map_pow_le t _)
   rw [joinShiftedUnit, joinShiftedUnit, SubmoduleModel.Sub.map_sup2, sup_assoc, sup_eq_right.2 le]
 
 theorem join_shifted_unit_blockSum (φ : ℝ) (S : T.Sub ι) (B : T.Sub κ) : T.joinShiftedUnit φ (S.blockSum B) = (T.joinShiftedUnit φ S).blockSum (T.joinShiftedUnit φ B) := by
   rw [joinShiftedUnit, joinShiftedUnit, joinShiftedUnit, SubmoduleModel.Sub.prod_sup, SubmoduleModel.Sub.pow_sum_eq_block_sum, shift_blockSum φ base_pow_mem_closed base_pow_mem_closed]
 
-theorem joinShiftedUnit_tensorPow (φ t : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) = T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.tensorPow_limit_sup_shiftedBase t φ S hS
+theorem joinShiftedUnit_scale (φ t : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) = T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.scale_sup_shifted_origin t φ S hS
 
 theorem limit_eval_mem_lattice (hU : ∀ a, U a ∈ T.L Unit) {e : ℕ → BlockExpr ℤ A ι}
     (h : Tendsto (fun n => (e n).eval U) atTop (𝓝 S)) : S ∈ T.L ι :=
   T.closed _ S (fun n => T.toMeasuredLattice.eval_mem2 hU (e n)) (SubmoduleMetric.tendsto_iff_rel_add_rel.1 h)
 
-theorem mem_generated_closure (gen : T.toMeasuredLattice.GeneratesByApproximation U) (hS : S ∈ T.L ι) : S ∈ valClosure (M := T.toStrictMeasuredSystem) U ι := by
+theorem mem_generated_closure (gen : T.toMeasuredLattice.GeneratesByApproximation U) (hS : S ∈ T.L ι) : S ∈ evalClosure (M := T.toStrictMeasuredSystem) U ι := by
   choose e he using fun n : ℕ => gen.2 ι S hS (n : ℝ≥0∞)⁻¹ (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top n))
   refine mem_generated_iff_tendsto.2 ⟨e, SubmoduleMetric.tendsto_iff_rel_add_rel.2 ?_⟩
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ENNReal.tendsto_inv_nat_nhds_zero
@@ -52,7 +52,7 @@ theorem mem_generated_closure (gen : T.toMeasuredLattice.GeneratesByApproximatio
 theorem eval_shift (hU : ∀ a, U a ∈ T.L Unit) (t : ℝ) (e : BlockExpr ℤ A ι) :
     (e.eval fun a => T.scale2 t (U a)) = T.scale2 t (e.eval U) := by
   have mem : ∀ {ι : Type} [Fintype ι] (e : BlockExpr ℤ A ι), e.eval U ∈ T.C ι := fun e =>
-    T.closure3 _ (T.toMeasuredLattice.eval_mem2 hU e)
+    T.lattice_le_closed _ (T.toMeasuredLattice.eval_mem2 hU e)
   induction e with
   | gen a => rfl
   | blockSum e e' ih ih' => rw [eval, eval, ih, ih', shift_blockSum t (mem e) (mem e')]
@@ -62,10 +62,10 @@ theorem eval_shift (hU : ∀ a, U a ∈ T.L Unit) (t : ℝ) (e : BlockExpr ℤ A
 theorem tendsto_eval_shift (hU : ∀ a, U a ∈ T.L Unit) (t : ℝ) {e : ℕ → BlockExpr ℤ A ι}
     (h : Tendsto (fun n => (e n).eval U) atTop (𝓝 S)) :
     Tendsto (fun n => (e n).eval fun a => T.scale2 t (U a)) atTop (𝓝 (T.scale2 t S)) := by
-  have hS := T.closure3 _ (limit_eval_mem_lattice hU h)
+  have hS := T.lattice_le_closed _ (limit_eval_mem_lattice hU h)
   refine SubmoduleMetric.tendsto_iff_rel_add_rel.2 ((SubmoduleMetric.tendsto_iff_rel_add_rel.1 h).congr fun n => ?_)
-  have he := T.closure3 _ (T.toMeasuredLattice.eval_mem2 hU (e n))
-  rw [eval_shift hU, rel_tensor_self t he hS, rel_tensor_self t hS he]
+  have he := T.lattice_le_closed _ (T.toMeasuredLattice.eval_mem2 hU (e n))
+  rw [eval_shift hU, rel_scale_scale t he hS, rel_scale_scale t hS he]
 
 variable (U V) in
 structure ShiftCompatibleCorrespondence : Prop where
@@ -130,7 +130,7 @@ theorem of_pair_mem (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : (S, S') ∈ e
     Corresponds2 U V S S' := ⟨hS, hS', fun φ => c.join_shifted_unit_pair_mem φ h⟩
 
 theorem generators_correspond (a : A) : Corresponds2 U V (U a) (V a) :=
-  c.of_pair_mem (T.closure3 _ (c.gen.1 a)) (T.closure3 _ (c.mem a)) (eval_pair_mem_graphClosure (.gen a))
+  c.of_pair_mem (T.lattice_le_closed _ (c.gen.1 a)) (T.lattice_le_closed _ (c.mem a)) (eval_pair_mem_graphClosure (.gen a))
 
 theorem corresponding_base_pow : Corresponds2 U V (T.o.pow ι) (T.o.pow ι) := c.of_pair_mem base_pow_mem_closed base_pow_mem_closed c.base_pow_pair_mem
 
@@ -160,30 +160,30 @@ theorem corresponding_map (t : Matrix κ ι ℤ) (h : Corresponds2 U V S S') : C
     exact map_sup_mem_graphClosure t (h.joinShiftedUnit φ) (c.shift_pair_mem φ c.base_pow_pair_mem)⟩
 
 theorem corresponding_shift (t : ℝ) (h : Corresponds2 U V S S') : Corresponds2 U V (T.scale2 t S) (T.scale2 t S') :=
-  ⟨T.tensorPow_mem t _ h.left, T.tensorPow_mem t _ h.right, fun φ => by
-    rw [joinShiftedUnit_tensorPow φ t h.left, joinShiftedUnit_tensorPow φ t h.right]
+  ⟨T.scale_mem t _ h.left, T.scale_mem t _ h.right, fun φ => by
+    rw [joinShiftedUnit_scale φ t h.left, joinShiftedUnit_scale φ t h.right]
     exact c.shift_pair_mem t (h.joinShiftedUnit _)⟩
 
 theorem comp_reindex {f : A → A} {S'' : T.Sub ι} (h : Corresponds2 U (U ∘ f) S S') (h' : Corresponds2 U V S' S'') :
     Corresponds2 U (V ∘ f) S S'' := ⟨h.left, h'.right, fun φ => c.isom.graphClosure_comp_reindex (h.joinShiftedUnit φ) (h'.joinShiftedUnit φ)⟩
 
-theorem corresponding_inf_comap (jet_block_map_eq_top : ∀ Y' ∈ T.C ι, ∃ Y, Corresponds2 U V Y Y') (t : Matrix κ ι ℤ) (h : Corresponds2 U V S S')
+theorem corresponding_inf_comap (hSurj : ∀ Y' ∈ T.C ι, ∃ Y, Corresponds2 U V Y Y') (t : Matrix κ ι ℤ) (h : Corresponds2 U V S S')
     (h' : Corresponds2 U V B B') : Corresponds2 U V (S ⊓ B.comap2 t) (S' ⊓ B'.comap2 t) := by
   have key : ∀ {Y Y' : T.Sub ι}, Corresponds2 U V Y Y' → (Y' ≤ S' ⊓ B'.comap2 t ↔ Y ≤ S ⊓ B.comap2 t) := fun hY => by
     rw [le_inf_iff, le_inf_iff, ← SubmoduleModel.Sub.map_le_iff_le_comap2, ← SubmoduleModel.Sub.map_le_iff_le_comap2, c.app_le_app_iff hY h,
       c.app_le_app_iff (c.corresponding_map t hY) h']
-  obtain ⟨Y, hY⟩ := jet_block_map_eq_top _ (T.inf_comap t _ h.right _ h'.right)
+  obtain ⟨Y, hY⟩ := hSurj _ (T.inf_comap t _ h.right _ h'.right)
   obtain ⟨Z', hZPrimeSpec⟩ := c.exists_corresponding (T.inf_comap t _ h.left _ h'.left)
   rwa [← le_antisymm ((key hY).1 le_rfl) ((c.app_le_app_iff hZPrimeSpec hY).1 ((key hZPrimeSpec).2 le_rfl))]
 
 open Classical in
-def map_mem2 (S : T.Sub ι) : T.Sub ι := if h : S ∈ T.C ι then (c.exists_corresponding h).choose else S
+def closedImage (S : T.Sub ι) : T.Sub ι := if h : S ∈ T.C ι then (c.exists_corresponding h).choose else S
 
-theorem corresponding_image (hS : S ∈ T.C ι) : Corresponds2 U V S (c.map_mem2 S) := by
-  rw [map_mem2, dite_eq_left hS]
+theorem corresponding_image (hS : S ∈ T.C ι) : Corresponds2 U V S (c.closedImage S) := by
+  rw [closedImage, dite_eq_left hS]
   exact (c.exists_corresponding hS).choose_spec
 
-theorem image_eq2 (h : Corresponds2 U V S S') : c.map_mem2 S = S' := c.unique2 (c.corresponding_image h.left) h
+theorem image_eq2 (h : Corresponds2 U V S S') : c.closedImage S = S' := c.unique2 (c.corresponding_image h.left) h
 end ShiftCompatibleCorrespondence
 
 end AuxiliaryTheory.ShiftedCorrespondence

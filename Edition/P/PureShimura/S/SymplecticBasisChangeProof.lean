@@ -13,10 +13,10 @@ set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 section ProjectionReduction
 variable {m : ℕ}
 end ProjectionReduction
 theorem symplectic_basis_change_holds : boundedSymplecticBasisChange := fun m => ⟨2 * m + 3, PureShimuraBounds2.SymplecticPeriods.base_const_witness m⟩
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

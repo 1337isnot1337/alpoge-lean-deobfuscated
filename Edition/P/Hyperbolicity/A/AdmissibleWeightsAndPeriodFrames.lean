@@ -67,17 +67,17 @@ structure PeriodFrame {M n : ℕ} (C : Cone (M + 1) n) (Z : PeriodRepresentation
   num : Fin (n + 1) → Fin (M + 1) → Polynomial (MvPolynomial (Fin n) ℂ)
   coeff : Fin (M + 1) → (Fin (n + 1) → Fin (M + 1)) → ℂ
   num_zero : num 0 0 = Polynomial.C (Z.additional_joint_input_proof ^ e)
-  frame : ∀ p ∈ Z.periodPoints2, C.IsFrame2 (Z.ratio_const_of_sq_eq (num 0) e p) fun a => Z.ratio_const_of_sq_eq (num a) e p
+  frame : ∀ p ∈ Z.periodPoints2, C.IsFrame2 (Z.normalizedPolynomialEval (num 0) e p) fun a => Z.normalizedPolynomialEval (num a) e p
   derivRatio2 : ∀ U t, Z.IsLocalSection U t → ∀ ξ ∈ U,
-    chartFrame2 (fun ζ => Z.ratio_const_of_sq_eq (num 0) e (ζ, t ζ)) ξ = fun a => Z.ratio_const_of_sq_eq (num a) e (ξ, t ξ)
+    chartFrame2 (fun ζ => Z.normalizedPolynomialEval (num 0) e (ζ, t ζ)) ξ = fun a => Z.normalizedPolynomialEval (num a) e (ξ, t ξ)
   compare : ∃ B : ℝ, ∀ p ∈ Z.periodPoints2,
-    normSq2 (Z.ratio_const_of_sq_eq (num 0) e p) * blockMinGram (fun a => Z.ratio_const_of_sq_eq (num a) e p) ≤
-      B * (‖partner_orientation_spec coeff (Z.ratio_const_of_sq_eq (num 0) e p) fun a => Z.ratio_const_of_sq_eq (num a) e p‖ ^ 2 * (1 + normSq2 p.1)) ∧
-    ‖partner_orientation_spec coeff (Z.ratio_const_of_sq_eq (num 0) e p) fun a => Z.ratio_const_of_sq_eq (num a) e p‖ ^ 2 * (1 + normSq2 p.1) ≤
-      B * (normSq2 (Z.ratio_const_of_sq_eq (num 0) e p) * blockMinGram fun a => Z.ratio_const_of_sq_eq (num a) e p)
+    normSq2 (Z.normalizedPolynomialEval (num 0) e p) * blockMinGram (fun a => Z.normalizedPolynomialEval (num a) e p) ≤
+      B * (‖partner_orientation_spec coeff (Z.normalizedPolynomialEval (num 0) e p) fun a => Z.normalizedPolynomialEval (num a) e p‖ ^ 2 * (1 + normSq2 p.1)) ∧
+    ‖partner_orientation_spec coeff (Z.normalizedPolynomialEval (num 0) e p) fun a => Z.normalizedPolynomialEval (num a) e p‖ ^ 2 * (1 + normSq2 p.1) ≤
+      B * (normSq2 (Z.normalizedPolynomialEval (num 0) e p) * blockMinGram fun a => Z.normalizedPolynomialEval (num a) e p)
 
 def PeriodFrame.trivialAbelianVariety {M n : ℕ} {C : Cone (M + 1) n} {Z : PeriodRepresentation n} (u : PeriodFrame C Z) (p : ComplexVec n × ℂ) :
-    ComplexVec (M + 1) := Z.ratio_const_of_sq_eq (u.num 0) u.e p
+    ComplexVec (M + 1) := Z.normalizedPolynomialEval (u.num 0) u.e p
 
 def LowerLengthBoundOfPolynomialGrowth : Prop := ∀ (M n e m j : ℕ) (C : Cone (M + 1) n) (Z : PeriodRepresentation n) (u : PeriodFrame C Z)
   (A B : MvPolynomial (Fin (M + 1)) ℂ) (δ c : ℝ), A.IsHomogeneous e → B.IsHomogeneous e → 0 < m →

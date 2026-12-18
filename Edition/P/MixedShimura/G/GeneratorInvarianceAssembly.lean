@@ -16,7 +16,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open Siegel2.uniformHeightOrSubspace.G
 
-theorem pre_finiteness_statement_holds (hSum8 : AnalyticUniformization.hLambdaBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (hGLe4 : hErrorNonneg2.FactorNormBound) (hEstimate13 : uniformHeightOrSubspace.CellProjectionEstimates) (exists_point_coord : uniformHeightOrSubspace.gramFH2) (vanishingReduction2 : uniformHeightOrSubspace.VanishingPropagation) : PointMorphisms := by
+theorem pre_finiteness_statement_holds (hSum8 : AnalyticUniformization.hLambdaBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (hGLe4 : ThetaAndLieBounds.FactorNormBound) (hEstimate13 : uniformHeightOrSubspace.CellProjectionEstimates) (exists_point_coord : uniformHeightOrSubspace.gramFH2) (vanishingReduction2 : uniformHeightOrSubspace.VanishingPropagation) : PointMorphisms := by
   intro g r
   obtain ⟨κ, hκ⟩ := hGLe4 g 1 one_pos
   obtain ⟨C, hC, hT⟩ := hEstimate13 g
@@ -43,7 +43,7 @@ theorem pre_finiteness_statement_holds (hSum8 : AnalyticUniformization.hLambdaBo
   generalize B ^ (e + 1) = X at x1 hBPow hEvalSmul
   have hX : 2 ≤ X := hB.trans x1
   obtain ⟨Φ, hΦ, hPhiSpec⟩ := hF (uniformHeightOrSubspace.toReal2 v)
-  have hw : ∀ T ∈ siegelBlockMatrices g r, AnalyticUniformization.projective_chart_result_of_embedding (tau2 T) ∈ heightSubmodule g ∧ imagPartMatrix (AnalyticUniformization.projective_chart_result_of_embedding (tau2 T)) = hcLe2 (tau2 T) := fun T hT => by
+  have hw : ∀ T ∈ siegelBlockMatrices g r, AnalyticUniformization.upperTriangularCoords (tau2 T) ∈ heightSubmodule g ∧ imagPartMatrix (AnalyticUniformization.upperTriangularCoords (tau2 T)) = hcLe2 (tau2 T) := fun T hT => by
     have e1 := (hSum8 g).1 (tau2 T) hT.2
     exact ⟨by change sym _ ∈ siegelProof g; rw [e1]; exact hT.2, congrArg hcLe2 e1⟩
   have key := h₂ Γ (fun _ => π) 𝒯 A X (X ^ cF * (X ^ cF * X * ε)) v F hA hX
@@ -52,7 +52,7 @@ theorem pre_finiteness_statement_holds (hSum8 : AnalyticUniformization.hLambdaBo
       obtain ⟨hLeft, hRight⟩ := hTransfer γ ⟨L, hLBound.trans (by nlinarith), hLSpec⟩
       rw [← hact, ← (hw _ hLeft.1).2]
       refine ((hPhiSpec _ (hw _ hLeft.1).1).2 X _ hX (by rw [(hw _ hLeft.1).2]; exact bound_mono8 hLeft.2.2.1 x1)).2 fun p q => ?_
-      refine hRight (fun T => Φ (AnalyticUniformization.projective_chart_result_of_embedding (tau2 T)) p q) _
+      refine hRight (fun T => Φ (AnalyticUniformization.upperTriangularCoords (tau2 T)) p q) _
         (fun T hT => (hΦ p q).comp (differentiable_pi.2 fun a => hT _ _))
         (fun T hT => ((hPhiSpec _ (hw _ hT.1).1).2 X X hX (by rw [(hw _ hT.1).2]; exact bound_mono8 hT.2.2.1 x1)).1
           (entryBound_intCast_iff.2 hBPow) p q) fun T h => ?_

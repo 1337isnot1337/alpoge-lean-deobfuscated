@@ -9,23 +9,23 @@ open MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Box
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace ReductionConvolutionL1Bound
 
-theorem gridBounded_reduceFiltration (A : LocalExpansionData) (P : A.pairConsistencyIndicator) {y : A.M.F} {δ R : ℝ} (hy : GridBounded y δ R) : GridBounded (A.restrictValue P y) δ R :=
+theorem gridBounded_reduceFiltration (A : LocalExpansionData) (P : A.pairConsistencyIndicator) {y : A.M.F} {δ R : ℝ} (hy : GridBounded y δ R) : GridBounded (A.reduceFiltration P y) δ R :=
   hy.map2 _ _ _
 
 theorem integral_abs_sub_eq_twice_sum_rel (A : LocalExpansionData) (P : A.pairConsistencyIndicator) {y z : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) (hz : LocalModels.IsIntegerStep z R) :
-    ∫ p, |p.1 - p.2| ∂Filtration2.jointMeasure (A.restrictValue P (y ⊞₂ z)) (A.restrictValue P y ⊞₂ A.restrictValue P z) =
+    ∫ p, |p.1 - p.2| ∂Filtration2.jointMeasure (A.reduceFiltration P (y ⊞₂ z)) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P z) =
       2 * ∑ i ∈ Finset.Ioc (-(2 * R : ℤ)) (2 * R),
-        ValuedLattice.rel ((A.restrictValue P (y ⊞₂ z)).step (i : ℝ)) ((A.restrictValue P y ⊞₂ A.restrictValue P z).step (i : ℝ)) := by
+        ValuedLattice.rel ((A.reduceFiltration P (y ⊞₂ z)).step (i : ℝ)) ((A.reduceFiltration P y ⊞₂ A.reduceFiltration P z).step (i : ℝ)) := by
   have my : GridBounded y 1 R := grid_bounded_one_iff_integer_step.2 hy
   have hInBox : GridBounded z 1 R := grid_bounded_one_iff_integer_step.2 hz
   have hw := gridBounded_reduceFiltration A P (my.box one_pos hInBox)
   have hw' := (gridBounded_reduceFiltration A P my).box one_pos (gridBounded_reduceFiltration A P hInBox)
   have two : ((2 * R : ℕ) : ℝ) * 1 = (R : ℝ) + R := by push_cast; ring
-  rw [Filtration2.integral_abs_sub_of_degree_eq (by simp only [LocalExpansionData.degree_reduce, Filtration2.degree_box]),
+  rw [Filtration2.integral_abs_sub_of_firstMoment_eq (by simp only [LocalExpansionData.degree_reduce, Filtration2.firstMoment_box]),
     integral_eq_sum_ceil_grid one_pos (r := 2 * R) (fun a => by rw [← hw.1, ← hw'.1])
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hw'.bounded2.low a (two ▸ ha)]; exact le_top))
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hw.2.2 a (two ▸ ha)]; exact bot_le)), one_mul]

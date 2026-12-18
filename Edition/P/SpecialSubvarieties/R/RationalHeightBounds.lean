@@ -38,9 +38,9 @@ theorem den (h : flagWeightsSatisfy R q) : ∃ z : ℤ, (z : ℚ) = R.factorial 
   exact ⟨c * q.num, by rw [e]; push_cast; linear_combination -(c : ℚ) * q.den_mul_eq_num⟩
 omit algebraic_height_properties
 theorem ackIterate_add (a b R : ℕ) : A a (A b R) = A (a + b) R := (Function.iterate_add_apply _ _ _ _).symm
-theorem output (w : realFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) (B : ContainsSpecialLinear2 R) {β : Type} [FiniteCoords ℝ β] [levelPowerOperator (hcLe3 B) (lexKey ℝ β) i] {S : β → Prop} (h : IsBoundedDefinable realOrder (hcLe3 B) (fun _ => S) i) {x : β} (m : S x)
+theorem output (w : realFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) (B : ScaleAtLeast65536 R) {β : Type} [FiniteCoords ℝ β] [levelPowerOperator (hcLe3 B) (lexKey ℝ β) i] {S : β → Prop} (h : IsBoundedDefinable realOrder (hcLe3 B) (fun _ => S) i) {x : β} (m : S x)
     (c : {x | S x}.Countable) : smallCols ℝ (hcLe3 B) x (i + 5) := by
-  have := (w Unit β _ ((hcLe3 B).exists_model_with_given_periods (i + 2)) (o097893 _ _ _) (o097893 _ _ _) (fun _ p => S p.2) (h.comp (Unit × β) Prod.snd _).up.h () () x m).2 c
+  have := (w Unit β _ ((hcLe3 B).exists_model_with_given_periods (i + 2)) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (fun _ p => S p.2) (h.comp (Unit × β) Prod.snd _).up.h () () x m).2 c
   rw [show A 2 ((hcLe3 B).affineLineGrading (i + 2)) = (hcLe3 B).affineLineGrading (i + 4) from (ackIterate_add 2 (i + 2) R).trans (congrArg (A · R) (by omega))] at this
-  exact ⟨((hcLe3 B).succ_of_scale_by_q (i + 4)).symm ▸ mem_roots_map_of_eval_eq_zero.2.1 Unit β _ ((hcLe3 B).exists_model_with_given_periods (i + 4)) (o097893 _ _ _) (o097893 _ _ _) () x (·.elim) this.1⟩
+  exact ⟨((hcLe3 B).succ_of_scale_by_q (i + 4)).symm ▸ mem_roots_map_of_eval_eq_zero.2.1 Unit β _ ((hcLe3 B).exists_model_with_given_periods (i + 4)) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) () x (·.elim) this.1⟩
 end ShimuraComponentBounds.E

@@ -112,9 +112,9 @@ theorem norm_support_genericFiber_le_of_map {N : FiniteRankModel.{0} K} (d : Fin
   nlinarith [normOf_nonneg (D.supportFiltration.eval2 p), normOf_nonneg (D'.supportFiltration.eval2 p')]
 
 theorem endo_preserves_sections_and_fibers (D : Data2 M k) (f : M.toSubmoduleModel.endomorphismAlgebra) (hf : ∀ v a, ((D.z v).step a).mapEnd f ≤ (D.z v).step a) :
-    (∀ e, (D.product_le_sections e).mapEnd f ≤ D.product_le_sections e) ∧ (∀ e e', (D.product_le_saturatedFamily e e').mapEnd f ≤ D.product_le_saturatedFamily e e') ∧
+    (∀ e, (D.sectionSubmodule e).mapEnd f ≤ D.sectionSubmodule e) ∧ (∀ e e', (D.shiftPreimageFamily e e').mapEnd f ≤ D.shiftPreimageFamily e e') ∧
       ∀ p ≠ 0, ∀ a, ((D.supportFiltration.eval2 p).step a).mapEnd f ≤ (D.supportFiltration.eval2 p).step a := by
-  have h₂ : ∀ e e', (D.product_le_saturatedFamily e e').mapEnd f ≤ D.product_le_saturatedFamily e e' := fun e e' => BoundedSubmoduleSystem.saturatedFamily_endo_le rfl rfl hf e e'
+  have h₂ : ∀ e e', (D.shiftPreimageFamily e e').mapEnd f ≤ D.shiftPreimageFamily e e' := fun e e' => BoundedSubmoduleSystem.saturatedFamily_endo_le rfl rfl hf e e'
   refine ⟨fun e => BoundedSubmoduleSystem.product_endo_le rfl rfl hf e, h₂, fun p _ a => ?_⟩
   rw [Data2.supportFiltration_eval_step]
   exact BoundedSubmoduleSystem.genericFiber_endo_le (𝔟 := D.generatedFamily (D.stepIndex a)) (otherFamily4 := D.generatedFamily (D.stepIndex a)) (h₂ _) p

@@ -85,7 +85,7 @@ theorem exists_primitive_element_over_transcendence [CharZero k] {ξ : Fin n →
   have htop : IntermediateField.adjoin F (Set.range Y.x) = ⊤ := by
     apply IntermediateField.restrictScalars_injective k
     rw [IntermediateField.adjoin_adjoin_left, IntermediateField.restrictScalars_top, eq_top_iff,
-      ← Y.auxProof]
+      ← Y.coordinatesGenerateField]
     exact IntermediateField.adjoin.mono _ _ _ Set.subset_union_right
   have hfin : FiniteDimensional F (IntermediateField.adjoin F (Set.range Y.x)) :=
     IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x

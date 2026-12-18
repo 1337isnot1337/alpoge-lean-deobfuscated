@@ -13,17 +13,17 @@ import P.PureShimura.L.LatticeActionImages
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
-scoped notation:max "𝐐[" D ", " y "]" => N.A.cartanInnerProduct (N.hBound6.killingBilin D) (N.hBound6.twistTerm D y)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
+scoped notation:max "𝐐[" D ", " y "]" => N.A.cartanInnerProduct (N.NilpotentOrbitDegeneration.killingBilin D) (N.NilpotentOrbitDegeneration.twistTerm D y)
 variable {n : ℕ} {D : Datum2} {x y u v h : Vec2 D.n ℝ} {g : SquareMatrix D.n ℝ} {P : IntGL D.n} {T : ℝ}
 
 theorem domainPairMatrix_eq_quadForm (y v : Vec2 D.n ℝ) : hPolar D y v = 𝐐[D, y] v v := (mk_eq_of_eventuallyEq y v v).symm
-theorem all_domains (D : Datum2) : auxHeight2 D := N.hBound6.complexDimension2 level_three_special_set_spec_holds integral_grading_basis scaled_integrality_transitivity_holds N.MatrixExponential.exp_properties
+theorem all_domains (D : Datum2) : auxHeight2 D := N.NilpotentOrbitDegeneration.complexDimension2 level_three_special_set_spec_holds integral_grading_basis scaled_integrality_transitivity_holds N.MatrixExponential.exp_properties
   (N.LocalExponentialSurjectivity.main_reduction2 bounded_frobenius_prime_holds domain_automorphism_properties3 (N.HolomorphicSliceChart.relfinrank_bounds_of_orbit_card bounded_frobenius_prime_holds domain_automorphism_properties3) N.MatrixExponential.exp_properties)
 theorem height_bound_of_offdiag (h : y ∈ D.X) : IsZeroWeightSupported (killingBilin D) (twistTerm D y) := isLocalThetaSystem_of_mem (mem_periods_of_mem_domain h)
 
@@ -54,7 +54,7 @@ theorem castVec_mulVec2 {m : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) (v : Vec2 n �
   funext fun i => by simp [mulVec, dotProduct]
 theorem castIntVec_injective : Function.Injective (frameZeroSet (n := n)) := fun a b e => funext fun i => by simpa using congrFun e i
 theorem killing_cast : killingMatrix2 D.L ℝ = (killingMatrix2 D.L ℤ).map (Int.cast : ℤ → ℝ) := rfl
-theorem bracket_castIntVec (a b : Vec2 D.n ℤ) : ⁅frameZeroSet a, frameZeroSet b⁆ = frameZeroSet (ad D.L ℤ a *ᵥ b) := (congrArg (· *ᵥ frameZeroSet b) (N.hBound6.ad_cast_eq_map a)).trans (castVec_mulVec2 _ b).symm
+theorem bracket_castIntVec (a b : Vec2 D.n ℤ) : ⁅frameZeroSet a, frameZeroSet b⁆ = frameZeroSet (ad D.L ℤ a *ᵥ b) := (congrArg (· *ᵥ frameZeroSet b) (N.NilpotentOrbitDegeneration.ad_cast_eq_map a)).trans (castVec_mulVec2 _ b).symm
 theorem killing_form_int (a b : Vec2 D.n ℤ) : killingBilin D (frameZeroSet a) (frameZeroSet b) = (a ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ b : ℤ) := by
   show frameZeroSet a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ frameZeroSet b = _
   rw [killing_cast, ← castVec_mulVec2]
@@ -103,14 +103,14 @@ theorem castMatrix_mulVec_eq_sum (c : Vec2 D.n ℝ) : hgZero2 ℝ P *ᵥ c = ∑
   rw [← (coordinateVector2 P).sum_repr (hgZero2 ℝ P *ᵥ c)]
   simp only [basis_repr_eq_inv_mulVec, mulVec_mulVec, (cast_integral_matrix_inv_products P).2, one_mulVec]
 def hDist7 (P : IntGL D.n) (i : Fin D.n) : Vec2 D.n ℝ := frameZeroSet ((killingMatrix2 D.L ℤ).adjugate *ᵥ P⁻¹.1 i)
-def generatorPencil (D : Datum2) : ℝ := ((killingMatrix2 D.L ℤ).det : ℤ)
-theorem killing_det_eq : generatorPencil D = (killingMatrix2 D.L ℝ).det := (Int.castRingHom ℝ).map_det _
-theorem killing_det_ne_zero4 : generatorPencil D ≠ 0 := killing_det_eq.trans_ne (killing_det_ne_zero D.mem)
-theorem killing_pairing_dual_vector (x : Vec2 D.n ℝ) (i : Fin D.n) : killingBilin D x (hDist7 P i) = generatorPencil D * (coordinateVector2 P).repr x i := by
+def killingDet (D : Datum2) : ℝ := ((killingMatrix2 D.L ℤ).det : ℤ)
+theorem killing_det_eq : killingDet D = (killingMatrix2 D.L ℝ).det := (Int.castRingHom ℝ).map_det _
+theorem killing_det_ne_zero4 : killingDet D ≠ 0 := killing_det_eq.trans_ne (killing_det_ne_zero D.mem)
+theorem killing_pairing_dual_vector (x : Vec2 D.n ℝ) (i : Fin D.n) : killingBilin D x (hDist7 P i) = killingDet D * (coordinateVector2 P).repr x i := by
   rw [basis_repr_eq_inv_mulVec]
   show x ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ frameZeroSet _ = _
   rw [killing_cast, ← castVec_mulVec2, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec]
-  simp only [dotProduct, mulVec, generatorPencil, Finset.mul_sum, castIntVec_apply, Pi.smul_apply, smul_eq_mul, Int.cast_mul, map_apply]
+  simp only [dotProduct, mulVec, killingDet, Finset.mul_sum, castIntVec_apply, Pi.smul_apply, smul_eq_mul, Int.cast_mul, map_apply]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
 theorem lie_bracket_preserved (a : N.isAutomorphismMatrix D g) (u v : Vec2 D.n ℝ) : g *ᵥ ⁅u, v⁆ = ⁅g *ᵥ u, g *ᵥ v⁆ := harm.monoElt a.2 u v
@@ -157,7 +157,7 @@ theorem quadratic_bound (h : x ∈ D.X) {A : ℝ} (k : ∀ i, (coordinateVector2
   have := (height_bound_of_offdiag h).cartanForm_sum_le_card_sq (s := Finset.univ) fun i _ => (cartanForm_smul _ _).trans_le (k i)
   rwa [(coordinateVector2 P).sum_repr, Finset.card_univ, Fintype.card_fin] at this
 def hIdem4 (n : ℕ) : ℕ := 2 * (n * n) + 4 * n + 1
-theorem BoundedSubdatumReduction.dualValuation (s : BoundedSubdatumReduction D x P T) (l : D.n ≤ n) : generatorPencil D ^ 2 ≤ T ^ hIdem4 n ∧ ∀ i, 𝐐[D, x] (hDist7 P i) (hDist7 P i) ≤ T ^ hIdem4 n := by
+theorem BoundedSubdatumReduction.dualValuation (s : BoundedSubdatumReduction D x P T) (l : D.n ≤ n) : killingDet D ^ 2 ≤ T ^ hIdem4 n ∧ ∀ i, 𝐐[D, x] (hDist7 P i) (hDist7 P i) ≤ T ^ hIdem4 n := by
   have C := height_bound_of_offdiag s.1
   have t := s.2.1
   obtain ⟨K, hK⟩ : ∃ K, K = (hgZero2 ℝ P)ᵀ * killingMatrix2 D.L ℝ * hgZero2 ℝ P := ⟨_, rfl⟩
@@ -170,7 +170,7 @@ theorem BoundedSubdatumReduction.dualValuation (s : BoundedSubdatumReduction D x
     rw [← basis_eq_mulVec_single, mulVec_single_one] at this
     refine abs_le.2 (abs_le_of_sq_le_sq' (((congrArg (· ^ 2) this).trans_le (C.sq_le_mul_self _ _)).trans ?_) (by linarith))
     exact (mul_le_mul (s.2.2 i) (s.2.2 j) (C.nonneg8 _) (by linarith)).trans_eq (pow_two _).symm
-  have hDetEq : K.det = generatorPencil D := by
+  have hDetEq : K.det = killingDet D := by
     have : (hgZero2 ℝ P).det * (hgZero2 ℝ P).det = 1 := by
       rw [show (hgZero2 ℝ P).det = ((P.1.det : ℤ) : ℝ) from ((Int.castRingHom ℝ).map_det _).symm]
       exact_mod_cast Int.isUnit_mul_self ((isUnit_iff_isUnit_det _).1 P.isUnit)
@@ -179,7 +179,7 @@ theorem BoundedSubdatumReduction.dualValuation (s : BoundedSubdatumReduction D x
     rw [← sq_abs, pow_two]
     exact mul_le_pow_add5 t a a (abs_nonneg _)
   refine ⟨(sq _ (hDetEq ▸ abs_det_le_pow l t hEntryBound)).trans (pow_le_pow_of_le6 t (by rw [hIdem4]; omega)), fun i => ?_⟩
-  have hMulVecSingle : K *ᵥ hgZero2 ℝ P⁻¹ *ᵥ hDist7 P i = generatorPencil D • Pi.single i 1 := funext fun j => by
+  have hMulVecSingle : K *ᵥ hgZero2 ℝ P⁻¹ *ᵥ hDist7 P i = killingDet D • Pi.single i 1 := funext fun j => by
     rw [hMulVecEq, mulVec_mulVec, (cast_integral_matrix_inv_products P).1, one_mulVec, killing_pairing_dual_vector, Module.Basis.repr_self, Finsupp.single_apply, Pi.smul_apply,
       Pi.single_apply, smul_eq_mul]
   replace hMulVecSingle := congrArg (K.adjugate *ᵥ ·) hMulVecSingle
@@ -200,7 +200,7 @@ theorem projective_chart_result_of_embedding (h : x ∈ D.X) (v : Vec2 D.n ℝ) 
 
 def optionExtend (a : Fin n → ℤ) (o : Option (Fin n)) : ℤ := o.elim 0 a
 theorem reduce_integer_eq (a : Option (Fin D.n) → ℤ) (b : ℤ) : project2 (filtrationSubspace P (a ∘ some) b) = weightFiltration6 (coordinateVector2 P) a b :=
-  le_antisymm (realSpan_le_iff.2 ((Submodule.span_le (p := N.hBound6.hbStep (weightFiltration6 (coordinateVector2 P) a b))).2 (Set.image_subset_iff.2 fun i l =>
+  le_antisymm (realSpan_le_iff.2 ((Submodule.span_le (p := N.NilpotentOrbitDegeneration.hbStep (weightFiltration6 (coordinateVector2 P) a b))).2 (Set.image_subset_iff.2 fun i l =>
     (basis_eq_cast_transpose_row (P := P) i ▸ weightSubmodule_antitone l (basis_mem_weightSubmodule_self i) : frameZeroSet (P.1ᵀ i) ∈ weightFiltration6 (coordinateVector2 P) a b))))
     (weightSubmodule_le_of_basis_mem fun i l => (basis_eq_cast_transpose_row (P := P) i).symm ▸ cast_mem_realSpan (Submodule.subset_span ⟨i, l, rfl⟩))
 theorem rational_functional_pairing (φ : ℝ →ₗ[ℚ] ℚ) (x : Vec2 D.n ℝ) (z : Vec2 D.n ℚ) : (φ ∘ x) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ z = φ (killingBilin D (countable_algebraicClosure_rat z) x) := by
@@ -208,11 +208,11 @@ theorem rational_functional_pairing (φ : ℝ →ₗ[ℚ] ℚ) (x : Vec2 D.n ℝ
   show _ = φ (countable_algebraicClosure_rat z ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x)
   rw [killing_symm, ← functional_comp_realMatrix_mulVec, this]
   simp only [dotProduct, map_sum, countable_algebraicClosure_rat, ← Rat.smul_def, map_smul, smul_eq_mul, Function.comp_apply]
-theorem filtration_iff {W : ℤ → ShiftedBaseIndex D.n} {V : ℤ → Submodule ℝ (Vec2 D.n ℝ)} (e : ∀ b, project2 (W b) = V b) :
+theorem filtration_iff {W : ℤ → RationalSubspace D.n} {V : ℤ → Submodule ℝ (Vec2 D.n ℝ)} (e : ∀ b, project2 (W b) = V b) :
     N.Filtration2 D W ↔ TriBits V ∧ Dual (killingBilin D) V := by
   obtain rfl := funext e
-  have z : project2 (⊥ : ShiftedBaseIndex D.n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x (k : x = 0) => funext fun i => by simp [k, countable_algebraicClosure_rat])
-  have k : ∀ (S : ShiftedBaseIndex D.n) x, (∀ u ∈ project2 S, killingBilin D u x = 0) ↔ ∀ u ∈ S, killingBilin D (countable_algebraicClosure_rat u) x = 0 := fun S x =>
+  have z : project2 (⊥ : RationalSubspace D.n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x (k : x = 0) => funext fun i => by simp [k, countable_algebraicClosure_rat])
+  have k : ∀ (S : RationalSubspace D.n) x, (∀ u ∈ project2 S, killingBilin D u x = 0) ↔ ∀ u ∈ S, killingBilin D (countable_algebraicClosure_rat u) x = 0 := fun S x =>
     realSpan_le_iff (W := LinearMap.ker ((killingBilin D).flip x))
   have k' : ∀ u x, killingBilin D (countable_algebraicClosure_rat u) (countable_algebraicClosure_rat x) = 0 ↔ x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ u = 0 := fun u x => by
     rw [show killingBilin D (countable_algebraicClosure_rat u) (countable_algebraicClosure_rat x) = _ from PrimeFiltrationFamily.killing_pairing_rat_cast_real u x, Rat.cast_eq_zero, killing_symm]
@@ -267,4 +267,4 @@ theorem dual_vector_mem_filtration (i : Fin D.n) : hDist7 P i ∈ weightFiltrati
   rw [killing_pairing_dual_vector, mul_eq_zero]
   exact .inr (by_contra fun z => absurd (mem_weightSubmodule_iff.1 m i z) (by omega))
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

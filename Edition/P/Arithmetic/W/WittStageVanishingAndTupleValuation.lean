@@ -89,7 +89,7 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
       (mem_indicator_and_unit_weight_of_below p _ (stageSlots2 (ι := ι) (φ := Unit) κ i') hNPos.le (error_threshold_le_stage_error hθ _) hR).1
       (mem_indicator_and_unit_weight_of_below p _ (stageSlots2 (ι := ι) (φ := Unit) κ i') hNPos.le (error_threshold_le_tail_offset_bound k s _) hR).2)
   have hL : (LatticeExpression.atom (Constraint.t (.inr (.inl L)) Finset.univ (errorThreshold2 k s)) :
-      LatticeExpression (Constraint (AuxiliaryBounds ι κ Unit s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = stageConstraint κ n L := by
+      LatticeExpression (Constraint (AuxiliaryBounds ι κ Unit s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) = stageConstraint κ n L := by
     simp only [stageConstraint, L, stageSet_last_eq_univ hs]
   rw [hL] at hE
   have hAuxApp := hAux h1 hloc h2 ι κ n s k hι hκ hTwistedEnergyNonneg hnk hSigma21 p z ρ pl x N dp dq hρ hp hN hNCubeLe
@@ -199,7 +199,7 @@ theorem number_field_tuple_valuation : NumberFieldTupleValuation := by
     · exact h1
     · exact hInvSizeLe m
     · exact h1
-  have hgp : ∀ (gp : ι → Fin (b_le_T2 ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
+  have hgp : ∀ (gp : ι → Fin (vertexInputBound ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
   have hLogHouseLe : ∀ l, (Q:ℝ) * (logHouse (y l) - e l * Real.log q) ≤ J := fun l =>
     mul_le_of_left_le_of_nonneg_bound hQNonneg hQQ' hJNonneg (hyEq l).2

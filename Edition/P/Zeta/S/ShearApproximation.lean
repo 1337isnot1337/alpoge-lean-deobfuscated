@@ -30,9 +30,9 @@ theorem prime_power_reduction_estimate (w : Setup2 L) {P : Nat.Primes} (hP : P �
       w.conjugatesNearResidues P n ((Fintype.card w.D : ℝ) * (((P : ℕ) ^ n : ℕ) : ℝ) / q') E' (fun _ => w.galoisIntegerLift 1 X) ∧
       Indep (fun o i => E' i o) (fun o k => w.shiftByIntegralVector 1 (inputFamily k) (fun o' => -w.galoisIntegerLift 1 X o') o) ∧
       Uniform2 (fun o (i : κ × (L ≃ₐ[ℚ] L)) => E' ((), i.2) o +
-        w.evalOrZero P n (i.2 • lift2 (w.right_independent_of_basis_change 1) (w.shiftByIntegralVector 1 (inputFamily i.1) (fun o' => -w.galoisIntegerLift 1 X o') o))) ∧
+        w.evalOrZero P n (i.2 • lift2 (w.galoisConjugateBasis 1) (w.shiftByIntegralVector 1 (inputFamily i.1) (fun o' => -w.galoisIntegerLift 1 X o') o))) ∧
       w.conjugatesNearResidues P n ((Fintype.card w.D : ℝ) * (((P : ℕ) ^ n : ℕ) : ℝ) / q' + (Fintype.card w.D : ℝ) * q' / q)
-        (fun i o => E' ((), i.2) o + w.evalOrZero P n (i.2 • lift2 (w.right_independent_of_basis_change 1) (w.shiftByIntegralVector 1 (inputFamily i.1) (fun o' => -w.galoisIntegerLift 1 X o') o)))
+        (fun i o => E' ((), i.2) o + w.evalOrZero P n (i.2 • lift2 (w.galoisConjugateBasis 1) (w.shiftByIntegralVector 1 (inputFamily i.1) (fun o' => -w.galoisIntegerLift 1 X o') o)))
         (fun k => w.galoisIntegerLift 1 (inputFamily k)) := by
   classical
   have hD := CommonLiftTranslation.nondegenerate_pair_neg_lift_translate w X inputFamily hU
@@ -50,7 +50,7 @@ theorem prime_power_reduction_estimate (w : Setup2 L) {P : Nat.Primes} (hP : P �
   have h2 := CommonLiftTranslation.prob_reduce_shear_ne_add_le w hP n X inputFamily hU k τ'
   refine le_trans (FiniteProbability.event_measure_le_add_of_imp_or (B := fun o => E' ((), τ') o ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 X o))
     (C := fun o => w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (inputFamily k) o) ≠
-      w.evalOrZero P n (τ' • lift2 (w.right_independent_of_basis_change 1) (w.shiftByIntegralVector 1 (inputFamily k) (fun o' => -w.galoisIntegerLift 1 X o') o)) +
+      w.evalOrZero P n (τ' • lift2 (w.galoisConjugateBasis 1) (w.shiftByIntegralVector 1 (inputFamily k) (fun o' => -w.galoisIntegerLift 1 X o') o)) +
         w.evalOrZero P n (τ' • w.galoisIntegerLift 1 X o)) ?_) (add_le_add h1 h2)
   intro o hB hC hA
   apply hA

@@ -255,10 +255,10 @@ private theorem sum_transition_weights_mul (j : ℕ) (ϱ secondWeight : ℝ≥0)
     Finset.sum_congr rfl fun i hi ↦ if_pos (Finset.mem_range.1 hi)]
   simp
   ring
-private theorem Orthogonal2.three_le_prime (h : Orthogonal2 p η l) : 3 ≤ p := by
+private theorem WindowBounds.three_le_prime (h : WindowBounds p η l) : 3 ≤ p := by
   have := h.hScaledBound8
   omega
-theorem gram_transition_digit_sums (h : Orthogonal2 p η l) {j : ℕ} {ϱ secondWeight : ℝ≥0} {γ γ'} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
+theorem gram_transition_digit_sums (h : WindowBounds p η l) {j : ℕ} {ϱ secondWeight : ℝ≥0} {γ γ'} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
     {L : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 L) : pairing2 (degree4 D η l j ϱ γ L) (degree4 D η l j secondWeight γ' L) =
       ϱ * secondWeight * (j * dyadicScale η) + ∫ μ, (γ μ * γ' μ : ℝ) ∂logMeasure p := by
   have hA := integrable_admissible_weight D (window_indicator_admissible η l)
@@ -268,7 +268,7 @@ theorem gram_transition_digit_sums (h : Orthogonal2 p η l) {j : ℕ} {ϱ second
     ← integral_finset_sum _ fun i _ ↦ integrable_mul2 D (transition_weights_admissible hγ i) (transition_weights_admissible hγ' i)]
   simp_rw [sum_transition_weights_mul]
   rw [integral_add ((hA.const_mul (j : ℝ)).const_mul ((ϱ : ℝ) * secondWeight)) (integrable_mul2 D hγ hγ'),
-    integral_const_mul, integral_const_mul, D.measure_eq_canonical (Orthogonal2.three_le_prime h), (Orthogonal2.window_indicator_moments h).1]
+    integral_const_mul, integral_const_mul, D.measure_eq_canonical (WindowBounds.three_le_prime h), (WindowBounds.window_indicator_moments h).1]
 section Residue
 variable {j : ℕ} {E : SampleDomain → ZMod (p ^ j)}
 private theorem equivariant_polar_family_digit_sum (D : WeightedSupportSystem W) (η l : ℝ) : EquivariantPolarFamily (windowDigitSum D η l j) :=
@@ -287,14 +287,14 @@ private theorem gram_window_complement_zero (hE : Uniform2 E) : pairing2 (window
   refine Finset.sum_eq_zero fun i _ ↦ integral_eq_zero_of_ae (Filter.Eventually.of_forall fun μ ↦
       ?_)
   rcases window_indicator_zero_or_one η l μ with h | h <;> simp [h]
-private theorem window_digit_sum_norm_sq (h : Orthogonal2 p η l) (hE : Uniform2 E) : norm2 (windowDigitSum D η l j E) ^ 2 = j * dyadicScale η := by
+private theorem window_digit_sum_norm_sq (h : WindowBounds p η l) (hE : Uniform2 E) : norm2 (windowDigitSum D η l j E) ^ 2 = j * dyadicScale η := by
   rw [← inner_self]
   unfold windowDigitSum
-  rw [(weighted_digit_sum_linear_and_gram (fun _ ↦ window_indicator_admissible η l) (fun _ ↦ window_indicator_admissible η l) 0 hE).2.2, D.measure_eq_canonical (Orthogonal2.three_le_prime
+  rw [(weighted_digit_sum_linear_and_gram (fun _ ↦ window_indicator_admissible η l) (fun _ ↦ window_indicator_admissible η l) 0 hE).2.2, D.measure_eq_canonical (WindowBounds.three_le_prime
       h)]
   have e : ∀ μ, (windowIndicator η l μ : ℝ) * windowIndicator η l μ = windowIndicator η l μ := fun μ ↦ by
     rcases window_indicator_zero_or_one η l μ with h | h <;> simp [h]
-  simp only [e, (Orthogonal2.window_indicator_moments h).1, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  simp only [e, (WindowBounds.window_indicator_moments h).1, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 private theorem gram_partition_element_complement_digit_sum (D : WeightedSupportSystem W) (η l : ℝ) (hE : Uniform2 E) : pairing2 (partitionValue W E) (complementDigitSum D η l j E) = norm2
     (complementDigitSum D η l j E) ^ 2 := by
   rw [← inner_self, ← weighted_digit_sum_one (D := D) hE]
@@ -366,14 +366,14 @@ private theorem prepend_digit_mono (hA : Eqv A) (hF : Le A (partitionValue W)) (
 end F
 
 set_option linter.unusedVariables false in
-theorem zero_family_at_zero (h : Orthogonal2 p η l) : Good D η l 0 fun _ => 0 := by
+theorem zero_family_at_zero (h : WindowBounds p η l) : Good D η l 0 fun _ => 0 := by
   refine ⟨⟨fun g E _ ↦ action_zero g, fun _ _ ↦ zero_inFixedPolar⟩, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl,
     fun E _ ↦ ?_, fun E _ ↦ ?_, fun _ _ _ ↦ rfl⟩
   · have e : windowDigitSum D η l 0 E = 0 := by unfold windowDigitSum weighted_digit_sum_mem; rw [Finset.range_zero, finsetBoxSum_empty]
     rw [e]; exact controlled_approx_of_eq (t := 0)        rfl
   · simp
 namespace Good
-variable (h : Orthogonal2 p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G)
+variable (h : WindowBounds p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G)
 include h hG
 theorem norm_sq_eq_weighted_step_sum {E} (hE : Uniform2 E) : norm2 (G E) ^ 2 = j * dyadicScale η := by
   rw [(hG.controlled_approx_of_same_point E hE).extendedGroupLaw.2.1]; exact window_digit_sum_norm_sq h hE

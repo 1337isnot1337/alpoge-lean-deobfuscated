@@ -14,7 +14,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -29,8 +29,8 @@ def blockDiagonalPreimageLie (𝔪 : Lie (g + r)) : Lie ((g + g) + (r + r)) := l
 theorem corner_mem_of_blockDiagonal {𝔪 : Lie (g + r)} {Y} (h : Y ∈ MixedShimura2.degreeBlock (blockDiagonalPreimageLie 𝔪)) : block3 true true Y ∈ MixedShimura2.degreeBlock 𝔪 :=
   mem_complexification_iff_forall_linear_map.2 fun l => (mem_complexification_iff_forall_linear_map.1 h l).2.2
 def projectionPreimageLie (r : ℕ) (𝔪 : Lie g) : Lie (g + r) := lieOfPredicate (fun A => (∃ c, IsSymplecticLieWithLowScalar c A) ∧ castBlock A ∈ 𝔪) ⟨⟨0, lowEigen_zero⟩, zero_mem _⟩
-  (fun _ _ h k => ⟨add_mem (S := Lie _) (s := admissible_of_choice g r) h.1 k.1, add_mem h.2 k.2⟩)
-  (fun c _ h => ⟨(admissible_of_choice g r).smul_mem c h.1, 𝔪.smul_mem c h.2⟩)
+  (fun _ _ h k => ⟨add_mem (S := Lie _) (s := symplecticLowScalarLie g r) h.1 k.1, add_mem h.2 k.2⟩)
+  (fun c _ h => ⟨(symplecticLowScalarLie g r).smul_mem c h.1, 𝔪.smul_mem c h.2⟩)
   fun _ _ ⟨⟨_, a⟩, h⟩ ⟨⟨_, b⟩, k⟩ => ⟨⟨_, a.monoElt b⟩, by rw [restrict_sub, restrict_mul_of_lowEigen a b, restrict_mul_of_lowEigen b a]; exact commutator_mem h k⟩
 theorem restrict_mem_realSpan {𝔪 : Lie g} {Y : MatrixFamily (g + r) ℂ} {X : MatrixFamily g ℝ} (h : Y ∈ MixedShimura2.degreeBlock (projectionPreimageLie r 𝔪)) (e : castBlock Y = local_rules X) : X ∈ project2 𝔪 :=
   (real_cast_mem_complex_span_iff (U := 𝔪.toSubmodule)).1 (e ▸ mem_base_change_iff_forall_linear_map.2 fun l => (mem_complexification_iff_forall_linear_map.1 h l).2)
@@ -130,13 +130,13 @@ theorem zero_symm_mem_symmetricHull (h : T ∈ siegelBlockMatrices g r) {b : Mix
     (((F.m1 g r).2.2.1 _ _).2 ⟨S, Submodule.subset_span ((F.frame_components_eq_of_eq e).2.2 ▸ s), rfl⟩)))
   rw [F.blockMatrix_add_smul] at this
   simpa using this
-theorem hStepAux5 (b : MixedShimura2.IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) ∧ IsUnit (group_compatibility_of_lifts 1 b c).det ∧
-    (∀ a v S, IsInfinitesimallySymplectic a → group_compatibility_of_lifts 1 b c * toSubmodule2 0 a v S * (group_compatibility_of_lifts 1 b c)⁻¹ =
+theorem unipotent_lift_conj_and_siegel_action (b : MixedShimura2.IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) : IsLowFixingSymplectic (jacobiBlockMatrix 1 b c) ∧ IsUnit (jacobiBlockMatrix 1 b c).det ∧
+    (∀ a v S, IsInfinitesimallySymplectic a → jacobiBlockMatrix 1 b c * toSubmodule2 0 a v S * (jacobiBlockMatrix 1 b c)⁻¹ =
       toSubmodule2 0 a (v - a * b) (S + scaledBoxBudget b v - (2 : ℚ)⁻¹ • scaledBoxBudget b (a * b))) ∧
-    ∀ T ∈ siegelBlockMatrices g r, rationalSymplecticAction (group_compatibility_of_lifts 1 b c)⁻¹ T ∈ siegelBlockMatrices g r ∧ rationalSymplecticAction (group_compatibility_of_lifts 1 b c) (rationalSymplecticAction (group_compatibility_of_lifts 1 b c)⁻¹ T) = T ∧
-      tau2 (rationalSymplecticAction (group_compatibility_of_lifts 1 b c)⁻¹ T) = tau2 T ∧ lowerUnit (rationalSymplecticAction (group_compatibility_of_lifts 1 b c)⁻¹ T) = lowerUnit T - realMatrix b := by
+    ∀ T ∈ siegelBlockMatrices g r, rationalSymplecticAction (jacobiBlockMatrix 1 b c)⁻¹ T ∈ siegelBlockMatrices g r ∧ rationalSymplecticAction (jacobiBlockMatrix 1 b c) (rationalSymplecticAction (jacobiBlockMatrix 1 b c)⁻¹ T) = T ∧
+      tau2 (rationalSymplecticAction (jacobiBlockMatrix 1 b c)⁻¹ T) = tau2 T ∧ lowerUnit (rationalSymplecticAction (jacobiBlockMatrix 1 b c)⁻¹ T) = lowerUnit T - realMatrix b := by
   obtain ⟨a1, -, a3⟩ := (F.rho_inv_mul_rho g r).1 ℚ
-  have p : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) := (a1 _).2 ⟨1, one_mem _, b, c, hc, rfl⟩
+  have p : IsLowFixingSymplectic (jacobiBlockMatrix 1 b c) := (a1 _).2 ⟨1, one_mem _, b, c, hc, rfl⟩
   have d := SymplecticGroup.symplectic_det p.1
   refine ⟨p, d, fun a v S h => ?_, fun T h => ?_⟩
   · rw [(a3 1 (one_mem _) b c).2.2 0 a v S h, mul_assoc, mul_nonsing_inv _ d]; simp
@@ -144,13 +144,13 @@ theorem hStepAux5 (b : MixedShimura2.IsPowerProductForm g r ℚ) {c : ReducedFou
     have e := k _ p
     rw [mul_nonsing_inv _ d, ((F.routing_lower_bound _).2.2.1 T).1] at e
     refine ⟨m, e.symm, ?_⟩
-    generalize rationalSymplecticAction (group_compatibility_of_lifts 1 b c)⁻¹ T = T' at m e
+    generalize rationalSymplecticAction (jacobiBlockMatrix 1 b c)⁻¹ T = T' at m e
     obtain ⟨b1, b2, -⟩ := (F.base_ad_cube_mul_vec g r).1 T' m
     have e2 := ((F.base_ad_cube_mul_vec g r).2.1 _ m.2 (lowerUnit T') _ b2).2.2.2.2 1 (one_mem _) b c hc
     rw [show toR (1 : MatrixFamily g ℚ) = 1 from cast_one6, Matrix.one_mul, ((F.routing_lower_bound _).2.2.1 _).1] at e2
     have hBoundApp := (F.base_ad_cube_mul_vec g r).2.1 _ m.2 (lowerUnit T' + realMatrix b) (hSignSq T' + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (lowerUnit T')))
       (b2.add (((hc.map _).add (((F.m1 g r).1 ℝ 0 0 0 0 0 _ _ 0 0).2.2.2.1.smul _)).map _))
-    rw [e, ← congrArg (rationalSymplecticAction (group_compatibility_of_lifts 1 b c)) b1]
+    rw [e, ← congrArg (rationalSymplecticAction (jacobiBlockMatrix 1 b c)) b1]
     exact ⟨((congrArg tau2 e2).trans hBoundApp.2.1).symm, eq_sub_of_add_eq ((congrArg lowerUnit e2).trans hBoundApp.2.2.1).symm⟩
 end Frame2
 theorem row_span_bound_map {m n k : Type} [Fintype n] {U : Submodule ℚ (Matrix n k ℚ)} {ε : Matrix m n ℚ} {e : Matrix m n ℤ}

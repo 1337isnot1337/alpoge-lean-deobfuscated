@@ -26,29 +26,29 @@ theorem pow_bound_of_scaled_bound {Γ : Type} [LinearOrderedCommGroupWithZero Γ
 variable {k Ω R L τ κ : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R]
   [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] {t : τ → Ω} {D₀ : τ → Derivation k Ω Ω} {y : κ → R} {D : κ → Derivation Ω R R}
 
-theorem scaled_product_mem_valuationSubring (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) (diag : ReductionIntegralityTransfer) [Field L] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L]
-    (hHomT : hFLe3 t D₀) (hHomY : hFLe3 y D) (interp : FinitenessOverClosure Ω R) {O : ValuationSubring R} {u : τ → Ω} {w : κ → R} {i₀ : τ}
+theorem scaled_product_mem_valuationSubring (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) (diag : ReductionIntegralityTransfer) [Field L] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L]
+    (hHomT : TranscendenceBasisWithDualDerivations t D₀) (hHomY : TranscendenceBasisWithDualDerivations y D) (interp : FinitenessOverClosure Ω R) {O : ValuationSubring R} {u : τ → Ω} {w : κ → R} {i₀ : τ}
     (hd : IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω R ∘ u) w) (.inl i₀)) (hBasisU : IsTranscendenceBasis k u) (hBasisW : IsTranscendenceBasis Ω w) {n : ℕ}
     {ι : Fin (n + 1) → R →ₐ[Ω] L} (P : IsIndependentCompositum ι) {A : Type} [Fintype A] {a : A → Ω} {φ : A → Fin (n + 1) → R} {m c l : ℕ} {b : Fin l → Ω}
     {ν : MultiplicityFunction Ω R} (good : IsControlledGrowthFunction k ν t y ι m c b (∑ J, a J • ∏ i, ι i (φ J i))) {β p : Ω}
     (hβ : ht b (O.comap (algebraMap Ω R)) ≤ (O.comap (algebraMap Ω R)).valuation β) (hp : p = u i₀) :
     (∑ J, a J • ∏ i, φ J i) * algebraMap Ω R p ^ m / (algebraMap Ω R β ^ c * (algebraMap Ω R (map_log_jacobian_det D₀ u) * map_log_jacobian_det D w ^ (n + 1)) ^ m) ∈ O := by
   have := charZero_of_algebra k Ω
-  obtain ⟨survDegree, hSurvive⟩ := exists_homogeneousCoefficients left_supplement_of_base hHomT.fg hBasisU
-  obtain ⟨survDegreeAlt, hSurviveAlt⟩ := exists_homogeneousCoefficients left_supplement_of_base hHomY.fg hBasisW
-  have hNeZero72 := (logJacobian_eq_mul left_supplement_of_base hHomT hSurvive).1
-  have hNeZeroAlt := (logJacobian_eq_mul left_supplement_of_base hHomY hSurviveAlt).1
+  obtain ⟨survDegree, hSurvive⟩ := exists_homogeneousCoefficients hDualDerivations hHomT.fg hBasisU
+  obtain ⟨survDegreeAlt, hSurviveAlt⟩ := exists_homogeneousCoefficients hDualDerivations hHomY.fg hBasisW
+  have hNeZero72 := (logJacobian_eq_mul hDualDerivations hHomT hSurvive).1
+  have hNeZeroAlt := (logJacobian_eq_mul hDualDerivations hHomY hSurviveAlt).1
   obtain ⟨fL, -, -, tb, -⟩ := pow.2 Ω R hHomY.fg interp L _ ι P
   have hFinite46 := FinitelyGeneratedExtension.trans hHomT.fg fL
-  obtain ⟨E, hE⟩ := exists_homogeneousCoefficients left_supplement_of_base fL (tb κ y hHomY.tb)
-  obtain ⟨combinedDegree, hCombinedSurvive⟩ := exists_homogeneousCoefficients left_supplement_of_base hFinite46 (isTranscendenceBasis_sum_elim hHomT.tb hE.tb)
-  obtain ⟨D₁, f₁⟩ := exists_homogeneousCoefficients left_supplement_of_base hFinite46 (isTranscendenceBasis_sum_elim hBasisU (tb κ w hBasisW))
+  obtain ⟨E, hE⟩ := exists_homogeneousCoefficients hDualDerivations fL (tb κ y hHomY.tb)
+  obtain ⟨combinedDegree, hCombinedSurvive⟩ := exists_homogeneousCoefficients hDualDerivations hFinite46 (isTranscendenceBasis_sum_elim hHomT.tb hE.tb)
+  obtain ⟨D₁, f₁⟩ := exists_homogeneousCoefficients hDualDerivations hFinite46 (isTranscendenceBasis_sum_elim hBasisU (tb κ w hBasisW))
   obtain ⟨d1, -⟩ := diag k Ω R τ κ u w survDegreeAlt hHomT.fg hBasisU hSurviveAlt interp O i₀ hd n L ι P
   have e := mul_prod_mem_pow (fun _ => AlgHom.id Ω R) a φ p β (map_log_jacobian_det D₀ u) (map_log_jacobian_det D w) m c
   simp only [AlgHom.id_apply, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at e
   rw [← e]
   refine d1 A _ fun O' hO => ?_
-  obtain ⟨hLocal50, -, ⟨ϖ, un⟩, -, le, -⟩ := dvr_of_transcendence_center k L hFinite46 _ O' _ _ hO.1
+  obtain ⟨hLocal50, -, ⟨ϖ, un⟩, -, le, -⟩ := hAdaptedBasisProps k L hFinite46 _ O' _ _ hO.1
   obtain ⟨x, hx, q⟩ := good combinedDegree hCombinedSurvive O' hLocal50 ϖ un
   have hb := height_map_le_of_comap_eq (algebraMap Ω L) (O' := O') (by
     ext s
@@ -56,7 +56,7 @@ theorem scaled_product_mem_valuationSubring (left_supplement_of_base : UniformBo
     simp) hβ
   have hBetaNe7 : algebraMap Ω L β ≠ 0 := O'.valuation.pos_iff.1 ((height_pos _ _).trans_le hb)
   have hx1 : O'.valuation (map_log_jacobian_det D₁ x * algebraMap Ω L p) ≤ O'.valuation ϖ := un.2.2 _ (hp ▸ (le D₁ f₁ x).2 hx)
-  rw [(logJacobian_eq_mul left_supplement_of_base hCombinedSurvive f₁).2 x, det_eq_block_det rel hHomT hE hCombinedSurvive, scale2 hHomY ι hE, map_mul, map_pow, map_mul] at q
+  rw [(logJacobian_eq_mul hDualDerivations hCombinedSurvive f₁).2 x, det_eq_block_det rel hHomT hE hCombinedSurvive, scale2 hHomY ι hE, map_mul, map_pow, map_mul] at q
   rw [mul_prod_mem_pow, div_mem_iff_valuation_le4 _ (mul_ne_zero (pow_ne_zero _ hBetaNe7) (pow_ne_zero _ (mul_ne_zero ((map_ne_zero _).2 hNeZero72)
     (Finset.prod_ne_zero_iff.2 fun i _ => (map_ne_zero _).2 hNeZeroAlt)))), map_mul, map_mul, map_pow, map_pow, map_pow]
   rw [map_mul] at hx1
@@ -89,7 +89,7 @@ theorem signed_sum_product_of_core : ImportedAssumptions → ExistsCompatibleWei
   have key : ∀ O : ValuationSubring R, ∃ γ ≠ (0 : R), ∀ (n : ℕ) (u : Fin n → R) i, IsValuationAdaptedBasis Qbar O u i → ¬ Over Ω O →
       ∀ s, ForAllIndependentEmbeddings Qbar Ω R (Fin (s + 1)) fun _ _ _ _ _ ι => ∀ a : (Fin (s + 1) → Fin r') → Ω,
         IsControlledGrowthFunction Qbar ν t z ι m c b (∑ J, a J • ∏ i, ι i (ψ (J i))) →
-          FieldInequalityAt D O (m * (s + 1)) (∑ J, a J • ∏ i, ψ (J i)) (O.valuation γ) := fun O => by
+          HasLogJacobianValuationBound D O (m * (s + 1)) (∑ J, a J • ∏ i, ψ (J i)) (O.valuation γ) := fun O => by
     by_cases h : (∃ (n : ℕ) (u : Fin n → R) (i : Fin n), IsValuationAdaptedBasis Qbar O u i) ∧ ¬ Over Ω O
     swap
     · exact ⟨1, one_ne_zero, fun n u i a b => (h ⟨⟨n, u, i, a⟩, b⟩).elim⟩
@@ -141,7 +141,7 @@ theorem signed_sum_product_of_core : ImportedAssumptions → ExistsCompatibleWei
   have mem := hb' m s L ι P a combinedDegree hCombinedSurvive (fun O' hLocal50 h1 h2 => by
     have := hLocal50.1
     obtain ⟨ϖ, ir⟩ := IsDiscreteValuationRing.exists_irreducible O'
-    have un : Uniform2 O' ϖ := ⟨fun e => ir.ne_zero (Subtype.ext e), (O'.valuation_lt_one_iff ϖ).1 ir.not_isUnit, fun x hx => by
+    have un : IsValuationUniformizer O' ϖ := ⟨fun e => ir.ne_zero (Subtype.ext e), (O'.valuation_lt_one_iff ϖ).1 ir.not_isUnit, fun x hx => by
       have m := (O'.valuation_lt_one_iff ⟨x, (O'.valuation_le_one_iff x).1 hx.le⟩).2 hx
       rw [ir.maximalIdeal_eq, Ideal.mem_span_singleton'] at m
       exact (O'.valuation_le_iff _ _).2 (m.imp fun _ e => congrArg Subtype.val e)⟩

@@ -1,7 +1,7 @@
 /- Reading edition
-Studies vanishing ideals of infinite projective point sets, extracting a minimal infinite
-subset with prime homogeneous ideal and finite-type function field, to show such sets
-carry a variety of positive transcendence degree.
+Choose an infinite subset with maximal vanishing ideal, hence minimal
+Zariski closure among infinite subsets. Use its prime homogeneous ideal
+to construct the projective variety and study its function field.
 -/
 
 import P.Hyperbolicity.A.AlgebraicImplicationsForValuativeBounds

@@ -8,7 +8,7 @@ import P.Arithmetic.F.FilteredWittCoordinateInverseStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -20,7 +20,7 @@ theorem tangent_substitution_filtration : BoundedWittTranslationInverse → Acti
   · obtain ⟨a', ha', -⟩ := hu.2
     have hApplied := hAux p m t k K S σ ν ρ Q x hkLt5 hSmall36 (IsUnit.of_mul_eq_one _ ha')
     subst hApplied
-    have h0 : segmentPoint p m x v (0 : JetCoeffIndex K (m + 1) (σ ⊕ ν)) = 0 := by simp [segmentPoint]
+    have h0 : segmentPoint p m x v (0 : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) = 0 := by simp [segmentPoint]
     rw [h0, MvPolynomial.coeff_zero]
     exact Submodule.zero_mem _
   · have hTLeK : t ≤ k := Nat.le_of_not_lt hkLt5

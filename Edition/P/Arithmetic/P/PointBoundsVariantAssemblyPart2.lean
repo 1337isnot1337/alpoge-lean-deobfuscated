@@ -19,7 +19,7 @@ noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
 open ArithmeticCore.V.Main7.SubstMap (subst)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt height2)
 open Fintype (card)
 
 def BoundedStablyMinimalRelation (a : ℕ) (G : ℕ → ℕ) : Prop := ∀ (F K γ : Type) [Field F] [NumberField F] [Fintype γ] [Field K]

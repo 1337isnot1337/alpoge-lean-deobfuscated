@@ -149,7 +149,7 @@ theorem combined_box_estimate (h : BandApproximantExists) : CombinedHeightEstima
   let familyValue : (SampleDomain → ∀ α, ZMod (q α)) → w.A.M.F := fun E => w.combinedApproximant J fun α ω => E ω α
   let tt : Nat.Primes → (SampleDomain → (∀ α, ZMod (q α)) × (∀ α, Fin (v α))) → w.A.M.F := fun P E =>
     mixRows w.A.toEquivariantModel (fun α ω => residueQuotientAndIndex Ω (P : ℕ) α (E ω)) fun α => (s α P).toNNReal
-  let γ : Nat.Primes → ℝ := fun P => ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α P) P - g.β / (2 * sc.T))
+  let γ : Nat.Primes → ℝ := fun P => ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - g.β / (2 * sc.T))
   let ϱ : Nat.Primes → ℝ := fun P => 10 * sM P * Real.sqrt (k * z)
   have hPerPrime : ∀ P : Nat.Primes, ∃ (Θ : Type) (_ : Fintype Θ) (_ : Nonempty Θ) (r : (SampleDomain → Θ) → w.A.M.F),
       Eqv r ∧ (∀ G, Uniform2 G → (r G).mean2 = 0) ∧ (P ∈ Ps → ∀ (E : SampleDomain → ∀ α, ZMod (q α))
@@ -225,7 +225,7 @@ theorem combined_box_estimate (h : BandApproximantExists) : CombinedHeightEstima
   have hpow2 : ((N : ℝ) * R * sc.T * Real.log (g.β * sc.G)) ^ 12 ≤
       ((N : ℝ) * R * sc.T * Real.log (g.β * sc.G)) ^ max c₀ 12 := pow_le_pow_right₀ hOneLeNRTLogBetaG hTwelveLeMax
   have hNRTPowNonneg : 0 ≤ ((N : ℝ) * R * sc.T) ^ max c₀ 12 := pow_nonneg (by linarith) _
-  have hper : ∀ P ∈ Ps, (N : ℝ) * (Real.log P * ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α P) P - g.β / sc.T -
+  have hper : ∀ P ∈ Ps, (N : ℝ) * (Real.log P * ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - g.β / sc.T -
       100 * ε * radius7 P * Real.sqrt z)) ≤ Real.log P * (N * (γ P - ε * √k * ϱ P) -
         (√N * (2 * √sc.T * k + ε * √k) + 16 * N ^ 2 * (1 / (N * sc.T ^ 5))) * ϱ P) := by
     intro P _
@@ -233,15 +233,15 @@ theorem combined_box_estimate (h : BandApproximantExists) : CombinedHeightEstima
     have hnum := combined_error_terms_le (T := sc.T) (N := N) (k := k) (z := z) (ε := ε) (β := g.β)
       (ζ := 2 * √sc.T * k) (radius7 := radius7 P) (δ := 1 / (N * sc.T ^ 5)) hHundredLeT hOneLeK hCardSigma hZNonneg hZBound hε0 hEpsilonLeOne hTPowNineLeN hNBeta
       (by positivity) le_rfl (hSNonneg3 P) rfl
-    have e1 : ∑ α, ((S α).auxiliary_structure_of_components (hi α) (s α P) P - g.β / sc.T - 100 * ε * radius7 P * Real.sqrt z) =
-        ∑ α, (S α).auxiliary_structure_of_components (hi α) (s α P) P - k * (g.β / sc.T) - k * (100 * ε * radius7 P * Real.sqrt z) := by
+    have e1 : ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - g.β / sc.T - 100 * ε * radius7 P * Real.sqrt z) =
+        ∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - k * (g.β / sc.T) - k * (100 * ε * radius7 P * Real.sqrt z) := by
       simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hk]
-    have e2 : γ P = ∑ α, (S α).auxiliary_structure_of_components (hi α) (s α P) P - k * (g.β / (2 * sc.T)) := by
+    have e2 : γ P = ∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - k * (g.β / (2 * sc.T)) := by
       simp only [γ, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hk]
     have hRhoDef : ϱ P = 10 * min (radius7 P) (g.β * sc.T) * √(k * z) := rfl
     rw [e1, e2, hRhoDef]
-    have hScaledSumDifference : (N : ℝ) * (∑ α, (S α).auxiliary_structure_of_components (hi α) (s α P) P - k * (g.β / sc.T) -
-        k * (100 * ε * radius7 P * Real.sqrt z)) ≤ N * (∑ α, (S α).auxiliary_structure_of_components (hi α) (s α P) P -
+    have hScaledSumDifference : (N : ℝ) * (∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - k * (g.β / sc.T) -
+        k * (100 * ε * radius7 P * Real.sqrt z)) ≤ N * (∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P -
           k * (g.β / (2 * sc.T)) - ε * √k * (10 * min (radius7 P) (g.β * sc.T) * √(k * z))) -
         (√N * (2 * √sc.T * k + ε * √k) + 16 * N ^ 2 * (1 / (N * sc.T ^ 5))) *
           (10 * min (radius7 P) (g.β * sc.T) * √(k * z)) := by
@@ -251,9 +251,9 @@ theorem combined_box_estimate (h : BandApproximantExists) : CombinedHeightEstima
       have hScaledRhoErrorEq : (N : ℝ) * (ε * √k) * (10 * min (radius7 P) (g.β * sc.T) * √(k * z)) =
           N * (ε * √k * (10 * min (radius7 P) (g.β * sc.T) * √(k * z))) := by ring
       linarith
-    calc (N : ℝ) * (Real.log P * (∑ α, (S α).auxiliary_structure_of_components (hi α) (s α P) P - k * (g.β / sc.T) -
+    calc (N : ℝ) * (Real.log P * (∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - k * (g.β / sc.T) -
           k * (100 * ε * radius7 P * Real.sqrt z)))
-        = Real.log P * ((N : ℝ) * (∑ α, (S α).auxiliary_structure_of_components (hi α) (s α P) P - k * (g.β / sc.T) -
+        = Real.log P * ((N : ℝ) * (∑ α, (S α).cappedRectangleSumAboveCutoff (hi α) (s α P) P - k * (g.β / sc.T) -
           k * (100 * ε * radius7 P * Real.sqrt z))) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hScaledSumDifference hLogNonneg
   have hsum := Finset.sum_le_sum hper

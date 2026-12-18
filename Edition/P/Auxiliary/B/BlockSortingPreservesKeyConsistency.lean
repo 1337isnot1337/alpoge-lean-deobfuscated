@@ -1,7 +1,7 @@
 /- Reading edition
-Pads blocks with binary-coded dummy rows, sorts within and across blocks by digit rank,
-and proves the merged ordering preserves key consistency and improves the interval
-property by one digit.
+Pads each group with 2^h binary-coded dummy blocks via ext. Given within-group sorts
+and an across-block last-row sort by digit r, TwoStageBlockSort.spec proves the merged
+array preserves IsKeyConsistent and extends ActiveKeysFormIntervals from r+1 to r.
 -/
 
 module
@@ -26,7 +26,7 @@ lemma toLex_lt_toLex_iff {α β : Type} [LT α] [LT β] (a a' : α) (b b' : β) 
     toLex (a, b) < toLex (a', b') ↔ a < a' ∨ a = a' ∧ b < b' := Prod.Lex.toLex_lt_toLex
 
 lemma eq_last_of_sorted_block {n β : ℕ} {f : Fin n ×ₗ Fin (β + 1) → ℕ} {σ : Equiv.Perm _} (H :
-    HasLocalProductExpansion f σ) (b i) (c : Fin n)
+    IsStableSort f σ) (b i) (c : Fin n)
     (h1 : ∀ j, σ (toLex (b, i)) < toLex (c, j)) (h2 : ∀ j, f (toLex (c, j)) = f (σ (toLex (b, i)))) :
     f (σ (toLex (b, i))) = f (σ (toLex (b, .last β))) := by
   obtain rfl | l := i.le_last.eq_or_lt
@@ -72,15 +72,15 @@ lemma consistency_iff_of_cover (h1 : ∀ p, Y p (.inr none) = 1 → Y p = X (src
 lemma interval_property_of_sorted [LT I] [LT I'] (r : Fin L) (h1 : ∀ p, Y p (.inr none) = 1 → Y p = X (src p))
     (h2 : ∀ p q, p < q → Y p (.inr none) = 1 → Y q (.inr none) = 1 →
       decodeEntry r (Y p) ≤ decodeEntry r (Y q) ∧ (decodeEntry r (Y p) = decodeEntry r (Y q) → src p < src q))
-    (c : IncidenceData (r.1 + 1 ≤ ·.1.1) X) : IncidenceData (r.1 ≤ ·.1.1) Y := by
-  intro p q u l1 hRoutingLowerBound a1 a2 a3 hDigitsAgree ⟨t, j⟩ ht
-  obtain ⟨hScaledNOneLeKZeroMulTwoPowT, hAMulNOneLeTagCapacity⟩ := h2 p q l1 a1 a2
-  obtain ⟨hFirstIndexCardLeTwoPowT, hFirstCostLeSize⟩ := h2 q u hRoutingLowerBound a2 a3
+    (c : ActiveKeysFormIntervals (r.1 + 1 ≤ ·.1.1) X) : ActiveKeysFormIntervals (r.1 ≤ ·.1.1) Y := by
+  intro p q u l1 hqLtU a1 a2 a3 hDigitsAgree ⟨t, j⟩ ht
+  obtain ⟨hDecodePQLe, hSrcPQLtOfEq⟩ := h2 p q l1 a1 a2
+  obtain ⟨hDecodeQULe, hSrcQULtOfEq⟩ := h2 q u hqLtU a2 a3
   have e : decodeEntry r (Y p) = decodeEntry r (Y u) := congrArg binaryEncode (funext fun b => hDigitsAgree (r, b) le_rfl)
   obtain e' | ht := ht.eq_or_lt
   · obtain rfl : r = t := Fin.ext e'
-    exact congrFun (binaryEncode_injective (hScaledNOneLeKZeroMulTwoPowT.antisymm (e ▸ hFirstIndexCardLeTwoPowT))) j
-  have := c _ _ _ (hAMulNOneLeTagCapacity (by omega)) (hFirstCostLeSize (by omega))
+    exact congrFun (binaryEncode_injective (hDecodePQLe.antisymm (e ▸ hDecodeQULe))) j
+  have := c _ _ _ (hSrcPQLtOfEq (by omega)) (hSrcQULtOfEq (by omega))
   rw [← h1 p a1, ← h1 q a2, ← h1 u a3] at this
   exact this a1 a2 a3 (fun t o => hDigitsAgree t (Nat.le_of_succ_le o)) _ ht
 end
@@ -100,17 +100,17 @@ lemma extended_apply_low (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → 
 lemma extended_apply_high (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (g b i t) (o : B < b.1) :
     ext x g (toLex (b, i), t) = t.elim (fun t => binaryDecode h (b.1 - (B + 1)) t.2) 0 := dite_eq_right (not_lt.2 o)
 
-structure SlotIndex2 (r : Fin L) (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (σ : Fin (G + 1) →
+structure TwoStageBlockSort (r : Fin L) (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (σ : Fin (G + 1) →
     Equiv.Perm (Place2 (2 ^ h + B) β))
     (a : Control G (2 ^ h + B) → Fin (β + 1) → KeyPayloadIndex L h Kv → F) (ρ : Equiv.Perm (Control G (2 ^ h + B))) : Prop where
-  hσ : ∀ g, HasLocalProductExpansion (fun p => decodeEntry r ((ext x g).curry p)) (σ g)
+  hσ : ∀ g, IsStableSort (fun p => decodeEntry r ((ext x g).curry p)) (σ g)
   ha : ∀ g b i, a (toLex (g, b)) i = (ext x g).curry (σ g (toLex (b, i)))
-  hρ : HasLocalProductExpansion (fun u => decodeEntry r (a u (.last β))) ρ
+  hρ : IsStableSort (fun u => decodeEntry r (a u (.last β))) ρ
 
-namespace SlotIndex2
+namespace TwoStageBlockSort
 variable {r : Fin L} {x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F} {σ : Fin (G + 1) → Equiv.Perm (Place2 (2 ^ h + B) β)}
   {a : Control G (2 ^ h + B) → Fin (β + 1) → KeyPayloadIndex L h Kv → F} {ρ : Equiv.Perm (Control G (2 ^ h + B))}
-  (P : SlotIndex2 r x σ a ρ)
+  (P : TwoStageBlockSort r x σ a ρ)
 include P
 
 lemma to_combined_input {g b i} (o : a (toLex (g, b)) i (.inr none) = 1) :
@@ -139,12 +139,12 @@ lemma order {p q : LayeredIndex G (2 ^ h + B) β} (l : p < q) (a1 : a (ρ p.1) p
   · exact (P.hρ _ _ o).imp id (.imp id .inl)
   · exact .inr ⟨o.1 ▸ rfl, .inr ⟨o.1 ▸ rfl, o.2⟩⟩
 
-lemma lineDiagonalTensor : ∃ src : Control G (2 ^ h + B) → Fin (β + 1) → LayeredIndex G B β,
+lemma exists_order_preserving_src : ∃ src : Control G (2 ^ h + B) → Fin (β + 1) → LayeredIndex G B β,
     (∀ u i, a u i (.inr none) = 1 → a u i = x.curry (src u i)) ∧
     ∀ u i v j, a u i (.inr none) = 1 → a v j (.inr none) = 1 → decodeEntry r (a u i) = decodeEntry r (a v j) →
       toLex (u, i) < toLex (v, j) → src u i < src v j := by
-  choose! hbStep formSign k using fun g b i => P.to_combined_input (g := g) (b := b) (i := i)
-  refine ⟨fun u i => toLex (toLex (u.1, hbStep u.1 u.2 i), formSign u.1 u.2 i), fun u i o => ?_, fun u i v j a1 a2 e l => ?_⟩
+  choose! srcBlock srcRow k using fun g b i => P.to_combined_input (g := g) (b := b) (i := i)
+  refine ⟨fun u i => toLex (toLex (u.1, srcBlock u.1 u.2 i), srcRow u.1 u.2 i), fun u i o => ?_, fun u i v j a1 a2 e l => ?_⟩
   · exact (P.ha ..).trans ((congrArg _ (k _ _ _ o)).trans (funext fun t => extended_apply_low ..))
   obtain ⟨⟨γ, u⟩, rfl⟩ := toLex.surjective u
   obtain ⟨⟨γ', v⟩, rfl⟩ := toLex.surjective v
@@ -157,19 +157,19 @@ lemma lineDiagonalTensor : ∃ src : Control G (2 ^ h + B) → Fin (β + 1) → 
   rw [k _ _ _ a1, k _ _ _ a2, toLex_lt_toLex_iff] at this
   exact this.imp (fun o => .inr ⟨rfl, o⟩) fun o => ⟨⟨rfl, Fin.castLE_injective _ o.1⟩, o.2⟩
 
-lemma jet_block_map_eq_top (p : LayeredIndex G B β) : ∃ u : LayeredIndex G (2 ^ h + B) β, x.curry p = a (ρ u.1) u.2 := by
+lemma exists_sorted_eq (p : LayeredIndex G B β) : ∃ u : LayeredIndex G (2 ^ h + B) β, x.curry p = a (ρ u.1) u.2 := by
   obtain ⟨y, e⟩ := (σ p.1.1).surjective (toLex (Fin.castLE succ_le_pow_add_succ p.1.2, p.2))
   obtain ⟨g, e'⟩ := ρ.surjective (toLex (p.1.1, y.1))
   exact ⟨(g, y.2), (e' ▸ (P.ha ..).trans ((congrArg _ e).trans (funext fun t => extended_apply_low ..))).symm⟩
 
 theorem spec : (IsKeyConsistent (fun p : LayeredIndex G (2 ^ h + B) β => a (ρ p.1) p.2) ↔ IsKeyConsistent x.curry) ∧
-    (IncidenceData (r.1 + 1 ≤ ·.1.1) x.curry → IncidenceData (r.1 ≤ ·.1.1) fun p : LayeredIndex G (2 ^ h + B) β => a (ρ p.1) p.2) := by
-  obtain ⟨src, s1, s2⟩ := P.lineDiagonalTensor
-  refine ⟨consistency_iff_of_cover (fun p => s1 _ _) P.jet_block_map_eq_top, interval_property_of_sorted r (fun p =>
+    (ActiveKeysFormIntervals (r.1 + 1 ≤ ·.1.1) x.curry → ActiveKeysFormIntervals (r.1 ≤ ·.1.1) fun p : LayeredIndex G (2 ^ h + B) β => a (ρ p.1) p.2) := by
+  obtain ⟨src, s1, s2⟩ := P.exists_order_preserving_src
+  refine ⟨consistency_iff_of_cover (fun p => s1 _ _) P.exists_sorted_eq, interval_property_of_sorted r (fun p =>
       s1 _ _) fun p q l a1 a2 => ?_⟩
   have o := P.order l a1 a2
   exact ⟨o.elim (·.le) (·.1.le), fun e => s2 _ _ _ _ a1 a2 e (o.resolve_left e.not_lt).2⟩
-end SlotIndex2
+end TwoStageBlockSort
 
 end
 end AuxiliaryTheory.SignedSumProduct.ReductionCalculus

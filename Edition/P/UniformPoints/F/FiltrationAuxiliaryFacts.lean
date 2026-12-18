@@ -16,7 +16,7 @@ namespace UniformPoints2.DerivationFiltration.C
 open IntermediateField Set UniformBounds2
 variable {k F K L σ : Type} [Field k] [Field F] [Field K] [Field L] [Algebra k K]
 
-theorem exists_uniform_multiplier_of_lifts {O : ValuationSubring K} (d : IsDiscreteValuationRing O) (π : O) : Irreducible π ↔ Uniform2 O π.1 := by
+theorem exists_uniform_multiplier_of_lifts {O : ValuationSubring K} (d : IsDiscreteValuationRing O) (π : O) : Irreducible π ↔ IsValuationUniformizer O π.1 := by
   have e : ∀ a : O, a ∈ Ideal.span {π} ↔ O.valuation a ≤ O.valuation π := fun a =>
     Ideal.mem_span_singleton'.trans ((exists_congr fun c => Subtype.ext_iff).trans (O.valuation_le_iff _ _).symm)
   refine ⟨fun h => ?_, fun h => (IsDiscreteValuationRing.irreducible_iff_uniformizer π).2 (Ideal.ext fun a =>
@@ -68,7 +68,7 @@ theorem triv (interp : FinitenessOverClosure k K) {U : Submodule k K} (al : Alge
     exact div_mem (i g m) (i g' m')))] at al
   exact top_unique fun a _ => bot_le (a := E) (interp a ((Algebra.IsAlgebraic.trans k (⊥ : IntermediateField k K) K).isAlgebraic a))
 
-theorem discriminant_estimates_le_bound (n B m l : ℕ) (e : B = 2 ^ 2 ^ (n + 10)) (h : l ≤ B) (hm : 2 ^ 2 ^ (n + 12) ≤ m) : (n + 2) * (l + 1) ^ 2 ≤ m := by
+theorem mul_sq_le_of_two_pow_two_pow_le (n B m l : ℕ) (e : B = 2 ^ 2 ^ (n + 10)) (h : l ≤ B) (hm : 2 ^ 2 ^ (n + 12) ≤ m) : (n + 2) * (l + 1) ^ 2 ≤ m := by
   have a : n + 10 < B := e ▸ Nat.lt_two_pow_self.trans Nat.lt_two_pow_self
   have b : 2 ^ 2 ^ (n + 12) = B ^ 2 ^ 2 := by rw [e, ← pow_mul, ← pow_add]
   rw [b] at hm
@@ -79,7 +79,7 @@ theorem discriminant_estimates_le_bound (n B m l : ℕ) (e : B = 2 ^ 2 ^ (n + 10
     _ ≤ B * B ^ 3 := Nat.mul_le_mul_right _ (by omega)
     _ = B ^ 2 ^ 2 := by ring
 
-theorem perm_apply_eq_of_fixes_torsion [CharZero k] [Fintype σ] [DecidableEq σ] (control_assignment_properties_proof : ControlAssignmentProperties) (level2 : uniformGeneralTypeBound) {z y : σ → K} {D : σ → Derivation k K K} (hCoeffs4 : hFLe3 z D) {μ : ValuationSubring K → ℕ} {T : Finset K}
+theorem perm_apply_eq_of_fixes_torsion [CharZero k] [Fintype σ] [DecidableEq σ] (control_assignment_properties_proof : ControlAssignmentProperties) (level2 : uniformGeneralTypeBound) {z y : σ → K} {D : σ → Derivation k K K} (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) {μ : ValuationSubring K → ℕ} {T : Finset K}
     (hT : ∀ O, (∀ t ∈ T, t ∈ O) → μ O = 1) {l : ℕ} (hlPos8 : 0 < l) (ty : IsTranscendenceBasis k y) {g : K} (hStepAux5 : g ≠ 0) (h : ∀ a ∈ insert 1 (range y), AdaptedHeightBound D μ l (fun _ => 1) (g * a)) :
     ∃ w > 0, ∃ G ≠ 0, ∀ a ∈ insert 1 (range y), AdaptedHeightBound D (fun O => if μ O = 0 then w else μ O) w (fun _ => 1) (G * a) := by
   have g1 : AdaptedHeightBound D μ l (fun O => (ht y O)⁻¹) g := fun O o π u => by

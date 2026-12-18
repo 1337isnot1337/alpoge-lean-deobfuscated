@@ -1,7 +1,11 @@
 /- Reading edition
-Proves equivariance, stabilizer-fixing, centering, integer-step, and
-truncation-commutation properties for box sums and list folds, then iterates binary
-additivity to bound the generic-fiber error of a list fold by 10k times its length.
+Proves equivariance and stabilizer-fixing for normalized truncation and scaling,
+centering for box sums, vanishing of the generic fibre evaluation for the zero family,
+and integer-step bounds for box sums and list folds. It also bounds normalization error
+for scaled box sums. Iterating binary additivity bounds the generic fibre error of a
+list fold by `10 * k * l.length`. Warning: `hRadiusLe7` carries two meanings, a degree
+equality and a card bound. `nondegenerate_comp_balanced` proves uniformity. `topPath`
+is the zero family. `ChartLift2` carries an archive suffix.
 -/
 
 module
@@ -66,14 +70,14 @@ theorem centered_finsetBoxSum {σ : Type} (s : Finset σ) (u : σ → w.A.M.F) :
   | nil => simpa using Filtration2.truncation_zero
   | cons a l ih => simp only [List.map_cons, List.foldr_cons, centered_box_add2, ih]
 
-theorem genericFiber_zero {k : ℕ} {mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ} (hDetOne5 : ∀ v, (mappedLift v).det = 1)
+theorem genericFiber_zero {k : ℕ} {mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ} (hDetOne : ∀ v, (mappedLift v).det = 1)
     (hap : Pairwise fun v w => mappedLift v 0 0 * mappedLift w 0 1 - mappedLift v 0 1 * mappedLift w 0 0 ≠ 0) (R : ℕ)
     (h : ∀ v, LocalModels.IsIntegerStep ((fun _ => (0 : w.A.M.F)) v) R) {p : ℚ × ℚ} (hp : p ≠ 0) :
-    (gradedDataOfIntegralMatrices mappedLift hDetOne5 hap (fun _ => (0 : w.A.M.F)) R h).supportFiltration.eval2 p = 0 := by
+    (gradedDataOfIntegralMatrices mappedLift hDetOne hap (fun _ => (0 : w.A.M.F)) R h).supportFiltration.eval2 p = 0 := by
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
-  set zeroLift := gradedDataOfIntegralMatrices mappedLift hDetOne5 hap (fun _ => (0 : w.A.M.F)) 0 (fun _ => LocalModels.IsIntegerStep.topPath) with hD0
-  have h1 := LocalModels.dist_supportFiltration_eval_le (gradedDataOfIntegralMatrices mappedLift hDetOne5 hap (fun _ => (0 : w.A.M.F)) R h) zeroLift rfl p hp
-  have hFiberDistLeZero : dist ((gradedDataOfIntegralMatrices mappedLift hDetOne5 hap (fun _ => (0 : w.A.M.F)) R h).supportFiltration.eval2 p) (zeroLift.supportFiltration.eval2 p) ≤ 0 := by
+  set zeroLift := gradedDataOfIntegralMatrices mappedLift hDetOne hap (fun _ => (0 : w.A.M.F)) 0 (fun _ => LocalModels.IsIntegerStep.topPath) with hD0
+  have h1 := LocalModels.dist_supportFiltration_eval_le (gradedDataOfIntegralMatrices mappedLift hDetOne hap (fun _ => (0 : w.A.M.F)) R h) zeroLift rfl p hp
+  have hFiberDistLeZero : dist ((gradedDataOfIntegralMatrices mappedLift hDetOne hap (fun _ => (0 : w.A.M.F)) R h).supportFiltration.eval2 p) (zeroLift.supportFiltration.eval2 p) ≤ 0 := by
     refine h1.trans (le_of_eq ?_)
     simp [hD0, gradedDataOfIntegralMatrices]
   have h2 := LocalModels.Data2.supportFiltration_eval_boundedBy zeroLift hp
@@ -141,7 +145,7 @@ theorem dist_normalizeTrunc_finsetBoxSum_le {σ : Type} (s : Finset σ) {a u : �
   rcases s.eq_empty_or_nonempty with rfl | hs
   · have h0 : LocalModels.normalizeTrunc R (0 : w.A.M.F) = 0 := (LocalModels.IsIntegerStep.topPath.mono (Nat.zero_le R)).normalizeTrunc
     simp [finsetBoxSum_empty, MetricCone.smul_zero2, h0]
-  · set S := coneSum s fun α => LocalModels.normalizeTrunc R' (t • a α) with hSEq3
+  · set S := coneSum s fun α => LocalModels.normalizeTrunc R' (t • a α) with hSDef
     set X := t • coneSum s a with hX
     have hS : LocalModels.IsIntegerStep S R := (isIntegerStep_finsetBoxSum s fun α => LocalModels.boundedBy_rounded_truncation R' _).mono hRadiusLe7
     have hNormalizeTruncS : LocalModels.normalizeTrunc R S = S := hS.normalizeTrunc
@@ -188,37 +192,37 @@ theorem fixedByStabilizer_foldr_box {σ Γ : Type} (Z : SampleDomain → Γ) (l 
     simp only [List.map_cons, List.foldr_cons]
     exact (stabilizer_fixed_closed_subcone Z).1.box _ (hu a List.mem_cons_self) _ (ih fun α hα => hu α (List.mem_cons_of_mem a hα))
 
-theorem dist_genericFiber_foldr_box_le {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
+theorem dist_genericFiber_foldr_box_le {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hAdmissiblePt : admissiblePoint ν pt)
     {σ : Type} [Fintype σ] [DecidableEq σ] {Γ' : σ → Type} [∀ α, Fintype (Γ' α)] {X : SampleDomain → ∀ α, Γ' α}
-    (hX : Uniform2 X) {component2 : Fin k → σ → w.A.M.F} {R' : ℕ} (hCover18 : ∀ v α, LocalModels.IsIntegerStep (component2 v α) R')
-    (hfix : ∀ v α, Invariant2 (fun o => X o α) (component2 v α)) (l : List σ) (hl : l.Nodup) (radius10 : ℕ)
-    (hR : ∀ v, LocalModels.IsIntegerStep ((l.map (component2 v)).foldr (· ⊞₂ ·) 0) radius10) :
+    (hX : Uniform2 X) {component2 : Fin k → σ → w.A.M.F} {R' : ℕ} (hIntegerStep : ∀ v α, LocalModels.IsIntegerStep (component2 v α) R')
+    (hfix : ∀ v α, Invariant2 (fun o => X o α) (component2 v α)) (l : List σ) (hl : l.Nodup) (foldStepBound : ℕ)
+    (hR : ∀ v, LocalModels.IsIntegerStep ((l.map (component2 v)).foldr (· ⊞₂ ·) 0) foldStepBound) :
     dist ((gradedDataOfIntegralMatrices (fun v => chartMatrix (ν v)) (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν)
-          (fun v => (l.map (component2 v)).foldr (· ⊞₂ ·) 0) radius10 hR).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ)))
+          (fun v => (l.map (component2 v)).foldr (· ⊞₂ ·) 0) foldStepBound hR).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ)))
       ((l.map fun α => (gradedDataOfIntegralMatrices (fun v => chartMatrix (ν v)) (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν)
-          (fun v => component2 v α) R' (fun v => hCover18 v α)).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).foldr (· ⊞₂ ·) 0) ≤
+          (fun v => component2 v α) R' (fun v => hIntegerStep v α)).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).foldr (· ⊞₂ ·) 0) ≤
       10 * k * l.length := by
   have hPtNeZero : (((pt.1 : ℚ), (pt.2 : ℚ)) : ℚ × ℚ) ≠ 0 := by
     intro h
-    have hg := hCoeffBound15.1
+    have hg := hAdmissiblePt.1
     have h1 : (pt.1 : ℚ) = 0 := congrArg Prod.fst h
     have h2 : (pt.2 : ℚ) = 0 := congrArg Prod.snd h
     have e1 : pt.1 = 0 := by exact_mod_cast h1
     have e2 : pt.2 = 0 := by exact_mod_cast h2
     rw [e1, e2] at hg
     norm_num at hg
-  induction l generalizing radius10 with
+  induction l generalizing foldStepBound with
   | nil =>
-    have h0 := genericFiber_zero (w := w) (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν) radius10 hR hPtNeZero
+    have h0 := genericFiber_zero (w := w) (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν) foldStepBound hR hPtNeZero
     simp only [List.map_nil, List.foldr_nil, List.length_nil, Nat.cast_zero, mul_zero]
     rw [h0, dist_self]
   | cons a l ih =>
     obtain ⟨hHeadNotMem, hl'⟩ := List.nodup_cons.1 hl
     have hy' : ∀ v, LocalModels.IsIntegerStep ((l.map (component2 v)).foldr (· ⊞₂ ·) 0) (l.length * R') :=
-      fun v => isIntegerStep_foldr_box l (hCover18 v)
+      fun v => isIntegerStep_foldr_box l (hIntegerStep v)
     have hs : ∀ v, LocalModels.IsIntegerStep (component2 v a ⊞₂ (l.map (component2 v)).foldr (· ⊞₂ ·) 0) (R' + l.length * R') :=
-      fun v => (hCover18 v a).box (hy' v)
-    have hSplitCoordinates : Uniform2 (pair2 (fun o => X o a) fun o => fun j : {j // j ≠ a} => X o j) := by
+      fun v => (hIntegerStep v a).box (hy' v)
+    have hUniformSplit : Uniform2 (pair2 (fun o => X o a) fun o => fun j : {j // j ≠ a} => X o j) := by
       have := nondegenerate_comp_balanced (TransferCertificate.uniform_fibers_equiv (Equiv.piSplitAt a Γ')) X hX
       exact this
     have hX' : ∀ v, Invariant2 (fun o => fun j : {j // j ≠ a} => X o j) ((l.map (component2 v)).foldr (· ⊞₂ ·) 0) := by
@@ -227,28 +231,28 @@ theorem dist_genericFiber_foldr_box_le {k : ℕ} {ν : Fin k → ℤ} (hν : Fun
       have hBetaNeA : β ≠ a := fun h => hHeadNotMem (h ▸ hβ)
       intro o o' h
       exact congrFun h ⟨β, hBetaNeA⟩
-    have hFoldEstimate := dist_genericFiber_box_le hν hCoeffBound15 hSplitCoordinates (fun v => hCover18 v a) hy' hs (fun v => hfix v a) hX'
+    have hFoldEstimate := dist_genericFiber_box_le hν hAdmissiblePt hUniformSplit (fun v => hIntegerStep v a) hy' hs (fun v => hfix v a) hX'
     set q : ℚ × ℚ := ((pt.1 : ℚ), (pt.2 : ℚ)) with hq
     set F : σ → w.A.M.F := fun α => (gradedDataOfIntegralMatrices (fun v => chartMatrix (ν v)) (fun v => det_chart_matrix (ν v))
-      (pairwise_chart_det_ne_zero hν) (fun v => component2 v α) R' (fun v => hCover18 v α)).supportFiltration.eval2 q with hF
+      (pairwise_chart_det_ne_zero hν) (fun v => component2 v α) R' (fun v => hIntegerStep v α)).supportFiltration.eval2 q with hF
     set D1 := gradedDataOfIntegralMatrices (fun v => chartMatrix (ν v)) (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν)
-      (fun v => ((a :: l).map (component2 v)).foldr (· ⊞₂ ·) 0) radius10 hR with hD1
+      (fun v => ((a :: l).map (component2 v)).foldr (· ⊞₂ ·) 0) foldStepBound hR with hD1
     set D2 := gradedDataOfIntegralMatrices (fun v => chartMatrix (ν v)) (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν)
-      (fun v => component2 v a ⊞₂ (l.map (component2 v)).foldr (· ⊞₂ ·) 0) (R' + l.length * R') hs with hD2Eq2
-    set liftData := gradedDataOfIntegralMatrices (fun v => chartMatrix (ν v)) (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν)
+      (fun v => component2 v a ⊞₂ (l.map (component2 v)).foldr (· ⊞₂ ·) 0) (R' + l.length * R') hs with hD2Def
+    set tailData := gradedDataOfIntegralMatrices (fun v => chartMatrix (ν v)) (fun v => det_chart_matrix (ν v)) (pairwise_chart_det_ne_zero hν)
       (fun v => (l.map (component2 v)).foldr (· ⊞₂ ·) 0) (l.length * R') hy' with hDLower
-    have hGEq4 : D1.g = D2.g := by rw [hD1, hD2Eq2]; rfl
-    have hZEq : ∀ v, D1.z v = D2.z v := fun v => by rw [hD1, hD2Eq2]; rfl
+    have hGEq4 : D1.g = D2.g := by rw [hD1, hD2Def]; rfl
+    have hZEq : ∀ v, D1.z v = D2.z v := fun v => by rw [hD1, hD2Def]; rfl
     have e0 : dist (D1.supportFiltration.eval2 q) (D2.supportFiltration.eval2 q) ≤ 0 := by
       refine (LocalModels.dist_supportFiltration_eval_le D1 D2 hGEq4 q hPtNeZero).trans (le_of_eq ?_)
       simp only [hZEq, dist_self, Finset.sum_const_zero]
-    have e1 : dist (liftData.supportFiltration.eval2 q) ((l.map F).foldr (· ⊞₂ ·) 0) ≤ 10 * k * l.length := ih hl' (l.length * R') hy'
-    have e2 := MetricCone.dist_box_eq_of_compatible (F a) (liftData.supportFiltration.eval2 q) (F a) ((l.map F).foldr (· ⊞₂ ·) 0)
+    have e1 : dist (tailData.supportFiltration.eval2 q) ((l.map F).foldr (· ⊞₂ ·) 0) ≤ 10 * k * l.length := ih hl' (l.length * R') hy'
+    have e2 := MetricCone.dist_box_eq_of_compatible (F a) (tailData.supportFiltration.eval2 q) (F a) ((l.map F).foldr (· ⊞₂ ·) 0)
     rw [dist_self, zero_add] at e2
-    have hFiberDistLeTenK : dist (D2.supportFiltration.eval2 q) (F a ⊞₂ liftData.supportFiltration.eval2 q) ≤ 10 * k := hFoldEstimate
+    have hFiberDistLeTenK : dist (D2.supportFiltration.eval2 q) (F a ⊞₂ tailData.supportFiltration.eval2 q) ≤ 10 * k := hFoldEstimate
     show dist (D1.supportFiltration.eval2 q) (((a :: l).map F).foldr (· ⊞₂ ·) 0) ≤ 10 * k * ((a :: l).length : ℕ)
     simp only [List.map_cons, List.foldr_cons, List.length_cons]
-    have := (dist_triangle4 (D1.supportFiltration.eval2 q) (D2.supportFiltration.eval2 q) (F a ⊞₂ liftData.supportFiltration.eval2 q)
+    have := (dist_triangle4 (D1.supportFiltration.eval2 q) (D2.supportFiltration.eval2 q) (F a ⊞₂ tailData.supportFiltration.eval2 q)
       (F a ⊞₂ (l.map F).foldr (· ⊞₂ ·) 0)).trans (add_le_add (add_le_add e0 hFiberDistLeTenK) (e2.trans e1))
     refine this.trans (le_of_eq ?_)
     push_cast

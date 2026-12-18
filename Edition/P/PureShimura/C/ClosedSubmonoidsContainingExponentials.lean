@@ -13,7 +13,7 @@ import P.PureShimura.C.ComponentGroupInvariantMeasure
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L Asymptotics
 open NormedSpace (exp)
 open W (FrameworkConditions realSquareMatrix)
@@ -99,7 +99,7 @@ theorem locally_constant_of_kernel_vanish (gp : QuadraticFieldExtensionBound) (i
     ⟨⟨⟨⟨{v | ∀ t : ℝ, exp (t • ad D.L ℝ v) ∈ C}, fun a b t => by
       rw [ad_add, smul_add]; exact exp_add_mem_matrix cl (fun s => by rw [smul_smul]; exact a _) fun s => by rw [smul_smul]; exact b _⟩,
       fun t => by simpa [ad_zero] using one_mem C⟩, fun s v a t => by rw [ad_smul, smul_smul]; exact a _⟩, fun _ => Iff.rfl⟩
-  have id := isBounded_iff2 D M ℝ M0 (hEAux7.AdelicCongruence.hNormHeight2 sp) c fun γ m v a => (hc _).2 fun t => by
+  have id := isBounded_iff2 D M ℝ M0 (PadicLevelBounds.AdelicCongruence.hNormHeight2 sp) c fun γ m v a => (hc _).2 fun t => by
     have := mul_mem (mul_mem (rho_inv_mul_rho γ m) ((hc v).1 a t)) (rho_inv_mul_rho _ (inv_mem m))
     rwa [← inv_eq_right_inv (cast_integral_matrix_inv_products γ).1, ← Matrix.exp_conj _ _ (IsUnit.of_mul_eq_one _ (cast_integral_matrix_inv_products γ).1), inv_eq_right_inv (cast_integral_matrix_inv_products γ).1,
       mul_smul_comm, smul_mul_assoc, ← ad_mul_vec_eq_conjugate (((canonical_heights_holds3 D M).1 γ).1 m).1] at this
@@ -150,7 +150,7 @@ theorem locally_constant_of_kernel_vanish (gp : QuadraticFieldExtensionBound) (i
       sub_sub_cancel_left] at p2
     exact ⟨p1, p2⟩
   have hPowFixesOrthogonal : ∀ b ∈ o c, realMatrix (τ ^ (j k + 1)) *ᵥ b = b := fun b m => ad_injective D.mem (by
-    rw [show realMatrix (τ ^ (j k + 1)) = exp (ad D.L ℝ (v k)) from (map_pow (E.TorsionApproximation.criterion_of_coordinate_denominators ℝ) τ _).trans (v2 k).symm, (exp_ad_intertwines_ad _).ad_mulVec_eq_conj (exp_mul_exp_neg _),
+    rw [show realMatrix (τ ^ (j k + 1)) = exp (ad D.L ℝ (v k)) from (map_pow (E.TorsionApproximation.ratMatrixCastHom ℝ) τ _).trans (v2 k).symm, (exp_ad_intertwines_ad _).ad_mulVec_eq_conj (exp_mul_exp_neg _),
       (cm _ (by simpa [z] using (hP (v k)).2) b m).exp_left.eq, mul_assoc, exp_mul_exp_neg, mul_one])
   obtain h | h := sp.2 (Submodule.span ℚ {y | ∃ b ∈ o c, ∃ φ : ℝ →ₗ[ℚ] ℚ, y = φ ∘ b}) fun y w m => by
     refine (Submodule.span_le (p := Submodule.comap (ad D.L ℚ y).mulVecLin
@@ -167,9 +167,9 @@ theorem derivation_kernel_of_local_constancy : DerivationKernelReduction := by
   intro gp isBounded_iff2 D M τ sp M0 iso ⟨_, hx, fx⟩ hInfOrder
   have m := Submonoid.subset_closure (s := insert τ (queryKey '' D.level2 M))
   generalize Submonoid.closure (insert τ (queryKey '' D.level2 M)) = S at m ⊢
-  have e : ((S.map (E.TorsionApproximation.criterion_of_coordinate_denominators ℝ)).topologicalClosure : Set (SquareMatrix D.n ℝ)) = closure (realSquareMatrix '' S) := congrArg closure (Submonoid.coe_map _ _)
+  have e : ((S.map (E.TorsionApproximation.ratMatrixCastHom ℝ)).topologicalClosure : Set (SquareMatrix D.n ℝ)) = closure (realSquareMatrix '' S) := congrArg closure (Submonoid.coe_map _ _)
   rw [← e]
   exact locally_constant_of_kernel_vanish gp isBounded_iff2 sp M0 iso hx fx hInfOrder (Submonoid.isClosed_topologicalClosure _) (e.ge (subset_closure ⟨_, m (Set.mem_insert _ _), rfl⟩))
     fun γ g => e.ge (subset_closure ⟨_, m (Set.mem_insert_of_mem _ ⟨γ, g, rfl⟩), E.LevelThreeApproximation.ratCast_intCast_eq_cast γ⟩)
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

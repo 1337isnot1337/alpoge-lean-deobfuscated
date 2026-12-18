@@ -13,24 +13,24 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LT.A
 open Matrix PureShimura2.L PureShimura2.Lie Complex
-open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer Condition ValuationCenterCountBound)
+open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer Condition IntegralPreimagesAndRealScalarGenerators)
 open PureShimura2.W (reindexRat realSquareMatrix boundedIntegralGeneratorData)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : IntermediateField ℚ ℂ} {ι : Type} [Fintype ι] [DecidableEq ι] {h : ι → ℂ} {ν : IsIntegralAutomorph → ι → ℤ}
   {𝔪 : Submodule ℂ (weights5 ι)} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {σ τ : IsIntegralAutomorph} {x y : Vec2 D.n ℂ} {X Y : weights5 ι}
 
 section
 variable {n m : ℕ} (t : Matrix (Fin m) (Fin n) ℚ)
-theorem ratCast_mulVec_comm (v : Vec2 n ℚ) : criterion_of_coordinate_denominators (t *ᵥ v) = hMem8 t *ᵥ criterion_of_coordinate_denominators v := funext fun i => by simp [criterion_of_coordinate_denominators, hMem8, mulVec, dotProduct]
+theorem ratCast_mulVec_comm (v : Vec2 n ℚ) : ratVecToComplex (t *ᵥ v) = hMem8 t *ᵥ ratVecToComplex v := funext fun i => by simp [ratVecToComplex, hMem8, mulVec, dotProduct]
 theorem realCast_reindex_mulVec (v : Vec2 n ℝ) : permutationTags (reindexRat t v) = hMem8 t *ᵥ permutationTags v := funext fun i => by simp [permutationTags, reindexRat, hMem8, mulVec, dotProduct]
 theorem galoisMap_ratMatrix_mulVec (σ : IsIntegralAutomorph) (v : Vec2 n ℂ) : S σ (hMem8 t *ᵥ v) = hMem8 t *ᵥ S σ v :=
   (galoisMap_mulVec σ v _).trans (congrArg (· *ᵥ _) (Matrix.ext fun _ _ => map_ratCast σ _))
-theorem ratCast_supportedOn (v : Vec2 n ℚ) : Support2 E (criterion_of_coordinate_denominators v) := fun _ => SubfieldClass.ratCast_mem E _
-theorem linearMap_ext_of_rat_vectors {V : Type} [AddCommGroup V] [Module ℂ V] {f g : Vec2 n ℂ →ₗ[ℂ] V} (a : ∀ v, f (criterion_of_coordinate_denominators v) = g (criterion_of_coordinate_denominators v)) (v : Vec2 n ℂ) :
+theorem ratCast_supportedOn (v : Vec2 n ℚ) : Support2 E (ratVecToComplex v) := fun _ => SubfieldClass.ratCast_mem E _
+theorem linearMap_ext_of_rat_vectors {V : Type} [AddCommGroup V] [Module ℂ V] {f g : Vec2 n ℂ →ₗ[ℂ] V} (a : ∀ v, f (ratVecToComplex v) = g (ratVecToComplex v)) (v : Vec2 n ℂ) :
     f v = g v := LinearMap.congr_fun ((Pi.basisFun ℂ _).ext fun j => by rw [Pi.basisFun_apply, ← rat_cast_single_one, a]) v
 theorem ratMatrix_bracket_right {ω : SquareMatrix D.n ℚ} (a : ω ∈ boundedIntegralGeneratorData D) (x y : Vec2 D.n ℂ) : hMem8 ω *ᵥ B D.L x y = B D.L x (hMem8 ω *ᵥ y) :=
   linearMap_ext_of_rat_vectors (f := (hMem8 ω).mulVecLin ∘ₗ (B D.L).flip y) (g := (B D.L).flip (hMem8 ω *ᵥ y)) (fun u =>
-    linearMap_ext_of_rat_vectors (f := (hMem8 ω).mulVecLin ∘ₗ B D.L (criterion_of_coordinate_denominators u)) (g := B D.L (criterion_of_coordinate_denominators u) ∘ₗ (hMem8 ω).mulVecLin) (fun v => by
+    linearMap_ext_of_rat_vectors (f := (hMem8 ω).mulVecLin ∘ₗ B D.L (ratVecToComplex u)) (g := B D.L (ratVecToComplex u) ∘ₗ (hMem8 ω).mulVecLin) (fun v => by
       simp only [LinearMap.comp_apply, mulVecLin_apply, ← ratCast_mulVec_comm, ← rat_cast_ad_mulVec, mulVec_mulVec, a u]) y) x
 theorem mem_of_fixed_by_galois (a2 : Siegel2.F.GaloisTransitivity) (cm : IsSpecialPoint E) {c : ℂ} (a : ∀ σ : IsIntegralAutomorph, (∀ y ∈ E, σ y = y) → σ c = c) : c ∈ E :=
   have := cm.1
@@ -84,7 +84,7 @@ theorem injOn_galoisKernelMeet (a : x ∈ HasCompatibleGaloisLift E ρ) (b : y �
 theorem bracket_mem_galoisKernelMeet (x : Vec2 D.n ℂ) (a : y ∈ HasCompatibleGaloisLift E ρ) : B D.L x y ∈ HasCompatibleGaloisLift E ρ := mem_galoisKernelMeet_iff.2 fun σ => (mem_galoisKernelMeet_iff.1 a σ).imp_right fun z => by
   rw [galoisMap_bracket, rep_bracket R, z]; simp
 theorem exists_preimage_in_meet (a : X ∈ 𝔪) : ∃ x ∈ HasCompatibleGaloisLift E ρ, ρ x = X := (R.lift X a).imp fun _ b => ⟨mem_galoisKernelMeet_iff.2 b.2, b.1⟩
-theorem exists_rat_vector_rep_ne_zero : ∃ v, ρ (criterion_of_coordinate_denominators v) ≠ 0 := not_forall.1 fun z => R.mem.2.2.1.ne.elim fun X a => a.2 fun Y _ => by
+theorem exists_rat_vector_rep_ne_zero : ∃ v, ρ (ratVecToComplex v) ≠ 0 := not_forall.1 fun z => R.mem.2.2.1.ne.elim fun X a => a.2 fun Y _ => by
   obtain ⟨x, -, rfl⟩ := exists_preimage_in_meet R a.1
   rw [linearMap_ext_of_rat_vectors (g := 0) z]; simp
 theorem exists_finite_galois_transversal : ∃ T : Finset IsIntegralAutomorph, ∀ τ, ∃ σ ∈ T, Place2 E (σ.trans τ) (.refl ℂ) ∧ ∀ u : IsIntegralAutomorph → Vec2 D.n ℂ, (∀ σ, u σ ∈ HasCompatibleGaloisLift E ρ) →
@@ -99,7 +99,7 @@ theorem exists_real_scalar_of_bounded {ω : SquareMatrix D.n ℚ} (a : ω ∈ bo
   obtain ⟨f, y, hRhoYNeZero, y2⟩ : ∃ (f : ℂ) (y : _), ρ y ≠ 0 ∧ ρ (hMem8 ω *ᵥ y - f • y) = 0 := by
     by_contra! c
     refine hVSpec (((Module.End.iSup_maxGenEigenspace_eq_top (hMem8 ω).mulVecLin).ge.trans (iSup_le (a := LinearMap.ker ρ) fun f y b => ?_))
-      (Submodule.mem_top (x := criterion_of_coordinate_denominators v)))
+      (Submodule.mem_top (x := ratVecToComplex v)))
     replace b := (Module.End.mem_maxGenEigenspace _ _ _).1 b
     obtain ⟨k, b⟩ := b
     induction k generalizing y with
@@ -117,18 +117,18 @@ theorem exists_real_scalar_of_bounded {ω : SquareMatrix D.n ℚ} (a : ω ∈ bo
     refine eq_zero_of_mem_centralizer R.mem.2.2.1 (R.ran _) fun Y b => ?_
     obtain ⟨y, c, rfl⟩ := e.ge b
     rw [eq_comm, ← sub_eq_zero, ← hBracketMap, bracket_antisymm, map_neg, hBracketMap, show g y = 0 from c]; simp
-  obtain ⟨p, q, d⟩ : ∃ p q, ρ (criterion_of_coordinate_denominators v) p q ≠ 0 := by_contra fun z => hVSpec (Matrix.ext fun p q => by_contra fun d => z ⟨p, q, d⟩)
+  obtain ⟨p, q, d⟩ : ∃ p q, ρ (ratVecToComplex v) p q ≠ 0 := by_contra fun z => hVSpec (Matrix.ext fun p q => by_contra fun d => z ⟨p, q, d⟩)
   refine ⟨f, ?_, smul_left_injective ℂ hVSpec ?_, k⟩
-  · rw [(eq_div_iff d).2 (congrFun (congrFun (k (criterion_of_coordinate_denominators v)) p) q).symm, ← ratCast_mulVec_comm]
+  · rw [(eq_div_iff d).2 (congrFun (congrFun (k (ratVecToComplex v)) p) q).symm, ← ratCast_mulVec_comm]
     exact div_mem (rep_entries_mem_of_supported R (ratCast_supportedOn _) p q) (rep_entries_mem_of_supported R (ratCast_supportedOn _) p q)
-  · have := rep_galois_eq_zero R conj_agrees_on_field (x := hMem8 ω *ᵥ criterion_of_coordinate_denominators v - f • criterion_of_coordinate_denominators v) (by rw [map_sub, map_smul, k, sub_self])
+  · have := rep_galois_eq_zero R conj_agrees_on_field (x := hMem8 ω *ᵥ ratVecToComplex v - f • ratVecToComplex v) (by rw [map_sub, map_smul, k, sub_self])
     rw [map_sub, galoisMap_ratMatrix_mulVec, galoisMap_smul, galois_fixes_rat_cast, map_sub, map_smul, k, sub_eq_zero] at this
     exact this.symm
 variable (a2 : Siegel2.F.GaloisTransitivity)
 include a2
 theorem supportedOn_of_entries_mem (a : x ∈ HasCompatibleGaloisLift E ρ) (b : IsIntegralMatrix2 E (ρ x)) : Support2 E x := fun k => mem_of_fixed_by_galois a2 R.mem.2.1 fun σ c => congrFun
   (injOn_galoisKernelMeet R (galoisMap_mem_of_fixing (fun u v _ => c u v) a) a ((rep_galois_eq_map R c x).trans (Matrix.ext fun p q => c _ (b p q)))) k
-theorem exists_rat_preimage_of_skew (a : X ∈ 𝔪) (b : IsIntegralMatrix2 E X) (c : Xᴴ * diagonal h + diagonal h * X = 0) : ∃ v, ρ (criterion_of_coordinate_denominators v) = X := by
+theorem exists_rat_preimage_of_skew (a : X ∈ 𝔪) (b : IsIntegralMatrix2 E X) (c : Xᴴ * diagonal h + diagonal h * X = 0) : ∃ v, ρ (ratVecToComplex v) = X := by
   obtain ⟨x, x1, rfl⟩ := exists_preimage_in_meet R a
   obtain ⟨T, hT⟩ := exists_finite_galois_transversal R
   have k : ∀ τ, ρ (S τ (∑ σ ∈ T, S σ x)) = ρ x := fun τ => by
@@ -139,8 +139,8 @@ theorem exists_rat_preimage_of_skew (a : X ∈ 𝔪) (b : IsIntegralMatrix2 E X)
   choose q hq using fun i => rational_of_galois_fixed a2 (c := (∑ σ ∈ T, S σ x) i) fun τ => congrFun
     (eq_of_galois_images_eq R (x := S τ _) fun σ => (k (τ.trans σ)).trans (k σ).symm) i
   exact ⟨q, (congrArg ρ (funext hq)).trans (k (.refl ℂ))⟩
-theorem exists_rat_matrix_realizing (Φ : weights5 ι →ₗ[ℂ] weights5 ι) (a : ∀ v, Φ (ρ (criterion_of_coordinate_denominators v)) ∈ 𝔪 ∧ IsIntegralMatrix2 E (Φ (ρ (criterion_of_coordinate_denominators v))) ∧
-    (Φ (ρ (criterion_of_coordinate_denominators v)))ᴴ * diagonal h + diagonal h * Φ (ρ (criterion_of_coordinate_denominators v)) = 0) : ∃ t : SquareMatrix D.n ℚ, ∀ x, ρ (hMem8 t *ᵥ x) = Φ (ρ x) := by
+theorem exists_rat_matrix_realizing (Φ : weights5 ι →ₗ[ℂ] weights5 ι) (a : ∀ v, Φ (ρ (ratVecToComplex v)) ∈ 𝔪 ∧ IsIntegralMatrix2 E (Φ (ρ (ratVecToComplex v))) ∧
+    (Φ (ρ (ratVecToComplex v)))ᴴ * diagonal h + diagonal h * Φ (ρ (ratVecToComplex v)) = 0) : ∃ t : SquareMatrix D.n ℚ, ∀ x, ρ (hMem8 t *ᵥ x) = Φ (ρ x) := by
   choose w hw using fun j => exists_rat_preimage_of_skew R a2 (a (Pi.single j 1)).1 (a _).2.1 (a _).2.2
   refine ⟨of fun i j => w j i, LinearMap.congr_fun (f := ρ ∘ₗ (hMem8 _).mulVecLin) (g := Φ ∘ₗ ρ) ((Pi.basisFun ℂ _).ext fun j => ?_)⟩
   rw [Pi.basisFun_apply, LinearMap.comp_apply, LinearMap.comp_apply, mulVecLin_apply, mulVec_single_one, ← rat_cast_single_one, ← hw]; rfl
@@ -148,14 +148,14 @@ theorem exists_integral_realizing {f : ℂ} (a : f ∈ E) (b : star f = f) : ∃
   obtain ⟨ω, e⟩ := exists_rat_matrix_realizing R a2 (f • .id) fun v => by
     rw [LinearMap.smul_apply, LinearMap.id_apply]
     refine ⟨𝔪.smul_mem _ (R.ran _), fun p q => mul_mem a (rep_entries_mem_of_supported R (ratCast_supportedOn v) p q), ?_⟩
-    have := rep_conjTranspose_skew R (criterion_of_coordinate_denominators v)
+    have := rep_conjTranspose_skew R (ratVecToComplex v)
     rw [galois_fixes_rat_cast] at this
     rw [conjTranspose_smul, b, smul_mul_assoc, mul_smul_comm, ← smul_add, this, smul_zero]
   simp only [LinearMap.smul_apply, LinearMap.id_apply] at e
   exact ⟨ω, fun z => ext_iff_mulVec.2 fun v => ratCast_matrix_injective (eq_of_galois_images_eq R fun σ => by
     simp only [← mulVec_mulVec, rat_cast_ad_mulVec, ratCast_mulVec_comm ω, galoisMap_ratMatrix_mulVec, galoisMap_bracket, e, rep_bracket R, smul_sub, mul_smul_comm, smul_mul_assoc]), e⟩
 omit R
-theorem lieCenter : ValuationCenterCountBound := fun _ _ _ _ _ _ _ _ _ _ R => ⟨fun _ a b => ⟨let ⟨x, c, d⟩ := exists_preimage_in_meet R a; ⟨x, d, supportedOn_of_entries_mem R a2 c (by rwa [d]),
+theorem lieCenter : IntegralPreimagesAndRealScalarGenerators := fun _ _ _ _ _ _ _ _ _ _ R => ⟨fun _ a b => ⟨let ⟨x, c, d⟩ := exists_preimage_in_meet R a; ⟨x, d, supportedOn_of_entries_mem R a2 c (by rwa [d]),
   mem_galoisKernelMeet_iff.1 c⟩, exists_rat_preimage_of_skew R a2 a b⟩, fun _ => exists_real_scalar_of_bounded R, fun _ => exists_integral_realizing R a2⟩
 
 end PureShimura2.LT.A

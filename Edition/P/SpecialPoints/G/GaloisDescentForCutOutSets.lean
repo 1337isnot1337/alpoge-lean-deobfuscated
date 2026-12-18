@@ -13,12 +13,12 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.FinitenessProof.ProjectiveImageBounds
 open PureShimura2 PureShimura2.Datum2 MvPolynomial PureShimuraBounds2.termModel Closure3 Closure3.CoordinateBoundTransfer
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
 section
 variable {B κ μ : Type} {X V : Set B} {θ : B → κ → ℂ}
 theorem projective_descent_of_finite_coords [Fintype κ] (dq : Siegel2.uniformHeightOrSubspace.galoisClosedDescent) {K : Subfield ℂ} {δ : ℕ} (n : Countable K) (c : IsCutOutByHomogeneousEquations X θ Set.univ δ V)
-    (h : ∀ σ : ℂ ≃+* ℂ, (∀ z ∈ K, σ z = z) → ∀ y ∈ V, ∃ y' ∈ V, Orthogonal2 (σ ∘ θ y) (θ y')) : IsCutOutByHomogeneousEquations X θ K δ V := by
+    (h : ∀ σ : ℂ ≃+* ℂ, (∀ z ∈ K, σ z = z) → ∀ y ∈ V, ∃ y' ∈ V, NonzeroScalarProportional (σ ∘ θ y) (θ y')) : IsCutOutByHomogeneousEquations X θ K δ V := by
   have d := dq B κ V θ K n fun σ s y m => (h σ s y m).imp fun _ u => ⟨m, u.1, u.2⟩
   obtain ⟨𝒢, g, e⟩ := c
   refine ⟨{Q | CoordDual K δ Q ∧ ∀ y ∈ V, eval (θ y) Q = 0}, fun _ q => q.1, Set.ext fun y =>
@@ -28,7 +28,7 @@ theorem projective_descent_of_finite_coords [Fintype κ] (dq : Siegel2.uniformHe
     (fun _ _ _ _ a b => ?_) (fun _ _ _ a => ?_) (d k P v fun x u => (e.le u).2 P p)
   · rw [map_add, a, b, add_zero]
   · rw [smul_eval, a, mul_zero]
-theorem equiv_of_proportional_coords {p : B → μ → ℂ} (h : IsAdmissible14 X θ p) {x y : B} (u : x ∈ X) (v : y ∈ X) {τ : ℂ} (e : p x = τ • p y) : Orthogonal2 (θ x) (θ y) := by
+theorem equiv_of_proportional_coords {p : B → μ → ℂ} (h : IsAdmissible14 X θ p) {x y : B} (u : x ∈ X) (v : y ∈ X) {τ : ℂ} (e : p x = τ • p y) : NonzeroScalarProportional (θ x) (θ y) := by
   obtain ⟨-, t, n, P, p1, p2, hIffAll⟩ := h x u
   have a := (hIffAll x u).2 p2
   have b := (hIffAll x u).1
@@ -49,7 +49,7 @@ theorem countable_of_finitely_generated {d : ℕ} {K : IntermediateField ℚ ℂ
   exact this
 theorem projective_equiv_of_conjugate_cone_eq {D : Datum2} {κ : Type} {r k l : ℕ} {θ : Vec2 D.n ℝ → κ → ℂ} {θ' : Fin r → Frame2 D.L D.y₀ → ℂ} {Θ a} (ch : ThetaCoordinateChange D θ θ' Θ k l a)
     {σ : ℂ ≃+* ℂ} (s : ∀ m i, σ ((a m).coeff i) = (a m).coeff i) {x y y'} (u : x ∈ D.X) (v : y ∈ D.X) (v' : y' ∈ D.X)
-    (p : Orthogonal2 (σ ∘ θ y) (θ x)) (e : (σ ∘ ·) '' cone2 D.L D.y₀ θ' {y} = cone2 D.L D.y₀ θ' {y'}) : Orthogonal2 (σ ∘ θ y) (θ y') := by
+    (p : NonzeroScalarProportional (σ ∘ θ y) (θ x)) (e : (σ ∘ ·) '' cone2 D.L D.y₀ θ' {y} = cone2 D.L D.y₀ θ' {y'}) : NonzeroScalarProportional (σ ∘ θ y) (θ y') := by
   rw [ch.cone y v, ch.cone y' v'] at e
   obtain ⟨_, rfl, t, -, e : σ ∘ Θ y = _⟩ := e.le ⟨Θ y, ⟨y, rfl, 1, one_ne_zero, (one_smul _ _).symm⟩, rfl⟩
   obtain ⟨⟨c, c0, p⟩, ⟨s₁, -, e₁⟩, s₂, s0, e₂⟩ := And.intro p (And.intro (ch.par y v) (ch.par x u))
@@ -76,7 +76,7 @@ theorem algebraic_of_fiber_relation (dq : Siegel2.uniformHeightOrSubspace.galois
       let ⟨y', m', q⟩ := st σ (fun z i => s z (hPrimElt i)) y m
       let ⟨_, hMax2, p⟩ := powAct σ (s ζ z') y (hVSubX m)
       ⟨y', m', projective_equiv_of_conjugate_cone_eq ch (fun j i => s _ (hCoeffMem j i)) hMax2 (hVSubX m) (hVSubX m') p q⟩)
-  have o' := discriminant_estimates_le_bound (c' := slotDegree 3 b * (C δ (b * e) + C δ 1 + 1) ^ b) d0 hBPos e0 o (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) b))
+  have o' := slotDegree_mul_pow_le_mul_rpow (c' := slotDegree 3 b * (C δ (b * e) + C δ 1 + 1) ^ b) d0 hBPos e0 o (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) b))
   refine ⟨prodB2, (Nat.cast_le.2 (n.trans ((ω.le_succ.trans (Nat.le_self_pow hBPos.ne' _)).trans
     (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos _))))).trans o', fun W m => ?_⟩
   obtain ⟨⟨w, hWidthBound, hWeightSpec, weights, hScaleLe⟩, S, s, A, s1, s2⟩ := h W m

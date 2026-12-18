@@ -8,16 +8,16 @@ import P.PureShimura.C.ConjugatedProjectionRankBound
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ProjectionRank
+namespace PureShimura2.ModularFunctionBounds.ProjectionRank
 open Matrix NormedSpace SubmoduleModel PureShimura2.L PureShimura2.scaleFactor5.SpanProjection Module
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar GaussianFiltrationData)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
+open SubdataAndModularForms.A
 open ScalarDescent (tensor2 mem_kernelImage_iff rank_eq_rank_mul_add_finrank_meet linearCombo slotDegree exp_pair_mem aeval_pair_mem3)
 
 section
 variable {m m₀ : ℕ} {𝔅 : Subalgebra ℚ (SquareMatrix m₀ ℚ)} (κ : 𝔅 →ₐ[ℚ] SquareMatrix m ℚ) (a P : SquareMatrix m ℝ) {x : SquareMatrix m₀ ℝ} {y : SquareMatrix m ℝ}
-theorem eq_zero_of_forall_linearForm_map_eq_zero {n : ℕ} {y : SquareMatrix n ℝ} (h : ∀ φ : ℝ →ₗ[ℚ] ℚ, y.map φ = 0) : y = 0 := ScalarDescent.matrix_mem_of_rat_functionals ⊥ fun φ => by rw [h φ]; exact map_zero (ScalarDescent.paired_bounds_of_height_and_growth ℝ)
+theorem eq_zero_of_forall_linearForm_map_eq_zero {n : ℕ} {y : SquareMatrix n ℝ} (h : ∀ φ : ℝ →ₗ[ℚ] ℚ, y.map φ = 0) : y = 0 := ScalarDescent.matrix_mem_of_rat_functionals ⊥ fun φ => by rw [h φ]; exact map_zero (ScalarDescent.ratMatrixAlgHom ℝ)
 theorem curve_valuation_ratio_cases {π : Matrix (Fin m) (Fin m₀) ℝ} {s : Matrix (Fin m₀) (Fin m) ℝ} {ε t g g' : SquareMatrix m ℝ} {t₀ g₀ g₀' : SquareMatrix m₀ ℝ} (hOrderAux : π * s = ε)
     (isFormula_set_eq : s * ε = s) (c₁ : t * ε = ε * t) (c : t * π = π * t₀) (c₀ : t₀ * (s * π) = s * π * t₀) (a1 : s * g = g₀ * s)
     (a2 : g₀ * (1 - s * π) = 1 - s * π) (i : g * g' = 1) (i₀ : g₀' * g₀ = 1) : g₀ * t₀ * g₀' - t₀ = s * (g * t * g' - t) * π := by
@@ -31,12 +31,12 @@ theorem curve_valuation_ratio_cases {π : Matrix (Fin m) (Fin m₀) ℝ} {s : Ma
     rw [Matrix.mul_sub, Matrix.sub_mul, ← Matrix.mul_assoc s, ← Matrix.mul_assoc s, a1, Matrix.mul_assoc g₀ s, st, Matrix.mul_assoc _ g₀', hInvIntertwine]
     simp only [Matrix.mul_assoc]
   rw [hConjDiffIntertwine, Matrix.mul_assoc _ s, ← sub_eq_zero, ← mul_one_sub, sub_mul, mul_assoc, hInvFixesComplement, mul_assoc, hTCommutesComplement, ← mul_assoc, a2, sub_self]
-def GroundRelation : Subalgebra ℝ (SquareMatrix m₀ ℝ × SquareMatrix m ℝ) := Algebra.adjoin ℝ (MonoidHom.mrange ((ratMatrixToRealHom.comp 𝔅.val).prod (ratMatrixToRealHom.comp κ)))
-theorem pair_mem_groundAlgebra (b : 𝔅) : (realSquareMatrix b.1, realSquareMatrix (κ b)) ∈ GroundRelation κ := Algebra.subset_adjoin ⟨b, rfl⟩
+def realGraphSubalgebra : Subalgebra ℝ (SquareMatrix m₀ ℝ × SquareMatrix m ℝ) := Algebra.adjoin ℝ (MonoidHom.mrange ((ratMatrixToRealHom.comp 𝔅.val).prod (ratMatrixToRealHom.comp κ)))
+theorem pair_mem_groundAlgebra (b : 𝔅) : (realSquareMatrix b.1, realSquareMatrix (κ b)) ∈ realGraphSubalgebra κ := Algebra.subset_adjoin ⟨b, rfl⟩
 variable {κ a P}
-theorem exists_rat_preimage_of_mem {w} (h : w ∈ GroundRelation κ) : ∀ φ : ℝ →ₗ[ℚ] ℚ, ∃ b : 𝔅, b.1 = w.1.map φ ∧ κ b = w.2.map φ := by
-  replace h : w ∈ (GroundRelation κ).toSubmodule := h
-  rw [GroundRelation, Algebra.adjoin_eq_span, Submonoid.closure_eq] at h
+theorem exists_rat_preimage_of_mem {w} (h : w ∈ realGraphSubalgebra κ) : ∀ φ : ℝ →ₗ[ℚ] ℚ, ∃ b : 𝔅, b.1 = w.1.map φ ∧ κ b = w.2.map φ := by
+  replace h : w ∈ (realGraphSubalgebra κ).toSubmodule := h
+  rw [realGraphSubalgebra, Algebra.adjoin_eq_span, Submonoid.closure_eq] at h
   induction h using Submodule.span_induction with
   | mem _ h =>
     obtain ⟨b, rfl⟩ := h
@@ -48,15 +48,15 @@ theorem exists_rat_preimage_of_mem {w} (h : w ∈ GroundRelation κ) : ∀ φ : 
       ⟨b + b', (congrArg₂ (· + ·) p p').trans (Matrix.map_add _ φ.map_add _ _).symm,
         (map_add κ b b').trans ((congrArg₂ (· + ·) q q').trans (Matrix.map_add _ φ.map_add _ _).symm)⟩
   | smul c _ _ u => exact fun φ => u (φ ∘ₗ LinearMap.mulLeft ℚ c)
-theorem eq_zero_of_zero_pair_mem (h : (0, y) ∈ GroundRelation κ) : y = 0 := eq_zero_of_forall_linearForm_map_eq_zero fun φ => let ⟨b, p, q⟩ := exists_rat_preimage_of_mem h φ
+theorem eq_zero_of_zero_pair_mem (h : (0, y) ∈ realGraphSubalgebra κ) : y = 0 := eq_zero_of_forall_linearForm_map_eq_zero fun φ => let ⟨b, p, q⟩ := exists_rat_preimage_of_mem h φ
   q.symm.trans ((congrArg κ (Subtype.ext (p.trans (Matrix.map_zero _ φ.map_zero)))).trans (map_zero κ))
-theorem commute_of_mem_ground {a₀ : SquareMatrix m₀ ℚ} {a : SquareMatrix m ℚ} (c₀ : ∀ b : 𝔅, b.1 * a₀ = a₀ * b.1) (c : ∀ b, κ b * a = a * κ b) (h : (x, y) ∈ GroundRelation κ) :
+theorem commute_of_mem_ground {a₀ : SquareMatrix m₀ ℚ} {a : SquareMatrix m ℚ} (c₀ : ∀ b : 𝔅, b.1 * a₀ = a₀ * b.1) (c : ∀ b, κ b * a = a * κ b) (h : (x, y) ∈ realGraphSubalgebra κ) :
     Commute (realSquareMatrix a₀) x ∧ Commute (realSquareMatrix a) y := Prod.mk.inj (Algebra.commute_of_mem_adjoin_of_forall_mem_commute (a := (realSquareMatrix a₀, realSquareMatrix a)) h (by
   rintro _ ⟨b, rfl⟩
   exact Prod.ext (Commute.map (c₀ b).symm ratMatrixToRealHom) (Commute.map (c b).symm ratMatrixToRealHom)))
 variable (κ P) in
-def projectedGraphSubalgebra (c : ∀ w ∈ GroundRelation κ, Commute P w.2) : Subalgebra ℝ (SquareMatrix m₀ ℝ × SquareMatrix m ℝ) where
-  carrier := {w | ∃ y, (w.1, y) ∈ GroundRelation κ ∧ P * w.2 = P * y}
+def projectedGraphSubalgebra (c : ∀ w ∈ realGraphSubalgebra κ, Commute P w.2) : Subalgebra ℝ (SquareMatrix m₀ ℝ × SquareMatrix m ℝ) where
+  carrier := {w | ∃ y, (w.1, y) ∈ realGraphSubalgebra κ ∧ P * w.2 = P * y}
   mul_mem' := fun ⟨y, p, q⟩ ⟨y', p', q'⟩ => ⟨y * y', mul_mem p p', by
     rw [Prod.snd_mul, ← mul_assoc, q, (c _ p).eq, mul_assoc, q', ← mul_assoc, ← (c _ p).eq, mul_assoc]⟩
   add_mem' := fun ⟨y, p, q⟩ ⟨y', p', q'⟩ => ⟨y + y', add_mem p p', by rw [Prod.snd_add, mul_add, mul_add, q, q']⟩
@@ -109,23 +109,23 @@ theorem rank_gap_of_global_positivity (pos : GlobalPositivityFromOnePoint) : ran
   have k₀ := pos _ _ _ _ _ _ _ _ _ d
   have gc := fun {x y} => commute_of_mem_ground (κ := κ) (x := x) (y := y) (fun b => (Algebra.commute_of_mem_adjoin_of_forall_mem_commute (a := a₀) b.2 (by
     rintro _ (rfl | ⟨j, rfl⟩); exacts [rfl, (q₀.lie j j).2.2])).symm) fun b => (hKappaSpec b).1
-  have on : ∀ x, Commute (realSquareMatrix a₀) x → ∃ y, (x, y) ∈ GroundRelation κ := fun x c => by
-    obtain ⟨w, u, rfl⟩ := Algebra.adjoin_le (S := (GroundRelation κ).map (AlgHom.fst ℝ _ _)) (by
+  have on : ∀ x, Commute (realSquareMatrix a₀) x → ∃ y, (x, y) ∈ realGraphSubalgebra κ := fun x c => by
+    obtain ⟨w, u, rfl⟩ := Algebra.adjoin_le (S := (realGraphSubalgebra κ).map (AlgHom.fst ℝ _ _)) (by
       rintro _ ⟨b, u, rfl⟩; exact ⟨_, pair_mem_groundAlgebra κ ⟨b, Algebra.subset_adjoin u⟩, rfl⟩) (mem_adjoin_of_commute_a q₀ k₀ d.hCommutant2 c.symm)
     exact ⟨_, u⟩
-  have hAdjoinLift : ∀ c ∈ Algebra.adjoin ℝ {realSquareMatrix a₀}, ∃ c' ∈ Algebra.adjoin ℝ {realSquareMatrix a}, (c, c') ∈ GroundRelation κ := fun c u => by
+  have hAdjoinLift : ∀ c ∈ Algebra.adjoin ℝ {realSquareMatrix a₀}, ∃ c' ∈ Algebra.adjoin ℝ {realSquareMatrix a}, (c, c') ∈ realGraphSubalgebra κ := fun c u => by
     obtain ⟨Q, rfl⟩ := (Algebra.adjoin_singleton_eq_range_aeval ℝ _).le u
     exact ⟨_, Algebra.adjoin_le (Set.singleton_subset_iff.2 (ScalarDescent.ratMatrix_mem_adjoin ((hKappaSpec ⟨a₀, Algebra.subset_adjoin (.inl rfl)⟩).2.2.2.2.2 rfl).1))
       (Polynomial.aeval_mem_adjoin_singleton ℝ _), aeval_pair_mem3 (pair_mem_groundAlgebra κ ⟨a₀, Algebra.subset_adjoin (.inl rfl)⟩) Q⟩
-  have ge : ∀ i, (realSquareMatrix (e₀ i), realSquareMatrix (e i)) ∈ GroundRelation κ := fun i => by
+  have ge : ∀ i, (realSquareMatrix (e₀ i), realSquareMatrix (e i)) ∈ realGraphSubalgebra κ := fun i => by
     obtain ⟨w, u⟩ := on _ (hFactorEq2 q₀ i).symm
     obtain ⟨φ, hφ⟩ := (Algebra.linearMap ℚ ℝ).exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 Rat.cast_injective)
     obtain ⟨b, v, -⟩ := exists_rat_preimage_of_mem u φ
     have : b.1 = e₀ i := v.trans (Matrix.ext fun j k => LinearMap.congr_fun hφ (e₀ i j k))
     exact this ▸ (hKappaSpec b).2.2.2.1 i this ▸ pair_mem_groundAlgebra κ b
-  have hMultiplicityPairMem : ∀ u, (rhoCombination ρ₀ u, rhoCombination ρ (realMatrix ι *ᵥ u)) ∈ GroundRelation κ := fun u => by
+  have hMultiplicityPairMem : ∀ u, (rhoCombination ρ₀ u, rhoCombination ρ (realMatrix ι *ᵥ u)) ∈ realGraphSubalgebra κ := fun u => by
     rw [show rhoCombination ρ (realMatrix ι *ᵥ u) = _ from ScalarDescent.repCombination_mulVec ρ (realMatrix ι) u, rhoCombination, prod_mk_sum]
-    exact sum_mem fun j _ => (GroundRelation κ).smul_mem (x := (_, _)) (by
+    exact sum_mem fun j _ => (realGraphSubalgebra κ).smul_mem (x := (_, _)) (by
       have := pair_mem_groundAlgebra κ ⟨ρ₀ j, Algebra.subset_adjoin (.inr ⟨j, rfl⟩)⟩
       rwa [(hKappaSpec _).2.2.1 j rfl, realSquareMatrix_sum_smul] at this) _
   obtain ⟨p', hLiftMemAdjoin, gp⟩ := hAdjoinLift p mp
@@ -148,7 +148,7 @@ theorem rank_gap_of_global_positivity (pos : GlobalPositivityFromOnePoint) : ran
   obtain ⟨s, S⟩ := exists_scaling_of_adjointProjector hQCondition pm
   have hMem71 := mul_mem hLiftMemAdjoin hYMemAdjoin
   let 𝓡 := projectedGraphSubalgebra κ (p' * Y) fun w u => (commute_of_mem_adjoin (gc u).2.symm hMem71).symm
-  have le : ∀ {w}, w ∈ GroundRelation κ → w ∈ 𝓡 := fun u => ⟨_, u, rfl⟩
+  have le : ∀ {w}, w ∈ realGraphSubalgebra κ → w ∈ 𝓡 := fun u => ⟨_, u, rfl⟩
   have r1 : (p, 1) ∈ 𝓡 := ⟨p', gp, by rw [mul_one, mul_assoc, ← commute_of_mem_adjoin (commute_of_mem_adjoin rfl hLiftMemAdjoin).symm hYMemAdjoin, ← mul_assoc, hLiftIdempotent]⟩
   have r2 : ∀ x, (rhoCombination ρ₀ (s *ᵥ x), rhoCombination ρ x) ∈ 𝓡 := fun x => ⟨_, hMultiplicityPairMem _, by
     rw [mul_assoc, mul_assoc, ← hY, ← hY, mulVec_mulVec, mulVec_mulVec, S.hOrderAux]⟩
@@ -227,4 +227,4 @@ theorem rank_gap_of_global_positivity (pos : GlobalPositivityFromOnePoint) : ran
     sub_self, show countable_algebraicClosure_rat (0 : Vec2 m ℚ) = 0 from funext fun _ => Rat.cast_zero, mulVec_zero, zero_add] at this
   exact (mulVec_mulVec _ _ f').symm.trans this
 
-end PureShimura2.hDivMulLe.ProjectionRank
+end PureShimura2.ModularFunctionBounds.ProjectionRank

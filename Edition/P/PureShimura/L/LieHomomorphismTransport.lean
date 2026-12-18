@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.LinearGroup.SubmoduleModel
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-variable {D D' E : Datum2} {α : weights5 D'.n D.n ℚ} {U : ShiftedBaseIndex D.n}
+variable {D D' E : Datum2} {α : weights5 D'.n D.n ℚ} {U : RationalSubspace D.n}
 
 theorem real_cast_hom_ad (h : IsAdjointIntertwiner D D' α) (x : Vec2 D.n ℝ) : realMatrix α * ad D.L ℝ x = ad D'.L ℝ (realMatrix α *ᵥ x) * realMatrix α := by
   induction (mem_realSpan_top : x ∈ _) using Submodule.span_induction with
@@ -57,7 +57,7 @@ theorem share_channel_self_of_annihilated (m : T.GaloisCompatibleData σ y y' u)
   refine ⟨d, A, A, p, e, e, fun N q => ((T.wf _ _ _ _ m).2.2.2.2 N q A).2 fun x s => ?_⟩
   rw [e, show countable_algebraicClosure_rat ((d : ℚ) • a) = (d : ℝ) • countable_algebraicClosure_rat a from funext fun i => by simp [countable_algebraicClosure_rat], mulVec_smul, show _ *ᵥ countable_algebraicClosure_rat a = 0 from h x s,
     smul_zero]
-theorem normalize_with_positions (m0 : FrobeniusNorm) (pair_matching_compatibility : MatrixTransportAxioms) (hx : LinearLeafMapIntoTarget) (inducedMap : PairedLeafTransport) (pa : Pair T T') (h : D.Hom D' α) (m : T.GaloisCompatibleData σ y y' u)
+theorem exists_transported_adjoint_intertwiner (m0 : FrobeniusNorm) (pair_matching_compatibility : MatrixTransportAxioms) (hx : LinearLeafMapIntoTarget) (inducedMap : PairedLeafTransport) (pa : Pair T T') (h : D.Hom D' α) (m : T.GaloisCompatibleData σ y y' u)
     (m' : T'.GaloisCompatibleData σ (realMatrix α *ᵥ y) y'' v) (c : IsCompl U (D.lieCenter U)) (c' : ∀ a, a ∈ D.lieCenter U ↔ ∀ x ∈ D.X, IsKilledByAd D x a)
     (t : ∀ y ∈ D.X, D.IsMinimalLie U y ∧ y ∈ project2 U ∧ ∀ V, D.IsMinimalLie V y → V ≤ U) (s : ∀ a ∈ D.lieCenter U, ∃ b, shareChannel v (α *ᵥ a) b) :
     ∃ β, IsAdjointIntertwiner D D' β ∧ β.rank = α.rank ∧ IsRationallyIntertwined u v α β ∧ IsModularlyIntertwined u U U ∧ (∀ x ∈ U, IsKilledByAd D' (y'' - realMatrix β *ᵥ y') (β *ᵥ x)) ∧
@@ -72,10 +72,10 @@ theorem normalize_with_positions (m0 : FrobeniusNorm) (pair_matching_compatibili
   obtain ⟨rk, hRank⟩ := (pair_matching_compatibility D D' u u' v v' α w w').1 β₁ li
   have b' : ∀ x ∈ project2 U', realMatrix β *ᵥ x = realMatrix β₁ *ᵥ x := (realSpan_le_iff (W := LinearMap.eqLocus (realMatrix β).mulVecLin (realMatrix β₁).mulVecLin)).2
     fun x p => show realMatrix β *ᵥ countable_algebraicClosure_rat x = realMatrix β₁ *ᵥ countable_algebraicClosure_rat x by rw [realMatrix_mulVec_cast, realMatrix_mulVec_cast, b x p]
-  have ws : ∀ x ∈ D.X, ∀ z ∈ D.X, x ∈ D.scheme_bound_of_auxiliary_inputs U' z := fun x p z p' => ⟨p, sub_mem (t x p).2.1 (t z p').2.1⟩
+  have ws : ∀ x ∈ D.X, ∀ z ∈ D.X, x ∈ D.subspaceSlice U' z := fun x p z p' => ⟨p, sub_mem (t x p).2.1 (t z p').2.1⟩
   refine ⟨β₁, hRank h.1, rk, li, k, fun x p => ?_, fun e => ?_⟩
   · rw [IsKilledByAd, ad_sub, sub_mulVec, hom_ad_real_rational (hRank h.1), b x p, (r.2.2 x p).2, b' _ (r.1.1.2.2 x p), sub_self]
-  · have e' : ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U' y', y'' + realMatrix β *ᵥ (x - y') = realMatrix β₁ *ᵥ x := fun x p => by
+  · have e' : ∀ x ∈ D.subspaceSlice U' y', y'' + realMatrix β *ᵥ (x - y') = realMatrix β₁ *ᵥ x := fun x p => by
       rw [b' _ p.2, e, mulVec_sub, add_sub_cancel]
     refine ⟨⟨hRank h.1, fun x p => ?_⟩, fun N p x b => ?_⟩
     · have := hx D D' U' β y' y'' r x (ws x p _ a')

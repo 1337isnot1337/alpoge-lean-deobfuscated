@@ -1,7 +1,7 @@
 /- Reading edition
-Studies an iterated tower function, proving it is at least one, monotone in its parameter
-and bounded by a double exponential in (r+3)!¹⁶⁰(n+2)². Combines these estimates with
-imported hypotheses to bound heights.
+The recursive height factor is at least one and the threshold is monotone
+in L. For positive r, the proof bounds twice the height factor by a
+double exponential and the scale exponent by a single exponential.
 -/
 
 import P.Arithmetic.L.LocalHeightBoundsAndIteration

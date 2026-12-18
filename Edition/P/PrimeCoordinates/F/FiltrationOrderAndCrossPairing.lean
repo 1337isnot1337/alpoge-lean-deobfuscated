@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes compatibility under scaling, cross pairing formulas and a triangle inequality,
-then proves order preservation and cancellation for certified sums.
+Proves scaling and Le compatibility, crossPairing formulas and triangle inequality,
+sum monotonicity and cancellation, and Le A B from Le A L and a crossPairing bound.
 -/
 
 module
@@ -79,24 +79,24 @@ theorem cross_pairing_smul_right (t : ℝ≥0) (A B Y : EquivariantFiltrationPai
 
 theorem cross_pairing_triangle (hAB : Compatible3 A B) (hBC : Compatible3 B C) (hAC : Compatible3 A C) (Y : EquivariantFiltrationPair a) :
     crossPairing A C Y ≤ crossPairing A B Y + crossPairing B C Y := by
-  rw [← crossPairing_sumCertificate (is_sum_box hAB) (is_sum_box hBC.symm) hAC]
+  rw [← crossPairing_cancel_common_summand (is_sum_box hAB) (is_sum_box hBC.symm) hAC]
   exact crossPairing_subadd_left (is_sum_box hAB) (is_sum_box hBC.symm).symm hAB hAC B.compatible_refl hBC Y
 
-theorem le_of_sum_certificate (hA : IsCompatibleDecomposition A C A') (hB : IsCompatibleDecomposition B C B')
+theorem add_le_add_right_of_decomposition (hA : IsCompatibleDecomposition A C A') (hB : IsCompatibleDecomposition B C B')
     (h : Le A B) : Le A' B' := by
   have hAB := h.realizations_compatible
   have hA' : Compatible3 A A' := (sum_compatible_left hA).symm
   have hB' : Compatible3 B A' := (hA.realizations_compatible hAB hB.1.symm).symm
   have hC' : Compatible3 C A' := (sum_compatible_right hA).symm
   refine le_of_crossPairing_bound (hB.realizations_compatible hB' hC').symm ?_
-  rw [crossPairing_sumCertificate hB hA hAB.symm, cross_pairing_eq_of_le h hA' hB', hB.pairing4 hB' hC', hA.pairing4 hA' hC']
+  rw [crossPairing_cancel_common_summand hB hA hAB.symm, cross_pairing_eq_of_le h hA' hB', hB.pairing4 hB' hC', hA.pairing4 hA' hC']
   linarith
 
 theorem le_of_add_le_add_right2 (hA : IsCompatibleDecomposition A C A') (hB : IsCompatibleDecomposition B C B')
     (hAB : Compatible3 A B) (h : Le A' B') : Le A B := by
   have hC : Compatible3 C A := hA.1.symm
   refine le_of_crossPairing_bound hAB ?_
-  rw [← crossPairing_sumCertificate hB hA hAB.symm, cross_pairing_eq_of_le h (sum_compatible_left hA)
+  rw [← crossPairing_cancel_common_summand hB hA hAB.symm, cross_pairing_eq_of_le h (sum_compatible_left hA)
       (hB.realizations_compatible hAB.symm hC), hB.pairing4 hAB.symm hC,
     hA.pairing4 A.compatible_refl hC]
   linarith
@@ -109,7 +109,7 @@ theorem le_of_cross_pairing_bound_at_upper (hALeL3 : Le A L) (hAB : Compatible3 
   have hDL : Compatible3 D L := (sum_compatible_right hD).symm
   refine le_of_add_le_add_right2 hD (is_sum_box hBD) hAB (le_of_crossPairing_bound
       ((is_sum_box hBD).realizations_compatible hB hDL).symm ?_)
-  rw [crossPairing_sumCertificate (is_sum_box hBD) hD hAB.symm, (is_sum_box hBD).pairing4 hB hDL]
+  rw [crossPairing_cancel_common_summand (is_sum_box hBD) hD hAB.symm, (is_sum_box hBD).pairing4 hB hDL]
   linarith [hD.pairing4 hA hDL]
 
 end AuxiliaryTheory.PrimeCoordinates.AbcCriteria

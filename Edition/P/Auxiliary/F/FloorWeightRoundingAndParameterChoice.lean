@@ -13,7 +13,7 @@ public import P.Auxiliary.S.StableCoprimeBlockApproximation
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Approximation13
+namespace AuxiliaryTheory.GrowthScaleModels.Approximation13
 open ExpBounds
 variable {R : GrowthScale} {σ : Type} [Fintype σ]
 
@@ -64,7 +64,7 @@ theorem exists_local_data_approx_blocks {a b c : ℕ → ℕ} (W : HeightEstimat
     (o : σ → Fin R.n) {t : σ → ℝ≥0} (ht : ∀ α, 0 < t α ∧ t α ≤ R.budget (z α)) {e v : ℝ} (he : 0 < e)
     (hWitness : 0 < v) :
     ∃ τ : W.toHeightModel.LocalPointData, τ.m * v ≤ 1 ∧ τ.𝔞 = v * (norm2 (W.K Z (blockLevelWeights o t)) + 2 * e) ∧
-      ∀ x, pairing2 x (W.K Z (blockLevelWeights o t)) - (v * norm2 (W.K Z (blockLevelWeights o t)) + 2 * e) * norm2 x ≤ τ.auxiliary_structure_of_components x := by
+      ∀ x, pairing2 x (W.K Z (blockLevelWeights o t)) - (v * norm2 (W.K Z (blockLevelWeights o t)) + 2 * e) * norm2 x ≤ τ.weightedBusemannSlopeSum x := by
   set ω := W.K Z (blockLevelWeights o t)
   obtain ⟨r, k, hr0, hk, st, hd⟩ := exists_integer_block_weight_approximation W.toHeightModel h o (fun α => (ht α).1) he
   set m := ⌈1 / v - 1⌉₊
@@ -128,4 +128,4 @@ theorem rpow_three_quarters_mul_le {m v : ℝ} (hm : 0 ≤ m) (hWitness : 0 < v)
     _ ≤ _ := mul_le_of_le_one_left (by positivity)
       (Real.rpow_le_one (by positivity) h (by norm_num))
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Approximation13
+end AuxiliaryTheory.GrowthScaleModels.Approximation13

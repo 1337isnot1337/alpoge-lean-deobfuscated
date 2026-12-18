@@ -39,23 +39,23 @@ abbrev u : ℕ := (L.q₀ : ℕ) ^ L.b
 abbrev s : ℕ := (L.q₀ : ℕ) ^ (2 * L.b)
 abbrev B₀ : ℕ := (L.q₀ : ℕ) ^ L.b₀
 abbrev M (k : ℕ) : ℕ := (L.q₀ : ℕ) ^ (2 * L.b * (L.n - k) + L.b₀)
-abbrev modulus_eq_step_mul_succ2 (k : ℕ) : ℕ := (L.q₀ : ℕ) ^ (L.b + 2 * L.b * (L.n - k - 1) + L.b₀)
+abbrev stepModulus (k : ℕ) : ℕ := (L.q₀ : ℕ) ^ (L.b + 2 * L.b * (L.n - k - 1) + L.b₀)
 
 def largeRec : ℕ → SampleDomain → ℤ
   | 0 => lift2 L.Z
   | j + 1 => fun ω => (((lift2 (L.X (L.n - (j + 1))) ω + (L.s : ℤ) * largeRec j ω : ℤ) :
       ZMod (L.M (L.n - (j + 1)))).val : ℤ)
 
-def hundred_le_lam (k : ℕ) : SampleDomain → ℤ := L.largeRec (L.n - k)
+def largeRecursionAtLevel (k : ℕ) : SampleDomain → ℤ := L.largeRec (L.n - k)
 
 def smallRec (top : SampleDomain → ℤ) : ℕ → SampleDomain → ℤ
   | 0 => top
   | j + 1 => fun ω => (((lift2 (L.X (L.n - (j + 1))) ω + (L.q₀ : ℤ) * smallRec top j ω : ℤ) :
-      ZMod (L.modulus_eq_step_mul_succ2 (L.n - (j + 1)))).val : ℤ)
+      ZMod (L.stepModulus (L.n - (j + 1)))).val : ℤ)
 
 def small (top : SampleDomain → ℤ) (k : ℕ) : SampleDomain → ℤ := L.smallRec top (L.n - k)
 
-def largeCoordinates (k j : ℕ) : SampleDomain → ℤ := if j < k then lift2 (L.X j) else L.hundred_le_lam j
+def largeCoordinates (k j : ℕ) : SampleDomain → ℤ := if j < k then lift2 (L.X j) else L.largeRecursionAtLevel j
 
 def scaledTop (c : ℤ) : SampleDomain → ℤ := fun ω => c * lift2 L.R ω
 

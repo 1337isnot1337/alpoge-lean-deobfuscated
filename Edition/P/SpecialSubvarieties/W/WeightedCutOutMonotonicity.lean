@@ -16,22 +16,22 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.SpecialSubvarietyBounds
 open Matrix PureShimura2 MixedShimura3 Set MvPolynomial
-open MixedShimura3.MixedDatum (IsAdmissibleExtension TorsionMatrixCompatibility scheme_bound_of_auxiliary_inputs SpecialSet2 stateAt KernelTestBounds)
+open MixedShimura3.MixedDatum (IsAdmissibleExtension TorsionMatrixCompatibility pairedLocus SpecialSet2 stateAt KernelTestBounds)
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient eq_zero_iff_of_proportional closed_of_separating_functions exists_separator_of_closed)
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual E le_E)
 open ZilberPink3.A (hShiftPartition degree_bound_mono levelStepCount)
 open Siegel2.F (coordForm)
-open PureShimuraBounds2.K (scaleOfGrowthBound o097893 levelPowerOperator)
+open PureShimuraBounds2.K (scaleOfGrowthBound le_affineLineGrading_of_le levelPowerOperator)
 
 theorem cutOutInWeight_mono2 {n δ δ' : ℕ} {D : ActionCompatibilityData n} {μ₀ Γ V} (h : CutOutInWeight2 D μ₀ Γ δ V) (l : δ ≤ δ') : CutOutInWeight2 D μ₀ Γ δ' V := h.imp fun _ u =>
   ⟨fun _ v => let ⟨k, a, s, f, b, c⟩ := u.1 v
     ⟨k, a.trans l, s, f, fun χ w => ⟨fun i => ⟨((b χ w).1 i).1.trans l, ((b χ w).1 i).2.trans l⟩, (b χ w).2⟩, c⟩, u.2⟩
 
 theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (fx : GrowthBounds.IsTrivialOn) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (l1 : SpecialSubvarietyAxioms) (domainCorr2 : embeddingDomainCorrespondence) (theta_base_compat : RationalPeriodMapAtLevel) (closedness_statement : GrowthDataFromUniform)
-    (fa : ∀ S, PureShimura2.uniformKernelLevelBound S → MixedCoordinateModels.hasModularRealizations 9 S) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound)
+    (fa : ∀ S, PureShimura2.uniformKernelLevelBound S → MixedCoordinateModels.hasModularRealizations 9 S) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.BoundedGeneralizedInverse) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound)
     (fst : IsProductDecomp.SiegelTestsExist) (sr : IsProductDecomp.ScaledBoundStatement) (main_of_inputs9 : IsProductDecomp.CutOutVanishingLoci) (eq_of_points : IsProductDecomp.HomogeneousSeparation) (sep : IsProductDecomp.TorsionReductionRigidity) : EmbeddingBoundsStep := by
   rintro F S projNumerator ⟨-, dg⟩ n D μ₀ p g r B 𝔲 e R M Γ hParams lv hGrowth gp δ
-  have G := projNumerator.inducedMap.toGroundRelation
+  have G := projNumerator.inducedMap.toMonotoneWithAckermannLowerBound
   have hRLarge : 65536 ≤ R := hParams.2.2.1.1.1
   have hLevelBound := MixedCoordinateModels.residue_zero_iff_exists_nsmul lv
   have hZPLevel : ZilberPink3.logT 7 g M := lv.mono (by norm_num) le_rfl
@@ -47,7 +47,7 @@ theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyti
   have hELe : E 3 R ≤ E 1 (F R) := (iterate_bound_step G (m := 0) hRLarge le_rfl).trans r2
   have hCardLe : Fintype.card (MixedShimura2.PreservesUpper g r M) ≤ E 1 (F R) := (ZilberPink3.ProjectiveTransfer.card_bounds_le_tower (δ := 0) (hRLarge.trans r1) (Nat.le_of_add_right_le hZPBound.2)
     (Nat.le_of_add_left_le hZPBound.2) (hGrowth.trans r1) (Nat.zero_le _) (ZilberPink3.ProjectiveTransfer.card_coords_le g r M)).1
-  have hCoreStmt : PureShimuraBounds2.ContainsSpecialLinear2 (δ + R) := le_add_left hRLarge
+  have hCoreStmt : PureShimuraBounds2.ScaleAtLeast65536 (δ + R) := le_add_left hRLarge
   have n1 : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) (F R) 1 := ⟨G.mono le_add_self⟩
   have hScaleProp : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) (E 1 (F R)) 2 := ⟨iterate_bound_step G (m := 1) (hRLarge.trans r1) n1.le⟩
   generalize E 1 (F R) = b at r2 al fs hELe hCardLe hScaleProp
@@ -61,7 +61,7 @@ theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyti
   replace eq_of_points := eq_of_points n D μ₀ p g r B 𝔲 e M _ _ _ Γ _ _ _ b _ hbLarge al (by omega) (kl.trans r2) hBStruct fs sc lw
     (fun μ u μ' v => (mp.sep μ u μ' v).1) δ
   have : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) δ 0 := ⟨le_self_add⟩
-  have hEBound : ∀ j ≤ 999, E j (δ + b) ≤ (scaleOfGrowthBound G hCoreStmt).affineLineGrading 4 := fun j l => iterate_bound_step G (m := 3) (le_add_left hbLarge) (o097893 (scaleOfGrowthBound G hCoreStmt) _ 3) l
+  have hEBound : ∀ j ≤ 999, E j (δ + b) ≤ (scaleOfGrowthBound G hCoreStmt).affineLineGrading 4 := fun j l => iterate_bound_step G (m := 3) (le_add_left hbLarge) (le_affineLineGrading_of_le (scaleOfGrowthBound G hCoreStmt) _ 3) l
   refine ⟨fun V v => ?_, ?_⟩
   swap
   · rintro _ ⟨𝒢, h, rfl⟩
@@ -92,21 +92,21 @@ theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyti
   have : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) (F b) 3 := ⟨apply_le_iterate_succ5 G (m := 2) hScaleProp.le⟩
   have : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) (Fintype.card (MixedShimura2.PreservesUpper g r M)) 2 := ⟨hCardLe.trans hScaleProp.le⟩
   have : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) ((S.C B.D).r M) 1 := ⟨hNumBound.trans n1.le⟩
-  have : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) (levelStepCount (Fintype.card (MixedShimura2.PreservesUpper g r M × Fin ((S.C B.D).r M)))) 8 := ⟨by rw [levelStepCount]; exact o097893 _ _ _⟩
-  have hSubgroupProp : SpecialSet2 M ⊥ (MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (e.hLabelCoord ⊤) (e.σ μ₀))) := ⟨_, _, ad, FinitenessStatement.bottom_generated_lie_le _, rfl⟩
+  have : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) (levelStepCount (Fintype.card (MixedShimura2.PreservesUpper g r M × Fin ((S.C B.D).r M)))) 8 := ⟨by rw [levelStepCount]; exact le_affineLineGrading_of_le _ _ _⟩
+  have hSubgroupProp : SpecialSet2 M ⊥ (MixedDatum.levelOrbit M (pairedLocus (e.hLabelCoord ⊤) (e.σ μ₀))) := ⟨_, _, ad, FinitenessStatement.bottom_generated_lie_le _, rfl⟩
   have hSZeroApply := s0.1 _ hSubgroupProp
-  have hMainBound := degree_bound_mono (hShiftPartition fx hPeriodModel hSZeroApply (o097893 (scaleOfGrowthBound G hCoreStmt) _ 9) (ZilberPink3.A.CoordinateRelationDegreeBound.mono (deg _ ((scaleOfGrowthBound G hCoreStmt).affineLineGrading 6) hSubgroupProp
-    ⟨_, _, ad, ⟨induced_lie_size_le algebraic_height_properties hParams (o097893 _ _ _), N, hNFirst.trans (o097893 _ _ _), N2⟩, rfl⟩) (o097893 _ _ _))) (o097893 (scaleOfGrowthBound G hCoreStmt) _ 11)
-  have pr : ∀ Y ⊆ scheme_bound_of_auxiliary_inputs (e.hLabelCoord ⊤) (e.σ μ₀), ∀ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M Y, ∃ y ∈ Y, Siegel2.Orthogonal2 (stateAt (MixedShimura2.co M) ((S.C B.D).θ M) y)
-      (stateAt (MixedShimura2.co M) ((S.C B.D).θ M) z) ∧ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M {y} := fun Y s z u => by
+  have hMainBound := degree_bound_mono (hShiftPartition fx hPeriodModel hSZeroApply (le_affineLineGrading_of_le (scaleOfGrowthBound G hCoreStmt) _ 9) (ZilberPink3.A.CoordinateRelationDegreeBound.mono (deg _ ((scaleOfGrowthBound G hCoreStmt).affineLineGrading 6) hSubgroupProp
+    ⟨_, _, ad, ⟨induced_lie_size_le algebraic_height_properties hParams (le_affineLineGrading_of_le _ _ _), N, hNFirst.trans (le_affineLineGrading_of_le _ _ _), N2⟩, rfl⟩) (le_affineLineGrading_of_le _ _ _))) (le_affineLineGrading_of_le (scaleOfGrowthBound G hCoreStmt) _ 11)
+  have pr : ∀ Y ⊆ pairedLocus (e.hLabelCoord ⊤) (e.σ μ₀), ∀ z ∈ MixedDatum.levelOrbit M Y, ∃ y ∈ Y, Siegel2.NonzeroScalarProportional (stateAt (MixedShimura2.co M) ((S.C B.D).θ M) y)
+      (stateAt (MixedShimura2.co M) ((S.C B.D).θ M) z) ∧ z ∈ MixedDatum.levelOrbit M {y} := fun Y s z u => by
     obtain ⟨y, i, -, j⟩ := MixedShimura3.exists_mutual_orbit_mem a (fun _ m => closed_subset_ambient hSZeroApply.1 (MixedShimura3.mem_orbit_hull (s m))) u
     exact ⟨y, i, (par _ (closed_subset_ambient hSZeroApply.1 (MixedShimura3.mem_orbit_hull (s i))) _ (closed_subset_ambient hSZeroApply.1 (MixedShimura3.orbit_hull_mono s u))).2 j, j⟩
-  have fb := eval2 fx hPeriodModel (s0.1 _ f.spec.top) (o097893 (scaleOfGrowthBound G hCoreStmt) _ 9) (ZilberPink3.A.CoordinateRelationDegreeBound.mono (deg _ _ f.spec.top g1) (o097893 _ _ _)) hMainBound (o097893 _ _ _) (o097893 _ _ _)
+  have fb := eval2 fx hPeriodModel (s0.1 _ f.spec.top) (le_affineLineGrading_of_le (scaleOfGrowthBound G hCoreStmt) _ 9) (ZilberPink3.A.CoordinateRelationDegreeBound.mono (deg _ _ f.spec.top g1) (le_affineLineGrading_of_le _ _ _)) hMainBound (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _)
     (fun _ => MixedShimura3.mem_orbit_hull) fun z u => (pr _ subset_rfl z u).imp fun _ v => ⟨v.1, v.2.1⟩
   have hVSubset : V ⊆ MixedShimura3.hermitianDomain2 D μ₀ := closed_subset_ambient (FinitenessStatement.closed_of_index (D := D.trivialValue2) v)
-  have sV : e.σ '' V ⊆ scheme_bound_of_auxiliary_inputs (e.hLabelCoord ⊤) (e.σ μ₀) := (image_mono hVSubset).trans w.ge
+  have sV : e.σ '' V ⊆ pairedLocus (e.hLabelCoord ⊤) (e.σ μ₀) := (image_mono hVSubset).trans w.ge
   refine cutOut_of_separating2 ((MixedShimura3.orbit_hull_mono sV).trans (closed_subset_ambient hSZeroApply.1)) fun z u m => ?_
-  by_cases o : z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (e.hLabelCoord ⊤) (e.σ μ₀))
+  by_cases o : z ∈ MixedDatum.levelOrbit M (pairedLocus (e.hLabelCoord ⊤) (e.σ μ₀))
   · obtain ⟨y, hOneLeY, y2, hyProp⟩ := pr _ subset_rfl z o
     obtain ⟨μ, i, rfl⟩ := w.le hOneLeY
     obtain ⟨φ, f1, f2, hPhiProp⟩ := exists_separator_of_closed (X := MixedShimura3.hermitianDomain2 D.trivialValue2 μ₀) (𝓕 := formsLe2 D.trivialValue2 μ₀ Γ δ) v i fun j =>
@@ -115,7 +115,7 @@ theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyti
     rw [← w] at hAnalytic hb
     obtain ⟨P, ⟨⟨d, dl, hd⟩, p1⟩, p2, hPFinal⟩ := sep g r M B _ _ _ _ _ _ _ _ _ j t lv.1 hLevelBound go hBaseCase hPeriodModel no hSZeroApply fb hInvJNonneg hAnalytic hb _ hOneLeY t0
     have : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) j 4 := ⟨hJacobianEq.trans (hEBound 1 (by norm_num))⟩
-    refine ⟨P, ⟨⟨d, dl.trans (o097893 (scaleOfGrowthBound G hCoreStmt) _ 99), hd⟩, p1⟩, mt (eq_zero_iff_of_proportional ⟨d, P, hd, p1, rfl⟩ y2).1 p2, fun z' u' => ?_⟩
+    refine ⟨P, ⟨⟨d, dl.trans (le_affineLineGrading_of_le (scaleOfGrowthBound G hCoreStmt) _ 99), hd⟩, p1⟩, mt (eq_zero_iff_of_proportional ⟨d, P, hd, p1, rfl⟩ y2).1 p2, fun z' u' => ?_⟩
     obtain ⟨_, ⟨μ', i', rfl⟩, hzMem, -⟩ := pr _ sV z' u'
     exact (eq_zero_iff_of_proportional ⟨d, P, hd, p1, rfl⟩ hzMem).2 (hPFinal _ (sV (mem_image_of_mem _ i')) (hTendstoZero μ' (hVSubset i') (f2 μ' i')))
   · obtain ⟨𝒢, h, h'⟩ := degree_bound_mono hMainBound ((scaleOfGrowthBound G hCoreStmt).up (j := 99))

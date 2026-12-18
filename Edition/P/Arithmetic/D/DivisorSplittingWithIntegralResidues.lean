@@ -29,17 +29,17 @@ theorem negPart_coordWeight_cases (hfNeZero3 : f ≠ 0) (P : Place2 K L) : P.1 f
   refine (le_or_gt (P.1 f) 1).imp (fun h => ⟨h, ?_⟩) fun h => ⟨h, by rwa [max_eq_right h.le] at this⟩
   rwa [max_eq_left h, ← exp_zero, exp_inj] at this
 
-theorem mem_riemannRoch_negPart (hfNeZero3 : f ≠ 0) : f ∈ combinedStageValue (principalDivisorOfFunction K f)⁻ := mem_riemann_roch_iff_valuation_le.2 fun P => pole_divisor_spec (k := K) hfNeZero3 P ▸ le_max_right _ _
+theorem mem_riemannRoch_negPart (hfNeZero3 : f ≠ 0) : f ∈ riemannRochSpace (principalDivisorOfFunction K f)⁻ := mem_riemann_roch_iff_valuation_le.2 fun P => pole_divisor_spec (k := K) hfNeZero3 P ▸ le_max_right _ _
 
-theorem mem_of_mul_mem (hfNeZero3 : f ≠ 0) {D : Divisor3 K L} {y : L} (h : y ∈ combinedStageValue (D + (principalDivisorOfFunction K f)⁻)) (h' : f * y ∈ combinedStageValue (D + (principalDivisorOfFunction K f)⁻)) :
-    y ∈ combinedStageValue D := mem_riemann_roch_iff_valuation_le.2 fun P => by
+theorem mem_of_mul_mem (hfNeZero3 : f ≠ 0) {D : Divisor3 K L} {y : L} (h : y ∈ riemannRochSpace (D + (principalDivisorOfFunction K f)⁻)) (h' : f * y ∈ riemannRochSpace (D + (principalDivisorOfFunction K f)⁻)) :
+    y ∈ riemannRochSpace D := mem_riemann_roch_iff_valuation_le.2 fun P => by
   rcases negPart_coordWeight_cases hfNeZero3 P with ⟨-, e⟩ | ⟨l, e⟩
   · simpa only [Finsupp.add_apply, e, add_zero] using mem_riemann_roch_iff_valuation_le.1 h P
   · have := mem_riemann_roch_iff_valuation_le.1 h' P
     rw [Finsupp.add_apply, exp_add, e, map_mul, mul_comm] at this
     exact le_of_mul_le_mul_right this (zero_lt_one.trans l)
 
-theorem bound (hfNeZero3 : f ≠ 0) {x : L} (h : ∀ P : Place2 K L, P.1 f ≤ 1 → P.1 x ≤ 1) : ∃ n : ℕ, x ∈ combinedStageValue (n • (principalDivisorOfFunction K f)⁻) := by
+theorem bound (hfNeZero3 : f ≠ 0) {x : L} (h : ∀ P : Place2 K L, P.1 f ≤ 1 → P.1 x ≤ 1) : ∃ n : ℕ, x ∈ riemannRochSpace (n • (principalDivisorOfFunction K f)⁻) := by
   obtain ⟨E, -, hE⟩ := exists_effective_divisor_mem (k := K) x
   obtain ⟨M, hM⟩ := E.finite_range.bddAbove
   refine ⟨M.toNat, mem_riemann_roch_iff_valuation_le.2 fun P => ?_⟩
@@ -52,7 +52,7 @@ theorem bound (hfNeZero3 : f ≠ 0) {x : L} (h : ∀ P : Place2 K L, P.1 f ≤ 1
     nlinarith [Int.self_le_toNat M, Int.natCast_nonneg M.toNat]
 
 theorem split [CharZero K] (h : LargeDegreeDimensionAndApproximation) (hfNeZero3 : f ≠ 0) {D : Divisor3 K L} (hD : 2 * (genus2 K L : ℤ) - 1 ≤ D.degree) {x : L}
-    (hx : x ∈ combinedStageValue (D + (principalDivisorOfFunction K f)⁻ + (principalDivisorOfFunction K f)⁻)) : ∃ b ∈ combinedStageValue (D + (principalDivisorOfFunction K f)⁻), x - f * b ∈ combinedStageValue (D + (principalDivisorOfFunction K f)⁻) := by
+    (hx : x ∈ riemannRochSpace (D + (principalDivisorOfFunction K f)⁻ + (principalDivisorOfFunction K f)⁻)) : ∃ b ∈ riemannRochSpace (D + (principalDivisorOfFunction K f)⁻), x - f * b ∈ riemannRochSpace (D + (principalDivisorOfFunction K f)⁻) := by
   obtain ⟨b, hb, hα⟩ := (h K L).2 (D + (principalDivisorOfFunction K f)⁻) D (le_add_of_nonneg_right (negPart_nonneg _)) hD
     (fun P => if P.1 f ≤ 1 then 0 else x / f) fun P => by
       rcases negPart_coordWeight_cases hfNeZero3 P with ⟨l, e⟩ | ⟨l, e⟩
@@ -125,7 +125,7 @@ theorem compatible_of_pole_twist {c c' : Preliminaries5 W f} (ht : ∀ O, c'.t O
   refine ⟨fun V m => ?_, fun b b' m m' q => ?_⟩
   · obtain ⟨_, -⟩ := hV V
     exact mem_of_mul_mem (hfNeZero3 V m) (hE V m ▸ hy.1 V m) (hE V m ▸ e V m ▸ hy'.1 V m)
-  by_cases n : f ∈ b.compare_of_coordinate_dependence f
+  by_cases n : f ∈ b.localizedCoordinateSubring f
   · have := hy.2 b b' m m' q
     rwa [ht, ht, ite_eq_left n, ite_eq_left (q ▸ n), mul_one, mul_one] at this
   · have := hy'.2 b b' m m' q
@@ -151,19 +151,19 @@ theorem degree3 (c : Preliminaries5 W f) (hc : ∀ V ∈ residualTranscendenceLo
   have : (ν.N.card : ℤ) = ∑ V ∈ fin.toFinset, ν.componentBranchCount V := by rw [s]; simp [MarkedReductionData.componentBranchCount]
   omega
 
-theorem exists_power_series_correction (c : Preliminaries5 W f) (hc : ∀ V ∈ residualTranscendenceLocus W f, 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) {x : L}
-    (hx : x ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻ + (principalDivisorOfFunction K f)⁻)) (hInCover : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
-    ∃ b ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻), x - f * b ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, b ∈ V.V := by
+theorem exists_riemannRoch_integral_split (c : Preliminaries5 W f) (hc : ∀ V ∈ residualTranscendenceLocus W f, 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) {x : L}
+    (hx : x ∈ riemannRochSpace (c.D + (principalDivisorOfFunction K f)⁻ + (principalDivisorOfFunction K f)⁻)) (hInCover : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
+    ∃ b ∈ riemannRochSpace (c.D + (principalDivisorOfFunction K f)⁻), x - f * b ∈ riemannRochSpace (c.D + (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, b ∈ V.V := by
   have hfNeZero3 : f ≠ 0 := fun z => ν.tr (z ▸ isAlgebraic_zero)
   obtain ⟨sec, ⟨p, pt, hpProp2, pE⟩, add⟩ := h.sections K L W hW f ν.tr
   obtain ⟨c', ht, hD, hE⟩ := add c p 1
   simp only [one_smul, zpow_one, pt, hpProp2] at ht hD hE
   obtain ⟨b, hb, ha⟩ := split h.hCombination4 hfNeZero3 (degree3 h hW ν c hc) hx
-  have m₁ : ∀ u ∈ combinedStageValue c.D, b - u ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻) := fun u hu =>
+  have m₁ : ∀ u ∈ riemannRochSpace c.D, b - u ∈ riemannRochSpace (c.D + (principalDivisorOfFunction K f)⁻) := fun u hu =>
     sub_mem hb (divisor_space_mono (le_add_of_nonneg_right (negPart_nonneg _)) hu)
-  have m₂ : ∀ u ∈ combinedStageValue c.D, x - f * (b - u) ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻) := fun u hu => by
+  have m₂ : ∀ u ∈ riemannRochSpace c.D, x - f * (b - u) ∈ riemannRochSpace (c.D + (principalDivisorOfFunction K f)⁻) := fun u hu => by
     convert add_mem ha (mul_mem_combinedStageValue hu (mem_riemannRoch_negPart hfNeZero3)) using 1; ring
-  obtain ⟨u, hu, r⟩ := exists_approx_mem_cover h hW ν.tr (combinedStageValue c.D) b fun l u hu lt r => by
+  obtain ⟨u, hu, r⟩ := exists_approx_mem_cover h hW ν.tr (riemannRochSpace c.D) b fun l u hu lt r => by
     have hLMem : ∀ V : ResidualTranscendentalValuation L W, algebraMap K L l ∈ V.V := fun V => (V.above l).2 ((W.valuation_le_one_iff _).1 lt.le)
     refine h.lift K L W hW f m Q ν c ∅ (by simp) (by simp) (fun V hVMem10 _ => hc V hVMem10) _
       (compatible_of_pole_twist h hW ht (fun V hVMem10 => pE V hVMem10 ▸ hE V) (fun V hVMem10 => ?_)
@@ -188,7 +188,7 @@ theorem generation_of_integral_splitting (h : HypSupportPoint) : IntegralClosure
   obtain ⟨hx', hInCover⟩ := (cl x).1 hx
   obtain ⟨n, hn⟩ := bound hfNeZero3 ((top x).1 hx')
   have pos : 0 ≤ (principalDivisorOfFunction K f)⁻ := negPart_nonneg _
-  replace hn : x ∈ combinedStageValue ((n + 2) • (principalDivisorOfFunction K f)⁻) := divisor_space_mono (nsmul_le_nsmul_left pos (by omega)) hn
+  replace hn : x ∈ riemannRochSpace ((n + 2) • (principalDivisorOfFunction K f)⁻) := divisor_space_mono (nsmul_le_nsmul_left pos (by omega)) hn
   clear hx hx'
   obtain ⟨-, ⟨p, -, hpProp2, pE⟩, add⟩ := h.sections K L W hW f ν.tr
   induction n generalizing x with
@@ -196,12 +196,12 @@ theorem generation_of_integral_splitting (h : HypSupportPoint) : IntegralClosure
   | succ n ih =>
     obtain ⟨c, -, hD, hE⟩ := add p p n
     have e : c.D + (principalDivisorOfFunction K f)⁻ = (n + 2) • (principalDivisorOfFunction K f)⁻ := by rw [hD, hpProp2, natCast_zsmul, add_smul, two_smul]; abel
-    obtain ⟨b, hb, ha, hBSpec⟩ := exists_power_series_correction h hW ν c (fun V hVMem10 => by
+    obtain ⟨b, hb, ha, hBSpec⟩ := exists_riemannRoch_integral_split h hW ν c (fun V hVMem10 => by
       rw [hE, pE V hVMem10, map_add]
       exact le_add_of_le_of_nonneg (hd V hVMem10) (DivisorTheory.degree_nonneg2 (smul_nonneg (by simp) (negPart_nonneg _))))
       (by rw [e, ← succ_nsmul]; exact hn) hInCover
     rw [e] at ha hb
-    have hFMem : f ∈ combinedStageValue (2 • (principalDivisorOfFunction K f)⁻) := divisor_space_mono (by rw [two_smul]; exact le_add_of_nonneg_right pos) (mem_riemannRoch_negPart hfNeZero3)
+    have hFMem : f ∈ riemannRochSpace (2 • (principalDivisorOfFunction K f)⁻) := divisor_space_mono (by rw [two_smul]; exact le_add_of_nonneg_right pos) (mem_riemannRoch_negPart hfNeZero3)
     simpa using add_mem (ih (fun V hVMem10 => sub_mem (hInCover V hVMem10) (mul_mem hVMem10.1 (hBSpec V hVMem10))) ha)
       (mul_mem (mem_gen_of_mem (x := f) (by exact ⟨hFMem, fun V hVMem10 => hVMem10.1⟩)) (ih hBSpec hb))
 

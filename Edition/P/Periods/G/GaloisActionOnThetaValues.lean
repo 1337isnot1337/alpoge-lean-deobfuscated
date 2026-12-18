@@ -14,10 +14,10 @@ open Transcendence.K AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Torsi
 
 variable {g m : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {σ : RingAut ℂ}
 
-theorem aut_conjugate_of_scaled_theta (s : CellAssignment Ω) {a a'} {d : ℂ} (h : ∀ b, σ (mul_vec_eq_of_cm_fixed_torsion m Ω a b) = d * mul_vec_eq_of_cm_fixed_torsion m Ω a' b) :
+theorem aut_conjugate_of_scaled_theta (s : CellAssignment Ω) {a a'} {d : ℂ} (h : ∀ b, σ (scaledTranslatedThetaChar m Ω a b) = d * scaledTranslatedThetaChar m Ω a' b) :
     IsAutConjugate (thetaLevel m Ω) σ (remaining_condition Ω a) (remaining_condition Ω a') := by
   simp only [s.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, map_mul] at h
-  exact ⟨_, funext fun b => ((eq_inv_mul_iff_mul_eq₀ ((map_ne_zero σ).2 (hBetaLe5.ex_ne_zero _))).2 (h b)).trans (by
+  exact ⟨_, funext fun b => ((eq_inv_mul_iff_mul_eq₀ ((map_ne_zero σ).2 (PiIExponential.ex_ne_zero _))).2 (h b)).trans (by
     rw [← mul_assoc d, ← mul_assoc]
     rfl)⟩
 
@@ -60,7 +60,7 @@ theorem exists_torsion_preimage_of_action (t : ExplicitRepresentation A Ω j) {n
   refine ⟨a, by rw [map_nsmul, ha, ← map_nsmul, ← map_nsmul, h, map_zero], ?_⟩
   rw [ha]
   refine Hypotheses.CoordinateFamily.ext ?_
-  change Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (σ.symm : ℂ →+* ℂ) ≫ (j a').exists_morphism_of_point_map = _
+  change Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (σ.symm : ℂ →+* ℂ) ≫ (j a').schemeHom = _
   rw [← Category.assoc, ← AlgebraicGeometry.Spec.map_comp, ← CommRingCat.ofHom_comp]
   simp
 
@@ -92,7 +92,7 @@ theorem aut_conjugate_of_torsion_case (t : ExplicitRepresentation A Ω j) (h : �
     ring
   obtain ⟨d, hd⟩ := hq.self_of_nhds.2 a a' p (by rw [hP])
   obtain ⟨l, hl⟩ := Function.ne_iff.1 (s.thetaTorsion_ne_zero (m := 4) (by decide) four_ne_zero a')
-  refine aut_conjugate_of_scaled_theta s (d := d * q (P a') l / mul_vec_eq_of_cm_fixed_torsion 4 Ω a' l) fun i => ?_
+  refine aut_conjugate_of_scaled_theta s (d := d * q (P a') l / scaledTranslatedThetaChar 4 Ω a' l) fun i => ?_
   rw [congrFun hd i, div_mul_eq_mul_div, eq_div_iff hl, s.shifted_eq_exp_smul, ← hP]
   simp only [Pi.smul_apply, smul_eq_mul]
   rw [mul_assoc, mul_left_comm (q _ i), key, mul_left_comm _ (q _ l), ← mul_assoc]
@@ -130,7 +130,7 @@ theorem galois_action_theta_conjugate [NumberField K] (t : ExplicitRepresentatio
       fun ⟨l, q⟩ => ⟨Sum.elim l.1 l.2, q ▸ (period_map_int_eq_fromCols_mulVec _ _).symm⟩⟩
   have rat {n : ℕ} (n₀ : n ≠ 0) {a} (h : j (n • a) = 0) : ∃ b, withTensor b = a := RationalLattice.exists_rational_preimage
     ((mem_lattice_iff_eq_integral_shift.1 ((ker _).1 h)).elim fun l q => ⟨n, l, n₀, (Nat.cast_smul_eq_nsmul ℝ n a).trans q⟩)
-  have val (m a b) : mul_vec_eq_of_cm_fixed_torsion m X.Ω (withTensor a) b = c * e (levelThetaCoord m ε θ a b) := by
+  have val (m a b) : scaledTranslatedThetaChar m X.Ω (withTensor a) b = c * e (levelThetaCoord m ε θ a b) := by
     rw [← LevelFourTheta.rational_theta_coords_eq_complex, Torsion5.levelThetaCoord, Torsion5.levelThetaCoord, map_mul, hTheta.ex, hTheta.exceptionRateNNReal, mul_left_comm]
   have tor {m : ℕ} (h : Even m) (m₀ : m ≠ 0) : ThetaCoordinateProperties e (periodLattice3 X.Ω) (thetaLevel m X.Ω) :=
     have k := theta_level_projective_immersion s h m₀
@@ -138,7 +138,7 @@ theorem galois_action_theta_conjugate [NumberField K] (t : ExplicitRepresentatio
       obtain ⟨a, rfl⟩ := P.surjective z
       rw [← map_nsmul, hP, mem] at q
       obtain ⟨a, rfl⟩ := rat n₀ q
-      exact ⟨_ * c, levelThetaCoord m ε θ a, hP ▸ ((eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _)).2 (s.shifted_eq_exp_smul m (withTensor a)).symm).trans
+      exact ⟨_ * c, levelThetaCoord m ε θ a, hP ▸ ((eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _)).2 (s.shifted_eq_exp_smul m (withTensor a)).symm).trans
         (funext fun b => by rw [Pi.smul_apply, val]; exact (mul_assoc _ _ _).symm)⟩⟩
   have fin {m : ℕ} (h : Even m) (d : m ∣ M) (n : ℕ) (a a') (n₀ : n ≠ 0) (q : j (n • a) = 0)
       (p : conjugateMap A hσ (j a) = j a') : IsAutConjugate (thetaLevel m X.Ω) σ (remaining_condition X.Ω a) (remaining_condition X.Ω a') := by

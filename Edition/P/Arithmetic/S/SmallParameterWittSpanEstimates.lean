@@ -10,7 +10,7 @@ namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
 open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open ArithmeticCore.One (lead LeadingMinorPivotBounds BorderedMinorLinearCombination factorialBound)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open ArithmeticCore.V.Main7.SubstMap (subst)
 open StatementData (ht)
@@ -35,12 +35,12 @@ theorem parameter_size_mono {W T θ g g' : ℕ} (h : P.CutParameters W T θ g) (
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, fun j => ⟨(h.2.2.2.2.1 j).1.trans hg, fun k => ((h.2.2.2.2.1 j).2 k).trans hg⟩,
     h.2.2.2.2.2⟩
 
-theorem energy_bound_with_mono {q q' : R → Prop} (hq : ∀ a, q a → q' a) (h : P.HoldsOnWiringData z q) : P.HoldsOnWiringData z q' :=
+theorem holds_on_wiring_data_mono {q q' : R → Prop} (hq : ∀ a, q a → q' a) (h : P.HoldsOnWiringData z q) : P.HoldsOnWiringData z q' :=
   ⟨fun l => hq _ (h.1 l), fun a => ⟨hq _ (h.2.1 a).1, hq _ (h.2.1 a).2⟩,
     fun j => ⟨hq _ (h.2.2 j).1, fun f i => hq _ ((h.2.2 j).2 f i)⟩⟩
 
 omit [CommRing R] in
-theorem coordinate_bound_with_mono {q q' : R → Prop} (hq : ∀ a, q a → q' a) (h : P.allEntriesSatisfy z q) : P.allEntriesSatisfy z q' :=
+theorem all_entries_satisfy_mono {q q' : R → Prop} (hq : ∀ a, q a → q' a) (h : P.allEntriesSatisfy z q) : P.allEntriesSatisfy z q' :=
   ⟨fun l => ⟨hq _ (h.1 l).1, fun k => hq _ ((h.1 l).2 k)⟩, fun a => ⟨hq _ (h.2.1 a).1, hq _ (h.2.1 a).2⟩,
     fun j f i => hq _ (h.2.2 j f i)⟩
 
@@ -107,7 +107,7 @@ theorem map_subst2 {π ι R R' : Type} [CommRing R] [CommRing R'] (f : R →+* R
     · rcases v with v | v <;> simp
   exact congrArg (fun φ : MvPolynomial (π ⊕ ι) ℤ →+* MvPolynomial ι R' => φ P) this
 
-theorem map_polynomial_system {σ ν R R' : Type} [Fintype ν] [DecidableEq ν] [CommRing R] [CommRing R'] (f : R →+* R')
+theorem map_jacobian {σ ν R R' : Type} [Fintype ν] [DecidableEq ν] [CommRing R] [CommRing R'] (f : R →+* R')
     (ρ : ν → MvPolynomial (σ ⊕ ν) R) : (jacobian5 ρ).map f = jacobian5 fun i => (ρ i).map f := by
   unfold jacobian5
   rw [show (MvPolynomial.map f) _ = (MvPolynomial.map f : MvPolynomial (σ ⊕ ν) R →+* _) _ from rfl,
@@ -184,7 +184,7 @@ theorem witt_span_bound_mul_eval (hL : PeriodRepresentation.weightedSpanLawsStat
   exact witt_span_bound_mul hL (by exact_mod_cast (hL p K n (Option ι) S w).2.2.2.1 none) hA
 
 theorem polynomial_weight_bound_mono {p : ℕ} [Fact p.Prime] {m : ℕ} {K σ ν : Type} [Field K] [Fintype ν] [DecidableEq ν]
-    {ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)} {θ k k' : ℕ} {Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)}
+    {ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)} {θ k k' : ℕ} {Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)}
     (h : JacobianMultipleInThickening p m ρ θ k Q) (hk : k ≤ k') : JacobianMultipleInThickening p m ρ θ k' Q := by
   obtain ⟨E, hE, hQ⟩ := h
   have hd : ∀ {ι : Type} (dep : ι → ℕ), weightAtMost p dep K 1 (k : ℝ) ≤ weightAtMost p dep K 1 (k' : ℝ) := fun dep =>
@@ -195,7 +195,7 @@ theorem polynomial_weight_bound_mono {p : ℕ} [Fact p.Prime] {m : ℕ} {K σ ν
 end SmallParameterEstimate
 
 open SmallParameterEstimate SmallParameterEstimate.CutParameters in
-theorem small_component : SmallParameterEstimate := by
+theorem small_parameter_estimate : SmallParameterEstimate := by
   intro hSL hFoundation hSpan hAuxiliaryPolynomials hFixedDegree hPlain hPairConstruction hChain F _ _ K k L s r 𝓛 c x V A J hk hKLe hs hr hK hSize hApprox hBound hHeight
   by_contra hno
   obtain ⟨auxSize, hyA⟩ : ∃ n, n = 2 * L + 40 * (K + 1) ^ 2 := ⟨_, rfl⟩
@@ -244,7 +244,7 @@ theorem small_component : SmallParameterEstimate := by
   rw [← hG2Eq] at hSumMul
   obtain ⟨z₀, a₀, b₀, hzx, hAdmissible, hUnitAux, hUnitBound, hrel, hinf, hfin, horder⟩ := hPairZero e
   replace he : e ≤ controlBound := by rw [hControlBound2]; exact he
-  obtain ⟨ι, hι, 𝒜, hFamilyAux, h𝒜, hFamilySpec, hPowUpper⟩ := hPlain s r D W T (r * (l - auxSize - 4)) e G2 leftX φ P 𝓛
+  obtain ⟨ι, hι, 𝒜, hFamilyAux, h𝒜, hFamilySpec, hSpecializationWitness⟩ := hPlain s r D W T (r * (l - auxSize - 4)) e G2 leftX φ P 𝓛
     (parameter_size_mono hSumMul hG2LeX) (size_mono29 hSize hPowLeX) (by rw [hLeftXEq]; omega)
   obtain ⟨len, hlen, weightedColumnBlocks, hBlocksAux, hBlocksSpec⟩ := heSpec s r W T (r * (l - auxSize - 4)) (2 ^ l) G2 rawOffsetGap φ P
     (parameter_size_mono hSumMul (by omega)) hDT hB (by
@@ -253,45 +253,45 @@ theorem small_component : SmallParameterEstimate := by
   have hSubstDeg : ∀ {R : Type} [CommRing R] (c' : 𝓛.γ → R) (i : Fin r), (subst c' (𝓛.ρ i)).totalDegree ≤ 2 ^ 2 ^ L :=
     fun c' i => (total_degree_subst_le c' _).trans (hSize.2.2 i).1
   have hCA : ∀ (p : ℕ) [Fact p.Prime], qExponent < p → ∀ c', 𝒜.HasWittStageChain p (2 ^ l + 1) qExponent len weightedColumnBlocks c' := by
-    intro p _ hp c' S _ _ hSAlg E
+    intro p _ hp c' S _ _ wittVars E
     dsimp only
     intro hE
     have hOffsetLtP : rawOffsetGap < p := by omega
     obtain ⟨z, hzWitness, hzAux, hzBound, hzSpec, hVanish, hRhoBound⟩ :=
-      hFamilySpec (WittVector p S) (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) hSAlg E hE
+      hFamilySpec (WittVector p S) (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) wittVars E hE
     obtain ⟨Q, hQa, hQAux3, hQSpec⟩ := hAuxiliaryPolynomials p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (Fin s) (Fin r) (fun i => subst c' (𝓛.ρ i)) K (2 ^ L)
       l auxSize (2 ^ l) (by simpa using hr) (by simpa using hK) (fun i => hSubstDeg c' i) (by omega) le_rfl hSpecialization hDegreeAux
     rw [Fintype.card_fin, ← hW] at hQa hQAux3
     rw [← hD] at hQa
     have hTSub : T - 1 = l + K * (10 * K + 15 + auxSize) := by omega
     have hq : ∀ a, (∃ A : MvPolynomial (𝓛.γ ⊕ ι) ℤ, A.totalDegree ≤ (leftX + 2) ^ 20 ∧
-        a = E * evaluationHom2 (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) hSAlg A) →
-        WittWeightBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (2 ^ l + 1) (fun o : Option ι => o.elim E hSAlg) (rawOffsetGap : ℝ) a := by
+        a = E * evaluationHom2 (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) wittVars A) →
+        WittWeightBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (2 ^ l + 1) (fun o : Option ι => o.elim E wittVars) (rawOffsetGap : ℝ) a := by
       rintro a ⟨A', hA', rfl⟩
-      exact witt_span_bound_mono hSpan (witt_span_bound_mul_eval hSpan p _ _ c' hSAlg E A') (by omega)
+      exact witt_span_bound_mono hSpan (witt_span_bound_mul_eval hSpan p _ _ c' wittVars E A') (by omega)
     have hEvalEq : evalWittPolynomial p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) z.x (jacobian5 fun i => subst c' (𝓛.ρ i)) =
         eval z.x (jacobian5 fun i => subst (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g))
           (𝓛.ρ i)) := by
-      simp only [evalWittPolynomial, coe_eval₂Hom, eval₂_eq_eval_map, map_polynomial_system, map_subst2]
+      simp only [evalWittPolynomial, coe_eval₂Hom, eval₂_eq_eval_map, map_jacobian, map_subst2]
     have hc := hBlocksSpec p hOffsetLtP (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S (Option ι) (fun i => subst c' (𝓛.ρ i)) Q z
-      (fun o : Option ι => o.elim E hSAlg) (fun i => (hSubstDeg c' i).trans (by omega)) hQa
+      (fun o : Option ι => o.elim E wittVars) (fun i => (hSubstDeg c' i).trans (by omega)) hQa
       (polynomial_weight_bound_mono hQAux3 (by omega)) (by rw [hTSub]; exact hQSpec) hzWitness
-      (energy_bound_with_mono (fun a ⟨h1, a', h2, h3⟩ => ⟨hq a h1, a', h2, hq a' h3⟩) hzAux)
+      (holds_on_wiring_data_mono (fun a ⟨h1, a', h2, h3⟩ => ⟨hq a h1, a', h2, hq a' h3⟩) hzAux)
       (by obtain ⟨h1, a', h2, h3⟩ := hzBound; rw [hEvalEq]; exact ⟨hq _ h1, a', h2, hq _ h3⟩)
-      (coordinate_bound_with_mono hq hzSpec) qExponent (by omega)
+      (all_entries_satisfy_mono hq hzSpec) qExponent (by omega)
     have e1 : differenceChartEquations (fun i => (subst c' (𝓛.ρ i)).map (WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S))) z =
-        fun i => evaluationHom2 (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) hSAlg (𝒜.ρ i) := by
+        fun i => evaluationHom2 (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) wittVars (𝒜.ρ i) := by
       funext i; simp only [map_subst2]; exact hRhoBound i
     have hVanishFst := fun j f => (hVanish j f).1
-    have hEvalFamily : ∀ j f, P.int_matrix_ext_of_mod_mul_vec z j f = fun i =>
-        E * evaluationHom2 (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) hSAlg (𝒜.z j f i) :=
+    have hEvalFamily : ∀ j f, P.variableAssignment z j f = fun i =>
+        E * evaluationHom2 (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) wittVars (𝒜.z j f i) :=
       fun j f => funext (hVanish j f).2
     rw [e1] at hc
     simp only [hVanishFst, hEvalFamily] at hc
     simpa only [add_tsub_cancel_right] using hc
 
   rw [← hG2Eq] at hAdmissible hUnitBound
-  obtain ⟨t, htBound, hD0, hValBetaLt, htAux⟩ := hPowUpper F c z₀ (fun a => ht a ≤ (G2 : ℝ) * J) hAdmissible hUnitAux
+  obtain ⟨t, htBound, hD0, hValBetaLt, htAux⟩ := hSpecializationWitness F c z₀ (fun a => ht a ≤ (G2 : ℝ) * J) hAdmissible hUnitAux
     (by rw [hzx]; simpa [MvPolynomial.coe_aeval_eq_eval] using hApprox.isGood2) hUnitBound
   have hSizeSum : 2 ^ l + 1 + len + card ι + card (Fin r × Option (Fin s)) +
       card (Option (Fin (s + 1))) * (card φ + 1) * (card (SystemVarIndex s r) + 1) ≤ Y := by

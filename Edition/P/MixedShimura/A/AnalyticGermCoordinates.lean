@@ -17,14 +17,14 @@ open MvPolynomial Sum
 variable {M : ℕ}
 abbrev GermCoordIndex (𝒥 : AnalyticCoordinateData g r M) := EuclideanPlane (g + r) ⊕ PreservesUpper g r M ⊕ Fin 𝒥.n
 abbrev TaggedCoordinateIndex (G ω : ℕ) := Bool × Option (Fin ω) × EuclideanPlane G
-abbrev ContainsSpecialLinear2 (𝒥 : AnalyticCoordinateData g r M) (n ω : ℕ) := (GermCoordIndex 𝒥 ⊕ TaggedCoordinateIndex (g + r) ω) ⊕ (Fin n × GermCoordIndex 𝒥) ⊕ Fin ω ⊕ (Fin n × PreservesUpper g r M)
-def ratio_scalar_descends {𝒥 : AnalyticCoordinateData g r M} {n ω : ℕ} (x : ContainsSpecialLinear2 𝒥 n ω → ℂ) (ε : Bool) : CoordinateFamily (g + r) := Matrix.of fun i j =>
+abbrev ExtendedGermCoordIndex (𝒥 : AnalyticCoordinateData g r M) (n ω : ℕ) := (GermCoordIndex 𝒥 ⊕ TaggedCoordinateIndex (g + r) ω) ⊕ (Fin n × GermCoordIndex 𝒥) ⊕ Fin ω ⊕ (Fin n × PreservesUpper g r M)
+def ratio_scalar_descends {𝒥 : AnalyticCoordinateData g r M} {n ω : ℕ} (x : ExtendedGermCoordIndex 𝒥 n ω → ℂ) (ε : Bool) : CoordinateFamily (g + r) := Matrix.of fun i j =>
   x (inl (inr (ε, none, (i, j)))) + ∑ s, x (inr (inr (inl s))) * x (inl (inr (ε, some s, (i, j))))
 structure Germ {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (𝔮 : Lie (g + r)) (p : CoordinateFamily (g + r)) (K : Subfield ℂ) (𝒥 : AnalyticCoordinateData g r M)
-    (z ω : ℕ) {u : ℕ} (S : Fin u → ReducedFourVertexData r ℚ) (T : CoordinateFamily (g + r)) (x : ContainsSpecialLinear2 𝒥 (z + u) ω → ℂ) : Prop where
+    (z ω : ℕ) {u : ℕ} (S : Fin u → ReducedFourVertexData r ℚ) (T : CoordinateFamily (g + r)) (x : ExtendedGermCoordIndex 𝒥 (z + u) ω → ℂ) : Prop where
   adm : IsAdmissibleExtension 𝔮 T
   mem : T ∈ 𝒥.Ω
-  loc : T ∈ D.compare_of_coordinate_dependence F.AlgNumbers p
+  loc : T ∈ D.pointClosureOver F.AlgNumbers p
   val : ∀ k, x (inl (inl k)) = 𝒥.η T k
   rel : T * ratio_scalar_descends x true = ratio_scalar_descends x false
   det : (ratio_scalar_descends x true).det ≠ 0
@@ -34,10 +34,10 @@ structure Germ {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (𝔮 : Lie (g + r)
   index_coord_eq : ∀ i k, x (inr (inl (Fin.natAdd z i, inr (inl k)))) =
     ((indexQuadraticForm (S i) k - indexQuadraticForm (S i) 𝒥.c₀ : ℚ) : ℂ) * x (inl (inl (inr (inl k))))
   inv : ∀ j j', ∑ k, x (inr (inr (inr (j, k)))) * x (inr (inl (j', inr (inl k)))) = if j = j' then 1 else 0
-  min : ∀ 𝒳 : Set (Set (CoordinateFamily (g + r))), 𝒳.Countable → (∀ X ∈ 𝒳, ∃ 𝔩 T, TorsionMatrixCompatibility 𝔩 T ∧ X = scheme_bound_of_auxiliary_inputs 𝔩 T) →
+  min : ∀ 𝒳 : Set (Set (CoordinateFamily (g + r))), 𝒳.Countable → (∀ X ∈ 𝒳, ∃ 𝔩 T, TorsionMatrixCompatibility 𝔩 T ∧ X = lieLocus 𝔩 T) →
     (∀ T' ∈ siegelBlockMatrices g r, co M T' 𝒥.c₀ ≠ 0 →
       (∀ f, IsPolynomialOver K f → f (F.embed2 (co M) 𝒥.c₀ T) = 0 → f (F.embed2 (co M) 𝒥.c₀ T') = 0) → T' ∈ ⋃₀ 𝒳) →
-    ∃ X ∈ 𝒳, T ∈ X ∧ ∀ 𝔩, TorsionMatrixCompatibility 𝔩 T → X ⊆ scheme_bound_of_auxiliary_inputs 𝔩 T → ω ≤ hFinMod (𝔩 ⊓ specialHull 𝔲 T) T
+    ∃ X ∈ 𝒳, T ∈ X ∧ ∀ 𝔩, TorsionMatrixCompatibility 𝔩 T → X ⊆ lieLocus 𝔩 T → ω ≤ hFinMod (𝔩 ⊓ specialHull 𝔲 T) T
 
 theorem analytic_and_hasDerivAt_eta (b1 : hBOne) (𝒥 : AnalyticCoordinateData g r M) {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {B : E → EntryFunction (g + r)} {w : E}
     (hB : AnalyticAt ℂ B w) (h : ∀ᶠ s in 𝓝 w, Matrix.of (B s) ∈ 𝒥.Ω) (k : GermCoordIndex 𝒥) :
@@ -66,8 +66,8 @@ theorem analytic_and_hasDerivAt_eta (b1 : hBOne) (𝒥 : AnalyticCoordinateData 
   rwa [e.fderiv_eq, fderiv_comp w p1.differentiableAt hB.differentiableAt] at this
 
 theorem image_weakly_special_translate (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {𝔲 : Sub r} (hu : ∀ S ∈ 𝔲, S.IsSymm) {γ : SubFamily (g + r)} (hγ : FixesLowVectors γ)
-    {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) : (∃ 𝔩 T', TorsionMatrixCompatibility 𝔩 T' ∧ act2 γ.1 '' scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T = scheme_bound_of_auxiliary_inputs 𝔩 T') ∧
-    (T ∈ act2 γ.1 '' scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T → act2 γ.1 '' scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T ⊆ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T) := by
+    {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) : (∃ 𝔩 T', TorsionMatrixCompatibility 𝔩 T' ∧ act2 γ.1 '' lieLocus (specialHull 𝔲 T) T = lieLocus 𝔩 T') ∧
+    (T ∈ act2 γ.1 '' lieLocus (specialHull 𝔲 T) T → act2 γ.1 '' lieLocus (specialHull 𝔲 T) T ⊆ lieLocus (specialHull 𝔲 T) T) := by
   have A := (((l.hMatrixInput g r).2.2 T hT).2.2.2.2.2 𝔲 hu).1
   obtain ⟨t1, t2, hTCondition, hTRelation⟩ := (eq_zero_of_posDef_adjoint_trace G l hγ (conj_transport_special_hull G l hγ 𝔲 hT)).2.2 T hT
   refine ⟨⟨_, _, t1 (A.left_combined_of_linear_input l), hTCondition⟩, fun h => ?_⟩
@@ -82,5 +82,5 @@ def GermExistenceStatement : Prop := ∀ {g r M : ℕ} {c : ℝ} {𝒯 : Finset 
   ∀ {𝔲 : Sub r} {D : AsympMonotone g r M 𝔲}, D.Spec → ∀ {𝔮 : Lie (g + r)}, modular_uniform_below_budget g 𝔲 ≤ 𝔮 → ∀ {𝒮 : Set (AnalyticCoordinateData g r M)},
     (∀ T ∈ siegelBlockMatrices g r, ∃ 𝒥 ∈ 𝒮, T ∈ 𝒥.Ω) → ∀ {u : ℕ} {S : Fin u → ReducedFourVertexData r ℚ}, (∀ i, S i ∈ 𝔲) →
     (∀ a : Fin u → ℂ, ∑ i, a i • local_rules (realMatrix (S i)) = 0 → ∀ i, a i = 0) → ∀ {p : CoordinateFamily (g + r)}, IsAdmissibleExtension 𝔮 p →
-      ∃ 𝒥 ∈ 𝒮, ∃ ω ∈ Set.Iic (hFinMod 𝔮 p), ∃ T x, Germ D 𝔮 p 𝒥.k₀ 𝒥 (D.total_degree_aeval_le_sq p) ω S T x
+      ∃ 𝒥 ∈ 𝒮, ∃ ω ∈ Set.Iic (hFinMod 𝔮 p), ∃ T x, Germ D 𝔮 p 𝒥.k₀ 𝒥 (D.algebraicCoordinateDimension p) ω S T x
 end MixedShimura2

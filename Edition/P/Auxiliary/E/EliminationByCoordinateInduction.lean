@@ -29,8 +29,8 @@ private theorem exists_elimination_of_card_eq (n : ℕ) : ∀ (ι : Type) [Finty
   | succ n ih =>
     intro ι _ hι S
     obtain ⟨e⟩ := nonempty_option_fin_equiv_of_card hι
-    obtain ⟨X, hX⟩ := ih (Fin n) (Fintype.card_fin n) (commutant_bound_of_pow_sub (eliminationMatrix e 0) S)
-    have hX' : A.Elimination2 (Fin n) (commutant_bound_of_pow_sub (eliminationMatrix e 0) S) (fun j => (fun _ => (0 : ℝ)) (e (some j)))
+    obtain ⟨X, hX⟩ := ih (Fin n) (Fintype.card_fin n) (mapIntMatrix (eliminationMatrix e 0) S)
+    have hX' : A.Elimination2 (Fin n) (mapIntMatrix (eliminationMatrix e 0) S) (fun j => (fun _ => (0 : ℝ)) (e (some j)))
         (fun j => (0 : ι → ℕ) (e (some j)) + if (0 : Fin n → ℤ) j = 0 then 0 else 1) X 0 := by
       convert hX using 1
       funext j
@@ -80,8 +80,8 @@ theorem rowSupportCount_split_column (e : Option ι' ≃ ι) (g : Matrix κ ι �
 theorem augmentIdentity_estimate_induction {b : κ → ℝ} {X : ℝ≥0∞} {y : ℝ} (n : ℕ) :
     ∀ (ι : Type) [Fintype ι], Fintype.card ι = n → ∀ (g : Matrix κ ι ℤ) (S : A.M.Sub (ι ⊕ κ)) (a : ι → ℝ)
       (c : κ → ℕ), (∀ k i, g k i ≠ 0 → Real.log |(g k i : ℝ)| ≤ a i - b k) →
-      FiniteRankModel.size2 (commutant_bound_of_pow_sub (augmentIdentity g) S) = FiniteRankModel.size2 S →
-      A.Elimination2 κ (commutant_bound_of_pow_sub (augmentIdentity g) S) b (fun k => c k + rowSupportCount g k) X y →
+      FiniteRankModel.size2 (mapIntMatrix (augmentIdentity g) S) = FiniteRankModel.size2 S →
+      A.Elimination2 κ (mapIntMatrix (augmentIdentity g) S) b (fun k => c k + rowSupportCount g k) X y →
       ∃ X', X + A.globalMapDefect (augmentIdentity g) S ≤ X' ∧ A.Elimination2 (ι ⊕ κ) S (Sum.elim a b) (Sum.elim 0 c) X' y := by
   classical
   induction n with
@@ -107,18 +107,18 @@ theorem augmentIdentity_estimate_induction {b : κ → ℝ} {X : ℝ≥0∞} {y 
   | succ n ih =>
     intro ι _ hι g S a c hab hlg h
     obtain ⟨e⟩ := nonempty_option_fin_equiv_of_card hι
-    have hAugmentProp : commutant_bound_of_pow_sub (augmentIdentity (g.submatrix id fun i => e (some i)))
-        (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) = commutant_bound_of_pow_sub (augmentIdentity g) S := by
+    have hAugmentProp : mapIntMatrix (augmentIdentity (g.submatrix id fun i => e (some i)))
+        (mapIntMatrix (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) = mapIntMatrix (augmentIdentity g) S := by
       rw [intMap_intMap, augmentIdentity_factor_column]
     have hAugmentCastAux := dim_map_le (intMatrixCast ℚ (augmentIdentity (g.submatrix id fun i => e (some i))))
-      (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S)
+      (mapIntMatrix (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S)
     have hExtendedCastAux := dim_map_le (intMatrixCast ℚ (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none)))) S
-    have hDimEq10 : FiniteRankModel.size2 (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) = FiniteRankModel.size2 S := by
-      change FiniteRankModel.size2 (commutant_bound_of_pow_sub _ _) ≤ _ at hAugmentCastAux
+    have hDimEq10 : FiniteRankModel.size2 (mapIntMatrix (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) = FiniteRankModel.size2 S := by
+      change FiniteRankModel.size2 (mapIntMatrix _ _) ≤ _ at hAugmentCastAux
       rw [hAugmentProp, hlg] at hAugmentCastAux
       exact le_antisymm hExtendedCastAux hAugmentCastAux
-    have hElim4 : A.Elimination2 κ (commutant_bound_of_pow_sub (augmentIdentity (g.submatrix id fun i => e (some i)))
-        (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S)) b
+    have hElim4 : A.Elimination2 κ (mapIntMatrix (augmentIdentity (g.submatrix id fun i => e (some i)))
+        (mapIntMatrix (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S)) b
         (fun k => (c k + if g k (e none) = 0 then 0 else 1) + rowSupportCount (g.submatrix id fun i => e (some i)) k) X y := by
       rw [hAugmentProp]
       convert h using 1
@@ -126,7 +126,7 @@ theorem augmentIdentity_estimate_induction {b : κ → ℝ} {X : ℝ≥0∞} {y 
       rw [rowSupportCount_split_column e g k]
       ring
     obtain ⟨X₁, hX₁, h₁⟩ := ih (Fin n) (Fintype.card_fin n) (g.submatrix id fun i => e (some i))
-      (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) (fun i => a (e (some i)))
+      (mapIntMatrix (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) (fun i => a (e (some i)))
       (fun k => c k + if g k (e none) = 0 then 0 else 1)
       (fun k i hki => hab k _ hki) (by rw [hAugmentProp, hlg, hDimEq10]) hElim4
     have hNonzeroEntry : ∀ j, (Sum.elim (0 : Fin n → ℤ) fun k => -g k (e none)) j ≠ 0 →
@@ -136,7 +136,7 @@ theorem augmentIdentity_estimate_induction {b : κ → ℝ} {X : ℝ≥0∞} {y 
       · simp at hj
       · have hk : g k (e none) ≠ 0 := by simpa using hj
         simpa [optionSumEquiv, abs_neg] using hab k (e none) hk
-    have hsub : A.Elimination2 (Fin n ⊕ κ) (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S)
+    have hsub : A.Elimination2 (Fin n ⊕ κ) (mapIntMatrix (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S)
         (fun j => Sum.elim a b (optionSumEquiv e κ (some j)))
         (fun j => Sum.elim (0 : ι → ℕ) c (optionSumEquiv e κ (some j)) +
           if (Sum.elim (0 : Fin n → ℤ) fun k => -g k (e none)) j = 0 then 0 else 1) X₁ y := by
@@ -151,7 +151,7 @@ theorem augmentIdentity_estimate_induction {b : κ → ℝ} {X : ℝ≥0∞} {y 
           = X + A.globalMapDefect (augmentIdentity (g.submatrix id fun i => e (some i)) *
               eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S := by rw [augmentIdentity_factor_column]
         _ ≤ X + (A.globalMapDefect (augmentIdentity (g.submatrix id fun i => e (some i)))
-              (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) +
+              (mapIntMatrix (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) +
             A.globalMapDefect (eliminationMatrix (optionSumEquiv e κ) (Sum.elim 0 fun k => -g k (e none))) S) := by
           gcongr
           exact defect_mul_le _ _ _
@@ -188,7 +188,7 @@ theorem augmentIdentity_mul_insertZeroBlock [DecidableEq μ] (g : Matrix κ ι �
     simp [augmentIdentity, insertZeroBlock, inclRight, Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply]
 
 theorem map_insertZeroBlock_directSum (S : A.M.Sub ι) (S' : A.M.Sub μ) :
-    commutant_bound_of_pow_sub (insertZeroBlock ι κ μ) (blockSum2 S S') = blockSum2 S (blockSum2 (⊥ : A.M.Sub κ) S') := by
+    mapIntMatrix (insertZeroBlock ι κ μ) (blockSum2 S S') = blockSum2 S (blockSum2 (⊥ : A.M.Sub κ) S') := by
   apply sub_ext
   intro x
   simp only [mem_map2, mem_prod2, mem_bot2, arithmeticAction_insertZeroBlock]
@@ -211,7 +211,7 @@ private theorem arithmetic_action_from_blocks_one [DecidableEq μ] (g : Matrix �
   rcases j with k | m <;> simp [AuxiliaryTheory.arithmeticAction_apply, Fintype.sum_sum_type, Matrix.one_apply]
 
 theorem map_blockDiagonal_directSum [DecidableEq μ] (g : Matrix κ ι ℤ) (S : A.M.Sub ι) (S' : A.M.Sub μ) :
-    commutant_bound_of_pow_sub (Matrix.fromBlocks g 0 0 1) (blockSum2 S S') = blockSum2 (commutant_bound_of_pow_sub g S) S' := by
+    mapIntMatrix (Matrix.fromBlocks g 0 0 1) (blockSum2 S S') = blockSum2 (mapIntMatrix g S) S' := by
   apply sub_ext
   intro x
   simp only [mem_map2, mem_prod2, arithmetic_action_from_blocks_one]
@@ -255,7 +255,7 @@ theorem sum_log_rowSupportCount_fromRows_zero (g : Matrix κ ι ℤ) :
 
 theorem binomialRowFactor {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) {S : A.M.Sub ι} {S' : A.M.Sub μ}
     {a : ι → ℝ} {b : κ → ℝ} {a' : μ → ℝ} (hab : ∀ k i, g k i ≠ 0 → Real.log |(g k i : ℝ)| ≤ a i - b k) {X y}
-    (h : A.Elimination2 (κ ⊕ μ) (blockSum2 (commutant_bound_of_pow_sub g S) S') (Sum.elim b a') 0 X y) :
+    (h : A.Elimination2 (κ ⊕ μ) (blockSum2 (mapIntMatrix g S) S') (Sum.elim b a') 0 X y) :
     ∃ X' y', X + A.globalMapDefect g S ≤ X' ∧ y - logRowSupport g ≤ y' ∧
       A.Elimination2 ((ι ⊕ κ) ⊕ μ) (blockSum2 (blockSum2 S ⊥) S') (Sum.elim (Sum.elim a b) a') 0 X' y' := by
   classical
@@ -275,10 +275,10 @@ theorem binomialRowFactor {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulV
     · exact congrFun (hg h1) i
     · have := congrFun hx (.inr m)
       simpa [Matrix.fromBlocks_mulVec, Function.comp_def] using this
-  have hA : commutant_bound_of_pow_sub (augmentIdentity (Matrix.fromRows g (0 : Matrix μ ι ℤ))) (blockSum2 S (blockSum2 (⊥ : A.M.Sub κ) S')) =
-      commutant_bound_of_pow_sub (Matrix.fromBlocks g 0 0 (1 : Matrix μ μ ℤ)) (blockSum2 S S') := by
+  have hA : mapIntMatrix (augmentIdentity (Matrix.fromRows g (0 : Matrix μ ι ℤ))) (blockSum2 S (blockSum2 (⊥ : A.M.Sub κ) S')) =
+      mapIntMatrix (Matrix.fromBlocks g 0 0 (1 : Matrix μ μ ℤ)) (blockSum2 S S') := by
     rw [← map_insertZeroBlock_directSum, intMap_intMap, augmentIdentity_mul_insertZeroBlock]
-  have hlg : FiniteRankModel.size2 (commutant_bound_of_pow_sub (augmentIdentity (Matrix.fromRows g (0 : Matrix μ ι ℤ))) (blockSum2 S (blockSum2 (⊥ : A.M.Sub κ) S'))) =
+  have hlg : FiniteRankModel.size2 (mapIntMatrix (augmentIdentity (Matrix.fromRows g (0 : Matrix μ ι ℤ))) (blockSum2 S (blockSum2 (⊥ : A.M.Sub κ) S'))) =
       FiniteRankModel.size2 (blockSum2 S (blockSum2 (⊥ : A.M.Sub κ) S')) := by
     rw [hA, dim_intMap_of_injective hinj, ← map_insertZeroBlock_directSum, dim_intMap_of_injective hMulVecInjective2]
   have hfb : A.globalMapDefect (Matrix.fromBlocks g 0 0 (1 : Matrix μ μ ℤ)) (blockSum2 S S') = A.globalMapDefect g S := by

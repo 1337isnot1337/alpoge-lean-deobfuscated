@@ -92,9 +92,9 @@ theorem IsOrthogonalWithZeroGram.level2 (h : IsOrthogonalWithZeroGram B i u) (γ
   · rw [ProfileRealization.level2, o'.inner_box_left_of_compatible k₁ (h γ').1.symm, (h γ).2, h.gram_h_eq_zero, add_zero]
 theorem f_box_h_scale_eq_principal (B : ProfileRealization X) (γ : GaloisWeightFamily (p := p)) (i : ℕ) :
     (B.weight3 γ.roundedProfile).f i ⊞₂ (((p : ℝ≥0) + 1) / 2) • (B.weight3 γ).h i = B.level2 γ.extendedProfile3 γ.roundingDeficit i := by
-  have hC := B.add γ.extendedProfile3 (γ.roundedProfile.fourth_supplement_of_torsion_coords γ.extendedProfile3) γ.roundedProfile fun _ =>
+  have hC := B.add γ.extendedProfile3 (γ.roundedProfile.weightTruncatedSub γ.extendedProfile3) γ.roundedProfile fun _ =>
     (add_tsub_cancel_of_le tsub_le_self).symm
-  have hT := B.add γ.roundingDeficit (γ.roundedProfile.fourth_supplement_of_torsion_coords γ.extendedProfile3) (γ.smul ((p + 1) / 2)) fun μ => by
+  have hT := B.add γ.roundingDeficit (γ.roundedProfile.weightTruncatedSub γ.extendedProfile3) (γ.smul ((p + 1) / 2)) fun μ => by
     change _ = _ - _ + (_ - (_ - _))
     rw [tsub_tsub_eq_min, min_comm, tsub_add_min]
   rw [← smul_H, ← (B.smul _ γ (γ.smul _) fun _ => rfl).H (admissible_coordForm i), f_box_h_eq_of_sumCertificate hC hT i]

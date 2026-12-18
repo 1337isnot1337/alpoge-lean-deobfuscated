@@ -21,7 +21,7 @@ noncomputable section
 
 def minorDet3 {F ι : Type} [Field F] [Fintype ι] (a : ι → ℤ) (x : ι → F) : F := ∏ i, x i ^ a i
 
-theorem finMonomial_eq_monomial {F : Type} [Field F] {n : ℕ} (a : Fin n → ℤ) (x : Fin n → F) : degree_le_of_bounded_shear a x = minorDet3 a x := rfl
+theorem finMonomial_eq_monomial {F : Type} [Field F] {n : ℕ} (a : Fin n → ℤ) (x : Fin n → F) : laurentMonomial a x = minorDet3 a x := rfl
 
 def scale2 {F ι κ : Type} [Field F] [Fintype ι] (b : κ → ι → ℤ) (x : ι → F) : κ → F := fun l => minorDet3 (b l) x
 
@@ -46,7 +46,7 @@ abbrev latticeRank {ι : Type} (L : Submodule ℤ (ι → ℤ)) : ℕ := Module.
 def latticeSpan (C : Type) [Field C] {ι : Type} (L : Submodule ℤ (ι → ℤ)) : Submodule C (ι → C) :=
   Submodule.span C ((fun (a : ι → ℤ) (i : ι) => ((a i : ℤ) : C)) '' (L : Set (ι → ℤ)))
 
-def total_degree_aeval_le_sq (C : Type) {F ι : Type} [Field C] [Field F] [Algebra C F] (x : ι → F) : ℕ :=
+def rangeTrDeg (C : Type) {F ι : Type} [Field C] [Field F] [Algebra C F] (x : ι → F) : ℕ :=
   (ModularFiniteness.growthRate C (Set.range x)).toNat
 
 def intStep {F ι : Type} (x : ℕ → ι → F) : ι → ModularFiniteness.Z.Germs F := fun i => Germ.ofFun fun m => x m i
@@ -60,7 +60,7 @@ abbrev germAlgebra6 (C F : Type) [Field C] [Field F] [Algebra C F] : Algebra (Mo
 
 def germTrDeg2 (C : Type) {F ι : Type} [Field C] [Field F] [Algebra C F] (x : ℕ → ι → F) : ℕ :=
   letI := germAlgebra6 C F
-  total_degree_aeval_le_sq (ModularFiniteness.Z.Germs C) (intStep x)
+  rangeTrDeg (ModularFiniteness.Z.Germs C) (intStep x)
 
 def noSmallOrthogonalVector {F ι : Type} [Field F] [Fintype ι] (x : ι → F) (L : ℕ) : Prop :=
   ∀ e : ι → ℤ, (∀ i, |e i| ≤ (L : ℤ)) → (∀ a ∈ logBalancedWordCount x, a ⬝ᵥ e = 0) → e = 0
@@ -77,12 +77,12 @@ def degree4 {F ι : Type} [Field F] [Algebra ℚ F] (x : ι → F) : ℕ :=
 def HasBoundedAlgCoords {n : ℕ} (x : ℕ → Fin n → AlgNumbers) (m : ℕ) : ℕ := degree4 (x m) + 2
 
 def UnlikelyIntersectionBound (n : ℕ) : Prop :=
-  ∀ x : ℕ → Fin n → AlgNumbers, (∀ m, arithmeticSubgroup (x m)) → eventualRelationLattice x = ⊥ → ∀ᶠ m in hyp, latticeRank (logBalancedWordCount (x m)) ≤ total_degree_aeval_le_sq ℚ (intStep x)
+  ∀ x : ℕ → Fin n → AlgNumbers, (∀ m, arithmeticSubgroup (x m)) → eventualRelationLattice x = ⊥ → ∀ᶠ m in hyp, latticeRank (logBalancedWordCount (x m)) ≤ rangeTrDeg ℚ (intStep x)
 
 def satisfiesSubtorusInequality {n : ℕ} (x : ℕ → Fin n → AlgNumbers) : Prop :=
   ∀ (k : ℕ) (b : Fin k → Fin n → ℤ), k < n → LinearIndependent ℤ b →
-    ∀ᶠ m in hyp, total_degree_aeval_le_sq ℚ (intStep x) + k <
-      total_degree_aeval_le_sq ℚ (intStep fun m => scale2 b (x m)) + latticeRank (Submodule.span ℤ (Set.range b) ⊔ logBalancedWordCount (x m))
+    ∀ᶠ m in hyp, rangeTrDeg ℚ (intStep x) + k <
+      rangeTrDeg ℚ (intStep fun m => scale2 b (x m)) + latticeRank (Submodule.span ℤ (Set.range b) ⊔ logBalancedWordCount (x m))
 
 def hBOne : Prop :=
   ∀ (C F ι : Type) [Field C] [Field F] [Algebra C F] [Fintype ι],
@@ -115,17 +115,17 @@ def hInitialBound3 : Prop :=
 def SubstitutionDerivativeSystem : Prop :=
   (∀ (C E E' ι : Type) [Field C] [Field E] [Field E'] [Algebra C E] [Algebra C E'] [Fintype ι]
     (x : ι → E) (y : ι → E'),
-    (∀ G : MvPolynomial ι C, MvPolynomial.aeval x G = 0 → MvPolynomial.aeval y G = 0) → total_degree_aeval_le_sq C y ≤ total_degree_aeval_le_sq C x) ∧
+    (∀ G : MvPolynomial ι C, MvPolynomial.aeval x G = 0 → MvPolynomial.aeval y G = 0) → rangeTrDeg C y ≤ rangeTrDeg C x) ∧
   (∀ (E E' ι κ : Type) [Field E] [Field E'] [CharZero E] [CharZero E'] [Fintype ι] [Fintype κ]
     (x : ι → E) (y : ι → E') (b : κ → ι → ℤ), arithmeticSubgroup x → arithmeticSubgroup y →
     (∀ G : MvPolynomial ι ℤ, MvPolynomial.aeval x G = 0 ↔ MvPolynomial.aeval y G = 0) →
-      total_degree_aeval_le_sq ℚ (scale2 b x) = total_degree_aeval_le_sq ℚ (scale2 b y) ∧ total_degree_aeval_le_sq ℚ x = total_degree_aeval_le_sq ℚ y) ∧
+      rangeTrDeg ℚ (scale2 b x) = rangeTrDeg ℚ (scale2 b y) ∧ rangeTrDeg ℚ x = rangeTrDeg ℚ y) ∧
   (∀ (C E ι κ π : Type) [Field C] [Field E] [CharZero C] [CharZero E] [Algebra C E] [Fintype ι]
     [Fintype κ] [Fintype π] (p : π → E) (y : ι → E) (b : κ → ι → ℤ),
     (∀ l, scale2 b y l ∈ IntermediateField.adjoin C (Set.range p)) →
-      total_degree_aeval_le_sq C (Sum.elim p y) + total_degree_aeval_le_sq ℚ (scale2 b y) ≤ total_degree_aeval_le_sq C p + total_degree_aeval_le_sq ℚ y) ∧
+      rangeTrDeg C (Sum.elim p y) + rangeTrDeg ℚ (scale2 b y) ≤ rangeTrDeg C p + rangeTrDeg ℚ y) ∧
   ∀ (C E ι : Type) [Field C] [Field E] [Algebra C E] [Fintype ι] (x : ι → E),
-    ∃ I : Finset ι, I.card = total_degree_aeval_le_sq C x ∧ AlgebraicIndependent C (fun i : I => x i) ∧
+    ∃ I : Finset ι, I.card = rangeTrDeg C x ∧ AlgebraicIndependent C (fun i : I => x i) ∧
       ∀ i, IsAlgebraic (IntermediateField.adjoin C (Set.range fun i : I => x i)) (x i)
 
 def HeightProperties2 : Prop :=
@@ -173,12 +173,12 @@ def DerivationTrDegBound : Prop :=
     (∀ lam : L → C, (∑ l, lam l • c l) ∈ latticeSpan C (constantRelationLattice C η) → lam = 0) →
     (∀ δ ∈ Δ, ∀ l, δ (w l) = ∑ i, c l i • (δ (η i) / η i)) →
     (∀ k, D k ∈ Δ) → (∀ k k', D k (η (finiteIndex k')) = 0 ↔ k ≠ k') →
-      Fintype.card L + Fintype.card Z ≤ total_degree_aeval_le_sq C (Sum.elim η w)
+      Fintype.card L + Fintype.card Z ≤ rangeTrDeg C (Sum.elim η w)
 
 def boundedThetaComparisonData : Prop :=
   ∀ (C F ι : Type) [Field C] [Field F] [CharZero C] [IsAlgClosed C] [Algebra C F] [Fintype ι]
     (η : ℕ → ι → F), (∀ m, arithmeticSubgroup (η m)) →
-      ∀ᶠ m in hyp, latticeRank (constantRelationLattice C (η m)) + total_degree_aeval_le_sq C (η m) ≤ latticeRank (eventualConstantRelationLattice C η) + germTrDeg2 C η
+      ∀ᶠ m in hyp, latticeRank (constantRelationLattice C (η m)) + rangeTrDeg C (η m) ≤ latticeRank (eventualConstantRelationLattice C η) + germTrDeg2 C η
 
 def LogDerivativeLatticeStep : Prop := hBOne → SubstitutionDerivativeSystem → ResiduePowerLifting → uniformDimensionWitnessBound
 def DerivationBoundStep : Prop := SubstitutionDerivativeSystem → uniformDimensionWitnessBound → DerivationTrDegBound
@@ -188,7 +188,7 @@ def errorSubspace {n : ℕ} (x : ℕ → Fin n → AlgNumbers) : Prop := 0 < n �
 
 def hSqLeCube : Prop :=
   ∀ (n : ℕ) (x : ℕ → Fin n → AlgNumbers), (∀ k < n, UnlikelyIntersectionBound k) → (∀ m, arithmeticSubgroup (x m)) → eventualRelationLattice x = ⊥ →
-    (∀ᶠ m in hyp, total_degree_aeval_le_sq ℚ (intStep x) < latticeRank (logBalancedWordCount (x m))) → errorSubspace x
+    (∀ᶠ m in hyp, rangeTrDeg ℚ (intStep x) < latticeRank (logBalancedWordCount (x m))) → errorSubspace x
 
 def ConjugationEstimates : Prop :=
   ∀ (n : ℕ) (x : ℕ → Fin n → AlgNumbers), errorSubspace x → (∀ σ : ℕ → absoluteGaloisGroup2, errorSubspace fun m => powAct (σ m) (x m)) ∧
@@ -223,7 +223,7 @@ def PointMorphisms : Prop :=
         ∀ G ∈ generators6, MvPolynomial.aeval (Sum.elim Fin.elim0 η) G = 0
 
 def isTorusLimitWitness {k : ℕ} (L : Submodule ℤ (Fin k → ℤ)) (y : Fin k → ℂ) (η : Fin k → firstStageValue) : Prop :=
-  latticeRank (constantRelationLattice ℂ η) < k ∧ latticeRank (constantRelationLattice ℂ η ⊔ L) ≤ latticeRank (constantRelationLattice ℂ η) + total_degree_aeval_le_sq ℂ η ∧
+  latticeRank (constantRelationLattice ℂ η) < k ∧ latticeRank (constantRelationLattice ℂ η ⊔ L) ≤ latticeRank (constantRelationLattice ℂ η) + rangeTrDeg ℂ η ∧
     ∀ b ∈ constantRelationLattice ℂ η, minorDet3 b η = algebraMap ℂ firstStageValue (minorDet3 b y)
 
 def hTwoLeC : Prop :=
@@ -270,7 +270,7 @@ def BinaryPolynomial2 : Prop :=
 def up {SampleDomain : Type} [Field SampleDomain] [Algebra ℚ SampleDomain] {F : IntermediateField ℚ SampleDomain} {n : ℕ} (u : Fin n → F) :
     Fin n → SampleDomain := fun i => (u i : SampleDomain)
 
-def hErrorNonneg2 : Prop :=
+def MovingInertiaPrimeIdealLogBound : Prop :=
   ∀ (SampleDomain : Type) [Field SampleDomain] [NumberField SampleDomain] [IsGalois ℚ SampleDomain] (F : IntermediateField ℚ SampleDomain) (n μ : ℕ)
     (u : Fin n → F) (θ : ℝ) (H : Subgroup (SampleDomain ≃ₐ[ℚ] SampleDomain)), arithmeticSubgroup u → 0 ≤ θ → BadPrimeLogBound F u θ → hasSmallConjugateRatioMonomial (up u) θ →
     F.fixingSubgroup ≤ H → ((fun σ => powAct σ (up u)) '' (H : Set (SampleDomain ≃ₐ[ℚ] SampleDomain))).ncard ≤ μ →
@@ -280,14 +280,14 @@ def hErrorNonneg2 : Prop :=
       ∑ v ∈ T, Real.log (Ideal.absNorm v.asIdeal : ℝ) ≤
         (Module.finrank ℚ F : ℝ) * (θ + 2 * (μ : ℝ) ^ 2 * (θ + 1))
 
-def hProductNonneg2 : Prop :=
+def MovingInertiaRationalPrimeLogBound : Prop :=
   ∀ (SampleDomain : Type) [Field SampleDomain] [NumberField SampleDomain] [IsGalois ℚ SampleDomain] (F : IntermediateField ℚ SampleDomain) (n D : ℕ)
     (u : Fin n → F) (θ : ℝ), arithmeticSubgroup u → 0 ≤ θ → BadPrimeLogBound F u θ → hasSmallConjugateRatioMonomial (up u) θ → Module.finrank ℚ F ≤ D →
     ∀ Ps : Finset ℕ, (∀ p ∈ Ps, p.Prime ∧ ∃ w : HeightOneSpectrum (𝓞 SampleDomain), (p : 𝓞 SampleDomain) ∈ w.asIdeal ∧
         ∃ σ ∈ Ideal.inertia (SampleDomain ≃ₐ[ℚ] SampleDomain) w.asIdeal, powAct σ (up u) ≠ up u) →
       ∑ p ∈ Ps, Real.log p ≤ 3 * (D : ℝ) ^ 3 * (θ + 1)
 
-def hFirstProduct2 : Prop :=
+def SubfieldDiscriminantBounds : Prop :=
   ∀ (SampleDomain : Type) [Field SampleDomain] [NumberField SampleDomain] [IsGalois ℚ SampleDomain] (K : IntermediateField ℚ SampleDomain) (n μ : ℕ)
     (s : Fin n → K) (θ : ℝ) (H : Subgroup (SampleDomain ≃ₐ[ℚ] SampleDomain)) (Ps : Finset ℕ), arithmeticSubgroup s → 0 ≤ θ → BadPrimeLogBound K s θ →
     hasSmallConjugateRatioMonomial (up s) θ → IntermediateField.adjoin ℚ (Set.range (up s)) = K → K.fixingSubgroup ≤ H →
@@ -326,10 +326,10 @@ def hKRate : Prop :=
 
 def ConjugateRatioStep : Prop := hBOne → hMonoParams → HeightProperties2 → SmallBasisLemma → hMulBound6
 def RamificationBasicsStep : Prop := hBOne → BinaryPolynomial2
-def InertiaRamificationStep : Prop := hBOne → HeightProperties2 → BinaryPolynomial2 → hErrorNonneg2
-def PrimeRamificationStep : Prop := hErrorNonneg2 → hProductNonneg2
-def DiscriminantSubfieldStep : Prop := hErrorNonneg2 → hFirstProduct2
-def ConjugateFieldBoundStep : Prop := hBOne → HeightProperties2 → AuxiliaryHypothesis → hMulBound6 → BinaryPolynomial2 → hProductNonneg2 → hFirstProduct2 → hRate2
+def InertiaRamificationStep : Prop := hBOne → HeightProperties2 → BinaryPolynomial2 → MovingInertiaPrimeIdealLogBound
+def PrimeRamificationStep : Prop := MovingInertiaPrimeIdealLogBound → MovingInertiaRationalPrimeLogBound
+def DiscriminantSubfieldStep : Prop := MovingInertiaPrimeIdealLogBound → SubfieldDiscriminantBounds
+def ConjugateFieldBoundStep : Prop := hBOne → HeightProperties2 → AuxiliaryHypothesis → hMulBound6 → BinaryPolynomial2 → MovingInertiaRationalPrimeLogBound → SubfieldDiscriminantBounds → hRate2
 def ProjectionConstructionStep : Prop := hBOne → hKRate
 
 def isBoundedPolyOverMv {I : Type} (m : Polynomial (MvPolynomial I ℤ)) (δ : ℕ) : Prop :=
@@ -375,8 +375,8 @@ def ramanujanIdentities : Prop :=
   ∀ k n : ℕ, (∀ L : Submodule ℤ (Fin k × Fin n → ℤ), latticeRank L = ∑ i, latticeRank (matrixBlock i L) ∧ ∀ i a, a ∈ matrixBlock i L ↔
       ∃ v ∈ L, (∀ p : Fin k × Fin n, i < p.1 → v p = 0) ∧ a = fun l => v (i, l)) ∧
     ∀ (C E : Type) [Field C] [Field E] [Algebra C E] (y : Fin k × Fin n → E) (e : Fin k → ℕ),
-      (∀ i, total_degree_aeval_le_sq C (Sum.elim (fun p : {p : Fin k × Fin n // p.1 < i} => y p) fun l => y (i, l)) ≤
-        total_degree_aeval_le_sq C (fun p : {p : Fin k × Fin n // p.1 < i} => y p) + e i) → total_degree_aeval_le_sq C y ≤ ∑ i, e i
+      (∀ i, rangeTrDeg C (Sum.elim (fun p : {p : Fin k × Fin n // p.1 < i} => y p) fun l => y (i, l)) ≤
+        rangeTrDeg C (fun p : {p : Fin k × Fin n // p.1 < i} => y p) + e i) → rangeTrDeg C y ≤ ∑ i, e i
 
 def isNearMonomialProduct {n : ℕ} (X : ℕ → ℕ) (s : ℕ → ℕ → Fin n → AlgNumbers) (i : ℕ) (r : ℕ) (φ : Fin n → Fin i → Fin n → ℤ)
     (j m : ℕ) (s' : Fin n → AlgNumbers) : Prop :=
@@ -431,7 +431,7 @@ theorem frame_comparison (m1 : hSqLeCube) (finiteness_branch_of_auxiliary_result
 
 def RelationRankBound : Prop :=
   ∀ (ι : Type) [Fintype ι] (x : ℕ → ι → AlgNumbers), (∀ m, arithmeticSubgroup (x m)) →
-    ∀ᶠ m in hyp, latticeRank (logBalancedWordCount (x m)) ≤ latticeRank (eventualRelationLattice x) + total_degree_aeval_le_sq ℚ (intStep x)
+    ∀ᶠ m in hyp, latticeRank (logBalancedWordCount (x m)) ≤ latticeRank (eventualRelationLattice x) + rangeTrDeg ℚ (intStep x)
 
 def hMulLe17 : Prop :=
   ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (x : ι → ℂ) (t : κ → ℂ) (f : MvPolynomial (ι ⊕ κ) ℤ),
@@ -447,12 +447,12 @@ def hBetaLe5 : Prop :=
 def RelationRankBoundWithParams : Prop :=
   ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (x : ℕ → ι → ℂ) (T : ℕ → κ → ℂ), (∀ m, arithmeticSubgroup (x m)) →
     (∀ᶠ m in hyp, AlgebraicIndependent ℚ (T m)) → ∀ᶠ m in hyp,
-      latticeRank (logBalancedWordCount (x m)) + Fintype.card κ ≤ latticeRank (eventualRelationLattice x) + total_degree_aeval_le_sq ℚ (Sum.elim (intStep x) (intStep T))
+      latticeRank (logBalancedWordCount (x m)) + Fintype.card κ ≤ latticeRank (eventualRelationLattice x) + rangeTrDeg ℚ (Sum.elim (intStep x) (intStep T))
 
 def ModularRelationFromDefectDrop : Prop :=
   ∀ (n : ℕ) (p : Ideal (MvPolynomial (Fin n) ℂ)), DiagonalTorsion p → ∃ S : Finset (Fin n → ℤ),
-    (∀ a ∈ S, ∃ x ∈ torusZeroLocus2 p, degree_le_of_bounded_shear a x ≠ 1) ∧ ∀ q, DiagonalTorsion q → p ≤ q → sectionMassDefect q < sectionMassDefect p →
-      ∃ a ∈ S, ∀ x ∈ torusZeroLocus2 q, degree_le_of_bounded_shear a x = 1
+    (∀ a ∈ S, ∃ x ∈ torusZeroLocus2 p, laurentMonomial a x ≠ 1) ∧ ∀ q, DiagonalTorsion q → p ≤ q → sectionMassDefect q < sectionMassDefect p →
+      ∃ a ∈ S, ∀ x ∈ torusZeroLocus2 q, laurentMonomial a x = 1
 
 def RelationRankStep : Prop := hBOne → hMonoParams → SubstitutionDerivativeSystem → (∀ n, UnlikelyIntersectionBound n) → RelationRankBound
 def TorsionSpecializationStep : Prop := SubstitutionDerivativeSystem → hVolumeBound → hMulLe17

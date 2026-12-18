@@ -33,7 +33,7 @@ theorem segre_closed_of_polynomial_maps {B : Matrix β β Q} (h : B.det ≠ 0) (
     le_antisymm (Submodule.span_le.2 (by rintro _ ⟨a, rfl⟩; exact (mem_span_range_iff_exists_fun Q).2 ⟨_, rfl⟩))
       (Submodule.span_le.2 (by rintro _ ⟨a, rfl⟩; exact coord_mem_span_of_invertible_matrix h χ a))⟩
 
-theorem normalize_with_positions [IsAlgClosed Q] [Nonempty ι] (φ : L →ₐ[Q] L) (h0 : ψ a₀ ≠ 0) (ind : LinearIndependent Q χ)
+theorem exists_invertible_transform_endomorphism_eq [IsAlgClosed Q] [Nonempty ι] (φ : L →ₐ[Q] L) (h0 : ψ a₀ ≠ 0) (ind : LinearIndependent Q χ)
     (hm : span Q (Set.range χ) = prob Q x ψ) {f : ι → (Fin δ → ι) → Q} (hF : ∀ i, dyadicScale (algebraMap Q L ∘ f i) x = φ (x i))
     (hMax2 : ∀ V : Submodule Q L, (∀ a ∈ V, ∀ O : ValuationSubring L, (∀ c, algebraMap Q L c ∈ O) → O.valuation a ≤ maxValuation3 O x) →
       V.map φ.toLinearMap ≤ V ^ δ → V ≤ span Q (Set.range x))

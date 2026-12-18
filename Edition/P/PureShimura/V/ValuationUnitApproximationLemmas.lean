@@ -50,10 +50,10 @@ theorem exists_valuation_one_mul_mem {Ω : Type} [Field Ω] (S : Subring Ω) (w 
   exact ⟨mul_inv_cancel_right₀ hyNeZero (∑ i ∈ range (d + 1), P.coeff (j + i) * y ^ i) ▸ mul_mem m c', m⟩
 
 variable {Ω : Type} [Field Ω] {K L : Subfield Ω} {w : ValuationSubring Ω} {N : ℕ}
-theorem controlled_approx_of_same_point {a s : Ω} (h : w.valuation a = 1) (h' : w.valuation (s - a) < 1) : w.valuation s = 1 :=
+theorem valuation_eq_one_of_sub_lt_one {a s : Ω} (h : w.valuation a = 1) (h' : w.valuation (s - a) < 1) : w.valuation s = 1 :=
   (w.valuation.map_eq_of_sub_lt (h ▸ h')).trans h
-theorem compare_of_coordinate_dependence : LocalLogApproximationAndSeparation := fun _ _ S w P y a b c d => (exists_valuation_one_mul_mem S w P y a b c d).imp fun _ h => ⟨h.1, h.2.1.elim fun _ e => controlled_approx_of_same_point e.2.1 e.2.2, h.2.2⟩
-theorem scale_transfer_props {ι : Type} [Fintype ι] (w : ValuationSubring Ω) (c : ι → Ω) (h : ∃ i, c i ≠ 0) :
+theorem compare_of_coordinate_dependence : LocalLogApproximationAndSeparation := fun _ _ S w P y a b c d => (exists_valuation_one_mul_mem S w P y a b c d).imp fun _ h => ⟨h.1, h.2.1.elim fun _ e => valuation_eq_one_of_sub_lt_one e.2.1 e.2.2, h.2.2⟩
+theorem exists_div_mem_valuationSubring {ι : Type} [Fintype ι] (w : ValuationSubring Ω) (c : ι → Ω) (h : ∃ i, c i ≠ 0) :
     ∃ j, c j ≠ 0 ∧ ∀ i, c i / c j ∈ w := by
   obtain ⟨i₀, h⟩ := h
   obtain ⟨j, -, hj⟩ := exists_max_image univ (fun i => w.valuation (c i)) ⟨i₀, mem_univ _⟩
@@ -67,7 +67,7 @@ theorem rel (d : HasSpanningSetOfCard K L N) (w : ValuationSubring Ω) {ι : Typ
   obtain ⟨g, g1, i, g2⟩ := Fintype.not_linearIndependent_iff.1 fun li : LinearIndependent K x => h.not_ge (by
     have := linearIndependent_le_span_aux' x li (Set.range b) (Set.range_subset_iff.2 fun i => hb _ (hx i))
     exact this.trans ((Fintype.card_range_le b).trans_eq (Fintype.card_fin N)))
-  obtain ⟨j, hNeZero43, hFirstCond⟩ := scale_transfer_props w (fun i => (g i : Ω)) ⟨i, fun e => g2 (Subtype.ext e)⟩
+  obtain ⟨j, hNeZero43, hFirstCond⟩ := exists_div_mem_valuationSubring w (fun i => (g i : Ω)) ⟨i, fun e => g2 (Subtype.ext e)⟩
   refine ⟨fun i => g i / g j, fun i => ⟨div_mem (g i).2 (g j).2, hFirstCond i⟩, ⟨j, div_self hNeZero43⟩, ?_⟩
   simp only [div_mul_eq_mul_div, ← sum_div]
   exact div_eq_zero_iff.2 (.inl g1)
@@ -101,14 +101,14 @@ theorem sector_and_auxiliary_inputs (d : HasSpanningSetOfCard K L N) {w' : Valua
   · refine absurd (fun y a => ⟨H y a, fun b => ?_⟩) n
     obtain ⟨s, s1, ⟨c, c1, c2, finiteness_branch_of_auxiliary_results⟩, hLt7⟩ := shiftedLoc d a b
     obtain ⟨c0, hc0Mem, hc0InvMem⟩ := valuation_eq_one_iff6.1 c2
-    obtain ⟨u0, -, u⟩ := valuation_eq_one_iff6.1 (controlled_approx_of_same_point (w := w) (valuation_eq_one_iff6.2 ⟨c0, (e _ c1).2 hc0Mem, (e _ (inv_mem c1)).2 hc0InvMem⟩)
+    obtain ⟨u0, -, u⟩ := valuation_eq_one_iff6.1 (valuation_eq_one_of_sub_lt_one (w := w) (valuation_eq_one_iff6.2 ⟨c0, (e _ c1).2 hc0Mem, (e _ (inv_mem c1)).2 hc0InvMem⟩)
       (valuation_lt_one_iff5.2 ((valuation_lt_one_iff5.1 finiteness_branch_of_auxiliary_results).imp_right (mt (H _ (inv_mem (sub_mem s1 (d.1 c1))))))))
     exact inv_mul_cancel_left₀ u0 y ▸ mul_mem u (hLt7 w fun a x => (e a x).2).2
   push Not at H
   obtain ⟨y, a, b, c⟩ := H
   obtain ⟨s, s1, ⟨_, -, c2, finiteness_branch_of_auxiliary_results⟩, hLt7⟩ := shiftedLoc d a b
-  refine ⟨s, s1, controlled_approx_of_same_point c2 finiteness_branch_of_auxiliary_results, valuation_lt_one_iff5.2 (.inr fun i => c ?_), fun O o => (hLt7 O o).1⟩
-  exact inv_mul_cancel_left₀ (valuation_eq_one_iff6.1 (controlled_approx_of_same_point c2 finiteness_branch_of_auxiliary_results)).1 y ▸ mul_mem i (hLt7 w' fun a x => (e a x).1).2
+  refine ⟨s, s1, valuation_eq_one_of_sub_lt_one c2 finiteness_branch_of_auxiliary_results, valuation_lt_one_iff5.2 (.inr fun i => c ?_), fun O o => (hLt7 O o).1⟩
+  exact inv_mul_cancel_left₀ (valuation_eq_one_iff6.1 (valuation_eq_one_of_sub_lt_one c2 finiteness_branch_of_auxiliary_results)).1 y ▸ mul_mem i (hLt7 w' fun a x => (e a x).1).2
 
 theorem valuation_aeval_le_one {a : Ω} (h : a ∈ w) : w.valuation a ≤ 1 := (w.valuation_le_one_iff a).2 h
 
@@ -122,7 +122,7 @@ theorem bounds_pull : ResidueDegreeBound2 := by
     refine ⟨fun i => (∏ j ∈ univ.erase i, s i j) * ∏ k, t i k, fun i => mul_mem (prod_mem fun j a => s1 i j (mem_erase.1 a).1.symm)
       (prod_mem fun k _ => t1 i k), fun i => ?_, fun i j k n => ?_⟩
     · rw [map_mul, map_prod, map_prod, prod_eq_one fun j a => s2 i j (mem_erase.1 a).1.symm,
-        prod_eq_one fun k _ => (t2 i k).elim fun _ e => controlled_approx_of_same_point e.2.1 e.2.2, mul_one]
+        prod_eq_one fun k _ => (t2 i k).elim fun _ e => valuation_eq_one_of_sub_lt_one e.2.1 e.2.2, mul_one]
     · simp only
       rw [← mul_prod_erase _ _ (mem_erase.2 ⟨n.symm, mem_univ j⟩), ← prod_erase_mul _ _ (mem_univ k), mul_assoc, mul_assoc,
         mul_assoc, map_mul]
@@ -191,7 +191,7 @@ theorem boundedStepPoints : DerivationIntegralityStatement := by
     ring
   refine ⟨l + j, fun y a b => ?_⟩
   obtain ⟨s, s1, ⟨_, -, c2, finiteness_branch_of_auxiliary_results⟩, hLt7⟩ := shiftedLoc d a b
-  obtain ⟨s0, hFactorLt, hs0Spec⟩ := valuation_eq_one_iff6.1 (controlled_approx_of_same_point c2 finiteness_branch_of_auxiliary_results)
+  obtain ⟨s0, hFactorLt, hs0Spec⟩ := valuation_eq_one_iff6.1 (valuation_eq_one_of_sub_lt_one c2 finiteness_branch_of_auxiliary_results)
   convert mul_mem hs0Spec (sub_mem (sub_mem (key _ (mul_mem s1 a) fun O o => (hLt7 O o).2) (mul_mem b (key s s1 fun O o => (hLt7 O o).1)))
     (mul_mem (hPiPowMem (l + j)) (h1 s s1 y a hFactorLt b))) using 1
   field_simp

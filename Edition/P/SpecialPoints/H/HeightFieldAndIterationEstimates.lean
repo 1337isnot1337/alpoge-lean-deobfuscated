@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimuraBounds2.heightSubmodule.CoordPolynomial
 open Matrix Complex MvPolynomial PureShimura2 PureShimura2.Datum2 PureShimura2.H PureShimura2.H.ConjugateThetaCoordinates PureShimura2.H.SpecializationSeparation PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P Setup6
 open PureShimura2.heightSubmodule hiding flagWeightsSatisfy
-open PureShimura2.heightSubmodule.hHost (finiteness_of_uniform_weight_bounds valuation_lt_one_iff_dvd2 proj_arithmeticAction_eq_conj valuation_conj_lt_one)
+open PureShimura2.heightSubmodule.ValuationConjugation (finiteness_of_uniform_weight_bounds valuation_lt_one_iff_dvd2 proj_arithmeticAction_eq_conj valuation_conj_lt_one)
 open PureShimuraBounds2.H (Le)
 open Siegel2.FrobeniusProjectiveFiltration (intPolyEval)
 open scoped IntermediateField
@@ -22,16 +22,16 @@ theorem complex_invariant_mono2 {α : Type} [FiniteCoords ℂ α] {R R' : ℕ} {
   h w a w' a' fun P Q p p' => q P Q ⟨p.1.trans e, fun m => coefficient_bound_mono2 (p.2 m) e⟩ ⟨p'.1.trans e, fun m => coefficient_bound_mono2 (p'.2 m) e⟩
 theorem datum_bound_mono2 {D : Datum2} {R R' : ℕ} (h : isBoundedDatum D R) (e : R ≤ R') : isBoundedDatum D R' :=
   ⟨h.1.trans e, ⟨h.2.1.1.trans e, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 e)⟩, fun i => coefficient_bound_mono2 (h.2.2 i) e⟩
-theorem bounded_special_point_mono {D : Datum2} {R R' : ℕ} {y : Vec2 D.n ℝ} (h : hBetaLe5.fiberTranslationCentralizer D R y) (e : R ≤ R') : hBetaLe5.fiberTranslationCentralizer D R' y := ⟨h.1, fun i => coefficient_bound_mono2 (h.2 i) e⟩
+theorem bounded_special_point_mono {D : Datum2} {R R' : ℕ} {y : Vec2 D.n ℝ} (h : ThetaCoordinateBounds.fiberTranslationCentralizer D R y) (e : R ≤ R') : ThetaCoordinateBounds.fiberTranslationCentralizer D R' y := ⟨h.1, fun i => coefficient_bound_mono2 (h.2 i) e⟩
 theorem bounded_generated_field_mono {R R' : ℕ} (e : R ≤ R') : ValuedField R ≤ ValuedField R' := IntermediateField.adjoin.mono _ _ _ fun _ h => coefficient_bound_mono2 h e
 theorem extended_degree_mono {n : ℕ} {K K' : ComplexSubfield} {q : ℕ} {α g : SquareMatrix n ℚ} (h : extendedDegree K q α g) (e : K ≤ K') : extendedDegree K' q α g := fun v μ u =>
   (h v μ u).imp fun _ h => ⟨⟨e h.1.1, h.1.2⟩, h.2⟩
-theorem ack_le_ground_iterate {F : ℕ → ℕ} (g : GroundRelation F) (i : ℕ) : ∀ x, PureShimuraBounds2.A (9 * i) x ≤ F^[i] x := by
+theorem ack_le_ground_iterate {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (i : ℕ) : ∀ x, PureShimuraBounds2.A (9 * i) x ≤ F^[i] x := by
   induction i with
   | zero => exact fun _ => le_rfl
   | succ i h => exact fun x => by rw [Function.iterate_succ_apply', mul_add, add_comm, ← A_comp_eq_add]; exact (g.le _).trans (g.mono (h x))
 theorem ack_iterate_monotone (j : ℕ) : Monotone (PureShimuraBounds2.A j) := (ack_mono_right 6).iterate j
-theorem nested_ack_le_ninety_nine_iterate {F : ℕ → ℕ} (g : GroundRelation F) (R a : ℕ) (h : a ≤ PureShimuraBounds2.A 325 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R)))) : a ≤ hxPolar F R := by
+theorem nested_ack_le_ninety_nine_iterate {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (R a : ℕ) (h : a ≤ PureShimuraBounds2.A 325 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R)))) : a ≤ hxPolar F R := by
   have hIdLeF : id ≤ F := fun x => (standardProductBasis le_rfl).trans (g.le x)
   have h1 : PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R) ≤ F^[16] R :=
     (A_comp_eq_add (j := 80) (k := 60) (R := R)).trans_le ((ack_iterate_mono_index (by decide : 80 + 60 ≤ 9 * 16)).trans (ack_le_ground_iterate g 16 R))
@@ -60,7 +60,7 @@ theorem assemble_height_transfer (kf : PureShimuraBounds2.heightSubmodule.bounde
     (lv : PureShimura2.F.CanonicalHeights2) (cn : PureShimura2.EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (m0 : PureShimura2.LinearGroup.FrobeniusNorm) (pc : PureShimura2.LinearGroup.hasSizeBound) (hk : PureShimura2.LinearGroup.ProjectiveHeightLaws) (cos : PureShimura2.heightSubmodule.FiniteCosetRepresentatives) (main_theorem8 : PureShimura2.heightSubmodule.BoundedLocalDataPrimes)
     (hHeightSpec7 : PureShimura2.heightSubmodule.WitnessOfCongruenceData) (bounded_growth : PureShimura2.heightSubmodule.TwistedWronskianAutomorphy) (sep : PureShimura2.heightSubmodule.TorsionReductionRigidity) : PureShimuraBounds2.heightSubmodule.BlockStatementFamily := by
   intro F placeLabel D C R ⟨sd, gen, hMemGenerators, coeffDerivation, c, k, z, y, w, sz, hSizeAux, cm, projectiveDenominator⟩
-  have B : ContainsSpecialLinear2 R := sd.1
+  have B : ScaleAtLeast65536 R := sd.1
   obtain ⟨-, -, -, ζ, hZeta11, hPolarY, hZCoordEq⟩ := kf R B
   have hZetaFamily : zFamily C ζ := ⟨hPolarY, by rw [hZCoordEq]; exact IntermediateField.subset_adjoin ℚ _ hMemGenerators⟩
   have G := levelProduct D C c k w R z ζ hSizeAux hZetaFamily hZCoordEq.ge
@@ -75,7 +75,7 @@ theorem assemble_height_transfer (kf : PureShimuraBounds2.heightSubmodule.bounde
       ⟨G, hSizeAux.1, fun I => (hSizeAux.2 I).imp fun _ h => ⟨h.1, fun ν => coefficient_bound_mono2 (h.2.1 ν) hRLeF, h.2.2⟩⟩, hAlphaBound5,
       projectiveDenominator _ (standardProductBasis (standardProductBasis le_rfl)) q₀ hq₀ α hAlphaRelation dα hAlphaSpec3⟩
   obtain ⟨c0, hc0, joint_consequence_of_inputs⟩ := joint_consequence_of_inputs D C c k w _ ζ z y α hZetaAlphaRelation (complex_invariant_mono2 hRLeF coeffDerivation)
-  have hScaleCondition : ContainsSpecialLinear2 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := (datum_bound_mono2 sd hRLeF).1
+  have hScaleCondition : ScaleAtLeast65536 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := (datum_bound_mono2 sd hRLeF).1
   have hConeLeScale : c1 ≤ PureShimuraBounds2.A 320 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := standardProductBasis (hc1.trans e2)
   have hDimLeScale : D.n ≤ PureShimuraBounds2.A 320 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := standardProductBasis (sd.2.1.1.trans hRLeF)
   have t1 : 3 * c1 + 2 ≤ PureShimuraBounds2.A 322 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := ad hScaleCondition (segmentProfile hScaleCondition (constantLift hScaleCondition (by decide)) hConeLeScale) (constantLift hScaleCondition (by decide))

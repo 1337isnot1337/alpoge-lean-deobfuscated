@@ -88,7 +88,7 @@ theorem translated_subXYZ_eq_smul_sub (P Q T : W.Point) {t : Fin 3 → F} (hT : 
 
 end Points
 
-theorem exists_nontorsion_point_ne_x {F : Type*} [Field F] [IsAlgClosed F] [CharZero F] (W : Projective F) (r : F) :
+theorem exists_affine_point_with_x_ne_and_Y_deriv_ne_zero {F : Type*} [Field F] [IsAlgClosed F] [CharZero F] (W : Projective F) (r : F) :
     ∃ ξ η : F, W.toAffine.Equation ξ η ∧ ξ ≠ r ∧ 2 * η + W.a₁ * ξ + W.a₃ ≠ 0 := by
   classical
   set ψ : Polynomial F := Polynomial.C 4 * Polynomial.X ^ 3 + Polynomial.C (W.a₁ ^ 2 + 4 * W.a₂) * Polynomial.X ^ 2
@@ -246,7 +246,7 @@ theorem weierstrass_sub_morphism : WeierstrassSubMorphism := by
     fun a => funext fun i => by simp [pairVar]
   have hom := isWeightedHomogeneous_pairVar (F := AbelianVarietyArithmetic.AlgNumbers)
   by_cases h₀ : a₀.1 = -a₀.2
-  · obtain ⟨ξ, η, hE, hξ, hη⟩ := exists_nontorsion_point_ne_x W (x a₀.1 0 / x a₀.1 2)
+  · obtain ⟨ξ, η, hE, hξ, hη⟩ := exists_affine_point_with_x_ne_and_Y_deriv_ne_zero W (x a₀.1 0 / x a₀.1 2)
     have ht : W.NonsingularLift ⟦![ξ, η, 1]⟧ :=
       (nonsingularLift_iff _).mpr ((nonsingular_some ξ η).mpr (Affine.equation_iff_nonsingular.mp hE))
     obtain ⟨T, hT⟩ : ∃ T : W.Point, T.point = ⟦![ξ, η, 1]⟧ := ⟨⟨ht⟩, rfl⟩

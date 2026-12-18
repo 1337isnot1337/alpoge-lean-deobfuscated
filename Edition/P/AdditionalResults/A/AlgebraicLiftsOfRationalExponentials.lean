@@ -14,7 +14,7 @@ noncomputable section
 namespace diagonalEqualizer.K
 
 theorem exists_rational_exponential_lift (e : AlgNumbers →+* ℂ) : ∃ E : ℚ → AlgNumbers, ∀ t, e (E t) = ex t := by
-  choose E hE using fun t : ℚ => exists_preimage_of_algebraic e (hBetaLe5.isAlgebraic_ex_rat t)
+  choose E hE using fun t : ℚ => exists_preimage_of_algebraic e (PiIExponential.isAlgebraic_ex_rat t)
   exact ⟨E, hE⟩
 
 end diagonalEqualizer.K

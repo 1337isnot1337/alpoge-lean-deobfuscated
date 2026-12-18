@@ -80,7 +80,7 @@ theorem standardProductBasis (C : D.ThetaFamilyData) : D.Base 3 (C.θ 3) (C.𝒯
 theorem fixes_level_zeta_of_fixes_zeta (h : zFamily C ζ) {σ : ℂ ≃+* ℂ} (e : σ ζ = ζ) : σ (C.ζ 3) = C.ζ 3 :=
   (IntermediateField.adjoin_simple_le_iff (K := (σ.toRingHom.eqLocusField (RingHom.id ℂ)).toIntermediateField fun q =>
     map_ratCast σ q)).2 e h.2
-theorem ne_zero_iff_and_ratio_eq {κ A : Type} {θ : A → κ → ℂ} {v : κ → ℂ} {x : A} (h : Siegel2.Orthogonal2 v (θ x)) (c₀ : κ) :
+theorem ne_zero_iff_and_ratio_eq {κ A : Type} {θ : A → κ → ℂ} {v : κ → ℂ} {x : A} (h : Siegel2.NonzeroScalarProportional v (θ x)) (c₀ : κ) :
     (v c₀ ≠ 0 ↔ θ x c₀ ≠ 0) ∧ ∀ c, v c / v c₀ = embed2 θ c₀ x c := by
   obtain ⟨s, s0, e⟩ := h
   simp only [embed2, e, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ s0]

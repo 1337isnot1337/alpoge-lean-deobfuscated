@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ProjectiveVarieties2.E
 open MvPolynomial Complexes.FirstOrder3 Complexes.IndexedDefinability SmoothHypersurfaces2.Vojta SmoothHypersurfaces2.Vojta.DefinabilityApi
-namespace hFour4
+namespace TangentPluckerForms
 abbrev PluckerIndex (N p a : ℕ) : Type := Fin N × (Fin a → Fin p → Fin N)
 section
 variable {N p a : ℕ} {J : Type} (e : ℕ) (G : J → Poly2 N ℂ) (q : PluckerIndex N p a → Poly2 N ℂ) (x : Fin N → ℂ) (w : Fin p × Fin N → ℂ)
@@ -81,8 +81,8 @@ theorem isFormula_pluckerSystem (hLocalData12 : CoefficientLaws) (pf : Polynomia
     ((k.2 _ _ _ (k.1 (fun _ _ => 0) (definable_zero2 K _)) (polyFamily_eval_index_of_mor K m h.q hu) (is_nat_comp K m hD)).2.2.1 :)
   have r : IsFormula Γ fun z => ∀ x, PluckerPointCondition (e z) (G z) (q z) x := is_formula_forall_vector K (sort_fin2 K h.N) fun _ _ m _ hx => (isFormula_pluckerPointCondition K M pf (h.pluckerData_comp K m) hx :)
   exact isFormula_and2 K s r
-end hFour4
-open hFour4 in
+end TangentPluckerForms
+open TangentPluckerForms in
 theorem adapted_kernel_definable : DefinabilityToolkit → CoefficientLaws → PolynomialClosureLaws → AdaptedKernelDefinable := fun f hLocalData12 pf Γ J _ _ t N G hN hG n a b e hn ha hb he => by
   have K := f.toGaloisBasis
   have hp : bigN Γ fun z => n z + 1 := isNat_add2 K hn (constants6 1)

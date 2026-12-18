@@ -65,7 +65,7 @@ theorem exists_finset_same_zero_locus {σ : Type} [Finite σ] (𝒢 : Set (MvPol
   exact ⟨F, a, fun x h _ hP => (Submodule.span_le (p := RingHom.ker (MvPolynomial.eval x))).2 (fun P hP => h ⟨P, hP⟩)
     (b.le (Submodule.subset_span hP))⟩
 
-theorem discriminant_estimates_le_bound (al : ThetaAlgebraicityFromTorsion) {g b : ℕ} (δ e : ℕ) (h : slotDegree 3 (g + 8) ≤ b) : ∃ X, 16 * g ^ 4 + b ≤ X ∧ 2 * (δ * b) ≤ X ∧
+theorem exists_slotDegree_shift_bound (al : ThetaAlgebraicityFromTorsion) {g b : ℕ} (δ e : ℕ) (h : slotDegree 3 (g + 8) ≤ b) : ∃ X, 16 * g ^ 4 + b ≤ X ∧ 2 * (δ * b) ≤ X ∧
     1 + 4 * b + (1 + 4 * b) ≤ X ∧ e ≤ X ∧ slotDegree (16 * g ^ 4 + 14 + 11) X = slotDegree (16 * g ^ 4 + 27) (δ + e + b) := by
   have h1 : 256 ≤ b := (show 256 = slotDegree 1 8 from rfl).trans_le (((al.2.2 1 3 8 (g + 8)).2.1 (by norm_num) (by omega)).trans h)
   have h2 : g + 8 ≤ b := (show g + 8 = slotDegree 0 (g + 8) from rfl).trans_le

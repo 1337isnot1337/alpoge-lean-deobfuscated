@@ -20,7 +20,7 @@ private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field 
           F := by
   obtain ⟨θ, f, Δ, co, hT⟩ := PeriodBounds.QuotientAndDeterminantSizeBounds.exists_integral_coordinate_data2 F d hd
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := PeriodBounds.QuotientAndDeterminantSizeBounds.one_le_log_discr_bound
-  have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.hLogHouseLe3
+  have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.generatorLogHouseBound
   have hΔ : ArithmeticCore.integerLogHeight Δ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d :
       ℝ) * onePlusLogAbsDiscriminant F := hT.deltaHeight
   have hMulNe : Δ * m ≠ 0 := mul_ne_zero hT.ne_zero hm
@@ -172,26 +172,26 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
           (Matrix.of fun b i => (0 : 𝓞 F) * y i + (w : 𝓞 F) * (if b = i then 1 else 0)) =
           Matrix.diagonal (fun _ => (w : 𝓞 F)) := by
         ext b i
-        by_cases hEq22 : b = i
-        · simp [hEq22]
-        · simp [hEq22]
+        by_cases hEq : b = i
+        · simp [hEq]
+        · simp [hEq]
       simp only
       rw [hdiag, Matrix.det_diagonal, Finset.prod_const]
       exact pow_ne_zero _ hw0
     · intro b i
       simp only
       refine ⟨?_, ?_, ?_⟩
-      · by_cases hEq22 : b = i
-        · rw [ite_eq_left hEq22, zero_mul, zero_add, mul_one, hLogHouseW]
+      · by_cases hEq : b = i
+        · rw [ite_eq_left hEq, zero_mul, zero_add, mul_one, hLogHouseW]
           linarith
-        · rw [ite_eq_right hEq22, zero_mul, zero_add, mul_zero, PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_zero]
+        · rw [ite_eq_right hEq, zero_mul, zero_add, mul_zero, PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_zero]
           linarith
       · rw [PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_zero]
         linarith
-      · by_cases hEq22 : b = i
-        · rw [ite_eq_left hEq22, NumberFieldReduction2.logHouse_one]
+      · by_cases hEq : b = i
+        · rw [ite_eq_left hEq, NumberFieldReduction2.logHouse_one]
           linarith
-        · rw [ite_eq_right hEq22, PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_zero]
+        · rw [ite_eq_right hEq, PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_zero]
           linarith
   have hB1 : 1 ≤ B := hBPos
   have hOneLeBReal : (1 : ℝ) ≤ B := by exact_mod_cast hB1
@@ -199,7 +199,7 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
   have hExpLtBAddOne : Real.exp (L - C1 * D) < B + 1 := Nat.lt_floor_add_one _
   have hLogBUpper : Real.log B ≤ L - C1 * D := (Real.log_le_iff_le_exp (by linarith)).mpr hBLeExp
   obtain ⟨θ, f, Δ, co, hT⟩ := PeriodBounds.QuotientAndDeterminantSizeBounds.exists_integral_coordinate_data2 F d hd
-  have hθ : logHouse θ ≤ K * D := hT.hLogHouseLe3
+  have hθ : logHouse θ ≤ K * D := hT.generatorLogHouseBound
   have hThetaHeightNonneg := PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 θ
   have hind := NumberFieldBounds.linearIndependent_powers_rat_of_int d θ hT.linearIndependent
   have hLogBSizeBound : Real.log B + (d + 1) * IntegralCoordinateTransfer.coordinateHeightFactor d * onePlusLogAbsDiscriminant F + 2 * d ≤
@@ -254,7 +254,7 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
   have hres : ∀ k : μ, ∃ t : 𝓞 F,
       ((w : ℤ) : 𝓞 F) ∣ P k - t ∧ logHouse t ≤ ArithmeticCore.integerLogHeight (w : ℤ) + heightCoeff * D :=
     fun k => exists_small_residue_representative d F hd (P k) (w : ℤ) (by exact_mod_cast (by omega : w ≠ 0))
-  choose T hTSpec3 hHeightLe22 using hres
+  choose T hTSpec3 hHeightLe using hres
   choose Q hQ using hTSpec3
   have hentry : ∀ k i,
       T k * y i + (w : 𝓞 F) * (U k i + Q k * y i) = PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap θ (v (e k)) i := by
@@ -328,7 +328,7 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
     exact he
   · intro k i
     have hLogHouseT : logHouse (T k) ≤ Real.log w + heightCoeff * D := by
-      have := hHeightLe22 k
+      have := hHeightLe k
       rwa [PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nat_cast_of_one_le hw1] at this
     have hLogHouseTY : logHouse (T k * y i) ≤ Real.log w + heightCoeff * D + Y := by
       linarith [NumberFieldReduction2.logHouse_mul_le (T k) (y i), hY i]
@@ -359,7 +359,7 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
           rw [h] <;> linarith
       linarith
 
-private theorem self_le_iterate_of_self_le2 {G : ℕ → ℕ} (hG : ∀ x, x ≤ G x) (j x : ℕ) : x ≤ G^[j] x := by
+private theorem self_le_iterate_of_self_le {G : ℕ → ℕ} (hG : ∀ x, x ≤ G x) (j x : ℕ) : x ≤ G^[j] x := by
   induction j with
   | zero => rfl
   | succ j ih =>
@@ -388,7 +388,7 @@ private theorem quartic_le_next_growth {a : ℕ} {G G' : ℕ → ℕ} (h : Forwa
     exact h1.trans (hScaledFourthLeG x)
   have h3 : G n ≤ G^[9] n := by
     rw [show 9 = 8 + 1 from rfl, Function.iterate_add_apply]
-    exact self_le_iterate_of_self_le2 hLeG 8 _
+    exact self_le_iterate_of_self_le hLeG 8 _
   have h4 : 81 * (n + 1) ^ 4 ≤ (n + 2) ^ 4 * 2 ^ 96 := by
     have : (n + 1) ^ 4 ≤ (n + 2) ^ 4 := Nat.pow_le_pow_left (by omega) _
     calc 81 * (n + 1) ^ 4 ≤ 2 ^ 96 * (n + 2) ^ 4 := Nat.mul_le_mul (by norm_num) this

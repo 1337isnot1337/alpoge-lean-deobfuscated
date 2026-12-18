@@ -20,7 +20,7 @@ open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
 open SecondAuxIndex (AdmissibleRing IsUniformizer2)
 open LatticeModel (TorsionApproximation Lift hCofWeight)
-open hCoordBounds (pIdeal tailComplementSum PeriodData frobeniusFixedGroup diagScale)
+open FrobeniusChartsAndTransfer (pIdeal tailComplementSum PeriodData frobeniusFixedGroup diagScale)
 variable {n l p N : ℕ} {H : WeightedLieData n l} {R O W : Type} [CommRing R] [CommRing O] [CommRing W] {μ : Fin l → ℤ} {σ : W →+* W}
 theorem exists_explicit_prime_threshold (fiberWitnesses : LatticeModel.boundedFiberWitnesses) (s : LatticeModel.TaggedSlotIndex) (c₁ : ℕ) : PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition s).conj2 (PureShimuraBounds2.Y.Condition c₁)) (PureShimuraBounds2.Y.affineLineGrading 2) PureShimuraBounds2.Y.Condition fun c => 0 < c ∧ ∀ p (e : LatticeModel.Loc p), e.toTaggedSlotIndex = s → c < p → c₁ < p ∧ p.Prime ∧ TorsionApproximation p e.W ∧
     (pIdeal p e.W).IsMaximal ∧ Lift p e.frobeniusOnValuationRing ∧ (∀ i, |e.H.wt i ⬝ᵥ e.μ| ≤ 1) ∧ Core p e.H e.μ e.frobeniusOnValuationRing ∧ ∃ c₀, HasFiniteCosetRepresentatives e.H c₀ ∧
@@ -47,7 +47,7 @@ theorem exists_explicit_prime_threshold (fiberWitnesses : LatticeModel.boundedFi
   let ι : (e.W.comap c).toSubring →+* e.W := (c.comp (Subring.subtype _)).codRestrict e.W fun a => a.2
   have : IsLocalRing (e.W.comap c).toSubring := inferInstanceAs (IsLocalRing (e.W.comap c))
   have hComapSubring := q (e.W.comap c).toSubring fun u => nu2 M (map_natCast ι p ▸ u.map ι)
-  refine ⟨by omega, hp, P, M, L, hμ, normalize_with_positions (ϖ := ϖ) rfl ⟨natCast_mem _ p, fun r => ?_, fun x => ?_⟩ ι
+  refine ⟨by omega, hp, P, M, L, hμ, core_of_finite_coset_representatives (ϖ := ϖ) rfl ⟨natCast_mem _ p, fun r => ?_, fun x => ?_⟩ ι
     (fun x => Subtype.ext (map_ratCast e.σ x.1)) hComapSubring.2.1 hComapSubring.2.2 hB hμ hp, b, hB, q⟩
   · rw [← U.pow r, ← e1, ← map_zpow]; rfl
   · obtain ⟨r, ε, h1, h2⟩ := U.fac (Units.map c x)

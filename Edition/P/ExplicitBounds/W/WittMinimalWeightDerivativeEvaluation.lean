@@ -1,7 +1,9 @@
 /- Reading edition
-Combines two-coordinate Witt translations with minimal weight coefficient extraction to
-express evaluated derivative coefficients through derivatives of the corresponding
-two-coordinate polynomial.
+Combines two-coordinate Witt translations with minimal outside-pair weight coefficient
+extraction. The extracted coefficient carries a power of the scale factor times the
+two-coordinate polynomial coefficient, whose derivative gives the evaluated derivative
+coefficients. slotWeight2 measures weight outside the chosen pair only, not total slot
+weight. hNonzero usually states that the two pair indices differ, not nonvanishing.
 -/
 
 import P.ExplicitBounds.W.WittMinorsAndBinaryExtraction
@@ -168,7 +170,7 @@ private theorem exists_pair_poly_of_inside_monomial {S : Type} [CommRing S] [Alg
 private theorem coeff_eval_of_min_outside_weight {S : Type} [CommRing S] [Algebra K S] (hNonzero : j₁ ≠ j₂)
     (P : CoordPolynomial K fun _ : Fin N => m + 1) (b : WittMultiIndex fun _ : Fin N => m + 1)
     (hb : ∀ v ∈ b.support, v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂)
-    (hBelowFind : ∀ a ∈ P.support, slotWeight2 m j₁ j₂ p b ≤ slotWeight2 m j₁ j₂ p a)
+    (hMinOutsideWeight : ∀ a ∈ P.support, slotWeight2 m j₁ j₂ p b ≤ slotWeight2 m j₁ j₂ p a)
     (u : Fin 2 → WittVector p S) (t : S) (z : CoordinateFamily p (Fin N) (MvPolynomial (CoordIndex fun _ : Fin N => m +
         1) S))
     (h1 : WittVector.map constantCoeff (z j₁) = u 0) (h2 : WittVector.map constantCoeff (z j₂) = u
@@ -204,7 +206,7 @@ private theorem coeff_eval_of_min_outside_weight {S : Type} [CommRing S] [Algebr
   have hw : slotWeight2 m j₁ j₂ p b ≤ slotWeight2 m j₁ j₂ p (α.filter fun v => v.1.1 ≠ j₁ ∧ v.1.1
       ≠ j₂) := by
     rw [outside_weight_filter_eq]
-    exact hBelowFind α hα
+    exact hMinOutsideWeight α hα
   rw [hsplit, map_mul, map_mul, eval_scaled_outside_monomial t z hz _ hout, split_outside_monomial _
       hout, hQAux,
     coeff_monomial_mul', coeff_monomial_mul', coeff_C]
@@ -360,12 +362,12 @@ private theorem translate_family_outside_coeff {S : Type} [CommRing S] [Algebra 
 end Extract
 
 theorem min_weight_coeff_eval_pair_derivative : BinaryCoefficientDerivativeIdentity := by
-  intro p _ K _ S _ _ N m j₁ j₂ hNonzero P b hb hBelowFind u t z hZFirst hz2 hz I
+  intro p _ K _ S _ _ N m j₁ j₂ hNonzero P b hb hMinOutsideWeight u t z hZFirst hz2 hz I
   have hZSecondConstant : WittVector.map constantCoeff (z j₂) = u 1 := by
     rw [hz2]
     ext k
     simp [WittVector.map_coeff]
-  have hE := coeff_eval_of_min_outside_weight (S := CoordPolynomial S fun _ : Fin N => m + 1) hNonzero P b hb hBelowFind
+  have hE := coeff_eval_of_min_outside_weight (S := CoordPolynomial S fun _ : Fin N => m + 1) hNonzero P b hb hMinOutsideWeight
     (translateWittPair p S m j₁ j₂ u) (C t) (translateWittFamilyAtPair p K S m j₁ j₂ z)
     (by rw [constant_coeff_translate_family, hZFirst]; simp [translateWittPair])
     (by rw [constant_coeff_translate_family, hZSecondConstant]; simp [translateWittPair])

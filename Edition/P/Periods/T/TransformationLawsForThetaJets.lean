@@ -75,27 +75,27 @@ theorem hasDerivAt_theta_jet_along_line (h : CellAssignment Ω) (c a : V ν) (j 
 
 theorem ShiftCompatibleCorrespondence.IsThetaTransformation.first_theta_jet_transform (h : T.IsThetaTransformation Ω W κ) (hPos22 : CellAssignment Ω) (hW : CellAssignment W)
     (hA : ∀ a, remaining_condition W (T.map a) = A *ᵥ remaining_condition Ω a) (c : V ν) (j : ν) : jets Ω c (some j) =
-      κ * ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c)) * ∑ i, jets W (T.map c + torsion_of_smooth_case 2 T.cellsFromWires) (some i) * A i j := by
+      κ * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map c)) * ∑ i, jets W (T.map c + scaledShiftPoint 2 T.cellsFromWires) (some i) * A i j := by
   obtain ⟨P, hP⟩ := hPos22.exists_differential_equiv_rat
   obtain ⟨a, ha⟩ := P.surjective (Pi.single j 1)
   have h1 := hasDerivAt_translate_theta_char hPos22 c a
   simp only [h.translate_theta_transform2 c, map_smul] at h1
-  have h2 := h1.unique ((hasDerivAt_translate_theta_char hW (T.map c + torsion_of_smooth_case 2 T.cellsFromWires) (T.map a)).const_mul _)
+  have h2 := h1.unique ((hasDerivAt_translate_theta_char hW (T.map c + scaledShiftPoint 2 T.cellsFromWires) (T.map a)).const_mul _)
   rw [hA, ← hP, ha, dotProduct_single_one, mul_left_comm, mul_right_inj' two_pi_I_ne_zero] at h2
   simp [h2, dotProduct]
 
 theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_second_derivative_transformation (h : T.IsThetaTransformation Ω W κ) (hPos22 : CellAssignment Ω) (hW : CellAssignment W)
-    (hA : ∀ a, remaining_condition W (T.map a) = A *ᵥ remaining_condition Ω a) (j k : ν) : ∃ δ, ∀ c d, d = T.map c + torsion_of_smooth_case 2 T.cellsFromWires →
-      ∑' l, characteristicShift c l j * characteristicShift c l k * term Ω c l = κ * ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c)) *
+    (hA : ∀ a, remaining_condition W (T.map a) = A *ᵥ remaining_condition Ω a) (j k : ν) : ∃ δ, ∀ c d, d = T.map c + scaledShiftPoint 2 T.cellsFromWires →
+      ∑' l, characteristicShift c l j * characteristicShift c l k * term Ω c l = κ * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map c)) *
         (thetaChar W d * δ + ∑' l, (characteristicShift d l ᵥ* A) j * (characteristicShift d l ᵥ* A) k * term W d l) := by
   obtain ⟨P, hP⟩ := hPos22.exists_differential_equiv_rat
   obtain ⟨a, ha⟩ := P.surjective (Pi.single k 1)
   refine ⟨(∑ i, (T.map a).1 i * A i j - a.1 j) / (2 * Real.pi * I), fun c d hd => ?_⟩
   have h1 := (HasDerivAt.fun_sum (u := Finset.univ) fun i _ =>
-    (hasDerivAt_theta_jet_along_line hW d (T.map a) i).mul_const (A i j)).const_mul (κ * ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c)))
+    (hasDerivAt_theta_jet_along_line hW d (T.map a) i).mul_const (A i j)).const_mul (κ * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map c)))
   have h2 := (hasDerivAt_theta_jet_along_line hPos22 c a j).unique (h1.congr_of_eventuallyEq (.of_forall fun t => by
-    simp only [h.first_theta_jet_transform hPos22 hW hA, hd, map_add, map_smul, ← T.sym_map c, hBetaLe5.sym_add_left, hBetaLe5.sym_add_right,
-      ofReal_add, hBetaLe5.ex_add, add_assoc, mul_assoc, ← Finset.mul_sum]
+    simp only [h.first_theta_jet_transform hPos22 hW hA, hd, map_add, map_smul, ← T.sym_map c, PiIExponential.sym_add_left, PiIExponential.sym_add_right,
+      ofReal_add, PiIExponential.ex_add, add_assoc, mul_assoc, ← Finset.mul_sum]
     ring))
   have h3 (i) : Summable fun l => (characteristicShift d l ᵥ* A) k * (characteristicShift d l i * term W d l) * A i j := by
     simp only [vecMul, dotProduct, Finset.sum_mul]
@@ -124,7 +124,7 @@ variable {g : ℕ} {Ω W : Matrix (Fin g) (Fin g) ℂ} {T : ShiftCompatibleCorre
 
 theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_quadraticThetaJet_transformation (h : T.IsThetaTransformation Ω W κ) (hPos22 : CellAssignment Ω) (hW : CellAssignment W) :
     ∃ B : Matrix (Option (SymmetricIndex g)) (Option (SymmetricIndex g)) ℂ, B.det ^ 4 = κ ^ (8 * (g + 1)) ∧ ∀ c,
-      quadraticThetaJet Ω c = (κ * ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c))) • quadraticThetaJet W (T.map c + torsion_of_smooth_case 2 T.cellsFromWires) ᵥ* B := by
+      quadraticThetaJet Ω c = (κ * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map c))) • quadraticThetaJet W (T.map c + scaledShiftPoint 2 T.cellsFromWires) ᵥ* B := by
   obtain ⟨A, hA, hper⟩ := h.2.1
   obtain ⟨B, hB, hq⟩ := exists_quadratic_monomial_transform A
   choose δ hδ using h.exists_second_derivative_transformation hPos22 hW hper

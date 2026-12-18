@@ -18,7 +18,7 @@ namespace EffectiveModularRelations.G
 
 open ModularUnlikelyIntersections ModularFiniteness EffectiveZilberPink MvPolynomial
 open ModularFiniteness.Z (hasModularRankAtMost GradedPairingData baseChangeGenerators)
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 theorem countable_and_one_le_of_fg {D : ℕ} {K : IntermediateField ℚ ℂ} (h : FinitelyGeneratedOfDegree2 D K) : Countable K ∧ 1 ≤ D := by
   obtain ⟨r, t, K₀, -, hf, hD, rfl⟩ := h
@@ -50,7 +50,7 @@ theorem equivariant_lift_of_injective_comp {m X Y : ℕ} {e : Fin m → Fin n} (
   obtain ⟨i, k, N, hN, h1, h2⟩ := h
   exact ⟨e i, e k, N, hN.trans hX, h1, fun h' => h2 (he h')⟩
 
-theorem trdeg_le_of_local_expansion {K : IntermediateField ℚ ℂ} {y : Fin n → ℂ} (h : HasLocalProductExpansion K δ v y) : total_degree_aeval_le_sq K y ≤ v := by
+theorem trdeg_le_of_local_expansion {K : IntermediateField ℚ ℂ} {y : Fin n → ℂ} (h : HasLocalProductExpansion K δ v y) : rangeTrDeg K y ≤ v := by
   by_contra hc
   obtain ⟨I, hI, hi, -⟩ := R.x_transcendence_basis_of_generators (k := K) y
   obtain ⟨S, hS, hc⟩ := Finset.exists_subset_card_eq (s := I) (n := v + 1) (by omega)
@@ -139,7 +139,7 @@ namespace EffectiveModularRelations
 
 open ModularUnlikelyIntersections ModularFiniteness EffectiveZilberPink MvPolynomial G ModularFiniteness.Z.ExplicitBoundsAndTwoVarietyInputs
 open ModularFiniteness.Z (hasModularRankAtMost GradedPairingData baseChangeGenerators)
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 theorem core_false_of_core_true : Core True → Core False := by
   intro h A B ν n δ D r v K x hy hK hδ _ hs hr hlt
@@ -163,9 +163,9 @@ theorem modular_relation_of_core_false : Core False → ModularRelationFromDefec
   have he : Function.Injective e := Subtype.val_injective.comp T'.equivFin.symm.injective
   have hm : T'.card ≤ n := by simpa using T'.card_le_univ
   have hMinRank : HasModularRankAtMost (complexZeroLocus q) (sInf {r | HasModularRankAtMost (complexZeroLocus q) r}) := Nat.sInf_mem (s := {r | HasModularRankAtMost (complexZeroLocus q) r}) ⟨n, hasModularRank_card _⟩
-  have htd : quotientTranscendenceDegree q ≤ total_degree_aeval_le_sq K (restrictToFinset T' x) := by
+  have htd : quotientTranscendenceDegree q ≤ rangeTrDeg K (restrictToFinset T' x) := by
     have := hr.trans (trdeg_range_le_slots ModularFiniteness.S.AlgebraicMatroidTrdeg.trdeg_union_algebraic_holds ModularFiniteness.Z.ComplexAutomorphisms2.kernel_level_algebraic_holds hT.1 hxp K)
-    rw [← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast] at this
+    rw [← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast] at this
     exact_mod_cast this
   have hst : HasLocalProductExpansion K δ (quotientTranscendenceDegree p) (restrictToFinset T' x) := fun S hS => by
     obtain ⟨G, hGSpec, g1, g2, hComp10, hComp11⟩ := hd (S.image e) (by rw [Finset.card_image_of_injective _ he, hS])
@@ -187,7 +187,7 @@ theorem core_true_of_inputs : OperatorAnticommutators → ModularDataFromAccumul
   intro δ D r v K x hy hK hδ ha hs hr hlt
   classical
   have ha := ha trivial
-  have h0 : total_degree_aeval_le_sq K x ≤ 0 := ModularZilberPink.ValuationLowerBound2.trdeg_le_card_of_mem_closure x (Empty.elim) fun i => ModularZilberPink.ValuationLowerBound2.mem_relAlgClosure_iff2.2 ((ha i).tower_top _)
+  have h0 : rangeTrDeg K x ≤ 0 := ModularZilberPink.ValuationLowerBound2.trdeg_le_card_of_mem_closure x (Empty.elim) fun i => ModularZilberPink.ValuationLowerBound2.mem_relAlgClosure_iff2.2 ((ha i).tower_top _)
   have e1 : ex n ≤ ex n ^ (n + 1) := Nat.le_self_pow (by omega) _
   have e2 : δ ≤ δ ^ ex n := Nat.le_self_pow (by have := one_le_ex4 n; omega) _
   have hPowLe : δ ^ ex n ≤ δ ^ ex n ^ (n + 1) := Nat.pow_le_pow_right (by omega) e1
@@ -206,7 +206,7 @@ theorem core_true_of_inputs : OperatorAnticommutators → ModularDataFromAccumul
     have := hMinRank G (d1 G h)
     rw [hj, ← comp_aeval_apply] at this
     exact (map_eq_zero σ).1 this
-  have hRankLe : total_degree_aeval_le_sq K ξ ≤ v := trdeg_le_of_local_expansion (δ := δ) fun S hS => ⟨genPoly S, g1 S hS, g2 S hS, hComp10 S hS,
+  have hRankLe : rangeTrDeg K ξ ≤ v := trdeg_le_of_local_expansion (δ := δ) fun S hS => ⟨genPoly S, g1 S hS, g2 S hS, hComp10 S hS,
     d2 _ (g2 S hS) (hG _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨Finset.mem_univ _, hS⟩)))⟩
   by_cases hc' : ∃ i, i ∉ J ∧ ∃ b, i ≠ b ∧ ∃ N, IsModularRelated N (ξ i) (ξ b)
   · obtain ⟨i, hi, b, hNonzero, N, hN⟩ := hc'
@@ -220,7 +220,7 @@ theorem core_true_of_inputs : OperatorAnticommutators → ModularDataFromAccumul
   let e : Fin J.card → Fin n := fun s => J.equivFin.symm s
   have he : Function.Injective e := Subtype.val_injective.comp J.equivFin.symm.injective
   have hMemJ : ∀ s, e s ∈ J := fun s => (J.equivFin.symm s).2
-  refine equivariant_lift_of_injective_comp he (ih J.card hCardLt (δ ^ ex n) D ((J \ fiberTranslationCentralizer).image a).card (total_degree_aeval_le_sq K fun i : J => ξ i) K (x ∘ e)
+  refine equivariant_lift_of_injective_comp he (ih J.card hCardLt (δ ^ ex n) D ((J \ fiberTranslationCentralizer).image a).card (rangeTrDeg K fun i : J => ξ i) K (x ∘ e)
     (stage_hypotheses_of_le hy hCardLt.le) hK (hδ.trans e2) (fun _ i => ha _) (fun S hS => ?_) ?_ (by omega)) (stage_pow_bound_mono hy ?_)
   · rcases d3 (S.image e) with hi | ⟨G, u1, hSecondProp4, hThirdProp, u4⟩
     · have := ModularZilberPink.ValuationLowerBound2.card_le_trdeg_of_indep (fun i : J => ξ i) (fun s : S.image e => ⟨s, by

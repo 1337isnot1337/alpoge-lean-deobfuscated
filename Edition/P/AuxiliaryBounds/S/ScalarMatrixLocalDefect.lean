@@ -75,7 +75,7 @@ theorem map_scalar_smul_one_eq (c : L) (hc : c ≠ 0) (S : DimensionMeasure.W.M.
     exact ⟨c⁻¹ • x, S.1.smul_mem _ hx, by rw [smul_smul, mul_inv_cancel₀ hc, one_smul]⟩
 
 theorem commutant_scalar_eq (hb : ∀ j, b j = (ω j : L)) (a : 𝓞 L) (ha : a ≠ 0) (S : DimensionMeasure.W.M.Sub κ) :
-    ArithmeticModel.commutant_bound_of_pow_sub (reg2 ω (a • (1 : Matrix κ κ (𝓞 L)))) (DimensionMeasure.e κ S) = DimensionMeasure.e κ S := by
+    ArithmeticModel.mapIntMatrix (reg2 ω (a • (1 : Matrix κ κ (𝓞 L)))) (DimensionMeasure.e κ S) = DimensionMeasure.e κ S := by
   have hc : intMatrixCast ℚ (reg2 ω (a • (1 : Matrix κ κ (𝓞 L)))) = reg2 b (toF (a • (1 : Matrix κ κ (𝓞 L)))) :=
     (reg_toF_eq_map_intCast ω b hb _).symm
   have ha' : algebraMap (𝓞 L) L a ≠ 0 := by simpa using ha
@@ -83,7 +83,7 @@ theorem commutant_scalar_eq (hb : ∀ j, b j = (ω j : L)) (a : 𝓞 L) (ha : a 
   rw [hc, ← DimensionMeasure.e_map, ScalarDefect.to_f_smul_one, DimensionMeasure.map_scalar_smul_one_eq _ ha']
 
 theorem kernel_scalar_eq_bot (a : 𝓞 L) (ha : a ≠ 0) (S : DimensionMeasure.W.M.Sub κ) :
-    ArithmeticModel.nsmul_eq_zero_of_mem_kernel (reg2 ω (a • (1 : Matrix κ κ (𝓞 L)))) (DimensionMeasure.e κ S) = ⊥ := by
+    ArithmeticModel.infKer (reg2 ω (a • (1 : Matrix κ κ (𝓞 L)))) (DimensionMeasure.e κ S) = ⊥ := by
   have hu : IsUnit (intMatrixCast ℚ (reg2 ω (a • (1 : Matrix κ κ (𝓞 L))))).det :=
     isUnit_iff_ne_zero.mpr (ScalarDefect.det_regScalarMatrix_ne_zero ω a ha)
   show DimensionMeasure.e κ S ⊓ SubmoduleModel.Sub.comap2 _ ⊥ = ⊥
@@ -114,7 +114,7 @@ theorem scalarDefect_intCast (ℓ : Nat.Primes) (q : ℤ) (hq : q ≠ 0) (S : Di
         simp [reg2, ← zsmul_eq_mul]
       · simp [reg2, ← zsmul_eq_mul, Finsupp.single_apply, Ne.symm hdc, hdc]
     · simp [reg2, Matrix.one_apply, hki]
-  have h1 : ArithmeticModel.commutant_bound_of_pow_sub (1 : Matrix (κ × D) (κ × D) ℤ) (DimensionMeasure.e κ S) = DimensionMeasure.e κ S := by
+  have h1 : ArithmeticModel.mapIntMatrix (1 : Matrix (κ × D) (κ × D) ℤ) (DimensionMeasure.e κ S) = DimensionMeasure.e κ S := by
     show SubmoduleModel.Sub.map (intMatrixCast ℚ 1) _ = _
     rw [intMatrixCast, Matrix.map_one _ Int.cast_zero Int.cast_one, SubmoduleModel.Sub.map_one2]
   unfold scalarDefect

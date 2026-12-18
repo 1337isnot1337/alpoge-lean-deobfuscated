@@ -49,7 +49,7 @@ theorem isPrimrecNat_finset_sum [∀ a, Fintype (ι a)] (T : IsPrimrecBoundedInd
   rw [← Finset.sum_filter, f, Finset.sum_image fun _ _ _ _ h => inj h]
   exact Finset.sum_congr rfl fun i _ => e ⟨a, i⟩
 
-theorem discriminant_estimates_le_bound : Complexes.FirstOrder3.PrimrecClosureProperties := by
+theorem primrec_closure_properties : Complexes.FirstOrder3.PrimrecClosureProperties := by
   refine ⟨fun Γ u v h h' => ⟨isPrimrecNat_comp_two h h', isPrimrecNat_comp_two h h' (· ^ ·) (Primrec₂.unpaired'.1 Nat.Primrec.pow), ?_, primrecPred_of_rel h h'⟩, fun _ _ => isPrimrecNat_natAbs,
     fun Γ p q ⟨r, hr, e⟩ => ⟨⟨_, hr.not, fun a => not_congr (e a)⟩, fun ⟨r', hr', e'⟩ => ⟨_, hr.and hr', fun a => and_congr (e a) (e' a)⟩, ?_⟩,
     fun _ => ⟨id, Primrec.id, fun _ => rfl⟩, fun _ _ _ _ T => ⟨isPrimrecNat_finset_sum T, primrec_predicate_forall_index T⟩⟩

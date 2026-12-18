@@ -1,6 +1,9 @@
 /- Reading edition
-Identifies weighted coordinate bounds with Witt degree bounds for a rescaled filtration
-and establishes closure under arithmetic operations and bounded substitution.
+Identifies weighted coordinate bounds with Witt degree bounds for a rescaled filtration.
+It proves monotonicity, closure under multiplication, powers and bounded substitution,
+the generator and integer constant bounds, and assembles the weighted span laws,
+including addition and negation through the degree bound. The section name
+`additionLawsExistIff` states no equivalence: the section contains the whole argument.
 -/
 
 module

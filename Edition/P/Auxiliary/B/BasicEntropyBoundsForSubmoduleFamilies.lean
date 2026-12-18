@@ -27,7 +27,7 @@ def hasBasicBound (S : A.M.Sub ι) (B : ℝ) : Prop :=
 namespace hasBasicBound
 variable {S : A.M.Sub ι} {T : A.M.Sub κ} {B B' : ℝ}
 
-theorem exists_power_series_correction {U : A.M.Sub Unit} (hU : U ∈ A.basicSubs) :
+theorem of_mem_basicSubs {U : A.M.Sub Unit} (hU : U ∈ A.basicSubs) :
     A.hasBasicBound U (A.weightedEntropyBound (fun _ : Unit => U) 0) :=
   ⟨Unit, inferInstance, fun _ => U, 0, fun _ => hU, fun _ _ => by
     rw [sub_self, PointFamily.constPow_unit_eq]
@@ -74,7 +74,7 @@ theorem replicate2 (h : A.hasBasicBound S B) (n : ℕ) : A.hasBasicBound (replic
     exact (h.blockSum2 ih).perm_matrix _
 
 theorem commutant_bound_of_pow_sub (h : A.hasBasicBound S B) {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) :
-    ∃ B', A.hasBasicBound (commutant_bound_of_pow_sub g S) B' := by
+    ∃ B', A.hasBasicBound (mapIntMatrix g S) B' := by
   obtain ⟨ν, _, U, a₀, hU, hL⟩ := h
   obtain ⟨r, hr⟩ := Finite.exists_le fun p : κ × ι => Real.log |(g p.1 p.2 : ℝ)|
   refine ⟨A.weightedEntropyBound (Sum.elim U fun _ : κ => ⊥) (Sum.elim (fun j => a₀ j + r) 0) -
@@ -117,12 +117,12 @@ theorem mapDefect_ne_top {Q : A.M.Sub (ι ⊕ κ)} (h : A.hasBasicBound Q B) : A
 end hasBasicBound
 
 theorem exists_bound_of_generated {S : A.M.Sub ι} (h : A.Generated S) : ∃ B, A.hasBasicBound S B :=
-  generated_induction (P := fun _ _ S => ∃ B, A.hasBasicBound S B) (fun _ hU => ⟨_, hasBasicBound.exists_power_series_correction hU⟩)
+  generated_induction (P := fun _ _ S => ∃ B, A.hasBasicBound S B) (fun _ hU => ⟨_, hasBasicBound.of_mem_basicSubs hU⟩)
     (fun _ _ _ _ ⟨_, h⟩ ⟨_, h'⟩ => ⟨_, h.blockSum2 h'⟩) (fun e _ _ ⟨B, h⟩ => ⟨B, h.perm_matrix e⟩)
     (fun _ _ _ hg ⟨_, h⟩ => h.commutant_bound_of_pow_sub hg) (fun _ _ ⟨B, h⟩ => ⟨⟨B, h.flat⟩, ⟨B, h.sharp_inequalities_and_all_degrees⟩⟩) h
 
 theorem mapDefect_le_graph [DecidableEq ι] (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    A.globalMapDefect t S ≤ A.globalMapDefect (projLeft κ ι) (commutant_bound_of_pow_sub (Matrix.fromRows t (1 : Matrix ι ι ℤ)) S) := by
+    A.globalMapDefect t S ≤ A.globalMapDefect (projLeft κ ι) (mapIntMatrix (Matrix.fromRows t (1 : Matrix ι ι ℤ)) S) := by
   have hs : Matrix.fromCols (0 : Matrix ι κ ℤ) (1 : Matrix ι ι ℤ) *
       Matrix.fromRows t (1 : Matrix ι ι ℤ) = 1 := by
     simp [Matrix.fromCols_mul_fromRows]

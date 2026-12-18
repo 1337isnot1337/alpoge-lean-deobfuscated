@@ -66,10 +66,10 @@ def HasNoExtraEndomorphisms {K : Type} [Field K] [CharZero K] (W : WeierstrassCu
         ∀ β : ℂ, (∀ z ∈ L.lattice, β * z ∈ L.lattice) → ∃ n : ℤ, β = n
 
 def boundConstant (A : ℝ) (B d : ℕ) : ℝ :=
-  6 * CyclicIsogenyBounds.isogenyHeightConstant ^ 2 * (2 * CyclicIsogenyBounds.isogenyHeightExponent * (CyclicIsogenyBounds.stripRegion A B (6 * d) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ (2 * CyclicIsogenyBounds.isogenyHeightExponent)
+  6 * CyclicIsogenyBounds.isogenyHeightConstant ^ 2 * (2 * CyclicIsogenyBounds.isogenyHeightExponent * (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * d) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ (2 * CyclicIsogenyBounds.isogenyHeightExponent)
 
 def hTwoLeX2 (A : ℝ) (B d : ℕ) (C : ℝ) : ℝ :=
-  (8 * (72 * (d : ℝ)) * (CyclicIsogenyBounds.stripRegion A B (72 * d) : ℝ) ^ CyclicIsogenyBounds.k1_2 + C) ^ 4
+  (8 * (72 * (d : ℝ)) * (CyclicIsogenyBounds.isogenyBoundFactor A B (72 * d) : ℝ) ^ CyclicIsogenyBounds.k1_2 + C) ^ 4
 
 def IsogenyCoefficientsConjugate : Prop :=
   ∀ (σ : ℂ →+* ℂ) (l : ℂ) (L BoxOutputIndex : PeriodPair),
@@ -131,7 +131,7 @@ def UniformStableSubgroupBound : Prop :=
     ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ),
       HasNoExtraEndomorphisms W → CyclicIsogenyBounds.HasStableCyclicSubgroup W N →
         (N : ℝ) ≤ 6 * CyclicIsogenyBounds.isogenyHeightConstant ^ 2 *
-          (2 * CyclicIsogenyBounds.isogenyHeightExponent * (CyclicIsogenyBounds.stripRegion A B (Module.finrank ℚ K) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ (2 * CyclicIsogenyBounds.isogenyHeightExponent)
+          (2 * CyclicIsogenyBounds.isogenyHeightExponent * (CyclicIsogenyBounds.isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ (2 * CyclicIsogenyBounds.isogenyHeightExponent)
 
 def NumberFieldIsogenyDegreeBound : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A → CyclicIsogenyBounds.UniformHeightInequality A B →
@@ -162,7 +162,7 @@ def CMDiscriminantBound : Prop :=
       (∃ r ∈ hFirstFamily, r ^ 2 = ((b ^ 2 - 4 * c : ℤ) : ℂ)) →
         ((|b ^ 2 - 4 * c| : ℤ) : ℝ) ≤
           (8 * (6 * (Module.finrank ℚ hFirstFamily : ℝ)) *
-            (CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 + C) ^ 4
+            (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 + C) ^ 4
 
 def hTwoLeShift : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ (A : ℝ) (B : ℕ), 1 ≤ A → CyclicIsogenyBounds.UniformHeightInequality A B →

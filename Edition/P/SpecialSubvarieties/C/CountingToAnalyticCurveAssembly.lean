@@ -11,6 +11,6 @@ set_option autoImplicit false
 namespace ZilberPink3.J
 open Siegel2 BundledAxiomProjections
 
-theorem left_independent_input_proof : CountingToAnalyticCurve := C.main_of_growth_bound towerGrowthStatement_holds
+theorem countingToAnalyticCurve_holds : CountingToAnalyticCurve := C.main_of_growth_bound towerGrowthStatement_holds
 
 end ZilberPink3.J

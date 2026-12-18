@@ -78,7 +78,7 @@ theorem norm_galois_sum_le_other_scale (w : Setup2 L) {sc sc' : InfiniteDepthSca
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 theorem conditional_entropy_error_le_inv_pow {T x : ℝ} (hT : 100 ≤ T) (hx0 : 0 ≤ x) (hx : x ≤ (T ^ 40)⁻¹) :
-    ZeroEstimates.conditionalEntropy_le_error_bound x (T ^ 20) ≤ 2 * (T ^ 10)⁻¹ := by
+    ZeroEstimates.entropyScale x (T ^ 20) ≤ 2 * (T ^ 10)⁻¹ := by
   have hTPos : 0 < T := by linarith
   have hInvPowEq : (T ^ 40)⁻¹ = ((T ^ 20)⁻¹) ^ 2 := by rw [inv_pow, ← pow_mul]
   have hx2 : x ≤ 1 / 2 := by
@@ -95,7 +95,7 @@ theorem conditional_entropy_error_le_inv_pow {T x : ℝ} (hT : 100 ≤ T) (hx0 :
   have hxPowLeInv : x * T ^ 20 ≤ (T ^ 20)⁻¹ := by
     calc x * T ^ 20 ≤ (T ^ 40)⁻¹ * T ^ 20 := mul_le_mul_of_nonneg_right hx (by positivity)
       _ = (T ^ 20)⁻¹ := by field_simp
-  unfold ZeroEstimates.conditionalEntropy_le_error_bound
+  unfold ZeroEstimates.entropyScale
   have key : Real.binEntropy x + x * T ^ 20 ≤ (2 * (T ^ 10)⁻¹) ^ 2 := by
     have : (2 * (T ^ 10)⁻¹) ^ 2 = 4 * (T ^ 20)⁻¹ := by
       rw [mul_pow, inv_pow, ← pow_mul] <;> norm_num

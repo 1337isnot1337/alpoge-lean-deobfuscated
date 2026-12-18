@@ -1,7 +1,7 @@
 /- Reading edition
-Equips the space of compatible families of subobjects indexed by points with a complete
-lattice structure and modular strictly monotone valuation, and embeds constant families as
-a bounded lattice homomorphism.
+Equips ApproximableFamily Λ M with CompleteLattice and CompleteValuedLattice via
+sizeAtInfinity. Proves pointwise distance, gen lattice and approximation laws,
+and builds BoundedLatticeHom constHom from M.Sub Unit to constant families.
 -/
 
 module
@@ -21,30 +21,30 @@ namespace LocalModels
 variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
 namespace ApproximableFamily
-theorem exists_isLUB3 (S : Set (ApproximableFamily Λ M)) : ∃ b, IsLUB S b := FamilyApproximation.exists_lub_directed S
+theorem exists_isLUB3 (S : Set (ApproximableFamily Λ M)) : ∃ b, IsLUB S b := FamilyApproximation.exists_isLUB S
 instance : SupSet (ApproximableFamily Λ M) := ⟨fun S => (exists_isLUB3 S).choose⟩
 instance : CompleteLattice (ApproximableFamily Λ M) := completeLatticeOfSup _ fun S => (exists_isLUB3 S).choose_spec
-theorem val_sup_add_val_inf (x y : ApproximableFamily Λ M) : growthRate (x ⊔ y) + growthRate (x ⊓ y) = growthRate x + growthRate y :=
+theorem val_sup_add_val_inf (x y : ApproximableFamily Λ M) : sizeAtInfinity (x ⊔ y) + sizeAtInfinity (x ⊓ y) = sizeAtInfinity x + sizeAtInfinity y :=
   FamilyApproximation.val_sup_add_val_inf isLUB_pair isGLB_pair
 set_option linter.unusedSectionVars false in
-theorem val_strictMono2 : StrictMono (growthRate : ApproximableFamily Λ M → ℝ) := FamilyApproximation.val_strictMono2
+theorem val_strictMono2 : StrictMono (sizeAtInfinity : ApproximableFamily Λ M → ℝ) := FamilyApproximation.val_strictMono2
 set_option linter.unusedSectionVars false in
 set_option linter.unusedVariables false in
 theorem exists_ub_tendsto_val_of_monotone (a : ℕ → ApproximableFamily Λ M) (h : Monotone a) (hb :
-    BddAbove (Set.range fun n => growthRate (a n))) :
-    ∃ b, (∀ n, a n ≤ b) ∧ Tendsto (fun n => growthRate (a n)) atTop (𝓝 (growthRate b)) :=
+    BddAbove (Set.range fun n => sizeAtInfinity (a n))) :
+    ∃ b, (∀ n, a n ≤ b) ∧ Tendsto (fun n => sizeAtInfinity (a n)) atTop (𝓝 (sizeAtInfinity b)) :=
         FamilyApproximation.exists_ub_tendsto_val_of_monotone a h
 set_option linter.unusedSectionVars false in
 set_option linter.unusedVariables false in
 theorem exists_lb_tendsto_val_of_antitone (a : ℕ → ApproximableFamily Λ M) (h : Antitone a) (hb :
-    BddBelow (Set.range fun n => growthRate (a n))) :
-    ∃ b, (∀ n, b ≤ a n) ∧ Tendsto (fun n => growthRate (a n)) atTop (𝓝 (growthRate b)) :=
+    BddBelow (Set.range fun n => sizeAtInfinity (a n))) :
+    ∃ b, (∀ n, b ≤ a n) ∧ Tendsto (fun n => sizeAtInfinity (a n)) atTop (𝓝 (sizeAtInfinity b)) :=
         FamilyApproximation.exists_lb_tendsto_val_of_antitone a h
 private theorem bot_apply_aux (s : OnePoint K) : (⊥ : ApproximableFamily Λ M).1 s = ⊥ :=
-  le_bot_iff.1 ((bot_le : (⊥ : ApproximableFamily Λ M) ≤ ⟨_, FamilyApproximation.isCompatible_const ⊥⟩) s)
-theorem val_bot3 : growthRate (⊥ : ApproximableFamily Λ M) = 0 := by rw [growthRate, bot_apply_aux, FiniteRankModel.dim_bot]
+  le_bot_iff.1 ((bot_le : (⊥ : ApproximableFamily Λ M) ≤ ⟨_, FamilyApproximation.uniformlyApproximable_const ⊥⟩) s)
+theorem val_bot3 : sizeAtInfinity (⊥ : ApproximableFamily Λ M) = 0 := by rw [sizeAtInfinity, bot_apply_aux, FiniteRankModel.dim_bot]
 instance : CompleteValuedLattice (ApproximableFamily Λ M) where
-  val := growthRate
+  val := sizeAtInfinity
   val_sup_add_val_inf2 := val_sup_add_val_inf
   strict := val_strictMono2
   up := exists_ub_tendsto_val_of_monotone
@@ -53,9 +53,9 @@ instance : CompleteValuedLattice (ApproximableFamily Λ M) where
 
 theorem val_apply2 (s : OnePoint K) (x : ApproximableFamily Λ M) : val (x.1 s) = val x := FamilyApproximation.val_apply2 x s
 theorem top_apply2 (s : OnePoint K) : (⊤ : ApproximableFamily Λ M).1 s = ⊤ :=
-  top_le_iff.1 (le_top (α := ApproximableFamily Λ M) (a := ⟨_, FamilyApproximation.isCompatible_const ⊤⟩) s)
+  top_le_iff.1 (le_top (α := ApproximableFamily Λ M) (a := ⟨_, FamilyApproximation.uniformlyApproximable_const ⊤⟩) s)
 theorem bot_apply2 (s : OnePoint K) : (⊥ : ApproximableFamily Λ M).1 s = ⊥ := bot_apply_aux s
-theorem lattice_unitDim_eq : mass2 (ApproximableFamily Λ M) = M.mass2 := congrArg FiniteRankModel.size2 (top_apply2 OnePoint.infty)
+theorem lattice_mass_eq : mass2 (ApproximableFamily Λ M) = M.mass2 := congrArg FiniteRankModel.relativeDimension (top_apply2 OnePoint.infty)
 def ev (s : OnePoint K) : ApproximableFamily Λ M →o M.Sub Unit := ⟨fun x => x.1 s, fun _ _ h => h s⟩
 theorem tendsto_val_inf_apply (x y : ApproximableFamily Λ M) : Tendsto (fun s => val (x.1 s ⊓ y.1 s)) cofinite (𝓝 (val (x ⊓ y))) :=
   FamilyApproximation.tendsto_val_of_dist_tendsto_zero2 (FamilyApproximation.tendsto_dist_inf_of_isGLB isGLB_pair)
@@ -78,8 +78,8 @@ set_option linter.unusedSectionVars false in
 theorem gen_succ_pull (f : ℕ) {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) :
     gen Λ (f + 1) (𝔟.pull Λ) ((𝔟.pull_growth_and_degree Λ).2.1.2 h) = gen Λ f 𝔟 h := Subtype.ext (FamilyApproximation.pull_at_succ 𝔟 f)
 set_option linter.unusedSectionVars false in
-theorem isCompatible_const (S : M.Sub Unit) : UniformlyApproximable Λ fun _ => S := FamilyApproximation.isCompatible_const S
-def constantLift (Λ : FrobeniusData K) (S : M.Sub Unit) : ApproximableFamily Λ M := ⟨_, isCompatible_const S⟩
+theorem uniformlyApproximable_const (S : M.Sub Unit) : UniformlyApproximable Λ fun _ => S := FamilyApproximation.uniformlyApproximable_const S
+def constantLift (Λ : FrobeniusData K) (S : M.Sub Unit) : ApproximableFamily Λ M := ⟨_, uniformlyApproximable_const S⟩
 theorem const_inf (S T : M.Sub Unit) : constantLift Λ (S ⊓ T) = constantLift Λ S ⊓ constantLift Λ T :=
   (FamilyApproximation.isGLB_of_tendsto_dist_inf (by simp [constantLift, ValuedLattice.valDist_self])).unique isGLB_pair
 theorem const_sup (S T : M.Sub Unit) : constantLift Λ (S ⊔ T) = constantLift Λ S ⊔ constantLift Λ T :=

@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 namespace AckermannBounds2.Z
 open MvPolynomial hiding funext
-open BoundContext E291425 DerivationHeights DerivationHeights.Y SupplementaryConsequences SupplementaryConsequences.C ValuationHeights3 ValuationHeights3.Z Matrix
+open BoundContext ArithmeticBackground DerivationHeights DerivationHeights.Y SupplementaryConsequences SupplementaryConsequences.C ValuationHeights3 ValuationHeights3.Z Matrix
 open Module (finrank)
 attribute [local irreducible] slotDegree
 

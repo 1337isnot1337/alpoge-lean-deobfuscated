@@ -31,15 +31,15 @@ theorem scaledElementChar_coe (c : HeckeCharacter K) (J : Ideal (𝓞 K)) (a : �
   rw [dite_eq_left h, hb]
 
 theorem scaledElementChar_unit_mul (c : HeckeCharacter K) (J : Ideal (𝓞 K)) (ε : (𝓞 K)ˣ) (x : K) :
-    scaledElementChar c J ((ε : 𝓞 K) * x) * realPlaceSignProduct c.supportSet2 ((ε : 𝓞 K) : K) = scaledElementChar c J x := by
+    scaledElementChar c J ((ε : 𝓞 K) * x) * realPlaceSignProduct c.realSignPlaces ((ε : 𝓞 K) : K) = scaledElementChar c J x := by
   have hε : ((ε : 𝓞 K) : K) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.mpr ε.ne_zero
   by_cases hx : ∃ a : 𝓞 K, (a : K) = x
   · obtain ⟨a, rfl⟩ := hx
     have e : ((ε : 𝓞 K) : K) * (a : K) = (((ε : 𝓞 K) * a : 𝓞 K) : K) := by push_cast; rfl
     rw [e, scaledElementChar_coe, scaledElementChar_coe, elementCharacter_unit_mul]
-    have hs := realPlaceSignProduct_mul_self c.supportSet2 hε
-    calc realPlaceSignProduct c.supportSet2 ((ε : 𝓞 K) : K) * elementCharacter c a / c.toFun J * realPlaceSignProduct c.supportSet2 ((ε : 𝓞 K) : K)
-        = (realPlaceSignProduct c.supportSet2 ((ε : 𝓞 K) : K) * realPlaceSignProduct c.supportSet2 ((ε : 𝓞 K) : K)) * elementCharacter c a
+    have hs := realPlaceSignProduct_mul_self c.realSignPlaces hε
+    calc realPlaceSignProduct c.realSignPlaces ((ε : 𝓞 K) : K) * elementCharacter c a / c.toFun J * realPlaceSignProduct c.realSignPlaces ((ε : 𝓞 K) : K)
+        = (realPlaceSignProduct c.realSignPlaces ((ε : 𝓞 K) : K) * realPlaceSignProduct c.realSignPlaces ((ε : 𝓞 K) : K)) * elementCharacter c a
             / c.toFun J := by ring
       _ = elementCharacter c a / c.toFun J := by rw [hs, one_mul]
   · have hx' : ¬ ∃ a : 𝓞 K, (a : K) = (ε : 𝓞 K) * x := by

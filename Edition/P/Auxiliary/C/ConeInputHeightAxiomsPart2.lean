@@ -38,8 +38,8 @@ def globalMapDefect (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : ℝ≥0∞ :=
 def localJoinDefect (ℓ : Nat.Primes) (S S' : A.M.Sub ι) : ℝ :=
   ((A.pl ℓ).T.rel (A.placeImage ℓ (S ⊔ S')) (A.placeImage ℓ S ⊔ A.placeImage ℓ S')).toReal
 variable {A}
-abbrev commutant_bound_of_pow_sub (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.M.Sub κ := SubmoduleModel.Sub.map (intMatrixCast ℚ t) S
-abbrev nsmul_eq_zero_of_mem_kernel (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.M.Sub ι := S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) ⊥
+abbrev mapIntMatrix (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.M.Sub κ := SubmoduleModel.Sub.map (intMatrixCast ℚ t) S
+abbrev infKer (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.M.Sub ι := S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) ⊥
 abbrev flat (S : A.M.Sub (ι ⊕ κ)) : A.M.Sub κ := SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (inclRight ι κ)) S
 abbrev sharp_inequalities_and_all_degrees (S : A.M.Sub (ι ⊕ κ)) : A.M.Sub ι := SubmoduleModel.Sub.map (intMatrixCast ℚ (projLeft ι κ)) S
 abbrev perm_matrix (e : ι ≃ κ) (S : A.M.Sub ι) : A.M.Sub κ := SubmoduleModel.Sub.map (equivMatrix ℚ e) S
@@ -59,7 +59,7 @@ structure DegreeTheory (A : ArithmeticModel) where
   step : ∀ U ∈ A.basicSubs, -Real.binEntropy (FiniteRankModel.size2 U) ≤ deg U
   commutant_bound_of_pow_sub : ∀ {ι κ} [Fintype ι] [Fintype κ] (g : Matrix κ ι ℤ) (S : A.M.Sub ι), A.Generated S →
     Function.Injective g.mulVec →
-    deg S + A.tau2 g S - FiniteRankModel.size2 S * Real.log (matrixHeight g) - logRowSupport g ≤ deg (ArithmeticModel.commutant_bound_of_pow_sub g S)
+    deg S + A.tau2 g S - FiniteRankModel.size2 S * Real.log (matrixHeight g) - logRowSupport g ≤ deg (ArithmeticModel.mapIntMatrix g S)
   cut : ∀ {ι κ} [Fintype ι] [Fintype κ] (S : A.M.Sub (ι ⊕ κ)), A.Generated S →
     deg S + A.tau2 (projLeft ι κ) S - Fintype.card (ι ⊕ κ) * Real.log 2 ≤ deg (flat S) + deg (sharp_inequalities_and_all_degrees S)
 

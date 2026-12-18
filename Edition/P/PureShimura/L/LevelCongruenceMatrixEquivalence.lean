@@ -16,7 +16,7 @@ namespace PureShimura2.Lattice3.Q
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion ContainsSpecialLinear2 criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace ratMatrixToComplex translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j n : ℕ} {v : Place2 p} {V : ValuationSubring ℂ}
 
 section
@@ -92,12 +92,12 @@ end
 def matrixSubring2 (V : ValuationSubring ℂ) (n : ℕ) : Subring (SquareMatrix n ℂ) := V.subtype.mapMatrix.range
 theorem mem_integralMatrices_iff {A : SquareMatrix n ℂ} : A ∈ matrixSubring2 V n ↔ ∀ i j, A i j ∈ V :=
   ⟨fun ⟨B, e⟩ i j => e ▸ (B i j).2, fun h => ⟨of fun i j => ⟨_, h i j⟩, rfl⟩⟩
-theorem intCast_mem_integralMatrices (A : SquareMatrix n ℤ) : criterion_of_coordinate_denominators (queryKey A) ∈ matrixSubring2 V n := mem_integralMatrices_iff.2 fun i j => by simp
-theorem rat_cast_int_matrix_mulVec (A B : SquareMatrix n ℚ) : criterion_of_coordinate_denominators (A * B) = criterion_of_coordinate_denominators A * criterion_of_coordinate_denominators B := Matrix.map_mul (f := Rat.castHom ℂ)
-theorem ratMatrixCast_sub (A B : SquareMatrix n ℚ) : criterion_of_coordinate_denominators (A - B) = criterion_of_coordinate_denominators A - criterion_of_coordinate_denominators B := map_sub (Rat.castHom ℂ).mapMatrix A B
-theorem rat_cast_single_one : criterion_of_coordinate_denominators (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
-theorem cast_nat_smul (c : ℕ) (A : SquareMatrix n ℚ) : criterion_of_coordinate_denominators ((c : ℚ) • A) = (c : ℂ) • criterion_of_coordinate_denominators A := Matrix.ext fun i j => by simp
-theorem mem_integralMatrices_of_coprime_degree {α : SquareMatrix D.n ℚ} (hp : p.Prime) (c : d.Coprime p) (h : IsBoundedIsogeny D D d α) : criterion_of_coordinate_denominators α ∈ matrixSubring2 v.V D.n := mem_integralMatrices_iff.2 fun i j => by
+theorem intCast_mem_integralMatrices (A : SquareMatrix n ℤ) : ratMatrixToComplex (queryKey A) ∈ matrixSubring2 V n := mem_integralMatrices_iff.2 fun i j => by simp
+theorem rat_cast_int_matrix_mulVec (A B : SquareMatrix n ℚ) : ratMatrixToComplex (A * B) = ratMatrixToComplex A * ratMatrixToComplex B := Matrix.map_mul (f := Rat.castHom ℂ)
+theorem ratMatrixCast_sub (A B : SquareMatrix n ℚ) : ratMatrixToComplex (A - B) = ratMatrixToComplex A - ratMatrixToComplex B := map_sub (Rat.castHom ℂ).mapMatrix A B
+theorem rat_cast_single_one : ratMatrixToComplex (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
+theorem cast_nat_smul (c : ℕ) (A : SquareMatrix n ℚ) : ratMatrixToComplex ((c : ℚ) • A) = (c : ℂ) • ratMatrixToComplex A := Matrix.ext fun i j => by simp
+theorem mem_integralMatrices_of_coprime_degree {α : SquareMatrix D.n ℚ} (hp : p.Prime) (c : d.Coprime p) (h : IsBoundedIsogeny D D d α) : ratMatrixToComplex α ∈ matrixSubring2 v.V D.n := mem_integralMatrices_iff.2 fun i j => by
   obtain ⟨A, e⟩ := exists_int_scaled_of_height h
   have := (v.V.valuation_le_one_iff _).2 (mem_integralMatrices_iff.1 (intCast_mem_integralMatrices A) i j)
   rwa [e, cast_nat_smul, Matrix.smul_apply, smul_eq_mul, map_mul, valuation_natCast_eq_one8 hp c, one_mul, v.V.valuation_le_one_iff] at this
@@ -111,16 +111,16 @@ theorem Db.r (h : Db v j A) (k : B ∈ matrixSubring2 v.V n) : Db v j (A * B) :=
 theorem Db.neg2 (h : Db v j A) : Db v j (-A) := by simpa using h.mul_left3 (neg_mem (one_mem _))
 theorem Db.of_dist_le2 (h : Db v j A) (e : B = A) : Db v j B := e ▸ h
 theorem pDivisible_zero : Db v j (0 : SquareMatrix n ℂ) := ⟨0, zero_mem _, by simp⟩
-theorem pDivisible_sub_of_congr {A B : SquareMatrix n ℤ} (h : sameValueAt (p ^ j) A B) : Db v j (criterion_of_coordinate_denominators (queryKey A) - criterion_of_coordinate_denominators (queryKey B)) := let ⟨W, e⟩ := exists_sub_eq_smul_of_sameValueAt h
+theorem pDivisible_sub_of_congr {A B : SquareMatrix n ℤ} (h : sameValueAt (p ^ j) A B) : Db v j (ratMatrixToComplex (queryKey A) - ratMatrixToComplex (queryKey B)) := let ⟨W, e⟩ := exists_sub_eq_smul_of_sameValueAt h
   ⟨_, intCast_mem_integralMatrices W, by rw [← ratMatrixCast_sub, e, cast_nat_smul, Nat.cast_pow]⟩
 end
 def KilledByAll (D : Datum2) (x : Vec2 D.n ℂ) : Prop := ∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0
 structure KernelProjector (D : Datum2) (E : SquareMatrix D.n ℂ) : Prop where
   kl : ∀ x, KilledByAll D x ↔ E *ᵥ x = x
   sq : E * E = E
-  hk : ∀ d α, IsBoundedIsogeny D D d α → criterion_of_coordinate_denominators α * E = E * criterion_of_coordinate_denominators α
+  hk : ∀ d α, IsBoundedIsogeny D D d α → ratMatrixToComplex α * E = E * ratMatrixToComplex α
 def IsEquivariantProjection (v : Place2 p) (E : SquareMatrix D.n ℂ) : Prop := E ∈ matrixSubring2 v.V D.n ∧ ∀ (C : D.ThetaFamilyData) σ y y' u j N, C.GaloisCompatibleData σ y y' u → 0 < N → p ^ j ∣ N →
-  Db v j (criterion_of_coordinate_denominators (queryKey (u N)) * E - E * criterion_of_coordinate_denominators (queryKey (u N)))
+  Db v j (ratMatrixToComplex (queryKey (u N)) * E - E * ratMatrixToComplex (queryKey (u N)))
 theorem hasHomogeneousRepresentation_map {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) {g : SquareMatrix D.n R} (h : harm D.L g) : harm D.L (g.map f) :=
   LinearMap.congr_fun ((Pi.basisFun S _).ext (f₁ := LinearMap.mulLeft S (g.map f) ∘ₗ adLinear D.L S)
     (f₂ := LinearMap.mulRight S (g.map f) ∘ₗ adLinear D.L S ∘ₗ (g.map f).mulVecLin) fun i => by
@@ -148,7 +148,7 @@ theorem projective_chart_result_of_embedding {ι : Type} [Finite ι] (x : ι →
   rfl
 theorem exists_scaled_trace_projection {e : SquareMatrix D.n ℂ} (al : ∀ i j, IsAlgebraic ℚ (e i j)) (hCommute29 : ∀ x, e * ad D.L ℂ x = ad D.L ℂ x * e) :
     ∃ (k : ℕ) (a : Fin k → ℂ) (Z : Fin k → SquareMatrix D.n ℤ), (∀ i, IsAlgebraic ℚ (a i)) ∧
-      (∀ i x, Z i * ad D.L ℤ x = ad D.L ℤ x * Z i) ∧ e = ∑ i, a i • criterion_of_coordinate_denominators (queryKey (Z i)) := by
+      (∀ i x, Z i * ad D.L ℤ x = ad D.L ℤ x * Z i) ∧ e = ∑ i, a i • ratMatrixToComplex (queryKey (Z i)) := by
   obtain ⟨k, b, φ, hPhiSpec, hb⟩ := projective_chart_result_of_embedding (fun i : Fin D.n × Fin D.n => e i.1 i.2) fun i => al i.1 i.2
   choose d Z _ d0 hDataZ _ using fun i => LinearGroup.exists_common_denominator_matrix (e.map (φ i)) (e.map (φ i))
   refine ⟨k, fun i => b i / d i, Z, fun i => mem_algebraicClosure_iff.1 (div_mem (mem_algebraicClosure_iff.2 (hPhiSpec i)) (natCast_mem _ _)),
@@ -189,7 +189,7 @@ theorem consequence_of_common_and_shared (hIdempotentExists : scaleFactor5.Algeb
   · obtain ⟨β, -, -, b⟩ := exists_inverse_denomIso h
     have := congrArg r (cm (realMatrix α) ⟨⟨isUnit_det_of_right_inverse ((ratMatrixToReal_mul α β).symm.trans (by rw [b]; exact realMatrix_one)),
       hasHomogeneousRepresentation_map (Rat.castHom ℝ) h.2.1.1⟩, h.2.1.2⟩)
-    rw [map_mul, map_mul, show r (realMatrix α) = criterion_of_coordinate_denominators α from Matrix.ext fun i j => Complex.ofReal_ratCast _] at this
+    rw [map_mul, map_mul, show r (realMatrix α) = ratMatrixToComplex α from Matrix.ext fun i j => Complex.ofReal_ratCast _] at this
     rw [mul_sub, sub_mul, this, mul_one, one_mul]
   · rw [mul_sub, sub_mul, mul_one, one_mul, sub_sub_sub_cancel_left, hTopGram, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_induction _ (Db v j) (fun _ _ => Db.add) pDivisible_zero fun i _ => ((pDivisible_sub_of_congr (sameValueAt_of_dvd c (sameValueAt_symm
@@ -197,7 +197,7 @@ theorem consequence_of_common_and_shared (hIdempotentExists : scaleFactor5.Algeb
     rw [intMatrixToRat_mul, intMatrixToRat_mul, rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, smul_mul_assoc, mul_smul_comm, smul_mul_assoc, one_mul, smul_sub]
 variable {E : SquareMatrix D.n ℂ} (P : KernelProjector D E) (i : IsEquivariantProjection v E) {α β γ : SquareMatrix D.n ℚ} {A B U : SquareMatrix D.n ℤ}
 include P i
-theorem isAdapted_iff_heightDominated : IsAdapted v D j α β ↔ Db v j ((criterion_of_coordinate_denominators α - criterion_of_coordinate_denominators β) * E) := by
+theorem isAdapted_iff_heightDominated : IsAdapted v D j α β ↔ Db v j ((ratMatrixToComplex α - ratMatrixToComplex β) * E) := by
   rw [← ratMatrixCast_sub]
   refine ⟨fun h => ?_, fun ⟨W, a, e⟩ x b c s => ⟨(W *ᵥ x) s, show ∑ t, W s t * x t ∈ v.V from sum_mem fun t _ => mul_mem (mem_integralMatrices_iff.1 a s t) (b t), by
     rw [← congrArg (_ *ᵥ ·) ((P.kl x).1 c), mulVec_mulVec, e, smul_mulVec]; rfl⟩⟩
@@ -214,7 +214,7 @@ theorem agree_intMatrix_mul_left (U : SquareMatrix D.n ℤ) (h : IsRelated2 v N 
 theorem agree_mul_congruence_right (g : IntGL D.n) (k : g ∈ D.level2 M) (h : IsRelated2 v N j α β) : IsRelated2 v N j (α * queryKey g.1) (β * queryKey g.1) :=
   ⟨eqv_mul_right (lPowDen_intCast _) h.1, (isAdapted_iff_heightDominated P i).2 ((((isAdapted_iff_heightDominated P i).1 h.2).r (intCast_mem_integralMatrices g.1)).of_dist_le2 (by
     rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, ← sub_mul, mul_assoc, P.hk _ _ (exists_denomIso_of_mem_congruence k).choose_spec, mul_assoc]))⟩
-theorem agree_mul_right_of_commutator (c : Db v j (criterion_of_coordinate_denominators (queryKey U) * E - E * criterion_of_coordinate_denominators (queryKey U))) (h : IsRelated2 v N j (queryKey A) (queryKey B)) : IsRelated2 v N j (queryKey (A * U)) (queryKey (B * U)) := by
+theorem agree_mul_right_of_commutator (c : Db v j (ratMatrixToComplex (queryKey U) * E - E * ratMatrixToComplex (queryKey U))) (h : IsRelated2 v N j (queryKey A) (queryKey B)) : IsRelated2 v N j (queryKey (A * U)) (queryKey (B * U)) := by
   rw [intMatrixToRat_mul, intMatrixToRat_mul]
   exact ⟨eqv_mul_right (lPowDen_intCast _) h.1, (isAdapted_iff_heightDominated P i).2 (((((isAdapted_iff_heightDominated P i).1 h.2).r (intCast_mem_integralMatrices U)).add (c.mul_left3 (sub_mem (intCast_mem_integralMatrices A) (intCast_mem_integralMatrices B)))).of_dist_le2 (by
     rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec]; noncomm_ring))⟩

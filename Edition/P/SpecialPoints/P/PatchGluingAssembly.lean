@@ -9,12 +9,12 @@ import P.SpecialPoints.I.InvolutionFixedSplittingBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Matrix Complex Metric MeasureTheory PureShimura2 PureShimura2.hKDLeW Filter
+open Matrix Complex Metric MeasureTheory PureShimura2 PureShimura2.HolomorphicDomainCharts Filter
 open W (FrameworkConditions IsTrivialOn approxClosure norm2)
-open hPowDiv2 (hPolar derivation_div_self_sub realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2 liftStatement hasGraphSizeBound isInvariantGroupMeasure)
+open SubdataAndModularForms (hPolar domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2 liftStatement hasGraphSizeBound isInvariantGroupMeasure)
 open EntrywiseAnalyticAt (blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice domainActionMatrix)
 open EntrywiseAnalyticAt.P (channelSide rebased_domain_eq)
-open hDivMulLe.Std (domainPairMatrix_automorphism_invariant StdModularFamily archimedeanSum isHolomorphic_mul_pow)
+open ModularFunctionBounds.Std (domainPairMatrix_automorphism_invariant StdModularFamily archimedeanSum isHolomorphic_mul_pow)
 open Real (exp_pos exp_le_exp)
 
 theorem le_exp (x : ℝ) : x ≤ x.exp := by linarith [Real.add_one_le_exp x]
@@ -31,7 +31,7 @@ theorem lower_bounds_for_second_tower {R : ℕ} (h : 8192 ≤ R) : (2 + 2 * R : 
     rw [← Real.exp_nat_mul]; exact exp_le_exp.2 (by exact_mod_cast b))
   exact ⟨c, le_trans ((pow_le_pow_left₀ two_pos.le (by linarith) _).trans (pow_le_pow_right₀ (by linarith) (by omega))) c,
     (le_exp _).trans (le_exp _)⟩
-theorem discriminant_estimates_le_bound {C B : ℝ} {e n k : ℕ} (h : 2 ^ 49 ≤ C) (he : e ≤ C) (hn : n ≤ C) (hk : C.exp.exp.exp ≤ k)
+theorem exists_parameters_of_exp_bound {C B : ℝ} {e n k : ℕ} (h : 2 ^ 49 ≤ C) (he : e ≤ C) (hn : n ≤ C) (hk : C.exp.exp.exp ≤ k)
     (hB : B = C * (3 * C * C.exp) * (C ^ 4 * 2)) : ∃ σ δ τ V : ℝ, 0 < σ ∧ δ = C ^ 8 * σ * B ∧ C ^ 9 * δ < 1 ∧ 0 < τ ∧ B * τ ≤ σ ^ 2 ∧
       (C * (C * (B + 2 * C)) ^ 2).exp ≤ V ∧ k * τ ^ 2 = 1 ∧ C.exp * (2 * V * C * δ) + (1 + 3 ^ (e * 2 + 1)) *
         ((8 + 8 * (4 * (n + 1) * C ^ 9) ^ (n ^ 2 + 1)) * (2 * (C ^ 9 * δ))) * V ≤ 1 / 12 := by
@@ -65,7 +65,7 @@ theorem discriminant_estimates_le_bound {C B : ℝ} {e n k : ℕ} (h : 2 ^ 49 �
     rw [← Real.exp_nat_mul]
     exact exp_le_exp.2 (le_trans ((mul_le_mul_of_nonneg_right (by push_cast; linarith) (by positivity)).trans ((pow_succ' E 3).ge.trans
       (pow_le_pow_right₀ (by linarith) (by omega)))) b)) hk
-  have importedConstantZero : 0 < B := by rw [hB]; positivity
+  have hBPos : 0 < B := by rw [hB]; positivity
   have hBLeExpCube : B ≤ (E ^ 3).exp := le_trans (b := E ^ 2) (by linarith [mul_le_mul_of_nonneg_right (a 6 (by omega)) hPos44.le])
     (((pow_le_pow_right₀ (by linarith) (by omega)).trans b).trans hExpLeExpCube)
   have hExpBound := (le_exp E).trans hExpLeExpCube
@@ -132,7 +132,7 @@ theorem patchGluing_of_basepoint (cn : ProjectiveThetaImageInvariance) (tr : Has
   · simp only [Pi.sub_apply, sub_mul, ← hCancelJPow a x m.1]
 
 variable {e : ℕ} {d : Fin 2 → ℕ} {S : SubFamily (integralSubmonoid gp D) D.X e d} {μ : Vec2 D.n ℂ →L[ℂ] (Fin e → ℂ)} {τ : ℝ} (hy : S.y = hyPos D)
-  (hq : ∀ x z, S.q x z = √(derivation_div_self_sub D x z)) (t2 : k * τ ^ 2 = 1)
+  (hq : ∀ x z, S.q x z = √(domainSeparation D x z)) (t2 : k * τ ^ 2 = 1)
 include hy hq t2
 theorem transfer_to_seminorm_framework {ν : Seminorm ℝ (Vec2 D.n ℝ)} (hν : ∀ v, ν v ^ 2 = hPolar D D.y₀ v) (h : step2 D t)
     (hN : ∀ r u, u ∈ S.N r ↔ ∀ v, ν ((u.1 - 1) *ᵥ v) ≤ r * ν v) (hΛ : ∀ i x, x ∈ S.Λ i ↔ x.1 ∈ IsTrivialOn D (t i))
@@ -188,7 +188,7 @@ theorem consequence_of_common_and_shared (cn : ProjectiveThetaImageInvariance) (
   have : BorelSpace (integralSubmonoid gp D) := ⟨rfl⟩
   obtain ⟨ν, _, em, rfl⟩ := exists_haar (gp := gp) hν
   have c0 := S.coe_coeff_ne_zero
-  have importedConstantZero := one_pos.trans_le hBOne
+  have hBPos := one_pos.trans_le hBOne
   have hYVal : S.y.1 = D.y₀ := congrArg _ hy
   clear hν
   rw [em.integrable_map_iff] at k1_2
@@ -196,14 +196,14 @@ theorem consequence_of_common_and_shared (cn : ProjectiveThetaImageInvariance) (
   rw [← hYVal] at k1_2 k2 hLower8 hPowEq19
   obtain ⟨u, u1, hLeMul3⟩ := J.proj (intStep cn hkLe3 J hYVal) (measurable_action em) (continuous_smul_coord hA) (hBij cn hq) (liftArgumentPerm hkLe3 hA hYVal) (k := k) (μ := ν)
     (Φ := fun g => Φ g.1) (measurableSet_Iio (a := B * τ)) (by positivity) t1
-    (fun s h _ => mul_lt_mul_of_pos_left h c0) (mul_pos importedConstantZero t0) k1_2 k2 hLower8 (le_trans (setIntegral_mono_set k1_2.integrableOn
+    (fun s h _ => mul_lt_mul_of_pos_left h c0) (mul_pos hBPos t0) k1_2 k2 hLower8 (le_trans (setIntegral_mono_set k1_2.integrableOn
       (Eventually.of_forall fun _ => Real.sqrt_nonneg _) (HasSubset.Subset.eventuallyLE fun g hg => le_of_not_gt fun o =>
-        hg ((hq _ _).trans_lt ((sq_le_mul_self t2 t0 importedConstantZero).2 o)))) hPowEq19) (m.comp em.measurable) fun _ => b _
+        hg ((hq _ _).trans_lt ((sq_le_mul_self t2 t0 hBPos).2 o)))) hPowEq19) (m.comp em.measurable) fun _ => b _
   have ex := Subtype.val_injective.extend_apply u 0
   generalize Function.extend Subtype.val u 0 = U at ex
   refine ⟨U, (EntrywiseAnalyticAt.P.holomorphic_iff_chart ch).2 fun v hWitness => ?_, by simp only [ex]; exact hLeMul3⟩
   obtain ⟨r, hrNonneg2, r1, K, K1, K2, hKProperty⟩ := EntrywiseAnalyticAt.P.controlled_approx_of_same_point ch hWitness
-  obtain ⟨T, hT⟩ := K2.bddAbove_image (f := fun x => √(derivation_div_self_sub D S.y x)) ((continuous_sub_right _).dotProduct
+  obtain ⟨T, hT⟩ := K2.bddAbove_image (f := fun x => √(domainSeparation D S.y x)) ((continuous_sub_right _).dotProduct
     (continuous_const.matrix_mulVec (continuous_sub_right _))).sqrt.continuousOn
   have : ∀ a, ∃ x : D.X, a ∈ ball v r → x.1 = ch.pt a := fun a => by
     by_cases ha : a ∈ ball v r
@@ -230,7 +230,7 @@ theorem basepoint_bound_of_transfer_hypotheses (cn : ProjectiveThetaImageInvaria
   have hKPow : 16 * S.c ≤ S.c.exp := le_trans (by nlinarith) ((pow_le_pow_right₀ c1 (show 2 ≤ 16 by omega)).trans (pow_sixteen_le_exp hIndexCondition))
   have E2 : S.c * (2 * S.c.exp) ≤ c := le_trans (by nlinarith) ((((pow_le_pow_right₀ (by linarith) (show 2 ≤ 16 by omega)).trans
     (pow_sixteen_le_exp (hIndexCondition.trans (le_exp _)))).trans (le_exp _)).trans hc)
-  obtain ⟨σ, δ, τ, V, s0, hδ, s1, t0, t1, hV, k1_2, hε⟩ := discriminant_estimates_le_bound hIndexCondition Q.map_ofReal_mul_inv_eq_one ((Nat.cast_le.2 hNormHeight2.2.1).trans hIndexBound) hk rfl
+  obtain ⟨σ, δ, τ, V, s0, hδ, s1, t0, t1, hV, k1_2, hε⟩ := exists_parameters_of_exp_bound hIndexCondition Q.map_ofReal_mul_inv_eq_one ((Nat.cast_le.2 hNormHeight2.2.1).trans hIndexBound) hk rfl
   have hExpLeScaledExp : S.c.exp ≤ 3 * S.c * S.c.exp := le_mul_of_one_le_left hPos44.le (by linarith)
   obtain ⟨-, -, a2, a3, hDeltaEstimate, hTauEstimate, -⟩ := Q.admissible_of_index (le_trans (by linarith) hExpLeScaledExp) rfl s0 hδ s1 t0 t1
   have δ0 : 0 < δ := lt_of_lt_of_le (by positivity) a3
@@ -245,8 +245,8 @@ theorem basepoint_bound_of_transfer_hypotheses (cn : ProjectiveThetaImageInvaria
       rwa [mul_pow, Real.sq_sqrt (pow_nonneg (J.w0 x).1.le k)] at this
   clear hε hV a2 a3 hDeltaEstimate hTauEstimate s1 t1 hδ hk hc n1 Q
   obtain ⟨B, hB⟩ : ∃ B : ℂ, ‖B‖ = 2 * Real.exp S.c := ⟨(2 * Real.exp S.c : ℝ), Complex.norm_of_nonneg (by positivity)⟩
-  have importedConstantZero : 0 < ‖B‖ := by linarith
-  have hBOne := norm_pos_iff.1 importedConstantZero
+  have hNormBPos : 0 < ‖B‖ := by linarith
+  have hBOne := norm_pos_iff.1 hNormBPos
   obtain ⟨Φ, m1, hPhiBound, hPhiProperty⟩ := squareInterp hy hq J l f k (δ * τ) B
   obtain ⟨u, ⟨u0, u1, hUCondition⟩, hLeMul3⟩ := P τ k1_2 t0 (B := S.c.exp) (by linarith) (by linarith [mul_pos c0 (mul_pos hPos44 t0)]) m1 hPhiBound
   refine ⟨fun y => u y * B, ⟨_, u1.mul_const B, fun y m => congrArg (· * B) (hUCondition y m)⟩, fun y m => ⟨?_, fun γ n => ?_⟩,
@@ -283,9 +283,9 @@ theorem basepoint_bound_of_transfer_hypotheses (cn : ProjectiveThetaImageInvaria
     refine average_bound ⟨_, a, x, cartanForm_map_one, complement_mul_add, rfl⟩ (pow_ne_zero k (J.discriminant_ne_zero_of_adjoint g' S.y)) ?_
     rintro _ ⟨a, x, cartanForm_map_one, complement_mul_add, rfl⟩
     obtain ⟨hNormBound, hApproxBound⟩ := hPointwiseEstimate a x cartanForm_map_one complement_mul_add
-    refine ⟨by rw [norm_div, div_le_iff₀ importedConstantZero]; linarith, ?_⟩
+    refine ⟨by rw [norm_div, div_le_iff₀ hNormBPos]; linarith, ?_⟩
     rw [div_mul_eq_mul_div, ← sub_div, norm_div]
-    exact div_le_div_of_nonneg_right hApproxBound importedConstantZero.le
+    exact div_le_div_of_nonneg_right hApproxBound hNormBPos.le
   have hBasePointEstimate := ((p2 1 (by rw [one_smul, S.q_self]; positivity)).2 a S.y (by rwa [mul_one]) (by rw [S.q_self]; positivity)).2
   have hTranslatedNormBound := (J.norm2 g (f a (g • S.y).1) k).symm.trans_le ((w.rowSchedule a).2 _ m)
   refine (J.norm2 g _ k).trans_le ?_
@@ -294,14 +294,14 @@ theorem basepoint_bound_of_transfer_hypotheses (cn : ProjectiveThetaImageInvaria
   beta_reduce at hScaledPhiEstimate
   generalize φ 0 = P, realScaledPeriod D g.1 S.y.1 ^ k = m, f a _ = F, u _ = U at hScaledPhiEstimate hBasePointEstimate hTranslatedNormBound ⊢
   have hNormPDivBLeOne : ‖P / B‖ ≤ 1 := by
-    rw [norm_div, div_le_one importedConstantZero]
+    rw [norm_div, div_le_one hNormBPos]
     linarith [norm_sub_norm_le P (F / m), norm_sub_rev P (F / m)]
   have hCDivExpSqLe : S.c / S.c.exp ^ 2 ≤ 1 / 8 / ‖B‖ := by
     rw [hB, div_le_div_iff₀ (by positivity) (by positivity)]
     linarith [mul_le_mul_of_nonneg_right hKPow hPos44.le]
   have hNormQuotientDiffLe : ‖U / m - P / B‖ ≤ 5 / 12 / ‖B‖ := hScaledPhiEstimate.trans ((add_le_add le_rfl (mul_le_mul hCDivExpSqLe
     (add_le_add le_rfl hNormPDivBLeOne) (by positivity) (by positivity))).trans (le_of_eq (by ring)))
-  rw [le_div_iff₀ importedConstantZero, ← norm_mul, sub_mul, div_mul_cancel₀ _ hBOne, div_mul_eq_mul_div] at hNormQuotientDiffLe
+  rw [le_div_iff₀ hNormBPos, ← norm_mul, sub_mul, div_mul_cancel₀ _ hBOne, div_mul_eq_mul_div] at hNormQuotientDiffLe
   rw [sub_div]
   linarith [norm_sub_le_norm_sub_add_norm_sub (U * B / m) P (F / m), norm_sub_rev P (F / m)]
 theorem exponent_arith_bound : ConditionalTransferStatement := fun cn height_bound_of_offdiag tr hkLe3 gp ha ap hn ke D y t η R c hNormHeight2 i h am hη hc =>

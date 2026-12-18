@@ -54,19 +54,19 @@ theorem growthRate_le_card (ho : S ≤ T.o.pow ρ) : T.growthRate S ≤ Fintype.
 variable {v : Matrix ρ κ ℤ} {U : κ → T.Sub Unit} (hU : ∀ i, T.isIntegralSaturated (U i))
 include hU
 
-theorem span_le_origin_pow : span_bounded_elements_eq_top v U ≤ T.o.pow ρ :=
+theorem span_le_origin_pow : columnImageSpan v U ≤ T.o.pow ρ :=
   Valuation3.matrix_span_le_pow v fun i => Closed2.pow_unit T.o ▸ (hU i).2.1
 
-theorem growthRate_saturate_span_le_sum : T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v U)) ≤ ∑ i, T.growthRate (U i) := by
+theorem growthRate_saturate_span_le_sum : T.growthRate (T.hom_isSaturated (columnImageSpan v U)) ≤ ∑ i, T.growthRate (U i) := by
   have h := Valuation3.growth_columnSpan_sub_le_sum_sub v hU (fun _ => (Closed2.saturated_bot_growth_rate (T := T)).1) fun _ => bot_le
-  have hb : span_bounded_elements_eq_top v (fun _ : κ => (⊥ : T.Sub Unit)) = ⊥ := by simp [SubmoduleModel.Sub.span_bounded_elements_eq_top, SubmoduleModel.Sub.mapVector]
+  have hb : columnImageSpan v (fun _ : κ => (⊥ : T.Sub Unit)) = ⊥ := by simp [SubmoduleModel.Sub.columnImageSpan, SubmoduleModel.Sub.mapVector]
   rw [hb, saturate_eq_self Closed2.saturated_bot_growth_rate.1] at h
   simpa [(Closed2.saturated_bot_growth_rate (T := T) (ι := ρ)).2, (Closed2.saturated_bot_growth_rate (T := T) (ι := Unit)).2] using h
 
 theorem sum_growthRate_le_shiftOverlap [DecidableEq ρ] {c : ρ → κ} (hc : ∀ j j', v j' (c j) = if j' = j then 1 else 0) {φ : ℝ}
-    (hφ : 0 < φ) : ∑ j, T.growthRate (U (c j)) ≤ T.shiftOverlap (span_bounded_elements_eq_top v U) φ / φ := by
+    (hφ : 0 < φ) : ∑ j, T.growthRate (U (c j)) ≤ T.shiftOverlap (columnImageSpan v U) φ / φ := by
   let e := Equiv.uniqueProd ρ Unit
-  have hD : (SubmoduleModel.Sub.stack fun j => U (c j)).comap2 (selectionMatrix ℤ e) ≤ span_bounded_elements_eq_top v U := by
+  have hD : (SubmoduleModel.Sub.stack fun j => U (c j)).comap2 (selectionMatrix ℤ e) ≤ columnImageSpan v U := by
     intro x hx
     rw [SubmoduleModel.Sub.mem_comap_reindex, SubmoduleModel.Sub.mem_pi2] at hx
     have hx' : x = ∑ j, fun i => v i (c j) • x j := by

@@ -1,7 +1,12 @@
 /- Reading edition
-Proves that scaled Witt substitutions preserve weight bounds and exact weights, then
-places the remainder after subtracting terms of weight below one in a relation-space
-product.
+This module proves weight bounds for evaluations. An evaluation family whose
+coefficients satisfy the stated weight bounds sends a polynomial of weight at most `γ`
+to one of weight at most `c * γ`. The same holds for exact weights, with exact weight
+`c * γ`. The weight is scaled by `c`, not preserved. The module then treats a
+remainder. It subtracts the Taylor terms of index weight below one from an evaluation
+at a sum of two families. Under the stated exact-weight, coefficient, and
+truncation-agreement hypotheses, the remainder lies in the relation space times a
+bounded-weight space.
 -/
 
 module
@@ -27,7 +32,7 @@ private theorem index_weight_one_eq_sum_support (a : WittMultiIndex dep) : index
 private theorem one_mem_weight_at_most_one_zero : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K 1 0 := by
   simpa using pow_mem_weight_le (Submodule.zero_mem (weightAtMost p dep K 1 0)) 0
 
-private theorem one_mem_exact_weight_zero2 : (1 : CoordPolynomial K dep) ∈ exactWeight p dep K 1 0 := by
+private theorem one_mem_exact_weight_zero : (1 : CoordPolynomial K dep) ∈ exactWeight p dep K 1 0 := by
   simpa using weightedHomog_pow_mem (Submodule.zero_mem (exactWeight p dep K 1 0)) 0
 
 private theorem prod_pow_mem_weight_at_most_one {σ : Type} (s : Finset σ) (f : σ → CoordPolynomial K dep) (e : σ → ℕ) (β : σ → ℝ)
@@ -44,7 +49,7 @@ private theorem prod_pow_mem_exact_weight {σ : Type} (s : Finset σ) (f : σ �
     (h : ∀ v ∈ s, f v ∈ exactWeight p dep K 1 (β v)) : ∏ v ∈ s, f v ^ e v ∈ exactWeight p dep K 1 (∑ v ∈ s, e v * β v) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using one_mem_exact_weight_zero2
+  | empty => simpa using one_mem_exact_weight_zero
   | insert v s hWitness ih =>
     rw [Finset.prod_insert hWitness, Finset.sum_insert hWitness]
     exact weightedHomog_mul_mem (weightedHomog_pow_mem (h v (Finset.mem_insert_self v s)) (e v))
@@ -127,7 +132,7 @@ theorem ev_sub_low_weight_sum_mem_relation_mul (Q : CoordPolynomial K fun _ : Fi
     refine Submodule.mul_mem_mul ?_ ?_
     · rw [hEvalMonomialComp]
       refine Submodule.mem_map_of_mem (f := (ev K (fun _ : κ => n) r).toLinearMap) ⟨?_, ?_⟩
-      · exact mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).symm ▸ hI.2
+      · exact mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).symm ▸ hI.2
       · exact mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).trans_le (hWeightLeGamma.trans hγ)
     · refine mem_weight_at_most_one_mono ?_ (ev_mem_weight_at_most_scale (fun _ : Fin N => n) (fun _ : ι => n) coeffPolys3 hc hCoeffMem70 (mem_weight_at_most_one_of_exact_weight hD))
       exact mul_le_mul_of_nonneg_left (sub_le_self _ (indexWeight_nonneg (ω := 1) (fun _ => zero_le_one) I)) hc

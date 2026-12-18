@@ -9,7 +9,7 @@ set_option maxSynthPendingDepth 3
 set_option linter.unusedSectionVars false
 
 namespace SupplementaryConditions.TailControl
-open MvPolynomial IntermediateField E291425 Matrix SupplementaryConditions.TraceForms
+open MvPolynomial IntermediateField ArithmeticBackground Matrix SupplementaryConditions.TraceForms
 noncomputable section
 variable {κ W R : Type} [Field κ] [Field W] [Algebra κ W] [CommRing R] [Algebra κ R]
 
@@ -57,7 +57,7 @@ theorem exists_finite_defining_forms [Infinite W] {S : Set (Fin 3 → W)} (hS : 
   exact (Polynomial.coeff_map _ _).symm.trans this
 
 variable [IsDomain R]
-theorem compare_of_coordinate_dependence (f : HomogeneousSelfMap κ 2) (ev : R →ₐ[κ] W) {u v : Fin 3 → R} (h : ev ∘ u = ev ∘ v) (e : f.map_mem2 u = f.map_mem2 v) (n : u ≠ v) :
+theorem aeval_det_eq_zero_of_map_eq_of_ne (f : HomogeneousSelfMap κ 2) (ev : R →ₐ[κ] W) {u v : Fin 3 → R} (h : ev ∘ u = ev ∘ v) (e : f.map_mem2 u = f.map_mem2 v) (n : u ≠ v) :
     aeval (ev ∘ u) f.base_scale_input = 0 := by
   choose g a b using fun i => taylor_first_order2 ev h (f.F i)
   have d : (Matrix.of g).det = 0 := by_contra fun d => n (sub_eq_zero.1 (eq_zero_of_mulVec_eq_zero d

@@ -31,14 +31,14 @@ theorem branchSelector (j : A →+* B) (i : Function.Injective j) (y : R →+* B
   exact ⟨⟨⟨⟨s, i (by simp [hs])⟩, fun _ _ => i (by simp [hs])⟩, i (by simp [hs]), fun _ _ => i (by simp [hs])⟩, RingHom.ext hs⟩
 theorem isAdicComplete_span_of_mem [IsAdicComplete I A] (h : π ∈ I) : IsAdicComplete (Ideal.span {π}) A := by
   have h1 : IsHausdorff (Ideal.span {π}) A := ⟨fun b c => PureShimura2.IsPrimrecBoundedIndex.eq_zero_of_mem_all_pow (I := I) fun k => by
-    obtain ⟨w, e⟩ := (hVolumeBound.smodEq_span_pow_iff_dvd k _ _).1 (c k)
+    obtain ⟨w, e⟩ := (PowerSeriesFrobeniusLifts.smodEq_span_pow_iff_dvd k _ _).1 (c k)
     exact sub_zero b ▸ e ▸ Ideal.mul_mem_right _ _ (Ideal.pow_mem_pow h k)⟩
   have h2 : IsPrecomplete (Ideal.span {π}) A := ⟨fun f c => by
-    choose w hw using fun k => (hVolumeBound.smodEq_span_pow_iff_dvd k _ _).1 (c k.le_succ)
+    choose w hw using fun k => (PowerSeriesFrobeniusLifts.smodEq_span_pow_iff_dvd k _ _).1 (c k.le_succ)
     obtain ⟨v, e, -⟩ := perm_apply_eq_of_fixes_torsion I (fun v k => w k + π * v (k + 1)) fun k v v' e i => by
       rw [add_sub_add_left_eq_sub, ← mul_sub, pow_succ']
       exact Ideal.mul_mem_mul h (e _)
-    refine ⟨f 0 - v 0, fun k => (hVolumeBound.smodEq_span_pow_iff_dvd k _ _).2 ⟨v k, ?_⟩⟩
+    refine ⟨f 0 - v 0, fun k => (PowerSeriesFrobeniusLifts.smodEq_span_pow_iff_dvd k _ _).2 ⟨v k, ?_⟩⟩
     induction k with
     | zero => simp
     | succ k ih => linear_combination ih - hw k - π ^ k * congrFun e k⟩
@@ -57,9 +57,9 @@ theorem transport_normal_form_unique (m₁ : AsympMonotone (Ideal.span {π}) x x
     (t₂ : IsPrimrecBoundedIndex H a I x x₂ Y₂) (f₂ : isWeightTriangular H μ (Y₂ * Γ)) : x₁ = x₂ ∧ Y₁ = Y₂ := by
   obtain ⟨a₁, c, -⟩ := ((W.ch _ _ a o).1 A I π x _ d m₁).2 _ t₁
   have a₂ := bounded_det2 (((W.ch _ _ a o).1 A I π x _ d m₂).2 _ t₂).1
-  exact Prod.ext_iff.1 ((W.controlled_approx_of_same_point o d x a₁ fun i j h => by
+  exact Prod.ext_iff.1 ((W.exists_unique_weight_triangular_pair o d x a₁ fun i j h => by
     simpa [one_apply_ne (ne_of_apply_ne (H.wt · ⬝ᵥ μ) h.ne), Ideal.mem_span_singleton] using c i j).unique (y₁ := (x₁, Y₁))
-      (y₂ := (x₂, Y₂)) ⟨m₁, t₁, (mul_nonsing_inv _ (bounded_det2 a₁)).symm ▸ isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (scaled_adjoint_product_nonneg μ).zero_mem _)⟩ ⟨m₂, t₂,
+      (y₂ := (x₂, Y₂)) ⟨m₁, t₁, (mul_nonsing_inv _ (bounded_det2 a₁)).symm ▸ isWeightTriangular_iff_subFamily.2 (diagonal_weightSupported (nonnegDotSubmonoid μ).zero_mem _)⟩ ⟨m₂, t₂,
         weightLowerTriangular_of_mul_right f₂ (det_mul Y₂ Γ ▸ a₂.isRegular.mul u) (by rwa [mul_assoc, nonsing_inv_mul_cancel_left _ _ a₂])⟩)
 omit u in
 theorem exists_transport_of_exp_normal_form (x : R →+* A) {Z : Vec2 n A} (z : ActiveKeysBounded H μ Λ Z) (f : isWeightTriangular H μ (ex H (π • Z) * Γ)) :
@@ -79,8 +79,8 @@ theorem norm_exp_div_two_mul (ty : UniqueFrobeniusLift) (fb : factorization3) (h
   obtain ⟨-, l', P, -⟩ := hOrderAux p 1 _ _ W.hp.1 r.scale2.1.1 r.scale2.1.2.1
   replace l' := l' _ r.scale2.1
   obtain ⟨primes, hPrimesSpec, hPrimeData, st⟩ := r.of_boundedStrip
-  have := hVolumeBound.hermitianDomain2 r
-  have inj : Function.Injective r.ι := (injective_iff_map_eq_zero _).2 fun s h => hVolumeBound.eq_zero_of_infinitely_divisible P.2 (α := {s // r.ι s = 0}) (·.1)
+  have := PowerSeriesFrobeniusLifts.hermitianDomain2 r
+  have inj : Function.Injective r.ι := (injective_iff_map_eq_zero _).2 fun s h => PowerSeriesFrobeniusLifts.eq_zero_of_infinitely_divisible P.2 (α := {s // r.ι s = 0}) (·.1)
     (fun s => let ⟨s', e⟩ := st s.1 (by rw [s.2]; exact dvd_zero _); ⟨1, ⟨s', primes.1.left.mul_left_eq_zero_iff.1 (by
       rw [← map_natCast r.ι, ← map_mul, ← e, s.2])⟩, by rw [mul_one]; exact e⟩) ⟨s, h⟩
   obtain ⟨y, hy⟩ := branchSelector (Ideal.quotientMap _ r.ι (span_natCast_le_comap (p := p) _)) (Ideal.quotientMap_injective' fun s h =>
@@ -101,14 +101,14 @@ theorem norm_exp_div_two_mul (ty : UniqueFrobeniusLift) (fb : factorization3) (h
     ⟨∑ i, J i, 2 * ∑ i, J i + ∑ i, D i, by omega, fun i => by
       obtain ⟨c, e⟩ := Nat.exists_eq_add_of_le' (Finset.single_le_sum (fun i _ => (J i).zero_le) (Finset.mem_univ i))
       have := Finset.single_le_sum (fun i _ => (D i).zero_le) (Finset.mem_univ i)
-      exact indexSet (show D i ≤ _ by omega) (by rw [e, pow_add, mul_assoc]; exact mul_mem (hVolumeBound.tau_pow_mem r _ _) (hIndexJ i))⟩
+      exact indexSet (show D i ≤ _ by omega) (by rw [e, pow_add, mul_assoc]; exact mul_mem (PowerSeriesFrobeniusLifts.tau_pow_mem r _ _) (hIndexJ i))⟩
   obtain ⟨u, π, hu, hπ, pd', -⟩ := ad d j hTwiceJLeD
   have := pd'.2.2.1
   have hPiMulTauPow : ∀ z : r.O, π.1 * (r.τ.1 ^ j * z) = p * z := fun z => by
     rw [hπ, mul_assoc, ← mul_assoc _ _ z, ← mul_pow, Units.inv_mul, one_pow, one_mul]
   have le : ∀ (v : r.A d) z, v.1 = p * z → Ideal.span {v} ≤ (Ideal.span {(p : r.O)}).comap (r.A d).subtype := fun v z h =>
     (Ideal.span_singleton_le_iff_mem _).2 (Ideal.mem_span_singleton.2 ⟨z, h⟩)
-  obtain ⟨x₂, ⟨hLiftSpec, t2⟩, -⟩ := o.intervalProjection2 _ _ (isAdicComplete_span_of_mem pd'.2.2.2.2.1) (Ideal.mem_span_singleton.2 ⟨⟨_, hVolumeBound.tau_pow_mem r d j⟩, Subtype.ext
+  obtain ⟨x₂, ⟨hLiftSpec, t2⟩, -⟩ := o.intervalProjection2 _ _ (isAdicComplete_span_of_mem pd'.2.2.2.2.1) (Ideal.mem_span_singleton.2 ⟨⟨_, PowerSeriesFrobeniusLifts.tau_pow_mem r d j⟩, Subtype.ext
     (by simpa using (hPiMulTauPow 1).symm)⟩) ((r.ι.codRestrict _ (iA d)).comp x₁) (fun i => ⟨_, iA d (x₁ (a.t i))⟩ + π * ⟨_, hj (.inl i)⟩)
     fun i => Ideal.mem_span_singleton.2 ⟨_, add_sub_cancel_left _ _⟩
   obtain rfl : (r.A d).subtype.comp x₂ = x := (o.intervalProjection2 _ _ primes.2 (Ideal.mem_span_singleton_self _) _ _ fun i => m1 _).unique

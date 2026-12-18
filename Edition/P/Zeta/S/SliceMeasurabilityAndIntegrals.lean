@@ -25,8 +25,8 @@ private theorem measurable_to_bounded_step5 (P : WeightSystem) (h η : ℝ) (j :
     (Int.measurable_ceil.comp ((Real.measurable_log.comp (measurable_id.div_const h)).div_const η))
 
 private theorem to_bounded_step_of_height_le_one (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 private theorem integrable_on_ioc_of_bounded_nnreal {φ : ℝ → ℝ≥0} (hφ : Measurable φ) {C : ℝ≥0} (hC : ∀ μ, φ μ ≤ C)
@@ -77,7 +77,7 @@ private theorem shiftedProfile_support {N n M : ℕ} (f : Fin N → ℤ → ℕ)
   by_cases hμ : 0 < μ
   · rw [if_pos hμ] at h0
     refine ⟨hμ, ?_⟩
-    unfold WeightSystem.exists_weights_halve_of_truncate at h0
+    unfold WeightSystem.indicatorBelow at h0
     by_cases hj : j < f β.1 (⌈Real.log (μ / 1) / η⌉ - 1) - β.2.1
     · have hFNeZero : f β.1 (⌈Real.log (μ / 1) / η⌉ - 1) ≠ 0 := by omega
       have h2 := ((hAdmissible22 β.1).2 _ hFNeZero).2

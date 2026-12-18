@@ -8,8 +8,8 @@ import P.UniformPoints.D.DerivationsAndPolynomialValuations
 
 set_option autoImplicit false
 namespace UniformPoints2.DifferentialValuationBounds
-theorem local_jacobian_valuation_criterion (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.chartWronskianProperties := by
+theorem local_jacobian_valuation_criterion (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.chartWronskianProperties := by
   intro k K _ _ _ _ fg σ _ _ z D coordForm O y hyProp ⟨yo, D', f, hfProp⟩
-  obtain ⟨n, ch⟩ := (left_supplement_of_base k K fg σ y f.tb).2 z D coordForm
+  obtain ⟨n, ch⟩ := (hDualDerivations k K fg σ y f.tb).2 z D coordForm
   exact ⟨n, height_conductor_bound_iff_valuation_le yo hfProp (ch D' f), fun π un p p0 => ord2 hyProp f.dual hfProp un _ p p0 le_rfl⟩
 end UniformPoints2.DifferentialValuationBounds

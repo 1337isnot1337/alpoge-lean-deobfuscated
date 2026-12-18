@@ -43,7 +43,7 @@ private theorem aeval_integral_and_residue (P : Place2 k L) {x : L} (hx : P.1 x 
     exact ⟨(map_mul P.1 _ _).trans_le (mul_le_one' h.1 hx), by rw [P.ev_mul h.1 hx, h.2]⟩
 
 private theorem stage_not_le_sub_point (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
-    (P : Place2 k L) : ¬combinedStageValue A ≤ combinedStageValue (A - point2 P) := by
+    (P : Place2 k L) : ¬riemannRochSpace A ≤ riemannRochSpace (A - point2 P) := by
   intro h
   have h₁ := riemann_roch_eq_of_degree_ge (D := A) (by omega)
   have h₂ := riemann_roch_eq_of_degree_ge (D := A - point2 P) (by rw [map_sub, Finsupp.degree_single]; omega)
@@ -52,9 +52,9 @@ private theorem stage_not_le_sub_point (hA : A.degree = n) (hg : 2 * genus2 k L 
   omega
 
 private theorem exists_linear_form_attaining_bounds (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
-    (hc : NonzeroNatCastsThrough k c) (he : Submodule.span k (Set.range e) = combinedStageValue A) (T : Finset (Place2 k L))
+    (hc : NonzeroNatCastsThrough k c) (he : Submodule.span k (Set.range e) = riemannRochSpace A) (T : Finset (Place2 k L))
     (hT : T.card ≤ c) : ∃ la : io → Fin (c + 1), ∀ P ∈ T, AttainsDivisorBound A (evalLinearForm e la) P := by
-  obtain ⟨la, hla⟩ := exists_evalLinearForm_avoiding hc e T hT (fun P => combinedStageValue (A - point2 P)) fun P _ => by
+  obtain ⟨la, hla⟩ := exists_evalLinearForm_avoiding hc e T hT (fun P => riemannRochSpace (A - point2 P)) fun P _ => by
     rw [he]
     exact stage_not_le_sub_point hA hg P
   exact ⟨la, fun P hP => (nonvanishing_iff_not_mem_sub_point (he ▸ evalLinearForm_mem_span e la)).2 (hla P hP)⟩
@@ -67,7 +67,7 @@ private theorem eval_linear_triple_mk (weights20 la₁ la₂ : io → Fin (c + 1
 
 theorem exists_separating_chart_on_finset {n₀ : ℕ} (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
     (hc : NonzeroNatCastsThrough k c) (hn₀ : 1 ≤ n₀) (hSizeLe27 : n₀ * n + n ≤ c)
-    (he : Submodule.span k (Set.range e) = combinedStageValue A) (T : Finset (Place2 k L)) (hcard : T.card ≤ n₀) :
+    (he : Submodule.span k (Set.range e) = riemannRochSpace A) (T : Finset (Place2 k L)) (hcard : T.card ≤ n₀) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       ∀ P ∈ T, IsRegularChartAt (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) G P := by
   classical
@@ -86,7 +86,7 @@ theorem exists_separating_chart_on_finset {n₀ : ℕ} (hA : A.degree = n) (hg :
   exact hCard27 P (hsub hP)
 
 theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
-    (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = combinedStageValue A) :
+    (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = riemannRochSpace A) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       ∀ P, P.ord2 (evalLinearTriple e la 0) + A P ≤ 1 := by
   classical
@@ -97,7 +97,7 @@ theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k 
   obtain ⟨la, G, hG, -⟩ := exists_separating_chart_on_finset (c := 2 * n) (n₀ := 1) (T := ∅) hA hg
     (hc.mono (by omega)) le_rfl (by omega) he (by simp)
   have hDegEq28 : G.natDegree = n := by have := hG.natDegree_eq3; omega
-  have hResultantNeZero := hG.importedPlaneHeightTheorem.derivative_resultant_ne_zero2 hG.is_separating_parameter2
+  have hResultantNeZero := hG.isPlaneModel.derivative_resultant_ne_zero2 hG.is_separating_parameter2
   have hDegLe96 : (derivativeResultant2 G.natDegree G).natDegree ≤ 2 * n ^ 2 := by
     rw [← hDegEq28]
     exact derivative_resultant_nat_degree_le (coeff_nat_degree_le_total_degree hG.isDeg)
@@ -145,8 +145,8 @@ theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k 
             refine le_antisymm hResultant.1 (not_lt.1 fun hlt' => ha ?_)
             rw [← homogeneousEvaluation, ← hResultant.2]
             exact (P.ev_eq_zero_iff_lt_one hResultant.1).2 hlt'
-          have h1 := (hG.importedPlaneHeightTheorem.good_reduction_of_resultant_unit hx hResOne).ord_sub_ev_eq_one hG.importedPlaneHeightTheorem.monic
-            hG.importedPlaneHeightTheorem.aeval_eq_zero hG.importedPlaneHeightTheorem.heightBound22
+          have h1 := (hG.isPlaneModel.good_reduction_of_resultant_unit hx hResOne).ord_sub_ev_eq_one hG.isPlaneModel.monic
+            hG.isPlaneModel.aeval_eq_zero hG.isPlaneModel.heightBound22
           rw [homogeneousEvaluation, map_neg, sub_neg_eq_add] at h1
           exact h1.le
         · have h₁ : 0 ≤ P.ord2 (chartX s + algebraMap k L b) :=
@@ -177,7 +177,7 @@ theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k 
 
 theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 → L} {G : k[X][Y]} (h : IsSeparatingPlaneChart A s G)
     (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : 8 * n ^ 4 ≤ c)
-    (he : Submodule.span k (Set.range e) = combinedStageValue A) :
+    (he : Submodule.span k (Set.range e) = riemannRochSpace A) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G' : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G' ∧
       ∀ P : Place2 k L, (P.1 (chartX s) ≤ 1 ∧ P.1 (aeval (chartX s) (derivativeResultant2 n G)) = 1) ∨
         IsRegularChartAt (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) G' P := by
@@ -186,7 +186,7 @@ theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 
   have hSqLeFourth3 : n ^ 2 ≤ n ^ 4 := Nat.pow_le_pow_right hn (by norm_num)
   have hnLeFourth : n ≤ n ^ 4 := by simpa using Nat.pow_le_pow_right hn (by norm_num : 1 ≤ 4)
   have hDegEq28 : G.natDegree = n := by have := h.natDegree_eq3; omega
-  have hResultantNeZero : derivativeResultant2 n G ≠ 0 := hDegEq28 ▸ h.importedPlaneHeightTheorem.derivative_resultant_ne_zero2 h.is_separating_parameter2
+  have hResultantNeZero : derivativeResultant2 n G ≠ 0 := hDegEq28 ▸ h.isPlaneModel.derivative_resultant_ne_zero2 h.is_separating_parameter2
   have hDegLe96 : (derivativeResultant2 n G).natDegree ≤ 2 * n ^ 2 :=
     derivative_resultant_nat_degree_le (hDegEq28 ▸ coeff_nat_degree_le_total_degree h.isDeg)
   obtain ⟨hs0, -⟩ := h.ne_zero_of_ne_zero
@@ -196,7 +196,7 @@ theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 
     intro r
     have hfac : s 1 - algebraMap k L r * s 0 = (chartX s - algebraMap k L r) * s 0 := by
       rw [sub_mul, chartX, div_mul_cancel₀ _ hs0]
-    have hmem : s 1 - algebraMap k L r * s 0 ∈ combinedStageValue A := by
+    have hmem : s 1 - algebraMap k L r * s 0 ∈ riemannRochSpace A := by
       rw [← Algebra.smul_def]
       exact sub_mem (h.mem 1) (Submodule.smul_mem _ r (h.mem 0))
     have hxr : chartX s - algebraMap k L r ≠ 0 := fun h' =>
@@ -232,7 +232,7 @@ theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 
       Multiset.mem_toFinset.2 ((mem_roots hResultantNeZero).2 hr), (hExistsZ _).2 P hx (P.valuation_sub_ev_lt_one hx)⟩)
 
 theorem exists_covering_separating_charts (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c)
-    (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = combinedStageValue A) :
+    (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = riemannRochSpace A) :
     ∃ (la la' : Fin 3 → io → Fin (c + 1)) (G G' : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       IsSeparatingPlaneChart A (evalLinearTriple e la') G' ∧ (∀ P, P.ord2 (evalLinearTriple e la 0) + A P ≤ 1) ∧
       (∀ P : Place2 k L, (P.1 (chartX (evalLinearTriple e la)) ≤ 1 ∧
@@ -244,6 +244,6 @@ theorem exists_covering_separating_charts (hA : A.degree = n) (hg : 2 * genus2 k
   obtain ⟨la', G', hG', hGPrimeSpec⟩ := hG.exists_chart_covering_resultant_locus hA hg hc hSizeLe27 he
   have hDegEq28 : G.natDegree = n := by have := hG.natDegree_eq3; omega
   refine ⟨la, la', G, G', hG, hG', hGSpec, hGPrimeSpec, fun P => (hGPrimeSpec P).imp_left fun hP => ?_⟩
-  exact hG.importedPlaneHeightTheorem.good_reduction_of_resultant_unit hP.1 (by rw [hDegEq28]; exact hP.2)
+  exact hG.isPlaneModel.good_reduction_of_resultant_unit hP.1 (by rw [hDegEq28]; exact hP.2)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

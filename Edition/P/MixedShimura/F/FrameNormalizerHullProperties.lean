@@ -11,7 +11,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -38,12 +38,12 @@ theorem IsSymplecticLieWithLowScalar.cast2 {c : ℚ} {A : MatrixFamily (g + r) �
 theorem IsSymplecticLieWithLowScalar.zero_add_shift_eq_mixed_add_zero {c : K} {Y : MatrixFamily (g + r) K} (h : IsSymplecticLieWithLowScalar c Y) (l : K →ₗ[ℚ] ℚ) : IsSymplecticLieWithLowScalar (l c) (Y.map l) :=
   ⟨infinitesimal_symplectic_map h.1 l, by rw [← map_mul_rat_cast2, cast_lowProjection, h.2, ← cast_lowProjection, map_smul_cast]⟩
 end
-def admissible_of_choice (g r : ℕ) : Lie (g + r) := lieOfPredicate (fun A => ∃ c, IsSymplecticLieWithLowScalar c A) ⟨0, lowEigen_zero⟩ (fun _ _ ⟨_, h⟩ ⟨_, k⟩ => ⟨_, h.add k⟩)
+def symplecticLowScalarLie (g r : ℕ) : Lie (g + r) := lieOfPredicate (fun A => ∃ c, IsSymplecticLieWithLowScalar c A) ⟨0, lowEigen_zero⟩ (fun _ _ ⟨_, h⟩ ⟨_, k⟩ => ⟨_, h.add k⟩)
   (fun c _ ⟨_, h⟩ => ⟨_, h.smul c⟩) fun _ _ ⟨_, h⟩ ⟨_, k⟩ => ⟨_, h.monoElt k⟩
 theorem mem_beta_iff {𝔲 : Sub r} {T : CoordinateFamily (g + r)} {A : MatrixFamily (g + r) ℚ} :
     A ∈ beta2 𝔲 T ↔ (∀ b ∈ specialHull 𝔲 T, A * b - b * A ∈ specialHull 𝔲 T) ∧ IsParabolicInfinitesimal A :=
   (LieSubalgebra.mem_inf _ _ _).trans (and_congr mem_normalizer_iff3 ⟨fun h => block_condition_iff_decomposition.2
-    (LieSubalgebra.lieSpan_le (K := admissible_of_choice g r).2 (fun _ h => block_condition_iff_decomposition.1 h) h), fun h => LieSubalgebra.subset_lieSpan h⟩)
+    (LieSubalgebra.lieSpan_le (K := symplecticLowScalarLie g r).2 (fun _ h => block_condition_iff_decomposition.1 h) h), fun h => LieSubalgebra.subset_lieSpan h⟩)
 theorem mem_complexification_iff_forall_linear_map {G : ℕ} {𝔩 : Lie G} {Y : MatrixFamily G ℂ} : Y ∈ MixedShimura2.degreeBlock 𝔩 ↔ ∀ l : ℂ →ₗ[ℚ] ℚ, Y.map l ∈ 𝔩 :=
   mem_base_change_iff_forall_linear_map (U := 𝔩.toSubmodule)
 theorem rat_cast_mem_complexification {G : ℕ} {𝔩 : Lie G} {A : MatrixFamily G ℚ} (h : A ∈ 𝔩) : cast2 ℂ A ∈ MixedShimura2.degreeBlock 𝔩 := rat_cast_mem_base_change (U := 𝔩.toSubmodule) h
@@ -83,7 +83,7 @@ theorem graph_mul_self_eq_neg_one (h : T ∈ siegelBlockMatrices g r) : inducedM
     rw [← fromBlocks_one, fromBlocks_neg, fromBlocks_multiply]; simp [smul_smul]
   unfold inducedMap
   generalize (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = D at e
-  linear_combination (norm := noncomm_ring) left_supplement_of_base T * D * nonsing_inv_mul _ d * D * (left_supplement_of_base T)⁻¹ + left_supplement_of_base T * e * (left_supplement_of_base T)⁻¹
+  linear_combination (norm := noncomm_ring) periodBasisMatrix T * D * nonsing_inv_mul _ d * D * (periodBasisMatrix T)⁻¹ + periodBasisMatrix T * e * (periodBasisMatrix T)⁻¹
     - mul_nonsing_inv _ d
 theorem projection_frame {R : Type} [Field R] (c : R) (a : MatrixFamily g R) (v : MixedShimura2.IsPowerProductForm g r R) (S : ReducedFourVertexData r R) : castBlock (toSubmodule2 c a v S) = a :=
   ((F.m1 g r).1 R c c c a a v v S S).2.2.1
@@ -113,15 +113,15 @@ theorem continuousOn_complexStructure2 : ContinuousOn inducedMap (siegelBlockMat
     rcases a with a | a
     · exact continuous_id.matrix_elem a b
     · exact continuous_const
-  have c2 : Continuous (left_supplement_of_base : CoordinateFamily (g + r) → _) := continuous_matrix fun a b => by
+  have c2 : Continuous (periodBasisMatrix : CoordinateFamily (g + r) → _) := continuous_matrix fun a b => by
     rcases b with b | b
     · exact c1.matrix_elem a b
     · induction b using Fin.addCases with
-      | left b => simpa [left_supplement_of_base] using (c1.matrix_elem a (Fin.castAdd r b)).star
-      | right b => simpa [left_supplement_of_base] using continuous_const
-  have e : (fun T : CoordinateFamily (g + r) => (left_supplement_of_base T)⁻¹) = fun T => ((left_supplement_of_base T).det)⁻¹ • (left_supplement_of_base T).adjugate := by
+      | left b => simpa [periodBasisMatrix] using (c1.matrix_elem a (Fin.castAdd r b)).star
+      | right b => simpa [periodBasisMatrix] using continuous_const
+  have e : (fun T : CoordinateFamily (g + r) => (periodBasisMatrix T)⁻¹) = fun T => ((periodBasisMatrix T).det)⁻¹ • (periodBasisMatrix T).adjugate := by
     funext σ; rw [Matrix.inv_def, Ring.inverse_eq_inv']
-  have hContInv : ContinuousAt (fun T : CoordinateFamily (g + r) => (left_supplement_of_base T)⁻¹) T :=
+  have hContInv : ContinuousAt (fun T : CoordinateFamily (g + r) => (periodBasisMatrix T)⁻¹) T :=
     e ▸ ((c2.matrix_det.continuousAt).inv₀ (F.hPullData g r T h).1).smul c2.matrix_adjugate.continuousAt
   exact ((c2.continuousAt.mul continuousAt_const).mul hContInv).continuousWithinAt
 theorem exists_frame_decomposition {R : Type} [Field R] {c : R} {A : MatrixFamily (g + r) R} (h : IsSymplecticLieWithLowScalar c A) :
@@ -162,7 +162,7 @@ theorem mem_normalizer_hull_of_commutator (h : T ∈ siegelBlockMatrices g r) (u
   exact mem_beta_iff.2 ⟨fun b hb => (this hb).2, hA⟩
 theorem mem_of_mem_normalizer (h : T ∈ siegelBlockMatrices g r) (u : depth4 𝔲) {A : MatrixFamily (g + r) ℚ} (hA : IsParabolicInfinitesimal A) (k : A ∈ (beta2 𝔲 T).normalizer) :
     A ∈ beta2 𝔲 T := F.mem_normalizer_hull_of_commutator h u hA (commutator_mem_complexification2 (fun _ hA => mem_normalizer_iff3.1 hA) _ (rat_cast_mem_complexification k) _ (F.normalizer_hull_admissible h u).2.2)
-theorem weaklySpecial_subset_hull (h : T ∈ siegelBlockMatrices g r) (u : depth4 𝔲) : MixedShimura2.scheme_bound_of_auxiliary_inputs (beta2 𝔲 T) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T := by
+theorem weaklySpecial_subset_hull (h : T ∈ siegelBlockMatrices g r) (u : depth4 𝔲) : MixedShimura2.lieLocus (beta2 𝔲 T) T ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T := by
   refine ((F.extInput g r _ T (F.compatible_of_admissible2 (F.normalizer_hull_admissible h u))).2.2.2.1 _ (F.compatible_of_admissible2 (F.generated_lie_admissible h u))).2.2.2.1.2 ?_
   rw [inf_eq_right.2 (F.lie_le_beta h u)]
   refine Submodule.finrank_mono (Submodule.span_le.2 ?_)
@@ -175,8 +175,8 @@ theorem weaklySpecial_subset_hull (h : T ∈ siegelBlockMatrices g r) (u : depth
       ← transpose_mul, r1, transpose_smul, Matrix.smul_mul]
   let f : MatrixFamily (g + r) ℂ →ₗ[ℂ] CoordinateFamily (g + r) :=
     ⟨⟨fun Y => periodGraphQuotient T * Y * periodGraphInclusion T, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩, fun _ _ => by simp⟩
-  have k : periodGraphQuotient T * (cast2 ℂ A * inducedMap T - inducedMap T * cast2 ℂ A) * periodGraphInclusion T ∈ eval_smul_of_homogeneous (specialHull 𝔲 T) T :=
-    span_induction_cast (U := (specialHull 𝔲 T).toSubmodule) f (eval_smul_of_homogeneous (specialHull 𝔲 T) T) (fun B hB => Submodule.subset_span ⟨B, hB, rfl⟩) _ (F.commutator_complexStructure_mem h u (rat_cast_mem_complexification hA))
+  have k : periodGraphQuotient T * (cast2 ℂ A * inducedMap T - inducedMap T * cast2 ℂ A) * periodGraphInclusion T ∈ lieTangentSubspace (specialHull 𝔲 T) T :=
+    span_induction_cast (U := (specialHull 𝔲 T).toSubmodule) f (lieTangentSubspace (specialHull 𝔲 T) T) (fun B hB => Submodule.subset_span ⟨B, hB, rfl⟩) _ (F.commutator_complexStructure_mem h u (rat_cast_mem_complexification hA))
   rw [Matrix.mul_sub, Matrix.sub_mul, ← Matrix.mul_assoc _ (inducedMap T), r2, ← Matrix.mul_assoc, Matrix.mul_assoc _ (inducedMap T), r1,
     Matrix.neg_mul, Matrix.neg_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mul, sub_neg_eq_add, ← add_smul] at k
   exact (Submodule.smul_mem_iff _ (by simp [← two_mul])).1 k

@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 
@@ -54,9 +54,9 @@ theorem sym_isSymm3 (v : Point3 g) : (sym v).IsSymm := by
   · simp [h1, h2]
   · exact absurd (le_of_not_ge h1) h2
 
-theorem sym_sub_coords (v : Point3 g) (S : CoordinateFamily g) (hS : S.IsSymm) : sym (v - projective_chart_result_of_embedding S) = sym v - S := by
+theorem sym_sub_coords (v : Point3 g) (S : CoordinateFamily g) (hS : S.IsSymm) : sym (v - upperTriangularCoords S) = sym v - S := by
   ext i j
-  simp only [sym, projective_chart_result_of_embedding, of_apply, Matrix.sub_apply, Pi.sub_apply]
+  simp only [sym, upperTriangularCoords, of_apply, Matrix.sub_apply, Pi.sub_apply]
   split_ifs
   · rfl
   · rw [hS.apply]
@@ -83,7 +83,7 @@ theorem hodge_form_invariant_action (hStep53 : AnalyticUniformization.hJCube) (�
         simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
     _ = _ := by rw [e1, e2, Matrix.mul_one]
 
-theorem harnack_hodge_form_bound (hA7 : HarnackUpperHalfPlane) (a : SubmoduleReindexing g) (ha : a.bounded_descent_of_flatness) (t : ℂ) (ht : t ∈ ball a.c a.R) (p : Fin g → ℝ) :
+theorem harnack_hodge_form_bound (hA7 : HarnackUpperHalfPlane) (a : SubmoduleReindexing g) (ha : a.IsAnalyticDisc) (t : ℂ) (ht : t ∈ ball a.c a.R) (p : Fin g → ℝ) :
     quadraticForm3 (sym (a.β t)) (Sum.elim p 0) ≤ (a.R + ‖t - a.c‖) / (a.R - ‖t - a.c‖) * quadraticForm3 (sym (a.β a.c)) (Sum.elim p 0) ∧
     quadraticForm3 (sym (a.β a.c)) (Sum.elim p 0) ≤ (a.R + ‖t - a.c‖) / (a.R - ‖t - a.c‖) * quadraticForm3 (sym (a.β t)) (Sum.elim p 0) := by
   obtain ⟨hR, han, hm⟩ := ha
@@ -147,7 +147,7 @@ theorem haAux6 : DiscDistortionReduction := by
   have hSc : (S.map ofReal).IsSymm := hS.map _
   have hImEq9 : ∀ τ : CoordinateFamily g, (τ - S.map ofReal).map im = τ.map im := fun τ => by ext i j; simp
   have hMapRe : ∀ τ : CoordinateFamily g, (τ - S.map ofReal).map re = τ.map re - S := fun τ => by ext i j; simp
-  have hmem : ∀ v ∈ heightSubmodule g, v - projective_chart_result_of_embedding (S.map ofReal) ∈ heightSubmodule g := fun v hWitness =>
+  have hmem : ∀ v ∈ heightSubmodule g, v - upperTriangularCoords (S.map ofReal) ∈ heightSubmodule g := fun v hWitness =>
     ⟨sym_isSymm3 _, by rw [sym_sub_coords _ _ hSc, hImEq9]; exact hWitness.2⟩
   let γ : SubFamily g := SymplecticGroup.symJ (Fin g) ℤ
   have hγ : repMatrix ℝ γ *ᵥ Sum.elim 0 q = Sum.elim (-q) 0 := by
@@ -155,11 +155,11 @@ theorem haAux6 : DiscDistortionReduction := by
       ext (i | i) (j | j) <;> simp [repMatrix, γ, Matrix.J, Matrix.one_apply]
     rw [hIndexJ, Matrix.J, fromBlocks_mulVec]
     simp [neg_mulVec]
-  have hWitness : ∀ v ∈ heightSubmodule g, quadraticForm3 (sym v) (Sum.elim p q) = quadraticForm3 (sym (act5 γ (v - projective_chart_result_of_embedding (S.map ofReal)))) (Sum.elim (-q) 0) := by
+  have hWitness : ∀ v ∈ heightSubmodule g, quadraticForm3 (sym v) (Sum.elim p q) = quadraticForm3 (sym (act5 γ (v - upperTriangularCoords (S.map ofReal)))) (Sum.elim (-q) 0) := by
     intro v hWitness
     rw [← hγ, hodge_form_invariant_action hStep53 γ _ (hmem v hWitness), hodge_form_eq_sum_squares _ (sym_isSymm3 _), hodge_form_eq_sum_squares _ (sym_isSymm3 _), sym_sub_coords _ _ hSc, hImEq9, hMapRe,
       sub_mulVec, hSSpec, zero_sub, neg_sub]
-  have hInvariant : SubmoduleReindexing.bounded_descent_of_flatness ⟨a.c, a.R, fun u => act5 γ (a.β u - projective_chart_result_of_embedding (S.map ofReal))⟩ :=
+  have hInvariant : SubmoduleReindexing.IsAnalyticDisc ⟨a.c, a.R, fun u => act5 γ (a.β u - upperTriangularCoords (S.map ofReal))⟩ :=
     ⟨ha.1, ((hStep53 g).2.2 γ).1.comp (ha.2.1.sub analyticOnNhd_const) fun u hu => hmem _ (ha.2.2 hu),
       fun u hu => ((hArg g).2.2.2 γ _ (hmem _ (ha.2.2 hu))).2.1⟩
   have := harnack_hodge_form_bound hA7 _ hInvariant t ht (-q)

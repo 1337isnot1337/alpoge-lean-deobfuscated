@@ -30,8 +30,8 @@ namespace MixedShimura2.B.ThetaTransformationHypotheses
 open Matrix Complex Siegel2 Filter Topology
 variable {g r M : ℕ} {c₀ : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (X : ThetaTransformationHypotheses)
 include X
-theorem im_le_log_of_theta_estimates {C₁ δ C₂ K₁ K₂ K₃ : ℝ} (hδ : 0 < δ) (hd : ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ → (∃ i, δ ≤ ‖bound_of_combined_polynomial_families M τ i‖) ∧
-    (∀ i, ‖bound_of_combined_polynomial_families M τ i‖ ≤ C₁) ∧ ∀ T ∈ 𝒯, ‖∏ i ∈ T, bound_of_combined_polynomial_families M τ i‖ ≤ C₁ * Real.exp (-(δ * ∑ i, (τ i i).im))) (hC₂ : 0 < C₂)
+theorem im_le_log_of_theta_estimates {C₁ δ C₂ K₁ K₂ K₃ : ℝ} (hδ : 0 < δ) (hd : ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ → (∃ i, δ ≤ ‖thetaConstantAtLevel M τ i‖) ∧
+    (∀ i, ‖thetaConstantAtLevel M τ i‖ ≤ C₁) ∧ ∀ T ∈ 𝒯, ‖∏ i ∈ T, thetaConstantAtLevel M τ i‖ ≤ C₁ * Real.exp (-(δ * ∑ i, (τ i i).im))) (hC₂ : 0 < C₂)
     (hl : ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ → ∀ y, Real.exp (-(C₂ * (1 + imaginaryTrace τ))) ≤ ‖eval2 M τ y‖ ∧ ‖eval2 M τ y‖ ≤ C₂)
     (e₁ : K₁ = (1 + 2 * |Real.log C₁ - Real.log (δ ^ 4 ^ g)|) / δ) (e₂ : K₂ = 1 + 2 * |Real.log C₂ - Real.log δ|)
     (e₃ : K₃ = 1 + 2 * |Real.log C₁ - Real.log 1|) : ∀ T ∈ siegelBlockMatrices g r, IsReduced3 c₀ (tau2 T) → ∀ Y, 2 ≤ Y → HasCoordinateNormBounds 𝒯 Y (co M T) →
@@ -53,16 +53,16 @@ theorem im_le_log_of_theta_estimates {C₁ δ C₂ K₁ K₂ K₃ : ℝ} (hδ : 
   have p2 : 0 ≤ K₂ * Real.log Y := mul_nonneg (by rw [e₂]; positivity) (by linarith)
   have hK3LogNonneg : 0 ≤ K₃ * Real.log Y := mul_nonneg (by rw [e₃]; positivity) (by linarith)
   have hC2Nonneg : 0 ≤ C₂ * (2 * Real.log Y + K₁ * Real.log Y) := mul_nonneg hC₂.le (by linarith)
-  have hI : ∀ o, |(quadratic_limit_of_bounded_defect (hSignSq T) o).im| ≤ (K₂ + K₃ + C₂ * (2 + K₁)) * Real.log Y := fun o => by
+  have hI : ∀ o, |(quadraticFormValue (hSignSq T) o).im| ≤ (K₂ + K₃ + C₂ * (2 + K₁)) * Real.log Y := fun o => by
     have hb : ‖fun c => co M T (o, c)‖ =
-        Real.exp (-(Real.pi * (quadratic_limit_of_bounded_defect (hSignSq T) o).im)) * ‖eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)‖ :=
+        Real.exp (-(Real.pi * (quadraticFormValue (hSignSq T) o).im)) * ‖eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)‖ :=
       norm_eq_of_perm_scaled (Equiv.refl _) (Real.exp_pos _).le fun c => by
         rw [Equiv.refl_apply, coord_eq_levelTheta_mul_exp hT, norm_mul, norm_ex2, mul_comm, div_ofNat_im]
         congr 3; ring
     have hb' : ‖fun c => co M T (o, c)‖ ≤ ‖co M T‖ :=
       (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun c => norm_le_pi_norm _ _
     obtain ⟨l1, routing_lower_bound⟩ := hl _ hr (lowerUnit T *ᵥ normExponent o)
-    generalize (quadratic_limit_of_bounded_defect (hSignSq T) o).im = w at hb ⊢
+    generalize (quadraticFormValue (hSignSq T) o).im = w at hb ⊢
     have u1 := le_log_bound_of_exp_decay (t := Real.pi * w) hδ hC₂ hY (n1.trans ((k2 o).trans (mul_le_mul_of_nonneg_left (by
       rw [hb, mul_comm]; exact mul_le_mul_of_nonneg_right routing_lower_bound (Real.exp_pos _).le) hYNonneg)))
     have hLeMul3 := le_log_bound_of_exp_decay (t := -(Real.pi * w) + -(C₂ * (1 + imaginaryTrace (tau2 T)))) one_pos hC₁ hY (by
@@ -105,7 +105,7 @@ end MixedShimura2.B.ThetaTransformationHypotheses
 
 namespace MixedShimura2.UniformizationLift
 open Filter Topology Matrix Complex Siegel2 MixedShimura2.Special2 NumberField Siegel2.uniformHeightOrSubspace.I
-open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding act5 heightSubmodule DefiningMatrices)
+open Siegel2.AnalyticUniformization (Point3 sym upperTriangularCoords act5 heightSubmodule DefiningMatrices)
 open Siegel2.FrobeniusProjectiveFiltration (integralClosureSubring baseKernel val intPolyEval ImportedModel HasPermutationExpansion)
 open Siegel2.uniformHeightOrSubspace (IsCharacteristicCover Control IsSmallRationalPoint netParams shiftedRenamedPoly complexify2 IsHeightBounded3)
 open Siegel2.uniformHeightOrSubspace.R (sym_of_isSymm)
@@ -132,11 +132,11 @@ theorem posDef_of_dominant_bound (base_ad_cube_mul_vec : MixedCoordinateStatemen
   obtain ⟨a1, a2, a3, hMulLeftLe, -⟩ := (base_ad_cube_mul_vec g r).2.1 (tau2 T) h.2 (lowerUnit T) _ hSymAdd
   generalize point2 _ _ _ = T' at a1 a2 a3 hMulLeftLe
   have n : ∀ c, ‖MixedShimura2.co M T' c‖ = ‖MixedShimura2.co M T c₀‖ * (‖s (cond j I.u' I.u c)‖ *
-      Real.exp (μ * (mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ))) := fun c => by
+      Real.exp (μ * (pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ))) := fun c => by
     rw [← mul_assoc, ← norm_mul, ← show _ = s (cond j I.u' I.u c) from congrFun e c, F.embed2, mul_div_cancel₀ _ h0,
       (((b1 g r).1 T h).2.2.2 M c).1, (((b1 g r).1 T' a1).2.2.2 M c).1, a2, a3, hMulLeftLe, add_mulVec, dotProduct_add,
       add_div, GaloisActionOnDomainPoints.ex_add, ← mul_assoc, norm_mul, GaloisActionOnDomainPoints.norm_ex2, smul_mulVec, one_mulVec, dotProduct_smul,
-      show (fun j => (mul_vec_eq_of_cm_fixed_torsion c.1 j : ℂ)) ⬝ᵥ (fun j => (mul_vec_eq_of_cm_fixed_torsion c.1 j : ℂ)) = (((mul_vec_eq_of_cm_fixed_torsion c.1 ⬝ᵥ mul_vec_eq_of_cm_fixed_torsion c.1 : ℚ) : ℝ) : ℂ) by
+      show (fun j => (pairIndicator c.1 j : ℂ)) ⬝ᵥ (fun j => (pairIndicator c.1 j : ℂ)) = (((pairIndicator c.1 ⬝ᵥ pairIndicator c.1 : ℚ) : ℝ) : ℂ) by
         simp [dotProduct]]
     congr 2
     simp only [smul_eq_mul, neg_mul, mul_assoc, ← ofReal_mul, div_ofNat_im, neg_im, I_mul_im, ofReal_re]
@@ -196,9 +196,9 @@ theorem graph_entry_bound_explicit (hPullData : ComplexStructureEquivariance) {q
         (by norm_num))))).trans (by linarith), norm_zero.trans_le (by linarith), norm_zero.trans_le (by linarith),
     (o _ a b (by simp)).trans (by linarith)]
 
-theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDeterminantBounds) (hComp11 : hErrorNonneg2.hTwoLeShift) (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
+theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDeterminantBounds) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
     (hAuxRel2 : ProductCompatibilityStatement) (b1 : hBOne) {c 𝒯} (hRelation3 : Good g M c 𝒯) (b : ThetaFamilyStructure g r M 𝒯) {auxConst3 hTwoLeC K e q : ℕ}
-    (H1 : ∀ (τ : CoordinateFamily g) k η, IsReduced3 c τ → hErrorNonneg2.Support2 M k τ → hErrorNonneg2.HasIntegralHeightBound M k τ η →
+    (H1 : ∀ (τ : CoordinateFamily g) k η, IsReduced3 c τ → ThetaAndLieBounds.Support2 M k τ → ThetaAndLieBounds.HasIntegralHeightBound M k τ η →
       ∀ i j, |hcLe2 τ i j| ≤ auxConst3 * ((Module.finrank ℚ k + 1) * η + 1)) (H2 : DominantSetImBound r 𝒯 hTwoLeC)
     (hGraphApprox : ∀ (T : CoordinateFamily (g + r)) (c P : ℝ), IsReducedMixedPoint c T → 1 ≤ P → Control P (hcLe2 (tau2 T)) → (∀ i j, |(hSignSq T i j).im| ≤ P) → Control (K * P) (inducedMap T))
     (hPreserve3 : NormalizerSizePolyBound (g + g) (r + r) M e) (hq : Fintype.card (PreservesUpper (g + g) (r + r) M × PreservesUpper (g + g) (r + r) M) = q) :
@@ -235,7 +235,7 @@ theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDete
       h.2.2.2.2.1 ▸ (hs _).1, fun i => by
         have : ∀ c, MixedShimura2.co M (reindexedBlockDiagonal T T') c = _ * _ * (a c : ℂ) := fun c => (hπ T h.1 T' h.2.1 c).trans
           ((congrArg₂ _ (hCoordFactorization false _) (hCoordFactorization true _)).trans (mul_mul_mul_comm _ _ _ _))
-        rw [mem_roots_map_of_eval_eq_zero, this, this, mul_div_mul_left _ _ (mul_ne_zero (n0 false) (n0 true))]
+        rw [coordinateRatio, this, this, mul_div_mul_left _ _ (mul_ne_zero (n0 false) (n0 true))]
         rfl⟩
     have t0 : 0 ≤ ht fun i : _ × _ => a i.1 / a i.2 :=
       div_nonneg (Finset.sum_nonneg fun _ _ => Height.zero_le_logHeight₁ _) d0.le
@@ -250,12 +250,12 @@ theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDete
     replace hCoordFactorization := hCoordFactorization j
     replace n0 := n0 j
     generalize cond j T' T = T₀, cond j I.u' I.u = u at t1 t2 hCoordFactorization n0
-    have nu : ∀ c, bound_of_combined_polynomial_families M (tau2 T₀) c = _ := fun c => (((b1 g r).1 T₀ t1).2.2.2 M (none, c)).2.symm.trans (hCoordFactorization _)
+    have nu : ∀ c, thetaConstantAtLevel M (tau2 T₀) c = _ := fun c => (((b1 g r).1 T₀ t1).2.2.2 M (none, c)).2.symm.trans (hCoordFactorization _)
     obtain ⟨α, a1, a2⟩ := (base_ad_cube_mul_vec g r).2.2.2.2.2.2 c hRelation3.red.2 T₀ t1
     obtain ⟨-, -, ⟨γ, a3⟩, hMulLeftLe⟩ := arithmetic_action_domain_and_fiber routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec a1 t1
     obtain ⟨hCompLeft, hCompRight⟩ := (hComp11 g γ (tau2 T₀)).2 M c 𝒯 k hRelation3.base hRelation3.grading_rep.1 ⟨t1.2, ‹_›,
       (h.2.2.2.2.1 ▸ (hs I.ζ).1 : Special2.seq2 M ∈ k), fun c c' => by
-      rw [ratio_const_of_sq_eq, nu, nu, mul_div_mul_left _ _ n0]
+      rw [valueRatio, nu, nu, mul_div_mul_left _ _ n0]
       exact div_mem (hs _).2.1 (hs _).2.1⟩
     have b1 := H1 _ k η (a3 ▸ a2.2.1) hCompLeft (hCompRight η ⟨by linarith, _, inv_ne_zero n0, fun c => by
       rw [nu, inv_mul_cancel_left₀ n0]; exact (hs _).2⟩)
@@ -280,7 +280,7 @@ theorem exists_level32_quotient_card (G : ℕ) : ∃ (R : Type) (_ : Monoid R) (
     (Fintype.card_congr Matrix.of.symm).trans (by simp), fun _ h => GaloisActionOnDomainPoints.congr_iff_limMatrix_eq.2 (h.trans (map_one _).symm)⟩
 
 theorem uniform_bound_of_hypotheses (hSum8 : AnalyticUniformization.hLambdaBounds) (hAuxInput12 : AnalyticUniformization.ActionCocycleIdentities) (hStep53 : AnalyticUniformization.hJCube) (c0 : AnalyticUniformization.ArithmeticComputability) (ci : AnalyticUniformization.InverseFunctionTheorem2) (c2 : AnalyticUniformization.LevelFourPeriodicVectorsFixed) (p1 : FrobeniusProjectiveFiltration.hMulBound6)
-    (guardedPhi : FrobeniusProjectiveFiltration.ResiduePowerLifting) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (re : uniformHeightOrSubspace.SmallRelationTransfer) (frameEquations : uniformHeightOrSubspace.BoundedDefiningPolynomialsExist) (op : uniformHeightOrSubspace.boundedRationalInteriorBall) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize)
+    (guardedPhi : FrobeniusProjectiveFiltration.ResiduePowerLifting) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (re : uniformHeightOrSubspace.SmallRelationTransfer) (frameEquations : uniformHeightOrSubspace.BoundedDefiningPolynomialsExist) (op : uniformHeightOrSubspace.boundedRationalInteriorBall) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize)
     (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (X₀ : B.ThetaTransformationHypotheses) (hAuxRel2 : ProductCompatibilityStatement) {R₁ : ℕ} (G : ZilberPink3.ThetaBoundsAndRelations g M (GrowthBounds.E 95 M))
     (hT : ∀ U, U ∈ admissibleFamilies g M ↔ IsCharacteristicCover U) (polynomial_cut_statement_holds : ZilberPink3.BoundedThetaChartEquations) (lv : ZilberPink3.logT 6 g M) (hRankBound10 : ZilberPink3.layeredSizeAtMost g r M R₁)
     (lc : NormalizerSizePolyBound (g + g) (r + r) M (GrowthBounds.E 41 R₁)) : LambdaSystemBound g r M (GrowthBounds.E 42 R₁) := fun m n R₀ hR hb hm₀ hn₀ => by
@@ -306,7 +306,7 @@ theorem uniform_bound_of_hypotheses (hSum8 : AnalyticUniformization.hLambdaBound
   choose 𝓔 hOneLeE5 E2 using polynomial_cut_statement_holds g M lv r R₁ hRankBound10
   have hKPow := fun c₀ T h h' f hf => (hOneLeE5 c₀ f hf).2 T h h'
   replace hOneLeE5 := fun c₀ f hf => (hOneLeE5 c₀ f hf).1
-  have hPowLe : coordinateBound g (GrowthBounds.E 95 M) * 4 ^ g ≤ GrowthBounds.E 1 R₀ := GrowthBounds.exists_power_series_correction (k := 0) hR (by
+  have hPowLe : coordinateBound g (GrowthBounds.E 95 M) * 4 ^ g ≤ GrowthBounds.E 1 R₀ := GrowthBounds.le_E_succ_of_Le (k := 0) hR (by
     unfold coordinateBound
     generalize GrowthBounds.E 95 M = y at hE95Le
     repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))
@@ -328,8 +328,8 @@ theorem uniform_bound_of_hypotheses (hSum8 : AnalyticUniformization.hLambdaBound
   obtain ⟨R', _, _, f, hFSpec, hf⟩ := exists_level32_quotient_card (augmentedCoordinates g r)
   obtain ⟨ν, hν⟩ : ∃ ν, ν = n + 2 + (c + 1) + (m + Fintype.card R') + (k + 1) * auxConstant +
     (C' * 2 + 1) + e' * e + e' := ⟨_, rfl⟩
-  refine ⟨C, ν, GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR (by rw [hC]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))),
-    GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR (by rw [hν, hFSpec, e₁, hC', hCeilEq, hValueEq, augmentedCoordinates]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))),
+  refine ⟨C, ν, GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR (by rw [hC]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))),
+    GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR (by rw [hν, hFSpec, e₁, hC', hCeilEq, hValueEq, augmentedCoordinates]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))),
     fun L _ _ _ I c₀ t τ τ' S X Z T ξ ev N D hDSpec hDAux => ?_⟩
   clear hE95Le hE4Le hE41Le hE9Le hRBound hRAdd hRChain hPowLe hC hC' hValueEq hCeilEq e₁ hFSpec b₁ b₂ hOneLeE5 scaled_pair_bound_of_coordinate_change r1 hg₀ hr₀ hMLeR hb hm₀ hn₀
   have hTwoLeX := D.two

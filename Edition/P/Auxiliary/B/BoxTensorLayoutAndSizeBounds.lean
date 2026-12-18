@@ -163,7 +163,7 @@ lemma orientedFactor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ nor
   unfold orientedFactor
   split_ifs
   exacts [hA _ _, hA _ _,
-    ⟨(IsSign.indicator2 _).f670928, (norm_indicator_le_one _).trans (one_le_pow₀ (by norm_num))⟩]
+    ⟨(IsSign.indicator2 _).varsInRange, (norm_indicator_le_one _).trans (one_le_pow₀ (by norm_num))⟩]
 
 lemma norm_sum_assignments_le {B : Type} [Fintype B] {f : (B → F) → LaurentPoly} {n : ℕ} (h : ∀ b, norm2 D (f b) ≤ 2 ^ n) :
     norm2 D (∑ b, f b) ≤ 2 ^ (card B + n) := by
@@ -183,7 +183,7 @@ lemma boxTensor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ norm2 D 
       := by
   unfold boxTensor branchSpace
   refine ⟨VarsInRange.sum2 fun u _ => VarsInRange.sum2 fun v _ => VarsInRange.sum2 fun m _ =>
-    (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun b _ => (orientedFactor_bounds A hA _ _ _ _).1), ?_⟩
+    (IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun b _ => (orientedFactor_bounds A hA _ _ _ _).1), ?_⟩
   refine (norm_sum_assignments_le fun u => norm_sum_assignments_le fun v => norm_sum_assignments_le fun m => norm_indicator_mul_le.trans
     (norm_prod_le_pow fun b => (orientedFactor_bounds A hA _ _ _ _).2)).trans_eq ?_
   congr 1

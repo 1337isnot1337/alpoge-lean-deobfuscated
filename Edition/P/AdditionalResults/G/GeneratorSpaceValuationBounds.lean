@@ -6,7 +6,7 @@ of the relevant spaces, and applies a Jacobian estimate to frame coordinates.
 import P.AdditionalResults.D.DerivationFramesAndCartierReduction
 set_option autoImplicit false
 
-namespace DerivationHeights.Frame2.hPos13
+namespace DerivationHeights.Frame2.GeneratorValuations
 open Filter BoundContext Submodule BoundContext.InfiniteDepthScaling
 noncomputable section
 section
@@ -140,4 +140,4 @@ theorem valuation_bound_of_frame (logDerivativeBound_holds : LogDerivativeBound2
       (pow_lt_pow_right₀ β (Nat.mul_lt_mul_of_pos_right (lt_add_one _) hs)) p0)
 
 end
-end DerivationHeights.Frame2.hPos13
+end DerivationHeights.Frame2.GeneratorValuations

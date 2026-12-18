@@ -1,6 +1,8 @@
 /- Reading edition
 Proves every root has a shift by a root of the normalized derivative, or zero, that is
-nearest among critical points, using derivative factorization and symbol inheritance.
+nearest among critical points. Distance is measured by the given weight on constant
+coefficients. The proof uses derivative factorization and symbol inheritance. It also
+transfers constant coefficient vanishing to the shifted polynomial.
 -/
 
 import P.ExplicitBounds.P.PowerSeriesRootBoundFramework
@@ -42,7 +44,7 @@ theorem derivative_eq_smul_normalized (n : ℕ) (g : (PowerSeries L)[X]) [CharZe
 
 variable [CharZero L]
 
-theorem monic_and_natDegree5 {g : (PowerSeries L)[X]} {n : ℕ} (hg : g.Monic)
+theorem monic_and_natDegree {g : (PowerSeries L)[X]} {n : ℕ} (hg : g.Monic)
     (hd : g.natDegree = n + 1) :
     (normalizedDerivative n g).Monic ∧ (normalizedDerivative n g).natDegree = n := by
   have hn : ((n : PowerSeries L) + 1) ≠ 0 := by
@@ -90,8 +92,8 @@ open ShiftAssembly in
 theorem nearest_critical_shift_exists : ShiftAssembly := by
   intro hS hC hU L _ _ _ w n g x hg hd hsym hx
   classical
-  obtain ⟨hMemSet, hpd⟩ := monic_and_natDegree5 hg hd
-  obtain ⟨b, hpb, -, -⟩ := hS L n (normalizedDerivative n g) hMemSet hpd
+  obtain ⟨hMonic, hpd⟩ := monic_and_natDegree hg hd
+  obtain ⟨b, hpb, -, -⟩ := hS L n (normalizedDerivative n g) hMonic hpd
     (fun s hs => hsym s (mem_symbols_of_deriv2 hs))
   have hFactor : ∀ k, hasseCharpoly n k g = ∏ i, (X - C ((hasseDeriv k g).eval (b i))) := by
     intro k

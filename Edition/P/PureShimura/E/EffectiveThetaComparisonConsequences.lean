@@ -14,13 +14,13 @@ noncomputable section
 namespace PureShimura2.AlgebraicIdempotentExists.Q
 open Matrix Complex PureShimura2.Z.logT
 open Transfer4 (Lower2)
-open W (reindexRat AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative Le ExplicitAbc CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement expTwoPiIDeriv)
-open hPowDiv2 (hasBoundedRepresentationData)
+open W (reindexRat AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative Le ExplicitAbc CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement domainComplexDimension)
+open SubdataAndModularForms (hasBoundedRepresentationData)
 open W.BoundedIntegralClosure (bounded_integrality_closure)
 open GeometricPointStabilizers (SymplecticGrowth ThetaHeightUnderHeckeBound)
-open PureShimura2.hLtMulDivSucc.T
+open PureShimura2.ModelValuationsAndHeights.T
 variable {D₀ D : Datum2} {S : Scheme2} {n c : ℕ} {r : Datum2 → ℕ → ℕ} {z : ∀ D M, Vec2 D.n ℝ → Fin (r D M) → ℂ}
-theorem periodic_witness_of_strong_witness {rank10 : ℕ} (hCore17 : PureShimuraBounds2.ContainsSpecialLinear2 rank10) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (s0 : isIrreducibleDatum D₀) (_ : c ≤ rank10) (kl : (killingMatrix2 D₀.L ℤ).det.natAbs ≤ PureShimuraBounds2.A 6 rank10)
+theorem periodic_witness_of_strong_witness {rank10 : ℕ} (hCore17 : PureShimuraBounds2.ScaleAtLeast65536 rank10) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (s0 : isIrreducibleDatum D₀) (_ : c ≤ rank10) (kl : (killingMatrix2 D₀.L ℤ).det.natAbs ≤ PureShimuraBounds2.A 6 rank10)
     (seq2 : PureShimuraBounds2.EffectiveStabilizerBounds.scaledThetaComparison S D₀ ((PureShimuraBounds2.EffectiveStabilizerBounds.proj2 D₀ + 5) ^ c) rank10 (z D₀ 3)) (h : PureShimuraBounds2.EffectiveStabilizerBounds.strongCoordinateWitness S D₀ (n + D₀.n) c r z) : ∃ c ≤ PureShimuraBounds2.A 30 rank10, PureShimuraBounds2.EffectiveStabilizerBounds.periodicCoordinateWitness S D₀ n c := by
   replace h := fun D ι X a b c d => h D ι X 3 a b c three_pos dvd_rfl d
   obtain ⟨c₀, -⟩ := height_bound_of_offdiag D₀
@@ -67,7 +67,7 @@ theorem periodic_witness_of_strong_witness {rank10 : ℕ} (hCore17 : PureShimura
       mul_nonneg (by positivity : (0 : ℝ) ≤ w₀ + 1) (w₂.cast_nonneg.trans this)]
   · simp only [Pi.smul_apply, smul_eq_mul]
     ring
-theorem theta_transport_of_strong_witness {rank10 : ℕ} (hCore17 : PureShimuraBounds2.ContainsSpecialLinear2 rank10) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (s0 : isIrreducibleDatum D) (_ : c ≤ rank10) (kl : (killingMatrix2 D.L ℤ).det.natAbs ≤ PureShimuraBounds2.A 6 rank10)
+theorem theta_transport_of_strong_witness {rank10 : ℕ} (hCore17 : PureShimuraBounds2.ScaleAtLeast65536 rank10) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (s0 : isIrreducibleDatum D) (_ : c ≤ rank10) (kl : (killingMatrix2 D.L ℤ).det.natAbs ≤ PureShimuraBounds2.A 6 rank10)
     (seq2 : PureShimuraBounds2.EffectiveStabilizerBounds.scaledThetaComparison S D ((PureShimuraBounds2.EffectiveStabilizerBounds.proj2 D + 5) ^ c) rank10 (z D 3)) (h : PureShimuraBounds2.EffectiveStabilizerBounds.strongCoordinateWitness S D (n + D.n) c r z) : ∃ c ≤ PureShimuraBounds2.A 30 rank10, PureShimuraBounds2.EffectiveStabilizerBounds.thetaTransportBound S D c := by
   obtain ⟨c₀, -⟩ := height_bound_of_offdiag D
   have exists_injective_family_of_distinct_fibers := growthBound_one (D := D)

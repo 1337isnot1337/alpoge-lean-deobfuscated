@@ -7,7 +7,7 @@ import P.NumberFields.T.TeichmullerWordsFromDigitExpansions
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
@@ -45,7 +45,7 @@ theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : 
     have hIMemPair : i ∈ ({0, i} : Finset ℕ) := by simp
     refine hPrimitiveClosure hEvalSingle toPoint p m {0, i} (C i) ?_ ?_ ?_ ?_ v hu ?_
     · intro a ha hF _ _ j hj
-      exact ⟨X.ζ (linearCombo a j), base lim p m Ω κ X O a j (hF 0 hZeroMemPair) ha hj,
+      exact ⟨X.ζ (cyclicSubmodule a j), base lim p m Ω κ X O a j (hF 0 hZeroMemPair) ha hj,
         fun s hs => hSwapFixesLine p m Ω κ X s i a j (hF 0 hZeroMemPair) (hF i hIMemPair) hs⟩
     · intro v v' hWitness hInSet2 hVPrime hc _ _ j hj
       obtain ⟨y, hy, hs⟩ := hWitness (hInSet2 0 hZeroMemPair) (hInSet2 i hIMemPair) j hj

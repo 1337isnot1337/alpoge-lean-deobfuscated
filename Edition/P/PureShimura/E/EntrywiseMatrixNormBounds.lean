@@ -63,6 +63,6 @@ theorem bound_one_mul [Fintype κ'] {M : Matrix Iota κ' A} {N : Matrix κ' κ A
   simpa using mul zero_le_one hs h e
 theorem bound_mul_one [Fintype κ'] {M : Matrix Iota κ' A} {N : Matrix κ' κ A} (hr : 0 ≤ r) (h : EntriesBoundedBy2 r M) (e : EntriesBoundedBy2 1 N) : EntriesBoundedBy2 r (M * N) := by
   simpa using mul hr zero_le_one h e
-theorem controlled_approx_of_same_point [NormOneClass A] [DecidableEq κ] {M : Matrix κ κ A} (hr : r ≤ 1) (h : EntriesBoundedBy2 r (M - 1)) : EntriesBoundedBy2 1 M := by
+theorem entriesBounded_one_of_sub_one [NormOneClass A] [DecidableEq κ] {M : Matrix κ κ A} (hr : r ≤ 1) (h : EntriesBoundedBy2 r (M - 1)) : EntriesBoundedBy2 1 M := by
   simpa using add (mono h hr) entriesBounded_one
 end PureShimura2.MainAssembly2.X

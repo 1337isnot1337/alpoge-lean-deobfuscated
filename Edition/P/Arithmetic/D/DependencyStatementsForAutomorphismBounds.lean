@@ -217,7 +217,7 @@ def OrthonormalBasisReduces : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ 
 def LengthDataFromReduction : Prop := forAllReductionModels fun _ Ω F _ _ _ _ _ _ C b S M => ∀ N' e u ζ γ (G : GraphAutomorphism S), IsReductionInvariant C b M N' →
   CyclicInertiaData C.N N' b e u ζ γ → (∀ k, IterateCompatible M (galoisTransport C (γ ^ k)) G k) → (∀ β, M.branchLength (G.π β) = M.branchLength β) →
   (∀ β ∈ S.nodeSupport2, ∃ c ∈ N'.1, M.par β * M.par (S.other4 β) = algebraMap Ω F c) →
-    (∃ lam, CyclicGraphData S G e ζ lam ∧ ∀ β ∈ S.positiveDegreeBranches, M.chain_of_normal β = edgeWeight2 S e lam β * b.positiveOrderInf C.N) ∧
+    (∃ lam, CyclicGraphData S G e ζ lam ∧ ∀ β ∈ S.positiveDegreeBranches, M.branchLengthPairSum β = edgeWeight2 S e lam β * b.positiveOrderInf C.N) ∧
       (S.nodeSupport2 = ∅ → G.Φ = 1 → C.Good b)
 
 def AgeEqualsValuationSum : Prop := forAllReductionModels fun _ Ω F _ _ _ _ _ _ C b S M => ∀ N' e u ζ γ (G : GraphAutomorphism S) (r : ℕ) (q : Fin r → F)

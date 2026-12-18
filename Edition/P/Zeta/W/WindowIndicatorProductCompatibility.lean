@@ -135,7 +135,7 @@ private theorem exp_one_fifth_le : Real.exp (1 / 5) ≤ 5 / 4 := by
   linarith
 
 theorem productCompatibility_windowIndicator {C c c₀ : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} (hE : ScaleBounds7 c sc g) {ε Θ : ℝ} {r κ m N : ℕ} {ϖ : ℝ≥0}
-    {i₀ kl logTwoSteps : ℕ} (hS : TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hC : 10 ≤ C) (hc : c₀ + 2 ≤ c) {q₀ : ℕ}
+    {i₀ kl logTwoSteps : ℕ} (hS : FilterParameterBounds C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps) (hC : 10 ≤ C) (hc : c₀ + 2 ≤ c) {q₀ : ℕ}
     (hq₀ : q₀.Prime) (hqZeroEpsLower : 4 / ε ≤ q₀) (hqZeroEpsUpper : (q₀ : ℝ) ≤ 10 / ε) (α : CoordIndex2 κ m) :
     ZetaTheory.ProductCompatibleRescaling.ProductCompatibility c₀ sc g q₀ (i₀ - kl) (kl + logTwoSteps) m (windowIndicatorSum g i₀ kl logTwoSteps α) N := by
   obtain ⟨hR, hESecond, -, -⟩ := hE
@@ -204,9 +204,9 @@ theorem productCompatibility_windowIndicator {C c c₀ : ℕ} {sc : InfiniteDept
 theorem combined_entropy_error_le_rpow {ι : Type} [Fintype ι] {T e' τ H : ℝ} (y : ι → ℝ) (hT : (10 : ℝ) ^ 12 ≤ T)
     (he'0 : 0 ≤ e') (hOneLeE4 : e' ≤ (T ^ 21)⁻¹) (hTauLower : 0 ≤ τ) (hτ : τ ≤ (T ^ 84)⁻¹) (hy0 : ∀ i, 0 ≤ y i)
     (hy : ∀ i, y i ≤ (T ^ 100)⁻¹) (hM : (Fintype.card ι : ℝ) ≤ T) (hH : H ≤ T ^ 2) :
-    2 * (∑ i, (70 * e' + 20 * conditionalEntropy_le_error_bound (2 * y i + 2 * τ) (4 * T)) +
+    2 * (∑ i, (70 * e' + 20 * entropyScale (2 * y i + 2 * τ) (4 * T)) +
       √(2 * ((Fintype.card ι : ℝ) * (T ^ 100)⁻¹) +
-        (2 * ∑ i, (70 * e' + 20 * conditionalEntropy_le_error_bound (2 * y i + 2 * τ) (4 * T))) * √H)) ≤
+        (2 * ∑ i, (70 * e' + 20 * entropyScale (2 * y i + 2 * τ) (4 * T))) * √H)) ≤
       T ^ (-((1 / 3 : ℝ) ^ 5)) := by
   have hOneLeT5 : (1 : ℝ) ≤ T := le_trans (by norm_num) hT
   have hTPos : (0 : ℝ) < T := lt_of_lt_of_le one_pos hOneLeT5
@@ -227,7 +227,7 @@ theorem combined_entropy_error_le_rpow {ι : Type} [Fintype ι] {T e' τ H : ℝ
     rw [Real.rpow_neg_one] at h1
     exact h1
   refine le_trans ?_ hgoal
-  have hEntropyBound : ∀ i, conditionalEntropy_le_error_bound (2 * y i + 2 * τ) (4 * T) ≤ 3 * u ^ 21 := by
+  have hEntropyBound : ∀ i, entropyScale (2 * y i + 2 * τ) (4 * T) ≤ 3 * u ^ 21 := by
     intro i
     have hx0 : 0 ≤ 2 * y i + 2 * τ := by linarith [hy0 i]
     have hPowMono5 : u ^ 100 ≤ u ^ 84 := pow_le_pow_of_le_one hu0.le (by linarith) (by norm_num)
@@ -254,15 +254,15 @@ theorem combined_entropy_error_le_rpow {ι : Type} [Fintype ι] {T e' τ H : ℝ
         rw [h5]
         nlinarith
       linarith
-    unfold conditionalEntropy_le_error_bound
+    unfold entropyScale
     rw [Real.sqrt_le_left (by positivity)]
     · have : (3 * u ^ 21) ^ 2 = 9 * u ^ 42 := by ring
       rw [this]
       have hU42Nonneg : 0 ≤ u ^ 42 := by positivity
       linarith
   have huLeOne : u ≤ 1 := by linarith
-  have hEntropyNonneg : ∀ i, 0 ≤ conditionalEntropy_le_error_bound (2 * y i + 2 * τ) (4 * T) := fun i => by unfold conditionalEntropy_le_error_bound; positivity
-  set E := ∑ i, (70 * e' + 20 * conditionalEntropy_le_error_bound (2 * y i + 2 * τ) (4 * T)) with hEEq2
+  have hEntropyNonneg : ∀ i, 0 ≤ entropyScale (2 * y i + 2 * τ) (4 * T) := fun i => by unfold entropyScale; positivity
+  set E := ∑ i, (70 * e' + 20 * entropyScale (2 * y i + 2 * τ) (4 * T)) with hEEq2
   have hENonneg : 0 ≤ E := Finset.sum_nonneg (fun i _ => by have := hEntropyNonneg i; positivity)
   have hCardMulU : (Fintype.card ι : ℝ) * u ≤ 1 := by
     calc (Fintype.card ι : ℝ) * u ≤ T * u := mul_le_mul_of_nonneg_right hM hu0.le

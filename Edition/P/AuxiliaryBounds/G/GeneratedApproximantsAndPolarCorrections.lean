@@ -123,7 +123,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : Ext L)
 theorem exists_disjoint_generated_approx {k : ℕ} {A : Fin k → h.W.M.Sub Unit} (hA : h.FixedAtomicDecomposition k A) :
     ∃ supportedSet : ℝ, ∀ I₀ : Finset CoordSlot, ∃ (T : Fin k → h.W.M.Sub Unit) (J : Fin k → Finset CoordSlot),
       (∀ i j, i ≠ j → Disjoint (J i) (J j)) ∧ (∀ j, Disjoint (J j) I₀) ∧
-      ∀ j, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F (J j)) Unit (T j) ∧
+      ∀ j, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F (J j)) Unit (T j) ∧
         ValuedLattice.dist2 (T j) (A j) ≤ 1 / (10 * (Fintype.card h.D : ℝ) ^ 2) ∧ -h.normalizedDegreeScore (T j) ≤ supportedSet := by
   have hε : (0 : ℝ) < 1 / (10 * (Fintype.card h.D : ℝ) ^ 2) := by
     have : 0 < Fintype.card h.D := Fintype.card_pos_iff.mpr h.b.index_nonempty
@@ -169,10 +169,10 @@ theorem exists_polar_correction : ∃ c : ℝ, ∀ (x : h.W.M.F) (I₀ : Finset 
   obtain ⟨T, J, -, -, hTBound⟩ := hT ∅
   rw [hd] at hTBound
   set evalSet := Finset.univ.biUnion J with hEvalSetEq
-  have hSupport : supportedSteps PartitionPath.IsAdapted2 h.W.F evalSet ⊆ h.W.basicSubs := by
+  have hSupport : supportedSteps PartitionPath.IsFinitelyAdapted h.W.F evalSet ⊆ h.W.basicSubs := by
     rintro U ⟨y, a, hy, -, rfl⟩
     exact ⟨y, a, hy, rfl⟩
-  have hGeneratedBySupport : ∀ j, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F evalSet) Unit (T j) := fun j =>
+  have hGeneratedBySupport : ∀ j, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F evalSet) Unit (T j) := fun j =>
     GeneratedApproximation.generated_mono2 (supported_steps_mono (Finset.subset_biUnion_of_mem J (Finset.mem_univ j))) (hTBound j).1
   have hTGenerated : ∀ j, h.W.Generated (T j) := fun j => GeneratedApproximation.generated_mono2 hSupport (hGeneratedBySupport j)
   obtain ⟨F, hFSpec, hF⟩ := StepValues.exists_finset_generated_indicator_sum_steps h T hTGenerated
@@ -279,7 +279,7 @@ theorem exists_polar_correction : ∃ c : ℝ, ∀ (x : h.W.M.F) (I₀ : Finset 
   have hMassOne : AuxiliaryTheory.mass2 (h.W.M.Sub Unit) = 1 := by rw [FiniteRankModel.lattice_unitDim_eq]; exact h.W.mass
   have hCenteredStep : ∀ t, weightedSum.center2.step t = weightedSum.step (t + 2 * (d * θ)) := fun t => by
     rw [hCenteredEq, one_smul, Filtration2.step_translate, hμ, sub_neg_eq_add]
-  have hD := unit_submodule_family_top (W := h.W) (supportedSteps PartitionPath.IsAdapted2 h.W.F evalSet)
+  have hD := unit_submodule_family_top (W := h.W) (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F evalSet)
   have hCenteredSupport : SupportedOn evalSet weightedSum.center2 := by
     apply supported_of_steps_in_approx_closure
     intro t
@@ -287,7 +287,7 @@ theorem exists_polar_correction : ∃ c : ℝ, ∀ (x : h.W.M.F) (I₀ : Finset 
     rw [hMapR]
     exact GeneratedApproximation.finsetBoxSum_step_mem h hD _ (fun j t => hD.smul_step_of_ne_zero (cc j)
       (GeneratedApproximation.boolIndicator_step_mem hD
-        (FiniteRankModel.generated_mem_approxClosure2 (M := h.W.M) (𝒰 := supportedSteps PartitionPath.IsAdapted2 h.W.F evalSet) (hGeneratedBySupport j))) t) _
+        (FiniteRankModel.generated_mem_approxClosure2 (M := h.W.M) (𝒰 := supportedSteps PartitionPath.IsFinitelyAdapted h.W.F evalSet) (hGeneratedBySupport j))) t) _
   obtain ⟨g, I', hSwap, hDisjoint⟩ := exists_involutive_swap_disjoint evalSet I₀
   refine ⟨g • weightedSum.center2, I', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [EquivariantModel.smul_eq_actOn]; exact h.isFiniteBasic_modularAction g hCenteredFiniteBasic

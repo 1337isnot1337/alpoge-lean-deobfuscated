@@ -1,7 +1,21 @@
 /- Reading edition
-Normalizes irreducible factors of monic polynomials, transports irreducibility to a level
-field via a retraction, and lifts residue roots of the specialized equation to Witt
-solutions.
+Transports frame solutions and ideal vanishing along ring homomorphisms; proves
+Witt-vector lemmas for Verschiebung and Frobenius, units and simple roots from
+coefficient `0`, and truncation agreement. For a monic polynomial over
+`MvPolynomial (Fin s) k`, normalizes its irreducible factors to monic irreducible
+factors whose product is the polynomial, with the product of all but one factor as
+cofactor. Bounds total degrees after substitution, constant-parameter specialization,
+and `optionEquivLeft`. Transports irreducibility along a retraction, and hence sends
+each normalized factor, for `0 < n`, to an irreducible polynomial over the level field.
+Lifts a residue root of the specialized equation to a Witt frame realization when the
+specialized denominator does not vanish at the residue coordinates, and replaces a
+realization by one with truncated auxiliary coordinates.
+Warning: `exists_glb_finite_approx` asserts no greatest lower bound;
+`eval_specializedEquation` is about an arbitrary polynomial, not
+`specializedEquation`; `constantSpecialization` and `totalDegree_constant_eval_le`
+specialize only the parameter variables to constants, leaving the remaining variables;
+`normalizedFactor` is proved monic and irreducible only under `q.Monic`; `hThetaEval`
+is coefficient agreement below `n`, not an evaluation.
 -/
 
 import P.ExplicitBounds.L.LaurentFramesAndWittEliminationConditions
@@ -412,7 +426,7 @@ theorem exists_lift_of_residue_root {I : Ideal (MvPolynomial γ ℤ)} (hM : sati
     ((c g).coeff 0)) (fun l => residueEval T (X l)) r (𝓜.el f)) hClosed17 hEvalDlIsUnit hEvalAtRoot
     (fun f => by rw [← mul_assoc, IsUnit.mul_val_inv, one_mul])).1
   rw [eval_specializedEquation] at hSpec24
-  obtain ⟨Θ, hΘ, hThetaEval2⟩ := WittPerturbations.witt_root_lifting p F 1 (𝓜.W.map (evalParamsAndVars
+  obtain ⟨Θ, hΘ, hThetaCoeffAgreeBelowOne⟩ := WittPerturbations.witt_root_lifting p F 1 (𝓜.W.map (evalParamsAndVars
       (liftedConstants c F) T))
     (WittVector.teichmuller p r) one_pos
     (by
@@ -430,7 +444,7 @@ theorem exists_lift_of_residue_root {I : Ideal (MvPolynomial γ ℤ)} (hM : sati
   have hdl : IsUnit (evalParamsAndVars (liftedConstants c F) T 𝓜.dl) :=
     is_unit_of_coeff_zero_is_unit (by rw [constantCoeff_eval_specialization]; exact hd.isUnit)
   refine ⟨Θ, fun f => ↑hdl.unit⁻¹ * evalAtRoot (liftedConstants c F) T Θ (𝓜.el f),
-    (hThetaEval2 0 one_pos).trans (WittVector.teichmuller_coeff_zero _ _), hdl, ?_, fun f => ?_⟩
+    (hThetaCoeffAgreeBelowOne 0 one_pos).trans (WittVector.teichmuller_coeff_zero _ _), hdl, ?_, fun f => ?_⟩
   · rw [Polynomial.eval_map] at hΘ; exact hΘ
   · rw [← mul_assoc, IsUnit.mul_val_inv, one_mul]
 

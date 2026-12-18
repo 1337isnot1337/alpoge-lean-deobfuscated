@@ -243,7 +243,7 @@ theorem transformedFamily_eq_pull (hq : 0 < q) {g g' : Matrix (Fin 2) (Fin 2) K}
       · omega
       · have := (lt_residue_count_iff2 hr e (j + i / q)).2 (by rw [Nat.mul_add]; omega)
         omega
-    · rw [← extractResidue_expand_mul hq, map_pow, ← hl, ← pow_mul, ← mul_assoc, ← pow_add, hd, right_independent_of_basis_change]
+    · rw [← extractResidue_expand_mul hq, map_pow, ← hl, ← pow_mul, ← mul_assoc, ← pow_add, hd, transformedMonomial]
   · refine SubmoduleModel.Sub.le_iff_pointwise.2 fun x hx => ?_
     suffices act2 M.W (coeffMatrix LinearMap.id e e) x ∈ (transformedFamily g' (fun j => A (j / q)) e).1 by
       rwa [coeff_matrix_id (K := K), arithmeticAction_one_apply] at this
@@ -264,7 +264,7 @@ theorem transformedFamily_eq_pull (hq : 0 < q) {g g' : Matrix (Fin 2) (Fin 2) K}
           omega
         · rw [mul_tsub]
           omega
-      · rw [insertResidue_apply, right_independent_of_basis_change, map_mul, map_pow (expand K q) (linearForm g 0), ← hl, ← pow_mul]
+      · rw [insertResidue_apply, transformedMonomial, map_mul, map_pow (expand K q) (linearForm g 0), ← hl, ← pow_mul]
         ring
 
 end PolynomialAction

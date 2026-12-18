@@ -55,7 +55,7 @@ theorem Support2.hAnalytic2 {f : ι → ℂ → ℂ} (hf : ∀ i, AnalyticAt ℂ
   | inv _ h0 a => exact a.inv h0
   | congr _ e a => exact a.congr e
 
-theorem Support2.exists_power_series_correction (D : Derivation C ℂ ℂ) {f : ι → ℂ → ℂ}
+theorem Support2.derivation_eq_deriv_and_deriv_mem (D : Derivation C ℂ ℂ) {f : ι → ℂ → ℂ}
     (hf : ∀ i, AnalyticAt ℂ (f i) 0 ∧ D (f i 0) = deriv (f i) 0 ∧ Support2 C f (deriv (f i))) {g : ℂ → ℂ}
     (h : Support2 C f g) : D (g 0) = deriv g 0 ∧ Support2 C f (deriv g) := by
   have hAnalytic2 : ∀ {g : ℂ → ℂ}, Support2 C f g → ∀ᶠ s in 𝓝 (0 : ℂ), DifferentiableAt ℂ g s := fun h =>
@@ -95,7 +95,7 @@ theorem Support2.topPath (D : Derivation C ℂ ℂ) {f : ι → ℂ → ℂ}
     | zero => exact fun _ _ _ => by simp
     | succ n ih =>
       intro g h h0
-      obtain ⟨h1, h2⟩ := h.exists_power_series_correction D hf
+      obtain ⟨h1, h2⟩ := h.derivation_eq_deriv_and_deriv_mem D hf
       have h3 := (h.hAnalytic2 fun i => (hf i).1).analyticOrderAt_deriv_add_one
       simp only [h0, sub_zero] at h3
       rw [← h3, Nat.cast_succ]

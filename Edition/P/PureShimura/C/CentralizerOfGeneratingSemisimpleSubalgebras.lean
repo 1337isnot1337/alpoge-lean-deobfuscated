@@ -196,7 +196,7 @@ theorem mem_of_four_le_finrank (l : 4 ≤ finrank ℂ (matrixCentralizer f)) : a
 end
 
 omit [IsKilling ℂ 𝔤] in
-theorem normalize_with_positions [IsSimple ℂ 𝔤] (powAct : CartanConjugacy) (toPoint2 : CentralizerRankDichotomy) {𝔲 : LieSubalgebra ℂ 𝔤} [IsKilling ℂ 𝔲] {𝔥 : LieSubalgebra ℂ 𝔲} {𝓜}
+theorem lie_eq_zero_of_centralizes_of_generatingSetData [IsSimple ℂ 𝔤] (powAct : CartanConjugacy) (toPoint2 : CentralizerRankDichotomy) {𝔲 : LieSubalgebra ℂ 𝔤} [IsKilling ℂ 𝔲] {𝔥 : LieSubalgebra ℂ 𝔲} {𝓜}
     (d : GeneratingSetData 𝔥 𝓜) (c : ∀ μ ∈ 𝓜, LieAlgebra.ad ℂ 𝔤 μ.1 ^ 3 = LieAlgebra.ad ℂ 𝔤 μ.1) {a : 𝔤} (h : ∀ x ∈ 𝔥, ⁅x.1, a⁆ = 0) (x : 𝔲) :
     ⁅x.1, a⁆ = 0 := by
   have := (faithful_representation_statement 𝔲 𝔥 𝓜 d).1
@@ -239,7 +239,7 @@ theorem centralizer_of_dense_specialization : CentralizerVanishingReduction := f
   by_cases s : IsSimple ℂ 𝔤
   · have := isKilling_ideal f.rangeRestrict.kerᶜ
     have := (LieEquiv.ofBijective _ (bijective_restrict_kerCompl _ f.surjective_rangeRestrict)).isKilling
-    exact normalize_with_positions ih powAct toPoint2 ((faithful_representation_statement 𝔲 𝔥 𝓜 d).2.2 _ _ f.surjective_rangeRestrict) (Set.forall_mem_image.2 c)
+    exact lie_eq_zero_of_centralizes_of_generatingSetData ih powAct toPoint2 ((faithful_representation_statement 𝔲 𝔥 𝓜 d).2.2 _ _ f.surjective_rangeRestrict) (Set.forall_mem_image.2 c)
       (fun _ ⟨y, m, e⟩ => e ▸ h y m) (f.rangeRestrict x)
   have k : ∀ I : LieIdeal ℂ 𝔤, I ≠ ⊥ → ∀ a : 𝔤, (∀ y ∈ I, ⁅y, a⁆ = 0) → (∀ x ∈ 𝔥, ⁅f x, a⁆ = 0) → ⁅f x, a⁆ = 0 :=
       fun I n a m h => by

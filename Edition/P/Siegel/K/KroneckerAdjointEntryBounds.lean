@@ -8,7 +8,7 @@ import P.Siegel.C.CommutantTransportAndCongruences
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -176,4 +176,4 @@ theorem conj_entry_bound_assembly (h1 : coefficientNorm2) (h2 : GramDeterminantB
       ← transpose_mul, hGammaSpec, transpose_one, one_kronecker_one, one_mul, e, trace_smul, smul_eq_mul]
     nlinarith [mul_le_mul_of_nonneg_left this hDPos.le]
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

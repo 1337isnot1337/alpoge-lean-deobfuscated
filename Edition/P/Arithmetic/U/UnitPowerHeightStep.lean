@@ -29,7 +29,7 @@ theorem place_norm_pow (hPL : ProductFormulaProperties) {F : Type} [Field F] [Nu
 
 theorem val_mul_pow {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A)
     (e : ℕ) : z.val (b * a ^ e) = z.val b * z.val a ^ e := by
-  rw [mem_and_val_mul z hb (z.A.pow_mem ha e), val_eq_phi_of_mem23 z (z.A.pow_mem ha e), val_eq_phi_of_mem23 z ha]
+  rw [val_mul_of_mem z hb (z.A.pow_mem ha e), val_eq_phi_of_mem23 z (z.A.pow_mem ha e), val_eq_phi_of_mem23 z ha]
   congr 1
   exact map_pow z.φ ⟨a, ha⟩ e
 

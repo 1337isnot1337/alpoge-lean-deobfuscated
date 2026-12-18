@@ -17,10 +17,10 @@ private noncomputable def thetaWithCharacteristic4 (Ω : Matrix (Fin g) (Fin g) 
   ∑' l, ex (characteristicShift a l ⬝ᵥ Ω *ᵥ characteristicShift a l + 2 * (characteristicShift a l ⬝ᵥ (z + hcLe2 a.2)))
 
 private theorem theta_eq_characteristic_series (z : Fin g → ℂ) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    phaseCorrectedThetaValue M Ω z l = thetaWithCharacteristic4 Ω z (torsion_of_smooth_case M l) := by
+    phaseCorrectedThetaValue M Ω z l = thetaWithCharacteristic4 Ω z (scaledShiftPoint M l) := by
   rw [phaseCorrectedThetaValue, weightedThetaSeries4, thetaWithCharacteristic4, ← tsum_mul_left]
   refine tsum_congr fun v => ?_
-  generalize torsion_of_smooth_case M l = a
+  generalize scaledShiftPoint M l = a
   have e : 2 * (characteristicShift a v ⬝ᵥ hcLe2 a.2) = hcLe2 a.1 ⬝ᵥ hcLe2 a.2 + (fun i => 2 * (v i : ℂ) + a.1 i) ⬝ᵥ hcLe2 a.2 := by
     simp only [dotProduct, characteristicShift, hcLe2, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
@@ -56,18 +56,18 @@ private theorem theta_characteristic_translate (h : Ω.IsSymm) (z : Fin g → �
 private theorem ex_zpow (t : ℂ) (n : ℤ) : ex t ^ n = ex (n * t) := by
   rw [ex, ex, ← Complex.exp_int_mul, mul_left_comm]
 
-private theorem scaled_lattice_point_add (l m : (Fin g → ℤ) × (Fin g → ℤ)) : torsion_of_smooth_case M (l + m) = torsion_of_smooth_case M l + torsion_of_smooth_case M m := by
-  ext i <;> simp [torsion_of_smooth_case, localShiftPoint, mul_add]
+private theorem scaled_lattice_point_add (l m : (Fin g → ℤ) × (Fin g → ℤ)) : scaledShiftPoint M (l + m) = scaledShiftPoint M l + scaledShiftPoint M m := by
+  ext i <;> simp [scaledShiftPoint, localShiftPoint, mul_add]
 
 theorem theta_index_add_level_smul (hM : M ≠ 0) (z : Fin g → ℂ) (l m : (Fin g → ℤ) × (Fin g → ℤ)) :
     phaseCorrectedThetaValue M Ω z (l + (M : ℤ) • m) = ex (2 / M ^ 2) ^ (M * (l.1 ⬝ᵥ m.2)) * phaseCorrectedThetaValue M Ω z l := by
   have h : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM
   have h' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-  have e : torsion_of_smooth_case M (l + (M : ℤ) • m) = torsion_of_smooth_case M l + localShiftPoint m := by
-    ext i <;> simp [torsion_of_smooth_case, localShiftPoint, mul_add, inv_mul_cancel_left₀ h]
+  have e : scaledShiftPoint M (l + (M : ℤ) • m) = scaledShiftPoint M l + localShiftPoint m := by
+    ext i <;> simp [scaledShiftPoint, localShiftPoint, mul_add, inv_mul_cancel_left₀ h]
   rw [theta_eq_characteristic_series, theta_eq_characteristic_series, e, theta_characteristic_add_lattice, ex_zpow]
   congr 2
-  simp only [dotProduct, hcLe2, torsion_of_smooth_case, localShiftPoint, Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
+  simp only [dotProduct, hcLe2, scaledShiftPoint, localShiftPoint, Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
   push_cast
   simp only [Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ => by field_simp
@@ -75,25 +75,25 @@ theorem theta_index_add_level_smul (hM : M ≠ 0) (z : Fin g → ℂ) (l m : (Fi
 theorem theta_scale_level_and_index (hk : k ≠ 0) (z : Fin g → ℂ) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
     phaseCorrectedThetaValue (M * k) Ω z ((k : ℤ) • l) = phaseCorrectedThetaValue M Ω z l := by
   have h : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hk
-  have e : torsion_of_smooth_case (M * k) ((k : ℤ) • l) = torsion_of_smooth_case M l := by
-    ext i <;> simp [torsion_of_smooth_case, localShiftPoint, mul_comm _ (M : ℝ)⁻¹, mul_assoc, inv_mul_cancel_left₀ h]
+  have e : scaledShiftPoint (M * k) ((k : ℤ) • l) = scaledShiftPoint M l := by
+    ext i <;> simp [scaledShiftPoint, localShiftPoint, mul_comm _ (M : ℝ)⁻¹, mul_assoc, inv_mul_cancel_left₀ h]
   rw [theta_eq_characteristic_series, theta_eq_characteristic_series, e]
 
 theorem theta_translate_scaled_lattice (h : CellAssignment Ω) (z : Fin g → ℂ) (a l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    phaseCorrectedThetaValue M Ω (z + remaining_condition Ω (torsion_of_smooth_case M a)) l =
-      ex (-(hcLe2 (torsion_of_smooth_case M a).1 ⬝ᵥ (Ω *ᵥ hcLe2 (torsion_of_smooth_case M a).1 + 2 • (z + hcLe2 (torsion_of_smooth_case M a).2)))) *
+    phaseCorrectedThetaValue M Ω (z + remaining_condition Ω (scaledShiftPoint M a)) l =
+      ex (-(hcLe2 (scaledShiftPoint M a).1 ⬝ᵥ (Ω *ᵥ hcLe2 (scaledShiftPoint M a).1 + 2 • (z + hcLe2 (scaledShiftPoint M a).2)))) *
         ex (2 / M ^ 2) ^ (-(a.1 ⬝ᵥ l.2)) * phaseCorrectedThetaValue M Ω z (l + a) := by
   rw [theta_eq_characteristic_series, theta_eq_characteristic_series, scaled_lattice_point_add, theta_characteristic_translate h.1, ex_zpow]
   congr 3
-  simp only [dotProduct, hcLe2, torsion_of_smooth_case, localShiftPoint, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
+  simp only [dotProduct, hcLe2, scaledShiftPoint, localShiftPoint, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
   push_cast
   simp only [Finset.mul_sum, Finset.sum_mul, neg_mul, neg_inj]
   exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem twisted_theta_one_eq_thetaSeries (h : CellAssignment Ω) (z : Fin g → ℂ) : scaledPhaseCorrectedTheta M 1 Ω z = thetaSeries M Ω z := by
   funext c
-  have e : torsion_of_smooth_case M (fun j => ((c.1 j : ℕ) : ℤ), fun j => ((1 * c.2 j : ℕ) : ℤ)) = point2 c := by
-    ext i <;> simp [torsion_of_smooth_case, localShiftPoint, point2, div_eq_inv_mul]
+  have e : scaledShiftPoint M (fun j => ((c.1 j : ℕ) : ℤ), fun j => ((1 * c.2 j : ℕ) : ℤ)) = point2 c := by
+    ext i <;> simp [scaledShiftPoint, localShiftPoint, point2, div_eq_inv_mul]
   rw [scaledPhaseCorrectedTheta, phaseCorrectedThetaValue, e]
   exact (congrFun (right_jet_eq_weighted_theta_sum (P := (Ω, z)) h c) (.inl (.inl true))).symm
 
@@ -144,7 +144,7 @@ private theorem coverage_scale_second_of_odd (hM : M ≠ 0) {k : ℕ} (hk : Odd 
   have h1 := congrFun (congrArg Prod.snd hl) i
   have h2 := congrArg (Int.cast : ℤ → ℝ) (scaleCharacteristic_coe hM (2 * j + 1) (χ c) i)
   have h3 : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM
-  simp only [point2, torsion_of_smooth_case, localShiftPoint, Prod.snd_sub, Pi.sub_apply, Prod.smul_snd, Pi.smul_apply, smul_eq_mul,
+  simp only [point2, scaledShiftPoint, localShiftPoint, Prod.snd_sub, Pi.sub_apply, Prod.smul_snd, Pi.smul_apply, smul_eq_mul,
     Function.comp] at h1 ⊢
   generalize (2 * j + 1) * (χ c).2 i / M = m at h2 ⊢
   push_cast at h1 h2 ⊢

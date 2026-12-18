@@ -223,10 +223,10 @@ theorem infinite_place_data_of_construction (hC : IntegerApproxRealPlaces) : Inf
     rw [hZDef, hW]
     linarith
   have hZ2 : 2 ≤ Z := by linarith
-  set e : ℝ := (hDEq2 N q d t : ℝ) with he
+  set e : ℝ := (weightDenominator N q d t : ℝ) with he
   have he1 : 1 ≤ e := by
-    have : 1 ≤ hDEq2 N q d t := by
-      unfold hDEq2
+    have : 1 ≤ weightDenominator N q d t := by
+      unfold weightDenominator
       exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (Nat.succ_ne_zero _))
     rw [he]
     exact_mod_cast this
@@ -415,9 +415,9 @@ theorem infinite_place_data_of_construction (hC : IntegerApproxRealPlaces) : Inf
     rw [show 2 * A * J - 1 - 1 = 2 * A * J - 2 by ring] at h4
     linarith [hExpLeEpsDiag v]
 
-  have hPlacePowMulEq : ∀ v : InfinitePlace F, v (((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ : 𝓞 F) : F) =
-      v ((∑ ρ, ε ρ : 𝓞 F) : F) ^ hDEq2 N q d t * v (θ : F) := fun v => place_coe_pow_mul v _ _ _
-  have hPlacePowMulPos : ∀ v : InfinitePlace F, 0 < v (((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ : 𝓞 F) : F) := fun v => by
+  have hPlacePowMulEq : ∀ v : InfinitePlace F, v (((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ : 𝓞 F) : F) =
+      v ((∑ ρ, ε ρ : 𝓞 F) : F) ^ weightDenominator N q d t * v (θ : F) := fun v => place_coe_pow_mul v _ _ _
+  have hPlacePowMulPos : ∀ v : InfinitePlace F, 0 < v (((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ : 𝓞 F) : F) := fun v => by
     rw [hPlacePowMulEq]
     exact mul_pos (pow_pos ((Real.exp_pos _).trans_le (hEpsilonSumLower v)) _)
       ((Real.exp_pos _).trans_le (hThetaLower v))
@@ -479,8 +479,8 @@ theorem infinite_place_data_of_construction (hC : IntegerApproxRealPlaces) : Inf
     rw [hPlacePowMulEq]
     have hThetaLeExpTwoAJ : v (θ : F) ≤ Real.exp (2 * A * J) :=
       (hThetaUpper v).trans (Real.exp_le_exp.mpr (by linarith [hJLeAAddMulJ v]))
-    calc v ((∑ ρ, ε ρ : 𝓞 F) : F) ^ hDEq2 N q d t * v (θ : F)
-        ≤ Real.exp (2 * A * J + 1 + Real.log d) ^ hDEq2 N q d t * Real.exp (2 * A * J) :=
+    calc v ((∑ ρ, ε ρ : 𝓞 F) : F) ^ weightDenominator N q d t * v (θ : F)
+        ≤ Real.exp (2 * A * J + 1 + Real.log d) ^ weightDenominator N q d t * Real.exp (2 * A * J) :=
           mul_le_mul (pow_le_pow_left₀ (apply_nonneg _ _) (hEpsilonSumUpper v) _) hThetaLeExpTwoAJ (apply_nonneg _ _)
             (by positivity)
       _ = Real.exp (e * (2 * A * J + 1 + Real.log d) + 2 * A * J) := by
@@ -494,11 +494,11 @@ theorem infinite_place_data_of_construction (hC : IntegerApproxRealPlaces) : Inf
     simp at hpos
 
   ·
-    have hnorm : |(Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) : ℝ)| =
-        ∏ v : InfinitePlace F, v (((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ : 𝓞 F) : F) ^ v.mult := by
+    have hnorm : |(Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) : ℝ)| =
+        ∏ v : InfinitePlace F, v (((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ : 𝓞 F) : F) ^ v.mult := by
       rw [InfinitePlace.prod_eq_abs_norm, ← Algebra.coe_norm_int, Rat.cast_abs, Rat.cast_intCast]
     have hLogProdLower : ∀ v : InfinitePlace F, (2 * A * J - 2) * e + ((A - infinitePlaceWeightSum q t (c v)) * J - 1) ≤
-        Real.log (v (((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ : 𝓞 F) : F)) := fun v => by
+        Real.log (v (((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ : 𝓞 F) : F)) := fun v => by
       have hs0 := (Real.exp_pos _).trans_le (hEpsilonSumLower v)
       have hThetaPos := (Real.exp_pos _).trans_le (hThetaLower v)
       rw [hPlacePowMulEq, Real.log_mul (pow_pos hs0 _).ne' hThetaPos.ne', Real.log_pow, ← he]

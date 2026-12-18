@@ -1,6 +1,6 @@
 /- Reading edition
-Defines masked pushforwards and bounded injective routing, proves closure under shifts and
-composition, and bounds output weight using input counts grouped by color.
+Defines maskedPushforward, HasBoundedRouting, and HasShiftedRouting, lifts bounded
+routing via shifts, composes shifted routings, and bounds output weight by color.
 -/
 
 module
@@ -119,7 +119,7 @@ lemma HasShiftedRouting.comp {G : (BinaryVector T × Q → F) → Prop} {ν : (B
     (translated_comp_coordwise (f := fun y i => y (r₂ i)) h'.2 fun _ => .coord3 _))) (by simp) fun x => ?_
   simp only [r₁, r₂, Sum.elim_inl, Sum.elim_inr, indicator_mul, Option.forall, Option.elim_none, Option.elim_some]
   generalize (fun p : BinaryVector T × Q => x p.1 (.inl p.2)) = S
-  refine (Carry2.sum_indicator_eq_mul (fun g b => maskedPushforward S (ν S) (b.2.elim S fun k p => x p.1 (.inr (.inl p.2, k))) (g, b.1))
+  refine (Carry2.sum_indicator_of_unique (fun g b => maskedPushforward S (ν S) (b.2.elim S fun k p => x p.1 (.inr (.inl p.2, k))) (g, b.1))
     fun u => ⟨?_, ?_⟩).symm
   · rintro ⟨⟨g₁, m₁⟩, g₂, m₂⟩
     have e : (fun p : BinaryVector T × Q₁ => u p.1 (p.2, none)) = maskedPushforward S (ν S) S := funext fun p => (m₁ _ _).1

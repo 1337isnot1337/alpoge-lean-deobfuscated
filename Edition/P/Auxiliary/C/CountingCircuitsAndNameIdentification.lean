@@ -61,14 +61,14 @@ lemma binary_add_circuit (n : ℕ) : ∀ {ι : Type} {a b c : (ι → F) → Fin
     have := hCarryIdentity p q i; have := ZMod.val_lt r; have := ZMod.val_lt (p + q + i)
     omega
 
-def height_bound_of_offdiag {J : Type} [Fintype J] (S : J → Prop) (t : ℕ) : ℕ :=
+def prefixCount {J : Type} [Fintype J] (S : J → Prop) (t : ℕ) : ℕ :=
   #{j | S j ∧ (Fintype.equivFin J j : ℕ) < t}
-lemma prefixCount_card {J : Type} [Fintype J] (S : J → Prop) : height_bound_of_offdiag S (card J) = #{j | S j} := by
-  simp [height_bound_of_offdiag]
+lemma prefixCount_card {J : Type} [Fintype J] (S : J → Prop) : prefixCount S (card J) = #{j | S j} := by
+  simp [prefixCount]
 
 private lemma prefix_count_succ {J : Type} [Fintype J] (S : J → Prop) (t : Fin (card J)) :
-    height_bound_of_offdiag S (t + 1) = height_bound_of_offdiag S t + if S ((Fintype.equivFin J).symm t) then 1 else 0 := by
-  simp only [height_bound_of_offdiag, card_filter]
+    prefixCount S (t + 1) = prefixCount S t + if S ((Fintype.equivFin J).symm t) then 1 else 0 := by
+  simp only [prefixCount, card_filter]
   rw [← Fintype.sum_ite_eq' ((Fintype.equivFin J).symm t) fun j => if S j then 1 else 0,
     ← sum_add_distrib]
   refine sum_congr rfl fun j _ => ?_
@@ -79,7 +79,7 @@ lemma prefix_count_circuit {ι J : Type} [Fintype J] [Nonempty ι] {w : ℕ} {ac
     {r : (ι → F) → Fin (card J + 1) → Fin w → F} (ha : ∀ j, DependsOnOneCoord (act · j))
     (hr : ∀ t k, DependsOnOneCoord (r · t k)) :
     hasSizeBound ((card J + 1) * (6 * w + 1)) fun x =>
-      indicator2 (∀ t, binaryEncode (r x t) = height_bound_of_offdiag (act x · = 1) t) := by
+      indicator2 (∀ t, binaryEncode (r x t) = prefixCount (act x · = 1) t) := by
   refine of_size_le (congr_fun2 (indicator_and (binary_add_circuit w (fun _ => DependsOnOneCoord.const 0) (fun _ => DependsOnOneCoord.const 0) (hr 0)
     (DependsOnOneCoord.const 0)) (indicator_forall fun t : Fin (card J) => binary_add_circuit w (hr t.castSucc) (fun _ => DependsOnOneCoord.const 0)
       (hr t.succ) (ha ((Fintype.equivFin J).symm t)))) fun x => bool_indicator_congr ?_)
@@ -87,7 +87,7 @@ lemma prefix_count_circuit {ι J : Type} [Fintype J] [Nonempty ι] {w : ℕ} {ac
   have n0 : ∀ m, binaryEncode (fun _ : Fin m => (0 : F)) = 0 := fun m => by simp [binaryEncode_eq_sum]
   have hWitness : ∀ a : F, a.val = if a = 1 then 1 else 0 := by decide
   simp only [n0, ZMod.val_zero, add_zero]
-  have c0 : height_bound_of_offdiag (act x · = 1) 0 = 0 := by simp [height_bound_of_offdiag]
+  have c0 : prefixCount (act x · = 1) 0 = 0 := by simp [prefixCount]
   constructor
   · exact fun h => ⟨(h 0).trans c0, fun t => by
       rw [h, h, Fin.val_succ, prefix_count_succ, Fin.val_castSucc, hWitness]; split_ifs <;> rfl⟩
@@ -221,20 +221,20 @@ theorem compaction_rule : HasActiveSelectionBound := fun ι J Kv _ _ σ n act va
         exacts [DependsOnOneCoord.coord3 _, ((ha j).reindex2 Sum.inl).map fun a =>
           (if a = 1 then 0 else binaryDecode (σ + 1) (e j + 1)) k, DependsOnOneCoord.const _, DependsOnOneCoord.const _])
       (by rintro (j | i) k; exacts [(hWitness j k).reindex2 _, (ho i k).reindex2 _]))).elim
-    (fun x => Sum.elim (fun p => binaryDecode (σ + 1) (height_bound_of_offdiag (act x · = 1) p.1) p.2) fun i : Fin n =>
-      indicator2 ((i : ℕ) < height_bound_of_offdiag (act x · = 1) (card J))) fun x b => ?_) ?_
+    (fun x => Sum.elim (fun p => binaryDecode (σ + 1) (prefixCount (act x · = 1) p.1) p.2) fun i : Fin n =>
+      indicator2 ((i : ℕ) < prefixCount (act x · = 1) (card J))) fun x b => ?_) ?_
   · obtain ⟨r, fl, rfl⟩ : ∃ r fl, b = Sum.elim r fl := ⟨_, _, (Sum.elim_comp_inl_inr b).symm⟩
     simp only [Sum.elim_inl, Sum.elim_inr, zero_ne_one, and_false, or_false, Prod.forall, hFunctionPairAux]
-    have cl : ∀ t, height_bound_of_offdiag (act x · = 1) t < 2 ^ (σ + 1) := fun t => (card_le_univ _).trans_lt hN
-    have hGrowthRateEq2 : ∀ j, growthRate (act x · = 1) j = height_bound_of_offdiag (act x · = 1) (e j) := fun j => rfl
+    have cl : ∀ t, prefixCount (act x · = 1) t < 2 ^ (σ + 1) := fun t => (card_le_univ _).trans_lt hN
+    have hGrowthRateEq2 : ∀ j, growthRate (act x · = 1) j = prefixCount (act x · = 1) (e j) := fun j => rfl
     constructor
     · rintro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
-      have hr : r = fun p => binaryDecode (σ + 1) (height_bound_of_offdiag (act x · = 1) p.1) p.2 := funext fun p =>
+      have hr : r = fun p => binaryDecode (σ + 1) (prefixCount (act x · = 1) p.1) p.2 := funext fun p =>
         congrFun (binaryEncode_injective ((h1 p.1).trans (hEncodeDecode (cl _)).symm)) p.2
-      have hfl : fl = fun i : Fin n => indicator2 ((i : ℕ) < height_bound_of_offdiag (act x · = 1) (card J)) :=
+      have hfl : fl = fun i : Fin n => indicator2 ((i : ℕ) < prefixCount (act x · = 1) (card J)) :=
         funext fun i => by rw [eq_indicator_iff_one_iff, h2, h1, hEncodeDecode (hIndexLtTwoPow i), Fin.val_last]
       refine ⟨⟨hr, hfl⟩, fun i => ?_⟩
-      by_cases hi : (i : ℕ) < height_bound_of_offdiag (act x · = 1) (card J)
+      by_cases hi : (i : ℕ) < prefixCount (act x · = 1) (card J)
       · obtain ⟨j, hS, hj⟩ := exists_rank_eq (by rwa [prefixCount_card] at hi)
         have := h4 (Sum.inl j) (Sum.inr i) (by simp [hS, hr, ← hj, hGrowthRateEq2])
         rw [← hj, compact_at_rank (S := (act x · = 1)) hS]; exact this.symm

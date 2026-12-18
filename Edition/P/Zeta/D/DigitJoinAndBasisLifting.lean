@@ -187,13 +187,13 @@ theorem exists_uniform_realization (w₀ : Setup2 L) (ϖ : 𝓞 L) :
         Uniform2 (fun o (y : ν × Fin (r + 1)) => Z y o) ∧
         prob (fun o => ∃ x : Fin (r + 1) × ν,
           ∑ l : Fin (r + 1), (((l : ℕ).choose (x.1 : ℕ) : ℕ) : 𝓞 L) * ϖ ^ ((l : ℕ) - (x.1 : ℕ)) * w.galoisIntegerLift 1 (Z (x.2, l)) o ≠
-            w.galoisIntegerLift 1 (X x) o + (q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (T o x) - ((q₁ * m : ℕ) : 𝓞 L) * c (T o) x)
+            w.galoisIntegerLift 1 (X x) o + (q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (T o x) - ((q₁ * m : ℕ) : 𝓞 L) * c (T o) x)
           ≤ 4 * ((Fintype.card (Fin (r + 1) × ν) : ℝ) * Fintype.card w.D) * C ^ r / m := by
-  refine ⟨BinomialBlockMatrices.basisMulNorm (w₀.right_independent_of_basis_change 1) ϖ, JoinDecomposition.one_le_basisMulNorm _ _, ?_⟩
+  refine ⟨BinomialBlockMatrices.basisMulNorm (w₀.galoisConjugateBasis 1) ϖ, JoinDecomposition.one_le_basisMulNorm _ _, ?_⟩
   intro w hw ν _ _ r q₁ m _ _ X T hU
-  have hC : BinomialBlockMatrices.basisMulNorm (w.right_independent_of_basis_change 1) ϖ = BinomialBlockMatrices.basisMulNorm (w₀.right_independent_of_basis_change 1) ϖ :=
-    congrArg (fun h : ZeroEstimates.Field.LocalExpansionData L => BinomialBlockMatrices.basisMulNorm (h.right_independent_of_basis_change 1) ϖ) hw
+  have hC : BinomialBlockMatrices.basisMulNorm (w.galoisConjugateBasis 1) ϖ = BinomialBlockMatrices.basisMulNorm (w₀.galoisConjugateBasis 1) ϖ :=
+    congrArg (fun h : ZeroEstimates.Field.LocalExpansionData L => BinomialBlockMatrices.basisMulNorm (h.galoisConjugateBasis 1) ϖ) hw
   rw [← hC]
-  exact JoinDecomposition.integer_lift_carry_error_le (w.right_independent_of_basis_change 1) ϖ X T hU
+  exact JoinDecomposition.integer_lift_carry_error_le (w.galoisConjugateBasis 1) ϖ X T hU
 
 end ZetaTheory.GridApproximation.DigitLifting

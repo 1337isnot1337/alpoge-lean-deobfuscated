@@ -36,7 +36,7 @@ section DimensionTheory3
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 private theorem dim_aeval_of_nilpotent_on_sub {g : M.toSubmoduleModel.endomorphismAlgebra} {f : Polynomial K} (hf : f.coeff 0 = 1) {n : ℕ} {A : M.Sub Unit}
-    (hA : A ≤ Sub.comapEnd (g ^ n) ⊥) : size2 (A.mapEnd (Polynomial.aeval g f) : M.Sub Unit) = size2 A := by
+    (hA : A ≤ Sub.comapEnd (g ^ n) ⊥) : relativeDimension (A.mapEnd (Polynomial.aeval g f) : M.Sub Unit) = relativeDimension A := by
   have hCoprimeX : IsCoprime f Polynomial.X := ⟨1, -f.divX, by
     have h := Polynomial.X_mul_divX_add f
     rw [hf, Polynomial.C_1] at h
@@ -84,13 +84,13 @@ private theorem measurableSet_region_y_le (c : ℝ) :
   refine S.P.measurableSet_truncated_strip.inter ?_
   measurability
 
-private theorem second_nonneg_lt_y {ω : logT (WittPolynomials.CoordIndex dep)} (h : ω ∈ S.P.boundedStrip) (β : WittPolynomials.CoordIndex dep) :
+private theorem second_nonneg_lt_y {ω : SampleSpace (WittPolynomials.CoordIndex dep)} (h : ω ∈ S.P.boundedStrip) (β : WittPolynomials.CoordIndex dep) :
     0 ≤ (ω β).2 ∧ (ω β).2 < S.P.y ω β := by
   have h₁ := (h.1 β).2
-  simp only [lowerUnit] at h₁
-  exact ⟨(h.2 β).1, by simp only [Orthogonal2.y]; linarith⟩
+  simp only [coordSum] at h₁
+  exact ⟨(h.2 β).1, by simp only [StripData.y]; linarith⟩
 
-private theorem measure_region_y_le_bound : (coordinateFamily (coordLevel dep) S.κ).real (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) ≤
+private theorem measure_region_y_le_bound : (gaussianProductMeasure (coordLevel dep) S.κ).real (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) ≤
     2 * (S.P.r * (3 * S.P.N) ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
   have hN := S.eight_le_N
   have hParamBound := S.ceil_N_lt_add_one
@@ -100,7 +100,7 @@ private theorem measure_region_y_le_bound : (coordinateFamily (coordLevel dep) S
   have hVolumeG : volume.real G = (3 * S.P.N) ^ Fintype.card (WittPolynomials.CoordIndex dep) := by
     rw [measureReal_def, Real.volume_Icc_pi_toReal fun _ => by simp only [Pi.zero_apply]; linarith]
     simp
-  have flat := S.ok.hBoxMeasLo G measurableSet_Icc fun x hx β => ⟨hx.1 β, by linarith [hx.2 β]⟩
+  have flat := S.ok.secondSlice_measure_approx G measurableSet_Icc fun x hx β => ⟨hx.1 β, by linarith [hx.2 β]⟩
   rw [hVolumeG] at flat
   have pos : 0 ≤ S.P.r * (3 * S.P.N) ^ Fintype.card (WittPolynomials.CoordIndex dep) := by have := S.ok.r_pos; positivity
   have small : 10 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ≤ 1 := by nlinarith [S.ok.scaled_card_mul_epsilon_le_one, S.ok.ε_pos]
@@ -108,17 +108,17 @@ private theorem measure_region_y_le_bound : (coordinateFamily (coordLevel dep) S
   nlinarith [(abs_le.1 flat).2, mul_le_mul_of_nonneg_right small pos]
 
 private theorem dim_cell_inf_shift_le (β : WittPolynomials.CoordIndex dep) :
-    size2 (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) ⊓
+    relativeDimension (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) ⊓
       S.X.Y (Pi.single β (S.p ^ β.1.2)) (Pi.single β 1) 0 (S.P.A + S.P.Δ - 5 - S.sizeCeiling)) ≤
       2 * (S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep))) := by
   refine (S.X.meet β _ (S.P.A + S.P.Δ - 2 * S.sizeCeiling - 2) _ S.P.s (S.measurableSet_region_y_le _) S.ok.hSNonneg
     fun ω h => ⟨?_, ?_⟩).trans ?_
   · have := h.2 β
-    simp only [Orthogonal2.y] at this
+    simp only [StripData.y] at this
     linarith
   · obtain ⟨h₀, h₁⟩ := S.second_nonneg_lt_y h.1 β
-    have importedHeightGapProof := S.ok.importedHeightGapProof β
-    simp only [Orthogonal2.y] at h₁
+    have hMargin := S.ok.s_le_margin β
+    simp only [StripData.y] at h₁
     have hj : (0 : ℝ) < (coordLevel dep β : ℝ) + 1 := by positivity
     have key : (ω β).1 + (coordLevel dep β * (ω β).1 + (ω β).2) / (coordLevel dep β + 1) + (S.P.A + S.P.Δ) / (coordLevel dep β + 1) ≤
         2 * (S.P.A + S.P.Δ) := by
@@ -130,13 +130,13 @@ private theorem dim_cell_inf_shift_le (β : WittPolynomials.CoordIndex dep) :
     nlinarith [mul_le_mul_of_nonneg_left S.ok.small S.ok.r_pos.le]
 
 theorem dim_lift_cell_inf_lift_le (β : WittPolynomials.CoordIndex dep) :
-    size2 (S.m.lift (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2})) ⊓
+    relativeDimension (S.m.lift (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2})) ⊓
       S.m.lift (S.X.Y (Pi.single β (S.p ^ β.1.2)) (Pi.single β 1) 0 (S.P.A + S.P.Δ - 5 - S.sizeCeiling))) ≤
       5 * S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
   have meet := S.dim_cell_inf_shift_le β
   set E := S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) with hE
   set Y := S.X.Y (Pi.single β (S.p ^ β.1.2)) (Pi.single β 1) 0 (S.P.A + S.P.Δ - 5 - S.sizeCeiling) with hY
-  let T : Set (logT (WittPolynomials.CoordIndex dep)) := {ω | ∃ β, S.P.R ≤ (ω β).2}
+  let T : Set (SampleSpace (WittPolynomials.CoordIndex dep)) := {ω | ∃ β, S.P.R ≤ (ω β).2}
   have hT : MeasurableSet T := by measurability
   have hV := S.P.measurableSet_sum_strip (B := WittPolynomials.CoordIndex dep)
   have hK : S.X.baseKernel S.P ≤ S.X.C.cell S.P.sumStripᶜ ⊔ S.X.C.cell T := by
@@ -148,7 +148,7 @@ theorem dim_lift_cell_inf_lift_le (β : WittPolynomials.CoordIndex dep) :
     exact h.2 ⟨hω.1, fun β' => ⟨(h.1 β').2, hω.2 β'⟩⟩
   have keep : Y = Y ⊓ S.X.C.cell S.P.sumStrip ⊔ Y ⊓ S.X.C.cell S.P.sumStripᶜ :=
     S.X.shifted_step_split_sum_cell β _ {v | ∀ β', S.P.A ≤ v β' ∧ v β' < S.P.A + S.P.Δ} (by measurability)
-  have hInfDimLe : size2 (E ⊓ (Y ⊓ S.X.M S.P ⊔ S.X.baseKernel S.P)) ≤ size2 (E ⊓ Y) + val (S.X.C.cell T) :=
+  have hInfDimLe : relativeDimension (E ⊓ (Y ⊓ S.X.M S.P ⊔ S.X.baseKernel S.P)) ≤ relativeDimension (E ⊓ Y) + val (S.X.C.cell T) :=
     val_inf_le_val_inf_add (S.X.C.cell_isCompl hV) keep
       (S.X.C.cell_mono_ae (S.measurableSet_region_y_le _) hV (LE.le.eventuallySubset fun ω h => h.1.1))
       (by rw [sup_assoc]; exact sup_le_sup inf_le_left hK)
@@ -164,7 +164,7 @@ private theorem coordOperator_pow_eq (β : WittPolynomials.CoordIndex dep) (i : 
   rw [levelPowerOperator, ← pow_mul, map_pow]
 
 private theorem graded_image_coordOperator_pow_le (β : WittPolynomials.CoordIndex dep) (i : ℕ) {H H' : Set (WittPolynomials.CoordIndex dep → ℕ)}
-    (h : ∀ d ∈ H, ∀ d', S.relativeDimensionGain d' β = S.relativeDimensionGain d β + i → (∀ β' ≠ β, S.relativeDimensionGain d' β' = S.relativeDimensionGain d β') → d' ∈ H') :
+    (h : ∀ d ∈ H, ∀ d', S.rescaledCoord d' β = S.rescaledCoord d β + i → (∀ β' ≠ β, S.rescaledCoord d' β' = S.rescaledCoord d β') → d' ∈ H') :
     (S.m.a.G.sub2 H).mapEnd (S.levelPowerOperator β ^ i) ≤ S.m.a.G.sub2 H' := by
   have mv := S.mu_monomial_has_shift (Finsupp.single β (S.p ^ β.1.2 * i))
   rw [← MvPolynomial.X_pow_eq_monomial, ← coordOperator_pow_eq] at mv
@@ -174,15 +174,15 @@ private theorem graded_image_coordOperator_pow_le (β : WittPolynomials.CoordInd
   · rintro _ ⟨d, hd, rfl⟩ -
     refine h d hd _ ?_ fun β' hβ => ?_
     · have hp : (S.p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 S.hp.out.ne_zero
-      simp only [AuxiliaryEstimate.relativeDimensionGain, Pi.add_apply, Pi.smul_apply, Finsupp.single_eq_same, smul_eq_mul]
+      simp only [AuxiliaryEstimate.rescaledCoord, Pi.add_apply, Pi.smul_apply, Finsupp.single_eq_same, smul_eq_mul]
       push_cast
       field_simp
       ring
-    · simp [AuxiliaryEstimate.relativeDimensionGain, Finsupp.single_eq_of_ne hβ]
+    · simp [AuxiliaryEstimate.rescaledCoord, Finsupp.single_eq_of_ne hβ]
 
-private theorem graded_sub_le_lift_bounded_cell : S.m.a.G.sub2 {d | ∀ β', S.relativeDimensionGain d β' ≤ 2 * S.sizeCeiling} ≤
+private theorem graded_sub_le_lift_bounded_cell : S.m.a.G.sub2 {d | ∀ β', S.rescaledCoord d β' ≤ 2 * S.sizeCeiling} ≤
     S.m.lift (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2})) := by
-  refine S.m.a.G.scheme_sub_le_sum_pair fun d hd => (S.m.singleton_le_lift_cell d).trans (S.m.mono (S.X.C.cell_mono_ae ?_ (S.measurableSet_region_y_le _)
+  refine S.m.a.G.sub_le_of_singleton_le fun d hd => (S.m.singleton_le_lift_cell d).trans (S.m.mono (S.X.C.cell_mono_ae ?_ (S.measurableSet_region_y_le _)
     (LE.le.eventuallySubset fun ω h => ⟨h.1, fun β' => ?_⟩)))
   · have := S.P.measurable_y (B := WittPolynomials.CoordIndex dep)
     refine S.P.measurableSet_truncated_strip.inter ?_
@@ -191,26 +191,26 @@ private theorem graded_sub_le_lift_bounded_cell : S.m.a.G.sub2 {d | ∀ β', S.r
 
 private theorem graded_piece_operator_estimate (β : WittPolynomials.CoordIndex dep) {J : S.m.N.toSubmoduleModel.endomorphismAlgebra}
     (hIndexJ : J ∈ WittPolynomials.gradedPiece S.p (PrimeFieldClosure2 S.p) (dep := WittPolynomials.slotLengths dep) S.m.a.T
-      fun w => w β ≤ 2 * S.p ^ (S.linearSubstitution + β.1.2) ∧ ∀ β' ≠ β, w β' = 0) :
-    (S.m.a.G.sub2 {d | S.relativeDimensionGain d β ≤ S.sizeCeiling}).mapEnd
+      fun w => w β ≤ 2 * S.p ^ (S.liftDepth + β.1.2) ∧ ∀ β' ≠ β, w β' = 0) :
+    (S.m.a.G.sub2 {d | S.rescaledCoord d β ≤ S.sizeCeiling}).mapEnd
       (evaluate2 S.m.a.T (WittPolynomials.integerWittPoint S.p (PrimeFieldClosure2 S.p) (Pi.single β ((S.p : ℤ) ^ β.1.2))) * J) ≤
       S.m.lift (S.X.Y (Pi.single β (S.p ^ β.1.2)) (Pi.single β 1) 0 (S.P.A + S.P.Δ - 5 - S.sizeCeiling)) := by
-  have rat_indicator_eq_pencil_box : ratIndicator {β} = Pi.single β 1 := by
+  have finsetIndicator_singleton_eq_single : finsetIndicator {β} = Pi.single β 1 := by
     funext β'
-    simp [ratIndicator, Pi.single_apply]
-  rw [Sub.mapEnd_mul, ← rat_indicator_eq_pencil_box]
+    simp [finsetIndicator, Pi.single_apply]
+  rw [Sub.mapEnd_mul, ← finsetIndicator_singleton_eq_single]
   refine (Sub.map_end_mono _ (S.graded_piece_shift_bound hIndexJ _)).trans (S.m.a.G.endoMap_sub_le_sup ?_)
   rintro _ ⟨d, hd, w, hw, rfl⟩
   refine S.m.move _ _ _ _ ?_
-  have hp : (0 : ℝ) < (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) := pow_pos (Nat.cast_pos.2 S.hp.out.pos) _
-  have hw' : (w β : ℝ) / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) ≤ 2 := (div_le_iff₀ hp).2 (by exact_mod_cast hw.1)
-  have add : S.relativeDimensionGain (d + w) β = S.relativeDimensionGain d β + (w β : ℝ) / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) := by
-    simp only [AuxiliaryEstimate.relativeDimensionGain, Pi.add_apply, Nat.cast_add, add_div]
+  have hp : (0 : ℝ) < (S.p : ℝ) ^ (S.liftDepth + β.1.2) := pow_pos (Nat.cast_pos.2 S.hp.out.pos) _
+  have hw' : (w β : ℝ) / (S.p : ℝ) ^ (S.liftDepth + β.1.2) ≤ 2 := (div_le_iff₀ hp).2 (by exact_mod_cast hw.1)
+  have add : S.rescaledCoord (d + w) β = S.rescaledCoord d β + (w β : ℝ) / (S.p : ℝ) ^ (S.liftDepth + β.1.2) := by
+    simp only [AuxiliaryEstimate.rescaledCoord, Pi.add_apply, Nat.cast_add, add_div]
   rw [Finset.sum_singleton]
-  linarith [show S.relativeDimensionGain d β ≤ S.sizeCeiling from hd]
+  linarith [show S.rescaledCoord d β ≤ S.sizeCeiling from hd]
 
 theorem dim_coord_pow_kernel_inf_graded_le (β : WittPolynomials.CoordIndex dep) :
-    size2 (Sub.comapEnd (S.levelPowerOperator β ^ S.sizeCeiling) ⊥ ⊓ S.m.a.G.sub2 {d | S.relativeDimensionGain d β ≤ S.sizeCeiling ∧ ∀ β', S.relativeDimensionGain d β' ≤ 2 * S.sizeCeiling}) ≤
+    relativeDimension (Sub.comapEnd (S.levelPowerOperator β ^ S.sizeCeiling) ⊥ ⊓ S.m.a.G.sub2 {d | S.rescaledCoord d β ≤ S.sizeCeiling ∧ ∀ β', S.rescaledCoord d β' ≤ 2 * S.sizeCeiling}) ≤
       5 * S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
   obtain ⟨J, hIndexJ, f, hf, e⟩ := S.h.lift.top β
   replace e : _ = Polynomial.aeval (S.levelPowerOperator β) f := e
@@ -225,8 +225,8 @@ theorem dim_coord_pow_kernel_inf_graded_le (β : WittPolynomials.CoordIndex dep)
     exact (Sub.map_end_mono _ (inf_le_right.trans (S.m.a.G.sub_mono_on_support fun d hd _ => hd.1))).trans (S.graded_piece_operator_estimate β hIndexJ)
 
 private theorem dim_prod_kernel_inf_graded_le (T : Finset (WittPolynomials.CoordIndex dep)) :
-    size2 (Sub.comapEnd (S.h.μ (∏ β ∈ T, MvPolynomial.X β ^ (S.p ^ β.1.2 * S.sizeCeiling))) ⊥ ⊓
-      S.m.a.G.sub2 {d | (∀ β ∈ T, S.relativeDimensionGain d β ≤ S.sizeCeiling) ∧ ∀ β, S.relativeDimensionGain d β ≤ 2 * S.sizeCeiling}) ≤
+    relativeDimension (Sub.comapEnd (S.h.μ (∏ β ∈ T, MvPolynomial.X β ^ (S.p ^ β.1.2 * S.sizeCeiling))) ⊥ ⊓
+      S.m.a.G.sub2 {d | (∀ β ∈ T, S.rescaledCoord d β ≤ S.sizeCeiling) ∧ ∀ β, S.rescaledCoord d β ≤ 2 * S.sizeCeiling}) ≤
       T.card * (5 * S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep))) := by
   induction T using Finset.induction_on with
   | empty =>
@@ -249,7 +249,7 @@ private theorem dim_prod_kernel_inf_graded_le (T : Finset (WittPolynomials.Coord
     · exact inf_le_left.trans (inf_le_right.trans
         (S.m.a.G.sub_mono_on_support fun d hd _ => ⟨hd.1 β (Finset.mem_insert_self _ _), hd.2⟩))
 
-theorem kernel : size2 (S.monomialActionKernel ⊓ S.m.a.G.sub2 {d | ∀ β, S.relativeDimensionGain d β ≤ S.sizeCeiling}) ≤
+theorem kernel : relativeDimension (S.monomialActionKernel ⊓ S.m.a.G.sub2 {d | ∀ β, S.rescaledCoord d β ≤ S.sizeCeiling}) ≤
     5 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
   refine le_trans (dim_mono (inf_le_inf_left _ (S.m.a.G.sub_mono_on_support fun d hd _ => ?_)))
     ((S.dim_prod_kernel_inf_graded_le Finset.univ).trans_eq ?_)

@@ -9,7 +9,7 @@ import P.PureShimura.S.SymmetricDomainKernelAndMetricAxioms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 
 theorem exists_gram_factor {j : ℕ} (T : Matrix (Fin j) (Fin j) ℝ) (hT : T.PosSemidef) :
@@ -239,4 +239,4 @@ theorem admissibility_along_disc2 : AdmissibilityAlongDisc := by
       _ = (S * B * (X⁻¹ * M)) * (X⁻¹ * M)⁻¹ := by simp only [Matrix.mul_assoc]
       _ = B * (X⁻¹ * M)⁻¹ := by rw [← hB']
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

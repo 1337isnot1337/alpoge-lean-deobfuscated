@@ -27,25 +27,25 @@ theorem action_inv_cancel4 (a : OptimalSubvarietyInputs) {γ : Siegel2.SubFamily
     modularAction γ⁻¹ δ⁻¹ (modularAction γ δ x) = x := by rw [← actOn_mul a h (MixedShimura2.fixes_low_inv a.l h) _ _ hx, inv_mul_cancel, inv_mul_cancel, action_one2]
 theorem roundedWeight_le_scaled (lv : F.CanonicalHeights2) (D : Datum2) {M' : ℕ} (h : M' ∣ M) : D.level2 M ≤ D.level2 M' := fun γ u =>
   ((lv D M').1 γ).2 ⟨(((lv D M).1 γ).1 u).1, fun i j => (Int.natCast_dvd_natCast.2 h).trans ((((lv D M).1 γ).1 u).2 i j)⟩
-theorem mem_orbit_hull {W : Set (B.P r)} {x : B.P r} (h : x ∈ W) : x ∈ relfinrank_bounds_of_orbit_card M W := ⟨1, one_mem _, 1, one_mem _, x, h, (action_one2 x).symm⟩
-theorem orbit_hull_mono {W W' : Set (B.P r)} (h : W ⊆ W') : relfinrank_bounds_of_orbit_card M W ⊆ relfinrank_bounds_of_orbit_card M W' := fun _ ⟨γ, a, δ, b, x, c, e⟩ => ⟨γ, a, δ, b, x, h c, e⟩
-theorem exists_mutual_orbit_mem (a : OptimalSubvarietyInputs) {W : Set (B.P r)} (hW : W ⊆ B.X r) {z : B.P r} (h : z ∈ relfinrank_bounds_of_orbit_card M W) : ∃ x ∈ W, x ∈ relfinrank_bounds_of_orbit_card M {z} ∧ z ∈ relfinrank_bounds_of_orbit_card M {x} :=
+theorem mem_orbit_hull {W : Set (B.P r)} {x : B.P r} (h : x ∈ W) : x ∈ levelOrbit M W := ⟨1, one_mem _, 1, one_mem _, x, h, (action_one2 x).symm⟩
+theorem orbit_hull_mono {W W' : Set (B.P r)} (h : W ⊆ W') : levelOrbit M W ⊆ levelOrbit M W' := fun _ ⟨γ, a, δ, b, x, c, e⟩ => ⟨γ, a, δ, b, x, h c, e⟩
+theorem exists_mutual_orbit_mem (a : OptimalSubvarietyInputs) {W : Set (B.P r)} (hW : W ⊆ B.X r) {z : B.P r} (h : z ∈ levelOrbit M W) : ∃ x ∈ W, x ∈ levelOrbit M {z} ∧ z ∈ levelOrbit M {x} :=
   let ⟨γ, u, δ, v, x, c, e⟩ := h
   ⟨x, c, ⟨γ⁻¹, inv_mem u, δ⁻¹, inv_mem v, z, rfl, by rw [e]; exact (action_inv_cancel4 a (MixedShimura2.fixes_low_of_mem_level_group a.l u) δ (hW c)).symm⟩, γ, u, δ, v, x, rfl, e⟩
-theorem orbit_is_invariant_family (a : OptimalSubvarietyInputs) {W : Set (B.P r)} (hW : W ⊆ B.X r) : relfinrank_bounds_of_orbit_card M (relfinrank_bounds_of_orbit_card M W) ⊆ relfinrank_bounds_of_orbit_card M W := by
+theorem orbit_is_invariant_family (a : OptimalSubvarietyInputs) {W : Set (B.P r)} (hW : W ⊆ B.X r) : levelOrbit M (levelOrbit M W) ⊆ levelOrbit M W := by
   rintro _ ⟨γ, u, δ, v, _, ⟨γ', u', δ', v', x, c, rfl⟩, rfl⟩
   exact ⟨γ * γ', mul_mem u u', δ * δ', mul_mem v v', x, c, (actOn_mul a (MixedShimura2.fixes_low_of_mem_level_group a.l u') (MixedShimura2.fixes_low_of_mem_level_group a.l u) _ _ (hW c)).symm⟩
 theorem canonical_le_of_admissible (a : OptimalSubvarietyInputs) {l : B.L r} {x : B.P r} (h : IsAdmissibleExtension l x) (u : MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1) : specialHull 𝔲 x ≤ l :=
   ⟨sup_le (h.1.partner_le a.l) u, sInf_le ⟨h.2.2.1, h.2.2.2⟩⟩
 theorem modular_action_preserves_canonical (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (hyPolar : MixedShimura2.Special2.depth4 𝔲) {γ : Siegel2.SubFamily (g + r)} (h : MixedShimura2.FixesLowVectors γ) {δ : IntGL B.D.n} (h' : δ ∈ B.D.level2 3)
-    {x : B.P r} (hx : x ∈ B.X r) : modularAction γ δ x ∈ B.X r ∧ modularAction γ δ '' scheme_bound_of_auxiliary_inputs (specialHull 𝔲 x) x = scheme_bound_of_auxiliary_inputs (specialHull 𝔲 (modularAction γ δ x)) (modularAction γ δ x) ∧
+    {x : B.P r} (hx : x ∈ B.X r) : modularAction γ δ x ∈ B.X r ∧ modularAction γ δ '' pairedLocus (specialHull 𝔲 x) x = pairedLocus (specialHull 𝔲 (modularAction γ δ x)) (modularAction γ δ x) ∧
       hFinMod (specialHull 𝔲 (modularAction γ δ x)) (modularAction γ δ x) = hFinMod (specialHull 𝔲 x) x := by
   obtain ⟨η, -, -, t1, t2⟩ := (trace_mul_neg g r B).1 γ h δ h'
   obtain ⟨l', -, -, -, hPointConsequences⟩ := t2 (specialHull 𝔲 x)
   obtain ⟨-, -, hZilberPink, hAllStatements, hBothFinite⟩ := hPointConsequences x (((l1 g r B).2 _ x).1 ((l1 g r B).1 𝔲 hyPolar x hx).1).1
   rw [hBothFinite 𝔲 rfl] at hZilberPink hAllStatements
   exact ⟨(t1 x hx).1, hZilberPink, hAllStatements⟩
-theorem MixedDatum.BoxRow.move {l : B.L r} {ambientLie t} {x z : B.P r} {x'} (l1 : SpecialSubvarietyAxioms) (h : BoxRow l ambientLie t x x') (hz : z ∈ scheme_bound_of_auxiliary_inputs l x) : BoxRow l ambientLie t z x' :=
+theorem MixedDatum.BoxRow.move {l : B.L r} {ambientLie t} {x z : B.P r} {x'} (l1 : SpecialSubvarietyAxioms) (h : BoxRow l ambientLie t x x') (hz : z ∈ pairedLocus l x) : BoxRow l ambientLie t z x' :=
   ⟨((((l1 g r B).2 l x).2 h.1).2.2.1 z hz).1, ⟨h.2.1.1, by simpa using sub_mem h.2.1.2 hz.1.2⟩, h.2.2.1,
     ⟨h.2.2.2.1.1, by simpa using sub_mem h.2.2.2.1.2 hz.2.2⟩, h.2.2.2.2⟩
 
@@ -67,7 +67,7 @@ theorem exists_superset_mass_le (SpecialSet2 : Set A → Prop) {V W₀ : Set A} 
   exact absurd (((n1 A X 𝓕 no).2.2.2.2 W hWidthBound).2 W' u v) (not_lt.2 ((le_csSup hDimBddAbove ⟨W', ⟨u, periodVector3.trans v.le, w, z⟩, rfl⟩).trans e.ge))
 end
 
-theorem SpecialPointSystem.exists_trdeg_zero_mem_locus (G : MixedShimura2.GeometricAndArithmeticHypotheses) (k : MixedShimura2.Inputs2) (S : SpecialPointSystem) {p : S.A} (hp : p ∈ S.X) : ∃ w ∈ S.projectiveLocus AlgNumbers p, S.total_degree_aeval_le_sq w = 0 := by
+theorem SpecialPointSystem.exists_trdeg_zero_mem_locus (G : MixedShimura2.GeometricAndArithmeticHypotheses) (k : MixedShimura2.Inputs2) (S : SpecialPointSystem) {p : S.A} (hp : p ∈ S.X) : ∃ w ∈ S.projectiveLocus AlgNumbers p, S.thetaRatioTrDeg w = 0 := by
   classical
   obtain ⟨c₀, hc⟩ := Function.ne_iff.1 (S.model.ne p hp)
   obtain ⟨T, hT, h0⟩ := S.model.ratIndicator p hp

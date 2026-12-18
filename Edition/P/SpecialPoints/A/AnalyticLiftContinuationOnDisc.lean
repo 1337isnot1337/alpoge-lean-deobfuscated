@@ -10,12 +10,12 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Closure3.AnalyticLiftContinuation
 open Filter Topology Metric
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
-theorem proportional_symm2 {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x := by
+theorem proportional_symm2 {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := by
   obtain ⟨s, s0, rfl⟩ := h
   exact ⟨s⁻¹, inv_ne_zero s0, (inv_smul_smul₀ s0 x).symm⟩
-theorem proportional_trans2 {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (k : Orthogonal2 y z) : Orthogonal2 x z := by
+theorem proportional_trans2 {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (k : NonzeroScalarProportional y z) : NonzeroScalarProportional x z := by
   obtain ⟨s, s0, rfl⟩ := h
   obtain ⟨r, hrZeroCond, rfl⟩ := k
   exact ⟨r * s, mul_ne_zero hrZeroCond s0, smul_smul r s x⟩
@@ -24,7 +24,7 @@ section
 variable {N : ℕ} {μ : Type} [Fintype μ] {Ω : Set (Fin N → ℂ)} {p : (Fin N → ℂ) → μ → ℂ} {u : ℂ → μ → ℂ} {U V : Set ℂ}
   {y y' : ℂ → Fin N → ℂ} {t : ℂ}
 def HasCompatibleGaloisLift (Ω : Set (Fin N → ℂ)) (p : (Fin N → ℂ) → μ → ℂ) (u : ℂ → μ → ℂ) (U : Set ℂ) (y : ℂ → Fin N → ℂ) : Prop :=
-  DifferentiableOn ℂ y U ∧ ∀ t ∈ U, y t ∈ Ω ∧ Orthogonal2 (p (y t)) (u t)
+  DifferentiableOn ℂ y U ∧ ∀ t ∈ U, y t ∈ Ω ∧ NonzeroScalarProportional (p (y t)) (u t)
 
 theorem lifts_eq_on_convex_intersection (li : hasLocalProjectiveInverse Ω p) (o : IsOpen U) (o' : IsOpen V) (c : Convex ℝ U) (c' : Convex ℝ V) (h : HasCompatibleGaloisLift Ω p u U y) (h' : HasCompatibleGaloisLift Ω p u V y')
     (hu : ContinuousAt u t) (m : t ∈ U) (m' : t ∈ V) (e : y t = y' t) : Set.EqOn y y' (U ∩ V) := by
@@ -50,7 +50,7 @@ theorem exists_lift_of_open_cover {ι : Type} (W : ι → Set ℂ) (z : ι → �
   · exact (((h i).1.congr (hy i)).differentiableAt ((o i).mem_nhds m)).differentiableWithinAt
   · rw [hy i t m]; exact (h i).2 t m
 
-theorem compare_of_coordinate_dependence (o : IsOpen Ω) (li : hasLocalProjectiveInverse Ω p) (hu : DifferentiableOn ℂ u (ball 0 1)) (hc : ∀ t ∈ ball (0 : ℂ) 1, u t ∈ natSmulCancels Ω p)
+theorem exists_local_galois_lift (o : IsOpen Ω) (li : hasLocalProjectiveInverse Ω p) (hu : DifferentiableOn ℂ u (ball 0 1)) (hc : ∀ t ∈ ball (0 : ℂ) 1, u t ∈ natSmulCancels Ω p)
     (m : t ∈ ball (0 : ℂ) 1) : ∃ U ∈ 𝓝 t, ∃ y, HasCompatibleGaloisLift Ω p u U y := by
   obtain ⟨v, hWitness, k⟩ := hc t m
   obtain ⟨Ψ, a, b, c⟩ := li v hWitness _ k
@@ -62,7 +62,7 @@ theorem compare_of_coordinate_dependence (o : IsOpen Ω) (li : hasLocalProjectiv
     fun s hs => ⟨hs.1.2.2, hs.1.2.1 (hc s hs.2)⟩⟩
 
 omit [Fintype μ] in
-theorem modularAction (directionalDerivative11 : hasAnalyticFiberTransitions Ω p) (h : HasCompatibleGaloisLift Ω p u U y) (l : V ⊆ U) (m : t ∈ U) {v} (hWitness : v ∈ Ω) (k : Orthogonal2 (p v) (u t)) :
+theorem modularAction (directionalDerivative11 : hasAnalyticFiberTransitions Ω p) (h : HasCompatibleGaloisLift Ω p u U y) (l : V ⊆ U) (m : t ∈ U) {v} (hWitness : v ∈ Ω) (k : NonzeroScalarProportional (p v) (u t)) :
     ∃ z, HasCompatibleGaloisLift Ω p u V z ∧ z t = v := by
   obtain ⟨g, a, e, b⟩ := directionalDerivative11 _ (h.2 t m).1 v hWitness (proportional_trans2 (h.2 t m).2 (proportional_symm2 k))
   exact ⟨g ∘ y, ⟨(a.differentiableOn.comp h.1 fun s n => (h.2 s n).1).mono l,
@@ -73,10 +73,10 @@ theorem hGlb : discLiftingCriterion := fun N μ _ Ω p o li directionalDerivativ
   have huContAt : ∀ t ∈ ball (0 : ℂ) 1, ContinuousAt u t := fun t m => hu.continuousOn.continuousAt (isOpen_ball.mem_nhds m)
   have A : ∀ ρ : Set.Ioo (0 : ℝ) 1, ∃ y, HasCompatibleGaloisLift Ω p u (ball 0 ρ.1) y ∧ y 0 = v := by
     rintro ⟨ρ, hrZeroCond, r1⟩
-    choose U hU y hy using fun t (m : t ∈ closedBall (0 : ℂ) ρ) => compare_of_coordinate_dependence o li hu hc (closedBall_subset_ball r1 m)
+    choose U hU y hy using fun t (m : t ∈ closedBall (0 : ℂ) ρ) => exists_local_galois_lift o li hu hc (closedBall_subset_ball r1 m)
     obtain ⟨δ, d0, hd⟩ := lebesgue_number_lemma_of_metric (c := fun a : closedBall (0 : ℂ) ρ => interior (U a a.2))
       (isCompact_closedBall 0 ρ) (fun _ => isOpen_interior) fun t m => Set.mem_iUnion.2 ⟨⟨t, m⟩, mem_interior_iff_mem_nhds.2 (hU t m)⟩
-    have B : ∀ s ∈ closedBall (0 : ℂ) ρ, ∀ r ≤ δ, ∀ w ∈ Ω, Orthogonal2 (p w) (u s) → ∃ z, HasCompatibleGaloisLift Ω p u (ball s r) z ∧ z s = w :=
+    have B : ∀ s ∈ closedBall (0 : ℂ) ρ, ∀ r ≤ δ, ∀ w ∈ Ω, NonzeroScalarProportional (p w) (u s) → ∃ z, HasCompatibleGaloisLift Ω p u (ball s r) z ∧ z s = w :=
       fun s hs r l w hw e => (hd s hs).elim fun a b => modularAction directionalDerivative11 (hy a a.2) ((ball_subset_ball l).trans (b.trans interior_subset))
         (interior_subset (b (mem_ball_self d0))) hw e
     have I : ∀ n : ℕ, ∀ R ≤ ρ, R ≤ n * δ → ∃ y, HasCompatibleGaloisLift Ω p u (ball 0 R) y ∧ y 0 = v := by

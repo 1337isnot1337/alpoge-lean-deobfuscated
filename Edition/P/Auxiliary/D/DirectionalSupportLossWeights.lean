@@ -20,7 +20,7 @@ structure IsSupportSelector (pos : A → EuclideanPlane) (T : Set A) (s : ℝ �
   max : ∀ θ, ∀ a ∈ T, directionalProjection θ (pos a) ≤ directionalProjection θ (pos (s θ))
   measurableFiber : ∀ a, MeasurableSet {θ | s θ = a}
 
-theorem exists_support_selector (pos : A → EuclideanPlane) {T : Set A} (hT : T.Finite) (hNonzero : T.Nonempty) :
+theorem exists_support_selector (pos : A → EuclideanPlane) {T : Set A} (hT : T.Finite) (hNonempty : T.Nonempty) :
     ∃ s, IsSupportSelector pos T s := by
   classical
   let _ : MeasurableSpace A := ⊤
@@ -29,8 +29,8 @@ theorem exists_support_selector (pos : A → EuclideanPlane) {T : Set A} (hT : T
       Measurable s by
     obtain ⟨s, h1, h2, h3⟩ := h
     exact ⟨s, h1, h2, fun a => h3 (t := {a}) trivial⟩
-  have hne' : T.Nonempty := hNonzero
-  clear hNonzero
+  have hne' : T.Nonempty := hNonempty
+  clear hNonempty
   induction hne' using Finset.Nonempty.cons_induction with
   | singleton a => exact ⟨fun _ => a, by simp, by simp, measurable_const⟩
   | cons a T ha _ ih =>
@@ -117,7 +117,7 @@ theorem directional_loss_integrable (j : Pair node indexOf nodeOf) :
     ((PlanarSupport.continuous_projection_angle _).fun_sub (PlanarSupport.continuous_projection_angle _)).intervalIntegrable _ _
   exact ⟨hi.1.indicator hm, hi.2.indicator hm⟩
 
-theorem averaged_pair_nonneg (j : Pair node indexOf nodeOf) : 0 ≤ j.lossWeight pos k x :=
+theorem loss_weight_nonneg (j : Pair node indexOf nodeOf) : 0 ≤ j.lossWeight pos k x :=
   div_nonneg (intervalIntegral.integral_nonneg Real.two_pi_pos.le fun θ _ => h.directional_loss_nonneg j θ) zero_le_two
 
 def activePair {b : B} {θ : ℝ} {i : C} (hi : indexOf (k b θ) = some i) : Pair node indexOf nodeOf :=
@@ -143,9 +143,9 @@ private theorem sum_loss_eq_support_sub [DecidableEq C] (i : C) (θ : ℝ) :
   by_cases hi : indexOf (k (nodeOf i) θ) = some i
   · have hcap : (h.activePair hi).classIndex = i := rfl
     rw [sum_eq_single_of_mem (h.activePair hi) (mem_filter.2 ⟨mem_univ _, hcap⟩), h.active_pair_loss]
-    intro j hj hNonzero
+    intro j hj hjNeActive
     obtain rfl := (mem_filter.1 hj).2
-    exact h.loss_eq_zero_of_ne_active (h.selected_node_eq j) fun _ => hNonzero
+    exact h.loss_eq_zero_of_ne_active (h.selected_node_eq j) fun _ => hjNeActive
   · rw [sum_eq_zero, eq_comm, sub_eq_zero]
     · exact le_antisymm ((h.out i).max θ _ ⟨(h.top _).mem θ, hi⟩) ((h.top _).max θ _ ((h.out i).mem θ).1)
     · intro j hj
@@ -183,12 +183,12 @@ private theorem support_sub_loss_le_moved_support [DecidableEq B] (t : Pair node
       rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, PlanarSupport.directional_projection_add, PlanarSupport.directional_projection_smul, PlanarSupport.directional_projection_sub]
       change _ = _ * (directionalProjection θ (pos (x i θ)) - directionalProjection θ (pos (k b θ))) + directionalProjection θ (pos (k b θ))
       ring
-    · intro j hj hNonzero
+    · intro j hj hjNeActive
       rw [h.loss_eq_zero_of_ne_active (mem_filter.1 hj).2 fun hi' => ?_, mul_zero]
       obtain rfl : i = j.classIndex := Option.some.inj (hi.symm.trans hi')
-      exact hNonzero
+      exact hjNeActive
 
-theorem ratio_scalar_descends [DecidableEq B] (t : Pair node indexOf nodeOf → ℝ) (b : B) :
+theorem interpolated_halfSupportIntegral_lower_bound [DecidableEq B] (t : Pair node indexOf nodeOf → ℝ) (b : B) :
     halfSupportIntegral2 (pos '' {a | node a = b}) - ∑ j with node (Pair.selectedPoint j) = b, t j * Pair.lossWeight pos j k x ≤
       halfSupportIntegral2 (interpolatedPoints pos t b) := by
   have hNodeImageIntegrable : IntervalIntegrable (supportFunction (pos '' {a | node a = b})) volume 0 (2 * Real.pi) :=

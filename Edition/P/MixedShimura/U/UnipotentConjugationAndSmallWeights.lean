@@ -8,22 +8,22 @@ import P.MixedShimura.M.MatrixEntryBoundsAndRationalSpans
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
-theorem unipotent_inv (rho_inv_mul_rho : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) (s : ReducedFourVertexData r ℚ) : (group_compatibility_of_lifts 1 b s)⁻¹ = group_compatibility_of_lifts 1 (-b) (-s) := Matrix.inv_eq_right_inv (by
+theorem unipotent_inv (rho_inv_mul_rho : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) (s : ReducedFourVertexData r ℚ) : (jacobiBlockMatrix 1 b s)⁻¹ = jacobiBlockMatrix 1 (-b) (-s) := Matrix.inv_eq_right_inv (by
   rw [(((rho_inv_mul_rho g r).1 ℚ).2.2 1 (one_mem _) b s).2.1, Matrix.one_mul, Matrix.one_mul, add_neg_cancel, add_neg_cancel,
     pairing_eq_bilinear_map, map_neg, pairing_bilinear_self, neg_zero, smul_zero, add_zero]
   exact ((rho_inv_mul_rho g r).1 ℚ).2.1)
 theorem unipotent_conj_weight (rho_inv_mul_rho : JacobiGroupLiftStatement) (b : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm) :
-    group_compatibility_of_lifts 1 b s * lowerRightBlock2 g r * (group_compatibility_of_lifts 1 b s)⁻¹ = toSubmodule2 1 0 b ((2 : ℚ) • s) := by
+    jacobiBlockMatrix 1 b s * lowerRightBlock2 g r * (jacobiBlockMatrix 1 b s)⁻¹ = toSubmodule2 1 0 b ((2 : ℚ) • s) := by
   rw [lowerRightBlock2, unipotent_conj_blocks_zero rho_inv_mul_rho (one_mem _) b hs]
   simp only [Matrix.mul_zero, zero_add, one_smul, pairing_zero_right5, mul_one]
 theorem translation_action_coordinates (routing_lower_bound : GramDeterminantBounds) (m1 : LieBlockAlgebraStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (b : IsPowerProductForm g r ℚ) {s : ReducedFourVertexData r ℚ}
-    (hs : s.IsSymm) : tau2 (rationalSymplecticAction (group_compatibility_of_lifts 1 b s) T) = tau2 T ∧ lowerUnit (rationalSymplecticAction (group_compatibility_of_lifts 1 b s) T) = lowerUnit T + realMatrix b ∧
-      hSignSq (rationalSymplecticAction (group_compatibility_of_lifts 1 b s) T) = hSignSq T + local_rules (realMatrix s + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (lowerUnit T)) := by
+    (hs : s.IsSymm) : tau2 (rationalSymplecticAction (jacobiBlockMatrix 1 b s) T) = tau2 T ∧ lowerUnit (rationalSymplecticAction (jacobiBlockMatrix 1 b s) T) = lowerUnit T + realMatrix b ∧
+      hSignSq (rationalSymplecticAction (jacobiBlockMatrix 1 b s) T) = hSignSq T + local_rules (realMatrix s + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (lowerUnit T)) := by
   obtain ⟨a1, a2, -⟩ := (base_ad_cube_mul_vec g r).1 T hT
   have a3 := ((base_ad_cube_mul_vec g r).2.1 (tau2 T) hT.2 (lowerUnit T) (hSignSq T) a2).2.2.2.2 1 (one_mem _) b s hs
   rw [show point2 _ _ _ = T from a1, ((routing_lower_bound g).2.2.1 _).1, show toR (1 : MatrixFamily g ℚ) = 1 from
@@ -33,13 +33,13 @@ theorem translation_action_coordinates (routing_lower_bound : GramDeterminantBou
   rw [a3]
   exact ⟨hMulLeftLe.1, hMulLeftLe.2.1, hMulLeftLe.2.2.1⟩
 theorem compat_transport_unipotent (rho_inv_mul_rho : JacobiGroupLiftStatement) (hAuxBound24 : ConjugationTransportStatement) {𝔨 𝔩 : Lie (g + r)} {b : IsPowerProductForm g r ℚ} {s : ReducedFourVertexData r ℚ} (hs : s.IsSymm)
-    (c : HasBoundedDuplicationModel (group_compatibility_of_lifts 1 b s) 𝔨 𝔩) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
-    (TorsionMatrixCompatibility 𝔩 T → TorsionMatrixCompatibility 𝔨 (rationalSymplecticAction (group_compatibility_of_lifts 1 (-b) (-s)) T)) ∧ (IsAdmissibleExtension 𝔩 T → IsAdmissibleExtension 𝔨 (rationalSymplecticAction (group_compatibility_of_lifts 1 (-b) (-s)) T)) :=
+    (c : HasBoundedDuplicationModel (jacobiBlockMatrix 1 b s) 𝔨 𝔩) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
+    (TorsionMatrixCompatibility 𝔩 T → TorsionMatrixCompatibility 𝔨 (rationalSymplecticAction (jacobiBlockMatrix 1 (-b) (-s)) T)) ∧ (IsAdmissibleExtension 𝔩 T → IsAdmissibleExtension 𝔨 (rationalSymplecticAction (jacobiBlockMatrix 1 (-b) (-s)) T)) :=
   have h := ((hAuxBound24 g r _ (lift_isLowFixing rho_inv_mul_rho (one_mem _) (-b) hs.neg)).2.2.2 𝔩 𝔨
     (unipotent_inv rho_inv_mul_rho b s ▸ lie_conjugacy_inv (det_isUnit_of_lowFixing (lift_isLowFixing rho_inv_mul_rho (one_mem _) b hs)) c)).2.2 T hT
   ⟨h.1, h.2.1⟩
 theorem low_fixing_decomposes (rho_inv_mul_rho : JacobiGroupLiftStatement) {γ : SubFamily (g + r)} (h : FixesLowVectors γ) : ∃ (γ₀ : SubFamily g) (b : IsPowerProductForm g r ℚ) (s : ReducedFourVertexData r ℚ),
-    intToRat γ₀.1 ∈ symplecticGroup (Fin g) ℚ ∧ s.IsSymm ∧ intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) b s := by
+    intToRat γ₀.1 ∈ symplecticGroup (Fin g) ℚ ∧ s.IsSymm ∧ intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) b s := by
   obtain ⟨h1, γ₀, -, -, h2, -⟩ := (rho_inv_mul_rho g r).2.2.1 γ h
   obtain ⟨γ', h3, b, s, hs, e⟩ := (((rho_inv_mul_rho g r).1 ℚ).1 _).1 h1
   obtain rfl : intToRat γ₀.1 = γ' := by
@@ -122,7 +122,7 @@ theorem pairedConstruction (l1 : coefficientNorm2) (routing_lower_bound : GramDe
   obtain ⟨γ, 𝔪, hγ, powAct, hm⟩ := exists_reduced_conjugate2 routing_lower_bound hS
   have hGammaCondition := ((rho_inv_mul_rho g r).2.2.1 γ hγ).1
   obtain ⟨γ₀, b₀, s₀, h0, hs₀, eγ⟩ := low_fixing_decomposes rho_inv_mul_rho hγ
-  have par : ∀ (𝔨 𝔥 𝔫 : Lie (g + r)) b s M, s.IsSymm → HasBoundedDuplicationModel (group_compatibility_of_lifts 1 b s) 𝔨 𝔥 → HasBoundedDuplicationModel (intToRat γ.1) 𝔥 𝔫 → SpannedByBounded 𝔫.toSubmodule M →
+  have par : ∀ (𝔨 𝔥 𝔫 : Lie (g + r)) b s M, s.IsSymm → HasBoundedDuplicationModel (jacobiBlockMatrix 1 b s) 𝔨 𝔥 → HasBoundedDuplicationModel (intToRat γ.1) 𝔥 𝔫 → SpannedByBounded 𝔫.toSubmodule M →
       TorsionMatrixCompatibility 𝔥 T → lowerRightBlock2 g r ∈ 𝔨.normalizer → _ := fun 𝔨 𝔥 𝔫 b s M hs c1 c2 h1 h2 h3 =>
     hp 𝔨 𝔫 _ γ₀ _ _ M ((hs₀.add hs).add ((pairing_is_symm2 b₀ (intToRat γ₀.1 * b) m1).smul (2 : ℚ)⁻¹)) (by
       have := conjugates_mul2 c1 c2
@@ -175,7 +175,7 @@ theorem pairedConstruction (l1 : coefficientNorm2) (routing_lower_bound : GramDe
   obtain ⟨v1, hVOneEq⟩ : ∃ v1, v1 = v0 + intMatrixCast2 ℚ b := ⟨_, rfl⟩
   obtain ⟨s1, hSOneEq⟩ : ∃ s1, s1 = s0 + (2 : ℚ)⁻¹ • scaledBoxBudget v0 (intMatrixCast2 ℚ b) + intMatrixCast2 ℚ l := ⟨_, rfl⟩
   have hs1 : s1.IsSymm := hSOneEq ▸ (hs0.add ((pairing_is_symm2 _ _ m1).smul _)).add (t1.2.1 _ hLCondition)
-  have hConjMemH : group_compatibility_of_lifts 1 v1 s1 * lowerRightBlock2 g r * (group_compatibility_of_lifts 1 v1 s1)⁻¹ ∈ 𝔥 := by
+  have hConjMemH : jacobiBlockMatrix 1 v1 s1 * lowerRightBlock2 g r * (jacobiBlockMatrix 1 v1 s1)⁻¹ ∈ 𝔥 := by
     have := (c1 _).1 (lie_block_mem_of_components_mem m1 hBaseMemK b1 (Submodule.smul_mem _ (2 : ℚ) hLCondition))
     rw [unipotent_conj_blocks_zero rho_inv_mul_rho (one_mem _) v0 hs0, Matrix.one_mul] at this
     rw [unipotent_conj_weight rho_inv_mul_rho v1 hs1, hVOneEq, hSOneEq]
@@ -232,4 +232,4 @@ theorem pairedConstruction (l1 : coefficientNorm2) (routing_lower_bound : GramDe
   rw [← inv_smul_smul₀ hQRatNeZero v1, ← inv_smul_smul₀ hQRatNeZero s1, ← hVCastEq, ← is] at hCoeffBounds4
   exact hCoeffBounds4
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

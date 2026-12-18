@@ -28,7 +28,7 @@ theorem bounded_root_of_linear_relation {K : Type} [CommRing K] {z : K} {a b : �
     split_ifs with u v
     exacts [by omega, by rwa [add_zero], by rwa [zero_add], R.cast_nonneg]
   · rwa [map_add, map_mul, Polynomial.aeval_C, Polynomial.aeval_C, Polynomial.aeval_X, eq_intCast, eq_intCast]
-theorem o097893 (algebraic_height_properties : algebraicHeightProperties) {z : ℝ} (h : flagWeightsSatisfy R z) : levelPowerOperator (R + 1) z := by
+theorem levelPowerOperator_succ_of_flagWeightsSatisfy (algebraic_height_properties : algebraicHeightProperties) {z : ℝ} (h : flagWeightsSatisfy R z) : levelPowerOperator (R + 1) z := by
   obtain ⟨a, b, -⟩ := algebraic_height_properties R z (h.imp fun P k => ⟨k.1, k.2.1, k.2.2.1,
     (Polynomial.aeval_algHom_apply Complex.ofRealHom.toIntAlgHom z P).trans (by rw [k.2.2.2, map_zero])⟩)
   exact ⟨by simpa using a, fun n => by simpa using b (Complex.ofReal_ne_zero.2 n)⟩
@@ -37,7 +37,7 @@ theorem le_iff_le_of_sign_sub_eq2 {a b c d : ℝ} (h : sign (a - b) = sign (c - 
 theorem upperRay (algebraic_height_properties : algebraicHeightProperties) : effectiveRealTailBounds := fun R g => by
   have k : ∀ {ι : Type} {P Q : MvPolynomial ι ℝ}, productCoeff R P → productCoeff R Q → (P - Q).totalDegree ≤ R ∧
       ∀ m, levelPowerOperator ((AlgebraicHeight.scale2^[4] R : ℕ) + 1) ((P - Q).coeff m) := fun p q => ⟨(totalDegree_sub _ _).trans (max_le p.1 q.1), fun m => by
-    rw [coeff_sub, sub_eq_add_neg]; exact o097893 algebraic_height_properties (AlgebraicHeight.bounded_add4 (p.2 m) (bounded_neg5 (q.2 m)) (le_trans (by norm_num) g))⟩
+    rw [coeff_sub, sub_eq_add_neg]; exact levelPowerOperator_succ_of_flagWeightsSatisfy algebraic_height_properties (AlgebraicHeight.bounded_add4 (p.2 m) (bounded_neg5 (q.2 m)) (le_trans (by norm_num) g))⟩
   have a0 : 2 * (AlgebraicHeight.scale2^[4] R + 1) ^ 2 + 1 ≤ A 1 R := (hSqLe4 _).trans ((ack_mono_right 3 (AlgebraicHeight.ground_iterate_mono_count (le_trans (by norm_num) g))).trans
     ((ack_succ_succ 3 R).ge.trans ((ack_succ_right_le_ack_succ_left 4 R).trans (ack_mono_left R (by norm_num : 5 ≤ 6)))))
   have n : 2 * R + 3 ≤ A 1 R := le_trans (by have := AlgebraicHeight.ground_le_iterated_scale 4 R; nlinarith) a0
@@ -100,9 +100,9 @@ theorem exists_finite_valuation_conditions (adjugateTracePairing : realEquivalen
   have s : hasBoundedCoords ℝ (A 4 (R + 1)) (x, r) := mem_roots_map_of_eval_eq_zero.2.1 Unit _ (A 2 (A 1 (R + 1))) (le_trans (by omega) hInterior) (Nat.zero_le _)
     (c2.trans (l1.trans hInterior)) () _ (fun j => j.elim) hPoint
   have a : 2 * (A 4 (R + 1) + 1) ^ 2 + 1 ≤ A 5 R := ack_iterate_bound R
-  have hxAbsLe : ∀ i, |x i| ≤ (A 4 (R + 1) + 1 : ℕ) := fun i => (o097893 algebraic_height_properties (s (.inl (i, ())))).1.trans_eq (Nat.cast_succ _).symm
+  have hxAbsLe : ∀ i, |x i| ≤ (A 4 (R + 1) + 1 : ℕ) := fun i => (levelPowerOperator_succ_of_flagWeightsSatisfy algebraic_height_properties (s (.inl (i, ())))).1.trans_eq (Nat.cast_succ _).symm
   have sr : 1 ≤ (A 4 (R + 1) + 1 : ℕ) * r := by
-    have : 1 ≤ _ * |r| := (o097893 algebraic_height_properties (s (.inr ()))).2 (not_le.1 t1).ne'
+    have : 1 ≤ _ * |r| := (levelPowerOperator_succ_of_flagWeightsSatisfy algebraic_height_properties (s (.inr ()))).2 (not_le.1 t1).ne'
     rwa [← Nat.cast_succ, abs_of_pos (not_le.1 t1)] at this
   have b : 0 < A 4 (R + 1) + 1 := Nat.succ_pos _
   generalize A 4 (R + 1) + 1 = B, A 5 R = C at a hxAbsLe sr b

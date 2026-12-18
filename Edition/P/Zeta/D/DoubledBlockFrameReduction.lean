@@ -21,7 +21,7 @@ namespace ZetaTheory.ProjectiveLineShells.DoubledBlockFrames
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels MetricCone Matrix ZetaTheory.WittFrameConstruction
 
 section Blocks
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {ξ : WittMatrixFiltrationFamily W n}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : AuxiliaryTheory.GrowthScaleModels.PrimePowerCombination W n} {ξ : WittMatrixFiltrationFamily W n}
   {κ : ℝ} {ι : Type} [Fintype ι] [DecidableEq ι]
 
 def leftComponent (a : ι × Fin n → ℝ≥0) : (ι ⊕ ι) × Fin n → ℝ≥0 := fun q => Sum.elim (fun α => a (α, q.2)) (fun _ => 0) q.1

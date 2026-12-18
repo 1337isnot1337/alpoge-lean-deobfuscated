@@ -1,7 +1,9 @@
 /- Reading edition
-Combines a uniform subspace bound, a prime-related bound, nonvanishing forms and
-divisibility facts to establish a uniform truncated counting bound for the combined
-constant.
+Combines a uniform subspace bound, a general position frame inequality, nonvanishing
+forms, and height and log bounds to establish a uniform truncated counting bound for
+the combined constant. The shared name `hhNonneg2` is a quantity, namely one plus a
+log discriminant term, not a nonnegativity statement. The shared name
+`CubicBoundsWithThresholds` states no cubic condition here.
 -/
 
 module
@@ -14,11 +16,11 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
 theorem uniform_truncated_counting_bound {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ} (hS : UniformSubspaceBound A)
-    (hP : GeneralPositionFrameInequality C) (hStepError3 : TruncatedCountingSumNonneg) (hNe :
-        GeneralPositionFormsNonzero) (hDExists2 : listHeightAndLogBounds) :
+    (hP : GeneralPositionFrameInequality C) (hCountingSumNonneg : TruncatedCountingSumNonneg) (hNe :
+        GeneralPositionFormsNonzero) (hHeightLogBounds : listHeightAndLogBounds) :
     CubicBoundsWithThresholds (truncatedCountingBoundConstant A C) := by
   intro n q d t hn K _ _ hd L hgen x hx hUpper hPowLe
-  obtain ⟨hLBound, hD0, _, hLr⟩ := hDExists2 K n q L ∅
+  obtain ⟨hLBound, hD0, _, hLr⟩ := hHeightLogBounds K n q L ∅
   have hOneLeDelta : 1 ≤ hhNonneg2 L := by simp only [hhNonneg2]; linarith
   have hTNonneg : (0 : ℝ) ≤ t := Nat.cast_nonneg _
   have hCNonneg : (0 : ℝ) ≤ C n q := Nat.cast_nonneg _
@@ -30,7 +32,7 @@ theorem uniform_truncated_counting_bound {A : ℕ → ℕ → ℕ → ℕ → �
   have hpos : 0 ≤ (truncatedCountingBoundConstant A C n q d t : ℝ) * hhNonneg2 L := by positivity
   have hx0 : 0 ≤ absoluteLogProjectiveHeight x := by linarith
   have he0 : (0 : ℝ) ≤ 1 / ((t : ℝ) + 1) := by positivity
-  have hHeightEstimate := hStepError3 K n q L x
+  have hHeightEstimate := hCountingSumNonneg K n q L x
   by_cases hq : q ≤ n
   · have hQLeNReal : (q : ℝ) ≤ n := by exact_mod_cast hq
     have : ((q : ℝ) - n - 1 / ((t     : ℝ) + 1)) * absoluteLogProjectiveHeight x ≤ 0 :=

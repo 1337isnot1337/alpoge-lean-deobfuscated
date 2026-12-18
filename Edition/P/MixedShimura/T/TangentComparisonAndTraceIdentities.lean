@@ -16,13 +16,13 @@ open MvPolynomial
 
 namespace N
 theorem tangent_le_of_fiber_subset (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {𝔨 : Lie (g + r)} {p p' : CoordinateFamily (g + r)}
-    (h : TorsionMatrixCompatibility 𝔨 p) (hp' : p' ∈ siegelBlockMatrices g r) (h1 : scheme_bound_of_auxiliary_inputs 𝔨 p ⊆ D.toFamily2 p') (h2 : hFinMod (specialHull 𝔲 p') p' = hFinMod (specialHull 𝔲 p) p) :
-    eval_smul_of_homogeneous 𝔨 p ≤ eval_smul_of_homogeneous (specialHull 𝔲 p) p := by
+    (h : TorsionMatrixCompatibility 𝔨 p) (hp' : p' ∈ siegelBlockMatrices g r) (h1 : lieLocus 𝔨 p ⊆ D.toFamily2 p') (h2 : hFinMod (specialHull 𝔲 p') p' = hFinMod (specialHull 𝔲 p) p) :
+    lieTangentSubspace 𝔨 p ≤ lieTangentSubspace (specialHull 𝔲 p) p := by
   have : Countable (MatrixFamily (g + r) ℤ) := inferInstanceAs (Countable (_ → _ → ℤ))
   have m := fun T hT => (((l.hMatrixInput g r).2.2 T hT).2.2.2.2.2 𝔲 D.symm).1
   have t := fun γ : degree_closure_realization g r M => ((eq_zero_of_posDef_adjoint_trace G l (fixes_low_of_mem_level_group l γ.2) (conj_transport_special_hull G l (fixes_low_of_mem_level_group l γ.2) 𝔲 hp')).2.2 p' hp').2
   obtain ⟨U, Φ, Ξ, ⟨⟨a1, a2, a3, -, hIterateLeAckFour⟩, hIterateLeAckFiveSucc, -, -, -, -⟩⟩ := l.dataExists g r 𝔨 p h
-  obtain ⟨_, ⟨γ, rfl⟩, hRangeWitness⟩ := l.algebraic g r _ U Φ (Set.range fun γ : degree_closure_realization g r M => scheme_bound_of_auxiliary_inputs (specialHull 𝔲 (act2 γ.1.1 p')) (act2 γ.1.1 p')) a1
+  obtain ⟨_, ⟨γ, rfl⟩, hRangeWitness⟩ := l.algebraic g r _ U Φ (Set.range fun γ : degree_closure_realization g r M => lieLocus (specialHull 𝔲 (act2 γ.1.1 p')) (act2 γ.1.1 p')) a1
     (a2.isConnected ⟨0, a3⟩) hIterateLeAckFiveSucc (Set.countable_range _) (Set.forall_mem_range.2 fun γ => ⟨_, _, ((t γ).1 (m _ hp')).left_combined_of_linear_input l, rfl⟩)
     (hIterateLeAckFour.le.trans fun _ a => a.1) ⟨0, a3, eventually_of_mem (a1.mem_nhds a3) fun w hw =>
       (h1 (hIterateLeAckFour.le ⟨w, hw, rfl⟩)).elim fun γ ⟨a, T, b, c⟩ => ⟨_, ⟨⟨γ, a⟩, rfl⟩, (t ⟨γ, a⟩).2.1.le ⟨T, b, c.symm⟩⟩⟩

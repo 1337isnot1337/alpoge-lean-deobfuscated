@@ -7,7 +7,7 @@ import P.NumberFields.T.TaggedBasisAndOrbitLineTransport
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
     AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (LevelVector LinearGroup basisVector)
 
@@ -17,7 +17,7 @@ theorem rename_tagged_basis_coord : TaggedCoordinateRenaming := by
       coordForm (Function.Embedding.refl ℕ) (basisVector (positiveIndex A k) : LevelVector p m) ω :=
     PrimeCoordinates.ShearSymmetry.nondegenerate_coord_forms_of_embedding (Function.Embedding.refl ℕ) (1 :
         LinearGroup p m) (positiveIndex A)
-  obtain ⟨g, hg⟩ := PrimeCoordinates.conj' names.1 hZSpec.1 (PrimeCoordinates.Locality.same_law_of_nondegenerate names hZSpec)
+  obtain ⟨g, hg⟩ := PrimeCoordinates.conj' names.1 hZSpec.1 (PrimeCoordinates.Locality.same_law_of_uniform names hZSpec)
   have ex : ∃ g : finiteRenamingGroup, ∀ k, rename2 g (coordForm (Function.Embedding.refl ℕ) (basisVector
       (positiveIndex A k) : LevelVector p m)) = Z k :=
     ⟨g, fun k => funext fun ω => congrFun (congrFun hg ω) k⟩

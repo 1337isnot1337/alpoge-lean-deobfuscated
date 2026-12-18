@@ -33,7 +33,7 @@ private lemma regular_at_prod {ι : Type} [Fintype ι] {y : ι → P.K}
   Finset.prod_induction _ _ (fun _ _ => regular_at_mul) regularAt_one fun i _ => h i
 
 private lemma exists_unit_with_same_derivatives {z : P.K} (hz : P.RegularAt2 b q z) :
-    ∃ u, P.UnitOff2 b q u ∧ P.RegularAt2 b q u ∧ ∀ j, P.shiftDerivation j z = P.shiftDerivation j u := by
+    ∃ u, P.UnitOff2 b q u ∧ P.RegularAt2 b q u ∧ ∀ j, P.basisOfQDerivations j z = P.basisOfQDerivations j u := by
   obtain ⟨s, hs, hszMem⟩ := hz
   set a : P.chart2 b := ⟨s * z, hszMem⟩ with haDef
   have ha : (a : P.K) = s * z := rfl
@@ -70,7 +70,7 @@ private lemma exists_unit_with_same_derivatives {z : P.K} (hz : P.RegularAt2 b q
     · rwa [pow_zero, one_mul]
 
 private lemma jacobian_det_eq_prod_mul_logJacobian (u : Fin P.n → P.K) (hu : ∀ i, u i ≠ 0) :
-    (Matrix.of fun i j => P.shiftDerivation j (u i)).det = (∏ i, u i) * P.logJacobian2 u := by
+    (Matrix.of fun i j => P.basisOfQDerivations j (u i)).det = (∏ i, u i) * P.logJacobian2 u := by
   rw [Pair.logJacobian2, ← Matrix.det_diagonal, ← Matrix.det_mul]
   congr 1
   ext i j

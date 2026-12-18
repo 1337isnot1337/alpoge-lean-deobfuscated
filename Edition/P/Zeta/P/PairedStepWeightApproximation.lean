@@ -34,7 +34,7 @@ variable {σ Pl Rest : Type} [Fintype σ] [DecidableEq σ] [Fintype Pl] [Decidab
 
 theorem step_base_weights_of_pos (A : ℝ≥0) (f : σ → ℤ → ℕ) {h η μ : ℝ} (hμ : 0 < μ) (α : σ) (j : ℕ) :
     boundedStepFamily h η (scaledIndicatorWeights A f) α j μ = A * (if j < f α (⌈Real.log (μ / h) / η⌉ - 1) then 1 else 0) := by
-  simp only [boundedStepFamily, WeightSystem.toBoundedStep, hμ, ↓reduceIte, scaledIndicatorWeights, scaleWeights2, WeightSystem.exists_weights_halve_of_truncate]
+  simp only [boundedStepFamily, WeightSystem.toBoundedStep, hμ, ↓reduceIte, scaledIndicatorWeights, scaleWeights2, WeightSystem.indicatorBelow]
 
 theorem step_weights_of_nonpos (P : σ → WeightSystem) {h η μ : ℝ} (hμ : μ ≤ 0) (α : σ) (j : ℕ) : boundedStepFamily h η P α j μ = 0 := by
   simp [boundedStepFamily, WeightSystem.toBoundedStep, not_lt.2 hμ]
@@ -112,7 +112,7 @@ theorem active_transfer_layer_window {sc : InfiniteDepthScaling} {h η : ℝ} {m
     rw [h0] at this
     norm_num at this
   have hNonzero : scaledIndicatorWeights A f (e.up π) j κ ≠ 0 := by
-    simp only [scaledIndicatorWeights, scaleWeights2, WeightSystem.exists_weights_halve_of_truncate, (hD.1 ▸ hD.2 : j < f (e.up π) κ), ↓reduceIte, mul_one]
+    simp only [scaledIndicatorWeights, scaleWeights2, WeightSystem.indicatorBelow, (hD.1 ▸ hD.2 : j < f (e.up π) κ), ↓reduceIte, mul_one]
     exact hNormNonneg5
   obtain ⟨hCardNe2, hKappaUpper⟩ := (hH.ok (e.up π)).2.2.2 j κ hNonzero
   have hjm : j < m := lt_of_lt_of_le (hD.1 ▸ hD.2) (hH.stage_identity _ _)
@@ -193,7 +193,7 @@ theorem upper_transfer_step_error {sc : InfiniteDepthScaling} {h η : ℝ} {m : 
   · have heq : boundedStepFamily h η (scaledIndicatorWeights A f) (e.up π) j μ = boundedStepFamily h η (scaledIndicatorWeights A f) (e.lo π) j μ := by
       rw [step_base_weights_of_pos A f hμ, step_base_weights_of_pos A f hμ]
       congr 1
-      have hMono20 := hH.importedPlaneHeightTheorem π (⌈Real.log (μ / h) / η⌉ - 1)
+      have hMono20 := hH.pairStepBounds π (⌈Real.log (μ / h) / η⌉ - 1)
       by_cases h1 : j < f (e.lo π) (⌈Real.log (μ / h) / η⌉ - 1)
       · rw [if_pos h1, if_pos (lt_of_lt_of_le h1 hMono20.1)]
       · rw [if_neg h1, if_neg]
@@ -260,7 +260,7 @@ theorem lower_transfer_step_error {sc : InfiniteDepthScaling} {h η : ℝ} {m : 
   · have heq : boundedStepFamily h η (scaledIndicatorWeights A f) (e.up π) j μ = boundedStepFamily h η (scaledIndicatorWeights A f) (e.lo π) j μ := by
       rw [step_base_weights_of_pos A f hμ, step_base_weights_of_pos A f hμ]
       congr 1
-      have hMono20 := hH.importedPlaneHeightTheorem π (⌈Real.log (μ / h) / η⌉ - 1)
+      have hMono20 := hH.pairStepBounds π (⌈Real.log (μ / h) / η⌉ - 1)
       by_cases h1 : j < f (e.lo π) (⌈Real.log (μ / h) / η⌉ - 1)
       · rw [if_pos h1, if_pos (lt_of_lt_of_le h1 hMono20.1)]
       · rw [if_neg h1, if_neg]

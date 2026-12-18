@@ -14,13 +14,13 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Z.logT
 open Matrix Filter Topology Metric PureShimura2.Datum2 PureShimura2.H PureShimura2.L PureShimura2.LinearGroup
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 variable {M : ℕ} {D : Datum2} {γ : IntGL D.n} {y : Vec2 D.n ℝ} {κ I : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯 : Finset (Finset κ)}
   {z : I → Vec2 D.n ℝ} {c₀ : κ} {u : κ → ℂ}
 
-theorem proportional_normalized {x : Vec2 D.n ℝ} (h : Orthogonal2 (θ x) (θ y)) : embed2 θ c₀ y = embed2 θ c₀ x := funext (ratio_eq_of_proportional2 h c₀)
+theorem proportional_normalized {x : Vec2 D.n ℝ} (h : NonzeroScalarProportional (θ x) (θ y)) : embed2 θ c₀ y = embed2 θ c₀ x := funext (ratio_eq_of_proportional2 h c₀)
 theorem tendsto_arithmeticAction_within {l : Filter I} (g : γ ∈ D.level2 M) (t : Tendsto z l (𝓝[D.X] y)) :
     Tendsto (fun i => act2 γ (z i)) l (𝓝[D.X] act2 γ y) :=
   (((continuous_const.matrix_mulVec continuous_id : Continuous (act2 γ)).continuousWithinAt).tendsto_nhdsWithin
@@ -45,7 +45,7 @@ theorem continuous_level_four_map : ContinuousOn θ D.X := continuousOn_pi.2 fun
   (((EntrywiseAnalyticAt.P.holomorphic_iff_chart c).1 (h.holomorphic k).1).continuousOn.comp c.hAnalytic2.2 fun y m => (c.bij.2 y m).1).congr fun y m =>
     (congrArg (θ · k) (c.bij.2 y m).2.1).symm
 theorem limit_theta_nonzero_and_eq {l : Filter I} [l.NeBot] {x : I → Vec2 D.n ℝ} (m : y ∈ D.X) (t : Tendsto z l (𝓝[D.X] y))
-    (n : ∀ᶠ i in l, θ (x i) c₀ ≠ 0 ∧ Orthogonal2 (θ (x i)) (θ (z i))) (r : Tendsto (fun i => embed2 θ c₀ (x i)) l (𝓝 u)) :
+    (n : ∀ᶠ i in l, θ (x i) c₀ ≠ 0 ∧ NonzeroScalarProportional (θ (x i)) (θ (z i))) (r : Tendsto (fun i => embed2 θ c₀ (x i)) l (𝓝 u)) :
     θ y c₀ ≠ 0 ∧ embed2 θ c₀ y = u := by
   have t1 := (continuous_level_four_map c h y m).tendsto.comp t
   have e : θ y = θ y c₀ • u := tendsto_nhds_unique_of_eventuallyEq t1 ((tendsto_pi_nhds.1 t1 c₀).smul r)
@@ -65,7 +65,7 @@ theorem exists_translates_converging_in_domain (M0 : 0 < M) (𝒰 : Ultrafilter 
     filter_upwards [n, (eventually_all_finset T).2 fun k a => r.norm.eventually_lt
       ((tendsto_pi_nhds.1 r k).norm.const_mul C) (hC k a)] with i a e
     obtain ⟨γ, g, s, s1, s2⟩ := hCSpec _ a.1
-    have p : Orthogonal2 (embed2 θ c₀ (z i)) (θ (z i)) := ⟨_, a.2, funext fun b => (mul_div_cancel₀ _ a.2).symm⟩
+    have p : NonzeroScalarProportional (embed2 θ c₀ (z i)) (θ (z i)) := ⟨_, a.2, funext fun b => (mul_div_cancel₀ _ a.2).symm⟩
     exact ⟨γ, g, mem_closedBall_zero_iff.2 ((hb s s1 _ s2 fun k w => (FunctionalTranscendence.norm_dominance_iff_of_rel (theta_proportional_under_congruence h g a.1)).2
       ((FunctionalTranscendence.norm_dominance_iff_of_rel p).2 (e k w).le)).trans (b1 ⟨s, s1, rfl⟩)), action_mem_domain2 g a.1⟩
   obtain ⟨g, hg⟩ := k.choice

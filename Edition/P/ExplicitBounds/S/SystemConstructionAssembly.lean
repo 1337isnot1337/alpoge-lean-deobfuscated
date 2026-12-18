@@ -1,7 +1,7 @@
 /- Reading edition
-Combines prime counting, approximate point existence, Gram bounds, combination laws and
-cutoff comparisons to construct a good system with prescribed sizes matching a given scale
-setup.
+Builds PrimeFrameData with PrimeFrameScaleBounds for bounded sizes 𝔖 from ScaleFrameData
+W by removing bad primes from scalePrimes W.scale and checking budget bounds. Proves
+conditional SystemOfIngredients and unconditional exists_system_for_sizes.
 -/
 
 import P.ExplicitBounds.P.PrimeFrameEstimateParameters
@@ -13,23 +13,23 @@ import P.ExplicitBounds.S.ScaleCombinationProperties
 
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
+    AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 def ExistsSystemForSizes : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleFrameData d n)
   (𝔖 : Finset ℝ), (∀ z ∈ 𝔖, W.logScale ^ 2 ≤ z ∧ z ≤ 2 * W.scale) →
   100 * (n : ℝ) * 𝔖.card ≤ W.logScale ^ 3 →
-  ∃ S : PrimeFrameData d n, PrimeFrameScaleBounds S W.exponent3 W.scale W.logScale ∧ S.sizes = 𝔖 ∧
-    S.degreeEstimateConstant = W.degreeEstimateConstant ∧ S.spanningFamily = W.spanningFamily ∧ S.frame2 = W.frame2
+  ∃ S : PrimeFrameData d n, PrimeFrameScaleBounds S W.gridExponent W.scale W.logScale ∧ S.sizes = 𝔖 ∧
+    S.degreeEstimateConstant = W.degreeEstimateConstant ∧ S.primePowerCombination = W.primePowerCombination ∧ S.admissibleFamily = W.admissibleFamily
 
 def SystemOfIngredients : Prop := PrimeWindowAvoidsSmallSet → ApproxPointExists → GramBoundScale →
   ScaleCombinationLaws → CutoffSumComparison → ExistsSystemForSizes
 
 private theorem budget_ineq_main {t X Y J c L : ℝ} (ht : 1 ≤ t) (hX : 4 * t ^ 19 ≤ X) (hYNonneg : 0 ≤ Y)
-    (hY : Y ≤ J) (hIndexJ : 8 * t ^ 31 ≤ J) (hc : c ≤ t ^ 2) (hL : X ≤ L) :
+    (hY : Y ≤ J) (hJLower : 8 * t ^ 31 ≤ J) (hc : c ≤ t ^ 2) (hL : X ≤ L) :
     2 * t ^ 2 * (X * Y + 2 * c * (X ^ 2 * t ^ 10)) ≤ L ^ 2 * J / t ^ 17 := by
   have hXNonneg : 0 ≤ X := le_trans (by positivity) hX
-  have hJNonneg : 0 ≤ J := le_trans (by positivity) hIndexJ
+  have hJNonneg : 0 ≤ J := le_trans (by positivity) hJLower
   rw [le_div_iff₀ (by positivity)]
   have h1 : 2 * t ^ 19 * Y ≤ X / 2 * J := mul_le_mul (by linarith) hY hYNonneg (by linarith)
   have h2 : 4 * c * t ^ 29 ≤ J / 2 := by
@@ -53,20 +53,20 @@ private theorem budget_ineq_error {t L : ℝ} {k : ℕ} (ht : 20 ≤ t) (hk : 15
     _ ≤ L * (4 / t ^ 3 + 1 / t ^ 5) := by gcongr
 
 theorem system_of_ingredients : SystemOfIngredients := by
-  intro hAdmissible hWitness hDensity hEstimates scale_bound A d n W 𝔖 h𝔖 hcard
-  have hL : LargeScaleConditions n W.exponent3 W.logExponent W.degreeEstimateConstant W.scale W.logScale :=
+  intro hAdmissible hWitness hGram hEstimates hCutoffSum A d n W 𝔖 h𝔖 hcard
+  have hL : LargeScaleConditions n W.gridExponent W.logExponent W.degreeEstimateConstant W.scale W.logScale :=
     W.hLogLarge
   have ht : (20 : ℝ) ≤ W.logScale := by linarith [hL.htLarge.2.1, (n.cast_nonneg : (0 : ℝ) ≤ n)]
   have hOneLeT : 1 ≤ W.logScale := by linarith
   have htJ : ∀ i ≤ 500, W.logScale ^ i ≤ W.scale := fun i hi =>
     (pow_le_pow_right₀ hOneLeT (by have := hL.hbLarge; omega)).trans hL.hPowB
-  have hIndexJ : (361 : ℝ) ^ 2 ≤ W.scale := by
+  have hScaleLower : (361 : ℝ) ^ 2 ≤ W.scale := by
     nlinarith [pow_le_pow_left₀ (by norm_num) ht 4, htJ 4 (by norm_num)]
-  have hJNonneg : 0 < W.scale := by linarith
+  have hScalePos : 0 < W.scale := by linarith
   choose! y B hy using fun z (hz : z ∈ 𝔖) (j : Fin n) => hWitness W j z (h𝔖 z hz).1 (h𝔖 z hz).2
   set coverSet := 𝔖.biUnion fun z => Finset.univ.biUnion fun j => B z j
-  have hBadCard2 : (coverSet.card : ℝ) ≤ (primeDivisors W.scale : ℝ) / 50 + W.scale ^ 5 := by
-    set X := 2 * W.logScale⁻¹ ^ 3 * primeDivisors W.scale + 2 * W.scale ^ 4
+  have hBadCard2 : (coverSet.card : ℝ) ≤ (primeCountDyadicTen W.scale : ℝ) / 50 + W.scale ^ 5 := by
+    set X := 2 * W.logScale⁻¹ ^ 3 * primeCountDyadicTen W.scale + 2 * W.scale ^ 4
     have h1 : (coverSet.card : ℝ) ≤ 𝔖.card * n * X := by
       calc (coverSet.card : ℝ) ≤ ∑ z ∈ 𝔖, ∑ j, ((B z j).card : ℝ) := by
             exact_mod_cast Finset.card_biUnion_le.trans
@@ -78,45 +78,45 @@ theorem system_of_ingredients : SystemOfIngredients := by
       rw [inv_pow, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
       linarith
     have hNCardLe : (n : ℝ) * 𝔖.card ≤ W.scale / 100 := by linarith [htJ 3 (by norm_num)]
-    have hP : (0 : ℝ) ≤ primeDivisors W.scale := Nat.cast_nonneg _
+    have hP : (0 : ℝ) ≤ primeCountDyadicTen W.scale := Nat.cast_nonneg _
     calc (coverSet.card : ℝ) ≤ 𝔖.card * n * X := h1
-      _ = 2 * ((n * 𝔖.card * W.logScale⁻¹ ^ 3) * primeDivisors W.scale) +
+      _ = 2 * ((n * 𝔖.card * W.logScale⁻¹ ^ 3) * primeCountDyadicTen W.scale) +
           2 * ((n * 𝔖.card) * W.scale ^ 4) := by ring
-      _ ≤ 2 * (1 / 100 * primeDivisors W.scale) + 2 * (W.scale / 100 * W.scale ^ 4) := by gcongr
-      _ ≤ (primeDivisors W.scale : ℝ) / 50 + W.scale ^ 5 := by nlinarith [pow_pos hJNonneg 5]
-  obtain ⟨hWitnessSet, hWitnessSpec⟩ := hAdmissible W.scale hIndexJ coverSet hBadCard2
+      _ ≤ 2 * (1 / 100 * primeCountDyadicTen W.scale) + 2 * (W.scale / 100 * W.scale ^ 4) := by gcongr
+      _ ≤ (primeCountDyadicTen W.scale : ℝ) / 50 + W.scale ^ 5 := by nlinarith [pow_pos hScalePos 5]
+  obtain ⟨hCardLower, hPrimeSpec⟩ := hAdmissible W.scale hScaleLower coverSet hBadCard2
   have mem : ∀ P ∈ scalePrimes W.scale \ coverSet, P ∈ scalePrimes W.scale :=
     fun P hP => (Finset.mem_sdiff.1 hP).1
-  have hK := scale_bound W
-  have hPowLeCeil : W.logScale ^ W.exponent3 ≤ (ceilLogPow W.exponent3 W.scale : ℝ) := Nat.le_ceil _
+  have hK := hCutoffSum W
+  have hPowLeCeil : W.logScale ^ W.gridExponent ≤ (ceilLogPow W.gridExponent W.scale : ℝ) := Nat.le_ceil _
   refine ⟨{
     degreeEstimateConstant := W.degreeEstimateConstant
-    hScaleBound29 := W.hScaleBound29
-    primeDivisors := scalePrimes W.scale \ coverSet
-    bound2 := ⌈W.scale ^ 10⌉₊
-    width2 := 11 * W.logScale
-    hSecond := fun P hP => ⟨(hWitnessSpec P (mem P hP)).2.2.1, (hWitnessSpec P (mem P hP)).2.2.2⟩
-    lam := ceilLogPow W.exponent3 W.scale
-    κ := ackermannBound2 W.scale W.sizeSet
+    degreeEstimates := W.degreeEstimates
+    candidatePrimes := scalePrimes W.scale \ coverSet
+    primeLowerBound := ⌈W.scale ^ 10⌉₊
+    logPrimeUpperBound := 11 * W.logScale
+    primeBounds := fun P hP => ⟨(hPrimeSpec P (mem P hP)).2.2.1, (hPrimeSpec P (mem P hP)).2.2.2⟩
+    lam := ceilLogPow W.gridExponent W.scale
+    κ := quadraticScaleSum W.scale W.sizeSet
     κ₁ := linearBudget W.scale W.sizeSet
     κ' := CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet
-    hKNonneg7 := le_trans (by positivity) hK.1
+    kappaNonneg := le_trans (by positivity) hK.1
     frameApproximationError := W.frameApproximationError
-    spanningFamily := W.spanningFamily
-    frame2 := W.frame2
-    hDependent := fun P hP => (hEstimates W P (mem P hP)).1
-    hFourth3 := fun P hP => (hEstimates W P (mem P hP)).2.2.2
+    primePowerCombination := W.primePowerCombination
+    admissibleFamily := W.admissibleFamily
+    primePowerCombinationLaws := fun P hP => (hEstimates W P (mem P hP)).1
+    unitScalingInvariant := fun P hP => (hEstimates W P (mem P hP)).2.2.2
     isExact := fun P hP => (hEstimates W P (mem P hP)).2.1
-    hThird2 := fun P hP => (hEstimates W P (mem P hP)).2.2.1
+    frameApproximationBound := fun P hP => (hEstimates W P (mem P hP)).2.2.1
     frameErrorBound := W.frameErrorBound
-    auxiliary_arithmetic_input := fun P hP => (hDensity W).1 P (mem P hP)
+    coordinateUpdateGramBound := fun P hP => (hGram W).1 P (mem P hP)
     sizes := 𝔖
-    hSqLe15 := fun z hz => (sq_nonneg _).trans (h𝔖 z hz).1
-    logPowerCutoff := W.logPowerCutoff
-    inverseSqrtLogError := W.inverseSqrtLogError
+    sizesNonneg := fun z hz => (sq_nonneg _).trans (h𝔖 z hz).1
+    liftStepRadius := W.logPowerCutoff
+    relativeLiftDegreeError := W.inverseSqrtLogError
     degreeBudget := W.degreeBudget
-    logPowerBudget := W.logPowerBudget
-    scale3 := W.scale⁻¹ ^ 4
+    liftReductionError := W.logPowerBudget
+    sampleMismatchBound := W.scale⁻¹ ^ 4
     lift := y
     lift_spec := fun z hz j => by
       obtain ⟨h1, h2, h3, -, h5⟩ := hy z hz j
@@ -125,24 +125,24 @@ theorem system_of_ingredients : SystemOfIngredients := by
     quarterRootScale := ⌊W.scale ^ (1 / 4 : ℝ)⌋₊
     cutoffAt := W.scale ^ 3
     η := W.scale⁻¹ ^ 2
-    hOneLeFloor := Nat.le_floor <| by
+    oneLeQuarterRootScale := Nat.le_floor <| by
       rw [Nat.cast_one]; exact Real.one_le_rpow (by linarith) (by norm_num)
-    hWeightPos6 := by positivity }, ?_, rfl, rfl, rfl, rfl⟩
+    etaPos := by positivity }, ?_, rfl, rfl, rfl, rfl⟩
   refine
-    { cardLower := hWitnessSet
-      hFirst6 := fun P hP => ⟨(hWitnessSpec P (mem P hP)).1, (hWitnessSpec P (mem P hP)).2.1⟩
-      bound2 := Nat.le_ceil _
-      width2 := rfl
+    { cardLower := hCardLower
+      primesInWindow := fun P hP => ⟨(hPrimeSpec P (mem P hP)).1, (hPrimeSpec P (mem P hP)).2.1⟩
+      primeLowerBound := Nat.le_ceil _
+      logPrimeUpperBound := rfl
       degreeEstimateConstant := hL.htLarge.2.2
       lam := NNReal.coe_natCast _
-      hKBound6 := by dsimp only; exact_mod_cast hK
+      kappaBounds := by dsimp only; exact_mod_cast hK
       frameApproximationError := ?_
-      frameErrorBound := fun k s hk hs0 hs => by dsimp only; exact_mod_cast (hDensity W).2 k s hk hs0 hs
-      logPowerCutoff := Nat.floor_le (by positivity)
-      inverseSqrtLogError := rfl
+      frameErrorBound := fun k s hk hs0 hs => by dsimp only; exact_mod_cast (hGram W).2 k s hk hs0 hs
+      liftStepRadius_le := Nat.floor_le (by positivity)
+      relativeLiftDegreeError_eq := rfl
       degreeBudget := ?_
-      logPowerBudget := ?_
-      scale3 := ⟨by positivity, le_rfl⟩
+      liftReductionError_le := ?_
+      sampleMismatchBound := ⟨by positivity, le_rfl⟩
       sizes := h𝔖
       quarterRootScale := rfl
       cutoffAt := rfl
@@ -150,12 +150,12 @@ theorem system_of_ingredients : SystemOfIngredients := by
   · simp only [ScaleFrameData.frameApproximationError, etaOfScale, NNReal.coe_natCast, ScaleFrameData.logScale]
     exact ⟨by positivity, le_of_eq (by ring)⟩
   · simp only [ScaleFrameData.degreeBudget, NNReal.coe_natCast]
-    have h0 := W.hScaleBound29.nonneg
+    have h0 := W.degreeEstimates.nonneg
     refine ⟨by positivity, ?_⟩
-    have hX : 4 * W.logScale ^ 19 ≤ W.logScale ^ W.exponent3 := by
+    have hX : 4 * W.logScale ^ 19 ≤ W.logScale ^ W.gridExponent := by
       calc 4 * W.logScale ^ 19 ≤ W.logScale * W.logScale ^ 19 := by gcongr; linarith
         _ = W.logScale ^ 20 := by ring
-        _ ≤ W.logScale ^ W.exponent3 := pow_le_pow_right₀ hOneLeT hL.hbLarge
+        _ ≤ W.logScale ^ W.gridExponent := pow_le_pow_right₀ hOneLeT hL.hbLarge
     have hEightLe : 8 * W.logScale ^ 31 ≤ W.scale := by
       calc 8 * W.logScale ^ 31 ≤ W.logScale * W.logScale ^ 31 := by gcongr; linarith
         _ = W.logScale ^ 32 := by ring

@@ -70,7 +70,7 @@ theorem norm2 (s : Small2 D.L R) (r : 3 ≤ R) (hy : y ∈ D.X) (hx : x ∈ D.X)
   simp only [mulVec_add, mulVec_sub, add_dotProduct, dotProduct_add, sub_dotProduct, dotProduct_sub, hSymm, e1, dotProduct_neg] at p1 p2
   have := le_mul_of_one_le_left (show (0 : ℝ) ≤ R ^ (10 * R + 15) by positivity) k1_2
   exact abs_le.2 ⟨by linarith, by linarith⟩
-theorem discriminant_estimates_le_bound (r : 4 ≤ R) : (2 ^ R * 2 ^ R) ^ (R + 1) * R ^ (10 * R + 15) ≤ A 1 R := by
+theorem pow_mul_pow_le_A_one (r : 4 ≤ R) : (2 ^ R * 2 ^ R) ^ (R + 1) * R ^ (10 * R + 15) ≤ A 1 R := by
   have h : R ^ 2 ≤ 2 ^ R := Nat.le_induction le_rfl (fun n l h => by rw [pow_succ 2]; nlinarith) R r
   refine (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left Nat.lt_two_pow_self.le _)).trans (le_trans ?_ (N.hundred_le_lam R))
   rw [← pow_add, ← pow_mul, ← pow_mul, ← pow_add]

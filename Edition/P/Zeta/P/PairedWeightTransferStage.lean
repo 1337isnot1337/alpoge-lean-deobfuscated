@@ -20,7 +20,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 variable {σ Pl Rest : Type} [Fintype σ] [DecidableEq σ] [Fintype Pl] [DecidableEq Pl]
 
-def scaledIndicatorWeights (A : ℝ≥0) (f : σ → ℤ → ℕ) : σ → WeightSystem := scaleWeights2 A fun α => WeightSystem.exists_weights_halve_of_truncate (f α)
+def scaledIndicatorWeights (A : ℝ≥0) (f : σ → ℤ → ℕ) : σ → WeightSystem := scaleWeights2 A fun α => WeightSystem.indicatorBelow (f α)
 
 structure satisfiesStageHypotheses (sc : InfiniteDepthScaling) (h η : ℝ) (m : ℕ) (k₀ k₁ : ℤ) (e : PairDecomposition Pl Rest σ) (f : σ → ℤ → ℕ)
     (A : ℝ≥0) (q : σ → ℕ) (a : ℕ) {k : ℕ} (ν : Fin k → ℤ) (Hn J ϖ lam : ℝ) (t : ℝ≥0) : Prop where
@@ -30,7 +30,7 @@ structure satisfiesStageHypotheses (sc : InfiniteDepthScaling) (h η : ℝ) (m :
   a_le_one : A ≤ 1
   stage_identity : ∀ α j, f α j ≤ m
   mLeN : m ≤ sc.n
-  importedPlaneHeightTheorem : ∀ π j, f (e.lo π) j ≤ f (e.up π) j ∧ f (e.up π) j ≤ f (e.lo π) j + 1
+  pairStepBounds : ∀ π j, f (e.lo π) j ≤ f (e.up π) j ∧ f (e.up π) j ≤ f (e.lo π) j + 1
   ok : ∀ α, (scaledIndicatorWeights A f α).withinBounds m k₀ k₁
   kZeroNonneg : 0 ≤ k₀
   ratio : Real.exp (k₁ * η) ≤ 1.9
@@ -46,7 +46,7 @@ structure satisfiesStageHypotheses (sc : InfiniteDepthScaling) (h η : ℝ) (m :
   logBalancedWordCount_eq_sum : lam = k * (t : ℝ)
   hScaleBound32 : 16 * h ≤ lam
   heightBound7 : (t : ℝ) ≤ h
-  importedHeightGapProof : ∀ π, Hn * J * q (e.lo π) ≤ q (e.up π)
+  pairRatioLowerBound : ∀ π, Hn * J * q (e.lo π) ≤ q (e.up π)
   lowerBound7 : 4 ≤ J
   min_le : J ≤ sc.T
   hVarpiNonneg : 0 ≤ ϖ
@@ -60,7 +60,7 @@ def transferredIndicatorWeights (e : PairDecomposition Pl Rest σ) (h η lam : �
 
 def stageTransferBound {σ Pl Rest : Type} [Fintype σ] [Fintype Pl] (sc : InfiniteDepthScaling) (h η : ℝ) (m : ℕ) (k₀ k₁ : ℤ)
     (e : PairDecomposition Pl Rest σ) (f : σ → ℤ → ℕ) (A : ℝ≥0) (a k c : ℕ) (Θ lam ε ϖ : ℝ) (t : ℝ≥0) : ℝ :=
-  A * h * (∑ π, ((WeightSystem.exists_weights_halve_of_truncate (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.exists_weights_halve_of_truncate (f (e.lo π))).wt η m k₀ k₁)) *
+  A * h * (∑ π, ((WeightSystem.indicatorBelow (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.indicatorBelow (f (e.lo π))).wt η m k₀ k₁)) *
       Real.log a +
     Fintype.card σ * Θ ^ c * (lam * (ε + Real.sqrt ϖ + η ^ (1 / 4 : ℝ) + Real.sqrt (o₁ sc)) + t + Real.sqrt (k * lam * h * ϖ) +
       (lam + h) * sc.T ^ (-(1 / 300 : ℝ)))

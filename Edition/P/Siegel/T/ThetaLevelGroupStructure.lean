@@ -47,13 +47,13 @@ private theorem norm_eq_of_perm {ι : Type} [Fintype ι] (π : ι ≃ ι) (a b :
     ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => by
       rw [← h]; exact norm_le_pi_norm a _)
 
-private theorem proportional_refl {κ : Type} (x : κ → ℂ) : Orthogonal2 x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+private theorem proportional_refl {κ : Type} (x : κ → ℂ) : NonzeroScalarProportional x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
 
-private theorem proportional_symm7 {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x := by
+private theorem proportional_symm7 {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := by
   obtain ⟨s, hs, rfl⟩ := h
   exact ⟨s⁻¹, inv_ne_zero hs, by rw [smul_smul, inv_mul_cancel₀ hs, one_smul]⟩
 
-private theorem proportional_trans6 {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z := by
+private theorem proportional_trans6 {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z := by
   obtain ⟨s, hs, rfl⟩ := h
   obtain ⟨t, ht, rfl⟩ := h'
   exact ⟨t * s, mul_ne_zero ht hs, by rw [smul_smul]⟩
@@ -88,7 +88,7 @@ private theorem action_inv_left (hL : GramDeterminantBounds) (γ : SubFamily g) 
   rw [← arithmeticAction_mul6 hL _ _ hτ, inv_mul_cancel, arithmeticAction_one4 hL]
 
 private theorem mem_equalizer_iff (hL : GramDeterminantBounds) {M : ℕ} (γ : SubFamily g) :
-    γ ∈ diagonal_equalizer_stable g M ↔ ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
+    γ ∈ diagonal_equalizer_stable g M ↔ ∀ τ ∈ siegelProof g, NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M (act2 γ.1 τ)) := by
   refine ⟨fun h => ?_, fun h => Subgroup.subset_closure h⟩
   induction h using Subgroup.closure_induction with
   | mem x hx => exact hx
@@ -109,7 +109,7 @@ variable {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 private theorem theta_transformation_formula (hM : 0 < M) (hB : Base g M c 𝒯) (hL : GramDeterminantBounds) (γ : SubFamily g) :
     ∃ (π : LayeredIndex g M ≃ LayeredIndex g M) (ζ : LayeredIndex g M → ℂ), (∀ i, ζ i ^ (8 * M ^ 2) = 1) ∧
       ∀ τ ∈ siegelProof g, ∃ s : ℂ, s ≠ 0 ∧ ‖s‖ ^ 2 = ‖(den γ.1 τ).det‖ ∧
-        ∀ i, bound_of_combined_polynomial_families M (act2 γ.1 τ) (π i) = s * ζ i * bound_of_combined_polynomial_families M τ i := by
+        ∀ i, thetaConstantAtLevel M (act2 γ.1 τ) (π i) = s * ζ i * thetaConstantAtLevel M τ i := by
   obtain ⟨π, ζ, hζ, -, h⟩ := hB.mono γ
   refine ⟨π, ζ, hζ, fun τ hτ => ?_⟩
   obtain ⟨s, hs, hi⟩ := h τ hτ
@@ -125,8 +125,8 @@ private theorem theta_transformation_formula (hM : 0 < M) (hB : Base g M c 𝒯)
   exact (pow_left_inj₀ (by positivity) (norm_nonneg _) hn).1 h2
 
 private theorem proportional_action (hM : 0 < M) (hB : Base g M c 𝒯) (hL : GramDeterminantBounds) (γ : SubFamily g) {τ₁ τ₂ : CoordinateFamily g}
-    (h₁ : τ₁ ∈ siegelProof g) (h₂ : τ₂ ∈ siegelProof g) (h : Orthogonal2 (bound_of_combined_polynomial_families M τ₁) (bound_of_combined_polynomial_families M τ₂)) :
-    Orthogonal2 (bound_of_combined_polynomial_families M (act2 γ.1 τ₁)) (bound_of_combined_polynomial_families M (act2 γ.1 τ₂)) := by
+    (h₁ : τ₁ ∈ siegelProof g) (h₂ : τ₂ ∈ siegelProof g) (h : NonzeroScalarProportional (thetaConstantAtLevel M τ₁) (thetaConstantAtLevel M τ₂)) :
+    NonzeroScalarProportional (thetaConstantAtLevel M (act2 γ.1 τ₁)) (thetaConstantAtLevel M (act2 γ.1 τ₂)) := by
   obtain ⟨π, ζ, -, hm⟩ := theta_transformation_formula hM hB hL γ
   obtain ⟨s₁, hs₁, -, e₁⟩ := hm τ₁ h₁
   obtain ⟨s₂, hs₂, -, e₂⟩ := hm τ₂ h₂
@@ -146,23 +146,23 @@ private theorem thetaForm_comp_action (hM : 0 < M) (hB : Base g M c 𝒯) (hL : 
   have hQ : (bind₁ q P).IsHomogeneous k := by
     have h := hP.aeval q (n := 1) fun j => isHomogeneous_C_mul_X _ _
     rwa [one_mul, aeval_eq_bind₁] at h
-  refine ⟨fun τ => eval (bound_of_combined_polynomial_families M τ) (bind₁ q P), ⟨k, _, hQ, fun _ => trivial, rfl⟩, fun τ hτ => ?_⟩
+  refine ⟨fun τ => eval (thetaConstantAtLevel M τ) (bind₁ q P), ⟨k, _, hQ, fun _ => trivial, rfl⟩, fun τ hτ => ?_⟩
   obtain ⟨s, hs, -, e⟩ := hm τ hτ
-  have hact : bound_of_combined_polynomial_families M (act2 γ.1 τ) = s • fun j => ζ (π.symm j) * bound_of_combined_polynomial_families M τ (π.symm j) := by
+  have hact : thetaConstantAtLevel M (act2 γ.1 τ) = s • fun j => ζ (π.symm j) * thetaConstantAtLevel M τ (π.symm j) := by
     funext j
     obtain ⟨i, rfl⟩ := π.surjective j
     rw [e, Pi.smul_apply, smul_eq_mul, π.symm_apply_apply]
     ring
-  have hEvalBind : eval (bound_of_combined_polynomial_families M τ) (bind₁ q P) = eval (fun j => ζ (π.symm j) * bound_of_combined_polynomial_families M τ (π.symm j)) P := by
-    change aeval (bound_of_combined_polynomial_families M τ) (bind₁ q P) = aeval (fun j => ζ (π.symm j) * bound_of_combined_polynomial_families M τ (π.symm j)) P
+  have hEvalBind : eval (thetaConstantAtLevel M τ) (bind₁ q P) = eval (fun j => ζ (π.symm j) * thetaConstantAtLevel M τ (π.symm j)) P := by
+    change aeval (thetaConstantAtLevel M τ) (bind₁ q P) = aeval (fun j => ζ (π.symm j) * thetaConstantAtLevel M τ (π.symm j)) P
     rw [aeval_bind₁]
     refine congrArg (fun F => aeval F P) (funext fun j => ?_)
     simp [q]
-  show eval (bound_of_combined_polynomial_families M τ) (bind₁ q P) = 0 ↔ eval (bound_of_combined_polynomial_families M (act2 γ.1 τ)) P = 0
+  show eval (thetaConstantAtLevel M τ) (bind₁ q P) = 0 ↔ eval (thetaConstantAtLevel M (act2 γ.1 τ)) P = 0
   rw [hact, eval_smul_of_isHomogeneous hP, hEvalBind, mul_eq_zero_iff_left (pow_ne_zero k hs)]
 
 private theorem isHolomorphic_eval_theta (hB : Base g M c 𝒯) (P : MvPolynomial (LayeredIndex g M) ℂ) :
-    IsHolomorphicOnSiegel fun τ => eval (bound_of_combined_polynomial_families M τ) P := by
+    IsHolomorphicOnSiegel fun τ => eval (thetaConstantAtLevel M τ) P := by
   unfold IsHolomorphicOnSiegel
   induction P using MvPolynomial.induction_on with
   | C a => simp only [eval_C]; exact differentiableOn_const _
@@ -185,7 +185,7 @@ theorem theta_level_group_properties : SecondAuxIndex := by
   refine ⟨mem_equalizer_iff hL, hN, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     have key : ∀ γ : SubFamily g, ∃ p : (LayeredIndex g M ≃ LayeredIndex g M) × (LayeredIndex g M → ℂ), (∀ i, p.2 i ^ (8 * M ^ 2) = 1) ∧
-        ∀ τ ∈ siegelProof g, ∃ s : ℂ, s ≠ 0 ∧ ∀ i, bound_of_combined_polynomial_families M (act2 γ.1 τ) (p.1 i) = s * p.2 i * bound_of_combined_polynomial_families M τ i :=
+        ∀ τ ∈ siegelProof g, ∃ s : ℂ, s ≠ 0 ∧ ∀ i, thetaConstantAtLevel M (act2 γ.1 τ) (p.1 i) = s * p.2 i * thetaConstantAtLevel M τ i :=
       fun γ => by
         obtain ⟨π, ζ, hζ, h⟩ := theta_transformation_formula hM hB hL γ
         exact ⟨(π, ζ), hζ, fun τ hτ => by
@@ -207,7 +207,7 @@ theorem theta_level_group_properties : SecondAuxIndex := by
       have h₁ := arithmeticAction_mem_siegel5 hL γ⁻¹ hτ
       obtain ⟨s, hs, hSEq⟩ := (hΦ γ).2 _ h₁
       obtain ⟨t, -, hTEq⟩ := (hΦ δ).2 _ h₁
-      have es' : ∀ i, bound_of_combined_polynomial_families M τ ((Φ δ).1 i) = s * (Φ δ).2 i * bound_of_combined_polynomial_families M (act2 γ⁻¹.1 τ) i := by
+      have es' : ∀ i, thetaConstantAtLevel M τ ((Φ δ).1 i) = s * (Φ δ).2 i * thetaConstantAtLevel M (act2 γ⁻¹.1 τ) i := by
         intro i
         have h := hSEq i
         rwa [e, action_inv_right hL γ hτ] at h
@@ -260,8 +260,8 @@ theorem theta_level_group_properties : SecondAuxIndex := by
       obtain ⟨t, -, e⟩ := (mem_equalizer_iff hL γ).1 hγ τ' hτ'
       have h0 := hz f hf
       obtain ⟨k, P, hP, -, rfl⟩ := hT hf
-      show eval (bound_of_combined_polynomial_families M (act2 γ.1 τ')) P = 0
-      have hEvalZero : eval (bound_of_combined_polynomial_families M τ') P = 0 := h0
+      show eval (thetaConstantAtLevel M (act2 γ.1 τ')) P = 0
+      have hEvalZero : eval (thetaConstantAtLevel M τ') P = 0 := h0
       rw [e, eval_smul_of_isHomogeneous hP, hEvalZero, mul_zero]
     · intro hτ
       exact ⟨1, one_mem _, τ, hτ, (arithmeticAction_one4 hL τ).symm⟩
@@ -269,7 +269,7 @@ theorem theta_level_group_properties : SecondAuxIndex := by
     intro γ τ hτ
     obtain ⟨π, ζ, hζ, hm⟩ := theta_transformation_formula hM hB hL γ
     obtain ⟨s, -, hs, e⟩ := hm τ hτ
-    have h : ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ = ‖s‖ * ‖bound_of_combined_polynomial_families M τ‖ := by
+    have h : ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ = ‖s‖ * ‖thetaConstantAtLevel M τ‖ := by
       rw [← norm_smul]
       refine norm_eq_of_perm π _ _ fun i => ?_
       rw [e, Pi.smul_apply, smul_eq_mul, norm_mul, norm_mul, norm_mul,
@@ -278,7 +278,7 @@ theorem theta_level_group_properties : SecondAuxIndex := by
   ·
     intro k P hP
     refine ⟨isHolomorphic_eval_theta hB P, fun τ _ τ' _ s e => ?_, ⟨∑ d ∈ P.support, ‖P.coeff d‖, fun τ _ => ?_⟩⟩
-    · show eval (bound_of_combined_polynomial_families M τ') P = s ^ k * eval (bound_of_combined_polynomial_families M τ) P
+    · show eval (thetaConstantAtLevel M τ') P = s ^ k * eval (thetaConstantAtLevel M τ) P
       rw [e, eval_smul_of_isHomogeneous hP]
     · exact norm_eval_le_of_isHomogeneous hP _
 

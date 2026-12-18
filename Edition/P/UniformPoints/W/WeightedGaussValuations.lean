@@ -173,7 +173,7 @@ theorem derivation_mul_pow_of_eigenvector {c : M} (s : M) (a : ℕ) (h : δ y = 
   rw [Derivation.leibniz, Derivation.leibniz_pow, h]
   cases a <;> simp <;> ring
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
-def satisfiesDifferentialBound (E : σ → Derivation k M M) (Θ : M) (O : ValuationSubring M) : Prop := RelativeDerivation k O ∧ ∀ g, FieldInequalityAt E O 1 g 1 → O.valuation g ≤ O.valuation Θ
+def satisfiesDifferentialBound (E : σ → Derivation k M M) (Θ : M) (O : ValuationSubring M) : Prop := IsDiscreteValuationRingOver k O ∧ ∀ g, HasLogJacobianValuationBound E O 1 g 1 → O.valuation g ≤ O.valuation Θ
 theorem hFailure {E : σ → Derivation k M M} {ϖ s : M} (h : W ϖ = exp (-1)) (o : ∀ c, W (algebraMap k M c) ≤ 1) (T : Matrix σ σ M)
     (hDerivMem19 : ∀ r x, W x ≤ 1 → W (∑ a, T r a * E a x) ≤ 1) (s0 : s ≠ 0) (l : W s ≤ W T.det) : satisfiesDifferentialBound E s⁻¹ W.valuationSubring := by
   refine ⟨⟨isDVR_of_value_exp_neg_one W h, o⟩, fun g ⟨u, m, b⟩ => (W.isEquiv_valuation_valuationSubring _ _).1 ?_⟩
@@ -184,15 +184,15 @@ theorem hFailure {E : σ → Derivation k M M} {ϖ s : M} (h : W ϖ = exp (-1)) 
   rw [map_inv₀, ← one_div, le_div_iff₀ ((W.pos_iff).2 s0), mul_comm]
   exact (mul_le_mul' l b).trans ((map_mul W _ _).ge.trans this)
 
-variable [CharZero k] [Algebra k K] [IsScalarTower k K M] {z : σ → K} {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHomog36 : hFLe3 z D)
-  (hHomogExt3 : hFLe3 (Option.elim · y (algebraMap K M ∘ z)) E)
+variable [CharZero k] [Algebra k K] [IsScalarTower k K M] {z : σ → K} {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHomog36 : TranscendenceBasisWithDualDerivations z D)
+  (hHomogExt3 : TranscendenceBasisWithDualDerivations (Option.elim · y (algebraMap K M ∘ z)) E)
 include hHomog36 hHomogExt3
 theorem derivation_apply_algebra_map (r : Option σ) (c : K) : E r (algebraMap K M c) = algebraMap K M (r.elim 0 fun a => D a c) := by
   have := hHomog36.sector_and_auxiliary_inputs
   have e := chain_of_normal hHomog36.dual (IsScalarTower.toAlgHom k K M) (E r) c
   have d : ∀ b, E r (algebraMap K M (z b)) = if r = some b then 1 else 0 := fun b => hHomogExt3.dual r (some b)
   cases r <;> simpa [d] using e
-theorem f670928 (r : Option σ) (p : K[X]) : ∃ q : K[X], E r (aeval y p) = aeval y q ∧ (r = none → q = derivative p) := by
+theorem exists_derivation_aeval_eq_aeval (r : Option σ) (p : K[X]) : ∃ q : K[X], E r (aeval y p) = aeval y q ∧ (r = none → q = derivative p) := by
   have d : E r y = if r = none then 1 else 0 := hHomogExt3.dual r none
   induction p using Polynomial.induction_on' with
   | add p q a b => exact a.elim fun p' a => b.elim fun q' b => ⟨p' + q', by simp [a.1, b.1], fun h => by simp [a.2 h, b.2 h]⟩
@@ -203,7 +203,7 @@ theorem f670928 (r : Option σ) (p : K[X]) : ∃ q : K[X], E r (aeval y p) = aev
     | some a => exact ⟨monomial n (D a c), by simp [mul_comm], nofun⟩
 theorem translateWitt : Transcendental K y := fun h => by
   have := charZero_of_algebra k K
-  obtain ⟨q, a, b⟩ := f670928 hHomog36 hHomogExt3 none (minpoly K y)
+  obtain ⟨q, a, b⟩ := exists_derivation_aeval_eq_aeval hHomog36 hHomogExt3 none (minpoly K y)
   rw [minpoly.aeval, map_zero, b rfl] at a
   exact (minpoly.irreducible h.isIntegral).separable.aeval_derivative_ne_zero (minpoly.aeval K y) a.symm
 theorem hyPos : y ≠ 0 := fun h => translateWitt hHomog36 hHomogExt3 (h ▸ isAlgebraic_zero)
@@ -211,8 +211,8 @@ include g
 theorem fin {f : M} (h : ∀ O, satisfiesDifferentialBound E (y ^ 2)⁻¹ O → (∀ p : K[X], aeval y p ∈ O) → f ∈ O) : ∃ p : K[X], aeval y p = f :=
   exists_aeval_eq_of_finite_valuation_bounds (translateWitt hHomog36 hHomogExt3) g fun W ⟨ϖ, a⟩ b c => h _ (hFailure a (fun s => by simpa [← IsScalarTower.algebraMap_apply] using b (C (algebraMap k K s))) 1 (fun r x l => by
     obtain ⟨p, q, u, e⟩ := c x l
-    obtain ⟨p', a, -⟩ := f670928 hHomog36 hHomogExt3 r p
-    obtain ⟨q', d, -⟩ := f670928 hHomog36 hHomogExt3 r q
+    obtain ⟨p', a, -⟩ := exists_derivation_aeval_eq_aeval hHomog36 hHomogExt3 r p
+    obtain ⟨q', d, -⟩ := exists_derivation_aeval_eq_aeval hHomog36 hHomogExt3 r q
     rw [← e, Derivation.leibniz, d, smul_eq_mul, smul_eq_mul, ← eq_sub_iff_add_eq'] at a
     have := W.map_sub_le (b p') ((map_mul W x _).trans_le (mul_le_one' l (b q')))
     rw [← a, map_mul, u, one_mul] at this
@@ -241,20 +241,20 @@ theorem exists_degree_valuation_with_differential_bound : ∃ W : Valuation M �
     · simp [n]
     · exact mul_le_mul_left (by rw [Valuation.one_apply_of_ne_zero n]; exact Valuation.one_apply_le_one _) _
 
-theorem cone2 (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) {P : ValuationSubring K} {u : σ → K} {i : σ} (hAdapted24 : IsValuationAdaptedBasis k P u i) (un : Uniform2 P (u i)) (μ : ℕ) :
-    ∃ W : Valuation M ℤᵐ⁰, satisfiesDifferentialBound E (y ^ 2)⁻¹ W.valuationSubring ∧ hasMonomialDominance K y W ∧ ∀ c (a : ℕ) π, Uniform2 P π →
+theorem cone2 (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) {P : ValuationSubring K} {u : σ → K} {i : σ} (hAdapted24 : IsValuationAdaptedBasis k P u i) (un : IsValuationUniformizer P (u i)) (μ : ℕ) :
+    ∃ W : Valuation M ℤᵐ⁰, satisfiesDifferentialBound E (y ^ 2)⁻¹ W.valuationSubring ∧ hasMonomialDominance K y W ∧ ∀ c (a : ℕ) π, IsValuationUniformizer P π →
       (P.valuation (c * π ^ (a - a ⌈/⌉ μ)) ≤ P.valuation (map_log_jacobian_det D u ^ a) ↔ W (algebraMap K M c * y ^ a) ≤ 1) := by
   classical
   have := hHomog36.sector_and_auxiliary_inputs
   have := charZero_of_algebra k M
-  obtain ⟨⟨D', hDPrime, -⟩, h⟩ := left_supplement_of_base k K hHomog36.fg σ u hAdapted24.1
+  obtain ⟨⟨D', hDPrime, -⟩, h⟩ := hDualDerivations k K hHomog36.fg σ u hAdapted24.1
   obtain ⟨dPrime, h⟩ := h z D hHomog36
   have hJacProd : map_log_jacobian_det D u * map_log_jacobian_det D' z = 1 := by
     rw [← h D' hDPrime, map_log_jacobian_det, ← Matrix.det_one (n := σ)]
     exact congrArg _ (Matrix.ext fun a b => (hHomog36.dual a b).trans Matrix.one_apply.symm)
-  obtain ⟨⟨d1, d2⟩, d3, -, -, hBasisProp, -⟩ := dvr_of_transcendence_center k K hHomog36.fg σ P u i hAdapted24
+  obtain ⟨⟨d1, d2⟩, d3, -, -, hBasisProp, -⟩ := hAdaptedBasisProps k K hHomog36.fg σ P u i hAdapted24
   obtain ⟨v, q, ϖ, hUniformizer4⟩ := exists_normalized_discrete_valuation P
-  have hPiVal : ∀ π, Uniform2 P π → v π = exp (-1) := fun π a => (le_exp_neg_one_of_lt_one2 (q.lt_one_iff_lt_one.2 a.2.1)).antisymm
+  have hPiVal : ∀ π, IsValuationUniformizer P π → v π = exp (-1) := fun π a => (le_exp_neg_one_of_lt_one2 (q.lt_one_iff_lt_one.2 a.2.1)).antisymm
     (hUniformizer4 ▸ (q _ _).2 (a.2.2 ϖ (q.lt_one_iff_lt_one.1 (by rw [hUniformizer4, ← exp_zero, exp_lt_exp]; omega))))
   obtain ⟨ρ, hRhoI, hProdRho, hRhoBound⟩ : ∃ ρ : σ → K, ρ i = u i ∧ ∏ b, ρ b = u i ∧ ∀ b c, v (ρ b * D' b c) ≤ v c := by
     refine ⟨Function.update 1 i (u i), Function.update_self .., by simp [Finset.prod_update_of_mem], fun b c => (q _ _).2 ?_⟩

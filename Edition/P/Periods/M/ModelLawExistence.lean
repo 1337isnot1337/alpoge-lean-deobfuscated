@@ -28,6 +28,6 @@ theorem law_exists : LawExists := by
         ext <;> simp [localShiftPoint, withTensor]
       · ext <;> simp [localShiftPoint, withTensor]
   · rw [hY.actionIff, ThetaCoordinateUniformization.HasLabelSymmetry, ← hact, hEmbedEq]
-    exact ⟨fun h => (congrArg CoordinateFamily.exists_morphism_of_point_map h).symm, fun h => CoordinateFamily.ext h.symm⟩
+    exact ⟨fun h => (congrArg CoordinateFamily.schemeHom h).symm, fun h => CoordinateFamily.ext h.symm⟩
 
 end PeriodLatticeRealization.ConcreteEstimates

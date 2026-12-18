@@ -1,6 +1,10 @@
 /- Reading edition
 Combines the height step with construction hypotheses to obtain the sharp inequality and
-bounds its recursive threshold by a triple exponential with explicit factorial growth.
+bounds its recursive threshold by a triple exponential with explicit factorial growth. It
+also bounds the construction growth by the sixteenth power. Warning:
+`determinantValuationBound_mono` proves that a restriction inherits a bound. It states no
+determinant, valuation, or monotonicity fact. Warning: `hIndexJ` binds a height recursion
+bound, not an index fact.
 -/
 
 import P.ExplicitBounds.L.LevelBoundStatements
@@ -44,7 +48,7 @@ theorem construction_growth_le_pow_sixteen {b : ℕ} (hb : 16 ≤ b) :
   omega
 
 theorem sharpInequalityReduction_holds : SharpInequalityReduction := by
-  intro hD hAuxBound2 hM hS d n F _ _ hd x₀ h0 h1
+  intro hD hAuxBound hM hS d n F _ _ hd x₀ h0 h1
   by_contra hlt
   rw [not_le] at hlt
   have pos : ∀ s L, 0 < heightRecursion d n s L := by
@@ -79,7 +83,7 @@ theorem sharpInequalityReduction_holds : SharpInequalityReduction := by
     | zero =>
       intro r L X hr hL hX S hIndexJ
       obtain rfl : r = d := by omega
-      exact (hAuxBound2 X _ r F x₀ hd hX (by have := hLtDoublePow L; omega) S).not_ge hIndexJ
+      exact (hAuxBound X _ r F x₀ hd hX (by have := hLtDoublePow L; omega) S).not_ge hIndexJ
     | succ s ih =>
       intro r L X hr hL hX S hIndexJ
       rw [heightRecursion] at hIndexJ
@@ -135,9 +139,9 @@ theorem step_parameter_add_six_le_factorial {d n L : ℕ} (hL : d + 2 ≤ L) : l
 
 theorem default_le_tower_bound (d n s : ℕ) : ∀ L, d + 2 ≤ L →
     heightRecursion d n s L ≤ 2 ^ 2 ^ 2 ^ (((d + 3).factorial ^ 75 * (n + 2)) ^ s * L + s + 1) := by
-  have hFactorPos3 : 0 < (d + 3).factorial ^ 75 * (n + 2) := by positivity
+  have hFactorPos : 0 < (d + 3).factorial ^ 75 * (n + 2) := by positivity
   have step := fun L => step_parameter_add_six_le_factorial (d := d) (n := n) (L := L)
-  generalize (d + 3).factorial ^ 75 * (n + 2) = A at hFactorPos3 step
+  generalize (d + 3).factorial ^ 75 * (n + 2) = A at hFactorPos step
   induction s with
   | zero =>
     intro L hL
@@ -185,7 +189,7 @@ theorem sharp_threshold_le_triple_tower : towerBoundComparison := fun d n => by
   change _ ≤ (d + 3).factorial ^ (80 * (d + 1)) * (n + 2) ^ (d + 1)
   generalize (d + 3).factorial = g at f
   have hGPos : 0 < g := by omega
-  have hFactorPos3 : 0 < (g ^ 75 * (n + 2)) ^ d := by positivity
+  have hFactorPos : 0 < (g ^ 75 * (n + 2)) ^ d := by positivity
   calc _ ≤ (g ^ 75 * (n + 2)) ^ d * (d + n + 2 + d + 1) := by nlinarith
     _ ≤ (g ^ 75 * (n + 2)) ^ d * (g * (n + 2)) := Nat.mul_le_mul_left _ (by nlinarith)
     _ = g ^ (75 * d + 1) * (n + 2) ^ (d + 1) := by rw [mul_pow, ← pow_mul]; ring

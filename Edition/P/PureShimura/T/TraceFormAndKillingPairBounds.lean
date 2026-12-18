@@ -13,14 +13,14 @@ import P.Siegel.R.ReducedMetricComplexStructureBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsBoundedAlgebraic HasBoundedRepresentative IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
-open PureShimura2.hPowDiv2.T (doubleCoverPoly clear)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
+open PureShimura2.SubdataAndModularForms.T (doubleCoverPoly clear)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y v : Vec2 D.n ℝ} {T : ℝ}
 
 theorem exists_uniform_bound_le2 {P : ℕ → ℕ → Prop} (h : ∀ m, ∃ c, P m c) (n : ℕ) : ∃ c₀, ∀ m ≤ n, ∃ c ≤ c₀, P m c := by
@@ -36,7 +36,7 @@ theorem trace_form_eq_int_of_commute {σ : CoordinateFamily g} (h : σ ∈ siege
     digitIndex (hcLe2 σ) (intMatrixToReal2 A) = (symplecticTrace A : ℤ) := by
   have j := ((complex_structure_properties g).1 σ h).1
   replace s : _ = _ := s
-  rw [symplecticTrace, Int.cast_neg, ← Rat.cast_intCast, ← Siegel2.hErrorNonneg2.T.intToRat_trace, ← Siegel2.hErrorNonneg2.T.trace_to_real2, toR_intCast2, intMatrixToReal_mul3, intMatrixToReal_mul3, intMatrixToReal_mul3, digitIndex,
+  rw [symplecticTrace, Int.cast_neg, ← Rat.cast_intCast, ← Siegel2.ThetaAndLieBounds.T.intToRat_trace, ← Siegel2.ThetaAndLieBounds.T.trace_to_real2, toR_intCast2, intMatrixToReal_mul3, intMatrixToReal_mul3, intMatrixToReal_mul3, digitIndex,
     ← trace_neg, show intMatrixToReal2 (J (Fin g) ℤ) = J (Fin g) ℝ from Matrix.map_J _ (Int.castRingHom ℝ), show intMatrixToReal2 Aᵀ = (intMatrixToReal2 A)ᵀ from rfl]
   exact congrArg trace (by
     linear_combination (norm := ((try simp only [mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, mul_neg, neg_mul, mul_zero, zero_mul, pow_succ, pow_zero]); module)) (c * hcLe2 σ + intMatrixToReal2 A * j + J (Fin g) ℝ * s - J_squared (Fin g) ℝ * intMatrixToReal2 A) * intMatrixToReal2 A)
@@ -61,7 +61,7 @@ theorem exists_reduction_bound (gatherAt : Siegel2.AdaptedPolynomialBasis) (g : 
     exact ⟨R, by linarith, k _ hc (by linarith), k _ ha (by linarith), k _ (pow_pos m0 2) (by linarith)⟩
   refine ⟨2 * R ^ 3, Nat.cast_pos (α := ℝ).1 (by push_cast; positivity), fun σ hσ 𝒜 ν hOneLeNu h hs => ?_⟩
   obtain ⟨δ, r⟩ := gatherAt σ hσ
-  have e := Siegel2.hErrorNonneg2.T.periodComplexStructure_action gram_bounds δ hσ
+  have e := Siegel2.ThetaAndLieBounds.T.periodComplexStructure_action gram_bounds δ hσ
   obtain ⟨χ, x1, hChiSpec⟩ : ∃ χ : SymplecticIndex g → ℝ, (∀ i, χ (.inl i) = ((Siegel2.act2 δ.1 σ i i).im)⁻¹ ∧ χ (.inr i) = (Siegel2.act2 δ.1 σ i i).im) ∧
     Siegel2.LaurentPoly a (Siegel2.extendModuli (Siegel2.act2 δ.1 σ)) χ := ⟨_, fun _ => ⟨rfl, rfl⟩, (H _ r).1⟩
   have w := ((Siegel2.dominance_closure_properties _ _ _ _ _ m0 ((Siegel2.dominance_closure_properties _ Unit _ _ _ ha hChiSpec).1 _ m0 (min_le_left _ _))).2 _ _
@@ -70,11 +70,11 @@ theorem exists_reduction_bound (gatherAt : Siegel2.AdaptedPolynomialBasis) (g : 
     have n : digitIndex (hcLe2 σ) A = digitIndex (hcLe2 (Siegel2.act2 δ.1 σ)) (intMatrixToReal2 δ.1 * A * intMatrixToReal2 δ⁻¹.1) := by
       rw [digitIndex, digitIndex, e, ← mul_assoc, trace_mul_comm _ (intMatrixToReal2 δ⁻¹.1)]
       simp only [mul_assoc, ← mul_assoc (intMatrixToReal2 δ⁻¹.1) (intMatrixToReal2 δ.1), intMatrixToReal_inv_mul, one_mul]
-    have s' := Siegel2.hErrorNonneg2.T.isInfinitesimallySymplectic_conj δ s
+    have s' := Siegel2.ThetaAndLieBounds.T.isInfinitesimallySymplectic_conj δ s
     generalize intMatrixToReal2 δ.1 * A * intMatrixToReal2 δ⁻¹.1 = A' at n s'
     have := w.2.2.2 fun p => A' p.1 p.2
     rw [show _ ⬝ᵥ _ = digitIndex (hcLe2 σ) A by
-      rw [n, digitIndex, ← Siegel2.hErrorNonneg2.T.adjoin_eq_ev complex_structure_properties r.1 s', ← Siegel2.hErrorNonneg2.T.kronecker_action_eq_mul_transpose, dotProduct, Fintype.sum_prod_type_right]; rfl] at this
+      rw [n, digitIndex, ← Siegel2.ThetaAndLieBounds.T.adjoin_eq_ev complex_structure_properties r.1 s', ← Siegel2.ThetaAndLieBounds.T.kronecker_action_eq_mul_transpose, dotProduct, Fintype.sum_prod_type_right]; rfl] at this
     have z := fun p => mul_nonneg (w.2.1 p).le (sq_nonneg (A' p.1 p.2))
     exact (Finset.single_le_sum (fun p _ => z p) (Finset.mem_univ (i, j))).trans ((le_mul_of_one_le_left
       (Finset.sum_nonneg fun p _ => z p) hRMinSqOneLe).trans (by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left this R.cast_nonneg))
@@ -271,4 +271,4 @@ theorem reduction_statement (gatherAt : Siegel2.AdaptedPolynomialBasis) (hRate3 
   rw [← pow_mul] at this
   exact this.trans (mul_le_mul_of_nonneg_right (doubleCoverPoly _ _ t) (nonneg_of_mul_nonneg_right ((sq_nonneg _).trans this) (by positivity)))
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

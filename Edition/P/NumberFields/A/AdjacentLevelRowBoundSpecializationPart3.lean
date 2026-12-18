@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace TwoRowInterpolationGramLowerBound
 
@@ -70,14 +70,14 @@ theorem adjacent_tails_interlace {n : ℕ} (j : Fin n) :
   refine ⟨?_, ?_, ?_⟩ <;> split_ifs <;> first | omega | simp
 
 theorem adjacent_mass_sub_eq_kappa {n : ℕ} (j : Fin n) (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) - EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
-  have hX : EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) = ((j : ℕ) + 1) * κ := by
-    unfold EffectiveMixedShimuraModelForm.mass2 adjacentLevelWeights
+    GrowthScaleModels.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) - GrowthScaleModels.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
+  have hX : GrowthScaleModels.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) = ((j : ℕ) + 1) * κ := by
+    unfold GrowthScaleModels.mass2 adjacentLevelWeights
     simp only [Bool.false_eq_true, ↓reduceIte]
     rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
     simp
-  have hY : EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = (j : ℕ) * κ := by
-    unfold EffectiveMixedShimuraModelForm.mass2 adjacentLevelWeights
+  have hY : GrowthScaleModels.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = (j : ℕ) * κ := by
+    unfold GrowthScaleModels.mass2 adjacentLevelWeights
     simp only [↓reduceIte]
     rcases Nat.eq_zero_or_pos (j : ℕ) with hj | hj
     · rw [Finset.sum_eq_zero (fun i _ => by simp [hj])]

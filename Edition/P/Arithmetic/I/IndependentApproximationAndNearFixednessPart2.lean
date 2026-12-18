@@ -9,7 +9,7 @@ import P.PrimeCoordinates.R.RenamingSupportsAndConjugation
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.PrimePowerApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
 
 theorem exists_indep_modular_approximation (hV : wittCoordinateLaws) : IndependentApproximation := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hVAux2, -⟩ := hV
@@ -63,7 +63,7 @@ theorem hShift6 (hW : limitEstimateLaws) : InverseActionTransfer := by
     have hfix : (g * h * g⁻¹) • w = w := hw _ fun α => funext fun ω => congrFun (congrFun hT ω) α
     calc h • g⁻¹ • w = g⁻¹ • ((g * h * g⁻¹) • w) := by rw [mul_smul, mul_smul, inv_smul_smul]
       _ = g⁻¹ • w := by rw [hfix]
-  · have hr : A.restrictValue P (g⁻¹ • y) = g⁻¹ • A.restrictValue P y := ArithmeticModel.reduce_action P g⁻¹ y
+  · have hr : A.reduceFiltration P (g⁻¹ • y) = g⁻¹ • A.reduceFiltration P y := ArithmeticModel.reduce_action P g⁻¹ y
     rw [hr, _root_.dist_smul]
     exact hd
 

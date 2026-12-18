@@ -14,7 +14,7 @@ public import P.Auxiliary.D.DifferenceQuotientAndLogShiftLemmas
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Density2
+namespace AuxiliaryTheory.GrowthScaleModels.Density2
 open GrowthScale HeightModel
 
 variable {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ]
@@ -118,7 +118,7 @@ private theorem loc_add {A B : IntegerProcess} (hA : ∀ i, Loc (A i)) (hB : ∀
     Loc ((A + B) i) :=
   ((hA i).pair2 (hB i)).comp fun p : ℤ × ℤ => p.1 + p.2
 
-theorem LinearComparisonData.exists_power_series_correction (d : LinearComparisonData R 𝔭 r z X L Y hXAux levelProfile β) (hWithinBounds3 : 𝔭.withinBounds R) (hc : W.DefectFreeFamilies 𝔭 𝔖)
+theorem LinearComparisonData.dist_sq_le (d : LinearComparisonData R 𝔭 r z X L Y hXAux levelProfile β) (hWithinBounds3 : 𝔭.withinBounds R) (hc : W.DefectFreeFamilies 𝔭 𝔖)
     (hl : W.ForwardChain 𝔭 𝔖 r z) (hV : R.BoxLaw V (z 0)) (hi : R.ApproxIndependent V ![X, L, Y]) :
     dist (W.ν 𝔭 (W.ζ r X ⊞ W.ζ r V)) (W.ν 𝔭 (W.ζ r L ⊞ W.ζ r V)) ^ 2 ≤
       (32 * R.n * r + 64 * R.n ^ 2) * W.topGram + 8 * r * W.lexKey 𝔭 (W.ζ 1 V) (W.ζ r (V + β • X)) := by
@@ -189,4 +189,4 @@ theorem dist_le_of_auxiliary_sum_bound (hWithinBounds3 : 𝔭.withinBounds R) (h
     exact h (C k) (hC.coordinate2 k) (approx_indep_of_indepFun (fun i => hC.1 k i) l fun i =>
       (hind i).comp (measurable_pi_apply k) measurable_id)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Density2
+end AuxiliaryTheory.GrowthScaleModels.Density2

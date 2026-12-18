@@ -1,7 +1,7 @@
 /- Reading edition
-Studies splitting for opposite filtrations, bounds filtration distances using step
-discrepancies and truncation errors, and derives inner product preservation for
-filtrations sharing steps.
+Proves IsCellSplit closure on opposite pairs and bounds dist x y by truncation errors
+plus 2 * A * √η for step dist2 ≤ η. For monotone val- and ⊤-preserving f, preserves
+pairing2 x y when map2 f does not raise pairing2 V y and x uses ⊥, ⊤ or V's steps.
 -/
 
 module
@@ -37,7 +37,7 @@ theorem IsOpposite.isCellSplit_sup_inf (h : IsOpposite x x') (hS : IsCellSplit x
 
 theorem isCellSplit_bot (x x' : Filtration2 L) : IsCellSplit x x' ⊥ := by simp [IsCellSplit, indicator_bot]
 
-theorem IsOpposite.degree_add_eq_zero (h : IsOpposite x x') : x.mean2 + x'.mean2 = 0 := by rw [← degree_box, h, first_moment_eq_zero2]
+theorem IsOpposite.degree_add_eq_zero (h : IsOpposite x x') : x.firstMoment + x'.firstMoment = 0 := by rw [← firstMoment_box, h, first_moment_eq_zero2]
 
 theorem IsOpposite.isCellSplit_top (h : IsOpposite x x') : IsCellSplit x x' ⊤ := by
   simpa [IsCellSplit, indicator_top, inner_const_left] using h.degree_add_eq_zero
@@ -50,21 +50,21 @@ theorem IsCellSplit.smul (h : IsCellSplit x x' S) (c : ℝ≥0) : IsCellSplit (c
   rw [IsCellSplit, inner_smul_right2, inner_smul_right2, ← mul_add, h, mul_zero]
 
 theorem IsOpposite.eq_of_compatible_opposite (h : IsOpposite x x') (h' : IsOpposite x y) (hy : CancelsOnSteps x x' y) : y = x' :=
-  h.field_point_ext_of_base_change hy h.compatible_right (Eq.trans h'.symm (Eq.symm h.symm))
+  h.box_right_cancel hy h.compatible_right (Eq.trans h'.symm (Eq.symm h.symm))
 
 theorem IsOpposite.step_inf (h : IsOpposite x x') {a b : ℝ} (hab : 0 < a + b) : x.step a ⊓ x'.step b = ⊥ := by
   have := inf_step_le_box_step_add x x' a b
-  rwa [h, zero_eq_mk2, step_const_of_lt hab, le_bot_iff] at this
+  rwa [h, zero_eq_const, step_const_of_lt hab, le_bot_iff] at this
 
-theorem opposite_of_disjoint_steps (h : ∀ a b, 0 < a + b → x.step a ⊓ x'.step b = ⊥) (hm : 0 ≤ x.mean2 + x'.mean2) : IsOpposite x x' := by
+theorem opposite_of_disjoint_steps (h : ∀ a b, 0 < a + b → x.step a ⊓ x'.step b = ⊥) (hm : 0 ≤ x.firstMoment + x'.firstMoment) : IsOpposite x x' := by
   refine box_eq_of_step_and_firstMoment_le (fun a b => ?_) (by rwa [first_moment_eq_zero2])
   rcases le_or_gt (a + b) 0 with hab | hab
-  · rw [zero_eq_mk2, step_const_of_le hab]; exact le_top
+  · rw [zero_eq_const, step_const_of_le hab]; exact le_top
   · rw [h a b hab]; exact bot_le
 
 theorem IsOpposite.translate2 (h : IsOpposite x x') (c : ℝ) : IsOpposite (x.translate2 c) (x'.translate2 (-c)) :=
   opposite_of_disjoint_steps (fun a b hab => h.step_inf (by linarith))
-    (by rw [degree_translate, degree_translate]; linarith [h.degree_add_eq_zero])
+    (by rw [firstMoment_translate, firstMoment_translate]; linarith [h.degree_add_eq_zero])
 
 theorem IsOpposite.dist_eq2 (hx : IsOpposite x x') (hn : IsOpposite n n') (h : CancelsOnSteps n n' x') (h' : CancelsOnSteps x x' n) :
     dist x' n' = dist x n := by
@@ -125,29 +125,29 @@ theorem dist_le_truncation_errors {η : ℝ} (h : ∀ a, dist2 (x.step a) (y.ste
   linarith [dist_triangle4 x (x.truncate2 A) (y.truncate2 A) y, dist_comm y (y.truncate2 A)]
 
 theorem dist_truncate_eq_of_measure_eq {L' : Type*} [CompleteValuedLattice L'] {y : Filtration2 L'} (h :
-    x.extendedGroupLaw = y.extendedGroupLaw) (A : ℝ≥0) :
+    x.marginalMeasure = y.marginalMeasure) (A : ℝ≥0) :
     dist x (x.truncate2 A) = dist y (y.truncate2 A) := by
   rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_truncate_sq, dist_truncate_sq, h]
 
 section Map
-variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
+variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hValEq : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
 
-theorem inner_map_step_eq {V : Filtration2 L} (h : pairing2 (map2 f hWitness ht V) (map2 f hWitness ht y) ≤ pairing2 V y) (a : ℝ) :
-    pairing2 (indicator2 (f (V.step a))) (map2 f hWitness ht y) = pairing2 (indicator2 (V.step a)) y := by
-  rw [← step_map f hWitness ht, inner_indicator_step_eq_integral, inner_indicator_step_eq_integral,
-      joint_measure_map_of_inner_le f hWitness ht h]
+theorem inner_map_step_eq {V : Filtration2 L} (h : pairing2 (map2 f hValEq ht V) (map2 f hValEq ht y) ≤ pairing2 V y) (a : ℝ) :
+    pairing2 (indicator2 (f (V.step a))) (map2 f hValEq ht y) = pairing2 (indicator2 (V.step a)) y := by
+  rw [← step_map f hValEq ht, inner_indicator_step_eq_integral, inner_indicator_step_eq_integral,
+      joint_measure_map_of_inner_le f hValEq ht h]
 
-theorem inner_map_eq_of_steps_subset {V : Filtration2 L} (h : pairing2 (map2 f hWitness ht V) (map2 f hWitness ht y) ≤ pairing2 V y)
+theorem inner_map_eq_of_steps_subset {V : Filtration2 L} (h : pairing2 (map2 f hValEq ht V) (map2 f hValEq ht y) ≤ pairing2 V y)
     (hx : ∀ a, x.step a = ⊤ ∨ x.step a = ⊥ ∨ ∃ b, x.step a = V.step b) :
-    pairing2 (map2 f hWitness ht x) (map2 f hWitness ht y) = pairing2 x y := by
-  rw [inner_eq_integral_centered_step, inner_eq_integral_centered_step x y, degree_map2]
+    pairing2 (map2 f hValEq ht x) (map2 f hValEq ht y) = pairing2 x y := by
+  rw [inner_eq_integral_centered_step, inner_eq_integral_centered_step x y, firstMoment_map2]
   congr 1
   ext a
   congr 1
   rcases hx a with e | e | ⟨b, e⟩ <;> rw [step_map, e]
-  · rw [ht, indicator_top, indicator_top, inner_const_left, inner_const_left, degree_map2]
-  · rw [map_bot_of_val_eq f hWitness, indicator_bot, indicator_bot, inner_zero_left2, inner_zero_left2]
-  · exact inner_map_step_eq f hWitness ht h b
+  · rw [ht, indicator_top, indicator_top, inner_const_left, inner_const_left, firstMoment_map2]
+  · rw [map_bot_of_val_eq f hValEq, indicator_bot, indicator_bot, inner_zero_left2, inner_zero_left2]
+  · exact inner_map_step_eq f hValEq ht h b
 end Map
 
 end Filtration2

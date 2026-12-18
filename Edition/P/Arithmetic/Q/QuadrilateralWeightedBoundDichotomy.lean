@@ -22,7 +22,7 @@ structure QuadrilateralValuationData : Prop extends QuadrilateralCompatibility u
   tm : ∀ e m, ∀ x ∈ valuationTestList E (permutePairs m u) (permutePairs m θ) (permutePairs m η) (directionDelta C e), ∀ y ∈ valuationTestList E (permutePairs m u) (permutePairs m θ) (permutePairs m η) (directionDelta C e), x / y ∈ directionTestSet C e
   two : ∀ x, (C.S x).projectedUnitValuation 2 = t
   unitDifferences : ∀ x i j, i ≠ j → (C.S x).projectedUnitValuation (θ i - θ j) = 1
-  pp : ∀ x i j, (C.S x).projectedUnitValuation (u i) = n746359 (C.S x).projectedUnitValuation u → (C.S x).projectedUnitValuation (u j) = n746359 (C.S x).projectedUnitValuation u →
+  pp : ∀ x i j, (C.S x).projectedUnitValuation (u i) = supCoordValuation (C.S x).projectedUnitValuation u → (C.S x).projectedUnitValuation (u j) = supCoordValuation (C.S x).projectedUnitValuation u →
     (C.S x).projectedUnitValuation (logDerivError E u θ i j) ≤ (C.S x).projectedUnitValuation 2
   hs : ∀ x i j, ∃ (s : F) (k : K), ∀ d, s * s = θ i - θ j ∧ 2 * s * (C.S x).δ d s = η i - η j + 2 * ι k ∧
     ι k ∈ (C.S x).projectedUnitValuation.valuationSubring

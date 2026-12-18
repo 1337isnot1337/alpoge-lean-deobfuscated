@@ -155,7 +155,7 @@ private theorem dist_normalizeTrunc_smul_le2 {u u' : w.A.M.F} (t : ℝ≥0) (R :
 
 theorem asympMonotone_saturated {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) (R : ℕ) {z : Fin k → StructuralData w Γ} {S Λ e : ℝ} (h : ∀ v, AsympMonotone (z v) S Λ e) :
-    AsympMonotone (saturated_of_lift_base hν pt t R z) S Λ (e + 2 / t) := by
+    AsympMonotone (averagedStructuralData hν pt t R z) S Λ (e + 2 / t) := by
   intro X X' hX hX' τ hTauLower hτ1 hpr
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
   have hTRealPos : (0 : ℝ) < t := by exact_mod_cast ht

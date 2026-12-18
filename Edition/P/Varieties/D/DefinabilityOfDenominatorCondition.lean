@@ -25,7 +25,7 @@ theorem GaussianFiltration.den (K : GaloisBasis) (val : Vojta.BoundedValueFormul
   have h1 := (val Γ _ T k (fun z => (D z).y) u hk hy hu).1
   have h2 := isFormula_exists_le K hk (Φ := fun z e' => ∃ γ, IsEffectiveCanonicalCertificate (Z z) (D z).n (D z).a (D z).b (k z) e' (D z).G γ) fun Δ σ m e' he =>
     weightedColumnBlocks Δ _ (hOrth3 K m J) _ (fun b => (D (σ b)).G) (is_nat_comp K m hN) (expansion_reindex_family K (fun z => (D z).G) m hG) (fun b => Z (σ b)) _ _ _ _ _ (pS K m hValSetDef :) (is_nat_comp K m hn) (is_nat_comp K m ha) (is_nat_comp K m hb) (is_nat_comp K m hk) he
-  have h3 := periodPoints2 K J hN (fun z => (D z).G) hG (fun z t => MonomialExponents (Z z) (k z) t) fun Δ σ m t ht => isFormula_exists_power_relation K (Z := fun b => Z (σ b)) (pS K m hValSetDef :) (is_nat_comp K m hk) ht
+  have h3 := is_formula_exists_invertible_matrix_eval_zero K J hN (fun z => (D z).G) hG (fun z t => MonomialExponents (Z z) (k z) t) fun Δ σ m t ht => isFormula_exists_power_relation K (Z := fun b => Z (σ b)) (pS K m hValSetDef :) (is_nat_comp K m hk) ht
   exact (isFormula_and2 K (isFormula_ne_zero K hu) (isFormula_and2 K h1 (isFormula_and2 K h2 h3)) :)
 
 theorem denominator_condition_is_formula : DefinabilityToolkit → CoefficientLaws → PolynomialClosureLaws → GeometricPointDefinable → LocalChartDefinable → UniformOverData CertificateFromGeometricPoint := by

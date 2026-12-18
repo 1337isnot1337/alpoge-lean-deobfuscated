@@ -103,7 +103,7 @@ theorem general_case_step_proof : GeneralCaseStep := by
   obtain ⟨b, hbs, hbsEq⟩ := (hs b').resolve_left hb'
   obtain ⟨γ, hγ⟩ := hConj.conj N' b b' fun x hx => (hbsEq x hx).symm
   have hfix : ∀ x ∈ N'.1, γ x = x := fun x hx => γ.commutes ⟨x, hx⟩
-  have hGammaApp := hUnique (model_integral_pos hNN' γ) b b' fun x => by rw [restrictAut_apply]; exact hγ x
+  have hGammaApp := hUnique (restrictAut hNN' γ) b b' fun x => by rw [restrictAut_apply]; exact hγ x
   choose η hGenNotMem hEtaClosure using hη
   have hCoMem : ∀ n, co p n ∈ N'.1 := hN' p (Finset.mem_union_right _ hp)
   have hExpand : ∀ d' : Fin r → Ω, p + ∑ j, d' j • h j = ∑ n, (co p n + ∑ j, d' j * η j n) • e n := by

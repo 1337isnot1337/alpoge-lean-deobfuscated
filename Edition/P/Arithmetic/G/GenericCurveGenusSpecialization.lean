@@ -9,7 +9,7 @@ public import P.Arithmetic.C.CoefficientChartsForHeightAndPointBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial ArithmeticResults.Curves2
 
 def NonModelLocusWitness : Prop := ∀ n : ℕ, ∀ ℘ : Ideal (CoefficientRing n), ∀ [℘.IsPrime],
@@ -30,4 +30,4 @@ def GenusPreservationChart : Prop := ∀ n : ℕ, ∀ ℘ : Ideal (CoefficientRi
 
 def GenericModelDichotomyReduction : Prop := NonModelLocusWitness → AlgebraicWitnessChart → GenusPreservationChart → GenericModelDichotomy
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

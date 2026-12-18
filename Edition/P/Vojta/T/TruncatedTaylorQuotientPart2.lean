@@ -1,7 +1,8 @@
 /- Reading edition
-Builds the quotient of Witt coordinate polynomials by high weight monomials with truncated
-evaluation maps, proves compatibility with coefficients and truncation, and combines
-geometric lifting with clearing to obtain the Taylor quotient statement.
+Transports points and ideal vanishing along ring maps. Builds the quotient of Witt
+coordinate polynomials by monomials of weight at least t + 1, with truncated
+evaluation maps. Proves compatibility with coefficients and truncation, and
+combines geometric lifting with clearing to obtain the Taylor quotient statement.
 -/
 
 module
@@ -177,17 +178,17 @@ theorem taylor_quotient_of_lift_and_clearing : TaylorFromLift := by
       ev (PrimeCoordinates.PrimeFieldClosure p) _ (truncWittFamily p S s n t) (monomial J' 1) = 0 := fun J' hJ' => by
     rw [map_monomial_eq, map_monomial, map_one]
     exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨J', by push_cast at hJ'; exact hJ', rfl⟩)
-  obtain ⟨coefficients, v', hThetaAux, hv'⟩ := hRhoResult (TruncQuotient p S s n t) (fun i => truncMap p S s n t (T i))
+  obtain ⟨coefficients, v', hPointConditions, hv'⟩ := hRhoResult (TruncQuotient p S s n t) (fun i => truncMap p S s n t (T i))
     (truncWittFamily p S s n t) (truncMap p S s n t Θ) (fun f => truncMap p S s n t (v f)) hSpecializedResult hHighWeight
   have hFEval := hF (TruncQuotient p S s n t) ((fun i => truncMap p S s n t (T i)) + truncWittFamily p S s n t) coefficients v'
-    (fun b => Units.map (truncMap p S s n t) (u b)) hThetaAux.1 hThetaAux.2.1 hThetaAux.2.2
+    (fun b => Units.map (truncMap p S s n t) (u b)) hPointConditions.1 hPointConditions.2.1 hPointConditions.2.2
   have hv'' : ∀ f, WittCoeffAgreement n (v' f) (((fun f => truncMap p S s n t (v f)) *
       taylorFamily ρ (fun f => truncMap p S s n t (v f)) (truncWittFamily p S s n t)) f) := hv'
-  have hg0 : (κ.auxiliary_structure_of_components 𝓜 l E v' (fun b => Units.map (truncMap p S s n t) (u b))).coeff 0 =
-      algebraMap S _ ((κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0) *
-        (κ.auxiliary_structure_of_components 𝓜 l E (taylorFamily ρ (fun f => truncMap p S s n t (v f)) (truncWittFamily p S s n t)) 1).coeff 0 := by
-    have e : (κ.auxiliary_structure_of_components 𝓜 l E v' (fun b => Units.map (truncMap p S s n t) (u b))).coeff 0 =
-        (κ.auxiliary_structure_of_components 𝓜 l E ((fun f => truncMap p S s n t (v f)) *
+  have hg0 : (κ.evalFrameMonomial 𝓜 l E v' (fun b => Units.map (truncMap p S s n t) (u b))).coeff 0 =
+      algebraMap S _ ((κ.evalFrameMonomial 𝓜 l E v u).coeff 0) *
+        (κ.evalFrameMonomial 𝓜 l E (taylorFamily ρ (fun f => truncMap p S s n t (v f)) (truncWittFamily p S s n t)) 1).coeff 0 := by
+    have e : (κ.evalFrameMonomial 𝓜 l E v' (fun b => Units.map (truncMap p S s n t) (u b))).coeff 0 =
+        (κ.evalFrameMonomial 𝓜 l E ((fun f => truncMap p S s n t (v f)) *
           taylorFamily ρ (fun f => truncMap p S s n t (v f)) (truncWittFamily p S s n t))
             (fun b => Units.map (truncMap p S s n t) (u b))).coeff 0 := by
       rw [coeff_zero_auxiliary, coeff_zero_auxiliary, hv'' _ 0 hn, hv'' _ 0 hn]
@@ -202,7 +203,7 @@ theorem taylor_quotient_of_lift_and_clearing : TaylorFromLift := by
       = fun i => truncMap p S s n t (κ.expTower 𝓜 v u i) from funext (tower_map 𝓜 κ _ v u)]
     rfl
   have hTruncEval : towerQuotientHom 𝓜 t κ v u (auxiliaryTowerEval p 𝓜 κ n l E ρ R) =
-      (κ.auxiliary_structure_of_components 𝓜 l E (taylorFamily ρ (fun f => truncMap p S s n t (v f)) (truncWittFamily p S s n t)) 1).coeff 0 ^
+      (κ.evalFrameMonomial 𝓜 l E (taylorFamily ρ (fun f => truncMap p S s n t (v f)) (truncWittFamily p S s n t)) 1).coeff 0 ^
           p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun i => truncMap p S s n t (κ.expTower 𝓜 v u i) *
         κ.expTower 𝓜 (taylorFamily ρ (fun f => truncMap p S s n t (v f)) (truncWittFamily p S s n t)) 1 i) R := by
     have hw : (fun f => WittVector.map (towerQuotientHom (K := PrimeCoordinates.PrimeFieldClosure p) (n := n) 𝓜 t κ v u).toRingHom (shiftedFamily2 p n ρ f)) =
@@ -213,8 +214,8 @@ theorem taylor_quotient_of_lift_and_clearing : TaylorFromLift := by
           WittVector p (TruncQuotient p S s n t))
         ((1 : Bool → (WittVector p (CoordPolynomial (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Φ => n) fun _ : TowerConstants2 Φ s => n)
           fun _ : Fin s => n))ˣ) b)) = 1 := funext fun b => by simp
-    have e1 : towerQuotientHom 𝓜 t κ v u ((κ.auxiliary_structure_of_components 𝓜 l E (shiftedFamily2 p n ρ) 1).coeff 0) =
-        (WittVector.map (towerQuotientHom (K := PrimeCoordinates.PrimeFieldClosure p) (n := n) 𝓜 t κ v u).toRingHom (κ.auxiliary_structure_of_components 𝓜 l E (shiftedFamily2 p n ρ) 1)).coeff 0 :=
+    have e1 : towerQuotientHom 𝓜 t κ v u ((κ.evalFrameMonomial 𝓜 l E (shiftedFamily2 p n ρ) 1).coeff 0) =
+        (WittVector.map (towerQuotientHom (K := PrimeCoordinates.PrimeFieldClosure p) (n := n) 𝓜 t κ v u).toRingHom (κ.evalFrameMonomial 𝓜 l E (shiftedFamily2 p n ρ) 1)).coeff 0 :=
       (WittVector.map_coeff _ _ _).symm
     rw [auxiliaryTowerEval, map_mul, map_pow, e1, ← auxiliary_map, hw, hUnitsMapEq, ev_map_eq]
     congr 1
@@ -241,14 +242,14 @@ theorem taylor_quotient_of_lift_and_clearing : TaylorFromLift := by
     · intro h
       exact absurd (Finset.mem_insert_self _ _) h
   have hQuotientEval : Ideal.Quotient.mk (weightIdeal p S s n t) (ev (PrimeCoordinates.PrimeFieldClosure p) _ (CoordinateFamily.map C T + wittVariables p _ S) Q) =
-      Ideal.Quotient.mk _ (C ((κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1)) *
+      Ideal.Quotient.mk _ (C ((κ.evalFrameMonomial 𝓜 l E v u).coeff 0 ^ p ^ (n - 1)) *
         MvPolynomial.map (towerEvalHom (K := PrimeCoordinates.PrimeFieldClosure p) 𝓜 n κ v u :
           (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Φ => n) fun _ : TowerConstants2 Φ s => n) →+* S) (auxiliaryTowerEval p 𝓜 κ n l E ρ R)) := by
     rw [← hL, hFEval, hg0, hEvalMappedUnits, map_mul, quotient_mk_C, map_pow, mul_pow, mul_assoc]
     congr 1
     rw [← hTruncEval]
     rfl
-  have hcoeff : ev (PrimeCoordinates.PrimeFieldClosure p) _ T (D p _ J Q) = (κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
+  have hcoeff : ev (PrimeCoordinates.PrimeFieldClosure p) _ T (D p _ J Q) = (κ.evalFrameMonomial 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
       aevalTower (ev (PrimeCoordinates.PrimeFieldClosure p) _ v) (fun x => (κ.expTower 𝓜 v u x.1.1).coeff x.1.2)
         ((auxiliaryTowerEval p 𝓜 κ n l E ρ R).coeff J) := by
     have := coeff_eq_of_quotient_eq hQuotientEval hIndexJ
@@ -263,7 +264,7 @@ theorem taylor_quotient_of_lift_and_clearing : TaylorFromLift := by
       ((v (𝓜.inv κ.top)).coeff 0 ^ p ^ (n - 1)) ^ (n * (N * t)) = 1 := by
     rw [← Nat.mul_assoc, ← pow_mul, ← pow_mul, mul_comm (n * N * t) (p ^ (n - 1)), ← mul_pow, hinv, one_pow]
   rw [hcoeff, hRingResult S v u, auxiliary_add_exponent, WittVector.mul_coeff_zero, hPowCoeffZero]
-  linear_combination (-((κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) * aevalTower (ev (PrimeCoordinates.PrimeFieldClosure p) _ v)
+  linear_combination (-((κ.evalFrameMonomial 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) * aevalTower (ev (PrimeCoordinates.PrimeFieldClosure p) _ v)
     (fun x => (κ.expTower 𝓜 v u x.1.1).coeff x.1.2) ((auxiliaryTowerEval p 𝓜 κ n l E ρ R).coeff J))) * hab
 
 end ArithmeticCore.V.WittConstruction

@@ -12,7 +12,7 @@ import P.PureShimura.G.GradedFamilyFrobeniusStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.matrixSubring2.hFamilyBound2
+namespace PureShimura2.matrixSubring2.EtaleSubringBounds
 open Set Function PureShimura2.matrixSubring2.P PureShimura2.DerivationTools
 open MvPolynomial (aeval X)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
@@ -58,8 +58,8 @@ theorem divides_prod_of_mem {s : Finset ι} {f : ι → T.R} (h : ∀ i, f i ∈
   exact ⟨1, _, prod_mem fun i _ => h i, by rw [pow_one, Finset.mul_prod_erase _ _ p]⟩
 
 theorem ratIndicator {D : Datum2} {C : D.ThetaFamilyData} {o : TorsionExponents T D} {ε : m.κ ≃ Fin (C.r 3)} (is : Is o 1 C 3 m) (li : normalizationMatrix.IsScaledLinearChange C o m ε) :
-    (∀ c ∈ m.χ, ∃ A ∈ C.𝒯 3, ∀ l ∈ A, placeDividesInt m (m.z (ε.symm l)) (m.degree_le_of_bounded_shear c)) ∧
-      ∀ A ∈ C.𝒯 3, ∀ i, ∃ c ∈ m.χ, placeDividesInt m (m.degree_le_of_bounded_shear c) (∏ l ∈ insert i A, m.z (ε.symm l)) := by
+    (∀ c ∈ m.χ, ∃ A ∈ C.𝒯 3, ∀ l ∈ A, placeDividesInt m (m.z (ε.symm l)) (m.generatorMonomial c)) ∧
+      ∀ A ∈ C.𝒯 3, ∀ i, ∃ c ∈ m.χ, placeDividesInt m (m.generatorMonomial c) (∏ l ∈ insert i A, m.z (ε.symm l)) := by
   classical
   obtain ⟨a, e, v1, v2, v3⟩ := is.hVertical
   obtain ⟨-, b, hb⟩ := li
@@ -108,7 +108,7 @@ theorem exists_homogeneous_cofactor (ε : m.κ ≃ κ) {j e : ℕ} (a : T.extend
   exacts [⟨k, _, _, MvPolynomial.homogeneousComponent_isHomogeneous _ Q, this⟩,
     ⟨k, 0, 0, MvPolynomial.isHomogeneous_zero _ _ _, by rwa [map_zero]⟩,
     ⟨k, 0, 0, MvPolynomial.isHomogeneous_zero _ _ _, by rwa [map_zero]⟩]
-theorem exists_power_coeff_combination (ε : m.κ ≃ κ) [Fintype ι] {u b : ι → T.R} (hu : ∀ j, u j ∈ adjoin AlgNumbers (range m.z)) (hb : ∀ j, b j ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) {k : ℕ}
+theorem exists_power_coeff_combination (ε : m.κ ≃ κ) [Fintype ι] {u b : ι → T.R} (hu : ∀ j, u j ∈ adjoin AlgNumbers (range m.z)) (hb : ∀ j, b j ∈ T.fixedPoints m.Γ) {k : ℕ}
     (e : f ^ k = ∑ j, b j * u j) (p : g ∈ adjoin AlgNumbers (range m.z)) (h : placeDividesInt m f g) (r : ι → ℕ) :
     ∃ (M : ℕ) (c : ι → MvPolynomial κ AlgNumbers), g ^ M = ∑ j, aeval (m.z ∘ ε.symm) (c j) * u j ^ r j := by
   obtain ⟨l, q, cartanForm_map_one, complement_mul_add⟩ := h
@@ -122,12 +122,12 @@ theorem exists_power_coeff_combination (ε : m.κ ≃ κ) [Fintype ι] {u b : ι
 
 variable (a : SubringExtensionData m n) {δ : T.R →ₐ[AlgNumbers] T.F} (h : denomPoly (m.z (a.I 0)) δ)
 theorem mem_closure_and_place_divides : a.u ∈ Subring.closure (algebraMap AlgNumbers T.R '' a.cs ∪ range m.z) ∧
-    ∃ c ∈ m.χ, placeDividesInt m (m.z (a.I 0)) a.u ∧ placeDividesInt m (m.degree_le_of_bounded_shear c) a.u ∧ (a.u ≠ 0 → m.z (a.I 0) ≠ 0) := by
+    ∃ c ∈ m.χ, placeDividesInt m (m.z (a.I 0)) a.u ∧ placeDividesInt m (m.generatorMonomial c) a.u ∧ (a.u ≠ 0 → m.z (a.I 0) ≠ 0) := by
   obtain ⟨c, p, u, e, s⟩ := a.hu.2
   have z := fun i => Subring.subset_closure (s := algebraMap AlgNumbers T.R '' a.cs ∪ range m.z) (.inr ⟨i, rfl⟩)
   have l := (Subring.closure_le (t := (adjoin AlgNumbers (range m.z)).toSubring) (s := algebraMap AlgNumbers T.R '' a.cs ∪ range m.z)).2 (by
     rintro _ (⟨q, -, rfl⟩ | ⟨i, rfl⟩); exacts [Subalgebra.algebraMap_mem _ q, coord_mem_adjoin2 i])
-  have k : m.degree_le_of_bounded_shear c ∈ _ := prod_mem fun i _ => pow_mem (z i) _
+  have k : m.generatorMonomial c ∈ _ := prod_mem fun i _ => pow_mem (z i) _
   exact ⟨e ▸ mul_mem (mul_mem (mul_mem (z _) (s (.inr rfl))) k) (s (.inl rfl)), c, p,
     ⟨1, _, l (mul_mem (mul_mem (s (.inr rfl)) k) (s (.inl rfl))), by rw [e]; ring⟩,
     ⟨1, _, l (mul_mem (mul_mem (z (a.I 0)) (s (.inr rfl))) (s (.inl rfl))), by rw [e]; ring⟩, fun h z => h (by simp [e, z])⟩
@@ -192,4 +192,4 @@ theorem ring1 {O : Type} [CommRing O] (j : O →+* AlgNumbers) {γ : ι → O} (
         (mul_mem (t (.inr (.inr rfl))) (mul_mem (natCast_mem B N) (pow_mem du k)))
     | .inr (some l) => t (.inl (.inr ⟨l, rfl⟩)))))
 
-end PureShimura2.matrixSubring2.hFamilyBound2
+end PureShimura2.matrixSubring2.EtaleSubringBounds

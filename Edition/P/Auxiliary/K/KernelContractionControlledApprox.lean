@@ -23,7 +23,7 @@ def Frame.ρ (Frame2 : Frame) (h i : ℕ) : ℝ := 2 * (2 * (Frame2.D * h) + 1) 
 section
 variable {Z T LeftIndex Col : Type} [Fintype Z] [Fintype T]
 structure KernelTestBounds (D i c : ℕ) (n : ℝ) (L : LeftIndex → Col → Z → T → T → LaurentPoly) : Prop where
-  f670928 : ∀ xl rightPoint z hTLeL tr, VarsInRange 0 i (L xl rightPoint z hTLeL tr)
+  varsInRange : ∀ xl rightPoint z hTLeL tr, VarsInRange 0 i (L xl rightPoint z hTLeL tr)
   norm : ∀ xl rightPoint, ∑ z, ∑ hTLeL, ∑ tr, norm2 D (L xl rightPoint z hTLeL tr) ≤ 2 ^ c
   left : HasRankAtMost n fun (p : LeftIndex × T) (q : Col × Z × T) => L p.1 q.1 q.2.1 p.2 q.2.2
   right : HasRankAtMost n fun (p : LeftIndex × Z × T) (q : Col × T) => L p.1 q.1 p.2.1 p.2.2 q.2
@@ -76,7 +76,7 @@ variable {Z T LeftIndex Col : Type} [Fintype Z] [Fintype T] {D i i' c c' m : ℕ
     → T → LaurentPoly}
   {Φ : Z → T → T → LaurentPoly}
 lemma KernelTestBounds.mono (H : KernelTestBounds D i c n L) (e : i ≤ i') (e' : c ≤ c') : KernelTestBounds D i' c' n L := by
-  exact ⟨fun _ _ _ _ _ => (H.f670928 _ _ _ _ _).mono le_rfl e,
+  exact ⟨fun _ _ _ _ _ => (H.varsInRange _ _ _ _ _).mono le_rfl e,
     fun xl rightPoint => (H.norm xl rightPoint).trans (pow_le_pow_right₀ one_le_two e'), H.left, H.right⟩
 lemma KernelTestBounds.nonneg2 (H : KernelTestBounds D i c n L) : 0 ≤ n := by
   exact H.left.nonneg2
@@ -88,7 +88,7 @@ private lemma KernelTestBounds.correction_rank_bound_nonneg (H : KernelTestBound
 lemma KernelTestBounds.contract_support_bound (H : KernelTestBounds D i c n L) (e : i ≤ i') (he : ∀ z a b, VarsInRange 0 i' (Φ z a b)) (xl rightPoint) :
     VarsInRange 0 i' (contractKernel L Φ xl rightPoint) := by
   unfold contractKernel
-  exact VarsInRange.sum2 fun z _ => VarsInRange.sum2 fun a _ => VarsInRange.sum2 fun b _ => ((H.f670928 _ _ _ _ _).mono le_rfl e).mul
+  exact VarsInRange.sum2 fun z _ => VarsInRange.sum2 fun a _ => VarsInRange.sum2 fun b _ => ((H.varsInRange _ _ _ _ _).mono le_rfl e).mul
       (he z a b)
 lemma KernelTestBounds.norm_contract_le (H : KernelTestBounds D i c n L) (hn : ∀ z a b, norm2 D (Φ z a b) ≤ 2 ^ m) (xl rightPoint) :
     norm2 D (contractKernel L Φ xl rightPoint) ≤ 2 ^ (c + m) := by
@@ -129,11 +129,11 @@ private lemma KernelTestBounds.filtered_contract_rank_and_abs_le [Fintype LeftIn
     (hw : HasRankAtMost n' (contractKernel L Φ)) :
     ((Matrix.of fun x y => frameEval H i (contractKernel L Φ x y)).rank : ℝ) ≤ (2 * (D * h) + 1) ^ i * n' ∧
       ∀ x y, |frameEval H i (contractKernel L Φ x y)| ≤ 2 ^ h := by
-  have f670928 := fun x y => hL.contract_support_bound le_rfl he x y
+  have hContractSupport := fun x y => hL.contract_support_bound le_rfl he x y
   have nb : ∀ x y, norm2 D (contractKernel L Φ x y) ≤ 2 ^ h := fun x y =>
     (hL.norm_contract_le hn x y).trans (pow_le_pow_right₀ one_le_two hc)
-  refine ⟨?_, fun x y => by exact_mod_cast (abs_truncEval_le_norm hi (f670928 x y)).trans (nb x y)⟩
-  have := rank_filtered_matrix_le (PrefixBounded H i) _ hw f670928 fun x y e he => stage_sequence_length_le hD (nb x y) he
+  refine ⟨?_, fun x y => by exact_mod_cast (abs_truncEval_le_norm hi (hContractSupport x y)).trans (nb x y)⟩
+  have := rank_filtered_matrix_le (PrefixBounded H i) _ hw hContractSupport fun x y e he => stage_sequence_length_le hD (nb x y) he
   push_cast at this
   exact this
 end
@@ -162,7 +162,7 @@ private lemma KernelTestBounds.weighted_sum_reindex2 (H : KernelTestBounds D i c
     b y))
     (hn : ∀ z a b, ∑ y, norm2 D (M z a b y) ≤ 2 ^ m) : KernelTestBounds D i (c + m) (card T' * n) (pushforwardTestKernel L M r) :=
         by
-  refine ⟨fun xl rightPoint z a b => support_range_weight_pushforward (fun q => (H.f670928 _ _ _ _ _).mul (he _ _ _ _)) _ _, fun xl rightPoint =>
+  refine ⟨fun xl rightPoint z a b => support_range_weight_pushforward (fun q => (H.varsInRange _ _ _ _ _).mul (he _ _ _ _)) _ _, fun xl rightPoint =>
       ?_, ?_, ?_⟩
   · unfold pushforwardTestKernel
     rw [sum_rotate_three]
@@ -260,7 +260,7 @@ lemma split_gadget_step {Y U : Type} [Fintype Y] [Fintype U] {m u σ h' : ℕ} {
   exact (filtered_truncation_mod_one (fun q : (Z × T × T) × Y => paddedTensor x y q.1.1 q.1.2.1 q.1.2.2 * L q.1.1 q.1.2.1 q.1.2.2
       q.2)
     (fun q => I q.1.1 q.1.2.1 q.1.2.2 q.2) (fun q => g q.1.1 q.1.2.1 q.1.2.2 q.2) hWidthLower2 hSlotBound5 hGaugeSpec
-    (fun q => (hC.f670928 _ _ _ _ _).mul (hL _ _ _ _)) (hC.sum_norm_mul_le_two_pow_add hn x y) (fun q => hg _ _ _ _) hU
+    (fun q => (hC.varsInRange _ _ _ _ _).mul (hL _ _ _ _)) (hC.sum_norm_mul_le_two_pow_add hn x y) (fun q => hg _ _ _ _) hU
         (by omega) hp).mono
     (by simp)
 lemma drop {m : ℕ} {dropPoly right2 : Z → T → T → LaurentPoly} (hF : Frame2.Flat i (i + 1) h)
@@ -315,7 +315,7 @@ lemma reindex_endpoints (H : kernelApprox Frame2 h i k c Φ Φ') (e : T' ≃ T) 
     kernelApprox Frame2 h i k c (fun z a b => Φ z (e a) (e b)) fun z a b => Φ' z (e a) (e b) := by
   intro LeftIndex Col _ _ n L hL
   have hL' : KernelTestBounds Frame2.D i c n fun xl rightPoint z a b => L xl rightPoint z (e.symm a) (e.symm b) :=
-    ⟨fun _ _ _ _ _ => hL.f670928 _ _ _ _ _, fun xl rightPoint => Eq.trans_le (sum_congr rfl fun z _ => (sum_congr
+    ⟨fun _ _ _ _ _ => hL.varsInRange _ _ _ _ _, fun xl rightPoint => Eq.trans_le (sum_congr rfl fun z _ => (sum_congr
         rfl fun a _ =>
       e.symm.sum_comp fun b => norm2 Frame2.D (L xl rightPoint z (e.symm a) b)).trans
       (e.symm.sum_comp fun a => ∑ b, norm2 Frame2.D (L xl rightPoint z a b))) (hL.norm xl rightPoint),
@@ -497,7 +497,7 @@ lemma trivial_extension2 (H : boundedProductExpansion p k f component2 V) (hF : 
   rw [← add_assoc, truncEval_succ_eq hWidthLower2 ?_ (hSlotBound5.trans hGaugeSpec)]
   · exact (H.2 Q hQ L hL hn).mono (by gcongr; omega)
   · exact VarsInRange.sum2 fun x _ => ((hL x).mono le_rfl (Nat.le_add_right _ _)).mul
-      (VarsInRange.sum2 fun κ _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun q _ => he _ _))
+      (VarsInRange.sum2 fun κ _ => (IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun q _ => he _ _))
 private lemma stage_count_extend {U B : Type} [Fintype U] [Fintype B] (component2 : R → Option (ℕ × Bool)) (n : ℕ)
     (ω : R ⊕ U × (Bool ⊕ B) → F) (j : ℕ × Bool) :
     left_independent_input_proof (Sum.elim component2 fun r => r.2.elim (fun c => some (n, c)) fun _ => none) ω j =
@@ -530,7 +530,7 @@ private lemma extended_count_bound_iff {Q U B : Type} [Fintype Q] [Fintype U] [F
     by_cases hj : rowIdx = n
     · subst hj; simpa [h0, hc] using h2 hSum8
     · simpa [hj] using h1 (rowIdx, hSum8)
-theorem exists_power_series_correction (H : boundedProductExpansion p k f component2 V) {A U B : Type} [Fintype A] [Fintype U] [Fintype B] {m u : ℕ} {t :
+theorem step_splitGadget (H : boundedProductExpansion p k f component2 V) {A U B : Type} [Fintype A] [Fintype U] [Fintype B] {m u : ℕ} {t :
     GadgetParams}
     (hF : p.Frame2.Flat p.i₀ (p.i₀ + k + 1) p.h) (M : (R → F) → X → A → LaurentPoly) (I : (R → F) → X → A → U →
         Prop)
@@ -580,7 +580,7 @@ theorem exists_power_series_correction (H : boundedProductExpansion p k f compon
       (fun y (v : Q × U) => I (y.2.1 v.1) (y.1 v.1) (y.2.2 v.1) v.2)
       (fun y v => g (y.2.1 v.1) (y.1 v.1) (y.2.2 v.1) v.2) hWidthLower2 hSlotBound5 hGaugeSpec
       (fun y => ((hL y.1).mono le_rfl (Nat.le_add_right _ _)).mul
-        ((IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun q _ => hM _ _ _)))
+        ((IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun q _ => hM _ _ _)))
       (by
         rw [Fintype.sum_prod_type]
         dsimp only
@@ -612,7 +612,7 @@ theorem rw (H : boundedProductExpansion p k f component2 V) {Z T Y Q : Type} [Fi
   refine IsCompatible2.of_entrywise_approx (hC.correction_rank_bound_nonneg p.Frame2 h _ k) fun x y => ?_
   have := H.2 Q hQ (weightPushforward (fun q : (Z × T × T) × Y => paddedTensor x y q.1.1 q.1.2.1 q.1.2.2 * M q.1.1
       q.1.2.1 q.1.2.2 q.2)
-    fun q => r q.1.1 q.1.2.1 q.1.2.2 q.2) (support_range_weight_pushforward (fun q => (hC.f670928 _ _ _ _ _).mul (he _ _ _ _)) _)
+    fun q => r q.1.1 q.1.2.1 q.1.2.2 q.2) (support_range_weight_pushforward (fun q => (hC.varsInRange _ _ _ _ _).mul (he _ _ _ _)) _)
     ((sum_norm_weight_pushforward_le _ _).trans ((hC.sum_norm_mul_le_two_pow_add hn x y).trans (pow_le_pow_right₀ one_le_two hc)))
   rw [sum_weight_pushforward_mul, sum_weight_pushforward_mul] at this
   rwa [contract_sum_mul_eq_sum_prod, contract_sum_mul_eq_sum_prod]

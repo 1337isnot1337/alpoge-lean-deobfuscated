@@ -238,7 +238,7 @@ private theorem exists_relation_const_coeff_ne_zero {A : Subalgebra ℂ ℂ⸨X�
   omega
 
 theorem finite_zero_set_of_ne_zero {A : Subalgebra ℂ ℂ⸨X⸩} {k : ℕ} {φ₀ : A} {b : Fin k → A}
-    (hb : IsPolyBasis φ₀ b) (hfin : ∀ T, (periodPoints2 φ₀ T).Finite) (y : A) (hy : y ≠ 0) :
+    (hb : IsPolyBasis φ₀ b) (hfin : ∀ T, (algHomFiber φ₀ T).Finite) (y : A) (hy : y ≠ 0) :
     {w : A →ₐ[ℂ] ℂ | w y = 0}.Finite := by
   classical
   obtain ⟨G, he, hc⟩ := exists_relation_const_coeff_ne_zero hb y hy

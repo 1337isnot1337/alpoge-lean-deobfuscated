@@ -139,7 +139,7 @@ theorem places_above_degree_sum : FundamentalIdentityStep := by
   refine ⟨hfin.toFinset, fun Q => by simp [hPoleIff], ?_⟩
   obtain ⟨-, hPoleX⟩ := hD k F x hxc
   obtain ⟨-, hPoleXPrime⟩ := hD k E x' hNotConst
-  have hPoleDegX : (isBetweenAt_of_affine k x).poleDegree = -P.order3 x := by
+  have hPoleDegX : (principalDivisor k x).poleDegree = -P.order3 x := by
     rw [poleDegree_eq_sum_over_cover _ {P} fun Q hQ => ?_]
     · rw [Finset.sum_singleton, principal_divisor_apply2 hHyp hx0]
       omega
@@ -147,7 +147,7 @@ theorem places_above_degree_sum : FundamentalIdentityStep := by
       by_contra hNonzero
       have := (Q.upperTail_iff_of_ne_zero hx0).mp (hxr Q (by simpa using hNonzero))
       omega
-  have hPoleDegXPrime : (isBetweenAt_of_affine k x').poleDegree = (∑ Q ∈ hfin.toFinset, (Q.ramificationIndex F : ℤ)) * -P.order3 x := by
+  have hPoleDegXPrime : (principalDivisor k x').poleDegree = (∑ Q ∈ hfin.toFinset, (Q.ramificationIndex F : ℤ)) * -P.order3 x := by
     rw [poleDegree_eq_sum_over_cover _ hfin.toFinset fun Q hQ => by
       rw [principal_divisor_apply2 hHyp hTranscendental] at hQ; simpa using hQ, Finset.sum_mul]
     refine Finset.sum_congr rfl fun Q hQ => ?_

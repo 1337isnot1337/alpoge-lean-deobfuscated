@@ -55,7 +55,7 @@ theorem galois_annihilator_height_bound : GaloisAnnihilatorHeightBound := by
   intro I _ _ L L' c b r μ _ _ _ G G' Ω ψ hb hc h hL hr hμ scaleOfGrowth hMapAux10 hGraphDefect bG hPsiArithmetic hPsiBound hE κ _ _ n e S H P h1 h2 h3 hH hP
   classical
   have a := pow_four_le_two_pow (hb.trans h1)
-  have hPowTwoS : EffectiveZilberPink.ContainsSpecialLinear2 (2 ^ S) := Nat.pow_le_pow_right (n := 2) two_pos (hb.trans h1)
+  have hPowTwoS : EffectiveZilberPink.ScaleAtLeast65536 (2 ^ S) := Nat.pow_le_pow_right (n := 2) two_pos (hb.trans h1)
   have e1 : EffectiveZilberPink.slotDegree (c + 4) S = EffectiveZilberPink.slotDegree (c + 2 + 1) (2 ^ S) := (EffectiveZilberPink.tower_comp (c + 3) 1 S).symm
   generalize 2 ^ S = y at a hPowTwoS e1
   have s : S * (S * (S * 2)) + S * S + 4 * S ≤ y := by

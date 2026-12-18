@@ -125,19 +125,19 @@ theorem dim_flat_tensor_of_split_image (h : s * t = 1) (A : M.Sub ι) {T : (M.to
 theorem dim_map_top_of_left_inverse (h : s * t = 1) : size2 (M := M) (Sub.map t ⊤) = Fintype.card ρ * M.mass2 := by
   rw [dim_map_of_injective t (eq_zero_of_left_inverse_matrix h) ⊤, dim_top]
 
-def importedPlaneHeightTheorem (M : FiniteRankModel.{0} K) : FiniteRankModel.{0} K := (M.power2 (Fin 2)).of_le_params (1 / 2) (by norm_num)
+def doubledModel (M : FiniteRankModel.{0} K) : FiniteRankModel.{0} K := (M.power2 (Fin 2)).rescale (1 / 2) (by norm_num)
 
-theorem dim_doubled_eq_half_flat (A : (M.toSubmoduleModel.power2 (Fin 2)).Sub ι) : size2 (M := importedPlaneHeightTheorem M) A = size2 (M := M) (flat A) / 2 :=
+theorem dim_doubled_eq_half_flat (A : (M.toSubmoduleModel.power2 (Fin 2)).Sub ι) : size2 (M := doubledModel M) A = size2 (M := M) (flat A) / 2 :=
   (dimension_rescale (M.power2 (Fin 2)) (1 / 2) _ A).trans (by rw [dimension_power_eq_flat]; push_cast; ring)
 
-def doublingHom (M : FiniteRankModel.{0} K) : M.toSubmoduleModel.Hom (importedPlaneHeightTheorem M).toSubmoduleModel := replicateHom M.toSubmoduleModel (Fin 2)
+def doublingHom (M : FiniteRankModel.{0} K) : M.toSubmoduleModel.Hom (doubledModel M).toSubmoduleModel := replicateHom M.toSubmoduleModel (Fin 2)
 
-theorem dim_doublingHom (A : M.Sub ι) : size2 (M := importedPlaneHeightTheorem M) ((doublingHom M).app ι A) = size2 A := by
+theorem dim_doublingHom (A : M.Sub ι) : size2 (M := doubledModel M) ((doublingHom M).app ι A) = size2 A := by
   refine (dim_doubled_eq_half_flat (M := M) ((doublingHom M).app ι A)).trans ?_
   show size2 (flat (replicateSub (Fin 2) A)) / 2 = _
   simp [flat_replicate_sub, dim_stack_const]
 
-theorem indep_doublingHom_of_invariant (hM : M.mass2 = 1) {𝒰 : Set ((importedPlaneHeightTheorem M).Sub Unit)}
+theorem indep_doublingHom_of_invariant (hM : M.mass2 = 1) {𝒰 : Set ((doubledModel M).Sub Unit)}
     (h : ∀ f : Module.End K M.W, ∀ U ∈ 𝒰, U.BoundedTensorSublattice (f.compLeft (Fin 2))) :
     Indep (Set.range ((doublingHom M).app Unit)) 𝒰 := by
   intro ι' μ' _ _ S T hS hT

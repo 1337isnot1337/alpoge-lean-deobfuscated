@@ -11,19 +11,19 @@ set_option autoImplicit false
 noncomputable section
 namespace SupplementaryConditions.L
 open MvPolynomial
-open E291425
+open ArithmeticBackground
 
 section
 variable {k : Type} [Field k] {N : ℕ}
-def Invariant2 (f : E291425.HomogeneousSelfMap k N) (q : ArithmeticCompatibleForms k N) : Prop := ∃ c : k, f.pull q = C c * q ^ f.d
-def IsPeriodicCurve (f : E291425.HomogeneousSelfMap k N) (q : ArithmeticCompatibleForms k N) : Prop := Prime q ∧ CoordDual q ∧ ∃ l, 0 < l ∧ Invariant2 (f.pow l) q
-def HasTwoInvariantCurves (f : E291425.HomogeneousSelfMap k N) : Prop := ∃ q q', IsPeriodicCurve f q ∧ IsPeriodicCurve f q' ∧ ¬ Associated q q'
+def Invariant2 (f : ArithmeticBackground.HomogeneousSelfMap k N) (q : ArithmeticCompatibleForms k N) : Prop := ∃ c : k, f.pull q = C c * q ^ f.d
+def IsPeriodicCurve (f : ArithmeticBackground.HomogeneousSelfMap k N) (q : ArithmeticCompatibleForms k N) : Prop := Prime q ∧ CoordDual q ∧ ∃ l, 0 < l ∧ Invariant2 (f.pow l) q
+def HasTwoInvariantCurves (f : ArithmeticBackground.HomogeneousSelfMap k N) : Prop := ∃ q q', IsPeriodicCurve f q ∧ IsPeriodicCurve f q' ∧ ¬ Associated q q'
 def ratio_scalar_descends (n : Fin (N + 1) → k) : ArithmeticCompatibleForms k N := ∑ i, C (n i) * X i
-def right_base_of_compatible_forms (v : Fin (N + 1) → k) (q : ArithmeticCompatibleForms k N) : ArithmeticCompatibleForms k N := ∑ i, C (v i) * pderiv i q
+def directionalDeriv (v : Fin (N + 1) → k) (q : ArithmeticCompatibleForms k N) : ArithmeticCompatibleForms k N := ∑ i, C (v i) * pderiv i q
 def noCommonZero (A B D : ArithmeticCompatibleForms k 2) : Prop := ∀ y, eval y A = 0 → eval y B = 0 → eval y D = 0 → y = 0
 end
 abbrev P (N : ℕ) := ArithmeticCompatibleForms Qbar N
-abbrev ProjectiveSelfMap (N : ℕ) := E291425.HomogeneousSelfMap Qbar N
+abbrev ProjectiveSelfMap (N : ℕ) := ArithmeticBackground.HomogeneousSelfMap Qbar N
 
 def primePullbackPrime : Prop := ∀ N (f : ProjectiveSelfMap N) (p : P N), Prime p → ∃ q, Prime q ∧ ∀ a, p ∣ f.pull a ↔ q ∣ a
 def LinearGeometryAxioms : Prop := (∀ A B : P 1, (∀ y, eval y A = 0 → eval y B = 0 → y = 0) → IsRelPrime A B) ∧
@@ -40,8 +40,8 @@ def primitiveSpecializationsDefinable : Prop := ∀ N (f : ProjectiveSelfMap N) 
 def pullbackImpliesPrimitive : Prop := primePullbackPrime → primitiveSpecializationsDefinable
 def noInvariantConic : Prop := ∀ (f : ProjectiveSelfMap 2) (q : P 2), 2 ≤ f.d → Prime q → q.IsHomogeneous 2 → ¬ Invariant2 f q
 def conicExclusionReduction : Prop := LinearGeometryAxioms → saturationByCoprimeForm → noInvariantConic
-def polynomialClosureProperties : Prop := ∀ q : P 2, Prime q → q.IsHomogeneous 3 → ∃ v w n : Fin 3 → Qbar, v ≠ 0 ∧ n ≠ 0 ∧ ratio_scalar_descends n ∣ right_base_of_compatible_forms v q ∧
-  noCommonZero (ratio_scalar_descends n) (right_base_of_compatible_forms w q) q
+def polynomialClosureProperties : Prop := ∀ q : P 2, Prime q → q.IsHomogeneous 3 → ∃ v w n : Fin 3 → Qbar, v ≠ 0 ∧ n ≠ 0 ∧ ratio_scalar_descends n ∣ directionalDeriv v q ∧
+  noCommonZero (ratio_scalar_descends n) (directionalDeriv w q) q
 def cubicTangentReduction : Prop := LinearGeometryAxioms → polynomialClosureProperties
 def noInvariantCubic : Prop := ∀ (f : ProjectiveSelfMap 2) (q : P 2), 2 ≤ f.d → Prime q → q.IsHomogeneous 3 → ¬ Invariant2 f q
 def cubicExclusionReduction : Prop := primePullbackPrime → LinearGeometryAxioms → saturationByCoprimeForm → SelfMapDivisorAxioms → polynomialClosureProperties → noInvariantCubic

@@ -64,13 +64,13 @@ theorem exists_differential_expansion_in_chart {L K : Type} [Field L] [NumberFie
   rw [key, ha, Finset.smul_sum]
   simp only [smul_smul]
 
-theorem exists_triple_form_eq_in_chart (hB : TopFormCoordinates) {L K : Type} [Field L] [NumberField L] [Field K] [Algebra L K] {g : ℕ}
+theorem exists_tripleForm_eq_in_smooth_frame (hB : TopFormCoordinates) {L K : Type} [Field L] [NumberField L] [Field K] [Algebra L K] {g : ℕ}
     {w : HeightOneSpectrum (𝓞 L)} {O : Subalgebra (𝓞 L) K} {T : Fin g → K} (hc : IsSmoothFrameAbove w O T) (φ : K)
     (x : Fin g → K) : ∃ e, tripleForm L φ x = tripleForm L e T := by
   choose A hA using fun i => exists_differential_expansion_in_chart hc (x i)
   exact ⟨φ * (Matrix.of A).det, (hB L K g T).1 φ x (Matrix.of A) fun i => by simpa using hA i⟩
 
-theorem coeff_eq_of_triple_form_eq (hB : TopFormCoordinates) {L F : Type} [Field L] [Field F] [Algebra L F] [CharZero L] {g : ℕ}
+theorem tripleForm_coeff_injective (hB : TopFormCoordinates) {L F : Type} [Field L] [Field F] [Algebra L F] [CharZero L] {g : ℕ}
     {T : Fin g → F} (hT : AlgebraicIndependent L T) {e e' : F} (h : tripleForm L e T = tripleForm L e' T) : e = e' := by
   have h0 := ((hB L F g T).2.1).1 hT
   have h1 : (e - e') • tripleForm L 1 T = 0 := by
@@ -78,7 +78,7 @@ theorem coeff_eq_of_triple_form_eq (hB : TopFormCoordinates) {L F : Type} [Field
     rw [one_smul, sub_smul, h, sub_self]
   exact sub_eq_zero.1 ((smul_eq_zero.1 h1).resolve_right h0)
 
-theorem triple_form_eq_map (hM : TopFormBaseChange) {L F L' F' : Type} [Field L] [Field F] [Algebra L F] [Field L'] [Field F']
+theorem top_form_eq_map (hM : TopFormBaseChange) {L F L' F' : Type} [Field L] [Field F] [Algebra L F] [Field L'] [Field F']
     [Algebra L' F'] [CharZero L] (a : L →+* L') (ψ : F →+* F')
     (hψ : ψ.comp (algebraMap L F) = (algebraMap L' F').comp a) {g : ℕ} {φ e : F} {x T : Fin g → F}
     (h : tripleForm L φ x = tripleForm L e T) : tripleForm L' (ψ φ) (ψ ∘ x) = tripleForm L' (ψ e) (ψ ∘ T) := by
@@ -115,7 +115,7 @@ theorem mem_chart_of_regular_form (hB : TopFormCoordinates) {L K : Type} [Field 
     refine (Finset.sum_congr rfl fun j _ => hj j).trans ?_
     unfold tripleForm
     rw [Finset.sum_smul]
-  rw [coeff_eq_of_triple_form_eq hB hc.indep hsum]
+  rw [tripleForm_coeff_injective hB hc.indep hsum]
   exact Subalgebra.sum_mem _ fun j _ => Subalgebra.mul_mem _ (hmem j).1
     (det_mem_of_entries_mem5 O _ fun i k => by simpa using hMemCriterion2 j i k)
 
@@ -123,24 +123,24 @@ end LocalChartIntegrality
 
 open LocalChartIntegrality thetaFormIdealBound.scaledChartsAtEachPlace in
 public theorem local_chart_integrality_spec : localChartIntegralityStep := by
-  intro hB hM hC hD L K F _ _ _ _ _ _ a ψ hPsi g m s w n d hdSpec hlt hn
+  intro hB hM hC hD L K F _ _ _ _ _ _ a ψ hPsi g m s w n d hPlaceAbove hlt hn
   obtain ⟨v, t, hvt, h1⟩ := exists_valuation_large_formNorm hn hlt
   obtain ⟨T, phiAlg, hch, hLim, hvSpec⟩ := ((hC F s v g).2 _ t hvt).1
-  obtain ⟨L₂, K₂, _, _, _, _, _, b, a', ψ₂, w₂, O, T₂, _, hcomp, hab, hValSpec, hψ₂, hPsiCompat, hRecover, hT, -, hO⟩ :=
+  obtain ⟨L₂, K₂, _, _, _, _, _, b, a', ψ₂, w₂, O, T₂, _, hcomp, hab, hScalarCompat2, hψ₂, hPlaceAbove2, hRecover, hT, -, hO⟩ :=
     hD L K F a ψ hPsi g s v T phiAlg hch
   letI : Algebra L L₂ := b.toAlgebra
-  have hw₂ : IsAbovePlace2 w w₂ := is_above_place_of_compatible_embeddings hab hdSpec hPsiCompat
-  obtain ⟨e, he⟩ := exists_triple_form_eq_in_chart hB hRecover (algebraMap K K₂ (m.coeff : K))
+  have hw₂ : IsAbovePlace2 w w₂ := is_above_place_of_compatible_embeddings hab hPlaceAbove hPlaceAbove2
+  obtain ⟨e, he⟩ := exists_tripleForm_eq_in_smooth_frame hB hRecover (algebraMap K K₂ (m.coeff : K))
     fun j => algebraMap K K₂ (m.coord j : K)
   have heF : ψ₂ e = phiAlg := by
-    have h := triple_form_eq_map hM a' ψ₂ hValSpec.1 he
+    have h := top_form_eq_map hM a' ψ₂ hScalarCompat2.1 he
     have hx : ψ₂ ∘ (fun j => algebraMap K K₂ (m.coord j : K)) = fun j => ψ (m.coord j : K) := by
       funext j
       exact RingHom.congr_fun hψ₂ _
     rw [hx, hT, show ψ₂ (algebraMap K K₂ (m.coeff : K)) = ψ m.coeff from RingHom.congr_fun hψ₂ _, hLim] at h
-    exact (coeff_eq_of_triple_form_eq hB hch.frame.basis.1 h).symm
+    exact (tripleForm_coeff_injective hB hch.frame.basis.1 h).symm
   have hb : ∀ z : L₂, ψ₂ (algebraMap L₂ K₂ z) = algebraMap AlgebraicNumbers3 F (a' z) := fun z =>
-    RingHom.congr_fun hValSpec.1 z
+    RingHom.congr_fun hScalarCompat2.1 z
   have hAbEq : a' (b d) = a d := RingHom.congr_fun hab d
   have hvy : 1 < v (ψ₂ (algebraMap L₂ K₂ (b d) * e ^ n)) := by
     simp only [map_mul, map_pow, hb, hch.place.const, heF, hvSpec, hAbEq]
@@ -167,7 +167,7 @@ public theorem local_chart_integrality_spec : localChartIntegralityStep := by
   letI : Algebra K₂ K'' := κ.toAlgebra
   obtain ⟨hExtSpec, hValuationSpec, hMapMem6⟩ := chart_baseChange_stable L₂ K₂ g w₂ O T₂ hRecover L'' K'' w'' hKappaComp hBetaSpec
   have hFormEq : m.formIn2 L'' K'' = tripleForm L'' (κ e) (algebraMap K₂ K'' ∘ T₂) := by
-    have h := triple_form_eq_map hM β κ hKappaComp.1 he
+    have h := top_form_eq_map hM β κ hKappaComp.1 he
     have hx : κ ∘ (fun j => algebraMap K K₂ (m.coord j : K)) = fun j => algebraMap K K'' (m.coord j : K) := by
       funext j
       exact RingHom.congr_fun hκ _

@@ -11,9 +11,9 @@ import P.PureShimura.A.AnalyticMatricesAndEigenprojections
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -82,7 +82,7 @@ theorem exists_polynomial_growth_bound2 (cn : ProjectiveThetaImageInvariance) : 
     (EntrywiseGrowth.const (1 - D.bracket2 D.y₀))).det
   simp only [abs_norm, zero_add, add_zero, Nat.reduceAdd] at h
   exact ⟨C, p, fun Z x m => h (Z, ⟨x, m⟩)⟩
-theorem exists_poly_growth_bound2 (ch : N.BoundedFrobeniusPrime) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (p : 0 < M) (h : D.hFLe3 M k f) (a : D.NilpotentConeData) :
+theorem exists_poly_growth_bound2 (ch : N.BoundedFrobeniusPrime) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (p : 0 < M) (h : D.IsAutomorphicForm M k f) (a : D.NilpotentConeData) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ a.set, ‖f y‖ ≤ C * (1 + ‖y‖) ^ (D.n * 2 * k) := by
   obtain ⟨η, hEtaSpec, O, -, o', -, H⟩ := guardedPhi D M a a.K p a.hCompact2.1 a.hCompact2.2
   obtain ⟨Θ, a1, a2, -⟩ := H k f h
@@ -106,7 +106,7 @@ theorem exists_poly_growth_bound2 (ch : N.BoundedFrobeniusPrime) (cn : Projectiv
   refine (mul_le_mul n1 (pow_le_pow_left₀ (norm_nonneg _) hGBound k) (by positivity) (abs_nonneg C)).trans_eq ?_
   generalize 2 * |B| + 2 = u, 1 + ‖y‖ = v
   ring
-theorem tagCoordMap (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (intCast_mulVec_eq : FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (hyPolar : AdaptedProfileScheme) (p : 0 < M) (d : 3 ∣ M) (h : D.hFLe3 M k f) :
+theorem tagCoordMap (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (intCast_mulVec_eq : FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (hyPolar : AdaptedProfileScheme) (p : 0 < M) (d : 3 ∣ M) (h : D.IsAutomorphicForm M k f) :
     ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * (1 + ‖y‖) ^ (4 * D.n * k) := by
   obtain ⟨C₀, _, c0, -⟩ := (cn D).2.2.2.2
   obtain ⟨C₁, p₁, g1⟩ := exists_lower_bound_norm (D := D) ch idealUnit
@@ -130,7 +130,7 @@ theorem tagCoordMap (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorp
   exact (mul_le_mul_of_nonneg_right b (by positivity)).trans_eq (by ring)
 
 variable (c : ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility)
-theorem derivation_mulVec_eq_fderiv2 (h : D.IsHolomorphicAtIdentity f) (hy : y ∈ D.X) (w : Fin c.N → ℂ) : posDef_succ_smul_sub_of_form_le D (c.B *ᵥ w) f y = fderiv ℂ (fun v => f (c.pt v)) (c.cd y) w := by
+theorem derivation_mulVec_eq_fderiv2 (h : D.IsHolomorphicAtIdentity f) (hy : y ∈ D.X) (w : Fin c.N → ℂ) : directionalDeriv D (c.B *ᵥ w) f y = fderiv ℂ (fun v => f (c.pt v)) (c.cd y) w := by
   obtain ⟨m, -, e⟩ := c.bij.2 y hy
   rw [← (((holomorphic_iff_chart c).1 h).differentiableAt (c.op.1.mem_nhds m)).lineDeriv_eq_fderiv]
   refine EventuallyEq.deriv_eq (((Continuous.tendsto' (f := fun s : ℂ => c.cd y + s • w) (by fun_prop) 0 _ (by simp)).eventually
@@ -163,7 +163,7 @@ theorem analyticAt_of_differentiableOn (normExponent : FunctionalTranscendence.D
   exact (((m _).1 (holomorphic_pushforward c h) _ (shifted_domain_open_convex_bounded c hy).2.2.2).comp (f := (c.cd y + ·)) (analyticAt_const.add analyticAt_id)).congr
     (((shifted_domain_open_convex_bounded c hy).1.eventually_mem (shifted_domain_open_convex_bounded c hy).2.2.2).mono fun _ => pullback_pushforward_eq c)
 include hc ce
-theorem growth_relation_of_poly_bound (hy : y ∈ D.X) (h : D.IsHolomorphicAtIdentity f) {C : ℝ} {a : ℕ} (b : ∀ x ∈ D.X, ‖f x‖ ≤ C * (1 + ‖x‖) ^ a) : GroundRelation (logDeriv2 y c) a (ignoreExtra y c f) := by
+theorem growth_relation_of_poly_bound (hy : y ∈ D.X) (h : D.IsHolomorphicAtIdentity f) {C : ℝ} {a : ℕ} (b : ∀ x ∈ D.X, ‖f x‖ ≤ C * (1 + ‖x‖) ^ a) : HasHolomorphicBoundaryBound (logDeriv2 y c) a (ignoreExtra y c f) := by
   obtain ⟨C₁, C0, h1⟩ := FunctionalTranscendence.BoundedDomainChart.up D.mem (hc _ D.L D.y₀ D.mem).2.2.1
   obtain ⟨R, hRPos, hR⟩ := c.op.2.2.1.exists_pos_norm_le
   obtain ⟨S, hS⟩ := (shifted_domain_open_convex_bounded c hy).2.2.1.isCompact_closure.exists_bound_of_continuousOn (continuous_infDist_pt (logDeriv2 y c)ᶜ).continuousOn
@@ -187,7 +187,7 @@ theorem growth_relation_of_poly_bound (hy : y ∈ D.X) (h : D.IsHolomorphicAtIde
   rwa [(FunctionalTranscendence.BoundedDomainChart.logDeriv2 c hc ce m).2, ← div_le_iff₀ q, mul_comm, ← div_mul_eq_mul_div]
 omit hc ce in
 theorem poly_bound_of_growth_relation (hy : y ∈ D.X) (gatherAt : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ v ∈ c.Ω, ball v (δ / (1 + ‖c.pt v‖)) ⊆ c.Ω) {G} {a : ℕ}
-    (h : GroundRelation (logDeriv2 y c) a G) : ∃ C : ℝ, ∀ x ∈ D.X, ‖shiftedCoordEval y c G x‖ ≤ C * (1 + ‖x‖) ^ a := by
+    (h : HasHolomorphicBoundaryBound (logDeriv2 y c) a G) : ∃ C : ℝ, ∀ x ∈ D.X, ‖shiftedCoordEval y c G x‖ ≤ C * (1 + ‖x‖) ^ a := by
   obtain ⟨g, C, hC⟩ := h
   rcases (logDeriv2 y c)ᶜ.eq_empty_or_nonempty with e | e
   · obtain ⟨S, hS⟩ := (isCompact_of_isClosed_isBounded (isOpen_compl_iff.1 (e ▸ isOpen_empty))
@@ -203,4 +203,4 @@ theorem poly_bound_of_growth_relation (hy : y ∈ D.X) (gatherAt : ∃ δ : ℝ,
   rw [div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity), ← le_div_iff₀ (by positivity)] at this
   exact this.trans_eq (by ring)
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

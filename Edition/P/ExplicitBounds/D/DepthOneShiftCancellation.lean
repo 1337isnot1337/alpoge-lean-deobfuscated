@@ -1,7 +1,7 @@
 /- Reading edition
-Proves closeness invariance of elementary row updates, renaming inversion, and uniqueness
-of depth-one signed-digit slots to cancel a single shift coordinate and deduce a depth-one
-relative-shift bound.
+Under RepresentationHypotheses, DepthWeightBounds, IsBounded2 z, dep l = 1, 0 < z l, u ∣ z
+l, 0 <= g <= K.Q, and slot-l indicator s, cancels z l via row update to bound
+shiftedRelation between stageSubobject at (z,b) and (0,b-g) by 3*K.levelLambdaDivPow 2*K.J.
 -/
 
 import P.ExplicitBounds.B.BlockGramDistanceEstimates
@@ -13,20 +13,20 @@ import P.PrimeCoordinates.R.RenamingSupportsAndConjugation
 
 open scoped NNReal
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
-open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore
+open ArithmeticCore.G (WittCoordinateIndex PairedCoordinateIndex)
 
 private theorem rowComb_one_zero {σ : Type} [DecidableEq σ] (Z : σ → IntRandomVariable) (α γ : σ) :
     updateLinearCombination Z α γ 1 0 = Z := by
   simp [updateLinearCombination]
 
 private theorem rowComb_preserves_close {σ : Type} [Finite σ] [DecidableEq σ] {Z Z' : σ → IntRandomVariable} {p : ℝ}
-    (hDataZ : FamilyDisagreementBound Z Z' p) (α γ : σ) (b c : ℤ) : FamilyDisagreementBound
+    (hFamilyDisagreement : FamilyDisagreementBound Z Z' p) (α γ : σ) (b c : ℤ) : FamilyDisagreementBound
         (updateLinearCombination Z α γ b c) (updateLinearCombination Z' α
              γ b c) p := by
   have := Fintype.ofFinite σ
-  convert coupled_map Z Z' p hDataZ (fun x v => if x = α then b * v α + c * v γ else v x) using 1 <;>
+  convert coupled_map Z Z' p hFamilyDisagreement (fun x v => if x = α then b * v α + c * v γ else v x) using 1 <;>
     funext x ω <;> by_cases hx : x = α <;> simp [updateLinearCombination, hx]
 
 private theorem renameFamily_inv_self {σ : Type} (g : finiteRenamingGroup) (Z : σ → IntRandomVariable) : renameFamily g⁻¹ (renameFamily g
@@ -34,8 +34,8 @@ private theorem renameFamily_inv_self {σ : Type} (g : finiteRenamingGroup) (Z :
   funext fun α => PrimeCoordinates.RenamingInvariance.rename_inv_rename g (Z α)
 
 private theorem exists_unique_signedDigit_of_dep_one {ι : Type} {dep : ι → ℕ} {l : ι} (hl : dep l = 1) :
-    ∃ β₀ : SignedDigitExpansion dep, G.SignedDigitExpansion.slot β₀ = l ∧ G.SignedDigitExpansion.depth3 β₀ = 0 ∧
-        ∀ β : SignedDigitExpansion dep, G.SignedDigitExpansion.slot β = l → β = β₀ := by
+    ∃ β₀ : WittCoordinateIndex dep, G.WittCoordinateIndex.slot β₀ = l ∧ G.WittCoordinateIndex.digitDepth β₀ = 0 ∧
+        ∀ β : WittCoordinateIndex dep, G.WittCoordinateIndex.slot β = l → β = β₀ := by
   refine ⟨⟨(l, 0), by change 0 < dep l; omega⟩, rfl, rfl, ?_⟩
   rintro ⟨⟨l', j⟩, hj⟩ hβ
   have hl' : l' = l := hβ
@@ -44,67 +44,67 @@ private theorem exists_unique_signedDigit_of_dep_one {ι : Type} {dep : ι → �
   subst hj0
   rfl
 
-private theorem rowComb_survives_zero_slot {ι : Type} [DecidableEq ι] {dep : ι → ℕ} (F : IsPlaneNorm dep → IntRandomVariable)
-    (z : ι → ℤ) (l : ι) (β₀ : SignedDigitExpansion dep) (hl : G.SignedDigitExpansion.slot β₀ = l)
-    (huniq : ∀ β : SignedDigitExpansion dep, G.SignedDigitExpansion.slot β = l → β = β₀) :
-    updateLinearCombination (G.survives dep z F) (β₀, false) (β₀, true) 1 (-z l) =
-      G.survives dep (Function.update z l 0) F := by
+private theorem rowComb_survives_zero_slot {ι : Type} [DecidableEq ι] {dep : ι → ℕ} (F : PairedCoordinateIndex dep → IntRandomVariable)
+    (z : ι → ℤ) (l : ι) (β₀ : WittCoordinateIndex dep) (hl : G.WittCoordinateIndex.slot β₀ = l)
+    (huniq : ∀ β : WittCoordinateIndex dep, G.WittCoordinateIndex.slot β = l → β = β₀) :
+    updateLinearCombination (G.shearCoordinates dep z F) (β₀, false) (β₀, true) 1 (-z l) =
+      G.shearCoordinates dep (Function.update z l 0) F := by
   funext x ω
   obtain ⟨β, e⟩ := x
   cases e with
-  | true => simp [updateLinearCombination, G.survives]
+  | true => simp [updateLinearCombination, G.shearCoordinates]
   | false =>
     by_cases hβ : β = β₀
     · subst hβ
-      simp [updateLinearCombination, G.survives, hl]
-    · have hSlotNe : G.SignedDigitExpansion.slot β ≠ l := fun h => hβ (huniq β h)
-      simp [updateLinearCombination, G.survives, hβ, hSlotNe]
+      simp [updateLinearCombination, G.shearCoordinates, hl]
+    · have hSlotNe : G.WittCoordinateIndex.slot β ≠ l := fun h => hβ (huniq β h)
+      simp [updateLinearCombination, G.shearCoordinates, hβ, hSlotNe]
 
 namespace PrimeFrame.StageRepresentatives
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
   {K : ScaleParameters d n} {dep : ι → ℕ} {τ : ι → ℝ≥0} {a : PrimeFrame K dep τ}
   (V : a.StageRepresentatives)
 
-theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBounds K dep τ) (z : ι → ℤ) (l : ι) (u : ℕ)
-    (g b : ℝ) (s : SignedDigitExpansion dep → ℝ≥0) (hz : a.IsBounded2 z) (hl : dep l = 1) (hZPos5 : 0 < z l)
+theorem shiftedRelation_stageSubobject_zero_le (h : K.RepresentationHypotheses) (hs : DepthWeightBounds K dep τ) (z : ι → ℤ) (l : ι) (u : ℕ)
+    (g b : ℝ) (s : WittCoordinateIndex dep → ℝ≥0) (hz : a.IsBounded2 z) (hl : dep l = 1) (hZPos5 : 0 < z l)
     (hu : (u : ℤ) ∣ z l) (hg : 0 ≤ g) (hGLeQ : g ≤ K.Q)
-    (hSlotIndicator : ∀ β, s β = if G.SignedDigitExpansion.slot β = l then 1 else 0) :
+    (hSlotIndicator : ∀ β, s β = if G.WittCoordinateIndex.slot β = l then 1 else 0) :
     LatticeReductionBounds.shiftedRelation A u (g * K.levelScale) (V.stageSubobject ⟨z, s, 0, b⟩) (V.stageSubobject ⟨0, s, 0, b
         - g⟩) ≤
       3 * K.levelLambdaDivPow 2 * K.J := by
   have hN := h.numerical_bounds
-  obtain ⟨β₀, hBetaMem2, hBetaLe4, hBetaSpec2⟩ := exists_unique_signedDigit_of_dep_one hl
+  obtain ⟨β₀, hBetaSlot, hBetaDepthZero, hBetaUniq⟩ := exists_unique_signedDigit_of_dep_one hl
   have hSIndicator : ∀ β, s β = if β = β₀ then 1 else 0 := fun β => by
     by_cases hβ : β = β₀
     · subst hβ
-      simp [hSlotIndicator, hBetaMem2]
-    · have hSlotNe : G.SignedDigitExpansion.slot β ≠ l := fun h' => hβ (hBetaSpec2 β h')
+      simp [hSlotIndicator, hBetaSlot]
+    · have hSlotNe : G.WittCoordinateIndex.slot β ≠ l := fun h' => hβ (hBetaUniq β h')
       simp [hSlotIndicator, hβ, hSlotNe]
-  have hst : ∀ β, s β ≤ 1 ∧ (0 : SignedDigitExpansion dep → ℝ≥0) β ≤ 1 := fun β =>
+  have hst : ∀ β, s β ≤ 1 ∧ (0 : WittCoordinateIndex dep → ℝ≥0) β ≤ 1 := fun β =>
     ⟨by rw [hSIndicator]; split_ifs <;> simp, by simp⟩
   have hw : admissibleWeights s 0 := ⟨hst, β₀, Or.inl (by simp [hSIndicator])⟩
   obtain ⟨hSRep, hrep, hD, -, -⟩ := V.rep_spec s 0 hst
   have hTails : InterlacingTails (fun j : Fin n => G.wt dep s 0 ((β₀, false), j))
       fun j => G.wt dep s 0 ((β₀, true), j) := by
     convert stepProfile_succ_interlacingTails hs β₀ 0 using 1 <;> funext j <;>
-      simp [G.wt, depthWeight, hBetaLe4, hSIndicator]
+      simp [G.wt, depthWeight, hBetaDepthZero, hSIndicator]
   have hsum : ∑ x, (G.wt (n := n) dep s 0 x : ℝ) ≤ (K.Q : ℝ) ^ 28 := by
-    have h₁ := (gramNorm_and_sum_scaledWt_le hN hs 1 s 0 hst).2
+    have h₁ := (gramNorm_scaledWt_and_sum_wt_le hN hs 1 s 0 hst).2
     have h₂ : (K.Q : ℝ) ^ 2 ≤ (K.Q : ℝ) ^ 28 := hN.q_pow_mono (by norm_num)
     nlinarith [hN.hundred_le_q_real]
   have hFrame := box_law_rename a.frame a.offset7 0 a.hCoordFamily (a.move z)
-  have hKRel : K.ShearConditions (renameFamily (a.move z) a.frame) a.offset7 (β₀, false) (β₀, true)
+  have hShearCond : K.ShearConditions (renameFamily (a.move z) a.frame) a.offset7 (β₀, false) (β₀, true)
       (G.wt dep s 0) (a.move z • V.rep s 0) :=
     { hCoordFamily := hFrame
-      hundred_le_lam := fun δ => (a.size δ).2
+      scaleSq_le_z := fun δ => (a.size δ).2
       card := (card_indexTypes_le_pow hN hs).2.2
       ne := by simp
-      importedHeightGapProof := a.importedHeightGapProof β₀
-      hCardBound4 := hSRep.smul hN _ (V.isFinite s 0)
+      z_gap := a.offsetGap β₀
+      isSmallFiltration := hSRep.smul hN _ (V.isFinite s 0)
       rep := hrep.smul hN _ a.hCoordFamily.1
       interlacingTails := hTails
       sum_le := hsum }
-  obtain ⟨f, hF0, hcon⟩ := h.params_height_approx_spec _ _ _ _ _ _ hKRel
+  obtain ⟨f, hF0, hcon⟩ := h.negativeShearFamily _ _ _ _ _ _ hShearCond
   have hZLe : (z l : ℝ) ≤ Real.exp (3 * K.J) := by
     have hq : (0 : ℝ) < (a.q : ℕ) := by exact_mod_cast a.q.2.pos
     have h₁ : ((a.q : ℕ) : ℝ) ^ a.exponent2 l = Real.exp (a.exponent2 l * Real.log (a.q : ℕ)) := by
@@ -182,7 +182,7 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
     constructor <;> linarith
   have hf₀ := hF0 0 (by rw [Nat.cast_zero]; positivity)
   simp only [Nat.cast_zero, neg_zero, rowComb_one_zero] at hf₀
-  have hSurvives : K.representsWeights (G.survives dep z a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f 0)
+  have hSurvives : K.representsWeights (G.shearCoordinates dep z a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f 0)
       (K.k * K.levelLambdaDivPow 52) 90 2 :=
     (hf₀.change_frame (i := 97) hN (a.move_agreeOff_digit_image z hz)).mono hN hKWLe (by norm_num) le_rfl
   have hSmul := hf₀.smul hN (a.move z)⁻¹ hFrame.1
@@ -191,18 +191,18 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
   rw [ScaleParameters.degree_rename _ hf₀.1.1] at hHL
   rw [ScaleParameters.degree_rename _ (V.isFinite s 0)] at hCSpec
   have hStep := (hF0 s₀ hS0Le).change_frame (i := 97) hN (rowComb_preserves_close (a.move_agreeOff_digit_image z hz) _ _ 1 _)
-  rw [hs₀, rowComb_survives_zero_slot a.frame z l β₀ hBetaMem2 hBetaSpec2] at hStep
-  have hSOrZero : ∀ β, s β ≤ (0 : SignedDigitExpansion dep → ℝ≥0) β ∨ Function.update z l 0 (G.SignedDigitExpansion.slot β) = 0 := by
+  rw [hs₀, rowComb_survives_zero_slot a.frame z l β₀ hBetaSlot hBetaUniq] at hStep
+  have hSOrZero : ∀ β, s β ≤ (0 : WittCoordinateIndex dep → ℝ≥0) β ∨ Function.update z l 0 (G.WittCoordinateIndex.slot β) = 0 := by
     intro β
-    by_cases hβ : G.SignedDigitExpansion.slot β = l
+    by_cases hβ : G.WittCoordinateIndex.slot β = l
     · right
       simp [hβ]
     · left
       simp [hSlotIndicator, hβ]
-  have hSurvivesZero : K.representsWeights (G.survives dep (0 : ι → ℤ) a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f s₀)
+  have hSurvivesZero : K.representsWeights (G.shearCoordinates dep (0 : ι → ℤ) a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f s₀)
       (K.k * K.levelLambdaDivPow 52) 90 2 := by
-    rw [ScaleParameters.approxFiltration_survives_iff a.frame (0 : ι → ℤ) s 0 _ _ _ _ _ fun _ => Or.inr rfl]
-    rw [ScaleParameters.approxFiltration_survives_iff a.frame (Function.update z l 0) s 0 _ _ _ _ _ hSOrZero] at hStep
+    rw [ScaleParameters.representsWeights_shearCoordinates_iff a.frame (0 : ι → ℤ) s 0 _ _ _ _ _ fun _ => Or.inr rfl]
+    rw [ScaleParameters.representsWeights_shearCoordinates_iff a.frame (Function.update z l 0) s 0 _ _ _ _ _ hSOrZero] at hStep
     exact hStep.mono hN hKWLe (by norm_num) le_rfl
   have ts₁ := a.step_approx_target_model hN hs K.k 2 z s 0 (f 0) c (V.level s 0 b) (2 * K.levelLambdaDivPow 4) hkPos hw
     hSurvives hd₁
@@ -223,7 +223,7 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
     have hOneLeProdK : (1 : ℝ) ≤ K.k * K.levelLambdaDivPow 9 * K.lambdaScale :=
       one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by exact_mod_cast hkPos)
         (hN.one_le_scaled_lambda (by norm_num))) hN.one_le_lambda
-    have hIndexJ := le_mul_of_one_le_left hN.j_pos.le hOneLeProdK
+    have hJLeProdK := le_mul_of_one_le_left hN.j_pos.le hOneLeProdK
     have hKMulLe : (K.k : ℝ) * (K.levelLambdaDivPow 60 * K.lambdaScale * K.J) ≤
         K.k * (K.levelLambdaDivPow 9 * K.lambdaScale * K.J) := by
       have := hN.scaled_lambda_antitone (i := 9) (j := 60) (by norm_num)
@@ -242,10 +242,10 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
   have hσ : K.levelScale ≤ K.lambdaScale := by
     linarith [hN.level_scale_bounds.2, hN.lambda_pos]
   have hGMulLe : g * K.levelScale ≤ K.Q * K.lambdaScale :=
-    mul_le_mul hGLeQ hσ hN.level_scale_pos.le hN.qpow_pos.le
+    mul_le_mul hGLeQ hσ hN.level_scale_pos.le hN.q_pos.le
   have hQPowBound2 := hN.hundred_mul_div_q_pow_le zero_le_one (i := 4) (j := 32) (by norm_num)
   have hQPowBound := hN.hundred_mul_div_q_pow_le zero_le_one (i := 4) (j := 60) (by norm_num)
-  have hNNe := hN.lambda_pos.ne'
+  have hLambdaNeZero := hN.lambda_pos.ne'
   have hq4 := (hN.q_pow_pos 4).ne'
   have hr₁ : 2 * (2 * K.levelLambdaDivPow 4) / K.lambdaScale = 4 * (1 / (K.Q : ℝ) ^ 4) := by
     rw [ScaleParameters.scaled_lambda_eq_div_pow]
@@ -270,14 +270,14 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
   have hLogMulRel : Real.log u * (g * K.levelScale) * (ValuedLattice.rel (V.stageSubobject ⟨z, s, 0, b⟩)
       ((f 0).step c) + ValuedLattice.rel ((f s₀).step ((c : ℝ) - ⌈g * K.levelScale⌉₊ * K.k))
         (V.stageSubobject ⟨0, s, 0, b - g⟩)) ≤ 90 * K.levelLambdaDivPow 3 * K.J := by
-    have hIndexJ := hN.j_pos
+    have hJPos := hN.j_pos
     have h₁ : Real.log u * (g * K.levelScale) ≤ 3 * K.J * (K.Q * K.lambdaScale) :=
       mul_le_mul hLogULe hGMulLe hφ (by linarith)
     have h₂ := mul_le_mul h₁ hrel (add_nonneg (ValuedLattice.rel_nonneg _ _) (ValuedLattice.rel_nonneg _ _))
-      (by have := hN.qpow_pos; have := hN.lambda_pos; positivity)
+      (by have := hN.q_pos; have := hN.lambda_pos; positivity)
     have e : 3 * K.J * (K.Q * K.lambdaScale) * (30 * (1 / (K.Q : ℝ) ^ 4)) =
         90 * K.levelLambdaDivPow 3 * K.J := by
-      have := hN.qpow_pos.ne'
+      have := hN.q_pos.ne'
       rw [ScaleParameters.scaled_lambda_eq_div_pow]
       field_simp
       ring
@@ -302,4 +302,4 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
 
 end PrimeFrame.StageRepresentatives
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

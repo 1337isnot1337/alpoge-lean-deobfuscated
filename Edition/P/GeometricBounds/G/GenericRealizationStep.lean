@@ -23,7 +23,7 @@ theorem generic_realization_step : GenericRealizationStep := by
     intro j g y
     induction y using Quotient.inductionOn' with
     | h b => rw [he]; exact A.principal.inv g b
-  have hEquivariant2 : ∀ j (h : i ≤ j) g y, A.exists_power_series_correction h (e j g y) = e i g (A.exists_power_series_correction h y) := by
+  have hEquivariant2 : ∀ j (h : i ≤ j) g y, A.transitionMap h (e j g y) = e i g (A.transitionMap h y) := by
     intro j h g y
     induction y using Quotient.inductionOn' with
     | h b => rw [he]; exact (he i g b).symm
@@ -90,11 +90,11 @@ theorem generic_realization_step : GenericRealizationStep := by
       (φ ∘ A.proj i) fun s ε => (dim_eq_card_mul_of_deck_action (U.pull (A.proj i)) (connectedComponentIn S z)
         (fun k => e i (g k)) hpI hMemIff h0 hClopen hComponentDisjoint hComponentCover _ (hinv s ε)).2
     exact hCount.symm.le
-  · have hcomp : A.proj i ∘ A.exists_power_series_correction h = A.proj j := ((hL X A j).2.2.2.2.2 i h).1
-    have hCont : Continuous (A.exists_power_series_correction h) := ((hL X A j).2.2.2.2.2 i h).2.1.continuous
-    have hreg : ((U.pull (A.proj i)).comp z).pull (A.exists_power_series_correction h) =
-        BranchedDomain.mk (A.exists_power_series_correction h ⁻¹' connectedComponentIn S z) (U.pull (A.proj j)).p U.Δ := by
-      show BranchedDomain.mk _ ((U.p ∘ A.proj i) ∘ A.exists_power_series_correction h) U.Δ = BranchedDomain.mk _ (U.p ∘ A.proj j) U.Δ
+  · have hcomp : A.proj i ∘ A.transitionMap h = A.proj j := ((hL X A j).2.2.2.2.2 i h).1
+    have hCont : Continuous (A.transitionMap h) := ((hL X A j).2.2.2.2.2 i h).2.1.continuous
+    have hreg : ((U.pull (A.proj i)).comp z).pull (A.transitionMap h) =
+        BranchedDomain.mk (A.transitionMap h ⁻¹' connectedComponentIn S z) (U.pull (A.proj j)).p U.Δ := by
+      show BranchedDomain.mk _ ((U.p ∘ A.proj i) ∘ A.transitionMap h) U.Δ = BranchedDomain.mk _ (U.p ∘ A.proj j) U.Δ
       rw [← hcomp]; rfl
     have hProjComm : ∀ (k : 𝒞) y, (U.pull (A.proj j)).p (e j (g k) y) = (U.pull (A.proj j)).p y := by
       intro k y
@@ -104,34 +104,34 @@ theorem generic_realization_step : GenericRealizationStep := by
       intro k y
       show A.proj j _ ∈ U.Ω ↔ A.proj j _ ∈ U.Ω
       rw [hProjEq]
-    have hComponentPreimageSub : A.exists_power_series_correction h ⁻¹' connectedComponentIn S z ⊆ (U.pull (A.proj j)).Ω := by
+    have hComponentPreimageSub : A.transitionMap h ⁻¹' connectedComponentIn S z ⊆ (U.pull (A.proj j)).Ω := by
       intro y hy
       show A.proj j y ∈ U.Ω
       rw [← hcomp]; exact h0 hy
-    have hPreimageClopen : IsClopen ((↑) ⁻¹' (A.exists_power_series_correction h ⁻¹' connectedComponentIn S z) : Set (U.pull (A.proj j)).Ω) :=
-      have hMapMem : ∀ y : (U.pull (A.proj j)).Ω, A.exists_power_series_correction h y.1 ∈ S := fun y => by
-        show A.proj i (A.exists_power_series_correction h y) ∈ U.Ω
+    have hPreimageClopen : IsClopen ((↑) ⁻¹' (A.transitionMap h ⁻¹' connectedComponentIn S z) : Set (U.pull (A.proj j)).Ω) :=
+      have hMapMem : ∀ y : (U.pull (A.proj j)).Ω, A.transitionMap h y.1 ∈ S := fun y => by
+        show A.proj i (A.transitionMap h y) ∈ U.Ω
         rw [← Function.comp_apply (f := A.proj i), hcomp]; exact y.2
-      hClopen.preimage (f := fun y : (U.pull (A.proj j)).Ω => (⟨A.exists_power_series_correction h y, hMapMem y⟩ : S))
+      hClopen.preimage (f := fun y : (U.pull (A.proj j)).Ω => (⟨A.transitionMap h y, hMapMem y⟩ : S))
         (Continuous.subtype_mk (hCont.comp continuous_subtype_val) hMapMem)
-    have hPreimageDisjoint : ∀ (k k' : 𝒞) y y', y ∈ A.exists_power_series_correction h ⁻¹' connectedComponentIn S z →
-        y' ∈ A.exists_power_series_correction h ⁻¹' connectedComponentIn S z → e j (g k) y = e j (g k') y' → k = k' := by
+    have hPreimageDisjoint : ∀ (k k' : 𝒞) y y', y ∈ A.transitionMap h ⁻¹' connectedComponentIn S z →
+        y' ∈ A.transitionMap h ⁻¹' connectedComponentIn S z → e j (g k) y = e j (g k') y' → k = k' := by
       intro k k' y y' hy hy' hImgEq
       refine hComponentDisjoint k k' _ _ hy hy' ?_
       rw [← hEquivariant2, ← hEquivariant2, hImgEq]
-    have hPreimageCover : ∀ y ∈ (U.pull (A.proj j)).Ω, ∃ k : 𝒞, ∃ y₀ ∈ A.exists_power_series_correction h ⁻¹' connectedComponentIn S z,
+    have hPreimageCover : ∀ y ∈ (U.pull (A.proj j)).Ω, ∃ k : 𝒞, ∃ y₀ ∈ A.transitionMap h ⁻¹' connectedComponentIn S z,
         e j (g k) y₀ = y := by
       intro y hy
-      have hyS : A.exists_power_series_correction h y ∈ S := by
-        show A.proj i (A.exists_power_series_correction h y) ∈ U.Ω
+      have hyS : A.transitionMap h y ∈ S := by
+        show A.proj i (A.transitionMap h y) ∈ U.Ω
         rw [← Function.comp_apply (f := A.proj i), hcomp]; exact hy
       obtain ⟨k, y₀, hy₀, hk⟩ := hComponentCover _ hyS
       refine ⟨k, (e j (g k)).symm y, ?_, by simp⟩
-      have : e i (g k) (A.exists_power_series_correction h ((e j (g k)).symm y)) = e i (g k) y₀ := by
+      have : e i (g k) (A.transitionMap h ((e j (g k)).symm y)) = e i (g k) y₀ := by
         rw [← hEquivariant2, Homeomorph.apply_symm_apply, hk]
-      show A.exists_power_series_correction h ((e j (g k)).symm y) ∈ connectedComponentIn S z
+      show A.transitionMap h ((e j (g k)).symm y) ∈ connectedComponentIn S z
       rw [(e i (g k)).injective this]; exact hy₀
-    have := (dim_eq_card_mul_of_deck_action (U.pull (A.proj j)) (A.exists_power_series_correction h ⁻¹' connectedComponentIn S z)
+    have := (dim_eq_card_mul_of_deck_action (U.pull (A.proj j)) (A.transitionMap h ⁻¹' connectedComponentIn S z)
       (fun k => e j (g k)) hProjComm hPullMemIff hComponentPreimageSub hPreimageClopen hPreimageDisjoint hPreimageCover (φ ∘ A.proj j) fun k y => by
         simp only [Function.comp_apply, hProjEq]).1
     rw [hreg, this]

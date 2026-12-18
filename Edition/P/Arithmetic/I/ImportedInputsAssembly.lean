@@ -51,9 +51,9 @@ theorem localization_to_field_injective (q : PrimeSpectrum (X.chart2 b)) : Funct
   exact IsLocalization.mk'_zero _
 
 theorem span_eq_maximal_iff (q : PrimeSpectrum (X.chart2 b)) {n : ℕ} (z : Fin n → Localization.AtPrime q.asIdeal) :
-    span_bounded_elements_eq_top (X.localRing2 b q) (fun i => localizationToField (X.chart2 b) q (z i)) = localMaximalIdeal X b q ↔
+    spanOver (X.localRing2 b q) (fun i => localizationToField (X.chart2 b) q (z i)) = localMaximalIdeal X b q ↔
       Ideal.span (Set.range z) = maximalIdeal (Localization.AtPrime q.asIdeal) := by
-  have key : ∀ t, localizationToField (X.chart2 b) q t ∈ span_bounded_elements_eq_top (X.localRing2 b q) (fun i => localizationToField (X.chart2 b) q (z i)) ↔
+  have key : ∀ t, localizationToField (X.chart2 b) q t ∈ spanOver (X.localRing2 b q) (fun i => localizationToField (X.chart2 b) q (z i)) ↔
       t ∈ Ideal.span (Set.range z) := fun t => by
     rw [Ideal.mem_span_range_iff_exists_fun]
     constructor
@@ -70,7 +70,7 @@ theorem span_eq_maximal_iff (q : PrimeSpectrum (X.chart2 b)) {n : ℕ} (z : Fin 
     ext w
     constructor
     · rintro ⟨c, hc, hw⟩
-      have hR : w ∈ compare_of_coordinate_dependence q := hw ▸ sum_mem fun i _ => (compare_of_coordinate_dependence q).mul_mem (hc i) ((mem_localRing_iff_exists_preimage X b q _).2 ⟨_, rfl⟩)
+      have hR : w ∈ localRingSubalgebra q := hw ▸ sum_mem fun i _ => (localRingSubalgebra q).mul_mem (hc i) ((mem_localRing_iff_exists_preimage X b q _).2 ⟨_, rfl⟩)
       obtain ⟨t, rfl⟩ := (mem_localRing_iff_exists_preimage X b q _).1 hR
       rw [localization_mem_maximal_iff, ← h, ← key]
       exact ⟨c, hc, hw⟩
@@ -109,15 +109,15 @@ theorem regular_affine_charts : RegularAffineCharts := by
     exact IsRegularLocalRing.of_ringEquiv (R := (Spec (CommRingCat.of (X.chart2 b))).presheaf.stalk q)
       (StructureSheaf.stalkIso (X.chart2 b) q).toRingEquiv.symm
   · obtain ⟨m, hm, hqm⟩ := Ideal.exists_le_maximal q.asIdeal q.isPrime.ne_top
-    have hle : X.localRing2 b ⟨m, hm.isPrime⟩ ⊆ compare_of_coordinate_dependence q := local_ring_antitone hqm
+    have hle : X.localRing2 b ⟨m, hm.isPrime⟩ ⊆ localRingSubalgebra q := local_ring_antitone hqm
     obtain ⟨z, hz⟩ := admissible_parameters_exist L K X n b ⟨m, hm.isPrime⟩ hn hX hm
     have hD := local_differential_span L K X n b _ z hm hz
     refine ⟨z, fun i => hle (localIdeal_subset_localRing _ (hz ▸ generator_mem_local_span _ z i)), ?_⟩
     rintro w ⟨s, hs, ha⟩
     obtain ⟨c, hc, hca⟩ := hD _ (mem_local_ring_of_mem_chart _ ha)
     obtain ⟨c', hc', hcs⟩ := hD _ (mem_local_ring_of_mem_chart _ s.2)
-    refine ⟨fun i => (s : K)⁻¹ * (c i - w * c' i), fun i => (compare_of_coordinate_dependence q).mul_mem (inv_mem_local_ring_of_not_mem_prime hs)
-      ((compare_of_coordinate_dependence q).sub_mem (hle (hc i)) ((compare_of_coordinate_dependence q).mul_mem ⟨s, hs, ha⟩ (hle (hc' i)))), ?_⟩
+    refine ⟨fun i => (s : K)⁻¹ * (c i - w * c' i), fun i => (localRingSubalgebra q).mul_mem (inv_mem_local_ring_of_not_mem_prime hs)
+      ((localRingSubalgebra q).sub_mem (hle (hc i)) ((localRingSubalgebra q).mul_mem ⟨s, hs, ha⟩ (hle (hc' i)))), ?_⟩
     have hL := (KaehlerDifferential.D L K).leibniz (s : K) w
     rw [hca, hcs] at hL
     have : KaehlerDifferential.D L K w = (s : K)⁻¹ • ((s : K) • KaehlerDifferential.D L K w) := by

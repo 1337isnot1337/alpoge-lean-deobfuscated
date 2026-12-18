@@ -1,7 +1,7 @@
 /- Reading edition
-Lifts residue vectors to integer cutoffs and shows the translation action is trivial at
-zero and faithful, assembling these facts into a statement about theta translations on
-function fields.
+Lift entries modulo M² to their canonical integer representatives. Use
+faithfulness of the translation action to characterize Galois invariance of
+evaluations on a fixed field by membership of a difference in a lattice.
 -/
 
 module

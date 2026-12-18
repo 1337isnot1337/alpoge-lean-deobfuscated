@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes monotonicity, multiplicativity, log-convexity, and scaling laws for
-exponential weighted tensor values, with bounds for splitting and extending tensors along
-shared labels.
+Weighted tensor exponentials vanish on zero tensors and equal exp(value/G) otherwise. Proves
+multiplicativity and, for G > 0, log-convexity and sum, slice, copy and attachment bounds.
+Under positive homogeneity, scaling geometry, weights and G by t > 0 leaves them unchanged.
 -/
 
 module
@@ -60,17 +60,17 @@ theorem ex_up (a : WeightedTensor) (c : ℝ) : (a.up c).ex F G = Real.exp (c / G
 
 theorem Reaches.refl2 (a : WeightedTensor) : a.Reaches a := Relation.ReflTransGen.refl
 theorem Reaches.trans (h : a.Reaches b) (h' : b.Reaches c) : a.Reaches c := Relation.ReflTransGen.trans h h'
-theorem ForwardStep.commutant_bound_of_pow_sub (h : a.ForwardStep b) : a.Reaches b := Relation.ReflTransGen.single h
+theorem ForwardStep.reaches (h : a.ForwardStep b) : a.Reaches b := Relation.ReflTransGen.single h
 
 theorem Reaches.of_local_factorization (h : b.V → a.V) (hy : ∀ v, b.y v = a.y (h v)) (f : ∀ v, a.X v → ℚ)
     (r : ∀ v, a.X (h v) → b.X v) (hT : ∀ z, a.T z = (∏ v, f v (z v)) * b.T fun v => r v (z (h v)))
-    (hw : ∀ z, a.T z ≠ 0 → a.UpperStack z ≤ b.UpperStack fun v => r v (z (h v))) : a.Reaches b :=
-  ForwardStep.commutant_bound_of_pow_sub (StackedPowers.ForwardStep.of_local_factorization h hy f r hT hw)
+    (hw : ∀ z, a.T z ≠ 0 → a.totalWeight z ≤ b.totalWeight fun v => r v (z (h v))) : a.Reaches b :=
+  ForwardStep.reaches (StackedPowers.ForwardStep.of_local_factorization h hy f r hT hw)
 theorem Reaches.value_le (h : a.Reaches b) (h0 : a.T ≠ 0) : a.eval3 F ≤ b.eval3 F := StackedPowers.Reaches.value_le F h h0
 theorem Reaches.ex_le (h : a.Reaches b) (hG : 0 < G) : a.ex F G ≤ b.ex F G :=
   ex_le_of_value_le F hG fun h0 => ⟨StackedPowers.Reaches.ne_zero_of_ne_zero h h0, StackedPowers.Reaches.value_le F h h0⟩
-theorem filtrationScore.ex_le (h : a.filtrationScore b) (hG : 0 < G) : a.ex F G ≤ b.ex F G :=
-  ex_le_of_value_le F hG fun h0 => ⟨StackedPowers.filtrationScore.ne_zero_of_ne_zero h h0, StackedPowers.filtrationScore.value_le F h h0⟩
+theorem PolynomialForwardStep.ex_le (h : a.PolynomialForwardStep b) (hG : 0 < G) : a.ex F G ≤ b.ex F G :=
+  ex_le_of_value_le F hG fun h0 => ⟨StackedPowers.PolynomialForwardStep.ne_zero_of_ne_zero h h0, StackedPowers.PolynomialForwardStep.value_le F h h0⟩
 
 theorem value_mul (ha : a.T ≠ 0) (hb : b.T ≠ 0) : (a.mul b).eval3 F = a.eval3 F + b.eval3 F := StackedPowers.value_mul F ha hb
 theorem ex_mul (a b : WeightedTensor) : (a.mul b).ex F G = a.ex F G * b.ex F G := by
@@ -84,13 +84,13 @@ theorem ex_mul (a b : WeightedTensor) : (a.mul b).ex F G = a.ex F G * b.ex F G :
     Real.exp_add]
 
 theorem value_diagonal {V : Type} [Fintype V] [DecidableEq V] (M : Type) [Fintype M] [Nonempty M] (y : V → EuclideanPlane) :
-    (scaleParameter M y).eval3 F = halfSupportIntegral y * Real.log (Fintype.card M) := by
+    (diagonalTensor M y).eval3 F = halfSupportIntegral y * Real.log (Fintype.card M) := by
   classical
-  have hT : (scaleParameter M y).T = diagonalIndicator (A := M) univ := funext fun z : V → M => by
+  have hT : (diagonalTensor M y).T = diagonalIndicator (A := M) univ := funext fun z : V → M => by
     by_cases h : ∀ u v, z u = z v
     · exact (ite_eq_left h).trans (ite_eq_left fun u _ v _ => h u v).symm
     · exact (ite_eq_right h).trans (ite_eq_right fun h' => h fun u v => h' u (mem_univ u) v (mem_univ v)).symm
-  rw [← StackedPowers.g_eq_half_support_integral F, ← F.scaleParameter, ← ofFlat_val, ← WeightedValuationBounds.weighted_zero_eq_val _ (diagonal_ne_zero _)]
+  rw [← StackedPowers.g_eq_half_support_integral F, ← F.val_diagonal_univ, ← ofFlat_val, ← WeightedValuationBounds.weighted_zero_eq_val _ (diagonal_ne_zero _)]
   exact (add_zero _).trans (congrArg (fun T => (ofFlat F.toTensorValuation y).weightedValue (X := fun _ => M) T 0) hT)
 
 theorem ex_sum_le {ι : Type} [Fintype ι] (a : WeightedTensor) (T : ι → (∀ v, a.X v) → ℚ) (hG : 0 < G) (h : halfSupportIntegral a.y ≤ G) :
@@ -122,7 +122,7 @@ theorem sum_ex_label_slices_le {M : Type} [Fintype M] (a : WeightedTensor) (S : 
 
 theorem ex_copy_label_le {M Q : Type} [Fintype M] [Fintype Q] [DecidableEq Q] (a : WeightedTensor) (S : Finset a.V)
     (c : ∀ v, a.X v → M) (hc : a.LabelsAgreeOnSupport S c) {v₀ : a.V} (h₀ : v₀ ∈ S) (q : Q → EuclideanPlane) (hG : 0 < G) :
-    (a.diagonalColorTensor v₀ (c v₀) q).ex F G ≤ a.ex F G *
+    (a.attachCopies v₀ (c v₀) q).ex F G ≤ a.ex F G *
       Real.exp ((halfSupportIntegral (Sum.elim (fun v : S => a.y v) q) - halfSupportIntegral fun v : S => a.y v) * Real.log (Fintype.card M) / G) :=
   ex_le_mul_exp_of_value_le_add F hG fun h => by
     classical
@@ -131,14 +131,14 @@ theorem ex_copy_label_le {M Q : Type} [Fintype M] [Fintype Q] [DecidableEq Q] (a
     exact ⟨h0, StackedPowers.copyExtension_value_le F a v₀ q c h0 S hc h₀⟩
 
 theorem forward_to_copy_label {M Q : Type} [Fintype M] [Fintype Q] [DecidableEq Q] (a : WeightedTensor) (v₀ : a.V) (c : a.X v₀ → M)
-    (q : Q → EuclideanPlane) : a.Reaches (a.diagonalColorTensor v₀ c q) := ForwardStep.commutant_bound_of_pow_sub (StackedPowers.step_to_copyExtension a v₀ c q)
+    (q : Q → EuclideanPlane) : a.Reaches (a.attachCopies v₀ c q) := ForwardStep.reaches (StackedPowers.step_to_copyExtension a v₀ c q)
 
 theorem le_ex_copy_label_of_transitive {Γ M Q : Type} [Group Γ] [Fintype M] [MulAction Γ M] [MulAction.IsPretransitive Γ M] [Fintype Q]
     [DecidableEq Q] (a : WeightedTensor) (ρ : ∀ v, Γ →* Equiv.Perm (a.X v)) (hT : ∀ g x, a.T (fun v => ρ v g (x v)) = a.T x)
     (hw : ∀ v g x, a.wt v (ρ v g x) = a.wt v x) (v₀ : a.V) (c : a.X v₀ → M) (hc : ∀ g x, c (ρ v₀ g x) = g • c x)
     (q : Q → EuclideanPlane) (hG : 0 < G) :
     a.ex F G * Real.exp ((halfSupportIntegral (Sum.elim a.y q) - halfSupportIntegral a.y) * Real.log (Fintype.card M) / G) ≤
-      (a.diagonalColorTensor v₀ c q).ex F G := by
+      (a.attachCopies v₀ c q).ex F G := by
   rw [mul_comm, ← ex_up]
   refine ex_le_of_value_le F hG fun h0 => ⟨StackedPowers.ForwardStep.ne_zero_of_ne_zero (StackedPowers.step_to_copyExtension ..) h0, ?_⟩
   obtain ⟨x, -⟩ := Function.ne_iff.1 h0
@@ -158,7 +158,7 @@ theorem ex_attach_le_ex_add_weight_mul {M : Type} [Fintype M] (a : WeightedTenso
       Real.exp ((halfSupportIntegral (Sum.elim (fun v : S => a.y v) fun p : Σ m, (Y m).V => (Y p.1).y p.2) - halfSupportIntegral fun v : S => a.y v) *
         Real.log (Fintype.card M) / G) := by
   refine le_trans ?_ (ex_copy_label_le F (a.addWeightAt v₀ fun x => (Y (c v₀ x)).eval3 F) S c hc h₀ _ hG)
-  refine le_trans (ex_le_of_value_le F hG fun h => ?_) ((StackedPowers.copy_addWeight_comm_step v₀ (c v₀) _ _).commutant_bound_of_pow_sub.ex_le F hG)
+  refine le_trans (ex_le_of_value_le F hG fun h => ?_) ((StackedPowers.copy_addWeight_comm_step v₀ (c v₀) _ _).reaches.ex_le F hG)
   have h0 : a.T ≠ 0 := fun h0 => h (funext fun _ => mul_eq_zero_of_left (congrFun h0 _) _)
   have h1 := StackedPowers.ForwardStep.ne_zero_of_ne_zero (StackedPowers.step_to_copyExtension a v₀ (c v₀) fun p : Σ m, (Y m).V => (Y p.1).y p.2) h0
   exact ⟨h1, StackedPowers.substitute_value_le_gadgetCopy F v₀ (c v₀) h0 hY⟩
@@ -179,12 +179,12 @@ theorem ex_log_convex (a : WeightedTensor) (y y' : a.V → EuclideanPlane) (w w'
   simp only [smul_eq_mul]
   ring
 
-theorem value_scale (hF : F.PositivelyHomogeneous) (a : WeightedTensor) {t : ℝ} (ht : 0 ≤ t) : (a.scale_transfer_props t).eval3 F = t * a.eval3 F :=
+theorem value_scale (hF : F.PositivelyHomogeneous) (a : WeightedTensor) {t : ℝ} (ht : 0 ≤ t) : (a.scaleGeometryAndWeights t).eval3 F = t * a.eval3 F :=
   (congrArg (· + t * a.w0) (weighted_val_nonneg_smul F hF a.y a.wt ht)).trans (mul_add ..).symm
-theorem ex_scale (hF : F.PositivelyHomogeneous) (a : WeightedTensor) {t : ℝ} (ht : 0 < t) : (a.scale_transfer_props t).ex F (t * G) = a.ex F G := by
+theorem ex_scale (hF : F.PositivelyHomogeneous) (a : WeightedTensor) {t : ℝ} (ht : 0 < t) : (a.scaleGeometryAndWeights t).ex F (t * G) = a.ex F G := by
   by_cases h0 : a.T = 0
-  · rw [ex_eq_zero_of_eq_zero F G h0, ex_eq_zero_of_eq_zero F _ (a := a.scale_transfer_props t) h0]
-  · rw [ex_eq_exp_of_ne_zero F G h0, ex_eq_exp_of_ne_zero F _ (a := a.scale_transfer_props t) h0, value_scale F hF a ht.le, mul_div_mul_left _ _ ht.ne']
+  · rw [ex_eq_zero_of_eq_zero F G h0, ex_eq_zero_of_eq_zero F _ (a := a.scaleGeometryAndWeights t) h0]
+  · rw [ex_eq_exp_of_ne_zero F G h0, ex_eq_exp_of_ne_zero F _ (a := a.scaleGeometryAndWeights t) h0, value_scale F hF a ht.le, mul_div_mul_left _ _ ht.ne']
 
 theorem value_shift (a : WeightedTensor) (h : a.T ≠ 0) (c : EuclideanPlane) : (a.shift c).eval3 F = a.eval3 F :=
   have _ := h
@@ -196,7 +196,7 @@ theorem value_reflected {F F' : Flat} (h : IsVerticalReflection F F') (a : Weigh
   simp only [eval3, WeightedValuationBounds.weightedValue, ofFlat_val, h1]
 end WeightedTensor
 
-theorem exists_homogeneous_reflection (F : Flat) (h : F.PositivelyHomogeneous) : ∃ F' : Flat, F'.PositivelyHomogeneous ∧ IsVerticalReflection F F' := exists_flat_restriction F h
+theorem exists_homogeneous_reflection (F : Flat) (h : F.PositivelyHomogeneous) : ∃ F' : Flat, F'.PositivelyHomogeneous ∧ IsVerticalReflection F F' := exists_flat_reflect_y F h
 theorem IsVerticalReflection.symm {F F' : Flat} (h : IsVerticalReflection F F') : IsVerticalReflection F' F := fun x => by
   have h2 (p : EuclideanPlane) : reflectY (reflectY p) = p := by
     ext i

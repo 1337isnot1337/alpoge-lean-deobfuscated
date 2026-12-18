@@ -51,7 +51,7 @@ import P.Vojta.W.WittInputsAndLatticeCore
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem witt_lift_and_elimination_steps : WittLiftAndEliminationSteps where
   additionLawsExistIff := growth_closure_properties_hold
   house := QuotientClosure.period_height_bounds
   jump_iterate_property := witt_polynomial_inputs_hold
@@ -90,12 +90,12 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
 
 theorem bounded_generator_log_sum_seven_jumps :
     IsWittGluingLogBound (jump2^[7] (importedBaseBound E.importedConstantZero importedBlockSize)) :=
-  place_sum_bound_iterate slope_one_ingredients (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).1
+  place_sum_bound_iterate witt_lift_and_elimination_steps (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).1
     (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).2
 
 theorem negative_local_log_sum_eight_jumps :
     NegativeLocalLogSumBound (jump2^[8] (importedBaseBound E.importedConstantZero importedBlockSize)) :=
-  local_log_sum_bound_of_prime_selection slope_one_ingredients (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).1
+  local_log_sum_bound_of_prime_selection witt_lift_and_elimination_steps (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).1
     (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).2
 
 theorem ideal_local_log_sum_estimate :

@@ -115,9 +115,9 @@ theorem restrictedStabilizer : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityD
     calc E.P ^ e * E.Υ ^ 2 * E.Υ = E.P ^ e * E.Υ ^ 3 := by ring
       _ ≤ E.P ^ e * E.Υ ^ 4 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hUpsilonPos (by norm_num))
   have hw1 := (hW E (hE.mono (by omega)) r (E.P ^ e * E.Υ ^ 4) (E.P ^ e * E.Υ ^ 2) V X hVXNondeg hScaledUpsilonCubeLeFourth).1
-  have hAddFailureBound : prob (fun o => E.w.galoisIntegerLift 1 (E.addLiftedResidues V X) o ≠ 1 * E.w.galoisIntegerLift 1 V o + lift2 (E.w.right_independent_of_basis_change 1) (X o)) ≤
+  have hAddFailureBound : prob (fun o => E.w.galoisIntegerLift 1 (E.addLiftedResidues V X) o ≠ 1 * E.w.galoisIntegerLift 1 V o + lift2 (E.w.galoisConjugateBasis 1) (X o)) ≤
       E.sc.τ / 8 := by
-    have e0 : (fun o => E.w.galoisIntegerLift 1 (E.addLiftedResidues V X) o ≠ 1 * E.w.galoisIntegerLift 1 V o + lift2 (E.w.right_independent_of_basis_change 1) (X o)) =
+    have e0 : (fun o => E.w.galoisIntegerLift 1 (E.addLiftedResidues V X) o ≠ 1 * E.w.galoisIntegerLift 1 V o + lift2 (E.w.galoisConjugateBasis 1) (X o)) =
         fun o => E.w.galoisIntegerLift 1 (E.addLiftedResidues V X) o ≠ E.w.galoisIntegerLift 1 V o + E.w.galoisIntegerLift 1 X o := by
       funext o
       rw [one_mul]
@@ -131,7 +131,7 @@ theorem restrictedStabilizer : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityD
     have hOneLeT : 1 ≤ E.sc.T := le_trans hOneLeZ hZT
     nlinarith
   have hSOneEstimate := ZetaTheory.RealizationSystem.dist_shift_box_add_partition_le E.ℛ (by omega) (hProfileOfSize hs₁) hs₁.2.2.2.2 hs₁.2.2.2.2 hVXNondeg hSumNondeg hH 1
-    (Or.inl rfl) (fun x => lift2 (E.w.right_independent_of_basis_change 1) x) hAddFailureBound
+    (Or.inl rfl) (fun x => lift2 (E.w.galoisConjugateBasis 1) x) hAddFailureBound
   have e₁ : (E.ℛ.evalOrZero s₁ _ (E.addLiftedResidues V X) ⊞₂ E.ℛ.evalOrZero s₀ _ X ⊞₂ E.combinedOutput b (fun _ => E.P ^ e) T) ⊞₂ partitionValue E.w.W X =
       E.combinedOutput b (fun _ => E.P ^ e) T ⊞₂ (E.ℛ.evalOrZero s₀ _ X ⊞₂ (E.ℛ.evalOrZero s₁ _ (E.addLiftedResidues V X) ⊞₂ partitionValue E.w.W X)) := by
     rw [box_comm (E.ℛ.evalOrZero s₁ _ (E.addLiftedResidues V X) ⊞₂ E.ℛ.evalOrZero s₀ _ X), hBoxBound.box_add_assoc hBUpperTail (hBoxBound.compatible_box hSOneUpperTail hSZeroGradingBound),

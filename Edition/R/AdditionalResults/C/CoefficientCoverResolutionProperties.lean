@@ -68,7 +68,7 @@ private theorem transform_support_subset_pullback {k : Type u} [Field k]
     {E : List X.IdealSheafData} (s : MarkedBlowupSequenceData p I m E) (H : X.IdealSheafData) (i : ℕ)
     (x : ↥(s.obj i))
     (hx : x ∈ ((CoordinateCoverResolution.transformAt s H i).support : Set ↥(s.obj i))) :
-    x ∈ ((s.toBlowupSequenceData.approximable_of_good_approx i H).support : Set ↥(s.obj i)) := by
+    x ∈ ((s.toBlowupSequenceData.strictTransformAt i H).support : Set ↥(s.obj i)) := by
   have he := transform_at_eq_strict_transform s H i
   rw [← he]
   exact hx

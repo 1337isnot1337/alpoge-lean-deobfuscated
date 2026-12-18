@@ -26,7 +26,7 @@ theorem root_set_finite_card_le (h : 𝓓.Finite) : (exists_finite_fiber_values 
     (Multiset.toFinset_card_le _).trans ((card_roots' f).trans (l f (h.mem_toFinset.1 m)))⟩
 structure One (r : K → K → Prop) : Prop where
   sub : ∀ x y, r x y ↔ r (x - y) 0
-  importedHeightGapProof : ∀ 𝓓 : Set K[X], 𝓓.Finite → ∀ c ∉ exists_finite_fiber_values 𝓓, ∃ Y : Set K, (∀ c' ∈ Y, ∀ f ∈ 𝓓, r (f.eval c) 0 ↔ r (f.eval c') 0) ∧ ¬ Y.Countable ∧
+  uncountableFiber : ∀ 𝓓 : Set K[X], 𝓓.Finite → ∀ c ∉ exists_finite_fiber_values 𝓓, ∃ Y : Set K, (∀ c' ∈ Y, ∀ f ∈ 𝓓, r (f.eval c) 0 ↔ r (f.eval c') 0) ∧ ¬ Y.Countable ∧
     ∃ c' ∈ Y, (∃ m ≤ (exists_finite_fiber_values 𝓓).ncard, c' = m) ∨ ∃ f ∈ 𝓓, ∃ g ∈ 𝓓, c' ∈ exists_finite_fiber_values {derivative (f * g), f * g - 1}
 theorem complex_eq_satisfies_one : One fun x y : ℂ => x = y := ⟨fun _ _ => sub_eq_zero.symm, fun 𝓓 h c n => by
   have f := (root_set_finite_card_le h).1

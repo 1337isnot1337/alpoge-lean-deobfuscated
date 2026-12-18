@@ -222,7 +222,7 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisDat
   (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι))
 
 theorem flow_apply_copy_inl (a j : 𝓑.Index2) (u : K) :
-    coordinateDerivation P a (P.x (.inl j) u) = (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j * P.x (.inl j) (𝓑.D u) := by
+    coordinateDerivation P a (P.x (.inl j) u) = (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j * P.x (.inl j) (𝓑.D u) := by
   rw [coordinateDerivation, ← Derivation.coeFn_coe, Derivation.coe_sum_linearMap, LinearMap.sum_apply]
   simp [P.pdOnVars, smul_eq_mul]
 
@@ -240,10 +240,10 @@ theorem deriv_series_copy_inl (j : 𝓑.Index2) (u : K) :
   ring
 
 omit [Algebra P.L E] in
-theorem sum_series_basis_mul_deriv_t (hDetNeZero31 : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det ≠ 0) (b : 𝓑.Index2) :
+theorem sum_series_basis_mul_deriv_t (hDetNeZero31 : (Matrix.of fun j b => coordinateValue P (.inl j) b).det ≠ 0) (b : 𝓑.Index2) :
     ∑ j, S (P.x (.inl j) (𝓑.s b)) * PowerSeries.derivative (R := E) (S (P.x (.inl j) 𝓑.t)) =
       PowerSeries.C (y b) := by
-  set V : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b
+  set V : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun j b => coordinateValue P (.inl j) b
   have hinv : V⁻¹ * V = 1 := Matrix.nonsing_inv_mul V (Ne.isUnit hDetNeZero31)
   have h1 : ∀ j, PowerSeries.derivative (R := E) (S (P.x (.inl j) 𝓑.t)) = ∑ a, PowerSeries.C (y a) * S (V⁻¹ a j) := by
     intro j
@@ -258,7 +258,7 @@ theorem sum_series_basis_mul_deriv_t (hDetNeZero31 : (Matrix.of fun j b => mul_v
     rw [Matrix.mul_apply, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_mul]
-    simp only [V, mul_vec_eq_of_cm_fixed_torsion, Matrix.of_apply]
+    simp only [V, coordinateValue, Matrix.of_apply]
     ring
   simp_rw [h2, hinv, Matrix.one_apply, apply_ite S, map_one, map_zero, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
@@ -435,7 +435,7 @@ theorem hankel_rigidity_reduction : HankelRigidityReduction := by
     convert h using 2
     ext i j
     simp [RingHom.mapMatrix_apply, hSc, ev]
-  have hDetNeZero31 : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det ≠ 0 :=
+  have hDetNeZero31 : (Matrix.of fun j b => coordinateValue P (.inl j) b).det ≠ 0 :=
     restrictions k K 𝓑.D (𝓑.Index2 ⊕ ι) 𝓑.Index2 P ⟨Sum.inl, Sum.inl_injective⟩ 𝓑.s (hStep k K 𝓑).1
   have hτ := transcendental_map_power_series_x (AlgebraicClosure P.L) ιM hinj
   obtain ⟨O, hOMem2, hσ⟩ := exists_valuation_subring_at_infinity hτ

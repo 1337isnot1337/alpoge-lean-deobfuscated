@@ -374,7 +374,7 @@ abbrev GridBoundary (σ ν φ : Type) : Type := Option (σ ⊕ ν) ⊕ Option φ
 section
 variable {σ ν ζ φ : Type} [Fintype φ] [DecidableEq φ] (k a : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ)
   (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν)
-def degree_le_of_bounded_shear (σ ν : Type) (T : Finset φ) : MvPolynomial (GridBoundary σ ν φ) ℤ :=
+def gridBoundaryMonomial (σ ν : Type) (T : Finset φ) : MvPolynomial (GridBoundary σ ν φ) ℤ :=
   X (.inl none) * (∏ f : Option φ, X (.inr (.inl f))) * ∏ f ∈ T, X (.inr (.inr (f, 0)))
 end
 

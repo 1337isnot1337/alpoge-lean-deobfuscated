@@ -1,7 +1,15 @@
 /- Reading edition
-Defines chart representations and local estimates for logarithmic forms and assembles
-conditional reductions to specialization height bounds, radical inequalities and
-hypersurface non-density.
+Defines chart representations, local place bounds and the statement packages that
+would reduce specialization height bounds, radical inequalities and hypersurface
+non-density to those inputs. Nothing is proved here beyond applying the assumed
+implications. The namespace name `importedCharts` imports no charts, and
+`ImportedModel` is defined in this module. Its fields
+`aeval_sum_eq_zero_iff_coeffs_eq_zero`, `jet_block_map_eq_top`,
+`algebra_map_mem_gen_of_primitive_element`, `empty` and `hXOneOrVar` state,
+respectively, that e 0 = 0, that e is surjective, that ι c lies in a chart, that
+every P.g j = 1, and that P.x b = ι (γ b) * z (e b). The field `hPair6` is the
+number of charts, and `pairing_radical_bound` is a natural number count. The binder
+name `sum` in the height consequence theorem is the local estimates hypothesis.
 -/
 
 module
@@ -108,7 +116,7 @@ structure ImportedModel {K : Type} [Field K] (P : Pair) (F : MvPolynomial (Fin (
   algebra_map_mem_gen_of_primitive_element : ∀ b c, ι c ∈ P.chart2 b
   empty : ∀ j, P.g j = 1
   generic2 : ∀ (d : ℕ) (p : MvPolynomial (Fin (P.n + 2)) K), p.IsHomogeneous d → (eval₂ ι z p = 0 ↔ F ∣ p)
-  dual : ∀ i j : Fin P.n, P.shiftDerivation j (z i.succ.castSucc) = if i = j then 1 else 0
+  dual : ∀ i j : Fin P.n, P.basisOfQDerivations j (z i.succ.castSucc) = if i = j then 1 else 0
 
 def HypersurfaceModelExistence : Prop := ∀ (K : Type) [Field K] [NumberField K] (n N : ℕ) (F : MvPolynomial (Fin (n + 2)) K),
   2 ≤ N → F.IsHomogeneous N → Prime F → pderiv (Fin.last _) F ≠ 0 →
@@ -122,8 +130,8 @@ def HypersurfaceResidueLogForms : Prop := ∀ (K : Type) [Field K] [NumberField 
 def NonDensityFromHypersurfaceModel : Prop := ExtensionOfHomogeneousPoints → SmoothHomogeneousPolynomialPrime → HypersurfaceModelExistence → HypersurfaceResidueLogForms → ConductorConsequence
 
 theorem height_consequences_of_chart_bounds (cover : LogFormChartCover) (bounds2 : LocalBoundsFromChartCover) (sum : HeightBoundFromLocalEstimates) (count : TruncatedCountProperties)
-    (forms2 : SpecializationFromChartEstimates) (hCount7 : HeightConsequencesFromSpecialization) : HeightToPairBoundStep ∧ AdditiveErrorToSharpBound :=
-  hCount7 count (forms2 cover bounds2 sum count)
+    (forms2 : SpecializationFromChartEstimates) (hConsequences : HeightConsequencesFromSpecialization) : HeightToPairBoundStep ∧ AdditiveErrorToSharpBound :=
+  hConsequences count (forms2 cover bounds2 sum count)
 
 theorem radical_reduction_of_pair (pair : RadicalInequalityPair) (glue : RadicalReductionFromPair) : CombinedConsequences := glue pair
 

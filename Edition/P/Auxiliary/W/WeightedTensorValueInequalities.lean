@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes weighted value inequalities for tensor products, nonzero rational scaling,
-compatible polynomial degenerations, and regrouping vertices with weights summed over
-fibers.
+For ofFlat F y on nonzero tensors, proves weightedValue superadditivity on tensor2,
+monotonicity under nonzero rational scaling and weight-compatible rational polynomial
+degenerations by clearing denominators, and both push bounds for vertex regrouping.
 -/
 
 module
@@ -26,7 +26,7 @@ theorem add_weighted_value_le_tensor {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v
   have h3 := (ofFlat F y).val_add_weight_le_tensor_pow (tensor_ne_zero hS hT) (fun v a => ws v a.1 + wt v a.2) (tensor_ne_zero hσ hτ)
     (fun v a => HasMultiplicity a.1 (σ v) ∧ HasMultiplicity a.2 (τ v)) (fun _ a i => (a.1 i, a.2 i))
     (fun z hz => by
-      simp only [tensor2, multiplicity_slice_apply, scale2]
+      simp only [tensor2, multiplicity_slice_apply, tensorPow]
       rw [ite_eq_left fun v => (hz v).1, ite_eq_left fun v => (hz v).2, prod_mul_distrib])
     (fun z hz v => ⟨(of_multiplicity_slice_ne_zero (left_ne_zero_of_mul hz)).1 v, (of_multiplicity_slice_ne_zero
         (right_ne_zero_of_mul hz)).1 v⟩)
@@ -39,9 +39,9 @@ theorem add_weighted_value_le_tensor {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v
 
 omit [DecidableEq V] [∀ v, Fintype (X v)] in
 theorem multiplicity_slice_smul (c : ℚ) (T : (∀ v, X v) → ℚ) (n : ℕ) (τ : ∀ v, X v → ℕ) :
-    coordinateSubmodule (fun _ a => a) (c • T) n τ = c ^ n • coordinateSubmodule (fun _ a => a) T n τ := by
+    frequencySlice (fun _ a => a) (c • T) n τ = c ^ n • frequencySlice (fun _ a => a) T n τ := by
   funext z
-  simp only [multiplicity_slice_apply, scale2, Pi.smul_apply, smul_eq_mul, prod_mul_distrib, prod_const, card_fin, mul_ite, mul_zero]
+  simp only [multiplicity_slice_apply, tensorPow, Pi.smul_apply, smul_eq_mul, prod_mul_distrib, prod_const, card_fin, mul_ite, mul_zero]
 
 theorem weighted_value_le_smul {c : ℚ} (hc : c ≠ 0) {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) (y : V → P) (wt : ∀ v, X v → ℝ) :
     (ofFlat F y).weightedValue T wt ≤ (ofFlat F y).weightedValue (c • T) wt := by
@@ -93,7 +93,7 @@ theorem weighted_value_le_push (h0 : T ≠ 0) (y : V' → P) (wt : ∀ v, X v �
   refine (ofFlat F y).val_add_weight_le_tensor_pow (push_ne_zero h0 h) _ (push_ne_zero hτ h)
     (fun v' a => ∀ v, h v = v' → HasMultiplicity (a v) (τ v)) (fun _ a i v => a v i) (fun z hz => ?_) (fun z hz => ?_)
     fun z hz => ?_
-  · simp only [push, multiplicity_slice_apply, scale2]
+  · simp only [push, multiplicity_slice_apply, tensorPow]
     rw [ite_eq_left fun v => hz (h v) v rfl]
   · rintro _ v rfl
     exact (of_multiplicity_slice_ne_zero hz).1 v
@@ -105,14 +105,14 @@ theorem weighted_value_push_le (h0 : T ≠ 0) (y : V' → P) (wt : ∀ v, X v �
     (ofFlat F y).weightedValue (push h T) (fun v' a => ∑ v with h v = v', wt v (a v)) ≤ (ofFlat F (y ∘ h)).weightedValue T wt := by
   refine (ofFlat F y).weighted_val_le_of_slice_bounds (push_ne_zero h0 h) _ fun n τ hτ => ?_
   set c : V → ℝ := fun v => ∑ a : ∀ v, X v, wt v (a v) * τ (h v) a with hc
-  have hres : RatRestricts (coordinateSubmodule (fun _ a => a) (push h T) n τ) (push h (cut2 T wt n c)) := by
+  have hres : RatRestricts (frequencySlice (fun _ a => a) (push h T) n τ) (push h (cut2 T wt n c)) := by
     refine rat_restricts_of_masked_comap (fun v' a => HasMultiplicity a (τ v')) (fun _ a v i => a i v) (fun z hz => ?_)
       fun z hz => (of_multiplicity_slice_ne_zero hz).1
-    simp only [push, multiplicity_slice_apply, cut2, scale2]
+    simp only [push, multiplicity_slice_apply, cut2, tensorPow]
     rw [ite_eq_left hz, ite_eq_left fun v => (hz (h v)).sum_weights_eq fun a => wt v (a v)]
   have hResultNeZero : cut2 T wt n c ≠ 0 := fun h1 => hres.ne_zero_of_ne_zero hτ (by rw [h1]; rfl)
   have h1 := (ofFlat F (y ∘ h)).weight_slice_val_add_sum_le h0 wt hResultNeZero
-  have h2 := F.upper_companion hres y
+  have h2 := F.val_le_of_ratRestricts hres y
   have h3 : frequencyWeight (fun v' (a : ∀ v, X v) => ∑ v with h v = v', wt v (a v)) τ = ∑ v, c v := by
     rw [frequencyWeight, ← sum_fiberwise univ h c]
     refine sum_congr rfl fun v' _ => ?_

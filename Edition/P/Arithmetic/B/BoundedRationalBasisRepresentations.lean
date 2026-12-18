@@ -17,7 +17,7 @@ open scoped Polynomial.Bivariate
 
 def HasBoundedRationalExpression2 (F : Type) [Field F] [NumberField F] {K : Type} [Field K] [Algebra F K] (J : ℝ) (x y : K)
     (n : ℕ) (w : K) : Prop :=
-  ∃ P Q : F[X][Y], (scaledHeightSize F J).importedPlaneHeightTheorem.size P ≤ n ∧ (scaledHeightSize F J).importedPlaneHeightTheorem.size Q ≤ n ∧
+  ∃ P Q : F[X][Y], (scaledHeightSize F J).bivariatePolySize.size P ≤ n ∧ (scaledHeightSize F J).bivariatePolySize.size Q ≤ n ∧
     aevalAeval x y Q ≠ 0 ∧ w * aevalAeval x y Q = aevalAeval x y P
 
 structure Datum3.BoundedSectionRepresentation {g d c : ℕ} (X : Datum3 g d) (J : ℝ) (e : Fin (gridDimension g d) → X.K)

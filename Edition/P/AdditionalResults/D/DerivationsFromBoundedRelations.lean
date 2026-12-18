@@ -17,7 +17,7 @@ set_option maxSynthPendingDepth 3
 namespace EffectiveModularRelations
 
 open MvPolynomial Finset
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 noncomputable section
 
@@ -25,16 +25,16 @@ namespace R
 
 variable {k F ι : Type} [Field k] [Field F] [Algebra k F]
 
-theorem x_transcendence_basis_of_generators [Fintype ι] (x : ι → F) : ∃ I : Finset ι, I.card = total_degree_aeval_le_sq k x ∧ AlgebraicIndependent k (fun i : I => x i) ∧
-    ∀ i, IsAlgebraic (IntermediateField.adjoin k (Set.range fun i : I => x i)) (x i) := TorusUnlikelyIntersections.hErrorNonneg2.dyadicDependence_holds.2.2.2 k F ι x
+theorem x_transcendence_basis_of_generators [Fintype ι] (x : ι → F) : ∃ I : Finset ι, I.card = rangeTrDeg k x ∧ AlgebraicIndependent k (fun i : I => x i) ∧
+    ∀ i, IsAlgebraic (IntermediateField.adjoin k (Set.range fun i : I => x i)) (x i) := TorusUnlikelyIntersections.TranscendenceDegreeComparison.dyadicDependence_holds.2.2.2 k F ι x
 
-theorem algebraicIndependent_of_card_le_trdeg2 [Fintype ι] {x : ι → F} (h : Fintype.card ι ≤ total_degree_aeval_le_sq k x) : AlgebraicIndependent k x := by
+theorem algebraicIndependent_of_card_le_trdeg2 [Fintype ι] {x : ι → F} (h : Fintype.card ι ≤ rangeTrDeg k x) : AlgebraicIndependent k x := by
   obtain ⟨I, a, b, -⟩ := x_transcendence_basis_of_generators (k := k) x
   obtain rfl := eq_univ_of_card I (le_antisymm (card_le_univ I) (a ▸ h))
   exact b.comp (fun i => ⟨i, mem_univ i⟩) fun _ _ e => congrArg Subtype.val e
 
 theorem trdeg_le_of_mem_closure {κ : Type} [Fintype κ] {x : ι → F} {g : κ → F} (h : ∀ i, x i ∈ ModularZilberPink.ValuationLowerBound2.relAlgClosure2 k (Set.range g)) :
-    total_degree_aeval_le_sq k x ≤ total_degree_aeval_le_sq k g := by
+    rangeTrDeg k x ≤ rangeTrDeg k g := by
   obtain ⟨I, a, -, b⟩ := x_transcendence_basis_of_generators (k := k) g
   exact (ModularZilberPink.ValuationLowerBound2.trdeg_le_card_of_mem_closure x (fun i : I => g i) fun i => ModularZilberPink.ValuationLowerBound2.relAlgClosure_mono_of_subset
     (Set.range_subset_iff.2 fun j => ModularZilberPink.ValuationLowerBound2.mem_relAlgClosure_iff2.2 (b j)) (h i)).trans_eq ((Fintype.card_coe I).trans a)
@@ -206,7 +206,7 @@ theorem derivation_from_bounded_relations : DerivationFromBoundedRelations := by
   classical
   intro K F ι _ _ _ _ _ δ η l h1 h2
   obtain ⟨I, a, b, -⟩ := x_transcendence_basis_of_generators (k := K) η
-  obtain ⟨D, hD⟩ := TorusUnlikelyIntersections.hFirstProduct2.basisExtension_holds K F I _ b fun i => l i
+  obtain ⟨D, hD⟩ := TorusUnlikelyIntersections.DerivationPrescription.basisExtension_holds K F I _ b fun i => l i
   refine ⟨D, fun j => by_contra fun ne => ?_⟩
   have hj : j ∉ I := fun h => ne (hD ⟨j, h⟩)
   have key : ∀ d ≤ δ, ¬ UniformPowerComparison K d η (insert j I) := fun d => by

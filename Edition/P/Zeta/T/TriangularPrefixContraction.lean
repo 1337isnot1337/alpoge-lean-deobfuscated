@@ -1,6 +1,20 @@
 /- Reading edition
-Proves injectivity of partial triangular transformations, splits cone sums at a rank
-cutoff, and bounds the error from contracting one additional transformed rank.
+Defines degree_blockSum_ge u φ k t, which replaces each coordinate x with x.1 < k by
+(u x) * e x + φ x t e and leaves the other coordinates unchanged. Warning: despite its name,
+degree_blockSum_ge involves no degree, no block sum, and no ≥; it is a prefix triangular
+transform. Proves triangular_transform_injective: if φ x t depends only on coordinates strictly
+below x, then degree_blockSum_ge u φ k t is injective. Proves cone_sum_split_at_rank: for
+IsDecreasingProfile A and Uniform2 G, coneSum2 S n A G splits as the ⊞₂-sum of the cone sums over
+x.1 < l and l ≤ x.1. Proves dist_contract_prefix_step_le: given IsDecreasingProfile A,
+A x 0 μ ≤ ϱ on admissibleWindow p, (B l).Is (G l), dist (partitionValue W (G l))
+(partitionValue W (G' l)) ≤ η₁ l, determinedBy T (G' l), determinedBy of the prefix of E by
+G' l, Uniform2 of the suffix pair of E and G' l, φ depending only on strictly lower coordinates,
+a point y₀ with (B l).On2 y₀ within η₂ l of the transformed prefix cone sum, and a point z₀ with
+(B l).IsAdapted W z₀ within η₂ l of the suffix cone sum, the distance from addScaledSignedDigits
+W (B l) ϱ applied to the cone sum transformed below l + 1 to the cone sum transformed below l is
+at most 2 * ϱ * η₁ l + 4 * η₂ l. Warning: affine_height_le_projection_add_const states no affine
+height bound; it names two unrelated facts, agreement of e and e' on lower coordinates and
+determinedBy of the prefix of E by G' l.
 -/
 
 module
@@ -84,7 +98,7 @@ theorem cone_sum_split_at_rank (S : Scheme2 D) {n r : ℕ} {ν : Type} [Fintype 
 
 theorem dist_contract_prefix_step_le (S : Scheme2 D) {n r : ℕ} {ν Θ : Type} [Fintype ν] [DecidableEq ν] [Fintype Θ]
     {A : Fin (r + 1) × ν → ℕ → ℝ → ℝ≥0} (hA : ∀ x, ZeroEstimates.IsDecreasingProfile n (A x)) {ϱ : ℝ≥0}
-    (hGammaLe10 : ∀ x, ∀ μ ∈ admissibleWindow p, A x 0 μ ≤ ϱ) (B : Fin (r + 1) → SignedDigitExpansion) {Γ Γ' : Fin (r + 1) → Type}
+    (hAZeroLeRhoOnWindow : ∀ x, ∀ μ ∈ admissibleWindow p, A x 0 μ ≤ ϱ) (B : Fin (r + 1) → SignedDigitExpansion) {Γ Γ' : Fin (r + 1) → Type}
     [∀ l, Fintype (Γ l)] [∀ l, Fintype (Γ' l)] (G : ∀ l, SampleDomain → Γ l) (hG : ∀ l, (B l).Is (G l))
     (G' : ∀ l, SampleDomain → Γ' l) (η₁ η₂ : Fin (r + 1) → ℝ) (h₁ : ∀ l, dist (partitionValue W (G l)) (partitionValue W (G' l)) ≤ η₁ l)
     {T : SampleDomain → Θ} {E : SampleDomain → Fin (r + 1) × ν → ZMod (p ^ n)} (hT : ∀ l, determinedBy T (G' l))
@@ -105,12 +119,12 @@ theorem dist_contract_prefix_step_le (S : Scheme2 D) {n r : ℕ} {ν Θ : Type} 
         if (x.1 : ℕ) < (l : ℕ) then (u x : ZMod (p ^ n)) * E ω x + φ x (T ω) (E ω) else E ω x) ≤
       2 * ϱ * η₁ l + 4 * η₂ l := by
   classical
-  obtain ⟨hZeroNondegenerate, -, hI0⟩ := nondegenerate_pair_iff.1 (hU 0)
+  obtain ⟨hUniformSuffixAtZero, -, hI0⟩ := nondegenerate_pair_iff.1 (hU 0)
   let e0 : ({x : Fin (r + 1) × ν // (0 : Fin (r + 1)) ≤ x.1} → ZMod (p ^ n)) ≃
       (Fin (r + 1) × ν → ZMod (p ^ n)) :=
     { toFun := fun g x => g ⟨x, Fin.zero_le _⟩, invFun := fun f x => f x,
       left_inv := fun _ => rfl, right_inv := fun _ => rfl }
-  have hE : Uniform2 E := hZeroNondegenerate.comp (uniform_fibers_equiv e0)
+  have hE : Uniform2 E := hUniformSuffixAtZero.comp (uniform_fibers_equiv e0)
   have hI : Indep E (G' 0) :=
     hI0.mono (fun ω ω' h => funext fun x => congrFun h ⟨x, Fin.zero_le _⟩) (fun _ _ h => h)
   have hV : ∀ k : ℕ, Uniform2 fun ω => degree_blockSum_ge u φ k (T ω) (E ω) := by
@@ -125,7 +139,7 @@ theorem dist_contract_prefix_step_le (S : Scheme2 D) {n r : ℕ} {ν Θ : Type} 
     have h : ∃ ω', G' 0 ω' = G' 0 ω := ⟨ω, rfl⟩
     dsimp only [actionEquiv]
     rw [dif_pos h, Equiv.ofBijective_apply, hT 0 _ _ h.choose_spec]
-  have hPrefixNondegenerate : Uniform2 fun ω (x : {x : Fin (r + 1) × ν // x.1 < l}) =>
+  have hPrefixUniform : Uniform2 fun ω (x : {x : Fin (r + 1) × ν // x.1 < l}) =>
       (u x : ZMod (p ^ n)) * E ω x + φ x (T ω) (E ω) := by
     let res : (Fin (r + 1) × ν → ZMod (p ^ n)) →+ ({x : Fin (r + 1) × ν // x.1 < l} → ZMod (p ^ n)) :=
       { toFun := fun g x => g x, map_zero' := rfl, map_add' := fun _ _ => rfl }
@@ -137,7 +151,7 @@ theorem dist_contract_prefix_step_le (S : Scheme2 D) {n r : ℕ} {ν Θ : Type} 
     simp [res, degree_blockSum_ge, Fin.lt_def.1 x.2]
   have hfix : Invariant2 (G' l) (ZeroEstimates.Cone.coneSum2 S n (fun x : {x : Fin (r + 1) × ν // x.1 < l} => A x)
       fun ω x => (u x : ZMod (p ^ n)) * E ω x + φ x (T ω) (E ω)) := by
-    refine Invariant2.mono (ZeroEstimates.Cone.cone_sum_fixed_by_stabilizer S (fun x => hA x) hPrefixNondegenerate) ?_
+    refine Invariant2.mono (ZeroEstimates.Cone.cone_sum_fixed_by_stabilizer S (fun x => hA x) hPrefixUniform) ?_
     intro ω ω' h
     have hT' := hT l ω ω' h
     have hL := affine_height_le_projection_add_const l ω ω' h
@@ -158,11 +172,11 @@ theorem dist_contract_prefix_step_le (S : Scheme2 D) {n r : ℕ} {ν Θ : Type} 
   let u' : {x : Fin (r + 1) × ν // l ≤ x.1} → (ZMod (p ^ n))ˣ := fun x => if x.1.1 = l then u x else 1
   let φ' : {x : Fin (r + 1) × ν // l ≤ x.1} → Γ' l → ZMod (p ^ n) := fun x γ =>
     if x.1.1 = l then f x γ else 0
-  have hSuccTransformNondegenerate : Uniform2 (fun ω (x : Fin (r + 1) × ν) =>
+  have hSuccTransformUniform : Uniform2 (fun ω (x : Fin (r + 1) × ν) =>
       if (x.1 : ℕ) < (l : ℕ) + 1 then (u x : ZMod (p ^ n)) * E ω x + φ x (T ω) (E ω) else E ω x) := hV _
-  have hTransformNondegenerate : Uniform2 (fun ω (x : Fin (r + 1) × ν) =>
+  have hTransformUniform : Uniform2 (fun ω (x : Fin (r + 1) × ν) =>
       if (x.1 : ℕ) < (l : ℕ) then (u x : ZMod (p ^ n)) * E ω x + φ x (T ω) (E ω) else E ω x) := hV _
-  rw [cone_sum_split_at_rank S hA hSuccTransformNondegenerate l, cone_sum_split_at_rank S hA hTransformNondegenerate l]
+  rw [cone_sum_split_at_rank S hA hSuccTransformUniform l, cone_sum_split_at_rank S hA hTransformUniform l]
   have hPrefixEq : (fun ω (x : {x : Fin (r + 1) × ν // x.1 < l}) =>
       if ((x : Fin (r + 1) × ν).1 : ℕ) < (l : ℕ) + 1 then (u x : ZMod (p ^ n)) * E ω x + φ x (T ω) (E ω)
         else E ω x) = fun ω (x : {x : Fin (r + 1) × ν // x.1 < l}) => (u x : ZMod (p ^ n)) * E ω x + φ x (T ω) (E ω) := by
@@ -198,7 +212,7 @@ theorem dist_contract_prefix_step_le (S : Scheme2 D) {n r : ℕ} {ν Θ : Type} 
     rw [if_neg (not_lt.2 (Fin.le_def.1 x.2))]
   rw [hPrefixEq, hPrefixEq2, hSuffixEq, hSuffixEq2]
   have key := dist_contract_twisted_cone_le S (σ := {x : Fin (r + 1) × ν // l ≤ x.1}) (A := fun x => A x)
-    (fun x => hA x) (fun x => hGammaLe10 x) (hG l) (h₁ l) (F := fun ω x => E ω x) (hU l) (η₃ := 0)
+    (fun x => hA x) (fun x => hAZeroLeRhoOnWindow x) (hG l) (h₁ l) (F := fun ω x => E ω x) (hU l) (η₃ := 0)
     ⟨_, hfix, by rw [dist_self]⟩ (hNearFixed3 l) (hNearAdapted2 l) u' φ'
   refine le_of_le_of_eq key ?_
   ring

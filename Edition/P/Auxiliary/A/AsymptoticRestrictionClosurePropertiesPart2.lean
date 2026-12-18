@@ -176,7 +176,7 @@ theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠
     rw [tensorPow_diagonalIndicator] at hB'
     have hH : 1 ≤ coeffAbsSum2 (scale2 l (scale2 m T)) := by
       rw [coeffAbsSum_tensorPow, coeffAbsSum_tensorPow]; exact one_le_pow₀ (one_le_pow₀ hOneLeSize)
-    refine ((hB'.transfer_tensor_factor hH le_rfl).right ((tensorPow_mul T l m).2.intRestricts_trans
+    refine ((hB'.transfer_tensor_factor hH le_rfl).right ((tensorPow_mul T l m).2.trans_height_restriction
       (HeightRestricts.power_le_power hT h0 (abs_coeff_le_coeffAbsSum T) (Nat.le.intro hn)))).mono le_rfl ?_ ?_
     · simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
       refine mul_le_mul (hJ₁.trans (Real.exp_le_exp.2 (by

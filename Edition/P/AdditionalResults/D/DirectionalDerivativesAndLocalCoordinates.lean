@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial E291425 IntermediateField
+open MvPolynomial ArithmeticBackground IntermediateField
 noncomputable section
 
 section
@@ -80,13 +80,13 @@ theorem exists_local_parameter (h : S.IsPrimeDivisor D) : ∃ π ∈ D, ∀ a �
     rw [← (S.generalPosition_iff hy.ge).1 hy, translateWitt, show adjoin k (Set.range y) = ⊤ from ht]
     exact topEquiv.trdeg_eq))
   have h0 : ∀ Q ∉ D, aeval y Q ≠ 0 := fun Q hQ e => hQ (h.2.1 (hy.le e))
-  have h1 : w.val w.exists_uniform_multiplier_of_lifts < 1 := w.ordGe_one_iff.1 w.val_uniformizer.le
-  obtain ⟨π, s₀, hs, e⟩ := (hf w.exists_uniform_multiplier_of_lifts).1 h1.le
+  have h1 : w.val w.uniformizer < 1 := w.ordGe_one_iff.1 w.val_uniformizer.le
+  obtain ⟨π, s₀, hs, e⟩ := (hf w.uniformizer).1 h1.le
   have e := (eq_div_iff (h0 _ hs)).1 e
   refine ⟨π, (hc.2.2 _).2 ((exists_common_evaluation_bases.place_ring_valuation_lt_one_iff w).2 ?_), fun a ha => ?_⟩
   · rw [← e, map_mul]
     exact (mul_le_of_le_one_right' (exists_common_evaluation_bases.aeval_mem hc.1 hc.2.1 s₀)).trans_lt h1
-  · obtain ⟨b, s, hs', e'⟩ := (hf (aeval y a / w.exists_uniform_multiplier_of_lifts)).1 (show w.val _ ≤ 1 by
+  · obtain ⟨b, s, hs', e'⟩ := (hf (aeval y a / w.uniformizer)).1 (show w.val _ ≤ 1 by
       rw [map_div₀, w.val_uniformizer]
       exact div_le_one_of_le₀ (w.ordGe_one_iff.2 ((exists_common_evaluation_bases.place_ring_valuation_lt_one_iff w).1 ((hc.2.2 a).1 ha))) zero_le')
     refine ⟨s * s₀, fun hm => (h.1.mem_or_mem hm).elim hs' hs, b, hy.le (show aeval y _ = 0 from ?_)⟩

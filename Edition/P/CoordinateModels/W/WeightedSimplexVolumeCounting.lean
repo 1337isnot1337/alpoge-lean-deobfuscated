@@ -138,10 +138,10 @@ private theorem finite_bounded_finsupp_and_ncard_le {σ : Type} [Fintype σ] (n 
   exact ⟨Set.Finite.of_injOn hm hi (Finset.finite_toSet _),
     (Set.ncard_le_ncard_of_injOn _ hm hi).trans (by rw [Set.ncard_coe_finset]; simp)⟩
 
-def periodPoints2 (w τ : B → ℝ) (c N : ℝ) : Set (B →₀ ℕ) := {a | (fun β => a β / w β) ∈ weightedSimplex τ c N}
+def weightedSimplexIndices (w τ : B → ℝ) (c N : ℝ) : Set (B →₀ ℕ) := {a | (fun β => a β / w β) ∈ weightedSimplex τ c N}
 
 theorem finite_weighted_region_indices {w : B → ℝ} (hw : ∀ β, 1 ≤ w β) (τ : B → ℝ) (c N : ℝ) :
-    (periodPoints2 w τ c N).Finite := by
+    (weightedSimplexIndices w τ c N).Finite := by
   obtain ⟨n, hn⟩ := Finite.exists_le fun β => ⌈N * w β⌉₊
   refine (finite_bounded_finsupp_and_ncard_le (σ := B) n).1.subset fun a ha β => ?_
   have h : (a β : ℝ) / w β ≤ N := (weightedSimplex_coord_bounds τ c N _ ha β).2
@@ -185,7 +185,7 @@ private theorem scaled_box_union_volume_eq_card {w : B → ℝ} (hw : ∀ β, 1 
   simp [weight_prod_mul_box_volume hw]
 
 theorem scaled_volume_le_ncard_points {w τ : B → ℝ} (hw : ∀ β, 1 ≤ w β) (hτ : ∀ β, 0 ≤ τ β) (c N : ℝ) :
-    (∏ β, w β) * volume.real (weightedSimplex τ c N) ≤ (periodPoints2 w τ c N).ncard := by
+    (∏ β, w β) * volume.real (weightedSimplex τ c N) ≤ (weightedSimplexIndices w τ c N).ncard := by
   have hf := finite_weighted_region_indices hw τ c N
   have hw0 : ∀ β, 0 < w β := fun β => by linarith [hw β]
   rw [Set.ncard_eq_toFinset_card _ hf, ← scaled_box_union_volume_eq_card hw]
@@ -204,7 +204,7 @@ theorem scaled_volume_le_ncard_points {w τ : B → ℝ} (hw : ∀ β, 1 ≤ w �
       Nat.lt_floor_add_one _⟩⟩
 
 theorem ncard_points_le_scaled_volume {w τ : B → ℝ} (hw : ∀ β, 1 ≤ w β) (hτ : ∀ β, 0 ≤ τ β ∧ τ β ≤ 1) (c N : ℝ) :
-    ((periodPoints2 w τ c N).ncard : ℝ) ≤
+    ((weightedSimplexIndices w τ c N).ncard : ℝ) ≤
       (∏ β, w β) * volume.real (weightedSimplex τ (c + Fintype.card B) (N + Fintype.card B)) := by
   have hf := finite_weighted_region_indices hw τ c N
   have hw0 : ∀ β, 0 < w β := fun β => by linarith [hw β]

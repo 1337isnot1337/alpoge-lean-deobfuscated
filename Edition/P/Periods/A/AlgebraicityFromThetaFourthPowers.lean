@@ -8,7 +8,7 @@ import P.Periods.T.ThetaHeightAtDivisionPoints
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Matrix
 
 theorem algebraic_of_fourth_power_relations {ι α : Type} [Finite ι] [Fintype α] {y : ι → ℂ}
     (h : ∀ i, ∃ (c : α → ℂ) (r : α → ι), (∀ a, IsAlgebraic ℚ (c a)) ∧ y i ^ 4 = ∑ a, c a * y (r a)) (i : ι) :
@@ -66,7 +66,7 @@ theorem algebraic_even_theta_of_level_two (h : CellAssignment Ω) {κ : ℂ} (hK
   refine algebraic_of_fourth_power_relations (α := LayeredIndex ν 2 ⊕ LayeredIndex ν 2) (y := fun r => thetaNullValue M Ω r / κ) (fun r => ?_) r
   choose n₁ r₁ h₁ using theta_division_eq_phase_mul_value h M₀ hM ((2 : ℤ) • up r)
   choose n₂ r₂ h₂ using theta_division_eq_phase_mul_value h M₀ hM ((-2 : ℤ) • up r)
-  rw [torsion_of_smooth_case, latticePoint_zsmul, smul_comm, ← torsionPoint_eq_inv_smul] at h₁ h₂
+  rw [scaledShiftPoint, latticePoint_zsmul, smul_comm, ← torsionPoint_eq_inv_smul] at h₁ h₂
   rw [Int.cast_neg, neg_smul] at h₂
   have e₁ := hc (((2 : ℤ) : ℝ) • point2 r)
   have e₂ := hc (-(((2 : ℤ) : ℝ) • point2 r))

@@ -33,18 +33,18 @@ def inverseFromSmall (g : ℕ) (t : R) (a : ℕ) : R := ((small g / a : ℕ) : R
 section Construction
 variable (hF : MonicPairRelationBounds) (hP : LaurentRootExistenceAndBounds) (g : ℕ) (S : Finset ℕ) (t : R) (x : ℕ × ℤ → R)
 
-def chain_of_normal : ℕ → R⸨X⸩
+def laurentRootChain : ℕ → R⸨X⸩
   | 0 => single (-(2 * g : ℕ) : ℤ) 1
-  | k + 1 => chosenLaurentRoot hF hP (2 * g + k) (2 * g + k + 1) (inverseFromSmall g t (2 * g + k)) (chain_of_normal k)
+  | k + 1 => chosenLaurentRoot hF hP (2 * g + k) (2 * g + k + 1) (inverseFromSmall g t (2 * g + k)) (laurentRootChain k)
       (truncatedMonicSeries (2 * g + k + 1) ((4 * g + 2) ^ 2) fun w => x (2 * g + k + 1, w))
 
 def perturbedLaurentRoot (h : ℕ) : R⸨X⸩ :=
-  chosenLaurentRoot hF hP (2 * g) (2 * g + 1) (inverseFromSmall g t (2 * g)) (chain_of_normal hF hP g t x 0)
+  chosenLaurentRoot hF hP (2 * g) (2 * g + 1) (inverseFromSmall g t (2 * g)) (laurentRootChain hF hP g t x 0)
     (truncatedMonicSeries (2 * g + 1) ((4 * g + 2) ^ 2) fun w => x (2 * g + 1, w) + x (h, (w : ℤ) + h - (2 * g + 1)))
 
 def base_proof (j : ℕ) : R⸨X⸩ :=
-  if j = 0 then 1 else if j ∈ S then 0 else if j < 2 * g then perturbedLaurentRoot hF hP g t x j - chain_of_normal hF hP g t x 1
-    else chain_of_normal hF hP g t x (j - 2 * g)
+  if j = 0 then 1 else if j ∈ S then 0 else if j < 2 * g then perturbedLaurentRoot hF hP g t x j - laurentRootChain hF hP g t x 1
+    else laurentRootChain hF hP g t x (j - 2 * g)
 
 end Construction
 
@@ -116,11 +116,11 @@ theorem mul_inverse_from_small {g a : ℕ} {t : R} (ht : small g * t = 1) (ha : 
   exact ht
 
 theorem chain_monic_pole (hF : MonicPairRelationBounds) (hP : LaurentRootExistenceAndBounds) {g : ℕ} {t : R} (x : ℕ × ℤ → R) (hg : 0 < g)
-    (ht : small g * t = 1) {k : ℕ} (hk : k ≤ 2 * g + 1) : IsMonicPole (2 * g + k) (chain_of_normal hF hP g t x k) := by
+    (ht : small g * t = 1) {k : ℕ} (hk : k ≤ 2 * g + 1) : IsMonicPole (2 * g + k) (laurentRootChain hF hP g t x k) := by
   induction k with
   | zero =>
     refine ⟨?_, fun n hn => ?_⟩
-    · simp [chain_of_normal, HahnSeries.coeff_single_same]
+    · simp [laurentRootChain, HahnSeries.coeff_single_same]
     · exact HahnSeries.coeff_single_of_ne (by push_cast at hn ⊢; omega)
   | succ k ih =>
     exact (chosen_laurent_root_spec hF hP (by omega) (by omega) (Nat.coprime_self_add_right.2 (Nat.coprime_one_right _))
@@ -128,8 +128,8 @@ theorem chain_monic_pole (hF : MonicPairRelationBounds) (hP : LaurentRootExisten
 
 theorem chain_successor_pair_relation (hF : MonicPairRelationBounds) (hP : LaurentRootExistenceAndBounds) {g : ℕ} {t : R} (x : ℕ × ℤ → R) (hg : 0 < g)
     (ht : small g * t = 1) {k : ℕ} (hk : k ≤ 2 * g) :
-    IsMonicPairRelation (2 * g + k) (2 * g + k + 1) (chain_of_normal hF hP g t x k) (chain_of_normal hF hP g t x (k + 1))
-      (chosenSemigroupPolynomial hF (2 * g + k) (2 * g + k + 1) (chain_of_normal hF hP g t x k)
+    IsMonicPairRelation (2 * g + k) (2 * g + k + 1) (laurentRootChain hF hP g t x k) (laurentRootChain hF hP g t x (k + 1))
+      (chosenSemigroupPolynomial hF (2 * g + k) (2 * g + k + 1) (laurentRootChain hF hP g t x k)
         (truncatedMonicSeries (2 * g + k + 1) ((4 * g + 2) ^ 2) fun w => x (2 * g + k + 1, w))) := by
   exact (chosen_laurent_root_spec hF hP (by omega) (by omega) (Nat.coprime_self_add_right.2 (Nat.coprime_one_right _))
     (mul_inverse_from_small ht (by omega) (by omega)) (chain_monic_pole hF hP x hg ht (by omega))

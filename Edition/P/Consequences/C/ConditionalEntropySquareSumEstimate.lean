@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a scalar logarithmic error estimate with finite entropy laws to derive a
-conditional entropy bound under a square sum hypothesis.
+Bound conditional entropy when two copies disagree with probability at most κ, where 0 < κ ≤ 1/4. A
+predictor with error at most that disagreement probability links the coupling to the entropy estimate.
 -/
 
 module
@@ -16,7 +16,7 @@ namespace ArithmeticResults.SumProduct2
 open Finset Real
 open scoped Classical
 
-private theorem log_error_le_of_prob_le_kappa (p κ S : ℝ) (hpk : p ≤ κ) (hκ : 0 < κ) (hFourthPower3 : κ ≤ 1 / 4)
+private theorem log_error_le_of_prob_le_kappa (p κ S : ℝ) (hpk : p ≤ κ) (hκ : 0 < κ) (hKappaLeQuarter : κ ≤ 1 / 4)
     (hS : 0 ≤ S) :
     (1 - p) * -Real.log (1 - κ) + p * (Real.log 2 - Real.log κ) + Real.sqrt p * (S / 2) ≤
       κ * (1 - Real.log κ) + κ * Real.log 2 + Real.sqrt κ * S := by
@@ -33,7 +33,7 @@ private theorem log_error_le_of_prob_le_kappa (p κ S : ℝ) (hpk : p ≤ κ) (h
   have h2 := mul_le_mul_of_nonneg_right hpk hLogTwoNonneg
   nlinarith
 
-theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
+theorem cond_entropy_bound_of_copy_disagreement : CollisionBoundFromBasics := by
   intro hMain κ hκ hFourthPower3 Ω₁ Ω₂ G α β γ _ μ₁ μ₂ x al y be W h₁ h₂ hW hPointwise
   have hμ : (μ₁.abelianProd μ₂).IsProbability := ConditionalEntropyCrossEntropy.prod_is_probability h₁ h₂
   have hw₁ := h₁.1

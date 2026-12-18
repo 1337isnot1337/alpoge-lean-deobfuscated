@@ -76,7 +76,7 @@ end Smoothing
 
 end ArchimedeanTopFormBound
 
-public theorem archimedean_top_form_bound : FaltingsBoundReduction := by
+public theorem archimedean_top_form_bound : ArchimedeanTopFormBoundReduction := by
   intro hAL hAB hCMul hN hS2 hEval hBAux R C C' hFibreInterp hLog K _ A m hm
   obtain ⟨S, hS⟩ := (hS2 K A).2
   have hLogZero := hLog 0 K A S hS m hm

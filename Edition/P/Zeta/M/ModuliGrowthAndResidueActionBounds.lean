@@ -1,7 +1,8 @@
 /- Reading edition
-Bounds scaled binomial shifts under a hierarchical moduli growth condition, establishes
-three residue-box error bounds for shifted and unshifted actions, and proves injectivity
-of partial residue-box updates via upper-triangular coordinate recovery.
+Bounds scaled binomial shifts under a hierarchical moduli growth condition and
+establishes three residue-box error bounds for shifted and unshifted actions. Proves
+injectivity of partial binomial residue-box updates via upper-triangular coordinate
+recovery, and of reversed-translation updates by coordinate reversal.
 -/
 
 module
@@ -117,11 +118,11 @@ private theorem abs_mul_binomialMatrix_le {ρ radius9 : ℝ} (hρ : 1 ≤ ρ) (h
 
 theorem residue_unshifted_bound [NeZero N] {ρ radius9 : ℝ} (hρ : 1 ≤ ρ) (hF : isModuliDominated ρ Q) (b : ℤ)
     (hT : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) (hb : |(b : ℝ)| * radius9 * ρ ≤ Q (Fin.last m))
-    (A : SampleDomain → ResidueBox (κ := κ) Q) (X : SampleDomain → weightedSimplex 𝓔 N) (hAIdentity : Uniform2 (pair2 A X)) (α : CoordIndex2 κ m) :
+    (A : SampleDomain → ResidueBox (κ := κ) Q) (X : SampleDomain → weightedSimplex 𝓔 N) (hUniformPairAX : Uniform2 (pair2 A X)) (α : CoordIndex2 κ m) :
     prob (fun o => lift2 (fun o => revModVector (A o) α +
              ((b * gridLiftInt 𝓔 N (X o) (α.1, Fin.rev α.2) : ℤ) : ZMod (Q (Fin.rev α.2)))) o ≠
       b * gridLiftInt 𝓔 N (X o) (α.1, Fin.rev α.2) + lift2 (fun o => revModVector (A o) α) o) ≤ 1 / ρ := by
-  obtain ⟨hA, -, hAIndepX⟩ := nondegenerate_pair_iff.1 hAIdentity
+  obtain ⟨hA, -, hAIndepX⟩ := nondegenerate_pair_iff.1 hUniformPairAX
   have hRhoPos : 0 < ρ := lt_of_lt_of_le one_pos hρ
   have hY : Uniform2 (fun o => A o (α.1, Fin.rev α.2)) :=
     ((nondegenerate_family_iff (E := fun β o => A o β)).1 hA).1 (α.1, Fin.rev α.2)
@@ -141,11 +142,11 @@ theorem residue_unshifted_bound [NeZero N] {ρ radius9 : ℝ} (hρ : 1 ≤ ρ) (
 
 theorem residue_binomial_shift_bound [NeZero N] {ρ radius9 : ℝ} (hρ : 1 ≤ ρ) (hF : isModuliDominated ρ Q) (a b : ℤ) (ha : |a| ≤ 2)
     (hT : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) (hb : |(b : ℝ)| * radius9 * ρ ≤ Q (Fin.last m))
-    (A : SampleDomain → ResidueBox (κ := κ) Q) (X : SampleDomain → weightedSimplex 𝓔 N) (hAIdentity : Uniform2 (pair2 A X)) (α : CoordIndex2 κ m) :
+    (A : SampleDomain → ResidueBox (κ := κ) Q) (X : SampleDomain → weightedSimplex 𝓔 N) (hUniformPairAX : Uniform2 (pair2 A X)) (α : CoordIndex2 κ m) :
     prob (fun o => lift2 (fun o => binomialShift a (A o) α +
              ((b * binomialMatrix a (fun l => gridLiftInt 𝓔 N (X o) (α.1, l)) α.2 : ℤ) : ZMod (Q α.2))) o ≠
       b * binomialMatrix a (fun l => gridLiftInt 𝓔 N (X o) (α.1, l)) α.2 + lift2 (fun o => binomialShift a (A o) α) o) ≤ 2 / ρ := by
-  obtain ⟨hA, -, hAIndepX⟩ := nondegenerate_pair_iff.1 hAIdentity
+  obtain ⟨hA, -, hAIndepX⟩ := nondegenerate_pair_iff.1 hUniformPairAX
   have hRhoPos : 0 < ρ := lt_of_lt_of_le one_pos hρ
   have hC : Uniform2 (fun o => binomialShift a (A o)) :=
     TransferCertificate.nondegenerate_comp_balanced (TransferCertificate.uniform_fibers_equiv (Equiv.ofBijective _ (binomial_shear_bijective (κ := κ) (Q := Q) a))) A hA
@@ -165,12 +166,12 @@ theorem residue_binomial_shift_bound [NeZero N] {ρ radius9 : ℝ} (hρ : 1 ≤ 
 
 theorem residue_binomial_error_bound [NeZero N] {ρ radius9 : ℝ} (hρ : 1 ≤ ρ) (hF : isModuliDominated ρ Q) (a b : ℤ) (ha : |a| ≤ 2)
     (hT : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) (hb : |(b : ℝ)| * radius9 * ρ ≤ Q (Fin.last m))
-    (A : SampleDomain → ResidueBox (κ := κ) Q) (X : SampleDomain → weightedSimplex 𝓔 N) (hAIdentity : Uniform2 (pair2 A X)) (α : CoordIndex2 κ m) :
+    (A : SampleDomain → ResidueBox (κ := κ) Q) (X : SampleDomain → weightedSimplex 𝓔 N) (hUniformPairAX : Uniform2 (pair2 A X)) (α : CoordIndex2 κ m) :
     prob (fun o => lift2 (fun o => binomialShift a (shiftModVector b (A o) (X o)) α) o ≠
       lift2 (fun o => binomialShift a (A o) α +
         ((b * binomialMatrix a (fun l => gridLiftInt 𝓔 N (X o) (α.1, l)) α.2 : ℤ) : ZMod (Q α.2))) o) ≤ m / ρ := by
   classical
-  obtain ⟨hA, -, hAIndepX⟩ := nondegenerate_pair_iff.1 hAIdentity
+  obtain ⟨hA, -, hAIndepX⟩ := nondegenerate_pair_iff.1 hUniformPairAX
   have hRhoPos : 0 < ρ := lt_of_lt_of_le one_pos hρ
   set s := Finset.univ.filter (fun l : Fin (m + 1) => α.2 < l) with hs
   let W : Fin (m + 1) → SampleDomain → Prop := fun l o =>

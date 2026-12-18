@@ -20,7 +20,7 @@ def exceptionRateNNReal (y : Vec2 D.n ℝ) : SquareMatrix D.n ℝ := 1 + (2 : �
 abbrev hasGraphSizeBound (n : ℕ) := Fin n → Fin n → ℂ
 
 def BoundedFrobeniusPrime : Prop := ∀ D : Datum2, (∀ y₁ ∈ D.X, ContinuousOn (D.co y₁) D.X ∧ ∀ y ∈ D.X, D.pm y₁ *ᵥ D.co y₁ y = D.co y₁ y ∧
-    D.shift_invariant_of_le (D.co y₁ y) y₁ y ∧ (D.pm y * D.pm y₁ + (1 - D.pm y) * (1 - D.pm y₁)).det ≠ 0 ∧
+    D.IsAdjointDomainShift (D.co y₁ y) y₁ y ∧ (D.pm y * D.pm y₁ + (1 - D.pm y) * (1 - D.pm y₁)).det ≠ 0 ∧
     ∀ O ∈ 𝓝[D.X] y, D.co y₁ '' O ∈ 𝓝[{ξ | D.pm y₁ *ᵥ ξ = ξ}] D.co y₁ y) ∧
   ∀ Z : Vec2 D.n ℝ, isAutomorphismMatrix D (NormedSpace.exp (ad D.L ℝ Z)) ∧ ∀ y ∈ D.X, NormedSpace.exp (ad D.L ℝ Z) *ᵥ y ∈ D.X
 def domainAutomorphismProperties : Prop := ∀ D : Datum2, (∀ Z, ad D.L ℂ Z ^ 3 = 0 → isAutomorphismMatrix D (D.e2 Z)) ∧
@@ -40,24 +40,24 @@ def LocalUnipotentChart : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData), �
     movesTo D (D.e2 (a.coordVal p.1) * D.e2 (∑ i, p.2 i • ξ i)) x₀ x → movesTo D (D.e2 (a.coordVal p'.1) * D.e2 (∑ i, p'.2 i • ξ i)) x₀ x → p = p'
 def LocalChartFromStructure : Prop := BoundedFrobeniusPrime → domainAutomorphismProperties → AdaptedValuationEstimates → LocalUnipotentChart
 def boundedOrbitSet {D : Datum2} (a : D.NilpotentConeData) (B : ℝ) : Set (Vec2 D.n ℝ) := {y | ∃ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) ∧ ∃ x ∈ a.K,
-  D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y ∧ ‖y + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)‖ ≤ B}
+  D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y ∧ ‖y + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)‖ ≤ B}
 def spanCondition : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData), ∃ B, a.set ⊆ boundedOrbitSet a B
 def ThetaAnalyticContinuation : Prop := ForAllThetaBases fun D M κ _ θ => ∀ a : D.NilpotentConeData, ∀ x₀ ∈ a.K, ∃ η : ℝ, 0 < η ∧
   ∃ Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → κ → ℂ, AnalyticOnNhd ℂ Θ (Metric.ball 0 (Real.exp (Real.pi * η / M)) ×ˢ
-    Metric.ball (D.co D.y₀ x₀) η) ∧ ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
-      Siegel2.Orthogonal2 (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y)
+    Metric.ball (D.co D.y₀ x₀) η) ∧ ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y →
+      Siegel2.NonzeroScalarProportional (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y)
 def DefinabilityImpliesCounting : Prop := Siegel2.Count2.GermCountingHypothesis → Siegel2.F.ModelDimensionFormula → domainAutomorphismProperties → AdaptedValuationEstimates → LocalUnipotentChart → spanCondition → ThetaAnalyticContinuation → CountingImpliesAnalyticArc
 
 def UltrafilterLinearApprox : Prop := ∀ (ι A : Type) [Fintype ι] (𝒰 : Ultrafilter A) (l : A → ι → ℝ), ∃ (a : ι → ℤ) (φ : A → ι → ℝ) (C : ℝ),
   (∀ᶠ y in (𝒰 : Filter A), ∀ i, |l y i - φ y i| ≤ C) ∧ ∀ m : ι → ℤ, ∑ i, |m i| ≤ 4 →
     (∑ i, m i * a i = 0 → ∀ y, ∑ i, m i * φ y i = 0) ∧
     (0 < ∑ i, m i * a i → Tendsto (fun y => ∑ i, m i * φ y i) (𝒰 : Filter A) atTop)
-structure Filtration2 (W : ℤ → ShiftedBaseIndex D.n) : Prop where
+structure Filtration2 (W : ℤ → RationalSubspace D.n) : Prop where
   anti : Antitone W
   extremes : ∃ b, W b = ⊥ ∧ W (-b) = ⊤
   monoElt : ∀ b c, ∀ x ∈ W b, ∀ x' ∈ W c, monoElt D ℚ x x' ∈ W (b + c)
   dual : ∀ b x, x ∈ W (-b) ↔ ∀ x' ∈ W (b + 1), x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x' = 0
-structure IteratedContraction (W : ℤ → ShiftedBaseIndex D.n) (y H : Vec2 D.n ℝ) (f : ℤ →₀ Vec2 D.n ℝ) : Prop where
+structure IteratedContraction (W : ℤ → RationalSubspace D.n) (y H : Vec2 D.n ℝ) (f : ℤ →₀ Vec2 D.n ℝ) : Prop where
   mem : y ∈ D.X ∧ H ∈ D.pp y
   inducedMap : ∀ b, ∀ x ∈ project2 (W b), monoElt D ℝ H x - (b : ℝ) • x ∈ project2 (W (b + 1))
   cmp : (f.sum fun _ x => x) = y ∧ ∀ b, monoElt D ℝ H (f b) = (b : ℝ) • f b
@@ -77,13 +77,13 @@ def CompatibleSlTwoTriples : Prop := ∀ (D : Datum2) (ι : Type) [Fintype ι] (
   ∀ (m : ι → ℝ) x, x ≠ 0 → (∀ i, monoElt D ℝ ((-4 : ℝ) • monoElt D ℝ (e i) (exceptionRateNNReal D y *ᵥ e i)) x = m i • x) →
     ∑ i, |m i| ≤ 2 ∧ ∀ i, (∃ k : ℤ, m i = k) ∧ (m i < 0 → monoElt D ℝ (e i) x ≠ 0)
 def scaledIntegralityTransitivity : Prop := ∀ (D : Datum2) (ι : Type) [Fintype ι] (e : ι → Vec2 D.n ℝ) (t : ι → ℝ), ∀ y ∈ D.X, CommutingSlTwoFamily D y e →
-  (∀ i, 0 < t i) → D.shift_invariant_of_le (I • permutationTags (∑ i, (-2 * (t i - 1)) • e i)) y
+  (∀ i, 0 < t i) → D.IsAdjointDomainShift (I • permutationTags (∑ i, (-2 * (t i - 1)) • e i)) y
     (y + ∑ i, ((t i - 1) • e i + ((t i)⁻¹ - 1) • exceptionRateNNReal D y *ᵥ e i))
 def top {D : Datum2} (f : ℤ →₀ Vec2 D.n ℝ) (b : ℤ) : Vec2 D.n ℝ := f.sum fun c x => if b ≤ c then (-2 : ℝ) • x else 0
-def GlobalPositivityFromOnePoint : Prop := ∀ (D : Datum2) W y H f, Filtration2 D W → IteratedContraction D W y H f → ∃ (U : ℤ → ShiftedBaseIndex D.n) (η : ℝ), 0 < η ∧ Antitone U ∧
+def GlobalPositivityFromOnePoint : Prop := ∀ (D : Datum2) W y H f, Filtration2 D W → IteratedContraction D W y H f → ∃ (U : ℤ → RationalSubspace D.n) (η : ℝ), 0 < η ∧ Antitone U ∧
   (∀ x ∈ U 1, ∀ x' ∈ U 1, monoElt D ℚ x x' = 0 ∧ ∀ x'' ∈ U 1, ad D.L ℚ x * ad D.L ℚ x' * ad D.L ℚ x'' = 0) ∧
   (∀ b, 0 < b → top f b ∈ project2 (U b) ∧ ∀ z ∈ W 0, ∀ x ∈ U b, monoElt D ℚ z x ∈ U b) ∧ ∀ Y ∈ PointedCone.hull ℝ
-    {N | ∃ b, 0 < b ∧ N ∈ project2 (U b) ∧ ‖N - top f b‖ < η}, ∀ Y' ∈ project2 (U 1), ‖Y'‖ < η → ∃ y', D.shift_invariant_of_le (I • permutationTags (Y + Y')) y y'
+    {N | ∃ b, 0 < b ∧ N ∈ project2 (U b) ∧ ‖N - top f b‖ < η}, ∀ Y' ∈ project2 (U 1), ‖Y'‖ < η → ∃ y', D.IsAdjointDomainShift (I • permutationTags (Y + Y')) y y'
 def PositivityFromSlTwoFamily : Prop := domainAutomorphismProperties → LevelThreeSpecialSetSpec → CompatibleSlTwoTriples → scaledIntegralityTransitivity → GlobalPositivityFromOnePoint
 def FiniteSiegelCover : Prop := BoundedFrobeniusPrime → domainAutomorphismProperties → AdaptedValuationEstimates → LimitStructureStatement → LevelThreeSpecialSetSpec → scaledIntegralityTransitivity → GlobalPositivityFromOnePoint → ∀ (D : Datum2) P (c : ℝ), 0 < c →
   ∃ (𝒞 : Set D.NilpotentConeData) (B : ℝ), 𝒞.Finite ∧ ∀ y, D.IntegralChangeOfBasis P c y → ∃ a ∈ 𝒞, y ∈ boundedOrbitSet a B

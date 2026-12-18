@@ -31,7 +31,7 @@ theorem effective_domain_chart_bounds_of_ingredients (l1 : coefficientNorm2) (ro
   have hGStep := G.lie_reduction_assembly l1 exists_singleton_norm_lower_bound locUnif overflow_le_bucket_capacity G.stabilizer_centralizer_inputs_hold t2
   have cg := G.commutator_bound_implication hLiftCongr t2 hGStep
   have hGBase := G.pairing_mem_span_conj l1 routing_lower_bound G.stabilizer_centralizer_inputs_hold
-  have hTrans := gram_reduction (scaled_adjoint_product_nonneg nonvanishing_short_word exists_torsion_mul_eval_ne_zero) integer_lattice_cramer_bounds_holds
+  have hTrans := gram_reduction (scaled_adjoint_product_nonneg nonvanishing_short_word common_nonvanishing_element) integer_lattice_cramer_bounds_holds
   have e := G.smallCore_of_inputs l1 routing_lower_bound exists_singleton_norm_lower_bound locUnif energyBounds minLie hBlock5 map_arithmeticAction2 defectIdeal
   have n := IntegerRelationBound.final_implication hSum8 locUnif hBlock5 en c hGStep (exists_const_smul_of_torsion_lifts h2 e1 c hScaledBound) (IntegerRelationBound.bound_of_inputs2 l1 en G.stabilizer_centralizer_inputs_hold IntegerRelationBound.cubic_shift_factorization_holds)
     (bound_of_perturbation_and_blocks overflow_le_bucket_capacity hBlock5 h2 e1 (G.cell_projection_bounds_of_estimates l1 exists_singleton_norm_lower_bound locUnif overflow_le_bucket_capacity G.stabilizer_centralizer_inputs_hold t2)) (IntegerRelationBound.chain_bound_of_inputs l1 routing_lower_bound integer_lattice_cramer_bounds_holds G.stabilizer_centralizer_inputs_hold s hGBase)

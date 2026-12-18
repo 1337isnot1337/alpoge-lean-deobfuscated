@@ -13,19 +13,19 @@ open MilnorWood2
 
 namespace component_germ_uniqueness
 
-theorem reduction_eq_zero_iff_valuation_lt_one {M : ImportedModel} (Γ : RelativeHeightBounds M) (x : Γ.V) :
+theorem reduction_eq_zero_iff_valuation_lt_one {M : ImportedModel} (Γ : ComponentValuation M) (x : Γ.V) :
     Γ.ρ x = 0 ↔ Γ.V.valuation x.1 < 1 := by
   rw [← RingHom.mem_ker, IsLocalRing.ker_eq_maximalIdeal Γ.ρ Γ.surjective_to_field]
   exact Γ.V.valuation_lt_one_iff x
 
-theorem base_valuation_lt_one_iff_maximal {M : ImportedModel} (Γ : RelativeHeightBounds M) (a : M.O) :
+theorem base_valuation_lt_one_iff_maximal {M : ImportedModel} (Γ : ComponentValuation M) (a : M.O) :
     Γ.V.valuation (algebraMap M.O M.K a) < 1 ↔ a ∈ IsLocalRing.maximalIdeal M.O := by
   have h := reduction_eq_zero_iff_valuation_lt_one Γ ⟨_, Γ.base a⟩
   rw [Γ.const a, map_eq_zero_iff _ (algebraMap M.residueField4 Γ.L).injective,
     IsLocalRing.residue_eq_zero_iff] at h
   exact h.symm
 
-theorem valuation_one_of_shared_germ {M : ImportedModel} (hG : ModelValuationProperties) {Γ Γ' : RelativeHeightBounds M} {Q : ValuationSubring Γ.L}
+theorem valuation_one_of_shared_germ {M : ImportedModel} (hG : ModelValuationProperties) {Γ Γ' : ComponentValuation M} {Q : ValuationSubring Γ.L}
     {Q' : ValuationSubring Γ'.L} {A : Subalgebra M.O M.K} (hA : IsComponentGerm Γ Q A)
     (hA' : IsComponentGerm Γ' Q' A) {s : M.K} (hs : s ∈ A) (h1 : Γ.V.valuation s = 1) :
     Γ'.V.valuation s = 1 := by
@@ -61,7 +61,7 @@ theorem valuation_one_of_shared_germ {M : ImportedModel} (hG : ModelValuationPro
       _ < 1 := by rwa [mul_one]
   exact absurd h1 hslt.ne
 
-theorem valuation_le_of_shared_germ {M : ImportedModel} (hG : ModelValuationProperties) {Γ Γ' : RelativeHeightBounds M} {Q : ValuationSubring Γ.L}
+theorem valuation_le_of_shared_germ {M : ImportedModel} (hG : ModelValuationProperties) {Γ Γ' : ComponentValuation M} {Q : ValuationSubring Γ.L}
     {Q' : ValuationSubring Γ'.L} {A : Subalgebra M.O M.K} (hA : IsComponentGerm Γ Q A)
     (hA' : IsComponentGerm Γ' Q' A) : Γ.V ≤ Γ'.V := by
   intro f hf
@@ -90,7 +90,7 @@ theorem valuation_eq_one_of_unit2 {K : Type} [Field K] (W : ValuationSubring K) 
     _ ≤ W.valuation s * 1 := by gcongr
     _ = W.valuation s := mul_one _
 
-theorem germ_le_of_common_dominator {M : ImportedModel} {Γ Γ' : RelativeHeightBounds M} {Q : ValuationSubring Γ.L}
+theorem germ_le_of_common_dominator {M : ImportedModel} {Γ Γ' : ComponentValuation M} {Q : ValuationSubring Γ.L}
     {Q' : ValuationSubring Γ'.L} {A A' : Subalgebra M.O M.K} (hA : IsComponentGerm Γ Q A)
     (hA' : IsComponentGerm Γ' Q' A') (W : ValuationSubring M.K) (hW : InvClosedOnUnits W (A : Set M.K))
     (hW' : InvClosedOnUnits W (A' : Set M.K)) : A ≤ A' := by

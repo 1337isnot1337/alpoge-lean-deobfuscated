@@ -1,6 +1,6 @@
 /- Reading edition
-Collects smallness assumptions for the chosen parameters and derives exponential bounds
-for T, logarithmic quantities, dimensions and several finite index types.
+From Choice, derives Small2 and power-of-two Upper and Lower bounds on P.T,
+P.logT, P.H, P.h, P.α, and layer cardinalities, plus Exact2 on card P.BlockIndex.
 -/
 
 module
@@ -39,7 +39,7 @@ structure Small2 (k : ConstParams) (choiceData : AuxConstants) (P : ParameterSet
   I₂ : Upper P.I₂ g.ν
   l : Upper P.l g.ν
   l₂ : Upper P.l₂ g.ν
-  zetaEq : Upper P.zetaEq g.ν
+  firstWidth : Upper P.firstWidth g.ν
   q₁ : Upper P.q₁ g.ν
   d : Upper P.d g.ν
   Λ : Upper P.Λ g.ν
@@ -65,7 +65,7 @@ theorem log_T_add_two_le_mu : Nat.log 2 P.T + 2 ≤ g.μ := by
   have := h.T_upper_bound.log_two_le
   simplify_choice_constraints h
 theorem log_T_add_two_upper_bound : Upper (Nat.log 2 P.T + 2) g.ν := h.small h.log_T_add_two_le_mu
-theorem config_upper_bound : Upper P.logT g.ν := h.log_T_add_two_upper_bound.of_le2 (Nat.le_succ _)
+theorem logT_upper_bound : Upper P.logT g.ν := h.log_T_add_two_upper_bound.of_le2 (Nat.le_succ _)
 theorem H_upper_bound : Upper P.H P.b := h.scale2.H.up.of_le2 (Nat.le_succ _)
 theorem h_upper_bound : Upper P.h (g.Ω + P.T + 22 * g.ζ + 1) := by
   split_choice_cases h
@@ -74,19 +74,19 @@ theorem h_upper_bound : Upper P.h (g.Ω + P.T + 22 * g.ζ + 1) := by
 theorem alpha_upper_bound : Upper (P.α k) (12 * g.A₁ + 10 * g.ζ + 2 * g.ν) := by
   split_choice_cases h
   weaken_choice_upper_bound h
-theorem second_width_upper_bound : Upper P.alphaBound g.α₀ := by
+theorem alphaBound_upper_bound : Upper P.secondWidth g.α₀ := by
   have := h.alpha_upper_bound
-  rw [h.lin.alphaBound]
+  rw [h.lin.secondWidth]
   split_choice_cases h
   weaken_choice_upper_bound h
-theorem first_dim_upper_bound : Upper (size2 (2 ^ (P.l + 1))) (3 * g.ν) := (Upper.two_pow _).size2 (h.small (by simplify_choice_constraints h))
-theorem second_dim_upper_bound : Upper (size2 (2 ^ P.l₂)) (3 * g.ν) := (Upper.two_pow _).size2 (h.small (by simplify_choice_constraints h))
+theorem first_dim_upper_bound : Upper (logCube (2 ^ (P.l + 1))) (3 * g.ν) := (Upper.two_pow _).logCube (h.small (by simplify_choice_constraints h))
+theorem second_dim_upper_bound : Upper (logCube (2 ^ P.l₂)) (3 * g.ν) := (Upper.two_pow _).logCube (h.small (by simplify_choice_constraints h))
 
 macro "collect_choice_parameters " h:ident : tactic => `(tactic|
   (split_choice_cases $h
    have := Choice.K_lower_bound $h; have := Choice.T_upper_bound $h; have := Choice.T_lower_bound $h; have := Choice.log_T_add_two_upper_bound $h
-   have := Choice.config_upper_bound $h; have := Choice.H_upper_bound $h; have := Choice.h_upper_bound $h; have := Choice.alpha_upper_bound $h
-   have := Choice.second_width_upper_bound $h; have := Choice.first_dim_upper_bound $h; have := Choice.second_dim_upper_bound $h))
+   have := Choice.logT_upper_bound $h; have := Choice.H_upper_bound $h; have := Choice.h_upper_bound $h; have := Choice.alpha_upper_bound $h
+   have := Choice.alphaBound_upper_bound $h; have := Choice.first_dim_upper_bound $h; have := Choice.second_dim_upper_bound $h))
 
 omit h in
 theorem card_binary_vectors (n : ℕ) : card (BinaryVector n) = 2 ^ n := by simp

@@ -15,7 +15,7 @@ open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.MatrixConstruction2
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
 omit [Fintype ρ] [Fintype κ] in
 theorem scheme_labels_injective {r r' : ρ} {i i' : κ} {ω ω' : CMFieldProperties2 I j}
@@ -53,11 +53,11 @@ def stepIndex (r : ρ) (i : κ) : SchemeVertex E → κ ⊕ ρ
   | .inl true => .inr r
   | .inr _ => .inl i
 
-def int_matrix_ext_of_mod_mul_vec (s : Scheme2 BinaryIndex ρ κ) (E : Finset ℝ) (r : Fin n → ρ) (i : Fin n → κ) (ω : Fin n → CMFieldProperties2 I j)
+def schemeAssignmentTuple (s : PathScheme BinaryIndex ρ κ) (E : Finset ℝ) (r : Fin n → ρ) (i : Fin n → κ) (ω : Fin n → CMFieldProperties2 I j)
     (v : SchemeVertex E) (k : Fin n) : SchemeAlphabet ρ κ I j :=
   schemeAssignment s I E j (r k) (i k) (ω k) v
 
-structure AdmissibleIndexWords (s : Scheme2 BinaryIndex ρ κ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (r : Fin n → ρ) (i : Fin n → κ) :
+structure AdmissibleIndexWords (s : PathScheme BinaryIndex ρ κ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (r : Fin n → ρ) (i : Fin n → κ) :
     Prop where
   type : ∀ v, left_independent_input_proof (fun a => a) (fun k => stepIndex (r k) (i k) v) = τ v
   ne : ∀ k, s.v (r k) (i k) ≠ 0
@@ -66,25 +66,25 @@ variable {r : Fin n → ρ} {i : Fin n → κ}
 
 omit [Fintype ρ] [Fintype κ] in
 theorem assignment_word_counts (ω : Fin n → CMFieldProperties2 I j) (v : SchemeVertex E) :
-    left_independent_input_proof (fun a => a.1) (int_matrix_ext_of_mod_mul_vec s E r i ω v) = left_independent_input_proof (fun a => a) fun k => stepIndex (r k) (i k) v := by
+    left_independent_input_proof (fun a => a.1) (schemeAssignmentTuple s E r i ω v) = left_independent_input_proof (fun a => a) fun k => stepIndex (r k) (i k) v := by
   funext l
   exact count_eq_of_iff fun k => by rcases v with (_ | _) | _ <;> exact Iff.rfl
 
 theorem AdmissibleIndexWords.slice_apply_eq_prod (h : AdmissibleIndexWords s τ r i) (ω : Fin n → CMFieldProperties2 I j) :
-    typeModel s I E j n τ (int_matrix_ext_of_mod_mul_vec s E r i ω) = ∏ k, (s.v (r k) (i k) : ℚ) :=
+    typeModel s I E j n τ (schemeAssignmentTuple s E r i ω) = ∏ k, (s.v (r k) (i k) : ℚ) :=
   (slice_eq_pow_of_counts_eq _ _ fun v => (assignment_word_counts ω v).trans (h.type v)).trans
     (prod_congr rfl fun k _ => scheme_tensor_assignment _ _ _)
 
 theorem AdmissibleIndexWords.slice_apply_ne_zero (h : AdmissibleIndexWords s τ r i) (ω : Fin n → CMFieldProperties2 I j) :
-    typeModel s I E j n τ (int_matrix_ext_of_mod_mul_vec s E r i ω) ≠ 0 := by
+    typeModel s I E j n τ (schemeAssignmentTuple s E r i ω) ≠ 0 := by
   rw [h.slice_apply_eq_prod]
   exact prod_ne_zero_iff.2 fun k _ => Int.cast_ne_zero.2 (h.ne k)
 
 theorem exists_admissible_of_apply_ne_zero {z : SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j} (h : typeModel s I E j n τ z ≠ 0) :
-    ∃ r i ω, AdmissibleIndexWords s τ r i ∧ z = int_matrix_ext_of_mod_mul_vec s E r i ω := by
+    ∃ r i ω, AdmissibleIndexWords s τ r i ∧ z = schemeAssignmentTuple s E r i ω := by
   choose r i ω hz hWitness using fun k =>
     exists_assignment_of_ne_zero (prod_ne_zero_iff.1 (pow_ne_zero_of_slice_ne_zero h) k (mem_univ k))
-  obtain rfl : z = int_matrix_ext_of_mod_mul_vec s E r i ω := funext fun v => funext fun k => congrFun (hz k) v
+  obtain rfl : z = schemeAssignmentTuple s E r i ω := funext fun v => funext fun k => congrFun (hz k) v
   exact ⟨r, i, ω, ⟨fun v => (assignment_word_counts ω v).symm.trans (counts_eq_of_slice_ne_zero h v), hWitness⟩, rfl⟩
 
 theorem exists_admissible_of_slice_ne_zero (h : typeModel s I E j n τ ≠ 0) :

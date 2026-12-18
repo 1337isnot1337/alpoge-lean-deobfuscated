@@ -17,7 +17,7 @@ open NumberField Module Polynomial IntermediateField ArithmeticCore.V Arithmetic
 
 def QuantitativeIntegralAndThueAssembly : Prop :=
   GrowthClosureProperties → PolynomialBoundProperties → PlaceResidueProperties → SumIntDetClosure → VanishingHankelPadeExistence →
-  HasGaussianFiltrationModel modelDegreeBound → NumberFieldHeightFacts → CurveModelSpecializationDichotomy →
+  HasPlaneModelOfBoundedDegree modelDegreeBound → NumberFieldHeightFacts → CurveModelSpecializationDichotomy →
       GenusPreservedBySpecialization → BirationalModelSpecialization → TraceDualCriterion →
       TwoChartIntegralBasisExistence →
   DifferentialBasisProperties → RegularDualBasisExistence → IndependentCurveCopiesExistence → CurveCopiesEmbedding →

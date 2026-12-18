@@ -8,7 +8,7 @@ import P.AdditionalResults.M.MinimalPoleFunctionsUnderExtensions
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 IntermediateField
+open ArithmeticBackground IntermediateField
 noncomputable section
 variable {k Φ E L : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
   [Field E] [Algebra k E] [OneVariableFunctionField k E] [Field L] [Algebra k L] [OneVariableFunctionField k L]
@@ -106,7 +106,7 @@ theorem MinimalPoleFunction.exists_pole_order (h : MinimalPoleFunction O x) {v :
   classical
   induction s using Finset.induction_on with
   | empty =>
-    obtain ⟨s, a1, a2, -, a3⟩ := h.rescaleUnit hWitness ((v.ordGe_ord_self v.exists_uniform_multiplier_of_lifts).mono (by simp))
+    obtain ⟨s, a1, a2, -, a3⟩ := h.rescaleUnit hWitness ((v.ordGe_ord_self v.uniformizer).mono (by simp))
     exact ⟨_, pow_ne_zero n (mul_ne_zero v.uniformizer_ne_zero3 a1), a3.pow n,
       by simp [v.order_mul6 v.uniformizer_ne_zero3 a1, a2], by simp⟩
   | insert w s _ ih =>
@@ -137,7 +137,7 @@ theorem MinimalPoleFunction.derivOrd (h : MinimalPoleFunction O x) : ∃ D : Der
     rw [map_sub, d1, D.map_algebraMap, sub_zero, v.order_one6] at this
     omega
 
-theorem importedHeightGapProof (h : MinimalPoleFunction O x) {l : ℕ} (hl : ∀ a, a ≠ 0 → weightedSimplex O a → O.ord2 a ≠ -l) : ratIndicator k Φ ≤ 1 - l := by
+theorem ratIndicator_le_one_sub (h : MinimalPoleFunction O x) {l : ℕ} (hl : ∀ a, a ≠ 0 → weightedSimplex O a → O.ord2 a ≠ -l) : ratIndicator k Φ ≤ 1 - l := by
   classical
   have hNegMem := O.transcendental_of_ord_ne_zero h.neg.ne
   have x0 : x ≠ 0 := fun e => by simpa [e] using h.neg
@@ -158,7 +158,7 @@ theorem importedHeightGapProof (h : MinimalPoleFunction O x) {l : ℕ} (hl : ∀
   have ap : ∀ j : ZMod m, ∃ ω, (ω ≠ 0 ∧ weightedSimplex O ω ∧ ((O.ord2 ω : ℤ) : ZMod m) = j) ∧
       ∀ a, a ≠ 0 ∧ weightedSimplex O a ∧ ((O.ord2 a : ℤ) : ZMod m) = j → O.ord2 a ≤ O.ord2 ω := fun j => by
     obtain ⟨n, rfl⟩ := ZMod.intCast_surjective j
-    obtain ⟨p, p0, -, p1, q, p2⟩ := h.clear (O.exists_uniform_multiplier_of_lifts ^ n)
+    obtain ⟨p, p0, -, p1, q, p2⟩ := h.clear (O.uniformizer ^ n)
     have u0 := zpow_ne_zero n O.uniformizer_ne_zero3
     obtain ⟨_, ⟨ω, a, rfl⟩, b⟩ := Int.exists_greatest_of_bdd
       (P := fun r => ∃ a, (a ≠ 0 ∧ weightedSimplex O a ∧ ((O.ord2 a : ℤ) : ZMod m) = n) ∧ O.ord2 a = r)

@@ -11,7 +11,7 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
 section
@@ -43,7 +43,7 @@ theorem squarefree_map_algebraMap [CharZero κ] (s : Squarefree A) : Squarefree 
   | h₂ x u => exact (u.map _).squarefree
   | h₃ a p _ hp ih =>
     rw [squarefree_mul_iff] at s
-    obtain ⟨c, hc⟩ := E291425.exists_pderiv_not_dvd_of_squarefree hp s.2.1 dvd_rfl
+    obtain ⟨c, hc⟩ := ArithmeticBackground.exists_pderiv_not_dvd_of_squarefree hp s.2.1 dvd_rfl
     rw [map_mul, squarefree_mul_iff]
     refine ⟨isRelPrime_map_algebraMap s.1, fun D ⟨E, e⟩ => isRelPrime_map_algebraMap (hp.irreducible.isRelPrime_iff_not_dvd.2 hc) ⟨D * E, by rw [e, mul_assoc]⟩ ?_,
       ih s.2.2⟩

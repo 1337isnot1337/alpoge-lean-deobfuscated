@@ -36,7 +36,7 @@ theorem restrictCoordinates_algebraMap (c : P.L) :
   polynomial_coordinates_eq_of_basis_eval Y (by rw [weightedGeneratorSum_const]; rfl)
 
 def evaluationHom : coordinateSubalgebra Y →ₐ[P.L] A where
-  toFun f := trivial_of_quartic_vanish 𝓑 φ (polynomialCoordinates Y f)
+  toFun f := weightedGeneratorSum 𝓑 φ (polynomialCoordinates Y f)
   map_one' := by
     rw [← map_one (algebraMap P.L (coordinateSubalgebra Y)), restrictCoordinates_algebraMap, weightedGeneratorSum_const, map_one]
   map_mul' f g := by rw [restrictCoordinates_mul, basis_eval_mul_basis_eval]
@@ -45,16 +45,16 @@ def evaluationHom : coordinateSubalgebra Y →ₐ[P.L] A where
   map_add' f g := by rw [restrict_coordinates_add, weightedGeneratorSum_add]
   commutes' c := by rw [restrictCoordinates_algebraMap, weightedGeneratorSum_const]
 
-theorem evalPolynomialOverMv_mk (a : Fin (𝓑.m + 1) → P.L[X]) (h : trivial_of_quartic_vanish 𝓑 Y.y a ∈ coordinateSubalgebra Y) :
-    evaluationHom Y φ ⟨_, h⟩ = trivial_of_quartic_vanish 𝓑 φ a := by
-  change trivial_of_quartic_vanish 𝓑 φ (polynomialCoordinates Y ⟨_, h⟩) = _
+theorem evalPolynomialOverMv_mk (a : Fin (𝓑.m + 1) → P.L[X]) (h : weightedGeneratorSum 𝓑 Y.y a ∈ coordinateSubalgebra Y) :
+    evaluationHom Y φ ⟨_, h⟩ = weightedGeneratorSum 𝓑 φ a := by
+  change weightedGeneratorSum 𝓑 φ (polynomialCoordinates Y ⟨_, h⟩) = _
   rw [polynomial_coordinates_eq_of_basis_eval Y rfl]
 
 theorem evalPolynomialOverMv_basis (l : Fin (𝓑.m + 1)) : evaluationHom Y φ ⟨_, basis_mem_coordinateSubalgebra Y l⟩ = φ (𝓑.ω l) := by
-  have h : trivial_of_quartic_vanish 𝓑 Y.y (fun j => if j = l then (1 : P.L[X]) else 0) = Y.y (𝓑.ω l) := by
-    rw [trivial_of_quartic_vanish, Finset.sum_eq_single l (fun b _ hb => by simp [hb]) (by simp)]; simp
-  have h' : trivial_of_quartic_vanish 𝓑 φ (fun j => if j = l then (1 : P.L[X]) else 0) = φ (𝓑.ω l) := by
-    rw [trivial_of_quartic_vanish, Finset.sum_eq_single l (fun b _ hb => by simp [hb]) (by simp)]; simp
+  have h : weightedGeneratorSum 𝓑 Y.y (fun j => if j = l then (1 : P.L[X]) else 0) = Y.y (𝓑.ω l) := by
+    rw [weightedGeneratorSum, Finset.sum_eq_single l (fun b _ hb => by simp [hb]) (by simp)]; simp
+  have h' : weightedGeneratorSum 𝓑 φ (fun j => if j = l then (1 : P.L[X]) else 0) = φ (𝓑.ω l) := by
+    rw [weightedGeneratorSum, Finset.sum_eq_single l (fun b _ hb => by simp [hb]) (by simp)]; simp
   rw [← h', ← evalPolynomialOverMv_mk Y φ _ (h ▸ basis_mem_coordinateSubalgebra Y l)]
   congr 1
   exact Subtype.ext h.symm
@@ -67,18 +67,18 @@ theorem evalPolynomialOverMv_poly (q : P.L[X]) : evaluationHom Y φ ⟨_, aeval_
 theorem evalPolynomialOverMv_comp {A' : Type} [CommRing A'] [Algebra k A'] [Algebra P.L A'] [IsScalarTower k P.L A']
     (ψ : A →ₐ[P.L] A') (φ' : K →ₐ[k] A') (h : ∀ f, ψ (φ f) = φ' f) (f : coordinateSubalgebra Y) :
     ψ (evaluationHom Y φ f) = evaluationHom Y φ' f := by
-  change ψ (trivial_of_quartic_vanish 𝓑 φ _) = trivial_of_quartic_vanish 𝓑 φ' _
-  simp only [trivial_of_quartic_vanish, map_sum, map_mul, h]
+  change ψ (weightedGeneratorSum 𝓑 φ _) = weightedGeneratorSum 𝓑 φ' _
+  simp only [weightedGeneratorSum, map_sum, map_mul, h]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [← aeval_algHom_apply, h]
 
 def coordinateEvaluation (p : 𝓑.Index2 ⊕ ι) : coordinateSubalgebra Y →ₐ[P.L] P.L := evaluationHom Y (P.x p)
 
-def ev_add_taylor (p : 𝓑.Index2 ⊕ ι) : coordinateSubalgebra Y →ₐ[P.L] PowerSeries P.L :=
+def taylorEvaluationHom (p : 𝓑.Index2 ⊕ ι) : coordinateSubalgebra Y →ₐ[P.L] PowerSeries P.L :=
     evaluationHom Y (TaylorSeriesHom.taylorSeriesHom 𝓑.D (P.x p))
 
 theorem constantCoeff_taylor_eq_value (p : 𝓑.Index2 ⊕ ι) (f : coordinateSubalgebra Y) :
-    PowerSeries.constantCoeff (ev_add_taylor Y p f) = coordinateEvaluation Y p f := by
+    PowerSeries.constantCoeff (taylorEvaluationHom Y p f) = coordinateEvaluation Y p f := by
   let ψ : PowerSeries P.L →ₐ[P.L] P.L :=
     { PowerSeries.constantCoeff with commutes' := fun c => by simp }
   exact evalPolynomialOverMv_comp Y (TaylorSeriesHom.taylorSeriesHom 𝓑.D (P.x p)) ψ (P.x p)

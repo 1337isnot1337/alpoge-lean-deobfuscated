@@ -12,9 +12,9 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.NilpotentWeightDecomposition
+namespace PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition
 open Matrix Finset PureShimura2.L CellAssignment ModularImageIndex
-theorem weight_one_orbit_count_core [PureShimuraBounds2.T.Sc] (de : PureShimura2.hEAux7.T.boundedQuotientFamily) (hCompat69 : PureShimura2.hEAux7.T.NilpotentExpEstimates) (intervalGrading : PureShimura2.hEAux7.T.GoodReductionBound2) : PureShimura2.hEAux7.T.WeightOneCaseOrbitCount := by
+theorem weight_one_orbit_count_core [PureShimuraBounds2.T.Sc] (de : PureShimura2.PadicLevelBounds.T.boundedQuotientFamily) (hCompat69 : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) (intervalGrading : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) : PureShimura2.PadicLevelBounds.T.WeightOneCaseOrbitCount := by
   intro c
   obtain ⟨C₀, de⟩ := de c
   obtain ⟨firstConst, hRest16⟩ := exp_congruence_core hCompat69 c
@@ -34,7 +34,7 @@ theorem weight_one_orbit_count_core [PureShimuraBounds2.T.Sc] (de : PureShimura2
   have l1 : (1 : ℝ) ≤ l := pow_one (l : ℝ) ▸ integerLogHeight 1
   have hLPowNonneg : (0 : ℝ) ≤ l ^ β := by positivity
   obtain ⟨hb, be, -, hRowLast⟩ := d.rowSchedule
-  have K' : ∀ g ∈ ProductExpansionNormBounds L l, g ∈ smul_up_eq_self d.h' → g ∈ d.K' := fun g m f => ⟨m, mem_filtered_of_congruence_fixed (norm_nonneg _) m f⟩
+  have K' : ∀ g ∈ ProductExpansionNormBounds L l, g ∈ vecStabilizer d.h' → g ∈ d.K' := fun g m f => ⟨m, mem_filtered_of_congruence_fixed (norm_nonneg _) m f⟩
   have hXMem : ∀ j : ℕ, X (j * l ^ (firstConst * β + C * β)) ∈ d.P C := fun j => by
     obtain ⟨v1, v2, v3, hVSpec⟩ := exponent_mem_centralizers d (hX (j * l ^ (firstConst * β + C * β))).1 (by rw [mulVec_smul, hSmulFixed])
     have := hRest16 _ _ (C * β) (hX (j * l ^ (firstConst * β + C * β))).1 (mul_one ((l : ℝ) ^ (firstConst * β + C * β))⁻¹ ▸ bounded_smul2 (by
@@ -121,4 +121,4 @@ theorem weight_one_orbit_count_core [PureShimuraBounds2.T.Sc] (de : PureShimura2
   rw [show t⁻¹ * sl.prod * t * ((m * sl.prod * t)⁻¹ * (k * t)) = (m * t)⁻¹ * k * t by group] at this
   exact ⟨m * t, mul_mem ⟨hm.1.1, hm.2⟩ d.tt.1, mem_singleton.2 (QuotientGroup.eq.2 (by rw [mul_one]; exact inv_mem this)), 1,
     one_mem _, by rw [mul_one]; exact this.1⟩
-end PureShimura2.hEAux7.NilpotentWeightDecomposition
+end PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition

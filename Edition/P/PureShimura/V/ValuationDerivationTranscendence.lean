@@ -8,7 +8,7 @@ import P.PureShimura.Z.ZilberPinkSubdatumAndModularFormStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open MvPolynomial
 open W hiding isGaussValued logDerivIntegral logDerivIntegralityExtends boundedIntegralFromGaloisBound
 open Siegel2.F (AlgNumbers)
@@ -27,4 +27,4 @@ def logDerivIntegralityExtends : Prop := ∀ e (t : Fin e → ℂ) δ, Dual t δ
   (E' : IntermediateField E ℂ), FiniteDimensional (codeBit_closed t) E → FiniteDimensional E E' → logDerivIntegral t δ ν E.toSubfield →
     (IsGalois E E' ∧ Module.finrank E E' ∣ μ ∨ (Module.finrank E E').factorial ∣ μ) → logDerivIntegral t δ (ν * μ) E'.toSubfield
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

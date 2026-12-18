@@ -46,8 +46,8 @@ theorem torsion_field_instance_holds : ArithmeticCore.AbelianHeights2.FaltingsHe
       obtain ⟨phase, k⟩ := galois_action_theta_conjugate (hσ := hσ) tr principal hM.ne' hBound (hτ _ ⟨⟨ε (1 / 8), root _ (e.injective (by
         obtain ⟨k, rfl⟩ := hBound
         rw [map_pow, hε, map_one, ← zpow_natCast, ← ex_int_mul,
-          hBetaLe5.ex_eq_of_sub_even (t := 0) (16 * k ^ 2) (by push_cast; ring), hBetaLe5.ex_zero]))⟩, (hε _).trans (by simp)⟩) fun Q o => by
-        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.convolveMatrix) rfl N₀ o
+          PiIExponential.ex_eq_of_sub_even (t := 0) (16 * k ^ 2) (by push_cast; ring), PiIExponential.ex_zero]))⟩, (hε _).trans (by simp)⟩) fun Q o => by
+        obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl N₀ o
         exact ((FixingAutomorphisms.map_map_of_comp_eq2 rfl _ _ (comp_embedding_eq_of_fixes hσ) Q).trans (FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext fun z => (hγ z).symm) _ _ _ Q).symm).trans
           (congrArg _ (((fix γ).1 fun z m => e.injective ((hγ z).symm.trans (hτ _ ⟨⟨z, m⟩, rfl⟩))).2 Q
             (map_injective_of_field B e rfl (((CoordinateFamily.map B e rfl).map_nsmul _ _).trans (o.trans (map_zero _).symm)))))
@@ -58,7 +58,7 @@ theorem torsion_field_instance_holds : ArithmeticCore.AbelianHeights2.FaltingsHe
   simp only [one_pow, pow_one] at hy
   clear y
   choose y hy using hy
-  have := hTwoLeC.twoVarietyResultProof K
+  have := GaloisActionOnAlgIntegers.twoVarietyResultProof K
   have : IsScalarTower ℚ K L := .of_algebraMap_eq' (Subsingleton.elim _ _)
   have : Normal K ι.fieldRange := IntermediateField.normal_iff_forall_map_le'.2 fun δ => by
     rintro _ ⟨_, ⟨z, rfl⟩, rfl⟩
@@ -75,11 +75,11 @@ theorem torsion_field_instance_holds : ArithmeticCore.AbelianHeights2.FaltingsHe
       Subtype.val_injective⟩, fun γ k q => ((fix ⟨γ.toRingEquiv, fun z m => k ⟨z, m⟩⟩).1 fun z m => q ⟨z, m⟩).2,
     fun w hw hf p _ hpOver => Ideal.ramificationIdx_eq_one_iff.1 ?_⟩
   · have v := congrFun (s.shifted_eq_exp_smul M 0) c
-    simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Transcendence.K.translateWitt, smul_zero, zero_add, sym, Prod.fst_zero, Prod.snd_zero, dotProduct_zero,
+    simp only [Transcendence.K.scaledTranslatedThetaChar, Transcendence.K.translateWitt, smul_zero, zero_add, sym, Prod.fst_zero, Prod.snd_zero, dotProduct_zero,
       show hcLe2 (0 : Fin A.dim → ℝ) = 0 from rfl] at v
     rw [Pi.smul_apply, Function.comp_apply, hy, smul_eq_mul, mul_left_comm, mul_div_cancel₀ _ n₀,
       theta_constant_eq_phase_mul_char s.1]
-    simpa [hBetaLe5.ex_zero] using Or.inl v
+    simpa [PiIExponential.ex_zero] using Or.inl v
   let v : AbelianVarietyGalois.FinitePlace6 L := ⟨p, ‹_›, Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot p⟩
   rw [show w = v.under (𝓞 K) from IsDedekindDomain.HeightOneSpectrum.ext hpOver.1] at hw hf
   have nd : ((4 * M ^ 2 : ℕ) : 𝓞 K) ∉ (v.under (𝓞 K)).asIdeal := fun c => hf

@@ -39,7 +39,7 @@ instance height_bound_of_offdiag {f : α → Matrix σ τ ℂ} [h : Place2 ℝ s
   matrixSubring h.up.c fun x y => exists_strict_deriv_equiv (h := h.partitionEntropy y x)
 instance : BoundedSMul ℝ ℂ ℝ := ⟨fun h h' => (mul (h := ofRealComp (h := h)) (h' := h')).up.isFormula_congr fun _ => real_smul⟩
 theorem realPeriodCoords {β : Type} [FiniteCoords ℂ α] [FiniteCoords ℂ β] [FiniteCoords ℝ β] [ComplexRealCoordsCompat α] [ComplexRealCoordsCompat β] {f : α → β} (h : Place2 ℂ s f i) [levelPowerOperator s (lexKey ℝ α) j] : Place2 ℝ s f (max i j + 1) :=
-  hxPolar (o097893 s _ _) (P.realPeriodCoords (s.exists_model_with_given_periods _) h.up.c (o097893 s _ _) h.up.h)
+  hxPolar (le_affineLineGrading_of_le s _ _) (P.realPeriodCoords (s.exists_model_with_given_periods _) h.up.c (le_affineLineGrading_of_le s _ _) h.up.h)
 end Place2
 
 end PureShimuraBounds2.K

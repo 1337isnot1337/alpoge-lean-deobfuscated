@@ -15,7 +15,7 @@ namespace integral_closure_chart_overlap
 
 variable {R K : Type} [CommRing R] [Field K] [Algebra R K]
 
-def compare_of_coordinate_dependence (T : Subalgebra R K) (x : K) (hx : x ∈ T) : Subalgebra R K where
+def localizationAway (T : Subalgebra R K) (x : K) (hx : x ∈ T) : Subalgebra R K where
   carrier := {f | ∃ n : ℕ, x ^ n * f ∈ T}
   mul_mem' := by
     rintro a b ⟨n, hn⟩ ⟨m, hm⟩
@@ -44,7 +44,7 @@ lemma exists_pow_mul_mem_of_mem_closure_inv (x : K) (hx0 : x ≠ 0) {b : K} (hb 
   set P := Algebra.adjoin R {x}
   set P' := Algebra.adjoin R {x⁻¹}
   have hxP : x ∈ P := Algebra.subset_adjoin (Set.mem_singleton x)
-  have hP' : P' ≤ compare_of_coordinate_dependence P x hxP := Algebra.adjoin_le (by
+  have hP' : P' ≤ localizationAway P x hxP := Algebra.adjoin_le (by
     rintro _ rfl
     exact ⟨1, by simp [hx0, P.one_mem]⟩)
   have hb' : IsIntegral P' b := hb
@@ -88,7 +88,7 @@ lemma mem_sup_closure_inv_iff_exists_pow_mul_mem (x : K) (hx0 : x ≠ 0) (f : K)
     f ∈ integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ↔ ∃ n : ℕ, x ^ n * f ∈ integralClosureAdjoin R x := by
   constructor
   · intro hf
-    have hle : integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ≤ compare_of_coordinate_dependence (integralClosureAdjoin R x) x (self_mem_closure3 x) :=
+    have hle : integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ≤ localizationAway (integralClosureAdjoin R x) x (self_mem_closure3 x) :=
       sup_le (fun g hg => ⟨0, by simpa using hg⟩) (fun g hg => exists_pow_mul_mem_of_mem_closure_inv x hx0 hg)
     exact hle hf
   · rintro ⟨n, hn⟩

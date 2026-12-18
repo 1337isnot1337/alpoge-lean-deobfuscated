@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds valuation changes when enlarging the set of vertices sharing a summand index and
-uses tensor powers to obtain a sharp logarithmic lower bound.
+Enlarging nonempty S costs at most the grade increase times log|M|. If M is nonempty and
+each tensor is nonzero with value ≥ s, the partial sum has value ≥ s + grade(S) log|M|.
 -/
 
 module
@@ -55,14 +55,14 @@ theorem val_partial_sum_insert_le (T : M → (∀ v, X v) → ℚ) (y : V → P)
           Real.log (Fintype.card M) := by
   have hc : ∀ z : ∀ v, X v × M, partialDiagonalSum S T z ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, (z u).2 = (z v).2 :=
     fun z hz u hu v hWitness => by_contra fun h => hz (partial_diagonal_sum_of_ne T hu hWitness h)
-  refine le_trans (F.upper_companion (RatRestricts.sub' (fun _ a => (a, a.2)) fun z => ?_) y)
+  refine le_trans (F.val_le_of_ratRestricts (RatRestricts.sub' (fun _ a => (a, a.2)) fun z => ?_) y)
     (F.val_colorConstraint_le (partialDiagonalSum S T) y S hS (fun _ a => a.2) hc q)
   by_cases h : ∀ u ∈ S, (z u).2 = (z q).2
   · rw [ite_eq_left h, partial_diagonal_sum_of_constant hS T h, partial_diagonal_sum_of_constant (insert_nonempty q S) T (m := (z q).2)]
     exact forall_mem_insert .. |>.2 ⟨rfl, h⟩
   · rw [ite_eq_right h]
-    obtain ⟨u, hu, hNonzero⟩ : ∃ u ∈ S, (z u).2 ≠ (z q).2 := by simpa using h
-    exact partial_diagonal_sum_of_ne T (mem_insert_of_mem hu) (mem_insert_self q S) hNonzero
+    obtain ⟨u, hu, hCoordNe⟩ : ∃ u ∈ S, (z u).2 ≠ (z q).2 := by simpa using h
+    exact partial_diagonal_sum_of_ne T (mem_insert_of_mem hu) (mem_insert_self q S) hCoordNe
 
 theorem val_partial_sum_union_le (T : M → (∀ v, X v) → ℚ) (y : V → P) {S : Finset V} (hS : S.Nonempty) (B : Finset V) :
     F.val (mkLabeled (partialDiagonalSum (B ∪ S) T) y) ≤
@@ -88,8 +88,8 @@ theorem perm_diagonal_restricts_sum_power [Nonempty V] (T : M → (∀ v, X v) �
     rw [partial_diagonal_sum_of_constant univ_nonempty T (m := (z o).1 i) fun u _ => by rw [hσ u]]
     simp only [hσ]
   · rw [ite_eq_right h, zero_mul]
-    obtain ⟨u, v, i, hNonzero⟩ : ∃ u v i, (z u).1 i ≠ (z v).1 i := by simpa [Equiv.ext_iff] using h
-    exact (prod_eq_zero (mem_univ i) (partial_diagonal_sum_of_ne T (mem_univ u) (mem_univ v) hNonzero)).symm
+    obtain ⟨u, v, i, hPermNe⟩ : ∃ u v i, (z u).1 i ≠ (z v).1 i := by simpa [Equiv.ext_iff] using h
+    exact (prod_eq_zero (mem_univ i) (partial_diagonal_sum_of_ne T (mem_univ u) (mem_univ v) hPermNe)).symm
 
 theorem mul_log_sub_le_log_factorial (N : ℕ) : N * Real.log N - N ≤ Real.log N.factorial := by
   rcases N.eq_zero_or_pos with rfl | hN
@@ -108,8 +108,8 @@ theorem val_full_sum_lower_bound_sub_one [Nonempty V] [Nonempty M] (T : M → (�
     obtain ⟨m⟩ := ‹Nonempty M›
     exact (RatRestricts.sub' (S := T m) (fun _ a => (a, m)) fun z =>
       (partial_diagonal_sum_of_constant univ_nonempty T (z := fun v => (z v, m)) fun _ _ => rfl).symm).ne_zero_of_ne_zero (hT m)
-  have h1 := F.upper_companion (perm_diagonal_restricts_sum_power T) y
-  rw [F.mul _ _ y (diagonal_ne_zero _) (bigTensor_ne_zero hT), F.scaleParameter, F.bigTensor _ hT, F.bigTensor _ fun _ => hD,
+  have h1 := F.val_le_of_ratRestricts (perm_diagonal_restricts_sum_power T) y
+  rw [F.mul _ _ y (diagonal_ne_zero _) (bigTensor_ne_zero hT), F.val_diagonal_univ, F.bigTensor _ hT, F.bigTensor _ fun _ => hD,
     Fintype.card_perm, sum_const, card_univ, nsmul_eq_mul] at h1
   have h2 : Fintype.card M * s ≤ ∑ m, F.val (mkLabeled (T m) y) := by
     simpa using card_nsmul_le_sum univ (fun m => F.val (mkLabeled (T m) y)) s fun m _ => (h m).2
@@ -120,7 +120,7 @@ theorem val_full_sum_lower_bound_sub_one [Nonempty V] [Nonempty M] (T : M → (�
 
 theorem word_sum_restricts_full_sum_power [Nonempty V] (T : M → (∀ v, X v) → ℚ) (n : ℕ) :
     RatRestricts (partialDiagonalSum univ fun w : Fin n → M => bigTensor (X := fun _ : Fin n => X) fun i => T (w i))
-      (scale2 n (partialDiagonalSum univ T)) := by
+      (tensorPow n (partialDiagonalSum univ T)) := by
   refine RatRestricts.sub' (fun _ a i => (a.1 i, a.2 i)) fun z => ?_
   obtain ⟨o⟩ := ‹Nonempty V›
   by_cases h : ∀ u, (z u).2 = (z o).2
@@ -141,7 +141,7 @@ theorem val_full_sum_lower_bound [Nonempty V] [Nonempty M] (T : M → (∀ v, X 
     (s := n * s) fun w => ⟨bigTensor_ne_zero fun i => hT (w i), by
       rw [F.bigTensor _ fun i => hT (w i)]
       simpa using card_nsmul_le_sum univ (fun i => F.val (mkLabeled (T (w i)) y)) s fun i _ => (h (w i)).2⟩
-  have h2 := F.upper_companion (word_sum_restricts_full_sum_power T n) y
+  have h2 := F.val_le_of_ratRestricts (word_sum_restricts_full_sum_power T n) y
   rw [F.pow] at h2
   rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow] at h1
   linarith

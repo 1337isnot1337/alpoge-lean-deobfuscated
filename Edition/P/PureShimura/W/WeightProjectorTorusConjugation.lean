@@ -17,7 +17,7 @@ set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 set_option linter.deprecated false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 section SymmetricForms
@@ -627,4 +627,4 @@ theorem torus_conj_bound_of_inputs (fb : factorization3) (hProjAux5 : UnipotentW
 
 theorem torus_conj_bound : Sl2CaseConjugateBounded := torus_conj_bound_of_inputs finiteness_branch_holds3 unipotent_word_reach unipotent_exponential_bounds
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

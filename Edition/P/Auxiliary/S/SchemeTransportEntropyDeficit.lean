@@ -1,6 +1,6 @@
 /- Reading edition
-Combines bounds on nearly optimal slices with entropy estimates to obtain transport
-subgradients and control weighted scheme value losses over finite prime sets.
+Uses slice entropy to build a transport subgradient. Under a normalized value lower bound and L ≥
+2, bounds prime losses by row count times the transport entropy gap plus a prime-dependent error.
 -/
 
 module
@@ -12,7 +12,7 @@ public import P.Auxiliary.S.SchemeSliceTransportWitnesses
 open Finset Filter Topology
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.SchemeTransport
-variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {s : Scheme2 BinaryIndex ρ κ}
+variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {s : PathScheme BinaryIndex ρ κ}
 
 theorem NearOptimalSlice.sliceBaseValue_lower_bound [Nonempty ρ] {φ : WeightedValuationBounds (SchemeVertex E)} {j n : ℕ} {L K : ℝ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
     (h : NearOptimalSlice φ s I j L n τ) (hL : 1 ≤ L) (hK : -K ≤ normalizedSchemeValue φ s I j L) :
@@ -28,7 +28,7 @@ theorem NearOptimalSlice.sliceBaseValue_lower_bound [Nonempty ρ] {φ : Weighted
   linarith [le_of_mul_le_mul_left h3 (by linarith)]
 
 theorem sliceBaseValue_le_entropy_penalty (hs : s.IsStandard (Local2 I E)) : ∃ K : ℝ, ∀ (F : Flat) (j n : ℕ) (L : ℝ) τ (π : ρ → κ → ℕ),
-    #I ≤ j → 1 ≤ L → 0 < n → typeModel s I E j n τ ≠ 0 → IsSliceTransport s.v τ π →
+    #I ≤ j → 1 ≤ L → 0 < n → schemeSlice s I E j n τ ≠ 0 → IsSliceTransport s.v τ π →
     sliceBaseValue (ofFlat F.toTensorValuation (schemeLabels E j L)) s I j L n τ ≤
       K - L * (Real.log (Fintype.card ρ) - rowEntropy (normalizeTransport π n)) := by
   classical
@@ -42,18 +42,18 @@ theorem exists_transport_entropy_approximation [Nonempty ρ] (F : Flat) (hs : s.
     (hΦ : ∀ p {X : SchemeVertex E → Type} [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ), Integral T → T ≠ 0 →
       (Φ p).val T ≤ F.val (mkLabeled T (schemeLabels E p.2 p.1)))
     (J : Functional BinaryIndex)
-    (hIndexJ : ∀ β, Tendsto (fun p => normalizedSchemeValue (Φ p) (s.withShifts β) I p.2 p.1) ingredientsUltrafilter (𝓝 (J (s.withShifts β))))
+    (hTendstoJ : ∀ β, Tendsto (fun p => normalizedSchemeValue (Φ p) (s.withShifts β) I p.2 p.1) scaleLevelUltrafilter (𝓝 (J (s.withShifts β))))
     {n : ℕ × ℕ → ℕ} {τ : ℕ × ℕ → SchemeVertex E → κ ⊕ ρ → ℕ} {π : ℕ × ℕ → ρ → κ → ℕ}
-    (h : ∀ᶠ p in ingredientsUltrafilter, NearOptimalSlice (Φ p) s I p.2 p.1 (n p) (τ p) ∧ IsSliceTransport s.v (τ p) (π p)) :
+    (h : ∀ᶠ p in scaleLevelUltrafilter, NearOptimalSlice (Φ p) s I p.2 p.1 (n p) (τ p) ∧ IsSliceTransport s.v (τ p) (π p)) :
     ∃ w : Matrix ρ κ ℝ, IsTransport s.v (fun i => ∑ r, w r i) w ∧ IsSubgradient J s (fun i => ∑ r, w r i) ∧
-      Tendsto (fun p => Fintype.card ρ * (transportEntropy s.v (normalizeTransport (π p) (n p)) - rowEntropy (normalizeTransport (π p) (n p)))) ingredientsUltrafilter
+      Tendsto (fun p => Fintype.card ρ * (transportEntropy s.v (normalizeTransport (π p) (n p)) - rowEntropy (normalizeTransport (π p) (n p)))) scaleLevelUltrafilter
         (𝓝 (transportEntropy s.v w)) := by
   obtain ⟨K, hK⟩ := sliceBaseValue_le_entropy_penalty hs
-  have hJs : Tendsto (fun p => normalizedSchemeValue (Φ p) s I p.2 p.1) ingredientsUltrafilter (𝓝 (J s)) := hIndexJ s.β
-  obtain ⟨w, hw, hcol, hBound⟩ := exists_transport_of_entropy_gap (v := s.v) ingredientsUltrafilter (π := fun p => normalizeTransport (π p) (n p))
+  have hJs : Tendsto (fun p => normalizedSchemeValue (Φ p) s I p.2 p.1) scaleLevelUltrafilter (𝓝 (J s)) := hTendstoJ s.β
+  obtain ⟨w, hw, hcol, hEntropyLim⟩ := exists_transport_of_entropy_gap (v := s.v) scaleLevelUltrafilter (π := fun p => normalizeTransport (π p) (n p))
     (tendsto_fst_atTop.mono_left scheme_ultrafilter_le) (K := K + (|1 - J s| + ∑ i, |s.β i| + 1)) (by
       filter_upwards [h, scheme_ultrafilter_le (eventually_scale_and_size_bounds (I := I)),
-        hJs.eventually (lt_mem_nhds (sub_one_lt (J s)))] with p ⟨ht, hπ⟩ ⟨hL, hj⟩ affine_height_le_projection_add_const
+        hJs.eventually (lt_mem_nhds (sub_one_lt (J s)))] with p ⟨ht, hπ⟩ ⟨hL, hj⟩ hValGt
       refine ⟨hπ.normalized_isProbabilityTransport ht.pos ht.ne, ?_⟩
       have h1 := ht.sliceBaseValue_lower_bound (K := 1 - J s) (by linarith) (by linarith)
       have h2 := hK F p.2 (n p) p.1 (τ p) (π p) hj (by linarith) ht.pos ht.ne hπ
@@ -64,11 +64,11 @@ theorem exists_transport_entropy_approximation [Nonempty ρ] (F : Flat) (hs : s.
         simp only [sliceBaseValue, ofFlat_val]
         gcongr
       linarith)
-  refine ⟨w, hw, fun β => ?_, hBound⟩
+  refine ⟨w, hw, fun β => ?_, hEntropyLim⟩
   have hlim := (hJs.add (tendsto_finsetSum univ fun i _ => (hcol i).mul_const (β i - s.β i))).sub
     ((tendsto_const_div_fst 1).const_mul (Fintype.card ρ : ℝ))
   rw [mul_zero, sub_zero] at hlim
-  refine le_of_tendsto_of_tendsto hlim (hIndexJ β) ?_
+  refine le_of_tendsto_of_tendsto hlim (hTendstoJ β) ?_
   filter_upwards [h] with p ⟨ht, hπ⟩
   have h1 := slice_le_shifted_normalizedValue (Φ p) s p.1 ht.pos ht.ne β
   have h2 := ht.top
@@ -88,16 +88,16 @@ theorem exists_slice_prime_loss_bound [Nonempty ρ] (C : MinimalFlatLiouvilleDat
   obtain ⟨K, hK⟩ := exists_coupling_prime_sum_bound C hs
   set D := |K₀| + ∑ i, |s.β i| + 1 with hD
   have hD0 : 0 ≤ D := by positivity
-  refine ⟨1 + K * (D + 1), fun j L hj hL affine_height_le_projection_add_const => ?_⟩
+  refine ⟨1 + K * (D + 1), fun j L hj hL hValGe => ?_⟩
   have hLPos : 0 < L := by linarith
-  obtain ⟨n, τ, ht, hSlice2⟩ := exists_nearOptimalSlice (ofFlat C.F.toTensorValuation (schemeLabels E j L)) hs hj hLPos K
+  obtain ⟨n, τ, ht, hLogNLe⟩ := exists_nearOptimalSlice (ofFlat C.F.toTensorValuation (schemeLabels E j L)) hs hj hLPos K
   have hn : (0 : ℝ) < n := by exact_mod_cast ht.pos
-  have hSliceBound := ht.sliceBaseValue_lower_bound (by linarith) affine_height_le_projection_add_const
+  have hSliceBound := ht.sliceBaseValue_lower_bound (by linarith) hValGe
   rw [sliceBaseValue, le_sub_iff_add_le, le_div_iff₀' hn, ofFlat_val] at hSliceBound
-  obtain ⟨π, h1, h2, h3, hPiProp⟩ := hK j n L (n * D) τ hj hL ht.pos (by positivity) ht.ne (by linarith)
+  obtain ⟨π, h1, h2, h3, hPrimeSumLe⟩ := hK j n L (n * D) τ hj hL ht.pos (by positivity) ht.ne (by linarith)
   have hπ : IsSliceTransport s.v τ π := ⟨h1, h2, h3⟩
   refine ⟨n, τ, π, ht, hπ, fun P ψ hP hψ => ?_⟩
-  set x := typeModel s I E j n τ
+  set x := schemeSlice s I E j n τ
   have hValueDiff (ℓ : ℕ) (hℓ : ℓ ∈ P) :
       normalizedSchemeValue (ofFlat C.F.toTensorValuation (schemeLabels E j L)) s I j L - normalizedSchemeValue (ψ ℓ) s I j L ≤ Fintype.card ρ *
         ((C.F.val (mkLabeled x (schemeLabels E j L)) -
@@ -106,7 +106,7 @@ theorem exists_slice_prime_loss_bound [Nonempty ρ] (C : MinimalFlatLiouvilleDat
     have a2 : _ ≤ normalizedSchemeValue (ψ ℓ) s I j L := slice_le_shifted_normalizedValue (ψ ℓ) s L ht.pos ht.ne s.β
     simp only [sliceBaseValue, ofFlat_val, hψ ℓ hℓ, sub_div] at a1 a2 ⊢
     linarith
-  have hsum := (div_le_iff₀' hn).2 ((hPiProp P hP).trans (le_of_le_of_eq (add_le_add_left (add_le_add_right hSlice2 _) _)
+  have hsum := (div_le_iff₀' hn).2 ((hPrimeSumLe P hP).trans (le_of_le_of_eq (add_le_add_left (add_le_add_right hLogNLe _) _)
     (c := n * (transportEntropy s.v (normalizeTransport π n) - rowEntropy (normalizeTransport π n) + (1 + K * (D + 1)) / L)) (by
       rw [hπ.normalized_row_entropy]
       simp only [transportEntropy, normalizeTransport]

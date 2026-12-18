@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.B.FrameRouting
-open MvPolynomial IntermediateField Module BoundContext E291425 SupplementaryConditions SupportingContext.ContainsSpecialLinear2 ArithmeticCore.V.Vojta Height NumberField Sum ArithmeticCore ArithmeticCore.V ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
+open MvPolynomial IntermediateField Module BoundContext ArithmeticBackground SupplementaryConditions SupportingContext.HeightAndValuationLemmas ArithmeticCore.V.Vojta Height NumberField Sum ArithmeticCore ArithmeticCore.V ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open Fintype (card)
 noncomputable section
 

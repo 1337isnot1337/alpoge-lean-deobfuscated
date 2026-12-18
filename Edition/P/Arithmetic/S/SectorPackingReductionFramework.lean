@@ -75,7 +75,7 @@ structure PackingReductionLemmas : Prop where
   low_degree_packing_classification : LowDegreeClassificationReduction
   real_sector_packing_of_rat_results : RealSectorPackingReduction
 
-theorem PackingReductionLemmas.top (n : PackingReductionLemmas) (h : BinaryValues2.PackingReductionLemmas) (J : BinaryJacobianDeterminantBound) (K : IntegralPointBoundOffPolynomialCurves) : sourceSectorPacking := by
+theorem PackingReductionLemmas.top (n : PackingReductionLemmas) (h : BinaryValues2.BinaryValueAndPairingEstimates) (J : BinaryJacobianDeterminantBound) (K : IntegralPointBoundOffPolynomialCurves) : sourceSectorPacking := by
   have c := h.jacobian_implies_deriv_bounds J
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx
   have a := h.away_root_bound_of_edge_approx h.uniform_weighted_edge_approx

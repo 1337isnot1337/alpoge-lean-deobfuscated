@@ -9,7 +9,7 @@ import P.Arithmetic.P.PerturbedWittEvaluationReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 section PrimeCharSection
 variable {p : ℕ} [Fact p.Prime] {m : ℕ} {K : Type} [Field K]
@@ -152,7 +152,7 @@ private theorem eval_genericPoint_monomial_isWeightedHomogeneous {ν : Type} (a 
   refine IsWeightedHomogeneous.prod _ _ _ fun v _ => ?_
   exact (wittVariable_add_coeff_isWeightedHomogeneous _ _ _ _).pow _
 
-private theorem exists_support_weight_eq_of_eval {ν : Type} {M : JetCoeffIndex K (m + 1) ν}
+private theorem exists_support_weight_eq_of_eval {ν : Type} {M : UniformCoordPolynomial K (m + 1) ν}
     {b : WittMultiIndex fun _ : ν ⊕ ν => m + 1}
     (hb : b ∈ (ev K (fun _ : ν => m + 1) (sumWittVariables p m K ν) M).support) :
     ∃ a ∈ M.support, powerWeight p _ b = powerWeight p _ a := by
@@ -214,7 +214,7 @@ private theorem complementSumEquiv_monomial {σ ν : Type} [Fintype ν] [Decidab
   rw [hb, map_smul, h, smul_monomial, smul_monomial, smul_eq_mul, mul_one]
 
 private theorem complementSum_coeff_mem_filtered {σ ν : Type} [Fintype ν] [DecidableEq σ] [DecidableEq ν]
-    {t k : ℕ} {M : JetCoeffIndex K (m + 1) ν}
+    {t k : ℕ} {M : UniformCoordPolynomial K (m + 1) ν}
     (hM : M ∈ weightAtLeast p (fun _ : ν => m + 1) K 1 t ⊓ weightAtMost p (fun _ : ν => m + 1) K 1 k)
     (I : WittMultiIndex fun _ : σ ⊕ ν => m + 1) (hI : ∑ i, slotDegree p I (Sum.inr i) + p ^ m ≤ t * p ^ m) :
     (splitVariables5 m K σ ν (ev K _ (sumWittVariables p m K ν) M)).coeff I ∈

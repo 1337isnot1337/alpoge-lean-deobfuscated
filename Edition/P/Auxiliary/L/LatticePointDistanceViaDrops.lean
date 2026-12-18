@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the drop function from relative distances of shifted lattice elements and shows
-the distance between lattice points equals a square root of an integral of drops, with
-truncations converging.
+Defines drop A B r = (T.rel A (T.scale2 (-r) B)).toReal and expresses dist via the
+drop integral on r > 0. Proves rel <= dist, bounds dist^2 by 4*phi*(rel x x' + rel
+x' x) for x, x' in [scale2 phi T.o, scale2 (-phi) T.o], and shows trunc x phi -> x.
 -/
 
 module
@@ -28,11 +28,11 @@ def drop (A B : T.toSubmoduleModel.Sub Unit) (r : ℝ) : ℝ := (T.rel A (T.scal
 theorem drop_nonneg (A B : T.toSubmoduleModel.Sub Unit) (r : ℝ) : 0 ≤ drop A B r := ENNReal.toReal_nonneg
 
 theorem rel_shift_eq_drop (A B : T.L Unit) (r : ℝ) : ValuedLattice.rel A (ShiftValuedLattice.shift r B) = drop A.1 B.1 r := by
-  have e : (ShiftValuedLattice.shift r B).1 = T.scale2 (-r) B.1 := by rw [T.tensorPowEqShift, neg_neg]; rfl
-  rw [drop, ← e, ← T.rel_refl, ← stepIndex_of_ge inf_le_left]
+  have e : (ShiftValuedLattice.shift r B).1 = T.scale2 (-r) B.1 := by rw [T.scale_eq_neg_shift, neg_neg]; rfl
+  rw [drop, ← e, ← T.rel_inf_right, ← stepIndex_of_ge inf_le_left]
   exact (stepIndex_eq_volume_sub A.2 (A ⊓ ShiftValuedLattice.shift r B).2).symm
 
-theorem pairing_eq_of_comparable (x x' : T.toMeasuredLattice.X) (r : ℝ) : ImportedChain.shiftOverlap x x' r =
+theorem shiftOverlap_eq_drop (x x' : T.toMeasuredLattice.X) (r : ℝ) : IntegrableChain.shiftExcess x x' r =
     drop x.pt.1 x'.pt.1 r := rel_shift_eq_drop _ _ r
 
 theorem base_val_eq_origin : (ShiftValuedLattice.base : T.L Unit).1 = T.o := SubmoduleModel.Sub.pow_unit T.o
@@ -40,45 +40,45 @@ theorem base_val_eq_origin : (ShiftValuedLattice.base : T.L Unit).1 = T.o := Sub
 variable {A A' B B' : T.toSubmoduleModel.Sub Unit}
 
 theorem drop_zero2 (hB : B ∈ T.L Unit) : drop A B 0 = (T.rel A B).toReal := by
-  rw [drop, neg_zero, shift_zero (T.closure3 _ hB)]
+  rw [drop, neg_zero, shift_zero (T.lattice_le_closed _ hB)]
 
 theorem antitone_drop (hA : A ∈ T.L Unit) (hB : B ∈ T.L Unit) : Antitone (drop A B) := fun r _ h =>
-  ENNReal.toReal_mono (rel_ne_top (T.closure3 _ hA) (shift_mem_lattice (-r) hB))
-    (T.rel_anti_right A (shift_antitone (neg_le_neg h) (T.closure3 _ hB)))
+  ENNReal.toReal_mono (rel_ne_top (T.lattice_le_closed _ hA) (shift_mem_lattice (-r) hB))
+    (T.rel_anti_right A (shift_antitone (neg_le_neg h) (T.lattice_le_closed _ hB)))
 
 theorem drop_eq_zero_of_bounds (hB : B ∈ T.L Unit) {a b r : ℝ} (h : A ≤ T.scale2 (-a) T.o) (h' : T.scale2 b T.o ≤ B)
     (hr : a + b ≤ r) : drop A B r = 0 := by
-  have ho := T.closure3 _ (origin_mem_L2 (T := T))
+  have ho := T.lattice_le_closed _ (origin_mem_L2 (T := T))
   have : A ≤ T.scale2 (-r) B :=
     calc A ≤ T.scale2 (-r + b) T.o := h.trans (shift_antitone (by linarith) ho)
       _ ≤ T.scale2 (-r) B := by
         rw [shift_add5 _ _ ho]
-        exact (shift_le_shift_iff _ (T.tensorPow_mem _ _ ho) (T.closure3 _ hB)).2 h'
+        exact (scale_le_scale_iff _ (T.scale_mem _ _ ho) (T.lattice_le_closed _ hB)).2 h'
   rw [drop, T.rel_eq_zero_of_le this, ENNReal.toReal_zero]
 
-def trivialAbelianVariety (hn : n ∈ T.L Unit) {φ : ℝ} (h : T.scale2 φ T.o ≤ n) (h' : n ≤ T.scale2 (-φ) T.o) : T.toMeasuredLattice.X where
+def pointOfBounds (hn : n ∈ T.L Unit) {φ : ℝ} (h : T.scale2 φ T.o ≤ n) (h' : n ≤ T.scale2 (-φ) T.o) : T.toMeasuredLattice.X where
   pt := ⟨n, hn⟩
   chain s hs := by
-    have := T.tensorPowEqShift (-s) (⟨n, hn⟩ : T.L Unit)
+    have := T.scale_eq_neg_shift (-s) (⟨n, hn⟩ : T.L Unit)
     rw [neg_neg] at this
-    exact ((shift_zero (T.closure3 _ hn)).ge.trans (shift_antitone (neg_nonpos.2 hs) (T.closure3 _ hn))).trans this.le
-  integrableShift := by
+    exact ((shift_zero (T.lattice_le_closed _ hn)).ge.trans (shift_antitone (neg_nonpos.2 hs) (T.lattice_le_closed _ hn))).trans this.le
+  integrablePtToShiftBase := by
     simp only [rel_shift_eq_drop, base_val_eq_origin]
     exact integrableOn_Ioi_of_antitone_zero (antitone_drop hn origin_mem_L2) (a := φ + 0) fun r =>
-      drop_eq_zero_of_bounds origin_mem_L2 h' (shift_zero (T.closure3 _ origin_mem_L2)).le
-  integrablePt := by
+      drop_eq_zero_of_bounds origin_mem_L2 h' (shift_zero (T.lattice_le_closed _ origin_mem_L2)).le
+  integrableBaseToShiftPt := by
     simp only [rel_shift_eq_drop, base_val_eq_origin]
     refine integrableOn_Ioi_of_antitone_zero (antitone_drop origin_mem_L2 hn) (a := 0 + φ) fun r => drop_eq_zero_of_bounds hn ?_ h
-    rw [neg_zero, shift_zero (T.closure3 _ origin_mem_L2)]
+    rw [neg_zero, shift_zero (T.lattice_le_closed _ origin_mem_L2)]
 
 theorem rel_le_dist (x x' : T.toMeasuredLattice.X) : (T.rel x.pt.1 x'.pt.1).toReal ≤ dist x x' := by
   rcases (dist_nonneg (x := x) (y := x')).eq_or_lt with h | h
   · rw [← h, dist_eq_zero.1 h.symm, T.rel_self, ENNReal.toReal_zero]
-  obtain ⟨μ, hμ, hell, -, hd⟩ := ImportedChain.exists_joint_measure x x'
+  obtain ⟨μ, hμ, hell, -, hd⟩ := IntegrableChain.exists_overlap_measure x x'
   have : IsProbabilityMeasure μ := ⟨hμ.trans (by change ENNReal.ofReal (Fintype.card Unit) = 1; simp)⟩
   have hint : Integrable (fun a => a ^ 2) μ := Integrable.of_integral_ne_zero (hd ▸ (pow_pos h 2).ne')
   set d := dist x x'
-  calc (T.rel x.pt.1 x'.pt.1).toReal = ∫ a, max (a - 0) 0 ∂μ := by rw [← hell, pairing_eq_of_comparable, drop_zero2 x'.pt.2]
+  calc (T.rel x.pt.1 x'.pt.1).toReal = ∫ a, max (a - 0) 0 ∂μ := by rw [← hell, shiftOverlap_eq_drop, drop_zero2 x'.pt.2]
     _ ≤ ∫ a, (a ^ 2 / (2 * d) + d / 2) ∂μ := by
       refine integral_mono_of_nonneg (.of_forall fun a => le_max_right _ _)
         ((hint.div_const _).add (integrable_const _)) (.of_forall fun a => max_le ?_ (by positivity))
@@ -92,9 +92,9 @@ theorem rel_le_dist (x x' : T.toMeasuredLattice.X) : (T.rel x.pt.1 x'.pt.1).toRe
 
 theorem dist_eq2 (x x' : T.toMeasuredLattice.X) :
     dist x x' = √(2 * ∫ r in Ioi (0 : ℝ), (drop x.pt.1 x'.pt.1 r + drop x'.pt.1 x.pt.1 r)) := by
-  simp only [ImportedChain.dist_eq_sqrt_shiftOverlap, pairing_eq_of_comparable]
+  simp only [IntegrableChain.dist_eq_sqrt_shiftExcess, shiftOverlap_eq_drop]
 
-theorem reduction_dist_sq_le_step_error_sum (x x' : T.toMeasuredLattice.X) {φ : ℝ} (h₁ : T.scale2 φ T.o ≤ x.pt.1)
+theorem dist_sq_le_of_bounds (x x' : T.toMeasuredLattice.X) {φ : ℝ} (h₁ : T.scale2 φ T.o ≤ x.pt.1)
     (h₂ : x.pt.1 ≤ T.scale2 (-φ) T.o)
     (h₁' : T.scale2 φ T.o ≤ x'.pt.1) (h₂' : x'.pt.1 ≤ T.scale2 (-φ) T.o) :
     dist x x' ^ 2 ≤ 4 * φ * ((T.rel x.pt.1 x'.pt.1).toReal + (T.rel x'.pt.1 x.pt.1).toReal) := by
@@ -121,9 +121,9 @@ theorem reduction_dist_sq_le_step_error_sum (x x' : T.toMeasuredLattice.X) {φ :
   linarith
 
 def trunc (x : T.toMeasuredLattice.X) (φ : ℕ) : T.toMeasuredLattice.X :=
-  trivialAbelianVariety (n := x.pt.1 ⊓ T.scale2 (-(φ : ℝ)) T.o ⊔ T.scale2 φ T.o) (φ := φ)
+  pointOfBounds (n := x.pt.1 ⊓ T.scale2 (-(φ : ℝ)) T.o ⊔ T.scale2 φ T.o) (φ := φ)
     ((T.L Unit).sup_mem ((T.L Unit).inf_mem x.pt.2 (shift_mem_lattice _ origin_mem_L2)) (shift_mem_lattice _ origin_mem_L2)) le_sup_right
-    (sup_le inf_le_right (shift_antitone (neg_le_self φ.cast_nonneg) (T.closure3 _ origin_mem_L2)))
+    (sup_le inf_le_right (shift_antitone (neg_le_self φ.cast_nonneg) (T.lattice_le_closed _ origin_mem_L2)))
 
 theorem trunc_val (x : T.toMeasuredLattice.X) (φ : ℕ) :
     (trunc x φ).pt.1 = x.pt.1 ⊓ T.scale2 (-(φ : ℝ)) T.o ⊔ T.scale2 φ T.o := rfl
@@ -134,28 +134,28 @@ theorem tendsto_rel_trunc (x : T.toMeasuredLattice.X) :
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ => zero_le) fun φ => ?_
   simp only [Function.comp, SubmoduleModel.Sub.pow_unit, trunc_val]
   rw [add_comm, T.rel_sup_eq_right_of_le inf_le_left]
-  exact add_le_add ((T.rel_anti_right _ le_sup_left).trans_eq (T.rel_refl _ _)) le_rfl
+  exact add_le_add ((T.rel_anti_right _ le_sup_left).trans_eq (T.rel_inf_right _ _)) le_rfl
 
 theorem drop_trunc_le (x : T.toMeasuredLattice.X) (φ : ℕ) {r : ℝ} (hr : 0 ≤ r) :
     drop (trunc x φ).pt.1 x.pt.1 r + drop x.pt.1 (trunc x φ).pt.1 r ≤ drop T.o x.pt.1 r + drop x.pt.1 T.o r := by
-  have ho := T.closure3 _ (origin_mem_L2 (T := T))
-  have hx := T.closure3 _ x.pt.2
+  have ho := T.lattice_le_closed _ (origin_mem_L2 (T := T))
+  have hx := T.lattice_le_closed _ x.pt.2
   have hxr : x.pt.1 ≤ T.scale2 (-r) x.pt.1 := (shift_zero hx).ge.trans (shift_antitone (neg_nonpos.2 hr) hx)
   refine add_le_add (ENNReal.toReal_mono (rel_ne_top ho (shift_mem_lattice _ x.pt.2)) ?_)
     (ENNReal.toReal_mono (rel_ne_top hx (shift_mem_lattice _ origin_mem_L2)) ?_)
   · rw [trunc_val, T.rel_sup_eq_right_of_le (inf_le_left.trans hxr)]
-    exact T.rel_mono_left (T.pow_le_pow_of_le _ φ.cast_nonneg _ ho) _
-  · rw [← T.rel_refl x.pt.1 (T.scale2 (-r) T.o)]
+    exact T.rel_mono_left (T.scale_le_self _ φ.cast_nonneg _ ho) _
+  · rw [← T.rel_inf_right x.pt.1 (T.scale2 (-r) T.o)]
     refine T.rel_anti_right _ ?_
-    rw [trunc_val, shift_sup _ ((T.C _).inf_mem hx (T.tensorPow_mem _ _ ho)) (T.tensorPow_mem _ _ ho),
-        shift_inf _ hx (T.tensorPow_mem _ _ ho),
+    rw [trunc_val, shift_sup _ ((T.C _).inf_mem hx (T.scale_mem _ _ ho)) (T.scale_mem _ _ ho),
+        shift_inf _ hx (T.scale_mem _ _ ho),
       ← shift_add5 _ _ ho]
     exact le_sup_of_le_left (inf_le_inf hxr (shift_antitone (add_le_of_nonpos_right (neg_nonpos.2 φ.cast_nonneg)) ho))
 
 theorem tendsto_trunc (x : T.toMeasuredLattice.X) : Tendsto (trunc x) atTop (𝓝 x) := by
   have hdom : IntegrableOn (fun r => drop T.o x.pt.1 r + drop x.pt.1 T.o r) (Ioi 0) := by
-    have h₁ := x.integrableShift
-    have h₂ := x.integrablePt
+    have h₁ := x.integrablePtToShiftBase
+    have h₂ := x.integrableBaseToShiftPt
     simp only [rel_shift_eq_drop, base_val_eq_origin] at h₁ h₂
     exact h₂.add h₁
   have hanti : ∀ φ, Antitone fun r => drop (trunc x φ).pt.1 x.pt.1 r + drop x.pt.1 (trunc x φ).pt.1 r := fun φ =>
@@ -165,7 +165,7 @@ theorem tendsto_trunc (x : T.toMeasuredLattice.X) : Tendsto (trunc x) atTop (�
   have hDropSumTendstoZero : Tendsto (fun φ => drop (trunc x φ).pt.1 x.pt.1 0 + drop x.pt.1 (trunc x φ).pt.1 0) atTop (𝓝 0) := by
     refine ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (tendsto_rel_trunc x)).congr fun φ => ?_
     rw [drop_zero2 x.pt.2, drop_zero2 (trunc x φ).pt.2, Function.comp, ENNReal.toReal_add
-      (rel_ne_top (T.closure3 _ (trunc x φ).pt.2) x.pt.2) (rel_ne_top (T.closure3 _ x.pt.2) (trunc x φ).pt.2)]
+      (rel_ne_top (T.lattice_le_closed _ (trunc x φ).pt.2) x.pt.2) (rel_ne_top (T.lattice_le_closed _ x.pt.2) (trunc x φ).pt.2)]
   have hint := tendsto_integral_of_dominated_convergence (f := fun _ => (0 : ℝ)) _
     (fun φ => (hanti φ).measurable.aestronglyMeasurable) hdom
     (fun φ => (ae_restrict_iff' measurableSet_Ioi).2 (.of_forall fun r hr => by

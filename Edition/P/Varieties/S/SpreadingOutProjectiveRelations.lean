@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 
 noncomputable section
-namespace ProjectiveVarieties2.B.hData20
+namespace ProjectiveVarieties2.B.AffineChartSpecialization
 open MvPolynomial Set
 open IntermediateField (adjoin)
 open Filter hiding map map_map map_id
@@ -152,7 +152,7 @@ theorem exists_model_of_bounded_representation {J τ : Type} [IsAlgClosed Ω] [F
   obtain ⟨g, rfl⟩ := t1 A u
   obtain ⟨q, rfl⟩ := t2 A u
   choose a' hFactorEq2 using fun o => hGEvent o A u
-  choose p' f670928 using fun j => hQEvent j A u
+  choose p' hQMapEq using fun j => hQEvent j A u
   obtain ⟨hEqualizer, hDiagEval, hDiagRest⟩ := (aeval_diagonal_equalizer_eq_zero_iff (fun j => map ψ (G j)) (map ψ g) l (ψ ∘ fun o => ⟨Z o, hAEvent o A u⟩)).1 fun i => by
     rw [← map_diagonal_equalizer, aeval_eq_eval, ← map_eval, A.subtype_injective (a₂ := 0) ((map_eval A.subtype _ _).trans (by
       rw [map_diagonal_equalizer]; exact hDataZ i)), map_zero]
@@ -170,7 +170,7 @@ theorem exists_model_of_bounded_representation {J τ : Type} [IsAlgClosed Ω] [F
       rw [← map_frame_domain]
       exact (Ideal.span_le.2 (range_subset_iff.2 fun o => (congrArg (aeval Y') (map_diagonal_equalizer G g l ψ o)).trans
         ((aeval_diagonal_equalizer_eq_zero_iff _ _ l Y').2 ⟨hDegreeLe14, hYPrimeInv, hNonzero38⟩ o)) : _ ≤ RingHom.ker ((aeval Y' : _ →ₐ[L] R').toRingHom.comp (map ψ)))
-        (hRestEvent i A u (affineChartRelations G g l) _ (map_diagonal_equalizer G g l _) (by simp only [map_frame_domain, hFactorEq2, f670928]))
+        (hRestEvent i A u (affineChartRelations G g l) _ (map_diagonal_equalizer G g l _) (by simp only [map_frame_domain, hFactorEq2, hQMapEq]))
   refine ⟨_, top_unique (hHomogeneous16.ge.trans (IntermediateField.adjoin_le_iff.2 (range_subset_iff.2 fun j => ?_))), hF12⟩
   exact (IntermediateField.mem_adjoin_range_iff L _ _).2 ⟨_, _, eq_div_of_mul_eq (left_ne_zero_of_mul_eq_one f2) (f1 j)⟩
-end ProjectiveVarieties2.B.hData20
+end ProjectiveVarieties2.B.AffineChartSpecialization

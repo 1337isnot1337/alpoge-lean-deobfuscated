@@ -16,17 +16,17 @@ variable {σ : Type} {N : ℕ}
 section
 variable [Fintype σ]
 variable (N) in
-def right_base_of_compatible_forms : ((σ → Fin (N + 1)) → ℂ) →ₗ[ℂ] MvPolynomial σ ℂ := Fintype.linearCombination ℂ fun m => ∏ j, X j ^ (m j).1
-theorem poly_eq_sum (c : (σ → Fin (N + 1)) → ℂ) : right_base_of_compatible_forms N c = ∑ m, C (c m) * ∏ j, X j ^ (m j).1 := by
-  simp only [right_base_of_compatible_forms, Fintype.linearCombination_apply, smul_eq_C_mul]
-theorem exists_coeffs_of_totalDegree_le2 {P : MvPolynomial σ ℂ} (h : P.totalDegree ≤ N) : ∃ c, right_base_of_compatible_forms N c = P := by
+def polyOfCoeffs : ((σ → Fin (N + 1)) → ℂ) →ₗ[ℂ] MvPolynomial σ ℂ := Fintype.linearCombination ℂ fun m => ∏ j, X j ^ (m j).1
+theorem poly_eq_sum (c : (σ → Fin (N + 1)) → ℂ) : polyOfCoeffs N c = ∑ m, C (c m) * ∏ j, X j ^ (m j).1 := by
+  simp only [polyOfCoeffs, Fintype.linearCombination_apply, smul_eq_C_mul]
+theorem exists_coeffs_of_totalDegree_le2 {P : MvPolynomial σ ℂ} (h : P.totalDegree ≤ N) : ∃ c, polyOfCoeffs N c = P := by
   rw [← LinearMap.mem_range, P.as_sum]
   refine sum_mem fun m k => ⟨Pi.single (fun j => ⟨m j, Nat.lt_succ_of_le
     (((monomial_le_degreeOf j k).trans (degreeOf_le_totalDegree P j)).trans h)⟩) (P.coeff m), ?_⟩
-  rw [right_base_of_compatible_forms, Fintype.linearCombination_apply_single, monomial_eq, smul_eq_C_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
+  rw [polyOfCoeffs, Fintype.linearCombination_apply_single, monomial_eq, smul_eq_C_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
 theorem exists_bounded_generators_of_degree_le (s : Set (MvPolynomial σ ℂ)) (h : ∀ f ∈ s, f.totalDegree ≤ N) : ∃ n ≤ (N + 1) ^ Fintype.card σ,
     ∃ f : Fin n → MvPolynomial σ ℂ, (∀ i, f i ∈ s) ∧ Ideal.span s ≤ Ideal.span (Set.range f) := by
-  have l : Submodule.span ℂ s ≤ LinearMap.range (right_base_of_compatible_forms N) := Submodule.span_le.2 fun f m => exists_coeffs_of_totalDegree_le2 (h f m)
+  have l : Submodule.span ℂ s ≤ LinearMap.range (polyOfCoeffs N) := Submodule.span_le.2 fun f m => exists_coeffs_of_totalDegree_le2 (h f m)
   have := Submodule.finiteDimensional_of_le l
   obtain ⟨f, f1, f2, -⟩ := Submodule.exists_fun_fin_finrank_span_eq ℂ s
   exact ⟨_, ((Submodule.finrank_mono l).trans (LinearMap.finrank_range_le _)).trans_eq (by simp), f, f1,

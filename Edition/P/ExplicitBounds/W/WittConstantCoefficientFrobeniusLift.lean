@@ -71,7 +71,7 @@ theorem frobenius_lift_substitution_property : LiftedRelationsMembership := by
     simp [support_monomial]
   have hVariablePow := index_weight_zeroth_coord_pow p (importedKappa10 N q t) (x, i)
   refine Submodule.mem_map.2 ⟨X v ^ p ^ importedKappa10 N q t, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
     exact hVariablePow.ge

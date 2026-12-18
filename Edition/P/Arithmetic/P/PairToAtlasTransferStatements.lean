@@ -52,14 +52,14 @@ def ValuationToNormLowerBound : Prop := ∀ (E : IndependentParameterField) (g :
 
 def LogJacobianWitnessTransfer : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (s : ℕ) (t : Fin s → P.K) (b : P.K),
   PairBounded2 g P T → ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T → s ≤ g → (∀ j, AlgOfSize2 g (P.x ∘ T) (t j)) → AlgOfSize2 g (P.x ∘ T) b →
-  HasLogDerivFrame g (P.x ∘ T) P.shiftDerivation t b → ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 P.K F) (w : IndexSet F),
+  HasLogDerivFrame g (P.x ∘ T) P.basisOfQDerivations t b → ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 P.K F) (w : IndexSet F),
     ContainsAlgebraicElementsOfSize (G g) (P.x ∘ T) z → (∀ j, w.norm (z.val (t j)) ≤ w.bound (factorialPNat g)) →
       ∃ u : Fin P.n → P.K, (∀ i, AlgOfSize2 g (P.x ∘ T) (u i)) ∧ P.logJacobian2 u ≠ 0 ∧ -Real.log (w.norm (z.val b)) ≤
         Real.log (w.norm (z.val (P.logJacobian2 u))) + Real.log (w.bound (factorialPNat (G g)))
 
 def PlaceTruncatedLogJacobianBound : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (s : ℕ) (t : Fin s → P.K) (b : P.K),
   PairBounded2 g P T → ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T → s ≤ g → (∀ j, AlgOfSize2 g (P.x ∘ T) (t j)) → AlgOfSize2 g (P.x ∘ T) b →
-  (∀ O : ValuationSubring P.K, ContainsCoords O t → ∃ I : Fin P.n → Fin s, 1 ≤ O.valuation (b * jacobianDet4 P.shiftDerivation (t ∘ I))) →
+  (∀ O : ValuationSubring P.K, ContainsCoords O t → ∃ I : Fin P.n → Fin s, 1 ≤ O.valuation (b * jacobianDet4 P.basisOfQDerivations (t ∘ I))) →
   ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 P.K F) (w : IndexSet F),
     ContainsAlgebraicElementsOfSize (G g) (P.x ∘ T) z → (∀ j, w.norm (z.val (t j)) ≤ w.bound (factorialPNat g)) →
       ∃ u : Fin P.n → P.K, (∀ i, AlgOfSize2 (G g) (P.x ∘ T) (u i)) ∧ P.logJacobian2 u ≠ 0 ∧ -Real.log (w.norm (z.val b)) ≤

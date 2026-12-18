@@ -123,9 +123,9 @@ theorem auxiliary_ratRestricts_tensor_copy [Nonempty Z₀] :
   · exact Loc.reindex4 (fun y => (y, Classical.arbitrary Z₀)) fun h _ y => by
       simp [fixedGradeFactor_off_component t H i h.2 hq, hq]
 
-theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (gradeCorrection t T T₀ s H i ι) (int_matrix_ext_of_mod_mul_vec t V ∅))
-    (tensor2 (int_matrix_ext_of_mod_mul_vec t V {i}) (growthTensor t T T₀ (drop s (D.nodeOfIndex i) ι) H)) := by
-  rw [gradeCorrection, int_matrix_ext_of_mod_mul_vec, int_matrix_ext_of_mod_mul_vec, growthTensor, tensor_weightedProductSum, tensor_weightedProductSum]
+theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (gradeCorrection t T T₀ s H i ι) (selectedBoxProductSum t V ∅))
+    (tensor2 (selectedBoxProductSum t V {i}) (growthTensor t T T₀ (drop s (D.nodeOfIndex i) ι) H)) := by
+  rw [gradeCorrection, selectedBoxProductSum, selectedBoxProductSum, growthTensor, tensor_weightedProductSum, tensor_weightedProductSum]
   refine weightedProductSum_ratRestricts (swapAssignmentsEquiv t fun _ => only (D.nodeOfIndex i) ι) (fun h => ?_) fun p => ?_
   · simp only [swapAssignmentsEquiv, Equiv.coe_fn_mk, mul_one, one_mul, weight_drop_eq]
     by_cases hz : h.1.1.2.1 (D.nodeOfIndex i) = ι

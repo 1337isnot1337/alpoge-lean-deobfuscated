@@ -26,18 +26,18 @@ theorem exists_approximant_of_depth_le {ω : PrimeWeights2} {β : L ≃ₐ[ℚ] 
   have hNames := J.names X hX
   unfold ZeroEstimates.Field.Quantitative2.Setup2.EncodesPermutation at hNames ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono ω hNames le_rfl fun P _ hP E hE => ?_
-  have hENondegAndError : Uniform2 E ∧ prob (fun o => E o ≠ w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (X o))) ≤ τ := hE
+  have hENondegAndError : Uniform2 E ∧ prob (fun o => E o ≠ w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (X o))) ≤ τ := hE
   have hCompNondeg : Uniform2 (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) j ∘ E) := hENondegAndError.1.comp (balanced_reduce (p := (P : ℕ)) hjn)
-  have hGatherLiftEqImp : ∀ o, E o = w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (X o)) →
-      (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) j ∘ E) o = w.evalOrZero P j (lift2 (w.right_independent_of_basis_change β) (X o)) := by
+  have hGatherLiftEqImp : ∀ o, E o = w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (X o)) →
+      (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) j ∘ E) o = w.evalOrZero P j (lift2 (w.galoisConjugateBasis β) (X o)) := by
     intro o h
     simp only [Function.comp_apply, h, AuxiliaryTheory.PrimeCoordinates.reduce2]
     rw [ZMod.natCast_val]
     by_cases hP' : P ∈ w.SubFamily
     · rw [← w.castHom_gatherAt hP' hjn, ZMod.castHom_apply]
     · simp [ZeroEstimates.Field.Quantitative2.Setup2.evalOrZero, hP']
-  have hpr : prob (fun o => (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) j ∘ E) o ≠ w.evalOrZero P j (lift2 (w.right_independent_of_basis_change β) (X o))) ≤
-      prob (fun o => E o ≠ w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (X o))) :=
+  have hpr : prob (fun o => (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) j ∘ E) o ≠ w.evalOrZero P j (lift2 (w.galoisConjugateBasis β) (X o))) ≤
+      prob (fun o => E o ≠ w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (X o))) :=
     MeasureTheory.measureReal_mono (fun o h h' => h (hGatherLiftEqImp o h')) (MeasureTheory.measure_ne_top _ _)
   have hcone : w.toBase5.cone2 P n a E = w.toBase5.cone2 P j a (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) j ∘ E) := by
     unfold ZeroEstimates.Setup2.cone2
@@ -46,7 +46,7 @@ theorem exists_approximant_of_depth_le {ω : PrimeWeights2} {β : L ≃ₐ[ℚ] 
       rw [(Cone.layered_digit_sum_truncate (w.toBase5.sys P h7) ha hjn hENondegAndError.1).2]
     · simp only [dif_neg h7]
   rw [hcone]
-  have hH : w.nearResidues P j τ (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) j ∘ E) (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) :=
+  have hH : w.nearResidues P j τ (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) j ∘ E) (fun o => lift2 (w.galoisConjugateBasis β) (X o)) :=
     ⟨hCompNondeg, hpr.trans hENondegAndError.2⟩
   exact hP _ hH
 

@@ -88,16 +88,16 @@ theorem local_pairing_change_coordinates (s : OnePoint K) (z : M.F) (x : Approxi
 end GeneralLinear
 theorem approximable_frobenius (x : ApproximableFamily Λ M) : UniformlyApproximable Λ fun s => x.1 (Λ.up 1 s) := fun ε hε =>
   let ⟨f, _, h⟩ := x.2 ε hε; ⟨f, _, Averaging.approx_pull h⟩
-theorem approximable_inverse_frobenius (x : ApproximableFamily Λ M) : UniformlyApproximable Λ fun s => x.1 (Λ.exists_root_of_pow_eq 1 s) := fun ε hε =>
+theorem approximable_inverse_frobenius (x : ApproximableFamily Λ M) : UniformlyApproximable Λ fun s => x.1 (Λ.onePointInverseIterate 1 s) := fun ε hε =>
   let ⟨f, _, h⟩ := x.2 ε hε; ⟨f + 1, _, Averaging.approx_succ h⟩
 def frobeniusPull (x : ApproximableFamily Λ M) : ApproximableFamily Λ M := ⟨fun s => x.1 (Λ.up 1 s), approximable_frobenius x⟩
-def inverseFrobeniusPull (x : ApproximableFamily Λ M) : ApproximableFamily Λ M := ⟨fun s => x.1 (Λ.exists_root_of_pow_eq 1 s), approximable_inverse_frobenius x⟩
+def inverseFrobeniusPull (x : ApproximableFamily Λ M) : ApproximableFamily Λ M := ⟨fun s => x.1 (Λ.onePointInverseIterate 1 s), approximable_inverse_frobenius x⟩
 def iterateFrobenius2 : ApproximableFamily Λ M ≃o ApproximableFamily Λ M where
   toFun := frobeniusPull
   invFun := inverseFrobeniusPull
   left_inv x := ApproximableFamily.ext fun s => by simp [frobeniusPull, inverseFrobeniusPull, FrobeniusData.up_down2]
   right_inv x := ApproximableFamily.ext fun s => by simp [frobeniusPull, inverseFrobeniusPull, FrobeniusData.down_up2]
-  map_rel_iff' := fun {x y} => ⟨fun h s => by simpa [frobeniusPull, FrobeniusData.up_down2] using h (Λ.exists_root_of_pow_eq 1 s), fun h s => h _⟩
+  map_rel_iff' := fun {x y} => ⟨fun h s => by simpa [frobeniusPull, FrobeniusData.up_down2] using h (Λ.onePointInverseIterate 1 s), fun h s => h _⟩
 theorem iterate_frobenius_apply (x : ApproximableFamily Λ M) (s : OnePoint K) : (iterateFrobenius2 x).1 s = x.1 (Λ.up 1 s) := rfl
 theorem val_iterate_frobenius (x : ApproximableFamily Λ M) : val (iterateFrobenius2 x) = val x :=
   (val_apply2 OnePoint.infty _).symm.trans (val_apply2 _ x)

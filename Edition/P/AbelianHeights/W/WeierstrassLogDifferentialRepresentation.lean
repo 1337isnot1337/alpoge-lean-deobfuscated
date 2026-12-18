@@ -8,7 +8,7 @@ import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
@@ -194,7 +194,7 @@ theorem curve_log_differential_representation : InvariantDifferentialLogForm := 
   have hdx : D K F x = (2 * y + x) • ω := by
     rw [hω, smul_smul, mul_inv_cancel₀ hη, one_smul]
   have hdy : D K F y = (3 * x ^ 2 + 8 * t * x + t - y) • ω := by
-    have hr := ArithmeticCore.AbelianHeights2.ArtinSchreier.curve_log_differential_representation.curve_differential_relation K t x y hc
+    have hr := ArithmeticCore.AbelianHeights2.Semiabelian2.curve_log_differential_representation.curve_differential_relation K t x y hc
     calc D K F y = (2 * y + x)⁻¹ • ((2 * y + x) • D K F y) := by
           rw [smul_smul, inv_mul_cancel₀ hη, one_smul]
       _ = (3 * x ^ 2 + 8 * t * x + t - y) • ω := by
@@ -209,10 +209,10 @@ theorem curve_log_differential_representation : InvariantDifferentialLogForm := 
       Derivation.map_natCast, h3, hDEightEqZero, smul_zero, add_zero]
     rw [hdy, hdx]
     module
-  rcases ArithmeticCore.AbelianHeights2.ArtinSchreier.curve_log_differential_representation.curve_valuation_ratio_cases O t x y hc hη with h | h | h | h
-  · exact ArithmeticCore.AbelianHeights2.ArtinSchreier.curve_log_differential_representation.exists_log_differential_of_ratio K O _ _ ω h hdx
-  · exact ArithmeticCore.AbelianHeights2.ArtinSchreier.curve_log_differential_representation.exists_log_differential_of_ratio K O _ _ ω h hdy
-  · exact ArithmeticCore.AbelianHeights2.ArtinSchreier.curve_log_differential_representation.exists_log_differential_of_ratio K O _ _ ω h hDTwoYAddX
-  · exact ArithmeticCore.AbelianHeights2.ArtinSchreier.curve_log_differential_representation.exists_log_differential_of_ratio K O _ _ ω h hDQuadraticSubY
+  rcases ArithmeticCore.AbelianHeights2.Semiabelian2.curve_log_differential_representation.curve_valuation_ratio_cases O t x y hc hη with h | h | h | h
+  · exact ArithmeticCore.AbelianHeights2.Semiabelian2.curve_log_differential_representation.exists_log_differential_of_ratio K O _ _ ω h hdx
+  · exact ArithmeticCore.AbelianHeights2.Semiabelian2.curve_log_differential_representation.exists_log_differential_of_ratio K O _ _ ω h hdy
+  · exact ArithmeticCore.AbelianHeights2.Semiabelian2.curve_log_differential_representation.exists_log_differential_of_ratio K O _ _ ω h hDTwoYAddX
+  · exact ArithmeticCore.AbelianHeights2.Semiabelian2.curve_log_differential_representation.exists_log_differential_of_ratio K O _ _ ω h hDQuadraticSubY
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

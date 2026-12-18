@@ -51,12 +51,12 @@ variable {Γ : Type} [Fintype Γ] {k : ℕ}
 
 theorem averaged_const_close {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) {R : ℕ} (y : StructuralData w Γ) {o : ℝ} (hR : HasUniformBoundedApproximation y (R / t) o) :
-    ControlledApprox (saturated_of_lift_base hν pt t R fun _ => y) y (2 * o + 22 / t) :=
+    ControlledApprox (averagedStructuralData hν pt t R fun _ => y) y (2 * o + 22 / t) :=
   ChartLift2.controlledApprox_lift_const hν hCoeffBound15 hk ht y hR
 
 theorem averaged_close_of_radius_le {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) {R R' : ℕ} (hRadiusLe7 : R ≤ R') (z : Fin k → StructuralData w Γ) {o : ℝ}
-    (hz : ∀ v, HasUniformBoundedApproximation (z v) (R / t) o) : ControlledApprox (saturated_of_lift_base hν pt t R z) (saturated_of_lift_base hν pt t R' z) (4 * o + 4 / t) :=
+    (hz : ∀ v, HasUniformBoundedApproximation (z v) (R / t) o) : ControlledApprox (averagedStructuralData hν pt t R z) (averagedStructuralData hν pt t R' z) (4 * o + 4 / t) :=
   ChartLift2.controlledApprox_lift_radius_change hν hCoeffBound15 hk ht hRadiusLe7 z hz
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Γ' : σ → Type} [∀ α, Fintype (Γ' α)]
@@ -64,7 +64,7 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {Γ' : σ → Type} [∀ α, 
 theorem averaged_stack_close {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) {R R' : ℕ} (hRadiusLe7 : Fintype.card σ * R' ≤ R)
     (z : Fin k → ∀ α, StructuralData w (Γ' α)) {o : ℝ} (hz : ∀ v α, HasUniformBoundedApproximation (z v α) (R' / t) o) :
-    ControlledApprox (saturated_of_lift_base hν pt t R fun v => StructuralData.stack (z v)) (StructuralData.stack fun α => saturated_of_lift_base hν pt t R' fun v => z v α)
+    ControlledApprox (averagedStructuralData hν pt t R fun v => StructuralData.stack (z v)) (StructuralData.stack fun α => averagedStructuralData hν pt t R' fun v => z v α)
       ((2 * o + 22 / t) * Fintype.card σ) :=
   ChartLift2.controlledApprox_lift_stack hν hCoeffBound15 hk ht hRadiusLe7 z hz
 

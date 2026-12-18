@@ -47,8 +47,8 @@ private lemma tangent_embedding_real_smul {g : ℕ} (τ₀ s : CoordinateFamily 
 
 private lemma trace_orthogonal_of_local_min {g : ℕ} (𝔥 : Lie g) (τ₁ : CoordinateFamily g) (t : MatrixFamily g ℚ)
     (hN : TorsionMatrixCompatibility 𝔥 τ₁)
-    (hLocalMin : ∀ᶠ τ in nhdsWithin τ₁ (scheme_bound_of_auxiliary_inputs 𝔥 τ₁), -(toR t * hcLe2 τ₁).trace ≤ -(toR t * hcLe2 τ).trace) :
-    ∀ Y ∈ project2 𝔥, Y ∈ lower_left_trace_eq_zero τ₁ → IsInfinitesimallySymplectic Y → (toR t * hcLe2 τ₁ * Y).trace = 0 := by
+    (hLocalMin : ∀ᶠ τ in nhdsWithin τ₁ (lieLocus 𝔥 τ₁), -(toR t * hcLe2 τ₁).trace ≤ -(toR t * hcLe2 τ).trace) :
+    ∀ Y ∈ project2 𝔥, Y ∈ anticommutingSubmodule τ₁ → IsInfinitesimallySymplectic Y → (toR t * hcLe2 τ₁ * Y).trace = 0 := by
   intro Y hYMem hYSecond hYThird
   have hs₁ : τ₁ ∈ siegelProof g := hN.1
   have hSliceData := cayley_chart_properties g τ₁ hs₁
@@ -82,7 +82,7 @@ private lemma trace_orthogonal_of_local_min {g : ℕ} (𝔥 : Lie g) (τ₁ : Co
   have hγ : Filter.Tendsto (fun ε => sliceToPoint τ₁ (p ε)) (nhds 0) (nhds τ₁) := by
     have := ((hSliceData.2.2.2.2.2.2 0 hZeroMem5).tendsto).comp hTendsto
     rwa [hAtZero5] at this
-  have hEventuallyScheme : ∀ᶠ ε in nhds (0 : ℝ), sliceToPoint τ₁ (p ε) ∈ scheme_bound_of_auxiliary_inputs 𝔥 τ₁ := by
+  have hEventuallyScheme : ∀ᶠ ε in nhds (0 : ℝ), sliceToPoint τ₁ (p ε) ∈ lieLocus 𝔥 τ₁ := by
     filter_upwards [hEventuallyMem] with ε hε
     have hsg := (hSliceData.2.1 _ hε).1
     refine (hLocal _ hsg).2 ?_
@@ -119,7 +119,7 @@ private lemma trace_orthogonal_of_local_min {g : ℕ} (𝔥 : Lie g) (τ₁ : Co
     linarith
   have hL := limit_eq_zero_of_eventually_mul_nonpos hG hEventuallyNonpos
   have hanti : hcLe2 τ₁ * Y + Y * hcLe2 τ₁ = 0 := by
-    simpa [lower_left_trace_eq_zero] using hYSecond
+    simpa [anticommutingSubmodule] using hYSecond
   have hAnticomm2 : Y * hcLe2 τ₁ = -(hcLe2 τ₁ * Y) := eq_neg_of_add_eq_zero_right hanti
   rw [hAnticomm2, ← neg_add', ← two_smul ℝ, Matrix.mul_neg, Matrix.trace_neg, Matrix.mul_smul,
     Matrix.trace_smul, smul_eq_mul, ← Matrix.mul_assoc] at hL
@@ -175,18 +175,18 @@ private lemma bracket_complex_structure_mem {g : ℕ} {𝔥 : Lie g} {τ : Coord
     rw [Matrix.mul_smul, Matrix.smul_mul, smul_sub]
 
 private lemma mem_anticommutant_iff {g : ℕ} {τ : CoordinateFamily g} {Y : MatrixFamily g ℝ} :
-    Y ∈ lower_left_trace_eq_zero τ ↔ hcLe2 τ * Y + Y * hcLe2 τ = 0 := by
-  simp [lower_left_trace_eq_zero, LinearMap.mem_ker]
+    Y ∈ anticommutingSubmodule τ ↔ hcLe2 τ * Y + Y * hcLe2 τ = 0 := by
+  simp [anticommutingSubmodule, LinearMap.mem_ker]
 
 private lemma complex_structure_commutes_of_trace_orthogonal {g : ℕ} (𝔥 : Lie g) (τ₁ : CoordinateFamily g) (t : MatrixFamily g ℚ)
     (hN : TorsionMatrixCompatibility 𝔥 τ₁) (ht : t ∈ 𝔥)
-    (hc : ∀ Y ∈ project2 𝔥, Y ∈ lower_left_trace_eq_zero τ₁ → IsInfinitesimallySymplectic Y → (toR t * hcLe2 τ₁ * Y).trace = 0) :
+    (hc : ∀ Y ∈ project2 𝔥, Y ∈ anticommutingSubmodule τ₁ → IsInfinitesimallySymplectic Y → (toR t * hcLe2 τ₁ * Y).trace = 0) :
     hcLe2 τ₁ * toR t = toR t * hcLe2 τ₁ := by
   have hSqNegOne2 : hcLe2 τ₁ * hcLe2 τ₁ = -1 := ((complex_structure_properties g).1 τ₁ hN.1).1
   have h1 : hcLe2 τ₁ * hcLe2 τ₁ + 1 = 0 := by rw [hSqNegOne2]; simp
   have h5 := projection_structure_bounds g 𝔥 τ₁ hN
   have hT : toR t ∈ project2 𝔥 := Submodule.subset_span ⟨t, ht, rfl⟩
-  have hanti : ∀ Z, Z ∈ lower_left_trace_eq_zero τ₁ ↔ hcLe2 τ₁ * Z + Z * hcLe2 τ₁ = 0 := fun Z => mem_anticommutant_iff
+  have hanti : ∀ Z, Z ∈ anticommutingSubmodule τ₁ ↔ hcLe2 τ₁ * Z + Z * hcLe2 τ₁ = 0 := fun Z => mem_anticommutant_iff
   set J := hcLe2 τ₁ with hJDef2
   set T := toR t with hTDef
   set P := T + J * T * J with hPEq
@@ -326,8 +326,8 @@ private lemma special_of_near_commuting {g : ℕ} (J₀ : MatrixFamily g ℝ) : 
 
 private lemma exists_compact_shell_neighborhood {g : ℕ} {𝔥 : Lie g} {τ₀ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔥 τ₀)
     (U : Set (CoordinateFamily g)) (hU : U ∈ nhds τ₀) : ∃ K B : Set (CoordinateFamily g), IsCompact K ∧ IsCompact B ∧
-      τ₀ ∈ K ∧ τ₀ ∉ B ∧ B ⊆ K ∧ K ⊆ U ∩ scheme_bound_of_auxiliary_inputs 𝔥 τ₀ ∧
-      ∀ τ ∈ K \ B, K ∈ nhdsWithin τ (scheme_bound_of_auxiliary_inputs 𝔥 τ₀) := by
+      τ₀ ∈ K ∧ τ₀ ∉ B ∧ B ⊆ K ∧ K ⊆ U ∩ lieLocus 𝔥 τ₀ ∧
+      ∀ τ ∈ K \ B, K ∈ nhdsWithin τ (lieLocus 𝔥 τ₀) := by
   let _ : NormedAddCommGroup (CoordinateFamily g) := Matrix.normedAddCommGroup
   let _ : NormedSpace ℂ (CoordinateFamily g) := Matrix.normedSpace
   have _ : ProperSpace (CoordinateFamily g) := FiniteDimensional.proper ℂ (CoordinateFamily g)
@@ -335,7 +335,7 @@ private lemma exists_compact_shell_neighborhood {g : ℕ} {𝔥 : Lie g} {τ₀ 
   obtain ⟨hSliceFirst, hSliceSecond, hEnum, -, ⟨O, hO, hdisc⟩, hCoeffSpec, hSliceSpec⟩ := cayley_chart_properties g τ₀ hs₀
   have hSliceMem3 : ∀ s, s ∈ slice 𝔥 τ₀ ↔ s.IsSymm ∧ realSliceMatrix τ₀ s ∈ project2 𝔥 :=
     ((subalgebra_gradient_models g τ₀ hs₀).2.2.2 𝔥 hN).1
-  have hws : ∀ τ ∈ siegelProof g, τ ∈ scheme_bound_of_auxiliary_inputs 𝔥 τ₀ ↔ co τ₀ τ ∈ slice 𝔥 τ₀ := mem_locus_iff_coordinate_mem_slice g 𝔥 τ₀ hN
+  have hws : ∀ τ ∈ siegelProof g, τ ∈ lieLocus 𝔥 τ₀ ↔ co τ₀ τ ∈ slice 𝔥 τ₀ := mem_locus_iff_coordinate_mem_slice g 𝔥 τ₀ hN
   have hZeroMem5 : (0 : CoordinateFamily g) ∈ additional_joint_input_proof τ₀ := hEnum ▸ (hSliceFirst τ₀ hs₀).1
   have hAtZero5 : sliceToPoint τ₀ 0 = τ₀ := by
     have := (hSliceFirst τ₀ hs₀).2
@@ -398,7 +398,7 @@ private lemma exists_compact_shell_neighborhood {g : ℕ} {𝔥 : Lie g} {τ₀ 
     have hCoContWithin : ContinuousWithinAt (co τ₀) (siegelProof g) (sliceToPoint τ₀ s) := hCoeffSpec _ hSelectedMem
     have hmem : co τ₀ ⁻¹' Metric.ball 0 r ∈ nhdsWithin (sliceToPoint τ₀ s) (siegelProof g) :=
       hCoContWithin.preimage_mem_nhdsWithin (Metric.isOpen_ball.mem_nhds (by rwa [hcs, Metric.mem_ball]))
-    have hPreimageNhds : co τ₀ ⁻¹' Metric.ball 0 r ∈ nhdsWithin (sliceToPoint τ₀ s) (scheme_bound_of_auxiliary_inputs 𝔥 τ₀) :=
+    have hPreimageNhds : co τ₀ ⁻¹' Metric.ball 0 r ∈ nhdsWithin (sliceToPoint τ₀ s) (lieLocus 𝔥 τ₀) :=
       nhdsWithin_mono _ (fun x hx => hx.1) hmem
     refine Filter.mem_of_superset (Filter.inter_mem hPreimageNhds self_mem_nhdsWithin) ?_
     rintro τ' ⟨hb, hw⟩
@@ -469,10 +469,10 @@ theorem special_points_dense : SpecialPointCountabilityAndDensity := by
     have h3 := abs_lt.1 (hTMem τ₀ hKCompact)
     have h4 := hDeltaGap τ₁ hb
     linarith [h2.1, h2.2, h3.1, h3.2]
-  have hTau1Mem2 : τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔥 τ₀ := (hKU hTau1Mem).2
+  have hTau1Mem2 : τ₁ ∈ lieLocus 𝔥 τ₀ := (hKU hTau1Mem).2
   have hs₁ : τ₁ ∈ siegelProof g := hTau1Mem2.1
   obtain ⟨hN₁, hTau1Spec, -⟩ := hSliceAt.2.1 τ₁ hTau1Mem2
-  have hloc : ∀ᶠ τ in nhdsWithin τ₁ (scheme_bound_of_auxiliary_inputs 𝔥 τ₁),
+  have hloc : ∀ᶠ τ in nhdsWithin τ₁ (lieLocus 𝔥 τ₁),
       -(toR t * hcLe2 τ₁).trace ≤ -(toR t * hcLe2 τ).trace := by
     rw [hTau1Spec]
     exact Filter.mem_of_superset (hKUSpec τ₁ ⟨hTau1Mem, hNotB⟩) fun τ hτ => hTau1Min τ hτ

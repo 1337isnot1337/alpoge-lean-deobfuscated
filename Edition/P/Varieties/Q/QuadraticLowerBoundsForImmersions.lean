@@ -102,7 +102,7 @@ theorem exists_logSupport_of_injective_fderiv [CompleteSpace E] [NormedAddCommGr
 
 theorem continuousAt_gramDet_comp [TopologicalSpace X] {m ρ : ℕ} {T : X → (Fin m → ℂ) →ₗ[ℂ] E} {y : X} (c : ∀ a b, ContinuousAt (fun y' => ⟪T y' a, T y' b⟫_ℂ) y) {x : X → Fin ρ → E}
     {η : Fin ρ → X → Fin m → ℂ} (h : ∀ a, ContinuousAt (η a) y) (e : ∀ a, ∀ᶠ y' in 𝓝 y, x y' a = T y' (η a y')) : ContinuousAt (fun y' => gramDet (x y')) y := by
-  refine hData19.tendsto_gram_det_re fun a b => ContinuousAt.congr (f := fun y' => ∑ k, ∑ l, starRingEnd ℂ (η a y' k) * (η b y' l * ⟪T y' (Pi.single k 1), T y' (Pi.single l 1)⟫_ℂ))
+  refine GramDeterminantLowerBound.tendsto_gram_det_re fun a b => ContinuousAt.congr (f := fun y' => ∑ k, ∑ l, starRingEnd ℂ (η a y' k) * (η b y' l * ⟪T y' (Pi.single k 1), T y' (Pi.single l 1)⟫_ℂ))
     (tendsto_finsetSum _ fun k _ => tendsto_finsetSum _ fun l _ => (Complex.continuous_conj.continuousAt.comp (continuousAt_pi.1 (h a) k)).mul
       ((continuousAt_pi.1 (h b) l).mul (c _ _))) ?_
   filter_upwards [e a, e b] with z h1 h2

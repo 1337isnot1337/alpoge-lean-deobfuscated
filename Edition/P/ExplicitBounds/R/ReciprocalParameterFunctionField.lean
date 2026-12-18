@@ -1,6 +1,23 @@
 /- Reading edition
-Constructs a function field presentation using the reciprocal of a shifted transcendental
-generator, identifies its degree, and proves generation and separability properties.
+Builds function-field charts from the reciprocal of a shifted transcendental
+generator and proves generation and separability properties for them.
+First, `nestedPolynomialEquiv` identifies `MvPolynomial (Fin 2) R` with `R[X][X]`
+over a commutative ring `R`. Then
+`integral_and_finrank_of_irreducible_relation` shows that if `x` is
+transcendental over `AlgNumbers`, `F` is irreducible, and `F` vanishes at
+`![x, y]`, then `y` is integral over `AlgNumbers⟮x⟯` and
+`finrank AlgNumbers⟮x⟯ AlgNumbers⟮x⟯⟮y⟯` equals
+`(toIteratedPolynomial F).natDegree`.
+In `exists_chart_inv_sub_of_irreducible`, if moreover `AlgNumbers⟮x, y⟯ = ⊤`,
+there is a `DifferentialFunctionFieldChart Ω` whose parameter is
+`(x - algebraMap AlgNumbers Ω e)⁻¹` and whose `coveringDegree` is
+`(toIteratedPolynomial F).natDegree`.
+`adjoin_shift_inv_mul_eq_top` shows that when `AlgNumbers⟮x, y⟯ = ⊤`, `a ≠ 0`,
+and `a ∈ AlgNumbers⟮x⟯`, the shifted reciprocal together with `a * y` still
+generates `Ω` over `AlgNumbers`. Finally,
+`separable_of_generator_full_degree` shows that a monic polynomial `p` of degree
+equal to `C.coveringDegree`, vanishing at a generator `y₁` over the chart
+parameter `C.t`, maps to a separable polynomial over `AlgNumbers⟮C.t⟯`.
 -/
 
 import P.ExplicitBounds.M.MonicShiftedReciprocalTransform

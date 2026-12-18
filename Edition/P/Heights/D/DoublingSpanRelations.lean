@@ -1,7 +1,11 @@
 /- Reading edition
 Relates spans of coordinate functions and their powers to images of homogeneous
 polynomials. A homogeneous ideal containment then yields a doubling relation among spans,
-iterated to powers of two with explicit degree bounds.
+iterated to powers of two with explicit degree bounds. Read `hGramIntegral2 y` as the
+span of the coordinate functions of `y`; no Gram matrix or integrality is involved.
+Read `tensorPower e y` as the vector of degree `e` monomials in `y`.
+The lemma named `hom` evaluates a homogeneous polynomial in an ideal span into a
+submodule, and `scale2` is a power relation in a commutative monoid.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -24,7 +28,7 @@ theorem le_tower_factorial_of_le_add {n R t : ℕ} (a1 : R + 65536 ≤ n) (ht : 
   exact (le_trans (by nlinarith) a3).trans (Nat.self_le_factorial _)
 variable {ι T : Type}
 def hGramIntegral2 (y : T → ι → Q) : Submodule Q (T → Q) := span Q (range fun i z => y z i)
-theorem span_monomials_eq_coordinateSpan_pow (e : ℕ) (y : T → ι → Q) : span Q (range fun w z => degree_le_of_bounded_shear e (y z) w) = hGramIntegral2 y ^ e := by
+theorem span_monomials_eq_coordinateSpan_pow (e : ℕ) (y : T → ι → Q) : span Q (range fun w z => tensorPower e (y z) w) = hGramIntegral2 y ^ e := by
   rw [hGramIntegral2, span_pow]
   congr 1
   ext a
@@ -69,16 +73,16 @@ theorem isHomogeneous_prod_X {e : ℕ} (w : Fin e → ι) : (∏ s, X (w s) : Mv
 variable [Fintype ι]
 theorem exists_quartic_of_addition_law (L : BiquadraticMatrix ι) (j : ι × ι) : ∃ F : MvPolynomial ι Q, F.IsHomogeneous 4 ∧ ∀ (r : Q) y, eval (r • y) F = r ^ 4 * extendedGroupLaw L y y j := by
   refine ⟨∑ w : (Fin 2 → ι) × (Fin 2 → ι), C (L j w) * ((∏ s, X (w.1 s)) * ∏ s, X (w.2 s)), IsHomogeneous.sum _ _ _ fun w _ => ((isHomogeneous_prod_X w.1).mul (isHomogeneous_prod_X w.2)).C_mul _, fun r y => ?_⟩
-  simp only [extendedGroupLaw, mulVec, dotProduct, toTensor2, degree_le_of_bounded_shear, map_sum, map_mul, eval_C, eval_X, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  simp only [extendedGroupLaw, mulVec, dotProduct, toTensor2, tensorPower, map_sum, map_mul, eval_C, eval_X, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun w _ => by ring
-theorem exists_homogeneous_eval_eq_dotProduct {e : ℕ} (p : hFLe3 e ι) : ∃ F : MvPolynomial ι Q, F.IsHomogeneous e ∧ ∀ y, eval y F = p ⬝ᵥ degree_le_of_bounded_shear e y :=
-  ⟨∑ w, C (p w) * ∏ s, X (w s), IsHomogeneous.sum _ _ _ fun w _ => (isHomogeneous_prod_X w).C_mul _, fun y => by simp [dotProduct, degree_le_of_bounded_shear]⟩
+theorem exists_homogeneous_eval_eq_dotProduct {e : ℕ} (p : HomogeneousFormCoeffs e ι) : ∃ F : MvPolynomial ι Q, F.IsHomogeneous e ∧ ∀ y, eval y F = p ⬝ᵥ tensorPower e y :=
+  ⟨∑ w, C (p w) * ∏ s, X (w s), IsHomogeneous.sum _ _ _ fun w _ => (isHomogeneous_prod_X w).C_mul _, fun y => by simp [dotProduct, tensorPower]⟩
 variable [AddCommGroup T]
 theorem exists_scaled_duplication_span_eq {n R β : ℕ} (finite_span_of_slot_degree_bounds : ∀ S : Set (MvPolynomial ι Q), (∀ P ∈ S, ∃ e ≤ R, P.IsHomogeneous e) → (∀ y, (∀ P ∈ S, P.eval y = 0) → y = 0) →
-    ∃ t ≤ n, ∀ P : MvPolynomial ι Q, P.IsHomogeneous t → P ∈ Ideal.span S) {x : T → ι → Q} {L : BiquadraticMatrix ι} (hAssignment2 : ProjectiveAdditionLaw x L) (hCutOut2 : CutOutByHomogeneousRelations β x) (le : β + 5 ≤ R) :
+    ∃ t ≤ n, ∀ P : MvPolynomial ι Q, P.IsHomogeneous t → P ∈ Ideal.span S) {x : T → ι → Q} {L : BiquadraticMatrix ι} (hAdditionLaw : ProjectiveAdditionLaw x L) (hCutOut : CutOutByHomogeneousRelations β x) (le : β + 5 ≤ R) :
     ∃ t ≤ n + R, ∃ u : T → Q, (∀ z, u z ≠ 0) ∧ span Q {u} * hGramIntegral2 (fun z => x (2 • z)) * hGramIntegral2 x ^ t = hGramIntegral2 x ^ (t + 4) := by
-  obtain ⟨o, ho⟩ := Function.ne_iff.1 (hAssignment2.ne 0)
-  choose c c0 hc using fun z => hAssignment2.add z z
+  obtain ⟨o, ho⟩ := Function.ne_iff.1 (hAdditionLaw.ne 0)
+  choose c c0 hc using fun z => hAdditionLaw.add z z
   choose F hF heDoublePrimeEq using fun i => exists_quartic_of_addition_law L (i, o)
   have hEvalSmul : ∀ i (r : Q) z, eval (r • x z) (F i) = r ^ 4 * (c z * x 0 o * x (2 • z) i) := fun i r z => by
     rw [heDoublePrimeEq, hc z, sub_self, ← two_nsmul]
@@ -91,10 +95,10 @@ theorem exists_scaled_duplication_span_eq {n R β : ℕ} (finite_span_of_slot_de
   obtain ⟨t, ht, hI⟩ := finite_span_of_slot_degree_bounds (range F ∪ {P | P.IsHomogeneous β ∧ ev x P = 0}) (by
     rintro _ (⟨i, rfl⟩ | h)
     exacts [⟨4, by omega, hF i⟩, ⟨β, by omega, h.1⟩]) fun y hy => by_contra fun hyNotMem => by
-    obtain ⟨z, r, hrMem, rfl⟩ := hCutOut2 y hyNotMem fun p hp => by
+    obtain ⟨z, r, hrMem, rfl⟩ := hCutOut y hyNotMem fun p hp => by
       obtain ⟨G, hG, e⟩ := exists_homogeneous_eval_eq_dotProduct p
       exact (e y).symm.trans (hy _ (.inr ⟨hG, funext fun z => (ev_apply _ _ _).trans ((e _).trans (hp z))⟩))
-    exact hAssignment2.ne (2 • z) (funext fun i => (mul_eq_zero.1 ((mul_eq_zero.1 ((hEvalSmul i r z).symm.trans (hy _ (.inl ⟨i, rfl⟩)))).resolve_left (pow_ne_zero _ hrMem))).resolve_left (mul_ne_zero (c0 z) ho))
+    exact hAdditionLaw.ne (2 • z) (funext fun i => (mul_eq_zero.1 ((mul_eq_zero.1 ((hEvalSmul i r z).symm.trans (hy _ (.inl ⟨i, rfl⟩)))).resolve_left (pow_ne_zero _ hrMem))).resolve_left (mul_ne_zero (c0 z) ho))
   refine ⟨t + β, by omega, fun z => c z * x 0 o, fun z => mul_ne_zero (c0 z) ho, le_antisymm ?_ ?_⟩
   · rw [add_comm _ 4, pow_add (hGramIntegral2 x) 4]
     refine mul_le_mul' ?_ le_rfl
@@ -130,9 +134,9 @@ theorem iterate_doubling_span_relation {x : T → ι → Q} {t : ℕ} {u : T →
     rw [← Set.singleton_mul_singleton, ← span_mul_span, ← Set.singleton_pow, ← span_pow, show s * 4 + t + 4 ^ (ν + 1) = (s + 4 ^ ν) * 4 + t by ring, ← scale2 h s le_rfl, ← scale2 h _ le_rfl,
       mul_pow, mul_pow, ← e', pow_add (span Q {u})]
     exact (show ∀ a b c d e f : Submodule Q (T → Q), a * b * c * (d * e * f) = d * a * (b * c * e) * f from fun _ _ _ _ _ _ => by ring) _ _ _ _ _ _
-theorem exists_scaling_tensor_span_eq (slot_degree_growth_bounds : TowerGrowthBounds) (finite_span_of_slot_degree_bounds : EffectiveHomogeneousNullstellensatz) {R β : ℕ} {x : T → ι → Q} {L : BiquadraticMatrix ι} (hAssignment2 : ProjectiveAdditionLaw x L) (hCutOut2 : CutOutByHomogeneousRelations β x) (le : Fintype.card ι + β + 5 ≤ R) (ν a b : ℕ) (hb : slotDegree 2 R * 4 ^ ν ≤ b) :
-    ∃ c : T → Q, (∀ z, c z ≠ 0) ∧ span Q (range fun J z => c z * toTensor2 (degree_le_of_bounded_shear a (x (2 ^ ν • z))) (degree_le_of_bounded_shear b (x z)) J) = span Q (range fun w z => degree_le_of_bounded_shear (a * 4 ^ ν + b) (x z) w) := by
-  obtain ⟨t, ht, u, u0, h⟩ := exists_scaled_duplication_span_eq (fun S => finite_span_of_slot_degree_bounds ι R S (((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)).trans le)) hAssignment2 hCutOut2 ((Nat.add_le_add_right (Nat.le_add_left _ _) 5).trans le)
+theorem exists_scaling_tensor_span_eq (slot_degree_growth_bounds : TowerGrowthBounds) (finite_span_of_slot_degree_bounds : EffectiveHomogeneousNullstellensatz) {R β : ℕ} {x : T → ι → Q} {L : BiquadraticMatrix ι} (hAdditionLaw : ProjectiveAdditionLaw x L) (hCutOut : CutOutByHomogeneousRelations β x) (le : Fintype.card ι + β + 5 ≤ R) (ν a b : ℕ) (hb : slotDegree 2 R * 4 ^ ν ≤ b) :
+    ∃ c : T → Q, (∀ z, c z ≠ 0) ∧ span Q (range fun J z => c z * toTensor2 (tensorPower a (x (2 ^ ν • z))) (tensorPower b (x z)) J) = span Q (range fun w z => tensorPower (a * 4 ^ ν + b) (x z) w) := by
+  obtain ⟨t, ht, u, u0, h⟩ := exists_scaled_duplication_span_eq (fun S => finite_span_of_slot_degree_bounds ι R S (((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)).trans le)) hAdditionLaw hCutOut ((Nat.add_le_add_right (Nat.le_add_left _ _) 5).trans le)
   obtain ⟨s, hs, c, c0, e⟩ := iterate_doubling_span_relation u0 h ν
   have htLeSlot : t ≤ slotDegree 2 R := (le_tower_factorial_of_le_add (slot_degree_growth_bounds.2.1 1 R) ht).trans (slot_degree_growth_bounds.2.2.1 1 R _ le_rfl)
   refine ⟨c ^ a, fun z => pow_ne_zero _ (c0 z), ?_⟩

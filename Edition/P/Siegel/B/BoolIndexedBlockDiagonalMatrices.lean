@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.IsKeyConsistent
 open Matrix Complex Filter Topology Metric Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
@@ -57,8 +57,8 @@ def symmetrizeMap (g : ℕ) : Point3 g →ₗ[ℂ] CoordinateFamily g where
   toFun := sym
   map_add' v w := by ext i j; simp only [sym, of_apply, Matrix.add_apply]; split_ifs <;> rfl
   map_smul' c w := by ext i j; simp only [sym, of_apply, Matrix.smul_apply]; split_ifs <;> rfl
-theorem sym_of_isSymm {τ : CoordinateFamily g} (h : τ.IsSymm) : sym (projective_chart_result_of_embedding τ) = τ := by
-  ext i j; simp only [sym, of_apply, projective_chart_result_of_embedding]; split_ifs; exacts [rfl, h.apply i j]
+theorem sym_of_isSymm {τ : CoordinateFamily g} (h : τ.IsSymm) : sym (upperTriangularCoords τ) = τ := by
+  ext i j; simp only [sym, of_apply, upperTriangularCoords]; split_ifs; exacts [rfl, h.apply i j]
 theorem fromBlocks_posDef {A B : Matrix (Fin g) (Fin g) ℝ} (hA : A.PosDef) (hB : B.PosDef) : (fromBlocks A 0 0 B).PosDef := by
   refine .of_dotProduct_mulVec_pos (hA.1.fromBlocks (by simp) hB.1) fun x hx => ?_
   have a := hA.posSemidef.dotProduct_mulVec_nonneg (x ∘ .inl)
@@ -93,18 +93,18 @@ theorem doubling_compatibility_assembly : SiegelProductReduction := by
     rcases e2 g x with _ | _ <;> rcases finSumFinEquiv.symm y with _ | _ <;> simp
   refine ⟨fun j => ⟨LinearMap.toContinuousLinearMap
       { toFun := blockComponent3 j
-        map_add' := fun v w => congrArg (fun τ : CoordinateFamily (g + g) => projective_chart_result_of_embedding (τ.submatrix (copyIndex j) (copyIndex j))) ((symmetrizeMap _).map_add v w)
-        map_smul' := fun v w => congrArg (fun τ : CoordinateFamily (g + g) => projective_chart_result_of_embedding (τ.submatrix (copyIndex j) (copyIndex j))) ((symmetrizeMap _).map_smul v w) },
+        map_add' := fun v w => congrArg (fun τ : CoordinateFamily (g + g) => upperTriangularCoords (τ.submatrix (copyIndex j) (copyIndex j))) ((symmetrizeMap _).map_add v w)
+        map_smul' := fun v w => congrArg (fun τ : CoordinateFamily (g + g) => upperTriangularCoords (τ.submatrix (copyIndex j) (copyIndex j))) ((symmetrizeMap _).map_smul v w) },
       fun _ => rfl⟩, ⟨LinearMap.toContinuousLinearMap
       { toFun := blockDiagPoint
         map_add' := fun v w => funext fun p => ?_
         map_smul' := fun v w => funext fun p => ?_ }, fun _ => rfl⟩, fun j v h => ⟨hSumSpec _, ?_⟩,
     fun v => ⟨fun j => ?_, fun h => ⟨hs v h, hMapPair v h, fun γ δ e => ?_, fun κ v' h' e j x => ?_⟩⟩⟩
   · have a : ∀ a b : Point3 g, sym (a + b) = sym a + sym b := (symmetrizeMap g).map_add
-    simp only [blockDiagPoint, projective_chart_result_of_embedding, submatrix_apply, Pi.add_apply, a]
+    simp only [blockDiagPoint, upperTriangularCoords, submatrix_apply, Pi.add_apply, a]
     rcases finSumFinEquiv.symm p.1.1 with _ | _ <;> rcases finSumFinEquiv.symm p.1.2 with _ | _ <;> simp
   · have a : ∀ b : Point3 g, sym (v • b) = v • sym b := (symmetrizeMap g).map_smul v
-    simp only [blockDiagPoint, projective_chart_result_of_embedding, submatrix_apply, Pi.smul_apply, a]
+    simp only [blockDiagPoint, upperTriangularCoords, submatrix_apply, Pi.smul_apply, a]
     rcases finSumFinEquiv.symm p.1.1 with _ | _ <;> rcases finSumFinEquiv.symm p.1.2 with _ | _ <;> simp
   · rw [blockComponent3, sym_of_isSymm ((hSumSpec v).submatrix _)]
     exact h.2.submatrix fun a b e => (copyIndex_inj.1 e).2

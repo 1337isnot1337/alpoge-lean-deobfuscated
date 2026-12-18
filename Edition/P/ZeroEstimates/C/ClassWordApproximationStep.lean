@@ -32,7 +32,7 @@ end AdmissibleFamily
 open AdmissibleFamily
 
 theorem Setup2.exists_rat_shift_approx (w : Setup2) {ω : PrimeWeights2} {S G : ℝ} (hreg : GrowthScale ω S G) {k : ℕ} (hk : (k : ℝ) ≤ G)
-    {σ : ℝ} (hσ : 1 ≤ σ) (hSigmaLe3 : σ ≤ S) (π π' : Fin k → PartitionPath CoordSlot) (hπ : ∀ v, (π v).IsAdapted2 ∧ (π' v).IsAdapted2)
+    {σ : ℝ} (hσ : 1 ≤ σ) (hSigmaLe3 : σ ≤ S) (π π' : Fin k → PartitionPath CoordSlot) (hπ : ∀ v, (π v).IsFinitelyAdapted ∧ (π' v).IsFinitelyAdapted)
     (hn : ∀ v, norm2 (w.A.F (π v)) ≤ σ ∧ norm2 (w.A.F (π' v)) ≤ σ) {u : w.A.M.F} {R B : ℝ} (hu : IsRat w.d u R B)
     (hR : R ≤ S ^ 3) (hB : B ≤ G) :
     ∃ y : Fin k → w.A.M.F,

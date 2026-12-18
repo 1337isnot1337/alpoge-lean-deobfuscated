@@ -34,8 +34,8 @@ theorem exists_finite_homogeneous_defining_set {A κ : Type} [Finite κ] (θ : A
     {P : MvPolynomial κ ℂ | (∃ k, P.IsHomogeneous k) ∧ ∀ T ∈ W, eval (θ T) P = 0}).1 (IsNoetherian.noetherian _)
   exact ⟨s, a, fun x h P k h1 h2 => (Submodule.span_le (p := RingHom.ker (eval x))).2 h
     (b.le (Submodule.subset_span ⟨⟨k, h1⟩, h2⟩))⟩
-theorem monomial_map_apply {κ κ' : Type} (α : κ' → κ →₀ ℕ) (x : κ → ℂ) (i : κ') : degree_le_of_bounded_shear α x i = eval x (monomial (α i) 1) := by
-  simp [eval_monomial, degree_le_of_bounded_shear]
+theorem monomial_map_apply {κ κ' : Type} (α : κ' → κ →₀ ℕ) (x : κ → ℂ) (i : κ') : monomialMap α x i = eval x (monomial (α i) 1) := by
+  simp [eval_monomial, monomialMap]
 
 theorem slotDegree {o κ : Type} (π : o → κ → κ) (e : ℕ) (β : o × κ →₀ ℕ) :
     (e • β.mapDomain fun k => (k.1, π k.1 k.2)).degree = e * β.degree ∧ (∀ χ : o → ℚ,
@@ -61,8 +61,8 @@ theorem exists_model_stable_under_translate (G : GeometricAndArithmeticHypothese
   obtain ⟨π, ζ, h1, -, h2⟩ := h γ hγ
   have t := slotDegree (fun o => π o) e
   refine ⟨⟨_, _, fun i => (t _).1.trans ((congrArg _ (Z.deg i)).trans (t _).1.symm), fun S hS a => Z.ind S hS fun i =>
-    ⟨Z.deg i, fun S' b => mul_left_cancel₀ (Nat.cast_ne_zero.2 e0.ne') (((t _).2.1 fun o => mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ S' *ᵥ mul_vec_eq_of_cm_fixed_torsion o).symm.trans
-      (((a i).2 S' b).trans ((t _).2.1 fun o => mul_vec_eq_of_cm_fixed_torsion o ⬝ᵥ S' *ᵥ mul_vec_eq_of_cm_fixed_torsion o)))⟩⟩, fun δ hδ T ⟨⟨a, b⟩, c⟩ => ?_⟩
+    ⟨Z.deg i, fun S' b => mul_left_cancel₀ (Nat.cast_ne_zero.2 e0.ne') (((t _).2.1 fun o => pairIndicator o ⬝ᵥ S' *ᵥ pairIndicator o).symm.trans
+      (((a i).2 S' b).trans ((t _).2.1 fun o => pairIndicator o ⬝ᵥ S' *ᵥ pairIndicator o)))⟩⟩, fun δ hδ T ⟨⟨a, b⟩, c⟩ => ?_⟩
   obtain ⟨d1, d2⟩ := (blockSumEmbedding.mem δ).1 hδ
   obtain ⟨u, -, d3⟩ := d2 T a
   obtain ⟨s, -, hsEq⟩ := h2 _ (arithmeticAction_mem_of_terms G l d1 a)

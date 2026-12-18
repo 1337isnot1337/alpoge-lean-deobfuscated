@@ -1,6 +1,6 @@
 /- Reading edition
-Derives a logarithmic bound from the intermediate scale inequality and uses it to
-establish the spacing conditions needed for system existence.
+A square-root bound on the scale controls its logarithm and the spacing of the
+grid. These estimates let us build a good system from the assumed lifts.
 -/
 
 import P.PrimeSelection.T.TowerBoundAssembly
@@ -14,8 +14,8 @@ import P.Arithmetic.G.GoodApproximationSystemAssembly
 
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone E E.ScaleApproximation E.PrimeLifting
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
+    AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone E E.ScaleApproximation E.PrimeLifting
 
 theorem spacing_of_log_le_scale {n : ℕ} {J t : ℝ} (hT : 10 ^ 6 * ((ArithBounds.orderCutoff 2000 n :
     ℝ) + 1) ^ 3 ≤ t) (hScalePowerLeJ : t ^ (growthParameter n * 530) ≤ J)
@@ -23,7 +23,7 @@ theorem spacing_of_log_le_scale {n : ℕ} {J t : ℝ} (hT : 10 ^ 6 * ((ArithBoun
   have m0 : (0 : ℝ) ≤ ArithBounds.orderCutoff 2000 n := Nat.cast_nonneg _
   have m1 : (n : ℝ) ≤ ArithBounds.orderCutoff 2000 n := Nat.cast_le.2 (le_trans (le_max_left n 10) (le_max_left _ _))
   have hTwoThousandLeMax : 2000 ≤ ArithBounds.orderCutoff 2000 n := le_max_right _ _
-  have ResidueVector : (ArithBounds.orderCutoff 2000 n : ℝ) + 1 ≤ ((ArithBounds.orderCutoff 2000 n : ℝ) + 1) ^ 3 :=
+  have hCutoffLeCube : (ArithBounds.orderCutoff 2000 n : ℝ) + 1 ≤ ((ArithBounds.orderCutoff 2000 n : ℝ) + 1) ^ 3 :=
       le_self_pow₀ (by linarith) (by norm_num)
   have lin : 10 ^ 6 * ((ArithBounds.orderCutoff 2000 n : ℝ) + 1) ≤ t := by linarith
   have t2 : (2000 : ℝ) ≤ t := by linarith
@@ -44,7 +44,7 @@ theorem log_le_of_sqrt_scale_bound {n K : ℕ} {J t : ℝ} (hn : 0 < n) (hT : 10
     ℝ) + 1) ^ 3 ≤ t) (hScalePowerLeJ : t ^ K ≤ J)
     (h : 5 * (2 * Real.log J + 4) ^ n ≤ √t) : Real.log J ≤ t := by
   have m0 : (0 : ℝ) ≤ ArithBounds.orderCutoff 2000 n := Nat.cast_nonneg _
-  have ResidueVector : (1 : ℝ) ≤ ((ArithBounds.orderCutoff 2000 n : ℝ) + 1) ^ 3 := one_le_pow₀ (by linarith)
+  have hOneLeCutoffCube : (1 : ℝ) ≤ ((ArithBounds.orderCutoff 2000 n : ℝ) + 1) ^ 3 := one_le_pow₀ (by linarith)
   have t1 : (1 : ℝ) ≤ t := by linarith
   have hLogJNonneg : 0 ≤ Real.log J := Real.log_nonneg ((one_le_pow₀ t1).trans hScalePowerLeJ)
   have scale2 : 2 * Real.log J + 4 ≤ (2 * Real.log J + 4) ^ n := le_self_pow₀ (by linarith) hn.ne'

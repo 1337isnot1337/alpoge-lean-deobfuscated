@@ -104,7 +104,7 @@ theorem span_columns_eq_of_supported (hg : finitaryLinearGroup.Support2 g d) : S
 
 omit [Fact p.Prime] in
 theorem determinedBy_coord_forms_of_mem_span {a : LevelVector p j} (ha : a ∈ Submodule.span (ZMod (p ^ (j + 1))) (survives g '' s)) :
-    determinedBy (tripleForm _ ι a) fun ω (l : s) => left_supplement_of_base ι g l ω := by
+    determinedBy (tripleForm _ ι a) fun ω (l : s) => coordForm ι g l ω := by
   intro ω ω' e
   induction ha using Submodule.span_induction with
   | mem a h =>
@@ -140,7 +140,7 @@ structure MassNormalizedLevel (x : LevelFunction W (j + 1)) (m : ℝ) : Prop whe
   mass : ∀ E, Uniform2 E → pairing2 (partitionValue W E) (x E) = m
 
 def V (ι : ℕ ↪ ℕ) (x : LevelFunction W (j + 1)) (g : LinearGroup p j)
-    (s : Finset ℕ) : W.M.F := coneSum s fun l => x (left_supplement_of_base ι g l)
+    (s : Finset ℕ) : W.M.F := coneSum s fun l => x (coordForm ι g l)
 
 variable {x y : LevelFunction W (j + 1)} {m : ℝ}
 
@@ -163,7 +163,7 @@ theorem supportedOn_columnBox (hx : Eqv x) (hg : finitaryLinearGroup.Support2 g 
 
 variable [W.IsDense]
 
-theorem growth_up_massNormalized {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G) :
+theorem growth_up_massNormalized {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G) :
     MassNormalizedLevel (G.up (j + 1)) (j * dyadicScale η) :=
   let ⟨symmetric2, flat, symmetricData, unit, mass, _⟩ := AuxiliaryTheory.PrimeCoordinates.Good.up_properties h hG (Nat.le_succ j)
   ⟨symmetric2, flat, symmetricData, unit, mass⟩
@@ -295,10 +295,10 @@ theorem finset_box_sum_linear_combination (hx : MassNormalizedLevel x m) {E : σ
     (fun N l l' h hN => hPUnitStep.2 N l l' _ h hN) M hM (by simp)).2
 
 theorem exists_flat_cone_coord_values (hx : EquivariantPolarFamily x) (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (s : Finset ℕ) :
-    ∃ 𝒦 : Set W.M.F, FlatSubcone 𝒦 ∧ (∀ l ∈ s, x (left_supplement_of_base ι g l) ∈ 𝒦) ∧ ∀ y ∈ 𝒦, InFixedPolar y := by
+    ∃ 𝒦 : Set W.M.F, FlatSubcone 𝒦 ∧ (∀ l ∈ s, x (coordForm ι g l) ∈ 𝒦) ∧ ∀ y ∈ 𝒦, InFixedPolar y := by
   have hU := AuxiliaryTheory.PrimeCoordinates.ShearSymmetry.nondegenerate_coord_forms_finset ι g s
   obtain ⟨K, hK, hmem, hN⟩ := AuxiliaryTheory.PrimeCoordinates.exists_flatSubcone_of_indep (AuxiliaryTheory.PrimeCoordinates.nondegenerate_family_iff.1 hU).2
-    (x := fun l : s => x (ShearSymmetry.left_supplement_of_base ι g l)) fun l =>
+    (x := fun l : s => x (ShearSymmetry.coordForm ι g l)) fun l =>
       ⟨hx.outputNode _ (AuxiliaryTheory.PrimeCoordinates.ShearSymmetry.nondegenerate_coord_form ι g l),
         AuxiliaryTheory.PrimeCoordinates.Eqv.perm_apply_eq_of_fixes_torsion hx.eqv (AuxiliaryTheory.PrimeCoordinates.ShearSymmetry.nondegenerate_coord_form ι g l)⟩
   exact ⟨K, hK, fun l hl => hmem ⟨l, hl⟩, hN⟩
@@ -310,8 +310,8 @@ theorem columnBox_eq_of_span_eq (hx : MassNormalizedLevel x m)
   have : Fact (1 < p ^ (j + 1)) := ⟨Nat.one_lt_pow (Nat.succ_ne_zero j) (Fact.out : p.Prime).one_lt⟩
   obtain ⟨i, M, hM, hRowEq2⟩ := exists_matrix_coordinate_vectors e
   have coe : ∀ (K : Set W.M.F), FlatSubcone K → ∀ (g : LinearGroup p j) (t : Finset ℕ),
-      (∀ l ∈ t, x (left_supplement_of_base ι g l) ∈ K) →
-      (coneSum t fun l => x (left_supplement_of_base ι g l)) = coneSum Finset.univ fun l : t => x (left_supplement_of_base ι g l) := by
+      (∀ l ∈ t, x (coordForm ι g l) ∈ K) →
+      (coneSum t fun l => x (coordForm ι g l)) = coneSum Finset.univ fun l : t => x (coordForm ι g l) := by
     intro K hK g t hm
     have ht : (Finset.univ : Finset t).map (Function.Embedding.subtype _) = t :=
         Finset.attach_map_val
@@ -322,9 +322,9 @@ theorem columnBox_eq_of_span_eq (hx : MassNormalizedLevel x m)
   unfold V
   rw [coe K hK g s hmem, coe K' hK' g' s' hMem]
   have hMapUniv : (Finset.univ : Finset s).map i.toEmbedding = Finset.univ := Finset.map_univ_equiv i
-  rw [← hMapUniv, hK'.cone_sum_map i.toEmbedding (u := fun l : s' => x (left_supplement_of_base ι g' l)) fun l _ =>
+  rw [← hMapUniv, hK'.cone_sum_map i.toEmbedding (u := fun l : s' => x (coordForm ι g' l)) fun l _ =>
       hMem _ (i l).2]
-  have hE : ∀ α : s, left_supplement_of_base ι g' ↑(i α) = ratio_scalar_descends (M α) fun β : s => left_supplement_of_base ι g ↑β := by
+  have hE : ∀ α : s, coordForm ι g' ↑(i α) = ratio_scalar_descends (M α) fun β : s => coordForm ι g ↑β := by
     intro α
     show tripleForm _ ι ((g' : LevelVector p j ≃ₗ[ZMod (p ^ (j + 1))] LevelVector p j) (Finsupp.single (↑(i α)) 1)) = _
     rw [hRowEq2 α, tripleForm_linear_combination]
@@ -342,14 +342,14 @@ theorem columnBox_inFixedPolar (hx : EquivariantPolarFamily x) : InFixedPolar (V
 theorem columnBox_mem_polar (hx : Eqv x) : V ι x g s ∈ IsFiberStable W ι g := by
   exact IsBoxCone.coneSum fixedPolar_isCone fun l _ => mem_polar_of_fixedByStabilizer (Eqv.perm_apply_eq_of_fixes_torsion hx (nondegenerate_coord_form ι g l))
 
-theorem gram_columnBox_of_fixed (hx : EquivariantPolarFamily x) {i : ℕ} (hi : i ∈ s) {u : W.M.F} (hu : Invariant2 (left_supplement_of_base ι g i) u) :
-    pairing2 (V ι x g s) u = pairing2 (x (left_supplement_of_base ι g i)) u := by
+theorem gram_columnBox_of_fixed (hx : EquivariantPolarFamily x) {i : ℕ} (hi : i ∈ s) {u : W.M.F} (hu : Invariant2 (coordForm ι g i) u) :
+    pairing2 (V ι x g s) u = pairing2 (x (coordForm ι g i)) u := by
   classical
   obtain ⟨K, hK, hmem, hN⟩ := exists_flat_cone_coord_values hx ι g s
-  set f : ℕ → W.M.F := fun l => x (left_supplement_of_base ι g l)
-  set Z := fun ω (l : s.erase i) => left_supplement_of_base ι g l ω
-  have hfix : ∀ l, Invariant2 (left_supplement_of_base ι g l) (f l) := fun l => Eqv.perm_apply_eq_of_fixes_torsion hx.eqv (nondegenerate_coord_form ι g l)
-  have hSingleton : determinedBy (left_supplement_of_base ι g i) fun ω (l : ({i} : Finset ℕ)) => left_supplement_of_base ι g l ω :=
+  set f : ℕ → W.M.F := fun l => x (coordForm ι g l)
+  set Z := fun ω (l : s.erase i) => coordForm ι g l ω
+  have hfix : ∀ l, Invariant2 (coordForm ι g l) (f l) := fun l => Eqv.perm_apply_eq_of_fixes_torsion hx.eqv (nondegenerate_coord_form ι g l)
+  have hSingleton : determinedBy (coordForm ι g i) fun ω (l : ({i} : Finset ℕ)) => coordForm ι g l ω :=
     fun _ _ e => congrFun e ⟨i, Finset.mem_singleton_self i⟩
   have hEraseBoxSum : InFixedPolar (coneSum (s.erase i) f) :=
     hN _ (IsBoxCone.coneSum ⟨hK.zero, hK.smul, hK.box⟩ fun l hl => hmem l (Finset.mem_of_mem_erase hl))
@@ -408,7 +408,7 @@ theorem shear_smul_columnBox_box (hx : MassNormalizedLevel x m) {τ : RenamingGr
   have one : finitaryLinearGroup.Support2 (1 : LinearGroup p j) d := ⟨fun _ _ => rfl, fun l hl i hi => by
     have := Finsupp.support_single_subset hi
     simp_all⟩
-  have hAtOne : ∀ (ι : ℕ ↪ ℕ) l, left_supplement_of_base ι (1 : LinearGroup p j) l = coord2 (p ^ (j + 1)) (ι l) := fun ι l =>
+  have hAtOne : ∀ (ι : ℕ ↪ ℕ) l, coordForm ι (1 : LinearGroup p j) l = coord2 (p ^ (j + 1)) (ι l) := fun ι l =>
       linear_form_single_one ι l
   have hF : partitionValue W (restrictTo (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) = V evenEmbedding (partitionValue W : LevelFunction W (j + 1)) (1 : LinearGroup p j)
       (Finset.range d) := by

@@ -24,7 +24,7 @@ end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.PrimeCoordinates.isAdmissibl
 namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.PrimeCoordinates.ImportedGap
 export _root_.AuxiliaryTheory.PrimeCoordinates.ImportedGap (F_congr_ae AdmissibleScale ZeroPreservingLipschitz base_proof card_zeroTwoThree ratIndicator)
 export _root_.AuxiliaryTheory.PrimeCoordinates.ImportedGap (interpField_add_of_disjoint coe_baseCoeff coe_hom_of_nonneg fieldEnergy exists_renaming_transport admissibleScale_weightTarget)
-export _root_.AuxiliaryTheory.PrimeCoordinates.ImportedGap (interpolationFormula_of_admissible importedHeightGapProof pointCoeff_eq_of_target triple_six_coeffs_supported_six_two fibreInterp_eq_interpField hom)
+export _root_.AuxiliaryTheory.PrimeCoordinates.ImportedGap (interpolationFormula_of_admissible fiberDensity pointCoeff_eq_of_target triple_six_coeffs_supported_six_two fibreInterp_eq_interpField hom)
 export _root_.AuxiliaryTheory.PrimeCoordinates.ImportedGap (projectiveVectors_independent ratio_scalar_descends zeroPreservingLipschitz_baseProof zeroPreservingLipschitz_importedGapProof triple_density_bound_outside_middle projective_six_ne_two)
 export _root_.AuxiliaryTheory.PrimeCoordinates.ImportedGap (parameter_bounds)
 end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.PrimeCoordinates.ImportedGap
@@ -69,14 +69,14 @@ def energy (η l : ℝ) (μ : ℝ) : ℝ≥0 := (min (hi2 η l - μ) (2 * μ - 2
 
 def windowWeight (η l : ℝ) : ℝ → ℝ≥0 := (joinShiftedUnit η l).indicator 1
 
-structure Orthogonal2 (p : ℕ) (η l : ℝ) : Prop where
+structure WindowBounds (p : ℕ) (η l : ℝ) : Prop where
   hSevenLeP4 : 7 ≤ p
   hEtaPos : 0 < η
   hComponent9 : η < 1 / 4
   loBound : 1 ≤ lo η l
   hip : hi2 η l ≤ p
 
-theorem Orthogonal2.one_le_l {p : ℕ} {η l : ℝ} (h : Orthogonal2 p η l) : 1 ≤ l := by
+theorem WindowBounds.one_le_l {p : ℕ} {η l : ℝ} (h : WindowBounds p η l) : 1 ≤ l := by
   have h1 := h.loBound
   have := h.hEtaPos
   have := h.hComponent9
@@ -85,8 +85,8 @@ theorem Orthogonal2.one_le_l {p : ℕ} {η l : ℝ} (h : Orthogonal2 p η l) : 1
   push_neg at hl
   nlinarith [mul_pos (show (0 : ℝ) < 1 - η / 4 by linarith) (show (0 : ℝ) < 1 - l by linarith)]
 
-theorem Orthogonal2.of_bounds {p : ℕ} {η l : ℝ} (hSevenLeP4 : 7 ≤ p) (hEtaPos : 0 < η) (hComponent9 : η < 1 / 4) (hTwoLeL2 : 2 ≤ l)
-    (lp : 2 * l ≤ p) : Orthogonal2 p η l where
+theorem WindowBounds.of_bounds {p : ℕ} {η l : ℝ} (hSevenLeP4 : 7 ≤ p) (hEtaPos : 0 < η) (hComponent9 : η < 1 / 4) (hTwoLeL2 : 2 ≤ l)
+    (lp : 2 * l ≤ p) : WindowBounds p η l where
   hSevenLeP4 := hSevenLeP4
   hEtaPos := hEtaPos
   hComponent9 := hComponent9
@@ -95,11 +95,11 @@ theorem Orthogonal2.of_bounds {p : ℕ} {η l : ℝ} (hSevenLeP4 : 7 ≤ p) (hEt
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem Orthogonal2.window_subset_ico_one_p {η l : ℝ} (h : Orthogonal2 p η l) : joinShiftedUnit η l ⊆ Set.Ico 1 (p : ℝ) := by
+theorem WindowBounds.window_subset_ico_one_p {η l : ℝ} (h : WindowBounds p η l) : joinShiftedUnit η l ⊆ Set.Ico 1 (p : ℝ) := by
   intro μ hμ
   exact ⟨h.loBound.trans hμ.1.le, hμ.2.trans_le h.hip⟩
 
-private theorem Orthogonal2.lo_pos_and_le_hi2 {η l : ℝ} (h : Orthogonal2 p η l) : 0 < lo η l ∧ lo η l ≤ hi2 η l := by
+private theorem WindowBounds.lo_pos_and_le_hi2 {η l : ℝ} (h : WindowBounds p η l) : 0 < lo η l ∧ lo η l ≤ hi2 η l := by
   have := h.hEtaPos; have := h.hComponent9; have := h.one_le_l; simp only [lo, hi2]; constructor <;> nlinarith
 
 theorem is_admissible_weight_window_weight (η l : ℝ) : isAdmissibleWeight p (windowWeight η l) := by
@@ -117,7 +117,7 @@ private theorem coe_window_weight {η l : ℝ} (μ : ℝ) :
     ((windowWeight η l μ : NNReal) : ℝ) = (joinShiftedUnit η l).indicator (fun _ => (1 : ℝ)) μ := by
   by_cases hμ : μ ∈ joinShiftedUnit η l <;> simp [windowWeight, hμ]
 
-private theorem integral_indicator_window_log_measure {η l : ℝ} (h : Orthogonal2 p η l) (f : ℝ → ℝ) :
+private theorem integral_indicator_window_log_measure {η l : ℝ} (h : WindowBounds p η l) (f : ℝ → ℝ) :
     ∫ μ, (joinShiftedUnit η l).indicator f μ ∂logMeasure p = ∫ μ in lo η l..hi2 η l, μ⁻¹ * f μ := by
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi2
   rw [joinShiftedUnit, integral_indicator measurableSet_Ioo, logMeasure,
@@ -130,7 +130,7 @@ private theorem integral_indicator_window_log_measure {η l : ℝ} (h : Orthogon
   have : 0 ≤ μ⁻¹ := inv_nonneg.mpr (hlo.trans hμ.1).le
   simp [ENNReal.toReal_ofReal this, smul_eq_mul]
 
-theorem Orthogonal2.integral_window_indicator {η l : ℝ} (h : Orthogonal2 p η l) : ∫ μ, (windowWeight η l μ : ℝ) ∂logMeasure p = logWindowWidth η ∧
+theorem WindowBounds.integral_window_indicator {η l : ℝ} (h : WindowBounds p η l) : ∫ μ, (windowWeight η l μ : ℝ) ∂logMeasure p = logWindowWidth η ∧
     ∫ μ, μ * (windowWeight η l μ : ℝ) ∂logMeasure p = hi2 η l - lo η l ∧
     ∫ μ, μ ^ 2 * (windowWeight η l μ : ℝ) ∂logMeasure p = (hi2 η l ^ 2 - lo η l ^ 2) / 2 := by
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi2
@@ -155,7 +155,7 @@ theorem Orthogonal2.integral_window_indicator {η l : ℝ} (h : Orthogonal2 p η
         simp only; field_simp [hpos μ hμ]]
     simp [integral_id]
 
-theorem Orthogonal2.energy_le_and_pos_iff {η l : ℝ} (h : Orthogonal2 p η l) (μ : ℝ) :
+theorem WindowBounds.energy_le_and_pos_iff {η l : ℝ} (h : WindowBounds p η l) (μ : ℝ) :
     (energy η l μ : ℝ) ≤ η * l / 2 ∧ (0 < energy η l μ ↔ μ ∈ joinShiftedUnit η l) := by
   have := h.hEtaPos; have := h.one_le_l
   refine ⟨?_, ?_⟩
@@ -168,7 +168,7 @@ theorem Orthogonal2.energy_le_and_pos_iff {η l : ℝ} (h : Orthogonal2 p η l) 
   · simp only [energy, Real.toNNReal_pos, lt_min_iff, joinShiftedUnit, Set.mem_Ioo]
     constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
-theorem Orthogonal2.dyadic_scale_le_eta {η l : ℝ} (h : Orthogonal2 p η l) : η / 2 ≤ logWindowWidth η ∧ logWindowWidth η ≤ η ∧ Real.exp
+theorem WindowBounds.dyadic_scale_le_eta {η l : ℝ} (h : WindowBounds p η l) : η / 2 ≤ logWindowWidth η ∧ logWindowWidth η ≤ η ∧ Real.exp
     (logWindowWidth η) ≤ 1 + η := by
   have := h.hEtaPos; have := h.hComponent9
   have hd : 0 < 1 - η / 4 := by linarith
@@ -194,7 +194,7 @@ private theorem integral_exp_decay_le_inv {a b c : ℝ} (hc : 0 < c) :
   simp only [neg_sub, sub_self, neg_zero, Real.exp_zero, smul_eq_mul, one_div]
   constructor <;> nlinarith
 
-theorem Orthogonal2.integral_sq_energy_deficit_le {η l : ℝ} (h : Orthogonal2 p η l) {ρ : ℝ} (hρ : 1 ≤ ρ) :
+theorem WindowBounds.integral_sq_energy_deficit_le {η l : ℝ} (h : WindowBounds p η l) {ρ : ℝ} (hρ : 1 ≤ ρ) :
     ∫ μ in joinShiftedUnit η l, (max (l - ρ * energy η l μ) 0) ^ 2 ∂logMeasure p ≤ l ^ 2 / ρ := by
   have := h.hEtaPos; have := h.hComponent9; have := h.one_le_l
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi2
@@ -268,14 +268,14 @@ theorem Orthogonal2.integral_sq_energy_deficit_le {η l : ℝ} (h : Orthogonal2 
 open ImportedGap
 
 private theorem sum_comp_gap_eq_comp_density (N : Finset (OnePoint (ZMod p))) (s : OnePoint (ZMod p))
-    (ω : NNReal) (g : NNReal → ℝ) (hg : g 0 = 0) : ∑ t, g (importedHeightGapProof N s t ω) = g (uniformLimitDensity N ω) := by
+    (ω : NNReal) (g : NNReal → ℝ) (hg : g 0 = 0) : ∑ t, g (fiberDensity N s t ω) = g (uniformLimitDensity N ω) := by
   obtain ⟨h1, h2⟩ := ImportedGap.pointCoeff_eq_of_target N s (squareInterp N ω s) (ω := ω) fun _ => rfl
   rw [Finset.sum_eq_single (squareInterp N ω s) (fun u _ hu => by rw [h2 u hu, hg]) (by simp), h1]
 
 private theorem field_energy_hom_independent_of_point (N : Finset (OnePoint (ZMod p))) (s s' : OnePoint (ZMod p))
     (γ : ℝ → NNReal) (μ : ℝ) :
-    fieldEnergy (hom (base_proof N) γ μ) (fun t => hom (importedHeightGapProof N s t) γ μ) =
-      fieldEnergy (hom (base_proof N) γ μ) (fun t => hom (importedHeightGapProof N s' t) γ μ) := by
+    fieldEnergy (hom (base_proof N) γ μ) (fun t => hom (fiberDensity N s t) γ μ) =
+      fieldEnergy (hom (base_proof N) γ μ) (fun t => hom (fiberDensity N s' t) γ μ) := by
   simp only [fieldEnergy]
   congr 1
   have key := fun s₀ => sum_comp_gap_eq_comp_density N s₀ (γ μ / μ.toNNReal)
@@ -283,7 +283,7 @@ private theorem field_energy_hom_independent_of_point (N : Finset (OnePoint (ZMo
       ((μ.toNNReal * x : NNReal) : ℝ) * (μ.toNNReal * x : NNReal)) (by simp)
   exact (key s).trans (key s').symm
 
-private theorem Orthogonal2.mul_density_le_of_outside_interval {η l : ℝ} (h : Orthogonal2 p η l) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) {ω : ℝ≥0}
+private theorem WindowBounds.mul_density_le_of_outside_interval {η l : ℝ} (h : WindowBounds p η l) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) {ω : ℝ≥0}
     (hω : μ * ω = l) (joinShiftedUnit : ¬ (2 < 3 * (ω : ℝ) ∧ 3 * (ω : ℝ) < 4)) :
     μ * uniformLimitDensity (zeroTwoThreePoints p) ω ≤ 4 * lo η l - 3 * l := by
   have hSevenLeP4 := h.hSevenLeP4
@@ -367,19 +367,19 @@ private theorem Orthogonal2.mul_density_le_of_outside_interval {η l : ℝ} (h :
       have := mul_le_mul_of_nonneg_left h5 (by linarith : (0 : ℝ) ≤ p)
       nlinarith
 
-private theorem hom_weight_bounds_and_sum {η l : ℝ} (hP : Orthogonal2 p η l) {μ : ℝ}
+private theorem hom_weight_bounds_and_sum {η l : ℝ} (hP : WindowBounds p η l) {μ : ℝ}
     (hμ : μ ∈ Set.Ico 1 (p : ℝ)) :
     hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
-        hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ ≤ doubleLowerThreshold η l ∧
+        hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ ≤ doubleLowerThreshold η l ∧
       hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
-          hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6)) (fun _ => l.toNNReal)
+          hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6)) (fun _ => l.toNNReal)
               μ - doubleLowerThreshold η l =
         energy η l μ ∧
       ((hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
-          hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6)) (fun _ => l.toNNReal) μ :
+          hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6)) (fun _ => l.toNNReal) μ :
               NNReal) : ℝ) +
         ((hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
-          hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ :
+          hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ :
               NNReal) : ℝ) =
         3 * l := by
   have hLargeP := hP.hSevenLeP4
@@ -396,21 +396,21 @@ private theorem hom_weight_bounds_and_sum {η l : ℝ} (hP : Orthogonal2 p η l)
     rw [ImportedGap.coe_hom_of_nonneg hμ0.le, ImportedGap.coe_baseCoeff, ImportedGap.card_zeroTwoThree hLargeP]
     push_cast
     rfl
-  have hg : ∀ u, (hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) u) (fun _ => l.toNNReal) μ : ℝ) =
-      μ * importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) u ω := fun _ => ImportedGap.coe_hom_of_nonneg hμ0.le
-  have hab : (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω : ℝ) +
-      importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω = uniformLimitDensity (zeroTwoThreePoints p) ω := by
+  have hg : ∀ u, (hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) u) (fun _ => l.toNNReal) μ : ℝ) =
+      μ * fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) u ω := fun _ => ImportedGap.coe_hom_of_nonneg hμ0.le
+  have hab : (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω : ℝ) +
+      fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω = uniformLimitDensity (zeroTwoThreePoints p) ω := by
     exact_mod_cast (ImportedGap.triple_six_coeffs_supported_six_two hLargeP ω).1
   have hθ : ((doubleLowerThreshold η l : NNReal) : ℝ) = l * (2 - η / 2) :=
     Real.coe_toNNReal _ (by nlinarith)
   have hLEtaLeQuarter : l * η ≤ l / 4 := by nlinarith
   have hD0 := (uniformLimitDensity (zeroTwoThreePoints p) ω).2
-  have ha0 := (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω).2
-  have hSixTwoCoeffNonneg := (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω).2
+  have ha0 := (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω).2
+  have hSixTwoCoeffNonneg := (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω).2
   have hMuDensityNonneg : 0 ≤ μ * (uniformLimitDensity (zeroTwoThreePoints p) ω : ℝ) := mul_nonneg hμ0.le hD0
-  have hMuSixTwoLeDensity : μ * (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω : ℝ) ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω :=
+  have hMuSixTwoLeDensity : μ * (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω : ℝ) ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω :=
     mul_le_mul_of_nonneg_left (by linarith) hμ0.le
-  have hMuSixSixLeDensity : μ * (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω : ℝ) ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω :=
+  have hMuSixSixLeDensity : μ * (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω : ℝ) ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω :=
     mul_le_mul_of_nonneg_left (by linarith) hμ0.le
   rw [← NNReal.coe_le_coe, ← NNReal.coe_inj, NNReal.coe_sub_def, energy, Real.coe_toNNReal']
   simp only [NNReal.coe_add, hx, hg, hθ, hi2, lo]
@@ -433,7 +433,7 @@ private theorem hom_weight_bounds_and_sum {η l : ℝ} (hP : Orthogonal2 p η l)
       rw [min_eq_right (by linarith)]
       linear_combination (3 / 2) * hw + (1 / 2) * hE
   · have h5 : μ * (uniformLimitDensity (zeroTwoThreePoints p) ω : ℝ) ≤ 4 * (l * (1 - η / 4)) - 3 * l := by
-      simpa only [lo] using Orthogonal2.mul_density_le_of_outside_interval hP hμ hw hSubset36
+      simpa only [lo] using WindowBounds.mul_density_le_of_outside_interval hP hμ hw hSubset36
     refine ⟨by linarith, ?_⟩
     rw [max_eq_right (by linarith), max_eq_right]
     rcases not_and_or.mp hSubset36 with h | h
@@ -446,8 +446,8 @@ private theorem hom_eq_of_weight_bounds2 {γ : ℝ → NNReal}
     {μ : ℝ} (N : Finset (OnePoint (ZMod p))) (s : OnePoint (ZMod p)) (hμ : 1 ≤ μ)
     (hPowLe49 : γ μ = 0 ∨ 2 * μ ≤ N.card * (γ μ : ℝ) ∧ (γ μ : ℝ) ≤ μ) :
     hom (base_proof N) γ μ = {μ | γ μ ≠ 0}.indicator Real.toNNReal μ ∧
-      (∀ u, u ≠ s → hom (importedHeightGapProof N s u) γ μ = 0) ∧
-      hom (base_proof N) γ μ + hom (importedHeightGapProof N s s) γ μ = N.card * γ μ - μ.toNNReal := by
+      (∀ u, u ≠ s → hom (fiberDensity N s u) γ μ = 0) ∧
+      hom (base_proof N) γ μ + hom (fiberDensity N s s) γ μ = N.card * γ μ - μ.toNNReal := by
   by_cases h0 : γ μ = 0
   · have hb := ImportedGap.ZeroPreservingLipschitz.hom_eq_zero (ImportedGap.zeroPreservingLipschitz_baseProof N) h0
     refine ⟨by simp [hb, h0], fun u _ =>
@@ -555,7 +555,7 @@ theorem exists_integrand_fibre_interp_norm_sq (N : Finset (OnePoint (ZMod p))) :
       ∀ γ, isAdmissibleWeight p γ → ∀ s, norm2 (fibreInterp p N (fun v => B.F γ (pencilLine p d d' v)) s) ^ 2 = ∫ μ, Q μ
           (γ μ) ∂B.m := by
   refine ⟨fun μ τ => ImportedGap.fieldEnergy (ImportedGap.hom (ImportedGap.base_proof N) (fun _ => τ) μ)
-    (fun t => ImportedGap.hom (ImportedGap.importedHeightGapProof N OnePoint.infty t) (fun _ => τ) μ), fun
+    (fun t => ImportedGap.hom (ImportedGap.fiberDensity N OnePoint.infty t) (fun _ => τ) μ), fun
         μ => ?_, ?_, ?_⟩
   · simp [fieldEnergy, (zeroPreservingLipschitz_baseProof N).hom_eq_zero (γ := fun _ => 0) (μ := μ) rfl,
       fun t => (zeroPreservingLipschitz_importedGapProof N OnePoint.infty t).hom_eq_zero (γ := fun _ => 0) (μ := μ) rfl]
@@ -568,7 +568,7 @@ theorem exists_integrand_fibre_interp_norm_sq (N : Finset (OnePoint (ZMod p))) :
       ImportedGap.AdmissibleScale.norm_field_sq_eq_integral B' (ImportedGap.admissibleScale_weightTarget N s hγ), hm]
     exact integral_congr_ae (ae_of_all _ fun μ => field_energy_hom_independent_of_point N s OnePoint.infty γ μ)
 
-theorem exists_admissible_fibre_interp_weights {η l : ℝ} (h : Orthogonal2 p η l) : ∃ lowerWeight2 upperWeight : ℝ → ℝ≥0, isAdmissibleWeight p lowerWeight2
+theorem exists_admissible_fibre_interp_weights {η l : ℝ} (h : WindowBounds p η l) : ∃ lowerWeight2 upperWeight : ℝ → ℝ≥0, isAdmissibleWeight p lowerWeight2
     ∧ isAdmissibleWeight p upperWeight ∧
     (∀ μ ∈ Set.Ico (1 : ℝ) p, upperWeight μ ≤ doubleLowerThreshold η l ∧ lowerWeight2 μ - doubleLowerThreshold η l = energy η l μ ∧
         (lowerWeight2 μ + upperWeight μ : ℝ) = 3 * l) ∧

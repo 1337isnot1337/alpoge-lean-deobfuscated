@@ -1,7 +1,9 @@
 /- Reading edition
-Defines cascade modulus parameters, their nonzero instances, a jointly nondegenerate tuple
-of modular random variables, coordinatewise modular casts, alternating carry-free base
-digits, and recursive coupled variables across cascade levels.
+Defines cascade modulus parameters, their nonzero instances, a tuple of modular
+random variables with a uniformity hypothesis, coordinatewise modular casts, alternating
+signs, digit values, and recursive coupled variables across cascade levels.
+Warning: the field `exists_uniform_multiplier_of_lifts` states uniformity of the tuple.
+No multiplier or lift appears. `totalVGram` is a natural power, not a Gram quantity.
 -/
 
 module

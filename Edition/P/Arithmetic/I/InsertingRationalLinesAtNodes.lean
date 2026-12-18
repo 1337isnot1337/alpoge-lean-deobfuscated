@@ -47,12 +47,12 @@ abbrev ReductionChart.toSkeleton (C : ReductionChart L Ω F) : NodalConfiguratio
   fin := by simp
   other _ h := (h rfl).elim
 
-abbrev ReductionChart.underlying_model_of_model (C : ReductionChart L Ω F) : ReductionData5 F C.toSkeleton := ⟨fun _ => C.m, fun _ => C.red, fun _ => C.z⟩
+abbrev ReductionChart.toReductionData (C : ReductionChart L Ω F) : ReductionData5 F C.toSkeleton := ⟨fun _ => C.m, fun _ => C.red, fun _ => C.z⟩
 
 structure IsCompatibleReductionChart (b : Valuation Ω ℝ≥0) {S : NodalConfiguration L} (M : GaussianRayAgreement Ω F S) (β : S.ComponentPlace) (c : Ω) (C : ReductionChart L Ω F) : Prop where
   lower_bound : M.IsAdmissibleScale b β c
   mid : M.IsMidValuation b β c C.m
-  verts : IsReductionModel b C.underlying_model_of_model
+  verts : IsReductionModel b C.toReductionData
   coord : C.z = M.par β / algebraMap Ω F c
   out : ∀ x, M.Over x β → (C.τ x = none ↔ b c < b (x.val (M.par β)))
   dir : ∀ x, M.Over x β → ∀ l, C.τ x = some l ↔ b (x.val (M.par β) / c - algebraMap L Ω l) < 1
@@ -80,7 +80,7 @@ instance instCurveFunctionFieldExtended {E : Finset S.ComponentPlace} (C : E →
 
 def includeDirections {E : Finset S.ComponentPlace} (C : E → ReductionChart L Ω F) (β : S.ComponentPlace) : Σ i, Place5 L (S.extendedField C i) := ⟨.inl β.1, β.2⟩
 
-def gadget_inputs_of_ingredients {E : Finset S.ComponentPlace} (C : E → ReductionChart L Ω F) (e : E) (l : Option L) : Σ i, Place5 L (S.extendedField C i) :=
+def insertedLinePlace {E : Finset S.ComponentPlace} (C : E → ReductionChart L Ω F) (e : E) (l : Option L) : Σ i, Place5 L (S.extendedField C i) :=
   ⟨.inr e, (C e).pt l⟩
 
 structure ExtendedPlaceInvolution {E : Finset S.ComponentPlace} (C : E → ReductionChart L Ω F) where
@@ -89,9 +89,9 @@ structure ExtendedPlaceInvolution {E : Finset S.ComponentPlace} (C : E → Reduc
   fin : {β | other4 β ≠ β}.Finite
   other : ∀ β, other4 β ≠ β → (other4 β).1 ≠ β.1
   keep : ∀ β, β ∉ E → S.other4 β ∉ E → other4 (S.includeDirections C β) = S.includeDirections C (S.other4 β)
-  head : ∀ e : E, other4 (S.includeDirections C e.1) = S.gadget_inputs_of_ingredients C e none
-  tail : ∀ e : E, other4 (S.includeDirections C (S.other4 e.1)) = S.gadget_inputs_of_ingredients C e (some 0)
-  free : ∀ e l, l ≠ 0 → other4 (S.gadget_inputs_of_ingredients C e (some l)) = S.gadget_inputs_of_ingredients C e (some l)
+  head : ∀ e : E, other4 (S.includeDirections C e.1) = S.insertedLinePlace C e none
+  tail : ∀ e : E, other4 (S.includeDirections C (S.other4 e.1)) = S.insertedLinePlace C e (some 0)
+  free : ∀ e l, l ≠ 0 → other4 (S.insertedLinePlace C e (some l)) = S.insertedLinePlace C e (some l)
 
 def ExtendedPlaceInvolution.toSkeleton {S : NodalConfiguration L} {E : Finset S.ComponentPlace} {C : E → ReductionChart L Ω F} (I : S.ExtendedPlaceInvolution C) : NodalConfiguration L where
   ι := S.ι ⊕ E
@@ -104,7 +104,7 @@ def ExtendedPlaceInvolution.toSkeleton {S : NodalConfiguration L} {E : Finset S.
   fin := I.fin
   other := I.other
 
-def ExtendedPlaceInvolution.underlying_model_of_model {S : NodalConfiguration L} {E : Finset S.ComponentPlace} {C : E → ReductionChart L Ω F} (I : S.ExtendedPlaceInvolution C) (V : ReductionData5 F S) : ReductionData5 F I.toSkeleton where
+def ExtendedPlaceInvolution.extendReductionData {S : NodalConfiguration L} {E : Finset S.ComponentPlace} {C : E → ReductionChart L Ω F} (I : S.ExtendedPlaceInvolution C) (V : ReductionData5 F S) : ReductionData5 F I.toSkeleton where
   v := Sum.elim V.v fun e => (C e).m
   red | .inl i => V.red i
       | .inr e => (C e).red
@@ -155,7 +155,7 @@ def WittWeightAtLeast : Prop := ∀ β a (c c' : Ω), M.v β.1 (c • a) = 1 →
   ∑ᶠ (x) (_ : M.Over x β), x.order3 a = β.2.order3 (M.red β.1 (c • a)) +
     if β ∈ S.nodeSupport2 then (S.other4 β).2.order3 (M.red (S.other4 β).1 (c' • a)) else 0
 
-def Orthogonal2 (b : Valuation Ω ℝ≥0) : Prop := ∀ β, M.par β ∈ M.CoordPolynomial β ∧ β.2.order3 (M.red β.1 (M.par β)) = 1 ∧
+def HasNodalParameters (b : Valuation Ω ℝ≥0) : Prop := ∀ β, M.par β ∈ M.CoordPolynomial β ∧ β.2.order3 (M.red β.1 (M.par β)) = 1 ∧
   (β ∈ S.nodeSupport2 → ∃ c, c ≠ 0 ∧ b c < 1 ∧ M.par β * M.par (S.other4 β) = algebraMap Ω F c)
 
 def orthogonalCore (b : Valuation Ω ℝ≥0) : Prop :=
@@ -184,7 +184,7 @@ def exists_conjugating {T : Set S.ι} (D : S.ComplementPlaceInvolution T) (sp : 
   par β := if (S.other4 (S.includeComplementPlace T β)).1 ∈ T then p (S.includeComplementPlace T β) else M.par (S.includeComplementPlace T β)
 
 def modelWithSpecializationAndParameters {E : Finset S.ComponentPlace} {C : E → ReductionChart L Ω F} (I : S.ExtendedPlaceInvolution C) (sp : Place5 Ω F → I.toSkeleton.ComponentPlace) (p : I.toSkeleton.ComponentPlace → F) :
-    GaussianRayAgreement Ω F I.toSkeleton := { I.underlying_model_of_model M.toReductionData5 with sp := sp, par := p }
+    GaussianRayAgreement Ω F I.toSkeleton := { I.extendReductionData M.toReductionData5 with sp := sp, par := p }
 
 end GaussianRayAgreement
 
@@ -206,12 +206,12 @@ structure IsInsertionRefinement {S S' : NodalConfiguration L} {M : GaussianRayAg
 structure IsInsertedModel {S : NodalConfiguration L} (M : GaussianRayAgreement Ω F S) {E : Finset S.ComponentPlace} {C : E → ReductionChart L Ω F} (I : S.ExtendedPlaceInvolution C)
     (sp : Place5 Ω F → I.toSkeleton.ComponentPlace) (p : I.toSkeleton.ComponentPlace → F) : Prop where
   keep : ∀ β, β ∉ E → S.other4 β ∉ E → ∀ x, (M.modelWithSpecializationAndParameters I sp p).Over x (S.includeDirections C β) ↔ M.Over x β
-  cut : ∀ e l x, (M.modelWithSpecializationAndParameters I sp p).Over x (S.gadget_inputs_of_ingredients C e l) ↔ M.Over x e.1 ∧ (C e).τ x = l
+  cut : ∀ e l x, (M.modelWithSpecializationAndParameters I sp p).Over x (S.insertedLinePlace C e l) ↔ M.Over x e.1 ∧ (C e).τ x = l
   includeDirections : ∀ β, p (S.includeDirections C β) = M.par β
-  inf : ∀ e, p (S.gadget_inputs_of_ingredients C e none) = (C e).z⁻¹
-  fin : ∀ e l, p (S.gadget_inputs_of_ingredients C e (some l)) = (C e).z - algebraMap Ω F (algebraMap L Ω l)
+  inf : ∀ e, p (S.insertedLinePlace C e none) = (C e).z⁻¹
+  fin : ∀ e l, p (S.insertedLinePlace C e (some l)) = (C e).z - algebraMap Ω F (algebraMap L Ω l)
   nodes : (∀ β, S.includeDirections C β ∈ I.toSkeleton.nodeSupport2 ↔ β ∈ S.nodeSupport2) ∧
-    ∀ e l, S.gadget_inputs_of_ingredients C e l ∈ I.toSkeleton.nodeSupport2 ↔ l = none ∨ l = some 0
-  cases : ∀ β' : I.toSkeleton.ComponentPlace, (∃ β, β' = S.includeDirections C β) ∨ ∃ e l, β' = S.gadget_inputs_of_ingredients C e l
+    ∀ e l, S.insertedLinePlace C e l ∈ I.toSkeleton.nodeSupport2 ↔ l = none ∨ l = some 0
+  cases : ∀ β' : I.toSkeleton.ComponentPlace, (∃ β, β' = S.includeDirections C β) ∨ ∃ e l, β' = S.insertedLinePlace C e l
 
 end ArithmeticCore.ValuedFunctionFields

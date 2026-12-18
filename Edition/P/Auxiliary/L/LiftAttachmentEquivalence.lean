@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs an explicit state splitting map between a lifted block tensor and an attached
-selector tensor, verifies it preserves entries and weights, and concludes the two tensors
-degenerate to each other.
+Constructs a local injective map split from liftedTensor to controlledTensor that
+preserves entries, surjects onto nonzero states, and preserves total weights on
+nonzero states, proving mutual degeneration via degenerates_both_of_injective.
 -/
 
 module
@@ -17,35 +17,35 @@ namespace AuxiliaryTheory.PlanarValuation.BlockCalculus
 section tot
 variable (a : WeightedTensor) {M : Type} [Fintype M] (v₀ : a.V)
 
-theorem upper_stack_attach_copies {Q : Type} [Fintype Q] [DecidableEq Q] (c : a.X v₀ → M) (q : Q → EuclideanPlane) (z) :
-    (a.diagonalColorTensor v₀ c q).UpperStack z = a.UpperStack fun v => z (.inl v) := by
-  have : (a.diagonalColorTensor v₀ c q).UpperStack z = (∑ v, a.wt v (z (.inl v)) + ∑ _p : Q, 0) + a.w0 :=
+theorem totalWeight_attachCopies {Q : Type} [Fintype Q] [DecidableEq Q] (c : a.X v₀ → M) (q : Q → EuclideanPlane) (z) :
+    (a.attachCopies v₀ c q).totalWeight z = a.totalWeight fun v => z (.inl v) := by
+  have : (a.attachCopies v₀ c q).totalWeight z = (∑ v, a.wt v (z (.inl v)) + ∑ _p : Q, 0) + a.w0 :=
     congrArg (· + a.w0) (Fintype.sum_sum_type _)
-  simpa [WeightedTensor.UpperStack] using this
+  simpa [WeightedTensor.totalWeight] using this
 
-theorem weight_addVertexWeight (g : a.X v₀ → ℝ) (x) : (a.addWeightAt v₀ g).UpperStack x = a.UpperStack x + g (x v₀) := by
-  have : (a.addWeightAt v₀ g).UpperStack x = ∑ v : a.V, (a.wt v (x v) + if h : v = v₀ then g (h ▸ x v) else 0) + a.w0 := by
+theorem weight_addVertexWeight (g : a.X v₀ → ℝ) (x) : (a.addWeightAt v₀ g).totalWeight x = a.totalWeight x + g (x v₀) := by
+  have : (a.addWeightAt v₀ g).totalWeight x = ∑ v : a.V, (a.wt v (x v) + if h : v = v₀ then g (h ▸ x v) else 0) + a.w0 := by
     congr!
   rw [this, sum_add_distrib, Finset.sum_dite_eq']
-  simp only [mem_univ, ite_true, WeightedTensor.UpperStack]
+  simp only [mem_univ, ite_true, WeightedTensor.totalWeight]
   ring
 
-theorem weight_attach (c : a.X v₀ → M) (Y : M → WeightedTensor) (z) : (a.attachFamily v₀ c Y).UpperStack z =
-    a.UpperStack (fun v => z (.inl v)) + (Y (c (z (.inl v₀)))).w0 +
+theorem weight_attach (c : a.X v₀ → M) (Y : M → WeightedTensor) (z) : (a.attachFamily v₀ c Y).totalWeight z =
+    a.totalWeight (fun v => z (.inl v)) + (Y (c (z (.inl v₀)))).w0 +
       ∑ m, ∑ v, Option.elim (z (.inr ⟨m, v⟩)) 0 ((Y m).wt v) := by
-  have : (a.attachFamily v₀ c Y).UpperStack z =
+  have : (a.attachFamily v₀ c Y).totalWeight z =
       (∑ v : a.V, (a.wt v (z (.inl v)) + if h : v = v₀ then (Y (c (h ▸ z (.inl v)))).w0 else 0) +
         ∑ p : Σ m, (Y m).V, Option.elim (z (.inr p)) 0 ((Y p.1).wt p.2)) + a.w0 := by
     refine (congrArg (· + a.w0) (Fintype.sum_sum_type _)).trans ?_
     congr!
   rw [this, sum_add_distrib, Finset.sum_dite_eq', Fintype.sum_sigma]
-  simp only [mem_univ, ite_true, WeightedTensor.UpperStack]
+  simp only [mem_univ, ite_true, WeightedTensor.totalWeight]
   ring
 end tot
 
-def triv : WeightedTensor := WeightedTensor.scaleParameter (V := Empty) Unit Empty.elim
+def triv : WeightedTensor := WeightedTensor.diagonalTensor (V := Empty) Unit Empty.elim
 
-theorem triv_T (x) : triv.T x = 1 := by simp [triv, WeightedTensor.scaleParameter]
+theorem triv_T (x) : triv.T x = 1 := by simp [triv, WeightedTensor.diagonalTensor]
 
 theorem triv_T_ne_zero : triv.T ≠ 0 := fun h => one_ne_zero ((triv_T fun u : Empty => u.elim).symm.trans (congrFun h _))
 
@@ -65,7 +65,7 @@ def branchSelector : Bool → WeightedTensor := Bool.rec triv (P.toTensor3 h h)
 
 def controlledTensor : WeightedTensor := ((rightBlankBlock H K ⊞ Z).toTensor3 h s).attachFamily .o (component2 (rightBlankBlock H K) Z h s .o) (branchSelector P h)
 
-def liftedTensor : WeightedTensor := ((P.liftIndex K ⊞ Z).toTensor3 h s).diagonalColorTensor .o (component2 (P.liftIndex K) Z h s .o) H.d
+def liftedTensor : WeightedTensor := ((P.liftIndex K ⊞ Z).toTensor3 h s).attachCopies .o (component2 (P.liftIndex K) Z h s .o) H.d
 
 def liftedState (a : P.O ⊕ Z.O) (b : ((P.Z × K') × K) ⊕ Z.Z) (k : K) (x : ∀ l, H.X l) (β : H.L → Bool) :
     ∀ v, (liftedTensor P Z h s).X v := Sum.rec (CellSide.assemble2 a b k x) β
@@ -77,11 +77,11 @@ def attachedState (a : Unit ⊕ Z.O) (b : K ⊕ Z.Z) (k : K) (x : ∀ l, H.X l) 
     | ⟨true, v⟩ => y v
 
 theorem exists_liftedState (x : ∀ v, (liftedTensor P Z h s).X v) : ∃ a b k y β, x = liftedState P Z h s a b k y β :=
-  ⟨x (.inl .o), x (.inl .z), x (.inl .t), fun l => x (.inl (.auxiliaryBlockCompatibility l)), fun l => x (.inr l), by
+  ⟨x (.inl .o), x (.inl .z), x (.inl .t), fun l => x (.inl (.label l)), fun l => x (.inr l), by
     funext v; rcases v with (_ | _ | _ | _) | _ <;> rfl⟩
 
 theorem exists_attachedState (x : ∀ v, (controlledTensor P Z h s).X v) : ∃ a b k x' y, x = attachedState P Z h s a b k x' y :=
-  ⟨x (.inl .o), x (.inl .z), x (.inl .t), fun l => x (.inl (.auxiliaryBlockCompatibility l)), fun v => x (.inr ⟨true, v⟩), by
+  ⟨x (.inl .o), x (.inl .z), x (.inl .t), fun l => x (.inl (.label l)), fun v => x (.inr ⟨true, v⟩), by
     funext v
     rcases v with (_ | _ | _ | _) | ⟨_ | _, v⟩
     exacts [rfl, rfl, rfl, rfl, v.elim, rfl]⟩
@@ -94,8 +94,8 @@ def blankOut (x : ∀ l, H.X l) (β : H.L → Bool) : ∀ l, H.X l := fun l => i
 
 def split (x : ∀ v, (liftedTensor P Z h s).X v) : ∀ v, (controlledTensor P Z h s).X v :=
   attachedState P Z h s (Sum.map (fun _ => ()) id (x (.inl .o))) (Sum.map (·.2) id (x (.inl .z))) (x (.inl .t))
-    (blankOut (fun l => x (.inl (.auxiliaryBlockCompatibility l))) fun l => x (.inr l))
-    (innerState P Z h (x (.inl .o)) (x (.inl .z)) (fun l => x (.inl (.auxiliaryBlockCompatibility l))) fun l => x (.inr l))
+    (blankOut (fun l => x (.inl (.label l))) fun l => x (.inr l))
+    (innerState P Z h (x (.inl .o)) (x (.inl .z)) (fun l => x (.inl (.label l))) fun l => x (.inr l))
 
 theorem split_liftedState (a b k x β) : split P Z h s (liftedState P Z h s a b k x β) =
     attachedState P Z h s (a.map (fun _ => ()) id) (b.map (·.2) id) k (blankOut x β) (innerState P Z h a b x β) := rfl
@@ -106,14 +106,14 @@ theorem split_loc : Loc (liftedTensor P Z h s) (controlledTensor P Z h s) (split
   · exact congrArg (Sum.map Prod.snd id) (e (.inl .z) rfl)
   · exact e (.inl .t) rfl
   · exact congrArg₂ (fun (β : Bool) (x : H.X l) => if β then H.blank l else x) (e (.inr l) rfl)
-      (e (.inl (.auxiliaryBlockCompatibility l)) rfl)
+      (e (.inl (.label l)) rfl)
   · exact v.elim
   · rcases v with _ | _ | _ | l
     · exact congrArg Sum.getLeft? (e (.inl .o) rfl)
     · exact congrArg (fun b : ((P.Z × K') × K) ⊕ Z.Z => b.getLeft?.map (·.1.1)) (e (.inl .z) rfl)
     · exact congrArg (fun b : ((P.Z × K') × K) ⊕ Z.Z => b.getLeft?.map (·.1.2)) (e (.inl .z) rfl)
     · exact congrArg₂ (fun (β : Bool) (x : H.X l) => if β then some x else none) (e (.inr l) rfl)
-        (e (.inl (.auxiliaryBlockCompatibility l)) rfl)
+        (e (.inl (.label l)) rfl)
 
 theorem split_injective : Function.Injective (split P Z h s) := by
   intro x x' e
@@ -123,12 +123,12 @@ theorem split_injective : Function.Injective (split P Z h s) := by
   have a2 : a.getLeft? = a'.getLeft? := congrFun e (.inr ⟨true, .o⟩)
   have hSecondEq : b.map (·.2) id = b'.map (·.2) id := congrFun e (.inl .z)
   have hFirstEq : b.getLeft?.map (·.1.1) = b'.getLeft?.map (·.1.1) := congrFun e (.inr ⟨true, .z⟩)
-  have hSecondFstEq : b.getLeft?.map (·.1.2) = b'.getLeft?.map (·.1.2) := congrFun e (.inr ⟨true, .t⟩)
+  have hFstSndEq : b.getLeft?.map (·.1.2) = b'.getLeft?.map (·.1.2) := congrFun e (.inr ⟨true, .t⟩)
   have hkEq : k = k' := congrFun e (.inl .t)
   have x1 : ∀ l, β l = β' l ∧ x l = x' l := fun l => by
-    have e1 : (if β l then H.blank l else x l) = if β' l then H.blank l else x' l := congrFun e (.inl (.auxiliaryBlockCompatibility l))
+    have e1 : (if β l then H.blank l else x l) = if β' l then H.blank l else x' l := congrFun e (.inl (.label l))
     have e2 : (if β l then some (x l) else none) = if β' l then some (x' l) else none :=
-      congrFun e (.inr ⟨true, .auxiliaryBlockCompatibility l⟩)
+      congrFun e (.inr ⟨true, .label l⟩)
     cases h1 : β l <;> cases h2 : β' l <;> simp_all
   obtain rfl : a = a' := by rcases a with a | a <;> rcases a' with a' | a' <;> simp_all
   obtain rfl : b = b' := by
@@ -229,7 +229,7 @@ theorem T_eq_T_split (x) : (liftedTensor P Z h s).T x = (controlledTensor P Z h 
   · rcases liftedState_cases P Z h s x h1 with ⟨a, b, k', k, y, rfl⟩ | ⟨a, b, k, y, rfl⟩
     exacts [T_split_left P Z h s a b k' k y, T_split_right P Z h s a b k y]
 
-theorem weight_attachedState (a b k x y) : (controlledTensor P Z h s).UpperStack (attachedState P Z h s a b k x y) =
+theorem weight_attachedState (a b k x y) : (controlledTensor P Z h s).totalWeight (attachedState P Z h s a b k x y) =
     (rightBlankBlock H K ⊞ Z).w a + ∑ l, H.wt l (x l) + ∑ v, (y v).elim 0 ((P.toTensor3 h h).wt v) := by
   have h0 : ∀ m, (branchSelector P h m).w0 = 0 := by rintro (_ | _) <;> rfl
   refine (weight_attach _ _ _ _ _).trans ?_
@@ -237,13 +237,13 @@ theorem weight_attachedState (a b k x y) : (controlledTensor P Z h s).UpperStack
   congr 1
   exact add_eq_left.2 (Fintype.sum_empty (ι := Empty) _)
 
-theorem weight_eq_weight_split (x) (hx : (liftedTensor P Z h s).T x ≠ 0) : (liftedTensor P Z h s).UpperStack x = (controlledTensor P Z h s).UpperStack (split P Z h s x) := by
-  refine (upper_stack_attach_copies _ _ _ _ _).trans ?_
+theorem weight_eq_weight_split (x) (hx : (liftedTensor P Z h s).T x ≠ 0) : (liftedTensor P Z h s).totalWeight x = (controlledTensor P Z h s).totalWeight (split P Z h s x) := by
+  refine (totalWeight_attachCopies _ _ _ _ _).trans ?_
   rcases liftedState_cases P Z h s x hx with ⟨a, b, k', k, y, rfl⟩ | ⟨a, b, k, y, rfl⟩
   · rw [split_left, weight_attachedState]
     refine (weight_toTensor_assemble (P.liftIndex K ⊞ Z) h s _ _ _ _).trans ?_
     have := weight_toTensor_assemble P h h a b k' y
-    simp only [WeightedTensor.UpperStack, add_zero] at this
+    simp only [WeightedTensor.totalWeight, add_zero] at this
     simp [H.weight_blank, this]
   · rw [split_right, weight_attachedState]
     refine (weight_toTensor_assemble (P.liftIndex K ⊞ Z) h s _ _ _ _).trans ?_

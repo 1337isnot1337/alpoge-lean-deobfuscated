@@ -26,7 +26,7 @@ abbrev interpolateWithUp (G : DigitFamily W j) (G' : DigitFamily W (j + 1)) (α 
   fun E => (1 - α) • G.up (j + 1) E ⊞₂ α • G' E
 
 omit [Fact p.Prime] in
-private theorem scaled_window_weight_bounds_and_formulas (h : Orthogonal2 p η l) {α : ℝ≥0} (hα : α ≤ 1) {k : ℕ}
+private theorem scaled_window_weight_bounds_and_formulas (h : WindowBounds p η l) {α : ℝ≥0} (hα : α ≤ 1) {k : ℕ}
     (hk : 2 * Real.exp (logWindowWidth η) ≤ k * α)
     {γ : ℝ → ℝ≥0} (e : ∀ μ, (γ μ : ℝ) = lo η l * α * windowWeight η l μ) (μ : ℝ) :
     (γ μ = 0 ∨ 2 * μ ≤ k * (γ μ : ℝ) ∧ (γ μ : ℝ) ≤ μ) ∧
@@ -45,7 +45,7 @@ private theorem scaled_window_weight_bounds_and_formulas (h : Orthogonal2 p η l
   · have z : γ μ = 0 := by simpa [window_indicator_eq_zero_of_not_mem hw] using e μ
     simp [z, scaledWeightSubId, supportRestrictedId, window_indicator_eq_zero_of_not_mem hw]
 
-private theorem abs_normalized_window_error_le (h : Orthogonal2 p η l) {k : ℝ} (hk : 0 < k) (μ : ℝ) :
+private theorem abs_normalized_window_error_le (h : WindowBounds p η l) {k : ℝ} (hk : 0 < k) (μ : ℝ) :
     |(μ / (k * lo η l) - k⁻¹) * windowWeight η l μ| ≤ η / k * windowWeight η l μ := by
   by_cases hw : μ ∈ joinShiftedUnit η l
   · rw [window_indicator_eq_one_of_mem hw, NNReal.coe_one, mul_one, mul_one]
@@ -66,7 +66,7 @@ private theorem thresholded_energy_admissible (k : ℕ) : isAdmissibleWeight p (
   (is_admissible_weight_energy η l).indicator3 (measurableSet_le (by fun_prop)
     (measurable_const.mul (measurable_coe_nnreal_real.comp (is_admissible_weight_energy (p := p) η l).1)))
 
-private theorem thresholded_energy_bounds (h : Orthogonal2 p η l) (k : ℕ) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
+private theorem thresholded_energy_bounds (h : WindowBounds p η l) (k : ℕ) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
     (thresholdedEnergy η l k μ = 0 ∨ 2 * μ ≤ k * (thresholdedEnergy η l k μ : ℝ) ∧ (thresholdedEnergy η l k μ : ℝ) ≤ μ) ∧
       |(k * energy η l μ : ℝ) - k * thresholdedEnergy η l k μ| ≤ 2 * hi2 η l * windowWeight η l μ ∧
       |(scaledWeightSubId k (thresholdedEnergy η l k) μ : ℝ) - k * thresholdedEnergy η l k μ| ≤ hi2 η l * windowWeight η l μ ∧
@@ -99,7 +99,7 @@ private theorem thresholded_energy_bounds (h : Orthogonal2 p η l) (k : ℕ) {μ
     sub_sub_cancel_left, abs_neg, sub_zero, abs_of_pos hMuPos]
   exact ⟨Or.inr ⟨hc, le⟩, by linarith [hw.2], hw.2.le, hw.2.le⟩
 
-variable [W.IsDense] {O : GrowthLiftData D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] {O : GrowthLiftData D η l G} (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem lift_scaled_window_interpolation {G' : DigitFamily W (j + 1)} (hG' : O.Lift 1 (windowWeight η l) G') {α : ℝ≥0} (hα : α ≤ 1) :
     O.Lift 1 (α • windowWeight η l) (interpolateWithUp G G' α) := by

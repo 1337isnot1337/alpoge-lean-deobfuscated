@@ -1,6 +1,6 @@
 /- Reading edition
-Defines bounded coordinate dependence and exponential cardinality bounds and proves
-composition rules for functions, products, and disjoint sums.
+Defines DependsOnAtMost for functions on Λ → W with composition rules, and proves
+cardinality bounds card ι ≤ z ^ c closed under products and disjoint sums for z ≥ 2.
 -/
 
 module
@@ -25,13 +25,13 @@ def DependsOnAtMost (A : ℕ) (φ : (Λ → W) → α) : Prop :=
 
 lemma DependsOnAtMost.mono {φ : (Λ → W) → α} (h : DependsOnAtMost A φ) (hA : A ≤ A') : DependsOnAtMost A' φ :=
   h.imp fun _ h => ⟨h.1.trans hA, h.2⟩
-lemma DependsOnAtMost.of_dist_le2 [Fintype ι] (g : ι → Λ) (ψ : (ι → W) → α) (h : Fintype.card ι ≤ A) :
+lemma DependsOnAtMost.of_card_le [Fintype ι] (g : ι → Λ) (ψ : (ι → W) → α) (h : Fintype.card ι ≤ A) :
     DependsOnAtMost A fun x => ψ fun i => x (g i) :=
   ⟨univ.image g, card_image_le.trans h, fun x y H => congrArg ψ <| funext fun i =>
     H _ (mem_image_of_mem _ (mem_univ _))⟩
 lemma DependsOnAtMost.one2 (i : Λ) (ψ : W → α) : DependsOnAtMost 1 fun x => ψ (x i) :=
-  DependsOnAtMost.of_dist_le2 (fun _ : Unit => i) (fun w => ψ (w ())) (by simp)
-lemma DependsOnAtMost.eq_zero_of_zsmul_eq_zero {β γ} {φ : (Λ → W) → α} {ψ : (Λ → W) → β} (h : DependsOnAtMost A φ) (h' : DependsOnAtMost A' ψ)
+  DependsOnAtMost.of_card_le (fun _ : Unit => i) (fun w => ψ (w ())) (by simp)
+lemma DependsOnAtMost.comp_binary {β γ} {φ : (Λ → W) → α} {ψ : (Λ → W) → β} (h : DependsOnAtMost A φ) (h' : DependsOnAtMost A' ψ)
     (g : α → β → γ) : DependsOnAtMost (A + A') fun x => g (φ x) (ψ x) := by
   obtain ⟨s, h1, h2⟩ := h; obtain ⟨t, hTBound, hTRelation⟩ := h'
   exact ⟨s ∪ t, (card_union_le ..).trans (by omega), fun x y H => by
@@ -52,14 +52,14 @@ lemma mul_le_pow_add {a b} (h : a ≤ z ^ c) (h' : b ≤ z ^ c') : a * b ≤ z ^
   rw [pow_add]; exact Nat.mul_le_mul h h'
 lemma self_le_pow_self (a : ℕ) : a ≤ z ^ a := (Nat.lt_pow_self hz.out).le
 
-def Condition (z c : ℕ) (ι : Type) [Fintype ι] : Prop := Fintype.card ι ≤ z ^ c
-lemma Condition.constantLift (ι : Type) [Fintype ι] : Condition z (Fintype.card ι) ι := self_le_pow_self _
-lemma Condition.fin : Condition z 1 (Fin z) := by simp [Condition]
-lemma Condition.abelianProd [Fintype ι] [Fintype α] (h : Condition z c ι) (h' : Condition z c' α) : Condition z (c + c') (ι × α) := by
-  simpa [Condition] using mul_le_pow_add h h'
-lemma Condition.sum2 [Fintype ι] [Fintype α] (h : Condition z c ι) (h' : Condition z c' α) :
-    Condition z (c + c' + 1) (ι ⊕ α) := by simpa [Condition] using add_le_pow_add_succ h h'
-lemma Condition.mono [Fintype ι] (h : Condition z c ι) (h' : c ≤ c') : Condition z c' ι := le_trans h (pow_mono_exponent h')
+def CardLePow (z c : ℕ) (ι : Type) [Fintype ι] : Prop := Fintype.card ι ≤ z ^ c
+lemma CardLePow.of_card (ι : Type) [Fintype ι] : CardLePow z (Fintype.card ι) ι := self_le_pow_self _
+lemma CardLePow.fin : CardLePow z 1 (Fin z) := by simp [CardLePow]
+lemma CardLePow.prod_bound [Fintype ι] [Fintype α] (h : CardLePow z c ι) (h' : CardLePow z c' α) : CardLePow z (c + c') (ι × α) := by
+  simpa [CardLePow] using mul_le_pow_add h h'
+lemma CardLePow.sum2 [Fintype ι] [Fintype α] (h : CardLePow z c ι) (h' : CardLePow z c' α) :
+    CardLePow z (c + c' + 1) (ι ⊕ α) := by simpa [CardLePow] using add_le_pow_add_succ h h'
+lemma CardLePow.mono [Fintype ι] (h : CardLePow z c ι) (h' : c ≤ c') : CardLePow z c' ι := le_trans h (pow_mono_exponent h')
 
 end
 end FiniteConstructions

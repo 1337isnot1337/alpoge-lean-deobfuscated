@@ -27,15 +27,15 @@ theorem quad_symplecticPairing (B V : IsPowerProductForm g r ℝ) (m : Fin r →
   ring
 
 theorem lift_mulVec_components (b : IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) (y : SymplecticIndex (g + r) → ℚ) :
-    restrictBaseCoordinates (group_compatibility_of_lifts 1 b c *ᵥ y) = restrictBaseCoordinates y - b *ᵥ negRightTail y ∧ negRightTail (group_compatibility_of_lifts 1 b c *ᵥ y) = negRightTail y ∧ leftTail (group_compatibility_of_lifts 1 b c *ᵥ y) =
+    restrictBaseCoordinates (jacobiBlockMatrix 1 b c *ᵥ y) = restrictBaseCoordinates y - b *ᵥ negRightTail y ∧ negRightTail (jacobiBlockMatrix 1 b c *ᵥ y) = negRightTail y ∧ leftTail (jacobiBlockMatrix 1 b c *ᵥ y) =
       leftTail y - bᵀ *ᵥ J (Fin g) ℚ *ᵥ restrictBaseCoordinates y - c *ᵥ negRightTail y + (2 : ℚ)⁻¹ • bᵀ *ᵥ J (Fin g) ℚ *ᵥ b *ᵥ negRightTail y := by
   have e0 : y ∘ e3 g r = Sum.elim (restrictBaseCoordinates y) (Sum.elim (leftTail y) (-negRightTail y)) := by
     funext k
     rcases k with i | j | j
     exacts [rfl, rfl, (neg_neg _).symm]
-  have e : (group_compatibility_of_lifts 1 b c *ᵥ y) ∘ e3 g r = Sum.elim (restrictBaseCoordinates y - b *ᵥ negRightTail y) (Sum.elim (leftTail y - bᵀ *ᵥ J (Fin g) ℚ *ᵥ restrictBaseCoordinates y -
+  have e : (jacobiBlockMatrix 1 b c *ᵥ y) ∘ e3 g r = Sum.elim (restrictBaseCoordinates y - b *ᵥ negRightTail y) (Sum.elim (leftTail y - bᵀ *ᵥ J (Fin g) ℚ *ᵥ restrictBaseCoordinates y -
       c *ᵥ negRightTail y + (2 : ℚ)⁻¹ • bᵀ *ᵥ J (Fin g) ℚ *ᵥ b *ᵥ negRightTail y) (-negRightTail y)) := by
-    rw [group_compatibility_of_lifts, matrixBlock, reindex_apply, submatrix_mulVec_equiv, Equiv.symm_symm, e0, Function.comp_assoc,
+    rw [jacobiBlockMatrix, matrixBlock, reindex_apply, submatrix_mulVec_equiv, Equiv.symm_symm, e0, Function.comp_assoc,
       Equiv.symm_comp_self, Function.comp_id, fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr,
       fromCols_mulVec_sumElim, fromRows_mulVec, fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr]
     simp only [Matrix.mul_one, one_mulVec, zero_mulVec, zero_add, mulVec_neg, neg_mulVec, sub_mulVec, smul_mulVec,
@@ -52,7 +52,7 @@ theorem to_real_one : toR (1 : MatrixFamily g ℚ) = 1 := Matrix.map_one _ Rat.c
 
 theorem mixedTheta_lift_invariant (h2 : GramDeterminantBounds) (h3 : MixedCoordinateStatement) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (y : SymplecticIndex (g + r) → ℚ) (b : IsPowerProductForm g r ℚ)
     (c : ReducedFourVertexData r ℚ) (hc : c.IsSymm) (hb : ∀ p q : IsPowerProductForm g r ℝ, (scaledBoxBudget p q).IsSymm) :
-    rankStructure (rationalSymplecticAction (group_compatibility_of_lifts 1 b c) T) (group_compatibility_of_lifts 1 b c *ᵥ y) = rankStructure T y := by
+    rankStructure (rationalSymplecticAction (jacobiBlockMatrix 1 b c) T) (jacobiBlockMatrix 1 b c *ᵥ y) = rankStructure T y := by
   obtain ⟨a1, a2, -⟩ := (h3 g r).1 T hT
   have a3 := ((h3 g r).2.1 (tau2 T) hT.2 (lowerUnit T) _ a2).2.2.2.2 1 (one_mem _) b c hc
   rw [a1, ((h2 g).2.2.1 _).1, to_real_one, Matrix.one_mul] at a3
@@ -88,7 +88,7 @@ theorem mixedTheta_lift_invariant (h2 : GramDeterminantBounds) (h3 : MixedCoordi
 
 def charVector {M : ℕ} (k : PreservesUpper g r M) : SymplecticIndex (g + r) → ℚ := Sum.elim
   (Fin.addCases (fun i => ((k.2 (.inl i) : ℕ) : ℚ) / M) fun _ => 0)
-  (Fin.addCases (fun i => ((k.2 (.inr i) : ℕ) : ℚ) / M) fun j => -mul_vec_eq_of_cm_fixed_torsion k.1 j)
+  (Fin.addCases (fun i => ((k.2 (.inr i) : ℕ) : ℚ) / M) fun j => -pairIndicator k.1 j)
 
 theorem coord_eq_mixedTheta {M : ℕ} (T : CoordinateFamily (g + r)) (k : PreservesUpper g r M) : co M T k = rankStructure T (charVector k) := by
   rw [co, charVector]
@@ -96,10 +96,10 @@ theorem coord_eq_mixedTheta {M : ℕ} (T : CoordinateFamily (g + r)) (k : Preser
   funext j
   refine Fin.addCases (fun i => by simp) (fun i => ?_) j
   rcases k with ⟨_ | p, c⟩
-  · simp [mul_vec_eq_of_cm_fixed_torsion]
-  · simp only [Fin.addCases_right, mul_vec_eq_of_cm_fixed_torsion, Option.elim]; split_ifs <;> simp
+  · simp [pairIndicator]
+  · simp only [Fin.addCases_right, pairIndicator, Option.elim]; split_ifs <;> simp
 
-theorem levelCharVector_components {M : ℕ} (k : PreservesUpper g r M) : ratVecToReal (restrictBaseCoordinates (charVector k)) = (fun i => ((k.2 i : ℕ) : ℝ) / M) ∧ negRightTail (charVector k) = mul_vec_eq_of_cm_fixed_torsion k.1 ∧
+theorem levelCharVector_components {M : ℕ} (k : PreservesUpper g r M) : ratVecToReal (restrictBaseCoordinates (charVector k)) = (fun i => ((k.2 i : ℕ) : ℝ) / M) ∧ negRightTail (charVector k) = pairIndicator k.1 ∧
     realPeriodCoords (ratVecToReal (leftTail (charVector k))) = 0 := by
   refine ⟨funext ?_, funext fun j => by simp [negRightTail, charVector], funext fun j => by simp [realPeriodCoords, ratVecToReal, leftTail, charVector]⟩
   rintro (i | i)
@@ -107,25 +107,25 @@ theorem levelCharVector_components {M : ℕ} (k : PreservesUpper g r M) : ratVec
   · show ((charVector k (.inr (Fin.castAdd r i)) : ℚ) : ℝ) = _; simp [charVector]
 
 theorem coeff_eq_theta {M : ℕ} {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (k : PreservesUpper g r M) : co M T k =
-    eval2 M (tau2 T) (lowerUnit T *ᵥ ratVecToReal (mul_vec_eq_of_cm_fixed_torsion k.1)) k.2 * ex (realPeriodCoords (ratVecToReal (mul_vec_eq_of_cm_fixed_torsion k.1)) ⬝ᵥ hSignSq T *ᵥ realPeriodCoords (ratVecToReal (mul_vec_eq_of_cm_fixed_torsion k.1)) / 2) := by
+    eval2 M (tau2 T) (lowerUnit T *ᵥ ratVecToReal (pairIndicator k.1)) k.2 * ex (realPeriodCoords (ratVecToReal (pairIndicator k.1)) ⬝ᵥ hSignSq T *ᵥ realPeriodCoords (ratVecToReal (pairIndicator k.1)) / 2) := by
   rw [coord_eq_mixedTheta, mixedTheta_eq_twisted_mul_exp hT, (levelCharVector_components k).1, (levelCharVector_components k).2.1, (levelCharVector_components k).2.2, add_zero]; rfl
 
 theorem coord_eq_shiftedTheta_mul_exp {M : ℕ} {T : CoordinateFamily (g + r)} (hT : T.IsSymm) (k : PreservesUpper g r M) : co M T k =
-    shiftedTeich (tau2 T) (fun i => ((k.2 i : ℕ) : ℝ) / M) (traceOrthogonalCenter T *ᵥ realPeriodCoords (ratVecToReal (mul_vec_eq_of_cm_fixed_torsion k.1))) *
-      ex (realPeriodCoords (ratVecToReal (mul_vec_eq_of_cm_fixed_torsion k.1)) ⬝ᵥ T.submatrix (Fin.natAdd g) (Fin.natAdd g) *ᵥ realPeriodCoords (ratVecToReal (mul_vec_eq_of_cm_fixed_torsion k.1)) / 2) := by
+    shiftedTeich (tau2 T) (fun i => ((k.2 i : ℕ) : ℝ) / M) (traceOrthogonalCenter T *ᵥ realPeriodCoords (ratVecToReal (pairIndicator k.1))) *
+      ex (realPeriodCoords (ratVecToReal (pairIndicator k.1)) ⬝ᵥ T.submatrix (Fin.natAdd g) (Fin.natAdd g) *ᵥ realPeriodCoords (ratVecToReal (pairIndicator k.1)) / 2) := by
   rw [coord_eq_mixedTheta, mixedTheta_eq_tsum, tsum_congr (thetaSummand_factor hT _), tsum_mul_right, (levelCharVector_components k).1, (levelCharVector_components k).2.1,
     (levelCharVector_components k).2.2, add_zero]; rfl
 
-theorem levelThetaNull_eq_theta {M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) : bound_of_combined_polynomial_families M τ c = realOrder τ fun i => ((c i : ℕ) : ℝ) / M := by
-  rw [bound_of_combined_polynomial_families, GaloisActionOnDomainPoints.epsilon_eq_first_offset_mul_ratio, theta_eq_classicalTheta]
+theorem levelThetaNull_eq_theta {M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) : thetaConstantAtLevel M τ c = realOrder τ fun i => ((c i : ℕ) : ℝ) / M := by
+  rw [thetaConstantAtLevel, GaloisActionOnDomainPoints.epsilon_eq_first_offset_mul_ratio, theta_eq_classicalTheta]
   congr 1
   funext i; simp
 
-theorem theta_at_zero_eq_theta_constants {M : ℕ} (τ : CoordinateFamily g) : eval2 M τ 0 = bound_of_combined_polynomial_families M τ := funext fun c => by
+theorem theta_at_zero_eq_theta_constants {M : ℕ} (τ : CoordinateFamily g) : eval2 M τ 0 = thetaConstantAtLevel M τ := funext fun c => by
   rw [eval2, lowerTail, levelThetaNull_eq_theta, add_zero]; simp [ex_zero]
 
-theorem coord_none_eq_thetaNull {M : ℕ} {T : CoordinateFamily (g + r)} (hT : T.IsSymm) (c : LayeredIndex g M) : co M T (none, c) = bound_of_combined_polynomial_families M (tau2 T) c := by
-  have : realPeriodCoords (ratVecToReal (mul_vec_eq_of_cm_fixed_torsion (none : UpperIndex r))) = 0 := funext fun j => by simp [realPeriodCoords, ratVecToReal, mul_vec_eq_of_cm_fixed_torsion]
+theorem coord_none_eq_thetaNull {M : ℕ} {T : CoordinateFamily (g + r)} (hT : T.IsSymm) (c : LayeredIndex g M) : co M T (none, c) = thetaConstantAtLevel M (tau2 T) c := by
+  have : realPeriodCoords (ratVecToReal (pairIndicator (none : UpperIndex r))) = 0 := funext fun j => by simp [realPeriodCoords, ratVecToReal, pairIndicator]
   rw [coord_eq_shiftedTheta_mul_exp hT, this, mulVec_zero, zero_dotProduct, zero_div, ex_zero, mul_one, levelThetaNull_eq_theta, theta_eq_shifted_theta_zero]
 
 section Prod
@@ -165,15 +165,15 @@ theorem mixedTheta_blockSum {s : CoordinateFamily (g₁ + r₁)} {T : Coordinate
     fun a b c d e f => by ring
   exact k _ _ _ _ _ _
 
-theorem index_vector_injective : Function.Injective (mul_vec_eq_of_cm_fixed_torsion : UpperIndex r → Fin r → ℚ) := by
-  have k : ∀ p q : {p : Fin r × Fin r // p.1 ≤ p.2}, mul_vec_eq_of_cm_fixed_torsion (some p) = mul_vec_eq_of_cm_fixed_torsion (some q) → ∀ j,
+theorem index_vector_injective : Function.Injective (pairIndicator : UpperIndex r → Fin r → ℚ) := by
+  have k : ∀ p q : {p : Fin r × Fin r // p.1 ≤ p.2}, pairIndicator (some p) = pairIndicator (some q) → ∀ j,
       j = p.1.1 ∨ j = p.1.2 → j = q.1.1 ∨ j = q.1.2 := fun p q h j hj => by
     by_contra hc
-    simpa only [mul_vec_eq_of_cm_fixed_torsion, Option.elim, if_pos hj, if_neg hc, one_ne_zero] using congrFun h j
+    simpa only [pairIndicator, Option.elim, if_pos hj, if_neg hc, one_ne_zero] using congrFun h j
   rintro (_ | p) (_ | q) h
   · rfl
-  · simpa [mul_vec_eq_of_cm_fixed_torsion] using congrFun h q.1.1
-  · simpa [mul_vec_eq_of_cm_fixed_torsion] using congrFun h p.1.1
+  · simpa [pairIndicator] using congrFun h q.1.1
+  · simpa [pairIndicator] using congrFun h p.1.1
   · have h1 := k p q h _ (.inl rfl)
     have h2 := k p q h _ (.inr rfl)
     have h3 := k q p h.symm _ (.inl rfl)
@@ -183,26 +183,26 @@ theorem index_vector_injective : Function.Injective (mul_vec_eq_of_cm_fixed_tors
     simp only [Fin.ext_iff, Fin.le_def] at h1 h2 h3 h4 h5 hQRight
     exact congrArg some (Subtype.ext (Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))))
 
-theorem exists_restricted_index {R : ℕ} {f : Fin r → Fin R} (hf : StrictMono f) (o : UpperIndex R) : ∃ o' : UpperIndex r, mul_vec_eq_of_cm_fixed_torsion o' = mul_vec_eq_of_cm_fixed_torsion o ∘ f := by
+theorem exists_restricted_index {R : ℕ} {f : Fin r → Fin R} (hf : StrictMono f) (o : UpperIndex R) : ∃ o' : UpperIndex r, pairIndicator o' = pairIndicator o ∘ f := by
   rcases o with _ | ⟨⟨a, b⟩, h⟩
   · exact ⟨none, rfl⟩
   have hi := fun j k => hf.injective.eq_iff (a := j) (b := k)
   by_cases ha : ∃ i, f i = a <;> by_cases hb : ∃ i, f i = b
   · obtain ⟨a, rfl⟩ := ha
     obtain ⟨b, rfl⟩ := hb
-    exact ⟨some ⟨(a, b), hf.le_iff_le.1 h⟩, funext fun j => by simp [mul_vec_eq_of_cm_fixed_torsion, hi]⟩
+    exact ⟨some ⟨(a, b), hf.le_iff_le.1 h⟩, funext fun j => by simp [pairIndicator, hi]⟩
   · obtain ⟨a, rfl⟩ := ha
-    exact ⟨some ⟨(a, a), le_rfl⟩, funext fun j => by simp [mul_vec_eq_of_cm_fixed_torsion, hi, not_exists.1 hb j]⟩
+    exact ⟨some ⟨(a, a), le_rfl⟩, funext fun j => by simp [pairIndicator, hi, not_exists.1 hb j]⟩
   · obtain ⟨b, rfl⟩ := hb
-    exact ⟨some ⟨(b, b), le_rfl⟩, funext fun j => by simp [mul_vec_eq_of_cm_fixed_torsion, hi, not_exists.1 ha j]⟩
-  · exact ⟨none, funext fun j => by simp [mul_vec_eq_of_cm_fixed_torsion, not_exists.1 ha j, not_exists.1 hb j]⟩
+    exact ⟨some ⟨(b, b), le_rfl⟩, funext fun j => by simp [pairIndicator, hi, not_exists.1 ha j]⟩
+  · exact ⟨none, funext fun j => by simp [pairIndicator, not_exists.1 ha j, not_exists.1 hb j]⟩
 
 theorem exists_index_extension_disjoint {R r' : ℕ} {f : Fin r → Fin R} (hf : StrictMono f) {f' : Fin r' → Fin R} (hd : ∀ j i, f' j ≠ f i)
-    (o' : UpperIndex r) : ∃ o : UpperIndex R, mul_vec_eq_of_cm_fixed_torsion o ∘ f = mul_vec_eq_of_cm_fixed_torsion o' ∧ mul_vec_eq_of_cm_fixed_torsion o ∘ f' = mul_vec_eq_of_cm_fixed_torsion none := by
+    (o' : UpperIndex r) : ∃ o : UpperIndex R, pairIndicator o ∘ f = pairIndicator o' ∧ pairIndicator o ∘ f' = pairIndicator none := by
   rcases o' with _ | ⟨⟨a, b⟩, h⟩
   · exact ⟨none, rfl, rfl⟩
-  · exact ⟨some ⟨(f a, f b), hf.monotone h⟩, funext fun j => by simp [mul_vec_eq_of_cm_fixed_torsion, hf.injective.eq_iff],
-      funext fun j => by simp [mul_vec_eq_of_cm_fixed_torsion, hd]⟩
+  · exact ⟨some ⟨(f a, f b), hf.monotone h⟩, funext fun j => by simp [pairIndicator, hf.injective.eq_iff],
+      funext fun j => by simp [pairIndicator, hd]⟩
 
 end Prod
 
@@ -231,7 +231,7 @@ theorem infinitesimal_minors_of_inputs (h2 : GramDeterminantBounds) (hA : Analyt
     · rw [coord_eq_mixedTheta, coord_eq_mixedTheta, coord_eq_mixedTheta, mixedTheta_blockSum hs hT]
       congr 2 <;> funext j <;> rcases j with j | j <;> refine Fin.addCases (fun i => ?_) (fun i => ?_) j <;>
         simp [charVector, blockIndexEquiv, hRho6, hRhoSecond]
-    · obtain ⟨o, hCastAddRestriction, hNatAddRestriction⟩ : ∃ o : UpperIndex (r₁ + r), mul_vec_eq_of_cm_fixed_torsion o ∘ Fin.castAdd r = mul_vec_eq_of_cm_fixed_torsion k₁.1 ∧ mul_vec_eq_of_cm_fixed_torsion o ∘ Fin.natAdd r₁ = mul_vec_eq_of_cm_fixed_torsion k₂.1 := by
+    · obtain ⟨o, hCastAddRestriction, hNatAddRestriction⟩ : ∃ o : UpperIndex (r₁ + r), pairIndicator o ∘ Fin.castAdd r = pairIndicator k₁.1 ∧ pairIndicator o ∘ Fin.natAdd r₁ = pairIndicator k₂.1 := by
         rcases h with h | h <;> rw [h]
         exacts [(exists_index_extension_disjoint s2 (fun j i => (hd i j).symm) _).imp fun _ => And.symm, exists_index_extension_disjoint s1 hd _]
       refine ⟨(o, Sum.elim (Fin.append (k₁.2 ∘ .inl) (k₂.2 ∘ .inl)) (Fin.append (k₁.2 ∘ .inr) (k₂.2 ∘ .inr))),

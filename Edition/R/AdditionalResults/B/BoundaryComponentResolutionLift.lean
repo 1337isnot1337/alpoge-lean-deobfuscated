@@ -397,15 +397,15 @@ private theorem liftedResolution_boundary_smooth_divisor (hres : BlowupRestricti
     (h : j < ((liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible).boundary i).length) :
     IsSmoothEffectiveCartierDivisor ((liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible).stageStructureMap i)
       (((liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible).boundary i).get ⟨j, h⟩) := by
-  have hStandard : (T.importedProjectiveLevelBound (liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible) i).Valid3 :=
-    ResolutionProblem.Valid3.importedProjectiveLevelBound divisor_support_avoids_components hV
+  have hStandard : (T.stageProblem (liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible) i).Valid3 :=
+    ResolutionProblem.Valid3.stageProblem_valid divisor_support_avoids_components hV
       (liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible) i
       (by rw [liftedResolution_length hres hno T j hj hb s hpr hMarkedAdmissible]; omega)
-  have h2 : j < (T.importedProjectiveLevelBound (liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible) i).boundary.length := by
+  have h2 : j < (T.stageProblem (liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible) i).boundary.length := by
     rw [ResolutionProblem.stageProblem_boundary]
     exact h
   have h3 := boundary_entry_smooth_cartier
-    (T.importedProjectiveLevelBound (liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible) i) hStandard j h2
+    (T.stageProblem (liftedResolutionOfNonTop hres hno T j hj hb s hpr hMarkedAdmissible) i) hStandard j h2
   rw [ResolutionProblem.stageProblem_structureMap] at h3
   exact h3
 

@@ -313,7 +313,7 @@ structure Hypotheses : Prop where
 theorem base_frame_input (_o : Hypotheses) : Siegel2.F.domainAutomorphismProperties :=
   Siegel2.F.complex_extensions_and_independence
 theorem height_bridge_frame_statement (_o : Hypotheses) : Siegel2.F.GaloisTransitivity :=
-  PureShimura2.hCoordBounds.coordDiff.alpha_vanishes_on_grade_two
+  PureShimura2.FrobeniusChartsAndTransfer.coordDiff.alpha_vanishes_on_grade_two
 theorem theta_height_parallelogram_bounds4 (_o : Hypotheses) : Siegel2.F.hNPos4 :=
   Siegel2.F.noetherian_dimension_theory
 theorem primary_structure_input (_o : Hypotheses) : Siegel2.F.LevelThreeSpecialSetSpec :=
@@ -328,10 +328,10 @@ theorem frame_product_expansion_norm_bounds (_o : Hypotheses) : Siegel2.F.Produc
   Siegel2.F.field_of_definition_properties
 theorem exponential_decay_from_grid_zeros (_o : Hypotheses) : Siegel2.F.hMulBound6 :=
   Siegel2.F.defining_ideal_field_descent
-theorem branch_finiteness_of_base_frame (o : Hypotheses) : Siegel2.F.GenericPointOverCountable :=
+theorem generic_point_over_countable (o : Hypotheses) : Siegel2.F.GenericPointOverCountable :=
   Siegel2.F.generic_point_of_domain_automorphisms (base_frame_input o)
 theorem binary_polynomial_input (o : Hypotheses) : Siegel2.F.BinaryPolynomial2 :=
-  Siegel2.F.generic_point_existence (primary_structure_derived o) (auxiliary_estimate_input o) (combined_primary_estimate o) (exponential_decay_from_grid_zeros o) (branch_finiteness_of_base_frame o)
+  Siegel2.F.generic_point_existence (primary_structure_derived o) (auxiliary_estimate_input o) (combined_primary_estimate o) (exponential_decay_from_grid_zeros o) (generic_point_over_countable o)
 theorem paired_flag_transfer (_o : Hypotheses) : Siegel2.F.HasPairedFlagTransfer :=
   Siegel2.F.correspondence_transfer
 theorem dyadic_theta_dependence4 (o : Hypotheses) : Siegel2.F.hErrorNonneg2 :=
@@ -361,7 +361,7 @@ theorem finiteness_lie_consequence (o : Hypotheses) : PureShimura2.F.BlockLiePro
 theorem lie_domain_transport_by_isomorphism (_o : Hypotheses) : PureShimura2.F.LieDomainTransportByIsomorphism :=
   PureShimura2.L.lie_domain_transport_by_isomorphism2
 theorem special_point_countability_and_density (_o : Hypotheses) : PureShimura2.F.SpecialPointCountabilityAndDensity :=
-  PureShimura2.hPowDiv2.SpecialPointAlgebraicity.frameworkInput
+  PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity.frameworkInput
 theorem prelim_reduction_input (_o : Hypotheses) : Siegel2.TraceBoundedConjugatesInSet :=
   Siegel2.integer_entries_bounded_by_trace
 theorem quadratic_projection_bound (o : Hypotheses) : PureShimura2.QuadraticProjectionBound :=
@@ -403,7 +403,7 @@ theorem local_product_expansion_aux (_o : Hypotheses) : PureShimura2.HasLocalPro
 theorem local_expansion_closure_lemma2 (o : Hypotheses) : PureShimura2.HasLocalProductExpansion.LocalWeakSpecialCharts :=
   local_product_expansion_aux o (lie_comparison o) (lie_domain_fact o) (polynomial_perturbation_bounds o) (bounded_coordinate_descent2 o) (local_expansion_chart_bound o)
 theorem localExpansion_hecke_reduction (_o : Hypotheses) : PureShimura2.HasLocalProductExpansion.ImpliesLocalLogApproximation :=
-  PureShimura2.HasLocalProductExpansion.compare_of_coordinate_dependence
+  PureShimura2.HasLocalProductExpansion.implies_local_log_approximation
 theorem localExpansion_holds (o : Hypotheses) : PureShimura2.HasLocalProductExpansion.LocalLogApproximationAndSeparation :=
   localExpansion_hecke_reduction o (local_expansion_chart_bound o)
 theorem entrywiseAnalytic_core (_o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.finitenessFromInputs :=
@@ -443,9 +443,9 @@ theorem entrywise_analytic_n_side (o : Hypotheses) : PureShimura2.EntrywiseAnaly
 theorem entrywise_analytic_scale (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.poincareSeriesConvergence :=
   PureShimura2.EntrywiseAnalyticAt.P.poincare_series_converges (projective_theta_image_invariance2 o) (chart_bound_scale o)
 theorem side_factor_family (_o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.SideFactorFamily :=
-  PureShimura2.hPowDiv2.H.guardedPhi
+  PureShimura2.SubdataAndModularForms.H.guardedPhi
 theorem entrywiseAnalytic_nSide (_o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.ultrafilterCuspApproach :=
-  PureShimura2.N.hBound6.degeneration_result
+  PureShimura2.N.NilpotentOrbitDegeneration.degeneration_result
 theorem entrywise_analytic_projective (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.cuspFactorCountingBound :=
   PureShimura2.EntrywiseAnalyticAt.G.cusp_factor_counting_bound_holds (lie_comparison o) (lie_domain_fact o) (domain_automorphism_properties o) (projective_theta_image_invariance2 o)
 theorem entrywise_analytic_degree_bound (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.finiteCover :=
@@ -469,7 +469,7 @@ theorem auxGenerator_pointBounds (_o : Hypotheses) : PureShimura2.LinearGroup.Ga
 theorem finiteness_input_fact2 (o : Hypotheses) : PureShimura2.F.MinimalLieDomainProperties :=
   PureShimura2.L.minimalLieDomain_of_inputs (lie_comparison o) (lie_domain_fact o) (polynomial_perturbation_bounds o) (energy_valuation_bounds o)
 theorem algebraic_integer_galois2 (o : Hypotheses) : PureShimura2.F.hTwoLeC :=
-  PureShimura2.TranscendenceData.algebraic_integer_galois_of_inputs2 (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (lie_domain_transport_by_isomorphism o)
+  PureShimura2.TranscendenceData.level_three_stabilizer_fixes_lie_center_of_inputs (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (lie_domain_transport_by_isomorphism o)
 theorem aux_generator_base_input (_o : Hypotheses) : PureShimura2.LinearGroup.FrobeniusNorm :=
   PureShimura2.LinearGroup.inverse_matching_holds
 theorem aux_generator_field (_o : Hypotheses) : PureShimura2.LinearGroup.K :=
@@ -496,10 +496,10 @@ theorem peaking_approximation_hypothesis (o : Hypotheses) : PureShimura2.Entrywi
   PureShimura2.EntrywiseAnalyticAt.P.local_approx_holds (projective_theta_image_invariance2 o) (n_side_input o) (domain_automorphism_properties o) (lie_comparison o) (chart_bound_scale o) (canonical_heights_finiteness o)
 theorem entrywise_analytic_embedding_criterion (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.boundedFormsVanishAtCusps :=
   PureShimura2.EntrywiseAnalyticAt.Y.orbit_statement_holds (domain_automorphism_properties o) (projective_theta_image_invariance2 o)
-theorem entrywise_analytic_adapted_basis (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.Y.FiniteCuspCover :=
+theorem finite_cusp_cover_entrywise (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.Y.FiniteCuspCover :=
   PureShimura2.EntrywiseAnalyticAt.Y.finite_cusp_cover_holds (adapted_polynomial_basis2 o) (domain_automorphism_properties o) (canonical_heights_finiteness o) (lie_domain_transport_by_isomorphism o) (finite_translates_meeting_reduced_set o) (projective_theta_image_invariance2 o) (degree_height_comparison o) (entrywise_analytic_degree_bound o)
 theorem finitely_generated_from_family (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover :=
-  PureShimura2.EntrywiseAnalyticAt.Y.finitely_generated_of_cusp_cover (entrywise_analytic_adapted_basis o)
+  PureShimura2.EntrywiseAnalyticAt.Y.finitely_generated_of_cusp_cover (finite_cusp_cover_entrywise o)
 theorem entrywiseAnalytic_scheme (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.stabilizes :=
   PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.boundedMeasurable_holds (scheme_setting_applied o) (primary_structure_input o) (base_core o) (entrywiseAnalytic_finitelyGenerated o)
 theorem entrywiseAnalytic_scheme_finitelyGenerated (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.homogeneousCoordinateModelExists :=
@@ -548,10 +548,10 @@ theorem level_uniformization_bridge (o : Hypotheses) : PureShimura2.FunctionalTr
   PureShimura2.FunctionalTranscendence.AdmissibleDiscs.reduction_main2 (analyticUniformization_holds o)
 theorem uniformization_optimal_input (_o : Hypotheses) : Siegel2.AnalyticUniformization.SchwarzPickUpperHalfPlane :=
   Siegel2.AnalyticUniformization.schwarz_pick_upper_half_plane_proof
-theorem entrywise_analytic_nat_mod_bound (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.polynomialGrowthOfAnalyticDiscs :=
+theorem polynomial_growth_of_analytic_discs (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.polynomialGrowthOfAnalyticDiscs :=
   PureShimura2.FunctionalTranscendence.BoundedDomainChart.exists_scalar_of_commute (lie_comparison o) (lie_domain_fact o) (uniformization_quotient o) (uniformization_optimal_input o)
 theorem levelBound_holds (o : Hypotheses) : PureShimura2.FunctionalTranscendence.ChartVariationExists :=
-  level_uniformization_bridge o (entrywise_analytic_nat_mod_bound o)
+  level_uniformization_bridge o (polynomial_growth_of_analytic_discs o)
 theorem level_combined (o : Hypotheses) : PureShimura2.FunctionalTranscendence.CanonicalHeightBoundForInducedHom :=
   PureShimura2.FunctionalTranscendence.degree_le_of_bounded_shear (canonical_heights_finiteness o) (finiteness_input_fact2 o) (level_uniformization_input o) (levelBound_holds o)
 theorem level_from_lie (o : Hypotheses) : PureShimura2.FunctionalTranscendence.UniformBoundsFromInputs :=
@@ -664,14 +664,14 @@ theorem uniformization_level_input (_o : Hypotheses) : Siegel2.AnalyticUniformiz
   Siegel2.AnalyticUniformization.transcendence_basis_exists
 theorem uniformization_core (_o : Hypotheses) : Siegel2.AnalyticUniformization.existsSeparableSystem :=
   Siegel2.AnalyticUniformization.radical_polynomial_family_exists
-theorem uniformization_paired_row_product (_o : Hypotheses) : Siegel2.AnalyticUniformization.pairedRowProduct :=
+theorem zariski_closure_fibre_lift (_o : Hypotheses) : Siegel2.AnalyticUniformization.pairedRowProduct :=
   Siegel2.AnalyticUniformization.zariski_closure_fibre_lift_proof
 theorem uniformization_residue (_o : Hypotheses) : Siegel2.AnalyticUniformization.BinaryField :=
   Siegel2.AnalyticUniformization.R.binaryField_holds
 theorem level_aux (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.IntegralScalingHeightBound :=
   PureShimura2.FunctionalTranscendence.integral_scaling_height
 theorem level_from_uniformization (o : Hypotheses) : PureShimura2.FunctionalTranscendence.SliceSubvarietyAndDimension :=
-  PureShimura2.FunctionalTranscendence.exists_poly_eval_ne_zero (uniformization_level_input o) (uniformization_core o) (uniformization_paired_row_product o) (uniformization_residue o) (level_aux o)
+  PureShimura2.FunctionalTranscendence.exists_poly_eval_ne_zero (uniformization_level_input o) (uniformization_core o) (zariski_closure_fibre_lift o) (uniformization_residue o) (level_aux o)
 theorem level_main (o : Hypotheses) : PureShimura2.FunctionalTranscendence.FrameChartExistence :=
   level_variant o (analyticUniformization_holds o) (uniformization_input2 o) (uniformization_regularity o) (n_side_input o) (domain_automorphism_properties o) (entrywise_analytic_bridge o) (defining_matrix_height_bound3 o) (bounded_wronskian_power_expansion2 o) (level_from_uniformization o)
 theorem analytic_uniformization (o : Hypotheses) : PureShimura2.AnalyticUniformization :=
@@ -748,8 +748,8 @@ theorem effective_companion_assembly (o : Hypotheses) : ZilberPinkReduction.Unif
   ZilberPinkReduction.uniform_dimension_descent_all_schemes (point_bounds_from_uniform_fact o) (adapted_polynomial_basis2 o) (quadratic_projection_bound o) (canonical_heights_finiteness o) (lie_domain_transport_by_isomorphism o) (aux_generator_base_input o) (auxGenerator_auxiliary_bound o) (height_size_comparison o) (aux_generator_auxiliary o) (aux_generator_quadratic_projection o) (valuation_matrix_bounds3 o) (aux_generator_matrix_fact o) (auxGenerator_reduction o)
 theorem auxGenerator_pointBounds_holds (_o : Hypotheses) : PureShimura2.LinearGroup.LevelThreeDescriptionReduction :=
   PureShimura2.LinearGroup.CoordinateAgreement.framework_assembly
-theorem branch_auxiliary_statement (_o : Hypotheses) : Siegel2.hErrorNonneg2.ValuationBoundStatement :=
-  Siegel2.hErrorNonneg2.dyadic_theta_dependence2
+theorem branch_auxiliary_statement (_o : Hypotheses) : Siegel2.ThetaAndLieBounds.ValuationBoundStatement :=
+  Siegel2.ThetaAndLieBounds.dyadic_theta_dependence2
 theorem aux_flag_consequence (o : Hypotheses) : PureShimura2.TorsionBoundReduction :=
   auxGenerator_pointBounds_holds o (branch_auxiliary_statement o) (level_three_special_set_description o) (aux_generator_matrix_fact o)
 theorem zilberPink_reduction_holds (o : Hypotheses) : ZilberPinkReduction.ZilberPinkOfUniformBounds :=
@@ -781,7 +781,7 @@ theorem finiteness_top_weight_consequence (o : Hypotheses) : PureShimura2.Top.Di
 theorem finiteness_top_aux_consequence (o : Hypotheses) : PureShimura2.Top.boundedAffineSubspaceLift :=
   finiteness_top_aux_input o (lie_comparison o) (lie_domain_fact o) (finiteness_lie_derived_bound o) (finiteness_lie_residue_power_lifting o) (finiteness_lie_base_input o) (finiteness_top_lifting_step o) (finiteness_top_struct_input o) (finiteness_top_domain_input o) (finiteness_top_orbit_input o) (finiteness_top_weight_consequence o)
 theorem finiteness_top_orbit_consequence (o : Hypotheses) : PureShimura2.Top.RelativeScaledBasisBound :=
-  PureShimura2.Top.CoordinateFieldGrowth.eval2 (branch_finiteness_of_base_frame o) (height_bridge_frame_statement o) (theta_paired_row_product o)
+  PureShimura2.Top.CoordinateFieldGrowth.eval2 (generic_point_over_countable o) (height_bridge_frame_statement o) (theta_paired_row_product o)
 theorem finiteness_aux_gen_consequence (o : Hypotheses) : PureShimura2.LinearGroup.positiveRepresentationTraceBounds :=
   PureShimura2.LinearGroup.SubmoduleModel.leftLeaf (height_bridge_frame_statement o) (frame_product_expansion_norm_bounds o) (energy_valuation_bounds o) (finiteness_lie_consequence o) (special_point_countability_and_density o) (inertia_finiteness2 o) (local_expansion_product o) (finitely_generated_base o) (local_expansion_closure o) (theta_algebraicity_from_torsion o) (aux_generator_chart_place o) (paired_coordinates_cut_out_by_torsion o)
 theorem finiteness_top_assembly_bound (o : Hypotheses) : PureShimura2.Top.HeightTransfer4 :=
@@ -816,19 +816,19 @@ theorem atypical_reduction (o : Hypotheses) : Siegel2.NormalizedThetaGaloisExist
   Siegel2.GaloisActionOnDomainPoints.normalized_galois_theta_existence (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_branch o) (atypical_aux o)
 theorem galois_inverse_commutant (o : Hypotheses) : Siegel2.GaloisInverseAndCommutantTransport :=
   Siegel2.GaloisActionOnDomainPoints.galois_inverse_and_commutant (coeff_norm_holds o)
-theorem dyadic_torsion_bound_reduction (_o : Hypotheses) : Siegel2.hErrorNonneg2.TorsionBoundReduction :=
-  Siegel2.hErrorNonneg2.framework_assembly
-theorem dyadic_theta_transfer (o : Hypotheses) : Siegel2.hErrorNonneg2.PeriodMatrixStructure :=
-  Siegel2.hErrorNonneg2.T.hDoubleG (coeff_norm_holds o) (atypical_estimates o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o)
-theorem dyadic_dependence_base_input (_o : Hypotheses) : Siegel2.hErrorNonneg2.kernelLevelFromProductAndThetaBounds :=
-  Siegel2.hErrorNonneg2.kernelLevel_proof
-theorem D_one_le_D_holds (o : Hypotheses) : Siegel2.hErrorNonneg2.D_one_le_D :=
-  Siegel2.hErrorNonneg2.dist2 (coeff_norm_holds o)
-theorem theta_standard_rational2 (o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaStandardAndRational :=
-  Siegel2.hErrorNonneg2.theta_standard_rational (coeff_norm_holds o) (atypical_branch o) (D_one_le_D_holds o)
-theorem dyadic_matrix_aux_input (_o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaSymplecticStatement :=
-  Siegel2.hErrorNonneg2.two_pow_d_le_D
-theorem theta_matrix_base_input (_o : Hypotheses) : ThetaMatrixArithmetic.D_one_pos :=
+theorem dyadic_torsion_bound_reduction (_o : Hypotheses) : Siegel2.ThetaAndLieBounds.TorsionBoundReduction :=
+  Siegel2.ThetaAndLieBounds.framework_assembly
+theorem dyadic_theta_transfer (o : Hypotheses) : Siegel2.ThetaAndLieBounds.PeriodMatrixStructure :=
+  Siegel2.ThetaAndLieBounds.T.hDoubleG (coeff_norm_holds o) (atypical_estimates o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o)
+theorem dyadic_dependence_base_input (_o : Hypotheses) : Siegel2.ThetaAndLieBounds.kernelLevelFromProductAndThetaBounds :=
+  Siegel2.ThetaAndLieBounds.kernelLevel_proof
+theorem D_one_le_D_holds (o : Hypotheses) : Siegel2.ThetaAndLieBounds.ThetaHolomorphicAtIdentity :=
+  Siegel2.ThetaAndLieBounds.dist2 (coeff_norm_holds o)
+theorem theta_standard_rational2 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.ThetaStandardAndRational :=
+  Siegel2.ThetaAndLieBounds.theta_standard_rational (coeff_norm_holds o) (atypical_branch o) (D_one_le_D_holds o)
+theorem dyadic_matrix_aux_input (_o : Hypotheses) : Siegel2.ThetaAndLieBounds.ThetaSymplecticStatement :=
+  Siegel2.ThetaAndLieBounds.two_pow_d_le_D
+theorem theta_matrix_base_input (_o : Hypotheses) : ThetaMatrixArithmetic.ThetaScalingInvariance :=
   ThetaMatrixArithmetic.cast_finrank_pos
 theorem theta_matrix_struct_input (_o : Hypotheses) : ThetaMatrixArithmetic.ThetaBoundsFromHalfPeriods :=
   ThetaMatrixArithmetic.D.last_stage_size_bound
@@ -836,18 +836,18 @@ theorem theta_matrix_optimal_input (_o : Hypotheses) : ThetaMatrixArithmetic.Eff
   MixedShimura2.MixedArithmeticBounds.padic_valuation_comparison
 theorem atypical_height (o : Hypotheses) : Siegel2.GaloisCompositionAndLevelFourAction :=
   Siegel2.GaloisActionOnDomainPoints.galois_composition_and_level_four (coeff_norm_holds o) (prelim_auxiliary_hypothesis o)
-theorem theta_matrix_first_aux_index (_o : Hypotheses) : ThetaMatrixArithmetic.FirstAuxIndex :=
+theorem theta_matrix_translation_rules (_o : Hypotheses) : ThetaMatrixArithmetic.FirstAuxIndex :=
   ThetaMatrixArithmetic.translation_rules_hold
 theorem theta_matrix_level_four_fixed (o : Hypotheses) : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed :=
-  ThetaMatrixArithmetic.ComponentCoverFromAction (theta_matrix_first_aux_index o)
-theorem dyadic_level_four_consequence (o : Hypotheses) : Siegel2.hErrorNonneg2.hOneLe11 :=
-  Siegel2.hErrorNonneg2.complex_rho_grade_one_blocks (atypical_branch o) (atypical_reduction o) (atypical_height o) (theta_standard_rational2 o) (theta_matrix_level_four_fixed o)
+  ThetaMatrixArithmetic.ComponentCoverFromAction (theta_matrix_translation_rules o)
+theorem dyadic_level_four_consequence (o : Hypotheses) : Siegel2.ThetaAndLieBounds.hOneLe11 :=
+  Siegel2.ThetaAndLieBounds.complex_rho_grade_one_blocks (atypical_branch o) (atypical_reduction o) (atypical_height o) (theta_standard_rational2 o) (theta_matrix_level_four_fixed o)
 theorem isometry_congr_id_mod_four (_o : Hypotheses) : ThetaMatrixArithmetic.hFirstFamily :=
   ThetaMatrixArithmetic.hAtZero3
-theorem hodge_decomposition (o : Hypotheses) : Siegel2.hErrorNonneg2.HodgeDecomposition :=
-  Siegel2.hErrorNonneg2.complex_rho_grade_two_blocks (coeff_norm_holds o) (galois_inverse_commutant o) (isometry_congr_id_mod_four o)
+theorem hodge_decomposition (o : Hypotheses) : Siegel2.ThetaAndLieBounds.HodgeDecomposition :=
+  Siegel2.ThetaAndLieBounds.complex_rho_grade_two_blocks (coeff_norm_holds o) (galois_inverse_commutant o) (isometry_congr_id_mod_four o)
 theorem atypical_galois_transport_reduction (_o : Hypotheses) : Siegel2.GaloisTransportReduction :=
-  Siegel2.hMulBound6.conj
+  Siegel2.CongruenceAndGaloisLifting.conj
 theorem atypical_core (_o : Hypotheses) : Siegel2.ThetaLevelExistenceFromReduction :=
   Siegel2.level_structure_existence
 theorem atypical_finite (_o : Hypotheses) : Siegel2.FirstAuxIndex :=
@@ -924,7 +924,7 @@ theorem frame_chart (_o : Hypotheses) : Siegel2.AnalyticUniformization.FrameChar
   Siegel2.AnalyticUniformization.frame_chart_proof
 theorem theta_moderate_growth (o : Hypotheses) : Siegel2.AnalyticUniformization.ThetaModerateGrowth :=
   ((Siegel2.AnalyticUniformization.frame_chart_and_uniformization_of_inputs (atypical_height o) (atypical_assembly o) (aux_index_holds o) (atypical_extra o) (atypical_other o) (analyticUniformization_holds o) (uniformization_lift o) (siegel_action_wd o) (uniformization_step o) (uniformization_assembly o) (uniformization_bound o) (uniformization_finite o) (finrank_complex_image_bound o) (uniformization_regularity o) (exp_series_analyticity o) (theta_analytic_from_exp_series2 o) (theta_growth_from_analytic2 o) (rational_vanishing_identity o) (growth_subalgebra_from_action o) (size_bounds_from_inputs2 o) (theta_char_periodicity o) (theta_transformation o) (gradient_nondegeneracy o) (automorphic_matrix o) (theta_modularity_from_aux2 o) (ratio_immersion o) (uniformization_from_theta o) (period_lie_algebra o) (theta_form_algebraicity o) (theta_form_construction o) (admissible_algebra o) (action_derivative o) (vector_frame o) (canonical_form2 o) (frame_chart o)).2).2
-theorem conjugation_estimates (o : Hypotheses) : Siegel2.AnalyticUniformization.ExistsLocalChart :=
+theorem exists_local_chart (o : Hypotheses) : Siegel2.AnalyticUniformization.ExistsLocalChart :=
   ((Siegel2.AnalyticUniformization.frame_chart_and_uniformization_of_inputs (atypical_height o) (atypical_assembly o) (aux_index_holds o) (atypical_extra o) (atypical_other o) (analyticUniformization_holds o) (uniformization_lift o) (siegel_action_wd o) (uniformization_step o) (uniformization_assembly o) (uniformization_bound o) (uniformization_finite o) (finrank_complex_image_bound o) (uniformization_regularity o) (exp_series_analyticity o) (theta_analytic_from_exp_series2 o) (theta_growth_from_analytic2 o) (rational_vanishing_identity o) (growth_subalgebra_from_action o) (size_bounds_from_inputs2 o) (theta_char_periodicity o) (theta_transformation o) (gradient_nondegeneracy o) (automorphic_matrix o) (theta_modularity_from_aux2 o) (ratio_immersion o) (uniformization_from_theta o) (period_lie_algebra o) (theta_form_algebraicity o) (theta_form_construction o) (admissible_algebra o) (action_derivative o) (vector_frame o) (canonical_form2 o) (frame_chart o)).2).1
 theorem inverse_det_deriv (_o : Hypotheses) : Siegel2.AnalyticUniformization.InverseDetDerivFromCalculus :=
   Siegel2.AnalyticUniformization.inverse_det_deriv_from_calculus
@@ -936,7 +936,7 @@ theorem block_diagonal_representation (_o : Hypotheses) : Siegel2.AnalyticUnifor
   Siegel2.AnalyticUniformization.block_diagonal_representation_exists
 theorem projection_trace_nonneg (_o : Hypotheses) : Siegel2.AnalyticUniformization.ProjectionTraceNonneg :=
   Siegel2.AnalyticUniformization.projection_trace_nonneg_proof
-theorem prime_ideal_trdeg_properties2 (_o : Hypotheses) : Siegel2.AnalyticUniformization.prime_ideal_trdeg_properties :=
+theorem log_gram_det_laplacian_from_inputs (_o : Hypotheses) : Siegel2.AnalyticUniformization.prime_ideal_trdeg_properties :=
   Siegel2.AnalyticUniformization.log_gram_det_laplacian_pairs
 theorem laplacian_basic_facts (_o : Hypotheses) : Siegel2.AnalyticUniformization.LaplacianBasicFacts :=
   Siegel2.AnalyticUniformization.laplacian_basic_facts_proof
@@ -973,7 +973,7 @@ theorem rational_lie_subalgebra_exists2 (_o : Hypotheses) : Siegel2.AnalyticUnif
 theorem admissible_span (_o : Hypotheses) : Siegel2.AnalyticUniformization.AdmissibleSpanFromInputs :=
   Siegel2.AnalyticUniformization.monodromy_lie_algebra_of_inputs
 theorem canonical_height_bound_induced (o : Hypotheses) : Siegel2.AnalyticUniformization.CanonicalHeightBoundForInducedHom :=
-  Siegel2.AnalyticUniformization.induced_hom_bound_of_inputs (analyticUniformization_holds o) (inverse_det_deriv o) (uniformization_lift o) (siegel_action_wd o) (uniformization_base o) (uniformization_core2 o) (complex_structure_deriv_of_inputs o) (adjoint_representation o) (block_diagonal_representation o) (projection_trace_nonneg o) (prime_ideal_trdeg_properties2 o) (laplacian_basic_facts o) (constancy_from_laplacian o) (uniformization_optimal_input o) (imag_bound_from_schwarz_pick2 o) (polynomial_complement_connected o) (cover_surjective_from_connected o) (identity_principle_from_action o) (covering_map_from_action o) (lifting_from_covering_map o) (uniformization_extra o) (log_gram_det o) (cusp_log_bound o) (constancy_from_inputs o) (analytic_level_section o) (span_rigidity_of_inputs o) (lattice_invariance o) (adjoint_combination o) (uniformization_bound o) (uniformization_finite o) (rational_lie_subalgebra_exists2 o) (admissible_span o)
+  Siegel2.AnalyticUniformization.induced_hom_bound_of_inputs (analyticUniformization_holds o) (inverse_det_deriv o) (uniformization_lift o) (siegel_action_wd o) (uniformization_base o) (uniformization_core2 o) (complex_structure_deriv_of_inputs o) (adjoint_representation o) (block_diagonal_representation o) (projection_trace_nonneg o) (log_gram_det_laplacian_from_inputs o) (laplacian_basic_facts o) (constancy_from_laplacian o) (uniformization_optimal_input o) (imag_bound_from_schwarz_pick2 o) (polynomial_complement_connected o) (cover_surjective_from_connected o) (identity_principle_from_action o) (covering_map_from_action o) (lifting_from_covering_map o) (uniformization_extra o) (log_gram_det o) (cusp_log_bound o) (constancy_from_inputs o) (analytic_level_section o) (span_rigidity_of_inputs o) (lattice_invariance o) (adjoint_combination o) (uniformization_bound o) (uniformization_finite o) (rational_lie_subalgebra_exists2 o) (admissible_span o)
 theorem minimality_from_inputs (_o : Hypotheses) : Siegel2.AnalyticUniformization.MinimalityFromInputs :=
   Siegel2.AnalyticUniformization.lie_subalgebra_bound_on_cover
 theorem complex_structure_derivative (o : Hypotheses) : Siegel2.AnalyticUniformization.hMeetDist :=
@@ -1027,7 +1027,7 @@ theorem uniformization_aux_zeta (_o : Hypotheses) : Siegel2.AnalyticUniformizati
 theorem uniformization_aux_eta (_o : Hypotheses) : Siegel2.AnalyticUniformization.FinalBranchFromInputs :=
   Siegel2.AnalyticUniformization.final_branch_from_inputs2
 theorem atypical_main_theorem (o : Hypotheses) : Siegel2.PrimeFiltrationFamily :=
-  Siegel2.AnalyticUniformization.prime_filtration_family_of_inputs (atypical_assembly o) (scheme_setting_applied o) (siegel_action_wd o) (uniformization_step o) (theta_moderate_growth o) (conjugation_estimates o) (canonical_height_bound_induced o) (minimality o) (uniformization_level_input o) (uniformization_core o) (solution_cover o) (section_cover o) (polynomial_complement_connected o) (component_cover2 o) (identity_principle o) (uniformization_aux_alpha o) (uniformization_paired_row_product o) (uniformization_residue o) (uniformization_aux_beta o) (uniformization_aux_gamma o) (uniformization_aux_delta o) (uniformization_aux_epsilon o) (uniformization_aux_zeta o) (uniformization_aux_eta o)
+  Siegel2.AnalyticUniformization.prime_filtration_family_of_inputs (atypical_assembly o) (scheme_setting_applied o) (siegel_action_wd o) (uniformization_step o) (theta_moderate_growth o) (exists_local_chart o) (canonical_height_bound_induced o) (minimality o) (uniformization_level_input o) (uniformization_core o) (solution_cover o) (section_cover o) (polynomial_complement_connected o) (component_cover2 o) (identity_principle o) (uniformization_aux_alpha o) (zariski_closure_fibre_lift o) (uniformization_residue o) (uniformization_aux_beta o) (uniformization_aux_gamma o) (uniformization_aux_delta o) (uniformization_aux_epsilon o) (uniformization_aux_zeta o) (uniformization_aux_eta o)
 theorem atypical_input_alpha (_o : Hypotheses) : Siegel2.SpecialPointCountabilityAndDensity :=
   Siegel2.special_points_dense
 theorem atypical_input_beta (_o : Hypotheses) : Siegel2.SpecialPointsCountableRigid :=
@@ -1035,11 +1035,11 @@ theorem atypical_input_beta (_o : Hypotheses) : Siegel2.SpecialPointsCountableRi
 theorem galois_domain_action (o : Hypotheses) : Siegel2.GaloisSymplecticActionTransport :=
   Siegel2.GaloisActionOnDomainPoints.galois_symplectic_action_transport (coeff_norm_holds o) (prelim_auxiliary_hypothesis o)
 theorem galois_orbit_conclusion (o : Hypotheses) : Siegel2.ArithmeticComputability :=
-  Siegel2.hMulBound6.coe_coeff_ne_zero (prelim_auxiliary_hypothesis o) (galois_domain_action o) (galois_inverse_commutant o)
+  Siegel2.CongruenceAndGaloisLifting.coe_coeff_ne_zero (prelim_auxiliary_hypothesis o) (galois_domain_action o) (galois_inverse_commutant o)
 theorem integral_kernel_lifting (_o : Hypotheses) : Siegel2.IntegralKernelLifting :=
-  Siegel2.hMulBound6.integral_kernel_lifting2
+  Siegel2.CongruenceAndGaloisLifting.integral_kernel_lifting2
 theorem field_embedding_transfer5 (o : Hypotheses) : Siegel2.FieldEmbeddingTransfer :=
-  Siegel2.hMulBound6.finiteness_branch_of_auxiliary_results (integral_kernel_lifting o)
+  Siegel2.CongruenceAndGaloisLifting.finiteness_branch_of_auxiliary_results (integral_kernel_lifting o)
 theorem local_finiteness_translate (_o : Hypotheses) : Siegel2.LocalFinitenessAndTranslateLifting :=
   Siegel2.local_finiteness_and_translate_lifting2
 theorem gradient_stability2 (_o : Hypotheses) : Siegel2.hHost :=
@@ -1055,43 +1055,43 @@ theorem defining_matrix_height_bound5 (o : Hypotheses) : Siegel2.DefiningMatrixH
 theorem lie_domain_algebraicity2 (o : Hypotheses) : Siegel2.LieDomainAlgebraicityAndIrreducibility :=
   Siegel2.AnalyticInputs2.lie_domain_algebraicity (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (aux_index_holds o) (gradient_stability2 o) (transcendence_derivations2 o) (atypical_extra o) (chart_pullback_immersion o) (base_core o) (projective_theta_invariance o) (defining_matrix_height_bound5 o) (primary_structure_derived o) (auxiliary_estimate_input o) (combined_primary_estimate o)
 theorem theta_translation_level_mono (_o : Hypotheses) : Siegel2.ThetaTranslationAndLevelMonotonicity :=
-  Siegel2.hMulBound6.theta_translation_and_level_mono
+  Siegel2.CongruenceAndGaloisLifting.theta_translation_and_level_mono
 theorem conjugate_exists_every_level (o : Hypotheses) : Siegel2.ConjugateExistenceAtEveryLevel :=
   Siegel2.GaloisActionOnDomainPoints.conjugate_existence_every_level (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_reduction o)
 theorem point_morphisms (o : Hypotheses) : Siegel2.PointMorphisms :=
-  Siegel2.hMulBound6.pre_finiteness_statement_holds (theta_translation_level_mono o) (conjugate_exists_every_level o) (galois_orbit_conclusion o)
+  Siegel2.CongruenceAndGaloisLifting.pre_finiteness_statement_holds (theta_translation_level_mono o) (conjugate_exists_every_level o) (galois_orbit_conclusion o)
 theorem diagonal_abs_value_estimates (o : Hypotheses) : Siegel2.DiagonalAbsoluteValueEstimates :=
-  Siegel2.hMulBound6.slotLabels (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o) (local_finiteness_translate o) (aux_index_holds o) (atypical_height o) (theta_translation_level_mono o) (lie_domain_algebraicity2 o) (point_morphisms o) (paired_flag_transfer o)
+  Siegel2.CongruenceAndGaloisLifting.slotLabels (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o) (local_finiteness_translate o) (aux_index_holds o) (atypical_height o) (theta_translation_level_mono o) (lie_domain_algebraicity2 o) (point_morphisms o) (paired_flag_transfer o)
 theorem general_position_density3 (_o : Hypotheses) : Siegel2.GeneralPositionDensity :=
   Siegel2.general_position_density2
-theorem orbit_distance (_o : Hypotheses) : Siegel2.CentralizerTransposeConstancy :=
+theorem centralizer_transpose_constancy (_o : Hypotheses) : Siegel2.CentralizerTransposeConstancy :=
   Siegel2.hodge_conj_commutant_constant
 theorem level_four_periodic_fixed (_o : Hypotheses) : Siegel2.LevelFourPeriodicVectorsFixed :=
   Siegel2.AnalyticInputs2.fixed_of_pow_mod_four
 theorem algebraic_integer_galois3 (o : Hypotheses) : Siegel2.hTwoLeC :=
-  Siegel2.AnalyticInputs2.algebraic_integer_galois_of_inputs (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (orbit_distance o) (level_four_periodic_fixed o)
+  Siegel2.AnalyticInputs2.algebraic_integer_galois_of_inputs (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (centralizer_transpose_constancy o) (level_four_periodic_fixed o)
 theorem valuative_certificate3 (o : Hypotheses) : Siegel2.ValuativeCertificate :=
-  Siegel2.hMulBound6.widthFactor (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (galois_orbit_conclusion o) (algebraic_integer_galois3 o) (integral_kernel_lifting o) (field_embedding_transfer5 o)
+  Siegel2.CongruenceAndGaloisLifting.widthFactor (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (galois_orbit_conclusion o) (algebraic_integer_galois3 o) (integral_kernel_lifting o) (field_embedding_transfer5 o)
 theorem leaf_pullback_axiom (o : Hypotheses) : Siegel2.growthStatement :=
-  Siegel2.hMulBound6.hPowerLower2 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (general_position_density3 o) (aux_index_holds o) (atypical_height o) (lie_domain_algebraicity2 o) (point_morphisms o) (diagonal_abs_value_estimates o) (valuative_certificate3 o) (paired_flag_transfer o)
+  Siegel2.CongruenceAndGaloisLifting.hPowerLower2 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (general_position_density3 o) (aux_index_holds o) (atypical_height o) (lie_domain_algebraicity2 o) (point_morphisms o) (diagonal_abs_value_estimates o) (valuative_certificate3 o) (paired_flag_transfer o)
 theorem supporting_conditions2 (o : Hypotheses) : Siegel2.ConjugateSubvarietyExistence :=
-  Siegel2.hMulBound6.hLowerBound6 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (local_finiteness_translate o) (lie_domain_algebraicity2 o) (galois_orbit_conclusion o) (point_morphisms o) (field_embedding_transfer5 o) (diagonal_abs_value_estimates o) (leaf_pullback_axiom o) (paired_flag_transfer o)
+  Siegel2.CongruenceAndGaloisLifting.hLowerBound6 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (local_finiteness_translate o) (lie_domain_algebraicity2 o) (galois_orbit_conclusion o) (point_morphisms o) (field_embedding_transfer5 o) (diagonal_abs_value_estimates o) (leaf_pullback_axiom o) (paired_flag_transfer o)
 theorem eventual_form_representation4 (o : Hypotheses) : Siegel2.ConjugateSubvarietyRigidity :=
-  Siegel2.hMulBound6.hC8Le (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (local_finiteness_translate o) (galois_orbit_conclusion o) (algebraic_integer_galois3 o) (field_embedding_transfer5 o) (leaf_pullback_axiom o)
+  Siegel2.CongruenceAndGaloisLifting.hC8Le (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (local_finiteness_translate o) (galois_orbit_conclusion o) (algebraic_integer_galois3 o) (field_embedding_transfer5 o) (leaf_pullback_axiom o)
 theorem inertia_finiteness3 (o : Hypotheses) : Siegel2.InertiaFiniteness :=
-  Siegel2.hMulBound6.inertia_of_inputs (galois_inverse_commutant o) (galois_orbit_conclusion o) (integral_kernel_lifting o)
+  Siegel2.CongruenceAndGaloisLifting.inertia_of_inputs (galois_inverse_commutant o) (galois_orbit_conclusion o) (integral_kernel_lifting o)
 theorem galois_transport_lie_domains (o : Hypotheses) : Siegel2.GaloisTransportOfLieDomains :=
   atypical_galois_transport_reduction o (atypical_assembly o) (atypical_main_theorem o) (local_uniformization2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o) (atypical_input_alpha o) (atypical_input_beta o) (galois_orbit_conclusion o) (field_embedding_transfer5 o) (supporting_conditions2 o) (eventual_form_representation4 o) (inertia_finiteness3 o)
-theorem valuation_field_models (o : Hypotheses) : Siegel2.hErrorNonneg2.ValuationFieldModels :=
-  Siegel2.hErrorNonneg2.hComp10 (minimal_lie_domain_properties2 o) (galois_transport_lie_domains o) (theta_standard_rational2 o)
-theorem two_le_shift (o : Hypotheses) : Siegel2.hErrorNonneg2.hTwoLeShift :=
-  Siegel2.hErrorNonneg2.hComp11 (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o)
-theorem theta_point_morphisms (_o : Hypotheses) : ThetaMatrixArithmetic.PointMorphisms :=
+theorem valuation_field_models (o : Hypotheses) : Siegel2.ThetaAndLieBounds.ValuationFieldModels :=
+  Siegel2.ThetaAndLieBounds.hComp10 (minimal_lie_domain_properties2 o) (galois_transport_lie_domains o) (theta_standard_rational2 o)
+theorem two_le_shift (o : Hypotheses) : Siegel2.ThetaAndLieBounds.hTwoLeShift :=
+  Siegel2.ThetaAndLieBounds.hComp11 (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o)
+theorem galois_enclosure_with_lifts (_o : Hypotheses) : ThetaMatrixArithmetic.PointMorphisms :=
   ThetaMatrixArithmetic.exists_galois_enclosure_with_lifts
 theorem binary_field (o : Hypotheses) : ThetaMatrixArithmetic.BinaryField :=
-  ThetaMatrixArithmetic.norm_lower_bound_of_conjugate_bounds (theta_point_morphisms o)
-theorem uniformizer_order_bounds (o : Hypotheses) : Siegel2.hErrorNonneg2.IntegerRelationBound :=
-  Siegel2.hErrorNonneg2.hSizeBound9 (reduced_metric_complex_bounds o) (binary_field o)
+  ThetaMatrixArithmetic.norm_lower_bound_of_conjugate_bounds (galois_enclosure_with_lifts o)
+theorem uniformizer_order_bounds (o : Hypotheses) : Siegel2.ThetaAndLieBounds.IntegerRelationBound :=
+  Siegel2.ThetaAndLieBounds.hSizeBound9 (reduced_metric_complex_bounds o) (binary_field o)
 theorem theta_matrix_subvariety_input (_o : Hypotheses) : ThetaMatrixArithmetic.MatrixSubspaceSizeProperties :=
   MixedShimura2.MixedArithmeticBounds.matrix_space_polynomial_bounds
 theorem projection_bound_from_matrix (_o : Hypotheses) : Siegel2.ProjectionBoundFromMatrixEstimates :=
@@ -1100,41 +1100,41 @@ theorem quadratic_projection_bound2 (o : Hypotheses) : Siegel2.QuadraticProjecti
   projection_bound_from_matrix o (coeff_norm_holds o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (prelim_scaling_input o) (prelim_reduction_hypothesis o) (reduced_metric_complex_bounds o) (prelim_reduction_input o)
 theorem theta_matrix_projection_input (_o : Hypotheses) : ThetaMatrixArithmetic.TraceOrthogonalAndProjectionBounds :=
   ThetaMatrixArithmetic.Z.hOneLeZ2
-theorem dyadic_projection_consequence (o : Hypotheses) : Siegel2.hErrorNonneg2.FactorNormBound :=
-  Siegel2.hErrorNonneg2.hGLe4 (polynomial_perturbation_bounds2 o) (quadratic_projection_bound2 o) (theta_matrix_projection_input o)
-theorem dyadic_projection_refined (o : Hypotheses) : Siegel2.hErrorNonneg2.TorsionLevelPolynomialBound :=
-  Siegel2.hErrorNonneg2.T.hDoubleBound (local_uniformization2 o) (block_lie_products o) (theta_standard_rational2 o) (theta_matrix_subvariety_input o) (dyadic_projection_consequence o) (dyadic_theta_transfer o)
-theorem uniform_kernel_level_bound2 (o : Hypotheses) : Siegel2.hErrorNonneg2.uniformKernelLevelBound :=
+theorem dyadic_projection_consequence (o : Hypotheses) : Siegel2.ThetaAndLieBounds.FactorNormBound :=
+  Siegel2.ThetaAndLieBounds.hGLe4 (polynomial_perturbation_bounds2 o) (quadratic_projection_bound2 o) (theta_matrix_projection_input o)
+theorem dyadic_projection_refined (o : Hypotheses) : Siegel2.ThetaAndLieBounds.TorsionLevelPolynomialBound :=
+  Siegel2.ThetaAndLieBounds.T.hDoubleBound (local_uniformization2 o) (block_lie_products o) (theta_standard_rational2 o) (theta_matrix_subvariety_input o) (dyadic_projection_consequence o) (dyadic_theta_transfer o)
+theorem uniform_kernel_level_bound2 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.uniformKernelLevelBound :=
   dyadic_dependence_base_input o (atypical_branch o) (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o) (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (theta_standard_rational2 o) (dyadic_matrix_aux_input o) (theta_matrix_base_input o) (theta_matrix_struct_input o) (theta_matrix_optimal_input o) (dyadic_level_four_consequence o) (hodge_decomposition o) (valuation_field_models o) (two_le_shift o) (uniformizer_order_bounds o) (dyadic_theta_transfer o) (dyadic_projection_refined o)
-theorem dyadic_uniform_descent_from_aux (_o : Hypotheses) : Siegel2.hErrorNonneg2.uniformDescentFromAuxiliaryBounds :=
-  Siegel2.hErrorNonneg2.uniform_descent_from_aux_bounds
+theorem dyadic_uniform_descent_from_aux (_o : Hypotheses) : Siegel2.ThetaAndLieBounds.uniformDescentFromAuxiliaryBounds :=
+  Siegel2.ThetaAndLieBounds.uniform_descent_from_aux_bounds
 theorem stabilizer_finiteness (_o : Hypotheses) : Siegel2.SiegelCoordinateChart :=
   Siegel2.cayley_chart_properties
 theorem subalgebra_gradient_models2 (_o : Hypotheses) : Siegel2.TangentSymplecticCorrespondence :=
   Siegel2.subalgebra_gradient_models
 theorem galois_twist_scalars (_o : Hypotheses) : Siegel2.MemSubvarietyIffCoordInSlice :=
   Siegel2.mem_locus_iff_coordinate_mem_slice
-theorem dyadic_height_size_comparisons (o : Hypotheses) : Siegel2.hErrorNonneg2.HeightSizeComparisons :=
-  Siegel2.hErrorNonneg2.T.zilber_pink_main (coeff_norm_holds o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (stabilizer_finiteness o) (subalgebra_gradient_models2 o) (galois_twist_scalars o) (energy_valuation_bounds2 o)
+theorem dyadic_height_size_comparisons (o : Hypotheses) : Siegel2.ThetaAndLieBounds.HeightSizeComparisons :=
+  Siegel2.ThetaAndLieBounds.T.zilber_pink_main (coeff_norm_holds o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (stabilizer_finiteness o) (subalgebra_gradient_models2 o) (galois_twist_scalars o) (energy_valuation_bounds2 o)
 theorem theta_matrix_adjoint_input (_o : Hypotheses) : ThetaMatrixArithmetic.baseKernel :=
   ThetaMatrixArithmetic.hK6
-theorem dyadic_adjoint_pairs (_o : Hypotheses) : Siegel2.hErrorNonneg2.AdjointPairs :=
-  Siegel2.hErrorNonneg2.T.k1_2
-theorem dyadic_algebraic_size_bounds (o : Hypotheses) : Siegel2.hErrorNonneg2.hMulLe17 :=
-  Siegel2.hErrorNonneg2.T.special_closure_of_analytic_curve (prelim_auxiliary_hypothesis o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (galois_inverse_commutant o) (galois_transport_lie_domains o) (theta_matrix_adjoint_input o) (dyadic_adjoint_pairs o)
-theorem dyadic_size_bounds_consequence (o : Hypotheses) : Siegel2.hErrorNonneg2.CentralizerConjugationBound :=
-  Siegel2.hErrorNonneg2.T.conj_entry_bound_assembly (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (prelim_scaling_input o) (prelim_reduction_hypothesis o) (reduced_metric_complex_bounds o) (prelim_reduction_input o) (orbit_distance o)
-theorem dyadic_size_bounds_refined (o : Hypotheses) : Siegel2.hErrorNonneg2.ProjectionFiberUnique :=
-  Siegel2.hErrorNonneg2.T.unique_point_of_shared_frame (coeff_norm_holds o) (atypical_estimates o) (local_uniformization2 o) (energy_valuation_bounds2 o) (block_lie_products o)
-theorem dyadic_torsion_values (o : Hypotheses) : Siegel2.hErrorNonneg2.hBetaLe5 :=
-  Siegel2.hErrorNonneg2.T.hEstimate13 (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (reduced_metric_complex_bounds o) (prelim_reduction_input o) (quadratic_projection_bound2 o) (theta_standard_rational2 o) (theta_matrix_subvariety_input o) (dyadic_projection_consequence o) (dyadic_size_bounds_consequence o) (dyadic_size_bounds_refined o)
-theorem dyadic_valuation_matrix_bounds (o : Hypotheses) : Siegel2.hErrorNonneg2.ValuationMatrixBounds :=
-  Siegel2.hErrorNonneg2.T.zilber_pink_of_orthogonal_to_both (prelim_auxiliary_hypothesis o) (theta_standard_rational2 o) (theta_paired_row_product o)
-theorem dyadic_complex_substitution_bounds (o : Hypotheses) : Siegel2.hErrorNonneg2.StepDescentProperty :=
-  Siegel2.hErrorNonneg2.T.all_statements_of_orthogonal_to_both (coeff_norm_holds o) (local_uniformization2 o) (minimal_lie_domain_properties2 o)
-theorem dyadic_kernel_test_level_bound (o : Hypotheses) : Siegel2.hErrorNonneg2.relationAxioms :=
-  Siegel2.hErrorNonneg2.T.both_finiteness_of_orthogonality (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o) (local_uniformization2 o) (energy_valuation_bounds2 o) (block_lie_products o) (lie_domain_transport_by_iso o) (theta_matrix_subvariety_input o) (two_le_shift o) (dyadic_projection_consequence o)
-theorem dyadic_uniform_descent_consequence (o : Hypotheses) : Siegel2.hErrorNonneg2.uniformDimensionDescent :=
+theorem dyadic_adjoint_pairs (_o : Hypotheses) : Siegel2.ThetaAndLieBounds.AdjointPairs :=
+  Siegel2.ThetaAndLieBounds.T.k1_2
+theorem dyadic_algebraic_size_bounds (o : Hypotheses) : Siegel2.ThetaAndLieBounds.hMulLe17 :=
+  Siegel2.ThetaAndLieBounds.T.special_closure_of_analytic_curve (prelim_auxiliary_hypothesis o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (galois_inverse_commutant o) (galois_transport_lie_domains o) (theta_matrix_adjoint_input o) (dyadic_adjoint_pairs o)
+theorem dyadic_size_bounds_consequence (o : Hypotheses) : Siegel2.ThetaAndLieBounds.CentralizerConjugationBound :=
+  Siegel2.ThetaAndLieBounds.T.conj_entry_bound_assembly (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (prelim_scaling_input o) (prelim_reduction_hypothesis o) (reduced_metric_complex_bounds o) (prelim_reduction_input o) (centralizer_transpose_constancy o)
+theorem dyadic_size_bounds_refined (o : Hypotheses) : Siegel2.ThetaAndLieBounds.ProjectionFiberUnique :=
+  Siegel2.ThetaAndLieBounds.T.unique_point_of_shared_frame (coeff_norm_holds o) (atypical_estimates o) (local_uniformization2 o) (energy_valuation_bounds2 o) (block_lie_products o)
+theorem dyadic_torsion_values (o : Hypotheses) : Siegel2.ThetaAndLieBounds.hBetaLe5 :=
+  Siegel2.ThetaAndLieBounds.T.hEstimate13 (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (reduced_metric_complex_bounds o) (prelim_reduction_input o) (quadratic_projection_bound2 o) (theta_standard_rational2 o) (theta_matrix_subvariety_input o) (dyadic_projection_consequence o) (dyadic_size_bounds_consequence o) (dyadic_size_bounds_refined o)
+theorem dyadic_valuation_matrix_bounds (o : Hypotheses) : Siegel2.ThetaAndLieBounds.ValuationMatrixBounds :=
+  Siegel2.ThetaAndLieBounds.T.zilber_pink_of_orthogonal_to_both (prelim_auxiliary_hypothesis o) (theta_standard_rational2 o) (theta_paired_row_product o)
+theorem dyadic_complex_substitution_bounds (o : Hypotheses) : Siegel2.ThetaAndLieBounds.StepDescentProperty :=
+  Siegel2.ThetaAndLieBounds.T.all_statements_of_orthogonal_to_both (coeff_norm_holds o) (local_uniformization2 o) (minimal_lie_domain_properties2 o)
+theorem dyadic_kernel_test_level_bound (o : Hypotheses) : Siegel2.ThetaAndLieBounds.relationAxioms :=
+  Siegel2.ThetaAndLieBounds.T.both_finiteness_of_orthogonality (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o) (local_uniformization2 o) (energy_valuation_bounds2 o) (block_lie_products o) (lie_domain_transport_by_iso o) (theta_matrix_subvariety_input o) (two_le_shift o) (dyadic_projection_consequence o)
+theorem dyadic_uniform_descent_consequence (o : Hypotheses) : Siegel2.ThetaAndLieBounds.uniformDimensionDescent :=
   dyadic_uniform_descent_from_aux o (atypical_branch o) (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o) (quadratic_projection_bound2 o) (dyadic_level_four_consequence o) (two_le_shift o) (dyadic_height_size_comparisons o) (dyadic_algebraic_size_bounds o) (dyadic_torsion_values o) (dyadic_valuation_matrix_bounds o) (dyadic_complex_substitution_bounds o) (dyadic_kernel_test_level_bound o)
 theorem final_theorem_reduction (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.FinalTheoremReduction :=
   Siegel2.uniformHeightOrSubspace.height_bound4
@@ -1157,7 +1157,7 @@ theorem frobeniusFiltration_atom (_o : Hypotheses) : Siegel2.FrobeniusProjective
 theorem atom_star (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.vanishingCriterion :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.star
 theorem frobenius_degree_input (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.hMulBound6 :=
-  Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound
+  Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound
 theorem uniformHeight_relation (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.BoundedSeminormKernelGenerators :=
   Siegel2.uniformHeightOrSubspace.I.rel (frobenius_degree_input o) (atom_star o)
 theorem type_preserved_specialization (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.TypePreservedUnderSpecialization :=
@@ -1172,7 +1172,7 @@ theorem siegel_product_projections (o : Hypotheses) : Siegel2.uniformHeightOrSub
   siegel_product_reduction o (coeff_norm_holds o) (siegel_action_wd o) (uniformization_assembly o) (block_diag_symplectic_embed o)
 theorem subspace_chart_setup_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.TaggedIndexAssembly :=
   Siegel2.uniformHeightOrSubspace.zilber_pink2
-theorem recursive_bound_spec_of (o : Hypotheses) : Siegel2.AnalyticUniformization.recursive_bound_spec :=
+theorem cover_surjective_off_zero_locus (o : Hypotheses) : Siegel2.AnalyticUniformization.recursive_bound_spec :=
   cover_surjective_from_connected o (polynomial_complement_connected o)
 theorem subspace_chart_norm_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ZeroEstimates :=
   Siegel2.uniformHeightOrSubspace.chain_field_results
@@ -1290,18 +1290,18 @@ theorem subspace_cover_consequence (o : Hypotheses) : Siegel2.uniformHeightOrSub
   subspace_cover_aux_input o (analyticUniformization_holds o) (uniformization_assembly o)
 theorem log_gram_det_subharmonic (o : Hypotheses) : Siegel2.AnalyticUniformization.LogGramDetSubharmonicity :=
   log_gram_det o (analyticUniformization_holds o) (uniformization_assembly o) (uniformization_chart_compat o)
-theorem operator_anticommutators2 (_o : Hypotheses) : Siegel2.AnalyticUniformization.OperatorAnticommutators :=
+theorem subharmonic_envelope_constancy (_o : Hypotheses) : Siegel2.AnalyticUniformization.OperatorAnticommutators :=
   PureShimura2.FunctionalTranscendence.harmonic_constancy_criterion
 theorem product_expansion_norm_bounds (o : Hypotheses) : Siegel2.AnalyticUniformization.ProductExpansionNormBounds :=
   imag_bound_from_schwarz_pick2 o (uniformization_optimal_input o)
 theorem height_log_bound_near_cusp (o : Hypotheses) : Siegel2.AnalyticUniformization.HeightLogBoundNearCusp :=
   cusp_log_bound o (uniformization_step o) (analytic_lifting_upper_half o) (product_expansion_norm_bounds o)
 theorem subharmonic_constancy (o : Hypotheses) : Siegel2.AnalyticUniformization.SubharmonicConstancy :=
-  constancy_from_inputs o (recursive_bound_spec_of o) (operator_anticommutators2 o) (height_log_bound_near_cusp o)
-theorem clifford_sums (o : Hypotheses) : Siegel2.AnalyticUniformization.LatticeSpanProperty :=
+  constancy_from_inputs o (cover_surjective_off_zero_locus o) (subharmonic_envelope_constancy o) (height_log_bound_near_cusp o)
+theorem lattice_span_property (o : Hypotheses) : Siegel2.AnalyticUniformization.LatticeSpanProperty :=
   lattice_invariance o (uniformization_assembly o) (uniformization_extra o) (log_gram_det_subharmonic o) (subharmonic_constancy o) (analytic_level_section o) (span_rigidity o)
 theorem subspace_symplectic_derived (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.LatticeStabilizerOfDifferences :=
-  subspace_cover_bound_input o (adjoint_representation_exists2 o) (subspace_cover_consequence o) (clifford_sums o)
+  subspace_cover_bound_input o (adjoint_representation_exists2 o) (subspace_cover_consequence o) (lattice_span_property o)
 theorem subspace_symplectic_setup_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.InvariantCenterReduction :=
   Siegel2.IsKeyConsistent.rigidity_bucket_assembly
 theorem subspace_symplectic_diagonalization (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.BoundedSymplecticDiagonalization :=
@@ -1309,11 +1309,11 @@ theorem subspace_symplectic_diagonalization (o : Hypotheses) : Siegel2.uniformHe
 theorem subspace_diagonal_derived_bound (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.GradedFamilyAuxiliaryData :=
   subspace_cover_setup_input o (siegel_action_wd o) (block_diag_symplectic_embed o) (siegel_product_projections o) (subspace_symplectic_derived o) (subspace_symplectic_diagonalization o)
 theorem subspace_diagonal_consequence (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.uniformHeightBound :=
-  subspace_chart_setup_input o (siegel_action_wd o) (uniformization_assembly o) (recursive_bound_spec_of o) (subspace_chart_norm_input o) (subspace_block_refined_bound o) (subspace_degree_consequence o) (subspace_prime_derived_bound o) (subspace_bounded_frobenius_prime o) (subspace_level_consequence o) (subspace_kernel_consequence o) (subspace_slice_consequence o) (induced_hom_family_exists2 o) (uniformHeight_statement o) (siegel_product_projections o) (subspace_diagonal_derived_bound o)
+  subspace_chart_setup_input o (siegel_action_wd o) (uniformization_assembly o) (cover_surjective_off_zero_locus o) (subspace_chart_norm_input o) (subspace_block_refined_bound o) (subspace_degree_consequence o) (subspace_prime_derived_bound o) (subspace_bounded_frobenius_prime o) (subspace_level_consequence o) (subspace_kernel_consequence o) (subspace_slice_consequence o) (induced_hom_family_exists2 o) (uniformHeight_statement o) (siegel_product_projections o) (subspace_diagonal_derived_bound o)
 theorem subspace_basis_setup_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ShortWordNonvanishing :=
   Siegel2.uniformHeightOrSubspace.nonvanishing_short_word
 theorem subspace_basis_norm_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.CommonNonvanishingElement :=
-  Siegel2.uniformHeightOrSubspace.exists_torsion_mul_eval_ne_zero
+  Siegel2.uniformHeightOrSubspace.common_nonvanishing_element
 theorem subspace_basis_scale_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.PositivityFromSlTwoFamily :=
   Siegel2.uniformHeightOrSubspace.scaled_adjoint_product_nonneg
 theorem uniformHeight_core (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.LatticeSpanDenominatorBound :=
@@ -1372,12 +1372,12 @@ theorem bounded_model_pairs_exist (o : Hypotheses) : Siegel2.uniformHeightOrSubs
   model_pair_construction o (siegel_action_wd o) (block_diag_symplectic_embed o) (siegel_product_projections o)
 theorem key_consistency (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.galoisClosedDescent :=
   Siegel2.IsKeyConsistent.galois_fixed_locus_defined_over (height_bridge_frame_statement o)
-theorem ten_pow_eight_le_T_holds (o : Hypotheses) : Siegel2.ten_pow_eight_le_T :=
+theorem ten_pow_eight_le_T_holds (o : Hypotheses) : Siegel2.ThetaGaloisTransportAndAlgebraicity :=
   Siegel2.AnalyticInputs2.main_bound_of_component_statements (atypical_input_beta o) (theta_translation_level_mono o) (inertia_finiteness3 o) (height_bridge_frame_statement o)
 theorem theta_equations (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ThetaEquations :=
   Siegel2.IsKeyConsistent.theta_bound_of_descent (key_consistency o) (ten_pow_eight_le_T_holds o)
 theorem mul_s2_condition (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.hErrorNonneg2 :=
-  Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.hStep16
+  Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.hStep16
 theorem atom_filtration (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.MinpolyLiftBound :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.monic_relation_bound
 theorem additional_joint_input_proof2 (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.OrderDiscriminantBound :=
@@ -1389,7 +1389,7 @@ theorem global_sections_projective_height (_o : Hypotheses) : Siegel2.FrobeniusP
 theorem paired_row_sections (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.boundedRationalInteriorBall :=
   Siegel2.uniformHeightOrSubspace.pairedRowProduct.exists_finite_valuation_conditions (global_sections_projective_height o)
 theorem period_rep_chart_bounds (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.PeriodRepresentationOfChartBounds :=
-  Siegel2.uniformHeightOrSubspace.I.cast_val_of_dvd (prelim_auxiliary_hypothesis o) (aux_index_holds o) (siegel_action_wd o) (uniformization_step o) (lie_analytic_dvd_input o) (local_solution o) (component_cover2 o) (conjugation_estimates o) (frobenius_degree_input o) (box_aux_index_ext o) (block_diag_symplectic_embed o) (siegel_product_projections o) (bounded_model_pairs_exist o) (theta_equations o) (uniformHeight_relation o) (uniformHeight_generators o) (paired_row_sections o)
+  Siegel2.uniformHeightOrSubspace.I.cast_val_of_dvd (prelim_auxiliary_hypothesis o) (aux_index_holds o) (siegel_action_wd o) (uniformization_step o) (lie_analytic_dvd_input o) (local_solution o) (component_cover2 o) (exists_local_chart o) (frobenius_degree_input o) (box_aux_index_ext o) (block_diag_symplectic_embed o) (siegel_product_projections o) (bounded_model_pairs_exist o) (theta_equations o) (uniformHeight_relation o) (uniformHeight_generators o) (paired_row_sections o)
 theorem source_three_bounds2 (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.sourceThreeBounds :=
   Siegel2.uniformHeightOrSubspace.R.admissible_of_index (prelim_auxiliary_hypothesis o) (frobenius_degree_input o) (atom_filtration o) (two_le_shift o) (uniformizer_order_bounds o)
 theorem adapted_profile_scheme3 (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.AdaptedProfileScheme :=
@@ -1437,7 +1437,7 @@ theorem unipotent_monodromy_congr (o : Hypotheses) : Siegel2.uniformHeightOrSubs
 theorem local_structure (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.LocalStructure3 :=
   Siegel2.uniformHeightOrSubspace.R.main_step (prelim_auxiliary_hypothesis o) (jacobian_identity o) (joint_index_input o) (section_improvement_step o) (bounded_theta_action_matrices2 o) (valuation_galois_descent o) (unipotent_monodromy_congr o)
 theorem canonical_heights2 (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.CanonicalHeights2 :=
-  canonical_heights_reduction o (canonical_height_prelim o) (period_rep_chart_bounds o) (source_three_bounds2 o) (bounded_torsion_generators o) (homogeneous_height_comparison4 o) (bounded_projector_realization4 o) (rescale_unit o) (joint_index_input o) (joint_rescale_input o) (bounded_degree_alg_relations o) (auxiliary_vanishing o) (section_improvement_step o) (tagged_limit_property o) (rounded_average o) (joint_rounding_input o) (bounded_theta_action_matrices2 o) (coordinate_denominator_bound2 o) (local_structure o) (siegel_action_wd o) (uniformization_step o) (recursive_bound_spec_of o)
+  canonical_heights_reduction o (canonical_height_prelim o) (period_rep_chart_bounds o) (source_three_bounds2 o) (bounded_torsion_generators o) (homogeneous_height_comparison4 o) (bounded_projector_realization4 o) (rescale_unit o) (joint_index_input o) (joint_rescale_input o) (bounded_degree_alg_relations o) (auxiliary_vanishing o) (section_improvement_step o) (tagged_limit_property o) (rounded_average o) (joint_rounding_input o) (bounded_theta_action_matrices2 o) (coordinate_denominator_bound2 o) (local_structure o) (siegel_action_wd o) (uniformization_step o) (cover_surjective_off_zero_locus o)
 theorem frobeniusFiltration_base (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.uniformApprox :=
   Siegel2.FrobeniusProjectiveFiltration.integral_multiplier_exists
 theorem relation_transfer_function_field (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.RelationTransferToFunctionField :=
@@ -1468,7 +1468,7 @@ theorem bounded_field_extension_statement (o : Hypotheses) : Siegel2.uniformHeig
   Siegel2.uniformHeightOrSubspace.AnalyticRigidity.bounded_field_extension_holds (integral_scaling_height_bound4 o)
 theorem main_step2 (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.PrimeSumHeightBound2 :=
   main_step_reduction o (scheme_class_from_zero_bound2 o) (frobenius_local_estimate o) (frobenius_global_estimate o) (integral_conjugate o) (bounded_common_field_extension3 o) (bounded_field_extension_statement o) (ten_pow_eight_le_T_holds o) (polynomial_perturbation_bounds2 o) (adapted_profile_scheme3 o)
-theorem uniform_height_or_subspace2 (o : Hypotheses) : Siegel2.hErrorNonneg2.uniformHeightOrSubspace :=
+theorem uniform_height_or_subspace2 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.uniformHeightOrSubspace :=
   final_theorem_reduction o (general_field_level_bound o) (atypical_reduction o) (uniform_kernel_level_bound2 o) (theta_ratio_height_bound o) (uniformHeight_fieldBound o) (effective_conductor_inertia_bound o) (main_step2 o) (integral_scaling_height_bound4 o) (minimal_lie_domain_properties2 o)
 theorem main_theorem9 (o : Hypotheses) : Siegel2.torsionLevelFromThreeBounds :=
   dyadic_torsion_bound_reduction o (dyadic_theta_transfer o) (branch_auxiliary_statement o) (uniform_kernel_level_bound2 o) (dyadic_uniform_descent_consequence o) (uniform_height_or_subspace2 o)
@@ -1518,10 +1518,10 @@ theorem bridge_domain_estimate (o : Hypotheses) : AnalyticNumberTheoryInputs.Uni
   o.primeCount
 theorem bridge_domain_bound (o : Hypotheses) : AnalyticNumberTheoryInputs.BoundedFrobeniusPrime :=
   o.frobPrime
-theorem bridge_domain_derived (o : Hypotheses) : AnalyticNumberTheoryInputs.OrthogonalToBoth :=
+theorem bridge_domain_derived (o : Hypotheses) : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds :=
   ⟨(bridge_domain_estimate o), (bridge_domain_bound o)⟩
 theorem bridge_domain_refined (o : Hypotheses) : PureShimura2.E.BoundedFrobeniusPrime :=
-  ZilberPinkReduction.selectCoordinateBlock (bridge_domain_derived o)
+  ZilberPinkReduction.bounded_frobenius_prime (bridge_domain_derived o)
 theorem bridge_domain_consequence (_o : Hypotheses) : PureShimura2.PadicFrobeniusLift.CoordinateDenominatorBound :=
   PureShimura2.PadicFrobeniusLift.sum_product_of_injective_placement
 theorem bridge_orbit_premise (o : Hypotheses) : PureShimura2.hasTranslationInvariantSize.PlaceExistenceHypothesis :=
@@ -1534,11 +1534,11 @@ theorem bridge_orbit_step_input (_o : Hypotheses) : PureShimura2.hasTranslationI
   PureShimura2.hasTranslationInvariantSize.theta_torsion_bounds_hold2
 theorem scale_factor_fact (o : Hypotheses) : PureShimura2.scaleFactor5.LocalChartsExist :=
   PureShimura2.scaleFactor5.Ab.local_charts_exist_of_realization (lie_comparison o) (lie_domain_fact o) (chart_bound_scale o)
-theorem scaleFactor_holds (o : Hypotheses) : PureShimura2.scaleFactor5.ChartThetaCompatibility :=
+theorem chart_theta_compatibility (o : Hypotheses) : PureShimura2.scaleFactor5.ChartThetaCompatibility :=
   (PureShimura2.scaleFactor5.charts_and_compatibility_of_hypotheses (base_frame_input o) (height_bridge_frame_statement o) (exponential_decay_from_grid_zeros o) (primary_structure_derived o) (prelim_scaling_input o) (prelim_reduction_hypothesis o) (prelim_reduction_input o) (lie_comparison o) (lie_domain_fact o) (n_side_input o) (domain_automorphism_properties o) (adapted_valuation_estimates4 o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (special_point_countability_and_density o) (algebraic_integer_galois2 o) (local_finiteness_and_translate_lifting o) (projective_theta_image_invariance2 o) (degree_height_comparison o) (entrywise_analytic_bridge o) (theta_base_with_divisible_weight o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (component_bounds_transfer o) (automorphic_closed_set_criterion2 o) (local_expansion_valuation o) (adapted_polynomial_basis2 o) (finitely_generated_base o) (prime_filtration_family_exists o) (theta_algebraicity_from_torsion o)).2
 theorem scale_factor_bound (o : Hypotheses) : PureShimura2.scaleFactor5.GenusTransferExists :=
-  PureShimura2.scaleFactor5.ChartAssembly.canon2 (scale_factor_fact o) (scaleFactor_holds o)
-theorem rank_structure (o : Hypotheses) : ZilberPinkReduction.AdaptedProfileScheme :=
+  PureShimura2.scaleFactor5.ChartAssembly.canon2 (scale_factor_fact o) (chart_theta_compatibility o)
+theorem rank_structure (o : Hypotheses) : ZilberPinkReduction.ThetaFamiliesExistForAllData :=
   ZilberPinkReduction.rankStructure (scale_factor_bound o)
 theorem bridge_orbit_setup (o : Hypotheses) : PureShimura2.hasTranslationInvariantSize.unipotentGrowth :=
   Nonempty.elim (rank_structure o) fun S => PureShimura2.hasTranslationInvariantSize.curve_point_gives_solution (S := S) (galois_transport_of_lie_domains o) (special_point_countability_and_density o)
@@ -1579,9 +1579,9 @@ theorem bridge_fiber_refined (o : Hypotheses) : PureShimura2.H.GaloisEquivThetaR
 theorem bridge_fiber_consequence (_o : Hypotheses) : PureShimura2.LinearGroup.LeafIsExpOrbit :=
   PureShimura2.LinearGroup.DomainOrbitGeometry.orbit_eq_exp_image
 theorem bridge_level_premise (_o : Hypotheses) : PureShimura2.scaleFactor5.ApproximatingTranslateExists :=
-  PureShimura2.scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point
+  PureShimura2.scaleFactor5.LimitFixedSubfields.approximatingTranslateExists
 theorem bridge_level_input (o : Hypotheses) : PureShimura2.scaleFactor5.AlgebraicIdempotentExists :=
-  PureShimura2.scaleFactor5.SpanProjection.f670928 (bridge_level_premise o)
+  PureShimura2.scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate (bridge_level_premise o)
 theorem bridge_level_aux_input (_o : Hypotheses) : PureShimura2.scaleFactor5.CompactProjectionLaws :=
   PureShimura2.scaleFactor5.SpanProjection.flip_conjugate_holds
 theorem bridge_level_step_input (o : Hypotheses) : PureShimura2.LinearGroup.CorrespondenceCommutesWithCentralizer :=
@@ -1607,9 +1607,9 @@ theorem bridge_filtration_aux_input (o : Hypotheses) : PureShimura2.scaleFactor5
 theorem bridge_filtration_step_input (o : Hypotheses) : PureShimura2.scaleFactor5.torsionLevelFromThreeBounds :=
   PureShimura2.scaleFactor5.ChartVectorFieldCalculus.hcLe2 (domain_automorphism_properties o) (n_side_input o) (adapted_valuation_estimates4 o)
 theorem bridge_filtration_setup (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.normProduct.existsUniformFamilyModel S :=
-  PureShimura2.hTPowLeM.scheme_finiteness_of_analytic_bounds (S := S) (height_bridge_frame_statement o) (special_point_countability_and_density o) (algebraic_integer_galois2 o) (lie_comparison o) (lie_domain_fact o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (inertia_finiteness2 o) (bounded_wronskian_power_expansion2 o) (aux_generator_input_fact o) (aux_generator_reduction o) (degree_height_comparison o) (finiteness_degree_family o) (component_bounds_transfer o) (automorphic_closed_set_criterion2 o) (size_bound o) (number_field_height_props o) (local_expansion_product o) (bridge_domain_step_input o) (aux_final_consequence o) (bounded_symplectic_diagonalization3 o) (bridge_fiber_setup o) (bridge_fiber_bound o) (exponential_decay_from_grid_zeros o) (branch_finiteness_of_base_frame o) (bridge_fiber_derived o) (canonical_heights_finiteness o) (n_side_input o) (aux_generator_base_input o) (base_frame_input o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (local_expansion_chart_bound o) (local_expansion_closure o) (prime_filtration_family_exists o) (theta_algebraicity_from_torsion o) (galois_transport_of_lie_domains o) (finiteness_branch_fact o) (bridge_fiber_refined o) (auxGenerator_auxiliary o) (auxGenerator_subspace_system o) (finiteness_aux_gen_consequence o) (bridge_fiber_consequence o) (auxGenerator_bound_variant o) (minimal_lie_domain_galois_transport o) (bridge_level_input o) (bridge_level_aux_input o) (bridge_level_step_input o) (integral_scaling_height_bound2 o) (finitely_generated_base o) (local_finiteness_and_translate_lifting o) (domain_automorphism_properties o) (adapted_valuation_estimates4 o) (aux_generator_chart_place_canonical o) (paired_coordinates_cut_out_by_torsion o) (special_point_fixing_automorphism o) (scale_factor_fact o) (bridge_level_setup o) (bridge_level_estimate o) (bridge_level_bound o) (bridge_level_derived o) (bridge_level_refined o) (bridge_level_consequence o) (bridge_filtration_premise o) (bridge_filtration_input o) (bridge_filtration_aux_input o) (bridge_filtration_step_input o) (has_permutation_expansion o) (bridge_orbit_input o) (bridge_orbit_aux_input o)
+  PureShimura2.FinitenessBranch.scheme_finiteness_of_analytic_bounds (S := S) (height_bridge_frame_statement o) (special_point_countability_and_density o) (algebraic_integer_galois2 o) (lie_comparison o) (lie_domain_fact o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (inertia_finiteness2 o) (bounded_wronskian_power_expansion2 o) (aux_generator_input_fact o) (aux_generator_reduction o) (degree_height_comparison o) (finiteness_degree_family o) (component_bounds_transfer o) (automorphic_closed_set_criterion2 o) (size_bound o) (number_field_height_props o) (local_expansion_product o) (bridge_domain_step_input o) (aux_final_consequence o) (bounded_symplectic_diagonalization3 o) (bridge_fiber_setup o) (bridge_fiber_bound o) (exponential_decay_from_grid_zeros o) (generic_point_over_countable o) (bridge_fiber_derived o) (canonical_heights_finiteness o) (n_side_input o) (aux_generator_base_input o) (base_frame_input o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (local_expansion_chart_bound o) (local_expansion_closure o) (prime_filtration_family_exists o) (theta_algebraicity_from_torsion o) (galois_transport_of_lie_domains o) (finiteness_branch_fact o) (bridge_fiber_refined o) (auxGenerator_auxiliary o) (auxGenerator_subspace_system o) (finiteness_aux_gen_consequence o) (bridge_fiber_consequence o) (auxGenerator_bound_variant o) (minimal_lie_domain_galois_transport o) (bridge_level_input o) (bridge_level_aux_input o) (bridge_level_step_input o) (integral_scaling_height_bound2 o) (finitely_generated_base o) (local_finiteness_and_translate_lifting o) (domain_automorphism_properties o) (adapted_valuation_estimates4 o) (aux_generator_chart_place_canonical o) (paired_coordinates_cut_out_by_torsion o) (special_point_fixing_automorphism o) (scale_factor_fact o) (bridge_level_setup o) (bridge_level_estimate o) (bridge_level_bound o) (bridge_level_derived o) (bridge_level_refined o) (bridge_level_consequence o) (bridge_filtration_premise o) (bridge_filtration_input o) (bridge_filtration_aux_input o) (bridge_filtration_step_input o) (has_permutation_expansion o) (bridge_orbit_input o) (bridge_orbit_aux_input o)
 theorem bridge_filtration_estimate (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.normProduct.GoodReductionAndHeckeBounds S :=
-  PureShimura2.hTPowLeM.good_reduction_and_hecke_bounds (S := S) (height_bridge_frame_statement o) (special_point_countability_and_density o) (algebraic_integer_galois2 o) (lie_comparison o) (lie_domain_fact o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (inertia_finiteness2 o) (bounded_wronskian_power_expansion2 o) (aux_generator_input_fact o) (aux_generator_reduction o) (degree_height_comparison o) (finiteness_degree_family o) (component_bounds_transfer o) (automorphic_closed_set_criterion2 o) (size_bound o) (number_field_height_props o) (local_expansion_product o) (bridge_domain_step_input o) (aux_final_consequence o) (bounded_symplectic_diagonalization3 o) (bridge_fiber_setup o) (bridge_fiber_bound o) (exponential_decay_from_grid_zeros o) (branch_finiteness_of_base_frame o) (bridge_fiber_derived o)
+  PureShimura2.FinitenessBranch.good_reduction_and_hecke_bounds (S := S) (height_bridge_frame_statement o) (special_point_countability_and_density o) (algebraic_integer_galois2 o) (lie_comparison o) (lie_domain_fact o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (inertia_finiteness2 o) (bounded_wronskian_power_expansion2 o) (aux_generator_input_fact o) (aux_generator_reduction o) (degree_height_comparison o) (finiteness_degree_family o) (component_bounds_transfer o) (automorphic_closed_set_criterion2 o) (size_bound o) (number_field_height_props o) (local_expansion_product o) (bridge_domain_step_input o) (aux_final_consequence o) (bounded_symplectic_diagonalization3 o) (bridge_fiber_setup o) (bridge_fiber_bound o) (exponential_decay_from_grid_zeros o) (generic_point_over_countable o) (bridge_fiber_derived o)
 theorem bridge_filtration_bound (o : Hypotheses) : PureShimura2.normProduct.boundedCommonFieldExtension :=
   PureShimura2.normProduct.RealRootApproximation.hundred_le_lam (height_bridge_frame_statement o)
 theorem bridge_filtration_derived (_o : Hypotheses) : PureShimura2.LatticeModel.PeriodCoordinatesSatisfyDomain :=
@@ -1635,14 +1635,14 @@ theorem bridge_reduction_bound (_o : Hypotheses) : PureShimura2.GeometricPointSt
 theorem bridge_reduction_derived (_o : Hypotheses) : PureShimura2.EffectiveLieBound.CentralIdempotentDecomposition :=
   PureShimura2.EffectiveLieBound.primitiveIdempotents_holds
 theorem bridge_reduction_refined (o : Hypotheses) : PureShimura2.EffectiveLieBound.CentralizerSeparabilityBound :=
-  PureShimura2.EffectiveLieBound.hBOne.main_of_bounds (bridge_reduction_derived o)
+  PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants.main_of_bounds (bridge_reduction_derived o)
 theorem bridge_reduction_consequence (_o : Hypotheses) : PureShimura2.EffectiveLieBound.CompatibleSystemsExist :=
   PureShimura2.EffectiveLieBound.galois_rep_exists
 theorem bridge_transfer_premise (_o : Hypotheses) : PureShimura2.Lie.PeriodRepresentationOfChartBounds :=
   PureShimura2.LT.M.period_rep_of_chart_bounds
 theorem bridge_transfer_input (_o : Hypotheses) : PureShimura2.Lie.DefiningMatrixHeightBound :=
   PureShimura2.LT.M.defining_matrix_height_bound6
-theorem bridge_transfer_aux_input (_o : Hypotheses) : PureShimura2.Lie.quotient_mul_inclusion :=
+theorem bridge_transfer_aux_input (_o : Hypotheses) : PureShimura2.Lie.NormalizedKillingSubalgebraExists :=
   PureShimura2.LT.R.nonabelian_weight_set_killing
 theorem bridge_transfer_step_input (o : Hypotheses) : PureShimura2.Lie.uniformThetaSelfBound :=
   PureShimura2.LT.valClosure (primary_structure_input o)
@@ -1650,7 +1650,7 @@ theorem bridge_transfer_setup (o : Hypotheses) : PureShimura2.E.ClassificationSt
   PureShimura2.LT.bounded_equiv_of_indep_specialization (finiteness_lie_base_input o) (bridge_transfer_input o)
 theorem bridge_transfer_estimate (_o : Hypotheses) : PureShimura2.E.ColumnTransferFromRankEmbeddings :=
   PureShimura2.E.Estimates31.column_transfer_from_rank_embeddings
-theorem bridge_transfer_bound (o : Hypotheses) : PureShimura2.hPowDiv2.positiveRepresentationTraceBounds :=
+theorem bridge_transfer_bound (o : Hypotheses) : PureShimura2.SubdataAndModularForms.positiveRepresentationTraceBounds :=
   PureShimura2.LieFrameReduction.positiveTraceBounds_holds (height_bridge_frame_statement o)
 theorem bridge_transfer_derived (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.boundedAffineSubspaceLift :=
   PureShimura2.Top.U.nonperiodic_case_of_period_bounds (coeff_norm_holds o) (bridge_chart_premise o) (lie_comparison o) (finiteness_lie_derived_bound o) (bridge_transfer_premise o) (finiteness_lie_base_input o) (finiteness_top_domain_input o) (finiteness_top_derived_bound o) (finiteness_lie_bounded_weight o) (bridge_transfer_bound o)
@@ -1699,15 +1699,15 @@ theorem bridge_assembly_consequence (o : Hypotheses) : PureShimura2.LatticeModel
 theorem lattice_model_of_abelian_variety (o : Hypotheses) : PureShimura2.LatticeModel.PairIterationProperties :=
   PureShimura2.LatticeModel.TriBits.transcendenceRank2 (bridge_assembly_bound o)
 theorem lattice_model_aux (_o : Hypotheses) : PureShimura2.LatticeModel.UniversalLiftExists :=
-  PureShimura2.LatticeModel.hVolumeBound.torsion_bound_of_projection_inputs
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.torsion_bound_of_projection_inputs
 theorem lattice_model_input2 (o : Hypotheses) : PureShimura2.LatticeModel.StripDataExists :=
-  PureShimura2.LatticeModel.hVolumeBound.pieceRange (bridge_assembly_bound o) (lattice_model_aux o) (bridge_orbit_derived o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.pieceRange (bridge_assembly_bound o) (lattice_model_aux o) (bridge_orbit_derived o)
 theorem lattice_model_step (o : Hypotheses) : PureShimura2.LatticeModel.StripFiltrationProperties :=
-  PureShimura2.LatticeModel.hVolumeBound.recoversCoordinates_of_inputs (bridge_assembly_bound o) (bridge_orbit_derived o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.recoversCoordinates_of_inputs (bridge_assembly_bound o) (bridge_orbit_derived o)
 theorem lattice_model_reduction2 (o : Hypotheses) : PureShimura2.LatticeModel.StripAlgebraicBoundedness :=
-  PureShimura2.LatticeModel.hVolumeBound.norm_conj_eq (bridge_orbit_derived o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.norm_conj_eq (bridge_orbit_derived o)
 theorem lattice_model_consequence (o : Hypotheses) : PureShimura2.LatticeModel.ResiduePowerLifting :=
-  PureShimura2.LatticeModel.hVolumeBound.ext (bridge_assembly_bound o) (bridge_orbit_derived o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.ext (bridge_assembly_bound o) (bridge_orbit_derived o)
 theorem lattice_model_statement (o : Hypotheses) : PureShimura2.LatticeModel.AlgebraicChartLiftExists :=
   PureShimura2.LatticeModel.TriBits.norm_exp_div_two_mul (bridge_orbit_refined o) (bridge_fiber_aux_input o) (bridge_fiber_premise o) (bridge_assembly_bound o) (lattice_model_step o) (lattice_model_reduction2 o) (lattice_model_consequence o)
 theorem finite_growth_aux (_o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.JordanSl2Decomposition :=
@@ -1736,24 +1736,24 @@ theorem finite_growth_lower_bound (_o : Hypotheses) : PureShimura2.FiniteGrowthA
   PureShimura2.FiniteGrowthAlgebra.SecondAuxIndex.twisted_centralizer_denominator_bound
 theorem finite_growth_regularity (_o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.GramDeterminantAndGenerationBounds :=
   PureShimura2.FiniteGrowthAlgebra.gram_generation_bounds
-theorem function_estimate_input (o : Hypotheses) : PureShimura2.hCoordBounds.coordDiff.LocalRingLiftAxioms :=
-  PureShimura2.hCoordBounds.GaloisTorusUnits.localization_statement_of_count_bound (bridge_orbit_derived o)
-theorem auxiliary_function_estimate (o : Hypotheses) : PureShimura2.hCoordBounds.coordDiff.LocalIntegrality2 :=
-  PureShimura2.hCoordBounds.GaloisTorusUnits.auxiliary_bound_of_function_estimate (height_bridge_frame_statement o) (function_estimate_input o)
-theorem estimate_of_abelian_variety (o : Hypotheses) : PureShimura2.hCoordBounds.ExistenceStatement :=
-  PureShimura2.hCoordBounds.coordDiff.intervalProjection2 (bridge_orbit_derived o) (function_estimate_input o) (auxiliary_function_estimate o)
-theorem heights_of_abelian_variety (o : Hypotheses) : PureShimura2.hCoordBounds.heightsStatementFromUniform :=
-  PureShimura2.hCoordBounds.coordDiff.framework_main_of_theta (bridge_orbit_derived o)
+theorem function_estimate_input (o : Hypotheses) : PureShimura2.FrobeniusChartsAndTransfer.coordDiff.LocalRingLiftAxioms :=
+  PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits.localization_statement_of_count_bound (bridge_orbit_derived o)
+theorem auxiliary_function_estimate (o : Hypotheses) : PureShimura2.FrobeniusChartsAndTransfer.coordDiff.LocalIntegrality2 :=
+  PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits.auxiliary_bound_of_function_estimate (height_bridge_frame_statement o) (function_estimate_input o)
+theorem estimate_of_abelian_variety (o : Hypotheses) : PureShimura2.FrobeniusChartsAndTransfer.ExistenceStatement :=
+  PureShimura2.FrobeniusChartsAndTransfer.coordDiff.intervalProjection2 (bridge_orbit_derived o) (function_estimate_input o) (auxiliary_function_estimate o)
+theorem heights_of_abelian_variety (o : Hypotheses) : PureShimura2.FrobeniusChartsAndTransfer.heightsStatementFromUniform :=
+  PureShimura2.FrobeniusChartsAndTransfer.coordDiff.framework_main_of_theta (bridge_orbit_derived o)
 theorem lattice_model_estimate (o : Hypotheses) : PureShimura2.LatticeModel.RetractionForLocalCharts :=
-  (PureShimura2.hCoordBounds.top (bridge_orbit_derived o) (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_assembly_derived o) (bridge_assembly_consequence o) (bridge_assembly_bound o) (lattice_model_of_abelian_variety o) (lattice_model_input2 o) (lattice_model_statement o) (bridge_fiber_input o) (lattice_model_transfer o) (lattice_model_basic o) (bridge_filtration_derived o) (lattice_model_base o) (lattice_model_comparison o) (finiteness_branch_input o) (bridge_level_bound o) (bridge_level_consequence o) (bridge_level_estimate o) (finite_growth_lower_bound o) (finite_growth_regularity o) (finite_growth_aux o) (height_bridge_frame_statement o) (estimate_of_abelian_variety o) (heights_of_abelian_variety o)).1
+  (PureShimura2.FrobeniusChartsAndTransfer.top (bridge_orbit_derived o) (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_assembly_derived o) (bridge_assembly_consequence o) (bridge_assembly_bound o) (lattice_model_of_abelian_variety o) (lattice_model_input2 o) (lattice_model_statement o) (bridge_fiber_input o) (lattice_model_transfer o) (lattice_model_basic o) (bridge_filtration_derived o) (lattice_model_base o) (lattice_model_comparison o) (finiteness_branch_input o) (bridge_level_bound o) (bridge_level_consequence o) (bridge_level_estimate o) (finite_growth_lower_bound o) (finite_growth_regularity o) (finite_growth_aux o) (height_bridge_frame_statement o) (estimate_of_abelian_variety o) (heights_of_abelian_variety o)).1
 theorem finite_growth_of_abelian_variety (o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.orbitTransitivityUpToScale :=
   PureShimura2.FiniteGrowthAlgebra.SecondAuxIndex.orbit_transitivity_of_common_extension (bridge_level_derived o)
-theorem factorial_estimate (_o : Hypotheses) : PureShimura2.PadicFrobeniusLift.CartanDoubleCosetRefinement :=
+theorem cartan_double_coset_refinement (_o : Hypotheses) : PureShimura2.PadicFrobeniusLift.CartanDoubleCosetRefinement :=
   PureShimura2.FiniteGrowthAlgebra.holomorphic_factorization_holds
 theorem quantitative_aux (_o : Hypotheses) : PureShimura2.PadicFrobeniusLift.PolynomialDeformationToTorus :=
   PureShimura2.FiniteGrowthAlgebra.polynomial_lift_holds
 theorem lattice_model_intermediate (o : Hypotheses) : PureShimura2.LatticeModel.transcendentalRatioDiscVariation :=
-  PureShimura2.LatticeModel.Reduction25.arithmetic_action_preserves_curve (bridge_orbit_derived o) (finite_growth_reduction o) (finite_growth_of_abelian_variety o) (factorial_estimate o) (quantitative_aux o)
+  PureShimura2.LatticeModel.Reduction25.arithmetic_action_preserves_curve (bridge_orbit_derived o) (finite_growth_reduction o) (finite_growth_of_abelian_variety o) (cartan_double_coset_refinement o) (quantitative_aux o)
 theorem lattice_model_branch_a (o : Hypotheses) : PureShimura2.LatticeModel.A.IsogenyActsOnCharts :=
   PureShimura2.LatticeModel.B.isogenyActsOnCharts_of_inputs (finite_growth_aux o) (lattice_model_base o) (lattice_model_comparison o)
 theorem lattice_model_specialization (o : Hypotheses) : PureShimura2.LatticeModel.AdaptedPolynomialBasis :=
@@ -1767,7 +1767,7 @@ theorem lattice_model_general (_o : Hypotheses) : PureShimura2.LatticeModel.Cong
 theorem lattice_model_implication (o : Hypotheses) : PureShimura2.LatticeModel.Level3FrobFrameTransfer :=
   PureShimura2.LatticeModel.X.level3_frob_transfer_of_inputs (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_orbit_derived o) (lattice_model_general o) (lattice_model_specialization o) (lattice_model_application o)
 theorem lattice_model_result (o : Hypotheses) : PureShimura2.LatticeModel.congruenceTransferAlongCovers :=
-  (PureShimura2.hCoordBounds.top (bridge_orbit_derived o) (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_assembly_derived o) (bridge_assembly_consequence o) (bridge_assembly_bound o) (lattice_model_of_abelian_variety o) (lattice_model_input2 o) (lattice_model_statement o) (bridge_fiber_input o) (lattice_model_transfer o) (lattice_model_basic o) (bridge_filtration_derived o) (lattice_model_base o) (lattice_model_comparison o) (finiteness_branch_input o) (bridge_level_bound o) (bridge_level_consequence o) (bridge_level_estimate o) (finite_growth_lower_bound o) (finite_growth_regularity o) (finite_growth_aux o) (height_bridge_frame_statement o) (estimate_of_abelian_variety o) (heights_of_abelian_variety o)).2
+  (PureShimura2.FrobeniusChartsAndTransfer.top (bridge_orbit_derived o) (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_assembly_derived o) (bridge_assembly_consequence o) (bridge_assembly_bound o) (lattice_model_of_abelian_variety o) (lattice_model_input2 o) (lattice_model_statement o) (bridge_fiber_input o) (lattice_model_transfer o) (lattice_model_basic o) (bridge_filtration_derived o) (lattice_model_base o) (lattice_model_comparison o) (finiteness_branch_input o) (bridge_level_bound o) (bridge_level_consequence o) (bridge_level_estimate o) (finite_growth_lower_bound o) (finite_growth_regularity o) (finite_growth_aux o) (height_bridge_frame_statement o) (estimate_of_abelian_variety o) (heights_of_abelian_variety o)).2
 theorem lattice_model_conclusion (o : Hypotheses) : PureShimura2.LatticeModel.congruenceLiftsToTubes :=
   PureShimura2.LatticeModel.FinalAssembly4.lattice_model_main2 (bridge_orbit_refined o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (lattice_model_step o)
 theorem lattice_model_base3 (_o : Hypotheses) : PureShimura2.LatticeModel.PairNormalizationExists :=
@@ -1779,7 +1779,7 @@ theorem lattice_model_reduction (o : Hypotheses) : PureShimura2.LatticeModel.Tra
 theorem principal_model_input (o : Hypotheses) : PureShimura2.LatticeModel.ExistsUniqueTransitionStatement :=
   PureShimura2.LatticeModel.X.main_result (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_orbit_derived o) (bridge_assembly_bound o) (bridge_assembly_derived o) (lattice_model_result o) (lattice_model_conclusion o) (lattice_model_step o) (lattice_model_input o) (lattice_model_reduction o) (lattice_model_application o) (lattice_model_general o) (bridge_level_consequence o) (finite_growth_aux o) (lattice_model_base o) (lattice_model_comparison o)
 theorem bounded_principal_model_reduction (o : Hypotheses) : PureShimura2.LatticeModel.ProductCompatibility4 :=
-  PureShimura2.LatticeModel.hVolumeBound.eq_zero_of_zsmul_eq_zero (bridge_assembly_bound o)
+  PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts.eq_zero_of_zsmul_eq_zero (bridge_assembly_bound o)
 theorem principal_model_bounds (o : Hypotheses) : PureShimura2.LatticeModel.stepDependsOnlyOnData :=
   PureShimura2.LatticeModel.FinalAssembly4.step_dependence_of_inputs (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_orbit_derived o) (bridge_assembly_bound o) (bridge_assembly_derived o) (lattice_model_aux o) (bounded_principal_model_reduction o)
 theorem lattice_domain_reduction (o : Hypotheses) : PureShimura2.LatticeModel.FrobeniusStepPreservesCongruence :=
@@ -1841,7 +1841,7 @@ theorem duplication_model_input (_o : Hypotheses) : PureShimura2.LatticeModel.Ga
 theorem duplication_model_height_lower (_o : Hypotheses) : PureShimura2.LatticeModel.DuplicationModelHeightLowerBound :=
   PureShimura2.FiniteGrowthAlgebra.ChevalleyLocal.low
 theorem level_bound_from_inputs (_o : Hypotheses) : PureShimura2.LatticeModel.levelBoundFromInputs :=
-  PureShimura2.FiniteGrowthAlgebra.ChevalleyLocal.normalize_with_positions
+  PureShimura2.FiniteGrowthAlgebra.ChevalleyLocal.exists_lattice_representative_of_frobenius_and_kummer
 theorem pair_model_input (_o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.KummerInertiaRootGeneration :=
   PureShimura2.FiniteGrowthAlgebra.tame_twisted_conjugacy_holds
 theorem uniform_level_bound (o : Hypotheses) : PureShimura2.LatticeModel.uniformLevelBound :=
@@ -1970,7 +1970,7 @@ theorem geometric_stabilizer_base (_o : Hypotheses) : PureShimura2.GeometricPoin
   PureShimura2.GeometricPointStabilizers.ZeroEstimates2.hTelescoping
 theorem periodic_set_scheme_input (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.AlgebraicIdempotentExists.ThetaComparisonAssembly S :=
   PureShimura2.AlgebraicIdempotentExists.Q.scheme_bounds_of_theta_comparison (S := S) (chart_bound_scale o)
-theorem pow_div_base (_o : Hypotheses) : PureShimura2.hPowDiv2.boundedIntegralityClosure :=
+theorem pow_div_base (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.boundedIntegralityClosure :=
   PureShimura2.W.BoundedIntegralClosure.bounded_integrality_closure
 theorem eventual_periodicity_reduction (_o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.GaloisStableDenominatorBound :=
   PureShimura2.AlgebraicIdempotentExists.Q.bound_of_equivariant_integral
@@ -1978,286 +1978,286 @@ theorem theta_comparison_of_degree_bounds (o : Hypotheses) : PureShimura2.Algebr
   PureShimura2.AlgebraicIdempotentExists.Q.seq2 (chart_bound_scale o) (polynomial_perturbation_bounds o) (eventual_periodicity_reduction o)
 theorem periodic_set_atom_input (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.FaithfulEmbeddingsFromColumns :=
   PureShimura2.AlgebraicIdempotentExists.Q.pull (lie_comparison o) (lie_domain_fact o) (chart_bound_scale o)
-theorem uniform_valuation_bounds_from_core (o : Hypotheses) : PureShimura2.hLtMulDivSucc.uniformFromCore :=
+theorem uniform_valuation_bounds_from_core (o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.uniformFromCore :=
   ZilberPinkReduction.finiteness_consequence_of_top (chart_bound_scale o)
-theorem model_valuation_lower_bound (o : Hypotheses) : PureShimura2.hLtMulDivSucc.ModelChartReductionBridge :=
-  PureShimura2.hLtMulDivSucc.ModelChartBridge.model_chart_reduction_bridge_holds (lie_comparison o) (lie_domain_fact o) (chart_bound_scale o)
-theorem adic_lift_extension (_o : Hypotheses) : PureShimura2.hPowDiv2.QuadraticFieldExtensionBound :=
-  PureShimura2.hPowDiv2.A.fourPermutations
-theorem weight_basis_eigen_relation (o : Hypotheses) : PureShimura2.hDivMulLe.BoundedThetaSetupExists :=
+theorem model_valuation_lower_bound (o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.ModelChartReductionBridge :=
+  PureShimura2.ModelValuationsAndHeights.ModelChartBridge.model_chart_reduction_bridge_holds (lie_comparison o) (lie_domain_fact o) (chart_bound_scale o)
+theorem adic_lift_extension (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.QuadraticFieldExtensionBound :=
+  PureShimura2.SubdataAndModularForms.A.fourPermutations
+theorem weight_basis_eigen_relation (o : Hypotheses) : PureShimura2.ModularFunctionBounds.BoundedThetaSetupExists :=
   (PureShimura2.WellFormed.inner_frame_apply_eq_matrix_sum (adic_lift_extension o)).1
-theorem side_family_kernel_input (o : Hypotheses) : PureShimura2.hPowDiv2.ModelDimensionFormula :=
-  PureShimura2.hPowDiv2.A.model_dimension_formula (projective_theta_image_invariance2 o) (chart_bound_scale o)
-theorem numerical_bounds3 (o : Hypotheses) : PureShimura2.hPowDiv2.NumericalBounds :=
+theorem side_family_kernel_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.ModelDimensionFormula :=
+  PureShimura2.SubdataAndModularForms.A.model_dimension_formula (projective_theta_image_invariance2 o) (chart_bound_scale o)
+theorem numerical_bounds3 (o : Hypotheses) : PureShimura2.SubdataAndModularForms.NumericalBounds :=
   PureShimura2.GrowthHypothesis.discriminant_estimates_le_bound (side_family_kernel_input o)
-theorem bounded_integral_kernel_statement (_o : Hypotheses) : PureShimura2.hPowDiv2.boundedIntegralKernelStatement :=
-  PureShimura2.hPowDiv2.bounded_integral_kernel2
-theorem pow_div_numerical_input (o : Hypotheses) : PureShimura2.hPowDiv2.cellCoverAssembly :=
-  PureShimura2.hPowDiv2.U.cell_cover_statement_holds (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o)
-theorem pow_div_numerical_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.logGapApproximation :=
-  PureShimura2.hPowDiv2.log_gap_approximation
-theorem model_height_descent_input (o : Hypotheses) : PureShimura2.hPowDiv2.cellCoverExists :=
+theorem bounded_integral_kernel_statement (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.boundedIntegralKernelStatement :=
+  PureShimura2.SubdataAndModularForms.bounded_integral_kernel2
+theorem pow_div_numerical_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.cellCoverAssembly :=
+  PureShimura2.SubdataAndModularForms.U.cell_cover_statement_holds (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o)
+theorem pow_div_numerical_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.logGapApproximation :=
+  PureShimura2.SubdataAndModularForms.log_gap_approximation
+theorem model_height_descent_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.cellCoverExists :=
   pow_div_numerical_input o (numerical_bounds3 o) (pow_div_numerical_reduction o)
-theorem linear_descent_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.cellEigenspaceBounds :=
-  PureShimura2.hPowDiv2.U.cell_eigenspace_bounds
-theorem model_height_of_linear_descent (o : Hypotheses) : PureShimura2.hPowDiv2.BoundTransferStatement :=
-  PureShimura2.hPowDiv2.H.subgroup_bound_of_coset_cover (linear_descent_reduction o)
-theorem pow_div_model_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.ProductLowerBound :=
-  PureShimura2.hPowDiv2.bounded_frac_span_generators2
-theorem pow_div_model_input (o : Hypotheses) : PureShimura2.hPowDiv2.finiteCover :=
+theorem linear_descent_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.cellEigenspaceBounds :=
+  PureShimura2.SubdataAndModularForms.U.cell_eigenspace_bounds
+theorem model_height_of_linear_descent (o : Hypotheses) : PureShimura2.SubdataAndModularForms.BoundTransferStatement :=
+  PureShimura2.SubdataAndModularForms.H.subgroup_bound_of_coset_cover (linear_descent_reduction o)
+theorem pow_div_model_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.ProductLowerBound :=
+  PureShimura2.SubdataAndModularForms.bounded_frac_span_generators2
+theorem pow_div_model_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.finiteCover :=
   PureShimura2.EntrywiseAnalyticAt.G.I.finite_cusp_cover_of_inputs (finitely_generated_base o) (polynomial_perturbation_bounds o) (chart_bound_scale o) (weight_basis_eigen_relation o) (numerical_bounds3 o) (bounded_integral_kernel_statement o) (model_height_descent_input o) (linear_descent_reduction o) (model_height_of_linear_descent o) (pow_div_model_reduction o)
-theorem weight_basis_independent (o : Hypotheses) : PureShimura2.hDivMulLe.LinearProjectiveEmbedding :=
-  PureShimura2.hDivMulLe.GradedRelations.mul_le_E_one (finitely_generated_base o) (bounded_representatives o) (local_height_bound_from_regularity2 o) (local_expansion_closure_lemma2 o) (ratio_integrality_input o) (polynomial_perturbation_bounds o) (local_expansion_valuation o)
+theorem weight_basis_independent (o : Hypotheses) : PureShimura2.ModularFunctionBounds.LinearProjectiveEmbedding :=
+  PureShimura2.ModularFunctionBounds.GradedRelations.mul_le_E_one (finitely_generated_base o) (bounded_representatives o) (local_height_bound_from_regularity2 o) (local_expansion_closure_lemma2 o) (ratio_integrality_input o) (polynomial_perturbation_bounds o) (local_expansion_valuation o)
 theorem z_adapted_profile_scheme (o : Hypotheses) : PureShimura2.Z.AdaptedProfileScheme :=
   PureShimura2.Z.Lattice5.rankStructure (projective_theta_image_invariance2 o)
-theorem adapted_profile_scheme (o : Hypotheses) : PureShimura2.hPowDiv2.J.AdaptedProfileScheme :=
-  PureShimura2.hPowDiv2.J.rankStructure (z_adapted_profile_scheme o)
-theorem aux_lie_frame_input (_o : Hypotheses) : PureShimura2.hPowDiv2.hadamardDivisionGrowth :=
-  PureShimura2.hPowDiv2.hadamard_division_growth
-theorem pow_div_auxiliary_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.vanishingFunctionFromDivision :=
-  PureShimura2.hPowDiv2.ChartAmalgamation.vanishing_order_statement_holds
-theorem pow_div_auxiliary_input (o : Hypotheses) : PureShimura2.hPowDiv2.growthFunctionVanishingOnZeros :=
+theorem adapted_profile_scheme (o : Hypotheses) : PureShimura2.SubdataAndModularForms.J.AdaptedProfileScheme :=
+  PureShimura2.SubdataAndModularForms.J.rankStructure (z_adapted_profile_scheme o)
+theorem aux_lie_frame_input (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.hadamardDivisionGrowth :=
+  PureShimura2.SubdataAndModularForms.hadamard_division_growth
+theorem pow_div_auxiliary_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.vanishingFunctionFromDivision :=
+  PureShimura2.SubdataAndModularForms.ChartAmalgamation.vanishing_order_statement_holds
+theorem pow_div_auxiliary_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.growthFunctionVanishingOnZeros :=
   pow_div_auxiliary_reduction o (aux_lie_frame_input o)
-theorem pow_div_profile_input (o : Hypotheses) : PureShimura2.hPowDiv2.poincareSeriesConverges :=
-  PureShimura2.hPowDiv2.BoundedReductionData.poincare_series_statement_holds (projective_theta_image_invariance2 o) (chart_bound_scale o)
-theorem pow_div_chart_input (o : Hypotheses) : PureShimura2.hPowDiv2.DerivationFromBoundedRelations :=
-  PureShimura2.hPowDiv2.J.jets (n_side_input o) (domain_automorphism_properties o) (lie_comparison o) (lie_domain_fact o) (analytic_frame_coordinates o) (canonical_heights_finiteness o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (side_factor_family o) (finitely_generated_from_family o) (adapted_profile_scheme o) (aux_generator_input_fact o) (aux_lie_frame_input o) (finitely_generated_base o) (pow_div_auxiliary_input o) (pow_div_profile_input o)
-theorem pow_div_local_input (o : Hypotheses) : PureShimura2.hPowDiv2.holomorphicQuotientIsModular :=
-  PureShimura2.hPowDiv2.SpecialPointAlgebraicity.modular_form_division_statement (projective_theta_image_invariance2 o) (chart_bound_scale o) (height_auxiliary_statement o)
-theorem scaled_chart_input (o : Hypotheses) : PureShimura2.hPowDiv2.dimensionSquareBoundAssembly :=
-  PureShimura2.hPowDiv2.J.zero_count_dimension_bound (n_side_input o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (projective_theta_image_invariance2 o) (side_factor_family o) (entrywise_analytic_embedding_criterion o) (finitely_generated_from_family o) (jacobian_transfer o)
-theorem adic_lift_paired_flag_transfer (o : Hypotheses) : PureShimura2.hPowDiv2.HasPairedFlagTransfer :=
-  PureShimura2.hPowDiv2.A.translateWitt (projective_theta_image_invariance2 o) (chart_bound_scale o)
-theorem local_charts_of_scaled_bounds2 (o : Hypotheses) : PureShimura2.hPowDiv2.RankStatement :=
+theorem pow_div_profile_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.poincareSeriesConverges :=
+  PureShimura2.SubdataAndModularForms.BoundedReductionData.poincare_series_statement_holds (projective_theta_image_invariance2 o) (chart_bound_scale o)
+theorem pow_div_chart_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.DerivationFromBoundedRelations :=
+  PureShimura2.SubdataAndModularForms.J.jets (n_side_input o) (domain_automorphism_properties o) (lie_comparison o) (lie_domain_fact o) (analytic_frame_coordinates o) (canonical_heights_finiteness o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (side_factor_family o) (finitely_generated_from_family o) (adapted_profile_scheme o) (aux_generator_input_fact o) (aux_lie_frame_input o) (finitely_generated_base o) (pow_div_auxiliary_input o) (pow_div_profile_input o)
+theorem pow_div_local_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.holomorphicQuotientIsModular :=
+  PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity.modular_form_division_statement (projective_theta_image_invariance2 o) (chart_bound_scale o) (height_auxiliary_statement o)
+theorem scaled_chart_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.dimensionSquareBoundAssembly :=
+  PureShimura2.SubdataAndModularForms.J.zero_count_dimension_bound (n_side_input o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (projective_theta_image_invariance2 o) (side_factor_family o) (entrywise_analytic_embedding_criterion o) (finitely_generated_from_family o) (jacobian_transfer o)
+theorem adic_lift_paired_flag_transfer (o : Hypotheses) : PureShimura2.SubdataAndModularForms.HasPairedFlagTransfer :=
+  PureShimura2.SubdataAndModularForms.A.translateWitt (projective_theta_image_invariance2 o) (chart_bound_scale o)
+theorem local_charts_of_scaled_bounds2 (o : Hypotheses) : PureShimura2.SubdataAndModularForms.RankStatement :=
   PureShimura2.GrowthHypothesis.localCharts_of_scaled_bounds (side_family_kernel_input o)
-theorem scaled_chart_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.EmbeddingConjugacy :=
-  PureShimura2.hPowDiv2.A.block_reduction
-theorem local_chart_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.nearbyFixedPointAssembly :=
-  PureShimura2.hPowDiv2.U.core_statement_holds
-theorem pow_div_chart_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.cellRespectsInvolutions :=
-  PureShimura2.hPowDiv2.U.cell_fixing_statement_holds
-theorem pow_div_analytic_input (o : Hypotheses) : PureShimura2.hPowDiv2.nearbyBoundedFixedPoint :=
+theorem scaled_chart_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.EmbeddingConjugacy :=
+  PureShimura2.SubdataAndModularForms.A.block_reduction
+theorem local_chart_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.nearbyFixedPointAssembly :=
+  PureShimura2.SubdataAndModularForms.U.core_statement_holds
+theorem pow_div_chart_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.cellRespectsInvolutions :=
+  PureShimura2.SubdataAndModularForms.U.cell_fixing_statement_holds
+theorem pow_div_analytic_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.nearbyBoundedFixedPoint :=
   local_chart_reduction o (numerical_bounds3 o) (model_height_descent_input o) (pow_div_chart_reduction o)
-theorem analytic_bound_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.quotientDecayAssembly :=
-  PureShimura2.hPowDiv2.H.exists_scaled_trace_projection_of_inputs
-theorem real_tail_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.periodicDecayBound :=
-  PureShimura2.hPowDiv2.periodic_decay_bound
-theorem effective_real_tail_bounds (_o : Hypotheses) : PureShimura2.hPowDiv2.effectiveRealTailBounds :=
-  PureShimura2.hPowDiv2.H.upperRay
-theorem bounded_quotient_family (o : Hypotheses) : PureShimura2.hPowDiv2.boundedQuotientFamily :=
+theorem analytic_bound_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.quotientDecayAssembly :=
+  PureShimura2.SubdataAndModularForms.H.exists_scaled_trace_projection_of_inputs
+theorem real_tail_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.periodicDecayBound :=
+  PureShimura2.SubdataAndModularForms.periodic_decay_bound
+theorem effective_real_tail_bounds (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.effectiveRealTailBounds :=
+  PureShimura2.SubdataAndModularForms.H.upperRay
+theorem bounded_quotient_family (o : Hypotheses) : PureShimura2.SubdataAndModularForms.boundedQuotientFamily :=
   analytic_bound_reduction o (adic_lift_paired_flag_transfer o) (model_height_descent_input o) (pow_div_chart_reduction o) (linear_descent_reduction o) (real_tail_reduction o) (effective_real_tail_bounds o)
-theorem quotient_family_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.genericPairAssembly :=
-  PureShimura2.hPowDiv2.E.auxNode
-theorem pow_div_quotient_input (o : Hypotheses) : PureShimura2.hPowDiv2.HeightFiniteness :=
-  PureShimura2.hPowDiv2.reduction_minima_of_basis (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o)
-theorem pow_div_quotient_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.contractionFromAdmissibility :=
-  PureShimura2.hPowDiv2.E.center2
-theorem pow_div_family_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.AdmissibilityAlongDisc :=
-  PureShimura2.hPowDiv2.admissibility_along_disc2
-theorem pow_div_family_input (o : Hypotheses) : PureShimura2.hPowDiv2.isotropicDecay :=
+theorem quotient_family_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.genericPairAssembly :=
+  PureShimura2.SubdataAndModularForms.E.auxNode
+theorem pow_div_quotient_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.HeightFiniteness :=
+  PureShimura2.SubdataAndModularForms.reduction_minima_of_basis (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o)
+theorem pow_div_quotient_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.contractionFromAdmissibility :=
+  PureShimura2.SubdataAndModularForms.E.center2
+theorem pow_div_family_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.AdmissibilityAlongDisc :=
+  PureShimura2.SubdataAndModularForms.admissibility_along_disc2
+theorem pow_div_family_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.isotropicDecay :=
   pow_div_quotient_reduction o (adic_lift_extension o) (pow_div_family_reduction o)
-theorem pow_div_bound_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.boundedUnitGenerators :=
+theorem pow_div_bound_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.boundedUnitGenerators :=
   PureShimura2.BinaryField.exists_level_separating_family
-theorem n_d (o : Hypotheses) : PureShimura2.W.IsGenericPair :=
+theorem is_generic_pair (o : Hypotheses) : PureShimura2.W.IsGenericPair :=
   quotient_family_reduction o (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (pow_div_quotient_input o) (pow_div_family_input o) (pow_div_bound_reduction o)
-theorem auxiliary_chart_input (o : Hypotheses) : PureShimura2.hPowDiv2.peakFunctionAssembly :=
-  PureShimura2.hPowDiv2.peak_function_assembly_holds (projective_theta_image_invariance2 o) (chart_bound_scale o)
-theorem auxiliary_chart_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.kernelSumAssembly :=
-  PureShimura2.hPowDiv2.kernel_sum_assembly
-theorem uniform_chart_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.latticePointPackingBound :=
-  PureShimura2.hPowDiv2.lattice_packing_bound2
-theorem uniform_auxiliary_chart_bounds (o : Hypotheses) : PureShimura2.hPowDiv2.uniformAuxiliaryChartBounds :=
+theorem auxiliary_chart_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.peakFunctionAssembly :=
+  PureShimura2.SubdataAndModularForms.peak_function_assembly_holds (projective_theta_image_invariance2 o) (chart_bound_scale o)
+theorem auxiliary_chart_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.kernelSumAssembly :=
+  PureShimura2.SubdataAndModularForms.kernel_sum_assembly
+theorem uniform_chart_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.latticePointPackingBound :=
+  PureShimura2.SubdataAndModularForms.lattice_packing_bound2
+theorem uniform_auxiliary_chart_bounds (o : Hypotheses) : PureShimura2.SubdataAndModularForms.uniformAuxiliaryChartBounds :=
   auxiliary_chart_reduction o (side_family_kernel_input o) (numerical_bounds3 o) (uniform_chart_reduction o)
-theorem analytic_cover_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.boundedBasisAndDisplacement :=
-  PureShimura2.hPowDiv2.bounded_basis_and_displacement_holds
-theorem analytic_cover_data (o : Hypotheses) : PureShimura2.hPowDiv2.LocalApproximation :=
+theorem analytic_cover_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.boundedBasisAndDisplacement :=
+  PureShimura2.SubdataAndModularForms.bounded_basis_and_displacement_holds
+theorem analytic_cover_data (o : Hypotheses) : PureShimura2.SubdataAndModularForms.LocalApproximation :=
   auxiliary_chart_input o (side_family_kernel_input o) (numerical_bounds3 o) (uniform_auxiliary_chart_bounds o) (analytic_cover_reduction o)
-theorem small_point_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.pointCountingAssembly :=
-  PureShimura2.hPowDiv2.U.of_impl
-theorem small_point_gap_and_counting (o : Hypotheses) : PureShimura2.hPowDiv2.SmallPointGapAndCounting :=
+theorem small_point_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.pointCountingAssembly :=
+  PureShimura2.SubdataAndModularForms.U.of_impl
+theorem small_point_gap_and_counting (o : Hypotheses) : PureShimura2.SubdataAndModularForms.SmallPointGapAndCounting :=
   small_point_reduction o (numerical_bounds3 o) (analytic_cover_reduction o)
-theorem coordinate_dependence_input (o : Hypotheses) : PureShimura2.hPowDiv2.formDimensionSquareBound :=
-  scaled_chart_input o (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (scaled_chart_reduction o) (pow_div_analytic_input o) (bounded_quotient_family o) (n_d o) (analytic_cover_data o) (small_point_gap_and_counting o)
+theorem coordinate_dependence_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.formDimensionSquareBound :=
+  scaled_chart_input o (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (scaled_chart_reduction o) (pow_div_analytic_input o) (bounded_quotient_family o) (is_generic_pair o) (analytic_cover_data o) (small_point_gap_and_counting o)
 theorem estimates_lower_branch (_o : Hypotheses) : PureShimura2.E.GlobalSections2 :=
   PureShimura2.E.projective_height_properties
-theorem coordinate_dependence_transfer (o : Hypotheses) : PureShimura2.hPowDiv2.coordinateDependenceTransfer :=
-  PureShimura2.hPowDiv2.J.dim (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (height_submodule_estimate o) (finitely_generated_base o) (pow_div_model_input o) (weight_basis_independent o) (pow_div_chart_input o) (coordinate_dependence_input o) (estimates_lower_branch o)
-theorem adic_lift_uniqueness (o : Hypotheses) : PureShimura2.hPowDiv2.QuotientGrowthBound :=
-  PureShimura2.hPowDiv2.H.boundedCoannihilator (chart_bound_scale o) (defining_matrix_height_bound3 o) (finitely_generated_from_family o) (numerical_bounds3 o)
-theorem bounded_section_span (o : Hypotheses) : PureShimura2.hPowDiv2.boundedSectionSpan :=
-  PureShimura2.hPowDiv2.J.copyIndex (n_side_input o) (lie_comparison o) (lie_domain_fact o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (finitely_generated_base o) (pow_div_model_input o) (weight_basis_independent o) (pow_div_chart_input o) (pow_div_local_input o) (coordinate_dependence_transfer o) (adic_lift_uniqueness o)
+theorem coordinate_dependence_transfer (o : Hypotheses) : PureShimura2.SubdataAndModularForms.coordinateDependenceTransfer :=
+  PureShimura2.SubdataAndModularForms.J.dim (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (height_submodule_estimate o) (finitely_generated_base o) (pow_div_model_input o) (weight_basis_independent o) (pow_div_chart_input o) (coordinate_dependence_input o) (estimates_lower_branch o)
+theorem adic_lift_uniqueness (o : Hypotheses) : PureShimura2.SubdataAndModularForms.QuotientGrowthBound :=
+  PureShimura2.SubdataAndModularForms.H.boundedCoannihilator (chart_bound_scale o) (defining_matrix_height_bound3 o) (finitely_generated_from_family o) (numerical_bounds3 o)
+theorem bounded_section_span (o : Hypotheses) : PureShimura2.SubdataAndModularForms.boundedSectionSpan :=
+  PureShimura2.SubdataAndModularForms.J.copyIndex (n_side_input o) (lie_comparison o) (lie_domain_fact o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (finitely_generated_base o) (pow_div_model_input o) (weight_basis_independent o) (pow_div_chart_input o) (pow_div_local_input o) (coordinate_dependence_transfer o) (adic_lift_uniqueness o)
 theorem auxiliary_norm_comparison (o : Hypotheses) : PureShimura2.FiniteGrowthAlgebra.invariantSubspaceClosed :=
   PureShimura2.FiniteGrowthAlgebra.SecondAuxIndex.congruence_invariant_ideal_of_inputs (finitely_generated_base o) (theta_algebraicity_from_torsion o) (prime_filtration_family_exists o) (canonical_heights_finiteness o) (local_finiteness_and_translate_lifting o) (finiteness_input_fact2 o) (bounded_symplectic_diagonalization3 o)
-theorem valuation_atom_input (o : Hypotheses) : PureShimura2.hLtMulDivSucc.everyAtom.Package :=
+theorem valuation_atom_input (o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.everyAtom.Package :=
   ⟨(projective_theta_image_invariance2 o), (chart_bound_scale o), (defining_matrix_height_bound3 o), (finitely_generated_from_family o), (polynomial_perturbation_bounds o), (preliminary_consequence_input o), (prelim_auxiliary_hypothesis o), (auxiliary_norm_comparison o), (estimates_upper_branch o)⟩
-theorem bounded_point_vanishing_criterion (o : Hypotheses) : PureShimura2.hPowDiv2.boundedPointVanishingCriterion :=
-  PureShimura2.hLtMulDivSucc.everyAtom.growthBound_scale (valuation_atom_input o) (analytic_cover_reduction o)
-theorem div_mul_le_base2 (_o : Hypotheses) : PureShimura2.hDivMulLe.boundedHeightBasisOfInputs :=
-  PureShimura2.hDivMulLe.GradedRelations.liftWittFamily
-theorem div_mul_le_input (o : Hypotheses) : PureShimura2.hDivMulLe.subdatumConstruction :=
-  PureShimura2.hDivMulLe.SameWeightHeightLe.hStepBound19 (polynomial_perturbation_bounds o) (bounded_symplectic_diagonalization3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (small_point_gap_and_counting o) (pow_div_analytic_input o)
-theorem div_mul_le_model_input (o : Hypotheses) : PureShimura2.hDivMulLe.automorphyFactorPullback :=
-  PureShimura2.hDivMulLe.logDisc.adic_lift_theorem (projective_theta_image_invariance2 o) (side_family_kernel_input o) (weight_basis_eigen_relation o)
-theorem div_mul_le_fiber_input (o : Hypotheses) : PureShimura2.hDivMulLe.approximableRestriction :=
-  PureShimura2.hDivMulLe.logDisc.uniform_bound_assembly (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (pow_div_analytic_input o)
-theorem galois_weight_descent (o : Hypotheses) : PureShimura2.hPowDiv2.FrobeniusChoiceStatement :=
-  PureShimura2.hPowDiv2.T.zeroShift (atypical_branch o)
-theorem fiber_factorization (_o : Hypotheses) : PureShimura2.hPowDiv2.AuxiliaryPolynomialExistence4 :=
-  PureShimura2.hPowDiv2.fiber_factorization_holds
+theorem bounded_point_vanishing_criterion (o : Hypotheses) : PureShimura2.SubdataAndModularForms.boundedPointVanishingCriterion :=
+  PureShimura2.ModelValuationsAndHeights.everyAtom.growthBound_scale (valuation_atom_input o) (analytic_cover_reduction o)
+theorem div_mul_le_base2 (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.boundedHeightBasisOfInputs :=
+  PureShimura2.ModularFunctionBounds.GradedRelations.liftWittFamily
+theorem div_mul_le_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.subdatumConstruction :=
+  PureShimura2.ModularFunctionBounds.SameWeightHeightLe.hStepBound19 (polynomial_perturbation_bounds o) (bounded_symplectic_diagonalization3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (small_point_gap_and_counting o) (pow_div_analytic_input o)
+theorem div_mul_le_model_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.automorphyFactorPullback :=
+  PureShimura2.ModularFunctionBounds.logDisc.adic_lift_theorem (projective_theta_image_invariance2 o) (side_family_kernel_input o) (weight_basis_eigen_relation o)
+theorem div_mul_le_fiber_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.approximableRestriction :=
+  PureShimura2.ModularFunctionBounds.logDisc.uniform_bound_assembly (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (pow_div_analytic_input o)
+theorem galois_weight_descent (o : Hypotheses) : PureShimura2.SubdataAndModularForms.FrobeniusChoiceStatement :=
+  PureShimura2.SubdataAndModularForms.T.zeroShift (atypical_branch o)
+theorem fiber_factorization (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.AuxiliaryPolynomialExistence4 :=
+  PureShimura2.SubdataAndModularForms.fiber_factorization_holds
 theorem binary_polynomial_degree_bound (_o : Hypotheses) : PureShimura2.BinaryPolynomial2.WeylCompleteReducibility :=
   PureShimura2.BinaryPolynomial2.W.weylElement
-theorem div_mul_global_positivity (o : Hypotheses) : PureShimura2.hDivMulLe.GlobalPositivityFromOnePoint :=
+theorem div_mul_global_positivity (o : Hypotheses) : PureShimura2.ModularFunctionBounds.GlobalPositivityFromOnePoint :=
   PureShimura2.LT.A.Poly2.scaled_adjoint_product_nonneg (binary_polynomial_degree_bound o)
-theorem div_mul_positivity_input (o : Hypotheses) : PureShimura2.hDivMulLe.BoundedCenterConfiguration :=
-  PureShimura2.hDivMulLe.GaloisTransferData.reduction_framework_holds (numerical_bounds3 o) (pow_div_bound_reduction o)
-theorem residue_basis_input (o : Hypotheses) : PureShimura2.hDivMulLe.linearGrowth :=
-  PureShimura2.hDivMulLe.ScalarDescent.channelSide (pow_div_bound_reduction o) (div_mul_positivity_input o)
-theorem residue_basis_reduction (_o : Hypotheses) : PureShimura2.hDivMulLe.boundedResidueOfInputs :=
-  PureShimura2.hDivMulLe.SubmoduleModel.exists_int_lift_of_reduction
-theorem bounded_residue_basis_degree (o : Hypotheses) : PureShimura2.hDivMulLe.BoundedResidueBasisDegree :=
+theorem div_mul_positivity_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.BoundedCenterConfiguration :=
+  PureShimura2.ModularFunctionBounds.GaloisTransferData.reduction_framework_holds (numerical_bounds3 o) (pow_div_bound_reduction o)
+theorem residue_basis_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.linearGrowth :=
+  PureShimura2.ModularFunctionBounds.ScalarDescent.channelSide (pow_div_bound_reduction o) (div_mul_positivity_input o)
+theorem residue_basis_reduction (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.boundedResidueOfInputs :=
+  PureShimura2.ModularFunctionBounds.SubmoduleModel.exists_int_lift_of_reduction
+theorem bounded_residue_basis_degree (o : Hypotheses) : PureShimura2.ModularFunctionBounds.BoundedResidueBasisDegree :=
   residue_basis_reduction o (adic_lift_extension o) (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (pow_div_analytic_input o) (weight_basis_eigen_relation o)
-theorem div_mul_degree_input (o : Hypotheses) : PureShimura2.hDivMulLe.rankDropBound :=
-  PureShimura2.hDivMulLe.ProjectionRank.rank_gap_of_global_positivity (div_mul_global_positivity o)
-theorem div_mul_degree_reduction (_o : Hypotheses) : PureShimura2.hDivMulLe.ClassificationStatement :=
-  PureShimura2.hDivMulLe.ComplexStructure.bounded_equiv_of_indep_specialization
-theorem div_mul_residue_input (o : Hypotheses) : PureShimura2.hDivMulLe.symplecticPeriodRealization :=
-  PureShimura2.hDivMulLe.exists_bounded_choice (fiber_factorization o)
+theorem div_mul_degree_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.rankDropBound :=
+  PureShimura2.ModularFunctionBounds.ProjectionRank.rank_gap_of_global_positivity (div_mul_global_positivity o)
+theorem div_mul_degree_reduction (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.ClassificationStatement :=
+  PureShimura2.ModularFunctionBounds.ComplexStructure.bounded_equiv_of_indep_specialization
+theorem div_mul_residue_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.symplecticPeriodRealization :=
+  PureShimura2.ModularFunctionBounds.exists_bounded_choice (fiber_factorization o)
 theorem finiteness_branch_input3 (o : Hypotheses) : PureShimura2.CommutantLifting.UniformConjugatorBound :=
   PureShimura2.CommutantLifting.main_of_positivity_and_subdatum (div_mul_global_positivity o) (div_mul_le_input o)
-theorem div_mul_model_bounds (o : Hypotheses) : PureShimura2.hDivMulLe.boundedFieldConstruction :=
-  PureShimura2.hDivMulLe.WeightProof.symplecticPeriodLift_holds (weight_basis_eigen_relation o) (fiber_factorization o) (div_mul_global_positivity o) (residue_basis_input o) (bounded_residue_basis_degree o) (div_mul_degree_input o) (div_mul_degree_reduction o) (div_mul_residue_input o) (div_mul_positivity_input o) (finiteness_branch_input3 o)
-theorem pow_div_descent_input (o : Hypotheses) : PureShimura2.hPowDiv2.jacobianIdentity :=
-  PureShimura2.hPowDiv2.R.canonical_height_bound_proof (side_family_kernel_input o)
-theorem adic_lift_continuation (_o : Hypotheses) : PureShimura2.hPowDiv2.ComplexStructureAlgebraicBound :=
-  PureShimura2.hPowDiv2.complex_structure_algebraic_bound
-theorem pow_div_descent_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.fixedPointApproxAssembly :=
-  PureShimura2.hPowDiv2.U.kernel_basis_statement_holds
-theorem pow_div_fiber_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.CharacterizationStatement :=
+theorem div_mul_model_bounds (o : Hypotheses) : PureShimura2.ModularFunctionBounds.boundedFieldConstruction :=
+  PureShimura2.ModularFunctionBounds.WeightProof.symplecticPeriodLift_holds (weight_basis_eigen_relation o) (fiber_factorization o) (div_mul_global_positivity o) (residue_basis_input o) (bounded_residue_basis_degree o) (div_mul_degree_input o) (div_mul_degree_reduction o) (div_mul_residue_input o) (div_mul_positivity_input o) (finiteness_branch_input3 o)
+theorem pow_div_descent_input (o : Hypotheses) : PureShimura2.SubdataAndModularForms.jacobianIdentity :=
+  PureShimura2.SubdataAndModularForms.R.canonical_height_bound_proof (side_family_kernel_input o)
+theorem adic_lift_continuation (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.ComplexStructureAlgebraicBound :=
+  PureShimura2.SubdataAndModularForms.complex_structure_algebraic_bound
+theorem fixed_point_approx_assembly (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.fixedPointApproxAssembly :=
+  PureShimura2.SubdataAndModularForms.U.kernel_basis_statement_holds
+theorem characterization_statement (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.CharacterizationStatement :=
   PureShimura2.GrowthHypothesis.hPrimeCase
-theorem pow_div_fiber_input (o : Hypotheses) : PureShimura2.hPowDiv2.fixedPointRationalApprox :=
-  pow_div_descent_reduction o (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (pow_div_fiber_reduction o)
-theorem div_mul_descent_input (o : Hypotheses) : PureShimura2.hDivMulLe.jacobianPowerRepresentation2 :=
-  PureShimura2.hPowDiv2.R.weight_basis_from_core_statements (side_family_kernel_input o) (preliminary_consequence_input o) (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (adic_lift_continuation o) (pow_div_analytic_input o) (pow_div_fiber_input o)
-theorem pow_div_coordinate_input (o : Hypotheses) : PureShimura2.hPowDiv2.BoxColumnHeightAssembly :=
-  PureShimura2.hPowDiv2.R.reduction_chain (side_family_kernel_input o) (preliminary_consequence_input o)
-theorem pow_div_height_input (o : Hypotheses) : PureShimura2.hPowDiv2.PeriodMapPropertiesAssembly :=
-  PureShimura2.hPowDiv2.R.torsion_branch_assembly (side_family_kernel_input o)
-theorem pow_div_torsion_input (o : Hypotheses) : PureShimura2.hPowDiv2.PeriodMapProperties :=
-  pow_div_height_input o (preliminary_consequence_input o) (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o)
-theorem pow_div_witness_input (o : Hypotheses) : PureShimura2.hPowDiv2.BoxColumnHeightBound :=
-  pow_div_coordinate_input o (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (pow_div_analytic_input o) (pow_div_fiber_input o) (adic_lift_continuation o) (pow_div_torsion_input o)
-theorem div_mul_coordinate_reduction (_o : Hypotheses) : PureShimura2.hDivMulLe.thetaRatioBoundOfInputs :=
-  PureShimura2.hPowDiv2.R.weight_basis_assembly
-theorem coordinate_witness_input (o : Hypotheses) : PureShimura2.hPowDiv2.thetaHeightFromCommutingMatrices :=
-  PureShimura2.hPowDiv2.T.endomorphism_bound_assembly (atypical_branch o) (preliminary_consequence_input o) (atypical_reduction o) (uniform_height_or_subspace2 o)
-theorem coordinate_witness_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.LinearDescentAssembly :=
-  PureShimura2.hPowDiv2.T.first_joint_of_inputs
-theorem bounded_coordinate_witness (o : Hypotheses) : PureShimura2.hPowDiv2.boundedCoordinateWitness :=
-  PureShimura2.hPowDiv2.T.exceptionRateNNReal (atypical_branch o)
-theorem torsion_fiber_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.polynomialMatrixSquareRoot :=
-  PureShimura2.hPowDiv2.PolynomialMatrixSquareRoots.exists_polynomial_square_root_matrix
-theorem linear_descent_of_trivial_fiber (o : Hypotheses) : PureShimura2.hPowDiv2.LinearDescentOfTrivialTorsionFiber :=
-  coordinate_witness_reduction o (bounded_coordinate_witness o) (torsion_fiber_reduction o)
-theorem div_mul_integrality_input (o : Hypotheses) : PureShimura2.hDivMulLe.thetaRatioHeightBound :=
-  div_mul_coordinate_reduction o (analytic_cover_reduction o) (pow_div_torsion_input o) (coordinate_witness_input o) (linear_descent_of_trivial_fiber o)
-theorem adic_lift_analyticity (o : Hypotheses) : PureShimura2.hPowDiv2.CongruenceLiftOfLevel :=
-  PureShimura2.hPowDiv2.R.hComparison7 (preliminary_consequence_input o) (analytic_cover_reduction o) (pow_div_analytic_input o)
-theorem bounded_integrality_polynomial2 (o : Hypotheses) : PureShimura2.hPowDiv2.BoundedPolynomialForIntegrality :=
-  PureShimura2.hPowDiv2.U.pow_bound_le_counting_bound (atypical_branch o) (preliminary_consequence_input o) (adapted_polynomial_basis2 o) (finiteness_branch_statement o) (adic_lift_analyticity o)
-theorem weight_basis_rational (o : Hypotheses) : PureShimura2.hDivMulLe.ProjectiveEmbeddingFromForms :=
-  PureShimura2.hDivMulLe.GradedRelations.projectiveEmbeddingFromForms_holds (finitely_generated_base o) (bounded_representatives o) (local_height_bound_from_regularity2 o) (local_expansion_closure_lemma2 o) (ratio_integrality_input o) (polynomial_perturbation_bounds o)
-theorem pow_div_u_input (o : Hypotheses) : PureShimura2.hPowDiv2.U.thetaAlgebraicityStatement :=
-  PureShimura2.hPowDiv2.U.main_assembly5 (atypical_branch o) (preliminary_consequence_input o) (scheme_setting_applied o) (polynomial_perturbation_bounds o) (model_valuation_lower_bound o) (galois_weight_descent o) (adic_lift_analyticity o) (bounded_integrality_polynomial2 o) (weight_basis_rational o) (coordinate_dependence_transfer o) (pow_div_model_input o) (adic_lift_uniqueness o)
-theorem pow_div_integrality_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.chartVolumeAssembly :=
-  PureShimura2.hPowDiv2.chartVolumeAssembly_holds
+theorem fixed_point_rational_approx (o : Hypotheses) : PureShimura2.SubdataAndModularForms.fixedPointRationalApprox :=
+  fixed_point_approx_assembly o (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (characterization_statement o)
+theorem jacobian_power_representation (o : Hypotheses) : PureShimura2.ModularFunctionBounds.jacobianPowerRepresentation2 :=
+  PureShimura2.SubdataAndModularForms.R.weight_basis_from_core_statements (side_family_kernel_input o) (preliminary_consequence_input o) (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (adic_lift_continuation o) (pow_div_analytic_input o) (fixed_point_rational_approx o)
+theorem box_column_height_assembly (o : Hypotheses) : PureShimura2.SubdataAndModularForms.BoxColumnHeightAssembly :=
+  PureShimura2.SubdataAndModularForms.R.reduction_chain (side_family_kernel_input o) (preliminary_consequence_input o)
+theorem period_map_properties_assembly (o : Hypotheses) : PureShimura2.SubdataAndModularForms.PeriodMapPropertiesAssembly :=
+  PureShimura2.SubdataAndModularForms.R.torsion_branch_assembly (side_family_kernel_input o)
+theorem period_map_properties (o : Hypotheses) : PureShimura2.SubdataAndModularForms.PeriodMapProperties :=
+  period_map_properties_assembly o (preliminary_consequence_input o) (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o)
+theorem box_column_height_bound (o : Hypotheses) : PureShimura2.SubdataAndModularForms.BoxColumnHeightBound :=
+  box_column_height_assembly o (numerical_bounds3 o) (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (pow_div_analytic_input o) (fixed_point_rational_approx o) (adic_lift_continuation o) (period_map_properties o)
+theorem theta_ratio_bound_of_inputs (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.thetaRatioBoundOfInputs :=
+  PureShimura2.SubdataAndModularForms.R.weight_basis_assembly
+theorem theta_height_from_commuting_matrices (o : Hypotheses) : PureShimura2.SubdataAndModularForms.thetaHeightFromCommutingMatrices :=
+  PureShimura2.SubdataAndModularForms.T.endomorphism_bound_assembly (atypical_branch o) (preliminary_consequence_input o) (atypical_reduction o) (uniform_height_or_subspace2 o)
+theorem linear_descent_assembly (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.LinearDescentAssembly :=
+  PureShimura2.SubdataAndModularForms.T.first_joint_of_inputs
+theorem bounded_coordinate_witness (o : Hypotheses) : PureShimura2.SubdataAndModularForms.boundedCoordinateWitness :=
+  PureShimura2.SubdataAndModularForms.T.exceptionRateNNReal (atypical_branch o)
+theorem polynomial_matrix_square_root (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.polynomialMatrixSquareRoot :=
+  PureShimura2.SubdataAndModularForms.PolynomialMatrixSquareRoots.exists_polynomial_square_root_matrix
+theorem linear_descent_of_trivial_fiber (o : Hypotheses) : PureShimura2.SubdataAndModularForms.LinearDescentOfTrivialTorsionFiber :=
+  linear_descent_assembly o (bounded_coordinate_witness o) (polynomial_matrix_square_root o)
+theorem div_mul_integrality_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.thetaRatioHeightBound :=
+  theta_ratio_bound_of_inputs o (analytic_cover_reduction o) (period_map_properties o) (theta_height_from_commuting_matrices o) (linear_descent_of_trivial_fiber o)
+theorem adic_lift_analyticity (o : Hypotheses) : PureShimura2.SubdataAndModularForms.CongruenceLiftOfLevel :=
+  PureShimura2.SubdataAndModularForms.R.hComparison7 (preliminary_consequence_input o) (analytic_cover_reduction o) (pow_div_analytic_input o)
+theorem bounded_integrality_polynomial2 (o : Hypotheses) : PureShimura2.SubdataAndModularForms.BoundedPolynomialForIntegrality :=
+  PureShimura2.SubdataAndModularForms.U.pow_bound_le_counting_bound (atypical_branch o) (preliminary_consequence_input o) (adapted_polynomial_basis2 o) (finiteness_branch_statement o) (adic_lift_analyticity o)
+theorem weight_basis_rational (o : Hypotheses) : PureShimura2.ModularFunctionBounds.ProjectiveEmbeddingFromForms :=
+  PureShimura2.ModularFunctionBounds.GradedRelations.projectiveEmbeddingFromForms_holds (finitely_generated_base o) (bounded_representatives o) (local_height_bound_from_regularity2 o) (local_expansion_closure_lemma2 o) (ratio_integrality_input o) (polynomial_perturbation_bounds o)
+theorem theta_algebraicity_statement (o : Hypotheses) : PureShimura2.SubdataAndModularForms.U.thetaAlgebraicityStatement :=
+  PureShimura2.SubdataAndModularForms.U.main_assembly5 (atypical_branch o) (preliminary_consequence_input o) (scheme_setting_applied o) (polynomial_perturbation_bounds o) (model_valuation_lower_bound o) (galois_weight_descent o) (adic_lift_analyticity o) (bounded_integrality_polynomial2 o) (weight_basis_rational o) (coordinate_dependence_transfer o) (pow_div_model_input o) (adic_lift_uniqueness o)
+theorem chart_volume_assembly (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.chartVolumeAssembly :=
+  PureShimura2.SubdataAndModularForms.chartVolumeAssembly_holds
 theorem w_model_input (o : Hypotheses) : PureShimura2.W.LipschitzNormBound :=
-  pow_div_integrality_reduction o (side_family_kernel_input o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o)
-theorem div_mul_v_input (o : Hypotheses) : PureShimura2.hDivMulLe.V.NonvanishingNeighborhoodExists :=
-  PureShimura2.hDivMulLe.V.nonvanishingNeighborhood_holds (projective_theta_image_invariance2 o) (polynomial_perturbation_bounds o) (side_family_kernel_input o) (numerical_bounds3 o) (pow_div_analytic_input o) (small_point_gap_and_counting o) (bounded_quotient_family o) (w_model_input o) (analytic_cover_data o)
-theorem pow_div_valuation_input (o : Hypotheses) : PureShimura2.hPowDiv2.vanishingAtSmallPointsCriterion :=
-  PureShimura2.hDivMulLe.V.bounded_from_nonvanishing (div_mul_v_input o) (pow_div_fiber_input o)
-theorem pow_div_u_reduction (o : Hypotheses) : PureShimura2.hPowDiv2.U.uniformDegreeBoundStatement :=
-  PureShimura2.hPowDiv2.IsFreeSeparatingTheta.transportModel (atypical_assembly o) (aux_index_holds o) (polynomial_perturbation_bounds o) (projective_theta_image_invariance2 o) (degree_height_comparison o) (galois_weight_descent o) (bounded_coordinate_witness o) (adic_lift_analyticity o) (bounded_integrality_polynomial2 o) (pow_div_u_input o) (coordinate_dependence_transfer o) (pow_div_local_input o) (pow_div_valuation_input o)
-theorem adapted_valuation_estimates2 (o : Hypotheses) : PureShimura2.hDivMulLe.GradedRelations.AdaptedValuationEstimates :=
-  PureShimura2.hDivMulLe.GradedRelations.relfinrank_bounds_of_orbit_card (adic_lift_extension o) (weight_basis_eigen_relation o) (small_point_gap_and_counting o) (pow_div_analytic_input o) (div_mul_positivity_input o)
-theorem div_mul_valuation_reduction (_o : Hypotheses) : PureShimura2.hDivMulLe.TwoConstantDiskEstimate :=
-  PureShimura2.hDivMulLe.degree_blockSum_ge
-theorem div_mul_estimate_reduction (_o : Hypotheses) : PureShimura2.hDivMulLe.DomainModelTransitionAndLift :=
-  PureShimura2.hDivMulLe.GaloisTransferData.hEqOn
-theorem div_mul_valuation_input (o : Hypotheses) : PureShimura2.hDivMulLe.pointNormComparison :=
-  PureShimura2.hDivMulLe.maxComparison_of_inputs (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (scaled_chart_reduction o) (n_d o) (div_mul_positivity_input o) (div_mul_estimate_reduction o)
-theorem div_mul_estimate_input (o : Hypotheses) : PureShimura2.hDivMulLe.LargeWeightMultiplierExists :=
-  PureShimura2.hDivMulLe.V.hEquivEstimate (projective_theta_image_invariance2 o) (side_family_kernel_input o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (div_mul_valuation_reduction o) (pow_div_analytic_input o) (small_point_gap_and_counting o) (bounded_quotient_family o) (w_model_input o) (analytic_cover_data o) (div_mul_valuation_input o) (div_mul_positivity_input o)
-theorem div_mul_model_reduction (_o : Hypotheses) : PureShimura2.hDivMulLe.productApproxOfApprox :=
-  PureShimura2.hDivMulLe.large_degree_of_universal_and_quotient
-theorem pow_div_height_bounds (o : Hypotheses) : PureShimura2.hPowDiv2.pairReduction :=
-  PureShimura2.hLtMulDivSucc.everyAtom.orbit_cover (valuation_atom_input o) (analytic_cover_reduction o)
-theorem pow_div_height_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.LocalIntegrality2 :=
-  PureShimura2.hPowDiv2.separately_near_holo_approx
-theorem pow_div_torsion_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.liftStatement :=
-  PureShimura2.hPowDiv2.invariant_measure_exists_of_closed
-theorem twisted_fiber_reduction (_o : Hypotheses) : PureShimura2.hPowDiv2.kernelIntegralAssembly :=
-  PureShimura2.hPowDiv2.kernel_integral_assembly_holds
-theorem twisted_fiber_of_height_bounds (o : Hypotheses) : PureShimura2.hPowDiv2.TwistedTorsionFiberOfHeightBounds :=
+  chart_volume_assembly o (side_family_kernel_input o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o)
+theorem div_mul_v_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.V.NonvanishingNeighborhoodExists :=
+  PureShimura2.ModularFunctionBounds.V.nonvanishingNeighborhood_holds (projective_theta_image_invariance2 o) (polynomial_perturbation_bounds o) (side_family_kernel_input o) (numerical_bounds3 o) (pow_div_analytic_input o) (small_point_gap_and_counting o) (bounded_quotient_family o) (w_model_input o) (analytic_cover_data o)
+theorem vanishing_at_small_points_criterion (o : Hypotheses) : PureShimura2.SubdataAndModularForms.vanishingAtSmallPointsCriterion :=
+  PureShimura2.ModularFunctionBounds.V.bounded_from_nonvanishing (div_mul_v_input o) (fixed_point_rational_approx o)
+theorem uniform_degree_bound_statement (o : Hypotheses) : PureShimura2.SubdataAndModularForms.U.uniformDegreeBoundStatement :=
+  PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta.transportModel (atypical_assembly o) (aux_index_holds o) (polynomial_perturbation_bounds o) (projective_theta_image_invariance2 o) (degree_height_comparison o) (galois_weight_descent o) (bounded_coordinate_witness o) (adic_lift_analyticity o) (bounded_integrality_polynomial2 o) (theta_algebraicity_statement o) (coordinate_dependence_transfer o) (pow_div_local_input o) (vanishing_at_small_points_criterion o)
+theorem adapted_valuation_estimates2 (o : Hypotheses) : PureShimura2.ModularFunctionBounds.GradedRelations.AdaptedValuationEstimates :=
+  PureShimura2.ModularFunctionBounds.GradedRelations.relfinrank_bounds_of_orbit_card (adic_lift_extension o) (weight_basis_eigen_relation o) (small_point_gap_and_counting o) (pow_div_analytic_input o) (div_mul_positivity_input o)
+theorem two_constant_disk_estimate (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.TwoConstantDiskEstimate :=
+  PureShimura2.ModularFunctionBounds.degree_blockSum_ge
+theorem domain_model_transition_and_lift (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.DomainModelTransitionAndLift :=
+  PureShimura2.ModularFunctionBounds.GaloisTransferData.hEqOn
+theorem div_mul_valuation_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.pointNormComparison :=
+  PureShimura2.ModularFunctionBounds.maxComparison_of_inputs (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (scaled_chart_reduction o) (is_generic_pair o) (div_mul_positivity_input o) (domain_model_transition_and_lift o)
+theorem div_mul_estimate_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.LargeWeightMultiplierExists :=
+  PureShimura2.ModularFunctionBounds.V.hEquivEstimate (projective_theta_image_invariance2 o) (side_family_kernel_input o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (two_constant_disk_estimate o) (pow_div_analytic_input o) (small_point_gap_and_counting o) (bounded_quotient_family o) (w_model_input o) (analytic_cover_data o) (div_mul_valuation_input o) (div_mul_positivity_input o)
+theorem product_approx_of_approx (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.productApproxOfApprox :=
+  PureShimura2.ModularFunctionBounds.large_degree_of_universal_and_quotient
+theorem pow_div_height_bounds (o : Hypotheses) : PureShimura2.SubdataAndModularForms.pairReduction :=
+  PureShimura2.ModelValuationsAndHeights.everyAtom.orbit_cover (valuation_atom_input o) (analytic_cover_reduction o)
+theorem pow_div_height_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.LocalIntegrality2 :=
+  PureShimura2.SubdataAndModularForms.separately_near_holo_approx
+theorem lift_statement (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.liftStatement :=
+  PureShimura2.SubdataAndModularForms.invariant_measure_exists_of_closed
+theorem twisted_fiber_reduction (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.kernelIntegralAssembly :=
+  PureShimura2.SubdataAndModularForms.kernel_integral_assembly_holds
+theorem twisted_fiber_of_height_bounds (o : Hypotheses) : PureShimura2.SubdataAndModularForms.TwistedTorsionFiberOfHeightBounds :=
   twisted_fiber_reduction o (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (uniform_chart_reduction o)
-theorem pow_div_torsion_fiber_input (o : Hypotheses) : PureShimura2.hPowDiv2.FiberDegreeConstancy :=
-  PureShimura2.hKDLeW.proj (projective_theta_image_invariance2 o) (chart_bound_scale o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (pow_div_torsion_reduction o) (twisted_fiber_of_height_bounds o)
+theorem fiber_degree_constancy (o : Hypotheses) : PureShimura2.SubdataAndModularForms.FiberDegreeConstancy :=
+  PureShimura2.HolomorphicDomainCharts.proj (projective_theta_image_invariance2 o) (chart_bound_scale o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (lift_statement o) (twisted_fiber_of_height_bounds o)
 theorem w_fiber_input (o : Hypotheses) : PureShimura2.W.UniformApproximationBound2 :=
-  PureShimura2.hKDLeW.exists_power_series_correction (projective_theta_image_invariance2 o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (pow_div_height_reduction o) (pow_div_torsion_fiber_input o)
-theorem div_mul_projective_input (o : Hypotheses) : PureShimura2.hDivMulLe.approxByModularForm :=
-  PureShimura2.hDivMulLe.Std.standard_statement (projective_theta_image_invariance2 o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (scaled_chart_reduction o) (weight_basis_eigen_relation o) (pow_div_height_bounds o) (pow_div_fiber_input o) (w_fiber_input o) (div_mul_positivity_input o)
-theorem div_mul_inverse_input (o : Hypotheses) : PureShimura2.hDivMulLe.productApproxExpDecay :=
-  div_mul_model_reduction o (div_mul_projective_input o) (bounded_quotient_family o)
-theorem zilber_pink (_o : Hypotheses) : PureShimura2.hDivMulLe.ZilberPink3 :=
-  PureShimura2.hDivMulLe.rank_le_of_approximating
-theorem projective_model_input (o : Hypotheses) : PureShimura2.hDivMulLe.linearRelationOfSpan :=
-  PureShimura2.hDivMulLe.large_degree_of_inputs (projective_theta_image_invariance2 o) (coordinate_dependence_transfer o) (div_mul_inverse_input o) (div_mul_estimate_input o) (zilber_pink o)
-theorem weight_basis_spanning (_o : Hypotheses) : PureShimura2.hDivMulLe.HolomorphicDivision2 :=
-  PureShimura2.hDivMulLe.entireDivision_holds
-theorem projective_inverse_input (o : Hypotheses) : PureShimura2.hDivMulLe.ModularApproximation :=
-  PureShimura2.hDivMulLe.GradedRelations.exists_pow_eval_lower_bound (projective_theta_image_invariance2 o) (chart_bound_scale o) (polynomial_perturbation_bounds o) (adapted_valuation_estimates2 o) (pow_div_model_input o) (weight_basis_independent o) (coordinate_dependence_transfer o) (bounded_point_vanishing_criterion o) (div_mul_estimate_input o) (projective_model_input o) (weight_basis_spanning o)
-theorem bounded_projective_inverse_polys (o : Hypotheses) : PureShimura2.hDivMulLe.boundedProjectiveInversePolynomials :=
-  PureShimura2.hDivMulLe.GradedRelations.bounded_projective_inverse_polynomials (projective_theta_image_invariance2 o) (chart_bound_scale o) (polynomial_perturbation_bounds o) (adapted_valuation_estimates2 o) (coordinate_dependence_transfer o) (bounded_point_vanishing_criterion o) (projective_inverse_input o)
+  PureShimura2.HolomorphicDomainCharts.uniform_approximation_bound (projective_theta_image_invariance2 o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (pow_div_height_reduction o) (fiber_degree_constancy o)
+theorem approx_by_modular_form (o : Hypotheses) : PureShimura2.ModularFunctionBounds.approxByModularForm :=
+  PureShimura2.ModularFunctionBounds.Std.standard_statement (projective_theta_image_invariance2 o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (scaled_chart_reduction o) (weight_basis_eigen_relation o) (pow_div_height_bounds o) (fixed_point_rational_approx o) (w_fiber_input o) (div_mul_positivity_input o)
+theorem product_approx_exp_decay (o : Hypotheses) : PureShimura2.ModularFunctionBounds.productApproxExpDecay :=
+  product_approx_of_approx o (approx_by_modular_form o) (bounded_quotient_family o)
+theorem zilber_pink (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.ZilberPink3 :=
+  PureShimura2.ModularFunctionBounds.rank_le_of_approximating
+theorem projective_model_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.linearRelationOfSpan :=
+  PureShimura2.ModularFunctionBounds.large_degree_of_inputs (projective_theta_image_invariance2 o) (coordinate_dependence_transfer o) (product_approx_exp_decay o) (div_mul_estimate_input o) (zilber_pink o)
+theorem weight_basis_spanning (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.HolomorphicDivision2 :=
+  PureShimura2.ModularFunctionBounds.entireDivision_holds
+theorem projective_inverse_input (o : Hypotheses) : PureShimura2.ModularFunctionBounds.ModularApproximation :=
+  PureShimura2.ModularFunctionBounds.GradedRelations.exists_pow_eval_lower_bound (projective_theta_image_invariance2 o) (chart_bound_scale o) (polynomial_perturbation_bounds o) (adapted_valuation_estimates2 o) (pow_div_model_input o) (weight_basis_independent o) (coordinate_dependence_transfer o) (bounded_point_vanishing_criterion o) (div_mul_estimate_input o) (projective_model_input o) (weight_basis_spanning o)
+theorem bounded_projective_inverse_polys (o : Hypotheses) : PureShimura2.ModularFunctionBounds.boundedProjectiveInversePolynomials :=
+  PureShimura2.ModularFunctionBounds.GradedRelations.bounded_projective_inverse_polynomials (projective_theta_image_invariance2 o) (chart_bound_scale o) (polynomial_perturbation_bounds o) (adapted_valuation_estimates2 o) (coordinate_dependence_transfer o) (bounded_point_vanishing_criterion o) (projective_inverse_input o)
 theorem bounded_seminorm_kernel_generators2 (_o : Hypotheses) : PureShimura2.W.BoundedSeminormKernelGenerators :=
   PureShimura2.W.Closure4.rel
-theorem pow_div_model_bounds (o : Hypotheses) : PureShimura2.hPowDiv2.ThetaSpanInductionStep :=
-  PureShimura2.hDivMulLe.GradedRelations.tripleUltrafilter (prelim_auxiliary_hypothesis o) (polynomial_perturbation_bounds o) (galois_weight_descent o) (adic_lift_analyticity o) (bounded_integrality_polynomial2 o) (weight_basis_rational o) (coordinate_dependence_transfer o) (bounded_point_vanishing_criterion o) (bounded_projective_inverse_polys o) (bounded_seminorm_kernel_generators2 o)
-theorem div_mul_projective_bounds (o : Hypotheses) : PureShimura2.hDivMulLe.existsGradedFamily :=
-  PureShimura2.hDivMulLe.Ab.global_construction_of_inputs (div_mul_le_input o) (div_mul_le_model_input o) (div_mul_le_fiber_input o) (projective_theta_image_invariance2 o) (galois_weight_descent o) (weight_basis_eigen_relation o) (div_mul_model_bounds o) (pow_div_descent_input o) (div_mul_descent_input o) (pow_div_witness_input o) (div_mul_integrality_input o) (pow_div_u_reduction o) (pow_div_model_bounds o)
-theorem div_mul_model_consequence (o : Hypotheses) : PureShimura2.hDivMulLe.boundedHeightBasis :=
+theorem theta_span_induction_step (o : Hypotheses) : PureShimura2.SubdataAndModularForms.ThetaSpanInductionStep :=
+  PureShimura2.ModularFunctionBounds.GradedRelations.tripleUltrafilter (prelim_auxiliary_hypothesis o) (polynomial_perturbation_bounds o) (galois_weight_descent o) (adic_lift_analyticity o) (bounded_integrality_polynomial2 o) (weight_basis_rational o) (coordinate_dependence_transfer o) (bounded_point_vanishing_criterion o) (bounded_projective_inverse_polys o) (bounded_seminorm_kernel_generators2 o)
+theorem div_mul_projective_bounds (o : Hypotheses) : PureShimura2.ModularFunctionBounds.existsGradedFamily :=
+  PureShimura2.ModularFunctionBounds.Ab.global_construction_of_inputs (div_mul_le_input o) (div_mul_le_model_input o) (div_mul_le_fiber_input o) (projective_theta_image_invariance2 o) (galois_weight_descent o) (weight_basis_eigen_relation o) (div_mul_model_bounds o) (pow_div_descent_input o) (jacobian_power_representation o) (box_column_height_bound o) (div_mul_integrality_input o) (uniform_degree_bound_statement o) (theta_span_induction_step o)
+theorem div_mul_model_consequence (o : Hypotheses) : PureShimura2.ModularFunctionBounds.boundedHeightBasis :=
   div_mul_le_base2 o (div_mul_projective_bounds o) (bounded_projective_inverse_polys o)
-theorem pow_div_scheme_input (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.hPowDiv2.thetaFrameFromSpanningSections S :=
-  PureShimura2.hPowDiv2.SpecialPointAlgebraicity.xs2 (S := S) (height_bridge_frame_statement o) (inertia_finiteness2 o) (chart_bound_scale o) (bounded_wronskian_power_expansion2 o) (aux_generator_reduction o) (size_bound o) (number_field_height_props o) (pow_div_local_input o)
-theorem model_valuation_input (o : Hypotheses) : PureShimura2.hLtMulDivSucc.UniformizationReduction :=
-  PureShimura2.hLtMulDivSucc.firstRadius.embed2 (height_bridge_frame_statement o) (key_consistency o) (algebraic_integer_galois2 o) (chart_bound_scale o)
-theorem model_unit_jacobian_minor (o : Hypotheses) : PureShimura2.hLtMulDivSucc.existsUnitJacobianMinor :=
-  PureShimura2.hLtMulDivSucc.PeriodChart.base_scale_input (projective_theta_image_invariance2 o) (chart_bound_scale o)
+theorem pow_div_scheme_input (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.SubdataAndModularForms.thetaFrameFromSpanningSections S :=
+  PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity.xs2 (S := S) (height_bridge_frame_statement o) (inertia_finiteness2 o) (chart_bound_scale o) (bounded_wronskian_power_expansion2 o) (aux_generator_reduction o) (size_bound o) (number_field_height_props o) (pow_div_local_input o)
+theorem uniformization_reduction (o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.UniformizationReduction :=
+  PureShimura2.ModelValuationsAndHeights.firstRadius.embed2 (height_bridge_frame_statement o) (key_consistency o) (algebraic_integer_galois2 o) (chart_bound_scale o)
+theorem model_unit_jacobian_minor (o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.existsUnitJacobianMinor :=
+  PureShimura2.ModelValuationsAndHeights.PeriodChart.base_scale_input (projective_theta_image_invariance2 o) (chart_bound_scale o)
 theorem w_scheme_input (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.W.RationalImageAndCanonicalHeightBound S :=
-  model_valuation_input o (model_valuation_lower_bound o) (model_unit_jacobian_minor o) (galois_transport_of_lie_domains o) (bridge_domain_step_input o) (finiteness_branch_fact o) S
-theorem model_valuation_reduction (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.LambdaPowerConstancyStage :=
-  PureShimura2.hLtMulDivSucc.RationalPeriodMap.lam
-theorem valuation_model_comparison (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.LocalExpansionAssembly :=
-  PureShimura2.hLtMulDivSucc.local_expansion_assembly3
+  uniformization_reduction o (model_valuation_lower_bound o) (model_unit_jacobian_minor o) (galois_transport_of_lie_domains o) (bridge_domain_step_input o) (finiteness_branch_fact o) S
+theorem lambda_power_constancy_stage (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.LambdaPowerConstancyStage :=
+  PureShimura2.ModelValuationsAndHeights.RationalPeriodMap.lam
+theorem local_expansion_assembly (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.LocalExpansionAssembly :=
+  PureShimura2.ModelValuationsAndHeights.local_expansion_assembly3
 theorem w_model_estimates (o : Hypotheses) : PureShimura2.W.LinearRelationBound :=
-  valuation_model_comparison o (model_valuation_lower_bound o)
+  local_expansion_assembly o (model_valuation_lower_bound o)
 theorem w_model_bounds (o : Hypotheses) : PureShimura2.W.existsGoodWronskianScalar :=
-  model_valuation_reduction o (model_valuation_lower_bound o) (adic_lift_uniqueness o) (w_model_estimates o)
-theorem valuation_chart_reduction (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.FiniteSetRayWitnessStage :=
-  PureShimura2.hLtMulDivSucc.K.chart2
-theorem model_valuation_upper_bound (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.PrimeZeroLocusOpenDense :=
-  PureShimura2.hLtMulDivSucc.prime_zero_locus_open_dense
-theorem period_repr_of_chart_bounds (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.PeriodRepresentationOfChartBounds :=
-  PureShimura2.hLtMulDivSucc.covering_map_criterion
-theorem valuation_period_input (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.DenseTransverseLinearMaps :=
-  PureShimura2.hLtMulDivSucc.dense_transverse_linear_maps
-theorem model_valuation_bounds (o : Hypotheses) : PureShimura2.hLtMulDivSucc.heightBound24 :=
-  valuation_chart_reduction o (finitely_generated_base o) (model_valuation_lower_bound o) (adic_lift_uniqueness o) (model_valuation_upper_bound o) (period_repr_of_chart_bounds o) (valuation_period_input o)
-theorem valuation_period_reduction (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.DomainComparisonMultiplierStage :=
-  PureShimura2.hLtMulDivSucc.H.X.finiteness_branch_reduction
-theorem valuation_chart_input (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.derivationExtends :=
-  PureShimura2.hLtMulDivSucc.derivation_extension_to_complex
-theorem finiteness_base_input (o : Hypotheses) : PureShimura2.hLtMulDivSucc.ChartBallJacobianDetBound :=
-  PureShimura2.hLtMulDivSucc.PeriodChart.period_chart_data_exists (projective_theta_image_invariance2 o) (chart_bound_scale o)
+  lambda_power_constancy_stage o (model_valuation_lower_bound o) (adic_lift_uniqueness o) (w_model_estimates o)
+theorem finite_set_ray_witness_stage (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.FiniteSetRayWitnessStage :=
+  PureShimura2.ModelValuationsAndHeights.K.chart2
+theorem model_valuation_upper_bound (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.PrimeZeroLocusOpenDense :=
+  PureShimura2.ModelValuationsAndHeights.prime_zero_locus_open_dense
+theorem period_repr_of_chart_bounds (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.PeriodRepresentationOfChartBounds :=
+  PureShimura2.ModelValuationsAndHeights.covering_map_criterion
+theorem valuation_period_input (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.DenseTransverseLinearMaps :=
+  PureShimura2.ModelValuationsAndHeights.dense_transverse_linear_maps
+theorem model_valuation_bounds (o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.heightBound24 :=
+  finite_set_ray_witness_stage o (finitely_generated_base o) (model_valuation_lower_bound o) (adic_lift_uniqueness o) (model_valuation_upper_bound o) (period_repr_of_chart_bounds o) (valuation_period_input o)
+theorem domain_comparison_multiplier_stage (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.DomainComparisonMultiplierStage :=
+  PureShimura2.ModelValuationsAndHeights.H.X.finiteness_branch_reduction
+theorem valuation_chart_input (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.derivationExtends :=
+  PureShimura2.ModelValuationsAndHeights.derivation_extension_to_complex
+theorem finiteness_base_input (o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.ChartBallJacobianDetBound :=
+  PureShimura2.ModelValuationsAndHeights.PeriodChart.period_chart_data_exists (projective_theta_image_invariance2 o) (chart_bound_scale o)
 theorem w_model_reduction (_o : Hypotheses) : PureShimura2.W.logDerivValencyBound :=
   PureShimura2.W.log_deriv_valency_bound
 theorem w_auxiliary_input (o : Hypotheses) : PureShimura2.W.analyticFiber :=
@@ -2267,119 +2267,119 @@ theorem w_comparison_input (_o : Hypotheses) : PureShimura2.W.zeroTubeVolumeBoun
 theorem w_auxiliary_reduction (_o : Hypotheses) : PureShimura2.W.remezPolynomialBound :=
   PureShimura2.W.remez_polynomial_bound
 theorem w_model_consequence (o : Hypotheses) : PureShimura2.W.crossIntegralityBound :=
-  valuation_period_reduction o (finitely_generated_base o) (model_valuation_lower_bound o) (adic_lift_uniqueness o) (model_valuation_upper_bound o) (valuation_chart_input o) (finiteness_base_input o) (model_unit_jacobian_minor o) (w_auxiliary_input o) (w_comparison_input o) (w_auxiliary_reduction o) (w_model_reduction o) (model_valuation_bounds o)
-theorem model_valuation_bounds_hold (_o : Hypotheses) : PureShimura2.hLtMulDivSucc.UniformDimensionBoundStage :=
-  PureShimura2.hLtMulDivSucc.upperThreshold.upper_companion
+  domain_comparison_multiplier_stage o (finitely_generated_base o) (model_valuation_lower_bound o) (adic_lift_uniqueness o) (model_valuation_upper_bound o) (valuation_chart_input o) (finiteness_base_input o) (model_unit_jacobian_minor o) (w_auxiliary_input o) (w_comparison_input o) (w_auxiliary_reduction o) (w_model_reduction o) (model_valuation_bounds o)
+theorem uniform_dimension_bound_stage (_o : Hypotheses) : PureShimura2.ModelValuationsAndHeights.UniformDimensionBoundStage :=
+  PureShimura2.ModelValuationsAndHeights.upperThreshold.upper_companion
 theorem uniform_dimension_witness_bound (o : Hypotheses) : PureShimura2.W.uniformDimensionWitnessBound :=
-  model_valuation_bounds_hold o (model_valuation_lower_bound o) (w_model_estimates o)
-theorem div_mul_le_base (_o : Hypotheses) : PureShimura2.hDivMulLe.LevelCongruenceCompatibility :=
-  PureShimura2.hDivMulLe.IntegralityLevel2.congruence_level_transfer
-theorem div_mul_le_step (o : Hypotheses) : PureShimura2.hDivMulLe.PullbackFormTransfer :=
-  PureShimura2.hDivMulLe.logDisc.automorphy_transfer_holds (projective_theta_image_invariance2 o) (side_family_kernel_input o) (weight_basis_eigen_relation o) (adapted_polynomial_basis2 o) (finite_translates_meeting_reduced_set o) (degree_height_comparison o) (entrywise_analytic_degree_bound o) (entrywise_analytic_n_side o) (side_factor_family o) (weight_basis_rational o) (div_mul_le_base o)
-theorem pow_div_main (o : Hypotheses) : PureShimura2.hPowDiv2.embeddingFactorizationBound :=
+  uniform_dimension_bound_stage o (model_valuation_lower_bound o) (w_model_estimates o)
+theorem div_mul_le_base (_o : Hypotheses) : PureShimura2.ModularFunctionBounds.LevelCongruenceCompatibility :=
+  PureShimura2.ModularFunctionBounds.IntegralityLevel2.congruence_level_transfer
+theorem div_mul_le_step (o : Hypotheses) : PureShimura2.ModularFunctionBounds.PullbackFormTransfer :=
+  PureShimura2.ModularFunctionBounds.logDisc.automorphy_transfer_holds (projective_theta_image_invariance2 o) (side_family_kernel_input o) (weight_basis_eigen_relation o) (adapted_polynomial_basis2 o) (finite_translates_meeting_reduced_set o) (degree_height_comparison o) (entrywise_analytic_degree_bound o) (entrywise_analytic_n_side o) (side_factor_family o) (weight_basis_rational o) (div_mul_le_base o)
+theorem pow_div_main (o : Hypotheses) : PureShimura2.SubdataAndModularForms.embeddingFactorizationBound :=
   PureShimura2.BinaryField.branchSelector (analytic_cover_reduction o) (bounded_integral_kernel_statement o) (div_mul_le_step o)
-theorem div_mul_le_refined (o : Hypotheses) : PureShimura2.hDivMulLe.nonvanishingAtTranslate :=
-  PureShimura2.hLtMulDivSucc.everyAtom.approximation_from_nonvanishing (valuation_atom_input o) (analytic_cover_reduction o)
-theorem cut_out_weight_bound (o : Hypotheses) : PureShimura2.hDivMulLe.ExistsBoundedModularForm :=
-  PureShimura2.hDivMulLe.logDisc.exists_uniform_bound6 (projective_theta_image_invariance2 o) (side_family_kernel_input o) (weight_basis_eigen_relation o) (adapted_polynomial_basis2 o) (finite_translates_meeting_reduced_set o) (degree_height_comparison o) (entrywise_analytic_degree_bound o) (entrywise_analytic_n_side o) (side_factor_family o) (weight_basis_rational o) (div_mul_le_base o)
-theorem model_valuation_bounds_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.hLtMulDivSucc.ModelProjectiveEmbeddingBounds S :=
+theorem div_mul_le_refined (o : Hypotheses) : PureShimura2.ModularFunctionBounds.nonvanishingAtTranslate :=
+  PureShimura2.ModelValuationsAndHeights.everyAtom.approximation_from_nonvanishing (valuation_atom_input o) (analytic_cover_reduction o)
+theorem cut_out_weight_bound (o : Hypotheses) : PureShimura2.ModularFunctionBounds.ExistsBoundedModularForm :=
+  PureShimura2.ModularFunctionBounds.logDisc.exists_uniform_bound6 (projective_theta_image_invariance2 o) (side_family_kernel_input o) (weight_basis_eigen_relation o) (adapted_polynomial_basis2 o) (finite_translates_meeting_reduced_set o) (degree_height_comparison o) (entrywise_analytic_degree_bound o) (entrywise_analytic_n_side o) (side_factor_family o) (weight_basis_rational o) (div_mul_le_base o)
+theorem model_projective_embedding_bounds (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.ModelValuationsAndHeights.ModelProjectiveEmbeddingBounds S :=
   uniform_valuation_bounds_from_core o S (model_valuation_lower_bound o) (bounded_section_span o) (bounded_point_vanishing_criterion o) (div_mul_model_consequence o) (pow_div_scheme_input o S) (w_scheme_input o S) (w_model_bounds o) (model_valuation_bounds o) (w_model_consequence o) (uniform_dimension_witness_bound o) (pow_div_main o) (div_mul_le_refined o) (cut_out_weight_bound o)
-theorem pow_div_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.hPowDiv2.ModelProjectiveEmbeddingBounds S :=
-  PureShimura2.hLtMulDivSucc.model_embedding_bounds_to_lift (S := S) (model_valuation_bounds_scheme o S)
-theorem stabilizer_pow_le (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.ThetaHeightUnderHeckeBound S :=
+theorem pow_div_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.SubdataAndModularForms.ModelProjectiveEmbeddingBounds S :=
+  PureShimura2.ModelValuationsAndHeights.model_embedding_bounds_to_lift (S := S) (model_projective_embedding_bounds o S)
+theorem theta_height_under_hecke_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.ThetaHeightUnderHeckeBound S :=
   (periodic_set_scheme_input o S (pow_div_base o) (theta_comparison_of_degree_bounds o) (periodic_set_atom_input o) (pow_div_scheme o S)).2
 theorem witness_bound_aux (_o : Hypotheses) : PureShimura2.W.siegelKernelSpanBound :=
   PureShimura2.W.CramerKernelSpan.hSizeBound18
 theorem three_term_stabilizer_input (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.ModularFormSpaceAxioms :=
-  PureShimura2.GeometricPointStabilizers.hFamilyBound2.sections_ground_relation_framework (projective_theta_image_invariance2 o) (chart_bound_scale o)
+  PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers.sections_ground_relation_framework (projective_theta_image_invariance2 o) (chart_bound_scale o)
 theorem double_cover_small_boundary (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.DoubleCoverWithSmallBoundary S :=
-  geometric_stabilizer_input o S (scheme_stabilizer_input o S) (geometric_stabilizer_base o) (stabilizer_pow_le o S) (witness_bound_aux o) (three_term_stabilizer_input o)
+  geometric_stabilizer_input o S (scheme_stabilizer_input o S) (geometric_stabilizer_base o) (theta_height_under_hecke_bound o S) (witness_bound_aux o) (three_term_stabilizer_input o)
 theorem stabilizers_scheme_aux (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.ModularPullbackAssembly S :=
   PureShimura2.GeometricPointStabilizers.PullbackFixedSpaces.uniform_bound_of_inputs (S := S) (projective_theta_image_invariance2 o) (chart_bound_scale o) (finitely_generated_base o) (theta_algebraicity_from_torsion o) (frame_product_expansion_norm_bounds o) (binary_polynomial_input o)
 theorem stabilizers_base (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.SimpleStabilizerAssembly :=
-  PureShimura2.hEAux7.CellAssignment.stabilizer_bound_implication
-theorem stabilizers_finite (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.ModularNonmembershipWitness :=
+  PureShimura2.PadicLevelBounds.CellAssignment.stabilizer_bound_implication
+theorem modular_nonmembership_witness (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.ModularNonmembershipWitness :=
   PureShimura2.GeometricPointStabilizers.uniform_lattice_separation_modulus
 theorem subgroup_closure_rationality (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.SubgroupClosureAndRationality :=
   PureShimura2.GeometricPointStabilizers.root_span_criterion
 theorem reduction_stabilizer_bound (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.reductionStabilizerBound :=
   PureShimura2.GeometricPointStabilizers.bigN.main3
 theorem padic_valuation_base (_o : Hypotheses) : PureShimura2.EffectiveLieBound.ComponentProjectionExists :=
-  PureShimura2.EffectiveLieBound.hBOne.root_system_of_toral
+  PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants.root_system_of_toral
 theorem projection_stabilizer_bound (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.projectionStabilizerBound :=
   PureShimura2.GeometricPointStabilizers.SpectrumMaximizingElements.projectionStabilizerBound_of_hypotheses (height_bridge_frame_statement o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (adapted_polynomial_basis2 o) (quadratic_projection_bound o) (reduction_stabilizer_bound o) (bridge_reduction_aux_input o) (padic_valuation_base o)
-theorem projection_bounds_base (_o : Hypotheses) : PureShimura2.hEAux7.BoundedDenominatorStatement :=
-  PureShimura2.hEAux7.exists_bounded_root_decomp
-theorem projection_bounds_aux (_o : Hypotheses) : PureShimura2.hEAux7.FieldEnlargementBound :=
-  PureShimura2.hEAux7.HasBoundedProjectiveCoords.evalRight
-theorem projection_bounds_main (o : Hypotheses) : PureShimura2.hEAux7.reductionExistsStatement :=
-  PureShimura2.hEAux7.CellAssignment.reduction_exists_of_domain_props (base_frame_input o)
-theorem residue_power_lifting2 (_o : Hypotheses) : PureShimura2.hEAux7.ResiduePowerLifting :=
-  PureShimura2.hEAux7.reduction_extension_holds
-theorem projection_bounds_lift (_o : Hypotheses) : PureShimura2.hEAux7.arithmeticGroupFacts :=
-  PureShimura2.hEAux7.AdelicCongruence.arithmetic_group_properties_hold
+theorem projection_bounds_base (_o : Hypotheses) : PureShimura2.PadicLevelBounds.BoundedDenominatorStatement :=
+  PureShimura2.PadicLevelBounds.exists_bounded_root_decomp
+theorem projection_bounds_aux (_o : Hypotheses) : PureShimura2.PadicLevelBounds.FieldEnlargementBound :=
+  PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords.evalRight
+theorem projection_bounds_main (o : Hypotheses) : PureShimura2.PadicLevelBounds.reductionExistsStatement :=
+  PureShimura2.PadicLevelBounds.CellAssignment.reduction_exists_of_domain_props (base_frame_input o)
+theorem residue_power_lifting2 (_o : Hypotheses) : PureShimura2.PadicLevelBounds.ResiduePowerLifting :=
+  PureShimura2.PadicLevelBounds.reduction_extension_holds
+theorem projection_bounds_lift (_o : Hypotheses) : PureShimura2.PadicLevelBounds.arithmeticGroupFacts :=
+  PureShimura2.PadicLevelBounds.AdelicCongruence.arithmetic_group_properties_hold
 theorem simple_domain_stabilizer_bound (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.simpleDomainStabilizerBound :=
-  stabilizers_base o (stabilizers_finite o) (subgroup_closure_rationality o) (projection_stabilizer_bound o) (projection_bounds_base o) (projection_bounds_aux o) (projection_bounds_main o) (residue_power_lifting2 o) (projection_bounds_lift o)
+  stabilizers_base o (modular_nonmembership_witness o) (subgroup_closure_rationality o) (projection_stabilizer_bound o) (projection_bounds_base o) (projection_bounds_aux o) (projection_bounds_main o) (residue_power_lifting2 o) (projection_bounds_lift o)
 theorem point_stabilizer_base_input (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.ModularFormPullback :=
   PureShimura2.GeometricPointStabilizers.TransportAssembly.residue_eq_zero_iff10 (lie_comparison o) (lie_domain_fact o) (projection_bounds_lift o) (adic_lift_paired_flag_transfer o) (projective_theta_image_invariance2 o) (degree_height_comparison o) (canonical_heights_finiteness o)
-theorem stabilizers_uniform_aux (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.KrullDimensionHyperplane :=
+theorem krull_dimension_hyperplane (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.KrullDimensionHyperplane :=
   PureShimura2.GeometricPointStabilizers.HodgeDecomposition.dim_le_succ_of_minimal_prime_over_span
 theorem point_stabilizer_descent_input (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.FiniteDegreeClosureCardBound :=
-  PureShimura2.GeometricPointStabilizers.ZeroEstimates2.explicit_cardinality_bound_at_zero (theta_height_parallelogram_bounds4 o) (auxiliary_estimate_input o) (combined_primary_estimate o) (stabilizers_uniform_aux o)
+  PureShimura2.GeometricPointStabilizers.ZeroEstimates2.explicit_cardinality_bound_at_zero (theta_height_parallelogram_bounds4 o) (auxiliary_estimate_input o) (combined_primary_estimate o) (krull_dimension_hyperplane o)
 theorem uniform_restricted_stabilizer (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.uniformRestrictedStabilizerBound :=
   Nonempty.elim (rank_structure o) fun S => stabilizers_scheme_aux o S (pow_div_scheme o S) (simple_domain_stabilizer_bound o) (point_stabilizer_base_input o) (point_stabilizer_descent_input o)
-theorem gradient_models_core (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.AlgebraicSeriesCoeffHeightBound :=
+theorem algebraic_series_coeff_height_bound (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.AlgebraicSeriesCoeffHeightBound :=
   PureShimura2.TangentSymplecticCorrespondence.series_coeff_height_bound
-theorem gradient_models_main (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.ConjugatePairSeriesRelation :=
+theorem conjugate_pair_series_relation (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.ConjugatePairSeriesRelation :=
   PureShimura2.TangentSymplecticCorrespondence.M.conjugate_pair_relation_holds (gradient_model_input o)
-theorem gradient_models_cover (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.LiftCoeffHeightBound :=
+theorem lift_coeff_height_bound (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.LiftCoeffHeightBound :=
   PureShimura2.TangentSymplecticCorrespondence.AuxiliaryHypothesis.embedding6
-theorem gradient_models_reduction (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.SupportEquationsHeightBound :=
+theorem support_equations_height_bound (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.SupportEquationsHeightBound :=
   PureShimura2.TangentSymplecticCorrespondence.AuxiliaryHypothesis.conjugator_height_bound
 theorem bounded_field_extension (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.TangentSymplecticCorrespondence.boundedFieldExtensionStatement S :=
-  subalgebra_model_consequence o S (double_cover_small_boundary o S) (uniform_restricted_stabilizer o) (theta_height_input o) (gradient_model_input o) (gradient_factorization_input o) (rank_embedding_input o) (gradient_auxiliary_input o) (gradient_models_core o) (gradient_models_main o) (gradient_models_cover o) (gradient_models_reduction o)
-theorem domain_theta_embedding_exists (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.CartanConjugacy :=
+  subalgebra_model_consequence o S (double_cover_small_boundary o S) (uniform_restricted_stabilizer o) (theta_height_input o) (gradient_model_input o) (gradient_factorization_input o) (rank_embedding_input o) (gradient_auxiliary_input o) (algebraic_series_coeff_height_bound o) (conjugate_pair_series_relation o) (lift_coeff_height_bound o) (support_equations_height_bound o)
+theorem cartan_conjugacy (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.CartanConjugacy :=
   PureShimura2.TangentSymplecticCorrespondence.exists_integral_conjugate
-theorem gradient_models_finite (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.BoundedBadPrimeProduct :=
+theorem bounded_bad_prime_product (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.BoundedBadPrimeProduct :=
   PureShimura2.TangentSymplecticCorrespondence.bad_prime_product_bound
 theorem lattice_model_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.LatticeModel.AuxFieldAndModelExists S :=
-  gradient_sampling_input o S (finiteness_top_orbit_consequence o) (bridge_level_bound o) (bridge_orbit_derived o) (bridge_fiber_input o) (bridge_fiber_aux_input o) (lattice_model_specialization o) (lattice_model_application o) (lattice_model_criterion o) (rank_embeddings_from_sampling o) (rank_embedding_input o) (gradient_scheme_input o S) (bounded_field_extension o S) (domain_theta_embedding_exists o) (gradient_models_finite o)
-theorem gradient_models_rank (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.AuxiliarySchemeReduction :=
+  gradient_sampling_input o S (finiteness_top_orbit_consequence o) (bridge_level_bound o) (bridge_orbit_derived o) (bridge_fiber_input o) (bridge_fiber_aux_input o) (lattice_model_specialization o) (lattice_model_application o) (lattice_model_criterion o) (rank_embeddings_from_sampling o) (rank_embedding_input o) (gradient_scheme_input o S) (bounded_field_extension o S) (cartan_conjugacy o) (bounded_bad_prime_product o)
+theorem auxiliary_scheme_reduction (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.AuxiliarySchemeReduction :=
   PureShimura2.TangentSymplecticCorrespondence.centralizerSet.main_of_inputs6 (base_frame_input o) (height_bridge_frame_statement o) (special_point_countability_and_density o) (inertia_finiteness2 o) (projective_theta_image_invariance2 o) (aux_generator_special_linear o) (model_valuation_lower_bound o) (theta_comparison_of_degree_bounds o)
 theorem lattice_model_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.LatticeModel.ResidueBox S :=
-  gradient_models_rank o S (pow_div_scheme o S) (bridge_fiber_refined o) (bridge_domain_step_input o) (rank_embeddings_from_sampling o) (norm_form_degree_bound o)
-theorem gradient_models_aux (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.MainReductionFromNeatness :=
+  auxiliary_scheme_reduction o S (pow_div_scheme o S) (bridge_fiber_refined o) (bridge_domain_step_input o) (rank_embeddings_from_sampling o) (norm_form_degree_bound o)
+theorem main_reduction_from_neatness (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.MainReductionFromNeatness :=
   PureShimura2.TangentSymplecticCorrespondence.Q.chart_assembly_proof
-theorem gradient_models_assembly (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.CoprimeTorsionKernelCriterion :=
+theorem coprime_torsion_kernel_criterion (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.CoprimeTorsionKernelCriterion :=
   PureShimura2.TangentSymplecticCorrespondence.exists_primeToP_semisimple_automorphism
-theorem gradient_models_height (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.AdKernelInvariantUnderLift :=
-  PureShimura2.TangentSymplecticCorrespondence.Db.continuous_quadraticForm (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_level_consequence o) (bridge_orbit_derived o) (lattice_model_specialization o) (gradient_models_assembly o) (bounded_theta_setup_exists o) (rational_image_and_height_bound o) (global_positivity_from_one_point o)
-theorem gradient_models_norm (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.PowerSupportFromInputs :=
+theorem ad_kernel_invariant_under_lift (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.AdKernelInvariantUnderLift :=
+  PureShimura2.TangentSymplecticCorrespondence.Db.continuous_quadraticForm (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_level_consequence o) (bridge_orbit_derived o) (lattice_model_specialization o) (coprime_torsion_kernel_criterion o) (bounded_theta_setup_exists o) (rational_image_and_height_bound o) (global_positivity_from_one_point o)
+theorem power_support_from_inputs (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.PowerSupportFromInputs :=
   PureShimura2.TangentSymplecticCorrespondence.Db.hBlockEnd (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_aux_input o) (bridge_level_consequence o) (bridge_orbit_derived o) (lattice_model_specialization o) (adapted_polynomial_basis2 o) (primeFiltration_find o) (polynomial_perturbation_bounds o) (local_expansion_valuation o)
-theorem gradient_models_degree (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.BoundedWiringExists :=
+theorem bounded_wiring_exists (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.BoundedWiringExists :=
   PureShimura2.TangentSymplecticCorrespondence.T.wiring_construction (bridge_orbit_refined o) (bridge_orbit_consequence o) (bridge_fiber_premise o) (bridge_fiber_aux_input o) (bridge_level_consequence o) (bridge_orbit_derived o) (lattice_model_specialization o) (gradient_model_input o)
-theorem gradient_models_descent (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.AlgebraicLipschitzFamilyCoincidence :=
+theorem algebraic_lipschitz_family_coincidence (_o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.AlgebraicLipschitzFamilyCoincidence :=
   PureShimura2.TangentSymplecticCorrespondence.hBalanced4
-theorem gradient_models_extension (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.liftCondition2 :=
-  gradient_models_norm o (lattice_model_transfer o) (rational_image_and_height_bound o) (lattice_model_application o) (bridge_fiber_premise o) (gradient_model_input o) (gradient_factorization_input o) (norm_form_degree_bound o) (gradient_model_bounds o) (global_positivity_from_one_point o) (gradient_model_estimates o) (gradient_models_degree o) (gradient_models_descent o) (gradient_auxiliary_reduction o)
-theorem gradient_models_final (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.UnipotentCriterion :=
+theorem lift_condition2 (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.liftCondition2 :=
+  power_support_from_inputs o (lattice_model_transfer o) (rational_image_and_height_bound o) (lattice_model_application o) (bridge_fiber_premise o) (gradient_model_input o) (gradient_factorization_input o) (norm_form_degree_bound o) (gradient_model_bounds o) (global_positivity_from_one_point o) (gradient_model_estimates o) (bounded_wiring_exists o) (algebraic_lipschitz_family_coincidence o) (gradient_auxiliary_reduction o)
+theorem unipotent_criterion (o : Hypotheses) : PureShimura2.TangentSymplecticCorrespondence.UnipotentCriterion :=
   PureShimura2.FiniteGrowthAlgebra.unipotentCriterion_holds (bridge_orbit_derived o) (finite_growth_regularity o)
 theorem lattice_model_main (o : Hypotheses) : PureShimura2.LatticeModel.FrobeniusLevelReduction :=
-  gradient_models_aux o (bridge_level_bound o) (global_positivity_from_one_point o) (gradient_auxiliary_input o) (gradient_models_height o) (gradient_models_extension o) (gradient_models_final o)
+  main_reduction_from_neatness o (bridge_level_bound o) (global_positivity_from_one_point o) (gradient_auxiliary_input o) (ad_kernel_invariant_under_lift o) (lift_condition2 o) (unipotent_criterion o)
 theorem lattice_model_base2 (_o : Hypotheses) : PureShimura2.LatticeModel.TorusCentralizerInAdjoin :=
   PureShimura2.BinaryField.torsionPointsProof
 theorem lattice_model_step2 (o : Hypotheses) : PureShimura2.LatticeModel.InverseTransportPreservesSpan :=
   PureShimura2.LatticeModel.B.inverseTransport_of_fixing (bridge_orbit_aux_input o)
 theorem lattice_model_rank (o : Hypotheses) : PureShimura2.LatticeModel.TorusFixingProperty :=
   PureShimura2.LatticeModel.A.hTLeL (lattice_model_transfer o) (bounded_theta_setup_exists o) (gamma_orbit_input o) (lattice_model_base2 o) (lattice_model_step2 o) (aux_lattice_consequence o) (aux_final_consequence o) (bridge_orbit_aux_input o)
-theorem lattice_model_norm (o : Hypotheses) : PureShimura2.LatticeModel.SmallTorsionElementExists :=
+theorem small_torsion_element_exists (o : Hypotheses) : PureShimura2.LatticeModel.SmallTorsionElementExists :=
   PureShimura2.LatticeModel.A.small (lattice_model_transfer o) (bounded_theta_setup_exists o) (lattice_height_reduction o) (rational_image_and_height_bound o) (gamma_orbit_input o) (bridge_orbit_aux_input o) (theta_paired_row_product o) (effective_conductor_inertia_bound o) (uniformHeight_fieldBound o) (fun _ => (bridge_domain_refined o))
 theorem lattice_model_height (o : Hypotheses) : PureShimura2.LatticeModel.ApproximatingTranslateExists :=
   PureShimura2.LatticeModel.B.hApproxBound2 (finite_growth_lower_bound o) (bridge_orbit_aux_input o)
 theorem lattice_model_final (o : Hypotheses) : PureShimura2.LatticeModel.ReductionFromSubgroupCounting :=
   PureShimura2.LatticeModel.Reduction16.reduction_of_stabilizer_inputs (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o) (prelim_reduction_hypothesis o) (prelim_reduction_input o) (lattice_model_transfer o) (lattice_model_specialization o) (rational_image_and_height_bound o) (bridge_orbit_derived o) (lattice_transport_input o) (bounded_theta_setup_exists o) (aux_final_consequence o) (gamma_orbit_input o)
 theorem lattice_model_scheme_aux (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.LatticeModel.BoundedSplitDataTransport S :=
-  split_data_transport_reduction o S (lattice_model_core o S) (lattice_model_scheme o S) (lattice_model_bound o S) (lattice_model_main o) (lattice_model_rank o) (lattice_model_norm o) (lattice_model_height o) (lattice_model_final o)
+  split_data_transport_reduction o S (lattice_model_core o S) (lattice_model_scheme o S) (lattice_model_bound o S) (lattice_model_main o) (lattice_model_rank o) (small_torsion_element_exists o) (lattice_model_height o) (lattice_model_final o)
 theorem zero_branch_base (_o : Hypotheses) : PureShimura2.Z.DefiningIdealOfGaloisVanishing :=
   PureShimura2.Z.A.galois_invariant_mem_definingIdeal
 theorem zero_branch_main (o : Hypotheses) : PureShimura2.Z.GaloisActionOnDomainPoints :=
@@ -2390,18 +2390,18 @@ theorem height_torsion_base (o : Hypotheses) : PureShimura2.H.ConditionalRationa
   PureShimura2.H.SpecialPointTorsion.tor (base_frame_input o)
 theorem binary_polynomial_homogeneous (_o : Hypotheses) : PureShimura2.BinaryPolynomial2.CartanConjugacy :=
   PureShimura2.BinaryPolynomial2.semisimple_conjugate_into_cartan
-theorem translation_invariant_size (_o : Hypotheses) : PureShimura2.hasTranslationInvariantSize.FiniteTorsionRelationLattices :=
+theorem finite_torsion_relation_lattices (_o : Hypotheses) : PureShimura2.hasTranslationInvariantSize.FiniteTorsionRelationLattices :=
   PureShimura2.hasTranslationInvariantSize.TorsionExponents.types
 theorem scheme_binary_reduction (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.SourceHypotheses.UnipotentClosureVanishing S :=
-  PureShimura2.AdicBranch.everyAtom.hLe3 (S := S) (base_frame_input o) (height_bridge_frame_statement o) (box_aux_index_ext o) (bridge_domain_step_input o) (aux_final_consequence o) (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (integral_scaling_height_bound2 o) (bounded_symplectic_diagonalization3 o) (aux_generator_base_input o) (aux_generator_field o) (auxGenerator_direct o) (minimal_lie_domain_galois_transport o) (size_bound o) (paired_coordinates_cut_out_by_torsion o) (auxGenerator_subspace_system o) (valuation_matrix_bounds3 o) (zero_branch_bound o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (height_torsion_base o) (finite_growth_aux o) (lie_comparison o) (finiteness_lie_derived_bound o) (finiteness_top_domain_input o) (finiteness_top_weight_consequence o) (finiteness_top_derived_bound o) (binary_polynomial_homogeneous o) (bridge_orbit_derived o) (bridge_framework_premise o) (bridge_orbit_premise o) (bridge_orbit_setup o) (bridge_orbit_input o) (bridge_orbit_aux_input o) (bridge_orbit_step_input o) (translation_invariant_size o) (bridge_filtration_refined o S) (bridge_filtration_consequence o S) (uniform_auxiliary_prime_generators o S)
-theorem scheme_component_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.SourceHypotheses.GaloisPreservesIntegerSteps S :=
+  PureShimura2.AdicBranch.everyAtom.hLe3 (S := S) (base_frame_input o) (height_bridge_frame_statement o) (box_aux_index_ext o) (bridge_domain_step_input o) (aux_final_consequence o) (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (integral_scaling_height_bound2 o) (bounded_symplectic_diagonalization3 o) (aux_generator_base_input o) (aux_generator_field o) (auxGenerator_direct o) (minimal_lie_domain_galois_transport o) (size_bound o) (paired_coordinates_cut_out_by_torsion o) (auxGenerator_subspace_system o) (valuation_matrix_bounds3 o) (zero_branch_bound o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (height_torsion_base o) (finite_growth_aux o) (lie_comparison o) (finiteness_lie_derived_bound o) (finiteness_top_domain_input o) (finiteness_top_weight_consequence o) (finiteness_top_derived_bound o) (binary_polynomial_homogeneous o) (bridge_orbit_derived o) (bridge_framework_premise o) (bridge_orbit_premise o) (bridge_orbit_setup o) (bridge_orbit_input o) (bridge_orbit_aux_input o) (bridge_orbit_step_input o) (finite_torsion_relation_lattices o) (bridge_filtration_refined o S) (bridge_filtration_consequence o S) (uniform_auxiliary_prime_generators o S)
+theorem galois_preserves_integer_steps (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.SourceHypotheses.GaloisPreservesIntegerSteps S :=
   PureShimura2.SourceHypotheses.restrictedStabilizer (S := S) (energy_valuation_bounds o) (finiteness_input_fact2 o) (aux_generator_bound o) (aux_final_consequence o)
-theorem stabilizers_scheme_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.EffectiveConductorInertiaBound S :=
-  PureShimura2.hTPowLeM.x_of_ground_relation_and_m (S := S) (height_bridge_frame_statement o) (bridge_level_input o) (bridge_level_aux_input o) (aux_generator_base_input o) (bridge_level_step_input o) (lie_comparison o) (lie_domain_fact o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (special_point_countability_and_density o) (inertia_finiteness2 o) (algebraic_integer_galois2 o) (bounded_wronskian_power_expansion2 o) (aux_generator_input_fact o) (aux_generator_reduction o) (degree_height_comparison o) (finiteness_degree_family o) (component_bounds_transfer o) (automorphic_closed_set_criterion2 o) (size_bound o) (number_field_height_props o) (local_expansion_product o) (canonical_heights_finiteness o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (bounded_symplectic_diagonalization3 o) (local_expansion_chart_bound o) (local_expansion_closure o) (prime_filtration_family_exists o) (theta_algebraicity_from_torsion o) (galois_transport_of_lie_domains o) (bridge_domain_step_input o) (aux_final_consequence o) (finiteness_branch_fact o) (bridge_fiber_setup o) (bridge_fiber_refined o) (auxGenerator_auxiliary o) (auxGenerator_subspace_system o) (finiteness_aux_gen_consequence o) (bridge_fiber_consequence o) (auxGenerator_bound_variant o) (bridge_fiber_derived o) (minimal_lie_domain_galois_transport o) (integral_scaling_height_bound2 o) (finitely_generated_base o) (local_finiteness_and_translate_lifting o) (n_side_input o) (base_frame_input o) (bridge_fiber_bound o) (exponential_decay_from_grid_zeros o) (branch_finiteness_of_base_frame o) (domain_automorphism_properties o) (adapted_valuation_estimates4 o) (aux_generator_chart_place_canonical o) (paired_coordinates_cut_out_by_torsion o)
-theorem pow_div_bound (_o : Hypotheses) : PureShimura2.hPowDiv2.heightSubmodule :=
-  PureShimura2.hPowDiv2.TraceDualIntegrality.weightedProductSum
-theorem finiteness_branch_holds (o : Hypotheses) : PureShimura2.UniformDedekindZetaZeroFreeRegion :=
-  ZilberPinkReduction.finite_coord_valuations_below_one (bridge_domain_derived o)
+theorem effective_conductor_inertia_bound_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.EffectiveConductorInertiaBound S :=
+  PureShimura2.FinitenessBranch.x_of_ground_relation_and_m (S := S) (height_bridge_frame_statement o) (bridge_level_input o) (bridge_level_aux_input o) (aux_generator_base_input o) (bridge_level_step_input o) (lie_comparison o) (lie_domain_fact o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (special_point_countability_and_density o) (inertia_finiteness2 o) (algebraic_integer_galois2 o) (bounded_wronskian_power_expansion2 o) (aux_generator_input_fact o) (aux_generator_reduction o) (degree_height_comparison o) (finiteness_degree_family o) (component_bounds_transfer o) (automorphic_closed_set_criterion2 o) (size_bound o) (number_field_height_props o) (local_expansion_product o) (canonical_heights_finiteness o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (bounded_symplectic_diagonalization3 o) (local_expansion_chart_bound o) (local_expansion_closure o) (prime_filtration_family_exists o) (theta_algebraicity_from_torsion o) (galois_transport_of_lie_domains o) (bridge_domain_step_input o) (aux_final_consequence o) (finiteness_branch_fact o) (bridge_fiber_setup o) (bridge_fiber_refined o) (auxGenerator_auxiliary o) (auxGenerator_subspace_system o) (finiteness_aux_gen_consequence o) (bridge_fiber_consequence o) (auxGenerator_bound_variant o) (bridge_fiber_derived o) (minimal_lie_domain_galois_transport o) (integral_scaling_height_bound2 o) (finitely_generated_base o) (local_finiteness_and_translate_lifting o) (n_side_input o) (base_frame_input o) (bridge_fiber_bound o) (exponential_decay_from_grid_zeros o) (generic_point_over_countable o) (domain_automorphism_properties o) (adapted_valuation_estimates4 o) (aux_generator_chart_place_canonical o) (paired_coordinates_cut_out_by_torsion o)
+theorem pow_div_bound (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.heightSubmodule :=
+  PureShimura2.SubdataAndModularForms.TraceDualIntegrality.weightedProductSum
+theorem uniform_dedekind_zeta_zero_free_region (o : Hypotheses) : PureShimura2.UniformDedekindZetaZeroFreeRegion :=
+  ZilberPinkReduction.dedekind_zero_free_region (bridge_domain_derived o)
 theorem extension_scheme_base (_o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.E.DiscriminantBoundOfDefinition S :=
   PureShimura2.E.galoisDescent2.discriminant_bound_of_definition (S := S)
 theorem extension_scheme_bound (_o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.E.unipotentGrowth S :=
@@ -2410,30 +2410,30 @@ theorem extension_base (_o : Hypotheses) : PureShimura2.E.LAdicDensity :=
   PureShimura2.E.LevelThreeApproximation.exists_finite_valuation_conditions
 theorem extension_main (o : Hypotheses) : PureShimura2.E.SemisimpleTorsionApproximation :=
   PureShimura2.E.TorsionApproximation.tau2 (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o)
-theorem padic_valuation_aux (o : Hypotheses) : PureShimura2.EffectiveLieBound.A.adInCongruenceSpan :=
+theorem ad_in_congruence_span (o : Hypotheses) : PureShimura2.EffectiveLieBound.A.adInCongruenceSpan :=
   Nonempty.elim (rank_structure o) fun S => PureShimura2.EffectiveLieBound.A.ad_in_congruence_span_holds (S := S) (finitely_generated_base o) (local_expansion_closure o) (prime_filtration_family_exists o) (theta_algebraicity_from_torsion o) (finiteness_input_fact2 o) (lie_domain_transport_by_isomorphism o) (primeFiltration_refined o) (local_finiteness_and_translate_lifting o) (local_expansion_product o) (aux_generator_point_morphisms o) (algebraic_integer_galois2 o) (auxGenerator_uniform_local o)
 theorem stabilizers_main (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.UnipotentApproximationInput :=
-  PureShimura2.EffectiveLieBound.A.unipotent_approximation_input (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (padic_valuation_aux o) (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o)
+  PureShimura2.EffectiveLieBound.A.unipotent_approximation_input (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (ad_in_congruence_span o) (preliminary_consequence_input o) (prelim_auxiliary_hypothesis o)
 theorem scheme_padic_comparison (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.Ext S :=
-  ⟨⟨(finiteness_lie_derived_bound o), ⟨(bridge_transfer_premise o), ⟨(bridge_transfer_input o), ⟨(bridge_transfer_aux_input o), ⟨(bridge_transfer_step_input o), ⟨(bridge_transfer_setup o), (bridge_transfer_estimate o)⟩⟩⟩⟩⟩⟩, ⟨(bridge_transfer_derived o), ⟨(bridge_transfer_refined o S), ⟨(bridge_transfer_consequence o S), (finiteness_top_lifting_step o)⟩⟩⟩, ⟨(bridge_framework_premise o), ⟨(uniform_auxiliary_prime_generators o S), ⟨(lattice_model_scheme_aux o S), ⟨(scheme_binary_reduction o S), ⟨(scheme_component_bound o S), (stabilizers_scheme_bound o S)⟩⟩⟩⟩⟩, ⟨(pow_div_scheme o S), ⟨(bounded_section_span o), ⟨(pow_div_bound o), (pow_div_base o)⟩⟩⟩, ⟨(finiteness_branch_holds o), ⟨(bridge_domain_refined o), ⟨(extension_scheme_base o S), ⟨(extension_scheme_bound o S), ⟨(extension_base o), ⟨(extension_main o), ⟨(estimates_upper_branch o), (stabilizers_main o)⟩⟩⟩⟩⟩⟩⟩⟩
-theorem level_core (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.IdentityPrincipleOnCover :=
+  ⟨⟨(finiteness_lie_derived_bound o), ⟨(bridge_transfer_premise o), ⟨(bridge_transfer_input o), ⟨(bridge_transfer_aux_input o), ⟨(bridge_transfer_step_input o), ⟨(bridge_transfer_setup o), (bridge_transfer_estimate o)⟩⟩⟩⟩⟩⟩, ⟨(bridge_transfer_derived o), ⟨(bridge_transfer_refined o S), ⟨(bridge_transfer_consequence o S), (finiteness_top_lifting_step o)⟩⟩⟩, ⟨(bridge_framework_premise o), ⟨(uniform_auxiliary_prime_generators o S), ⟨(lattice_model_scheme_aux o S), ⟨(scheme_binary_reduction o S), ⟨(galois_preserves_integer_steps o S), (effective_conductor_inertia_bound_scheme o S)⟩⟩⟩⟩⟩, ⟨(pow_div_scheme o S), ⟨(bounded_section_span o), ⟨(pow_div_bound o), (pow_div_base o)⟩⟩⟩, ⟨(uniform_dedekind_zeta_zero_free_region o), ⟨(bridge_domain_refined o), ⟨(extension_scheme_base o S), ⟨(extension_scheme_bound o S), ⟨(extension_base o), ⟨(extension_main o), ⟨(estimates_upper_branch o), (stabilizers_main o)⟩⟩⟩⟩⟩⟩⟩⟩
+theorem identity_principle_on_cover (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.IdentityPrincipleOnCover :=
   PureShimura2.FunctionalTranscendence.imported_height_input
 theorem height_family_property (o : Hypotheses) : PureShimura2.H.SubvarietyAssembly.SubvarietyIrreducibleCore :=
-  PureShimura2.H.SubvarietyAssembly.subvariety_core_of_inputs (analyticUniformization_holds o) (uniformization_input2 o) (chart_main_statement o) (levelBound_holds o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (optimalSubvarieties_uniformization o) (level_core o) (chart_auxiliary_fact o) (level_from_scheme o) (level_combined o) (chart_uniform_bounds o)
+  PureShimura2.H.SubvarietyAssembly.subvariety_core_of_inputs (analyticUniformization_holds o) (uniformization_input2 o) (chart_main_statement o) (levelBound_holds o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (optimalSubvarieties_uniformization o) (identity_principle_on_cover o) (chart_auxiliary_fact o) (level_from_scheme o) (level_combined o) (chart_uniform_bounds o)
 theorem finiteness_z_branch_statement (o : Hypotheses) : PureShimura2.Z.BoundedResidueBasisDegree :=
   PureShimura2.Z.logT.exists_int_lift_of_reduction (defining_matrix_height_bound3 o) (lie_analytic_extension o)
 theorem zero_branch_aux (_o : Hypotheses) : PureShimura2.Z.TameAnalyticIsRational :=
   PureShimura2.Z.A.tame_analytic_is_rational
-theorem pow_div_aux (_o : Hypotheses) : PureShimura2.hPowDiv2.sl2TripleExpIdentities :=
-  PureShimura2.hPowDiv2.M.nilpotent_exp_identities_proof
+theorem sl2_triple_exp_identities (_o : Hypotheses) : PureShimura2.SubdataAndModularForms.sl2TripleExpIdentities :=
+  PureShimura2.SubdataAndModularForms.M.nilpotent_exp_identities_proof
 theorem stabilizers_nested (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.everyAtom.SegmentOutputs :=
-  ⟨(base_frame_input o), ⟨(height_bridge_frame_statement o), ⟨(theta_height_parallelogram_bounds4 o), ⟨(primary_structure_derived o), ⟨(auxiliary_estimate_input o), ⟨(frame_product_expansion_norm_bounds o), ⟨(combined_primary_estimate o), ⟨(binary_polynomial_input o), ⟨(preliminary_consequence_input o), ⟨(coeff_norm_holds o), ⟨(prelim_auxiliary_hypothesis o), ⟨(uniformHeight_fieldBound o), ⟨(effective_conductor_inertia_bound o), ⟨(theta_paired_row_product o), ⟨(bridge_chart_premise o), ⟨(adapted_polynomial_basis2 o), ⟨(finiteness_branch_statement o), ⟨(quadratic_projection_bound o), ⟨(finitely_generated_base o), ⟨(local_expansion_closure o), ⟨(theta_algebraicity_from_torsion o), ⟨(prime_filtration_family_exists o), ⟨(bridge_domain_step_input o), ⟨(aux_final_consequence o), ⟨(canonical_heights_finiteness o), ⟨(polynomial_perturbation_bounds o), ⟨(energy_valuation_bounds o), ⟨(finiteness_input_fact2 o), ⟨(lie_domain_transport_by_isomorphism o), ⟨(special_point_countability_and_density o), ⟨(algebraic_integer_galois2 o), ⟨(inertia_finiteness2 o), ⟨(primeFiltration_find o), ⟨(finite_translates_meeting_reduced_set o), ⟨(local_finiteness_and_translate_lifting o), ⟨(primeFiltration_refined o), ⟨(lie_comparison o), ⟨(lie_domain_fact o), ⟨(n_side_input o), ⟨(domain_automorphism_properties o), ⟨(adapted_valuation_estimates4 o), ⟨(projective_theta_image_invariance2 o), ⟨(degree_height_comparison o), ⟨(side_factor_family o), ⟨(entrywise_analytic_adapted_basis o), ⟨(entrywise_analytic_n_side o), ⟨(chart_bound_scale o), ⟨(defining_matrix_height_bound3 o), ⟨(bounded_wronskian_power_expansion2 o), ⟨(automorphic_closed_set_criterion2 o), ⟨(local_expansion_product o), ⟨(local_expansion_closure_lemma2 o), ⟨(scale_factor_fact o), ⟨(theta_descent_nested_statement o), ⟨(integral_scaling_height_bound2 o), ⟨(aux_generator_base_input o), ⟨(aux_generator_field o), ⟨(aux_generator_estimate o), ⟨(aux_generator_point_morphisms o), ⟨(minimal_lie_domain_galois_transport o), ⟨(paired_coordinates_cut_out_by_torsion o), ⟨(size_bound o), ⟨(number_field_height_props o), ⟨(bounded_symplectic_diagonalization3 o), ⟨(aux_generator_comparison o), ⟨(auxGenerator_prelim_reduction o), ⟨(aux_generator_statement o), ⟨(bridge_fiber_consequence o), ⟨(auxGenerator_auxiliary_bound o), ⟨(height_size_comparison o), ⟨(valuation_matrix_bounds3 o), ⟨(aux_generator_bound o), ⟨(bridge_level_step_input o), ⟨(aux_generator_input_fact o), ⟨(aux_generator_reduction o), ⟨(auxiliary_norm_comparison o), ⟨(height_final_input o), ⟨(height_family_property o), ⟨(z_duplication_height_lower_bound o), ⟨(finiteness_z_branch_statement o), ⟨(zero_branch_aux o), ⟨(ratio_integrality_input o), ⟨(bridge_domain_consequence o), ⟨(witness_bound_aux o), ⟨(adic_lift_paired_flag_transfer o), ⟨(side_family_kernel_input o), ⟨(numerical_bounds3 o), ⟨(uniform_auxiliary_chart_bounds o), ⟨(local_charts_of_scaled_bounds2 o), (pow_div_aux o)⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
+  ⟨(base_frame_input o), ⟨(height_bridge_frame_statement o), ⟨(theta_height_parallelogram_bounds4 o), ⟨(primary_structure_derived o), ⟨(auxiliary_estimate_input o), ⟨(frame_product_expansion_norm_bounds o), ⟨(combined_primary_estimate o), ⟨(binary_polynomial_input o), ⟨(preliminary_consequence_input o), ⟨(coeff_norm_holds o), ⟨(prelim_auxiliary_hypothesis o), ⟨(uniformHeight_fieldBound o), ⟨(effective_conductor_inertia_bound o), ⟨(theta_paired_row_product o), ⟨(bridge_chart_premise o), ⟨(adapted_polynomial_basis2 o), ⟨(finiteness_branch_statement o), ⟨(quadratic_projection_bound o), ⟨(finitely_generated_base o), ⟨(local_expansion_closure o), ⟨(theta_algebraicity_from_torsion o), ⟨(prime_filtration_family_exists o), ⟨(bridge_domain_step_input o), ⟨(aux_final_consequence o), ⟨(canonical_heights_finiteness o), ⟨(polynomial_perturbation_bounds o), ⟨(energy_valuation_bounds o), ⟨(finiteness_input_fact2 o), ⟨(lie_domain_transport_by_isomorphism o), ⟨(special_point_countability_and_density o), ⟨(algebraic_integer_galois2 o), ⟨(inertia_finiteness2 o), ⟨(primeFiltration_find o), ⟨(finite_translates_meeting_reduced_set o), ⟨(local_finiteness_and_translate_lifting o), ⟨(primeFiltration_refined o), ⟨(lie_comparison o), ⟨(lie_domain_fact o), ⟨(n_side_input o), ⟨(domain_automorphism_properties o), ⟨(adapted_valuation_estimates4 o), ⟨(projective_theta_image_invariance2 o), ⟨(degree_height_comparison o), ⟨(side_factor_family o), ⟨(finite_cusp_cover_entrywise o), ⟨(entrywise_analytic_n_side o), ⟨(chart_bound_scale o), ⟨(defining_matrix_height_bound3 o), ⟨(bounded_wronskian_power_expansion2 o), ⟨(automorphic_closed_set_criterion2 o), ⟨(local_expansion_product o), ⟨(local_expansion_closure_lemma2 o), ⟨(scale_factor_fact o), ⟨(theta_descent_nested_statement o), ⟨(integral_scaling_height_bound2 o), ⟨(aux_generator_base_input o), ⟨(aux_generator_field o), ⟨(aux_generator_estimate o), ⟨(aux_generator_point_morphisms o), ⟨(minimal_lie_domain_galois_transport o), ⟨(paired_coordinates_cut_out_by_torsion o), ⟨(size_bound o), ⟨(number_field_height_props o), ⟨(bounded_symplectic_diagonalization3 o), ⟨(aux_generator_comparison o), ⟨(auxGenerator_prelim_reduction o), ⟨(aux_generator_statement o), ⟨(bridge_fiber_consequence o), ⟨(auxGenerator_auxiliary_bound o), ⟨(height_size_comparison o), ⟨(valuation_matrix_bounds3 o), ⟨(aux_generator_bound o), ⟨(bridge_level_step_input o), ⟨(aux_generator_input_fact o), ⟨(aux_generator_reduction o), ⟨(auxiliary_norm_comparison o), ⟨(height_final_input o), ⟨(height_family_property o), ⟨(z_duplication_height_lower_bound o), ⟨(finiteness_z_branch_statement o), ⟨(zero_branch_aux o), ⟨(ratio_integrality_input o), ⟨(bridge_domain_consequence o), ⟨(witness_bound_aux o), ⟨(adic_lift_paired_flag_transfer o), ⟨(side_family_kernel_input o), ⟨(numerical_bounds3 o), ⟨(uniform_auxiliary_chart_bounds o), ⟨(local_charts_of_scaled_bounds2 o), (sl2_triple_exp_identities o)⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
 theorem scheme_binary_valuation (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.LAdicLieSpanContains S :=
-  ((PureShimura2.GeometricPointStabilizers.everyAtom.all (S := S) (stabilizers_nested o) (model_valuation_bounds_scheme o S) (scheme_padic_comparison o S)).2).1
-theorem stabilizers_scheme_fiber (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.ExtImpliesTorusDecomposition S :=
+  ((PureShimura2.GeometricPointStabilizers.everyAtom.all (S := S) (stabilizers_nested o) (model_projective_embedding_bounds o S) (scheme_padic_comparison o S)).2).1
+theorem ext_implies_torus_decomposition (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.ExtImpliesTorusDecomposition S :=
   PureShimura2.GeometricPointStabilizers.R.main_of_lie_inputs (S := S) (polynomial_perturbation_bounds o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (special_point_countability_and_density o) (bridge_chart_premise o)
 theorem three_term_base_input (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.TorusDecompositionFacts :=
-  Nonempty.elim (rank_structure o) fun S => stabilizers_scheme_fiber o S (scheme_padic_comparison o S)
+  Nonempty.elim (rank_structure o) fun S => ext_implies_torus_decomposition o S (scheme_padic_comparison o S)
 theorem stabilizers_scheme_orbit (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.CombinedStabilizerFromInputs S :=
   PureShimura2.GeometricPointStabilizers.SpecialPointTorsion.local_expansion_assembly2 (S := S) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (energy_valuation_bounds o) (lie_domain_transport_by_isomorphism o) (adapted_polynomial_basis2 o) (quadratic_projection_bound o) (aux_generator_comparison o) (local_expansion_product o)
 theorem stabilizers_scheme_closed (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.CoordinateStabilizerFromInputs S :=
@@ -2443,46 +2443,46 @@ theorem point_stabilizer_descent_aux (o : Hypotheses) : PureShimura2.GeometricPo
 theorem stabilizers_rational (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.BoundedDegreeAlgebraicRelations :=
   PureShimura2.GeometricPointStabilizers.HodgeDecomposition.indexWeight
 theorem stabilizer_induced_hom_family (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.InducedHomFamilyExists :=
-  PureShimura2.GeometricPointStabilizers.hFamilyBound2.algebraicIndependent_of_no_relations (finitely_generated_base o) (theta_algebraicity_from_torsion o) (primary_structure_derived o) (auxiliary_estimate_input o) (combined_primary_estimate o) (polynomial_perturbation_bounds o)
-theorem stabilizers_lift (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.FixedPointDegreeSumBound :=
-  PureShimura2.GeometricPointStabilizers.hFamilyBound2.ext_fixes_invariant (projective_theta_image_invariance2 o) (chart_bound_scale o) (point_stabilizer_descent_input o) (point_stabilizer_descent_aux o) (stabilizers_rational o) (stabilizer_induced_hom_family o) (finitely_generated_base o) (theta_algebraicity_from_torsion o) (polynomial_perturbation_bounds o) (frame_product_expansion_norm_bounds o) (binary_polynomial_input o)
+  PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers.algebraicIndependent_of_no_relations (finitely_generated_base o) (theta_algebraicity_from_torsion o) (primary_structure_derived o) (auxiliary_estimate_input o) (combined_primary_estimate o) (polynomial_perturbation_bounds o)
+theorem fixed_point_degree_sum_bound (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.FixedPointDegreeSumBound :=
+  PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers.ext_fixes_invariant (projective_theta_image_invariance2 o) (chart_bound_scale o) (point_stabilizer_descent_input o) (point_stabilizer_descent_aux o) (stabilizers_rational o) (stabilizer_induced_hom_family o) (finitely_generated_base o) (theta_algebraicity_from_torsion o) (polynomial_perturbation_bounds o) (frame_product_expansion_norm_bounds o) (binary_polynomial_input o)
 theorem point_stabilizer_aux_input (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.frameTransportUnderBasisChange :=
-  PureShimura2.GeometricPointStabilizers.hFamilyBound2.trace_mul_neg (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (side_factor_family o) (entrywise_analytic_adapted_basis o) (entrywise_analytic_n_side o) (adapted_polynomial_basis2 o) (finitely_generated_base o) (theta_algebraicity_from_torsion o) (polynomial_perturbation_bounds o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (algebraic_integer_galois2 o) (finite_translates_meeting_reduced_set o) (local_finiteness_and_translate_lifting o) (primeFiltration_refined o) (bridge_fiber_consequence o) (auxiliary_estimate_input o) (finiteness_z_branch_statement o) (zero_branch_aux o) (ratio_integrality_input o) (stabilizers_rational o) (stabilizer_induced_hom_family o)
+  PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers.trace_mul_neg (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (side_factor_family o) (finite_cusp_cover_entrywise o) (entrywise_analytic_n_side o) (adapted_polynomial_basis2 o) (finitely_generated_base o) (theta_algebraicity_from_torsion o) (polynomial_perturbation_bounds o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (algebraic_integer_galois2 o) (finite_translates_meeting_reduced_set o) (local_finiteness_and_translate_lifting o) (primeFiltration_refined o) (bridge_fiber_consequence o) (auxiliary_estimate_input o) (finiteness_z_branch_statement o) (zero_branch_aux o) (ratio_integrality_input o) (stabilizers_rational o) (stabilizer_induced_hom_family o)
 theorem stabilizers_finite_index (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.coordinateStabilizerBound :=
-  Nonempty.elim (rank_structure o) fun S => stabilizers_scheme_closed o S (pow_div_scheme o S) (reduction_stabilizer_bound o) (point_stabilizer_common_input o) (stabilizers_lift o) (point_stabilizer_aux_input o)
+  Nonempty.elim (rank_structure o) fun S => stabilizers_scheme_closed o S (pow_div_scheme o S) (reduction_stabilizer_bound o) (point_stabilizer_common_input o) (fixed_point_degree_sum_bound o) (point_stabilizer_aux_input o)
 theorem point_stabilizer_structure_input (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.LevelSubgroupEtaleReduction :=
   PureShimura2.GeometricPointStabilizers.SpecialPointTorsion.levelSubgroupEtaleReduction_holds (n_side_input o) (domain_automorphism_properties o) (adapted_valuation_estimates4 o) (polynomial_perturbation_bounds o) (scale_factor_fact o) (defining_matrix_height_bound3 o)
-theorem stabilizers_torsion (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.DuplicationModelHeightLowerBound :=
+theorem duplication_model_height_lower_bound (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.DuplicationModelHeightLowerBound :=
   PureShimura2.GeometricPointStabilizers.HasBoundedProjectiveCoords.low
-theorem stabilizers_reduction (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.DenominatorHeightBound :=
+theorem denominator_height_bound (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.DenominatorHeightBound :=
   PureShimura2.GeometricPointStabilizers.HasBoundedProjectiveCoords.hse
 theorem stabilizers_scheme_point (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.schemeStabilizerBound S :=
   PureShimura2.GeometricPointStabilizers.SpecialPointTorsion.galois_slice_assembly (S := S) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (lie_domain_transport_by_isomorphism o) (algebraic_integer_galois2 o) (aux_generator_base_input o) (aux_generator_point_morphisms o) (minimal_lie_domain_galois_transport o) (aux_generator_bound o) (adapted_polynomial_basis2 o) (quadratic_projection_bound o) (bounded_symplectic_diagonalization3 o) (aux_generator_comparison o) (auxGenerator_prelim_reduction o) (aux_generator_estimate o) (size_bound o) (aux_generator_statement o) (valuation_matrix_bounds3 o)
 theorem stabilizers_scheme_degree (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.combinedStabilizerBound S :=
-  stabilizers_scheme_orbit o S (stabilizers_finite_index o) (point_stabilizer_common_input o) (double_cover_small_boundary o S) (point_stabilizer_structure_input o) (stabilizers_torsion o) (stabilizers_reduction o) (stabilizers_scheme_point o S)
-theorem stabilizers_scheme_height (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.LinearDescentAssembly S :=
+  stabilizers_scheme_orbit o S (stabilizers_finite_index o) (point_stabilizer_common_input o) (double_cover_small_boundary o S) (point_stabilizer_structure_input o) (duplication_model_height_lower_bound o) (denominator_height_bound o) (stabilizers_scheme_point o S)
+theorem linear_descent_assembly_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.LinearDescentAssembly S :=
   PureShimura2.GeometricPointStabilizers.main_of_finiteness_inputs2 (S := S) (height_bridge_frame_statement o) (special_point_countability_and_density o) (inertia_finiteness2 o) (adapted_polynomial_basis2 o) (auxGenerator_prelim_reduction o)
 theorem stabilizers_scheme_final (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.LinearDescentOfTrivialTorsionFiber S :=
-  stabilizers_scheme_height o S (stabilizers_scheme_degree o S)
+  linear_descent_assembly_scheme o S (stabilizers_scheme_degree o S)
 theorem stabilizers_norm (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.BoundTransferStatement :=
-  PureShimura2.GeometricPointStabilizers.hFamilyBound2.subgroup_bound_of_coset_cover (projective_theta_image_invariance2 o) (chart_bound_scale o) (automorphic_closed_set_criterion2 o) (finitely_generated_base o)
+  PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers.subgroup_bound_of_coset_cover (projective_theta_image_invariance2 o) (chart_bound_scale o) (automorphic_closed_set_criterion2 o) (finitely_generated_base o)
 theorem three_term_aux_input (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.ChartPointLiftsAlongMorphism :=
-  PureShimura2.GeometricPointStabilizers.hFamilyBound2.main_bound_of_auxiliary_inputs (stabilizers_norm o) (stabilizers_rational o) (stabilizer_induced_hom_family o) (finitely_generated_base o) (theta_algebraicity_from_torsion o) (polynomial_perturbation_bounds o) (primeFiltration_refined o)
+  PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers.main_bound_of_auxiliary_inputs (stabilizers_norm o) (stabilizers_rational o) (stabilizer_induced_hom_family o) (finitely_generated_base o) (theta_algebraicity_from_torsion o) (polynomial_perturbation_bounds o) (primeFiltration_refined o)
 theorem stabilizers_final (o : Hypotheses) : PureShimura2.GeometricPointStabilizers.uniformLevelBound :=
-  Nonempty.elim (rank_structure o) fun S => PureShimura2.GeometricPointStabilizers.everyAtom.normalize_with_positions (S := S) (base_frame_input o) (projective_theta_image_invariance2 o) (finiteness_input_fact2 o) (estimates_upper_branch o) (three_term_base_input o) (point_stabilizer_common_input o) (stabilizers_lift o) (three_term_aux_input o) (three_term_stabilizer_input o) (projection_bounds_base o) (pow_div_scheme o S)
+  Nonempty.elim (rank_structure o) fun S => PureShimura2.GeometricPointStabilizers.everyAtom.arithmetic_point_bound_of_theta_and_lie_inputs (S := S) (base_frame_input o) (projective_theta_image_invariance2 o) (finiteness_input_fact2 o) (estimates_upper_branch o) (three_term_base_input o) (point_stabilizer_common_input o) (fixed_point_degree_sum_bound o) (three_term_aux_input o) (three_term_stabilizer_input o) (projection_bounds_base o) (pow_div_scheme o S)
 theorem extension_final (_o : Hypotheses) : PureShimura2.E.ArithmeticActionClosedSetCriterion :=
   PureShimura2.E.SmallIntegralKernel.small_integral_kernel_rank_bound
-theorem periodic_set_main (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.modularFormSpanningBound :=
+theorem modular_form_spanning_bound (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.modularFormSpanningBound :=
   PureShimura2.AlgebraicIdempotentExists.Q.chartsCombined (projective_theta_image_invariance2 o) (side_family_kernel_input o) (chart_bound_scale o) (numerical_bounds3 o) (uniform_auxiliary_chart_bounds o) (local_charts_of_scaled_bounds2 o)
 theorem branch_scheme_base (_o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.Auxiliary56.stabilizerConclusionImplication S :=
   PureShimura2.AlgebraicIdempotentExists.Q.scheme_counting_bound (S := S)
 theorem branch_scheme_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.Auxiliary56.consequencesOfThetaComparison S :=
-  PureShimura2.AlgebraicIdempotentExists.Q.scheme_theta_comparison_consequences (S := S) (chart_bound_scale o) (theta_comparison_of_degree_bounds o) (model_valuation_bounds_scheme o S)
+  PureShimura2.AlgebraicIdempotentExists.Q.scheme_theta_comparison_consequences (S := S) (chart_bound_scale o) (theta_comparison_of_degree_bounds o) (model_projective_embedding_bounds o S)
 theorem periodic_set_scheme (_o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.AlgebraicIdempotentExists.HeckeZeroFromIngredients S :=
   PureShimura2.AlgebraicIdempotentExists.Q.scheme_effective_galois_bound (S := S)
-theorem periodic_set_base_input (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.ValuationLowerBound2 :=
+theorem periodic_set_base_input (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.ValuationDecayExponentBound :=
   PureShimura2.AlgebraicIdempotentExists.Q.orbitPoint (base_frame_input o)
-theorem periodic_set_aux_input (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.truncatedSpace :=
+theorem periodic_set_aux_input (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.AdaptedPointTransferByGaloisCompatibility :=
   PureShimura2.AlgebraicIdempotentExists.Q.hSmul3 (lie_comparison o) (lie_domain_fact o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (defining_matrix_height_bound3 o) (bounded_wronskian_power_expansion2 o) (aux_generator_input_fact o) (aux_generator_reduction o)
 theorem periodic_set_structure_input (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.ConjugateModularFormTransfer :=
   PureShimura2.AlgebraicIdempotentExists.Q.continuous_automorphy_det (projective_theta_image_invariance2 o) (chart_bound_scale o)
@@ -2492,87 +2492,87 @@ theorem periodic_set_base (_o : Hypotheses) : PureShimura2.AlgebraicIdempotentEx
   PureShimura2.AlgebraicIdempotentExists.Q.weightLevelSet
 theorem periodic_set_data (o : Hypotheses) : PureShimura2.AlgebraicIdempotentExists.transferAcrossDomain :=
   PureShimura2.AlgebraicIdempotentExists.Q.sigma_equivariant (size_bound o) (number_field_height_props o)
-theorem periodic_set_scheme_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.AlgebraicIdempotentExists.HeckeTranslateZeroStatement S :=
-  periodic_set_scheme o S (periodic_set_base_input o) (periodic_set_aux_input o) (periodic_set_structure_input o) (periodic_set_common_input o) (periodic_set_base o) (periodic_set_data o) (stabilizer_pow_le o S)
+theorem hecke_translate_zero_statement (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.AlgebraicIdempotentExists.HeckeTranslateZeroStatement S :=
+  periodic_set_scheme o S (periodic_set_base_input o) (periodic_set_aux_input o) (periodic_set_structure_input o) (periodic_set_common_input o) (periodic_set_base o) (periodic_set_data o) (theta_height_under_hecke_bound o S)
 theorem stabilizers_scheme_cover (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.indexedSchemeStabilizerBound S :=
-  (PureShimura2.Auxiliary56.everyAtom.derive_indexed_scheme_bound (S := S) (base_frame_input o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (local_expansion_closure_lemma2 o) (polynomial_perturbation_bounds o) (energy_valuation_bounds o) (extension_final o) (periodic_set_main o) (branch_scheme_base o S) (branch_scheme_bound o S) (periodic_set_atom_input o) (periodic_set_scheme_bound o S)).1
+  (PureShimura2.Auxiliary56.everyAtom.derive_indexed_scheme_bound (S := S) (base_frame_input o) (projective_theta_image_invariance2 o) (chart_bound_scale o) (local_expansion_closure_lemma2 o) (polynomial_perturbation_bounds o) (energy_valuation_bounds o) (extension_final o) (modular_form_spanning_bound o) (branch_scheme_base o S) (branch_scheme_bound o S) (periodic_set_atom_input o) (hecke_translate_zero_statement o S)).1
 theorem stabilizers_scheme_lift (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.StabilizerBoundImplication S :=
   PureShimura2.GeometricPointStabilizers.R.galois_level_bound_of_inputs (S := S) (theta_paired_row_product o) (canonical_heights_finiteness o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (algebraic_integer_galois2 o) (aux_generator_base_input o) (valuation_matrix_bounds3 o) (aux_final_consequence o) (aux_generator_bound o) (bridge_level_step_input o)
 theorem stabilizers_scheme_rank (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.GeometricPointStabilizers.reductionToFiniteFamilyBounds S :=
   PureShimura2.GeometricPointStabilizers.R.cartan_embedding (S := S) (adapted_polynomial_basis2 o) (quadratic_projection_bound o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (energy_valuation_bounds o) (finiteness_input_fact2 o) (lie_domain_transport_by_isomorphism o) (primeFiltration_find o) (integral_scaling_height_bound2 o) (aux_generator_base_input o) (aux_generator_field o) (minimal_lie_domain_galois_transport o) (paired_coordinates_cut_out_by_torsion o) (size_bound o) (bounded_symplectic_diagonalization3 o) (aux_generator_comparison o) (auxGenerator_auxiliary_bound o) (height_size_comparison o) (valuation_matrix_bounds3 o) (bridge_chart_premise o)
-theorem padic_valuation_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ExtImpliesSplitPrimes S :=
+theorem ext_implies_split_primes (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ExtImpliesSplitPrimes S :=
   PureShimura2.EffectiveLieBound.B.main_statement_of_inputs4 (S := S) (fun _ => (bridge_reduction_step_input o)) (bridge_reduction_setup o) (bridge_reduction_input o) (bridge_reduction_aux_input o) (bridge_reduction_premise o) (bridge_reduction_bound o) (bridge_reduction_derived o)
-theorem stabilizers_aux (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.SpectrumCardTangentBound :=
+theorem spectrum_card_tangent_bound (_o : Hypotheses) : PureShimura2.GeometricPointStabilizers.SpectrumCardTangentBound :=
   PureShimura2.GeometricPointStabilizers.HasBoundedProjectiveCoords.spectrumCard_bound_of_tangent_limit
 theorem bounded_diagonal_torsion (o : Hypotheses) : PureShimura2.EffectiveLieBound.BoundedDiagonalTorsion :=
   PureShimura2.EffectiveLieBound.DiagonalTorsionFromInverse (finiteness_input_fact2 o)
-theorem padic_valuation_main (o : Hypotheses) : PureShimura2.EffectiveLieBound.GenericElementIsStrip :=
-  PureShimura2.EffectiveLieBound.hBOne.kernel_split_of_minimal (finiteness_input_fact2 o) (bridge_reduction_derived o)
-theorem padic_valuation_scheme_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.TopElementMaximizesSpectrum S :=
+theorem generic_element_is_strip (o : Hypotheses) : PureShimura2.EffectiveLieBound.GenericElementIsStrip :=
+  PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants.kernel_split_of_minimal (finiteness_input_fact2 o) (bridge_reduction_derived o)
+theorem top_element_maximizes_spectrum (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.TopElementMaximizesSpectrum S :=
   PureShimura2.EffectiveLieBound.B.extension_of_inputs (S := S) (fun _ => (bridge_reduction_step_input o)) (bridge_reduction_setup o) (bridge_reduction_input o) (bridge_reduction_aux_input o) (bridge_reduction_premise o) (bridge_reduction_bound o) (bridge_reduction_derived o) (bridge_reduction_estimate o) (scheme_padic_comparison o S)
-theorem padic_valuation_scheme_lift (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ExtImpliesIdempotentBounds S :=
-  PureShimura2.EffectiveLieBound.B.assembled_statement_of_inputs (S := S) (finiteness_input_fact2 o) (stabilizers_aux o) (bridge_reduction_premise o) (bridge_reduction_bound o) (bridge_reduction_derived o) (bridge_reduction_estimate o) (bridge_reduction_refined o) (bounded_diagonal_torsion o) (padic_valuation_main o) (fun _ => (padic_valuation_scheme_bound o S))
-theorem padic_valuation_bound (o : Hypotheses) : PureShimura2.EffectiveLieBound.PrimeToPTorsionGeneration :=
+theorem ext_implies_idempotent_bounds (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ExtImpliesIdempotentBounds S :=
+  PureShimura2.EffectiveLieBound.B.assembled_statement_of_inputs (S := S) (finiteness_input_fact2 o) (spectrum_card_tangent_bound o) (bridge_reduction_premise o) (bridge_reduction_bound o) (bridge_reduction_derived o) (bridge_reduction_estimate o) (bridge_reduction_refined o) (bounded_diagonal_torsion o) (generic_element_is_strip o) (fun _ => (top_element_maximizes_spectrum o S))
+theorem prime_to_p_torsion_generation (o : Hypotheses) : PureShimura2.EffectiveLieBound.PrimeToPTorsionGeneration :=
   PureShimura2.EffectiveLieBound.prime_to_p_generation_holds (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (aux_generator_comparison o)
-theorem padic_valuation_lift (o : Hypotheses) : PureShimura2.EffectiveLieBound.StripCentralizerStructure :=
-  PureShimura2.EffectiveLieBound.hBOne.centralizer_split_of_minimal (finiteness_input_fact2 o)
-theorem padic_valuation_finite (_o : Hypotheses) : PureShimura2.EffectiveLieBound.FixedVectorCommutation :=
+theorem strip_centralizer_structure (o : Hypotheses) : PureShimura2.EffectiveLieBound.StripCentralizerStructure :=
+  PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants.centralizer_split_of_minimal (finiteness_input_fact2 o)
+theorem fixed_vector_commutation (_o : Hypotheses) : PureShimura2.EffectiveLieBound.FixedVectorCommutation :=
   PureShimura2.EffectiveLieBound.weighted_simplex_statement
-theorem projection_bounds_final (_o : Hypotheses) : PureShimura2.hEAux7.BoundedSplitPrimeForPairs :=
-  PureShimura2.hEAux7.HasBoundedProjectiveCoords.main_statement_of_inputs4
-theorem padic_valuation_scheme_rank (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ExtImpliesLocalDataBounds S :=
-  PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem.main_theorem8 (S := S) (padic_valuation_bound o) (padic_valuation_lift o) (padic_valuation_finite o) (bridge_reduction_bound o) (bridge_reduction_setup o) (bounded_diagonal_torsion o) (projection_bounds_final o)
-theorem padic_valuation_norm (o : Hypotheses) : PureShimura2.EffectiveLieBound.FixesCombinedOffsets :=
+theorem bounded_split_prime_for_pairs (_o : Hypotheses) : PureShimura2.PadicLevelBounds.BoundedSplitPrimeForPairs :=
+  PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords.main_statement_of_inputs4
+theorem ext_implies_local_data_bounds (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ExtImpliesLocalDataBounds S :=
+  PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem.main_theorem8 (S := S) (prime_to_p_torsion_generation o) (strip_centralizer_structure o) (fixed_vector_commutation o) (bridge_reduction_bound o) (bridge_reduction_setup o) (bounded_diagonal_torsion o) (bounded_split_prime_for_pairs o)
+theorem fixes_combined_offsets (o : Hypotheses) : PureShimura2.EffectiveLieBound.FixesCombinedOffsets :=
   PureShimura2.EffectiveLieBound.TransferLemmas.periodPoint2 (adapted_polynomial_basis2 o) (quadratic_projection_bound o)
-theorem padic_valuation_torsion (_o : Hypotheses) : PureShimura2.EffectiveLieBound.heightsStatementFromUniform :=
+theorem heights_statement_from_uniform (_o : Hypotheses) : PureShimura2.EffectiveLieBound.heightsStatementFromUniform :=
   PureShimura2.EffectiveLieBound.heights_statement_holds2
-theorem padic_valuation_reduction (_o : Hypotheses) : PureShimura2.EffectiveLieBound.NilpotentBracketExists :=
+theorem nilpotent_bracket_exists (_o : Hypotheses) : PureShimura2.EffectiveLieBound.NilpotentBracketExists :=
   PureShimura2.EffectiveLieBound.A.nilpotent_bracket_of_nonabelian
-theorem padic_valuation_height (o : Hypotheses) : PureShimura2.EffectiveLieBound.UnipotentConjugationSeparation :=
-  PureShimura2.EffectiveLieBound.IsCheapDecodable.projection_conj_bound_of_inputs (projection_bounds_final o) (padic_valuation_reduction o)
-theorem padic_valuation_scheme_height (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ChartAnalyticityImplication S :=
-  PureShimura2.EffectiveLieBound.IsCheapDecodable.relfinrank_bounds_of_orbit_card (S := S) (padic_valuation_norm o) (padic_valuation_torsion o) (padic_valuation_height o) (bridge_reduction_estimate o) (padic_valuation_bound o) (bounded_diagonal_torsion o)
-theorem padic_valuation_degree (_o : Hypotheses) : PureShimura2.EffectiveLieBound.WellFormed :=
+theorem unipotent_conjugation_separation (o : Hypotheses) : PureShimura2.EffectiveLieBound.UnipotentConjugationSeparation :=
+  PureShimura2.EffectiveLieBound.IsCheapDecodable.projection_conj_bound_of_inputs (bounded_split_prime_for_pairs o) (nilpotent_bracket_exists o)
+theorem chart_analyticity_implication (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ChartAnalyticityImplication S :=
+  PureShimura2.EffectiveLieBound.IsCheapDecodable.relfinrank_bounds_of_orbit_card (S := S) (fixes_combined_offsets o) (heights_statement_from_uniform o) (unipotent_conjugation_separation o) (bridge_reduction_estimate o) (prime_to_p_torsion_generation o) (bounded_diagonal_torsion o)
+theorem effective_lie_well_formed (_o : Hypotheses) : PureShimura2.EffectiveLieBound.WellFormed :=
   PureShimura2.EffectiveLieBound.wellFormed_holds
-theorem padic_valuation_rank (_o : Hypotheses) : PureShimura2.EffectiveLieBound.FrobeniusValuationExistence :=
+theorem frobenius_valuation_existence (_o : Hypotheses) : PureShimura2.EffectiveLieBound.FrobeniusValuationExistence :=
   PureShimura2.EffectiveLieBound.B.derivation_eq_fderiv_chart
-theorem padic_valuation_index (o : Hypotheses) : PureShimura2.EffectiveLieBound.LocalGaloisTwistExistence :=
-  PureShimura2.EffectiveLieBound.AuxiliaryBounds.level_input_of_grading (padic_valuation_degree o) (bridge_reduction_step_input o) (bridge_reduction_setup o) (padic_valuation_rank o)
-theorem padic_valuation_order (_o : Hypotheses) : PureShimura2.EffectiveLieBound.LocalIntegrality2 :=
+theorem local_galois_twist_existence (o : Hypotheses) : PureShimura2.EffectiveLieBound.LocalGaloisTwistExistence :=
+  PureShimura2.EffectiveLieBound.AuxiliaryBounds.level_input_of_grading (effective_lie_well_formed o) (bridge_reduction_step_input o) (bridge_reduction_setup o) (frobenius_valuation_existence o)
+theorem effective_lie_local_integrality (_o : Hypotheses) : PureShimura2.EffectiveLieBound.LocalIntegrality2 :=
   PureShimura2.EffectiveLieBound.A.auxiliary_bound_of_function_estimate
-theorem padic_valuation_cover (_o : Hypotheses) : PureShimura2.EffectiveLieBound.CentralizerConjugacyUnderPerturbation :=
+theorem centralizer_conjugacy_under_perturbation (_o : Hypotheses) : PureShimura2.EffectiveLieBound.CentralizerConjugacyUnderPerturbation :=
   PureShimura2.EffectiveLieBound.A.centralizer_conjugation_statement
-theorem padic_valuation_step (o : Hypotheses) : PureShimura2.EffectiveLieBound.GaloisTwistNormalization :=
-  PureShimura2.EffectiveLieBound.hTwoLeShift.finiteness_of_wellFormed (padic_valuation_degree o)
-theorem padic_valuation_final (o : Hypotheses) : PureShimura2.EffectiveLieBound.BoundedSymplecticDiagonalization :=
-  PureShimura2.EffectiveLieBound.hBOne.exists_iterated_contraction (finiteness_input_fact2 o)
-theorem padic_valuation_scheme_fiber (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ZetaZerosReduction S :=
-  PureShimura2.EffectiveLieBound.hTwoLeShift.main_of_inputs5 (S := S) (fun _ => (padic_valuation_index o)) (padic_valuation_order o) (padic_valuation_cover o) (bridge_reduction_premise o) (padic_valuation_step o) (padic_valuation_degree o) (bridge_reduction_estimate o) (padic_valuation_bound o) (bounded_diagonal_torsion o) (padic_valuation_norm o) (padic_valuation_final o)
-theorem padic_valuation_trace (_o : Hypotheses) : PureShimura2.EffectiveLieBound.rankInvariant :=
+theorem galois_twist_normalization (o : Hypotheses) : PureShimura2.EffectiveLieBound.GaloisTwistNormalization :=
+  PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.finiteness_of_wellFormed (effective_lie_well_formed o)
+theorem bounded_symplectic_diagonalization_lie (o : Hypotheses) : PureShimura2.EffectiveLieBound.BoundedSymplecticDiagonalization :=
+  PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants.exists_iterated_contraction (finiteness_input_fact2 o)
+theorem zeta_zeros_reduction (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.ZetaZerosReduction S :=
+  PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.main_of_inputs5 (S := S) (fun _ => (local_galois_twist_existence o)) (effective_lie_local_integrality o) (centralizer_conjugacy_under_perturbation o) (bridge_reduction_premise o) (galois_twist_normalization o) (effective_lie_well_formed o) (bridge_reduction_estimate o) (prime_to_p_torsion_generation o) (bounded_diagonal_torsion o) (fixes_combined_offsets o) (bounded_symplectic_diagonalization_lie o)
+theorem tangent_rank_invariant (_o : Hypotheses) : PureShimura2.EffectiveLieBound.rankInvariant :=
   PureShimura2.EffectiveLieBound.tangent_rank_well_defined
-theorem padic_valuation_unit (_o : Hypotheses) : PureShimura2.EffectiveLieBound.CentralizerConjugationToTorus :=
+theorem centralizer_conjugation_to_torus (_o : Hypotheses) : PureShimura2.EffectiveLieBound.CentralizerConjugationToTorus :=
   PureShimura2.EffectiveLieBound.A.subspace_conjugation_statement
-theorem padic_valuation_scheme_point (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.FieldEnlargementReduction S :=
-  PureShimura2.EffectiveLieBound.hTwoLeShift.evalRight (S := S) (fun _ => (bridge_reduction_step_input o)) (bridge_reduction_setup o) (padic_valuation_rank o) (bridge_reduction_premise o) (padic_valuation_step o) (padic_valuation_degree o) (bridge_reduction_estimate o) (padic_valuation_bound o) (bounded_diagonal_torsion o) (padic_valuation_norm o) (padic_valuation_trace o) (padic_valuation_final o) (padic_valuation_unit o) (projection_bounds_aux o)
-theorem padic_valuation_comparison2 (_o : Hypotheses) : PureShimura2.EffectiveLieBound.UnitOrbitFiniteness :=
-  PureShimura2.EffectiveLieBound.hBOne.estimates_of_bounded_fibers
-theorem padic_valuation_split (o : Hypotheses) : PureShimura2.EffectiveLieBound.DiscreteValueAndLogHeightBounds :=
-  PureShimura2.EffectiveLieBound.TorsionValuesFromExplicitBounds (projection_bounds_final o)
-theorem padic_valuation_scheme_orbit (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.UniformPeriodBoundReduction S :=
-  PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem.outputMatrix (S := S) (canonical_heights_finiteness o) (finiteness_input_fact2 o) (padic_valuation_comparison2 o) (padic_valuation_split o) (bridge_reduction_estimate o) (bridge_reduction_bound o) (padic_valuation_degree o) (padic_valuation_norm o) (padic_valuation_final o) (bounded_diagonal_torsion o) (padic_valuation_bound o) (projection_bounds_final o)
-theorem padic_valuation_residue (o : Hypotheses) : PureShimura2.EffectiveLieBound.BoundedInvariantProjector :=
-  PureShimura2.EffectiveLieBound.hBOne.consequence_of_common_and_shared (finiteness_input_fact2 o)
-theorem padic_valuation_scheme_final (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.MainImplication7 S :=
-  PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem.trace_duality_and_real_span (S := S) (extension_scheme_base o S) (bridge_reduction_setup o) (bridge_reduction_consequence o) (projection_bounds_final o) (padic_valuation_residue o) (bounded_diagonal_torsion o) (bridge_reduction_bound o) (polynomial_perturbation_bounds o)
+theorem field_enlargement_reduction (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.FieldEnlargementReduction S :=
+  PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.evalRight (S := S) (fun _ => (bridge_reduction_step_input o)) (bridge_reduction_setup o) (frobenius_valuation_existence o) (bridge_reduction_premise o) (galois_twist_normalization o) (effective_lie_well_formed o) (bridge_reduction_estimate o) (prime_to_p_torsion_generation o) (bounded_diagonal_torsion o) (fixes_combined_offsets o) (tangent_rank_invariant o) (bounded_symplectic_diagonalization_lie o) (centralizer_conjugation_to_torus o) (projection_bounds_aux o)
+theorem unit_orbit_finiteness (_o : Hypotheses) : PureShimura2.EffectiveLieBound.UnitOrbitFiniteness :=
+  PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants.estimates_of_bounded_fibers
+theorem discrete_value_and_log_height_bounds (o : Hypotheses) : PureShimura2.EffectiveLieBound.DiscreteValueAndLogHeightBounds :=
+  PureShimura2.EffectiveLieBound.TorsionValuesFromExplicitBounds (bounded_split_prime_for_pairs o)
+theorem uniform_period_bound_reduction (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.UniformPeriodBoundReduction S :=
+  PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem.outputMatrix (S := S) (canonical_heights_finiteness o) (finiteness_input_fact2 o) (unit_orbit_finiteness o) (discrete_value_and_log_height_bounds o) (bridge_reduction_estimate o) (bridge_reduction_bound o) (effective_lie_well_formed o) (fixes_combined_offsets o) (bounded_symplectic_diagonalization_lie o) (bounded_diagonal_torsion o) (prime_to_p_torsion_generation o) (bounded_split_prime_for_pairs o)
+theorem bounded_invariant_projector (o : Hypotheses) : PureShimura2.EffectiveLieBound.BoundedInvariantProjector :=
+  PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants.consequence_of_common_and_shared (finiteness_input_fact2 o)
+theorem effective_lie_main_implication (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.MainImplication7 S :=
+  PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem.trace_duality_and_real_span (S := S) (extension_scheme_base o S) (bridge_reduction_setup o) (bridge_reduction_consequence o) (bounded_split_prime_for_pairs o) (bounded_invariant_projector o) (bounded_diagonal_torsion o) (bridge_reduction_bound o) (polynomial_perturbation_bounds o)
 theorem extension_aux (_o : Hypotheses) : PureShimura2.E.PolynomialBoundOfLogDescent :=
   PureShimura2.E.dual_apply_sum_mul_eval
-theorem padic_valuation_scheme_degree (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.SecondAssemblyReduction S :=
-  PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem.rank_and_reduction_of_inputs (S := S) (extension_scheme_base o S) (bridge_reduction_setup o) (bridge_reduction_consequence o) (projection_bounds_final o) (extension_aux o)
+theorem effective_lie_second_assembly_reduction (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.EffectiveLieBound.SecondAssemblyReduction S :=
+  PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem.rank_and_reduction_of_inputs (S := S) (extension_scheme_base o S) (bridge_reduction_setup o) (bridge_reduction_consequence o) (bounded_split_prime_for_pairs o) (extension_aux o)
 theorem extension_scheme_main (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.E.uniformPeriodWitnessBound S :=
-  PureShimura2.GeometricPointStabilizers.uniform_period_witness_bound_of_inputs (S := S) (scheme_padic_comparison o S) (three_term_base_input o) (stabilizers_scheme_degree o S) (stabilizers_scheme_final o S) (scheme_binary_valuation o S) (stabilizers_final o) (stabilizers_scheme_cover o S) (stabilizers_scheme_lift o S) (stabilizers_scheme_rank o S) (padic_valuation_scheme o S) (padic_valuation_scheme_lift o S) (padic_valuation_scheme_rank o S) (padic_valuation_scheme_height o S) (padic_valuation_scheme_fiber o S) (padic_valuation_scheme_point o S) (padic_valuation_scheme_orbit o S) (padic_valuation_scheme_final o S) (padic_valuation_scheme_degree o S)
+  PureShimura2.GeometricPointStabilizers.uniform_period_witness_bound_of_inputs (S := S) (scheme_padic_comparison o S) (three_term_base_input o) (stabilizers_scheme_degree o S) (stabilizers_scheme_final o S) (scheme_binary_valuation o S) (stabilizers_final o) (stabilizers_scheme_cover o S) (stabilizers_scheme_lift o S) (stabilizers_scheme_rank o S) (ext_implies_split_primes o S) (ext_implies_idempotent_bounds o S) (ext_implies_local_data_bounds o S) (chart_analyticity_implication o S) (zeta_zeros_reduction o S) (field_enlargement_reduction o S) (uniform_period_bound_reduction o S) (effective_lie_main_implication o S) (effective_lie_second_assembly_reduction o S)
 theorem top_scheme_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.Top.DomainConstantBound S :=
   PureShimura2.BinaryPolynomial2.everyAtom.all (S := S) (height_bridge_frame_statement o) (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o) (lie_domain_transport_by_iso o) (lattice_index_bound2 o) (preliminary_consequence_input o) (prelim_scaling_input o) (prelim_reduction_hypothesis o) (reduced_metric_complex_bounds o) (prelim_reduction_input o) (atypical_branch o) (atypical_reduction o) (galois_inverse_commutant o) (main_theorem9 o) (theta_standard_rational2 o) (theta_matrix_level_four_fixed o) (theta_paired_row_product o) (bridge_frame_bound o) (finiteness_lie_base_input o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (special_point_countability_and_density o) (algebraic_integer_galois2 o) (bridge_frame_derived o) (bridge_domain_input o) (galois_transport_of_lie_domains o) (bridge_domain_step_input o) (aux_final_consequence o) (aux_generator_bound o) (bridge_chart_input o) (integral_scaling_height_bound2 o) (aux_generator_base_input o) (aux_generator_field o) (minimal_lie_domain_galois_transport o) (paired_coordinates_cut_out_by_torsion o) (size_bound o) (valuation_matrix_bounds3 o) (bounded_symplectic_diagonalization3 o) (number_field_height_props o) (bridge_domain_premise o) (bridge_chart_aux_input o) (finiteness_top_aux_consequence o) (bridge_orbit_premise o) (bridge_orbit_input o) (bridge_orbit_aux_input o) (bridge_orbit_step_input o) (bridge_orbit_setup o) (bridge_filtration_consequence o S) (bridge_reduction_input o) (bridge_reduction_aux_input o) (bridge_reduction_premise o) (fun _ => (bridge_reduction_step_input o)) (bridge_reduction_setup o) (bridge_reduction_estimate o) (bridge_reduction_bound o) (bridge_reduction_derived o) (bridge_reduction_refined o) (bridge_reduction_consequence o) (scheme_padic_comparison o S) (scheme_binary_valuation o S) (extension_scheme_main o S)
-theorem flag_branch_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.uniformKernelLevelBound S :=
+theorem uniform_kernel_level_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.uniformKernelLevelBound S :=
   finiteness_top_base_input o (finiteness_top_aux_consequence o) (finiteness_top_assembly_bound o) (finiteness_top_final_consequence o) S (top_scheme_bound o S)
 theorem height_encodedChart (_o : Hypotheses) : PureShimura2.H.FinalTheoremReduction :=
   PureShimura2.FinitenessEstimates.encodedChartWitness.ht
@@ -2584,12 +2584,12 @@ theorem optimal_subvarieties_fact (o : Hypotheses) : MixedShimura2.Special2.Glob
   MixedShimura2.Special2.projective_height_properties (bounded_field_extension_statement o)
 theorem special_core (_o : Hypotheses) : MixedShimura2.Special2.K.LogJacobianHeightBound :=
   MixedShimura2.Special2.K.log_jacobian_height_bound
-theorem special_subvarieties_holds (o : Hypotheses) : MixedShimura2.Special2.DerivationHeightStatement :=
+theorem derivation_height_statement (o : Hypotheses) : MixedShimura2.Special2.DerivationHeightStatement :=
   MixedShimura2.Special2.K.ultrafilter_bound_of_log_jacobian (optimal_subvarieties_fact o) (special_core o)
 theorem optimal_subvarieties_statement (o : Hypotheses) : MixedShimura2.TaggedLimitProperty :=
-  MixedShimura2.FieldDegreeStatement.generic_criterion_of_specs (branch_finiteness_of_base_frame o) (primary_structure_input o)
+  MixedShimura2.FieldDegreeStatement.generic_criterion_of_specs (generic_point_over_countable o) (primary_structure_input o)
 theorem height_from_atom_expansion (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.H.ThetaRatioHeightBound S :=
-  PureShimura2.Z.everyAtom.budget (S := S) (projective_theta_image_invariance2 o) (chart_bound_scale o) (side_factor_family o) (height_auxiliary_statement o) (defining_matrix_height_bound3 o) (bounded_wronskian_power_expansion2 o) (degree_height_comparison o) (galois_transfer_fact o) (galois_branch_fact o) (analytic_uniformization o) (number_field_height_props o) (size_bound o) (special_subvarieties_holds o) (optimal_subvarieties_fact o) (optimal_subvarieties_statement o) (uniformization_quotient o) (exponential_decay_from_grid_zeros o) (height_bridge_frame_statement o) (holomorphic_transcendence_degree_rules o) (lie_analytic_extension o) (key_consistency o) (effective_conductor_inertia_bound o) (uniformHeight_fieldBound o) (theta_paired_row_product o) (integral_scaling_height_bound4 o)
+  PureShimura2.Z.everyAtom.budget (S := S) (projective_theta_image_invariance2 o) (chart_bound_scale o) (side_factor_family o) (height_auxiliary_statement o) (defining_matrix_height_bound3 o) (bounded_wronskian_power_expansion2 o) (degree_height_comparison o) (galois_transfer_fact o) (galois_branch_fact o) (analytic_uniformization o) (number_field_height_props o) (size_bound o) (derivation_height_statement o) (optimal_subvarieties_fact o) (optimal_subvarieties_statement o) (uniformization_quotient o) (exponential_decay_from_grid_zeros o) (height_bridge_frame_statement o) (holomorphic_transcendence_degree_rules o) (lie_analytic_extension o) (key_consistency o) (effective_conductor_inertia_bound o) (uniformHeight_fieldBound o) (theta_paired_row_product o) (integral_scaling_height_bound4 o)
 theorem height_uniform_fact (_o : Hypotheses) : PureShimura2.H.SchemeConclusionFromPrimeFamilies :=
   PureShimura2.H.U.prime_sum_height_bound_proof
 theorem height_uniform_auxiliary (_o : Hypotheses) : PureShimura2.H.AuxReduction :=
@@ -2602,11 +2602,11 @@ theorem height_comparison_input (o : Hypotheses) : PureShimura2.H.GeneratedField
   PureShimura2.H.U.hs2 (height_bound_auxiliary o) (base_frame_input o)
 theorem height_extension (_o : Hypotheses) : PureShimura2.H.MainReduction10 :=
   PureShimura2.H.E.level_bound
-theorem encodedChart_term (_o : Hypotheses) : PureShimura2.FinitenessEstimates.MainAssemblyReduction :=
+theorem main_assembly_reduction (_o : Hypotheses) : PureShimura2.FinitenessEstimates.MainAssemblyReduction :=
   PureShimura2.FinitenessEstimates.encodedChartWitness.main_assembly_holds
 theorem recursive_bound_spec2 (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.recursive_bound_spec :=
   PureShimura2.FunctionalTranscendence.imported_hodge_input
-theorem height_of_chart_witness (_o : Hypotheses) : PureShimura2.H.AnalyticDiscDistortionBound :=
+theorem analytic_disc_distortion_bound (_o : Hypotheses) : PureShimura2.H.AnalyticDiscDistortionBound :=
   PureShimura2.FinitenessEstimates.encodedChartWitness.comparisonBound_scale
 theorem encodedChart_estimate (_o : Hypotheses) : PureShimura2.FinitenessEstimates.AnalyticDiscChainCover :=
   PureShimura2.FinitenessEstimates.encodedChartWitness.chartWithDiscriminant_holds
@@ -2619,13 +2619,13 @@ theorem encodedChart_bound (_o : Hypotheses) : PureShimura2.FinitenessEstimates.
 theorem finiteness_estimates_chart_witness (_o : Hypotheses) : PureShimura2.FinitenessEstimates.PolyGrowthCongruentIsUnipotent :=
   PureShimura2.FinitenessEstimates.encodedChartWitness.unique_up_to_congruence
 theorem finiteness_estimates_of_canonical_heights (o : Hypotheses) : PureShimura2.FinitenessEstimates.periodicCurveStatement :=
-  encodedChart_bound o (canonical_heights_finiteness o) (chart_bound_scale o) (height_of_chart_witness o) (encodedChart_base o) (finiteness_estimates_chart_witness o)
+  encodedChart_bound o (canonical_heights_finiteness o) (chart_bound_scale o) (analytic_disc_distortion_bound o) (encodedChart_base o) (finiteness_estimates_chart_witness o)
 theorem finiteness_estimates_lie_analytic (o : Hypotheses) : PureShimura2.FinitenessEstimates.mainChain :=
   PureShimura2.FinitenessEstimates.VariationPullback.weightedColumnBlocks (analyticUniformization_holds o) (uniformization_input2 o) (levelBound_holds o)
-theorem height_number_field_reduction (o : Hypotheses) : PureShimura2.H.ConnectedCoverTranscendence :=
+theorem connected_cover_transcendence (o : Hypotheses) : PureShimura2.H.ConnectedCoverTranscendence :=
   PureShimura2.H.IsNoetherNormal.assembly_of_height_inputs (canonical_heights_finiteness o) (finiteness_input_fact2 o) (chart_bound_scale o) (level_uniformization_input o) (levelBound_holds o)
 theorem graded_family_auxiliary_data (o : Hypotheses) : PureShimura2.FinitenessEstimates.GradedFamilyAuxiliaryData :=
-  finiteness_estimates_lie_analytic o (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (lie_domain_transport_by_isomorphism o) (algebraic_integer_galois2 o) (chart_bound_scale o) (entrywise_analytic_nat_mod_bound o) (chart_main_statement o) (height_number_field_reduction o)
+  finiteness_estimates_lie_analytic o (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (finiteness_input_fact2 o) (lie_domain_transport_by_isomorphism o) (algebraic_integer_galois2 o) (chart_bound_scale o) (polynomial_growth_of_analytic_discs o) (chart_main_statement o) (connected_cover_transcendence o)
 theorem encodedChart_aux (_o : Hypotheses) : PureShimura2.FinitenessEstimates.QuadraticFieldExtensionBound :=
   PureShimura2.FinitenessEstimates.encodedChartWitness.fourPermutations
 theorem finiteness_estimates_encoded_witness (_o : Hypotheses) : PureShimura2.FinitenessEstimates.SpanCongruenceBound :=
@@ -2647,7 +2647,7 @@ theorem lieEnvelope_dimension (o : Hypotheses) : PureShimura2.FinitenessEstimate
 theorem encodedChart_witness (_o : Hypotheses) : PureShimura2.FinitenessEstimates.boundedPrimeChain :=
   PureShimura2.FinitenessEstimates.encodedChartWitness.selectCoordinateBlock
 theorem finitenessEstimates_holds (o : Hypotheses) : PureShimura2.FinitenessEstimates.BoundedFrobeniusPrime :=
-  encodedChart_witness o (height_of_chart_witness o) (encodedChart_base o)
+  encodedChart_witness o (analytic_disc_distortion_bound o) (encodedChart_base o)
 theorem finitenessEstimates_abelian_holds (_o : Hypotheses) : PureShimura2.FinitenessEstimates.ReductionToMain :=
   PureShimura2.FinitenessEstimates.Ab.hNormSmul
 theorem estimates_abelian_combined (o : Hypotheses) : PureShimura2.FinitenessEstimates.gramFH2 :=
@@ -2659,7 +2659,7 @@ theorem finiteness_estimates_assembly (o : Hypotheses) : PureShimura2.Finiteness
 theorem estimates_main (o : Hypotheses) : PureShimura2.FinitenessEstimates.MainReduction3 :=
   finitenessEstimates_abelian_holds o (polynomial_perturbation_bounds o) (three_circles_bound o) (encodedChart_base o) (finitenessEstimates_holds o) (finiteness_estimates_abelian_heights o) (estimates_abelian_combined o) (finiteness_estimates_assembly o)
 theorem height_recursive_input (o : Hypotheses) : PureShimura2.H.FinitenessStatement2 :=
-  encodedChart_term o (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (recursive_bound_spec2 o) (uniformHeight_statement o) (induced_hom_family_exists2 o) (height_of_chart_witness o) (encodedChart_estimate o) (encodedChart_extra o) (encodedChart_base o) (finiteness_estimates_of_canonical_heights o) (graded_family_auxiliary_data o) (encodedChart_aux o) (finiteness_estimates_encoded_witness o) (finiteness_estimates_abelian_heights o) (finitenessEstimates_canonical o) (lieEnvelope_dimension o) (finitenessEstimates_holds o) (estimates_main o)
+  main_assembly_reduction o (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (lie_domain_transport_by_isomorphism o) (recursive_bound_spec2 o) (uniformHeight_statement o) (induced_hom_family_exists2 o) (analytic_disc_distortion_bound o) (encodedChart_estimate o) (encodedChart_extra o) (encodedChart_base o) (finiteness_estimates_of_canonical_heights o) (graded_family_auxiliary_data o) (encodedChart_aux o) (finiteness_estimates_encoded_witness o) (finiteness_estimates_abelian_heights o) (finitenessEstimates_canonical o) (lieEnvelope_dimension o) (finitenessEstimates_holds o) (estimates_main o)
 theorem point_map_injective (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.PointMapInjective :=
   PureShimura2.FunctionalTranscendence.matched_implicit_function
 theorem level_four_periodic_vectors_fixed (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.LevelFourPeriodicVectorsFixed :=
@@ -2688,7 +2688,7 @@ theorem height_estimate_input (o : Hypotheses) : PureShimura2.H.AuxiliaryVanishi
   PureShimura2.H.U.generated_field_separation_holds (height_bound_auxiliary o) (base_frame_input o) (height_combined_estimate o)
 theorem height_regularity_fact (o : Hypotheses) : PureShimura2.H.TaggedLimitProperty :=
   PureShimura2.H.E.ultralimitFiltration (local_expansion_product o) (height_growth_prop o) (joint_index_input o)
-theorem height_statement_fact (o : Hypotheses) : PureShimura2.H.LocalStructure3 :=
+theorem height_statement_fact (o : Hypotheses) : PureShimura2.H.TranslationBoundsAndSubmoduleCriterion :=
   PureShimura2.H.E.main_step (local_expansion_product o) (joint_index_input o)
 theorem canonical_heights_holds2 (o : Hypotheses) : PureShimura2.H.CanonicalHeights2 :=
   height_extension o (height_recursive_input o) (period_representation_of_chart_bounds3 o) (height_growth_of_frobenius o) (height_comparison_input o) (homogeneous_height_comparison3 o) (height_estimate_input o) (height_regularity_fact o) (height_statement_fact o) (rescale_unit o) (joint_index_input o) (joint_rescale_input o) (rounded_average o) (joint_rounding_input o) (recursive_bound_spec2 o)
@@ -2716,10 +2716,10 @@ theorem residueSubspaceFamily_false (o : Hypotheses) : PureShimura2.H.ResidueSub
   height_unit_base2 o (height_principal o) (height_combined_input o) (noetherNormal_holds o) (height_shift_combined o) (bounded_common_field_extension3 o) (bounded_field_extension_statement o)
 theorem height_auxiliary_input (_o : Hypotheses) : PureShimura2.H.CellCommutationForAllSchemes :=
   PureShimura2.H.CellCommutation.isActiveSlot
-theorem height_submodule_gradient_stability (_o : Hypotheses) : PureShimura2.heightSubmodule.mainImplication :=
-  PureShimura2.heightSubmodule.hHost.block_statements_of_torsion_inputs
+theorem heightSubmodule_mainImplication (_o : Hypotheses) : PureShimura2.heightSubmodule.mainImplication :=
+  PureShimura2.heightSubmodule.ValuationConjugation.block_statements_of_torsion_inputs
 theorem height_base_holds (o : Hypotheses) : PureShimura2.H.levelBoundFromInputs :=
-  PureShimura2.H.LevelBoundAlgebraic.normalize_with_positions (base_frame_input o) (canonical_heights_finiteness o) (finitely_generated_base o)
+  PureShimura2.H.LevelBoundAlgebraic.level_bound_of_automorphisms_and_theta_base (base_frame_input o) (canonical_heights_finiteness o) (finitely_generated_base o)
 theorem height_bridge_statement (o : Hypotheses) : PureShimura2.H.OrbitDensityOnSubvarieties :=
   PureShimura2.H.SubvarietyAssembly.main_of_subvariety_core (n_side_input o) (energy_valuation_bounds o) (theta_algebraicity_from_torsion o) (local_finiteness_and_translate_lifting o) (height_family_property o)
 theorem uniformLevelBound_holds (o : Hypotheses) : PureShimura2.H.uniformLevelBound :=
@@ -2759,11 +2759,11 @@ theorem height_submodule_primary (o : Hypotheses) : PureShimura2.heightSubmodule
 theorem height_submodule_degree (o : Hypotheses) : PureShimura2.heightSubmodule.DoubleCoverWithSmallBoundary :=
   heightSubmodule_extension o (n_side_input o) (canonical_heights_finiteness o) (polynomial_perturbation_bounds o) (finiteness_degree_family o) (degree_height_comparison o) (projective_theta_image_invariance2 o) (height_submodule_auxiliary o) (heightSubmodule_chart o) (height_submodule_final o) (height_submodule_estimate o) (height_submodule_comparison o) (height_submodule_primary o)
 theorem height_bound_for_set (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.H.uniformCoordinateSystemBound S :=
-  height_submodule_gradient_stability o (canonical_heights_finiteness o) (special_point_countability_and_density o) (chart_bound_scale o) (projective_theta_image_invariance2 o) (aux_generator_base_input o) (size_bound o) (number_field_height_props o) (uniformLevelBound_holds o) (height_submodule_torsion o) (height_submodule_final o) (height_submodule_basis o) (height_submodule_input o) (height_submodule_secondary o) (height_submodule_comparison o) (torsion_reduction_rigidity2 o) (height_submodule_degree o) S
+  heightSubmodule_mainImplication o (canonical_heights_finiteness o) (special_point_countability_and_density o) (chart_bound_scale o) (projective_theta_image_invariance2 o) (aux_generator_base_input o) (size_bound o) (number_field_height_props o) (uniformLevelBound_holds o) (height_submodule_torsion o) (height_submodule_final o) (height_submodule_basis o) (height_submodule_input o) (height_submodule_secondary o) (height_submodule_comparison o) (torsion_reduction_rigidity2 o) (height_submodule_degree o) S
 theorem companion_branch_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.uniformHeightOrSubspace S :=
-  PureShimura2.FinitenessEstimates.hFourLe4 (S := S) (height_encodedChart o) (fun S => (height_from_atom_expansion o S)) (height_uniform_fact o) (polynomial_perturbation_bounds o) (effective_conductor_inertia_bound o) (height_atom_bound o) (residueSubspaceFamily_true o) (residueSubspaceFamily_false o) (height_auxiliary_input o) (galois_transport_of_lie_domains o) (aux_final_consequence o) (fun S => (height_bound_for_set o S)) (flag_branch_scheme o S)
-theorem auxiliary_branch_holds (o : Hypotheses) : ZilberPinkReduction.UniformZilberPink :=
-  Nonempty.elim (rank_structure o) fun S => ZilberPinkReduction.uniform_zilber_pink_of_reduction (S := S) (zilberPink_reduction_holds o) (flag_branch_scheme o S) (companion_branch_scheme o S)
+  PureShimura2.FinitenessEstimates.hFourLe4 (S := S) (height_encodedChart o) (fun S => (height_from_atom_expansion o S)) (height_uniform_fact o) (polynomial_perturbation_bounds o) (effective_conductor_inertia_bound o) (height_atom_bound o) (residueSubspaceFamily_true o) (residueSubspaceFamily_false o) (height_auxiliary_input o) (galois_transport_of_lie_domains o) (aux_final_consequence o) (fun S => (height_bound_for_set o S)) (uniform_kernel_level_bound o S)
+theorem uniformZilberPink_of_hypotheses (o : Hypotheses) : ZilberPinkReduction.UniformZilberPink :=
+  Nonempty.elim (rank_structure o) fun S => ZilberPinkReduction.uniform_zilber_pink_of_reduction (S := S) (zilberPink_reduction_holds o) (uniform_kernel_level_bound o S) (companion_branch_scheme o S)
 
-theorem hEstimate13 : AnalyticNumberTheoryInputs.OrthogonalToBoth → PureShimura2.ZilberPink2 := fun h => auxiliary_branch_holds ⟨h.finite_coord_valuations_below_one, h.ch⟩ ()
+theorem hEstimate13 : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds → PureShimura2.ZilberPink2 := fun h => uniformZilberPink_of_hypotheses ⟨h.zeroFreeRegion, h.ch⟩ ()
 end FinitenessBranchBridge

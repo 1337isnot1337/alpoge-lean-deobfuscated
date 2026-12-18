@@ -139,7 +139,7 @@ theorem four_theta_product_holomorphic (h : CellAssignment Ω) {a b c d : V n} (
   linear_combination (-(thetaChar Ω (y + a) * thetaChar Ω (y + b) * thetaChar Ω (y + c) * thetaChar Ω (y + d))) * e
 
 theorem exists_four_theta_expansion_even (h : CellAssignment Ω) (hm : Even m) (h0 : m ≠ 0) {a b c d : V n} (hs : a + b + c + d = 0) :
-    ∃ e : LayeredIndex n m → ℂ, ∀ x : V n, ∑ i, e i * mul_vec_eq_of_cm_fixed_torsion m Ω x i =
+    ∃ e : LayeredIndex n m → ℂ, ∀ x : V n, ∑ i, e i * scaledTranslatedThetaChar m Ω x i =
       thetaChar Ω ((m / 2 : ℝ) • x + a) * thetaChar Ω ((m / 2 : ℝ) • x + b) *
       thetaChar Ω ((m / 2 : ℝ) • x + c) * thetaChar Ω ((m / 2 : ℝ) • x + d) := by
   obtain ⟨e, he⟩ := h.span_bounded_elements_eq_top hm h0 (four_theta_product_holomorphic h hs) (fun l => by

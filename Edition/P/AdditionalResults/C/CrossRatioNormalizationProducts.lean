@@ -16,7 +16,7 @@ variable {K : Type} [Field K] {r m : ℕ}
 
 def cross_ratio (y : Fin (m + 3) → K) (i : Fin (m + 3)) : K := (y i - y 1) * (y 2 - y 0) / ((y i - y 0) * (y 2 - y 1))
 
-def linear_combination_not_torsion (k : Fin m) : Fin (m + 3) := k.succ.succ.succ
+def shiftByThree (k : Fin m) : Fin (m + 3) := k.succ.succ.succ
 
 def matchingProduct (y : Fin (m + 3) → K) (τ : Fin r ⊕ Fin r ≃ Fin (m + 3)) : K := ∏ k, (y (τ (.inl k)) - y (τ (.inr k)))
 
@@ -31,8 +31,8 @@ theorem two_ne_zero_fin : (2 : Fin (m + 3)) ≠ 0 := Fin.succ_ne_zero (1 : Fin (
 theorem one_ne_zero_fin : (1 : Fin (m + 3)) ≠ 0 := Fin.succ_ne_zero (0 : Fin (m + 2))
 theorem two_ne_one_fin : (2 : Fin (m + 3)) ≠ 1 := fun h =>
   Fin.succ_ne_zero (0 : Fin (m + 1)) (Fin.succ_injective _ h)
-theorem one_lt_shift (k : Fin m) : 1 < linear_combination_not_torsion k := by
-  rw [Fin.lt_def]; simp [linear_combination_not_torsion]
+theorem one_lt_shift (k : Fin m) : 1 < shiftByThree k := by
+  rw [Fin.lt_def]; simp [shiftByThree]
 
 variable {y : Fin (m + 3) → K} (hy : Function.Injective y)
 include hy
@@ -110,10 +110,10 @@ theorem forms_of_log_distance (v : AbsoluteValue K ℝ) {D : Fin (m + 3) → Fin
 
 theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m + 3)) (v : AbsoluteValue K ℝ) {κ : ℝ} (hκ : 0 ≤ κ)
     (hWitness : ∀ a b, v (a + b) ≤ exp κ * max (v a) (v b)) :
-    ∃ (p : Fin m → Fin (m + 3)) (τ₀ : Fin r ⊕ Fin r ≃ Fin (m + 3)), (∀ k, p k ≠ 0 ∧ p k < linear_combination_not_torsion k) ∧
+    ∃ (p : Fin m → Fin (m + 3)) (τ₀ : Fin r ⊕ Fin r ≃ Fin (m + 3)), (∀ k, p k ≠ 0 ∧ p k < shiftByThree k) ∧
       ∀ (τ : Fin r ⊕ Fin r ≃ Fin (m + 3)) (c : ℝ),
-        (c ≤ 0 ∨ ∃ k, c ≤ |log (v (cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k)))|) →
-        (r - 1) * (log (v (matchingProduct y τ)) + ∑ k, log (v (cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k))) + c) ≤
+        (c ≤ 0 ∨ ∃ k, c ≤ |log (v (cross_ratio y (shiftByThree k) - cross_ratio y (p k)))|) →
+        (r - 1) * (log (v (matchingProduct y τ)) + ∑ k, log (v (cross_ratio y (shiftByThree k) - cross_ratio y (p k))) + c) ≤
           3 * log (v (halfVandermondeProduct y τ₀)) + (r - 1) * log (v (normalizedDifferenceProduct y)) + 32 * r ^ 4 * κ := by
   classical
   set L : Fin (m + 3) → Fin (m + 3) → ℝ := fun i j => log (v (cross_ratio y i - cross_ratio y j)) with hL
@@ -189,14 +189,14 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
     have := hPivotMin k 1 hk
     rw [h, hD1 _ _ k.succ_ne_zero (.inr rfl), hDRest _ _ hk.ne' k.succ_ne_zero one_ne_zero_fin] at this
     linarith [(hΛ k.succ 1).2]
-  have hp : ∀ k : Fin m, q k.succ.succ ≠ 0 ∧ q k.succ.succ < linear_combination_not_torsion k := fun k => ⟨hqNe _ (one_lt_shift k), hq _⟩
-  have hDEqL : ∀ k : Fin m, D (linear_combination_not_torsion k) (q k.succ.succ) = L (linear_combination_not_torsion k) (q k.succ.succ) := fun k =>
+  have hp : ∀ k : Fin m, q k.succ.succ ≠ 0 ∧ q k.succ.succ < shiftByThree k := fun k => ⟨hqNe _ (one_lt_shift k), hq _⟩
+  have hDEqL : ∀ k : Fin m, D (shiftByThree k) (q k.succ.succ) = L (shiftByThree k) (q k.succ.succ) := fun k =>
     hDRest _ _ (hp k).2.ne' (Fin.succ_ne_zero _) (hp k).1
   have h21 : D 2 1 = 0 := by
     rw [hDRest _ _ two_ne_one_fin two_ne_zero_fin one_ne_zero_fin]
     simp only [hL, crossRatio_two hy, crossRatio_one, sub_zero, map_one, log_one]
   have hD10 : D 1 0 = Λ := hD1 _ _ one_ne_zero_fin (.inr rfl)
-  have hSumD : ∑ k : Fin (m + 2), D k.succ (q k) = Λ + ∑ k, L (linear_combination_not_torsion k) (q k.succ.succ) := by
+  have hSumD : ∑ k : Fin (m + 2), D k.succ (q k) = Λ + ∑ k, L (shiftByThree k) (q k.succ.succ) := by
     have e0 : q 0 = 0 := by
       have := Fin.lt_def.1 (hq 0)
       exact Fin.ext (by simpa using this)
@@ -208,7 +208,7 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
       simp only [Fin.val_succ, Fin.val_zero, Fin.val_one] at h1 h2 ⊢
       omega
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ, e0, e1, ← sum_congr rfl fun k _ => hDEqL k]
-    change D 1 0 + (D 2 1 + ∑ k, D (linear_combination_not_torsion k) (q k.succ.succ)) = _
+    change D 1 0 + (D 2 1 + ∑ k, D (shiftByThree k) (q k.succ.succ)) = _
     rw [hD10, h21, zero_add]
   have hw : log (v (normalizedDifferenceProduct y)) = 2 * ∑ i, μ i - 2 * Λ := by
     have h1 := v.ne_zero (scale_ne_zero2 hy)
@@ -227,9 +227,9 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
     rcases hc with hc | ⟨k, hc⟩
     · exact ⟨(2, 1), (2, 1), two_ne_one_fin, ⟨two_ne_zero_fin, one_ne_zero_fin⟩, by rwa [sub_self]⟩
     · rcases le_abs.1 hc with hc | hc
-      · exact ⟨(linear_combination_not_torsion k, q k.succ.succ), (2, 1), two_ne_one_fin, ⟨Fin.succ_ne_zero k.succ.succ, (hp k).1⟩, by
+      · exact ⟨(shiftByThree k, q k.succ.succ), (2, 1), two_ne_one_fin, ⟨Fin.succ_ne_zero k.succ.succ, (hp k).1⟩, by
           rwa [h21, hDEqL, sub_zero]⟩
-      · exact ⟨(2, 1), (linear_combination_not_torsion k, q k.succ.succ), (hp k).2.ne', ⟨two_ne_zero_fin, one_ne_zero_fin⟩, by
+      · exact ⟨(2, 1), (shiftByThree k, q k.succ.succ), (hp k).2.ne', ⟨two_ne_zero_fin, one_ne_zero_fin⟩, by
           rwa [h21, hDEqL, zero_sub]⟩
   have main := triple_form_lower_bound hr τ₀ τ q hi lo D hκ symm (fun i j k => by rw [hD0]; exact (hb j k).1) (fun i j => (hb i j).2)
     (fun j hj => hD1 _ _ (Ne.symm hj) (.inl rfl)) latticeUltralimit hTauMin hPivotMin hlo hhi

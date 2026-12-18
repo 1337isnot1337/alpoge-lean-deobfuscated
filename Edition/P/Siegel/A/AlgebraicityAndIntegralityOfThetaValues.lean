@@ -12,13 +12,13 @@ import P.Siegel.L.LieAlgebraTransportUnderCongruences
 set_option autoImplicit false
 noncomputable section
 namespace Siegel2.FrobeniusInputs
-open Matrix Complex Siegel2.hMulBound6
+open Matrix Complex Siegel2.CongruenceAndGaloisLifting
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 open Siegel2.uniformHeightOrSubspace Siegel2.ValuationGaloisDescent
 
-theorem orbit_transitivity_of_common_extension (l1 : coefficientNorm2) (localUniformization3 : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (energyBounds : SubvarietyBasicProperties) (hBlock5 : BlockLieProducts) (c0 : ArithmeticComputability) (g2 : hErrorNonneg2.HodgeDecomposition) (hComp10 : hErrorNonneg2.ValuationFieldModels)
-    (hDoubleG : hErrorNonneg2.PeriodMatrixStructure) : orbitTransitivityUpToScale :=
+theorem orbit_transitivity_of_common_extension (l1 : coefficientNorm2) (localUniformization3 : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (energyBounds : SubvarietyBasicProperties) (hBlock5 : BlockLieProducts) (c0 : ArithmeticComputability) (g2 : ThetaAndLieBounds.HodgeDecomposition) (hComp10 : ThetaAndLieBounds.ValuationFieldModels)
+    (hDoubleG : ThetaAndLieBounds.PeriodMatrixStructure) : orbitTransitivityUpToScale :=
   fun _ _ _ _ _ _ _ mk h4 a p _ hLocal _ _ h => isNearInteger_map_of_isNearInteger l1 localUniformization3 overflow_le_bucket_capacity energyBounds hBlock5 c0 g2 hComp10 hDoubleG mk h4 a p hLocal h
 
 theorem act_mul6 (y z : TensorMatrix g ℤ) (A : MatrixFamily g ℤ) : map_mem2 (y * z) A = map_mem2 y (map_mem2 z A) := by
@@ -45,11 +45,11 @@ theorem valuation_natCast_eq_one_of_dvd (O : ValuationSubring ℂ) {a b : ℕ} (
   rw [Nat.cast_mul, map_mul] at h
   exact le_antisymm (valuation_natCast_le_one18 _ a) (h.ge.trans (mul_le_of_le_one_right' (valuation_natCast_le_one18 _ c)))
 theorem theta_scheme_and_arithmetic (sys : AdaptedProfileScheme) {M l : ℕ} (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g} (h : τ ∈ siegelProof g)
-    (n0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ) ∧ arithmeticSubgroup (2 * l) (modular_uniform_below_budget l c₀ τ) := by
+    (n0 : thetaConstantAtLevel M τ c₀ ≠ 0) : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ) ∧ arithmeticSubgroup (2 * l) (modular_uniform_below_budget l c₀ τ) := by
   obtain ⟨S, H⟩ := sys g (2 * l) (by omega) τ h
   rw [show ((2 * l : ℕ) : ℤ) = 2 * l by push_cast; rfl] at S H
   refine ⟨?_, fun a => (H a).imp fun m hm => div_ne_zero hm n0⟩
-  convert scheme_const_mul S (bound_of_combined_polynomial_families M τ c₀)⁻¹ using 2
+  convert scheme_const_mul S (thetaConstantAtLevel M τ c₀)⁻¹ using 2
   rw [modular_uniform_below_budget, div_eq_inv_mul]
 theorem isRootFamily_two_mul {l : ℕ} (relativeMass : 0 < l) : HasExactLevel l (intToComplex (2 * l)) := fun n h => by
   have l1 : (l : ℂ) ≠ 0 := by exact_mod_cast relativeMass.ne'
@@ -57,8 +57,8 @@ theorem isRootFamily_two_mul {l : ℕ} (relativeMass : 0 < l) : HasExactLevel l 
   rw [intToComplex, ex, ex, ← exp_int_mul]
   congr 1; push_cast; field_simp; ring
 theorem scaled_eq_of_four_mul_eq {M l : ℕ} (M0 : 0 < M) (relativeMass : 0 < l) (c₀ c : LayeredIndex g M) (τ : CoordinateFamily g) {e : AuxVar2 g}
-    (h : ∀ i, 4 * ((c i : ℕ) : ℤ) = M * e i) : modular_uniform_below_budget l c₀ τ ((l : ℤ) • e) = ratio_const_of_sq_eq M c₀ τ c := by
-  rw [modular_uniform_below_budget, ratio_const_of_sq_eq, shifted_eq_eval_div, theta_slot_eq_eval_div M τ c]
+    (h : ∀ i, 4 * ((c i : ℕ) : ℤ) = M * e i) : modular_uniform_below_budget l c₀ τ ((l : ℤ) • e) = valueRatio M c₀ τ c := by
+  rw [modular_uniform_below_budget, valueRatio, shifted_eq_eval_div, theta_slot_eq_eval_div M τ c]
   congr 2
   funext i
   have : (4 : ℚ) * ((c i : ℕ) : ℤ) = M * e i := by exact_mod_cast h i
@@ -67,7 +67,7 @@ theorem scaled_eq_of_four_mul_eq {M l : ℕ} (M0 : 0 < M) (relativeMass : 0 < l)
   linear_combination -l * this
 theorem theta_level_scaled_eq_root_mul {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M) (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g}
     (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (e : AuxVar2 g) :
-    ∃ n c, modular_uniform_below_budget l c₀ τ ((l : ℤ) • e) = intToComplex (2 * l) n * ratio_const_of_sq_eq M c₀ τ c := by
+    ∃ n c, modular_uniform_below_budget l c₀ τ ((l : ℤ) • e) = intToComplex (2 * l) n * valueRatio M c₀ τ c := by
   obtain ⟨q, rfl⟩ := d
   have lt : ∀ i, (e i % 4).toNat * q < 4 * q := fun i => Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
   have := S.remaining_condition ((l : ℤ) • fun i => e i % 4) fun i => e i / 4
@@ -77,8 +77,8 @@ theorem theta_level_scaled_eq_root_mul {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M) (r
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   linear_combination -(l : ℤ) * Int.emod_add_mul_ediv (e i) 4
 theorem theta_values_integral_at_valuation {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M) (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g}
-    (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (O : ValuationSubring ℂ) (h : ∀ c, ratio_const_of_sq_eq M c₀ τ c ∈ O)
-    {T : Finset (LayeredIndex g M)} (q : IsCharacteristicCover T) {χ : ℂ} (hχ : χ ∈ O) (e : χ * ∏ c ∈ T, ratio_const_of_sq_eq M c₀ τ c = 1) :
+    (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (O : ValuationSubring ℂ) (h : ∀ c, valueRatio M c₀ τ c ∈ O)
+    {T : Finset (LayeredIndex g M)} (q : IsCharacteristicCover T) {χ : ℂ} (hχ : χ ∈ O) (e : χ * ∏ c ∈ T, valueRatio M c₀ τ c = 1) :
     Good O.valuation l (modular_uniform_below_budget l c₀ τ) := fun a => by
   classical
   constructor
@@ -97,7 +97,7 @@ theorem theta_values_integral_at_valuation {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M
     exact le_antisymm ((O.valuation_le_one_iff _).2 (h c)) (this.ge.trans (mul_le_of_le_one_right'
       ((O.valuation_le_one_iff _).2 (mul_mem hχ (prod_mem fun c _ => h c)))))
 theorem algebraic_theta_values {M l : ℕ} (M0 : 0 < M) (d : 4 ∣ M) (relativeMass : 0 < l) {c₀ : LayeredIndex g M} {τ : CoordinateFamily g}
-    (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (h : ∀ c, IsAlgebraic ℚ (ratio_const_of_sq_eq M c₀ τ c)) (a : AuxVar2 g) :
+    (S : Scheme2 (2 * l) (intToComplex (2 * l)) (modular_uniform_below_budget l c₀ τ)) (h : ∀ c, IsAlgebraic ℚ (valueRatio M c₀ τ c)) (a : AuxVar2 g) :
     IsAlgebraic ℚ (modular_uniform_below_budget l c₀ τ a) := by
   have one_le_I_two : IsIntegral (integralClosure ℚ ℂ) (2 ^ g * modular_uniform_below_budget l c₀ τ a) :=
     isIntegral_two_pow_mul S (by omega) (integralClosure ℚ ℂ).toSubring (fun m => by
@@ -142,7 +142,7 @@ theorem theta_galois_conclusion (theta_values_galois_transform : GaloisConjugati
       simp) hExpPowEqOne) fun c => by rw [← (hPartialSum c).1, ← (hPartialSum c).2, hσ]
     have hUThirtyTwoCongrOne : CongruentMod 32 (u 32) 1 := by
       have : 32 ∣ 2 * M := Nat.mul_dvd_mul_left 2 lv.1
-      exact matrix_congr_trans (mk.action_entry_compatible _ _ (by omega) this) (hMulBound6.matrix_congr_of_dvd this hUnitProp)
+      exact matrix_congr_trans (mk.action_entry_compatible _ _ (by omega) this) (CongruenceAndGaloisLifting.matrix_congr_of_dvd this hUnitProp)
     have hPosL : 0 < 32 * l ^ 2 := by positivity
     have hEstimate := theta_values_integral_at_valuation M0 d relativeMass S1 O (fun c => (hPartialSum c).1 ▸ hO _) q (hO _) e1
     have G2 := theta_values_integral_at_valuation M0 d relativeMass hFirstPart O (fun c => (hPartialSum c).2 ▸ hO _) q (hO _) e2
@@ -157,9 +157,9 @@ theorem theta_galois_conclusion (theta_values_galois_transform : GaloisConjugati
         have z0 := pow_ne_zero k (ex_ne_zero (1 / (8 * M ^ 2)))
         rwa [← mul_div_cancel₀ (ex (1 / (8 * M ^ 2)) ^ k') z0, mul_assoc, ← mul_sub, map_mul, map_pow, pairSupportIndicator,
           one_pow, one_mul] at h2
-    have co := hMulBound6.matrix_congr_iff_exists_smul.1 (mk.action_entry_compatible l _ hPosL ⟨32 * l, by ring⟩)
-    exact ⟨u, mk, matrix_congr_trans (mk.action_entry_compatible 4 32 (by norm_num) (by norm_num)) (hMulBound6.matrix_congr_of_dvd (by norm_num) hUThirtyTwoCongrOne),
-      fr.imp (fun h => co.trans (hMulBound6.matrix_congr_iff_exists_smul.1 h)) fun h => co.trans ((hMulBound6.matrix_congr_iff_exists_smul.1 h).trans (map_neg _ _))⟩
+    have co := CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 (mk.action_entry_compatible l _ hPosL ⟨32 * l, by ring⟩)
+    exact ⟨u, mk, matrix_congr_trans (mk.action_entry_compatible 4 32 (by norm_num) (by norm_num)) (CongruenceAndGaloisLifting.matrix_congr_of_dvd (by norm_num) hUThirtyTwoCongrOne),
+      fr.imp (fun h => co.trans (CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 h)) fun h => co.trans ((CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 h).trans (map_neg _ _))⟩
   by_cases ex : ∃ σ₀ u₀, ∃ γ₀ : SubFamily g, GaloisCompatibleData σ₀ τ τ' u₀ ∧ CongruentMod 4 (u₀ 4) 1 ∧
       (gatherAt l (u₀ l) = gatherAt l γ₀.1 ∨ gatherAt l (u₀ l) = -gatherAt l γ₀.1)
   swap
@@ -168,7 +168,7 @@ theorem theta_galois_conclusion (theta_values_galois_transform : GaloisConjugati
   refine ⟨adjointKron γ₀ * v * adjointKron γ₀⁻¹, fun O σ v1 hO uniform_period_consequence2 hσ γ pm rel => dvd_sub_of_tensor_map_congr fun A => ?_⟩
   obtain ⟨u, mk, f, s⟩ := key O σ v1 hO uniform_period_consequence2 hσ γ pm rel
   obtain ⟨u', mk', hu'⟩ := (c0 g σ₀ τ τ' u₀ mk₀).1
-  have i0 := hMulBound6.matrix_congr_iff_exists_smul.1 (hu' l relativeMass).1
+  have i0 := CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 (hu' l relativeMass).1
   have one_le_I_two := congrArg (gatherAt l) (symplectic_val_mul_inv γ₀)
   have hGatherFirst := congrArg (gatherAt l) (symplectic_val_mul_inv γ)
   have hGatherSecond := congrArg (gatherAt l) (symplectic_inv_mul_val γ)
@@ -178,7 +178,7 @@ theorem theta_galois_conclusion (theta_values_galois_transform : GaloisConjugati
       left_inv_eq_right_inv (h ▸ i0) (by rw [neg_mul_neg, one_le_I_two])
   have hRelIff : ∀ Y Z : MatrixFamily g ℤ, CongruentMod l (u' l * u l * Y) (Z * (u' l * u l)) ↔
       gatherAt l (γ₀⁻¹).1 * gatherAt l γ.1 * gatherAt l Y = gatherAt l Z * (gatherAt l (γ₀⁻¹).1 * gatherAt l γ.1) := fun Y Z => by
-    rw [hMulBound6.matrix_congr_iff_exists_smul]
+    rw [CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul]
     rcases s with s | s <;> rcases s' with s' | s' <;>
       simp only [map_mul, s, s', mul_neg, neg_mul, neg_neg, neg_inj]
   have := (hRelIff _ _).1 (isActiveSlot g _ τ _ 𝔥 N₀ v ((h4 g).1 _ _ _ _ _ _ _ mk mk')
@@ -187,7 +187,7 @@ theorem theta_galois_conclusion (theta_values_galois_transform : GaloisConjugati
       simp only [map_mul, mul_assoc]
       rw [← mul_assoc (gatherAt l γ₀.1), one_le_I_two, one_mul, hGatherSecond, mul_one])))
   simp only [act_mul6, conjAction_apply2, inv_inv]
-  rw [hMulBound6.matrix_congr_iff_exists_smul, map_mul, map_mul, map_mul, map_mul, ← one_mul (gatherAt l γ.1), ← one_le_I_two, mul_assoc (gatherAt l γ₀.1),
+  rw [CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul, map_mul, map_mul, map_mul, map_mul, ← one_mul (gatherAt l γ.1), ← one_le_I_two, mul_assoc (gatherAt l γ₀.1),
     mul_assoc (gatherAt l γ₀.1), this]
   simp only [mul_assoc, hGatherFirst, mul_one]
 

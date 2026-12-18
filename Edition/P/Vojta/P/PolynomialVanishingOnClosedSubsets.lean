@@ -42,11 +42,11 @@ private lemma exists_nonzero_section_vanishing (Z : TopologicalSpace.Closeds pro
     exact (genericPoint_specializes y.1).mem_open (chartOpen 0).isOpen y.2
   have hmem : ∀ x (hx : x ∈ chartOpen 0), x ∈ Z →
       I ≤ (hU.primeIdealOf ⟨x, hx⟩).asIdeal := by
-    intro x hx hxNotIn
+    intro x hx hxMemZ
     have hq : hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹' (Z : Set projectiveLine) := by
       change hU.fromSpec _ ∈ (Z : Set projectiveLine)
       rw [hU.fromSpec_primeIdealOf]
-      exact hxNotIn
+      exact hxMemZ
     rw [hI] at hq
     exact (PrimeSpectrum.mem_zeroLocus _ _).1 hq
   have hI0 : I ≠ ⊥ := by
@@ -59,13 +59,13 @@ private lemma exists_nonzero_section_vanishing (Z : TopologicalSpace.Closeds pro
     have h2 : hU.fromSpec (hU.primeIdealOf ⟨_, hη⟩) ∈ Z := hq
     rwa [hU.fromSpec_primeIdealOf] at h2
   obtain ⟨g, hgMem, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI0
-  refine ⟨g, hg0, fun x hx hxNotIn hxg => ?_⟩
+  refine ⟨g, hg0, fun x hx hxMemZ hxg => ?_⟩
   have hb : hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ projectiveLine.basicOpen g := by
     change hU.fromSpec _ ∈ projectiveLine.basicOpen g
     rw [hU.fromSpec_primeIdealOf]
     exact hxg
   rw [hU.fromSpec_preimage_basicOpen] at hb
-  exact (PrimeSpectrum.mem_basicOpen _ _).1 hb (hmem x hx hxNotIn hgMem)
+  exact (PrimeSpectrum.mem_basicOpen _ _).1 hb (hmem x hx hxMemZ hgMem)
 
 private lemma aeval_residue_eq_zero_of_not_basicOpen (e : Γ(projectiveLine, chartOpen 0) ≃+* Polynomial ℚ)
     (he : ∀ (x : projectiveLine) (hx : x ∈ chartOpen 0),
@@ -109,14 +109,14 @@ theorem closed_subset_poly_of_chart_sections : ClosedSubsetPolyOfChartSections :
   obtain ⟨g, hg0, hgRoot⟩ := exists_nonzero_section_vanishing Z hDataZ
   have hegNe : e g ≠ 0 := (map_ne_zero_iff e e.injective).2 hg0
   refine ⟨e g * Polynomial.C (e g).leadingCoeff⁻¹, Polynomial.monic_mul_leadingCoeff_inv hegNe, ?_⟩
-  intro F _ _ P s hs hsRes
+  intro F _ _ P s hs hPtMemZ
   let x : projectiveLine := P.pt
   let s' : projectiveLine.presheaf.stalk x := s
   have hs' : algebraMap _ projectiveLine.functionField s' = affineCoordinate := hs
   have hx : x ∈ chartOpen 0 := (affine_coord_regular_iff x).1.2 ⟨s', hs'⟩
   have hAevalZero :
       Polynomial.aeval (P.iso ((projectiveLineModel.X.residue P.pt).hom s)) (e g) = 0 :=
-    aeval_residue_eq_zero_of_not_basicOpen e he g x hx (hgRoot x hx hsRes) s' hs' F P.iso
+    aeval_residue_eq_zero_of_not_basicOpen e he g x hx (hgRoot x hx hPtMemZ) s' hs' F P.iso
   simp [hAevalZero]
 
 end ArithmeticCore.V.SchemeSetting2

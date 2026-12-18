@@ -12,23 +12,23 @@ import P.AdditionalResults.E.EllipticRelationRankFramework
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace EllipticZilberPink.hErrorProduct
+namespace EllipticZilberPink.TranscendenceDegreeAndGerms
 
 open Filter Topology ModularUnlikelyIntersections CyclicIsogenyBounds
 open ModularFiniteness.Z (hyp)
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq intStep germTrDeg2 degree4 totalAffineHeight)
+open TorusUnlikelyIntersections (rangeTrDeg intStep germTrDeg2 degree4 totalAffineHeight)
 
 noncomputable section
 
 theorem trDeg_toNat_cast {C F ι : Type} [Field C] [Field F] [Algebra C F] [Finite ι] (x : ι → F) :
-    ((total_degree_aeval_le_sq C x : ℕ) : ℕ∞) = ModularFiniteness.growthRate C (Set.range x) :=
+    ((rangeTrDeg C x : ℕ) : ℕ∞) = ModularFiniteness.growthRate C (Set.range x) :=
   ENat.natCast_toNat (ne_top_of_le_ne_top (Set.finite_range x).encard_lt_top.ne
     ((AlgebraicIndependent.matroid C F).eRk_le_encard _))
 
 theorem trDeg_le_of_isAlgebraic_adjoin {C F ι κ : Type} [Field C] [Field F] [Algebra C F] [Finite ι] [Finite κ] (c : κ → F)
-    (P : ι → F) (h : ∀ l, IsAlgebraic (IntermediateField.adjoin C (Set.range P)) (c l)) : total_degree_aeval_le_sq C c ≤ total_degree_aeval_le_sq C P := by
+    (P : ι → F) (h : ∀ l, IsAlgebraic (IntermediateField.adjoin C (Set.range P)) (c l)) : rangeTrDeg C c ≤ rangeTrDeg C P := by
   have h1 := ModularFiniteness.S.AlgebraicMatroidTrdeg.trdeg_union_algebraic_holds C F (Set.range c) (Set.range P) (by rintro _ ⟨l, rfl⟩; exact h l)
-  have h2 : ((total_degree_aeval_le_sq C c : ℕ) : ℕ∞) ≤ (total_degree_aeval_le_sq C P : ℕ) := by
+  have h2 : ((rangeTrDeg C c : ℕ) : ℕ∞) ≤ (rangeTrDeg C P : ℕ) := by
     rw [trDeg_toNat_cast, trDeg_toNat_cast, ← h1]
     exact (AlgebraicIndependent.matroid C F).eRk_mono Set.subset_union_left
   exact_mod_cast h2
@@ -56,36 +56,36 @@ theorem aeval_germ_eq_ofFun {R F ι : Type} [CommRing R] [Field F] [Algebra R F]
 theorem trDeg_germ_le_of_vanishing {F F' ι : Type} [Field F] [Field F'] [CharZero F] [CharZero F'] [Fintype ι]
     (v : ℕ → ι → F) (w : ℕ → ι → F') (h : ∀ G : MvPolynomial ι ℚ,
       (∀ᶠ m in hyp, MvPolynomial.aeval (v m) G = 0) → ∀ᶠ m in hyp, MvPolynomial.aeval (w m) G = 0) :
-    total_degree_aeval_le_sq ℚ (intStep w) ≤ total_degree_aeval_le_sq ℚ (intStep v) :=
-  TorusUnlikelyIntersections.hErrorNonneg2.dyadicDependence_holds.1 ℚ _ _ ι _ _ fun G hG => by
+    rangeTrDeg ℚ (intStep w) ≤ rangeTrDeg ℚ (intStep v) :=
+  TorusUnlikelyIntersections.TranscendenceDegreeComparison.dyadicDependence_holds.1 ℚ _ _ ι _ _ fun G hG => by
     rw [aeval_germ_eq_ofFun, germ_ofFun_eq_zero_iff] at hG ⊢
     exact h G hG
 
 theorem trDeg_germ_eq_of_ringHom {F F' ι : Type} [Field F] [Field F'] [CharZero F] [CharZero F'] [Fintype ι]
     (v : ℕ → ι → F) (w : ℕ → ι → F') (φ : ℕ → F →+* F') (h : ∀ᶠ m in hyp, ∀ i, w m i = φ m (v m i)) :
-    total_degree_aeval_le_sq ℚ (intStep w) = total_degree_aeval_le_sq ℚ (intStep v) := by
+    rangeTrDeg ℚ (intStep w) = rangeTrDeg ℚ (intStep v) := by
   have h1 : ∀ᶠ m in hyp, ∀ G : MvPolynomial ι ℚ,
       MvPolynomial.aeval (w m) G = φ m (MvPolynomial.aeval (v m) G) := h.mono fun m hm G => by
     rw [funext hm]; exact (MvPolynomial.comp_aeval_apply (f := v m) (φ m).toRatAlgHom G).symm
   exact le_antisymm (trDeg_germ_le_of_vanishing v w fun G hG => (hG.and h1).mono fun m hm => by rw [hm.2, hm.1, map_zero])
     (trDeg_germ_le_of_vanishing w v fun G hG => (hG.and h1).mono fun m hm => (map_eq_zero (φ m)).mp (hm.2 G ▸ hm.1))
 
-theorem trDeg_empty_eq_zero (C : Type) {F : Type} [Field C] [Field F] [Algebra C F] (p : Empty → F) : total_degree_aeval_le_sq C p = 0 := by
-  simp [total_degree_aeval_le_sq, ModularFiniteness.growthRate, Set.range_eq_empty]
+theorem trDeg_empty_eq_zero (C : Type) {F : Type} [Field C] [Field F] [Algebra C F] (p : Empty → F) : rangeTrDeg C p = 0 := by
+  simp [rangeTrDeg, ModularFiniteness.growthRate, Set.range_eq_empty]
 
 theorem trDeg_add_base_le {C F ι κ : Type} [Field C] [Field F] [CharZero C] [CharZero F] [Algebra C F] [Fintype ι]
     [Fintype κ] (P : ι → F) (c : κ → F) (h1 : ∀ l, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range P)) (c l))
-    (h2 : ∀ l, ∃ u : C, algebraMap C F u = c l) : total_degree_aeval_le_sq C P + total_degree_aeval_le_sq ℚ c ≤ total_degree_aeval_le_sq ℚ P := by
+    (h2 : ∀ l, ∃ u : C, algebraMap C F u = c l) : rangeTrDeg C P + rangeTrDeg ℚ c ≤ rangeTrDeg ℚ P := by
   classical
   have h3 : TorusUnlikelyIntersections.scale2 (fun l => Pi.single (Sum.inr l) 1) (Sum.elim P c) = c := funext fun l => by
     unfold TorusUnlikelyIntersections.scale2 TorusUnlikelyIntersections.minorDet3
     rw [Finset.prod_eq_single (Sum.inr l) (fun j _ h => by simp [h]) (by simp)]; simp
-  have h4 := TorusUnlikelyIntersections.hErrorNonneg2.dyadicDependence_holds.2.2.1 C F (ι ⊕ κ) κ Empty Empty.elim (Sum.elim P c)
+  have h4 := TorusUnlikelyIntersections.TranscendenceDegreeComparison.dyadicDependence_holds.2.2.1 C F (ι ⊕ κ) κ Empty Empty.elim (Sum.elim P c)
     (fun l => Pi.single (Sum.inr l) 1) (fun l => by
       obtain ⟨u, hu⟩ := h2 l
       rw [h3, ← hu]; exact IntermediateField.algebraMap_mem _ _)
-  have hDegLe37 : total_degree_aeval_le_sq ℚ (Sum.elim P c) ≤ total_degree_aeval_le_sq ℚ P := trDeg_le_of_isAlgebraic_adjoin _ _ (Sum.rec (fun i => isAlgebraic_of_mem2 (mem_adjoin_range2 P i)) h1)
-  have h7 : total_degree_aeval_le_sq C P ≤ total_degree_aeval_le_sq C (Sum.elim Empty.elim (Sum.elim P c)) := trDeg_le_of_isAlgebraic_adjoin _ _
+  have hDegLe37 : rangeTrDeg ℚ (Sum.elim P c) ≤ rangeTrDeg ℚ P := trDeg_le_of_isAlgebraic_adjoin _ _ (Sum.rec (fun i => isAlgebraic_of_mem2 (mem_adjoin_range2 P i)) h1)
+  have h7 : rangeTrDeg C P ≤ rangeTrDeg C (Sum.elim Empty.elim (Sum.elim P c)) := trDeg_le_of_isAlgebraic_adjoin _ _
     fun i => isAlgebraic_of_mem2 (mem_adjoin_range2 (Sum.elim Empty.elim (Sum.elim P c)) (Sum.inr (Sum.inl i)))
   rw [h3, trDeg_empty_eq_zero] at h4
   omega
@@ -167,4 +167,4 @@ theorem no_local_model_of_base : ∀ E {s} (κ : Fin s → ℂ), Base E κ → C
 
 end
 
-end EllipticZilberPink.hErrorProduct
+end EllipticZilberPink.TranscendenceDegreeAndGerms

@@ -17,8 +17,8 @@ theorem pair_comparison_bound_le_ack {b c : ℕ → ℕ} {p q s a : ℕ} (hbLe9 
     Control 7 (q + (p + (1 + 1 + 1 + 1)) + 1 + 1) s ((a + 1) * c (b a) + 1) := by
   have h : Control 7 (0 + 1 + 1 + 1) s a := e ▸ Control.add (Control.add Control.pairSub Control.pairSub) (Control.mul (Control.succ_of_scale_by_q Control.pairSub) (Control.pow Control.pairSub Control.pairSub))
   exact Control.succ_of_scale_by_q (Control.mul (Control.mono (Control.succ_of_scale_by_q h) (by omega)) (Control.map_mem2 (cc _) (Control.map_mem2 (hbLe9 _) (Control.mono h (by omega)))))
-theorem vertexProduct (paired_common_condition_proof : UniformPoints2.W.primitiveSpecializationsDefinable) (con : UniformPoints2.W.boundedRepresentatives) (hNoether : UniformPoints2.heightNoetherNormalization) (hNormForm : UniformPoints2.normFormDegreeBound) (hChannel2 : UniformPoints2.sharedChannelComparison) (lie : UniformPoints2.chartPlacesAreGauss) (hGauss : UniformPoints2.gaussLemmaStatement) (hNormCoeffs : UniformPoints2.normCoeffsAndDegree) : UniformPoints2.W.boundedVectorComparison := by
-  obtain ⟨c₁, k₁, paired_common_condition_proof⟩ := paired_common_condition_proof
+theorem vertexProduct (hPrimitiveSpecializations : UniformPoints2.W.primitiveSpecializationsDefinable) (con : UniformPoints2.W.boundedRepresentatives) (hNoether : UniformPoints2.heightNoetherNormalization) (hNormForm : UniformPoints2.normFormDegreeBound) (hChannel2 : UniformPoints2.sharedChannelComparison) (lie : UniformPoints2.chartPlacesAreGauss) (hGauss : UniformPoints2.gaussLemmaStatement) (hNormCoeffs : UniformPoints2.normCoeffsAndDegree) : UniformPoints2.W.boundedVectorComparison := by
+  obtain ⟨c₁, k₁, hPrimitiveSpecializations⟩ := hPrimitiveSpecializations
   obtain ⟨c₂, k₂, con⟩ := con
   obtain ⟨f, hf⟩ : ∃ f : ℕ → ℕ, ∀ s, f s = s + s + (s + 2) * s ^ s := ⟨_, fun _ => rfl⟩
   refine ⟨fun s => (f s + 1) * c₂ (c₁ (f s)) + 1, fun s => Control.mono (pair_comparison_bound_le_ack k₁ k₂ (hf s)) (by norm_num), ?_⟩
@@ -43,7 +43,7 @@ theorem vertexProduct (paired_common_condition_proof : UniformPoints2.W.primitiv
     have := Nat.pow_le_pow_left hM s
     simp only [Fintype.card_fin, Fintype.card_prod, Fintype.card_fun, hf]
     nlinarith
-  choose m hm X e cut im using paired_common_condition_proof (f s) k _ _ _ N cd hNLe
+  choose m hm X e cut im using hPrimitiveSpecializations (f s) k _ _ _ N cd hNLe
   choose S Sc hS using fun δ => con (c₁ (f s)) k un (m δ) (hm δ) (X δ) (cut δ)
   choose b hb using fun δ => exists_fin_range_cover_of_encard_le2 (Sc δ)
   have hAlgIndep : AlgebraicIndependent k (algebraMap K (AlgebraicClosure K) ∘ y) :=
@@ -68,7 +68,7 @@ theorem vertexProduct (paired_common_condition_proof : UniformPoints2.W.primitiv
   refine ⟨i, j, hijLt, g, fun J => ?_⟩
   obtain ⟨φ, hPhi, h⟩ := hg J
   refine ⟨φ, hPhi, fun O b pd => ?_⟩
-  have hLie := lie k K fg σ _ _ x y x1 tb hh O b pd
-  have := h O hLie
-  rwa [gauss_norm_pow hGauss, gauss_norm_pow hGauss, gauss_norm_linear_form, gauss_norm_linear_form, ← hh O hLie.1] at this
+  have hGaussPlace := lie k K fg σ _ _ x y x1 tb hh O b pd
+  have := h O hGaussPlace
+  rwa [gauss_norm_pow hGauss, gauss_norm_pow hGauss, gauss_norm_linear_form, gauss_norm_linear_form, ← hh O hGaussPlace.1] at this
 end UniformPoints2.EffectiveSectionComparisons.W

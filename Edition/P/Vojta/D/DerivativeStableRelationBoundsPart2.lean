@@ -403,12 +403,12 @@ theorem relation_closure_holds_after_step : holdsAfterForwardStep pairEquationAn
   have hProdDenNeZero : aeval P.x (∏ b, den b) ≠ 0 := by
     rw [map_prod]
     exact Finset.prod_ne_zero_iff.mpr fun b _ => hDenNeZero b
-  have hdx : ∀ j b, aeval P.x (den b) * P.shiftDerivation j (P.x b) = aeval P.x (num j b) := by
+  have hdx : ∀ j b, aeval P.x (den b) * P.basisOfQDerivations j (P.x b) = aeval P.x (num j b) := by
     intro j b
     simp only [hDenDef, hHDef3, map_neg, hEvalNum]
-    have h := derivation_aeval_eq_sum_pderiv5 (P.shiftDerivation j)
+    have h := derivation_aeval_eq_sum_pderiv5 (P.basisOfQDerivations j)
       (fun o : Option (Fin P.n) => o.elim (P.x b) (P.x ∘ T)) (R b)
-    have hD' : ∀ i, P.shiftDerivation j (P.x (T i)) = if i = j then 1 else 0 := fun i => hD i j
+    have hD' : ∀ i, P.basisOfQDerivations j (P.x (T i)) = if i = j then 1 else 0 := fun i => hD i j
     rw [hSizePos2 b, map_zero, Fintype.sum_option] at h
     simp only [Option.elim_none, Option.elim_some, Function.comp_apply, hD', mul_ite, mul_one,
       mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h
@@ -427,7 +427,7 @@ theorem relation_closure_holds_after_step : holdsAfterForwardStep pairEquationAn
         (B * derivationQuotientNumerator den (num j) A - A * derivationQuotientNumerator den (num j) B) ∧
       Bounded2 (4 * g + 2 + 2 * (g + 1) ^ 2 + (P.M + 1) * (2 * (g + 1) ^ 2) + (P.M + 1))
         (B * B * ∏ b, den b) ∧
-      aeval P.x (B * B * ∏ b, den b) * P.shiftDerivation j u =
+      aeval P.x (B * B * ∏ b, den b) * P.basisOfQDerivations j u =
         aeval P.x (B * derivationQuotientNumerator den (num j) A - A * derivationQuotientNumerator den (num j) B) := by
     intro u j A B hA hB hu
     have hQuotBound2 := bounded_derivation_numerator (den := den) (num := num j) (c := P.M + 1) (by simp)
@@ -439,7 +439,7 @@ theorem relation_closure_holds_after_step : holdsAfterForwardStep pairEquationAn
     have hsub := bounded_add2 (bounded_mul14 hB hQuotBound2) (bounded_neg2 (bounded_mul14 hA hQuotBound))
     rw [← sub_eq_add_neg] at hsub
     refine ⟨bounded_mono27 ?_ hsub, bounded_mono27 ?_ (bounded_mul14 (bounded_mul14 hB hB) hΔ),
-      derivation_of_quotient_eq P.x (P.shiftDerivation j) den (num j) (hdx j) hu⟩
+      derivation_of_quotient_eq P.x (P.basisOfQDerivations j) den (num j) (hdx j) hu⟩
     · omega
     · omega
   refine ⟨fun u j hu => ?_, fun u hu => ?_⟩
@@ -471,7 +471,7 @@ theorem relation_closure_holds_after_step : holdsAfterForwardStep pairEquationAn
       have hQNeZero : ∀ i, aeval P.x (q i) ≠ 0 := fun i => by
         simp only [hqDef, map_mul]
         exact mul_ne_zero (mul_ne_zero (hB0 i) hProdDenNeZero) (hz i)
-      have hentry : ∀ i j, P.shiftDerivation j (u i) / u i = (aeval P.x (q i))⁻¹ * aeval P.x (N i j) := by
+      have hentry : ∀ i j, P.basisOfQDerivations j (u i) / u i = (aeval P.x (q i))⁻¹ * aeval P.x (N i j) := by
         intro i j
         obtain ⟨-, -, h1⟩ := hderiv (u i) j (A i) (B i) (hA i) (hB i) (hDerivEq i)
         have hui : u i ≠ 0 := by

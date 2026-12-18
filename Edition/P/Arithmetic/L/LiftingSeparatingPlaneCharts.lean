@@ -63,7 +63,7 @@ theorem reduce_eval_linear_form {io : Type} [Fintype io] {c : ℕ} {e : io → L
 
 variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] {sp : Place2 k L → Place2 residueField6 boundedField} {A : Divisor3 k L} {s : Fin 3 → L}
 
-theorem preservesStageValues.attains_divisor_bound_of_reduction (hStage12 : R.preservesStageValues sp) {f : L} (hf : f ∈ combinedStageValue A) {P : Place2 k L}
+theorem preservesStageValues.attains_divisor_bound_of_reduction (hStage12 : R.preservesStageValues sp) {f : L} (hf : f ∈ riemannRochSpace A) {P : Place2 k L}
     (hP : AttainsDivisorBound (A.mapDomain sp) (R.residueMap8 f) (sp P)) : AttainsDivisorBound A f P := by
   have h0 : R.residueMap8 f ≠ 0 := hP.ne_zero_of_ne_zero
   have hfNe : f ≠ 0 := by
@@ -71,7 +71,7 @@ theorem preservesStageValues.attains_divisor_bound_of_reduction (hStage12 : R.pr
     exact h0 (by simp)
   exact (nonvanishing_iff_order_eq hfNe).2 (hStage12.order_eq_of_reduced_order_eq hf h0 ((nonvanishing_iff_order_eq h0).1 hP))
 
-theorem preservesStageValues.chart_and_frame_of_reduced_chart (hStage12 : R.preservesStageValues sp) (hs : ∀ i, s i ∈ combinedStageValue A)
+theorem preservesStageValues.chart_and_frame_of_reduced_chart (hStage12 : R.preservesStageValues sp) (hs : ∀ i, s i ∈ riemannRochSpace A)
     (hW : ∀ i, s i ∈ R.W) (hc : BasePointFreeGeneratingTriple (A.mapDomain sp) fun i => R.residueMap8 (s i)) :
     BasePointFreeGeneratingTriple A s ∧ chartY s ∈ R.W ∧ R.residueMap8 (chartX s) = chartX (fun i => R.residueMap8 (s i)) ∧
       R.residueMap8 (chartY s) = chartY (fun i => R.residueMap8 (s i)) ∧
@@ -114,7 +114,7 @@ theorem preservesStageValues.chart_and_frame_of_reduced_chart (hStage12 : R.pres
     exact mul_mem (hle c.2) ha
 
 theorem preservesStageValues.lift_separating_plane_chart [CharZero k] (hStage12 : R.preservesStageValues sp)
-    (hs : ∀ i, s i ∈ combinedStageValue A) (hW : ∀ i, s i ∈ R.W) {minPoly3 : residueField6[X][Y]}
+    (hs : ∀ i, s i ∈ riemannRochSpace A) (hW : ∀ i, s i ∈ R.W) {minPoly3 : residueField6[X][Y]}
     (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.residueMap8 (s i)) minPoly3) :
     ∃ G : R.baseValuationSubring[X][Y], IsSeparatingPlaneChart A s (G.map (mapRingHom (algebraMap R.baseValuationSubring k))) ∧
       G.map (mapRingHom R.baseMap9) = minPoly3 ∧ R.IsSeparatingReduction (chartX s) ∧
@@ -122,14 +122,14 @@ theorem preservesStageValues.lift_separating_plane_chart [CharZero k] (hStage12 
   classical
   obtain ⟨hch, hChartX, hxr, hyr, hfr⟩ := hStage12.chart_and_frame_of_reduced_chart hs hW hc.toBasePointFreeGeneratingTriple
   have hIndexWeightEq : (minPoly3.natDegree : ℤ) = A.degree := by rw [hc.natDegree_eq3, degree_map_domain2]
-  have hpos := hc.importedPlaneHeightTheorem.nat_degree_pos
+  have hpos := hc.isPlaneModel.nat_degree_pos
   obtain ⟨hPlace, hParamSpec⟩ := hch.exists_chart_model (by rw [← hIndexWeightEq, Int.cast_natCast]; exact Nat.cast_ne_zero.2 hpos.ne')
-  have hn : hPlace.natDegree = finrank k⟮chartX s⟯ L := hParamSpec.importedPlaneHeightTheorem.natDegree_eq
-  have hMonic74 : hPlace.Monic := hParamSpec.importedPlaneHeightTheorem.monic
+  have hn : hPlace.natDegree = finrank k⟮chartX s⟯ L := hParamSpec.isPlaneModel.natDegree_eq
+  have hMonic74 : hPlace.Monic := hParamSpec.isPlaneModel.monic
   rw [← hn] at hfr
   have hq := degree_x_pow_sub_monic_lt hMonic74
   have hqW : aevalAeval (chartX s) (chartY s) (X ^ hPlace.natDegree - hPlace) ∈ R.W := by
-    rw [map_sub, hParamSpec.importedPlaneHeightTheorem.aeval_eq_zero, sub_zero, map_pow, aevalAeval_Y]
+    rw [map_sub, hParamSpec.isPlaneModel.aeval_eq_zero, sub_zero, map_pow, aevalAeval_Y]
     exact pow_mem hChartX _
   have hqc := (hfr.aeval_aeval_mem_iff_coeff_mem hq).1 hqW
   have hc0 : ∀ j i, (hPlace.coeff j).coeff i ∈ R.baseValuationSubring := fun j i => by
@@ -154,14 +154,14 @@ theorem preservesStageValues.lift_separating_plane_chart [CharZero k] (hStage12 
   have hxW := hfr.regular4.mem
   have hres := R.aevalAeval_mem_and_reduce hxW hChartX G
   have hMapEq65 : G.map (mapRingHom R.baseMap9) = minPoly3 := by
-    refine eq_of_monic_of_dvd_of_natDegree_le hc.importedPlaneHeightTheorem.monic (hGMonic.map _) ?_ ?_
-    · rw [← hc.importedPlaneHeightTheorem.aeval_aeval_eq_zero_iff_dvd, ← hxr, ← hyr, ← hres.2, hAevalEq, hParamSpec.importedPlaneHeightTheorem.aeval_eq_zero]
+    refine eq_of_monic_of_dvd_of_natDegree_le hc.isPlaneModel.monic (hGMonic.map _) ?_ ?_
+    · rw [← hc.isPlaneModel.aeval_aeval_eq_zero_iff_dvd, ← hxr, ← hyr, ← hres.2, hAevalEq, hParamSpec.isPlaneModel.aeval_eq_zero]
       simp
-    · rw [hGMonic.natDegree_map, hGDeg, hn, hc.importedPlaneHeightTheorem.natDegree_eq, ← hxr, hfr.regular4.finrank_eq]
+    · rw [hGMonic.natDegree_map, hGDeg, hn, hc.isPlaneModel.natDegree_eq, ← hxr, hfr.regular4.finrank_eq]
   refine ⟨G, hG ▸ hParamSpec, hMapEq65, hfr.regular4.isSeparatingReduction_of_good hParamSpec.is_separating_parameter2 (hxr ▸ hc.is_separating_parameter2), ?_⟩
   refine R.reduce_ne_zero_iff_valuation_eq_one.1 ?_
   rw [(R.aevalAeval_mem_and_reduce hxW hChartX (derivative G)).2, ← derivative_map, hMapEq65, hxr, hyr]
-  exact hc.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
+  exact hc.isPlaneModel.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
 
 theorem preservesStageValues.good_reduction_of_specialization (hStage12 : R.preservesStageValues sp) (hW : ∀ i, s i ∈ R.W)
     {G : R.baseValuationSubring[X][Y]} (hG : IsSeparatingPlaneChart A s (G.map (mapRingHom (algebraMap R.baseValuationSubring k))))
@@ -200,7 +200,7 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K] [Algebra F k] [Algebra K
 
 variable (F) in
 theorem preservesStageValues.lift_separating_chart_over_base [CharZero k] (hStage12 : R.preservesStageValues sp) {s : Fin 3 → K}
-    (hs : ∀ i, algebraMap K L (s i) ∈ combinedStageValue A) (hW : ∀ i, algebraMap K L (s i) ∈ R.W) {minPoly3 : residueField6[X][Y]}
+    (hs : ∀ i, algebraMap K L (s i) ∈ riemannRochSpace A) (hW : ∀ i, algebraMap K L (s i) ∈ R.W) {minPoly3 : residueField6[X][Y]}
     (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.residueMap8 (algebraMap K L (s i))) minPoly3) :
     ∃ G : F[X][Y], IsSeparatingPlaneChart A (fun i => algebraMap K L (s i)) (G.map (mapRingHom (algebraMap F k))) ∧
       (∀ j i, algebraMap F L ((G.coeff j).coeff i) ∈ R.W ∧
@@ -214,13 +214,13 @@ theorem preservesStageValues.lift_separating_chart_over_base [CharZero k] (hStag
   rw [hGReduced] at hG
   have hx : algebraMap K L (s 1 / s 0) = chartX fun i => algebraMap K L (s i) := map_div₀ _ _ _
   have hy : algebraMap K L (s 2 / s 0) = chartY fun i => algebraMap K L (s i) := map_div₀ _ _ _
-  have hMonic74 : gReduced.Monic := hG.importedPlaneHeightTheorem.monic
+  have hMonic74 : gReduced.Monic := hG.isPlaneModel.monic
   have hRelationL : IsPlaneModel (algebraMap K L (s 1 / s 0)) (algebraMap K L (s 2 / s 0)) gReduced := by
     rw [hx, hy]
-    exact hG.importedPlaneHeightTheorem
+    exact hG.isPlaneModel
   have hIndepPowers : R.IsFrame2 (algebraMap K L (s 1 / s 0))
       fun j : Fin gReduced.natDegree => algebraMap K L (s 2 / s 0) ^ (j : ℕ) := by
-    rw [hx, hy, hG.importedPlaneHeightTheorem.natDegree_eq]
+    rw [hx, hy, hG.isPlaneModel.natDegree_eq]
     exact hfr
   obtain ⟨q₀, hq₀, -⟩ := hIndepPowers.exists_bivariate_descent_of_pushout F (degree_x_pow_sub_monic_lt hMonic74)
     (f := (s 2 / s 0) ^ gReduced.natDegree)

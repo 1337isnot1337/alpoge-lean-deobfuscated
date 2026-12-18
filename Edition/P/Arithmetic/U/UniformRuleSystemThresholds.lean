@@ -20,7 +20,7 @@ end ArithmeticCore.E.InfiniteDepthScaling
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 open UniformDimensionBounds in
@@ -42,8 +42,8 @@ theorem exists_scaling_for_mass_comparison {ι : Type} [Fintype ι] [DecidableEq
   haveI : Nonempty (CoordinateModels.WittPolynomials.CoordIndex dep) := by
     obtain ⟨l⟩ := hNonzero
     exact ⟨⟨(l, 0), (hCoordinateDependence l).1⟩⟩
-  have hb1 : 1 ≤ o097893 dep := Fintype.card_pos
-  have hCardLeSq : o097893 dep ≤ a ^ 2 := by
+  have hb1 : 1 ≤ coordIndexCard dep := Fintype.card_pos
+  have hCardLeSq : coordIndexCard dep ≤ a ^ 2 := by
     have h := Fintype.card_le_of_injective
       (fun β : CoordinateModels.WittPolynomials.CoordIndex dep => (β.1.1, (⟨β.1.2, lt_of_lt_of_le β.2 (hCoordinateDependence β.1.1).2⟩ : Fin n)))
       (by
@@ -52,33 +52,33 @@ theorem exists_scaling_for_mass_comparison {ι : Type} [Fintype ι] [DecidableEq
         obtain ⟨rfl, rfl⟩ := h
         rfl)
     rw [Fintype.card_prod, Fintype.card_fin] at h
-    calc o097893 dep ≤ Fintype.card ι * n := h
+    calc coordIndexCard dep ≤ Fintype.card ι * n := h
       _ ≤ a * a := Nat.mul_le_mul hι hn
       _ = a ^ 2 := (sq a).symm
   have hIndexSuccLeN : ∀ β : CoordinateModels.WittPolynomials.CoordIndex dep, CoordinateModels.AuxiliaryEstimate.coordLevel dep β + 1 ≤ n :=
     fun β => lt_of_lt_of_le β.2 (hCoordinateDependence β.1.1).2
-  obtain ⟨hε0, hEpsBound, hDeltaBound, hTolBound⟩ := error_constant_and_tolerance_bounds.2 (o097893 dep) k hk
-  obtain ⟨hDefaultNonneg, -⟩ := error_constant_and_tolerance_bounds.1 (o097893 dep) hb1
-  obtain ⟨-, hN, hAF, hNumBound, hNumSpec⟩ := hnum (o097893 dep) n k hb1 hn1 hk
-  have hA1 : 1 ≤ comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k) := (hnum (o097893 dep) n k hb1 hn1 hk).1
+  obtain ⟨hε0, hEpsBound, hDeltaBound, hTolBound⟩ := error_constant_and_tolerance_bounds.2 (coordIndexCard dep) k hk
+  obtain ⟨hDefaultNonneg, -⟩ := error_constant_and_tolerance_bounds.1 (coordIndexCard dep) hb1
+  obtain ⟨-, hN, hAF, hNumBound, hNumSpec⟩ := hnum (coordIndexCard dep) n k hb1 hn1 hk
+  have hA1 : 1 ≤ comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k) := (hnum (coordIndexCard dep) n k hb1 hn1 hk).1
   obtain ⟨hA, hBlockStructure, par⟩ := hFix6 (CoordinateModels.WittPolynomials.CoordIndex dep) (CoordinateModels.AuxiliaryEstimate.coordLevel dep) n
-    (comparisonTolerance (o097893 dep) k) hε0 hDeltaBound hn1 hIndexSuccLeN
-  have core := stage_approximation_of_orthogonal G.scale_eval_compat_holds dep n k hNonzero hCoordinateDependence hk (errorConstant (o097893 dep)) (comparisonTolerance (o097893 dep) k) hε0 hDefaultNonneg (hAllBounds dep) hEpsBound hDeltaBound hTolBound
-    (comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k)) (comparisonRadius (o097893 dep) n (comparisonTolerance (o097893 dep) k))
-    (volumeLowerBound (o097893 dep) n (comparisonTolerance (o097893 dep) k)) (scaleThreshold (o097893 dep) n (comparisonTolerance (o097893 dep) k)) hA hBlockStructure par
-  have hmono : (importedComparisonConstant (o097893 dep) n k : ℝ) ≤ importedComparisonConstant (a ^ 2) a k := by
+    (comparisonTolerance (coordIndexCard dep) k) hε0 hDeltaBound hn1 hIndexSuccLeN
+  have core := stage_approximation_of_orthogonal G.scale_eval_compat_holds dep n k hNonzero hCoordinateDependence hk (errorConstant (coordIndexCard dep)) (comparisonTolerance (coordIndexCard dep) k) hε0 hDefaultNonneg (hAllBounds dep) hEpsBound hDeltaBound hTolBound
+    (comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k)) (comparisonRadius (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k))
+    (volumeLowerBound (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k)) (scaleThreshold (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k)) hA hBlockStructure par
+  have hmono : (importedComparisonConstant (coordIndexCard dep) n k : ℝ) ≤ importedComparisonConstant (a ^ 2) a k := by
     exact_mod_cast comparisonBound_mono _ _ _ _ _ _ hCardLeSq hn le_rfl
-  refine ⟨⟨comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k), comparisonTolerance (o097893 dep) k, hA, hε0⟩, hAF.trans hmono, hEpsBound, ?_, ?_, ?_⟩
-  · show comparisonTolerance (o097893 dep) k / comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k) ≤ 1
+  refine ⟨⟨comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k), comparisonTolerance (coordIndexCard dep) k, hA, hε0⟩, hAF.trans hmono, hEpsBound, ?_, ?_, ?_⟩
+  · show comparisonTolerance (coordIndexCard dep) k / comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k) ≤ 1
     rw [div_le_one hA]
     linarith
-  · show 1 ≤ (importedComparisonConstant (a ^ 2) a k : ℝ) * (comparisonTolerance (o097893 dep) k / comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k))
+  · show 1 ≤ (importedComparisonConstant (a ^ 2) a k : ℝ) * (comparisonTolerance (coordIndexCard dep) k / comparisonHeight (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k))
     exact hN.trans (mul_le_mul_of_nonneg_right hmono (div_pos hε0 hA).le)
   · intro p _ _ W ζ σ E V y ex un hσ hp
     have hσ' := (hNumSpec.trans hmono).trans hσ
     obtain ⟨hl, hCoreRight⟩ := core p W ζ σ E y ex un hσ' hp
     refine ⟨?_, hCoreRight⟩
-    calc (1 : ℝ) ≤ importedComparisonConstant (o097893 dep) n k * (volumeLowerBound (o097893 dep) n (comparisonTolerance (o097893 dep) k) / 2) := hNumBound
+    calc (1 : ℝ) ≤ importedComparisonConstant (coordIndexCard dep) n k * (volumeLowerBound (coordIndexCard dep) n (comparisonTolerance (coordIndexCard dep) k) / 2) := hNumBound
       _ ≤ importedComparisonConstant (a ^ 2) a k * _ := mul_le_mul hmono hl (by positivity) (Nat.cast_nonneg _)
 
 theorem combinedParameterBound_mono (M : ℕ) {n n' : ℕ} (h : n ≤ n') : combinedParameterBound M n ≤ combinedParameterBound M n' := by
@@ -86,7 +86,7 @@ theorem combinedParameterBound_mono (M : ℕ) {n n' : ℕ} (h : n ≤ n') : comb
   gcongr <;> norm_num
 
 open LiftedConstraints in
-theorem stage_estimate_of_dimension_bound (st : AuxiliaryParameterEstimates) {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m a : ℕ} {J : ℝ} (hH : satisfiesStageHypotheses T s m)
+theorem stage_estimate_of_dimension_bound (st : ScalingReductionSteps) {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m a : ℕ} {J : ℝ} (hH : satisfiesStageHypotheses T s m)
     (hn : T.n ≤ a) (hIndexJ : (liftedConstraintThreshold a m : ℝ) ≤ J) : rulePrimeRealization T s m (liftedConstraintThreshold a m) J := by
   have hQ : 0 < 100 * m ^ 3 := lt_of_lt_of_le (by norm_num) (stageHypotheses_bounds hH).2.2.1
   have hOneLePow : 1 ≤ combinedParameterBound 2000 a ^ 2 := Nat.one_le_pow _ _ (by unfold combinedParameterBound; omega)
@@ -139,7 +139,7 @@ theorem stage_estimate_of_dimension_bound (st : AuxiliaryParameterEstimates) {T 
   exact ht.trans (add_le_add le_rfl he)
 
 open LiftedConstraints in
-theorem rule_system_estimate_of_threshold (st : AuxiliaryParameterEstimates) {T : RuleSystem} {a : ℕ} (hT : T.WellFormed) (hτ : ∀ l, T.τ l ≤ 1)
+theorem rule_system_estimate_of_threshold (st : ScalingReductionSteps) {T : RuleSystem} {a : ℕ} (hT : T.WellFormed) (hτ : ∀ l, T.τ l ≤ 1)
     (hι : Fintype.card T.ι ≤ a) (hn : T.n ≤ a) : ruleSystemPrimeCriterion T (ruleSystemThreshold a T.k) (ruleSystemThreshold a T.k) := by
   have hk : 1 ≤ T.k := hT.card.2.2
   have hkSuccLe : T.k + 1 ≤ 20 * T.k ^ 4 := (comparison_stage_parameter_bounds T.k 1 (2 * T.k * 1) 1 1 hk rfl (by norm_num) le_rfl (by norm_num)).1
@@ -193,7 +193,7 @@ theorem rule_system_estimate_of_threshold (st : AuxiliaryParameterEstimates) {T 
   exact ht.trans (add_le_add le_rfl hMainIneq)
 
 open ConstantTuple2 PositivelyHomogeneous in
-theorem uniform_comparison_of_aux_estimates (st : AuxiliaryParameterEstimates) : uniformCoordinateVanishing uniformComparisonThreshold := by
+theorem uniform_comparison_of_aux_estimates (st : ScalingReductionSteps) : uniformCoordinateVanishing uniformComparisonThreshold := by
   intro ι κ φ _ _ _ n s k hι hκ hφ hn hnk hs J pl w g τ γ M hIndexJ hτ hLiftedConstraints hM hLeJ
   have hOneLeK : 1 ≤ k := le_trans hn hnk
   obtain ⟨hk, hwf⟩ := constraint_size_statement_holds constant_statement_holds ι κ φ n s k hι hκ hφ hn hnk hs

@@ -26,7 +26,7 @@ def LocalVandermondeOrderBound : Prop :=
     (v : HeightOneSpectrum (𝓞 L)), IsNormalizedRootConfiguration ρ → rootDifferenceProduct4 ρ x ≠ 0 → rootDifferenceProduct4 ρ x₀ ≠ 0 →
     z ^ N * rootDifferenceProduct4 ρ x₀ = rootDifferenceProduct4 ρ x → v ∉ badRootPlaces ρ →
         v ∉ pointDifferencePlaces ρ x₀ → v ∈ pointDifferencePlaces ρ x →
-    ∀ m : ℤ, (∀ a, m ≤ projectiveVanishingOrder v (x - exists_fourth_root_of_vanishing ρ a)⁻¹) →
+    ∀ m : ℤ, (∀ a, m ≤ projectiveVanishingOrder v (x - prependZero ρ a)⁻¹) →
       ((N / Nat.gcd N (k + 2) * (k + 2).choose 2 : ℕ) : ℤ) ≤
         projectiveVanishingOrder v (reciprocalVandermondeProduct ρ x) - ((k + 3).choose 2 : ℤ) * m
 
@@ -34,7 +34,7 @@ def WeightedPrimeLogBound : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] (k : ℕ) (ρ : Fin (k + 1) → L) (x : L)
     (T : Set (HeightOneSpectrum (𝓞 L))) (w : HeightOneSpectrum (𝓞 L) → ℕ), IsNormalizedRootConfiguration ρ →
         rootDifferenceProduct4 ρ x ≠ 0 →
-    (∀ v ∈ T, ∀ m : ℤ, (∀ a, m ≤ projectiveVanishingOrder v (x - exists_fourth_root_of_vanishing ρ a)⁻¹) →
+    (∀ v ∈ T, ∀ m : ℤ, (∀ a, m ≤ projectiveVanishingOrder v (x - prependZero ρ a)⁻¹) →
       (w v : ℤ) ≤ projectiveVanishingOrder v (reciprocalVandermondeProduct ρ x) - ((k + 3).choose 2 : ℤ) * m) →
     ∑ᶠ v ∈ T, (w v : ℝ) * logNorm2 v ≤
       ((k + 3).choose 2 : ℝ) * reciprocalDifferenceHeight ρ x + ((k + 2).choose 2 : ℝ) * (finrank ℚ L * log 2)

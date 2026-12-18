@@ -22,7 +22,7 @@ theorem term [Fintype σ] (v : κ) (r : σ → κ) (m : σ → Fin (g + 1)) :
     exact Nat.succ_le_succ (sum_le_card_nsmul _ _ g fun s _ => Nat.lt_succ_iff.1 (m s).2)
 theorem aeval_X_sub_X_eq_zero_iff (y : κ → K) (a b : κ) : aeval y (X a + monomial (Finsupp.single b 1) ((-1 : ℤ) : k)) = 0 ↔ y a = y b := by
   simp [aeval_monomial, add_neg_eq_zero]
-theorem left_independent_input_proof {T : Set (MvPolynomial σ k)} [CharZero k] {n : ℕ} (c : T.encard ≤ n) (h : ∀ i < g, C (i : k) ∈ T) (N : Submonoid (MvPolynomial σ k)) :
+theorem exists_finset_prod_mem_submonoid_and_dvd_prod {T : Set (MvPolynomial σ k)} [CharZero k] {n : ℕ} (c : T.encard ≤ n) (h : ∀ i < g, C (i : k) ∈ T) (N : Submonoid (MvPolynomial σ k)) :
     ∃ F : Finset (MvPolynomial σ k), g + F.card ≤ n ∧ (∀ P ∈ F, P ∈ T) ∧ ∏ l : F, l.1 ∈ N ∧ ∀ Q ∈ N, Q ≠ 0 → Q ∈ T → Q ∣ ∏ l : F, l.1 := by
   have f := Set.finite_of_encard_le_coe c
   rw [f.encard_eq_coe_toFinset_card, Nat.cast_le] at c

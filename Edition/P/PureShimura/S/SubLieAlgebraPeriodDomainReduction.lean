@@ -16,7 +16,7 @@ namespace PureShimura2.LT.A
 open Matrix PureShimura2.L PureShimura2.Lie Complex
 open NormedSpace (exp)
 variable {n m r : ℕ} {L : LieLattice2 n} {L' : LieLattice2 m} {E : IntermediateField ℚ ℂ} {A : Matrix (Fin r) (Fin r) ℤ} {J : Vec2 n ℝ}
-  {J' : Vec2 m ℝ} {U : ShiftedBaseIndex n}
+  {J' : Vec2 m ℝ} {U : RationalSubspace n}
 
 theorem ofReal_mem_rationalSpan_iff {y : Vec2 n ℝ} : permutationTags y ∈ degreeBlock U ↔ y ∈ project2 U :=
   ⟨fun a => mem_real_span_iff_rho_add_central.2 fun φ => mem_rationalSpan_iff_forall_functional.1 a (φ ∘ₗ reLm.restrictScalars ℚ),
@@ -79,7 +79,7 @@ theorem complex_dimension_sl_two {Φ : Matrix (Fin n) (Fin m) ℝ} (h : J ∈ pe
 theorem killing_galois_conj (σ : IsIntegralAutomorph) (x y : Vec2 n ℂ) : S σ x ⬝ᵥ killingMatrix2 L ℂ *ᵥ S σ y = σ (x ⬝ᵥ killingMatrix2 L ℂ *ᵥ y) :=
   show (σ ∘ x) ⬝ᵥ killingMatrix2 L ℂ *ᵥ (σ ∘ y) = _ by simp [killingMatrix2, mulVec, dotProduct]
 theorem killing_real_cast (x y : Vec2 n ℝ) : ((x ⬝ᵥ killingMatrix2 L ℝ *ᵥ y : ℝ) : ℂ) = permutationTags x ⬝ᵥ killingMatrix2 L ℂ *ᵥ permutationTags y := by simp [permutationTags, killingMatrix2, mulVec, dotProduct]
-theorem ratio_const_of_sq_eq (P : RationalSlTwoFrame L' J' E A ⊤) {φ : Matrix (Fin n) (Fin m) ℤ} (inj : Function.Injective (intToComplex φ).mulVec)
+theorem exists_pos_rat_smul_killing (P : RationalSlTwoFrame L' J' E A ⊤) {φ : Matrix (Fin n) (Fin m) ℤ} (inj : Function.Injective (intToComplex φ).mulVec)
     (hm : ∀ x y, intToComplex φ *ᵥ B L' x y = B L (intToComplex φ *ᵥ x) (intToComplex φ *ᵥ y)) : ∃ q : ℚ, 0 < q ∧ (graphPoint φ)ᵀ * killingMatrix2 L ℝ * graphPoint φ = q • killingMatrix2 L' ℝ := by
   have t := degree_blockSum_ge P
   let o : Fin r := ⟨0, P.isActiveSlot.2⟩
@@ -123,7 +123,7 @@ theorem exists_sub_lattice_model (s : Lie.Sub L (degreeBlock U)) : ∃ (m : ℕ)
   obtain ⟨ψ, hψ⟩ := (φ.map (Int.cast : ℤ → ℚ)).mulVecLin.exists_leftInverse_of_injective (eq_bot_iff.2 fun x (u : _ *ᵥ x = 0) => by
     obtain ⟨e, y, e0, theta_mem_projective_cone, y2⟩ := den x
     obtain rfl : y = 0 := a (show intToComplex φ *ᵥ domainActionMatrix y = intToComplex φ *ᵥ domainActionMatrix 0 by
-      rw [y2, mulVec_smul, ← rat_cast_int_matrix_mulVec, u, ← action_mul6, mulVec_zero]; exact funext fun i => by simp [criterion_of_coordinate_denominators, domainActionMatrix])
+      rw [y2, mulVec_smul, ← rat_cast_int_matrix_mulVec, u, ← action_mul6, mulVec_zero]; exact funext fun i => by simp [ratVecToComplex, domainActionMatrix])
     exact funext fun i => by simpa [matrixCentralizer, e0] using congrFun theta_mem_projective_cone i)
   have k : ∀ x, (LinearMap.toMatrix' ψ).map (Rat.castHom ℂ) *ᵥ intToComplex φ *ᵥ x = x := fun x => by
     rw [mulVec_mulVec, show intToComplex φ = (φ.map (Int.cast : ℤ → ℚ)).map (Rat.castHom ℂ) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm,
@@ -177,7 +177,7 @@ theorem exists_reduced_subdomain (h : J ∈ periodPoints2 L) (P : RationalSlTwoF
     rintro W w _ ⟨x, a, rfl⟩ _ ⟨y, b, rfl⟩
     exact ⟨_, w x a y b, hm x y⟩
   have hMemOfMulVecMemMap : ∀ (W : Submodule ℂ (Vec2 m ℂ)) x, intToComplex φ *ᵥ x ∈ W.map (intToComplex φ).mulVecLin → x ∈ W := fun W x ⟨y, a, b⟩ => inj b ▸ a
-  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : ShiftedBaseIndex m) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
+  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : RationalSubspace m) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
   let P' : RationalSlTwoFrame L' J' E A ⊤ := ⟨ψ ∘ P.e, ψ ∘ P.f, P.c, P.μ, P.isActiveSlot, fun i => ⟨fun z => t.e0 i ((hMulVecPsiBasis i).symm.trans
       ((congrArg _ z).trans (mulVec_zero _))), fun k => ⟨hPsiAux6 _ (t.hMemSmul i) k, hPsiAux6 _ (t.hMem54 i) k⟩,
       (hPsiAction powAct _).trans ((congrArg ψ (t.isFormula_set_eq i)).trans (map_smul _ _ _))⟩, fun i j => ⟨(inj (show _ *ᵥ B L' (B L' (ψ _) (ψ _)) (ψ _) = _ *ᵥ _ • ψ _ by
@@ -189,7 +189,7 @@ theorem exists_reduced_subdomain (h : J ∈ periodPoints2 L) (P : RationalSlTwoF
     fun W w x _ => hMemOfMulVecMemMap W x (gen P (hLieSubMap W w.1) (fun σ i => ⟨_, w.2 σ i, be σ i⟩) (mU x))⟩,
     fun W hWidthBound hWInjective σ i j => hMemOfMulVecMemMap W (B L' (S σ (ψ _)) (ψ _)) (by
       rw [hm, be, hMulVecPsiBasis]; exact P.defectIdeal _ (hLieSubMap W hWidthBound) (fun i => ⟨⟨_, (hWInjective i).1, hMulVecPsiBasis i⟩, _, (hWInjective i).2, hPsiBasis i⟩) σ i j)⟩
-  obtain ⟨q, q0, hq⟩ := ratio_const_of_sq_eq P' inj hm
+  obtain ⟨q, q0, hq⟩ := exists_pos_rat_smul_killing P' inj hm
   have isAutomorphism_of_congruence : ∀ k, Function.Injective (domainActionMatrix (n := k)) := fun _ _ _ e => funext fun i => Int.cast_injective (congrFun e i)
   have z : ad L ℝ (J - graphPoint φ *ᵥ J') * graphPoint φ = 0 := ext_iff_mulVec.2 fun v => by
     rw [← mulVec_mulVec, ad_sub, sub_mulVec, zero_mulVec, sub_eq_zero]

@@ -96,7 +96,7 @@ def chartCoordinate : AdaptedRescalingIndex (σ ⊕ Fin r) r' r → S × S × �
                        (if κ.real then 2 ^ (s + r) else 1) * κ.leadCoordinate z (j.natAdd s).castSucc,
       κ.radial2 (s + j + 1) - κ.radial2 (s + j), 0)
 
-def auxiliary_structure_of_components (D W l' : ℕ) : S × S × ℤ × ℤ :=
+def scaledQuotientTuple (D W l' : ℕ) : S × S × ℤ × ℤ :=
   ((∏ l, z.x l) ^ D * κ.leadCoordinate z (Fin.last _) ^ l', κ.leadCoordinate z ⟨s, by omega⟩ ^ l',
     l' * (κ.radial2 (s + r) - κ.radial2 s) - κ.chartDegree D W, -(card (σ ⊕ Fin r) * (D + 1) : ℕ))
 
@@ -121,7 +121,7 @@ def ChartSelectionStatement : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq 
     (∀ (w : InfinitePlace ℚ) i, w (differenceQuotient u (integerShift w).real ((integerShift w).chartCoordinate z i)) ≤ 1) ∧
     (∀ (w : FinitePlace ℚ) i, w (differenceQuotient u (κ₁ w).real ((κ₁ w).chartCoordinate z i)) ≤ 1) ∧
     J ≤ ArithBounds.negativeLocalLogSum (fun κ : GaussianRayAgreement σ s 𝓛.s r =>
-        differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l')) integerShift κ₁
+        differenceQuotient u κ.real (κ.scaledQuotientTuple z D W l')) integerShift κ₁
 
 structure EncodesPermutation (σ : Type) (s s' r r' : ℕ) (Φ ψ : Type) where
   ε : Fin s ≃ σ
@@ -156,7 +156,7 @@ def EncodesPermutation.RealizesAtPoint {σ Φ ψ S : Type} [Fintype σ] [Decidab
             0) ∧
     IsUnit (Matrix.of fun i j => Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (𝒩.span j)).det) ∧
   ∀ f, (𝒩.chart2 f).Regular2 z W ∧ matchesClassValue v (𝒩.chart2 f).real (some (𝒩.classes.β f))
-    ((𝒩.chart2 f).auxiliary_structure_of_components z D W l') ∧ ∀ i, matchesClassValue v (𝒩.chart2 f).real (𝒩.classes.z f i)
+    ((𝒩.chart2 f).scaledQuotientTuple z D W l') ∧ ∀ i, matchesClassValue v (𝒩.chart2 f).real (𝒩.classes.z f i)
         ((𝒩.chart2 f).chartCoordinate z i)
 
 def auxiliaryPolynomialLifting : Prop := ∀ (σ γ Φ ψ : Type) [Fintype σ] [DecidableEq σ] (s r r' K δ l y l' : ℕ)

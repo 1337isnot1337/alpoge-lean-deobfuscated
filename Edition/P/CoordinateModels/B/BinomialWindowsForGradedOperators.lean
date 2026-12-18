@@ -36,7 +36,7 @@ theorem diagonal_mem_upperTail {c : ℤ → K} {i : ℤ} (h : ∀ H < i, c H = 0
     (G.subst_computed_inputs c).1 v ∈ toSubmodule2 (G.upperTail i) :=
   toSubmodule_mono (G.upperTail_eq_range_setProj i ▸ diagonal_range_le_projection_range G fun H hH => h H (not_le.1 hH)) (apply_mem_to_submodule _ v)
 theorem diagonal_mem_lowerTail {c : ℤ → K} {i : ℤ} (h : ∀ H ≥ i, c H = 0) (v : M.W) :
-    (G.subst_computed_inputs c).1 v ∈ toSubmodule2 (G.positive_part_diff_le_log_diff i) :=
+    (G.subst_computed_inputs c).1 v ∈ toSubmodule2 (G.lowerTail i) :=
   toSubmodule_mono (G.lowerTail_eq_range_setProj i ▸ diagonal_range_le_projection_range G fun H hH => h H (not_lt.1 hH)) (apply_mem_to_submodule _ v)
 theorem diagonal_eq_on_projection {s : Set ℤ} {v : M.W} (hWitness : (G.prob s).1 v = v) {c c' : ℤ → K}
     (h : ∀ H ∈ s, c H = c' H) : (G.subst_computed_inputs c).1 v = (G.subst_computed_inputs c').1 v := by
@@ -66,7 +66,7 @@ def oppositeAffineGrading : M.F := G.w'.translate2 (1 / 2)
 
 theorem affineLineGrading_step (a : ℝ) : (affineLineGrading G).step a = G.upperTail ⌈a⌉ := by
   rw [affineLineGrading, Filtration2.step_translate, G.filtration_step2, sub_neg_eq_add, add_sub_cancel_right]
-theorem oppositeAffineGrading_step (a : ℝ) : (oppositeAffineGrading G).step a = G.positive_part_diff_le_log_diff (1 - ⌈a⌉) := by
+theorem oppositeAffineGrading_step (a : ℝ) : (oppositeAffineGrading G).step a = G.lowerTail (1 - ⌈a⌉) := by
   rw [oppositeAffineGrading, Filtration2.step_translate, G.oppositeFiltration_step, sub_sub, add_halves, Int.ceil_sub_one, neg_sub]
 theorem affine_firstMoments_add_eq_zero : (affineLineGrading G).mean2 + (oppositeAffineGrading G).mean2 = 0 := by
   rw [affineLineGrading, oppositeAffineGrading, Filtration2.degree_translate, Filtration2.degree_translate, G.isOpposite_filtrations.mean2]
@@ -80,7 +80,7 @@ def component2 (b : M.F) (R : ℕ) : ThreePointData M :=
   ⟨normalizeTrunc R (affineLineGrading G), normalizeTrunc R (oppositeAffineGrading G), normalizeTrunc R b, R, boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _,
     boundedBy_rounded_truncation _ _, shifted_steps_isCompl G R⟩
 
-theorem coefficientSpace_le_sections (T : ThreePointData M) (e : ℕ) : coefficientSpace T.A T.A' T.P e T.R ≤ T.exists_geometric_base_change.product_le_sections e := by
+theorem coefficientSpace_le_sections (T : ThreePointData M) (e : ℕ) : coefficientSpace T.A T.A' T.P e T.R ≤ T.exists_geometric_base_change.sectionSubmodule e := by
   refine le_iInf (α := M.Sub (Fin e)) fun v => ?_
   intro f hf
   obtain ⟨h₁, h₂⟩ := mem_coefficientSpace_iff.1 hf
@@ -99,7 +99,7 @@ theorem coefficientSpace_le_sections (T : ThreePointData M) (e : ℕ) : coeffici
       exact h
     · show act2 M.W (symPowMatrix (ThreePointData.threeBranchMatrices K 2) e) _ = f
       rw [arithmeticAction_comp_apply, mul_eq_one_comm.1 (ThreePointData.binomialMatrix_mul_symPow_sub_one e), arithmeticAction_one_apply]
-def right_base_of_compatible_forms (K : Type) [Field K] (R m : ℕ) (H : ℤ) : K[X] :=
+def windowPolynomial (K : Type) [Field K] (R m : ℕ) (H : ℤ) : K[X] :=
   if H ∈ Set.Icc (-R : ℤ) R then (X - C 1) ^ m * X ^ (R - H).toNat else 0
 
 variable {R m : ℕ} {H : ℤ}
@@ -108,15 +108,15 @@ private theorem step_le_real_step_sub_nat (z : M.F) (n : ℕ) :
     z.step (R - n : ℤ) ≤ (normalizeTrunc R z).step ((R : ℝ) - n) := by
   exact_mod_cast step_le_normalizeTrunc z (R := R) (m := R - n) (by omega)
 
-theorem windowPolynomial_of_mem (h : H ∈ Set.Icc (-R : ℤ) R) : right_base_of_compatible_forms K R m H = (X - C 1) ^ m * X ^ (R - H).toNat :=
+theorem windowPolynomial_of_mem (h : H ∈ Set.Icc (-R : ℤ) R) : windowPolynomial K R m H = (X - C 1) ^ m * X ^ (R - H).toNat :=
   if_pos h
-theorem window_coeff_zero_of_low_grade {i : ℕ} (h : H < R - i) : (right_base_of_compatible_forms K R m H).coeff i = 0 := by
-  unfold right_base_of_compatible_forms
+theorem window_coeff_zero_of_low_grade {i : ℕ} (h : H < R - i) : (windowPolynomial K R m H).coeff i = 0 := by
+  unfold windowPolynomial
   split_ifs
   · rw [coeff_mul_X_pow', if_neg (by omega)]
   · exact coeff_zero i
-theorem window_coeff_zero_of_high_grade {i : ℕ} (h : (R + m : ℤ) - i < H) : (right_base_of_compatible_forms K R m H).coeff i = 0 := by
-  unfold right_base_of_compatible_forms
+theorem window_coeff_zero_of_high_grade {i : ℕ} (h : (R + m : ℤ) - i < H) : (windowPolynomial K R m H).coeff i = 0 := by
+  unfold windowPolynomial
   split_ifs with hH
   · refine coeff_eq_zero_of_natDegree_lt (natDegree_mul_le.trans_lt ?_)
     have := natDegree_pow_le_of_le m (natDegree_X_sub_C_le (1 : K))
@@ -124,18 +124,18 @@ theorem window_coeff_zero_of_high_grade {i : ℕ} (h : (R + m : ℤ) - i < H) : 
     rw [natDegree_X_pow]
     omega
   · exact coeff_zero i
-theorem windowPolynomial_degree_lt : (right_base_of_compatible_forms K R m H).degree < (2 * R + m + 1 : ℕ) := by
+theorem windowPolynomial_degree_lt : (windowPolynomial K R m H).degree < (2 * R + m + 1 : ℕ) := by
   refine degree_lt_iff_coeff_zero _ _ |>.2 fun i hi => ?_
   by_cases hH : H ∈ Set.Icc (-R : ℤ) R
   · exact window_coeff_zero_of_high_grade (by have := hH.1; omega)
-  · rw [right_base_of_compatible_forms, if_neg hH, coeff_zero]
+  · rw [windowPolynomial, if_neg hH, coeff_zero]
 
-private theorem windowPolynomial_natDegree_lt : (right_base_of_compatible_forms K R m H).natDegree < 2 * R + m + 1 := by
-  by_cases h : right_base_of_compatible_forms K R m H = 0
+private theorem windowPolynomial_natDegree_lt : (windowPolynomial K R m H).natDegree < 2 * R + m + 1 := by
+  by_cases h : windowPolynomial K R m H = 0
   · simp [h]
   · exact (natDegree_lt_iff_degree_lt h).2 windowPolynomial_degree_lt
 
-theorem windowPolynomial_taylor_coeff (h : H ∈ Set.Icc (-R : ℤ) R) (j : ℕ) : (taylor 1 (right_base_of_compatible_forms K R m H)).coeff j =
+theorem windowPolynomial_taylor_coeff (h : H ∈ Set.Icc (-R : ℤ) R) (j : ℕ) : (taylor 1 (windowPolynomial K R m H)).coeff j =
     if m ≤ j then binomialSequence K (-1) R (j - m) H else 0 := by
   have hn : (((R - H).toNat : ℕ) : ℤ) = -1 * H + R := by have := h.2; omega
   rw [windowPolynomial_of_mem h, taylor_mul, taylor_pow, taylor_pow, map_sub, taylor_X, taylor_C,
@@ -145,19 +145,19 @@ theorem windowPolynomial_taylor_coeff (h : H ∈ Set.Icc (-R : ℤ) R) (j : ℕ)
     rw [← hn, Ring.choose_natCast, Int.cast_natCast]
   · rfl
 theorem windowPolynomial_eval (h : H ∈ Set.Icc (-R : ℤ) R) {t : K} (ht : t ≠ 0) :
-    (right_base_of_compatible_forms K R m H).eval t = (t - 1) ^ m * t ^ R * t⁻¹ ^ H := by
+    (windowPolynomial K R m H).eval t = (t - 1) ^ m * t ^ R * t⁻¹ ^ H := by
   rw [windowPolynomial_of_mem h, eval_mul, eval_pow, eval_sub, eval_X, eval_C, eval_pow, eval_X, mul_assoc]
   congr 1
   rw [← zpow_natCast, Int.toNat_of_nonneg (sub_nonneg.2 h.2), zpow_sub₀ ht, zpow_natCast, inv_zpow,
     div_eq_mul_inv]
 variable (R m) in
-def filteredWindow (v : M.W) (i : Fin (2 * R + m + 1)) : M.W := (G.subst_computed_inputs fun H => (right_base_of_compatible_forms K R m H).coeff i).1 v
+def filteredWindow (v : M.W) (i : Fin (2 * R + m + 1)) : M.W := (G.subst_computed_inputs fun H => (windowPolynomial K R m H).coeff i).1 v
 
 theorem filteredWindow_linear_coeff_sum (v : M.W) (T : K[X] →ₗ[K] K[X]) (r : ℕ) :
     ∑ i : Fin (2 * R + m + 1), (T (X ^ (i : ℕ))).coeff r • filteredWindow G R m v i =
-      (G.subst_computed_inputs fun H => (T (right_base_of_compatible_forms K R m H)).coeff r).1 v := by
-  have e : (fun H => (T (right_base_of_compatible_forms K R m H)).coeff r) = fun H =>
-      ∑ i : Fin (2 * R + m + 1), (T (X ^ (i : ℕ))).coeff r * (right_base_of_compatible_forms K R m H).coeff i := by
+      (G.subst_computed_inputs fun H => (T (windowPolynomial K R m H)).coeff r).1 v := by
+  have e : (fun H => (T (windowPolynomial K R m H)).coeff r) = fun H =>
+      ∑ i : Fin (2 * R + m + 1), (T (X ^ (i : ℕ))).coeff r * (windowPolynomial K R m H).coeff i := by
     funext H
     conv_lhs => rw [as_sum_range' _ _ windowPolynomial_natDegree_lt]
     rw [map_sum, finset_sum_coeff, ← Fin.sum_univ_eq_sum_range]

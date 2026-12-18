@@ -27,7 +27,7 @@ lemma exists_homogenization14 (P : MvPolynomial (Fin g) ℂ) : ∃ Q : MvPolynom
 lemma exists_nonvanishing_theta_point {N M D : ℕ} {α : Type} [Fintype α] {Ω : Matrix (Fin g) (Fin g) ℂ} (hPos22 : Transcendence.K.CellAssignment Ω) (hN : Even N) (M0 : M ≠ 0)
     (hM : N * (Fintype.card α * D).factorial ∣ M) (H : α → MvPolynomial (Transcendence.K.LayeredIndex (Fin g) N) ℂ)
     (h : ∀ a, (∃ n ≤ D, (H a).IsHomogeneous n) ∧ ∃ p, eval (trivialAbelianVariety N Ω p) (H a) ≠ 0) :
-    ∃ l, ∀ a, eval (trivialAbelianVariety N Ω (torsion_of_smooth_case M l)) (H a) ≠ 0 := by
+    ∃ l, ∀ a, eval (trivialAbelianVariety N Ω (scaledShiftPoint M l)) (H a) ≠ 0 := by
   classical
   obtain ⟨l, hl⟩ := simultaneous_torsion_nonvanishing g N M _ 1 Ω (Finset.univ.image fun a => rename (Prod.mk 0) (H a)) hPos22 hN M0 hM
     ((Finset.sum_le_card_nsmul _ _ D (Finset.forall_mem_image.2 fun a _ => let ⟨_, x, y⟩ := (h a).1
@@ -76,15 +76,15 @@ lemma exists_scalar_minor_proportional {ι : Type} [Fintype ι] (f : Option (Fin
   ext j i
   exact sub_eq_zero.1 (a j (I i))
 
-lemma theta_minor_eq_det (N : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (a) : tangent2 N Ω a = assemble_differential_row_bounds fun o b => PeriodLatticeRealization.eventual_base_mem N Ω a b o := by
+lemma theta_minor_eq_det (N : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (a) : tangent2 N Ω a = assemble_differential_row_bounds fun o b => PeriodLatticeRealization.jetMatrix N Ω a b o := by
   ext I
   rw [tangent2, assemble_differential_row_bounds, ← Matrix.det_transpose]
-  generalize PeriodLatticeRealization.eventual_base_mem N Ω a = A
+  generalize PeriodLatticeRealization.jetMatrix N Ω a = A
   rfl
 lemma minorDet_map {k ι : Type} [Field k] (i : k →+* ℂ) (W : Option (Fin g) → ι → k) : (assemble_differential_row_bounds fun o b => i (W o b)) = i ∘ assemble_differential_row_bounds W :=
   _root_.funext fun I => (i.map_det (Matrix.of fun j l => W j (I l))).symm
 
-theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boundedFieldExtensionStatement) (hInput30 : GenericPointHeightStatement) (g : ℕ) : Siegel2.FrobeniusData fun M => ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ComplexSubfield) [NumberField k]
+theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boundedFieldExtensionStatement) (hInput30 : GenericPointHeightStatement) (g : ℕ) : Siegel2.EventuallyOnPositiveMultiples fun M => ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ComplexSubfield) [NumberField k]
     (z : AlgebraicThetaPoint g M k), Height.logHeight z.y / Module.finrank ℚ k ≤ C * (logRootDiscriminant2 k + Module.finrank ℚ k) := by
   classical
   obtain ⟨N', c', -, -, hN⟩ := exists_computable_height_comparison
@@ -145,13 +145,13 @@ theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boun
       · exact ⟨⟨0, Nat.zero_le _, isHomogeneous_one _ _⟩, 0, by simp⟩
       · exact ⟨⟨_, by omega, (hom b).pderiv⟩, (hQ b c).2⟩)
   obtain ⟨x', ⟨κ', hK6, e'⟩, hx'⟩ := theta_height_at_division_points g N M k z M0.ne' hNDvdM l
-  have hEvalNe : eval (trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l) ∘ f) R ≠ 0 := by rw [← eval_rename]; exact hl none
+  have hEvalNe : eval (trivialAbelianVariety N z.Ω (scaledShiftPoint M l) ∘ f) R ≠ 0 := by rw [← eval_rename]; exact hl none
   have x0 : x' (f none) ≠ 0 := fun c => hEvalNe (hRProp _ (by simp [e', c]))
-  obtain ⟨x, κ, x1, hK6, e, hx⟩ : ∃ (x : _ → k) (κ : ℂ), x (f none) = 1 ∧ κ ≠ 0 ∧ trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l) = κ • (z.i ∘ x) ∧
+  obtain ⟨x, κ, x1, hK6, e, hx⟩ : ∃ (x : _ → k) (κ : ℂ), x (f none) = 1 ∧ κ ≠ 0 ∧ trivialAbelianVariety N z.Ω (scaledShiftPoint M l) = κ • (z.i ∘ x) ∧
       Height.logHeight x ≤ Height.logHeight z.y := ⟨(x' (f none))⁻¹ • x', κ' * z.i (x' (f none)), by simp [x0],
     mul_ne_zero hK6 ((map_ne_zero _).2 x0), by rw [e']; ext b; simp [x0, mul_assoc],
     by rwa [Height.logHeight_smul_eq_logHeight _ (inv_ne_zero x0)]⟩
-  have pd : ∀ b b', eval (trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l)) (pderiv b' (Q b)) =
+  have pd : ∀ b b', eval (trivialAbelianVariety N z.Ω (scaledShiftPoint M l)) (pderiv b' (Q b)) =
       κ ^ (d - 1) * z.i t * z.i (exists_polynomial_simple_root (fun m => pderiv b' (mono f d b m)) (fun m => ρ b m / t) x) := fun b b' => by
     rw [e, toFiltration_smul2 (hom b).pderiv, mul_assoc, ← hEvalSum, hQMap]
     simp only [map_sum, pderiv_C_mul, pderiv_map]
@@ -160,28 +160,28 @@ theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boun
     simp only [Option.elim, if_neg hb, pd, c, map_zero, mul_zero] at this
     exact this rfl
   refine ⟨x, ⟨x1, fun b hb => ⟨?_, s0 b hb⟩, hh.symm ▸ hx, fun W hWMem hWBound hWSpec => ?_⟩, fun c => hEvalNe ?_⟩
-  · have := (hQ b hb).1 (torsion_of_smooth_case M l)
+  · have := (hQ b hb).1 (scaledShiftPoint M l)
     rw [e, toFiltration_smul2 (hom b), hQMap, hEvalSum] at this
     simpa [hK6, t0] using this
   · have ker : ∀ o, ∀ b ∉ Set.range f, ∑ b', z.i (exists_polynomial_simple_root (fun m => pderiv b' (mono f d b m)) (fun m => ρ b m / t) x) *
-        PeriodLatticeRealization.eventual_base_mem N z.Ω (torsion_of_smooth_case M l) b' o = 0 := fun o b hb => by
-      have := relation_gradient_kernel g N d z.Ω _ z.siegelProof (hom b) (hQ b hb).1 (torsion_of_smooth_case M l) o
+        PeriodLatticeRealization.jetMatrix N z.Ω (scaledShiftPoint M l) b' o = 0 := fun o b hb => by
+      have := relation_gradient_kernel g N d z.Ω _ z.siegelProof (hom b) (hQ b hb).1 (scaledShiftPoint M l) o
       simp only [pd, mul_assoc, ← Finset.mul_sum] at this
       exact (mul_eq_zero.1 ((mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hK6))).resolve_left it
     obtain ⟨u, hu⟩ := exists_scalar_minor_proportional f (fun b b' => z.i (exists_polynomial_simple_root (fun m => pderiv b' (mono f d b m)) (fun m => ρ b m / t) x))
       (fun b hb => (map_ne_zero z.i).2 (s0 b hb)) (fun b b' h1 h2 => by
-      simp [exists_polynomial_simple_root, pderiv_mono_eq_zero f d b b' h1 h2]) (fun o b => z.i (W o b)) (fun o b => PeriodLatticeRealization.eventual_base_mem N z.Ω (torsion_of_smooth_case M l) b o)
+      simp [exists_polynomial_simple_root, pderiv_mono_eq_zero f d b b' h1 h2]) (fun o b => z.i (W o b)) (fun o b => PeriodLatticeRealization.jetMatrix N z.Ω (scaledShiftPoint M l) b o)
       (by simp only [hWMem, x1, map_one]) (fun l o => by simp only [hWBound]; split_ifs <;> simp) (by
       rintro (_ | l') b hb
       · have := ker none b hb
-        simp only [show ∀ b', PeriodLatticeRealization.eventual_base_mem N z.Ω (torsion_of_smooth_case M l) b' none = κ * z.i (x b') from congrFun e, mul_left_comm _ κ,
+        simp only [show ∀ b', PeriodLatticeRealization.jetMatrix N z.Ω (scaledShiftPoint M l) b' none = κ * z.i (x b') from congrFun e, mul_left_comm _ κ,
           ← Finset.mul_sum] at this
         simp only [hWMem]
         exact (mul_eq_zero.1 this).resolve_left hK6
       · simpa only [map_sum, map_mul, map_zero] using congrArg z.i (hWSpec l' b hb)) ker
-    have tg : tangent2 N z.Ω (torsion_of_smooth_case M l) = u • (z.i ∘ assemble_differential_row_bounds W) := by
+    have tg : tangent2 N z.Ω (scaledShiftPoint M l) = u • (z.i ∘ assemble_differential_row_bounds W) := by
       rw [theta_minor_eq_det, hu, minorDet_map]
-    have ne := hI z.Ω z.siegelProof (torsion_of_smooth_case M l)
+    have ne := hI z.Ω z.siegelProof (scaledShiftPoint M l)
     have := hH M M0.ne' hNDvdM k z l (assemble_differential_row_bounds W) ⟨u, fun c => ne (by rw [tg, c, zero_smul]), tg⟩
     refine ⟨fun c => ne (by rw [tg, c]; ext; simp), ?_⟩
     rw [sub_mul, mul_assoc, hh]; linarith
@@ -190,18 +190,18 @@ theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boun
       c, map_zero, mul_zero]
 
 open Siegel2 Siegel2.Relations2 ArithmeticCore.AbelianHeights2 Complex in
-theorem of_global_sections_and_extension_bound (h0 : GlobalSections2) (hg : Siegel2.uniformHeightOrSubspace.boundedFieldExtensionStatement) (hInput30 : GenericPointHeightStatement) : ThetaHeightBound4 := fun g => FrobeniusData.mono (height_bound_linear_in_degree hg hInput30 g) fun M hM ⟨C, C0, h⟩ => by
+theorem of_global_sections_and_extension_bound (h0 : GlobalSections2) (hg : Siegel2.uniformHeightOrSubspace.boundedFieldExtensionStatement) (hInput30 : GenericPointHeightStatement) : ThetaHeightBound4 := fun g => EventuallyOnPositiveMultiples.mono (height_bound_linear_in_degree hg hInput30 g) fun M hM ⟨C, C0, h⟩ => by
   haveI : NeZero M := ⟨hM.ne'⟩
   have hM' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'
   refine ⟨Fintype.card (LayeredIndex g M) ^ 2 * C, fun τ hτ k _ Y hζ hY => ?_⟩
   have relativeMass := logRootDiscriminant_nonneg4 k
-  by_cases n0 : bound_of_combined_polynomial_families M τ = 0
+  by_cases n0 : thetaConstantAtLevel M τ = 0
   · have : Y = 0 := _root_.funext fun c => Subtype.ext (by simp [hY, n0])
     rw [this, ht]
     simp only [Pi.zero_apply, Height.logHeight₁_zero, Finset.sum_const_zero, zero_div]
     positivity
   obtain ⟨c₀, hc₀⟩ := Function.ne_iff.1 n0
-  have hc₀ : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := hc₀
+  have hc₀ : thetaConstantAtLevel M τ c₀ ≠ 0 := hc₀
   let y : LayeredIndex g M → k := fun c => Y (c, c₀)
   choose n hn using fun i => theta_eq_root_mul_null (M := M) hτ.1 i
   let ζ : k := ⟨_, hζ⟩
@@ -216,9 +216,9 @@ theorem of_global_sections_and_extension_bound (h0 : GlobalSections2) (hg : Sieg
       show ex (1 / (8 * M ^ 2)) ^ 4 = _
       rw [ex, Transcendence.K.ex, ← exp_nat_mul]
       congr 1
-      push_cast; field_simp; ring⟩, bound_of_combined_polynomial_families M τ c₀, hc₀, _root_.funext fun c => by
+      push_cast; field_simp; ring⟩, thetaConstantAtLevel M τ c₀, hc₀, _root_.funext fun c => by
       obtain ⟨i, rfl⟩ := selectCoordinateBlock.surjective c
-      have h1 : algebraMap k ℂ (y i) = bound_of_combined_polynomial_families M τ i / bound_of_combined_polynomial_families M τ c₀ := hY (i, c₀)
+      have h1 : algebraMap k ℂ (y i) = thetaConstantAtLevel M τ i / thetaConstantAtLevel M τ c₀ := hY (i, c₀)
       have h2 : algebraMap k ℂ ζ = ex (1 / (8 * M ^ 2)) := rfl
       have h3 := ex_ne_zero (1 / (8 * M ^ 2))
       simp only [Pi.smul_apply, Function.comp_apply, Equiv.symm_apply_apply, map_div₀, map_pow, h1, h2,
@@ -234,7 +234,7 @@ theorem of_global_sections_and_extension_bound (h0 : GlobalSections2) (hg : Sieg
       (by rw [← map_pow, hζ1, map_one])
     rw [map_div₀, map_pow, hValZetaOne, one_pow, div_one]
     rfl
-  have e : projectiveHeight (bound_of_combined_polynomial_families M τ) = Height.logHeight y / Module.finrank ℚ k := ((h0.1 _ _).1 _ ⟨k, inferInstance, y, _, hc₀,
+  have e : projectiveHeight (thetaConstantAtLevel M τ) = Height.logHeight y / Module.finrank ℚ k := ((h0.1 _ _).1 _ ⟨k, inferInstance, y, _, hc₀,
     fun c => by simpa [hc₀] using (hY (c₀, c₀)).symm.trans (congrArg Subtype.val (congrFun c c₀)),
     fun i => by rw [show (y i : ℂ) = _ from hY (i, c₀), mul_div_cancel₀ _ hc₀],
     (div_mul_cancel₀ _ (Nat.cast_pos.2 Module.finrank_pos).ne').symm⟩).1

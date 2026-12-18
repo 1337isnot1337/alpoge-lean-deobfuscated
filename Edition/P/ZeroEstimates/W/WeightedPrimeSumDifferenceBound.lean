@@ -263,8 +263,8 @@ theorem weighted_prime_sum_diff_bound (L : Type) [Field L] [NumberField L] [IsGa
     (fun α => le_of_eq_of_le (hHLocal α).symm (mul_le_mul_of_nonneg_right (hBounded α).2.1 ha0.le))
   have hRAMulEqBetaExp : ∀ α, r α * a = P.g.β * Real.exp ((hTauFixTwo α : ℝ) * P.g.η) := hHLocal
   simp only [← hRAMulEqBetaExp, Fintype.card_fin] at hI
-  let primeSum : Nat.Primes → ℝ := fun Q => ∑ α, ((P.g.intervalRect (iA α) (hTauFixTwo α)).auxiliary_structure_of_components (r α * a) (s α Q) (Q : ℕ) +
-    ((params α).towerRect (iA α)).auxiliary_structure_of_components (P.g.β * Real.exp (iA α * P.g.η)) (s α Q) (Q : ℕ) -
+  let primeSum : Nat.Primes → ℝ := fun Q => ∑ α, ((P.g.intervalRect (iA α) (hTauFixTwo α)).cappedRectangleSumAboveCutoff (r α * a) (s α Q) (Q : ℕ) +
+    ((params α).towerRect (iA α)).cappedRectangleSumAboveCutoff (P.g.β * Real.exp (iA α * P.g.η)) (s α Q) (Q : ℕ) -
     s α Q * Real.log (Q : ℕ))
   let HH : Nat.Primes → ℝ := fun Q => ∑ α, (3 * P.g.β / T + 10 ^ 4 * w.supportedSet ^ 2 * ((m : ℝ) ^ 2)⁻¹ *
     (2 * m * a / ((Q : ℕ) : ℝ)) * Real.sqrt ((Fintype.card w.D : ℝ) * (m * ℓ ^ 2)) + 3 * P.g.η * s α Q +

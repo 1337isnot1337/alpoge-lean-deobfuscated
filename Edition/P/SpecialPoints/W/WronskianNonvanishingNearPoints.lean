@@ -83,15 +83,15 @@ theorem iterated_deriv_two_smul_eventually_eq (hf : AnalyticAt ℂ f p) (l : Lis
     rw [fderiv_const_mul d, map_smul, List.length_cons, pow_succ', mul_assoc]; rfl
 theorem exists_wronskian_change_of_frame_exponent (s i : ℕ) : ∃ m ≤ (i + 1) ^ (s + 1), ∀ (A : smallCols s → Fin s → smallCols s) (h : smallCols s → ℂ) (f : MultiIndex2 s i → smallCols s → ℂ) p, AnalyticAt ℂ A p →
     AnalyticAt ℂ h p → (∀ μ, AnalyticAt ℂ (f μ) p) →
-      local_constancy_of_analytic_ring A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * local_constancy_of_analytic_ring (standard_statement s) f p := by
+      generalizedWronskian A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * generalizedWronskian (standard_statement s) f p := by
   obtain ⟨m, hm⟩ := wronskian_frame_change s i
   rcases s.eq_zero_or_pos with rfl | s0
   · exact ⟨0, Nat.zero_le _, fun A h f p a b c => by rw [hm A h f p a b c, det_isEmpty, one_pow, one_pow]⟩
   refine ⟨m, ?_, hm⟩
-  obtain ⟨f, a, n⟩ : ∃ f : MultiIndex2 s i → smallCols s → ℂ, (∀ μ, AnalyticAt ℂ (f μ) 0) ∧ local_constancy_of_analytic_ring (standard_statement s) f 0 ≠ 0 :=
+  obtain ⟨f, a, n⟩ : ∃ f : MultiIndex2 s i → smallCols s → ℂ, (∀ μ, AnalyticAt ℂ (f μ) 0) ∧ generalizedWronskian (standard_statement s) f 0 ≠ 0 :=
     ⟨_, fun μ => AnalyticAt.aeval_mvPolynomial (analyticAt_pi_iff.1 analyticAt_id) _, monomialWronskian_ne_zero (x := id) analyticAt_id rfl fderiv_id⟩
   have e := hm (fun _ a => (2 : ℂ) • Pi.single a 1) (fun _ => 1) f 0 analyticAt_const analyticAt_const a
-  have e1 : local_constancy_of_analytic_ring (fun _ a => (2 : ℂ) • Pi.single a 1) f 0 = (∏ ν : MultiIndex2 s i, 2 ^ (generated_app ν).length) * local_constancy_of_analytic_ring (standard_statement s) f 0 :=
+  have e1 : generalizedWronskian (fun _ a => (2 : ℂ) • Pi.single a 1) f 0 = (∏ ν : MultiIndex2 s i, 2 ^ (generated_app ν).length) * generalizedWronskian (standard_statement s) f 0 :=
     .trans (congrArg det (Matrix.ext fun ν μ => (iterated_deriv_two_smul_eventually_eq (a μ) _).self_of_nhds)) (det_mul_column _ _)
   have e2 : (of fun a : Fin s => ((2 : ℂ) • Pi.single a 1 : smallCols s)) = (2 : ℂ) • (1 : Matrix (Fin s) (Fin s) ℂ) := by
     ext a b; simp [one_apply, Pi.single_apply, eq_comm]
@@ -170,7 +170,7 @@ theorem frequently_jet_linear_independent (ρ : ℕ) : ∀ (J : Type) [Finite J]
 theorem exists_nonvanishing_wronskian_with_polys (s N ρ : ℕ) (e : Fin ρ → smallCols s → ℂ) (z : smallCols s → smallCols N) (p : smallCols s) (he : ∀ a, AnalyticAt ℂ (e a) p) (hz : AnalyticAt ℂ z p)
     (inj : Function.Injective (fderiv ℂ z p)) (ind : ∀ c : Fin ρ → ℂ, (∀ᶠ w in 𝓝 p, ∑ a, c a * e a w = 0) → c = 0) :
     ∃ᶠ q in 𝓝 p, ∃ (ρ' : ℕ) (σ : MultiIndex2 s ρ ≃ Fin ρ ⊕ Fin ρ') (P : Fin ρ' → MvPolynomial (Fin N) ℂ),
-      local_constancy_of_analytic_ring (standard_statement s) (fun μ => Sum.elim e (fun b w => eval (z w) (P b)) (σ μ)) q ≠ 0 := by
+      generalizedWronskian (standard_statement s) (fun μ => Sum.elim e (fun b w => eval (z w) (P b)) (σ μ)) q ≠ 0 := by
   refine ((frequently_jet_linear_independent ρ Unit (fun a _ => e a) p (fun a _ => he a) fun c h => ind c (h ())).and_eventually
     ((eventually_forall_entrywise_analytic_at (J := Unit) fun a _ => he a).and (hz.eventually_analyticAt.and (hz.fderiv.continuousAt.eventually
       (ContinuousLinearMap.isOpen_injective.mem_nhds inj))))).mono fun p ⟨y, he, hz, inj⟩ => ?_

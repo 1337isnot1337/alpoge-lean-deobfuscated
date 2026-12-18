@@ -27,14 +27,14 @@ theorem integrable_norm_sq_distribution (x : Filtration2 L) : Integrable (fun a 
 theorem dist_sq_truncate_eq_integral (A : ℝ≥0) (x : Filtration2 L) : dist x (x.truncate2 A) ^ 2 = ∫ a, reductionDefect A a ∂x.extendedGroupLaw := by
   simpa [reductionDefect, Real.norm_eq_abs] using Filtration2.dist_truncate_sq A x
 
-theorem distribution_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : (comp φ h x).extendedGroupLaw = x.extendedGroupLaw.map φ := by
+theorem distribution_comp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : (comp φ h x).extendedGroupLaw = x.extendedGroupLaw.map φ := by
   have hφ : Measurable φ := h.mono.measurable
   simp only [Filtration2.extendedGroupLaw]
   rw [jointMeasure_comp φ φ h h x x, Measure.map_map measurable_fst (by fun_prop),
     Measure.map_map hφ measurable_fst]
   rfl
 
-theorem dist_comp_truncate_le {φ : ℝ → ℝ} (h : FrobeniusData φ) {K : ℝ≥0} (hK : ∀ a, |φ a| ≤ K * (1 + |a|))
+theorem dist_comp_truncate_le {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) {K : ℝ≥0} (hK : ∀ a, |φ a| ≤ K * (1 + |a|))
     (A : ℝ≥0) (x : Filtration2 L) :
     dist (comp φ h x) ((comp φ h x).truncate2 (K * (1 + A))) ≤ K * dist x (x.truncate2 A) := by
   refine (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
@@ -120,8 +120,8 @@ theorem pair2 (hx : uniformlyApproximableAlong 𝒰 x) (hy : uniformlyApproximab
   · linarith [dist_truncate_mono (x i) (le_max_left A B)]
   · linarith [dist_truncate_mono (y i) (le_max_right A B)]
 
-theorem comp (hx : uniformlyApproximableAlong 𝒰 x) {φ : ℝ → ℝ} (h : FrobeniusData φ) : uniformlyApproximableAlong 𝒰 fun i => (x i).comp φ h := by
-  obtain ⟨C, hC⟩ := h.card_weightLevel_sqrt_growth
+theorem comp (hx : uniformlyApproximableAlong 𝒰 x) {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) : uniformlyApproximableAlong 𝒰 fun i => (x i).comp φ h := by
+  obtain ⟨C, hC⟩ := h.linear_growth
   set K : ℝ≥0 := C.toNNReal
   have hK : ∀ a, |φ a| ≤ K * (1 + |a|) := fun a =>
     (hC a).trans (by gcongr; exact Real.le_coe_toNNReal C)

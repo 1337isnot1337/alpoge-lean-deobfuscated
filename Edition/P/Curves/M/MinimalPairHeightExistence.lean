@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the base input that a minimal height exists for hyperbolic curve-with-points
-pairs, and shows the defined height is the greatest lower bound of admissible heights.
+Compares Weil and discriminant heights and shows that the discriminant height is a family height. For a hyperbolic
+pair this height is the infimum of the admissible bounds. The theorem does not assert that the infimum is attained.
 -/
 
 import P.Curves.F.FamilyHeightAndFourPointAssembly

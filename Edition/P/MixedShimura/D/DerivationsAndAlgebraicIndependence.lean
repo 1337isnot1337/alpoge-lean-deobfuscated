@@ -177,15 +177,15 @@ def rangeSubfield2 : Subfield S.G := { S.φ.range with inv_mem' := by rintro _ �
 end UltraHeightData
 
 theorem absolute_value_sum_le_exp_pow_card {k α : Type} [Field k] (v : AbsoluteValue k ℝ) {s : ℝ} (s0 : 0 ≤ s)
-    (h : ∀ p q, v (p + q) ≤ Real.exp s * max (v p) (v q)) (T : Finset α) (f : α → k) {B : ℝ} (importedConstantZero : 0 ≤ B)
+    (h : ∀ p q, v (p + q) ≤ Real.exp s * max (v p) (v q)) (T : Finset α) (f : α → k) {B : ℝ} (hBNonneg : 0 ≤ B)
     (hf : ∀ a, v (f a) ≤ B) : v (∑ a ∈ T, f a) ≤ Real.exp s ^ T.card * B := by
   classical
   induction T using Finset.induction_on with
-  | empty => simpa using importedConstantZero
+  | empty => simpa using hBNonneg
   | insert a T ha ih =>
     rw [Finset.sum_insert ha, Finset.card_insert_of_notMem ha, pow_succ', mul_assoc]
     exact (h _ _).trans (mul_le_mul_of_nonneg_left (max_le ((hf a).trans
-      (le_mul_of_one_le_left importedConstantZero (one_le_pow₀ (Real.one_le_exp s0)))) ih) (Real.exp_nonneg s))
+      (le_mul_of_one_le_left hBNonneg (one_le_pow₀ (Real.one_le_exp s0)))) ih) (Real.exp_nonneg s))
 def assemble_differential_row_bounds {k ι o : Type} [Field k] [Fintype o] [DecidableEq o] (W : o → ι → k) (I : o → ι) : k :=
   (Matrix.of fun j i => W j (I i)).det
 theorem exists_minor_with_log_lower_bound {k ι : Type} [Field k] [Fintype ι] {g : ℕ} (v : AbsoluteValue k ℝ) {s : ℝ} (s0 : 0 ≤ s)

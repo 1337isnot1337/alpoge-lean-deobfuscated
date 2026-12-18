@@ -40,12 +40,12 @@ theorem map_chart_factor {R R' : Type} [CommRing R] [CommRing R'] (φ : R →+* 
     (u : η → Rˣ) (f : ψ × Φ) :
     𝒞.homogeneousFactor b D (fun g => φ (v g)) (fun j => Units.map (φ : R →* R') (u j)) f =
         φ (𝒞.homogeneousFactor b D v u f) := by
-  simp only [LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components, map_unit_monomial, map_mul, map_pow]
+  simp only [LaurentFrameData.homogeneousFactor, LaurentFrameData.evalBeta, map_unit_monomial, map_mul, map_pow]
 
 theorem chart_factor_mul {R : Type} [CommRing R] (b D : ℕ) (v w : Φ → R) (u : η → Rˣ)
     (f : ψ × Φ) :
     𝒞.homogeneousFactor b D (v * w) u f = 𝒞.homogeneousFactor b D v u f * 𝒞.homogeneousFactor b D w 1 f := by
-  simp only [LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components, unit_monomial_mul, Pi.mul_apply]
+  simp only [LaurentFrameData.homogeneousFactor, LaurentFrameData.evalBeta, unit_monomial_mul, Pi.mul_apply]
   ring
 
 theorem chart_factor_add_degree {R : Type} [CommRing R] (b D D' : ℕ) (v : Φ → R) (u : η → Rˣ)
@@ -97,7 +97,7 @@ theorem chart_coordinates_degree_zero {p : ℕ} [Fact p.Prime] {S : Type} [CommR
 theorem chart_factor_degree_zero {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Ψ : WittAuxiliary.Filtration2 S} {m : ℕ}
     {w : Φ → WittVector p S} (hw : ∀ g, WittAuxiliary.HasWittDegreeBound Ψ 0 m (w g)) (b D : ℕ) (f : ψ × Φ) :
     WittAuxiliary.HasWittDegreeBound Ψ 0 m (𝒞.homogeneousFactor b D w 1 f) := by
-  simp only [LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components,
+  simp only [LaurentFrameData.homogeneousFactor, LaurentFrameData.evalBeta,
       evalLaurentTerm, Pi.one_apply, one_zpow, Finset.prod_const_one,
     Units.val_one, mul_one]
   exact (((hw _).pow b).mul ((hw _).pow D)).of_eq2 (by ring)

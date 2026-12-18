@@ -58,7 +58,7 @@ theorem derivation_eq_zero_of_unramified4 (hf : f.FormallyUnramified) {F M : Typ
 
 variable {ι σ : Type} {X : ι → ℝ} (hX : ∀ i, 2 ≤ X i)
 
-theorem mem_growth_subring_of_etale (hf : f.Etale) (x : ι → R →+* ℂ) (h : ∀ s, (fun i => x i (f s)) ∈ hFLe3 hX) (r : R) : (fun i => x i r) ∈ hFLe3 hX := by
+theorem mem_growth_subring_of_etale (hf : f.Etale) (x : ι → R →+* ℂ) (h : ∀ s, (fun i => x i (f s)) ∈ polyGrowthSubring hX) (r : R) : (fun i => x i r) ∈ polyGrowthSubring hX := by
   by_contra z
   choose n hn using fun c => not_forall.1 (not_exists.1 z c)
   obtain ⟨P, j, h1, h2⟩ := exists_poly_eval_ne_zero hf ((Germ.coeRingHom (hyperfilter ℕ : Filter ℕ)).comp (RingHom.pi fun c => x (n c))) r
@@ -69,7 +69,7 @@ theorem mem_growth_subring_of_etale (hf : f.Etale) (x : ι → R →+* ℂ) (h :
   exact hn k (up hX hcLeK (hc _ _ (fun e => hkA (by simpa using congrArg (·.coeff j) e)) (by rwa [Polynomial.hom_eval₂] at hkB)))
 
 theorem mem_jet_subring_of_etale [DecidableEq σ] (hf : f.Etale) (ψ : ι → R →+* MvPowerSeries σ ℂ) (k : ℕ)
-    (h : ∀ s, (fun i => ψ i (f s)) ∈ lowDegreeCoeffSubring σ (hFLe3 hX) k) (r : R) : (fun i => ψ i r) ∈ lowDegreeCoeffSubring σ (hFLe3 hX) k := by
+    (h : ∀ s, (fun i => ψ i (f s)) ∈ lowDegreeCoeffSubring σ (polyGrowthSubring hX) k) (r : R) : (fun i => ψ i r) ∈ lowDegreeCoeffSubring σ (polyGrowthSubring hX) k := by
   induction k generalizing r with
   | zero => exact fun _ e => absurd e (Nat.not_lt_zero _)
   | succ k ih =>
@@ -78,7 +78,7 @@ theorem mem_jet_subring_of_etale [DecidableEq σ] (hf : f.Etale) (ψ : ι → R 
     intro ν e
     by_cases z : ν = 0
     · exact z ▸ h0 r
-    let N : Submodule (hFLe3 hX) (ι → ℂ) := ⟨(hFLe3 hX).toAddSubmonoid, fun c _ a => mul_mem c.2 a⟩
+    let N : Submodule (polyGrowthSubring hX) (ι → ℂ) := ⟨(polyGrowthSubring hX).toAddSubmonoid, fun c _ a => mul_mem c.2 a⟩
     refine (Submodule.Quotient.mk_eq_zero N).1 (derivation_eq_zero_of_unramified4 ((RingHom.etale_iff_formallyUnramified_and_smooth f).1 hf).1
       ((RingHom.pi fun i => constantCoeff.comp (ψ i)).codRestrict _ h0)
       (N.mkQ.toAddMonoidHom.comp ((co ν).comp (RingHom.pi ψ).toAddMonoidHom)) (fun a b => ?_)
@@ -87,8 +87,8 @@ theorem mem_jet_subring_of_etale [DecidableEq σ] (hf : f.Etale) (ψ : ι → R 
     rw [mul_comm (co ν _), ← show RingHom.pi ψ (a * b) = (fun i => ψ i a) * fun i => ψ i b from map_mul _ a b] at this
     exact (Submodule.Quotient.eq N).2 this
 
-theorem inv_mem_jet_subring_of_mul_eq_one [DecidableEq σ] {k : ℕ} {a b : ι → MvPowerSeries σ ℂ} (h : a ∈ lowDegreeCoeffSubring σ (hFLe3 hX) k) (e : a * b = 1) :
-    b ∈ lowDegreeCoeffSubring σ (hFLe3 hX) k := by
+theorem inv_mem_jet_subring_of_mul_eq_one [DecidableEq σ] {k : ℕ} {a b : ι → MvPowerSeries σ ℂ} (h : a ∈ lowDegreeCoeffSubring σ (polyGrowthSubring hX) k) (e : a * b = 1) :
+    b ∈ lowDegreeCoeffSubring σ (polyGrowthSubring hX) k := by
   induction k with
   | zero => exact fun _ e => absurd e (Nat.not_lt_zero _)
   | succ k ih =>

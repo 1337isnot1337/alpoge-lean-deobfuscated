@@ -28,18 +28,18 @@ theorem exists_hecke_series_decomposition (c : HeckeCharacter K) :
       (β : Fin n → ℝ) (B : ℝ),
       (∀ i, Λ i ≠ 0 ∧ M i ≠ 0 ∧ M i ≤ Λ i ∧ (∀ x ∈ Λ i, ∀ m ∈ M i, w i (x + m) = w i x) ∧
         (∀ x, ‖w i x‖ ≤ B) ∧
-        (∀ (ε : (𝓞 K)ˣ) (x : K), w i ((ε : K) * x) * realPlaceSignProduct c.supportSet2 ((ε : 𝓞 K) : K) = w i x) ∧
+        (∀ (ε : (𝓞 K)ˣ) (x : K), w i ((ε : K) * x) * realPlaceSignProduct c.realSignPlaces ((ε : 𝓞 K) : K) = w i x) ∧
         0 < β i) ∧
       (∀ s : ℂ, 1 < s.re → c.lSeries s =
-        ∑ i, a i * (β i : ℂ) ^ s * weightedConeSeries (Λ i : Set K) (fun x ↦ w i x * realPlaceSignProduct c.supportSet2 x) s) ∧
-      (c.supportSet2 = ∅ → ¬ c.isPrincipal2 → ∑ i, a i * w i 0 = 0) ∧
-      (c.supportSet2 = ∅ → ¬ c.isPrincipal2 → ∑ i, a i * (β i : ℂ) *
+        ∑ i, a i * (β i : ℂ) ^ s * weightedConeSeries (Λ i : Set K) (fun x ↦ w i x * realPlaceSignProduct c.realSignPlaces x) s) ∧
+      (c.realSignPlaces = ∅ → ¬ c.IsPrincipalCharacter → ∑ i, a i * w i 0 = 0) ∧
+      (c.realSignPlaces = ∅ → ¬ c.IsPrincipalCharacter → ∑ i, a i * (β i : ℂ) *
         normalizedFourierTransform (Λ i : Submodule (𝓞 K) K).toAddSubgroup (M i : Submodule (𝓞 K) K).toAddSubgroup
           (w i) 0 / ((FractionalIdeal.absNorm (Λ i : FractionalIdeal (𝓞 K)⁰ K) : ℚ) : ℂ) = 0) := by
   classical
   have hrep : ∀ C : ClassGroup (𝓞 K), ∃ J : (Ideal (𝓞 K))⁰,
       ClassGroup.mk0 J = C ∧ IsCoprime (J : Ideal (𝓞 K)) c.modulus :=
-    fun C ↦ exists_coprime_class_representative c.modulus c.mapBot C
+    fun C ↦ exists_coprime_class_representative c.modulus c.modulus_ne_bot C
   choose R hR using hrep
   set e := Fintype.equivFin (ClassGroup (𝓞 K)) with he
   set J : Fin (Fintype.card (ClassGroup (𝓞 K))) → (Ideal (𝓞 K))⁰ := fun i ↦ R (e.symm i) with hJDef2
@@ -61,7 +61,7 @@ theorem exists_hecke_series_decomposition (c : HeckeCharacter K) :
     fun i ↦ (Ideal.absNorm (J i : Ideal (𝓞 K)) : ℝ), ∑ i, ‖c.toFun (J i)‖⁻¹,
     fun i ↦ ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
   · exact FractionalIdeal.coeIdeal_ne_zero.mpr (hJNeBot i)
-  · exact FractionalIdeal.coeIdeal_ne_zero.mpr (mul_ne_zero c.mapBot (hJNeBot i))
+  · exact FractionalIdeal.coeIdeal_ne_zero.mpr (mul_ne_zero c.modulus_ne_bot (hJNeBot i))
   · exact (FractionalIdeal.coeIdeal_le_coeIdeal K).mpr Ideal.mul_le_right
   · exact fun x hx m hm ↦ scaledElementChar_add_modulus c (J i) hx hm
   · intro x

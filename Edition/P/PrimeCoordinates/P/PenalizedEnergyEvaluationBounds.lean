@@ -29,21 +29,21 @@ theorem norm_le_dist_add_norm {X : Type*} [MetricSpace X] [MetricCone X] (x y : 
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {hM : M.mass2 = 1} {L : EvaluationTransfer M hM}
 variable {ι : Type} [Fintype ι] [Nonempty ι] {ν : ι → K} {ϑ π R m ε : ℝ} {z : ι → M.F}
   {ξ ζ : Filtration2 L.S}
-abbrev importedHeightGapProof (L : EvaluationTransfer M hM) (ν : ι → K) (z : ι → M.F) (ξ : Filtration2 L.S) : ℝ :=
+abbrev rmsEvalDist (L : EvaluationTransfer M hM) (ν : ι → K) (z : ι → M.F) (ξ : Filtration2 L.S) : ℝ :=
   rootMeanSquare fun i => dist (z i) (L.evalAt (ν i) ξ)
 omit [Nonempty ι] in
 theorem objective_eq_sq_div_two_add_penalty (z : ι → M.F) (ξ : Filtration2 L.S) :
-    L.penalizedEnergy ν ϑ z ξ = importedHeightGapProof L ν z ξ ^ 2 / 2 + ϑ * (L.totalDegree2 ξ).toReal := by
-  rw [importedHeightGapProof, root_mean_square_sq]; rfl
+    L.penalizedEnergy ν ϑ z ξ = rmsEvalDist L ν z ξ ^ 2 / 2 + ϑ * (L.totalDegree2 ξ).toReal := by
+  rw [rmsEvalDist, root_mean_square_sq]; rfl
 theorem minimizer_residual_and_height_le (h : L.IsStrictMinimizer ν ϑ z ξ) (hTheta13 : 0 ≤ ϑ) (hz : ∀ i, norm2 (z i) ≤ m) :
-    importedHeightGapProof L ν z ξ ≤ m ∧ ϑ * (L.totalDegree2 ξ).toReal ≤ m ^ 2 / 2 := by
+    rmsEvalDist L ν z ξ ≤ m ∧ ϑ * (L.totalDegree2 ξ).toReal ≤ m ^ 2 / 2 := by
   have hm := (normOf_nonneg _).trans (hz (Classical.arbitrary ι))
   have e := (objective_eq_sq_div_two_add_penalty z ξ).symm.trans_le h.energy_le_mean_norm_sq
   have := (Finset.expect_le_expect (s := .univ) fun i _ =>
     pow_le_pow_left₀ (normOf_nonneg _) (hz i) 2).trans_eq (Fintype.expect_const (m ^ 2))
   have := mul_nonneg hTheta13 (L.totalDegree2 ξ).toReal_nonneg
   exact ⟨(pow_le_pow_iff_left₀ (root_mean_square_nonneg _) hm two_ne_zero).1 (by linarith),
-    by nlinarith [sq_nonneg (importedHeightGapProof L ν z ξ)]⟩
+    by nlinarith [sq_nonneg (rmsEvalDist L ν z ξ)]⟩
 theorem minimizer_norm_le (h : L.IsStrictMinimizer ν ϑ z ξ) (hTheta13 : 0 ≤ ϑ) (hz : ∀ i, norm2 (z i) ≤ m) : norm2 ξ ≤ m := by
   have e := h.correlation_eq_norm_sq
   have := (Finset.expect_le_expect (s := .univ) fun i _ => (le_abs_self _).trans
@@ -70,7 +70,7 @@ theorem four_point_height_bound {x : ι → M.F} {χ psi5 : Filtration2 L.S} {β
     (hε₀ : 0 ≤ ε) (hε : 2 * (π * (2 * R * ((L.totalDegree2 χ).toReal + (L.totalDegree2 psi5).toReal))) ≤ ε ^ 2) :
     L.penalizedEnergy ν ϑ (fun i => x i ⊞₂ z i) (χ ⊞₂ psi5) ≤
       L.penalizedEnergy ν ϑ z psi5 + m * (β + ε) + (β + ε) ^ 2 / 2 + ϑ * (L.totalDegree2 χ).toReal := by
-  have hg : importedHeightGapProof L ν (fun i => x i ⊞₂ z i) (χ ⊞₂ psi5) ≤ importedHeightGapProof L ν z psi5 + (β + ε) :=
+  have hg : rmsEvalDist L ν (fun i => x i ⊞₂ z i) (χ ⊞₂ psi5) ≤ rmsEvalDist L ν z psi5 + (β + ε) :=
     (root_mean_square_le_with_error hβ (fun i => dist_nonneg) fun i => by
       linarith [hx i,
         dist_triangle (x i ⊞₂ z i) (L.evalAt (ν i) χ ⊞₂ L.evalAt (ν i) psi5) (L.evalAt (ν i) (χ ⊞₂ psi5)),

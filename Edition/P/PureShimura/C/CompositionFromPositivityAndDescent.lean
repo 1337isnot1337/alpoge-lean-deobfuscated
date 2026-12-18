@@ -18,9 +18,9 @@ noncomputable section
 namespace PureShimura2.CommutantLifting
 open Matrix Finset PureShimura2.L
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator AdmissibleExtension ExponentVector)
-open hPowDiv2 (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition)
-open hPowDiv2.A hDivMulLe hDivMulLe.GaloisTransferData
-open hDivMulLe.SubmoduleModel hiding M
+open SubdataAndModularForms (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition)
+open SubdataAndModularForms.A ModularFunctionBounds ModularFunctionBounds.GaloisTransferData
+open ModularFunctionBounds.SubmoduleModel hiding M
 set_option maxHeartbeats 1000000 in
 theorem compositeTransport_of_positivity (pos : GlobalPositivityFromOnePoint) (ld : subdatumConstructionExplicit) : CompositeTransportStatement := fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ d σ₀ cut σ₁ hSigma hc U n => .up (.ofA (j := 23) (main_of_positivity_and_subdatum pos (subdatumConstructionExplicit.to_combined_input ld) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ d σ₀ cut σ₁ hSigma hc U n)
   fun R b ⟨⟨⟨⟨s1, _⟩, _⟩, hFrame, hScale, _, hFrameAux, _⟩, _, p1, _, p2, ⟨u1, _, l, Ψ, hLeMul, hTripleDiffZero⟩, hCount⟩ => effective_bound_of_assumptions PureShimuraBounds2.B.HeightLinearAlgebra.Q.ratio_scalar_descends pos (subdatumConstructionExplicit.to_combined_input ld) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ n R b hCount hFrame

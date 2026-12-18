@@ -44,8 +44,8 @@ theorem prod_row_powers_total_degree_le (G : ℕ) (s : Finset (Fin q)) :
   exact Nat.mul_le_mul_right _ (card_finset_fin_le s)
 
 theorem relation_polynomial_total_degree_le (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ)
-    (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (e G shift11 r : ℕ) (x : PresentationEquation N q d) :
-    (presentationEquationPolynomial R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ e G shift11 r x).totalDegree ≤ q * N * G + e + r + N + 3 := by
+    (shiftCoeff : ℕ) (j₁ j₂ : Fin N) (e G shift11 r : ℕ) (x : PresentationEquation N q d) :
+    (presentationEquationPolynomial R B matrixIndex M M₀ shiftCoeff j₁ j₂ e G shift11 r x).totalDegree ≤ q * N * G + e + r + N + 3 := by
   have hX : ∀ l : PresentationVariable N q d, (X l : MvPolynomial (PresentationVariable N q d) R).totalDegree ≤ 1 :=
     totalDegree_X_le
   have hXXDegreeLeTwo : ∀ l l' : PresentationVariable N q d, (X l * X l' : MvPolynomial (PresentationVariable N q d) R).totalDegree ≤ 2 :=
@@ -59,15 +59,15 @@ theorem relation_polynomial_total_degree_le (B : Fin q → Matrix (Fin N) (Fin N
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
   · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
     refine (totalDegree_mul _ _).trans ?_
-    have := hX (PresentationVariable.f670928 ρ); have := row_presentation_total_degree_le (d := d) B (matrixIndex ρ) i b; omega
+    have := hX (PresentationVariable.scalarMultiplierVar ρ); have := row_presentation_total_degree_le (d := d) B (matrixIndex ρ) i b; omega
   · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega))
         ((hXXDegreeLeTwo _ _).trans (by omega)))
   · fin_cases k
     · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
-      have hs : (∑ ρ : Fin d, (X (PresentationVariable.f670928 ρ) : MvPolynomial (PresentationVariable N q d) R)).totalDegree ≤ 1 :=
+      have hs : (∑ ρ : Fin d, (X (PresentationVariable.scalarMultiplierVar ρ) : MvPolynomial (PresentationVariable N q d) R)).totalDegree ≤ 1 :=
         totalDegree_finsetSum_le fun ρ _ => hX _
-      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (PresentationVariable.f670928 ρ) : MvPolynomial (PresentationVariable N q d) R))
+      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (PresentationVariable.scalarMultiplierVar ρ) : MvPolynomial (PresentationVariable N q d) R))
           e).trans
         (Nat.mul_le_mul_left e hs)
       have := hX PresentationVariable.firstSingleton
@@ -116,7 +116,7 @@ theorem auxiliary_level_exponent_monotone (N q d t u : ℕ) : Monotone (stageCos
 
 theorem exists_dominating_eighth_power_base (N q d t u : ℕ) : ∃ S : ℕ, complexityBound N q d t u = S ^ 8 ∧
     10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤ S ∧
-    wittOrder N q t ≤ S ∧ substitutionPower N q t ≤ S ∧ initialExponent N q d t ≤ S ∧ hDEq2 N q d t ≤ S ∧ scalarExponent N q t ≤ S ∧
+    wittOrder N q t ≤ S ∧ substitutionPower N q t ≤ S ∧ initialExponent N q d t ≤ S ∧ weightDenominator N q d t ≤ S ∧ scalarExponent N q t ≤ S ∧
     typeCount N q t ≤ S ∧ stageExponent3 N q d t u (d + 1) ≤ S :=
   ⟨_, rfl, by
       omega, by
@@ -156,10 +156,10 @@ theorem auxiliary_presentation_bounds : AuxiliaryComplexityBounds := by
       have : nullExponent N q d t u (j + 1) ≤ stageExponent3 N q d t u (d + 1) := by
         simp only [nullExponent, stageExponent3, Nat.add_sub_cancel, show j + 2 - 1 = j + 1 by omega]; omega
       omega
-  · intro R _ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x
-    refine (relation_polynomial_total_degree_le B matrixIndex M M₀ shiftCoeff2 j₁ j₂ _ _ _ _ x).trans
+  · intro R _ B matrixIndex M M₀ shiftCoeff j₁ j₂ x
+    refine (relation_polynomial_total_degree_le B matrixIndex M M₀ shiftCoeff j₁ j₂ _ _ _ _ x).trans
       (le_eighth_power_of_le_nine_cubes hS ?_)
-    have hProductLeCube : q * N * hRenameD N q t ≤ S ^ 3 := (Nat.mul_le_mul hT
+    have hProductLeCube : q * N * complementProductExponent N q t ≤ S ^ 3 := (Nat.mul_le_mul hT
         ((uProductExponent_le_scalarExponent q t (by omega)).trans hG)).trans h2
     omega
 

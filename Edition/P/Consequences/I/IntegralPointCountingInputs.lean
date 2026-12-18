@@ -159,7 +159,7 @@ def LocalClusterHeightEstimate : Prop := ∀ (k n g : ℕ) (J θ : ℝ) (L : Typ
   (z : Fin n → L) (w : InfinitePlace L) (x₀ : L) (X : Finset L), k ≤ n → NumberFieldBounds2 n J L → (n + 4) ^ 2 ≤ g → 1 ≤ J →
     0 < θ → θ ≤ 1 → IsNormalizedRootConfiguration ρ → (∀ j, logHeight₁ (ρ j) ≤ J) → (∀ j, logHeight₁ (z j) ≤ J) → logHeight₁ x₀ ≤ J →
     rootDifferenceProduct4 ρ x₀ ≠ 0 → (∀ x ∈ X, rootDifferenceProduct4 ρ x ≠ 0 ∧ x ≠ x₀ ∧ logHeight₁ x ≤ J ∧
-      ∀ a, w (x - x₀) ≤ θ * w (x - exists_fourth_root_of_vanishing ρ a)) → G g < X.card → ∃ x ∈ X, reciprocalDifferenceHeight ρ x - log θ ≤
+      ∀ a, w (x - x₀) ≤ θ * w (x - prependZero ρ a)) → G g < X.card → ∃ x ∈ X, reciprocalDifferenceHeight ρ x - log θ ≤
         placeLogNormSum (pointDifferencePlaces ρ x \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀ ∪ coordinatePrimeSupport z)) + (n + 4) ^ 3 * J / g + G g
 
 def CellDecomposition : Prop := ∀ (α : Type) (T : Finset α) (f : α → ℂ) (R θ : ℝ) (M : ℕ), 1 ≤ R → 0 < θ → θ ≤ 1 →
@@ -177,7 +177,7 @@ def PlaneDataCountingBound (D : ∀ {k : Type} [Field k], (k → Prop) → ℕ �
     Irreducible P → DegreeLe2 P n → PlanePointsInBox P J T → NumberFieldBounds2 n J F →
       D (k := F) (fun c => logHeight₁ c ≤ J) P.natDegree n T → (T.card : ℝ) ≤ G n * exp (J / (n + 1))
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PointCountingReductionSteps : Prop where
   thin : BoundedIntegralReduction
   elimination_bounds_of_lift : ∀ G G', Lift G G' → BoundedShearElimination G'
   small_solution_of_lift : ∀ G G', IteratedLift 1 G G' → DiscriminantAndHeightCountBound G → BoundedShearElimination G → BoundedNumberFieldZero G'
@@ -196,13 +196,13 @@ structure AuxiliaryParameterEstimates : Prop where
   lineCount : CellDecomposition → ∀ G G', Lift G G' → DiscriminantAndHeightCountBound G → LocalClusterHeightEstimate G → PrimeSupportCountingBound G'
   hTwoPoleCount : CommonZeroBound → ∀ G G', Lift G G' → PrimeSupportCountingBound G → PlaneDataCountingBound G' TwoPoleData
   splitCubicCount : CommonZeroBound → NewPrimeLogBound → ∀ G G', Lift G G' → PrimeSupportCountingBound G → PlaneDataCountingBound G' SplitCubicData
-  importedPlaneHeightTheorem : LaurentBranchExistence → SinglePoleDimensionBound → RationalOrCubicModel → BoundedFractionRepresentation → RationalModelReduction → CubicModelReduction → CommonZeroBound →
+  planeDichotomyOfInputs : LaurentBranchExistence → SinglePoleDimensionBound → RationalOrCubicModel → BoundedFractionRepresentation → RationalModelReduction → CubicModelReduction → CommonZeroBound →
     ∀ G G', Lift G G' → UniformAffineZeroCountBound G → NumberFieldDescendable G TwoPoleData → NumberFieldDescendable G SplitCubicData → ParametrizedPlaneDichotomy G →
       PlaneDataCountingBound G TwoPoleData → PlaneDataCountingBound G SplitCubicData → PlanePointDichotomy G'
   space : ∀ G G', IteratedLift 1 G G' → BoundedShearElimination G → PlanePointDichotomy G → AffinePointDichotomy G'
   top : BoundedIntegralReduction → ∀ G G', Lift G G' → AffinePointDichotomy G → IntegralPointBound G'
 
-theorem AuxiliaryParameterEstimates.auxiliary_arithmetic_input (s : AuxiliaryParameterEstimates) (reduced : TwoChartIntegralBasisExistence) (hPoleDim : PoleSpaceDimensionFormula) (hHeightPlace : HeightPlaceRealization)
+theorem PointCountingReductionSteps.auxiliary_arithmetic_input (s : PointCountingReductionSteps) (reduced : TwoChartIntegralBasisExistence) (hPoleDim : PoleSpaceDimensionFormula) (hHeightPlace : HeightPlaceRealization)
     (meet : NewPrimeLogBound) (facts : DiscriminantNorthcottStatement) {G : ℕ → ℕ} (h : Good G) (fibre : HoldsAbove G BoundedDegreeDenseHeightBound)
     (high : HoldsAbove G UniformAffineZeroCountBound) : HoldsAbove (jump2^[6] G) IntegralPointBound := by
   have up : ∀ i {G'}, (∀ b, jump2^[i + 1] G b ≤ G' b) → IteratedLift 1 (jump2^[i] G) G' := fun i _ hG =>
@@ -214,7 +214,7 @@ theorem AuxiliaryParameterEstimates.auxiliary_arithmetic_input (s : AuxiliaryPar
   have l₂ : PrimeSupportCountingBound (jump2^[2] G) := s.lineCount s.cells _ _ (up 1 (le 2 0)).lift (f₁ _ (le 1 0))
     (s.cell hHeightPlace _ (fibre _ (le 0 1)))
   have u₃ := (up 2 (le 3 0)).lift
-  have p₄ : PlanePointDichotomy (jump2^[4] G) := s.importedPlaneHeightTheorem s.branch (s.poleSubmodule reduced hPoleDim) s.genus_le_one_dichotomy (s.fraction reduced)
+  have p₄ : PlanePointDichotomy (jump2^[4] G) := s.planeDichotomyOfInputs s.branch (s.poleSubmodule reduced hPoleDim) s.genus_le_one_dichotomy (s.fraction reduced)
     s.rationalReduction s.cubicReduction s.common _ _ (up 3 (le 4 0)).lift (high _ (le 0 3)) (s.bounded_descent_two_pole_data _ _ u₃ z₂)
     (s.bounded_descent_split_cubic_data _ _ u₃ z₂) (s.polynomial _ _ u₃ z₂) (s.hTwoPoleCount s.common _ _ u₃ l₂)
     (s.splitCubicCount s.common meet _ _ u₃ l₂)

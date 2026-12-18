@@ -16,10 +16,10 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction
 open Matrix Complex Finset Lie
 open W (reindexRat realSquareMatrix isIrreducibleDatum)
-open hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding ContainsSpecialLinear2 hasBoundedFullSymmetricFrame)
+open SubdataAndModularForms (hMem8 complexRho Intertwining2 FixedLocusEmbedding HasNonscalarAdjointCommutant hasBoundedFullSymmetricFrame)
 open LT.A (IsIntegralAutomorph weights_eq_of_agree weights_neg_of_conj)
 variable {Φ Ψ : ℕ → ℕ} {startValue : ℕ}
-theorem iteratedBound3 (g : PureShimuraBounds2.GroundRelation Φ) (R j k : ℕ) (h : j < k := by omega) : Φ (Φ^[j] R) ≤ Φ^[k] R :=
+theorem iteratedBound3 (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound Φ) (R j k : ℕ) (h : j < k := by omega) : Φ (Φ^[j] R) ≤ Φ^[k] R :=
   (Function.iterate_succ_apply' Φ j R).ge.trans (PureShimuraBounds2.LatticeExpressionJoinBound.up g R _ _ h)
 theorem abs_le_of_eq_or_succ {x n : ℤ} {a b : ℕ} (v : |x| ≤ a) (w : a + 1 ≤ b) (h : x = n ∨ x = n + 1) : |n| ≤ b := by
   rw [abs_le] at v ⊢
@@ -28,7 +28,7 @@ theorem ne_zero_of_mem {D : Datum2} (a : isIrreducibleDatum D) {J} (x : J ∈ D.
   obtain ⟨Y, -, -, e⟩ := (L.cayley_param_bijection _ _ J (connectedComponentIn_subset _ _ x)).2.2.2.2.2.1 _
     ((connectedComponentIn_eq x).le (mem_connectedComponentIn D.mem))
   rw [e, z, mulVec_zero])
-theorem iterate_bounds_for_conjugated_rep (g : PureShimuraBounds2.GroundRelation Φ) {ι : Type} [Fintype ι] [DecidableEq ι] {D : Datum2} {E J m} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {K K' : weights5 ι}
+theorem iterate_bounds_for_conjugated_rep (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound Φ) {ι : Type} [Fintype ι] [DecidableEq ι] {D : Datum2} {E J m} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {K K' : weights5 ι}
     {β : Matrix ι (Fin m) ℂ} (h : PureShimuraBounds2.LatticeExpressionJoinBound.upperThreshold startValue E D J ρ) (b : PureShimuraBounds2.LatticeExpressionJoinBound.Condition startValue β) (k : PureShimuraBounds2.LatticeExpressionJoinBound.Condition startValue K) (k' : PureShimuraBounds2.LatticeExpressionJoinBound.Condition startValue K') (i) :
     PureShimuraBounds2.LatticeExpressionJoinBound.upperThreshold (Φ^[2] startValue) E D J (![ρ, powAct ρ K K'] i) ∧ PureShimuraBounds2.LatticeExpressionJoinBound.Condition (Φ^[2] startValue) (![β, K' * β] i) := by
   have l := PureShimuraBounds2.LatticeExpressionJoinBound.self_le_ground g
@@ -36,7 +36,7 @@ theorem iterate_bounds_for_conjugated_rep (g : PureShimuraBounds2.GroundRelation
   exact Fin.forall_fin_two (p := fun i => PureShimuraBounds2.LatticeExpressionJoinBound.upperThreshold (Φ^[2] startValue) E D J (![ρ, powAct ρ K K'] i) ∧ PureShimuraBounds2.LatticeExpressionJoinBound.Condition (Φ^[2] startValue) (![β, K' * β] i)).2
     ⟨⟨u, b.mono (PureShimuraBounds2.LatticeExpressionJoinBound.up g startValue 0 2)⟩, ⟨u.1, u.2.1, u.2.2.1, u.2.2.2.1, fun x => PureShimuraBounds2.LatticeExpressionJoinBound.matrix_height_bound_mul g (PureShimuraBounds2.LatticeExpressionJoinBound.exists_model_with_given_periods g h.1.1) (h.2.2.2.1.trans (l _)) (k'.mono (l _))
       (PureShimuraBounds2.LatticeExpressionJoinBound.matrix_height_bound_mul g h.1.1 h.2.2.2.1 (h.2.2.2.2 x) k)⟩, (PureShimuraBounds2.LatticeExpressionJoinBound.matrix_height_bound_mul g h.1.1 h.2.2.2.1 k' b).mono (l _)⟩ i
-theorem flagWeights_bound_of_trace_ratio (g : PureShimuraBounds2.GroundRelation Φ) {D : Datum2} (a : isIrreducibleDatum D) {J m} (x : J ∈ D.X) {ϱ : Fin D.n → SquareMatrix m ℚ} {q : ℚ} (s : PureShimuraBounds2.isBoundedDatum D startValue) (j : PureShimuraBounds2.LatticeExpressionJoinBound.IsIrreducibleClosed startValue J)
+theorem flagWeights_bound_of_trace_ratio (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound Φ) {D : Datum2} (a : isIrreducibleDatum D) {J m} (x : J ∈ D.X) {ϱ : Fin D.n → SquareMatrix m ℚ} {q : ℚ} (s : PureShimuraBounds2.isBoundedDatum D startValue) (j : PureShimuraBounds2.LatticeExpressionJoinBound.IsIrreducibleClosed startValue J)
     (l : m ≤ startValue) (r : ∀ k, PureShimuraBounds2.ReducedFourVertexData startValue (ϱ k)) (h : ((∑ k, J k • realSquareMatrix (ϱ k)) ^ 2).trace = q * (J ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ J)) {N N' : ℕ} (u : N ≤ startValue)
     (v : N' ≤ startValue) : PureShimuraBounds2.flagWeightsSatisfy (Φ^[8] startValue) (q * N / N') := by
   have b := PureShimuraBounds2.LatticeExpressionJoinBound.large_growth_iterate g s.1
@@ -55,7 +55,7 @@ theorem flagWeights_bound_of_trace_ratio (g : PureShimuraBounds2.GroundRelation 
   refine PureShimuraBounds2.LatticeExpressionJoinBound.height_bound_mul (F := Φ) g (b 7) (PureShimuraBounds2.LatticeExpressionJoinBound.height_bound_mul (F := Φ) g (b 6) (PureShimuraBounds2.LatticeExpressionJoinBound.bound_of_injective_map (Rat.castHom ℝ) Rat.cast_injective ?_) (i 6 u)) (PureShimuraBounds2.AlgebraicHeight.bounded_inv (i 7 v))
   rw [show Rat.castHom ℝ q = _ from (eq_mul_inv_iff_mul_eq₀ z.ne).2 h.symm, sq]
   exact t
-theorem exists_bounded_frame_of_rank_bound (g : PureShimuraBounds2.GroundRelation Φ) (pj : PureShimuraBounds2.LatticeExpressionJoinBound.frameCoordinateAndSubspaceBounds Φ) (mv : PureShimuraBounds2.LatticeExpressionJoinBound.boundedWeightRealization Φ) (tb : MinusculeSetsNormalize) {D : Datum2} (a : isIrreducibleDatum D) (b : PureShimuraBounds2.LatticeExpressionJoinBound.hasBoundedFullSymmetricFrame startValue D) : ∃ J ∈ D.X,
+theorem exists_bounded_frame_of_rank_bound (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound Φ) (pj : PureShimuraBounds2.LatticeExpressionJoinBound.frameCoordinateAndSubspaceBounds Φ) (mv : PureShimuraBounds2.LatticeExpressionJoinBound.boundedWeightRealization Φ) (tb : MinusculeSetsNormalize) {D : Datum2} (a : isIrreducibleDatum D) (b : PureShimuraBounds2.LatticeExpressionJoinBound.hasBoundedFullSymmetricFrame startValue D) : ∃ J ∈ D.X,
     ∃ (E : TriBits) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A ⊤), IsSpecialPoint E ∧ P.IsGaloisCompatible2 ∧ PureShimuraBounds2.LatticeExpressionJoinBound.SubFamily (Φ^[2] startValue) P ∧ r ≤ startValue ∧
       HasRootRealization A (Set.range P.μ) := by
   classical
@@ -84,7 +84,7 @@ theorem exists_bounded_frame_of_rank_bound (g : PureShimuraBounds2.GroundRelatio
   · split_ifs with k
     exacts [.inl ⟨_, ⟨σ, k, rfl⟩, rfl⟩, .inr ⟨_, hNegMuMemImage σ k, (neg_neg _).symm⟩]
 theorem positive_trace_bounds_of_ingredients (ge : PureShimuraBounds2.LatticeExpressionJoinBound.DominatesIterates Φ Ψ) (tb : MinusculeSetsNormalize) (lv : CanonicalHeights2) (cut : EquationHeightBound) (derive_bound_from_cut : TermModelProperties) (derive_paired_subspace_bound : ProjectorTraceCompatibility) (gen : PrimeToPTorsionGeneration) (motiveInput : PureShimuraBounds2.LatticeExpressionJoinBound.frameCoordinateAndSubspaceBounds Φ) (mv : PureShimuraBounds2.LatticeExpressionJoinBound.boundedWeightRealization Φ)
-    (normalized_theta_chart_bounds : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedPointsAndRepresentations Φ) (liftArgumentPerm : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedConjugatorPairRanked Φ) (psi : PureShimuraBounds2.LatticeExpressionJoinBound.RetractionForLocalCharts Φ) (hConstruct3 : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedTermModelExists Φ) (hMixedSpec : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedDescendedSections Φ) (sub : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedSubdatumReduction Φ) (wittVariables : PureShimuraBounds2.LatticeExpressionJoinBound.HyperbolicityFromHeightBounds Φ) : PureShimuraBounds2.LatticeExpressionJoinBound.positiveRepresentationTraceBounds Ψ := by
+    (normalized_theta_chart_bounds : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedPointsAndRepresentations Φ) (liftArgumentPerm : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedConjugatorPairRanked Φ) (psi : PureShimuraBounds2.LatticeExpressionJoinBound.RetractionForLocalCharts Φ) (hConstruct3 : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedTermModelExists Φ) (hMixedSpec : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedDescendedSections Φ) (sub : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedSubdatumReduction Φ) (wittVariables : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedIntertwiningMatrixLift Φ) : PureShimuraBounds2.LatticeExpressionJoinBound.positiveRepresentationTraceBounds Ψ := by
   intro D startValue hMoveInput hStructureInput pS
   classical
   have hGeSpec := ge.1

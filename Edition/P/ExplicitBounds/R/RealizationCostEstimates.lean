@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the rule cost of a lattice realization on tagged atoms and rule expressions, using
-vanishing of the lattice relation for comparable elements and approximation error terms.
+Under StandingAssumptions, 0 ≤ ε, and 14m³ ≤ w, bounds AlmostSuperadditive.localDist
+by 7wε on scaled atoms and from r.S to r.K T.o by two weighted rel terms plus 10wε.
 -/
 
 import P.ExplicitBounds.L.LiftedStageAtomValidity
@@ -23,18 +23,18 @@ private theorem rel_eq_zero_of_le2 {𝔏 : Type} [Lattice 𝔏] [ValuedLattice �
   simp [ValuedLattice.rel, inf_eq_left.mpr hab]
 
 private theorem AlmostSuperadditive.cost_nonpos_of_le (L : AlmostSuperadditive T s m dp w ε)
-    {r : ArithmeticCore.Rule2 T.ι T.V} (hr : r ∈ T.rules) {f : ArithmeticCore.RulePiece T.ι T.V} (hf : f ∈
+    {r : ArithmeticCore.SelectionRule T.ι T.V} (hr : r ∈ T.rules) {f : ArithmeticCore.RulePiece T.ι T.V} (hf : f ∈
         r.pl)
     {S S' : L.carrier} (h : S ≤ S') : L.localDist r f S S' ≤ 0 := by
-  simpa [rel_eq_zero_of_le2 h] using L.symm2 r hr f hf S S'
+  simpa [rel_eq_zero_of_le2 h] using L.localDist_le_rel r hr f hf S S'
 
 private theorem StandingAssumptions.one_le_m2 (h : StandingAssumptions T s m) : 1 ≤ m := by
   refine Nat.one_le_iff_ne_zero.mpr fun h0 => ?_
-  have h1 := h.hOneLe7
+  have h1 := h.one_le_m_mul_N
   norm_num [h0] at h1
 
 theorem AlmostSuperadditive.cost_tagged_atom_le (L : AlmostSuperadditive T s m dp w ε) (h : StandingAssumptions T s m)
-    (hε : 0 ≤ ε) (hw : 14 * m ^ 3 ≤ w) (r : ArithmeticCore.Rule2 T.ι T.V) (hr : r ∈ T.rules)
+    (hε : 0 ≤ ε) (hw : 14 * m ^ 3 ≤ w) (r : ArithmeticCore.SelectionRule T.ι T.V) (hr : r ∈ T.rules)
     (f : ArithmeticCore.RulePiece T.ι T.V) (hf : f ∈ r.pl) :
     L.localDist r f (L.evalScaled T true (.atom (.t r.z {f.ϖ} r.θ)))
       (L.evalScaled T false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))) ≤ 7 * w *
@@ -43,11 +43,11 @@ theorem AlmostSuperadditive.cost_tagged_atom_le (L : AlmostSuperadditive T s m d
   have hwGe : 7 * m ^ 2 ≤ w := by nlinarith
   have hw1 : (1 : ℝ) ≤ w := by exact_mod_cast (show 1 ≤ w by nlinarith)
   set M : LatticeExpression (StageAtom T) := G.InfiniteDepthScaling.M T.dep s
-  set O : LatticeExpression (StageAtom T) := G.InfiniteDepthScaling.CoordPolynomial T.dep s
-  set Y : LatticeExpression (StageAtom T) := .atom (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s ((r.z,
+  set O : LatticeExpression (StageAtom T) := G.InfiniteDepthScaling.baseLatticeExpr T.dep s
+  set Y : LatticeExpression (StageAtom T) := .atom (G.InfiniteDepthScaling.translatedWeightTest T.dep s ((r.z,
       true) : TaggedVertex T) {f.ϖ}
       r.θ)
-  set Y' : LatticeExpression (StageAtom T) := .atom (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 :
+  set Y' : LatticeExpression (StageAtom T) := .atom (G.InfiniteDepthScaling.translatedWeightTest T.dep s (0 :
       TaggedVertex T) {f.ϖ} (f.g +
       r.θ))
   have hValidY : ((M ⊓ Y) ⊔ O).everyAtom
@@ -62,13 +62,13 @@ theorem AlmostSuperadditive.cost_tagged_atom_le (L : AlmostSuperadditive T s m d
     atomCount_lifted_expression_le T s m h true (.atom (.t r.z {f.ϖ} r.θ))
   have hCountNone : atomCount M + atomCount Y' + atomCount O ≤ 7 * m ^ 2 * 1 :=
     atomCount_lifted_expression_le T s m h false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))
-  have hDistY := L.pair_error_le_three_mul_width hε (some r.z) (M ⊓ Y) O hValidY.1 hValidY.2 (by omega)
-  have hDistNone := L.pair_error_le_three_mul_width hε none M Y' hValidNone.1.1 hValidNone.1.2 (by omega)
-  have controlled_approx_of_same_point : L.localDist r f (Y.eval L.value) (Y'.eval L.value) ≤ ε :=
+  have hDistY := L.pair_error_le_three_mul_width_mul_eps hε (some r.z) (M ⊓ Y) O hValidY.1 hValidY.2 (by omega)
+  have hDistNone := L.pair_error_le_three_mul_width_mul_eps hε none M Y' hValidNone.1.1 hValidNone.1.2 (by omega)
+  have hLocalDist : L.localDist r f (Y.eval L.value) (Y'.eval L.value) ≤ ε :=
     L.compat5 r hr f hf
-  have split := L.shiftLeft r hr f hf (M ⊓ Y) O
+  have split := L.localDist_sup_left r hr f hf (M ⊓ Y) O
     (M.eval L.value ⊓ Y'.eval L.value ⊔ O.eval L.value)
-  have meet := L.shiftRight r hr f hf M Y' (M.eval L.value ⊓ Y.eval L.value)
+  have meet := L.localDist_inf_right r hr f hf M Y' (M.eval L.value ⊓ Y.eval L.value)
   have hTriangle2 := L.triangle2 r hr f hf (M.eval L.value ⊓ Y.eval L.value)
     (M.eval L.value ⊓ Y'.eval L.value) (M.eval L.value ⊓ Y'.eval L.value ⊔ O.eval L.value)
   have hTriangleY := L.triangle2 r hr f hf (M.eval L.value ⊓ Y.eval L.value) (Y.eval L.value)
@@ -88,7 +88,7 @@ theorem AlmostSuperadditive.cost_tagged_atom_le (L : AlmostSuperadditive T s m d
   linarith
 
 theorem AlmostSuperadditive.cost_rule_split_le (L : AlmostSuperadditive T s m dp w ε) (h : StandingAssumptions T s m)
-    (hε : 0 ≤ ε) (hw : 14 * m ^ 3 ≤ w) (r : ArithmeticCore.Rule2 T.ι T.V) (hr : r ∈ T.rules)
+    (hε : 0 ≤ ε) (hw : 14 * m ^ 3 ≤ w) (r : ArithmeticCore.SelectionRule T.ι T.V) (hr : r ∈ T.rules)
     (f : ArithmeticCore.RulePiece T.ι T.V) (hf : f ∈ r.pl) :
     L.localDist r f (L.evalScaled T true r.S) (L.evalScaled T false (r.K T.o)) ≤
       dp r.z f.ϖ * (f.g * s.N) * (ValuedLattice.rel (L.evalScaled T true r.S) (L.evalScaled
@@ -102,13 +102,13 @@ theorem AlmostSuperadditive.cost_rule_split_le (L : AlmostSuperadditive T s m dp
   set O := L.evalScaled T false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))
   set t := L.evalScaled T true (.atom (.t r.z {f.ϖ} r.θ))
   have hm := h.one_le_m2
-  obtain ⟨hfMem, hFunctionBound⟩ := (rule_K_atomCount_and_piece_bounds T h.valid2 r hr).2 f hf
+  obtain ⟨hPiecePBound, hShiftedAtomBound⟩ := (rule_K_atomCount_and_piece_bounds T h.valid2 r hr).2 f hf
   have hAtomCount : atomCount f.P ≤ T.k :=
     ((rule_bounds_of_valid T h.valid2 T.k le_rfl r hr).2.2.2.2.2.2 f hf).2.2.2.1
-  have hP := false_lift_atoms_valid T s m h f.P hfMem
+  have hP := false_lift_atoms_valid T s m h f.P hPiecePBound
   have hO := false_lift_atoms_valid T s m h (.atom (.t T.o {f.ϖ} (f.g +
       r.θ)))
-    ⟨hFunctionBound, h.valid2.zero⟩
+    ⟨hShiftedAtomBound, h.valid2.zero⟩
   have hCountLe : atomCount (scaleTagged T s false f.P) +
       atomCount (scaleTagged T s false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))) ≤ w :=
               by
@@ -122,18 +122,18 @@ theorem AlmostSuperadditive.cost_rule_split_le (L : AlmostSuperadditive T s m dp
     nlinarith
   have hMinLe : P ⊓ O ≤ K := (rule_terms_le_eval_up_K T s L.value r).2 f hf
   have e1 := L.triangle2 r hr f hf S (P ⊓ O) K
-  have e2 := L.symm2 r hr f hf (P ⊓ O) K
+  have e2 := L.localDist_le_rel r hr f hf (P ⊓ O) K
   rw [rel_eq_zero_of_le2 hMinLe, mul_zero] at e2
-  have hBound := L.shiftRight r hr f hf (scaleTagged T s false f.P)
+  have hBound := L.localDist_inf_right r hr f hf (scaleTagged T s false f.P)
     (scaleTagged T s false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))) S
   have hTriangle := L.triangle2 r hr f hf S t O
-  have hSymmP := L.symm2 r hr f hf S P
-  have hSymmT := L.symm2 r hr f hf S t
+  have hRelBoundP := L.localDist_le_rel r hr f hf S P
+  have hRelBoundT := L.localDist_le_rel r hr f hf S t
   have hAux := L.cost_tagged_atom_le h hε hw r hr f hf
-  have hDistBound := L.pair_error_le_three_mul_width hε none _ _ hP hO hCountLe
+  have hDistBound := L.pair_error_le_three_mul_width_mul_eps hε none _ _ hP hO hCountLe
   change L.localDist r f S (P ⊓ O) ≤ L.localDist r f S P + L.localDist r f S O +
-    L.io2 P O at hBound
-  change L.io2 P O ≤ 3 * w * ε at hDistBound
+    L.joinMeetDefect P O at hBound
+  change L.joinMeetDefect P O ≤ 3 * w * ε at hDistBound
   rw [mul_add]
   linarith
 

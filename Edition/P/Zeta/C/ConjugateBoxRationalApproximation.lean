@@ -137,11 +137,11 @@ theorem exists_rat_conjugate_box_approx {w : Setup2 L} {sc : InfiniteDepthScalin
   have h7 : 7 ≤ (P : ℕ) := sc.ω.primeGe P hP
   haveI : NeZero ((P : ℕ) ^ sc.n) := ⟨pow_ne_zero _ P.prop.ne_zero⟩
   have hENondegenerate : Uniform2 (fun o i => E i o) := by convert hE.1
-  have hIs : ∀ α τ', w.nearResidues P sc.n sc.τ (E (α, τ')) (fun o => lift2 (w.right_independent_of_basis_change τ') (X α o)) := by
+  have hIs : ∀ α τ', w.nearResidues P sc.n sc.τ (E (α, τ')) (fun o => lift2 (w.galoisConjugateBasis τ') (X α o)) := by
     intro α τ'
     refine ⟨(nondegenerate_family_iff.mp hENondegenerate).1 (α, τ'), ?_⟩
     have h := hE.2 α τ'
-    have hMismatchEq : (fun o => E (α, τ') o ≠ w.evalOrZero P sc.n (lift2 (w.right_independent_of_basis_change τ') (X α o))) =
+    have hMismatchEq : (fun o => E (α, τ') o ≠ w.evalOrZero P sc.n (lift2 (w.galoisConjugateBasis τ') (X α o))) =
         fun o => E (α, τ') o ≠ w.evalOrZero P sc.n (τ' • w.galoisIntegerLift 1 (X α) o) := by
       funext o; rw [← w.galoisIntegerLift_eq_smul τ' (X α) o]
     rw [hMismatchEq]; exact h

@@ -128,7 +128,7 @@ theorem canonical_le_of_shift_vanishing (M : Approximation3.AreaMeanValueInequal
     rw [hDerivEq31, pow_smul2, mul_smul]
   have key {s a} (h : PluriformTangentCondition x (Set.range y) m t s a) : ∃ (p : F[X]) (N : ℕ),
       s * d ^ m * aeval T (den (fun l => α l - α i) ^ N) = aeval T p ∧ p.coeff 0 = a * ε ^ m := by
-    obtain ⟨p, N, f670928⟩ := exists_pow_mem (g := s * d ^ m) (q := den fun l => α l - α i) hT hg fun W hW hWProp => by
+    obtain ⟨p, N, hScaledEvalEq⟩ := exists_pow_mem (g := s * d ^ m) (q := den fun l => α l - α i) hT hg fun W hW hWProp => by
       obtain ⟨z, hz⟩ := e.surjective ⟨W, hW⟩
       obtain rfl : (e z).1 = W := congrArg _ hz
       by_cases c : z ∈ Set.range y
@@ -139,20 +139,20 @@ theorem canonical_le_of_shift_vanishing (M : Approximation3.AreaMeanValueInequal
         obtain ⟨c, hc, hValLt22⟩ := exists_coeff_pluriform hg hW hWProp
           (by rwa [show ((e z).1 : Set C.field) = localRing2 z from Set.ext (he z)])
         exact .inl (inj.1 ((eq s).symm.trans hValLt22) ▸ hc)
-    exact ⟨p, N, f670928, coeff_zero_eq_of_valuation_lt_one hW hBaseFact f670928 (valuation_mul_pow_sub_lt_one hW ((hWitness _ _).1 h.2.1) hε m)⟩
+    exact ⟨p, N, hScaledEvalEq, coeff_zero_eq_of_valuation_lt_one hW hBaseFact hScaledEvalEq (valuation_mul_pow_sub_lt_one hW ((hWitness _ _).1 h.2.1) hε m)⟩
   refine (sum_log_le_logHeight (x := fun p : Fin n × Fin n => ε⁻¹ * (α p.1 - α p.2))
     (fun c => mul_ne_zero (inv_ne_zero ε0) (sub_ne_zero.2 hα) (congrFun c (j, i)))
     (fun v => ⟨(hs v).1.2.2, abs_le_sup_scaled_differences_pow hα ε0 v.1 fun R hR le => ?_⟩)
     (fun v => ⟨(hs' v).1.2.2, abs_le_sup_scaled_differences_pow hα ε0 v.1 fun R hR le => ?_⟩) fin).trans_eq
     (congrArg _ (logHeight_smul_eq_logHeight _ (inv_ne_zero ε0)))
-  · obtain ⟨p, N, f670928, e0⟩ := key (hs v).1
+  · obtain ⟨p, N, hScaledEvalEq, e0⟩ := key (hs v).1
     rw [← e0]
     refine (v.norm_embedding_eq _).symm.trans_le (archimedean_bound M hT hg v.embedding hm hR
-      (fun l => (v.norm_embedding_eq _).trans_le (le l)) f670928 ?_)
+      (fun l => (v.norm_embedding_eq _).trans_le (le l)) hScaledEvalEq ?_)
     rw [← b.basicInput, mass _ _ _ _ hm (eq _).symm]
     exact (hs v).2 _ v.mk_embedding
-  · obtain ⟨p, N, f670928, e0⟩ := key (hs' v).1
+  · obtain ⟨p, N, hScaledEvalEq, e0⟩ := key (hs' v).1
     rw [← e0]
-    exact coeff_zero_le_pow hT hg v.add_le hR le f670928 inj.1 (by rw [← eq]; exact (hs' v).2)
+    exact coeff_zero_le_pow hT hg v.add_le hR le hScaledEvalEq inj.1 (by rw [← eq]; exact (hs' v).2)
 
 end ArithmeticCore.SmoothCurveData.MainAssembly.Evaluation8

@@ -31,7 +31,7 @@ structure FiniteGrowthAxioms (F : ℕ → ℕ) : Prop where
   pairModel_property : HoldsAt F KummerInertiaRootGeneration rfl
   lang : HoldsAt F FrobeniusTwistedSurjectivity rfl
   nil : HoldsAt F IntegralSemisimpleConjugacy rfl
-theorem of_groundRelation {F : ℕ → ℕ} (g : GroundRelation F) : FiniteGrowthAxioms F :=
+theorem of_groundRelation {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : FiniteGrowthAxioms F :=
   ⟨wittVariables.to g, rel.to g, smulIntCast.to g, hundred_le_lam.to g, isAut_unipotent_real.to g, bruhat_factorization.to g, exists_decomp4.to g, boxTensor_statement.to g, isActiveSlot.to g, boxTensor_cosetCountBound.to g, boxTensor_smallPointGapAndCounting.to g, rank_four_ingredient_bound.to g, height_condition_of_subgroup_vanishing.to g, boxTensor_boundedStatement.to g,
     exists_equivariant_bound.to g, reg2.to g, hSignSq.to g, inv2.to g, pairModel_property.to g, frobeniusTwistedSurjectivity_bound.to g, empty2.to g⟩
 

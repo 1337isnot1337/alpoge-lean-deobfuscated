@@ -26,18 +26,18 @@ theorem eval_bind4 (F : τ → MvPolynomial ι k) (x : ι → k) (P : MvPolynomi
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p j hp => simp only [map_mul, hp, bind₁_X_right, eval_X, weightedCopies]
 
-def transfer_coefficient_sum_vanishing (S : Set (ι → k)) : Ideal (MvPolynomial ι k) := ⨅ x ∈ S, ⨅ c : k, RingHom.ker (eval (c • x))
-theorem mem_homogeneousVanishing_iff {S : Set (ι → k)} {P : MvPolynomial ι k} : P ∈ transfer_coefficient_sum_vanishing S ↔ ∀ x ∈ S, ∀ c : k, eval (c • x) P = 0 := by
-  simp only [transfer_coefficient_sum_vanishing, Submodule.mem_iInf, RingHom.mem_ker]
-theorem mem_cone_ideal_of_homogeneous {S : Set (ι → k)} {P : MvPolynomial ι k} {e : ℕ} (h : P.IsHomogeneous e) (h' : ∀ x ∈ S, eval x P = 0) : P ∈ transfer_coefficient_sum_vanishing S :=
+def coneVanishingIdeal (S : Set (ι → k)) : Ideal (MvPolynomial ι k) := ⨅ x ∈ S, ⨅ c : k, RingHom.ker (eval (c • x))
+theorem mem_homogeneousVanishing_iff {S : Set (ι → k)} {P : MvPolynomial ι k} : P ∈ coneVanishingIdeal S ↔ ∀ x ∈ S, ∀ c : k, eval (c • x) P = 0 := by
+  simp only [coneVanishingIdeal, Submodule.mem_iInf, RingHom.mem_ker]
+theorem mem_cone_ideal_of_homogeneous {S : Set (ι → k)} {P : MvPolynomial ι k} {e : ℕ} (h : P.IsHomogeneous e) (h' : ∀ x ∈ S, eval x P = 0) : P ∈ coneVanishingIdeal S :=
   mem_homogeneousVanishing_iff.2 fun x hx c => by rw [ev_smul h, h' x hx, mul_zero]
-theorem eval_eq_zero_of_mem_cone_ideal {S : Set (ι → k)} {P : MvPolynomial ι k} (h : P ∈ transfer_coefficient_sum_vanishing S) {x : ι → k} (hx : x ∈ S) : eval x P = 0 := by
+theorem eval_eq_zero_of_mem_cone_ideal {S : Set (ι → k)} {P : MvPolynomial ι k} (h : P ∈ coneVanishingIdeal S) {x : ι → k} (hx : x ∈ S) : eval x P = 0 := by
   simpa using mem_homogeneousVanishing_iff.1 h x hx 1
-theorem vanishing_antitone {S T : Set (ι → k)} (h : S ⊆ T) : transfer_coefficient_sum_vanishing T ≤ transfer_coefficient_sum_vanishing S := fun _ a => mem_homogeneousVanishing_iff.2 fun x hx => mem_homogeneousVanishing_iff.1 a x (h hx)
+theorem vanishing_antitone {S T : Set (ι → k)} (h : S ⊆ T) : coneVanishingIdeal T ≤ coneVanishingIdeal S := fun _ a => mem_homogeneousVanishing_iff.2 fun x hx => mem_homogeneousVanishing_iff.1 a x (h hx)
 theorem bind_mem_cone_ideal_of_mapsTo {F : τ → MvPolynomial ι k} (h : ∀ j, (F j).IsHomogeneous δ) {S : Set (ι → k)} {T : Set (τ → k)}
-    (st : ∀ x ∈ S, weightedCopies F x ∈ T) : ∀ P ∈ transfer_coefficient_sum_vanishing T, bind₁ F P ∈ transfer_coefficient_sum_vanishing S := fun P a => mem_homogeneousVanishing_iff.2 fun x hx c => by
+    (st : ∀ x ∈ S, weightedCopies F x ∈ T) : ∀ P ∈ coneVanishingIdeal T, bind₁ F P ∈ coneVanishingIdeal S := fun P a => mem_homogeneousVanishing_iff.2 fun x hx c => by
   rw [eval_bind4, weightedCopies_smul h, mem_homogeneousVanishing_iff.1 a _ (st x hx)]
-theorem homogeneous_component_mem_cone_ideal3 [Infinite k] (S : Set (ι → k)) : ∀ P ∈ transfer_coefficient_sum_vanishing S, ∀ m, homogeneousComponent m P ∈ transfer_coefficient_sum_vanishing S := fun P a m =>
+theorem homogeneous_component_mem_cone_ideal3 [Infinite k] (S : Set (ι → k)) : ∀ P ∈ coneVanishingIdeal S, ∀ m, homogeneousComponent m P ∈ coneVanishingIdeal S := fun P a m =>
   mem_cone_ideal_of_homogeneous (homogeneousComponent_isHomogeneous m P) fun x hx => by
     have z : ∑ n ∈ Finset.range (P.totalDegree + 1), Polynomial.monomial n (eval x (homogeneousComponent n P)) = 0 :=
       Polynomial.funext fun c => by
@@ -50,14 +50,14 @@ theorem homogeneous_component_mem_cone_ideal3 [Infinite k] (S : Set (ι → k)) 
     · rw [homogeneousComponent_eq_zero _ _ h, map_zero]
     · have := congrArg (Polynomial.coeff · m) z
       simpa [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Nat.lt_succ_iff, not_lt.1 h] using this
-theorem singleton_cone_ideal_is_prime [Infinite k] (x : ι → k) : (transfer_coefficient_sum_vanishing {x}).IsPrime := by
+theorem singleton_cone_ideal_is_prime [Infinite k] (x : ι → k) : (coneVanishingIdeal {x}).IsPrime := by
   have e : ∀ (c : k) (P : MvPolynomial ι k), (aeval (fun i => Polynomial.C (x i) * Polynomial.X) P : Polynomial k).eval c = eval (c • x) P :=
     fun c P => by
     induction P using MvPolynomial.induction_on with
     | C c => simp
     | add p q hp hq => simp only [map_add, Polynomial.eval_add, hp, hq]
     | mul_X p j hp => simp only [map_mul, Polynomial.eval_mul, hp, aeval_X, eval_X, Polynomial.eval_C, Polynomial.eval_X, Pi.smul_apply, smul_eq_mul, mul_comm c]
-  have : transfer_coefficient_sum_vanishing {x} = RingHom.ker (aeval (fun i => Polynomial.C (x i) * Polynomial.X) : MvPolynomial ι k →ₐ[k] Polynomial k) := by
+  have : coneVanishingIdeal {x} = RingHom.ker (aeval (fun i => Polynomial.C (x i) * Polynomial.X) : MvPolynomial ι k →ₐ[k] Polynomial k) := by
     ext P
     rw [mem_homogeneousVanishing_iff, RingHom.mem_ker]
     refine ⟨fun h => Polynomial.funext fun c => by rw [e, h x rfl, Polynomial.eval_zero], ?_⟩
@@ -145,28 +145,28 @@ theorem finite_fiber_of_nondegenerate [IsAlgClosed k] [Fintype ι] [Fintype τ] 
 
 def ProjectivelyFinite (S : Set (ι → k)) : Prop := ∃ T : Set (ι → k), T.Finite ∧ ∀ x ∈ S, ∃ y ∈ T, ∃ c : k, x = c • y
 theorem interp [IsAlgClosed k] [Fintype ι] {F : ι → MvPolynomial ι k} (hF : ∀ j, (F j).IsHomogeneous δ) (d0 : 0 < δ) {S : Set (ι → k)}
-    (st : ∀ x ∈ S, weightedCopies F x ∈ S) (s0 : ∀ x ∈ S, x ≠ 0) (nd : ∀ x, (∀ P ∈ transfer_coefficient_sum_vanishing S, eval x P = 0) → weightedCopies F x = 0 → x = 0) (inf : ¬ ProjectivelyFinite S) :
-    ∃ n, 0 < n ∧ ∃ S' ⊆ S, (transfer_coefficient_sum_vanishing S').IsPrime ∧ (∀ x ∈ S', (weightedCopies F)^[n] x ∈ S') ∧ ¬ ProjectivelyFinite S' := by
+    (st : ∀ x ∈ S, weightedCopies F x ∈ S) (s0 : ∀ x ∈ S, x ≠ 0) (nd : ∀ x, (∀ P ∈ coneVanishingIdeal S, eval x P = 0) → weightedCopies F x = 0 → x = 0) (inf : ¬ ProjectivelyFinite S) :
+    ∃ n, 0 < n ∧ ∃ S' ⊆ S, (coneVanishingIdeal S').IsPrime ∧ (∀ x ∈ S', (weightedCopies F)^[n] x ∈ S') ∧ ¬ ProjectivelyFinite S' := by
   classical
-  let Z : Ideal (MvPolynomial ι k) → Set (ι → k) := fun p => {x ∈ S | p ≤ transfer_coefficient_sum_vanishing {x}}
-  have fin := Ideal.finite_minimalPrimes_of_isNoetherianRing _ (transfer_coefficient_sum_vanishing S)
-  have hMinPrime : ∀ x ∈ S, ∃ p ∈ (transfer_coefficient_sum_vanishing S).minimalPrimes, x ∈ Z p := fun x hx => by
+  let Z : Ideal (MvPolynomial ι k) → Set (ι → k) := fun p => {x ∈ S | p ≤ coneVanishingIdeal {x}}
+  have fin := Ideal.finite_minimalPrimes_of_isNoetherianRing _ (coneVanishingIdeal S)
+  have hMinPrime : ∀ x ∈ S, ∃ p ∈ (coneVanishingIdeal S).minimalPrimes, x ∈ Z p := fun x hx => by
     have := singleton_cone_ideal_is_prime x
     obtain ⟨p, a, b⟩ := Ideal.exists_minimalPrimes_le (vanishing_antitone (Set.singleton_subset_iff.2 hx))
     exact ⟨p, a, hx, b⟩
-  have le : ∀ p, p ≤ transfer_coefficient_sum_vanishing (Z p) := fun p P a => mem_homogeneousVanishing_iff.2 fun x hx => mem_homogeneousVanishing_iff.1 (hx.2 a) x rfl
-  let B := {p // p ∈ (transfer_coefficient_sum_vanishing S).minimalPrimes ∧ ¬ ProjectivelyFinite (Z p)}
-  have : Finite B := (fin.subset fun p h => h.1 : {p | p ∈ (transfer_coefficient_sum_vanishing S).minimalPrimes ∧ ¬ ProjectivelyFinite (Z p)}.Finite)
+  have le : ∀ p, p ≤ coneVanishingIdeal (Z p) := fun p P a => mem_homogeneousVanishing_iff.2 fun x hx => mem_homogeneousVanishing_iff.1 (hx.2 a) x rfl
+  let B := {p // p ∈ (coneVanishingIdeal S).minimalPrimes ∧ ¬ ProjectivelyFinite (Z p)}
+  have : Finite B := (fin.subset fun p h => h.1 : {p | p ∈ (coneVanishingIdeal S).minimalPrimes ∧ ¬ ProjectivelyFinite (Z p)}.Finite)
   obtain ⟨p₀⟩ : Nonempty B := by
     by_contra h
-    choose! T hT using fun p (hp : p ∈ (transfer_coefficient_sum_vanishing S).minimalPrimes) => (by_contra fun a => h ⟨⟨p, hp, a⟩⟩ : ProjectivelyFinite (Z p))
+    choose! T hT using fun p (hp : p ∈ (coneVanishingIdeal S).minimalPrimes) => (by_contra fun a => h ⟨⟨p, hp, a⟩⟩ : ProjectivelyFinite (Z p))
     refine inf ⟨_, fin.biUnion fun p hp => (hT p hp).1, fun x hx => ?_⟩
     obtain ⟨p, hp, a⟩ := hMinPrime x hx
     obtain ⟨y, b, c⟩ := (hT p hp).2 x a
     exact ⟨y, Set.mem_biUnion hp b, c⟩
   have hPreserve : ∀ p : B, ∃ q : B, ∀ x ∈ Z p.1, weightedCopies F x ∈ Z q.1 := fun p => by
     have := p.2.1.1.1
-    obtain ⟨q, a, b⟩ := Ideal.exists_minimalPrimes_le (I := transfer_coefficient_sum_vanishing S) (J := p.1.comap (bind₁ F)) fun P h => p.2.1.1.2 (bind_mem_cone_ideal_of_mapsTo hF st P h)
+    obtain ⟨q, a, b⟩ := Ideal.exists_minimalPrimes_le (I := coneVanishingIdeal S) (J := p.1.comap (bind₁ F)) fun P h => p.2.1.1.2 (bind_mem_cone_ideal_of_mapsTo hF st P h)
     have m : ∀ x ∈ Z p.1, weightedCopies F x ∈ Z q := fun x hx => ⟨st x hx.1, fun P h => mem_homogeneousVanishing_iff.2 (by
       rintro _ rfl c
       obtain ⟨c, rfl⟩ := IsAlgClosed.exists_pow_nat_eq c d0
@@ -193,23 +193,23 @@ theorem interp [IsAlgClosed k] [Fintype ι] {F : ι → MvPolynomial ι k} (hF :
   rw [Function.iterate_add_apply] at e
   generalize s^[a] p₀ = p at e
   refine ⟨n, by omega, Z p.1, fun x h => h.1, ?_, fun x h => by have := it n p x h; rwa [← e] at this, p.2.2⟩
-  obtain ⟨q, hq, h⟩ := (p.2.1.1.1.inf_le' (s := fin.toFinset) (f := fun q => transfer_coefficient_sum_vanishing (Z q))).1 (le_trans (fun P h => mem_homogeneousVanishing_iff.2 fun x hx => by
+  obtain ⟨q, hq, h⟩ := (p.2.1.1.1.inf_le' (s := fin.toFinset) (f := fun q => coneVanishingIdeal (Z q))).1 (le_trans (fun P h => mem_homogeneousVanishing_iff.2 fun x hx => by
     obtain ⟨q, hq, a⟩ := hMinPrime x hx
-    exact mem_homogeneousVanishing_iff.1 (Finset.inf_le (f := fun q => transfer_coefficient_sum_vanishing (Z q)) (fin.mem_toFinset.2 hq) h) x a) p.2.1.1.2)
+    exact mem_homogeneousVanishing_iff.1 (Finset.inf_le (f := fun q => coneVanishingIdeal (Z q)) (fin.mem_toFinset.2 hq) h) x a) p.2.1.1.2)
   have : q = p.1 := le_antisymm ((le q).trans h) (p.2.1.2 (fin.mem_toFinset.1 hq).1 ((le q).trans h))
   subst this
   rw [le_antisymm h (le _)]
   exact p.2.1.1.1
 theorem dim [Infinite k] [Fintype ι] {S : Set (ι → k)} (s0 : ∀ x ∈ S, x ≠ 0) (inf : ¬ ProjectivelyFinite S) :
-    ∃ κ : ℕ, 0 < κ ∧ Algebra.trdeg k (MvPolynomial ι k ⧸ transfer_coefficient_sum_vanishing S) = (κ + 1 : ℕ) := by
+    ∃ κ : ℕ, 0 < κ ∧ Algebra.trdeg k (MvPolynomial ι k ⧸ coneVanishingIdeal S) = (κ + 1 : ℕ) := by
   obtain ⟨i, j, h⟩ : ∃ i j, {a | ∃ x ∈ S, x i ≠ 0 ∧ a = x j / x i}.Infinite := by
     by_contra! h
     refine inf ⟨_, Set.finite_iUnion fun i => Set.Finite.pi' fun j => h i j, fun x hx => ?_⟩
     obtain ⟨i, hi⟩ := Function.ne_iff.1 (s0 x hx)
     exact ⟨fun j => x j / x i, Set.mem_iUnion.2 ⟨i, fun j => ⟨x, hx, hi, rfl⟩⟩, x i, funext fun j => (mul_div_cancel₀ _ hi).symm⟩
-  have ind : AlgebraicIndependent k fun a : Fin 2 => Ideal.Quotient.mkₐ k (transfer_coefficient_sum_vanishing S) (![X i, X j] a) := by
+  have ind : AlgebraicIndependent k fun a : Fin 2 => Ideal.Quotient.mkₐ k (coneVanishingIdeal S) (![X i, X j] a) := by
     refine algebraicIndependent_iff.2 fun Q hQ => ?_
-    have m : bind₁ ![X i, X j] Q ∈ transfer_coefficient_sum_vanishing S := Ideal.Quotient.eq_zero_iff_mem.1 (by
+    have m : bind₁ ![X i, X j] Q ∈ coneVanishingIdeal S := Ideal.Quotient.eq_zero_iff_mem.1 (by
       rw [← comp_aeval_apply] at hQ; exact hQ)
     have z : bind₁ ![X 0, X 0 * X 1] Q = (0 : MvPolynomial (Fin 2) k) := by
       refine funext_set ![Set.univ, _] (Fin.forall_fin_two.2 ⟨Set.infinite_univ, h⟩) fun v hWitness => ?_
@@ -223,7 +223,7 @@ theorem dim [Infinite k] [Fintype ι] {S : Set (ι → k)} (s0 : ∀ x ∈ S, x 
     congr 2
     refine funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;> simp [weightedCopies]
     field_simp
-  obtain ⟨n, hn⟩ := Cardinal.lt_aleph0.1 (show Algebra.trdeg k (MvPolynomial ι k ⧸ transfer_coefficient_sum_vanishing S) < _ from trdeg_lt_aleph0_of_finiteType)
+  obtain ⟨n, hn⟩ := Cardinal.lt_aleph0.1 (show Algebra.trdeg k (MvPolynomial ι k ⧸ coneVanishingIdeal S) < _ from trdeg_lt_aleph0_of_finiteType)
   have l := ind.cardinalMk_le_trdeg
   rw [hn, Cardinal.mk_fin, Nat.cast_le] at l
   exact ⟨n - 1, by omega, by rw [hn, Nat.sub_add_cancel (by omega)]⟩
@@ -519,7 +519,7 @@ theorem chartData2 [IsAlgClosed Q] [Algebra ℚ k] {M δ e : ℕ} (two : 2 ≤ �
     rintro x hx rfl
     obtain ⟨i, a, b⟩ := (Eventually.and hx σ.rep_zero_eventually).exists
     exact ((A i).mem _ a).1 (funext fun _ => b)
-  have nd : ∀ x, (∀ P ∈ transfer_coefficient_sum_vanishing S, eval x P = 0) → weightedCopies F x = 0 → x = 0 := fun x hx h => by_contra fun x0 => by
+  have nd : ∀ x, (∀ P ∈ coneVanishingIdeal S, eval x P = 0) → weightedCopies F x = 0 → x = 0 := fun x hx h => by_contra fun x0 => by
     have : ∀ i, ∃ P : MvPolynomial (Fin (M + 1)) k, P.IsHomogeneous e ∧ (∀ y ∈ (A i).S, eval y P = 0) ∧
         (r x i ≠ 0 ∧ weightedCopies (A i).g (r x i) = 0 → eval (r x i) P ≠ 0) := fun i => by
       by_cases c : r x i ≠ 0 ∧ weightedCopies (A i).g (r x i) = 0
@@ -566,15 +566,15 @@ theorem chartData2 [IsAlgClosed Q] [Algebra ℚ k] {M δ e : ℕ} (two : 2 ≤ �
     filter_upwards [hFIterate x, it m x] with i a b
     rw [hEq6 i] at a
     exact a.trans b.symm
-  have hNilIter : ∀ m x, (∀ P ∈ transfer_coefficient_sum_vanishing S, eval x P = 0) → (weightedCopies F)^[m] x = 0 → x = 0 := fun m => by
+  have hNilIter : ∀ m x, (∀ P ∈ coneVanishingIdeal S, eval x P = 0) → (weightedCopies F)^[m] x = 0 → x = 0 := fun m => by
     induction m with
     | zero => exact fun _ _ h => h
     | succ m ih => exact fun x a h => nd x a (ih _ (fun P b => (eval_bind4 F x P).symm.trans (a _ (bind_mem_cone_ideal_of_mapsTo hF st P b))) h)
   rw [← hFIterEq] at st'
   have mp := bind_mem_cone_ideal_of_mapsTo hF' st'
-  have hNilF : ∀ x, (∀ P ∈ transfer_coefficient_sum_vanishing S', eval x P = 0) → weightedCopies F' x = 0 → x = 0 := fun x a h =>
+  have hNilF : ∀ x, (∀ P ∈ coneVanishingIdeal S', eval x P = 0) → weightedCopies F' x = 0 → x = 0 := fun x a h =>
     hNilIter m x (fun P b => a P (vanishing_antitone sub b)) (hFIterEq ▸ h)
-  refine ⟨δ ^ m, κ, f, F', transfer_coefficient_sum_vanishing S', two.trans (Nat.le_self_pow m0.ne' δ), hf, co, pr, homogeneous_component_mem_cone_ideal3 S', mp, hNilF, hKappaLe, hKappaSpec, ?_, ?_⟩
+  refine ⟨δ ^ m, κ, f, F', coneVanishingIdeal S', two.trans (Nat.le_self_pow m0.ne' δ), hf, co, pr, homogeneous_component_mem_cone_ideal3 S', mp, hNilF, hKappaLe, hKappaSpec, ?_, ?_⟩
   · rintro x ⟨x0, on, hRightInv3, pre⟩
     refine ⟨fun a => x0 (hNilF x on a), fun P b => (eval_bind4 F' x P).symm.trans (on _ (mp P b)), fun j => ?_,
       (Eventually.and pre (hFIterate x)).mono fun i a => ?_⟩

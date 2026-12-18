@@ -15,11 +15,11 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.scaleParams
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem scale_hypotheses_of_bounds {M n : ℕ} {c₀ J t : ℝ} (hM : c₀ ≤ M) (hT : 10 ^ 6 * ((hWMeasurable M n : ℝ) + 1) ^ 3 ≤ t)
     (hK : t ^ combinedParameterBound M n ≤ J) (hLogBound28 : Real.log J ≤ t) :
-    ContainsSpecialLinear2 n (exponentialParameterOffset M n) (parameterProductMaximum M n) c₀ J t ∧ ∀ k ≤ combinedParameterBound M n, t ^ k ≤ J := by
+    LargeParameterBounds n (exponentialParameterOffset M n) (parameterProductMaximum M n) c₀ J t ∧ ∀ k ≤ combinedParameterBound M n, t ^ k ≤ J := by
   have m0 : (0 : ℝ) ≤ hWMeasurable M n := Nat.cast_nonneg _
   have m1 : (n : ℝ) ≤ hWMeasurable M n := Nat.cast_le.2 (le_trans (le_max_left n 10) (le_max_left _ _))
   have hMLeMax : (M : ℝ) ≤ hWMeasurable M n := Nat.cast_le.2 (le_max_right _ _)
@@ -41,7 +41,7 @@ theorem scale_hypotheses_of_bounds {M n : ℕ} {c₀ J t : ℝ} (hM : c₀ ≤ M
 theorem exists_frobenius_data_with_prescribed_sizes {A : ArithmeticModel} (d : DegreeTheory A) {c₀ : ℝ} {M n : ℕ} {J t : ℝ} (hc : d.DegreeEstimates c₀) (hM : c₀ ≤ M)
     (hT : 10 ^ 6 * ((hWMeasurable M n : ℝ) + 1) ^ 3 ≤ t) (hK : t ^ combinedParameterBound M n ≤ J) (hLogBound28 : Real.log J ≤ t) (𝔖 : Finset ℝ)
     (h𝔖 : ∀ z ∈ 𝔖, t ^ 2 ≤ z ∧ z ≤ 2 * J) (card : 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3) :
-    ∃ S : FrobeniusData d n, ParameterSet S (exponentialParameterOffset M n) J t ∧ ContainsSpecialLinear2 n (exponentialParameterOffset M n) (parameterProductMaximum M n) S.c₀ J t ∧ S.sizes = 𝔖 ∧ S.c₀ = c₀ := by
+    ∃ S : PrimePowerApproximationData d n, ParameterSet S (exponentialParameterOffset M n) J t ∧ LargeParameterBounds n (exponentialParameterOffset M n) (parameterProductMaximum M n) S.c₀ J t ∧ S.sizes = 𝔖 ∧ S.c₀ = c₀ := by
   obtain ⟨hB, scale2⟩ := scale_hypotheses_of_bounds hM hT hK hLogBound28
   have m1 : n ≤ hWMeasurable M n := le_trans (le_max_left n 10) (le_max_left _ _)
   have hTenLe : 10 ≤ hWMeasurable M n := le_trans (le_max_right n 10) (le_max_left _ _)

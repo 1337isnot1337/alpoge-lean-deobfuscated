@@ -22,7 +22,7 @@ def homogenizingWeight {s m : ℕ} (v : UnitShiftVar s m) : ℕ := p ^ ((v.2 : �
 
 def normalizedWittProduct {A : Type} [CommRing A] {s m : ℕ} (y : UnitShiftVar s m → A) (n : ℕ) (i : Fin s) :
     WittVector p A :=
-  mul_vec_eq_of_cm_fixed_torsion p 1 (fun j => y (none, j)) ^ n * mul_vec_eq_of_cm_fixed_torsion p 1 (fun j => y (some i, j))
+  wittVectorOfFiniteTail p 1 (fun j => y (none, j)) ^ n * wittVectorOfFiniteTail p 1 (fun j => y (some i, j))
 
 def normalizedPowerSubstitution (R : Type) [CommRing R] {s m : ℕ} (e : Fin s → ℤ) (v : Fin s × Fin m) :
     MvPolynomial (UnitShiftVar s m) R :=
@@ -47,13 +47,13 @@ def unitShiftPolynomial (R : Type) [CommRing R] {s m : ℕ} (W : ℕ) (e : Fin s
         unitShiftHomogenizingFactor p R v ^ b v
 
 theorem witt_of_coords_coeff_zero {A : Type} [CommRing A] {m : ℕ} (x₀ : A) (y : Fin m → A) :
-    (mul_vec_eq_of_cm_fixed_torsion p x₀ y).coeff 0 = x₀ := by
-  simp [mul_vec_eq_of_cm_fixed_torsion]
+    (wittVectorOfFiniteTail p x₀ y).coeff 0 = x₀ := by
+  simp [wittVectorOfFiniteTail]
 
 theorem witt_of_coords_coeff_succ {A : Type} [CommRing A] {m : ℕ} (x₀ : A) (y : Fin m → A) {j : ℕ}
     (h : j < m) :
-    (mul_vec_eq_of_cm_fixed_torsion p x₀ y).coeff (j + 1) = y ⟨j, h⟩ := by
-  simp [mul_vec_eq_of_cm_fixed_torsion, h]
+    (wittVectorOfFiniteTail p x₀ y).coeff (j + 1) = y ⟨j, h⟩ := by
+  simp [wittVectorOfFiniteTail, h]
 
 theorem witt_pow_coeff_zero3 {A : Type} [CommRing A] (x : WittVector p A) (n : ℕ) : (x ^ n).coeff 0 =
     x.coeff 0 ^ n := by
@@ -69,11 +69,11 @@ theorem map_normalized_witt_product {A B : Type} [CommRing A] [CommRing B] (g : 
 
 theorem unit_witt_variables_filtered {R : Type} [CommRing R] {s m : ℕ} (c : Option (Fin s)) :
     WittFilteredShifted (weightFiltration5 (R := R) (unitShiftWeight p (s := s) (m := m))) 0 m
-      (mul_vec_eq_of_cm_fixed_torsion p (A := MvPolynomial (UnitShiftVar s m) R) 1 fun j => X (c, j)) := by
+      (wittVectorOfFiniteTail p (A := MvPolynomial (UnitShiftVar s m) R) 1 fun j => X (c, j)) := by
   intro j _
   rcases j with _ | j
-  · simpa [mul_vec_eq_of_cm_fixed_torsion] using (weightFiltration5 (R := R) (unitShiftWeight p (s := s) (m := m))).one
-  · simp only [mul_vec_eq_of_cm_fixed_torsion, WittVector.coeff_mk]
+  · simpa [wittVectorOfFiniteTail] using (weightFiltration5 (R := R) (unitShiftWeight p (s := s) (m := m))).one
+  · simp only [wittVectorOfFiniteTail, WittVector.coeff_mk]
     split_ifs with h
     · refine weighted_filtration_monotone _ (le_of_eq ?_)
           (variable_mem_weight_bound (R := R) (unitShiftWeight p (s := s) (m := m)) (c, ⟨j, h⟩))
@@ -98,8 +98,8 @@ theorem normalized_power_substitution_mem {R : Type} [CommRing R] {s m : ℕ} [C
   ring
 
 theorem normalized_substitution_weight_bound (K : Type) [Field K] [CharP K p] {R : Type} [CommRing R] [Algebra K R] {s m W : ℕ}
-    (e : Fin s → ℤ) (q : ChartPolynomial R s m) (hq : WeightedDegeneration (chartVariableWeight p) W q) :
-        WeightedDegeneration (unitShiftWeight p) W (aeval (normalizedPowerSubstitution p R e) q) := by
+    (e : Fin s → ℤ) (q : ChartPolynomial R s m) (hq : WeightedDegreeAtMost (chartVariableWeight p) W q) :
+        WeightedDegreeAtMost (unitShiftWeight p) W (aeval (normalizedPowerSubstitution p R e) q) := by
   rcases subsingleton_or_nontrivial R with hR | hR
   · intro b hb
     exact absurd (Subsingleton.elim _ _) (mem_support_iff.mp hb)
@@ -159,8 +159,8 @@ theorem homogenizing_factor_weight_bound {R : Type} [CommRing R] {s m : ℕ} (v 
 
 theorem unit_shift_polynomial_weight_bound (K : Type) [Field K] [CharP K p] {R : Type} [CommRing R] [Algebra K R]
     {s m W : ℕ}
-    (e : Fin s → ℤ) (q : ChartPolynomial R s m) (hq : WeightedDegeneration (chartVariableWeight p) W q) :
-        WeightedDegeneration (wittReductionWeight p) (2 * W) (unitShiftPolynomial p R W e q) := by
+    (e : Fin s → ℤ) (q : ChartPolynomial R s m) (hq : WeightedDegreeAtMost (chartVariableWeight p) W q) :
+        WeightedDegreeAtMost (wittReductionWeight p) (2 * W) (unitShiftPolynomial p R W e q) := by
   classical
   have hq'' := normalized_substitution_weight_bound p K e q hq
   rw [← mem_iff_weighted_degree_le]
@@ -237,7 +237,7 @@ theorem normalized_product_coeff_eq {A : Type} [CommRing A] [CharP A p] (hPrime3
     (i : Fin s) {n : ℕ} (hn : n ≤ m) :
     (normalizedWittProduct p (scaledWittCoordinates p (m := m) u u' a fun i => t i * a) (e i % (p : ℤ) ^ m).toNat i).coeff n =
       x' i ^ p ^ n * (x i).coeff n := by
-  have hα : WittVector.truncate (m + 1) (mul_vec_eq_of_cm_fixed_torsion p 1 fun j =>
+  have hα : WittVector.truncate (m + 1) (wittVectorOfFiniteTail p 1 fun j =>
       scaledWittCoordinates p (m := m) u u' a (fun i => t i * a) (none, j)) =
       WittVector.truncate (m + 1) (WittVector.teichmuller p a * u) := by
     rw [WittAuxiliary.truncate_eq_iff_coeff]
@@ -249,7 +249,7 @@ theorem normalized_product_coeff_eq {A : Type} [CommRing A] [CharP A p] (hPrime3
     · rw [witt_of_coords_coeff_succ p _ _ (by omega : j < m)]
       rfl
   have hβ : WittVector.truncate (m + 1)
-      (mul_vec_eq_of_cm_fixed_torsion p 1 fun j => scaledWittCoordinates p (m := m) u u' a (fun i => t i * a) (some i, j)) =
+      (wittVectorOfFiniteTail p 1 fun j => scaledWittCoordinates p (m := m) u u' a (fun i => t i * a) (some i, j)) =
       WittVector.truncate (m + 1) (WittVector.teichmuller p (t i * a) * u' i) := by
     rw [WittAuxiliary.truncate_eq_iff_coeff]
     intro j hj

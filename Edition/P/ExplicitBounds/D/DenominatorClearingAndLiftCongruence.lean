@@ -1,6 +1,6 @@
 /- Reading edition
-Clears denominators in polynomial evaluations to deduce prime power divisibility and
-transfer lifting congruences to the enlarged point data.
+For prime p ∤ q, scaledCongruence mod p^n, y(pl j f)=w j f, and ρ(y/q^e)=0, clears
+q-powers for p^n ∣ eval z (ρ c) and lifts scaledCongruence to evaluationTuple.
 -/
 
 import P.ExplicitBounds.L.LiftedPointValuesAndExponents

@@ -108,7 +108,7 @@ theorem parameterFiber (ch : N.BoundedFrobeniusPrime) : factorization3 := by
   have hParameterFiberEq : ∀ y ∈ D.X, ∀ s, K.parameterFiber (s, K.cd y) = EntrywiseAnalyticAt.P.E D y * K.B.map star := fun y hy s =>
     congrArg (D.e2 · * K.B.map star) (K.bij.2 y hy).2.2
   obtain ⟨Λ, l1, hMappedFiberEq⟩ : ∃ Λ : Matrix (Fin K.N) (Fin K.N) ℂ, K.lam c = c.s * det Λ ∧ (K.parameterFiber (1, K.cd c.y)).map c.σ = c.h⁻¹ * K.parameterFiber (c.s, K.cd c.y') * Λ :=
-    ⟨_, rfl, by rw [hParameterFiberEq _ c.ok.1, hParameterFiberEq _ c.ok.2.1, Matrix.mul_assoc c.h⁻¹, ← eventual_base_mem K c idealUnit ch, nonsing_inv_mul_cancel_left _ _ u]⟩
+    ⟨_, rfl, by rw [hParameterFiberEq _ c.ok.1, hParameterFiberEq _ c.ok.2.1, Matrix.mul_assoc c.h⁻¹, ← scaled_matrix_map_factorization K c idealUnit ch, nonsing_inv_mul_cancel_left _ _ u]⟩
   have hNMulLambdaEqOne : n (c.s, K.cd c.y') * Λ = 1 := by
     rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc c.h⁻¹, ← hMappedFiberEq, ← map_mul5, hParameterFiberEq _ c.ok.1, (ChartVectorFieldCalculus.parameterFiber K idealUnit ch c.ok.1).2.2, map_one_ringEquiv]
   have hDetNMulDetLambdaEqOne : (n (c.s, K.cd c.y')).det * Λ.det = 1 := by rw [← det_mul, hNMulLambdaEqOne, det_one]

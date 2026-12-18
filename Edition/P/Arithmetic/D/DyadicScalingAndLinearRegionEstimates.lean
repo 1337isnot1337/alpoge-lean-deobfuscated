@@ -57,15 +57,15 @@ end QuadraticIrrationalStrip
 
 open QuadraticIrrationalStrip in
 theorem assemble_scaled_affine_line_estimate : EvenCaseAssembly := by
-  intro hChain hDerivBound hIrrApprox hSize hMainApp f k a b ha hHomogMonic hk hEstimateStep
-  obtain ⟨F, a', b', hFSpec, hF, hsupp, htop, -⟩ := id hEstimateStep
+  intro hChain hDyadic hIrrApprox hSize hMainApp f k a b ha hHomogMonic hk hEstimateStep
+  obtain ⟨F, a', b', haPrimeNeA, hF, hsupp, htop, -⟩ := id hEstimateStep
   set n : ℕ := (4 * k + 2) * k with hn
   have hn1 : 1 ≤ n := by rw [hn]; nlinarith
   set ε : ℝ := 1 / (48 * n : ℝ) with hsEq2
   have hε : 0 < ε := by positivity
   obtain ⟨H₁, C₁, hH₁, hC₁, hchain⟩ := hChain f ε hε
   obtain ⟨H₂, sizeConst, hH₂, kappa, c₀, hKappa, hc₀, hsize⟩ := hSize f k a b ε hk hε hEstimateStep
-  have hd : 0 < |a' - a| := abs_pos.mpr (sub_ne_zero.mpr hFSpec)
+  have hd : 0 < |a' - a| := abs_pos.mpr (sub_ne_zero.mpr haPrimeNeA)
   set κ : ℝ := min kappa (min (1 / 4) (|a' - a| / 4)) with hKappaDef
   have hκ : 0 < κ := lt_min hKappa (lt_min (by norm_num) (by positivity))
   have hKappaLe13 : κ ≤ kappa := min_le_left _ _
@@ -81,7 +81,7 @@ theorem assemble_scaled_affine_line_estimate : EvenCaseAssembly := by
   set D₀ : ℝ := (c₂ * sizeConstMax) ^ ε with hDAux
   have hD0Nonneg : 0 ≤ D₀ := by positivity
   set Γ : ℝ := (A₀ * c₂ * D₀) ^ (k - 2) with hΓ
-  obtain ⟨countConst, hCount⟩ := card_quadratic_irrational_strip_le F k a b a' b' κ sizeConstMax Γ hk ha hHomogMonic hFSpec hκ hκ₁ hKappaLe hsupp htop hMainApp hIrrApprox
+  obtain ⟨countConst, hCount⟩ := card_quadratic_irrational_strip_le F k a b a' b' κ sizeConstMax Γ hk ha hHomogMonic haPrimeNeA hκ hκ₁ hKappaLe hsupp htop hMainApp hIrrApprox
   have hsub : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ curveNeighborhood 1 a κ c →
       ((z.1 : ℚ), (z.2 : ℚ)) ∈ curveNeighborhood 1 a kappa c₀ := by
     intro z hz
@@ -90,7 +90,7 @@ theorem assemble_scaled_affine_line_estimate : EvenCaseAssembly := by
     exact ⟨le_trans hz.1 (mul_le_mul_of_nonneg_right hKappaLe13 hWitness),
       lt_of_le_of_lt (le_max_left _ _) hz.2⟩
   refine ⟨κ, c, hκ, lt_of_lt_of_le one_pos (le_max_right _ _), ?_⟩
-  refine hDerivBound f (H₁ * H₂) (curveNeighborhood 1 a κ c) (1 / 8) (max sizeConstMax (2 * max countConst 0)) ((4 * k + 2 : ℕ) : ℝ)
+  refine hDyadic f (H₁ * H₂) (curveNeighborhood 1 a κ c) (1 / 8) (max sizeConstMax (2 * max countConst 0)) ((4 * k + 2 : ℕ) : ℝ)
     (mul_ne_zero hH₁ hH₂) (by norm_num) ?_ ?_ ?_
   · rintro ⟨p, q⟩ hz
     have h : c < (q : ℝ) := hz.2
@@ -106,16 +106,16 @@ theorem assemble_scaled_affine_line_estimate : EvenCaseAssembly := by
         mul_le_mul_of_nonneg_right (le_trans (le_max_left _ _) (le_max_left _ _)) h0
   · intro N B hN hB T hT
     have hM : 1 ≤ 2 * N := by linarith
-    obtain ⟨hr, hDistLe, hMulVecY, hRootPow⟩ := root_scale_power_identities (2 * N) n hM hn1
+    obtain ⟨hr, hrLeY, hTwoNEqYPow48, hRootPow⟩ := root_scale_power_identities (2 * N) n hM hn1
     set r : ℝ := (2 * N) ^ (1 / (48 * n : ℝ)) with hrDef
     set y : ℝ := r ^ n with hyDef
-    have hy : 1 ≤ y := le_trans hr hDistLe
+    have hy : 1 ≤ y := le_trans hr hrLeY
     have hy0 : 0 ≤ y := by linarith
     have hNNonneg : 0 ≤ N := by linarith
     have hCountApp := hCount y B T hy hB ?_
     · have hYPowLe : y ^ 42 ≤ 2 * N ^ (7 / 8 : ℝ) := by
         have e1 : y ^ 42 = (2 * N) ^ (7 / 8 : ℝ) := by
-          rw [hMulVecY, ← Real.rpow_natCast y 48, ← Real.rpow_mul hy0, ← Real.rpow_natCast y 42]
+          rw [hTwoNEqYPow48, ← Real.rpow_natCast y 48, ← Real.rpow_mul hy0, ← Real.rpow_natCast y 42]
           norm_num
         have e2 : (2 : ℝ) ^ (7 / 8 : ℝ) ≤ 2 := by
           calc (2 : ℝ) ^ (7 / 8 : ℝ) ≤ 2 ^ (1 : ℝ) :=
@@ -145,9 +145,9 @@ theorem assemble_scaled_affine_line_estimate : EvenCaseAssembly := by
               (by positivity) (by positivity)
           _ = sizeConstMax * (2 * N * r) := by rw [Real.rpow_add (by positivity), Real.rpow_one]
           _ ≤ sizeConstMax * y ^ 49 := by
-            rw [pow_succ, ← hMulVecY]
+            rw [pow_succ, ← hTwoNEqYPow48]
             gcongr
-      · have hStepEst := iterate_pderiv_linear_forms_bound f F a b a' b' hFSpec hF C₁ ε (by linarith) z (hchain z hLeftNe) (k - 2)
+      · have hStepEst := iterate_pderiv_linear_forms_bound f F a b a' b' haPrimeNeA hF C₁ ε (by linarith) z (hchain z hLeftNe) (k - 2)
         have hBudgetApp := budget_le_dyadic_linear_bound a κ B z hκ.le hκ₁ hB h1 h2 ht.1
         have hBudgetPos : 0 < budget z := by unfold budget; positivity
         have hBC : B ≤ sizeConstMax * (2 * N) ^ (4 * k + 2) :=
@@ -182,7 +182,7 @@ theorem assemble_scaled_affine_line_estimate : EvenCaseAssembly := by
           _ = Γ * B ^ (k - 2) * r ^ ((4 * k + 2) * (k - 2)) * (2 * N) := by
             rw [hΓ, pow_mul, mul_pow, mul_pow]
           _ ≤ Γ * B ^ (k - 2) * y * y ^ 48 := by
-            rw [← hMulVecY]
+            rw [← hTwoNEqYPow48]
             gcongr
           _ = Γ * B ^ (k - 2) * y ^ 49 := by ring
 

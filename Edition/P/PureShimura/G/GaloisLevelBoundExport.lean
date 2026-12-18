@@ -14,7 +14,7 @@ open Matrix Module NumberField PureShimura2.L PureShimura2.LinearGroup PureShimu
 open Transfer4 (RulePiece logT ForwardStep)
 open scoped IntermediateField
 theorem _root_.PureShimuraBounds2.EffectiveStabilizerBounds.bound_of_galois_inputs (f1 : ThetaMatrixArithmetic.pairedRowProduct) (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (c2 : F.hTwoLeC) (m0 : FrobeniusNorm) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (t1 : StabilizerFixesCentralizerModLevel) (truncWittVars_of_not_dvd : SelfCorrespondencePreservesLeafSpace)
-    (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.geomProduct S := by
+    (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.PairedSubspaceWitnessFromTowerBounds S := by
   rintro D U₀ D' shiftedIndex weightedSections n hFlipConjugate cI hModelExists hSchemeBound iso ⟨c, _, core⟩ ⟨cP, _, rank_and_reduction_of_inputs⟩
   haveI : NumberField (⊥ : ComplexSubfield) := ⟨⟩
   have : (NumberField.discr (⊥ : ComplexSubfield)).natAbs ≤ weightedSections := by
@@ -45,7 +45,7 @@ theorem _root_.PureShimuraBounds2.EffectiveStabilizerBounds.bound_of_galois_inpu
     have := Real.log_le_self (Nat.cast_nonneg d.natAbs)
     have := Real.log_le_self (Nat.cast_nonneg r)
     exact h.trans ((pow_le_pow_left₀ (by positivity) (by push_cast; linarith) cP).trans_eq (Nat.cast_pow _ _).symm)
-  have fx : ∀ {z} {V : ShiftedBaseIndex D.n} {σ u}, (∀ a ∈ V, IsKilledByAd D z a) → (S.C D).GaloisCompatibleData σ z z u → IsTrivialModOnSubspace V u := fun h m N p a v i =>
+  have fx : ∀ {z} {V : RationalSubspace D.n} {σ u}, (∀ a ∈ V, IsKilledByAd D z a) → (S.C D).GaloisCompatibleData σ z z u → IsTrivialModOnSubspace V u := fun h m N p a v i =>
     t1 D _ _ _ _ m a (h _ v) N i p
   have pair : ∀ W r : ℕ, X ≤ W → r ≤ W → 0 < r → 3 ∣ r → ∃ q N, q.Coprime r ∧ N + q ≤ W ^ c₃ ∧ HasIntegralScaling ψ q N := fun W r hWidthBound periodVector3 hRPos hThreeDvdR => by
     obtain ⟨cube_apply_eq_zero, hScaleLe4, hScaleSpec, hInitialBound⟩ := x0 W hWidthBound

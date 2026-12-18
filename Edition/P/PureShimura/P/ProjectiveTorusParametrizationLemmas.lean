@@ -12,10 +12,10 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.T
 open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits Witness K A MvPowerSeries
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement)
 open Transfer4 (logT CoordDual queryKey)
 
-variable {D : Datum2} {C : D.ThetaFamilyData} {p d M M' B : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q Q' : CoordinateFamily e} {y y' : Vec2 D.n ℝ} {F F' : hFLe3 e}
+variable {D : Datum2} {C : D.ThetaFamilyData} {p d M M' B : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q Q' : CoordinateFamily e} {y y' : Vec2 D.n ℝ} {F F' : EnvironmentMatrix e}
   {a a' k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {α : SquareMatrix D.n ℚ} {c c' : GaussianRayAgreement e.w C e.s 3} {x x' : c.R →+* e.w.V} {g h h' κ : SquareMatrix e.s.N ℂ}
   {j Y : SquareMatrix e.s.N e.w.V} {Z : Vec2 e.s.N e.w.V} {z : Vec2 e.s.N ℂ}
 theorem height_p_power_of_coprime {i : ℕ} (u : IsBoundedIsogeny D D (d * p ^ i) α) (cd : d.Coprime p) (m : auxWidth p α ∈ levelCongruenceSet D p 3) : IsBoundedIsogeny D D (p ^ i) α := by
@@ -43,7 +43,7 @@ theorem congruent_quotient (u : a ∈ levelCongruenceSet D p M) (u' : a' ∈ lev
   have := congr_mul_right (congruent_one_zero_iff.1 m.2.2) (sameValueAt_trans (sameValueAt_symm (congruentMod_mul_left (fun _ => entry_bound_one_of_mem_levelSet i) (congr_mul_right (fun _ => entry_bound_one_of_mem_levelSet m) u.2.1)))
     (sameValueAt_trans t (congr_mul_right (fun _ => entry_bound_one_of_mem_levelSet m') u'.2.1)))
   rwa [one_mul, one_mul, mul_assoc, gen_mul_inv h3 m.1, mul_one] at this
-theorem rel_iff_exists_congruence (L : logT p M) (r : HasLocalFactorNetwork M k P y F) : HasLocalFactorNetwork M k P y' F' ↔ ∃ γ ∈ D.level2 M, y' = act2 γ y ∧ F' * criterion_of_coordinate_denominators (castMap2 γ) = F := by
+theorem rel_iff_exists_congruence (L : logT p M) (r : HasLocalFactorNetwork M k P y F) : HasLocalFactorNetwork M k P y' F' ↔ ∃ γ ∈ D.level2 M, y' = act2 γ y ∧ F' * ratMatrixToComplex (castMap2 γ) = F := by
   obtain ⟨m, a, u, w⟩ := r
   refine ⟨fun ⟨_, a', u', w'⟩ => ?_, fun ⟨γ, g, s, t⟩ => ?_⟩
   · obtain ⟨d, cd, α, hk, t1, (t2 : a' * k = _ * (a * k)), hEstimate13⟩ := eq_trans (eq_symm w) w'
@@ -66,7 +66,7 @@ theorem exists_network_change_coprime (L : logT p M) (r : HasLocalFactorNetwork 
 theorem exists_network_of_change (L : logT p M) (r : HasLocalFactorNetwork M k P y F) (s : IntegralChangeOfBasis P Q) : ∃ y' F', HasLocalFactorNetwork M k Q y' F' :=
   (exists_network_change_coprime h3 L r s L.1 L.2.2 (dvd_mul_left _ _)).imp fun _ a => a.imp fun _ a => a.1
 theorem exists_equalizer_translate {i : ℕ} (l : 3 ∣ M) (r : HasLocalFactorNetwork M k P y F) (v : SingleStepContraction (p ^ i) P Q) (r' : HasLocalFactorNetwork M k' Q y' F') :
-    ∃ α ∈ diagonalEqualizer D i M (k' * k⁻¹), y' = translateWitt α y ∧ F' * criterion_of_coordinate_denominators α = F := by
+    ∃ α ∈ diagonalEqualizer D i M (k' * k⁻¹), y' = translateWitt α y ∧ F' * ratMatrixToComplex α = F := by
   obtain ⟨m, a, u, w⟩ := r
   obtain ⟨m', a', u', d', c', β', hBetaRel, (t1 : y' = _), (t2 : a' * k' = _), (hEstimate13 : F' * _ = _)⟩ := r'
   obtain ⟨d, c, β, hBetaSpec, (s1 : _ = translateWitt β y), (s2 : _ = _ * (a * k)), (mulVec_eq_zero_of_det_ne_zero : _ = F)⟩ := eq_symm w
@@ -233,7 +233,7 @@ theorem scaled_adjoint_product_nonneg : GlobalPositivityFromOnePoint := fun D C 
   obtain ⟨Z, rfl, t⟩ := exists_nilpotent_of_block s
   rw [pow_one]
   have t := scheme_bound_of_valuation_and_height t p
-  obtain ⟨x', Y, -, y, -, f'⟩ := o097893 (E.K ⊤) (bounded_descent_of_flatness u.1) E.isChartPlace_span_prime x (bounded_mul4 (adExp_preserves_of_irreducibleClosed E.hRelation3 (ad_cube_zero_neg t) fun _ _ => trivial) a) (pi_dvd_exp_neg_mul_of_weight_lt f)
+  obtain ⟨x', Y, -, y, -, f'⟩ := exists_lift_weightTriangular_mul_inv (E.K ⊤) (bounded_descent_of_flatness u.1) E.isChartPlace_span_prime x (bounded_mul4 (adExp_preserves_of_irreducibleClosed E.hRelation3 (ad_cube_zero_neg t) fun _ _ => trivial) a) (pi_dvd_exp_neg_mul_of_weight_lt f)
   exact ⟨(E.mk' t i a f u y f').1, fun Q s => ⟨E.ignoreExtra t ignoreExtra s, fun _ => E.model_hom_ext_of_projection t ignoreExtra s⟩⟩
 
 end PureShimura2.TangentSymplecticCorrespondence.T

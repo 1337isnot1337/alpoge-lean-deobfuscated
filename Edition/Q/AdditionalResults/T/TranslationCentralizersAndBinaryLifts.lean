@@ -1,7 +1,7 @@
 /- Reading edition
-Characterizes permutations commuting with fiber translations and splits off a finite
-binary vector space to obtain a lower-dimensional permutation lift under a cardinality
-bound.
+Characterizes fiberTranslationCentralizer as maps e(y,w) ↦ e(σ y, w + v y). For |D|
+* n < 2^s and nonempty X, shears by a binary additive map φ (from |ι| < 2^s) to
+split a finite ZMod 2-space F off an (s + dim F)-fiber into a Lift of dimension s.
 -/
 
 module
@@ -31,10 +31,10 @@ lemma mem_fiberTranslationCentralizer_iff {e : Y × Z ≃ X} {p : Equiv.Perm X} 
   have := h w y 0
   rw [← e.apply_symm_apply (p _), fiberPerm_apply] at this
   simpa [add_comm] using this.symm
-def LevelIndex (n s : ℕ) (π : D → Equiv.Perm X) : Prop :=
+def HasBinaryTranslationFibers (n s : ℕ) (π : D → Equiv.Perm X) : Prop :=
   ∃ (Y : Type) (_ : Fintype Y) (e : Y × BinaryVector s ≃ X), Fintype.card Y ≤ n ∧ ∀ k, π k ∈ fiberTranslationCentralizer e
 
-lemma shearMatrix {ι : Type} [Fintype ι] {s : ℕ} (h : Fintype.card ι < 2 ^ s) (f : ℕ) (b : ι → BinaryVector s)
+lemma exists_avoiding_addMonoidHom {ι : Type} [Fintype ι] {s : ℕ} (h : Fintype.card ι < 2 ^ s) (f : ℕ) (b : ι → BinaryVector s)
     (b' : ι → BinaryVector f) : ∃ φ : BinaryVector f →+ BinaryVector s, ∀ i, b i = φ (b' i) → b' i = 0 := by
   induction f with
   | zero => exact ⟨0, fun _ _ => Subsingleton.elim ..⟩
@@ -53,15 +53,15 @@ lemma shearMatrix {ι : Type} [Fintype ι] {s : ℕ} (h : Fintype.card ι < 2 ^ 
       · exact absurd (by simp [hi, h0]) (hu i)
 
 lemma unfold {F : Type} [AddCommGroup F] [Module (ZMod 2) F] [Finite F] {n s : ℕ} [Nonempty X]
-    {π : D → Equiv.Perm X} (h : LevelIndex n (s + Module.finrank (ZMod 2) F) π)
+    {π : D → Equiv.Perm X} (h : HasBinaryTranslationFibers n (s + Module.finrank (ZMod 2) F) π)
     (hs : Fintype.card D * n < 2 ^ s) : ∃ (X' : Type) (_ : Fintype X') (_ : Nonempty X')
-    (π' : D → Equiv.Perm X') (ε : X' × F ≃ X) (v : _), Lift π π' ε v ∧ LevelIndex n s π' := by
+    (π' : D → Equiv.Perm X') (ε : X' × F ≃ X) (v : _), Lift π π' ε v ∧ HasBinaryTranslationFibers n s π' := by
   obtain ⟨Y, _, e, h1, h2⟩ := h
   choose σ v hWitness using fun k => mem_fiberTranslationCentralizer_iff.1 (h2 k)
   let q := (Module.finBasis (ZMod 2) F).equivFun
   obtain ⟨t⟩ : Nonempty (BinaryVector (s + Module.finrank (ZMod 2) F) ≃ₗ[ZMod 2] BinaryVector s × F) :=
     FiniteDimensional.nonempty_linearEquiv_of_finrank_eq (by simp)
-  obtain ⟨φ, hφ⟩ := shearMatrix (ι := D × Y) (s := s) (by
+  obtain ⟨φ, hφ⟩ := exists_avoiding_addMonoidHom (ι := D × Y) (s := s) (by
     rw [Fintype.card_prod]; exact (Nat.mul_le_mul_left _ h1).trans_lt hs) _
     (fun i => (t (v i.1 i.2)).1) fun i => q (t (v i.1 i.2)).2
   let ε : (Y × BinaryVector s) × F ≃ X := Equiv.trans ⟨fun x => (x.1.1, t.symm (x.1.2 + φ (q x.2), x.2)),

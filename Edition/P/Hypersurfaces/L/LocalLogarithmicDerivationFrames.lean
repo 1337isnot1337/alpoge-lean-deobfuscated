@@ -48,7 +48,7 @@ theorem exists_dual_derivations_of_separating {τ z : Fin p → E} {δ : Fin p �
   exact ⟨fun i => ∑ a, v i a • δ a, fun i j => (e _ _).trans ((congrFun (hWitness i) j).trans (Pi.single_apply _ _ _))⟩
 def Frame2 (p : ℕ) (A : Subalgebra k E) (e σ : E) : Prop := ∃ (D : Fin p → Derivation k E E) (z : Fin p → E), (∀ b, (∀ a ∈ A, D b a ∈ A) ∧ D b e / e ∈ A) ∧ (∀ i, z i ≠ 0) ∧
   (Matrix.of fun b i => D b (z i) / z i).det = σ ^ p
-theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = Algebra.adjoin k (range γ)) (fr : ∀ D : Derivation k E E, (∀ l, D (γ l) = 0) → ∀ w, D w = 0) {τ z : Fin p → E}
+theorem exists_frame_notMem_prime [Finite ι] {γ : ι → E} (hA : A = Algebra.adjoin k (range γ)) (fr : ∀ D : Derivation k E E, (∀ l, D (γ l) = 0) → ∀ w, D w = 0) {τ z : Fin p → E}
     {δ : Fin p → Derivation k E E} (hδ : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (q : PrimeSpectrum A) {n : Fin p → ℕ} {e : E} (e0 : e ≠ 0)
     (hz : ∀ i, z i ∈ hModLoc q ∧ z i ≠ 0) (sp : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ KaehlerDifferential.D k E w = ∑ i, c i • KaehlerDifferential.D k E (z i))
     (u₁ : (∏ i, z i ^ n i) / e ∈ hModLoc q) (hInvMem42 : e / ∏ i, z i ^ n i ∈ hModLoc q) : ∃ σ : A, σ ∉ q.asIdeal ∧ Frame2 p A e σ := by

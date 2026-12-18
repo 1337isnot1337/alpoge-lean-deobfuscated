@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions
-open MvPolynomial Module E291425 Matrix
+open MvPolynomial Module ArithmeticBackground Matrix
 noncomputable section
 variable {K : Type} [Field K] {δ : ℕ}
 
@@ -19,17 +19,17 @@ def IsExceptional (f : ProjectiveEndomorphism K δ) (σ : K →+* Qbar) (b : ℕ
   ¬ GeneralPosition2 b {y : CoordSpace Qbar 2 | y ≠ 0 ∧ ∃ (m n : ℕ) (c : Qbar), (f.up σ)^[m] y = c • (f.up σ)^[n] x}
 def Flat (f : ProjectiveEndomorphism K δ) (σ : K →+* Qbar) (g : GL (Fin 3) Qbar) (U : ℝ) : Prop := ∀ y : CoordSpace Qbar 2,
   (∃ (m n : ℕ) (c : Qbar), m < n ∧ (f.up σ)^[n] y = c • (f.up σ)^[m] y) → BoundContext.algebraicTupleLogHeight (g.1 *ᵥ y) ≤ U
-structure Orthogonal2 (σ : K →+* Qbar) (m : ℕ) where
+structure ParametrizedPlaneCurve (σ : K →+* Qbar) (m : ℕ) where
   ι : Fin 3 → ProjPolynomial K 1
   q : ProjPolynomial K 2
   hom : (∀ i, (ι i).IsHomogeneous m) ∧ q.IsHomogeneous m
   hTrivialZero : ∀ t : CoordSpace Qbar 1, (∀ i, eval₂ σ t (ι i) = 0) → t = 0
   prime : Prime (MvPolynomial.map σ q)
   on : bind₁ ι q = 0
-def Orthogonal2.point2 {σ : K →+* Qbar} {m : ℕ} (C : Orthogonal2 σ m) (t : CoordSpace Qbar 1) : CoordSpace Qbar 2 := fun i => eval₂ σ t (C.ι i)
+def ParametrizedPlaneCurve.point2 {σ : K →+* Qbar} {m : ℕ} (C : ParametrizedPlaneCurve σ m) (t : CoordSpace Qbar 1) : CoordSpace Qbar 2 := fun i => eval₂ σ t (C.ι i)
 structure PreperiodicCurveChain (f : ProjectiveEndomorphism K δ) (σ : K →+* Qbar) (b D n J : ℕ) where
   (m e : ℕ → ℕ)
-  C : ∀ j, Orthogonal2 σ (m j)
+  C : ∀ j, ParametrizedPlaneCurve σ (m j)
   φ : ∀ j, HomogeneousSelfMap K 1 (e j)
   X : ℕ → Set (CoordSpace K 1)
   le : ∀ j ≤ J, m j ≤ D
@@ -44,7 +44,7 @@ def preperiodicChainDichotomy : Prop := ∀ δ b, 2 ≤ δ → ∃ q c : ℕ, �
   c * ((finrank ℚ K + D + n) * δ ^ J) ^ c < S.card →
     (∃ H₀ : ℝ, ∀ T, ∃ C : ImportedChain K q n T, ∀ ν ≤ T, ActiveKeysBounded H₀ (C.Y ν)) ∨ Nonempty (PreperiodicCurveChain f σ b D n J)
 def lineBoundImpliesChainDichotomy : Prop := DynamicalHeightBounds.PreperiodicPointCountBound → preperiodicChainDichotomy
-def OrthogonalHeightReduction : Prop := ∃ c : ℕ, ∀ (K : Type) [Field K] [NumberField K] (σ : K →+* Qbar) (m : ℕ) (C : Orthogonal2 σ m) (X : Set (CoordSpace K 1))
+def OrthogonalHeightReduction : Prop := ∃ c : ℕ, ∀ (K : Type) [Field K] [NumberField K] (σ : K →+* Qbar) (m : ℕ) (C : ParametrizedPlaneCurve σ m) (X : Set (CoordSpace K 1))
   (g : GL (Fin 3) Qbar) (U : ℝ), 1 ≤ U → GeneralPosition2 (c * m ^ c) X → (∀ t ∈ X, BoundContext.algebraicTupleLogHeight (g.1 *ᵥ C.point2 (σ ∘ t)) ≤ U) →
     ∃ u : GL (Fin 2) K, ∀ t ∈ X, ht (u.1 *ᵥ t) ≤ c * ((finrank ℚ K : ℝ) * m) ^ c * U
 def derivationBoundImpliesParamHeight : Prop := derivationHeightEstimate → OrthogonalHeightReduction

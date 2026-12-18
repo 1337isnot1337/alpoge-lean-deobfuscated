@@ -7,7 +7,7 @@ zero loci of generator families.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.hData24
+namespace ProjectiveVarieties2.GramAndLinearCoordinateChange
 open MvPolynomial Matrix
 open scoped InnerProductSpace
 variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -36,4 +36,4 @@ theorem vanish_iff_vanish_mulVec {G G' : J → MvPolynomial (Fin N) A} (h : Subm
   refine and_congr (not_congr ⟨fun z => by rw [z, mulVec_zero], eq_zero_of_mulVec_eq_zero (det_map_ne_zero ψ g)⟩) ?_
   simp only [eval_map, ← e]
   exact (k G').symm.trans (h ▸ k _)
-end ProjectiveVarieties2.hData24
+end ProjectiveVarieties2.GramAndLinearCoordinateChange

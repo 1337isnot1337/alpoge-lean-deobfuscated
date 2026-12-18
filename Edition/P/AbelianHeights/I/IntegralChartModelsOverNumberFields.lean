@@ -47,7 +47,7 @@ open ExistsBelowPlace Polynomial in
 theorem ExistsBelowPlace.integral_chart_model_of_descent (hL : ValuedModelDescentProp) : chartCoverStep := by
   classical
   intro hNormInput hFiberInput hExtInput L K F _ _ _ _ _ _ a ψ hClosure28 g s v T φ hE
-  obtain ⟨L', K', _, _, _, _, _, b, a', ψ', hcomp, hab, hClosure, hψ, hS, signBit⟩ :=
+  obtain ⟨L', K', _, _, _, _, _, b, a', ψ', hcomp, hab, hClosure, hψ, hS, hValueGroupDescent⟩ :=
     hL hNormInput hExtInput L K F a ψ hClosure28 g s v T (insert φ (Finset.univ.image T)) hE.place hE.frame.basis
   obtain ⟨w', hw'⟩ := (hFiberInput L' a').2.1 s
   have hTRange : ∀ i, T i ∈ Set.range ψ' := fun i => hS (by simp)
@@ -64,7 +64,7 @@ theorem ExistsBelowPlace.integral_chart_model_of_descent (hL : ValuedModelDescen
     gauss_valuation_descends s v a' ψ' w' T' hsq hw' (by rw [hCompEq]; exact hE.auxiliaryValue2)
   have hValuationLift : ∀ x : K', ∃ c : L', O.valuation x = O.valuation (algebraMap L' K' c) := by
     intro x
-    obtain ⟨c, hc⟩ := signBit x
+    obtain ⟨c, hc⟩ := hValueGroupDescent x
     refine ⟨c, (hValEquiv.val_eq).1 ?_⟩
     rw [Valuation.comap_apply, Valuation.comap_apply, hsq, hE.place.const, hc]
   have hres : ∀ x ∈ O, ∃ q : K'[X], (∀ i, q.coeff i ∈ O ∧

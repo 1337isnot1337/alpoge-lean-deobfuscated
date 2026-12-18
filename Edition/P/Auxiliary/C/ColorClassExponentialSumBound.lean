@@ -1,7 +1,7 @@
 /- Reading edition
-Shows exponential sum bounds persist when the temperature decreases, then bounds the sum
-of exponentiated values of color-class restrictions by the exponentiated total value when
-colors agree on a support.
+Shows ∑ exp(γ i / g) ≤ exp(Γ / g) persists for 0 < G ≤ g. For v₀ ∈ S with 0 < G ≤
+halfSupportIntegral on S and colors agreeing across S where a.T ≠ 0, bounds ∑
+exp(eval3 / G) over nonzero restrictions to distinct colors by exp(a.eval3 F / G).
 -/
 
 module
@@ -54,10 +54,10 @@ theorem sum_exp_restricted_value_le (F : Flat) (a : WeightedTensor) {M ι : Type
     rw [indexed_sum_apply_of_mem h₀] at hz
     obtain ⟨⟨h2, h3⟩, h4⟩ := ite_ne_right_iff.1 hz
     obtain ⟨h5, hNe⟩ := ite_ne_right_iff.1 h4
-    split_ifs with hWitness
-    · rw [h2 v hWitness, ← h5]
-      exact hc _ hNe v hWitness v₀ h₀
-    · exact h3 v hWitness
+    split_ifs with hvS
+    · rw [h2 v hvS, ← h5]
+      exact hc _ hNe v hvS v₀ h₀
+    · exact h3 v hvS
   have h2 := (ofFlat F.toTensorValuation a.y).weighted_val_masked_comap_le (indexed_sum_ne_zero ⟨v₀, h₀⟩ (hT i₀))
     (fun v x => if v ∈ S then c v x.1 = e x.2 else x.2 = i₀) (fun _ x => x.1) (T := a.T) (fun z hz => ?_) hp a.wt
   · have h3 := h1.trans h2
@@ -66,7 +66,7 @@ theorem sum_exp_restricted_value_le (F : Flat) (a : WeightedTensor) {M ι : Type
     rw [sum_mul] at h4
     simp only [eval3, add_div, Real.exp_add]
     exact h4
-  · have hS (v) (hWitness : v ∈ S) : c v (z v).1 = e (z v).2 := (ite_eq_left hWitness).mp (hz v)
+  · have hS (v) (hvS : v ∈ S) : c v (z v).1 = e (z v).2 := (ite_eq_left hvS).mp (hz v)
     rw [indexed_sum_apply_of_mem h₀]
     by_cases h0 : a.T (fun v => (z v).1) = 0
     · simp only [T, h0, ite_self]

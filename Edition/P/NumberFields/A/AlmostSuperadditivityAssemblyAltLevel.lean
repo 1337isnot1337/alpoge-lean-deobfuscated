@@ -12,7 +12,7 @@ import P.Arithmetic.S.StageDimensionAndScaleBounds
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -27,12 +27,12 @@ theorem combine_scaling_components (chainLaws : layeredChainIndexLaws) (ref : bo
   obtain ⟨hEntrywise, mv, hMvSpec, off⟩ := exists_uniform_gram_eq K dep τ hK.num sh R q m hq
   have r := chainLaws K dep τ hK.num sh
   refine ⟨⟨q, R.point2 q m, R.F, budget K dep ∘ base_proof K dep τ, fun l => m * scaledCeiling K τ l, mv, hq.le,
-    ((A.bracket2 q).center_properties _ 0).2.1, R.hFrameFixed2, fun α => ⟨(r.kind.2 α ▸ (r.size (base_proof K dep τ α)).1 :),
+    ((A.bracket2 q).centeredLift_bounds _ 0).2.1, R.hFrameFixed2, fun α => ⟨(r.kind.2 α ▸ (r.size (base_proof K dep τ α)).1 :),
         (r.size _).2⟩, hEntrywise, hMvSpec, fun z hz => (off z hz).2,
     (localShiftPoint K dep τ hK.num sh R q m hq).2.2, top K dep τ hK.num sh R q m hq,
         auxiliary_structure_of_components K dep τ hK.num sh R q m hq,
     small K dep τ hK.num sh R q m hq⟩, hm, fun ω hω hτ =>
-        ⟨R.towerSpan q m ω, ((A.bracket2 q).center_properties _ 0).2.1,
+        ⟨R.towerSpan q m ω, ((A.bracket2 q).centeredLift_bounds _ 0).2.1,
     upperRay K dep τ hK.num sh R q m hq ω hτ (clean ω hω), fun z hz supp =>
       shearMatrix K dep τ hK.num sh R q m hq ω z _ supp (off z fun l I => (hz l I).trans
         (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))).1⟩⟩
@@ -64,7 +64,7 @@ theorem main_of_inputs3 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
     (additionLawsExistIff : allDataBoxEstimates) (hCountInput6 : WittHomCountBounds)
     (number_field_house_bound : boundedIntegralBasisExistence) (hGenerator7 : weightedPresentationStatement)
     (level : frobeniusDataWithAuxiliaryEstimates) (bounded_slope_input : SlopeAndTransferHypotheses)
-    (st : AuxiliaryParameterEstimates) : LatticeRealizationOfStageHypotheses := by
+    (st : FrameSlopeReductionSteps) : LatticeRealizationOfStageHypotheses := by
   have inputAux : ForMostGoodPrimesLawsHold := bounded_slope_input.inputAux hCountInput6
   have baseBound10 : LogNormAndHouseBounds := bounded_slope_input.baseBound10
   have transfer : HeightTransfer2 := bounded_slope_input.transfer inputAux

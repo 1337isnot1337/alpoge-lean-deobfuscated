@@ -8,7 +8,7 @@ h : artinMeromorphyStatement (w165825, from P.M58662), number fields K, L : Type
 ρ : Representation ℂ (L ≃ₐ[K] L) V. It produces an existential witness f : ℂ → ℂ satisfying
 isEntireArtinModel (representationTrace ρ) (Module.finrank ℂ ρ.invariants) f (w064071, w682963).
 
-1. Instantiate the statement (source line 19). Unpack h K L V ρ (which is hasArtinPoleOrder ρ)
+1. Instantiate the statement (source line 19). Unpack h K L V ρ (which is hasEntireArtinNumerator ρ)
    into hex, asserting existence of an IsEulerFactor2 polynomial at each finite place v of K, and
    hPart (w264725), asserting that every valid family of local factors admits an entire f whose
    quotient by (s - 1) ^ Module.finrank ℂ ρ.invariants matches the inverse Euler product for

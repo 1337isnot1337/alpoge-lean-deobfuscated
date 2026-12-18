@@ -11,11 +11,11 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 K
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators SubFamily inSomeLocalChart GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex SubFamily inSomeLocalChart GaussianRayAgreement)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p M M' d d' : ℕ} {y y' y'' z z' : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {γ γ' : IntGL D.n}
   {a a' a'' b k k' η : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 def IsogenyActsOnCharts : Prop := forAllLargePrimeData fun {D _ p _} e _ => ∀ d α, IsBoundedIsogeny D D d α → auxWidth p α ∈ levelCongruenceSet D p 3 → ∀ c ∈ e.𝒜 3, ∀ x y E, c.On2 x y E →
-  ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * criterion_of_coordinate_denominators α = g * E
+  ∃ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), E * ratMatrixToComplex α = g * E
 theorem congr_refl2 : congruentModAwayFromP M a a := congruentMod_iff_entry_bounds.2 fun _ => entry_bound_sub_self (norm_nonneg _)
 theorem sameValueAt_symm (h : congruentModAwayFromP M a b) : congruentModAwayFromP M b a := congruentMod_iff_entry_bounds.2 fun q => (congruentMod_iff_entry_bounds.1 h q).symm
 theorem sameValueAt_trans (h : congruentModAwayFromP M a b) (h' : congruentModAwayFromP M b k) : congruentModAwayFromP M a k := congruentMod_iff_entry_bounds.2 fun q => (congruentMod_iff_entry_bounds.1 h q).trans (congruentMod_iff_entry_bounds.1 h' q)
@@ -38,8 +38,8 @@ theorem arithmeticAction_one_apply (y : Vec2 D.n ℝ) : act2 (1 : IntGL D.n) y =
 theorem inv_action_action2 (γ : IntGL D.n) (y : Vec2 D.n ℝ) : act2 γ⁻¹ (act2 γ y) = y := by rw [← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply]
 theorem action_inv_mul_cancel (γ : IntGL D.n) (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : auxWidth p (castMap2 γ⁻¹) * (auxWidth p (castMap2 γ) * a) = a := by
   rw [← mul_assoc, ← adelic_map_mul, ← castGL_mul, inv_mul_cancel, intMatrix_cast_one, adelic_map_one, one_mul]
-theorem ratMatrix_mul_inv_of_isogeny (h : IsBoundedIsogeny D D d α) : criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators α⁻¹ = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_mul_inv h, rat_cast_single_one]
-theorem ratMatrix_inv_mul_of_isogeny (h : IsBoundedIsogeny D D d α) : criterion_of_coordinate_denominators α⁻¹ * criterion_of_coordinate_denominators α = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_inv_mul h, rat_cast_single_one]
+theorem ratMatrix_mul_inv_of_isogeny (h : IsBoundedIsogeny D D d α) : ratMatrixToComplex α * ratMatrixToComplex α⁻¹ = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_mul_inv h, rat_cast_single_one]
+theorem ratMatrix_inv_mul_of_isogeny (h : IsBoundedIsogeny D D d α) : ratMatrixToComplex α⁻¹ * ratMatrixToComplex α = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_inv_mul h, rat_cast_single_one]
 def HeckeRelated (y : Vec2 D.n ℝ) (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (y' : Vec2 D.n ℝ) (a' : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : Prop :=
   ∃ d α, Nat.Coprime d p ∧ IsBoundedIsogeny D D d α ∧ y' = translateWitt α y ∧ a' = auxWidth p α * a
 theorem HeckeRelated.refl2 : HeckeRelated y a y a := ⟨1, 1, Nat.coprime_one_left p, absoluteHeight_self, (rational_action_one y).symm, by rw [adelic_map_one, one_mul]⟩
@@ -91,10 +91,10 @@ theorem subFamily_of_residue_eq (h : c.On2 x y E) (h' : c.On2 x' y' E') (n : Res
     ((c.additional_joint_input_proof x' y' E' h' y').1 (chartClose_refl (inChart_of_onChart h'))).unique ⟨u.1, n.symm_trans u.2⟩ ⟨⟨E', h'⟩, ResiduallyEqual.refl2⟩⟩
 theorem exists_onChart_of_close (h : c.On2 x y E) (n : SubFamily v C M 0 y y') : ∃ x' E', c.On2 x' y' E' ∧ ResiduallyEqual x x' :=
   let ⟨x', ⟨⟨E', a⟩, b⟩, _⟩ := (c.additional_joint_input_proof x y E h y').1 n; ⟨x', E', a, b⟩
-theorem chart_of_action (g : γ ∈ D.level2 M) (h : c.On2 x (act2 γ y) E) : c.On2 x y (E * criterion_of_coordinate_denominators (castMap2 γ)) :=
+theorem chart_of_action (g : γ ∈ D.level2 M) (h : c.On2 x (act2 γ y) E) : c.On2 x y (E * ratMatrixToComplex (castMap2 γ)) :=
   ((c.fr _ _ _ h).2.2 _ _).2 ⟨γ⁻¹, inv_mem g, (inv_action_action2 γ y).symm, by
     rw [← complexCast_castInt, ← castGL_inv, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny (height_of_mem_congruence g), Matrix.mul_one]⟩
-theorem onChart_action_of_congruence (g : γ ∈ D.level2 M) (h : c.On2 x y E) : c.On2 x (act2 γ y) (E * criterion_of_coordinate_denominators (castMap2 γ⁻¹)) :=
+theorem onChart_action_of_congruence (g : γ ∈ D.level2 M) (h : c.On2 x y E) : c.On2 x (act2 γ y) (E * ratMatrixToComplex (castMap2 γ⁻¹)) :=
   chart_of_action (inv_mem g) ((inv_action_action2 γ y).symm ▸ h)
 theorem left_cancel_of_onChart (h : c.On2 x y E) {g g' : SquareMatrix s.N ℂ} (u : g * E = g' * E) : g = g' := mulVec_injective (funext fun z => by
   obtain ⟨z', rfl⟩ : z ∈ LinearMap.range E.mulVecLin := by
@@ -209,12 +209,12 @@ theorem onChart_matrix_unique (l : 3 ∣ M) {c : GaussianRayAgreement e.w C e.s 
   rw [← complexCast_castInt, ratVecEmbed_injective (eq_of_congruent_all_coprime h3 fun N _ c => pairModel_property e c (roundedWeight_le_scaled l g) (one_mem _) (by
     rw [← u, arithmeticAction_one_apply]; exact chartClose_refl (inChart_of_onChart h'))), intMatrix_cast_one, rat_cast_single_one, Matrix.mul_one]
 theorem translationBound_of_over (l : 3 ∣ M) (l' : 3 ∣ M') {c : GaussianRayAgreement e.w C e.s M} {c' : GaussianRayAgreement e.w C e.s M'} {φ g x E E'} (o : normProduct.Over c c' φ g α)
-    (h : c.On2 x y E) (h' : c'.On2 (x.comp φ) (translateWitt α y) E') : IsTranslationBound e.w E (E' * criterion_of_coordinate_denominators α) := by
+    (h : c.On2 x y E) (h' : c'.On2 (x.comp φ) (translateWitt α y) E') : IsTranslationBound e.w E (E' * ratMatrixToComplex α) := by
   obtain ⟨F, F', u, u', w⟩ := o.2.2.2 x y E h
   rw [onChart_matrix_unique h3 l u h, onChart_matrix_unique h3 l' u' h', Nat.cast_one, one_smul] at w
   exact ⟨g.1.map x, g.isUnit.map x.mapMatrix, fun i j t => (congrArg x (o.2.1 i j t)).trans (map_zero x), w⟩
 theorem translationBound_of_isogeny {c c' : GaussianRayAgreement e.w C e.s 3} (m : c ∈ e.𝒜 3) (m' : c' ∈ e.𝒜 3) {x x' E E'} (cd : d.Coprime p) (hk : IsBoundedIsogeny D D d α)
-    (h : c.On2 x y E) (h' : c'.On2 x' (translateWitt α y) E') : IsTranslationBound e.w E (E' * criterion_of_coordinate_denominators α) := by
+    (h : c.On2 x y E) (h' : c'.On2 x' (translateWitt α y) E') : IsTranslationBound e.w E (E' * ratMatrixToComplex α) := by
   have X := mem_domain_of_inChart (inChart_of_onChart h)
   have o := Nat.coprime_one_left p
   have l : 3 ∣ 3 * 1 * d ^ 2 := ⟨d ^ 2, by ring⟩

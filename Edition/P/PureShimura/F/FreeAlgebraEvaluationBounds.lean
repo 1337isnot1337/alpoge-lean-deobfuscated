@@ -7,7 +7,7 @@ import P.PureShimura.S.SteinbergTriplesFromRootData
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation IsUltrametricDist
 variable {D D₀ : Datum2} {r : ℕ} [hr : Fact r.Prime]
 
@@ -127,4 +127,4 @@ theorem exists_uniform_const {Z₀} (h₀ : hBetaLe5 D₀ (K := ℚ_[r]) Z₀) :
   exact mul_le_mul ((matrix_norm_le_iff a0).1 b k l) (h1 (k, l) _ _ _ (by simp) hAdNorm _ ((Finset.le_sup (Finset.mem_univ _)).trans (Nat.le_add_right _ _)))
     (norm_nonneg _) a0
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that an eventually periodic integer sequence with a zero has a zero within the
-preperiod plus one period. Applies this to recurrences reduced modulo an integer.
+If the zero set of an integer sequence repeats with period L strictly after B, any zero yields one
+by B + L. Apply this to recurrences with a uniform bound on the start and period of their zero sets.
 -/
 
 module
@@ -19,7 +19,7 @@ private theorem zero_within_bound_of_periodic {f : ℕ → ℤ} {L B : ℕ} (hL 
     refine (hf _ _ (by omega) (by omega) ?_).2 hk
     rw [Nat.add_mod_mod, Nat.add_sub_of_le (by omega : B + 1 ≤ k)]
 
-theorem early_zero_of_modular_periodicity : SkolemBoundOfPeriodicZerosSpec := by
+theorem early_zero_of_periodic_zeros : SkolemBoundOfPeriodicZerosSpec := by
   intro P B hper N M c u0 hc hu ⟨k, hk⟩
   obtain ⟨hP, hPerSnd⟩ := hper N M c u0 hc hu
   exact zero_within_bound_of_periodic hP hPerSnd hk

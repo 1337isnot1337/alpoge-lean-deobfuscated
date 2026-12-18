@@ -1,6 +1,15 @@
 /- Reading edition
-Bounds sums of coefficient houses for specialized polynomial relations using matrix and
-minor estimates and derives an exponential bound in terms of integer heights.
+Bounds coefficient house sums for products, sums, differences and powers, then bounds
+every specialized presentation relation by twice `matrixHeightBound` and that bound by
+an explicit exponential in the integer log heights. It also defines `masterConst`,
+identifies `totalSize` with its eighth power, and bounds the main parameters by it.
+Warnings: `degree_X_mul_le` bounds a coefficient house sum, not a degree.
+`kappaBound_eq_pow` and `twenty_mul_pow_le_kappa` concern `totalSize` and
+`masterConst`, with no kappa. The slot names `oneZero`, `oneFour`, `oneSix`,
+`oneSeven`, `energy` and `squareInterp` are opaque indices. Shared suffixed names
+include `house_entry_le_matrixFamilyHouse2`, `one_le_matrixFamilyHouse2`,
+`VariableIndex2`, `RelationIndex2`, `rankBound2`, `maxExponent2`, `heightParam2` and
+`logSizeBound3`.
 -/
 
 module
@@ -92,8 +101,8 @@ def matrixHeightBound (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) (�
     Real.exp (integerLogHeight M) ^ (rankBound2 N t + maxExponent2 N q t) * Real.exp (integerLogHeight M₀)
 
 theorem matrix_product_height_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (matrixIndex : Fin d → Fin q)
-    (M M₀ : ℤ) (shiftCoeff2 : ℕ) (hDegLe14 : shiftCoeff2 ≤ d) (j₁ j₂ : Fin N) (x : RelationIndex2 N q d (rankBound2 N t)) :
-    coeffHouseSum (presentationRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x) ≤ 2 * matrixHeightBound N q d t B M M₀ := by
+    (M M₀ : ℤ) (shiftCoeff : ℕ) (hShiftCoeffLeD : shiftCoeff ≤ d) (j₁ j₂ : Fin N) (x : RelationIndex2 N q d (rankBound2 N t)) :
+    coeffHouseSum (presentationRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff j₁ j₂ x) ≤ 2 * matrixHeightBound N q d t B M M₀ := by
   have hH : 1 ≤ matrixFamilyHouse B := one_le_matrixFamilyHouse2 B
   have hOneLeExpM : 1 ≤ Real.exp (integerLogHeight M) := Real.one_le_exp (integerLogHeight_nonneg M)
   have hOneLeExpMZero : 1 ≤ Real.exp (integerLogHeight M₀) := Real.one_le_exp (integerLogHeight_nonneg M₀)
@@ -105,11 +114,11 @@ theorem matrix_product_height_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
   have hD1 : (1 : ℝ) ≤ ((d : ℝ) + 1) ^ (approxDenominator N q d t + 1) := one_le_pow₀ (by linarith)
   have hdPowLeSuccPow : (d : ℝ) ^ (approxDenominator N q d t) ≤ ((d : ℝ) + 1) ^ (approxDenominator N q d t + 1) :=
     (pow_le_pow_left₀ hdNonneg (by linarith) _).trans (pow_le_pow_right₀ (by linarith) (Nat.le_succ _))
-  have hSuccLeSuccPow : (shiftCoeff2 : ℝ) + 1 ≤ ((d : ℝ) + 1) ^ (approxDenominator N q d t + 1) :=
-    (by have : (shiftCoeff2 : ℝ) ≤ d := by exact_mod_cast hDegLe14
-        linarith : (shiftCoeff2 : ℝ) + 1 ≤ d + 1).trans (le_self_pow₀ (by linarith) (by omega))
-  have hKappaTwentyNonneg : (0 : ℝ) ≤ controlCount N q t := Nat.cast_nonneg _
-  have hOneLeKappaTwentySucc : (1 : ℝ) ≤ (controlCount N q t : ℝ) + 1 := by linarith
+  have hSuccLeSuccPow : (shiftCoeff : ℝ) + 1 ≤ ((d : ℝ) + 1) ^ (approxDenominator N q d t + 1) :=
+    (by have : (shiftCoeff : ℝ) ≤ d := by exact_mod_cast hShiftCoeffLeD
+        linarith : (shiftCoeff : ℝ) + 1 ≤ d + 1).trans (le_self_pow₀ (by linarith) (by omega))
+  have hControlCountNonneg : (0 : ℝ) ≤ controlCount N q t := Nat.cast_nonneg _
+  have hOneLeControlCountSucc : (1 : ℝ) ≤ (controlCount N q t : ℝ) + 1 := by linarith
   have hMr : Real.exp (integerLogHeight M) ^ (rankBound2 N t) ≤ Real.exp (integerLogHeight M) ^ (rankBound2 N t + maxExponent2 N q t) :=
     pow_le_pow_right₀ hOneLeExpM (Nat.le_add_right _ _)
   have hMg : Real.exp (integerLogHeight M) ^ (maxExponent2 N q t) ≤ Real.exp (integerLogHeight M) ^ (rankBound2 N t + maxExponent2 N q t) :=
@@ -119,34 +128,34 @@ theorem matrix_product_height_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
       a₁ ≤ N.factorial → a₂ ≤ ((d : ℝ) + 1) ^ (approxDenominator N q d t + 1) → a₃ ≤ (controlCount N q t : ℝ) + 1 →
       a₄ ≤ matrixFamilyHouse B → a₅ ≤ Real.exp (integerLogHeight M) ^ (rankBound2 N t + maxExponent2 N q t) → a₆ ≤ Real.exp (integerLogHeight M₀) →
       a₁ * a₂ * a₃ * a₄ * a₅ * a₆ ≤ matrixHeightBound N q d t B M M₀ := by
-    intro a₁ a₂ a₃ a₄ a₅ a₆ h₁ h₂ h₃ h₄ h₅ h₆ k₁ k₂ k₃ k₄ kFive kSix
+    intro a₁ a₂ a₃ a₄ a₅ a₆ h₁ h₂ h₃ h₄ h₅ h₆ k₁ k₂ k₃ k₄ hA5Bound hA6Bound
     unfold matrixHeightBound
     gcongr
   have hP1 : 1 ≤ matrixHeightBound N q d t B M M₀ := by
     simpa using hP 1 1 1 1 1 1 zero_le_one zero_le_one zero_le_one zero_le_one zero_le_one zero_le_one
-      hOneLeFactorial hD1 hOneLeKappaTwentySucc hH hM1 hOneLeExpMZero
+      hOneLeFactorial hD1 hOneLeControlCountSucc hH hM1 hOneLeExpMZero
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
-  · show coeffHouseSum (X (VariableIndex2.n ρ i b) - X (VariableIndex2.f670928 ρ) * linearForm5 (𝓞 F) B (matrixIndex ρ) i b : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
+  · show coeffHouseSum (X (VariableIndex2.n ρ i b) - X (VariableIndex2.multiIndexScalarVar ρ) * linearForm5 (𝓞 F) B (matrixIndex ρ) i b : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
     have hb := HouseBound.coeffHouseSum_sub_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.n ρ i b : VariableIndex2 N q d (rankBound2 N t)))
-      (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.f670928 ρ : VariableIndex2 N q d (rankBound2 N t)))
+      (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.multiIndexScalarVar ρ : VariableIndex2 N q d (rankBound2 N t)))
         (matrix_entry_bound (d := d) (r₁ := rankBound2 N t) B (matrixIndex ρ) i b))
     have := hP N 1 1 (matrixFamilyHouse B) 1 1 (Nat.cast_nonneg _) zero_le_one zero_le_one (by linarith) zero_le_one
-      zero_le_one hNLeFactorial hD1 hOneLeKappaTwentySucc le_rfl hM1 hOneLeExpMZero
+      zero_le_one hNLeFactorial hD1 hOneLeControlCountSucc le_rfl hM1 hOneLeExpMZero
     exact hb.trans (by nlinarith)
-  · show coeffHouseSum (X (VariableIndex2.n' ρ) - X (VariableIndex2.f670928 ρ) * X VariableIndex2.oneZero : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
+  · show coeffHouseSum (X (VariableIndex2.n' ρ) - X (VariableIndex2.multiIndexScalarVar ρ) * X VariableIndex2.oneZero : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
     have hb := HouseBound.coeffHouseSum_sub_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.n' ρ : VariableIndex2 N q d (rankBound2 N t)))
-      (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.f670928 ρ : VariableIndex2 N q d (rankBound2 N t)))
+      (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.multiIndexScalarVar ρ : VariableIndex2 N q d (rankBound2 N t)))
         (coeffHouseSum_X_le_one (F := F) (VariableIndex2.oneZero : VariableIndex2 N q d (rankBound2 N t))))
     exact hb.trans (by nlinarith)
   · fin_cases k
-    · show coeffHouseSum (X VariableIndex2.energy - (∑ ρ : Fin d, X (VariableIndex2.f670928 ρ)) ^ approxDenominator N q d t * X VariableIndex2.oneZero : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
-      have hs : coeffHouseSum (∑ ρ : Fin d, X (VariableIndex2.f670928 ρ) : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ d :=
+    · show coeffHouseSum (X VariableIndex2.energy - (∑ ρ : Fin d, X (VariableIndex2.multiIndexScalarVar ρ)) ^ approxDenominator N q d t * X VariableIndex2.oneZero : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
+      have hs : coeffHouseSum (∑ ρ : Fin d, X (VariableIndex2.multiIndexScalarVar ρ) : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ d :=
         (coeff_house_sum_sum_le _ _).trans ((Finset.sum_le_sum fun ρ _ => coeffHouseSum_X_le_one _).trans (by simp))
       have hb := HouseBound.coeffHouseSum_sub_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.energy : VariableIndex2 N q d (rankBound2 N t)))
         (HouseBound.coeffHouseSum_mul_le_of_le (HouseBound.coeffHouseSum_pow_le_of_le hs (approxDenominator N q d t))
           (coeffHouseSum_X_le_one (F := F) (VariableIndex2.oneZero : VariableIndex2 N q d (rankBound2 N t))))
       have := hP 1 ((d : ℝ) ^ approxDenominator N q d t) 1 1 1 1 zero_le_one (pow_nonneg hdNonneg _) zero_le_one zero_le_one
-        zero_le_one zero_le_one hOneLeFactorial hdPowLeSuccPow hOneLeKappaTwentySucc hH hM1 hOneLeExpMZero
+        zero_le_one zero_le_one hOneLeFactorial hdPowLeSuccPow hOneLeControlCountSucc hH hM1 hOneLeExpMZero
       exact hb.trans (by nlinarith)
     · show coeffHouseSum (X VariableIndex2.squareInterp - X VariableIndex2.energy * ∏ g : ControlIndex N q (rankBound2 N t), X (VariableIndex2.u g) ^ controlExponent N q t g :
         MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
@@ -166,7 +175,7 @@ theorem matrix_product_height_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
         (HouseBound.coeffHouseSum_X_pow_le_one (F := F) (VariableIndex2.u g : VariableIndex2 N q d (rankBound2 N t)) (g.2 i : ℕ))
         (coeffHouseSum_X_le_one (F := F) (VariableIndex2.y' g i b : VariableIndex2 N q d (rankBound2 N t))))
     have := hP N 1 1 (matrixFamilyHouse B) (Real.exp (integerLogHeight M) ^ rankBound2 N t) 1 (Nat.cast_nonneg _) zero_le_one zero_le_one
-      (by linarith) (pow_nonneg (Real.exp_pos _).le _) zero_le_one hNLeFactorial hD1 hOneLeKappaTwentySucc le_rfl hMr hOneLeExpMZero
+      (by linarith) (pow_nonneg (Real.exp_pos _).le _) zero_le_one hNLeFactorial hD1 hOneLeControlCountSucc le_rfl hMr hOneLeExpMZero
     have e : Real.exp (integerLogHeight M) ^ rankBound2 N t * (N * matrixFamilyHouse B) =
         (N : ℝ) * 1 * 1 * matrixFamilyHouse B * Real.exp (integerLogHeight M) ^ rankBound2 N t * 1 := by ring
     exact hb.trans (by rw [e]; nlinarith)
@@ -179,10 +188,10 @@ theorem matrix_product_height_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
           (by simp [controlCount, ControlIndex, Fintype.card_prod, Fintype.card_fun]))
       have hb := HouseBound.coeffHouseSum_sub_le_of_le hs (HouseBound.coeffHouseSum_pow_le_of_le
         (HouseBound.coeffHouseSum_C_intCast_le_exp_height (σ := VariableIndex2 N q d (rankBound2 N t)) M) (maxExponent2 N q t))
-      have h1 := hP 1 1 (controlCount N q t) 1 1 1 zero_le_one zero_le_one hKappaTwentyNonneg zero_le_one zero_le_one zero_le_one
+      have h1 := hP 1 1 (controlCount N q t) 1 1 1 zero_le_one zero_le_one hControlCountNonneg zero_le_one zero_le_one zero_le_one
         hOneLeFactorial hD1 (by linarith) hH hM1 hOneLeExpMZero
       have h2 := hP 1 1 1 1 (Real.exp (integerLogHeight M) ^ maxExponent2 N q t) 1 zero_le_one zero_le_one zero_le_one zero_le_one
-        (pow_nonneg (Real.exp_pos _).le _) zero_le_one hOneLeFactorial hD1 hOneLeKappaTwentySucc hH hMg hOneLeExpMZero
+        (pow_nonneg (Real.exp_pos _).le _) zero_le_one hOneLeFactorial hD1 hOneLeControlCountSucc hH hMg hOneLeExpMZero
       exact hb.trans (by nlinarith)
     · show coeffHouseSum (C (M₀ : 𝓞 F) * signedMinor2 (𝓞 F) j₁ - X VariableIndex2.g * X VariableIndex2.a : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
       have hb := HouseBound.coeffHouseSum_sub_le_of_le
@@ -191,23 +200,23 @@ theorem matrix_product_height_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
         (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.g : VariableIndex2 N q d (rankBound2 N t)))
           (coeffHouseSum_X_le_one (F := F) (VariableIndex2.a : VariableIndex2 N q d (rankBound2 N t))))
       have := hP ((N - 1).factorial) 1 1 1 1 (Real.exp (integerLogHeight M₀)) (Nat.cast_nonneg _) zero_le_one zero_le_one
-        zero_le_one zero_le_one (Real.exp_pos _).le hFactPredLe hD1 hOneLeKappaTwentySucc hH hM1 le_rfl
+        zero_le_one zero_le_one (Real.exp_pos _).le hFactPredLe hD1 hOneLeControlCountSucc hH hM1 le_rfl
       exact hb.trans (by nlinarith)
-    · show coeffHouseSum (C (M₀ : 𝓞 F) * (signedMinor2 (𝓞 F) j₂ + C (shiftCoeff2 : 𝓞 F) * signedMinor2 (𝓞 F) j₁) -
+    · show coeffHouseSum (C (M₀ : 𝓞 F) * (signedMinor2 (𝓞 F) j₂ + C (shiftCoeff : 𝓞 F) * signedMinor2 (𝓞 F) j₁) -
         X VariableIndex2.g * X VariableIndex2.oneFour : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
       have hx := HouseBound.coeffHouseSum_add_le_of_le (minor_coeff_house_le_factorial (F := F) (q := q) (d := d)
           (r₁ := rankBound2 N t) j₂)
-        (HouseBound.coeffHouseSum_mul_le_of_le (p := (C (shiftCoeff2 : 𝓞 F) : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F))) (a := (shiftCoeff2 : ℝ))
-          (by rw [coeffHouseSum_C]; exact house_natCast_le2 (F := F) shiftCoeff2)
+        (HouseBound.coeffHouseSum_mul_le_of_le (p := (C (shiftCoeff : 𝓞 F) : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F))) (a := (shiftCoeff : ℝ))
+          (by rw [coeffHouseSum_C]; exact house_natCast_le2 (F := F) shiftCoeff)
           (minor_coeff_house_le_factorial (F := F) (q := q) (d := d) (r₁ := rankBound2 N t) j₁))
       have hb := HouseBound.coeffHouseSum_sub_le_of_le
         (HouseBound.coeffHouseSum_mul_le_of_le (HouseBound.coeffHouseSum_C_intCast_le_exp_height (σ := VariableIndex2 N q d (rankBound2 N t)) M₀) hx)
         (HouseBound.coeffHouseSum_mul_le_of_le (coeffHouseSum_X_le_one (F := F) (VariableIndex2.g : VariableIndex2 N q d (rankBound2 N t)))
           (coeffHouseSum_X_le_one (F := F) (VariableIndex2.oneFour : VariableIndex2 N q d (rankBound2 N t))))
-      have := hP ((N - 1).factorial) ((shiftCoeff2 : ℝ) + 1) 1 1 1 (Real.exp (integerLogHeight M₀)) (Nat.cast_nonneg _)
-        (by positivity) zero_le_one zero_le_one zero_le_one (Real.exp_pos _).le hFactPredLe hSuccLeSuccPow hOneLeKappaTwentySucc hH hM1 le_rfl
-      have e : Real.exp (integerLogHeight M₀) * (((N - 1).factorial : ℝ) + (shiftCoeff2 : ℝ) * (N - 1).factorial) =
-          ((N - 1).factorial : ℝ) * ((shiftCoeff2 : ℝ) + 1) * 1 * 1 * 1 * Real.exp (integerLogHeight M₀) := by ring
+      have := hP ((N - 1).factorial) ((shiftCoeff : ℝ) + 1) 1 1 1 (Real.exp (integerLogHeight M₀)) (Nat.cast_nonneg _)
+        (by positivity) zero_le_one zero_le_one zero_le_one (Real.exp_pos _).le hFactPredLe hSuccLeSuccPow hOneLeControlCountSucc hH hM1 le_rfl
+      have e : Real.exp (integerLogHeight M₀) * (((N - 1).factorial : ℝ) + (shiftCoeff : ℝ) * (N - 1).factorial) =
+          ((N - 1).factorial : ℝ) * ((shiftCoeff : ℝ) + 1) * 1 * 1 * 1 * Real.exp (integerLogHeight M₀) := by ring
       exact hb.trans (by rw [e]; nlinarith)
     · show coeffHouseSum (X VariableIndex2.oneSix * X VariableIndex2.a + X VariableIndex2.oneSeven * X VariableIndex2.oneFour - C (M₀ : 𝓞 F) : MvPolynomial (VariableIndex2 N q d (rankBound2 N t)) (𝓞 F)) ≤ _
       have hb := HouseBound.coeffHouseSum_sub_le_of_le (HouseBound.coeffHouseSum_add_le_of_le
@@ -217,7 +226,7 @@ theorem matrix_product_height_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
             (coeffHouseSum_X_le_one (F := F) (VariableIndex2.oneFour : VariableIndex2 N q d (rankBound2 N t)))))
         (HouseBound.coeffHouseSum_C_intCast_le_exp_height (σ := VariableIndex2 N q d (rankBound2 N t)) M₀)
       have := hP 2 1 1 1 1 (Real.exp (integerLogHeight M₀)) zero_le_two zero_le_one zero_le_one zero_le_one zero_le_one
-        (Real.exp_pos _).le hTwoLeFactorial hD1 hOneLeKappaTwentySucc hH hM1 le_rfl
+        (Real.exp_pos _).le hTwoLeFactorial hD1 hOneLeControlCountSucc hH hM1 le_rfl
       exact hb.trans (by nlinarith)
 
 theorem matrix_expression_exp_bound {t : ℕ} (hN : 1 ≤ N) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (M M₀ : ℤ) :
@@ -253,7 +262,7 @@ theorem matrix_expression_exp_bound {t : ℕ} (hN : 1 ≤ N) (B : Fin q → Matr
       _ ≤ _ := mul_le_mul hq' hr (by positivity) (Real.exp_pos _).le
   have hH : matrixFamilyHouse B ≤ Real.exp (Real.log (matrixFamilyHouse B)) :=
     (Real.exp_log (lt_of_lt_of_le one_pos (one_le_matrixFamilyHouse2 B))).ge
-  have hBValueNonneg : 0 ≤ matrixFamilyHouse B := le_trans zero_le_one (one_le_matrixFamilyHouse2 B)
+  have hMatrixFamilyHouseNonneg : 0 ≤ matrixFamilyHouse B := le_trans zero_le_one (one_le_matrixFamilyHouse2 B)
   have hMk : Real.exp (integerLogHeight M) ^ (rankBound2 N t + maxExponent2 N q t) =
       Real.exp (((rankBound2 N t + maxExponent2 N q t : ℕ) : ℝ) * integerLogHeight M) := (Real.exp_nat_mul _ _).symm
   unfold matrixHeightBound

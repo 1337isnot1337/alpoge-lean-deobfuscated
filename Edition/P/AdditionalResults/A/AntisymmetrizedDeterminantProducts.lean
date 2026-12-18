@@ -17,8 +17,8 @@ section ring
 variable {A A' S I Λ ρ ν : Type} [CommRing A] [CommRing A'] [CommRing S] [Fintype I] [DecidableEq I] [Fintype Λ] [DecidableEq Λ]
   [Fintype ρ] [DecidableEq ρ] [Fintype ν]
 
-def m768693 (B : ρ → ν → A) (J : ρ → ν) : A := (Matrix.of fun x y => B x (J y)).det
-def blockDetProduct (B : ρ → ν → A) (J : Λ × ρ → ν) : A := ∏ l, m768693 B fun y => J (l, y)
+def columnMinorDet (B : ρ → ν → A) (J : ρ → ν) : A := (Matrix.of fun x y => B x (J y)).det
+def blockDetProduct (B : ρ → ν → A) (J : Λ × ρ → ν) : A := ∏ l, columnMinorDet B fun y => J (l, y)
 def blockSign (π : Λ → Perm ρ) : ℤ := ∏ l, (Perm.sign (π l) : ℤ)
 def blockAntisymmetrize (a : (Λ × ρ → ν) → A) : (Λ × ρ → ν) → A := ∑ π : Λ → Perm ρ, blockSign π • fun J => a (J ∘ prodCongrRight π)
 def prodEval (f : I → ν → A) (J : I → ν) : A := ∏ i, f i (J i)
@@ -32,7 +32,7 @@ theorem antisymmetrize_apply (a : (Λ × ρ → ν) → A) (J : Λ × ρ → ν)
   exact Finset.sum_congr rfl fun π _ => zsmul_eq_mul _ _
 
 variable (f : A →+* A')
-theorem map_minorDet (B : ρ → ν → A) (J : ρ → ν) : f (m768693 B J) = m768693 (fun x j => f (B x j)) J := f.map_det _
+theorem map_minorDet (B : ρ → ν → A) (J : ρ → ν) : f (columnMinorDet B J) = columnMinorDet (fun x j => f (B x j)) J := f.map_det _
 theorem map_antisymmetrize (a : (Λ × ρ → ν) → A) : f ∘ blockAntisymmetrize a = blockAntisymmetrize (f ∘ a) := funext fun J => by
   simp only [Function.comp_apply, antisymmetrize_apply, map_sum, map_mul, map_intCast]
 theorem map_rel (u : (ρ → ν) → A) (s : (Λ × ρ → ν) → A) (J₀ : ρ → ν) (J : Λ × ρ → ν) :
@@ -49,21 +49,21 @@ theorem prod_det_eq_sum_signs (Y : Λ → Matrix ρ ρ A) : ∏ l, (Y l).det = �
   refine Finset.sum_congr rfl fun π _ => ?_
   rw [Finset.prod_mul_distrib, Fintype.prod_prod_type, blockSign, Int.cast_prod]
 
-theorem antisymmetrize_monomial_eq_prod_det (g : Λ × ρ → ν → A) (J : Λ × ρ → ν) : blockAntisymmetrize (prodEval g) J = ∏ l, m768693 (fun x => g (l, x)) fun y => J (l, y) := by
+theorem antisymmetrize_monomial_eq_prod_det (g : Λ × ρ → ν → A) (J : Λ × ρ → ν) : blockAntisymmetrize (prodEval g) J = ∏ l, columnMinorDet (fun x => g (l, x)) fun y => J (l, y) := by
   rw [antisymmetrize_apply]
   refine (prod_det_eq_sum_signs fun l => (Matrix.of fun x y => g (l, x) (J (l, y))).transpose).symm.trans ?_
   simp only [Matrix.det_transpose]
   rfl
 
-theorem minorDet_linear_comb (γ : Matrix ρ ρ A) (B : ρ → ν → A) (J : ρ → ν) : m768693 (fun x => ∑ z, γ x z • B z) J = γ.det * m768693 B J := by
-  rw [m768693, m768693, ← Matrix.det_mul]
+theorem minorDet_linear_comb (γ : Matrix ρ ρ A) (B : ρ → ν → A) (J : ρ → ν) : columnMinorDet (fun x => ∑ z, γ x z • B z) J = γ.det * columnMinorDet B J := by
+  rw [columnMinorDet, columnMinorDet, ← Matrix.det_mul]
   congr 1
   ext x y
   simp [Matrix.mul_apply]
 
-theorem sum_mul_adjugate_eq_det_mul (B : ρ → ν → A) (J₀ : ρ → ν) (x : ρ) (j : ν) : ∑ i, B x (J₀ i) * ad (m768693 B) J₀ i j = m768693 B J₀ * B x j := by
-  have e : ∀ i, ad (m768693 B) J₀ i j = Matrix.cramer (Matrix.of fun x y => B x (J₀ y)) (fun x => B x j) i := fun i => by
-    rw [Matrix.cramer_apply, ad, m768693]
+theorem sum_mul_adjugate_eq_det_mul (B : ρ → ν → A) (J₀ : ρ → ν) (x : ρ) (j : ν) : ∑ i, B x (J₀ i) * ad (columnMinorDet B) J₀ i j = columnMinorDet B J₀ * B x j := by
+  have e : ∀ i, ad (columnMinorDet B) J₀ i j = Matrix.cramer (Matrix.of fun x y => B x (J₀ y)) (fun x => B x j) i := fun i => by
+    rw [Matrix.cramer_apply, ad, columnMinorDet]
     congr 1
     ext x y
     rw [Matrix.updateCol_apply, Matrix.of_apply, Function.update_apply]
@@ -72,8 +72,8 @@ theorem sum_mul_adjugate_eq_det_mul (B : ρ → ν → A) (J₀ : ρ → ν) (x 
   exact congrFun (Matrix.mulVec_cramer (Matrix.of fun x y => B x (J₀ y)) fun x => B x j) x
 
 theorem det_mul_det_adjugate (μ : A) (B : ρ → ν → A) (J₀ J : ρ → ν) :
-    m768693 B J₀ * m768693 (ad (fun J => μ * m768693 B J) J₀) J = m768693 B J * ∏ _x : ρ, μ * m768693 B J₀ := by
-  rw [Finset.prod_const, Finset.card_univ, mul_comm (m768693 B J)]
+    columnMinorDet B J₀ * columnMinorDet (ad (fun J => μ * columnMinorDet B J) J₀) J = columnMinorDet B J * ∏ _x : ρ, μ * columnMinorDet B J₀ := by
+  rw [Finset.prod_const, Finset.card_univ, mul_comm (columnMinorDet B J)]
   refine (Matrix.det_mul _ _).symm.trans ((congrArg Matrix.det ?_).trans (Matrix.det_smul _ _))
   ext x y
   rw [Matrix.mul_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, mul_assoc, ← sum_mul_adjugate_eq_det_mul, Finset.mul_sum]
@@ -82,12 +82,12 @@ theorem det_mul_det_adjugate (μ : A) (B : ρ → ν → A) (J₀ J : ρ → ν)
   ring
 
 theorem rel_blockDetProduct_eq_zero (μ c : A) (B : ρ → ν → A) (J₀ : ρ → ν) (J : Λ × ρ → ν) :
-    rel (fun J => μ * m768693 B J) (fun J => c * blockDetProduct B J) J₀ J = 0 := by
+    rel (fun J => μ * columnMinorDet B J) (fun J => c * blockDetProduct B J) J₀ J = 0 := by
   rw [rel, mul_assoc, mul_assoc, ← mul_sub, blockDetProduct, blockDetProduct, blockDetProduct, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
   refine mul_eq_zero_of_right _ (sub_eq_zero.2 (Finset.prod_congr rfl fun l _ => (det_mul_det_adjugate μ B J₀ _).symm))
 
 theorem spanDefect_eq_zero_of_mem_span (μ : A) (B : ρ → ν → A) {e : ν → A} (h : e ∈ Submodule.span A (range B)) (J₀ : ρ → ν) (j : ν) :
-    relRight (fun J => μ * m768693 B J) e J₀ j = 0 := by
+    relRight (fun J => μ * columnMinorDet B J) e J₀ j = 0 := by
   induction h using Submodule.span_induction with
   | mem _ m =>
     obtain ⟨x, rfl⟩ := m
@@ -111,7 +111,7 @@ theorem rel_isWeightedHomogeneous {s : (Λ × ρ → ν) → MvPolynomial σ A} 
     (hs : ∀ J, (s J).IsWeightedHomogeneous w d') (J₀ : ρ → ν) (J : Λ × ρ → ν) :
     (rel u s J₀ J).IsWeightedHomogeneous w (d' + ∑ _l : Λ, ∑ _x : ρ, d) := by
   refine ((hs _).mul (.prod _ _ _ fun _ _ => .prod _ _ _ fun _ _ => hu _)).sub ((hs _).mul (.prod _ _ _ fun l _ => ?_))
-  rw [m768693, Matrix.det_apply']
+  rw [columnMinorDet, Matrix.det_apply']
   refine .sum _ _ _ fun π _ => ?_
   rw [← map_intCast (C : A →+* MvPolynomial σ A)]
   exact .C_mul (.prod _ _ _ fun _ _ => hu _) _
@@ -191,7 +191,7 @@ theorem exists_basis_of_image_fg {V : Type} [AddCommGroup S] [Module κ S] [AddC
   exact ⟨_, w, l.map' _ (LinearMap.ker_eq_bot.2 inj), hw, fun a m =>
     (Submodule.mem_span_range_iff_exists_fun κ).1 (sp.ge (Submodule.subset_span ⟨a, m, rfl⟩))⟩
 
-theorem exists_nonzero_minor_of_linearIndependent {B : ρ → ν → κ} (h : LinearIndependent κ B) : ∃ J, m768693 B J ≠ 0 := by
+theorem exists_nonzero_minor_of_linearIndependent {B : ρ → ν → κ} (h : LinearIndependent κ B) : ∃ J, columnMinorDet B J ≠ 0 := by
   obtain ⟨f, hf, -, li⟩ := Submodule.exists_fun_fin_finrank_span_eq κ (range (Matrix.of B).col)
   have e : Fintype.card ρ = Module.finrank κ (Submodule.span κ (range (Matrix.of B).col)) := by
     rw [← Matrix.rank_eq_finrank_span_cols]
@@ -202,7 +202,7 @@ theorem exists_nonzero_minor_of_linearIndependent {B : ρ → ν → κ} (h : Li
   rw [← funext hIndexJ] at li
   exact li.comp q q.injective
 
-theorem normalize_with_positions [AddCommGroup S] [Module κ S] {P : (Λ × ρ → ν) → S} (li : LinearIndependent κ P) {B : ρ → ν → κ}
+theorem exists_mem_blockAntisymmetrize_eq_mul_blockDetProduct [AddCommGroup S] [Module κ S] {P : (Λ × ρ → ν) → S} (li : LinearIndependent κ P) {B : ρ → ν → κ}
     (hIndep81 : LinearIndependent κ B) {G M : Set S} (h1 : ∑ J, prodEval (fun p : Λ × ρ => B p.2) J • P J ∈ G)
     (h2 : ∀ x ∈ G, ∃ g : Λ × ρ → ν → κ, (∀ i, g i ∈ Submodule.span κ (range B)) ∧ x = ∑ J, prodEval g J • P J)
     (h : Submodule.span κ G ≤ Submodule.span κ {a | a ∈ Submodule.span κ G ∧ a ∈ M}) :
@@ -218,7 +218,7 @@ theorem normalize_with_positions [AddCommGroup S] [Module κ S] {P : (Λ × ρ �
       rw [Pi.smul_apply, smul_eq_mul, blockDetProduct, ← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun l _ => ?_
       rw [← minorDet_linear_comb]
-      exact congrArg (m768693 · _) (funext fun x => hγ (l, x))
+      exact congrArg (columnMinorDet · _) (funext fun x => hγ (l, x))
   by_contra n
   have hSpanLe : Submodule.span κ {a | a ∈ Submodule.span κ G ∧ a ∈ M} ≤ (LinearMap.ker (antisymmetrizeLinear κ)).map (Fintype.linearCombination κ P) :=
     Submodule.span_le.2 fun x m => by
@@ -254,7 +254,7 @@ theorem exists_reduced_antisymmetric_element [AddCommGroup S] [Module κ S] {O :
     rw [e, ev_monomial_eq_prod_sum] at e'
     simp only [map_sum, map_smul]
     exact e'.trans (Finset.sum_congr rfl fun J _ => congrArg (· • _) (map_prod r _ _))
-  obtain ⟨a₀, c, ⟨g, hgMem, eg⟩, n0, hNonvanish⟩ := normalize_with_positions li hIndep81 (by
+  obtain ⟨a₀, c, ⟨g, hgMem, eg⟩, n0, hNonvanish⟩ := exists_mem_blockAntisymmetrize_eq_mul_blockDetProduct li hIndep81 (by
     choose b hb hEq71 using hB
     exact ⟨fun i => ∑ j, (b i.2 j : Ω) • ψ j, fun i => hb _, by rw [key, funext hEq71]⟩) (by
     rintro _ ⟨g, hg, rfl⟩
@@ -318,7 +318,7 @@ theorem pass [Algebra Q Ω] {U : Filter ℕ} {κ : ℕ → Type} [∀ p, Field (
   have hEvalComp : ∀ t : (Σ a, Fin (n a)) → Q, (eval (algebraMap Q Ω ∘ t) ∘ fun J : ρ → ν => x 1 (J ∘ Prod.snd)) =
       fun J => (∑ i, t ⟨1, i⟩ • w 1 i) (J ∘ Prod.snd) := fun t => funext fun J => congrFun (ex t 1) _
   have h1 : ∀ᶠ p in U, ∃ (a : (ρ → ν) → O p) (c : κ p), (fun J : ρ → ν => (∑ i, T p ⟨1, i⟩ • w 1 i) (J ∘ Prod.snd)) =
-      (O p).subtype ∘ a ∧ r p ∘ a = fun J => c * m768693 (B p) J := (h 1).mono fun p ⟨a, c, e, e'⟩ =>
+      (O p).subtype ∘ a ∧ r p ∘ a = fun J => c * columnMinorDet (B p) J := (h 1).mono fun p ⟨a, c, e, e'⟩ =>
     ⟨fun J => a (J ∘ Prod.snd), c, funext fun J => congrFun e _, funext fun J =>
       (congrFun e' _).trans (congrArg (c * ·) (Fin.prod_univ_one _))⟩
   refine ⟨fun N J => ?_, fun e he j => ?_⟩
@@ -342,7 +342,7 @@ theorem exists_smul_blockDetProduct {u : (ρ → ν) → Ω} {s : (Λ × ρ → 
     exact sub_eq_zero.1 (h J)
   exact ⟨_, fun z => s0 (by rw [e, z, zero_smul]), e⟩
 
-theorem linear_independent_of_cover {ψ : ν → R} (li : LinearIndependent Ω ψ) {A : ρ → ν → Ω} {J : ρ → ν} (h : m768693 A J ≠ 0) :
+theorem linear_independent_of_cover {ψ : ν → R} (li : LinearIndependent Ω ψ) {A : ρ → ν → Ω} {J : ρ → ν} (h : columnMinorDet A J ≠ 0) :
     LinearIndependent Ω fun b => ∑ j, A b j • ψ j := by
   rw [Fintype.linearIndependent_iff]
   intro c hc

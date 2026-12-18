@@ -16,7 +16,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -193,4 +193,4 @@ theorem IntegralChangeOfBasis.unique2 (h : S.IntegralChangeOfBasis x w) (h' : S.
   exact dist_eq_zero.1 (tendsto_nhds_unique tendsto_const_nhds lim).symm
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

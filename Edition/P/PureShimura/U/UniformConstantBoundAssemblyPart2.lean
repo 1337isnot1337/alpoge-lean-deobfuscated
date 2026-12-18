@@ -9,7 +9,7 @@ import P.SpecialPoints.U.UniformBoundPredicate
 
 set_option autoImplicit false
 open PureShimuraBounds2.UniformConstantBounds (ExistsAckBounded hPos13 add_le_pow_add_succ2 mul_le_pow_add9 pow_le_pow_mul7 le_add_two_pow_one le_add_two_pow_self)
-variable {R₀ : ℕ} (B₀ : PureShimuraBounds2.ContainsSpecialLinear2 R₀)
+variable {R₀ : ℕ} (B₀ : PureShimuraBounds2.ScaleAtLeast65536 R₀)
 
 section
 
@@ -19,11 +19,11 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 theorem bounds_of_trace_descent (hIndex2 : NumberFieldGaloisIndex) {c : ℕ} (h : PureShimuraBounds2.Setup6.globalConst c) : PureShimuraBounds2.UniformConstantBounds.shiftAuxConst c := fun k _ A τ r p₀ n hrZeroCond ⟨k', _, o⟩ u u' => by
   have := binaryEquiv k
   obtain ⟨p, v, a, b, b', ⟨g, d, e⟩, f⟩ := h (A.map (hgLe2 k).subtype) τ r {p₀} ⟨k ⊔ k', inferInstance, fun σ m =>
@@ -42,11 +42,11 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2} (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion)
 include coordWeight ne unipotentCriterion_holds
 theorem bound_of_galois_descent (binaryEncode : PureShimuraBounds2.Setup6.traceDescentBounds) (D : Datum2) (l : ℕ) [Fact l.Prime] {c : ℕ} (h : PureShimuraBounds2.Setup6.torsionFiberConst (Fin D.n) l (2 * D.n ^ 2) 1 c) :
@@ -75,12 +75,12 @@ section
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2}
 theorem uniform_bound_of_descent_bound {D : Datum2} {c n : ℕ} (h : PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) : PureShimuraBounds2.UniformConstantBounds.tensorBoxConst S D (c + 4 * (n ^ 2 + 1) + 1) := by
   intro y k η R N X a b hPos13 p q
@@ -112,7 +112,7 @@ namespace PureShimura2.BinaryPolynomial2.IsAdStable
 open Matrix Complex PureShimura2.L PureShimura2.HasPermutationExpansion Polynomial Submodule
 open Lie (monoElt)
 open scoped ComplexOrder
-variable {D : Datum2} {y : Vec2 D.n ℝ} {T U V A B : ShiftedBaseIndex D.n} {v : Vec2 D.n ℚ}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {T U V A B : RationalSubspace D.n} {v : Vec2 D.n ℚ}
 theorem factorial_constant_bound (a2 : Siegel2.F.GaloisTransitivity) (D : Datum2) : PureShimuraBounds2.UniformConstantBounds.binaryTransferConst D (D.n.factorial * (1 + D.n ^ 2)) := by
   intro y hy
   obtain ⟨a, hAMem, b, hBMem, e⟩ := mem_sup.1 (realSpan_sup.le (realSpan_le_realSpan_iff.2 (reduce2 hy).ge (admissible_minimal_subspace hy).2.2))
@@ -147,7 +147,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex PureShimura2.L PureShimura2.BinaryPolynomial2 Polynomial
 open scoped Kronecker
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
 theorem power_constant_bound (w : WeylCompleteReducibility) (a2 : Siegel2.F.GaloisTransitivity) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (D : Datum2) :
     True ∧ PureShimuraBounds2.UniformConstantBounds.binaryHeightConst D (4 * ((D.n + 1) ^ D.n * 2)) := ⟨trivial, fun y U 𝔢 h => by
     obtain ⟨m, hm, ρ, i, S, S', J, hOneLeZ2, dvd_of_hat_eq_zero, hDetNe22, p⟩ := pre w a2 overflow_le_bucket_capacity minLie h
@@ -167,8 +167,8 @@ open Matrix Complex PureShimura2.L W HasPermutationExpansion
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {n : ℕ} {L : LieLattice2 n} {ι : Type} [Fintype ι] [DecidableEq ι]
 variable (ρ : Vec2 n ℚ →ₗ[ℚ] Matrix ι ι ℚ)
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
-theorem constant_bound_implies {S : Scheme2} (pl : CoordinateDenominatorBound) (ge : PrimeToPTorsionGeneration S) {D : Datum2} {U₀ : ShiftedBaseIndex D.n} {c : ℕ} (hc : PureShimuraBounds2.UniformConstantBounds.subspaceFirstConst S D U₀ c) : PureShimuraBounds2.UniformConstantBounds.subspaceSecondConst S D U₀ c := by
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
+theorem constant_bound_implies {S : Scheme2} (pl : CoordinateDenominatorBound) (ge : PrimeToPTorsionGeneration S) {D : Datum2} {U₀ : RationalSubspace D.n} {c : ℕ} (hc : PureShimuraBounds2.UniformConstantBounds.subspaceFirstConst S D U₀ c) : PureShimuraBounds2.UniformConstantBounds.subspaceSecondConst S D U₀ c := by
   intro y hy k η i ho U 𝔢 g ρ τ d r
   obtain ⟨p, b, T, pp, -, hTSpec, le, hs, h⟩ := hc y hy k η i ho 0
   refine ⟨p * b, ⟨Nat.mul_pos pp.pos hTSpec, fun A m cm a sp q O σ qp nd v s => ?_⟩, by exact_mod_cast le⟩
@@ -192,7 +192,7 @@ theorem constant_bound_implies {S : Scheme2} (pl : CoordinateDenominatorBound) (
   have ch : ∀ a : ℂ, a ∈ spectrum ℂ (A.map (algebraMap ℚ ℂ)) ↔ Polynomial.aeval a A.charpoly = 0 := fun a => by
     rw [mem_spectrum_iff_isRoot_charpoly, charpoly_map, Polynomial.IsRoot, Polynomial.eval_map_algebraMap]
   refine is_galois_of_algebraic_alg_closed v s P hs (fun z => nd (z.mul_left _)) (t := fun x : Fin D.n × Fin D.n × Fin D.n => e x.1 x.2.1 x.2.2)
-    (fun x => e2 _ _ _) A.charpoly_monic.ne_zero (fun φ f1 f2 a ha => normalize_with_positions k1_2 e1 t1 t2
+    (fun x => e2 _ _ _) A.charpoly_monic.ne_zero (fun φ f1 f2 a ha => map_eq_self_of_mem_spectrum k1_2 e1 t1 t2
       (fun s m => hT2 s (Submodule.mem_sup_left m)) (guardedPhi ρ' ℂ) (fun x p z q => x1 x (sl p) z (sl q)) (rep_ext_ring_equiv ρ') φ
       (fun x m => ⟨diagonal_equalizer_stable f1 m, diagonal_equalizer_stable (fun x => φ.symm_apply_eq.2 (f1 x).symm) m⟩) (fun χ => Matrix.ext fun i j => f2 (χ, i, j))
       (A := (Algebra.ofId ℚ ℂ).mapMatrix A) ?_ (fun x p => ?_) (Matrix.ext fun i j => map_ratCast φ.symm _) ((ch a).2 ha))
@@ -224,7 +224,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.BinaryPolynomial2
 open Matrix
-theorem combined_bound_of_center_and_height {S : Scheme2} (hPlaces3 : CoordinateDenominatorBound) {D : Datum2} {U₀ : ShiftedBaseIndex D.n} {c0 height_bound_of_offdiag : ℕ} (hc0 : PureShimuraBounds2.UniformConstantBounds.binaryDegreeConst D c0) (hct : PureShimuraBounds2.UniformConstantBounds.subspaceFirstConst S D U₀ height_bound_of_offdiag) :
+theorem combined_bound_of_center_and_height {S : Scheme2} (hPlaces3 : CoordinateDenominatorBound) {D : Datum2} {U₀ : RationalSubspace D.n} {c0 height_bound_of_offdiag : ℕ} (hc0 : PureShimuraBounds2.UniformConstantBounds.binaryDegreeConst D c0) (hct : PureShimuraBounds2.UniformConstantBounds.subspaceFirstConst S D U₀ height_bound_of_offdiag) :
     PureShimuraBounds2.UniformConstantBounds.subspaceThirdConst S D U₀ (2 * projectionDenominatorBound D.L c0 + 4 * height_bound_of_offdiag) := by
   have hdk := killing_det_ne_zero5 D.L D.y₀ D.mem
   intro y hy k η hBounds2 hSmall29
@@ -275,7 +275,7 @@ section
 
 set_option autoImplicit false
 namespace PureShimura2.BinaryPolynomial2
-theorem total_bound_of_components {S : Scheme2} {D : Datum2} {U₀ : ShiftedBaseIndex D.n} {sizeConst3 ce cc cast_ad_eq_ad : ℕ} (hcs : PureShimuraBounds2.UniformConstantBounds.binaryDegreeConst D sizeConst3) (hce : PureShimuraBounds2.UniformConstantBounds.periodWitnessBound S D ce)
+theorem total_bound_of_components {S : Scheme2} {D : Datum2} {U₀ : RationalSubspace D.n} {sizeConst3 ce cc cast_ad_eq_ad : ℕ} (hcs : PureShimuraBounds2.UniformConstantBounds.binaryDegreeConst D sizeConst3) (hce : PureShimuraBounds2.UniformConstantBounds.periodWitnessBound S D ce)
     (hcc : PureShimuraBounds2.UniformConstantBounds.subspaceThirdConst S D U₀ cc) (hca : PureShimuraBounds2.UniformConstantBounds.subspaceFourthConst S D U₀ cast_ad_eq_ad) : PureShimuraBounds2.UniformConstantBounds.domainConstantCondition S D U₀ (cc + ce + cast_ad_eq_ad) := by
   intro y hy k η hBounds2 hSmall29
   obtain ⟨⟨𝔢, U, hDecomp⟩, -, -, hDecompConclusion⟩ := hcs y hBounds2.1
@@ -302,11 +302,11 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2} (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion)
 include coordWeight ne unipotentCriterion_holds
 variable (vanishing_of_lattice_translates : BoundedFrobeniusPrime → EffectiveBoundStatement) (hIndex2 : NumberFieldGaloisIndex) (main_step_holds : LocalAlignmentMatrices) (x : Ext S)
@@ -330,17 +330,17 @@ namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
 open Matrix Module PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.B Filter
 open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2} (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion)
 include coordWeight ne unipotentCriterion_holds
 variable (vanishing_of_lattice_translates : BoundedFrobeniusPrime → EffectiveBoundStatement) (hIndex2 : NumberFieldGaloisIndex) (main_step_holds : LocalAlignmentMatrices) (x : Ext S)
 include vanishing_of_lattice_translates hIndex2 main_step_holds x
 theorem sizeCeiling_bound (kf : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (binaryEncode : PureShimuraBounds2.Setup6.traceDescentBounds) (a2 : Siegel2.F.GaloisTransitivity) (log : GeometricPointStabilizers.LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (main_of_bounds : CentralizerSeparabilityBound) (mk : CompatibleSystemsExist) (size2 : LogarithmExistence)
-    (sum_product_of_injective_placement : CoordinateDenominatorBound) (hSurj12 : poincareSeriesConvergence) (conditional_inputs_of_aux_inputs : LadicLieAlgebraProperties S) (gen : PrimeToPTorsionGeneration S) {D : Datum2} {U₀ : ShiftedBaseIndex D.n} (i₀ : PureShimuraBounds2.Setup6.ParameterBoundsSetup S D U₀ R₀) (e₀ : PureShimuraBounds2.UniformConstantBounds.BoundedAuxiliaryConstants S D R₀) :
+    (sum_product_of_injective_placement : CoordinateDenominatorBound) (hSurj12 : poincareSeriesConvergence) (conditional_inputs_of_aux_inputs : LadicLieAlgebraProperties S) (gen : PrimeToPTorsionGeneration S) {D : Datum2} {U₀ : RationalSubspace D.n} (i₀ : PureShimuraBounds2.Setup6.ParameterBoundsSetup S D U₀ R₀) (e₀ : PureShimuraBounds2.UniformConstantBounds.BoundedAuxiliaryConstants S D R₀) :
     ExistsAckBounded 40 R₀ (PureShimuraBounds2.UniformConstantBounds.subspaceFirstConst S D U₀) := by
   have s := i₀.selectionMatrix
   have n₀ := i₀.sz.1
@@ -405,13 +405,13 @@ theorem sizeCeiling_bound (kf : PureShimuraBounds2.K.boundedPrimitiveElementStat
   obtain ⟨frobElement, -, g1, g2, ⟨_, -, hFrobFix⟩, -⟩ := hIgnore.frob
   have hFixed : realMatrix δ *ᵥ z = z := realSpan_le_iff (W := (realMatrix δ).mulVecLin.eqLocus .id).2 (fun a h => (realMatrix_mulVec_cast δ a).trans (congrArg countable_algebraicClosure_rat (g2 a h))) hIgnore.tor.1.2.2
   have cm : Commute (ad D.L ℝ z) (realMatrix θ) := Algebra.commute_of_mem_adjoin_singleton_of_commute
-    (map_mem_adjoin (Rat.castHom ℝ) e1) ((hEAux7.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) g1.1 z).trans (congrArg (ad D.L ℝ · * _) hFixed)).symm
+    (map_mem_adjoin (Rat.castHom ℝ) e1) ((PadicLevelBounds.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) g1.1 z).trans (congrArg (ad D.L ℝ · * _) hFixed)).symm
   obtain ⟨sep, -⟩ := id z hIgnore.tor.1.1 θ n n' (p ^ j') dual_pairing_bound_of_tensor_power.1 cm.eq.symm
     (fun ω h => (Algebra.commute_of_mem_adjoin_singleton_of_commute e1 ((hScalarAction D).1 𝔱 δ (Submodule.ext fun b =>
       mem_centralizer_iff2.trans (hIgnore.tor.2.1 b).symm) ⟨(isUnit_iff_isUnit_det _).2 hFrobFix.2.1.isUnit, g1.1⟩ g2 ω h).symm).eq.symm) iSup_fin_two_eq_max hPeriod hPeriodAux
   obtain ⟨β, 𝒮, hBetaPos, hBetaLower, hBetaBound, hBetaAux2⟩ := small a2 w.hp.1 (mem_periods_of_mem_domain hIgnore.tor.1.1).2 (by
     rw [mul_neg, neg_mul, ← mul_assoc, mul_assoc _ _ (realMatrix θ), ((Commute.one_left _).add_left ((cm.pow_left 2).smul_left 2)).eq, ← mul_assoc]
-    exact congrArg (-(· * _)) ((hEAux7.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) dual_pairing_bound_of_tensor_power.1).killingMatrix2 (mul_nonsing_inv _
+    exact congrArg (-(· * _)) ((PadicLevelBounds.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) dual_pairing_bound_of_tensor_power.1).killingMatrix2 (mul_nonsing_inv _
       ((Rat.castHom ℝ).map_det θ ▸ iSup_fin_two_eq_max.2.1.isUnit.map _)))) sep iSup_fin_two_eq_max hPeriod hPeriodAux
   refine ⟨p, β, 𝒮, w.hp.1, first_size_le_two_pow_T, hBetaPos, ?_, hBetaBound, fun l _ P lp => ?_⟩
   · rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),

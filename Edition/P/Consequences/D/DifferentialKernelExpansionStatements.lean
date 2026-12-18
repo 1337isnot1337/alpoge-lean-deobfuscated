@@ -45,7 +45,7 @@ def IndependentDifferentialExtension.chartDisplacement (p : 𝓑.Index2 ⊕ ι) 
 def IndependentDifferentialExtension.kernel (p : 𝓑.Index2 ⊕ ι) : Y.E := (∑ l, P.x p (𝓑.dual l) • Y.y (𝓑.ω l)) / Y.chartDisplacement p
 
 def kernelCorrectionCoeff (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (i : ι) (j : 𝓑.Index2) : P.L :=
-  ∑ a, mul_vec_eq_of_cm_fixed_torsion P (.inr i) a * coordinateDerivation P a (P.x (.inl j) 𝓑.t)
+  ∑ a, coordinateValue P (.inr i) a * coordinateDerivation P a (P.x (.inl j) 𝓑.t)
 
 def IndependentDifferentialExtension.normalizedKernelTaylorCoeff (i : ι) (n : ℕ) : Y.E :=
   ((n.factorial : ℚ)⁻¹) • (Y.pd (.inr i))^[n] (Y.kernel (.inr i) - ∑ j, kernelCorrectionCoeff P i j • Y.kernel (.inl j))
@@ -64,7 +64,7 @@ structure KernelLocalData : Type 1 where
   bounded_images_form_sublattice : ∀ j l, ∀ f ∈ O l, Y.pd j f ∈ O l
   kernelMem : ∀ p l, l ≠ pt p → l ≠ inf → Y.kernel p ∈ O l
   kernel_sub_inv_mem : ∀ p, Y.kernel p - (Y.chartDisplacement p)⁻¹ ∈ O (pt p)
-  kernel_sum_mem_iff : ∀ r : 𝓑.Index2 ⊕ ι →₀ P.L, (r.sum fun p c => c • Y.kernel p) ∈ O inf ↔ (r.sum fun p c => c • mul_vec_eq_of_cm_fixed_torsion P p) = 0
+  kernel_sum_mem_iff : ∀ r : 𝓑.Index2 ⊕ ι →₀ P.L, (r.sum fun p c => c • Y.kernel p) ∈ O inf ↔ (r.sum fun p c => c • coordinateValue P p) = 0
   inf_split : ∀ (r : 𝓑.Index2 ⊕ ι →₀ P.L) (h : Y.E), (∀ l, l ≠ inf → h ∈ O l) →
     (r.sum fun p c => c • Y.kernel p) + h ∈ O inf → ∃ c, algebraMap P.L Y.E c = h
   tensorEval : ∀ p, O (pt p) →ₐ[P.L] PowerSeries P.L

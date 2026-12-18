@@ -9,9 +9,9 @@ import P.PureShimura.W.WeightedConeRingAndIntegralClosure
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 theorem det_ne_zero_iff_trivial_kernel {e : ℕ} (x : Fin (e + 1) → ℂ) (l : Fin (e + 1) → Fin e → ℂ) :
     dyadicScale x l ≠ 0 ↔ ∀ (a : ℂ) (ξ : Fin e → ℂ), (∀ j, x j * a + ∑ i, l j i * ξ i = 0) → a = 0 ∧ ξ = 0 := by
@@ -22,42 +22,42 @@ theorem det_ne_zero_iff_trivial_kernel {e : ℕ} (x : Fin (e + 1) → ℂ) (l : 
   cases i using Fin.cases
   exacts [this.1, congrFun this.2 _]
 
-variable {D : Datum2} {M w r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ}
-  {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {σ : Type} {wt : σ → ℕ} {u : Vec2 D.n ℝ → σ → ℂ} {ι : Fin r → σ}
+variable {D : Datum2} {M w r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
+  {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {σ : Type} {wt : σ → ℕ} {u : Vec2 D.n ℝ → σ → ℂ} {ι : Fin r → σ}
 theorem coord_ne_zero_of_mem (E : CoordinateRankEmbedding D M w z Δ) (hy : y ∈ D.X) : z y ≠ 0 := by
   obtain ⟨a, h, -⟩ := E.exists_uniform_bound8 y hy
   exact fun e => h (by rw [e, dotProduct_zero])
-theorem indexWeight (E : CoordinateRankEmbedding D M w z Δ) {M' k : ℕ} (M0 : 0 < M') (hK6 : 0 < k) (h : ∀ o, D.hFLe3 M' (k * wt o) (u · o)) {Δ' : ℕ}
-    (hΔ : Δ * M' ^ D.n ^ 2 * k ^ expTwoPiIDeriv D ≤ Δ') : DegreeBound4 D.X wt u (expTwoPiIDeriv D) Δ' := by
+theorem indexWeight (E : CoordinateRankEmbedding D M w z Δ) {M' k : ℕ} (M0 : 0 < M') (hK6 : 0 < k) (h : ∀ o, D.IsAutomorphicForm M' (k * wt o) (u · o)) {Δ' : ℕ}
+    (hΔ : Δ * M' ^ D.n ^ 2 * k ^ domainComplexDimension D ≤ Δ') : DegreeBound4 D.X wt u (domainComplexDimension D) Δ' := by
   refine fun j n P a b => (E.dim M' _ n _ M0 (fun i => homogeneous_eval_weighted h (a i)) b).trans (le_trans ?_ (Nat.mul_le_mul_right _ hΔ))
   rw [mul_assoc _ (k ^ _), ← mul_pow]
   exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by rw [mul_add]; omega) _)
 variable (M z) in
 def IsSmallAtCusp (j : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop :=
-  ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K, ‖f y‖ ≤ ε * ‖z y‖ ^ j
+  ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X \ orbitSet (D.level2 M) K, ‖f y‖ ≤ ε * ‖z y‖ ^ j
 variable (M w z wt u ι) in
 structure depth4 : Prop where
-  coordForm : ∀ o, D.hFLe3 M (w * wt o) (u · o)
+  coordForm : ∀ o, D.IsAutomorphicForm M (w * wt o) (u · o)
   one : ∀ i, wt (ι i) = 1
   eq : ∀ y i, u y (ι i) = z y i
 variable (c : complementDigitSum D β cd)
 include c
-theorem complementDigitSum.hermitianDomain2 {k : ℕ} (h : ∀ o, D.hFLe3 M (k * wt o) (u · o)) : IsDomain (CoordinateRing5 D.X wt u) := by
+theorem complementDigitSum.hermitianDomain2 {k : ℕ} (h : ∀ o, D.IsAutomorphicForm M (k * wt o) (u · o)) : IsDomain (CoordinateRing5 D.X wt u) := by
   exact cone_ring_isDomain (fun j j' P P' a b e => c.eq_zero_of_eventually_zero_convex (homogeneous_eval_weighted h a).1.1 (homogeneous_eval_weighted h b).1.1 fun y hy => (map_mul _ _ _).symm.trans (e y hy))
     ⟨_, EntrywiseAnalyticAt.P.base_point_mem_domain⟩
-theorem complementDigitSum.wronskian_holomorphic {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β s) := by
-  have : local_constancy_of_analytic_ring D β s = ∑ τ : Equiv.Perm (Fin (expTwoPiIDeriv D + 1)), ((Equiv.Perm.sign τ : ℤ) : _ → ℂ) *
-      ∏ i, (Fin.cons (s · (τ i)) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · (τ i)) : Fin (expTwoPiIDeriv D + 1) → _ → ℂ) i := funext fun y => by
-    rw [local_constancy_of_analytic_ring, det_apply', Finset.sum_apply]
+theorem complementDigitSum.wronskian_holomorphic {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) : D.IsHolomorphicAtIdentity (directionalJetDet D β s) := by
+  have : directionalJetDet D β s = ∑ τ : Equiv.Perm (Fin (domainComplexDimension D + 1)), ((Equiv.Perm.sign τ : ℤ) : _ → ℂ) *
+      ∏ i, (Fin.cons (s · (τ i)) fun a => directionalDeriv D (β a) (s · (τ i)) : Fin (domainComplexDimension D + 1) → _ → ℂ) i := funext fun y => by
+    rw [directionalJetDet, det_apply', Finset.sum_apply]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [Pi.mul_apply, Finset.prod_apply]
     refine congrArg₂ _ rfl (Finset.prod_congr rfl fun i _ => ?_)
     cases i using Fin.cases <;> rfl
   rw [this]
-  refine (first_height_le_second_height D).sum_mem fun τ _ => (first_height_le_second_height D).mul_mem (intCast_mem _ _) ((first_height_le_second_height D).prod_mem fun i _ => ?_)
+  refine (holomorphicAtIdentitySubalgebra D).sum_mem fun τ _ => (holomorphicAtIdentitySubalgebra D).mul_mem (intCast_mem _ _) ((holomorphicAtIdentitySubalgebra D).prod_mem fun i _ => ?_)
   cases i using Fin.cases
   exacts [h _, c.holomorphic_derivation (h _) _]
-theorem complementDigitSum.indicator2 {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) (h0 : local_constancy_of_analytic_ring D β s y ≠ 0) : IsNondegenerate2 D.X s := by
+theorem complementDigitSum.indicator2 {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) (h0 : directionalJetDet D β s y ≠ 0) : IsNondegenerate2 D.X s := by
   intro n
   induction n with
   | zero =>
@@ -76,8 +76,8 @@ theorem complementDigitSum.indicator2 {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv 
     have h2 := hP.sum_X_mul_pderiv
     simp only [h1, mul_zero, Finset.sum_const_zero] at h2
     exact (smul_eq_zero.1 h2.symm).resolve_left n.succ_ne_zero
-theorem complementDigitSum.fderiv_chart_eq_sum_derivations {κ : Type} [Fintype κ] {s : Vec2 D.n ℝ → κ → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) (ξ : Fin (expTwoPiIDeriv D) → ℂ) (j : κ) :
-    fderiv ℂ (fun v => s (point2 D β v)) (cd y) ξ j = ∑ i, posDef_succ_smul_sub_of_form_le D (β i) (s · j) y * ξ i := by
+theorem complementDigitSum.fderiv_chart_eq_sum_derivations {κ : Type} [Fintype κ] {s : Vec2 D.n ℝ → κ → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) (ξ : Fin (domainComplexDimension D) → ℂ) (j : κ) :
+    fderiv ℂ (fun v => s (point2 D β v)) (cd y) ξ j = ∑ i, directionalDeriv D (β i) (s · j) y * ξ i := by
   rw [show fderiv ℂ (fun v => s (point2 D β v)) (cd y) = _ from
     fderiv_pi fun j => (c.hAnalytic2 (h j) _ (c.inv y hy).1).differentiableAt, ContinuousLinearMap.pi_apply]
   conv_lhs => rw [pi_eq_sum_univ' ξ, map_sum]
@@ -85,31 +85,31 @@ theorem complementDigitSum.fderiv_chart_eq_sum_derivations {κ : Type} [Fintype 
 theorem complementDigitSum.low (E : CoordinateRankEmbedding D M w z Δ) {K : Set _} (hK : K ⊆ D.X) (hCompact7 : IsCompact K) : ∃ δ > 0, ∀ k ∈ K, δ ≤ ‖z k‖ := by
   exact hCompact7.exists_forall_le' (((continuousOn_pi.2 fun i => c.continuous_level_four_map (E.coordForm i).1.1).mono hK).norm) fun k hk =>
     norm_pos_iff.2 (coord_ne_zero_of_mem E (hK hk))
-theorem complementDigitSum.wronskian_power_small_at_cusp (E : CoordinateRankEmbedding D M w z Δ) (A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ) (lam : ℂ) :
-    IsSmallAtCusp M z (w * (expTwoPiIDeriv D + 1) + 1) fun y => lam * local_constancy_of_analytic_ring D β (fun x j => ∑ i, A j i * z x i) y ^ w := by
+theorem complementDigitSum.wronskian_power_small_at_cusp (E : CoordinateRankEmbedding D M w z Δ) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) (lam : ℂ) :
+    IsSmallAtCusp M z (w * (domainComplexDimension D + 1) + 1) fun y => lam * directionalJetDet D β (fun x j => ∑ i, A j i * z x i) y ^ w := by
   intro ε ε0
-  let C := ∑ J : Fin (expTwoPiIDeriv D + 1) → Fin r, ‖∏ j, A j (J j)‖
+  let C := ∑ J : Fin (domainComplexDimension D + 1) → Fin r, ‖∏ j, A j (J j)‖
   have C0 : 0 < ‖lam‖ * C ^ w + 1 := by positivity
   choose K k1_2 k2 hLower8 using fun J => E.boundedCoannihilator β J _ (div_pos ε0 C0) c.bs
   refine ⟨⋃ J, K J, Set.iUnion_subset k1_2, isCompact_iUnion k2, fun y hy => ?_⟩
   obtain ⟨J₀, -⟩ := E.theta_tangent_eq_zero_of_proportional β c.bs y hy.1
-  obtain ⟨J, -, hJMax⟩ := Finset.exists_max_image Finset.univ (fun J => ‖local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y‖) ⟨J₀, Finset.mem_univ _⟩
+  obtain ⟨J, -, hJMax⟩ := Finset.exists_max_image Finset.univ (fun J => ‖directionalJetDet D β (fun x => z x ∘ J) y‖) ⟨J₀, Finset.mem_univ _⟩
   have h1 := hLower8 J y ⟨hy.1, fun ⟨γ, a, x, b, e⟩ => hy.2 ⟨γ, a, x, Set.mem_iUnion.2 ⟨J, b⟩, e⟩⟩
-  have h2 : ‖local_constancy_of_analytic_ring D β (fun x j => ∑ i, A j i * z x i) y‖ ≤ C * ‖local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y‖ := by
+  have h2 : ‖directionalJetDet D β (fun x j => ∑ i, A j i * z x i) y‖ ≤ C * ‖directionalJetDet D β (fun x => z x ∘ J) y‖ := by
     rw [c.wronskian_linear_combination (fun i => (E.coordForm i).1.1) A hy.1, Finset.sum_mul]
     exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun I hI => (norm_mul_le _ _).trans
       (mul_le_mul_of_nonneg_left (hJMax I hI) (norm_nonneg _)))
   rw [norm_mul, norm_pow]
-  calc _ ≤ ‖lam‖ * (C ^ w * (ε / (‖lam‖ * C ^ w + 1) * ‖z y‖ ^ (w * (expTwoPiIDeriv D + 1) + 1))) := by
+  calc _ ≤ ‖lam‖ * (C ^ w * (ε / (‖lam‖ * C ^ w + 1) * ‖z y‖ ^ (w * (domainComplexDimension D + 1) + 1))) := by
         gcongr
         exact (pow_le_pow_left₀ (norm_nonneg _) h2 w).trans (by rw [mul_pow]; gcongr)
-    _ ≤ (‖lam‖ * C ^ w + 1) * (ε / (‖lam‖ * C ^ w + 1) * ‖z y‖ ^ (w * (expTwoPiIDeriv D + 1) + 1)) := by
+    _ ≤ (‖lam‖ * C ^ w + 1) * (ε / (‖lam‖ * C ^ w + 1) * ‖z y‖ ^ (w * (domainComplexDimension D + 1) + 1)) := by
         rw [← mul_assoc]; gcongr; linarith
     _ = _ := by field_simp
 
 omit c in
 theorem inl_mem_of_theta_nonvanishing (S : depth4 M w z wt u ι) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯 : Finset (Finset κ)} (b : Siegel2.F.ImportedModel D.X θ 𝒯)
-    {k : ℕ} (hk : ∀ j f, D.hFLe3 M ((k + 1) * j) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P)
+    {k : ℕ} (hk : ∀ j f, D.IsAutomorphicForm M ((k + 1) * j) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P)
     {x : σ ⊕ κ → ℂ} (hx : x ∈ transport2 D.X (Sum.elim (fun o => w * wt o) fun _ => k + 1) fun y => Sum.elim (u y) (θ y)) {i : Fin r}
     (h1 : x (.inl (ι i)) ≠ 0) (h2 : x ∘ .inr ≠ 0) (h3 : ∃ T ∈ 𝒯, ∏ i ∈ T, x (.inr i) ≠ 0) : x ∘ .inl ∈ natSmulCancels D.X wt u := by
   obtain ⟨τ, hτ, a, -, ha⟩ := b.image (x ∘ .inr) h2 h3 fun j P hP h0 => by
@@ -140,7 +140,7 @@ theorem inl_mem_of_theta_nonvanishing (S : depth4 M w z wt u ι) {κ : Type} [Fi
   field_simp
   ring
 omit c in
-theorem exists_extended_closure_point (E : CoordinateRankEmbedding D M w z Δ) (S : depth4 M w z wt u ι) {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {k : ℕ} (hCoordSpec12 : ∀ i, D.hFLe3 M (k * 1) (θ · i))
+theorem exists_extended_closure_point (E : CoordinateRankEmbedding D M w z Δ) (S : depth4 M w z wt u ι) {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {k : ℕ} (hCoordSpec12 : ∀ i, D.IsAutomorphicForm M (k * 1) (θ · i))
     {v : σ → ℂ} (hWitness : v ∈ transport2 D.X wt u) : ∃ v' ∈ transport2 D.X (Sum.elim (fun o => w * wt o) fun _ => k) fun y => Sum.elim (u y) (θ y),
       ∀ o, eval v' (X (.inl o)) = v o := by
   have w0 := E.pos.2.2.2.1
@@ -175,7 +175,7 @@ theorem complementDigitSum.commutant_bound_of_pow_sub [Fintype σ] (bs : ThetaBa
   obtain ⟨k, hK6, hk⟩ := b.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hK6.ne'
   have w0 := E.pos.2.2.2.1
-  have hCoordSpec12 : ∀ i, D.hFLe3 M ((k + 1) * 1) (θ · i) := fun i => (hk 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X _).symm⟩
+  have hCoordSpec12 : ∀ i, D.IsAutomorphicForm M ((k + 1) * 1) (θ · i) := fun i => (hk 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X _).symm⟩
   set w' : σ ⊕ Fin r' → ℕ := Sum.elim (fun o => w * wt o) fun _ => k + 1 with hw'
   set u' : Vec2 D.n ℝ → σ ⊕ Fin r' → ℂ := fun y => Sum.elim (u y) (θ y) with hu'
   have := c.hermitianDomain2 (M := M) (k := 1) (wt := w') (u := u') fun o => by
@@ -217,9 +217,9 @@ theorem complementDigitSum.controlledTensor [Fintype σ] (bs : ThetaBaseExistenc
       ((c.continuous_level_four_map (S.coordForm o).1.1).comp continuousOn_fst fun p hp => k1_2 hp.1))
   obtain ⟨p, hp, e⟩ := hC.isClosed.closure_subset_iff.2 (by
     rintro _ ⟨⟨a1, a2⟩, y, hy, l, rfl⟩
-    obtain ⟨γ, hγ, x, hx, rfl⟩ : y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) K := by
+    obtain ⟨γ, hγ, x, hx, rfl⟩ : y ∈ orbitSet (D.level2 M) K := by
       by_contra hn
-      rw [nz, show eval _ P = _ * eval _ P from estimates6.scale_transfer_props (RingHom.id ℂ) hP l (u y), norm_mul, norm_pow, mul_pow,
+      rw [nz, show eval _ P = _ * eval _ P from estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) hP l (u y), norm_mul, norm_pow, mul_pow,
         mul_left_comm] at a1
       exact absurd (mul_le_mul_of_nonneg_left (hLower8 y ⟨hy, hn⟩) (by positivity)) (not_le.2 a1)
     have e : (fun o => l ^ wt o * u (act2 γ x) o) = fun o => (l * D.idx5 (γ.1.map Int.cast) x ^ w) ^ wt o * u x o :=
@@ -230,4 +230,4 @@ theorem complementDigitSum.controlledTensor [Fintype σ] (bs : ThetaBaseExistenc
       (norm_nonneg _)).trans a2.le))⟩, rfl⟩) (hO.inter_closure ⟨⟨e0, lt_add_one _⟩, c.commutant_bound_of_pow_sub bs down2 E S hWitness⟩)
   exact ⟨p.1, k1_2 hp.1, p.2, e.symm⟩
 
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

@@ -25,7 +25,7 @@ private theorem galois_section_rational_value (hq : Even q) (h' : IsLatticeSecti
   obtain ⟨z, hz⟩ := X.exists_int_symp hl (h.smul_mem_of_mem_integral_lattice n₀ ha)
   obtain ⟨q, rfl⟩ := hq
   rw [X.conj_eval_of_section h' c n₀ ha hx, ← congrFun (h'.2 _ (nsmul_mem hl n)) (withTensor a'), translateWitt, withTensor_add2, sym_withTensor_eq_ratSymp, ratSymp_nsmul_left,
-    ← ratSymp_nsmul_right, hz, hBetaLe5.ex_eq_of_sub_even (t := 0) (q * z) (by push_cast; ring), hBetaLe5.ex_zero, one_mul]
+    ← ratSymp_nsmul_right, hz, PiIExponential.ex_eq_of_sub_even (t := 0) (q * z) (by push_cast; ring), PiIExponential.ex_zero, one_mul]
 
 private theorem eq_zero_of_vanish_on_scaled_lattice (hr : 2 ≤ r) (h : Continuous F)
     (z : ∀ (j : ℕ) a, r ^ j • a ∈ X.lattice → F (withTensor a) = 0) : F = 0 := by
@@ -67,15 +67,15 @@ private theorem exists_galois_invariant_spanning_sections (s₀ : s ≠ 0) (hs :
   have root (t : ℚ) : ε t ∈ padicValuationSubring ι := ((pow_eq_one_iff_of_nonneg (norm_nonneg _) (n := 2 * t.den) (by
     positivity)).1 (by
       rw [← norm_pow, ← map_pow, show ε t ^ _ = 1 from e.injective (by
-        rw [map_pow, hε, map_one, ← zpow_natCast, ← ex_int_mul, hBetaLe5.ex_eq_of_sub_even (t := 0) t.num (by
+        rw [map_pow, hε, map_one, ← zpow_natCast, ← ex_int_mul, PiIExponential.ex_eq_of_sub_even (t := 0) t.num (by
           push_cast
           rw [Rat.cast_def]
           field_simp
-          ring), hBetaLe5.ex_zero]), map_one, norm_one])).le
+          ring), PiIExponential.ex_zero]), map_one, norm_one])).le
   choose y y₁ y₂ using fun b a => show (G b).1 (withTensor a) ∈ (padicValuationSubring ι).toSubring.map e by
     convert mul_mem (show _ ∈ Subring.map e _ from ⟨_, root (hyPolar (hpq2 b.1) (s • a)), rfl⟩) (hκ (s • a + hpq2 b.1)) using 1
     rw [hε, mul_left_comm, withTensor_add2, ← Complex.ofReal_ratCast, ← sym_withTensor_eq_ratSymp, withTensor_nsmul2]
-    simp [G, translate_theta_eq_root_mul, translateWitt]
+    simp [G, scaledTranslatedTheta, translateWitt]
   have N₀ : s ^ 2 * k ^ 2 ≠ 0 := by have := X.ne_zero; positivity
   choose a a₁ a₂ using fun b => show ∃ a, (s ^ 2 * k ^ 2) • a ∈ X.lattice ∧ (G b).1 (withTensor a) ≠ 0 by
     by_contra! h
@@ -184,7 +184,7 @@ theorem integral_section_divisibility : ThetaDivisibilityCriterion := by
         simpa only [dotProduct, Function.comp, val, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using q j _ ha⟩
     · simpa only [σ.2 _ ⟨_, rat l i, rfl⟩] using ((hΦ i).2.1 σ).smul (e (A l i))
   obtain ⟨u, hu⟩ := AbelianVarietyArithmetic.ArithmeticAuxiliaries.norm_descent_of_galois_fixed K E.p E.e z (fix hd h c ha hz)
-  have val {a : K} : a ∈ valuationSubringOfPlace w ↔ ‖E.e a‖ ≤ 1 := Hypotheses.hFamilyEq.valuation_le_one_iff_norm_le_one3 ⟨E.p, E.e, E.above⟩
+  have val {a : K} : a ∈ valuationSubringOfPlace w ↔ ‖E.e a‖ ≤ 1 := Hypotheses.PlaceValuationNormComparison.valuation_le_one_iff_norm_le_one3 ⟨E.p, E.e, E.above⟩
   obtain ⟨b, hb⟩ : (show valuationSubringOfPlace w from π) ∣ ⟨u, val.2 (hu ▸ lt.le)⟩ := by
     rw [← Ideal.mem_span_singleton, ← Irreducible.maximalIdeal_eq (R := valuationSubringOfPlace w) hSData]
     refine fun q => q.exists_right_inv.elim fun b hb => (mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) lt

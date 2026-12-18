@@ -32,7 +32,7 @@ theorem line_field_existence_proof : ProjectiveGeometryInputs → DeterminantFor
     have t0 : t ≠ 0 := fun t0 => (((k _ (m z)).2 _ (hB z)).1 i).1 (by rw [ht, t0, zero_smul])
     dsimp only
     rw [ht, mulVec_smul, (hConeTangent _).2.2.1 t t0, e2]
-  have key : ∀ (c : ComplexChart (σ.r * σ.n) Z.M) p x β i, IsHolomorphicChart c → Orthogonal2 G' ε c p x → eval (p (c x)) (P.h β) ≠ 0 →
+  have key : ∀ (c : ComplexChart (σ.r * σ.n) Z.M) p x β i, IsHolomorphicChart c → IsRegularProjectiveLiftAt G' ε c p x → eval (p (c x)) (P.h β) ≠ 0 →
       IsLocalAnalyticLift (e i) c (fun y => g *ᵥ P.point2 (RingHom.id ℂ) β (p y) i) x := fun c p x β i hc hp h0 => by
     refine ⟨hc, hp.1, ?_⟩
     filter_upwards [hp.2, (AnalyticAt.comp (g := fun z => eval z (P.h β)) (chartTransform2.analyticAt_eval6 _ _)

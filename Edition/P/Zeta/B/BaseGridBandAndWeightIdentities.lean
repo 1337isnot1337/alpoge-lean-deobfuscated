@@ -1,7 +1,10 @@
 /- Reading edition
 Characterizes base-grid band membership and indicator sums, defines subset and tiered ramp
 weight systems, and equates grid-based step profiles with bounded-step evaluations of
-those weights.
+those weights. The names ramp_ratio_eq_blockVector and tieredRampWeight_rel_blockVector
+mention a block vector that appears in neither statement. The first equates a ramp ratio
+with shiftedRampWeight. The second relates tieredRampWeight to shiftedRampWeight and
+extendedProfile3.
 -/
 
 module
@@ -39,7 +42,7 @@ private theorem mem_baseGrid_band_iff {i : ℕ} {μ : ℝ} :
     have l1 : ((i : ℝ) - kl) * η < Real.log (μ / h) := by
       rw [Real.lt_log_iff_exp_lt hq, lt_div_iff₀ hh]
       linarith
-    have hLogRatioLe6 : Real.log (μ / h) ≤ ((i : ℝ) - kl + 1) * η := by
+    have hLogRatioLe : Real.log (μ / h) ≤ ((i : ℝ) - kl + 1) * η := by
       rw [Real.log_le_iff_le_exp hq, div_le_iff₀ hh]
       linarith
     have hc : ⌈Real.log (μ / h) / η⌉ = (i : ℤ) - kl + 1 := by
@@ -60,9 +63,9 @@ private theorem mem_baseGrid_band_iff {i : ℕ} {μ : ℝ} :
     rw [div_le_iff₀ hη] at c2
     have hq : 0 < μ / h := div_pos hμ hh
     have l1 := (Real.lt_log_iff_exp_lt hq).1 (by linarith : ((i : ℝ) - kl) * η < Real.log (μ / h))
-    have hLogRatioLe6 := (Real.log_le_iff_le_exp hq).1 (by linarith : Real.log (μ / h) ≤ ((i : ℝ) - kl + 1) * η)
+    have hLogRatioLe := (Real.log_le_iff_le_exp hq).1 (by linarith : Real.log (μ / h) ≤ ((i : ℝ) - kl + 1) * η)
     rw [lt_div_iff₀ hh] at l1
-    rw [div_le_iff₀ hh] at hLogRatioLe6
+    rw [div_le_iff₀ hh] at hLogRatioLe
     constructor <;> linarith
 
 private theorem sum_band_indicator_eq_zero (S : Finset ℕ) (F : ℕ → ℝ≥0) {μ : ℝ}
@@ -195,7 +198,7 @@ theorem ramp_ratio_eq_blockVector {r : ℕ} (hr : 1 ≤ r) (l j : ℕ) (k : ℤ)
     rw [sub_nonpos, le_div_iff₀ hr', one_mul]
     exact_mod_cast h.le
 
-theorem tieredRampWeight_rel_blockVector {m : ℕ} (hm : 1 ≤ m) (hKTwoLower : logTwoSteps = ⌈Real.log 2 / η⌉₊) (i j : ℕ) (k : ℤ) :
+theorem tieredRampWeight_rel_blockVector {m : ℕ} (hm : 1 ≤ m) (hLogTwoStepsEq : logTwoSteps = ⌈Real.log 2 / η⌉₊) (i j : ℕ) (k : ℤ) :
     (0 ≤ k → k < logTwoSteps → tieredRampWeight kl logTwoSteps m i j k = shiftedRampWeight m i j k / 5) ∧
       min 1 (5 * tieredRampWeight kl logTwoSteps m i j k) = extendedProfile3 m η (-(kl : ℤ)) i j k := by
   have hRatioEq : ((m - i - j : ℕ) : ℝ≥0) / (5 * m : ℝ≥0) = shiftedRampWeight m i j k / 5 := by
@@ -206,14 +209,14 @@ theorem tieredRampWeight_rel_blockVector {m : ℕ} (hm : 1 ≤ m) (hKTwoLower : 
       lift k to ℕ using h0
       refine ⟨by omega, ?_⟩
       rw [Int.lt_ceil]
-      have : k < ⌈Real.log 2 / η⌉₊ := by rw [← hKTwoLower]; exact_mod_cast h1
+      have : k < ⌈Real.log 2 / η⌉₊ := by rw [← hLogTwoStepsEq]; exact_mod_cast h1
       exact_mod_cast Nat.lt_ceil.1 this
     · rintro ⟨h0, h1⟩
       lift k to ℕ using h0
       refine ⟨by omega, ?_⟩
       rw [Int.lt_ceil] at h1
       have : k < ⌈Real.log 2 / η⌉₊ := Nat.lt_ceil.2 (by exact_mod_cast h1)
-      rw [← hKTwoLower] at this
+      rw [← hLogTwoStepsEq] at this
       exact_mod_cast this
   have hom : shiftedRampWeight m i j k ≤ 1 := by
     simp only [shiftedRampWeight]

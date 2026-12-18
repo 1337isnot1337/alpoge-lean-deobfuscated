@@ -69,7 +69,7 @@ def PairHeightCountComparison : Prop := ∀ (g : ℕ) (k : Type) [Field k] [Numb
         Height.logHeight (interleaveWithTheta V.M d.θ y) ≤ Height.logHeight y + G g * finrank k F
 def FormPairingGaussianRank : Prop := ∀ (g : ℕ) (k : Type) [Field k] [NumberField k] (V : SmoothProjModel k)
   (D : V.X.IdealSheafData) (d : V.ArithmeticData D) (T : Fin V.dim → Fin (V.M + 1)) (a N : ℕ)
-  (ω : Fin N → ⋀[V.K]^V.dim Ω[V.K⁄k]) (E : ⋀[V.K]^V.dim Ω[V.K⁄k] →ₗ[V.K] V.K), IsDetPairing d.shiftDerivation E →
+  (ω : Fin N → ⋀[V.K]^V.dim Ω[V.K⁄k]) (E : ⋀[V.K]^V.dim Ω[V.K⁄k] →ₗ[V.K] V.K), IsDetPairing d.basisOfQDerivations E →
     (∀ i, V.IsSaturatedForm D a (ω i)) → SchemeFormsBounded g d T ω →
       EffectiveHeights.HasBoundedGaussianWitness (g + 2 * (g + 1) ^ 2) d.toPair2 1 a fun i => E (ω i)
 def BoundedSchemeDataExists : Prop := ∀ (k : Type) [Field k] [NumberField k] (V : SmoothProjModel k)

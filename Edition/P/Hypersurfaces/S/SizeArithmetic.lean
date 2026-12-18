@@ -9,12 +9,12 @@ import P.Hypersurfaces.A.AlgebraicSizeArithmeticAndRoots
 set_option autoImplicit false
 
 namespace SmoothHypersurfaces2.Vojta.SizeArithmetic
-open SmoothHypersurfaces2.hMulLe17 Module
+open SmoothHypersurfaces2.AlgebraicSize Module
 variable {L : Type} [Field L] {A : ℝ}
 theorem int (z : ℤ) (a : 1 ≤ A) (h : (z.natAbs : ℝ) ≤ A) : Size2 A (z : L) := by
   refine ⟨⟨1, one_pos, by rwa [Nat.cast_one], (natCast_bounded 1).mul (isIntegral_algebraMap (R := ℤ) (A := L) (x := z))⟩, fun ι => ?_⟩
   rwa [map_intCast, Complex.norm_intCast, ← Int.cast_abs, ← Nat.cast_natAbs]
-theorem hPrimeCase (a : 1 ≤ A) : Size2 A (0 : L) := by
+theorem size_zero (a : 1 ≤ A) : Size2 A (0 : L) := by
   have h := int (L := L) 0 a (by simpa using zero_le_one.trans a)
   rwa [Int.cast_zero] at h
 theorem size_one2 (a : 1 ≤ A) : Size2 A (1 : L) := by
@@ -22,11 +22,11 @@ theorem size_one2 (a : 1 ≤ A) : Size2 A (1 : L) := by
   rwa [Int.cast_one] at h
 theorem size_finset_sum {κ : Type} (x : κ → L) (h : ∀ i, Size2 A (x i)) (s : Finset κ) : Size2 ((A * 2) ^ s.card) (∑ i ∈ s, x i) := by
   induction s using Finset.cons_induction with
-  | empty => exact hPrimeCase (pow_zero _).ge
+  | empty => exact size_zero (pow_zero _).ge
   | cons a s m ih =>
     rw [Finset.sum_cons, Finset.card_cons, pow_succ, ← mul_assoc, add_comm (x a)]
     exact add ih (h a)
-theorem prob {κ : Type} (x : κ → L) (h : ∀ i, Size2 A (x i)) (s : Finset κ) : Size2 (A ^ s.card) (∏ i ∈ s, x i) := by
+theorem size_finset_prod {κ : Type} (x : κ → L) (h : ∀ i, Size2 A (x i)) (s : Finset κ) : Size2 (A ^ s.card) (∏ i ∈ s, x i) := by
   induction s using Finset.cons_induction with
   | empty => exact size_one2 (pow_zero _).ge
   | cons a s m ih =>
@@ -38,7 +38,7 @@ theorem size_of_val {p b σ : ℕ} (hb : b ≤ σ) (hp : p ≤ σ) (A2 : 2 ≤ A
   have q : ∀ w : Fin b → Option (Fin p), Size2 (A ^ b * A ^ b) (MvPolynomial.aeval y (MvPolynomial.C (a w) * ∏ j, (w j).elim 1 MvPolynomial.X : MvPolynomial (Fin p) ℤ)) := fun w => by
     rw [map_mul, map_prod, MvPolynomial.aeval_C, eq_intCast]
     have l : ((a w).natAbs : ℝ) ≤ 2 ^ b := by exact_mod_cast (ha w).trans b.lt_two_pow_self.le
-    refine mul (int _ (one_le_pow₀ A1) (l.trans (pow_le_pow_left₀ zero_le_two A2 b))) (mono (prob (A := A) _ (fun j => ?_) _) (by rw [Finset.card_univ, Fintype.card_fin]))
+    refine mul (int _ (one_le_pow₀ A1) (l.trans (pow_le_pow_left₀ zero_le_two A2 b))) (mono (size_finset_prod (A := A) _ (fun j => ?_) _) (by rw [Finset.card_univ, Fintype.card_fin]))
     cases w j with
     | none => simpa using size_one2 A1
     | some i => simpa using h i
@@ -66,7 +66,7 @@ theorem size_factor_mul_le_pow (s σ r : ℕ) (hRPos24 : 0 < r) : s * (σ + 1 + 
   rw [pow_add, pow_succ]
   exact Nat.mul_le_mul (Nat.lt_pow_self u).le (le_trans (by nlinarith) (Nat.mul_le_mul_right _ a))
 end SmoothHypersurfaces2.Vojta.SizeArithmetic
-open SmoothHypersurfaces2.hMulLe17 SmoothHypersurfaces2.Vojta.SizeArithmetic in
+open SmoothHypersurfaces2.AlgebraicSize SmoothHypersurfaces2.Vojta.SizeArithmetic in
 theorem SmoothHypersurfaces2.Vojta.computable_size_bound_of_relation : SmoothHypersurfaces2.Vojta.ArithmeticComputability2 → SmoothHypersurfaces2.Vojta.HeightScaleEstimates → SmoothHypersurfaces2.Vojta.WordPolynomialBounds → SmoothHypersurfaces2.Vojta.AnnihilatedElementSizeBound := by
   intro hPrimrecIff _ _
   refine ⟨fun σ => (σ + (σ + 1)) * (σ + 1) ^ σ + (σ + 5), ((hPrimrecIff _ _).1 ((hPrimrecIff _ _).1 ((hPrimrecIff _ _).1 Primrec.id Primrec.succ).1 ((hPrimrecIff _ _).1 Primrec.succ Primrec.id).2.2.1).2.1
@@ -78,7 +78,7 @@ theorem SmoothHypersurfaces2.Vojta.computable_size_bound_of_relation : SmoothHyp
   refine mono (size_root_of_coeff_bounds (A := (2 * H) ^ ((σ + (σ + 1)) * (σ + 1) ^ σ)) (m := σ) le_rfl (G2.trans (le_self_pow₀ hOneLe2H (by positivity))) hfProp (dg.trans hb) (fun i _ => ?_) ((ev y).trans e)) ?_
   · rcases co i with q | ⟨k, q⟩
     · rw [q]
-      exact hPrimeCase (one_le_pow₀ hOneLe2H)
+      exact size_zero (one_le_pow₀ hOneLe2H)
     · rw [q]
       exact size_of_val hb hp G2 (fun j => mono (ha j) (by linarith)) (hc k)
   · rw [← pow_mul]

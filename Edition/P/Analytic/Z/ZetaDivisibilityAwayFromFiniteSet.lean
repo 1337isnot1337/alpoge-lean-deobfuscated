@@ -24,8 +24,8 @@ agreement hypothesis is vacuous.
    and `factorD` (nonzero on `0 < s.re`) with `factorC s * c.lSeries s = factorD s * d.lSeries s`
    for `1 < s.re` (43–53).
 2. Matching principality and continuation of `c` (54–55).
-   `P.M92337` yields `c.isPrincipal2 ↔ d.isPrincipal2` (54), and `P.M48102` supplies an entire
-   `fc` (`w249014`) with `fc s = (if c.isPrincipal2 then s - 1 else 1) * c.lSeries s` for
+   `P.M92337` yields `c.IsPrincipalCharacter ↔ d.IsPrincipalCharacter` (54), and `P.M48102` supplies an entire
+   `fc` (`w249014`) with `fc s = (if c.IsPrincipalCharacter then s - 1 else 1) * c.lSeries s` for
    `1 < s.re` (55).
 3. Witness assembly (57–73).
    Takes the witness triple `(fc, fun s ↦ factorD s * E s, fun s ↦ factorC s * g s)` (57). Rather
@@ -91,24 +91,24 @@ theorem dividesDedekindZeta_of_eq_away_from (hhk : heckeAnalyticContinuation) {c
   have hLSeriesProductEq : ∀ s : ℂ, 1 < s.re → factorC s * c.lSeries s = factorD s * d.lSeries s := by
     intro s hs
     rw [hFactorCEq s hs, hFactorDEq s hs, hS]
-  have hP : c.isPrincipal2 ↔ d.isPrincipal2 := Deduction2.ZetaDivisibility.isPrincipal_iff_of_eq_away_from hhk a ha h
+  have hP : c.IsPrincipalCharacter ↔ d.IsPrincipalCharacter := Deduction2.ZetaDivisibility.isPrincipal_iff_of_eq_away_from hhk a ha h
   obtain ⟨fc, hfc, hfcEq⟩ := Deduction2.ZetaDivisibility.exists_entire_pole_removed_lSeries hhk c
   classical
   refine ⟨fc, fun s ↦ factorD s * E s, fun s ↦ factorC s * g s, hfc, hFactorDDiff.mul hE, hFactorCDiff.mul hg, hfcEq, ?_, ?_⟩
   · intro s hs
     exact mul_ne_zero (hFactorDNeZero s hs) (hENeZero s hs)
   · intro s hs
-    have hpr : (if c.isPrincipal2 then s - 1 else 1) = (if d.isPrincipal2 then s - 1 else 1) := by
-      by_cases hc : c.isPrincipal2
+    have hpr : (if c.IsPrincipalCharacter then s - 1 else 1) = (if d.IsPrincipalCharacter then s - 1 else 1) := by
+      by_cases hc : c.IsPrincipalCharacter
       · simp [hc, hP.mp hc]
       · simp [hc, mt hP.mpr hc]
     have h1 := hZetaDivEq s hs
     have h2 := hLSeriesProductEq s hs
     have h3 := hfcEq s hs
     have h4 := hfeq s hs
-    calc fc s * (factorC s * g s) = (if c.isPrincipal2 then s - 1 else 1) * (factorC s * c.lSeries s) * g s := by
+    calc fc s * (factorC s * g s) = (if c.IsPrincipalCharacter then s - 1 else 1) * (factorC s * c.lSeries s) * g s := by
           rw [h3]; ring
-      _ = (if d.isPrincipal2 then s - 1 else 1) * (factorD s * d.lSeries s) * g s := by rw [hpr, h2]
+      _ = (if d.IsPrincipalCharacter then s - 1 else 1) * (factorD s * d.lSeries s) * g s := by rw [hpr, h2]
       _ = factorD s * (f s * g s) := by rw [h4]; ring
       _ = factorD s * E s * ((s - 1) * dedekindZeta M s) := by rw [h1]; ring
 

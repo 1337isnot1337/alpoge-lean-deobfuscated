@@ -1,6 +1,6 @@
 /- Reading edition
-Relates local absolute values to exponent signs, establishes numerical estimates for a
-height iteration and combines them with discriminant and radical bounds.
+Sign conditions yield local absolute value bounds. A separate argument turns failure
+of the radical–discriminant height inequality into a lower bound for the excess.
 -/
 
 import P.Arithmetic.P.PairedTorsionStageConstruction

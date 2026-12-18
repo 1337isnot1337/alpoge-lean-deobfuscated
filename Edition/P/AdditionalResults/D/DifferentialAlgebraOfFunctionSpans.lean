@@ -37,9 +37,9 @@ theorem pull_mem_span_pow (e : ι → κ) (h : f ∈ W L ^ D) : pull e f ∈ W (
 
 variable [Fintype ι] [DecidableEq ι]
 
-theorem sum_mul_partial_eq_fderiv (f : hasGraphSizeBound ι) (x ξ : ι → ℝ) : ∑ j, ξ j * posDef_succ_smul_sub_of_form_le j f x = fderiv ℝ f x ξ := by
+theorem sum_mul_partial_eq_fderiv (f : hasGraphSizeBound ι) (x ξ : ι → ℝ) : ∑ j, ξ j * partialDeriv j f x = fderiv ℝ f x ξ := by
   conv_rhs => rw [pi_eq_sum_univ' ξ, map_sum]
-  simp only [map_smul, smul_eq_mul, posDef_succ_smul_sub_of_form_le]
+  simp only [map_smul, smul_eq_mul, partialDeriv]
 
 theorem is_pfaffian_chain_map_pull [Fintype κ] [DecidableEq κ] (e : ι → κ) : ∀ {L : List (hasGraphSizeBound ι)}, IsPfaffianChain α L → IsPfaffianChain α (L.map (pull e))
   | [], _ => trivial
@@ -55,15 +55,15 @@ theorem is_pfaffian_chain_map_pull [Fintype κ] [DecidableEq κ] (e : ι → κ)
 
 omit [DecidableEq ι] in
 theorem Condition.d (h : Condition f) (x : ι → ℝ) : DifferentiableAt ℝ f x := (h 1).differentiable one_ne_zero x
-theorem partial_add (hf : Condition f) (hg : Condition g) (j : ι) : posDef_succ_smul_sub_of_form_le j (f + g) = posDef_succ_smul_sub_of_form_le j f + posDef_succ_smul_sub_of_form_le j g :=
+theorem partial_add (hf : Condition f) (hg : Condition g) (j : ι) : partialDeriv j (f + g) = partialDeriv j f + partialDeriv j g :=
   funext fun x => DFunLike.congr_fun (fderiv_add (Condition.d hf x) (Condition.d hg x)) _
-theorem partial_mul (hf : Condition f) (hg : Condition g) (j : ι) : posDef_succ_smul_sub_of_form_le j (f * g) = f * posDef_succ_smul_sub_of_form_le j g + g * posDef_succ_smul_sub_of_form_le j f :=
+theorem partial_mul (hf : Condition f) (hg : Condition g) (j : ι) : partialDeriv j (f * g) = f * partialDeriv j g + g * partialDeriv j f :=
   funext fun x => DFunLike.congr_fun (fderiv_mul (Condition.d hf x) (Condition.d hg x)) _
 omit [Fintype ι] in
-theorem partial_const (c : ℝ) (j : ι) : posDef_succ_smul_sub_of_form_le j (fun _ => c) = 0 := funext fun x => by simp [posDef_succ_smul_sub_of_form_le]
+theorem partial_const (c : ℝ) (j : ι) : partialDeriv j (fun _ => c) = 0 := funext fun x => by simp [partialDeriv]
 
-theorem bounded_partials (h : HasBoundedPartials α L) (hf : f ∈ W L ^ D) : Condition f ∧ ∀ j, posDef_succ_smul_sub_of_form_le j f ∈ W L ^ (D + α) := by
-  have h1 : ∀ g ∈ W L, Condition g ∧ ∀ j, posDef_succ_smul_sub_of_form_le j g ∈ W L ^ α := fun g hg => by
+theorem bounded_partials (h : HasBoundedPartials α L) (hf : f ∈ W L ^ D) : Condition f ∧ ∀ j, partialDeriv j f ∈ W L ^ (D + α) := by
+  have h1 : ∀ g ∈ W L, Condition g ∧ ∀ j, partialDeriv j g ∈ W L ^ α := fun g hg => by
     induction hg using span_induction with
     | mem g hg =>
       obtain (rfl | ⟨i, rfl⟩) | hg := hg
@@ -82,8 +82,8 @@ theorem bounded_partials (h : HasBoundedPartials α L) (hf : f ∈ W L ^ D) : Co
 theorem exists_tangent_vector_field (h : HasBoundedPartials α L) (H : ι → hasGraphSizeBound ι) (a : ι) (hH : ∀ i, i ≠ a → H i ∈ W L ^ D) : ∃ v : ι → hasGraphSizeBound ι,
     (∀ j, v j ∈ W L ^ (Fintype.card ι * (D + α))) ∧ (∀ i, i ≠ a → coordWeight v (H i) = 0) ∧
       ∀ f x, (weightedSimplex (Function.update H a f) x ↔ coordWeight v f x ≠ 0) := by
-  let M : Matrix ι ι (hasGraphSizeBound ι) := of fun i j => posDef_succ_smul_sub_of_form_le j (H i)
-  have e : ∀ f, coordWeight (Mᵀ.adjugate a) f = (M.updateRow a fun j => posDef_succ_smul_sub_of_form_le j f).det := fun f =>
+  let M : Matrix ι ι (hasGraphSizeBound ι) := of fun i j => partialDeriv j (H i)
+  have e : ∀ f, coordWeight (Mᵀ.adjugate a) f = (M.updateRow a fun j => partialDeriv j f).det := fun f =>
     (congrFun (cramer_eq_adjugate_mulVec Mᵀ _) a).symm.trans (cramer_transpose_apply ..)
   refine ⟨Mᵀ.adjugate a, fun j => ?_, fun i hi => (e _).trans (det_updateRow_eq_zero hi), fun f x => ?_⟩
   · rw [← adjugate_transpose, transpose_apply, adjugate_apply, det_apply]

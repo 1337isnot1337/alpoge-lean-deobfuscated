@@ -1,7 +1,7 @@
 /- Reading edition
-For Gauss valuations on rational function fields, shows some monomial attains the value,
-elements admit normalized fraction representations, and discrete values persist, so the
-extension is again a field place.
+For a Gauss valuation on a rational function field, exhibit a
+monomial attaining the norm and normalize fractions of value
+at most one. Show that discreteness passes to the extension.
 -/
 
 module
@@ -25,7 +25,7 @@ theorem valuation_algebra_map_of_gauss (h : IsGaussValuation u v T) (r : E) : v 
   · rw [MvPolynomial.C_apply, MvPolynomial.support_monomial, if_neg h0, Finset.sup_singleton,
       MvPolynomial.coeff_monomial, if_pos rfl]
 
-theorem exists_coeff_proj (h : IsGaussValuation u v T) {P : MvPolynomial (Fin g) E} (hP : P ≠ 0) :
+theorem exists_coeff_attaining_gauss_val (h : IsGaussValuation u v T) {P : MvPolynomial (Fin g) E} (hP : P ≠ 0) :
     ∃ d ∈ P.support, v (MvPolynomial.aeval T P) = u (P.coeff d) := by
   rw [h P]
   exact Finset.exists_mem_eq_sup _ (Finset.nonempty_iff_ne_empty.2 (mt MvPolynomial.support_eq_empty.1 hP)) _
@@ -58,7 +58,7 @@ theorem exists_representation (h : IsGaussValuation u v T) (hT : IntermediateFie
   have hBNeZero : b ≠ 0 := by
     rintro rfl
     exact hb (map_zero _)
-  obtain ⟨d₀, hd₀, hvb⟩ := exists_coeff_proj h hBNeZero
+  obtain ⟨d₀, hd₀, hvb⟩ := exists_coeff_attaining_gauss_val h hBNeZero
   have hc : b.coeff d₀ ≠ 0 := MvPolynomial.mem_support_iff.1 hd₀
   have huc : u (b.coeff d₀) ≠ 0 := (Valuation.ne_zero_iff u).2 hc
   refine ⟨MvPolynomial.C (b.coeff d₀)⁻¹ * a, MvPolynomial.C (b.coeff d₀)⁻¹ * b, fun d => ⟨?_, ?_⟩, ?_, ?_⟩
@@ -122,7 +122,7 @@ theorem gauss_eval_discrete (h : IsGaussValuation u v T) {K : Subfield E} {c : �
   have hP0 : P ≠ 0 := by
     rintro rfl
     exact h0 (map_zero _)
-  obtain ⟨d, hd, e⟩ := exists_coeff_proj h hP0
+  obtain ⟨d, hd, e⟩ := exists_coeff_attaining_gauss_val h hP0
   obtain ⟨n, hn⟩ := hK _ (hP d) (MvPolynomial.mem_support_iff.1 hd)
   exact ⟨n, e.trans hn⟩
 
@@ -134,9 +134,9 @@ theorem isFieldPlace_of_gauss {s : FinitePlace5} (hu : IsLocallyDiscreteExtensio
   level S := by
     classical
     choose a b hb hab using fun x : F => exists_mul_aeval_eq_of_adjoin_eq_top hT x
-    obtain ⟨K, π, hC, hπ, hCoeffMem, hUnitMem, hK⟩ := hu.level (S.biUnion fun x => (a x).coeffs ∪ (b x).coeffs)
-    have hπ' : s.v π ≠ 0 := (Valuation.ne_zero_iff _).2 hCoeffMem
-    refine ⟨coeffSubfieldFractions T K, π, fun x hx => ?_, ?_, hCoeffMem, hUnitMem, ?_⟩
+    obtain ⟨K, π, hC, hπ, hPiNeZero, hUnitMem, hK⟩ := hu.level (S.biUnion fun x => (a x).coeffs ∪ (b x).coeffs)
+    have hπ' : s.v π ≠ 0 := (Valuation.ne_zero_iff _).2 hPiNeZero
+    refine ⟨coeffSubfieldFractions T K, π, fun x hx => ?_, ?_, hPiNeZero, hUnitMem, ?_⟩
     · refine ⟨a x, b x, fun d => ?_, fun d => ?_, hb x, hab x⟩
       · by_cases h0 : (a x).coeff d = 0
         · rw [h0]

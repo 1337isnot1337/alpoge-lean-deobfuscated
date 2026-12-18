@@ -39,21 +39,21 @@ theorem gain_profile_le_one {k : ℕ} (hk : 1 ≤ k) {lam : ℝ} (hLamLowerBound
     linarith
 
 theorem iterated_gain_le_quarter_mul {k : ℕ} (hk : 1 ≤ k) {lam : ℝ} (hLamLowerBound : 0 < lam) (D N m : ℕ) (μ : ℝ) :
-    (iterate_bound_of_nonneg_gain (rampDefectProfile k lam) (1 / (2 * D)) N m μ : ℝ) ≤ N / 4 := by
+    (thresholdProfile (rampDefectProfile k lam) (1 / (2 * D)) N m μ : ℝ) ≤ N / 4 := by
   have he : (0 : ℝ) ≤ 1 / (2 * D) := by positivity
-  show ((ThresholdIteration.iterate_bound_of_nonneg_gain (rampDefectProfile k lam μ) (1 / (2 * D)) N m).toNNReal : ℝ) ≤ N / 4
+  show ((ThresholdIteration.thresholdIterate (rampDefectProfile k lam μ) (1 / (2 * D)) N m).toNNReal : ℝ) ≤ N / 4
   rw [Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _)]
   exact ThresholdIteration.iterateBound_le_quarter (gain_profile_le_one hk hLamLowerBound μ) he N m
 
 theorem bounded_step_iterated_gain {k : ℕ} (hk : 1 ≤ k) {lam : ℝ} (hLamLowerBound : 0 < lam) {D n : ℕ} (hD : 1 ≤ D)
-    (hDLeN2 : D ≤ n) (N : ℕ) : IsDecreasingProfile n (iterate_bound_of_nonneg_gain (rampDefectProfile k lam) (1 / (2 * D)) N) := by
+    (hDLeN2 : D ≤ n) (N : ℕ) : IsDecreasingProfile n (thresholdProfile (rampDefectProfile k lam) (1 / (2 * D)) N) := by
   have he : (0 : ℝ) ≤ 1 / (2 * D) := by positivity
   refine ⟨fun m => (ThresholdIteration.measurable_iterate (measurable_gain_profile k lam) _ N m).real_toNNReal,
     ⟨(N / 4 : ℝ).toNNReal, fun m μ => ?_⟩, fun m μ => ?_, fun m hm => ?_⟩
   · exact Real.toNNReal_le_toNNReal (ThresholdIteration.iterateBound_le_quarter (gain_profile_le_one hk hLamLowerBound μ) he N m)
   · exact Real.toNNReal_le_toNNReal (ThresholdIteration.iterate_antitone he N (Nat.le_succ m))
   · funext μ
-    show (ThresholdIteration.iterate_bound_of_nonneg_gain (rampDefectProfile k lam μ) (1 / (2 * D)) N m).toNNReal = 0
+    show (ThresholdIteration.thresholdIterate (rampDefectProfile k lam μ) (1 / (2 * D)) N m).toNNReal = 0
     rw [ThresholdIteration.iterate_eq_zero_of_cutoff_le (gain_profile_le_one hk hLamLowerBound μ) hD N (hDLeN2.trans hm), Real.toNNReal_zero]
 
 theorem bounded_step_zero2 (n : ℕ) : IsDecreasingProfile n (0 : ℕ → ℝ → ℝ≥0) :=
@@ -116,7 +116,7 @@ theorem iterated_ramp_profile_approximation (hR : ParameterizedProfileApproximat
     ∑ B ∈ s, (wt B : ℝ) * N B ≤ S →
     ∑ B ∈ s, wt B * (N B * lam B * z * L ^ c) ≤ G →
     w.Has2 ω S n
-      (fun (_ : Nat.Primes) (_ : Unit) => ∑ B ∈ s, wt B • iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B))
+      (fun (_ : Nat.Primes) (_ : Unit) => ∑ B ∈ s, wt B • thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B))
       (fun _ => q) (∑ B ∈ s, wt B * (N B * lam B * z * L ^ c) + S ^ 30)
       (∑ B ∈ s, (wt B * (10 * N B / S) + 1 / S) + 1 / S) := by
   obtain ⟨c, hc⟩ := hR
@@ -139,10 +139,10 @@ theorem iterated_ramp_profile_approximation (hR : ParameterizedProfileApproximat
     rw [Real.mul_self_sqrt hS0.le] at h
     exact h
   have hinv : 1 / S ≤ 1 / 100 := one_div_le_one_div_of_le (by norm_num) hS
-  have hst : ∀ B ∈ s, IsDecreasingProfile n (iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := fun B hBs =>
+  have hst : ∀ B ∈ s, IsDecreasingProfile n (thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := fun B hBs =>
     bounded_step_iterated_gain hOneLeK (hLamLowerBound B hBs) (by have := (hB B hBs).1; omega)
       (by have := (hB B hBs).2.1; omega) (N B)
-  have hIterateLeN : ∀ B ∈ s, ∀ m μ, (iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B) m μ : ℝ) ≤ N B :=
+  have hIterateLeN : ∀ B ∈ s, ∀ m μ, (thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B) m μ : ℝ) ≤ N B :=
     fun B hBs m μ => by
       have h := iterated_gain_le_quarter_mul hOneLeK (hLamLowerBound B hBs) (D B) (N B) m μ
       have : (0 : ℝ) ≤ N B := Nat.cast_nonneg _
@@ -151,13 +151,13 @@ theorem iterated_ramp_profile_approximation (hR : ParameterizedProfileApproximat
     (Finset.single_le_sum (f := fun B => (wt B : ℝ) * N B)
       (fun i _ => mul_nonneg (NNReal.coe_nonneg _) (Nat.cast_nonneg _)) hBs).trans hSizeLe
   have hWeightedIterateProperty : ∀ B ∈ s, HasUniformProfileBounds ω S n
-      (fun (_ : Nat.Primes) (_ : Unit) => wt B • iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := by
+      (fun (_ : Nat.Primes) (_ : Unit) => wt B • thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := by
     intro B hBs
     refine admissible_family_const_unit (bounded_step_smul (hst B hBs) (wt B)) (fun m μ => ?_) hS1 hnl
     rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
     exact (mul_le_mul_of_nonneg_left (hIterateLeN B hBs m μ) (NNReal.coe_nonneg _)).trans (hWtNLeS B hBs)
   have hWeightedIterateFamily : ∀ B ∈ s, w.Has2 ω S n
-      (fun (_ : Nat.Primes) (_ : Unit) => wt B • iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B))
+      (fun (_ : Nat.Primes) (_ : Unit) => wt B • thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B))
       (fun _ => q) (wt B * (N B * lam B * z * L ^ c)) (wt B * (10 * N B / S) + 1 / S) := by
     intro B hBs
     obtain ⟨hD, hDLeN2, hN, hCeil, hYBound, hGScale, hWtAux, hwe, hNG⟩ := hB B hBs
@@ -165,22 +165,22 @@ theorem iterated_ramp_profile_approximation (hR : ParameterizedProfileApproximat
       hYBound hGScale hq hz hzEq hzLeS
     have hr := hst B hBs
     have ha : HasUniformProfileBounds ω S n
-        (fun (_ : Nat.Primes) (_ : Unit) => iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
+        (fun (_ : Nat.Primes) (_ : Unit) => thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
       admissible_family_const_unit hr (fun m μ => by linarith [hIterateLeN B hBs m μ, hTenNLeS B hBs]) hS1 hnl
     have hca : HasUniformProfileBounds ω S n (wt B •
-        fun (_ : Nat.Primes) (_ : Unit) => iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
+        fun (_ : Nat.Primes) (_ : Unit) => thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) :=
       hWeightedIterateProperty B hBs
     have he : 10 * (N B : ℝ) / S ≤ 1 := by
       rw [div_le_one hS0]
       exact hTenNLeS B hBs
     exact Setup2.Has2.smul hreg ha hWtAux hca hq hNG he (by linarith) h1
   have heq : (∑ B ∈ s, fun (_ : Nat.Primes) (_ : Unit) =>
-      wt B • iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) =
-      fun (_ : Nat.Primes) (_ : Unit) => ∑ B ∈ s, wt B • iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B) := by
+      wt B • thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) =
+      fun (_ : Nat.Primes) (_ : Unit) => ∑ B ∈ s, wt B • thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B) := by
     funext P α
     simp only [Finset.sum_apply]
   have hSumProperty : HasUniformProfileBounds ω S n (∑ B ∈ s, fun (_ : Nat.Primes) (_ : Unit) =>
-      wt B • iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := by
+      wt B • thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B)) := by
     rw [heq]
     refine admissible_family_const_unit
       (bounded_step_finset_sum s fun B hBs => bounded_step_smul (hst B hBs) (wt B)) (fun m μ => ?_) hS1 hnl
@@ -195,7 +195,7 @@ theorem iterated_ramp_profile_approximation (hR : ParameterizedProfileApproximat
       (fun i hi => mul_nonneg (NNReal.coe_nonneg _) (mul_nonneg (mul_nonneg (mul_nonneg
         (Nat.cast_nonneg _) (hLamLowerBound i hi).le) hzNonneg) hLPowNonneg)) hBs).trans hSumAux
   have hsum := Setup2.Has2.sum2 hreg s hs
-    (a := fun B => fun (_ : Nat.Primes) (_ : Unit) => wt B • iterate_bound_of_nonneg_gain (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B))
+    (a := fun B => fun (_ : Nat.Primes) (_ : Unit) => wt B • thresholdProfile (rampDefectProfile k (lam B)) (1 / (2 * D B)) (N B))
     (B := fun B => (wt B : ℝ) * (N B * lam B * z * L ^ c)) (e := fun B => wt B * (10 * N B / S) + 1 / S)
     hWeightedIterateProperty
     hSumProperty hq hWeightedProductLeG hSumAux (fun B hBs => by linarith [(hB B hBs).2.2.2.2.2.2.2.1]) hWeightedIterateFamily

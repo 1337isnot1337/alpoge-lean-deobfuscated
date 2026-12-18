@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes an auxiliary parameter estimate for bounded numerators and denominators under
-specialization, logarithmic norm, and prime-dependent Frobenius hypotheses.
+Produce a small homogeneous relation among the selected variables. Use simultaneous integral approximation
+and a determinant argument with uniform Witt vanishing to control the degree and coefficients.
 -/
 
 import P.NumberFields.A.AuxiliaryDeterminantParameterBounds

@@ -89,10 +89,10 @@ def tangencyAt (b : Fin (card σ)) (i : Fin r) (S : Type) [Field S] (S' : Type) 
 def IntegralRelationAt (b : Fin (card σ)) (I : Fin s → σ ⊕ Fin r) (l : σ ⊕ Fin r) (S : Type) [Field S] (S' : Type) [Field S']
     [Algebra S S'] (c : γ → S) (u : IntegralVars γ σ s r n → S) (t : Fin s → S') (ϑ : S') : Prop :=
   let c' := algebraMap S S' ∘ c
-  𝒮.Regular2 c' t ϑ → ∀ y, 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I ≠ 0 →
+  𝒮.Regular2 c' t ϑ → ∀ y, 𝒮.logDerivMinor c' t ϑ I ≠ 0 →
     let v := 𝒮.logDeriv4 c' t ϑ (Sum.elim (algebraMap S S' ∘ directionVectors u b) y)
     (∀ j, v (I j) = 0) → v l ^ n +
-      ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I) (coeffPolys u b I l k) * v l ^ (k : ℕ) = 0
+      ∑ k, aeval (fun I' => 𝒮.logDerivMinor c' t ϑ I' / 𝒮.logDerivMinor c' t ϑ I) (coeffPolys u b I l k) * v l ^ (k : ℕ) = 0
 
 def ModelRelation : (Fin (card σ) × Fin r) ⊕ (Fin (card σ) × (Fin s → σ ⊕ Fin r) × (σ ⊕ Fin r)) →
     ∀ (S : Type) [Field S] [CharZero S], (γ → S) → (IntegralVars γ σ s r n → S) → Prop :=

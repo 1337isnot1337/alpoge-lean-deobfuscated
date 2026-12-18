@@ -19,18 +19,18 @@ section theta
 variable {σ K : Type} [DecidableEq σ] [CommRing K]
 
 variable (K) in
-abbrev IsAdapted (y : σ) : Subalgebra K (MvPolynomial σ K) := supported K {u | u ≠ y}
+abbrev withoutVariable (y : σ) : Subalgebra K (MvPolynomial σ K) := supported K {u | u ≠ y}
 
 omit [DecidableEq σ] in
-theorem X_mem_avoiding {y u : σ} (h : u ≠ y) : (X u : MvPolynomial σ K) ∈ IsAdapted K y :=
+theorem X_mem_avoiding {y u : σ} (h : u ≠ y) : (X u : MvPolynomial σ K) ∈ withoutVariable K y :=
   Algebra.subset_adjoin ⟨u, h, rfl⟩
 
 variable (K) in
-def θ (y : σ) : MvPolynomial σ K →ₐ[K] Polynomial (IsAdapted K y) :=
+def θ (y : σ) : MvPolynomial σ K →ₐ[K] Polynomial (withoutVariable K y) :=
   aeval fun u => if h : u = y then Polynomial.X else Polynomial.C ⟨X u, X_mem_avoiding h⟩
 
 variable (K) in
-def ε (y : σ) : Polynomial (IsAdapted K y) →ₐ[IsAdapted K y] MvPolynomial σ K := Polynomial.aeval (X y)
+def ε (y : σ) : Polynomial (withoutVariable K y) →ₐ[withoutVariable K y] MvPolynomial σ K := Polynomial.aeval (X y)
 
 variable {y : σ}
 
@@ -38,7 +38,7 @@ theorem toPoly_X_self : θ K y (X y) = Polynomial.X := by simp [θ]
 
 theorem toPoly_X_ne {u : σ} (h : u ≠ y) : θ K y (X u) = Polynomial.C ⟨X u, X_mem_avoiding h⟩ := by simp [θ, h]
 
-theorem toPoly_coe (a : IsAdapted K y) : θ K y a = Polynomial.C a := by
+theorem toPoly_coe (a : withoutVariable K y) : θ K y a = Polynomial.C a := by
   obtain ⟨a, ha⟩ := a
   induction ha using Algebra.adjoin_induction with
   | mem a ha => obtain ⟨u, hu, rfl⟩ := ha; exact toPoly_X_ne hu
@@ -50,11 +50,11 @@ omit [DecidableEq σ] in
 theorem fromPoly_X : ε K y Polynomial.X = X y := Polynomial.aeval_X _
 
 omit [DecidableEq σ] in
-theorem fromPoly_C (a : IsAdapted K y) : ε K y (Polynomial.C a) = a := Polynomial.aeval_C _ _
+theorem fromPoly_C (a : withoutVariable K y) : ε K y (Polynomial.C a) = a := Polynomial.aeval_C _ _
 
 theorem fromPoly_toPoly (Q : MvPolynomial σ K) : ε K y (θ K y Q) = Q := by
   induction Q using MvPolynomial.induction_on with
-  | C c => exact (congrArg (ε K y) (toPoly_coe (algebraMap K (IsAdapted K y) c))).trans (fromPoly_C _)
+  | C c => exact (congrArg (ε K y) (toPoly_coe (algebraMap K (withoutVariable K y) c))).trans (fromPoly_C _)
   | add P Q hP hQ => rw [map_add, map_add, hP, hQ]
   | mul_X P u hP =>
     rw [map_mul, map_mul, hP]
@@ -62,7 +62,7 @@ theorem fromPoly_toPoly (Q : MvPolynomial σ K) : ε K y (θ K y Q) = Q := by
     · rw [h, toPoly_X_self, fromPoly_X]
     · rw [toPoly_X_ne h, fromPoly_C]
 
-theorem toPoly_fromPoly (f : Polynomial (IsAdapted K y)) : θ K y (ε K y f) = f := by
+theorem toPoly_fromPoly (f : Polynomial (withoutVariable K y)) : θ K y (ε K y f) = f := by
   induction f using Polynomial.induction_on' with
   | add f g hf hg => rw [map_add, map_add, hf, hg]
   | monomial k a =>
@@ -71,7 +71,7 @@ theorem toPoly_fromPoly (f : Polynomial (IsAdapted K y)) : θ K y (ε K y f) = f
 theorem toPoly_pderiv (Q : MvPolynomial σ K) : θ K y (pderiv y Q) = Polynomial.derivative (θ K y Q) := by
   induction Q using MvPolynomial.induction_on with
   | C c =>
-    have : θ K y (C c) = Polynomial.C (algebraMap K (IsAdapted K y) c) := toPoly_coe (algebraMap K (IsAdapted K y) c)
+    have : θ K y (C c) = Polynomial.C (algebraMap K (withoutVariable K y) c) := toPoly_coe (algebraMap K (withoutVariable K y) c)
     rw [pderiv_C, map_zero, this, Polynomial.derivative_C]
   | add P Q hP hQ => rw [map_add, map_add, hP, hQ, map_add, map_add]
   | mul_X P u hP =>
@@ -80,7 +80,7 @@ theorem toPoly_pderiv (Q : MvPolynomial σ K) : θ K y (pderiv y Q) = Polynomial
     · rw [h, toPoly_X_self, pderiv_X_self, map_one, Polynomial.derivative_X]
     · rw [toPoly_X_ne h, pderiv_X_of_ne h, map_zero, Polynomial.derivative_C]
 
-theorem monomial_erase_mem (a : σ →₀ ℕ) (c : K) : monomial (a.erase y) c ∈ IsAdapted K y := by
+theorem monomial_erase_mem (a : σ →₀ ℕ) (c : K) : monomial (a.erase y) c ∈ withoutVariable K y := by
   rw [monomial_eq]
   refine mul_mem (Subalgebra.algebraMap_mem _ c) (prod_mem fun u hu => pow_mem (X_mem_avoiding ?_) _)
   rw [Finsupp.support_erase] at hu

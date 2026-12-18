@@ -26,7 +26,7 @@ theorem liouville_bound_pos_denominator {θ : ℝ} {e : ℕ} (hθ : Irrational �
   have fa : eval θ (map (algebraMap ℤ ℝ) f) = 0 := by
     rw [eval_map, ← aeval_def]
     exact IsLocalization.integerNormalization_aeval_eq_zero _ _ (minpoly.aeval ℚ θ)
-  have residueDegree2 : f.natDegree ≤ e + 1 := by
+  have hPolyDegLe : f.natDegree ≤ e + 1 := by
     rw [← hDegSucc]
     exact le_natDegree_of_mem_supp _
       (IsLocalization.integerNormalization_support _ _ (natDegree_mem_support_of_nonzero hFNeZero))
@@ -38,7 +38,7 @@ theorem liouville_bound_pos_denominator {θ : ℝ} {e : ℕ} (hθ : Irrational �
   rw [hcast]
   have hpos : (0 : ℝ) < (b : ℝ) + 1 := by positivity
   have h1 : ((b : ℝ) + 1) ^ f.natDegree ≤ ((b : ℝ) + 1) ^ (e + 1) :=
-    pow_le_pow_right₀ (by linarith) residueDegree2
+    pow_le_pow_right₀ (by linarith) hPolyDegLe
   have h2 : ((b : ℝ) + 1) * (θ - p / (b + 1)) = ((b : ℝ) + 1) * θ - p := by
     field_simp
   have h3 : |((b : ℝ) + 1) * θ - p| = ((b : ℝ) + 1) * |θ - p / (b + 1)| := by

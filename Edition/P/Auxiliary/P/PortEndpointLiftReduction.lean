@@ -39,7 +39,7 @@ lemma equality_reduction {𝓦 : LocalFunctionFamily} {Λ : Type} {z : ℕ} (cl 
     (CanRouteEqualities.incidentEdge (fun t => some (some (true, t.1))) fun _ => ⟨true, false, rfl, rfl⟩)) Λ
     (cl false ·.2) (cl true ·.2)).mono ?_ ?_
   · omega
-  have hf : ∀ f, o097893 (fun t : Σ f, {j : Fin z // j < s f} => t.1 = f) ≤ s f := fun f =>
+  have hf : ∀ f, countSatisfying (fun t : Σ f, {j : Fin z // j < s f} => t.1 = f) ≤ s f := fun f =>
     (count_eq_card_subtype _).trans_le ((Fintype.card_congr (Equiv.sigmaSubtype f)).trans_le card_fin_prefix_le)
   rintro (_ | ⟨_ | _, f⟩)
   · simpa using hSigmaCardLeSum

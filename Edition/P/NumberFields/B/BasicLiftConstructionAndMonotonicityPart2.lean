@@ -10,7 +10,7 @@ import P.Arithmetic.W.WittCoordinateLawAssembly
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -64,13 +64,13 @@ theorem topPath (hp : ModelPointGeometry) (L : LiftParameters A n) {𝒜 σ : Ty
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime
   refine ⟨∅, by simp, fun P hP _ => ⟨hw P, fun E hE => ?_⟩⟩
   have hMetricAux := ((hp L.S P w E hP (hw P) hE.1).metric 0 0).2.1
-  have h0 : hRelation3 L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [hRelation3, product_le_sections]
+  have h0 : hRelation3 L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [hRelation3, blockMinGramForm]
   rw [h0, normOf_eq_zero] at hMetricAux
-  have hEvalZero : A.restrictValue P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
+  have hEvalZero : A.reduceFiltration P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
   rw [hMetricAux, hEvalZero, dist_self]
   simp
 
-theorem importedIteratedJumpAckermannBound (hp : ModelPointGeometry) {L : LiftParameters A n} {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
+theorem lift_of_injective_reindex (hp : ModelPointGeometry) {L : LiftParameters A n} {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
     [Fintype σ] {z : 𝒜 → ℝ} {w : σ → 𝒜 → A.CoordPolynomial} {a : σ × Fin n → ℝ≥0} {D : ℝ}
     {c : ℕ} (h : L.Lift z w a D c) {τ : Type} [Fintype τ] (f : τ → σ) (hf : Function.Injective f)
     (ha : ∀ q, q.1 ∉ Set.range f → a q = 0) :
@@ -155,7 +155,7 @@ theorem basic_lift_properties_of_inputs : representationConsequence := by
   intro _ hp hm hb hf A n L hL
   exact ⟨fun z hz hB j => BasicLiftProperties.single_coordinate_lift_of_base hf hb hL z hz hB j, fun z w =>
     ⟨BasicLiftProperties.topPath hp L z w, fun _ _ _ h =>
-      ⟨fun _ _ hD hc => BasicLiftProperties.mono hL h hD hc, fun f hf ha => BasicLiftProperties.importedIteratedJumpAckermannBound hp h f hf ha,
+      ⟨fun _ _ hD hc => BasicLiftProperties.mono hL h hD hc, fun f hf ha => BasicLiftProperties.lift_of_injective_reindex hp h f hf ha,
         fun f z' w' hf hz hw => BasicLiftProperties.coordinateVectors hm h f z' w' hf hz hw⟩⟩⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

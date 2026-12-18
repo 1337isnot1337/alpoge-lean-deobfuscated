@@ -32,8 +32,8 @@ theorem eval_weighted_factor_product (R : ShearedFormData F r) (G : MvPolynomial
   simp [weightedFactorProduct, map_prod, ShearedFormData.constraintValues]
 
 theorem eval_reduced_factor_product (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) (K' : ℕ) :
-    eval (R.constraintValues G K') (auxMonomialProduct (𝓞 F) r) = R.auxiliary_structure_of_components := by
-  simp [auxMonomialProduct, map_prod, ShearedFormData.constraintValues, ShearedFormData.auxiliary_structure_of_components]
+    eval (R.constraintValues G K') (auxMonomialProduct (𝓞 F) r) = R.reducedPartPowerProduct := by
+  simp [auxMonomialProduct, map_prod, ShearedFormData.constraintValues, ShearedFormData.reducedPartPowerProduct]
 
 theorem eval_sheared_form (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) (K' : ℕ) :
     eval (R.constraintValues G K') (constraintForm (𝓞 F) r (R.tripleForm G)) = R.value2 G := by

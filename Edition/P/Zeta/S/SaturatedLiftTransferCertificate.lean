@@ -114,7 +114,7 @@ private theorem exists_integer_step_approx_truncate_smul {z r u : w.A.M.F} {t : 
   have hcR : IsBoundedBy c R := by simpa using is_bounded_of_supported_in (Filtration2.truncate_supportedIn (t • r) (R : ℝ≥0))
   have hMLeR : m ≤ R := (IsBoundedBy.norm_le_of_boundedBy hcR hm).2
   have hW : c.center2.SupportedIn ((R : ℝ≥0) + m) := filtration_bound_of_is_bounded_by hc.range
-  obtain ⟨y, hfy, hYBound29, hDBound22, hdy⟩ := AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly.exists_scaled_step_approx w.d hc.fin hW 1
+  obtain ⟨y, hfy, hYBound29, hDBound22, hdy⟩ := AuxiliaryTheory.GrowthScaleModels.ScaleAssembly.exists_scaled_step_approx w.d hc.fin hW 1
   rw [one_smul] at hdy
   have hce : ⌈(1 : ℝ≥0) * (((R : ℝ≥0) : ℝ) + m)⌉₊ + 1 ≤ 2 * R + 1 := by
     have : ⌈(1 : ℝ≥0) * (((R : ℝ≥0) : ℝ) + m)⌉₊ ≤ 2 * R := by
@@ -139,7 +139,7 @@ private theorem exists_integer_step_approx_truncate_smul {z r u : w.A.M.F} {t : 
     exact h.trans hzr
   have hMeanZero : (t • r).mean2 = 0 := hs.mean
   have a3 : dist c c.center2 ≤ 2 * (t * e + t * o) := by
-    rw [AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation.dist_centered_eq_abs_first_moment hm]
+    rw [AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation.dist_centered_eq_abs_first_moment hm]
     have h1 := Filtration2.abs_degree_sub_le_dist hm c (t • r)
     rw [hMeanZero, sub_zero] at h1
     have h2 := Filtration2.dist_truncate_le_two_mul (x := t • r) (smul_supported_of_bounded ht hu)
@@ -215,7 +215,7 @@ theorem saturated_lift_transfer_cert {sc : InfiniteDepthScaling} (hScaled8 : Pri
     (t : ℝ≥0) (htT : sc.T ≤ t) (hTLeG2 : (t : ℝ) ≤ sc.G) (R : ℕ) (hRLe11 : (R : ℝ) ≤ sc.G ^ 4)
     (z : Fin k → StructuralData w Γ) {o : ℝ} (ho : ∀ v, HasUniformBoundedApproximation (z v) (R / t) o)
     (hz : ∀ v, TransferCertificate.HasUniformPathApproximation (z v) (sc.G ^ 4) (sc.G ^ 20) (1 / sc.T)) :
-    TransferCertificate.HasUniformPathApproximation (saturated_of_lift_base hν pt t R z) (sc.G ^ 4) (sc.G ^ 30) (3 * o + 20 / sc.T) := by
+    TransferCertificate.HasUniformPathApproximation (averagedStructuralData hν pt t R z) (sc.G ^ 4) (sc.G ^ 30) (3 * o + 20 / sc.T) := by
   classical
   intro X hX
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
@@ -312,7 +312,7 @@ theorem saturated_lift_transfer_cert {sc : InfiniteDepthScaling} (hScaled8 : Pri
       nlinarith
     exact inv_mul_D_le_G_pow_thirty (by exact_mod_cast (by omega : 1 ≤ k)) hKLe13 haG hG (by linarith) (Nat.cast_nonneg _) hN
       (Nat.cast_nonneg _) hsup hHtNonneg hHtLe hS hDBound
-  · have hY : (saturated_of_lift_base hν pt t R z).Y X = ((k : ℝ≥0) * t)⁻¹ • (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by
+  · have hY : (averagedStructuralData hν pt t R z).Y X = ((k : ℝ≥0) * t)⁻¹ • (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by
       rw [hD]; rfl
     have hgg : D'.g = D.g := by rw [hD', hD]; rfl
     have hZEq : ∀ v, D'.z v = y v := fun v => by rw [hD']; rfl

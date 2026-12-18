@@ -1,6 +1,6 @@
 /- Reading edition
-Proves formal smoothness of stalk maps is preserved under pullback of finitely presented
-morphisms, and deduces that imported curve models have smooth-or-node geometric fibers.
+For a morphism locally of finite presentation, formal smoothness of the stalk map passes to a pullback. With
+the node identities, each point of a geometric fibre of an adapted curve model is formally smooth or a node.
 -/
 
 import P.SurfaceInequalities.D.DerivationChartsAndLatticeInputs
@@ -8,7 +8,7 @@ import P.SurfaceInequalities.N.NodeRingBaseChange
 
 noncomputable section
 
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 
 open CategoryTheory AlgebraicGeometry SmoothCurveData Limits
 
@@ -47,4 +47,4 @@ theorem forward (hN : NodeIdentities2) (E A : Type) [Field E] [NumberField E] [C
     exact (@Ideal.eq_bot_of_prime k _ _ (pullback.snd f (Spec.map φ) y).isPrime).le h7
   rwa [map_pow, hHomZero, zero_pow h0.ne'] at h5
 
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

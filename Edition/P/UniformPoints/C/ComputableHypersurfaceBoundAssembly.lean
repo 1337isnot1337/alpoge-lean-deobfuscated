@@ -11,7 +11,7 @@ noncomputable section
 namespace UniformPoints2.HypersurfaceHeightEstimates
 open MvPolynomial Set
 
-theorem assemble_hypersurface_bound (polynomial_independence_lift_of_ratios : UniformPoints2.BoundedSeminormKernelGenerators) (irreducibleFacts : UniformPoints2.irreducibleIdealFacts) (hComputable17 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.complexLevelBoundFromModels := by
+theorem assemble_hypersurface_bound (polynomial_independence_lift_of_ratios : UniformPoints2.ComputableRelationDegreeForRatios) (irreducibleFacts : UniformPoints2.irreducibleIdealFacts) (hComputable17 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) : UniformPoints2.complexLevelBoundFromModels := by
   rintro ⟨c, cc, hc⟩ exists_bounded_hypersurface_coords ⟨B, hBComp, hB⟩
   obtain ⟨R, hRComp, hR⟩ := polynomial_independence_lift_of_ratios
   have c1 : Computable fun s => (s + 1) * (c s + 1) := ((hComputable17 _ _).2 Computable.succ (Computable.succ.comp cc)).2.1

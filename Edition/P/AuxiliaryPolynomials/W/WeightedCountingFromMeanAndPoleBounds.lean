@@ -1,6 +1,6 @@
 /- Reading edition
-Combines weighted counting identities, the mean and pole estimates, and harmonic balance
-to derive a strict comparison between the relevant weighted sums.
+Split the first term from the pole sum. Compare the mass of truncated pairs with the mean
+and tail estimates to prove the strict counting inequality under the harmonic bound.
 -/
 
 import P.AuxiliaryPolynomials.W.WeightedExponentCountingEstimates
@@ -164,9 +164,9 @@ private theorem strict_count_of_mass_bounds {q M : ℕ} {A B K k X R U Z : ℝ�
     _ ≤ _ := hU
     _ = _ := by ring
 
-theorem weightedDimensionCount : countingReduction := by
-  intro hExistsMeasure hTripleSumLe q p m D i N T hq hp hT hm hi hEstimate39
-  obtain ⟨hZNeZero3, hZNeTop, μ, hμ0, hμ, hK⟩ := hExistsMeasure p m T hp hT
+theorem countingInequality_of_mean_and_pole : countingReduction := by
+  intro hMeanEstimate hTripleSumLe q p m D i N T hq hp hT hm hi hEstimate39
+  obtain ⟨hZNeZero3, hZNeTop, μ, hμ0, hμ, hK⟩ := hMeanEstimate p m T hp hT
   set w : (Fin m → ℕ) → ℝ≥0∞ := fun a => geometricRatio p m T ^ tailLevelWeightedDegree p a
   have hTsumDiEq : ∑' x : LowSlotExponents p m D i, geometricRatio p m T ^ (tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) =
       (∑' a, (((D + i) * p ^ m - tailSlotDegree p a : ℕ) : ℝ≥0∞) * w a) * geometricWeightSum p m T := by

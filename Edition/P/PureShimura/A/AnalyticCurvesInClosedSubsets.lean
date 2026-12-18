@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.negStep
 open Matrix Complex PureShimura2.Datum2 Metric Filter
 open MvPolynomial (eval)
-open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy Orthogonal2)
+open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy NonzeroScalarProportional)
 
 variable {D : Datum2} {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {y : ℂ → Vec2 D.n ℝ}
 
@@ -29,7 +29,7 @@ theorem hNormHeight2 (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomor
   exact h3 ((((idealUnit D).2.2 _ x0).2.2.2 _ _ a b).1 _ (e ▸ (chart2 ch idealUnit x0 (h2 t ht)).2.2))
 
 theorem mem_of_closed_of_orthogonal {V : Set (Vec2 D.n ℝ)} (h : Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) V) {p q : Vec2 D.n ℝ} (hp : p ∈ V) (hq : q ∈ D.X)
-    (e : Orthogonal2 (θ p) (θ q)) : q ∈ V := by
+    (e : NonzeroScalarProportional (θ p) (θ q)) : q ∈ V := by
   obtain ⟨T, t, rfl⟩ := h
   obtain ⟨s, -, e⟩ := e
   refine ⟨hq, fun f hf => ?_⟩
@@ -42,7 +42,7 @@ theorem mem_of_closed_of_orthogonal {V : Set (Vec2 D.n ℝ)} (h : Siegel2.F.Clos
     ring
   exact (congrArg (eval · P) e).trans (this.trans (mul_eq_zero_of_right _ (hp.2 _ hf)))
 
-theorem orthogonal_symm2 {a b : κ → ℂ} (h : Orthogonal2 a b) : Orthogonal2 b a :=
+theorem orthogonal_symm2 {a b : κ → ℂ} (h : NonzeroScalarProportional a b) : NonzeroScalarProportional b a :=
   h.elim fun s u => ⟨s⁻¹, inv_ne_zero u.1, by rw [u.2, inv_smul_smul₀ u.1]⟩
 theorem arithmeticAction_one_apply {n : ℕ} (x : Vec2 n ℝ) : act2 1 x = x := by simp [act2]
 theorem subset_of_slice {V : Set (Vec2 D.n ℝ)} (h : Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) V) : V ⊆ D.X := by
@@ -106,7 +106,7 @@ theorem analytic_disc_dim_bound (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.
     exact c
   omega
 
-theorem eq_zero_of_mem_reduce_bot {n : ℕ} {x : Vec2 n ℝ} (a : x ∈ project2 (⊥ : ShiftedBaseIndex n)) : x = 0 :=
+theorem eq_zero_of_mem_reduce_bot {n : ℕ} {x : Vec2 n ℝ} (a : x ∈ project2 (⊥ : RationalSubspace n)) : x = 0 :=
   (Submodule.span_le (p := ⊥)).2 (Set.forall_mem_image.2 (by
     rintro _ rfl; exact funext fun _ => Rat.cast_zero)) a
 
@@ -120,7 +120,7 @@ theorem dim_pos_of_disk_in_subvariety (ch : N.BoundedFrobeniusPrime) (idealUnit 
     · rw [(Submodule.mem_bot ℚ).1 e, mulVec_zero]; exact zero_mem _
     · rw [eq_zero_of_mem_reduce_bot (cast_mem_realSpan e), mulVec_zero]; exact zero_mem _
   obtain ⟨o, -⟩ := al D 3 κ θ 𝒯 three_pos dvd_rfl B ⊥ (y 0) nb
-  have hOrbitRep : ∀ x ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs ⊥ (y 0)), ∃ γ ∈ D.level2 3, x = act2 γ (y 0) := by
+  have hOrbitRep : ∀ x ∈ orbitSet (D.level2 3) (D.subspaceSlice ⊥ (y 0)), ∃ γ ∈ D.level2 3, x = act2 γ (y 0) := by
     rintro x ⟨γ, a, z, b, c⟩
     exact ⟨γ, a, c.trans (congrArg (act2 γ) (sub_eq_zero.1 (eq_zero_of_mem_reduce_bot b.2)))⟩
   refine Nat.zero_lt_of_lt (((n1 _ _ _ no).2.2.2.2 _ o).2 W hWLe3
@@ -133,7 +133,7 @@ theorem dim_pos_of_disk_in_subvariety (ch : N.BoundedFrobeniusPrime) (idealUnit 
   exact ⟨γ.1, c.symm⟩
 end
 
-theorem slice_eq (overflow_le_bucket_capacity : F.SpecialLieStructure) {U : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hU : D.IsAdmissibleExtension U x) (hm : D.hFinMod U x = D.sd x) :
+theorem slice_eq (overflow_le_bucket_capacity : F.SpecialLieStructure) {U : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hU : D.IsAdmissibleExtension U x) (hm : D.hFinMod U x = D.sd x) :
     D.slice (D.partner x) x = D.slice U x := by
   have a := overflow_le_bucket_capacity D _ _ (torsionCompat_of_admissible hU)
   have b := (overflow_le_bucket_capacity D _ _ (torsionCompat_of_admissible a.2.2.2.2.1)).2.2.2.2.2.2.1
@@ -179,7 +179,7 @@ theorem main_of_inputs10 (overflow_le_bucket_capacity : F.SpecialLieStructure) (
   intro D κ _ θ 𝒯 B V hV ε e0
   classical
   replace t0 := t0 D 3 κ θ 𝒯 three_pos dvd_rfl B rfl
-  have sp : ∀ p ∈ D.X, ∀ q ∈ D.X, Orthogonal2 (θ p) (θ q) → D.pointSpecialClosure q ⊆ D.pointSpecialClosure p := fun p a q b e => by
+  have sp : ∀ p ∈ D.X, ∀ q ∈ D.X, NonzeroScalarProportional (θ p) (θ q) → D.pointSpecialClosure q ⊆ D.pointSpecialClosure p := fun p a q b e => by
     obtain ⟨u, w⟩ := (t0.2 p a).1.1
     obtain ⟨U, x, c, d⟩ := (t0.1 _).1 u
     exact (t0.2 q b).1.2 ⟨u, mem_of_closed_of_orthogonal (d ▸ (al D 3 κ θ 𝒯 three_pos dvd_rfl B U x (torsionCompat_of_admissible c)).1.1) w b e⟩
@@ -193,7 +193,7 @@ theorem main_of_inputs10 (overflow_le_bucket_capacity : F.SpecialLieStructure) (
     fun P u a w => Finset.mem_biUnion.2 ⟨P, u, (s1 P).mem_toFinset.2 w⟩⟩
   refine ⟨(∑ a ∈ A, C a) * K ^ (ε / 2), fun r T S T1 hS hp hc => ?_⟩
   have hMulLe17 : (1 : ℝ) ≤ T := Nat.one_le_cast.2 T1
-  choose! q cartanForm_map_one complement_mul_add theta_structure_properties using fun p (u : p ∈ S) => show ∃ q, Orthogonal2 (θ p) (θ q) ∧ D.pointSpecialClosure q = D.pointSpecialClosure p ∧
+  choose! q cartanForm_map_one complement_mul_add theta_structure_properties using fun p (u : p ∈ S) => show ∃ q, NonzeroScalarProportional (θ p) (θ q) ∧ D.pointSpecialClosure q = D.pointSpecialClosure p ∧
       ∃ P ∈ PP, D.IntegralChangeOfBasis P c q by
     have a := subset_of_slice hV (hS p u).1
     obtain ⟨γ, b, P, d, e⟩ := re p a

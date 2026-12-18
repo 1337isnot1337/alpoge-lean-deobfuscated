@@ -95,7 +95,7 @@ theorem exists_small_transform_of_height : DirectionsIncluded → ArithmeticTool
       (hG _ (comap_valuation_eq_one O _ _ (by rw [map_natCast]; exact v1)))).2.2 L' O rfl)
       (by rw [Units.val_one, C_1, one_mul, ← hMapEq]; exact hW L' O v2)).2 rfl)
   obtain ⟨hLeFirst, hTagCapacity⟩ := (hShiftProd (c₄ σ) (c₆ σ + (0 + c₆ σ) + 1) _ _ _ _ 0 r1 hX).2.2.2.2.2.2.1 hL
-  have hBoundMul := NumberFieldEmbeddingBounds.discriminant_estimates_le_bound hTwoLe (abs_nonneg (discr K : ℝ)) (hNatBound (c := constFn σ) (by omega) le_rfl hX)
+  have hBoundMul := NumberFieldEmbeddingBounds.prod_le_pow_add_two_mul hTwoLe (abs_nonneg (discr K : ℝ)) (hNatBound (c := constFn σ) (by omega) le_rfl hX)
     ((Nat.cast_le.2 hL').trans (hTagCapacity.trans (hNatBound (by omega) hX le_rfl))) u1 (hDBound.trans (hLeFirst.trans (hNatBound (by omega) hX le_rfl)))
     (hMulH.trans (hShiftProd baseConst7 0 _ 0 0 _ 0 r1 hX).1)
   have hLePow : rowSchedule baseConst7 (finrank ℚ K) X₀ ≤ rowSchedule baseConst7 (finrank ℚ K) X₀ ^ (8 + 2 * (σ * (σ * σ))) := le_self_pow₀ x1 (by omega)

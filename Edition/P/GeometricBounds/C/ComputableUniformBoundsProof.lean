@@ -11,6 +11,6 @@ import P.GeometricBounds.A.AuxiliaryParameterEstimatesBundle
 namespace ArithmeticCore.MilnorWood2
 
 theorem computable_uniform_bounds : ComputableUniformBound :=
-  CombinedExplicitBoundsForm.combined_bound_of_log_wronskian CombinedExplicitBoundsForm.slope_one_ingredients CombinedExplicitBoundsForm.basicSubs log_wronskian_valuation_bound
+  CombinedExplicitBoundsForm.combined_bound_of_log_wronskian CombinedExplicitBoundsForm.log_jacobian_and_span_steps CombinedExplicitBoundsForm.basicSubs log_wronskian_valuation_bound
 
 end ArithmeticCore.MilnorWood2

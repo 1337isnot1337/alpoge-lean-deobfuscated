@@ -17,17 +17,17 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 variable {R : Type} [CommRing R] (ν : RingSize2 R) {s : WeightedBasisSetup} {ψ φ : Type}
 
 structure PlaneCoordinateData.PolynomialSizeBound {κ : Type} (L : PlaneCoordinateData κ R) (n : ℕ) : Prop where
-  equation2 : ν.importedPlaneHeightTheorem.size L.G ≤ n
+  equation2 : ν.bivariatePolySize.size L.G ≤ n
   poly : ν.doubleCoverPoly.size L.π ≤ n
   centre : ν.size L.b ≤ n
   radius : ν.size L.ρ ≤ n
   inverseOffset : ν.size L.leadingCoeff2 ≤ n
   denom : ν.doubleCoverPoly.size L.D ≤ n
-  num : ∀ c, ν.importedPlaneHeightTheorem.size (L.num c) ≤ n
+  num : ∀ c, ν.bivariatePolySize.size (L.num c) ≤ n
   weight : ∀ c, L.wt c ≤ n
 
 structure EquationTraceTable.PolynomialSizeBound {κ : Type} {N : ℕ} (t : EquationTraceTable κ N R) (n : ℕ) : Prop where
-  eqn : ∀ c, ν.importedPlaneHeightTheorem.size (t.χ c) ≤ n
+  eqn : ∀ c, ν.bivariatePolySize.size (t.χ c) ≤ n
   trace : ∀ γ, ν.doubleCoverPoly.size (t.τ γ) ≤ n
 
 structure ChartBranchData.PolynomialSizeBound (t : ChartBranchData s R) (n : ℕ) : Prop where
@@ -38,7 +38,7 @@ structure ChartBranchData.PolynomialSizeBound (t : ChartBranchData s R) (n : ℕ
   invU : ν.size t.invU ≤ n
   q : ν.size t.q ≤ n
   scale33 : ν.size t.scale33 ≤ n
-  numer3 : ∀ η, ν.importedPlaneHeightTheorem.size (t.numer3 η) ≤ n
+  numer3 : ∀ η, ν.bivariatePolySize.size (t.numer3 η) ≤ n
   denom : ∀ η, ν.doubleCoverPoly.size (t.denom η) ≤ n
   numerator4 : ∀ η, ν.doubleCoverPoly.size (t.numerator4 η) ≤ n
   degree12 : ∀ η, t.degree12 η ≤ n
@@ -48,15 +48,15 @@ structure ScaledChartTables.PolynomialSizeBound (t : ScaledChartTables s φ R) (
   table : ∀ f η, (t.table f η).PolynomialSizeBound ν n
 
 structure RationalEquationData.PolynomialSizeBound (P : RationalEquationData R) (n : ℕ) : Prop where
-  num : ν.importedPlaneHeightTheorem.size P.num ≤ n
-  den : ν.importedPlaneHeightTheorem.size P.den ≤ n
-  leftPoly3 : ν.importedPlaneHeightTheorem.size P.leftPoly3 ≤ n
-  rightPoly3 : ν.importedPlaneHeightTheorem.size P.rightPoly3 ≤ n
+  num : ν.bivariatePolySize.size P.num ≤ n
+  den : ν.bivariatePolySize.size P.den ≤ n
+  leftPoly3 : ν.bivariatePolySize.size P.leftPoly3 ≤ n
+  rightPoly3 : ν.bivariatePolySize.size P.rightPoly3 ≤ n
   poly : ν.doubleCoverPoly.size P.n ≤ n
   poly8 : ν.doubleCoverPoly.size P.poly8 ≤ n
   degree12 : P.degree12 ≤ n
   inverse : ν.doubleCoverPoly.size P.a ≤ n
-  eqn : ν.importedPlaneHeightTheorem.size P.χ ≤ n
+  eqn : ν.bivariatePolySize.size P.χ ≤ n
   lcInv : ν.size P.lcInv ≤ n
 
 structure LineClassChart.PolynomialSizeBound (t : LineClassChart s φ R) (n : ℕ) : Prop where

@@ -11,12 +11,12 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling IsAdapted2 unitHeightEstimateModel)
 
 namespace InfiniteDepthModelConstruction
-open AuxiliaryTheory.CoordinateModels hiding IsAdmissibleExtension StageDatum SignedDigitExpansion IsPlaneNorm survives wt upper_companion LatticeModel Data2 weightedWittPoint wittFiltration branchGrowthSequence stageSubspace o097893 LaurentPoly CoordinateFamily ModelsExist ApproximatesDistance
-open EffectiveMixedShimuraModelForm.FinitePlace2 ValuedLattice
+open AuxiliaryTheory.CoordinateModels hiding IsAdmissibleExtension StageDatum SignedDigitExpansion IsPlaneNorm survives wt upper_companion LatticeModel Data2 weightedWittPoint wittFiltration branchGrowthSequence stageSubspace sevenSlotCoordinateCount LaurentPoly CoordinateFamily ModelsExist ApproximatesDistance
+open GrowthScaleModels.FinitePlace2 ValuedLattice
 
 section Frames
 variable {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)

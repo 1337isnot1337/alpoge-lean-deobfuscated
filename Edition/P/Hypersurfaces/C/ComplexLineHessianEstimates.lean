@@ -99,7 +99,7 @@ theorem sup2 {Ψ : E → ℝ} {g : E → ℂ} {ψ : E → ℝ} (hψ : ContDiff �
     Real.log_div (norm_ne_zero_iff.2 n) (norm_ne_zero_iff.2 hNeZero64)]
   linarith
 
-theorem shiftDerivation {p : ℕ} {f : (Fin p → ℂ) → ℂ} {z : Fin p → ℂ} (hAnalytic52 : AnalyticAt ℂ f z) {V : Matrix (Fin p) (Fin p) ℂ} {b : (Fin p → ℂ) → Fin p → ℂ}
+theorem analyticAt_and_hasDerivAt_line {p : ℕ} {f : (Fin p → ℂ) → ℂ} {z : Fin p → ℂ} (hAnalytic52 : AnalyticAt ℂ f z) {V : Matrix (Fin p) (Fin p) ℂ} {b : (Fin p → ℂ) → Fin p → ℂ}
     (h : ∀ j, fderiv ℂ f z (Pi.single j 1) = ∑ i, V j i * b z i) (v : Fin p → ℂ) : AnalyticAt ℂ (fun s : ℂ => f (z + s • v)) 0 ∧
       HasDerivAt (fun s : ℂ => f (z + s • v)) (∑ i, (v ᵥ* V) i * b (z + (0 : ℂ) • v) i) 0 := by
   have l : AnalyticAt ℂ (fun s : ℂ => z + s • v) 0 := by fun_prop

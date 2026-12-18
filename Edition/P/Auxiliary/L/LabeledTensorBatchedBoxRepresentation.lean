@@ -65,9 +65,9 @@ lemma product_range_and_norm_bound (hA : ∀ b y, VarsInRange i (i + 1) (A b y) 
     unfold squareInterp equalHalvesIndicator
     split_ifs
     · exact hA _ _
-    · exact ⟨(hA _ _).1.mul (IsSign.indicator2 _).f670928, norm_mul_indicator_le (hA _ _).2 _⟩
+    · exact ⟨(hA _ _).1.mul (IsSign.indicator2 _).varsInRange, norm_mul_indicator_le (hA _ _).2 _⟩
     · rw [indicator_mul]
-      exact ⟨(IsSign.indicator2 _).f670928, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩
+      exact ⟨(IsSign.indicator2 _).varsInRange, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩
   exact ⟨VarsInRange.abelianProd fun j _ => (h j).1, norm_prod_le_pow fun j => (h j).2⟩
 
 lemma paired_product_batched_box_rep (h1 : HasSparseSupport A) (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ norm2 D (A b y) ≤ 2 ^ (2 * s))
@@ -87,7 +87,7 @@ lemma paired_product_batched_box_rep (h1 : HasSparseSupport A) (hA : ∀ b y, Va
   rw [bool_indicator_congr (paired_slots_eq_iff_same_key_eq hi (fun j => (z j).1) (fun j => (z j).2.2) e), ← prod_boolIndicator]
   exact batched_box_rep_mul_left (batchedBoxRep.abelianProd fun κ : squareCoords x => batched_box_rep_at (h3 κ.2 _ (slot_mask_pairing_consistency (L := Unit) hi
       (fun j => (z j).1) e κ).1) fun q => σ q.1 (κ.1, ⟨κ.2, q.2⟩)) _
-    (fun _ => (IsSign.indicator2 _).f670928.mul ((product_range_and_norm_bound hA U σ).1.mono (Nat.zero_le _) le_rfl))
+    (fun _ => (IsSign.indicator2 _).varsInRange.mul ((product_range_and_norm_bound hA U σ).1.mono (Nat.zero_le _) le_rfl))
     fun _ => HeightTransfer2.norm_indicator_mul_le.trans (product_range_and_norm_bound hA U σ).2
 
 lemma labeled_tensor_batched_box_rep (h1 : HasSparseSupport A) (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ norm2 D (A b y) ≤ 2 ^ (2 * s))

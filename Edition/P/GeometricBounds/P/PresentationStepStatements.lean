@@ -15,7 +15,7 @@ open scoped LaurentSeries
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.AuxiliaryEstimates6
 open Genus2 (SaturatedFiltration IsMonicPole)
-open LaurentBasics (residualTerm HasGapCount IsNormalization IsPolyBasis periodPoints2 IsPlaneModel2 shift conductorSupport IsRegularFamily)
+open LaurentBasics (residualTerm HasGapCount IsNormalization IsPolyBasis algHomFiber IsPlaneModel2 shift conductorSupport IsRegularFamily)
 
 def IsShiftPresentation {g n k d : ℕ} (M : PointedFiltration ℂ g n) (a : Fin k → ℂ) (a' : Fin (k + 1) → ℂ) (u : MarkedPlanePresentation k d n) : Prop :=
   (∀ φ f : M.ring, φ.1 = shift M.toSaturatedFiltration k a → f.1 = shift M.toSaturatedFiltration (k + 1) a' → IsPlaneModel2 φ f u.1) ∧
@@ -34,11 +34,11 @@ def UniformPresentationFamily : Prop := ∀ (g n k d : ℕ) (P : Type) (S : Suba
 
 def QuotientRankAndRamification : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (k : ℕ) (φ : A) (b : Fin k → A), IsPolyBasis φ b → IsIntegrallyClosed A →
   (∀ l : List (A →ₐ[ℂ] ℂ), Module.rank ℂ (A ⧸ (l.map fun x => RingHom.ker x).prod) = l.length) ∧
-    ∀ β, (periodPoints2 φ β).ncard < k → ∃ x : A →ₐ[ℂ] ℂ, φ - algebraMap ℂ A β ∈ RingHom.ker x ^ 2
+    ∀ β, (algHomFiber φ β).ncard < k → ∃ x : A →ₐ[ℂ] ℂ, φ - algebraMap ℂ A β ∈ RingHom.ker x ^ 2
 
 def SeparatingFiberParameter : Prop := ∀ (g k : ℕ) (C : SaturatedFiltration ℂ g) (x : C.ring →ₐ[ℂ] ℂ) (f : C.ring), C.IsStandard →
   IsIntegrallyClosed C.ring → 2 * g + 6 ≤ k → IsMonicPole (k + 1) f.1 →
-    ∃ φ : C.ring, IsMonicPole k φ.1 ∧ k ≤ (periodPoints2 φ (x φ)).ncard ∧ InjOn (fun y => y f) (periodPoints2 φ (x φ))
+    ∃ φ : C.ring, IsMonicPole k φ.1 ∧ k ≤ (algHomFiber φ (x φ)).ncard ∧ InjOn (fun y => y f) (algHomFiber φ (x φ))
 
 def IsVanishingSet : Prop := ∀ (g k : ℕ) (C : SaturatedFiltration ℂ g), C.IsStandard → 2 * g + 2 ≤ k →
   (∀ x x' : C.ring →ₐ[ℂ] ℂ, (∀ (j : Fin k) (y : C.ring), y.1 = C.f j → x y = x' y) → x = x') ∧
@@ -116,7 +116,7 @@ def IntegralShiftStep : Prop := FieldArithmeticInputs → SeparabilityPolynomial
 
 def TowerStep : Prop := BoxEstimates → DiscAndPullbackCompatibility → FieldArithmeticInputs → UniformPresentationFamily → RescaledLimitPresentation → IntegralGenericShiftExists → MarkedModelGrowthToTower → TowerFromMarkedModelGrowth
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PresentationTowerSteps : Prop where
   certificate : SeparabilityPolynomialExists
   modelData6 : QuotientRankAndRamification
   coordinateData2 : UniformFamilyStep
@@ -130,7 +130,7 @@ structure AuxiliaryParameterEstimates : Prop where
   equationCompatibility : IntegralShiftStep
   tower_existence : TowerStep
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (a : DiscAndPullbackCompatibility) (e : FieldArithmeticInputs) (t : MarkedModelGrowthToTower) :
+theorem PresentationTowerSteps.top (s : PresentationTowerSteps) (l : BoxEstimates) (a : DiscAndPullbackCompatibility) (e : FieldArithmeticInputs) (t : MarkedModelGrowthToTower) :
     TowerFromMarkedModelGrowth := by
   have coordinateData2 := s.coordinateData2 e s.certificate
   have relationData := s.relationData e s.modelData6

@@ -75,7 +75,7 @@ lemma wt_tagged_true_column (z : CombinedInputIndex J CodeBit T x w → F) : wt 
 lemma sum_directional_allowances_le (h1 : HasSparseSupport A) (h5 : HasTrueBitWeightBound paddedTensor) {N : ℕ} (hN : card J ≤ N) {z : CombinedInputIndex J CodeBit T x w → F}
     (h : combinedStageValue A paddedTensor z * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z) ≠ 0) :
     ∑ h, (card J * (x * w) + 3 * card J * w + (x + 2) * (N * w / (2 * (x + 2))) +
-      ∑ κ, auxiliary_structure_of_components x w fun j => z (.inr (.inl ((h, κ), j, .inl (.inl true))))) ≤
+      ∑ κ, transferWeightOffset x w fun j => z (.inr (.inl ((h, κ), j, .inl (.inl true))))) ≤
     2 * (card J * (x * w)) + 9 * N * w - wt (fun j => taggedConsistencyRows intervalProjection2 em e z (j, .inl (.inl true))) * w / 4 +
       2 * (x + 2) * w * ∑ c, (wt (fun j => z (.inl (.inr (.inr (c, j))))) +
         wt fun j => z (.inr (.inr (c, j))) : ℕ) := by
@@ -88,7 +88,7 @@ lemma sum_directional_allowances_le (h1 : HasSparseSupport A) (h5 : HasTrueBitWe
   have p : 0 ≤ ∑ b, (wt fun j => z (.inl (.inr (.inr (b, j)))) : ℝ) := by positivity
   rify at hLProp hTrueBitWeightLe ha hN
   rw [wt_tagged_true_column]; push_cast
-  simp only [auxiliary_structure_of_components, hq, Fintype.sum_prod_type, sum_sub_distrib, sum_add_distrib, ← mul_sum,
+  simp only [transferWeightOffset, hq, Fintype.sum_prod_type, sum_sub_distrib, sum_add_distrib, ← mul_sum,
     ← sum_div, ← sum_mul, sum_const, card_univ, Fintype.card_bool, nsmul_eq_mul] at hLProp hTrueBitWeightLe p ⊢
   nlinarith [mul_le_mul_of_nonneg_right hLProp hwNonneg,
     mul_le_mul_of_nonneg_right hTrueBitWeightLe (by positivity : (0 : ℝ) ≤ (x + 2) * w),

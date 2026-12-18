@@ -149,14 +149,14 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
     · exact (hDerivCompat4 u hu).1
   obtain ⟨Ξ, hXiSpec, hT, hT', hsub, hdiff, hStepProp, hStepBound⟩ := exists_step_family hLift67 F K hLogHeightLe.saturated_of_lift_base 𝓑 hLogHeightLe.smooth M P j o a₀ a₁ ho
     ha exceptionalSets candidates coverWithT hPartialNe (fun u hu => (hCandidatesMem u hu).1) hDNe
-  set dt : P.L := (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det with hdt
+  set dt : P.L := (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).det with hdt
   set U : Finset P.L :=
     ((Finset.univ ×ˢ closureSet).image fun p : M × K => P.x (.inr p.1) p.2) ∪
     ((Finset.univ.filter fun p : M × M => p.1 ≠ p.2).image fun p =>
       P.x (.inr p.1) 𝓑.t - P.x (.inr p.2) 𝓑.t) ∪ {1, dt} ∪
-    ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => ratio_const_of_sq_eq P j o a₀ a₁ i) ∪
+    ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => relativeEvalRatio P j o a₀ a₁ i) ∪
     ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i =>
-      P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i)) ∪
+      P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i)) ∪
     ((Finset.univ.filter fun i => i ∉ insert o (Set.range j)).image fun i => normalizedFactor2 P j o a₀ a₁ i) ∪
     ((Finset.univ ×ˢ Finset.univ.filter fun i => i ∉ Set.range j).image fun p : 𝓑.Index2 × M =>
       normalizedEvaluation P j p.1 p.2) with hU
@@ -174,7 +174,7 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
   have hOneMemU : (1 : P.L) ∈ U := by
     rw [hU]; simp only [Finset.mem_union]
     exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr (by simp)))))
-  have hOffRangeMemU : ∀ i ∉ insert o (Set.range j), ratio_const_of_sq_eq P j o a₀ a₁ i ∈ U ∧ P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) ∈ U :=
+  have hOffRangeMemU : ∀ i ∉ insert o (Set.range j), relativeEvalRatio P j o a₀ a₁ i ∈ U ∧ P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) ∈ U :=
     fun i hi => by
     rw [hU]; simp only [Finset.mem_union]
     exact ⟨Or.inl (Or.inl (Or.inl (Or.inr (Finset.mem_image.2
@@ -213,7 +213,7 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
   have hmem : ∀ i, ∀ f ∈ (x i).1, P.x (.inr i) f ∈ z.A ∧ z.val (P.x (.inr i) f) = residueValue (x i) f :=
     fun i f hf => hxAux.mem (.inr i) f hf
   have hMemOfValNe : ∀ u, z.val u ≠ 0 → u ∈ z.A := fun u hu => by
-    by_contra hn; exact hu (ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.val_eq_zero_of_not_mem z hn)
+    by_contra hn; exact hu (ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces.val_eq_zero_of_not_mem z hn)
   have hValNeU : ∀ u ∈ U, z.val u ≠ 0 := fun u hu => hz u (hUSub6 u hu)
   have hAuxSubPsi : ∀ f ∈ closureSet, f ∈ Ψ := fun f hf => Finset.mem_union_right _ hf
   have hBasisMemPsi : ∀ a, 𝓑.s a ∈ Ψ := fun a =>
@@ -256,9 +256,9 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
       have h4 : 0 ≤ (G^[99] g : ℝ) * (1 + H) := by positivity
       rw [hHcBound3]; linarith
   have hcov' : ∀ i (w : FinitePlace F), (∀ s ∈ S, w s = 1) → ∃ u ∈ coverWithT, w (z.val (P.x (.inr i) u)) = 1 ∧
-      ∀ a b, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ w (z.val (P.x (.inr i) (𝓑.D u))) ∧
-        w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
-          z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) ≤
+      ∀ a b, w (z.val (coordinateValue P (.inr i) a)) ≤ w (z.val (P.x (.inr i) (𝓑.D u))) ∧
+        w (z.val (coordinateValue P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
+          z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (coordinateValue P (.inr i) b)) ≤
             w (z.val (P.x (.inr i) (𝓑.D u))) ^ 3 := by
     intro i w hw
     have hCoverValNe : ∀ u ∈ coverSet, residueValue (x i) u ≠ 0 := fun u hu => by
@@ -282,26 +282,26 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
         sub_mem (mul_mem (hPsiMem i _ (hBasisMemPsi a)) (hPsiMem i _ (hDSMem b)))
           (mul_mem (hPsiMem i _ (hBasisMemPsi b)) (hPsiMem i _ (hDSMem a)))
       have hW : residueValue (x i) (𝓑.s a * 𝓑.D (𝓑.s b) - 𝓑.s b * 𝓑.D (𝓑.s a)) =
-          z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
-            z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) := by
+          z.val (coordinateValue P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
+            z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (coordinateValue P (.inr i) b) := by
         rw [← (hmem i _ hWronskMem).2, map_sub, map_mul, map_mul,
-          ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.val_sub17 z (z.A.mul_mem m1 hDsbMem) (z.A.mul_mem hsbMem hDsaMem),
-          ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.mem_and_val_mul z m1 hDsbMem,
-          ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.mem_and_val_mul z hsbMem hDsaMem]
-        unfold mul_vec_eq_of_cm_fixed_torsion; ring
+          ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces.val_sub17 z (z.A.mul_mem m1 hDsbMem) (z.A.mul_mem hsbMem hDsaMem),
+          ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces.mem_and_val_mul z m1 hDsbMem,
+          ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces.mem_and_val_mul z hsbMem hDsaMem]
+        unfold coordinateValue; ring
       rw [hW, ev i _ (hAuxSubPsi _ hu'.2)] at h1
       exact h1
-  have hAMem10 : ∀ i a, mul_vec_eq_of_cm_fixed_torsion P (.inr i) a ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s a)) ∈ z.A := fun i a =>
+  have hAMem10 : ∀ i a, coordinateValue P (.inr i) a ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s a)) ∈ z.A := fun i a =>
     ⟨(hmem i _ (hPsiMem i _ (hBasisMemPsi a))).1, (hmem i _ (hPsiMem i _ (hDSMem a))).1⟩
   have hDtMemU : dt ∈ U := by
     rw [hU]; simp only [Finset.mem_union]
     exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr (by simp)))))
   have hDtMem : dt ∈ z.A := hMemOfValNe _ (hValNeU _ hDtMemU)
   have hDtInvMem : dt⁻¹ ∈ z.A := hxAux.inv _ hDtMem (hValNeU _ hDtMemU)
-  have hadj : ∀ a b, (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).adjugate a b ∈ z.A := by
+  have hadj : ∀ a b, (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).adjugate a b ∈ z.A := by
     intro a b
-    let A' : Matrix 𝓑.Index2 𝓑.Index2 z.A := fun b c => ⟨mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b, (hAMem10 (j c) b).1⟩
-    have hA' : z.A.subtype.mapMatrix A' = Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b := by ext; rfl
+    let A' : Matrix 𝓑.Index2 𝓑.Index2 z.A := fun b c => ⟨coordinateValue P (.inr (j c)) b, (hAMem10 (j c) b).1⟩
+    have hA' : z.A.subtype.mapMatrix A' = Matrix.of fun b c => coordinateValue P (.inr (j c)) b := by ext; rfl
     rw [← hA', ← RingHom.map_adjugate]
     exact (A'.adjugate a b).2
   have hdc : ∀ a b, inverseEvaluationEntry P j a b ∈ z.A := fun a b => by
@@ -424,7 +424,7 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
     fun i' hi' => ⟨(hCurveVal i hi).2.2 i' hi', ?_⟩⟩⟩
   · have hLowApp := hlo P.L (P.pd (.inr i)) (P.x (.inr i)) z (x i)
       (S.map ⟨algebraMap F P.L, (algebraMap F P.L).injective⟩) _ (hxB i).2.2.1 (hmem i) hxAux.const
-      (fun f => ArithmeticCore.hData34.heightBound29.EvaluationDerivatives.pd_coordinate_self P i f) hxAux.inv
+      (fun f => ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives.pd_coordinate_self P i f) hxAux.inv
       (fun u hu => ⟨hPsiMem i u (hAuxSubPsi u (hCandClosed u hu).1), hPsiMem i _ (hAuxSubPsi _ (hCandClosed u hu).2), by
         rw [ev i u (hAuxSubPsi u (hCandClosed u hu).1)]; exact hValNeU _ (hAuxMemU i u (hCandClosed u hu).1)⟩)
       (fun s hs => Finset.mem_map_of_mem _ (by rw [hS]; exact Finset.mem_union_left _ (Finset.mem_union_right _ hs)))

@@ -20,8 +20,8 @@ theorem eval_localPart [CommRing F] (c : γ → F) (z : SystemData2 s r φ F) (j
   split_ifs <;> simp [evaluationHom2, tailCoords]
 
 theorem eval_unitCoord [CommRing F] (c : γ → F) (z : SystemData2 s r φ F) (a : Bool) :
-    evaluationHom2 c (tailCoords z) (exists_uniform_multiplier_of_lifts a) = z.u a := by
-  simp [exists_uniform_multiplier_of_lifts, evaluationHom2, tailCoords]
+    evaluationHom2 c (tailCoords z) (unitFactorVariable a) = z.u a := by
+  simp [unitFactorVariable, evaluationHom2, tailCoords]
 
 theorem eval_sizeCoord [CommRing F] (c : γ → F) (z : SystemData2 s r φ F) (hWitness : z.v false = 1) (a : Bool) :
     evaluationHom2 c (tailCoords z) (size a) = z.v a := by

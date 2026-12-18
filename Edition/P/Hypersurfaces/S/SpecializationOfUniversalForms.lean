@@ -42,7 +42,7 @@ theorem specialization_of_universal_form_data : EliminationExists → Substituti
   refine ⟨u * u₀, by rw [map_mul]; exact mul_ne_zero u1 u0, fun r => ?_⟩
   obtain ⟨a, h1⟩ := h1 r
   obtain ⟨b, h2⟩ := h2 r
-  obtain ⟨c, hcSpec, h3⟩ := discriminant_estimates_le_bound a (Nat.pos_of_ne_zero d0) b
+  obtain ⟨c, hcSpec, h3⟩ := exists_exp_log_poly_bound a (Nat.pos_of_ne_zero d0) b
   refine ⟨c, fun F _ _ N y hr hNPos29 go h ne => ?_⟩
   obtain ⟨H, H1, l1, hHBound⟩ := h3 N |(discr F : ℝ)| hNPos29 (by exact_mod_cast Int.one_le_abs (discr_ne_zero F))
   have hMono : ∀ {L : Type} [Field L] {A B : ℝ} {t : L}, A ≤ B → Size2 A t → Size2 B t := fun l s => ⟨s.1.imp fun _ k => ⟨k.1, k.2.1.trans l, k.2.2⟩, fun ι => (s.2 ι).trans l⟩

@@ -23,7 +23,7 @@ theorem gridExtensionFromZeroCriterion : GridExtensionOfVanishing := by
     have h2 : indexWeight p (indicatorWeight2 T) a ≤ indexWeight p 1 a :=
         indexWeight_mono (fun l => by unfold indicatorWeight2; split_ifs <;> simp) a
     linarith
-  have hsub : ev K dep (FiltrationTransfer.residue_partition_sum_mem p n K dep Ξ) (D p K I Q) ∈ weightAtMost p
+  have hsub : ev K dep (FiltrationTransfer.substitutionFamily p n K dep Ξ) (D p K I Q) ∈ weightAtMost p
       (constantDepth d n) K 1 (M * θ) :=
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 (FiltrationTransfer.substitution_weightAtMost
         hn hTAux hDMem) a ha).trans hN

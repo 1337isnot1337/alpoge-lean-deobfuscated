@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura3.FinalAssembly
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S Set
 open Siegel2 (MatrixFamily IsInfinitesimallySymplectic siegelProof hcLe2 coefficientNorm2 CoordinateFamily)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget group_compatibility_of_lifts castBlock local_rules siegelBlockMatrices tau2 lowerUnit hSignSq LieBlockAlgebraStatement JacobiGroupLiftStatement MixedCoordinateStatement ComplexStructureEquivariance IsPowerProductForm ReducedFourVertexData)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget jacobiBlockMatrix castBlock local_rules siegelBlockMatrices tau2 lowerUnit hSignSq LieBlockAlgebraStatement JacobiGroupLiftStatement MixedCoordinateStatement ComplexStructureEquivariance IsPowerProductForm ReducedFourVertexData)
 open NormedSpace (exp)
 variable {n g r : ℕ} {𝔲 : MixedShimura2.Sub r} {D : ActionCompatibilityData n} {ρ : Vec2 n ℚ →ₗ[ℚ] MatrixFamily (g + r) ℚ} {τ τ₀ : CoordinateFamily g} {x y y₀ v t : Vec2 n ℝ} {s μ μ₀ : Vec2 n ℂ}
   {T T₀ : CoordinateFamily (g + r)} {γ γ' : MatrixFamily g ℝ} {p p' : MatrixFamily (g + r) ℝ} {a a' : SquareMatrix n ℝ} {b : IsPowerProductForm g r ℝ} {c : ReducedFourVertexData r ℝ}
@@ -105,7 +105,7 @@ theorem mem_component_iff_exists_coord_y (h₀ : coordY ρ τ₀ y₀) : y ∈ t
   exact (congrArg (IsHodgeGenerator D) (f h)).mpr (P.is_integral_saturated M l h)
 variable (hCubeMul : MixedCoordinateStatement) (hwLe : ComplexStructureEquivariance)
 include hwLe
-theorem change_support_weight_bound (q : T ∈ siegelBlockMatrices g r) (h : HasPeriodCoordinates D ρ T μ) : FieldInequalityAt ρ T μ := by
+theorem change_support_weight_bound (q : T ∈ siegelBlockMatrices g r) (h : HasPeriodCoordinates D ρ T μ) : IsSiegelLift ρ T μ := by
   obtain ⟨y, v, s, h, ev, hSpec, rfl⟩ := h
   have hGrowthY : growthRate ρ ℂ (permutationTags y) = toSubmodule2 0 ((2 : ℂ)⁻¹ • local_rules (hcLe2 (tau2 T))) 0 0 := by
     rw [rep_complexify_real, h.2, map_blockMatrix, blocks_eq_iff M]; exact ⟨by simp, by ext; simp [local_rules], by simp, by simp⟩
@@ -119,13 +119,13 @@ theorem change_support_weight_bound (q : T ∈ siegelBlockMatrices g r) (h : Has
     zero_smul, sub_zero, add_zero, zero_add, neg_zero, mul_zero, sub_self]
   refine ⟨.inr (by ring), ?_, ?_, ?_⟩ <;> match_scalars <;> ring_nf <;> norm_num [I_sq]
 include hCubeMul
-theorem co (h : FieldInequalityAt ρ T μ) : HasPeriodCoordinates D ρ T μ := by
+theorem co (h : IsSiegelLift ρ T μ) : HasPeriodCoordinates D ρ T μ := by
   obtain ⟨y, a⟩ := P.exists_siegelLift M l h.1.2
   obtain ⟨v, b⟩ := P.jet_block_map_eq_top M (0 : ℝ) exists_representation_and_projection (lowerUnit T) isSymm_zero
   obtain ⟨s, c⟩ := P.jet_block_map_eq_top M (0 : ℂ) exists_representation_and_projection 0 ((hCubeMul g r).1 T h.1).2.1
   exact ⟨y, v, s, a, b, c, P.rep_injective (smul_right_injective _ (mul_ne_zero two_ne_zero I_ne_zero)
     (h.2.symm.trans (P.change_support_weight_bound M l hwLe h.1 ⟨y, v, s, a, b, c, rfl⟩).2))⟩
-theorem periodPoints2 (h₀ : FieldInequalityAt ρ T₀ μ₀) : μ₀ ∈ periodPoints2 D ∧ ∀ μ, μ ∈ hermitianDomain2 D μ₀ ↔ ∃ T, FieldInequalityAt ρ T μ := by
+theorem periodPoints2 (h₀ : IsSiegelLift ρ T₀ μ₀) : μ₀ ∈ periodPoints2 D ∧ ∀ μ, μ ∈ hermitianDomain2 D μ₀ ↔ ∃ T, IsSiegelLift ρ T μ := by
   obtain ⟨y₀, v₀, s₀, h, hEv, hs, rfl⟩ := P.co M l hCubeMul hwLe h₀
   have u := (P.mem_grade_one_iff_vector_block M).2 ⟨_, hEv⟩
   have w := (P.mem_grade_two_iff_central_block M).2 ⟨_, hs⟩

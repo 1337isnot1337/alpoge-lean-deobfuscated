@@ -35,7 +35,7 @@ theorem zmod_add_eq_of_dvd {m k : ℕ} (hd : m ∣ k) {a b : ℤ} {c : ℕ}
 
 theorem house_positiveBoxLift_le (w : Setup2 L) (β : L ≃ₐ[ℚ] L) {H' : ℕ} (j : w.D → Fin H') :
     NumberField.house ((w.positiveBoxLift β j : 𝓞 L) : L) ≤ w.supportedSet * Fintype.card w.D * ((H' + 1 : ℕ) : ℝ) := by
-  have hx : w.positiveBoxLift β j = lift2 (w.right_independent_of_basis_change β) (fun c => (((j c : ℕ) + 1 : ℕ) : ZMod (H' + 1))) := by
+  have hx : w.positiveBoxLift β j = lift2 (w.galoisConjugateBasis β) (fun c => (((j c : ℕ) + 1 : ℕ) : ZMod (H' + 1))) := by
     unfold Setup2.positiveBoxLift lift2
     refine Finset.sum_congr rfl fun c _ => ?_
     have hlt : (j c : ℕ) + 1 < H' + 1 := by have := (j c).isLt; omega

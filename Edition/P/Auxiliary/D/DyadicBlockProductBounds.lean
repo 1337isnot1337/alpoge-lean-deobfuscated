@@ -134,9 +134,9 @@ private lemma block_sum_support_range {lo hi : ℕ} (hc : cd.Injective) (h : ∀
     (fieldVar : OperatorSequenceIndex → Fin n → F) (w : OperatorSequenceIndex → LatticeExpression l) : VarsInRange lo hi (consistentBlockSum e cd baseVar3 fieldVar w) := by
   have hs : ∀ baseSelection sh u, VarsInRange lo hi (selectedShiftedBase e cd baseSelection sh u) := fun baseSelection sh u => by
     rcases shifted_base_eq_one_or_base e cd hc baseSelection sh u with h' | ⟨k, x, h'⟩ <;> rw [h']
-    exacts [IsSign.one2.f670928, h k x]
+    exacts [IsSign.one2.varsInRange, h k x]
   unfold consistentBlockSum
-  exact VarsInRange.sum2 fun u _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => hs _ _ _)
+  exact VarsInRange.sum2 fun u _ => (IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun j _ => hs _ _ _)
 
 private lemma block_sum_norm_le {D bitWidth : ℕ} (hc : cd.Injective) (h : ∀ k x, norm2 D (𝓜.base k x) ≤ 2 ^ bitWidth)
     (baseVar3 : StateSequenceIndex → ShiftedBaseIndex codeLength l a n → F) (fieldVar : OperatorSequenceIndex → Fin n → F) (w : OperatorSequenceIndex → LatticeExpression l) :

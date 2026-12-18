@@ -1,7 +1,7 @@
 /- Reading edition
-Shows a nonzero derivation determinant forces algebraic independence and yields dual
-derivations, computes the determinant after updating one entry, and expands derivations of
-polynomial expressions by the chain rule.
+For derivations dual to the chosen coordinates, replacing coordinate i
+by x gives determinant dᵢ(x). A nonzero Jacobian determinant gives
+algebraic independence and allows the construction of dual derivations.
 -/
 
 module

@@ -12,7 +12,7 @@ namespace PureShimura2.FrobeniusNorm.B
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.isBoundedMeasurable2
 open PureShimura2.DerivationTools (aeval_mul_const_of_homogeneous)
 open PureShimura2.AsympMonotone.T (inv_mem')
-open normProduct (IsBoundedIsogeny translateWitt queryKey criterion_of_coordinate_denominators Place2 LocalAlgebraicChart inSomeLocalChart Control SubFamily affineLineGrading)
+open normProduct (IsBoundedIsogeny translateWitt queryKey ratMatrixToComplex Place2 LocalAlgebraicChart inSomeLocalChart Control SubFamily affineLineGrading)
 variable {T : AuxiliaryBounds} {D D' : Datum2} {o : TorsionExponents T D} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {C : D'.ThetaFamilyData} {m : T.termModel} {x x' : T.X}
   {γ : IntGL D'.n} {d M N a j p w : ℕ} {A : Subgroup T.G} {κ : Type} {v : Place2 p} {i : Fin (C.r 3)} {y y' : Vec2 D'.n ℝ} {F : Vec2 D'.n ℝ → ℂ}
 
@@ -27,7 +27,7 @@ theorem mem_level_set_of_deep_congruence (k : γ ∈ D'.level2 (N * p ^ j)) : γ
   refine ⟨∑ l, ((N * c l : ℤ) : ℂ) * ξ l, sum_mem fun l _ => mul_mem (intCast_mem v.V _) (q l), ?_⟩
   rw [Finset.mul_sum, mulVec, dotProduct]
   refine Finset.sum_congr rfl fun l _ => ?_
-  rw [show criterion_of_coordinate_denominators (queryKey γ.1 - 1) i l = (γ.1 - 1) i l by by_cases z : i = l <;> simp [z], e]; push_cast; ring⟩
+  rw [show ratMatrixToComplex (queryKey γ.1 - 1) i l = (γ.1 - 1) i l by by_cases z : i = l <;> simp [z], e]; push_cast; ring⟩
 theorem chart_of_unit_ratio {i'} (c : LocalAlgebraicChart v C i' y) (u : v.V.valuation (C.θ 3 y i / C.θ 3 y i') = 1) : LocalAlgebraicChart v C i y := by
   have e := fun l => (div_div_div_cancel_right₀ c.2.1 (C.θ 3 y l) (C.θ 3 y i)).symm.trans (div_eq_mul_inv _ _)
   exact ⟨c.1, (div_ne_zero_iff.1 (ne_zero_of_valuation_eq_one4 u)).1, fun l => e l ▸ mul_mem (c.2.2.1 l) (inv_mem' _ u.not_lt), c.2.2.2.imp fun _ =>
@@ -47,8 +47,8 @@ theorem exists_level_subgroup (N) : ∃ A, GradingRep o α N A := ⟨⟨⟨⟨{g
 def correspondsToLevelSet (S : Set (IntGL D'.n)) (A : Subgroup T.G) : Prop := ∀ g, g ∈ A ↔ ∃ γ ∈ S, α * o.mat g = queryKey γ.1 * α
 variable (C)
 def thetaChar : Prop := ∀ N A, 0 < N → 3 ∣ N → GradingRep o α N A → ∃ (a w : ℕ) (b : (Fin (a + 1) → Fin (C.r N)) → T.R),
-  (∀ I, T.extendedDegree (w + 1) (b I) ∧ b I ∈ T.perm_apply_eq_of_fixes_torsion A) ∧ (∀ x, IsPowerProductForm (fun I => T.ev x (b I)) (C.θ N (point2 o α x))) ∧
-    ∀ j, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree ((w + 1) * j) f → ∃ P : MvPolynomial _ AlgNumbers, P.IsHomogeneous j ∧ f = aeval b P
+  (∀ I, T.extendedDegree (w + 1) (b I) ∧ b I ∈ T.fixedPoints A) ∧ (∀ x, IsPowerProductForm (fun I => T.ev x (b I)) (C.θ N (point2 o α x))) ∧
+    ∀ j, ∀ f ∈ T.fixedPoints A, T.extendedDegree ((w + 1) * j) f → ∃ P : MvPolynomial _ AlgNumbers, P.IsHomogeneous j ∧ f = aeval b P
 structure fiberTranslationCentralizer (m : T.termModel) (v : Place2 p) (w : ℕ) (b : (Fin (a + 1) → Fin (C.r 3)) → T.R) : Prop where
   hk : ∃ d, IsBoundedIsogeny D D' d α
   exceptionRateNNReal : thetaChar o α C

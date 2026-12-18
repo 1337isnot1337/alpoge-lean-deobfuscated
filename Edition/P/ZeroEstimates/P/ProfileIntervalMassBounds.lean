@@ -54,8 +54,8 @@ theorem mass_sum_le_interval_products {w : Setup2 L} {sc : InfiniteDepthScaling}
     {N : ℕ} [NeZero N] {AlgNumbers : σ₀ ⊕ σ₁ → ℕ} [∀ γ, NeZero (AlgNumbers γ)] (transfer16 : ProfilePerturbationData w sc g c σ₀ σ₁ bound12 indexType2 N AlgNumbers)
     (hActivityPos2 : 0 < transfer16.betaScale2) {lo hi : ℝ} (hlo : 0 < lo) (hlh : lo ≤ hi) (hAdmissible22 : transfer16.UnitIntervalModel lo hi) :
     hi * profileMassSum sc.n transfer16.b ≤
-      transfer16.product_le_sections hi ((Finset.univ.erase transfer16.j).map Function.Embedding.inr) - transfer16.D₁ +
-        hi / lo * transfer16.product_le_sections lo (Finset.univ.map Function.Embedding.inl) := by
+      transfer16.truncatedProfileSum hi ((Finset.univ.erase transfer16.j).map Function.Embedding.inr) - transfer16.D₁ +
+        hi / lo * transfer16.truncatedProfileSum lo (Finset.univ.map Function.Embedding.inl) := by
   classical
   have hBScale : ∀ i m μ, (transfer16.b i m μ : ℝ) = (transfer16.betaScale2.toNNReal : ℝ) * transfer16.a i m μ := fun i m μ => by
     simp [ProfilePerturbationData.b]
@@ -87,19 +87,19 @@ theorem mass_sum_le_interval_products {w : Setup2 L} {sc : InfiniteDepthScaling}
     · simp only [h, zero_mul, zero_div, mul_zero]
     · rw [min_eq_left (hd m μ h).1]
       ring
-  have hHiRightSubEq : transfer16.product_le_sections hi ((Finset.univ.erase transfer16.j).map Function.Embedding.inr) - transfer16.D₁ =
+  have hHiRightSubEq : transfer16.truncatedProfileSum hi ((Finset.univ.erase transfer16.j).map Function.Embedding.inr) - transfer16.D₁ =
       hi * ∑ τ', totalWeight5 sc.n (transfer16.b (some (.inr transfer16.j), τ')) +
         hi * ∑ b' ∈ Finset.univ.erase transfer16.j, ∑ τ', totalWeight5 sc.n (transfer16.b (some (.inr b'), τ')) := by
-    unfold ProfilePerturbationData.product_le_sections
+    unfold ProfilePerturbationData.truncatedProfileSum
     rw [hSumInt2, Finset.sum_map]
     simp only [Function.Embedding.inr_apply]
     ring
   have hq : hi / lo * lo = hi := div_mul_cancel₀ hi hlo.ne'
-  have hScaledLoLeftEq : hi / lo * transfer16.product_le_sections lo (Finset.univ.map Function.Embedding.inl) =
+  have hScaledLoLeftEq : hi / lo * transfer16.truncatedProfileSum lo (Finset.univ.map Function.Embedding.inl) =
       hi * ∑ τ', totalWeight5 sc.n (transfer16.b (some (.inr transfer16.j), τ')) +
         hi * (totalWeight5 sc.n (transfer16.b (none, transfer16.τ)) - totalWeight5 sc.n (transfer16.b (some (.inr transfer16.j), transfer16.τ))) +
         hi * ∑ a', ∑ τ', totalWeight5 sc.n (transfer16.b (some (.inl a'), τ')) := by
-    unfold ProfilePerturbationData.product_le_sections
+    unfold ProfilePerturbationData.truncatedProfileSum
     rw [hSumInt, Finset.sum_map]
     simp only [Function.Embedding.inl_apply]
     linear_combination (∑ τ', totalWeight5 sc.n (transfer16.b (some (.inr transfer16.j), τ')) +

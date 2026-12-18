@@ -23,7 +23,7 @@ theorem fderiv_partial_eq (h : ContDiffAt ℝ ∞ R (y, s)) (d : DifferentiableA
     HasFDerivAt.comp (f := fun t : B => (y, t)) s (h.differentiableAt (by simp)).hasFDerivAt (hasFDerivAt_prodMk_right y s)
   exact DFunLike.congr_fun ((d.hasFDerivAt.restrictScalars ℝ).unique h1) v
 
-theorem shiftDerivation (h : ContDiffAt ℝ ∞ R (y, s)) : ContDiffAt ℝ ∞ (fun z => fderiv ℝ R (z, s)) y :=
+theorem contDiffAt_fderiv_prodMk_left (h : ContDiffAt ℝ ∞ R (y, s)) : ContDiffAt ℝ ∞ (fun z => fderiv ℝ R (z, s)) y :=
   ContDiffAt.comp (f := fun z : X => (z, s)) y (h.fderiv_right (m := ∞) (by simp)) (contDiffAt_id.prodMk contDiffAt_const)
 
 theorem eventually_partial_remainder_le (h : ContDiffAt ℝ ∞ R (y, s)) {ε : ℝ} (e : 0 < ε) :
@@ -31,7 +31,7 @@ theorem eventually_partial_remainder_le (h : ContDiffAt ℝ ∞ R (y, s)) {ε : 
   have t1 : Tendsto (fun q : X × B => (q, (q.1, s))) (𝓝 (y, s)) (𝓝 ((y, s), (y, s))) :=
     (by fun_prop : Continuous fun q : X × B => (q, (q.1, s))).tendsto (y, s)
   have t2 : Tendsto (fun q : X × B => fderiv ℝ R (q.1, s)) (𝓝 (y, s)) (𝓝 (fderiv ℝ R (y, s))) :=
-    (shiftDerivation h).continuousAt.tendsto.comp (continuous_fst.tendsto (y, s))
+    (contDiffAt_fderiv_prodMk_left h).continuousAt.tendsto.comp (continuous_fst.tendsto (y, s))
   filter_upwards [t1.eventually ((h.hasStrictFDerivAt (by simp)).isLittleO.bound (half_pos e)),
     t2.eventually (Metric.closedBall_mem_nhds _ (half_pos e))] with q a b
   have c : q - (q.1, s) = (0, q.2 - s) := Prod.ext (sub_self _) rfl

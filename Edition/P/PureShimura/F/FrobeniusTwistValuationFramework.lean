@@ -108,7 +108,7 @@ theorem mem_scaledBoxBudget_iff : T.ι f ∈ scaledBoxBudget Φ w ↔ T.ι (Φ f
 theorem valuation_scaled_lt_one_iff : (scaledBoxBudget Φ w).valuation (T.ι f) < 1 ↔ w.valuation (T.ι (Φ f)) < 1 :=
   (AsympMonotone.T.valuation_comap_lt_one_iff2 _ _ _).trans (iff_of_eq (congrArg (w.valuation · < 1) (ext_iota _ f)))
 theorem adapted_rho_transport (u : m.IsAdaptedValuation2 V w) (a : γ ∈ m.Γ) : m.IsAdaptedValuation2 V (scaledBoxBudget (T.ρ γ) w) := u.comap2 a
-theorem frob_difference_degree_and_invariant (b : encodedChartWitness s g Φ) (i l : m.κ) : T.extendedDegree (1 + p) (frobeniusCrossTerm p Φ i l) ∧ frobeniusCrossTerm p Φ i l ∈ T.perm_apply_eq_of_fixes_torsion (m.Γ ⊓ powAct g m.Γ) :=
+theorem frob_difference_degree_and_invariant (b : encodedChartWitness s g Φ) (i l : m.κ) : T.extendedDegree (1 + p) (frobeniusCrossTerm p Φ i l) ∧ frobeniusCrossTerm p Φ i l ∈ T.fixedPoints (m.Γ ⊓ powAct g m.Γ) :=
   have z := fun i => mem_invariants_of_le2 (H := m.Γ) (A := m.Γ ⊓ powAct g m.Γ) inf_le_left (m.z_mem_invariants i)
   ⟨isHomogeneous_sub2 (degree_mul4 ((isHomogeneous_map_iff b).2 (m.hOneLeZ2 i)) (isHomogeneous_coord_pow l p)) (degree_mul4 ((isHomogeneous_map_iff b).2 (m.hOneLeZ2 l)) (isHomogeneous_coord_pow i p)), (IsTrivialOn _).sub_mem
     ((IsTrivialOn _).mul_mem (map_mem_invariants_inf_conj b (m.z_mem_invariants i)) ((IsTrivialOn _).pow_mem (z l) p)) ((IsTrivialOn _).mul_mem (map_mem_invariants_inf_conj b (m.z_mem_invariants l)) ((IsTrivialOn _).pow_mem (z i) p))⟩
@@ -121,7 +121,7 @@ theorem IsFrobeniusLiftAt.num2 (F : IsFrobeniusLiftAt m V p Φ w) {l : m.κ} (h 
   obtain ⟨i, e⟩ := F.one
   have := F.fr l i
   simp only [map_sub, map_mul T.ι, map_pow T.ι] at this
-  exact (valuation_eq_one_of_mul_eq_one5 (F.mem l) (pow_mem (coord_mem_of_gaussian F.hModel14 i) p) (controlled_approx_of_same_point (by simp [e, h]) this)).1
+  exact (valuation_eq_one_of_mul_eq_one5 (F.mem l) (pow_mem (coord_mem_of_gaussian F.hModel14 i) p) (valuation_eq_one_of_sub_lt_one (by simp [e, h]) this)).1
 theorem IsFrobeniusLiftAt.frobeniusLift_map_mem (F : IsFrobeniusLiftAt m V p Φ w) : ∀ a ∈ m.A V ⊤, T.ι (Φ a) ∈ w := m.aLeM (S := w.toSubring.comap (T.ι.comp (Φ : T.R →+* T.R)))
   (fun c a => show T.ι (Φ _) ∈ w by rw [AlgEquiv.commutes]; exact (F.hModel14.constantLift c).2 a) F.mem
 theorem IsFrobeniusLiftAt.generatorInAdjoin (ge : PrimeToPTorsionGeneration) (hInjective28 : GoodPointStatement) (G : TaggedIndex m V p) (b : encodedChartWitness s g Φ) (F : IsFrobeniusLiftAt m V p Φ w) : IsResidueIndependent m V p Φ w := by

@@ -19,8 +19,8 @@ variable [ArithmeticCore.Scale3.logT]
 open MetricCone
 variable {Γ Δ : Type}
 private theorem _root_.ArithmeticCore.Scale3.eventually_base_dominates_prime_powers (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
-    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, s.J ^ 20 ≤ s.base_proof n C₀ ∧
-    ∀ p : PowerOfTwoConstraints C₀ s.J, (((p.1 : ℕ) ^ n : ℕ) : ℝ) * s.J ^ 20 ≤ s.base_proof n C₀ := by
+    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, s.J ^ 20 ≤ s.baseSizeBound n C₀ ∧
+    ∀ p : PrimeInDyadicInterval C₀ s.J, (((p.1 : ℕ) ^ n : ℕ) : ℝ) * s.J ^ 20 ≤ s.baseSizeBound n C₀ := by
   filter_upwards [ArithmeticCore.Scale3.eventually_size_and_log_bounds n h,
     ArithmeticCore.Scale3.eventually_le_J 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hs hIndexJ
   have h1 : 1 ≤ 2 * s.J ^ C₀ := by linarith [one_le_pow₀ (n := C₀) hIndexJ]
@@ -40,21 +40,21 @@ private theorem ratio_bound_of_mul_pow_le {J a q : ℝ} (hIndexJ : 2 ≤ J) (ha 
     _ ≤ q := h
 private theorem _root_.ArithmeticCore.Scale3.eventually_shifted_lift_mod_approx (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
     [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (q : ℕ) [NeZero q] (X : SampleDomain → ZMod q)
-    (c : ℤ), s.base_proof n C₀ ≤ q → Uniform2 X → ∀ p : PowerOfTwoConstraints C₀ s.J, ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E ∧
+    (c : ℤ), s.baseSizeBound n C₀ ≤ q → Uniform2 X → ∀ p : PrimeInDyadicInterval C₀ s.J, ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E ∧
       prob (fun ω => E ω ≠ project2 _ (fun ω => lift2 X ω - c) ω) ≤ s.J⁻¹ ^ 5 := by
   filter_upwards [ArithmeticCore.Scale3.eventually_base_dominates_prime_powers n h,
     ArithmeticCore.Scale3.eventually_le_J 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hs hIndexJ q _ X c hq hX p
-  have hq' : (s.base_proof n C₀ : ℝ) ≤ q := by exact_mod_cast hq
+  have hq' : (s.baseSizeBound n C₀ : ℝ) ≤ q := by exact_mod_cast hq
   have hPowerBound13 : s.J ^ 15 ≤ s.J ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
   obtain ⟨hm, hτ⟩ := ratio_bound_of_mul_pow_le hIndexJ (Nat.cast_nonneg ((p.1 : ℕ) ^ n)) (q := q)
     (le_trans (by gcongr) ((hs.2 p).trans hq')) (by exact_mod_cast NeZero.pos q)
-  obtain ⟨E, hE, -, hEProp⟩ := FiniteProbability.exists_subquotient_orderHom (Nat.cast_le.1 hm) hX (FiniteProbability.indep_const_unit hX.1)
+  obtain ⟨E, hE, -, hEProp⟩ := FiniteProbability.exists_indep_mod_approx (Nat.cast_le.1 hm) hX (FiniteProbability.indep_const_unit hX.1)
   refine ⟨fun ω => E ω - c, hE.comp (uniform_fibers_equiv (Equiv.subRight (c : ZMod ((p.1 : ℕ) ^ n)))),
     (FiniteProbability.prob_not_le_of_imp hEProp fun ω e => by simp [project2, lift2, e]).trans ?_⟩
   linarith [(by positivity : 0 ≤ (((p.1 : ℕ) ^ n : ℕ) : ℝ) / q)]
 theorem _root_.ArithmeticCore.Scale3.eventually_integerLift_sizeParams (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
     [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (q : ℕ) [NeZero q] (X : SampleDomain → ZMod q),
-    s.base_proof n C₀ ≤ q → Uniform2 X → SizeParams s n C₀ (lift2 X) := by
+    s.baseSizeBound n C₀ ≤ q → Uniform2 X → HasUniformPrimePowerApproximations s n C₀ (lift2 X) := by
   filter_upwards [ArithmeticCore.Scale3.eventually_shifted_lift_mod_approx n h,
     ArithmeticCore.Scale3.eventually_le_J 0 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hs hIndexJ q _ X hq hX
   refine ⟨hX.1.comp fun x => (x.val : ℤ), fun p => ?_⟩
@@ -62,7 +62,7 @@ theorem _root_.ArithmeticCore.Scale3.eventually_integerLift_sizeParams (n : ℕ)
   simp only [sub_zero] at hτ
   exact ⟨E, hE, hτ.trans (le_mul_of_one_le_left (by positivity) one_le_two)⟩
 theorem _root_.ArithmeticCore.Scale3.eventually_exists_prime_power_approx : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ {n C₀ : ℕ} {V : SampleDomain → ℤ},
-    SizeParams s n C₀ V → ∀ p : PowerOfTwoConstraints C₀ s.J,
+    HasUniformPrimePowerApproximations s n C₀ V → ∀ p : PrimeInDyadicInterval C₀ s.J,
     ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), PrimePowerApproximation s E V := by
   filter_upwards [ArithmeticCore.Scale3.eventually_le_J 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hIndexJ n C₀ V hV p
   obtain ⟨E, hE, hτ⟩ := hV.2 p
@@ -137,18 +137,18 @@ private theorem loc_uniform (z : ℝ) (l : ℕ) : Loc (centeredCoord z l) :=
       (x.val : ℤ) - ⌊Real.exp z⌋₊
 theorem _root_.ArithmeticCore.Scale3.eventually_box_law_size_params (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
     [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (z : ℝ) (L : SampleDomain → ℤ),
-    s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L → SizeParams s n C₀ L := by
+    s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L → HasUniformPrimePowerApproximations s n C₀ L := by
   filter_upwards [ArithmeticCore.Scale3.eventually_shifted_lift_mod_approx n h,
     ArithmeticCore.Scale3.eventually_size_and_log_bounds n h,
     ArithmeticCore.Scale3.eventually_le_log 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hs hD ht z L hz hL
   have hZNonneg : 0 ≤ z := by linarith [hD.1]
-  refine ⟨hL.compare_of_coordinate_dependence, fun p => ?_⟩
-  have hq : s.base_proof n C₀ ≤ 2 * ⌊Real.exp z⌋₊ + 1 := by
-    have : s.base_proof n C₀ ≤ ⌊Real.exp z⌋₊ :=
+  refine ⟨hL.isLocal, fun p => ?_⟩
+  have hq : s.baseSizeBound n C₀ ≤ 2 * ⌊Real.exp z⌋₊ + 1 := by
+    have : s.baseSizeBound n C₀ ≤ ⌊Real.exp z⌋₊ :=
       Nat.le_floor ((Real.le_exp_log _).trans (Real.exp_le_exp.2 hz))
     omega
   obtain ⟨E, hE, hτ⟩ := hs _ _ ⌊Real.exp z⌋₊ hq (FiniteProbability.nondegenerate_coord (centered_modulus_ge_two hZNonneg) 0) p
-  obtain ⟨I, hI, hI'⟩ := FiniteProbability.exists_common_support (loc_uniform z 0) hL.compare_of_coordinate_dependence
+  obtain ⟨I, hI, hI'⟩ := FiniteProbability.exists_common_support (loc_uniform z 0) hL.isLocal
   obtain ⟨g, -, hg⟩ := exists_renaming_mismatch_le hI hI' (ε := s.J⁻¹ ^ 5) fun A => by
     rw [centeredCoord_prob_eq_average hZNonneg]
     exact (abs_sub_le_iff.1 ((boxLaw_iff.1 hL).2 A)).2
@@ -167,12 +167,12 @@ theorem _root_.ArithmeticCore.Scale3.eventually_split_scale_coords (n : ℕ) {C�
     BoxLaw s.J z L ∧
     (∀ v : ℤ, |(v : ℝ)| ≤ s.lam → ∃ g : RenamingGroup,
       prob (fun ω => rename2 g (pair2 X Y) ω ≠ (X ω + v * Y ω, Y ω)) ≤ s.J⁻¹ ^ 5) ∧
-    ∀ p : PowerOfTwoConstraints C₀ s.J, ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E ∧ Indep E L ∧
+    ∀ p : PrimeInDyadicInterval C₀ s.J, ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E ∧ Indep E L ∧
       prob (fun ω => E ω ≠ project2 _ Y ω) ≤ s.J⁻¹ ^ 5 := by
   filter_upwards [ArithmeticCore.Scale3.eventually_base_dominates_prime_powers n h,
     ArithmeticCore.Scale3.eventually_le_J 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scale3.eventually_scale_pos] with s hs hIndexJ hpos z l l' hz ne X Y L
-  set D : ℝ := (s.base_proof n C₀ : ℝ)
+  set D : ℝ := (s.baseSizeBound n C₀ : ℝ)
   have hPowerBound13 : ∀ a : ℝ, a ≤ s.J ^ 5 → a * s.J ^ 15 ≤ D := fun a ha =>
     le_trans (by rw [show 20 = 5 + 15 from rfl, pow_add]; gcongr) hs.1
   have hJLePow : s.J ≤ s.J ^ 5 := le_self_pow₀ (by linarith) (by norm_num)
@@ -195,7 +195,7 @@ theorem _root_.ArithmeticCore.Scale3.eventually_split_scale_coords (n : ℕ) {C�
   have : NeZero ((2 * ⌊Real.exp (z / 2 + s.logSizeBound n C₀)⌋₊ + 1) / halfExpFloor z) := ⟨fun e => by
     rw [e, Nat.cast_zero] at hk
     linarith⟩
-  have hXY := nondegenerate_pair_iff.2 ⟨FiniteProbability.nondegenerate_coord (l := l) (by omega),
+  have hXY := uniform_pair_iff.2 ⟨FiniteProbability.nondegenerate_coord (l := l) (by omega),
       FiniteProbability.nondegenerate_coord (l := l') (by omega),
     FiniteProbability.indep_coord_of_digit_index_ne ne⟩
   have small := (ratio_bound_of_mul_pow_le hIndexJ zero_le_one (hPowerBound13 1 (by linarith)) hD0).2

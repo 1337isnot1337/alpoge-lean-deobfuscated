@@ -1,6 +1,6 @@
 /- Reading edition
 Expands products with square-zero perturbations and identifies the first-order changes in
-polynomial evaluations and coefficients determined by varying roots.
+polynomial evaluations and coefficients determined by varying roots. Warning: `dualValuation` is a dual number point, not a valuation. `segmentPoint` is its first order part, not a point on a segment.
 -/
 
 import P.Vojta.R.RootVariationAndRigidityEstimates

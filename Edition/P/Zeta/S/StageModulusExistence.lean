@@ -287,7 +287,7 @@ theorem exists_moduli_for_stage : ∀ c' : ℕ, ∃ c : ℕ, ∀ {w : ZeroEstima
     refine ⟨by norm_num, by norm_num; linarith, by simp, ?_, hH.mLeN, fun α => (step_decreasing_and_le_one (hH.ok α)).1,
       fun α => (step_decreasing_and_le_one (hH.ok α)).2, fun α => step_isBandConstant (hH.ok α) hH.kZeroNonneg _ rfl rfl rfl,
       fun α j μ hMu => exists_band_of_step_ne_zero (hH.ok α) hH.kZeroNonneg _ rfl rfl hMu,
-      scaled_indicator_interlaced e hH.hHalfLeA hH.a_le_one hH.importedPlaneHeightTheorem, ?_, ?_, ?_, ?_, ?_, hOneLeH, hLogHLeTHundredth, hScaleBound.hMLePow.trans hr⟩
+      scaled_indicator_interlaced e hH.hHalfLeA hH.a_le_one hH.pairStepBounds, ?_, ?_, ?_, ?_, ?_, hOneLeH, hLogHLeTHundredth, hScaleBound.hMLePow.trans hr⟩
     · have h1 : 1 / sc.T ≤ 1 / 100 := one_div_le_one_div_of_le (by norm_num) hHundredLeT
       push_cast
       linarith
@@ -319,7 +319,7 @@ theorem exists_moduli_for_stage : ∀ c' : ℕ, ∃ c : ℕ, ∀ {w : ZeroEstima
       dsimp only
       rw [hQCastEq, hQCastEq, hFUp, hFLo]
       have hQLoLeQUp : (q (e.lo π) : ℝ) ≤ q (e.up π) := by
-        have h1 := hH.importedHeightGapProof π
+        have h1 := hH.pairRatioLowerBound π
         have h2 : (1 : ℝ) ≤ Hn * J := one_le_mul_of_one_le_of_one_le hOneLeH7 (by linarith [hH.lowerBound7])
         have h3 := mul_le_mul_of_nonneg_right h2 (by linarith [hOneLeQ (e.lo π)] : (0 : ℝ) ≤ q (e.lo π))
         linarith

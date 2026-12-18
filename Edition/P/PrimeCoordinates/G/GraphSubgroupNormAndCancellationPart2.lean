@@ -20,7 +20,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j}
 
 namespace GrowthActionCompatibility
-variable (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G) {γ : ℝ → ℝ≥0}
+variable (O : GrowthActionCompatibility D η l G) (h : WindowParameterBounds p η l) (hG : Good D η l j G) {γ : ℝ → ℝ≥0}
   (hγ : isAdmissibleWeight p γ)
 open NatPrimes
 

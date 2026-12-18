@@ -38,10 +38,10 @@ theorem one_lSeries_eq_dedekindZeta (s : ℂ) : (trivialValue K).lSeries s = ded
   exact one_coeff_eq_card_absNorm_fiber n
 
 theorem one_gammaFactor (s : ℂ) :
-    (trivialValue K).gammaFactor2 s = Gammaℝ s ^ nrRealPlaces K * Gammaℂ s ^ nrComplexPlaces K := by
-  simp [HeckeCharacter.gammaFactor2, HeckeCharacter.trivialValue]
+    (trivialValue K).heckeGammaFactor s = Gammaℝ s ^ nrRealPlaces K * Gammaℂ s ^ nrComplexPlaces K := by
+  simp [HeckeCharacter.heckeGammaFactor, HeckeCharacter.trivialValue]
 
-theorem one_isPrincipal : (trivialValue K).isPrincipal2 := fun _ _ _ => rfl
+theorem one_isPrincipal : (trivialValue K).IsPrincipalCharacter := fun _ _ _ => rfl
 
 theorem norm_coeff_le_card_absNorm_fiber (c : HeckeCharacter K) (n : ℕ) :
     ‖c.coeff n‖ ≤ Nat.card {I : Ideal (𝓞 K) // Ideal.absNorm I = n} := by

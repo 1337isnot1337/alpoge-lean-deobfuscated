@@ -26,7 +26,7 @@ theorem primitive_zero_sum_entry_bound {A : ℕ → ℕ → ℕ → ℕ} (hA : U
     (hg : Finset.univ.gcd x = 1) (i : Fin (n + 1)) :
     |(x i : ℝ)| ≤ Real.exp (A n 1 0) *
       (∏ p ∈ (∏ j, x j).natAbs.primeFactors, (p : ℝ)) ^ (n.choose 2 + 1) := by
-  have h := radical_estimate_of_explicit_constant hA dependent_int_input primitive_pair_input
+  have h := radical_estimate_of_explicit_constant hA primitive_integer_height_radical_bounds primitive_pair_input
     n 0 hn x hsum hg hPartialSum4 i
   have hR : ((StatementData.abcRadical (∏ j, x j).natAbs : ℕ) : ℝ) =
       ∏ p ∈ (∏ j, x j).natAbs.primeFactors, (p : ℝ) := by

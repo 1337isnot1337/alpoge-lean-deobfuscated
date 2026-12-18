@@ -10,17 +10,17 @@ set_option autoImplicit false
 namespace ProjectiveVarieties2.C.RatioFieldDescent
 open MvPolynomial NumberField IsDedekindDomain SmoothHypersurfaces2.EffectiveCase2 ProjectiveVarieties2.BirationalCase2
 
-theorem prod_absNorm_mul_discr_le_exp {K : Type} [Field K] [NumberField K] (S : Finset (HeightOneSpectrum (𝓞 K))) : 0 < ∏ w ∈ S, Ideal.absNorm w.asIdeal ∧ 1 ≤ SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S ∧
-    (∏ w ∈ S, Ideal.absNorm w.asIdeal : ℕ) * |(discr K : ℝ)| ≤ Real.exp (SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) := by
+theorem prod_absNorm_mul_discr_le_exp {K : Type} [Field K] [NumberField K] (S : Finset (HeightOneSpectrum (𝓞 K))) : 0 < ∏ w ∈ S, Ideal.absNorm w.asIdeal ∧ 1 ≤ SmoothHypersurfaces2.EffectiveCase2.logConductorSize S ∧
+    (∏ w ∈ S, Ideal.absNorm w.asIdeal : ℕ) * |(discr K : ℝ)| ≤ Real.exp (SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) := by
   have a : ∀ w ∈ S, Ideal.absNorm w.asIdeal ≠ 0 := fun w _ z => w.ne_bot (Ideal.absNorm_eq_zero_iff.1 z)
   have p := Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.2 a)
   have d : (1 : ℝ) ≤ |(discr K : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero K)
-  rw [SmoothHypersurfaces2.EffectiveCase2.discriminantBound5, ← Real.log_prod fun w m => Nat.cast_ne_zero.2 (a w m), ← Nat.cast_prod]
+  rw [SmoothHypersurfaces2.EffectiveCase2.logConductorSize, ← Real.log_prod fun w m => Nat.cast_ne_zero.2 (a w m), ← Nat.cast_prod]
   refine ⟨p, by linarith [Real.log_nonneg d, Real.log_natCast_nonneg (∏ w ∈ S, Ideal.absNorm w.asIdeal)], ?_⟩
   rw [Real.exp_add, Real.exp_add, Real.exp_log (Nat.cast_pos.2 p), Real.exp_log (one_pos.trans_le d), mul_assoc]
   exact le_mul_of_one_le_left (by positivity) (Real.one_le_exp zero_le_one)
 
-theorem discriminant_estimates_le_bound {A P c e L U : ℕ} {Δ κ : ℝ} (d : 0 ≤ Δ) (k : 1 ≤ κ) (h : P * Δ ≤ Real.exp κ) (a : A ≤ c) (l : (L : ℝ) ≤ (2 * (A * P : ℕ) * Δ) ^ e) (u : U ≤ L * c ^ c) :
+theorem cast_le_exp_of_mul_le_exp {A P c e L U : ℕ} {Δ κ : ℝ} (d : 0 ≤ Δ) (k : 1 ≤ κ) (h : P * Δ ≤ Real.exp κ) (a : A ≤ c) (l : (L : ℝ) ≤ (2 * (A * P : ℕ) * Δ) ^ e) (u : U ≤ L * c ^ c) :
     (U : ℝ) ≤ Real.exp ((e * (2 * c + 1) + c * c : ℕ) * κ) := by
   have x : ∀ m : ℕ, (m : ℝ) ≤ Real.exp κ ^ m := fun m => by
     rw [← Real.exp_nat_mul]

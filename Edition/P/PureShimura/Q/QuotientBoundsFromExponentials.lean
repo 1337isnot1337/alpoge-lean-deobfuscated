@@ -12,7 +12,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 section CharacterEstimates
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] [CharZero K]
@@ -24,7 +24,7 @@ variable {x E F : Vec2 n K} (hDataZ : residualTerm2 L 2 x) (hE : E ∈ wt L x 2)
   (hEF : ad L K E *ᵥ F = x)
 end degree_blockSum_ge
 end CharacterEstimates
-theorem projection_bounds_of_exp [PureShimuraBounds2.T.Sc] (hProjBound3 : PureShimura2.hEAux7.T.NilpotentExpEstimates) : PureShimura2.hEAux7.T.Sl2CaseConjugateInverse := by
+theorem projection_bounds_of_exp [PureShimuraBounds2.T.Sc] (hProjBound3 : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) : PureShimura2.PadicLevelBounds.T.Sl2CaseConjugateInverse := by
   intro c
   obtain ⟨C, hC⟩ := hProjBound3 c
   refine ⟨0, fun _ _ => ⟨0, ?_⟩⟩
@@ -90,7 +90,7 @@ theorem projection_bounds_of_exp [PureShimuraBounds2.T.Sc] (hProjBound3 : PureSh
   have hAdFKillsH : ad L ℚ_[l] d.F *ᵥ d.h = 0 := by rw [PureShimura2.L.ad_mul_vec_antisymm, mem_wt_iff3.1 hCard]; simp
   have hSFixesH : s.1 *ᵥ d.h = d.h := by
     rw [hSValProduct, ← mulVec_mulVec, ← mulVec_mulVec, quadExp_mulVec_of_kernel hAdEKillsH, quadExp_mulVec_of_kernel hAdFKillsH, quadExp_mulVec_of_kernel hAdEKillsH]
-  have hSMemStabilizer : s ∈ smul_up_eq_self d.h := ⟨hSFixesH, by
+  have hSMemStabilizer : s ∈ vecStabilizer d.h := ⟨hSFixesH, by
     change (s⁻¹).1 *ᵥ d.h = d.h
     conv_lhs => rw [← hSFixesH]
     rw [mulVec_mulVec, Units.inv_mul, one_mulVec]⟩
@@ -137,4 +137,4 @@ theorem projection_bounds_of_exp [PureShimuraBounds2.T.Sc] (hProjBound3 : PureSh
   refine matrix_ext_on_weights hZ2 fun i _ y hy => ?_
   rw [← mulVec_mulVec, ← mulVec_mulVec, d.tt.2.2 i y hy, mulVec_smul, mulVec_smul, d.tt.2.2 (-i) _ (hSReversesWeight hy),
     smul_smul, ← _root_.zpow_add₀ hl, show (a : ℤ) * i + a * -i = 0 by ring, _root_.zpow_zero, one_smul]
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

@@ -54,7 +54,7 @@ theorem coordinate_substitution_spec : CoordinateSubstitutionSpec := by
         fun i => (genericWitt_degreeBound Finset.univ i m).of_eq2 (by simp)
       have h := FiltrationTransfer.hasWittDegreeBound_aeval SevenSlotEmbedding.filtration_mono zero_le_one hu (coordinate_substitution_total_degree_le r v e l)
       simpa using h
-    have := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hzI hQ
+    have := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hzI hQ
     push_cast at this
     exact this
   · intro P

@@ -973,7 +973,7 @@ theorem rat_mem_pIntegral_of_not_dvd_den {p : ℕ} {q : ℚ} (h : ¬ p ∣ q.den
   have : (q.den : ℚ) * q = (q.num : ℚ) := by rw [mul_comm]; exact Rat.mul_den_eq_num q
   rw [this]; exact Subalgebra.intCast_mem _ _
 
-theorem normalize_with_positions (p : ℕ) (hp : p.Prime) (t : Fin n → ℤ)
+theorem exists_prime_to_p_poly_lie_aut (p : ℕ) (hp : p.Prime) (t : Fin n → ℤ)
     (hSquarefree5 : Squarefree (minpoly ℚ (ad L ℚ (fun i => (t i : ℚ))))) :
     ∃ g g' : ℚ[X], aeval (ad L ℚ (fun i => (t i : ℚ))) g * aeval (ad L ℚ (fun i => (t i : ℚ))) g' = 1 ∧
       g.eval 0 = 1 ∧ g'.eval 0 = 1 ∧ (∀ k, ¬ p ∣ (g.coeff k).den) ∧ (∀ k, ¬ p ∣ (g'.coeff k).den) ∧
@@ -1268,7 +1268,7 @@ theorem exists_primeToP_semisimple_automorphism : CoprimeTorsionKernelCriterion 
     have e : countable_algebraicClosure_rat (matrixCentralizer t) = fun i => (t i : ℝ) := by funext i; simp [countable_algebraicClosure_rat, matrixCentralizer]
     rwa [e] at h
   have hSquarefree5 := SemisimpleCongruenceAutomorphism.squarefree_minpoly_of_ad_kills_point D.L y hyMem t ht
-  obtain ⟨g, g', hMulOne, hg0, hgInv, hgPrimeSpec, hgBound, hEquivariant12, hgSpec7, hfix⟩ := SemisimpleCongruenceAutomorphism.normalize_with_positions D.L p hp t hSquarefree5
+  obtain ⟨g, g', hMulOne, hg0, hgInv, hgPrimeSpec, hgBound, hEquivariant12, hgSpec7, hfix⟩ := SemisimpleCongruenceAutomorphism.exists_prime_to_p_poly_lie_aut D.L p hp t hSquarefree5
   have hRevMul : aeval A g' * aeval A g = 1 := mul_eq_one_comm.mp hMulOne
   have hDenCoprime : ∀ q : ℚ[X], (∀ k, ¬ p ∣ (q.coeff k).den) → ∀ i j, ¬ p ∣ ((aeval A q) i j).den := by
     intro q hq i j

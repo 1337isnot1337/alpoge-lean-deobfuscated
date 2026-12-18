@@ -112,7 +112,7 @@ private theorem exists_labelSymmetry_of_lattice_maps (U : ℕ → RatCharSpace (
     rw [map_smul, ← smul_sub, ← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ (Nat.cast_ne_zero.2 n₀), add_sub_cancel]
 
 theorem exists_galois_conjugate_section (hPos22 : CellAssignment Ω) (σ : RingAut ℂ) : ∃ Ω' u, CellAssignment Ω' ∧ PreservesWeilPairing σ u ∧ ∀ t, 2 • t ∈ intLattice _ →
-    ∃ F', IsLatticeSection Ω' (intLattice _) (2 ^ 2) F' ∧ ConjugatesThetaValues σ u (translate_theta_eq_root_mul Ω 2 t) F' := by
+    ∃ F', IsLatticeSection Ω' (intLattice _) (2 ^ 2) F' ∧ ConjugatesThetaValues σ u (scaledTranslatedTheta Ω 2 t) F' := by
   obtain ⟨Ω', F, s, sec, k⟩ := diagonalEqualizer.exists_conjugate_theta_data hPos22 σ
   choose U keep hU using fun N : ℕ => k N.factorial N.factorial_ne_zero
   obtain ⟨u, hu⟩ := exists_labelSymmetry_of_lattice_maps U keep
@@ -156,7 +156,7 @@ theorem exists_galois_conjugate_section (hPos22 : CellAssignment Ω) (σ : RingA
   have move := translate_witt_comp_rat (U N t) ((2 * 2) • l) F
   rw [ex_eq_of_add_two_mul_int (y := 0) x (by rw [hx, zero_add]), Rat.cast_zero, ex_zero2, one_smul, mul_smul,
     translate_lattice_eq_self sec (nsmul_mem hl 2), ← mul_smul] at move
-  rw [shift, ← move, translate_theta_eq_root_mul, two_smul_withTensor, two_smul_withTensor, translateWitt, translateWitt, complex_sym_eq_rat_symp, complex_sym_eq_rat_symp, Complex.ofReal_one, one_mul, one_mul,
+  rw [shift, ← move, scaledTranslatedTheta, two_smul_withTensor, two_smul_withTensor, translateWitt, translateWitt, complex_sym_eq_rat_symp, complex_sym_eq_rat_symp, Complex.ofReal_one, one_mul, one_mul,
     ← Jacobian2.withTensor_add, ← Jacobian2.withTensor_add, map_mul, (hU N t d).2 _ d', (hU N _ d'').1, map_add, map_nsmul]
 
 end PeriodLatticeRealization

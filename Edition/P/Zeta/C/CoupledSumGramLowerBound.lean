@@ -19,7 +19,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone CompleteCATZero
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem auxiliary_structure_of_components : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
+theorem coupled_sum_pairing_lower_bound : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
     ∀ (m r : ℕ) (a s : GaloisWeightFamily L), 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n → GaloisWeightFamily.On2 E.g m a → GaloisWeightFamily.On2 E.g m s →
       (r : ℝ) ≤ E.Z ^ 3 → (∀ τ j μ, a τ j μ ≤ s τ j μ) → E.liftStable m r (E.Z ^ k')⁻¹ s → E.AdmissibleModulus m r E.top →
       ∀ (D D' A : SampleDomain → ResidueVector E.w.D E.top) (W : SampleDomain → ResidueVector E.w.D (E.complementModulus E.υ)),

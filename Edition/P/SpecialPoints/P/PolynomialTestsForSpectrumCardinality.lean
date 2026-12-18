@@ -7,7 +7,7 @@ import P.PureShimura.S.SpectrumCardinalityBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hTLarge2
+namespace PureShimuraBounds2.LocalizedEtaleBounds
 open PureShimura2 PureShimura2.GeometricPointStabilizers Matrix
 
 theorem eval_lt_add_two_pow_eval_two (p : Polynomial ℕ) (x : ℕ) : p.eval x < (x + 2) ^ p.eval 2 := by
@@ -113,4 +113,4 @@ theorem exists_poly_preserving_spectrum_lower {n : ℕ} (ε g : Matrix (Fin n) (
   rw [sq, ← mul_assoc]
   exact Nat.mul_le_mul_right n (Nat.mul_le_mul_left 2 (o.ge.trans (spectrum_card_le_dimension _)))
 
-end PureShimuraBounds2.hTLarge2
+end PureShimuraBounds2.LocalizedEtaleBounds

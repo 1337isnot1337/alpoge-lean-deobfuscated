@@ -57,11 +57,11 @@ private theorem integrable_signedStep_mul (x y : Filtration2 L) :
   simpa only [abs_mul] using (integrable_fst_mul_snd x y).abs
 
 private theorem gram_boolIndicator_eq_integral (x y : Filtration2 L) (a : ℝ) :
-    pairing2 (indicator2 (x.step a)) y - (if a ≤ 0 then y.mean2 else 0) = ∫ p, signedStep2 p.1 a * p.2 ∂jointMeasure x y := by
+    pairing2 (indicator2 (x.step a)) y - (if a ≤ 0 then y.firstMoment else 0) = ∫ p, signedStep2 p.1 a * p.2 ∂jointMeasure x y := by
   have int : Integrable (fun p : ℝ × ℝ => if a ≤ p.1 then p.2 else 0) (jointMeasure x y) :=
     ((integrable_snd x y).indicator (measurableSet_le (f := fun _ => a) measurable_const measurable_fst)).congr
       (.of_forall fun p => by simp [indicator])
-  rw [inner_indicator_step_eq_integral, degree_eq_integral_snd x y]
+  rw [inner_indicator_step_eq_integral, firstMoment_eq_integral_snd x y]
   split_ifs with h
   · rw [← integral_sub int (integrable_snd x y)]
     exact integral_congr_ae (.of_forall fun p => by simp [signedStep2, h, sub_mul])
@@ -69,29 +69,29 @@ private theorem gram_boolIndicator_eq_integral (x y : Filtration2 L) (a : ℝ) :
     exact integral_congr_ae (.of_forall fun p => by simp [signedStep2, h])
 
 theorem integrable_centered_inner_step (x y : Filtration2 L) :
-    Integrable fun a => pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.mean2 else 0 := by
+    Integrable fun a => pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.firstMoment else 0 := by
   simp only [gram_boolIndicator_eq_integral]
   exact (integrable_signedStep_mul x y).integral_prod_right
 
-theorem inner_eq_integral_centered_step (x y : Filtration2 L) : pairing2 x y = ∫ a, (pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.mean2 else 0) := by
+theorem inner_eq_integral_centered_step (x y : Filtration2 L) : pairing2 x y = ∫ a, (pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.firstMoment else 0) := by
   simp only [gram_boolIndicator_eq_integral]
   rw [← integral_integral_swap (integrable_signedStep_mul x y), inner_eq_integral_mul]
   simp only [integral_mul_const, integral_signedStep2]
 
 theorem integrable_centered_val_inf_step (S : L) (x : Filtration2 L) :
     Integrable fun a => val (S ⊓ x.step a) - if a ≤ 0 then val S else 0 := by
-  simpa only [inner_indicator_indicator, degree_indicator, inf_comm S] using integrable_centered_inner_step x (indicator2 S)
+  simpa only [inner_indicator_indicator, firstMoment_indicator, inf_comm S] using integrable_centered_inner_step x (indicator2 S)
 
 theorem inner_indicator_eq_integral (S : L) (x : Filtration2 L) :
     pairing2 (indicator2 S) x = ∫ a, (val (S ⊓ x.step a) - if a ≤ 0 then val S else 0) := by
-  simpa only [inner_indicator_indicator, degree_indicator, inf_comm S, inner_comm x] using inner_eq_integral_centered_step x (indicator2 S)
+  simpa only [inner_indicator_indicator, firstMoment_indicator, inf_comm S, inner_comm x] using inner_eq_integral_centered_step x (indicator2 S)
 
 theorem dist_indicator_sq (S T : L) : dist (indicator2 S) (indicator2 T) ^ 2 = ValuedLattice.dist2 S T := by
   rw [dist_sq_eq_norm_sq_sub_inner, norm_indicator_sq, norm_indicator_sq, inner_indicator_indicator, ValuedLattice.dist_eq_val_sub_two_inf]
 
 theorem tendsto_val_step_left (x : Filtration2 L) (a : ℝ) :
     Tendsto (fun b => val (x.step b)) (𝓝[<] a) (𝓝 (val (x.step a))) := by
-  have lim := tendsto_measure_biInter_gt (μ := x.extendedGroupLaw) (a := -a) (s := fun r => Ici (-r))
+  have lim := tendsto_measure_biInter_gt (μ := x.marginalMeasure) (a := -a) (s := fun r => Ici (-r))
     (fun _ _ => measurableSet_Ici.nullMeasurableSet) (fun i j _ h => Ici_subset_Ici.2 (neg_le_neg h))
     ⟨-a + 1, by simp, measure_ne_top _ _⟩
   have e : ⋂ r > -a, Ici (-r) = Ici a := by
@@ -142,7 +142,7 @@ theorem integratedDegree_eq_integral_of_int {deg : L → ℝ} {x : Filtration2 L
   · exact setIntegral_congr_fun measurableSet_Ioi fun a ha => by simp [(mem_Ioi.1 ha).not_ge]
   · exact setIntegral_congr_fun measurableSet_Iic fun a ha => by simp [mem_Iic.1 ha]
 
-theorem inner_indicator_top (x : Filtration2 L) : pairing2 (indicator2 ⊤) x = x.mean2 := by rw [indicator_top, inner_const_left, one_mul]
+theorem inner_indicator_top (x : Filtration2 L) : pairing2 (indicator2 ⊤) x = x.firstMoment := by rw [indicator_top, inner_const_left, one_mul]
 
 theorem inner_eq_indicator_extension (z x : Filtration2 L) : pairing2 z x = integratedDegree (fun S => pairing2 (indicator2 S) x) z := by
   rw [integratedDegree_eq_integral_of_int] <;> simp only [inner_indicator_top]

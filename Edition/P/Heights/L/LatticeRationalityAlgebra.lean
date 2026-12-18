@@ -1,7 +1,7 @@
 /- Reading edition
 Shows that an integer lattice transported by a continuous linear equivalence is discrete
-and spanning, and that a torsion point modulo it has rational coordinates. Also proves
-elementary complex cancellation identities.
+and spanning. A point whose nonzero multiple has integer coordinates has rational
+coordinates. Also proves elementary complex cancellation identities.
 -/
 
 import Mathlib

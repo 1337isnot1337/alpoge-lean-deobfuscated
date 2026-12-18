@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs polynomial products whose selected coefficient detects equal indices and uses
-interpolation with quadratic exponent shifts to isolate a prescribed coefficient.
+Uses Lagrange interpolation and an evaluation kernel to detect equal indices, and with
+tau, h <= M and tau + deg Q < N filters tau = h and Q.coeff D for i <= 2MD + M^2.
 -/
 
 module
@@ -13,25 +13,25 @@ open Finset Polynomial
 
 namespace AuxiliaryTheory.TensorDegeneration
 
-noncomputable def dualValuation (D : ℕ) (a : ℚ) : ℚ[X] := ∑ i ∈ range (D + 1), C (a ^ i) * X ^ (D - i)
+noncomputable def evalKernelPoly (D : ℕ) (a : ℚ) : ℚ[X] := ∑ i ∈ range (D + 1), C (a ^ i) * X ^ (D - i)
 
-theorem natDegree_eval_kernel_le (D : ℕ) (a : ℚ) : (dualValuation D a).natDegree ≤ D :=
+theorem natDegree_eval_kernel_le (D : ℕ) (a : ℚ) : (evalKernelPoly D a).natDegree ≤ D :=
   natDegree_sum_le_of_forall_le _ _ fun _ _ => (natDegree_C_mul_X_pow_le _ _).trans (Nat.sub_le _ _)
 
-theorem coeff_mul_eval_kernel {D : ℕ} (a : ℚ) {R : ℚ[X]} (hR : R.natDegree ≤ D) : (R * dualValuation D a).coeff D = R.eval a := by
-  rw [dualValuation, mul_sum, finsetSum_coeff, eval_eq_sum_range' (Nat.lt_succ_of_le hR)]
+theorem coeff_mul_eval_kernel {D : ℕ} (a : ℚ) {R : ℚ[X]} (hR : R.natDegree ≤ D) : (R * evalKernelPoly D a).coeff D = R.eval a := by
+  rw [evalKernelPoly, mul_sum, finsetSum_coeff, eval_eq_sum_range' (Nat.lt_succ_of_le hR)]
   refine sum_congr rfl fun i hi => ?_
   have hi' : i ≤ D := Nat.lt_succ_iff.1 (mem_range.1 hi)
   rw [← mul_assoc, coeff_mul_X_pow', ite_eq_left (Nat.sub_le _ _), coeff_mul_C, Nat.sub_sub_self hi']
 
 variable {V : Type} [DecidableEq V] {M : ℕ}
 
-noncomputable def exists_rounded_average (D : ℕ) (s₀ s : V) (j : Fin M) : ℚ[X] := if s =
-    s₀ then dualValuation D (branchSpace j) else lagrangeBasis j
+noncomputable def selectorPoly (D : ℕ) (s₀ s : V) (j : Fin M) : ℚ[X] := if s =
+    s₀ then evalKernelPoly D (rationalNode j) else lagrangeBasis j
 
 theorem prod_selector_eq_basis_mul_kernel {S : Finset V} {s₀ : V} (h : s₀ ∈ S) (D : ℕ) (j : V → Fin M) :
-    ∏ s ∈ S, exists_rounded_average D s₀ s (j s) = (∏ s ∈ S.erase s₀, lagrangeBasis (j s)) * dualValuation D (branchSpace (j s₀)) := by
-  rw [← prod_erase_mul _ _ h, exists_rounded_average, ite_eq_left rfl]
+    ∏ s ∈ S, selectorPoly D s₀ s (j s) = (∏ s ∈ S.erase s₀, lagrangeBasis (j s)) * evalKernelPoly D (rationalNode (j s₀)) := by
+  rw [← prod_erase_mul _ _ h, selectorPoly, ite_eq_left rfl]
   congr 1
   exact prod_congr rfl fun s hs => ite_eq_right (ne_of_mem_erase hs)
 
@@ -40,12 +40,12 @@ theorem natDegree_prod_lagrange_basis_le (S : Finset V) (j : V → Fin M) : (∏
   (natDegree_prod_le _ _).trans ((sum_le_sum fun _ _ => natDegree_lagrange_basis_le _).trans (by simp))
 
 theorem natDegree_prod_selector_le {S : Finset V} {s₀ : V} (h : s₀ ∈ S) (j : V → Fin M) :
-    (∏ s ∈ S, exists_rounded_average ((S.erase s₀).card * M) s₀ s (j s)).natDegree ≤ 2 * ((S.erase s₀).card * M) := by
+    (∏ s ∈ S, selectorPoly ((S.erase s₀).card * M) s₀ s (j s)).natDegree ≤ 2 * ((S.erase s₀).card * M) := by
   rw [prod_selector_eq_basis_mul_kernel h, two_mul]
   exact natDegree_mul_le.trans (add_le_add (natDegree_prod_lagrange_basis_le _ _) (natDegree_eval_kernel_le _ _))
 
 theorem coeff_prod_selector_eq_indicator {S : Finset V} {s₀ : V} (h : s₀ ∈ S) (j : V → Fin M) :
-    (∏ s ∈ S, exists_rounded_average ((S.erase s₀).card * M) s₀ s (j s)).coeff ((S.erase s₀).card * M) =
+    (∏ s ∈ S, selectorPoly ((S.erase s₀).card * M) s₀ s (j s)).coeff ((S.erase s₀).card * M) =
       if ∀ u ∈ S, ∀ v ∈ S, j u = j v then 1 else 0 := by
   rw [prod_selector_eq_basis_mul_kernel h, coeff_mul_eval_kernel _ (natDegree_prod_lagrange_basis_le _ _), eval_prod]
   simp only [eval_lagrange_basis_node, prod_ite_zero, prod_const_one]
@@ -56,7 +56,7 @@ theorem coeff_prod_selector_eq_indicator {S : Finset V} {s₀ : V} (h : s₀ ∈
     · exact H s (mem_erase.2 ⟨e, hs⟩)
   exact fun u hu v hV => (H' u hu).trans (H' v hV).symm
 
-theorem conductorExponent_eq {M D τ h w : ℕ} (hτ : τ ≤ M) (hh : h ≤ M) (hw : h + D = τ + w) :
+theorem quadratic_exponent_eq {M D τ h w : ℕ} (hτ : τ ≤ M) (hh : h ≤ M) (hw : h + D = τ + w) :
     (((M - h) ^ 2 + τ * (M + 2 * D + (M - τ)) + 2 * (M - τ) * w : ℕ) : ℤ) =
       (2 * M * D + M ^ 2 : ℕ) + ((h : ℤ) - τ) ^ 2 := by
   have hw' : (w : ℤ) = h + D - τ := by omega
@@ -65,7 +65,7 @@ theorem conductorExponent_eq {M D τ h w : ℕ} (hτ : τ ≤ M) (hh : h ≤ M) 
   ring
 
 theorem sum_lagrange_coeff_mul_comp {N τ : ℕ} (k a b m : ℕ) (Q : ℚ[X]) (hQ : τ + Q.natDegree < N) :
-    ∑ ρ : Fin N, C ((lagrangeBasis ρ).coeff k) * X ^ a * (C (branchSpace ρ ^ τ) * X ^ b * Q.comp (C (branchSpace ρ) * X ^ m)) =
+    ∑ ρ : Fin N, C ((lagrangeBasis ρ).coeff k) * X ^ a * (C (rationalNode ρ ^ τ) * X ^ b * Q.comp (C (rationalNode ρ) * X ^ m)) =
       ∑ w ∈ range (Q.natDegree + 1), if k = τ + w then C (Q.coeff w) * X ^ (a + b + m * w) else 0 := by
   simp only [comp_eq_sum_left, sum_over_range Q (f := fun e a => C a * _ ^ e) (by simp), mul_sum]
   rw [sum_comm]
@@ -81,12 +81,12 @@ theorem sum_lagrange_coeff_mul_comp {N τ : ℕ} (k a b m : ℕ) (Q : ℚ[X]) (h
 theorem coeff_quadratic_filter {N M D τ h : ℕ} (hτ : τ ≤ M) (hh : h ≤ M) (Q : ℚ[X]) (hQ : τ + Q.natDegree < N) {i : ℕ}
     (hi : i ≤ 2 * M * D + M ^ 2) :
     (∑ ρ : Fin N, C ((lagrangeBasis ρ).coeff (h + D)) * X ^ (M - h) ^ 2 *
-        (C (branchSpace ρ ^ τ) * X ^ (τ * (M + 2 * D + (M - τ))) * Q.comp (C (branchSpace ρ) * X ^ (2 * (M - τ))))).coeff i =
+        (C (rationalNode ρ ^ τ) * X ^ (τ * (M + 2 * D + (M - τ))) * Q.comp (C (rationalNode ρ) * X ^ (2 * (M - τ))))).coeff i =
       if i = 2 * M * D + M ^ 2 then if τ = h then Q.coeff D else 0 else 0 := by
   rw [sum_lagrange_coeff_mul_comp _ _ _ _ Q hQ, finsetSum_coeff]
   by_cases e : τ = h
   · subst e
-    have hE := conductorExponent_eq hτ hτ (rfl : τ + D = τ + D)
+    have hE := quadratic_exponent_eq hτ hτ (rfl : τ + D = τ + D)
     rw [sub_self, zero_pow two_ne_zero, add_zero, Nat.cast_inj] at hE
     rw [sum_eq_single D, ite_eq_left rfl, ite_eq_left rfl, hE, coeff_C_mul_X_pow]
     · intro w _ hw
@@ -97,7 +97,7 @@ theorem coeff_quadratic_filter {N M D τ h : ℕ} (hτ : τ ≤ M) (hh : h ≤ M
   · rw [ite_eq_right e, ite_self]
     refine sum_eq_zero fun w _ => ?_
     split_ifs with hw
-    · have hE := conductorExponent_eq hτ hh hw
+    · have hE := quadratic_exponent_eq hτ hh hw
       have hpos : 0 < ((h : ℤ) - τ) ^ 2 := sq_pos_of_ne_zero (by omega)
       rw [coeff_C_mul_X_pow, ite_eq_right (by omega)]
     · exact coeff_zero _

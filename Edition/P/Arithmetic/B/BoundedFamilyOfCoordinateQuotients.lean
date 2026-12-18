@@ -92,7 +92,7 @@ theorem exists_enumeration_of_small {G G' : ℕ → ℕ} (hL : Lift G G') (addit
         hfin.mem_toFinset.mp (s.equivFin.symm i).2
       have hgen : ((s.equivFin.symm i).1) ∈ gen P.x := by
         show _ ∈ IntermediateField.adjoin ℚ (Set.range P.x)
-        rw [P.auxProof]; exact IntermediateField.mem_top
+        rw [P.coordinatesGenerateField]; exact IntermediateField.mem_top
       exact quotOfSize_mono7 h4 (additionLawsExistIff.2.2.2.2.1 E _ (Fin (P.M + 1)) P.x _ hGoodAtG3 hmem hgen)
   · intro a ha
     have hmem : a ∈ s := hfin.mem_toFinset.mpr ha

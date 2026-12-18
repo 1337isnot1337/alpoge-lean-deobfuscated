@@ -1,7 +1,10 @@
 /- Reading edition
 Defines quantitative subspace inequalities, their zero-sum specializations, truncated
 counting bounds and radical inequalities, together with uniform and computable choices of
-constants.
+constants. These are definitions. Nothing is proved here. Warning: `hhNonneg2` is the
+quantity 1 + listHeight2 L + log |discr K|. The name states no nonnegativity fact.
+`CubicBoundsWithThresholds` states a uniform truncated counting bound. No cubic
+condition appears.
 -/
 
 module
@@ -18,17 +21,17 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 def hhNonneg2 {R : ℕ} (L : Fin R → Fin n → K) : ℝ := 1 + listHeight2 L + Real.log |(discr K : ℝ)|
 
 def frameProximitySum {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) (x : Fin n → K) : ℝ :=
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex : FinitePlace K → Fin n → Fin R) (x : Fin n → K) : ℝ :=
   ((∑ w : InfinitePlace K, ∑ i : Fin n, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x))) +
-    ∑ v ∈ T, ∑ i : Fin n, Real.log (finiteNorm2 v x / v (L (finiteIndex3 v i) ⬝ᵥ x))) / (Module.finrank ℚ K : ℝ)
+    ∑ v ∈ T, ∑ i : Fin n, Real.log (finiteNorm2 v x / v (L (finiteIndex v i) ⬝ᵥ x))) / (Module.finrank ℚ K : ℝ)
 
 def SubspaceBound (n R d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (x : Fin n → K), x ≠ 0 →
       (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
-      ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R),
-        PlacewiseLinearIndependent L T archIndex finiteIndex3 →
-        frameProximitySum L T archIndex finiteIndex3 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
+      ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex : FinitePlace K → Fin n → Fin R),
+        PlacewiseLinearIndependent L T archIndex finiteIndex →
+        frameProximitySum L T archIndex finiteIndex x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
           (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 
 def SubspaceBoundExists : Prop := ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SubspaceBound n R d t A
@@ -40,9 +43,9 @@ def SplitSubspaceBound (n R d t A B : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (x : Fin n → K), x ≠ 0 →
       (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ B * (1 + listHeight2 L) → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
-      ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R),
-        PlacewiseLinearIndependent L T archIndex finiteIndex3 →
-        frameProximitySum L T archIndex finiteIndex3 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
+      ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex : FinitePlace K → Fin n → Fin R),
+        PlacewiseLinearIndependent L T archIndex finiteIndex →
+        frameProximitySum L T archIndex finiteIndex x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
           (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 
 def SplitSubspaceBoundExists : Prop := ∃ B : ℕ → ℕ, ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SplitSubspaceBound n R d t A (B n)
@@ -67,8 +70,8 @@ def ZeroSumProximityBound (n d t A : ℕ) : Prop :=
     ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 → NoVanishingSubsum x →
       (A : ℝ) * hhNonneg2 (sumAndCoordinateForms (K := K) n) < absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) →
       ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin (n + 1))
-        (finiteIndex3 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T archIndex finiteIndex3 →
-        frameProximitySum (sumAndCoordinateForms n) T archIndex finiteIndex3 (fun j : Fin n => x j.succ) ≤
+        (finiteIndex : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T archIndex finiteIndex →
+        frameProximitySum (sumAndCoordinateForms n) T archIndex finiteIndex (fun j : Fin n => x j.succ) ≤
           ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) +
             (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 variable {M : ℕ}
@@ -62,7 +62,7 @@ theorem integral_of_scaled_lam {N q : ℕ} (hyIntegral4 : IsIntegerMatrix ((q : 
 
 theorem exists_integral_symplectic_bound (h1 : coefficientNorm2) {N Y : ℕ} {X : ℝ} (hPos13 : (N : ℝ) ≠ 0) {u : MatrixFamily g ℝ} (z : IsIntegerMatrix ((N : ℝ) • u)) (x1 : IsStrictlyPositiveForm 1 u)
     (scaled_C_zero_add_beta_le_C_zero_aux : ∀ i j, |u i j| ≤ X) (mulVec_eq_zero_of_det_ne_zero : (Fintype.card (SymplecticIndex g) * (Fintype.card (SymplecticIndex g) * (N * X * (N * X))) : ℝ) ≤ Y) {τ : CoordinateFamily g}
-    (h : CommutesWithRealPart u τ) : ∃ t : MatrixFamily g ℤ, IsInfinitesimallySymplectic t ∧ hErrorNonneg2.RationalSlTwoFrame ⊤ t τ ∧ |(t * t).trace| ≤ Y := by
+    (h : CommutesWithRealPart u τ) : ∃ t : MatrixFamily g ℤ, IsInfinitesimallySymplectic t ∧ ThetaAndLieBounds.RationalSlTwoFrame ⊤ t τ ∧ |(t * t).trace| ≤ Y := by
   obtain ⟨t, ht⟩ := z
   change intMatrixToReal2 t = _ at ht
   refine ⟨t, inf_symplectic_cast_real_iff.1 ?_, ⟨trivial, fun B _ e => commute_of_commute h1 x1 h (smul_right_injective _ hPos13 ?_)⟩, ?_⟩
@@ -95,7 +95,7 @@ theorem eval_zero_of_real_vanishing (b1 : hBOne) (P : MvPolynomial (PreservesUpp
   simp only [re_add_im] at this
   exact this
 
-theorem exists_dense_rational_points (f : hErrorNonneg2.Frame) (b1 : hBOne) (hLevelProps : MixedCoordinateStatement) {𝔩 : Lie (g + r)} {𝔥 : Lie g} {B : Submodule ℚ (IsPowerProductForm g r ℚ)} {L : MixedShimura2.Sub r}
+theorem exists_dense_rational_points (f : ThetaAndLieBounds.Frame) (b1 : hBOne) (hLevelProps : MixedCoordinateStatement) {𝔩 : Lie (g + r)} {𝔥 : Lie g} {B : Submodule ℚ (IsPowerProductForm g r ℚ)} {L : MixedShimura2.Sub r}
     {N q Y R : ℕ} {X : ℝ} (hPos13 : (N : ℝ) ≠ 0) (hyIntegral4 : IsIntegerMatrix ((q : ℝ) • y)) (c1 : IsIntegerMatrix ((q : ℝ) • c))
     (d1 : ∀ T, MixedShimura2.IsAdmissibleExtension 𝔩 T → ∃ τ v s, s.IsSymm ∧ (Siegel2.IsAdmissibleExtension 𝔥 τ ∧ v ∈ baseChangeSubmodule ℝ B ∧ s ∈ baseChangeSubmodule ℂ L) ∧
       T = point2 τ (v + y) (s + local_rules (c + (2 : ℝ)⁻¹ • scaledBoxBudget y v)))
@@ -162,7 +162,7 @@ theorem lam_fst {a b c : ℕ} (A : Fin a → MatrixFamily g ℤ) (B : Fin b → 
 theorem nondeg_mono_eps {t : MatrixFamily g ℝ} {ε δ : ℝ} (h : IsStrictlyPositiveForm ε t) (h0 : 0 < δ) (e : δ ≤ ε) : IsStrictlyPositiveForm δ t := by
   simpa using IsStrictlyPositiveForm.add (δ := ε - δ) (a := 0) (u := 0) (by simpa using h) h0 (by simp [IsInfinitesimallySymplectic]) (by simp) (by simpa using e)
 
-variable (f : hErrorNonneg2.Frame) (b1 : hBOne) (hTowerInput : GrowthBounds.AnalyticCurveSelection) (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (cn : CountingToAnalyticCurve)
+variable (f : ThetaAndLieBounds.Frame) (b1 : hBOne) (hTowerInput : GrowthBounds.AnalyticCurveSelection) (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (cn : CountingToAnalyticCurve)
 include f b1 hTowerInput G l cn
 
 theorem mem_zeroSet_of_grid {R : ℕ} (lv : logT 6 g M) (hGrowth35 : layeredSizeAtMost g r M R) (A : GrowthBounds.Good g M R) {𝒯}
@@ -204,8 +204,8 @@ set_option maxHeartbeats 1600000 in
 theorem vanishing_on_admissible_of_sample_vanishing {R : ℕ} (lv : logT 6 g M) (hGrowth35 : layeredSizeAtMost g r M R) (A : GrowthBounds.Good g M R) {𝒯} (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯)
     {𝔩 liePrime : Lie (g + r)} {q : ℕ} {v₀ : IsPowerProductForm g r ℤ} {s₀ : ReducedFourVertexData r ℤ} (q0 : 0 < q) (cartanForm_map_one : q ≤ R) (hs : s₀.IsSymm)
     (hv₀ : ∀ i j, |v₀ i j| ≤ R) (hs₀ : ∀ i j, |s₀ i j| ≤ R)
-    (powAct : HasBoundedDuplicationModel (group_compatibility_of_lifts 1 ((q : ℚ)⁻¹ • v₀.map Int.cast) ((q : ℚ)⁻¹ • s₀.map Int.cast)) liePrime 𝔩) (w : lowerRightBlock2 g r ∈ liePrime)
-    (n0 : SpannedByBounded (projection_zero_of_neg_eigenvector liePrime).toSubmodule R) (n1 : SpannedByBounded (weight_polynomial_matrix_bound liePrime) R) (neg_one_zpow_mul_self3 : SpannedByBounded (two_pow_mono liePrime) R) {T₁} (h : MixedShimura2.IsAdmissibleExtension 𝔩 T₁)
+    (powAct : HasBoundedDuplicationModel (jacobiBlockMatrix 1 ((q : ℚ)⁻¹ • v₀.map Int.cast) ((q : ℚ)⁻¹ • s₀.map Int.cast)) liePrime 𝔩) (w : lowerRightBlock2 g r ∈ liePrime)
+    (n0 : SpannedByBounded (baseBlockLieSubalgebra liePrime).toSubmodule R) (n1 : SpannedByBounded (weight_polynomial_matrix_bound liePrime) R) (neg_one_zpow_mul_self3 : SpannedByBounded (two_pow_mono liePrime) R) {T₁} (h : MixedShimura2.IsAdmissibleExtension 𝔩 T₁)
     (hx : ∀ i j, |hcLe2 (tau2 T₁) i j| ≤ R) : ∃ n q', n ≤ GrowthBounds.E 17 R ∧ 0 < q' ∧ q' ≤ GrowthBounds.E 17 R ∧ ∃ p : Fin n → CoordinateFamily (g + r),
       (∀ j, MixedShimura2.IsAdmissibleExtension 𝔩 (p j) ∧ IsBoundedRationalPoint q' (GrowthBounds.E 17 R) (p j)) ∧ ∀ e ≤ R, ∀ P : MvPolynomial (PreservesUpper g r M) ℂ, P.IsHomogeneous e →
         (∀ j, eval (MixedShimura2.co M (p j)) P = 0) → ∀ T, MixedShimura2.IsAdmissibleExtension 𝔩 T → eval (MixedShimura2.co M T) P = 0 := by
@@ -227,12 +227,12 @@ theorem vanishing_on_admissible_of_sample_vanishing {R : ℕ} (lv : logT 6 g M) 
   obtain ⟨k₀, hk0, a, a1, a2⟩ := exists_bounded_integer_spanning_family n0
   obtain ⟨k₁, hk1, β, e1, e2⟩ := exists_bounded_integer_spanning_family n1
   obtain ⟨k₂, hk2, μ, m1, rho_inv_mul_rho⟩ := exists_bounded_integer_spanning_family neg_one_zpow_mul_self3
-  replace a2 : ∀ Y, Y ∈ project2 (projection_zero_of_neg_eigenvector liePrime) ↔ _ := a2 ℝ
+  replace a2 : ∀ Y, Y ∈ project2 (baseBlockLieSubalgebra liePrime) ↔ _ := a2 ℝ
   have project2 : ∀ x : Fin k₂ → ℝ, local_rules (∑ i, x i • (μ i).map Int.cast) = ∑ i, (x i : ℂ) • (μ i).map Int.cast := fun x => by
     ext; simp [local_rules, Matrix.sum_apply]
   have hSymm11 : ∀ S ∈ baseChangeSubmodule ℂ (two_pow_mono liePrime), S.IsSymm := fun S hS => Submodule.span_induction (by
     rintro _ ⟨S, hS, rfl⟩; exact (routeData S hS).map _) isSymm_zero (fun _ _ _ _ => IsSymm.add) (fun c _ _ h => h.smul c) hS
-  have rel : ∀ x τ, Siegel2.IsAdmissibleExtension (projection_zero_of_neg_eigenvector liePrime) τ → CommutesWithRealPart (lam a β μ y x).1 τ → ∃ T, T = point2 τ ((lam a β μ y x).2.1 + y)
+  have rel : ∀ x τ, Siegel2.IsAdmissibleExtension (baseBlockLieSubalgebra liePrime) τ → CommutesWithRealPart (lam a β μ y x).1 τ → ∃ T, T = point2 τ ((lam a β μ y x).2.1 + y)
       (local_rules (c + (lam a β μ y x).2.2)) ∧ MixedShimura2.IsAdmissibleExtension 𝔩 T ∧ IsTranslationBound ((0, y, c) + lam a β μ y x) T := fun x τ h1 h2 => by
     have m := (rho_inv_mul_rho ℂ _).2 ⟨_, (project2 fun i => x (.inr (.inr i))).symm⟩
     have := d2 τ _ _ (hSymm11 _ m) ⟨h1, (e2 ℝ _).2 ⟨fun i => x (.inr (.inl i)), rfl⟩, m⟩
@@ -241,16 +241,16 @@ theorem vanishing_on_admissible_of_sample_vanishing {R : ℕ} (lv : logT 6 g M) 
       (IsSymm.map (sc.add (IsSymm.add (Matrix.map_injective ofReal_injective (hSymm11 _ m)) (IsSymm.smul
         ((l.hML2 g r).1 ℝ 0 0 0 0 0 y _ 0 0).2.2.2.1 _))) _)
     exact ⟨_, rfl, this, this.1, by rwa [hTagCapacity, Prod.fst_add, zero_add], hFirstCardLe.trans (add_comm _ _), hCostLe⟩
-  obtain ⟨τ₁, t1, hx⟩ : ∃ τ, Siegel2.IsAdmissibleExtension (projection_zero_of_neg_eigenvector liePrime) τ ∧ ∀ i j, |hcLe2 τ i j| ≤ R := by
+  obtain ⟨τ₁, t1, hx⟩ : ∃ τ, Siegel2.IsAdmissibleExtension (baseBlockLieSubalgebra liePrime) τ ∧ ∀ i j, |hcLe2 τ i j| ≤ R := by
     obtain ⟨τ, v, s, -, h', e⟩ := d1 _ h
     have e' : ∀ (v : IsPowerProductForm g r ℝ) s, tau2 (point2 τ v s) = τ := fun v s => by ext; simp [tau2, point2]
     exact ⟨τ, h'.1, by rwa [e, e'] at hx⟩
   obtain ⟨ξ, hξ⟩ := (a2 _).1 t1.2.2
   simp only [Fintype.card_sum, Fintype.card_fin] at hk0 hk1 hk2
   have hRLe := le_refl R
-  replace hk0 := hk0.trans (GrowthBounds.cross_layer_cons_zero hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
-  replace hk1 := hk1.trans (GrowthBounds.cross_layer_cons_zero hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
-  replace hk2 := hk2.trans (GrowthBounds.cross_layer_cons_zero hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
+  replace hk0 := hk0.trans (GrowthBounds.le_E_one_of_Le hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
+  replace hk1 := hk1.trans (GrowthBounds.le_E_one_of_Le hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
+  replace hk2 := hk2.trans (GrowthBounds.le_E_one_of_Le hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
   have io := GrowthBounds.hMeetEstimate hR hκ
   have hTowerOne := GrowthBounds.le_E 1 R
   obtain ⟨K, K', K0, K1, K2⟩ : ∃ K K' : ℝ, 0 < K' ∧ K' = Fintype.card (SymplecticIndex g) * R + 1 ∧
@@ -298,9 +298,9 @@ theorem vanishing_on_admissible_of_sample_vanishing {R : ℕ} (lv : logT 6 g M) 
   have hTowerTwo := GrowthBounds.le_E 2 R
   have coordinateVector2 := fun e (he : e ≤ R) P (hP : IsHomogeneous P e) h y ε => mem_zeroSet_of_grid f b1 hTowerInput G l cn lv
     ⟨hGrowth35.1.trans hTowerTwo, hGrowth35.2.trans hTowerTwo⟩ (A.mono hTowerTwo) blockSumEmbedding hP (he.trans hTowerTwo) w₀ _ box hQLower h (y := y) (ε := ε)
-  have s1 : Fintype.card (Fin k₀ ⊕ Fin k₁ ⊕ Fin k₂ → Fin (Q * Q + 1)) ≤ GrowthBounds.E 17 R := GrowthBounds.exists_power_series_correction (k := 16) hR (by
+  have s1 : Fintype.card (Fin k₀ ⊕ Fin k₁ ⊕ Fin k₂ → Fin (Q * Q + 1)) ≤ GrowthBounds.E 17 R := GrowthBounds.le_E_succ_of_Le (k := 16) hR (by
     simp only [Fintype.card_fun, Fintype.card_sum, Fintype.card_fin]; have := GrowthBounds.up (k := 16) hk0; have := GrowthBounds.up (k := 16) hk1; have := GrowthBounds.up (k := 16) hk2; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)
-  have s2 : 2 * (Q * Q) * q ≤ GrowthBounds.E 17 R := GrowthBounds.exists_power_series_correction (k := 16) hR (by have := GrowthBounds.le_E_of_le 16 cartanForm_map_one; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)
+  have s2 : 2 * (Q * Q) * q ≤ GrowthBounds.E 17 R := GrowthBounds.le_E_succ_of_Le (k := 16) hR (by have := GrowthBounds.le_E_of_le 16 cartanForm_map_one; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)
   have mulVec_eq_zero_of_det_ne_zero : (Fintype.card (SymplecticIndex g) * (Fintype.card (SymplecticIndex g) * ((Q * Q : ℕ) * GrowthBounds.E 2 R * ((Q * Q : ℕ) * GrowthBounds.E 2 R))) : ℝ) ≤
     GrowthBounds.E 17 R := GrowthBounds.real_le_E_succ_of_abs_le (k := 16) hR (by have := GrowthBounds.up (k := 16) io; have := GrowthBounds.up (k := 16) (le_refl (GrowthBounds.E 2 R)); repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)
   exact ⟨_, _, s1, Nat.mul_pos (Nat.mul_pos two_pos hQSqPos) q0, s2, exists_dense_rational_points f b1 hLevelProps (Nat.cast_ne_zero.2 hQSqPos.ne') hyIntegral4 c1 d1 d2 a2 (e2 ℝ)

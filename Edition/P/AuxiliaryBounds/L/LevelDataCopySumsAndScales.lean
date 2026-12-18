@@ -28,11 +28,11 @@ def TowerConstants2.trunc {g : ExtendedGridPoint} {L : ℕ} (t : TowerConstants2
 namespace LevelData
 variable (w : Setup2) {sc : InfiniteDepthScaling} (L : LevelData) {G₀ e₀ ε₀ : ℝ} (a : ℕ → ℕ → ℝ → ℝ≥0)
 
-def exists_renaming_shift_digit (J : ∀ r k, w.RationalApproximantFamily sc.ω (L.modulus_eq_step_mul_succ2 k) sc.n (a r) G₀ G₀ e₀ sc.τ ε₀) : w.A.M.F :=
+def exists_renaming_shift_digit (J : ∀ r k, w.RationalApproximantFamily sc.ω (L.stepModulus k) sc.n (a r) G₀ G₀ e₀ sc.τ ε₀) : w.A.M.F :=
   coneSum (Finset.range L.n) fun k => (J (L.n - k) k).Y (L.X k)
 
 def reducedCopySum (J : ∀ r k, w.RationalApproximantFamily sc.ω (L.M k) sc.n (a r) G₀ G₀ e₀ sc.τ ε₀) : w.A.M.F :=
-  coneSum (Finset.range L.n) fun k => (J (L.n - k) k).Y (project2 (L.M k) (L.hundred_le_lam k))
+  coneSum (Finset.range L.n) fun k => (J (L.n - k) k).Y (project2 (L.M k) (L.largeRecursionAtLevel k))
 
 structure AdmissibleScale (L : LevelData) (c : ℕ) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) {Lp : ℕ} (t : TowerConstants2 g Lp) (G₀ e₀ ε₀ : ℝ) :
     Prop where

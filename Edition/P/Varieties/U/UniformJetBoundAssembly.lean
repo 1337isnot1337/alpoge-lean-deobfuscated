@@ -89,7 +89,7 @@ theorem uniform_jet_bound_of_ingredients : ImportedFoundations → UniformLogCha
         have := DiagonalAbsoluteValueEstimates.parameterValue_map2 (A.val : A →+* E) (F₁ none) (el.φ t)
         rw [g₁] at this
         exact (congrArg (· * _) this.symm).trans (mul_inv_cancel₀ hEvalNe))
-      refine discriminant_estimates_le_bound (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (by rw [← norm_mul, ← map_mul, w, map_one, norm_one]) (le _ firstGen)
+      refine le_mul_pow_of_mul_pow_le (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (by rw [← norm_mul, ← map_mul, w, map_one, norm_one]) (le _ firstGen)
         (interleave2 φ t 1 ![v] R (p * ‖v‖ * R) hv (by have := norm_pos_iff.2 v0; positivity) fun g α => ⟨le _ (hGenMem none g ⟨α, (cf g α).symm⟩), fun i => ?_⟩)
       refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (‖v‖ * R) fun j _ => ?_).trans_eq (by simp [mul_assoc]))
       rw [norm_mul, Subsingleton.elim i 0]

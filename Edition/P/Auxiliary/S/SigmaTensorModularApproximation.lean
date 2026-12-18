@@ -1,7 +1,7 @@
 /- Reading edition
-Combines controlled approximations for word-indexed tensor products into approximations
-for powers of a direct sum tensor, with a logarithmic valuation allowance for the number
-of words.
+For nonempty P, lifts word-level ControlledApprox to tensor powers of sigmaTensor a,
+adding halfSupportIntegral p * n * log |ι| to the valuation. With positively homogeneous
+F, t >= 0, and word entry bounds, yields ModularTensorApproximation at t • p.
 -/
 
 module
@@ -31,7 +31,7 @@ theorem word_sigma_tensor_apply (B : (Fin n → ι) → (∀ s, Fin n → X s) �
 omit [∀ s, Fintype (X s)] [Nonempty P] in
 theorem common_word_or_zero (z : ∀ s, Fin n → Σ _ : ι, X s) :
     (∃ (w : Fin n → ι) (x : ∀ s, Fin n → X s), z = fun s k => ⟨w k, x s k⟩) ∨
-      ((∀ B, wordSigmaTensor B z = 0) ∧ ∀ a : ι → (∀ s, X s) → ℚ, scale2 n (sigmaTensor (X := fun _ => X) a) z = 0) := by
+      ((∀ B, wordSigmaTensor B z = 0) ∧ ∀ a : ι → (∀ s, X s) → ℚ, tensorPow n (sigmaTensor (X := fun _ => X) a) z = 0) := by
   refine or_iff_not_imp_left.2 fun hz => ⟨fun B => by_contra fun h => hz ?_, fun a => by_contra fun h => hz ?_⟩
   · obtain ⟨w, x, hx⟩ := exists_mk_of_sigmaTensor_ne_zero h
     refine ⟨w, fun s k => (z s k).2, funext fun s => funext fun k => ?_⟩
@@ -41,7 +41,7 @@ theorem common_word_or_zero (z : ∀ s, Fin n → Σ _ : ι, X s) :
 
 omit [∀ s, Fintype (X s)] in
 theorem sigma_tensor_pow_apply (a : ι → (∀ s, X s) → ℚ) (w : Fin n → ι) (x : ∀ s, Fin n → X s) :
-    scale2 n (sigmaTensor (X := fun _ => X) a) (fun s k => ⟨w k, x s k⟩) = wordTensor a w x :=
+    tensorPow n (sigmaTensor (X := fun _ => X) a) (fun s k => ⟨w k, x s k⟩) = wordTensor a w x :=
   prod_congr rfl fun k _ => sigmaTensor_mk (W := fun _ => X) a (w k) fun s => x s k
 
 omit [Nonempty P] in
@@ -52,12 +52,12 @@ theorem word_sigma_tensor_val_le {Q : Type} (F : TensorValuation Q) (B : (Fin n 
     by_contra hs
     obtain rfl : B = 0 := funext fun w => by_contra fun hw => hs ((F.nonneg2 _).trans (hB w hw))
     exact h0 (funext fun z => by simp [wordSigmaTensor, sigmaTensor])
-  have h := F.val_pi_le (W := fun _ s => Fin n → X s) B p hs fun w => by
+  have h := F.val_sigmaTensor_le (W := fun _ s => Fin n → X s) B p hs fun w => by
     by_cases hw : B w = 0
     · rwa [hw, F.zero]
     · exact hB w hw
   rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow] at h
-  refine (F.upper_companion (RatRestricts.sub' (S := wordSigmaTensor B) ?_ fun _ => ?_) p).trans h
+  refine (F.val_le_of_ratRestricts (RatRestricts.sub' (S := wordSigmaTensor B) ?_ fun _ => ?_) p).trans h
   · exact fun _ z => ⟨fun k => (z k).1, fun k => (z k).2⟩
   · rfl
 
@@ -67,7 +67,7 @@ def ControlledApprox (F : Flat) (p : P → EuclideanPlane) (A B : (∀ s, X s) �
 theorem controlled_approx_sigma_tensor_pow {F : Flat} {p : P → EuclideanPlane} {a : ι → (∀ s, X s) →
     ℚ} {B : (Fin n → ι) → (∀ s, Fin n → X s) → ℚ}
     {N : ℚ} {E s : ℝ} (h : ∀ w, ControlledApprox F p (wordTensor a w) (B w) N E s) :
-    ControlledApprox F p (scale2 n (sigmaTensor (X := fun _ => X) a)) (wordSigmaTensor B) N E
+    ControlledApprox F p (tensorPow n (sigmaTensor (X := fun _ => X) a)) (wordSigmaTensor B) N E
       (s + Flat.halfSupportIntegral p * (n * Real.log (Fintype.card ι))) := by
   refine ⟨fun z => ?_, fun z => ?_, fun z => ?_, fun h0 => ?_⟩
   · exact Integral.sigmaTensor (W := fun _ s => Fin n → X s) (fun w => (h w).1) _
@@ -95,7 +95,7 @@ theorem modular_approx_sigma_tensor {F : Flat} (hF : F.PositivelyHomogeneous) (p
     exact (mul_le_mul_of_nonneg_left (h4 h0) ht).trans_eq (by ring)
   · obtain ⟨w, x, rfl⟩ | ⟨-, hz⟩ := common_word_or_zero (X := X) (ι := ι) z
     · exact (sigma_tensor_pow_apply a w x).symm ▸ hMod3 n hn w x
-    · rw [show scale2 n _ z = 0 from hz a, Rat.cast_zero, abs_zero, zero_mul]
+    · rw [show tensorPow n _ z = 0 from hz a, Rat.cast_zero, abs_zero, zero_mul]
       positivity
 
 end AuxiliaryTheory.PlanarValuation.SigmaTensorApproximation

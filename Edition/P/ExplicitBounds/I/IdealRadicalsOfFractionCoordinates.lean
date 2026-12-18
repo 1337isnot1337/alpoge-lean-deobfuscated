@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the sum of ideal logarithmic radicals of a, c−a and c by the degree-scaled radical
-of a/c plus a correction for common prime divisors.
+For nonzero a, c, c - a in 𝓞 F, compares prime valuations to bound the idealLogRadical
+sum by finrank ℚ F * logarithmicRadical2 (a/c) + 3 log(absNorm (span {a, c})).
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters
@@ -28,9 +28,9 @@ private theorem degree_mul_radical_eq_finset_sum (x : F) {T : Finset (HeightOneS
         Real.log (Ideal.absNorm v.asIdeal : ℝ) else 0 := by
   rw [StatementData.logarithmicRadical2, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 finrank_pos.ne'),
     finsum_congr fun v ↦ finsum_eq_if]
-  refine finsum_eq_sum_of_support_subset _ fun v hWitness ↦ hT v ?_
+  refine finsum_eq_sum_of_support_subset _ fun v hvSupp ↦ hT v ?_
   by_contra hb
-  exact hWitness (by simp only [hb, ↓reduceIte])
+  exact hvSupp (by simp only [hb, ↓reduceIte])
 
 open Classical in
 private theorem idealLogRadical_span_le_sum {y : 𝓞 F} {T : Finset (HeightOneSpectrum (𝓞 F))}
@@ -59,11 +59,11 @@ private theorem sum_log_prime_norm_le_log_norm {I : Ideal (𝓞 F)} (hI : I ≠ 
     Finset.prod_dvd_of_coprime (fun v _ w _ hvw ↦ Ideal.isCoprime_iff_sup_eq.2
       (Ideal.IsMaximal.coprime_of_ne v.isMaximal w.isMaximal
         fun h ↦ hvw (HeightOneSpectrum.ext h)))
-      fun v hWitness ↦ Ideal.dvd_iff_le.2 (hp v (Finset.mem_filter.1 hWitness).2)
+      fun v hvFilter ↦ Ideal.dvd_iff_le.2 (hp v (Finset.mem_filter.1 hvFilter).2)
   have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.1 hI))
     (map_dvd Ideal.absNorm hdvd)
   rw [map_prod] at hle
-  rw [← Finset.sum_filter, ← Real.log_prod fun v hWitness ↦ (hpos v hWitness).ne']
+  rw [← Finset.sum_filter, ← Real.log_prod fun v hvFilter ↦ (hpos v hvFilter).ne']
   exact Real.log_le_log (Finset.prod_pos hpos) (by exact_mod_cast hle)
 
 private theorem valuation_fraction_eq_one_iff (v : HeightOneSpectrum (𝓞 F)) {a c : 𝓞 F}
@@ -112,8 +112,8 @@ theorem sum_idealLogRadical_le_fraction {F : Type} [Field F] [NumberField F] (a 
   have hI : (Ideal.span {a * (c - a) * c} : Ideal (𝓞 F)) ≠ 0 :=
     mt Ideal.span_singleton_eq_bot.1 (mul_ne_zero (mul_ne_zero ha hca) hc)
   set T := (Ideal.finite_factors hI).toFinset
-  have hT : ∀ v : HeightOneSpectrum (𝓞 F), a * (c - a) * c ∈ v.asIdeal → v ∈ T := fun v hWitness ↦
-    (Set.Finite.mem_toFinset _).2 (Ideal.dvd_span_singleton.2 hWitness)
+  have hT : ∀ v : HeightOneSpectrum (𝓞 F), a * (c - a) * c ∈ v.asIdeal → v ∈ T := fun v hProdMem ↦
+    (Set.Finite.mem_toFinset _).2 (Ideal.dvd_span_singleton.2 hProdMem)
   have hSpanNeBot : (Ideal.span {a, c} : Ideal (𝓞 F)) ≠ ⊥ := fun h ↦
     hc (Ideal.span_eq_bot.1 h c (by simp))
   have hle := sum_log_prime_norm_le_log_norm hSpanNeBot T (p := fun v ↦ a ∈ v.asIdeal ∧ c ∈ v.asIdeal)

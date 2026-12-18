@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem normBound_holds : NormBoundReduction := by
@@ -23,7 +23,7 @@ theorem normBound_holds : NormBoundReduction := by
   obtain ⟨hfin, hXCondition, hXBound⟩ := hx1
   obtain ⟨hrf, hrAux, hrSpec, hrn, -, c, hc1, hcBound, hEstimate⟩ :=
     hScalingLaws.exact.all_statements_of_orthogonal_to_both A d a.q a.Λ x (1 * K.ρ) L ⌊b⌋ a.volume3 hfin hXCondition hLPos2
-  set r := EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
+  set r := GrowthScaleModels.UnitIntervalModel.combined_hypotheses ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
   have hRAtTwo : K.HasScaledBounds 2 r := by
     unfold ValueContext.HasScaledBounds
     refine ⟨hrf, hrAux.mono (by omega), ?_⟩

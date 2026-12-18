@@ -38,9 +38,9 @@ theorem realization_dividesDedekindZeta {K L : Type} [Field K] [NumberField K] [
       rw [(Chebotarev.realizingHeckeCharacter hr (1 : Gal(L/K) →* ℂˣ)).map_mul, ih ha]
       rw [mul_one]
       exact Chebotarev.realizing_trivial_toFun_eq_one (K := K) (L := L) hr ⟨p, hpp, hp0⟩
-  have hTrivialChar : (Chebotarev.realizingHeckeCharacter hr (1 : Gal(L/K) →* ℂˣ)).isPrincipal2 :=
+  have hTrivialChar : (Chebotarev.realizingHeckeCharacter hr (1 : Gal(L/K) →* ℂˣ)).IsPrincipalCharacter :=
     fun I hI _ => hIdealMapOne I hI
-  have hprinc : ∀ χ : Gal(L/K) →* ℂˣ, (Chebotarev.realizingHeckeCharacter hr χ).isPrincipal2 ↔ χ = 1 := by
+  have hprinc : ∀ χ : Gal(L/K) →* ℂˣ, (Chebotarev.realizingHeckeCharacter hr χ).IsPrincipalCharacter ↔ χ = 1 := by
     intro χ
     constructor
     · intro h

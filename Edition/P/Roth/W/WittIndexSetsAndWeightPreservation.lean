@@ -1,7 +1,14 @@
 /- Reading edition
-Defines fixed-weight and restricted Witt multi-index sets, an injective substitution
-condition preserving weights and ideal membership, and a binomial tail criterion for
-comparing their sizes.
+Defines `firstSlotWeight`, `exactWeightIndices`, and
+`restrictedWeightIndices` for Witt multi-indices. It also defines two
+propositions and proves neither. `weightPreservingLinearFormEmbedding` asserts
+that an injective algebra homomorphism exists which preserves each
+`exactWeight` set and carries `weightIdeal2` membership for `wittVariables` at
+index `0` to `weightIdeal2` membership for `wittLinearForm`.
+`binomialWittCountComparison` asserts that, under its stated numeric
+hypotheses including a `binomialUpperTail` bound, `d` times the cardinality of
+`restrictedWeightIndices` is less than the cardinality of
+`exactWeightIndices`.
 -/
 
 module

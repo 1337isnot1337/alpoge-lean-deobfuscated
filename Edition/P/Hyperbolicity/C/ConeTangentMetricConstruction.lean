@@ -336,7 +336,7 @@ private lemma cone_metric_matrix_eq_projected {C : Pair N n} {σ : Fin R → Fin
     projection_eq_of_tangent_iff hC hs hy hy h.2.2.choose_spec hν fun _ => Iff.rfl,
     minor_form_independent_of_frame hL hG hC hy h.2.1.choose_spec hμ (projection_tangent hC hs hy hν V)]
 
-theorem base_input2 : MetricMatrixExistsOfBaseAndIdempotence := by
+theorem base_input2 : MetricMatrixExistsStep := by
   intro hL hG hC hP N n C
   obtain ⟨-, ⟨R, e, σ, -, hs⟩, -⟩ := hC N n C.toCone
   have hMatrixOf : ∀ M : Matrix (Fin N) (Fin N) ℂ, Matrix.of (M : Fin N → Fin N → ℂ) = M := fun _ => rfl

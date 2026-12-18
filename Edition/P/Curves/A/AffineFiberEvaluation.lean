@@ -13,7 +13,7 @@ namespace ArithmeticCore.SmoothCurveData.WeightedCopyFamily
 
 
 open CategoryTheory AlgebraicGeometry NodalFamily2
-theorem pullback_piece_affine_pushout {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.RelativeHeightBounds E) (P : Φ.AffineChartData)
+theorem pullback_piece_affine_pushout {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.SmoothFiber E) (P : Φ.AffineChartData)
     (hV : ⊤ ≤ φ.t ⁻¹ᵁ P.V) :
     IsAffineOpen (φ.i ⁻¹ᵁ P.U) ∧
     IsPushout (Φ.π.appLE P.V P.U P.le) (φ.t.appLE P.V ⊤ hV)
@@ -72,12 +72,12 @@ theorem closedPoint_genericFieldPoint (Y : Scheme.{0}) [IsIntegral Y] :
     pointImage (genericFieldPoint Y) = genericPoint Y :=
   Scheme.fromSpecStalk_closedPoint
 
-theorem closedPoint_q_eq_image_generic {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.RelativeHeightBounds E) :
+theorem closedPoint_q_eq_image_generic {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.SmoothFiber E) :
     pointImage φ.q = φ.i (genericPoint φ.C.X) := by
   show φ.i (pointImage (genericFieldPoint φ.C.X)) = _
   rw [closedPoint_genericFieldPoint]
 
-theorem top_le_preimage_of_mem {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.RelativeHeightBounds E) (P : Φ.AffineChartData)
+theorem top_le_preimage_of_mem {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.SmoothFiber E) (P : Φ.AffineChartData)
     (h : pointImage φ.q ∈ P.U) : ⊤ ≤ φ.t ⁻¹ᵁ P.V := by
   intro x _
   have hx : x = φ.C.hom (genericPoint φ.C.X) := Subsingleton.elim _ _
@@ -88,7 +88,7 @@ theorem top_le_preimage_of_mem {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ
   exact P.le (closedPoint_q_eq_image_generic φ ▸ h)
 
 theorem hasValueAt_piece_generator (hPlaceResidue4 : PointEvaluationProperties) (hSectionLaws : SectionEvaluationProperties) {Φ : NodalFamily2}
-    {E : Type} [Field E] (φ : Φ.RelativeHeightBounds E) (P : Φ.AffineChartData) (h : pointImage φ.q ∈ P.U)
+    {E : Type} [Field E] (φ : Φ.SmoothFiber E) (P : Φ.AffineChartData) (h : pointImage φ.q ∈ P.U)
     (hg : genericPoint φ.C.X ∈ φ.i ⁻¹ᵁ P.U) (b : P.B) :
     HasValueAt φ.q (P.ι b) (φ.C.X.presheaf.germ _ _ hg (φ.i.appLE P.U (φ.i ⁻¹ᵁ P.U) le_rfl b)) := by
   have hu : pointImage (genericFieldPoint φ.C.X) ∈ φ.i ⁻¹ᵁ P.U := by

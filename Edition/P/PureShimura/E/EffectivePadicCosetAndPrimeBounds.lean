@@ -72,9 +72,9 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix NumberField Module
 open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
+open PadicLevelBounds (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 theorem exists_bounded_polynomial_coset (hN : UnipotentCriterion) (κ : Type) [Fintype κ] [DecidableEq κ] (l : ℕ) [Fact l.Prime] (d s : ℕ) :
     ∃ c ≤ l ^ ((Fintype.card κ + 1) ^ (s * d) * (Fintype.card κ + 1) ^ (s * d)), PureShimuraBounds2.Setup6.torsionFiberConst κ l d s c := by
   have hNormBound : ∀ (n l : ℕ) [Fact l.Prime] (i : ℚ_[l] →+* ℂ) (g : Matrix (Fin n) (Fin n) ℚ_[l]),
@@ -205,12 +205,12 @@ theorem exists_bounded_polynomial_coset (hN : UnipotentCriterion) (κ : Type) [F
     exact Finset.prod_ne_zero_iff.mp h' j (Finset.mem_univ j)
 end PureShimura2.EffectiveLieBound
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 open MvPolynomial (eval)
 theorem exists_bounded_prime_in_coset {c : ℕ} (h : PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) : ∀ (k : ComplexSubfield) [FiniteDimensional ℚ k] (A : Subgroup (hgLe2 k)) (τ : hgLe2 k) (r : ℕ),
     (∀ x ∈ A, τ * x * τ⁻¹ ∈ A) → 0 < r → PolynomialAction A → IsFixedByInertia r (hgLe2 k) → ContainsInertiaAwayFrom r A → ∃ (p : ℕ) (v : RulePiece p), ∃ g ∈ A, PadicFrobeniusLift.tailComplementSum v ∧ ¬ p ∣ r ∧
@@ -251,14 +251,14 @@ theorem exists_bounded_index_subgroup (ne : PureShimuraBounds2.Setup6.traceDesce
     exact (t ⟨ε, (a ε).2 f⟩ τ u).trans (theta_structure_properties ε ((R.ϱ l (g ⟨ε, (a ε).2 f⟩)).map i) ((R.ϱ l (g₀ * g₁ * x)).map i) this)
 end PureShimura2.EffectiveLieBound.B
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2}
-theorem exists_log_bound_for_kernel_tower {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rank8) {D : Datum2} (x : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) : ∃ c ≤ PureShimuraBounds2.A 9 rank8, ∀ {y k η} (R : CompatibleLAdicSystem (S.C D) k y) (N : ℕ) (X : ℝ), (S.C D).Support2 k y →
+theorem exists_log_bound_for_kernel_tower {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) {D : Datum2} (x : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) : ∃ c ≤ PureShimuraBounds2.A 9 rank8, ∀ {y k η} (R : CompatibleLAdicSystem (S.C D) k y) (N : ℕ) (X : ℝ), (S.C D).Support2 k y →
     (S.C D).HasIntegralHeightBound k y η → 0 < N → finrank ℚ k + η + 2 ≤ X → N ≤ X ^ 4 → ∃ r : ℕ, 0 < r ∧ Real.log r ≤ X ^ c ∧
       ∀ j, ContainsInertiaAwayFrom r (K R (N ^ j)) := by
   obtain ⟨c, _, n, _, h⟩ := x
@@ -279,12 +279,12 @@ theorem exists_log_bound_for_kernel_tower {rank8 : ℕ} (exists_model_with_given
     ((Real.log_le_self (by positivity)).trans (le_trans ?_ (pow_le_pow_mul5 q _)))
   exact_mod_cast (Finset.prod_le_prod fun l m => (t l m).2).trans (by
     rw [Finset.prod_pow]; exact Nat.pow_le_pow_left (Nat.le_of_dvd hPos13 N.prod_primeFactors_dvd) _)
-theorem combined_prime_bound_le_pow {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rank8) {a a' n n' b b' c : ℕ} (_ : a ≤ PureShimuraBounds2.A 9 rank8) (_ : a' ≤ PureShimuraBounds2.A 9 rank8) (_ : n ≤ PureShimuraBounds2.A 9 rank8) (_ : n' ≤ PureShimuraBounds2.A 9 rank8)
+theorem combined_prime_bound_le_pow {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) {a a' n n' b b' c : ℕ} (_ : a ≤ PureShimuraBounds2.A 9 rank8) (_ : a' ≤ PureShimuraBounds2.A 9 rank8) (_ : n ≤ PureShimuraBounds2.A 9 rank8) (_ : n' ≤ PureShimuraBounds2.A 9 rank8)
     (_ : b ≤ PureShimuraBounds2.A 9 rank8) (_ : b' ≤ PureShimuraBounds2.A 9 rank8) (_ : c ≤ rank8) : ∃ e ≤ PureShimuraBounds2.A 29 rank8, ∀ X I d N s t t' : ℝ, 2 ≤ X → 0 ≤ I → 0 ≤ d → 0 ≤ N → 0 ≤ s + (t + t') → d ≤ X ^ 1 → N ≤ X ^ 4 →
     s ≤ X ^ 1 → t ≤ X ^ b → t' ≤ X ^ b' → I ≤ a' * (a * (N ^ n * N ^ n')) → (I * d + (s + (t + t')) + 2) ^ c ≤ X ^ e :=
   ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, fun _ _ _ _ _ _ _ x _ _ _ _ d N s t t' I => pow_le_pow_mul5 (add_le_pow_succ_add x (add_le_pow_succ_add x (mul_le_pow_add7 x (I.trans (mul_le_pow_add7 x (natCast_le_pow_self3 x a') (mul_le_pow_add7 x (natCast_le_pow_self3 x a)
     (mul_le_pow_add7 x (pow_le_pow_mul5 N n) (pow_le_pow_mul5 N n'))))) d) (add_le_pow_succ_add x s (add_le_pow_succ_add x t t'))) (x.trans_eq (pow_one _).symm)) c⟩
-theorem paired_galois_bound_of_prime_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rank8) (vanishing_of_lattice_translates : ∃ c ≤ rank8, PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) (ne : PureShimuraBounds2.Setup6.traceDescentBounds) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) {D D' : Datum2}
+theorem paired_galois_bound_of_prime_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) (vanishing_of_lattice_translates : ∃ c ≤ rank8, PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) (ne : PureShimuraBounds2.Setup6.traceDescentBounds) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) {D D' : Datum2}
     (hn : D.n ≤ rank8) (hn' : D'.n ≤ rank8) (s : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) (s' : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D' c n) :
     ∃ c ≤ PureShimuraBounds2.A 29 rank8, PureShimuraBounds2.Setup6.pairComparisonConst S D D' c := by
   obtain ⟨a, ha, st⟩ := exists_bounded_index_subgroup ne unipotentCriterion_holds log hScalarAction D 3
@@ -332,15 +332,15 @@ theorem paired_galois_bound_of_prime_inputs {rank8 : ℕ} (exists_model_with_giv
     (Subgroup.index_inf_le.trans (Nat.mul_le_mul (kernel_index_le R M0).2 (kernel_index_le R' M0).2)))))
 end PureShimura2.EffectiveLieBound.B
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield IsMinimalFlat proj_mul_centralizer_eq_mul_proj BoundedFrobeniusPrime)
+open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 open Filter Topology
 variable {S : Scheme2}
-theorem subspace_bound_of_padic_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rank8) (minLie : F.MinimalLieDomainProperties) (hMax2 : SpectrumCardTangentBound) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (main_step_holds : LocalAlignmentMatrices) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (correctedSubmonoid : GenericElementIsStrip)
+theorem subspace_bound_of_padic_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) (minLie : F.MinimalLieDomainProperties) (hMax2 : SpectrumCardTangentBound) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (main_step_holds : LocalAlignmentMatrices) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (correctedSubmonoid : GenericElementIsStrip)
     (hRecovery2 : Ext S → TopElementMaximizesSpectrum S) (x : Ext S) (rk : LAdicLieSpanContains S) {D U₀} (s : Top.boundedSubspaceWithPrime D U₀) {r₀ : ℕ} [Fact r₀.Prime] (r2 : 2 < r₀)
     (hundred_le_lam : ∀ y ∈ D.X, y ∈ project2 U₀ → SourceHypotheses.Condition D r₀ y) {c c' ζ} (_ : c' ≤ rank8) (hIgnore : PureShimuraBounds2.Setup6.auxiliaryPrimeGeneratorCondition S D r₀ c c' ζ) (hRelation3 : ∃ c ≤ rank8, PureShimuraBounds2.Setup6.envelopeAuxConst S D c)
     (id : ∃ c ≤ rank8, PureShimuraBounds2.Setup6.discriminantConst D c) : ∃ c ≤ PureShimuraBounds2.A 12 rank8, PureShimuraBounds2.Setup6.subspaceTripleConst S D U₀ c r₀ ζ := by

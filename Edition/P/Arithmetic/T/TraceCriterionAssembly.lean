@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Valuation.LocalSubring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField
 
 namespace TraceCriterionReduction
@@ -92,4 +92,4 @@ theorem trace_criterion_assembly : TraceCriterionReduction := by
     obtain ⟨π, hπ⟩ := hU k K t ht hfin O hO.1 ⟨_, inv_not_mem_of_valuation_lt_one2 hEvalNe56 hO.2.2⟩
     exact (regular_iff_mul_poly_div_uniformizer hD hCriterion9 hDerivBound13 ht hfin hP hO hπ s).2 (h π hπ)
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

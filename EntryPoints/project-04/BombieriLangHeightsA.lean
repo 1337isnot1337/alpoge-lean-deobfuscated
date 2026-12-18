@@ -46,12 +46,12 @@ open ArithmeticCore.Brody2 renaming
 open ArithmeticCore.ProjectiveHeights2 (importedProjectiveLevelWith importedProjectiveLevelBound)
 open ArithmeticCore.ProjectiveHeights2 renaming
   zerosAt2 → importedProjectiveZerosAt,
-  importedLogarithmicGeneralWith → importedProjectiveGeneralWith,
-  importedLogarithmicSpecialWith → importedProjectiveSpecialWith,
-  importedLogarithmicHyperbolicWith → importedProjectiveHyperbolicWith,
-  importedLogarithmicGeneralBound → importedProjectiveGeneralBound,
-  importedLogarithmicSpecialBound → importedProjectiveSpecialBound,
-  importedLogarithmicHyperbolicBound → importedProjectiveHyperbolicBound
+  projectiveGeneralWith → importedProjectiveGeneralWith,
+  projectiveSpecialWith → importedProjectiveSpecialWith,
+  projectiveHyperbolicWith → importedProjectiveHyperbolicWith,
+  projectiveGeneralBound → importedProjectiveGeneralBound,
+  projectiveSpecialBound → importedProjectiveSpecialBound,
+  projectiveHyperbolicBound → importedProjectiveHyperbolicBound
 open ArithmeticCore.HeightTransfer2.ImportedHeightTransferSite renaming
   mk → mkImportedHeightTransferSite
 open ArithmeticCore.DoubleExpInput (importedLogarithmicGeneralWith importedLogarithmicSpecialWith)

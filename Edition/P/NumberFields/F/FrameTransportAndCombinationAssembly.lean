@@ -12,8 +12,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace TeichmullerDiagonalSymmetry
 
@@ -41,7 +41,7 @@ theorem mul_diagonal_eq_scaleWittColumn {A σ : Type} [Fintype A] [DecidableEq A
   · rw [Function.update_self, ite_eq_left rfl, mul_comm]
   · rw [Function.update_of_ne hk, ite_eq_right hk, Pi.one_apply, mul_one]
 
-theorem exists_dim_preserving_unit_action {W : PrimeCoordinates.ResidueClosureModel p} (u : (AuxiliaryTheory.CoordinateModels.Compatibility W.M)ˣ) :
+theorem exists_dim_preserving_unit_action {W : PrimeCoordinates.ResidueClosureModel p} (u : (AuxiliaryTheory.CoordinateModels.EndomorphismAlgebra W.M)ˣ) :
     ∃ (Φ : W.M.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hΦ : FiniteRankModel.PreservesDim Φ), ∀ x, mapFilt hΦ x =
         AuxiliaryTheory.CoordinateModels.unitAction2 u • x := by
   obtain ⟨Φ, hΦ, app⟩ := FiniteRankModel.exists_hom_of_unit u
@@ -81,8 +81,8 @@ section
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 open AuxiliaryTheory.PrimeCoordinates (Uniform2 uniform_fibers_surjective_add_hom)
 
 namespace FrameTransportOfDetOneSymmetry
@@ -208,14 +208,14 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 def TeichmullerShearInvariance : Prop := FiltrationApproximationLaws → LeftInvarianceOfTransport → TeichmullerDiagonalOfTransport →
     ForAllAdmissibleFrameData fun {p} _ _ _ {n} ζ ξ _ =>
   frameTransport ξ → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a
       (α γ : σ) (i : ℕ)
     (t : PrimeCoordinates.PrimeFieldClosure p), α ≠ γ → Uniform2 (fun ω α => E α ω) →
-        (∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m) →
+        (∀ m, tailWeight (fun j => a (α, j)) (m + i) ≤ tailWeight (fun j => a (γ, j)) m) →
     ξ E ((1 : Matrix σ σ (ResidueClosureWittVectors p)).updateRow α
       (Pi.single α (1 : ResidueClosureWittVectors p) + ((p : ResidueClosureWittVectors p) ^ i * WittVector.teichmuller p t) •
           (Pi.single γ (1 : ResidueClosureWittVectors p) : σ → ResidueClosureWittVectors p)))
@@ -260,8 +260,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 private theorem eq_of_forall_controlled_approx_mul (lim : FiltrationApproximationLaws) {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)}
     {x y : M.F}
@@ -310,7 +310,7 @@ theorem frame_weight_laws_of_transport : FrameLinearityOfTransport := by
     simp only [Matrix.one_mul, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons,
       Matrix.tail_cons, rule.base E _ hE, z.add E a b hE] at n0 n1 hNAtTwo
-    rw [mapFilt, FiniteRankModel.isoTransfer_add] at hNAtTwo
+    rw [mapFilt, FiniteRankModel.mapFiltration_add] at hNAtTwo
     have := hNAtTwo.symm.trans (n0.box n1)
     exact this.mono (by linarith)
   · obtain ⟨E, hE, controlled_approx_of_same_point⟩ := tr (I := Fin 2) (τ := fun _ => σ) Z w (fun _ => 1) ![a, t • a] hDataZ hw
@@ -321,7 +321,7 @@ theorem frame_weight_laws_of_transport : FrameLinearityOfTransport := by
     have n1 := hN 1
     simp only [Matrix.one_mul, Matrix.cons_val_zero, Matrix.cons_val_one, rule.base E _ hE,
       z.smul E t a hE] at n0 n1
-    rw [mapFilt, FiniteRankModel.isoTransfer_smul] at n1
+    rw [mapFilt, FiniteRankModel.mapFiltration_smul] at n1
     have := n1.symm.trans (controlled_approx_smul2 t n0)
     exact this.mono (by nlinarith)
 

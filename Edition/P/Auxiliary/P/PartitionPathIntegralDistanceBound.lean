@@ -17,14 +17,14 @@ open MetricCone PartitionPath
 
 variable {N : Type} [SizedIndex N] [DecidableEq N] {I : Finset N} {x x' : PartitionPath N}
 
-def importedHeightGapProof (I : Finset N) (Y Y' : CoordIndex N) : ℝ := √(partitionEntropy I (Y ⊓ Y') - partitionEntropy I Y') + √(partitionEntropy I (Y ⊓ Y') - partitionEntropy I Y)
+def entropyGap (I : Finset N) (Y Y' : ConfigPartition N) : ℝ := √(partitionEntropy I (Y ⊓ Y') - partitionEntropy I Y') + √(partitionEntropy I (Y ⊓ Y') - partitionEntropy I Y)
 
-theorem entropy_gap_nonneg (I : Finset N) (Y Y' : CoordIndex N) : 0 ≤ importedHeightGapProof I Y Y' :=
+theorem entropy_gap_nonneg (I : Finset N) (Y Y' : ConfigPartition N) : 0 ≤ entropyGap I Y Y' :=
   add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
 
-theorem entropy_gap_self (I : Finset N) (Y : CoordIndex N) : importedHeightGapProof I Y Y = 0 := by simp [importedHeightGapProof]
+theorem entropy_gap_self (I : Finset N) (Y : ConfigPartition N) : entropyGap I Y Y = 0 := by simp [entropyGap]
 
-theorem dist_unit_steps_of_le (m : PointModel N) {Z Y : CoordIndex N} (hDataZ : Z.On2 I) (le : Z ≤ Y) :
+theorem dist_unit_steps_of_le (m : PointModel N) {Z Y : ConfigPartition N} (hDataZ : Z.DependsOnlyOn I) (le : Z ≤ Y) :
     dist (m.F (PartitionPath.F Z)) (m.F (PartitionPath.F Y)) = √(partitionEntropy I Z - partitionEntropy I Y) := by
   obtain ⟨hc, hEntropyRelation⟩ := compatible_F_and_pairing_of_le hDataZ le
   have sq : dist (m.F (PartitionPath.F Z)) (m.F (PartitionPath.F Y)) ^ 2 = partitionEntropy I Z - partitionEntropy I Y := by
@@ -33,11 +33,11 @@ theorem dist_unit_steps_of_le (m : PointModel N) {Z Y : CoordIndex N} (hDataZ : 
     ring
   rw [← sq, Real.sqrt_sq dist_nonneg]
 
-theorem dist_embed_le_sqrt_sum (m : PointModel N) {Y Y' : CoordIndex N} (hY : Y.On2 I) (hY' : Y'.On2 I) :
-    dist (m.F (PartitionPath.F Y)) (m.F (PartitionPath.F Y')) ≤ importedHeightGapProof I Y Y' := by
-  have hm : (Y ⊓ Y').On2 I := le_inf hY hY'
+theorem dist_embed_le_sqrt_sum (m : PointModel N) {Y Y' : ConfigPartition N} (hY : Y.DependsOnlyOn I) (hY' : Y'.DependsOnlyOn I) :
+    dist (m.F (PartitionPath.F Y)) (m.F (PartitionPath.F Y')) ≤ entropyGap I Y Y' := by
+  have hm : (Y ⊓ Y').DependsOnlyOn I := le_inf hY hY'
   refine (dist_triangle_left _ _ (m.F (PartitionPath.F (Y ⊓ Y')))).trans_eq ?_
-  rw [dist_unit_steps_of_le m hm inf_le_left, dist_unit_steps_of_le m hm inf_le_right, importedHeightGapProof, add_comm]
+  rw [dist_unit_steps_of_le m hm inf_le_left, dist_unit_steps_of_le m hm inf_le_right, entropyGap, add_comm]
 
 def HasBreakpoints (x : PartitionPath N) (B : Finset ℝ) : Prop :=
   ∀ s t, 0 < s → s ≤ t → (∀ b ∈ B, b < s ∨ t ≤ b) → x s = x t
@@ -47,7 +47,7 @@ theorem HasBreakpoints.mono {B B' : Finset ℝ} (h : HasBreakpoints x B) (le : B
   fun s t hs hst hB => h s t hs hst fun b hb => hB b (le hb)
 
 omit [DecidableEq N] in
-theorem exists_positive_breakpoints (h : x.Adapted2 I) : ∃ B : Finset ℝ, (∀ b ∈ B, 0 < b) ∧ HasBreakpoints x B := by
+theorem exists_positive_breakpoints (h : x.AdaptedTo I) : ∃ B : Finset ℝ, (∀ b ∈ B, 0 < b) ∧ HasBreakpoints x B := by
   classical
   obtain ⟨mono, fin, left, -, -, -, -⟩ := h
   refine ⟨(fin.toFinset.image fun v => sSup {u | x u = v}).filter (0 < ·),
@@ -80,7 +80,7 @@ theorem HasBreakpoints.combined_hypotheses {B : Finset ℝ} (h : HasBreakpoints 
   exacts [Or.inl (by linarith), Or.inr (by linarith)]
 
 omit [DecidableEq N] in
-theorem HasBreakpoints.eq_top_of_empty_breakpoints (h : HasBreakpoints x ∅) (on : x.Adapted2 I) {t : ℝ} (ht : 0 < t) : x t = ⊤ := by
+theorem HasBreakpoints.eq_top_of_empty_breakpoints (h : HasBreakpoints x ∅) (on : x.AdaptedTo I) {t : ℝ} (ht : 0 < t) : x t = ⊤ := by
   obtain ⟨T, hT⟩ := on.high
   rw [h t (max t T) ht (le_max_left t T) (by simp)]
   exact top_unique (hT ▸ on.mono (le_max_right t T))
@@ -109,9 +109,9 @@ theorem integral_Ioi_split_constant_head {f g : ℝ → ℝ} {a c : ℝ} (ha : 0
   simp [measureReal_def, ha.le]
 
 theorem dist_le_integral_of_breakpoints (m : PointModel N) (n : ℕ) : ∀ {x x' : PartitionPath N} (B : Finset ℝ), B.card ≤ n →
-    (∀ b ∈ B, 0 < b) → x.ImportedChain → x'.ImportedChain → x.Adapted2 I → x'.Adapted2 I → HasBreakpoints x B → HasBreakpoints x' B →
-      IntegrableOn (fun t => importedHeightGapProof I (x t) (x' t)) (Set.Ioi 0) ∧
-      dist (m.F x) (m.F x') ≤ ∫ t in Set.Ioi 0, importedHeightGapProof I (x t) (x' t) := by
+    (∀ b ∈ B, 0 < b) → x.IsPosAdapted → x'.IsPosAdapted → x.AdaptedTo I → x'.AdaptedTo I → HasBreakpoints x B → HasBreakpoints x' B →
+      IntegrableOn (fun t => entropyGap I (x t) (x' t)) (Set.Ioi 0) ∧
+      dist (m.F x) (m.F x') ≤ ∫ t in Set.Ioi 0, entropyGap I (x t) (x' t) := by
   induction n with
   | zero =>
     intro x x' B hB _ hx hx' h h' b b'
@@ -135,7 +135,7 @@ theorem dist_le_integral_of_breakpoints (m : PointModel N) (n : ℕ) : ∀ {x x'
     obtain ⟨rc, hTailAdapted⟩ := tail_chain_and_adapted h ha.le
     obtain ⟨hTailChainPrime, rh'⟩ := tail_chain_and_adapted h' ha.le
     obtain ⟨int, le⟩ := ih _ card pos' rc hTailChainPrime hTailAdapted rh' (b.combined_hypotheses ha.le) (b'.combined_hypotheses ha.le)
-    obtain ⟨fint, hIntegralEq⟩ := integral_Ioi_split_constant_head (f := fun t => importedHeightGapProof I (x t) (x' t)) (c := importedHeightGapProof I (x a) (x' a)) ha
+    obtain ⟨fint, hIntegralEq⟩ := integral_Ioi_split_constant_head (f := fun t => entropyGap I (x t) (x' t)) (c := entropyGap I (x a) (x' a)) ha
       (fun t ht hPowAux4 => by simp only [first b t ht hPowAux4, first b' t ht hPowAux4])
       (fun t ht => by simp only [BinaryEncoding.combined_hypotheses, cut_out_in_weight_of_pos _ ht]) int
     refine ⟨fint, ?_⟩
@@ -145,16 +145,16 @@ theorem dist_le_integral_of_breakpoints (m : PointModel N) (n : ℕ) : ∀ {x x'
     erw [MetricCone.dist_smul_smul]
     exact mul_le_mul_of_nonneg_left (dist_embed_le_sqrt_sum m (h.pos a ha) (h'.pos a ha)) ha.le
 
-theorem dist_le2 (m : PointModel N) (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : x.Adapted2 I) (h' : x'.Adapted2 I) :
-    dist (m.F x) (m.F x') ≤ ∫ t in Set.Ioi 0, importedHeightGapProof I (x t) (x' t) := by
+theorem dist_le2 (m : PointModel N) (hx : x.IsPosAdapted) (hx' : x'.IsPosAdapted) (h : x.AdaptedTo I) (h' : x'.AdaptedTo I) :
+    dist (m.F x) (m.F x') ≤ ∫ t in Set.Ioi 0, entropyGap I (x t) (x' t) := by
   obtain ⟨B, hB, hBreakpointsSpec⟩ := exists_positive_breakpoints h
   obtain ⟨B', hB', hBreakpointsPrime⟩ := exists_positive_breakpoints h'
   exact (dist_le_integral_of_breakpoints m _ (B ∪ B') le_rfl
     (fun b hb => (Finset.mem_union.1 hb).elim (hB b) (hB' b)) hx hx' h h'
     (hBreakpointsSpec.mono Finset.subset_union_left) (hBreakpointsPrime.mono Finset.subset_union_right)).2
 
-theorem dist_le_of_agree_after (m : PointModel N) (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : x.Adapted2 I) (h' : x'.Adapted2 I) {T ε : ℝ}
-    (hT : 0 ≤ T) (top : ∀ t, T < t → x t = x' t) (close : ∀ t, 0 < t → importedHeightGapProof I (x t) (x' t) ≤ ε) :
+theorem dist_le_of_agree_after (m : PointModel N) (hx : x.IsPosAdapted) (hx' : x'.IsPosAdapted) (h : x.AdaptedTo I) (h' : x'.AdaptedTo I) {T ε : ℝ}
+    (hT : 0 ≤ T) (top : ∀ t, T < t → x t = x' t) (close : ∀ t, 0 < t → entropyGap I (x t) (x' t) ≤ ε) :
     dist (m.F x) (m.F x') ≤ T * ε := by
   refine (dist_le2 m hx hx' h h').trans ?_
   rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (s := Set.Ioc 0 T) measurableSet_Ioi

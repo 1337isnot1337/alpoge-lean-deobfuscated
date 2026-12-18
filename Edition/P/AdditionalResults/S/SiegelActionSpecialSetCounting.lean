@@ -35,7 +35,7 @@ theorem arithmetic_action_inv_action (hL2 : GramDeterminantBounds) (γ : SubFami
   rw [← (arithmetic_action_mul_and_mem hL2 _ _ hτ).1, inv_mul_cancel, action_one6 hL2]
 
 theorem image_mul_stabilizer_eq (hL2 : GramDeterminantBounds) {M : ℕ} {V : Set (CoordinateFamily g)} (hV : Closed2 (thetaForms M) V)
-    (hinv : relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V = V) (γ h : SubFamily g) (hh : h ∈ diagonal_equalizer_stable g M) :
+    (hinv : orbitSet (diagonal_equalizer_stable g M) V = V) (γ h : SubFamily g) (hh : h ∈ diagonal_equalizer_stable g M) :
     act2 (γ * h).1 '' V = act2 γ.1 '' V := by
   have hVs : V ⊆ siegelProof g := by
     obtain ⟨T, -, rfl⟩ := hV
@@ -126,7 +126,7 @@ theorem arithmetic_action_neg (hL2 : GramDeterminantBounds) (γ : SubFamily g) {
 
 theorem saturate_level_subgroup_eq (hL2 : GramDeterminantBounds) {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hl : GradingRep g M 𝒯)
     {Γ : Subgroup (SubFamily g)} (hΓ : Over Γ M) {D : Set (CoordinateFamily g)} (hD : D ⊆ siegelProof g) :
-    relfinrank_bounds_of_orbit_card Γ (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) D) = relfinrank_bounds_of_orbit_card Γ D := by
+    orbitSet Γ (orbitSet (diagonal_equalizer_stable g M) D) = orbitSet Γ D := by
   obtain ⟨-, -, c, c', η, -, -, -, -, -, hB⟩ := hl
   have h2 : (M : ℤ) ∣ ((2 * M : ℕ) : ℤ) := ⟨2, by push_cast; ring⟩
   ext τ
@@ -150,7 +150,7 @@ theorem saturate_level_subgroup_eq (hL2 : GramDeterminantBounds) {M : ℕ} {𝒯
     exact ⟨γ, hγ, τ', ⟨1, (diagonal_equalizer_stable g M).one_mem, τ', hτ', (arithmetic_action_one3 hL2 τ').symm⟩, rfl⟩
 
 theorem translates_finite (hL2 : GramDeterminantBounds) {M : ℕ} (hst : (diagonal_equalizer_stable g M).FiniteIndex)
-    (hinv : ∀ W, Closed2 (thetaForms M) W → relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) W = W) (Γ : Subgroup (SubFamily g))
+    (hinv : ∀ W, Closed2 (thetaForms M) W → orbitSet (diagonal_equalizer_stable g M) W = W) (Γ : Subgroup (SubFamily g))
     {W : Set (CoordinateFamily g)} (hW : Closed2 (thetaForms M) W) :
     {Y | ∃ γ ∈ Γ, Y = (fun τ => act2 γ.1 τ) '' W}.Finite := by
   have hWs : W ⊆ siegelProof g := by
@@ -182,18 +182,18 @@ theorem special_iff_exists_level_special (hL2 : GramDeterminantBounds) {M : ℕ}
   have hdom : ∀ 𝔥 : Lie g, domain2 𝔥 ⊆ siegelProof g := fun _ _ h => h.1
   constructor
   · rintro ⟨𝔥, hNonzero, rfl⟩
-    exact ⟨relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (domain2 𝔥), ⟨𝔥, hNonzero, rfl⟩, (saturate_level_subgroup_eq hL2 hl hΓ (hdom 𝔥)).symm⟩
+    exact ⟨orbitSet (diagonal_equalizer_stable g M) (domain2 𝔥), ⟨𝔥, hNonzero, rfl⟩, (saturate_level_subgroup_eq hL2 hl hΓ (hdom 𝔥)).symm⟩
   · rintro ⟨_, ⟨𝔥, hNonzero, rfl⟩, rfl⟩
     exact ⟨𝔥, hNonzero, saturate_level_subgroup_eq hL2 hl hΓ (hdom 𝔥)⟩
 
 theorem exists_theta_permutation_twist (hA2 : SecondAuxIndex) (hL2 : GramDeterminantBounds) {M : ℕ} {𝒯} (hl : GradingRep g M 𝒯) (γ : SubFamily g) : ∃ (π : LayeredIndex g M → LayeredIndex g M) (ζ : LayeredIndex g M → ℂ),
-    (∀ i, ζ i ^ (8 * M ^ 2) = 1) ∧ ∀ τ ∈ siegelProof g, Orthogonal2 (fun i => ζ i * bound_of_combined_polynomial_families M τ (π i)) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
+    (∀ i, ζ i ^ (8 * M ^ 2) = 1) ∧ ∀ τ ∈ siegelProof g, NonzeroScalarProportional (fun i => ζ i * thetaConstantAtLevel M τ (π i)) (thetaConstantAtLevel M (act2 γ.1 τ)) := by
   have h0 := (hA2 g M 𝒯 hl).2.2.2.1
   obtain ⟨-, -, c, c', η, -, -, -, -, -, hB⟩ := hl
   obtain ⟨π, ζ, h1, -, h2⟩ := hB.mono γ
   refine ⟨π.symm, fun i => ζ (π.symm i), fun i => h1 _, fun τ hτ => ?_⟩
   obtain ⟨s, -, hs⟩ := h2 τ hτ
-  have e : bound_of_combined_polynomial_families M (act2 γ.1 τ) = s • fun i => ζ (π.symm i) * bound_of_combined_polynomial_families M τ (π.symm i) := funext fun i => by
+  have e : thetaConstantAtLevel M (act2 γ.1 τ) = s • fun i => ζ (π.symm i) * thetaConstantAtLevel M τ (π.symm i) := funext fun i => by
     simpa [mul_assoc] using hs (π.symm i)
   exact ⟨s, fun h => h0 _ (arithmeticAction_mem_of_terms hL2 γ hτ) (by rw [e, h, zero_smul]), e⟩
 
@@ -220,7 +220,7 @@ theorem subgroup_index_le (hA2 : SecondAuxIndex) (hL2 : GramDeterminantBounds) {
   rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_prod, Fintype.card_coe, hc,
     (Complex.isPrimitiveRoot_exp _ hM.ne').card_nthRootsFinset]
 
-theorem eval_eq_zero_iff_of_homogeneous {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (hP : P.IsHomogeneous k) {x y : κ → ℂ} (h : Orthogonal2 x y) :
+theorem eval_eq_zero_iff_of_homogeneous {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (hP : P.IsHomogeneous k) {x y : κ → ℂ} (h : NonzeroScalarProportional x y) :
     eval y P = 0 ↔ eval x P = 0 := by
   obtain ⟨s, hs, rfl⟩ := h
   rw [show s • x = fun i => s * x i from rfl, PrimeFiltrationFamily.eval_smul_homogeneous3 hP, mul_eq_zero, or_iff_right (pow_ne_zero _ hs)]
@@ -229,8 +229,8 @@ theorem thetaCutOut_image (hA2 : SecondAuxIndex) (hL2 : GramDeterminantBounds) {
     (hV : IsCutOutByThetaEquations Set.univ M δ V) : IsCutOutByThetaEquations Set.univ M δ (act2 γ.1 '' V) := by
   obtain ⟨π, ζ, -, h2⟩ := exists_theta_permutation_twist hA2 hL2 hl γ⁻¹
   obtain ⟨𝒢, h1, rfl⟩ := hV
-  have key : ∀ τ ∈ siegelProof g, ∀ P ∈ 𝒢, eval (bound_of_combined_polynomial_families M τ) (bind₁ (fun i => C (ζ i) * X (π i)) P) = 0 ↔
-      eval (bound_of_combined_polynomial_families M (act2 γ⁻¹.1 τ)) P = 0 := fun τ hτ P hP => by
+  have key : ∀ τ ∈ siegelProof g, ∀ P ∈ 𝒢, eval (thetaConstantAtLevel M τ) (bind₁ (fun i => C (ζ i) * X (π i)) P) = 0 ↔
+      eval (thetaConstantAtLevel M (act2 γ⁻¹.1 τ)) P = 0 := fun τ hτ P hP => by
     obtain ⟨⟨k, -, hk⟩, -⟩ := h1 P hP
     rw [eval_eq_zero_iff_of_homogeneous hk (h2 τ hτ), ← aeval_eq_eval, ← aeval_eq_eval, aeval_bind₁]
     simp only [map_mul, aeval_C, aeval_X, Algebra.algebraMap_self_apply]
@@ -257,10 +257,10 @@ theorem exists_iterated_lift_of_card_gt (f : IsTrivialOn) {M : ℕ} {𝒯} {𝔉
         LocalModelGrowth τ ∧ IsHolomorphicAtIdentity (partitionEntropy w) ∧ τ 0 = p ∧ w 0 = (v p').map (Int.cast : ℤ → ℂ) ∧ HasTranscendenceDegreeAtMost 1 (partitionEntropy w) ∧
           ∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ act2 γ.1 '' V ∧ PreservesPeriodFlag (w t) (τ t))
     (r T : ℕ) (S : Finset (CoordinateFamily g)) (hT : 1 ≤ T)
-    (hS : ∀ p ∈ S, p ∈ V ∧ F.dim (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) (pointSpecialClosure M p) = r ∧ ∃ N ≤ T, HasSpecialLevel M (pointSpecialClosure M p) N)
-    (hDistinct7 : ∀ p ∈ S, ∀ q ∈ S, Orthogonal2 (bound_of_combined_polynomial_families M p) (bound_of_combined_polynomial_families M q) → p = q)
+    (hS : ∀ p ∈ S, p ∈ V ∧ F.dim (siegelProof g) (F.coordForm (thetaConstantAtLevel M)) (pointSpecialClosure M p) = r ∧ ∃ N ≤ T, HasSpecialLevel M (pointSpecialClosure M p) N)
+    (hDistinct7 : ∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (thetaConstantAtLevel M p) (thetaConstantAtLevel M q) → p = q)
     (hcard : ((diagonal_equalizer_stable g M).index : ℝ) * B * K ^ (ε / 2) * (T : ℝ) ^ ε < S.card) :
-    ∃ p ∈ S, F.IsOptimalAt (siegelProof g) (bound_of_combined_polynomial_families M) (pointSpecialClosure M) V p := by
+    ∃ p ∈ S, F.IsOptimalAt (siegelProof g) (thetaConstantAtLevel M) (pointSpecialClosure M) V p := by
   classical
   have hL2 := f.hLTwo
   have hStabCompat := f.domain_spec
@@ -381,7 +381,7 @@ theorem exists_iterated_lift_of_card_gt (f : IsTrivialOn) {M : ℕ} {𝒯} {𝔉
 theorem counting_bound_of_uniformization (f : IsTrivialOn) {M b δ n : ℕ} {𝒯} {𝔉 : CoordinateFamily g → Prop} {c : ℝ} {C : ℕ → ℕ → ℕ} (hl : GradingRep g M 𝒯) (hLevel16 : AnalyticUniformizationAtLevel g M)
     (hFundamentalDomain : ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, 𝔉 (act2 γ.1 τ)) (hCoordBound12 : ∀ τ, 𝔉 τ → IsReduced3 c τ) (hCS : projectionEntryBound g c b) (hb : 1 ≤ b)
     (hn : 0 < n) (hC : countingYieldsCurve g M 𝔉 C) :
-    HasExceptionalPointCountBound (siegelProof g) (bound_of_combined_polynomial_families M) (pointSpecialClosure M) (HasSpecialLevel M) δ n ((diagonal_equalizer_stable g M).index * C δ (2 * n) * b) := by
+    HasExceptionalPointCountBound (siegelProof g) (thetaConstantAtLevel M) (pointSpecialClosure M) (HasSpecialLevel M) δ n ((diagonal_equalizer_stable g M).index * C δ (2 * n) * b) := by
   intro V hV r T S hT hS hDistinct7 hj
   have hb' : (1 : ℝ) ≤ b := by exact_mod_cast hb
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn

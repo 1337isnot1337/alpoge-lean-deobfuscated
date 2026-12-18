@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that integer-valued permutation characters induced from trivial characters of
-special subgroups span an additive subgroup closed under products and containing 1, giving
-an integer combination equal to 1.
+quasi-elementary subgroups span an additive subgroup closed under products and containing
+1, giving an integer combination equal to 1. The names `subgroup2` and
+`of_surjective2` are shared.
 -/
 
 module

@@ -372,7 +372,7 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
         (mul_mem_submodule_mul_weight_at_most6 (neg_mem h1) (mul_mem_weightAtMost (pow_mem_weight_le (hXMem _) a) hB'))
     · exact mem_mul_weightAtMost_mono le_rfl (by linarith)
         (mul_mem_submodule_mul_weight_at_most6 (mem_mul_weightAtMost_of_mem3 le_rfl (neg_mem hU)) hB')
-  have hDataZ : ∀ q : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d), (∀ i, q i ∈ (𝒳 i).map
+  have hDataZ : ∀ q : Fin d → UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin d), (∀ i, q i ∈ (𝒳 i).map
       (pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))).toLinearMap) →
       ∏ i, auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E * q i ∈
         scaledGermValuation p K (m + 1) k' den num e u a E mon τ γ G 1 := by
@@ -398,9 +398,9 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
       refine weight_at_most_mono9 ?_ this
       linarith [hGammaBound22, show (d : ℝ) * (E * τ (.inr (.inl 1)) + γ') = d * (γ' + E * τ (.inr (.inl 1))) by ring]
-    have hZ' : ∀ q' : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d),
+    have hZ' : ∀ q' : Fin d → UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin d),
         (∀ i, q' i ∈ Submodule.span K {auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 2 i}) →
-        ∏ i, (fun _ => (1 : JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d))) i * q' i ∈
+        ∏ i, (fun _ => (1 : UniformCoordPolynomial K (m + 1) (AuxiliaryRelationVar α β μ × Fin d))) i * q' i ∈
           Submodule.span K {∏ i, auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 2 i} := by
       intro q' hq'
       choose c hc' using fun i => Submodule.mem_span_singleton.1 (hq' i)

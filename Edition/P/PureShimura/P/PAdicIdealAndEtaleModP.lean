@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.E
+namespace PureShimura2.FrobeniusChartsAndTransfer.E
 open Ideal (span)
 open Ideal.Quotient (mk mk_surjective eq_zero_iff_mem)
 open scoped TensorProduct
@@ -216,4 +216,4 @@ theorem quarterMin {η : R →+* S} (c : isChartPlace p S) (h : IsEtaleModP p η
   · refine Algebra.TensorProduct.ringHom_ext (a1.1.trans a2.1.symm) ?_
     rw [RingHom.comp_assoc, RingHom.comp_assoc, ← a, ← RingHom.comp_assoc, ← RingHom.comp_assoc, a1.2, a2.2]
 
-end PureShimura2.hCoordBounds.E
+end PureShimura2.FrobeniusChartsAndTransfer.E

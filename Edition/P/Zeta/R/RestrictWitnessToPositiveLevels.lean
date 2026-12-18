@@ -46,10 +46,10 @@ theorem approximation_of_band_approximant_exists (hH : BandApproximantExists) : 
     0 ≤ ε → ε ≤ 1 / 4 → 0 ≤ o → o ≤ sc.T ^ (-(6 / 10 : ℝ)) → 0 ≤ δ → sc.T ^ (1 / 1000 : ℝ) / 10 ≤ U →
     U ≤ sc.T ^ (1 / 1000 : ℝ) / 2 →
     stageDominates w sc h η m f (fun s => if s = 0 then e₀ else side) E ρ o ε (3 * sc.n * Real.log sc.Y) U δ →
-    ∃ s : HasLocalProductExpansion w sc h η (fun α => WeightSystem.exists_weights_halve_of_truncate (hPSpec5 f α)) (fun _ : Setup3 m r Λ ⊕ InteriorBandIndex m r Λ => 2 ^ side)
+    ∃ s : HasLocalProductExpansion w sc h η (fun α => WeightSystem.indicatorBelow (hPSpec5 f α)) (fun _ : Setup3 m r Λ ⊕ InteriorBandIndex m r Λ => 2 ^ side)
         (stageDegreeBound2 h η m f (fun s => if s = 0 then e₀ else side) E + h / N) (Θ ^ 2)
         (o + sc.T ^ (-(19 / 20 : ℝ))) (2 * ε + PrimePowerApproximation.lowDigitSum sc 5),
-      PrimePowerApproximation.UniformStackApproximation sc (fun α => (WeightSystem.exists_weights_halve_of_truncate (hPSpec5 f α)).toBoundedStep h η) s.y (3 * sc.n * Real.log sc.Y)
+      PrimePowerApproximation.UniformStackApproximation sc (fun α => (WeightSystem.indicatorBelow (hPSpec5 f α)).toBoundedStep h η) s.y (3 * sc.n * Real.log sc.Y)
         (U - 10 * Real.log sc.T) (2 * δ + PrimePowerApproximation.lowDigitSum sc 5) := by
   obtain ⟨ceThreshold, hIntervalSpec⟩ := WeightedStepFiberCompatibility.good_modulus_of_ratio_le_four hH
   refine ⟨max ceThreshold 20, fun ce hce => ?_⟩
@@ -145,7 +145,7 @@ theorem approximation_of_band_approximant_exists (hH : BandApproximantExists) : 
   have hInrFunctionZero : ∀ b : Λ, shiftedWeightSystem m f (splitIndexEquiv hrm (Sum.inr b)) = fun _ _ => 0 := by
     intro b
     funext j k
-    simp only [shiftedWeightSystem, WeightSystem.exists_weights_halve_of_truncate, shiftedProfile3, splitIndexEquiv, Equiv.coe_fn_mk, Sum.elim_inr, Fin.val_zero]
+    simp only [shiftedWeightSystem, WeightSystem.indicatorBelow, shiftedProfile3, splitIndexEquiv, Equiv.coe_fn_mk, Sum.elim_inr, Fin.val_zero]
     have h0 : f b k - m = 0 := Nat.sub_eq_zero_of_le (hfm b k)
     simp [h0]
   have hInrWithinZeroBounds : ∀ b : Λ, (shiftedWeightSystem m f (splitIndexEquiv hrm (Sum.inr b))).withinBounds 0 0 0 := by
@@ -301,7 +301,7 @@ theorem approximation_of_band_approximant_exists (hH : BandApproximantExists) : 
     ⟨fun a => S.ζ (splitIndexEquiv hrm (Sum.inl a)), fun a => S.good (splitIndexEquiv hrm (Sum.inl a)),
       WeightedStepFiberCompatibility.projectLeftFamily (splitIndexEquiv hrm) S.y, hTransferEstimate, hStackedTransfer⟩
   have hP : (fun a : Setup3 m r Λ ⊕ InteriorBandIndex m r Λ => shiftedWeightSystem m f (splitIndexEquiv hrm (Sum.inl a))) =
-      fun α => WeightSystem.exists_weights_halve_of_truncate (hPSpec5 f α) := by
+      fun α => WeightSystem.indicatorBelow (hPSpec5 f α) := by
     funext a
     rcases a with k | i <;> rfl
   have hq : (fun a : Setup3 m r Λ ⊕ InteriorBandIndex m r Λ =>

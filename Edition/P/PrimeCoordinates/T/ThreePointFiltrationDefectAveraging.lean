@@ -1,7 +1,7 @@
 /- Reading edition
-Combines three-point section bounds and filtration moment identities to express total
-dimension defect as a squared norm difference and extract a small local defect by
-averaging.
+For complementary integer-step filtrations x₀, x' and x₁ of radius R over infinite
+K (q ≠ 0), equates summed sectionDefect to (norm2 x₁^2 - norm2 (eval2 q)^2) / 2.
+Averages on W × W windows (0 < W, s₀ + 2W ≤ 4R) to bound W^2 times a local defect.
 -/
 
 module
@@ -19,7 +19,7 @@ namespace AuxiliaryTheory.PrimeCoordinates.BinomialFiltrationBounds
 open LocalModels FiniteRankModel MetricCone
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
-theorem exists_restriction {c : ℕ → ℕ → ℝ} (hc : ∀ s d, 0 ≤ c s d) {T s₀ W : ℕ} (hW : 0 < W) (hT : s₀ + 2 * W ≤ T)
+theorem exists_window_entry_le {c : ℕ → ℕ → ℝ} (hc : ∀ s d, 0 ≤ c s d) {T s₀ W : ℕ} (hW : 0 < W) (hT : s₀ + 2 * W ≤ T)
     {S : ℝ} (hS : ∑ t ∈ Finset.range T, ∑ s ∈ Finset.range (t + 1), c s (t + 1 - s) ≤ S) :
     ∃ a < W, ∃ u < W, (W : ℝ) ^ 2 * c (s₀ + a) (u + 1) ≤ S := by
   by_contra hcon
@@ -54,7 +54,7 @@ structure FiltrationConfiguration (M : FiniteRankModel.{0} K) where
   x₁ : M.F
   R : ℕ
   hStepLeft2 : IsIntegerStep x₀ R
-  boundedBy_dual : IsIntegerStep x' R
+  hStepCompl : IsIntegerStep x' R
   hStepRight : IsIntegerStep x₁ R
   compl : ∀ m : ℤ, IsCompl (x₀.step m) (x'.step (1 - m))
 
@@ -63,7 +63,7 @@ variable (T : FiltrationConfiguration M)
 
 def threeBranchMatrices (K : Type) [Field K] : Fin 3 → Matrix (Fin 2) (Fin 2) K := ![1, !![0, 1; 1, 0], !![1, -1; 0, 1]]
 
-theorem det_cycle_matrix_ne_zero (v : Fin 3) : (threeBranchMatrices K v).det ≠
+theorem det_threeBranchMatrices_ne_zero (v : Fin 3) : (threeBranchMatrices K v).det ≠
     0 := by fin_cases v <;> simp [threeBranchMatrices, Matrix.det_fin_two]
 
 theorem chart_first_rows_pairwise_distinct : Pairwise fun v w => threeBranchMatrices K v 0 0 *
@@ -73,9 +73,9 @@ theorem chart_first_rows_pairwise_distinct : Pairwise fun v w => threeBranchMatr
 
 theorem isIntegerStep_three_point (v : Fin 3) : IsIntegerStep (![T.x₀, T.x', T.x₁] v) T.R := by
   fin_cases v
-  exacts [T.hStepLeft2, T.boundedBy_dual, T.hStepRight]
+  exacts [T.hStepLeft2, T.hStepCompl, T.hStepRight]
 
-def exists_geometric_base_change : Data2 M 3 := ⟨threeBranchMatrices K, det_cycle_matrix_ne_zero,
+def threeBranchData : Data2 M 3 := ⟨threeBranchMatrices K, det_threeBranchMatrices_ne_zero,
     chart_first_rows_pairwise_distinct, ![T.x₀, T.x', T.x₁], fun _ => T.R, T.isIntegerStep_three_point⟩
 def A (i : ℕ) : M.Sub Unit := T.x₀.step (T.R - i)
 def A' (i : ℕ) : M.Sub Unit := T.x'.step (T.R - i)
@@ -83,8 +83,8 @@ def P (l : ℤ) : M.Sub Unit := T.x₁.step l
 
 theorem monotone_A : Monotone T.A := fun i j h => T.x₀.anti (by gcongr)
 theorem monotone_A_complement : Monotone T.A' := fun i j h => T.x'.anti (by gcongr)
-theorem totalRadius_eq_three_mul : T.exists_geometric_base_change.degree2 = 3 * T.R := by simp [Data2.degree2,
-    exists_geometric_base_change]
+theorem totalRadius_eq_three_mul : T.threeBranchData.totalRadius = 3 * T.R := by simp [Data2.totalRadius,
+    threeBranchData]
 
 theorem inf_eq_bot_of_le_twice_radius {e i : ℕ} (he : e ≤ 2 * T.R) (hi : i < e) : T.A i ⊓ T.A' (e - 1 - i) = ⊥ := by
   have h := (T.compl (T.R - i)).inf_eq_bot
@@ -94,12 +94,12 @@ theorem inf_eq_bot_of_le_twice_radius {e i : ℕ} (he : e ≤ 2 * T.R) (hi : i <
   have : ((e - 1 - i : ℕ) : ℝ) + i + 1 ≤ 2 * T.R := by exact_mod_cast this
   linarith
 
-theorem firstMoment_add_eq_zero : T.x₀.mean2 + T.x'.mean2 = 0 := by
-  have h₀ := T.hStepLeft2.state_comparison_of_same_subset
-  have h' := T.boundedBy_dual.state_comparison_of_same_subset
+theorem firstMoment_add_eq_zero : T.x₀.firstMoment + T.x'.firstMoment = 0 := by
+  have h₀ := T.hStepLeft2.firstMoment_add_eq_step_sum
+  have h' := T.hStepCompl.firstMoment_add_eq_step_sum
   rw [← Finset.sum_range_reflect] at h'
-  have sum : ∑ i ∈ Finset.range (2 * T.R), size2 (T.x₀.step (T.R - i)) +
-      ∑ i ∈ Finset.range (2 * T.R), size2 (T.x'.step (T.R - (2 * T.R - 1 - i : ℕ))) = 2 * T.R * M.mass2 := by
+  have sum : ∑ i ∈ Finset.range (2 * T.R), relativeDimension (T.x₀.step (T.R - i)) +
+      ∑ i ∈ Finset.range (2 * T.R), relativeDimension (T.x'.step (T.R - (2 * T.R - 1 - i : ℕ))) = 2 * T.R * M.mass2 := by
     rw [← Finset.sum_add_distrib, Finset.sum_congr rfl (g := fun _ => M.mass2) fun i hi => ?_]
     · simp
     · have hi := Finset.mem_range.1 hi
@@ -111,9 +111,9 @@ theorem firstMoment_add_eq_zero : T.x₀.mean2 + T.x'.mean2 = 0 := by
       rw [← dim_sup_add_dim_inf, h.sup_eq_top, h.inf_eq_bot, dim_bot, add_zero, FiniteRankModel.mass2]
   linarith
 
-theorem symPow_swap_action_eq_rev (e : ℕ) (y : Fin e → M.W) (i : Fin e) : act2 M.W (symPowMatrix
+theorem symPow_swap_action_eq_rev (e : ℕ) (y : Fin e → M.W) (i : Fin e) : matrixAction M.W (symPowMatrix
     (threeBranchMatrices K 1) e) y i = y i.rev := by
-  rw [arithmeticAction_apply, Finset.sum_eq_single i.rev (fun j _ hj => ?_) (by simp)]
+  rw [matrixAction_apply, Finset.sum_eq_single i.rev (fun j _ hj => ?_) (by simp)]
   · have : e - 1 - (e - (i + 1)) = i := by have := i.2; omega
     simp [symPowMatrix, linearForm, threeBranchMatrices, this]
   · have : (i : ℕ) ≠ e - 1 - j := fun h => hj (Fin.ext (by have := j.2; rw [Fin.val_rev]; omega))
@@ -121,55 +121,55 @@ theorem symPow_swap_action_eq_rev (e : ℕ) (y : Fin e → M.W) (i : Fin e) : ac
 
 theorem binomialMatrix_mul_symPow_sub_one (e : ℕ) : binomialMatrix K e * symPowMatrix (threeBranchMatrices K 2) e = 1 := by
   ext j k
-  have bas : PolynomialAction.right_independent_of_basis_change (threeBranchMatrices K 2) e k = (X - C 1) ^ (k :
-      ℕ) := by simp [PolynomialAction.right_independent_of_basis_change, linearForm, threeBranchMatrices, sub_eq_add_neg]
+  have bas : PolynomialAction.transformedMonomial (threeBranchMatrices K 2) e k = (X - C 1) ^ (k :
+      ℕ) := by simp [PolynomialAction.transformedMonomial, linearForm, threeBranchMatrices, sub_eq_add_neg]
   have h := PolynomialAction.sum_coeff_mul_eq_coeff_apply (taylor (1 : K))
       (PolynomialAction.degree_transformed_monomial_lt (threeBranchMatrices K 2) k.2) j
-  have hTaylorEq : taylor (1 : K) (PolynomialAction.right_independent_of_basis_change (threeBranchMatrices K 2) e k) = X ^ (k : ℕ) := by
+  have hTaylorEq : taylor (1 : K) (PolynomialAction.transformedMonomial (threeBranchMatrices K 2) e k) = X ^ (k : ℕ) := by
     rw [bas, taylor_pow, map_sub, taylor_X, taylor_C, add_sub_cancel_right]
   simp only [hTaylorEq, taylor_X_pow, C_1, coeff_X_add_one_pow] at h
   refine h.trans ?_
   simp [coeff_X_pow, Matrix.one_apply, Fin.val_inj]
 
-theorem step_fiber_le_interpolation_bound (e : ℕ) : T.exists_geometric_base_change.product_le_sections e ≤
+theorem sections_le_coefficientSpace (e : ℕ) : T.threeBranchData.sectionSpace e ≤
     coefficientSpace T.A T.A' T.P e T.R := by
   intro f hf
-  have mem : ∀ v, ∃ y : Fin e → M.W, (∀ j : Fin e, y j ∈ toSubmodule2 ((T.exists_geometric_base_change.z v).step (T.R - j))) ∧
-      act2 M.W (symPowMatrix (threeBranchMatrices K v) e) y = f := fun v => by
+  have mem : ∀ v, ∃ y : Fin e → M.W, (∀ j : Fin e, y j ∈ toSubmodule2 ((T.threeBranchData.z v).step (T.R - j))) ∧
+      matrixAction M.W (symPowMatrix (threeBranchMatrices K v) e) y = f := fun v => by
     obtain ⟨y, hy, h⟩ := iInf_le (fun v => (productSub fun j : Fin e =>
-      (T.exists_geometric_base_change.z v).step (T.exists_geometric_base_change.R v - j)).map (symPowMatrix
-          (T.exists_geometric_base_change.g v) e)) v hf
-    exact ⟨y, (mem_sigmaTensor_iff _ _).1 hy, h⟩
-  refine ⟨(mem_sigmaTensor_iff _ _).2 fun i => ⟨?_, ?_⟩, ?_⟩
+      (T.threeBranchData.z v).step (T.threeBranchData.R v - j)).map (symPowMatrix
+          (T.threeBranchData.g v) e)) v hf
+    exact ⟨y, (mem_productSub_iff _ _).1 hy, h⟩
+  refine ⟨(mem_productSub_iff _ _).2 fun i => ⟨?_, ?_⟩, ?_⟩
   · obtain ⟨y, hy, rfl⟩ := mem 0
-    rw [show threeBranchMatrices K 0 = 1 from rfl, symPowMatrix_one, arithmeticAction_one_apply]
+    rw [show threeBranchMatrices K 0 = 1 from rfl, symPowMatrix_one, matrixAction_one_apply]
     exact hy i
   · obtain ⟨y, hy, rfl⟩ := mem 1
     rw [symPow_swap_action_eq_rev, show e - 1 - i = i.rev by rw [Fin.val_rev]; omega]
     exact hy i.rev
   · obtain ⟨y, hy, rfl⟩ := mem 2
-    rw [SubmoduleModel.Sub.val_comap, SetLike.mem_coe, Submodule.mem_comap, arithmeticAction_comp_apply,
-        binomialMatrix_mul_symPow_sub_one, arithmeticAction_one_apply]
-    refine (mem_sigmaTensor_iff _ _).2 fun j => ?_
+    rw [SubmoduleModel.Sub.val_comap, SetLike.mem_coe, Submodule.mem_comap, matrixAction_comp_apply,
+        binomialMatrix_mul_symPow_sub_one, matrixAction_one_apply]
+    refine (mem_productSub_iff _ _).2 fun j => ?_
     rw [P, Int.cast_sub, Int.cast_natCast, Int.cast_natCast]
     exact hy j
 
-def mapVector (s d : ℕ) : ℝ := size2 (T.P (T.R - s)) - size2 (Val T.A T.A' T.P (2 * T.R + d) (T.R - s))
+def valDefect (s d : ℕ) : ℝ := relativeDimension (T.P (T.R - s)) - relativeDimension (Val T.A T.A' T.P (2 * T.R + d) (T.R - s))
 
-theorem map_vector_nonneg (s d : ℕ) : 0 ≤ T.mapVector s d := sub_nonneg.2 (dim_mono (val_le_step _ _))
+theorem valDefect_nonneg (s d : ℕ) : 0 ≤ T.valDefect s d := sub_nonneg.2 (dim_mono (val_le_step _ _))
 
-def sectionDefect (e : ℕ) : ℝ := ∑ j ∈ Finset.range e, size2 (T.x₁.step ((3 * T.R : ℕ) - j)) -
-    size2 (T.exists_geometric_base_change.product_le_sections e)
+def sectionDefect (e : ℕ) : ℝ := ∑ j ∈ Finset.range e, relativeDimension (T.x₁.step ((3 * T.R : ℕ) - j)) -
+    relativeDimension (T.threeBranchData.sectionSpace e)
 
 theorem sectionDefect_nonneg_of_le_twice_radius {e : ℕ} (he : e ≤ 2 * T.R) : 0 ≤ T.sectionDefect e := by
-  have := dim_mono (T.step_fiber_le_interpolation_bound e)
+  have := dim_mono (T.sections_le_coefficientSpace e)
   rw [coefficientSpace_eq_bot_of_inf_eq_bot fun i hi => T.inf_eq_bot_of_le_twice_radius he hi, dim_bot] at this
   exact sub_nonneg.2 (this.trans (Finset.sum_nonneg fun _ _ => dim_nonneg _))
 
-theorem sum_antidiagonal_le (t : ℕ) : ∑ s ∈ Finset.range t, T.mapVector s (t - s) ≤ T.sectionDefect (2 * T.R + t) := by
-  have h := (dim_mono (T.step_fiber_le_interpolation_bound (2 * T.R + t))).trans
+theorem sum_antidiagonal_le (t : ℕ) : ∑ s ∈ Finset.range t, T.valDefect s (t - s) ≤ T.sectionDefect (2 * T.R + t) := by
+  have h := (dim_mono (T.sections_le_coefficientSpace (2 * T.R + t))).trans
     (dim_coefficientSpace_le_sum_val T.monotone_A T.monotone_A_complement (fun i hi => T.inf_eq_bot_of_le_twice_radius le_rfl hi) t T.R)
-  simp only [mapVector, Finset.sum_sub_distrib, sectionDefect, Finset.sum_range_add]
+  simp only [valDefect, Finset.sum_sub_distrib, sectionDefect, Finset.sum_range_add]
   refine sub_le_sub (le_add_of_nonneg_of_le (Finset.sum_nonneg fun _ _ => dim_nonneg _) (le_of_eq ?_)) h
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [P]
@@ -180,31 +180,31 @@ theorem sum_antidiagonal_le (t : ℕ) : ∑ s ∈ Finset.range t, T.mapVector s 
 variable [Infinite K]
 
 theorem sum_step_dims_eq_moments {z : M.F} {ρ : ℕ} (hz : IsIntegerStep z ρ) :
-    ∑ e ∈ Finset.range (2 * ρ), ∑ j ∈ Finset.range (e + 1), size2 (z.step (ρ - j)) =
-      (norm2 z ^ 2 + (2 * ρ + 1) * z.mean2 + ρ * (ρ + 1) * M.mass2) / 2 := by
+    ∑ e ∈ Finset.range (2 * ρ), ∑ j ∈ Finset.range (e + 1), relativeDimension (z.step (ρ - j)) =
+      (norm2 z ^ 2 + (2 * ρ + 1) * z.firstMoment + ρ * (ρ + 1) * M.mass2) / 2 := by
   let D : Data2 M 1 := ⟨fun _ => 1, fun _ => by simp, Subsingleton.pairwise, fun _ => z, fun _ => ρ, fun _ => hz⟩
   have hp : ((1, 1) : K × K) ≠ 0 := by simp
-  have hR : D.degree2 = ρ := by simp [Data2.degree2, D]
-  have h := D.sum_dim_product_eq_norm_sq hp
-  simp only [D.dim_product_eq_sum_steps hp, supportFiltration_eval_one D _ hp, hR, Fin.sum_univ_one] at h
+  have hR : D.totalRadius = ρ := by simp [Data2.totalRadius, D]
+  have h := D.sum_dim_sections_eq_norm_sq hp
+  simp only [D.dim_sections_eq_sum_steps hp, supportFiltration_eval_one D _ hp, hR, Fin.sum_univ_one] at h
   exact h
 
 theorem sum_sectionDefect_eq_norm_sq_sub_half {q : K × K} (hq : q ≠ 0) :
     ∑ e ∈ Finset.range (2 * (3 * T.R)), T.sectionDefect (e + 1) = (norm2 T.x₁ ^ 2 -
-        norm2 (T.exists_geometric_base_change.supportFiltration.eval2 q) ^ 2) / 2 := by
-  have h := T.exists_geometric_base_change.sum_dim_product_eq_norm_sq hq
-  have hm : ∑ v, (T.exists_geometric_base_change.z v).mean2 = T.x₁.mean2 := by
+        norm2 (T.threeBranchData.supportFiltration.eval2 q) ^ 2) / 2 := by
+  have h := T.threeBranchData.sum_dim_sections_eq_norm_sq hq
+  have hm : ∑ v, (T.threeBranchData.z v).firstMoment = T.x₁.firstMoment := by
     rw [Fin.sum_univ_three]
-    exact (congrArg (· + T.x₁.mean2) T.firstMoment_add_eq_zero).trans (zero_add _)
+    exact (congrArg (· + T.x₁.firstMoment) T.firstMoment_add_eq_zero).trans (zero_add _)
   rw [T.totalRadius_eq_three_mul, hm] at h
   simp only [sectionDefect, Finset.sum_sub_distrib]
   rw [h, sum_step_dims_eq_moments (T.hStepRight.mono (by omega : T.R ≤ 3 * T.R))]
   ring
 
 theorem exists_window_entry_le_norm_gap {q : K × K} (hq : q ≠ 0) {s₀ W : ℕ} (hW : 0 < W) (hT : s₀ + 2 * W ≤ 4 * T.R) :
-    ∃ a < W, ∃ u < W, (W : ℝ) ^ 2 * T.mapVector (s₀ + a) (u + 1) ≤ (norm2 T.x₁ ^ 2 -
-        norm2 (T.exists_geometric_base_change.supportFiltration.eval2 q) ^ 2) / 2 := by
-  refine exists_restriction T.map_vector_nonneg hW hT ?_
+    ∃ a < W, ∃ u < W, (W : ℝ) ^ 2 * T.valDefect (s₀ + a) (u + 1) ≤ (norm2 T.x₁ ^ 2 -
+        norm2 (T.threeBranchData.supportFiltration.eval2 q) ^ 2) / 2 := by
+  refine exists_window_entry_le T.valDefect_nonneg hW hT ?_
   rw [← T.sum_sectionDefect_eq_norm_sq_sub_half hq, show 2 * (3 * T.R) = 2 * T.R + 4 * T.R by ring, Finset.sum_range_add]
   refine le_add_of_nonneg_of_le (Finset.sum_nonneg fun e he => T.sectionDefect_nonneg_of_le_twice_radius (Finset.mem_range.1 he)) ?_
   exact Finset.sum_le_sum fun t _ => T.sum_antidiagonal_le (t + 1)

@@ -60,7 +60,7 @@ def modelOfGenerators {N : ℕ} (η : Fin N → K) (hη : IntermediateField.adjo
   x := nonzeroHomogeneousCoordinates η
   x_zero := by simp [nonzeroHomogeneousCoordinates]
   x_ne := restrictCoordinates_ne_zero η
-  auxProof := by
+  coordinatesGenerateField := by
     rw [eq_top_iff, ← hη, IntermediateField.adjoin_le_iff]
     rintro _ ⟨i, rfl⟩
     exact mem_adjoin_restrictCoordinates η i

@@ -24,7 +24,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace ZetaTheory.LayerDecomposition.hEta15
+namespace ZetaTheory.LayerDecomposition.ShiftInvariantCone
 
 open ZeroEstimates ZeroEstimates.Cone AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.Locality AuxiliaryTheory.CoordinateModels MetricCone CompleteCATZeroSpace ZetaTheory.ProjectiveLineShells
 
@@ -159,7 +159,7 @@ theorem box_assoc_of_gram_subadditive {x y z : W.M.F} (h : pairing2 x (y ⊞₂ 
   have h0 : dist ((x ⊞₂ y) ⊞₂ z) (x ⊞₂ (y ⊞₂ z)) ^ 2 = 0 := le_antisymm hle (sq_nonneg _)
   exact dist_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
 
-end ZetaTheory.LayerDecomposition.hEta15
+end ZetaTheory.LayerDecomposition.ShiftInvariantCone
 
 namespace ZetaTheory.LayerDecomposition
 
@@ -174,7 +174,7 @@ theorem gram_layer_nonpos_on_compl_closure (hW : ZeroEstimates.StandardWindowCon
     pairing2 (nodeShellPoint S n t Z u) Y ≤ 0 := by
   choose B hB using fun i => (ht i).2.1
   set c : ℝ≥0 := ∑ i, B i with hc
-  have hη := hEta15.is_decreasing_profile_indicator_const (n := n) hI c
+  have hη := ShiftInvariantCone.is_decreasing_profile_indicator_const (n := n) hI c
   have hle : ∀ i m μ, t i m μ ≤ prefixProfile n (I.indicator fun _ => c) m μ := by
     intro i m μ
     simp only [prefixProfile]
@@ -185,11 +185,11 @@ theorem gram_layer_nonpos_on_compl_closure (hW : ZeroEstimates.StandardWindowCon
       · rw [hSupp6 i m μ hμ]
         positivity
     · simp [(ht i).2.2.2 m (not_lt.1 hm)]
-  have hFibreProp := hEta15.boxClosure_supported_fixed S hDataZ hY
-  have h1 := hEta15.gram_layer_le_cone_of_dominated S hDataZ ht hη hle u hDataZ.1 hFibreProp
+  have hFibreProp := ShiftInvariantCone.boxClosure_supported_fixed S hDataZ hY
+  have h1 := ShiftInvariantCone.gram_layer_le_cone_of_dominated S hDataZ ht hη hle u hDataZ.1 hFibreProp
   have hIndicatorEq : coneSum2 S n (fun _ : Fin (r + 1) => prefixProfile n (I.indicator fun _ => c)) Z =
       c • coneSum2 S n (fun _ : Fin (r + 1) => prefixProfile n (I.indicator fun _ => 1)) Z := by
-    rw [← cone_sum_smul S (fun _ => hEta15.is_decreasing_profile_indicator_const hI 1) c hDataZ]
+    rw [← cone_sum_smul S (fun _ => ShiftInvariantCone.is_decreasing_profile_indicator_const hI 1) c hDataZ]
     congr 1
     funext α m μ
     simp only [Pi.smul_apply, smul_eq_mul, prefixProfile]
@@ -198,7 +198,7 @@ theorem gram_layer_nonpos_on_compl_closure (hW : ZeroEstimates.StandardWindowCon
     · simp
   rw [hIndicatorEq, inner_smul_left2] at h1
   exact h1.trans (mul_nonpos_of_nonneg_of_nonpos c.coe_nonneg
-    (hEta15.gram_indicator_nonpos_of_mem_compl_closure S hW hDataZ hI hY))
+    (ShiftInvariantCone.gram_indicator_nonpos_of_mem_compl_closure S hW hDataZ hI hY))
 
 theorem norm_sq_boxSum_disjoint_eq (hW : ZeroEstimates.StandardWindowConventions) (hn : 1 ≤ n) (hDataZ : Uniform2 Z) {κ : Type} (s : Finset κ)
     (I : κ → Set ℝ) (hI : ∀ k, MeasurableSet (I k)) (hdis : Set.PairwiseDisjoint (s : Set κ) I)
@@ -241,7 +241,7 @@ theorem norm_sq_boxSum_disjoint_eq (hW : ZeroEstimates.StandardWindowConventions
             exact hSupp6 j i m μ fun hMemLeft => Set.disjoint_left.1 hd hMemLeft (by simpa using hμ)
           have hw := hListFoldAux l (I k)ᶜ hNonzero hon
           exact le_antisymm (gram_layer_nonpos_on_compl_closure S hW hn hDataZ (hI k) (ht k) (hSupp6 k) (u k) hw)
-            (hEta15.gram_node_eval_nonneg_of_fixed_by_stabilizer S hDataZ (ht k) (u k) (hEta15.boxClosure_supported_fixed S hDataZ hw))
+            (ShiftInvariantCone.gram_node_eval_nonneg_of_fixed_by_stabilizer S hDataZ (ht k) (u k) (ShiftInvariantCone.boxClosure_supported_fixed S hDataZ hw))
       rw [h0]
       ring
   rw [coneSum, hNodupSum s.toList (Finset.nodup_toList s) fun k hk => Finset.mem_toList.1 hk,
@@ -253,12 +253,12 @@ theorem box_assoc_three_disjoint (hW : ZeroEstimates.StandardWindowConventions) 
     (hy : BoxClosure (supportedValues S n Z J) y) (hz : BoxClosure (supportedValues S n Z K) z) :
     (x ⊞₂ y) ⊞₂ z = x ⊞₂ (y ⊞₂ z) := by
   obtain ⟨t, u, ht, hSupp6, rfl⟩ := hx
-  have hyI := hEta15.mem_closure_of_subset (hEta15.supportedValues_mono S fun μ hμ => Set.disjoint_right.1 hIJ hμ) hy
-  have hzI := hEta15.mem_closure_of_subset (hEta15.supportedValues_mono S fun μ hμ => Set.disjoint_right.1 hIK hμ) hz
-  refine hEta15.box_assoc_of_gram_subadditive ?_
+  have hyI := ShiftInvariantCone.mem_closure_of_subset (ShiftInvariantCone.supportedValues_mono S fun μ hμ => Set.disjoint_right.1 hIJ hμ) hy
+  have hzI := ShiftInvariantCone.mem_closure_of_subset (ShiftInvariantCone.supportedValues_mono S fun μ hμ => Set.disjoint_right.1 hIK hμ) hz
+  refine ShiftInvariantCone.box_assoc_of_gram_subadditive ?_
   have h1 := gram_layer_nonpos_on_compl_closure S hW hn hDataZ hI ht hSupp6 u (BoxClosure.box hyI hzI)
-  have h2 := hEta15.gram_node_eval_nonneg_of_fixed_by_stabilizer S hDataZ ht u (hEta15.boxClosure_supported_fixed S hDataZ hy)
-  have h3 := hEta15.gram_node_eval_nonneg_of_fixed_by_stabilizer S hDataZ ht u (hEta15.boxClosure_supported_fixed S hDataZ hz)
+  have h2 := ShiftInvariantCone.gram_node_eval_nonneg_of_fixed_by_stabilizer S hDataZ ht u (ShiftInvariantCone.boxClosure_supported_fixed S hDataZ hy)
+  have h3 := ShiftInvariantCone.gram_node_eval_nonneg_of_fixed_by_stabilizer S hDataZ ht u (ShiftInvariantCone.boxClosure_supported_fixed S hDataZ hz)
   linarith
 
 theorem box_assoc_with_indep_polar (hW : ZeroEstimates.StandardWindowConventions) (hn : 1 ≤ n) (hDataZ : Uniform2 Z) {Δ : Type} {Z' : SampleDomain → Δ}
@@ -266,7 +266,7 @@ theorem box_assoc_with_indep_polar (hW : ZeroEstimates.StandardWindowConventions
     {x y w : W.M.F} (hx : BoxClosure (supportedValues S n Z I) x) (hy : BoxClosure (supportedValues S n Z J) y) (hw : Invariant2 Z' w)
     (hW16 : InFixedPolar w) :
     (x ⊞₂ y) ⊞₂ w = x ⊞₂ (y ⊞₂ w) := by
-  have e := (dist_box_and_assoc_of_indep hZZPrime.symm hW16 hw (hEta15.boxClosure_supported_fixed S hDataZ hy) (hEta15.boxClosure_supported_fixed S hDataZ hx)).2
+  have e := (dist_box_and_assoc_of_indep hZZPrime.symm hW16 hw (ShiftInvariantCone.boxClosure_supported_fixed S hDataZ hy) (ShiftInvariantCone.boxClosure_supported_fixed S hDataZ hx)).2
   calc (x ⊞₂ y) ⊞₂ w = w ⊞₂ (y ⊞₂ x) := by rw [box_comm, box_comm x y]
     _ = (w ⊞₂ y) ⊞₂ x := e
     _ = x ⊞₂ (y ⊞₂ w) := by rw [box_comm, box_comm w y]

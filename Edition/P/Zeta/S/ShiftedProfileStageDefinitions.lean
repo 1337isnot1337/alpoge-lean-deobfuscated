@@ -29,7 +29,7 @@ def isConcentratedProfile (c : ℝ) (n : ℕ) (η : ℝ) {Λ : Type} (f : Λ →
 
 def shiftedProfile3 (m : ℕ) {Λ : Type} (f : Λ → ℤ → ℕ) (α : Λ × Fin (m + 1)) : ℤ → ℕ := fun k => f α.1 k + α.2 - m
 
-def shiftedWeightSystem (m : ℕ) {Λ : Type} (f : Λ → ℤ → ℕ) (α : Λ × Fin (m + 1)) : WeightSystem := WeightSystem.exists_weights_halve_of_truncate (shiftedProfile3 m f α)
+def shiftedWeightSystem (m : ℕ) {Λ : Type} (f : Λ → ℤ → ℕ) (α : Λ × Fin (m + 1)) : WeightSystem := WeightSystem.indicatorBelow (shiftedProfile3 m f α)
 
 def shiftedBoundedStep (h η : ℝ) (m : ℕ) {Λ : Type} (f : Λ → ℤ → ℕ) (α : Λ × Fin (m + 1)) : ℕ → ℝ → ℝ≥0 :=
   (shiftedWeightSystem m f α).toBoundedStep h η

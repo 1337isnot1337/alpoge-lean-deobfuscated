@@ -1,6 +1,6 @@
 /- Reading edition
-Represents a Boolean algebra by sets of prime ideals, extends finite additive valuations
-to measures and constructs a measure lattice under countable monotone closure.
+Represents B in PrimeIdealSpace via basicSet, extends finite additive valuations to
+measures, and builds a MeasureLattice from injective ι closed under monotone ℕ-sups.
 -/
 
 module
@@ -17,31 +17,31 @@ variable {B : Type*} [BooleanAlgebra B]
 
 def PrimeIdealSpace (B : Type*) [BooleanAlgebra B] := {I : Order.Ideal B // I.IsPrime}
 
-def exists_generated_comparable (b : B) : Set (PrimeIdealSpace B) := {I | b ∉ I.1}
+def basicSet (b : B) : Set (PrimeIdealSpace B) := {I | b ∉ I.1}
 
-theorem basicSet_top : exists_generated_comparable (⊤ : B) = univ := eq_univ_of_forall fun I => I.2.toIsProper.top_notMem
+theorem basicSet_top : basicSet (⊤ : B) = univ := eq_univ_of_forall fun I => I.2.toIsProper.top_notMem
 
-theorem basicSet_bot : exists_generated_comparable (⊥ : B) = ∅ := eq_empty_of_forall_notMem fun I h => h I.1.bot_mem
+theorem basicSet_bot : basicSet (⊥ : B) = ∅ := eq_empty_of_forall_notMem fun I h => h I.1.bot_mem
 
-theorem basicSet_mono {a b : B} (h : a ≤ b) : exists_generated_comparable a ⊆ exists_generated_comparable b := fun I ha hb => ha (I.1.lower h hb)
+theorem basicSet_mono {a b : B} (h : a ≤ b) : basicSet a ⊆ basicSet b := fun I ha hb => ha (I.1.lower h hb)
 
-theorem basicSet_sup (a b : B) : exists_generated_comparable (a ⊔ b) = exists_generated_comparable a ∪ exists_generated_comparable b := by
+theorem basicSet_sup (a b : B) : basicSet (a ⊔ b) = basicSet a ∪ basicSet b := by
   ext I
-  simp only [exists_generated_comparable, mem_ofPred_eq, mem_union, Order.Ideal.sup_mem_iff, not_and_or]
+  simp only [basicSet, mem_ofPred_eq, mem_union, Order.Ideal.sup_mem_iff, not_and_or]
 
-theorem basicSet_inf (a b : B) : exists_generated_comparable (a ⊓ b) = exists_generated_comparable a ∩ exists_generated_comparable b :=
+theorem basicSet_inf (a b : B) : basicSet (a ⊓ b) = basicSet a ∩ basicSet b :=
   (subset_inter (basicSet_mono inf_le_left) (basicSet_mono inf_le_right)).antisymm
     fun I h hab => (I.2.mem_or_mem hab).elim h.1 h.2
 
-theorem basicSet_compl (a : B) : exists_generated_comparable aᶜ = (exists_generated_comparable a)ᶜ := by
+theorem basicSet_compl (a : B) : basicSet aᶜ = (basicSet a)ᶜ := by
   refine (IsCompl.compl_eq (.of_eq ?_ ?_)).symm
   · exact (basicSet_inf _ _).symm.trans (by rw [inf_compl_eq_bot, basicSet_bot, bot_eq_empty])
   · exact (basicSet_sup _ _).symm.trans (by rw [sup_compl_eq_top, basicSet_top, top_eq_univ])
 
-theorem basicSet_sdiff (a b : B) : exists_generated_comparable (a \ b) = exists_generated_comparable a \ exists_generated_comparable b := by
+theorem basicSet_sdiff (a b : B) : basicSet (a \ b) = basicSet a \ basicSet b := by
   rw [_root_.sdiff_eq, basicSet_inf, basicSet_compl, Set.sdiff_eq]
 
-theorem exists_mem_all_basicSets {b : ℕ → B} (anti : Antitone b) (ne : ∀ n, b n ≠ ⊥) : ∃ I, ∀ n, I ∈ exists_generated_comparable (b n) := by
+theorem exists_mem_all_basicSets {b : ℕ → B} (anti : Antitone b) (ne : ∀ n, b n ≠ ⊥) : ∃ I, ∀ n, I ∈ basicSet (b n) := by
   let I₀ : Order.Ideal B :=
     { carrier := {c | ∃ n, c ≤ (b n)ᶜ}
       lower' := fun _ _ h ⟨n, hn⟩ => ⟨n, h.trans hn⟩
@@ -55,36 +55,36 @@ theorem exists_mem_all_basicSets {b : ℕ → B} (anti : Antitone b) (ne : ∀ n
   rw [← sup_compl_eq_top (x := b n)]
   exact Order.Ideal.sup_mem hn (hI ⟨n, le_rfl⟩)
 
-theorem eq_bot_of_basicSet_empty {b : B} (h : exists_generated_comparable b = ∅) : b = ⊥ := by
+theorem eq_bot_of_basicSet_empty {b : B} (h : basicSet b = ∅) : b = ⊥ := by
   by_contra ne
   obtain ⟨I, hI⟩ := exists_mem_all_basicSets (b := fun _ => b) antitone_const fun _ => ne
   exact notMem_empty I (h ▸ hI 0)
 
-theorem le_of_basicSet_subset {a b : B} (h : exists_generated_comparable a ⊆ exists_generated_comparable b) : a ≤ b :=
+theorem le_of_basicSet_subset {a b : B} (h : basicSet a ⊆ basicSet b) : a ≤ b :=
   sdiff_eq_bot_iff.1 (eq_bot_of_basicSet_empty (by rw [basicSet_sdiff, Set.sdiff_eq_empty.2 h]))
 
-theorem basicSet_injective : Function.Injective (exists_generated_comparable : B → Set (PrimeIdealSpace B)) :=
+theorem basicSet_injective : Function.Injective (basicSet : B → Set (PrimeIdealSpace B)) :=
   fun _ _ h => (le_of_basicSet_subset h.le).antisymm (le_of_basicSet_subset h.ge)
 
-theorem isSetRing_range_basicSet : IsSetRing (range (exists_generated_comparable : B → Set (PrimeIdealSpace B))) where
+theorem isSetRing_range_basicSet : IsSetRing (range (basicSet : B → Set (PrimeIdealSpace B))) where
   empty_mem := ⟨⊥, basicSet_bot⟩
   union_mem := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨_, basicSet_sup a b⟩
   sdiff_mem := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨_, basicSet_sdiff a b⟩
 
-instance : MeasurableSpace (PrimeIdealSpace B) := .generateFrom (range exists_generated_comparable)
+instance : MeasurableSpace (PrimeIdealSpace B) := .generateFrom (range basicSet)
 
-theorem measurableSet_basicSet (b : B) : MeasurableSet (exists_generated_comparable b) := .basic _ ⟨b, rfl⟩
+theorem measurableSet_basicSet (b : B) : MeasurableSet (basicSet b) := .basic _ ⟨b, rfl⟩
 
 theorem exists_measure_extend (v : B → ℝ≥0∞) (bot : v ⊥ = 0) (add : ∀ a b, Disjoint a b → v (a ⊔ b) = v a + v b)
-    (fin : ∀ a, v a ≠ ∞) : ∃ ν : Measure (PrimeIdealSpace B), ∀ b, ν (exists_generated_comparable b) = v b := by
-  have inv : ∀ b : B, Function.invFun exists_generated_comparable (exists_generated_comparable b) = b := Function.leftInverse_invFun basicSet_injective
-  let m : AddContent ℝ≥0∞ (range (exists_generated_comparable : B → Set (PrimeIdealSpace B))) :=
-    isSetRing_range_basicSet.addContent_of_union (fun s => v (Function.invFun exists_generated_comparable s))
+    (fin : ∀ a, v a ≠ ∞) : ∃ ν : Measure (PrimeIdealSpace B), ∀ b, ν (basicSet b) = v b := by
+  have inv : ∀ b : B, Function.invFun basicSet (basicSet b) = b := Function.leftInverse_invFun basicSet_injective
+  let m : AddContent ℝ≥0∞ (range (basicSet : B → Set (PrimeIdealSpace B))) :=
+    isSetRing_range_basicSet.addContent_of_union (fun s => v (Function.invFun basicSet s))
       (by rw [← basicSet_bot, inv, bot]) (by
         rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩ h
         rw [← basicSet_sup, inv, inv, inv]
         exact add a b (disjoint_iff.2 (eq_bot_of_basicSet_empty (by rw [basicSet_inf, h.inter_eq]))))
-  have hm : ∀ b, m (exists_generated_comparable b) = v b := fun b => congrArg v (inv b)
+  have hm : ∀ b, m (basicSet b) = v b := fun b => congrArg v (inv b)
   have sub : m.IsSigmaSubadditive := by
     refine isSigmaSubadditive_of_addContent_iUnion_eq_tsum isSetRing_range_basicSet fun f hf hU hd => ?_
     refine addContent_iUnion_eq_sum_of_tendsto_zero isSetRing_range_basicSet m ?_ ?_ hf hU hd
@@ -92,7 +92,7 @@ theorem exists_measure_extend (v : B → ℝ≥0∞) (bot : v ⊥ = 0) (add : �
       exact hm a ▸ fin a
     · intro s hs anti empty
       choose b hb using hs
-      obtain rfl : s = fun n => exists_generated_comparable (b n) := funext fun n => (hb n).symm
+      obtain rfl : s = fun n => basicSet (b n) := funext fun n => (hb n).symm
       have hBAntitone : Antitone b := fun i j h => le_of_basicSet_subset (anti h)
       obtain ⟨n, hn⟩ : ∃ n, b n = ⊥ := by
         by_contra! ne
@@ -107,7 +107,7 @@ theorem exists_measure_extend (v : B → ℝ≥0∞) (bot : v ⊥ = 0) (add : �
 section Cells
 variable {L : Type*} [CompleteValuedLattice L] (ι : BoundedLatticeHom B L)
 
-theorem exists_finite_measure_of_val : ∃ ν : Measure (PrimeIdealSpace B), IsFiniteMeasure ν ∧ ∀ b, ν.real (exists_generated_comparable b) = val (ι b) := by
+theorem exists_finite_measure_of_val : ∃ ν : Measure (PrimeIdealSpace B), IsFiniteMeasure ν ∧ ∀ b, ν.real (basicSet b) = val (ι b) := by
   obtain ⟨ν, hν⟩ := exists_measure_extend (fun b => ENNReal.ofReal (val (ι b)))
     (by rw [BotHomClass.map_bot ι, CompleteValuedLattice.val_bot, ENNReal.ofReal_zero]) (fun a b h => by
       have e := ValuedLattice.val_sup_add_val_inf2 (ι a) (ι b)
@@ -120,18 +120,18 @@ theorem exists_finite_measure_of_val : ∃ ν : Measure (PrimeIdealSpace B), IsF
   · rw [Measure.real, hν, ENNReal.toReal_ofReal (CompleteValuedLattice.val_nonneg _)]
 
 variable {ι} (inj : Function.Injective ι) {ν : Measure (PrimeIdealSpace B)} [IsFiniteMeasure ν]
-  (hν : ∀ b, ν.real (exists_generated_comparable b) = val (ι b))
+  (hν : ∀ b, ν.real (basicSet b) = val (ι b))
 include inj hν
 
 omit [IsFiniteMeasure ν] in
-theorem eq_of_basicSet_ae_eq {a b : B} (h : exists_generated_comparable a =ᵐ[ν] exists_generated_comparable b) : a = b := by
-  have le : ∀ {a b : B}, exists_generated_comparable a ≤ᵐ[ν] exists_generated_comparable b → a ≤ b := fun {a b} h => by
+theorem eq_of_basicSet_ae_eq {a b : B} (h : basicSet a =ᵐ[ν] basicSet b) : a = b := by
+  have le : ∀ {a b : B}, basicSet a ≤ᵐ[ν] basicSet b → a ≤ b := fun {a b} h => by
     refine sdiff_eq_bot_iff.1 (inj ((CompleteValuedLattice.eq_bot_of_val_nonpos ?_).trans ι.map_bot'.symm))
     rw [← hν, basicSet_sdiff, Measure.real, ae_le_set.1 h, ENNReal.toReal_zero]
   exact (le h.le).antisymm (le h.symm.le)
 
 theorem exists_basicSet_ae_eq (closed : ∀ b : ℕ → B, Monotone b → ∃ c, ι c = ⨆ n, ι (b n)) {E : Set (PrimeIdealSpace B)}
-    (hE : MeasurableSet E) : ∃ b, E =ᵐ[ν] exists_generated_comparable b := by
+    (hE : MeasurableSet E) : ∃ b, E =ᵐ[ν] basicSet b := by
   induction E, hE using MeasurableSpace.generateFrom_induction with
   | hC t ht => obtain ⟨b, rfl⟩ := ht; exact ⟨b, .rfl⟩
   | empty => exact ⟨⊥, by rw [basicSet_bot]⟩
@@ -143,15 +143,15 @@ theorem exists_basicSet_ae_eq (closed : ∀ b : ℕ → B, Monotone b → ∃ c,
     have le : ∀ n, partialSups b n ≤ c := fun n =>
       inf_eq_left.1 (inj ((ι.map_inf' _ _).trans
         (inf_eq_left.2 ((le_iSup (fun n => ι (partialSups b n)) n).trans hc.ge))))
-    have union : ⋃ n, exists_generated_comparable (b n) = ⋃ n, exists_generated_comparable (partialSups b n) := by
+    have union : ⋃ n, basicSet (b n) = ⋃ n, basicSet (partialSups b n) := by
       refine (iUnion_mono fun n => basicSet_mono (le_partialSups b n)).antisymm (iUnion_subset fun n => ?_)
       induction n with
-      | zero => exact subset_iUnion (fun n => exists_generated_comparable (b n)) 0
+      | zero => exact subset_iUnion (fun n => basicSet (b n)) 0
       | succ n ih =>
         rw [partialSups_add_one, basicSet_sup]
-        exact union_subset ih (subset_iUnion (fun n => exists_generated_comparable (b n)) _)
+        exact union_subset ih (subset_iUnion (fun n => basicSet (b n)) _)
     have lim := (ENNReal.tendsto_toReal (measure_ne_top ν _)).comp
-      (tendsto_measure_iUnion_atTop (μ := ν) (s := fun n => exists_generated_comparable (partialSups b n)) fun _ _ h => basicSet_mono (mono h))
+      (tendsto_measure_iUnion_atTop (μ := ν) (s := fun n => basicSet (partialSups b n)) fun _ _ h => basicSet_mono (mono h))
     have lim' := CompleteValuedLattice.tendsto_val_iSup (a := fun n => ι (partialSups b n)) fun _ _ h => OrderHomClass.mono ι (mono h)
     simp only [← hν, ← hc] at lim'
     refine ⟨c, (EventuallyEqSet.countable_iUnion hb).trans ?_⟩
@@ -163,14 +163,14 @@ theorem exists_basicSet_ae_eq (closed : ∀ b : ℕ → B, Monotone b → ∃ c,
 
 omit hν in
 theorem exists_measureLattice_of_boolean (closed : ∀ b : ℕ → B, Monotone b → ∃ c, ι c = ⨆ n, ι (b n)) :
-    ∃ C : MeasureLattice (PrimeIdealSpace B) L, (∀ b, C.cell (exists_generated_comparable b) = ι b) ∧ ∀ E, ∃ b, C.cell E = ι b := by
+    ∃ C : MeasureLattice (PrimeIdealSpace B) L, (∀ b, C.cell (basicSet b) = ι b) ∧ ∀ E, ∃ b, C.cell E = ι b := by
   obtain ⟨ν, _, hν⟩ := exists_finite_measure_of_val ι
-  have rep : ∀ E : Set (PrimeIdealSpace B), ∃ b, MeasurableSet E → E =ᵐ[ν] exists_generated_comparable b := fun E => by
+  have rep : ∀ E : Set (PrimeIdealSpace B), ∃ b, MeasurableSet E → E =ᵐ[ν] basicSet b := fun E => by
     by_cases hE : MeasurableSet E
     · exact (exists_basicSet_ae_eq inj hν closed hE).imp fun _ h _ => h
     · exact ⟨⊥, fun h => absurd h hE⟩
   choose r hr using rep
-  have uniq : ∀ {E : Set (PrimeIdealSpace B)} {b : B}, MeasurableSet E → E =ᵐ[ν] exists_generated_comparable b → r E = b := fun hE h =>
+  have uniq : ∀ {E : Set (PrimeIdealSpace B)} {b : B}, MeasurableSet E → E =ᵐ[ν] basicSet b → r E = b := fun hE h =>
     eq_of_basicSet_ae_eq inj hν ((hr _ hE).symm.trans h)
   refine ⟨⟨ν, inferInstance, fun E => ι (r E), ?_, fun E F hE hF => ?_, fun E F hE hF => ?_, fun E hE => ?_⟩,
     fun b => congrArg ι (uniq (measurableSet_basicSet b) .rfl), fun E => ⟨r E, rfl⟩⟩

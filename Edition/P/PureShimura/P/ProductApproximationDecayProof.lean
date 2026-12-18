@@ -13,12 +13,12 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 theorem product_approx_reduction_holds : productApproxReduction := by
   intro hS hD η hη D₀ y₀ t₀ hTZero n
   obtain ⟨cS, τS, -, hS'⟩ := hS η hη D₀ y₀ t₀ hTZero n
@@ -154,4 +154,4 @@ theorem product_approx_reduction_holds : productApproxReduction := by
   unfold normBoundedBy everyAtom
   intro i l hl y hy
   exact le_trans (hv1 i l hl y hy) (half_pow_two_mul_le_exp_neg κ)
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

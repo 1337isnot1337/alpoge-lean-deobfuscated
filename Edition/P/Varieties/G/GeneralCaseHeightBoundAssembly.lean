@@ -34,6 +34,6 @@ theorem ProjectiveVarieties2.GeneralCaseStatement.importedLogarithmicGeneralBoun
   have q := ProjectiveVarieties2.K.general_type_chart_input
   have l := q.basePoint o
   have c := q.chartAt o l
-  ProjectiveVarieties2.L.general_case_of_all_inputs ProjectiveVarieties2.K.explicit_coordinate_estimates ProjectiveVarieties2.K.coordinate_height_constants ProjectiveVarieties2.K.coordinate_gauge_input ProjectiveVarieties2.L.general_case_auxiliary_input (ProjectiveVarieties2.E.height_constants_input.search ProjectiveVarieties2.E.definability_toolkit_holds) ProjectiveVarieties2.B.integral_log_tensor_expansion ProjectiveVarieties2.K.rational_frame_integrality
+  ProjectiveVarieties2.L.general_case_of_all_inputs ProjectiveVarieties2.K.core_foundations_hold ProjectiveVarieties2.K.search_foundations_hold ProjectiveVarieties2.K.proof_roadmap ProjectiveVarieties2.L.general_case_auxiliary_input (ProjectiveVarieties2.E.height_constants_input.search ProjectiveVarieties2.E.definability_toolkit_holds) ProjectiveVarieties2.B.integral_log_tensor_expansion ProjectiveVarieties2.K.rational_frame_integrality
     ProjectiveVarieties2.K.height_tail_compactness_consequence ProjectiveVarieties2.K.point_bound_consequence ProjectiveVarieties2.F.good_reduction_main (q.chartMap o l c (q.chartData5 o l c))
     (q.assembleChart o l c (q.chartData5 o l c) (q.residue2 o) (q.ambientData o)) (q.pointData3 o l) (q.pick o)

@@ -1,6 +1,9 @@
 /- Reading edition
-Defines and proves affine height invariance under number field embeddings by showing that
-relative height rises to the power of the extension degree.
+Proves invariance of the absolute log projective height under ring embeddings of
+number fields. The multiplicative heights are raised to the extension degree under
+the algebra map, by infinite-place and finite-place product formulas after clearing
+denominators. Names saying affine height state the projective height. The Minkowski
+namespace holds no lattice content.
 -/
 
 import P.Roth.N.NumberFieldProjectiveHeights
@@ -27,7 +30,7 @@ noncomputable section
 namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField Height
 
-theorem prod_infinite_places_eq_prod_embeddings3 {K : Type} [Field K] [NumberField K]
+theorem prod_infinite_places_pow_mult_eq_prod_embeddings {K : Type} [Field K] [NumberField K]
     (G : InfinitePlace K → ℝ) :
     ∏ w : InfinitePlace K, G w ^ w.mult = ∏ φ : K →+* ℂ, G (InfinitePlace.mk φ) := by
   classical
@@ -36,7 +39,7 @@ theorem prod_infinite_places_eq_prod_embeddings3 {K : Type} [Field K] [NumberFie
   rw [Finset.prod_congr rfl (g := fun _ => G w) (fun φ hφ => by rw [(Finset.mem_filter.mp hφ).2]),
     Finset.prod_const, InfinitePlace.card_filter_mk_eq]
 
-theorem relative_log_height_zero {K : Type} [Field K] [NumberField K] (n : ℕ) : relativeMultiplicativeHeight (0 : Fin n → K) = 0 := by
+theorem relativeMultiplicativeHeight_zero {K : Type} [Field K] [NumberField K] (n : ℕ) : relativeMultiplicativeHeight (0 : Fin n → K) = 0 := by
   have h : ∀ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) = 0 := fun w => by simp [infiniteNorm2]
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
   rw [relativeMultiplicativeHeight, Finset.prod_eq_zero (Finset.mem_univ w) (by rw [h, zero_pow w.mult_ne_zero]),
@@ -72,7 +75,7 @@ theorem prod_infinite_norm_algebra_map {n : ℕ} (x : Fin n → F) :
     ∏ w : InfinitePlace M, infiniteNorm2 w (fun i => algebraMap F M (x i)) ^ w.mult =
       (∏ v : InfinitePlace F, infiniteNorm2 v x ^ v.mult) ^ Module.finrank F M := by
   classical
-  rw [prod_infinite_places_eq_prod_embeddings3, prod_infinite_places_eq_prod_embeddings3, ← Finset.prod_pow]
+  rw [prod_infinite_places_pow_mult_eq_prod_embeddings, prod_infinite_places_pow_mult_eq_prod_embeddings, ← Finset.prod_pow]
   have hG : ∀ φ : M →+* ℂ, infiniteNorm2 (InfinitePlace.mk φ) (fun i => algebraMap F M (x i)) =
       infiniteNorm2 (InfinitePlace.mk (φ.comp (algebraMap F M))) x := fun φ => by
     simp only [infiniteNorm2, InfinitePlace.apply, RingHom.comp_apply]
@@ -142,13 +145,13 @@ theorem mul_height_algebra_map2 {n : ℕ} (x : Fin n → F) :
   congr 1
   exact prod_infinite_norm_algebra_map (fun i => (y i : F))
 
-theorem relative_log_height_algebra_map {n : ℕ} (x : Fin n → F) :
+theorem relativeMultiplicativeHeight_algebra_map_pow_finrank {n : ℕ} (x : Fin n → F) :
     relativeMultiplicativeHeight (fun i => algebraMap F M (x i)) = relativeMultiplicativeHeight x ^ Module.finrank F M := by
   have _ : FiniteDimensional F M := Module.Finite.of_restrictScalars_finite ℚ F M
   by_cases hx : x = 0
   · subst hx
     have h0 : (fun i => algebraMap F M ((0 : Fin n → F) i)) = 0 := funext fun i => by simp
-    rw [h0, relative_log_height_zero, relative_log_height_zero, zero_pow Module.finrank_pos.ne']
+    rw [h0, relativeMultiplicativeHeight_zero, relativeMultiplicativeHeight_zero, zero_pow Module.finrank_pos.ne']
   have hx' : (fun i => algebraMap F M (x i)) ≠ 0 := fun h =>
     hx (funext fun i => (algebraMap F M).injective (by simpa using congr_fun h i))
   rw [relative_log_height_eq_mul_height2 hx, relative_log_height_eq_mul_height2 hx', mul_height_algebra_map2]
@@ -157,7 +160,7 @@ theorem affine_height_algebra_map {n : ℕ} (x : Fin n → F) :
     absoluteLogProjectiveHeight (fun i => algebraMap F M (x i)) = absoluteLogProjectiveHeight x := by
   have _ : FiniteDimensional F M := Module.Finite.of_restrictScalars_finite ℚ F M
   have hk : (0 : ℝ) < Module.finrank F M := Nat.cast_pos.mpr Module.finrank_pos
-  rw [absoluteLogProjectiveHeight, absoluteLogProjectiveHeight, relative_log_height_algebra_map, Real.log_pow, ← Module.finrank_mul_finrank ℚ F M]
+  rw [absoluteLogProjectiveHeight, absoluteLogProjectiveHeight, relativeMultiplicativeHeight_algebra_map_pow_finrank, Real.log_pow, ← Module.finrank_mul_finrank ℚ F M]
   push_cast
   rw [mul_comm (Module.finrank ℚ F : ℝ)]
   exact mul_div_mul_left _ _ hk.ne'

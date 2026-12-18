@@ -94,11 +94,11 @@ theorem eval_block_mem (hW : IsCommonStepApproximation E s W) (n : ℤ) {e : ℕ
     exact (coeffVector_mem_congr E w (by simp only at hsum; omega)).1 h4
 
 theorem commutant_blockSum_le (hW : IsCommonStepApproximation E s W) (n : ℤ) {e : ℕ} (he : 2 * ∑ v, s v + 1 ≤ e) :
-    ArithmeticModel.commutant_bound_of_pow_sub (sylvesterBlockMatrix E s e) (ArithmeticModel.blockSum2 (jointVertexSub E s n e)
+    ArithmeticModel.mapIntMatrix (sylvesterBlockMatrix E s e) (ArithmeticModel.blockSum2 (jointVertexSub E s n e)
       (LocalModels.productSub fun p : (Σ v, Fin (s v)) => (E.z p.1).step (((n + 1 : ℤ) : ℝ) * s p.1 - p.2))) ≤
       jointVertexSub E s (n + 1) (e + ∑ v, s v) := by
   refine le_iInf fun w => ?_
-  rw [ArithmeticModel.commutant_bound_of_pow_sub, SubmoduleModel.Sub.map_le_iff_le_comap2, SubmoduleModel.Sub.le_iff_pointwise]
+  rw [ArithmeticModel.mapIntMatrix, SubmoduleModel.Sub.map_le_iff_le_comap2, SubmoduleModel.Sub.le_iff_pointwise]
   intro x hx
   rw [SubmoduleModel.Sub.mem_prod2] at hx
   rw [SubmoduleModel.Sub.mem_comap2, action_sylvesterBlock_split]

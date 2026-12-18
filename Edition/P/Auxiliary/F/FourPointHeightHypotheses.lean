@@ -20,7 +20,7 @@ open MetricCone ArithmeticModel Matrix
 variable {A : ArithmeticModel}
 
 theorem exists_integral_data_of_primitive {k : ℕ} (E : LocalModels.Data2 A.M k) (fin : ∀ v, A.isFiniteBasic (E.z v)) (l : Fin k → ℤ × ℤ)
-    (prim : ∀ v, IsCoprime (l v).1 (l v).2) (importedIteratedJumpAckermannBound : ∀ v, E.g v 0 = ![((l v).1 : ℚ), (l v).2]) :
+    (prim : ∀ v, IsCoprime (l v).1 (l v).2) (hPrimitiveRows : ∀ v, E.g v 0 = ![((l v).1 : ℚ), (l v).2]) :
     ∃ E' : IntegralSupportData A k, (∀ v, E'.g v 0 = E.g v 0) ∧ E'.z = E.z ∧ E'.R = E.R ∧
       ∀ v p, E'.u v p = (l v).1 * p.1 + (l v).2 * p.2 := by
   choose s t hst using prim
@@ -28,7 +28,7 @@ theorem exists_integral_data_of_primitive {k : ℕ} (E : LocalModels.Data2 A.M k
   have one : ∀ v, (intMat v).det = 1 := fun v => by
     rw [Matrix.det_fin_two_of]; linear_combination hst v
   have row : ∀ v j, intMatrixCast ℚ (intMat v) 0 j = E.g v 0 j := fun v j => by
-    rw [importedIteratedJumpAckermannBound v]; fin_cases j <;> rfl
+    rw [hPrimitiveRows v]; fin_cases j <;> rfl
   have hMatDetNeZero : ∀ v, (intMatrixCast ℚ (intMat v)).det ≠ 0 := fun v => by
     rw [intMatrixCast, ← Int.cast_det, one]; simp
   refine ⟨⟨⟨fun v => intMatrixCast ℚ (intMat v), hMatDetNeZero, fun v w hvw => by simpa only [row] using E.pairwise_first_rows_independent hvw,
@@ -45,7 +45,7 @@ structure FourPointHypotheses (a b c : ℕ) (E : LocalModels.Data2 A.M 4) (R₀ 
   one_le_right_radius : 1 ≤ R₁
   fin : ∀ v, A.isFiniteBasic (E.z v)
   range : E.R = ![R₀, R₀, R₀, R₁]
-  importedIteratedJumpAckermannBound : (fun v => E.g v 0) = ![![1, 0], ![-1, 1], ![0, 1], ![(c : ℚ), -(a : ℚ)]]
+  g_zero_eq : (fun v => E.g v 0) = ![![1, 0], ![-1, 1], ![0, 1], ![(c : ℚ), -(a : ℚ)]]
   off : ∀ ℓ ∈ ν.supp, ¬ (ℓ : ℕ) ∣ a * b * c * (a + c)
 
 namespace FourPointHypotheses
@@ -80,11 +80,11 @@ theorem primeFactors_disjoint_support {u : ℕ} (hu : u ∣ a * b * c * (a + c))
 theorem one_neg_one_off_support : E.IsAdapted (1, -1) := by
   refine ⟨by simp, fun v => ?_⟩
   have hc : (0 : ℚ) < c := by exact_mod_cast Nat.pos_of_ne_zero h.c_ne_zero
-  rw [LocalModels.Data2.ratio_scalar_descends, congrFun h.importedIteratedJumpAckermannBound v]
+  rw [LocalModels.Data2.ratio_scalar_descends, congrFun h.g_zero_eq v]
   fin_cases v <;> simp; linarith
 
 theorem four_point_height_bound (d : DegreeTheory A) {C : ℝ} (hC : d.DisjointPrimeEvaluationBound C) :
-    d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) +
+    d.adjustedDegree2 ν (E.sectionSubmodule (2 * E.degree2)) +
         Real.log c * ((E.degree2 + ∑ v, (E.z v).mean2) * (R₁ - (E.z 3).mean2)) ≤
       -d.adjustedD ν (E.eval2 (1, -1)) + Real.log c * norm2 (E.z 3).center2 * norm2 (E.eval2 (1, -1)).center2 +
         Real.log 2 * (R₁ * E.degree2) + C * E.degree2 ^ 2 * Real.log (2 * E.degree2) := by
@@ -96,7 +96,7 @@ theorem four_point_height_bound (d : DegreeTheory A) {C : ℝ} (hC : d.DisjointP
       fin_cases v
       exacts [isCoprime_one_left, isCoprime_one_right, isCoprime_one_right,
         (Nat.isCoprime_iff_coprime.2 h.coprime_a_c.symm).neg_right])
-    (fun v => by rw [congrFun h.importedIteratedJumpAckermannBound v]; fin_cases v <;> simp)
+    (fun v => by rw [congrFun h.g_zero_eq v]; fin_cases v <;> simp)
   have hoff := h.one_neg_one_off_support
   obtain ⟨hTransferLeft, hTransferRight⟩ := adapted_eval_eq_of_first_rows_eq (D' := E'.toData2) hg hz hR hoff
   have hTransferRadius := sections_eq_of_first_rows_eq (D' := E'.toData2) hg hz hR (2 * E.degree2)

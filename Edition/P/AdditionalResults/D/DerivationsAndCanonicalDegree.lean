@@ -6,7 +6,7 @@ derivation, and a ramification inequality for embeddings.
 
 import P.AdditionalResults.P.PlaceRestrictionAndProductFormula
 
-namespace E291425
+namespace ArithmeticBackground
 open IntermediateField
 variable {k Φ E L : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
   [Field E] [Algebra k E] [OneVariableFunctionField k E] [Field L] [Algebra k L] [OneVariableFunctionField k L]
@@ -72,7 +72,7 @@ theorem derivation_ne_zero_transcendental {D : Derivation k Φ Φ} (hD : D ≠ 0
   fun h => hD (Derivation.ext (derivation_eq_zero_of_transcendental D ht h))
 
 omit [CharZero k] [OneVariableFunctionField k Φ] in
-theorem uniformizer_transcendental4 (v : IndexSet k Φ) : Transcendental k v.exists_uniform_multiplier_of_lifts := transcendental_iff_ne_algebra_map.2 fun c h => by
+theorem uniformizer_transcendental4 (v : IndexSet k Φ) : Transcendental k v.uniformizer := transcendental_iff_ne_algebra_map.2 fun c h => by
   have := v.ord_uniformizer
   rw [h, v.order_algebra_map] at this
   exact zero_ne_one this
@@ -117,11 +117,11 @@ theorem exists_finset_controlling_derivation_order {t : Φ} (ht : Transcendental
     omega
 
 omit [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ] in
-theorem ordGe_zpow_uniformizer (v : IndexSet k Φ) (n : ℤ) : v.OrderGE (v.exists_uniform_multiplier_of_lifts ^ n) n := by simpa using v.ordGe_ord_self (v.exists_uniform_multiplier_of_lifts ^ n)
+theorem ordGe_zpow_uniformizer (v : IndexSet k Φ) (n : ℤ) : v.OrderGE (v.uniformizer ^ n) n := by simpa using v.ordGe_ord_self (v.uniformizer ^ n)
 
 omit [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ] in
 theorem split (v : IndexSet k Φ) (D : Derivation k Φ Φ) (u : Φ) (n : ℤ) : D u =
-    algebraMap k Φ n * (u * v.exists_uniform_multiplier_of_lifts ^ (-1 : ℤ) * D v.exists_uniform_multiplier_of_lifts) + v.exists_uniform_multiplier_of_lifts ^ n * D (u * v.exists_uniform_multiplier_of_lifts ^ (-n)) := by
+    algebraMap k Φ n * (u * v.uniformizer ^ (-1 : ℤ) * D v.uniformizer) + v.uniformizer ^ n * D (u * v.uniformizer ^ (-n)) := by
   have h0 := v.uniformizer_ne_zero3
   have h1 := zpow_ne_zero n h0
   rw [Derivation.leibniz, Derivation.leibniz_zpow, zpow_sub_one₀ h0, zpow_neg, zpow_neg, zpow_one, map_intCast]
@@ -164,8 +164,8 @@ theorem derivation_eq_zero_iff_const {D : Derivation k Φ Φ} (hD : D ≠ 0) (u 
 
 theorem IndexSet.order_ge_derivation_of_regular (v : IndexSet k Φ) (D : Derivation k Φ Φ) {u : Φ} (hu : v.OrderGE u 0) : v.OrderGE (D u) (v.derivOrd D) := by
   obtain ⟨W, hW⟩ := exists_finset_controlling_derivation_order (uniformizer_transcendental4 v)
-  have h1 : v.OrderGE v.exists_uniform_multiplier_of_lifts 1 := by simpa using ordGe_zpow_uniformizer v 1
-  have hτ : v.OrderGE (D v.exists_uniform_multiplier_of_lifts) (v.derivOrd D) := v.ordGe_ord_self _
+  have h1 : v.OrderGE v.uniformizer 1 := by simpa using ordGe_zpow_uniformizer v 1
+  have hτ : v.OrderGE (D v.uniformizer) (v.derivOrd D) := v.ordGe_ord_self _
   obtain ⟨j, hj⟩ := Finite.exists_le fun ω : W => (v.derivOrd D - v.ord2 (D ω)).toNat
   have h2 := hW D v (v.derivOrd D - j) (h1.mono zero_le_one) (hτ.mono (by omega)) fun ω hω =>
     (v.ordGe_ord_self _).mono (by have : (v.derivOrd D - v.ord2 (D ω)).toNat ≤ j := hj ⟨ω, hω⟩; omega)
@@ -184,7 +184,7 @@ theorem IndexSet.order_ge_derivation_of_regular (v : IndexSet k Φ) (D : Derivat
 theorem IndexSet.ordGe_derivation (v : IndexSet k Φ) (D : Derivation k Φ Φ) {u : Φ} {n : ℤ} (hu : v.OrderGE u n) :
     v.OrderGE (D u) (n - 1 + v.derivOrd D) := by
   rw [split v D u n]
-  have hτ : v.OrderGE (D v.exists_uniform_multiplier_of_lifts) (v.derivOrd D) := v.ordGe_ord_self _
+  have hτ : v.OrderGE (D v.uniformizer) (v.derivOrd D) := v.ordGe_ord_self _
   exact (((v.ordGe_zero_algebraMap _).mul ((hu.mul (ordGe_zpow_uniformizer v (-1))).mul hτ)).mono (by omega)).add
     (((ordGe_zpow_uniformizer v n).mul (v.order_ge_derivation_of_regular D ((hu.mul (ordGe_zpow_uniformizer v (-n))).mono (by omega)))).mono (by omega))
 
@@ -215,8 +215,8 @@ theorem finite_derivOrd_ne_zero (D : Derivation k Φ Φ) : {v : IndexSet k Φ | 
     (W.finite_toSet.biUnion fun ω _ => finite_ord_ne_zero (D ω))).subset fun v hWitness => by_contra fun h => hWitness ?_
   simp only [Set.mem_union, Set.mem_iUnion, Set.mem_setOf_eq, not_or, not_exists, not_not, Finset.mem_coe] at h
   have h0 : v.OrderGE t 0 := h.1.1 ▸ v.ordGe_ord_self t
-  have h1 := hW D v 0 h0 (h.1.2 ▸ v.ordGe_ord_self _) (fun ω hω => h.2 ω hω ▸ v.ordGe_ord_self _) v.exists_uniform_multiplier_of_lifts
-    ((by simpa using ordGe_zpow_uniformizer v 1 : v.OrderGE v.exists_uniform_multiplier_of_lifts 1).mono zero_le_one)
+  have h1 := hW D v 0 h0 (h.1.2 ▸ v.ordGe_ord_self _) (fun ω hω => h.2 ω hω ▸ v.ordGe_ord_self _) v.uniformizer
+    ((by simpa using ordGe_zpow_uniformizer v 1 : v.OrderGE v.uniformizer 1).mono zero_le_one)
   have h2 := (v.ordGe_iff_le_ord (derivation_ne_zero_transcendental hD ht)).1 (v.order_ge_derivation_of_regular D h0)
   exact le_antisymm (h2.trans h.1.2.le) ((v.ordGe_iff_le_ord (derivation_ne_zero_transcendental hD (uniformizer_transcendental4 v))).1 h1)
 
@@ -225,8 +225,8 @@ theorem degree_eq_finsum_derivation_order {D : Derivation k Φ Φ} (hD : D ≠ 0
   have h0 := derivation_ne_zero_transcendental (shift_derivation_ne_zero (k := k) (Φ := Φ)) ht
   have hg := div_ne_zero (derivation_ne_zero_transcendental hD ht) h0
   have h1 : ∀ v : IndexSet k Φ, v.derivOrd D = v.ord2 (D t / shiftDerivation k Φ t) + v.derivOrd (shiftDerivation k Φ) := fun v => by
-    have h2 : D v.exists_uniform_multiplier_of_lifts = D t / shiftDerivation k Φ t * shiftDerivation k Φ v.exists_uniform_multiplier_of_lifts := sub_eq_zero.1
-      (derivation_eq_zero_of_transcendental (D - (D t / shiftDerivation k Φ t) • shiftDerivation k Φ) ht (sub_eq_zero.2 (div_mul_cancel₀ _ h0).symm) v.exists_uniform_multiplier_of_lifts)
+    have h2 : D v.uniformizer = D t / shiftDerivation k Φ t * shiftDerivation k Φ v.uniformizer := sub_eq_zero.1
+      (derivation_eq_zero_of_transcendental (D - (D t / shiftDerivation k Φ t) • shiftDerivation k Φ) ht (sub_eq_zero.2 (div_mul_cancel₀ _ h0).symm) v.uniformizer)
     rw [IndexSet.derivOrd, h2, v.order_mul6 hg (derivation_ne_zero_transcendental shift_derivation_ne_zero (uniformizer_transcendental4 v)), IndexSet.derivOrd]
   rw [finsum_congr h1, finsum_add_distrib (finite_ord_ne_zero _) (finite_derivOrd_ne_zero _), finsum_ord_eq_zero, zero_add, ratIndicator]
 
@@ -244,10 +244,10 @@ theorem sum_ramification_le_canonical (φ : E →ₐ[k] L) (S : Finset (IndexSet
     change D' (φ t) - φ (D t) = 0
     rw [hBasicOpen2, hDerivT, map_one, sub_self]
   have key : ∀ w, (ramificationBound φ w : ℤ) - 1 = ramificationBound φ w * (upper_companion φ w).derivOrd D - w.derivOrd D' := fun w => by
-    have h1 := order_map φ w (upper_companion φ w).exists_uniform_multiplier_of_lifts
+    have h1 := order_map φ w (upper_companion φ w).uniformizer
     have h2 := ramIndex_pos φ w
     rw [IndexSet.ord_uniformizer, mul_one] at h1
-    have h3 := (w.ord_derivation_of_ord_ne_zero hD' (u := φ (upper_companion φ w).exists_uniform_multiplier_of_lifts) (by omega)).2
+    have h3 := (w.ord_derivation_of_ord_ne_zero hD' (u := φ (upper_companion φ w).uniformizer) (by omega)).2
     rw [hcomm, order_map, h1] at h3
     rw [IndexSet.derivOrd, h3]
     ring
@@ -345,4 +345,4 @@ theorem exists_canonical_degree_formula : ∃ (t : Φ) (C : Finset k) (S : Finse
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
   ring
 
-end E291425
+end ArithmeticBackground

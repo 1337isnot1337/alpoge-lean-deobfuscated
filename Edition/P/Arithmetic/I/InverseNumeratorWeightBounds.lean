@@ -15,10 +15,10 @@ namespace ArithmeticCore.UniformSelection.IsSplitGadget
 open AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.Core
 
 def inverseWeightFiltration (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {ι : Type} (ω : ι → ℝ) (u : ℝ) :
-    WittAuxiliary.Filtration2 (JetCoeffIndex K n ι) where
+    WittAuxiliary.Filtration2 (UniformCoordPolynomial K n ι) where
   F x := (weightAtMost p _ K ω (x * u)).toAddSubgroup
   one := by
-    show (1 : JetCoeffIndex K n ι) ∈ weightAtMost p _ K ω (((0 : ℤ) : ℝ) * u)
+    show (1 : UniformCoordPolynomial K n ι) ∈ weightAtMost p _ K ω (((0 : ℤ) : ℝ) * u)
     simpa using pow_mem_weight_le (Submodule.zero_mem (weightAtMost p (fun _ : ι => n) K ω 0)) 0
   mul := fun {x y a b} ha hb => by
     show a * b ∈ weightAtMost p _ K ω (((x + y : ℤ) : ℝ) * u)

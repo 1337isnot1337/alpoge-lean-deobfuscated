@@ -33,7 +33,7 @@ open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : WeightedSupportData W} {η l : ℝ} {G : DigitFamily W j}
   [W.IsDense]
 
-variable {O : GrowthLiftData D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G) {G' q x : DigitFamily W (j + 1)}
+variable {O : GrowthLiftData D η l G} (h : WindowBounds p η l) (hG : Good D η l j G) {G' q x : DigitFamily W (j + 1)}
 
 include h hG
 

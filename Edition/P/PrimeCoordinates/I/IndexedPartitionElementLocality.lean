@@ -63,7 +63,7 @@ theorem determinedBy_restrict_of_dependsOn {Γ : Type} {Z : SampleDomain → Γ}
 
 variable {K : Type} [Field K] {W : EquivariantModel K}
 
-private theorem top_path_refines_index (I : Finset CoordSlot) : (PartitionPath.negStep (⊤ : CoordIndex CoordSlot) I).Adapted2 I := by
+private theorem top_path_refines_index (I : Finset CoordSlot) : (PartitionPath.negStep (⊤ : ConfigPartition CoordSlot) I).AdaptedTo I := by
   classical exact PartitionPath.supported_negative_step le_top
 
 theorem supported_index_element (I : Finset CoordSlot) : SupportedOn I (indexElement W I) := supported_of_adapted_path (top_path_refines_index I)
@@ -74,7 +74,7 @@ theorem smul_indexElement_of_renaming {g : RenamingGroup} (hg : Renaming g.1 I) 
   classical
   rw [indexElement, smul_F_of_adapted g ⟨I, top_path_refines_index I⟩]
   congr 1; funext t; simp only [PartitionPath.move, PartitionPath.negStep]; split_ifs
-  exacts [by ext a b; unfold CoordIndex.move; simp, by rw [top_inf_eq]; exact hg.agreeOn_move.2,
+  exacts [by ext a b; unfold ConfigPartition.move; simp, by rw [top_inf_eq]; exact hg.agreeOn_move.2,
     by ext; simp only [Setoid.top_def]; trivial]
 
 variable [W.IsDense] {u x : W.M.F}

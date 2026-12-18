@@ -14,12 +14,12 @@ open Matrix Finset HermitianTransfer HermitianTransfer.B HermitianTransfer.Conju
 open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex TensorMatrix domain2 siegelProof toR intToRat IsAdmissibleExtension coefficientNorm2 GramDeterminantBounds hCoordBounds LocalUniformization SpecialLieStructure BlockLieProducts LieDomainTransportByIsomorphism TorsionMatrixCompatibility CongruentMod PrimePowerOrbitLocalSpec map_mem2 IsReduced3)
 open Siegel4 (IsPlaneNorm graphPoint)
 open Siegel4.LevelCongruenceNormalizes (castMatrix_mul5 castMatrix_inv_mul4 isNearInteger_conj isNearInteger_inv)
-open GrowthBounds (ContainsSpecialLinear2 E Le exists_power_series_correction up le_E_of_le)
+open GrowthBounds (ScaleAtLeast65536 E Le le_E_succ_of_Le up le_E_of_le)
 open PureShimura2 (LieLattice2 periodPoints2 sameValueAt)
 open scoped Nat
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g n m N B M : ℕ}
-theorem exists_integral_lift_mod (exists_singleton_norm_lower_bound : hCoordBounds) (lin : GaloisAnnihilatorHeightBound) {L : LieLattice2 n} {J₀ : Fin n → ℝ} {c : PeriodRepresentation L J₀ g m} (h₀ : J₀ ∈ periodPoints2 L) {R : ℕ} (b : ContainsSpecialLinear2 R)
+theorem exists_integral_lift_mod (exists_singleton_norm_lower_bound : hCoordBounds) (lin : BoundedGeneralizedInverse) {L : LieLattice2 n} {J₀ : Fin n → ℝ} {c : PeriodRepresentation L J₀ g m} (h₀ : J₀ ∈ periodPoints2 L) {R : ℕ} (b : ScaleAtLeast65536 R)
     (s1 : (g + g) * (g + g) ≤ R) (s2 : n + m ≤ R) (h1 : ∀ i a b, HeightAtMost2 R (c.ρ i a b)) (h2 : ∀ i a b, HeightAtMost2 R (c.z i a b)) {a : SubFamily g}
     (z : a ∈ arithmeticSubgroup c.logHeight2) (h : CongruentMod (M * ((E 1 R)! * R !)) a.1 1) :
     ∃ X : Matrix (Fin n) (Fin n) ℤ, sameValueAt M X 1 ∧ UniformPowerComparison c a (X.map (Int.cast : ℤ → ℝ)) := by
@@ -75,14 +75,14 @@ theorem exists_integral_lift_mod (exists_singleton_norm_lower_bound : hCoordBoun
   refine congrArg (· + _) (sum_congr rfl fun j _ => ?_)
   rw [map_smul, hX, map_smul, map_smul, smul_add]
 theorem torsion_rigidity_chain (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (exists_singleton_norm_lower_bound : hCoordBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (map_arithmeticAction2 : LieDomainTransportByIsomorphism) (p : DomainPointsHaveHermitianLifts) (o : HermitianPointsHaveDomainLifts) :
-    GaloisAnnihilatorHeightBound → ThetaHeightBoundOfGeneratingSet → GrowthBounds.ExplicitProjectionEntryBound → PureShimuraBounds2.Ackermann2.uniformCongruenceLiftBound := by
+    BoundedGeneralizedInverse → ThetaHeightBoundOfGeneratingSet → GrowthBounds.ExplicitProjectionEntryBound → PureShimuraBounds2.Ackermann2.uniformCongruenceLiftBound := by
   rintro lin hLinAux hCond D g m c R hRAux sz ⟨t, t0, t1, red⟩ τ hTauAux
   obtain ⟨N, n1, hNSpec⟩ := hLinAux D g m c R hRAux sz
   obtain ⟨b, ⟨nR, -⟩, -⟩ := hRAux
   obtain ⟨hSzLeft, hHeightR, h1, h2⟩ := sz
   have hHeightLift : ∀ {q}, HeightAtMost2 R q → HeightAtMost2 (E 1 R) q := fun h => ⟨le_E_of_le 1 h.1, le_E_of_le 1 h.2⟩
-  have hAux := fun M a => exists_integral_lift_mod (M := M) exists_singleton_norm_lower_bound lin D.mem (b.E 1) (GrowthBounds.cross_layer_cons_zero b ((((Le.pairSub hSzLeft).add (.pairSub hSzLeft)).mul ((Le.pairSub hSzLeft).add (.pairSub hSzLeft)) :
-    Le 2 R _).mono)) (GrowthBounds.cross_layer_cons_zero b (((Le.pairSub nR).add (.pairSub hHeightR) : Le 1 R _).mono)) (fun _ _ _ => hHeightLift (h1 _ _ _))
+  have hAux := fun M a => exists_integral_lift_mod (M := M) exists_singleton_norm_lower_bound lin D.mem (b.E 1) (GrowthBounds.le_E_one_of_Le b ((((Le.pairSub hSzLeft).add (.pairSub hSzLeft)).mul ((Le.pairSub hSzLeft).add (.pairSub hSzLeft)) :
+    Le 2 R _).mono)) (GrowthBounds.le_E_one_of_Le b (((Le.pairSub nR).add (.pairSub hHeightR) : Le 1 R _).mono)) (fun _ _ _ => hHeightLift (h1 _ _ _))
     (fun _ _ _ => hHeightLift (h2 _ _ _)) (a := a)
   have dl := fun δ τ => stabilizes_of_near_identity routing_lower_bound overflow_le_bucket_capacity hBlock5 map_arithmeticAction2 (hCond g t R b hSzLeft t0 t1) red (scaleFilter locUnif (base_point_corresponds c l1)) hNSpec (Nat.lt_succ_self _) (δ := δ) (τ := τ)
   have u1 : E 1 R ≤ E 16 R := up le_rfl
@@ -93,7 +93,7 @@ theorem torsion_rigidity_chain (l1 : coefficientNorm2) (routing_lower_bound : Gr
   generalize E 1 R = y, E 12 R = w at hAux dl u1 hE12Le
   refine ⟨((g + g) * (g + g) * (w * N ^ 2 * (w * N ^ 2)) + N * (w * N ^ 2) + 1) * (3 * (x ! * y !)),
     mul_pos (Nat.succ_pos _) (mul_pos three_pos (mul_pos x.factorial_pos y.factorial_pos)),
-    up (exists_power_series_correction (k := 16) b (rowSchedule u1 hE1E1Le hE12Le u4 n1)), fun M _ hMProp δ h x₀ hx x' hx' e => ?_⟩
+    up (le_E_succ_of_Le (k := 16) b (rowSchedule u1 hE1E1Le hE12Le u4 n1)), fun M _ hMProp δ h x₀ hx x' hx' e => ?_⟩
   have z : δ ∈ arithmeticSubgroup c.logHeight2 := Subgroup.subset_closure (dl δ (τ x₀) (fun i j => (Int.natCast_dvd_natCast.2 ((dvd_mul_right _ _).mul_right _)).trans (h i j))
     (hTauAux x₀ hx).1 (e ▸ (hTauAux x' hx').1))
   replace h : CongruentMod (M * (x ! * y !)) δ.1 1 := fun i j => (Int.natCast_dvd_natCast.2 ((mul_comm M _).dvd.trans

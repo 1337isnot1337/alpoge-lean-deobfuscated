@@ -10,7 +10,7 @@ import P.Vojta.P.ProductBoundForGrowthIterates
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
@@ -89,7 +89,7 @@ lemma prod_rescaled_coeff_zero_pow {p : ℕ} [Fact p.Prime] {m δ n D : ℕ} {ι
 
 theorem cleared_perturbation_quotient_eq (hSub : WittFiltrationCriterion) {p : ℕ} [Fact p.Prime] {m Γ θ D N ε δ : ℕ}
     {K S ι : Type} [Field K] [CharP K p] [Field S] [Algebra K S] [Fintype ι] (hΓ : 2 * m + 2 ≤ Γ)
-    (Q : JetCoeffIndex K (m + 1) ι) (e : ι → ℤ) (R : CoordPolynomial K fun _ : Option ι ⊕ ι => m + 1)
+    (Q : WittCoordinatePolynomial K (m + 1) ι) (e : ι → ℤ) (R : CoordPolynomial K fun _ : Option ι ⊕ ι => m + 1)
     (hR : ∀ (A : Type) [CommRing A] [Algebra K A] (x u' : CoordinateFamily p ι A) (u : WittVector p A)
         (t : ι → A),
       (∀ l, IsUnit ((x l).coeff 0)) → IsUnit (u.coeff 0) →

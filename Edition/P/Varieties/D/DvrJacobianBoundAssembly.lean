@@ -65,13 +65,13 @@ theorem dvr_jacobian_bound_of_criterion : ImportedFoundations → chartIntegrali
   have hPsiMemV : ∀ t, ψ t ∈ V := fun t => by simpa only [eval₂_C] using (hEvalMemV (Classical.arbitrary _) (C t) 0 (isHomogeneous_C _ t)).1
   have hm := (o.gen N O _ G).2.2.1 d' (N - (n + 1)) hd
   have hChartExists : ∀ U : ValuationSubring R, (∀ t, ψ t ∈ U) → ∃ (l : Fin N) (S : Fin n → Fin N) (ι : Fin (N - (n + 1)) → Fin q) (κ : Fin (N - (n + 1)) → Fin N), (∀ j, z l j ∈ U) ∧
-      U.valuation (eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep G ι κ)) = 1 ∧ ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S := fun U h => by
+      U.valuation (eval₂ ψ (z l) (jacobianMinor G ι κ)) = 1 ∧ ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S := fun U h => by
     obtain ⟨l, hl⟩ := AuxInequalities.hundred_le_lam U x0
     simp only [← hZEq] at hl
     obtain ⟨φ, w, -, b, e⟩ := exists_restriction_to_valuationSubring ψ h hl
     obtain ⟨S, ι, κ, -, u, r⟩ := o.patchData N n 0 0 0 d' O U _ φ G _ l w hd can (Subtype.ext ((b l).trans (hZDiag l))) fun j => Subtype.ext ((e _).trans (hEvalZGZero l j))
     exact ⟨l, S, ι, κ, hl, (congrArg U.valuation (e _)).symm.trans ((U.valuation_eq_one_iff _).1 u), r⟩
-  have hChartOfMinor : ∀ (l : Fin N) (S : Fin n → Fin N) (ι : Fin (N - (n + 1)) → Fin q) (κ : Fin (N - (n + 1)) → Fin N), exists_eval_det_ne_zero_of_indep G ι κ ∉ P → (∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S) →
+  have hChartOfMinor : ∀ (l : Fin N) (S : Fin n → Fin N) (ι : Fin (N - (n + 1)) → Fin q) (κ : Fin (N - (n + 1)) → Fin N), jacobianMinor G ι κ ∉ P → (∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S) →
       ∀ u : Fin n → R, (∀ i, u i ∈ V) → V.valuation (map_log_jacobian_det D u) ≤ V.valuation (map_log_jacobian_det D fun k => z l (S k)) := fun l S ι κ a r u hu => AuxInequalities.bound D fun i => by
     have k := derivative_vector_mem_of_unit_jacobian D ψ hPsiMemV (fun t b => (congrArg (D b) (hψ t)).trans ((D b).map_algebraMap _)) (hZMemV l) (fun i => G (ι i)) κ (fun i => hEvalZGZero l _) (v1 l _ _ (hm ι κ) a)
       (M := Submodule.span V (Set.range fun k => AuxInequalities.derivVector2 D (z l (S k)))) fun j h => by
@@ -95,10 +95,10 @@ theorem dvr_jacobian_bound_of_criterion : ImportedFoundations → chartIntegrali
   obtain ⟨l, S, ι, κ, hZMemU, hMinorProp, r⟩ := hChartExists U hPsiMemU
   refine ⟨fun k => z l (S k), fun k => hZMemU _, ?_⟩
   rw [one_mul]
-  have hFrames : UniformBounds2.hFLe3 (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
+  have hFrames : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
     have := GenericPointBounds.homogeneousCoefficients_comp_equiv (GenericPointBounds.emptySumUnitProdFinEquiv n) homogeneousCoefficients_comp_equiv
     rwa [show y ∘ GenericPointBounds.emptySumUnitProdFinEquiv n = Sum.elim Empty.elim fun u : Unit × Fin n => y u.2 from funext (by rintro (⟨⟨⟩⟩ | _); rfl)] at this
-  have int : ∀ W : ValuationSubring R, (∀ a, algebraMap K R a ∈ W) → (∀ j, z l j ∈ W) → W.valuation (eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep G ι κ)) = 1 →
+  have int : ∀ W : ValuationSubring R, (∀ a, algebraMap K R a ∈ W) → (∀ j, z l j ∈ W) → W.valuation (eval₂ ψ (z l) (jacobianMinor G ι κ)) = 1 →
       W.valuation g ≤ W.valuation (map_log_jacobian_det D fun k => z l (S k)) ^ M := fun W a b e => by
     rw [← hZSmul] at e
     simp only [hZEq] at b ⊢
@@ -112,7 +112,7 @@ theorem dvr_jacobian_bound_of_criterion : ImportedFoundations → chartIntegrali
   obtain ⟨δ0, -, hDeltaBound⟩ := valuation_eq_one_iff7.1 hMinorProp
   have le' := hChartOfMinor l S ι κ (fun h => i (by
     obtain ⟨t, e⟩ := hEvalPiDvd l _ h
-    rw [show (algebraMap K R π)⁻¹ = eval₂ ψ (z l) t * (eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep G ι κ))⁻¹ from inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, ← e, mul_inv_cancel₀ δ0])]
+    rw [show (algebraMap K R π)⁻¹ = eval₂ ψ (z l) t * (eval₂ ψ (z l) (jacobianMinor G ι κ))⁻¹ from inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, ← e, mul_inv_cancel₀ δ0])]
     exact mul_mem (hEvalMemU t) hDeltaBound)) r _ fun k => hZMemV l₀ (S₀ k)
   have hNonzeroLe := nz hNonzero le'
   have hPowBound := (valuation_le_pow_iff_div_mem hNonzeroLe M).1 (le.trans (pow_le_pow_left₀ zero_le le' M))
@@ -128,7 +128,7 @@ theorem dvr_jacobian_bound_of_criterion : ImportedFoundations → chartIntegrali
     ⟨hXNeZero, fun f k h => (SetLike.ext_iff.1 hSatGenEq f).trans (thetaPowerProducts.1 f k h)⟩ (x0 l)
   have hLocalSmooth := o.baseData4 K (Algebra.adjoin K (Set.range fun j => x j / x l))
   have hZMemAdjoin : ∀ j, z l j ∈ Algebra.adjoin K (Set.range fun j => x j / x l) := fun j => Algebra.subset_adjoin ⟨j, (hZEq l j).symm⟩
-  have hEvalMemAdjoin : eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep G ι κ) ∈ Algebra.adjoin K (Set.range fun j => x j / x l) := eval₂_mem (fun _ _ => by rw [hψ]; exact Subalgebra.algebraMap_mem _ _) hZMemAdjoin
+  have hEvalMemAdjoin : eval₂ ψ (z l) (jacobianMinor G ι κ) ∈ Algebra.adjoin K (Set.range fun j => x j / x l) := eval₂_mem (fun _ _ => by rw [hψ]; exact Subalgebra.algebraMap_mem _ _) hZMemAdjoin
   obtain ⟨s, hs⟩ := norm2 _ hEvalMemAdjoin δ0 fun W a b => (valuation_le_pow_iff_div_mem hNonzeroLe M).1 (int W (fun t => a _ (Subalgebra.algebraMap_mem _ t)) (fun j => a _ (hZMemAdjoin j)) (valuation_eq_one_iff7.2 ⟨δ0, a _ hEvalMemAdjoin, b⟩))
   obtain ⟨k, hk⟩ := den ir (T := (eval₂Hom ψ (z l)).range) (fun t => ⟨C t, (eval₂_C _ _ _).trans (hψ t)⟩) (Set.range_subset_iff.2 fun j => ⟨X j, (eval₂_X _ _ _).trans (hZEq l j)⟩) hs
   obtain ⟨t, ht⟩ := AuxInequalities.mem_of_pow_mul_mem (T := Set.range (eval₂ ψ (z l))) un.1 un.2.1 (mul_mem (pow_mem (hEvalMemV l _ _ (hm ι κ)).1 s) hPowBound) (by

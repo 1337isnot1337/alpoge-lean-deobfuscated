@@ -7,7 +7,7 @@ approximation bounds for complex structures.
 import P.PureShimura.A.AdjointPairsUnderPositiveForms
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset
 
 section
@@ -77,7 +77,7 @@ omit [NeZero d] y in
 theorem oddPow_growth_bound (k : Fin d) : PolynomialAction G (CoordPolynomial c k) (T ^ d) := by
   unfold CoordPolynomial
   split_ifs
-  exacts [bounded_pow9 h a T1 t k, fun x => by simpa [q] using mul_nonneg (by positivity) (h.o153732 x)]
+  exacts [bounded_pow9 h a T1 t k, fun x => by simpa [q] using mul_nonneg (by positivity) (h.q_nonneg x)]
 theorem HasCyclicBasis.partitionEntropy {E s : ℝ} (o : PolynomialAction G M s) (s0 : 0 ≤ s) (l : G 0 0 ≤ E) (i j : Fin d) : |(G * M) i j| ≤ (1 + s) * (T ^ d * E) := by
   have : ∀ k, G k k ≤ T ^ d * E := fun k => by
     have := bounded_pow9 h a T1 t k (Pi.single 0 1)
@@ -123,4 +123,4 @@ theorem HasCyclicBasis.exists_integer_posDef_combination (hMulLe17 : 2 ≤ T) (h
       _ = 2 * 2 * E ^ 5 := by ring
       _ ≤ E * E * E ^ 5 := by gcongr
       _ = _ := by ring
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

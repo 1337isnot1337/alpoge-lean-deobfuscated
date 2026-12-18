@@ -158,7 +158,7 @@ theorem exists_infinite_subgroup_of_incidence [CharZero k] (hSubLemma : Speciali
   obtain ⟨Ξ, hXiRep⟩ : ∃ Ξ : G.RationalPoint2 K, Ξ.Has2 leadCoeffs :=
     importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hOmegaLeadCoeffs.2.2 ⟨o, hSome, by rw [hOmegaLeadCoeffs.2.1]; exact one_ne_zero⟩
   have hsub := hSubLemma k r ι ρ hρ ω G hω E K o leadCoeffs Ξ hOmegaLeadCoeffs hXiRep hAdjoinLeadCoeffs hValueDerivSpec
-  have hMapZoNe : algebraMap F E (z o) ≠ 0 := by simpa [extendedCoordinates2, mul_vec_eq_of_cm_fixed_torsion] using hzoNe
+  have hMapZoNe : algebraMap F E (z o) ≠ 0 := by simpa [extendedCoordinates2, extendedCoeffFactor] using hzoNe
   have hP1 : P.Has2 fun l => algebraMap F E (z l) / algebraMap F E (z o) := by
     convert hP.smul (inv_ne_zero hMapZoNe) using 1
     funext l
@@ -167,7 +167,7 @@ theorem exists_infinite_subgroup_of_incidence [CharZero k] (hSubLemma : Speciali
       aeval (fun l => algebraMap F E (z l) / algebraMap F E (z o)) q = 0 := by
     intro q hq
     have := hspec (rename (fun l => leadingCoefficientSpace (NonunitCoeffIndex σ) r (l, none)) q) (by rw [aeval_rename]; exact hq)
-    simpa [eval_rename, extendedCoordinates2, mul_vec_eq_of_cm_fixed_torsion, Function.comp_def] using this
+    simpa [eval_rename, extendedCoordinates2, extendedCoeffFactor, Function.comp_def] using this
   have hXiAtP : Ξ.Specialises2 E P :=
     (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hXiRep hP1 hOmegaLeadCoeffs.2.1 (div_self hMapZoNe)).2 hLeadVanishImp
   have hZeroCoordEq : ∀ s, ξ (leadingCoefficientSpace (NonunitCoeffIndex σ) r (o, some (s, 0))) = algebraMap F K (indexedCoeff σ s) := by
@@ -175,7 +175,7 @@ theorem exists_infinite_subgroup_of_incidence [CharZero k] (hSubLemma : Speciali
     obtain ⟨x, hx⟩ := RingHom.mem_fieldRange.1 (hZeroCoordMemRange s)
     have := hspec (X (leadingCoefficientSpace (NonunitCoeffIndex σ) r (o, some (s, 0))) - C x) (by simp [← hx])
     have hAlgNe2 : algebraMap F E (z o) ≠ 0 := hMapZoNe
-    simp [extendedCoordinates2, mul_vec_eq_of_cm_fixed_torsion, sub_eq_zero] at this
+    simp [extendedCoordinates2, extendedCoeffFactor, sub_eq_zero] at this
     rw [← hx, ← this]
     field_simp
     rfl

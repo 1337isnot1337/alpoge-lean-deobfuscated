@@ -1,7 +1,7 @@
 /- Reading edition
-Characterizes integrality over a coordinate polynomial ring via membership in all
-dominating valuation subrings, proves an inverse-power cancellation identity, and
-establishes a valuation integrality criterion.
+In characteristic zero, membership in every valuation subring containing
+the coordinates suffices for integrality over the coordinate ring.
+The proof also establishes the inverse-power cancellation formula.
 -/
 
 module

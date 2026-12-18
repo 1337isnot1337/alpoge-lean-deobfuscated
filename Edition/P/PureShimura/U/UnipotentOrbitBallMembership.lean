@@ -17,7 +17,7 @@ open PureShimura2.EntrywiseAnalyticAt.P (base_point_mem_domain)
 variable {D : Datum2}
 
 theorem additional_joint_input_proof (a : D.NilpotentConeData) {t : Fin a.m → ℝ} (t0 : ∀ j, 0 ≤ t j) {x : Vec2 D.n ℝ} (hx : x ∈ D.X) {g g' : SquareMatrix D.n ℝ} (hZero5 : hasFamilySizeWithAdvice D g)
-    (ra' : hasFamilySizeWithAdvice D g') (e : g' * g = 1) (ht : D.shift_invariant_of_le (a.coordVal fun j => I * t j) x (g *ᵥ D.y₀)) (j : Fin a.m) :
+    (ra' : hasFamilySizeWithAdvice D g') (e : g' * g = 1) (ht : D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x (g *ᵥ D.y₀)) (j : Fin a.m) :
     ∀ ζ ∈ ball (0 : ℂ) (t j), ∃ p, movesTo D (D.e2 (ζ • permutationTags (g' *ᵥ fun i => (a.N j i : ℝ)))) D.y₀ p := fun ζ hζ => by
   have hAux := domain_automorphism_properties3
   obtain ⟨p, hp⟩ := a.pos (Pi.single j ζ + fun j => I * t j) (fun k => by

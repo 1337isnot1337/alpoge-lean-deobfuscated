@@ -148,7 +148,7 @@ theorem exists_lifted_group_action (T : Closed2) {A : Type} (U : A → T.Sub Uni
     {Γ : Type} [Group Γ] (ψ : Γ → A → A) (one : ∀ α, U (ψ 1 α) = U α)
     (mul : ∀ g h α, U (ψ (g * h) α) = U (ψ g (ψ h α)))
     (volume3 : ∀ g {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (α : κ → A), IsRightInvertible v →
-      T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (ψ g (α i))) = T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (α i)))
+      T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan v fun i => U (ψ g (α i))) = T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.columnImageSpan v fun i => U (α i)))
     (base : ∃ α, U α = T.o ∧ ∀ g, U (ψ g α) = T.o)
     (shift : ∀ t α, ∃ α', U α' = T.scale2 t (U α) ∧ ∀ g, U (ψ g α') = T.scale2 t (U (ψ g α))) :
     ∃ a : T.GroupAction2 Γ, ∀ g α, a.app g (U α) = U (ψ g α) := by

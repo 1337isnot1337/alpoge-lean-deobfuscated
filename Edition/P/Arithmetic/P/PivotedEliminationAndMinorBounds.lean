@@ -60,7 +60,7 @@ private theorem exists_bounded_poly_lead (M : Matrix ι (Fin n) L) (r : Fin n �
 private theorem exists_triangular_factorization (M : Matrix ι (Fin n) L) (τ : Fin n → ι) (h : ∀ i, lead M τ i ≠ 0) :
     ∃ (Y : Matrix ι (Fin n) L) (B : Matrix (Fin n) (Fin n) L), M = Y * B ∧ (∀ i k, k < i → B i k = 0) ∧
       (∀ i, B i i * lead M τ i.castSucc = lead M τ i.succ) ∧
-      (∀ l i, Y l i * lead M τ i.succ = exists_eval_det_ne_zero_of_indep M τ i l) ∧ ∀ a i, a < i → Y (τ a) i = 0 := by
+      (∀ l i, Y l i * lead M τ i.succ = updatedLeadingMinor M τ i l) ∧ ∀ a i, a < i → Y (τ a) i = 0 := by
   classical
   choose c h₁ h₂ h₃ using fun i : Fin n => exists_normalized_column_combination M τ i (h i.castSucc)
   let C : Matrix (Fin n) (Fin n) L := fun j i => c i j
@@ -103,11 +103,11 @@ private theorem submatrix_mul_truncate {M Y : Matrix ι (Fin n) L} {B : Matrix (
   exact (sum_cast_le_eq_sum_of_zero_tail hm _ fun p hp => h a b p hp).symm
 
 private theorem det_unitriangular_submatrix_eq_one {Y : Matrix ι (Fin n) L} {τ : Fin n → ι} (hDiagOne3 : ∀ i, Y (τ i) i = 1)
-    (hNormNonneg8 : ∀ a i, a < i → Y (τ a) i = 0) {m : ℕ} (hm : m ≤ n) :
+    (hLowerTri : ∀ a i, a < i → Y (τ a) i = 0) {m : ℕ} (hm : m ≤ n) :
     (Y.submatrix (τ ∘ Fin.castLE hm) (Fin.castLE hm)).det = 1 := by
   rw [det_of_isLowerTriangular _ fun a b hab => ?_]
   · exact Finset.prod_eq_one fun a _ => hDiagOne3 _
-  · exact hNormNonneg8 _ _ (Fin.lt_def.2 (by simpa using hab))
+  · exact hLowerTri _ _ (Fin.lt_def.2 (by simpa using hab))
 
 private theorem lead_eq_det_mul_diag_prod {M Y : Matrix ι (Fin n) L} {B : Matrix (Fin n) (Fin n) L} (hM : M = Y * B)
     (hB : ∀ i k, k < i → B i k = 0) (r : Fin n → ι) (j : Fin (n + 1)) :

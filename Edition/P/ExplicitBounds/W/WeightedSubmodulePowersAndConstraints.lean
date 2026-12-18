@@ -1,6 +1,9 @@
 /- Reading edition
 Combines power estimates for weighted submodules to control powers of successive null
 spaces and describes how lattice operations act on satisfying polynomial submodules.
+Warning: the section names `Degree`, `NullStagePowers` and `SatisfyingPolynomials` do
+not describe their contents. `satisfyingPolynomials_inf` states that an infimum of
+expressions maps to a supremum of submodules.
 -/
 
 import P.ExplicitBounds.S.StageScaleGrowthAndMarginBounds
@@ -65,7 +68,7 @@ theorem sup_three_mul_pow_le {E b c : ℕ} (h : S ≤ weightAtMost p dep K ω y)
   exact sup_le ((mul_weightAtMost_pow_mul_pow_le _ _).trans z₁) ((mul_weightAtMost_pow_mul_pow_le _ _).trans z₂)
 
 end Degree
-section InitialColumn2
+section NullStagePowers
 variable {ι κ φ : Type} {p : ℕ} [Fact p.Prime] {n k : ℕ}
   {r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n)} {τ : ι → ℝ} {γ : ℕ → ℝ}
   {U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n}
@@ -109,8 +112,8 @@ theorem null_pow_mul_le_of_stage_bounds (m : ℕ → ℕ)
       push_cast
       linarith
 
-end InitialColumn2
-section CMFieldProperties2
+end NullStagePowers
+section SatisfyingPolynomials
 variable {L V : Type} [DecidableEq L] (p : ℕ) [Fact p.Prime] (dep : L → ℕ) (N : ℝ)
     (y : V → L → ℤ)
 def satisfyingPolynomials (w : LatticeExpression (ArithmeticCore.Constraint L V)) :
@@ -143,5 +146,5 @@ theorem mem_satisfyingPolynomials_join {w : LatticeExpression (ArithmeticCore.Co
     obtain ⟨_, h₃⟩ := mem_satisfyingPolynomials_iff.1 (ih fun x hx => hl x (List.mem_cons_of_mem _ hx))
     exact mem_satisfyingPolynomials_iff.2 ⟨h₁, h₂, h₃⟩
 
-end CMFieldProperties2
+end SatisfyingPolynomials
 end ArithBounds.PrimeDefectBounds

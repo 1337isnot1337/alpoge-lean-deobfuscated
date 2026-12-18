@@ -17,7 +17,7 @@ def graphMap (p : (Fin n → ℂ) × ℂ) : (Fin n → ℂ) × ℂ := (p.1, isUn
 theorem contDiff_root : ContDiff ℂ 1 fun p : (Fin n → ℂ) × ℂ => isUniformizer_of p.1 p.2 := by
   unfold isUniformizer_of
   fun_prop
-theorem compare_of_coordinate_dependence (p : (Fin n → ℂ) × ℂ) (h : deriv (isUniformizer_of p.1) p.2 ≠ 0) :
+theorem exists_equiv_hasStrictFDerivAt_graphMap (p : (Fin n → ℂ) × ℂ) (h : deriv (isUniformizer_of p.1) p.2 ≠ 0) :
     ∃ D : ((Fin n → ℂ) × ℂ) ≃L[ℂ] (Fin n → ℂ) × ℂ, HasStrictFDerivAt graphMap D.toContinuousLinearMap p := by
   obtain ⟨D, hD⟩ : ∃ D : ((Fin n → ℂ) × ℂ) →L[ℂ] ℂ, HasStrictFDerivAt (fun p => isUniformizer_of p.1 p.2) D p :=
     ⟨_, (contDiff_root (n := n)).contDiffAt.hasStrictFDerivAt one_ne_zero⟩
@@ -56,7 +56,7 @@ theorem cast_val_of_dvd (n0 : 0 < n) : IsCoveringMapOn (graphMap (n := n)) {q | 
     refine ((Polynomial.finite_setOf_isRoot P0).image (Prod.mk q.1)).subset fun p hp => ?_
     obtain rfl : graphMap p = q := hp
     exact ⟨p.2, (ev _).trans (sub_self _), rfl⟩
-  · obtain ⟨D, hD⟩ := compare_of_coordinate_dependence p (hp p.2 rfl)
+  · obtain ⟨D, hD⟩ := exists_equiv_hasStrictFDerivAt_graphMap p (hp p.2 rfl)
     exact ⟨_, hD.mem_toOpenPartialHomeomorph_source, rfl⟩
 
 theorem exists_unique_continuous_root {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedSpace ℝ E] {U : Set E} (hU : IsOpen U) (hc : Convex ℝ U)
@@ -102,7 +102,7 @@ theorem exists_unique_continuous_root {E : Type} [NormedAddCommGroup E] [NormedS
     exact congrArg Prod.snd h
   refine ⟨g, fun u hu => DifferentiableAt.differentiableWithinAt ?_, (dif_pos hu).trans (congrArg Prod.snd f1),
     fun u hu => (hZeroIff u hu _).1 (hRoot u hu), fun g' c r => un g g' gc c (fun u hu => (hZeroIff u hu _).1 (hRoot u hu)) r⟩
-  obtain ⟨D, hD⟩ := compare_of_coordinate_dependence (a u, g u) (hDerivNe u hu _ (hRoot u hu))
+  obtain ⟨D, hD⟩ := exists_equiv_hasStrictFDerivAt_graphMap (a u, g u) (hDerivNe u hu _ (hRoot u hu))
   have a1 := ad.differentiableAt (hU.mem_nhds hu)
   have h3 := hD.to_localInverse.hasFDerivAt.differentiableAt
   rw [show graphMap (a u, g u) = (a u, 0) from Prod.ext rfl (hRoot u hu)] at h3

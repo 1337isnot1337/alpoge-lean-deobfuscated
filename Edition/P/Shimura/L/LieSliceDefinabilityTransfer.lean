@@ -11,7 +11,7 @@ import P.MixedShimura.B.BlockLieActionsAndProductLoci
 
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura3.hTwoLeC
+namespace MixedShimura3.LiePairRepresentation
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MixedShimura3.L MixedShimura3.EmbeddingDomains MixedDatum MixedShimura2.LT.BlockSum
 open LinearGroup.isChartPlace (hJT concat_add smul_concat map_concat_comp concat_inj_iff concat_zero block_diag_mulVec_concat)
 open Siegel2 (CoordinateFamily MatrixFamily)
@@ -83,7 +83,7 @@ theorem exists_iterated_contraction {w d x y z : Vec2 n ℚ} {c : ℚ} (hAlphaW 
     inv_smul_smul₀ (two_ne_zero' ℚ)]
 omit e in
 theorem exists_translate_with_graph_difference (hyPolar : MixedShimura2.Special2.depth4 𝔲) {T : CoordinateFamily (g + r)} (h : T ∈ MixedShimura2.siegelBlockMatrices g r) {A} (u : A ∈ MixedShimura2.modular_uniform_below_budget g 𝔲) :
-    ∃ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T, ∃ φ : ℂ →ₗ[ℚ] ℚ, (MixedShimura2.inducedMap Z - MixedShimura2.inducedMap T).map φ = A := by
+    ∃ Z ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) T, ∃ φ : ℂ →ₗ[ℚ] ℚ, (MixedShimura2.inducedMap Z - MixedShimura2.inducedMap T).map φ = A := by
   have M := a.l.hML2 g r
   obtain ⟨S, s, rfl⟩ := (M.2.2.1 𝔲 A).1 u
   obtain ⟨hZProp3, hSpec50, hOptimalRelation, hOptimalSpec, -⟩ := (a.l.hSymmetricInput g r).2.1 _ h.2 (MixedShimura2.lowerUnit T) (MixedShimura2.hSignSq T + hqMem3 ℂ S)
@@ -121,7 +121,7 @@ theorem secondEmbed_bracket (x y : Fin n ⊕ Fin n → ℚ) : kappa43 e P e₂ (
   have h : ∀ x y, H e P *ᵥ ad D.L ℚ x *ᵥ y = ad B.E.L ℚ (H e P *ᵥ x) *ᵥ H e P *ᵥ y := fun x y => by
     rw [mulVec_mulVec, combined_map_intertwines_ad e a p, mulVec_mulVec]
   (congrArg₂ (hJT e₂) (h _ _) (h _ _)).trans ((congrArg (· *ᵥ _) (q.1 ℚ _ _)).trans (block_diag_mulVec_concat _ _ (_, _))).symm
-theorem eq_zero_of_zsmul_eq_zero {𝔥} {G : ShiftedBaseIndex E₂.n} (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ hermitianDomain2 D μ₀) : ExplicitAbc B B e₂ 𝔥 G (e.σ μ) (e.σ ν) ↔ (∀ A ∈ 𝔥, IsParabolicInfinitesimal A) ∧
+theorem eq_zero_of_zsmul_eq_zero {𝔥} {G : RationalSubspace E₂.n} (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ hermitianDomain2 D μ₀) : ExplicitAbc B B e₂ 𝔥 G (e.σ μ) (e.σ ν) ↔ (∀ A ∈ 𝔥, IsParabolicInfinitesimal A) ∧
     E₂.Sub G ∧ ∀ φ : ℂ →ₗ[ℚ] ℚ, blockSumRepresentation e (φ ∘ Sum.elim μ ν) ∈ 𝔥 ∧ kappa43 e P e₂ (φ ∘ Sum.elim μ ν) ∈ G := by
   obtain ⟨k, k1_2, k2⟩ := sigma_mem_and_period_identities e a p m
   obtain ⟨l, l1, hLSpec⟩ := sigma_mem_and_period_identities e a p m'
@@ -161,7 +161,7 @@ theorem one2 {G} (m : μ ∈ hermitianDomain2 D μ₀) (t : IsLieClosed2 D G) (n
     refine ⟨_, add_mem (t.2 s c).1 (t.2 s' c').2, ?_⟩
     rw [biquadratic_eval_difference_bounds a h.1 b, d, d']
     exact congrArg₂ left_auxiliary_condition_proof (congrArg _ (add_zero s)) (congrArg _ (zero_add s'))
-  · have s : ∀ x ∈ (⊤ : ShiftedBaseIndex n), ∀ y ∈ (⊤ : ShiftedBaseIndex n), ad D.L ℚ x *ᵥ y ∈ (⊤ : ShiftedBaseIndex n) := fun _ _ _ _ => trivial
+  · have s : ∀ x ∈ (⊤ : RationalSubspace n), ∀ y ∈ (⊤ : RationalSubspace n), ad D.L ℚ x *ᵥ y ∈ (⊤ : RationalSubspace n) := fun _ _ _ _ => trivial
     have m' : μ ∈ domain2 D μ₀ ⊤ := ⟨m, mem_rationalSpan_iff_forall_functional.2 fun _ => trivial⟩
     have o := induced_pair_admissible e a p s m'
     obtain ⟨ν, ⟨v, -⟩, rfl⟩ := lift e a p s m' (z := z) ⟨⟨((M _ _).1.1 h.1.1).2, o.1.2.1, MixedShimura2.BlockLieProducts.mem_rationalSpan_iff_forall_functional.2 fun φ => by
@@ -187,7 +187,7 @@ theorem one2 {G} (m : μ ∈ hermitianDomain2 D μ₀) (t : IsLieClosed2 D G) (n
     rintro _ ⟨x, u, rfl⟩ _ ⟨y, u', rfl⟩
     exact ⟨_, ⟨t.1 x u.1 y u'.1, (mem_of_eq_of_mem2 (pairEmbed_bracket e x y) (𝔭.lie_mem u.2 u'.2) :)⟩, secondEmbed_bracket e a p q x y⟩
 
-theorem eq_of_comp_equiv_symm_eq {𝔥} {G₂ : ShiftedBaseIndex E₂.n} (s : IsSaturated2 𝔲 𝔥) (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ hermitianDomain2 D μ₀) (h : ExplicitAbc B B e₂ 𝔥 G₂ (e.σ μ) (e.σ ν)) :
+theorem eq_of_comp_equiv_symm_eq {𝔥} {G₂ : RationalSubspace E₂.n} (s : IsSaturated2 𝔲 𝔥) (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ hermitianDomain2 D μ₀) (h : ExplicitAbc B B e₂ 𝔥 G₂ (e.σ μ) (e.σ ν)) :
     ∃ G, IsLieClosed2 D G ∧ eval2 D μ₀ μ G = {μ' ∈ hermitianDomain2 D μ₀ | ExplicitAbc B B e₂ 𝔥 G₂ (e.σ μ) (e.σ μ')} := by
   refine ⟨𝔥.toSubmodule.comap (blockSumRepresentation e) ⊓ G₂.comap (kappa43 e P e₂), ⟨fun x u y v => ⟨(mem_of_eq_of_mem2 (pairEmbed_bracket e x y) (𝔥.lie_mem u.1 v.1) :),
     (mem_of_eq_of_mem2 (secondEmbed_bracket e a p q x y) (h.2.2.1 _ u.2 _ v.2) :)⟩, fun y b => ?_⟩, Set.ext fun μ' => and_congr_right fun c =>
@@ -197,7 +197,7 @@ theorem eq_of_comp_equiv_symm_eq {𝔥} {G₂ : ShiftedBaseIndex E₂.n} (s : Is
   have h0 : H e P *ᵥ y = 0 := (combined_map_mulVec_eq_zero_iff e (R := ℚ)).2 ⟨B.sum_single_mul_eq.1 (by rw [ratCastMatrix_rat, p, z, project_block_matrix a, map_zero]), alpha_eq_zero_of_positive_grade2 e (k := 1) (D.low b)⟩
   have k := (sigma_mem_and_period_identities e a p m).1.1
   have l := (sigma_mem_and_period_identities e a p m').1.1
-  have o : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T := fun T u => ⟨u, by rw [sub_self]; exact zero_mem _⟩
+  have o : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, T ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) T := fun T u => ⟨u, by rw [sub_self]; exact zero_mem _⟩
   obtain ⟨Z, hZProp3, φ, hSpec50⟩ := exists_translate_with_graph_difference a e.hyPolar.1 k c
   obtain ⟨Z', hZAuxCondition, φ', hPhiAuxSpec⟩ := exists_translate_with_graph_difference a e.hyPolar.1 l c
   have s1 := s _ _ h.1 _ hZProp3 _ (o _ l)
@@ -214,4 +214,4 @@ theorem slice_definability_transfer : GenericFiberCorrespondence := fun _ _ _ _ 
   let ⟨_, p⟩ := exists_projected_rho_lift e a
   ⟨fun _ => one2 e a p q m, fun _ _ s _ => eq_of_comp_equiv_symm_eq e a p q s m⟩
 
-end MixedShimura3.hTwoLeC
+end MixedShimura3.LiePairRepresentation

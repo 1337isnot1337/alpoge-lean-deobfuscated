@@ -9,7 +9,7 @@ import P.NumberFields.P.PairedRowChartsAndFiltrationDistancesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone PairedRowGeometry
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone PairedRowGeometry
 
 section Pair
 variable {A : LocalExpansionData} {n : ℕ} {S : IntervalDimensionModel A n} {P : A.pairConsistencyIndicator} {𝒜 σ B : Type} [Fintype 𝒜]
@@ -65,30 +65,30 @@ private theorem sum_min_swapped_add_active_count (hPaired : IsDisjointPredecesso
 
 omit [Fintype σ] [DecidableEq σ] [Fintype B] in
 private theorem bot_order_profile_le_top (hPaired : IsDisjointPredecessorPairing top bot o)
-    (hIndicator6 : ∀ α l, level2 (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0) (β : B)
+    (hIndicator6 : ∀ α l, tailWeight (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0) (β : B)
     (l : ℕ) :
-    level2 (fun j : Fin n => orderIndicator o (bot β, j)) l ≤
-      level2 (fun j : Fin n => orderIndicator o (top β, j)) l := by
+    tailWeight (fun j : Fin n => orderIndicator o (bot β, j)) l ≤
+      tailWeight (fun j : Fin n => orderIndicator o (top β, j)) l := by
   rw [hIndicator6, hIndicator6, hPaired.2 β]
   split_ifs <;> first | exact le_rfl | exact zero_le_one | omega
 
 private theorem gram_form_add_right (S : IntervalDimensionModel A n) (f g h : σ × Fin n → ℝ) :
-    product_le_sections S f (fun q => g q + h q) = product_le_sections S f g + product_le_sections S f h := by
-  simp only [product_le_sections, mul_add, Finset.sum_add_distrib]
+    blockMinGramForm S f (fun q => g q + h q) = blockMinGramForm S f g + blockMinGramForm S f h := by
+  simp only [blockMinGramForm, mul_add, Finset.sum_add_distrib]
 
 private theorem gram_form_add_left (S : IntervalDimensionModel A n) (f g h : σ × Fin n → ℝ) :
-    product_le_sections S (fun q => f q + g q) h = product_le_sections S f h + product_le_sections S g h := by
-  simp only [product_le_sections, add_mul, Finset.sum_add_distrib]
+    blockMinGramForm S (fun q => f q + g q) h = blockMinGramForm S f h + blockMinGramForm S g h := by
+  simp only [blockMinGramForm, add_mul, Finset.sum_add_distrib]
 
 omit [Fintype B] in
 private theorem gram_order_self_eq_norm_sq (order : LevelWeightNormAndMassLaws) (S : IntervalDimensionModel A n) (ho : ∀ α, o α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o q : ℝ)) = hRelation3 S (orderIndicator o) 0 ^ 2 := by
+    blockMinGramForm S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o q : ℝ)) = hRelation3 S (orderIndicator o) 0 ^ 2 := by
   rw [(order S o ho).2.2.2.1 o ho, (order S o ho).1]
   simp
 
 private theorem gram_order_swapped_eq (order : LevelWeightNormAndMassLaws) (S : IntervalDimensionModel A n) (hPaired : IsDisjointPredecessorPairing top bot o)
     (ho : ∀ α, o α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) =
+    blockMinGramForm S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) =
       hRelation3 S (orderIndicator o) 0 ^ 2 - activeTopCount top o * S.κ := by
   rw [(order S o ho).2.2.2.1 (o ∘ swapPairedRows top bot) (fun α => ho _), (order S o ho).1,
     ← sum_min_swapped_add_active_count hPaired]
@@ -98,7 +98,7 @@ private theorem gram_order_swapped_eq (order : LevelWeightNormAndMassLaws) (S : 
 
 private theorem gram_swapped_order_eq (order : LevelWeightNormAndMassLaws) (S : IntervalDimensionModel A n) (hPaired : IsDisjointPredecessorPairing top bot o)
     (ho : ∀ α, o α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) (fun q => (orderIndicator o q : ℝ)) =
+    blockMinGramForm S (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) (fun q => (orderIndicator o q : ℝ)) =
       hRelation3 S (orderIndicator o) 0 ^ 2 - activeTopCount top o * S.κ := by
   rw [(order S (o ∘ swapPairedRows top bot) (fun α => ho _)).2.2.2.1 o ho, (order S o ho).1,
     ← sum_min_swapped_add_active_count hPaired]
@@ -109,7 +109,7 @@ private theorem gram_swapped_order_eq (order : LevelWeightNormAndMassLaws) (S : 
 omit [Fintype B] in
 private theorem gram_swapped_self_eq_norm_sq (order : LevelWeightNormAndMassLaws) (S : IntervalDimensionModel A n) (hPaired : IsDisjointPredecessorPairing top bot o)
     (ho : ∀ α, o α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ))
+    blockMinGramForm S (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ))
       (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) = hRelation3 S (orderIndicator o) 0 ^ 2 := by
   rw [(order S (o ∘ swapPairedRows top bot) (fun α => ho _)).2.2.2.1 (o ∘ swapPairedRows top bot)
     (fun α => ho _), (order S o ho).1]
@@ -198,7 +198,7 @@ private theorem pair_chart_sum_weights_independent (x y s : A.CoordPolynomial) (
       ring
     · rw [row_shear_apply_off_top _ _ _ h']
       simp only [scaleRows, bottom_row_scale_off_bot _ h', pair_chart_apply_off_pair _ _ _ h h']
-  rw [← point_to_model_unit_row_scaling S hP exists_uniform_multiplier_of_lifts f hu, ← hExpEqPow2 _ fun β => .inr fun l => (congrArg (level2 · l) (sym β)).le,
+  rw [← point_to_model_unit_row_scaling S hP exists_uniform_multiplier_of_lifts f hu, ← hExpEqPow2 _ fun β => .inr fun l => (congrArg (tailWeight · l) (sym β)).le,
     key, point_to_model_unit_row_scaling S hP exists_uniform_multiplier_of_lifts f' (is_unit_eval_bottom_row_scale P hb hd)]
 
 include point order hP exists_uniform_multiplier_of_lifts hPaired ho in

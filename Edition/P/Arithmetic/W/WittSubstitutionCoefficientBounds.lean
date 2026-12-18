@@ -9,7 +9,7 @@ import P.Arithmetic.D.DirectionalWittJetReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 private def weightFiltration (p : ℕ) (m c : ℕ) (K : Type) [Field K] {S η : Type} [CommRing S]
@@ -205,7 +205,7 @@ private theorem negative_weight_lower_bound {p m : ℕ} {ι : Type} (I : WittMul
 private theorem eval_coeff_mem_scaled_span (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {p : ℕ}
     [Fact p.Prime] {m Γ c k : ℕ} {K S ι κ η : Type} [Field K] [CharP K p] [CommRing S] [Algebra K S]
     {w : η → WittVector p S} (y : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1))
-    (hy : ∀ l, WittWeightAdmissible p m Γ c K w (-1) (y l)) (Q : JetCoeffIndex K (m + 1) ι) (hQ : Q ∈ weightAtMost p _ K 1 k)
+    (hy : ∀ l, WittWeightAdmissible p m Γ c K w (-1) (y l)) (Q : UniformCoordPolynomial K (m + 1) ι) (hQ : Q ∈ weightAtMost p _ K 1 k)
     (I : WittMultiIndex fun _ : κ => m + 1) :
     (ev K _ y Q).coeff I ∈ weightFiltration p m c K w
       (Finsupp.weight (coordinateWeight p m Γ) I + (2 * m + 1 : ℕ) * k * p ^ m) := by

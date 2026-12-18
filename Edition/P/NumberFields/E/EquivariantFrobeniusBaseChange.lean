@@ -49,16 +49,16 @@ theorem equivariant_of_base_change (A : EquivariantModel K) {N : FiniteRankModel
 theorem base_change_map_dim_bound [Fintype K] {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'} (B :
     FiniteRankModel.BaseChange M N)
     {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι K') (S : M.Sub ι) :
-    FiniteRankModel.size2 (M := N) ((B.app ι S).map (t.map fun x => x ^ Fintype.card K)) = FiniteRankModel.size2 (M :=
+    FiniteRankModel.relativeDimension (M := N) ((B.app ι S).map (t.map fun x => x ^ Fintype.card K)) = FiniteRankModel.relativeDimension (M :=
         N) ((B.app ι S).map t) := by
-  obtain ⟨F, _, s, -, rfl⟩ := ScalarExtension.exists_finite_field_lift_matrix t (⊥ : IntermediateField K K')
+  obtain ⟨F, _, s, -, rfl⟩ := ScalarExtension.exists_finite_extension_lift_matrix t (⊥ : IntermediateField K K')
   let φ := FiniteField.frobeniusAlgEquivOfAlgebraic K F
   let b := Module.finBasis K F
   have hs : (s.map F.val).map (fun x => x ^ Fintype.card K) = (s.map φ).map F.val := by
     ext k i
     simp [φ, FiniteField.coe_frobeniusAlgEquivOfAlgebraic]
   rw [hs]
-  refine mul_left_cancel₀ (ScalarExtension.card_slotIndex b).ne' ?_
+  refine mul_left_cancel₀ (ScalarExtension.basis_card_pos b).ne' ?_
   rw [B.reg F (b.map φ.toLinearEquiv) (s.map φ) S, B.reg F b s S]
   congr 2
   ext k i
@@ -68,8 +68,8 @@ theorem base_change_map_dim_bound [Fintype K] {M : FiniteRankModel.{0} K} {N : F
 theorem exists_frobenius_base_change [Fintype K] {A : EquivariantModel ℚ} {T : Closed2} {b : PlaceEmbedding A.M T}
     (r : FrobeniusPointReduction A b K) :
     ∃ r' : FrobeniusPointReduction A b K', ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι K') (S : A.M.Sub ι),
-      FiniteRankModel.size2 (M := r'.res.M) ((r'.red S).map (t.map fun x => x ^ Fintype.card K)) =
-        FiniteRankModel.size2 (M := r'.res.M) ((r'.red S).map t) := by
+      FiniteRankModel.relativeDimension (M := r'.res.M) ((r'.red S).map (t.map fun x => x ^ Fintype.card K)) =
+        FiniteRankModel.relativeDimension (M := r'.res.M) ((r'.red S).map t) := by
   obtain ⟨N, ⟨B⟩⟩ := r.res.M.exists_algebraic_base_change (K' := K')
   obtain ⟨a, ha⟩ := B.exists_lifted_group_action ⟨r.res.act, r.res.hActDim⟩
   refine ⟨{ res := (equivariant_of_base_change r.res B fun g => ha g Unit).transportModel
@@ -77,9 +77,9 @@ theorem exists_frobenius_base_change [Fintype K] {A : EquivariantModel ℚ} {T :
             dim_red := fun S => (B.hDimPreserved _ _).trans (r.dim_red S)
             redStep := fun x c hx => congrArg (B.app Unit) (r.redStep x c hx)
             map_renaming_eq_action := fun g ι _ S => (congrArg (B.app ι) (r.map_renaming_eq_action g ι S)).trans (ha g ι _).symm
-            red_add := fun S S' => (congrArg (B.app _) (r.red_add S S')).trans (B.app_prod _ _)
-            red_shift_bounds := fun t S => ?_ }, fun t S => base_change_map_dim_bound B t (r.red S)⟩
-  obtain ⟨le, rel⟩ := r.red_shift_bounds t S
+            red_blockSum := fun S S' => (congrArg (B.app _) (r.red_blockSum S S')).trans (B.app_prod _ _)
+            red_map_bounds := fun t S => ?_ }, fun t S => base_change_map_dim_bound B t (r.red S)⟩
+  obtain ⟨le, rel⟩ := r.red_map_bounds t S
   have e := B.mapComm (intMatrixCast K t) (r.red S)
   rw [intMatrixCast_map_algebraMap] at e
   exact ⟨e.symm.trans_le (OrderHomClass.mono (B.app _) le),

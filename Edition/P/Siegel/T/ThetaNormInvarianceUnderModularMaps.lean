@@ -47,7 +47,7 @@ theorem theta_norm_transforms_under_group {M : ℕ} {c : ℝ} {𝒯 : Finset (Fi
     have h' : (‖s‖ ^ 2) ^ (8 * M ^ 2) = ‖(den γ.1 σ).det‖ ^ (8 * M ^ 2) := by
       rw [← pow_mul, ← h]; ring_nf
     exact (pow_left_inj₀ (by positivity) (norm_nonneg _) hN).1 h'
-  have hMappedProductEq : ratIndicator M (U.map π.toEmbedding) (act2 γ.1 σ) = ∏ i ∈ U, (s * ζ i * bound_of_combined_polynomial_families M σ i) := by
+  have hMappedProductEq : ratIndicator M (U.map π.toEmbedding) (act2 γ.1 σ) = ∏ i ∈ U, (s * ζ i * thetaConstantAtLevel M σ i) := by
     simp only [ratIndicator, Finset.prod_map, Equiv.coe_toEmbedding, hsi]
   have hcard := hB.card U hU
   rw [hMappedProductEq, norm_prod]
@@ -69,10 +69,10 @@ theorem add_symm_int_mem_siegel_iff (σ : CoordinateFamily g) {B : Matrix (Fin g
 
 theorem norm_invariant_of_symm_translate (hSurjective3 : ReductionTheoryFacts) {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hB : Base g M c 𝒯)
     (h7 : ∀ γ : SubFamily g, ∀ τ ∈ siegelProof g,
-      ‖bound_of_combined_polynomial_families M (act2 γ.1 τ)‖ ^ 2 = ‖(den γ.1 τ).det‖ * ‖bound_of_combined_polynomial_families M τ‖ ^ 2)
+      ‖thetaConstantAtLevel M (act2 γ.1 τ)‖ ^ 2 = ‖(den γ.1 τ).det‖ * ‖thetaConstantAtLevel M τ‖ ^ 2)
     {B : Matrix (Fin g) (Fin g) ℤ} (hBs : B.IsSymm) {T : Finset (LayeredIndex g M)} (hT : T ∈ 𝒯) :
     ∃ T' ∈ 𝒯, ∀ σ ∈ siegelProof g, ‖ratIndicator M T σ‖ = ‖ratIndicator M T' (σ + B.map (Int.cast : ℤ → ℂ))‖ ∧
-      ‖bound_of_combined_polynomial_families M σ‖ = ‖bound_of_combined_polynomial_families M (σ + B.map (Int.cast : ℤ → ℂ))‖ := by
+      ‖thetaConstantAtLevel M σ‖ = ‖thetaConstantAtLevel M (σ + B.map (Int.cast : ℤ → ℂ))‖ := by
   obtain ⟨γ, hγ⟩ := (hSurjective3 g).1 (-B) (by simpa using hBs.neg)
   obtain ⟨T', hT', h⟩ := theta_norm_transforms_under_group hB hT γ
   refine ⟨T', hT', fun σ hσ => ?_⟩

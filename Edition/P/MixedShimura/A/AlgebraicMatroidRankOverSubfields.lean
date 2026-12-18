@@ -71,15 +71,15 @@ theorem le_eRk_range_iff_exists_indep {κ : Type} (K : Subfield ℂ) (z : κ →
   · rintro ⟨j, hj⟩
     exact ⟨_, range_comp_subset_range j z, hj.to_subtype_range, hj.injective.encard_range.trans (by simp)⟩
 
-def mem_roots_map_of_eval_eq_zero {κ : Type} (x : κ → ℂ) : Set ℂ := {t | ∃ c₀ c, t = x c / x c₀}
+def coordinateRatios {κ : Type} (x : κ → ℂ) : Set ℂ := {t | ∃ c₀ c, t = x c / x c₀}
 
 variable {κ : Type} [Fintype κ] (K : Subfield ℂ) {x : κ → ℂ}
 
-theorem finite_coordinate_ratios (x : κ → ℂ) : (mem_roots_map_of_eval_eq_zero x).Finite :=
+theorem finite_coordinate_ratios (x : κ → ℂ) : (coordinateRatios x).Finite :=
   (finite_range fun p : κ × κ => x p.2 / x p.1).subset fun _ ⟨a, b, h⟩ => ⟨(a, b), h.symm⟩
 
 omit [Fintype κ] in
-theorem erank_ratios_eq_erank_normalized_range {c₀ : κ} (h : x c₀ ≠ 0) : (arithmetic_action_mul4 K).eRk (mem_roots_map_of_eval_eq_zero x) = (arithmetic_action_mul4 K).eRk (range fun c => x c / x c₀) := by
+theorem erank_ratios_eq_erank_normalized_range {c₀ : κ} (h : x c₀ ≠ 0) : (arithmetic_action_mul4 K).eRk (coordinateRatios x) = (arithmetic_action_mul4 K).eRk (range fun c => x c / x c₀) := by
   refine le_antisymm (((arithmetic_action_mul4 K).eRk_mono ?_).trans_eq ((arithmetic_action_mul4 K).eRk_closure_eq _))
     ((arithmetic_action_mul4 K).eRk_mono fun _ ⟨c, e⟩ => ⟨c₀, c, e.symm⟩)
   rintro _ ⟨a, b, rfl⟩
@@ -88,14 +88,14 @@ theorem erank_ratios_eq_erank_normalized_range {c₀ : κ} (h : x c₀ ≠ 0) : 
   rw [mem_closure_iff_is_algebraic, ← div_div_div_cancel_right₀ h]
   exact isAlgebraic_algebraMap (⟨_, div_mem (m b) (m a)⟩ : ↥(K ⊔ Subfield.closure (range fun c => x c / x c₀)))
 
-theorem projective_rank_eq_erank_ratios (hx : x ≠ 0) : (growthRate K x : ℕ∞) = (arithmetic_action_mul4 K).eRk (mem_roots_map_of_eval_eq_zero x) := by
+theorem projective_rank_eq_erank_ratios (hx : x ≠ 0) : (growthRate K x : ℕ∞) = (arithmetic_action_mul4 K).eRk (coordinateRatios x) := by
   obtain ⟨c₀, h⟩ := Function.ne_iff.1 hx
   obtain ⟨N, hN⟩ := ENat.ne_top_iff_exists.1 (((arithmetic_action_mul4 K).eRk_le_encard _).trans_lt (finite_coordinate_ratios x).encard_lt_top).ne
   rw [← hN, Nat.cast_inj]
   refine IsGreatest.csSup_eq ⟨⟨c₀, (le_eRk_range_iff_exists_indep K (fun c => x c / x c₀) N).1 (hN.trans (erank_ratios_eq_erank_normalized_range K h)).le⟩, ?_⟩
   rintro n ⟨c, hj⟩
   exact Nat.cast_le.1 ((((le_eRk_range_iff_exists_indep K (fun a => x a / x c) n).2 hj).trans
-    ((arithmetic_action_mul4 K).eRk_mono (show _ ⊆ mem_roots_map_of_eval_eq_zero x from fun _ ⟨a, e⟩ => ⟨c, a, e.symm⟩))).trans_eq hN.symm)
+    ((arithmetic_action_mul4 K).eRk_mono (show _ ⊆ coordinateRatios x from fun _ ⟨a, e⟩ => ⟨c, a, e.symm⟩))).trans_eq hN.symm)
 
 theorem ratio_rank_descent : hLambdaR := by
   intro κ κ' _ _ K x y hx hy

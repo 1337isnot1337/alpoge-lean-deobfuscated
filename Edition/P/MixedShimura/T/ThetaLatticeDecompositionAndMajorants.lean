@@ -245,8 +245,8 @@ lemma ShiftedValuationMaxima.pow (T : ShiftedValuationMaxima (2 * l) φ ψ) (rel
   · rw [← dim_le_dim_iff_of_ne_zero (T.ne _) n0, dim_pow_of_ne_zero (T.ne P)]; simpa using (T.extendModuli relativeMass G).mul P n
   · rw [← dim_le_dim_iff_of_ne_zero n0 (T.ne _), dim_pow_of_ne_zero (T.ne P)]; simpa using (T.extendModuli relativeMass G).neg2.mul P n
 def pairSupportIndicator (o : UpperIndex r) (j : Fin r) : ℤ := o.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then 1 else 0
-lemma pairIndicator_cast_eq (o : UpperIndex r) (j : Fin r) : (pairSupportIndicator o j : ℚ) = mul_vec_eq_of_cm_fixed_torsion o j := by
-  rcases o with _ | p <;> simp [pairSupportIndicator, mul_vec_eq_of_cm_fixed_torsion]
+lemma pairIndicator_cast_eq (o : UpperIndex r) (j : Fin r) : (pairSupportIndicator o j : ℚ) = pairIndicator o j := by
+  rcases o with _ | p <;> simp [pairSupportIndicator, pairIndicator]
 lemma exists_pair_eq_single (i : Fin r) : ∃ o, pairSupportIndicator o = Pi.single i 1 := ⟨some ⟨(i, i), le_rfl⟩, by ext j; simp [pairSupportIndicator, Pi.single_apply]⟩
 lemma exists_pair_eq_single_add {i i' : Fin r} (h : i ≠ i') : ∃ o, pairSupportIndicator o = Pi.single i 1 + Pi.single i' 1 := by
   wlog c : i ≤ i' generalizing i i'

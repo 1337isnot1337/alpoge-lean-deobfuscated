@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that every Zariski-closed subgroup of algebraic points admits the required
-structural subgroup, by obtaining derivation, basis and transcendence data from an
-auxiliary construction.
+Construct a divisible subgroup of finite index in a Zariski-closed
+subgroup. Its points are exactly the specializations of a single
+generating point. A finite cover by translates gives the index bound.
 -/
 
 module

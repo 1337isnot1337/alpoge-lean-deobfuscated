@@ -183,27 +183,27 @@ theorem abs_det_le_scaled_block_bounds {ι κ μ β : Type} [Fintype ι] [Fintyp
         mul_le_mul hA₂ hA₁ (f.nonneg _) (mul_nonneg (pow_nonneg (f.nonneg s) _) hA2Nonneg)
     _ = f s ^ card μ * A₂ * A₁ := rfl
 
-def scale_transfer_props (β : Type) [Fintype β] (w : Option Nat.Primes) : ℚ := w.elim ((card β : ℚ) + 1) fun _ => 1
+def placeScale (β : Type) [Fintype β] (w : Option Nat.Primes) : ℚ := w.elim ((card β : ℚ) + 1) fun _ => 1
 
 def transferCost (μ β : Type) [Fintype μ] [Fintype β] (w : Option Nat.Primes) : ℝ :=
   w.elim ((card μ : ℝ) * Real.log ((card β : ℝ) + 1)) fun _ => 0
 
-theorem place_scale_ne_zero (β : Type) [Fintype β] (w : Option Nat.Primes) : scale_transfer_props β w ≠ 0 := by
+theorem place_scale_ne_zero (β : Type) [Fintype β] (w : Option Nat.Primes) : placeScale β w ≠ 0 := by
   cases w with
-  | none => simp only [scale_transfer_props, Option.elim]; positivity
-  | some q => simp [scale_transfer_props]
+  | none => simp only [placeScale, Option.elim]; positivity
+  | some q => simp [placeScale]
 
 theorem stageFactor_pow_eq_exp (hP : AbcCriteria.stages2.ProductFormulaProperties) (μ β : Type) [Fintype μ] [Fintype β] (w : Option Nat.Primes) :
-    AbcCriteria.stages2.stageFactor w (scale_transfer_props β w) ^ card μ = Real.exp (transferCost μ β w) := by
+    AbcCriteria.stages2.stageFactor w (placeScale β w) ^ card μ = Real.exp (transferCost μ β w) := by
   rw [hP.1]
   cases w with
   | none =>
     have h : (0 : ℝ) < (card β : ℝ) + 1 := by positivity
-    simp only [scale_transfer_props, transferCost, AbcCriteria.placeNorm, Option.elim]
+    simp only [placeScale, transferCost, AbcCriteria.placeNorm, Option.elim]
     rw [Real.exp_nat_mul, Real.exp_log h]
     push_cast
     rw [abs_of_pos h]
-  | some q => simp [scale_transfer_props, transferCost, AbcCriteria.placeNorm]
+  | some q => simp [placeScale, transferCost, AbcCriteria.placeNorm]
 
 theorem nonarch_sum_le_one3 {β : Type} [Fintype β] (f : AbsoluteValue ℚ ℝ) (hf : IsNonarchimedean f) (b : β → ℚ)
     (hb : ∀ j, f (b j) ≤ 1) : f (∑ j, b j) ≤ 1 :=
@@ -212,7 +212,7 @@ theorem nonarch_sum_le_one3 {β : Type} [Fintype β] (f : AbsoluteValue ℚ ℝ)
 
 theorem placeNorm_reduction_le_one (hP : AbcCriteria.stages2.ProductFormulaProperties) (β : Type) [Fintype β] (w : Option Nat.Primes) (a : ℚ) (b t : β → ℚ)
     (ha : AbcCriteria.stages2.stageFactor w a ≤ 1) (hb : ∀ j, AbcCriteria.stages2.stageFactor w (b j) ≤ 1) (ht : ∀ j, AbcCriteria.stages2.stageFactor w (t j) ≤ 1) :
-    AbcCriteria.stages2.stageFactor w ((scale_transfer_props β w)⁻¹ * (a - ∑ j, t j * b j)) ≤ 1 := by
+    AbcCriteria.stages2.stageFactor w ((placeScale β w)⁻¹ * (a - ∑ j, t j * b j)) ≤ 1 := by
   have hValLeOne : ∀ j, AbcCriteria.stages2.stageFactor w (t j * b j) ≤ 1 := fun j => by
     rw [map_mul]
     calc AbcCriteria.stages2.stageFactor w (t j) * AbcCriteria.stages2.stageFactor w (b j) ≤ 1 * 1 :=
@@ -221,9 +221,9 @@ theorem placeNorm_reduction_le_one (hP : AbcCriteria.stages2.ProductFormulaPrope
   cases w with
   | none =>
     set f := AbcCriteria.stages2.stageFactor none
-    have hs : f (scale_transfer_props β none) = (card β : ℝ) + 1 := by
+    have hs : f (placeScale β none) = (card β : ℝ) + 1 := by
       rw [hP.1]
-      simp only [scale_transfer_props, AbcCriteria.placeNorm, Option.elim]
+      simp only [placeScale, AbcCriteria.placeNorm, Option.elim]
       push_cast
       exact abs_of_pos (by positivity)
     have hsum : f (∑ j, t j * b j) ≤ card β :=
@@ -237,7 +237,7 @@ theorem placeNorm_reduction_le_one (hP : AbcCriteria.stages2.ProductFormulaPrope
     linarith
   | some q =>
     have hf := hP.2.1 q
-    simp only [scale_transfer_props, Option.elim, inv_one, one_mul]
+    simp only [placeScale, Option.elim, inv_one, one_mul]
     rw [sub_eq_add_neg]
     refine (hf _ _).trans (max_le ha ?_)
     rw [(AbcCriteria.stages2.stageFactor (some q)).map_neg]
@@ -274,7 +274,7 @@ theorem determinant_bound_assembly : DeterminantBoundStatement := by
     have h2 : (0 : ℝ) ≤ card β := Nat.cast_nonneg _
     nlinarith
   · intro w C' C hC
-    have key := abs_det_le_scaled_block_bounds (AbcCriteria.stages2.stageFactor w) (scale_transfer_props β w) (place_scale_ne_zero β w) (placeNorm_reduction_le_one hP β w) (WittCoeffFiltrationBound2 w 1 x) (M w)
+    have key := abs_det_le_scaled_block_bounds (AbcCriteria.stages2.stageFactor w) (placeScale β w) (place_scale_ne_zero β w) (placeNorm_reduction_le_one hP β w) (WittCoeffFiltrationBound2 w 1 x) (M w)
       (fun u => by rw [(hM w).2 u]; simp only [hP.1]) V W U (Real.exp (-o w)) (Real.exp (-o' w))
       (Real.exp_pos _).le (Real.exp_pos _).le (fun D' D h => (hP.1 w _).le.trans (h₁ w D' D h))
       (fun E' E h => (hP.1 w _).le.trans (h₂ w E' E h)) C' C hC

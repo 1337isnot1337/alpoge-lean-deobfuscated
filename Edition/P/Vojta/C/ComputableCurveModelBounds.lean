@@ -20,8 +20,8 @@ def PlaneModelHeightBound2 (A : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F] 
 
 theorem PlaneModelHeightBound2.mono {A : ℕ → ℕ} (c : Computable A) (h : PlaneModelHeightBound2 A) :
     ∃ B, Computable B ∧ Monotone B ∧ PlaneModelHeightBound2 B := by
-  obtain ⟨B, hBGrowth, hBMono2, le⟩ := ShiftChainCondition.of_computable c
-  refine ⟨B, hBGrowth, hBMono2, fun F _ _ C S a two good ha => h F C S a two good (le_trans ?_ ha)⟩
+  obtain ⟨B, hBComp, hBMono2, le⟩ := ShiftChainCondition.of_computable c
+  refine ⟨B, hBComp, hBMono2, fun F _ _ C S a two good ha => h F C S a two good (le_trans ?_ ha)⟩
   have : A (C.genus2 + finrank ℚ F) ≤ B (C.genus2 + finrank ℚ F) := le _
   gcongr
 

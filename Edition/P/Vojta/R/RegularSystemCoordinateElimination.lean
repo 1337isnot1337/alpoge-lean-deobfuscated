@@ -1,6 +1,7 @@
 /- Reading edition
 Constructs a bounded system of monic and renamed equations and derives a nonzero
-specialized polynomial relation for each coordinate of a regular solution.
+specialized polynomial relation for each coordinate of a regular solution. Despite its
+name, jacobianMatrix is this family of equations, not a matrix.
 -/
 
 import P.Vojta.M.MinimalPolynomialLiftRelations
@@ -61,7 +62,7 @@ theorem combined_equations_bounded (hB : PolynomialBoundProperties) {g : ℕ} (h
   · exact hBProj _ _ _ (hBProj _ _ _ (hR _) _) _
 
 theorem is_regular_system_at_of_simple_roots {K : Type} [Field K] (p : σ × Fin d → K) (w : σ ⊕ ν → K)
-    (hBelowFind : ∀ s, aeval (Sum.elim p w) (truncatedMonicPoly d (n s) s (.inl s)) = 0)
+    (hTruncatedMonicEqZero : ∀ s, aeval (Sum.elim p w) (truncatedMonicPoly d (n s) s (.inl s)) = 0)
     (hPDerivNe : ∀ s, aeval (Sum.elim p w) (pderiv (.inr (.inl s)) (truncatedMonicPoly d (n s) s (.inl s))) ≠ 0)
     (hR : ∀ u, aeval (fun o : Option σ => o.elim (w (.inr u)) (w ∘ .inl)) (R (f u)) = 0)
     (hR' : ∀ u, aeval (fun o : Option σ => o.elim (w (.inr u)) (w ∘ .inl)) (pderiv none (R (f u))) ≠ 0) :
@@ -79,7 +80,7 @@ theorem is_regular_system_at_of_simple_roots {K : Type} [Field K] (p : σ × Fin
   refine ⟨fun i _ => ?_, fun v _ hvMem => ?_⟩
   · rw [aeval_subst]
     rcases i with s | u
-    · exact hBelowFind s
+    · exact hTruncatedMonicEqZero s
     · simp only [jacobianMatrix, aeval_rename, Function.comp_assoc]
       rw [← Function.comp_assoc, hCompEq]
       exact hR u

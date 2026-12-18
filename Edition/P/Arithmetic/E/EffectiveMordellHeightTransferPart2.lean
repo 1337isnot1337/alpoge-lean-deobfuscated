@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the required prime selection bound and base supplement, then transfers height
-estimates to superelliptic equations and smooth plane curves.
+Use prime selection to control shifted height multipliers and weighted parameter heights.
+Transfer these bounds to superelliptic equations and to ratios on smooth plane curves.
 -/
 
 import P.Arithmetic.E.EffectiveMordellHeightStatements

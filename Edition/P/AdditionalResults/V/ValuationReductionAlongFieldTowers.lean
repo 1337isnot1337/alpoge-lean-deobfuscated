@@ -98,7 +98,7 @@ theorem expTower [CharZero k] [IsAlgClosed L] (hy : AlgebraicIndependent k y) (j
     have : CharZero (algClosureStage k y j) := charZero_of_injective_algebraMap (algebraMap k _).injective
     have pm : ∀ z : Fin n → L, (∀ i : Fin n, y i - z i ∈ algClosureStage k y i) → prob z j ∈ algClosureStage k y j ∧ prob z j ≠ 0 := fun z b =>
       ⟨prod_mem fun i e => mem_prefix_closure_of_sub_mem (Finset.mem_filter.1 e).2 (b i), Finset.prod_ne_zero_iff.2 fun i _ => hNeZero i _ (b i)⟩
-    obtain ⟨l', H', s1, s2⟩ := exists_power_series_correction (transcendental_over_prefix_closure hy j) (fun i => algebraic_over_adjoin_next_generator j (h1 i)) O
+    obtain ⟨l', H', s1, s2⟩ := exists_base_bounds_for_gaussNormalized_valuation (transcendental_over_prefix_closure hy j) (fun i => algebraic_over_adjoin_next_generator j (h1 i)) O
       (Z := {ζ | ∃ z : Fin n → L, (∀ i : Fin n, y i - z i ∈ algClosureStage k y i) ∧ prob z j = ζ.1}) ⟨⟨_, (pm y (by simp)).1⟩, y, by simp, rfl⟩
       (fun ⟨z, b, e⟩ => (pm z b).2 e) fun c ζ ⟨z, b, e⟩ i => (h2 _ (up z j c c.2 b) i).trans_eq (by rw [prefix_prod_update_last, e]; rfl)
     obtain ⟨O', z, a, i₀, o', hValSpec, b, hMinpoly5, g, e⟩ := ih j.2.le O o (by simpa using t) l' (fun i => H' i) (fun i => (H' i).2)

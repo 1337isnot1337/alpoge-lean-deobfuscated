@@ -17,12 +17,12 @@ namespace JacobianMinor
 
 theorem eval_jacobian_minor2 {N c : ℕ} {A J k : Type} [CommRing A] [CommRing k] (G : J → Poly2 N A) (ι : Fin c → J)
     (κ : Fin c → Fin N) (φ : A →+* k) (x : Fin N → k) :
-    eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) = (Matrix.of fun i j => eval₂ φ x (pderiv (κ j) (G (ι i)))).det :=
+    eval₂ φ x (jacobianMinor G ι κ) = (Matrix.of fun i j => eval₂ φ x (pderiv (κ j) (G (ι i)))).det :=
   (eval₂Hom φ x).map_det _
 
 theorem eval_jacobian_minor_succ_eq_zero {N c : ℕ} {A J k : Type} [CommRing A] [Field k] (G : J → Poly2 N A) (hG : IsLocalCompleteIntersection c G)
     (φ : A →+* k) (x : Fin N → k) (hx : On2 (gen G) φ x) (ι : Fin (c + 1) → J) (κ : Fin (c + 1) → Fin N) :
-    eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) = 0 := by
+    eval₂ φ x (jacobianMinor G ι κ) = 0 := by
   obtain ⟨ι₀, hIota, h, hh, hNonzero⟩ := hG k φ x hx
   have h0 : eval₂ φ x h ≠ 0 := by
     intro z
@@ -61,7 +61,7 @@ theorem complete_intersection_generic_of_special {N c d : ℕ} {A E L J : Type} 
     (nz : ProjectiveNullstellensatz) (G : J → Poly2 N A) (hG : ∀ j, (G j).IsHomogeneous d) (ε : A →+* E) (hε : Function.Injective ε)
     (φ : A →+* L) (hs : IsLocalCompleteIntersection c (quarterMin φ G)) : MinorsNonvanishing c (quarterMin ε G) := by
   classical
-  let H : J ⊕ ((Fin c → J) × (Fin c → Fin N)) → Poly2 N A := Sum.elim G fun p => exists_eval_det_ne_zero_of_indep G p.1 p.2
+  let H : J ⊕ ((Fin c → J) × (Fin c → Fin N)) → Poly2 N A := Sum.elim G fun p => jacobianMinor G p.1 p.2
   obtain ⟨u, e, hu, hl⟩ := nz N A _ L H (Sum.elim (fun _ => d) fun _ => c * (d - 1)) φ
     (by
       rintro (j | p)
@@ -108,18 +108,18 @@ theorem generic_complete_intersection_proof : GeneratorLaws → NullstellensatzS
   haveI : CharZero E := charZero_of_injective_ringHom hε
   obtain ⟨e₀, u₁, hu₁, h₁⟩ := hNext N A J G (fun _ => d) hG
   obtain ⟨q, z, hz, hu1, hu₂, h₂⟩ := hOrbit N A J Unit ((Fin (c + 1) → J) × (Fin (c + 1) → Fin N) × Fin N) G (fun _ => d)
-    (fun p _ => X p.2.2 ^ e₀ * exists_eval_det_ne_zero_of_indep G p.1 p.2.1) (fun _ => 0) hG
+    (fun p _ => X p.2.2 ^ e₀ * jacobianMinor G p.1 p.2.1) (fun _ => 0) hG
   refine ⟨u₁ * hu1, mul_ne_zero hu₁ hu₂, fun L _ φ hφ hs => ?_⟩
   rw [map_mul] at hφ
   refine ge N c E J _ (complete_intersection_generic_of_special gb nz G hG _ hε φ hs) fun ι κ l => ⟨e₀, ?_⟩
   obtain ⟨a, ha⟩ := h₂ L φ (right_ne_zero_of_mul hφ) (fun _ => 1) (fun _ => isHomogeneous_one _ _) (by
     rintro ⟨ι, κ, l⟩
-    have hLift := hReduction N c L J (quarterMin φ G) hs (exists_eval_det_ne_zero_of_indep (quarterMin φ G) ι κ) (AlgebraicClosure L) (algebraMap _ _)
+    have hLift := hReduction N c L J (quarterMin φ G) hs (jacobianMinor (quarterMin φ G) ι κ) (AlgebraicClosure L) (algebraMap _ _)
       fun x hx => eval_jacobian_minor_succ_eq_zero _ hs _ x hx ι κ
-    have hh : (exists_eval_det_ne_zero_of_indep (quarterMin φ G) ι κ).IsHomogeneous ((c + 1) * (d - 1)) :=
+    have hh : (jacobianMinor (quarterMin φ G) ι κ).IsHomogeneous ((c + 1) * (d - 1)) :=
       (gb N L J (quarterMin φ G)).2.2.1 d (c + 1) (fun j => (hG j).map φ) ι κ
     have hm := (h₁ L φ (left_ne_zero_of_mul hφ) (e₀ + (c + 1) * (d - 1)) (Nat.le_add_right _ _)).1
-      (X l ^ e₀ * exists_eval_det_ne_zero_of_indep (quarterMin φ G) ι κ) ((isHomogeneous_X_pow l e₀).mul hh)
+      (X l ^ e₀ * jacobianMinor (quarterMin φ G) ι κ) ((isHomogeneous_X_pow l e₀).mul hh)
       ((hom_isSaturated (gen (quarterMin φ G))).mul_mem_left _ hLift)
     simpa only [Finset.univ_unique, Finset.sum_singleton, mul_one, map_mul, map_pow, map_X,
       ((gb N A J G).2.2.2 L φ).2.1] using hm)

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines approximations of a level step and a graded component to decrease the level
-parameter by 1/k while controlling error and degree.
+Under degree estimates and C₀ ≥ 10, eventually projects local rational bounds to box-law
+lifts and combines lifts at two sizes to lower the interpolation parameter α by 1/k.
 -/
 
 module
@@ -41,48 +41,48 @@ theorem approximable_of_good_approx : ∀ᶠ s : Sc in scaleFilter, ∀ (𝒮 : 
     (∀ p, Eqv (x p) ∧ Le (x p) (partitionValue (𝒮 p).W)) → s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L → IsRat d y (s.t + 1) D →
     GoodApprox 𝒮 ς e y x L → ς ≤ ε → e + s.invLambdaPow 1 ≤ ε → HasBoxLawLifts d 𝒮 x z ε D := by
   filter_upwards [eventually_approx_of_small_change (A := A) (n := n) h₀ 1,
-      BoxLaw.eventually_sizeParams_of_large_radius n (C₀ := C₀) (by omega)]
-    with s controlled_approx_of_same_point eventually_sizeParams_of_large_radius 𝒮 x y L z ς e ε D hx hz hL hy hl hSigmaLe he L' hL'
+      BoxLaw.eventually_uniform_prime_power_approx n (C₀ := C₀) (by omega)]
+    with s hSmallChange eventually_sizeParams_of_large_radius 𝒮 x y L z ς e ε D hx hz hL hy hl hSigmaLe he L' hL'
   obtain ⟨g, hg⟩ := hL.conj hL'
   exact ⟨g • y, hy.g hA g,
-    (controlled_approx_of_same_point 𝒮 ς e _ x _ L' hx (eventually_sizeParams_of_large_radius z L' hz hL') hg
-        (hl.g (fun p => (hx p).1) hL.compare_of_coordinate_dependence g)).mono hSigmaLe he⟩
+    (hSmallChange 𝒮 ς e _ x _ L' hx (eventually_sizeParams_of_large_radius z L' hz hL') hg
+        (hl.g (fun p => (hx p).1) hL.isLocal g)).mono hSigmaLe he⟩
 
 theorem level_step_approximable_of_local_bounds (C₁ : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter,
     ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ) (α z ς e ε D : ℝ) (L : SampleDomain → ℤ)
     (w : A.M.F) (u : ∀ p, (𝒮 p).W.M.F), j < n → α ∈ Set.Icc (0 : ℝ) 1 → s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L →
-    IsRat d w (s.lam ^ C₁) D → D ≤ 2 * s.J ^ 2 → (ForMostGoodPrimes ς fun p => dist (A.restrictValue p.1 w)
-        ((𝒮 p).shiftIncrement (u p)) ≤ e) →
+    IsRat d w (s.lam ^ C₁) D → D ≤ 2 * s.J ^ 2 → (ForMostGoodPrimes ς fun p => dist (A.reduceFiltration p.1 w)
+        ((𝒮 p).pushforward (u p)) ≤ e) →
     (∀ p E, PrimePowerApproximation s E L → dist (stabilizerProj L (u p)) ((𝒮 p).T.interpolated j α E) ≤ s.invLambdaPow 1) →
     ς + s.invLambdaPow 1 ≤ ε → e + 4 * s.invLambdaPow 1 ≤ ε → ε ≤ 1 / 2 →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) z ε (D + s.lam ^ C') := by
   obtain ⟨C', hProj⟩ := exists_rational_projection_approx (n := n) hA h₀ (C₁ + 1)
   refine ⟨C', ?_⟩
   filter_upwards [hProj, eventually_approx_bounded_radius (n := n) hA h₀ 1, approximable_of_good_approx (n :=
-      n) hA h₀, BoxLaw.eventually_sizeParams_of_large_radius n (C₀ := C₀) (by omega),
-    eventually_invPowers_pos_antitone, eventually_unitIntervalModel, eventually_log_power_absorption n 0 1, eventually_le_lambda 1]
-    with s hProj hDistBound2 hLim3 eventually_sizeParams_of_large_radius ⟨_, invLogPow, pos,
-        anti⟩ hw hn hl 𝒮 j α z ς e ε D L w u hj hα hz hL hParam6 hD controlled_approx_of_same_point hu hSigmaLe he hε
+      n) hA h₀, BoxLaw.eventually_uniform_prime_power_approx n (C₀ := C₀) (by omega),
+    eventually_invPowers_pos_antitone, eventually_windowScaleBounds, eventually_log_power_absorption n 0 1, eventually_le_lambda 1]
+    with s hProj hBoundedRadiusApprox hOfGoodApprox eventually_sizeParams_of_large_radius ⟨_, invLogPow, pos,
+        anti⟩ hw hn hl 𝒮 j α z ς e ε D L w u hj hα hz hL hRatW hD hLocalApprox hu hSigmaLe he hε
   have invLambdaPow : s.invLambdaPow (C₁ + 1) ≤ s.invLambdaPow 1 := anti (by omega)
-  have hw₀ : 0 ≤ dyadicScale s.etaOfScale := by linarith [hw.hLowerLe, hw.pos]
-  obtain ⟨w', hProjectedBound, -, hDistLe17⟩ := hProj 𝒮 L w _ D u hL.compare_of_coordinate_dependence hParam6
+  have hw₀ : 0 ≤ windowLogWidth s.etaOfScale := by linarith [hw.hLowerLe, hw.pos]
+  obtain ⟨w', hProjectedBound, -, hDistLe17⟩ := hProj 𝒮 L w _ D u hL.isLocal hRatW
       (pow_le_pow_right₀ hl (by omega)) hD
   have lift : GoodApprox 𝒮 (ς + s.invLambdaPow 1) (e + 2 * s.invLambdaPow 1) w' (fun p => (𝒮 p).T.interpolated j α) L :=
-    (controlled_approx_of_same_point.conj2 hDistLe17).mono (by linarith) fun p ⟨h₁, h₂⟩ E hE => by
+    (hLocalApprox.conj2 hDistLe17).mono (by linarith) fun p ⟨h₁, h₂⟩ E hE => by
       have h₃ := hu p E hE
       rw [← (𝒮 p).dist_pushforward] at h₃
-      linarith [dist_triangle (A.restrictValue p.1 w') ((𝒮 p).shiftIncrement (stabilizerProj L (u p)))
-          ((𝒮 p).shiftIncrement ((𝒮 p).T.interpolated j α E))]
-  have unit : √(n * dyadicScale s.etaOfScale) ≤ 1 := by
+      linarith [dist_triangle (A.reduceFiltration p.1 w') ((𝒮 p).pushforward (stabilizerProj L (u p)))
+          ((𝒮 p).pushforward ((𝒮 p).T.interpolated j α E))]
+  have unit : √(n * windowLogWidth s.etaOfScale) ≤ 1 := by
     have h₁ : s.invLogPow 1 ≤ 1 := by simpa [Sc.invLogPow] using invLogPow (Nat.zero_le 1)
-    have h₂ : n * dyadicScale s.etaOfScale ≤ n * s.invLogPow 2 := by gcongr; exact hw.variance_le_two
+    have h₂ : n * windowLogWidth s.etaOfScale ≤ n * s.invLogPow 2 := by gcongr; exact hw.windowLogWidth_le
     rw [pow_zero, mul_one] at hn
     exact Real.sqrt_le_one.2 (by linarith)
-  obtain ⟨y, hy, hlift⟩ := hDistBound2 𝒮 _ _ _ _ w' _ L (fun p E hE => ⟨((𝒮 p).T.growth_geodesic_moments_and_bounds j hj α hα E hE).1,
-    (norm_levelStep_le _ hj hα hw₀ hE).trans unit, ((levelStep_symmetric _ hj hα).outputNode E hE).mean2⟩)
+  obtain ⟨y, hy, hlift⟩ := hBoundedRadiusApprox 𝒮 _ _ _ _ w' _ L (fun p E hE => ⟨((𝒮 p).T.growth_geodesic_moments_and_bounds j hj α hα E hE).1,
+    (norm_levelStep_le _ hj hα hw₀ hE).trans unit, ((levelStep_symmetric _ hj hα).inFixedPolar E hE).firstMoment⟩)
         (eventually_sizeParams_of_large_radius z L hz hL) (by linarith)
     (by linarith [pos 1]) hProjectedBound lift
-  exact hLim3 𝒮 _ y L z _ _ ε _ (fun p => ⟨(levelStep_symmetric _ hj hα).eqv,
+  exact hOfGoodApprox 𝒮 _ y L z _ _ ε _ (fun p => ⟨(levelStep_symmetric _ hj hα).eqv,
       levelStep_le_partitionElement _ hj hα⟩) hz hL hy hlift hSigmaLe (by linarith)
 
 theorem approximable_level_step_sub_inv (C₁ : ℝ) (κ : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter,
@@ -90,67 +90,67 @@ theorem approximable_level_step_sub_inv (C₁ : ℝ) (κ : ℕ) : ∃ C' : ℕ, 
     k ≤ 2 * s.t ^ κ → ∀ α z ε₁ ε₂ D₁ D₂ : ℝ, 30 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → 1 / 2 ≤ α → α ≤ 1 →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) (z / 2 + s.logSizeBound n C₀) ε₁ D₁ →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) (z - Real.log (halfExpFloor z)) ε₂ D₂ →
-    k * (ε₁ + ε₂) ≤ √(dyadicScale s.etaOfScale) / (16 * √n * √s.t) → D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 →
+    k * (ε₁ + ε₂) ≤ √(windowLogWidth s.etaOfScale) / (16 * √n * √s.t) → D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j (α - 1 / k)) z (ε₁ + ε₂ + 2 * s.etaOfScale *
-        √(dyadicScale s.etaOfScale) / k + s.invLogPow (κ + 5))
-      (D₁ + D₂ + s.residueRatio * Real.log (halfExpFloor z) + s.lam ^ C') := by
+        √(windowLogWidth s.etaOfScale) / k + s.invLogPow (κ + 5))
+      (D₁ + D₂ + s.degreeSlope * Real.log (halfExpFloor z) + s.lam ^ C') := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact ⟨0, .of_forall fun _ _ _ _ hj => absurd hj (Nat.not_lt_zero _)⟩
   obtain ⟨c₁, hFirstEstimate⟩ := exists_rat_split_level_approx (n := n) hA h₀ C₁ κ
   obtain ⟨c₂, hSecondEstimate⟩ := level_step_approximable_of_local_bounds (n := n) hA h₀ 4
   refine ⟨c₁ + c₂ + 1, ?_⟩
   filter_upwards [hFirstEstimate, hSecondEstimate, eventually_split_scale_coords n (C₀ := C₀) (by omega),
-      exists_pair_approx_linear_combination n h₀ 1, BoxLaw.eventually_sizeParams_of_large_radius n (C₀ := C₀) (by omega),
+      exists_pair_approx_linear_combination n h₀ 1, BoxLaw.eventually_uniform_prime_power_approx n (C₀ := C₀) (by omega),
     eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_level_tolerance_bounds hn κ,
-        eventually_sqrt_variance_bounds, eventually_unitIntervalModel, eventually_scaled_variance_bounds,
+        eventually_sqrt_variance_bounds, eventually_windowScaleBounds, eventually_scaled_variance_bounds,
         eventually_invLambda_le_invLogPow 16 (κ + 5), eventually_invPowers_pos_antitone,
     eventually_mul_log_pow_le_lambda 2 κ, eventually_mul_lambda_pow_le_J 2 c₁, eventually_mul_lambda_pow_le_J (2 * C₁) 1,
         eventually_scale_pos, eventually_le_log 8, eventually_goodPrimeCount_pos h₀]
-    with s hFirstEstimate hSecondEstimate hSpec23 hloc eventually_sizeParams_of_large_radius ⟨hΔ,
-        _⟩ ⟨weight_test_cost_bound, _⟩ ⟨_, hBound20⟩ hw ⟨_, slope⟩ hti ⟨_, invLogPow, pos, _⟩ hκ hc₁ hC₁
-      ⟨_, hLe3, hLamPowLeJ⟩ ht hLogPowLe 𝒮 j k hj hk hkBound7 α z ε₁ ε₂ D₁ D₂ hz hzJ hα hα' h₁ h₂ hε hDFirst hDSecond
+    with s hFirstEstimate hSecondEstimate hSplitCoords hloc eventually_sizeParams_of_large_radius ⟨hΔ,
+        _⟩ ⟨hLevelTol, _⟩ ⟨_, hSqrtScaleLe⟩ hw ⟨_, slope⟩ hti ⟨_, invLogPow, pos, _⟩ hκ hc₁ hC₁
+      ⟨_, hTLeLam, hLamLeJ⟩ ht hGoodPrimesPos 𝒮 j k hj hk hkBound7 α z ε₁ ε₂ D₁ D₂ hz hzJ hα hα' h₁ h₂ hε hDFirst hDSecond
   have hk' : (5 : ℝ) ≤ k := by exact_mod_cast hk
-  have hEightLeJ : 8 ≤ s.J := ht.trans (hLe3.trans hLamPowLeJ)
+  have hEightLeJ : 8 ≤ s.J := ht.trans (hTLeLam.trans hLamLeJ)
   obtain ⟨hQ, -, hQAux⟩ := floor_exp_half_log_bounds (show 0 ≤ z by linarith)
   have hk₀ : (0 : ℝ) ≤ 1 / k := by positivity
   have hk₁ : (1 : ℝ) / k ≤ 1 / 5 := by gcongr
   have m₁ : α - 1 / k ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
   have m₂ : (1 : ℝ) / k ∈ Set.Icc (0 : ℝ) 1 := ⟨hk₀, by linarith⟩
-  have hScaleEstimate := centeredCoord_nearly_uniform (J := s.J) (z := z / 2 + s.logSizeBound n C₀) (by linarith) (by linarith) 0
+  have hBoxX := centeredCoord_nearly_uniform (J := s.J) (z := z / 2 + s.logSizeBound n C₀) (by linarith) (by linarith) 0
   have sY := centeredCoord_nearly_uniform (J := s.J) (z := z - Real.log (halfExpFloor z)) (by linarith) (by linarith) 1
-  obtain ⟨hSupport, hg, hSupportAux⟩ := hSpec23 z 0 1 hz fun h => zero_ne_one (congrArg Prod.snd h)
-  choose g hg using fun v : Fin k => hg (branchSpace k v) (by
-    simpa [branchSpace] using (Nat.cast_le.2 v.2.le).trans (hkBound7.trans hκ))
-  choose E' hSupportAux using hSupportAux
-  choose E₁ E₂ exists_uniform_multiplier_of_lifts controlled_approx_of_same_point hu using fun p =>
+  obtain ⟨hSplitBox, hg, hSplitApprox⟩ := hSplitCoords z 0 1 hz fun h => zero_ne_one (congrArg Prod.snd h)
+  choose g hg using fun v : Fin k => hg (negatedNodeIndex k v) (by
+    simpa [negatedNodeIndex] using (Nat.cast_le.2 v.2.le).trans (hkBound7.trans hκ))
+  choose E' hSplitApprox using hSplitApprox
+  choose E₁ E₂ hPairUniform hPairProjErr hu using fun p =>
       hloc p (𝒮 p).W ((𝒮 p).T.interpolated j (α - 1 / k)) ((𝒮 p).T.interpolated j (1 / k)) _ _
     (halfExpFloor z) (E' p) (levelStep_symmetric _ hj m₁) (levelStep_symmetric _ hj m₂)
         (levelStep_le_partitionElement _ hj m₁) (levelStep_le_partitionElement _ hj m₂)
-        hScaleEstimate.compare_of_coordinate_dependence sY.compare_of_coordinate_dependence
-    (eventually_sizeParams_of_large_radius z _ (by linarith) hSupport) (hSupportAux p).1 (hSupportAux p).2.1 (hSupportAux p).2.2
-  obtain ⟨y₁, r₁, l₁⟩ := h₁ _ hScaleEstimate
+        hBoxX.isLocal sY.isLocal
+    (eventually_sizeParams_of_large_radius z _ (by linarith) hSplitBox) (hSplitApprox p).1 (hSplitApprox p).2.1 (hSplitApprox p).2.2
+  obtain ⟨y₁, r₁, l₁⟩ := h₁ _ hBoxX
   obtain ⟨y₂, r₂, l₂⟩ := h₂ _ sY
-  obtain ⟨w, hParam6, hDistLe17⟩ := hFirstEstimate 𝒮 j k (halfExpFloor z) α ε₁ ε₂ D₁ D₂ ⟨_, _,
-      hScaleEstimate.compare_of_coordinate_dependence, sY.compare_of_coordinate_dependence, y₁, y₂, r₁, r₂,
+  obtain ⟨w, hRatW, hDistLe17⟩ := hFirstEstimate 𝒮 j k (halfExpFloor z) α ε₁ ε₂ D₁ D₂ ⟨_, _,
+      hBoxX.isLocal, sY.isLocal, y₁, y₂, r₁, r₂,
       l₁, l₂, g, E₁, E₂,
-    exists_uniform_multiplier_of_lifts, fun p v => line_pair_approx_of_rename_error (by linarith)
-        (exists_uniform_multiplier_of_lifts p) (controlled_approx_of_same_point p) (hg v)⟩ hj hk hkBound7 hQ
+    hPairUniform, fun p v => line_pair_approx_of_rename_error (by linarith)
+        (hPairUniform p) (hPairProjErr p) (hg v)⟩ hj hk hkBound7 hQ
         (by linarith) hα hα' hε hDFirst hDSecond
-  have hw₁ : 0 ≤ 2 * s.etaOfScale * √(dyadicScale s.etaOfScale) / k := by have := hw.pos; positivity
-  refine approximable_mono (hSecondEstimate 𝒮 j _ z _ _ _ _ _ w _ hj m₁ (by linarith) hSupport hParam6 ?_ hDistLe17 hu
+  have hw₁ : 0 ≤ 2 * s.etaOfScale * √(windowLogWidth s.etaOfScale) / k := by have := hw.pos; positivity
+  refine approximable_mono (hSecondEstimate 𝒮 j _ z _ _ _ _ _ w _ hj m₁ (by linarith) hSplitBox hRatW ?_ hDistLe17 hu
       (by linarith [pos 1])
     (by linarith) ?_) le_rfl (by linarith [add_powers_le_power_sum_succ (show 2 ≤ s.lam by linarith) c₁ c₂])
-  · have h₃ : s.residueRatio * Real.log (halfExpFloor z) ≤ s.lam * (C₁ * s.J) :=
+  · have h₃ : s.degreeSlope * Real.log (halfExpFloor z) ≤ s.lam * (C₁ * s.J) :=
       mul_le_mul slope (by linarith) (Real.log_natCast_nonneg _) (by linarith)
     have h₄ : 2 * C₁ * s.lam ^ 1 * s.J ≤ s.J * s.J := by gcongr
     nlinarith
   · have inv : s.t⁻¹ ≤ 8⁻¹ := by gcongr
     have h₃ : s.invLogPow (κ + 5) ≤ s.t⁻¹ := by simpa [Sc.invLogPow] using invLogPow (show 1 ≤ κ + 5 by omega)
-    have h₄ := le_mul_of_one_le_left (add_nonneg (error_nonneg l₁ hLogPowLe) (error_nonneg l₂ hLogPowLe))
+    have h₄ := le_mul_of_one_le_left (add_nonneg (error_nonneg l₁ hGoodPrimesPos) (error_nonneg l₂ hGoodPrimesPos))
       (show (1 : ℝ) ≤ k by linarith)
-    have h₅ : 2 * s.etaOfScale * √(dyadicScale s.etaOfScale) / k ≤ 2 * (1 / 4) * 8⁻¹ / 1 := by
+    have h₅ : 2 * s.etaOfScale * √(windowLogWidth s.etaOfScale) / k ≤ 2 * (1 / 4) * 8⁻¹ / 1 := by
       gcongr
-      exacts [hw.small.le, hBound20.trans inv, by linarith]
+      exacts [hw.small.le, hSqrtScaleLe.trans inv, by linarith]
     linarith
 
 end AuxiliaryTheory.PrimeCoordinates.LevelStepLifting

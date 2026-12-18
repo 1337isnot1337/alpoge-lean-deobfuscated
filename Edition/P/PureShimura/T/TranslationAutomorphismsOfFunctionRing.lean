@@ -13,7 +13,7 @@ set_option maxHeartbeats 1000000
 noncomputable section
 namespace PureShimura2.matrixSubring2.ModelTranslations
 open Matrix Filter Topology Complex ChartDerivations2
-open scaleFactor5 (LocalAlgebraicChart isChartAnalyticAt effective_etale_lifting_of_growth)
+open scaleFactor5 (LocalAlgebraicChart isChartAnalyticAt weightedPullback)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (mem_polynomialGrowth_of_eqOn)
 variable {D : Datum2} (K : LocalAlgebraicChart D) (h : PointCountHypotheses) {g : SquareMatrix D.n ℝ} {f : Vec2 D.n ℝ → ℂ} {y : Vec2 D.n ℝ}
@@ -28,12 +28,12 @@ theorem isAutomorphismMatrix_ofReal (a : hasFamilySizeWithAdvice D g) : N.isAuto
   exact congrArg _ this⟩
 section
 include K h
-theorem slash_eval_eq (a : hasFamilySizeWithAdvice D g) (f : Vec2 D.n ℝ → ℂ) (hy : y ∈ D.X) : effective_etale_lifting_of_growth D (g.map ofReal) 0 f y = f (g *ᵥ y) := by
-  rw [effective_etale_lifting_of_growth, pow_zero, div_one, (h.hcLe2 D K _ (isAutomorphismMatrix_ofReal a) y hy _ (((h.cn D).2.1 g a).2 y hy)).1]
-theorem hcLe2 (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomialGrowthFunctions) (hy : y ∈ D.X) : isChartAnalyticAt D (effective_etale_lifting_of_growth D (g.map ofReal) 0 f) y ∧
-    ∀ x, K.directionalDerivative11 0 x (effective_etale_lifting_of_growth D (g.map ofReal) 0 f) y = effective_etale_lifting_of_growth D (g.map ofReal) 0 (K.directionalDerivative11 0 (g.map ofReal *ᵥ x) f) y :=
+theorem slash_eval_eq (a : hasFamilySizeWithAdvice D g) (f : Vec2 D.n ℝ → ℂ) (hy : y ∈ D.X) : weightedPullback D (g.map ofReal) 0 f y = f (g *ᵥ y) := by
+  rw [weightedPullback, pow_zero, div_one, (h.hcLe2 D K _ (isAutomorphismMatrix_ofReal a) y hy _ (((h.cn D).2.1 g a).2 y hy)).1]
+theorem hcLe2 (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomialGrowthFunctions) (hy : y ∈ D.X) : isChartAnalyticAt D (weightedPullback D (g.map ofReal) 0 f) y ∧
+    ∀ x, K.directionalDerivative11 0 x (weightedPullback D (g.map ofReal) 0 f) y = weightedPullback D (g.map ofReal) 0 (K.directionalDerivative11 0 (g.map ofReal *ᵥ x) f) y :=
   (h.hcLe2 D K _ (isAutomorphismMatrix_ofReal a) y hy _ (((h.cn D).2.1 g a).2 y hy)).2.2.2 0 f (holomorphic h m (a.2 y hy))
-theorem slash_mem_growth (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomialGrowthFunctions) : effective_etale_lifting_of_growth D (g.map ofReal) 0 f ∈ D.polynomialGrowthFunctions := by
+theorem slash_mem_growth (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomialGrowthFunctions) : weightedPullback D (g.map ofReal) 0 f ∈ D.polynomialGrowthFunctions := by
   obtain ⟨C, k, b⟩ := m.2
   obtain ⟨A, p, e⟩ := g.mulVecLin.toContinuousLinearMap.bound
   refine ⟨(h.it D _).1.2 fun y hy => (hcLe2 K h a m hy).1, |C| * (1 + A) ^ k, k, fun y hy => ?_⟩
@@ -41,7 +41,7 @@ theorem slash_mem_growth (a : hasFamilySizeWithAdvice D g) (m : f ∈ D.polynomi
   rw [slash_eval_eq K h a f hy, mul_assoc, ← mul_pow]
   exact (b _ (a.2 _ hy)).trans (mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (by positivity) (by nlinarith [norm_nonneg y]) k)
     (by positivity) (abs_nonneg C))
-theorem slash_lift_eval (a : hasFamilySizeWithAdvice D g) (F : R D) (p : D.X) : effective_etale_lifting_of_growth D (g.map ofReal) 0 (lift F) p.1 = F.1 ⟨_, a.2 _ p.2⟩ :=
+theorem slash_lift_eval (a : hasFamilySizeWithAdvice D g) (F : R D) (p : D.X) : weightedPullback D (g.map ofReal) 0 (lift F) p.1 = F.1 ⟨_, a.2 _ p.2⟩ :=
   (slash_eval_eq K h a _ p.2).trans (lift_apply2 F ⟨_, a.2 _ p.2⟩)
 end
 def pullbackAlgHom2 (a : hasFamilySizeWithAdvice D g) : R D →ₐ[ℂ] R D where
@@ -100,9 +100,9 @@ theorem pull (a : hasFamilySizeWithAdvice D g) : ∃ π : M D ≃ₐ[ℂ] M D, �
   exact ⟨⟨fun m _ => r' m, fun m => let ⟨F, G, w⟩ := m (a.2 y hy); mem_localRing2 ((r F G).2 w)⟩,
     fun m => let ⟨F, G, w⟩ := r' m; (val_eq_div ((r F G).2 w)).trans (val_eq_div w).symm⟩
 include K h in
-theorem left_supplement_of_base (N k : ℕ) (hPos13 : 0 < N) (hThreeDvd3 : 3 ∣ N) (hK6 : 0 < k) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (a : M D) (m : a ∈ CoordPolynomial D y)
-    (i : ∀ γ ∈ D.level2 N, ∀ x ∈ D.X, a ∈ CoordPolynomial D x → a ∈ CoordPolynomial D (act2 γ x) → val (act2 γ x) a = val x a) : ∃ j f g, D.hFLe3 N (k * j) f ∧
-      D.hFLe3 N (k * j) g ∧ g y ≠ 0 ∧ ∀ x ∈ D.X, a ∈ CoordPolynomial D x → val x a * g x = f x := by
+theorem exists_ratio_of_level_invariant (N k : ℕ) (hPos13 : 0 < N) (hThreeDvd3 : 3 ∣ N) (hK6 : 0 < k) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (a : M D) (m : a ∈ CoordPolynomial D y)
+    (i : ∀ γ ∈ D.level2 N, ∀ x ∈ D.X, a ∈ CoordPolynomial D x → a ∈ CoordPolynomial D (act2 γ x) → val (act2 γ x) a = val x a) : ∃ j f g, D.IsAutomorphicForm N (k * j) f ∧
+      D.IsAutomorphicForm N (k * j) g ∧ g y ≠ 0 ∧ ∀ x ∈ D.X, a ∈ CoordPolynomial D x → val x a * g x = f x := by
   obtain ⟨F, G, r⟩ := m hy
   have hRAux := ne_zero_of_eval_ne_zero3 r.2.1
   have inv : ∀ (γ : D.level2 N) x (hx : x ∈ D.X), lift F (act2 γ.1 x) * G.1 ⟨x, hx⟩ = F.1 ⟨x, hx⟩ * lift G (act2 γ.1 x) := fun γ x hx => by
@@ -132,7 +132,7 @@ theorem left_supplement_of_base (N k : ℕ) (hPos13 : 0 < N) (hThreeDvd3 : 3 ∣
     rw [mul_right_comm, r.2.2, ← map_mul, ← map_mul, c])))
   rw [val_eq_div r', div_mul_eq_mul_div, div_eq_iff r'.2.1]
   exact this
-theorem shiftDerivation {a : M D} {F G : R D} (r : DegreeCompatible y a F G) (w : Fin K.N → ℂ) :
+theorem fderiv_val_pt {a : M D} {F G : R D} (r : DegreeCompatible y a F G) (w : Fin K.N → ℂ) :
     fderiv ℂ (fun u => val (K.pt u) a) (K.cd y) w = val y (derivationMap K h (K.B *ᵥ w) a) := by
   have hLiftF := differentiableAt_pullback (K := K) (lift_mem F) r.1
   have hLiftG := differentiableAt_pullback (K := K) (lift_mem G) r.1
@@ -169,6 +169,6 @@ theorem core_statements_holds (it : scaleFactor5.ChartAnalyticityLaws) (valuatio
   ⟨{ M := M D, O := CoordPolynomial D, val := val, ξ := derivationMap K h, v := fun q => ι (basisElement K q), monoElt := coordDerivation_commutator h, ch := selectCoordinateBlock K h
      periodVariable := fun x => funext fun q => (periodVariable K h x q).trans (by rw [transportedCoords, map_inv₀, map_ofNat])
      hom := fun y hy => ⟨⟨ε hy, fun _ => rfl⟩, chartCoord_regular_val hy, exists_regular_multiplier hy, fun a m => let ⟨_, _, r⟩ := m hy
-       ⟨inv_mem_localRing r, fun x => mem_localRing2 (represents_derivation h x r), (eventually_val_eq_div K r).mono fun _ ⟨_, e, _⟩ => mem_localRing2 e, val_chart_analytic h K r, eq_zero_of_eventually_val h K r, shiftDerivation K h r⟩⟩
-     pull := fun _ => pull K h, denominator_mul_inv_height_pow_le := fun f a g b => exists_quotient_element f g a b, left_supplement_of_base := left_supplement_of_base K h }⟩
+       ⟨inv_mem_localRing r, fun x => mem_localRing2 (represents_derivation h x r), (eventually_val_eq_div K r).mono fun _ ⟨_, e, _⟩ => mem_localRing2 e, val_chart_analytic h K r, eq_zero_of_eventually_val h K r, fderiv_val_pt K h r⟩⟩
+     pull := fun _ => pull K h, denominator_mul_inv_height_pow_le := fun f a g b => exists_quotient_element f g a b, exists_ratio_of_level_invariant := exists_ratio_of_level_invariant K h }⟩
 end PureShimura2.matrixSubring2.ModelTranslations

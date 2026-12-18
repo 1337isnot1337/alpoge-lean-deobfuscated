@@ -42,10 +42,10 @@ private theorem box_expressions_eval_universalBox (hN : CertificateMapCompatibil
     (κ : GaussianRayAgreement σ s s' r) {R : Type} [CommRing R] (z : GaussianRayData (σ ⊕ Fin r) s s' r' R) (D W l' : ℕ) :
     (∀ i, κ.leadingMinor z i = aeval (boxCoord z) (κ.leadingMinor (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
       κ.base_proof z = aeval (boxCoord z) (κ.base_proof (universalBox (σ ⊕ Fin r) s s' r')) ∧
-      (∀ i, κ.int_matrix_ext_of_mod_mul_vec z i = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
-        (κ.int_matrix_ext_of_mod_mul_vec (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
-      κ.auxiliary_structure_of_components z D W l' = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
-        (κ.auxiliary_structure_of_components (universalBox (σ ⊕ Fin r) s s' r') D W l') := by
+      (∀ i, κ.differenceQuotientData z i = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
+        (κ.differenceQuotientData (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
+      κ.scaledQuotientTuple z D W l' = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
+        (κ.scaledQuotientTuple (universalBox (σ ⊕ Fin r) s s' r') D W l') := by
   have h := hN σ s s' r r' D W l' κ _ R (aeval (R := ℤ) (boxCoord z)).toRingHom (universalBox (σ ⊕ Fin r) s s' r')
   rw [universalBox_map_aeval_boxCoord] at h
   exact h

@@ -12,13 +12,13 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ComplexRootDecomposition
+namespace PureShimura2.PadicLevelBounds.ComplexRootDecomposition
 open Matrix Finset Complex PureShimura2.L PureShimura2.LT PureShimura2.GeometricPointStabilizers.R HeightsFromUniform LiftedCellExistence PureShimura2.E.Estimates31
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open GeometricPointStabilizers (toFamily2 hScaledBound TorusDecompositionFacts uniformPointStabilizerBound)
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ} {a : Vec2 D.n ℚ}
+variable {D : Datum2} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {a : Vec2 D.n ℚ}
 set_option maxHeartbeats 800000 in
-theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (ty : TorusDecompositionFacts) (el : PureShimura2.GeometricPointStabilizers.T.uniformPointStabilizerBound) (pl : BoundedSplitPrimeForPairs) : PureShimura2.hEAux7.T.centralIdempotentDataStatement := by
+theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (ty : TorusDecompositionFacts) (el : PureShimura2.GeometricPointStabilizers.T.uniformPointStabilizerBound) (pl : BoundedSplitPrimeForPairs) : PureShimura2.PadicLevelBounds.T.centralIdempotentDataStatement := by
   intro D
   have hOverflowBound := polynomial_perturbation_bounds_hold cayley_param_bijection lie_domain_chart_structure bounded_frobenius_prime_holds domain_automorphism_properties3
   have hStepBound := minimalLieDomain_of_inputs cayley_param_bijection lie_domain_chart_structure hOverflowBound (energy_valuation_bounds_hold cayley_param_bijection lie_domain_chart_structure bounded_frobenius_prime_holds)
@@ -62,7 +62,7 @@ theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimura
         change hMem8 ω * ad D.L ℂ (hLowBound3 _ b) = ad D.L ℂ (hLowBound3 _ b) * hMem8 ω
         rw [ad_ratToComplex]; exact (complexMatrix_mul _ _).symm.trans ((congrArg hMem8 (m b)).trans (complexMatrix_mul _ _))) (mem_rationalSpan_iff_forall_functional.2 fun _ => trivial)
   have hAdCommutesEps : ∀ a b, monoElt D.L a (ε *ᵥ b) = ε *ᵥ monoElt D.L a b := fun a b => by rw [monoElt, monoElt, mulVec_mulVec, mulVec_mulVec, hEpsMemCentralizer]
-  have hEpsPreservesBlock : ∀ V : ShiftedBaseIndex D.n, (∀ ω ∈ W.boundedIntegralGeneratorData D, ∀ a ∈ V, ω *ᵥ a ∈ V) → ∀ a ∈ degreeBlock V, ε *ᵥ a ∈ degreeBlock V := fun V k a m =>
+  have hEpsPreservesBlock : ∀ V : RationalSubspace D.n, (∀ ω ∈ W.boundedIntegralGeneratorData D, ∀ a ∈ V, ω *ᵥ a ∈ V) → ∀ a ∈ degreeBlock V, ε *ᵥ a ∈ degreeBlock V := fun V k a m =>
     hEpsMemOfContainsMatrices ((degreeBlock V).comap ((mulVecBilin ℂ ℂ).flip a)) fun ω o => conj_mem_degreeBlock (fun b u => complexMatrix_mulVec_ratToComplex ω b ▸ mem_degreeBlock2 (k ω o b u)) a m
   have hEpsPreservesTBlock : ∀ a ∈ degreeBlock 𝔱, ε *ᵥ a ∈ degreeBlock 𝔱 := fun a m => hMemT3 R fun b k => by rw [hAdCommutesEps, monoElt, (R.norm_charpoly_root_le b k).1 a m, mulVec_zero]
   have hOmegaBound := hEpsPreservesBlock _ fun ω o => commutant_preserves_span (U := U) (mem_centralizer_iff3.2 o)
@@ -102,7 +102,7 @@ theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimura
     exact (smul_eq_zero.1 this).resolve_left two_ne_zero
   suffices ∃ (w : GL (Fin D.n) ℂ) (q' : ℕ), q' ≤ _ ∧ μ - e *ᵥ μ ∈ degreeBlock (hScaledBound D U t) ∧ w ∈ G D.L ℂ ∧ (∀ b, e *ᵥ b = b → w.1 *ᵥ b = b) ∧
       (∀ a ∈ degreeBlock 𝔱, w.1 *ᵥ a = a) ∧ 0 < q' ∧ IsIntegralWithDenom q' w.1 ∧ IsIntegralWithDenom q' w⁻¹.1 ∧ (∀ σ : ℂ ≃+* ℂ, e.map σ = e → w.1.map σ = w.1) ∧
-      (∀ k ∈ G D.L ℂ, k ∈ genericFiberMap {e} → (∀ a ∈ degreeBlock (hScaledBound D U t), k ∈ smul_up_eq_self a) → w.1 * k.1 = k.1 * w.1) ∧
+      (∀ k ∈ G D.L ℂ, k ∈ genericFiberMap {e} → (∀ a ∈ degreeBlock (hScaledBound D U t), k ∈ vecStabilizer a) → w.1 * k.1 = k.1 * w.1) ∧
       ∀ v, w.1 *ᵥ v = v → ε *ᵥ v = v → ∀ b, e *ᵥ b = b → e *ᵥ monoElt D.L v b = monoElt D.L v b by
     obtain ⟨w, q', a1, a2, a3, hIterTwoPowAckFourLe, hIterTwoPowLeAckFiveSucc, hIterAckFourLeAckSix, a7, hAckSixIterLeAckEight, hNineAckIterLeGround, hIterLe, hFinalBound⟩ := this
     refine ⟨w, q', a1, ⟨hAvgFirst, hEpsSmall, hEpsMemCentralizer, fun ω m => ?_⟩, ⟨hMuMemTBlock, hEpsFixesMu, weight_bound_one_of_ad_cube ?_, fun z => ?_, a2, hSubmoduleLeT⟩, a3,
@@ -123,7 +123,7 @@ theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimura
     · change w⁻¹.1 *ᵥ a = a
       nth_rw 1 [← hIterTwoPowLeAckFiveSucc a m]
       rw [mulVec_mulVec, w.inv_mul, one_mulVec]
-    have hEFixesKE : ∀ k ∈ G D.L ℂ, k ∈ genericFiberMap {w.1} ⊓ smul_up_eq_self a → ∀ b, e *ᵥ k.1 *ᵥ e *ᵥ b = k.1 *ᵥ e *ᵥ b := fun k g p =>
+    have hEFixesKE : ∀ k ∈ G D.L ℂ, k ∈ genericFiberMap {w.1} ⊓ vecStabilizer a → ∀ b, e *ᵥ k.1 *ᵥ e *ᵥ b = k.1 *ᵥ e *ᵥ b := fun k g p =>
       restrictedStabilizer h s g a0 hScalar p.2.1 fun x => hFinalBound _ (by rw [mulVec_mulVec, mem_centralizer_iff8.1 p.1 _ rfl, ← mulVec_mulVec, hIterTwoPowAckFourLe _ (h.hIdem4 _)]) (by
         rw [mulVec_mulVec, mem_centralizer_iff8.1 g.2 _ hEpsMemCentralizer, ← mulVec_mulVec, mulVec_mulVec x, hEpsSmall])
     rw [← mulVec_mulVec, ← mulVec_mulVec, ← hEFixesKE k g p, h.haStep, h.haStep, first_joint_of_inputs g, first_joint_of_inputs g, h.haStep, hEFixesKE _ (inv_mem g) (inv_mem p)]
@@ -249,4 +249,4 @@ theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimura
       rwa [sub_mulVec, one_mulVec, sub_eq_zero] at o))) (by rw [m1, sub_mulVec, one_mulVec]; exact sub_eq_zero.2 p))) ν hNuBound).trans
         (zero_smul _ _).symm), p'⟩)
   exact h.left_combined_of_linear_input s (fun z o => by rw [← r, monoElt, ad_add, add_mulVec]; exact add_mem (s.sub _ (h.le u) z o) (hAdBlockMem _ (hEpsPreservesTBlock a m) z o)) k
-end PureShimura2.hEAux7.ComplexRootDecomposition
+end PureShimura2.PadicLevelBounds.ComplexRootDecomposition

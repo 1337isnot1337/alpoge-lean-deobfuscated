@@ -92,7 +92,7 @@ private lemma effectiveForm_mono {X : Type} [TopologicalSpace X] {n : ℕ} {U : 
       mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h1) (le_max_right _ _)
     _ = max C 0 * Real.exp (k * B) * Real.exp (((k : ℝ) • β') x) := by rw [Real.exp_add, mul_assoc]
 
-private lemma projectiveLevelBound_pos2 {Q : System} (hQ : Q.BoxEstimates) (c : ℕ) : 0 < Q.importedProjectiveLevelBound c :=
+private lemma projectiveLevelBound_pos2 {Q : System} (hQ : Q.BoxEstimates) (c : ℕ) : 0 < Q.valuationExponent c :=
   Nat.mul_pos hQ.weights.1 (Nat.factorial_pos _)
 
 private lemma small_is_unit_in_rat_subalgebra {K : Type} [Field K] [CharZero K] (R : Subalgebra ℚ K) (g : ℕ) : IsUnit (small g : R) := by
@@ -140,7 +140,7 @@ variable {K : Type} [Field K] [CharZero K] {n : ℕ} {R : Subalgebra ℚ K} {U :
   {D : Fin n → Derivation ℚ K K}
 
 private lemma normSq_pos_of_exists_ne_zero (φ : ComplexPoint R) {len : ℕ} (v : Fin len → K) (hWitness : ∀ l, v l ∈ R ∧ (v l)⁻¹ ∈ R)
-    (hNonzero : ∃ l, v l ≠ 0) : 0 < normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion v) := by
+    (hNonzero : ∃ l, v l ≠ 0) : 0 < normSq2 (φ.evalFamily v) := by
   obtain ⟨l, hl⟩ := hNonzero
   exact Finset.sum_pos' (fun _ _ => sq_nonneg _)
     ⟨l, Finset.mem_univ _, pow_pos (norm_pos_iff.2 (val_ne_zero_of_inv_mem φ hl (hWitness l).1 (hWitness l).2)) 2⟩
@@ -156,7 +156,7 @@ private lemma theta_nonneg_of_dominates (hU : IsGoodAnalyticModel U ξ D) (P : R
   refine ⟨|Real.log (∑ l, B l)|, fun φ _ => ?_⟩
   have h2 := normSq_pos_of_exists_ne_zero φ (P.w 2) (hw 2) (hNonzero 2)
   have h3 := normSq_pos_of_exists_ne_zero φ (P.w 3) (hw 3) (hNonzero 3)
-  have hle : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 3)) ≤ (∑ l, B l) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 2)) := by
+  have hle : normSq2 (φ.evalFamily (P.w 3)) ≤ (∑ l, B l) * normSq2 (φ.evalFamily (P.w 2)) := by
     rw [Finset.sum_mul]
     exact Finset.sum_le_sum fun l _ => hB l φ
   have hS : 0 < ∑ l, B l := pos_of_mul_pos_left (h3.trans_le hle) h2.le
@@ -198,7 +198,7 @@ private lemma log_norm_sq_le_log_mass_add {g n : ℕ} {S₀ : Finset ℕ} {Q : S
     (hC : ∀ p, (M.coordinate9 (co p) : K) = x p) {len : ℕ} (v : Fin len → K)
     (hWitness : insert 0 (Set.range v) = insert 0 (Set.range (Q.pow x)))
     (hUnit29 : ∀ l, v l ∈ R' ∧ (v l)⁻¹ ∈ R') (hNonzero : ∃ l, v l ≠ 0) :
-    ∃ B, ∀ φ : ComplexPoint R', Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion v)) ≤ Real.log (M.map (restrictToComplex hle φ)).mass2 + B := by
+    ∃ B, ∀ φ : ComplexPoint R', Real.log (normSq2 (φ.evalFamily v)) ≤ Real.log (M.map (restrictToComplex hle φ)).mass2 + B := by
   classical
   refine ⟨Real.log len, fun φ => ?_⟩
   have hnn : ∀ q ∈ (coordinateBox g n).filter (fun q => 0 < q.lossWeight),
@@ -231,12 +231,12 @@ private lemma log_norm_sq_le_log_mass_add {g n : ℕ} {S₀ : Finset ℕ} {Q : S
   have hpos : 0 < ‖φ.val (v l₀)‖ ^ 2 := by
     have := val_ne_zero_of_inv_mem φ hl₀ (hUnit29 l₀).1 (hUnit29 l₀).2
     positivity
-  have hNormSqEq : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion v) = ∑ l, ‖φ.val (v l)‖ ^ 2 := rfl
-  have hTermLe : ‖φ.val (v l₀)‖ ^ 2 ≤ normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion v) := by
+  have hNormSqEq : normSq2 (φ.evalFamily v) = ∑ l, ‖φ.val (v l)‖ ^ 2 := rfl
+  have hTermLe : ‖φ.val (v l₀)‖ ^ 2 ≤ normSq2 (φ.evalFamily v) := by
     rw [hNormSqEq]
     exact Finset.single_le_sum (f := fun l => ‖φ.val (v l)‖ ^ 2) (fun l _ => by positivity)
       (Finset.mem_univ l₀)
-  have hSumLe : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion v) ≤ len * (M.map (restrictToComplex hle φ)).mass2 := by
+  have hSumLe : normSq2 (φ.evalFamily v) ≤ len * (M.map (restrictToComplex hle φ)).mass2 := by
     rw [hNormSqEq]
     calc ∑ l, ‖φ.val (v l)‖ ^ 2 ≤ ∑ _l : Fin len, (M.map (restrictToComplex hle φ)).mass2 :=
           Finset.sum_le_sum fun l _ => hNormSqLe l
@@ -253,7 +253,7 @@ theorem weighted_form_from_model_estimates : WeightedFormEstimateReduction := by
   obtain ⟨R, x', len, w, hRData, hx', hCoordSpec, hFourth⟩ := reindexPullback Q K L c x hQ hx hsplit hc
   obtain ⟨M, hMf, hCoordEq17⟩ := exists_marked_form_over_subalgebra additionLawsExistIff table hg hD x hx R x' hx'
   have hm := projectiveLevelBound_pos2 hQ c
-  let P : RepresentsUpperLevels K := ⟨len, fun i l => (w i l : K), Q.importedProjectiveLevelBound c⟩
+  let P : RepresentsUpperLevels K := ⟨len, fun i l => (w i l : K), Q.valuationExponent c⟩
   have hRK := hCoordSpec K R.val.toRingHom
   have hNonzero : ∀ i, ∃ l, P.w i l ≠ 0 := fun i => by
     obtain ⟨l, hl⟩ := hRK.2.1 i
@@ -270,7 +270,7 @@ theorem weighted_form_from_model_estimates : WeightedFormEstimateReduction := by
   classical
   have hu := small_is_unit_in_rat_subalgebra R g
   have : Countable R := countable_of_fg_rat_subalgebra hRData
-  have hMappedCoordSpec : IsValuativeCertificate Q (M.coordinate9 ∘ co) w (Q.importedProjectiveLevelBound c) := hCoordEq17 ▸ hCoordSpec
+  have hMappedCoordSpec : IsValuativeCertificate Q (M.coordinate9 ∘ co) w (Q.valuationExponent c) := hCoordEq17 ▸ hCoordSpec
   have hsmooth : M.IsGeometricallyNormal := fun L _ _ ρ hρ => by
     have : CharZero L := charZero_of_injective_ringHom hρ
     exact (disjoint_support_of_system_point hD hMf hu ρ (hMappedCoordSpec L ρ).1).1
@@ -293,12 +293,12 @@ theorem weighted_form_from_model_estimates : WeightedFormEstimateReduction := by
   have hRegular : ∀ a : R, U.IsRegularFunction fun φ => restrictToComplex hle φ a := fun a => by
     rw [hValEq14]; exact hU.hData27 _ (hle a.2)
   have : Algebra.FiniteType ℚ R := (Subalgebra.fg_iff_finiteType R).1 ⟨G, hG⟩
-  have hAux := auxStatement g n S₀ Q co cell hg hD R M len (Q.importedProjectiveLevelBound c) k w (ComplexPoint R') U (restrictToComplex hle) hMf hm
+  have hAux := auxStatement g n S₀ Q co cell hg hD R M len (Q.valuationExponent c) k w (ComplexPoint R') U (restrictToComplex hle) hMf hm
     hMappedCoordSpec hU.regular8.1 hRegular
   have hwt : ∀ i, lossWeight (restrictToComplex hle) (w i) = P.logNormSq i := fun i => funext fun φ => by
     simp only [lossWeight, RepresentsUpperLevels.logNormSq, restrictToComplex_apply]
     rfl
-  have hψ : ((Q.importedProjectiveLevelBound c : ℝ)⁻¹ • (lossWeight (restrictToComplex hle) (w 0) - lossWeight (restrictToComplex hle) (w 1))) = P.ψ := by
+  have hψ : ((Q.valuationExponent c : ℝ)⁻¹ • (lossWeight (restrictToComplex hle) (w 0) - lossWeight (restrictToComplex hle) (w 1))) = P.ψ := by
     rw [hwt, hwt]; rfl
   have hθ : lossWeight (restrictToComplex hle) (w 2) - lossWeight (restrictToComplex hle) (w 3) = P.θ := by
     rw [hwt, hwt]; rfl
@@ -338,7 +338,7 @@ theorem weighted_form_from_model_estimates : WeightedFormEstimateReduction := by
       refine ⟨U.p (ι y₀), fun y hy => ?_⟩
       rw [hU.proj]
       funext i
-      simp only [ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, hrs]
+      simp only [ComplexPoint.evalFamily, hrs]
       exact val_div_eq_of_agree_on_coordinates x hxMem (r i) (s i) (hTR _ (by simp)) _ _ fun p => by
         rw [hEval y hy, hEval y₀ hy₀]
     · exact ⟨0, fun y hy => (hV0 ⟨y, hy⟩).elim⟩

@@ -28,7 +28,7 @@ theorem mem_pp_iff_anti_fixed (h : y ∈ periodPoints2 D.L) : b ∈ D.pp y ↔ w
 theorem mem_lie_pp_iff : b ∈ Lie.pp D.L y ↔ weightAt D.L y b := by
   rw [isOdd_iff_ad_sq, Lie.pp, LinearMap.mem_ker, mulVecLin_apply, add_mulVec, one_mulVec, pow_two, ← mulVec_mulVec, add_eq_zero_iff_neg_eq,
     eq_comm]
-theorem lie_ball_eq_shifted (h : y ∈ periodPoints2 D.L) : Lie.forall_mem_countable D.L y = shiftedVertexProduct D.L y := Set.ext fun b => (and_congr_left' mem_lie_pp_iff).trans
+theorem lie_ball_eq_shifted (h : y ∈ periodPoints2 D.L) : Lie.boundedDomain D.L y = shiftedVertexProduct D.L y := Set.ext fun b => (and_congr_left' mem_lie_pp_iff).trans
   (and_congr_right fun p => by
     obtain ⟨c⟩ := nonempty_of_posDef_selfAdjoint (hodgeMetric_posDef2 h) (p.sym h)
     refine ⟨fun q => ?_, fun q => ?_⟩
@@ -154,7 +154,7 @@ theorem anti_fixed_ball_mem_nhds (h : y ∈ periodPoints2 D.L) (m : b ∈ shifte
     rw [mulVec_smul, smul_dotProduct, dotProduct_smul] at this
     exact (mul_pos_iff_of_pos_left k).1 ((mul_pos_iff_of_pos_left k).1 this)
 theorem residue_re_eq (y b : Vec2 D.n ℝ) : (fun i => (Lie.residue_partition_sum_mem D.L y b i).re) = b := funext fun i => by simp [Lie.residue_partition_sum_mem, permutationTags]
-theorem cayley_coordinate_relation (h : y ∈ D.X) (m : b ∈ shiftedVertexProduct D.L y) : D.shift_invariant_of_le (Lie.residue_partition_sum_mem D.L y b) y (twistedBlock D.L y b) :=
+theorem cayley_coordinate_relation (h : y ∈ D.X) (m : b ∈ shiftedVertexProduct D.L y) : D.IsAdjointDomainShift (Lie.residue_partition_sum_mem D.L y b) y (twistedBlock D.L y b) :=
   ⟨(component_eq_domain h).le ((hermitianDomain_complexModel_eq_image (mem_periods_of_mem_domain h)).1.ge ⟨b, m, rfl⟩), by rw [e2_mulVec_basepoint (residue_eigen_negI m.1)]; exact (projectors_on_I_eigen (cayley_shift_eigen (mem_periods_of_mem_domain h) m)).2⟩
 theorem lie_domain_chart_structure : Lie.PeriodDomainCompatibility := fun _ _ h => ⟨component_eq_domain h, Submodule.ext fun _ => mem_lie_pp_iff.trans (mem_pp_iff_anti_fixed (mem_periods_of_mem_domain h)).symm, fun _ m =>
   ⟨coord_cayley_eq_residue (mem_periods_of_mem_domain h) ((lie_ball_eq_shifted (mem_periods_of_mem_domain h)).le m), cayley_coordinate_relation h ((lie_ball_eq_shifted (mem_periods_of_mem_domain h)).le m)⟩⟩

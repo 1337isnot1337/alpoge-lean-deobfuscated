@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.B
-open MvPolynomial IntermediateField Module BoundContext E291425 SupplementaryConditions SupportingContext.ContainsSpecialLinear2 ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth Height
+open MvPolynomial IntermediateField Module BoundContext ArithmeticBackground SupplementaryConditions SupportingContext.HeightAndValuationLemmas ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth Height
 open ArithmeticCore.V (RationalPoint2)
 open Fintype (card)
 noncomputable section

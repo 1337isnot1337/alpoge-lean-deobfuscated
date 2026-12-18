@@ -20,9 +20,9 @@ variable {g : ℕ} {Ω H : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g 
 open ThetaMultiplierCorrection in
 theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ K G) : ∃ (H : Matrix (Fin g) (Fin g) ℂ) (ϑ : _), AuxIndex2 Λ H ϑ ∧
     (∀ l ∈ Λ, ∀ z, ϑ (z + l) = Complex.exp (Real.pi * (hermitianForm H z l + hermitianForm H l l / 2)) • ϑ z) ∧
-    (∀ z a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • ϑ z) ∧
+    (∀ z a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = c • ϑ z) ∧
     ∀ n : ℕ, n ≠ 0 → ∃ (U : V (Fin g) →ₗ[ℝ] Fin g → ℂ) (d : ℂ), ∀ a, n • a ∈ K → (U a, a) ∈ G ∧
-      (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = (d * Complex.exp (-(Real.pi / 2) * hermitianForm H (U a) (U a))) • ϑ (U a) ∧
+      (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = (d * Complex.exp (-(Real.pi / 2) * hermitianForm H (U a) (U a))) • ϑ (U a) ∧
       ∀ b, n • b ∈ K → σ (ex (16 * sym a b)) = ex (hermitianForm H (U a) (U b)).im := by
   classical
   obtain ⟨P, -⟩ := h.sg.exists_differential_equiv_rat
@@ -42,11 +42,11 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       fun e => (h.snd _).1 (by simpa using sub_mem k ((h.fst (P γ.1.2)).2 e))⟩
   have hZeroMem : ∀ l, l ∈ L → ((0, l) : _ × _) ∈ Γ := fun l hl => (h.fst _).2 hl
   have lt := h.localShiftPoint
-  have x0 : ∀ a, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) ≠ 0 := fun a e =>
+  have x0 : ∀ a, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) ≠ 0 := fun a e =>
     (level_four_addition_law h.sg).ne a (funext fun b => by simpa using congrFun e b)
   let R : Set (Fin g → ℂ) → ((Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ) → Prop := fun W q =>
     IsOpen W ∧ DifferentiableOn ℂ q W ∧ ∀ γ : Γ, P γ.1.2 ∈ W →
-      ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω γ.1.1 b)) = c • q (P γ.1.2)
+      ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω γ.1.1 b)) = c • q (P γ.1.2)
   have hNonzero : ∀ W q, R W q → ∀ z ∈ W, q z ≠ 0 := fun W q k z hz e => by
     obtain ⟨a, rfl⟩ := P.surjective z
     obtain ⟨γ, rfl⟩ := hGammaRight a
@@ -67,7 +67,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
         have n : c' ≠ 0 := fun e => x0 _ (by rw [hc', e, zero_smul])
         exact ⟨c'⁻¹ * c, by rw [mul_smul, ← hc, hc', inv_smul_smul₀ n]⟩
       choose! c hc using this
-      exact ⟨c, ratio_const_of_sq_eq (differentiableOn_pi.1 (k'.2.1.mono Set.inter_subset_right))
+      exact ⟨c, differentiableOn_of_eq_smul (differentiableOn_pi.1 (k'.2.1.mono Set.inter_subset_right))
         (differentiableOn_pi.1 (k.2.1.mono Set.inter_subset_left))
         (fun z hz => hNonzero W q k z hz.1) hc, hc⟩
     · intro l hl W q k
@@ -79,7 +79,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       exact ⟨c, by simpa using hc⟩
   obtain ⟨H, ϑ, hThetaSpec, hThetaProps⟩ := hLambdaR.doubleLowerThreshold lt
   let η : V (Fin g) → ℂ := fun a => Complex.exp (-(Real.pi / 2) * hermitianForm H (P a) (P a))
-  have : ∀ γ : Γ, ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω γ.1.1 b)) = c • η γ.1.2 • ϑ (P γ.1.2) := fun γ => by
+  have : ∀ γ : Γ, ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω γ.1.1 b)) = c • η γ.1.2 • ϑ (P γ.1.2) := fun γ => by
     obtain ⟨W, q, hMem115, hNotMemRange⟩ := hLambdaR.ex (P γ.1.2)
     obtain ⟨c, hc⟩ := hNotMemRange.2.2 γ hMem115
     obtain ⟨d, d0, hd⟩ := hThetaProps W q hNotMemRange _ hMem115
@@ -158,7 +158,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
     rw [map_mul, e1, e2,
       ← MvPolynomial.eval₂_id, ← RingHom.coe_coe, MvPolynomial.eval₂_comp_left, RingHom.comp_id,
       Sum.comp_elim,
-      show (σ : ℂ →+* ℂ) ∘ mul_vec_eq_of_cm_fixed_torsion 4 Ω γ.1.1 = _ from hc γ, show (σ : ℂ →+* ℂ) ∘ mul_vec_eq_of_cm_fixed_torsion 4 Ω δ.1.1 = _ from hc δ,
+      show (σ : ℂ →+* ℂ) ∘ scaledTranslatedThetaChar 4 Ω γ.1.1 = _ from hc γ, show (σ : ℂ →+* ℂ) ∘ scaledTranslatedThetaChar 4 Ω δ.1.1 = _ from hc δ,
       eval_bidegree_two_smul (hHomogeneous15 i), eval_bidegree_two_smul (hHomogeneous15 i)] at e
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div,
       eq_div_iff (mul_ne_zero (pow_ne_zero 2 (c0 γ)) (pow_ne_zero 2 (c0 δ)))]
@@ -177,7 +177,7 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
   have n1 : ∀ γ δ : Γ, ν (P γ.1.2, P δ.1.2) = c (γ + δ) * c (γ - δ) / (c γ ^ 2 * c δ ^ 2) :=
     fun γ δ => smul_left_injective ℂ (q0 _) ((hν _).symm.trans (law γ δ))
   have hDiffPi := differentiable_pi.1 hThetaSpec.diff
-  have hNuDiff : Differentiable ℂ ν := differentiableOn_univ.1 (ratio_const_of_sq_eq (p := p) (q := q)
+  have hNuDiff : Differentiable ℂ ν := differentiableOn_univ.1 (differentiableOn_of_eq_smul (p := p) (q := q)
     (fun i => (differentiable_eval2_2 _ (fun k => by
       rcases k with k | k
       exacts [(hDiffPi k).comp differentiable_fst, (hDiffPi k).comp differentiable_snd]) _).differentiableOn)
@@ -228,8 +228,8 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       have e := cp (-γ) (γ + γ) hl χ h2
       rw [neg_add_cancel_left, multiplier_neg c0 par] at e
       simp only [AddSubgroup.coe_add, AddSubgroup.coe_neg, Prod.fst_add, Prod.snd_add, Prod.fst_neg,
-        Prod.snd_neg, map_add, map_neg, LinearMap.neg_apply, a2, hBetaLe5.sym_add_right, hBetaLe5.sym_neg_left,
-        hBetaLe5.sym_self, neg_zero, add_zero, Complex.ofReal_zero, mul_zero, hBetaLe5.ex_zero, map_one,
+        Prod.snd_neg, map_add, map_neg, LinearMap.neg_apply, a2, PiIExponential.sym_add_right, PiIExponential.sym_neg_left,
+        PiIExponential.sym_self, neg_zero, add_zero, Complex.ofReal_zero, mul_zero, PiIExponential.ex_zero, map_one,
         mul_one, one_mul, mul_eq_left₀ (c0 γ)] at e
       exact ⟨fun z => by rw [h1, e, one_mul], fun a => by rw [h2, e, one_mul]⟩
   refine ⟨H, ϑ, hThetaSpec, fun l hl => ?_, fun z a k => ?_, fun n n0 => ?_⟩
@@ -246,21 +246,21 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       have e' : (n * (4 * n)) • ((4 * n : ℕ) : ℝ)⁻¹ • a ∈ K := by rwa [mul_smul, e]
       exact ⟨⟨_, hU _ (h.le.1 e')⟩, (hMemIff _).1 e',
         Prod.ext (e a) ((map_nsmul U _ _).symm.trans (congrArg U (e a)))⟩
-    have co := fun {γ δ : Γ} => normalize_with_positions c0 par (n := n) (a := γ) (b := δ)
+    have co := fun {γ δ : Γ} => apply_four_mul_nsmul_eq_apply_zero_and_pairing_eq_one c0 par (n := n) (a := γ) (b := δ)
       (ρ := fun γ δ => σ (ex (16 * sym γ.1.1 δ.1.1)) / ex (A γ.1.2 δ.1.2))
       (L := L.comap ((AddMonoidHom.snd _ _).comp Γ.subtype))
       (fun _ _ _ => by
-        simp only [AddSubgroup.coe_add, Prod.fst_add, Prod.snd_add, hBetaLe5.sym_add_left, map_add,
-          LinearMap.add_apply, Complex.ofReal_add, mul_add, hBetaLe5.ex_add, map_mul]
+        simp only [AddSubgroup.coe_add, Prod.fst_add, Prod.snd_add, PiIExponential.sym_add_left, map_add,
+          LinearMap.add_apply, Complex.ofReal_add, mul_add, PiIExponential.ex_add, map_mul]
         ring)
       (fun γ δ => by
-        rw [div_mul_div_comm, ← map_mul, ← hBetaLe5.ex_add, ← hBetaLe5.ex_add, hBetaLe5.sym_antisymm γ.1.1, a1 γ.1.2]
-        simp [hBetaLe5.ex_zero])
-      (fun γ => by simp [a2, hBetaLe5.sym_self, hBetaLe5.ex_zero])
+        rw [div_mul_div_comm, ← map_mul, ← PiIExponential.ex_add, ← PiIExponential.ex_add, PiIExponential.sym_antisymm γ.1.1, a1 γ.1.2]
+        simp [PiIExponential.ex_zero])
+      (fun γ => by simp [a2, PiIExponential.sym_self, PiIExponential.ex_zero])
       fun γ l hl => by
         have := cp γ l hl 1 fun a => by rw [one_mul, (pe' l.1.2 hl).2]
         rw [one_mul] at this
-        rw [div_mul_eq_mul_div, ← this, mul_div_cancel_right₀ _ (hBetaLe5.ex_ne_zero _)]
+        rw [div_mul_eq_mul_div, ← this, mul_div_cancel_right₀ _ (PiIExponential.ex_ne_zero _)]
     refine ⟨P.toLinearEquiv.toLinearMap ∘ₗ U, c 0, fun a ha => ?_⟩
     obtain ⟨γ, g1, g2⟩ := hMultipleMem a ha
     refine ⟨hGIff.2 (g2 ▸ ((4 * n) • γ).2), ?_, fun b hb => ?_⟩
@@ -270,6 +270,6 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
     · obtain ⟨δ, d1, d2⟩ := hMultipleMem b hb
       have e := (co g1 d1).2
       simp only [g2, d2] at e
-      exact (div_eq_one_iff_eq (hBetaLe5.ex_ne_zero _)).1 e
+      exact (div_eq_one_iff_eq (PiIExponential.ex_ne_zero _)).1 e
 
 end Jacobian2.J

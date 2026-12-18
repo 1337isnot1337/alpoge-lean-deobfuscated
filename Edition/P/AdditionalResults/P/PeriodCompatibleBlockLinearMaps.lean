@@ -30,16 +30,16 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {m : ι → Type} [∀ i, Fin
   [∀ i, DecidableEq (m i)] {W : ∀ i, Matrix (m i) (m i) ℂ}
 
 def inj (i : ι) : RatCharSpace (m i) →ₗ[ℚ] RatCharSpace (Σ i, m i) where
-  toFun a := exists_glue_of_local (Pi.single i a)
+  toFun a := ratCharOfBlocks (Pi.single i a)
   map_add' a b := by rw [Pi.single_add]; rfl
   map_smul' c a := by rw [Pi.single_smul]; rfl
 
 set_option linter.unusedSectionVars false
 
-theorem proj_inj_eq_single (i j : ι) (a : RatCharSpace (m j)) : consequence_of_common_and_shared i (inj j a) = Pi.single (M := fun i => RatCharSpace (m i)) j a i :=
+theorem proj_inj_eq_single (i j : ι) (a : RatCharSpace (m j)) : blockProj i (inj j a) = Pi.single (M := fun i => RatCharSpace (m i)) j a i :=
   rfl
 
-theorem period_compatible_proj (i : ι) : IsPeriodLinear (blockDiagonal' W) (W i) (consequence_of_common_and_shared i) :=
+theorem period_compatible_proj (i : ι) : IsPeriodLinear (blockDiagonal' W) (W i) (blockProj i) :=
   ⟨LinearMap.toMatrix' (LinearMap.funLeft ℂ ℂ (Sigma.mk i)), fun a => by
     rw [LinearMap.toMatrix'_mulVec]
     exact (periodMap_blockDiagonal_block (withTensor a) i).symm⟩
@@ -52,7 +52,7 @@ theorem period_compatible_inj (i : ι) : IsPeriodLinear (W i) (blockDiagonal' W)
     refine (congrFun (periodMap_blockDiagonal_block (Ω := W) (withTensor (inj i a)) j) x).trans ?_
     exact congrFun (Pi.apply_single (fun j => rationalPeriodHom (W j)) (fun _ => map_zero _) i a j) x⟩
 
-theorem proj_block_map (y : ∀ i, RatCharSpace (m i) →ₗ[ℚ] RatCharSpace (m i)) (i a) : consequence_of_common_and_shared i (blockEndomorphism y a) = y i (consequence_of_common_and_shared i a) := rfl
+theorem proj_block_map (y : ∀ i, RatCharSpace (m i) →ₗ[ℚ] RatCharSpace (m i)) (i a) : blockProj i (blockEndomorphism y a) = y i (blockProj i a) := rfl
 
 end
 

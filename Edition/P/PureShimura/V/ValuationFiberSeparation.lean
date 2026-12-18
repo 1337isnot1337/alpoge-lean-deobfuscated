@@ -18,7 +18,7 @@ open Siegel2.F (embed2)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 open PureShimuraBounds2.EffectiveResidueSeparation (Place2)
 variable {D : Datum2} {C : D.ThetaFamilyData} {ζ : ℂ} {c₀ : Fin (C.r 3)}
-theorem valuation_separates_slots (hm : SlotPermutationRigidity) (bound_of_combined_polynomial_families : PureShimuraBounds2.EffectiveResidueSeparation.PolynomialGrowthBound2) (hz : zFamily C ζ) (m : ℕ) (G : ControlAssignment (Option (Option (Fin (C.r 3))))) {Z : ℕ} (hSpecialLinear8 : GrowthBounds.ContainsSpecialLinear2 Z)
+theorem valuation_separates_slots (hm : SlotPermutationRigidity) (bound_of_combined_polynomial_families : PureShimuraBounds2.EffectiveResidueSeparation.PolynomialGrowthBound2) (hz : zFamily C ζ) (m : ℕ) (G : ControlAssignment (Option (Option (Fin (C.r 3))))) {Z : ℕ} (hSpecialLinear8 : GrowthBounds.ScaleAtLeast65536 Z)
     (l1 : G.n ≤ Z) (routing_lower_bound : G.M ≤ Z) (exists_singleton_norm_lower_bound : m ≤ Z) (hRLeZ3 : C.r 3 ≤ Z) (int : ∀ i, PureShimuraBounds2.EffectiveResidueSeparation.Condition G.x (G.M * G.ξ i) Z) (g1 : G.j (G.ξ (some none)) = ζ)
     (hG : ∀ s : _ → ℂ, s (some none) = ζ → (∀ f : MvPolynomial _ ℤ, aeval G.ξ f = 0 → aeval s f = 0) →
       ∃ x ∈ D.X, C.θ 3 x c₀ ≠ 0 ∧ ∀ o, s (some o) = zetaThetaCoord C ζ c₀ x o) : ∀ Y (Λ : Σ l, BoxOutputIndex C ζ m l Y), 2 ≤ Y →
@@ -45,18 +45,18 @@ theorem valuation_separates_slots (hm : SlotPermutationRigidity) (bound_of_combi
   obtain ⟨R, r1, r2⟩ := exists_finset_bounding_root_diffs G.bas (Y := Y + c1 + G.M) (small_mono31 hq' (by omega)) (small_mono31 hq (by omega)) G.pos
     (le_two_pow_of_le_of_exponent_le Nat.lt_two_pow_self.le (by omega)) (fun i => ⟨(diagonalEqualizer.coord3 i).mono (by omega) (one_le_two_pow_real _), var_mem_adjoin _ i⟩) eq
   generalize Y + c1 + G.M = Y' at *
-  have M0 : (G.M : ℂ) ^ mem_roots_map_of_eval_eq_zero Y' ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 G.pos.ne')
-  have hVMem : ∀ a, V a ∈ integralClosureSubring G.x := fun a => mem_of_natCast_mul_mem2 (pow_pos G.pos (mem_roots_map_of_eval_eq_zero Y')) (rational_hull_of_integral (by simpa using (r2 _ (hV a).2).1))
-  have ev : ∀ (φ : integralClosureSubring G.x →+* ℂ) a b, val φ (G.M ^ mem_roots_map_of_eval_eq_zero Y' * (V a - V b)) = G.M ^ mem_roots_map_of_eval_eq_zero Y' * (val φ (V a) - val φ (V b)) := fun φ a b => by
+  have M0 : (G.M : ℂ) ^ scaledRootBound Y' ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 G.pos.ne')
+  have hVMem : ∀ a, V a ∈ integralClosureSubring G.x := fun a => mem_of_natCast_mul_mem2 (pow_pos G.pos (scaledRootBound Y')) (rational_hull_of_integral (by simpa using (r2 _ (hV a).2).1))
+  have ev : ∀ (φ : integralClosureSubring G.x →+* ℂ) a b, val φ (G.M ^ scaledRootBound Y' * (V a - V b)) = G.M ^ scaledRootBound Y' * (val φ (V a) - val φ (V b)) := fun φ a b => by
     rw [val_mul52 φ (pow_mem (natCast_mem _ _) _) (sub_mem (hVMem a) (hVMem b)), valuation_pow2 φ (natCast_mem _ _), val_natCast2,
       val_sub19 φ (hVMem a) (hVMem b)]
   have sp := fun x a b => spec (x := x) (A := integralClosureSubring G.x) hm hz Λ hp p0 a b G.j h1 fun a => (hV a).1
-  have key : ∀ w : Fin Λ.k × Fin Λ.k, ∃ N : ℕ, 0 < N ∧ N ≤ 2 ^ (m + 2 + (mem_roots_map_of_eval_eq_zero (mem_roots_map_of_eval_eq_zero Y') + 1) +
+  have key : ∀ w : Fin Λ.k × Fin Λ.k, ∃ N : ℕ, 0 < N ∧ N ≤ 2 ^ (m + 2 + (scaledRootBound (scaledRootBound Y') + 1) +
       (((G.n ^ G.n * Y') ^ Fintype.card (Fin (C.r 3)) * Y') ^ 2) ^ m) ^ c2 ∧ (w.1 ≠ w.2 → ∀ 𝔪 : Ideal (integralHull G.x), 𝔪.IsPrime →
-        (∀ a h, ⟨G.M ^ mem_roots_map_of_eval_eq_zero Y' * (V (a, w.1) - V (a, w.2)), h⟩ ∈ 𝔪) → (N : integralHull G.x) ∈ 𝔪) := fun w => by
+        (∀ a h, ⟨G.M ^ scaledRootBound Y' * (V (a, w.1) - V (a, w.2)), h⟩ ∈ 𝔪) → (N : integralHull G.x) ∈ 𝔪) := fun w => by
     by_cases ne : w.1 = w.2
     · exact ⟨1, one_pos, Nat.one_le_two_pow, fun h => (h ne).elim⟩
-    refine (bound_of_combined_polynomial_families G.K G.x (Fin m) (fun a => G.M ^ mem_roots_map_of_eval_eq_zero Y' * (V (a, w.1) - V (a, w.2))) _ G.bas (by omega) (by rw [Fintype.card_fin]; omega)
+    refine (bound_of_combined_polynomial_families G.K G.x (Fin m) (fun a => G.M ^ scaledRootBound Y' * (V (a, w.1) - V (a, w.2))) _ G.bas (by omega) (by rw [Fintype.card_fin]; omega)
       (fun a => boundedAlgebraic_mono ((r2 _ (hV _).2).2 _ (hV _).2).1 (by omega))
       ((finrank_adjoin_le_orbit_card_pow G.bas fun g a => ((r2 _ (hV _).2).2 _ (hV _).2).2 g).trans ((Fintype.card_fin m).symm ▸
         (Nat.pow_le_pow_left r1 m).trans (Nat.le_add_left _ _))) fun φ => ?_).imp fun N h => ⟨h.1, h.2.1, fun _ => h.2.2⟩
@@ -95,7 +95,7 @@ theorem valuation_separates_slots (hm : SlotPermutationRigidity) (bound_of_combi
 theorem effective_stabilizer_bounds_assembly : PureShimuraBounds2.EffectiveResidueSeparation.residueSeparationFromInputs := by
   intro hFactorEq _ hHeightGap bound_of_combined_polynomial_families eqn hm D C ζ hz m R hCentralizer hAux l Y Λ hY x a c₀ b
   classical
-  have hSpecialLinear8 : GrowthBounds.ContainsSpecialLinear2 R := hCentralizer.1
+  have hSpecialLinear8 : GrowthBounds.ScaleAtLeast65536 R := hCentralizer.1
   have hCentralizerProp := hCentralizer.2.1
   have key : ∀ T : C.𝒯 3, ∃ N : ℕ, 0 < N ∧ N ≤ 2 ^ Y ^ GrowthBounds.E 1 (GrowthBounds.E 2 (GrowthBounds.E ((0 + R + 9) * (R + 1)) R)) ∧
       ∀ O : ValuationSubring ℂ, O.valuation (N : ℂ) = 1 → (∀ c, embed2 (C.θ 3) c₀ x c ∈ O) →

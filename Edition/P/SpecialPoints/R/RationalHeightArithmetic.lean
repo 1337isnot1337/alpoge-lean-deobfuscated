@@ -9,7 +9,7 @@ import P.AdditionalResults.I.IteratedExponentialTowerCalculus
 
 set_option autoImplicit false
 namespace PureShimuraBounds2.B
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 variable {B B' j k R : ℕ} {p q : ℚ}
 
 theorem heightAtMost_iff : HeightAtMost2 B q ↔ ∃ (a : ℤ) (d : ℕ), a.natAbs ≤ B ∧ 0 < d ∧ d ≤ B ∧ q = a / d := by
@@ -49,9 +49,9 @@ def matrixTracedHeight {a b : Type} (j R : ℕ) (A : Matrix a b ℚ) : Prop := �
 namespace tracedHeight
 theorem pairSub (h : HeightAtMost2 B q) (l : B ≤ R) : tracedHeight j R q := ⟨B, h, .pairSub l⟩
 theorem mono (h : tracedHeight j R q) (l : j ≤ k := by omega) : tracedHeight k R q := h.imp fun _ a => ⟨a.1, a.2.mono l⟩
-theorem outputMatrix (b : ContainsSpecialLinear2 R) (h : tracedHeight j R q) : HeightAtMost2 (GrowthBounds.slotDegree j R) q := h.elim fun _ a => heightAtMost_mono a.1 (a.2 b)
-theorem exists_power_series_correction (b : ContainsSpecialLinear2 R) (h : tracedHeight j (E k R) q) (l : j ≤ 99 := by omega) : HeightAtMost2 (E (k + 1) R) q :=
-  h.elim fun _ a => heightAtMost_mono a.1 (GrowthBounds.exists_power_series_correction b (a.2.mono l))
+theorem outputMatrix (b : ScaleAtLeast65536 R) (h : tracedHeight j R q) : HeightAtMost2 (GrowthBounds.slotDegree j R) q := h.elim fun _ a => heightAtMost_mono a.1 (a.2 b)
+theorem heightAtMost_E_succ (b : ScaleAtLeast65536 R) (h : tracedHeight j (E k R) q) (l : j ≤ 99 := by omega) : HeightAtMost2 (E (k + 1) R) q :=
+  h.elim fun _ a => heightAtMost_mono a.1 (GrowthBounds.le_E_succ_of_Le b (a.2.mono l))
 theorem mul (h : tracedHeight j R p) (h' : tracedHeight j R q) : tracedHeight (j + 1) R (p * q) :=
   let ⟨_, a, b⟩ := h; let ⟨_, a', b'⟩ := h'; ⟨_, heightAtMost_mul a a', b.mul b'⟩
 theorem add (h : tracedHeight j R p) (h' : tracedHeight j R q) : tracedHeight (j + 2) R (p + q) :=
@@ -62,7 +62,7 @@ theorem ite6 (c : Prop) [Decidable c] (h : tracedHeight j R p) : tracedHeight j 
   split_ifs
   exacts [h, ⟨1, ⟨by simp, by simp⟩, .discriminant_estimates_le_bound⟩]
 theorem one2 : tracedHeight j R 1 := ⟨1, ⟨by simp, by simp⟩, .discriminant_estimates_le_bound⟩
-theorem sum2 {ι : Type} [Fintype ι] {f : ι → ℚ} (b : ContainsSpecialLinear2 R) (c : Le j R (Fintype.card ι)) (h : ∀ i, tracedHeight j R (f i)) :
+theorem sum2 {ι : Type} [Fintype ι] {f : ι → ℚ} (b : ScaleAtLeast65536 R) (c : Le j R (Fintype.card ι)) (h : ∀ i, tracedHeight j R (f i)) :
     tracedHeight (j + 3) R (∑ i, f i) := ⟨_, heightAtMost_sum _ fun i => (h i).outputMatrix b, (Le.add (fun _ => le_rfl) fun _ => le_rfl).pow (c.mono (by omega))⟩
 end tracedHeight
 namespace matrixTracedHeight
@@ -72,9 +72,9 @@ theorem add (h : matrixTracedHeight j R A) (h' : matrixTracedHeight j R A') : ma
 theorem sub2 (h : matrixTracedHeight j R A) (h' : matrixTracedHeight j R A') : matrixTracedHeight (j + 2) R (A - A') := fun x y => (h x y).sub2 (h' x y)
 theorem smul (h : tracedHeight j R q) (h' : matrixTracedHeight j R A) : matrixTracedHeight (j + 1) R (q • A) := fun x y => h.mul (h' x y)
 theorem one2 [DecidableEq a] : matrixTracedHeight j R (1 : Matrix a a ℚ) := fun _ _ => tracedHeight.ite6 _ tracedHeight.one2
-theorem mul [Fintype b] {C : Matrix b c ℚ} (g : ContainsSpecialLinear2 R) (l : Fintype.card b ≤ R) (h : matrixTracedHeight j R A) (h' : matrixTracedHeight j R C) :
+theorem mul [Fintype b] {C : Matrix b c ℚ} (g : ScaleAtLeast65536 R) (l : Fintype.card b ≤ R) (h : matrixTracedHeight j R A) (h' : matrixTracedHeight j R C) :
     matrixTracedHeight (j + 4) R (A * C) := fun x y => tracedHeight.sum2 g (.pairSub l) fun i => (h x i).mul (h' i y)
-theorem sum2 {ι : Type} [Fintype ι] {f : ι → Matrix a b ℚ} (g : ContainsSpecialLinear2 R) (l : Fintype.card ι ≤ R) (h : ∀ i, matrixTracedHeight j R (f i)) :
+theorem sum2 {ι : Type} [Fintype ι] {f : ι → Matrix a b ℚ} (g : ScaleAtLeast65536 R) (l : Fintype.card ι ≤ R) (h : ∀ i, matrixTracedHeight j R (f i)) :
     matrixTracedHeight (j + 3) R (∑ i, f i) := fun x y => by rw [Matrix.sum_apply]; exact tracedHeight.sum2 g (.pairSub l) fun i => h i x y
 end matrixTracedHeight
 

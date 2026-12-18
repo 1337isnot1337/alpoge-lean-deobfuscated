@@ -204,7 +204,7 @@ theorem exists_stage_dist_bound (L : Type) [Field L] [NumberField L] [IsGalois �
         · simp only [ZeroEstimates.Field.Quantitative2.ModulusPair.combinedFamily2, hMemA8, ↓reduceIte]
           obtain ⟨hX, -, hXY⟩ := nondegenerate_pair_iff.1 hp
           exact (Indep.shearMatrix hX hXY fun y =>
-            Equiv.addRight (coordReduce (w.right_independent_of_basis_change component2) (hU2 β) (-(π * lift2 (w.right_independent_of_basis_change component2) y)))).1
+            Equiv.addRight (coordReduce (w.galoisConjugateBasis component2) (hU2 β) (-(π * lift2 (w.galoisConjugateBasis component2) y)))).1
         · simp only [ZeroEstimates.Field.Quantitative2.ModulusPair.combinedFamily2, hMemA8, ↓reduceIte]
           exact Locality.nondegenerate_fst_of_pair hp
       · exact Locality.nondegenerate_snd_of_pair ((nondegenerate_family_iff.1 hUY).1 β)
@@ -256,11 +256,11 @@ theorem exists_stage_dist_bound (L : Type) [Field L] [NumberField L] [IsGalois �
     have hV1 : V (insert α A) (.inl α) = w.galoisIntegerLift 1 (w.shiftByIntegralVector component2 (U α) fun o => -(π * w.galoisIntegerLift component2 (values4 α) o)) := by
       rw [hVl]; simp only [Finset.mem_insert_self, ↓reduceIte]
     have hLocBefore : Loc (V A (.inl α)) := by
-      rw [hV0]; exact Loc.comp hUNondeg.1 (fun z : ResidueVector w.D (hU2 α) => lift2 (w.right_independent_of_basis_change 1) z)
+      rw [hV0]; exact Loc.comp hUNondeg.1 (fun z : ResidueVector w.D (hU2 α) => lift2 (w.galoisConjugateBasis 1) z)
     have hLocAfter : Loc (V (insert α A) (.inl α)) := by
       rw [hV1]
       exact Loc.comp hUYNondeg.1 (fun z : ResidueVector w.D (hU2 α) × ResidueVector w.D (secondModulus α) =>
-        lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change component2) z.1 (-(π * lift2 (w.right_independent_of_basis_change component2) z.2))))
+        lift2 (w.galoisConjugateBasis 1) (shiftByElement (w.galoisConjugateBasis component2) z.1 (-(π * lift2 (w.galoisConjugateBasis component2) z.2))))
     have hp0 : prob (fun o => V A (.inl α) o ≠ w.galoisIntegerLift 1 (U α) o + (0 : 𝓞 L) * w.galoisIntegerLift 1 (values4 α) o) ≤ sc.τ / 4 := by
       have : prob (fun o => V A (.inl α) o ≠ w.galoisIntegerLift 1 (U α) o + (0 : 𝓞 L) * w.galoisIntegerLift 1 (values4 α) o) = 0 := by
         simp [hV0, prob]
@@ -317,7 +317,7 @@ theorem exists_stage_dist_bound (L : Type) [Field L] [NumberField L] [IsGalois �
         int := fun m μ => by
           simp only [BoundedSteps.liftAt_self]
           exact ZeroEstimates.ModulusPair.scaledTowerProfile_interlace g (S α) (hi α) (s α) p.1.P (hs0 α) hBetaTPos m μ
-        importedHeightGapProof := fun m μ hd => by
+        scaledGapBounds := fun m μ hd => by
           simp only [BoundedSteps.liftAt_self] at hd ⊢
           exact (hdiff m μ hd).2
         eq := fun τ' hτ' => by simp only [BoundedSteps.liftAt_of_ne hτ']

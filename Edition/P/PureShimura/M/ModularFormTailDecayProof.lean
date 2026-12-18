@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.H
+namespace PureShimura2.SubdataAndModularForms.H
 open Matrix Complex Filter Topology
 open W (norm2 realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice Control BoundedEquationFamily)
@@ -22,7 +22,7 @@ open N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates anal
 open EntrywiseAnalyticAt.Y (chosenPoint movesTo_movedPoint sigma_equivariant chosenPoint_eq rational_action_mul isAutomorphism_e2_shift blockMinGram_mul_norm_sq_eq e2_zero3 matrixPointMap_mem_subalgebra eq_mulVec_of_movesTo_real analyticAt_comp_holomorphic indicatorWeight)
 open EntrywiseAnalyticAt.P (finite_coord_valuations_below_one integral_automorph_props base_point_mem_domain)
 open U
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 theorem tail_decay_of_cells (u : CellAssignmentCover) (hAux54 : CellEigenstructureBounds) (qx : periodicDecayBound) : ModularFormTailDecay := fun n => by
   obtain ⟨c₂, -, hAux54⟩ := hAux54 n
   obtain ⟨c₃, -, ry⟩ := effective_tail_flow_holds n
@@ -104,4 +104,4 @@ theorem tail_decay_of_cells (u : CellAssignmentCover) (hAux54 : CellEigenstructu
     nlinarith [mul_le_mul k1_2 k2 w.cast_nonneg T.cast_nonneg, mul_le_mul_of_nonneg_right Real.pi_gt_three.le hTSqPos.le])
   linarith
 theorem tail_decay_reduction_holds : TailDecayReduction := fun _ u _ r q _ => tail_decay_of_cells u r q
-end PureShimura2.hPowDiv2.H
+end PureShimura2.SubdataAndModularForms.H

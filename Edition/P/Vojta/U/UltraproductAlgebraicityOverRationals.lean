@@ -15,14 +15,14 @@ noncomputable section
 namespace ArithmeticCore.V.AbcCriteria.Compatibility.ProductEmbeddingOfHeightsAndValues
 open NumberField Module StatementData Filter Height Polynomial
 
-theorem ht_rat_cast_le_two_mul_ht (importedMixedShimuraHeightsProof : Assumptions2.DegreeEstimates) {K : Type} [Field K] [NumberField K] (q : ℚ) :
+theorem ht_rat_cast_le_two_mul_ht (hDegreeEstimates : Assumptions2.DegreeEstimates) {K : Type} [Field K] [NumberField K] (q : ℚ) :
     ht (q : K) ≤ 2 * ht q := by
-  obtain ⟨h0, -, hHtBound⟩ := importedMixedShimuraHeightsProof.1 K
+  obtain ⟨h0, -, hHtBound⟩ := hDegreeEstimates.1 K
   have hq : ht q = Real.log (max q.num.natAbs q.den : ℕ) := by
     unfold ht; rw [Module.finrank_self, Nat.cast_one, div_one, Rat.logHeight₁_eq_log_max]
   by_cases hqZero17 : q = 0
   · rw [hqZero17, Rat.cast_zero, h0]
-    exact mul_nonneg zero_le_two ((importedMixedShimuraHeightsProof.1 ℚ).2.2 0 0).1
+    exact mul_nonneg zero_le_two ((hDegreeEstimates.1 ℚ).2.2 0 0).1
   obtain ⟨m, hm⟩ := Int.eq_nat_or_neg q.num
   have hm0 : m ≠ 0 := by
     rintro rfl
@@ -76,13 +76,13 @@ theorem infinitePlace_le_exp_logHeight {K : Type} [Field K] [NumberField K] (v :
 
 variable {U : Ultrafilter ℕ} {J : ℕ → ℝ} {F : ℕ → Type} [∀ i, Field (F i)] [∀ i, NumberField (F i)]
 
-theorem exists_rat_ultraproduct_embedding (importedMixedShimuraHeightsProof : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ)
+theorem exists_rat_ultraproduct_embedding (hDegreeEstimates : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ)
     (𝔸 : BoundedUltraproduct U J F) : ∃ j : valuationData6.L →+* 𝔸.L, ∀ y, ∀ᶠ i in U, 𝔸.val i (j y) = (valuationData6.val i y : ℚ) := by
   have hex : ∀ y : valuationData6.L, ∃ x : 𝔸.L, ∀ᶠ i in U, 𝔸.val i x = (valuationData6.val i y : ℚ) := fun y => by
     obtain ⟨c, hc⟩ := valuationData6.bounded y
     refine 𝔸.complete (fun i => ((valuationData6.val i y : ℚ) : F i)) (2 * c) ?_
     filter_upwards [hc] with i hi
-    have := ht_rat_cast_le_two_mul_ht importedMixedShimuraHeightsProof (K := F i) (valuationData6.val i y)
+    have := ht_rat_cast_le_two_mul_ht hDegreeEstimates (K := F i) (valuationData6.val i y)
     nlinarith
   choose f hf using hex
   have hWitness := values U J F 𝔸
@@ -133,7 +133,7 @@ theorem exists_monic_lift_of_bounded_coeffs (values : Assumptions2.PlaceResidueP
   rw [h1, h4, ← hRoot, aeval_monic_eq_pow_add_sum hMon hHomogenize]
   simp [f, v, h2]
 
-theorem exists_monic_annihilator_of_uniform_degree (importedMixedShimuraHeightsProof : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ)
+theorem exists_monic_annihilator_of_uniform_degree (hDegreeEstimates : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ)
     (𝔸 : BoundedUltraproduct U J F) (d : ℕ) (hIndexJ : Tendsto J U atTop) (hd : ∀ i, finrank ℚ (F i) = d) (j : valuationData6.L →+* 𝔸.L)
     (hj : ∀ y, ∀ᶠ i in U, 𝔸.val i (j y) = (valuationData6.val i y : ℚ)) (x : 𝔸.L) :
     ∃ g : Polynomial valuationData6.L, g.Monic ∧ g.eval₂ j x = 0 := by
@@ -220,7 +220,7 @@ theorem exists_monic_annihilator_of_uniform_degree (importedMixedShimuraHeightsP
     rw [coeff_mul_X_pow']
     split_ifs
     · exact (hi _).trans hbound
-    · rw [(importedMixedShimuraHeightsProof.1 ℚ).1]
+    · rw [(hDegreeEstimates.1 ℚ).1]
       refine mul_nonneg (add_nonneg ?_ hl) (by linarith)
       exact mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (mul_nonneg (Nat.cast_nonneg _) hCNonneg)
   obtain ⟨g, hg, hGSpec⟩ := exists_monic_lift_of_bounded_coeffs values valuationData6 𝔸 j hj d z p (by
@@ -250,8 +250,8 @@ namespace ArithmeticCore.V.AbcCriteria.Compatibility
 open ProductEmbeddingOfHeightsAndValues
 
 theorem ultraproduct_integral_over_rationals : ProductEmbeddingOfHeightsAndValues := by
-  intro importedMixedShimuraHeightsProof values U J F _ _ d valuationData6 𝔸 hIndexJ hd
-  obtain ⟨j, hj⟩ := exists_rat_ultraproduct_embedding importedMixedShimuraHeightsProof values valuationData6 𝔸
-  exact ⟨j, hj, exists_monic_annihilator_of_uniform_degree importedMixedShimuraHeightsProof values valuationData6 𝔸 d hIndexJ hd j hj⟩
+  intro hDegreeEstimates values U J F _ _ d valuationData6 𝔸 hIndexJ hd
+  obtain ⟨j, hj⟩ := exists_rat_ultraproduct_embedding hDegreeEstimates values valuationData6 𝔸
+  exact ⟨j, hj, exists_monic_annihilator_of_uniform_degree hDegreeEstimates values valuationData6 𝔸 d hIndexJ hd j hj⟩
 
 end ArithmeticCore.V.AbcCriteria.Compatibility

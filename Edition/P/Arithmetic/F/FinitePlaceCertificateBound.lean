@@ -44,7 +44,7 @@ private theorem place_pow_le_of_difference_quotient {F : Type} [Field F] [Number
 
 open Classical in
 theorem finite_place_log_bound_of_standard {F : Type} [Field F] [NumberField F] [Algebra k F] (z : RationalPoint2 K F) (w : FinitePlace F)
-    (c : LocalCondition Δ P) (u : Fin P.n → P.K) (hc : IsStandard Δ P c) (hu : eventual_base_mem Δ P c = some u)
+    (c : LocalCondition Δ P) (u : Fin P.n → P.K) (hc : IsStandard Δ P c) (hu : tupleOption Δ P c = some u)
     (hk : ∀ a : k, z.val (algebraMap k K a) = algebraMap k F a)
     (hA : ∀ a ∈ standardIntegralElements Δ P ι m f c, a ∈ z.A ∧ w (z.val a) ≤ 1)
     (hB : ∀ b ∈ standardSmallElements Δ P c, b ∈ z.A ∧ w (z.val b) < 1) (hf : ∀ i, f i ∈ z.A) (hPowLe67 : z.val (f 0) ≠ 0)
@@ -87,9 +87,9 @@ theorem finite_place_log_bound_of_standard {F : Type} [Field F] [NumberField F] 
   have hB' : ∀ b ∈ smallElements Δ P c, b ∈ z.A ∧ w (z.val b) < 1 := fun b hb =>
     hB b (by simpa only [standardSmallElements, hc, ↓reduceIte] using hb)
   cases c with
-  | integer n => simp [eventual_base_mem] at hu
+  | integer n => simp [tupleOption] at hu
   | unit u' =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     have hu0 : ∀ i, u' i ≠ 0 := by
       intro i h0
@@ -111,7 +111,7 @@ theorem finite_place_log_bound_of_standard {F : Type} [Field F] [NumberField F] 
       simp only [hno, ↓reduceIte]
       split_ifs <;> linarith
   | small u' x =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     obtain ⟨hxA, hx1⟩ := hB' x (by simp [smallElements])
     have hWBound := place_le_inv_norm_of_lt_one w hx1
@@ -125,7 +125,7 @@ theorem finite_place_log_bound_of_standard {F : Type} [Field F] [NumberField F] 
     rw [val_pow_of_mem4 z hxA, map_pow, pow_mul, mul_pow]
     exact mul_le_mul_of_nonneg_left hxp (pow_nonneg (pow_nonneg hValPos.le _) _)
   | eqn u' x j b l =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     obtain ⟨-, hx0, hcSpec⟩ := hc
     obtain ⟨hxA, hx1⟩ := hB' x (by simp [smallElements])

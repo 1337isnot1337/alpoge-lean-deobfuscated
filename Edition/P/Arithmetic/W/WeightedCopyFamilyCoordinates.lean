@@ -37,7 +37,7 @@ def coverPoint {k n : ℕ} {L : Type} [Field L] (T : Finset (Fin (k + 1))) (ρ :
   | .inl (.inl t) => ρ t
   | .inl (.inr i) => x i
   | .inr (.inl b) => ρ b
-  | .inr (.inr p) => x p.1 - exists_fourth_root_of_vanishing ρ p.2
+  | .inr (.inr p) => x p.1 - prependZero ρ p.2
 
 def weightedCopyIndex {k n : ℕ} (T : Finset (Fin (k + 1))) (a : Fin n → Fin (k + 2)) : MainCoordIdx k n T → CoverCoordIdx k n T
   | .inl t => .inl (.inl t)

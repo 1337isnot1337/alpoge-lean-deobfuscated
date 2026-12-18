@@ -304,7 +304,7 @@ theorem genericFiber_norm_sq_lower_bound2 (hI : TransferHypotheses w ω n T scal
   have hShiftedBProperty := pairSum_eq_of_support (p := (P : ℕ)) w.uniform_zilber_pink_of_reduction (b ((none : Option (σ₀ ⊕ σ₁)), component2))
     (b ((some (.inr j) : Option (σ₀ ⊕ σ₁)), component2)) (hI.hb _) (hI.hb _) (hSupportBounds _) (hSupportBounds _)
   have hErrorBoundNonneg : 0 ≤ shearErrorBound scale12 T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁) × (L ≃ₐ[ℚ] L))) k := by
-    unfold shearErrorBound conditionalEntropy_le_error_bound
+    unfold shearErrorBound entropyScale
     positivity
   have hL : (k : ℝ) ^ 2 * selfPairingSum n b - 2 * k * positiveProfileGap n (b ((none : Option (σ₀ ⊕ σ₁)), component2))
       (b ((some (.inr j) : Option (σ₀ ⊕ σ₁)), component2)) ≤ norm2 (supportFiberLimit (P : ℕ) (N'.map ρ) z' s0) ^ 2 := by

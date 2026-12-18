@@ -63,7 +63,7 @@ theorem split (hH : Quantitative2.BandApproximantExists L) : ∀ integerShift k 
   haveI : NeZero N := ⟨hNNeZero⟩
   set T : SampleDomain → ι → ResidueVector E.w.D q' := fun o b => blockPoints b o with hTEq4
   set T' : SampleDomain → κ → ResidueVector E.w.D q := fun o k => E.shiftByLift matrixBlock X blockPoints k o with hTPrimeDef
-  set V : SampleDomain → ι → ResidueVector E.w.D N := fun o b => coordReduce (E.w.right_independent_of_basis_change 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o) with hVDef
+  set V : SampleDomain → ι → ResidueVector E.w.D N := fun o b => coordReduce (E.w.galoisConjugateBasis 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o) with hVDef
   have hUp : Uniform2 (pair2 T T') := hU
   have hUT : Uniform2 T := Uniform2.toPaired hUp
   have hUT' : Uniform2 T' := Uniform2.snd hUp
@@ -75,7 +75,7 @@ theorem split (hH : Quantitative2.BandApproximantExists L) : ∀ integerShift k 
     funext b
     have hb : blockPoints b ω = blockPoints b ω' := congrFun h b
     simp only [hVDef]
-    change coordReduce (E.w.right_independent_of_basis_change 1) N (lift2 (E.w.right_independent_of_basis_change 1) (blockPoints b ω)) = coordReduce (E.w.right_independent_of_basis_change 1) N (lift2 (E.w.right_independent_of_basis_change 1) (blockPoints b ω'))
+    change coordReduce (E.w.galoisConjugateBasis 1) N (lift2 (E.w.galoisConjugateBasis 1) (blockPoints b ω)) = coordReduce (E.w.galoisConjugateBasis 1) N (lift2 (E.w.galoisConjugateBasis 1) (blockPoints b ω'))
     rw [hb]
   set G : ι → ZeroDensityData2.DepthProfile L := fun b => ZeroDensityData2.fibreDepthSum matrixBlock f b with hGEq2
   have hG : ∀ b τ j, G b τ j ≤ m := by

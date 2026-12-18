@@ -19,11 +19,11 @@ lemma det_matrixBlock (a : ℂ) (r : Fin N → ℂ) (M : Matrix (Fin N) (Fin N) 
   rw [det_succ_column_zero, Fin.sum_univ_succ, Finset.sum_eq_zero fun p _ => by
     rw [show matrixBlock a r M p.succ 0 = 0 from rfl, mul_zero, zero_mul], add_zero]
   exact congrArg (· * M.det) (one_mul a)
-def local_constancy_of_analytic_ring (x : Fin (N + 1) → ℂ) (l : Fin (N + 1) → (Fin N → ℂ) →L[ℂ] ℂ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
+def augmentedFunctionalMatrix (x : Fin (N + 1) → ℂ) (l : Fin (N + 1) → (Fin N → ℂ) →L[ℂ] ℂ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   of fun i => Fin.cons (x i) fun p => l i (Pi.single p 1)
 lemma localMatrix_mul_matrixBlock (x : Fin (N + 1) → ℂ) (l : Fin (N + 1) → (Fin N → ℂ) →L[ℂ] ℂ) (a : ℂ) (r : Fin N → ℂ)
     (M : Matrix (Fin N) (Fin N) ℂ) :
-    local_constancy_of_analytic_ring x l * matrixBlock a r M = of fun i => Fin.cons (x i * a) fun q => x i * r q + l i (M *ᵥ Pi.single q 1) := by
+    augmentedFunctionalMatrix x l * matrixBlock a r M = of fun i => Fin.cons (x i * a) fun q => x i * r q + l i (M *ᵥ Pi.single q 1) := by
   ext i j
   rw [mul_apply, Fin.sum_univ_succ]
   refine Fin.cases ((congrArg _ (Finset.sum_eq_zero fun p _ => mul_zero _)).trans (add_zero _))
@@ -34,8 +34,8 @@ lemma localMatrix_mul_matrixBlock (x : Fin (N + 1) → ℂ) (l : Fin (N + 1) →
   exact mul_comm _ _
 lemma det_localMatrix_scale {x x' : Fin (N + 1) → ℂ} {l l' : Fin (N + 1) → (Fin N → ℂ) →L[ℂ] ℂ} {s : ℂ} {μ : (Fin N → ℂ) → ℂ}
     {M : Matrix (Fin N) (Fin N) ℂ} (a : ∀ i, x' i = s * x i) (b : ∀ i w, l' i (M *ᵥ w) = s * l i w + x i * μ w) :
-    (local_constancy_of_analytic_ring x' l').det * M.det = s ^ (N + 1) * (local_constancy_of_analytic_ring x l).det := by
-  have : local_constancy_of_analytic_ring x' l' * matrixBlock 1 0 M = local_constancy_of_analytic_ring x l * matrixBlock s (fun q => μ (Pi.single q 1)) (s • 1) := by
+    (augmentedFunctionalMatrix x' l').det * M.det = s ^ (N + 1) * (augmentedFunctionalMatrix x l).det := by
+  have : augmentedFunctionalMatrix x' l' * matrixBlock 1 0 M = augmentedFunctionalMatrix x l * matrixBlock s (fun q => μ (Pi.single q 1)) (s • 1) := by
     rw [localMatrix_mul_matrixBlock, localMatrix_mul_matrixBlock]
     refine congrArg of (funext fun i => congrArg₂ _ (by rw [a, mul_one, mul_comm]) (funext fun q => ?_))
     rw [b, smul_mulVec, one_mulVec, map_smul, Pi.zero_apply, mul_zero, zero_add, add_comm, smul_eq_mul]

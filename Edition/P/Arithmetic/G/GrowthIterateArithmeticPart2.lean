@@ -1,7 +1,7 @@
 /- Reading edition
-Collects elementary power estimates for natural numbers and monotonicity facts for
-iterates of admissible growth functions, used to prove that a forward step stays below the
-next growth function.
+Derive the degree-one height bound from presentation and integral
+scaling estimates. Use power inequalities and monotonicity of
+iterates to keep a forward step below the next growth function.
 -/
 
 import P.Arithmetic.D.DegreeOnePeriodHeightReduction

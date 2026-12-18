@@ -8,14 +8,14 @@ import P.PureShimura.D.DescendedHeightWitnessEmbedding
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SameWeightHeightLe
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.GaloisTransferData Submodule
+namespace PureShimura2.ModularFunctionBounds.SameWeightHeightLe
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.GaloisTransferData Submodule
 open scaleFactor5.SpanProjection (IsAdCompatible basePoint_mem restrictedStabilizer hxBound3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions approxClosure)
 open N.A (cartanInnerProduct IsZeroWeightSupported cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm mk_eq_of_eventuallyEq)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm mk_eq_of_eventuallyEq)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 section
 variable {n W : ℕ} {D H : Datum2} {l : SquareMatrix D.n ℚ} {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {ψ : Matrix (Fin H.n) (Fin D.n) ℚ} {c : Vec2 D.n ℝ} {q : ℚ}
   {y : Vec2 H.n ℝ} {γ : IntGL D.n} {γ' : IntGL H.n}
@@ -237,7 +237,7 @@ theorem stepIndex (w : boundedBasisAndDisplacement) (h : nearbyBoundedFixedPoint
     rw [← mul_inv_cancel_left (γ δ') (γ δ), cast_integral_matrix_mul, ← mulVec_mulVec, ← mulVec_sub, hodge_form_aut_invariant (congruence_has_family_property (v.1 (g1 δ'))).1, ← cast_intMatrix,
       show realSquareMatrix _ *ᵥ (_ + c) = _ from (mulVec_add _ _ _).trans (congrArg₂ _ (cast_mulVec_intertwine e2 _) (I.galois_level_statement_of_inputs (v.1 m) e1)), add_sub_add_right_eq_sub,
       ← mulVec_sub, I.L.form_pullback_eq, I.L.trace_duality_and_real_span, Nat.cast_pow, one_div, inv_pow, le_mul_inv_iff₀ (by positivity)] at k2
-    rw [derivation_div_self_sub, domainPairMatrix_eq_quadForm, arithmetic_action_of_mem, mulVec_mulVec, ← ratMatrixToReal_mul, show queryKey _ * queryKey δ'.1⁻¹ = queryKey γ' * queryKey δ.1⁻¹ from (cast_integral_matrix_mul _ _).symm.trans
+    rw [domainSeparation, domainPairMatrix_eq_quadForm, arithmetic_action_of_mem, mulVec_mulVec, ← ratMatrixToReal_mul, show queryKey _ * queryKey δ'.1⁻¹ = queryKey γ' * queryKey δ.1⁻¹ from (cast_integral_matrix_mul _ _).symm.trans
       ((congrArg _ (by simp [mul_assoc])).trans (cast_integral_matrix_mul _ _)), ratMatrixToReal_mul, ← mulVec_mulVec] at k
     have z0 := (height_bound_of_offdiag (t1 δ').1).nonneg8 (realMatrix (queryKey γ') *ᵥ realMatrix (queryKey δ.1⁻¹) *ᵥ y - realMatrix (queryKey δ'.1⁻¹) *ᵥ y)
     generalize 𝐐[H, _] _ _ = A at k k2 z0
@@ -253,4 +253,4 @@ theorem stepIndex (w : boundedBasisAndDisplacement) (h : nearbyBoundedFixedPoint
     Units.ext (intCast_injective3 (evaluation_eq_and_mem_of_height_bounds (growthRate.1 I.L.S.hom.2.1) (e'.symm.trans e))) ▸ m, Nat.card_pos, (Nat.card_le_card_of_injective _ j).trans
     ((Nat.card_eq_finsetCard S).trans_le (s1.trans (pow_add_le_pow I.o.2.2.2 hWidthBound hWidthBound le_rfl c2)))⟩, fun _ => .rfl⟩
 
-end PureShimura2.hDivMulLe.SameWeightHeightLe
+end PureShimura2.ModularFunctionBounds.SameWeightHeightLe

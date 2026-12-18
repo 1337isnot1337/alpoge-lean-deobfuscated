@@ -42,8 +42,8 @@ theorem graded_generic_fiber_eq (E : ArithmeticModel.IntegralSupportData A k) (R
 
 theorem graded_sections_eq_scaled_sections (E : ArithmeticModel.IntegralSupportData A k) (s : Fin k → ℕ) (n : ℕ)
     (h : ∀ v, LocalModels.IsIntegerStep (E.z v) (n * s v)) (e : ℕ) :
-    (toGradedData E (fun v => n * s v) h).product_le_sections e = jointVertexSub E s n e := by
-  simp only [LocalModels.Data2.product_le_sections, jointVertexSub, vertexSymPowSub, toGradedData]
+    (toGradedData E (fun v => n * s v) h).sectionSubmodule e = jointVertexSub E s n e := by
+  simp only [LocalModels.Data2.sectionSubmodule, jointVertexSub, vertexSymPowSub, toGradedData]
   push_cast
   rfl
 

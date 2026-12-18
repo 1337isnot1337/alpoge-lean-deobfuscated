@@ -1,6 +1,6 @@
 /- Reading edition
-Computes constant-weight interpolation parameters in two ranges, bounds the three-point
-weight outside specified intervals, and restricts the image of six to six or two.
+For 2 ≤ |N|ω and ω ≤ 1, the density is |N|ω − 2. For three nodes and 1 ≤ ω ≤ 4/3, it is
+4 − 3ω. In both ranges positive density forces uniformLimitSlopeMap to be the identity.
 -/
 
 module
@@ -25,14 +25,14 @@ theorem projective_pair_eval_six_eq_six_or_two (hp : 7 ≤ p) {a : ℕ} (ha : Ev
   ProjectivePairScores.projectivePairEval_six_eq_six_or_two hp ha h hpos
 variable (N : Finset (OnePoint (ZMod p))) (ω : ℝ≥0)
 theorem constant_weight_formula_le_one (h₁ : 2 ≤ (N.card : ℝ) * ω) (h₂ : ω ≤ 1) :
-    (uniformLimitDensity N ω : ℝ) = N.card * ω - 2 ∧ (0 < uniformLimitDensity N ω → squareInterp N ω = id) := by
+    (uniformLimitDensity N ω : ℝ) = N.card * ω - 2 ∧ (0 < uniformLimitDensity N ω → uniformLimitSlopeMap N ω = id) := by
   have hd := ProjectivePairScores.asymptoticScore_eq_of_weight_le_one N ω h₁ h₂
   refine ⟨hd, fun h => (ProjectivePairScores.score_and_eval_of_positive_formula N ω ?_).2⟩
   have h₂' : (ω : ℝ) ≤ 1 := h₂
   rw [min_eq_left (by linarith), ← hd]
   exact h
 theorem three_point_weight_formula_ge_one (h3 : N.card = 3) (h₁ : 1 ≤ ω) (h₂ : 3 * ω ≤ 4) :
-    (uniformLimitDensity N ω : ℝ) = 4 - 3 * ω ∧ (0 < uniformLimitDensity N ω → squareInterp N ω = id) := by
+    (uniformLimitDensity N ω : ℝ) = 4 - 3 * ω ∧ (0 < uniformLimitDensity N ω → uniformLimitSlopeMap N ω = id) := by
   have hd := ProjectivePairScores.asymptoticScore_card_three_upper N ω h3 h₁ h₂
   refine ⟨hd, fun h => (ProjectivePairScores.score_and_eval_of_positive_formula N ω ?_).2⟩
   have h₁' : (1 : ℝ) ≤ ω := h₁
@@ -40,7 +40,7 @@ theorem three_point_weight_formula_ge_one (h3 : N.card = 3) (h₁ : 1 ≤ ω) (h
   rw [min_eq_right (by linarith), h3]
   push_cast
   linarith
-theorem three_point_weight_bound_outside_gaps (h3 : N.card = 3) (h : ∀ i : ℤ, ¬ (2 * (p : ℝ) ^ i < 3 * ω ∧
+theorem three_point_density_le_outside_pow_windows (h3 : N.card = 3) (h : ∀ i : ℤ, ¬ (2 * (p : ℝ) ^ i < 3 * ω ∧
     3 * (ω : ℝ) < 4 * (p : ℝ) ^ i)) :
     5 * uniformLimitDensity N ω ≤ 3 * ω := by
   have := ProjectivePairScores.asymptoticScore_le_of_no_pow_window N ω h3 h
@@ -48,10 +48,10 @@ theorem three_point_weight_bound_outside_gaps (h3 : N.card = 3) (h : ∀ i : ℤ
   push_cast
   linarith
 theorem three_point_map_six_eq_six_or_two (hp : 7 ≤ p) (h : 0 < uniformLimitDensity (zeroTwoThreePoints p) ω) :
-    squareInterp (zeroTwoThreePoints p) ω ((6 : ZMod p) : OnePoint _) = (6 : ZMod p) ∨
-      squareInterp (zeroTwoThreePoints p) ω ((6 : ZMod p) : OnePoint _) = (2 : ZMod p) := by
-  obtain ⟨a, f, g, ha, hfg, hpos, hDecompositionSpec⟩ := ProjectivePairScores.exists_positive_pair_of_score_pos (zeroTwoThreePoints p) ω h
-  exact hDecompositionSpec ▸ projective_pair_eval_six_eq_six_or_two hp ha hfg hpos
+    uniformLimitSlopeMap (zeroTwoThreePoints p) ω ((6 : ZMod p) : OnePoint _) = (6 : ZMod p) ∨
+      uniformLimitSlopeMap (zeroTwoThreePoints p) ω ((6 : ZMod p) : OnePoint _) = (2 : ZMod p) := by
+  obtain ⟨a, f, g, ha, hfg, hpos, hEvalEq⟩ := ProjectivePairScores.exists_positive_pair_of_score_pos (zeroTwoThreePoints p) ω h
+  exact hEvalEq ▸ projective_pair_eval_six_eq_six_or_two hp ha hfg hpos
 end R
 
 end AuxiliaryTheory.PrimeCoordinates

@@ -25,11 +25,11 @@ def IsContentGenerator {F ι : Type} [Field F] (R : Subring F) (x : ι → F) (�
 
 structure IntegralReductionModel {K : ComplexSubfield} {A : AbelianVariety3 K} {ι F : Type} [Field F] (c : importedCharts A.X ι) (O : Subring K) (π : O)
     (i : K →+* F) (R : Subring F) : Prop where
-  sub : ∀ (P Q : CoordinateFamily A i) x y, c.IsChartCoordinates P.exists_morphism_of_point_map x → c.IsChartCoordinates Q.exists_morphism_of_point_map y → IsContentGenerator R x 1 →
-    IsContentGenerator R y 1 → ∃ z, c.IsChartCoordinates (P - Q).exists_morphism_of_point_map z ∧ IsContentGenerator R z 1
+  sub : ∀ (P Q : CoordinateFamily A i) x y, c.IsChartCoordinates P.schemeHom x → c.IsChartCoordinates Q.schemeHom y → IsContentGenerator R x 1 →
+    IsContentGenerator R y 1 → ∃ z, c.IsChartCoordinates (P - Q).schemeHom z ∧ IsContentGenerator R z 1
   reduced : ∀ (Φ Ψ : MvPolynomial ι O) n m, Φ.IsHomogeneous n → Ψ.IsHomogeneous (n * m) →
-    (∀ (P : GeometricPoint2 A) y, c.IsChartCoordinates P.exists_morphism_of_point_map y → aeval y (map O.subtype (Φ ^ m - C π * Ψ)) = 0) →
-    ∀ (P : CoordinateFamily A i) x, c.IsChartCoordinates P.exists_morphism_of_point_map x → IsContentGenerator R x 1 → eval₂ (i.comp O.subtype) x Φ / i π ∈ R
+    (∀ (P : GeometricPoint2 A) y, c.IsChartCoordinates P.schemeHom y → aeval y (map O.subtype (Φ ^ m - C π * Ψ)) = 0) →
+    ∀ (P : CoordinateFamily A i) x, c.IsChartCoordinates P.schemeHom x → IsContentGenerator R x 1 → eval₂ (i.comp O.subtype) x Φ / i π ∈ R
 
 def HasLocalLawAllExtensions {K : ComplexSubfield} {A : AbelianVariety3 K} {ι : Type} (c : importedCharts A.X ι) (O : Subring K) (π : O) : Prop :=
   ∀ (F : Type) [Field F] [Algebra K F] [Countable F] [IsDomain (F ⊗[K] AlgNumbers)] (R : Subring F) [IsLocalRing R],
@@ -117,6 +117,6 @@ def ThetaProjectiveModelExists : Prop := ∀ (K : ComplexSubfield) [NumberField 
       (∀ F, IsLatticeSection X.Ω X.lattice (s ^ 2) F → F ∈ Submodule.span ℂ (Set.range ψ)) →
       (∀ σ i, ConjugateOnRationalClasses σ.1 (X.action σ) (ψ i) (ψ i)) →
       ∃ (B : AbelianVariety3 K) (c : importedCharts B.X (Fin m)) (u : V (Fin (dim A)) →+ CoordinateFamily B (e.comp (algebraMap K AlgNumbers))),
-        Isomorphic2 A B ∧ Function.Surjective u ∧ ∀ a, c.IsChartCoordinates (u a).exists_morphism_of_point_map (ψ · a)
+        Isomorphic2 A B ∧ Function.Surjective u ∧ ∀ a, c.IsChartCoordinates (u a).schemeHom (ψ · a)
 
 end PeriodLatticeRealization

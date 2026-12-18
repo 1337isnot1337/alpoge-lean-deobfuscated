@@ -11,7 +11,7 @@ open MvPolynomial
 
 namespace SmoothHypersurfaces2.OperatorModel
 
-namespace hHost
+namespace HomogeneousPolynomialBounds
 variable {n m : ℕ} {P : ComplexPolynomial n}
 
 theorem eval_smul_of_homogeneous6 (h : P.IsHomogeneous m) (c : ℂ) (x : Fin n → ℂ) : eval (c • x) P = c ^ m * eval x P := by
@@ -32,7 +32,7 @@ theorem bound (h : P.IsHomogeneous m) {x : Fin n → ℂ} (hx : ‖x‖ ≤ 1) (
     (mul_le_mul_of_nonneg_left (Nat.cast_le.2 l) (norm_nonneg _))
   rw [norm_pow]
   exact pow_le_one₀ (norm_nonneg _) ((norm_le_pi_norm x j).trans hx)
-end hHost
+end HomogeneousPolynomialBounds
 
 theorem smooth_form_gradient_stability : FoundationalBounds → SmoothnessJacobianCriterion → SmoothFormPerturbationBound := by
   intro _ hArg n d F d1 hF
@@ -47,9 +47,9 @@ theorem smooth_form_gradient_stability : FoundationalBounds → SmoothnessJacobi
     obtain ⟨u, u1, e⟩ : ∃ u : Fin n → ℂ, ‖u‖ = 1 ∧ x = (‖x‖ : ℂ) • u :=
       ⟨_, norm_smul_inv_norm (𝕜 := ℂ) x0, (smul_inv_smul₀ (Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 x0)) x).symm⟩
     have e' : (fun i => eval x (pderiv i (F + ζ))) = (‖x‖ : ℂ) ^ (d - 1) • fun i => eval u (pderiv i (F + ζ)) :=
-      funext fun i => (congrArg (eval · _) e).trans (hHost.eval_smul_of_homogeneous6 h.pderiv _ u)
+      funext fun i => (congrArg (eval · _) e).trans (HomogeneousPolynomialBounds.eval_smul_of_homogeneous6 h.pderiv _ u)
     have b : ‖fun i => eval u (pderiv i ζ)‖ ≤ a / 2 := (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i =>
-      (hHost.bound hζ u1.le i).trans ((lt_div_iff₀' d0).1 s).le
+      (HomogeneousPolynomialBounds.bound hζ u1.le i).trans ((lt_div_iff₀' d0).1 s).le
     have c := norm_sub_le (fun i => eval u (pderiv i (F + ζ))) fun i => eval u (pderiv i ζ)
     rw [show ((fun i => eval u (pderiv i (F + ζ))) - fun i => eval u (pderiv i ζ)) = fun i => eval u (pderiv i F) from
       funext fun i => by simp] at c

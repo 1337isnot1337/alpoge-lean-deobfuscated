@@ -36,9 +36,9 @@ theorem regular_iff_mem_in_width {n : ℕ} (D : Fin n → Derivation k L L) (j :
     rw [one_mul, ← map_pow] at l
     obtain ⟨a, e⟩ := (O.valuation_le_iff _ _).1 l
     exact ⟨a, fun i => ⟨u i, hu i⟩, e.symm⟩
-theorem restricts_of_homogeneous_coefficients (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.S.restrictTo := by
+theorem restricts_of_homogeneous_coefficients (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.S.SectionGrowthBoundsFromAffinePresentation := by
   intro va hAux k L _ _ _ _ _ n v z D gt tb hDiagOne ev
-  have coordForm : UniformBounds2.hFLe3 z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun hDiagOne a) b).trans Matrix.one_apply⟩
+  have coordForm : UniformBounds2.TranscendenceBasisWithDualDerivations z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun hDiagOne a) b).trans Matrix.one_apply⟩
   have sp : ∀ j, Submodule.span k {g | Regular2 D j g} = UniformBounds2.inWidth D j := fun j => by
     rw [show {g | Regular2 D j g} = (UniformBounds2.inWidth D j : Set L) from Set.ext (regular_iff_mem_in_width D j), Submodule.span_eq]
   have lv := derivation_space_properties_proof k L gt.1 (Fin n) z D coordForm
@@ -50,7 +50,7 @@ theorem restricts_of_homogeneous_coefficients (derivation_space_properties_proof
     fun _ O _ _ => ⟨1, fun _ => 1, by rw [Matrix.det_isEmpty, one_pow, mul_one]; rfl⟩
   simp only [sp] at ternaryWeights
   obtain ⟨R, z, h⟩ := hyp hWidthBound
-  have d := discriminant_estimates_le_bound hm (indexWeight (hm ▸ Nat.two_pow_pos _) _ h (UniformBounds2.inWidth D) (fun j => (lv j).1) (ev.mono fun j u => by rwa [sp] at u) hRegular ((regular_iff_mem_in_width D m g).1 a) fun i => ternaryWeights _)
+  have d := add_two_pow_two_pow_le hm (indexWeight (hm ▸ Nat.two_pow_pos _) _ h (UniformBounds2.inWidth D) (fun j => (lv j).1) (ev.mono fun j u => by rwa [sp] at u) hRegular ((regular_iff_mem_in_width D m g).1 a) fun i => ternaryWeights _)
   have f := hAux k L (n + 1) R.totalDegree _ (w ∘ finSuccEquiv n) ⟨{R}, fun A e => (congrArg _ e).le, rfl⟩ (gen z h)
     (by rwa [(finSuccEquiv n).surjective.range_comp])
   have l := (Nat.cast_le (α := ℕ∞)).2 (Nat.pow_le_pow_right two_pos d)

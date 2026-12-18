@@ -16,12 +16,12 @@ variable {g : ActionDatum} {d e : Type} [Fintype d] [Fintype e] {h : MvPolynomia
   {Γ : Subgroup (SubFamily g)}
 
 omit [Fintype d] in
-theorem analyticAt_boxFactor (j : ActionCocycleIdentities) (γ : SubFamily g) {q : StepFiber g e} (hq : bounded_descent_of_flatness γ q.1) :
+theorem analyticAt_boxFactor (j : ActionCocycleIdentities) (γ : SubFamily g) {q : StepFiber g e} (hq : InDomain γ q.1) :
     AnalyticAt ℂ (actFiber (e := e) γ) q :=
   (AnalyticAt.comp (f := fun q : StepFiber g e => q.1) ((j g q.1).2 γ hq).1 analyticAt_fst).prod analyticAt_snd
 
 omit [Fintype d] [Fintype e] in
-theorem boxFactor_mul (j : ActionCocycleIdentities) (γ' γ : SubFamily g) {q : StepFiber g e} (hq : bounded_descent_of_flatness γ q.1) :
+theorem boxFactor_mul (j : ActionCocycleIdentities) (γ' γ : SubFamily g) {q : StepFiber g e} (hq : InDomain γ q.1) :
     actFiber (γ' * γ) q = actFiber γ' (actFiber γ q) := Prod.ext (((j g q.1).2 γ hq).2.2.2 γ').2 rfl
 
 omit [Fintype d] [Fintype e] in

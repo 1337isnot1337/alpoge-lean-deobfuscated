@@ -1,7 +1,7 @@
 /- Reading edition
-Assembles reflexivity, composition, replication, square and group-product transfers into
-iterated contracting transfers whose potential factor shrinks geometrically, with size
-bounds of the form (40960·|D|)^(5^j).
+Assembles SingleStepContraction for reflexivity, composition, replication, square, and
+group-product steps into iterated contractions with 40960*|D'| ≤ (40960*|D|)^(5^j),
+proving TranslationRoutingExistence implies PermutationContractionExistence.
 -/
 
 module
@@ -32,13 +32,13 @@ lemma SingleStepContraction.refl2 : SingleStepContraction hyp D D 0 1 1 := trans
     ⟨c + 1, 0, transferStep.refl2 c⟩
 
 lemma SingleStepContraction.trans {e e' l l' w w'} (h : SingleStepContraction hyp D D' e l w) (h' :
-    SingleStepContraction hyp D' D'' e' l' w') (hPos19 : 0 ≤ l) (hl : 0 ≤ l')
+    SingleStepContraction hyp D' D'' e' l' w') (hlNonneg : 0 ≤ l) (hl : 0 ≤ l')
     (hw0 : 0 < w) (hw : w ≤ 1) : SingleStepContraction hyp D D'' (e + e') (l' * l) (w' * w) := by
   refine transfer_iff_forall_step.2 fun c => ?_
   obtain ⟨a, f, first⟩ := transfer_iff_forall_step.1 h c
   obtain ⟨b, g, second⟩ := transfer_iff_forall_step.1 h' a
-  obtain ⟨m, t, hc⟩ := exists_compositionConstants hPos19 hl hw0 a b
-  exact ⟨t, g + f, first.trans second hc hPos19 hw0.le hw⟩
+  obtain ⟨m, t, hc⟩ := exists_compositionConstants hlNonneg hl hw0 a b
+  exact ⟨t, g + f, first.trans second hc hlNonneg hw0.le hw⟩
 
 theorem transfer_sigma_replicate (D : Type) [Fintype D] {r : ℕ} (hr : 0 < r) : SingleStepContraction hyp D (Σ _ : D, Fin r) 0 2 1 :=
   transfer_iff_forall_step.2 fun c => (exists_replicate_transfer D hr c).imp fun t h => ⟨0, h⟩
@@ -70,8 +70,8 @@ private lemma exists_contracting_transfer_iter (hh : ∀ 𝓕 p j, hyp 𝓕 p j 
   | zero => exact ⟨D, inferInstance, hD, (pow_one _).ge, by simpa only [pow_zero] using SingleStepContraction.refl2⟩
   | succ j ih =>
     obtain ⟨D', _, pos, size, move⟩ := ih
-    obtain ⟨D'', _, pos', hTransfer, hContraction⟩ := exists_contracting_transfer hh D' pos
-    refine ⟨D'', inferInstance, pos', hTransfer.trans ?_, ?_⟩
+    obtain ⟨D'', _, pos', hSizeLe, hContraction⟩ := exists_contracting_transfer hh D' pos
+    refine ⟨D'', inferInstance, pos', hSizeLe.trans ?_, ?_⟩
     · rw [pow_succ 5 j, pow_mul]
       exact Nat.pow_le_pow_left size 5
     · rw [pow_succ' (1 - _), pow_succ' (1 / 2)]
@@ -86,12 +86,12 @@ private lemma two_mul_le_two_pow_of_pow_bound {e p k g d : ℕ} (he : 2 ≤ e) (
   have base : e * 6 * 4 ^ (k.sqrt + 1) ≤ 2 ^ (e * 6 + 2 * (k.sqrt + 1)) := by
     rw [pow_add 2, pow_mul 2 2]
     exact Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le
-  have routing_exists : (e * 6 * 4 ^ (k.sqrt + 1)) ^ (2 * p) ≤ 2 ^ k :=
+  have hBasePowLe : (e * 6 * 4 ^ (k.sqrt + 1)) ^ (2 * p) ≤ 2 ^ k :=
     (Nat.pow_le_pow_left base _).trans (by rw [← pow_mul]; exact two_pow_mono exponent)
   refine (Nat.mul_le_mul_right _ he).trans (hd.trans ((Nat.pow_le_pow_iff_left two_ne_zero).1 ?_))
   calc ((e * (6 * (4 ^ (k.sqrt + 1) * g))) ^ p) ^ 2 = (e * 6 * 4 ^ (k.sqrt + 1)) ^ (2 * p) * g ^ (2 * p) := by
         rw [← pow_mul, mul_comm p, ← mul_pow, mul_assoc, mul_assoc]
-    _ ≤ 2 ^ k * 2 ^ k := Nat.mul_le_mul routing_exists hg
+    _ ≤ 2 ^ k * 2 ^ k := Nat.mul_le_mul hBasePowLe hg
     _ = (2 ^ k) ^ 2 := (sq _).symm
 
 private lemma exists_replication_embedding {k : ℕ} (hD : 0 < card D) (hk : 2 * card D ≤ 2 ^ k) :
@@ -108,7 +108,7 @@ private lemma exists_replication_embedding {k : ℕ} (hD : 0 < card D) (hk : 2 *
   · rw [Fintype.card_prod, hCardSigma, hCardEqPow, Fintype.card_bool]
     linarith
 
-theorem iterate2 (hC : ApproxClosureExistence) : PermutationContractionExistence := by
+theorem permutationContraction_of_translationRouting (hC : TranslationRoutingExistence) : PermutationContractionExistence := by
   intro C
   obtain ⟨lam, hC⟩ := hC C
   obtain ⟨j, hj⟩ := exists_pow_lt_of_lt_one (by positivity : (0 : ℝ) < 1 / (16 * (192 * lam + 24)))
@@ -119,7 +119,7 @@ theorem iterate2 (hC : ApproxClosureExistence) : PermutationContractionExistence
     rw [pow_zero] at hj
     linarith [lam.cast_nonneg (α := ℝ)]
   have hHalfPowLe : (1 / 2 : ℝ) ^ j ≤ 1 / 2 := pow_le_of_le_one (by norm_num) (by norm_num) hj0
-  refine ⟨2 * 5 ^ j, (2 + 2 * (6 * 40960 + 2) * 5 ^ j + 4 * 5 ^ j) ^ 2, fun k hk G _ fl β ld hG hFlag hβ hLocalData => ?_⟩
+  refine ⟨2 * 5 ^ j, (2 + 2 * (6 * 40960 + 2) * 5 ^ j + 4 * 5 ^ j) ^ 2, fun k hk G _ fl β ld hG hCardGPowLe hβ hLocalData => ?_⟩
   obtain ⟨f₁, routing_exists⟩ := hC k (k.sqrt + 1) (card G) β (ld + 1) (Nat.lt_succ_sqrt k).le hβ hLocalData
   have : Nonempty (Fin (2 * 4 ^ (k.sqrt + 1))) := ⟨⟨0, by positivity⟩⟩
   have : Nonempty G := Fintype.card_pos_iff.1 hG
@@ -131,7 +131,7 @@ theorem iterate2 (hC : ApproxClosureExistence) : PermutationContractionExistence
       HasEqualityFactorization 𝓕 p j ∧ HasTranslationFactorizations 𝓕 p j fl β ld)
     (fun _ _ _ => And.left) (productIndex (Fin (2 * 4 ^ (k.sqrt + 1))) G) (by omega) j
   obtain ⟨r, hr, fill, ⟨port⟩⟩ := exists_replication_embedding pos (two_mul_le_two_pow_of_pow_bound
-      (by norm_num) hk hFlag (hCardEq ▸ size))
+      (by norm_num) hk hCardGPowLe (hCardEq ▸ size))
   have round := (stars.trans (transfer_sigma_replicate D hr) (by positivity) two_pos.le (by positivity) (by linarith)).trans
     (transfer_product_group _ fill port (fun _ _ _ => And.right) routing_exists) (by positivity) (by positivity)
         (by positivity) (by linarith)

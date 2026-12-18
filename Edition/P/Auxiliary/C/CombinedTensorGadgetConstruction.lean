@@ -108,7 +108,7 @@ lemma normFromZero_combinedTensor_le {D : ℕ} (hD : 2 ^ d ≤ D) (y : (J × Gat
     (LayeredLineFamily.norm_prod_le_pow_two fun j => LayeredLineFamily.norm_mul_sign_le_pow_two (normFromZero_encodedMonomial_le hD _) (IsSign.coe _))
 
 lemma varsInRange_combinedTensor (y : (J × GateInput) ⊕ AuxiliaryBitIndex J i d → F) : VarsInRange 0 (i + 1) (combinedTensor y) := by
-  exact (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => (varsInRange_encodedMonomial _).mul (IsSign.coe _).f670928)
+  exact (IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun j _ => (varsInRange_encodedMonomial _).mul (IsSign.coe _).varsInRange)
 
 def encodeGateInput (e : GateInput ⊕ ComplexSubfield i d ↪ CodeBit) (y : (J × GateInput) ⊕ AuxiliaryBitIndex J i d → F) (j : J) : CodeBit → F :=
   Function.extend e (Sum.elim (fun k => y (.inl (j, k))) fun a => y (.inr (.inr (j, .inl a)))) 0
@@ -222,7 +222,7 @@ theorem pre [V : Val] {Frame2 : Frame} {T i c h D₁ m d k W : ℕ} {J GateInput
       combinedTensor (Sum.elim (z g) u) * ∏ q, Deduction2 fun p => combinedNodeTag role e β (Sum.elim (z g) u) (q, p))]
     exact Finset.prod_congr rfl fun g _ => sum_combinedTensor_deduction hRole e β (z g)
   refine ⟨AuxiliaryBitIndex J i d, inferInstance, fun y => ∏ g, combinedTensor (y g), fun y => combinedNodeTag role e β y, hS,
-    (hasFamilySizeWithAdvice.compare_of_coordinate_dependence (I := Unit) (T := T) (combined_tensor_cost (J := J) (GateInput := GateInput) hV)).mono ?_ le_rfl fun _ _ => rfl, hL,
+    (hasFamilySizeWithAdvice.prod_of_hasSizeBound (I := Unit) (T := T) (combined_tensor_cost (J := J) (GateInput := GateInput) hV)).mono ?_ le_rfl fun _ _ => rfl, hL,
     fun p => dependsOnOneCoord_nodeTag (role := role) (tag := fun y => encodeGateInput e y) (val := fun y j k => y (.inr (.inr (j, .inr k))))
       (selectorValue e β) (fun j k => dependsOnOneCoord_laurentRepresentative e j k) (fun j k => DependsOnOneCoord.coord3 _) p, fun h' => ?_⟩
   · have := Nat.mul_le_mul (le_refl (card J)) (show (i + 1) * 1 + 1 ≤ k by omega)
@@ -233,7 +233,7 @@ theorem pre [V : Val] {Frame2 : Frame} {T i c h D₁ m d k W : ℕ} {J GateInput
     rw [hWitness z]
     exact AgreesOffVar.abelianProd fun g _ => AgreesOffVar.abelianProd fun j _ => hβ _
   · exact VarsInRange.sum2 fun u _ => (VarsInRange.abelianProd fun g _ => varsInRange_combinedTensor _).mul
-      (IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _).f670928
+      (IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _).varsInRange
   · refine LayeredLineFamily.norm_pow_two_mono (LayeredLineFamily.norm_sum_le_pow_two (a := (card J * k + 1) * 2 ^ T) ?_ fun u =>
       LayeredLineFamily.norm_mul_sign_le_pow_two (hL _).1 (IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _))
       (by generalize Fintype.card J * k = X; generalize 2 ^ T = P; nlinarith)

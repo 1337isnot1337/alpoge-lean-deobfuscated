@@ -1,7 +1,13 @@
 /- Reading edition
-Verifies, under large exponent and scale assumptions, the numeric side conditions on
-error, displacement, valuation and logarithmic budget needed by the grid approximation
-step.
+One numeric budget lemma. It assumes `20000 ≤ c`, `(100 : ℝ) ^ c ≤ T`, `100 ≤ Θ`,
+`Θ ^ c ≤ T`, `T ^ c ≤ h`, `1 ≤ N`, `N ≤ T ^ (1 / 2000 : ℝ)`, `(M : ℝ) ≤ Θ`,
+`Real.log T ≤ Θ`, `z ≤ Θ`, `(n : ℝ) ≤ 2 * T ^ (1 / (c : ℝ))`, and bounds on `D`, `ε`, `o`,
+and `U` stated in the signature. Only `0 ≤ δ` is assumed for `δ`, with no upper bound. The
+conclusion is the conjunction of the displayed error, scale, and logarithmic inequalities. No
+valuation statement occurs.
+
+Warnings: `hLogTLe2` binds `Real.log T ≤ Θ`, not a bound by two. The namespace
+`DefectVanishesOn` states no defect vanishing result in this module.
 -/
 
 module
@@ -15,7 +21,7 @@ noncomputable section
 namespace ZetaTheory.DefectVanishesOn.GridAssembly.ScaleBudget
 
 theorem scale_parameter_budget {T h Θ N z D ε δ o U : ℝ} {n M c : ℕ} (hc : 20000 ≤ c) (hT : (100 : ℝ) ^ c ≤ T)
-    (hΘ : 100 ≤ Θ) (hThetaPowLe10 : Θ ^ c ≤ T) (hh : T ^ c ≤ h) (hN1 : 1 ≤ N) (hNLe20 : N ≤ T ^ (1 / 2000 : ℝ))
+    (hΘ : 100 ≤ Θ) (hThetaPowLeT : Θ ^ c ≤ T) (hh : T ^ c ≤ h) (hN1 : 1 ≤ N) (hNLeTPow : N ≤ T ^ (1 / 2000 : ℝ))
     (hM : (M : ℝ) ≤ Θ) (hLogTLe2 : Real.log T ≤ Θ) (hz : z ≤ Θ) (hn : (n : ℝ) ≤ 2 * T ^ (1 / (c : ℝ)))
     (hD : 0 ≤ D) (hNDLeHalfHT : N * D ≤ h * T / 2) (hε : 0 ≤ ε) (hε' : ε ≤ 1 / 4) (ho : 0 ≤ o)
     (ho' : o ≤ T ^ (-(6 / 10 : ℝ))) (hδ : 0 ≤ δ) (hU : T ^ (1 / 1000 : ℝ) / 10 ≤ U) :
@@ -55,11 +61,11 @@ theorem scale_parameter_budget {T h Θ N z D ε δ o U : ℝ} {n M c : ℕ} (hc 
   have hThetaLeU : Θ ≤ u := by
     have h1 : Θ ^ 20000 ≤ u ^ 20000 := by
       rw [← hTEqUPow]
-      exact le_trans (pow_le_pow_right₀ hOneLeTheta hc) hThetaPowLe10
+      exact le_trans (pow_le_pow_right₀ hOneLeTheta hc) hThetaPowLeT
     exact (pow_le_pow_iff_left₀ (by linarith) hu0.le (by norm_num)).mp h1
   have hNLeUTenth : N ≤ u ^ 10 := by
-    rw [hRpowEqUPow 10 (1 / 2000) (by norm_num)] at hNLe20
-    exact hNLe20
+    rw [hRpowEqUPow 10 (1 / 2000) (by norm_num)] at hNLeTPow
+    exact hNLeTPow
   have hUTwentiethDivTenLeU : u ^ 20 / 10 ≤ U := by
     rw [hRpowEqUPow 20 (1 / 1000) (by norm_num)] at hU
     exact hU

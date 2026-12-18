@@ -39,7 +39,7 @@ theorem certificateBoxes_comp (h : γ ∈ D.level2 3) (hy : y ∈ D.X) : Entrywi
   rw [EntrywiseAnalyticAt.certificateBoxes, EntrywiseAnalyticAt.certificateBoxes, EntrywiseAnalyticAt.certificateBoxes, arithmeticAction_mul_apply, action_mul6, (finite_coord_valuations_below_one cn (isAut_of_mem_congruence h) hy).2.1, mul_pow, div_div]
 theorem certificateBoxes_inv_cancel (h : γ ∈ D.level2 3) (hy : y ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ⁻¹ k (EntrywiseAnalyticAt.certificateBoxes D γ k f) y = f y := by
   rw [certificateBoxes_comp cn (inv_mem h) hy, mul_inv_cancel, EntrywiseAnalyticAt.certificateBoxes, arithmeticAction_one_apply, show domainActionMatrix D 1 = 1 from HermitianTransfer.B.cast_integral_matrix_one, matrixPointMap_one cn hy, one_pow, div_one]
-theorem slash_eq_of_invariant (m : D.hFLe3 3 k f) (h : γ ∈ D.level2 3) (hy : y ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y :=
+theorem slash_eq_of_invariant (m : D.IsAutomorphicForm 3 k f) (h : γ ∈ D.level2 3) (hy : y ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y :=
   (congrArg (· / _) (m.2 γ h y hy)).trans (mul_div_cancel_left₀ _ (pow_ne_zero k (finite_coord_valuations_below_one cn (isAut_of_mem_congruence h) hy).1))
 end
 include K hcLe2 in
@@ -62,7 +62,7 @@ theorem slotDegree (d : HasBoundedDuplicationModel D) (h : γ ∈ D.level2 3) : 
   obtain ⟨u, u1, -, hMemCover2, -, -, -, hFiberEq4⟩ := cm d hEstimate13.symm
   refine ⟨u, by rw [u1, t1]; rfl, hMemCover2, fun k f g j => hFiberEq4 _ _ _ _ (((hCompat50 t1).2 _ _ _).2 ⟨hEstimate13 ▸ ((hBlockEnd D K d).2.2.2.1 _ _ _ j).1,
     eventually_mem_nhdsWithin.mono fun x hx => ?_⟩) j⟩
-  rw [hLast, one_pow, one_smul, zilber_pink_of_orthogonal_to_both, effective_etale_lifting_of_growth, lifted_action_eq K hcLe2 (inv_mem h) hx]
+  rw [hLast, one_pow, one_smul, zilber_pink_of_orthogonal_to_both, weightedPullback, lifted_action_eq K hcLe2 (inv_mem h) hx]
   exact (certificateBoxes_inv_cancel cn h hx).symm
 
 include idealUnit
@@ -82,7 +82,7 @@ theorem congruent_data_compare (hProjLaws : CompactProjectionLaws) (intervalProj
   have ta := t.ok.2.2.1
   have hθ : ∀ᶠ x in 𝓝[D.X] c.y, θ x = (K.lam t ^ k / D.idx5 t.h x ^ k) • θ (modularAction D t.h x) :=
     (eventually_all.2 fun a => ((hTrace _ _ _).1 (hTail _ _ _ _ (hRowCurrent a) ((hBlockDvd _ _ _).1 (hRowNext a)))).2).mono fun x h => funext fun a =>
-      (h a).trans (by simp only [effective_etale_lifting_of_growth, Pi.smul_apply, smul_eq_mul]; ring)
+      (h a).trans (by simp only [weightedPullback, Pi.smul_apply, smul_eq_mul]; ring)
   obtain ⟨m0, m1, hMTwo, -⟩ := hcLe2 D K t.h ta c.y c.ok.1 d.y tr
   have pr : Tendsto (fun x => (t.h, x)) (𝓝[D.X] c.y) (𝓝 t.h ×ˢ 𝓝[D.X] c.y) := tendsto_const_nhds.prodMk tendsto_id
   have mt : Tendsto (modularAction D t.h) (𝓝[D.X] c.y) (𝓝[D.X] d.y) := fun O hO => (pr.eventually (m1 O hO)).mono fun x h => (h ta).2
@@ -130,7 +130,7 @@ theorem congruent_data_compare (hProjLaws : CompactProjectionLaws) (intervalProj
   · obtain ⟨u, u1, huSecond, hMemCover2, u4, -, huSeventh, hFiberEq4⟩ := cm d (hEstimate13.trans hOneLeSecond).symm
     rw [← datum_ext K (c := u) (d := c) (by rw [u1, hSigmaRefl, hσ]; rfl) (huSecond.trans t2) (hMemCover2.trans hy) (u4.trans H) (hBlockEnd D K c).1 (huSeventh.trans Λ)]
     refine hFiberEq4 _ _ _ _ ((hTrace _ _ _).2 ⟨((hBlockEnd D K d).2.2.2.1 _ _ _ h).1, eventually_mem_nhdsWithin.mono fun x hx => ?_⟩) h
-    rw [pow_mul, μ1, one_pow, one_smul, effective_etale_lifting_of_growth, (hm x hx).1, (hm x hx).2, lifted_action_eq K hcLe2 hβ hx, EntrywiseAnalyticAt.certificateBoxes]
+    rw [pow_mul, μ1, one_pow, one_smul, weightedPullback, (hm x hx).1, (hm x hx).2, lifted_action_eq K hcLe2 hβ hx, EntrywiseAnalyticAt.certificateBoxes]
 
 theorem unique_up_to_congruence (hProjLaws : CompactProjectionLaws) (intervalProjection2 : LocalImmersionStatement) : PolyGrowthCongruentIsUnipotent := fun D K k r θ B e c d θ' hEmbedding6 hRowCurrent hσ hy hRowNext => by
   obtain ⟨⟨β, h, b⟩, a⟩ := congruent_data_compare K cn idealUnit hcLe2 hBlockEnd hProjLaws intervalProjection2 B hEmbedding6 hRowCurrent hσ hy hRowNext

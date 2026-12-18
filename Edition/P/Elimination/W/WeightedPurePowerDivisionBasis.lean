@@ -65,8 +65,8 @@ private lemma monic_weight_lead_prod_pow (G : φ → MvPolynomial φ B) (t : φ 
   classical
   induction s using Finset.induction_on with
   | empty => intro γ hγ; simp at hγ
-  | insert v s hWitness ih =>
-    rw [Finset.prod_insert hWitness, Finset.sum_insert hWitness]
+  | insert v s hvNotMem ih =>
+    rw [Finset.prod_insert hvNotMem, Finset.sum_insert hvNotMem]
     exact monic_weight_lead_mul u (monic_weight_lead_pow u (h v) (e v)) ih
 
 private lemma mem_of_support_monomials_mem {S : Submodule B (MvPolynomial φ B)} {F : MvPolynomial φ B}
@@ -133,17 +133,17 @@ private lemma division_basis_has_monic_lead (hG : HasWeightedPurePowerLeads u a 
 private lemma division_basis_add_single (e β : φ →₀ ℕ) (v : φ) :
     divisionBasisElement G (e + Finsupp.single v 1) β = divisionBasisElement G e β * G v := by
   classical
-  have hWitness : ∏ w, G w ^ (Finsupp.single v 1 : φ →₀ ℕ) w = G v := by
+  have hProdSingle : ∏ w, G w ^ (Finsupp.single v 1 : φ →₀ ℕ) w = G v := by
     rw [Finset.prod_eq_single v (fun w _ hw => by simp [Ne.symm hw]) (by simp)]
     simp
-  simp only [divisionBasisElement, Finsupp.add_apply, pow_add, Finset.prod_mul_distrib, hWitness]
+  simp only [divisionBasisElement, Finsupp.add_apply, pow_add, Finset.prod_mul_distrib, hProdSingle]
   ring
 
 private lemma division_basis_mem_ideal {e : φ →₀ ℕ} (he : e ≠ 0) (β : φ →₀ ℕ) :
     divisionBasisElement G e β ∈ Ideal.span (Set.range G) := by
-  obtain ⟨v, hWitness⟩ := DFunLike.ne_iff.mp he
+  obtain ⟨v, heNeZero⟩ := DFunLike.ne_iff.mp he
   obtain ⟨c, hc⟩ : G v ∣ ∏ w, G w ^ e w :=
-    (dvd_pow_self (G v) hWitness).trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ v))
+    (dvd_pow_self (G v) heNeZero).trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ v))
   rw [divisionBasisElement, hc, mul_assoc]
   exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨v, rfl⟩)
 
@@ -168,13 +168,13 @@ private lemma mem_span_division_basis (hG : HasWeightedPurePowerLeads u a g G) (
   have hmem : divisionBasisElement G e β ∈ Submodule.span B (Set.range fun p : DivisionBasisIndex a =>
       divisionBasisElement G p.1.1 p.1.2) :=
     Submodule.subset_span ⟨⟨(e, β), hβ⟩, rfl⟩
-  have affine_height_le_projection_add_const : divisionBasisElement G e β - monomial γ 1 ∈
+  have hTailMemSpan : divisionBasisElement G e β - monomial γ 1 ∈
       Submodule.span B (Set.range fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2) := by
     refine mem_of_support_monomials_mem fun δ hδ => ?_
-    have hTopAux := division_basis_has_monic_lead u hG e β δ (by rwa [htop])
-    rw [htop, hGamma] at hTopAux
-    exact ih _ hTopAux δ rfl
-  simpa using Submodule.sub_mem _ hmem affine_height_le_projection_add_const
+    have hDeltaWeightLt := division_basis_has_monic_lead u hG e β δ (by rwa [htop])
+    rw [htop, hGamma] at hDeltaWeightLt
+    exact ih _ hDeltaWeightLt δ rfl
+  simpa using Submodule.sub_mem _ hmem hTailMemSpan
 
 private lemma division_basis_linear_independent (hG : HasWeightedPurePowerLeads u a g G) :
     LinearIndependent B fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2 := by
@@ -191,19 +191,19 @@ private lemma division_basis_linear_independent (hG : HasWeightedPurePowerLeads 
       weight u (divisionLeadIndex a i.1.1 i.1.2) ≤ weight u (divisionLeadIndex a j.1.1 j.1.2) →
       (divisionBasisElement G i.1.1 i.1.2).coeff (divisionLeadIndex a j.1.1 j.1.2) = if i = j then 1 else 0 := by
     intro i hi
-    have affine_height_le_projection_add_const : (divisionBasisElement G i.1.1 i.1.2 - monomial (divisionLeadIndex a i.1.1 i.1.2) 1).coeff
+    have hTailCoeffZero : (divisionBasisElement G i.1.1 i.1.2 - monomial (divisionLeadIndex a i.1.1 i.1.2) 1).coeff
         (divisionLeadIndex a j.1.1 j.1.2) = 0 := by
       by_contra h0
       exact absurd hi (not_le.mpr (division_basis_has_monic_lead u hG _ _ _ (MvPolynomial.mem_support_iff.mpr h0)))
-    rw [MvPolynomial.coeff_sub, sub_eq_zero, MvPolynomial.coeff_monomial] at affine_height_le_projection_add_const
-    rw [affine_height_le_projection_add_const]
+    rw [MvPolynomial.coeff_sub, sub_eq_zero, MvPolynomial.coeff_monomial] at hTailCoeffZero
+    rw [hTailCoeffZero]
     by_cases hij : i = j
     · subst hij
       simp
-    · have hNonzero : divisionLeadIndex a i.1.1 i.1.2 ≠ divisionLeadIndex a j.1.1 j.1.2 := fun heq => by
+    · have hLeadIndexNe : divisionLeadIndex a i.1.1 i.1.2 ≠ divisionLeadIndex a j.1.1 j.1.2 := fun heq => by
         have := division_lead_index_injective i.2 j.2 heq
         exact hij (Subtype.ext (Prod.ext this.1 this.2))
-      simp [hij, hNonzero]
+      simp [hij, hLeadIndexNe]
   have hc : (∑ i ∈ s, c i • divisionBasisElement G i.1.1 i.1.2).coeff (divisionLeadIndex a j.1.1 j.1.2) =
       (0 : MvPolynomial φ B).coeff (divisionLeadIndex a j.1.1 j.1.2) := by rw [hs]
   rw [MvPolynomial.coeff_sum, Finset.sum_eq_single j] at hc
@@ -273,10 +273,10 @@ theorem uniqueBoxRemainder : UniqueBoxRemainder := by
   refine ⟨z, ⟨fun β hβ => hSpanLeRestrictSupport hz (Finset.mem_coe.mpr hβ), ?_⟩, ?_⟩
   · rw [← hyz, add_sub_cancel_right]
     exact hle y hy
-  · rintro R ⟨hR, hRComplement⟩
+  · rintro R ⟨hR, hFSubRMem⟩
     have hSubMemIdeal : F - z ∈ I := by rw [← hyz, add_sub_cancel_right]; exact hle y hy
     have h₀ : R - z ∈ Submodule.span B (b '' s₀) := hIdealMemSpan _ (by
-      have := I.sub_mem hSubMemIdeal hRComplement
+      have := I.sub_mem hSubMemIdeal hFSubRMem
       rwa [sub_sub_sub_cancel_left] at this)
     have h₁ : R - z ∈ Submodule.span B (b '' s₀ᶜ) := Submodule.sub_mem _ (hMemSpanOfSupport R hR) hz
     exact sub_eq_zero.mp (Submodule.disjoint_def.mp hdis _ h₀ h₁)

@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes additivity and diagonal normalization for integrated column dimension and
-turns compatible finite prime-defect existence hypotheses into a global family of prime
-defects.
+Proves sum additivity and uses vanishing first moments for diagonal normalization of
+integrated column dimension. Finite-set solutions satisfying these two laws, local
+prime axioms and an entropy bound yield global prime defects by an ultrafilter limit.
 -/
 
 module
@@ -33,7 +33,7 @@ theorem exists_prime_defects_of_local (J : Functional BinaryIndex)
     (h : ∀ (I : Finset BinaryIndex) (E : Finset ℝ) (P : Finset ℕ), (∀ ℓ ∈ P, ℓ.Prime) → ∃ Δ : ℕ → Functional BinaryIndex,
       (∀ ℓ ∈ P, LocalPrimeAxioms I E (Δ ℓ) J ℓ ∧ IsSumAdditive I E (Δ ℓ) ∧ IsDiagonalNormalized I E (Δ ℓ)) ∧
           HasDefectEntropyBound I E J P Δ) :
-    ∃ Δ, PrimeDefects PartitionPath.ImportedChain J Δ := by
+    ∃ Δ, PrimeDefects PartitionPath.IsPosAdapted J Δ := by
   let U : Ultrafilter (Finset BinaryIndex × Finset ℝ × Finset ℕ) := Ultrafilter.of atTop
   have hEventuallyGe : ∀ a₀, ∀ᶠ a in U.toFilter, a₀ ≤ a := fun a₀ =>
     (eventually_ge_atTop a₀).filter_mono (Ultrafilter.of_le _)
@@ -41,9 +41,9 @@ theorem exists_prime_defects_of_local (J : Functional BinaryIndex)
     { names := fun I₀ => (hEventuallyGe (I₀, ∅, ∅)).mono fun _ le => le.1
       levels := fun E₀ pos => (hEventuallyGe (∅, E₀, ∅)).mono fun _ le e he => mem_filter.2 ⟨le.2.1 he, pos e he⟩
       pos := fun _ _ he => (mem_filter.1 he).2 }
-  choose Δ scaledGermValuation star using fun a : Finset BinaryIndex × Finset ℝ × Finset ℕ =>
+  choose Δ hLocalAxioms star using fun a : Finset BinaryIndex × Finset ℝ × Finset ℕ =>
     h a.1 (a.2.1.filter (0 < ·)) (a.2.2.filter Nat.Prime) fun _ hℓ => (mem_filter.1 hℓ).2
   exact ⟨_, FunctionalUltralimits.ultralimit_primeDefects ex (fun ℓ hℓ => (hEventuallyGe (∅, ∅, {ℓ})).mono fun _ le =>
-    mem_filter.2 ⟨le.2.2 (mem_singleton_self ℓ), hℓ⟩) scaledGermValuation star⟩
+    mem_filter.2 ⟨le.2.2 (mem_singleton_self ℓ), hℓ⟩) hLocalAxioms star⟩
 
 end AuxiliaryTheory.PlanarValuation

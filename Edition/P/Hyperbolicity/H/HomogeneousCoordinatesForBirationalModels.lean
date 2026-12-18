@@ -300,7 +300,7 @@ theorem exists_avoiding_point {k : Type} [Field k] [Algebra k ℂ] (V : Imported
             ∀ l, aeval (fun i => aeval y (a i)) (b l) = aeval y h * y l := by
   obtain ⟨i0, t, hCoordOne3, hT, hgen⟩ := exists_affine_generators V
   obtain ⟨dA, A, hGammaEq11, hA, _, hDenomNeZero11, hRelation6⟩ := exists_homogeneous_fraction_representation (k := k) Y.x 0 Y.x_zero t
-    (fun i => by rw [Y.auxProof]; exact IntermediateField.mem_top)
+    (fun i => by rw [Y.coordinatesGenerateField]; exact IntermediateField.mem_top)
   obtain ⟨degExtra, b, hHomog21, hbt, hBaseNeZero⟩ := exists_positive_degree_coordinate_map V.functionField2.val t i0 hCoordOne3 Y.x Y.x_zero
     (fun l => hgen (Y.x l))
   exact homogeneous_relation_locus_comparison V Y.x Y.x_zero S hS G g hG t dA degExtra A hGammaEq11 hA hDenomNeZero11 hRelation6 b hHomog21 hbt hBaseNeZero

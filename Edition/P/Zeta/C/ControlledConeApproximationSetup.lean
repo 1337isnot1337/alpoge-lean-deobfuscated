@@ -1,7 +1,9 @@
 /- Reading edition
-Defines the cone point built from signed binomial matrices of residue data, the
+Defines the cone point built from binomial matrices of residue data, the
 controlled-approximation predicate for nondegenerate inputs, a prime-power modulus size
-condition, and the standing unit-interval profile hypotheses.
+condition, and the standing profile hypotheses. Warning: UnitIntervalModel states no
+unit interval. Its hypotheses bound β₀ by 1/100, require 1 ≤ h, and require 2h at most
+each prime in the weighting.
 -/
 
 module

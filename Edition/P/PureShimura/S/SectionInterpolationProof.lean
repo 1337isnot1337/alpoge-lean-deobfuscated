@@ -13,9 +13,9 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -34,7 +34,7 @@ theorem section_interpolation_holds (ch : N.BoundedFrobeniusPrime) (idealUnit : 
   obtain ⟨μ, hμ⟩ := coord_pow_mem_cross_ideal c hc ce normExponent hDistLe6 wz he p d hParam (fun i => (fs i).1.1) h hy n0
   obtain ⟨hOneLeIndex, hThreeLeTwoPowIndex, hOneLeCo, hKMulCoBound⟩ := shifted_domain_open_convex_bounded c hy
   obtain ⟨G, g1, g2, hGBound⟩ := dg _ _ ((4 * n + 1) * w) _ μ _ hOneLeIndex hThreeLeTwoPowIndex hOneLeCo hKMulCoBound (by positivity) (fun i => by
-    have f : D.hFLe3 M w fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
+    have f : D.IsAutomorphicForm M w fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
       ((relMatrix D).smul_mem (fs i₀).1 _), fun γ a x b => by simp only [(fs _).2 γ a x b]; ring⟩
     obtain ⟨C, q⟩ := tagCoordMap ch idealUnit cn guardedPhi intCast_mulVec_eq hyPolar p d f
     exact growth_relation_of_poly_bound c hc ce hy f.1.1 (C := |C|) fun x m => (q x m).trans (mul_le_mul (le_abs_self C)
@@ -53,13 +53,13 @@ theorem section_interpolation_holds (ch : N.BoundedFrobeniusPrime) (idealUnit : 
   change ∀ x ∈ D.X, ‖shiftedCoordEval y c (fun z => ignoreExtra y c g 0 * (G 0 ^ 2)⁻¹ + a z) x‖ ≤ C' at hC'
   generalize shiftedCoordEval y c (fun z => ignoreExtra y c g 0 * (G 0 ^ 2)⁻¹ + a z) = A at hMemD hA hC'
   have hPowMem := mul_mem (_root_.pow_mem mG 2) hMemD
-  obtain ⟨f1, f2, hFSpec⟩ := H D hn M ((expTwoPiIDeriv D + 1) * ((4 * n + 1) * w) * 2) k _ (C ^ 2 * C') p d hPowMem.1 (fun x m => by
+  obtain ⟨f1, f2, hFSpec⟩ := H D hn M ((domainComplexDimension D + 1) * ((4 * n + 1) * w) * 2) k _ (C ^ 2 * C') p d hPowMem.1 (fun x m => by
     rw [Pi.mul_apply, Pi.pow_apply, norm_mul, norm_pow, pow_mul, mul_right_comm, ← mul_pow]
     exact mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (hC x m) 2) (hC' x m) (norm_nonneg _) (sq_nonneg _)) (le_trans (by
-      have : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
+      have : domainComplexDimension D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
       rw [mul_assoc c₁]
       exact Nat.mul_le_mul_left _ (by nlinarith [Nat.mul_le_mul_right ((4 * n + 1) * w) this])) hk)
-  have z0 : ∀ x ∈ D.X, Siegel2.Orthogonal2 (s x) (s y) → ∀ γ ∈ D.level2 M, act2 γ x ≠ y → shiftedCoordEval y c G (act2 γ x) = 0 := fun x m ⟨t, _, e⟩ γ i q => by
+  have z0 : ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → ∀ γ ∈ D.level2 M, act2 γ x ≠ y → shiftedCoordEval y c G (act2 γ x) = 0 := fun x m ⟨t, _, e⟩ γ i q => by
     have m' := arithmeticAction_mem_of_terms (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence i) m
     refine hGBound _ (mem_shifted_domain_and_eval c (f := 0) m').1 (fun z => q ?_) fun j => ?_
     · rw [← (c.bij.2 _ m').2.1, sub_eq_zero.1 z, (c.bij.2 y hy).2.1]
@@ -76,7 +76,7 @@ theorem section_interpolation_holds (ch : N.BoundedFrobeniusPrime) (idealUnit : 
     field_simp
   · obtain ⟨u, rfl⟩ : ∃ u, c.B *ᵥ u = v := e ▸ FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top c hc ce v
     have hGammaAct := fun γ : D.level2 M => fun f m => ((automorphic_forms_closure_holds cn height_bound_of_offdiag lv D).2.2 γ k f (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence γ.2)).1 m
-    have fd : ∀ f, D.IsHolomorphicAtIdentity f → posDef_succ_smul_sub_of_form_le D (c.B *ᵥ u) f y = fderiv ℂ (ignoreExtra y c f) 0 u := fun f o => by rw [derivation_mulVec_eq_fderiv2 c o hy, finite_dim]
+    have fd : ∀ f, D.IsHolomorphicAtIdentity f → directionalDeriv D (c.B *ᵥ u) f y = fderiv ℂ (ignoreExtra y c f) 0 u := fun f o => by rw [derivation_mulVec_eq_fderiv2 c o hy, finite_dim]
     have hFDeriv := fun f (o : D.IsHolomorphicAtIdentity f) => (analyticAt_of_differentiableOn c normExponent hy (differentiableOn_pullback c o)).differentiableAt.hasFDerivAt
     refine ((hFSpec y hy _ e).unique (hasSum_single 1 fun γ q => ?_)).trans ?_
     · rw [fd _ (hGammaAct γ _ hPowMem).1, (((hFDeriv _ (polyGrowth_comp_arithmeticAction c (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence γ.2) mG).1).pow 2).fun_mul (hFDeriv _ (hGammaAct γ _ hMemD).1)
@@ -90,4 +90,4 @@ theorem section_interpolation_holds (ch : N.BoundedFrobeniusPrime) (idealUnit : 
           HasFDerivAt (ignoreExtra y c (EntrywiseAnalyticAt.certificateBoxes D (1 : D.level2 M) k (shiftedCoordEval y c G ^ 2 * A))) _ 0).fderiv, map_zero, add_zero]
   · refine (tsum_congr fun γ => ?_).trans tsum_zero
     simp [z0 x m q γ γ.2 fun e => r ⟨γ⁻¹, inv_mem γ.2, by rw [← e, ← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply]⟩]
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

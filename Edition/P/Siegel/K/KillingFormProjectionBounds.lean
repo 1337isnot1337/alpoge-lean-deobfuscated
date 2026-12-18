@@ -111,7 +111,7 @@ theorem IsPositiveInvolution.eq_zero_of_killing_trace_zero (I : IsPositiveInvolu
     rwa [← h2, tensorMatrixAction_mul, hp.id z hz, one_smul, weighted_copies_ad] at this
   rw [← trace_commutator_mul3, h3, Matrix.zero_mul, Matrix.trace_zero]
 
-theorem IsPositiveInvolution.normalize_with_positions (I : IsPositiveInvolution st b) {H M : Submodule ℝ (Matrix n n ℝ)} {N : ℝ} (hN : N ≠ 0)
+theorem IsPositiveInvolution.killing_operator_range_inj_bound (I : IsPositiveInvolution st b) {H M : Submodule ℝ (Matrix n n ℝ)} {N : ℝ} (hN : N ≠ 0)
     {e p T : Matrix (n × n) (n × n) ℝ} (he : IsScaledProjection H N e) (hp : IsScaledProjection M 1 p)
     (hH : ∀ x ∈ H, st x ∈ H) (hM : ∀ x ∈ M, st x ∈ M) (hle : M ≤ H)
     (hBracketMem : ∀ a ∈ H, ∀ z ∈ M, a * z - z * a ∈ M)
@@ -201,7 +201,7 @@ theorem IsPositiveInvolution.den (I : IsPositiveInvolution st b) {H M : Submodul
       simp [hf, div_eq_inv_mul]
   choose T hT using hint
   have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  obtain ⟨t1, t2, hTermsDistinct, hThreeTermBound⟩ := I.normalize_with_positions (T := (Matrix.of T).map f) (by linarith) he hp hH hM hle hBracketMem hTraceOrth hT
+  obtain ⟨t1, t2, hTermsDistinct, hThreeTermBound⟩ := I.killing_operator_range_inj_bound (T := (Matrix.of T).map f) (by linarith) he hp hH hM hle hBracketMem hTraceOrth hT
   set T' := (Matrix.of T).map f with hT'
   have hm : (0 : ℝ) ≤ Fintype.card (n × n) := Nat.cast_nonneg _
   have hN2 : (1 : ℝ) ≤ (N : ℝ) ^ 2 := one_le_pow₀ hN'

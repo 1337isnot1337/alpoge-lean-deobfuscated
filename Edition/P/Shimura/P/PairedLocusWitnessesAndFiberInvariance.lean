@@ -19,7 +19,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 section
 variable {E E₂ : Datum2} {e : Fin E.n ⊕ Fin E.n ≃ Fin E₂.n} (q : LinearGroup.IsProductDatum e)
 include q
-theorem exists_bounded_normalizer_pair {U : ShiftedBaseIndex E.n} (s : E.Sub U) {X : ℕ} (h : LinearGroup.SpannedByBounded U X) (h' : LinearGroup.SpannedByBounded (LinearGroup.commutatorPreimage E U U) X) : ∃ G, E₂.Sub G ∧ LinearGroup.SpannedByBounded G X ∧
+theorem exists_bounded_normalizer_pair {U : RationalSubspace E.n} (s : E.Sub U) {X : ℕ} (h : LinearGroup.SpannedByBounded U X) (h' : LinearGroup.SpannedByBounded (LinearGroup.commutatorPreimage E U U) X) : ∃ G, E₂.Sub G ∧ LinearGroup.SpannedByBounded G X ∧
     ∀ a b, hJT e a b ∈ project2 G ↔ (∀ x ∈ U, ad E.L ℝ b *ᵥ countable_algebraicClosure_rat x ∈ project2 U) ∧ a - b ∈ project2 U := by
   let G := scaledBoxBudget (e ∘ .inr) (norm2 E U U) ⊓ U.comap (LinearMap.funLeft ℚ ℚ (e ∘ .inl) - LinearMap.funLeft ℚ ℚ (e ∘ .inr))
   have m : ∀ a b, hJT e a b ∈ G ↔ b ∈ norm2 E U U ∧ a - b ∈ U := fun a b => by
@@ -50,7 +50,7 @@ theorem exists_bounded_normalizer_pair {U : ShiftedBaseIndex E.n} (s : E.Sub U) 
     refine forall_congr' fun φ => ?_
     rw [show φ ∘ hJT e a b = hJT e (φ ∘ a) (φ ∘ b) from comp_paired_vector φ, m, show φ ∘ (a - b) = φ ∘ a - φ ∘ b from funext fun i => φ.map_sub _ _]
 theorem exists_polynomial_pair_bound (x : LieAndAnalyticInputs) (scaleChain : LinearGroup.BlockStatementFamily) : ∃ c : ℕ, ∀ (N : ℕ) y y', levelPowerOperator E N y y' → ∃ G, E₂.IsAdmissibleExtension G (hJT e y' y) ∧ (∃ N' ≤ (N + 2) ^ c, E₂.PrimePowerOrbitLocalSpec G N') ∧
-    ∀ w, E₂.IsAdmissibleExtension G (hJT e y' w) → w ∈ E.scheme_bound_of_auxiliary_inputs (E.partner y) y := by
+    ∀ w, E₂.IsAdmissibleExtension G (hJT e y' w) → w ∈ E.subspaceSlice (E.partner y) y := by
   obtain ⟨c, PP, hc, R⟩ := x.red E
   obtain ⟨⟨a, ha⟩, b, hb⟩ := And.intro (scaleChain E) (scaleChain E₂)
   choose C1 h1 using fun P : IntGL E.n => LinearGroup.EffectiveHeightBounds4.exists_cell_projection_bound x.exists_cell_projection_bound P hc
@@ -85,9 +85,9 @@ end
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {p z : B.P r} (a : OptimalSubvarietyInputs) (l1 : SpecialSubvarietyAxioms) (hyPolar : MixedShimura2.Special2.depth4 𝔲)
 theorem mono7 {l : B.L r} {N N' : ℕ} (h : SizeAtMost2 l N) (u : N ≤ N') : SizeAtMost2 l N' := ⟨MixedShimura2.budget_mono2 h.1 u, h.2.imp fun _ v => ⟨v.1.trans u, v.2⟩⟩
 def hasBoundedPairWitness {B₂ : MixedDatum (g + g)} (e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n) (𝔲 : MixedShimura2.Sub r) (s : B.P r) (N : ℕ) (p : B.P r) : Prop :=
-  ∃ l, IsAdmissibleExtension l (conj_mul_eq2 e s p) ∧ SizeAtMost2 l N ∧ ∀ z ∈ B.X r, IsAdmissibleExtension l (conj_mul_eq2 e s z) → z ∈ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p) p
+  ∃ l, IsAdmissibleExtension l (blockDiagonalPair e s p) ∧ SizeAtMost2 l N ∧ ∀ z ∈ B.X r, IsAdmissibleExtension l (blockDiagonalPair e s z) → z ∈ pairedLocus (specialHull 𝔲 p) p
 include a l1 hyPolar
-theorem target_matches (h : p ∈ B.X r) (u : z ∈ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p) p) (m : hFinMod (specialHull 𝔲 p) p ≤ hFinMod (specialHull 𝔲 z) z) : scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p) p = scheme_bound_of_auxiliary_inputs (specialHull 𝔲 z) z := by
+theorem target_matches (h : p ∈ B.X r) (u : z ∈ pairedLocus (specialHull 𝔲 p) p) (m : hFinMod (specialHull 𝔲 p) p ≤ hFinMod (specialHull 𝔲 z) z) : pairedLocus (specialHull 𝔲 p) p = pairedLocus (specialHull 𝔲 z) z := by
   have L := (l1 g r B).2
   obtain ⟨n, k⟩ := (L _ p).1 ((l1 g r B).1 𝔲 hyPolar p h).1
   obtain ⟨n1, neg_one_zpow_mul_self3, hSubLe7, -⟩ := ((L _ p).2 n).2.2.1 z u
@@ -95,10 +95,10 @@ theorem target_matches (h : p ∈ B.X r) (u : z ∈ scheme_bound_of_auxiliary_in
   rw [← neg_one_zpow_mul_self3]
   exact ((((L _ z).2 n1).2.2.2 _ ((L _ z).1 ((l1 g r B).1 𝔲 hyPolar z (((L _ p).2 n).2.1 u)).1).1).2.2.2.2
     (by rwa [inf_eq_right.2 le, hSubLe7])).antisymm (slice_mono2 le)
-theorem vertical_locus_preserves_hull_and_dim (h : p ∈ B.X r) (u : z ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) p) : z ∈ B.X r ∧ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 z) z = scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p) p ∧
+theorem vertical_locus_preserves_hull_and_dim (h : p ∈ B.X r) (u : z ∈ pairedLocus (modular_uniform_below_budget g 𝔲, ⊥) p) : z ∈ B.X r ∧ pairedLocus (specialHull 𝔲 z) z = pairedLocus (specialHull 𝔲 p) p ∧
     hFinMod (specialHull 𝔲 z) z = hFinMod (specialHull 𝔲 p) p := by
   have L := (l1 g r B).2
-  have k : ∀ p ∈ B.X r, ∀ z ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) p, z ∈ scheme_bound_of_auxiliary_inputs (specialHull 𝔲 p) p ∧ specialHull 𝔲 z ≤ specialHull 𝔲 p := fun p h z u =>
+  have k : ∀ p ∈ B.X r, ∀ z ∈ pairedLocus (modular_uniform_below_budget g 𝔲, ⊥) p, z ∈ pairedLocus (specialHull 𝔲 p) p ∧ specialHull 𝔲 z ≤ specialHull 𝔲 p := fun p h z u =>
     (and_iff_left_of_imp fun v => canonical_le_of_admissible a ((((L _ p).1 ((l1 g r B).1 𝔲 hyPolar p h).1).2 z).1 v) le_sup_right).2
       (slice_mono2 ⟨le_sup_right, bot_le⟩ u)
   obtain ⟨n1, neg_one_zpow_mul_self3, hSubLe7, -⟩ := (L _ p).2 ((l1 g r B).1 𝔲 hyPolar p h).2.1
@@ -106,7 +106,7 @@ theorem vertical_locus_preserves_hull_and_dim (h : p ∈ B.X r) (u : z ∈ schem
   obtain ⟨-, hZCond, hZBound, -⟩ := ((L _ p).2 ((L _ p).1 ((l1 g r B).1 𝔲 hyPolar p h).1).1).2.2.1 z (k p h z u).1
   exact ⟨neg_one_zpow_mul_self3 u, hZCond, hZBound⟩
 theorem exists_degree_bound (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (trace_mul_neg : frameTransportUnderBasisChange) (two : ProductCompatibility4) {B₂ : MixedDatum (g + g)} {e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n} (q : LinearGroup.IsProductDatum e) :
-    ∃ c : ℕ, ∀ (N : ℕ), ∀ s ∈ B.X r, ∀ p ∈ B.X r, MixedShimura2.Special2.smallAdmissibleCorrespondence 𝔲 N s.1 p.1 → levelPowerOperator B.E N (B.flipFirstBlock p) (B.flipFirstBlock s) → ∀ z ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) p,
+    ∃ c : ℕ, ∀ (N : ℕ), ∀ s ∈ B.X r, ∀ p ∈ B.X r, MixedShimura2.Special2.smallAdmissibleCorrespondence 𝔲 N s.1 p.1 → levelPowerOperator B.E N (B.flipFirstBlock p) (B.flipFirstBlock s) → ∀ z ∈ pairedLocus (modular_uniform_below_budget g 𝔲, ⊥) p,
       ∀ γ₁ γ, FixesLowVectors γ₁ → FixesLowVectors γ → ∀ δ₁ ∈ B.D.level2 3, ∀ δ ∈ B.D.level2 3, hasBoundedPairWitness e 𝔲 (modularAction γ₁ δ₁ s) ((N + 2) ^ c) (modularAction γ δ z) := by
   obtain ⟨E₂, e₂, q₂⟩ := y.pd B.E B.E
   obtain ⟨c, hc⟩ := exists_polynomial_pair_bound q₂ x y.scaleChain
@@ -121,12 +121,12 @@ theorem exists_degree_bound (x : LieAndAnalyticInputs) (y : AuxiliaryConstructio
   obtain ⟨n₂, hN2, u4⟩ := u1 _ _ (compatible_of_admissible g1) hComp10
   obtain ⟨𝔥, h1, h2⟩ := hNZero 𝔮 _ n a1 a2
   obtain ⟨hA, hB, -⟩ := vertical_locus_preserves_hull_and_dim a l1 hyPolar hp hz
-  have hMem : IsAdmissibleExtension (𝔥, U) (conj_mul_eq2 e s z) := (hUSpec 𝔥 s z).2 ⟨(h2 _ hs.1 _ hA.1).2 ⟨p.1, ⟨hp.1, by simpa using neg_mem hz.1.2⟩, a1⟩,
+  have hMem : IsAdmissibleExtension (𝔥, U) (blockDiagonalPair e s z) := (hUSpec 𝔥 s z).2 ⟨(h2 _ hs.1 _ hA.1).2 ⟨p.1, ⟨hp.1, by simpa using neg_mem hz.1.2⟩, a1⟩,
     by rwa [sub_eq_zero.1 (real_span_bot.le hz.2.2)]⟩
   have hBound : SizeAtMost2 (B := B₂) (𝔥, U) ((N + 2) ^ k) := ⟨MixedShimura2.budget_mono2 h1 (((Nat.add_le_add_right (by exact_mod_cast nN) _).trans le_add_self).trans (hk N)),
     n₂, ((hN2.trans (by gcongr)).trans le_self_add).trans (hk N), u4⟩
   obtain ⟨γ₂, i₂, -, e1⟩ := (a.l.orbitEquiv g r g r).2.1 γ₁ γ i₁ i
-  have e2 : ∀ w ∈ B.X r, modularAction γ₂ (pair2 e δ₁ δ) (conj_mul_eq2 e s w) = conj_mul_eq2 e (modularAction γ₁ δ₁ s) (modularAction γ δ w) := fun w h =>
+  have e2 : ∀ w ∈ B.X r, modularAction γ₂ (pair2 e δ₁ δ) (blockDiagonalPair e s w) = blockDiagonalPair e (modularAction γ₁ δ₁ s) (modularAction γ δ w) := fun w h =>
     Prod.ext (e1 _ hs.1 _ h.1) (action_pair_concat _ _ _ _)
   obtain ⟨_, -, -, -, t⟩ := (trace_mul_neg _ (r + r) B₂).1 γ₂ i₂ _ ((mem_congruence_product_iff q x.lv dvd_rfl _).2 ⟨_, d₁, _, d, rfl⟩)
   obtain ⟨l, -, -, t1, t2⟩ := t (𝔥, U)

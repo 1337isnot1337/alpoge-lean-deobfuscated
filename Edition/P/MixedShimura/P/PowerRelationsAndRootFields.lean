@@ -47,7 +47,7 @@ end MixedShimura2.Special2
 end
 namespace ZilberPink3.L
 open Matrix Complex Siegel2 MixedShimura2 MixedShimura2.PointedDifferentialAlgebra
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero specializationData4 IsPlaneNorm GlobalSections2 beta2 mul_le_shifted_ack_pow weights5)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio specializationData4 IsPlaneNorm GlobalSections2 beta2 pairIndicatorQuadraticValue weights5)
 variable {g r : ℕ}
 
 theorem exists_bounded_power_relation2 {κ : Type} [Fintype κ] [DecidableEq κ] {n N B q₀ e : ℕ} (exists_uniform_linear_system_bound : ∀ (ι : Type) (A : ι → Fin n → ℤ) (b : ι → ℤ),
@@ -117,13 +117,13 @@ theorem exists_bounded_power_relation2 {κ : Type} [Fintype κ] [DecidableEq κ]
   · rw [w, mul_one]
   · simp
 
-theorem exists_exponent_vectors {M : ℕ} {𝔲 : MixedShimura2.Sub r} {s : Finset (weights5 r)} (hs : Function.Bijective fun (S : 𝔲) (m : s) => mul_le_shifted_ack_pow S.1 m.1)
+theorem exists_exponent_vectors {M : ℕ} {𝔲 : MixedShimura2.Sub r} {s : Finset (weights5 r)} (hs : Function.Bijective fun (S : 𝔲) (m : s) => pairIndicatorQuadraticValue S.1 m.1)
     (c : UpperIndex r → LayeredIndex g M) (k : PreservesUpper g r M) : ∃ (q₀ : ℕ) (β β' : PreservesUpper g r M →₀ ℕ), 0 < q₀ ∧ IsWeightCompatible 𝔲 β β' ∧ ∀ k', k' ≠ (none, c none) →
       (∀ m ∈ s, k' ≠ (some m, c (some m))) → β k' = (if k' = k then q₀ else 0) ∧ β' k' = 0 := by
   choose e he using fun m : s => hs.2 (Pi.single m 1)
-  obtain ⟨q, q0, n, hn⟩ := exists_denominator (of fun (m : s) (_ : Unit) => mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ (e m).1 *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1)
-  have sp : ∀ m, ((n m ()).toNat : ℚ) = (-n m ()).toNat + q * (mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ (e m).1 *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1) := fun m => by
-    have a : ((n m () : ℤ) : ℚ) = q * (mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ (e m).1 *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1) := congrFun (congrFun hn m) ()
+  obtain ⟨q, q0, n, hn⟩ := exists_denominator (of fun (m : s) (_ : Unit) => pairIndicator k.1 ⬝ᵥ (e m).1 *ᵥ pairIndicator k.1)
+  have sp : ∀ m, ((n m ()).toNat : ℚ) = (-n m ()).toNat + q * (pairIndicator k.1 ⬝ᵥ (e m).1 *ᵥ pairIndicator k.1) := fun m => by
+    have a : ((n m () : ℤ) : ℚ) = q * (pairIndicator k.1 ⬝ᵥ (e m).1 *ᵥ pairIndicator k.1) := congrFun (congrFun hn m) ()
     rw [← a]
     exact_mod_cast (by omega : ((n m ()).toNat : ℤ) = (-n m ()).toNat + n m ())
   refine ⟨q, .single k q + ∑ m : s, .single (some m.1, c (some m.1)) (-n m ()).toNat +
@@ -131,17 +131,17 @@ theorem exists_exponent_vectors {M : ℕ} {𝔲 : MixedShimura2.Sub r} {s : Fins
     .single (none, c none) (q + ∑ m : s, (-n m ()).toNat), q0, ⟨?_, fun S hS => ?_⟩, fun k' x y => ?_⟩
   · simp only [map_add, map_sum, Finsupp.degree_single]; ring
   · let φ : (PreservesUpper g r M →₀ ℕ) →+ ℚ := Finsupp.liftAddHom fun k =>
-      (AddMonoidHom.mulRight (mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1)).comp (Nat.castAddMonoidHom ℚ)
-    have p : ∀ k a, φ (.single k a) = a * (mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1) := fun k a => Finsupp.liftAddHom_apply_single ..
-    have lin : ∀ v : Fin r → ℚ, v ⬝ᵥ (∑ m : s, mul_le_shifted_ack_pow S m.1 • e m).1 *ᵥ v = ∑ m : s, mul_le_shifted_ack_pow S m.1 * (v ⬝ᵥ (e m).1 *ᵥ v) :=
+      (AddMonoidHom.mulRight (pairIndicator k.1 ⬝ᵥ S *ᵥ pairIndicator k.1)).comp (Nat.castAddMonoidHom ℚ)
+    have p : ∀ k a, φ (.single k a) = a * (pairIndicator k.1 ⬝ᵥ S *ᵥ pairIndicator k.1) := fun k a => Finsupp.liftAddHom_apply_single ..
+    have lin : ∀ v : Fin r → ℚ, v ⬝ᵥ (∑ m : s, pairIndicatorQuadraticValue S m.1 • e m).1 *ᵥ v = ∑ m : s, pairIndicatorQuadraticValue S m.1 * (v ⬝ᵥ (e m).1 *ᵥ v) :=
       fun v => by simp [sum_mulVec, dotProduct_sum, smul_mulVec]
-    have hSumExpansion : (⟨S, hS⟩ : 𝔲) = ∑ m : s, mul_le_shifted_ack_pow S m.1 • e m := hs.1 (funext fun m => ((lin _).trans
-      ((Finset.sum_congr rfl fun a _ => congrArg (mul_le_shifted_ack_pow S a.1 * ·) (congrFun (he a) m)).trans (by simp [Pi.single_apply]))).symm)
+    have hSumExpansion : (⟨S, hS⟩ : 𝔲) = ∑ m : s, pairIndicatorQuadraticValue S m.1 • e m := hs.1 (funext fun m => ((lin _).trans
+      ((Finset.sum_congr rfl fun a _ => congrArg (pairIndicatorQuadraticValue S a.1 * ·) (congrFun (he a) m)).trans (by simp [Pi.single_apply]))).symm)
     rw [← hSumExpansion] at lin
     change φ _ = φ _
-    simp only [map_add, map_sum, p, sp, add_mul, Finset.sum_add_distrib, show (mul_vec_eq_of_cm_fixed_torsion none : Fin r → ℚ) = 0 from rfl,
+    simp only [map_add, map_sum, p, sp, add_mul, Finset.sum_add_distrib, show (pairIndicator none : Fin r → ℚ) = 0 from rfl,
       zero_dotProduct, mul_zero, add_zero]
-    rw [lin (mul_vec_eq_of_cm_fixed_torsion k.1), add_comm, Finset.mul_sum]
+    rw [lin (pairIndicator k.1), add_comm, Finset.mul_sum]
     exact congrArg _ (Finset.sum_congr rfl fun m _ => (congrArg _ (mul_comm _ _)).trans (mul_assoc _ _ _).symm)
   · have y' : ∀ m : s, k' ≠ (some m.1, c (some m.1)) := fun m => y m.1 m.2
     simp only [Finsupp.add_apply, Finsupp.finset_sum_apply, Finsupp.single_eq_of_ne x, Finsupp.single_eq_of_ne (y' _),
@@ -173,14 +173,14 @@ theorem level_from_height_bound (G : GeometricAndArithmeticHypotheses) (l : auxi
   classical
   intro g M lv r 𝔲 D R ⟨hBounds, hn, hα, sp⟩
   have hM : M ≤ R := (GrowthBounds.le_E 95 M).trans hBounds.1
-  have hR : GrowthBounds.ContainsSpecialLinear2 R := le_trans (Nat.le_add_left _ g) ((GrowthBounds.le_E 7 _).trans ((Nat.self_le_factorial _).trans
+  have hR : GrowthBounds.ScaleAtLeast65536 R := le_trans (Nat.le_add_left _ g) ((GrowthBounds.le_E 7 _).trans ((Nat.self_le_factorial _).trans
     ((Nat.le_of_dvd lv.1 lv.2).trans hM)))
   have hg : g ≤ R := (Nat.le_add_right g r).trans hBounds.2
   have hr : r ≤ R := (Nat.le_add_left r g).trans hBounds.2
   have hOneLeR : 1 ≤ R := le_trans (by norm_num) hR
   obtain ⟨_, hSpecial⟩ := Special2.exists_bounded_conjugate_count G l b
     (hgZero2 g M ⟨lv.1, (Nat.factorial_dvd_factorial (GrowthBounds.E_mono_index (by norm_num) _)).trans lv.2⟩).good D
-  obtain ⟨e, be, exists_uniform_linear_system_bound⟩ := hCoordBounds.integer_solution_bound_explicit (Fin D.n) R hR (by rwa [Fintype.card_fin])
+  obtain ⟨e, be, exists_uniform_linear_system_bound⟩ := ParabolicLieAlgebraBounds.integer_solution_bound_explicit (Fin D.n) R hR (by rwa [Fintype.card_fin])
   replace lc := lc g M lv r R hBounds
   have hRLe := le_refl R
   have hELe := le_refl (GrowthBounds.E 40 R)
@@ -188,7 +188,7 @@ theorem level_from_height_bound (G : GeometricAndArithmeticHypotheses) (l : auxi
   obtain ⟨C, hCDef⟩ : ∃ C, (B + 8 * M ^ 2) ^ Fintype.card (Option (PreservesUpper g r M)) +
     Fintype.card (PreservesUpper g r M × PreservesUpper g r M) * (2 * (D.n * B)) + 1 = C := ⟨_, rfl⟩
   obtain ⟨c, hcRank, hc⟩ := ((((IsPowerBounded.const C).mul IsPowerBounded.id2).pow (GrowthBounds.E 40 R)).add (IsPowerBounded.const R)).outputMatrix (c' := GrowthBounds.E 45 R) (by
-    rw [← hCDef, ← eB]; exact (GrowthBounds.exists_power_series_correction (k := 44) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))))
+    rw [← hCDef, ← eB]; exact (GrowthBounds.le_E_succ_of_Le (k := 44) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3))))
   have M0 := lv.1
   generalize GrowthBounds.E 40 R = c₁ at lc hc
   generalize GrowthBounds.E 45 R = c₂ at hcRank
@@ -202,12 +202,12 @@ theorem level_from_height_bound (G : GeometricAndArithmeticHypotheses) (l : auxi
     ⟨_, fun k => (mul_div_cancel₀ _ x0).symm⟩
   have u1 : ∀ k, MixedShimura2.co M T k = MixedShimura2.co M T (none, cc none) → u k = 1 := fun k w =>
     mul_left_cancel₀ x0 ((hu k).symm.trans (w.trans (mul_one _).symm))
-  have hCoordEval : ∀ i, MixedShimura2.degree_le_of_bounded_shear D.α (MixedShimura2.co M T) i = MixedShimura2.co M T (none, cc none) ^ (D.α i₀).degree * ∏ k', u k' ^ D.α i k' := fun i => by
-    rw [MixedShimura2.degree_le_of_bounded_shear, Finsupp.prod_fintype _ _ fun _ => pow_zero _, (D.hom i₀ i).1, Finsupp.degree_eq_sum,
+  have hCoordEval : ∀ i, MixedShimura2.monomialMap D.α (MixedShimura2.co M T) i = MixedShimura2.co M T (none, cc none) ^ (D.α i₀).degree * ∏ k', u k' ^ D.α i k' := fun i => by
+    rw [MixedShimura2.monomialMap, Finsupp.prod_fintype _ _ fun _ => pow_zero _, (D.hom i₀ i).1, Finsupp.degree_eq_sum,
       ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun k' _ => by rw [← mul_pow, ← hu]
   have ry : ∀ i, (∏ k', u k' ^ D.α i k') / ∏ k', u k' ^ D.α i₀ k' = y (i, i₀) := fun i => by
-    rw [hy, AsympMonotone.θ, ← PointedDifferentialAlgebra.ratios_eq_of_proportional ((D.sep p pm T hTMem.1).2 ⟨1, one_mem _, T, hTMem, (MixedShimura2.arithmeticAction_one_apply T).symm⟩), mem_roots_map_of_eval_eq_zero, hCoordEval, hCoordEval,
+    rw [hy, AsympMonotone.θ, ← PointedDifferentialAlgebra.ratios_eq_of_proportional ((D.sep p pm T hTMem.1).2 ⟨1, one_mem _, T, hTMem, (MixedShimura2.arithmeticAction_one_apply T).symm⟩), coordinateRatio, hCoordEval, hCoordEval,
       mul_div_mul_left _ _ (pow_ne_zero _ x0)]
   have key : ∀ j, ∃ q : ℕ, 0 < q ∧ q ≤ B ∧ u j ^ (q : ℤ) ∈ k ∧ gradingPoly (u j ^ (q : ℤ)) ≤ D.n * B * t := fun j => by
     by_cases z : u j = 0
@@ -246,7 +246,7 @@ theorem level_from_height_bound (G : GeometricAndArithmeticHypotheses) (l : auxi
   have hU : ∀ j, gradingPoly (u j) ≤ D.n * B * t := fun j => (key j).elim fun q x =>
     (height_le_height_zpow h0 K (hKSpec (some j)) (Int.natCast_ne_zero.2 x.1.ne')).trans x.2.2.2
   obtain ⟨N, sz, hN⟩ := lc T K (fun i => ⟨u i.1 * u i.2 ^ (-1 : ℤ), mul_mem (hKSpec (some _)) (zpow_mem (hKSpec (some _)) _)⟩)
-    ⟨hTMem.1, hKSpec none, fun i => by rw [mem_roots_map_of_eval_eq_zero, hu i.1, hu i.2, mul_div_mul_left _ _ x0, div_eq_mul_inv, ← _root_.zpow_neg_one]⟩
+    ⟨hTMem.1, hKSpec none, fun i => by rw [coordinateRatio, hu i.1, hu i.2, mul_div_mul_left _ _ x0, div_eq_mul_inv, ← _root_.zpow_neg_one]⟩
   refine ⟨N + R, ?_, Special2.framework_assembly l D pm hTMem (Special2.sizeAtMost_sup_of_bound l (assemble_auxiliary_height_bound ((nilpotent_family_of_symmetric X D.symm).2 R sp)) _ N
     (Special2.normalizer_admissible_and_hull_le l Special2.isSymmSub_bot hTMem.1).1.2.1 sz)⟩
   have d0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d

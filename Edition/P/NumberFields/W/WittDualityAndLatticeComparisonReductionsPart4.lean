@@ -11,7 +11,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.E.UniformDimensionBounds
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.E.UniformDimensionBounds
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure ResidueClosureModel)
 
 section Algebra
@@ -38,7 +38,7 @@ def wittDualityLiftingStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Typ
       ∃ ϱ ν, Lift p (PrimeFieldClosure p) D t e ϱ ν ∧ ∀ x y, IsCompatibleOver D x y → HasGradedWittApproximation D t ϱ (χ y) x
 
 def asymptoticWittTransportStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
-  (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2), P.withinBounds j κ → ∀ c : ℕ, ∀ᶠ D in atTop, ∀ u : ApproximateWittAction X D c,
+  (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : GeometricPoint2 p Ω j κ) (P : AuxiliaryEstimateParameters), P.withinBounds j κ → ∀ c : ℕ, ∀ᶠ D in atTop, ∀ u : ApproximateWittAction X D c,
     ∃ m : AsympMonotone X P D, ∀ (x : B → ResidueClosureWittVectors p) (T : Finset B) (Y : ℝ → Ω.Sub Unit), T.Nonempty →
       (∀ a, (X.Y 0 (ratIndicator T) 0 a).mapEnd (u.U x).1 ≤ Y (a - c / (p : ℝ) ^ D)) →
       ∀ d (a : ℝ), a ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain p j D d β) → (m.a.G.sub2 {d}).mapEnd (evaluate2 m.a.T x) ≤ m.lift (Y a)
@@ -57,12 +57,12 @@ def IsTranslatedOrOriginalPair (Z : S.Ω.Sub Unit) (b : Submodule (PrimeFieldClo
 end Structures
 
 def translatedPairDistanceBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
-  uniformSystemBound dep (expandedGrowthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ y T Y θ, (coordinatesOverSlots dep T).Nonempty → TranslatedFiltrationData S y T Y →
+  uniformSystemBound dep (expandedGrowthError (coordIndexCard dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ y T Y θ, (coordinatesOverSlots dep T).Nonempty → TranslatedFiltrationData S y T Y →
     ValuedLattice.dist2 (S.blockRelationSpace t (S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P))
       (S.partner t (truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N (translatedWeightAbove dep (PrimeFieldClosure S.p) y (indicatorWeight2 T) θ))) ≤ C * S.P.ε * S.X.relativeMass S.P
 
 def latticeExpressionComparisonBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ),
-  uniformSystemBound dep (errorConstant (o097893 dep)) 1 fun S C => ∀ (α : Type) (Z : α → S.Ω.Sub Unit) b (x y : LatticeExpression α),
+  uniformSystemBound dep (errorConstant (coordIndexCard dep)) 1 fun S C => ∀ (α : Type) (Z : α → S.Ω.Sub Unit) b (x y : LatticeExpression α),
     (x.everyAtom fun a => IsTranslatedOrOriginalPair S (Z a) (b a)) → (y.everyAtom fun a => IsTranslatedOrOriginalPair S (Z a) (b a)) →
     |ValuedLattice.rel (x.eval Z) (y.eval Z) - S.X.relativeMass S.P * (dimensionGain (x.eval b) (y.eval b) /
       Module.finrank (PrimeFieldClosure S.p) (TruncatedDual S.p dep (PrimeFieldClosure S.p) S.P.N))| ≤ C * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P

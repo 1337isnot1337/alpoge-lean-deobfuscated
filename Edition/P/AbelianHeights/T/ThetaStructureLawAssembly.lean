@@ -1,7 +1,7 @@
 /- Reading edition
-Lifts residues to integer vectors, shows additivity of scaled periods and of the Galois
-label symmetry, and combines analytic, genericity and Galois facts to prove theta
-structures carry the required law.
+Lift residue vectors to integers and prove additivity of scaled
+periods. Track theta evaluations under Galois transport
+between torus points to obtain the law for the theta group.
 -/
 
 module

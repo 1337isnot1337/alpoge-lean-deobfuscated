@@ -65,7 +65,7 @@ variable {n : ℕ} (T : Fin n → Matrix (Fin n) (Fin n) ℤ)
 
 def ExistsBoundedPresentation2 (H B : ℕ) (P : ∀ {s} {f : Fin (s + 1) → ℤ}, (Fin n → CompanionAlgebra f) → Prop) : Prop :=
   ∃ s ∈ range B, ∃ f ∈ Fintype.piFinset fun _ : Fin (s + 1) => Icc (-B : ℤ) B,
-    ∃ κ ∈ Fintype.piFinset fun _ => powerBasisCombinations f (hDenominator2.boundedRationals3 B), IsAdmissible16 T H B κ ∧ P κ
+    ∃ κ ∈ Fintype.piFinset fun _ => powerBasisCombinations f (PeriodAndCoordinateBounds.boundedRationals3 B), IsAdmissible16 T H B κ ∧ P κ
 
 instance (H B : ℕ) (P : ∀ {s} {f : Fin (s + 1) → ℤ}, (Fin n → CompanionAlgebra f) → Prop) [∀ s f κ,
     Decidable (@P s f κ)] :
@@ -76,9 +76,9 @@ instance (H B : ℕ) (P : ∀ {s} {f : Fin (s + 1) → ℤ}, (Fin n → Companio
 def IsCertifiedEncoding2 (δ : Fin n → ℚ) (g k H B : ℕ) {m j : ℕ} (o : Fin m → Fin n → ℚ)
     (F : Fin j → (Fin (relationDegree2 g (16 * k)) → Fin m) → Fin n → ℚ) : Prop :=
       ExistsBoundedPresentation2 T H B fun {_ f} κ =>
-  ∃ ζ ∈ powerBasisCombinations f (hDenominator2.boundedRationals3 B), ∃ y ∈ Fintype.piFinset fun _ =>
-    powerBasisCombinations f (hDenominator2.boundedRationals3 B), ∃ c,
-    ∃ v ∈ Fintype.piFinset fun _ => Fintype.piFinset fun _ => powerBasisCombinations f (hDenominator2.boundedRationals3 B),
+  ∃ ζ ∈ powerBasisCombinations f (PeriodAndCoordinateBounds.boundedRationals3 B), ∃ y ∈ Fintype.piFinset fun _ =>
+    powerBasisCombinations f (PeriodAndCoordinateBounds.boundedRationals3 B), ∃ c,
+    ∃ v ∈ Fintype.piFinset fun _ => Fintype.piFinset fun _ => powerBasisCombinations f (PeriodAndCoordinateBounds.boundedRationals3 B),
       CertificateRelations k ζ y (boundedRoots f B) κ (∑ i, δ i • κ i) c v (fun a => ∑ i, o a i • κ i) fun a μ => ∑ i,
         F a μ i • κ i
 
@@ -96,14 +96,14 @@ def encodeOriginAndForms {d m j : ℕ} (o : Fin m → Fin n → ℚ) (F : Fin j 
 def boundedEncodings2 (δ : Fin n → ℚ) (b k H B : ℕ) : Finset (RawEncoding n) :=
   (range (b + 1) ×ˢ range (H + 1) ×ˢ range (H + 1)).biUnion fun p =>
     {x ∈ (Fintype.piFinset fun _ : Fin p.2.1 =>
-      hDenominator2.boundedRationalCoordinates T ((H + 1) ^ (3 * n))) ×ˢ Fintype.piFinset fun _ : Fin p.2.2 =>
+      PeriodAndCoordinateBounds.boundedRationalCoordinates T ((H + 1) ^ (3 * n))) ×ˢ Fintype.piFinset fun _ : Fin p.2.2 =>
       Fintype.piFinset fun _ : Fin (relationDegree2 p.1 (16 * k)) → Fin p.2.1 =>
-        hDenominator2.boundedRationalCoordinates T ((H + 1) ^ (3 * n)) |
+        PeriodAndCoordinateBounds.boundedRationalCoordinates T ((H + 1) ^ (3 * n)) |
         IsCertifiedEncoding2 T δ p.1 k H B x.1 x.2}.image fun x => encodeOriginAndForms x.1 x.2
 
 def discriminantBound3 (δ : Fin n → ℚ) (b : ℕ) : ℕ :=
   n.factorial * (n * (∑ i, ∑ j, ∑ k, (T i j k).natAbs) ^ 2) ^ n +
-    (hDenominator2.matrixLinearCombination2 T δ).det.num.natAbs + (b + n) + 3
+    (PeriodAndCoordinateBounds.matrixLinearCombination2 T δ).det.num.natAbs + (b + n) + 3
 
 end Reduction24.PeriodEncodingEnumeration
 

@@ -1,6 +1,6 @@
 /- Reading edition
-Uses zero insertion and truncation to compare successive filtered coefficient windows and
-computes their dimension difference when the boundary steps are bottom and top.
+For invertible g, compares filteredWindow shifts via zero insertion and truncation,
+giving dimension difference 𝔟.growthRate when s (N + 1) = ⊥ and s (N - n) = ⊤.
 -/
 
 module
@@ -17,41 +17,41 @@ open MetricCone CompleteCATZeroSpace SubmoduleModel SubmoduleModel.Sub
 namespace LocalModels.OppositePair
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
-def joinShiftedUnit (s : ℤ → M.Sub Unit) (n : ℕ) (N : ℤ) : M.Sub (Fin n) := productSub fun i : Fin n => s (N - i)
+def coefficientWindow (s : ℤ → M.Sub Unit) (n : ℕ) (N : ℤ) : M.Sub (Fin n) := productSub fun i : Fin n => s (N - i)
 
 theorem mem_coefficient_window_iff {s : ℤ → M.Sub Unit} {n : ℕ} {N : ℤ} {x : Fin n → M.W} :
-    x ∈ (joinShiftedUnit s n N).1 ↔ ∀ i : Fin n, x i ∈ (s (N - i)).toSubmodule2 := mem_sigmaTensor_iff _ x
+    x ∈ (coefficientWindow s n N).1 ↔ ∀ i : Fin n, x i ∈ (s (N - i)).toSubmodule2 := mem_productSub_iff _ x
 
 theorem coefficient_window_mono {s s' : ℤ → M.Sub Unit} {n : ℕ} {N N' : ℤ} (h : ∀ i : ℕ, s (N - i) ≤ s' (N' - i)) :
-    joinShiftedUnit s n N ≤ joinShiftedUnit s' n N' := sigmaTensor_mono fun i => h i
+    coefficientWindow s n N ≤ coefficientWindow s' n N' := productSub_mono fun i => h i
 
-theorem coefficient_window_succ_le {s : ℤ → M.Sub Unit} (hs : Antitone s) (n : ℕ) (N : ℤ) : joinShiftedUnit s n (N +
-    1) ≤ joinShiftedUnit s n N :=
+theorem coefficient_window_succ_le {s : ℤ → M.Sub Unit} (hs : Antitone s) (n : ℕ) (N : ℤ) : coefficientWindow s n (N +
+    1) ≤ coefficientWindow s n N :=
   coefficient_window_mono fun _ => hs (by omega)
 
-theorem support_eq_coefficient_window (z : M.F) (R : ℕ) : jetStepSpace z R = joinShiftedUnit (intStep z) (2 * R) R := by
-  simp only [jetStepSpace, joinShiftedUnit, intStep, Int.cast_sub, Int.cast_natCast]
+theorem jetStepSpace_eq_coefficient_window (z : M.F) (R : ℕ) : jetStepSpace z R = coefficientWindow (intStep z) (2 * R) R := by
+  simp only [jetStepSpace, coefficientWindow, intStep, Int.cast_sub, Int.cast_natCast]
 
 theorem mul_X_action_eq_cons_zero {n : ℕ} (x : Fin n → M.W) :
-    act2 M.W (multMatrix (X ^ 1 : K[X]) n (n + 1)) x = (Fin.cons 0 x : Fin (n + 1) → M.W) := by
+    matrixAction M.W (multMatrix (X ^ 1 : K[X]) n (n + 1)) x = (Fin.cons 0 x : Fin (n + 1) → M.W) := by
   funext r
   refine Fin.cases ?_ (fun r => ?_) r
-  · simp [arithmeticAction_apply, multMatrix]
-  · simp [arithmeticAction_apply, multMatrix, coeff_X_pow, Fin.val_inj]
+  · simp [matrixAction_apply, multMatrix]
+  · simp [matrixAction_apply, multMatrix, coeff_X_pow, Fin.val_inj]
 
 theorem trunc_action_eq_restrict {q q' : ℕ} (h : q ≤ q') (x : Fin q' → M.W) :
-    act2 M.W (trunc K q q') x = fun i => x (Fin.castLE h i) :=
-  arithmeticAction_of_selection_entries (Fin.castLE h) _ (fun k => by simp) (fun k i hi => ite_eq_right fun e => hi (Fin.ext e.symm)) x
+    matrixAction M.W (trunc K q q') x = fun i => x (Fin.castLE h i) :=
+  matrixAction_of_selection_entries (Fin.castLE h) _ (fun k => by simp) (fun k i hi => ite_eq_right fun e => hi (Fin.ext e.symm)) x
 
-theorem coordinate_action_eq_apply {e : ℕ} (j : Fin e) (x : Fin e → M.W) : act2 M.W (coord2 K e j) x () = x j :=
-  congrFun (arithmeticAction_of_selection_entries (fun _ => j) _ (fun k => by simp)
+theorem coordinate_action_eq_apply {e : ℕ} (j : Fin e) (x : Fin e → M.W) : matrixAction M.W (coord2 K e j) x () = x j :=
+  congrFun (matrixAction_of_selection_entries (fun _ => j) _ (fun k => by simp)
     (fun k i hi => ite_eq_right fun e => hi (Fin.ext e)) x) ()
 
 variable {g : Matrix (Fin 2) (Fin 2) K} (𝔟 : SaturatedFamily M) (s : ℤ → M.Sub Unit) {n : ℕ} {N : ℤ}
 
-def filteredWindow (g : Matrix (Fin 2) (Fin 2) K) (n : ℕ) (N : ℤ) : M.Sub (Fin n) := 𝔟.jets g n ⊓ joinShiftedUnit s n N
+def filteredWindow (g : Matrix (Fin 2) (Fin 2) K) (n : ℕ) (N : ℤ) : M.Sub (Fin n) := 𝔟.jets g n ⊓ coefficientWindow s n N
 
-theorem filtered_window_le_window : filteredWindow 𝔟 s g n N ≤ joinShiftedUnit s n N := inf_le_right
+theorem filtered_window_le_window : filteredWindow 𝔟 s g n N ≤ coefficientWindow s n N := inf_le_right
 
 variable (hg : g.det ≠ 0)
 include hg
@@ -78,20 +78,20 @@ theorem filtered_window_eq_map_mul_X (h : s (N + 1) = ⊥) :
 
 theorem map_trunc_filtered_window (h : s (N - n) = ⊤) :
     (filteredWindow 𝔟 s g (n + 1) N).map (trunc K n (n + 1)) = filteredWindow 𝔟 s g n N := by
-  have e : joinShiftedUnit s (n + 1) N = (joinShiftedUnit s n N).comap2 (trunc K n (n + 1)) := Sub.ext fun x => by
+  have e : coefficientWindow s (n + 1) N = (coefficientWindow s n N).comap2 (trunc K n (n + 1)) := Sub.ext fun x => by
     rw [mem_comap2, trunc_action_eq_restrict n.le_succ, mem_coefficient_window_iff, mem_coefficient_window_iff, Fin.forall_fin_succ']
     simp only [Fin.val_last, h, mem_top_toSubmodule, and_true]
     rfl
   rw [filteredWindow, e, map_inf_comap, 𝔟.map_trunc_jets hg n.le_succ, filteredWindow]
 
-theorem dim_filtered_window_of_bot (h : s (N + 1) = ⊥) : FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) (N + 1)) =
-    FiniteRankModel.size2 (filteredWindow 𝔟 s g n N) := by
+theorem dim_filtered_window_of_bot (h : s (N + 1) = ⊥) : FiniteRankModel.relativeDimension (filteredWindow 𝔟 s g (n + 1) (N + 1)) =
+    FiniteRankModel.relativeDimension (filteredWindow 𝔟 s g n N) := by
   rw [filtered_window_eq_map_mul_X 𝔟 s hg h, FiniteRankModel.dim_eq_map_add_ker (multMatrix (X ^ 1) n (n + 1)) (filteredWindow 𝔟 s g n N),
     comap_multMatrix_bot (by simp) n 1 (by simp), inf_bot_eq, FiniteRankModel.dim_bot, add_zero]
 
-theorem dim_filtered_window_of_top (h : s (N - n) = ⊤) : FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) N) =
-    FiniteRankModel.size2 (filteredWindow 𝔟 s g n N) + 𝔟.growthRate := by
-  have ker : Sub.comap2 (trunc K n (n + 1)) (⊥ : M.Sub (Fin n)) ≤ joinShiftedUnit s (n + 1) N := fun x hx => by
+theorem dim_filtered_window_of_top (h : s (N - n) = ⊤) : FiniteRankModel.relativeDimension (filteredWindow 𝔟 s g (n + 1) N) =
+    FiniteRankModel.relativeDimension (filteredWindow 𝔟 s g n N) + 𝔟.growthRate := by
+  have ker : Sub.comap2 (trunc K n (n + 1)) (⊥ : M.Sub (Fin n)) ≤ coefficientWindow s (n + 1) N := fun x hx => by
     rw [mem_comap2, trunc_action_eq_restrict n.le_succ, mem_bot2] at hx
     refine mem_coefficient_window_iff.2 fun i => Fin.lastCases ?_ (fun i => ?_) i
     · simp only [Fin.val_last, h, mem_top_toSubmodule]
@@ -105,7 +105,7 @@ theorem dim_filtered_window_of_top (h : s (N - n) = ⊤) : FiniteRankModel.size2
   linarith
 
 theorem dim_filtered_window_difference (h₀ : s (N + 1) = ⊥) (h₁ : s (N - n) = ⊤) :
-    FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) N) - FiniteRankModel.size2 (filteredWindow 𝔟 s g (n +
+    FiniteRankModel.relativeDimension (filteredWindow 𝔟 s g (n + 1) N) - FiniteRankModel.relativeDimension (filteredWindow 𝔟 s g (n +
         1) (N + 1)) = 𝔟.growthRate := by
   rw [dim_filtered_window_of_bot 𝔟 s hg h₀, dim_filtered_window_of_top 𝔟 s hg h₁, add_sub_cancel_left]
 

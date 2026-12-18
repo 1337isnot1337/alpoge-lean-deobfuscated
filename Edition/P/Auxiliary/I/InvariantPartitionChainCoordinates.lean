@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs finite product coordinates for a chain of invariant partitions by counting
-finer classes inside each coarser class.
+On nonempty finite X with pretransitive G, uniform fiber counts give product
+coordinates for a coarsening invariant chain from injective L 0 to constant L (last q).
 -/
 
 module
@@ -35,29 +35,29 @@ variable [Fintype X] [Group G] [MulAction G X]
 def InvariantFibers (G : Type*) [Group G] [MulAction G X] (L : X → Z) : Prop :=
   ∀ (g : G) ω ω', L (g • ω) = L (g • ω') ↔ L ω = L ω'
 
-def stableLead (L L' : X → Z) (z : Z) : Finset Z := image L {ω | L' ω = z}
+def fiberImage (L L' : X → Z) (z : Z) : Finset Z := image L {ω | L' ω = z}
 
 theorem card_fiber_image_smul {L L' : X → Z} (hL : InvariantFibers G L) (hL' : InvariantFibers G L') (g : G) (ω : X) :
-    #(stableLead L L' (L' (g • ω))) = #(stableLead L L' (L' ω)) := by
+    #(fiberImage L L' (L' (g • ω))) = #(fiberImage L L' (L' ω)) := by
   classical
   have : ({η | L' η = L' (g • ω)} : Finset X) = image (g • ·) {η | L' η = L' ω} := by
     ext η
     obtain ⟨η, rfl⟩ := MulAction.surjective g η
     simp [hL' g]
-  rw [stableLead, this, image_image]
+  rw [fiberImage, this, image_image]
   exact card_image_eq_of_eq_iff fun a _ b _ => hL g a b
 
 omit [Group G] [MulAction G X] in
 theorem card_image_eq_sum_fiber_images {L L' : X → Z} (h : ∀ ω ω', L ω = L ω' → L' ω = L' ω') :
-    #(univ.image L) = ∑ z ∈ univ.image L', #(stableLead L L' z) := by
+    #(univ.image L) = ∑ z ∈ univ.image L', #(fiberImage L L' z) := by
   rw [← card_biUnion]
   · congr 1
     ext z
-    simp only [stableLead, mem_image, mem_biUnion, mem_filter, mem_univ, true_and]
+    simp only [fiberImage, mem_image, mem_biUnion, mem_filter, mem_univ, true_and]
     exact ⟨fun ⟨ω, e⟩ => ⟨_, ⟨ω, rfl⟩, ω, rfl, e⟩, fun ⟨_, _, ω, _, e⟩ => ⟨ω, e⟩⟩
   · intro z _ z' _ hDistinct
     refine disjoint_left.2 fun y hy hy' => hDistinct ?_
-    simp only [stableLead, mem_image, mem_filter, mem_univ, true_and] at hy hy'
+    simp only [fiberImage, mem_image, mem_filter, mem_univ, true_and] at hy hy'
     obtain ⟨ω, rfl, rfl⟩ := hy
     obtain ⟨ω', rfl, e⟩ := hy'
     exact h _ _ e.symm
@@ -75,13 +75,13 @@ theorem exists_uniform_fiber_refinement {L L' : X → Z} (hL : InvariantFibers G
     (h : ∀ ω ω', L ω = L ω' → L' ω = L' ω') :
     ∃ (n : ℕ) (f : X → Fin n), #(univ.image L) = n * #(univ.image L') ∧
       ∀ ω ω', L ω = L ω' ↔ L' ω = L' ω' ∧ f ω = f ω' := by
-  obtain ⟨wordValues⟩ := ‹Nonempty X›
-  have hn (ω : X) : #(stableLead L L' (L' ω)) = #(stableLead L L' (L' wordValues)) := by
-    obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G wordValues ω
-    exact card_fiber_image_smul hL hL' g wordValues
-  have hmem {ω ω' : X} (e : L' ω = L' ω') : L ω ∈ stableLead L L' (L' ω') := mem_image_of_mem _ (by simpa using e)
-  choose φ hφ hlt using fun z => exists_injOn_lt_card (stableLead L L' z)
-  refine ⟨#(stableLead L L' (L' wordValues)), fun ω => ⟨φ (L' ω) (L ω), hn ω ▸ hlt _ _ (hmem rfl)⟩, ?_, fun ω ω' => ?_⟩
+  obtain ⟨basePoint⟩ := ‹Nonempty X›
+  have hn (ω : X) : #(fiberImage L L' (L' ω)) = #(fiberImage L L' (L' basePoint)) := by
+    obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G basePoint ω
+    exact card_fiber_image_smul hL hL' g basePoint
+  have hmem {ω ω' : X} (e : L' ω = L' ω') : L ω ∈ fiberImage L L' (L' ω') := mem_image_of_mem _ (by simpa using e)
+  choose φ hφ hlt using fun z => exists_injOn_lt_card (fiberImage L L' z)
+  refine ⟨#(fiberImage L L' (L' basePoint)), fun ω => ⟨φ (L' ω) (L ω), hn ω ▸ hlt _ _ (hmem rfl)⟩, ?_, fun ω ω' => ?_⟩
   · rw [card_image_eq_sum_fiber_images h, mul_comm, ← smul_eq_mul, ← sum_const]
     refine sum_congr rfl fun z hz => ?_
     obtain ⟨ω, -, rfl⟩ := mem_image.1 hz
@@ -110,8 +110,8 @@ theorem exists_partition_chain_coordinates {q : ℕ} (L : Fin (q + 1) → X → 
   have hcard (m) : #(univ.image (L m)) = ∏ i with m ≤ i.castSucc, n i := by
     induction m using Fin.reverseInduction with
     | last =>
-      obtain ⟨wordValues⟩ := ‹Nonempty X›
-      rw [filter_false_of_mem fun i _ => hlast i, prod_empty, funext fun ω => hq ω wordValues, image_const univ_nonempty,
+      obtain ⟨basePoint⟩ := ‹Nonempty X›
+      rw [filter_false_of_mem fun i _ => hlast i, prod_empty, funext fun ω => hq ω basePoint, image_const univ_nonempty,
         card_singleton]
     | cast i ih =>
       have : univ.filter (fun i' : Fin q => i.castSucc ≤ i'.castSucc) =

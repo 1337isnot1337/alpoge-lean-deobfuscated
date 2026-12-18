@@ -97,12 +97,12 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
     rw [mul_one] at h
     refine (Submodule.span_le (p := (derivativeIdeal p _ Q).restrictScalars K)).2 ?_ h
     rintro _ ⟨I, hI, A, -, rfl⟩
-    exact Ideal.mul_mem_right _ _ (PolynomialElimination.D_mem_eliminationSpace hI Q)
+    exact Ideal.mul_mem_right _ _ (PolynomialElimination.D_mem_derivativeIdeal hI Q)
   obtain ⟨I, h, δ, hI, hh, hhom, hδ, hLowSpec⟩ := low p K r m G' (indexWeight p 1 a₀) hGPrimeNeZero hGPrimeSupported hGPrimeMem
   refine ⟨h, δ, hh, hhom, ?_, ?_⟩
   · exact_mod_cast hδ.trans (hGSupportWeight a₀ ha₀)
   · rw [hLowSpec]
-    refine PolynomialElimination.eliminationSpace_mono ?_ Q (PolynomialElimination.D_mem_of_mem_eliminationSpace hGPrimeMemQ I)
+    refine PolynomialElimination.derivativeIdeal_mono ?_ Q (PolynomialElimination.D_mem_of_mem_derivativeIdeal hGPrimeMemQ I)
     push_cast
     linarith
 

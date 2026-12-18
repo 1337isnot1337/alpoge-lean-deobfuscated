@@ -314,15 +314,15 @@ theorem fibre_card_le_degree : Resultant3.fibreCardLeDegree := by
   · rw [coeff_dehomog_top f.homogeneousLeft, coeff_dehomog_top f.homogeneousRight]
     exact top_coeff_ne_zero f
   · intro a ha
-    have h0 : commutant_bound_of_pow_sub f (some a) = y := hT (some a) ha
+    have h0 : evalProjective f (some a) = y := hT (some a) ha
     have hp : projCoords (some a) = ![a, 1] := rfl
-    rw [commutant_bound_of_pow_sub, hp, map_affine_rep] at h0
+    rw [evalProjective, hp, map_affine_rep] at h0
     have h := projCoords_cross_eq_zero _ y h0
     simpa using h
   · intro hn
-    have h0 : commutant_bound_of_pow_sub f none = y := hT none hn
+    have h0 : evalProjective f none = y := hT none hn
     have hp : projCoords (none : Option K) = ![1, 0] := rfl
-    rw [commutant_bound_of_pow_sub, hp, action_at_infinity] at h0
+    rw [evalProjective, hp, action_at_infinity] at h0
     have h := projCoords_cross_eq_zero _ y h0
     simpa [coeff_dehomog_top f.homogeneousLeft, coeff_dehomog_top f.homogeneousRight] using h
 

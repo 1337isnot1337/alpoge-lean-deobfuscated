@@ -12,8 +12,8 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2
 open MvPolynomial (aeval)
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
-open MixedShimura2.Special2 (ComplexSubfield ht eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
+open MixedShimura2.Special2 (ComplexSubfield ht thetaCharAtLevel thetaRatioDirectionalDeriv thetaDirectionalDerivLogDeriv)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (BoundedDyadicPoly)
 variable {g r M N : ℕ} {k : ComplexSubfield} {X α : Type} [Fintype X] [Fintype α] {D : KernelTestBounds g r M k X α}
@@ -30,20 +30,20 @@ theorem normalized_height_inv_two_le_one [NumberField k] : boundedNormalizedHeig
 namespace KernelTestBounds.withinBounds
 variable (h : D.withinBounds N)
 include h
-theorem thetaValue_ne_zero2 (c : NonvanishingCoordinateChoice M D.T) (o : UpperIndex r) : eq_zero_of_posDef_conj M (tau2 D.T) (c.1 o) (localLift D.T o) ≠ 0 :=
+theorem thetaValue_ne_zero2 (c : NonvanishingCoordinateChoice M D.T) (o : UpperIndex r) : thetaCharAtLevel M (tau2 D.T) (c.1 o) (localLift D.T o) ≠ 0 :=
   left_ne_zero_of_mul (co_eq_theta_mul_exp h.mem.1 o (c.1 o) ▸ c.2 o)
 theorem chart_coordinate_eq_theta_ratio (c : NonvanishingCoordinateChoice M D.T) (o : UpperIndex r) (b : LayeredIndex g M) :
-    (D.x (c, .inl (o, b)) : ℂ) = eq_zero_of_posDef_conj M (tau2 D.T) b (localLift D.T o) / eq_zero_of_posDef_conj M (tau2 D.T) (c.1 o) (localLift D.T o) :=
+    (D.x (c, .inl (o, b)) : ℂ) = thetaCharAtLevel M (tau2 D.T) b (localLift D.T o) / thetaCharAtLevel M (tau2 D.T) (c.1 o) (localLift D.T o) :=
   (h.x c _).trans (by rw [hNormSmul, Sum.elim_inl, co_eq_theta_mul_exp h.mem.1, co_eq_theta_mul_exp h.mem.1, mul_div_mul_right _ _ (GaloisActionOnDomainPoints.ex_ne_zero _)])
 theorem x_inr_ne_zero (c : NonvanishingCoordinateChoice M D.T) (χ : X) : D.x (c, .inr χ) ≠ 0 := fun e =>
   Finset.prod_ne_zero_iff.2 (fun o _ => zpow_ne_zero _ (c.2 o)) ((h.x c (.inr χ)).symm.trans (congrArg Subtype.val e))
 theorem coe_linearForm_eq_thetaDeriv2 {v : D.tailIndices → k} {Δ} (t : D.IsCompatibleTangentLift v Δ) (o : UpperIndex r) (b : LayeredIndex g M) :
-    (D.SampleDomain v (o, b) : ℂ) = derivation_div_self_sub M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o) b := by
+    (D.SampleDomain v (o, b) : ℂ) = thetaRatioDirectionalDeriv M (tau2 D.T) (D.c₀.1 none) 0 (localLift Δ o) b := by
   rw [h.A o]
   exact (map_sum (algebraMap k ℂ) _ _).trans (Finset.sum_congr rfl fun c _ =>
     (map_mul _ _ _).trans (congrArg (_ * ·) ((t.2.2 D.c₀).1 (o, c))))
-theorem ratio_scalar_descends {c : NonvanishingCoordinateChoice M D.T} {o : UpperIndex r} {A : LayeredIndex g M → k} {b : LayeredIndex g M} (e : ∀ w, derivation_div_self_sub M (tau2 D.T) (D.c₀.1 none) 0 w b =
-    ∑ a, A a * derivation_div_self_sub M (tau2 D.T) (c.1 o) (localLift D.T o) w a) {v : D.tailIndices → k} (t : ∃ Δ, D.IsCompatibleTangentLift v Δ) :
+theorem ratio_scalar_descends {c : NonvanishingCoordinateChoice M D.T} {o : UpperIndex r} {A : LayeredIndex g M → k} {b : LayeredIndex g M} (e : ∀ w, thetaRatioDirectionalDeriv M (tau2 D.T) (D.c₀.1 none) 0 w b =
+    ∑ a, A a * thetaRatioDirectionalDeriv M (tau2 D.T) (c.1 o) (localLift D.T o) w a) {v : D.tailIndices → k} (t : ∃ Δ, D.IsCompatibleTangentLift v Δ) :
     D.SampleDomain v (o, b) = ∑ a, A a * v (c, .inl (o, a)) := t.elim fun _ t => Subtype.ext ((h.coe_linearForm_eq_thetaDeriv2 t o b).trans ((e _).trans
   ((map_sum (algebraMap k ℂ) _ _).trans (Finset.sum_congr rfl fun a _ =>
     (map_mul _ _ _).trans (congrArg (_ * ·) ((t.2.2 c).1 (o, a))))).symm))
@@ -71,9 +71,9 @@ theorem exists_linear_combination_theta_diff (c : NonvanishingCoordinateChoice M
 theorem thetaDiff_zero_of_linearForm_zero {δ : D.tailIndices → k} (z : D.SampleDomain δ = 0) : D.correctedLogDerivative δ 0 D.c₀ = 0 := funext fun χ => by
   refine sub_eq_zero.2 (Finset.sum_eq_zero fun o _ => mul_eq_zero_of_right _ (Subtype.ext ((coe_aeval_coordVector ..).trans ?_))).symm
   have := (h.aevalTower_aeval_scaled _ _ 0 (h.thetaValue_ne_zero2 D.c₀ o)).2
-  rw [show derivation_div_self_sub M (tau2 D.T) (D.c₀.1 none) 0 0 = 0 from funext fun c => by simp [derivation_div_self_sub]] at this
+  rw [show thetaRatioDirectionalDeriv M (tau2 D.T) (D.c₀.1 none) 0 0 = 0 from funext fun c => by simp [thetaRatioDirectionalDeriv]] at this
   simp only [h.ζ, h.u, h.chart_coordinate_eq_theta_ratio, z]
-  exact this.symm.trans (by simp [two_pow_d_le_D])
+  exact this.symm.trans (by simp [thetaDirectionalDerivLogDeriv])
 theorem exists_bounded_chart (v : AbsoluteValue k ℝ) : ∃ c, D.IsBoundedChart v c := by
   have : Nonempty (LayeredIndex g M) := ⟨D.c₀.1 none⟩
   choose c hc using fun o => Finite.exists_max fun b => v (D.x (D.c₀, .inl (o, b)))
@@ -160,7 +160,7 @@ theorem use [NumberField k] (h : D.withinBounds N) {γ ν : Type} [Fintype γ] [
   change boundedNormalizedHeight (2⁻¹ : k) + ∑ i, boundedNormalizedHeight (κ i) + 1 ≤ _
   rw [← Special2.ResidueBox.ht_eq, Nat.cast_ofNat]
   linarith
-theorem ht_le_of_coordinate_height_le [NumberField k] (hN : ContainsSpecialLinear2 N) {β : Type} [Fintype β] (c : Fintype.card β ≤ N) {Y : ℝ} (hYNonneg9 : 0 ≤ Y) {y : β → k}
+theorem ht_le_of_coordinate_height_le [NumberField k] (hN : ScaleAtLeast65536 N) {β : Type} [Fintype β] (c : Fintype.card β ≤ N) {Y : ℝ} (hYNonneg9 : 0 ≤ Y) {y : β → k}
     (h : ∀ i, boundedNormalizedHeight (y i) ≤ slotDegree 8 N * Y) : ht y ≤ slotDegree 9 N * Y := by
   rw [Special2.ResidueBox.ht_eq]
   refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => h i).trans ?_

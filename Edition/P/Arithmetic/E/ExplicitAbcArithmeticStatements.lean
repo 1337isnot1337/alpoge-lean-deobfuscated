@@ -38,7 +38,7 @@ def transferCost {r : ℕ} (f : RelationIndex3 r) (m δ y : ℕ) : ℕ := if f.s
 def BasePairExistence : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F), x ≠ 0 → x ≠ 1 →
   ∃ a b, BoundedIntegralRepresentation x (StatementData.ht x + taylorJetHeightBound 2 F) a b
 def AuxiliaryPlaceSumBound : Prop := ∀ (r m δ : ℕ) (j : Fin 3), 2 ≤ r → ∃ (f : RelationIndex3 r) (y : ℕ),
-    f.eventual_base_mem = j ∧ AdmissibleScale f m δ y ∧
+    f.tripleIndex = j ∧ AdmissibleScale f m δ y ∧
   r * transferCost f m δ y ≤ r * min m 1 + (r + 2) * δ + m
 def IntegralCongruenceApproximation : Prop := ∀ (F : Type) [Field F] [NumberField F] (S : Finset (HeightOneSpectrum (𝓞 F)))
   (c : HeightOneSpectrum (𝓞 F) → 𝓞 F) (e : HeightOneSpectrum (𝓞 F) → ℕ) (I : Ideal (𝓞 F)) (η : F) (ν : ℝ), I ≠ ⊥ →
@@ -47,8 +47,8 @@ def IntegralCongruenceApproximation : Prop := ∀ (F : Type) [Field F] [NumberFi
     ∀ v : InfinitePlace F, v z * max 1 (v η) ≤ 3 * idealApproximationConstant F * Real.exp ν
 def FinitePlaceTripleExistence : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) (θ : ℝ) (a b : 𝓞 F) (r : ℕ) (f : RelationIndex3 r)
   (S : Finset (HeightOneSpectrum (𝓞 F))) (m y : HeightOneSpectrum (𝓞 F) → ℕ), BoundedIntegralRepresentation x θ a b → f.isLeft →
-  (∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal ∧ primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem) =
-      primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v ∧
+  (∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal ∧ primeMultiplicity2 v (![a, b, a + b] f.tripleIndex) =
+      primeMultiplicity2 v (![b, a, a] f.tripleIndex) + m v ∧
     AdmissibleScale f (m v) (differentOrder v) (y v)) → ∃ t, AdmissibleTriple f θ a b t ∧ ∀ v ∈ S,
     f.OrderConditions (finiteOrders f a b t v) (finiteOrders f a b t v 0 + finiteOrders f a b t v 1 -
         transferCost f (m v) (differentOrder v) (y v)) ∧
@@ -73,7 +73,7 @@ def LocalPlaceBounds : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) 
 
 def power2 (r : ℕ) : ℕ := 10 ^ 5 * r
 def representationSize (r : ℕ) : ℕ := (power2 r * degreeBound14 r + 1) ^ 6
-def SlopeOnePeriodCover : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) (θ : ℝ) (a b : 𝓞 F) (r : ℕ), 10 ≤ r →
+def SlopeTwoWittCover : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) (θ : ℝ) (a b : 𝓞 F) (r : ℕ), 10 ≤ r →
   BoundedIntegralRepresentation x θ a b → θ ≤ 500 * StatementData.ht x → 40 * r ^ 2 ≤ StatementData.ht x →
   StatementData.logarithmicRadical2 x + (1 + 2 / r) * logRootDiscriminant F ≤ (1 / 2 - 4 / r) * StatementData.ht x →
   ∃ c : WeightedPolynomialPlaceData F 2 (representationSize r) (Constraint r) (RelationIndex3 r) (RelationIndex3 r)
@@ -81,7 +81,7 @@ def SlopeOnePeriodCover : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : 
     c.θ = θ ∧ (∀ i, c.z (.inl i) = ![a, b] i ∧ c.w (.inl i) = 1) ∧ ∀ (p : ℕ) [Fact p.Prime], representationSize r < p →
       ∀ (B A : Fin 3 → MvPolynomial (Fin 2) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)) (P :
           CombinationSystem p 2 (Constraint r)), (∀ v, IsBalancedHomogeneousPair (B v) (A v)) →
-      (∀ f : RelationIndex3 r, wittForm (B f.eventual_base_mem) (A f.eventual_base_mem) (symbol p 2 f.selectedLinearForm)
+      (∀ f : RelationIndex3 r, wittForm (B f.tripleIndex) (A f.tripleIndex) (symbol p 2 f.selectedLinearForm)
           (symbol p 2 f.snd) = P) → c.admitsExpansions p (P ^ power2 r)
 def clippedFloor (t : ℕ) : ℕ := 30 * (t + 1)
 def slopeTwoConstant (C : ℕ → ℕ → ℕ) (t : ℕ) : ℕ := C (representationSize (clippedFloor t)) (representationSize
@@ -96,8 +96,8 @@ def InfinitePlaceTripleReduction : Prop := ConstantTaylorJetClosure → ZeroDiff
 def PeriodCoverReduction : Prop := ZeroDifferentialGivesConstantTwoJet → LocalPowerCriterionForZeroDifferential →
     AuxiliaryPlaceSumBound → FinitePlaceTripleExistence → InfinitePlaceTripleExistence → LocalPlaceBounds →
     ConstraintPolynomialBounds →
-  WittFormWeightedSpanBound → PowerExpansionFromWeightedSpan → SlopeOnePeriodCover
-def SlopeTwoFromArithmeticInputs : Prop := EvaluationCompatibility → BasePairExistence → SlopeOnePeriodCover →
+  WittFormWeightedSpanBound → PowerExpansionFromWeightedSpan → SlopeTwoWittCover
+def SlopeTwoFromArithmeticInputs : Prop := EvaluationCompatibility → BasePairExistence → SlopeTwoWittCover →
     NonvanishingInvariantWittForms → ∀ (E : ℕ) (C : ℕ → ℕ → ℕ), 2 ≤ E →
   (∀ a, 3 ≤ a → vanishingModPrimeStatement E 2 a (C a)) → sourceSlopeTwoWith (slopeTwoConstant C) E
 

@@ -10,7 +10,7 @@ namespace ArithmeticCore.ValuedFunctionFields.GluingAndGenusBound
 
 open scoped NNReal
 
-structure AuxiliaryParameterEstimates : Prop where
+structure GaussValuationAndBasisSteps : Prop where
   baseInput7 : GaussNormStep
   localInput6 : GaussPointCriterionStep
   globalInput3 : GaussPolynomialNormStep
@@ -102,7 +102,7 @@ theorem gaussian_ray_model_exists : GaussianRayModelStep := by
   rw [← hw w]
   exact Set.ext_iff.1 hrange w
 
-theorem joint_conclusions_of_parameter_estimates (s : AuxiliaryParameterEstimates) (hC : FunctionFieldInputs) (hA : NormMeanDegreeAxioms) : ImportedModelsCofinite ∧ TransitivityStatement ∧ GaussPointProperties := by
+theorem joint_conclusions_of_parameter_estimates (s : GaussValuationAndBasisSteps) (hC : FunctionFieldInputs) (hA : NormMeanDegreeAxioms) : ImportedModelsCofinite ∧ TransitivityStatement ∧ GaussPointProperties := by
   have hFieldData2 := s.baseInput7
   have hGeometricData := s.localInput6
   have hFieldAux13 := s.globalInput3 hFieldData2

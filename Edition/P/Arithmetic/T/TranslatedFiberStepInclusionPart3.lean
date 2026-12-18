@@ -23,11 +23,11 @@ theorem translated_fiber_step_inclusion : hTwoLeC := by
   have one : trunc ℚ (j + 1) (j + 1) = 1 := by
     ext a b
     simp [trunc, Matrix.one_apply, Fin.ext_iff]
-  have low : (E.product_le_sections (j + 1)).comap2 (symPowMatrix g (j + 1)) ≤ (E.generatedFamily (j + 1)).jets g (j + 1) :=
+  have low : (E.sectionSubmodule (j + 1)).comap2 (symPowMatrix g (j + 1)) ≤ (E.generatedFamily (j + 1)).jets g (j + 1) :=
     le_iSup_of_le (j + 1) (by rw [one, SubmoduleModel.Sub.map_one2]; exact comap_mono2 _ (E.sections_le_saturatedFamily le_rfl))
   have unit := (det_symPowMatrix_ne_zero det (j + 1)).isUnit
-  rw [commutant_bound_of_pow_sub, IntegralEvaluation.cast_symPowMatrix_rat, ← hg]
-  have back : E.product_le_sections (j + 1) = ((E.product_le_sections (j + 1)).comap2 (symPowMatrix g (j + 1))).map (symPowMatrix g (j + 1)) := by
+  rw [mapIntMatrix, IntegralEvaluation.cast_symPowMatrix_rat, ← hg]
+  have back : E.sectionSubmodule (j + 1) = ((E.sectionSubmodule (j + 1)).comap2 (symPowMatrix g (j + 1))).map (symPowMatrix g (j + 1)) := by
     rw [map_eq_comap_of_inverse (Matrix.mul_nonsing_inv _ unit) (Matrix.nonsing_inv_mul _ unit), comap_comap2,
       Matrix.mul_nonsing_inv _ unit, comap_one]
   refine back.le.trans (map_mono2 _ ((low.trans jets).trans (sigmaTensor_mono fun i => Filtration2.anti _ ?_)))

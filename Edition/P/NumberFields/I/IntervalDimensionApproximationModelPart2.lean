@@ -9,7 +9,7 @@ import P.NumberFields.B.BoxEstimateLawsForHeightFiltrationsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -48,7 +48,7 @@ def ActiveKeysBounded (y : A.M.F) : Prop := A.AdmissibleData S.depth5 S.Db y
 def sizeLogCost : ℝ := 2 * S.c₀ * (S.depth5 : ℝ) ^ 2
 def levelBounds3 : ℝ := 12 * (S.Db + S.sizeLogCost) / S.η
 def translateWitt : ℝ := √(8 * S.depth5 * S.η)
-def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * (S.lam * n) * √(Real.binEntropy p + p * (n * S.logP2))
+def entropyErrorBound (p : ℝ) : ℝ := 4 * (S.lam * n) * √(Real.binEntropy p + p * (n * S.logP2))
 def ForMostGoodPrimes (m : ℝ) (q : A.pairConsistencyIndicator → Prop) : Prop := ∃ B : Finset A.pairConsistencyIndicator, (B.card : ℝ) ≤ m * A.dim ∧ ∀ P ∈ S.W, P ∉ B → q P
 
 variable {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]
@@ -56,25 +56,25 @@ def point2 (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0)
   S.ξ P.1 E (Matrix.of fun α l => P.2 (w α l)) a
 def StructuralData (Z : 𝒜 → IntegerObservable) (p : ℝ) : Prop := ∀ P ∈ S.W, ∃ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) Z E p
 def IsFrameApproximationAtPrime (P : A.pairConsistencyIndicator) (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ) : Prop :=
-  IsFrameAtPrime P w ∧ ∀ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) Z E p → dist (A.restrictValue P y) (S.point2 w a P E) ≤ e
+  IsFrameAtPrime P w ∧ ∀ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) Z E p → dist (A.reduceFiltration P y) (S.point2 w a P E) ≤ e
 def IsWittRepresentation (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => S.IsFrameApproximationAtPrime P Z w a y e p
 def HasIndependentInvariantApprox (I : Finset CoordSlot) (y : A.M.F) (δ e m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => ∃ (Γ : Type) (E : SampleDomain → Γ) (x : (A.upper_companion P).M.F), Indep E (PrimeCoordinates.restrictTo I) ∧
-    (∀ h : finiteRenamingGroup, rename2 h E = E → h • x = x) ∧ (∀ g : finiteRenamingGroup, Indep (rename2 g E) E → dist x (g • x) ≤ δ) ∧ dist (A.restrictValue P y) x ≤ e
+    (∀ h : finiteRenamingGroup, rename2 h E = E → h • x = x) ∧ (∀ g : finiteRenamingGroup, Indep (rename2 g E) E → dist x (g • x) ≤ δ) ∧ dist (A.reduceFiltration P y) x ≤ e
 def HasModApproxInvariantApprox (F : 𝒜 → IntegerObservable) (y : A.M.F) (e p m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => ∀ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) F E p →
-    ∃ x : (A.upper_companion P).M.F, (∀ h : finiteRenamingGroup, (∀ α, rename2 h (E α) = E α) → h • x = x) ∧ dist (A.restrictValue P y) x ≤ e
+    ∃ x : (A.upper_companion P).M.F, (∀ h : finiteRenamingGroup, (∀ α, rename2 h (E α) = E α) → h • x = x) ∧ dist (A.reduceFiltration P y) x ≤ e
 def GridBoundary (I : Finset CoordSlot) (F : 𝒜 → IntegerObservable) (g : finiteRenamingGroup) (p m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => ∃ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) F E p ∧ Indep (fun ω α => rename2 g (E α) ω) (PrimeCoordinates.restrictTo I)
 structure WittWeightAtLeast (I : Finset CoordSlot) (Φ : A.M.F → ℝ) {j : ℕ} (h : Fin j → finiteRenamingGroup) (a₀ a₁ a' μ : ℝ) : Prop where
   box : ∀ y z : A.M.F, S.ActiveKeysBounded y → S.ActiveKeysBounded z → Φ y + Φ z - μ ≤ Φ (y ⊞₂ z)
-  inv : ∀ (g : finiteRenamingGroup) (y : A.M.F), E.HasBoundedFibers.IsRenamingAwayFrom I g → S.ActiveKeysBounded y → Φ y - a' * norm2 y.center2 ≤ Φ (g • y)
-  le : ∀ (y : A.M.F) (ε : ℝ), S.ActiveKeysBounded y → 0 ≤ ε → (∀ l, dist y (h l • y) ≤ ε) → Φ y ≤ a₀ * norm2 y.center2 + a₁ * ε
+  inv : ∀ (g : finiteRenamingGroup) (y : A.M.F), E.HasBoundedFibers.IsRenamingAwayFrom I g → S.ActiveKeysBounded y → Φ y - a' * norm2 y.centerByFirstMoment ≤ Φ (g • y)
+  le : ∀ (y : A.M.F) (ε : ℝ), S.ActiveKeysBounded y → 0 ≤ ε → (∀ l, dist y (h l • y) ≤ ε) → Φ y ≤ a₀ * norm2 y.centerByFirstMoment + a₁ * ε
 end IntervalDimensionModel
 
 variable {A : LocalExpansionData} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
-def product_le_sections (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
-def hRelation3 (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ≥0) : ℝ := √(product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
+def blockMinGramForm (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
+def hRelation3 (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ≥0) : ℝ := √(blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
 
 end ArithmeticCore.NumberFields.SlopeEstimates

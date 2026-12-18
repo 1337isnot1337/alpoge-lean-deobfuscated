@@ -221,7 +221,7 @@ theorem intervalModel_circuit_bound {w x s₀ s₁ : ℕ} (hl : ∀ r j, compone
     intro b
     have : Nonempty (CoordIndex Q B R X CodeBit RowIndex AuxInput GateInput) := ⟨blockTagVar b (.inl true)⟩
     exact auxiliary_eval_with_parameters h₁ (lit (blockTagVar b (.inl true))) (fun i => lit (blockInputVar b i)) fun i => lit (blockGateVar b i)
-  have hf := hasFamilySizeWithAdvice.compare_of_coordinate_dependence (I := Unit) (T := T) (hasSizeBound.mul (prod_uniform hq) (prod_uniform hbq))
+  have hf := hasFamilySizeWithAdvice.prod_of_hasSizeBound (I := Unit) (T := T) (hasSizeBound.mul (prod_uniform hq) (prod_uniform hbq))
   refine (hb.mul (hc.mul hf)).mono le_rfl (by simp) fun _ z => ?_
   rw [intervalFactor, combinedTensor, Fintype.prod_prod_type, Fintype.prod_prod_type, ← prod_mul_distrib]
   rfl

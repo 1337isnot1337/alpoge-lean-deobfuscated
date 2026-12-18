@@ -1,6 +1,6 @@
 /- Reading edition
-Obtains minimal flat Liouville data from hardness of fine approximation and uses the
-resulting witness to construct a Gaussian filtration model.
+Applies exists_gaussianFiltrationModel to the minimal flat Liouville data
+obtained from hardness of fine approximation.
 -/
 
 import P.Arithmetic.S.SignedDigitScaleLatticeEncoding
@@ -10,8 +10,8 @@ import P.AdditionalResults.F.FourModuleCombinedImport
 namespace ArithmeticCore.G
 open AuxiliaryTheory
 
-theorem conclusion_of_existence_witness : HasGaussianFiltrationModel :=
+theorem has_gaussian_filtration_model : HasGaussianFiltrationModel :=
   let ⟨c⟩ := SignedSumProduct.hard_fine_approx.minimalFlatData_nonempty
-  PlanarValuation.transportModel c
+  PlanarValuation.exists_gaussianFiltrationModel c
 
 end ArithmeticCore.G

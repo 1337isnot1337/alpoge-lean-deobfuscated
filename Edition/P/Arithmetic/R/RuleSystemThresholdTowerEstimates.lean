@@ -54,7 +54,7 @@ theorem amplification_factor_below {a k : ℕ} (ha : a ^ 2 ≤ 2 ^ y) (hk : Impo
     ImportedBelow 1 y 6 (amplificationFactor a k) := by
   have n := @tower_bound_of_le_two_pow_twenty 1 y hy
   unfold amplificationFactor
-  exact ((((n 2).mul hk).add (n 2)).compare_rescaled_matrices (three_pow_quadratic_below hy ha)).mono (c' := 6) (by decide)
+  exact ((((n 2).mul hk).add (n 2)).pow_of_lower_tower_bound (three_pow_quadratic_below hy ha)).mono (c' := 6) (by decide)
 
 theorem importedBelow_comparisonConstant {a K : ℕ} (ha : a ≤ 2 ^ y) (hK : ImportedBelow 1 y 0 K) : ImportedBelow 1 y 80 (UniformDimensionBounds.importedComparisonConstant (a ^ 2) a K) := by
   have n₀ := @tower_bound_of_le_two_pow_twenty 0 y hy
@@ -63,18 +63,18 @@ theorem importedBelow_comparisonConstant {a K : ℕ} (ha : a ≤ 2 ^ y) (hK : Im
   have b₀ := A.pow 2
   have b := b₀.up
   have E := ((((n 100).mul (b.add (n 1))).mul hK).mul ((((((n (10 ^ 4)).mul (b.pow 2)).mul
-    (((n 2).mul b).compare_rescaled_matrices b₀)).mul hK).add (n 1)))).mono (c' := 20) (by decide)
+    (((n 2).mul b).pow_of_lower_tower_bound b₀)).mul hK).add (n 1)))).mono (c' := 20) (by decide)
   have Ab := (((n 4).mul A.up).mul (((n 5).add ((b.add (n 2)).mul E)).add ((n 2).mul b))).mono (c' := 30) (by decide)
-  have H := ((((n 3).compare_rescaled_matrices ((n₀ 25).add b₀)).mul (E.compare_rescaled_matrices (b₀.add (n₀ 2)))).compare_rescaled_matrices ((n₀ 8).mul (A.pow 2))).mono
+  have H := ((((n 3).pow_of_lower_tower_bound ((n₀ 25).add b₀)).mul (E.pow_of_lower_tower_bound (b₀.add (n₀ 2)))).pow_of_lower_tower_bound ((n₀ 8).mul (A.pow 2))).mono
     (c' := 30) (by decide)
   have Y := ((((((n 7).mul A.up).mul H).mul b).mul (E.pow 3)).mul (Ab.pow 2)).mono (c' := 50) (by decide)
-  exact (((((((n 100).mul b).mul A.up).mul (E.pow 3)).mul Ab).mul (Y.compare_rescaled_matrices ((n₀ 2).mul b₀))).add (n 100)).mono
+  exact (((((((n 100).mul b).mul A.up).mul (E.pow 3)).mul Ab).mul (Y.pow_of_lower_tower_bound ((n₀ 2).mul b₀))).add (n 100)).mono
     (by decide)
 
 theorem lifted_constraint_threshold_below {a m : ℕ} (ha : a ≤ 2 ^ y) (hm : ImportedBelow 1 y 0 m) : ImportedBelow 1 y 8 (InfiniteDepthScaling.liftedConstraintThreshold a m) := by
   have n := @tower_bound_of_le_two_pow_twenty 1 y hy
   unfold InfiniteDepthScaling.liftedConstraintThreshold
-  exact (((n 100).mul (hm.pow 3)).compare_rescaled_matrices (scaled_parameter_square_below hy ha)).mono (c' := 8) (by decide)
+  exact (((n 100).mul (hm.pow 3)).pow_of_lower_tower_bound (scaled_parameter_square_below hy ha)).mono (c' := 8) (by decide)
 
 theorem rule_system_threshold_below {a k : ℕ} (ha : a ≤ 2 ^ y) (hk : ImportedBelow 1 y 0 k) : ImportedBelow 1 y 96 (InfiniteDepthScaling.ruleSystemThreshold a k) := by
   have n := @tower_bound_of_le_two_pow_twenty 1 y hy

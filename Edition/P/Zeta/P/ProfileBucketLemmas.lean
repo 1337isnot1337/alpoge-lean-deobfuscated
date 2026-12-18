@@ -132,7 +132,7 @@ theorem firstVariableCoeff_reverse_props {depth2 m : ℕ} {η β₀ : ℝ} (hη 
 theorem shifted_gridWeight_eq_integral {x η : ℝ} (hx : 0 < x) (hη : 0 < η) {K s depth2 m : ℕ}
     (hK : (K : ℝ) * η = Real.log x) (hs : s + depth2 ≤ K) (d : ℤ → ℕ)
     (hd : ∀ i, d i ≠ 0 → 0 ≤ i ∧ i < depth2) (hdm : ∀ i, d i ≤ m) :
-    Real.exp ((((K : ℤ) - s - depth2 : ℤ) : ℝ) * η) * WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate d) η m 0 depth2 =
+    Real.exp ((((K : ℤ) - s - depth2 : ℤ) : ℝ) * η) * WeightSystem.wt (WeightSystem.indicatorBelow d) η m 0 depth2 =
       x * ∫ u in (0 : ℝ)..Real.log x, shiftedStepFunction η (fun j => (reverseShift depth2 d j : ℝ)) s u * Real.exp (-u) := by
   have h1 := gridWeight_profile_eq_integral hx hη hK (s := s) (m := m) (ψ := reverseShift depth2 d) (fun j => hdm _)
     (fun j hj => by
@@ -143,14 +143,14 @@ theorem shifted_gridWeight_eq_integral {x η : ℝ} (hx : 0 < x) (hη : 0 < η) 
   have h2 : reversedProfile K s (reverseShift depth2 d) = fun i => d (i - ((K : ℤ) - s - depth2)) :=
     reversedProfile_reverse_eq_shift K s depth2 d hd hs
   rw [h2]
-  show _ = WeightSystem.wt (fun j k => WeightSystem.exists_weights_halve_of_truncate d j (k - ((K : ℤ) - s - depth2))) η m 0 K
-  rw [gridWeight_eq_of_support (fun j k => WeightSystem.exists_weights_halve_of_truncate d j (k - ((K : ℤ) - s - depth2))) η m
+  show _ = WeightSystem.wt (fun j k => WeightSystem.indicatorBelow d j (k - ((K : ℤ) - s - depth2))) η m 0 K
+  rw [gridWeight_eq_of_support (fun j k => WeightSystem.indicatorBelow d j (k - ((K : ℤ) - s - depth2))) η m
     (k₀' := 0 + ((K : ℤ) - s - depth2)) (k₁' := (depth2 : ℤ) + ((K : ℤ) - s - depth2)) (fun j k hjk => ?_),
     wt_shift]
   have hdNe : d (k - ((K : ℤ) - s - depth2)) ≠ 0 := by
     intro h0
     apply hjk
-    simp [WeightSystem.exists_weights_halve_of_truncate, h0]
+    simp [WeightSystem.indicatorBelow, h0]
   obtain ⟨h3, h4⟩ := hd _ hdNe
   constructor <;> constructor <;> omega
 

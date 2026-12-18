@@ -12,7 +12,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hPowDiv2
+namespace PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts
 open Matrix LatticeModel LatticeModel.TriBits
 open PureShimura2.IsPrimrecBoundedIndex (FlatConnectionData withinBounds_zero transport_map connection_trans frobenius_congr_mod_p span_le_comap isChartPlace_span_p flat_connection_self EtaleIdentityChart eq_zero_of_mem_all_pow)
 open Transfer4 (WeightedLieData)
@@ -36,11 +36,11 @@ theorem chart_lift_rigidity : PowerSeriesDeformationUnique := PureShimura2.Latti
       have hDerivConst : ∀ c, d (C c) = 0 := fun c => MvPowerSeries.ext fun t => by
         classical
         rw [hd, coeff_C]; split_ifs with q <;> simp [q]
-      exact exists_power_series_correction (K.hRelation3 P) ok P constantCoeff (orderIdeal3 s) (coeff s).toAddMonoidHom coeff_mul_of_mem_orderIdeal d (hw ▸ (P.1.pow _).mul w.isRegular)
+      exact map_sub_eq_zero_of_isGaugeCompatible (K.hRelation3 P) ok P constantCoeff (orderIdeal3 s) (coeff s).toAddMonoidHom coeff_mul_of_mem_orderIdeal d (hw ▸ (P.1.pow _).mul w.isRegular)
         (fun u => (hd u 0).trans (by simp)) (hd · s) (fun u q t l => by rw [hd, q t l, mul_zero]) (f _).1 (f _).1 ((f _).2 d hDerivConst)
         ((f _).2 d hDerivConst) (det_isRegular_of_mul_eq_smul (g' := Γ'.map constantCoeff) (P.1.pow N) (by
           rw [← Matrix.map_mul, e]; ext i j; simp [one_apply, apply_ite constantCoeff])) e1 (fun r t l => (ih t l).1 r)
         fun i j t l => (ih t l).2 i j
   exact ⟨RingHom.ext fun r => sub_eq_zero.1 (MvPowerSeries.ext fun s => (this s).1 r),
     sub_eq_zero.1 (Matrix.ext fun i j => MvPowerSeries.ext fun s => (this s).2 i j)⟩)
-end PureShimura2.hCoordBounds.hPowDiv2
+end PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts

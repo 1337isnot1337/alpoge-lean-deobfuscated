@@ -35,7 +35,7 @@ def IsLocalSection (U : Set (ComplexVec n)) (t : ComplexVec n → ℂ) : Prop :=
 
 def isHolomorphicOnBranches (h : ComplexVec n × ℂ → ℂ) : Prop := ∀ U t, Z.IsLocalSection U t → DifferentiableOn ℂ (fun ξ => h (ξ, t ξ)) U
 
-def importedHeightGapProof (a : ℕ) (ξ : ComplexVec n) : ℝ := (‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖ / (2 + normSq2 ξ) ^ a) ^ a
+def scaledEvalPower (a : ℕ) (ξ : ComplexVec n) : ℝ := (‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖ / (2 + normSq2 ξ) ^ a) ^ a
 
 def isViscosityPshOnBranches (w : ComplexVec n × ℂ → ℝ) : Prop :=
   ∀ U t, Z.IsLocalSection U t → IsExpBounded2 U (fun ξ => w (ξ, t ξ)) ∧ isViscosityPsh U fun ξ => w (ξ, t ξ)
@@ -44,22 +44,22 @@ def hasLocalMongeAmpereBound (w : ComplexVec n × ℂ → ℝ) : Prop := ∀ U t
   ∀ y ∈ U, ∃ r > 0, ∃ c > 0, isViscosityMongeAmpereBound (ball y r) c fun ξ => w (ξ, t ξ)
 
 def hasUniformWeightedMassBound (a : ℕ) (w : ComplexVec n × ℂ → ℝ) (h : ComplexVec n × ℂ → ℂ) : Prop := ∃ B : NNReal, ∀ U t, Z.IsLocalSection U t →
-  mass2 U (fun ξ => Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2) (fun ξ => w (ξ, t ξ)) ≤ B
+  mass2 U (fun ξ => Z.scaledEvalPower a ξ * ‖h (ξ, t ξ)‖ ^ 2) (fun ξ => w (ξ, t ξ)) ≤ B
 
-def ratio_const_of_sq_eq {ι : Type} (S : ι → Polynomial (MvPolynomial (Fin n) ℂ)) (e : ℕ) (p : ComplexVec n × ℂ) : ι → ℂ :=
+def normalizedPolynomialEval {ι : Type} (S : ι → Polynomial (MvPolynomial (Fin n) ℂ)) (e : ℕ) (p : ComplexVec n × ℂ) : ι → ℂ :=
   fun i => evalAt4 (S i) p / MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ e
 
 end PeriodRepresentation
 
 def RootMonodromy : Prop := ∀ (n N e : ℕ) (Z : PeriodRepresentation n) (S : Fin N → Polynomial (MvPolynomial (Fin n) ℂ)),
   Z.periodPoints2.Nonempty ∧ (∀ p ∈ Z.periodPoints2, ∀ U t, Z.IsLocalSection U t → p.1 ∈ U → t p.1 = p.2 → ∀ᶠ q in 𝓝[Z.periodPoints2] p, t q.1 = q.2) ∧
-  ∀ᶠ a : ℕ in atTop, ∀ p ∈ Z.periodPoints2, Z.importedHeightGapProof a p.1 ≤ 1 ∧ ‖p.2‖ ≤ (2 + normSq2 p.1) ^ a ∧ ∃ t, Z.IsLocalSection (ball p.1 (Z.importedHeightGapProof a p.1)) t ∧
-    t p.1 = p.2 ∧ ∀ ξ ∈ ball p.1 (Z.importedHeightGapProof a p.1), ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ ≤ 2 * ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖ ∧
-      ‖Z.ratio_const_of_sq_eq S e (ξ, t ξ) - Z.ratio_const_of_sq_eq S e p‖ ≤ 1 / 2
+  ∀ᶠ a : ℕ in atTop, ∀ p ∈ Z.periodPoints2, Z.scaledEvalPower a p.1 ≤ 1 ∧ ‖p.2‖ ≤ (2 + normSq2 p.1) ^ a ∧ ∃ t, Z.IsLocalSection (ball p.1 (Z.scaledEvalPower a p.1)) t ∧
+    t p.1 = p.2 ∧ ∀ ξ ∈ ball p.1 (Z.scaledEvalPower a p.1), ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ ≤ 2 * ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖ ∧
+      ‖Z.normalizedPolynomialEval S e (ξ, t ξ) - Z.normalizedPolynomialEval S e p‖ ≤ 1 / 2
 
 def HolomorphicRootNeighborhood : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation n), ∃ (Ω : Set (ComplexVec (n + 1))) (root : ComplexVec (n + 1) → ℂ) (a : ℕ),
   isPseudoconvexDomain Ω ∧ DifferentiableOn ℂ root Ω ∧ (∀ q ∈ Ω, (Fin.tail q, root q) ∈ Z.periodPoints2 ∧ ‖q 0 - root q‖ ≤ 1) ∧
-    ∀ p ∈ Z.periodPoints2, ∀ s : ℂ, ‖s - p.2‖ ^ 2 < Z.importedHeightGapProof a p.1 → Fin.cons s p.1 ∈ Ω ∧ root (Fin.cons s p.1) = p.2
+    ∀ p ∈ Z.periodPoints2, ∀ s : ℂ, ‖s - p.2‖ ^ 2 < Z.scaledEvalPower a p.1 → Fin.cons s p.1 ∈ Ω ∧ root (Fin.cons s p.1) = p.2
 
 def weightedHolomorphicApproximation : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation n), ∃ a : ℕ, ∀ (U : Set (ComplexVec n)) (t : ComplexVec n → ℂ) (y₀ : ComplexVec n)
   (r : ℝ), Z.IsLocalSection U t → closedBall y₀ r ⊆ U → ∃ C : NNReal, ∀ (w : ComplexVec n × ℂ → ℝ) (l : ℝ) (g : ComplexVec n → ℂ),
@@ -82,15 +82,15 @@ def independentHolomorphicFamily : Prop := ∀ (n : ℕ) (Z : PeriodRepresentati
 def LowerDegreeGradientBound : Prop := ∀ (n N e a : ℕ) (Z : PeriodRepresentation n) (X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ)),
   X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e) → ∃ E E' : ℕ, ∀ (h : ComplexVec n × ℂ → ℂ) (w : ComplexVec n × ℂ → ℝ) (i j : ℕ) (A : ℝ),
     Z.isHolomorphicOnBranches h → Z.hasUniformWeightedMassBound a w h →
-    (∀ p ∈ Z.periodPoints2, w p ≤ A + j * Real.log (1 + normSq2 p.1) - i * Real.log (normSq2 (Z.ratio_const_of_sq_eq X e p))) → ∃ B : ℝ, ∀ p ∈ Z.periodPoints2,
-      ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ E * h p‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq X e p) ^ i ≤ B * (1 + normSq2 p.1) ^ (j + E')
+    (∀ p ∈ Z.periodPoints2, w p ≤ A + j * Real.log (1 + normSq2 p.1) - i * Real.log (normSq2 (Z.normalizedPolynomialEval X e p))) → ∃ B : ℝ, ∀ p ∈ Z.periodPoints2,
+      ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof ^ E * h p‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval X e p) ^ i ≤ B * (1 + normSq2 p.1) ^ (j + E')
 
 def independentPolynomialFamily : Prop := ∀ (n N e b : ℕ) (Z : PeriodRepresentation n) (X : Fin (N + 1) → Polynomial (MvPolynomial (Fin n) ℂ))
   (w : ComplexVec n × ℂ → ℝ) (a A : ℝ), 0 < n → 0 ≤ a → X 0 = Polynomial.C (Z.additional_joint_input_proof ^ e) → Z.hasLocalMongeAmpereBound w →
-  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.ratio_const_of_sq_eq X e p))) →
+  (∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) - b * Real.log (normSq2 (Z.normalizedPolynomialEval X e p))) →
   ∀ C : NNReal, ∃ τ ∈ Ioc (0 : ℝ) 1, ∃ E : ℕ, ∀ᶠ m : ℕ in atTop,
     ∃ (k : ℕ) (S : Fin k → Polynomial (MvPolynomial (Fin n) ℂ)), C * τ * m ^ n ≤ k ∧ LinearIndependent ℂ S ∧
       ∀ i, (S i).natDegree < Z.eqn.natDegree ∧ ∃ B : ℝ, ∀ p ∈ Z.periodPoints2,
-        ‖evalAt4 (S i) p‖ ^ 2 * normSq2 (Z.ratio_const_of_sq_eq X e p) ^ (b * m) ≤ B * (1 + normSq2 p.1) ^ (⌈m * (a + τ)⌉₊ + E)
+        ‖evalAt4 (S i) p‖ ^ 2 * normSq2 (Z.normalizedPolynomialEval X e p) ^ (b * m) ≤ B * (1 + normSq2 p.1) ^ (⌈m * (a + τ)⌉₊ + E)
 
 end ArithmeticCore.Hyperbolic2

@@ -7,7 +7,7 @@ evaluations by normalized linearly independent coordinate families.
 import Mathlib
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
 open Matrix MvPolynomial
 variable {κ σ ι Y : Type} {n : ℕ}
 theorem exists_det_ne_zero_of_trivial_kernel (ρ : κ → Fin n → ℂ) (h : ∀ ξ, (∀ i, ρ i ⬝ᵥ ξ = 0) → ξ = 0) : ∃ I : Fin n → κ, (of fun j => ρ (I j)).det ≠ 0 := by
@@ -129,4 +129,4 @@ theorem rankStructure [Fintype ι] (j : ℕ) (u : Y → Fin n → ℂ) (Q : ι �
   refine ⟨(linear_independent_and_span_le_smul t0).1 e1, t1, fun y => (nz y).imp fun i v => ⟨v.1, mul_ne_zero t0 v.2⟩, fun i P p => exists_homogeneous_eval_of_products_in_span u _ (fun I => ?_) p⟩
   rw [show (fun y => ∏ l, u y (I l)) = g (.inr I) from funext fun y => by rw [← hg, Sum.elim_inr, map_prod]; simp only [eval_X]]
   exact (linear_independent_and_span_le_smul t0).2 (e2 (.inr I))
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

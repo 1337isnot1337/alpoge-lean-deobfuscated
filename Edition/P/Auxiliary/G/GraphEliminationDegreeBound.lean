@@ -28,12 +28,12 @@ omit [Fintype ι] [Fintype κ] [DecidableEq κ] in
 theorem cast_fromCols_one_zero : intMatrixCast ℚ (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)) = fromCols 1 0 := by
   ext i (j | j) <;> simp [Matrix.one_apply]
 theorem evalGraphClosure (Γ : A.M.Sub ι) (S : A.M.Sub κ) :
-    commutant_bound_of_pow_sub (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ))
-          (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) =
+    mapIntMatrix (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ))
+          (infKer (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) =
             Γ ⊓ S.comap2 (intMatrixCast ℚ r) ∧
-      nsmul_eq_zero_of_mem_kernel (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ))
-        (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) = ⊥ := by
-  simp only [commutant_bound_of_pow_sub, nsmul_eq_zero_of_mem_kernel, blockSum2, cast_fromCols_one_zero, cast_fromCols_right_one]
+      infKer (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ))
+        (infKer (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) = ⊥ := by
+  simp only [mapIntMatrix, infKer, blockSum2, cast_fromCols_one_zero, cast_fromCols_right_one]
   refine ⟨SubmoduleModel.Sub.ext fun y => ?_, bot_unique fun x hx => ?_⟩
   · simp only [SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.val_inf, Submodule.mem_inf, SubmoduleModel.Sub.mem_comap2,
       SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.val_bot2, Submodule.mem_bot, arithmeticAction_fromCols, arithmeticAction_one_apply, arithmeticAction_zero_apply,
@@ -51,18 +51,18 @@ theorem evalGraphClosure (Γ : A.M.Sub ι) (S : A.M.Sub κ) :
     exacts [congrFun h₂ i, congrFun h₁ k]
 theorem map_fromCols_eq_top_of_dim
     (h : FiniteRankModel.size2 Γ + FiniteRankModel.size2 S = FiniteRankModel.size2 (Γ ⊓ S.comap2 (intMatrixCast ℚ r)) + Fintype.card κ) :
-    commutant_bound_of_pow_sub (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S) = ⊤ := by
+    mapIntMatrix (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S) = ⊤ := by
   obtain ⟨h₁, h₂⟩ := evalGraphClosure r Γ S
-  have e₁ : FiniteRankModel.size2 (blockSum2 Γ S) = FiniteRankModel.size2 (commutant_bound_of_pow_sub (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) +
-      FiniteRankModel.size2 (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) := FiniteRankModel.dim_eq_map_add_ker _ _
+  have e₁ : FiniteRankModel.size2 (blockSum2 Γ S) = FiniteRankModel.size2 (mapIntMatrix (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) +
+      FiniteRankModel.size2 (infKer (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) := FiniteRankModel.dim_eq_map_add_ker _ _
   have e₂ := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)))
-    (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S))
+    (infKer (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S))
   rw [show SubmoduleModel.Sub.map _ _ = _ from h₁, show _ ⊓ _ = _ from h₂, FiniteRankModel.dim_bot, add_zero] at e₂
   refine FiniteRankModel.eq_of_le_of_dim_le le_top ?_
   rw [FiniteRankModel.dim_top, A.mass, mul_one]
   linarith [FiniteRankModel.dim_sum Γ S]
 theorem adjustedDegree_inf_comap_ge (ν : LocalPointData A) (hΓ : A.Generated Γ) (hS : A.Generated S)
-    (top : commutant_bound_of_pow_sub (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S) = ⊤) (s : Finset Nat.Primes)
+    (top : mapIntMatrix (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S) = ⊤) (s : Finset Nat.Primes)
     (hs : Disjoint s ν.supp)
     {q : ℚ} (hq : 0 < q) :
     d.adjustedDegree2 ν Γ + d.adjustedDegree2 ν S + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (fromCols r (1 : Matrix κ κ ℤ))
@@ -80,7 +80,7 @@ theorem adjustedDegree_inf_comap_ge (ν : LocalPointData A) (hΓ : A.Generated �
   have c := d.degree_scaleCols_add_eq hΓ hS (intMatrixCast ℚ r) 1 hq.ne'
   have e := d.height_fst_le (generated_inf hX (generated_comap (fromCols (intMatrixCast ℚ r) (q • 1)) generated_bot))
   rw [SubmoduleModel.Sub.map_one2, abs_of_pos (Rat.cast_pos.2 hq)] at c
-  simp only [nsmul_eq_zero_of_mem_kernel, cast_fromCols_right_one] at a b
+  simp only [infKer, cast_fromCols_right_one] at a b
   linarith
 end FourPointHeights
 end AuxiliaryTheory

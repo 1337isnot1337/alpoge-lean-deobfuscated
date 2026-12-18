@@ -68,11 +68,11 @@ theorem pairing_ge_scaled_component (hH : Quantitative2.BandApproximantExists L)
     hGramAux.trans (inv_anti₀ (pow_pos hZPos _) (pow_le_pow_right₀ hOneLeZ (by omega)))
   have hReductionEstimate := hr E (hE.mono (by omega)) _ _ _ hy0 hu0 hw0 hYAux hUAux hwn hGramEq8
   have hlip := E.S.stageFactor.abs_pairing_sub_le_norm (E.ℛ.evalOrZero a q (X k₁))
-    (ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor (E.pairedProfileSum matrixBlock Θ s X blockPoints))
-    (ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor (E.A • (E.ℛ.evalOrZero (Θ (matrixBlock k₁)) q (X k₁) ⊞₂
+    (ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor (E.pairedProfileSum matrixBlock Θ s X blockPoints))
+    (ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor (E.A • (E.ℛ.evalOrZero (Θ (matrixBlock k₁)) q (X k₁) ⊞₂
           (coneSum (Finset.univ.filter fun b => b ≠ matrixBlock k₁) (fun b => E.ℛ.evalOrZero (Θ b) q' (blockPoints b)) ⊞₂
             (s / E.A).toNNReal • E.shiftedPartition2 matrixBlock X blockPoints))))
-  have hdist := (ZeroEstimates.Field.Quantitative2.hEmbed10.center_dist_le E.S.stageFactor _ _).trans hMatrixEstimate
+  have hdist := (ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.center_dist_le E.S.stageFactor _ _).trans hMatrixEstimate
   have hL := mul_le_mul (mul_le_mul_of_nonneg_left hYAux (by norm_num : (0 : ℝ) ≤ 2)) hdist dist_nonneg
     (by positivity)
   have hAMulGramBound := mul_le_mul_of_nonneg_left hGramZero E.A.coe_nonneg

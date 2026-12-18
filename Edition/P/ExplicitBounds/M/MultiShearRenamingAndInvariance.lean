@@ -2,17 +2,19 @@
 Decomposes disjoint multi-shears into elementary row updates to construct approximating
 finite renaming actions and proves invariance of filtration approximations under dominated
 multi-shears and frame shifts.
+Warning: `hTowerUpdateIff` carries two meanings, a row update approximation bound and a
+filtration invariance step. Neither is a step bound alone.
 -/
 
 import P.ExplicitBounds.W.WeightedRepresentationEstimates
 
 open scoped NNReal
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
-open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore
+open ArithmeticCore.G (WittCoordinateIndex PairedCoordinateIndex)
 
-section FiniteIndices2
+section FiniteIndices
 variable {B σ : Type} [Fintype B] [DecidableEq σ]
 
 private theorem multiShear_of_eq_zero (top bot : B → σ) {c : B → ℤ}
@@ -45,19 +47,19 @@ private theorem multiShear_insert_eq_rowComb [DecidableEq B] {top bot : B → σ
     · simp [hβ, show β ≠ b by rintro rfl; exact hα hβ.symm]
     · simp [hβ]
 
-end FiniteIndices2
+end FiniteIndices
 
 namespace ScaleParameters
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n}
 
-theorem NumericalBounds3.exists_renaming_approx_multiShear (h : K.NumericalBounds3) {σ : Type} [Fintype σ] [DecidableEq σ]
+theorem ScaleInequalities.exists_renaming_approx_multiShear (h : K.ScaleInequalities) {σ : Type} [Fintype σ] [DecidableEq σ]
     {B : Type} [Fintype B] {top bot : B → σ} (c : B → ℤ) {Z : σ → IntRandomVariable} {z : σ → ℝ}
     (hs : separatedShearIndices top bot) (hB : Fintype.card B ≤ K.Q) (hDataZ : ApproxProductUniform Z z 0)
     (hc : ∀ β, |(c β : ℝ)| * Real.exp (z (bot β) + K.scaleSq) ≤ Real.exp (z (top β))) :
     ∃ g : finiteRenamingGroup, FamilyDisagreementBound (renameFamily g Z) (transformFrame (coordinateShear top bot c) Z) (K.π / 4) := by
   classical
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -,
-    -, -, -, -, -, -, -, -, -, -, -, -, -, -, hStepBound10, hExistsApprox⟩ := coupling_laws_hold
+    -, -, -, -, -, -, -, -, -, -, -, -, -, -, hRowShearBound, hExistsApprox⟩ := coupling_laws_hold
   set ε := 2 * Real.exp (-K.scaleSq)
   have hε : ∀ β, 2 * |(c β : ℝ)| * Real.exp (z (bot β) - z (top β)) ≤ ε := fun β => by
     rw [show z (bot β) - z (top β) = z (bot β) + K.scaleSq + (-K.scaleSq - z (top β)) by ring,
@@ -75,7 +77,7 @@ theorem NumericalBounds3.exists_renaming_approx_multiShear (h : K.NumericalBound
     | empty => simpa [multiShear_of_eq_zero] using hDataZ
     | insert b s hb ih =>
       rw [multiShear_insert_eq_rowComb hs c Z hb, Finset.card_insert_of_notMem hb]
-      have h := hStepBound10 _ z _ ih (top b) (bot b) (hs.2 b b) (c b)
+      have h := hRowShearBound _ z _ ih (top b) (bot b) (hs.2 b b) (c b)
       exact ⟨h.1, h.2.trans (by push_cast; linarith [hε b])⟩
   obtain ⟨g, hg⟩ := hExistsApprox Z _ z 0 _ hDataZ (by simpa using key Finset.univ)
   refine ⟨g, hg.trans ?_⟩
@@ -89,10 +91,10 @@ theorem approxFiltration_multiShear_iff {σ : Type} [Fintype σ] [DecidableEq σ
     [Fintype B] {top bot : B → σ} (c : B → ℤ) (Z : σ → IntRandomVariable) (a : σ × Fin n → ℝ≥0)
     (y : A.M.F) (e : ℝ) (i m : ℕ) (hs : separatedShearIndices top bot)
     (hc : ∀ β, c β = 0 ∨
-      ∀ l, level2 (fun j => a (top β, j)) l ≤ level2 (fun j => a (bot β, j)) l) :
+      ∀ l, tailWeight (fun j => a (top β, j)) l ≤ tailWeight (fun j => a (bot β, j)) l) :
     K.representsWeights (transformFrame (coordinateShear top bot c) Z) a y e i m ↔ K.representsWeights Z a y e i m := by
   classical
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hStepBound10, -⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hTowerUpdateIff, -⟩ :=
     TowerApproximation2.general_approximation_statements
   refine and_congr_right' ?_
   have key : ∀ s : Finset B, TowerApproximation2.towerApproximation K.level
@@ -105,24 +107,24 @@ theorem approxFiltration_multiShear_iff {σ : Type} [Fintype σ] [DecidableEq σ
       rw [multiShear_insert_eq_rowComb hs c Z hb, ← ih]
       rcases hc b with h0 | hl
       · simp [h0, updateLinearCombination]
-      · have h := hStepBound10 K.level
+      · have h := hTowerUpdateIff K.level
           (transformFrame (coordinateShear top bot fun β => if β ∈ s then c β else 0) Z) a y e (i * K.π)
           (m * K.μ) (top b) (bot b) 1 (c b) 0 (hs.2 b b) one_ne_zero (by simp) hl
         simp only [mul_zero, add_zero] at h
         exact ⟨h.2, h.1⟩
   simpa using key Finset.univ
 
-theorem approxFiltration_survives_iff {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
-    (F : IsPlaneNorm dep → IntRandomVariable) (z : ι → ℤ) (s t : SignedDigitExpansion dep → ℝ≥0) (ξ : ℝ≥0) (y : A.M.F)
+theorem representsWeights_shearCoordinates_iff {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
+    (F : PairedCoordinateIndex dep → IntRandomVariable) (z : ι → ℤ) (s t : WittCoordinateIndex dep → ℝ≥0) (ξ : ℝ≥0) (y : A.M.F)
     (e : ℝ)
-    (i m : ℕ) (hst : ∀ β, s β ≤ t β ∨ z (G.SignedDigitExpansion.slot β) = 0) :
-    K.representsWeights (G.survives dep z F) (ξ • G.wt dep s t) y e i m ↔
+    (i m : ℕ) (hst : ∀ β, s β ≤ t β ∨ z (G.WittCoordinateIndex.slot β) = 0) :
+    K.representsWeights (G.shearCoordinates dep z F) (ξ • G.wt dep s t) y e i m ↔
       K.representsWeights F (ξ • G.wt dep s t) y e i m := by
-  have hfr : G.survives dep z F =
-      transformFrame (coordinateShear (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep)) (fun β => (β, true))
-        fun β => z (G.SignedDigitExpansion.slot β)) F := by
+  have hfr : G.shearCoordinates dep z F =
+      transformFrame (coordinateShear (fun β : WittCoordinateIndex dep => ((β, false) : PairedCoordinateIndex dep)) (fun β => (β, true))
+        fun β => z (G.WittCoordinateIndex.slot β)) F := by
     funext x ω
-    rcases x with ⟨β, _ | _⟩ <;> simp [G.survives, transformFrame, coordinateShear]
+    rcases x with ⟨β, _ | _⟩ <;> simp [G.shearCoordinates, transformFrame, coordinateShear]
   rw [hfr]
   refine approxFiltration_multiShear_iff _ F _ y e i m
     ⟨fun β β' h => by simpa using h, fun β β' h => by simp at h⟩ fun β => ?_
@@ -132,4 +134,4 @@ theorem approxFiltration_survives_iff {ι : Type} [Fintype ι] [DecidableEq ι] 
 
 end ScaleParameters
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

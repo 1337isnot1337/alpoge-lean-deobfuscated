@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the linear map evaluating a finitely supported family of vectors indexed by
-monomials at a Witt-type point, proves its algebraic rules, and shows such families are
-determined by all their evaluations.
+Defines evalCoeffs on WittMultiIndex vector families, plus scaleChain and shift for
+Witt Taylor translation preserving slotDegree. Over an infinite field K, proves all
+evaluations determine coefficient vanishing, submodule membership, and equality.
 -/
 
 module
@@ -64,7 +64,7 @@ theorem eval_coeffs_zero (x : WittPolynomials.WittMultiIndex dep →₀ V) : eva
 def scaleChain (Q : WittPolynomials.CoordPolynomial K dep) (v : V) : WittPolynomials.WittMultiIndex dep →₀ V :=
   Finsupp.onFinset Q.support (fun I => Q.coeff I • v) fun _ h => mem_support_iff.2 (left_ne_zero_of_smul h)
 
-theorem coeff_eq_coeff_smul (Q : WittPolynomials.CoordPolynomial K dep) (v : V) (I : WittPolynomials.WittMultiIndex dep) :
+theorem scaleChain_apply (Q : WittPolynomials.CoordPolynomial K dep) (v : V) (I : WittPolynomials.WittMultiIndex dep) :
     scaleChain Q v I = Q.coeff I • v := rfl
 
 omit [Fact p.Prime] in
@@ -79,7 +79,7 @@ def shift (p : ℕ) [Fact p.Prime] (a : WittPolynomials.WittMultiIndex dep) (Q :
     (v : V) : WittPolynomials.WittMultiIndex dep →₀ WittPolynomials.WittMultiIndex dep →₀ V :=
   Finsupp.onFinset (WittPolynomials.wittAdditionPullback p dep K Q).support (fun J =>
       scaleChain (monomial a 1 * WittPolynomials.D p K J Q) v) fun J h =>
-    mem_support_iff.2 fun h0 => h (by ext I; simp [coeff_eq_coeff_smul, WittPolynomials.diff_eq_coeff_addition_pullback, h0])
+    mem_support_iff.2 fun h0 => h (by ext I; simp [scaleChain_apply, WittPolynomials.diff_eq_coeff_addition_pullback, h0])
 
 theorem shift_apply (a J I : WittPolynomials.WittMultiIndex dep) (Q : WittPolynomials.CoordPolynomial K dep) (v : V) :
     shift p a Q v J I = (monomial a 1 * WittPolynomials.D p K J Q).coeff I • v := rfl

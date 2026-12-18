@@ -10,13 +10,13 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 
 open MixedShimura2 Siegel2 Complex in
 theorem sup_admissible_decomposition (a : OptimalSubvarietyInputs) (hu : Special2.depth4 𝔲) {𝔥 : Siegel2.Lie (g + r)} {T₀ : CoordinateFamily (g + r)} (h : MixedShimura2.TorsionMatrixCompatibility 𝔥 T₀) : MixedShimura2.TorsionMatrixCompatibility (modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T₀ ∧
-    ∀ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T₀, ∃ T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T₀, T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T' := by
+    ∀ T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲 ⊔ 𝔥) T₀, ∃ T' ∈ MixedShimura2.lieLocus 𝔥 T₀, T ∈ MixedShimura2.lieLocus (modular_uniform_below_budget g 𝔲) T' := by
   have l := a.l
   obtain ⟨a1, -, a3, -⟩ := l.hML2 g r
   have nm := le_normalizer_of_block_condition l 𝔲 h.2.1
@@ -63,7 +63,7 @@ theorem sup_admissible_decomposition (a : OptimalSubvarietyInputs) (hu : Special
 
 theorem flipFirstBlock_inr (x : B.P r) : B.flipFirstBlock x ∘ (B.e ∘ .inr) = x.2 := funext fun i => paired_vector_apply_right i
 theorem mem_product_slice_iff {𝔩 : Siegel2.Lie (g + r)} {x z : B.P r} (h : x ∈ B.X r) :
-    z ∈ scheme_bound_of_auxiliary_inputs (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) x ↔ z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
+    z ∈ pairedLocus (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) x ↔ z.1 ∈ MixedShimura2.lieLocus 𝔩 x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
   have e : (B.flipFirstBlock z - B.flipFirstBlock x) ∘ (B.e ∘ .inr) = z.2 - x.2 := by rw [← flipFirstBlock_inr z, ← flipFirstBlock_inr x]; rfl
   refine ⟨fun u => ?_, fun u => ⟨paired_point_mem_domain ⟨w.1, u ▸ h.2⟩, mem_real_coordinate_comap_iff.2 (by rw [e, u, sub_self]; exact zero_mem _)⟩⟩
   have := mem_real_coordinate_comap_iff.1 u.2
@@ -72,8 +72,8 @@ theorem mem_product_slice_iff {𝔩 : Siegel2.Lie (g + r)} {x z : B.P r} (h : x 
 
 theorem fiber_condition_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (locUnif : ProjectionDimensionBound) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (normExponent : ProductModelAndOrbitCriterion) (al : SliceSubvarietyAndDimension) : FiberConditionOfNoLift := by
   intro g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (FrobeniusData.conj2 (normExponent g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g)))
-    (FrobeniusData.conj2 (a.b.frobBase g) (a.a.hPowResult g))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (EventuallyOnPositiveMultiples.conj2 (normExponent g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g)))
+    (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (a.a.hPowResult g))) ?_
   rintro M M0 ⟨⟨⟨quadratic_limit_of_bounded_defect, al⟩, normExponent, a0⟩, ⟨c, hCSpec, hg⟩, as⟩ r 𝔲 𝒟 h3 B κ _ θ 𝒯 b V hV ⟨_, y⟩ hPointInput hPointAux T₁ hT₁ rfl h1 h2 t₀ t1
   obtain ⟨⟨model2, m₀⟩, quadratic_limit_of_bounded_defect, -⟩ := quadratic_limit_of_bounded_defect r 𝔲 𝒟 h3 B κ θ 𝒯 b
   have sep := (normExponent r 𝔲 𝒟 h3 B κ θ 𝒯 b).2
@@ -96,10 +96,10 @@ theorem fiber_condition_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAn
   rw [← e0] at a1 a2 hCurveBound
   have hBasePointProp : B.E.TorsionMatrixCompatibility (scaledBoxBudget (B.e ∘ .inr) ⊥) (B.flipFirstBlock (T₁ 0, y)) := (right_projection_preserves_bracket B.levelPowerOperator_prod).left_combined_of_linear_input (paired_point_mem_domain hp) (by rw [flipFirstBlock_inr]; exact bot_compatible hp.2)
   have n : TorsionMatrixCompatibility (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y) := ⟨a1, hBasePointProp⟩
-  have hBotCase := (locUnif g r B _ _ ⊥ n fun v => Iff.of_eq (congrArg (· ∈ (⊥ : ShiftedBaseIndex B.D.n)) (funext fun i => (paired_vector_apply_right i).symm))).2
+  have hBotCase := (locUnif g r B _ _ ⊥ n fun v => Iff.of_eq (congrArg (· ∈ (⊥ : RationalSubspace B.D.n)) (funext fun i => (paired_vector_apply_right i).symm))).2
   rw [locus_dim_bot] at hBotCase
   obtain ⟨hBaseLeft, hBaseRight⟩ := a0 _ _ n
-  have hWEq : W = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y)) := by_contra fun ne => by
+  have hWEq : W = levelOrbit M (pairedLocus (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y)) := by_contra fun ne => by
     have := ((a.G.f.hNSucc _ _ _ (a.G.f.hFieldInput _ _ _ _ _ m₀).1).2.2.2.2 W hWSpec).2 _ hBaseLeft
       ((hWMinimal _ hBaseLeft.1 fun t h => mem_orbit_hull ((mem_product_slice_iff hp).2 ⟨a2 t h, rfl⟩)).ssubset_of_ne ne)
     dsimp only at hBotCase

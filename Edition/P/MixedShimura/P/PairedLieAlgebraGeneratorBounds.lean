@@ -17,7 +17,7 @@ variable {G g r : ℕ}
 theorem exists_paired_lie_with_membership (h4 : ComplexStructureEquivariance) (𝔮 𝔟 ambientLie : Lie (g + r)) (hP : ∀ A ∈ 𝔮, IsParabolicInfinitesimal A) (hn : 𝔮 ≤ 𝔟.normalizer) (hq : ambientLie ≤ 𝔮) :
     ∃ 𝔥 : Lie ((g + g) + (r + r)),
       (∀ X, X ∈ 𝔥 ↔ ∃ A ∈ 𝔮, ∃ A' ∈ ambientLie, A' - A ∈ 𝔟 ∧ (∀ j, A' *ᵥ low ℚ g j = A *ᵥ low ℚ g j) ∧ X = left_auxiliary_condition_proof A A') ∧
-      ∀ X, IsAdmissibleExtension 𝔥 X ↔ ∃ T T', X = reindexedBlockDiagonal T T' ∧ IsAdmissibleExtension 𝔮 T ∧ IsAdmissibleExtension ambientLie T' ∧ T' ∈ scheme_bound_of_auxiliary_inputs 𝔟 T := by
+      ∀ X, IsAdmissibleExtension 𝔥 X ↔ ∃ T T', X = reindexedBlockDiagonal T T' ∧ IsAdmissibleExtension 𝔮 T ∧ IsAdmissibleExtension ambientLie T' ∧ T' ∈ lieLocus 𝔟 T := by
   have z : ∀ A ∈ 𝔮, ∀ B ∈ 𝔮, ∀ j, (A * B - B * A) *ᵥ low ℚ g j = 0 := fun A hA B hB j => by
     obtain ⟨-, c, a⟩ := hP A hA
     obtain ⟨-, d, b⟩ := hP B hB
@@ -174,7 +174,7 @@ end MixedShimura2.BlockLieProducts
 namespace ZilberPink3.S
 open Siegel2 MixedShimura2 Matrix MvPolynomial
 open MixedShimura2.C (projectively_equivalent_symm)
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 
 theorem weightedHomogeneous_rename {σ τ : Type} {w : τ → ℕ} {f : σ → τ} {P : MvPolynomial σ ℤ} {k : ℕ} (h : P.IsWeightedHomogeneous (w ∘ f) k) :
@@ -185,7 +185,7 @@ theorem weightedHomogeneous_rename {σ τ : Type} {w : τ → ℕ} {f : σ → �
 
 theorem paired_lie_bounds_of_inputs (l : auxiliaryForms) (b1 : hBOne) (blockSumEmbedding : isBoundedMeasurable2) (hgZero2 : UniformThetaBoundsAndRelations) (htSpec : BoundedLieOrbitEquations) : BoundedLieCorrespondenceEquations := by
   intro g M lv r R hFiniteType 𝔮 𝔟 ambientLie hAmbientSpec γ a sl ha hγ hs
-  have hR : ContainsSpecialLinear2 R := (lv.large_level.E 95).mono hFiniteType.1
+  have hR : ScaleAtLeast65536 R := (lv.large_level.E 95).mono hFiniteType.1
   have b := blockSumEmbedding g r M _ _ (hgZero2 g M (lv.mono (by norm_num) le_rfl)).good
   have b₂ := blockSumEmbedding (g + g) (r + r) M _ _ (hgZero2 (g + g) M (lv.approximable_level_step_sub_inv.mono (by norm_num) le_rfl)).good
   obtain ⟨a', hw, ha', -⟩ := sl.ex a ha
@@ -195,15 +195,15 @@ theorem paired_lie_bounds_of_inputs (l : auxiliaryForms) (b1 : hBOne) (blockSumE
   obtain ⟨_, c1, s1⟩ := hs 𝔟 (.inr (.inl rfl))
   obtain ⟨_, c2, s2⟩ := hs ambientLie (.inr (.inr rfl))
   have n0 : Le 98 R (R * R) := Le.mul (.pairSub le_rfl) (.pairSub le_rfl)
-  have hDimLe : g + r + (g + r) ≤ E 10 R := GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hR (Le.add (.pairSub hFiniteType.2) (.pairSub hFiniteType.2)))
+  have hDimLe : g + r + (g + r) ≤ E 10 R := GrowthBounds.up (GrowthBounds.le_E_one_of_Le hR (Le.add (.pairSub hFiniteType.2) (.pairSub hFiniteType.2)))
   obtain ⟨μ, hμ, ρ, 𝒢, p1, p2, hGSpec⟩ := htSpec (g + g) M lv.approximable_level_step_sub_inv (r + r) (E 10 R) ⟨GrowthBounds.le_E_of_le 10 hFiniteType.1, by omega⟩ 𝔥 _ a₂
-    (MixedShimura2.BlockLieProducts.paired_lie_size_le l hγ ha.2.1 sl.le.1 sl.le.2.2.1 hHSub (GrowthBounds.le_E 10 R) (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hR (n0.add n0)))
+    (MixedShimura2.BlockLieProducts.paired_lie_size_le l hγ ha.2.1 sl.le.1 sl.le.2.2.1 hHSub (GrowthBounds.le_E 10 R) (GrowthBounds.up (GrowthBounds.le_E_one_of_Le hR (n0.add n0)))
       (MixedShimura2.BlockLieProducts.mem_span_bounded_conjugates c1 s1) (MixedShimura2.BlockLieProducts.mem_span_bounded_conjugates c2 s2))
   clear n0
   rw [GrowthBounds.E_comp] at hμ p1 p2
   have hProdSpec := fun p p' => ((l.orbitEquiv g r g r).1 p p').1.2
   refine ⟨μ, hμ, ρ, rename (Sum.map id fun k => (π₁ k, π₂ k)) '' 𝒢, ?_, p2, fun p hp p' hp' =>
-    Iff.trans (b := reindexedBlockDiagonal p p' ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization (g + g) (r + r) M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (reindexedBlockDiagonal a a'))) ?_ ⟨?_, ?_⟩⟩
+    Iff.trans (b := reindexedBlockDiagonal p p' ∈ orbitSet (degree_closure_realization (g + g) (r + r) M) (MixedShimura2.lieLocus 𝔥 (reindexedBlockDiagonal a a'))) ?_ ⟨?_, ?_⟩⟩
   · rintro _ ⟨F, hF, rfl⟩
     obtain ⟨hBoundedPreds, k, hScalars⟩ := p1 F hF
     refine ⟨fun t x h1 h2 => ?_, k, weightedHomogeneous_rename (by rw [Sum.elim_comp_map]; exact hScalars)⟩

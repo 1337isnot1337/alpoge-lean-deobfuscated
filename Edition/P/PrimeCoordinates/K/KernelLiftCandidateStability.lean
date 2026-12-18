@@ -29,7 +29,7 @@ private def liftCandidate (D : WeightedSupportSystem W) (η l : ℝ) (G : LevelF
   (coneSum t (fun a => point2 G (a ≠ i) (evenLinearForm (survives g a))) ⊞₂ coneSum t fun a => tailComplementSum D η l j (evenLinearForm (survives 1 a))) ⊞₂
     indexElement W (pairIndexImage (p ^ (j + 1)) evenEmbedding t)
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j}
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j}
   (hG : Good D η l j G) {g : LinearGroup p j} {i : ℕ} {t : Finset ℕ}
 
 include h hG
@@ -109,7 +109,7 @@ end MixedLift
 
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j}
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j}
   (hG : Good D η l j G) {d : ℕ}
 
 include h hG

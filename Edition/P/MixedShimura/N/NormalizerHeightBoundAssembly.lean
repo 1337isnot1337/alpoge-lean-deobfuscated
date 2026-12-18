@@ -10,17 +10,17 @@ import P.MixedShimura.H.HeightsOfThetaValueVectors
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
-open MixedShimura2.Special2 (beta2 depth4 projectiveHeight mem_roots_map_of_eval_eq_zero ht specializationData4 GlobalSections2)
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
+open MixedShimura2.Special2 (beta2 depth4 projectiveHeight coordinateRatio ht specializationData4 GlobalSections2)
 open ThetaMatrixArithmetic (IntLatticeEnd queryKey)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
 theorem proj_height_products_le (h0 : GlobalSections2) {κ : Type} [Fintype κ] {k : Special2.ComplexSubfield} [NumberField k] {x : κ → ℂ} (ne : x ≠ 0) {y : κ × κ → k}
-    (hy : ∀ i, (y i : ℂ) = mem_roots_map_of_eval_eq_zero x i) : 0 ≤ ht y ∧ projectiveHeight (mem_roots_map_of_eval_eq_zero x) ≤ 2 * Fintype.card (κ × κ) * ht y := by
+    (hy : ∀ i, (y i : ℂ) = coordinateRatio x i) : 0 ≤ ht y ∧ projectiveHeight (coordinateRatio x) ≤ 2 * Fintype.card (κ × κ) * ht y := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 ne
   refine ⟨(Real.sInf_nonneg fun t h => ((h0.1 _ x).1 t h).2).trans ((h0.1 _ x).2.2.2 k y ne hy).1,
-    ((h0.1 _ (mem_roots_map_of_eval_eq_zero x)).2.2.2 k (fun p => y p.1 / y p.2) (Function.ne_iff.2 ⟨(i, i), div_ne_zero hi hi⟩) fun p => by
+    ((h0.1 _ (coordinateRatio x)).2.2.2 k (fun p => y p.1 / y p.2) (Function.ne_iff.2 ⟨(i, i), div_ne_zero hi hi⟩) fun p => by
       rw [IntermediateField.coe_div, hy, hy]; rfl).1.trans ?_⟩
   rw [ht, ht, ← mul_div_assoc]
   refine div_le_div_of_nonneg_right ((Finset.sum_le_sum (g := fun p => Height.logHeight₁ (y p.1) + Height.logHeight₁ (y p.2))
@@ -44,8 +44,8 @@ theorem exists_arith_data_bound_after_action (h0 : GlobalSections2) (h1 : Height
   obtain ⟨c, hc⟩ := (hFamily26.off _ hT').2 none
   have n1 := mul_ne_zero_iff.1 (hMono24 _ ▸ hc)
   have ne : co M T ≠ 0 := Function.ne_iff.2 ⟨_, n1.2⟩
-  have q : ∀ i j, co M (act2 γ.1 T) i / co M (act2 γ.1 T) j = ζ (ρ i) / ζ (ρ j) * mem_roots_map_of_eval_eq_zero (co M T) (ρ i, ρ j) := fun i j => by
-    rw [hMono24, hMono24, mul_assoc, mul_assoc, mul_div_mul_left _ _ (left_ne_zero_of_mul n1.1), mul_div_mul_comm, mem_roots_map_of_eval_eq_zero]
+  have q : ∀ i j, co M (act2 γ.1 T) i / co M (act2 γ.1 T) j = ζ (ρ i) / ζ (ρ j) * coordinateRatio (co M T) (ρ i, ρ j) := fun i j => by
+    rw [hMono24, hMono24, mul_assoc, mul_assoc, mul_div_mul_left _ _ (left_ne_zero_of_mul n1.1), mul_div_mul_comm, coordinateRatio]
   obtain ⟨k', _, le, hz, d⟩ := exists_field_with_root_of_unity k e0
   have : NeZero e := ⟨e0.ne'⟩
   have hZetaMem : ∀ j, ζ j ∈ k' := fun j => by
@@ -53,7 +53,7 @@ theorem exists_arith_data_bound_after_action (h0 : GlobalSections2) (h1 : Height
     exact h ▸ pow_mem hz i
   have rk : firstRadius k (co M T) := fun i j => (show _ = co M T i / co M T j from hy (i, j)) ▸ (y (i, j)).2
   obtain ⟨hyPos, b⟩ := proj_height_products_le h0 ne hy
-  have b2 := ((h1.1 _ _ (mem_roots_map_of_eval_eq_zero (co M (act2 γ.1 T))) _ 0 (le_zero_of_root_unity_multiples fun p => ⟨_, e, _, e0.ne', by
+  have b2 := ((h1.1 _ _ (coordinateRatio (co M (act2 γ.1 T))) _ 0 (le_zero_of_root_unity_multiples fun p => ⟨_, e, _, e0.ne', by
     rw [div_pow, hZetaPowOne, hZetaPowOne, div_one], q p.1 p.2⟩)).2 (bounded_annihilating_of_ratios h0 rk ne) (Function.ne_iff.2 ⟨((none, c), (none, c)),
       div_ne_zero hc hc⟩)).2
   replace d : (Module.finrank ℚ k' : ℝ) ≤ e * Module.finrank ℚ k := by exact_mod_cast d
@@ -99,12 +99,12 @@ theorem size_at_most_of_transformed (x : Ext) {γ : SubFamily (g + r)} (hγ : Fi
   have c := duplication_normalizer_inf hPullCompat hRedInput hGammaProperties ((hRedInput g r _ hGammaProperties).2.2.1 ⊥ T hT)
   rw [← (f.hL2 _).1] at c
   refine ((hRedInput g r _ (hRedInput g r _ hGammaProperties).1).2.2.2 (beta2 ⊥ (act2 γ.1 T)) _ fun A => ?_).1 γ⁻¹ (inv_eq_left_inv (by
-    rw [← hErrorNonneg2.T.rat_matrix_mul, ← Submonoid.coe_mul, inv_mul_cancel]; exact hErrorNonneg2.T.rat_matrix_one)) N ⟨1, fun j => one_mulVec _,
+    rw [← ThetaAndLieBounds.T.rat_matrix_mul, ← Submonoid.coe_mul, inv_mul_cancel]; exact ThetaAndLieBounds.T.rat_matrix_one)) N ⟨1, fun j => one_mulVec _,
       h.trans (Submodule.span_mono fun A h => And.intro h.1 (h.2.imp fun B h => And.intro h.1 ?_))⟩
   · refine Iff.trans ?_ (c _).symm
     simp only [nonsing_inv_nonsing_inv _ u, mul_assoc, mul_nonsing_inv_cancel_left _ _ u, mul_nonsing_inv _ u, mul_one]
     rfl
-  · rw [inv_one, show intToRat (1 : SubFamily (g + r)).1 = 1 from hErrorNonneg2.T.rat_matrix_one, one_mul, mul_one]
+  · rw [inv_one, show intToRat (1 : SubFamily (g + r)).1 = 1 from ThetaAndLieBounds.T.rat_matrix_one, one_mul, mul_one]
     exact h.2
 
 theorem mixed_bounds_from_normalizer : MixedBoundsFromNormalizerData := by

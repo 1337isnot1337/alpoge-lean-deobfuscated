@@ -8,12 +8,12 @@ import P.PureShimura.I.IntegralLatticeKillingFormTools
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 
 theorem binaryValuation (w : logGapApproximation) (ι : Type) [Fintype ι] : ∃ c₀ : ℕ, ∀ C : ℕ, ∃ e : Fin c₀ → ℕ, ∀ (u : ℝ) (χ : Option ι → ℝ), 1 < u →
     χ none = 1 → (∀ i, 0 < χ i) → ∃ (s : Fin c₀) (a : Option ι → ℤ) (ψ : ℤ → ℝ), 0 < e s ∧ a none = 0 ∧ ψ 0 = 0 ∧
@@ -103,7 +103,7 @@ theorem height_tower_cover_holds (gatherAt : Siegel2.AdaptedPolynomialBasis) (ro
   have p : ∀ i : Option _, 0 < i.elim 1 χ := fun o => o.rec one_pos wt.2.1
   obtain ⟨s, a, ψ, e0, a0, p0, h1, h2, h3, h4⟩ := he _ u _ u1 rfl p
   have C0 := height_bound_of_offdiag m
-  have d1 : |generatorPencil D| ≤ u := le_trans (by rw [generatorPencil]; exact_mod_cast d.trans (by omega)) hULowerBound
+  have d1 : |killingDet D| ≤ u := le_trans (by rw [killingDet]; exact_mod_cast d.trans (by omega)) hULowerBound
   obtain ⟨F, E⟩ := N.A.basisFiltration_valid_and_dual C0 u1.le p up lo rfl a0 h2 (fun i j => basis_repr_int_of_mem_lattice (bracket_mem_lattice (basis_mem_lattice i) (basis_mem_lattice j)))
     (fun i j => killing_pairing_int_on_lattice (basis_mem_lattice i) (basis_mem_lattice j)) (fun i => basis_repr_int_of_mem_lattice (castIntVec_mem_lattice _)) killing_pairing_dual_vector killing_det_ne_zero4 (sq_le_sq' (abs_le.1 d1).1 (abs_le.1 d1).2)
   obtain ⟨h, g1, g2⟩ := N.A.shiftDerivation C0 F E (N.A.grade_mem_range_of_ne_zero C0 F E) ψ (by
@@ -145,4 +145,4 @@ theorem height_tower_cover_holds (gatherAt : Siegel2.AdaptedPolynomialBasis) (ro
 
 theorem cell_cover_statement_holds (gatherAt : Siegel2.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) : cellCoverAssembly := fun _ => height_tower_cover_holds gatherAt routing_lower_bound
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

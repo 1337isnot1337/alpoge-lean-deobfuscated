@@ -52,7 +52,7 @@ theorem hDualDerivations (σ : ℂ →+* ℂ) (a : isAutomorphismMatrix D G) (m 
     ((congrArg (· * g') (N.ComplexStructureProjections.killing_invariant_of_automorphism a)).symm.trans (by rw [mul_assoc, e, mul_one])).symm
   exact ⟨(fixed_iff_of_transpose_intertwine (L.killing_det_ne_zero D.mem) p (transpose_proj_killing y') (k _ _ a u)).1 m.a,
     (fixed_iff_of_transpose_intertwine (L.killing_det_ne_zero D.mem) (transpose_proj_killing y') p (k _ _ (isAutomorphismMatrix_inv a u) (nonsing_inv_mul _ a.1))).1 m.b⟩
-theorem normalize_with_positions (σ : ℂ →+* ℂ) (hy : y ∈ D.X) (a : isAutomorphismMatrix D G) (m : SingleStepContraction ((D.bracket2 y).map σ) (D.bracket2 y') G) (Z : Vec2 D.n ℂ) :
+theorem pm_mulVec_eq_zero_iff_and_trace_eq (σ : ℂ →+* ℂ) (hy : y ∈ D.X) (a : isAutomorphismMatrix D G) (m : SingleStepContraction ((D.bracket2 y).map σ) (D.bracket2 y') G) (Z : Vec2 D.n ℂ) :
     (D.pm y *ᵥ Z = 0 ↔ D.pm y' *ᵥ G *ᵥ (σ ∘ Z) = 0) ∧
       (D.pm y *ᵥ Z = 0 → σ (D.bracket2 y * ad D.L ℂ Z).trace = (D.bracket2 y' * ad D.L ℂ (G *ᵥ (σ ∘ Z))).trace) := by
   obtain ⟨d1, d2⟩ := hDualDerivations σ a m
@@ -244,7 +244,7 @@ theorem valuation_criterion_of_bound (hFinMod : FunctionalTranscendence.Defining
   · refine (VectorField.fderiv_apply_lieBracket a.contDiffAt le_top (vectorField_analyticAt K z p).differentiableAt
       (vectorField_analyticAt K u p).differentiableAt).symm.trans ?_
     rw [lieBracket_vectorField K idealUnit, map_neg]; rfl
-  · obtain ⟨c1, c2⟩ := normalize_with_positions (RingHom.id ℂ) base_point_mem_domain (chart2 ch idealUnit hy).1 (EntrywiseAnalyticAt.P.chart_single_step_contraction ch idealUnit hy) (D.e2 (-D.co D.y₀ y) *ᵥ Z)
+  · obtain ⟨c1, c2⟩ := pm_mulVec_eq_zero_iff_and_trace_eq (RingHom.id ℂ) base_point_mem_domain (chart2 ch idealUnit hy).1 (EntrywiseAnalyticAt.P.chart_single_step_contraction ch idealUnit hy) (D.e2 (-D.co D.y₀ y) *ᵥ Z)
     rw [show E D y *ᵥ (RingHom.id ℂ ∘ (D.e2 (-D.co D.y₀ y) *ᵥ Z)) = Z from (mulVec_mulVec Z (E D y) (D.e2 (-D.co D.y₀ y))).trans (by
       rw [mul_eq_one_comm.1 (e2_neg_coord_mul_E_eq_one ch hy), one_mulVec])] at c1 c2
     rw [V_apply, V_apply, (K.bij.2 y hy).2.2, ground_dominates_ack_iterates K (c1.2 h), ← c2 (c1.2 h), mulVec_zero, map_zero, map_zero, sub_zero, zero_sub]
@@ -275,16 +275,16 @@ theorem hcLe2 (hbMem : N.AdaptedValuationEstimates) : torsionLevelFromThreeBound
   have n := automorphyFactor_ne_zero2 ch idealUnit hy a t
   have n' := (automorphyFactor_eq_at_basepoint G y).symm.trans_ne n
   have u := h.1.comp_of_eq p1 e
-  have R : DegreeCompatible (fun ξ => φ (ψ ξ) / D.idx5 (G * D.e2 ξ) D.y₀ ^ k) (effective_etale_lifting_of_growth D G k f) y := ⟨u.div (j.pow k) (pow_ne_zero k n'), by
+  have R : DegreeCompatible (fun ξ => φ (ψ ξ) / D.idx5 (G * D.e2 ξ) D.y₀ ^ k) (weightedPullback D G k f) y := ⟨u.div (j.pow k) (pow_ne_zero k n'), by
     filter_upwards [p2 _ h.2, self_mem_nhdsWithin] with x ⟨z, hOneLeZ2, hzMem10, hzEq4⟩ hx
-    rw [effective_etale_lifting_of_growth, basePointMap_eq_of_rel idealUnit hx a hzMem10, ← hzEq4, ← automorphyFactor_eq_at_basepoint]
+    rw [weightedPullback, basePointMap_eq_of_rel idealUnit hx a hzMem10, ← hzEq4, ← automorphyFactor_eq_at_basepoint]
     exact congrArg (· / _) hOneLeZ2⟩
   refine ⟨⟨_, R⟩, fun Z => ?_⟩
   have d : fderiv ℂ (fun ξ => φ (ψ ξ)) (D.co D.y₀ y) (V D Z (D.co D.y₀ y)) =
       fderiv ℂ φ (D.co D.y₀ y') (V D (G *ᵥ Z) (D.co D.y₀ y')) := by
     rw [← (hPsiSpec Z).1, ← e]
     exact DFunLike.congr_fun (fderiv_comp _ ((congrArg (DifferentiableAt ℂ φ) e).mpr h.1.differentiableAt) p1.differentiableAt) _
-  rw [chainDim_of_degreeCompatible K idealUnit ch hy R, effective_etale_lifting_of_growth, basePointMap_eq_of_rel idealUnit hy a t, chainDim_of_degreeCompatible K idealUnit ch t.1 h, T, T, fderiv_div_pow (u := fun ξ => φ (ψ ξ))
+  rw [chainDim_of_degreeCompatible K idealUnit ch hy R, weightedPullback, basePointMap_eq_of_rel idealUnit hy a t, chainDim_of_degreeCompatible K idealUnit ch t.1 h, T, T, fderiv_div_pow (u := fun ξ => φ (ψ ξ))
     (j := fun ξ => D.idx5 (G * D.e2 ξ) D.y₀) u.differentiableAt j.differentiableAt n', d, (hPsiSpec Z).2, ← automorphyFactor_eq_at_basepoint, e,
     mul_div_cancel_right₀ _ n]
   ring

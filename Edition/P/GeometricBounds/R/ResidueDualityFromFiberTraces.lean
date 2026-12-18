@@ -212,7 +212,7 @@ lemma eq_of_eval_eq_cofinite {P Q : ℂ[X]} (h : ∀ᶠ T in cofinite, P.eval T 
 
 lemma eventually_period_points_card_eq (fl : PlaneEquationFacts) {A : Subalgebra ℂ ℂ⸨X⸩} {γ k : ℕ} {φ f : A} (hA : HasGapCount A γ)
     (hk : 0 < k) (hφ : IsMonicPole k φ.1) (hf : IsMonicPole (k + 1) f.1) :
-    ∀ᶠ T in cofinite, (periodPoints2 φ T).ncard = k := by
+    ∀ᶠ T in cofinite, (algHomFiber φ T).ncard = k := by
   obtain ⟨-, ⟨c, hc, -⟩, -, hu⟩ := fl A γ k φ f hA hk hφ hf
   obtain ⟨hsep, hRest⟩ := hu 0 (c, Fin.elim0) hc
   refine hsep.mono fun T hT => ?_
@@ -222,7 +222,7 @@ lemma eventually_period_points_card_eq (fl : PlaneEquationFacts) {A : Subalgebra
 
 lemma trace (tr : FiberTraceResidueFormula) {A : Subalgebra ℂ ℂ⸨X⸩} {γ k : ℕ} {φ f : A} (hA : HasGapCount A γ)
     (hk : 0 < k) (hφ : IsMonicPole k φ.1) (hf : IsMonicPole (k + 1) f.1) (y : A) :
-    ∃ Q : ℂ[X], (∀ T, (periodPoints2 φ T).ncard = k → ∑ᶠ x ∈ periodPoints2 φ T, x y = Q.eval T) ∧
+    ∃ Q : ℂ[X], (∀ T, (algHomFiber φ T).ncard = k → ∑ᶠ x ∈ algHomFiber φ T, x y = Q.eval T) ∧
       sig φ.1 (y.1 * laurentDerivative φ.1) = intCoeff Q := by
   obtain ⟨Q, h1, h2⟩ := tr A γ k φ f y hA hk hφ hf
   refine ⟨Q, h1, funext fun n => ?_⟩

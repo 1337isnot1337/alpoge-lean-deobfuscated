@@ -1,7 +1,7 @@
 /- Reading edition
-Proves matrix trace identities for rank-one products and uses them to show the pairing of
-a positive-type class function with any representation character has nonnegative real
-part.
+Use matrix trace identities for rank-one products to
+show that the pairing of a positive-type function with
+a representation character has nonnegative real part.
 -/
 
 module

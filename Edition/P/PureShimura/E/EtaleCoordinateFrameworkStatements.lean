@@ -15,7 +15,7 @@ abbrev AlgNumbers := algebraicClosure ℚ ℂ
 section
 variable (p : ℕ) {n : ℕ} {R R' : Type} [CommRing R] [CommRing R']
 def IsEtaleCoordinates (t : Fin n → R) : Prop := (eval₂Hom (Int.castRingHom R) t).Etale
-def GroundRelation (t : Fin n → R) : Prop := IsEtaleCoordinates t ∧ IsDomain R ∧ IsDomain (R ⧸ Ideal.span {(p : R)})
+def EtaleCoordsWithDomainQuotient (t : Fin n → R) : Prop := IsEtaleCoordinates t ∧ IsDomain R ∧ IsDomain (R ⧸ Ideal.span {(p : R)})
 abbrev fiberTranslationCentralizer (A : Type) [CommRing A] : Prop := IsAdicComplete (Ideal.span {(p : A)}) A
 def tailComplementSum (ι : R →+* R') : Prop := IsRegular (p : R') ∧ fiberTranslationCentralizer p R' ∧ (∀ r, ∃ r₀, (p : R') ∣ r - ι r₀) ∧ ∀ r₀, (p : R') ∣ ι r₀ → (p : R) ∣ r₀
 def DualCoordinates2 (d : Fin n → Derivation ℤ R R) (t : Fin n → R) : Prop := ∀ i j, d i (t j) = if i = j then 1 else 0
@@ -26,21 +26,21 @@ def constantLift (F : Type) [Field F] [Algebra AlgNumbers F] (O : Subring ℂ) :
 end
 def ForAllEtaleCoordinates (Q : ∀ {n : ℕ} {R : Type} [CommRing R], (Fin n → R) → Prop) : Prop := ∀ n (R : Type) [CommRing R] (t : Fin n → R), IsEtaleCoordinates t → Q t
 def uniformOver (Q : ∀ (_ : ℕ) (_ : ValuationSubring ℂ) {n : ℕ} {R : Type} [CommRing R], (Fin n → R) → Prop) : Prop :=
-  ∀ (p : ℕ) (V : ValuationSubring ℂ) n (R : Type) [CommRing R] (t : Fin n → R), p.Prime → V.valuation p < 1 → fiberTranslationCentralizer p V → GroundRelation p t → Q p V t
+  ∀ (p : ℕ) (V : ValuationSubring ℂ) n (R : Type) [CommRing R] (t : Fin n → R), p.Prime → V.valuation p < 1 → fiberTranslationCentralizer p V → EtaleCoordsWithDomainQuotient p t → Q p V t
 
 def existsWeightZeroQuotient : Prop := ForAllEtaleCoordinates fun {_ R} _ t => (∃ d, DualCoordinates2 d t) ∧ ∀ d, DualCoordinates2 d t → (∀ i j a, d i (d j a) = d j (d i a)) ∧
   ∀ (A : Type) [CommRing A] (φ : R →+* A) δ, IsTwistedDerivation φ δ → ∀ a, δ a = ∑ j, δ (t j) * φ (d j a)
 def EtaleCoordinateProperties : Prop := ForAllEtaleCoordinates fun {n R} _ t => IsNoetherianRing R ∧ Algebra.FiniteType ℤ R ∧ (∀ q : ℕ, 0 < q → IsRegular (q : R)) ∧
-  (∀ (A : Type) [CommRing A] (φ : R →+* A), (IsEtaleCoordinates (φ ∘ t) ↔ φ.Etale) ∧ ∀ q : ℕ, φ.Etale → GroundRelation q t → GroundRelation q (φ ∘ t) →
+  (∀ (A : Type) [CommRing A] (φ : R →+* A), (IsEtaleCoordinates (φ ∘ t) ↔ φ.Etale) ∧ ∀ q : ℕ, φ.Etale → EtaleCoordsWithDomainQuotient q t → EtaleCoordsWithDomainQuotient q (φ ∘ t) →
     ∀ r, (q : A) ∣ φ r → (q : R) ∣ r) ∧ (IsDomain R → IsIntegrallyClosed R ∧
   ∀ d (t' : Fin n → R), DualCoordinates2 d t → IsUnit (Matrix.of fun i j => d i (t' j)) → IsEtaleCoordinates t')
 def HolomorphicCoordinateHeightComparison : Prop := ForAllEtaleCoordinates fun {_ R} _ t => ∀ p : ℕ, p = 0 ∨ p.Prime → ∃ E : Finset R, (∀ h ∈ E, (p : R) ∣ h * h - h ∧
-  GroundRelation p (algebraMap R (Localization.Away h) ∘ t)) ∧ ∀ (k : Type) [CommRing k] [IsDomain k] (x : R →+* k), x p = 0 → ∃ h ∈ E, x h = 1
+  EtaleCoordsWithDomainQuotient p (algebraMap R (Localization.Away h) ∘ t)) ∧ ∀ (k : Type) [CommRing k] [IsDomain k] (x : R →+* k), x p = 0 → ∃ h ∈ E, x h = 1
 def LiftingStatement5 : Prop := ForAllEtaleCoordinates fun {_ R} _ t => ∀ (p : ℕ) (S R' A : Type) [CommRing S] [CommRing R'] [CommRing A] (ψ : S →+* R) (ψ' : S →+* R')
   (I : Ideal A) (ξ : R →+* A) (baseHom2 : R' →+* A), p.Prime → ψ'.Etale → I.IsPrime → (p : A) ∈ I → (∀ a ∈ I, IsUnit (1 + a)) →
-    ξ.comp ψ = baseHom2.comp ψ' → ∃ (Q : Type) (_ : CommRing Q) (η : R →+* Q) (η' : R' →+* Q) (ζ : Q →+* A), GroundRelation p (η ∘ t) ∧
+    ξ.comp ψ = baseHom2.comp ψ' → ∃ (Q : Type) (_ : CommRing Q) (η : R →+* Q) (η' : R' →+* Q) (ζ : Q →+* A), EtaleCoordsWithDomainQuotient p (η ∘ t) ∧
       η.comp ψ = η'.comp ψ' ∧ ζ.comp η = ξ ∧ ζ.comp η' = baseHom2 ∧ ∀ q, ∃ a ∈ η.range ⊔ η'.range, (p : Q) ∣ q - a
-def UniversalLiftExists : Prop := ∀ (p n : ℕ) (R : Type) [CommRing R] (t : Fin n → R), p.Prime → GroundRelation p t → (∃ (R' : Type) (_ : CommRing R') (ι : R →+* R'),
+def UniversalLiftExists : Prop := ∀ (p n : ℕ) (R : Type) [CommRing R] (t : Fin n → R), p.Prime → EtaleCoordsWithDomainQuotient p t → (∃ (R' : Type) (_ : CommRing R') (ι : R →+* R'),
   tailComplementSum p ι) ∧ ∀ (R' : Type) [CommRing R'] (ι : R →+* R'), tailComplementSum p ι → Function.Injective ι ∧ IsDomain R' ∧
     Function.Bijective (Ideal.quotientMap (Ideal.span {(p : R')}) ι (I := Ideal.span {(p : R)}) (by simp [Ideal.span_le])) ∧
     (∃ f : MvPolynomial (Fin n) (ZMod p) →+* R' ⧸ Ideal.span {(p : R')}, f.Etale ∧ ∀ i, f (X i) = Ideal.Quotient.mk _ (ι (t i))) ∧
@@ -62,7 +62,7 @@ def PeriodRepresentationOfChartBounds : Prop := ∀ (S ι : Type) [CommRing S] (
     ∃ y : R i →+* k, y.comp (φ i) = x ∧ y r ≠ 0) ∧ ∀ I : Ideal S,
   (∀ 𝔪 : Ideal S, 𝔪.IsMaximal → I ≤ 𝔪 → ∃ i, ∃ q : Ideal (R i), q.IsPrime ∧ q.comap (φ i) = 𝔪) → ∃ E : Finset ι,
     ∀ (k : Type) [Field k] [IsAlgClosed k] (x : S →+* k), (∀ a ∈ I, x a = 0) → ∃ i ∈ E, ∃ y : R i →+* k, y.comp (φ i) = x
-def SpecializationStatement2 : Prop := uniformOver fun p V {_ R} _ t => ∀ x : R →+* V, (∀ (Q : Type) [CommRing Q] (η : R →+* Q) r, GroundRelation p (η ∘ t) → ¬ (p : Q) ∣ r →
+def SpecializationStatement2 : Prop := uniformOver fun p V {_ R} _ t => ∀ x : R →+* V, (∀ (Q : Type) [CommRing Q] (η : R →+* Q) r, EtaleCoordsWithDomainQuotient p (η ∘ t) → ¬ (p : Q) ∣ r →
     ∃ x' : Q →+* V, IsUnit (x' r) ∧ (∀ a, IsAlgebraic ℚ (x' a : ℂ)) ∧ ∀ a, IsAlgebraic ℤ a → x' (η a) = x a) ∧
   ∀ (R' : Type) [CommRing R'] (ι : R →+* R') (y y' : R' →+* V), tailComplementSum p ι → ∃ σ, IsProductDecomp V σ ∧ ∀ a, IsAlgebraic ℤ a → (y' a : ℂ) = σ (y a)
 def ConstantsOfCompletion : Prop := uniformOver fun p V {_ R} _ t => ∀ (R' A : Type) [CommRing R'] [CommRing A] (ι : R →+* R') d (W : Subring V) (j : W →+* A),

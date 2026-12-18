@@ -20,7 +20,7 @@ variable {K : Type} [Field K] {de : ℕ}
 
 def projRatio (v : Fin 2 → K) : Option K := if v 1 = 0 then none else some (v 0 / v 1)
 
-def commutant_bound_of_pow_sub (f : HomogeneousMap2 K de) (x : Option K) : Option K := projRatio (f.act2 (projCoords x))
+def evalProjective (f : HomogeneousMap2 K de) (x : Option K) : Option K := projRatio (f.act2 (projCoords x))
 
 def dehomogenize3 (F : MvPolynomial (Fin 2) K) : K[X] := MvPolynomial.aeval ![X, 1] F
 
@@ -80,7 +80,7 @@ def baseChangeCompat2 : Prop := ∀ de, 2 ≤ de → ∀ (K L : Type) [Field K] 
 def SmallHeightBasisAndInterpolation (de : ℕ) (C : ℝ) : Prop := ∀ (K : Type) [Field K] [NumberField K] (f : HomogeneousMap2 K de) (U : ℝ),
   C * budget f ≤ U * finrank ℚ K →
   (∀ i : ℕ, 1 ≤ i → HasSmallEvaluationBasis (U * finrank ℚ K) (de ^ i) {x : K | (de ^ i : ℕ) * hWitness f ![x, 1] ≤ U * finrank ℚ K}) ∧
-  ∀ (P : Orthogonal2) (i₀ i₁ J : ℕ) (X : Finset K), P.s₀ = de ^ i₀ → P.s₁ = de ^ i₁ → P.E = de ^ J →
+  ∀ (P : InterpolationParams) (i₀ i₁ J : ℕ) (X : Finset K), P.s₀ = de ^ i₀ → P.s₁ = de ^ i₁ → P.E = de ^ J →
     (∀ x ∈ X, f.act2^[J] ![x, 1] 1 ≠ 0 ∧ P.E * P.s₀ * hWitness f ![x, 1] ≤ U * finrank ℚ K) →
     ∀ (L : Type) [Field L] [NumberField L] (s : K →+* L), ∃ A : HeightApproximation L P (U * finrank ℚ L),
       A.Fits s X fun x => f.act2^[J] ![x, 1] 0 / f.act2^[J] ![x, 1] 1
@@ -89,19 +89,19 @@ def UniformSmallHeightBasisAndInterpolation : Prop := ∀ de, 2 ≤ de → ∃ C
 
 def fieldOfDefinitionDescent : Prop := ∀ (K' K : Type) [Field K'] [NumberField K'] [Field K] [NumberField K] (s : K' →+* K) (de : ℕ)
   (g : HomogeneousMap2 K de) (T : Finset (Option K')), 2 * de < T.card →
-  (∀ x ∈ T, ∃ y : Option K', commutant_bound_of_pow_sub g (x.map s) = y.map s) → ∃ f : HomogeneousMap2 K' de, IsScalarBaseChange s f g
+  (∀ x ∈ T, ∃ y : Option K', evalProjective g (x.map s) = y.map s) → ∃ f : HomogeneousMap2 K' de, IsScalarBaseChange s f g
 
 def fibreCardLeDegree : Prop := ∀ (K : Type) [Field K] (de : ℕ) (f : HomogeneousMap2 K de) (y : Option K) (T : Finset (Option K)), 1 ≤ de →
-  (∀ x ∈ T, commutant_bound_of_pow_sub f x = y) → T.card ≤ de
+  (∀ x ∈ T, evalProjective f x = y) → T.card ≤ de
 
 def BilinearRelationGivesEqualizer : Prop := ∀ (K L : Type) [Field K] [Field L] (σ σ' : K →+* L) (a b c e : L) (X : Finset K), 3 ≤ X.card →
   ¬ (a = 0 ∧ b = 0 ∧ c = 0 ∧ e = 0) → (∀ x ∈ X, a * σ x * σ' x + b * σ x + c * σ' x + e = 0) →
   ∃ u : GL (Fin 2) K, ∀ x ∈ X, ∀ t, projRatio (u.1.mulVec ![x, 1]) = some t → σ t = σ' t
 
-def PowerParameterExistence : Prop := ∀ W : ℕ, 1024 ≤ W → ∃ P : Orthogonal2, P.D = W ^ 2 ∧ P.Q = W ^ 5 ∧ P.s₀ = W ^ 9 ∧ P.s₁ = W ^ 247 ∧
+def PowerParameterExistence : Prop := ∀ W : ℕ, 1024 ≤ W → ∃ P : InterpolationParams, P.D = W ^ 2 ∧ P.Q = W ^ 5 ∧ P.s₀ = W ^ 9 ∧ P.s₁ = W ^ 247 ∧
   P.E = W ^ 413 ∧ P.p₀ = W ^ 513 ∧ 2 * P.m * P.N ≤ W ^ 670
 
-def noSpreadCountBound : Prop := ∀ (de : ℕ) (C : ℝ), 2 ≤ de → 1 ≤ C → SmallHeightBasisAndInterpolation de C → ContainsSpecialLinear2 de → ∃ c₀ : ℕ,
+def noSpreadCountBound : Prop := ∀ (de : ℕ) (C : ℝ), 2 ≤ de → 1 ≤ C → SmallHeightBasisAndInterpolation de C → SizeBoundOfManySmallPoints de → ∃ c₀ : ℕ,
   ∀ (K : Type) [Field K] [NumberField K] (f : HomogeneousMap2 K de) (T : Finset (Option K)) (i W : ℕ), W = de ^ i →
     c₀ * finrank ℚ K ≤ W → budget f ≤ 2 * size f → (∀ x ∈ T, canonicalHeight4 f x ≤ size f / W ^ 1000) →
     (∀ σ σ' : K →+* AlgNumbers, σ ≠ σ' → ¬ AdelicallyClose σ σ' (W ^ 513) (2 * C * size f / finrank ℚ K / W ^ 5)) → T.card ≤ W ^ 1041

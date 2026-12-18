@@ -12,11 +12,11 @@ import P.PureShimura.C.CramerKernelSpanAndIntegralBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Ab
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.Ab
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix)
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 open NormedSpace (exp)
 
 theorem eval_le_pow (P : Polynomial ℕ) : ∃ c, ∀ t, P.eval t ≤ (t + 2) ^ c := by
@@ -35,7 +35,7 @@ theorem budget {x y z t e c c' : ℕ} (a : x ≤ (t + 2) ^ e) (b : y ≤ (t + 2)
   have : 1 ≤ (t + 2) ^ e := Nat.one_le_pow _ _ (by omega)
   have : x + y + z + 2 ≤ (t + 2) ^ (e + 2) := by rw [pow_add]; nlinarith [Nat.zero_le ((t + 2) ^ e * t ^ 2), Nat.mul_le_mul_right t this]
   exact_mod_cast (Nat.pow_le_pow_left this c).trans ((pow_mul _ _ _).symm.trans_le (Nat.pow_le_pow_right (by omega) l))
-theorem and8 {P Q : ℕ → Prop} (a : FrobeniusData P) (b : FrobeniusData Q) : FrobeniusData fun M => P M ∧ Q M :=
+theorem and8 {P Q : ℕ → Prop} (a : EventuallyOnPositiveMultiples P) (b : EventuallyOnPositiveMultiples Q) : EventuallyOnPositiveMultiples fun M => P M ∧ Q M :=
   let ⟨_, p, a⟩ := a; let ⟨_, q, b⟩ := b
   ⟨_, mul_pos p q, fun M m d => ⟨a M m ((dvd_mul_right _ _).trans d), b M m ((dvd_mul_left _ _).trans d)⟩⟩
 section
@@ -94,7 +94,7 @@ theorem conj3 (gp : QuadraticFieldExtensionBound) (inner_frame_apply_eq_matrix_s
     rw [mul_assoc, ← mul_assoc (queryKey γ⁻¹), (toRat_mul_inv γ).2, one_mul, mul_assoc, e, mul_assoc]⟩
 theorem mono25 (m : HasCompatibleGaloisLift D B t l) (h : B ≤ B') : HasCompatibleGaloisLift D B' t l := m.imp fun _ a => ⟨⟨a.1.1, a.1.2.1, denomBound_mono a.1.2.2 h⟩, a.2⟩
 theorem isModular_iff {Γ k f} : coefficientSpace D Γ 1 k f ↔ f ∈ D.polynomialGrowthFunctions ∧ ∀ γ ∈ Γ, ∀ y ∈ D.X, f (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k * f y := by
-  simp only [coefficientSpace, hPowDiv2.AsympMonotone, fixedLocus_one, mul_one, one_mul, forall_const]; rfl
+  simp only [coefficientSpace, SubdataAndModularForms.AsympMonotone, fixedLocus_one, mul_one, one_mul, forall_const]; rfl
 theorem mono43 {g r τ q} (h : ApproximableFamily (g := g) D l r τ B q) (a : B ≤ B') : ApproximableFamily D l r τ B' q :=
   ⟨⟨h.inv.1, h.inv.2.1, denomBound_mono h.inv.2.2.1 a, fun k => (h.inv.2.2.2.1 k).imp fun _ b => ⟨b.1, b.2.1.trans a, b.2.2⟩,
     h.inv.2.2.2.2⟩, h.lie, h.lieCenter.imp fun _ => Exists.imp fun _ b => ⟨b.1, fun A m => (b.2.1 A m).imp_left (le_trans' (Nat.cast_le.2 a)),
@@ -111,7 +111,7 @@ theorem exists_inverse3 (s : FixedLocusEmbedding D l H φ z) : ∃ ψ : Matrix (
   refine ⟨q⁻¹ • ((killingMatrix2 H.L ℚ)⁻¹ * (φᵀ * killingMatrix2 D.L ℚ)), fun y => ((congrArg (· + _) (mulVec_add _ _ _)).trans (add_neg_cancel_right _ _)).trans
     ((rationalAction_mul _ _ _).symm.trans ?_)⟩
   rw [Matrix.smul_mul, Matrix.mul_assoc, e, Matrix.mul_smul, inv_smul_smul₀ q0.ne', nonsing_inv_mul _ (killing_det_ne_zero H.mem).isUnit, rationalAction_one]
-theorem hundred_le_lam (s : isIrreducibleDatum D) (b : ContainsSpecialLinear2 D) (u : FixedLocusEmbedding D l H φ z) : ContainsSpecialLinear2 H := by
+theorem hundred_le_lam (s : isIrreducibleDatum D) (b : HasNonscalarAdjointCommutant D) (u : FixedLocusEmbedding D l H φ z) : HasNonscalarAdjointCommutant H := by
   obtain ⟨ω, m, n⟩ := b
   obtain ⟨ω', m', e⟩ := u.lieCenter.1 ω m
   obtain ⟨ψ, i⟩ := exists_inverse3 u
@@ -158,7 +158,7 @@ theorem target_matches (s : isIrreducibleDatum D) (a : D.EquivariantBasisChanges
     have : Commute (realMatrix l * realMatrix l') (ad D.L ℝ (ad D.L ℝ y *ᵥ v)) := (((cast_isAutomorphism a').mul (cast_isAutomorphism a)).h _).trans (by rw [mulVec_mulVec, mul_assoc, t])
     rw [← one_mulVec (realMatrix l' *ᵥ _), ← q, ← mulVec_mulVec, mulVec_mulVec _ (realMatrix l) (realMatrix l'), mulVec_mulVec y, mulVecLin_apply, this.exp_right.eq,
       ← mulVec_mulVec, ← mulVec_mulVec, show realMatrix l' *ᵥ y = y from (e m).2, show realMatrix l *ᵥ y = y from m.2]
-  let U : ShiftedBaseIndex D.n :=
+  let U : RationalSubspace D.n :=
     { carrier := {w | ∀ x ∈ D.X, countable_algebraicClosure_rat w ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x = 0}
       zero_mem' x _ := by simp [countable_algebraicClosure_rat, dotProduct]
       add_mem' := fun {v w} g h x o => by
@@ -198,4 +198,4 @@ theorem grading_rep {M : ℕ} (p : 0 < M) (d : 3 ∣ M) : GradingRep D (D.level2
     fun _ _ h => Subtype.ext (Units.ext h)).trans_eq ?_⟩
   simp [← pow_mul, sq]
 
-end PureShimura2.hDivMulLe.Ab
+end PureShimura2.ModularFunctionBounds.Ab

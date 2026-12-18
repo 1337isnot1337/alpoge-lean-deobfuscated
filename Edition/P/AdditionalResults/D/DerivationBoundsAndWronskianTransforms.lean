@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 noncomputable section
 variable {k K ι : Type} [Field k] [CharZero k] [Field K] [Algebra k K] {τ : ℕ}
 
@@ -748,9 +748,9 @@ theorem HasLinearDerivativeOrderBound.of_integral_of_eventual_order_bound [Finty
   obtain ⟨T, hT⟩ := exists_taylor_hom_of_commuting hD
   obtain ⟨C, hCPos, hC⟩ := exists_bound_of_tail_bound v D r g s₀ h
   obtain ⟨C', hC'⟩ := integral_powers_iterate_bound v D r A hA g hg C hCPos hC
-  have hw : v.exists_uniform_multiplier_of_lifts ^ ⌈C'⌉₊ ≠ 0 := pow_ne_zero _ v.uniformizer_ne_zero3
+  have hw : v.uniformizer ^ ⌈C'⌉₊ ≠ 0 := pow_ne_zero _ v.uniformizer_ne_zero3
   apply iterate_bound_of_taylor_coeff_bound v D r hD T hT g
-  refine coeff_bound_of_bounded_powers r (MvPowerSeries.C (v.exists_uniform_multiplier_of_lifts ^ ⌈C'⌉₊)) (T g) ?_ ?_
+  refine coeff_bound_of_bounded_powers r (MvPowerSeries.C (v.uniformizer ^ ⌈C'⌉₊)) (T g) ?_ ?_
   · intro e
     exact hw (MvPowerSeries.C_injective (by rw [e, map_zero]))
   · intro n α
@@ -1140,7 +1140,7 @@ theorem jacobian_mul_derivation_eq_sum {D D' : Fin τ → Derivation k K K} {s :
   simp only [Pi.smul_apply, smul_eq_mul] at this
   rw [← this]; rfl
 
-theorem HasLinearDerivativeOrderBound.eventual_base_mem {v : IndexSet k K} {D D' : Fin τ → Derivation k K K} {s : Fin τ → K} {r : ℝ} {g : K}
+theorem HasLinearDerivativeOrderBound.jacobian_and_scaled_shiftDerivation_bounds {v : IndexSet k K} {D D' : Fin τ → Derivation k K K} {s : Fin τ → K} {r : ℝ} {g : K}
     (hD : ∀ a x, D a x = ∑ b, D a (s b) * D' b x) (hs : ∀ b, HasLinearDerivativeOrderBound v D r 0 (s b)) (hg : HasLinearDerivativeOrderBound v D r 0 g) (l : List (Fin τ)) :
     HasLinearDerivativeOrderBound v D r (τ * r) (base_scale_input D s) ∧ HasLinearDerivativeOrderBound v D r (2 * τ * r * l.length) (base_scale_input D s ^ (2 * l.length) * BoundContext.shiftDerivation D' l g) := by
   set M : Matrix (Fin τ) (Fin τ) K := Matrix.of fun a b => D a (s b) with hMDef

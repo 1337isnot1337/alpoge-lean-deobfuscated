@@ -30,8 +30,8 @@ theorem aeval_smul_of_homogeneous4 {ι : Type} {F : MvPolynomial ι k} (h : F.Is
   ring
 variable (D : Fin n → Derivation k K K)
 def augmentedDerivativeMatrix (r w : Fin (n + 2) → K) : Matrix (Fin (n + 2)) (Fin (n + 2)) K := Matrix.of (Fin.cons r (Fin.cons w fun a b => D a (w b)))
-theorem constraint_det_integral {O : ValuationSubring K} (o : Over k O) {r w : Fin (n + 2) → K} (hr : ∀ i, r i ∈ O) (hw : ∀ i, w i ∈ O) : FieldInequalityAt D O 1 (augmentedDerivativeMatrix D r w).det 1 := by
-  have s : ∀ (e : ℕ) (a g : K), a ∈ O → FieldInequalityAt D O 1 g 1 → FieldInequalityAt D O 1 ((-1) ^ e * a * g) 1 := fun e a g h q =>
+theorem constraint_det_integral {O : ValuationSubring K} (o : Over k O) {r w : Fin (n + 2) → K} (hr : ∀ i, r i ∈ O) (hw : ∀ i, w i ∈ O) : HasLogJacobianValuationBound D O 1 (augmentedDerivativeMatrix D r w).det 1 := by
+  have s : ∀ (e : ℕ) (a g : K), a ∈ O → HasLogJacobianValuationBound D O 1 g 1 → HasLogJacobianValuationBound D O 1 ((-1) ^ e * a * g) 1 := fun e a g h q =>
     q.smul ((mul_one _).trans_le ((O.valuation_le_one_iff _).2 (mul_mem (pow_mem (neg_mem (one_mem O)) e) h)))
   rw [det_succ_row_zero]
   refine (boundedSubmodule2 D 1 1 k o).sum_mem fun j _ => s _ _ _ (hr j) ?_
@@ -181,7 +181,7 @@ theorem pderiv_zero_ne_zero : pderiv 0 F ≠ 0 := fun q => by
     rw [Fin.sum_univ_succ, c'] at e
     simpa [Nat.sub_ne_zero_of_lt l] using e.symm
   simpa using congrFun this 0
-theorem paired_common_condition_proof : Prime F := by
+theorem prime_defining_polynomial : Prime F := by
   have z : F ≠ 0 := fun q => pderiv_zero_ne_zero l h s (by rw [q, map_zero])
   refine Irreducible.prime ⟨fun u => ?_, ?_⟩
   · have := totalDegree_le_of_dvd_of_isDomain (isUnit_iff_dvd_one.1 u) one_ne_zero
@@ -193,7 +193,7 @@ theorem paired_common_condition_proof : Prime F := by
     exact x0 (s x fun i => by simp [a, b])
 theorem gen : ∃ (L : Type) (_ : Field L) (_ : Algebra k L) (ξ : Fin (n + 3) → L), (∀ P, aeval ξ P = 0 ↔ ∀ x ∈ {x | eval x F = 0}, eval x P = 0) ∧ aeval ξ (pderiv 0 F) ≠ 0 ∧
     AlgebraicIndependent k (ξ ∘ Fin.succ) := by
-  have p := paired_common_condition_proof l h s
+  have p := prime_defining_polynomial l h s
   have d := pderiv_zero_ne_zero l h s
   have : (Ideal.span {F}).IsPrime := (Ideal.span_singleton_prime p.ne_zero).2 p
   let f : MvPolynomial (Fin (n + 3)) k →ₐ[k] FractionRing (MvPolynomial (Fin (n + 3)) k ⧸ Ideal.span {F}) := (IsScalarTower.toAlgHom k _ _).comp (Ideal.Quotient.mkₐ k (Ideal.span {F}))
@@ -240,8 +240,8 @@ theorem vertexProduct {w : Fin (n + 2) → K} (top : IntermediateField.adjoin k 
   | inv x _ p => exact p.inv
   | mul x y _ _ p q => exact p.mul q
 omit l in
-theorem hermitianDomain2 (left_supplement_of_base : AnalyticFrameCoordinates) (l : n + 3 < δ) {ξ : Fin (n + 3) → K} (z : aeval ξ F = 0) (g : aeval ξ (pderiv 0 F) ≠ 0) (ind : AlgebraicIndependent k (ξ ∘ Fin.succ)) (W : IntermediateField k K)
-    (hW : W = IntermediateField.adjoin k (range fun j => ξ j / ξ 1)) : W ≠ ⊥ ∧ ∃ (u : Fin (n + 1) → W) (D : Fin (n + 1) → Derivation k W W) (f : W), hFLe3 u D ∧ f ≠ 0 ∧
+theorem hermitianDomain2 (hDualDerivations : DualDerivationsAndJacobianChange) (l : n + 3 < δ) {ξ : Fin (n + 3) → K} (z : aeval ξ F = 0) (g : aeval ξ (pderiv 0 F) ≠ 0) (ind : AlgebraicIndependent k (ξ ∘ Fin.succ)) (W : IntermediateField k K)
+    (hW : W = IntermediateField.adjoin k (range fun j => ξ j / ξ 1)) : W ≠ ⊥ ∧ ∃ (u : Fin (n + 1) → W) (D : Fin (n + 1) → Derivation k W W) (f : W), TranscendenceBasisWithDualDerivations u D ∧ f ≠ 0 ∧
       GT.Regular2 D 1 f ∧ ∀ i, GT.Regular2 D 1 (f * u i) := by
   have x1 : ξ 1 ≠ 0 := ind.ne_zero 0
   let w : Fin (n + 3) → W := fun j => ⟨ξ j / ξ 1, hW ▸ IntermediateField.subset_adjoin _ _ ⟨j, rfl⟩⟩
@@ -255,7 +255,7 @@ theorem hermitianDomain2 (left_supplement_of_base : AnalyticFrameCoordinates) (l
     exact congrArg (aeval · P) (funext fun j => div_eq_inv_mul _ _)
   have z' : aeval w F = 0 := Subtype.ext ((e _ _ h).trans (by rw [z, mul_zero]; rfl))
   have g' : aeval w (pderiv 0 F) ≠ 0 := fun q => mul_ne_zero (pow_ne_zero _ (inv_ne_zero x1)) g ((e _ _ h.pderiv).symm.trans (by rw [q, map_zero]))
-  obtain ⟨D, f, -⟩ := (left_supplement_of_base k W (by rw [FinitelyGeneratedExtension, ← top]; exact IntermediateField.fg_adjoin_of_finite (finite_range w)) _ _ (vertexProduct top hWOne2 (.of_comp W.val hIndSucc) z' g')).1
+  obtain ⟨D, f, -⟩ := (hDualDerivations k W (by rw [FinitelyGeneratedExtension, ← top]; exact IntermediateField.fg_adjoin_of_finite (finite_range w)) _ _ (vertexProduct top hWOne2 (.of_comp W.val hIndSucc) z' g')).1
   have r := regular_inv_pderiv_mul_coordinate D hWOne2 f.dual l h z' g' fun j => (mem_radical_of_vanishes_on_zero_locus (I := Ideal.span (range fun i => pderiv i F)) (P := X j) fun x hx => by
     rw [s x fun i => hx _ (Ideal.subset_span ⟨i, rfl⟩), eval_X, Pi.zero_apply]).imp fun e => Ideal.mem_span_range_iff_exists_fun.1
   refine ⟨fun q => ?_, _, D, _, f, inv_ne_zero g', by simpa only [hWOne2, mul_one] using r 1, fun i => r _⟩

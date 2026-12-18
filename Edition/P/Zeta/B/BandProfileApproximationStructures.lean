@@ -37,8 +37,8 @@ def HasBandSupport {σ₀ : Type} (η : ℝ) (m : ℕ) (g : σ₀ → ℤ → �
 
 structure BandExpansionData (sc : InfiniteDepthScaling) (h η : ℝ) (σ₀ : Type) [Fintype σ₀] [DecidableEq σ₀] (g : σ₀ → ℤ → ℕ)
     (q : ℕ) [NeZero q] (D R o ε lo U δ : ℝ) where
-  st : HasLocalProductExpansion w sc h η (fun α => WeightSystem.exists_weights_halve_of_truncate (g α)) (fun _ : σ₀ => q) D R o ε
-  abv : PrimePowerApproximation.UniformStackApproximation sc (fun α => (WeightSystem.exists_weights_halve_of_truncate (g α)).toBoundedStep h η) st.y lo U δ
+  st : HasLocalProductExpansion w sc h η (fun α => WeightSystem.indicatorBelow (g α)) (fun _ : σ₀ => q) D R o ε
+  abv : PrimePowerApproximation.UniformStackApproximation sc (fun α => (WeightSystem.indicatorBelow (g α)).toBoundedStep h η) st.y lo U δ
 
 variable {w}
 

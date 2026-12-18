@@ -1,7 +1,7 @@
 /- Reading edition
-Studies block matrices on direct sums of lattice data, characterizing endomorphisms
-blockwise, lifting stabilized subgroups to the second summand, and assembling the paired
-common condition.
+Describes endomorphisms of a direct sum in blocks. Under the
+rigidity hypothesis, a stable subgroup modulo a prime larger
+than X admits a projection induced by an integral endomorphism.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses
@@ -47,11 +47,11 @@ end gen
 
 variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
 
-theorem mem_hom_iff2 (L : Scheme2 Γ ι) (a : Matrix ι ι ℤ) :
+theorem mem_hom_iff2 (L : LatticeRepresentationData Γ ι) (a : Matrix ι ι ℤ) :
     a ∈ Hom L L ⊤ ↔ intMatrixCast4 ℝ a * L.j = L.j * intMatrixCast4 ℝ a ∧ ∀ s, intMatrixCast4 ProfiniteIntegers a * L.ρ s = L.ρ s * intMatrixCast4 ProfiniteIntegers a :=
   ⟨fun h => ⟨h.1, fun s => h.2 s trivial⟩, fun h => ⟨h.1, fun s _ => h.2 s⟩⟩
 
-theorem fromBlocks_mem_hom_sum_iff (L : Scheme2 Γ ι) (A B C D : Matrix ι ι ℤ) :
+theorem fromBlocks_mem_hom_sum_iff (L : LatticeRepresentationData Γ ι) (A B C D : Matrix ι ι ℤ) :
     fromBlocks A B C D ∈ Hom (L.sum2 L) (L.sum2 L) ⊤ ↔
       A ∈ Hom L L ⊤ ∧ B ∈ Hom L L ⊤ ∧ C ∈ Hom L L ⊤ ∧ D ∈ Hom L L ⊤ := by
   have e : ∀ (R : Type) [Ring R], intMatrixCast4 R (fromBlocks A B C D) = fromBlocks (intMatrixCast4 R A) (intMatrixCast4 R B) (intMatrixCast4 R C) (intMatrixCast4 R D) :=
@@ -68,7 +68,7 @@ theorem fromBlocks_mem_hom_sum_iff (L : Scheme2 Γ ι) (A B C D : Matrix ι ι �
   · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩⟩
     exact ⟨⟨a, b, c, d⟩, fun s => ⟨ha s, hb s, hc s, hd s⟩⟩
 
-theorem one_mem_hom_self (L : Scheme2 Γ ι) : (1 : Matrix ι ι ℤ) ∈ Hom L L ⊤ := by
+theorem one_mem_hom_self (L : LatticeRepresentationData Γ ι) : (1 : Matrix ι ι ℤ) ∈ Hom L L ⊤ := by
   rw [mem_hom_iff2]; simp
 
 def rightEmbeddedSubgroup (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) : AddSubgroup (ι ⊕ ι → ZMod n) where
@@ -84,7 +84,7 @@ def rightEmbeddedSubgroup (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) : AddSubg
 theorem mem_rightEmbeddedSubgroup {n : ℕ+} {H : AddSubgroup (ι → ZMod n)} {p : ι ⊕ ι → ZMod n} :
     p ∈ rightEmbeddedSubgroup n H ↔ p ∘ Sum.inl = 0 ∧ p ∘ Sum.inr ∈ H := Iff.rfl
 
-theorem stab_sum_of_stab (L : Scheme2 Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (st : Stab L n H) :
+theorem stab_sum_of_stab (L : LatticeRepresentationData Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (st : Stab L n H) :
     Stab (L.sum2 L) n (rightEmbeddedSubgroup n H) := by
   intro s p hp
   rw [mem_rightEmbeddedSubgroup] at hp ⊢
@@ -119,7 +119,7 @@ theorem fromBlocks_witness_of_projector {n : ℕ+} (H : AddSubgroup (ι → ZMod
   · rw [fromBlocks_mulVec, hk, zero_mulVec, zero_mulVec, zero_add, add_zero, smul_mulVec, mulVec_smul]
     ext (i | i) <;> rfl
 
-theorem paired_block_construction (adj : AlgebraicExtensionZeroBound) (L : Scheme2 Γ ι) (χ : Γ → ProfiniteIntegers) (X : ℕ) (right_base_of_compatible_forms : ArithmeticCompatibleForms χ L) (avg : LevelFourRigidity (L.sum2 L) ⊤ X) :
+theorem paired_block_construction (adj : IntegralAdjointsAndTraceNondegeneracy) (L : LatticeRepresentationData Γ ι) (χ : Γ → ProfiniteIntegers) (X : ℕ) (right_base_of_compatible_forms : ArithmeticCompatibleForms χ L) (avg : LevelFourRigidity (L.sum2 L) ⊤ X) :
     PairedBlockConstruction L X := by
   intro n H st hn hX
   have : Fact (n : ℕ).Prime := ⟨hn⟩
@@ -129,7 +129,7 @@ theorem paired_block_construction (adj : AlgebraicExtensionZeroBound) (L : Schem
   obtain ⟨P, hPMem, hPProp⟩ := proj (n : ℕ) H
   obtain ⟨x0, hx0⟩ : ∃ x0 : Matrix ι ι ℤ, intMatrixCast4 (ZMod n) x0 = P :=
     ⟨P.map fun a => ((a.val : ℕ) : ℤ), by ext i j; simp⟩
-  obtain ⟨N, hNAvg, hNBound2, hN⟩ := avg n (rightEmbeddedSubgroup n H) (stab_sum_of_stab L n H st)
+  obtain ⟨N, hNPos, hNBound2, hN⟩ := avg n (rightEmbeddedSubgroup n H) (stab_sum_of_stab L n H st)
   obtain ⟨y, hy, hyAux, ty⟩ := hN _ (fromBlocks_witness_of_projector H x0 (by rw [hx0]; exact hPMem) (by rw [hx0]; exact hPProp))
   obtain ⟨A, B, C, D, rfl⟩ : ∃ A B C D, y = fromBlocks A B C D := ⟨_, _, _, _, (fromBlocks_toBlocks y).symm⟩
   obtain ⟨-, hB, hC, -⟩ := (fromBlocks_mem_hom_sum_iff L A B C D).1 hy
@@ -189,7 +189,7 @@ theorem paired_block_construction (adj : AlgebraicExtensionZeroBound) (L : Schem
     rw [← intCast_mulVec_eq]; ext i; simp [hc i]
   have hNCastNe : (N : ZMod n) ≠ 0 := by
     rw [Ne, ZMod.natCast_eq_zero_iff]
-    intro h; have := Nat.le_of_dvd hNAvg h; omega
+    intro h; have := Nat.le_of_dvd hNPos h; omega
   have hs : ∀ (M : ℕ) p, intMatrixCast4 (ZMod n) (M • C) *ᵥ p = M • (intMatrixCast4 (ZMod n) C *ᵥ p) := by
     intro M p; rw [← smul_mulVec]; congr 1; ext i j
     simp only [Matrix.map_apply, Matrix.smul_apply]
@@ -202,5 +202,5 @@ theorem paired_block_construction (adj : AlgebraicExtensionZeroBound) (L : Schem
 
 end TorsionPoints2.P.PairedBlockConstruction
 
-theorem TorsionPoints2.P.paired_common_condition_proof (hTorsion20 : TorsionPoints2.CyclicIsogenyBounds) (adj : TorsionPoints2.AlgebraicExtensionZeroBound) : TorsionPoints2.BoundedExistenceStatement :=
+theorem TorsionPoints2.P.paired_common_condition_proof (hTorsion20 : TorsionPoints2.HomSaturationAndIsometricMatchLaws) (adj : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) : TorsionPoints2.StableProjectionFromSumRigidity :=
   fun _ _ _ _ _ L χ X right_base_of_compatible_forms avg => TorsionPoints2.P.PairedBlockConstruction.paired_block_construction adj L χ X right_base_of_compatible_forms avg

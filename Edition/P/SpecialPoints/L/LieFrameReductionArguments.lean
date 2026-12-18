@@ -23,7 +23,7 @@ set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.Q
 open PureShimura2 PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.DomainOrbitGeometry PureShimura2.Top.KernelBound Matrix MvPolynomial PureShimuraBounds2.K LatticeExpressionJoinBound
-variable {D H : Datum2} {U : ShiftedBaseIndex D.n} {y z : Vec2 D.n ℝ} {α : Matrix (Fin D.n) (Fin H.n) ℚ} {R : ℕ}
+variable {D H : Datum2} {U : RationalSubspace D.n} {y z : Vec2 D.n ℝ} {α : Matrix (Fin D.n) (Fin H.n) ℚ} {R : ℕ}
 
 theorem ad_mul_vec_mem_bracket_span {x x'} (a : x ∈ U) (b : x' ∈ U) : ad D.L ℚ x *ᵥ x' ∈ D.shiftDerivation U := Submodule.subset_span ⟨x, a, x', b, rfl⟩
 theorem bracket_span_le_of_sub (h : D.Sub U) : D.shiftDerivation U ≤ U := Submodule.span_le.2 (by rintro _ ⟨x, a, x', b, rfl⟩; exact h x a x' b)
@@ -79,7 +79,7 @@ theorem ignoreExtra (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStru
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) m 0 := ⟨p1.ge.trans (φ.rank_le_height.trans sd.2.1.1)⟩
   have : smallCols ℝ (scaleOfGrowthBound g sd.1) (φ.map (Int.cast : ℤ → ℝ)) 1 := ⟨fun j => height_bound_map (Int.castRingHom ℝ) (p2 j.1 j.2.1)⟩
   obtain ⟨y, ⟨theta_mem_projective_cone, y2⟩, hySpec⟩ := (ValuationMatrixBounds.real_bounded_witness (S := fun x => x ∈ D.X ∧ ∃ z, φ.map (Int.cast : ℤ → ℝ) *ᵥ z = x) (large_growth_iterate g sd.1 60)
-    (o097893 (scaleOfGrowthBound g sd.1) _ 60) (predicate_bound_of_prod_unit (scaleOfGrowthBound g sd.1) 60) ⟨theta_mem_projective_cone.1, (hMemReduceIff y).1 theta_mem_projective_cone.2⟩).1
+    (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 60) (predicate_bound_of_prod_unit (scaleOfGrowthBound g sd.1) 60) ⟨theta_mem_projective_cone.1, (hMemReduceIff y).1 theta_mem_projective_cone.2⟩).1
   have h : D.IsAdmissibleExtension U y := ⟨theta_mem_projective_cone, s, (hMemReduceIff y).2 y2⟩
   replace hySpec : IsIrreducibleClosed (F^[61] R) y := (has_bounded_coords_iff.1 hySpec).mono ((ack_le_ground g _).trans (Function.iterate_succ_apply' F 60 R).ge)
   obtain ⟨H, φ, inj, hom, la, z⟩ := exists_sub_domain_embedding overflow_le_bucket_capacity sp (derived_span_admissible h) (hInvol h)
@@ -136,16 +136,16 @@ theorem composeLeft (n1 : Siegel2.F.hNPos4) : HolomorphicCoordinateHeightCompari
   omega
 theorem frameEquations (algRoot : CharacterizationStatement) (hOrderAux : HasLocalProductExpansion.AutomorphicClosedSetCriterion) : DefiningMatricesFromReduction := fun F g re ignoreExtra D C M R sd hM l Γ u v S ⟨B, b1, b2, e⟩ => by
   obtain ⟨Y, nm, rfl, -⟩ := hM.rankStructure hM
-  have g' := g.toGroundRelation
+  have g' := g.toMonotoneWithAckermannLowerBound
   have hSpanBound : hasBoundedSpanningSet R (Submodule.span ℚ (matrixCentralizer '' B)) := Submodule.span_mono (Set.forall_mem_image.2 fun a h => ⟨Submodule.subset_span ⟨a, h, rfl⟩,
     fun i => AlgebraicHeight.of_int_cast_abs_le (by exact_mod_cast b1 a h i) (LatticeExpressionJoinBound.b2 sd.1)⟩)
   change D.Sub (Submodule.span ℚ (matrixCentralizer '' B)) at b2
-  change S = relfinrank_bounds_of_orbit_card Γ (domain2 D.L D.y₀ (Submodule.span ℚ (matrixCentralizer '' B))) at e
+  change S = orbitSet Γ (domain2 D.L D.y₀ (Submodule.span ℚ (matrixCentralizer '' B))) at e
   generalize Submodule.span ℚ (matrixCentralizer '' B) = U at *
   subst e
   have b := large_growth_iterate g' sd.1
   rcases (domain2 D.L D.y₀ U).eq_empty_or_nonempty with o | o
-  · refine ⟨{1}, fun P p => p ▸ ⟨totalDegree_one.le.trans (Nat.zero_le _), fun m => ?_⟩, by simp [o, relfinrank_bounds_of_orbit_card]⟩
+  · refine ⟨{1}, fun P p => p ▸ ⟨totalDegree_one.le.trans (Nat.zero_le _), fun m => ?_⟩, by simp [o, orbitSet]⟩
     classical
     rw [coeff_one]
     split_ifs
@@ -158,7 +158,7 @@ theorem frameEquations (algRoot : CharacterizationStatement) (hOrderAux : HasLoc
   have span_condition_linear_recombine := bounded_datum_mono (up g' R 0 2) sd
   have hIterateBound := bounded_datum_mono (up g' R 1 2) h1
   have r1 := (nm.nm D M _ span_condition_linear_recombine hMIterate).r.trans (g.hAtZero3 _)
-  have d : coeffBound2 (A 30 (F^[3] R)) (scaledThetaPairs (relfinrank_bounds_of_orbit_card Γ (domain2 D.L D.y₀ U)) ((Y.C D).θ M) ((Y.C D).θ M)) := by
+  have d : coeffBound2 (A 30 (F^[3] R)) (scaledThetaPairs (orbitSet Γ (domain2 D.L D.y₀ U)) ((Y.C D).θ M) ((Y.C D).θ M)) := by
     rintro _ _ _ q w ⟨_, ⟨γ, a, x, m, rfl⟩, s, s', s0, s1, rfl⟩
     obtain ⟨t, t1, t2, htSpec⟩ := ((re D R sd).2.2 M l.1 l.2.2).2 γ (v a)
     obtain ⟨x, x1, rfl⟩ := h5.le m
@@ -182,7 +182,7 @@ theorem frameEquations (algRoot : CharacterizationStatement) (hOrderAux : HasLoc
     exact ⟨_, ⟨t, by simpa using mul_mem a (inv_mem (u htSpec)), _, h5.ge ⟨x', hxCondition, rfl⟩, rfl⟩, j, c * j, hjCondition, mul_ne_zero c0 hjCondition,
       Prod.ext i (i'.trans (by rw [mul_smul]; exact congrArg _ i))⟩
   obtain ⟨T, t, e⟩ := c
-  refine ⟨{G | productCoeff (A 11 (A 30 (F^[3] R))) G ∧ ∀ y ∈ relfinrank_bounds_of_orbit_card Γ (domain2 D.L D.y₀ U), ∀ s : ℂ, s ≠ 0 → eval (s • (Y.C D).θ M y) G = 0},
+  refine ⟨{G | productCoeff (A 11 (A 30 (F^[3] R))) G ∧ ∀ y ∈ orbitSet Γ (domain2 D.L D.y₀ U), ∀ s : ℂ, s ≠ 0 → eval (s • (Y.C D).θ M y) G = 0},
     fun P p => termModel.polynomial_bound_mono2 p.1 ?_, Set.Subset.antisymm (fun y a => ⟨(e.le a).1, fun P p => termModel.eval_zero_of_nonzero_scalings (p.2 y a)⟩) fun y a => e.ge ⟨a.1, fun f o => ?_⟩⟩
   · rw [Setup6.A_comp_eq_add]
     exact (aLeM g' (n := 5) (by omega) _).trans ((Function.iterate_add_apply F 5 3 R).ge.trans (up g' R 8 99))

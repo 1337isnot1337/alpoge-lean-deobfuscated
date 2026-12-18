@@ -1,7 +1,7 @@
 /- Reading edition
-Defines submodule degrees by integrating normalized intersection dimensions and proves
-superadditivity, lattice and matrix inequalities, and orthogonality criteria for generated
-submodules.
+Integrate the relative dimensions of intersections with filtration steps to
+define degree. For a mean-zero filtration, if degree is nonpositive on generated
+submodules and zero on the generators, it vanishes on every generated submodule.
 -/
 
 module
@@ -19,24 +19,24 @@ namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone FiniteRankModel SubmoduleModel SubmoduleModel.Sub
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{0} R} {ι κ : Type} [Fintype ι] [Fintype κ]
 
-theorem dim_pow (X : M.Sub Unit) : size2 (M := M) (X.pow ι) = Fintype.card ι * size2 X := by
-  rw [size2, ← pow_bot (ι := ι), M.rel_pow_eq_card_mul, ENNReal.toReal_mul, ENNReal.toReal_natCast, size2]
+theorem dim_pow (X : M.Sub Unit) : relativeDimension (M := M) (X.pow ι) = Fintype.card ι * relativeDimension X := by
+  rw [relativeDimension, ← pow_bot (ι := ι), M.rel_pow_eq_card_mul, ENNReal.toReal_mul, ENNReal.toReal_natCast, relativeDimension]
 
 theorem dim_inf_pow_le_ker_add_map (X : M.Sub Unit) (t : Matrix κ ι R) (A : M.Sub ι) :
-    size2 (M := M) (A ⊓ X.pow ι) ≤ size2 (M := M) (A ⊓ comap2 t ⊥ ⊓ X.pow ι) + size2 (M := M) (A.map t ⊓ X.pow κ) := by
-  have h : size2 (M := M) ((A ⊓ X.pow ι).map t) ≤ size2 (M := M) (A.map t ⊓ X.pow κ) :=
+    relativeDimension (M := M) (A ⊓ X.pow ι) ≤ relativeDimension (M := M) (A ⊓ comap2 t ⊥ ⊓ X.pow ι) + relativeDimension (M := M) (A.map t ⊓ X.pow κ) := by
+  have h : relativeDimension (M := M) ((A ⊓ X.pow ι).map t) ≤ relativeDimension (M := M) (A.map t ⊓ X.pow κ) :=
     dim_mono ((map_inf_le2 t _ _).trans (inf_le_inf_left _ (map_pow_le t X)))
   rw [dim_eq_map_add_ker t, inf_right_comm]
   linarith
 
 theorem dim_add_dim_eq (t : Matrix κ ι R) (B : M.Sub κ) :
-    size2 (M := M) (⊤ : M.Sub ι) + size2 (M := M) (B ⊓ map t ⊤) = size2 (M := M) (B.comap2 t) + size2 (M := M) (map t ⊤) := by
+    relativeDimension (M := M) (⊤ : M.Sub ι) + relativeDimension (M := M) (B ⊓ map t ⊤) = relativeDimension (M := M) (B.comap2 t) + relativeDimension (M := M) (map t ⊤) := by
   rw [dim_eq_map_add_ker t (B.comap2 t), dim_eq_map_add_ker t ⊤, map_comap_eq2, ← comap_inf2, inf_bot_eq, top_inf_eq, inf_comm B]
   ring
 
 theorem dim_inf_pow_comap_inequality (X : M.Sub Unit) (t : Matrix κ ι R) (B : M.Sub κ) :
-    size2 (M := M) (⊤ ⊓ X.pow ι) + size2 (M := M) (B ⊓ map t ⊤ ⊓ X.pow κ) ≤
-      size2 (M := M) (B.comap2 t ⊓ X.pow ι) + size2 (M := M) (map t ⊤ ⊓ X.pow κ) := by
+    relativeDimension (M := M) (⊤ ⊓ X.pow ι) + relativeDimension (M := M) (B ⊓ map t ⊤ ⊓ X.pow κ) ≤
+      relativeDimension (M := M) (B.comap2 t ⊓ X.pow ι) + relativeDimension (M := M) (map t ⊤ ⊓ X.pow κ) := by
   have le : (X.pow ι).map t ≤ map t ⊤ ⊓ X.pow κ := le_inf (map_mono2 t le_top) (map_pow_le t X)
   have h₁ := ValuedLattice.val_inf_sub_le_of_le (L := M.Sub κ) B le
   have h₂ := dim_eq_map_add_ker (M := M) t (X.pow ι)
@@ -47,7 +47,7 @@ theorem dim_inf_pow_comap_inequality (X : M.Sub Unit) (t : Matrix κ ι R) (B : 
   linarith
 
 def degreeIntegrand2 (x : M.F) (S : M.Sub ι) (a : ℝ) : ℝ :=
-  size2 (M := M) (S ⊓ (x.step a).pow ι) - if a ≤ 0 then size2 S else 0
+  relativeDimension (M := M) (S ⊓ (x.step a).pow ι) - if a ≤ 0 then relativeDimension S else 0
 def degree5 (x : M.F) (S : M.Sub ι) : ℝ := ∫ a, degreeIntegrand2 x S a
 
 theorem degree_eq_gram_indicator (x : M.F) (S : M.Sub Unit) : degree5 x S = pairing2 (Filtration2.indicator2 S) x := by
@@ -63,15 +63,15 @@ theorem inv_card_ne_zero : (Fintype.card ι : ℝ≥0)⁻¹ ≠ 0 := by simp
 abbrev RescaledSubmodule : Type := (M.rescale2 _ (inv_card_ne_zero ι)).Sub ι
 variable {M ι}
 def rescaleSubmodule (S : M.Sub ι) : RescaledSubmodule M ι := S
-theorem val_rescale_submodule (S : M.Sub ι) : val (rescaleSubmodule S) = size2 S / Fintype.card ι := by
+theorem val_rescale_submodule (S : M.Sub ι) : val (rescaleSubmodule S) = relativeDimension S / Fintype.card ι := by
   change ((((Fintype.card ι : ℝ≥0)⁻¹ : ℝ≥0) : ENNReal) * M.rel S ⊥).toReal = _
-  rw [ENNReal.toReal_mul, size2, div_eq_inv_mul]
+  rw [ENNReal.toReal_mul, relativeDimension, div_eq_inv_mul]
   simp
 variable (ι)
 def rescaledPower : M.Sub Unit →o RescaledSubmodule M ι := ⟨fun U => U.pow ι, fun _ _ h => pow_mono h⟩
 theorem val_rescaled_power (U : M.Sub Unit) : val (rescaledPower ι U) = val U := by
   have : (Fintype.card ι : ℝ) ≠ 0 := by simp
-  rw [val_eq_dim U, ← mul_div_cancel_left₀ (size2 U) this, ← dim_pow, ← val_rescale_submodule]
+  rw [val_eq_dim U, ← mul_div_cancel_left₀ (relativeDimension U) this, ← dim_pow, ← val_rescale_submodule]
   rfl
 theorem rescaled_power_top : rescaledPower ι (⊤ : M.Sub Unit) = ⊤ := pow_top
 def powFiltration (x : M.F) : Filtration2 (RescaledSubmodule M ι) := Filtration2.map2 (rescaledPower ι) (val_rescaled_power ι) (rescaled_power_top ι) x
@@ -85,7 +85,7 @@ variable {ι}
 theorem degree_integrand_eq_card_mul (x : M.F) (S : M.Sub ι) (a : ℝ) : degreeIntegrand2 x S a = Fintype.card ι *
     (val (rescaleSubmodule S ⊓ (powFiltration ι x).step a) - if a ≤ 0 then val (rescaleSubmodule S) else 0) := by
   have : (Fintype.card ι : ℝ) ≠ 0 := by simp
-  have e : val (rescaleSubmodule S ⊓ (powFiltration ι x).step a) = size2 (M := M) (S ⊓ (x.step a).pow ι) / Fintype.card ι :=
+  have e : val (rescaleSubmodule S ⊓ (powFiltration ι x).step a) = relativeDimension (M := M) (S ⊓ (x.step a).pow ι) / Fintype.card ι :=
     val_rescale_submodule (M := M) (S ⊓ (x.step a).pow ι)
   rw [e, val_rescale_submodule, degreeIntegrand2, mul_sub, mul_ite, mul_div_cancel₀ _ this, mul_div_cancel₀ _ this, mul_zero]
 theorem degree_eq_card_mul_gram (x : M.F) (S : M.Sub ι) : degree5 x S = Fintype.card ι * pairing2 (Filtration2.indicator2 (rescaleSubmodule S)) (powFiltration ι x) := by
@@ -101,7 +101,7 @@ theorem add_degree_le_degree_box (x y : M.F) (S : M.Sub ι) : degree5 x S + degr
   cases isEmpty_or_nonempty ι
   · simp [degree5, degree_integrand_eq_zero_of_is_empty]
   · rw [degree_eq_card_mul_gram, degree_eq_card_mul_gram, degree_eq_card_mul_gram, pow_filtration_box, ← mul_add]
-    exact mul_le_mul_of_nonneg_left (inner_box_left_of_compatible _ _ _) (Nat.cast_nonneg _)
+    exact mul_le_mul_of_nonneg_left (inner_add_le_inner_box _ _ _) (Nat.cast_nonneg _)
 
 theorem exists_degree_le_mul_norm (S : M.Sub ι) : ∃ C, 0 ≤ C ∧ ∀ x : M.F, degree5 x S ≤ C * norm2 x := by
   cases isEmpty_or_nonempty ι
@@ -112,18 +112,18 @@ theorem exists_degree_le_mul_norm (S : M.Sub ι) : ∃ C, 0 ≤ C ∧ ∀ x : M.
     exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans (abs_inner_le_norm_mul_norm _ _)) (Nat.cast_nonneg _)
 
 theorem degree_translate_indicator (U : M.Sub Unit) (c : ℝ) (S : M.Sub ι) :
-    degree5 ((Filtration2.indicator2 U).translate2 c) S = size2 (M := M) (S ⊓ U.pow ι) + c * size2 S := by
+    degree5 ((Filtration2.indicator2 U).translate2 c) S = relativeDimension (M := M) (S ⊓ U.pow ι) + c * relativeDimension S := by
   cases isEmpty_or_nonempty ι
   · simp [degree5, degree_integrand_eq_zero_of_is_empty, eq_of_isEmpty S ⊥, dim_bot]
   · have : (Fintype.card ι : ℝ) ≠ 0 := by simp
     have e : powFiltration ι ((Filtration2.indicator2 U).translate2 c) = (Filtration2.indicator2 (rescaledPower ι U)).translate2 c := by
       rw [← Filtration2.map_indicator _ (val_rescaled_power ι)  (rescaled_power_top ι)]; rfl
-    have e' : val (rescaleSubmodule S ⊓ rescaledPower ι U) = size2 (M := M) (S ⊓ U.pow ι) / Fintype.card ι :=
+    have e' : val (rescaleSubmodule S ⊓ rescaledPower ι U) = relativeDimension (M := M) (S ⊓ U.pow ι) / Fintype.card ι :=
       val_rescale_submodule (M := M) (S ⊓ U.pow ι)
-    rw [degree_eq_card_mul_gram, e, Filtration2.inner_translate_right, Filtration2.inner_indicator_indicator, Filtration2.degree_indicator, e', val_rescale_submodule]
+    rw [degree_eq_card_mul_gram, e, Filtration2.inner_translate_right, Filtration2.inner_indicator_indicator, Filtration2.firstMoment_indicator, e', val_rescale_submodule]
     field_simp
 
-theorem degree_top2 (x : M.F) : degree5 x (⊤ : M.Sub ι) = Fintype.card ι * x.mean2 := by
+theorem degree_top2 (x : M.F) : degree5 x (⊤ : M.Sub ι) = Fintype.card ι * x.firstMoment := by
   have e : ∀ a, degreeIntegrand2 x (⊤ : M.Sub ι) a = Fintype.card ι * degreeIntegrand2 x (⊤ : M.Sub Unit) a := fun a => by
     simp only [degreeIntegrand2, top_inf_eq, dim_pow, dim_top, Fintype.card_unit]
     split_ifs <;> ring
@@ -133,8 +133,8 @@ theorem degree_bot2 (x : M.F) : degree5 x (⊥ : M.Sub ι) = 0 := by simp [degre
 
 theorem degree_add_le_of_dim_inequality {ι₁ ι₂ ι₃ ι₄ : Type} [Fintype ι₁] [Fintype ι₂] [Fintype ι₃] [Fintype ι₄] {x : M.F}
     {A : M.Sub ι₁} {B : M.Sub ι₂} {C : M.Sub ι₃} {D : M.Sub ι₄}
-    (h : ∀ X : M.Sub Unit, size2 (M := M) (A ⊓ X.pow _) + size2 (M := M) (B ⊓ X.pow _) ≤
-      size2 (M := M) (C ⊓ X.pow _) + size2 (M := M) (D ⊓ X.pow _)) (e : size2 A + size2 B = size2 C + size2 D) :
+    (h : ∀ X : M.Sub Unit, relativeDimension (M := M) (A ⊓ X.pow _) + relativeDimension (M := M) (B ⊓ X.pow _) ≤
+      relativeDimension (M := M) (C ⊓ X.pow _) + relativeDimension (M := M) (D ⊓ X.pow _)) (e : relativeDimension A + relativeDimension B = relativeDimension C + relativeDimension D) :
     degree5 x A + degree5 x B ≤ degree5 x C + degree5 x D := by
   rw [degree5, degree5, degree5, degree5, ← integral_add (integrable_degree_integrand _ _) (integrable_degree_integrand _ _),
     ← integral_add (integrable_degree_integrand _ _) (integrable_degree_integrand _ _)]
@@ -159,7 +159,7 @@ theorem degree_comap_inequality (x : M.F) (t : Matrix κ ι R) (B : M.Sub κ) : 
     degree5 x (B.comap2 t : M.Sub ι) + degree5 x (map t ⊤ : M.Sub κ) :=
   degree_add_le_of_dim_inequality (fun X => dim_inf_pow_comap_inequality X t B) (dim_add_dim_eq t B)
 
-theorem degree_zero_of_generated {𝒰 : Set (M.Sub Unit)} {x : M.F} (hm : x.mean2 = 0)
+theorem degree_zero_of_generated {𝒰 : Set (M.Sub Unit)} {x : M.F} (hm : x.firstMoment = 0)
     (le : ∀ (ι : Type) [Fintype ι] (S : M.Sub ι), Generated 𝒰 ι S → degree5 x S ≤ 0) (gen : ∀ U ∈ 𝒰, degree5 x U = 0)
     {S : M.Sub ι} (hS : Generated 𝒰 ι S) : degree5 x S = 0 := by
   have top : ∀ (ι : Type) [Fintype ι], degree5 x (⊤ : M.Sub ι) = 0 := fun ι _ => by rw [degree_top2, hm, mul_zero]
@@ -189,7 +189,7 @@ theorem degree_zero_of_generated {𝒰 : Set (M.Sub Unit)} {x : M.F} (hm : x.mea
     have h₄ := top ι
     linarith
 
-theorem gram_zero_of_steps_in_approx_closure {𝒰 : Set (M.Sub Unit)} {x : M.F} (hm : x.mean2 = 0)
+theorem gram_zero_of_steps_in_approx_closure {𝒰 : Set (M.Sub Unit)} {x : M.F} (hm : x.firstMoment = 0)
     (h : ∀ S, Generated 𝒰 Unit S → degree5 x S = 0) {y : M.F} (hy : ∀ a, y.step a ∈ M.approxClosure 𝒰 Unit) : pairing2 x y = 0 := by
   have step : ∀ a, pairing2 (Filtration2.indicator2 (y.step a)) x = 0 := fun a => by
     refine abs_nonpos_iff.1 (le_of_forall_pos_le_add fun ε hε => ?_)

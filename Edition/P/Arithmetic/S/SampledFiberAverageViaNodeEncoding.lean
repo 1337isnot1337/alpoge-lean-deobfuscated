@@ -122,7 +122,7 @@ theorem choose_samples : sampledFiberAverageEstimate := by
         (h σ (branchSpace (Function.update σ b i) b)) ≤ r + r :=
       (fiber_dist_le_of_one_change (D (Function.update σ b i)) (D σ) b
         (fun a ha => by simp [D, chartData, node_index_update_ne σ ha])
-        (fun a ha => by simp [D, chartData, node_index_update_ne σ ha]) (GenericFiberSampling.pointToModel_ne_zero (K := K) _)).trans_eq
+        (fun a ha => by simp [D, chartData, node_index_update_ne σ ha]) (GenericFiberSampling.affinePoint_ne_zero (K := K) _)).trans_eq
         (congrArg₂ (· + ·) (hr _) (hr _))
     rw [hr]
     nlinarith
@@ -153,14 +153,14 @@ theorem choose_samples : sampledFiberAverageEstimate := by
     exact le.trans (expect_le univ_nonempty fun σ _ => bound σ)
   obtain ⟨σ, -, hσ⟩ := exists_le_of_expect_le univ_nonempty mean
   refine ⟨branchSpace σ, D σ, nodeIndex_mem σ, fun a => rfl, fun a => rfl, fun a => rfl, ?_⟩
-  have norm : ∀ x : ℕ, norm2 (h σ x) ^ 2 = G σ := fun x => ((D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.pointToModel_ne_zero _)).symm
+  have norm : ∀ x : ℕ, norm2 (h σ x) ^ 2 = G σ := fun x => ((D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.affinePoint_ne_zero _)).symm
   have term : ∀ s : Fin (k * m'), dist (z (s + 1)) ((k : ℝ≥0)⁻¹ • h σ (s + 1)) ^ 2 =
       r ^ 2 + (k : ℝ)⁻¹ ^ 2 * G σ - 2 * (k : ℝ)⁻¹ * pairing2 (z (s + 1)) (h σ (s + 1)) := fun s => by
     rw [dist_sq_eq_norm_sq_sub_inner, normOf_smul, inner_smul_right2, hr, mul_pow, norm]
     push_cast
     ring
   have zero : norm2 ((k : ℝ≥0)⁻¹ • (D σ).supportFiltration.eval2 (0, 1)) ^ 2 = (k : ℝ)⁻¹ ^ 2 * G σ := by
-    rw [normOf_smul, mul_pow, ← (D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.pointToModel_ne_zero _)]
+    rw [normOf_smul, mul_pow, ← (D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.affinePoint_ne_zero _)]
     push_cast
     rfl
   have : NeZero (k * m') := ⟨Nat.mul_ne_zero hk.ne' hm.ne'⟩

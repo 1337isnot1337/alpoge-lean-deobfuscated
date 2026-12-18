@@ -8,22 +8,22 @@ import P.PureShimura.R.ReductionCellsPeakFormsAndFourierVanishing
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.ChartAmalgamation
+namespace PureShimura2.SubdataAndModularForms.ChartAmalgamation
 open MvPolynomial Metric Filter Topology Asymptotics
 abbrev Place2 (e : ℕ) := MvPolynomial (Fin e) ℂ
 abbrev ComplexFunction2 (e : ℕ) := (Fin e → ℂ) → ℂ
 variable {e a b k : ℕ} {Ω : Set (Fin e → ℂ)} {f g : ComplexFunction2 e} {q : Place2 e}
 local instance : Algebra (Place2 e) (ComplexFunction2 e) := (RingHom.pi fun z => eval z).toAlgebra
 theorem scaleChain (z) : (q • f) z = eval z q * f z := rfl
-theorem groundRelation_eval (rowSchedule : Bornology.IsBounded Ω) (q : Place2 e) : GroundRelation Ω a (eval · q) := ⟨(AnalyticOnNhd.eval_mvPolynomial q).differentiableOn.mono
+theorem groundRelation_eval (rowSchedule : Bornology.IsBounded Ω) (q : Place2 e) : HasHolomorphicBoundaryBound Ω a (eval · q) := ⟨(AnalyticOnNhd.eval_mvPolynomial q).differentiableOn.mono
   (Set.subset_univ _), (rowSchedule.isCompact_closure.exists_bound_of_continuousOn ((continuous_eval q).norm.mul
     ((continuous_infDist_pt Ωᶜ).pow a)).continuousOn).imp fun _ c z m => (Real.le_norm_self _).trans (c z (subset_closure m))⟩
-theorem groundRelation_mul : GroundRelation Ω a f → GroundRelation Ω b g → GroundRelation Ω (a + b) (f * g) := fun ⟨h, C, c⟩ ⟨h', C', c'⟩ => ⟨h.mul h', C * C', fun z m => by
+theorem groundRelation_mul : HasHolomorphicBoundaryBound Ω a f → HasHolomorphicBoundaryBound Ω b g → HasHolomorphicBoundaryBound Ω (a + b) (f * g) := fun ⟨h, C, c⟩ ⟨h', C', c'⟩ => ⟨h.mul h', C * C', fun z m => by
   have := infDist_nonneg (x := z) (s := Ωᶜ)
   rw [Pi.mul_apply, norm_mul, pow_add, mul_mul_mul_comm]
   exact mul_le_mul (c z m) (c' z m) (by positivity) (le_trans (by positivity) (c z m))⟩
 def AnalyticDeformation (rowSchedule : Bornology.IsBounded Ω) (a : ℕ) : Submodule (Place2 e) (ComplexFunction2 e) where
-  carrier := {f | GroundRelation Ω a f}
+  carrier := {f | HasHolomorphicBoundaryBound Ω a f}
   zero_mem' := ⟨differentiableOn_const 0, 0, fun _ _ => by simp⟩
   add_mem' := fun ⟨h, C, c⟩ ⟨h', C', c'⟩ => ⟨h.add h', C + C', fun z m => (mul_le_mul_of_nonneg_right (norm_add_le _ _)
     (pow_nonneg infDist_nonneg _)).trans ((add_mul _ _ _).trans_le (add_le_add (c z m) (c' z m)))⟩
@@ -104,7 +104,7 @@ theorem vanishing_order_statement_holds : vanishingFunctionFromDivision := fun h
     | zero => simp
     | succ k ih => exact ih.trans (sup_le le_sup_left ((smul_mono_right _ hLeSupSmul).trans (by
         rw [Submodule.smul_sup, pow_succ, mul_smul]; exact sup_le_sup_right Submodule.smul_le_right _)))
-  have hPowSmulLe : ∀ k, 𝔪 ^ k • AnalyticDeformation rowSchedule a ≤ vanishingOrderSubmodule2 e k := fun k => (smul_mono_right _ fun f (h : GroundRelation Ω a f) =>
+  have hPowSmulLe : ∀ k, 𝔪 ^ k • AnalyticDeformation rowSchedule a ≤ vanishingOrderSubmodule2 e k := fun k => (smul_mono_right _ fun f (h : HasHolomorphicBoundaryBound Ω a f) =>
     mem_bigO_zero_of_continuousAt (h.1.continuousOn.continuousAt (o.mem_nhds z0))).trans (idealOfVars_pow_smul_le k)
   have v0 : ∀ f ∈ 𝔪 • AnalyticDeformation rowSchedule a, f 0 = 0 := fun f h => (IsBigO.eq_zero_imp (hPowSmulLe 1 (by rwa [pow_one]))).self_of_nhds (by simp)
   have g1 : ∀ a, 1 ∈ AnalyticDeformation rowSchedule a := fun a => (funext fun z => map_one (eval z) : (eval · (1 : Place2 e)) = 1) ▸ groundRelation_eval (a := a) rowSchedule 1
@@ -138,12 +138,12 @@ theorem vanishing_order_statement_holds : vanishingFunctionFromDivision := fun h
   have u0 : eval 0 u = 1 := by simpa [scaleChain, sub_eq_zero] using v0 _ (Submodule.smul_mem_smul u1 (g1 a))
   refine ⟨u • T.det, (AnalyticDeformation rowSchedule _).smul_mem u ?_, by
     rw [hEvalSmulDet, u0, show (Matrix.of fun i k => M i k 0) = 0 from Matrix.ext fun i k => v0 _ (hMemSpan7 i k)]; simp, fun z d n c => by_contra fun t => ?_⟩
-  · have : ∀ (f : Fin m → ComplexFunction2 e) (s : Finset _), (∀ i, GroundRelation Ω a (f i)) → GroundRelation Ω (s.card * a) (∏ i ∈ s, f i) := fun f s h => by
+  · have : ∀ (f : Fin m → ComplexFunction2 e) (s : Finset _), (∀ i, HasHolomorphicBoundaryBound Ω a (f i)) → HasHolomorphicBoundaryBound Ω (s.card * a) (∏ i ∈ s, f i) := fun f s h => by
       induction s using Finset.cons_induction with
       | empty => exact g1 _
       | cons i s n ih => rw [Finset.prod_cons, Finset.card_cons, add_one_mul, add_comm]; exact groundRelation_mul (h i) ih
     rw [Matrix.det_apply]
-    refine sum_mem fun σ _ => zsmul_mem ((congrArg (fun n => GroundRelation Ω (n * a) _) (Finset.card_fin m)).mp (this (fun i => T (σ i) i) _ fun i =>
+    refine sum_mem fun σ _ => zsmul_mem ((congrArg (fun n => HasHolomorphicBoundaryBound Ω (n * a) _) (Finset.card_fin m)).mp (this (fun i => T (σ i) i) _ fun i =>
       (AnalyticDeformation rowSchedule a).add_mem ?_ (Submodule.smul_le_right (hMemSpan7 _ _)))) _
     rw [Matrix.diagonal_apply]
     split_ifs
@@ -160,4 +160,4 @@ theorem vanishing_order_statement_holds : vanishingFunctionFromDivision := fun h
     simp only [map_sum, map_mul, map_pow, eval_X, show ∀ i, eval z (p i) = 0 from congrFun this, mul_zero, Finset.sum_const_zero] at h
     exact eq_zero_of_pow_eq_zero ((mul_eq_zero.1 h.symm).resolve_left t.1)
 
-end PureShimura2.hPowDiv2.ChartAmalgamation
+end PureShimura2.SubdataAndModularForms.ChartAmalgamation

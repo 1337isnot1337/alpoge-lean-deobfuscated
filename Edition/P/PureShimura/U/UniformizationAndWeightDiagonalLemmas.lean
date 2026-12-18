@@ -8,7 +8,7 @@ import P.PureShimura.F.FrobeniusEquivariantLatticeAutomorphismLifts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -67,7 +67,7 @@ theorem exists_extension_chart (γ : IsGoodRing H A) (w : ∀ i, |H.wt i ⬝ᵥ 
           z ⟨ε.symm ⟨s, t.symm, trivial⟩, by simp⟩)), zero_mul]) fun _ => rfl
     have : (of fun i j => (g *ᵥ (y i + b.A i)) (ε j).1) = (of fun i j => b.A i (ε j).1) * (of fun i j => g (ε i) (ε j))ᵀ :=
       Matrix.ext fun i j => (hReindexedSum _ j).symm.trans (Finset.sum_congr rfl fun r _ => by
-        have hAdMem : ad H.L A (y i) ∈ TaggedSlotIndex H A (scaled_adjoint_product_nonneg μ) := by
+        have hAdMem : ad H.L A (y i) ∈ TaggedSlotIndex H A (nonnegDotSubmonoid μ) := by
           rw [← hy]
           exact mem_subfamily_iff.2 (isWeightTriangular_iff_subFamily.1 (isWeightTriangular_mul (inv10 f v) fun r s z => (congrArg (b.d i) (f r s z)).trans (map_zero _)))
         rw [Pi.add_apply, γ.toTaggedIndex.apply_eq_zero_of_ad_mem hAdMem (i := ε r) fun z => absurd (le_of_le_of_eq z (ε r).2.1 : (0 : ℤ) ≤ -1) (by omega), zero_add]
@@ -155,4 +155,4 @@ theorem exists_idempotent_detecting (hp : p.Prime) (hc : c < p) (κ : isDefinedA
       (by rw [← map_sum, o.complete, map_one]; exact one_ne_zero)
     exact x (by rw [← o.mul_sum_of_mem (s := s) (Finset.mem_filter.2 ⟨Finset.mem_univ i, F, _, f, z, x, h⟩), map_mul, e, mul_zero])
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a growth hypothesis and a tensor-product bound to control the sum of valuations
-of an auxiliary graded family and a nonzero transformed family.
+For good data with T₀ and the label sum nonzero, uses induction on components to bound
+their combined value from label cost, support integrals, node entropies and error terms.
 -/
 
 module
@@ -19,8 +19,8 @@ variable {B Z W V Z₀ W₀ : Type} {X X₀ : V → Type} [Fintype B] [Decidable
   [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [Fintype Z₀] [Fintype W₀] [∀ v, Fintype (X₀ v)]
 
 theorem graded_action_add_val_le (F : Flat) [Nonempty V] {D : PlanarGrowthData B} {ε γ₀ G Φ : ℝ} (hD :
-    D.Good ε γ₀) (T : StructuralData B Z W V X)
-    (T₀ : StructuralData B Z₀ W₀ V X₀) (h0 : T₀ ≠ 0) (y : V → EuclideanPlane) (hG : Flat.halfSupportIntegral
+    D.Good ε γ₀) (T : GradedTensor B Z W V X)
+    (T₀ : GradedTensor B Z₀ W₀ V X₀) (h0 : T₀ ≠ 0) (y : V → EuclideanPlane) (hG : Flat.halfSupportIntegral
         (D.extendedPositions y) ≤ G) (t : Decoration D Z W)
     (hact : t.weightedLabelSum T ≠ 0)
     (hΦ : HasLabelCostBound F.toTensorValuation (T.tensor2 T₀) y D.node D.pos Φ fun b => halfSupportIntegral2 (D.nodePoints b))

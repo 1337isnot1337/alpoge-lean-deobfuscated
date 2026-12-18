@@ -12,9 +12,9 @@ open Matrix Complex Filter Topology PureShimura2.L ProjectionAlgebra KillingDual
 variable {D : Datum2} {N M : ℕ} {u v : SquareMatrix D.n ℤ} {γ β : IntGL D.n} {y : Vec2 D.n ℝ}
 
 theorem linear_combination_not_torsion (c2 : F.hTwoLeC) (h : γ ∈ D.level2 3) (hy : y ∈ D.X) (e : act2 γ y = y) : γ = 1 := by
-  have b : project2 (⊥ : ShiftedBaseIndex D.n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x a => by
+  have b : project2 (⊥ : RationalSubspace D.n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x a => by
     rw [show x = 0 from a]; exact funext fun _ => Rat.cast_zero)
-  have w : D.scheme_bound_of_auxiliary_inputs ⊥ y = {y} := Set.ext fun x => ⟨fun a => sub_eq_zero.1 (b.le a.2), fun a => by
+  have w : D.subspaceSlice ⊥ y = {y} := Set.ext fun x => ⟨fun a => sub_eq_zero.1 (b.le a.2), fun a => by
     rw [show x = y from a]; exact ⟨hy, by rw [sub_self]; exact zero_mem _⟩⟩
   have := (c2 D ⊥ y γ h ⟨⟨hy, fun x a z _ => by rw [show x = 0 from a, ad_zero, zero_mulVec]; rfl, fun x a => by
     rw [show countable_algebraicClosure_rat x = 0 from b.le (cast_mem_realSpan a), mulVec_zero]; exact zero_mem _⟩, fun _ _ _ => bot_le⟩ (by rw [w, Set.image_singleton, e])).2
@@ -45,13 +45,13 @@ theorem mem_congruenceSubgroup_of (h : γ ∈ D.level2 3) (e : queryKey (ZMod N)
 theorem dropUnit (h : M ∣ N) (e : queryKey (ZMod N) u = queryKey (ZMod N) v) : queryKey (ZMod M) u = queryKey (ZMod M) v :=
   sameValueAt_iff_reduce_eq.1 fun i j => (Int.natCast_dvd_natCast.2 h).trans (sameValueAt_iff_reduce_eq.2 e i j)
 
-theorem exists_level_separating_family (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (D : Datum2) : ∃ (N₁ : ℕ) (ι : Type) (_ : Fintype ι) (γ : ι → IntGL D.n), 0 < N₁ ∧
+theorem exists_level_separating_family (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (D : Datum2) : ∃ (N₁ : ℕ) (ι : Type) (_ : Fintype ι) (γ : ι → IntGL D.n), 0 < N₁ ∧
     (∀ i, γ i ∈ D.level2 3) ∧ ∀ M u v, IsGoodSection (queryKey (ZMod (N₁ * M)) u) → IsGoodSection (queryKey (ZMod (N₁ * M)) v) → (∀ i, ∃ b : SquareMatrix D.n (ZMod (N₁ * M)),
       queryKey (ZMod (N₁ * M)) u * queryKey (ZMod (N₁ * M)) (γ i).1 = b * queryKey (ZMod (N₁ * M)) u ∧
         queryKey (ZMod (N₁ * M)) v * queryKey (ZMod (N₁ * M)) (γ i).1 = b * queryKey (ZMod (N₁ * M)) v) → sameValueAt M u v := by
-  obtain ⟨e, he, -⟩ := f670928 D
+  obtain ⟨e, he, -⟩ := hIdempotentExists D
   obtain ⟨V, t, s, sp⟩ := rowSchedule D 3 three_pos dvd_rfl
-  obtain ⟨π, h, hRest⟩ := blockProjectionMatrix overflow_le_bucket_capacity f670928 flip_conjugate_holds he t s
+  obtain ⟨π, h, hRest⟩ := blockProjectionMatrix overflow_le_bucket_capacity hIdempotentExists flip_conjugate_holds he t s
   choose n c g hg using fun i => Submodule.mem_span_set'.1 (sp _ (hRest (Pi.single i 1)))
   choose γ hGammaSpec15 invGamma using fun i j => (g i j).2
   obtain ⟨⟨b, hBMem⟩, hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ)
@@ -75,7 +75,7 @@ theorem exists_level_separating_family (overflow_le_bucket_capacity : F.SpecialL
       exact funext fun k => by simp [matrixCentralizer]
     have := (he.2 (countable_algebraicClosure_rat (matrixCentralizer (b • Pi.single i 1 - a)))).2 y hy
     rwa [show e *ᵥ _ = 0 by rw [e0, ← realMatrix_mulVec_cast, mulVec_mulVec, show realMatrix (1 - π) = realMatrix 1 - realMatrix π from map_sub (ratMatrixMap ℝ) _ _, realMatrix_one, mul_sub,
-      mul_one, h.f670928, sub_self, zero_mulVec], sub_zero] at this
+      mul_one, h.mul_realMatrix_eq, sub_self, zero_mulVec], sub_zero] at this
   refine Int.dvd_of_mul_dvd_mul_left (Nat.cast_ne_zero.2 hAbsPos.ne') ?_
   rw [← Nat.cast_mul, Int.natCast_natAbs, ← abs_dvd_abs, abs_mul, abs_abs, ← abs_mul, abs_dvd_abs, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
   generalize ((killingMatrix2 D.L ℤ).det * b).natAbs * M = N at *

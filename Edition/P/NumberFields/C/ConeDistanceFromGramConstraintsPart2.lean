@@ -16,7 +16,7 @@ variable {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X]
 
 theorem dist_box_le_zero_of_gram_bounds {h z V : X} {c : ℝ≥0} {κ : ℝ} (hGramLower8 : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z)
     (hDistHV : dist h V ≤ c * norm2 z) (hzV : pairing2 z V = 2 * norm2 z ^ 2 - κ) : dist h (c • z ⊞₂ V) ≤ 0 := by
-  have hy := inner_box_left_of_compatible h (c • z) V
+  have hy := inner_add_le_inner_box h (c • z) V
   rw [inner_smul_right2] at hy
   have hn := normOf_box_sq (c • z) V
   rw [normOf_smul, inner_smul_left2] at hn
@@ -39,7 +39,7 @@ theorem dist_double_eq_sqrt_of_gram {z V : X} {κ : ℝ} (hGramEq11 : pairing2 V
 
 theorem dist_box_scaled_le_dist_double (z V : X) (c : ℝ≥0) : dist (c • z ⊞₂ V) ((c + 2) • z) ≤ dist V ((2 : ℝ≥0) • z) := by
   rw [← smul_box_smul_same c 2 z]
-  simpa using dist_box_eq_of_compatible (c • z) V (c • z) ((2 : ℝ≥0) • z)
+  simpa using dist_box_le_add_dist (c • z) V (c • z) ((2 : ℝ≥0) • z)
 
 end ScaledDistanceBoundOfGram
 

@@ -12,7 +12,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.LevelBoundAlgebraic
+namespace PureShimura2.PadicLevelBounds.LevelBoundAlgebraic
 open Matrix NumberField Finset
 open W (reindexRat AdmissibleExtension)
 open GeometricPointStabilizers (absoluteConstsBounded)
@@ -20,10 +20,10 @@ variable {D D' : Datum2} {i : Support2 D D'} {c q c₁ C C' q₁ : ℕ} {s : Bou
 set_option maxHeartbeats 800000 in
 def rowSchedule {X : Prop} {α : Type} {P : α → Prop} (_ : X → ∃ a, P a) := P
 def extractPredicate {X : Prop} {α β : Type} {γ : β → Type} {P : α → ∀ b, γ b → Prop} (_ : X → ∃ a b c, P a b c) := P
-def definableLevelBoundStatement [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] (S : Scheme2) : Prop := ∀ D D' : Datum2, hPowDiv2.hasBoundedRepresentationData D → PureShimuraBounds2.T.ExponentVector ((PureShimuraBounds2.T.Condition D).conj2 (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.affineLineGrading 8) PureShimuraBounds2.T.Condition fun c₁ : ℕ =>
-  ∀ level9 r z, extractPredicate (fun h : hPowDiv2.ModelProjectiveEmbeddingBounds S ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2 c₁) level9 r z → PureShimuraBounds2.T.ExponentVector ((PureShimuraBounds2.T.Condition D).conj2 (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.affineLineGrading 8) PureShimuraBounds2.T.Condition fun n : ℕ =>
+def definableLevelBoundStatement [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] (S : Scheme2) : Prop := ∀ D D' : Datum2, SubdataAndModularForms.hasBoundedRepresentationData D → PureShimuraBounds2.T.ExponentVector ((PureShimuraBounds2.T.Condition D).conj2 (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.affineLineGrading 8) PureShimuraBounds2.T.Condition fun c₁ : ℕ =>
+  ∀ level9 r z, extractPredicate (fun h : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S ∧ SubdataAndModularForms.hasBoundedRepresentationData D => h.1 D h.2 c₁) level9 r z → PureShimuraBounds2.T.ExponentVector ((PureShimuraBounds2.T.Condition D).conj2 (PureShimuraBounds2.T.Condition D')) (PureShimuraBounds2.T.affineLineGrading 8) PureShimuraBounds2.T.Condition fun n : ℕ =>
     ∀ j : ℕ, PureShimuraBounds2.T.ExponentVector ((((PureShimuraBounds2.T.Condition D).conj2 (PureShimuraBounds2.T.Condition D')).conj2 (PureShimuraBounds2.T.Condition level9)).conj2 (PureShimuraBounds2.T.Condition j)) (PureShimuraBounds2.T.affineLineGrading 8) PureShimuraBounds2.T.Condition
-      (rowSchedule fun h : rowSchedule (fun h : GeometricPointStabilizers.uniformLevelBound ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D D' h.2) n => h j)
+      (rowSchedule fun h : rowSchedule (fun h : GeometricPointStabilizers.uniformLevelBound ∧ SubdataAndModularForms.hasBoundedRepresentationData D => h.1 D D' h.2) n => h j)
 theorem definable_level_bound_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] : ∀ S, T.boundedAbelianFrameLift → T.conductorBoundStatement → T.liftedCellExistsStatement → cellCountingStatement → T.cellOrbitBoundStatement → AdmissibleFamilyFromBasis → T.BoundedIndexPreimageSubgroup → T.ModularImageFiniteIndex → T.ModelTransitionBounds → T.divisorCountBounds → definableLevelBoundStatement S := by
   intro S boundedAbelianFrameLift_of_parts hScaleSpec8 liftedCellExists_of_inputs hAuxHyp cell_orbit_bound_of_fixed_point set idempotent_bound_holds modularImageFiniteIndex_of_inputs exists_bounded_algebraic_lift divisor_bound_holds D D' cr
   have hWD : W.isIrreducibleDatum D := let ⟨_, _, _, _, _, _, _, _, h⟩ := cr; h.cut.chartData2.1
@@ -153,4 +153,4 @@ theorem definable_level_bound_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBo
       _ = _ := by rw [h₄]; ring
   · obtain ⟨G₁, a, b, d⟩ := g2 G ρ hRhoSpec fun l m ϱ li => idempotent_bound_holds _ q s τ l m G ρ ρ' ϱ ⟨hRhoSpec, h⟩ li
     exact ⟨G₁, a, b.trans (up ((Nat.mul_le_mul_right _ (by omega)).trans u1) (by omega)), d⟩
-end PureShimura2.hEAux7.LevelBoundAlgebraic
+end PureShimura2.PadicLevelBounds.LevelBoundAlgebraic

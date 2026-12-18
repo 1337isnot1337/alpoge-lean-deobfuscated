@@ -117,8 +117,8 @@ theorem pairing_reindexed_le_frame_target (hH : Quantitative2.BandApproximantExi
     have h2' : norm2 (shiftCopiesGather F) ≤ F.M * E.Z ^ 2 := h2
     rw [hNEq3]
     nlinarith
-  have hVolumeUPrime : E.S.stageFactor.volume3 (E.embedScaled u') = 0 := ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor _
-  have hVolumeU : E.S.stageFactor.volume3 (E.embedScaled u) = 0 := ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor _
+  have hVolumeUPrime : E.S.stageFactor.volume3 (E.embedScaled u') = 0 := ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor _
+  have hVolumeU : E.S.stageFactor.volume3 (E.embedScaled u) = 0 := ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor _
   have hL := E.S.stageFactor.abs_pairing_sub_le_dist (gatherWithCopies F (reindex2 F j)) F.Y hVolumeUPrime
   have hR := E.S.stageFactor.abs_pairing_sub_le_norm F.Y hVolumeUPrime hVolumeU
   have hDistOrigin : dist (E.embedScaled u') ImportedChain.o ≤ E.A * N := by
@@ -127,7 +127,7 @@ theorem pairing_reindexed_le_frame_target (hH : Quantitative2.BandApproximantExi
     rw [normOf_smul]
     exact mul_le_mul_of_nonneg_left hNormU (NNReal.coe_nonneg _)
   have hdn : dist (E.embedScaled u') (E.embedScaled u) ≤ E.A * ε := by
-    refine (ZeroEstimates.Field.Quantitative2.hEmbed10.center_dist_le E.S.stageFactor _ _).trans ?_
+    refine (ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.center_dist_le E.S.stageFactor _ _).trans ?_
     rw [MetricCone.dist_smul_smul2]
     exact mul_le_mul_of_nonneg_left hDistUU (NNReal.coe_nonneg _)
   have hε0 : 0 ≤ ε := le_trans dist_nonneg hDistY

@@ -44,11 +44,11 @@ def LogDerivIntegralRelations : Prop := ∀ (γ σ Ω : Type) [Fintype γ] [Fint
   𝒮.Size2 ρ g → ∃ q : (Fin s → σ ⊕ Fin r) → σ ⊕ Fin r → Fin (G g) → MvPolynomial (Fin s → σ ⊕ Fin r) Ω,
     (∀ I l k, (q I l k).totalDegree ≤ G g) ∧
     ∀ (S' : Type) [Field S'] [Algebra Ω S'] (t : Fin s → S') (ϑ : S'), let c' := algebraMap Ω S' ∘ c
-      𝒮.Regular2 c' t ϑ → ∀ I y, 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I ≠ 0 →
+      𝒮.Regular2 c' t ϑ → ∀ I y, 𝒮.logDerivMinor c' t ϑ I ≠ 0 →
         let v := 𝒮.logDeriv4 c' t ϑ (Sum.elim (fun k => algebraMap Ω S' (D ⟨c k, hc k⟩)) y)
         (∀ j, v (I j) = 0) → ∀ l, v l ^ G g +
-          ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' /
-              𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I) (q I l k) * v l ^ (k : ℕ) = 0
+          ∑ k, aeval (fun I' => 𝒮.logDerivMinor c' t ϑ I' /
+              𝒮.logDerivMinor c' t ϑ I) (q I l k) * v l ^ (k : ℕ) = 0
 
 def DerivationSpanningAssembly : Prop := LogJacobianBounds.DualDerivationsExist2 → DerivationEvalFormula → DerivationSpanning
 def DerivationTangencyAssembly : Prop := LogJacobianBounds.DualDerivationsExist2 →

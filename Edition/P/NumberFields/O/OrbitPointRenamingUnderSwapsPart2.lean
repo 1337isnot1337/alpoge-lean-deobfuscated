@@ -9,7 +9,7 @@ import P.NumberFields.W.WittWordOrbitPointConstructionPart2
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace RenamingOrbitPointCompatibility
@@ -58,7 +58,7 @@ theorem renaming_orbit_point_compat : RenamingOrbitPointCompatibility := by
     exact (hUProps y hy).2.2.1
   have hc' : (teichmullerWordSum u').CompatibleOrder (m + 1) (liftedGeneratorAction g w) :=
     compatibleOrder_trans (compatibleOrder_symm (liftedGeneratorAction_word_congr g u)) (liftedGeneratorAction_congr g huw)
-  have step : ∀ E, h • mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u)) = mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u')) :=
+  have step : ∀ E, h • mapFilt hφ (X.a s • X.levelOrbitPoint E (inverseFrobeniusWord E u)) = mapFilt hφ (X.a s • X.levelOrbitPoint E (inverseFrobeniusWord E u')) :=
     fun E => by
       have e := hLimAux hz hzAux p W D S U lam m hU hI ok ι Ω κ X φ hφ link h g s i E (inverseFrobeniusWord E u) hs hiBound
         (fun l hl => by
@@ -68,12 +68,12 @@ theorem renaming_orbit_point_compat : RenamingOrbitPointCompatibility := by
       simp [u', inverseFrobeniusWord, List.map_map, Function.comp_def]
   obtain ⟨c₁, h₁⟩ := O.word u w (fun l hl => (hUProps l hl).1) huw
   obtain ⟨c₂, h₂⟩ := O.word u' (liftedGeneratorAction g w) hUZero hc'
-  have t₁ : HasGeometricApproximation p (fun E => mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u'))) (h • mapFilt hφ (X.a s • O.pt w)) :=
+  have t₁ : HasGeometricApproximation p (fun E => mapFilt hφ (X.a s • X.levelOrbitPoint E (inverseFrobeniusWord E u'))) (h • mapFilt hφ (X.a s • O.pt w)) :=
     ⟨c₁, h₁.mono fun E hE => by
       dsimp only at hE ⊢
       rw [← step E]
       exact controlled_smul h ((approx_mapFilt_iff hφ).2 (hE.smul _))⟩
-  have t₂ : HasGeometricApproximation p (fun E => mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u')))
+  have t₂ : HasGeometricApproximation p (fun E => mapFilt hφ (X.a s • X.levelOrbitPoint E (inverseFrobeniusWord E u')))
       (mapFilt hφ (X.a s • O.pt (liftedGeneratorAction g w))) :=
     ⟨c₂, h₂.mono fun E hE => (approx_mapFilt_iff hφ).2 (hE.smul _)⟩
   exact (lim p W.M _).2.1 _ _ t₁ t₂

@@ -13,7 +13,7 @@ public import P.Auxiliary.L.LevelPointRenamingInvariance
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.compat14
+namespace AuxiliaryTheory.GrowthScaleModels.compat14
 open GrowthScale HeightModel Density2
 
 variable {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ]
@@ -107,4 +107,4 @@ theorem eventually_exists_delta_sq_bounds (c c' : ℝ) {M η : ℝ} (hM : 0 ≤ 
   nlinarith [mul_le_mul_of_nonneg_right this (pow_nonneg (zero_le_one.trans hu) 3),
     mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hu (show 2 ≤ 3 by norm_num)) hA]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.compat14
+end AuxiliaryTheory.GrowthScaleModels.compat14

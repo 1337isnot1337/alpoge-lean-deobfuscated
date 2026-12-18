@@ -31,7 +31,7 @@ private theorem val_one3 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K 
 
 private theorem val_inv_of_mem2 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) {a : K} (ha : a ∈ z.A)
     (hi : a⁻¹ ∈ z.A) (h0 : a ≠ 0) : z.val a⁻¹ = (z.val a)⁻¹ := by
-  have h := mem_and_val_mul z ha hi
+  have h := val_mul_of_mem z ha hi
   rw [mul_inv_cancel₀ h0, val_one3] at h
   exact eq_inv_of_mul_eq_one_right h.symm
 
@@ -186,7 +186,7 @@ theorem local_form_bound_step : EffectiveTranscendence.LocalFormBoundStep := by
   have hNormLeMax : ∀ i, w.norm (z.val (f i)) ≤ w.norm (z.val (f i0)) := fun i => by
     rw [hi0Max]; exact le_ciSup (f := fun i => w.norm (z.val (f i))) (Finite.bddAbove_range _) i
   have hValNeZero : z.val (f idxNe) ≠ 0 := by
-    have h := mem_and_val_mul z (hfA idxNe) (hfInvMem idxNe)
+    have h := val_mul_of_mem z (hfA idxNe) (hfInvMem idxNe)
     rw [mul_inv_cancel₀ hi1, val_one3] at h
     exact left_ne_zero_of_mul_eq_one h.symm
   have hNormPosMax : 0 < w.norm (z.val (f i0)) := (hNormPos2 _ hValNeZero).trans_le (hNormLeMax idxNe)
@@ -196,7 +196,7 @@ theorem local_form_bound_step : EffectiveTranscendence.LocalFormBoundStep := by
   have hRatioNeZero : ratio ≠ 0 := by rw [hRatioEq]; exact div_ne_zero (pow_ne_zero _ (P.x_ne bMax)) hfNeZero
   have hRatioAlg : AlgOfSize2 (G (G g)) (P.x ∘ T) ratio := hRatioEq ▸ hbs bMax i0 hfNeZero
   have hValRatio : z.val ratio = z.val (P.x bMax) ^ k * (z.val (f i0))⁻¹ := by
-    rw [hRatioEq, div_eq_mul_inv, mem_and_val_mul z (z.A.pow_mem (hxA bMax) k) (hfInvMem i0), val_pow_of_mem5 z (hxA bMax),
+    rw [hRatioEq, div_eq_mul_inv, val_mul_of_mem z (z.A.pow_mem (hxA bMax) k) (hfInvMem i0), val_pow_of_mem5 z (hxA bMax),
       val_inv_of_mem2 z (hfA i0) (hfInvMem i0) hfNeZero]
   have hNormRatio : w.norm (z.val ratio) = w.norm (z.val (P.x bMax)) ^ k * (w.norm (z.val (f i0)))⁻¹ := by
     rw [hValRatio, (hl _ _).1, place_norm_pow2 hPL, (hl _ 1).2.1]
@@ -209,7 +209,7 @@ theorem local_form_bound_step : EffectiveTranscendence.LocalFormBoundStep := by
   have htEq : ∀ j, t j = P.x j / P.x bMax := fun j => by rw [htd]
   have htA : ∀ j, t j ∈ z.A := fun j => htEq j ▸ hA (by omega) (hDivAlg bMax j)
   have hvt : ∀ j, z.val (t j) = z.val (P.x j) * (z.val (P.x bMax))⁻¹ := fun j => by
-    rw [htEq, div_eq_mul_inv, mem_and_val_mul z (hxA j) (hInvMem bMax), val_inv_of_mem2 z (hxA bMax) (hInvMem bMax) (P.x_ne bMax)]
+    rw [htEq, div_eq_mul_inv, val_mul_of_mem z (hxA j) (hInvMem bMax), val_inv_of_mem2 z (hxA bMax) (hInvMem bMax) (P.x_ne bMax)]
   have hnt : ∀ j, w.norm (z.val (t j)) ≤ 1 := fun j => by
     rw [hvt, (hl _ _).1, (hl _ 1).2.1, ← div_eq_mul_inv, div_le_one hNormPos]
     exact hle j

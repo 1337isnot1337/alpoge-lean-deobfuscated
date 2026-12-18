@@ -1,6 +1,10 @@
 /- Reading edition
 Transfers the tangent translation bound to arbitrary finite index types by reindexing
 polynomials, partial derivatives, logarithmic tangent conditions and tangent heights.
+Warnings: `Small2` is the degree and coefficient bound on a polynomial, and
+`coeffNatAbsSum5` is the sum of the absolute values of its coefficients. `jacobian5` is
+the Jacobian determinant. `hc` carries two meanings, a coefficient bound and a
+composition equality, and stays unchanged.
 -/
 
 module
@@ -89,7 +93,7 @@ end FiniteTypeTangentTranslationBound
 
 open FiniteTypeTangentTranslationBound in
 theorem tangent_translation_bound_reindex : FiniteTypeTangentTranslationBound := by
-  intro K k g κ m T hT σ ν _ _ _ _ X ρ x V J hs hr hK hX hρ hRhoAux hx hV hVAux hSpanInput hh hL
+  intro K k g κ m T hT σ ν _ _ _ _ X ρ x V J hs hr hK hX hρ hRhoAux hx hV hDerivValues hSpanInput hh hL
   obtain ⟨e⟩ : Nonempty (σ ≃ Fin (card σ)) := ⟨Fintype.equivFin σ⟩
   obtain ⟨e'⟩ : Nonempty (ν ≃ Fin (card ν)) := ⟨Fintype.equivFin ν⟩
   let E : σ ⊕ ν ≃ Fin (card σ) ⊕ Fin (card ν) := Equiv.sumCongr e e'
@@ -112,7 +116,7 @@ theorem tangent_translation_bound_reindex : FiniteTypeTangentTranslationBound :=
     simp only [AlgHom.mapMatrix_apply, map_apply, of_apply, reindex_apply, submatrix_apply]
     rw [hj, aeval_pderiv_rename_equiv]
   · simp [E, hV, e.symm.injective.eq_iff]
-  · rw [← hVAux (e.symm a) (e'.symm i)]
+  · rw [← hDerivValues (e.symm a) (e'.symm i)]
     refine Fintype.sum_equiv E.symm _ _ fun l => ?_
     rw [submatrix_apply, ← aeval_pderiv_rename_equiv E x _ (E.symm l), Equiv.apply_symm_apply]
   · exact (Fintype.sum_equiv E.symm _ _ fun l => rfl).trans_le hh

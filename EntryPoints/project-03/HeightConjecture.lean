@@ -15,8 +15,8 @@ namespace ReadingEdition.HeightConjectureAdapter
 
 open HeightConjectureEquiv renaming
   iff → heightConjectureStatementIff
-open ArithmeticCore.AbelianHeights2.ArtinSchreier (importedStableHeightBound importedDegreeStability)
-open ArithmeticCore.AbelianHeights2.ArtinSchreier (importedSlopeSharpness)
+open ArithmeticCore.AbelianHeights2.Semiabelian2 (importedStableHeightBound importedDegreeStability)
+open ArithmeticCore.AbelianHeights2.Semiabelian2 (importedSlopeSharpness)
 open ArithmeticCore.Effective.DualAssembly (importedStableNeronHeightBound importedAllVarietiesOccurInFamilies)
 
 -- The reverse direction of the equivalence reduces the public conjecture to the five

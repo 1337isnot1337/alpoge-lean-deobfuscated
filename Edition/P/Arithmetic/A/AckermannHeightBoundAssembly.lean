@@ -11,7 +11,7 @@ namespace ArithmeticCore.DoubleExpInput
 
 open V.Vojta HeightTransfer2 EffectiveSectionBounds
 
-theorem importedIteratedJumpAckermannBound (mono : ProjectiveHeights2.BasicProperties2) {m : ℕ} (hm : 16 ≤ m) (levels : OrderedLevels fun n => n * 2 ^ 2 ^ (n + 12))
+theorem specialization_and_family_bounds_of_lift (mono : ProjectiveHeights2.BasicProperties2) {m : ℕ} (hm : 16 ≤ m) (levels : OrderedLevels fun n => n * 2 ^ 2 ^ (n + 12))
     {P : (ℕ → ℕ) → Prop} (step : ∀ G G', Lift G G' → finiteFamilyBounds G → P G') :
     (SpecializationHeightBound2 fun g => ack (m + 3) (g + 5)) ∧ (finiteFamilyBounds fun g => ack (m + 5) (g + 5)) ∧
       P fun g => ack (m + 5) (g + 5) := by

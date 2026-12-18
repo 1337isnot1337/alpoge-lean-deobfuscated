@@ -32,8 +32,8 @@ theorem CanonicalHeights2.P.height_condition_of_normalization (cellsFromWires : 
   replace f2 : ∀ a, ∃ c' ≠ (0 : Q), ∀ c : Q, map_mem2 F' (c • A (x a)) = (c ^ 4 * c') • A (x (2 • a)) := f2
   have hNeZero : ∀ a, A (x a) ≠ 0 := fun a => A.map_ne_zero_iff.2 (E.ResidueVector.ne a)
   obtain ⟨p1, p2, hFin⟩ := right_base_of_compatible_forms A m.right_base_of_compatible_forms
-  obtain ⟨I, hI, v⟩ : ∃ I : Ideal (DerivationHeights.hFLe3 M Q), BoundContext.Hom I ∧ ∀ P, P ∈ I ↔ VanishesToOrder (A ∘ x) P :=
-    ⟨DerivationHeights.IntegralChangeOfBasis.transfer_coefficient_sum_vanishing (Set.range (A ∘ x)), DerivationHeights.IntegralChangeOfBasis.homogeneous_component_mem_cone_ideal3 _, fun P => DerivationHeights.IntegralChangeOfBasis.mem_homogeneousVanishing_iff.trans Set.forall_mem_range⟩
+  obtain ⟨I, hI, v⟩ : ∃ I : Ideal (DerivationHeights.FinSuccPolynomial M Q), BoundContext.Hom I ∧ ∀ P, P ∈ I ↔ VanishesToOrder (A ∘ x) P :=
+    ⟨DerivationHeights.IntegralChangeOfBasis.coneVanishingIdeal (Set.range (A ∘ x)), DerivationHeights.IntegralChangeOfBasis.homogeneous_component_mem_cone_ideal3 _, fun P => DerivationHeights.IntegralChangeOfBasis.mem_homogeneousVanishing_iff.trans Set.forall_mem_range⟩
   have hIdealLe : ∀ a (c : Q), I ≤ defectIdeal Q (c • A (x a)) := fun a c P b => (v P).1 b a c
   have hVanishImp : ∀ z, (∀ P ∈ I, P.totalDegree ≤ κ → eval z P = 0) → ∃ a, ∃ c : Q, z = c • A (x a) := fun z h =>
     cut2 A m.cut 0 z fun P a b => h P ((v P).2 a) (b.totalDegree_le.trans hBetaLeKappa)

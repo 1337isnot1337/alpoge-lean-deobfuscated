@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open Function
 
@@ -29,21 +29,21 @@ theorem block_min_gram_map_of_injective {f : σ → σ'} (hf : Injective f) (κ 
     blockMinGram σ' n κ (Prod.map f id p) (Prod.map f id q) = blockMinGram σ n κ p q := by
   simp only [blockMinGram, Prod.map_fst, Prod.map_snd, id_eq, hf.eq_iff]
 
-theorem pairing_extend_zero_eq_sum (S : FrobeniusData d n) {f : σ → σ'} (hf : Injective f) (w : σ × Fin n → ℝ≥0) (b : σ' × Fin n → ℝ) :
-    product_le_sections S (fun x => ((Function.extend (Prod.map f id) w 0 x : ℝ≥0) : ℝ)) b =
+theorem pairing_extend_zero_eq_sum (S : PrimePowerApproximationData d n) {f : σ → σ'} (hf : Injective f) (w : σ × Fin n → ℝ≥0) (b : σ' × Fin n → ℝ) :
+    blockMinGramForm S (fun x => ((Function.extend (Prod.map f id) w 0 x : ℝ≥0) : ℝ)) b =
       ∑ p, (w p : ℝ) * ∑ y, blockMinGram σ' n S.κ (Prod.map f id p) y * b y := by
   have hF : Injective (Prod.map f (id : Fin n → Fin n)) := hf.prodMap injective_id
-  unfold product_le_sections
+  unfold blockMinGramForm
   simp_rw [mul_assoc, ← Finset.mul_sum]
   exact sum_extend_zero_mul_of_injective hF w _
 
-theorem weighted_bound_extend_zero (S : FrobeniusData d n) {f : σ → σ'} (hf : Injective f) (w : σ × Fin n → ℝ≥0) :
+theorem weighted_bound_extend_zero (S : PrimePowerApproximationData d n) {f : σ → σ'} (hf : Injective f) (w : σ × Fin n → ℝ≥0) :
     hRelation3 S (Function.extend (Prod.map f id) w 0) 0 = hRelation3 S w 0 := by
   have hF : Injective (Prod.map f (id : Fin n → Fin n)) := hf.prodMap injective_id
   simp only [hRelation3, Pi.zero_apply, NNReal.coe_zero, sub_zero]
   congr 1
   rw [pairing_extend_zero_eq_sum S hf]
-  unfold product_le_sections
+  unfold blockMinGramForm
   refine Finset.sum_congr rfl fun p _ => ?_
   have h := sum_extend_zero_mul_of_injective hF w fun y => blockMinGram σ' n S.κ (Prod.map f id p) y
   simp_rw [mul_comm (blockMinGram σ' n S.κ (Prod.map f id p) _)]
@@ -60,7 +60,7 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
 theorem affine_height_eq_sum (K : ValueContext d n) {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) :
     K.affineHeight2 z a = ∑ p, (a p : ℝ) * ((((p.2 : ℕ) : ℝ) + 1) * K.S.κ * z p.1) := by
   rw [Fintype.sum_prod_type]
-  unfold ValueContext.affineHeight2 EffectiveMixedShimuraModelForm.mass2
+  unfold ValueContext.affineHeight2 GrowthScaleModels.mass2
   refine Finset.sum_congr rfl fun α _ => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_

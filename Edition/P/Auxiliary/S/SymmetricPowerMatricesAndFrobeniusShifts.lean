@@ -127,21 +127,21 @@ theorem distinct_chart_jet_matrix {k : ℕ} (g : Fin k → Matrix (Fin 2) (Fin 2
 
 namespace FrobeniusData
 variable (Λ : FrobeniusData K)
-theorem up_down2 (f : ℕ) (s : OnePoint K) : Λ.up f (Λ.exists_root_of_pow_eq f s) = s := by
-  cases s <;> simp [up, exists_root_of_pow_eq, (Function.LeftInverse.iterate Λ.φ.apply_symm_apply f) _]
-theorem down_up2 (f : ℕ) (s : OnePoint K) : Λ.exists_root_of_pow_eq f (Λ.up f s) = s := by
-  cases s <;> simp [up, exists_root_of_pow_eq, (Function.LeftInverse.iterate Λ.φ.symm_apply_apply f) _]
-@[simp] theorem frobenius_zero_apply (s : OnePoint K) : Λ.exists_root_of_pow_eq 0 s = s := by
-  cases s <;> simp [exists_root_of_pow_eq]
-@[simp] theorem one_down (f : ℕ) (s : OnePoint K) : (one2 K).exists_root_of_pow_eq f s = s := by
-  cases s <;> simp [exists_root_of_pow_eq, one2]
-theorem up_one_down_succ (f : ℕ) (s : OnePoint K) : Λ.up 1 (Λ.exists_root_of_pow_eq (f + 1) s) = Λ.exists_root_of_pow_eq f s := by
+theorem up_down2 (f : ℕ) (s : OnePoint K) : Λ.up f (Λ.onePointInverseIterate f s) = s := by
+  cases s <;> simp [up, onePointInverseIterate, (Function.LeftInverse.iterate Λ.φ.apply_symm_apply f) _]
+theorem down_up2 (f : ℕ) (s : OnePoint K) : Λ.onePointInverseIterate f (Λ.up f s) = s := by
+  cases s <;> simp [up, onePointInverseIterate, (Function.LeftInverse.iterate Λ.φ.symm_apply_apply f) _]
+@[simp] theorem frobenius_zero_apply (s : OnePoint K) : Λ.onePointInverseIterate 0 s = s := by
+  cases s <;> simp [onePointInverseIterate]
+@[simp] theorem one_down (f : ℕ) (s : OnePoint K) : (one2 K).onePointInverseIterate f s = s := by
+  cases s <;> simp [onePointInverseIterate, one2]
+theorem up_one_down_succ (f : ℕ) (s : OnePoint K) : Λ.up 1 (Λ.onePointInverseIterate (f + 1) s) = Λ.onePointInverseIterate f s := by
   have h : ∀ x, Λ.φ (Λ.φ.symm^[f] (Λ.φ.symm x)) = Λ.φ.symm^[f] x := fun x => by
     rw [← Function.iterate_succ_apply, Function.iterate_succ_apply', RingEquiv.apply_symm_apply]
-  cases s <;> simp [up, exists_root_of_pow_eq, h]
-theorem down_up_comm (f e : ℕ) (s : OnePoint K) : Λ.exists_root_of_pow_eq f (Λ.up e s) = Λ.up e (Λ.exists_root_of_pow_eq f s) := by
+  cases s <;> simp [up, onePointInverseIterate, h]
+theorem down_up_comm (f e : ℕ) (s : OnePoint K) : Λ.onePointInverseIterate f (Λ.up e s) = Λ.up e (Λ.onePointInverseIterate f s) := by
   have hc : Function.Commute Λ.φ.symm Λ.φ := fun x => by simp
-  cases s <;> simp [up, exists_root_of_pow_eq, (hc.iterate_iterate f e).eq]
+  cases s <;> simp [up, onePointInverseIterate, (hc.iterate_iterate f e).eq]
 theorem pointToModel_up_one (s : OnePoint K) : point2 (Λ.up 1 s) = (Λ.φ (point2 s).1, Λ.φ (point2 s).2) := by
   cases s <;> simp [up, point2]
 end FrobeniusData

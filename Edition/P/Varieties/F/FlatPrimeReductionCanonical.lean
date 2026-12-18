@@ -154,9 +154,9 @@ theorem exists_canonical_comap_valuationSubring (hBaseChange19 : SaturationLaws)
   obtain ⟨μ, μ1, μ2⟩ := exists_injective_avoiding_range2 nN κ
   obtain ⟨l, xl⟩ := Function.ne_iff.1 o.1
   replace xl : x l ≠ 0 := xl
-  have hCombMem : ∀ l' S', ∃ D, X l ^ (E + e₀) * (exists_eval_det_ne_zero_of_indep G ι κ ^ (n + 1)) ^ a * γ l' S' - D * γ l (fun _ => μ) ∈ J := fun l' S' => ⟨_, by
+  have hCombMem : ∀ l' S', ∃ D, X l ^ (E + e₀) * (jacobianMinor G ι κ ^ (n + 1)) ^ a * γ l' S' - D * γ l (fun _ => μ) ∈ J := fun l' S' => ⟨_, by
     have := r2 ι κ μ l' l S' fun _ => μ
-    have dg : (Matrix.of fun i j => jacobianDerivation3 (G ∘ ι) κ (μ i) (X (μ j))) = Matrix.diagonal fun _ => exists_eval_det_ne_zero_of_indep G ι κ := Matrix.ext fun i j => by
+    have dg : (Matrix.of fun i j => jacobianDerivation3 (G ∘ ι) κ (μ i) (X (μ j))) = Matrix.diagonal fun _ => jacobianMinor G ι κ := Matrix.ext fun i j => by
       rw [Matrix.of_apply, (cr N _ O _ κ _).2.2.1 _ (μ2 j), Matrix.diagonal_apply]
       exact if_congr (μ1.eq_iff.trans eq_comm) rfl rfl
     unfold rel at this
@@ -169,7 +169,7 @@ theorem exists_canonical_comap_valuationSubring (hBaseChange19 : SaturationLaws)
     rw [sub_add_cancel] at this
     exact (p0.mem_or_mem this).elim (fun c => (p0.mem_or_mem c).elim (fun c => (ord l).1 (p0.mem_of_pow_mem _ c)) fun c => ne (hOnSup.2 _ (p0.mem_of_pow_mem _ (p0.mem_of_pow_mem _ c))))
       (hDeltaLe4 _ _ rfl)
-  obtain ⟨r, hr⟩ := (hBaseChange19 N O (J ⊔ Ideal.span {u})).2.2.2.2.1 (C π * (X l * exists_eval_det_ne_zero_of_indep G ι κ)) (fun F' _ φ' y o' => by_contra fun c => by
+  obtain ⟨r, hr⟩ := (hBaseChange19 N O (J ⊔ Ideal.span {u})).2.2.2.2.1 (C π * (X l * jacobianMinor G ι κ)) (fun F' _ φ' y o' => by_contra fun c => by
     rw [eval₂_mul, eval₂_mul, eval₂_C, eval₂_X] at c
     obtain ⟨l', S', ne'⟩ := g2 F' φ' y ⟨o'.1, fun f h => o'.2 f (Ideal.mem_sup_left h)⟩ (left_ne_zero_of_mul c)
     obtain ⟨D, r⟩ := hCombMem l' S'
@@ -179,7 +179,7 @@ theorem exists_canonical_comap_valuationSubring (hBaseChange19 : SaturationLaws)
     exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (left_ne_zero_of_mul c)) (pow_ne_zero _ (pow_ne_zero _ (right_ne_zero_of_mul c)))) ne' this) l
   obtain ⟨j, jJ, _, hw, s⟩ := Submodule.mem_sup.1 hr
   obtain ⟨w, rfl⟩ := Ideal.mem_span_singleton'.1 hw
-  obtain ⟨e', v', t⟩ := exists_shift_of_flat fl ir.ne_zero p0 hu l r ((X l * (X l * exists_eval_det_ne_zero_of_indep G ι κ)) ^ r) w (by
+  obtain ⟨e', v', t⟩ := exists_shift_of_flat fl ir.ne_zero p0 hu l r ((X l * (X l * jacobianMinor G ι κ)) ^ r) w (by
     convert jJ using 1
     rw [← mul_pow, mul_left_comm, ← s]
     ring)

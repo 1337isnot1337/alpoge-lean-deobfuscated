@@ -10,7 +10,7 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposure
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.E.InfiniteDepthScaling (hasNormalizedWeights)
@@ -23,11 +23,11 @@ def reductionStabilizerLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι
   ∀ {α : Type} (U : α → LocalSubmoduleFamily K dep) (x : LatticeExpression α), (∀ i, IsStabilizerInvariant (U i)) → IsStabilizerInvariant (K := K) (dep := dep) fun P E => x.eval fun i => U i P E
 def weightedDegreeLowerBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0) (y : A.M.F), 0 < N → (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
-  K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) ((N : ℝ≥0) • G.wt dep s t) y (N * K.invLogPow 50) 10 (K.Q ^ 10) →
+  K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) ((N : ℝ≥0) • G.wt dep s t) y (N * K.invLogPow 50) 10 (K.Q ^ 10) →
   N * (K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) - 3 * K.invLogPow 9 * K.lam * K.J) ≤ A.D y
 def existsStepWithValueLowerBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
-  (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ (w : IsPlaneNorm dep × Fin n → ℝ≥0) (x : A.M.F) (b : ℝ), K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) w x (K.invLogPow 60) 100 1 →
-  norm2 x.center2 ≤ K.Q * K.lam → A.localFiltrationValue a.q a.Λ x ≤ 2 * K.invLogPow 9 * K.lam * K.J →
+  (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ (w : IsPlaneNorm dep × Fin n → ℝ≥0) (x : A.M.F) (b : ℝ), K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) w x (K.invLogPow 60) 100 1 →
+  norm2 x.centerByFirstMoment ≤ K.Q * K.lam → A.localFiltrationValue a.q a.Λ x ≤ 2 * K.invLogPow 9 * K.lam * K.J →
   ∃ l : ℤ, b ≤ l ∧ l ≤ b + 2 * K.invLogPow 4 ∧ -(K.invLogPow 4 * K.J) ≤ A.constrainedValue a.q a.Λ (x.step l)
 def frameEvaluationExistence : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Std → RectangleRepresentation K dep τ → Nonempty a.WeightedFiltrationData
@@ -59,8 +59,8 @@ def RenamingControl : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type}
     K.S.HasModApproxInvariantApprox a.F ((N : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)) (N / (K.Q : ℝ) ^ 15) (90 * K.π) ((K.Q : ℝ) ^ 9 * K.μ)
 def expressionValueGramUpperBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ V : a.WeightedFiltrationData, ∀ (ω : ι → ℝ≥0) (p : A.X a.q) (x : LatticeExpression (G.StageDatum dep (ι → K.C → ℤ))), (∀ l, ω l ≤ 1) →
-  (A.bracket2 a.q).volume3 p = 0 → HasWeightedPointBounds K a.q a.Λ a.F ω p → x.everyAtom a.withinBounds → atomCount x ≤ K.Q →
-  A.constrainedValue a.q p (x.eval V.val) ≤ K.J * pairing2 (Filtration2.indicator2 (x.eval V.val)).center2 (V.x 0 fun β => ω (G.SignedDigitExpansion.slot β)).center2 + K.invLogPow 3 * K.J
+  (A.bracket2 a.q).relativeVolume p = 0 → HasWeightedPointBounds K a.q a.Λ a.F ω p → x.everyAtom a.withinBounds → atomCount x ≤ K.Q →
+  A.constrainedValue a.q p (x.eval V.val) ≤ K.J * pairing2 (Filtration2.indicator2 (x.eval V.val)).centerByFirstMoment (V.x 0 fun β => ω (G.SignedDigitExpansion.slot β)).centerByFirstMoment + K.invLogPow 3 * K.J
 def RectangleThreshold : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ V : a.WeightedFiltrationData, ∀ t : SignedDigitExpansion dep → ℝ≥0, (∀ β, t β ≤ 1) → ∃ x' : A.M.F, dist (V.x 0 t) x' ≤ K.invLogPow 10 ∧
   ∀ S : A.M.Sub Unit, (∀ β, S ≤ V.val ⟨0, 0, Pi.single β 1, 0⟩) → S ≤ x'.step 0

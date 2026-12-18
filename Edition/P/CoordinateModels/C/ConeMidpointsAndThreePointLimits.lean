@@ -37,21 +37,21 @@ theorem mid_norm_sq_le {x y : X} {r : ℝ} (hx : norm2 x ^ 2 ≤ r) (hy : norm2 
 theorem le_gram_mid {z x y : X} {r : ℝ} (hx : r ≤ pairing2 z x) (hy : r ≤ pairing2 z y) : r ≤ pairing2 z (CompleteCATZeroSpace.mid x y) := by
   rw [mid_eq_half_smul_box, inner_smul_right2]
   push_cast
-  linarith [inner_box_left_of_compatible z x y]
+  linarith [inner_add_le_inner_box z x y]
 
-theorem gram_lower_bound_of_dist_le {t u y : X} {δ : ℝ} (h : norm2 t ^ 2 ≤ pairing2 t u) (controlled_approx_of_same_point : dist t y ≤ δ) :
+theorem gram_lower_bound_of_dist_le {t u y : X} {δ : ℝ} (h : norm2 t ^ 2 ≤ pairing2 t u) (hDistLe : dist t y ≤ δ) :
     norm2 y ^ 2 - 3 * norm2 u * δ - δ ^ 2 ≤ pairing2 u y := by
   have t0 := normOf_nonneg t
   have u0 := normOf_nonneg u
-  have δ0 : 0 ≤ δ := dist_nonneg.trans controlled_approx_of_same_point
+  have δ0 : 0 ≤ δ := dist_nonneg.trans hDistLe
   have short : norm2 t ≤ norm2 u := by
     have := h.trans ((le_abs_self _).trans (abs_inner_le_norm_mul_norm t u))
     rcases t0.eq_or_lt with e | pos
     · exact e ▸ u0
     · exact le_of_mul_le_mul_left (by rwa [← pow_two]) pos
-  have hNormLe : norm2 y ≤ norm2 t + δ := (dist_triangle_left y 0 t).trans (by rw [add_comm]; exact add_le_add le_rfl controlled_approx_of_same_point)
+  have hNormLe : norm2 y ≤ norm2 t + δ := (dist_triangle_left y 0 t).trans (by rw [add_comm]; exact add_le_add le_rfl hDistLe)
   have sq := pow_le_pow_left₀ (normOf_nonneg y) hNormLe 2
-  have distBound2 := (inner_sub_le_norm_mul_dist u t y).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point u0)
+  have distBound2 := (inner_sub_le_norm_mul_dist u t y).trans (mul_le_mul_of_nonneg_left hDistLe u0)
   rw [inner_comm u t] at distBound2
   nlinarith [mul_le_mul_of_nonneg_right short δ0]
 
@@ -60,11 +60,11 @@ theorem norm_sq_le_gram_of_approx {u w : X} (C : ℝ)
     (h : ∀ t : ℝ, 0 < t → t ≤ 1 → ∃ w', dist w' w ≤ C * t ∧ (1 - C * t) * norm2 w' ^ 2 ≤ pairing2 u w') :
     norm2 w ^ 2 ≤ pairing2 u w := by
   have small : ∀ n : ℕ, (1 : ℝ) / (n + 1) ≤ 1 := fun n => (div_le_one (by positivity)).2 (by simp)
-  choose w' controlled_approx_of_same_point le using fun n : ℕ => h (1 / (n + 1)) (by positivity) (small n)
+  choose w' hDistLe le using fun n : ℕ => h (1 / (n + 1)) (by positivity) (small n)
   have zero : Tendsto (fun n : ℕ => C * (1 / (n + 1 : ℝ))) atTop (𝓝 0) := by
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul C
   have lim : Tendsto w' atTop (𝓝 w) :=
-    tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) controlled_approx_of_same_point zero)
+    tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) hDistLe zero)
   have left := (zero.const_sub 1).mul ((lim.dist (tendsto_const_nhds (x := (0 : X)))).pow 2)
   rw [sub_zero, one_mul] at left
   exact le_of_tendsto_of_tendsto' left
@@ -76,11 +76,11 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ)
   [DecidableEq (OnePoint K)] {a b c : OnePoint K} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
 include hab hac hbc
 
-theorem norm_threePoint_fiber_le {z : OnePoint K → M.F} (of_equiv2 : Filtration2.IsOpposite (z a) (z c)) (s : OnePoint K) :
+theorem norm_threePoint_fiber_le {z : OnePoint K → M.F} (hOpp : Filtration2.IsOpposite (z a) (z c)) (s : OnePoint K) :
     norm2 (supportFiberLimit p {a, b, c} z s) ≤ norm2 (z b) := by
   have zero : supportFiberLimit p {a, b, c} (Function.update z b 0) s = 0 := by
     rw [supportFiberLimit_subset_zero p _ _ (N := {a, c}) (by simp [Finset.insert_subset_iff]), supportFiberLimit_pair p _ _ hac,
-      Function.update_of_ne hab, Function.update_of_ne hbc.symm, of_equiv2]
+      Function.update_of_ne hab, Function.update_of_ne hbc.symm, hOpp]
     intro v hWitness hv'
     obtain rfl : v = b := by simpa [not_or.1 (show ¬(v = a ∨ v = c) by simpa using hv')] using hWitness
     exact Function.update_self ..
@@ -89,7 +89,7 @@ theorem norm_threePoint_fiber_le {z : OnePoint K → M.F} (of_equiv2 : Filtratio
     Function.update_of_ne hbc.symm, Function.update_self, dist_self, dist_self, zero_add, add_zero] at distBound2
   exact distBound2
 
-theorem norm_limit_le {z z' : OnePoint K → M.F} {V V' : M.F} (hV : Filtration2.IsOpposite V V') (of_equiv2 : Filtration2.IsOpposite (z a) (z c))
+theorem norm_limit_le {z z' : OnePoint K → M.F} {V V' : M.F} (hV : Filtration2.IsOpposite V V') (hOpp : Filtration2.IsOpposite (z a) (z c))
     (hk : ∀ v ∈ ({a, b, c} : Finset (OnePoint K)), Filtration2.CancelsOnSteps V V' (z v)) (ha : z' a = z a) (hb : z' b = z b)
     (hc : z' c = z c ⊞₂ V) : norm2 (projectiveLimit p {a, b, c} z') ≤ norm2 (V ⊞₂ z b) := by
   have sum : ∀ f : OnePoint K → ℝ, ∑ v ∈ {a, b, c}, f v = f a + (f b + f c) := fun f => by
@@ -106,8 +106,8 @@ theorem norm_limit_le {z z' : OnePoint K → M.F} {V V' : M.F} (hV : Filtration2
   have hCancelsA := (hV.compatible_iff_inner_add_eq_zero _).1 (hk a (by simp))
   have hCancelB := (hV.compatible_iff_inner_add_eq_zero _).1 (hk b (by simp))
   have hCancelsC := (hV.compatible_iff_inner_add_eq_zero _).1 (hk c (by simp))
-  have hVSpec := of_equiv2.inner_add_inner_nonpos V
-  have short := pow_le_pow_left₀ (normOf_nonneg _) (norm_threePoint_fiber_le p hab hac hbc of_equiv2 a) 2
+  have hVSpec := hOpp.inner_add_inner_nonpos V
+  have short := pow_le_pow_left₀ (normOf_nonneg _) (norm_threePoint_fiber_le p hab hac hbc hOpp a) 2
   rw [sum] at pos
   rw [inner_comm V, inner_comm V] at hVSpec
   refine (sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 ?_
@@ -121,7 +121,7 @@ theorem norm_sq_le_gram_limit_of_add {N : Finset (OnePoint K)} {z r z' : OnePoin
   refine H.eq.ge.trans (le_trans ?_ ((projective_limit_condition p N z').le _ H.fin))
   refine sub_le_sub_right (Finset.sum_le_sum fun v hWitness => ?_) _
   have hGramNonneg : 0 ≤ pairing2 (ProjectiveFiltration.constantLift _ (r v)) (projectiveLimit p N z) :=
-    ge_of_tendsto' (ProjectiveFiltration.tendsto_gram_genericFiber _ _) fun s => by rw [ProjectiveFiltration.genericFiber_constantLift, generic_fiber_projective_limit]; exact pos v hWitness s
+    ge_of_tendsto' (ProjectiveFiltration.tendsto_gram_eval _ _) fun s => by rw [ProjectiveFiltration.eval_constantLift, generic_fiber_projective_limit]; exact pos v hWitness s
   rw [e v hWitness]
   linarith [ProjectiveFiltration.local_pairing_add_limit_le (projectiveLimit p N z) v (z v) (r v)]
 end SaturatedFiltration
@@ -147,7 +147,7 @@ theorem projectiveTriple_box (a' b' c' : M.F) (v : OnePoint (PrimeFieldClosure p
 
 variable {V V' : M.F} (hV : Filtration2.IsOpposite V V') (hCancelsA : Filtration2.CancelsOnSteps V V' a) (hCancelB : Filtration2.CancelsOnSteps V V' b) (hCancelsC : Filtration2.CancelsOnSteps V V' c)
 include hV hCancelsA hCancelB hCancelsC
-theorem norm_limit_le_of_opposite_first (of_equiv2 : Filtration2.IsOpposite a c) : norm2 (projectiveLimit p (threePoints p) (threePointFun a b (c ⊞₂ V))) ≤ norm2 (V ⊞₂ b) := by
+theorem norm_limit_le_of_opposite_first (hOpp : Filtration2.IsOpposite a c) : norm2 (projectiveLimit p (threePoints p) (threePointFun a b (c ⊞₂ V))) ≤ norm2 (V ⊞₂ b) := by
   classical
   have := norm_limit_le p coe_zero_ne_coe_one (OnePoint.coe_ne_infty _) (OnePoint.coe_ne_infty _) (z := threePointFun a b c)
     (z' := threePointFun a b (c ⊞₂ V)) hV (by rwa [projectiveTriple_zero, projectiveTriple_infty]) (fun v _ => projectiveTriple_property hCancelsA hCancelB hCancelsC v)
@@ -156,7 +156,7 @@ theorem norm_limit_le_of_opposite_first (of_equiv2 : Filtration2.IsOpposite a c)
   convert this
   ext v
   simp [threePoints]
-theorem norm_limit_le_of_opposite_second (of_equiv2 : Filtration2.IsOpposite b c) : norm2 (projectiveLimit p (threePoints p) (threePointFun a b (c ⊞₂ V))) ≤ norm2 (V ⊞₂ a) := by
+theorem norm_limit_le_of_opposite_second (hOpp : Filtration2.IsOpposite b c) : norm2 (projectiveLimit p (threePoints p) (threePointFun a b (c ⊞₂ V))) ≤ norm2 (V ⊞₂ a) := by
   classical
   have := norm_limit_le p coe_zero_ne_coe_one.symm (OnePoint.coe_ne_infty _) (OnePoint.coe_ne_infty _) (z := threePointFun a b c)
     (z' := threePointFun a b (c ⊞₂ V)) hV (by rwa [projectiveTriple_one, projectiveTriple_infty]) (fun v _ => projectiveTriple_property hCancelsA hCancelB hCancelsC v)

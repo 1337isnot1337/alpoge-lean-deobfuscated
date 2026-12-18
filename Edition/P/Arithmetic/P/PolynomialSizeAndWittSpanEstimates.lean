@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes monotonicity of polynomial size and energy conditions, controls Witt
-polynomial evaluations in filtered spans and derives growth estimates for the height
-iteration.
+Larger size bounds and weaker pointwise conditions preserve the
+polynomial data. The proof estimates Witt polynomial evaluations
+in filtered spans and controls the growth of iterated heights.
 -/
 
 import P.Arithmetic.D.DoubleExponentialCutBounds
@@ -12,7 +12,7 @@ namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
 open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open ArithmeticCore.One (lead LeadingMinorPivotBounds BorderedMinorLinearCombination factorialBound)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht)
@@ -214,7 +214,7 @@ theorem witt_span_bound_mul_eval (hL : PeriodRepresentation.weightedSpanLawsStat
 
 theorem polynomial_weight_bound_mono {p : ℕ} [Fact p.Prime] {m : ℕ} {K σ ν : Type} [Field K] [Fintype ν]
     [DecidableEq ν]
-    {ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)} {θ k k' : ℕ} {Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)}
+    {ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)} {θ k k' : ℕ} {Q : WittCoordinatePolynomial K (m + 1) (σ ⊕ ν)}
     (h : JacobianMultipleInThickening p m ρ θ k Q) (hk : k ≤ k') : JacobianMultipleInThickening p m ρ θ k' Q := by
   obtain ⟨E, hE, hQ⟩ := h
   have hd : ∀ {ι : Type} (dep : ι → ℕ), weightAtMost p dep K 1 (k : ℝ) ≤ weightAtMost p dep K 1 (k' : ℝ) := fun dep =>
@@ -329,7 +329,7 @@ theorem small_component : SmallParameterEstimate := by
             (𝒜.ρ i) := by
       funext i; simp only [map_subst2]; exact hRhoBound i
     have hVanishFst := fun j f => (hVanish j f).1
-    have hEvalScaledByE : ∀ j f, P.int_matrix_ext_of_mod_mul_vec z j f = fun i =>
+    have hEvalScaledByE : ∀ j f, P.variableAssignment z j f = fun i =>
         E * evalParamsVars (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) hSAlg
             (𝒜.z j f i) :=
       fun j f => funext (hVanish j f).2

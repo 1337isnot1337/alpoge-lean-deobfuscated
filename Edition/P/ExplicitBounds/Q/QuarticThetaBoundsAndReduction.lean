@@ -2,6 +2,8 @@
 Derives absolute value bounds from quartic theta identities and uses them to normalize
 theta values, control residue field reduction and propagate nonvanishing across torsion
 translates.
+Warning: the `oddChar` namespace covers results with no odd characteristic hypothesis.
+`hMaxLe6` carries two meanings, a maximal support bound and a maximum shift bound.
 -/
 
 import Mathlib.NumberTheory.Height.MvPolynomial
@@ -196,15 +198,15 @@ theorem QuarticThetaLaws.dyadic_nonvanishing_of_support (h : QuarticThetaLaws E 
   let P : RationalCoordinatePair n → Prop := fun a => ∃ b, 2 • b ∈ integerLattice2 n ∧ θ (a + b) ≠ 0
   have p0 : ∀ {a}, θ a ≠ 0 → P a := fun o => ⟨0, by simp, by rwa [add_zero]⟩
   have hSubClosed : ∀ {c e}, P c → P e → P (e - c) := by
-    rintro c e ⟨x, x1, hMemT14⟩ ⟨y, hyFirst, y2⟩
-    obtain ⟨b, hScaledLe, hCapacityLe⟩ :=
+    rintro c e ⟨x, x1, hThetaNe⟩ ⟨y, hyFirst, y2⟩
+    obtain ⟨b, hTwoSmulMem, hThetaShiftNe⟩ :=
       exists_nonzero_shift_of_four_nonzero h t ![c + x, c + x, e + y, -(e + y)] (fun i => by
       fin_cases i
-      exacts [hMemT14, hMemT14, y2, (h.hThetaRel2.even _).trans_ne y2]) 2
+      exacts [hThetaNe, hThetaNe, y2, (h.hThetaRel2.even _).trans_ne y2]) 2
     refine ⟨y - x + b, ?_, ?_⟩
     · rw [smul_add, smul_sub]
-      exact add_mem (sub_mem hyFirst x1) hScaledLe
-    · convert hCapacityLe using 2
+      exact add_mem (sub_mem hyFirst x1) hTwoSmulMem
+    · convert hThetaShiftNe using 2
       simp only [Fin.sum_univ_four, Matrix.cons_val]
       module
   have s' : ∀ a, 8 • a ∈ integerLattice2 n → ∃ b, 4 • b ∈ integerLattice2 n ∧ θ (a + b) ≠ 0 :=
@@ -221,14 +223,14 @@ theorem QuarticThetaLaws.dyadic_nonvanishing_of_support (h : QuarticThetaLaws E 
   have p2 : ∀ {b}, 2 • b ∈ integerLattice2 n → P b := fun {b} l =>
     ⟨f - b, smul_sub 2 f b ▸ sub_mem f1 l, by rwa [add_sub_cancel]⟩
   have hLatticeImp : ∀ {b}, 4 • b ∈ integerLattice2 n → P b := fun {b} l => by
-    obtain ⟨x, x1, hMemT14⟩ := s' ((2 : ℚ)⁻¹ • b) (by convert l using 1; module)
-    convert hSubClosed (hSubClosed (p0 hMemT14) (p2 (b := 2 • x) (by convert x1 using 1; module))) (p0 hMemT14) using 1
+    obtain ⟨x, x1, hThetaNe⟩ := s' ((2 : ℚ)⁻¹ • b) (by convert l using 1; module)
+    convert hSubClosed (hSubClosed (p0 hThetaNe) (p2 (b := 2 • x) (by convert x1 using 1; module))) (p0 hThetaNe) using 1
     module
   have hf : ∀ {a}, P (2 • a) → P a := by
-    rintro a ⟨x, x1, hMemT14⟩
+    rintro a ⟨x, x1, hThetaNe⟩
     have := exists_nonzero_shift_of_four_nonzero h t ![2 • a + x, f, -f, f] (fun i => by
       fin_cases i
-      exacts [hMemT14, f2, (h.hThetaRel2.even _).trans_ne f2, f2]) 0
+      exacts [hThetaNe, f2, (h.hThetaRel2.even _).trans_ne f2, f2]) 0
     convert hSubClosed (hLatticeImp (b := (2 : ℚ)⁻¹ • (x - f)) (by
       convert sub_mem x1 f1 using 1; module)) this using 1
     simp only [Fin.sum_univ_four, Matrix.cons_val]

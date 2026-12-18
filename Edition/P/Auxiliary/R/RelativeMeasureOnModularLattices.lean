@@ -1,7 +1,7 @@
 /- Reading edition
-Defines an extended nonnegative relative measure detecting lattice order and derives
-monotonicity, a triangle inequality, modular splitting identities and finite subadditivity
-bounds.
+Defines an ℝ≥0∞-valued RelativeMeasure on a lattice L with rel A B = 0 iff A ≤ B, its
+dual on Lᵒᵈ, and triangle inequality. On modular lattices, proves splitting for B ≤
+A, join-meet subadditivity, and finite sup and inf sum bounds with bottom or top.
 -/
 
 module

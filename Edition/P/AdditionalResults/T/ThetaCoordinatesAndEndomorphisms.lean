@@ -21,7 +21,7 @@ theorem CanonicalHeights2.P.indicator2 (theta_data_of_period_lattice_map : Canon
   have ex : ∀ ψ : RationalPeriodMap A.dim (8 * A.dim), ∃ F : GeometricPoint2 A →+ T, ψ ∈ s.Hom → CanonicalHeights2.InducedByPeriodMap s ρ ψ F ∧ weightedSimplex s.y (x ∘ F) := fun ψ => by
     by_cases h : ψ ∈ s.Hom
     · obtain ⟨N, hN⟩ := h.1
-      obtain ⟨F, a, b⟩ := normalize_with_positions theta_data_of_period_lattice_map alg theta_pair_coordinates_result B sg hSg hRho hπ hΛ t0 t1 t2 hT3 hT4 hN h.2
+      obtain ⟨F, a, b⟩ := exists_addMonoidHom_isLevelStructure theta_data_of_period_lattice_map alg theta_pair_coordinates_result B sg hSg hRho hπ hΛ t0 t1 t2 hT3 hT4 hN h.2
       exact ⟨F, fun _ => ⟨fun N' hN' z p v w e => a z p v w (e.trans (huSpec3 sg (fun r => (hN' r).symm.trans (hN r)) z)), b⟩⟩
     · exact ⟨0, fun h' => (h h').elim⟩
   choose F hF using ex

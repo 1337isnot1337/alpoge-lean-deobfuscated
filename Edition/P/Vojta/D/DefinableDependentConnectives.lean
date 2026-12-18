@@ -14,7 +14,7 @@ variable {G : ℕ → ℕ}
 
 theorem definable_subst (hG : ShiftChainCondition G) (L : DefinabilityClosure G) (SL : CodeSizeBounds) {Γ : GaussianRayAgreement} {W : Γ.P → Type}
     {R : ∀ π, Γ.X π → (W π → ℂ) → Prop} {a : ∀ π, Γ.X π → W π → ℂ}
-    (h : UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => R π x.1 x.2) (ha : IsDefinableFamily Γ W a) : UniformlyDefinable Γ fun π x => R π x (a π x) := by
+    (h : UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => R π x.1 x.2) (ha : IsDefinableFamily Γ W a) : UniformlyDefinable Γ fun π x => R π x (a π x) := by
   obtain ⟨c, hc, h⟩ := h
   obtain ⟨d, hd, ha⟩ := ha
   obtain ⟨d', hd', le⟩ := hd.exists_uniform_sigma_size_bound

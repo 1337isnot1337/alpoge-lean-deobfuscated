@@ -8,21 +8,21 @@ import P.SpecialPoints.L.LocalApproximationCoreStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ProjectionRank
+namespace PureShimura2.ModularFunctionBounds.ProjectionRank
 open Matrix NormedSpace SubmoduleModel PureShimura2.L PureShimura2.scaleFactor5.SpanProjection Module
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar GaussianFiltrationData)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
+open SubdataAndModularForms.A
 open ScalarDescent (tensor2 mem_kernelImage_iff rank_eq_rank_mul_add_finrank_meet linearCombo slotDegree exp_pair_mem aeval_pair_mem3)
 
 variable {D₀ : Datum2} {m₀ : ℕ} (ρ₀ : Fin D₀.n → SquareMatrix m₀ ℚ) (backMap a₀ : SquareMatrix m₀ ℚ) (z₀ : SquareMatrix m₀ ℝ) (y₀ : Vec2 D₀.n ℝ) (t₀ : Fin 2 → SquareMatrix D₀.n ℚ)
   (e₀ : Fin 2 → SquareMatrix m₀ ℚ)
 def frobeniusPower (η : ℝ) : Prop := ∀ D ι X t m ρ ψ a z e q, AdmissibleExtension D₀ D ι X X → ExponentVector D ι t₀ t → HasLocalFactorNetwork (m := m) ρ ψ a z (reindexRat ι y₀) t e X q →
   shareChannel ρ ψ a z ι ρ₀ backMap a₀ z₀ e₀ e X → ∀ B T (α l : Fin 2 → _) (e' : Fin 2 → _) x,
-    (∀ i, hPowDiv2.neatCompatibleMonoid D B (α i) ∧ l i * α i = α i * t i ∧ shift_invariant_of_le ρ ψ a (realSquareMatrix (α i)) (e i) (e' i)) →
-      hPowDiv2.nearTwistedFixedPoint D (reindexRat ι y₀) t η T l x → (e' 0).rank ≤ (e' 1 * e' 0).rank + (minpoly ℚ a).natDegree
+    (∀ i, SubdataAndModularForms.neatCompatibleMonoid D B (α i) ∧ l i * α i = α i * t i ∧ HasIntertwiningLift ρ ψ a (realSquareMatrix (α i)) (e i) (e' i)) →
+      SubdataAndModularForms.nearTwistedFixedPoint D (reindexRat ι y₀) t η T l x → (e' 0).rank ≤ (e' 1 * e' 0).rank + (minpoly ℚ a).natDegree
 theorem rank_statement_eq_exists_scale : rankDropBound = ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀, GaussianFiltrationData (D := D₀) (m := m₀) ρ₀ backMap a₀ y₀ z₀ t₀ e₀ → ∃ η > 0, frobeniusPower ρ₀ backMap a₀ z₀ y₀ t₀ e₀ η := rfl
-theorem rank_gap_of_bounded_inputs (pos : GlobalPositivityFromOnePoint) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.GroundRelation F) (eta : PureShimuraBounds2.TorusRealizesGoodSet.LocalImmersionStatement F) {R : ℕ} (b : PureShimuraBounds2.ContainsSpecialLinear2 R) (sl : PureShimuraBounds2.TorusRealizesGoodSet.BoxRow R D₀) (hMLeR : m₀ ≤ R)
+theorem rank_gap_of_bounded_inputs (pos : GlobalPositivityFromOnePoint) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (eta : PureShimuraBounds2.TorusRealizesGoodSet.LocalImmersionStatement F) {R : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R) (sl : PureShimuraBounds2.TorusRealizesGoodSet.BoxRow R D₀) (hMLeR : m₀ ≤ R)
     (ay : PureShimuraBounds2.hasBoundedCoords ℝ R y₀) (al : PureShimuraBounds2.hasBoundedCoords ℝ R (fun i => realSquareMatrix (ρ₀ i), realSquareMatrix backMap, realSquareMatrix a₀, fun i => realSquareMatrix (t₀ i), fun i => realSquareMatrix (e₀ i)))
     (d : GaussianFiltrationData ρ₀ backMap a₀ y₀ z₀ t₀ e₀) : 0 < F R ∧ frobeniusPower ρ₀ backMap a₀ z₀ y₀ t₀ e₀ (F R : ℝ)⁻¹ := by
   have hFPos : 0 < F R := ((ack_pos 6 _).trans_eq (Function.iterate_succ_apply' (ack 6) 8 R).symm).trans_le (inducedMap.le R)
@@ -39,23 +39,23 @@ theorem rank_gap_of_bounded_inputs (pos : GlobalPositivityFromOnePoint) {F : ℕ
   have k₀ := pos _ _ _ _ _ _ _ _ _ d
   have gc := fun {x y} => commute_of_mem_ground (κ := κ) (x := x) (y := y) (fun b => (Algebra.commute_of_mem_adjoin_of_forall_mem_commute (a := a₀) b.2 (by
     rintro _ (rfl | ⟨j, rfl⟩); exacts [rfl, (q₀.lie j j).2.2])).symm) fun b => (hKappaSpec b).1
-  have on : ∀ x, Commute (realSquareMatrix a₀) x → ∃ y, (x, y) ∈ GroundRelation κ := fun x c => by
-    obtain ⟨w, u, rfl⟩ := Algebra.adjoin_le (S := (GroundRelation κ).map (AlgHom.fst ℝ _ _)) (by
+  have on : ∀ x, Commute (realSquareMatrix a₀) x → ∃ y, (x, y) ∈ realGraphSubalgebra κ := fun x c => by
+    obtain ⟨w, u, rfl⟩ := Algebra.adjoin_le (S := (realGraphSubalgebra κ).map (AlgHom.fst ℝ _ _)) (by
       rintro _ ⟨b, u, rfl⟩; exact ⟨_, pair_mem_groundAlgebra κ ⟨b, Algebra.subset_adjoin u⟩, rfl⟩) (mem_adjoin_of_commute_a q₀ k₀ d.hCommutant2 c.symm)
     exact ⟨_, u⟩
-  have hAdjoinLift : ∀ c ∈ Algebra.adjoin ℝ {realSquareMatrix a₀}, ∃ c' ∈ Algebra.adjoin ℝ {realSquareMatrix a}, (c, c') ∈ GroundRelation κ := fun c u => by
+  have hAdjoinLift : ∀ c ∈ Algebra.adjoin ℝ {realSquareMatrix a₀}, ∃ c' ∈ Algebra.adjoin ℝ {realSquareMatrix a}, (c, c') ∈ realGraphSubalgebra κ := fun c u => by
     obtain ⟨Q, rfl⟩ := (Algebra.adjoin_singleton_eq_range_aeval ℝ _).le u
     exact ⟨_, Algebra.adjoin_le (Set.singleton_subset_iff.2 (ScalarDescent.ratMatrix_mem_adjoin ((hKappaSpec ⟨a₀, Algebra.subset_adjoin (.inl rfl)⟩).2.2.2.2.2 rfl).1))
       (Polynomial.aeval_mem_adjoin_singleton ℝ _), aeval_pair_mem3 (pair_mem_groundAlgebra κ ⟨a₀, Algebra.subset_adjoin (.inl rfl)⟩) Q⟩
-  have ge : ∀ i, (realSquareMatrix (e₀ i), realSquareMatrix (e i)) ∈ GroundRelation κ := fun i => by
+  have ge : ∀ i, (realSquareMatrix (e₀ i), realSquareMatrix (e i)) ∈ realGraphSubalgebra κ := fun i => by
     obtain ⟨w, u⟩ := on _ (hFactorEq2 q₀ i).symm
     obtain ⟨φ, hφ⟩ := (Algebra.linearMap ℚ ℝ).exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 Rat.cast_injective)
     obtain ⟨b, v, -⟩ := exists_rat_preimage_of_mem u φ
     have : b.1 = e₀ i := v.trans (Matrix.ext fun j k => LinearMap.congr_fun hφ (e₀ i j k))
     exact this ▸ (hKappaSpec b).2.2.2.1 i this ▸ pair_mem_groundAlgebra κ b
-  have hMultiplicityPairMem : ∀ u, (rhoCombination ρ₀ u, rhoCombination ρ (realMatrix ι *ᵥ u)) ∈ GroundRelation κ := fun u => by
+  have hMultiplicityPairMem : ∀ u, (rhoCombination ρ₀ u, rhoCombination ρ (realMatrix ι *ᵥ u)) ∈ realGraphSubalgebra κ := fun u => by
     rw [show rhoCombination ρ (realMatrix ι *ᵥ u) = _ from ScalarDescent.repCombination_mulVec ρ (realMatrix ι) u, rhoCombination, prod_mk_sum]
-    exact sum_mem fun j _ => (GroundRelation κ).smul_mem (x := (_, _)) (by
+    exact sum_mem fun j _ => (realGraphSubalgebra κ).smul_mem (x := (_, _)) (by
       have := pair_mem_groundAlgebra κ ⟨ρ₀ j, Algebra.subset_adjoin (.inr ⟨j, rfl⟩)⟩
       rwa [(hKappaSpec _).2.2.1 j rfl, realSquareMatrix_sum_smul] at this) _
   obtain ⟨p', hLiftMemAdjoin, gp⟩ := hAdjoinLift p mp
@@ -78,7 +78,7 @@ theorem rank_gap_of_bounded_inputs (pos : GlobalPositivityFromOnePoint) {F : ℕ
   obtain ⟨s, S⟩ := exists_scaling_of_adjointProjector quarterMin pm
   have hMulMem := mul_mem hLiftMemAdjoin hYMemAdjoin
   let 𝓡 := projectedGraphSubalgebra κ (p' * Y) fun w u => (commute_of_mem_adjoin (gc u).2.symm hMulMem).symm
-  have le : ∀ {w}, w ∈ GroundRelation κ → w ∈ 𝓡 := fun u => ⟨_, u, rfl⟩
+  have le : ∀ {w}, w ∈ realGraphSubalgebra κ → w ∈ 𝓡 := fun u => ⟨_, u, rfl⟩
   have r1 : (p, 1) ∈ 𝓡 := ⟨p', gp, by rw [mul_one, mul_assoc, ← commute_of_mem_adjoin (commute_of_mem_adjoin rfl hLiftMemAdjoin).symm hYMemAdjoin, ← mul_assoc, hLiftIdempotent]⟩
   have r2 : ∀ x, (rhoCombination ρ₀ (s *ᵥ x), rhoCombination ρ x) ∈ 𝓡 := fun x => ⟨_, hMultiplicityPairMem _, by
     rw [mul_assoc, mul_assoc, ← hY, ← hY, mulVec_mulVec, mulVec_mulVec, S.hOrderAux]⟩
@@ -157,4 +157,4 @@ theorem rank_gap_of_bounded_inputs (pos : GlobalPositivityFromOnePoint) {F : ℕ
     sub_self, show countable_algebraicClosure_rat (0 : Vec2 m ℚ) = 0 from funext fun _ => Rat.cast_zero, mulVec_zero, zero_add] at this
   exact (mulVec_mulVec _ _ f').symm.trans this
 
-end PureShimura2.hDivMulLe.ProjectionRank
+end PureShimura2.ModularFunctionBounds.ProjectionRank

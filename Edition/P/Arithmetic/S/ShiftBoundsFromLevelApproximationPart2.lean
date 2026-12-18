@@ -32,7 +32,7 @@ private theorem exists_indep_prime_power_approx {Δ : Type} {Z : SampleDomain �
   have hpQ : p ^ n ≤ Q := by
     have : (p : ℝ) ^ n ≤ Q := le_trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hIndexJ)) hpn
     exact_mod_cast this
-  obtain ⟨E, hE, hIndepPair17, hpr⟩ := FiniteProbability.exists_subquotient_orderHom (m := p ^ n) hpQ hX hi
+  obtain ⟨E, hE, hIndepPair17, hpr⟩ := FiniteProbability.exists_indep_mod_approx (m := p ^ n) hpQ hX hi
   refine ⟨E, hE, hIndepPair17, le_trans (le_of_eq (TowerApproximation.prob_congr fun ω => ?_)) (hpr.trans ?_)⟩
   · simp [project2, lift2]
   · push_cast
@@ -43,7 +43,7 @@ private theorem exists_eigen_shift_approximation {Γ : Type} {T : SampleDomain �
     (hy : Eqv y)
     (controlled_approx_of_same_point : ∀ E : SampleDomain → ZMod (p ^ n), Uniform2 E → prob (fun ω => E ω ≠ project2 _ (lift2 X) ω) ≤ J⁻¹ ^ 4 / 2 →
       dist a (y.up n E) ≤ e) :
-    ∃ g, IsEigen X id J T S g ∧ ∃ E : SampleDomain → ZMod (p ^ n), Uniform2 E ∧ Indep E T ∧ dist a (y.up n E) ≤ e ∧
+    ∃ g, RealizesApproxShift X id J T S g ∧ ∃ E : SampleDomain → ZMod (p ^ n), Uniform2 E ∧ Indep E T ∧ dist a (y.up n E) ≤ e ∧
       dist (g • a) (y fun ω => reduce2 p j (E ω) + ((S (T ω) : ℤ) : ZMod (p ^ j))) ≤ e := by
   have hTSymm := hT.symm
   obtain ⟨g, hXAction, hTFixed⟩ := exists_rename_add_independent (f := fun ω => ((S (T ω) : ℤ) : ZMod Q)) hX hTSymm
@@ -109,7 +109,7 @@ private theorem upper_of_level_approximation (ρ : ℝ≥0) (hX : Uniform2 X) (h
   have hind : Indep (reduce2 p j ∘ E) (project2 (p ^ j) (S ∘ T)) :=
     TowerApproximation.indep_of_determined_left (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by simp [project2, h])
       fun ω ω' h => by simp [h]
-  have hle := hq _ _ (TowerApproximation.nondegenerate_pair_linear_forms (hE.comp (balanced_reduce hjn)) hB hind)
+  have hle := hq _ _ (TowerApproximation.uniform_pair_of_indep (hE.comp (balanced_reduce hjn)) hB hind)
   rw [smul_nnreal_comm W g ρ a, ← smul_box, ← smul_box, dist_smul_smul2]
   gcongr
   set B := project2 (p ^ j) (S ∘ T)
@@ -150,7 +150,7 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
     fun ω ω' h => by simp only [Prod.mk.injEq] at h; simp [h.2]
   have hShiftByD := TowerApproximation.shift (f := D) hE hIndepPair17 fun ω ω' h => by simp only [Prod.mk.injEq] at h; simp [D, h.1]
   have hPairValid : Uniform2 (pair2 E D) :=
-    TowerApproximation.nondegenerate_pair_linear_forms hE hD (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by
+    TowerApproximation.uniform_pair_of_indep hE hD (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by
       simp only [Prod.mk.injEq] at h; simp [D, h.1])
   have hτ : (2 : ℝ) * J⁻¹ ^ 3 ≤ 1 / 2 := by
     have h1 : J⁻¹ ≤ 1 / 16 := by rw [one_div]; exact inv_anti₀ (by norm_num) hIndexJ
@@ -159,7 +159,7 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
   have hLogCardLeJ : Real.log (Fintype.card (ZMod (p ^ j))) ≤ J := by
     rw [ZMod.card, Nat.cast_pow, Real.log_pow]
     have hp : 0 ≤ Real.log p := Real.log_natCast_nonneg p
-    obtain ⟨logWitness, -, hJt⟩ := hN.partitionEntropy
+    obtain ⟨logWitness, -, hJt⟩ := hN.logModulusBounds
     calc (j : ℝ) * Real.log p ≤ n * Real.log p := by gcongr
       _ ≤ J := logWitness.trans hJt
   have hContinuityBound : EntropyBound (ZMod (p ^ j)) (2 * J⁻¹ ^ 3)
@@ -181,7 +181,7 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
       nlinarith [pow_nonneg h0 3, mul_nonneg h0 h0]
   have hF := hContinuityBound.dist_le_of_le hr hLevelLe hShiftByX.1 hShiftByD.1 hMismatchLe
   have hl : (l : ℝ) * (4 * √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J)) ≤ 1 := by
-    have := hN.conditionalEntropy_le_error_bound
+    have := hN.scaled_binEntropy_bound
     have : 0 ≤ (l : ℝ) * √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J) := by positivity
     nlinarith
   have ha : dist (ρ • a) (ρ • y D) ≤ ρ * e := by
@@ -208,8 +208,8 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
 
 theorem scaled_model_estimates (hIndependentExtension2 : IndependentExtension) : ApproximationShiftBounds := by
   intro p _ _ W _ n j Q _ l θ R ρ t J m e X a y hN hjn hX2 hy hApprox controlled_approx_of_same_point
-  have hIndexJ : 16 ≤ J := by obtain ⟨-, h4, hIndexJ⟩ := hN.partitionEntropy; nlinarith
-  have hX : Uniform2 X := hX2.exists_uniform_multiplier_of_lifts
+  have hIndexJ : 16 ≤ J := by obtain ⟨-, h4, hIndexJ⟩ := hN.logModulusBounds; nlinarith
+  have hX : Uniform2 X := hX2.uniform
   obtain ⟨-, hQ, -⟩ := hX2.size
   exact ⟨scaled_approx_of_controlled_approx ρ hX hjn hIndexJ hApprox hQ hy controlled_approx_of_same_point, fun r c hr hLevelLe hc => scaled_comparison_of_controlled_approx hIndependentExtension2 hN hX hjn hIndexJ hApprox hQ controlled_approx_of_same_point hr hLevelLe hc,
     fun q b hq => upper_of_level_approximation ρ hX hjn hIndexJ hApprox hQ hy controlled_approx_of_same_point hq⟩

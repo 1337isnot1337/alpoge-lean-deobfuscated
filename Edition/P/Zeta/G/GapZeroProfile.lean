@@ -19,7 +19,7 @@ namespace ZetaTheory.GridApproximation.Scatter.GapZeroProfile
 open AuxiliaryTheory ZeroEstimates ZeroEstimates.Field MetricCone ZetaTheory.GridApproximation.Scatter
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L)
 
-theorem gap_zero_profile_eq_zero {k : ℕ} (E : h.ExpansionData k) (h₀ : E.IsAdapted (0, 1)) : generatorPencil h E (fun _ => (0 : h.W.M.F)) 1 = 0 := by
+theorem gap_zero_profile_eq_zero {k : ℕ} (E : h.ExpansionData k) (h₀ : E.IsAdapted (0, 1)) : normalizedDegreeScoreDiff h E (fun _ => (0 : h.W.M.F)) 1 = 0 := by
   classical
   have hV : stepTensor2 h (fun _ => (0 : h.W.M.F)) 1 =
       LocalModels.productSub fun p : Fin k × Fin (2 * 1) => if (p.2 : ℕ) = 0 then ⊥ else ⊤ := by
@@ -70,7 +70,7 @@ theorem gap_zero_profile_eq_zero {k : ℕ} (E : h.ExpansionData k) (h₀ : E.IsA
       · exact SubmoduleModel.Sub.mem_top2 _
   have hGeneratedTop : h.W.Generated (⊤ : h.W.M.Sub Unit) := SubmoduleModel.Generated.gen h.W.top_mem_basicSubs
   have hGeneratedBot : h.W.Generated (⊥ : h.W.M.Sub Unit) := SubmoduleModel.Generated.bot Unit
-  unfold generatorPencil
+  unfold normalizedDegreeScoreDiff
   rw [hG, hV, h.score_sigmaTensor_eq_sum _ (fun m => by split_ifs; exacts [hGeneratedTop, hGeneratedBot]),
     h.score_sigmaTensor_eq_sum _ (fun p => by split_ifs; exacts [hGeneratedBot, hGeneratedTop])]
   simp only [apply_ite h.normalizedDegreeScore, h.score_top, h.score_bot, ite_self, Finset.sum_const_zero, sub_zero]

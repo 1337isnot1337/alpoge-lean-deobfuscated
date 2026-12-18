@@ -62,7 +62,7 @@ structure SpecializationInputs : Prop where
   globalData : GeometricHypotheses → uniqueValuationGeneralType
   auxData4 : GeometricHypotheses → inertiaAutomorphismTrivial
   assembleGlobal : GeometricHypotheses → centeredValuationExists → derivationsPreserveValuation → uniqueValuationGeneralType → inertiaAutomorphismTrivial → inertiaLiftsAgree
-  importedLogarithmicGeneralBound : GeometricHypotheses → finiteProjectionPolynomials → BirationalFiniteness → inertiaLiftsAgree → ProjectiveFiniteness.ImportedGeneralCase
+  toProjectiveFiniteness : GeometricHypotheses → finiteProjectionPolynomials → BirationalFiniteness → inertiaLiftsAgree → ProjectiveFiniteness.ImportedGeneralCase
 
 theorem weightedPerturbation_of_inputs (o : CoreHypotheses) (q : ReductionInputs2) (hFirstInput : AlgebraicHeightComparison) (hSecondInput2 : BoundedHeightFiniteness3) :
     ∀ a b, 0 < a → coefficientControl a b → ProjectiveFiniteness.ControlledApproximation a b :=
@@ -108,7 +108,7 @@ theorem general_case_of_all_inputs (o : CoreHypotheses) (o' : GeometricHypothese
   have hComponentInput2 := q'.globalData o'
   have hComponentCompanion := q'.auxData4 o'
   have hComponentReduction := q'.assembleGlobal o' hContentReduction hProperContent hComponentInput2 hComponentCompanion
-  have hResult := q'.importedLogarithmicGeneralBound o' hSpecialization4 hComponents5 hComponentReduction
+  have hResult := q'.toProjectiveFiniteness o' hSpecialization4 hComponents5 hComponentReduction
   hResult
 
 end ProjectiveVarieties2.D

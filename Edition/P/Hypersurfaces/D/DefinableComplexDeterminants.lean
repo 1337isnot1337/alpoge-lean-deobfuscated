@@ -7,7 +7,7 @@ functions.
 import Mathlib
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.Vojta.hQZero2
+namespace SmoothHypersurfaces2.Vojta.DefinableComplexFunctions
 open Matrix
 theorem hOpp3 {p : ℕ} (u : Fin p → ℂ) : (vandermonde u).det = ∏ q : Fin p × Fin p, if (q.1 : ℕ) + 1 ≤ q.2 then u q.2 - u q.1 else 1 := by
   rw [det_vandermonde, Fintype.prod_prod_type]
@@ -29,4 +29,4 @@ theorem eq_inv_iff_mul_eq_one_or_both_zero (t a : ℂ) : t = a⁻¹ ↔ a * t = 
   · simp [h]
   · simp only [h, false_and, or_false]
     exact ⟨fun e => e ▸ mul_inv_cancel₀ h, eq_inv_of_mul_eq_one_right⟩
-end SmoothHypersurfaces2.Vojta.hQZero2
+end SmoothHypersurfaces2.Vojta.DefinableComplexFunctions

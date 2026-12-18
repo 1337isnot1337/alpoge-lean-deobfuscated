@@ -1,6 +1,6 @@
 /- Reading edition
-Identifies the cardinality of bounded Witt indices and proves that one natural number
-suffices for all interval dimension models with fixed parameters and tolerance.
+On finite B, given j, c, and η > 0, finds one s giving GradedRepresentationLift w s
+η for all IntervalDimensionModel M j c via slot-degree growth and scaled embeddings.
 -/
 
 module
@@ -29,13 +29,13 @@ private theorem card_boundedIndex_pos (j s : B → ℕ) : 0 < Fintype.card (Boun
 theorem exists_uniform_interval_model_bound (j : B → ℕ) (c : ℕ) {η : ℝ} (hη : 0 < η) :
     ∃ s : ℕ, ∀ (M : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (w : IntervalDimensionModel M j c),
         Nonempty (GradedRepresentationLift w s η) := by
-  obtain ⟨s, hSpec⟩ := exists_small_slotDegree_growth p (Fact.out : p.Prime).pos j (fun β => c * p ^ j β) hη
-  rw [← card_boundedIndex_eq_ncard j s, ← card_boundedIndex_eq_ncard j fun β => s β + c * p ^ j β] at hSpec
+  obtain ⟨s, hGrowth⟩ := exists_small_slotDegree_growth p (Fact.out : p.Prime).pos j (fun β => c * p ^ j β) hη
+  rw [← card_boundedIndex_eq_ncard j s, ← card_boundedIndex_eq_ncard j fun β => s β + c * p ^ j β] at hGrowth
   refine ⟨Finset.univ.sup fun β => s β + c * p ^ j β, fun M w => ?_⟩
   have bound : ∀ β, s β + c * p ^ j β ≤ Finset.univ.sup fun β => s β + c * p ^ j β := fun β =>
     Finset.le_sup (f := fun β => s β + c * p ^ j β) (Finset.mem_univ β)
   have pos : (0 : ℝ) < Fintype.card (BoundedWittIndex p j s) := Nat.cast_pos.2 (card_boundedIndex_pos j s)
-  obtain ⟨C⟩ := exists_renaming_of_fiberCount_eq w s
+  obtain ⟨C⟩ := exists_gradedTranslationSpace w s
   obtain ⟨Z⟩ : Nonempty (EmbeddedRealization.ScaledEmbedding C.𝕄 (Fintype.card (BoundedWittIndex p j s) : ℝ)⁻¹) :=
     EmbeddedRealization.scaled_embedding_nonempty C.𝕄 (Fintype.card (BoundedWittIndex p j s) :
         ℝ≥0)⁻¹ (inv_ne_zero (Nat.cast_ne_zero.2 (card_boundedIndex_pos j s).ne'))
@@ -47,13 +47,13 @@ theorem exists_uniform_interval_model_bound (j : B → ℕ) (c : ℕ) {η : ℝ}
     let incl : BoundedWittIndex p j s → BoundedWittIndex p j fun β => s β + c * p ^ j β := fun I => ⟨I.1, fun β =>
         (I.2 β).trans le_self_add⟩
     have inj : Function.Injective incl := fun _ _ e => Subtype.ext (Subtype.mk.inj e)
-    have low := Z.measure_le_dim_lift (inv_pos.2 pos).le inj
+    have low := Z.card_mul_le_dim_lift (inv_pos.2 pos).le inj
       (fun x hx => C.base x fun I hI => hx I fun ⟨I', e⟩ => hI (e ▸ I'.2)) S
     rwa [inv_mul_cancel_left₀ pos.ne'] at low
   ·
-    have nonneg : 0 ≤ size2 S := ENNReal.toReal_nonneg
-    refine (Z.dim_lift_le_measure_add (inv_pos.2 pos).le S).trans ?_
+    have nonneg : 0 ≤ relativeDimension S := ENNReal.toReal_nonneg
+    refine (Z.dim_lift_le_card_mul (inv_pos.2 pos).le S).trans ?_
     rw [← mul_assoc, inv_mul_eq_div]
-    exact mul_le_mul_of_nonneg_right ((div_le_iff₀ pos).2 hSpec) nonneg
+    exact mul_le_mul_of_nonneg_right ((div_le_iff₀ pos).2 hGrowth) nonneg
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

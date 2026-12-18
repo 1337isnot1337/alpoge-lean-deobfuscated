@@ -8,21 +8,21 @@ import P.SpecialPoints.I.IteratedGrowthBoundConversions
 import P.PureShimura.A.AutomorphicFormsAndChartDerivations
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5
+namespace PureShimuraBounds2.ThetaCoordinateBounds
 open PureShimura2 PureShimura2.Datum2
-open hPowDiv2 (GradingRep)
+open SubdataAndModularForms (GradingRep)
 variable {F G : ℕ → ℕ} {D : Datum2} {R R' B B' j k r M : ℕ} {κ : Type}
 theorem ack_iterate_comp (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
 theorem ack_monotone (j : ℕ) : Monotone (A j) := (ack_mono_right 6).iterate j
 theorem ack_iterate_mono_index2 (h : j ≤ k) (R : ℕ) : A j R ≤ A k R := Function.monotone_iterate_of_id_le (fun n => (lt_ack_right 6 n).le) h R
 theorem le_ack_iterate2 (j R : ℕ) : R ≤ A j R := ack_iterate_mono_index2 j.zero_le R
-theorem ack_iterate_le (b : ℕ) : (b + 3) ^ (b + 3) ≤ A 1 b := (N.exists_power_series_correction b).trans (N.hundred_le_lam b)
-theorem ground_relation_ack_iterate (h : 9 ≤ j) : GroundRelation (A j) := ⟨ack_monotone j, ack_iterate_mono_index2 h⟩
-theorem le_apply_of_ground_relation (g : GroundRelation F) (R : ℕ) : R ≤ F R := (le_ack_iterate2 9 R).trans (g.le R)
-theorem ground_iterate_mono_index (g : GroundRelation F) (h : j ≤ k) (R : ℕ) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (le_apply_of_ground_relation g) h R
-theorem ground_iterate_monotone (g : GroundRelation F) (j : ℕ) : Monotone F^[j] := g.mono.iterate j
-theorem ground_iterated_scale (g : GroundRelation F) (h : 0 < j) : GroundRelation F^[j] := ⟨ground_iterate_monotone g j, fun R => (g.le R).trans (ground_iterate_mono_index g (j := 1) h R)⟩
-theorem ack_le_iterate2 (g : GroundRelation F) (j R : ℕ) : A (9 * j) R ≤ F^[j] R := by
+theorem ack_iterate_le (b : ℕ) : (b + 3) ^ (b + 3) ≤ A 1 b := (N.add_three_pow_self_le_two_pow_two_pow b).trans (N.hundred_le_lam b)
+theorem ground_relation_ack_iterate (h : 9 ≤ j) : MonotoneWithAckermannLowerBound (A j) := ⟨ack_monotone j, ack_iterate_mono_index2 h⟩
+theorem le_apply_of_ground_relation (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : R ≤ F R := (le_ack_iterate2 9 R).trans (g.le R)
+theorem ground_iterate_mono_index (g : MonotoneWithAckermannLowerBound F) (h : j ≤ k) (R : ℕ) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (le_apply_of_ground_relation g) h R
+theorem ground_iterate_monotone (g : MonotoneWithAckermannLowerBound F) (j : ℕ) : Monotone F^[j] := g.mono.iterate j
+theorem ground_iterated_scale (g : MonotoneWithAckermannLowerBound F) (h : 0 < j) : MonotoneWithAckermannLowerBound F^[j] := ⟨ground_iterate_monotone g j, fun R => (g.le R).trans (ground_iterate_mono_index g (j := 1) h R)⟩
+theorem ack_le_iterate2 (g : MonotoneWithAckermannLowerBound F) (j R : ℕ) : A (9 * j) R ≤ F^[j] R := by
   induction j with
   | zero => rfl
   | succ j h => rw [Nat.mul_succ, add_comm, ← ack_iterate_comp, Function.iterate_succ_apply']; exact (g.le _).trans (g.mono h)
@@ -49,7 +49,7 @@ theorem fiberTranslationCentralizer.mono {y} (h : fiberTranslationCentralizer D 
 theorem HasScaledHomogeneousExpansion.mono {K K' : ℂ → Prop} {η : _ → Fin r → ℂ} {f : _ → κ → ℂ} (h : HasScaledHomogeneousExpansion D K j η f) (l : ∀ z, K z → K' z) : HasScaledHomogeneousExpansion D K' j η f :=
   h.imp fun _ => .imp fun _ u => ⟨u.1, fun i => ⟨(u.2 i).1, fun m => l _ ((u.2 i).2.1 m), (u.2 i).2.2⟩⟩
 theorem faithful_of_theta_system {η : _ → Fin r → ℂ} (h : scaleFactor5.ExpansionTermIndex M k η) : IndependentExpansion D M k η := ⟨h.2.2.2.1, h.2.1, fun j f => ⟨h.2.2.2.2 j f, fun ⟨P, a, b⟩ =>
-  hLtMulDivSucc.K.homogeneous_congr (hLtMulDivSucc.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm ▸ h.2.2.1 o) a) b⟩⟩
+  ModelValuationsAndHeights.K.homogeneous_congr (ModelValuationsAndHeights.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm ▸ h.2.2.1 o) a) b⟩⟩
 variable (f : F ≤ G) (l : R ≤ R')
 include f
 theorem ModularEmbeddingData.mono {Γ} {u : _ → Fin r → ℂ} (h : ModularEmbeddingData F D B Γ k u) : ModularEmbeddingData G D B Γ k u :=
@@ -64,7 +64,7 @@ theorem CongruenceLiftFixingCentralizer.mono (h : CongruenceLiftFixingCentralize
   (h H D φ z M R a b c d e i j k m).imp fun _ u => ⟨subgroup_bound_mono u.1 (f _), u.2⟩
 theorem BoundedContractingStabilizers.mono (h : BoundedContractingStabilizers F) : BoundedContractingStabilizers G := fun D R c a b => (h D R c a b).imp fun _ u => ⟨rational_matrix_bound_mono u.1 (f _), rational_matrix_bound_mono u.2.1 (f _), u.2.2⟩
 omit f in
-theorem preliminary_consequence_iterate (g : GroundRelation F) (h : AdaptedPolynomialBasis F) (j : ℕ) : AdaptedPolynomialBasis F^[j + 1] := fun D R s =>
+theorem preliminary_consequence_iterate (g : MonotoneWithAckermannLowerBound F) (h : AdaptedPolynomialBasis F) (j : ℕ) : AdaptedPolynomialBasis F^[j + 1] := fun D R s =>
   have e : F^[j + 1] R = F (F^[j] R) := Function.iterate_succ_apply' _ _ _
   have l := ground_iterate_mono_index g (Nat.le_add_left 1 j) R
   ⟨e ▸ (h D _ (isBoundedDatum_mono3 s (ground_iterate_mono_index g j.zero_le R))).1, fun U y N v a b c i k => ((h D R s).2.1 U y N v a b c i k).trans
@@ -79,4 +79,4 @@ theorem HasCoordinateColumns.mono (h : HasCoordinateColumns F D R) : HasCoordina
 theorem Has2.mono {P Q : ∀ (_ _ : ℕ) {r : ℕ}, (Vec2 D.n ℝ → Fin r → ℂ) → Prop} (h : Has2 F D P R) (q : ∀ M w r η, @P M w r η → Q M w η) :
     Has2 G D Q R' := fun B b M m x y z => let ⟨w, r, η, a, c, d, e⟩ := h B (l.trans b) M m x y z
   ⟨w, r, η, a, c.trans (f _), q _ _ _ _ d, e.mono f le_rfl⟩
-end PureShimuraBounds2.hBetaLe5
+end PureShimuraBounds2.ThetaCoordinateBounds

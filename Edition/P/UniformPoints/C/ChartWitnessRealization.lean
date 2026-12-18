@@ -30,7 +30,7 @@ theorem eventually_bounded_rational_expression_map (wd : SmoothHypersurfaces2.Vo
     ((grw ℂ _ (φ ∘ UniformPoints2.IntegralFinsetRepresentation.appendConstants T x) (φ t)).1 _ _ (s.sumMap (.refl _)) n n le_rfl (funext (Sum.forall.2 ⟨fun c => congrArg (φ ∘ algebraMap F L) (hs c), fun _ => rfl⟩))).2.1
       ⟨φ (aeval (UniformPoints2.IntegralFinsetRepresentation.appendConstants T x) P), (_root_.map_ne_zero φ).2 p, ⟨P, w.1, (comp_aeval_apply _ φ.toIntAlgHom P).symm⟩, Q, w.2,
         (comp_aeval_apply _ φ.toIntAlgHom Q).symm.trans ((congrArg φ q).trans (map_mul φ _ _))⟩
-theorem one2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (sum_product_of_injective_placement : UniformPoints2.AbsoluteValueDegreeRepresentation) (exists_finite_generators3 : UniformPoints2.boundedObjectsDescend) (chart_eventually_encoded_of_inputs : UniformPoints2.chartEventuallyEncoded) [CharZero F] [IsAlgClosed F] (y : ι → F) (e : ℕ → F)
+theorem one2 (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (sum_product_of_injective_placement : UniformPoints2.AbsoluteValueDegreeRepresentation) (exists_finite_generators3 : UniformPoints2.boundedObjectsDescend) (chart_eventually_encoded_of_inputs : UniformPoints2.chartEventuallyEncoded) [CharZero F] [IsAlgClosed F] (y : ι → F) (e : ℕ → F)
     (hAnalyticInput11 : Algebra.IsAlgebraic (adjoin ℚ (range y ∪ range e)) F) (κ : Fin C → F) (ξ : Fin N → L) {η : Fin s ⊕ Fin r → ℂ} {f : Option (Fin r) → ℂ}
     (hy : AdmissibleData2 m (φ ∘ algebraMap F L ∘ κ) (φ ∘ ξ) η f) (no : ∀ᶠ n in atTop, ∀ z, z = Sum.elim (φ ∘ algebraMap F L ∘ y) (pre (φ ∘ algebraMap F L ∘ e) n) →
       ¬ ((∃ A ≠ 0, IsThetaSystemPolynomial n z A ∧ eval (fun l => f (some l) / f none) A = 0) ∨ ∃ o, encodedChartWitness n z η m (f o))) : ∃ x, φ ∘ x = η ∧ GT.GeneralType2 F (adjoin F (range x)) := by
@@ -40,7 +40,7 @@ theorem one2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
   have ind : AlgebraicIndependent F fun i => f (some i) / f none := algebraicIndependent_iff.2 fun A q => by_contra fun u =>
     ((((exists_finite_generators3 F L φ _ y).2 _).2 e hAnalyticInput11 A).and no).exists.elim fun n c =>
       c.2 _ rfl (.inl ⟨_, fun z => u (MvPolynomial.map_injective _ (RingHom.injective _) (z.trans (map_zero _).symm)), c.1, (eval_map_eq_zero_iff_aeval_eq_zero χ h1 _ (fun i => (map_div₀ χ _ _).symm) A).2 q⟩)
-  have gt : GT.GeneralType2 F W := bounded_frame_of_algebraic_generators left_supplement_of_base hundred_le_lam hScaledEta (fun o => is_algebraic_of_bounded_annihilator_map χ (Sum.forall.2 ⟨fun i => ⟨algebraMap F _ (κ i), (h1 _).symm⟩, fun i => ⟨⟨_, subset_adjoin F _ ⟨i, rfl⟩⟩, rfl⟩⟩) (hη o).1)
+  have gt : GT.GeneralType2 F W := bounded_frame_of_algebraic_generators hDualDerivations hundred_le_lam hScaledEta (fun o => is_algebraic_of_bounded_annihilator_map χ (Sum.forall.2 ⟨fun i => ⟨algebraMap F _ (κ i), (h1 _).symm⟩, fun i => ⟨⟨_, subset_adjoin F _ ⟨i, rfl⟩⟩, rfl⟩⟩) (hη o).1)
     ((_root_.map_ne_zero χ).1 hChiNe) ind m0 fun fg D hDeriv o => by_contra fun q => by
       obtain ⟨n, hn, c⟩ := ((chart_eventually_encoded_of_inputs F W χ _ y s r η m (f o) _ hScaledEta hAnalyticInput11 (sum_product_of_injective_placement F W fg _ _ D hDeriv inferInstance m m0 _ q)).and no).exists
       subst hχ
@@ -50,7 +50,7 @@ theorem one2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
   exact gt
 end
 
-theorem chart_realization_of_inputs (wd : SmoothHypersurfaces2.Vojta.WordPolynomialBounds) (tr : SmoothHypersurfaces2.Vojta.HeightTransfer2) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (fg_field_bound_holds : UniformBounds2.RegularSubfieldCount) (hFrameStep3 : UniformBounds2.FiniteGeneralTypeEmbeddings) (grw : UniformPoints2.boundedPredicatesMonotone) (sum_product_of_injective_placement : UniformPoints2.AbsoluteValueDegreeRepresentation) (exists_finite_generators3 : UniformPoints2.boundedObjectsDescend)
+theorem chart_realization_of_inputs (wd : SmoothHypersurfaces2.Vojta.WordPolynomialBounds) (tr : SmoothHypersurfaces2.Vojta.HeightTransfer2) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (fg_field_bound_holds : UniformBounds2.RegularSubfieldCount) (hFrameStep3 : UniformBounds2.FiniteGeneralTypeEmbeddings) (grw : UniformPoints2.boundedPredicatesMonotone) (sum_product_of_injective_placement : UniformPoints2.AbsoluteValueDegreeRepresentation) (exists_finite_generators3 : UniformPoints2.boundedObjectsDescend)
     (chart_eventually_encoded_of_inputs : UniformPoints2.chartEventuallyEncoded) : UniformPoints2.obstructionEventuallyOccurs := by
   intro m C N s r e ξ η f
   by_contra no
@@ -60,7 +60,7 @@ theorem chart_realization_of_inputs (wd : SmoothHypersurfaces2.Vojta.WordPolynom
   have fg : (⊤ : IntermediateField F L).FG := by
     rw [← hTower]
     exact fg_adjoin_of_finite (finite_range ξ)
-  choose x hx gt using fun i => one2 φ left_supplement_of_base hundred_le_lam sum_product_of_injective_placement exists_finite_generators3 chart_eventually_encoded_of_inputs κ e hAnalyticInput11 (pairedSequence2 C e i) ξ (η := η i) (f := f i) (m := m) (by_contra fun q => no i ⟨i, le_rfl, .inl q⟩)
+  choose x hx gt using fun i => one2 φ hDualDerivations hundred_le_lam sum_product_of_injective_placement exists_finite_generators3 chart_eventually_encoded_of_inputs κ e hAnalyticInput11 (pairedSequence2 C e i) ξ (η := η i) (f := f i) (m := m) (by_contra fun q => no i ⟨i, le_rfl, .inl q⟩)
     ((eventually_ge_atTop i).mono fun n l z q c => no n ⟨i, l, .inr (by
       subst q
       exact c.imp (fun ⟨A, a, b, d⟩ => ⟨A, a, square_site_mono (bounded_annihilator_of_empty_left grw _ _) b, d⟩) fun ⟨o, b⟩ => .inl ⟨o, chart_witness_mono (bounded_annihilator_of_empty_left grw _ _) b⟩)⟩)

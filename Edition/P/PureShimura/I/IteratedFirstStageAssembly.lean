@@ -10,15 +10,15 @@ import P.PureShimura.T.ThetaRatioIntegralityAndMainAssembly
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.extendLie.hDom5
+namespace PureShimura2.extendLie.ThetaModelValuation
 open Matrix PureShimura2.normProduct CompatibleTransport PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel PureShimura2.AsympMonotone.T
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is harm)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ε : m.κ ≃ Fin (C.r 3)} {W : CompatibleTransport D C s K}
   {ψ : W.F ≃+* T.F} {i : Fin (C.r 3)} {M p : ℕ} {b : W.F} {x : T.X} {y y' : Vec2 D.n ℝ} {B : Subgroup T.G} {V : ValuationSubring ℂ}
   {l N : ℕ} {H : Transfer4.WeightedLieData s.N l} (A : W.FieldOfDefinition H N)
-theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGround5 : PureShimuraBounds2.GroundRelation ℱ) (pairModel_property : isBoundedMeasurable2.KummerInertiaRootGeneration) (star : isBoundedMeasurable2.vanishingCriterion) (monoElt : isBoundedMeasurable2.ModelProjectionProperties) (binaryEncode : ModPFrobenius.totalVGram) (progression2 : Lattice3.BoundedWeightEigenbasis) (off : renamingAwayTransfer) (heights_statement_holds : FormCharacterization) (a1 : FirstAuxIndex)
-    (a3 : hHost) (invariant_integrality_holds : FrobeniusNorm.invariantIntegralityAtPrimes) (hFixed7 : PureShimuraBounds2.M.Level3GaloisActionLift S) (all : PureShimuraBounds2.M.GoodReductionAndHeckeBounds ℱ S) (full_model_reduction_of_tower : PureShimuraBounds2.M.FullModelReductionAbove ℱ) (coprime_similitude_spec_holds : PureShimuraBounds2.M.CoprimeSimilitudeZpowersSpec ℱ S) (galois_level_statement_of_inputs : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S) (upper_of_model : PureShimuraBounds2.M.ModelValuationUpperSpec ℱ) (a2 : PureShimuraBounds2.M.SecondAuxIndex ℱ S)
-    (nm : PureShimuraBounds2.M.ComplementaryIndex ℱ S) (exists_twisted_conjugate2 : PureShimuraBounds2.M.RectangleKernelExistence ℱ) (scaleChain : PureShimuraBounds2.M.BlockStatementFamily ℱ S) (ack_iterate_bound : PureShimuraBounds2.C.effectiveArithmeticModelExistence ℱ) : PureShimuraBounds2.M.firstStageValue (fun R => ℱ (ℱ R)) S := by
+theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGround5 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (pairModel_property : isBoundedMeasurable2.KummerInertiaRootGeneration) (star : isBoundedMeasurable2.vanishingCriterion) (monoElt : isBoundedMeasurable2.ModelProjectionProperties) (binaryEncode : ModPFrobenius.totalVGram) (progression2 : Lattice3.BoundedWeightEigenbasis) (off : renamingAwayTransfer) (heights_statement_holds : FormCharacterization) (a1 : FirstAuxIndex)
+    (a3 : EtaleReductionAndChartTransfer) (invariant_integrality_holds : FrobeniusNorm.invariantIntegralityAtPrimes) (hFixed7 : PureShimuraBounds2.M.Level3GaloisActionLift S) (all : PureShimuraBounds2.M.GoodReductionAndHeckeBounds ℱ S) (full_model_reduction_of_tower : PureShimuraBounds2.M.GoodReductionOutsideModelBound ℱ) (coprime_similitude_spec_holds : PureShimuraBounds2.M.CoprimeSimilitudeZpowersSpec ℱ S) (galois_level_statement_of_inputs : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S) (upper_of_model : PureShimuraBounds2.M.ModelValuationUpperSpec ℱ) (a2 : PureShimuraBounds2.M.LevelThreeTransportIndexBounds ℱ S)
+    (nm : PureShimuraBounds2.M.BoundedDomainPlaneNorm ℱ S) (exists_twisted_conjugate2 : PureShimuraBounds2.M.BoundedCompatibleGradedLieData ℱ) (scaleChain : PureShimuraBounds2.M.BoundedDomainModelCondition ℱ S) (ack_iterate_bound : PureShimuraBounds2.C.effectiveArithmeticModelExistence ℱ) : PureShimuraBounds2.M.firstStageValue (fun R => ℱ (ℱ R)) S := by
   intro D 𝔱 T o m x R hAdmissible z₀ xs ε li
   have := hGround5.selectCoordinateBlock hAdmissible.1.1
   have := hAdmissible.1.2.1.1
@@ -50,8 +50,8 @@ theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGroun
   have nd : ∀ p : ℕ, p.Prime → ¬ p ∣ N₀ → Place2 p → (¬ p ∣ 3 * Nat.card (GL (Fin D.n) (ZMod 3)) ∧ ℱ R < p ∧ ℱ R < p) ∧ ℱ R < p ∧ ℱ R < p :=
     fun p hp n v => have q := not_le.1 (mt (fun h => (hp.dvd_factorial.2 h).trans hRLe) n)
       ⟨⟨((PureShimuraBounds2.M.large_primes_valid_act hGround5 R D.n three_pos :) p hp q v.V v.lt).2 3 Nat.prime_three dvd_rfl, q, q⟩, q, q⟩
-  have hTripleSquareLevel : ∀ d, 0 < d → FrobeniusData (3 * d ^ 2) := fun d h => ⟨by positivity, dvd_mul_right _ _⟩
-  refine ⟨s, l, H, -ν, N₀, _, W, sh, ⟨PureShimuraBounds2.M.small_mono3 hQSpec.sz.1 (hGround5.m768693 _), hRefineBound, k₀, sz⟩, (Nat.factorial_dvd_factorial (by omega)).trans hRLe, le.1.1, A, fun p hp n v d hd => ?_, hIgnore, fun p hp n v r m₀ δ hDelta => ?_⟩ <;>
+  have hTripleSquareLevel : ∀ d, 0 < d → IsPositiveMultipleOfThree (3 * d ^ 2) := fun d h => ⟨by positivity, dvd_mul_right _ _⟩
+  refine ⟨s, l, H, -ν, N₀, _, W, sh, ⟨PureShimuraBounds2.M.small_mono3 hQSpec.sz.1 (hGround5.le_apply_self _), hRefineBound, k₀, sz⟩, (Nat.factorial_dvd_factorial (by omega)).trans hRLe, le.1.1, A, fun p hp n v d hd => ?_, hIgnore, fun p hp n v r m₀ δ hDelta => ?_⟩ <;>
     obtain ⟨⟨p0, p1, p2⟩, hPSpec, hPBound⟩ := nd p hp n v
   · obtain ⟨B, L, q, u⟩ := b.2.2.2.2 _ (hTripleSquareLevel d hd.1).1 (hTripleSquareLevel d hd.1).2
     exact ⟨a3 _ _ B (hTripleSquareLevel d hd.1) (valuation_natCast_eq_one_of_not_dvd5 hp v.lt n) L (pairModel_property T m _ p (hRelation3 p hp p1 _ v.lt) B q (u p hp ⟨(hTripleSquareLevel d hd.1).1, fun r a c =>
@@ -62,7 +62,7 @@ theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGroun
   have hThreeCoprimeP := (hp.coprime_iff_not_dvd.2 hPNotDvdThree).symm
   have intervalProjection2 : ∀ (M : ℕ) B, M.Coprime p → isBoundedMeasurable2.GradingRep (D' := D) o 1 M B → m.logT B → m.EtaleIdentityChart v.V B := fun M B c L q =>
     hDelta.bigraded_power_criterion.intervalProjection2 M B c q.le fun g γ h e => (L g).2 ⟨γ, h, by simpa using e⟩
-  have et' : ∀ M, FrobeniusData M → M.Coprime p → W.EtaleIdentityChart v.V.toSubring M := fun M lv c =>
+  have et' : ∀ M, IsPositiveMultipleOfThree M → M.Coprime p → W.EtaleIdentityChart v.V.toSubring M := fun M lv c =>
     let ⟨_, L, q, _⟩ := b.2.2.2.2 M lv.1 lv.2; a3 _ M _ lv (valuation_natCast_eq_one_of_not_dvd5 hp v.lt n) L (intervalProjection2 M _ c L q)
   have pr : ∀ a ∈ PureShimuraBounds2.M.boundedAlgField R', a ∈ v.V → ∃ z : ℤ, (a - z) / p ∈ v.V := fun a h k => (exists_int_close_of_frobenius_fixed hp v.lt k (hDelta.one a h k)).imp fun z =>
     un p v hp n _ (sub_mem h (intCast_mem _ z))
@@ -82,4 +82,4 @@ theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGroun
   exact ⟨_, _, u, mk, cg M c, fun Ψ act _ _ => uniform_period_consequence2 A t heights_statement_holds binaryEncode hDelta.bigraded_power_criterion.hRelation3 lv L q baseVal mk (cg _ (hThreeCoprimeP.mul_left c)) semilinear_of_twist mv (fun f h =>
     (star T m _ p hDelta.bigraded_power_criterion.hRelation3 B σ Φ x q (intervalProjection2 M B c L q) semilinear_of_twist (fun a k h => i a h k) hPhiProp co pt rat (mv x x u (by rwa [pointToModel_eq_pr])
       (cg _ (hThreeCoprimeP.mul_left c)) fun k => (fx _ (le.2.2 (hXSat k))).symm) f h).imp_right And.left) pt act⟩
-end PureShimura2.extendLie.hDom5
+end PureShimura2.extendLie.ThetaModelValuation

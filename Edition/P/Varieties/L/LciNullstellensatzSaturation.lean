@@ -31,7 +31,7 @@ theorem PolyBound2.isSaturated_of_vanishing (lp : LocalPrimeComponent) {N c : �
     show eval x (X l) = 0
     by_contra n
     obtain ⟨ι, κ, u, h1, h2⟩ := hG K (RingHom.id K) x ⟨fun z => n (by rw [z, eval_X, Pi.zero_apply]), on⟩
-    replace h2 : eval x (u * exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0 := h2
+    replace h2 : eval x (u * jacobianMinor G ι κ) ≠ 0 := h2
     rw [map_mul] at h2
     obtain ⟨P, hP, e⟩ := lp N c K (G ∘ ι) κ x (fun i => on _ (m _)) (right_ne_zero_of_mul h2)
     have l1 : gen G ≤ P := Ideal.span_le.2 (Set.range_subset_iff.2 fun j => (e _).2 ⟨u, left_ne_zero_of_mul h2, h1 j⟩)

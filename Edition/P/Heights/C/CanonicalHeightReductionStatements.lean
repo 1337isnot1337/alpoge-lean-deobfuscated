@@ -1,6 +1,11 @@
 /- Reading edition
 Defines the coordinate, period, endomorphism and torsion hypotheses used to bound
 canonical heights, exceptional primes and the number of small rational points.
+Warning: `mollify` only repackages an abelian variety in the other structure form;
+no mollification occurs. `hasCompactSupport2` is an Ackermann-style bound, not a
+support condition. In `EmbeddingPeriodData`, `binaryEquiv` states that a subfield is
+a number field, `shearMatrix` states an integral block splitting, and in
+`CoordinateRankEmbedding`, `exceptionRateNNReal` is the existence of theta data.
 -/
 
 import P.Heights.A.AbelianVarietyHeightBoundStatements
@@ -24,18 +29,18 @@ abbrev endAlgebra (A : AbelianVariety2 K) : Type := A.toOver ⟶ A.toOver
 abbrev RationalPeriodMap (g h : ℕ) : Type := RatCharSpace (Fin g) →ₗ[ℚ] RatCharSpace (Fin h)
 abbrev PeriodQuotient (h : ℕ) : Type := V (Fin h) ⧸ standardLattice2 h
 def up (A : AbelianVariety2 K) : RationalPoints A →+ GeometricPoint2 A := Hypotheses.CoordinateFamily.map (mollify A) (i := RingHom.id K) (algebraMap K Q) (RingHom.comp_id _)
-def is_galois_of_algebraic_alg_closed {k : GroundField} (l : K ≤ k) (s : Q ≃ₐ[k] Q) : absoluteGaloisGroup K := ⟨s.toRingEquiv, fun z m => s.commutes ⟨z, l m⟩⟩
+def toAbsoluteGaloisGroup {k : GroundField} (l : K ≤ k) (s : Q ≃ₐ[k] Q) : absoluteGaloisGroup K := ⟨s.toRingEquiv, fun z m => s.commutes ⟨z, l m⟩⟩
 def RepresentsEmbeddingCoordinates (c : ImportedEmbedding A m) (y : GeometricPoint2 A → Fin m → Q) : Prop := ∀ P : GeometricPoint2 A, ∃ j, IsDefinedOn (A := A) (i := algebraMap K Q) P (c.U j) ∧
-  y P = fun i => sectionValue2 P.exists_morphism_of_point_map _ (c.s j i)
+  y P = fun i => sectionValue2 P.schemeHom _ (c.s j i)
 def push (f : A.toOver ⟶ A.toOver) (P : GeometricPoint2 A) : GeometricPoint2 A := ofMul (P.hom ≫ f)
-def GroundRelation {e : Q →+* ℂ} {g : ℕ} (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ KernelTestBounds (mollify A) e) (Λ : AddSubgroup (Fin g → ℂ))
+def KernelAndGraphConditions {e : Q →+* ℂ} {g : ℕ} (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ KernelTestBounds (mollify A) e) (Λ : AddSubgroup (Fin g → ℂ))
     (u : AddSubgroup ((Fin g → ℂ) × GeometricPoint2 A)) : Prop := (∀ a, remaining_condition Ω a ∈ Λ ↔ j a = 0) ∧
   ∀ a P, (remaining_condition Ω a, P) ∈ u ↔ j a = Hypotheses.CoordinateFamily.map (mollify A) e rfl P
 structure CoordinateRankEmbedding (c : ImportedEmbedding A m) (e : Q →+* ℂ) (y : GeometricPoint2 A → Fin m → Q) (Ω : Matrix (Fin A.dim) (Fin A.dim) ℂ)
     (j : V (Fin A.dim) →+ KernelTestBounds (mollify A) e) (Λ : AddSubgroup (Fin A.dim → ℂ)) (u : AddSubgroup ((Fin A.dim → ℂ) × GeometricPoint2 A)) : Prop where
   projective_chart_result_of_embedding : RepresentsEmbeddingCoordinates c y
   tr : ExplicitRepresentation (mollify A) Ω j
-  inducedMap : GroundRelation Ω j Λ u
+  inducedMap : KernelAndGraphConditions Ω j Λ u
   base : Base Λ u
   exceptionRateNNReal : ∃ H ϑ, AuxIndex2 Λ H ϑ ∧ (∀ a b, (hermitianForm H (remaining_condition Ω a) (remaining_condition Ω b)).im = sym a b) ∧ (∀ z, ϑ z ≠ 0) ∧
     (∀ z P, (z, P) ∈ u → ∃ κ : ℂ, ϑ z = κ • (e ∘ y P)) ∧ (∀ z w (κ : ℂ), ϑ z = κ • ϑ w → z - w ∈ Λ) ∧
@@ -43,7 +48,7 @@ structure CoordinateRankEmbedding (c : ImportedEmbedding A m) (e : Q →+* ℂ) 
 def CoordIndex (P : ∀ {K : Ground2} [NumberField K] {A : AbelianVariety2 K} {m : ℕ}, ImportedEmbedding A m → Prop) : Prop :=
   ∀ (K : Ground2) [NumberField K] (A : AbelianVariety2 K) (m : ℕ) (c : ImportedEmbedding A m), P c
 def EmbeddingCoordinateProperties : Prop := CoordIndex fun {K _ A _} c => (∃ y, RepresentsEmbeddingCoordinates c y) ∧ Function.Injective (up A) ∧ ∀ y, RepresentsEmbeddingCoordinates c y → (∀ P, y P ≠ 0) ∧
-  (∀ P P', Orthogonal2 (y P) (y P') → P = P') ∧ (∀ (s : absoluteGaloisGroup K) P, Orthogonal2 (y (s • P)) (s.1 ∘ y P)) ∧ (∀ P, ht (y (up A P)) = c.logHeight3 P) ∧
+  (∀ P P', NonzeroScalarProportional (y P) (y P') → P = P') ∧ (∀ (s : absoluteGaloisGroup K) P, NonzeroScalarProportional (y (s • P)) (s.1 ∘ y P)) ∧ (∀ P, ht (y (up A P)) = c.logHeight3 P) ∧
   ∀ S : Set (RationalPoints A), (∀ O : A.toOver.left.Opens, Nonempty O → ∃ P ∈ S, IsDefinedOn P O) → ∀ P, P ∈ valClosure y (up A '' S)
 def CoordinateRankEmbeddingExists : Prop := CoordIndex fun c => ∀ e, ∃ y Ω j Λ u, CoordinateRankEmbedding c e y Ω j Λ u
 structure EmbeddingPeriodData (c : ImportedEmbedding A m) where
@@ -59,8 +64,8 @@ structure EmbeddingPeriodData (c : ImportedEmbedding A m) where
   hFinMod : ArithmeticThetaValues e W κ ε θ
   le : K ≤ k
   fd : FiniteDimensional ℚ k ∧ finrank ℚ k ≤ slotDegree 1 A.dim * finrank ℚ K
-  fix : ∀ (s : Q ≃ₐ[k] Q) (P : GeometricPoint2 A), 8 • P = 0 → is_galois_of_algebraic_alg_closed le s • P = P
-  law : HasCompatibleLifts k ε θ fun s N U => ∀ a, N • a ∈ intLattice _ → ∀ i, is_galois_of_algebraic_alg_closed le s • π (φ i a) = π (φ i (U a))
+  fix : ∀ (s : Q ≃ₐ[k] Q) (P : GeometricPoint2 A), 8 • P = 0 → toAbsoluteGaloisGroup le s • P = P
+  law : HasCompatibleLifts k ε θ fun s N U => ∀ a, N • a ∈ intLattice _ → ∀ i, toAbsoluteGaloisGroup le s • π (φ i a) = π (φ i (U a))
 def PeriodSetupExists : Prop := CoordIndex fun c => Nonempty (EmbeddingPeriodData c)
 def ForAllPeriodSetups (P : ∀ {K : Ground2} [NumberField K] {A : AbelianVariety2 K} {m : ℕ} {c : ImportedEmbedding A m}, EmbeddingPeriodData c → Prop) : Prop :=
   CoordIndex fun c => ∀ s : EmbeddingPeriodData c, P s
@@ -70,8 +75,8 @@ def EightBlockHomDecomposition : Prop := ForAllPeriodSetups fun {_ _ A _ _} s =>
   (∀ a, ψ 4 a ∈ intLattice _ → s.π a = 0) ∧ (∀ C y, IsIsogenyBounded s.W s.W C y → IsIsogenyBounded s.X.Ω s.W C (y ∘ₗ ψ 4)) ∧
   ∀ (f : endAlgebra A) i, IsMonHom f → ∃ (a : RationalPeriodMap A.dim A.dim) (y : RationalPeriodMap (8 * A.dim) (8 * A.dim)), IsPeriodLinear s.X.Ω s.X.Ω a ∧ (∀ b, push f (s.π b) = s.π (a b)) ∧ IsPeriodLinear s.W s.W y ∧
     (∀ b ∈ intLattice _, y b ∈ intLattice _) ∧ y ∘ₗ ψ 4 = s.l • (ψ i ∘ₗ a)
-def GaloisCompatibleHomCoordinates : Prop := ForAllPeriodSetups fun s => ∀ ψ ∈ s.Hom, ∀ (γ : Q ≃ₐ[s.k] Q) a a', is_galois_of_algebraic_alg_closed s.le γ • s.π a = s.π a' →
-  Orthogonal2 (levelThetaCoord 4 s.ε s.θ (ψ a')) (γ ∘ levelThetaCoord 4 s.ε s.θ (ψ a))
+def GaloisCompatibleHomCoordinates : Prop := ForAllPeriodSetups fun s => ∀ ψ ∈ s.Hom, ∀ (γ : Q ≃ₐ[s.k] Q) a a', toAbsoluteGaloisGroup s.le γ • s.π a = s.π a' →
+  NonzeroScalarProportional (levelThetaCoord 4 s.ε s.θ (ψ a')) (γ ∘ levelThetaCoord 4 s.ε s.θ (ψ a))
 def ForAllPeriodCoordinateModels (P : ∀ {K : Ground2} [NumberField K] {A : AbelianVariety2 K} {m : ℕ} {c : ImportedEmbedding A m} (_ : EmbeddingPeriodData c) {T : Type}
     [AddCommGroup T], (T → LayeredIndex (Fin (8 * A.dim)) 4 → Q) → (RatCharSpace (Fin (8 * A.dim)) →+ T) → (T →+ PeriodQuotient (8 * A.dim)) → Prop) : Prop :=
   ForAllPeriodSetups fun s => ∀ (T : Type) [AddCommGroup T] x τ ρ, PointsOverEmbedding (T := T) s.e s.W x τ ρ → P s x τ ρ

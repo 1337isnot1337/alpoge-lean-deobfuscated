@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a one step lift relation between growth functions with a distance estimate, proves
-each growth function admits such a lift, and assembles these into an infinite sequence of
-lifts.
+Pairs a window lift with a tent-weight lift and controls the squared distance
+after projection by l²/ρ for ρ ≥ 1. Under density and the window bounds, builds
+the next good level from a scaled constant lift and iterates from zero.
 -/
 
 module
@@ -18,11 +18,11 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSuppo
 
 def IsLiftStep (D : WeightedSupportSystem W) (η l : ℝ) {j : ℕ} (G : LevelFunction W j) (G' q : LevelFunction W (j + 1)) : Prop :=
   ∃ O : GrowthActionCompatibility D η l G, O.Lift 1 (windowIndicator η l) G' ∧ O.Lift (upperThreshold η l)
-      (energy η l) q ∧ ∀ ρ : ℝ≥0, 1 ≤ ρ → ∀ L, Uniform2 L →
-    dist (meet2 W l.toNNReal (fun E => ρ • q E) L) (l.toNNReal • G' L) ^ 2 ≤ l ^ 2 / ρ
+      (tentWeight η l) q ∧ ∀ ρ : ℝ≥0, 1 ≤ ρ → ∀ L, Uniform2 L →
+    dist (projectedShift W l.toNNReal (fun E => ρ • q E) L) (l.toNNReal • G' L) ^ 2 ≤ l ^ 2 / ρ
 
 variable [W.IsDense]
-theorem exists_liftStep (h : Orthogonal2 p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G) :
+theorem exists_liftStep (h : WindowParams p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G) :
     ∃ G' q, Good D η l (j + 1) G' ∧ IsLiftStep D η l G G' q := by
   obtain ⟨O⟩ := nonempty_growth_action_compatibility h hG
   have hf : O.Lift l.toNNReal (Set.univ.indicator fun _ => l.toNNReal) fun E => l.toNNReal • prependDigit G E := by
@@ -30,9 +30,9 @@ theorem exists_liftStep (h : Orthogonal2 p η l) {j : ℕ} {G : LevelFunction W 
     convert this using 1
     · simp
     · funext μ; simp
-  obtain ⟨q, hq, -⟩ := O.exists_energy_lift_of_indicator_lift h hG MeasurableSet.univ (Set.subset_univ _) hf
+  obtain ⟨q, hq, -⟩ := O.exists_tentWeight_lift_of_indicator_lift h hG MeasurableSet.univ (Set.subset_univ _) hf
   obtain ⟨G', hG', hρ⟩ := O.exists_window_lift_approx h hG hq
-  exact ⟨G', q, hG'.curve_point_gives_solution h hG, O, hG', hq, hρ⟩
+  exact ⟨G', q, hG'.good_of_windowIndicator h hG, O, hG', hq, hρ⟩
 
 structure OrderedLevels (D : WeightedSupportSystem W) (η l : ℝ) where
   G : ∀ j, LevelFunction W j
@@ -41,10 +41,10 @@ structure OrderedLevels (D : WeightedSupportSystem W) (η l : ℝ) where
   good : ∀ j, Good D η l j (G j)
   step : ∀ j, IsLiftStep D η l (G j) (G (j + 1)) (q j)
 
-theorem exists_lp_isometry_of_opposite_pairs (h : Orthogonal2 p η l) : Nonempty (OrderedLevels D η l) := by
-  choose hxPolar q hg hs using fun (j : ℕ) (G : {G : LevelFunction W j // Good D η l j G}) => exists_liftStep h G.2
+theorem nonempty_orderedLevels (h : WindowParams p η l) : Nonempty (OrderedLevels D η l) := by
+  choose nextG q hg hs using fun (j : ℕ) (G : {G : LevelFunction W j // Good D η l j G}) => exists_liftStep h G.2
   let S : ∀ j, {G : LevelFunction W j // Good D η l j G} := fun j =>
-    Nat.rec ⟨fun _ => 0, zero_is_growth_function h⟩ (fun j G => ⟨hxPolar j G, hg j G⟩) j
+    Nat.rec ⟨fun _ => 0, zero_is_growth_function h⟩ (fun j G => ⟨nextG j G, hg j G⟩) j
   exact ⟨⟨fun j => (S j).1, fun j => q j (S j), rfl, fun j => (S j).2, fun j => hs j (S j)⟩⟩
 
 end AuxiliaryTheory.PrimeCoordinates

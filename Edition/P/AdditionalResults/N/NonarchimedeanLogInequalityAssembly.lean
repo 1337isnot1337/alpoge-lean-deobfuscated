@@ -7,10 +7,10 @@ import P.AdditionalResults.H.HeightDescentStepStatements
 set_option autoImplicit false
 
 namespace ValuationHeights3.CurveValuation
-open NumberField Height BoundContext E291425 Real
+open NumberField Height BoundContext ArithmeticBackground Real
 open Module (finrank)
-theorem importedHeightGapProof {E : Type} [Field E] [NumberField E] (w : FinitePlace E) {x y : E} (n : x ≠ 0) (h : w x < w y) :
-    log (E291425.norm2 w) + log (w x) ≤ log (w y) := by
+theorem finite_place_log_gap {E : Type} [Field E] [NumberField E] (w : FinitePlace E) {x y : E} (n : x ≠ 0) (h : w x < w y) :
+    log (ArithmeticBackground.norm2 w) + log (w x) ≤ log (w y) := by
   have a : 0 < w x := FinitePlace.pos_iff.2 n
   have b := a.trans h
   have c := le_inv_norm_of_lt_one w (show w (x / y) < 1 by rwa [map_div₀, div_lt_one b])
@@ -35,7 +35,7 @@ theorem exists_dominant_place_bound : PlacewiseHeightComparison := by
     le_ciSup (f := fun i => w (x i)) (Finite.bddAbove_range _) i
   have t0 : ∀ w : E → ℝ, w 1 = 1 → ∀ l, 0 ≤ log (⨆ i, w (![1, b l] i)) := fun w o l => log_nonneg (o.ge.trans (le w ![1, b l] 0))
   have key : ∀ w : FinitePlace E, ∃ β, e * log (⨆ i, w (γ i)) ≤ log (⨆ i, w (s i)) + e * (log (w (j β)) -
-      if ∃ i, w (v β i) ≠ 1 then log (E291425.norm2 w) else 0) - (e + 1) * log (w N) + e * ∑ l, log (⨆ i, w (![1, b l] i)) := fun w => by
+      if ∃ i, w (v β i) ≠ 1 then log (ArithmeticBackground.norm2 w) else 0) - (e + 1) * log (w N) + e * ∑ l, log (⨆ i, w (![1, b l] i)) := fun w => by
     have p : ∀ x, x ≠ 0 → 0 < w x := fun x => FinitePlace.pos_iff.2
     have pa := sup_pos_of_ne_zero w p ha
     have pb := sup_pos_of_ne_zero w p hs
@@ -54,7 +54,7 @@ theorem exists_dominant_place_bound : PlacewiseHeightComparison := by
     · linarith
     by_cases c1 : w N = 1
     swap
-    · have := mul_le_mul_of_nonneg_left (importedHeightGapProof w hNNeZero (y := 1) (((finitePlace_natCast_le_one6 w N).lt_of_ne c1).trans_eq (map_one w).symm)) hENonneg
+    · have := mul_le_mul_of_nonneg_left (finite_place_log_gap w hNNeZero (y := 1) (((finitePlace_natCast_le_one6 w N).lt_of_ne c1).trans_eq (map_one w).symm)) hENonneg
       rw [map_one, log_one] at this
       linarith
     by_cases c2 : ∀ l, w (b l) ≤ 1
@@ -62,12 +62,12 @@ theorem exists_dominant_place_bound : PlacewiseHeightComparison := by
       have q := ((h2 c1).resolve_left fun a => c.elim fun l n => n (a l)).trans_le u
       rw [x] at pb q ⊢
       rw [← mul_pow, ← map_mul] at q
-      have := mul_le_mul_of_nonneg_left (importedHeightGapProof w (FinitePlace.pos_iff.1 pa) (lt_of_pow_lt_pow_left₀ e (apply_nonneg w _) q)) hENonneg
+      have := mul_le_mul_of_nonneg_left (finite_place_log_gap w (FinitePlace.pos_iff.1 pa) (lt_of_pow_lt_pow_left₀ e (apply_nonneg w _) q)) hENonneg
       rw [map_mul, log_mul hcNe7.ne' ((pow_ne_zero_iff e0.ne').1 pb.ne')] at this
       rw [log_pow, c1, log_one]
       linarith
     · obtain ⟨l, n⟩ := not_forall.1 c2
-      have a := importedHeightGapProof w one_ne_zero (y := b l) ((map_one w).trans_lt (not_le.1 n))
+      have a := finite_place_log_gap w one_ne_zero (y := b l) ((map_one w).trans_lt (not_le.1 n))
       rw [map_one, log_one, add_zero] at a
       have := mul_le_mul_of_nonneg_left (a.trans ((log_le_log (one_pos.trans (not_le.1 n)) (le w ![1, b l] 1)).trans
         (Finset.single_le_sum (fun l _ => t0 w (map_one w) l) (Finset.mem_univ l)))) hENonneg
@@ -101,7 +101,7 @@ theorem exists_dominant_place_bound : PlacewiseHeightComparison := by
   rw [weightedPlaceSum2, finsum_eq_sum_of_support_subset (s := S) _ fun w h => (hS w).2 (.inl (.inr (.inl fun e => h (by
     simp [e]))))] at hcPair
   replace hcPair : ∑ w : InfinitePlace E, w.mult * log (w (j (α w))) +
-    ∑ w ∈ S, (log (w (j (β w))) - if ∃ i, w (v (β w) i) ≠ 1 then log (E291425.norm2 w) else 0) ≤ finrank ℚ E * C := by convert hcPair
+    ∑ w ∈ S, (log (w (j (β w))) - if ∃ i, w (v (β w) i) ≠ 1 then log (ArithmeticBackground.norm2 w) else 0) ≤ finrank ℚ E * C := by convert hcPair
   have hSumLogLe : ∑ w ∈ S, ∑ l, log (⨆ i, w (![1, b l] i)) ≤ ∑ l, logHeight ![1, b l] := Finset.sum_comm.trans_le (Finset.sum_le_sum fun l _ => by
     rw [(hHeightPairs l).2, finsum_eq_sum_of_support_subset (s := S) _ fun w h => (hS w).2 (.inr (Set.mem_iUnion.2 ⟨l, h⟩))]
     exact le_add_of_nonneg_left (Finset.sum_nonneg fun w _ => mul_nonneg (Nat.cast_nonneg _) (t0 w (map_one w) l)))

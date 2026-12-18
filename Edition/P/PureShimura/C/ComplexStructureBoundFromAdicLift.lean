@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FurtherProperties.IsCompatibleProjection
 open Matrix Complex
-theorem complex_structure_bound_of_adic (h : hPowDiv2.complexStructureEntryHeightBound) : PureShimura2.FurtherProperties.complexStructureEntryHeightBound := fun m => by
+theorem complex_structure_bound_of_adic (h : SubdataAndModularForms.complexStructureEntryHeightBound) : PureShimura2.FurtherProperties.complexStructureEntryHeightBound := fun m => by
   obtain ⟨c, h⟩ := h m
   refine ⟨c + 2 * 3 ^ m ^ 2, fun Q A U B q a s u => (h Q A U B q a s u).imp fun d e => ⟨e.1, e.2.1.trans
     (Nat.pow_le_pow_right (by omega) (by omega)), fun i j => ⟨?_, (e.2.2 i j).2⟩⟩⟩

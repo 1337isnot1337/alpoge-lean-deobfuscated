@@ -14,7 +14,7 @@ import P.PureShimura.F.FullRankThetaSelection
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix MvPolynomial Filter Topology PureShimura2.EntrywiseAnalyticAt.P PureShimura2.L
 open PureShimura2.heightSubmodule (flagWeightsSatisfy)
 open PureShimura2.heightSubmodule.P (mem_algebraicNumbers_iff3)
@@ -33,20 +33,20 @@ theorem grading_rep (p : 0 < M) (d : 3 ∣ M) : GradingRep D (D.level2 M) ((D.le
     exact Subgroup.subset_closure ⟨isAut_of_mem_congruence γ.2, fun i j => (ZMod.intCast_zmod_eq_zero_iff_dvd _ M).1 (congrFun₂ z i j)⟩
   exact ⟨Subgroup.closure_mono fun γ h => ⟨h.1, fun i j => (Int.natCast_dvd_natCast.2 d).trans (h.2 i j)⟩,
     Nat.pos_of_ne_zero (Subgroup.finiteIndex_of_le le).index_ne_zero, le_rfl⟩
-theorem homogeneous_mul (h : D.hFLe3 M k f) (h' : D.hFLe3 M k' f') : D.hFLe3 M (k + k') fun y => f y * f' y :=
+theorem homogeneous_mul (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M k' f') : D.IsAutomorphicForm M (k + k') fun y => f y * f' y :=
   ⟨(relMatrix D).mul_mem h.1 h'.1, fun γ m y hy => by
     beta_reduce
     rw [h.2 γ m y hy, h'.2 γ m y hy, pow_add, mul_mul_mul_comm]⟩
-theorem modularForms_sub (h : D.hFLe3 M k f) (h' : D.hFLe3 M k f') : D.hFLe3 M k fun y => f y - f' y :=
+theorem modularForms_sub (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M k f') : D.IsAutomorphicForm M k fun y => f y - f' y :=
   ⟨(relMatrix D).sub_mem h.1 h'.1, fun γ m y hy => by
     beta_reduce
     rw [h.2 γ m y hy, h'.2 γ m y hy, mul_sub]⟩
-theorem homogeneous_pow3 (h : D.hFLe3 M k f) (a : ℕ) : D.hFLe3 M (k * a) fun y => f y ^ a :=
+theorem homogeneous_pow3 (h : D.IsAutomorphicForm M k f) (a : ℕ) : D.IsAutomorphicForm M (k * a) fun y => f y ^ a :=
   ⟨(relMatrix D).pow_mem h.1 a, fun γ m y hy => by
     beta_reduce
     rw [h.2 γ m y hy, mul_pow, pow_mul]⟩
-theorem mem_span_iff {r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (s : Span D D.X (D.hFLe3 M k) z) :
-    D.hFLe3 M k f ↔ ∃ f' ∈ Submodule.span ℂ (Set.range fun i y => z y i), Set.EqOn f f' D.X := by
+theorem mem_span_iff {r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (s : Span D D.X (D.IsAutomorphicForm M k) z) :
+    D.IsAutomorphicForm M k f ↔ ∃ f' ∈ Submodule.span ℂ (Set.range fun i y => z y i), Set.EqOn f f' D.X := by
   refine ⟨fun h => ?_, fun ⟨f', m, e⟩ => ?_⟩
   · obtain ⟨b, hb⟩ := s.2 f h
     exact ⟨_, (Submodule.mem_span_range_iff_exists_fun ℂ).2 ⟨b, rfl⟩, fun y hy => (hb y hy).trans (Finset.sum_apply y _ fun i => b i • fun y => z y i).symm⟩
@@ -61,9 +61,9 @@ theorem weightedProductSum {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ �
     (q : Q.IsHomogeneous k) : eval (θ x) Q = θ x i ^ k * eval (embed2 θ i x) Q :=
   (congrArg (eval · Q) (show θ x = θ x i • embed2 θ i x from _root_.funext fun _ => (mul_div_cancel₀ _ n).symm)).trans (TranscendenceData.toFiltration_smul2 q _ _)
 
-theorem exists_algebraic_projective_polynomials (hInput41 : holomorphicQuotientIsModular) (c : ThetaCoordinateChange D) (b : ContainsSpecialLinear2 D) {w r Δ g e : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (E : CoordinateRankEmbedding D M w z Δ) (hNeZero56 : ∀ y ∈ D.X, z y ≠ 0)
+theorem exists_algebraic_projective_polynomials (hInput41 : holomorphicQuotientIsModular) (c : ThetaCoordinateChange D) (b : HasNonscalarAdjointCommutant D) {w r Δ g e : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (E : CoordinateRankEmbedding D M w z Δ) (hNeZero56 : ∀ y ∈ D.X, z y ≠ 0)
     {A : Set _} {B : ℝ} (isFormula_set_eq : HolomorphicGrowth D M (2 * w) A) (hA : ∀ y ∈ A, D.sd y = 0 ∧ HasBoundedRepresentative B (z y)) {κ ι : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ}
-    (wt : HasLocalProductExpansion.LaurentPoly D M θ k) (al : ∀ x, D.IsSpecialPoint x → ∃ i, θ x i ≠ 0 ∧ ∀ j, flagWeightsSatisfy (embed2 θ i x j)) {G : ι → Vec2 D.n ℝ → ℂ} (g1 : ∀ J, D.hFLe3 M g (G J))
+    (wt : HasLocalProductExpansion.LaurentPoly D M θ k) (al : ∀ x, D.IsSpecialPoint x → ∃ i, θ x i ≠ 0 ∧ ∀ j, flagWeightsSatisfy (embed2 θ i x j)) {G : ι → Vec2 D.n ℝ → ℂ} (g1 : ∀ J, D.IsAutomorphicForm M g (G J))
     (g2 : ∀ y ∈ D.X, ∃ J, G J y ≠ 0) (hComp10 : ∀ x, D.IsSpecialPoint x → ∀ I J, flagWeightsSatisfy (G I x / G J x)) (hWeight19 : w + g = k * e) :
     ∃ P : Fin r → MvPolynomial κ ℂ, (∀ i, (P i).IsHomogeneous e ∧ ∀ μ, IsAlgebraic ℚ ((P i).coeff μ)) ∧
       (∃ y ∈ D.X, ∃ i, eval (θ y) (P i) ≠ 0) ∧ ∀ y ∈ D.X, ∃ s : ℂ, (fun i => eval (θ y) (P i)) = s • z y := by
@@ -87,7 +87,7 @@ theorem exists_algebraic_projective_polynomials (hInput41 : holomorphicQuotientI
     rw [coeff_map]; exact mem_algebraicNumbers_iff3.1 (Subtype.prop _)
   obtain ⟨Q, hQ⟩ : ∃ Q : Fin r → ι → MvPolynomial κ ℂ, ∀ i J, map AlgNumbers.subtype (Λ (P i J)) = Q i J := ⟨_, fun _ _ => rfl⟩
   simp only [hQ] at cartanForm_map_one complement_mul_add key hEvalNe
-  have hQWeight : ∀ i J, D.hFLe3 M (w + g) fun y => eval (θ y) (Q i J) := fun i J => hWeight19 ▸ (wt.2 e _).2 ⟨_, cartanForm_map_one i J, fun _ _ => rfl⟩
+  have hQWeight : ∀ i J, D.IsAutomorphicForm M (w + g) fun y => eval (θ y) (Q i J) := fun i J => hWeight19 ▸ (wt.2 e _).2 ⟨_, cartanForm_map_one i J, fun _ _ => rfl⟩
   have : Nonempty ι := ⟨J₀⟩
   choose! τ hτ using g2
   have con : ∀ i I J, Set.EqOn (fun x => eval (θ x) (Q i I) * G J x) (fun x => eval (θ x) (Q i J) * G I x) D.X := fun i I J =>
@@ -98,7 +98,7 @@ theorem exists_algebraic_projective_polynomials (hInput41 : holomorphicQuotientI
   obtain ⟨u, hu⟩ : ∃ u : Fin r → Vec2 D.n ℝ → ℂ, ∀ i J, ∀ y ∈ D.X, eval (θ y) (Q i J) = u i y * G J y :=
     ⟨fun i y => eval (θ y) (Q i (τ y)) / G (τ y) y, fun i J y hy => by
       rw [div_mul_eq_mul_div, eq_div_iff (hτ y hy)]; exact con i J (τ y) hy⟩
-  have hUWeight : ∀ i, D.hFLe3 M w (u i) := fun i => mem_coefficientSpace_iff2.1 (hInput41 D _ _ w g _ _ _ E.pos.1 b (grading_rep E.pos.2.1 E.pos.2.2.1) (mem_coefficientSpace_iff2.2 (hQWeight i J₀))
+  have hUWeight : ∀ i, D.IsAutomorphicForm M w (u i) := fun i => mem_coefficientSpace_iff2.1 (hInput41 D _ _ w g _ _ _ E.pos.1 b (grading_rep E.pos.2.1 E.pos.2.2.1) (mem_coefficientSpace_iff2.2 (hQWeight i J₀))
     (mem_coefficientSpace_iff2.2 (g1 J₀)) ⟨x₀, x0.1, hJ0Spec⟩ ((holomorphic_iff_chart c).2 fun v hV => by
       have n := hτ _ (c.bij.1 v hV).1
       have a := analyticOnNhd_comp_chart c (g1 (τ (c.pt v))).1.1 v hV
@@ -129,17 +129,17 @@ theorem xs2 (a2 : Siegel2.F.GaloisTransitivity) (inertia_of_inputs : F.InertiaFi
   obtain ⟨k, wt⟩ := bs.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero wt.1.ne'
   obtain ⟨a, a0, ha⟩ := heightSubmodule.P.exists_homogeneous_form c a2 canonical_heights_holds3 hInter frameworkInput inertia_of_inputs wo wz disjoint_center pc hk p d wt
-  obtain ⟨⟨β, hβ⟩, -⟩ := hLtMulDivSucc.ModelChartBridge.model_chart_reduction_bridge_holds cayley_param_bijection lie_domain_chart_structure height_bound_of_offdiag D
+  obtain ⟨⟨β, hβ⟩, -⟩ := ModelValuationsAndHeights.ModelChartBridge.model_chart_reduction_bridge_holds cayley_param_bijection lie_domain_chart_structure height_bound_of_offdiag D
   have al : ∀ x, D.IsSpecialPoint x → ∃ i, C.θ M x i ≠ 0 ∧ ∀ j, flagWeightsSatisfy (embed2 (C.θ M) i x j) := fun x h => (Function.ne_iff.1 (bs.model.ne x h.1)).imp
     fun i n => ⟨n, heightSubmodule.P.isAlgebraic_projectiveEmbedding a2 frameworkInput inertia_of_inputs pc hk p d h ((canonical_heights_holds3 D 1).2 1 (isAut_of_mem_congruence (D.level2 1).one_mem)) i⟩
-  have coordForm : ∀ i, D.hFLe3 M (k + 1) fun y => C.θ M y i := fun i =>
+  have coordForm : ∀ i, D.IsAutomorphicForm M (k + 1) fun y => C.θ M y i := fun i =>
     mul_one (k + 1) ▸ (wt.2 1 _).2 ⟨X i, isHomogeneous_X ℂ i, fun y _ => (eval_X i).symm⟩
   refine ⟨hDPos, fun f => mem_span_iff sp, w * (1 + k * (c.N + 1)), exists_algebraic_projective_polynomials hInput41 c b E (fun y hy n => ?_) isFormula_set_eq hA wt al
-    (G := fun (J : Fin (c.N + 1) → _) y => LinearGroup.local_constancy_of_analytic_ring c (fun i x => C.θ M x (J i)) y ^ (k * w))
+    (G := fun (J : Fin (c.N + 1) → _) y => LinearGroup.chartJetDet c (fun i x => C.θ M x (J i)) y ^ (k * w))
     (fun J => homogeneous_pow3 (wo D c M _ (fun i x => C.θ M x (J i)) fun i => coordForm _) _) (fun y hy => ?_) (fun x h I J => ?_) (by ring)⟩
   · obtain ⟨J, hJSpec⟩ := E.theta_tangent_eq_zero_of_proportional β hβ y hy
     exact hJSpec (det_eq_zero_of_column_eq_zero 0 fun j => congrFun n (J j))
-  · have : ∃ J : Fin (c.N + 1) → _, LinearGroup.local_constancy_of_analytic_ring c (fun i x => C.θ M x (J i)) y ≠ 0 := by
+  · have : ∃ J : Fin (c.N + 1) → _, LinearGroup.chartJetDet c (fun i x => C.θ M x (J i)) y ≠ 0 := by
       first | exact (wz D M _ _ _ p d bs c y hy).2 | exact (wz D M _ _ _ bs c y hy).2 | exact (wz D M _ _ _ p bs c y hy).2
     exact this.imp fun J n => pow_ne_zero _ n
   obtain ⟨i, n, t⟩ := al x h
@@ -153,4 +153,4 @@ theorem xs2 (a2 : Siegel2.F.GaloisTransitivity) (inertia_of_inputs : F.InertiaFi
   rw [div_pow, hQSpec x h.1, hQAltSpec x h.1, mul_div_mul_left _ _ a0, weightedProductSum n cartanForm_map_one, weightedProductSum n r1, mul_div_mul_left _ _ (pow_ne_zero _ n)]
   exact mem_algebraicNumbers_iff3.1 (div_mem (ev Q complement_mul_add) (ev Q' r2))
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

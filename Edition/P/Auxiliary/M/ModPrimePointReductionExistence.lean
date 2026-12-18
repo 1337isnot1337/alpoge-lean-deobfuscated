@@ -56,11 +56,11 @@ private theorem val_composed_inf {S S' : M.Sub ι} (h : b.placeImage (S ⊔ S') 
 
 private theorem val_composed_iSup (v : Matrix ι κ ℤ) (U : κ → M.Sub Unit) :
     FiniteRankModel.size2 (M := r.M) (⨆ i, SubmoduleModel.Sub.mapVector (fun j => intMatrixCast K v j i) (b.residueLift r (U i))) =
-      T.growthRate (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => b.placeImage (U i)) := by
+      T.growthRate (SubmoduleModel.Sub.columnImageSpan v fun i => b.placeImage (U i)) := by
   have hV : ∀ i, b.placeImage (U i) ∈ T.C Unit ∧ b.placeImage (U i) ≤ T.o.pow Unit := fun i => ⟨b.frobenius_lift_mem2 _, b.embed_le_power _⟩
-  have hs : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => b.placeImage (U i)) ≤ T.o.pow ι :=
+  have hs : SubmoduleModel.Sub.columnImageSpan v (fun i => b.placeImage (U i)) ≤ T.o.pow ι :=
     Finset.sup_le fun i _ => (b.map (Matrix.of fun j _ => v j i) (U i)).trans (b.embed_le_power _)
-  rw [← r.dimEq _ (T.matrixSpan_mem_closed v fun i => (hV i).1) hs, r.reduce_matrix_span v hV, SubmoduleModel.Sub.span_bounded_elements_eq_top,
+  rw [← r.dimEq _ (T.matrixSpan_mem_closed v fun i => (hV i).1) hs, r.reduce_matrix_span v hV, SubmoduleModel.Sub.columnImageSpan,
     Finset.sup_univ_eq_iSup]
   rfl
 

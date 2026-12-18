@@ -69,7 +69,7 @@ theorem intersection_pairing_properties : IntersectionPairingReduction := by
       rfl
     have mv := nonconstant_singleton_of_map_eq hx h _ (List.mem_singleton_self _)
     have hyNeZero : y ≠ 0 := by simpa only [map_zero] using mv 0
-    have : divisorOfFinset Ω ({1, y} : Finset F) = (isBetweenAt_of_affine Ω y).mapRange (fun n => max 0 (-n)) (by simp) :=
+    have : divisorOfFinset Ω ({1, y} : Finset F) = (principalDivisor Ω y).mapRange (fun n => max 0 (-n)) (by simp) :=
       Finsupp.ext fun P => by rw [IntersectionPairingAxioms.coordWeight_pair hC hL hyNeZero, Finsupp.mapRange_apply, principal_divisor_apply2 hC.finiteSupport2 hyNeZero]
     rw [s2.toMvPolynomial3.right hB, key _ (hasNonzero_pair_one _), this, Divisor2.indexWeight, Finsupp.sum_mapRange_index fun _ => rfl, mul_one]
     exact_mod_cast (hC.poleDegree Ω F _ mv).2

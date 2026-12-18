@@ -191,7 +191,7 @@ theorem parameterized_layout_output_test {𝓛 : LayeredLayout} {x c : ℕ} (hψ
           indicator2 ((P.exists_routing fun g k => y g (.inl k)).layerOf (g, .inr (.inl (r, false))) ≠ none)) := by
   obtain ⟨Θ, hΘ, hIndexBound⟩ := hn 𝓛.SourceCodeIndex
   obtain ⟨s1, s2, hThreeIterates, hFrame⟩ := 𝓛.layout_consistency_cost_bounds h5 h6 h7
-  have hl := hasFamilySizeWithAdvice.compare_of_coordinate_dependence (I := WiringFamily 𝓛 x) (T := 𝓛.T) (LayeredLayout.auxiliary_layout_consistency (ι := 𝓛.ConsistentWithZero)
+  have hl := hasFamilySizeWithAdvice.prod_of_hasSizeBound (I := WiringFamily 𝓛 x) (T := 𝓛.T) (LayeredLayout.auxiliary_layout_consistency (ι := 𝓛.ConsistentWithZero)
     (y := fun z k => z (.inl (.inl (.inl k)))) (ok := fun z => z (.inl (.inl (.inr none))))
     (rw := fun z r => z (.inl (.inl (.inr (some r))))) (ar := fun z a => z (.inl (.inr a)))
     (ad := fun z t => z (.inr t)) (fun _ => Comp.DependsOnOneCoord.coord3 _) (Comp.DependsOnOneCoord.coord3 _) (fun _ => Comp.DependsOnOneCoord.coord3 _)

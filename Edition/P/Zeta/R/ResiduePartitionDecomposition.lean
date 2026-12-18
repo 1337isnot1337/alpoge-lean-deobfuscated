@@ -77,7 +77,7 @@ theorem exists_residue_partition_remainder {K : Type} [Field K] (W : Equivariant
     (Y : SampleDomain → Γ) (h : Uniform2 (pair2 X Y)) {τ L : ℝ} (hτ : ∑ π, (m : ℝ) / q π ≤ τ) (hτ2 : τ ≤ 1 / 2)
     (hL : Real.log (Fintype.card ((∀ π, ZMod (q π)) × Γ)) ≤ L) :
     ∃ (k : ℕ) (R : SampleDomain → Fin k), Loc R ∧
-      dist (partitionValue W (pair2 X Y)) (partitionValue W (fun o π => (((X o π).val : ℕ) : ZMod m)) ⊞₂ partitionValue W R) ≤ 4 * conditionalEntropy_le_error_bound τ L := by
+      dist (partitionValue W (pair2 X Y)) (partitionValue W (fun o π => (((X o π).val : ℕ) : ZMod m)) ⊞₂ partitionValue W R) ≤ 4 * entropyScale τ L := by
   classical
   let f : (∀ π, ZMod (q π)) × Γ → (∀ π : Pl, ZMod m) := fun a π => (((a.1 π).val : ℕ) : ZMod m)
   have hQPos : ∀ π, (0 : ℝ) < q π := fun π => by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne (q π))
@@ -125,7 +125,7 @@ theorem exists_residue_partition_remainder {K : Type} [Field K] (W : Equivariant
   obtain ⟨hFstNondegenerate, hSndNondegenerate, hI⟩ := AuxiliaryTheory.PrimeCoordinates.DigitPartitions.nondegenerate_and_indep_of_prod hV
   refine ⟨k, Prod.snd ∘ V, hSndNondegenerate.1, ?_⟩
   have hLocX : Loc X := Loc.of_determined h.1 (fst_factors_through_pair X Y)
-  have hPairDistBound : dist (partitionValue W (pair2 X Y)) (partitionValue W (ψ ∘ V)) ≤ 2 * conditionalEntropy_le_error_bound τ L := by
+  have hPairDistBound : dist (partitionValue W (pair2 X Y)) (partitionValue W (ψ ∘ V)) ≤ 2 * entropyScale τ L := by
     refine partition_dist_le_of_disagreement W h.1 (Loc.comp hV.1 ψ) ((measure_mono3 ?_).trans hOutsideRange) hτ2 hL
     intro ω hNonzero hmem
     exact hNonzero (hVSpec ω hmem).symm
@@ -137,7 +137,7 @@ theorem exists_residue_partition_remainder {K : Type} [Field K] (W : Equivariant
       _ ≤ (∏ π, q π) * Fintype.card Γ := Nat.le_mul_of_pos_right _ Fintype.card_pos
   have hLogCardLeL : Real.log (Fintype.card (∀ π : Pl, ZMod m)) ≤ L :=
     (Real.log_le_log (by exact_mod_cast Fintype.card_pos) (by exact_mod_cast hcM)).trans hL
-  have hFstDistBound : dist (partitionValue W (Prod.fst ∘ V)) (partitionValue W (fun o π => (((X o π).val : ℕ) : ZMod m))) ≤ 2 * conditionalEntropy_le_error_bound τ L := by
+  have hFstDistBound : dist (partitionValue W (Prod.fst ∘ V)) (partitionValue W (fun o π => (((X o π).val : ℕ) : ZMod m))) ≤ 2 * entropyScale τ L := by
     refine partition_dist_le_of_disagreement W hFstNondegenerate.1 (Loc.comp hLocX fun x π => (((x π).val : ℕ) : ZMod m))
       ((measure_mono3 ?_).trans hOutsideRange) hτ2 hLogCardLeL
     intro ω hNonzero hmem
@@ -152,11 +152,11 @@ theorem exists_residue_partition_remainder {K : Type} [Field K] (W : Equivariant
       ≤ dist (partitionValue W (pair2 X Y)) (partitionValue W (ψ ∘ V)) +
           dist (partitionValue W (ψ ∘ V)) (partitionValue W (fun o π => (((X o π).val : ℕ) : ZMod m)) ⊞₂ partitionValue W (Prod.snd ∘ V)) :=
         dist_triangle _ _ _
-    _ ≤ 2 * conditionalEntropy_le_error_bound τ L + (2 * conditionalEntropy_le_error_bound τ L + 0) := by
+    _ ≤ 2 * entropyScale τ L + (2 * entropyScale τ L + 0) := by
         refine add_le_add hPairDistBound ?_
         rw [hPsiPartitionEq]
         refine (AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible _ _ _ _).trans (add_le_add hFstDistBound ?_)
         rw [dist_self]
-    _ = 4 * conditionalEntropy_le_error_bound τ L := by ring
+    _ = 4 * entropyScale τ L := by ring
 
 end ZetaTheory.IsAdmissibleZeta.ResiduePartitionDecomposition

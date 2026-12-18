@@ -31,7 +31,7 @@ theorem exp_mulVec_of_eigenvector {M : SquareMatrix n ℝ} {v : Vec2 n ℝ} {a :
   show (_ • M ^ s) *ᵥ v = _
   rw [smul_mulVec, p, smul_assoc]
 
-theorem cross_layer_cons_zero {y u k w : Vec2 n ℝ} {c μ : ℝ} (h : y ∈ periodPoints2 L) (a1 : ad L ℝ y *ᵥ k = 0) (a2 : ad L ℝ u *ᵥ k = w)
+theorem pos_and_hyperbola_branch_mem_hermitianDomain2 {y u k w : Vec2 n ℝ} {c μ : ℝ} (h : y ∈ periodPoints2 L) (a1 : ad L ℝ y *ᵥ k = 0) (a2 : ad L ℝ u *ᵥ k = w)
     (a3 : ad L ℝ u *ᵥ w = (4 * c) • k) (hMulLeftLe : ad L ℝ u *ᵥ y = μ • w) (ack_iterate_bound : ad L ℝ y *ᵥ ad L ℝ y *ᵥ w = -w) (hK6 : k ≠ 0)
     (c0 : c ≠ 0) : 0 < c ∧ ∀ p q : ℝ, 0 < p → p ^ 2 - 4 * c * q ^ 2 = 1 → y + μ • ((p - 1) • k + q • w) ∈ hermitianDomain2 L y := by
   have c1 : 0 < c := by
@@ -86,7 +86,7 @@ theorem exists_rotated_element {y : Vec2 n ℝ} {e f h : Vec2 n ℂ} {c : ℝ} {
   have hEApply := (bracket_antisymm e _).trans (congrArg _ ye)
   have hFApply := (bracket_antisymm f _).trans (congrArg _ hEigenF)
   have yh : B L (permutationTags y) h = 0 := by rw [← hEq6, map_log_jacobian_det, ye, hEigenF]; simp
-  have := cross_layer_cons_zero (u := u) (k := k) (w := w) (c := c) (μ := μ / 2) hy (ofReal_injective2 ?_) (ofReal_injective2 ?_) (ofReal_injective2 ?_) (ofReal_injective2 ?_) (ofReal_injective2 ?_)
+  have := pos_and_hyperbola_branch_mem_hermitianDomain2 (u := u) (k := k) (w := w) (c := c) (μ := μ / 2) hy (ofReal_injective2 ?_) (ofReal_injective2 ?_) (ofReal_injective2 ?_) (ofReal_injective2 ?_) (ofReal_injective2 ?_)
     (fun z => smul_ne_zero I_ne_zero h0 (by rw [← hk, z]; rfl)) c0
   · refine ⟨m1, this.1, fun p q a b => ⟨_, this.2 p q a b, ?_⟩⟩
     simp only [complexify_add3, complexify_smul3, hk, hw]
@@ -135,10 +135,10 @@ theorem eventuallyDivisible.smul (N : eventuallyDivisible L w) (c : ℂ) : event
 theorem eventuallyDivisible.powAct (N : eventuallyDivisible L w) (σ : IsIntegralAutomorph) : eventuallyDivisible L (S σ w) := fun v => by rw [← galoisMap_galoisMap_symm σ v, ← galoisMap_bracket, ← galoisMap_bracket, ← galoisMap_bracket, N, map_zero]
 theorem ad_cube_nilpotent_of_eigen_neg_I {y : Vec2 n ℝ} (h : y ∈ periodPoints2 L) (e : B L (permutationTags y) w = -I • w) : eventuallyDivisible L w := fun v => by
   have k := ad_iad_mulVec_commutator (L := L) (permutationTags y) w
-  rw [show scaling_zero_iff_components L (permutationTags y) *ᵥ w = w by rw [scaling_zero_iff_components, smul_mulVec, ← bracket_apply, e, smul_smul]; simp] at k
+  rw [show iSmulAd L (permutationTags y) *ᵥ w = w by rw [iSmulAd, smul_mulVec, ← bracket_apply, e, smul_smul]; simp] at k
   have c := tripotent_of_mem_period h
   unfold IsNilpotentCube at c
-  have := (weight_relations (H := -scaling_zero_iff_components L (permutationTags y)) (W := ad L ℂ w) (by linear_combination (norm := noncomm_ring) -c)
+  have := (weight_relations (H := -iSmulAd L (permutationTags y)) (W := ad L ℂ w) (by linear_combination (norm := noncomm_ring) -c)
     (by linear_combination (norm := noncomm_ring) k)).2.2
   rw [bracket_apply, bracket_apply, bracket_apply, mulVec_mulVec, mulVec_mulVec, ← pow_three', this, zero_mulVec]
 end

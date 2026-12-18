@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt
 open Matrix Complex Filter Topology Metric
-open Siegel2 (Orthogonal2 ex)
+open Siegel2 (NonzeroScalarProportional ex)
 open Siegel2.AnalyticUniformization (upperHalf ackermannBound2 matrixAnalyticOn hNoPrimeFactor isAlgebraicOver)
 
 section
@@ -24,11 +24,11 @@ def blockMinGram (y : Vec2 D.n ℝ) : ℝ := ‖D.idx5 (tensor2 D y) y‖
 def Control (k : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop := ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ^ 2 * blockMinGram D y ^ k ≤ C
 def certificateBoxes (γ : IntGL D.n) (k : ℕ) (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℂ := f (act2 γ y) / D.idx5 (domainActionMatrix D γ) y ^ k
 def BoundedEquationFamily (k : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop := ∀ (a : D.NilpotentConeData), ∀ x ∈ D.X, ∀ j (y : ℝ → Vec2 D.n ℝ),
-  (∀ t : ℝ, 0 ≤ t → D.shift_invariant_of_le (a.coordVal (Pi.single j (I * t))) x (y t)) →
+  (∀ t : ℝ, 0 ≤ t → D.IsAdjointDomainShift (a.coordVal (Pi.single j (I * t))) x (y t)) →
     Tendsto (fun t : ℝ => f (y t) / D.idx5 (D.e2 (a.coordVal (Pi.single j (I * t)))) x ^ k) atTop (𝓝 0)
 variable {D}
 def ActiveKeysBounded (a : D.NilpotentConeData) (k : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop := ∃ ε > 0, ∀ x ∈ a.K, ∀ z y,
-  (∀ j, 0 ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y → ε * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ k ≤ ‖f y‖
+  (∀ j, 0 ≤ (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y → ε * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ k ≤ ‖f y‖
 structure CuspDirectionData (a : D.NilpotentConeData) (x h : Vec2 D.n ℝ) : Prop where
   mem : x ∈ D.X ∧ h ∈ D.pp x
   degree_blockSum_ge : ad D.L ℝ h ^ 3 *ᵥ x = ad D.L ℝ h *ᵥ x
@@ -47,17 +47,17 @@ def ProjectiveThetaImageInvariance : Prop := ∀ D : Datum2,
 def polynomialGrowthOfAnalyticDiscs : Prop := ∀ (D : Datum2) (β : ℂ → Vec2 D.n ℝ), Set.MapsTo β upperHalf D.X →
   AnalyticOnNhd ℂ (fun u => D.co D.y₀ (β u)) upperHalf → ∃ (C : ℝ) (c : ℕ), ∀ u ∈ upperHalf, ‖β u‖ ≤ C * ackermannBound2 u ^ c
 def ultrafilterCuspApproach : Prop := ∀ (D : Datum2) P (c : ℝ) U y₁ (𝒰 : Ultrafilter (Vec2 D.n ℝ)), 0 < c → D.TorsionMatrixCompatibility U y₁ →
-  (∀ᶠ y in (𝒰 : Filter _), y ∈ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ D.IntegralChangeOfBasis P c y) → ∃ (a b : D.NilpotentConeData) (x₀ h : Vec2 D.n ℝ), CuspDirectionData b x₀ h ∧
-    (∀ j, matrixCentralizer (a.N j) ∈ U ∧ ad D.L ℝ h *ᵥ countable_algebraicClosure_rat (matrixCentralizer (a.N j)) = countable_algebraicClosure_rat (matrixCentralizer (a.N j))) ∧ a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ x₀ ∈ a.K ∧
-    a.K ∈ 𝓝[D.scheme_bound_of_auxiliary_inputs U y₁] x₀ ∧ ∀ (R : ℝ), ∀ O ∈ 𝓝 x₀, ∀ᶠ y in (𝒰 : Filter _),
-      ∃ x ∈ O ∩ a.K, ∃ t : Fin a.m → ℝ, (∀ j, R ≤ t j) ∧ D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y
+  (∀ᶠ y in (𝒰 : Filter _), y ∈ D.subspaceSlice U y₁ ∧ D.IntegralChangeOfBasis P c y) → ∃ (a b : D.NilpotentConeData) (x₀ h : Vec2 D.n ℝ), CuspDirectionData b x₀ h ∧
+    (∀ j, matrixCentralizer (a.N j) ∈ U ∧ ad D.L ℝ h *ᵥ countable_algebraicClosure_rat (matrixCentralizer (a.N j)) = countable_algebraicClosure_rat (matrixCentralizer (a.N j))) ∧ a.K ⊆ D.subspaceSlice U y₁ ∧ x₀ ∈ a.K ∧
+    a.K ∈ 𝓝[D.subspaceSlice U y₁] x₀ ∧ ∀ (R : ℝ), ∀ O ∈ 𝓝 x₀, ∀ᶠ y in (𝒰 : Filter _),
+      ∃ x ∈ O ∩ a.K, ∃ t : Fin a.m → ℝ, (∀ j, R ≤ t j) ∧ D.IsAdjointDomainShift (a.coordVal fun j => I * t j) x y
 def localSliceParametrization : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData) U x₀, D.TorsionMatrixCompatibility U x₀ → (∀ j, matrixCentralizer (a.N j) ∈ U) → ∃ (k : ℕ) (ξ : Fin k → Vec2 D.n ℂ),
-  a.m + k = D.hFinMod U x₀ ∧ (∀ i, ξ i ∈ D.slice U x₀) ∧ (∀ z x y, x ∈ D.scheme_bound_of_auxiliary_inputs U x₀ → D.shift_invariant_of_le (a.coordVal z) x y → y ∈ D.scheme_bound_of_auxiliary_inputs U x₀) ∧
-  ∀ O ∈ 𝓝 (0 : (Fin a.m → ℂ) × (Fin k → ℂ)), ∀ᶠ x in 𝓝[D.scheme_bound_of_auxiliary_inputs U x₀] x₀, ∃ p ∈ O,
+  a.m + k = D.hFinMod U x₀ ∧ (∀ i, ξ i ∈ D.slice U x₀) ∧ (∀ z x y, x ∈ D.subspaceSlice U x₀ → D.IsAdjointDomainShift (a.coordVal z) x y → y ∈ D.subspaceSlice U x₀) ∧
+  ∀ O ∈ 𝓝 (0 : (Fin a.m → ℂ) × (Fin k → ℂ)), ∀ᶠ x in 𝓝[D.subspaceSlice U x₀] x₀, ∃ p ∈ O,
     N.movesTo D (D.e2 (a.coordVal p.1) * D.e2 (∑ i, p.2 i • ξ i)) x₀ x
 def HasPermutationExpansion : Prop := ∀ (D : Datum2) (M : ℕ), 0 < M → 3 ∣ M → ∀ y₁ ∈ D.X, ∃ (g : SquareMatrix D.n ℂ), ∃ O ∈ 𝓝[D.X] y₁,
   (∀ y ∈ D.X, D.idx5 g y ≠ 0) ∧ ∀ f ∈ D.polynomialGrowthFunctions, ∃ E : ℕ → Vec2 D.n ℝ → ℂ,
-    (∀ᶠ k in atTop, D.hFLe3 M k (E k) ∧ Control D k (E k) ∧ ∀ y ∈ D.X,
+    (∀ᶠ k in atTop, D.IsAutomorphicForm M k (E k) ∧ Control D k (E k) ∧ ∀ y ∈ D.X,
       HasSum (fun γ : D.level2 M => f (act2 γ.1 y) / D.idx5 (g * domainActionMatrix D γ.1) y ^ k) (E k y)) ∧
     TendstoUniformlyOn (fun k y => E k y * D.idx5 g y ^ k) f atTop O ∧ ∀ y ∈ D.X, (∀ γ ∈ D.level2 M, act2 γ y ≠ y₁) →
       Tendsto (fun k => ‖E k y‖ ^ 2 * (blockMinGram D y * blockMinGram D y₁) ^ k) atTop (𝓝 0)
@@ -76,15 +76,15 @@ def cuspFactorCountingBound : Prop := ∀ (D : Datum2) (b : D.NilpotentConeData)
       (∀ φ ∈ s, ∃ γ, IsAut2 D.L D.y₀ γ ∧ (φ = fun x => D.idx5 (g * domainActionMatrix D γ) x.1) ∧ ‖D.idx5 (g * domainActionMatrix D γ) y‖ ≤ T) →
         (s.card : ℝ) ≤ C * ((1 + ‖y‖) * T) ^ c
 def finiteCover : Prop := ∀ (D : Datum2) (M : ℕ) P (c : ℝ) U y₁, 0 < M → 0 < c → D.TorsionMatrixCompatibility U y₁ → ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧
-  (∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₁, D.IntegralChangeOfBasis P c y → ∃ a ∈ 𝒞, y ∈ a.set) ∧
-  ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.hFLe3 M k f ∧ ActiveKeysBounded a k f
+  (∀ y ∈ D.subspaceSlice U y₁, D.IntegralChangeOfBasis P c y → ∃ a ∈ 𝒞, y ∈ a.set) ∧
+  ∀ a ∈ 𝒞, a.K ⊆ D.subspaceSlice U y₁ ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f
 def automorphicFormsClosure : Prop := ∀ D : Datum2, (∃ 𝓜 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ), ∀ f, f ∈ 𝓜 ↔ f ∈ D.polynomialGrowthFunctions) ∧ (∀ g, D.idx5 g ∈ D.polynomialGrowthFunctions) ∧
-  ∀ γ k f, IsAut2 D.L D.y₀ γ → (f ∈ D.polynomialGrowthFunctions → certificateBoxes D γ k f ∈ D.polynomialGrowthFunctions) ∧ (∀ M, D.hFLe3 M k f → D.hFLe3 M k (certificateBoxes D γ k f)) ∧
+  ∀ γ k f, IsAut2 D.L D.y₀ γ → (f ∈ D.polynomialGrowthFunctions → certificateBoxes D γ k f ∈ D.polynomialGrowthFunctions) ∧ (∀ M, D.IsAutomorphicForm M k f → D.IsAutomorphicForm M k (certificateBoxes D γ k f)) ∧
     (Control D k f → Control D k (certificateBoxes D γ k f))
 def SideFactorFamily : Prop := ∀ (D : Datum2) (M : ℕ) (a : D.NilpotentConeData) K, 0 < M → IsCompact K → K ⊆ D.X → ∃ η > 0, ∃ O, IsOpen O ∧
-  D.co D.y₀ '' K ⊆ O ∧ (∀ x ∈ D.X, D.co D.y₀ x ∈ O → ∀ z, (∀ j, -η < (z j).im) → ∃ y, D.shift_invariant_of_le (a.coordVal z) x y) ∧
-  ∀ k f, D.hFLe3 M k f → ∃ Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → ℂ, AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ O) ∧
-    (∀ x ∈ D.X, D.co D.y₀ x ∈ O → ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
+  D.co D.y₀ '' K ⊆ O ∧ (∀ x ∈ D.X, D.co D.y₀ x ∈ O → ∀ z, (∀ j, -η < (z j).im) → ∃ y, D.IsAdjointDomainShift (a.coordVal z) x y) ∧
+  ∀ k f, D.IsAutomorphicForm M k f → ∃ Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → ℂ, AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ O) ∧
+    (∀ x ∈ D.X, D.co D.y₀ x ∈ O → ∀ z y, (∀ j, -η < (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y →
       Θ (fun j => ex (z j / (2 * M)), D.co D.y₀ x) * D.idx5 (D.e2 (a.coordVal z)) x ^ k = f y) ∧
     (BoundedEquationFamily D k f → ∀ p ∈ ball (0 : Fin a.m → ℂ) (Real.exp (Real.pi * η / M)) ×ˢ O, (∃ j, p.1 j = 0) → Θ p = 0)
 def boundedFormsVanishAtCusps : Prop := ∀ (D : Datum2) k f, 0 < k → Control D k f → BoundedEquationFamily D k f

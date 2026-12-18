@@ -23,17 +23,17 @@ def NoDegreeIndependentTorsionBound : Prop := ∀ g ≠ 0, ∀ t, ∃ d, ¬ Tors
 theorem galois_fixed_point_descent : GaloisFixedPointsRational := by
   intro K A P fix
   obtain ⟨x⟩ : Nonempty (Spec (.of AlgNumbers)) := inferInstance
-  obtain ⟨R, j, _, hj, -⟩ := Scheme.exists_affine_mem_range_and_range_subset (TopologicalSpace.Opens.mem_top (P.exists_morphism_of_point_map x))
-  obtain ⟨a, ha⟩ := Spec.map_surjective (IsOpenImmersion.lift j P.exists_morphism_of_point_map (by
+  obtain ⟨R, j, _, hj, -⟩ := Scheme.exists_affine_mem_range_and_range_subset (TopologicalSpace.Opens.mem_top (P.schemeHom x))
+  obtain ⟨a, ha⟩ := Spec.map_surjective (IsOpenImmersion.lift j P.schemeHom (by
     rintro _ ⟨y, rfl⟩
     rwa [Subsingleton.elim y x]))
   obtain ⟨b, hb⟩ := Spec.map_surjective (j ≫ A.X.hom)
-  have e : Spec.map a ≫ j = P.exists_morphism_of_point_map := ha ▸ IsOpenImmersion.lift_fac ..
+  have e : Spec.map a ≫ j = P.schemeHom := ha ▸ IsOpenImmersion.lift_fac ..
   have hab : b ≫ a = CommRingCat.ofHom (algebraMap K AlgNumbers) := Spec.map_injective (by
     rw [Spec.map_comp, hb, ← Category.assoc, e]
     exact Over.w P.hom)
   have mem (z : R) : a z ∈ K := AbelianVarietyArithmetic.AlgebraicNumberDescent.mem_base_of_galois_fixed K fun s => by
-    have k : specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.exists_morphism_of_point_map = P.exists_morphism_of_point_map := congrArg CoordinateFamily.exists_morphism_of_point_map (fix s)
+    have k : specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.schemeHom = P.schemeHom := congrArg CoordinateFamily.schemeHom (fix s)
     rw [← e, ← Category.assoc, cancel_mono, ← Spec.map_comp] at k
     exact congrArg (fun f : R ⟶ .of AlgNumbers => f z) (Spec.map_injective k)
   let c : R ⟶ .of K := CommRingCat.ofHom (a.hom.codRestrict K mem)
@@ -42,7 +42,7 @@ theorem galois_fixed_point_descent : GaloisFixedPointsRational := by
     rw [← hb, ← Spec.map_comp]
     exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext fun y =>
       Subtype.ext (congrArg (fun f : CommRingCat.of K ⟶ .of AlgNumbers => f y) hab)))
-  · change specMap2 (algebraMap K AlgNumbers) ≫ Spec.map c ≫ j = P.exists_morphism_of_point_map
+  · change specMap2 (algebraMap K AlgNumbers) ≫ Spec.map c ≫ j = P.schemeHom
     rw [← e, ← Category.assoc, ← Spec.map_comp]
     rfl
 
@@ -56,7 +56,7 @@ noncomputable def baseChange8 : AbelianVariety3 L where
   integral := inferInstanceAs (GeometricallyIntegral (pullback.snd A.X.hom (specMap2 j)))
 
 theorem exists_points_baseChange_equiv : ∃ u : CoordinateFamily A (i.comp j) ≃+ CoordinateFamily (baseChange8 j A) i,
-    ∀ P, (u P).exists_morphism_of_point_map ≫ pullback.fst A.X.hom (specMap2 j) = P.exists_morphism_of_point_map := by
+    ∀ P, (u P).schemeHom ≫ pullback.fst A.X.hom (specMap2 j) = P.schemeHom := by
   have comp : specMap2 (i.comp j) = specMap2 i ≫ specMap2 j := by rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
   let v : spec i ⟶ (Over.pullback (specMap2 j)).obj (spec (i.comp j)) :=
     Over.homMk (pullback.lift (𝟙 _) (specMap2 i) ((Category.id_comp _).trans comp)) (pullback.lift_snd ..)
@@ -64,14 +64,14 @@ theorem exists_points_baseChange_equiv : ∃ u : CoordinateFamily A (i.comp j) �
     .mk' (fun P => Additive.ofMul (v ≫ (Over.pullback (specMap2 j)).map P.hom)) fun P Q =>
       (congrArg (v ≫ ·) (Functor.map_mul (Over.pullback (specMap2 j)) P.hom Q.hom)).trans
         (MonObj.comp_mul (M := (baseChange8 j A).X) ..)
-  have fst (P) : (u P).exists_morphism_of_point_map ≫ pullback.fst A.X.hom (specMap2 j) = P.exists_morphism_of_point_map := by
+  have fst (P) : (u P).schemeHom ≫ pullback.fst A.X.hom (specMap2 j) = P.schemeHom := by
     change (pullback.lift (𝟙 _) (specMap2 i) _ ≫ pullback.lift _ _ _) ≫ _ = _
     rw [Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc, Category.id_comp]
     rfl
   refine ⟨.ofBijective u ⟨fun P Q e => CoordinateFamily.ext (by rw [← fst P, e, fst]), fun Q =>
-    ⟨Additive.ofMul (Over.homMk (Q.exists_morphism_of_point_map ≫ pullback.fst A.X.hom (specMap2 j)) ?_),
+    ⟨Additive.ofMul (Over.homMk (Q.schemeHom ≫ pullback.fst A.X.hom (specMap2 j)) ?_),
       CoordinateFamily.ext (pullback.hom_ext (fst _) ((Over.w (CoordinateFamily.hom _)).trans (Over.w Q.hom).symm))⟩⟩, fst⟩
-  refine (Category.assoc ..).trans ((congrArg (Q.exists_morphism_of_point_map ≫ ·) pullback.condition).trans ((Category.assoc ..).symm.trans ?_))
+  refine (Category.assoc ..).trans ((congrArg (Q.schemeHom ≫ ·) pullback.condition).trans ((Category.assoc ..).symm.trans ?_))
   exact (congrArg (· ≫ specMap2 j) (Over.w Q.hom)).trans comp.symm
 
 end
@@ -79,7 +79,7 @@ end
 theorem encard_torsion_eq {K : ComplexSubfield} (A : AbelianVariety3 K) {n : ℕ} (n₀ : n ≠ 0) :
     {P : GeometricPoint2 A | n • P = 0}.encard = (n ^ (2 * dim A) : ℕ) := by
   have e : {P : GeometricPoint2 A | n • P = 0}.ncard = n ^ (2 * dim A) :=
-    (Torsion5.convolveMatrix K ⟨A.X, A.grp, A.proper, A.integral⟩ n n₀).2
+    (Torsion5.geometric_divisibility_and_torsion K ⟨A.X, A.grp, A.proper, A.integral⟩ n n₀).2
   rw [← e, (Set.finite_of_ncard_ne_zero (e.trans_ne (pow_ne_zero _ n₀))).cast_ncard_eq]
 
 theorem encard_rational_torsion_eq_of_fixed {K : ComplexSubfield} (A : AbelianVariety3 K) {n : ℕ} (n₀ : n ≠ 0)
@@ -114,7 +114,7 @@ theorem exists_full_rational_torsion : ExistsFullRationalTorsion := by
       Nat.cast_inj, Nat.pow_right_inj one_lt_two] at e
     omega
   refine ⟨L, {}, baseChange8 j A, hDimEq, hDimEq ▸ encard_rational_torsion_eq_of_fixed _ n₀ (u.surjective.forall.2 fun P hP s => ?_)⟩
-  have fix : specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.exists_morphism_of_point_map = P.exists_morphism_of_point_map := congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map
+  have fix : specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.schemeHom = P.schemeHom := congrArg Hypotheses.CoordinateFamily.schemeHom
     (hZ ⟨s.1, fun z hz => s.2 z ((le_sup_left : K ≤ L) hz)⟩
       (fun z hz => s.2 z ((le_sup_right : _ ≤ L) (subset_adjoin _ _ hz))) P (zero.1 hP))
   refine CoordinateFamily.ext (pullback.hom_ext ?_ ((Over.w (CoordinateFamily.hom _)).trans (Over.w (CoordinateFamily.hom _)).symm))

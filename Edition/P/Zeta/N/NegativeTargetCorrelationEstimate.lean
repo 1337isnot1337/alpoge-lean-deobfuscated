@@ -18,17 +18,17 @@ open Complex
 variable {G : Type*} [Group G] [Fintype G] {sh : G → ℕ → ℝ}
 
 theorem norm_correlationForm_le (θ e : G → ℂ) {b : ℝ} (hb : ∀ τ, ‖e τ‖ ≤ b) :
-    ‖hEvalEq6 θ e‖ ≤ (∑ σ : G, ‖θ σ‖) * (Fintype.card G * b ^ 2) := by
+    ‖correlationForm θ e‖ ≤ (∑ σ : G, ‖θ σ‖) * (Fintype.card G * b ^ 2) := by
   have h := norm_correlationForm_sub_le θ 0 e (a := 0) (fun τ => by simp) hb
-  have hz : hEvalEq6 θ 0 = 0 := by simp [hEvalEq6]
+  have hz : correlationForm θ 0 = 0 := by simp [correlationForm]
   simpa [hz] using h
 
 theorem correlationForm_re_add_le (θ A e : G → ℂ) {a b : ℝ} (ha : ∀ τ, ‖A τ‖ ≤ a) (hb : ∀ τ, ‖e τ‖ ≤ b) :
-    (hEvalEq6 θ (fun τ => A τ + e τ)).re ≤
-      (hEvalEq6 θ A).re + (∑ σ : G, ‖θ σ‖) * (Fintype.card G * (2 * a * b + b ^ 2)) := by
+    (correlationForm θ (fun τ => A τ + e τ)).re ≤
+      (correlationForm θ A).re + (∑ σ : G, ‖θ σ‖) * (Fintype.card G * (2 * a * b + b ^ 2)) := by
   have h := norm_correlationForm_sub_le θ A e ha hb
   have h2 := (le_abs_self _).trans
-    (Complex.abs_re_le_norm (hEvalEq6 θ (fun τ => A τ + e τ) - hEvalEq6 θ A))
+    (Complex.abs_re_le_norm (correlationForm θ (fun τ => A τ + e τ) - correlationForm θ A))
   rw [Complex.sub_re] at h2
   linarith
 
@@ -36,7 +36,7 @@ theorem exists_target_negative_quadratic_bound (D : LogDerivDecomposition sh) (h
     (hγ : ¬ isPositiveType (D.weightedZeroMultiplicity γ)) :
     ∃ ψ : G → ℂ, (∀ τ, ‖ψ τ‖ ≤ 1) ∧ ∃ κ : ℝ, 0 < κ ∧ ∃ C : ℝ, ∀ u0 T : ℝ, 0 < u0 → 0 ≤ T →
       ∑ t ∈ ({0, γ, -γ} : Finset ℝ),
-          (hEvalEq6 (D.weightedZeroMultiplicity t) (fun τ => truncFourier T (target γ ψ u0 T τ) t)).re ≤
+          (correlationForm (D.weightedZeroMultiplicity t) (fun τ => truncFourier T (target γ ψ u0 T τ) t)).re ≤
         -(κ * logScaleBound u0 T ^ 2) + C * (logScaleBound u0 T + 1) := by
   rcases eq_or_ne γ 0 with rfl | hGammaNe7
   · have hθ : ∀ σ, starRingEnd ℂ (D.weightedZeroMultiplicity 0 σ) = D.weightedZeroMultiplicity 0 σ := fun σ => by
@@ -45,7 +45,7 @@ theorem exists_target_negative_quadratic_bound (D : LogDerivDecomposition sh) (h
       exact this.symm
     obtain ⟨x, hx1, hx⟩ := exists_real_negative_witness hθ hγ
     refine ⟨fun τ => (x τ : ℂ), fun τ => by simpa [Complex.norm_real] using hx1 τ,
-      -(hEvalEq6 (D.weightedZeroMultiplicity 0) (fun τ => (x τ : ℂ))).re, by linarith, 0, fun u0 T hu0 hT => ?_⟩
+      -(correlationForm (D.weightedZeroMultiplicity 0) (fun τ => (x τ : ℂ))).re, by linarith, 0, fun u0 T hu0 hT => ?_⟩
     have hS : ({0, 0, -0} : Finset ℝ) = {0} := by simp
     rw [hS, Finset.sum_singleton]
     have hF : (fun τ => truncFourier T (target 0 (fun τ => (x τ : ℂ)) u0 T τ) 0) =
@@ -71,7 +71,7 @@ theorem exists_target_negative_quadratic_bound (D : LogDerivDecomposition sh) (h
     have hbNonneg : 0 ≤ b := by positivity
     have hTwoDivAbsGammaNonneg : 0 ≤ twoDivAbsGamma := by positivity
     refine ⟨fun τ => starRingEnd ℂ (φ τ), fun τ => by simpa using hφ1 τ,
-      -(hEvalEq6 (D.weightedZeroMultiplicity γ) φ).re / 2, by linarith, S0 * (n * twoDivAbsGamma ^ 2) + (S1 + negGammaNormSum) * (n * (b + b ^ 2)),
+      -(correlationForm (D.weightedZeroMultiplicity γ) φ).re / 2, by linarith, S0 * (n * twoDivAbsGamma ^ 2) + (S1 + negGammaNormSum) * (n * (b + b ^ 2)),
       fun u0 T hu0 hT => ?_⟩
     set B : ℝ := logScaleBound u0 T with hB
     have hB0 : 0 ≤ B := (norm_nonneg _).trans (norm_weightTransform_le_mass hu0 hT 0)
@@ -103,7 +103,7 @@ theorem exists_target_negative_quadratic_bound (D : LogDerivDecomposition sh) (h
       intro h
       exact hGammaNe7 (by linarith)
     rw [Finset.sum_insert hne1, Finset.sum_insert hne2, Finset.sum_singleton]
-    have e0 : (hEvalEq6 (D.weightedZeroMultiplicity 0) (fun τ => truncFourier T
+    have e0 : (correlationForm (D.weightedZeroMultiplicity 0) (fun τ => truncFourier T
         (target γ (fun τ => starRingEnd ℂ (φ τ)) u0 T τ) 0)).re ≤ S0 * (n * twoDivAbsGamma ^ 2) := by
       have hF : (fun τ => truncFourier T (target γ (fun τ => starRingEnd ℂ (φ τ)) u0 T τ) 0) =
           fun τ => (B : ℂ) + (starRingEnd ℂ (φ τ) / 2 * weightTransform u0 T γ +
@@ -121,9 +121,9 @@ theorem exists_target_negative_quadratic_bound (D : LogDerivDecomposition sh) (h
       rw [abs_neg] at h2
       rw [hNonneg6]
       linarith [show 1 / |γ| + 1 / |γ| = 2 / |γ| by ring]
-    have e1 : (hEvalEq6 (D.weightedZeroMultiplicity γ) (fun τ => truncFourier T
+    have e1 : (correlationForm (D.weightedZeroMultiplicity γ) (fun τ => truncFourier T
         (target γ (fun τ => starRingEnd ℂ (φ τ)) u0 T τ) γ)).re ≤
-        (B / 2) ^ 2 * (hEvalEq6 (D.weightedZeroMultiplicity γ) φ).re + S1 * (n * (2 * (B / 2) * b + b ^ 2)) := by
+        (B / 2) ^ 2 * (correlationForm (D.weightedZeroMultiplicity γ) φ).re + S1 * (n * (2 * (B / 2) * b + b ^ 2)) := by
       have hF : (fun τ => truncFourier T (target γ (fun τ => starRingEnd ℂ (φ τ)) u0 T τ) γ) =
           fun τ => ((B / 2 : ℝ) : ℂ) * φ τ + (weightTransform u0 T γ +
             starRingEnd ℂ (φ τ) / 2 * weightTransform u0 T (γ + γ)) := by
@@ -141,9 +141,9 @@ theorem exists_target_negative_quadratic_bound (D : LogDerivDecomposition sh) (h
         rw [hAbsGammaAdd] at h2
         linarith
       · rw [correlationForm_real_smul, Complex.re_ofReal_mul]
-    have e2 : (hEvalEq6 (D.weightedZeroMultiplicity (-γ)) (fun τ => truncFourier T
+    have e2 : (correlationForm (D.weightedZeroMultiplicity (-γ)) (fun τ => truncFourier T
         (target γ (fun τ => starRingEnd ℂ (φ τ)) u0 T τ) (-γ))).re ≤
-        (B / 2) ^ 2 * (hEvalEq6 (D.weightedZeroMultiplicity γ) φ).re + negGammaNormSum * (n * (2 * (B / 2) * b + b ^ 2)) := by
+        (B / 2) ^ 2 * (correlationForm (D.weightedZeroMultiplicity γ) φ).re + negGammaNormSum * (n * (2 * (B / 2) * b + b ^ 2)) := by
       have hF : (fun τ => truncFourier T (target γ (fun τ => starRingEnd ℂ (φ τ)) u0 T τ) (-γ)) =
           fun τ => ((B / 2 : ℝ) : ℂ) * starRingEnd ℂ (φ τ) + (weightTransform u0 T (-γ) +
             starRingEnd ℂ (starRingEnd ℂ (φ τ)) / 2 * weightTransform u0 T (-γ - γ)) := by
@@ -165,8 +165,8 @@ theorem exists_target_negative_quadratic_bound (D : LogDerivDecomposition sh) (h
         rw [hAbsNegGammaSubGamma] at h2
         linarith
       · have hθ : D.weightedZeroMultiplicity (-γ) = fun σ => starRingEnd ℂ (D.weightedZeroMultiplicity γ σ) := funext (value_neg_eq_conj D γ)
-        have hc : (hEvalEq6 (D.weightedZeroMultiplicity (-γ)) (fun τ => starRingEnd ℂ (φ τ))).re =
-            (hEvalEq6 (D.weightedZeroMultiplicity γ) φ).re := by
+        have hc : (correlationForm (D.weightedZeroMultiplicity (-γ)) (fun τ => starRingEnd ℂ (φ τ))).re =
+            (correlationForm (D.weightedZeroMultiplicity γ) φ).re := by
           rw [hθ, correlationForm_conj, Complex.conj_re]
         rw [correlationForm_real_smul, Complex.re_ofReal_mul, hc]
     have hProductBNonneg : 0 ≤ B * b := mul_nonneg hB0 hbNonneg

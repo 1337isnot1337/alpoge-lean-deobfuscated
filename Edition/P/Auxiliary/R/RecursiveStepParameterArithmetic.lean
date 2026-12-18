@@ -27,7 +27,7 @@ def stageWidth (W k : ℕ) : ℕ := W * 2 ^ (2 * k) * (k + 1)
 def recursiveStep (V : Val) (Frame2 : Frame) (T h i₀ i₁ K b μ e A E D k₀ W₀ v₁ : ℕ) : Prop :=
   ∀ i W k, i₀ ≤ i → k₀ < k → k ≤ T → W₀ ≤ W → v₁ ≤ stageWidth W k → D * stageWidth W k ≤ 2 ^ T →
     ∃ W', W ≤ W' ∧ stageWidth W k ≤ stageWidth W' (k / μ) ∧ 2 * stageWidth W' (k / μ) ≤ A * stageWidth W k ∧
-      ∀ p : BoxBudget, i + (p.f670928 + E) ≤ i₁ → DeductionBoxBound Frame2 T h (i + e) p W' (2 ^ (2 * (k / μ))) (b * (k / μ)) →
+      ∀ p : BoxBudget, i + (p.span + E) ≤ i₁ → DeductionBoxBound Frame2 T h (i + e) p W' (2 ^ (2 * (k / μ))) (b * (k / μ)) →
         DeductionBoxBound Frame2 T h i (p + scaledBoxBudget K E (D * stageWidth W k)) W (2 ^ (2 * k)) (b * k)
 
 lemma exists_block_sizes {γ L k k' : ℕ} (hGammaNonneg11 : 0 < γ) (hLPos6 : 0 < L) (h : L * γ ≤ 2 ^ k') (hk : k' ≤ k) :
@@ -62,7 +62,7 @@ lemma stageConst_bounds {μ X k k' : ℕ} (hMuPos2 : 0 < μ) (hK6 : 0 < k') (h1 
     Nat.mul_le_mul_right k' hX, Nat.mul_le_mul_left c (hMuLeMulKPrime.trans h1)]
 
 set_option maxHeartbeats 1000000 in
-lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (H' : HasIteratedBoxBound x C C') (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n)
+lemma recursiveStep_of_box_reductions (H : HasThreeStepBoxReduction x c c₂ C) (H' : HasIteratedBoxBound x C C') (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n)
     (c1 : 1 ≤ c) (hcLe2 : c ≤ x) (xC : x ≤ C) (hBranch5 : 1 ≤ c₂) {r μ l w₀ Λ κ k₀ W₀ v₁ : ℕ} (hLowerPos : 0 < r)
     (hMuPos2 : 0 < μ) (hX : (4 * widthFactor C + 2) * μ ≤ x ^ r) (hl : Nat.log 2 T + 3 ≤ l) (hn : n ∣ w₀)
     (hw₀ : C' * (7 * T) ^ 5 ≤ w₀) (hT₀ : T ≤ w₀) (hΛ : size2 (x ^ l * w₀ * (x ^ r * (widthFactor C * T))) ≤ Λ)
@@ -154,7 +154,7 @@ lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (H'
     (by linarith) (by rw [e2, ← hR]; unfold stageWidth; linarith)
     ((Nat.mul_le_mul_right R hXC).trans hD)
     ((dim_mono ((Nat.mul_le_mul_left _ hWLeWidthFactorMulT).trans (Nat.le_mul_of_pos_left _ hXPowMulWZeroPos))).trans hΛ) hPCondition
-  have hShiftedIndexEstimate := flagged_boxes_of_uniform_spread_gain H' E (i := i + (p.f670928 + 3 * r)) (W := W * L)
+  have hShiftedIndexEstimate := flagged_boxes_of_uniform_spread_gain H' E (i := i + (p.span + 3 * r)) (W := W * L)
     (N := 2 * (c₂ ^ r * G * (2 * B)))
     (τ := 2 * k + 3) (w := w₀ * (x ^ r * w)) (R := R) (by omega) (by omega) hl (by positivity)
     (by omega) (by omega) x0 (hn.mul_right _)

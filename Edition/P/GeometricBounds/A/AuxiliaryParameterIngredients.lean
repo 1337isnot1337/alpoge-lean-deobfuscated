@@ -41,7 +41,7 @@ import P.GeometricBounds.V.VolumeRegularityAndSlopeApproximation
 
 namespace ArithmeticCore.MilnorWood2.Normalization2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem volume_estimate_steps : VolumeEstimateSteps where
   ratioData := forward_difference_estimates
   base_estimate := tangent_solution_of_supports
   derivEstimate := monotone_of_directional_deriv_nonneg

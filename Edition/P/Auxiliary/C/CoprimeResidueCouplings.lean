@@ -13,7 +13,7 @@ public import P.Auxiliary.J.JointBoxLawShiftAndResidues
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Encoding2
+namespace AuxiliaryTheory.GrowthScaleModels.Encoding2
 open PrimeCoordinates (digitIndex coord2)
 
 theorem nondegenerate_coords_of_embedding {π : Type} [Fintype π] [DecidableEq π] (q : π → ℕ) [∀ p, NeZero (q p)]
@@ -122,4 +122,4 @@ theorem local_model_log_estimate {Z : σ → SampleDomain → ℤ} (l : ∀ α, 
         hω ((hModEqOutsideA ω (not_or.1 hn).1).trans ((inv ω).symm.trans (hModEqOutsideA _ (not_or.1 hn).2).symm))
     _ ≤ prob A + prob (rename2 h A) := measureReal_union_le _ _
     _ ≤ _ := by rw [e2]; unfold prob; linarith
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Encoding2
+end AuxiliaryTheory.GrowthScaleModels.Encoding2

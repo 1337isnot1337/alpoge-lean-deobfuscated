@@ -86,7 +86,7 @@ def WittFrame : Prop := ∀ (X : DerivationFrame), 0 < X.s → ∀ (B : Type) [F
       (∀ β ≠ root, rk (par β) < rk β ∧ ∀ i ≠ pos β, η (par β) i = η β i) ∧
       ∀ β, ∃ (β' : B') (π : Equiv.Perm (Fin X.s)), η β' = ξ β ∘ π
 
-def HasGaussianFiltrationModel : Prop := ∀ (X : DerivationFrame), 0 < X.s → ∀ (γ : Type) (c : γ → X.K),
+def HasDerivationFrameModel : Prop := ∀ (X : DerivationFrame), 0 < X.s → ∀ (γ : Type) (c : γ → X.K),
   X.κ = IntermediateField.adjoin ℚ (Set.range c) → ∀ (B : Type) [Fintype B] (ξ : B → Fin X.s → X.K),
     (∀ β, logJacobianDet X.D (ξ β) ≠ 0) → ∃ (Φ B' : Type) (_ : Fintype Φ) (_ : Fintype B') (𝓜 : ImportedModel γ X.s Φ B') (ϑ : X.K)
       (v : Φ → X.K), ModelRelationsHold 𝓜 (differenceChartEquations c) ∧ HasCoordinateWitnesses 𝓜 (differenceChartEquations c) ∧
@@ -100,14 +100,14 @@ def ExchangeRelationOfAlgebraicInputs : Prop := HasRelationWithNonzeroPartial �
 def ExchangeTreeOfMixedDeterminants : Prop := NonsingularColumnExchange → WittFrame
 
 def FrameReductionImplication : Prop := FiniteOverFrameGenerators → HasSimpleRootGenerator → IndependentRelationsSpecialize → FrameRelationsSpecialize →
-  FrameIdentitiesSpecialize → LogJacobianExchangeRelation → WittFrame → HasGaussianFiltrationModel
+  FrameIdentitiesSpecialize → LogJacobianExchangeRelation → WittFrame → HasDerivationFrameModel
 
-def ConclusionOfFiltrationModel : Prop := HasGaussianFiltrationModel → FieldTransferStep
+def FieldTransferOfDerivationModel : Prop := HasDerivationFrameModel → FieldTransferStep
 
 theorem conclusion_of_differential_inputs (finite : FiniteOverFrameGenerators) (generator : HasSimpleRootGenerator) (free : IndependentRelationsSpecialize)
     (cover : FrameRelationsSpecialize) (identities : FrameIdentitiesSpecialize) (separable : HasRelationWithNonzeroPartial)
     (integral : CanClearPolynomialAndPartialDenoms) (auxiliary : NonsingularColumnExchange) (exchange : ExchangeRelationOfAlgebraicInputs) (tree : ExchangeTreeOfMixedDeterminants)
-    (model : FrameReductionImplication) (gate : ConclusionOfFiltrationModel) : FieldTransferStep :=
+    (model : FrameReductionImplication) (gate : FieldTransferOfDerivationModel) : FieldTransferStep :=
   gate (model finite generator free cover identities (exchange separable integral) (tree auxiliary))
 
 end ArithmeticCore.V.Derivations2

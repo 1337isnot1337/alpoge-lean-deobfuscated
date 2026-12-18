@@ -107,7 +107,7 @@ theorem exists_sublattice_mapping_into_sublattice (σ : BinaryPolynomial2 ≃ₐ
   obtain ⟨b, hb, hBSpec⟩ := hB' z ((dvd_mul_left B A).trans h1) ((dvd_mul_left B A).trans h2)
   exact ⟨(a, b), ha, hb, Prod.ext hASpec hBSpec⟩
 
-theorem imported_below_preimage (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
+theorem bounded_below_preimage (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
     (h : BoundedBelowOnSublattice f S) : BoundedBelowOnSublattice (σ f) (automorphismPointMap σ ⁻¹' S) := by
   obtain ⟨M, b, hM, hb⟩ := h
   obtain ⟨M', hM', hL⟩ := exists_sublattice_mapping_into_sublattice σ h0 M hM
@@ -150,12 +150,12 @@ theorem linear_ray_family_of_automorphism_preimage (σ : BinaryPolynomial2 ≃�
       rw [point_map_trans]
       exact ht t htLarge⟩
 
-theorem left_tail_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
+theorem sector_exceptional_case_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
     (h : SectorExceptionalCase (σ f) (automorphismPointMap σ ⁻¹' S)) : SectorExceptionalCase f S := by
   rcases h with h | h | ⟨hq, hb⟩
   · exact Or.inl (linear_ray_family_of_automorphism_preimage σ h0 f S h)
   · exact Or.inr (Or.inl (special_form_of_automorphism σ f h))
-  · exact Or.inr (Or.inr ⟨separated_quadratic_of_automorphism σ h0 f hq, fun hB => hb (imported_below_preimage σ h0 f S hB)⟩)
+  · exact Or.inr (Or.inr ⟨separated_quadratic_of_automorphism σ h0 f hq, fun hB => hb (bounded_below_preimage σ h0 f S hB)⟩)
 
 theorem power_saving_image (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
     (hint : ∀ z : ℤ × ℤ, ∃ w : ℤ × ℤ, automorphismPointMap σ ((w.1 : ℚ), (w.2 : ℚ)) = ((z.1 : ℚ), (z.2 : ℚ)))
@@ -194,6 +194,6 @@ theorem coordinate_change_transport2 : CoordinateChangeTransport := by
     Function.bijective_iff_has_inverse.mpr
       ⟨automorphismPointMap σ.symm, AutomorphismTransport.point_map_symm_apply σ, AutomorphismTransport.point_map_apply_symm σ⟩,
     AutomorphismTransport.exists_sublattice_mapping_into_sublattice σ h0, AutomorphismTransport.special_form_of_automorphism σ f, AutomorphismTransport.separated_quadratic_of_automorphism σ h0 f,
-    AutomorphismTransport.left_tail_of_automorphism σ h0 f S, AutomorphismTransport.power_saving_image σ f S⟩
+    AutomorphismTransport.sector_exceptional_case_of_automorphism σ h0 f S, AutomorphismTransport.power_saving_image σ f S⟩
 
 end ArithmeticCore.Deduction2.BinaryValues2

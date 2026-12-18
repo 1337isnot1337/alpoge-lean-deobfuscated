@@ -52,21 +52,21 @@ theorem selected_multiplicity_bounds {r o δ : ℕ} (hr : 2 ≤ r) (h : IsFiberS
         Nat.mul_div_le o r⟩
     · omega
 
-theorem eight_mul_scale_le_height {x : F} {t : ℕ} (hsize : (ratio_const_of_sq_eq t : ℝ) * taylorJetHeightBound (order t) F ≤ StatementData.ht x)
+theorem eight_mul_scale_le_height {x : F} {t : ℕ} (hsize : (heightBoundFactor t : ℝ) * taylorJetHeightBound (order t) F ≤ StatementData.ht x)
     (hJetLarge : 40 ≤ taylorJetHeightBound (order t) F) : 8 * taylorJetHeightBound (order t) F ≤ StatementData.ht x := by
-  have : (8 : ℝ) ≤ ratio_const_of_sq_eq t := by
-    have : 8 ≤ ratio_const_of_sq_eq t := by
-      simp only [ratio_const_of_sq_eq, clippedFloor, exponentR2]; nlinarith [Nat.zero_le (order t)]
+  have : (8 : ℝ) ≤ heightBoundFactor t := by
+    have : 8 ≤ heightBoundFactor t := by
+      simp only [heightBoundFactor, clippedFloor, exponentR2]; nlinarith [Nat.zero_le (order t)]
     exact_mod_cast this
   nlinarith
 
-theorem four_mul_r_le_height_add_jet_bound {x : F} {t : ℕ} (hsize : (ratio_const_of_sq_eq t : ℝ) * taylorJetHeightBound (order t) F ≤ StatementData.ht x)
+theorem four_mul_r_le_height_add_jet_bound {x : F} {t : ℕ} (hsize : (heightBoundFactor t : ℝ) * taylorJetHeightBound (order t) F ≤ StatementData.ht x)
     (hJetLarge : 40 ≤ taylorJetHeightBound (order t) F) : 4 * (clippedFloor t : ℝ) ≤ StatementData.ht x + taylorJetHeightBound (order t) F := by
-  have : (clippedFloor t : ℝ) ≤ ratio_const_of_sq_eq t := by
-    have : clippedFloor t ≤ ratio_const_of_sq_eq t := by
+  have : (clippedFloor t : ℝ) ≤ heightBoundFactor t := by
+    have : clippedFloor t ≤ heightBoundFactor t := by
       have hm1 : 1 ≤ clippedFloor t := by unfold clippedFloor exponentR2; omega
       have h2 : 1 ≤ clippedFloor t ^ 2 + order t := by nlinarith
-      simp only [ratio_const_of_sq_eq]
+      simp only [heightBoundFactor]
       calc clippedFloor t = clippedFloor t * 1 := (mul_one _).symm
         _ ≤ clippedFloor t * (clippedFloor t ^ 2 + order t) := Nat.mul_le_mul_left _ h2
     exact_mod_cast this
@@ -153,8 +153,8 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
     (hρ : c.ρ = RelationIndex3.constraintPolynomial) (hw : c.w = lossWeight (clippedFloor t))
     (hΛ : ∀ f, c.Λ f = X (.inr (f, 2)) ^ depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)))
     (hLamLowerBound : ∀ f, c.lam f = depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) * f.lossWeight 2)
-    (hμ : ∀ f, c.μ f = fun _ => X (.inr (f, 0)) ^ f.auxiliary_structure_of_components (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)))
-    (hMuEq6 : ∀ f, c.mu f = fun _ => f.auxiliary_structure_of_components (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) * f.lossWeight 0)
+    (hμ : ∀ f, c.μ f = fun _ => X (.inr (f, 0)) ^ f.multiplicityExponent (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)))
+    (hMuEq6 : ∀ f, c.mu f = fun _ => f.multiplicityExponent (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) * f.lossWeight 0)
     (hUseUniv : ∀ f, c.use f = Finset.univ) (hE : c.E = auxiliaryDegreeAllowance (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t))) :
     ∀ (p : ℕ) [Fact p.Prime], certificateWeightBound t < p →
       ∃ (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ certificateWeightBound t ∧
@@ -174,7 +174,7 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
     generalize clippedFloor t ^ 2 = hVolumeBound at hn1 hDegBound ⊢
     generalize certificateWeightBound t = k at hDegBound ⊢
     nlinarith
-  have hinj : Function.Injective (fun v : Fin 3 => ((exists_root_of_pow_eq v : ResidueClosureWittVectors p)).coeff 0) := by
+  have hinj : Function.Injective (fun v : Fin 3 => ((periodSlopes v : ResidueClosureWittVectors p)).coeff 0) := by
     have hp3 : 3 ≤ p := by omega
     have hc : ∀ z : ℤ, ((z : ResidueClosureWittVectors p)).coeff 0 = (z : PrimeFieldClosure p) := fun z =>
       map_intCast (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p)) z
@@ -185,9 +185,9 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
       have := Nat.le_of_dvd two_pos h'; omega
     intro i j hij
     simp only [hc] at hij
-    fin_cases i <;> fin_cases j <;> simp [exists_root_of_pow_eq] at hij ⊢ <;>
+    fin_cases i <;> fin_cases j <;> simp [periodSlopes] at hij ⊢ <;>
       first | (apply h2; linear_combination hij) | (apply h2; linear_combination -hij)
-  obtain ⟨h, δ, hhNonzero, hhom, hδ, hmem⟩ := hAuxExists2 (certificateLevel t) p (PrimeFieldClosure p) (fun j => (exists_root_of_pow_eq j : ResidueClosureWittVectors p)) ((clippedFloor t) ^ 2) hinj hSqLtP hNodeLtP
+  obtain ⟨h, δ, hhNonzero, hhom, hδ, hmem⟩ := hAuxExists2 (certificateLevel t) p (PrimeFieldClosure p) (fun j => (periodSlopes j : ResidueClosureWittVectors p)) ((clippedFloor t) ^ 2) hinj hSqLtP hNodeLtP
   refine ⟨h, δ, hhNonzero, hhom, hδ.trans hcd, ?_⟩
   have hCoordinateDependence : ∀ k : Fin 2, constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1) k = (fun _ : Constraint (clippedFloor t) => (certificateDepth 3 (certificateLevel t)) + 1) (Sum.inl k) := fun _ => rfl
   have hEvalEq : ev (PrimeFieldClosure p) (constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1)) (fun i => wittVariables p (fun _ : Constraint (clippedFloor t) => (certificateDepth 3 (certificateLevel t)) + 1) (PrimeFieldClosure p) (.inl i)) =
@@ -271,7 +271,7 @@ theorem period_cover_reduction : PeriodCoverReduction := by
       exact ⟨coeffTriple, hF, fun v hMemFilter7 hc => hWitness v (Finset.mem_filter.2 ⟨hMemFilter7, hc⟩), fun h => by simp at h⟩
   choose tt hF hfin hinf using hRelExists
   set z : Constraint r → 𝓞 F := Sum.elim ![a, b] fun q => tt q.1 q.2 with hzDef2
-  set g : RelationIndex3 r → ℕ := fun f => f.auxiliary_structure_of_components s l m with hgDef2
+  set g : RelationIndex3 r → ℕ := fun f => f.multiplicityExponent s l m with hgDef2
   set placeGap : InfinitePlace F → ℝ := fun v => θ - Real.log (v ((joinedRays (j' v) a b : 𝓞 F) : F)) with hEvalDef4
   set V : InfinitePlace F → ℝ := fun v => g ((j' v, none) : RelationIndex3 r) * placeGap v / r - 2 * r * C with hVDef2
   have hNuNonneg : 0 ≤ ν := by linarith
@@ -295,13 +295,13 @@ theorem period_cover_reduction : PeriodCoverReduction := by
           simpa using hB.le.1
         · show logHouse b ≤ ((1 : ℕ) : ℝ) * θ
           have := hB.le.2 0
-          simpa [joinedRays, exists_root_of_pow_eq] using this
+          simpa [joinedRays, periodSlopes] using this
       · exact ((hF f).1 i).2.2
   have hrel : ∀ f : RelationIndex3 r, (∃ D, BoundedWeightedHomogeneous (certificateWeightBound t) (lossWeight r) (RelationIndex3.constraintPolynomial f) D) ∧
       aeval z (RelationIndex3.constraintPolynomial f) = 0 := fun f => ⟨⟨_, ConstraintFormBounds.is_form_relation_poly t f⟩, by
     have h := (hF f).2
     simp only [RelationIndex3.constraintPolynomial, joinedRays, map_sub, map_mul, map_pow, aeval_X, map_intCast]
-    show tt f 2 * (b - (exists_root_of_pow_eq f.1 : 𝓞 F) * a) - tt f 0 ^ f.e * tt f 1 = 0
+    show tt f 2 * (b - (periodSlopes f.1 : 𝓞 F) * a) - tt f 0 ^ f.e * tt f 1 = 0
     simp only [joinedRays] at h
     rw [h, sub_self]⟩
   have hlead : ∀ f : RelationIndex3 r, BoundedWeightedHomogeneous (certificateWeightBound t) (lossWeight r) (X (.inr (f, 2)) ^ C) (C * f.lossWeight 2) ∧

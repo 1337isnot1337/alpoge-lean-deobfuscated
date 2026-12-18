@@ -48,11 +48,11 @@ theorem telescope (g : ExtendedGridPoint) {m n : ℕ} (hmn : m ≤ n) :
 theorem sum_local_defect_eq (g : ExtendedGridPoint) {iA tA : ℕ} (htA : tA ≤ g.K) {a₂ : ℝ} {Q : ℕ}
     (h3 : 3 * (g.β * Real.exp (tA * g.η)) ≤ Q * (g.β * Real.exp (iA * g.η)))
     (ha : g.β * Real.exp (tA * g.η) ≤ a₂) :
-    (g.intervalRect iA tA).auxiliary_structure_of_components (g.β * Real.exp (tA * g.η)) a₂ Q =
+    (g.intervalRect iA tA).cappedRectangleSumAboveCutoff (g.β * Real.exp (tA * g.η)) a₂ Q =
       ∑ i ∈ Finset.Ico iA tA, g.η * (g.β * Real.exp (i * g.η)) := by
   have hIcoEqFilter : Finset.Ico iA tA = (Finset.range g.K).filter (fun i => iA ≤ i ∧ i < tA) := by
     ext i; simp only [Finset.mem_Ico, Finset.mem_filter, Finset.mem_range]; omega
-  rw [hIcoEqFilter, RectangleRepresentation.auxiliary_structure_of_components, Finset.sum_filter, Finset.sum_filter]
+  rw [hIcoEqFilter, RectangleRepresentation.cappedRectangleSumAboveCutoff, Finset.sum_filter, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro i _
   have htop : 0 < g.β * Real.exp (tA * g.η) := mul_pos g.beta_pos (Real.exp_pos _)
@@ -84,8 +84,8 @@ theorem rect_aux_bounds (g : ExtendedGridPoint) {iA tA : ℕ} (htA : tA ≤ g.K)
     (h3 : 3 * (g.β * Real.exp (tA * g.η)) ≤ Q * (g.β * Real.exp (iA * g.η)))
     (ha : g.β * Real.exp (tA * g.η) ≤ a₂) :
     (1 - g.η) * (g.β * Real.exp (tA * g.η) - g.β * Real.exp (iA * g.η)) ≤
-        (g.intervalRect iA tA).auxiliary_structure_of_components (g.β * Real.exp (tA * g.η)) a₂ Q ∧
-      0 ≤ (g.intervalRect iA tA).auxiliary_structure_of_components (g.β * Real.exp (tA * g.η)) a₂ Q := by
+        (g.intervalRect iA tA).cappedRectangleSumAboveCutoff (g.β * Real.exp (tA * g.η)) a₂ Q ∧
+      0 ≤ (g.intervalRect iA tA).cappedRectangleSumAboveCutoff (g.β * Real.exp (tA * g.η)) a₂ Q := by
   rw [GeometricLayerSums.sum_local_defect_eq g htA h3 ha]
   refine ⟨?_, Finset.sum_nonneg fun i _ => ?_⟩
   · rcases le_total iA tA with h | h

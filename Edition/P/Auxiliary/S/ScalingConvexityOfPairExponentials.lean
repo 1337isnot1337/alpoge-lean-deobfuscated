@@ -1,7 +1,7 @@
 /- Reading edition
-Studies rescaled pair configurations depending affinely on a parameter, proving their
-exponential quantity is convex, matches a rescaled form, and obeys a Hölder-type bound,
-plus a convex bounded limit lemma.
+A bounded convex function on (0,1] has a right limit at 0. Proves convexity for scaled
+matrix pairs at scale 1 and rescales s > 0 by positive homogeneity. A uniform bound on
+individual pairs gives a (1 + 4R)-power bound for 0 < η ≤ 1 and radii ≤ R, R ≥ 0.
 -/
 
 module
@@ -44,9 +44,9 @@ theorem exists_limit_of_convex_bounded {g : ℝ → ℝ} {B : ℝ} (hg : ConvexO
   exact ⟨_, (h1.add h2).congr fun x => sub_add_cancel _ _⟩
 
 variable {A ι κ : Type} [Fintype A] [Fintype ι] [Fintype κ] (F : Flat)
-  (b : κ → Compatibility A) (β : κ → ℝ) (a : ι → Compatibility A) (α : ι → ℝ) (m : Matrix κ ι ℚ)
+  (b : κ → WeightedTensorFamily A) (β : κ → ℝ) (a : ι → WeightedTensorFamily A) (α : ι → ℝ) (m : Matrix κ ι ℚ)
 
-def scaledPairConfig (η : ℝ) : WeightedTensor := matrixPair 1 (fun k => ((b k).scale_transfer_props η).up (-β k)) (fun i => ((a i).scale_transfer_props η).up (α i)) m
+def scaledPairConfig (η : ℝ) : WeightedTensor := matrixPair 1 (fun k => ((b k).scaleGeometryAndWeights η).up (-β k)) (fun i => ((a i).scaleGeometryAndWeights η).up (α i)) m
 
 def scaledPairPoints (η : ℝ) : (matrixPair 1 b a m).V → EuclideanPlane := (scaledPairConfig b β a α m η).y
 
@@ -91,21 +91,21 @@ theorem scaledPair_ex_convex (x y : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : �
     (WeightedTensor.ex_nonneg ..) (sub_add_cancel ..))
 
 theorem scaled_ex_eq_rescaled (hF : F.PositivelyHomogeneous) {s : ℝ} (hs : 0 < s) (δ : ℝ) :
-    (matrixPair s (fun k => ((b k).scale_transfer_props δ).up (-(s * β k))) (fun i => ((a i).scale_transfer_props δ).up (s * α i)) m).ex F s =
+    (matrixPair s (fun k => ((b k).scaleGeometryAndWeights δ).up (-(s * β k))) (fun i => ((a i).scaleGeometryAndWeights δ).up (s * α i)) m).ex F s =
       (scaledPairConfig b β a α m (δ / s)).ex F 1 := by
   rw [scaledPairConfig, ← ex_matrix_pair_scale F hF hs 1 1]
   simp only [TaggedRankDuality.scale_up, TaggedRankDuality.scale_scale, mul_div_cancel₀ δ hs.ne', mul_one, mul_neg]
 
-theorem pair_ex_up (s G c d : ℝ) (t u : Compatibility A) :
+theorem pair_ex_up (s G c d : ℝ) (t u : WeightedTensorFamily A) :
     (pair2 s (t.up d) (u.up c)).ex F G = Real.exp ((c + d) / G) * (pair2 s t u).ex F G := by
   rw [← ex_unit_matrix_eq_pair, ← ex_unit_matrix_eq_pair, matrix_pair_ex_up2]
 
 theorem scaledPair_ex_le_holder {η R B : ℝ} (hη : η ∈ Set.Ioc (0 : ℝ) 1) (hR : 0 ≤ R) (hb : ∀ k, (b k).radius2 ≤ R)
-    (ha : ∀ i, (a i).radius2 ≤ R) (hB : ∀ k i, (pair2 1 ((b k).scale_transfer_props η) ((a i).scale_transfer_props η)).ex F 1 ≤ B) :
+    (ha : ∀ i, (a i).radius2 ≤ R) (hB : ∀ k i, (pair2 1 ((b k).scaleGeometryAndWeights η) ((a i).scaleGeometryAndWeights η)).ex F 1 ≤ B) :
     (scaledPairConfig b β a α m η).ex F 1 ≤
       (∑ k, ∑ i, Real.exp ((α i + -β k) / (1 + 4 * R)) * B ^ (1 / (1 + 4 * R))) ^ (1 + 4 * R) := by
   have hG : 0 < 1 + 4 * R := by positivity
-  have hUpLeR (e : Compatibility A) (he : e.radius2 ≤ R) (c : ℝ) : ((e.scale_transfer_props η).up c).radius2 ≤ R :=
+  have hUpLeR (e : WeightedTensorFamily A) (he : e.radius2 ≤ R) (c : ℝ) : ((e.scaleGeometryAndWeights η).up c).radius2 ≤ R :=
     (e.radius_scale hη.1.le).trans_le ((mul_le_of_le_one_left e.radius_nonneg hη.2).trans he)
   rw [WeightedTensor.ex_change_scale F hG one_pos, div_one]
   refine Real.rpow_le_rpow (WeightedTensor.ex_nonneg ..) ?_ hG.le

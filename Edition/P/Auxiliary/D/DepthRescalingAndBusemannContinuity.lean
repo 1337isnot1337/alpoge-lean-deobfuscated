@@ -14,7 +14,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 theorem Place2.withinBounds.tendsto_log_div_J {R : GrowthScale} {𝔭 : Place2} (h : 𝔭.withinBounds R) :
     Tendsto (fun i => Real.log (𝔭.u i) / R.J i) (R.U : Filter ℕ) (𝓝 (𝔭.depth R)) :=
@@ -124,4 +124,4 @@ theorem tendsto_pairing_truncate (ξ : ℝ≥0) (y z : S.X) :
 end CATZeroModel.BoxEstimates
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

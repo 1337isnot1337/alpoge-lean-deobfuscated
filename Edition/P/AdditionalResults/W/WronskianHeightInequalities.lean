@@ -6,7 +6,7 @@ compare heights with the canonical degree for linear relations.
 
 import P.AdditionalResults.D.DerivationsAndCanonicalDegree
 
-namespace E291425
+namespace ArithmeticBackground
 variable {k Φ : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
 
 def wronskian3 {r : ℕ} (D : Derivation k Φ Φ) (m : Fin r → Φ) : Φ :=
@@ -91,7 +91,7 @@ theorem ord_wronskian_lower_bounds (v : IndexSet k Φ) {D : Derivation k Φ Φ} 
     (hm : wronskian3 D m ≠ 0) : (∀ n, (∀ j, v.OrderGE (m j) n) → r * n + r.choose 2 * v.derivOrd D ≤ v.ord2 (wronskian3 D m)) ∧
       ∑ j, v.ord2 (m j) + r.choose 2 * (v.derivOrd D - 1) ≤ v.ord2 (wronskian3 D m) := by
   have t0 := v.uniformizer_ne_zero3
-  have d0 := (v.ord_derivation_of_ord_ne_zero hD (u := v.exists_uniform_multiplier_of_lifts) (by simp)).1
+  have d0 := (v.ord_derivation_of_ord_ne_zero hD (u := v.uniformizer) (by simp)).1
   have key : ∀ g a : Φ, g ≠ 0 → a ≠ 0 → ∀ n, v.OrderGE (wronskian3 (g • D) (a • m)) n →
       n ≤ r * v.ord2 a + r.choose 2 * v.ord2 g + v.ord2 (wronskian3 D m) := fun g a hg ha n h => by
     have h1 := mul_ne_zero (pow_ne_zero r ha) (pow_ne_zero (r.choose 2) hg)
@@ -99,13 +99,13 @@ theorem ord_wronskian_lower_bounds (v : IndexSet k Φ) {D : Derivation k Φ Φ} 
       v.order_mul6 (pow_ne_zero r ha) (pow_ne_zero _ hg), v.order_pow_mul, v.order_pow_mul] at h
   refine ⟨fun n hn => ?_, ?_⟩
   · have := key _ _ (inv_ne_zero d0) (zpow_ne_zero (-n) t0) _ (ordGe_wronskian v _ _ (fun _ => 0)
-      (fun j => by simpa using (v.ordGe_ord_self (v.exists_uniform_multiplier_of_lifts ^ (-n))).mul (hn j)) fun _ u hu => by
-        simpa [IndexSet.derivOrd] using (v.ordGe_ord_self (D v.exists_uniform_multiplier_of_lifts)⁻¹).mul (v.order_ge_derivation_of_regular D hu))
+      (fun j => by simpa using (v.ordGe_ord_self (v.uniformizer ^ (-n))).mul (hn j)) fun _ u hu => by
+        simpa [IndexSet.derivOrd] using (v.ordGe_ord_self (D v.uniformizer)⁻¹).mul (v.order_ge_derivation_of_regular D hu))
     simp [IndexSet.derivOrd] at this ⊢
     linarith
   · have := key _ _ (div_ne_zero t0 d0) one_ne_zero _ (ordGe_wronskian v _ _ (fun j => v.ord2 (m j))
       (fun j => by simpa using v.ordGe_ord_self (m j)) fun _ u hu =>
-        ((v.ordGe_ord_self (v.exists_uniform_multiplier_of_lifts / D v.exists_uniform_multiplier_of_lifts)).mul (v.ordGe_derivation D hu)).mono (by
+        ((v.ordGe_ord_self (v.uniformizer / D v.uniformizer)).mul (v.ordGe_derivation D hu)).mono (by
           simp [v.order_div2 t0 d0, IndexSet.derivOrd]))
     simp [v.order_div2 t0 d0, IndexSet.derivOrd] at this ⊢
     linarith
@@ -181,4 +181,4 @@ theorem height_le_of_linear_relation {r : ℕ} (m : Fin (r + 1) → Φ) (c : Fin
       fun v hWitness => by simpa using hWitness] at h
   simpa [finsum_ord_eq_zero, ht, ratIndicator] using h
 
-end E291425
+end ArithmeticBackground

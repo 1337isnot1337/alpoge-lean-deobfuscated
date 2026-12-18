@@ -40,7 +40,7 @@ theorem coeff_sum_monomial_mem_iff {s : Finset (ι →₀ ℕ)} {y : s → K} : 
   exact sum_mem fun α _ => by rw [coeff_monomial]; split_ifs; exacts [h α, zero_mem _]
 theorem hom {A : Type} [CommRing A] {n d : ℕ} (y : Finset.finsuppAntidiag (Finset.univ : Finset (Fin n)) d → A) : (∑ α, monomial α.1 (y α)).IsHomogeneous d :=
   IsHomogeneous.sum _ _ _ fun α _ => isHomogeneous_monomial _ ((Finsupp.degree_eq_sum _).trans (Finset.mem_finsuppAntidiag.1 α.2).1)
-theorem discriminant_estimates_le_bound (a : ℝ) {d : ℕ} (d0 : 0 < d) (b : ℕ) : ∃ c : ℕ, b ≤ c ∧ ∀ (N : ℕ) (D : ℝ), 0 < N → 1 ≤ D → ∃ H ≥ (1 : ℝ),
+theorem exists_exp_log_poly_bound (a : ℝ) {d : ℕ} (d0 : 0 < d) (b : ℕ) : ∃ c : ℕ, b ≤ c ∧ ∀ (N : ℕ) (D : ℝ), 0 < N → 1 ≤ D → ∃ H ≥ (1 : ℝ),
     (∀ h ≤ a * (1 + Real.log (N * d : ℕ) + Real.log D), Real.exp h ≤ H) ∧ b * H ^ b ≤ c * (N * D) ^ c := by
   obtain ⟨m, hm⟩ := exists_nat_ge a
   refine ⟨b * (3 * d) ^ (m * b) + m * b + b, by omega, fun N D hNSize D1 => ?_⟩

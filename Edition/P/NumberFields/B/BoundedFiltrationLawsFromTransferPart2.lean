@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace UniversalFiltrationBounds
 
@@ -27,10 +27,10 @@ theorem D_nat_smul (N : ℕ) (y : A.M.F) : A.D ((N : ℝ≥0) • y) = N * A.D y
   rw [Filtration2.translate_zero] at e
   rw [e, NNReal.coe_natCast]
 
-theorem norm_truncation_modular_action (g : finiteRenamingGroup) (y : A.M.F) : norm2 (A.toEquivariantModel.modularAction g y).center2 = norm2 y.center2 := by
-  have e : (A.toEquivariantModel.modularAction g y).center2 = A.toEquivariantModel.modularAction g y.center2 := by
-    rw [Filtration2.center2, A.toEquivariantModel.degree_actOn]; rfl
-  rw [e, MetricCone.norm2, MetricCone.norm2, ← (A.toEquivariantModel.isometry_actOn g).dist_eq y.center2 0,
+theorem norm_truncation_modular_action (g : finiteRenamingGroup) (y : A.M.F) : norm2 (A.toEquivariantModel.actOn g y).centerByFirstMoment = norm2 y.centerByFirstMoment := by
+  have e : (A.toEquivariantModel.actOn g y).centerByFirstMoment = A.toEquivariantModel.actOn g y.centerByFirstMoment := by
+    rw [Filtration2.centerByFirstMoment, A.toEquivariantModel.firstMoment_actOn]; rfl
+  rw [e, MetricCone.norm2, MetricCone.norm2, ← (A.toEquivariantModel.isometry_actOn g).dist_eq y.centerByFirstMoment 0,
     A.toEquivariantModel.actOn_zero]
 
 end UniversalFiltrationBounds
@@ -88,11 +88,11 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
     have hD : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
     refine ⟨hD, UniversalFiltrationBounds.norm_truncation_modular_action g y, fun c hy => ?_, fun hy => ?_, fun hy => ?_⟩
     · obtain ⟨-, hI, hDMem2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_actOn hI g, hD ▸ hDMem2⟩
     · obtain ⟨-, hI, hDMem2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_actOn hI g, hD ▸ hDMem2⟩
     · obtain ⟨-, hI, hDMem2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_actOn hI g, hD ▸ hDMem2⟩
   case box =>
     intro c c' y y' hy hy' hcc
     have q : K.Q ^ 60 ≤ K.Q ^ 200 := Nat.pow_le_pow_right (by have := h.Q_lower_bound; omega) (by norm_num)
@@ -158,7 +158,7 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
     rw [Nat.cast_one, one_mul] at hfxSpec
     linarith
   case zero =>
-    refine ⟨LocalExpansionData.isFiniteBasic.topPath, by rw [zero_mul]; exact LocalModels.IsIntegerStep.topPath, ?_⟩
+    refine ⟨LocalExpansionData.isFiniteBasic.topPath, by rw [zero_mul]; exact LocalModels.IsIntegerStep.zero_filtration, ?_⟩
     rw [A.D_zero, Nat.cast_zero, zero_mul]
 
 end ValueContext.Admissible6

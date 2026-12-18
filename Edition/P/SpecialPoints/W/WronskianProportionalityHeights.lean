@@ -10,25 +10,25 @@ import P.SpecialPoints.A.AlgebraicHeightBoundsForPowers
 
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
-open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
-open W (expTwoPiIDeriv reindexRat)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
+open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology ModelValuationsAndHeights.K
+open W (domainComplexDimension reindexRat)
 open Morphism3 (hom)
-variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y₀ : Vec2 D.n ℝ}
+variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y₀ : Vec2 D.n ℝ}
   {η : Vec2 D.n ℝ → Fin r → ℂ} {𝒞 : Vec2 D.n ℝ → Prop}
-theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ContainsSpecialLinear2 Z) {V : Vec2 D.n ℝ → κ → ℂ} (coordForm : ∀ i, D.hFLe3 M w (V · i)) (I₀ : Fin (expTwoPiIDeriv D + 1) → κ)
-    (m₀ : y₀ ∈ D.X) (n₀ : W.local_constancy_of_analytic_ring D β (fun x => V x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (expTwoPiIDeriv D + 1) * (Δ * (w * (expTwoPiIDeriv D + 1) + 1) ^ expTwoPiIDeriv D + 1))
-    (l : expTwoPiIDeriv D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z)
-    (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.hFLe3 M k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ expTwoPiIDeriv D)
-    (s : ∀ k ≤ w * d₀, ∀ u, D.hFLe3 M k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
+theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ScaleAtLeast65536 Z) {V : Vec2 D.n ℝ → κ → ℂ} (coordForm : ∀ i, D.IsAutomorphicForm M w (V · i)) (I₀ : Fin (domainComplexDimension D + 1) → κ)
+    (m₀ : y₀ ∈ D.X) (n₀ : W.directionalJetDet D β (fun x => V x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (domainComplexDimension D + 1) * (Δ * (w * (domainComplexDimension D + 1) + 1) ^ domainComplexDimension D + 1))
+    (l : domainComplexDimension D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z)
+    (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm M k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ domainComplexDimension D)
+    (s : ∀ k ≤ w * d₀, ∀ u, D.IsAutomorphicForm M k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
     (v : ∀ y, 𝒞 y → y ∈ D.X ∧ ∃ t : ℂ, t ≠ 0 ∧ ∀ i, flagWeightsSatisfy Z (t * V y i)) :
-    ∃ k ≤ Fintype.card κ * (w * d₀), ∃ G, D.hFLe3 M k G ∧ (∃ x ∈ D.X, G x ≠ 0) ∧ ∀ y, 𝒞 y → ∀ J, ∃ a b : ℂ, (flagWeightsSatisfy (A 7 Z) a ∧ flagWeightsSatisfy (A 7 Z) b) ∧
-      b * W.local_constancy_of_analytic_ring D β (fun x => V x ∘ J) y ^ w = a * W.local_constancy_of_analytic_ring D β (fun x => V x ∘ I₀) y ^ w ∧ (G y ≠ 0 → b ≠ 0) := by
+    ∃ k ≤ Fintype.card κ * (w * d₀), ∃ G, D.IsAutomorphicForm M k G ∧ (∃ x ∈ D.X, G x ≠ 0) ∧ ∀ y, 𝒞 y → ∀ J, ∃ a b : ℂ, (flagWeightsSatisfy (A 7 Z) a ∧ flagWeightsSatisfy (A 7 Z) b) ∧
+      b * W.directionalJetDet D β (fun x => V x ∘ J) y ^ w = a * W.directionalJetDet D β (fun x => V x ∘ I₀) y ^ w ∧ (G y ≠ 0 → b ≠ 0) := by
   classical
   choose! t t0 t1 using fun y h => (v y h).2
-  obtain ⟨p, p0, p1⟩ : ∃ p : κ → Option (Fin (expTwoPiIDeriv D + 1)) → κ, (∀ i, p i none = i) ∧ ∀ i l, p i (some l) = I₀ l :=
+  obtain ⟨p, p0, p1⟩ : ∃ p : κ → Option (Fin (domainComplexDimension D + 1)) → κ, (∀ i, p i none = i) ∧ ∀ i l, p i (some l) = I₀ l :=
     ⟨fun i o => o.elim i I₀, fun _ => rfl, fun _ _ => rfl⟩
-  have hCardLe : Fintype.card (Option (Fin (expTwoPiIDeriv D + 1))) ≤ Z := by simpa using l.1
+  have hCardLe : Fintype.card (Option (Fin (domainComplexDimension D + 1))) ≤ Z := by simpa using l.1
   have k : ∀ i, ∃ d ≤ d₀, ∃ Q : MvPolynomial _ ℂ, Q.IsHomogeneous d ∧ productCoeff (A 4 Z) Q ∧ (∀ x ∈ D.X, eval (fun o => V x (p i o)) Q = 0) ∧
       ∃ x ∈ D.X, eval (fun o => V x (p i o)) (pderiv none Q) ≠ 0 := fun i => by
     obtain ⟨P, a1, a2, a3⟩ := count2 (Δ := Δ) (w := w) (fun (x : D.X) o => V x (p i o)) fun j m P a b =>
@@ -51,9 +51,9 @@ theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ContainsSpecia
     homogeneous_prod2 Finset.univ fun i _ => fg i, ⟨x, x1, Finset.prod_ne_zero_iff.2 fun i _ e => (hQTensor i).elim fun u h => h.2 (hxSpec i e u h.1)⟩,
       fun y h J => ?_⟩
   have al : ∀ i o, flagWeightsSatisfy (A 6 Z) (eval (fun o => t y * V y (p i o)) (pderiv o (Q i))) := fun i o =>
-    weight_mono4 (height_bound_eval (Z := A 5 Z) ((hcLe3 z).exists_model_with_given_periods 5) (hCardLe.trans (hBetaLe5.le_ack_iterate2 5 Z)) (AlgebraicHeight.permutation_expansion_mono (polynomial_bound_pderiv (Z := A 4 Z) ((hcLe3 z).exists_model_with_given_periods 4) (hQSpec i) o) (ack_iterate_comp 1 4 Z).le)
-      fun o => weight_mono4 (t1 y h _) (hBetaLe5.le_ack_iterate2 5 Z)) (ack_iterate_comp 1 5 Z).le
-  have hBound := hBetaLe5.le_ack_iterate2 6 Z
+    weight_mono4 (height_bound_eval (Z := A 5 Z) ((hcLe3 z).exists_model_with_given_periods 5) (hCardLe.trans (ThetaCoordinateBounds.le_ack_iterate2 5 Z)) (AlgebraicHeight.permutation_expansion_mono (polynomial_bound_pderiv (Z := A 4 Z) ((hcLe3 z).exists_model_with_given_periods 4) (hQSpec i) o) (ack_iterate_comp 1 4 Z).le)
+      fun o => weight_mono4 (t1 y h _) (ThetaCoordinateBounds.le_ack_iterate2 5 Z)) (ack_iterate_comp 1 5 Z).le
+  have hBound := ThetaCoordinateBounds.le_ack_iterate2 6 Z
   refine ⟨_, _, ⟨ack_iterate_comp 1 6 Z ▸ bounded_det_pow (Z := A 6 Z) ((hcLe3 z).exists_model_with_given_periods 6) (by omega) (l.2.2.trans hBound)
     (a := of fun i k => eval (fun o => t y * V y (p (J i) o)) (pderiv (some k) (Q (J i)))) fun i k => al _ _,
       ack_iterate_comp 1 6 Z ▸ bounded_prod_neg_pow (Z := A 6 Z) ((hcLe3 z).exists_model_with_given_periods 6) (by omega) (l.2.2.trans hBound) fun i => al (J i) none⟩, ?_, fun g =>
@@ -65,7 +65,7 @@ theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ContainsSpecia
     simp only [hom (hQInt _).pderiv, mul_smul, ← Finset.smul_sum, ← smul_add, this, smul_zero]
   · rw [zero_sub, hom (hQInt _).pderiv]
     exact neg_ne_zero.2 (mul_ne_zero (pow_ne_zero _ (t0 y h)) (Finset.prod_ne_zero_iff.1 g _ (Finset.mem_univ _)))
-theorem scaled_coordinate_bound (z : ContainsSpecialLinear2 Z) {r' a : ℕ} {η₁ : Vec2 D.n ℝ → Fin r → ℂ} {η' : Vec2 D.n ℝ → Fin r' → ℂ} (p : 0 < a) (l : a ≤ Z ∧ r' ≤ Z)
+theorem scaled_coordinate_bound (z : ScaleAtLeast65536 Z) {r' a : ℕ} {η₁ : Vec2 D.n ℝ → Fin r → ℂ} {η' : Vec2 D.n ℝ → Fin r' → ℂ} (p : 0 < a) (l : a ≤ Z ∧ r' ≤ Z)
     (h : HasScaledHomogeneousExpansion D (flagWeightsSatisfy Z) 1 η' fun y i => η y i ^ a) (h' : HasScaledHomogeneousExpansion D (flagWeightsSatisfy Z) 1 η' fun y i => η₁ y i ^ a) : ∃ k : ℂ, k ≠ 0 ∧ ∀ y ∈ D.X, HasBoundedProjectiveCoords Z (η' y) →
       ∃ s : ℂ, s ≠ 0 ∧ (∀ i, flagWeightsSatisfy (A 3 Z) (s * η y i)) ∧ ∀ i, flagWeightsSatisfy (A 3 Z) (s * (k * η₁ y i)) := by
   obtain ⟨t, P, t0, e⟩ := h
@@ -74,10 +74,10 @@ theorem scaled_coordinate_bound (z : ContainsSpecialLinear2 Z) {r' a : ℕ} {η�
   refine ⟨k, fun u => div_ne_zero t0 t1 (by rw [← hk, u, zero_pow p.ne']), fun y m ⟨_, σ, s0, s1⟩ => ?_⟩
   obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (σ / t) p
   have al : ∀ (T : MvPolynomial (Fin r') ℂ) (u : ℂ), T.IsHomogeneous 1 → (∀ μ, flagWeightsSatisfy Z (T.coeff μ)) → u ^ a = σ * eval (η' y) T →
-      flagWeightsSatisfy (A 3 Z) u := fun T u a b e => ack_iterate_comp 2 1 Z ▸ height_bound_of_mul_fourth_pow_eq_one (Z := A 1 Z) ((hcLe3 z).exists_model_with_given_periods 1) p (l.1.trans (hBetaLe5.le_ack_iterate2 1 Z)) (height_bound_eval z (by simpa using l.2)
+      flagWeightsSatisfy (A 3 Z) u := fun T u a b e => ack_iterate_comp 2 1 Z ▸ height_bound_of_mul_fourth_pow_eq_one (Z := A 1 Z) ((hcLe3 z).exists_model_with_given_periods 1) p (l.1.trans (ThetaCoordinateBounds.le_ack_iterate2 1 Z)) (height_bound_eval z (by simpa using l.2)
         ⟨a.totalDegree_le.trans (le_trans (by decide) z), b⟩ s1) (by rw [hom a, pow_one, e])
   refine ⟨s, fun u => div_ne_zero s0 t0 (by rw [← hs, u, zero_pow p.ne']), fun i => al _ _ (e i).1 (e i).2.1 ?_,
     fun i => al _ _ (e' i).1 (e' i).2.1 ?_⟩
   · rw [mul_pow, hs, show η y i ^ a = _ from (e i).2.2 y m]; field_simp
   · rw [mul_pow, mul_pow, hs, hk, show η₁ y i ^ a = _ from (e' i).2.2 y m]; field_simp
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

@@ -1,6 +1,12 @@
 /- Reading edition
-Combines quadratic gap inequalities and power estimates to bound a square root error and
-its scaled contribution under explicit parameter constraints.
+Proves elementary square-root comparisons, `gramDefect` upper bounds from a quadratic
+gap, and power and error estimates bounding a square-root error, its scaled
+contribution, and a weighted error by a multiple of `τ`, under explicit parameter
+constraints. Note `hSqNonneg2`, `hSqExpand`, and `hTPowNonneg6` each bind different
+facts in different proofs, not only the fact their names state. `hCardNe2` binds
+nonnegativity facts, with no cardinality and no disequality. `hLowerBound4` states an
+upper bound. One use of `hkPrimeNeZero` binds only `0 ≤ k'`, which does not give
+`k' ≠ 0`.
 -/
 
 module
@@ -22,11 +28,11 @@ theorem sqrt_le_self_of_one_le3 {x : ℝ} (h : 1 ≤ x) : Real.sqrt x ≤ x := b
     _ = x := Real.sqrt_sq (by linarith)
 
 theorem gram_defect_le_sq_gap_add_error {k : ℕ} (hk : 1 ≤ k) {t P P' E₁ E₂ η' gramDefect : ℝ} (ht : 0 ≤ t) (hP' : 0 ≤ P')
-    (hPLe5 : P' ≤ P) (hE1Nonneg : 0 ≤ E₁) (hE2Nonneg : 0 ≤ E₂) (hη : 0 ≤ η') (hStepLeEta : k * t * (P' - E₂) ≤ η')
+    (hPLe : P' ≤ P) (hE1Nonneg : 0 ≤ E₁) (hE2Nonneg : 0 ≤ E₂) (hη : 0 ≤ η') (hStepLeEta : k * t * (P' - E₂) ≤ η')
     (hBoundLe : gramDefect ≤ (k * (t * (P + E₁)) - η') * η' + (k * (t * (P + E₁)) - η') ^ 2 / (2 * k)) :
     gramDefect ≤ (k * t) ^ 2 * (P ^ 2 - P' ^ 2) / 2 + (k * t) ^ 2 * (P * (E₁ + E₂) + E₁ ^ 2 / 2) := by
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hP : 0 ≤ P := hP'.trans hPLe5
+  have hP : 0 ≤ P := hP'.trans hPLe
   have hKTNonneg : 0 ≤ (k : ℝ) * t := by positivity
   have hMulAssoc : (k : ℝ) * (t * (P + E₁)) = k * t * (P + E₁) := by ring
   rw [hMulAssoc] at hBoundLe
@@ -80,7 +86,7 @@ theorem gram_defect_upper_bound {k : ℕ} (hk : 1 ≤ k) {t S S' E₁ E₂ η' g
     (hE2Nonneg : 0 ≤ E₂) (hη : 0 ≤ η') (hStepLeEta : k * t * (Real.sqrt S' - E₂) ≤ η')
     (hBoundLe : gramDefect ≤ (k * (t * (Real.sqrt S + E₁)) - η') * η' + (k * (t * (Real.sqrt S + E₁)) - η') ^ 2 / (2 * k))
     (hSqrtRatio : 3 / 4 * Real.sqrt S ≤ Real.sqrt S') (hle : Real.sqrt S' ≤ Real.sqrt S)
-    (hGapLe2 : k * t * (S - S') / 2 ≤ Q) (hQ : 0 ≤ Q) :
+    (hGapLe : k * t * (S - S') / 2 ≤ Q) (hQ : 0 ≤ Q) :
     gramDefect ≤ k * t * Q + (k * t) ^ 2 * (Real.sqrt S * (E₁ + E₂) + E₁ ^ 2 / 2) := by
   have h1 := gram_defect_le_sq_gap_add_error hk ht (Real.sqrt_nonneg _) hle hE1Nonneg hE2Nonneg hη hStepLeEta hBoundLe
   have h2 := sq_sqrt_sub_le_max_zero_sub hSqrtRatio
@@ -88,7 +94,7 @@ theorem gram_defect_upper_bound {k : ℕ} (hk : 1 ≤ k) {t S S' E₁ E₂ η' g
   have h4 : (k : ℝ) * t * max 0 (S - S') / 2 ≤ Q := by
     rcases le_total (S - S') 0 with h | h
     · rw [max_eq_left h]; simpa using hQ
-    · rw [max_eq_right h]; exact hGapLe2
+    · rw [max_eq_right h]; exact hGapLe
   have h3 : ((k : ℝ) * t) ^ 2 * (Real.sqrt S ^ 2 - Real.sqrt S' ^ 2) / 2 ≤ k * t * Q := by
     calc ((k : ℝ) * t) ^ 2 * (Real.sqrt S ^ 2 - Real.sqrt S' ^ 2) / 2
         ≤ ((k : ℝ) * t) ^ 2 * max 0 (S - S') / 2 := by gcongr
@@ -109,12 +115,12 @@ theorem sq_div_scale_le_sq_pow_fifteen {u k' h : ℝ} (hu : 0 < u) (hKLower13 : 
     _ = (2 * h / u ^ 15) ^ 2 := by field_simp; ring
 
 theorem cubic_tail_le_sq_pow_fifty {u M k' T t s : ℝ} (hu1 : 1 ≤ u) (hMLeCube : M ≤ u ^ 3) (hkPrimeNeZero : 0 ≤ k')
-    (hLowerBound4 : k' ≤ u ^ 30) (hT : T = u ^ 3000) (hTEqSq : t = s ^ 2) (hs : u ^ 3000 ≤ s) :
+    (hLowerBound4 : k' ≤ u ^ 30) (hT : T = u ^ 3000) (htEqSq : t = s ^ 2) (hs : u ^ 3000 ≤ s) :
     M * k' * s ^ 3 + k' * t ^ 2 / T ≤ (2 * t / u ^ 50) ^ 2 := by
   have hu0 : 0 < u := by linarith
   have hs0 : 0 ≤ s := le_trans (by positivity) hs
   have e1 : M * k' * s ^ 3 ≤ t ^ 2 / u ^ 100 := by
-    rw [le_div_iff₀ (by positivity), hTEqSq]
+    rw [le_div_iff₀ (by positivity), htEqSq]
     have hMk : M * k' ≤ u ^ 33 := by
       calc M * k' ≤ u ^ 3 * u ^ 30 := mul_le_mul hMLeCube hLowerBound4 hkPrimeNeZero (by positivity)
         _ = u ^ 33 := by ring
@@ -135,7 +141,7 @@ theorem cubic_tail_le_sq_pow_fifty {u M k' T t s : ℝ} (hu1 : 1 ≤ u) (hMLeCub
   rw [hSqExpand]
   linarith
 
-theorem sqrt_le_mul_sum_of_le_mul_sum_sq {X q M a₁ a₂ a₃ : ℝ} (hQNonneg2 : 0 ≤ q) (hMNonneg12 : 0 ≤ M) (h₁ : 0 ≤ a₁) (h₂ : 0 ≤ a₂) (h₃ : 0 ≤ a₃)
+theorem sqrt_le_mul_sum_of_le_mul_sum_sq {X q M a₁ a₂ a₃ : ℝ} (hQNonneg : 0 ≤ q) (hMNonneg : 0 ≤ M) (h₁ : 0 ≤ a₁) (h₂ : 0 ≤ a₂) (h₃ : 0 ≤ a₃)
     (hX : X ≤ q * M * (a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2)) :
     Real.sqrt X ≤ Real.sqrt q * Real.sqrt M * (a₁ + a₂ + a₃) := by
   have hsum : a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2 ≤ (a₁ + a₂ + a₃) ^ 2 := by
@@ -145,15 +151,15 @@ theorem sqrt_le_mul_sum_of_le_mul_sum_sq {X q M a₁ a₂ a₃ : ℝ} (hQNonneg2
     have e : (a₁ + a₂ + a₃) ^ 2 = a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2 + 2 * (a₁ * a₂ + a₁ * a₃ + a₂ * a₃) := by ring
     linarith
   have hXLe : X ≤ (Real.sqrt q * Real.sqrt M * (a₁ + a₂ + a₃)) ^ 2 := by
-    rw [mul_pow, mul_pow, Real.sq_sqrt hQNonneg2, Real.sq_sqrt hMNonneg12]
-    exact le_trans hX (mul_le_mul_of_nonneg_left hsum (mul_nonneg hQNonneg2 hMNonneg12))
+    rw [mul_pow, mul_pow, Real.sq_sqrt hQNonneg, Real.sq_sqrt hMNonneg]
+    exact le_trans hX (mul_le_mul_of_nonneg_left hsum (mul_nonneg hQNonneg hMNonneg))
   calc Real.sqrt X ≤ Real.sqrt ((Real.sqrt q * Real.sqrt M * (a₁ + a₂ + a₃)) ^ 2) := Real.sqrt_le_sqrt hXLe
     _ = _ := Real.sqrt_sq (by positivity)
 
-theorem sqrt_main_term_le_quarter {q k h ϖ t : ℝ} (hQNonneg2 : 0 ≤ q) (hϖ : 0 ≤ ϖ) (ht : 0 ≤ t) (hqKVarpiLeOne : q * k * ϖ ≤ 1)
+theorem sqrt_main_term_le_quarter {q k h ϖ t : ℝ} (hQNonneg : 0 ≤ q) (hϖ : 0 ≤ ϖ) (ht : 0 ≤ t) (hqKVarpiLeOne : q * k * ϖ ≤ 1)
     (hhk : 16 * h ≤ k * t) : Real.sqrt q * Real.sqrt (t * h * ϖ) ≤ t / 4 := by
-  rw [← Real.sqrt_mul hQNonneg2]
-  have hSqExpand := mul_le_mul_of_nonneg_left hhk (mul_nonneg (mul_nonneg hQNonneg2 ht) hϖ)
+  rw [← Real.sqrt_mul hQNonneg]
+  have hSqExpand := mul_le_mul_of_nonneg_left hhk (mul_nonneg (mul_nonneg hQNonneg ht) hϖ)
   have hSqNonneg2 := mul_le_mul_of_nonneg_left hqKVarpiLeOne (sq_nonneg t)
   have e : q * (t * h * ϖ) ≤ (t / 4) ^ 2 := by
     have hRearrange : q * t * ϖ * (k * t) = t ^ 2 * (q * k * ϖ) := by ring
@@ -209,10 +215,10 @@ theorem weighted_power_errors_le {u k h t : ℝ} (hu : 100 ≤ u) (hCardNe2 : 0 
   have hDivNonneg : 0 ≤ h / u ^ 10 := by positivity
   linarith
 
-theorem sqrt_error_and_weighted_error_le {q u M k k' T h ϖ t s : ℝ} (hQNonneg2 : 0 ≤ q) (hQLeU : q ≤ u) (hqKVarpiLeOne : q * k * ϖ ≤ 1)
-    (hϖ : 0 ≤ ϖ) (hu : 100 ≤ u) (hM1 : 1 ≤ M) (hMLeCube : M ≤ u ^ 3) (hOneLeK10 : 1 ≤ k) (hku : k ≤ u ^ 3)
+theorem sqrt_error_and_weighted_error_le {q u M k k' T h ϖ t s : ℝ} (hQNonneg : 0 ≤ q) (hQLeU : q ≤ u) (hqKVarpiLeOne : q * k * ϖ ≤ 1)
+    (hϖ : 0 ≤ ϖ) (hu : 100 ≤ u) (hM1 : 1 ≤ M) (hMLeCube : M ≤ u ^ 3) (hOneLeK : 1 ≤ k) (hku : k ≤ u ^ 3)
     (hKLower13 : u ^ 30 / 4 ≤ k') (hLowerBound4 : k' ≤ u ^ 30) (hT : T = u ^ 3000) (h0 : 0 ≤ h)
-    (hhk : 16 * h ≤ k * t) (hTEqSq : t = s ^ 2) (hs : u ^ 3000 ≤ s) :
+    (hhk : 16 * h ≤ k * t) (htEqSq : t = s ^ 2) (hs : u ^ 3000 ≤ s) :
     Real.sqrt (q * M * (k' * h * t * ϖ + h ^ 2 + M * k' ^ 2 * s ^ 3 + k' ^ 2 * t ^ 2 / T) / k') ≤
         t * Real.sqrt M ∧
       k * Real.sqrt M *
@@ -220,23 +226,23 @@ theorem sqrt_error_and_weighted_error_le {q u M k k' T h ϖ t s : ℝ} (hQNonneg
         Real.sqrt q * M * (k * Real.sqrt (t * h * ϖ) + 2 * ((k * t + h) / u ^ 10)) := by
   have hu1 : 1 ≤ u := by linarith
   have hu0 : 0 < u := by linarith
-  have hTNonneg : 0 ≤ t := by rw [hTEqSq]; positivity
+  have htNonneg : 0 ≤ t := by rw [htEqSq]; positivity
   have hkPrimeNeZero : 0 < k' := lt_of_lt_of_le (by positivity) hKLower13
-  have hMNonneg12 : 0 ≤ M := by linarith
+  have hMNonneg : 0 ≤ M := by linarith
   have hTNeZero : T ≠ 0 := by rw [hT]; positivity
   rw [expand_error_div_scale hkPrimeNeZero.ne' hTNeZero]
   have hsq₁ : Real.sqrt (t * h * ϖ) ^ 2 = t * h * ϖ := Real.sq_sqrt (by positivity)
   have h2 := sq_div_scale_le_sq_pow_fifteen (h := h) hu0 hKLower13
-  have h3 := cubic_tail_le_sq_pow_fifty hu1 hMLeCube hkPrimeNeZero.le hLowerBound4 hT hTEqSq hs
-  have hBoundX := sqrt_le_mul_sum_of_le_mul_sum_sq (X := q * M * (t * h * ϖ + h ^ 2 / k' + (M * k' * s ^ 3 + k' * t ^ 2 / T))) hQNonneg2 hMNonneg12
+  have h3 := cubic_tail_le_sq_pow_fifty hu1 hMLeCube hkPrimeNeZero.le hLowerBound4 hT htEqSq hs
+  have hBoundX := sqrt_le_mul_sum_of_le_mul_sum_sq (X := q * M * (t * h * ϖ + h ^ 2 / k' + (M * k' * s ^ 3 + k' * t ^ 2 / T))) hQNonneg hMNonneg
     (Real.sqrt_nonneg (t * h * ϖ)) (by positivity : 0 ≤ 2 * h / u ^ 15) (by positivity : 0 ≤ 2 * t / u ^ 50)
-    (mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hQNonneg2 hMNonneg12))
+    (mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hQNonneg hMNonneg))
   have hSqrtQLe : Real.sqrt q ≤ u := le_trans (Real.sqrt_le_sqrt hQLeU) (sqrt_le_self_of_one_le3 hu1)
   constructor
-  · have hStep := sqrt_main_term_le_quarter hQNonneg2 hϖ hTNonneg hqKVarpiLeOne hhk
-    have hh : 16 * h ≤ u ^ 3 * t := le_trans hhk (mul_le_mul_of_nonneg_right hku hTNonneg)
-    have hEst1 := scaled_h_error_le_quarter hu1 hTNonneg hh
-    have hEst2 := scaled_t_error_le_quarter hu hTNonneg
+  · have hStep := sqrt_main_term_le_quarter hQNonneg hϖ htNonneg hqKVarpiLeOne hhk
+    have hh : 16 * h ≤ u ^ 3 * t := le_trans hhk (mul_le_mul_of_nonneg_right hku htNonneg)
+    have hEst1 := scaled_h_error_le_quarter hu1 htNonneg hh
+    have hEst2 := scaled_t_error_le_quarter hu htNonneg
     have hMulH := mul_le_mul_of_nonneg_right hSqrtQLe (by positivity : 0 ≤ 2 * h / u ^ 15)
     have hMulT := mul_le_mul_of_nonneg_right hSqrtQLe (by positivity : 0 ≤ 2 * t / u ^ 50)
     have hFinal : Real.sqrt q * (Real.sqrt (t * h * ϖ) + 2 * h / u ^ 15 + 2 * t / u ^ 50) ≤ t := by
@@ -252,7 +258,7 @@ theorem sqrt_error_and_weighted_error_le {q u M k k' T h ϖ t s : ℝ} (hQNonneg
       _ = Real.sqrt M * (Real.sqrt q * (Real.sqrt (t * h * ϖ) + 2 * h / u ^ 15 + 2 * t / u ^ 50)) := by ring
       _ ≤ Real.sqrt M * t := mul_le_mul_of_nonneg_left hFinal (Real.sqrt_nonneg _)
       _ = t * Real.sqrt M := by ring
-  · have hk := weighted_power_errors_le hu (by linarith) hku h0 hTNonneg
+  · have hk := weighted_power_errors_le hu (by linarith) hku h0 htNonneg
     have hCardNe2 : 0 ≤ k * Real.sqrt M := mul_nonneg (by linarith) (Real.sqrt_nonneg _)
     calc _ ≤ k * Real.sqrt M * (Real.sqrt q * Real.sqrt M *
             (Real.sqrt (t * h * ϖ) + 2 * h / u ^ 15 + 2 * t / u ^ 50)) := mul_le_mul_of_nonneg_left hBoundX hCardNe2
@@ -260,9 +266,9 @@ theorem sqrt_error_and_weighted_error_le {q u M k k' T h ϖ t s : ℝ} (hQNonneg
             (k * Real.sqrt (t * h * ϖ) + (k * (2 * h / u ^ 15) + k * (2 * t / u ^ 50))) := by ring
       _ = Real.sqrt q * M *
             (k * Real.sqrt (t * h * ϖ) + (k * (2 * h / u ^ 15) + k * (2 * t / u ^ 50))) := by
-          rw [Real.mul_self_sqrt hMNonneg12]
+          rw [Real.mul_self_sqrt hMNonneg]
       _ ≤ Real.sqrt q * M * (k * Real.sqrt (t * h * ϖ) + 2 * ((k * t + h) / u ^ 10)) := by
-          apply mul_le_mul_of_nonneg_left _ (mul_nonneg (Real.sqrt_nonneg _) hMNonneg12)
+          apply mul_le_mul_of_nonneg_left _ (mul_nonneg (Real.sqrt_nonneg _) hMNonneg)
           linarith
 
 theorem weighted_error_le_mul_tau {R₀ k L Y e₁ e₂ b w τ : ℝ} (hR₀ : 0 ≤ R₀) (hL : 0 ≤ L) (hY : 0 ≤ Y) (hw : 0 ≤ w)

@@ -96,7 +96,7 @@ theorem cross_pairing_le_with_error {ε θ σ t : ℝ≥0} (hR : R.IsExtremal) (
   have hD := witness_pairing_difference_le hM h hle hd hY hQ hPQ hAnalytic23
   have hb := norm_sq_le_of_extremal hR hCompat30
   rw [mul_pow, dist_coordinate_sq_eq_pairing hCompat30, hQ.eq, scaled_coordinate_dist_sq hQ.compat] at hb
-  have hRS : R.S ^ 2 ≤ importedHeightGapProof R Q ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM R hQ.hPreservesExtremal2) 2
+  have hRS : R.S ^ 2 ≤ scaledInftyDist R Q ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM R hQ.hPreservesExtremal2) 2
   rw [scaled_coordinate_dist_sq hAnalytic23, pairing_comm2 R Q] at hRS
   simp only [← pairing_self] at hb hRS
   have hSplitR : IsCompatibleSum ((ε * σ) • R) (t • R) R := by

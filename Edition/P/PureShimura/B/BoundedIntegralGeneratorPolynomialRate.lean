@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Polynomial Finset Module
 variable {m n : ℕ}
 section
@@ -101,4 +101,4 @@ theorem integral_generator_bound_rate (n : ℕ) : PureShimuraBounds2.WeightedTen
   · rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic (Algebra.IsAlgebraic.isAlgebraic _),
       (Field.primitive_element_iff_algHom_eq_of_eval ℚ ℂ (fun _ => IsAlgClosed.splits _) _ φ₀).2 fun φ e => by_contra fun k =>
         hβ φ (by rw [if_neg (Ne.symm k)]; simpa [ev, sub_eq_zero] using e), IntermediateField.top_toSubalgebra]
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

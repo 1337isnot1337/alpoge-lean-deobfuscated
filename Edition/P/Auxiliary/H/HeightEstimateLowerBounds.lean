@@ -14,7 +14,7 @@ import P.Auxiliary.C.CoprimeBlockFixedPointApproximation
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 private theorem exists_secondErrorBound_small (n : ℕ) (c : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ r : ℕ, 0 < r ∧ secondErrorBound n r ≤ 1 ∧ c * secondErrorBound n r ≤ ε := by
@@ -50,7 +50,7 @@ variable {R : GrowthScale} {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b 
 set_option linter.unusedVariables false in
 theorem exists_local_approx (hn : 0 < R.n) (d : Datum3 R) : ∃ C : ℝ, ∀ (N : ℕ → ℕ), R.ExpBounded (constantLift N) → (∀ i, 0 < N i) → ∀ ε > 0,
     ∃ τ : W.toHeightModel.LocalPointData, (∀ k, ∀ᶠ i in (R.U : Filter ℕ), Nat.Coprime (τ.u k i) (N i)) ∧ τ.bound ≤ ε ∧
-      τ.m * τ.𝔞 ≤ C ∧ ∀ x, W.heightFunctional d x - ε * norm2 x ≤ τ.auxiliary_structure_of_components x := by
+      τ.m * τ.𝔞 ≤ C ∧ ∀ x, W.heightFunctional d x - ε * norm2 x ≤ τ.weightedBusemannSlopeSum x := by
   set S := ∑ k, norm2 (ExpBounds.logDeriv2 W d k)
   set T := ∑ k, d.t k
   set q := √W.toHeightModel.topGram
@@ -160,4 +160,4 @@ theorem flat_univ_of_depth_pos (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBo
     Finset.sum_add_distrib]
 end HeightEstimateModel
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

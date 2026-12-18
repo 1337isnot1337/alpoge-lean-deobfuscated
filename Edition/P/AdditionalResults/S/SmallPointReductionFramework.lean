@@ -9,7 +9,7 @@ import P.AdditionalResults.O.OrbitGrowthAndWeightedValuations
 set_option autoImplicit false
 
 namespace IntegralBasis
-open DerivationHeights MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal Matrix
+open DerivationHeights MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal Matrix
 noncomputable section
 theorem absLogHeight2 {ι τ : Type} [Fintype ι] [Fintype τ] (a : τ → MvPolynomial ι Qbar) {d : ℕ} (h : ∀ j, (a j).IsHomogeneous d) :
     ∃ C : ℝ, ∀ z, algebraicTupleLogHeight (fun j => aeval z (a j)) ≤ d * algebraicTupleLogHeight z + C := by
@@ -39,11 +39,11 @@ theorem Condition.smul {ι : Type} [Fintype ι] {g : (ι → Qbar) → ι → Qb
 structure FrameReduction (σ : InfiniteDepthScaling) where
   (M δ : ℕ)
   two : 2 ≤ δ
-  f : σ.I → Fin (M + 1) → hFLe3 M Qbar
+  f : σ.I → Fin (M + 1) → FinSuccPolynomial M Qbar
   fHomogeneous : ∀ i j, (f i j).IsHomogeneous δ
-  F : Fin (M + 1) → hFLe3 M σ.Q
+  F : Fin (M + 1) → FinSuccPolynomial M σ.Q
   lim : ∀ j α, ∀ᶠ i in σ.U, σ.rep ((F j).coeff α) i = (f i j).coeff α
-  I : Ideal (hFLe3 M σ.Q)
+  I : Ideal (FinSuccPolynomial M σ.Q)
   prime : I.IsPrime
   hom : Hom I
   maps : ∀ P ∈ I, bind₁ F P ∈ I
@@ -54,9 +54,9 @@ def FrameReduction.P (D : FrameReduction σ) : Set (Fin (D.M + 1) → σ.Q) := {
 structure DenseDynamicalData (σ : InfiniteDepthScaling) extends FrameReduction σ where
   κ : ℕ
   pos : 0 < κ
-  dim : Algebra.trdeg σ.Q (hFLe3 M σ.Q ⧸ I) = (κ + 1 : ℕ)
+  dim : Algebra.trdeg σ.Q (FinSuccPolynomial M σ.Q ⧸ I) = (κ + 1 : ℕ)
   diagonal_equalizer_stable : ∀ x ∈ toFrameReduction.P, ∃ c : σ.Q, c • map_mem2 F x ∈ toFrameReduction.P
-  dense : ∀ (G : hFLe3 M σ.Q) e, G.IsHomogeneous e → G ∉ I → ∃ x ∈ toFrameReduction.P, eval x G ≠ 0
+  dense : ∀ (G : FinSuccPolynomial M σ.Q) e, G.IsHomogeneous e → G ∉ I → ∃ x ∈ toFrameReduction.P, eval x G ≠ 0
 def DenseDynamicalData.IsLinearlyNormal2 (D : DenseDynamicalData σ) : Prop := (∀ G ∈ D.I, G.IsHomogeneous 1 → G = 0) ∧ ∀ (L : Type) [Field L] [Algebra σ.Q L] (x : Fin (D.M + 1) → L),
   defectIdeal σ.Q x = D.I → ∀ a ∈ adjoin σ.Q (Set.range x), (∀ O : ValuationSubring L, Over σ.Q O → O.valuation a ≤ maxValuation2 O x) →
     a ∈ Submodule.span σ.Q (Set.range x)
@@ -69,11 +69,11 @@ structure TaggedIndex (σ : InfiniteDepthScaling) extends DenseDynamicalData σ 
   one : σ.indicatorWeight y.uncurry = 1
   coefficientDescent_holds : sectionDefect (adjoin ℚ (Set.range y.uncurry)) I F
 abbrev TaggedIndex.E (D : TaggedIndex σ) : IntermediateField ℚ σ.Q := adjoin ℚ (Set.range D.y.uncurry)
-abbrev TaggedIndex.J (D : TaggedIndex σ) : Ideal (hFLe3 D.M D.E) := D.I.comap (MvPolynomial.map (algebraMap D.E σ.Q))
+abbrev TaggedIndex.J (D : TaggedIndex σ) : Ideal (FinSuccPolynomial D.M D.E) := D.I.comap (MvPolynomial.map (algebraMap D.E σ.Q))
 def AdaptedPolynomialBasis : Prop := ¬ Small2 → ∃ σ, Nonempty (DenseDynamicalData σ)
 def GaloisEquivThetaRatios : Prop := ∀ σ, DenseDynamicalData σ → ∃ D : DenseDynamicalData σ, D.IsLinearlyNormal2
 def ValuationCancellation : Prop := ∀ σ (D : FrameReduction σ), (∀ x ∈ D.P, ∀ c : σ.Q, c ≠ 0 → firstRadius c → c • x ∈ D.P) ∧ (∀ j, (D.F j).IsHomogeneous D.δ) ∧
-  ∀ E : IntermediateField ℚ σ.Q, sectionDefect E D.I D.F → ∃ (t : ℕ) (G : Fin (D.M + 1) → Fin (D.M + 1) → hFLe3 D.M σ.Q), ∀ i,
+  ∀ E : IntermediateField ℚ σ.Q, sectionDefect E D.I D.F → ∃ (t : ℕ) (G : Fin (D.M + 1) → Fin (D.M + 1) → FinSuccPolynomial D.M σ.Q), ∀ i,
     X i ^ (t + D.δ) - ∑ j, G i j * D.F j ∈ D.I ∧ ∀ j, (G i j).IsHomogeneous t ∧ ∀ α, (G i j).coeff α ∈ E
 def AnalyticFrameCoordinates : Prop := ∀ σ (D : DenseDynamicalData σ), D.IsLinearlyNormal2 → ∃ σ', Nonempty (TaggedIndex σ')
 def ResidueBox : Prop := ∀ σ (D : TaggedIndex σ), ∃ C ≠ ⊤, ∀ x ∈ D.P, σ.indicatorWeight x ≤ C
@@ -81,7 +81,7 @@ def hErrorNonneg2 : Prop := ∀ σ (D : TaggedIndex σ), ∃ (A : IncidenceData 
   C.det ≠ 0 ∧ ∀ x : Fin m → Fin (D.M + 1) → σ.Q, (∀ i, x i ∈ D.P) → AlgIndependent D.J D.κ x → σ.indicatorWeight (C *ᵥ toTensor2 (A.P a) x) ≤ C₀
 def special_conjugation_invariance : Prop := ValuationCancellation → ResidueBox → FiniteHeightLogJacobianCondition → LocalLogApproximationAndSeparation → HomogeneousReductionInterpolation → hErrorNonneg2
 def IsKeyConsistent : Prop := ∀ σ (D : TaggedIndex σ), ∃ (A : IncidenceData D.J) (B : ∀ a, Matrix (Fin (A.r a)) (Fin (A.r a)) σ.Q) (Y : Set (Fin (D.M + 1) → σ.Q)),
-  (∀ a, (B a).det ≠ 0) ∧ (∀ (G : hFLe3 D.M σ.Q) e, G.IsHomogeneous e → G ∉ D.I → ∃ x ∈ Y, eval x G ≠ 0) ∧ ∀ x ∈ Y, x ∈ D.P ∧
+  (∀ a, (B a).det ≠ 0) ∧ (∀ (G : FinSuccPolynomial D.M σ.Q) e, G.IsHomogeneous e → G ∉ D.I → ∃ x ∈ Y, eval x G ≠ 0) ∧ ∀ x ∈ Y, x ∈ D.P ∧
     ∀ a, ∀ z ∈ ({x, map_mem2 D.F x} : Set (Fin (D.M + 1) → σ.Q)), σ.indicatorWeight (B a *ᵥ fun j => aeval z (A.P a j)) = 0
 def DenseVanishingFromTensorBounds : Prop := ValuationCancellation → CountableSaturation → ImportedArithmeticInput → hErrorNonneg2 → IsKeyConsistent
 def LieEnvelopeDimensionCondition : Prop := ValuationCancellation → CoefficientDescent → ResidueBox → IsKeyConsistent → ∀ σ, IsEmpty (TaggedIndex σ)

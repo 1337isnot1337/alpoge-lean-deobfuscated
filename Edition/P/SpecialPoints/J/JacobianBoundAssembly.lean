@@ -16,7 +16,7 @@ open PureShimura2 PureShimura2.Z Matrix Filter Topology Metric
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice)
 open Siegel2.F (embed2)
 
-theorem discriminant_estimates_le_bound {a u : ℕ} {E μ b : ℝ} (a1 : 1 ≤ a) (hENonneg6 : 0 ≤ E) (hMuNonneg4 : 0 ≤ μ) (h : E ≤ a * Real.exp (-(μ / a))) (l : (u * (a * a) : ℕ) ≤ b) :
+theorem div_mul_one_add_le_one_of_le_exp_neg {a u : ℕ} {E μ b : ℝ} (a1 : 1 ≤ a) (hENonneg6 : 0 ≤ E) (hMuNonneg4 : 0 ≤ μ) (h : E ≤ a * Real.exp (-(μ / a))) (l : (u * (a * a) : ℕ) ≤ b) :
     E / b * (u * (1 + μ)) ≤ 1 := by
   have a2 : (1 : ℝ) ≤ a := Nat.one_le_cast.2 a1
   have k : 1 + μ ≤ a * Real.exp (μ / a) := le_trans (by rw [mul_add, mul_div_cancel₀ _ (by positivity)]; linarith)
@@ -56,7 +56,7 @@ theorem jacobian_bound_assembly (hFinMod : FunctionalTranscendence.DefiningMatri
     exact (norm_div _ _).trans_le (div_le_one_of_le₀ (hMaxNorm i (Finset.mem_univ _)) (norm_nonneg _))
   obtain ⟨I, hI⟩ := jac c hc x m t i₀ hZero5 one ((par x m.1 i₀).2 (norm_pos_iff.1 ((norm_pos_iff.2 ne).trans_le hPiNormLeMax)))
   have hENonneg6 : 0 ≤ productNorm C (t *ᵥ x) := Lower.normalizedSize_nonneg
-  have w := discriminant_estimates_le_bound a1 hENonneg6 (norm_nonneg _) e (Nat.cast_le.2 l)
+  have w := div_mul_one_add_le_one_of_le_exp_neg a1 hENonneg6 (norm_nonneg _) e (Nat.cast_le.2 l)
   have l' := (Nat.le_mul_of_pos_right _ (Nat.mul_pos a1 a1)).trans l
   have hRatioNonneg : 0 ≤ productNorm C (t *ᵥ x) / b := by positivity
   have hLeTrans := (le_mul_of_one_le_right hRatioNonneg (one_le_mul_one_add_norm (a1.trans (Nat.le_add_right _ _)))).trans w
@@ -108,10 +108,10 @@ theorem exists_auxiliary_tower_bound {a : ℕ} (h : 3 ≤ a) : ∃ u, a ≤ u �
     generalize AlgebraicHeight.scale2 (AlgebraicHeight.scale2 a) = u at this
     exact (Nat.mul_le_mul (Nat.add_le_add this (Nat.add_le_add_right (Nat.mul_le_mul (show _ ≤ 3 * u + 1 by omega) (Nat.add_le_add_right this 1)) _))
       (Nat.mul_le_mul this this)).trans (Nat.le.intro (k := u ^ 5 + 7 * u ^ 4 + 31 * u ^ 3 + 79 * u ^ 2 + 80 * u + 32) (by ring))
-theorem jacobianBound_scale (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F) (jac : existsUnitJacobianMinor F S) (nu : FrameDeterminantBounds F S) (up : DimensionUltraproduct F S) (ch : PeriodCoordinateTopology F) (sz : valuationBounds3 F) :
-    ThetaChartLocalInvertibility (hxPolar F) S := fun D R b s l => by
+theorem jacobianBound_scale (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (jac : existsUnitJacobianMinor F S) (nu : FrameDeterminantBounds F S) (up : DimensionUltraproduct F S) (ch : PeriodCoordinateTopology F) (sz : QuadraticFormGrowthAtPeriodPoints F) :
+    UniformThetaChartAnalyticBounds (hxPolar F) S := fun D R b s l => by
   have hRLe21 : R ≤ F R := J.ground_iterate_mono_count g zero_le_one R
-  have B : ContainsSpecialLinear2 (F R) := s.1.trans hRLe21
+  have B : ScaleAtLeast65536 (F R) := s.1.trans hRLe21
   obtain ⟨u, u0, u1, hLeMul3, huLast⟩ := exists_auxiliary_tower_bound (a := F R) (le_trans (by omega) B)
   exact jacobian_bound_assembly hFinMod (s.2.1.1.trans hRLe21) hRLe21 (le_trans (by omega) B) u0 u1 hLeMul3 (huLast.trans ((AlgebraicHeight.iterate_le_A_one_of_large B).trans
     ((A_iterate_le_iterate (i := 1) (k := 2) g R).trans (iterate_le_of_scale_le g l)))) (jac D R _ s le_rfl) (nu D R _ s le_rfl) (up D R _ s le_rfl) (ch D R _ s le_rfl)

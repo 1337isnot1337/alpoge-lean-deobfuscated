@@ -17,11 +17,11 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
 open Ideal (mem_span_singleton)
 open PureShimura2.IsPrimrecBoundedIndex (connection_trans)
 variable {p : ℕ} {A B : Type} [CommRing A] [CommRing B]
@@ -119,7 +119,7 @@ theorem lift_difference_adjusted (w : boundedFiberWitnesses) (hPt : ChartSection
   refine ⟨castMap2 γ, _, basepoint_compatible_of_congruence cd hb' k, height_of_mem_congruence k, ?_, E₁, E₂, translate_translate_basepoint_eq hTauSpec hTauAux ▸ v₁, v₂, ?_⟩
   · have := congr_mul_right (congruent_one_zero_iff.1 k₁.2.2) (sameValueAt_trans (congruentMod_mul_left (fun _ => entry_bound_one_castInt γ) (sameValueAt_symm t2)) (adelic_map_mul (p := p) (castMap2 γ) α ▸ s2))
     rwa [mul_assoc, gen_mul_inv h3 k₁.1, mul_one] at this
-  · have := congrArg (fun z : hFLe3 e => z * criterion_of_coordinate_denominators α⁻¹) w₂
+  · have := congrArg (fun z : EnvironmentMatrix e => z * ratMatrixToComplex α⁻¹) w₂
     simp only [rat_cast_int_matrix_mulVec, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny t1, Matrix.mul_one] at this
     exact (one_smul _ _).trans this)
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

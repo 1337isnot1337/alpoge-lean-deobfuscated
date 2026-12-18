@@ -15,9 +15,9 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.FinalAssembly.GateVarIndex
 open Matrix Complex PureShimura2 MixedShimura3.productCoeff
-open Siegel2 (MatrixFamily CoordinateFamily IsInfinitesimallySymplectic hcLe2 bound_of_combined_polynomial_families)
-open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding)
-open MixedShimura2 (siegelBlockMatrices toSubmodule2 IsPowerProductForm ReducedFourVertexData e3 local_rules tau2 lowerUnit hSignSq idempotent_combination_mul PreservesUpper mul_vec_eq_of_cm_fixed_torsion)
+open Siegel2 (MatrixFamily CoordinateFamily IsInfinitesimallySymplectic hcLe2 thetaConstantAtLevel)
+open Siegel2.AnalyticUniformization (sym upperTriangularCoords)
+open MixedShimura2 (siegelBlockMatrices toSubmodule2 IsPowerProductForm ReducedFourVertexData e3 local_rules tau2 lowerUnit hSignSq idempotent_combination_mul PreservesUpper pairIndicator)
 open MixedShimura2.ProjectiveTransfer (IsBoundedFourierJacobiFunction uniformAuxiliaryCoordinateData respectsWeights segmentProfile traceCharacter)
 variable {n g r M k : ℕ} {𝔲 : MixedShimura2.Sub r} {D : ActionCompatibilityData n} {ρ : Vec2 n ℚ →ₗ[ℚ] MatrixFamily (g + r) ℚ} {T : CoordinateFamily (g + r)} {μ₀ μ s : Vec2 n ℂ}
   {m m' : ReducedFourVertexData r ℚ} {f : CoordinateFamily (g + r) → ℂ}
@@ -27,7 +27,7 @@ theorem trace_constraint_set_closed : respectsWeights (scaledTraceFiber 𝔲 m) 
   rw [Matrix.add_mul, trace_add, h.2 S s, h'.2 S s, Nat.cast_add, add_mul]⟩⟩
 def finiteIndex (β : PreservesUpper g r M →₀ ℕ) : ReducedFourVertexData r ℚ := ∑ k ∈ β.support, β k • segmentProfile k.1
 theorem weighted_sum_trace (β : PreservesUpper g r M →₀ ℕ) (S : ReducedFourVertexData r ℚ) :
-    (finiteIndex β * S).trace = (β.sum fun k e => (e : ℚ) * (mul_vec_eq_of_cm_fixed_torsion k.1 ⬝ᵥ S *ᵥ mul_vec_eq_of_cm_fixed_torsion k.1)) / 2 := by
+    (finiteIndex β * S).trace = (β.sum fun k e => (e : ℚ) * (pairIndicator k.1 ⬝ᵥ S *ᵥ pairIndicator k.1)) / 2 := by
   rw [finiteIndex, Matrix.sum_mul, trace_sum, Finsupp.sum, Finset.sum_div]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Matrix.smul_mul, trace_smul, nsmul_eq_mul, mul_div_assoc]
@@ -77,8 +77,8 @@ theorem coordinates_injective_on_symm (h : m.IsSymm) (h' : m'.IsSymm) (e : negat
     rw [u, lower_block_of_blockMatrix, neg_inj] at this
     exact congrArg MixedShimura2.hIdem4 this)
 include a
-theorem symmetric_translate_param (h : FieldInequalityAt ρ T μ) (u : s ∈ inducedMap D.L D.w ℂ 2) :
-    (centralBlock (growthRate ρ ℂ s)).IsSymm ∧ FieldInequalityAt ρ (T + idempotent_combination_mul g (centralBlock (growthRate ρ ℂ s))) (nu2 D s *ᵥ μ) := by
+theorem symmetric_translate_param (h : IsSiegelLift ρ T μ) (u : s ∈ inducedMap D.L D.w ℂ 2) :
+    (centralBlock (growthRate ρ ℂ s)).IsSymm ∧ IsSiegelLift ρ (T + idempotent_combination_mul g (centralBlock (growthRate ρ ℂ s))) (nu2 D s *ᵥ μ) := by
   obtain ⟨-, hQuarterBound, hMinBound, -, -, hQuarterMinSpec⟩ := fiberPoint n g r 𝔲 D ρ pb ℂ
   have m1 := (a.l.hML2 g r).1 ℂ
   obtain ⟨S, e⟩ := (hQuarterMinSpec s).1 u
@@ -101,17 +101,17 @@ theorem symmetric_translate_param (h : FieldInequalityAt ρ T μ) (u : s ∈ ind
   · simp
   · module
 theorem weighted_frame_form_of_theta_transport (symmInput : PolynomialGrowthBound2) {t : Frame2 D μ₀ → Fin (g + r) → Fin (g + r) → ℂ} (hyPolar : ∀ F, (Matrix.of (t F)).IsSymm)
-    (pt : ∀ μ, μ ∈ hermitianDomain2 D μ₀ ↔ ∃ T, FieldInequalityAt ρ T μ) (ht : ∀ T μ, FieldInequalityAt ρ T μ → ∀ F, IsAdaptedFrame2 D μ₀ μ F → Matrix.of (t F) = T ∧ AnalyticAt ℂ t F)
-    (tr : ∀ a, IsAut2 D μ₀ a → ∀ T μ T', FieldInequalityAt ρ T μ → FieldInequalityAt ρ T' (a.map ofReal *ᵥ μ) → (hSignSq T').map im = (hSignSq T).map im)
+    (pt : ∀ μ, μ ∈ hermitianDomain2 D μ₀ ↔ ∃ T, IsSiegelLift ρ T μ) (ht : ∀ T μ, IsSiegelLift ρ T μ → ∀ F, IsAdaptedFrame2 D μ₀ μ F → Matrix.of (t F) = T ∧ AnalyticAt ℂ t F)
+    (tr : ∀ a, IsAut2 D μ₀ a → ∀ T μ T', IsSiegelLift ρ T μ → IsSiegelLift ρ T' (a.map ofReal *ᵥ μ) → (hSignSq T').map im = (hSignSq T).map im)
     (idealUnit : ∀ μ ∈ hermitianDomain2 D μ₀, ∃ (C : ℝ) (N : ℕ), ∀ a, IsAut2 D μ₀ a → ∀ i j, |a i j| + |a⁻¹ i j| ≤ C * (1 + ‖a.map ofReal *ᵥ μ‖) ^ N)
     (w : IsBoundedFourierJacobiFunction M k m f) : IsWeightedFrameForm D μ₀ 0 (negativeTraceCharacter ρ m) fun F => f (Matrix.of (t F)) := by
   refine ⟨fun F ⟨μ, h⟩ => ?_, fun μ F h b d => ?_, fun s u μ F h => ?_, fun μ F h => ?_⟩ <;> obtain ⟨T, hT⟩ := (pt μ).1 h.1 <;>
     obtain ⟨e, hESpec⟩ := ht T μ hT F h
-  · have A : AnalyticAt ℂ (fun v => f (sym v)) (projective_chart_result_of_embedding T) := MixedShimura2.AnalyticUniformization.Q.analyticOnNhd_of_differentiableOn3 _ _ (a.hMax2 g r).1 (w.holomorphic.comp (f := fun v i j => sym v i j)
+  · have A : AnalyticAt ℂ (fun v => f (sym v)) (upperTriangularCoords T) := MixedShimura2.AnalyticUniformization.Q.analyticOnNhd_of_differentiableOn3 _ _ (a.hMax2 g r).1 (w.holomorphic.comp (f := fun v i j => sym v i j)
       (fun v _ => (AnalyticAt.pi fun i => AnalyticAt.pi fun j => Siegel2.AnalyticUniformization.analyticAt_sym_apply analyticAt_id i j).differentiableAt.differentiableWithinAt)
-      fun v h => h) _ (show sym (projective_chart_result_of_embedding T) ∈ siegelBlockMatrices g r by rw [Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq hT.1.1]; exact hT.1)
-    have := A.comp_of_eq' (f := fun F => projective_chart_result_of_embedding (Matrix.of (t F)))
-      (AnalyticAt.pi fun p => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hESpec p.1.1) p.1.2) (congrArg projective_chart_result_of_embedding e)
+      fun v h => h) _ (show sym (upperTriangularCoords T) ∈ siegelBlockMatrices g r by rw [Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq hT.1.1]; exact hT.1)
+    have := A.comp_of_eq' (f := fun F => upperTriangularCoords (Matrix.of (t F)))
+      (AnalyticAt.pi fun p => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hESpec p.1.1) p.1.2) (congrArg upperTriangularCoords e)
     simp only [fun F => Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq (hyPolar F)] at this
     exact this.analyticWithinAt
   · rw [pow_zero, mul_one, e]
@@ -143,7 +143,7 @@ theorem weighted_frame_form_of_theta_transport (symmInput : PolynomialGrowthBoun
     exact q b
   obtain ⟨C₁, N₁, n1⟩ := symmInput g M
   obtain ⟨C₂, -, hConstBound⟩ := w.rowSchedule
-  obtain ⟨C, N, q⟩ := mul_mem (mul_mem (S.const_mem7 z C₂) (pow_mem (S.mem_of_abs_le_mem z (f := fun b => ‖bound_of_combined_polynomial_families M (tau2 (T' b))‖) (mul_mem (S.const_mem7 z C₁)
+  obtain ⟨C, N, q⟩ := mul_mem (mul_mem (S.const_mem7 z C₂) (pow_mem (S.mem_of_abs_le_mem z (f := fun b => ‖thetaConstantAtLevel M (tau2 (T' b))‖) (mul_mem (S.const_mem7 z C₁)
     (pow_mem (add_mem (one_mem _) (S.finset_sum_mem2 z fun i => S.finset_sum_mem2 z (hAbsTauEntriesMem i))) N₁)) fun b => (abs_norm _).trans_le (n1 _ (h' b).1.2)) k))
     (S.const_mem7 z ‖traceCharacter m (hSignSq T)‖)
   refine ⟨|C| * (1 + ‖μ‖) ^ N, N, fun b hb => ?_⟩
@@ -159,17 +159,17 @@ theorem weighted_frame_form_of_theta_transport (symmInput : PolynomialGrowthBoun
   exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (by positivity) (by nlinarith [norm_nonneg μ]) N) (by positivity) (abs_nonneg C)
 end
 
-theorem finiteness_statement_holds (a : OptimalSubvarietyInputs) (fiberPoint : ScalarExtendedLieEmbedding) (periodPoints2 : DomainPointsHaveHermitianLifts) (transfer_of_domain_lifts : AutomorphismOrbitCompatibility) (left_supplement_of_base : AnalyticFrameCoordinates) (symmInput : PolynomialGrowthBound2) (aut : domainAutomorphismProperties) : hTwoLeC := by
+theorem finiteness_statement_holds (a : OptimalSubvarietyInputs) (fiberPoint : ScalarExtendedLieEmbedding) (periodPoints2 : DomainPointsHaveHermitianLifts) (transfer_of_domain_lifts : AutomorphismOrbitCompatibility) (periodBasisMatrix : AnalyticFrameCoordinates) (symmInput : PolynomialGrowthBound2) (aut : domainAutomorphismProperties) : hTwoLeC := by
   intro n g r 𝔲 D ρ T₀ μ₀ pb h₀ M c 𝒯 Γ G _ 𝒟 f hf
   classical
   obtain ⟨p0, pt⟩ := periodPoints2 n g r 𝔲 D ρ T₀ μ₀ pb h₀
-  obtain ⟨-, B, t, -, hyPolar, ht⟩ := left_supplement_of_base n g r 𝔲 D ρ T₀ μ₀ pb h₀
+  obtain ⟨-, B, t, -, hyPolar, ht⟩ := periodBasisMatrix n g r 𝔲 D ρ T₀ μ₀ pb h₀
   obtain ⟨k, m, d, w⟩ := scheme_bound_of_auxiliary_inputs a G 𝒟 hf
   obtain ⟨u, hUSpec, q, rfl⟩ := MixedShimura2.ProjectiveTransfer.exists_finsupp_decomposition w
   have inj : Set.InjOn (negativeTraceCharacter ρ) u.support := fun x b y b' => coordinates_injective_on_symm fiberPoint pb (q x b).1 (q y b').1
   have li := inj.leftInvOn_invFunOn
   choose! P hP using fun μ => (pt μ).1
-  have un : ∀ T μ, FieldInequalityAt ρ T μ → P μ = T := fun T μ h =>
+  have un : ∀ T μ, IsSiegelLift ρ T μ → P μ = T := fun T μ h =>
     ((ht _ μ (hP μ ((pt μ).2 ⟨T, h⟩))).2.1 _ (ht T μ h).1).1.symm.trans ((ht T μ h).2.1 _ (ht T μ h).1).1
   refine ⟨fun μ => (∑ x ∈ u.support, u x) (P μ), ⟨0, u.support.image (negativeTraceCharacter ρ),
     fun χ F => u (Function.invFunOn (negativeTraceCharacter ρ) u.support χ) (Matrix.of (t F)), Finset.forall_mem_image.2 fun x b => ⟨?_,

@@ -80,7 +80,7 @@ theorem exists_two_renamings_shared_residue (G : ChainGluingData b c) (hπ : ∀
       (∀ j < G.N, (∀ k < G.n, rename2 (g j) (G.X k) = fun ω => shiftByElement b (G.X k ω) (G.piSuffixProd k * lift2 b (G.modulus5 j ω))) ∧
         rename2 (g j) G.Z = G.baseCondition3 j) ∧
       Uniform2 (fun ω => (E ω, H 0 ω, H 1 ω, fun k : {k : Fin G.n // 1 ≤ k.1} => G.X k.1 ω)) ∧
-      ∀ j : Fin 2, prob (fun ω => rename2 (g j.1) (fun ω => coordReduce b (G.M 0) (G.hundred_le_lam 0 ω)) ω ≠
+      ∀ j : Fin 2, prob (fun ω => rename2 (g j.1) (fun ω => coordReduce b (G.M 0) (G.largeRecursionAtLevel 0 ω)) ω ≠
         coordReduce b (G.M 0) (lift2 b (E ω) + ((G.q₀ : ℕ) ^ G.n : 𝓞 L) * lift2 b (H j ω))) ≤
         2 * G.n * Fintype.card D / G.u := by
   classical
@@ -101,7 +101,7 @@ theorem exists_two_renamings_shared_residue (G : ChainGluingData b c) (hπ : ∀
   have hd : (1 : ℝ) ≤ Fintype.card D := by
     have : Nonempty D := b.index_nonempty
     exact_mod_cast Fintype.card_pos
-  calc prob (fun ω => rename2 (g j.1) (fun ω => coordReduce b (G.M 0) (G.hundred_le_lam 0 ω)) ω ≠
+  calc prob (fun ω => rename2 (g j.1) (fun ω => coordReduce b (G.M 0) (G.largeRecursionAtLevel 0 ω)) ω ≠
         coordReduce b (G.M 0) (lift2 b (ChainDigitDecomposition.commonLowDigit G M' hM ω) +
           ((G.q₀ : ℕ) ^ G.n : 𝓞 L) * lift2 b (ChainDigitDecomposition.topHighDigit G M' hM j.1 ω)))
       ≤ prob (fun ω => ∃ k ∈ Finset.range G.n, lift2 b (shiftByElement b (G.X k ω) (G.piSuffixProd k * lift2 b (G.modulus5 j.1 ω))) ≠
@@ -124,7 +124,7 @@ theorem exists_two_renamings_shared_residue (G : ChainGluingData b c) (hπ : ∀
           rw [Finset.sum_congr rfl hX, Finset.sum_add_distrib, hZSymmApply]
           unfold ChainGluingData.totalLift
           rw [Finset.sum_mul]
-        show coordReduce b (G.M 0) (G.hundred_le_lam 0 ((g j.1).1.symm ω)) = _
+        show coordReduce b (G.M 0) (G.largeRecursionAtLevel 0 ((g j.1).1.symm ω)) = _
         rw [DisjointSwapHelpers.initial_eq_lift_reduce_lam_add G, coordReduce_integerLift, hsum, ← splitEquiv_apply_eq_coordReduce G M' hM]
         have hp : (ChainDigitDecomposition.commonLowDigit G M' hM ω, ChainDigitDecomposition.topHighDigit G M' hM j.1 ω) =
             (ChainDigitDecomposition.copySumFactorEquiv G M' hM).symm (DisjointSwapHelpers.top G j.1 ω) :=

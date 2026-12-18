@@ -145,7 +145,7 @@ theorem indicator_weight_cover_mono {i j : Fin s} (h : j ≤ i) (l : AuxiliaryBo
   split_ifs with h1 h2
   exacts [le_rfl, absurd (sub h1) h2, zero_le_one, le_rfl]
 
-theorem stage_image_le_later_prefix_image {N : ℝ} {y : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (x : RuleParameters ι φ s k) (j : Fin s) {i : ℕ}
+theorem stage_image_le_later_prefix_image {N : ℝ} {y : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (x : RuleParameters ι φ s k) (j : Fin s) {i : ℕ}
     (h : (j : ℕ) < i) : LevelVector p (coordinateDepth ι κ φ n s) N y (leftConstraintExpr κ n x j) ≤ LevelVector p (coordinateDepth ι κ φ n s) N y (stageExpression2 κ n x i) := by
   induction i, h using Nat.le_induction with
   | base =>

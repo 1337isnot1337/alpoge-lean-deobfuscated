@@ -73,7 +73,7 @@ theorem doubleCoverPoly {ν : Type} {φ : ν → E → ℂ} (a : Q U (Set.range 
 
 variable [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-theorem shiftDerivation (op : IsOpen U) (hG : G ⊆ G') (ξ : E) (k : ∀ u ∈ G, AnalyticOnNhd ℂ u U ∧ Q U G' b fun p => fderiv ℂ u p ξ)
+theorem analyticOnNhd_and_fderiv (op : IsOpen U) (hG : G ⊆ G') (ξ : E) (k : ∀ u ∈ G, AnalyticOnNhd ℂ u U ∧ Q U G' b fun p => fderiv ℂ u p ξ)
     (a : Q U G d f) : AnalyticOnNhd ℂ f U ∧ Q U G' (d + b) fun p => fderiv ℂ f p ξ := by
   induction a with
   | const z => exact ⟨analyticOnNhd_const, (c _ 0).congr fun _ _ => by simp⟩

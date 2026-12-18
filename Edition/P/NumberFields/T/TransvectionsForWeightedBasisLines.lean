@@ -8,7 +8,7 @@ import P.NumberFields.T.TransportedColumnGradingConditions
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
     AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -83,10 +83,10 @@ theorem transvection_fixes_hyp_zero {a : ℕ} {u : LevelVector p m} (ha : a ≠ 
 
 variable [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W}
 
-theorem extended_rep_to_family_of_is_primitive (S : Scheme2 D) {γ : ℝ → ℝ≥0} (hγ : isWindowWeight p γ) (lam :
+theorem extended_rep_to_family_of_is_primitive (S : WindowWeightScheme D) {γ : ℝ → ℝ≥0} (hγ : isWindowWeight p γ) (lam :
     ℝ≥0) (ι : ℕ ↪ ℕ) {u : LevelVector p m} (hu : IsPrimitive2 u) :
-    S.extendedRep γ lam ι (toFamily2 u) = S.G γ (m + 1) (m + 1) (coordForm ι u) := by
-  rw [show toFamily2 u = linearCombo u (m + 1) from (linePoint_full u).symm, S.extendedRep_of_fg (linePoint_fg _ _),
+    S.extendedRep γ lam ι (spanSingleton u) = S.G γ (m + 1) (m + 1) (coordForm ι u) := by
+  rw [show spanSingleton u = cyclicSubmodule u (m + 1) from (linePoint_full u).symm, S.extendedRep_of_fg (linePoint_fg _ _),
       S.finiteBlockFiltration_linePoint hγ hu le_rfl]
 
 end UpdatedCoordinateGradingExistence
@@ -156,27 +156,27 @@ theorem weighted_basis_line_grading : UpdatedCoordinateGradingExistence := by
       g l hUpdateNondegenerate hg0 hg1 hRenameGBasisCoord,
     hFirst hInitial move p W D S U lam m hU hI ok R _ h g l hUpdateNondegenerate hg0 hg1 hRenameGBasisCoord⟩, ?_, ?_⟩
   · change h • mapFilt R.hφ (R.X.a g • (R.X.coordGrading (positiveIndex A l)).up) = _
-    rw [TorusOrbits.coordGrading_up, R.X.action_smul_zeta g (.inl (Submodule.fg_span_singleton _)), toFamily2,
+    rw [EquivariantGaussianEmbedding.coordGrading_up, R.X.action_smul_zeta g (.inl (Submodule.fg_span_singleton _)), spanSingleton,
         act_span, Set.image_singleton,
       transvection_basisVector_of_coord_one hv', R.val _ (.inl (Submodule.fg_span_singleton _)),
-          extended_rep_to_family_of_is_primitive S ok.pf lam _ (basis_image_of_coord_eq_one hv'),
-      extended_rep_to_family_of_is_primitive S ok.pf lam _ (basis_image_of_coord_eq_one hVAtIL),
-          (S.up_symmetric ok.pf le_rfl).eqv h _ (nondegenerate_of_primitive (basis_image_of_coord_eq_one hv')),
+          extended_rep_to_family_of_is_primitive S ok.pf lam _ (isPrimitive2_of_coord_eq_one hv'),
+      extended_rep_to_family_of_is_primitive S ok.pf lam _ (isPrimitive2_of_coord_eq_one hVAtIL),
+          (S.up_symmetric ok.pf le_rfl).eqv h _ (nondegenerate_of_primitive (isPrimitive2_of_coord_eq_one hv')),
           hRenameVCoord]
   · change h • mapFilt R.hφ (R.X.a g • (R.X.coordGrading (positiveIndex A l)).down2) = _
     have hneg : h • PrimeCoordinates.indexElement W {pairIndex p m (Function.Embedding.refl ℕ) (positiveIndex A l)} =
         PrimeCoordinates.indexElement W {pairIndex p m ι (i l)} := by
-      have e := PrimeCoordinates.SignedDigitExpansion.neg_eq_of_agreeOff_eq (W := W) (B :=
+      have e := PrimeCoordinates.CoordBlock.neg_eq_of_agreeOff_eq (W := W) (B :=
           ⟨h, {pairIndex p m (Function.Embedding.refl ℕ) (positiveIndex A l)}⟩)
-        (B' := PrimeCoordinates.SignedDigitExpansion.copySupport {pairIndex p m ι (i l)}) (by
-          show CoordIndex.move h₀ (agreeOff _) = CoordIndex.move (1 : Equiv.Perm SampleDomain) (agreeOff _)
-          rw [(hRenamingSupport _).2, Finset.image_singleton, CoordIndex.move_one]
+        (B' := PrimeCoordinates.CoordBlock.ofFinset {pairIndex p m ι (i l)}) (by
+          show ConfigPartition.move h₀ (agreeOff _) = ConfigPartition.move (1 : Equiv.Perm SampleDomain) (agreeOff _)
+          rw [(hRenamingSupport _).2, Finset.image_singleton, ConfigPartition.move_one]
           exact congrArg (fun n => agreeOff ({n} : Finset CoordSlot)) (hSigmaDigitIndex l))
-      simpa [PrimeCoordinates.SignedDigitExpansion.neg2, PrimeCoordinates.SignedDigitExpansion.copySupport] using e
-    rw [TorusOrbits.coordGrading_down, R.X.action_smul_zeta g (.inr (cofinite_hyp 1 _)), transvection_fixes_hyp,
+      simpa [PrimeCoordinates.CoordBlock.neg2, PrimeCoordinates.CoordBlock.ofFinset] using e
+    rw [EquivariantGaussianEmbedding.coordGrading_down, R.X.action_smul_zeta g (.inr (cofinite_hyp 1 _)), transvection_fixes_hyp,
         R.val _ (.inr (cofinite_hyp 1 _)),
       (hz p W D S U lam m (Function.Embedding.refl ℕ) (positiveIndex A l) hU hI ok).1,
       (hz p W D S U lam m ι (i l) hU hI ok).1, PrimeCoordinates.smul_box2, smul_comm h lam,
-      (S.co_symmetric ok.pf lam (m + 1)).eqv h _ (nondegenerate_of_primitive basisVector_is_basis_image), hRenameBasisCoord l, hneg]
+      (S.co_symmetric ok.pf lam (m + 1)).eqv h _ (nondegenerate_of_primitive basisVector_isPrimitive), hRenameBasisCoord l, hneg]
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

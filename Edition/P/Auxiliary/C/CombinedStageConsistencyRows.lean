@@ -105,7 +105,7 @@ lemma second_stage_batched_box_rep (h1 : HasSparseSupport A) (hA : ∀ b y, Vars
   refine orbit_factor_expansion fun z => ?_
   have h := batched_box_rep_mul_left (m' := 0) (labeled_tensor_batched_box_rep paddedTensor intervalProjection2 em (c := fun j k => z.1 (.inl (j, .inl k)))
     (y := fun j k => z.1 (.inl (j, .inr k))) (t := fun j q => z.1 (.inr (q.1, j, q.2))) h1 hA h3
-    fun j k => z.2 (.inl (j, k))) (fun _ => firstFlagIndicator z.1 z.2) (fun _ => IsSign.f670928 (IsSign.indicator2 _))
+    fun j k => z.2 (.inl (j, k))) (fun _ => firstFlagIndicator z.1 z.2) (fun _ => IsSign.varsInRange (IsSign.indicator2 _))
     fun _ => (norm_indicator_le_one _).trans (by norm_num)
   refine (h.mono le_rfl (zero_add _).le).congr (fun _ => rfl) fun _ k => ?_
   simp only [wt_second_weight_flags]

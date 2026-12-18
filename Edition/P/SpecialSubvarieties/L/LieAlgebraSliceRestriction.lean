@@ -39,7 +39,7 @@ theorem slice_condition_of_block {q : Fin j → CoordinateFamily g} (hq : ∀ k,
 theorem update_mem_upperHalf {p : Fin j → CoordinateFamily g} (hp : ∀ k, p k ∈ siegelProof g) {τ : CoordinateFamily g} (h : τ ∈ siegelProof g) (k) : update p i τ k ∈ siegelProof g := by
   rw [update_apply]; split_ifs; exacts [h, hp k]
 theorem mem_orbit_slice_iff {p : Fin j → CoordinateFamily g} (hp : ∀ k, p k ∈ siegelProof g) {τ τ' : CoordinateFamily g} (h : τ ∈ siegelProof g) (h' : τ' ∈ siegelProof g) :
-    τ' ∈ scheme_bound_of_auxiliary_inputs (sliceSubalgebra 𝔥 i) τ ↔ shiftedVertexProduct (update p i τ') ∈ scheme_bound_of_auxiliary_inputs 𝔥 (shiftedVertexProduct (update p i τ)) := by
+    τ' ∈ lieLocus (sliceSubalgebra 𝔥 i) τ ↔ shiftedVertexProduct (update p i τ') ∈ lieLocus 𝔥 (shiftedVertexProduct (update p i τ)) := by
   have e : hcLe2 (shiftedVertexProduct (update p i τ')) - hcLe2 (shiftedVertexProduct (update p i τ)) = φ ℝ (Pi.single i (hcLe2 τ' - hcLe2 τ)) := by
     rw [block_real_part_eq (update_mem_upperHalf hp h), block_real_part_eq (update_mem_upperHalf hp h'), ← map_sub]
     refine congrArg _ (funext fun k => ?_)
@@ -56,8 +56,8 @@ theorem slice_conjugate_compat (hGram3 : GramDeterminantBounds) (δ : Fin j → 
 theorem subset_of_countable_closed_cover (f : IsTrivialOn) {M : ℕ} {𝒯} (hl : GradingRep g M 𝒯) {V : Set (CoordinateFamily g)} (hV : Sub M V) {ι : Type} [Countable ι]
     (Z : ι → Set (CoordinateFamily g)) (hDataZ : ∀ a, Closed2 (thetaForms M) (Z a)) (h : ∀ τ ∈ V, ∃ a, τ ∈ Z a) : ∃ a, V ⊆ Z a := by
   by_contra! n
-  have : ∀ a, ∃ (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ), P.IsHomogeneous k ∧ (∀ τ ∈ Z a, MvPolynomial.eval (bound_of_combined_polynomial_families M τ) P = 0) ∧
-      ∃ τ ∈ V, MvPolynomial.eval (bound_of_combined_polynomial_families M τ) P ≠ 0 := fun a => by
+  have : ∀ a, ∃ (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ), P.IsHomogeneous k ∧ (∀ τ ∈ Z a, MvPolynomial.eval (thetaConstantAtLevel M τ) P = 0) ∧
+      ∃ τ ∈ V, MvPolynomial.eval (thetaConstantAtLevel M τ) P ≠ 0 := fun a => by
     obtain ⟨T, t, e⟩ := hDataZ a
     obtain ⟨τ, a1, a2⟩ := Set.not_subset.1 (n a)
     obtain ⟨T', -, e'⟩ := hV.1
@@ -86,7 +86,7 @@ theorem low (f : IsTrivialOn) (hLocalUnif4 : LocalUniformization) (alg : LieDoma
     have hYImp : ∀ γ τ, Y γ τ → TorsionMatrixCompatibility (sliceSubalgebra (𝔪 γ) i) τ := fun γ τ y => by
       simpa using slice_condition_of_block (i := i) (update_mem_upperHalf hs y.1) (hPredicateImp y.2.1)
     haveI : Countable (MatrixFamily (j * g) ℤ) := inferInstanceAs (Countable (SymplecticIndex (j * g) → SymplecticIndex (j * g) → ℤ))
-    obtain ⟨⟨γ, hγ⟩, c⟩ := subset_of_countable_closed_cover f hl.1 hV (fun a : {γ // ∃ τ, Y γ τ} => relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs (sliceSubalgebra (𝔪 a.1) i) a.2.choose))
+    obtain ⟨⟨γ, hγ⟩, c⟩ := subset_of_countable_closed_cover f hl.1 hV (fun a : {γ // ∃ τ, Y γ τ} => orbitSet (diagonal_equalizer_stable g M) (lieLocus (sliceSubalgebra (𝔪 a.1) i) a.2.choose))
       (fun a => ((alg g M _ hl.1).1 _ _ (hYImp _ _ a.2.choose_spec)).1.1) fun τ hτ => by
         obtain ⟨γ, -, x, hx, e⟩ := h (update p i τ) fun l => by rw [update_apply]; split_ifs; exacts [hτ, hp l]
         obtain ⟨n0, d, -, a, -⟩ := (f.hStabilizer _ _).2.1 _ (ad (blockDiagonal_mem_upperHalf hs))
@@ -124,7 +124,7 @@ theorem low (f : IsTrivialOn) (hLocalUnif4 : LocalUniformization) (alg : LieDoma
     by_cases hl : l = i
     · rw [hl, update_self, Pi.single_eq_same]; exact hX.2
     · rw [Pi.single_eq_of_ne hl]; exact zero_mem _
-  have h₁ : ∑ i, finrank ℝ ↥(project2 (sliceSubalgebra (partner (shiftedVertexProduct p)) i) ⊓ lower_left_trace_eq_zero (p i)) ≤ finrank ℝ ↥(project2 (partner (shiftedVertexProduct p)) ⊓ lower_left_trace_eq_zero (shiftedVertexProduct p)) := by
+  have h₁ : ∑ i, finrank ℝ ↥(project2 (sliceSubalgebra (partner (shiftedVertexProduct p)) i) ⊓ anticommutingSubmodule (p i)) ≤ finrank ℝ ↥(project2 (partner (shiftedVertexProduct p)) ⊓ anticommutingSubmodule (shiftedVertexProduct p)) := by
     rw [← finrank_pi_fintype]
     refine LinearMap.finrank_le_finrank_of_injective (f := LinearMap.codRestrict _ ((φ ℝ).toLinearMap.comp
       (LinearMap.pi fun i => (Submodule.subtype _).comp (LinearMap.proj i))) fun X => ⟨?_, (block_mem_tangent_iff hs _).2 fun i => (X i).2.2⟩)

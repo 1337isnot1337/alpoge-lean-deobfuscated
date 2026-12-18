@@ -43,7 +43,7 @@ theorem scaled_adjoint_product_nonneg (h : y ∈ D.X) (e : D.complexAdjoint y *�
   exact ⟨a, a ▸ (le_def.1 ((L.pos_coeff (mem_periodPoints_of_mem_domain h).2).posSemidef.dotProduct_mulVec_nonneg v)).1⟩
 variable (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility)
 include hc ce
-theorem eventual_base_mem (h₁ : y₁ ∈ D.X) (h : y ∈ D.X) (e : D.complexAdjoint y₁ *ᵥ v = I • v) :
+theorem complexAdjoint_e2_co_mulVec_eq_I_smul (h₁ : y₁ ∈ D.X) (h : y ∈ D.X) (e : D.complexAdjoint y₁ *ᵥ v = I • v) :
     D.complexAdjoint y *ᵥ D.e2 (D.co y₁ y) *ᵥ v = I • D.e2 (D.co y₁ y) *ᵥ v := by
   obtain ⟨r1, r⟩ := rel hc ce h₁ h
   have s := shift r1
@@ -64,7 +64,7 @@ theorem projected_transport_energy_le (h : y ∈ D.X) (h₁ : y₁ ∈ D.X) (e :
   have hStarNegI : star (-I) = I := by simp
   have hStarI : star I = -I := by simp
   rw [hStarNegI] at b1
-  have hGenResult := eventual_base_mem hc ce h₁ h b1
+  have hGenResult := complexAdjoint_e2_co_mulVec_eq_I_smul hc ce h₁ h b1
   have n : bounded_generated_field_properties D (D.e2 (D.co y₁ y) *ᵥ star (D.pm y₁ *ᵥ D.e2 (-D.co y₁ y) *ᵥ e)) (D.pm y *ᵥ e) =
       bounded_generated_field_properties D (star (D.pm y₁ *ᵥ D.e2 (-D.co y₁ y) *ᵥ e)) (D.pm y₁ *ᵥ D.e2 (-D.co y₁ y) *ᵥ e) := by
     rw [killingForm_projector_adjoint y, positive_proj_eq_self_of_eigen_I hGenResult, killingForm_projector_adjoint y₁, positive_proj_eq_self_of_eigen_I b1]
@@ -126,8 +126,8 @@ theorem eq_zero_of_posDef_conj {n : ℕ} {Q W Z : SquareMatrix n ℂ} (q : Q.Pos
     rw [conjTranspose_mul, conjTranspose_mul, show B'ᴴ * (Zᴴ * Bᴴ) * (B * Z * B') = B * W * B' by
       linear_combination (norm := noncomm_ring) B'ᴴ * e * B' + hConjMulEq * B * W * B', trace_mul_comm, ← mul_assoc, hMulComm, one_mul, t])
   linear_combination (norm := noncomm_ring) B' * this * B - hMulComm * Z * B' * B - Z * hMulComm
-theorem mid (f670928 : scaleFactor5.AlgebraicIdempotentExists) (hScale41 : scaleFactor5.CompactProjectionLaws) : ExistsCommutingIdempotentInverse := fun D => by
-  obtain ⟨E, i, -⟩ := f670928 D
+theorem mid (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (hScale41 : scaleFactor5.CompactProjectionLaws) : ExistsCommutingIdempotentInverse := fun D => by
+  obtain ⟨E, i, -⟩ := hIdempotentExists D
   obtain ⟨e1, e2, -⟩ := hScale41 D E i
   have hAnnihilatesE : ∀ A : SquareMatrix D.n ℂ, (∀ y ∈ D.X, A *ᵥ permutationTags y = 0) → A * E.map ofReal = 0 := fun A h => Matrix.ext_of_mulVec_single fun j => by
     rw [← mulVec_mulVec, zero_mulVec, show (Pi.single j 1 : Vec2 D.n ℂ) = permutationTags (Pi.single j 1) from funext fun k => by
@@ -176,8 +176,8 @@ theorem mid (f670928 : scaleFactor5.AlgebraicIdempotentExists) (hScale41 : scale
     simp only [Datum2.pm, sq, conjTranspose_add, conjTranspose_sub, conjTranspose_smul, conjTranspose_mul, conjTranspose_one, hConjTransposeE, add_mul, sub_mul,
       mul_add, mul_sub, smul_mul_assoc, mul_smul_comm, mul_assoc, h1, this, mul_neg, ← mul_assoc _ (killingMatrix2 D.L ℂ), neg_mul, neg_neg]
     simp
-  have f670928 : E * D.pm D.y₀ = D.pm D.y₀ := by simp only [Datum2.pm, sq, mul_smul_comm, mul_sub, ← mul_assoc, hEMulAdj]
-  have hProjEq := (cp E hECommAdj.symm).trans f670928
+  have hEFixesPm : E * D.pm D.y₀ = D.pm D.y₀ := by simp only [Datum2.pm, sq, mul_smul_comm, mul_sub, ← mul_assoc, hEMulAdj]
+  have hProjEq := (cp E hECommAdj.symm).trans hEFixesPm
   have id := L.lowerProj_idempotent (D := D) D.mem
   have tr := t (star x)
   rw [hAdjMulVecZero, mulVec_zero, map_zero, mul_zero, add_zero, killingForm_apply, L.killing_eq_trace_ad_mul, sub_mulVec, one_mulVec, L.ad_sub, ← (e2 x).2, ← trace_add] at tr
@@ -199,7 +199,7 @@ theorem mid (f670928 : scaleFactor5.AlgebraicIdempotentExists) (hScale41 : scale
     have c2 : Commute A' (1 + (J * J + J * J)) :=
       have j := (Commute.symm a2).mul_right (Commute.symm a2)
       (Commute.one_right _).add_right (j.add_right j)
-    have hIdempotent : (P + (1 - E)) * (P + (1 - E)) = P + (1 - E) := by linear_combination (norm := noncomm_ring) id + hEIdem - f670928 - hProjEq
+    have hIdempotent : (P + (1 - E)) * (P + (1 - E)) = P + (1 - E) := by linear_combination (norm := noncomm_ring) id + hEIdem - hEFixesPm - hProjEq
     have hProdIdentity : P * A' * P * A + A' * (A - A * E) = A' * A * (P + (1 - E)) := by
       linear_combination (norm := noncomm_ring) p2 * P * A + A' * id * A + A' * p1
     rw [hProdIdentity]
@@ -207,7 +207,7 @@ theorem mid (f670928 : scaleFactor5.AlgebraicIdempotentExists) (hScale41 : scale
     linear_combination (norm := noncomm_ring) -(Nᴴ * h3 * T * A * N) + h2 * A' * T * A * N + K * c1.eq * N + K * A' * T * A * hIdempotent +
       K * c2.eq * A * N
   have hAdMulPmZero : ad D.L ℂ x * D.pm D.y₀ = 0 := by
-    linear_combination (norm := noncomm_ring) z0 * D.pm D.y₀ - ad D.L ℂ x * id + ad D.L ℂ x * f670928
+    linear_combination (norm := noncomm_ring) z0 * D.pm D.y₀ - ad D.L ℂ x * id + ad D.L ℂ x * hEFixesPm
   have hAdKillsV : ∀ v, ad D.L ℂ x *ᵥ D.bracket2 D.y₀ *ᵥ v = 0 := fun v => hK6 fun u => by
     rw [killingForm_ad_skew, hsCompat, ← killingForm_projector_adjoint, mulVec_mulVec, p1, hAdMulPmZero, zero_mulVec, map_zero, neg_zero]
   refine x0 (L.eq_zero_of_ad_eq_zero D.mem ?_)

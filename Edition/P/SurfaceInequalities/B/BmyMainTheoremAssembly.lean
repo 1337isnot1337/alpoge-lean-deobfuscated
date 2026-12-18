@@ -26,6 +26,6 @@ theorem global_bound_of_local_drop : GlobalBoundOfLocalDrop := wide_scale_of_dep
 theorem rational_curve_bad_reduction_example : ExistsHalfMassBadReductionCurve :=
   CurveData2.done (second_effective_companion scheme_inputs_hold change) point_bound_inputs.compat11 final_consequence.1 final_consequence.2.1 final_consequence.2.2.1 final_consequence.2.2.2.1 final_consequence.2.2.2.2
 
-theorem rational_curve_local_bound_witness : RationalCurveLocalBoundWitness := CurveData2.auxiliary_structure_of_components local_weight_bounds2 rational_curve_bad_reduction_example
+theorem rational_curve_local_bound_witness : RationalCurveLocalBoundWitness := CurveData2.rational_curve_local_bound_witness_of_half_mass local_weight_bounds2 rational_curve_bad_reduction_example
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory

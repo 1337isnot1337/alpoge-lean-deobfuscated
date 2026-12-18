@@ -234,7 +234,7 @@ theorem stage_transformed_stack_norm_le (hS : ZeroEstimates.BandApproximantExist
       _ ≤ sc.G ^ C := pow_le_pow_right₀ hOneLeG hn
       _ ≤ sc.ω.Λ := hE.lambdaLower2
   have hExNondeg : Uniform2 fun o => e.ex a wi (X o) := nondegenerate_comp_balanced (e.ex_balanced hH.admissibleScale_weightTarget wi) X hX
-  have c1 := SplitBoxComparison.transformed_norm_le_comparison_norm (w := w) hH.admissibleScale_weightTarget hH.aPrime_le_add hP.1 hP.2.1 hOneLeHn hH.lowerBound7 hH.importedHeightGapProof hH.hWidthSq
+  have c1 := SplitBoxComparison.transformed_norm_le_comparison_norm (w := w) hH.admissibleScale_weightTarget hH.aPrime_le_add hP.1 hP.2.1 hOneLeHn hH.lowerBound7 hH.pairRatioLowerBound hH.hWidthSq
     hH.hVarpiNonneg hH.inj t R'' (StructuralData.stack fun α => (ζ α).toStructuralData) X hX
   have hPairValid : admissiblePoint ν ((a : ℤ) * wi + 1, (a : ℤ)) := by
     refine ⟨Int.isCoprime_iff_gcd_eq_one.1 ⟨1, -wi, by ring⟩, fun v => ?_⟩
@@ -248,8 +248,8 @@ theorem stage_transformed_stack_norm_le (hS : ZeroEstimates.BandApproximantExist
       (IsAdmissibleZeta.gradedComponent e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v) q)
       (9 * ϖ * Real.sqrt (Fintype.card σ) + 20 * Real.sqrt (Fintype.card σ) / sc.T) := fun v =>
     hW (cW + cB + 4) (by omega) w sc g hBalance hGProp e _ m 0 k₁.toNat 5 q Q _ hCS vanishingWeights ζ hζ
-      (by have := (hH.nodes v).1; omega) (hH.nodes v).2 hHnLeAddFloor hH.lowerBound7 hH.importedHeightGapProof hH.hWidthSq hH.hVarpiNonneg
-  have hSaturated2 := StageProfileEstimates.norm_le_add_of_dist_le (TransferCertificate.ControlledApprox.saturated_of_lift_base hH.inj hPairValid2 hkPos hH.t_pos R'' hControlledApprox _ hExNondeg)
+      (by have := (hH.nodes v).1; omega) (hH.nodes v).2 hHnLeAddFloor hH.lowerBound7 hH.pairRatioLowerBound hH.hWidthSq hH.hVarpiNonneg
+  have hSaturated2 := StageProfileEstimates.norm_le_add_of_dist_le (TransferCertificate.ControlledApprox.averagedStructuralData hH.inj hPairValid2 hkPos hH.t_pos R'' hControlledApprox _ hExNondeg)
   haveI : Nonempty (Box Q) := ⟨fun _ => 0⟩
   obtain ⟨B', hB'⟩ := ZeroDensityData2.ProfileTranslationEstimates.exists_nondegenerate_pair_extension (Θ := Box Q) (fun o => e.ex a wi (X o)) hExNondeg
   have hBNondeg : Uniform2 (pair2 B' fun o => e.ex a wi (X o)) := ShearSymmetry.nondegenerate_pair_swap hB'
@@ -309,7 +309,7 @@ theorem stage_transformed_stack_norm_le (hS : ZeroEstimates.BandApproximantExist
   have hVProp := hFResult V hX'
   have hPairEq : ((((1 : ℕ) : ℤ) * wi' + 1, ((1 : ℕ) : ℤ)) : ℤ × ℤ) = (s, 1) := by rw [hs]; simp
   rw [hPairEq] at hVProp
-  have hDistY : dist ((saturated_of_lift_base hH.inj (s, 1) t R'' fun v => IsAdmissibleZeta.shearedFamily e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+  have hDistY : dist ((averagedStructuralData hH.inj (s, 1) t R'' fun v => IsAdmissibleZeta.shearedFamily e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
       fun o => e.ex 1 wi' (V o))
       ((PairedProjectionTests.gluedFamily e hOneDvdQ (fun α => (J' α).toRationalApproximantFamily.toStructuralData) (fun π => (loWeights π).toRationalApproximantFamily.toStructuralData)).Y V) ≤
       Real.sqrt (Fintype.card Pl) * (Θ * Real.sqrt η / 2 + o₁ sc + 30 / t) +
@@ -318,7 +318,7 @@ theorem stage_transformed_stack_norm_le (hS : ZeroEstimates.BandApproximantExist
   have hAdd : Uniform2 fun o => liftAdd (B' o) (e.ex a wi (X o)) :=
     nondegenerate_comp_balanced IsAdmissibleZeta.shiftAdd_isBalanced (pair2 B' fun o => e.ex a wi (X o)) hBNondeg
   have hTransfer := TransferCertificate.normFromZero_eq_of_nondegenerate
-    (saturated_of_lift_base hH.inj (s, 1) t R'' fun v => IsAdmissibleZeta.shearedFamily e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v)) _ _ hAdd hExVNondeg
+    (averagedStructuralData hH.inj (s, 1) t R'' fun v => IsAdmissibleZeta.shearedFamily e (fun α => (vanishingWeights α).toRationalApproximantFamily.toStructuralData) (ν v)) _ _ hAdd hExVNondeg
   have hSaturated := StageProfileEstimates.norm_le_add_of_dist_le hDistY
   have hVApprox := GluedFamilyNorm.glued_family_norm_le_scale_one e hOneDvdQ hScaleOk hE.hMLePow J' loWeights V hX'
   have hTwoCardPlLe : 2 * (Fintype.card Pl : ℝ) ≤ Fintype.card σ := by

@@ -91,28 +91,28 @@ theorem mem_integral_closure_iff_valuation_bounds : x ∈ hScaleBound10 W.toSubr
 theorem mem_component_of_mem_integral_closure (hV : V ∈ residualTranscendenceLocus W f) (h : x ∈ hScaleBound10 W.toSubring f) : x ∈ V.V := ((mem_integral_closure_iff_valuation_bounds hf).1 h).2 V hV
 
 theorem mem_local_ring_iff_exists_denominator2 (hU : LiesOver3 W U) (h : f ∈ U) :
-    x ∈ compare_of_coordinate_dependence W f U ↔ ∃ s ∈ hScaleBound10 W.toSubring f, U.valuation s = 1 ∧ s * x ∈ hScaleBound10 W.toSubring f :=
+    x ∈ localizedCoordinateSubring W f U ↔ ∃ s ∈ hScaleBound10 W.toSubring f, U.valuation s = 1 ∧ s * x ∈ hScaleBound10 W.toSubring f :=
   (H.h.valuationBounds K L W H.rat f hf U hU).1 f (.inl rfl) h x
 
-theorem closure_le_localRing (hU : LiesOver3 W U) (h : f ∈ U) : hScaleBound10 W.toSubring f ≤ compare_of_coordinate_dependence W f U := fun x hx =>
+theorem closure_le_localRing (hU : LiesOver3 W U) (h : f ∈ U) : hScaleBound10 W.toSubring f ≤ localizedCoordinateSubring W f U := fun x hx =>
   (mem_local_ring_iff_exists_denominator2 hf hU h).2 ⟨1, one_mem _, map_one _, by rwa [one_mul]⟩
 
-theorem mem_valuation_subring_of_mem_local_ring (hU : LiesOver3 W U) (h : x ∈ compare_of_coordinate_dependence W f U) : x ∈ U := (H.h.valuationBounds K L W H.rat f hf U hU).2.2.1 h
+theorem mem_valuation_subring_of_mem_local_ring (hU : LiesOver3 W U) (h : x ∈ localizedCoordinateSubring W f U) : x ∈ U := (H.h.valuationBounds K L W H.rat f hf U hU).2.2.1 h
 
-theorem inv_mem_local_ring_of_valuation_eq_one (hU : LiesOver3 W U) (h : x ∈ compare_of_coordinate_dependence W f U) (h' : U.valuation x = 1) : x⁻¹ ∈ compare_of_coordinate_dependence W f U :=
+theorem inv_mem_local_ring_of_valuation_eq_one (hU : LiesOver3 W U) (h : x ∈ localizedCoordinateSubring W f U) (h' : U.valuation x = 1) : x⁻¹ ∈ localizedCoordinateSubring W f U :=
   (H.h.valuationBounds K L W H.rat f hf U hU).2.2.2.1 x h h'
 
-theorem local_ring_inv_eq (hU : LiesOver3 W U) : compare_of_coordinate_dependence W f⁻¹ U = compare_of_coordinate_dependence W f U := (H.h.valuationBounds K L W H.rat f hf U hU).2.1
+theorem local_ring_inv_eq (hU : LiesOver3 W U) : localizedCoordinateSubring W f⁻¹ U = localizedCoordinateSubring W f U := (H.h.valuationBounds K L W H.rat f hf U hU).2.1
 
-theorem val_lt_one_of_same_localRing (hU : LiesOver3 W U) (hU' : LiesOver3 W U') (e : compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U') (h : x ∈ compare_of_coordinate_dependence W f U)
+theorem val_lt_one_of_same_localRing (hU : LiesOver3 W U) (hU' : LiesOver3 W U') (e : localizedCoordinateSubring W f U = localizedCoordinateSubring W f U') (h : x ∈ localizedCoordinateSubring W f U)
     (h' : U.valuation x < 1) : U'.valuation x < 1 :=
   ((((H.h.valuationBounds K L W H.rat f hf U hU).2.2.2.2.2.2.2.1 U' hU').1 e) x h).2 h'
 
-theorem valuation_eq_one_of_local_ring_eq (hU : LiesOver3 W U) (hU' : LiesOver3 W U') (e : compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U') (h : x ∈ compare_of_coordinate_dependence W f U)
+theorem valuation_eq_one_of_local_ring_eq (hU : LiesOver3 W U) (hU' : LiesOver3 W U') (e : localizedCoordinateSubring W f U = localizedCoordinateSubring W f U') (h : x ∈ localizedCoordinateSubring W f U)
     (h' : U.valuation x = 1) : U'.valuation x = 1 :=
   (valuation_le_one_iff_mem.2 (mem_valuation_subring_of_mem_local_ring hf hU' (e ▸ h))).antisymm (not_lt.1 fun c => (val_lt_one_of_same_localRing hf hU' hU e.symm (e ▸ h) c).ne h')
 
-theorem mem_of_same_localRing (hU : LiesOver3 W U) (hU' : LiesOver3 W U') (e : compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U') (h : f ∈ U) : f ∈ U' :=
+theorem mem_of_same_localRing (hU : LiesOver3 W U) (hU' : LiesOver3 W U') (e : localizedCoordinateSubring W f U = localizedCoordinateSubring W f U') (h : f ∈ U) : f ∈ U' :=
   mem_valuation_subring_of_mem_local_ring hf hU' (e ▸ closure_le_localRing hf hU h generator_mem_integral_closure)
 
 theorem branch_residue_le_one (h : f ∈ b.ring) (hx : x ∈ hScaleBound10 W.toSubring f) : b.2.1 (b.1.reduce2 x) ≤ 1 :=
@@ -129,10 +129,10 @@ theorem exists_scalar_approximation (h : x ∈ b.ring) : ∃ a : W, b.ring.valua
   obtain ⟨a, e⟩ := residue_surjective (b.2.ev (b.1.reduce2 x))
   exact ⟨a, branch_val_lt_one_iff.2 ⟨sub_mem h1 ((b.1.above _).2 a.2), by rw [reduce_sub_algebraMap h1, e]; exact b.2.valuation_sub_ev_lt_one h2⟩⟩
 
-theorem residue_ev_eq_of_local_ring_eq (h : f ∈ b.ring) (e : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f) (hx : x ∈ b.compare_of_coordinate_dependence f) :
+theorem residue_ev_eq_of_local_ring_eq (h : f ∈ b.ring) (e : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f) (hx : x ∈ b.localizedCoordinateSubring f) :
     b.2.ev (b.1.reduce2 x) = b'.2.ev (b'.1.reduce2 x) := by
   have m := mem_valuation_subring_of_mem_local_ring hf (branch_ring_above b) hx
-  have m' := mem_valuation_subring_of_mem_local_ring hf (branch_ring_above b') (show x ∈ b'.compare_of_coordinate_dependence f from e ▸ hx)
+  have m' := mem_valuation_subring_of_mem_local_ring hf (branch_ring_above b') (show x ∈ b'.localizedCoordinateSubring f from e ▸ hx)
   obtain ⟨a, ha⟩ := exists_scalar_approximation m
   have ha' := val_lt_one_of_same_localRing hf (branch_ring_above b) (branch_ring_above b') e
     (sub_mem hx (closure_le_localRing hf (branch_ring_above b) h (algebra_map_mem_integral_closure2 a.2))) ha
@@ -142,14 +142,14 @@ theorem residue_ev_eq_of_local_ring_eq (h : f ∈ b.ring) (e : b.compare_of_coor
   rw [reduce_sub_algebraMap (mem_ring_iff_mem_and_residue_le_one.1 m').1] at h2
   rw [b.2.ev_eq_of_residue h1, b'.2.ev_eq_of_residue h2]
 
-theorem residue_ratio_eq_of_same (h : f ∈ b.ring) (e : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f) (hx : x ∈ hScaleBound10 W.toSubring f) (hy : y ∈ hScaleBound10 W.toSubring f)
+theorem residue_ratio_eq_of_same (h : f ∈ b.ring) (e : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f) (hx : x ∈ hScaleBound10 W.toSubring f) (hy : y ∈ hScaleBound10 W.toSubring f)
     (hu : b.2.1 (b.1.reduce2 y) = 1) : b.2.ev (b.1.reduce2 x / b.1.reduce2 y) = b'.2.ev (b'.1.reduce2 x / b'.1.reduce2 y) := by
   have x1 := closure_le_localRing hf (branch_ring_above b) h hx
   have hYVal := closure_le_localRing hf (branch_ring_above b) h hy
   have u1 := branch_val_eq_one_iff.2 ⟨(mem_ring_iff_mem_and_residue_le_one.1 (mem_valuation_subring_of_mem_local_ring hf (branch_ring_above b) hYVal)).1, hu⟩
   have hBranchVal := (branch_val_eq_one_iff.1 (valuation_eq_one_of_local_ring_eq hf (branch_ring_above b) (branch_ring_above b') e hYVal u1)).2
   rw [← b.1.reduce_div (mem_ring_iff_mem_and_residue_le_one.1 (mem_valuation_subring_of_mem_local_ring hf (branch_ring_above b) x1)).1 (b.1.reduce_ne_zero_iff.1 fun c => by simp [c] at hu),
-    ← b'.1.reduce_div (mem_ring_iff_mem_and_residue_le_one.1 (mem_valuation_subring_of_mem_local_ring hf (branch_ring_above b') (show x ∈ b'.compare_of_coordinate_dependence f from e ▸ x1))).1
+    ← b'.1.reduce_div (mem_ring_iff_mem_and_residue_le_one.1 (mem_valuation_subring_of_mem_local_ring hf (branch_ring_above b') (show x ∈ b'.localizedCoordinateSubring f from e ▸ x1))).1
       (b'.1.reduce_ne_zero_iff.1 fun c => by simp [c] at hBranchVal), div_eq_mul_inv]
   exact residue_ev_eq_of_local_ring_eq hf h e (mul_mem x1 (inv_mem_local_ring_of_valuation_eq_one hf (branch_ring_above b) hYVal u1))
 

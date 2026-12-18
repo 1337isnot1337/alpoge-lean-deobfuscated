@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open MixedShimura3 PureShimura2 PureShimura2.L MixedShimura3.L MixedShimura3.MixedDatum Siegel2.F MixedShimura3.SpecialPointSystem MvPolynomial Module Matrix
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (minorDet3 : LiftDimensionFormula) (sg : ProductModelCriterion) (isAlgebraic_of_galois_equivariant : SpecialThetaRatiosAlgebraic) {k : ℕ} (normExponent : MixedCoordinateModels.ProductModelAndOrbitCriterion k)
@@ -20,7 +20,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     {h : LinearGroup.IsProductDatum (E := E') e'} {e₂} (h₂ : LinearGroup.IsProductDatum (E := E₂) e₂) {l : b.B.L b.r} {𝔮 ambientLie uPrime2} {hAsymp : MixedShimura2.AsympMonotone g b.r M uPrime2} {t c} (fb : QuasiperiodicLift S b)
     (hBaseData9 : QuasiperiodicLift S ⟨b.r, uPrime2, hAsymp, b.B.up h⟩) {x₁} (n₁ : TorsionMatrixCompatibility l x₁) (q₁ : MixedShimura2.IsAdmissibleExtension 𝔮 x₁.1) (u : MixedShimura2.modular_uniform_below_budget g b.𝔲 ≤ l.1) (sc : Sc h e₂ l 𝔮 ambientLie uPrime2 t c) :
     (∀ x, TorsionMatrixCompatibility l x → MixedShimura2.IsAdmissibleExtension 𝔮 x.1 → hFinMod l x = hFinMod l x₁ ∧ ∃ x', BoxRow l ambientLie t x x') ∧ ∃ R : fb.toFamily2.IsTranslationBound hBaseData9.toFamily2, R.lam + finrank ℚ b.𝔲 = hFinMod l x₁ ∧
-      ∀ p p', R.R p p' ↔ p ∈ b.B.X b.r ∧ p' ∈ (b.B.up h).X b.r ∧ ∃ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'},
+      ∀ p p', R.R p p' ↔ p ∈ b.B.X b.r ∧ p' ∈ (b.B.up h).X b.r ∧ ∃ x ∈ levelOrbit M {p}, ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'},
         MixedShimura2.IsAdmissibleExtension 𝔮 x.1 ∧ BoxRow l ambientLie t x x' := by
   replace al := al g M lv
   replace w0 := w0 g M lv
@@ -51,7 +51,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     rw [MixedShimura3.L.mixed_dim_eq_kernel_add_projected a n.1.2.1, MixedShimura3.L.mixed_dim_eq_kernel_add_projected a n.1.2.1]; omega
   let b' : LayeredIndex g M := ⟨b.r, uPrime2, hAsymp, b.B.up h⟩
   let R := fun (p : b.B.P b.r) (p' : (b.B.up h).P b.r) => p ∈ b.B.X b.r ∧ p' ∈ (b.B.up h).X b.r ∧
-    ∃ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension 𝔮 x.1 ∧ BoxRow l ambientLie t x x'
+    ∃ x ∈ levelOrbit M {p}, ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension 𝔮 x.1 ∧ BoxRow l ambientLie t x x'
   have cl : Closed2 (b.B.X b.r ×ˢ (b.B.up h).X b.r) (formsOver (fun x (i : _ × _) => b.θ S x.1 i.1 * b'.θ S x.2 i.2) AlgNumbers) {p | R p.1 p.2} := by
     obtain ⟨𝔥, G, -, -, hFourth, hFifth2⟩ := sc.two
     have := rel h3 b.r _ _ b.𝒟 hAsymp b.B (b.B.up h) E₂ e₂ 𝔥 G _ _ _ _ _ _ AlgNumbers h₂ (bs _) (bs _) le_rfl (fun y => isAlgebraic_of_galois_equivariant _ _ M y M0 h3)
@@ -65,12 +65,12 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     exact Set.ext fun p => and_assoc.symm
   have hClosed := ((sg _ _ _ _ _ _ _ _ _ _ fb.model hBaseData9.model).2 AlgNumbers _ fun p q => ⟨q.1, q.2.1⟩).1 cl
   have ad := fun (b : LayeredIndex g M) x hx => ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm x hx).1
-  have hFiberSpec : ∀ (b : LayeredIndex g M) (φ : QuasiperiodicLift S b), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, x ∈ b.B.X b.r ∧ φ.toFamily2.sd p + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := by
+  have hFiberSpec : ∀ (b : LayeredIndex g M) (φ : QuasiperiodicLift S b), ∀ p ∈ b.B.X b.r, ∀ x ∈ levelOrbit M {p}, x ∈ b.B.X b.r ∧ φ.toFamily2.sd p + finrank ℚ b.𝔲 = hFinMod (specialHull b.𝔲 x) x := by
     rintro b φ p hp _ ⟨γ, c, δ, d, p₀, e, rfl⟩
     rw [show p₀ = p from e]
     obtain ⟨t1, -, t2⟩ := modular_action_preserves_canonical trace_mul_neg l1 b.𝒟.symm (MixedShimura2.fixes_low_of_mem_level_group a.l c) (roundedWeight_le_scaled x₀.lv _ h3 d) hp
     exact ⟨t1, (al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _) _ p (((l1 g b.r b.B).2 _ p).1 (ad b p hp)).1 le_sup_right).2.trans t2.symm⟩
-  have m768693 : ∀ p ∈ b.B.X b.r, ∀ p' ∈ (b.B.up h).X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∀ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension 𝔮 x.1 → BoxRow l ambientLie t x x' →
+  have hBoxRowSdEq : ∀ p ∈ b.B.X b.r, ∀ p' ∈ (b.B.up h).X b.r, ∀ x ∈ levelOrbit M {p}, ∀ x' ∈ levelOrbit (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension 𝔮 x.1 → BoxRow l ambientLie t x x' →
       hBaseData9.toFamily2.sd p' + hFinMod (l ⊓ specialHull b.𝔲 x) x = fb.toFamily2.sd p + finrank ℚ b.𝔲 := fun p hp p' hp' x c x' d q w => by
     have theta_mem_projective_cone := (minorDet3 g b.r b.B _ _ h l _ _ b.𝔲 _ _ x x' s u q w).1
     have y2 := (hFiberSpec b fb p hp x c).2
@@ -80,7 +80,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     obtain ⟨-, c1, c2, -⟩ := (l1 g b.r b.B).1 b.𝔲 b.𝒟.symm x₁ (((L l x₁).2 n₁).2.1 ((L l x₁).2 n₁).1)
     have := (((L l x₁).2 n₁).2.2.2 _ c1).2.2.1
     rwa [inf_eq_right.2 (show (MixedShimura2.modular_uniform_below_budget g b.𝔲, ⊥) ≤ l from ⟨u, bot_le⟩), c2] at this
-  have hAdmissible : ∀ x z, MixedShimura2.IsAdmissibleExtension 𝔮 x.1 → z ∈ scheme_bound_of_auxiliary_inputs l x → MixedShimura2.IsAdmissibleExtension 𝔮 z.1 := fun x z q m => q.mem_lie_domain_iff_admissible.1 (MixedShimura2.locus_mono s.le.1 _ m.1)
+  have hAdmissible : ∀ x z, MixedShimura2.IsAdmissibleExtension 𝔮 x.1 → z ∈ pairedLocus l x → MixedShimura2.IsAdmissibleExtension 𝔮 z.1 := fun x z q m => q.mem_lie_domain_iff_admissible.1 (MixedShimura2.locus_mono s.le.1 _ m.1)
   refine ⟨fun x n q => ⟨hConst x n q, ex x n q⟩,
     ⟨R, hFinMod l x₁ - finrank ℚ b.𝔲, fun p p' r => ⟨r.1, r.2.1, ?_, ?_, ?_⟩, hClosed⟩, Nat.sub_add_cancel hFinrankLe, fun _ _ => Iff.rfl⟩
   · intro c₀ c
@@ -120,7 +120,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     rw [map_div₀]
     exact projectively_equivalent_trans c1.2.2 ⟨1, one_ne_zero, (one_smul _ _).symm⟩ c c₀
   · obtain ⟨hp, hp', x, c, x', d, q, w⟩ := r
-    have theta_mem_projective_cone := m768693 p hp p' hp' x c x' d q w
+    have theta_mem_projective_cone := hBoxRowSdEq p hp p' hp' x c x' d q w
     have y2 := (((L l x).2 w.1).2.2.2 _ ((L _ x).1 (ad b x (hFiberSpec b fb p hp x c).1)).1).2.2.1
     have hDimSplit := hConst x w.1 q
     exact (by omega : ∀ s s' k u m m', s' + k = s + u → k ≤ m → m = m' → u ≤ m' → s ≤ s' + (m' - u)) _ _ _ _ _ _ theta_mem_projective_cone y2 hDimSplit hFinrankLe
@@ -147,11 +147,11 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
       exact (mul_eq_zero.1 ((ev w).symm.trans this)).resolve_left (pow_ne_zero _ (inv_ne_zero hk))
     have hAl := al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _)
     have hCastVal := (w0 b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _)).2
-    have hMemOfRel : ∀ x z x', BoxRow l ambientLie t x x' → BoxRow l ambientLie t z x' → z ∈ scheme_bound_of_auxiliary_inputs l x := fun x z x' c d =>
+    have hMemOfRel : ∀ x z x', BoxRow l ambientLie t x x' → BoxRow l ambientLie t z x' → z ∈ pairedLocus l x := fun x z x' c d =>
       ⟨⟨d.1.1.1, by simpa using sub_mem c.2.1.2 d.2.1.2⟩, d.1.2.1, by simpa using sub_mem c.2.2.2.1.2 d.2.2.2.1.2⟩
-    obtain ⟨_, ⟨x', d, x, ⟨q, w⟩, rfl⟩, hZEq⟩ := hCastVal _ {Z | ∃ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, ∃ x, (MixedShimura2.IsAdmissibleExtension 𝔮 x.1 ∧ BoxRow l ambientLie t x x') ∧ Z = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)} s0
+    obtain ⟨_, ⟨x', d, x, ⟨q, w⟩, rfl⟩, hZEq⟩ := hCastVal _ {Z | ∃ x' ∈ levelOrbit (B := b.B.up h) M {p'}, ∃ x, (MixedShimura2.IsAdmissibleExtension 𝔮 x.1 ∧ BoxRow l ambientLie t x x') ∧ Z = levelOrbit M (pairedLocus l x)} s0
       ((Set.countable_range fun q : Siegel2.SubFamily (g + b.r) × IntGL b.B.E.n =>
-        relfinrank_bounds_of_orbit_card M {x | BoxRow l ambientLie t x (modularAction (B := b.B.up h) q.1 q.2 p')}).mono (by
+        levelOrbit M {x | BoxRow l ambientLie t x (modularAction (B := b.B.up h) q.1 q.2 p')}).mono (by
           rintro _ ⟨_, ⟨γ, -, δ, -, p₀, e, rfl⟩, x, ⟨-, w⟩, rfl⟩
           rw [show p₀ = p' from e] at w
           exact ⟨(γ, δ), congrArg _ (Set.ext fun z => ⟨hMemOfRel x z _ w, w.move l1⟩)⟩))
@@ -162,7 +162,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
         exact ⟨_, ⟨x', d, x, q, rfl⟩, orbit_hull_mono (Set.singleton_subset_iff.2 ((L l x).2 q.2.1).1) o⟩
     obtain ⟨z, hOneLeZ2, dvd_of_hat_eq_zero, -, hFifth, hZSpec⟩ := leftLeaf a x₀.lv trace_mul_neg l1 b.𝒟.symm h3 (fun l x u v => (hAl l x u v).1.1) (closed_set_dimension_axioms a.G fb.toFamily2).empty hCastVal
       w.1 u r.1 s0 (MixedShimura2.mem_own_locus _ _ r.1) hZEq (MixedShimura2.point_closure_subset_of_mem_closed (MixedShimura2.closed_of_coeff_set_subset hLeK (special_closure_closed (S := fb.toFamily2) a.G r.1)) (fb.spec.least p r.1).1.2)
-    have theta_mem_projective_cone := m768693 p r.1 p' r.2.1 z dvd_of_hat_eq_zero x' d (hAdmissible _ _ q hOneLeZ2) (w.move l1 hOneLeZ2)
+    have theta_mem_projective_cone := hBoxRowSdEq p r.1 p' r.2.1 z dvd_of_hat_eq_zero x' d (hAdmissible _ _ q hOneLeZ2) (w.move l1 hOneLeZ2)
     have y2 := (hAl _ z hFifth (le_inf u le_sup_right)).2
     have hDimSplit := mono (S := fb.toFamily2) a.G hZSpec
     have hFamilyBound := (dim_locus_eq_trdeg (S := fb.toFamily2) (K := K) a.G a.k r.1).trans (((a.k.hRK _ _ _ _ _ n0 n0).2.2.2 K K2).2 hAlgebraic)

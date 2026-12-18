@@ -197,7 +197,7 @@ theorem exists_prime_approx_slotSum {sc : InfiniteDepthScaling} {ν : Type} {Alg
     (by linarith) hGNonneg he0 (by linarith) he0 rfl (hΛ.trans sc.lambdaLe)
   have hn : ∀ τ' ∈ (Finset.univ.filter fun τ' => (γ, τ') ∈ stepSet2), sc.ω.ForMostGoodPrimes sc.e fun P =>
       ∀ h : (γ, τ') ∈ stepSet2, ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n),
-        w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.right_independent_of_basis_change τ') (X o)) →
+        w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.galoisConjugateBasis τ') (X o)) →
           dist (w.reduce2 P ((J ⟨(γ, τ'), h⟩).Y X)) (w.toBase5.cone2 P sc.n (a (γ, τ')) E) ≤ sc.e := by
     intro τ' hτ'
     have h := (Finset.mem_filter.1 hτ').2
@@ -238,7 +238,7 @@ theorem exists_prime_approx_slotSum {sc : InfiniteDepthScaling} {ν : Type} {Alg
     intro τ'
     have h1 := hApprox.1
     exact (nondegenerate_family_iff.1 (by convert h1)).1 ((), τ')
-  have hCondE : ∀ τ', w.nearResidues P sc.n sc.τ (E τ') (fun o => lift2 (w.right_independent_of_basis_change τ') (X o)) := by
+  have hCondE : ∀ τ', w.nearResidues P sc.n sc.τ (E τ') (fun o => lift2 (w.galoisConjugateBasis τ') (X o)) := by
     intro τ'
     refine ⟨hNondegE τ', ?_⟩
     have h := hApprox.2 () τ'

@@ -80,8 +80,8 @@ theorem determinant_level_proof : DeterminantLevelStep := by
   have hnn : ∀ a : k, 0 ≤ valuationReal β a := fun a => NNReal.coe_nonneg _
   have hv1 : valuationReal β 1 = 1 := by simp [valuationReal]
   obtain ⟨h0, hValuationSpec4⟩ := hL k (valuationReal β) s r b u 1 hnn hv1
-  have h1 := (hValuationSpec4 (exists_prime_valuation_of_not_integral (valuationReal β) b u 1)).1 le_rfl
-  set C : ℝ≥0 := ⟨Real.exp (exists_prime_valuation_of_not_integral (valuationReal β) b u 1), (Real.exp_pos _).le⟩ with hCEq
+  have h1 := (hValuationSpec4 (logSupDividedDifferenceDet (valuationReal β) b u 1)).1 le_rfl
+  set C : ℝ≥0 := ⟨Real.exp (logSupDividedDifferenceDet (valuationReal β) b u 1), (Real.exp_pos _).le⟩ with hCEq
   have hC : 1 ≤ C := by
     rw [← NNReal.coe_le_coe]; exact Real.one_le_exp h0
   have hBoundC : ∀ a π, β (dividedDifference4 b (u a) π) ≤ C := by

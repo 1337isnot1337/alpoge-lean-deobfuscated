@@ -12,7 +12,7 @@ public import P.Auxiliary.L.LogarithmicGrowthBlockSizeLemmas
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+namespace AuxiliaryTheory.GrowthScaleModels.ExpBounds
 variable {R : GrowthScale} {a b c : ℕ → ℕ}
 
 noncomputable def logDeriv2 (W : HeightEstimateModel R a b c) (d : HeightEstimateModel.Datum3 R) (k : d.ι) : W.X :=
@@ -92,7 +92,7 @@ theorem exists_local_data_approx_blocks (W : HeightEstimateModel R a b c) (d : H
     ∃ τ : W.toHeightModel.LocalPointData, (∀ k i, Nat.Coprime (τ.u k i) (N i)) ∧ τ.m * v ≤ ∑ k, d.t k ∧
       τ.𝔞 = v * (∑ k, norm2 (logDeriv2 W d k) + secondErrorBound R.n r * √W.toHeightModel.topGram) ∧
       ∀ x, W.heightFunctional d x - (v * ∑ k, norm2 (logDeriv2 W d k) + (∑ k, d.t k) * (secondErrorBound R.n r * √W.toHeightModel.topGram)) * norm2 x ≤
-        τ.auxiliary_structure_of_components x := by
+        τ.weightedBusemannSlopeSum x := by
   classical
   choose B hB using fun k => exists_nat_mul_lt_le_add (d.t_pos k) hWitness
   obtain ⟨m, l, hl⟩ := exists_multiset_enumeration B
@@ -137,4 +137,4 @@ theorem exists_local_data_approx_blocks (W : HeightEstimateModel R a b c) (d : H
     change _ ≤ ∑ β, (Place2.fin (u β)).depth R * W.busemannSlope _ x (pt β)
     nlinarith [hsum, hSumGramEq, hWeightedGramBound, hmul]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+end AuxiliaryTheory.GrowthScaleModels.ExpBounds

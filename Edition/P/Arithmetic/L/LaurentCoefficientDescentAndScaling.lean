@@ -100,8 +100,8 @@ theorem coefficient_comparison_of_base_change (h : WithPointBounds) : CurveHeigh
   obtain ⟨J, hJMem⟩ := (h.hLaw2 K L x t).1.1 ht
   have X := (h.hLaw2 K L x t).2 J hJMem
   choose S hS using h.hExistsSet2 K L x t J hJMem
-  have H : ∀ k : ℕ, ∃ c : A →₀ K, z k ∈ combinedStageValue (k • point2 x) → (c.sum fun a e => e • ψ a) = z k := fun k => by
-    by_cases p : z k ∈ combinedStageValue (k • point2 x)
+  have H : ∀ k : ℕ, ∃ c : A →₀ K, z k ∈ riemannRochSpace (k • point2 x) → (c.sum fun a e => e • ψ a) = z k := fun k => by
+    by_cases p : z k ∈ riemannRochSpace (k • point2 x)
     · exact (Finsupp.mem_span_range_iff_exists_finsupp.1 (R.span k p)).imp fun _ e _ => e
     · exact ⟨0, fun q => (p q).elim⟩
   choose c hc using H

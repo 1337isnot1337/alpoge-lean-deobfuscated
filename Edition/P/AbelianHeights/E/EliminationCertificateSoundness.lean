@@ -32,11 +32,11 @@ private theorem exists_list_zip_of_forall_exists {α β : Type} (P : α → β �
 private theorem combine_take_drop_eq_append {n : ℕ}
     (hAddRelation : ∀ p q : SparsePoly, (SparsePoly.add p q).toMvPolynomial2 n = p.toMvPolynomial2 n + q.toMvPolynomial2 n)
     (hListSum2 : ∀ l : List (SparsePoly × SparsePoly),
-      (SparsePoly.add_sub_identity l).toMvPolynomial2 n = (l.map fun x => x.1.toMvPolynomial2 n * x.2.toMvPolynomial2 n).sum)
+      (SparsePoly.sumProducts l).toMvPolynomial2 n = (l.map fun x => x.1.toMvPolynomial2 n * x.2.toMvPolynomial2 n).sum)
     (cs l₁ l₂ : List SparsePoly) (h : cs.length = l₁.length + l₂.length) :
-    (SparsePoly.add (SparsePoly.add_sub_identity ((cs.take l₁.length).zip l₁))
-        (SparsePoly.add_sub_identity ((cs.drop l₁.length).zip l₂))).toMvPolynomial2 n =
-      (SparsePoly.add_sub_identity (cs.zip (l₁ ++ l₂))).toMvPolynomial2 n := by
+    (SparsePoly.add (SparsePoly.sumProducts ((cs.take l₁.length).zip l₁))
+        (SparsePoly.sumProducts ((cs.drop l₁.length).zip l₂))).toMvPolynomial2 n =
+      (SparsePoly.sumProducts (cs.zip (l₁ ++ l₂))).toMvPolynomial2 n := by
   have hz :
       cs.zip (l₁ ++ l₂) = (cs.take l₁.length).zip l₁ ++ (cs.drop l₁.length).zip l₂ := by
     conv_lhs => rw [← List.take_append_drop l₁.length cs]
@@ -132,7 +132,7 @@ theorem elimination_certificate_sound : CheckedCertificateFromValidChart := by
     simpa [PrimitiveElementChart.equations] using h
   obtain ⟨M, hMSpec, hM⟩ := exists_list_zip_of_forall_exists (fun (f : SparsePoly) (cs : List SparsePoly) =>
       cs.length = E.length ∧
-        (SparsePoly.add_sub_identity (cs.zip E)).toMvPolynomial2 (n + 1) =
+        (SparsePoly.sumProducts (cs.zip E)).toMvPolynomial2 (n + 1) =
           (SparsePoly.mul (code (n + 1) Δ) f).toMvPolynomial2 (n + 1))
       (ρ.map (SparsePoly.trunc n)) (by
         intro f hf
@@ -146,8 +146,8 @@ theorem elimination_certificate_sound : CheckedCertificateFromValidChart := by
           (SparsePoly.mul (SparsePoly.pow (SparsePoly.substituteLinearForm n (List.ofFn s.coefficients4)
               (code (n + 1) Δ)) N)
             (SparsePoly.pow (SparsePoly.substituteLinearForm n (List.ofFn s.coefficients4) e) N)).toMvPolynomial2 n =
-          (SparsePoly.add (SparsePoly.add_sub_identity (cf.1.zip ρ))
-            (SparsePoly.add_sub_identity (cf.2.zip fieldArith))).toMvPolynomial2 n)
+          (SparsePoly.add (SparsePoly.sumProducts (cf.1.zip ρ))
+            (SparsePoly.sumProducts (cf.2.zip fieldArith))).toMvPolynomial2 n)
       E (by
         intro e he
         obtain ⟨cs, hcs, hCoeffsSpec⟩ := hComposite n (ρ ++ fieldArith)

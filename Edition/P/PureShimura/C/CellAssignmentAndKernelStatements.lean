@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -27,7 +27,7 @@ def IntegralKernelBasisBounds : Prop := ∀ n, PureShimuraBounds2.WeightedTensor
 theorem IntegralKernelBasisBounds.to_combined_input : IntegralKernelBasisBounds  → boundedIntegralKernelStatement  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance IntegralKernelBasisBounds.coe : Coe (IntegralKernelBasisBounds ) (boundedIntegralKernelStatement ) := ⟨IntegralKernelBasisBounds.to_combined_input⟩
-def UniqueFixedPointNearby : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ x ∈ D.X, ∀ v, c * derivation_div_self_sub D x v ≤ 1 → ∃ x' ∈ D.X, derivation_div_self_sub D x x' ≤ c * derivation_div_self_sub D x v ∧
+def UniqueFixedPointNearby : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ x ∈ D.X, ∀ v, c * domainSeparation D x v ≤ 1 → ∃ x' ∈ D.X, domainSeparation D x x' ≤ c * domainSeparation D x v ∧
   (∀ y ∈ D.X, ad D.L ℝ v *ᵥ y = 0 ↔ y = x') ∧ ∀ w, ad D.L ℝ v *ᵥ w = 0 → ad D.L ℝ x' *ᵥ w = 0
 theorem UniqueFixedPointNearby.to_combined_input : UniqueFixedPointNearby  → CharacterizationStatement  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
@@ -50,7 +50,7 @@ def CellStabilizerFixesShift : Prop := uniformInDimension (degree19 := (PureShim
 theorem CellStabilizerFixesShift.to_combined_input : CellStabilizerFixesShift  → cellRespectsInvolutions  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance CellStabilizerFixesShift.coe : Coe (CellStabilizerFixesShift ) (cellRespectsInvolutions ) := ⟨CellStabilizerFixesShift.to_combined_input⟩
-def CellEigenstructureBounds : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ T C y y₁ h s τ κ, 0 < C → CellAssignment D T C y y₁ h → Lie.hFLe3 D.L y₁ h (s := s) τ κ →
+def CellEigenstructureBounds : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ T C y y₁ h s τ κ, 0 < C → CellAssignment D T C y y₁ h → Lie.OrthogonalTripotentDecomposition D.L y₁ h (s := s) τ κ →
   (∀ j, C * Real.log T ≤ τ j) ∧ (∀ μ : ℝ, ∃ S : Set (Vec2 D.n ℤ), (∀ v ∈ S, hPolar D y₁ (frameZeroSet v) ≤ T ^ c) ∧
     ⨆ ν ≥ μ, Module.End.eigenspace (ad D.L ℝ (∑ j, κ j)).mulVecLin ν = Submodule.span ℝ (frameZeroSet '' S)) ∧
   (∃ b : D.NilpotentConeData, EntrywiseAnalyticAt.CuspDirectionData b y₁ (∑ j, κ j) ∧ ∀ j, hPolar D y₁ (frameZeroSet (b.N j)) ≤ T ^ c) ∧ ∀ t, 0 < s → hasFamilySizeWithAdvice D (realSquareMatrix t) → t * t = 1 → hasBoundedDenominator T t →
@@ -59,7 +59,7 @@ theorem CellEigenstructureBounds.to_combined_input : CellEigenstructureBounds  �
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance CellEigenstructureBounds.coe : Coe (CellEigenstructureBounds ) (cellEigenspaceBounds ) := ⟨CellEigenstructureBounds.to_combined_input⟩
 def SmallPointNearFixedLocus : Prop := uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 32)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D X => ∀ B l y, D.EquivariantBasisChanges D l → hasBoundedDenominator B l → y ∈ IsTrivialOn D (realSquareMatrix l) → ∃ y₁ ∈ IsTrivialOn D (realSquareMatrix l),
-  IsReduced2 D ((X + B + 2) ^ c) y₁ ∧ ∀ Z, IsReduced2 D Z y → derivation_div_self_sub D y₁ y ≤ (X + B + Z + 2) ^ c
+  IsReduced2 D ((X + B + 2) ^ c) y₁ ∧ ∀ Z, IsReduced2 D Z y → domainSeparation D y₁ y ≤ (X + B + Z + 2) ^ c
 theorem SmallPointNearFixedLocus.to_combined_input : SmallPointNearFixedLocus  → nearbyBoundedFixedPoint  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance SmallPointNearFixedLocus.coe : Coe (SmallPointNearFixedLocus ) (nearbyBoundedFixedPoint ) := ⟨SmallPointNearFixedLocus.to_combined_input⟩
@@ -67,21 +67,21 @@ def SmallPointLocusReduction : Prop := NumericalDomainBounds → CellAssignmentC
 def EffectiveTailFlow : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ (a : D.NilpotentConeData) (j : Fin a.m) (s : ℝ), ∀ y ∈ D.X, 0 < s → c * s ^ 2 * hPolar D y (frameZeroSet (a.N j)) ≤ 1 →
   ∃ (β : ℂ → Vec2 D.n ℝ) (p : ℝ → ℝ), Tendsto p atTop atTop ∧ 1 / 2 ≤ p (-s) ∧
     (∀ f, D.IsHolomorphicAtIdentity f → DifferentiableOn ℂ (fun z => f (β z)) {z | -2 * s < z.im}) ∧ ∀ z : ℂ, -2 * s < z.im →
-      D.shift_invariant_of_le (a.coordVal (Pi.single j z)) y (β z) ∧ blockMinGram D (β z) * ‖D.idx5 (D.e2 (a.coordVal (Pi.single j z))) y‖ ^ 2 = p z.im * blockMinGram D y
+      D.IsAdjointDomainShift (a.coordVal (Pi.single j z)) y (β z) ∧ blockMinGram D (β z) * ‖D.idx5 (D.e2 (a.coordVal (Pi.single j z))) y‖ ^ 2 = p z.im * blockMinGram D y
 theorem EffectiveTailFlow.to_combined_input : EffectiveTailFlow  → effectiveRealTailBounds  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance EffectiveTailFlow.coe : Coe (EffectiveTailFlow ) (effectiveRealTailBounds ) := ⟨EffectiveTailFlow.to_combined_input⟩
 def TailDecayReduction : Prop := HasPairedFlagTransfer → CellAssignmentCover → CellStabilizerFixesShift → CellEigenstructureBounds → periodicDecayBound → EffectiveTailFlow → ModularFormTailDecay
 def PoincareSeriesProperties : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ M a k h (C : ℝ), 0 < M → 3 ∣ M → D.IsHolomorphicAtIdentity h → (∀ y ∈ D.X, ‖h y‖ ≤ C * (1 + ‖y‖) ^ a) →
-  c * (a + 1) ≤ k → D.hFLe3 M k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ Control D k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ ∀ y ∈ D.X, ∀ v, D.pm D.y₀ *ᵥ v = v →
-    HasSum (fun γ : D.level2 M => posDef_succ_smul_sub_of_form_le D v (EntrywiseAnalyticAt.certificateBoxes D γ.1 k h) y) (posDef_succ_smul_sub_of_form_le D v (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) y)
+  c * (a + 1) ≤ k → D.IsAutomorphicForm M k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ Control D k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ ∀ y ∈ D.X, ∀ v, D.pm D.y₀ *ᵥ v = v →
+    HasSum (fun γ : D.level2 M => directionalDeriv D v (EntrywiseAnalyticAt.certificateBoxes D γ.1 k h) y) (directionalDeriv D v (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) y)
 theorem PoincareSeriesProperties.to_combined_input : PoincareSeriesProperties  → poincareSeriesConverges  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance PoincareSeriesProperties.coe : Coe (PoincareSeriesProperties ) (poincareSeriesConverges ) := ⟨PoincareSeriesProperties.to_combined_input⟩
 def ModularFormDimSqBound : Prop := ∀ D₀, isIrreducibleDatum D₀ → ∀ n, PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition D₀).conj2 (PureShimuraBounds2.WeightedTensor.Condition n)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 40) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ D ι X k j (f : Fin j → Vec2 D.n ℝ → ℂ), isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X →
-  (∀ i, D.hFLe3 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * expTwoPiIDeriv D + 1)
+  (∀ i, D.IsAutomorphicForm 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * domainComplexDimension D + 1)
 theorem ModularFormDimSqBound.to_combined_input : ModularFormDimSqBound  → formDimensionSquareBound  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance ModularFormDimSqBound.coe : Coe (ModularFormDimSqBound ) (formDimensionSquareBound ) := ⟨ModularFormDimSqBound.to_combined_input⟩
 def DimensionBoundReduction : Prop := HasPairedFlagTransfer → ModelDimensionFormula → QuadraticFieldExtensionBound → NumericalDomainBounds → LocalChartExistence → EmbeddingConjugacy → SmallPointNearFixedLocus → ModularFormTailDecay → IsGenericPair → PeakSectionApprox → BoundedFixedPointRepresentatives → ModularFormDimSqBound
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

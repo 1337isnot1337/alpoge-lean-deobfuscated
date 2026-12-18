@@ -201,12 +201,12 @@ theorem product_deriv_bound_of_antitone (hWitness : ∀ a, v a ≤ 1) (hz : ∀ 
   have hValDet : v T.det = ∏ m : Fin r, v (prefixProduct z (m + 1)) := by
     rw [Matrix.det_of_lowerTriangular T fun m i hi => by rw [hT, if_neg (by simpa using hi)], map_prod]
     simp [hT]
-  have wronskian_det_eq_pow_mul_ratio_det : v (Matrix.of W).det = ∏ m : Fin r, v (prefixProduct z (m + 1)) := by
+  have hValDetW : v (Matrix.of W).det = ∏ m : Fin r, v (prefixProduct z (m + 1)) := by
     rw [← hValDet]
     refine v.map_eq_of_sub_lt (hValDet ▸ valuation_det_sub_det_lt hWitness (fun m i => ?_) close)
     rw [hT]
     split_ifs <;> simp
-  have ne : v (Matrix.of W).det ≠ 0 := wronskian_det_eq_pow_mul_ratio_det ▸ prod_ne_zero_iff.2 fun m _ => (pos _).ne'
+  have ne : v (Matrix.of W).det ≠ 0 := hValDetW ▸ prod_ne_zero_iff.2 fun m _ => (pos _).ne'
   obtain ⟨g, hg, le⟩ := exists_rows_mem_det_val_ge hWitness (W := Matrix.of W) hW ne
   choose a ha hg using hg
   choose L hL ha using ha
@@ -220,7 +220,7 @@ theorem product_deriv_bound_of_antitone (hWitness : ∀ a, v a ≤ 1) (hz : ∀ 
     exact mul_le_mul' (mul_le_of_le_one_right' (hWitness _)) (mul_le_of_le_one_right' (hWitness _))
   refine ⟨L, fun m => by have := hL m; omega, fun h₀ => ne (le_zero_iff.1 (by simpa [h₀] using le.trans top)), ?_⟩
   refine le_trans ?_ (le.trans top)
-  rw [wronskian_det_eq_pow_mul_ratio_det]
+  rw [hValDetW]
   exact prod_le_prod' fun m _ => valuation_le_prefix_product hWitness anti (iter_deriv_mem_products hh _ (by have := hL m; omega))
 
 end ArithmeticCore.Complete2.ProductDerivValuationBound

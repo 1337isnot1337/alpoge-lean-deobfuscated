@@ -10,7 +10,7 @@ public import P.Arithmetic.G.GenericCurveGenusSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial ArithmeticResults.Curves2 IntermediateField
 
 namespace NonModelLocusWitness
@@ -274,4 +274,4 @@ theorem non_model_locus_proper : NonModelLocusWitness := by
       rw [← hφ] at hG
       exact not_model_of_factorization φ hAB hA hB (left_ne_zero_of_mul (left_ne_zero_of_mul hDegNeZero))
         (right_ne_zero_of_mul (left_ne_zero_of_mul hDegNeZero)) (right_ne_zero_of_mul hDegNeZero) t y hG
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

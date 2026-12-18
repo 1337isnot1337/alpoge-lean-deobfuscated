@@ -16,12 +16,12 @@ namespace PureShimura2.GeometricPointStabilizers.bigN
 open Matrix Complex Metric PureShimura2.L PureShimura2.Z.Lattice5
 open PureShimura2.EntrywiseAnalyticAt (hasFamilySizeWithAdvice)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 open Siegel2.F (embed2)
 local notation "natPolynomialX" => (Polynomial.X : Polynomial ℕ)
 set_option maxSynthPendingDepth 3
 variable {D : Datum2}
-theorem coord_change_schedule_bound {scaleFactor20 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 scaleFactor20) (c : ThetaCoordinateChange D) (_ : D.n ≤ scaleFactor20) (_ : c.N ≤ scaleFactor20) (hbMem : PureShimuraBounds2.EffectiveBounds3.boundedChartWitnesses D scaleFactor20 c) (hS : ∀ g, hasFamilySizeWithAdvice D g → ∀ i j,
+theorem coord_change_schedule_bound {scaleFactor20 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 scaleFactor20) (c : ThetaCoordinateChange D) (_ : D.n ≤ scaleFactor20) (_ : c.N ≤ scaleFactor20) (hbMem : PureShimuraBounds2.EffectiveBounds3.boundedChartWitnesses D scaleFactor20 c) (hS : ∀ g, hasFamilySizeWithAdvice D g → ∀ i j,
     |g i j| ≤ scaleFactor20 * (1 + ‖g *ᵥ D.y₀‖) ∧ |g⁻¹ i j| ≤ scaleFactor20 * (1 + ‖g *ᵥ D.y₀‖)) (hB : ∀ i j, ‖c.B i j‖ ≤ scaleFactor20) :
     ∃ k ≤ PureShimuraBounds2.A 30 scaleFactor20, PureShimuraBounds2.Setup6.rowSchedule (fun _ : True => exists_big_bound c) k := by
   obtain ⟨Φ, T, ε0, K0, hPhiSpec, hK0Bound, hUnionProp, hParamSpec⟩ := hbMem
@@ -178,7 +178,7 @@ open Matrix MvPolynomial Metric
 local notation "natPolynomialX" => (Polynomial.X : Polynomial ℕ)
 set_option maxSynthPendingDepth 3
 variable {D : Datum2}
-theorem perturbed_grid_schedule_bound {scaleFactor20 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 scaleFactor20) (inducedMap : ∀ e, PureShimuraBounds2.Setup6.rowSchedule (fun h : PerturbedGridNonvanishing => h e) (2 * e + 3)) (k₀ : ℕ) (_ : k₀ ≤ scaleFactor20) (_ : D.n ≤ scaleFactor20) :
+theorem perturbed_grid_schedule_bound {scaleFactor20 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 scaleFactor20) (inducedMap : ∀ e, PureShimuraBounds2.Setup6.rowSchedule (fun h : PerturbedGridNonvanishing => h e) (2 * e + 3)) (k₀ : ℕ) (_ : k₀ ≤ scaleFactor20) (_ : D.n ≤ scaleFactor20) :
     ∃ c ≤ PureShimuraBounds2.A 30 scaleFactor20, PureShimuraBounds2.Setup6.rowSchedule (fun h : PerturbedGridNonvanishing => exists_indices_of_orbit_vanishing (D := D) h k₀) c := by
   have h0 := fun m => schedule_transfer_perturbed (inducedMap m)
   obtain ⟨c, k1_2, hc⟩ := PureShimuraBounds2.Setup6.exists_aeval_power_bound (k₀ + D.n * (2 * (natPolynomialX * (12 + 3 * natPolynomialX + 2 * natPolynomialX + natPolynomialX ^ (2 * D.n + 3) + 1) + natPolynomialX)))
@@ -242,7 +242,7 @@ local notation "natPolynomialX" => (Polynomial.X : Polynomial ℕ)
 set_option maxSynthPendingDepth 3
 def IsGenericPair {D : Datum2} (C : D.ThetaFamilyData) (k k₁ b : ℕ) : Prop := ∀ y V (B : ℕ) (X : ℝ), ‖y‖ ≤ b * (1 + X) → D.TorsionMatrixCompatibility V y → D.PrimePowerOrbitLocalSpec V B → 2 ≤ X → B ≤ X →
   Real.exp (-X) ≤ thetaMonomialSum D (C.θ 3) (C.𝒯 3) y → ∃ Y : ℕ, Y ≤ X ^ k₁ ∧ bigN (C.θ 3) V y (D.hFinMod V y) (Real.exp (X ^ k₁) ^ k) Y
-theorem separating_forms_schedule_bound {scaleFactor20 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 scaleFactor20) (idealUnit : Siegel2.F.domainAutomorphismProperties) (inducedMap : ∀ e, PureShimuraBounds2.Setup6.rowSchedule (fun h : PerturbedGridNonvanishing => h e) (2 * e + 3)) {S : Scheme2} {D : Datum2} {k k₁ wronskianProductTerm : ℕ} (_ : k ≤ scaleFactor20)
+theorem separating_forms_schedule_bound {scaleFactor20 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 scaleFactor20) (idealUnit : Siegel2.F.domainAutomorphismProperties) (inducedMap : ∀ e, PureShimuraBounds2.Setup6.rowSchedule (fun h : PerturbedGridNonvanishing => h e) (2 * e + 3)) {S : Scheme2} {D : Datum2} {k k₁ wronskianProductTerm : ℕ} (_ : k ≤ scaleFactor20)
     (_ : k₁ ≤ scaleFactor20) (k1_2 : 1 ≤ k₁) (down2 : D.n ≤ scaleFactor20) (proj2 : (killingMatrix2 D.L ℤ).det.natAbs ^ 2 ≤ scaleFactor20) (_ : (S.C D).r 3 ≤ scaleFactor20) (zero_add_shift_eq_mixed_add_zero : PureShimuraBounds2.ValuationMatrixBounds.ReductionFromThetaNorm wronskianProductTerm (S.C D))
     (h1 : IsGenericPair (S.C D) k k₁ wronskianProductTerm) : ∃ c ≤ PureShimuraBounds2.A 40 scaleFactor20, PureShimuraBounds2.Setup6.rowSchedule (fun h : SeparatingFormsExist2 S => h D) c := by
   have b := ((S.C D).base 3 three_pos dvd_rfl).1

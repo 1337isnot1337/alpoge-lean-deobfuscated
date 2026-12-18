@@ -12,8 +12,8 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HeightCountStatement
 open Matrix Polynomial PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.LatticeModel.H Complex
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Place2)
-variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {δ : SquareMatrix D.n ℚ}
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Place2)
+variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ}
 
 theorem exists_good_primes (T : Finset ℂ) (h : ∀ t ∈ T, IsAlgebraic ℚ t) : ∃ N : ℕ, 0 < N ∧ ∀ p (v : Place2 p), p.Prime → ¬ p ∣ N → ∀ t ∈ T, t ∈ v.V := by
   choose! y hyPos i using fun t m => ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).2 (h t m)).exists_integral_multiple
@@ -75,20 +75,20 @@ theorem localShiftPoint (sep : hasTranslationInvariantSize.TorsionReductionRigid
       mul_mem (cm _ (by split_ifs <;> simp [*])) (prod_mem fun y m' => have := Finset.mem_of_mem_erase m'
         mul_mem (cm _ (Finset.forall_mem_image₂.1 hD x m y this)) (sub_mem ⟨X, map_X _⟩ (cm _ (hS y this))))
   choose R hR using fun w : Fin 3 => this fun b => p * aeval b Q / p ^ (2 - w : ℕ)
-  have it : ∀ R : v.V[X], v.V.subtype.mapMatrix (aeval k R) * E = E * aeval (criterion_of_coordinate_denominators δ₀) (R.map v.V.subtype) := fun R => by
+  have it : ∀ R : v.V[X], v.V.subtype.mapMatrix (aeval k R) * E = E * aeval (ratMatrixToComplex δ₀) (R.map v.V.subtype) := fun R => by
     induction R using Polynomial.induction_on with
     | C a => ext; simp [algebraMap_eq_diagonal, diagonal_map, mul_comm]
     | add _ _ a a' => simp only [map_add, Polynomial.map_add, Matrix.add_mul, Matrix.mul_add, a, a']
     | monomial j a h =>
-      rw [pow_succ', mul_left_comm, map_mul, map_mul, Polynomial.map_mul, map_mul (aeval (criterion_of_coordinate_denominators δ₀)), Matrix.mul_assoc, h, map_X, aeval_X, aeval_X,
+      rw [pow_succ', mul_left_comm, map_mul, map_mul, Polynomial.map_mul, map_mul (aeval (ratMatrixToComplex δ₀)), Matrix.mul_assoc, h, map_X, aeval_X, aeval_X,
         ← Matrix.mul_assoc, ← Matrix.mul_assoc, q]
       rfl
-  refine ⟨of fun a a' => aeval k (R (σ.w a)) a a', show (p : ℂ) • (E * criterion_of_coordinate_denominators _) = v.V.subtype.mapMatrix (_ * _) * E from mulVec_injective
+  refine ⟨of fun a a' => aeval k (R (σ.w a)) a a', show (p : ℂ) • (E * ratMatrixToComplex _) = v.V.subtype.mapMatrix (_ * _) * E from mulVec_injective
     (funext ((annihilates_of_separable s).ext (f := mulVecLin _) (f' := mulVecLin _) fun b m z e => funext fun a => ?_))⟩
   have p0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
-  have e1 : criterion_of_coordinate_denominators (aeval δ₀ Q) *ᵥ z = _ := cast_aeval_mulVec_eigenvector e Q
+  have e1 : ratMatrixToComplex (aeval δ₀ Q) *ᵥ z = _ := cast_aeval_mulVec_eigenvector e Q
   have e2 := congrFun (congrArg (· *ᵥ z) (it (R (σ.w a)))) a
-  simp only [← mulVec_mulVec, aeval_mulVec_eigenvector2 (A := criterion_of_coordinate_denominators δ₀) e, hR, coe_aeval_eq_eval, mulVec_smul, Pi.smul_apply, smul_eq_mul,
+  simp only [← mulVec_mulVec, aeval_mulVec_eigenvector2 (A := ratMatrixToComplex δ₀) e, hR, coe_aeval_eq_eval, mulVec_smul, Pi.smul_apply, smul_eq_mul,
     show eval b _ = _ from Lagrange.eval_interpolate_at_node _ (Set.injOn_id _) m] at e2
   rw [mulVecLin_apply, mulVecLin_apply, smul_mulVec, ← mulVec_mulVec, e1, mulVec_smul, map_mul,
     RingHom.mapMatrix_apply, diagonal_map (map_zero _)]
@@ -96,9 +96,9 @@ theorem localShiftPoint (sep : hasTranslationInvariantSize.TorsionReductionRigid
   refine Eq.trans ?_ (congrArg (_ * ·) e2).symm
   by_cases n : (E *ᵥ z) a = 0
   · simp [n]
-  obtain ⟨κ, hKappaProp, hKappaBound⟩ := exists_integer_eigen_weight hBaseProp f (hP ▸ aeval_mulVec_eigenvector2 (A := criterion_of_coordinate_denominators δ₀) e P) n
+  obtain ⟨κ, hKappaProp, hKappaBound⟩ := exists_integer_eigen_weight hBaseProp f (hP ▸ aeval_mulVec_eigenvector2 (A := ratMatrixToComplex δ₀) e P) n
   have := hPairSpec z κ _ (fun q => n (by rw [q, mulVec_zero]; rfl)) (by
-    rw [L.ad_smul, smul_mulVec, ← hKappaProp, mul_smul, ← aeval_mulVec_eigenvector2 (A := criterion_of_coordinate_denominators δ₀) e P, ← hP]; rfl) e1
+    rw [L.ad_smul, smul_mulVec, ← hKappaProp, mul_smul, ← aeval_mulVec_eigenvector2 (A := ratMatrixToComplex δ₀) e P, ← hP]; rfl) e1
   have v0 := (Valuation.pos_iff v.V.valuation).2 p0
   have w := (σ.w a).2
   rw [if_pos ((v.V.valuation_le_one_iff _).1 (by

@@ -25,11 +25,11 @@ def pointSmoothModel (L R : Type) [Field L] [CommRing R] [Algebra R L] : Importe
   hom := 𝟙 _
   smooth := inferInstance
   separated := inferInstance
-  algInst2 := inferInstance
+  homQuasiCompact := inferInstance
   generic2 := Spec.map (CommRingCat.ofHom (algebraMap R L))
   isPullback := IsPullback.id_vert _
 
-theorem final_consequence : EquivariantFiltrationPair := fun L R _ _ _ => by
+theorem point_neron_model_exists : EquivariantFiltrationPair := fun L R _ _ _ => by
   refine ⟨_, pointSmoothModel L R, fun Y Y' y y' j _ h φ hφ => ⟨y, ⟨Category.comp_id _, ?_⟩, fun f hf => ?_⟩,
     inferInstanceAs (IsProper (𝟙 (Spec (.of R))))⟩
   · obtain rfl : φ = y' := (Category.comp_id _).symm.trans hφ

@@ -64,17 +64,17 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
     {𝓑 : IntegralBasisData k K} {M : Type} [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M)
     (a₀ a₁ : 𝓑.Index2) {n : ℕ} (Φ : Fin n → K) (varIndex2 columnIndex : 𝓑.Index2 → Fin n) (hs : ∀ b, Φ (varIndex2 b) = 𝓑.s b)
     (hd : ∀ b, Φ (columnIndex b) = 𝓑.D (𝓑.s b)) (ho : o ∉ Set.range j)
-    (hDetNe63 : (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det ≠ 0)
+    (hDetNe63 : (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).det ≠ 0)
     (hNormEvalNe : ∀ a, ∀ i ∉ Set.range j, normalizedEvaluation P j a i ≠ 0) :
     QuotOfSize2 (quotSizeBound (Fintype.card 𝓑.Index2)) (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2))
-        (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det ∧
+        (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).det ∧
       (∀ a, ∀ i ∉ Set.range j, QuotOfSize2 (quotSizeBound (Fintype.card 𝓑.Index2))
         (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2)) (normalizedEvaluation P j a i)) ∧
       ∀ i ∉ insert o (Set.range j),
         QuotOfSize2 (quotSizeBound (Fintype.card 𝓑.Index2)) (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2))
-          (ratio_const_of_sq_eq P j o a₀ a₁ i) ∧
+          (relativeEvalRatio P j o a₀ a₁ i) ∧
         QuotOfSize2 (quotSizeBound (Fintype.card 𝓑.Index2)) (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2))
-          (P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i)) ∧
+          (P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i)) ∧
         QuotOfSize2 (quotSizeBound (Fintype.card 𝓑.Index2)) (fun p : M × Fin n => P.x (.inr p.1) (Φ p.2))
           (normalizedFactor2 P j o a₀ a₁ i) := by
   classical
@@ -83,13 +83,13 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
   set I := Fintype.card 𝓑.Index2 with hI
   let MX : Matrix 𝓑.Index2 𝓑.Index2 (MvPolynomial (M × Fin n) ℤ) :=
     Matrix.of fun b c => MvPolynomial.X (j c, varIndex2 b)
-  set evalMatrix : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b with hMove
+  set evalMatrix : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => coordinateValue P (.inr (j c)) b with hMove
   let f : MvPolynomial (M × Fin n) ℤ →+* P.L := (MvPolynomial.aeval w).toRingHom
   have hfe : ∀ q, MvPolynomial.aeval w q = f q := fun q => rfl
   have hfX : ∀ p, f (MvPolynomial.X p) = w p := fun p => by simp [f]
   have hf : f.mapMatrix MX = evalMatrix := by
     ext b c
-    simp [MX, evalMatrix, hfX, hw, hs, mul_vec_eq_of_cm_fixed_torsion]
+    simp [MX, evalMatrix, hfX, hw, hs, coordinateValue]
   have hDetMap : f MX.det = evalMatrix.det := by rw [RingHom.map_det, hf]
   have hMapAdjugate : ∀ a b, f (MX.adjugate a b) = evalMatrix.adjugate a b := fun a b => by
     rw [← hf, ← RingHom.map_adjugate]
@@ -109,10 +109,10 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
     simp only [num, map_sum, map_mul, hMapAdjugate, hfX, normalizedEvaluation, Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [← mul_assoc, hdc]
-    simp [hw, hs, mul_vec_eq_of_cm_fixed_torsion]
+    simp [hw, hs, coordinateValue]
   have hMapDerivNumerator : ∀ a, ∀ i ∉ Set.range j, f (derivNumerator a i) = D * P.pd (.inr i) (normalizedEvaluation P j a i) := by
     intro a i hi
-    rw [ArithmeticCore.hData34.heightBound29.EvaluationDerivatives.pd_normalized_evaluation P j hi]
+    rw [ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives.pd_normalized_evaluation P j hi]
     simp only [derivNumerator, map_sum, map_mul, hMapAdjugate, hfX, Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [← mul_assoc, hdc]
@@ -166,8 +166,8 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
   have hWeightRightI := hNormEvalNe a₁ i hij
   have hWeightLeftO := hNormEvalNe a₀ o ho
   have hWeightRightO := hNormEvalNe a₁ o ho
-  have hWronsk := ArithmeticCore.hData34.heightBound29.EvaluationDerivatives.residue_ratio_eq_derivative_quotient P j a₀ a₁ hij hoNe hWeightLeftI hWeightLeftO hWeightRightO
-  have hPdIdentity : P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) = normalizedFactor2 P j o a₀ a₁ i * normalizedEvaluation P j a₀ i := by
+  have hWronsk := ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives.residue_ratio_eq_derivative_quotient P j a₀ a₁ hij hoNe hWeightLeftI hWeightLeftO hWeightRightO
+  have hPdIdentity : P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) = normalizedFactor2 P j o a₀ a₁ i * normalizedEvaluation P j a₀ i := by
     unfold ArithmeticResults.Curves2.normalizedFactor2
     rw [div_mul_cancel₀ _ hWeightLeftI]
   set W := num a₀ i * derivNumerator a₁ i + -(num a₁ i * derivNumerator a₀ i) with hW
@@ -184,7 +184,7 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
       (hDegTransfer (by omega) (hmul (hNumBounded _ _) (hNumBounded _ _))) (hDegTransfer (by omega) (hmul (hNumBounded _ _) (hNumBounded _ _)))
       (by rw [hfe, map_mul]; exact mul_ne_zero hRightO hLeftI) ?_
     simp only [hfe, map_mul, hnum]
-    unfold ratio_const_of_sq_eq
+    unfold relativeEvalRatio
     field_simp
   · refine quot_of_size_of_eval w (num a₀ o * W) (num a₁ o * (num a₀ i * num a₀ i))
       (hDegTransfer (by omega) (hmul (hNumBounded _ _) hWBounded))

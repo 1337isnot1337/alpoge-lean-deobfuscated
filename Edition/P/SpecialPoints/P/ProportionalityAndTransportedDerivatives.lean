@@ -13,9 +13,9 @@ import P.PureShimura.E.EigenvectorsOfComplexStructure
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -38,17 +38,17 @@ structure PointCountHypotheses : Prop where
   hDistLe6 : TraceBallsContractibleAndCovering
   b2 : TraceBallProperties
   rowSchedule : RationalProjection2.spanCondition
-  gp : hPowDiv2.QuadraticFieldExtensionBound
+  gp : SubdataAndModularForms.QuadraticFieldExtensionBound
   hOrderAux : RetractionForLocalCharts
-  li : GaloisAnnihilatorHeightBound
+  li : AnalyticDilationRigidity
 section
 variable {κ : Type} {a b c : κ → ℂ}
-theorem symm11 : Orthogonal2 a b → Orthogonal2 b a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
-theorem trans7 : Orthogonal2 a b → Orthogonal2 b c → Orthogonal2 a c := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ => ⟨t * s, mul_ne_zero h' h, by rw [e', e, smul_smul]⟩
-theorem proportional_of_eq_smul {s : ℂ} (n : b ≠ 0) (e : b = s • a) : Orthogonal2 a b := ⟨s, fun z => n (by rw [e, z, zero_smul]), e⟩
-theorem proportional_of_ring_auto (σ : ℂ ≃+* ℂ) : Orthogonal2 (σ ∘ a) (σ ∘ b) → Orthogonal2 a b := fun ⟨s, h, e⟩ =>
+theorem symm11 : NonzeroScalarProportional a b → NonzeroScalarProportional b a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
+theorem trans7 : NonzeroScalarProportional a b → NonzeroScalarProportional b c → NonzeroScalarProportional a c := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ => ⟨t * s, mul_ne_zero h' h, by rw [e', e, smul_smul]⟩
+theorem proportional_of_eq_smul {s : ℂ} (n : b ≠ 0) (e : b = s • a) : NonzeroScalarProportional a b := ⟨s, fun z => n (by rw [e, z, zero_smul]), e⟩
+theorem proportional_of_ring_auto (σ : ℂ ≃+* ℂ) : NonzeroScalarProportional (σ ∘ a) (σ ∘ b) → NonzeroScalarProportional a b := fun ⟨s, h, e⟩ =>
   ⟨σ.symm s, (map_ne_zero _).2 h, funext fun i => σ.injective ((congrFun e i).trans (by simp))⟩
-theorem proportional_of_products_eq {n : ℕ} {t : ℂ} (n0 : 0 < n) (z : b ≠ 0) (h : ∀ I : Fin n → κ, ∏ l, b (I l) = t * ∏ l, a (I l)) : Orthogonal2 a b := by
+theorem proportional_of_products_eq {n : ℕ} {t : ℂ} (n0 : 0 < n) (z : b ≠ 0) (h : ∀ I : Fin n → κ, ∏ l, b (I l) = t * ∏ l, a (I l)) : NonzeroScalarProportional a b := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 z
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero n0.ne'
   refine proportional_of_eq_smul (s := t * a i ^ n / b i ^ n) z (funext fun j => ?_)
@@ -98,7 +98,7 @@ theorem hat (s : ℂ) : K.hat w (slashAction w ψ J f) =ᶠ[𝓝 (s, K.cd x)] K.
 theorem holomorphic (h : isChartAnalyticAt D f (ψ x)) : isChartAnalyticAt D (slashAction w ψ J f) x :=
   chartAnalytic_of_hat_analytic K l.m one_ne_zero (((analyticAt_hat K l.mem_hom_iff_intertwines h _).comp_of_eq (l.hAnalytic2 1) (l.val 1)).congr (l.hat 1).symm)
 theorem exceptionRateNNReal (i : Fin r) : (θ' · i) =ᶠ[𝓝[D.X] x] slashAction k ψ J (θ · i) := l.e.mono fun _ m => congrFun m.2 i
-theorem admissible_of_choice : Orthogonal2 (θ (ψ x)) (θ' x) := ⟨_, pow_ne_zero k l.n, (l.e.self_of_nhdsWithin l.m).2⟩
+theorem admissible_of_choice : NonzeroScalarProportional (θ (ψ x)) (θ' x) := ⟨_, pow_ne_zero k l.n, (l.e.self_of_nhdsWithin l.m).2⟩
 theorem inj (h : ∀ i, isChartAnalyticAt D (θ · i) (ψ x)) (i : IsNondegenerate K k θ' x 1) : Function.Injective (fderiv ℂ (productCoeff K ψ J) (1, K.cd x)) :=
   (injective_iff_map_eq_zero _).2 fun u e => i u fun j => by
     rw [((hat_eventuallyEq K l.m (l.exceptionRateNNReal j) 1).trans (l.hat 1)).fderiv_eq, fderiv_comp _ (l.val 1 ▸ (analyticAt_hat K l.mem_hom_iff_intertwines (h j) _).differentiableAt)
@@ -130,7 +130,7 @@ theorem monomialProduct (j : K.J d k f f') : isChartAnalyticAt D f d.y ∧ isCha
 theorem jet_relation_mapped (j : K.J d k f f') : K.J d k (iteratedPderiv4 K k f z) (iteratedPderiv4 K k f' (d.τ z)) :=
   JetCorrespondenceAlgebra.IsGaloisJetCorrespondence.congr (JetCorrespondenceAlgebra.IsGaloisJetCorrespondence.coordWeight (vectorField_analyticAt K) j z) (derivative_hat_eventually_eq H d.ok.1 (monomialProduct H j).1 1) (derivative_hat_eventually_eq H d.ok.2.1 (monomialProduct H j).2.1 _)
 theorem holomorphic (m : f ∈ D.polynomialGrowthFunctions) (hx : x ∈ D.X) : isChartAnalyticAt D f x := (H.it D f).1.1 m.1 x hx
-theorem real_matrix_action_eq (K : LocalAlgebraicChart D) (a : hasFamilySizeWithAdvice D g) (hx : x ∈ D.X) : effective_etale_lifting_of_growth D (g.map ofReal) k f x = certificateBoxes D g k f x :=
+theorem real_matrix_action_eq (K : LocalAlgebraicChart D) (a : hasFamilySizeWithAdvice D g) (hx : x ∈ D.X) : weightedPullback D (g.map ofReal) k f x = certificateBoxes D g k f x :=
   congrArg (f · / _) (H.hcLe2 D K _ (isAutomorphism_map_ofReal a.1) x hx _ (movesTo_map_ofReal2 (a.2 x hx))).1
 theorem mapped_derivative_action_comm (a : hasFamilySizeWithAdvice D g) (hy : y ∈ D.X) (h : isChartAnalyticAt D f (g *ᵥ y)) :
     iteratedPderiv4 K k (certificateBoxes D g k f) (0, ξ) y = certificateBoxes D g k (iteratedPderiv4 K k f (0, g.map ofReal *ᵥ ξ)) y :=
@@ -160,11 +160,11 @@ theorem IsNondegenerate.powAct (i : IsNondegenerate K k θ d.y 1) (j : K.IsCompo
     simpa [vectorField_on_B_image, Prod.ext_iff, funext_iff] using this
   obtain ⟨u, rfl⟩ := LinearMap.injective_iff_surjective.1 ((injective_iff_map_eq_zero L).2 fun u e => a u fun _ => by rw [e, map_zero]) u
   rw [a u e, map_zero]
-theorem o097893 {U : Set (Vec2 D.n ℝ)} (hy : y ∈ D.X) (u : U ∈ 𝓝[D.X] y) : ∃ S ⊆ U, PolynomialAction D S ∧ IsPreconnected S ∧ y ∈ S :=
+theorem exists_preconnected_relOpen_nhds_subset {U : Set (Vec2 D.n ℝ)} (hy : y ∈ D.X) (u : U ∈ 𝓝[D.X] y) : ∃ S ⊆ U, PolynomialAction D S ∧ IsPreconnected S ∧ y ∈ S :=
   let ⟨ρ, _, a, _, b, _⟩ := (H.hDistLe6 D y hy).2.2.2 U u
   ⟨_, b, (H.b2 D y hy ρ).1, Set.inter_self (shiftedVertexProduct D y ρ) ▸ (H.hDistLe6 D y hy).2.2.1 y hy ρ, ((H.b2 D y hy ρ).2.1 a).1⟩
 theorem expansion_transfer {k' r' a : ℕ} {coeffFamily3 : _ → Fin r' → ℂ} (B₀ : ExpansionTermIndex (D := D) 3 k' coeffFamily3) (e : k = k' * a) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (B : ExpansionTermIndex M k θ)
-    (S : PreservesProjectiveImage d.σ θ) (hx : x ∈ D.X) (p : Orthogonal2 (d.σ ∘ θ d.y) (θ x)) : ∃ θ' ψ J, K.IsComponentwiseRelated d k θ θ' ∧ paddedTensor K k θ θ' ψ J d.y' ∧ ψ d.y' = x := by
+    (S : PreservesProjectiveImage d.σ θ) (hx : x ∈ D.X) (p : NonzeroScalarProportional (d.σ ∘ θ d.y) (θ x)) : ∃ θ' ψ J, K.IsComponentwiseRelated d k θ θ' ∧ paddedTensor K k θ θ' ψ J d.y' ∧ ψ d.y' = x := by
   subst e
   choose f j using fun i => (H.logDetDefect D K _ _ _ d.ok.1 ((H.pf D K _ _ _ B₀ _ d.ok.1 a).1 _
     (ModularDescentOfCorrespondences.growthRate H.cn H.haStep H.finiteIndex M0 (B.2.2.1 i) (one_mem _)).2)).1 d rfl
@@ -185,4 +185,4 @@ theorem expansion_transfer {k' r' a : ℕ} {coeffFamily3 : _ → Fin r' → ℂ}
   exact smul_ne_zero s0 (o.model.ne x hx) (e.symm.trans ((l.self_of_nhdsWithin d.ok.2.1).2.trans (by rw [z, zero_pow B.2.1.ne', zero_smul])))
 end
 
-end PureShimuraBounds2.hBetaLe5.CoordPolynomial
+end PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial

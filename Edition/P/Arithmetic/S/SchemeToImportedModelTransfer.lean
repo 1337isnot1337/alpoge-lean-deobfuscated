@@ -176,7 +176,7 @@ def reductionBound3 (b : ℕ) : ℕ := 2 ^ chartLevel b * b * (chartLevel b + 4 
 def stageExponentBound (transferCost : ℕ → ℕ → ℕ) (b : ℕ) : ℕ :=
   reductionBound3 b + transferCost b (2 ^ chartLevel b + 1) * (4 * reductionBound3 b + 1)
 
-def exponent_le_vanishing_bound (transferCost : ℕ → ℕ → ℕ) (b : ℕ) : ℕ :=
+def modelTransferBound (transferCost : ℕ → ℕ → ℕ) (b : ℕ) : ℕ :=
   b + 2 * modelHeightConstant2 b + 1 + 2 * 2 ^ chartLevel b + stageExponentBound transferCost b + chartDegreeAllowance b + 4 * reductionBound3 b
 
 def stageCountBound (transferCost : ℕ → ℕ → ℕ) (b : ℕ) : ℕ := b * (3 * (2 * stageExponentBound transferCost b + 1) ^ b)
@@ -188,7 +188,7 @@ open AuxiliaryTheory ArithmeticCore.UniformSelection.Core ArithmeticCore.Uniform
 
 def schemeToModelInputSize (transferCost : ℕ → ℕ → ℕ) (b : ℕ) : ℕ :=
   auxiliarySchemeSize b (stageCountBound transferCost b) (chartLevel b) (stageExponentBound transferCost b + reductionBound3 b + chartDegreeAllowance b + 1) +
-    (5 * b + 2 ^ chartLevel b + 4 * reductionBound3 b + exponent_le_vanishing_bound transferCost b + 3 * stageCountBound transferCost b + 3) +
+    (5 * b + 2 ^ chartLevel b + 4 * reductionBound3 b + modelTransferBound transferCost b + 3 * stageCountBound transferCost b + 3) +
     (chartDegreeAllowance b + reductionBound3 b + stageExponentBound transferCost b * b ^ 2 + stageExponentBound transferCost b + 1)
 
 theorem scheme_to_model_transfer (hCharP : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p], AuxVar.AuxiliaryPolynomials p K)
@@ -228,7 +228,7 @@ theorem scheme_to_model_transfer (hCharP : ∀ (p : ℕ) [Fact p.Prime] (K : Typ
   have hNonneg : 0 ≤ stageExponentBound transferCost b * b ^ 2 := Nat.zero_le _
   refine model_bound_of_scheme_bounds (valuation_bound_of_arithmetic_inputs normalized_order_int_of_inertia_fixed normalized_order_denominator_bound normalized_order_laws exists_bounded_rounding prime_class_multipliers exceptional_prime_log_bound (archimedean_scaling_of_rounding exists_bounded_rounding))
     prime_class_multipliers 𝓜 (c := 4 * chartWeightParameter b) (D₀ := D₀) (C₁ := modelHeightConstant2 b) (l := chartLevel b) (W := W) (dg := b)
-    (C := transferCost b (2 ^ chartLevel b + 1)) (A := stageExponentBound transferCost b) (k' := exponent_le_vanishing_bound transferCost b)
+    (C := transferCost b (2 ^ chartLevel b + 1)) (A := stageExponentBound transferCost b) (k' := modelTransferBound transferCost b)
     (J₀ := dyadicThreshold (schemeToModelInputSize transferCost b) m) hs hk (by omega) ?_ hKLeB ?_ ?_ ?_
     (fun _ _ _ _ _ _ _ hIndexJ hκ ht hdl hLast => model_value_bounds_of_size 𝓜 hk hKLeB hSLeB hGen.1 hGen.2.1 hGen.2.2.1 hIndexJ hκ ht hdl hLast)
     (buildAuxiliaryModel 𝓜 _ (chartLevel b) (4 * chartWeightParameter b) W D₀) (fun _ => rfl) (build_auxiliary_model_spec 𝓜 _ _ _ _) ?_
@@ -240,7 +240,7 @@ theorem scheme_to_model_transfer (hCharP : ∀ (p : ℕ) [Fact p.Prime] (K : Typ
     gcongr
   · rw [stageExponentBound]
     gcongr
-  · rw [exponent_le_vanishing_bound]
+  · rw [modelTransferBound]
     omega
   · have hpos : 0 < schemeToModelInputSize transferCost b := by omega
     have hmul := Nat.le_mul_of_pos_right (dyadicThreshold (schemeToModelInputSize transferCost b) m) hpos
@@ -249,7 +249,7 @@ theorem scheme_to_model_transfer (hCharP : ∀ (p : ℕ) [Fact p.Prime] (K : Typ
   · intro stage4 cp hcp p _ hp hA
     subst hD0Def hW
     exact exists_weighted_coordinate_duals hResidueClosure 𝓜 hs (chart_degree_le_uniform_bound hGen) hc hSizeBound _ (build_auxiliary_model_spec 𝓜 _ _ _ _ stage4) cp hcp p hp hA
-  · rw [exponent_le_vanishing_bound]
+  · rw [modelTransferBound]
     omega
   · rintro f (_ | i)
     · exact Polynomial.natDegree_X_le.trans (by omega)

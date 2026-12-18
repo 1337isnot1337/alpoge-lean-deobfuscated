@@ -1045,7 +1045,7 @@ become a valid input (L76), gains linearity and height bounds from the list lemm
 degree is zero (L80–L84). Finally the degree-zero deciders — whose specifications are
 `DominantDegreeZeroDecisions`
 ([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L133-L135)), supplied by
-[`simpleDominantPositivityProof`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L33-L33) — are
+[`dominantDegreeZeroNonnegativityDeciders`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L33-L33) — are
 instantiated with this discharged promise for both the global
 ([L86–L91](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L86-L91)) and ultimate
 ([L93–L98](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L93-L98)) tests. No new search or

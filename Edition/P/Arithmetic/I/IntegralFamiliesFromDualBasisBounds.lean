@@ -1,6 +1,6 @@
 /- Reading edition
-Combines valuation estimates for regular differentials with linear independence of
-parameter powers to construct integral families under a subsingleton index hypothesis.
+When the index type is a subsingleton, use independence of parameter powers to construct integral
+families. In the other case, apply valuation estimates for the coefficients of regular differentials.
 -/
 
 module
@@ -14,7 +14,7 @@ public import P.Arithmetic.U.UniformizerExistenceProof
 
 noncomputable section
 namespace ArithmeticCore.Deduction2.RationalValues2
-open Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticCore.hData34
+open Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticCore.HankelDeterminantsAndCurves
 
 variable {k K : Type} [Field k] [CharZero k] [Field K] [Algebra k K]
 
@@ -26,7 +26,7 @@ theorem valuation_t_mul_deriv_lt_one (𝓑 : IntegralBasisData k K) {O : Valuati
     O.valuation (𝓑.t * 𝓑.D u) < 1 := by
   have hfin : FiniteDimensional k⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
   have hTrans := 𝓑.transcendental
-  have hScalarCondition : 𝓑.t ≠ 0 := hTrans.ne_zero
+  have htNeZero : 𝓑.t ≠ 0 := hTrans.ne_zero
   obtain ⟨π, hπ⟩ := uniformizer_exists k K 𝓑.t hTrans hfin O hO ⟨𝓑.t, ht⟩
   have hPiTranscendental : Transcendental k π := RegularDifferentialCriterion.uniformizer_transcendental3 hO hπ
   have hFinite : FiniteDimensional k⟮π⟯ K := UniformizerDifferentialGeneration.finite_dimensional_adjoin_transcendental2 hTrans hfin hPiTranscendental
@@ -37,20 +37,20 @@ theorem valuation_t_mul_deriv_lt_one (𝓑 : IntegralBasisData k K) {O : Valuati
     have h1 : 1 < O.valuation 𝓑.t := by
       by_contra h
       exact ht ((O.valuation_le_one_iff _).1 (not_lt.1 h))
-    exact (Valuation.one_lt_val_iff _ hScalarCondition).1 h1
+    exact (Valuation.one_lt_val_iff _ htNeZero).1 h1
   have hModel : TowerMatchesFrame k K 𝓑.t⁻¹ X O := ⟨hO, hInvMem, by rwa [aeval_X]⟩
   have hResult := (establish_uniformizer_derivative_bound d_mem_uniformizer_span k K 𝓑.t⁻¹ X O π hInvTrans hFiniteAdjoinInv irreducible_X hModel hπ).1
-  have hDerivBound := UniformizerDerivativeBound.d_eq_directional_derivative_smul hTrans
+  have hDuEqSmul := UniformizerDerivativeBound.d_eq_directional_derivative_smul hTrans
     (UniformizerDerivativeBound.parameter_differential_ne_zero_spans hPiTranscendental).1 u
-  have hPiDerivBound := UniformizerDerivativeBound.d_eq_directional_derivative_smul hTrans
+  have hDPiEqSmul := UniformizerDerivativeBound.d_eq_directional_derivative_smul hTrans
     (UniformizerDerivativeBound.parameter_differential_ne_zero_spans hInvTrans).1 π
   have hau := d_mem_uniformizer_span k K 𝓑.t hTrans hfin O π hO hπ u hu
   set a := differentialRatio k K π u
   set b := differentialRatio k K 𝓑.t⁻¹ π
   have e1 : 𝓑.D u = a * 𝓑.D π := by
-    simpa using congrArg 𝓑.D.liftKaehlerDifferential hDerivBound
+    simpa using congrArg 𝓑.D.liftKaehlerDifferential hDuEqSmul
   have e2 : 𝓑.D π = b * 𝓑.D 𝓑.t⁻¹ := by
-    simpa using congrArg 𝓑.D.liftKaehlerDifferential hPiDerivBound
+    simpa using congrArg 𝓑.D.liftKaehlerDifferential hDPiEqSmul
   have hDInv : 𝓑.D 𝓑.t⁻¹ = -(𝓑.t ^ 2)⁻¹ := by
     rw [Derivation.leibniz_inv, 𝓑.hTrans4, smul_eq_mul, mul_one, inv_pow]
   have hw : -(a * (b * aeval 𝓑.t⁻¹ (X : k[X]) / π)) ∈ O := O.neg_mem _ (O.mul_mem _ _ hau hResult)

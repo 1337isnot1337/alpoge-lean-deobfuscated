@@ -282,7 +282,7 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
   obtain ⟨levelThetaCoord, -, -, -, -, nonarch_sum_le_bound2, -, det_valuation_le_prod⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
   set y : Φ → Fin r → 𝒮.𝔸.L := fun f a => logDerivFamily X v f a with hy
   set xs : ℕ → Φ → Fin r → ℚ := fun i f a => 𝒮.𝔸.val i (y f a) with hxs
-  set weightedSections : ℕ → Option Nat.Primes → Φ → Fin r → ℚ := fun i w => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w with hDef22
+  set weightedSections : ℕ → Option Nat.Primes → Φ → Fin r → ℚ := fun i w => admissiblePlaceMatrix X Φ (logDerivFamily X v) i w with hDef22
   set ρ : ℕ → ℝ := fun i => Real.exp (-μ * 𝒮.J i) with hρ
   set Lower2 : ℕ → ℕ := fun i => ∏ p : Φ × Fin r, (xs i p.1 p.2).den with hSumBound7
   set weights5 : ℕ → ℝ := fun i => 1 + ∑ p : Φ × Fin r, |(xs i p.1 p.2 : ℝ)| with hMatrixDef3
@@ -317,10 +317,10 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
     by_cases h : X.admissibleTermAssignment i w f
     · left
       funext a
-      simp [hDef22, importedIteratedJumpAckermannBound, h, hxs, hy]
+      simp [hDef22, admissiblePlaceMatrix, h, hxs, hy]
     · right
       funext a
-      simp [hDef22, importedIteratedJumpAckermannBound, h]
+      simp [hDef22, admissiblePlaceMatrix, h]
   have hJac : ∀ᶠ i in 𝒮.U, ∀ g : Fin r → Φ, (Matrix.of fun b a => xs i (g b) a).det ≠ 0 →
       logJacobianDet v (fun k => (g k : X.K)) ≠ 0 := by
     refine ((Filter.eventually_all.2 fun g : Fin r → Φ => det_valuation_le_prod (Fin r) (Matrix.of fun b a => y (g b) a)).and
@@ -361,8 +361,8 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
       obtain ⟨g, c, hDetNe55, hcb, hsum⟩ := hi.2.1 w
       have imported_bound_spec : ∀ k, X.admissibleTermAssignment i w (g k) := fun k => by
         by_contra hk
-        exact hDetNe55 (Matrix.det_eq_zero_of_row_eq_zero k fun a => by simp [hDef22, importedIteratedJumpAckermannBound, hk])
-      have hAction4 : ∀ k a, weightedSections i w (g k) a = xs i (g k) a := fun k a => by simp [hDef22, importedIteratedJumpAckermannBound, imported_bound_spec k, hxs, hy]
+        exact hDetNe55 (Matrix.det_eq_zero_of_row_eq_zero k fun a => by simp [hDef22, admissiblePlaceMatrix, hk])
+      have hAction4 : ∀ k a, weightedSections i w (g k) a = xs i (g k) a := fun k a => by simp [hDef22, admissiblePlaceMatrix, imported_bound_spec k, hxs, hy]
       have hMapEq2 : (Matrix.of fun b a => weightedSections i w (g b) a) = Matrix.of fun b a => xs i (g b) a := by
         ext b a
         exact hAction4 b a
@@ -425,7 +425,7 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
         refine Finset.sum_congr rfl fun b _ => ?_
         rw [hEAux6, mul_comm]
         congr 1
-        simp [hDef22, importedIteratedJumpAckermannBound, haLe4, hxs, hy]
+        simp [hDef22, admissiblePlaceMatrix, haLe4, hxs, hy]
       rw [e1]
       refine (hi.2.1 w ⟨f, hf⟩ a).trans ?_
       rcases w with _ | q

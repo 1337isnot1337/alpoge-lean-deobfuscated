@@ -1,6 +1,6 @@
 /- Reading edition
-Combines several height and conductor hypotheses into a bound on the naive curve height
-over number fields, using an explicit linear rearrangement and the estimate log 1728 ≤ 28.
+Combine the estimates over number fields to control the maximum of the log minimal
+discriminant and a shifted j-invariant height. Separate the two terms to obtain both bounds.
 -/
 
 module

@@ -10,8 +10,8 @@ set_option autoImplicit false
 
 namespace ProjectiveVarieties2.K
 
-theorem hOneLe11.ex (o : ImportedAssumptions) {k E : Type} [Field k] [CharZero k] [Field E] [Algebra k E] (A : Subalgebra k E) (fg : A.FG)
-    (fr : IsFractionRing A E) : ∃ 𝓛, hOneLe11.MonomialCertificate A 𝓛 := by
+theorem LogJacobianValuation.ex (o : ImportedAssumptions) {k E : Type} [Field k] [CharZero k] [Field E] [Algebra k E] (A : Subalgebra k E) (fg : A.FG)
+    (fr : IsFractionRing A E) : ∃ 𝓛, LogJacobianValuation.MonomialCertificate A 𝓛 := by
   have hOSpec := o.patchAux k E A fg
   have : Algebra.FiniteType k A := (Subalgebra.fg_iff_finiteType A).1 fg
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
@@ -28,6 +28,6 @@ theorem hOneLe11.ex (o : ImportedAssumptions) {k E : Type} [Field k] [CharZero k
   · exact ProjectiveVarieties2.B.OrbitDistance.mem_hom_iff_intertwines (R := A) O (fun r => hO r r.2)
       (ProjectiveVarieties2.DerivationIntegrality3.holomorphic A fg hOSpec q fun _ _ _ => o.mem_range_of_mem_all_dvr (integralClosure A E) E q fun O' hOMem h => hq O' ⟨hOMem, h⟩)
 
-theorem atlas_of_assumptions : ImportedAssumptions → DerivationIntegrality5 → AdmissibleSetExistence2 := fun o _ _ _ _ _ _ _ _ _ _ _ y μ F hF => hOneLe11.exists_finite_form_specialization o (hOneLe11.ex o) y μ F hF
+theorem atlas_of_assumptions : ImportedAssumptions → DerivationIntegrality5 → AdmissibleSetExistence2 := fun o _ _ _ _ _ _ _ _ _ _ _ y μ F hF => LogJacobianValuation.exists_finite_form_specialization o (LogJacobianValuation.ex o) y μ F hF
 
 end ProjectiveVarieties2.K

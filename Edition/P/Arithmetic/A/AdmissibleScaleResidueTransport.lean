@@ -6,7 +6,7 @@ shows residues propagate along transitive forward steps to yield admissible scal
 import P.Arithmetic.L.LexicographicValuationMaximumPrinciple
 
 noncomputable section
-namespace ArithmeticCore.GaussNorm.hKDLeW
+namespace ArithmeticCore.GaussNorm.DirectionalValuationTransport
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm ArithmeticCore.GaussNorm.CoverLemmas ArithmeticCore.GaussNorm.ComplexDegreeBound
 
 variable {K F : Type} [NormedField K] [Field F] [Algebra K F] {D : Derivation K F F}
@@ -327,4 +327,4 @@ by
   exact ⟨res.1, c, hCSpec, res.2⟩
 end SubalgebraBase
 
-end ArithmeticCore.GaussNorm.hKDLeW
+end ArithmeticCore.GaussNorm.DirectionalValuationTransport

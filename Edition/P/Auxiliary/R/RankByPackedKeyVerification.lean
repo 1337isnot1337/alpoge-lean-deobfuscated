@@ -19,15 +19,15 @@ attribute [local instance] Val.empty2
 
 variable {ι X J : Type} [Fintype X] [Fintype J]
 
-def scaled_adjoint_product_nonneg (f : X → ℕ) (x : X) : ℕ := #{y | f y < f x}
+def rank (f : X → ℕ) (x : X) : ℕ := #{y | f y < f x}
 
-lemma rank_le_card (f : X → ℕ) (x : X) : scaled_adjoint_product_nonneg f x ≤ card X := by
+lemma rank_le_card (f : X → ℕ) (x : X) : rank f x ≤ card X := by
   exact Finset.card_le_univ _
 
-lemma rank_eq_sorted_index {f : X → ℕ} {m : ℕ} (q : X ≃ Fin m) (h : StrictMono fun i => f (q.symm i)) (x : X) : scaled_adjoint_product_nonneg f x = q x := by
+lemma rank_eq_sorted_index {f : X → ℕ} {m : ℕ} (q : X ≃ Fin m) (h : StrictMono fun i => f (q.symm i)) (x : X) : rank f x = q x := by
   have key : ∀ y, f y < f x ↔ q y < q x := fun y => by
     simpa using h.lt_iff_lt (a := q y) (b := q x)
-  unfold scaled_adjoint_product_nonneg
+  unfold rank
   simp_rw [key]
   rw [Finset.card_equiv q (t := Finset.Iio (q x)) (by simp), Fin.card_Iio]
 
@@ -82,10 +82,10 @@ private lemma sorted_list_constraints_iff_rank {h w n : ℕ} (hn : card X = n + 
         Sum.elim (fun z => Sum.elim (levelStepCount z) (binaryDecode w (e z))) L j =
           Sum.elim (fun z => Sum.elim (levelStepCount z) (binaryDecode w (e z))) L j') ↔
     (L = fun i => Sum.elim (levelStepCount (q.symm i)) (binaryDecode w (e (q.symm i)))) ∧
-      ∀ z, binaryEncode (pp z) = scaled_adjoint_product_nonneg (fun z => binaryEncode (levelStepCount z) * 2 ^ w + e z) z := by
+      ∀ z, binaryEncode (pp z) = rank (fun z => binaryEncode (levelStepCount z) * 2 ^ w + e z) z := by
   have hEncodeDecode : ∀ i : Fin (n + 1), binaryEncode (binaryDecode w i) = i := fun i => binaryEncode_binaryDecode (by omega)
   have hEncodeDecode2 : ∀ z, binaryEncode (binaryDecode w (e z)) = e z := fun z => binaryEncode_binaryDecode (hw z)
-  have hpq : ∀ z, scaled_adjoint_product_nonneg (fun z => binaryEncode (levelStepCount z) * 2 ^ w + e z) z = q z := rank_eq_sorted_index q hq
+  have hpq : ∀ z, rank (fun z => binaryEncode (levelStepCount z) * 2 ^ w + e z) z = q z := rank_eq_sorted_index q hq
   constructor
   · rintro ⟨h1, h2, h3⟩
     let π : X → Fin (n + 1) := fun z => ⟨binaryEncode (pp z), h1 z⟩
@@ -130,7 +130,7 @@ private lemma sorted_list_constraints_iff_rank {h w n : ℕ} (hn : card X = n + 
 lemma rank_check_plain_size_bound {h w : ℕ} (hX : card X < 2 ^ w) {e : X → ℕ} (he : e.Injective) (hw : ∀ z, e z < 2 ^ w)
     {k : (ι → F) → X → Fin h → F} {p : (ι → F) → X → Fin w → F} (hk : ∀ z i, DependsOnOneCoord (k · z i))
     (hp : ∀ z i, DependsOnOneCoord (p · z i)) : hasPlainSizeBound (3000 * card X * (h + 2 * w + 1) * (w + 2) ^ 2) fun x =>
-      indicator2 (∀ z, binaryEncode (p x z) = scaled_adjoint_product_nonneg (fun z => binaryEncode (k x z) * 2 ^ w + e z) z) := by
+      indicator2 (∀ z, binaryEncode (p x z) = rank (fun z => binaryEncode (k x z) * 2 ^ w + e z) z) := by
   rcases isEmpty_or_nonempty X with hXe | ⟨⟨z0⟩⟩
   · refine auxiliarySpace_iff.2 ⟨Empty, Empty, inferInstance, inferInstance, nofun, nofun, by simp, by simp, fun x => ?_⟩
     simp
@@ -167,7 +167,7 @@ lemma rank_check_plain_size_bound {h w : ℕ} (hX : card X < 2 ^ w) {e : X → �
     fun x => exists_strictMono_enumeration (packed_key_injective (k := fun z => binaryEncode (k x z)) he hw) hn
   have hCombinedEncoding := elim_unique_witness (indicator_and t1 (indicator_and t2 hSumIndexConstruction))
     (fun x b => Sum.elim (k x ((hso x).choose.symm b.1)) (binaryDecode w (e ((hso x).choose.symm b.1))) b.2)
-    (q := fun x => ∀ z, binaryEncode (p x z) = scaled_adjoint_product_nonneg (fun z => binaryEncode (k x z) * 2 ^ w + e z) z) fun x b => by
+    (q := fun x => ∀ z, binaryEncode (p x z) = rank (fun z => binaryEncode (k x z) * 2 ^ w + e z) z) fun x b => by
       refine (sorted_list_constraints_iff_rank hn hX' he hw (k x) (p x) (fun i c => b (i, c)) _ (hso x).choose_spec).trans
         (and_congr_left' ⟨fun hb => funext fun ⟨i, c⟩ => congrFun (congrFun hb i) c, ?_⟩)
       rintro rfl
@@ -179,13 +179,13 @@ lemma rank_check_plain_size_bound {h w : ℕ} (hX : card X < 2 ^ w) {e : X → �
 
 lemma exists_key_preserving_rank_pairing (k : J → ℕ) {e : J × Bool → ℕ} {W : ℕ} (he : e.Injective) (hW : ∀ z, e z < W)
     (hb : ∀ i j, e (i, false) < e (j, true)) : ∃ σ : J × Bool → J × Bool,
-    (∀ x y, scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) x / 2 = scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) y / 2 ∧
-      scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) x % 2 ≠ scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) y % 2 ↔ y = σ x) ∧
+    (∀ x y, rank (fun z => k z.1 * W + e z) x / 2 = rank (fun z => k z.1 * W + e z) y / 2 ∧
+      rank (fun z => k z.1 * W + e z) x % 2 ≠ rank (fun z => k z.1 * W + e z) y % 2 ↔ y = σ x) ∧
     (∀ x, k (σ x).1 = k x.1) ∧
     ∀ i j, k i = k j → (σ (i, false)).2 = true → (σ (j, false)).2 = true → i = j := by
   set key : J × Bool → ℕ := fun z => k z.1 * W + e z with hAux
   obtain ⟨q, hq⟩ := exists_strictMono_enumeration (packed_key_injective (k := fun z => k z.1) he hW) rfl
-  have hP : ∀ x, scaled_adjoint_product_nonneg key x = q x := rank_eq_sorted_index q hq
+  have hP : ∀ x, rank key x = q x := rank_eq_sorted_index q hq
   have hlt : ∀ x y, key x < key y ↔ q x < q y := fun x y => by
     simpa using hq.lt_iff_lt (a := q x) (b := q y)
   have hKeyLtIff : ∀ x y, key x < key y ↔ k x.1 < k y.1 ∨ k x.1 = k y.1 ∧ e x < e y :=
@@ -216,7 +216,7 @@ lemma exists_key_preserving_rank_pairing (k : J → ℕ) {e : J × Bool → ℕ}
         · rw [q.injective (Fin.ext h)]; exact hkStrict
       · intro hz; exact (hKeyLtIff z v).2 (Or.inl hz)
     have hpos : (q v : ℕ) = 2 * #{j | k j < k v.1} := by
-      rw [← hP v]; unfold scaled_adjoint_product_nonneg; rw [hKeyFilterEqProd, card_product, card_univ, Fintype.card_bool, mul_comm]
+      rw [← hP v]; unfold rank; rw [hKeyFilterEqProd, card_product, card_univ, Fintype.card_bool, mul_comm]
     omega
   have hSigmaPreservesKey : ∀ x, k (σ x).1 = k x.1 := by
     intro x

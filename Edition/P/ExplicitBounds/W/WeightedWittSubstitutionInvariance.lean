@@ -85,8 +85,8 @@ private theorem wittPowerProduct_coeff_weight_bound {R : Type} [CommRing R] {s m
 theorem witt_substitution_preservation (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
     (s m : ℕ) (R : Type) [CommRing R] [Algebra K R] (e : Fin s → ℤ) (i₀ : Fin s)
     (Q : Construction6.WittChartPoly R s m) :
-    (∀ N, WeightedDegeneration (Construction6.chartLevelWeight p) N Q →
-        WeightedDegeneration (Construction6.chartLevelWeight p) N (Construction6.wittMonomialSubstitution p R m e i₀ Q)) ∧
+    (∀ N, WeightedDegreeAtMost (Construction6.chartLevelWeight p) N Q →
+        WeightedDegreeAtMost (Construction6.chartLevelWeight p) N (Construction6.wittMonomialSubstitution p R m e i₀ Q)) ∧
       (∀ V : Submodule K R, (∀ b, Q.coeff b ∈ V) →
         ∀ b, (Construction6.wittMonomialSubstitution p R m e i₀ Q).coeff b ∈ V) ∧
       ∀ (A : Type) [CommRing A] (f : R →+* A) (v' : Fin s × Fin m → A),

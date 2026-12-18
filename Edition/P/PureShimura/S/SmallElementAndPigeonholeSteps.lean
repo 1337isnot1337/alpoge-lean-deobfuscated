@@ -20,8 +20,8 @@ def SmallLieElementReachesForm : Prop := forAllLargePrimesEnv (degree18 := (Pure
     isWeightTriangular e.H e.μ (g⁻¹ * (e.C Δ.h * ex e.H Z))
 def FrobeniusPowerCongruenceLift : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 1)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D C p _} e _ => ∀ (f : ℕ) y y' u, C.GaloisCompatibleData (e.v.σ ^ f) y y' u → ∃ u' ∈ levelCongruenceSet D p 3, HasTaggedMatrixLimit u u'
 def PigeonholeCommutingTranslates : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 13)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D _ p _} e _ => ∀ n₀ M N : ℕ, ∃ B, ∀ γ θ (ι : Type) (s : Finset ι) (P : ι → CoordinateFamily e)
-  (a : ι → SquareMatrix D.n (HasBoundedProjectiveCoords p)), Transfer4.logT p M → B < s.card → θ ∈ LinearGroup D p → (∀ i ∈ s, slashAction2 (P i) γ ∧ IntegralChangeOfBasis (P i) ((P i).height_properties_of_number_field_eq θ) ∧ a i ∈ LinearGroup D p ∧
+  (a : ι → SquareMatrix D.n (HasBoundedProjectiveCoords p)), Transfer4.logT p M → B < s.card → θ ∈ LinearGroup D p → (∀ i ∈ s, slashAction2 (P i) γ ∧ IntegralChangeOfBasis (P i) ((P i).rightMulA θ) ∧ a i ∈ LinearGroup D p ∧
     (∀ k, hasDenominatorBound n₀ ((a i)⁻¹ * γ ^ k * a i)) ∧ hasDenominatorBound N ((a i)⁻¹ * θ * a i)) → ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ∃ κ ∈ levelCongruenceSet D p M,
       let η := a i * κ * (a j)⁻¹
-      η ∈ e.hImageMem4 ∧ η * γ = γ * η ∧ η * θ = θ * η ∧ IntegralChangeOfBasis ((P i).height_properties_of_number_field_eq η) (P j)
+      η ∈ e.hImageMem4 ∧ η * γ = γ * η ∧ η * θ = θ * η ∧ IntegralChangeOfBasis ((P i).rightMulA η) (P j)
 end PureShimura2.LatticeModel

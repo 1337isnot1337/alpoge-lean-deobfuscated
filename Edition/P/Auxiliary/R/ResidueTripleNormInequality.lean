@@ -16,7 +16,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -96,7 +96,7 @@ theorem posHyp (hn : 0 < R.n) : ∀ (Z : Fin 2 → IntegerProcess) z, R.JointBox
     (fun v => zetaSumTriple (S.ζ p) (E p) v ⊞₂ coordinateSumTriple (S.A.res p.2) (S.lam p.1) (q p.1) (l₁ p.1) (l₂ p.1) v)
     (0 : AlgebraicClosure (ZMod p.2))) (h0 p ⊞₂ fs p)
   set N : ℕ × Nat.Primes → ℝ := fun p => MetricCone.norm2 (h0 p)
-  set g : ℕ × Nat.Primes → ℝ := fun p => √(1 / R.encoding_of_combined_input p.1)
+  set g : ℕ × Nat.Primes → ℝ := fun p => √(1 / R.twentiethRoot p.1)
   set k : ℕ × Nat.Primes → ℝ := fun p => S.numerator p.1 / (S.lam p.1 : ℝ) ^ 2
   have hEventually := R.tendsto_fst_primesFilter.eventually ((hq.and (R.tendsto_scale_atTop.eventually_ge_atTop 2)).and
     ((S.eventually_entropy_error_bounds (by positivity) (GrowthScale.eventually_log_q_le_log_J_mul (hq.mono fun i h => h.2.2))).and
@@ -136,4 +136,4 @@ theorem posHyp (hn : 0 < R.n) : ∀ (Z : Fin 2 → IntegerProcess) z, R.JointBox
   simpa only [zero_add, zero_mul, add_zero, mul_zero] using le_of_tendsto_of_tendsto lhs rhs ev
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

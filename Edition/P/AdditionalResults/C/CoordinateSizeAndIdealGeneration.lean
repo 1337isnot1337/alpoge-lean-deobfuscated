@@ -8,7 +8,7 @@ import P.AdditionalResults.B.BoundedPolynomialMonotonicity
 import P.AdditionalResults.M.MinimalPrimeLiftingAndCoefficientDescent
 set_option autoImplicit false
 
-open MvPolynomial IntermediateField BoundContext E291425 BoundConditions EffectiveAlgebra.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground BoundConditions EffectiveAlgebra.Vojta
 open Fintype (card)
 open scoped Classical
 noncomputable section
@@ -26,9 +26,9 @@ theorem discriminant_estimates_le_bound (g : ℕ) : (g + 1) * (g + 1) ^ g + (g +
 
 theorem degreeGenerated_of_minimal_prime (right_base_of_compatible_forms : polynomialClosureProperties) (hFiberBounds4 : fiberIdealAndSubspaceBounds) (hundred_le_lam : boundedCommonFieldExtension) [Fintype σ] [Fintype τ] (a : card σ ≤ g) (b : card τ ≤ g) (H : σ → MvPolynomial τ Qbar)
     (d : ∀ l, (H l).totalDegree ≤ g) (p : Ideal (MvPolynomial τ Qbar)) [p.IsPrime] (hH : ∀ l, H l ∈ p)
-    (m768693 : ∀ p' : Ideal (MvPolynomial τ Qbar), p'.IsPrime → (∀ l, H l ∈ p') → p' ≤ p → p ≤ p') : degreeGenerated (U 11 g) p := by
+    (hMinimal : ∀ p' : Ideal (MvPolynomial τ Qbar), p'.IsPrime → (∀ l, H l ∈ p') → p' ≤ p → p ≤ p') : degreeGenerated (U 11 g) p := by
   obtain ⟨K, _, _, cl, -, -, un, -⟩ := hundred_le_lam Qbar Qbar
-  obtain ⟨q, hq, hLiftCondition, hLiftRelation⟩ := lift K H p hH m768693
+  obtain ⟨q, hq, hLiftCondition, hLiftRelation⟩ := lift K H p hH hMinimal
   have n := discriminant_estimates_le_bound g
   have s : ∀ l, card (H l).support ≤ (g + 1) ^ g := fun l =>
     (Fintype.card_coe _).trans_le ((support_card_and_exponent_bounds (d l)).trans (Nat.pow_le_pow_right g.succ_pos b))
@@ -58,10 +58,10 @@ theorem coordinate_size_and_ideal_bounds2 (right_base_of_compatible_forms : poly
     obtain ⟨L, _, _, -, _, _, -, gp⟩ := hundred_le_lam Qbar K
     have ev : ∀ f, aeval (algebraMap K L ∘ Sum.elim y a) f = 0 ↔ aeval (Sum.elim y a) f = (0 : K) := fun f : MvPolynomial (κ ⊕ σ) Qbar => by
       rw [show aeval (algebraMap K L ∘ Sum.elim y a) f = algebraMap K L (aeval (Sum.elim y a) f) from aeval_algebraMap_apply L _ f, map_eq_zero]
-    have homogenizingEval : ∀ l, productCoeff (U 1 g) (rename (e721402 l) (map (algebraMap ℤ Qbar) (H l))) := fun l =>
+    have homogenizingEval : ∀ l, productCoeff (U 1 g) (rename (optionElimSum l) (map (algebraMap ℤ Qbar) (H l))) := fun l =>
       (((right_base_of_compatible_forms K (Option κ) Empty (g + 1) (by simp; omega)).2.2.1 _ (bounded_mono13 g.le_succ (heightsBoundedBy l))).mono (by omega)).reindex2 (by omega) (option_to_sum_injective l)
     obtain ⟨p, pp, s, le, hp⟩ := cmp L (κ ⊕ σ) Empty (U 1 g) (by rw [Fintype.card_empty]; omega)
-      {w | ∀ l, aeval w (rename (e721402 l) (map (algebraMap ℤ Qbar) (H l))) = 0} (algebraMap K L ∘ Sum.elim y a)
+      {w | ∀ l, aeval w (rename (optionElimSum l) (map (algebraMap ℤ Qbar) (H l))) = 0} (algebraMap K L ∘ Sum.elim y a)
       (fun z z' e h l => (e _ (homogenizingEval l)).1 (h l)) fun l => (ev _).2 ((aeval_rename_option_to_sum _ l _).trans ((aeval_map_algebraMap Qbar _ _).trans (hEval88 l)))
     obtain ⟨z, rfl⟩ := (gp _).1 p pp
     have e : defectIdeal Qbar z = defectIdeal Qbar (Sum.elim y a) := le_antisymm (fun f m => (ev f).1 (le m)) (KernelConsequences.min (z := Sum.elim y a) i
@@ -73,7 +73,7 @@ theorem coordinate_size_and_ideal_bounds2 (right_base_of_compatible_forms : poly
       fun l => boundedRational_coord (Sum.elim y a) (by omega) (.inr l)).mono (uniform_comp_le (uniform_comp_le (c := 21) le_rfl))
   · choose H H0 hDegBound50 hEval88 using h
     have u : U 1 g ≤ U 11 g := uniform_mono
-    exact ((hClosureBounds2 K (κ ⊕ σ) σ (U 11 g) (by omega)).2.2.2.1 (Sum.elim y a) .inr (degreeGenerated_of_minimal_prime right_base_of_compatible_forms hFiberBounds4 hundred_le_lam (by omega) c' (fun l => rename (e721402 l) (H l))
+    exact ((hClosureBounds2 K (κ ⊕ σ) σ (U 11 g) (by omega)).2.2.2.1 (Sum.elim y a) .inr (degreeGenerated_of_minimal_prime right_base_of_compatible_forms hFiberBounds4 hundred_le_lam (by omega) c' (fun l => rename (optionElimSum l) (H l))
       (fun l => (totalDegree_rename_le _ _).trans (hDegBound50 l)) _ (fun l => (aeval_rename_option_to_sum _ l _).trans (hEval88 l))
         fun p _ hH le => KernelConsequences.min (z := Sum.elim y a) i H0 p hH le)).mono (uniform_comp_le le_rfl)
   · have s := (hClosureBounds2 K σ (Option κ) (U 1 g) (by rw [Fintype.card_option]; omega)).1 a (fun o => o.elim (a l) y) (h.mono (by omega)) (by

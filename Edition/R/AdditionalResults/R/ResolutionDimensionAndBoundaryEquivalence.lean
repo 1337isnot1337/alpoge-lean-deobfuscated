@@ -40,7 +40,7 @@ theorem stage_dimension_bound : StageDimensionBound.{u} := by
       intro hi
       have hlt : n < s.toBlowupSequence2.length := hi
       have hn : n ≤ s.toBlowupSequence2.length := Nat.le_of_lt hlt
-      have hvalid := ResolutionProblem.Valid3.importedProjectiveLevelBound divisor_support_avoids_components hT s n hn
+      have hvalid := ResolutionProblem.Valid3.stageProblem_valid divisor_support_avoids_components hT s n hn
       have hft : AlgebraicGeometry.LocallyOfFiniteType (s.stageStructureMap n) :=
         hvalid.locallyOfFiniteType
       have hqc : AlgebraicGeometry.QuasiCompact (s.stageStructureMap n) :=

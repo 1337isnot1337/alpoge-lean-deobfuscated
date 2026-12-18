@@ -1,6 +1,6 @@
 /- Reading edition
-Reduces grid vanishing for polynomials supported on the lowest coordinate of one Witt
-vector to a univariate polynomial calculation with scaled weights.
+For B < p and θ ≥ 0, a level-zero polynomial has degree at most p^m B θ under the
+weight bound. Multiplicities above p^m θ at the B + 1 points 0 to B force it to vanish.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly
@@ -39,7 +39,7 @@ private theorem index_weight_single_lowest (p : ℕ) [Fact p.Prime] (m k : ℕ) 
   field_simp
 
 theorem oneSlotGridVanishing : BaseUnivariateGridVanishing := by
-  intro p _ K _ _ m B θ R hB hθ hR hAux hind
+  intro p _ K _ _ m B θ R hB hθ hR hWeightLe hind
   set v0 := zeroWittCoord m
   set f : Polynomial K := MvPolynomial.aeval (fun _ => Polynomial.X) R with hfDef
   have hAevalEqR : Polynomial.aeval (X v0 : CoordPolynomial K (constantDepth 1 (m + 1))) f = R := by
@@ -59,7 +59,7 @@ theorem oneSlotGridVanishing : BaseUnivariateGridVanishing := by
     have hmem : single v0 f.natDegree ∈ R.support := by
       rw [MvPolynomial.mem_support_iff, ← hAevalEqR, coeff_aeval_lowest_coord]
       exact Polynomial.leadingCoeff_ne_zero.2 hf
-    have := ((mem_restrictSupport_iff _).1 hAux) hmem
+    have := ((mem_restrictSupport_iff _).1 hWeightLe) hmem
     rw [Set.mem_ofPred_eq, index_weight_single_lowest, div_le_iff₀ hq] at this
     linarith
   set k : ℕ := ⌊(p : ℝ) ^ m * θ⌋₊ + 1 with hk2

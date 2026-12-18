@@ -10,10 +10,10 @@ import P.Siegel.R.RiemannThetaSeriesConvergence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Finset SubmoduleModel PureShimura2.L PureShimura2.Top.U Polynomial NumberField Filter
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum AdmissibleExtension Pair hasBoundedDenominator)
-open hPowDiv2 (hPolar GaussianFiltrationData boundedUnitGenerators)
+open SubdataAndModularForms (hPolar GaussianFiltrationData boundedUnitGenerators)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 AuxVar2 optionExtend)
 variable {F : Type} [Field F] [NumberField F] {b c d m Q i j : ℕ} {A : Matrix (Fin b) (Fin c) F}
 variable (Q i A) in
@@ -77,7 +77,7 @@ theorem channelSide (exists_level_separating_family : boundedUnitGenerators) (re
   have hPowMono : ∀ {i j}, i ≤ j → (X + 2) ^ i ≤ (X + 2) ^ j := Nat.pow_le_pow_right (by omega)
   obtain ⟨liftData, -, hLiftSpec, integerLift⟩ := reduction_framework_holds D ι X t s₁ down2 b ex
   obtain ⟨-, S, hSFinite, hSSpec⟩ := exists_level_separating_family D X down2 s₁ b.2.2.2.2.1
-  obtain ⟨F, _, _, _, ω, -, hω⟩ := hPowDiv2.SpecialPointAlgebraicity.exists_totally_real_commutant_field s₁ liftData
+  obtain ⟨F, _, _, _, ω, -, hω⟩ := SubdataAndModularForms.SpecialPointAlgebraicity.exists_totally_real_commutant_field s₁ liftData
   obtain ⟨ε, G, g⟩ := exists_control_assignment s₀ b hω
   have h₁ := b.2.2.2.1 _ h₀
   obtain ⟨τ, hTauEq⟩ : ∃ τ : (F →ₐ[ℚ] ℂ) → F →+* ℝ, ∀ φ x, φ x = τ φ x := ⟨fun φ => (IsTotallyReal.complexEmbedding_isReal φ.toRingHom).embedding,
@@ -189,8 +189,8 @@ theorem channelSide (exists_level_separating_family : boundedUnitGenerators) (re
       down2 0 _ _ ha (hCommEta _ ((Commute.refl _).smul_left _)) fun u v => ?_⟩, ?_, fun i => ⟨?_, fin 1 (by omega) _
       (down2 _ _ _ (he i) (V.countable_algebraicClosure_rat (hInvProp i)) (iN (hDecompB i)))⟩⟩, q0, fun i v h f => ?_, fun v => ?_⟩,
     ⟨⟨⟨⟨κ, lq.huSpec3 (hκ 1) one_pair_mem castMatrix_one4⟩, fun x y => lq.huSpec3 (hκ _) (mul_le_pow_add5 (hκ x) (hκ y)) (castMatrix_mul6 _ _)⟩, lq.huSpec3 (hκ 0) zero_mem4 ratCastMatrix_zero,
-      fun x y => lq.huSpec3 (hκ _) (add_bound (hκ x) (hκ y)) (map_add (paired_bounds_of_height_and_growth F) _ _)⟩, fun r => lq.huSpec3 (A' := algebraMap ℚ _ r) (hκ _) (algebraMap_mem (UniformPowerComparison P) r)
-      ((paired_bounds_of_height_and_growth F).commutes r)⟩, fun x => ⟨lq.stabilizer_proj_eq_of_cond_indep (hκ x) ha ((Commute.map (hAZeroComm x).symm (paired_bounds_of_height_and_growth F)).smul_right _), fun ⟨k, hkLe, k1_2, h⟩ => fin 0 (by omega) _
+      fun x y => lq.huSpec3 (hκ _) (add_bound (hκ x) (hκ y)) (map_add (ratMatrixAlgHom F) _ _)⟩, fun r => lq.huSpec3 (A' := algebraMap ℚ _ r) (hκ _) (algebraMap_mem (UniformPowerComparison P) r)
+      ((ratMatrixAlgHom F).commutes r)⟩, fun x => ⟨lq.stabilizer_proj_eq_of_cond_indep (hκ x) ha ((Commute.map (hAZeroComm x).symm (ratMatrixAlgHom F)).smul_right _), fun ⟨k, hkLe, k1_2, h⟩ => fin 0 (by omega) _
       (down2 _ _ _ (hκ x) (V.countable_algebraicClosure_rat (hAZeroComm x)) (of_den_dvd_pow fun u v => (h u v).trans (le_antisymm k1_2 hkLe).dvd)), fun k h => lq.huSpec3 (hκ x) (V.rep_basis_mem_pairs p g k) (congrArg _ h),
       fun i h => lq.huSpec3 (hκ x) (he i) (congrArg _ h), fun y h => adjoin_eq_ev (hκ x) (hκ y) ((castMatrix_mul6 _ᵀ _).symm.trans ((congrArg _ h).trans (castMatrix_mul6 _ _))),
       fun h => ?_⟩, ?_⟩
@@ -205,7 +205,7 @@ theorem channelSide (exists_level_separating_family : boundedUnitGenerators) (re
   · obtain ⟨C, u, w, l⟩ := V.exists_compatible_lift3 h
     exact lq.stabilizer_proj_eq_of_cond_indep u (he i) (matrix_mem_of_rat_functionals (LinearMap.eqLocus (.mulRight F (hqMem3 F (e₀ i))) (.mulLeft F (hqMem3 F (e₀ i)))) fun φ => Commute.map
       (chartData2.lieCenter i _ (map_commute_of_commute_cast φ w) fun y f => l _ _ (V.relIndex_ne_zero3 p g y) (Commute.sum_right _ _ _ fun i _ => Commute.smul_right (p.lie i i).2.2 _)
-        (k _ (by rw [mulVec_mulVec, (ex i).1, ← mulVec_mulVec, f])) φ) (paired_bounds_of_height_and_growth F))
+        (k _ (by rw [mulVec_mulVec, (ex i).1, ← mulVec_mulVec, f])) φ) (ratMatrixAlgHom F))
   · have := (iN hPeriodN).mul (hIntegral (A := hqMem3 F auxParam * (P * hqMem3 F (coordForm P auxParam)⁻¹)) fun w Z m e u v => by
       obtain ⟨C, k⟩ := lq.exists_uniform_period_probe (w • 1 : SquareMatrix m₀ F)
       have := IsPowScaledIntegral.down2 (Q := 1) (i := 0) lt (fun u v => by
@@ -255,4 +255,4 @@ theorem channelSide (exists_level_separating_family : boundedUnitGenerators) (re
     rw [trace_one, trace_one, Fintype.card_fin, Fintype.card_fin, mul_comm, mul_comm (D.n : ℚ)] at this
     exact_mod_cast this
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

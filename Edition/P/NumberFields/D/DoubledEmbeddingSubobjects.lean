@@ -19,7 +19,7 @@ private theorem blockSum_comap_comap {R : Type} [CommRing R] {M : SubmoduleModel
         (X' : M.Sub κ') :
     (X.comap2 a).blockSum (X'.comap2 a') = SubmoduleModel.Sub.comap2 (Matrix.fromBlocks a 0 0 a') (X.blockSum X') :=
   SubmoduleModel.Sub.ext fun x => by
-    simp only [SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_comap2, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, add_zero, zero_add]
+    simp only [SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_comap2, matrixAction_fromBlocks, matrixAction_zero_apply, add_zero, zero_add]
     rfl
 
 variable {A : ArithmeticModel} {F : Type} [Field F] [NumberField F] {ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)}
@@ -28,7 +28,7 @@ variable {A : ArithmeticModel} {F : Type} [Field F] [NumberField F] {ω : Basis 
   [Fintype κ]
 
 def doubledEmbed (S : B.M.Sub ι) : A.M.Sub (ι × DoubleIntegralBasisIndex F) :=
-  ArithmeticModel.commutant_bound_of_pow_sub (splitToPairMatrix ω e ι) (ArithmeticModel.blockSum2 (hBAdmissible2.st.e ι S) (hBAdmissible2.st.e ι S))
+  ArithmeticModel.integerMatrixImage (splitToPairMatrix ω e ι) (ArithmeticModel.blockSum2 (hBAdmissible2.st.e ι S) (hBAdmissible2.st.e ι S))
 
 omit [Fintype κ] in
 private theorem comap_split_bot :
@@ -45,14 +45,14 @@ private theorem map_split_eq_comap_inverse (Z : A.M.Sub ((ι × Fin (finrank ℚ
     (by rw [← MatrixAndDegreeTheory.intMatrixCast_mul, pairToSplit_mul_splitToPair, MatrixAndDegreeTheory.intMatrixCast_one]) Z
 
 private theorem blockSum_self_map_diag {n : Type} [Fintype n] (t : Matrix κ (ι × n) ℤ) (X : A.M.Sub (ι × n)) :
-    ArithmeticModel.blockSum2 (ArithmeticModel.commutant_bound_of_pow_sub t X) (ArithmeticModel.commutant_bound_of_pow_sub t X) =
-        ArithmeticModel.commutant_bound_of_pow_sub (Matrix.fromBlocks t 0 0 t) (ArithmeticModel.blockSum2 X X) := by
-  dsimp only [ArithmeticModel.blockSum2, ArithmeticModel.commutant_bound_of_pow_sub]
+    ArithmeticModel.blockSum2 (ArithmeticModel.integerMatrixImage t X) (ArithmeticModel.integerMatrixImage t X) =
+        ArithmeticModel.integerMatrixImage (Matrix.fromBlocks t 0 0 t) (ArithmeticModel.blockSum2 X X) := by
+  dsimp only [ArithmeticModel.blockSum2, ArithmeticModel.integerMatrixImage]
   rw [MatrixAndDegreeTheory.intMatrixCast_block_diag, SubmoduleModel.Sub.map_blockSum_fromBlocks]
 
 theorem doubledEmbed_map_integral (t : Matrix κ ι (𝓞 F)) (S : B.M.Sub ι) :
     doubledEmbed hBAdmissible2 e (S.map (toFieldMatrix t) : B.M.Sub κ) =
-        ArithmeticModel.commutant_bound_of_pow_sub (pairExpansion2 e t) (doubledEmbed hBAdmissible2 e S) := by
+        ArithmeticModel.integerMatrixImage (pairExpansion2 e t) (doubledEmbed hBAdmissible2 e S) := by
   unfold doubledEmbed
   rw [hBAdmissible2.st.map, IntegralMatrixExpansion.restrict_scalars_integral_matrix ω hBAdmissible2.b_eq, ← MatrixAndDegreeTheory.int_image_mul,
       ← splitToPair_mul_block_expansion,
@@ -61,14 +61,14 @@ theorem doubledEmbed_map_integral (t : Matrix κ ι (𝓞 F)) (S : B.M.Sub ι) :
 
 theorem doubledEmbed_map_intMatrix (t : Matrix κ ι ℤ) (S : B.M.Sub ι) :
     doubledEmbed hBAdmissible2 e (S.map (intMatrixCast F t) : B.M.Sub κ) =
-        ArithmeticModel.commutant_bound_of_pow_sub (matrixTensorIdentity (DoubleIntegralBasisIndex F) t) (doubledEmbed hBAdmissible2 e S) := by
+        ArithmeticModel.integerMatrixImage (matrixTensorIdentity (DoubleIntegralBasisIndex F) t) (doubledEmbed hBAdmissible2 e S) := by
   have h : (intMatrixCast F t : Matrix κ ι F) = toFieldMatrix (intMatrixCast (𝓞 F) t) := by ext; simp [toFieldMatrix, intMatrixCast]
   rw [h, doubledEmbed_map_integral, pair_expansion_int_cast]
 
 theorem doubledEmbed_map_reindex (f : ι ≃ κ) (S : B.M.Sub ι) :
     doubledEmbed hBAdmissible2 e (S.map (equivMatrix F f) : B.M.Sub κ) =
-      ArithmeticModel.perm_matrix (f.prodCongr (Equiv.refl (DoubleIntegralBasisIndex F))) (doubledEmbed hBAdmissible2 e S) := by
-  rw [← IntegralMatrixExpansion.intMatrixCast_permMatrix, doubledEmbed_map_intMatrix, IntegralMatrixExpansion.tensor_identity_equivMatrix, ArithmeticModel.commutant_bound_of_pow_sub,
+      ArithmeticModel.reindexSub (f.prodCongr (Equiv.refl (DoubleIntegralBasisIndex F))) (doubledEmbed hBAdmissible2 e S) := by
+  rw [← IntegralMatrixExpansion.intMatrixCast_permMatrix, doubledEmbed_map_intMatrix, IntegralMatrixExpansion.tensor_identity_equivMatrix, ArithmeticModel.integerMatrixImage,
     IntegralMatrixExpansion.intMatrixCast_permMatrix]
 
 theorem doubledEmbed_comap_intMatrix (t : Matrix κ ι ℤ) (S : B.M.Sub κ) :
@@ -87,34 +87,34 @@ theorem doubledEmbed_comap_intMatrix (t : Matrix κ ι ℤ) (S : B.M.Sub κ) :
           rw [hV, Matrix.mul_assoc, Matrix.mul_assoc, splitToPair_mul_pairToSplit,
               Matrix.mul_one]
   unfold doubledEmbed
-  dsimp only [ArithmeticModel.blockSum2, ArithmeticModel.commutant_bound_of_pow_sub]
+  dsimp only [ArithmeticModel.blockSum2, ArithmeticModel.integerMatrixImage]
   rw [hBAdmissible2.st.comap, IntegralMatrixExpansion.restrict_scalars_int_matrix_cast2, blockSum_comap_comap, ← MatrixAndDegreeTheory.intMatrixCast_block_diag,
       map_split_eq_comap_inverse,
     map_split_eq_comap_inverse, SubmoduleModel.Sub.comap_comap2, SubmoduleModel.Sub.comap_comap2, ← MatrixAndDegreeTheory.intMatrixCast_mul, ← MatrixAndDegreeTheory.intMatrixCast_mul, hN]
 
 theorem doubledEmbed_inf_kernel (t : Matrix κ ι (𝓞 F)) (S : B.M.Sub ι) :
     doubledEmbed hBAdmissible2 e (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) (⊥ : B.M.Sub κ)) =
-      ArithmeticModel.nsmul_eq_zero_of_mem_kernel (pairExpansion2 e t) (doubledEmbed hBAdmissible2 e S) := by
+      ArithmeticModel.kernelOnSubspace (pairExpansion2 e t) (doubledEmbed hBAdmissible2 e S) := by
   have hX : hBAdmissible2.st.e ι (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) (⊥ : B.M.Sub κ)) =
-      ArithmeticModel.nsmul_eq_zero_of_mem_kernel (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S) := by
+      ArithmeticModel.kernelOnSubspace (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S) := by
     rw [map_inf, hBAdmissible2.st.comap, map_bot, IntegralMatrixExpansion.restrict_scalars_integral_matrix ω hBAdmissible2.b_eq]
     rfl
-  have hComposedTerm : ArithmeticModel.blockSum2 (ArithmeticModel.nsmul_eq_zero_of_mem_kernel (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S))
-      (ArithmeticModel.nsmul_eq_zero_of_mem_kernel (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S)) =
-      ArithmeticModel.nsmul_eq_zero_of_mem_kernel (splitToPairMatrix ω e κ * Matrix.fromBlocks (restrictScalarsMatrix ω t) 0 0 (restrictScalarsMatrix ω t))
+  have hComposedTerm : ArithmeticModel.blockSum2 (ArithmeticModel.kernelOnSubspace (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S))
+      (ArithmeticModel.kernelOnSubspace (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S)) =
+      ArithmeticModel.kernelOnSubspace (splitToPairMatrix ω e κ * Matrix.fromBlocks (restrictScalarsMatrix ω t) 0 0 (restrictScalarsMatrix ω t))
         (ArithmeticModel.blockSum2 (hBAdmissible2.st.e ι S) (hBAdmissible2.st.e ι S)) := by
-    dsimp only [ArithmeticModel.blockSum2, ArithmeticModel.nsmul_eq_zero_of_mem_kernel]
+    dsimp only [ArithmeticModel.blockSum2, ArithmeticModel.kernelOnSubspace]
     rw [MatrixAndDegreeTheory.intMatrixCast_mul, ← SubmoduleModel.Sub.comap_comap2, comap_split_bot,
       MatrixAndDegreeTheory.intMatrixCast_block_diag, MatrixAndDegreeTheory.blockSum_inf_ker_block_diag]
   unfold doubledEmbed
   rw [hX, hComposedTerm, splitToPair_mul_block_expansion, MatrixAndDegreeTheory.image_kernel_mul]
 
-theorem dim_doubledEmbed (S : B.M.Sub ι) : FiniteRankModel.size2 (doubledEmbed hBAdmissible2 e S) =
-    2 * (finrank ℚ F : ℝ) * FiniteRankModel.size2 S := by
+theorem dim_doubledEmbed (S : B.M.Sub ι) : FiniteRankModel.relativeDimension (doubledEmbed hBAdmissible2 e S) =
+    2 * (finrank ℚ F : ℝ) * FiniteRankModel.relativeDimension S := by
   have h := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (splitToPairMatrix ω e ι)) (ArithmeticModel.blockSum2 (hBAdmissible2.st.e ι S) (hBAdmissible2.st.e ι S))
   rw [comap_split_bot, inf_bot_eq, FiniteRankModel.dim_bot, add_zero, FiniteRankModel.dim_sum, hBAdmissible2.st.size2,
     Fintype.card_fin] at h
-  rw [doubledEmbed, ArithmeticModel.commutant_bound_of_pow_sub, ← h]
+  rw [doubledEmbed, ArithmeticModel.integerMatrixImage, ← h]
   ring
 
 theorem doubledEmbed_generated {S : B.M.Sub ι} (hS : B.Generated S) : A.Generated (doubledEmbed hBAdmissible2 e S) :=

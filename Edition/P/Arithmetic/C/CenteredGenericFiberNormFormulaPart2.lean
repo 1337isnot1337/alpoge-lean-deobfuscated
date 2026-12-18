@@ -10,12 +10,12 @@ import P.Auxiliary.C.CenteredFiltrationDistanceSplitting
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.GenericFiberNorm
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem centered_norm_sq_generic_fiber {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F}
     {ρ k H : ℕ} {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') (t : ℤ × ℤ) (ht : F.E.IsAdapted (intPairToRat t)) :
     norm2 (F.eval2 t).center2 ^ 2 =
-      2 * ∑ e ∈ Finset.range (2 * F.E.degree2), FiniteRankModel.size2 (F.E.product_le_sections (e + 1)) -
+      2 * ∑ e ∈ Finset.range (2 * F.E.degree2), FiniteRankModel.size2 (F.E.sectionSubmodule (e + 1)) -
         (2 * F.E.degree2 + 1) * ∑ v, (F.E.z v).mean2 - F.E.degree2 * (F.E.degree2 + 1) * A.M.mass2 -
         (∑ v, (F.E.z v).mean2) ^ 2 := by
   have a := LocalModels.Data2.sum_dim_product_eq_norm_sq F.E.toData2 ht.1

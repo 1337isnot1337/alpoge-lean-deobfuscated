@@ -340,7 +340,7 @@ def embeddedIndicator (k : Fin 𝓛.s) : σ ⊕ Fin r → MvPolynomial (𝓛.γ 
 
 theorem tangent_vector_eq_zero {x : σ ⊕ Fin r → F} {V : Matrix σ (σ ⊕ Fin r) F}
     {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F}
-    (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F) (hσ : ∀ j, u (.inl j) = 0)
+    (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F) (hσ : ∀ j, u (.inl j) = 0)
     (htan : ∀ i, ∑ l, aeval (Sum.elim c₀ x) (pderiv (.inr l) (𝓛.ρ i)) * u l = 0) : u = 0 := by
   set J : Matrix (Fin r) (Fin r) F :=
     Matrix.of fun i m => aeval (Sum.elim c₀ x) (pderiv (.inr (.inr m)) (𝓛.ρ i)) with hIndexJ
@@ -399,19 +399,19 @@ theorem bounded_embeddedIndicator (hB : PolynomialBoundProperties) (g : ℕ) (k 
   · exact bounded_ite_one_zero hB _ _
   · exact bounded_zero hB _
 
-theorem sum_tangentJacobian_mul_row (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (i : σ) (a : σ ⊕ Fin r) :
+theorem sum_tangentJacobian_mul_row (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) (i : σ) (a : σ ⊕ Fin r) :
     ∑ l, aeval (Sum.elim c₀ x) (tangentJacobian 𝓛 a l) * V i l = aeval (Sum.elim c₀ x) (inlIndicator 𝓛 i a) := by
   rcases a with j | i'
   · simp [tangentJacobian, inlIndicator, apply_ite, hHeight35.dual i j]
   · simpa [tangentJacobian, inlIndicator, evalParamsVars_eq_aeval4] using hHeight35.tangent i i'
 
-theorem eq_zero_of_tangentJacobian_mulVec_eq_zero (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
+theorem eq_zero_of_tangentJacobian_mulVec_eq_zero (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
     (hu : ∀ a, ∑ l, aeval (Sum.elim c₀ x) (tangentJacobian 𝓛 a l) * u l = 0) : u = 0 := by
   refine tangent_vector_eq_zero 𝓛 hHeight35 u (fun j => ?_) (fun i => ?_)
   · simpa [tangentJacobian, apply_ite] using hu (.inl j)
   · simpa only [tangentJacobian, Matrix.of_apply, Sum.elim_inr] using hu (.inr i)
 
-theorem sum_fullTangentJacobian_mul_column (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (k : Fin 𝓛.s) (a : σ ⊕ Fin r) :
+theorem sum_fullTangentJacobian_mul_column (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) (k : Fin 𝓛.s) (a : σ ⊕ Fin r) :
     ∑ l, aeval (Sum.elim c₀ x) (fullTangentJacobian 𝓛 a l) * A k l = aeval (Sum.elim c₀ x) (embeddedIndicator 𝓛 k a) := by
   rcases a with j | i'
   · by_cases hj : j ∈ Finset.univ.map 𝓛.e
@@ -424,7 +424,7 @@ theorem sum_fullTangentJacobian_mul_column (hHeight35 : FieldInequalityAt 𝓛 c
       simp [embeddedIndicator, hNonzero, Fintype.sum_sum_type, aeval_rename, Sum.elim_comp_map, h]
   · simpa [fullTangentJacobian, embeddedIndicator, evalParamsVars_eq_aeval4] using (hHeight35.hSolutions2 k).1 i'
 
-theorem eq_zero_of_fullTangentJacobian_mulVec_eq_zero (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
+theorem eq_zero_of_fullTangentJacobian_mulVec_eq_zero (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
     (hu : ∀ a, ∑ l, aeval (Sum.elim c₀ x) (fullTangentJacobian 𝓛 a l) * u l = 0) : u = 0 := by
   have hσ : u ∘ Sum.inl = 0 := by
     refine hHeight35.etale.2 _ (fun l hl => ?_) (fun i hi => ?_)

@@ -31,7 +31,7 @@ theorem spec {F : MvPolynomial (ι ⊕ κ) ℤ} {k : ℕ} (h : F.IsWeightedHomog
   · refine (MvPolynomial.comp_aeval_apply _ (eval x).toIntAlgHom F).trans (congrArg (aeval · F) (funext ?_))
     exact Sum.rec (fun _ => MvPolynomial.eval_C _) fun _ => MvPolynomial.eval_X _
 theorem aeval_eq_zero_iff_of_proportional {F : MvPolynomial (ι ⊕ κ) ℤ} (h : ∃ k : ℕ, F.IsWeightedHomogeneous (Sum.elim (fun _ => 0) fun _ => 1) k) (a : ι → ℂ)
-    {x y : κ → ℂ} (e : Orthogonal2 x y) : aeval (Sum.elim a x) F = 0 ↔ aeval (Sum.elim a y) F = 0 := by
+    {x y : κ → ℂ} (e : NonzeroScalarProportional x y) : aeval (Sum.elim a x) F = 0 ↔ aeval (Sum.elim a y) F = 0 := by
   obtain ⟨s, s0, rfl⟩ := e
   obtain ⟨P, p1, p2⟩ := spec h.choose_spec a
   rw [← p2, ← p2, toFiltration_smul2 p1, mul_eq_zero, or_iff_right (pow_ne_zero _ s0)]
@@ -40,7 +40,7 @@ def vanishingLocus (D : MixedShimura2.AsympMonotone g r M 𝔲) (𝒢 : Finset (
   {p ∈ siegelBlockMatrices g r | ∀ F ∈ 𝒢, aeval (Sum.elim a (D.θ p)) F = 0}
 theorem exists_monomial_representation (D : MixedShimura2.AsympMonotone g r M 𝔲) (c₀ : UpperIndex r → Siegel2.LayeredIndex g M) {T₀ : CoordinateFamily (g + r)} (h : T₀ ∈ siegelBlockMatrices g r) : ∃ (e : Fin D.n → UpperIndex r → ℤ)
     (φ : Fin D.n → MvPolynomial (PreservesUpper g r M ⊕ Fin D.n) ℤ), (∀ i, IsBalancedRelation 𝔲 (e i)) ∧ ∀ T, (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) →
-      Orthogonal2 (fun i => aeval (hNormSmul c₀ e T) (φ i)) (D.θ T) := by
+      NonzeroScalarProportional (fun i => aeval (hNormSmul c₀ e T) (φ i)) (D.θ T) := by
   classical
   obtain ⟨i₀, -⟩ := Function.ne_iff.1 (D.model.ne _ h)
   let b : Fin D.n → UpperIndex r → ℕ := fun i o => ∑ c, D.α i (o, c)
@@ -68,11 +68,11 @@ theorem exists_monomial_representation (D : MixedShimura2.AsympMonotone g r M �
   rw [div_mul_div_cancel₀ (n1 i), mul_div_cancel₀ _ (n1 i₀)]
 theorem eventually_constant_along_deformation (hPullCompat : MumfordTateAlgebraStatement) {D : MixedShimura2.AsympMonotone g r M 𝔲} {𝒢 : Finset (MvPolynomial (ι ⊕ Fin D.n) ℤ)}
     (h : ∀ F ∈ 𝒢, ∃ k : ℕ, F.IsWeightedHomogeneous (Sum.elim (fun _ => 0) fun _ => 1) k) {c₀ : UpperIndex r → Siegel2.LayeredIndex g M}
-    {ψ : CoordinateFamily (g + r) → Fin D.n → ℂ} (hψ : ∀ T, (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) → Orthogonal2 (ψ T) (D.θ T)) {a : ι → ℂ} {T Δ : CoordinateFamily (g + r)}
+    {ψ : CoordinateFamily (g + r) → Fin D.n → ℂ} (hψ : ∀ T, (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) → NonzeroScalarProportional (ψ T) (D.θ T)) {a : ι → ℂ} {T Δ : CoordinateFamily (g + r)}
     (hT : T ∈ vanishingLocus D 𝒢 a) (ne : ∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) {S : CoordinateFamily r} (h1 : Δ.IsSymm) (h2 : tau2 Δ = 0) (h3 : S.IsSymm)
     (hAdmissible59 : analyticCurvesStayInSpecial 𝔲 (vanishingLocus D 𝒢 a) T) (h4 : ∀ F ∈ 𝒢, ∀ᶠ s in 𝓝 (0 : ℂ), aeval (Sum.elim a (ψ (arithmetic_action_preserves_curve T Δ S s))) F = 0) {Y : Type}
     {e : Y → UpperIndex r → ℤ} (he : ∀ χ, IsBalancedRelation 𝔲 (e χ)) (j) : ∀ᶠ s in 𝓝 (0 : ℂ), hNormSmul c₀ e (arithmetic_action_preserves_curve T Δ S s) j = hNormSmul c₀ e T j := by
-  obtain ⟨_, 𝒢', -, k⟩ := admissible_of_choice hPullCompat g r M 𝔲 D ⊤ (vanishingLocus D 𝒢 a) c₀ ⟨(fun F p => aeval (Sum.elim a (D.θ p)) F) '' 𝒢,
+  obtain ⟨_, 𝒢', -, k⟩ := polynomial_relations_and_flow_invariance hPullCompat g r M 𝔲 D ⊤ (vanishingLocus D 𝒢 a) c₀ ⟨(fun F p => aeval (Sum.elim a (D.θ p)) F) '' 𝒢,
     Set.forall_mem_image.2 fun F m => (spec (h F m).choose_spec a).elim fun P u => ⟨_, P, u.1, fun _ => trivial,
       funext fun p => (u.2 _).symm⟩, Set.ext fun p => and_congr_right fun _ => ⟨fun u _ ⟨F, m, e⟩ => e ▸ u F m, fun u F m => u _ ⟨F, m, rfl⟩⟩⟩
   have ac := deform_mem_and_coord_eq (M := M) hT.1 h1 h2 h3
@@ -86,7 +86,7 @@ theorem eventually_constant_along_deformation (hPullCompat : MumfordTateAlgebraS
 
 theorem eventually_vanishing_along_flow (flow : SolutionCurveVanishing) [Fintype ι] [Fintype κ] {𝒰 : Ultrafilter ℕ} {F : Subfield (Germ (𝒰 : Filter ℕ) ℂ)}
     (δ : Derivation F (Germ (𝒰 : Filter ℕ) ℂ) (Germ (𝒰 : Filter ℕ) ℂ)) (hK : ∀ a ∈ (⊥ : Subfield ℂ), δ (germRingHom2 𝒰 fun _ => a) = 0)
-    {a : ℕ → ι → ℂ} (ha : ∀ i, δ (germRingHom2 𝒰 (a · i)) = 0) {x : ℕ → ℂ → κ → ℂ} (tr : ∀ j, (fun s m => x m s j) ∈ shift_invariant_of_le δ)
+    {a : ℕ → ι → ℂ} (ha : ∀ i, δ (germRingHom2 𝒰 (a · i)) = 0) {x : ℕ → ℂ → κ → ℂ} (tr : ∀ j, (fun s m => x m s j) ∈ derivationLiftSubring δ)
     {𝒟 : κ → MvPolynomial κ ℚ} (hFlowDeriv : ∀ m, ∀ᶠ s in 𝓝 (0 : ℂ), ∀ j, HasDerivAt (x m · j) (aeval (x m s) (𝒟 j)) s) :
     ∀ᶠ m in (𝒰 : Filter ℕ), ∀ f : MvPolynomial (ι ⊕ κ) ℤ, (∀ m, aeval (Sum.elim (a m) (x m 0)) f = 0) →
       ∀ᶠ s in 𝓝 (0 : ℂ), aeval (Sum.elim (a m) (x m s)) f = 0 := by
@@ -94,7 +94,7 @@ theorem eventually_vanishing_along_flow (flow : SolutionCurveVanishing) [Fintype
       (Sum.elim (fun _ => 0) (fun j => rename .inr (MvPolynomial.map (algebraMap ℚ (⊥ : Subfield ℂ)) (𝒟 j))) j)) s := fun m =>
     (hFlowDeriv m).mono fun s hs => hasDerivAt_pi.2 (Sum.rec (fun i => (hasDerivAt_const s (a m i)).congr_deriv (map_zero _).symm) fun j =>
       (hs j).congr_deriv (by simp only [Sum.elim_inr, aeval_rename, Sum.elim_comp_inr, MvPolynomial.aeval_map_algebraMap]))
-  replace tr : ∀ j, (fun s m => Sum.elim (a m) (x m s) j) ∈ shift_invariant_of_le δ := Sum.rec (fun i => const_mem_liftRing (ha i)) tr
+  replace tr : ∀ j, (fun s m => Sum.elim (a m) (x m s) j) ∈ derivationLiftSubring δ := Sum.rec (fun i => const_mem_liftRing (ha i)) tr
   refine (flow 𝒰 ⊥ _ (fun m => Sum.elim (a m) (x m 0)) _ (δ.restrictScalars ℤ) {f | ∀ m, aeval (Sum.elim (a m) (x m 0)) f = 0} hK
     (fun j => derivation_eq_of_mem_liftRing (tr j) (.of_forall fun m => hasDerivAt_pi.1 (hFlowDeriv m).self_of_nhds j)) fun _ h => h).mono fun m hm f hf => ?_
   simpa only [MvPolynomial.aeval_map_algebraMap] using hm _ (analyticAt_iff_eventually_differentiableAt.2 ((hFlowDeriv m).mono
@@ -107,7 +107,7 @@ theorem false_of_eventual_deformation_invariance {Y : Type} [Fintype Y] [Fintype
       (∀ m, aeval (Sum.elim (a m) (hNormSmul D.c₀ D.e (T m))) f = 0) →
         ∀ᶠ s in 𝓝 (0 : ℂ), aeval (Sum.elim (a m) (hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) Δ Z s))) f = 0) →
       ∀ j, ∀ᶠ s in 𝓝 (0 : ℂ), hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) Δ Z s) j = hNormSmul D.c₀ D.e (T m) j) : False := by
-  obtain ⟨δ, ⟨j, hj⟩, h1, h2⟩ := hD.normalize_with_positions h0 hGlobal3 hTransfer43
+  obtain ⟨δ, ⟨j, hj⟩, h1, h2⟩ := hD.exists_nonzero_compatible_derivation h0 hGlobal3 hTransfer43
   obtain ⟨Δ, G⟩ := L.exists_ratio_derivation_lift tan δ
   obtain ⟨Z, hZMem, tr⟩ := L.exists_symmetric_flow_lift G h1 h2
   have ci := fun m => extendedCoords_comp_embed D.c₀ D.e (L.mem m) (G.1 m) (hZMem m)
@@ -117,7 +117,7 @@ theorem false_of_eventual_deformation_invariance {Y : Type} [Fintype Y] [Fintype
   have e : ∀ m s (f : MvPolynomial (ι ⊕ (PreservesUpper g r M ⊕ Y)) ℤ), aeval (Sum.elim (a m) (intCast_mulVec_eq D.c₀ D.e (T m) (Δ m) (Z m) s))
       (rename (Sum.map id flowCoordinateIndex) f) = aeval (Sum.elim (a m) (hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) (Δ m) (Z m) s))) f := fun m s f => by
     rw [aeval_rename, Sum.elim_comp_map, ci, Function.comp_id]
-  have hFunMem : (fun s m => hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) (Δ m) (Z m) s) j) ∈ shift_invariant_of_le δ := by
+  have hFunMem : (fun s m => hNormSmul D.c₀ D.e (arithmetic_action_preserves_curve (T m) (Δ m) (Z m) s) j) ∈ derivationLiftSubring δ := by
     simp only [← ci]
     exact tr (flowCoordinateIndex j)
   have := derivation_eq_of_mem_liftRing (d := 0) hFunMem (ev.mono fun m hm => (hasDerivAt_const _ _).congr_of_eventuallyEq (h m _ _ (G.1 m).1 (G.1 m).2 (hZMem m)
@@ -134,8 +134,8 @@ theorem hDistSwap (𝔞 : OptimalSubvarietyInputs) (sz : ThetaHeightBound4) (u1 
   have h0 := 𝔞.h0
   have good := 𝔞.b.frobBase
   have hBaseProp := 𝔞.b.hMLeB2
-  refine MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (MixedShimura2.FrobeniusData.conj2 (sz g) (tan g)) (MixedShimura2.FrobeniusData.conj2 (MixedShimura2.FrobeniusData.conj2 (hSpecialInput g) (good g))
-    (show FrobeniusData fun M => 4 ∣ M from ⟨4, by norm_num, fun _ _ h => h⟩))) ?_
+  refine MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (sz g) (tan g)) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (hSpecialInput g) (good g))
+    (show EventuallyOnPositiveMultiples fun M => 4 ∣ M from ⟨4, by norm_num, fun _ _ h => h⟩))) ?_
   rintro M hM ⟨⟨⟨hSize, sz⟩, tan⟩, ⟨hSpecialInput, c, 𝒯, hg⟩, h4⟩ r 𝔲 D ι _ 𝒢 h𝒢
   suffices H : ∀ θ, ∃ C : ℝ, ∀ a (p : isChartPlace D ⊥ (vanishingLocus D 𝒢 a) θ) (α : ι → p.k), (∀ i, (α i : ℂ) = a i) →
       ht p.y ≤ C * (logRootDiscriminant2 p.k + p.t + Module.finrank ℚ p.k + ht α) by
@@ -179,21 +179,21 @@ theorem hDistSwap (𝔞 : OptimalSubvarietyInputs) (sz : ThetaHeightBound4) (u1 
       ∀ j m, (z j m : ℂ) = hNormSmul c₀ (Sum.elim e₁ e₂) (p m).T j := ⟨fun j m => ⟨_, hFamilyBound m c₀ j⟩, fun _ _ => rfl⟩
   have hzInlEq : ∀ o c m, (z (.inl (o, c)) m : ℂ) = MixedShimura2.co M (p m).T (o, c) / MixedShimura2.co M (p m).T (o, c₀ o) := fun o c m => by
     rw [hz, hNormSmul, Sum.elim_inl]
-  have hzNoneEq : ∀ c m, (z (.inl (none, c)) m : ℂ) = ratio_const_of_sq_eq M (c₀ none) (tau2 (p m).T) c := fun c m => by
-    rw [hzInlEq, cn, cn, ratio_const_of_sq_eq]
+  have hzNoneEq : ∀ c m, (z (.inl (none, c)) m : ℂ) = valueRatio M (c₀ none) (tau2 (p m).T) c := fun c m => by
+    rw [hzInlEq, cn, cn, valueRatio]
   have hzNoneMem : ∀ c, weightGapBound S (z (.inl (none, c))) ∈ k₀ := fun c => by
     refine u1.ge (toGerm_mem_small_iff_height.2 (hAuxApply (fun m => boundedNormalizedHeight (z (.inl (none, c)) m)) |hSize| (fun m => normHeight_nonneg _) fun m => ?_))
     obtain ⟨y, hy⟩ : ∃ y : Siegel2.LayeredIndex g M × Siegel2.LayeredIndex g M → (p m).k,
-        ∀ c, (y c : ℂ) = bound_of_combined_polynomial_families M (tau2 (p m).T) c.1 / bound_of_combined_polynomial_families M (tau2 (p m).T) c.2 :=
-      ⟨fun c => ⟨bound_of_combined_polynomial_families M (tau2 (p m).T) c.1 / bound_of_combined_polynomial_families M (tau2 (p m).T) c.2, by
+        ∀ c, (y c : ℂ) = thetaConstantAtLevel M (tau2 (p m).T) c.1 / thetaConstantAtLevel M (tau2 (p m).T) c.2 :=
+      ⟨fun c => ⟨thetaConstantAtLevel M (tau2 (p m).T) c.1 / thetaConstantAtLevel M (tau2 (p m).T) c.2, by
         have := hFamilyBound m (fun _ => c.2) (.inl (none, c.1))
         rwa [hNormSmul, Sum.elim_inl, cn, cn] at this⟩, fun _ => rfl⟩
-    rw [show z (.inl (none, c)) m = y (c, c₀ none) from Subtype.ext (by rw [hzNoneEq, hy, ratio_const_of_sq_eq])]
+    rw [show z (.inl (none, c)) m = y (c, c₀ none) from Subtype.ext (by rw [hzNoneEq, hy, valueRatio])]
     exact (normHeight_le_tupleHeight y _).trans ((sz _ (hT m).2 _ y (p m).ζ hy).trans (mul_le_mul (le_abs_self _)
       (by linarith [(hWeightBound m).2.1, hLogHeightNonneg2 m]) (add_nonneg (hWeightBound m).1 (hWeightBound m).2.2.le) (abs_nonneg _)))
   have hConstMem : ∀ a (h : ∀ m, a ∈ (p m).k), weightGapBound S (fun m => ⟨a, h m⟩) ∈ k₀ := fun a h => u4 _
     (isAlgebraic_image_numberField k₀ (((germRingHom2 S.𝒰).comp (Pi.constRingHom ℕ ℂ)).comp (algebraMap (p 0).k ℂ)) ⟨a, h 0⟩)
-  have hCoNeZero : ∀ m o, eq_zero_of_posDef_conj M (tau2 (p m).T) (c₀ o) (localLift (p m).T o) ≠ 0 := fun m o =>
+  have hCoNeZero : ∀ m o, thetaCharAtLevel M (tau2 (p m).T) (c₀ o) (localLift (p m).T o) ≠ 0 := fun m o =>
     left_ne_zero_of_mul (co_eq_theta_mul_exp (M := M) (hT m).1 o _ ▸ (p m).ne o)
   obtain ⟨n, hn⟩ := exists_bounded_coefficient_matrix g M h4 hM
   choose v v1 v2 using fun m => triv (p m).k

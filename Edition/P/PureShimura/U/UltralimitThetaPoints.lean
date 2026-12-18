@@ -48,7 +48,7 @@ theorem lift (lim : MixedShimura2.TaggedLimitProperty) (level2 : uniformGeneralT
     (p1 : C.θ 3 p c₁ ≠ 0) (h : IsAlgebraicUltralimit AlgNumbers 𝒰 (fun m => embed2 (C.θ 3) c₁ (y m)) (embed2 (C.θ 3) c₁ p)) {M a : ℕ} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ}
     (hFirstOne : 𝒜 0 = 1) (lv : GradingRep M 𝒜) {c₀ : Fin (C.r M)} (p0 : C.θ M p c₀ ≠ 0) : ∃ x : ℕ → Vec2 D.n ℝ,
       IsAlgebraicUltralimit AlgNumbers 𝒰 (fun m => etaOfScale C M 𝒜 c₀ (x m)) (etaOfScale C M 𝒜 c₀ p) ∧ ∀ᶠ m in (𝒰 : Filter ℕ), x m ∈ D.X ∧
-        embed2 (C.θ 3) c₁ (x m) = embed2 (C.θ 3) c₁ (y m) ∧ Siegel2.Orthogonal2 (C.θ 3 (y m)) (C.θ 3 (x m)) := by
+        embed2 (C.θ 3) c₁ (x m) = embed2 (C.θ 3) c₁ (y m) ∧ Siegel2.NonzeroScalarProportional (C.θ 3 (y m)) (C.θ 3 (x m)) := by
   obtain ⟨l1, hLocalSpec⟩ := level2 D C M _ 𝒜 c₀ lv p hp p0
   obtain ⟨z, hz⟩ := ((lim _ AlgNumbers 𝒰 _ countable_algebraicNumbers).2 _ h).2 _ (etaOfScale C M 𝒜 c₀ p) fun j =>
     isAlgebraic_of_adjoin_subset (fun t ht => (le_sup_right : _ ≤ AlgNumbers ⊔ _) (Subfield.subset_closure ht)) (hLocalSpec c₁ j p1)

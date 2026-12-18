@@ -13,9 +13,9 @@ noncomputable section
 namespace ShimuraComponentBounds.SpecialSubvarietyBounds
 open Matrix PureShimura2 MixedShimura3 Set MvPolynomial
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional proportional_refl inter_linear_conditions)
-open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual Le cross_layer_cons_zero E)
+open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual Le le_E_one_of_Le E)
 open ZilberPink3.A (defined_by_inter maximal_components_count_le effective_bound_of_degree levelStepCount tailComplementSum)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open FinitenessStatement (closed_of_cutOut)
 open PureShimuraBounds2.B (heightAtMost_mono heightAtMost_mul heightAtMost_sum)
@@ -29,7 +29,7 @@ theorem cutOut_of_separating2 (s : W ⊆ X) (h : ∀ p ∈ X, p ∉ W → ∃ Q,
   ⟨fun m => ⟨s m, fun _ u => u.2 p m⟩, fun m => by_contra fun n => let ⟨Q, a, b, c⟩ := h p m.1 n; b (m.2 Q ⟨a, c⟩)⟩⟩
 theorem eval2 [Fintype κ] (fx : GrowthBounds.IsTrivialOn) {𝒯} (hFinMod : Siegel2.F.ImportedModel X θ 𝒯) (hX : Siegel2.F.Subvariety2 X (coordForm θ) X) (l : Fintype.card κ + 2 ≤ ω)
     (dX : ZilberPink3.CoordinateRelationDegreeBound θ (Siegel2.F.dim X (coordForm θ) X) ω X) (c : IsCutOutByHomogeneousEquations X θ univ δ W) (l1 : ω ^ levelStepCount (Fintype.card κ) + 1 ≤ δ)
-    (routing_lower_bound : Fintype.card κ + 2 ≤ δ) (s : Y ⊆ W) (t : ∀ z ∈ W, ∃ y ∈ Y, Orthogonal2 (θ y) (θ z)) :
+    (routing_lower_bound : Fintype.card κ + 2 ≤ δ) (s : Y ⊆ W) (t : ∀ z ∈ W, ∃ y ∈ Y, NonzeroScalarProportional (θ y) (θ z)) :
     PureShimuraBounds2.B.StepFiber Y θ (δ ^ levelStepCount (Fintype.card κ)) := fun U F Q h q => by
   classical
   obtain ⟨-, hSecondConsequence, hThirdConsequence, -⟩ := fx.hNSucc _ _ _ (fx.hFieldInput _ _ _ _ _ hFinMod).1
@@ -41,15 +41,15 @@ theorem eval2 [Fintype κ] (fx : GrowthBounds.IsTrivialOn) {𝒯} (hFinMod : Sie
       fun z v => (ev _).trans ((Submodule.mem_dualAnnihilator f).1 f1 _ v.2)⟩
   have hCConsequence := defined_by_inter c hPreimageProperty
   have hYSubsetX : Y ⊆ X := s.trans (closed_subset_ambient (closed_of_cutOut c))
-  refine ((ncard_coe_finset Q).ge.trans (ncard_le_ncard_of_injOn (fun x => {z ∈ X | Orthogonal2 (θ x) (θ z)}) (fun x m => ?_)
+  refine ((ncard_coe_finset Q).ge.trans (ncard_le_ncard_of_injOn (fun x => {z ∈ X | NonzeroScalarProportional (θ x) (θ z)}) (fun x m => ?_)
     (fun x m x' m' e => (q x m).2.2 x' m' (e.ge ⟨hYSubsetX (q x' m').1, proportional_refl _⟩).2) (hSecondConsequence _ (closed_of_cutOut hCConsequence)).1)).trans
     (maximal_components_count_le fx hFinMod (effective_bound_of_degree fx hFinMod hX l dX) l1 routing_lower_bound hCConsequence).1
   have u := hYSubsetX (q x m).1
-  have o : x ∈ {z ∈ X | Orthogonal2 (θ x) (θ z)} := ⟨u, proportional_refl _⟩
-  have k : ∀ {Z}, Siegel2.F.Closed2 X (coordForm θ) Z → x ∈ Z → {z ∈ X | Orthogonal2 (θ x) (θ z)} ⊆ Z := fun z v w i => (mem_closed_of_proportional z u i.1 i.2).2 v
+  have o : x ∈ {z ∈ X | NonzeroScalarProportional (θ x) (θ z)} := ⟨u, proportional_refl _⟩
+  have k : ∀ {Z}, Siegel2.F.Closed2 X (coordForm θ) Z → x ∈ Z → {z ∈ X | NonzeroScalarProportional (θ x) (θ z)} ⊆ Z := fun z v w i => (mem_closed_of_proportional z u i.1 i.2).2 v
   refine ⟨⟨⟨inter_linear_conditions hFinMod.ne u, ⟨x, o⟩, fun Z Z' z z' v => (v o).imp (k z) (k z')⟩, k (closed_of_cutOut hCConsequence) ⟨s (q x m).1, u, (q x m).2.1⟩⟩,
     fun Z z v => ?_⟩
-  obtain ⟨_, ⟨y, theta_mem_projective_cone, rfl⟩, y2⟩ := (hThirdConsequence ((fun y => {z ∈ X | Orthogonal2 (θ y) (θ z)}) '' {y ∈ (F : Set P) | y ∈ Y})
+  obtain ⟨_, ⟨y, theta_mem_projective_cone, rfl⟩, y2⟩ := (hThirdConsequence ((fun y => {z ∈ X | NonzeroScalarProportional (θ y) (θ z)}) '' {y ∈ (F : Set P) | y ∈ Y})
     ((F.finite_toSet.subset (sep_subset _ _)).image _) (forall_mem_image.2 fun y i => inter_linear_conditions hFinMod.ne (hYSubsetX i.2))).2 Z z.1 fun w i => by
       obtain ⟨y, theta_mem_projective_cone, y2⟩ := t w (z.2 i).1
       obtain ⟨y', a, b, d⟩ := h y theta_mem_projective_cone ((mem_closed_of_proportional (closed_of_cutOut hPreimageProperty) (hYSubsetX theta_mem_projective_cone) (z.2 i).2.1 y2).1 (z.2 i).2).2
@@ -77,12 +77,12 @@ theorem induced_lie_size_le (algebraic_height_properties : PureShimuraBounds2.K.
   have o : Siegel2.intToRat (1 : Siegel2.SubFamily (g + r)).1 = 1 := Matrix.map_one _ Int.cast_zero Int.cast_one
   rw [inv_one, o, one_mul, mul_one]
   exact Matrix.ext fun u v => (hk (u, v)).1⟩
-theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (s : separatedImageBound e R) : LinearGroup.SpannedByBounded (e.hLabelCoord ⊤).2 (E 4 R) := by
-  have hContainsSpecialLinear : GrowthBounds.ContainsSpecialLinear2 R := s.2.2.1.1.1
+theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.BoundedGeneralizedInverse) (s : separatedImageBound e R) : LinearGroup.SpannedByBounded (e.hLabelCoord ⊤).2 (E 4 R) := by
+  have hContainsSpecialLinear : GrowthBounds.ScaleAtLeast65536 R := s.2.2.1.1.1
   have hGLeR : g ≤ R := le_self_add.trans s.2.1
   have cd : Fintype.card (Siegel2.SymplecticIndex g × Siegel2.SymplecticIndex g) ≤ E 1 R := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact cross_layer_cons_zero hContainsSpecialLinear (.mul (.add (.pairSub hGLeR) (.pairSub hGLeR)) (.add (.pairSub hGLeR) (.pairSub hGLeR)))
+    exact le_E_one_of_Le hContainsSpecialLinear (.mul (.add (.pairSub hGLeR) (.pairSub hGLeR)) (.add (.pairSub hGLeR) (.pairSub hGLeR)))
   obtain ⟨G, hG, ht⟩ := li _ _ _ (of fun p i => B.ρ (Pi.single i 1) p.1 p.2) (hContainsSpecialLinear.E 1) cd
     ((Fintype.card_fin _).trans_le (GrowthBounds.le_E_of_le 1 s.2.2.1.2.1.2.1.1)) fun p j => heightAtMost_mono (heightAtMost_of_flagWeights algebraic_height_properties (s.2.2.1.2.2.2 j p.1 p.2)) (GrowthBounds.le_E 1 R)
   generalize hP : (of fun (p : Siegel2.SymplecticIndex g × Siegel2.SymplecticIndex g) i => B.ρ (Pi.single i 1) p.1 p.2) = P at hG
@@ -93,7 +93,7 @@ theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_pro
     obtain ⟨j, rfl⟩ := B.e.surjective j
     rcases j with j | j <;> simp only [LinearGroup.prob, Function.comp, Equiv.symm_apply_apply, Sum.elim_inl, Sum.elim_inr]
     · rw [show c i = G *ᵥ (P *ᵥ c i) from B.sum_single_mul_eq.1 (Matrix.ext fun u v => by rw [ev, ev, mulVec_mulVec, mulVec_mulVec, hG])]
-      refine heightAtMost_mono (heightAtMost_sum (B := E 2 R * R) _ fun p => heightAtMost_mul (GrowthBounds.E_comp 1 1 R ▸ ht j p) ?_) (GrowthBounds.exists_power_series_correction (k := 2) hContainsSpecialLinear (.pow (.add
+      refine heightAtMost_mono (heightAtMost_sum (B := E 2 R * R) _ fun p => heightAtMost_mul (GrowthBounds.E_comp 1 1 R ▸ ht j p) ?_) (GrowthBounds.le_E_succ_of_Le (k := 2) hContainsSpecialLinear (.pow (.add
         (.mul (.pairSub le_rfl) (.pairSub (GrowthBounds.le_E 2 R))) (.mul (.pairSub le_rfl) (.pairSub (GrowthBounds.le_E 2 R)))) (.pairSub (GrowthBounds.up cd))))
       rw [← ev _ p.1 p.2, hc]
       exact heightAtMost_of_flagWeights algebraic_height_properties (s.2.2.2.2.1 i _ _)
@@ -109,5 +109,5 @@ theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_pro
   refine height_bound_of_growth_and_placement (b := E 3 R) (fun i => ?_) x
   obtain ⟨k, hk⟩ := exists_int_factorial_mul (h i)
   exact ⟨Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, trivial, _, hc i, rfl⟩), k, funext fun j => (hk j).1.symm,
-    fun j => (hk j).2.trans (Nat.cast_le.2 (GrowthBounds.exists_power_series_correction (k := 3) hContainsSpecialLinear (.mul (.factorial3 (.pairSub le_rfl)) (.pairSub le_rfl))))⟩
+    fun j => (hk j).2.trans (Nat.cast_le.2 (GrowthBounds.le_E_succ_of_Le (k := 3) hContainsSpecialLinear (.mul (.factorial3 (.pairSub le_rfl)) (.pairSub le_rfl))))⟩
 end ShimuraComponentBounds.SpecialSubvarietyBounds

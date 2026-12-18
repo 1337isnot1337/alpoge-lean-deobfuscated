@@ -77,7 +77,7 @@ theorem transvected_family_nondegenerate_and_close (w : Setup2 L) {κ ν : Type}
       exact ⟨funext fun α => congrFun h.2 (pos α), h.1⟩) (factors_through_self _)
   have hTR : Uniform2 (pair2 (fun o α => transvectedFamily w X pos W α o) auxFamily) := by
     have := (Indep.shearMatrix hXPosAuxPairNondeg hXPosAuxPairIndepW (fun v => Equiv.prodCongr
-      (Equiv.addRight (fun α => coordReduce (w.right_independent_of_basis_change 1) (AlgNumbers (pos α)) (-(lift2 (w.right_independent_of_basis_change 1) (v α))))) (Equiv.refl _))).1
+      (Equiv.addRight (fun α => coordReduce (w.galoisConjugateBasis 1) (AlgNumbers (pos α)) (-(lift2 (w.galoisConjugateBasis 1) (v α))))) (Equiv.refl _))).1
     exact this
   obtain ⟨hTFamilyNondeg, -, hTRIndep⟩ := nondegenerate_pair_iff.mp hTR
   have hXZ : Uniform2 (pair2 (fun o α => (splitLowDigits s (transvectedFamily w X pos W α o) (auxFamily o α) : ResidueVector w.D (AlgNumbers (hConstants2 α))))
@@ -161,6 +161,6 @@ theorem transvected_family_nondegenerate_and_close (w : Setup2 L) {κ ν : Type}
     have hRadiusNondeg : Uniform2 (fun o => auxFamily o α) := (nondegenerate_family_iff (E := fun α o => auxFamily o α)).mp hAuxFamilyNondeg |>.1 α
     have hTIndepRadius : Indep (transvectedFamily w X pos W α) (fun o => auxFamily o α) :=
       hTRIndep.mono (fun o o' h => congrFun h α) (fun o o' h => congrFun h α)
-    exact prob_splitDigits_lift_ne_le (w.right_independent_of_basis_change 1) (hs α).1 (hs α).2 hTNondeg hRadiusNondeg hTIndepRadius
+    exact prob_splitDigits_lift_ne_le (w.galoisConjugateBasis 1) (hs α).1 (hs α).2 hTNondeg hRadiusNondeg hTIndepRadius
 
 end ZeroEstimates.Field.Quantitative2.LowerBound.ModulusSelection2

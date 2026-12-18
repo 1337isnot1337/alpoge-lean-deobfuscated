@@ -11,7 +11,7 @@ import P.AdditionalResults.T.TraceDualityAndCongruenceLifting
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
+namespace PureShimura2.SubdataAndModularForms.T
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open W (IsBoundedAlgebraic)
@@ -47,14 +47,14 @@ theorem doubleCoverPoly (C k : ℕ) {x : ℝ} (h : 2 ≤ x) : C * x ^ k ≤ x ^ 
 
 def everyAtom (s : ℂ) (B : ℝ) (τ : CoordinateFamily g) : Prop := ∀ y : SymplecticIndex g → ℚ, IsBoundedAlgebraic B (s * exceptionRateNNReal τ y)
 
-theorem all (d : hErrorNonneg2.ThetaStandardAndRational) (hτ : τ ∈ siegelProof g) {M : ℕ} (hM : 0 < M) (s0 : s ≠ 0) (h : ∀ i, IsBoundedAlgebraic B (s * bound_of_combined_polynomial_families (2 * M) τ i)) :
+theorem all (d : ThetaAndLieBounds.ThetaStandardAndRational) (hτ : τ ∈ siegelProof g) {M : ℕ} (hM : 0 < M) (s0 : s ≠ 0) (h : ∀ i, IsBoundedAlgebraic B (s * thetaConstantAtLevel (2 * M) τ i)) :
     everyAtom (2 ^ g * s) (6 * g + B) τ := fun y => by
   obtain ⟨t1, t2⟩ := (d g).2 τ hτ
-  obtain ⟨d1, d2, -⟩ := ThetaMatrixArithmetic.cast_finrank_pos _ (-J (Fin g) ℤ) (-hcLe2 τ) (hErrorNonneg2.realOrder τ) s s0
-  have hh : ∀ c, IsBoundedAlgebraic B ((s • hErrorNonneg2.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c)) := fun c => by
+  obtain ⟨d1, d2, -⟩ := ThetaMatrixArithmetic.cast_finrank_pos _ (-J (Fin g) ℤ) (-hcLe2 τ) (ThetaAndLieBounds.realOrder τ) s s0
+  have hh : ∀ c, IsBoundedAlgebraic B ((s • ThetaAndLieBounds.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c)) := fun c => by
     have := h fun i => ⟨c i * M, by have := (c i).2; nlinarith⟩
-    rw [bound_of_combined_polynomial_families, ← t2] at this
-    change IsBoundedAlgebraic B (s * hErrorNonneg2.realOrder τ (ThetaMatrixArithmetic.cellsFromWires c))
+    rw [thetaConstantAtLevel, ← t2] at this
+    change IsBoundedAlgebraic B (s * ThetaAndLieBounds.realOrder τ (ThetaMatrixArithmetic.cellsFromWires c))
     convert this using 3
     ext i
     have : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
@@ -63,7 +63,7 @@ theorem all (d : hErrorNonneg2.ThetaStandardAndRational) (hτ : τ ∈ siegelPro
     field_simp
   choose m hm using fun i => Finset.dvd_prod_of_mem (fun i => (y i).den) (Finset.mem_univ i)
   have p : 0 < ∏ i, (y i).den := Finset.prod_pos fun i _ => (y i).den_pos
-  have e : (s • hErrorNonneg2.realOrder τ) (ThetaMatrixArithmetic.survives (∏ i, (y i).den) fun i => (y i).num * m i) = s * exceptionRateNNReal τ y := by
+  have e : (s • ThetaAndLieBounds.realOrder τ) (ThetaMatrixArithmetic.survives (∏ i, (y i).den) fun i => (y i).num * m i) = s * exceptionRateNNReal τ y := by
     rw [← t2, Pi.smul_apply, smul_eq_mul]
     congr 2
     ext i
@@ -74,8 +74,8 @@ theorem all (d : hErrorNonneg2.ThetaStandardAndRational) (hτ : τ ∈ siegelPro
     push_cast
     rw [mul_div_mul_right _ _ m0]
   rw [mul_assoc, ← e]
-  refine ⟨ThetaMatrixArithmetic.D.int (d1 t1) (d2 g (hErrorNonneg2.two_pow_d_le_D g τ hτ)) (fun c => (hh c).1) p _, fun σ => ?_⟩
-  have := ThetaMatrixArithmetic.D.norm_galois_torsion_le (d1 t1) (d2 g (hErrorNonneg2.two_pow_d_le_D g τ hτ)) σ (fun c => (hh c).2 σ) p fun i => (y i).num * m i
+  refine ⟨ThetaMatrixArithmetic.D.int (d1 t1) (d2 g (ThetaAndLieBounds.two_pow_d_le_D g τ hτ)) (fun c => (hh c).1) p _, fun σ => ?_⟩
+  have := ThetaMatrixArithmetic.D.norm_galois_torsion_le (d1 t1) (d2 g (ThetaAndLieBounds.two_pow_d_le_D g τ hτ)) σ (fun c => (hh c).2 σ) p fun i => (y i).num * m i
   rw [map_mul, norm_mul, map_pow, map_ofNat, norm_pow, Complex.norm_ofNat, Real.exp_add]
   refine (mul_le_mul_of_nonneg_left this (by positivity)).trans ?_
   rw [← mul_assoc, ← pow_add]
@@ -163,7 +163,7 @@ theorem split {N : ℕ} (hN : 0 < N) {G : (Fin g → ℤ) → ℂ} (hG : Summabl
 theorem degree_blockSum_ge (hτ : τ ∈ siegelProof g) (h : everyAtom s B τ) {N M : ℕ} (hN : 0 < N) (hM : 0 < M) (X D S : Matrix (Fin g) (Fin g) ℤ)
     (hX : X * D = ((N : ℤ) ^ 2) • 1) {τ' : CoordinateFamily g} (h' : τ' ∈ siegelProof g)
     (e : τ' = ((N : ℂ) ^ 2)⁻¹ • ((GaloisActionOnDomainPoints.hMem8 X)ᵀ * τ * GaloisActionOnDomainPoints.hMem8 X + GaloisActionOnDomainPoints.hMem8 S)) (c : LayeredIndex g M) :
-    IsBoundedAlgebraic (g * N + (2 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + B)) ((2 * N ^ 4 * M ^ 2 : ℕ) ^ g * s * bound_of_combined_polynomial_families M τ' c) := by
+    IsBoundedAlgebraic (g * N + (2 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + B)) ((2 * N ^ 4 * M ^ 2 : ℕ) ^ g * s * thetaConstantAtLevel M τ' c) := by
   have n0 : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   have m0 : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
   have inj : Function.Injective X.mulVec := fun a b hab => by
@@ -171,7 +171,7 @@ theorem degree_blockSum_ge (hτ : τ ∈ siegelProof g) (h : everyAtom s B τ) {
     have := congrArg det hX
     rw [det_mul, h0, zero_mul, det_smul, det_one, mul_one] at this
     exact absurd this.symm (by positivity)
-  rw [bound_of_combined_polynomial_families, epsilon_eq_first_offset_mul_ratio, complexEquality, split hN (summable_norm_term2 h' _).of_norm, Finset.mul_sum]
+  rw [thetaConstantAtLevel, epsilon_eq_first_offset_mul_ratio, complexEquality, split hN (summable_norm_term2 h' _).of_norm, Finset.mul_sum]
   refine isBoundedAlgebraic_sum2 _ (fun r => ?_) (by simpa using pow_le_exp_mul2 N g)
   let u : (Fin g → ℤ) → Fin g → ℤ := fun m => (M : ℤ) • (finite_coord_valuations_below_one r + (N : ℤ) • m) - finite_coord_valuations_below_one (c ∘ .inr)
   let φ : (Fin g → ℤ) → ℂ := fun m => ex ((((u m ⬝ᵥ S *ᵥ u m + 2 * N ^ 2 * (u m ⬝ᵥ finite_coord_valuations_below_one (c ∘ .inl)) +
@@ -222,4 +222,4 @@ theorem degree_blockSum_ge (hτ : τ ∈ siegelProof g) (h : everyAtom s B τ) {
       · rintro ⟨m, hm⟩
         exact H ⟨_, by rw [sh m (-v), hm, smul_neg, add_neg_cancel_right]⟩
 
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

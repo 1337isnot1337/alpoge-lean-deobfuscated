@@ -8,7 +8,7 @@ import P.Siegel.M.MatrixCastAndRealSpan
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -60,7 +60,7 @@ theorem eq_zero_of_trace_conj_posDef_eq_zero {Q Y : MatrixFamily g ℝ} (hQ : Q.
     fun h => h0 (congrFun h i)).ne' (congrFun (congrFun this j) j)
 
 theorem exists_hodge_trace_minimizer (h1 : coefficientNorm2) (𝔫 : Lie g) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) :
-    ∃ τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ, ∀ τ' ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ, (extendModuli τ₁).trace ≤ (extendModuli τ').trace := by
+    ∃ τ₁ ∈ lieLocus 𝔫 τ, ∀ τ' ∈ lieLocus 𝔫 τ, (extendModuli τ₁).trace ≤ (extendModuli τ').trace := by
   let K : Set (MatrixFamily g ℝ) := {Q | (Qᴴ = Q ∧ ∀ x, 0 ≤ star x ⬝ᵥ Q *ᵥ x) ∧
     J (Fin g) ℝ * Q * (J (Fin g) ℝ * Q) = -1 ∧ J (Fin g) ℝ * Q - hcLe2 τ ∈ project2 𝔫 ∧ Q.trace ≤ (extendModuli τ).trace}
   have hK : IsCompact K := (isCompact_Icc (a := -(extendModuli τ).trace) (b := (extendModuli τ).trace)).matrix.of_isClosed_subset
@@ -71,7 +71,7 @@ theorem exists_hodge_trace_minimizer (h1 : coefficientNorm2) (𝔫 : Lie g) {τ 
         (((project2 𝔫).closed_of_finiteDimensional.preimage (f := fun Q => J (Fin g) ℝ * Q - hcLe2 τ)
           (by fun_prop)).and (isClosed_le (by fun_prop) continuous_const))))
     fun Q hQ i j => abs_le.1 ((abs_entry_le_trace_of_posSemidef (posSemidef_iff_dotProduct_mulVec.2 hQ.1) i j).trans hQ.2.2.2)
-  have hm : ∀ τ' ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ, (extendModuli τ').trace ≤ (extendModuli τ).trace → extendModuli τ' ∈ K := fun τ' h h' =>
+  have hm : ∀ τ' ∈ lieLocus 𝔫 τ, (extendModuli τ').trace ≤ (extendModuli τ).trace → extendModuli τ' ∈ K := fun τ' h h' =>
     ⟨posSemidef_iff_dotProduct_mulVec.1 ((h1 g).1 τ' h.1).2.2.1.posSemidef,
       by rw [J_mul_hodgeMetric, ((h1 g).1 τ' h.1).1], by rw [J_mul_hodgeMetric]; exact h.2, h'⟩
   obtain ⟨Q, hQ, hTraceMin⟩ := hK.exists_isMinOn ⟨_, hm τ ⟨hτ, by simp⟩ le_rfl⟩ (f := trace)
@@ -82,7 +82,7 @@ theorem exists_hodge_trace_minimizer (h1 : coefficientNorm2) (𝔫 : Lie g) {τ 
   exact (le_total _ _).elim (fun h => hTraceMin (hm τ' h' h)) hQ.2.2.2.trans
 
 theorem trace_nonneg_of_trace_minimal (h1 : coefficientNorm2) (h6 : SiegelCoordinateChart) (h7 : TangentSymplecticCorrespondence) (hTwoLeCube : MemSubvarietyIffCoordInSlice) {𝔫 : Lie g} {τ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔫 τ)
-    (hm : ∀ τ' ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ, (extendModuli τ).trace ≤ (extendModuli τ').trace) {Y : MatrixFamily g ℝ} (hY : Y ∈ project2 𝔫)
+    (hm : ∀ τ' ∈ lieLocus 𝔫 τ, (extendModuli τ).trace ≤ (extendModuli τ').trace) {Y : MatrixFamily g ℝ} (hY : Y ∈ project2 𝔫)
     (ha : hcLe2 τ * Y + Y * hcLe2 τ = 0) : 0 ≤ (J (Fin g) ℝ * (hcLe2 τ * Y)).trace := by
   obtain ⟨a1, a2, a3, -, ⟨O, hO, e⟩, -, hTauSpec⟩ := h6 g τ h.1
   obtain ⟨-, hExistsS, hTauCondition, hTauAux⟩ := h7 g τ h.1
@@ -185,4 +185,4 @@ theorem all_statements_of_orthogonal_to_both (h1 : coefficientNorm2) (h4 : Local
   rw [← two_smul ℝ, smul_eq_zero_iff_right two_ne_zero] at this
   exact this ▸ zero_mem _
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

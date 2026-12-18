@@ -19,9 +19,9 @@ theorem ringHom_map_aeval {σ R S : Type} [CommRing R] [CommRing S] (f : R →+*
   | add p q hp hq => simp [hp, hq]
   | mul_X p n hp => simp [hp]
 
-def selectedDenominatorPoly (T : List ℕ) (D : SearchProcedure2) : MvPolynomial ℕ ℤ := D.val (selectCoordinates T X)
+def selectedDenominatorPoly (T : List ℕ) (D : SignedPolynomialCode) : MvPolynomial ℕ ℤ := D.val (selectCoordinates T X)
 
-theorem aeval_selected_denominator_poly {E : Type} [CommRing E] (T : List ℕ) (D : SearchProcedure2) (w : ℕ → E) :
+theorem aeval_selected_denominator_poly {E : Type} [CommRing E] (T : List ℕ) (D : SignedPolynomialCode) (w : ℕ → E) :
     aeval w (selectedDenominatorPoly T D) = D.val (selectCoordinates T w) := by
   have hX : ((aeval w : MvPolynomial ℕ ℤ →ₐ[ℤ] E) : MvPolynomial ℕ ℤ →+* E) ∘ X = w :=
     funext fun i => aeval_X w i

@@ -1,6 +1,10 @@
 /- Reading edition
-Combines local bounds for integral linear forms with logarithmic rounding estimates to
-control frame sums before and after rescaling by positive integers.
+Local place bounds and logarithmic shift rounding for linear forms. A selected form
+bound controls `-placeWeightSum`, and after rescaling each form by a positive integer
+a bound controls `placeWeightSum` through `log (lhs ...)`. Also proves locally
+admissible membership for integral points, the weighted archimedean sup equalling one,
+positivity and a log ratio decomposition of `lhs`, and an infinite place dot product
+bound. Several results need no integrality.
 -/
 
 module

@@ -52,24 +52,24 @@ variable (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ)
 structure Frame (s : Fin 4 → k) (b x y : k) : Prop where
   size : Bounded2 n Ψ ∧ ∀ i j, (c i j).natAbs ≤ 2 ^ n
   irred2 : Irreducible (map (Int.castRingHom ℚ) Ψ)
-  inf : (top Ψ).natDegree = Ψ.totalDegree ∧ (top Ψ).Separable ∧ ∀ i, IsCoprime (top Ψ) (ratio_scalar_descends c 0 1 Polynomial.X i)
+  inf : (top Ψ).natDegree = Ψ.totalDegree ∧ (top Ψ).Separable ∧ ∀ i, IsCoprime (top Ψ) (fourLinearForms c 0 1 Polynomial.X i)
   sum : ∀ j, ∑ i, c i j = 0
-  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
-  point : NondegenerateZeroSum s ∧ (∀ i, s i = b * ratio_scalar_descends c 1 x y i) ∧ aeval ![x, y] Ψ = 0
+  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = fourLinearForms c z x y
+  point : NondegenerateZeroSum s ∧ (∀ i, s i = b * fourLinearForms c 1 x y i) ∧ aeval ![x, y] Ψ = 0
 def IsBoundedSeparablePolynomial : Prop := (f.map (Int.castRingHom ℚ)).Separable ∧ f.natDegree ≤ 6 * n ^ 2 ∧ ∀ i, |f.coeff i| ≤ coeffHeightBound2 n
 variable (Φ : MvPolynomial (Fin 2) k) (Q : k → Prop)
-def SingularRootsCondition : Prop := ∀ x y : k, eval ![x, y] Φ = 0 → (eval ![x, y] (pderiv 1 Φ) = 0 ∨ ∃ i, ratio_scalar_descends c 1 x y i = 0) →
+def SingularRootsCondition : Prop := ∀ x y : k, eval ![x, y] Φ = 0 → (eval ![x, y] (pderiv 1 Φ) = 0 ∨ ∃ i, fourLinearForms c 1 x y i = 0) →
   Polynomial.aeval x f = 0
 structure IsPlaneCurveModel (L : Type) [Field L] [Algebra k L] (x y : L) : Prop where
   irred2 : Irreducible Φ ∧ Φ.totalDegree ≤ n
   inf : ∀ t : Polynomial k, t = aeval ![1, Polynomial.X] (homogeneousComponent Φ.totalDegree Φ) →
-    t.natDegree = Φ.totalDegree ∧ t.Separable ∧ ∀ i, IsCoprime t (ratio_scalar_descends c 0 1 Polynomial.X i)
-  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
+    t.natDegree = Φ.totalDegree ∧ t.Separable ∧ ∀ i, IsCoprime t (fourLinearForms c 0 1 Polynomial.X i)
+  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = fourLinearForms c z x y
   cover : IsBoundedSeparablePolynomial n f ∧ SingularRootsCondition c f Φ
-  field : IsCurveFunctionField k L ∧ Transcendental k x ∧ k⟮x, y⟯ = ⊤ ∧ aeval ![x, y] Φ = 0 ∧ NondegenerateZeroSum (ratio_scalar_descends c 1 x y)
+  field : IsCurveFunctionField k L ∧ Transcendental k x ∧ k⟮x, y⟯ = ⊤ ∧ aeval ![x, y] Φ = 0 ∧ NondegenerateZeroSum (fourLinearForms c 1 x y)
 def PlaceCountInequality {L : Type} [Field L] [Algebra k L] (x y : L) : Prop := ∃ (T : Finset (Valuation L Γ))
   (cl : _ → Fin 4 × Fin 7), (∀ v, v ∈ T ↔ IsGeometricValuation k v ∧ (∃ t, secondaryOrder (v t) = 1) ∧ v (Polynomial.aeval x f) < 1) ∧
-  (∀ v ∈ T, (cl v).2 = 0 ∨ secondaryOrder (v (ratio_scalar_descends c 1 x y (cl v).1)) = (cl v).2) ∧
+  (∀ v ∈ T, (cl v).2 = 0 ∨ secondaryOrder (v (fourLinearForms c 1 x y (cl v).1)) = (cl v).2) ∧
   ∑ v ∈ T, 84 / branchExponent (cl v).2 + 168 * Φ.totalDegree < 84 * Φ.totalDegree * f.natDegree
 def IntegralWithBoundedCoeffs (P : MvPolynomial (Fin 2) k) : Prop := withinBounds n k Q P ∧ ∃ r : Fin n → Polynomial k,
   (∀ j, withinBounds n k Q (Polynomial.aeval (X 0) (r j))) ∧
@@ -80,8 +80,8 @@ def ExistsIntegralCertificate : Prop := ∃ (π g h A U : MvPolynomial (Fin 2) k
   (∀ P ∈ [π, g, h], IntegralWithBoundedCoeffs n f Φ Q P) ∧ (∀ i a j, IntegralWithBoundedCoeffs n f Φ Q (E i a j)) ∧ withinBounds n k Q A ∧ withinBounds n k Q U ∧
   A.totalDegree + 2 * quadraticDegreeBound n < quadraticDegreeBound n * f.natDegree ∧ r.Monic ∧ withinBounds n k Q (Polynomial.aeval (X 0) r) ∧
   Z (U * A - Polynomial.aeval (X 0) r) ∧ Z (π ^ n - F * g * φ ^ (n - 1)) ∧ Z (∑ i, ∑ a, E i a 0 - φ - F * h) ∧
-  ∀ i a, (a ≠ 0 → Z (E i a 0 * ratio_scalar_descends c 1 (X 0) (X 1) i * φ - π * E i a 1 - F * E i a 2 * φ) ∧
-      Z (E i a 0 * π ^ (a : ℕ) - (ratio_scalar_descends c 1 (X 0) (X 1) i * E i a 3 + F ^ 7 * E i a 4) * φ ^ (a : ℕ))) ∧
+  ∀ i a, (a ≠ 0 → Z (E i a 0 * fourLinearForms c 1 (X 0) (X 1) i * φ - π * E i a 1 - F * E i a 2 * φ) ∧
+      Z (E i a 0 * π ^ (a : ℕ) - (fourLinearForms c 1 (X 0) (X 1) i * E i a 3 + F ^ 7 * E i a 4) * φ ^ (a : ℕ))) ∧
     Z ((E i a 0 * A - F ^ quadraticDegreeBound n * E i a 6) * φ ^ (quadraticDegreeBound n / branchExponent a) - π ^ (quadraticDegreeBound n / branchExponent a) * E i a 5)
 def HasBoundedFactorization (P : MvPolynomial (Fin 2) k → Prop) : Prop := ∃ r ≤ n, ∃ Φ : Fin r → MvPolynomial (Fin 2) k,
   ∏ j, Φ j = map (Int.castRingHom k) Ψ ∧ ∀ j, P (Φ j)
@@ -100,11 +100,11 @@ def ExistsSmallCoverPolynomial : Prop := ForallFrames fun n Ψ c _ _ _ => ∃ f,
 def ExistsComplexCurveModel : Prop := ForallFrames fun n Ψ c _ _ _ => ∀ f, IsBoundedSeparablePolynomial n f → SingularRootsCondition c f (map (Int.castRingHom ℂ) Ψ) →
   HasBoundedFactorization n Ψ fun Φ : MvPolynomial (Fin 2) ℂ => ∃ (L : Type) (_ : Field L) (_ : Algebra ℂ L) (x y : L), IsPlaneCurveModel n c f Φ L x y
 def ApproximationDichotomy : Prop := ∀ n c f (Φ : MvPolynomial (Fin 2) ℂ) (L : Type) [Field L] [Algebra ℂ L] (x y : L),
-  IsPlaneCurveModel n c f Φ L x y → PlaceCountInequality c f Φ x y ∨ OctavicParametrization fun i => algebraMap L (AlgebraicClosure L) (ratio_scalar_descends c 1 x y i)
+  IsPlaneCurveModel n c f Φ L x y → PlaceCountInequality c f Φ x y ∨ OctavicParametrization fun i => algebraMap L (AlgebraicClosure L) (fourLinearForms c 1 x y i)
 def GrowthParametersOfFewOptimal : Prop := ∀ n c f (Φ : MvPolynomial (Fin 2) ℂ) (L : Type) [Field L] [Algebra ℂ L] (x y : L),
   IsPlaneCurveModel n c f Φ L x y → PlaceCountInequality c f Φ x y → ExistsIntegralCertificate n c f Φ fun _ => True
 def GenericRelationSpecialization : Prop := ForallFrames fun {F} _ _ _ Ψ c s _ _ => ∀ (L : Type) [Field L] [CharZero L] (x y : L),
-  Transcendental ℚ x → aeval ![x, y] Ψ = 0 → OctavicParametrization (ratio_scalar_descends c 1 x y) → OctavicParametrization fun i => algebraMap F (AlgebraicClosure F) (s i)
+  Transcendental ℚ x → aeval ![x, y] Ψ = 0 → OctavicParametrization (fourLinearForms c 1 x y) → OctavicParametrization fun i => algebraMap F (AlgebraicClosure F) (s i)
 def BoundedGrowthParameterDescent : Prop := ForallFrames fun n Ψ c _ _ _ => ∀ G f, BoundedNumberFieldZero G → IsBoundedSeparablePolynomial n f →
   (HasBoundedFactorization n Ψ fun Φ : MvPolynomial (Fin 2) ℂ => ExistsIntegralCertificate n c f Φ fun _ => True) →
   ∃ (E : Type) (_ : Field E) (_ : NumberField E), DegreeDiscriminantBounded (scaledGrowthBound G n) (scaledGrowthBound G n) E ∧
@@ -121,7 +121,7 @@ def FrameCountHeightInequality : Prop := ForallFrames fun {F} _ _ n _ c s x y =>
 def FrameHeightBounds : Prop := ForallFrames fun {F} _ _ n _ _ s x _ => logHeight s ≤ logHeight₁ x + finrank ℚ F * (3 * n + 2) ∧
   ∀ f, IsBoundedSeparablePolynomial n f → Polynomial.aeval x f = 0 → ht x ≤ auxDegreeBound3 n
 
-def ReductionImplication : Prop := Specialization3 → LowGenusModelExistence → QuadrilateralBound.LowGenusQuadrilateralConclusion → ApproximationDichotomy
+def ReductionImplication : Prop := CharZeroFourPolynomialDegreeBound → LowGenusModelExistence → QuadrilateralBound.LowGenusQuadrilateralConclusion → ApproximationDichotomy
 def UniformCountReduction : Prop := ∀ e C G G' A, TupleHeightConductorBound e C → LinearDiscriminantPolynomialBound A → BoundedNumberFieldZero G → BoundedCommonExtension G' → HeightInvariantUnderEmbedding2 → BoundedRelationOrHeightBound → FrameExistence3 →
   ExistsSmallCoverPolynomial → ExistsComplexCurveModel → ApproximationDichotomy → GrowthParametersOfFewOptimal → GenericRelationSpecialization → BoundedGrowthParameterDescent → GrowthParametersMap → NormalizedCountUnderEmbedding → FrameCountHeightInequality → FrameHeightBounds → HeightBoundStatement2 e C G G' A
 

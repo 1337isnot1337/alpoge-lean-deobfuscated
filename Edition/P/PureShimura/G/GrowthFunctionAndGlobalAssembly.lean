@@ -18,10 +18,10 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix SubmoduleModel GradedRelations
 open W (reindexRat realSquareMatrix FrameworkConditions IsTrivialOn hasBoundedDenominator isIrreducibleDatum AdmissibleExtension)
-open hPowDiv2 (Db neatCompatibleMonoid HasCompatibleGaloisLift queryKey AuxiliaryPolynomialExistence4 boundedSymplecticBasisChange)
+open SubdataAndModularForms (Db neatCompatibleMonoid HasCompatibleGaloisLift queryKey AuxiliaryPolynomialExistence4 boundedSymplecticBasisChange)
 variable {m X Y B : ℕ} {D D₀ : Datum2} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {y : Vec2 D.n ℝ} {q : ℚ} {α : SquareMatrix D.n ℚ} {γ : IntGL D.n} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ}
 theorem exists_monotone_growth_function (C : ℕ) : ∃ (u : ℕ → ℕ), PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition C) (PureShimuraBounds2.WeightedTensor.affineLineGrading 3) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => C ≤ c ∧ Monotone u ∧ (∀ Y, C ≤ u Y ∧ Y + Y ≤ u Y ∧ Y * (Y * Y) * Y ≤ u Y ∧
@@ -85,8 +85,8 @@ theorem global_assembly_holds (inner_frame_apply_eq_matrix_sum : BoundedThetaSet
   have rk : ∀ i, (e i).rank = 2 * g := Fin.forall_fin_two.2 ⟨by omega, by rw [← p.cross.1]; omega⟩
   have hRankLe := rank_le_width (e 0)
   choose α hα using fun i => exists_conjugation_section inner_frame_apply_eq_matrix_sum s B (t i)
-  have key : ∀ i l, HasCompatibleGaloisLift D B (t i) l → ∃ e' S S', shift_invariant_of_le ρ ψ a (realSquareMatrix (α i l)) (e i) e' ∧ hasBoundedDenominator (u (u (X + B))) e' ∧ (∀ γ ∈ D.level2 3,
-      queryKey γ * α i l * t i * (α i l)⁻¹ = α i l * t i * (α i l)⁻¹ * queryKey γ → shift_invariant_of_le ρ ψ a (realSquareMatrix (queryKey γ * α i l)) (e i) e') ∧
+  have key : ∀ i l, HasCompatibleGaloisLift D B (t i) l → ∃ e' S S', HasIntertwiningLift ρ ψ a (realSquareMatrix (α i l)) (e i) e' ∧ hasBoundedDenominator (u (u (X + B))) e' ∧ (∀ γ ∈ D.level2 3,
+      queryKey γ * α i l * t i * (α i l)⁻¹ = α i l * t i * (α i l)⁻¹ * queryKey γ → HasIntertwiningLift ρ ψ a (realSquareMatrix (queryKey γ * α i l)) (e i) e') ∧
       logT ρ ψ a e' z e (reindexRat ι y₀) q i l ∧ IsLiftCompatible (g := g + g') (g' := g') ψ e' S S' ∧ Db (u (u (u (X + B)))) S ∧ Db (u (u (u (X + B)))) S' :=
     fun i l h => by
     obtain ⟨e', b1, b2, first_index_card_le_two_pow_T⟩ := hLowerSpec B _ i (hα i l h).1
@@ -119,7 +119,7 @@ theorem global_assembly_holds (inner_frame_apply_eq_matrix_sum : BoundedThetaSet
     have b := hLeMul (A := u (X + B)) (Y := u (u (X + B))) (c' := slotLabels m) (by omega) (by omega)
     exact intCast_mulVec_eq R (V i l h) (F i l h) (hTraceBounds i).1 ⟨hFirstPart, hSecondPart, mono44 hThirdPart (by omega)⟩ (hPowEq19 i l h) (hMulLe18 i l h) (by omega) (hTraceBounds i).2.1
       (fun A v => ⟨((hTraceBounds i).2.2 A v).1.trans (by exact_mod_cast b), ((hTraceBounds i).2.2 A v).2⟩) (fin 0 (by omega))
-  · have h' := conj_congruence hPowDiv2.A.fourPermutations inner_frame_apply_eq_matrix_sum s hGlConj h
+  · have h' := conj_congruence SubdataAndModularForms.A.fourPermutations inner_frame_apply_eq_matrix_sum s hGlConj h
     obtain ⟨γ', m', v⟩ := (hα i l h).2.2 γ hGlConj
     obtain ⟨A, a1, a2, a3, hMulLeftLe⟩ := hUpperSpec γ hGlConj
     have o := GaloisTransferData.mul_inv_cancel2 (hα i _ h').1.1
@@ -146,4 +146,4 @@ theorem global_assembly_holds (inner_frame_apply_eq_matrix_sum : BoundedThetaSet
   have := hC i j
   exact ⟨d, d2.trans ((Nat.mul_le_mul (Nat.mul_le_mul (d1.trans (hLeMul (by omega) (by omega))) (Nat.mul_le_mul (hCProp v1) (hCProp v1)))
     (by omega)).trans ((u1 _).2.2.1.trans (u1 _).2.2.2)), d3⟩
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

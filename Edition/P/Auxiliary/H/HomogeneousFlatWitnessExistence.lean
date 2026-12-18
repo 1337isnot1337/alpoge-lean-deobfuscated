@@ -1,6 +1,6 @@
 /- Reading edition
-Combines partition path data and a representation of the resulting matrix functional to
-obtain a witness for a positively homogeneous flat valuation.
+Builds SchemeDimensionModel F for positively homogeneous Flat F via PartitionFiltrationModel,
+disjoint ProductExtension, and iterated atTop and hyperUltrafilter limits.
 -/
 
 module
@@ -21,15 +21,15 @@ namespace AuxiliaryTheory.PlanarValuation
 
 theorem exists_witness_of_pos_homogeneous (F : Flat) (hF : F.PositivelyHomogeneous) : Nonempty (SchemeDimensionModel F) := by
   obtain ⟨r, hr, hs⟩ := exists_eigen_rank_limit F
-  have h0 : PartitionFiltrationModel r := ⟨hs, hr.move, hr.chain_of_normal, hr.add⟩
-  obtain ⟨ρ⟩ := r.nonempty_associated_structure
+  have h0 : PartitionFiltrationModel r := ⟨hs, hr.move, hr.gaussianRealizable_quantileInner_of_comparable, hr.add⟩
+  obtain ⟨ρ⟩ := r.nonempty_realization
   obtain ⟨m⟩ := h0.exists_filtration_model ρ
   have hw : ∀ I I', Disjoint I I' → Nonempty (ProductExtension r I I') := fun _ _ hd => nonempty_disjoint_index_witness hF hr h0 hd
-  refine ⟨⟨m.W.N, h0.mass2 m, m.F, h0.dim_column_span_move_eq m, h0.exists_gaussian_dim m, h0.add' m,
-      imported_chain_of_disjoint_realizations h0 m hw, ?_⟩⟩
+  refine ⟨⟨m.W.N, h0.mass2 m, m.F, h0.dim_column_span_move_eq m, h0.gaussian_step_intersections m, h0.add' m,
+      disjoint_dim_product_of_product_extensions h0 m hw, ?_⟩⟩
   intro σ κ _ _ _ s I E hWitness
   obtain ⟨w⟩ := hw I ∅ (disjoint_empty_right I)
-  have hFamilyEstimate := tendsto_log_scheme_integrated_dim h0 m w.A s ⟨fun i => ⟨(hWitness.1 i).1, (hWitness.1 i).2.1⟩, hWitness.2⟩
+  have hOuterLimit := tendsto_log_scheme_integrated_dim h0 m w.A s ⟨fun i => ⟨(hWitness.1 i).1, (hWitness.1 i).2.1⟩, hWitness.2⟩
   have inner : ∀ᶠ L : ℕ in atTop, Tendsto (fun j => normalizedSchemeValue (ofFlat F.toTensorValuation
       (schemeLabels E j L)) s I j L) hyperUltrafilter
       (𝓝 ((Fintype.card σ : ℝ) * (L * (Real.log (schemeValue r s (1 / L)) - Real.log (Fintype.card σ))))) := by
@@ -43,7 +43,7 @@ theorem exists_witness_of_pos_homogeneous (F : Flat) (hF : F.PositivelyHomogeneo
   obtain ⟨V, hVU, hV, hm⟩ := mem_nhds_iff.1 hU
   have : ∀ᶠ L : ℕ in atTop, ∀ᶠ j in (hyperUltrafilter : Filter ℕ), normalizedSchemeValue (ofFlat F.toTensorValuation
       (schemeLabels E j L)) s I j L ∈ U := by
-    filter_upwards [inner, hFamilyEstimate (hV.mem_nhds hm)] with L h₁ h₂
+    filter_upwards [inner, hOuterLimit (hV.mem_nhds hm)] with L h₁ h₂
     exact Filter.mem_of_superset (h₁ (hV.mem_nhds h₂)) fun j hj => hVU hj
   exact this
 

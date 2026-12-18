@@ -9,7 +9,7 @@ import P.Arithmetic.G.GeometricScaleEvaluation
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure ResidueClosureModel)
 
 section Zero
@@ -55,14 +55,14 @@ end Zero
 
 theorem translated_constraint_evaluation : translatedConstraintEvaluation := by
   intro ι _ _ dep p _ _ W n ζ ξ κ l E d P s σ hC hB hA hN hΔ z T θ
-  have weight : (fun β : G.SignedDigitExpansion dep => if G.SignedDigitExpansion.slot β ∈ T then (1 : ℝ≥0) else 0) = ratIndicator (coordinatesOverSlots dep T) := by
+  have weight : (fun β : G.SignedDigitExpansion dep => if G.SignedDigitExpansion.slot β ∈ T then (1 : ℝ≥0) else 0) = finsetIndicator (coordinatesOverSlots dep T) := by
     funext β
-    by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, coordinatesOverSlots, G.SignedDigitExpansion.slot, h]
-  have scale : ((G.o097893 dep T : ℝ) * s.A - θ * s.N) * σ = ((coordinatesOverSlots dep T).card * P.A - θ * P.N) * 1 := by
+    by_cases h : β.1.1 ∈ T <;> simp [finsetIndicator, coordinatesOverSlots, G.SignedDigitExpansion.slot, h]
+  have scale : ((G.coordinateCountOverSlots dep T : ℝ) * s.A - θ * s.N) * σ = ((coordinatesOverSlots dep T).card * P.A - θ * P.N) * 1 := by
     rw [G.ScaleEvaluation.count_eq_card_filtered_digits, hA, hN]
     ring
-  simp only [G.InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, standard_base_eval_eq hC.spanningFamily d.exists_uniform_multiplier_of_lifts σ hB s,
-    standard_cutoff_eval_eq hC.spanningFamily d.exists_uniform_multiplier_of_lifts σ hB s, G.scale_eval_compat_holds.eval_M_eq_geometric_M d hB hA, G.scale_eval_compat_holds.eval_lower_eq_geometric_lower d hB hA hN hΔ]
-  simp only [translatedStage, stageSubmodule2, G.InfiniteDepthScaling.controlled_approx_of_same_point, weight, scale]
+  simp only [G.InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, standard_base_eval_eq hC.spanningFamily d.uniform σ hB s,
+    standard_cutoff_eval_eq hC.spanningFamily d.uniform σ hB s, G.scale_eval_compat_holds.eval_M_eq_geometric_M d hB hA, G.scale_eval_compat_holds.eval_lower_eq_geometric_lower d hB hA hN hΔ]
+  simp only [translatedStage, stageSubmodule2, G.InfiniteDepthScaling.slotSubsetStageDatum, weight, scale]
 
 end ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison

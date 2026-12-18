@@ -1,6 +1,6 @@
 /- Reading edition
-Differentiates polynomial evaluation and expresses a nonzero simple root’s logarithmic
-derivative as a weighted sum to transfer valuation bounds from coefficient ratios.
+Differentiate a polynomial equation at a nonzero simple root x. Express the logarithmic derivative of x using
+logarithmic derivatives of coefficient ratios, then use dominance by x f′(x) to transfer valuation bounds.
 -/
 
 module

@@ -19,7 +19,7 @@ def paddedTensor (a' : GaussianRayAgreement v C s M) (h : a.R) (η : a.R →+* a
   (∀ x y E, a.On2 (RingHom.comp x η) y E → a'.On2 x y E) ∧ ∀ (T : Type) [CommRing T] (f : a.R →+* T),
     IsAdicComplete (Ideal.span {(p : T)}) T → IsUnit (f h) → ∃! f' : a'.R →+* T, f'.comp η = f
 variable (v C s) {l : ℕ} (H : Transfer4.WeightedLieData s.N l) (𝒜 : ∀ M, Set (GaussianRayAgreement v C s M))
-structure BaseFamilyAxioms {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) : Prop where
+structure BaseFamilyAxioms {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) : Prop where
   all : ∀ a ∈ 𝒜 3, ∀ x, ∃ y E, a.On2 x y E
   cover : ∀ M y, M.Coprime p → inSomeLocalChart v C y → ∃ a ∈ 𝒜 (3 * M), ∃ x E, a.On2 x y E
   exists_lift_over : ∀ M d α y, ∀ b ∈ 𝒜 (3 * M), ∀ x' E', M.Coprime p → d.Coprime p → IsBoundedIsogeny D D d α → y ∈ D.X → b.On2 x' (translateWitt α y) E' →
@@ -79,7 +79,7 @@ structure LiftSystemAxioms (c : Vec2 D.n ℝ) (δ : SquareMatrix D.n ℚ) : Prop
   exists_congruence_height_bound : ∀ a ∈ 𝒜 3, ∀ φ d β x E, Lift a φ → isWeightTriangular (Φ a φ) → Nat.Coprime d p → IsBoundedIsogeny D D d β → a.On2 x (translateWitt β c) E →
     ∃ γ ∈ D.level2 3, ∃ β', IsBoundedIsogeny D D d β' ∧ δ * queryKey γ.1 * β = β' * δ ∧ FieldInequalityAt a a p φ (Φ a φ) (δ * queryKey γ.1) x (translateWitt β c)
   inr : InvarianceCondition v C s H 𝒜 Φ
-structure FullFamilyAxioms {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) (δ : SquareMatrix D.n ℚ) :
+structure FullFamilyAxioms {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) :
     Prop extends BaseFamilyAxioms v C s H 𝒜 𝒢 r m c 𝔱, LiftSystemAxioms v C s H 𝒜 Φ c δ where
   phi : ∀ M, ∀ a ∈ 𝒜 M, IsDomain (a.R ⧸ Ideal.span {(p : a.R)}) ∧ (∃ x y E, a.On2 x y E) ∧ ∀ φ, Lift a φ → constrainedValue a φ (Φ a φ)
   sig : ∀ σ (σ' : v.V →+* v.V) M y₀ liftedPoint4 u₀, v.IsThetaFrobCongruent σ ∨ v.IsInertiaOnAlgebraic σ → (∀ x, (σ' x : ℂ) = σ x) → C.GaloisCompatibleData σ y₀ liftedPoint4 u₀ → ∀ a ∈ 𝒜 M,
@@ -89,7 +89,7 @@ structure FullFamilyAxioms {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set
   existsBaseChange : ∃ k : ℕ, ∀ M j 𝓗, Stab v C j 𝓗 → ∀ a ∈ 𝒜 M, ∀ i f, ThetaRatioCoordinates a i f → ∃ (B : Type) (_ : CommRing B) (ι : a.R →+* B),
     ∃ On2 e g, LocalPowers a ι On2 g k e i 𝓗 ∧ ∀ b ∈ 𝒜 3, ∀ i' f', ThetaRatioCoordinates b i' f' → EntrywiseCongrMod a b ι On2 g i' f'
 def densityProperty {p : ℕ} (v : Place2 p) : Prop := IsAdicComplete (Ideal.span {(p : v.V)}) v.V ∧ isRulePieceValuation v
-def existsUniformFamilyModel (S : Scheme2) : Prop := ∀ D c 𝔱, ContainsSpecialLinear2 D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ)
+def existsUniformFamilyModel (S : Scheme2) : Prop := ∀ D c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ)
   (r N₀ : ℕ) (K : IntermediateField ℚ ℂ) (𝒢 : Set (GlobalChartModel (S.C D) s K N₀)), s.L = H.L ∧ FiniteGrowthAlgebra.Std H ∧
   (∀ i, H.wt i ⬝ᵥ μ + 1 = (s.w i : ℕ)) ∧ r.Prime ∧ ¬ r ∣ 3 * m ∧ 0 < N₀ ∧ 3 * m * r ∣ N₀ ∧ FiniteIntegralCover (S.C D) s 𝒢 ∧
   ∃ N₁ : ℕ, 0 < N₁ ∧ ∀ (p : ℕ) [Fact p.Prime], ¬ p ∣ N₁ → ∀ v : Place2 p, (∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v (S.C D) M 0) ∧

@@ -83,7 +83,7 @@ structure ImportedModel (lead : S.B → S.σ) : Type 1 where
   hXOneOrVar : ∀ b, P.x b = 1 ∨ ∃ l, P.x b = X l
   coord : ∀ l, X l = 0 ∨ ∃ b, P.x b = X l
   free : Fin P.n ≃ S.GridBoundary lead
-  dual : ∀ j s, P.shiftDerivation j (X (.inl s)) = if (free j).1 = s then 1 else 0
+  dual : ∀ j s, P.basisOfQDerivations j (X (.inl s)) = if (free j).1 = s then 1 else 0
 
 def ImportedModel.gen {S : System} {lead : S.B → S.σ} (M : S.ImportedModel lead) (l : S.σ ⊕ S.ν) : Algebra.adjoin ℚ (Set.range M.X) :=
   ⟨M.X l, Algebra.subset_adjoin (Set.mem_range_self l)⟩
@@ -153,9 +153,9 @@ def normalizedBoundFromFrameEstimates : Prop := (∀ (S : System) (lead : S.B �
 theorem of_system_height_estimates (hBase47 : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferAllDegreesGate)
     (sectionFamily_exists : TowerHeightBound) (uniform_bounds_of_system_bounds : UniformBoundsImplyCenteredGaussian) (normal : normalizationReduction) (euler : IsCenteredGaussian)
     (components : FiniteImportedModelCover) (exit : ImportedModelPointExtension) (covering : specializationCoverFromModels) (slot_optional_label_card_le : leadingSystemBound)
-    (frames : frameBoundFromLogJacobian) (importedMixedShimuraHeightsProof : FiniteSystemBound) (bound : normalizedBoundFromFrameEstimates) : CenteredGaussianCombinations :=
+    (frames : frameBoundFromLogJacobian) (hFiniteSystemBound : FiniteSystemBound) (bound : normalizedBoundFromFrameEstimates) : CenteredGaussianCombinations :=
   uniform_bounds_of_system_bounds fun S ε hε => normal S ε hε fun lead hl =>
-    bound (covering components exit) slot_optional_label_card_le (frames (sectionFamily_exists dual contraction _ (gate hBase47))) importedMixedShimuraHeightsProof euler
+    bound (covering components exit) slot_optional_label_card_le (frames (sectionFamily_exists dual contraction _ (gate hBase47))) hFiniteSystemBound euler
       S lead hl ε hε
 
 end ArithmeticCore.V.CenteredGaussianCombinations

@@ -1,7 +1,8 @@
 /- Reading edition
 Proves lifted, averaged, excess and unit monomial profiles stay within index bounds,
-computes level sums of lifted profiles, identifies offset differences, and gives a β/70
-lower bound near the peak.
+computes level sums of lifted profiles, identifies offset differences, gives a β/70
+lower bound near the peak, and bounds the level fraction times the excess profile by
+the averaged profile.
 -/
 
 module
@@ -221,18 +222,18 @@ theorem unitSupport_lower_bound (hN : ParameterSet h η β r k₀) {l ν : ℕ} 
   have hρ := RampProfileBounds.shiftedLevelCount_pos (β := β) hr
   have hD : 0 < 3 * scaledHeight2 h * (shiftedLevelCount β r : ℝ) := mul_pos (mul_pos (by norm_num) ha) hρ
   have hr0 : (0 : ℝ) < r := Nat.cast_pos.2 (by omega)
-  have hRhoNonneg : (0 : ℝ) ≤ segmentDegree β r := Nat.cast_nonneg _
+  have hSegmentDegreeNonneg : (0 : ℝ) ≤ segmentDegree β r := Nat.cast_nonneg _
   have hLNonneg : (0 : ℝ) ≤ l := Nat.cast_nonneg _
   have hStepProp : isPeakWindow h η β k :=
     ⟨le_trans (mul_le_mul_of_nonneg_left (by linarith) ha.le) hk,
       le_trans hk' (mul_le_mul_of_nonneg_left (by linarith) ha.le)⟩
-  have hLowerBound2 : scaledHeight2 h * (1 - β / 20) ≤ gridRightEndpoint h η k :=
+  have hLowerBound : scaledHeight2 h * (1 - β / 20) ≤ gridRightEndpoint h η k :=
     le_trans hk (by unfold gridRightEndpoint; exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) hh.le)
   have hNuDivLe : (ν : ℝ) / r ≤ β / 20 := by rw [div_le_iff₀ hr0]; linarith
   have hb1 : max 0 (1 - (ν : ℝ) / r) ≤ 1 :=
     max_le zero_le_one (by linarith [div_nonneg (Nat.cast_nonneg (α := ℝ) ν) hr0.le])
   have hOneSubLeMax : 1 - β / 20 ≤ max 0 (1 - (ν : ℝ) / r) := le_max_of_le_right (by linarith)
-  have hRhoProductEq : segmentOffset β r * (3 * scaledHeight2 h * shiftedLevelCount β r) = (2 - β / 2) * segmentDegree β r * scaledHeight2 h := by
+  have hSegmentOffsetProductEq : segmentOffset β r * (3 * scaledHeight2 h * shiftedLevelCount β r) = (2 - β / 2) * segmentDegree β r * scaledHeight2 h := by
     unfold segmentOffset
     rw [div_mul_eq_mul_div, div_eq_iff (ne_of_gt (by linarith))]
     ring
@@ -252,18 +253,18 @@ theorem unitSupport_lower_bound (hN : ParameterSet h η β r k₀) {l ν : ℕ} 
     · rw [min_eq_left hm]; linarith
     · rw [min_eq_right hm]; linarith
   generalize max 0 (6 * min (scaledHeight2 h * b) (gridRightEndpoint h η k) - 3 * scaledHeight2 h * b - 2 * gridRightEndpoint h η k) = T at hTLo ⊢
-  have hs : 0 ≤ (segmentDegree β r : ℝ) / 2 - l := by nlinarith [mul_le_mul_of_nonneg_right hβ' hRhoNonneg]
+  have hs : 0 ≤ (segmentDegree β r : ℝ) / 2 - l := by nlinarith [mul_le_mul_of_nonneg_right hβ' hSegmentDegreeNonneg]
   have e1 : scaledHeight2 h * (1 - β / 4) * ((segmentDegree β r : ℝ) / 2 - l) ≤ T * ((segmentDegree β r : ℝ) / 2 - l) :=
     mul_le_mul_of_nonneg_right hTLo hs
-  have e2 : 0 ≤ scaledHeight2 h * segmentDegree β r * (b - (1 - β / 20)) := mul_nonneg (mul_nonneg ha.le hRhoNonneg) (by linarith)
+  have e2 : 0 ≤ scaledHeight2 h * segmentDegree β r * (b - (1 - β / 20)) := mul_nonneg (mul_nonneg ha.le hSegmentDegreeNonneg) (by linarith)
   have hSlackNonneg : 0 ≤ scaledHeight2 h * r * (b - (1 - β / 20)) := mul_nonneg (mul_nonneg ha.le hr0.le) (by linarith)
   have hMulLLe : scaledHeight2 h * l ≤ scaledHeight2 h * (β * segmentDegree β r / 20) := mul_le_mul_of_nonneg_left hl ha.le
   have hBetaLNonneg : 0 ≤ scaledHeight2 h * β * l := mul_nonneg (mul_nonneg ha.le hβ.le) hLNonneg
   have hMulBetaLe : scaledHeight2 h * r * β ≤ scaledHeight2 h * r * (1 / 20) := mul_le_mul_of_nonneg_left hβ' (mul_nonneg ha.le hr0.le)
-  have hScaledBetaWeightNonneg : 0 ≤ scaledHeight2 h * β * segmentDegree β r := mul_nonneg (mul_nonneg ha.le hβ.le) hRhoNonneg
+  have hScaledHeightBetaDegreeNonneg : 0 ≤ scaledHeight2 h * β * segmentDegree β r := mul_nonneg (mul_nonneg ha.le hβ.le) hSegmentDegreeNonneg
   have hMulRNonneg : 0 ≤ scaledHeight2 h * r := mul_nonneg ha.le hr0.le
-  have hCastEqWeightAddTwoR : (shiftedLevelCount β r : ℝ) = segmentDegree β r + 2 * r := by unfold shiftedLevelCount; push_cast; ring
-  rw [hCastEqWeightAddTwoR] at hRhoProductEq ⊢
+  have hShiftedLevelCountCastEq : (shiftedLevelCount β r : ℝ) = segmentDegree β r + 2 * r := by unfold shiftedLevelCount; push_cast; ring
+  rw [hShiftedLevelCountCastEq] at hSegmentOffsetProductEq ⊢
   linarith
 
 theorem levelFraction_mul_le_averaged (hN : ParameterSet h η β r k₀) (i : ℕ) (l : Fin (segmentDegree β r + 1)) (j : ℕ) (k : ℤ) :

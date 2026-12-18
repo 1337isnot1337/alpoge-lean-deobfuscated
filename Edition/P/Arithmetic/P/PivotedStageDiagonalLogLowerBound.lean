@@ -158,7 +158,7 @@ private lemma scaled_stage_pivot_properties (hMinorBound2 : LeadingMinorPivotBou
     {ch : StageChoices s r φ} (hC : AdmissibleChartChoices d g ch) (w : AbsoluteValue F ℝ)
     {κ : RectangleRepresentation (Fin s ⊕ Fin r)} (hκ : κ.IsAdmissible12 d.W) (hu : d.u κ.real ≠ 0) (j : Fin (s + 1)) :
     (∀ i, lead (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i ≠ 0) ∧
-    (∀ i l, w (ArithmeticCore.One.exists_eval_det_ne_zero_of_indep (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i l) ≤
+    (∀ i l, w (ArithmeticCore.One.updatedLeadingMinor (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i l) ≤
       w (lead (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i.succ)) ∧
     PivotedFactorizationConditions (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j))
       (d.stageFactorization ch (ch.cls κ fun j => choosePivotOrder w (d.scaledStageMatrix ch κ j)) j).1
@@ -171,9 +171,9 @@ private lemma scaled_stage_pivot_properties (hMinorBound2 : LeadingMinorPivotBou
       (Finset.prod_ne_zero_iff.mpr fun k _ => pow_ne_zero _ (scale_ne_zero3 d _))
   obtain ⟨τ, hτ, hTauSpec⟩ := hMinorBound2 F _ w _ M _ hLeadNe
   have hspec : (∀ i, lead M (choosePivotOrder w M) i ≠ 0) ∧
-      ∀ i l, w (ArithmeticCore.One.exists_eval_det_ne_zero_of_indep M (choosePivotOrder w M) i l) ≤ w (lead M (choosePivotOrder w M) i.succ) :=
+      ∀ i l, w (ArithmeticCore.One.updatedLeadingMinor M (choosePivotOrder w M) i l) ≤ w (lead M (choosePivotOrder w M) i.succ) :=
     Classical.epsilon_spec (p := fun τ : Fin (s + r) ≃ Fin s ⊕ Fin r =>
-      (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (ArithmeticCore.One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ))
+      (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (ArithmeticCore.One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ))
       ⟨τ, hτ, fun i l => (hTauSpec i).1 l⟩
   refine ⟨hspec.1, hspec.2, ?_⟩
   have hOrderEq : ch.order (ch.cls κ fun j => choosePivotOrder w (d.scaledStageMatrix ch κ j))
@@ -250,7 +250,7 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
   obtain ⟨logFin, hLogFinSpec⟩ : ∃ f : FinitePlace F → ℝ, f = fun w => Real.log (w (lead
       (d.scaledStageMatrix ch (d.κ₁ w) j) (choosePivotOrder w.1 (d.scaledStageMatrix ch (d.κ₁ w) j))
       (Fin.last _))) := ⟨_, rfl⟩
-  have hSizeEq : d.auxiliary_structure_of_components ch j =
+  have hSizeEq : d.negLogDiagonalSum ch j =
       -(∑ w : InfinitePlace F, (w.mult : ℝ) * (logInfAlt w - logInf w) + ∑ w ∈ T, (logFin w - lF w)) := by
     have hInfSum : ∀ w : InfinitePlace F, ∑ i : Fin (s + r) with j.val ≤ i.val,
         Real.log (w ((d.stageFactorization ch (d.infinitePlaceClass ch w) j).2 i i)) = logInfAlt w - logInf w := by
@@ -265,7 +265,7 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
       rw [hLogFinSpec, hLogFinDef]; dsimp only
       rw [hStageEqOut w fun h => hw (hST h), hT w hw _ _ (hl _), hT w hw _ _ (hl _), Real.log_one,
         sub_self]
-    unfold HeightSetup.auxiliary_structure_of_components
+    unfold HeightSetup.negLogDiagonalSum
     simp_rw [hInfSum, hFinSum]
     rw [finsum_eq_sum_of_support_subset (s := T) _ fun w hw => ?_]
     by_contra h; exact hw (hsupp w h)

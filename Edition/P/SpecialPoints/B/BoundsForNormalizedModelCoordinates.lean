@@ -29,7 +29,7 @@ theorem relative_bound_coordinate_pairs {α : Type} [FiniteCoords ℂ α] [Finty
 
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 200000 in
-theorem isAlgebraicOverCoords_ratio [Fintype κ] [Fintype κ'] {F : ℕ → ℕ} (r1 : AlgRelTransitivity F) (b : ContainsSpecialLinear2 R) (l : A 1 R ≤ R') {n k : ℕ} (n1 : Fintype.card κ ≤ R)
+theorem isAlgebraicOverCoords_ratio [Fintype κ] [Fintype κ'] {F : ℕ → ℕ} (r1 : AlgRelTransitivity F) (b : ScaleAtLeast65536 R) (l : A 1 R ≤ R') {n k : ℕ} (n1 : Fintype.card κ ≤ R)
     (neg_one_zpow_mul_self3 : Fintype.card κ' ≤ R) (hSubLe7 : n ≤ R) (hPeriod2 : k ≤ R) {P : MvPolynomial κ ℂ} {P' : MvPolynomial κ' ℂ} (p : productCoeff R P) (p' : productCoeff R P')
     {w : κ → ℂ} {w' : κ' → ℂ} {δ c : ℂ} (h : firstRadius ℂ R' w w') (h' : firstRadius ℂ R' w δ) (i : κ) (j : κ') (z : eval w' P' * w i ^ (k * (n + 1)) ≠ 0)
     (e : c * (eval w' P' * w i ^ (k * (n + 1))) = δ * eval w P * w' j) : firstRadius ℂ (F R') w c := by
@@ -46,7 +46,7 @@ theorem isAlgebraicOverCoords_ratio [Fintype κ] [Fintype κ'] {F : ℕ → ℕ}
 
 section
 variable [Fintype κ] [Fintype κ'] [Fintype ρ] [Fintype ρ'] {G : (ρ → ℂ) × (ρ' → ℂ) → Prop} {Y : (κ' → ℂ) → Prop} {ι' : Φ' → ρ' → κ'}
-  {l : κ'} {w' : κ' → ℂ} (b : ContainsSpecialLinear2 R) (neg_one_zpow_mul_self3 : Fintype.card κ' ≤ R) (hSubLe7 : Fintype.card ρ ≤ R) (hPeriod2 : Fintype.card ρ' ≤ R) (g : coeffBound2 R G) (y : coeffBound2 R Y)
+  {l : κ'} {w' : κ' → ℂ} (b : ScaleAtLeast65536 R) (neg_one_zpow_mul_self3 : Fintype.card κ' ≤ R) (hSubLe7 : Fintype.card ρ ≤ R) (hPeriod2 : Fintype.card ρ' ≤ R) (g : coeffBound2 R G) (y : coeffBound2 R Y)
 include b neg_one_zpow_mul_self3 hSubLe7 hPeriod2 g y
 
 set_option synthInstance.maxSize 9999 in
@@ -122,12 +122,12 @@ theorem exists_reindex_translation {θ : T.X → ρ → ℂ} {a : ℕ} (e : m.κ
     field_simp
   exact ⟨.mk0 _ (left_ne_zero_of_mul (q _ ▸ one_le_I_two)), funext fun i => (model_coordinate_smul ..).trans (q i).symm⟩
 
-variable {F : ℕ → ℕ} (g : GroundRelation F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem A_le2 (j : ℕ) (x : ℕ) (h : j ≤ 9 := by omega) : A j x ≤ F x := (ack_iterate_mono_count h x).trans (g.le x)
 theorem smul_up_eq_self (j : ℕ) (h : j ≤ 99 := by omega) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le (A_le2 g 0) h R
 
-theorem scale_transfer_props (r1 : AlgRelTransitivity F) (de : existsWeightZeroQuotient F) (can : T.IsCanonicalAction) (h : HasBoundedModelData m R) (h' : HasBoundedModelData m' R) {ξ : T.X} (ge : GeneralPosition2 ξ) (γ : T.G)
+theorem firstRadius_of_ratio_bounds (r1 : AlgRelTransitivity F) (de : existsWeightZeroQuotient F) (can : T.IsCanonicalAction) (h : HasBoundedModelData m R) (h' : HasBoundedModelData m' R) {ξ : T.X} (ge : GeneralPosition2 ξ) (γ : T.G)
     (mem_roots_map_of_eval_eq_zero : ∀ l, hCrossIntegral m' (γ • ξ) l ≠ 0 → firstRadius ℂ R (hCrossIntegral m ξ) fun i => hCrossIntegral m' (γ • ξ) i / hCrossIntegral m' (γ • ξ) l) (j : m'.κ) :
     firstRadius ℂ (F (F (F R))) (hCrossIntegral m ξ) (hCrossIntegral m' (γ • ξ) j) := by
   have b := h.1.1
@@ -174,7 +174,7 @@ theorem hom_comp2 (h : D.Hom D' α) (h' : D'.Hom D'' β) : D.Hom D'' (β * α) :
 theorem squareZeroMap (h : D.Hom D' α) : SymplecticGrowth D D' α 0 := by
   refine ⟨h.1, ⟨by ext i j; simp [ad, Matrix.mul_apply], le_bot_iff.1 (Submodule.span_le.2 ?_)⟩, fun y k => Set.mem_of_eq_of_mem (add_zero _) (h.2 y k)⟩
   rintro _ ⟨x, -, y, h, rfl⟩
-  have k : ∀ x, ∀ z ∈ (⊥ : ShiftedBaseIndex D'.n), ad D'.L ℚ x *ᵥ z ∈ (⊥ : ShiftedBaseIndex D'.n) := fun x z u => by
+  have k : ∀ x, ∀ z ∈ (⊥ : RationalSubspace D'.n), ad D'.L ℚ x *ᵥ z ∈ (⊥ : RationalSubspace D'.n) := fun x z u => by
     rw [(Submodule.mem_bot ℚ).1 u, mulVec_zero]; exact zero_mem _
   exact k x y ((show D'.partner 0 ≤ ⊥ from sInf_le ⟨fun x _ => k x, zero_mem _⟩) h)
 theorem exists_preimage {T : AuxiliaryBounds} (o : TorsionExponents T D) {d : ℕ} (h : IsBoundedIsogeny D D' d α) {y : Vec2 D'.n ℝ} (k : y ∈ D'.X) : ∃ x, translateWitt α (o.pr x) = y := by
@@ -184,40 +184,40 @@ theorem exists_preimage {T : AuxiliaryBounds} (o : TorsionExponents T D) {d : �
 theorem projection_smul {T : AuxiliaryBounds} (o : TorsionExponents T D) (t : ℂˣ) (x : T.X) : o.pr (t • x) = o.pr x := ((o.im.2 _ _).2 ⟨t, rfl⟩).symm
 end
 
-abbrev D_one_pos : Datum2 := ⟨0, ⟨0, (·.elim0), (·.elim0)⟩, 0, Subsingleton.elim _ _, (congrArg PosDef (Matrix.ext (·.elim0))).mp PosDef.one⟩
-theorem zero_domain_bound (b : ContainsSpecialLinear2 R) : isBoundedDatum D_one_pos R := ⟨b, ⟨Nat.zero_le _, (·.elim0)⟩, (·.1.elim0)⟩
+abbrev zeroDatum : Datum2 := ⟨0, ⟨0, (·.elim0), (·.elim0)⟩, 0, Subsingleton.elim _ _, (congrArg PosDef (Matrix.ext (·.elim0))).mp PosDef.one⟩
+theorem zero_domain_bound (b : ScaleAtLeast65536 R) : isBoundedDatum zeroDatum R := ⟨b, ⟨Nat.zero_le _, (·.elim0)⟩, (·.1.elim0)⟩
 
 variable {F : ℕ → ℕ} {S : Scheme2}
 theorem point2 (N : ExplicitInequalities2 F S) {D : Datum2} {M : ℕ} {y : Vec2 D.n ℝ} (s : isBoundedDatum D R) (l : logT M R) (c : D.IsSpecialPoint y) (a : hasBoundedCoords ℝ R y) :
-    ∃ G : (Fin ((S.C D_one_pos).r M) → ℂ) × (Fin ((S.C D).r M) → ℂ) → Prop, coeffBound2 (F R) G ∧ (∃ p, G (p, (S.C D).θ M y)) ∧
+    ∃ G : (Fin ((S.C zeroDatum).r M) → ℂ) × (Fin ((S.C D).r M) → ℂ) → Prop, coeffBound2 (F R) G ∧ (∃ p, G (p, (S.C D).θ M y)) ∧
       ∀ p, G p → ∃ s : ℂ, s ≠ 0 ∧ p.2 = s • (S.C D).θ M y := by
-  have e : ∀ u : Vec2 D_one_pos.n ℝ, realMatrix (0 : Matrix (Fin D.n) (Fin D_one_pos.n) ℚ) *ᵥ u + y = y := fun u => by simp [realMatrix]
-  refine ⟨_, N.inducedMap D_one_pos D 0 y M M R (zero_domain_bound s.1) s l l (fun _ j => j.elim0) a ⟨fun _ => Matrix.ext fun _ j => j.elim0,
+  have e : ∀ u : Vec2 zeroDatum.n ℝ, realMatrix (0 : Matrix (Fin D.n) (Fin zeroDatum.n) ℚ) *ᵥ u + y = y := fun u => by simp [realMatrix]
+  refine ⟨_, N.inducedMap zeroDatum D 0 y M M R (zero_domain_bound s.1) s l l (fun _ j => j.elim0) a ⟨fun _ => Matrix.ext fun _ j => j.elim0,
     ⟨Matrix.ext fun _ j => j.elim0, c.2⟩, fun u _ => Set.mem_of_eq_of_mem (e u) c.1⟩,
-    ⟨_, _, mem_connectedComponentIn D_one_pos.mem, 1, 1, one_ne_zero, one_ne_zero, by simp only [e, one_smul]; rfl⟩, ?_⟩
+    ⟨_, _, mem_connectedComponentIn zeroDatum.mem, 1, 1, one_ne_zero, one_ne_zero, by simp only [e, one_smul]; rfl⟩, ?_⟩
   rintro _ ⟨u, -, -, s, -, s0, rfl⟩
   exact ⟨s, s0, by simp only [e]⟩
 
-theorem theta_ratio_bounds (g : GroundRelation F) (N : ExplicitInequalities2 F S) : ThetaRatioBounded (hxPolar F) S := fun D M R y s l c a i j => by
-  have b : ContainsSpecialLinear2 (F R) := le_trans s.1 (A_le2 g 0 R)
+theorem theta_ratio_bounds (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2 F S) : ThetaRatioBounded (hxPolar F) S := fun D M R y s l c a i j => by
+  have b : ScaleAtLeast65536 (F R) := le_trans s.1 (A_le2 g 0 R)
   obtain z | z := eq_or_ne ((S.C D).θ M y j) 0
   · rw [z, div_zero]; exact bounded_zero3 ((eq_zero_of_zsmul_eq_zero b).trans (smul_up_eq_self g 1))
   obtain ⟨G, g1, g2, hComp10⟩ := point2 N s l c a
   have n := (Fintype.card_fin _).trans_le (N.nm D M R s l).r
-  refine alg_bound_mono (bound_of_unique_normalized_point b n ((Fintype.card_fin _).trans_le (N.nm D_one_pos M R (zero_domain_bound s.1) l).r) n g1 (Y := fun _ => True) (fun _ _ _ _ _ => id)
+  refine alg_bound_mono (bound_of_unique_normalized_point b n ((Fintype.card_fin _).trans_le (N.nm zeroDatum M R (zero_domain_bound s.1) l).r) n g1 (Y := fun _ => True) (fun _ _ _ _ _ => id)
     (ι' := fun (_ : Unit) k => k) (l := j) (w' := fun i => (S.C D).θ M y i / (S.C D).θ M y j) g2 hComp10
     ⟨trivial, div_self z, fun _ k l => by ring⟩ (fun w t t0 _ hWidthBound r => funext fun k => ?_) (i, ())) ((A_le2 g 4 _).trans (smul_up_eq_self g 2))
   have := r () k j
   simp only [hWidthBound, Pi.smul_apply, smul_eq_mul] at this
   exact eq_div_of_mul_eq z (mul_left_cancel₀ t0 (by linear_combination this))
 
-theorem hEqOn (g : GroundRelation F) (N : ExplicitInequalities2 F S) (r1 : AlgRelTransitivity F) (no : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (de : existsWeightZeroQuotient F) : DomainModelTransitionAndLift (hxPolar F) S := by
+theorem hEqOn (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2 F S) (r1 : AlgRelTransitivity F) (no : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (de : existsWeightZeroQuotient F) : DomainModelTransitionAndLift (hxPolar F) S := by
   intro R T D D' o α M m h
   obtain ⟨-, s', lv, ms, d, hk⟩ := h.sz
   obtain ⟨a, e, v, -⟩ := h.is.hVertical
   obtain ⟨ι, v1, v2⟩ := exists_reindex_translation (θ := fun x => (S.C D').θ M (translateWitt α (o.pr x))) e v
   have l1 : R ≤ F R := A_le2 g 0 R
-  have b : ContainsSpecialLinear2 (F R) := le_trans s'.1 l1
+  have b : ScaleAtLeast65536 (F R) := le_trans s'.1 l1
   have n := (Fintype.card_fin _).trans_le (N.nm D' M R s' lv).r
   refine ⟨fun D'' β M' m' γ η h' sq eq j => ?_, fun y c al => ?_⟩
   · obtain ⟨-, s'', hSz, ms', d', hk'⟩ := h'.sz
@@ -235,7 +235,7 @@ theorem hEqOn (g : GroundRelation F) (N : ExplicitInequalities2 F S) (r1 : AlgRe
     have routing_lower_bound : ∀ j, R ≤ F^[j] R := fun j => Function.id_le_iterate_of_id_le (A_le2 g 0) j R
     refine isBoundedIntegral_mono3 ((en T m (F^[5] R) (frobeniusNorm_mono3 ms.1 (routing_lower_bound 5)) _).1 ξ ge ?_) (smul_up_eq_self g 6)
     rw [ev_inv_action]
-    refine scale_transfer_props g r1 de o.can.1 (model_bounds_mono ms (routing_lower_bound 2)) (model_bounds_mono ms' (routing_lower_bound 2)) ge γ (fun l hl => isAlgebraicOverCoords_mono3
+    refine firstRadius_of_ratio_bounds g r1 de o.can.1 (model_bounds_mono ms (routing_lower_bound 2)) (model_bounds_mono ms' (routing_lower_bound 2)) ge γ (fun l hl => isAlgebraicOverCoords_mono3
       (change_support_weight_bound b (ms'.1.2.1.trans l1) n ((Fintype.card_fin _).trans_le (N.nm D'' M' R s'' hSz).r)
         (N.inducedMap D' D'' η 0 M M' R s' s'' lv hSz sq (fun _ => bounded_zero3 (eq_zero_of_zsmul_eq_zero s'.1)) (squareZeroMap ho)) (frobeniusNorm_mono3 ms'.1 l1).2.2.2.2.2 (ι' := ι') (l := l)
         (ms.1.2.1.trans l1) (ι := ι) ⟨⟨_, norm2 hl⟩, div_self hl, _, ⟨_, hk.2.1.2 _ (o.im.1.le ⟨ξ, rfl⟩), 1, 1, one_ne_zero, one_ne_zero, rfl⟩,
@@ -258,7 +258,7 @@ theorem hEqOn (g : GroundRelation F) (N : ExplicitInequalities2 F S) (r1 : AlgRe
     obtain ⟨I, i0, -⟩ := endoRange m x
     obtain ⟨G, g1, g2, hComp10⟩ := point2 N s' lv c al
     refine ⟨(Units.mk0 _ i0)⁻¹ • x, by rw [projection_smul], fun j => alg_bound_mono (bound_of_unique_normalized_point b (ms.1.2.1.trans l1)
-      ((Fintype.card_fin _).trans_le (N.nm D_one_pos M R (zero_domain_bound s'.1) lv).r) n g1 (frobeniusNorm_mono3 ms.1 l1).2.2.2.2.2 (ι' := ι) (l := I 0) g2 hComp10
+      ((Fintype.card_fin _).trans_le (N.nm zeroDatum M R (zero_domain_bound s'.1) lv).r) n g1 (frobeniusNorm_mono3 ms.1 l1).2.2.2.2.2 (ι' := ι) (l := I 0) g2 hComp10
       ⟨⟨_, rfl⟩, (congrFun (norm2 i0) _).trans (div_self i0), by simpa only [projection_smul] using v1 ((Units.mk0 _ i0)⁻¹ • x)⟩ ?_ j)
       ((A_le2 g 4 _).trans (smul_up_eq_self g 2))⟩
     rintro _ s s0 ⟨x', rfl⟩ x1 k

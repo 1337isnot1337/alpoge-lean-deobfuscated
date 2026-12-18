@@ -26,7 +26,7 @@ def copyEmbeddingProperties : Prop := ∀ (p : ℕ) [Fact p.Prime] (d r m k : �
 
 def auxiliaryEvaluationFactorization : Prop := ∀ (p : ℕ) [Fact p.Prime] (r s l m : ℕ) (P : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1))),
   2 ≤ r → 2 * s + 1 ≤ l → r ^ 2 < p →
-  P ∈ hasSizeBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ) : ℝ) s →
+  P ∈ auxiliarySpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ) : ℝ) s →
   ∃ CoordinateFamily : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m),
     ev (p := p) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m) P =
       (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ unitFactorExponent r s l m * CoordinateFamily ∧
@@ -38,7 +38,7 @@ def auxiliaryEvaluationFactorization : Prop := ∀ (p : ℕ) [Fact p.Prime] (r s
 
 def factoredQuotientMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (r s l m k : ℕ) (P : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)))
   (CoordinateFamily : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)), 2 ≤ r → 2 * s + 1 ≤ l → r ^ 2 < p → auxiliaryWeightBound r s l m ≤ k →
-  P ∈ hasSizeBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ) : ℝ) s →
+  P ∈ auxiliarySpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ) : ℝ) s →
   ev (p := p) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m) P =
       (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ unitFactorExponent r s l m * CoordinateFamily →
   CoordinateFamily ∈ (Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) {frobeniusLiftVar p _ r m AuxVar2.energy ^ (baseMultiplicity m * (l - (2 * s + 1)))} ⊔

@@ -130,32 +130,32 @@ private theorem max_sub_zero_eq_sub_min (p q : ℝ) : max (p - q) 0 = p - min p 
 
 variable {A : LocalExpansionData}
 
-private theorem step_dim_mem_unit_interval (y : A.M.F) (s : ℝ) : 0 ≤ FiniteRankModel.size2 (y.step s) ∧
-    FiniteRankModel.size2 (y.step s) ≤ 1 := by
+private theorem step_dim_mem_unit_interval (y : A.M.F) (s : ℝ) : 0 ≤ FiniteRankModel.relativeDimension (y.step s) ∧
+    FiniteRankModel.relativeDimension (y.step s) ≤ 1 := by
   refine ⟨ENNReal.toReal_nonneg, (FiniteRankModel.dim_strictMono.monotone le_top).trans_eq ?_⟩
   rw [FiniteRankModel.dim_top, A.mass2]
   simp
 
 private theorem step_dim_sub_monotone (y : A.M.F) (R : ℕ) : Monotone fun j : ℕ =>
-    FiniteRankModel.size2 (y.step ((R : ℝ) - j)) :=
+    FiniteRankModel.relativeDimension (y.step ((R : ℝ) - j)) :=
   fun _ _ h => FiniteRankModel.dim_strictMono.monotone (y.anti (by gcongr))
 
 private theorem centered_norm_sq_eq_min_sum {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) :
-    norm2 y.center2 ^ 2 = ∑ j ∈ Finset.range (2 * R), ∑ j' ∈ Finset.range (2 * R),
-            min (FiniteRankModel.size2 (y.step ((R : ℝ) - j))) (FiniteRankModel.size2 (y.step ((R : ℝ) - j'))) -
-      (∑ j ∈ Finset.range (2 * R), FiniteRankModel.size2 (y.step ((R : ℝ) - j))) ^ 2 := by
-  have mean := hy.state_comparison_of_same_subset
+    norm2 y.centerByFirstMoment ^ 2 = ∑ j ∈ Finset.range (2 * R), ∑ j' ∈ Finset.range (2 * R),
+            min (FiniteRankModel.relativeDimension (y.step ((R : ℝ) - j))) (FiniteRankModel.relativeDimension (y.step ((R : ℝ) - j'))) -
+      (∑ j ∈ Finset.range (2 * R), FiniteRankModel.relativeDimension (y.step ((R : ℝ) - j))) ^ 2 := by
+  have mean := hy.firstMoment_add_eq_step_sum
   have norm := hy.norm_sq_eq_weighted_step_sum
   rw [A.mass2] at mean norm
   have coeff : ∑ j ∈ Finset.range (2 * R),
-      (2 * (((2 * R : ℕ) : ℝ) - j) - 1) * FiniteRankModel.size2 (y.step ((R : ℝ) - j)) =
-      ∑ j ∈ Finset.range (2 * R), (2 * ((R : ℝ) - j) - 1) * FiniteRankModel.size2 (y.step ((R : ℝ) - j)) +
-        2 * R * ∑ j ∈ Finset.range (2 * R), FiniteRankModel.size2 (y.step ((R : ℝ) - j)) := by
+      (2 * (((2 * R : ℕ) : ℝ) - j) - 1) * FiniteRankModel.relativeDimension (y.step ((R : ℝ) - j)) =
+      ∑ j ∈ Finset.range (2 * R), (2 * ((R : ℝ) - j) - 1) * FiniteRankModel.relativeDimension (y.step ((R : ℝ) - j)) +
+        2 * R * ∑ j ∈ Finset.range (2 * R), FiniteRankModel.relativeDimension (y.step ((R : ℝ) - j)) := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
     push_cast
     ring
-  rw [Filtration2.normOf_truncation_sq (show AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 from A.mass2),
+  rw [Filtration2.normOf_centerByFirstMoment_sq (show AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 from A.mass2),
       sum_min_eq_weighted_of_monotone (step_dim_sub_monotone y R),
     coeff, ← mean, norm]
   ring
@@ -165,14 +165,14 @@ end StepDimDifferenceLowerBound
 open StepDimDifferenceLowerBound in
 theorem step_dim_positive_part_sum_lower_bound : StepDimDifferenceLowerBound := by
   intro A y z R' R hy hz
-  have my := hy.state_comparison_of_same_subset
-  have hZAux := hz.state_comparison_of_same_subset
+  have my := hy.firstMoment_add_eq_step_sum
+  have hZAux := hz.firstMoment_add_eq_step_sum
   rw [A.mass2, mul_one] at my hZAux
-  have hStepDim := centered_min_sum_le_mul (fun j => FiniteRankModel.size2 (y.step ((R' : ℝ) - j)))
-      (fun i => FiniteRankModel.size2 (z.step ((R : ℝ) - i)))
+  have hStepDim := centered_min_sum_le_mul (fun j => FiniteRankModel.relativeDimension (y.step ((R' : ℝ) - j)))
+      (fun i => FiniteRankModel.relativeDimension (z.step ((R : ℝ) - i)))
     (2 * R') (2 * R) (fun j => (step_dim_mem_unit_interval y _).1) (fun j => (step_dim_mem_unit_interval y _).2)
         (fun i => (step_dim_mem_unit_interval z _).1)
-    (fun i => (step_dim_mem_unit_interval z _).2) (normOf_nonneg y.center2) (normOf_nonneg z.center2) (centered_norm_sq_eq_min_sum hy)
+    (fun i => (step_dim_mem_unit_interval z _).2) (normOf_nonneg y.centerByFirstMoment) (normOf_nonneg z.centerByFirstMoment) (centered_norm_sq_eq_min_sum hy)
         (centered_norm_sq_eq_min_sum hz)
   simp only [max_sub_zero_eq_sub_min, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range,
       nsmul_eq_mul]
@@ -249,7 +249,7 @@ private theorem nat_scalar_op_lift_eq_of_not_dvd (A : LocalExpansionData) (ℓ :
   have hWitness : padicValInt ℓ (m : ℤ) = 0 := by
     refine padicValInt.eq_zero_of_not_dvd ?_
     exact_mod_cast hm
-  rw [e, A.B.op_intMatrix, A.B.shiftOverlap ℓ _ hC _ hm0, hWitness, Nat.cast_zero]
+  rw [e, A.B.op_intMatrix, A.B.place_map_smul_eq_scale ℓ _ hC _ hm0, hWitness, Nat.cast_zero]
   exact Closed2.shift_zero hC
 
 private theorem scalar_op_le_op_origin (A : LocalExpansionData) (ℓ : Nat.Primes) (c : A.CoordPolynomial) {S : (A.bracket2 ℓ).T.toSubmoduleModel.Sub Unit}
@@ -279,9 +279,9 @@ private theorem rel_add_eq_rel_inf_of_coprime (A : LocalExpansionData) (ℓ : Na
   have hSelfComparison := (A.bracket2 ℓ).T.rel_add_rel_eq_rel_sup_add_rel_inf (A := A.B.placeImage ℓ U) (B := A.B.placeImage ℓ U)
       (a := A.B.placeImage ℓ U ⊓ Y)
     (b := A.B.placeImage ℓ U ⊓ Z) inf_le_left inf_le_left
-  rw [(A.bracket2 ℓ).T.rel_refl, (A.bracket2 ℓ).T.rel_refl, sup_idem, inf_idem,
+  rw [(A.bracket2 ℓ).T.rel_inf_right, (A.bracket2 ℓ).T.rel_inf_right, sup_idem, inf_idem,
     (A.bracket2 ℓ).T.rel_eq_zero_of_le (lift_le_sup_inf_of_coprime A ℓ α β hαβ Y Z hY hDataZ U), zero_add] at hSelfComparison
-  rw [hSelfComparison, ← (A.bracket2 ℓ).T.rel_refl (A.B.placeImage ℓ U) (Y ⊓ Z)]
+  rw [hSelfComparison, ← (A.bracket2 ℓ).T.rel_inf_right (A.B.placeImage ℓ U) (Y ⊓ Z)]
   congr 1
   rw [inf_inf_inf_comm, inf_idem]
 

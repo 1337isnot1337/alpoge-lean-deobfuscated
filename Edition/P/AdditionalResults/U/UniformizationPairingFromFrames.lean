@@ -12,7 +12,7 @@ noncomputable section
 namespace TorsionPoints2.P.PairingCompatibility
 open Matrix PeriodLatticeRealization CategoryTheory AlgebraicGeometry
 
-theorem eventual_base_mem {K : AbelianVarietyGalois.ComplexSubfield} {A : AbelianVarietyGalois.AbelianVariety3 K} {e : AbelianVarietyGalois.AlgNumbers →+* ℂ} (F : UniformizationData A e (AbelianVarietyGalois.dim A))
+theorem exists_compatible_lattice_period_matrix {K : AbelianVarietyGalois.ComplexSubfield} {A : AbelianVarietyGalois.AbelianVariety3 K} {e : AbelianVarietyGalois.AlgNumbers →+* ℂ} (F : UniformizationData A e (AbelianVarietyGalois.dim A))
     {U : A.X.left.Opens} {t : Fin (AbelianVarietyGalois.dim A) → Γ(A.X.left, U)}
     {u : (Fin (AbelianVarietyGalois.dim A) → ℂ) →+ AbelianVarietyGalois.CoordinateFamily A (e.comp (algebraMap K _))} (x : AbelianVarietyGalois.IsNormalizedExponential t u) :
     ∃ P, IsLatticePeriodMatrix u.ker P F.complex ∧ ∀ z, u (P *ᵥ z) = F.exp (F.period *ᵥ z) := by
@@ -25,8 +25,8 @@ theorem eventual_base_mem {K : AbelianVarietyGalois.ComplexSubfield} {A : Abelia
 
 theorem extendedGroupLaw {K : AbelianVarietyGalois.ComplexSubfield} {A : AbelianVarietyGalois.AbelianVariety3 K} {e : AbelianVarietyGalois.AlgNumbers →+* ℂ} {g : ℕ} (F : UniformizationData A e g)
     (s : AbelianVarietyGalois.absoluteGaloisGroup K) (τ : ℂ →+* ℂ) (h : ∀ x, e (s.1 x) = τ (e x)) (n : ℕ+) (m q : symplecticIndex g → ℤ)
-    (k : (F.exp (F.period *ᵥ fun i => q i / (n : ℕ))).exists_morphism_of_point_map =
-      AbelianVarietyGalois.specMap2 τ ≫ (F.exp (F.period *ᵥ fun i => m i / (n : ℕ))).exists_morphism_of_point_map) :
+    (k : (F.exp (F.period *ᵥ fun i => q i / (n : ℕ))).schemeHom =
+      AbelianVarietyGalois.specMap2 τ ≫ (F.exp (F.period *ᵥ fun i => m i / (n : ℕ))).schemeHom) :
     (F.law s).map (· n) *ᵥ (fun i => (m i : ZMod n)) = fun i => (q i : ZMod n) := by
   have c : ∀ m : symplecticIndex g → ℤ, F.exp (F.period *ᵥ fun i => m i / (n : ℕ)) =
       AbelianVarietyGalois.CoordinateFamily.map A e rfl (F.torsion fun i => m i / n) := fun m => by
@@ -41,19 +41,19 @@ theorem extendedGroupLaw {K : AbelianVarietyGalois.ComplexSubfield} {A : Abelian
   refine Eq.trans ?_ k.symm
   generalize F.torsion _ = P
   have o : e.comp (s.1 : AbelianVarietyGalois.AlgNumbers →+* AbelianVarietyGalois.AlgNumbers) = τ.comp e := RingHom.ext h
-  show AbelianVarietyGalois.specMap2 e ≫ AbelianVarietyGalois.specMap2 (s.1 : AbelianVarietyGalois.AlgNumbers →+* AbelianVarietyGalois.AlgNumbers) ≫ P.exists_morphism_of_point_map =
-    AbelianVarietyGalois.specMap2 τ ≫ AbelianVarietyGalois.specMap2 e ≫ P.exists_morphism_of_point_map
+  show AbelianVarietyGalois.specMap2 e ≫ AbelianVarietyGalois.specMap2 (s.1 : AbelianVarietyGalois.AlgNumbers →+* AbelianVarietyGalois.AlgNumbers) ≫ P.schemeHom =
+    AbelianVarietyGalois.specMap2 τ ≫ AbelianVarietyGalois.specMap2 e ≫ P.schemeHom
   rw [← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
     ← CommRingCat.ofHom_comp, o]
 
 end TorsionPoints2.P.PairingCompatibility
 
 open TorsionPoints2.P.PairingCompatibility Matrix in
-theorem TorsionPoints2.P.consequence_of_upper_companion (res : TorsionPoints2.uniformDimensionWitnessBound) : TorsionPoints2.UniformizationPairingCompatible := by
+theorem TorsionPoints2.P.uniformizationPairingCompatible_of_galois_restriction (res : TorsionPoints2.CompatibleGaloisRestrictionExists) : TorsionPoints2.UniformizationPairingCompatible := by
   rintro K _ A _ e g Φ χ E u ⟨F, hj, hl, -⟩ cyc inv ⟨U, t, h1, h2, h3, h4⟩
   have d := F.dim_eq
   subst d
-  obtain ⟨P, b, p⟩ := eventual_base_mem F (U := U) (t := t) (u := u) ⟨h1, h2, h3, h4⟩
+  obtain ⟨P, b, p⟩ := exists_compatible_lattice_period_matrix F (U := U) (t := t) (u := u) ⟨h1, h2, h3, h4⟩
   refine ⟨P, by rw [hj]; exact b, fun τ fix n n0 m q k => ?_⟩
   obtain ⟨r, hr⟩ := res K e (K.map e.toRatAlgHom) fun x => ⟨x, x.2, rfl⟩
   have mem : τ ∈ TorsionPoints2.FixingAutomorphisms (K.map e.toRatAlgHom) := (mem_fixingSubgroup_iff _).2 (by
@@ -61,7 +61,7 @@ theorem TorsionPoints2.P.consequence_of_upper_companion (res : TorsionPoints2.un
     exact fix ⟨x, hx⟩)
   lift n to ℕ+ using Nat.pos_of_ne_zero n0
   refine exists_root_of_pow_eq e (r ⟨τ, mem⟩) τ (hr ⟨τ, mem⟩) n _ (cyc _ n) (pair2 (inv.2.2 (r ⟨τ, mem⟩)) n fun l => ?_)
-  have := extendedGroupLaw F (TorsionPoints2.is_galois_of_algebraic_alg_closed (r ⟨τ, mem⟩)) τ (hr ⟨τ, mem⟩) n (m l) (q l) (by
+  have := extendedGroupLaw F (TorsionPoints2.toAbelianVarietyGaloisGroup (r ⟨τ, mem⟩)) τ (hr ⟨τ, mem⟩) n (m l) (q l) (by
     rw [← p, ← p]
     exact k l)
   rw [← hl] at this

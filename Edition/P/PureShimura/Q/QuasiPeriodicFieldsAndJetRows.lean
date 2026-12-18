@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.matrixSubring2
 open Matrix MvPolynomial Filter Topology Complex
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
-open normProduct (GradedPairingData Frame criterion_of_coordinate_denominators)
+open normProduct (GradedPairingData Frame ratMatrixToComplex)
 open scaleFactor5 (LocalAlgebraicChart isChartAnalyticAt)
 
 structure DifferentialFieldModel {D : Datum2} (K : LocalAlgebraicChart D) where
@@ -33,14 +33,14 @@ structure DifferentialFieldModel {D : Datum2} (K : LocalAlgebraicChart D) where
   pull : ∀ g, EntrywiseAnalyticAt.hasFamilySizeWithAdvice D g → ∃ π : M ≃ₐ[ℂ] M, ∀ a, (∀ x, ξ x (π a) = π (ξ (g.map ofReal *ᵥ x) a)) ∧
     ∀ y ∈ D.X, (π a ∈ O y ↔ a ∈ O (g *ᵥ y)) ∧ (π a ∈ O y → val y (π a) = val (g *ᵥ y) a)
   denominator_mul_inv_height_pow_le : ∀ f ∈ D.polynomialGrowthFunctions, ∀ g ∈ D.polynomialGrowthFunctions, ∃ a, ∀ y ∈ D.X, g y ≠ 0 → a ∈ O y ∧ val y a * g y = f y
-  left_supplement_of_base : ∀ N k, 0 < N → 3 ∣ N → 0 < k → ∀ y ∈ D.X, ∀ a ∈ O y,
-    (∀ γ ∈ D.level2 N, ∀ x ∈ D.X, a ∈ O x → a ∈ O (act2 γ x) → val (act2 γ x) a = val x a) → ∃ j f g, D.hFLe3 N (k * j) f ∧
-      D.hFLe3 N (k * j) g ∧ g y ≠ 0 ∧ ∀ x ∈ D.X, a ∈ O x → val x a * g x = f x
+  exists_ratio_of_level_invariant : ∀ N k, 0 < N → 3 ∣ N → 0 < k → ∀ y ∈ D.X, ∀ a ∈ O y,
+    (∀ γ ∈ D.level2 N, ∀ x ∈ D.X, a ∈ O x → a ∈ O (act2 γ x) → val (act2 γ x) a = val x a) → ∃ j f g, D.IsAutomorphicForm N (k * j) f ∧
+      D.IsAutomorphicForm N (k * j) g ∧ g y ≠ 0 ∧ ∀ x ∈ D.X, a ∈ O x → val x a * g x = f x
 attribute [instance] DifferentialFieldModel.kerFixedField DifferentialFieldModel.alg
 def stripRegion (D : Datum2) (x : Vec2 D.n ℂ) : Prop := ∀ y ∈ D.X, D.complexAdjoint y *ᵥ x = 0
 section
 variable {D : Datum2} {K : LocalAlgebraicChart D} (μ : DifferentialFieldModel K) {n N : ℕ}
-def DifferentialFieldModel.IsPullback2 (g : SquareMatrix D.n ℚ) (π : μ.M ≃ₐ[ℂ] μ.M) : Prop := ∀ a, (∀ x, μ.ξ x (π a) = π (μ.ξ (criterion_of_coordinate_denominators g *ᵥ x) a)) ∧
+def DifferentialFieldModel.IsPullback2 (g : SquareMatrix D.n ℚ) (π : μ.M ≃ₐ[ℂ] μ.M) : Prop := ∀ a, (∀ x, μ.ξ x (π a) = π (μ.ξ (ratMatrixToComplex g *ᵥ x) a)) ∧
   ∀ y ∈ D.X, (π a ∈ μ.O y ↔ a ∈ μ.O (realMatrix g *ᵥ y)) ∧ (π a ∈ μ.O y → μ.val y (π a) = μ.val (realMatrix g *ᵥ y) a)
 variable (n) in
 structure FiniteCoords where
@@ -120,7 +120,7 @@ def equivariantFrameComparison : Prop := ∀ T D (o : TorsionExponents T D) m (K
   (P : isChartPlace A N n) (P' : isChartPlace A' N n) 𝓔 ePrime g π π', hasSplitHeight μ o m ψ → P.withinBounds → P'.withinBounds → a.Has2 P → a'.Has2 P' →
     (∀ b f, ψ (a.d b f) = c.δ b (ψ f) ∧ ψ (a'.d b f) = c'.δ b (ψ f)) → Real c P (ψ.comp A.subtype) 𝓔 →
     Real c' P' (ψ.comp A'.subtype) ePrime → encodedChartWitness g π → μ.IsPullback2 (o.mat g) π' → (∀ f, ψ (π f) = π' (ψ f)) → ∃ e,
-      P.IsTransition A.subtype P' (π.comp A'.subtype) a.d e ∧ ePrime.map π' * (criterion_of_coordinate_denominators (o.mat g)).map (algebraMap ℂ μ.M) = e.map ψ * 𝓔
+      P.IsTransition A.subtype P' (π.comp A'.subtype) a.d e ∧ ePrime.map π' * (ratMatrixToComplex (o.mat g)).map (algebraMap ℂ μ.M) = e.map ψ * 𝓔
 def transformedGrowthSumAssembly : Prop := scaleFactor5.LocalChartsExist → LinearGroup.SpecialPointFixingAutomorphism → AlgebraicRelationProperty → PolynomialBoundOfLogDescent → BoundedFrameMatrixExists → DiscreteValueAndLogHeightBounds → jetCombinationExtension → DomainPointsHaveHermitianLifts → ChartDerivations2 → BoundedLocalDataPrimes → PrimeToPTorsionGeneration → RectangleKernelExistence → LocalStructureStatement → SemisimpleTorsionApproximation → equivariantFrameComparison → ExpansionWitness
 
 end PureShimura2.matrixSubring2

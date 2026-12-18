@@ -67,7 +67,7 @@ def selectionConfig {A : Type} [Fintype A] (c : Compatibility A) (n : ℕ) (δ h
 def boostedConfig (F : Flat) (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) (b ε : ℝ) (Ξ j : ℕ) : Compatibility (CMFieldProperties2 I j) :=
   let τ := selectionConfig ((canonicalConfig I j x).scale_transfer_props (Ξ * (1 + ε)))
     ⌊Real.exp (Ξ ^ 2 * quantileNorm I x ^ 2 / 2 - Ξ * b) / Ξ⌋₊ 1 ε
-  τ.up (-τ.auxiliary_structure_of_components F)
+  τ.up (-τ.basisPairingEval F)
 
 structure GaussianMomentLimits (F : Flat) (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : Prop where
   one : ∀ y ≥ (0 : ℝ),

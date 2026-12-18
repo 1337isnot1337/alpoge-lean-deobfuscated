@@ -60,7 +60,7 @@ theorem pair_restriction_block_sum (S : B.M.Sub ι) (S' : B.M.Sub κ) :
       ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ (DoubleIntegralBasisIndex F)).symm (ArithmeticModel.blockSum2 (doubledEmbed hBAdmissible2 e S) (doubledEmbed hBAdmissible2 e S')) := by
   unfold doubledEmbed
   rw [FieldBounds2.e_block_sum hBAdmissible2.st]
-  dsimp only [ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.blockSum2]
+  dsimp only [ArithmeticModel.mapIntMatrix, ArithmeticModel.blockSum2]
   rw [map_split_eq_comap_pair, map_split_eq_comap_pair, map_split_eq_comap_pair]
   refine SubmoduleModel.Sub.ext2 fun y => ?_
   rw [MatrixAndDegreeTheory.mem_reindex, SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_prod2,
@@ -80,7 +80,7 @@ theorem pair_restriction_ext_eq_stack (U : A.M.Sub Unit) : doubledEmbed hBAdmiss
   classical
   unfold doubledEmbed
   rw [hBAdmissible2.st_ext]
-  dsimp only [ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.blockSum2]
+  dsimp only [ArithmeticModel.mapIntMatrix, ArithmeticModel.blockSum2]
   rw [map_split_eq_comap_pair]
   refine SubmoduleModel.Sub.ext2 fun y => ?_
   rw [SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_pi2, SubmoduleModel.Sub.mem_pi2, SubmoduleModel.Sub.mem_pi2]

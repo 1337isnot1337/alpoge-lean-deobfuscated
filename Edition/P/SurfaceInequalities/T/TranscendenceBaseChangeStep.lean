@@ -283,7 +283,7 @@ theorem base_change_step_holds : LocalDataApproximationReduction := by
           simp [Finset.sum_apply, map_sum, map_mul, hFixE]
         rw [hbEq, map_mul, hFixU, key]
       · rw [degreeAdjusted_of_not_lt h, degreeAdjusted_of_not_lt (by rwa [hb])]
-        exact hERel (model_integral_pos hNN γ) b b' hbEq a
+        exact hERel (restrictAut hNN γ) b b' hbEq a
     · obtain ⟨a, ha, hp⟩ := hA _ _ hae (⟨shiftedProduct2 t T, hPoleNe, fun b hb => hb⟩ : AlmostEverywhereOnPlaces fun b : NormalizedPlace L t => b.1 (shiftedProduct2 t T) = 1)
       refine ⟨a, ha, fun b hb => (hp b hb).1.congr fun v _ => (degreeAdjusted_of_not_lt ?_ v).symm⟩
       rw [(hp b hb).2]

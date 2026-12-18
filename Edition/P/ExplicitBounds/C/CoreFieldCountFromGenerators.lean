@@ -1,6 +1,8 @@
 /- Reading edition
 Combines bounded generation, discriminant control and counts of possible generator values
-to bound the number of fields using an explicit constant.
+to bound the number of fields using an explicit constant. Warning:
+`height_constant_succ_cast` is a cast formula for the counting constant. It states no
+height estimate.
 -/
 
 import P.ExplicitBounds.F.FieldGenerationCountingHypotheses

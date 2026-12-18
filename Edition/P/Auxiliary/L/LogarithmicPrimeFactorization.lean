@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that for a nonzero integer q the series over primes ℓ of log ℓ times the ℓ-adic
-valuation of q sums to log |q|, an additive form of unique factorization.
+Proves for any integer q that the sum over primes ℓ of log ℓ times the ℓ-adic
+valuation of q is log |q| via prime factorization, with both sides 0 at q = 0.
 -/
 
 module

@@ -29,10 +29,10 @@ theorem exists_model_coordinate_polynomials [Algebra k ℂ] (Y₀ Y : ImportedMo
         (∀ i, aeval Y.x (a₀ i) = q * Y₀.x i) ∧ aeval Y.x h ≠ 0 ∧
           ∀ y ∈ S, ∀ l, aeval (fun i => aeval y (a₀ i)) (b l) = aeval y h * y l := by
   obtain ⟨dA, A, hdAPos, hA, _, hQTen, hR⟩ := exists_homogeneous_fraction_representation (k := k) Y.x 0 Y.x_zero Y₀.x
-    (fun i => by rw [Y.auxProof]; exact IntermediateField.mem_top)
+    (fun i => by rw [Y.coordinatesGenerateField]; exact IntermediateField.mem_top)
   obtain ⟨degExtra, b, hbMem, hbt, hbSpec⟩ :=
     exists_positive_degree_coordinate_map (AlgHom.id k K) Y₀.x 0 Y₀.x_zero Y.x Y.x_zero
-    (fun l => by simp only [AlgHom.id_apply]; rw [Y₀.auxProof]; exact IntermediateField.mem_top)
+    (fun l => by simp only [AlgHom.id_apply]; rw [Y₀.coordinatesGenerateField]; exact IntermediateField.mem_top)
   have hAx : (fun i => aeval Y.x (A i)) = fun i => aeval Y.x hdAPos * Y₀.x i :=
     funext fun i => by rw [hR, mul_comm]
   have hHomogEval : ∀ (p : MvPolynomial (Fin (Y₀.M + 1)) k) (m : ℕ), p.IsHomogeneous m →

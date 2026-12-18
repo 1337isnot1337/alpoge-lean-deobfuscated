@@ -116,16 +116,16 @@ def map (φ : k → k') : AuxiliaryCoordinates2 k' S := ⟨fun i => φ (z.b i), 
 def HasEntriesIn (T : Set k) : Prop := (∀ i, z.b i ∈ T) ∧ (∀ a i, z.u a i ∈ T) ∧ (∀ j, z.ξ j ∈ T) ∧ (∀ j, z.xiPrime3 j ∈ T) ∧
   (∀ j, z.ξ₁ j ∈ T) ∧ (∀ i j, z.V i j ∈ T) ∧ (∀ i j, z.V₁ i j ∈ T) ∧ ∀ ν, (z.c ν).HasEntriesIn T
 
-def localBranchBound (ν : Fin S.g) : ℝ := (2 * S.g - 2) * ((z.c ν).logMaxPairingNorm v ν + exists_prime_valuation_of_not_integral v z.b z.u S.r - exists_prime_valuation_of_not_integral v z.b z.u 1) +
+def localBranchBound (ν : Fin S.g) : ℝ := (2 * S.g - 2) * ((z.c ν).logMaxPairingNorm v ν + logSupDividedDifferenceDet v z.b z.u S.r - logSupDividedDifferenceDet v z.b z.u 1) +
   3 * ν * localContribution2 v (z.c ν).q + S.A * (z.c ν).delta v (wt v z.b z.ξ)
 
-def cappedLocalBound : ℝ := min ((2 * S.g - 2) * exists_prime_valuation_of_not_integral v z.b z.u S.r) (⨅ ν, z.localBranchBound v ν)
+def cappedLocalBound : ℝ := min ((2 * S.g - 2) * logSupDividedDifferenceDet v z.b z.u S.r) (⨅ ν, z.localBranchBound v ν)
 
 def determinantNorm : ℝ := Real.log (weightedMaxMinor v z.V (wt v z.b z.xiPrime3 S.m))
 
 def baseVolume : ℝ := Real.log (weightedMaxMinor v z.V₁ (wt v z.b z.ξ₁ 1))
 
-def auxiliary_structure_of_components : ℝ := S.m * (S.m - 1) / 2 * z.cappedLocalBound v + z.determinantNorm v - z.baseVolume v
+def localDetVolumeTerm : ℝ := S.m * (S.m - 1) / 2 * z.cappedLocalBound v + z.determinantNorm v - z.baseVolume v
 
 end AuxiliaryCoordinates2
 
@@ -137,7 +137,7 @@ def branchCoordinates (ν : Fin S.g) : LaurentFiltrations k S := ⟨D.q ν, eval
   evaluationMatrix3 D.Q fun i => D.X.D (D.G ν _ i), evaluationMatrix3 D.Q (D.G ν _), evaluationMatrix3 D.Q (D.G ν _), evaluationMatrix3 D.Q (D.G ν _),
   .of fun a i => pair2 D.X D.b (D.u a) (D.G ν 2 i)⟩
 
-def discriminant_estimates_le_bound : AuxiliaryCoordinates2 k S := ⟨D.b, D.u, fun j => (D.Q j).val D.X.x, fun j => (D.Q' j).val D.X.x,
+def toAuxiliaryCoordinates : AuxiliaryCoordinates2 k S := ⟨D.b, D.u, fun j => (D.Q j).val D.X.x, fun j => (D.Q' j).val D.X.x,
   fun j => (D.Q₁ j).val D.X.x, evaluationMatrix3 D.Q' D.f, evaluationMatrix3 D.Q₁ D.f₁, D.branchCoordinates⟩
 
 def push (X : Frame k' K') (φ : k → k') (Φ : K → K') (sp : Place5 k K → Place5 k' K') : AuxiliaryFrameData k' K' S :=
@@ -153,7 +153,7 @@ structure IsWellFormed : Prop where
   vanishing_weights : IsEvaluationBound D.X S.s (2 * S.n₀ + S.n₁ + 1) S.L ∧ IsEvaluationBound D.X S.s S.m S.L' ∧ IsEvaluationBound D.X S.s 1 S.L₁
   cell : ∀ ν, D.q ν ≠ 0 ∧ ((D.branchCoordinates ν).E.submatrix id S.σ).det ≠ 0 ∧ ∀ w ∈ auxiliaryWeights S.n₀ S.n₁, IsSectionBasis D.X w (D.G ν w)
   basis : IsSectionBasis D.X S.m D.f ∧ IsSectionBasis D.X 1 D.f₁
-  unit : D.discriminant_estimates_le_bound.V.submatrix id S.σ' = 1 ∧ D.discriminant_estimates_le_bound.V₁.submatrix id S.σ₁ = 1
+  unit : D.toAuxiliaryCoordinates.V.submatrix id S.σ' = 1 ∧ D.toAuxiliaryCoordinates.V₁.submatrix id S.σ₁ = 1
 
 end AuxiliaryFrameData
 
@@ -171,7 +171,7 @@ structure IsNormalizedFrameData (g n₀ n₁ N L : ℕ) (z : Fin 2 → K) (X : F
 def LocalSpreadGain (g n₀ n₁ A : ℕ) : Prop := ForAllBranchFrames fun L Ω F _ _ _ _ _ X β s b => genus2 Ω F = g →
   ∀ (r ν : ℕ) (u : Fin r → Fin s → Ω) (ξ : Fin r → F →ₗ[Ω] Ω) (G : ∀ w, Fin (dim g w) → F) (q : Ω) (δ θ : ℝ),
     0 ≤ δ → 0 ≤ θ → (∀ a, ∀ η ∈ X.R 2 0, ξ a η = pair2 X b (u a) η) → ApproximationCondition (fun a => β a) X b n₀ n₁ G q ν u δ θ →
-      PolynomialEstimates L X β ξ ((2 * g - 2) * (θ + exists_prime_valuation_of_not_integral (fun a => β a) b u r - exists_prime_valuation_of_not_integral (fun a => β a) b u 1) +
+      PolynomialEstimates L X β ξ ((2 * g - 2) * (θ + logSupDividedDifferenceDet (fun a => β a) b u r - logSupDividedDifferenceDet (fun a => β a) b u 1) +
         3 * ν * localContribution2 (fun a => β a) q + A * δ)
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory.CyclicGraphData

@@ -28,7 +28,7 @@ section
 variable {p : ℕ} [IsLocalRing R] {φ : R →+* R} (w : FrobeniusLiftDatum p φ)
 include w
 end
-theorem estimates_of_bounded_fibers_model (fiberWitnesses : LatticeModel.boundedFiberWitnesses) : hCoordBounds.FiniteCosetRepresentatives2 := fun s => by
+theorem estimates_of_bounded_fibers_model (fiberWitnesses : LatticeModel.boundedFiberWitnesses) : FrobeniusChartsAndTransfer.FiniteCosetRepresentatives2 := fun s => by
   obtain ⟨c, c0, hc⟩ := s.hH.1.exists_full_good_ring_bound
   refine (FrobeniusLiftNormalForm.exists_explicit_prime_threshold fiberWitnesses s c).imp_of_const fun _ h => ⟨h.1, fun p e a b N => ?_⟩
   obtain ⟨hp, -, P, M, L, -, co, -⟩ := h.2 p e a b
@@ -39,19 +39,19 @@ theorem estimates_of_bounded_fibers_model (fiberWitnesses : LatticeModel.bounded
   refine ⟨fun Γ u1 hUnitRel => ?_, exists_finite_coset_reps ⟨fun x x' => ∃ g : SquareMatrix e.s.N e.W, IsUnit g ∧ x = g * x', fun x => ⟨1, isUnit_one, (one_mul x).symm⟩,
     fun ⟨_, ⟨g, rfl⟩, b⟩ => ⟨_, g⁻¹.isUnit, by rw [b, Units.inv_mul_cancel_left]⟩, fun ⟨_, a, b⟩ ⟨_, d, f⟩ => ⟨_, a.mul d, by rw [b, f, mul_assoc]⟩⟩
     ((Set.finite_Icc (fun _ => -(N : ℤ)) fun _ => N).image2 (fun ν (A : _ → _ → Fin (p ^ (4 * N + 1))) =>
-      hCoordBounds.diagScale p e.H e.μ N ν e.W * of fun a b => ((A a b : ℕ) : e.W)) Set.finite_univ) ?_⟩
+      FrobeniusChartsAndTransfer.diagScale p e.H e.μ N ν e.W * of fun a b => ((A a b : ℕ) : e.W)) Set.finite_univ) ?_⟩
   swap
   · rintro _ ⟨ν, g, ⟨g1, g2⟩, b, rfl⟩
     choose z hOneLeZ2 y dvd_of_hat_eq_zero using fun a b => w.exists_lt_pow_dvd_sub (4 * N + 1) (g a b) ((sub_eq_zero.2 (congrFun₂ g2 a b)).symm ▸ dvd_zero _ : _ ∣ g.map e.frobeniusOnValuationRing a b - g a b)
     obtain ⟨g', -, -, hgSpec⟩ := γ.G_le_units g1
     have hNuBound : ∀ k, |ν k| ≤ N := fun k => by obtain ⟨i, f⟩ := γ.standard_statement.base.1 k; simpa [f] using b i
-    obtain ⟨D, hD⟩ : ∃ D, D * hCoordBounds.diagScale p e.H e.μ N ν e.W = (p : e.W) ^ (4 * N) • 1 :=
+    obtain ⟨D, hD⟩ : ∃ D, D * FrobeniusChartsAndTransfer.diagScale p e.H e.μ N ν e.W = (p : e.W) ^ (4 * N) • 1 :=
       ⟨diagonal fun i => (p : e.W) ^ (4 * N - (2 * N - e.H.wt i ⬝ᵥ (ν + (N : ℤ) • e.μ)).toNat), by
-        rw [hCoordBounds.diagScale, diagonal_mul_diagonal, smul_one_eq_diagonal]
+        rw [FrobeniusChartsAndTransfer.diagScale, diagonal_mul_diagonal, smul_one_eq_diagonal]
         refine congrArg _ (funext fun i => pow_sub_mul_pow _ (Int.toNat_le.2 ?_))
         have := abs_le.1 (b i); have := m1 i
         rw [dotProduct_add, dotProduct_smul, smul_eq_mul]; push_cast; nlinarith⟩
-    obtain ⟨v, hInvSpec⟩ := (isUnit_iff_isUnit_det (1 - (p : e.W) • (hCoordBounds.diagScale p e.H e.μ N ν e.W * of y * g' * D))).2 (isUnit_of_map_unit (residue _) _ (by
+    obtain ⟨v, hInvSpec⟩ := (isUnit_iff_isUnit_det (1 - (p : e.W) • (FrobeniusChartsAndTransfer.diagScale p e.H e.μ N ν e.W * of y * g' * D))).2 (isUnit_of_map_unit (residue _) _ (by
       rw [RingHom.map_det, map_sub, map_one, show (residue e.W).mapMatrix (_ • _) = 0 from Matrix.ext fun _ _ => w.upper_companion.2 (dvd_mul_right _ _),
         sub_zero, det_one]
       exact isUnit_one))

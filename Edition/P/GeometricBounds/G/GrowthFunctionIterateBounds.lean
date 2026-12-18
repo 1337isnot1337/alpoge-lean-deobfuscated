@@ -59,22 +59,22 @@ private theorem add_five_le_growth {G : ℕ → ℕ} (hG : Good G) {s : ℕ} (hs
 
 theorem import_level_bounds {G : ℕ → ℕ} (hG : Good G) {Q : System} {s n i : ℕ} (hQ : Q.Size2 s) (hn : n ≤ s)
     (hi : i ≤ (n + 3) * Q.W) (hW : 0 < Q.W) :
-    0 < (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + (n + 5) * Q.E + 1) * Q.W ∧
-    0 < (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + i) * Q.W ∧
-    s * ((s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + (n + 5) * Q.E + 1) * Q.W) ≤
-      (s + 1) * ((s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + i) * Q.W) ∧
-    (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + (n + 5) * Q.E + 1) * Q.W ≤ G^[10] s ∧
-    G (s + Q.W + (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + i) * Q.W) ≤ G^[10] s ∧
-    ∀ L ≤ G^[11] s, (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + (n + 5) * Q.E + 1) * Q.W * L +
-      (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + i) * Q.W * L + L ≤ G^[14] s := by
+    0 < (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + (n + 5) * Q.E + 1) * Q.W ∧
+    0 < (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + i) * Q.W ∧
+    s * ((s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + (n + 5) * Q.E + 1) * Q.W) ≤
+      (s + 1) * ((s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + i) * Q.W) ∧
+    (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + (n + 5) * Q.E + 1) * Q.W ≤ G^[10] s ∧
+    G (s + Q.W + (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + i) * Q.W) ≤ G^[10] s ∧
+    ∀ L ≤ G^[11] s, (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + (n + 5) * Q.E + 1) * Q.W * L +
+      (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + i) * Q.W * L + L ≤ G^[14] s := by
   obtain ⟨hQBound, -⟩ := hQ
   have hWs : Q.W ≤ s := by omega
   have hNLe : Q.N ≤ s := by omega
   have hELe : Q.E ≤ s := by omega
   have hs1 : 1 ≤ s := by omega
-  have hPos : 0 < Q.importedProjectiveLevelBound s := Nat.mul_pos hW (Nat.factorial_pos _)
+  have hPos : 0 < Q.valuationExponent s := Nat.mul_pos hW (Nat.factorial_pos _)
   set K := (n + 5) * Q.E + 1 with hK
-  set lv := Q.importedProjectiveLevelBound s with hlv
+  set lv := Q.valuationExponent s with hlv
   have hsLe : s + 5 ≤ G^[1] s := add_five_le_growth hG hs1
   have l1 : ∀ x, x ≤ s + 5 → x ≤ G^[1] s := fun x hx => hx.trans hsLe
   have hA1 : (Q.N + 1) ^ (s + 1) ≤ G^[2] s := pow_le_iterate_succ8 hG (l1 _ (by omega)) (l1 _ (by omega))

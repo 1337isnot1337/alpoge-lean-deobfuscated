@@ -55,47 +55,47 @@ noncomputable def top (M : AddSubmonoid (V × ℝ)) (v : V) : ℝ := sSup {t | (
 
 section Top
 
-variable {M : AddSubmonoid (V × ℝ)} (hM : NoPositiveVertical M) (imported_bound_spec : ∀ v, ∃ t, (v, t) ∈ M)
-include hM imported_bound_spec
+variable {M : AddSubmonoid (V × ℝ)} (hM : NoPositiveVertical M) (hFiberNonempty : ∀ v, ∃ t, (v, t) ∈ M)
+include hM hFiberNonempty
 
 theorem le_top_of_mem {v : V} {t : ℝ} (h : (v, t) ∈ M) : t ≤ top M v := by
-  obtain ⟨t', ht'⟩ := imported_bound_spec (-v)
+  obtain ⟨t', ht'⟩ := hFiberNonempty (-v)
   exact le_csSup ⟨-t', fun u hu => by linarith [hM.add_nonpos_of_opposite_fibers hu ht']⟩ h
 
 omit hM in
 theorem top_add_top_le {v w : V} {r : ℝ} (h : ∀ t t', (v, t) ∈ M → (w, t') ∈ M → t + t' ≤ r) :
     top M v + top M w ≤ r := by
   have hTopLeSub : ∀ t', (w, t') ∈ M → top M v ≤ r - t' := fun t' ht' =>
-    csSup_le (imported_bound_spec v) fun t ht => by linarith [h t t' ht ht']
-  have hw : top M w ≤ r - top M v := csSup_le (imported_bound_spec w) fun t' ht' => by linarith [hTopLeSub t' ht']
+    csSup_le (hFiberNonempty v) fun t ht => by linarith [h t t' ht ht']
+  have hw : top M w ≤ r - top M v := csSup_le (hFiberNonempty w) fun t' ht' => by linarith [hTopLeSub t' ht']
   linarith
 
 theorem top_superadditive (v w : V) : top M v + top M w ≤ top M (v + w) :=
-  top_add_top_le imported_bound_spec fun _ _ h h' => le_top_of_mem hM imported_bound_spec (M.add_mem h h')
+  top_add_top_le hFiberNonempty fun _ _ h h' => le_top_of_mem hM hFiberNonempty (M.add_mem h h')
 
 end Top
 
-theorem top_neg_of_maximal {M : AddSubmonoid (V × ℝ)} (hM : Maximal NoPositiveVertical M) (imported_bound_spec : ∀ v,
+theorem top_neg_of_maximal {M : AddSubmonoid (V × ℝ)} (hM : Maximal NoPositiveVertical M) (hFiberNonempty : ∀ v,
     ∃ t, (v, t) ∈ M) (v : V) :
     top M (-v) = -top M v := by
-  have hle : top M v + top M (-v) ≤ 0 := top_add_top_le imported_bound_spec fun _ _ h h' => hM.prop.add_nonpos_of_opposite_fibers h h'
+  have hle : top M v + top M (-v) ≤ 0 := top_add_top_le hFiberNonempty fun _ _ h h' => hM.prop.add_nonpos_of_opposite_fibers h h'
   have hNegTopLeTop : -top M (-v) ≤ top M v := by
     refine le_of_forall_gt_imp_ge_of_dense fun t ht => ?_
     rcases mem_or_neg_mem_of_maximal hM (v, t) with h | h
-    · exact absurd (le_top_of_mem hM.prop imported_bound_spec h) (not_le.2 ht)
-    · linarith [le_top_of_mem hM.prop imported_bound_spec (v := -v) (t := -t) h]
+    · exact absurd (le_top_of_mem hM.prop hFiberNonempty h) (not_le.2 ht)
+    · linarith [le_top_of_mem hM.prop hFiberNonempty (v := -v) (t := -t) h]
   linarith
 
 theorem NoPositiveVertical.exists_bound_addHom {S : AddSubmonoid (V × ℝ)} (hS : NoPositiveVertical S)
-    (imported_bound_spec : ∀ v, ∃ t, (v, t) ∈ S) :
+    (hFiberNonempty : ∀ v, ∃ t, (v, t) ∈ S) :
     ∃ f : V →+ ℝ, ∀ v t, (v, t) ∈ S → t ≤ f v := by
   obtain ⟨M, hSM, hM⟩ := hS.exists_maximal_extension
-  have hExists2 : ∀ v, ∃ t, (v, t) ∈ M := fun v => (imported_bound_spec v).imp fun t ht => hSM ht
+  have hMFiberNonempty : ∀ v, ∃ t, (v, t) ∈ M := fun v => (hFiberNonempty v).imp fun t ht => hSM ht
   have hTopAdd : ∀ v w, top M (v + w) = top M v + top M w := fun v w => by
-    have h₁ := top_superadditive hM.prop hExists2 v w
-    have h₂ := top_superadditive hM.prop hExists2 (-v) (-w)
-    rw [← neg_add, top_neg_of_maximal hM hExists2, top_neg_of_maximal hM hExists2, top_neg_of_maximal hM hExists2] at h₂
+    have h₁ := top_superadditive hM.prop hMFiberNonempty v w
+    have h₂ := top_superadditive hM.prop hMFiberNonempty (-v) (-w)
+    rw [← neg_add, top_neg_of_maximal hM hMFiberNonempty, top_neg_of_maximal hM hMFiberNonempty, top_neg_of_maximal hM hMFiberNonempty] at h₂
     linarith
-  exact ⟨AddMonoidHom.mk' (top M) hTopAdd, fun v t h => le_top_of_mem hM.prop hExists2 (hSM h)⟩
+  exact ⟨AddMonoidHom.mk' (top M) hTopAdd, fun v t h => le_top_of_mem hM.prop hMFiberNonempty (hSM h)⟩
 
 end AuxiliaryTheory.AdditiveSeparation

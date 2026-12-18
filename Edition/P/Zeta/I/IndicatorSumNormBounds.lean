@@ -1,7 +1,9 @@
 /- Reading edition
 Identifies the auxiliary rectangle structure at the natural height with the weighted
-rectangle sum, rewrites scaled indicator sums as box sums of partition elements, and
-bounds their norm by t·√(|σ|·N·z).
+rectangle sum, bounds the combined approximant norm by √(|σ|·(z+1)), rewrites scaled
+indicator sums as box sums of partition elements, and bounds their norm by t·√(|σ|·N·z).
+Warning: `le_ack_five_factorial_add` is a shared name left unchanged. It states an
+imported-below bound, with no Ackermann function and no factorial.
 -/
 
 module
@@ -27,12 +29,12 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 theorem auxiliary_at_height_eq_rectangleSum {g : ExtendedGridPoint} (sc : InfiniteDepthScaling) (s : RectangleRepresentation g) (hf : ∀ i, s.f i ≤ sc.n) {P : ℕ}
     (hP : 3 * Real.exp (g.K * g.η) ≤ P) :
-    s.auxiliary_structure_of_components (g.β * Real.exp (g.K * g.η)) (heightScale5 sc g) P = s.weightedRectangleSum := by
+    s.cappedRectangleSumAboveCutoff (g.β * Real.exp (g.K * g.η)) (heightScale5 sc g) P = s.weightedRectangleSum := by
   have hβ := g.betaPos
   have hη := g.etaPos
   have hE := Real.exp_pos ((g.K : ℝ) * g.η)
   have hP0 : (0 : ℝ) < P := lt_of_lt_of_le (by positivity) hP
-  unfold RectangleRepresentation.auxiliary_structure_of_components RectangleRepresentation.weightedRectangleSum heightScale5
+  unfold RectangleRepresentation.cappedRectangleSumAboveCutoff RectangleRepresentation.weightedRectangleSum heightScale5
   rw [Finset.filter_true_of_mem]
   · refine Finset.sum_congr rfl fun i hi => ?_
     have hiLt : i < g.K := Finset.mem_range.mp hi
@@ -59,8 +61,8 @@ theorem auxiliary_at_height_eq_rectangleSum {g : ExtendedGridPoint} (sc : Infini
       nlinarith
     linarith
 
-theorem rectangle_sum_zero {g : ExtendedGridPoint} (s : RectangleRepresentation g) (hi : ℝ) (P : ℕ) : s.auxiliary_structure_of_components hi 0 P = 0 := by
-  unfold RectangleRepresentation.auxiliary_structure_of_components
+theorem rectangle_sum_zero {g : ExtendedGridPoint} (s : RectangleRepresentation g) (hi : ℝ) (P : ℕ) : s.cappedRectangleSumAboveCutoff hi 0 P = 0 := by
+  unfold RectangleRepresentation.cappedRectangleSumAboveCutoff
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [min_eq_right (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg g.betaPos.le (Real.exp_pos _).le)), mul_zero]
 
@@ -101,14 +103,14 @@ theorem scaled_partition_element_props {N : ℕ} (Ω : σ → ℕ) (P : Nat.Prim
       Loc (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1)) ∧
       determinedBy (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1)) (X k) := by
   obtain ⟨hU, -⟩ := (nondegenerate_family_iff (E := fun k ω => X k ω)).mp hX
-  have hDetermined10 : determinedBy (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1)) (X k) := by
+  have hDetermined : determinedBy (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1)) (X k) := by
     intro ω ω' h
     dsimp only
     rw [h]
-  have hL : Loc (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1)) := Loc.of_determined (hU k).1 hDetermined10
+  have hL : Loc (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1)) := Loc.of_determined (hU k).1 hDetermined
   have hm : (partitionValue w.A.toEquivariantModel (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1))).mean2 = 0 :=
     (w.A.toEquivariantModel.degree_norm_embed (partitionPath_isAdapted hL)).1
-  refine ⟨by rw [Filtration2.degree_smul, hm, mul_zero], (stabilizer_fixed_closed_subcone _).1.smul _ _ ((partitionElement_fixedByStabilizer hL).mono hDetermined10), hL, hDetermined10⟩
+  refine ⟨by rw [Filtration2.degree_smul, hm, mul_zero], (stabilizer_fixed_closed_subcone _).1.smul _ _ ((partitionElement_fixedByStabilizer hL).mono hDetermined), hL, hDetermined⟩
 
 theorem indicatorSum_eq_boxSum (N : ℕ) (t : ℝ) (Ω : σ → ℕ) (P : Nat.Primes) (A : Finset σ)
     (X : ∀ k : σ × Fin N, SampleDomain → ZMod (q k.1)) (hX : Uniform2 fun ω k => X k ω) :
@@ -144,7 +146,7 @@ by
 
 theorem indicatorSum_moment_and_norm_bound (N : ℕ) {t : ℝ} (ht : 0 ≤ t) (Ω : σ → ℕ) (P : Nat.Primes) (A : Finset σ)
     (X : ∀ k : σ × Fin N, SampleDomain → ZMod (q k.1)) (hX : Uniform2 fun ω k => X k ω) {z : ℝ}
-    (hZNonneg3 : 0 ≤ z) (hq : ∀ α, Real.log (q α) ≤ z) :
+    (hZNonneg : 0 ≤ z) (hq : ∀ α, Real.log (q α) ≤ z) :
     norm2 (w.residueQuotientPartitionSum N t Ω P A X) ≤ t * √(Fintype.card σ * N * z) := by
   classical
   rw [indicatorSum_eq_boxSum w N t Ω P A X hX]
@@ -154,8 +156,8 @@ theorem indicatorSum_moment_and_norm_bound (N : ℕ) {t : ℝ} (ht : 0 ≤ t) (�
   have hper : ∀ k : σ × Fin N, norm2 ((if k.1 ∈ A then t else 0).toNNReal • partitionValue w.A.toEquivariantModel
       (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1))) ^ 2 ≤ t ^ 2 * z := by
     intro k
-    obtain ⟨-, -, hL, hDetermined10⟩ := hc k
-    have hEntropyLeOfDetermined := entropy_le_of_measurable (hU k).1 hDetermined10
+    obtain ⟨-, -, hL, hDetermined⟩ := hc k
+    have hEntropyLeOfDetermined := entropy_le_of_measurable (hU k).1 hDetermined
     have hEntropyLeLogCard : H (X k) ≤ Real.log (Fintype.card (ZMod (q k.1))) := ZeroEstimates.entropy_le_log_card (hU k).1
     rw [ZMod.card] at hEntropyLeLogCard
     have hNormSqLe : norm2 (partitionValue w.A.toEquivariantModel (fun ω => (((X k ω).val : ZMod (P : ℕ)), (X k ω).val / Ω k.1))) ^ 2 ≤ z := by

@@ -16,7 +16,7 @@ open GrowthBounds (E Le)
 open ZilberPink3.S (ad segmentProfile pow_le_of_le_max scale2)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 
-theorem composed_coordinate_bound_le_ack {Q n n' n'' M i x r w e c K z N B : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 Q) (hn : n ≤ Q) (h1 : n' ≤ Q) (h2 : n'' ≤ Q) (hM : M ≤ Q) (hi : i ≤ Q)
+theorem composed_coordinate_bound_le_ack {Q n n' n'' M i x r w e c K z N B : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 Q) (hn : n ≤ Q) (h1 : n' ≤ Q) (h2 : n'' ≤ Q) (hM : M ≤ Q) (hi : i ≤ Q)
     (hr : r ≤ Q) (hx : x ≤ r * r + 1) (he : e ≤ Q) (hc : c ≤ Q) (hK : K ≤ Q) (hz : z ≤ i.factorial * (4 * M) ^ (x * i) * (M ^ n') ^ n')
     (hw : w ≤ Q * Q) (hB : B ≤ (N + 2) ^ ((2 + e) * ((n + n) * (n + n) * ((n + n) * (n + n))) + (2 * c + 2) * (n'' * n''))) :
     z * B + 1 ≤ (N + 2) ^ E 1 Q ∧ (w + 1) * (K * (i ^ x * (z * B))) + 1 ≤ (N + 2) ^ E 1 Q := by
@@ -30,7 +30,7 @@ theorem composed_coordinate_bound_le_ack {Q n n' n'' M i x r w e c K z N B : ℕ
   have ce : Le 98 Q _ := (ad (segmentProfile (ad hZeroLeTwo (A he)) (segmentProfile (segmentProfile c2 c2) (segmentProfile c2 c2))) (segmentProfile (ad (segmentProfile hZeroLeTwo (A hc)) hZeroLeTwo) (segmentProfile (A h2) (A h2)))).mono (by norm_num)
   have fin : ∀ a, Le 98 Q a → a * B + 1 ≤ (N + 2) ^ E 1 Q := fun a h =>
     (Nat.succ_le_succ (Nat.mul_le_mul_left _ hB)).trans ((scale2 _ _ _).trans
-      (Nat.pow_le_pow_right (Nat.succ_pos _) (GrowthBounds.cross_layer_cons_zero hR (h.add ce))))
+      (Nat.pow_le_pow_right (Nat.succ_pos _) (GrowthBounds.le_E_one_of_Le hR (h.add ce))))
   refine ⟨fin _ (cg.mono (by norm_num)), le_of_eq_of_le ?_ (fin _ ((segmentProfile (ad ((segmentProfile (A le_rfl) (A le_rfl)).of_le2 hw) n1)
     (segmentProfile (A hK) (segmentProfile (pow_le_of_le_max (A hi) hTwoLeX) cg))).mono (by norm_num)))⟩
   ring
@@ -47,7 +47,7 @@ theorem commutator_eq_two_mul (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyt
   dsimp only at hDegree15 f1 f2 s1 hAuxCondition
   have hg := (hgZero2 g M hLevelSix).good
   obtain ⟨m1, hUpperBound⟩ := (hgZero2 g M hLevelSix).pure.1.1.le
-  have hR : GrowthBounds.ContainsSpecialLinear2 R := s1.1
+  have hR : GrowthBounds.ScaleAtLeast65536 R := s1.1
   have hRLower : 65536 ≤ R := hR
   have g1 : g ≤ R := (Nat.le_add_right _ _).trans hDegree15.2
   have r1 : r ≤ R := (Nat.le_add_left _ _).trans hDegree15.2
@@ -56,7 +56,7 @@ theorem commutator_eq_two_mul (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyt
   obtain ⟨e, e1, ms⟩ := ZilberPink3.S.extension_degree_bound_of_hyp prod_pow_bounds ms g M hLevelSix r R hDegree15
   obtain ⟨G, g2, hG⟩ := exists_finite_coset_representatives5 (r := r) (B := B) a x₀ lv.1 (dvd_trans ⟨2, rfl⟩ hg.grading_rep.2.1)
   have red : ∀ z ∈ B.X r, ∃ γ, MixedShimura2.FixesLowVectors γ ∧ ∃ δ ∈ B.D.level2 3, IsAdmissiblePoint2 (F R) (modularAction γ δ z) := fun z m =>
-    let ⟨γ, u, v⟩ := MixedShimura2.hCoordBounds.exists_low_fixing_reduction a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput prod_pow_bounds m.1
+    let ⟨γ, u, v⟩ := MixedShimura2.ParabolicLieAlgebraBounds.exists_low_fixing_reduction a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput prod_pow_bounds m.1
     let ⟨δ, u', v'⟩ := (hGrowth.red _ R s1).1 _ m.2
     ⟨γ, u, δ, u', v, v'⟩
   have q0 : R ≤ F^[3] R := iterate_mono_count (m := 0) inducedMap (by norm_num) R
@@ -67,7 +67,7 @@ theorem commutator_eq_two_mul (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyt
   have up : E 1 (F^[3] R) ≤ PureShimuraBounds2.hxPolar F R := (iterate_bound_step inducedMap (hR.mono q0) le_rfl).trans (iterate_mono_count (n := 99) inducedMap (by norm_num) R)
   have hRCondition := (hGrowth.nm.nm _ M R s1 ⟨lv.1, h3, m1.trans hDegree15.1⟩).r
   refine ⟨?_, fun N => ?_⟩
-  · obtain ⟨𝔥, T, t1, t2, hTSpec⟩ := MixedShimura2.hCoordBounds.kernel_test_bounds_grid a.G a.l D hR g1 r1
+  · obtain ⟨𝔥, T, t1, t2, hTSpec⟩ := MixedShimura2.ParabolicLieAlgebraBounds.kernel_test_bounds_grid a.G a.l D hR g1 r1
     have c := ((hELeFR 9 (by norm_num)).trans hFRLeIterThree).trans ((GrowthBounds.le_E 1 _).trans up)
     have hyPos : B.D.y₀ ∈ B.D.X := N.HeightCounting.hyPos
     refine ⟨(𝔥, ⊤), (T, B.D.y₀), ⟨t1, MixedShimura3.L.paired_point_mem_domain ⟨t1.1, hyPos⟩, fun _ _ _ _ => trivial, L.mem_realSpan_top⟩, ⟨MixedShimura2.budget_mono2 t2 c, 1,

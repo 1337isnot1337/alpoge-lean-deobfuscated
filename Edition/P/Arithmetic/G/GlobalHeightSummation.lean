@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes finite support and finsum identities for logarithmic place norms, place
-bounds, and local pair contributions over number fields, then sums local estimates to
-prove a global height bound.
+Finite support turns the sums over places into finite sums. The proof combines the product
+formula and local estimates. In positive degree the auxiliary hypothesis can give the
+first alternative directly. Otherwise the proof derives the global height inequality.
 -/
 
 module
@@ -149,12 +149,12 @@ open GlobalHeightSum in
 theorem global_height_sum : GlobalHeightSum := by
   intro hPL hC G G' hL hS hPIn hNormLe e err hFAux g P T m k N f hPartitionAux hD hf hRatMulZero F _ _ z hz
   have hG := hL.1
-  obtain ⟨hg1, hGLeG1, hc1, hNormInvTwoLe, hgGrowth, hGGLe, hfac⟩ := basic_companion hL g
+  obtain ⟨hg1, hGLeG1, hc1, hTwoSuccMulLeGPrime, hgGrowth, hGGLe, hfac⟩ := basic_companion hL g
   generalize G^[3] g = g₁ at hg1 hGLeG1 hc1 hfac
   obtain ⟨-, hb, -, hN, -⟩ := hPL F
   have hBelowGPrime : ∀ {l : ℕ}, l ≤ G' g → ContainsAlgebraicElementsOfSize l (P.x ∘ T) z := fun hl =>
     AtlasInequalityTransfer.containsBoundedElements_anti (hl.trans (Nat.le_add_left _ _)) hz
-  have hPartitionLift : FormsBounded2 g₁ P T m k f :=
+  have hFormsBoundedLift : FormsBounded2 g₁ P T m k f :=
     ⟨LiftedPairHeightBounds.pair_bounded_mono hg1 hPartitionAux.1, hPartitionAux.2.1.trans hg1, fun i => LiftedPairHeightBounds.quot_of_size_mono hg1 (hPartitionAux.2.2 i)⟩
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
   set a1 : IndexSet F → ℝ := fun w => Real.log (⨆ i, w.norm (z.val (f i)))
@@ -165,7 +165,7 @@ theorem global_height_sum : GlobalHeightSum := by
   set B : IndexSet F → ℝ := fun w => Real.log (w.bound (factorialPNat (G g₁)))
   have hloc : ∀ w : IndexSet F, ∃ u, IsFrame2 (G g₁) P T u ∧ a1 w - k * a2 w ≤
       m * (Real.log (w.norm (z.val (P.logJacobian2 u))) - nonUnitLogNorm w (z.val ∘ u) + mt w) + B w +
-        c w / ((g₁ : ℝ) + 1) := fun w => hNormLe g₁ P T m k N f hPartitionLift hD hf hRatMulZero F z w (hBelowGPrime hGLeG1)
+        c w / ((g₁ : ℝ) + 1) := fun w => hNormLe g₁ P T m k N f hFormsBoundedLift hD hf hRatMulZero F z w (hBelowGPrime hGLeG1)
   obtain ⟨-, hPLocal⟩ := hPIn g P T m k N f hPartitionAux hD
   obtain ⟨hcf, hcs⟩ := hPLocal F z (hBelowGPrime hgGrowth)
   have hcs' : ∑ᶠ w, c w ≤ G g * (finrank ℚ F + logHeight (z.val ∘ P.x)) := hcs
@@ -299,7 +299,7 @@ theorem global_height_sum : GlobalHeightSum := by
       linarith
     have hb' : (m : ℝ) / ((G' g : ℝ) + 1) ≤ 1 / (2 * (g + 1)) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      have h1 : ((2 * (g + 1) * g : ℕ) : ℝ) ≤ G' g := by exact_mod_cast hNormInvTwoLe
+      have h1 : ((2 * (g + 1) * g : ℕ) : ℝ) ≤ G' g := by exact_mod_cast hTwoSuccMulLeGPrime
       have h2 : (m : ℝ) ≤ g := by exact_mod_cast (by have := hPartitionAux.2.1; omega : m ≤ g)
       push_cast at h1
       nlinarith [mul_le_mul_of_nonneg_right h2 (by positivity : (0 : ℝ) ≤ 2 * ((g : ℝ) + 1))]

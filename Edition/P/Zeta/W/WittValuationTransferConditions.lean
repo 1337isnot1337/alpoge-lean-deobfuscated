@@ -15,7 +15,7 @@ namespace ZetaTheory.MatrixExpBound
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.TransferCertificate ZetaTheory.WeightedStepFiberCompatibility
 
 def shiftedWeightSum (η : ℝ) (m : ℕ) {Λ : Type} [Fintype Λ] (f : Λ → ℤ → ℕ) (s : ℕ) : ℝ :=
-  ∑ ℓ : Λ, (WeightSystem.exists_weights_halve_of_truncate fun j => f ℓ j + s - m).wt η m 0 (topScaleIndex η)
+  ∑ ℓ : Λ, (WeightSystem.indicatorBelow fun j => f ℓ j + s - m).wt η m 0 (topScaleIndex η)
 
 def AdjacentTransferCondition (w : Setup2) (sc : InfiniteDepthScaling) (h η : ℝ) (m : ℕ) {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (f : Λ → ℤ → ℕ) (θ : ℝ≥0) (Hn J lo2 hiLevel lo U dBound radiusBound3 offsetBound2 epsilonBound stepCost radiusStep kStep epsilonStep uStep hDeltaMul2 uMargin : ℝ) : Prop :=

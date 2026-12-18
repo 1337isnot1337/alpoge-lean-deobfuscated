@@ -54,10 +54,10 @@ theorem normalized_degree_map_lower_bound (d : DegreeTheory A) (he : isHouseBoun
   set m : ℝ := (Fintype.card ι : ℝ)
   set s : ℝ := (1 + Real.log (finrank ℚ F)) ^ 2
   have hY := doubledEmbed_generated hBAdmissible2 e hS
-  have h := d.commutant_bound_of_pow_sub (pairExpansion2 e g) Y hY (pair_expansion_mulVec_injective e hg)
+  have h := d.degree_image_lower_bound (pairExpansion2 e g) Y hY (pair_expansion_mulVec_injective e hg)
   rw [← doubledEmbed_map_integral hBAdmissible2 e g S] at h
   have hPairBound := GeneratedSubmoduleCone.tau_nonneg (pairExpansion2 e g) hY
-  have hlg : FiniteRankModel.size2 Y ≤ m * (D + D) := by
+  have hlg : FiniteRankModel.relativeDimension Y ≤ m * (D + D) := by
     refine (FiniteRankModel.dim_strictMono.monotone le_top).trans_eq ?_
     rw [FiniteRankModel.dim_top, A.mass, Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
     push_cast
@@ -78,7 +78,7 @@ theorem normalized_degree_map_lower_bound (d : DegreeTheory A) (he : isHouseBoun
     have := Real.log_two_lt_d9
     nlinarith [sq_nonneg (Real.log D)]
   have hs0 : 0 ≤ s := by positivity
-  have hHeightLe : FiniteRankModel.size2 Y * Real.log (matrixHeight (pairExpansion2 e g)) ≤ m * (D + D) * (c + 8 * s) :=
+  have hHeightLe : FiniteRankModel.relativeDimension Y * Real.log (matrixHeight (pairExpansion2 e g)) ≤ m * (D + D) * (c + 8 * s) :=
     mul_le_mul hlg hCost hLogNonneg (by positivity)
   have hMDNonneg : 0 ≤ m * (D + D) := by positivity
   have hCostLe : logRowSupport (pairExpansion2 e g) ≤ m * (D + D) * (Real.log (1 + m) + s) :=

@@ -11,32 +11,32 @@ open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling dimensionGain)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData AffineWeightedSystem Orthogonal2 AsympMonotone WittLiftWithBasis coordLevel coordinatesOverSlots ratIndicator uniform_rel_eval_approx exists_scaled_parameters eventually_nonempty_geometric_lift nonempty_witt_lift_of_degree_cutoff atomCount atomCount_map
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData AffineWeightedSystem AuxiliaryEstimateParameters AsympMonotone WittLiftWithBasis coordLevel coordinatesOverSlots ratIndicator uniform_rel_eval_approx exists_scaled_parameters eventually_nonempty_geometric_lift nonempty_witt_lift_of_degree_cutoff atomCount atomCount_map
   one_le_atomCount)
 
 structure ScaleEvalCompatibility : Prop where
   eval_M_eq_geometric_M : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
-    {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ} {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
-    (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling} {P : Orthogonal2}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ →
+    {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ} {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
+    (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling} {P : AuxiliaryEstimateParameters}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ →
       (InfiniteDepthScaling.M dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ) = d.interp.M P
   eval_lower_eq_geometric_lower : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
-    {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ} {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
-    (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling} {P : Orthogonal2}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ → P.N = s.N * σ →
+    {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ} {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
+    (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling} {P : AuxiliaryEstimateParameters}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ → P.N = s.N * σ →
       P.Δ = s.ε * P.N →
       (InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ) = d.interp.CoordPolynomial P
   eval_shift_constraint : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
-    {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ} {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
-    (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling} {P : Orthogonal2}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ → P.N = s.N * σ →
+    {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ} {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
+    (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling} {P : AuxiliaryEstimateParameters}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ → P.N = s.N * σ →
       P.Δ = s.ε * P.N →
     ∀ (z : ι → ZMod (p ^ n)) (T : Finset ι) (θ : ℝ),
       (InfiniteDepthScaling.S dep s (.t z T θ)).eval (stageSubspace ζ E σ) =
         d.interp.M P ⊓ d.interp.Y (fun β => ((z β.1.1).val : ℤ)) (ratIndicator (coordinatesOverSlots dep T)) 0
           ((coordinatesOverSlots dep T).card * P.A - θ * P.N) ⊔ d.interp.CoordPolynomial P
   eval_weight_constraint : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
-    {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ} {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
-    (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling} {P : Orthogonal2}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ → P.N = s.N * σ →
+    {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ} {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
+    (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling} {P : AuxiliaryEstimateParameters}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ → P.N = s.N * σ →
       P.Δ = s.ε * P.N →
     ∀ (ω : ι → ℝ≥0) (γ : ℝ),
       (InfiniteDepthScaling.S dep s (V := ι → ZMod (p ^ n)) (.c ω γ)).eval (stageSubspace ζ E σ) =
@@ -56,8 +56,8 @@ private theorem eventually_linear_add_le_cube_and_two_lt {ρ a : ℝ} : ∃ σ�
 
 section Prime
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
-  {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
-  {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {P : Orthogonal2}
+  {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ}
+  {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {P : AuxiliaryEstimateParameters}
 
 private theorem exists_asymp_monotone_witt_lift_with_basis (ok : P.withinBounds (coordLevel dep) κ) (hCut3 : P.R + P.Δ + 3 ≤ p) (hp : p ≠ 2) :
     ∃ (D : ℕ) (m : AsympMonotone d.interp P D), Nonempty (WittLiftWithBasis p (dep := dep) m.a.T D P.N) := by

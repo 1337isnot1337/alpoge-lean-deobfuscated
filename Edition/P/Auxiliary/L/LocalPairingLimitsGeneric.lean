@@ -17,7 +17,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 namespace Sieve2
 variable {R : GrowthScale} (S : FinitePlace2 R) {f : ℕ → ℝ}
 
@@ -129,4 +129,4 @@ theorem isFlat_range_of_graded {σ : Type} [Fintype σ] {Z : σ → IntegerProce
     (HeightModel.superadditive_of_dense S.exists_geometric_base_change hP hDataZ hTDense fun a ha b hb => h (a, b) ⟨ha, hb⟩)
 
 end Sieve2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

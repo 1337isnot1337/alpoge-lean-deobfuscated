@@ -10,17 +10,17 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LT.A.K
 open Matrix PureShimura2.L Module Polynomial
-open PureShimura2.GeometricPointStabilizers (centralizerSet wt smul_up_eq_self left_combined_of_linear_input SupportingConsequences center2 IsOptimalLieSubalgebra ReductionDataExists CharpolyMatchesInCentralizer)
+open PureShimura2.GeometricPointStabilizers (centralizerSet wt integerAdjointEigenspaceSum lieNormalizer SupportingConsequences center2 IsOptimalLieSubalgebra ReductionDataExists CharpolyMatchesInCentralizer)
 open Algebra (adjoin)
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] [CharZero K] {A M N : SquareMatrix n K} {V W I subalg : centralizerSet n K} {a b c s h u v w x y z : Vec2 n K}
   {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L)
 variable (L I) in
 def IsAdStable : Prop := ∀ x, ∀ y ∈ I, ad L K x *ᵥ y ∈ I
 omit [CharZero K] in
-theorem mem_normalizer_iff4 : x ∈ left_combined_of_linear_input L V ↔ ∀ y ∈ V, ad L K x *ᵥ y ∈ V := by
-  simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply, ad_mul_vec_antisymm x, neg_mem_iff]
+theorem mem_normalizer_iff4 : x ∈ lieNormalizer L V ↔ ∀ y ∈ V, ad L K x *ᵥ y ∈ V := by
+  simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply, ad_mul_vec_antisymm x, neg_mem_iff]
 omit [CharZero K] in
-theorem normalizer_eq_top_iff_ideal : left_combined_of_linear_input L I = ⊤ ↔ IsAdStable L I := Submodule.eq_top_iff'.trans (forall_congr' fun _ => mem_normalizer_iff4)
+theorem normalizer_eq_top_iff_ideal : lieNormalizer L I = ⊤ ↔ IsAdStable L I := Submodule.eq_top_iff'.trans (forall_congr' fun _ => mem_normalizer_iff4)
 omit [CharZero K] in
 theorem IsAdStable.r (i : IsAdStable L I) (m : x ∈ I) (y : Vec2 n K) : ad L K x *ᵥ y ∈ I := by rw [ad_mul_vec_antisymm]; exact neg_mem (i y x m)
 omit [CharZero K] in
@@ -45,7 +45,7 @@ theorem rep (d : extendedDegree (ad L K s)) (f : K →+ K) : ∃ t, ActsByFuncti
       mulVec_smul, map_add, add_smul]
   exact ⟨t, k⟩
 theorem exists_rational_semisimple_twist (d : extendedDegree (ad L K s)) (φ : K →ₗ[ℚ] ℚ) :
-    ∃ (k : ℤ) (t : Vec2 n K), k ≠ 0 ∧ smul_up_eq_self L t = ⊤ ∧ ActsByFunctionOnEigen (ad L K s) (ad L K t) fun μ => k * φ μ := by
+    ∃ (k : ℤ) (t : Vec2 n K), k ≠ 0 ∧ integerAdjointEigenspaceSum L t = ⊤ ∧ ActsByFunctionOnEigen (ad L K s) (ad L K t) fun μ => k * φ μ := by
   have := (ad L K s).finite_spectrum.to_subtype
   obtain ⟨⟨k, hK6⟩, e⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) fun μ : spectrum K (ad L K s) => φ μ
   obtain ⟨t, f⟩ := rep hIndexJ d (.mk' (fun μ => k * φ μ) fun _ _ => by rw [map_add, Rat.cast_add, mul_add])
@@ -66,7 +66,7 @@ theorem eq_zero_of_killing_adjoin (d : extendedDegree (ad L K s)) (k : ∀ t, ad
     rw [← mulVec_mulVec, g _ _ (f i), mulVec_smul, f, smul_smul, Rat.smul_def]; rfl).symm.trans ((killing_eq_trace_ad_mul s u).symm.trans (k u (d.mem_hom_iff_intertwines g))))
   simp only [map_sum, map_smul, map_zero, smul_eq_mul] at this
   exact mul_self_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonneg fun i _ => mul_self_nonneg _).1 this i (Finset.mem_univ i))
-theorem mem_of_split_adjoin (d : extendedDegree (ad L K s)) (k : ∀ t, ad L K t ∈ adjoin K {ad L K s} → smul_up_eq_self L t = ⊤ → t ∈ W) : s ∈ W := by
+theorem mem_of_split_adjoin (d : extendedDegree (ad L K s)) (k : ∀ t, ad L K t ∈ adjoin K {ad L K s} → integerAdjointEigenspaceSum L t = ⊤ → t ∈ W) : s ∈ W := by
   obtain ⟨m, e, t, f⟩ := d.right_independent_of_basis_change
   let P : Submodule K (Fin m → K) := (W.map (LinearMap.pi fun i => (bracketBilin L).flip (e i))).comap
     (LinearMap.pi fun i => (LinearMap.proj i : (Fin m → K) →ₗ[K] K).smulRight (e i))
@@ -76,7 +76,7 @@ theorem mem_of_split_adjoin (d : extendedDegree (ad L K s)) (k : ∀ t, ad L K t
       exact ⟨(l : K)⁻¹ • u, W.smul_mem _ (k u (d.mem_hom_iff_intertwines g') g), funext fun i => show ad L K _ *ᵥ e i = (φ (t i) : K) • e i by
         rw [ad_smul, smul_mulVec, g' _ _ (f i), smul_smul, inv_mul_cancel_left₀ (Int.cast_ne_zero.2 huMem)]⟩)
   rwa [basisEq hIndexJ e fun i => (f i).trans (congrFun g' i).symm]
-theorem reg2 (d : extendedDegree (ad L K s)) : ∃ t, ad L K t ∈ adjoin K {ad L K s} ∧ smul_up_eq_self L t = ⊤ ∧ ∀ v, ad L K t *ᵥ v = 0 → ad L K s *ᵥ v = 0 := by
+theorem reg2 (d : extendedDegree (ad L K s)) : ∃ t, ad L K t ∈ adjoin K {ad L K s} ∧ integerAdjointEigenspaceSum L t = ⊤ ∧ ∀ v, ad L K t *ᵥ v = 0 → ad L K s *ᵥ v = 0 := by
   have := ((ad L K s).finite_spectrum.diff (t := {0})).to_subtype
   obtain ⟨φ, e⟩ := exists_dual_forall_apply_ne_zero (K := ℚ) (fun μ : ↥(spectrum K (ad L K s) \ {0}) => μ.1) fun μ => μ.2.2
   obtain ⟨k, t, hK6, f, g⟩ := exists_rational_semisimple_twist hIndexJ d φ
@@ -154,7 +154,7 @@ theorem eq_zero_of_killing_orth_centralizer (m : s ∈ adjoinCentralizer L I a) 
 variable [IsAlgClosed K] (le : subalg ≤ I) (haMem14 : a ∈ subalg)
   (hMaxSpectrum : ∀ b ∈ subalg, (spectrum K (ad L K b)).ncard ≤ (spectrum K (ad L K a)).ncard)
 include le haMem14 hMaxSpectrum
-theorem normalize_with_positions (m : b ∈ subalg) (e : ad L K a *ᵥ b = 0) : ∃ s ∈ adjoinCentralizer L I a, IsNilpotent (ad L K (b - s)) := by
+theorem exists_mem_adjoinCentralizer_isNilpotent_ad_sub (m : b ∈ subalg) (e : ad L K a *ᵥ b = 0) : ∃ s ∈ adjoinCentralizer L I a, IsNilpotent (ad L K (b - s)) := by
   obtain ⟨s, s1, s2, mulVec_eq_zero_of_det_ne_zero⟩ := exists_jordan_semisimple_part hIndexJ b
   refine ⟨s, ⟨mem_of_ad_mem_adjoin hIndexJ i (le m) s1, ?_⟩, mulVec_eq_zero_of_det_ne_zero⟩
   have hSemisimple := ad_eq_zero_of_mem_adjoin hIndexJ s1 (ad_swap_eq_zero e)
@@ -199,7 +199,7 @@ theorem exists_semisimple_component (st : ∀ y ∈ subalg, ad L K a *ᵥ y ∈ 
   have c1 : ∀ b ∈ subalg ⊔ adjoinCentralizer L I a, ad L K a *ᵥ b = 0 → ∃ s ∈ adjoinCentralizer L I a, (b - s ∈ subalg ⊔ adjoinCentralizer L I a ∧ ad L K a *ᵥ (b - s) = 0) ∧
       IsNilpotent (ad L K (b - s)) := fun b m e => by
     obtain ⟨u, f, t, g, rfl⟩ := Submodule.mem_sup.1 m
-    obtain ⟨s, s1, s2⟩ := normalize_with_positions hIndexJ i d le haMem14 hMaxSpectrum f (by rwa [mulVec_add, ta t g, add_zero] at e)
+    obtain ⟨s, s1, s2⟩ := exists_mem_adjoinCentralizer_isNilpotent_ad_sub hIndexJ i d le haMem14 hMaxSpectrum f (by rwa [mulVec_add, ta t g, add_zero] at e)
     exact ⟨s + t, add_mem s1 g, ⟨sub_mem m (Submodule.mem_sup_right (add_mem s1 g)), by rw [mulVec_sub, e, ta _ (add_mem s1 g),
       sub_self]⟩, by rwa [add_sub_add_right_eq_sub]⟩
   have c2 : ∀ x, ad L K a *ᵥ x = 0 → IsNilpotent (ad L K x) → ∀ t ∈ adjoinCentralizer L I a, killingForm2 L t x = 0 := fun x e k t m =>

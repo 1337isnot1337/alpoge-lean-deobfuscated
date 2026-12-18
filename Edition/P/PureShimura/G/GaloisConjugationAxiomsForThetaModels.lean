@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.scaleFactor5
 open Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 section
 variable (D : Datum2)
@@ -39,7 +39,7 @@ def HasBoundedDuplicationModel.J (c : HasBoundedDuplicationModel D) (k : ℕ) (f
   c.σ (jets D k (w.map fun x => permutationTags (countable_algebraicClosure_rat x)) f c.y) = c.s ^ k * jets D k (w.map fun x => c.h *ᵥ permutationTags (countable_algebraicClosure_rat x)) f' c.y'
 def HasBoundedDuplicationModel.IsComponentwiseRelated (c : HasBoundedDuplicationModel D) {κ : Type} (k : ℕ) (θ θ' : Vec2 D.n ℝ → κ → ℂ) : Prop := ∀ i, c.J k (θ · i) (θ' · i)
 def ExpansionTermIndex (M k : ℕ) {r : ℕ} (θ : Vec2 D.n ℝ → Fin r → ℂ) : Prop := (∃ 𝒯, D.Base M θ 𝒯 ∧ ∀ T ∈ 𝒯, T.card = 1) ∧
-   0 < k ∧ (∀ i, D.hFLe3 M k (θ · i)) ∧ (LinearIndependent ℂ fun i (y : D.X) => θ y i) ∧ ∀ j f, D.hFLe3 M (k * j) f →
+   0 < k ∧ (∀ i, D.IsAutomorphicForm M k (θ · i)) ∧ (LinearIndependent ℂ fun i (y : D.X) => θ y i) ∧ ∀ j f, D.IsAutomorphicForm M (k * j) f →
     ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = MvPolynomial.eval (θ y) P
 end
 def hProd5 : Filter (ℂ ≃+* ℂ) := 𝓟 {σ | ∀ z, IsAlgebraic ℚ z → σ z = z} ⊓ ⨅ z, comap (fun σ => σ z) (𝓝 z)
@@ -53,7 +53,7 @@ def liftCondition2 : Prop := ∀ (D : Datum2) (c : HasBoundedDuplicationModel D)
     d.y' = g *ᵥ c.y ∧ d.h = g.map ofReal ∧ ∀ k f, isChartAnalyticAt D f d.y' → d.J k (certificateBoxes D g k f) f
 def IntertwinerEntryBound : Prop := ∀ (D : Datum2) M k, 0 < M → 3 ∣ M → 0 < k → ∃ j r θ, ExpansionTermIndex (D := D) M (k * j) (r := r) θ
 def AlgebraicIdempotentExists : Prop := ∀ D : Datum2, ∃ e, IsCompactFactorProjection D e ∧ (∀ i j, IsAlgebraic ℚ (e i j)) ∧ (∀ g, EntrywiseAnalyticAt.hasFamilySizeWithAdvice D g → g * e = e * g) ∧
-  ∀ U, D.IsMinimalLie U D.y₀ → D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X → (∀ x ∈ U, e *ᵥ countable_algebraicClosure_rat x = 0 → x = 0) ∧
+  ∀ U, D.IsMinimalLie U D.y₀ → D.subspaceSlice U D.y₀ = D.X → (∀ x ∈ U, e *ᵥ countable_algebraicClosure_rat x = 0 → x = 0) ∧
     ∀ a ∈ Algebra.adjoin ℝ (ad D.L ℝ '' D.X), (∀ b ∈ Algebra.adjoin ℝ (ad D.L ℝ '' D.X), (e * a * b).trace = 0) → e * a = 0
 def SpecialPointsAlgebraicAndDense : Prop := ∀ (D : Datum2) y, D.IsSpecialPoint y → (∀ i, IsAlgebraic ℚ (y i)) ∧ ∃ T ≤ hOneLe11 D, (∀ g ∈ T, g⁻¹ ∈ T ∧ realMatrix g *ᵥ y = y) ∧
   IsPreconnected (closure (realMatrix '' (T : Set (SquareMatrix D.n ℚ)))) ∧
@@ -115,7 +115,7 @@ structure AuxiliaryBounds (D : Datum2) (e : SquareMatrix D.n ℝ) (ν : ℕ → 
       ν N δ = castMap2 (β * κ) * δ' * castMap2 κ⁻¹
 def ProjectiveHeightLaws : Prop := On2 fun {D} k {_} θ => ∀ e (c : HasBoundedDuplicationModel D), IsCompactFactorProjection D e → (∀ i j, c.σ (e i j) = e i j) → c.IsComponentwiseRelated k θ θ →
   (∀ y ∈ D.X, (∃ d : HasBoundedDuplicationModel D, d.σ = c.σ ∧ d.y = y ∧ d.IsComponentwiseRelated k θ θ) ∧ ∃ d : HasBoundedDuplicationModel D, d.σ = c.σ ∧ d.y' = y ∧ d.IsComponentwiseRelated k θ θ) →
-  ∃ ν, AuxiliaryBounds D e ν ∧ ∀ N j f f' g, 0 < N → 3 ∣ N → padicGL D g → TaggedMatrixRank D (k * j) f → D.hFLe3 N (k * j) f' → c.J (k * j) f f' →
+  ∃ ν, AuxiliaryBounds D e ν ∧ ∀ N j f f' g, 0 < N → 3 ∣ N → padicGL D g → TaggedMatrixRank D (k * j) f → D.IsAutomorphicForm N (k * j) f' → c.J (k * j) f f' →
     c.J (k * j) (certificateBoxes D (realMatrix g) (k * j) f) (certificateBoxes D (realMatrix (ν N g)) (k * j) f')
 def extendLie : Prop := ∀ (D : Datum2) e, IsCompactFactorProjection D e → ∃ N₀, 0 < N₀ ∧ ∀ M ν, 0 < M → 3 ∣ M → AuxiliaryBounds D e ν →
   (∀ γ ∈ D.level2 3, ∃ β ∈ D.level2 (N₀ * M), ν (N₀ * M) (castMap2 γ) = castMap2 (β * γ)) → ∃ u : ℕ → SquareMatrix D.n ℤ, sameValueAt M (u M) 1 ∧

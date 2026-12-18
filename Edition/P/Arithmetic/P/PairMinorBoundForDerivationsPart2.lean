@@ -218,9 +218,9 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
       rw [P.x_zero]
       exact ⟨1, 1, bounded_one g, bounded_one g, by simp, by simp⟩
     · exact quotOfSize_mono6 h0 (quotOfSize_coordinate P l)
-  have hShiftX : ∀ s l, P.shiftDerivation s (P.x l) ∈ z.A := fun s l ↦ hMemA4 hGLe18 (hDerivative (P.x l) s (hxg l))
+  have hShiftX : ∀ s l, P.basisOfQDerivations s (P.x l) ∈ z.A := fun s l ↦ hMemA4 hGLe18 (hDerivative (P.x l) s (hxg l))
   have huMem : ∀ β i, u β i ∈ z.A := fun β i ↦ hMemA4 hgLe (hu β i)
-  have hShiftMem : ∀ s β i, P.shiftDerivation s (u β i) ∈ z.A := fun s β i ↦ hMemA4 hGLe18 (hDerivative _ s (hu β i))
+  have hShiftMem : ∀ s β i, P.basisOfQDerivations s (u β i) ∈ z.A := fun s β i ↦ hMemA4 hGLe18 (hDerivative _ s (hu β i))
   have hu0 : ∀ β i, u β i ≠ 0 := fun β i h ↦ hIndexJ β (by
     rw [Pair.logJacobian2]
     exact Matrix.det_eq_zero_of_row_eq_zero i fun j ↦ by simp [h])
@@ -235,7 +235,7 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
     cases l with
     | inl t => exact hxA _
     | inr b => exact hxA _
-  have hShiftYMem : ∀ s l, P.shiftDerivation s (Y l) ∈ z.A := fun s l ↦ by
+  have hShiftYMem : ∀ s l, P.basisOfQDerivations s (Y l) ∈ z.A := fun s l ↦ by
     cases l with
     | inl t => exact hShiftX _ _
     | inr b => exact hShiftX _ _
@@ -305,7 +305,7 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
   have hQNonneg2 : ∀ k : B × Fin P.n, z.val (aeval P.x (den k.1 k.2)) ≠ 0 := fun k ↦
     val_ne_zero_of_inv_mem hz (hEvalMem _) (hDenAux k.1 k.2)
       (quotOfSize_mono6 hgLe (quotOfSize_inv_aeval P.x (hden k.1 k.2) (hDenAux k.1 k.2)))
-  have htan : IsTangentData ρ (fun l ↦ z.val (Y l)) (fun s l ↦ z.val (P.shiftDerivation s (Y l))) := by
+  have htan : IsTangentData ρ (fun l ↦ z.val (Y l)) (fun s l ↦ z.val (P.basisOfQDerivations s (Y l))) := by
     refine ⟨fun i ↦ ?_, ?_, fun s t ↦ ?_, fun s i ↦ ?_⟩
     · rw [hEvalYMem, hRhoZero, val_zero2]
     · have hdiag : (Matrix.of fun i j ↦ aeval (fun l ↦ z.val (Y l)) (pderiv (Sum.inr j) (ρ i))) =
@@ -326,13 +326,13 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
           rw [pderiv_eq_zero_of_notMem_vars h', map_zero]
       rw [hdiag, Matrix.det_diagonal]
       exact Finset.prod_ne_zero_iff.2 fun i _ ↦ hdR i
-    · change z.val (P.shiftDerivation s (P.x (T t))) = _
+    · change z.val (P.basisOfQDerivations s (P.x (T t))) = _
       rw [hD t s]
       by_cases h : s = t
       · subst h
         simp [val_one2]
       · simp [h, Ne.symm h, val_zero2]
-    · have hch := derivation_aeval_eq_sum_pderiv21 (P.shiftDerivation s) Y (ρ i)
+    · have hch := derivation_aeval_eq_sum_pderiv21 (P.basisOfQDerivations s) Y (ρ i)
       rw [hRhoZero, map_zero] at hch
       rw [← val_zero2 z, hch, val_sum8 z _ fun l ↦ mul_mem (hEvalYMemA _) (hShiftYMem s l)]
       refine Finset.sum_congr rfl fun l _ ↦ ?_
@@ -344,10 +344,10 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
     rw [hEvalYMem, hEvalYMem, hqEval, hpEval]
     refine ⟨hQNonneg2 k, ?_⟩
     rw [← val_mul32 z (hEvalMem _) (huMem _ _), hnd]
-  have hShiftEq : ∀ s k, aeval (fun l ↦ z.val (Y l)) (q k) * z.val (P.shiftDerivation s (u k.1 k.2)) =
-      ∑ l, z.val (P.shiftDerivation s (Y l)) * (aeval (fun l ↦ z.val (Y l)) (pderiv l (p k)) -
+  have hShiftEq : ∀ s k, aeval (fun l ↦ z.val (Y l)) (q k) * z.val (P.basisOfQDerivations s (u k.1 k.2)) =
+      ∑ l, z.val (P.basisOfQDerivations s (Y l)) * (aeval (fun l ↦ z.val (Y l)) (pderiv l (p k)) -
         aeval (fun l ↦ z.val (Y l)) (pderiv l (q k)) * z.val (u k.1 k.2)) := fun s k ↦ by
-    have key := derivation_of_quotient_relation (P.shiftDerivation s) Y (p k) (q k) (u k.1 k.2)
+    have key := derivation_of_quotient_relation (P.basisOfQDerivations s) Y (p k) (q k) (u k.1 k.2)
       (by rw [hqEval, hpEval]; exact hnd k.1 k.2)
     simp only [hEvalYMem]
     rw [← val_mul32 z (hEvalYMemA _) (hShiftMem _ _ _), key,
@@ -356,9 +356,9 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
     rw [val_mul32 z (hShiftYMem s l) (sub_mem (hEvalYMemA _) (mul_mem (hEvalYMemA _) (huMem _ _))),
       val_sub15 z (hEvalYMemA _) (mul_mem (hEvalYMemA _) (huMem _ _)), val_mul32 z (hEvalYMemA _) (huMem _ _)]
   have hValFamily : ∀ β, tangentLogMinor (fun k : B × Fin P.n ↦ z.val (u k.1 k.2))
-      (fun s k ↦ z.val (P.shiftDerivation s (u k.1 k.2))) (fun s ↦ (β, s)) = z.val (P.logJacobian2 (u β)) := by
+      (fun s k ↦ z.val (P.basisOfQDerivations s (u k.1 k.2))) (fun s ↦ (β, s)) = z.val (P.logJacobian2 (u β)) := by
     intro β
-    change (Matrix.of fun s t ↦ z.val (P.shiftDerivation s (u β t)) / z.val (u β t)).det = _
+    change (Matrix.of fun s t ↦ z.val (P.basisOfQDerivations s (u β t)) / z.val (u β t)).det = _
     rw [Pair.logJacobian2, val_det_eq_det_map z _ fun i j ↦ ?_]
     · conv_rhs => rw [← Matrix.det_transpose]
       congr 1
@@ -369,15 +369,15 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
     · rw [Matrix.of_apply, div_eq_mul_inv]
       exact mul_mem (hShiftMem j β i) (huInvMem β i)
   rcases hQ (2 * (g + 1) ^ 4) (Fin P.n) (Fin (P.M + 1)) (B × Fin P.n) ρ p q hcard hRhoBound hpq F
-    (fun l ↦ z.val (Y l)) (fun s l ↦ z.val (P.shiftDerivation s (Y l)))
+    (fun l ↦ z.val (Y l)) (fun s l ↦ z.val (P.basisOfQDerivations s (Y l)))
     (fun k : B × Fin P.n ↦ z.val (u k.1 k.2))
-    (fun s (k : B × Fin P.n) ↦ z.val (P.shiftDerivation s (u k.1 k.2))) htan hquot hShiftEq with hex | hBounds2
+    (fun s (k : B × Fin P.n) ↦ z.val (P.basisOfQDerivations s (u k.1 k.2))) htan hquot hShiftEq with hex | hBounds2
   · exact Or.inl hex
   · refine Or.inr fun a b ↦ ?_
     have h := hBounds2 (fun w s ↦ (a w, s)) (fun w s ↦ (b w, s)) (fun w ↦ by rw [hValFamily]; exact hValNeZero _)
       (fun w ↦ by rw [hValFamily]; exact hValNeZero _)
     have hPropVal : placeLogSum (tangentLogMinor (fun k : B × Fin P.n ↦ z.val (u k.1 k.2))
-        (fun s k ↦ z.val (P.shiftDerivation s (u k.1 k.2)))) (fun I s ↦ z.val (u (I s).1 (I s).2))
+        (fun s k ↦ z.val (P.basisOfQDerivations s (u k.1 k.2)))) (fun I s ↦ z.val (u (I s).1 (I s).2))
         (fun w s ↦ (a w, s)) (fun w s ↦ (b w, s)) =
         placeLogSum (fun β ↦ z.val (P.logJacobian2 (u β))) (fun β i ↦ z.val (u β i)) a b := by
       simp only [placeLogSum, hValFamily]

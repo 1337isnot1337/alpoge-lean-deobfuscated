@@ -27,7 +27,7 @@ namespace ArithmeticCore.UniformExplicitBoundsForm
 theorem general_statement : (∀ r n, sourceRelativeAt r n (descentHeightConstant r n) (descentLevelConstant r n)) ∧ ExplicitRelativeHeightInequality :=
   assemble_relative_height_inequalities
     ⟨factor_exponent_growth_estimate, assemble_polynomial_growth_bound, growth_step_norm_estimate, auxiliary_bound_of_polynomial_growth, denominator_product_bound, ScaledLevelEstimates.scaled_level_estimate,
-        addition_law_bound_of_growth_lift,
+        period_degree_reduction_of_growth_lift,
       imported_model_estimates⟩
     ⟨arithmetic_model_choice, assemble_arithmetic_model, arithmetic_model_gate, bound_of_arithmetic_model_gate⟩
     ⟨congruence2, conjugate_root_factorization, local_log_factor_bound, exists_log_factor_minor, place_restriction_formulas, ramification_discriminant_bound,

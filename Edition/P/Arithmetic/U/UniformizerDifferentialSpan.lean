@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.Unramified.LocalRing
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace UniformizerDifferentialGeneration
 
 open Polynomial IntermediateField IsLocalRing
@@ -391,4 +391,4 @@ theorem d_mem_uniformizer_span : UniformizerDifferentialGeneration := by
   rw [sub_eq_zero.1 ((smul_eq_zero.1 h0).resolve_right hDPiNe)]
   exact ha
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

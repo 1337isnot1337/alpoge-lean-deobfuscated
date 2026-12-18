@@ -24,7 +24,7 @@ theorem exceptional_above_four_jumps {G : ℕ → ℕ} (h : Good G) (loc : Holds
     ((h.jump_iterate_step_bounded 3).iterate_le_of_le_ninety_nine (by norm_num) b).trans (by
       rw [← Function.iterate_succ_apply' jump2 3 G]
       exact hG' b)
-  exact rational_place_prerequisites.exceptional3 rational_extension_prerequisites.mono rational_place_prerequisites.base rational_place_prerequisites.minpoly readCoordinate.tangent _ _ _ _
+  exact rational_place_prerequisites.exceptional3 rational_extension_prerequisites.mono rational_place_prerequisites.base rational_place_prerequisites.minpoly counting_prerequisites.tangent _ _ _ _
     (two_stage_lift_of_iterate_bound h 0 top) la ta hLocTail expTower (bounded_extension_of_local rational_place_prerequisites h loc)
 
 end EightJumpTangentExceptional

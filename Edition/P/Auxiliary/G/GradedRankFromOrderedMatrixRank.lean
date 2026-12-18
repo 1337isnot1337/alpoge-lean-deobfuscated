@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a preorder on rational vector and matrix pairs and constructs a graded rank
-function by subtracting the constraint rank from an augmented matrix rank.
+Puts a preorder with top on rational pairs (v, p) and turns an OrderedMatrixRank r
+into a GradedRankFunction via augmented matrix rank minus block constraint rank.
 -/
 
 module
@@ -68,20 +68,20 @@ instance : OrderTop (RankPresentation C R) where
 variable (r : OrderedMatrixRank C R) {ι ι' κ κ' μ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ'] [Fintype μ]
 
 open Classical in
-def localPairing (τ : ι → RankPresentation C R) : Matrix (ι × R) (ι × C) ℚ :=
+def constraintMatrix (τ : ι → RankPresentation C R) : Matrix (ι × R) (ι × C) ℚ :=
   of fun x y => if x.1 = y.1 then (τ x.1).p x.2 y.2 else 0
 def outputMatrix (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : Matrix (κ × R) (ι × C) ℚ :=
   of fun x y => t x.1 y.1 * (τ y.1).v y.2
-def base_proof (τ : ι → RankPresentation C R) : ℝ≥0 := r.N Prod.snd Prod.snd (localPairing τ)
-def presentationRank (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : ℝ≥0 :=
-  r.N (Sum.elim Prod.snd Prod.snd) Prod.snd (fromRows (localPairing τ) (outputMatrix τ t))
+def baseRank (τ : ι → RankPresentation C R) : ℝ≥0 := r.N Prod.snd Prod.snd (constraintMatrix τ)
+def augmentedRank (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : ℝ≥0 :=
+  r.N (Sum.elim Prod.snd Prod.snd) Prod.snd (fromRows (constraintMatrix τ) (outputMatrix τ t))
 
-theorem base_rank_le_augmented_rank (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : base_proof r τ ≤
-    presentationRank r τ t := rank_le_from_rows r _ _ _ _ _
+theorem base_rank_le_augmented_rank (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : baseRank r τ ≤
+    augmentedRank r τ t := rank_le_from_rows r _ _ _ _ _
 
-theorem augmented_rank_zero_le_base (τ : ι → RankPresentation C R) : presentationRank r τ (0 : Matrix κ ι ℚ) ≤ base_proof r τ := by
+theorem augmented_rank_zero_le_base (τ : ι → RankPresentation C R) : augmentedRank r τ (0 : Matrix κ ι ℚ) ≤ baseRank r τ := by
   classical
-  refine val_prod_le_add r (fromRows 1 0) 1 ?_ ?_ ?_
+  refine rank_le_of_ordered_mul r (fromRows 1 0) 1 ?_ ?_ ?_
   · rintro (k | k) l h
     · obtain rfl : k = l := by simpa [one_apply] using h
       exact le_rfl
@@ -93,9 +93,9 @@ theorem augmented_rank_zero_le_base (τ : ι → RankPresentation C R) : present
     ext (k | k) l <;> simp [outputMatrix]
 
 theorem augmented_rank_mul_le_right (τ : ι → RankPresentation C R) (s : Matrix μ κ ℚ) (t : Matrix κ ι ℚ) :
-    presentationRank r τ (s * t) ≤ presentationRank r τ t := by
+    augmentedRank r τ (s * t) ≤ augmentedRank r τ t := by
   classical
-  refine val_prod_le_add r (fromBlocks 1 0 0 (of fun x y => if x.2 = y.2 then s x.1 y.1 else 0)) 1 ?_ ?_ ?_
+  refine rank_le_of_ordered_mul r (fromBlocks 1 0 0 (of fun x y => if x.2 = y.2 then s x.1 y.1 else 0)) 1 ?_ ?_ ?_
   · rintro (k | k) (l | l) h
     · obtain rfl : k = l := by simpa [one_apply] using h
       exact le_rfl
@@ -112,7 +112,7 @@ theorem augmented_rank_mul_le_right (τ : ι → RankPresentation C R) (s : Matr
     simp [outputMatrix, mul_apply, Fintype.sum_prod_type, Finset.sum_mul, mul_assoc]
 
 theorem augmented_rank_mul_add_base_le (σ : κ → RankPresentation C R) (τ : ι → RankPresentation C R) (s : Matrix μ κ ℚ) (t : Matrix κ ι ℚ)
-    (h : ∀ k i, t k i ≠ 0 → τ i ≤ σ k) : presentationRank r τ (s * t) + base_proof r σ ≤ base_proof r τ + presentationRank r σ s := by
+    (h : ∀ k i, t k i ≠ 0 → τ i ≤ σ k) : augmentedRank r τ (s * t) + baseRank r σ ≤ baseRank r τ + augmentedRank r σ s := by
   classical
   have h' : ∀ k i, ∃ f g, t k i ≠ 0 → (τ i).Morphism (σ k) f g := fun k i => by
     by_cases e : t k i = 0
@@ -128,32 +128,32 @@ theorem augmented_rank_mul_add_base_le (σ : κ → RankPresentation C R) (τ : 
     · simp [e]
     · rw [← (hfg k i e).out, vecMul, dotProduct, Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ => by ring
-  unfold presentationRank base_proof
+  unfold augmentedRank baseRank
   rw [← hout]
   refine stacked_rank_le_of_commuting_square r _ _ _ (of fun x y => t x.1 y.1 * g x.1 y.1 x.2 y.2) ?_ ?_ ?_
   · exact fun x y e => (hfg _ _ (left_ne_zero_of_mul e)).col _ _ (right_ne_zero_of_mul e)
   · exact fun x y e => (hfg _ _ (left_ne_zero_of_mul e)).row _ _ (right_ne_zero_of_mul e)
   · ext ⟨k, b⟩ ⟨i, c⟩
     by_cases e : t k i = 0
-    · simp [localPairing, mul_apply, Fintype.sum_prod_type, e]
+    · simp [constraintMatrix, mul_apply, Fintype.sum_prod_type, e]
     · have := congrFun (congrFun (hfg k i e).con b) c
       simp only [mul_apply] at this
-      simp [localPairing, mul_apply, Fintype.sum_prod_type, mul_left_comm _ (t k i), mul_assoc,
+      simp [constraintMatrix, mul_apply, Fintype.sum_prod_type, mul_left_comm _ (t k i), mul_assoc,
         ← Finset.mul_sum, this]
 
 omit [Preorder C] [Preorder R] [Fintype C] [Fintype R] [Fintype ι] [Fintype ι'] in
 theorem constraint_matrix_sum_apply (τ : ι → RankPresentation C R) (τ' : ι' → RankPresentation C R) (x :
     (ι ⊕ ι') × R) (y : (ι ⊕ ι') × C) :
-    localPairing (Sum.elim τ τ') x y =
-      fromBlocks (localPairing τ) 0 0 (localPairing τ') (Equiv.sumProdDistrib _ _ _ x) (Equiv.sumProdDistrib _ _ _ y) := by
+    constraintMatrix (Sum.elim τ τ') x y =
+      fromBlocks (constraintMatrix τ) 0 0 (constraintMatrix τ') (Equiv.sumProdDistrib _ _ _ x) (Equiv.sumProdDistrib _ _ _ y) := by
   obtain ⟨k | k, b⟩ := x <;> obtain ⟨i | i, c⟩ := y
-  · by_cases h : k = i <;> simp [localPairing, h]
-  · simp [localPairing]
-  · simp [localPairing]
-  · by_cases h : k = i <;> simp [localPairing, h]
+  · by_cases h : k = i <;> simp [constraintMatrix, h]
+  · simp [constraintMatrix]
+  · simp [constraintMatrix]
+  · by_cases h : k = i <;> simp [constraintMatrix, h]
 
-theorem base_rank_sum (τ : ι → RankPresentation C R) (τ' : ι' → RankPresentation C R) : base_proof r (Sum.elim τ τ') =
-    base_proof r τ + base_proof r τ' := by
+theorem base_rank_sum (τ : ι → RankPresentation C R) (τ' : ι' → RankPresentation C R) : baseRank r (Sum.elim τ τ') =
+    baseRank r τ + baseRank r τ' := by
   refine Eq.trans ?_ (r.block _ _ _ _ _ _ 0).1
   refine rank_congr_equiv r (Equiv.sumProdDistrib _ _ _) (Equiv.sumProdDistrib _ _ _) ?_ ?_ ?_
   · rintro ⟨k | k, b⟩ <;> rfl
@@ -162,10 +162,10 @@ theorem base_rank_sum (τ : ι → RankPresentation C R) (τ' : ι' → RankPres
 
 theorem augmented_rank_upper_block_eq (τ : ι → RankPresentation C R) (τ' : ι' → RankPresentation C R) (t :
     Matrix κ ι ℚ) (t' : Matrix κ' ι' ℚ)
-    (w : Matrix κ ι' ℚ) : presentationRank r (Sum.elim τ τ') (fromBlocks t w 0 t') =
+    (w : Matrix κ ι' ℚ) : augmentedRank r (Sum.elim τ τ') (fromBlocks t w 0 t') =
       r.N (Sum.elim (Sum.elim Prod.snd Prod.snd) (Sum.elim Prod.snd Prod.snd)) (Sum.elim Prod.snd Prod.snd)
-        (fromBlocks (fromRows (localPairing τ) (outputMatrix τ t)) (fromRows 0 (outputMatrix τ' w)) 0 (fromRows
-            (localPairing τ') (outputMatrix τ' t'))) := by
+        (fromBlocks (fromRows (constraintMatrix τ) (outputMatrix τ t)) (fromRows 0 (outputMatrix τ' w)) 0 (fromRows
+            (constraintMatrix τ') (outputMatrix τ' t'))) := by
   refine rank_congr_equiv r (((Equiv.sumProdDistrib _ _ _).sumCongr (Equiv.sumProdDistrib _ _ _)).trans
     (Equiv.sumSumSumComm _ _ _ _)) (Equiv.sumProdDistrib _ _ _) ?_ ?_ ?_
   · rintro (⟨k | k, b⟩ | ⟨k | k, b⟩) <;> rfl
@@ -174,25 +174,25 @@ theorem augmented_rank_upper_block_eq (τ : ι → RankPresentation C R) (τ' : 
 
 theorem augmented_rank_block_bounds (τ : ι → RankPresentation C R) (τ' : ι' → RankPresentation C R) (t :
     Matrix κ ι ℚ) (t' : Matrix κ' ι' ℚ)
-    (w : Matrix κ ι' ℚ) : presentationRank r (Sum.elim τ τ') (fromBlocks t 0 0 t') = presentationRank r τ t + presentationRank r τ' t' ∧
-      presentationRank r τ t + presentationRank r τ' t' ≤ presentationRank r (Sum.elim τ τ') (fromBlocks t w 0 t') := by
+    (w : Matrix κ ι' ℚ) : augmentedRank r (Sum.elim τ τ') (fromBlocks t 0 0 t') = augmentedRank r τ t + augmentedRank r τ' t' ∧
+      augmentedRank r τ t + augmentedRank r τ' t' ≤ augmentedRank r (Sum.elim τ τ') (fromBlocks t w 0 t') := by
   have h0 : (fromRows 0 (outputMatrix τ' (0 : Matrix κ ι' ℚ)) : Matrix (ι × R ⊕ κ × R) (ι' × C) ℚ) = 0 := by
     ext (k | k) l <;> simp [outputMatrix]
   rw [augmented_rank_upper_block_eq, augmented_rank_upper_block_eq, h0]
   exact r.block _ _ _ _ _ _ _
 
-def residueCount (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : ℝ≥0 := presentationRank r τ t - base_proof r τ
+def rankIncrement (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : ℝ≥0 := augmentedRank r τ t - baseRank r τ
 
-theorem coe_rank_increment (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : (residueCount r τ t : ℝ) =
-    presentationRank r τ t - base_proof r τ :=
+theorem coe_rank_increment (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ) : (rankIncrement r τ t : ℝ) =
+    augmentedRank r τ t - baseRank r τ :=
   NNReal.coe_sub (base_rank_le_augmented_rank r τ t)
 
-theorem rank_increment_zero (τ : ι → RankPresentation C R) : residueCount r τ (0 : Matrix κ ι ℚ) = 0 :=
+theorem rank_increment_zero (τ : ι → RankPresentation C R) : rankIncrement r τ (0 : Matrix κ ι ℚ) = 0 :=
     tsub_eq_zero_of_le (augmented_rank_zero_le_base r τ)
 
 theorem rank_mul_le_both2 (σ : κ → RankPresentation C R) (τ : ι → RankPresentation C R) (s : Matrix μ κ ℚ) (t : Matrix κ ι ℚ)
-    (h : ∀ k i, t k i ≠ 0 → τ i ≤ σ k) : residueCount r τ (s * t) ≤ residueCount r σ s ∧
-        residueCount r τ (s * t) ≤ residueCount r τ t := by
+    (h : ∀ k i, t k i ≠ 0 → τ i ≤ σ k) : rankIncrement r τ (s * t) ≤ rankIncrement r σ s ∧
+        rankIncrement r τ (s * t) ≤ rankIncrement r τ t := by
   refine ⟨?_, tsub_le_tsub_right (augmented_rank_mul_le_right r τ s t) _⟩
   have := NNReal.coe_le_coe.2 (augmented_rank_mul_add_base_le r σ τ s t h)
   rw [← NNReal.coe_le_coe, coe_rank_increment, coe_rank_increment]
@@ -201,8 +201,8 @@ theorem rank_mul_le_both2 (σ : κ → RankPresentation C R) (τ : ι → RankPr
 
 theorem rank_increment_block_bounds (τ : ι → RankPresentation C R) (τ' : ι' → RankPresentation C R) (t :
     Matrix κ ι ℚ) (t' : Matrix κ' ι' ℚ)
-    (w : Matrix κ ι' ℚ) : residueCount r (Sum.elim τ τ') (fromBlocks t 0 0 t') = residueCount r τ t + residueCount r τ' t' ∧
-      residueCount r τ t + residueCount r τ' t' ≤ residueCount r (Sum.elim τ τ') (fromBlocks t w 0 t') := by
+    (w : Matrix κ ι' ℚ) : rankIncrement r (Sum.elim τ τ') (fromBlocks t 0 0 t') = rankIncrement r τ t + rankIncrement r τ' t' ∧
+      rankIncrement r τ t + rankIncrement r τ' t' ≤ rankIncrement r (Sum.elim τ τ') (fromBlocks t w 0 t') := by
   obtain ⟨h₁, h₂⟩ := augmented_rank_block_bounds r τ τ' t t' w
   have h₃ := NNReal.coe_le_coe.2 h₂
   rw [← NNReal.coe_inj, ← NNReal.coe_le_coe]
@@ -210,7 +210,7 @@ theorem rank_increment_block_bounds (τ : ι → RankPresentation C R) (τ' : ι
   constructor <;> linarith
 
 def presentationGradedRank : GradedRankFunction ℚ (RankPresentation C R) where
-  rk _ τ t := residueCount r τ t
+  rk _ τ t := rankIncrement r τ t
   rank_zero3 _ τ := rank_increment_zero r τ
   rank_comp _ σ τ s t _ h := rank_mul_le_both2 r σ τ s t h
   rank_add _ _ τ τ' t t' w _ _ _ := rank_increment_block_bounds r τ τ' t t' w

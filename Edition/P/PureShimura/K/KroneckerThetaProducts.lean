@@ -11,7 +11,7 @@ import P.Siegel.M.MatrixCastAndRealSpan
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
+namespace PureShimura2.SubdataAndModularForms.T
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
@@ -19,7 +19,7 @@ open W.CramerKernelSpan HasPermutationExpansion
 open Polynomial (aeval)
 variable {g G r : ℕ} {τ τ' : CoordinateFamily g} (ε : Fin G ≃ Fin g × Fin r)
 
-theorem theta_kronecker_prod (hτ : τ ∈ siegelProof g) (y : SymplecticIndex G → ℂ) : complexEquality (generatorPencil ε ℂ τ) y = ∏ k, complexEquality τ (valClosure (hIdem4 ε) y k) := by
+theorem theta_kronecker_prod (hτ : τ ∈ siegelProof g) (y : SymplecticIndex G → ℂ) : complexEquality (tensorEmbed ε ℂ τ) y = ∏ k, complexEquality τ (valClosure (hIdem4 ε) y k) := by
   let e : (Fin G → ℤ) ≃ (Fin r → Fin g → ℤ) := ⟨valClosure ε, fun n i => n (ε i).2 (ε i).1, fun n => by ext; simp [valClosure],
     fun n => by ext; simp [valClosure]⟩
   simp only [complexEquality]
@@ -27,15 +27,15 @@ theorem theta_kronecker_prod (hτ : τ ∈ siegelProof g) (y : SymplecticIndex G
   refine tsum_congr fun n => ?_
   simp only [term, ← ex_sum_eq_prod, dot_product_eq_sum_slices ε, slice_mul_vec_tensor_embed, Finset.sum_add_distrib, Finset.sum_div]
   rfl
-theorem theta_const_kronecker_prod (hτ : τ ∈ siegelProof g) (M : ℕ) (c : LayeredIndex G M) : bound_of_combined_polynomial_families M (generatorPencil ε ℂ τ) c = ∏ k, bound_of_combined_polynomial_families M τ (valClosure (hIdem4 ε) c k) := by
-  simp only [bound_of_combined_polynomial_families, epsilon_eq_first_offset_mul_ratio, theta_kronecker_prod ε hτ]
+theorem theta_const_kronecker_prod (hτ : τ ∈ siegelProof g) (M : ℕ) (c : LayeredIndex G M) : thetaConstantAtLevel M (tensorEmbed ε ℂ τ) c = ∏ k, thetaConstantAtLevel M τ (valClosure (hIdem4 ε) c k) := by
+  simp only [thetaConstantAtLevel, epsilon_eq_first_offset_mul_ratio, theta_kronecker_prod ε hτ]
   rfl
 theorem kronecker_eq_block_diagonal {ι κ μ R : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype μ] [DecidableEq μ] [CommRing R]
-    (e : μ ≃ ι × κ) (A : Matrix ι ι R) : generatorPencil e R A = shiftedVertexProduct e R (diagonal fun _ => A) := by
+    (e : μ ≃ ι × κ) (A : Matrix ι ι R) : tensorEmbed e R A = shiftedVertexProduct e R (diagonal fun _ => A) := by
   ext i j
   rw [tensor_embed_apply, shiftedVertexProduct_apply, diagonal_apply]
   split_ifs <;> rfl
-theorem det_kronecker_pow (A : CoordinateFamily g) : (generatorPencil ε ℂ A).det = A.det ^ r := by
+theorem det_kronecker_pow (A : CoordinateFamily g) : (tensorEmbed ε ℂ A).det = A.det ^ r := by
   rw [generatorPencil_eq_kronecker_submatrix, det_submatrix_equiv_self, det_kronecker]
   simp
 
@@ -49,10 +49,10 @@ theorem period_intertwine_of_block {X Y : MatrixFamily g ℂ} (h : X * blockProj
     ← fromCols_fromRows_eq_fromBlocks, fromCols_ext_iff] at h
   rw [h.2, periodGraphInclusion, fromRows_mul]
   simp
-theorem kronecker_block_embed (τ : CoordinateFamily g) : generatorPencil (hIdem4 ε) ℂ (blockProjectionMatrix τ) = blockProjectionMatrix (generatorPencil ε ℂ τ) := by rw [blockProjectionMatrix, tensor_embed_from_blocks, map_zero, map_one, blockProjectionMatrix]
+theorem kronecker_block_embed (τ : CoordinateFamily g) : tensorEmbed (hIdem4 ε) ℂ (blockProjectionMatrix τ) = blockProjectionMatrix (tensorEmbed ε ℂ τ) := by rw [blockProjectionMatrix, tensor_embed_from_blocks, map_zero, map_one, blockProjectionMatrix]
 theorem kronecker_intertwine {X : MatrixFamily g ℂ} {W : CoordinateFamily g} (h : X * periodGraphInclusion τ = periodGraphInclusion τ' * W) :
-    generatorPencil (hIdem4 ε) ℂ X * periodGraphInclusion (generatorPencil ε ℂ τ) = periodGraphInclusion (generatorPencil ε ℂ τ') * generatorPencil ε ℂ W := by
-  have := congrArg (generatorPencil (hIdem4 ε) ℂ) (block_intertwine_of_period h)
+    tensorEmbed (hIdem4 ε) ℂ X * periodGraphInclusion (tensorEmbed ε ℂ τ) = periodGraphInclusion (tensorEmbed ε ℂ τ') * tensorEmbed ε ℂ W := by
+  have := congrArg (tensorEmbed (hIdem4 ε) ℂ) (block_intertwine_of_period h)
   rw [map_mul, map_mul, kronecker_block_embed, kronecker_block_embed, tensor_embed_from_blocks] at this
   exact period_intertwine_of_block this
 theorem period_mul_cancel {W W' : CoordinateFamily g} (h : periodGraphInclusion τ * W = periodGraphInclusion τ * W') : W = W' := by
@@ -80,11 +80,11 @@ theorem dual_period_intertwine (h : τ.IsSymm) (h' : τ'.IsSymm) {X : MatrixFami
     refine Eq.trans ?_ (fromRows_mul _ _ _).symm
     rw [Matrix.one_mul, ← this, fromRows_toRows]
 
-theorem normalize_with_positions (F F' : MatrixFamily g ℤ) (hF : F' = -(J (Fin g) ℤ * Fᵀ * J (Fin g) ℤ)) (d0 : F'.det ≠ 0) {Λ W : CoordinateFamily g}
+theorem exists_symplectic_map_tensorEmbed (F F' : MatrixFamily g ℤ) (hF : F' = -(J (Fin g) ℤ * Fᵀ * J (Fin g) ℤ)) (d0 : F'.det ≠ 0) {Λ W : CoordinateFamily g}
     (h1 : GaloisActionOnDomainPoints.hMem8 F' * periodGraphInclusion τ' = periodGraphInclusion τ * Λ) (h2 : GaloisActionOnDomainPoints.hMem8 F * periodGraphInclusion τ = periodGraphInclusion τ' * W) (h3 : (Λ * W).det ≠ 0)
     (T : SquareMatrix r (Polynomial ℤ)) {q : ℕ} (hq : 0 < q) (t1 : Tᵀ = T) (t2 : (T * T).map (aeval (F' * F)) = diagonal fun _ => q ^ 2 • (F' * F)) :
-    ∃ α ∈ symplecticGroup (Fin G) ℚ, (∀ i j, (α i j).den ∣ q * F'.det.natAbs) ∧ rationalSymplecticAction α (generatorPencil ε ℂ τ) = generatorPencil ε ℂ τ' ∧
-      (Λ.det ^ r * ((hMem8 α).toBlocks₂₁ * generatorPencil ε ℂ τ + (hMem8 α).toBlocks₂₂).det) ^ 2 = (Λ * W).det ^ r := by
+    ∃ α ∈ symplecticGroup (Fin G) ℚ, (∀ i j, (α i j).den ∣ q * F'.det.natAbs) ∧ rationalSymplecticAction α (tensorEmbed ε ℂ τ) = tensorEmbed ε ℂ τ' ∧
+      (Λ.det ^ r * ((hMem8 α).toBlocks₂₁ * tensorEmbed ε ℂ τ + (hMem8 α).toBlocks₂₂).det) ^ 2 = (Λ * W).det ^ r := by
   have hIntertwine : GaloisActionOnDomainPoints.hMem8 (F' * F) * periodGraphInclusion τ = periodGraphInclusion τ * (Λ * W) := by
     rw [map_mul, Matrix.mul_assoc, h2, ← Matrix.mul_assoc, h1, Matrix.mul_assoc]
   have f1 : F * J (Fin g) ℤ = J (Fin g) ℤ * F'ᵀ := by
@@ -94,7 +94,7 @@ theorem normalize_with_positions (F F' : MatrixFamily g ℤ) (hF : F' = -(J (Fin
     rw [transpose_mul, mul_assoc, f1, ← mul_assoc, ← mul_assoc, hF, neg_mul, mul_assoc _ (J _ _), J_squared, mul_neg, neg_neg,
       mul_one]
   obtain ⟨U, hU⟩ : ∃ U, U = shiftedVertexProduct (hIdem4 ε) ℤ (T.map (aeval (F' * F))) := ⟨_, rfl⟩
-  have u1 : U * U = (q : ℤ) ^ 2 • generatorPencil (hIdem4 ε) ℤ (F' * F) := by
+  have u1 : U * U = (q : ℤ) ^ 2 • tensorEmbed (hIdem4 ε) ℤ (F' * F) := by
     rw [hU, ← map_mul, ← Matrix.map_mul, t2, ← kronecker_eq_block_diagonal, ← map_smul, ← Nat.cast_pow, natCast_zsmul]
   have hJComm : J (Fin G) ℤ * Uᵀ = U * J (Fin G) ℤ := by
     have : Uᵀ = shiftedVertexProduct (hIdem4 ε) ℤ (T.map (aeval (F' * F)ᵀ)) := by
@@ -104,7 +104,7 @@ theorem normalize_with_positions (F F' : MatrixFamily g ℤ) (hF : F' = -(J (Fin
     congr 1
     ext1 k l
     rw [diagonal_mul, mul_diagonal, map_apply, map_apply, aeval_mul_comm_of_intertwine hSymplectic]
-  obtain ⟨Y, hYEq⟩ : ∃ Y : CoordinateFamily G, GaloisActionOnDomainPoints.hMem8 U * periodGraphInclusion (generatorPencil ε ℂ τ) = periodGraphInclusion (generatorPencil ε ℂ τ) * Y := by
+  obtain ⟨Y, hYEq⟩ : ∃ Y : CoordinateFamily G, GaloisActionOnDomainPoints.hMem8 U * periodGraphInclusion (tensorEmbed ε ℂ τ) = periodGraphInclusion (tensorEmbed ε ℂ τ) * Y := by
     refine ⟨_, period_intertwine_of_block (Y := shiftedVertexProduct (hIdem4 ε) ℂ (T.map (aeval (fromBlocks 0 0 0 (Λ * W))))) ?_⟩
     have : GaloisActionOnDomainPoints.hMem8 U = shiftedVertexProduct (hIdem4 ε) ℂ (T.map (aeval (GaloisActionOnDomainPoints.hMem8 (F' * F)))) := by
       ext i j
@@ -113,21 +113,21 @@ theorem normalize_with_positions (F F' : MatrixFamily g ℤ) (hF : F' = -(J (Fin
     congr 1
     ext1 k l
     rw [diagonal_mul, mul_diagonal, map_apply, map_apply, aeval_mul_comm_of_intertwine (block_intertwine_of_period hIntertwine)]
-  have u4 : Y * Y = (q : ℂ) ^ 2 • generatorPencil ε ℂ (Λ * W) := period_mul_cancel (τ := generatorPencil ε ℂ τ) (by
+  have u4 : Y * Y = (q : ℂ) ^ 2 • tensorEmbed ε ℂ (Λ * W) := period_mul_cancel (τ := tensorEmbed ε ℂ τ) (by
     rw [← Matrix.mul_assoc, ← hYEq, Matrix.mul_assoc, ← hYEq, ← Matrix.mul_assoc, ← map_mul, u1, GaloisActionOnDomainPoints.complexMatrix_smul, complex_matrix_tensor_embed, Matrix.smul_mul,
       kronecker_intertwine ε hIntertwine, Matrix.mul_smul]
     norm_cast)
   have q0 : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
   have d1 : (F'.det : ℂ) ≠ 0 := by exact_mod_cast d0
-  have hDetNeZero : (generatorPencil ε ℂ Λ).det ≠ 0 := by rw [det_kronecker_pow]; exact pow_ne_zero _ (left_ne_zero_of_mul (det_mul Λ W ▸ h3))
-  have e1 : (Λ.det ^ r * ((q : ℂ)⁻¹ • ((generatorPencil ε ℂ Λ)⁻¹ * Y)).det) ^ 2 = (Λ * W).det ^ r := by
+  have hDetNeZero : (tensorEmbed ε ℂ Λ).det ≠ 0 := by rw [det_kronecker_pow]; exact pow_ne_zero _ (left_ne_zero_of_mul (det_mul Λ W ▸ h3))
+  have e1 : (Λ.det ^ r * ((q : ℂ)⁻¹ • ((tensorEmbed ε ℂ Λ)⁻¹ * Y)).det) ^ 2 = (Λ * W).det ^ r := by
     rw [← det_kronecker_pow ε, ← det_mul, mul_smul_comm, mul_nonsing_inv_cancel_left _ _ hDetNeZero.isUnit, sq, ← det_mul, smul_mul_smul_comm, u4,
       smul_smul, ← det_kronecker_pow ε]
     congr 1
     convert one_smul ℂ _
     field_simp
-  obtain ⟨a1, a2⟩ := bounded_theta_action_matrices (α := ((q * F'.det : ℤ) : ℚ)⁻¹ • intToRat (generatorPencil (hIdem4 ε) ℤ F'.adjugate * U)) (τ := generatorPencil ε ℂ τ)
-    (τ' := generatorPencil ε ℂ τ') (Δ := (q : ℂ)⁻¹ • ((generatorPencil ε ℂ Λ)⁻¹ * Y)) (by
+  obtain ⟨a1, a2⟩ := bounded_theta_action_matrices (α := ((q * F'.det : ℤ) : ℚ)⁻¹ • intToRat (tensorEmbed (hIdem4 ε) ℤ F'.adjugate * U)) (τ := tensorEmbed ε ℂ τ)
+    (τ' := tensorEmbed ε ℂ τ') (Δ := (q : ℂ)⁻¹ • ((tensorEmbed ε ℂ Λ)⁻¹ * Y)) (by
       rw [complexMatrix_smul, complexMatrix_intCast, map_mul, Matrix.smul_mul, Matrix.mul_assoc, hYEq, ← mul_nonsing_inv_cancel_left _ Y hDetNeZero.isUnit,
         ← Matrix.mul_assoc (periodGraphInclusion _), ← kronecker_intertwine ε h1, ← complex_matrix_tensor_embed, ← Matrix.mul_assoc, ← Matrix.mul_assoc (GaloisActionOnDomainPoints.hMem8 _), ← map_mul, ← map_mul,
         adjugate_mul, map_smul, map_one, GaloisActionOnDomainPoints.complexMatrix_smul, map_one, nonsing_inv_mul_cancel_left _ _ hDetNeZero.isUnit, Matrix.smul_mul,
@@ -137,7 +137,7 @@ theorem normalize_with_positions (F F' : MatrixFamily g ℤ) (hF : F' = -(J (Fin
       push_cast
       field_simp) (fun h0 => pow_ne_zero r h3 (by rw [← e1, h0]; simp))
   refine ⟨_, SymplecticGroup.mem_iff.2 ?_, fun i j => ?_, a1, a2 ▸ e1⟩
-  · have : generatorPencil (hIdem4 ε) ℤ F'.adjugate * U * J (Fin G) ℤ * (generatorPencil (hIdem4 ε) ℤ F'.adjugate * U)ᵀ = (q * F'.det : ℤ) ^ 2 • J (Fin G) ℤ := by
+  · have : tensorEmbed (hIdem4 ε) ℤ F'.adjugate * U * J (Fin G) ℤ * (tensorEmbed (hIdem4 ε) ℤ F'.adjugate * U)ᵀ = (q * F'.det : ℤ) ^ 2 • J (Fin G) ℤ := by
       rw [transpose_mul, ← mul_assoc, mul_assoc _ _ Uᵀ, hJComm, ← mul_assoc, mul_assoc _ U U, u1, ← tensor_embed_symplectic_form ε, tensor_embed_transpose, ← map_smul, ← map_mul,
         ← map_mul, ← map_mul, ← map_smul, mul_smul_comm, ← mul_assoc, adjugate_mul, smul_mul_assoc, smul_mul_assoc,
         smul_mul_assoc, smul_mul_assoc, smul_mul_assoc, one_mul, f1, mul_assoc, ← transpose_mul, adjugate_mul, transpose_smul,
@@ -184,7 +184,7 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
       rw [hF', neg_mul, ← neg_one_smul ℤ, intToRat_smul, rat_matrix_mul, rat_matrix_mul, rat_matrix_mul, ratCast_transpose, intToRat_J, hF, symplecticTrace]
       simp
       ring
-    rw [← toR_intCast_eq_real, hErrorNonneg2.T.trace_to_real2, this]
+    rw [← toR_intCast_eq_real, ThetaAndLieBounds.T.trace_to_real2, this]
     have : (q₀ : ℚ) ^ 2 * symplecticTrace φ ≤ N ^ 2 * N := (mul_le_mul_of_nonneg_left hAscending (by positivity)).trans (by gcongr)
     exact_mod_cast this
   have hSpectrumNonzeroNormLe : ∀ x ∈ spectrum ℂ ((F' * F).map (Int.cast : ℤ → ℂ)), x ≠ 0 ∧ ‖x‖ ≤ (N ^ 3 : ℕ) := fun x hx => by
@@ -206,7 +206,7 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
   let ρ := reindexAlgEquiv ℤ ℤ (finSumFinEquiv (m := g) (n := g))
   obtain ⟨T, q, hq, qc, t1, -, t2⟩ := cf (ρ (F' * F)) (N ^ 3) fun x hx =>
     sp x (AlgHom.spectrum_apply_subset (reindexAlgEquiv ℂ ℂ (finSumFinEquiv (m := g) (n := g))) _ hx)
-  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := normalize_with_positions ε F F' hF' d0 h1 h2 e1 T hq t1 (by
+  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := exists_symplectic_map_tensorEmbed ε F F' hF' d0 h1 h2 e1 T hq t1 (by
     ext1 k l
     have := congrFun (congrFun t2 k) l
     rw [map_apply, Polynomial.aeval_algHom_apply, diagonal_apply] at this
@@ -215,7 +215,7 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
     split_ifs
     exacts [(map_nsmul _ _ _).symm, (map_zero _).symm])
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 n0
-  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, bound_of_combined_polynomial_families M (generatorPencil ε ℂ σ) (fun j => i (hIdem4 ε j).1) = bound_of_combined_polynomial_families M σ i ^ r := fun σ h i => by
+  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, thetaConstantAtLevel M (tensorEmbed ε ℂ σ) (fun j => i (hIdem4 ε j).1) = thetaConstantAtLevel M σ i ^ r := fun σ h i => by
     rw [theta_const_kronecker_prod ε h, ← Fin.prod_const]
     exact Finset.prod_congr rfl fun k _ => congrArg _ (funext fun j => by simp [valClosure])
   obtain ⟨-, t, t0, ht⟩ := (exceptionRateNNReal _ (tensor_embed_mem_siegel ε hτ).1 (r * B) _ (by positivity) (Nat.mul_pos hq (Int.natAbs_pos.2 d0))
@@ -223,7 +223,7 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
       simpa [theta_const_kronecker_prod ε hτ, Finset.prod_mul_distrib] using
         abelianProd Finset.univ _ (fun _ => B) fun k _ => hs (valClosure (hIdem4 ε) c k)⟩).2 α a1 a2
   rw [a3] at ht
-  generalize ((hMem8 α).toBlocks₂₁ * generatorPencil ε ℂ τ + (hMem8 α).toBlocks₂₂).det = Δ at hAlphaSpec ht
+  generalize ((hMem8 α).toBlocks₂₁ * tensorEmbed ε ℂ τ + (hMem8 α).toBlocks₂₂).det = Δ at hAlphaSpec ht
   rw [det_transpose, det_smul, Fintype.card_fin] at hAlphaSpec
   have hNNonneg : (0 : ℝ) ≤ N := N.cast_nonneg
   have hTwoLeBase : 2 ≤ B + N + 2 := by linarith
@@ -266,4 +266,4 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
       ring
     · rw [Fintype.card_fin, Nat.cast_mul, mul_left_comm, mul_assoc]
 
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

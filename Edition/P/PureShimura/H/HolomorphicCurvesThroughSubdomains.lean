@@ -78,10 +78,10 @@ theorem co_affine_map {α : Matrix (Fin D.n) (Fin D₁.n) ℚ} (l : Top.HasCompa
     rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_assoc, Matrix.mul_assoc, p, q, ← Matrix.mul_assoc, ← Matrix.mul_assoc, p, q, Matrix.mul_assoc,
       Matrix.mul_assoc]
   rw [← nonsing_inv_mul_cancel_left _ (G * (_ * _)) d, ← Matrix.mul_assoc _ G (_ * _), e, Matrix.mul_assoc G, mul_nonsing_inv_cancel_left _ _ d₁]
-variable {𝔱 U : ShiftedBaseIndex D.n} {baseIndex10 : ShiftedBaseIndex D₁.n} {φ : Matrix (Fin D.n) (Fin D₁.n) ℤ}
+variable {𝔱 U : RationalSubspace D.n} {baseIndex10 : RationalSubspace D₁.n} {φ : Matrix (Fin D.n) (Fin D₁.n) ℤ}
 omit ch in
 theorem realCast_intMatrix : realMatrix (φ.map Int.cast) = φ.map Int.cast := Matrix.ext fun _ _ => Rat.cast_intCast _
-theorem exists_lift_to_subdomain (idealUnit : N.domainAutomorphismProperties) (hbMem : N.AdaptedValuationEstimates) (l : holdsAfterForwardStep c 𝔱 U D₁ baseIndex10 φ z) (a : D.LocalModelGrowth w) (w0 : w 0 = c) (m : ∀ t ∈ Metric.ball (0 : ℂ) 1, w t ∈ D.scheme_bound_of_auxiliary_inputs U c) :
+theorem exists_lift_to_subdomain (idealUnit : N.domainAutomorphismProperties) (hbMem : N.AdaptedValuationEstimates) (l : holdsAfterForwardStep c 𝔱 U D₁ baseIndex10 φ z) (a : D.LocalModelGrowth w) (w0 : w 0 = c) (m : ∀ t ∈ Metric.ball (0 : ℂ) 1, w t ∈ D.subspaceSlice U c) :
     ∃ w₁ : ℂ → Vec2 D₁.n ℝ, w₁ 0 = D₁.y₀ ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, w₁ t ∈ D₁.X ∧ φ.map Int.cast *ᵥ w₁ t + z = w t) ∧
       ∀ F, D₁.IsHolomorphicAtIdentity F → DifferentiableAt ℂ (fun t => F (w₁ t)) 0 := by
   rw [l.pt.2] at m

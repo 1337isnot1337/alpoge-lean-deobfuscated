@@ -111,7 +111,7 @@ theorem meet_up (h : j ≤ n) (hy : Eqv y) (c : ℝ≥0) (hE : Uniform2 E) :
     meet2 W c (y.up n) E = meet2 W c y (reduce2 p j ∘ E) :=
   meet_comp_surjective (φ := reduceHom h) (reduce_hom_surjective h) hy c hE
 
-theorem stabilizer_proj_shift_eq_prepend_digit_up {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j}
+theorem stabilizer_proj_shift_eq_prepend_digit_up {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j}
     (hG : Good D η l j G) (hn : j + 1 ≤ n) {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ) (hE : Uniform2 (pair2 E E')) :
     stabilizerProj E (c • partitionValue W (fun ω => E ω + p * E' ω) ⊞₂ ϱ • G.up n E') = c • (prependDigit G).up n E := by
   have hj := Nat.le_of_succ_le hn

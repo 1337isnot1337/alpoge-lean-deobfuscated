@@ -16,7 +16,7 @@ import P.Auxiliary.P.PrefixWeightCombinatorics
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open ScaleChainCancellation
 
 theorem staircase_succ_dominated {n : ℕ} (o : Fin n) (i : ℕ) : InterlacingTails (prefixWeight o (i + 1)) (prefixWeight o i) :=
@@ -182,4 +182,4 @@ theorem dist_proj_update_sq_le [DecidableEq σ] {𝔭 : Place2} (hWithinBounds3 
   nlinarith [mul_le_mul_of_nonneg_left hn hDeltaNonneg]
 
 end HeightModel
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

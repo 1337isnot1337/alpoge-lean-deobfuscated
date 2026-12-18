@@ -76,7 +76,7 @@ def base_proof : S := (Matrix.of fun i j => z.A (κ.B i) j).det
 
 def kindOneTerm (i : ℕ) : ℤ := if κ.kind = 1 ∧ (κ.τ.symm κ.i₀ : ℕ) < i then 1 else 0
 
-def int_matrix_ext_of_mod_mul_vec : SystemVarIndex (σ ⊕ Fin r) r' r → S × S × ℤ × ℤ
+def differenceQuotientData : SystemVarIndex (σ ⊕ Fin r) r' r → S × S × ℤ × ℤ
   | .inl (.inl (.inl none)) => (1, 1, 1, 0)
   | .inl (.inl (.inl (some l))) => (z.x l, 1, -κ.e l, 0)
   | .inl (.inl (.inr l)) => (1, z.x l, κ.e l + if κ.kind = 2 then 1 else 0, 0)
@@ -95,7 +95,7 @@ def int_matrix_ext_of_mod_mul_vec : SystemVarIndex (σ ⊕ Fin r) r' r → S × 
                        (if κ.real then 2 ^ (s + r) else 1) * κ.leadingMinor z (j.natAdd s).castSucc,
       κ.kindOneTerm (s + j + 1) - κ.kindOneTerm (s + j), 0)
 
-def auxiliary_structure_of_components (D W l' : ℕ) : S × S × ℤ × ℤ :=
+def scaledQuotientTuple (D W l' : ℕ) : S × S × ℤ × ℤ :=
   ((∏ l, z.x l) ^ D * κ.leadingMinor z (Fin.last _) ^ l', κ.leadingMinor z ⟨s, by omega⟩ ^ l',
     l' * (κ.kindOneTerm (s + r) - κ.kindOneTerm s) - κ.sideLength2 D W, -(card (σ ⊕ Fin r) * (D + 1) : ℕ))
 
@@ -132,8 +132,8 @@ def EncodesPermutation.SizeParams {σ Φ ψ S : Type} [Fintype σ] [DecidableEq 
       ∑ l, evalParamsVars c (z.x ∘ .inl) (pderiv (.inr l) (𝓛.R i)) * (z.x (.inl l) * z.A (.inl l) a) = 0) ∧
     IsUnit (Matrix.of fun i j => Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (𝒩.span j)).det) ∧
   ∀ f, (𝒩.chart2 f).BoundedWithUnitMinors z W ∧ RepresentsDifferenceQuotient v (𝒩.chart2 f).real (some (𝒩.classes.β f))
-      ((𝒩.chart2 f).auxiliary_structure_of_components z D W l') ∧
-    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec z i)
+      ((𝒩.chart2 f).scaledQuotientTuple z D W l') ∧
+    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).differenceQuotientData z i)
 
 def GenericAuxiliaryExistenceForLargePrimes : Prop := ∀ (σ γ Φ ψ : Type) [Fintype σ] [DecidableEq σ] (s r r' K δ l y l' : ℕ)
     (𝓛 : RationalPolynomialData σ r)

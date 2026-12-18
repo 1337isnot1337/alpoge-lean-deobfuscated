@@ -9,7 +9,7 @@ import P.NumberFields.L.LocalFactorNetworkBoundsAndLawsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight hasNormalizedWeights)
@@ -62,7 +62,7 @@ def supportedWeightExtensionBound : Prop := ∀ {A : LocalExpansionData} {n : �
   K.L - K.J / (K.Q : ℝ) ^ 60 ≤ ℓ → ∃ a : LayeredIndex K dep × Fin n → ℝ≥0,
     (∀ α j, a (base_proof K dep τ α, j) = ((N : ℝ≥0) • G.wt dep s t) (α, j)) ∧ (∀ x, x.1 ∉ Set.range (base_proof K dep τ) → a x = 0) ∧
     hRelation3 K.S a 0 ≤ N * (K.Q * K.lam) ∧ N * (K.affineHeight2 (budget K dep ∘ base_proof K dep τ) (G.wt dep s t) - 2 * K.invLogPow 10 * K.lam * K.J) ≤
-      ℓ * product_le_sections K.S (fun x => (a x : ℝ)) fun x => (prodA K dep τ x : ℝ)
+      ℓ * blockMinGramForm K.S (fun x => (a x : ℝ)) fun x => (prodA K dep τ x : ℝ)
 def boundedProductExpansionExistence : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Std → RectangleRepresentation K dep τ → Nonempty (boundedProductExpansion K dep τ)
 def divisorPowersControlledAt {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) (q : Nat.Primes) (M : A.CoordPolynomial) : Prop :=

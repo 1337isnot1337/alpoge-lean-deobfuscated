@@ -78,7 +78,7 @@ theorem exists_monotone_order_contraction : ∃ φ : Γ →*₀ Γ, Monotone φ 
 theorem two_lt_one_and_strict_gap_transfer (K F : Type) [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) :
     S.w d 2 < 1 ∧ S.projectedUnitValuation 2 < 1 ∧
-      ∀ v : Fin 4 → F, o153732 D S.projectedUnitValuation v < f670928 D S.projectedUnitValuation v → o153732 D (S.w d) v < f670928 D (S.w d) v := by
+      ∀ v : Fin 4 → F, pairValuationMax D S.projectedUnitValuation v < pairValuationSup D S.projectedUnitValuation v → pairValuationMax D (S.w d) v < pairValuationSup D (S.w d) v := by
   obtain ⟨φ, hMono36, hStrictMono4, hPhiEq13⟩ := exists_monotone_order_contraction
   have hw : ∀ g, φ (S.w d g) = S.projectedUnitValuation g := by
     intro g
@@ -95,20 +95,20 @@ theorem two_lt_one_and_strict_gap_transfer (K F : Type) [Field K] [Field F] [Alg
   have hBotZero : (⊥ : Γ) = 0 := rfl
   have hbot : φ ⊥ = ⊥ := by rw [hBotZero, map_zero]
   have hsup : ∀ x y, φ (x ⊔ y) = φ x ⊔ φ y := fun x y => hMono36.map_sup x y
-  have hnA : φ (n746359 (S.w d) v) = n746359 S.projectedUnitValuation v := by
-    unfold ArithmeticCore.ValuationComplexes.n746359
+  have hnA : φ (supCoordValuation (S.w d) v) = supCoordValuation S.projectedUnitValuation v := by
+    unfold ArithmeticCore.ValuationComplexes.supCoordValuation
     rw [Finset.apply_sup_eq_sup_comp φ hsup hbot]
     exact Finset.sup_congr rfl fun i _ => hw (v i)
   have hpp : ∀ i j, φ (pp D (S.w d) v i j) = pp D S.projectedUnitValuation v i j := by
     intro i j
     unfold ArithmeticCore.DiophantineExamples.pp
     rw [map_div₀, map_pow, hw, hnA]
-  have hep : φ (f670928 D (S.w d) v) = f670928 D S.projectedUnitValuation v := by
-    unfold ArithmeticCore.DiophantineExamples.f670928
+  have hep : φ (pairValuationSup D (S.w d) v) = pairValuationSup D S.projectedUnitValuation v := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationSup
     rw [Finset.apply_sup_eq_sup_comp φ hsup hbot]
     exact Finset.sup_congr rfl fun c _ => hpp c.1 c.2
-  have hnn : φ (o153732 D (S.w d) v) = o153732 D S.projectedUnitValuation v := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+  have hnn : φ (pairValuationMax D (S.w d) v) = pairValuationMax D S.projectedUnitValuation v := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [hsup, hpp, hpp]
   by_contra h
   have hle := hMono36 (not_lt.mp h)
@@ -190,57 +190,57 @@ theorem exists_monotone_real_projection : ∃ ρ : Γ →*₀ WithZero (Multipli
 theorem projected_valuation_bound2 {F : Type} [Field F] {K : Type} [Field K] [Algebra K F]
     (D : Derivation K F F) (ρ : Γ →*₀ WithZero (Multiplicative ℝ)) (hm : Monotone ρ)
     (w w' : Valuation F Γ) (hw : ∀ g, ρ (w g) = ρ (w' g)) (v : Fin 4 → F) (X : F) :
-    ρ (f670928 D w v) = ρ (f670928 D w' v) ∧
-      ρ (w ((∏ i, v i) * X ^ 7) / n746359 w v ^ 4) = ρ (w' ((∏ i, v i) * X ^ 7) / n746359 w' v ^ 4) := by
+    ρ (pairValuationSup D w v) = ρ (pairValuationSup D w' v) ∧
+      ρ (w ((∏ i, v i) * X ^ 7) / supCoordValuation w v ^ 4) = ρ (w' ((∏ i, v i) * X ^ 7) / supCoordValuation w' v ^ 4) := by
   have hsup : ∀ {ι : Type} (s : Finset ι) (f : ι → Γ), ρ (s.sup f) = s.sup (ρ ∘ f) :=
     fun s f => Finset.apply_sup_eq_sup_comp_of_linearOrder ρ hm (map_zero ρ)
-  have hn : ρ (n746359 w v) = ρ (n746359 w' v) := by
-    unfold n746359; rw [hsup, hsup]; congr 1; funext i; exact hw _
+  have hn : ρ (supCoordValuation w v) = ρ (supCoordValuation w' v) := by
+    unfold supCoordValuation; rw [hsup, hsup]; congr 1; funext i; exact hw _
   refine ⟨?_, ?_⟩
-  · unfold f670928; rw [hsup, hsup]; congr 1; funext c
+  · unfold pairValuationSup; rw [hsup, hsup]; congr 1; funext c
     simp only [Function.comp, pp, map_div₀, map_pow, hn, hw]
   · rw [map_div₀, map_div₀, map_pow, map_pow, hn, hw]
 
 theorem projected_valuation_comparison {F : Type} [Field F] {K : Type} [Field K] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (v : Fin 4 → F) (X : F)
     (h : w X ≤ max (w (logDeriv2 D (v 1 / v 3))) (w (logDeriv2 D (v 2 / v 3)))) :
-    w ((∏ i, v i) * X ^ 7) / n746359 w v ^ 4 ≤ f670928 D w v := by
-  have hn : ∀ i, w (v i) ≤ n746359 w v := fun i =>
+    w ((∏ i, v i) * X ^ 7) / supCoordValuation w v ^ 4 ≤ pairValuationSup D w v := by
+  have hn : ∀ i, w (v i) ≤ supCoordValuation w v := fun i =>
     Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ i)
-  have hpe : ∀ i j, pp D w v i j ≤ f670928 D w v := fun i j =>
+  have hpe : ∀ i j, pp D w v i j ≤ pairValuationSup D w v := fun i j =>
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w v c.1 c.2) (Finset.mem_univ (i, j))
-  by_cases hN : n746359 w v = 0
+  by_cases hN : supCoordValuation w v = 0
   · rw [hN, zero_pow (by norm_num), div_zero]; exact zero_le
-  have hN2 : (0 : Γ) < n746359 w v ^ 2 := pow_pos (zero_lt_iff.2 hN) 2
-  have hq : ∀ a b, w (v a) * w (v b) / n746359 w v ^ 2 ≤ 1 := fun a b =>
+  have hN2 : (0 : Γ) < supCoordValuation w v ^ 2 := pow_pos (zero_lt_iff.2 hN) 2
+  have hq : ∀ a b, w (v a) * w (v b) / supCoordValuation w v ^ 2 ≤ 1 := fun a b =>
     (div_le_one₀ hN2).2 (by rw [sq]; exact mul_le_mul' (hn a) (hn b))
-  have h4 : n746359 w v ^ 4 = n746359 w v ^ 2 * n746359 w v ^ 2 := by rw [← pow_add]
+  have h4 : supCoordValuation w v ^ 4 = supCoordValuation w v ^ 2 * supCoordValuation w v ^ 2 := by rw [← pow_add]
   rw [map_mul, map_pow, Fin.prod_univ_four, map_mul, map_mul, map_mul]
   rcases le_total (w (logDeriv2 D (v 1 / v 3))) (w (logDeriv2 D (v 2 / v 3))) with h1 | h1
   · rw [max_eq_right h1] at h
-    calc w (v 0) * w (v 1) * w (v 2) * w (v 3) * w X ^ 7 / n746359 w v ^ 4
-        ≤ w (v 0) * w (v 1) * w (v 2) * w (v 3) * w (logDeriv2 D (v 2 / v 3)) ^ 7 / n746359 w v ^ 4 := by
+    calc w (v 0) * w (v 1) * w (v 2) * w (v 3) * w X ^ 7 / supCoordValuation w v ^ 4
+        ≤ w (v 0) * w (v 1) * w (v 2) * w (v 3) * w (logDeriv2 D (v 2 / v 3)) ^ 7 / supCoordValuation w v ^ 4 := by
           rw [div_eq_mul_inv, div_eq_mul_inv]
           exact mul_le_mul_left (mul_le_mul_right (pow_le_pow_left' h 7) _) _
-      _ = pp D w v 2 3 * (w (v 0) * w (v 1) / n746359 w v ^ 2) := by
+      _ = pp D w v 2 3 * (w (v 0) * w (v 1) / supCoordValuation w v ^ 2) := by
           unfold pp; rw [div_mul_div_comm, ← h4, map_mul, map_mul, map_pow]; congr 1
           simp only [mul_assoc, mul_comm, mul_left_comm]
       _ ≤ pp D w v 2 3 * 1 := mul_le_mul_right (hq 0 1) _
-      _ ≤ f670928 D w v := by rw [mul_one]; exact hpe 2 3
+      _ ≤ pairValuationSup D w v := by rw [mul_one]; exact hpe 2 3
   · rw [max_eq_left h1] at h
-    calc w (v 0) * w (v 1) * w (v 2) * w (v 3) * w X ^ 7 / n746359 w v ^ 4
-        ≤ w (v 0) * w (v 1) * w (v 2) * w (v 3) * w (logDeriv2 D (v 1 / v 3)) ^ 7 / n746359 w v ^ 4 := by
+    calc w (v 0) * w (v 1) * w (v 2) * w (v 3) * w X ^ 7 / supCoordValuation w v ^ 4
+        ≤ w (v 0) * w (v 1) * w (v 2) * w (v 3) * w (logDeriv2 D (v 1 / v 3)) ^ 7 / supCoordValuation w v ^ 4 := by
           rw [div_eq_mul_inv, div_eq_mul_inv]
           exact mul_le_mul_left (mul_le_mul_right (pow_le_pow_left' h 7) _) _
-      _ = pp D w v 1 3 * (w (v 0) * w (v 2) / n746359 w v ^ 2) := by
+      _ = pp D w v 1 3 * (w (v 0) * w (v 2) / supCoordValuation w v ^ 2) := by
           unfold pp; rw [div_mul_div_comm, ← h4, map_mul, map_mul, map_pow]; congr 1
           simp only [mul_assoc, mul_comm, mul_left_comm]
       _ ≤ pp D w v 1 3 * 1 := mul_le_mul_right (hq 0 2) _
-      _ ≤ f670928 D w v := by rw [mul_one]; exact hpe 1 3
+      _ ≤ pairValuationSup D w v := by rw [mul_one]; exact hpe 1 3
 
 theorem dim_max_pair_rank_eq_base (K F : Type) [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (v : Fin 4 → F) :
-    size2 (max (f670928 D (S.w d) v) (normalizedRankWeight D (S.w d) (S.δ d) v)) = size2 (max (f670928 D S.projectedUnitValuation v) (normalizedRankWeight D S.projectedUnitValuation S.δ0 v)) := by
+    size2 (max (pairValuationSup D (S.w d) v) (normalizedRankWeight D (S.w d) (S.δ d) v)) = size2 (max (pairValuationSup D S.projectedUnitValuation v) (normalizedRankWeight D S.projectedUnitValuation S.δ0 v)) := by
   obtain ⟨ρ, hm, hlg, hρ⟩ := exists_monotone_real_projection
   apply hlg
   have hw : ∀ g, ρ (S.w d g) = ρ (S.projectedUnitValuation g) := fun g =>
@@ -248,8 +248,8 @@ theorem dim_max_pair_rank_eq_base (K F : Type) [Field K] [Field F] [Algebra K F]
   have hw0 : ∀ g, ρ (S.projectedUnitValuation g) = ρ (S.projectedUnitValuation g) := fun _ => rfl
   set jetBase := halfSymbol D S.δ0 (v 1 / v 3) (v 2 / v 3) with hXZero
   set jetDelta := halfSymbol D (S.δ d) (v 1 / v 3) (v 2 / v 3) with hdStep
-  have hBlockDef2 : normalizedRankWeight D (S.w d) (S.δ d) v = S.w d ((∏ i, v i) * jetDelta ^ 7) / n746359 (S.w d) v ^ 4 := rfl
-  have hj0 : normalizedRankWeight D S.projectedUnitValuation S.δ0 v = S.projectedUnitValuation ((∏ i, v i) * jetBase ^ 7) / n746359 S.projectedUnitValuation v ^ 4 := rfl
+  have hBlockDef2 : normalizedRankWeight D (S.w d) (S.δ d) v = S.w d ((∏ i, v i) * jetDelta ^ 7) / supCoordValuation (S.w d) v ^ 4 := rfl
+  have hj0 : normalizedRankWeight D S.projectedUnitValuation S.δ0 v = S.projectedUnitValuation ((∏ i, v i) * jetBase ^ 7) / supCoordValuation S.projectedUnitValuation v ^ 4 := rfl
   obtain ⟨he, hBound3⟩ := projected_valuation_bound2 D ρ hm (S.w d) S.projectedUnitValuation hw v jetDelta
   rw [hm.map_max, hm.map_max, he, hBlockDef2, hBound3, hj0]
   have hB : S.projectedUnitValuation (jetDelta - jetBase) ≤ max (S.projectedUnitValuation (logDeriv2 D (v 1 / v 3))) (S.projectedUnitValuation (logDeriv2 D (v 2 / v 3))) :=
@@ -301,8 +301,8 @@ theorem dim_sup_fin_four (f : Fin 4 → Γ) (hf : ∀ k, f k ≠ 0) :
     dim_max_of_ne_zero3 (hf 2) (hf 3)]
 
 theorem coordinate_sup_dim_bound {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (σ : Perm (Fin 4)) : n746359 w (u ∘ σ) = n746359 w u := by
-  unfold n746359
+    (σ : Perm (Fin 4)) : supCoordValuation w (u ∘ σ) = supCoordValuation w u := by
+  unfold supCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ (σ i))
   · refine Finset.sup_le fun i _ => ?_
@@ -310,10 +310,10 @@ theorem coordinate_sup_dim_bound {F : Type} [Field F] (w : Valuation F Γ) (u : 
     simpa using this
 
 theorem rigid_derivation_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : f670928 D w (u ∘ σ) = f670928 D w u := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : pairValuationSup D w (u ∘ σ) = pairValuationSup D w u := by
   have hp : ∀ i j, pp D w (u ∘ σ) i j = pp D w u (σ i) (σ j) := by
     intro i j; unfold pp; rw [coordinate_sup_dim_bound]; rfl
-  unfold f670928
+  unfold pairValuationSup
   apply le_antisymm
   · refine Finset.sup_le fun c _ => ?_
     rw [hp]
@@ -325,13 +325,13 @@ theorem rigid_derivation_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D
     simpa [hp] using this
 
 theorem rigid_coordinate_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) : f670928 D w u ≠ 0 := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) : pairValuationSup D w u ≠ 0 := by
   obtain ⟨i, j, h⟩ := hu.exists_nondegenerate_index
   have hij : u i / u j ≠ 0 := div_ne_zero (hu.ne i) (hu.ne j)
   have hom : logDeriv2 D (u i / u j) ≠ 0 := div_ne_zero h hij
-  have hnA : n746359 w u ≠ 0 := by
+  have hnA : supCoordValuation w u ≠ 0 := by
     intro h0
-    have : w (u 0) ≤ n746359 w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
+    have : w (u 0) ≤ supCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
     rw [h0] at this
     exact (Valuation.ne_zero_iff w).mpr (hu.ne 0) (le_antisymm this zero_le')
   have hpp : pp D w u i j ≠ 0 := by
@@ -340,19 +340,19 @@ theorem rigid_coordinate_estimate {K F : Type} [Field K] [Field F] [Algebra K F]
     exact (Valuation.ne_zero_iff w).mpr
       (mul_ne_zero (mul_ne_zero (hu.ne i) (hu.ne j)) (pow_ne_zero _ hom))
   intro h0
-  have : pp D w u i j ≤ f670928 D w u :=
+  have : pp D w u i j ≤ pairValuationSup D w u :=
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (i, j))
   rw [h0] at this
   exact hpp (le_antisymm this zero_le')
 
 theorem rigid_product_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (u : Fin 4 → F) :
-    max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) =
+    max (pairValuationSup D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) =
       Finset.univ.sup fun k =>
-        max (f670928 D w (u ∘ Equiv.swap 0 k)) (normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) := by
+        max (pairValuationSup D w (u ∘ Equiv.swap 0 k)) (normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) := by
   simp only [rigid_derivation_bound]
-  rw [show (fun k : Fin 4 => max (f670928 D w u) (normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k))) =
-      (fun _ : Fin 4 => f670928 D w u) ⊔ (fun k : Fin 4 => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) from rfl,
+  rw [show (fun k : Fin 4 => max (pairValuationSup D w u) (normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k))) =
+      (fun _ : Fin 4 => pairValuationSup D w u) ⊔ (fun k : Fin 4 => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) from rfl,
     Finset.sup_sup, Finset.sup_const Finset.univ_nonempty]
 
 theorem dim_eq_of_no_submaximal_pairing (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
@@ -365,12 +365,12 @@ theorem dim_eq_of_no_submaximal_pairing (hA : LocalSymbolBounds) (hS : RadiusPro
     rintro ⟨i, hi⟩
     apply hDataZ
     refine ⟨i, ?_⟩
-    have h1 : o153732 D S.projectedUnitValuation (permutePairing i u) < f670928 D S.projectedUnitValuation (permutePairing i u) := by
+    have h1 : pairValuationMax D S.projectedUnitValuation (permutePairing i u) < pairValuationSup D S.projectedUnitValuation (permutePairing i u) := by
       rw [show permutePairing i u = u ∘ Equiv.swap 1 i.succ from rfl, rigid_derivation_bound]; exact hi
     have h2 := (two_lt_one_and_strict_gap_transfer K F D S d).2.2 _ h1
     rwa [show permutePairing i u = u ∘ Equiv.swap 1 i.succ from rfl, rigid_derivation_bound] at h2
   have hNonzero : ∀ (w : Valuation F Γ) (δ : F → F) (k : Fin 4),
-      max (f670928 D w (u ∘ Equiv.swap 0 k)) (normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ≠ 0 := by
+      max (pairValuationSup D w (u ∘ Equiv.swap 0 k)) (normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ≠ 0 := by
     intro w δ k h
     rw [rigid_derivation_bound] at h
     exact rigid_coordinate_estimate D w u hu (le_antisymm (h ▸ le_max_left _ _) zero_le')
@@ -498,7 +498,7 @@ theorem real_magnitude_projected_lt_of_projected_lt {K F : Type} [Field K] [Fiel
 
 theorem coordinate_magnitude_congr {F : Type} [Field F] (w w' : Valuation F Γ)
     (hw : ∀ g, realMagnitude2 (w g) = realMagnitude2 (w' g))
-    (u : Fin 4 → F) : realMagnitude2 (n746359 w u) = realMagnitude2 (n746359 w' u) :=
+    (u : Fin 4 → F) : realMagnitude2 (supCoordValuation w u) = realMagnitude2 (supCoordValuation w' u) :=
   real_magnitude_sup_congr _ _ fun i => hw (u i)
 
 theorem derivation_magnitude_congr {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -511,13 +511,13 @@ theorem derivation_magnitude_congr {K F : Type} [Field K] [Field F] [Algebra K F
 
 theorem generator_magnitude_congr {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w w' : Valuation F Γ) (hw : ∀ g, realMagnitude2 (w g) = realMagnitude2 (w' g))
-    (u : Fin 4 → F) : realMagnitude2 (f670928 D w u) = realMagnitude2 (f670928 D w' u) :=
+    (u : Fin 4 → F) : realMagnitude2 (pairValuationSup D w u) = realMagnitude2 (pairValuationSup D w' u) :=
   real_magnitude_sup_congr _ _ fun c => derivation_magnitude_congr D w w' hw u c.1 c.2
 
 theorem derivation_ratio_magnitude_congr {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w w' : Valuation F Γ) (hw : ∀ g, realMagnitude2 (w g) = realMagnitude2 (w' g))
-    (u : Fin 4 → F) : realMagnitude2 (o153732 D w u) = realMagnitude2 (o153732 D w' u) := by
-  unfold o153732
+    (u : Fin 4 → F) : realMagnitude2 (pairValuationMax D w u) = realMagnitude2 (pairValuationMax D w' u) := by
+  unfold pairValuationMax
   rw [real_magnitude_max, real_magnitude_max, derivation_magnitude_congr D w w' hw, derivation_magnitude_congr D w w' hw]
 
 theorem coordinate_sup_magnitude_congr {F : Type} [Field F] (w w' : Valuation F Γ)
@@ -529,14 +529,14 @@ theorem coordinate_sup_magnitude_congr {F : Type} [Field F] (w w' : Valuation F 
 theorem product_magnitude_congr {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (u : Fin 4 → F) (h : LocalConfiguration D w u) :
     realMagnitude2 (localValuationBound D w δ u) =
-      max (max ((realMagnitude2 (f670928 D w u) * realMagnitude2 (o153732 D w u)) ^ 7)
-        (((realMagnitude2 (w (u 0 + u 1)) / realMagnitude2 (n746359 w u)) ^ 7 *
-          realMagnitude2 (f670928 D w u) ^ 2 / realMagnitude2 (pairMaxRatio w u) ^ 5) ^ 7))
-      (max ((realMagnitude2 (pairMaxRatio w u) * realMagnitude2 (f670928 D w u)) ^ 6 *
+      max (max ((realMagnitude2 (pairValuationSup D w u) * realMagnitude2 (pairValuationMax D w u)) ^ 7)
+        (((realMagnitude2 (w (u 0 + u 1)) / realMagnitude2 (supCoordValuation w u)) ^ 7 *
+          realMagnitude2 (pairValuationSup D w u) ^ 2 / realMagnitude2 (pairMaxRatio w u) ^ 5) ^ 7))
+      (max ((realMagnitude2 (pairMaxRatio w u) * realMagnitude2 (pairValuationSup D w u)) ^ 6 *
           (realMagnitude2 (w (∏ i, u i)) * realMagnitude2 (w (scaledPairSumHalfSymbol D δ u)) ^ 7 *
-            realMagnitude2 (n746359 w u) ^ 3) ^ 8)
+            realMagnitude2 (supCoordValuation w u) ^ 3) ^ 8)
         ((realMagnitude2 (w (∏ i, u i)) * realMagnitude2 (w (scaledPairSumHalfSymbol D δ u)) ^ 7 *
-            realMagnitude2 (n746359 w u) ^ 3) ^ 14)) := by
+            realMagnitude2 (supCoordValuation w u) ^ 3) ^ 14)) := by
   simp only [localValuationBound, symbolOrMinorSize, if_pos h, map_mul, map_pow, real_magnitude_max, real_magnitude_mul,
     real_magnitude_pow, real_magnitude_div]
 
@@ -616,8 +616,8 @@ theorem isolated_ratio_estimate (a1 a3 m N B E n coeffB12 bound31 δ : ℝ) (hm 
         · field_simp
 
 theorem isolated_coordinate_comparison {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) :
-    n746359 w u = max (max (w (u 0)) (w (u 1))) (max (w (u 2)) (w (u 3))) := by
-  unfold n746359
+    supCoordValuation w u = max (max (w (u 0)) (w (u 1))) (max (w (u 2)) (w (u 3))) := by
+  unfold supCoordValuation
   apply le_antisymm
   · refine Finset.sup_le fun i _ => ?_
     fin_cases i <;> simp
@@ -702,7 +702,7 @@ theorem dim_eq_of_strict_gap_controlled_base (hA : LocalSymbolBounds) (hS : Radi
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hLevel34 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hq : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (d : S.Dir)
-    (hNotLt17 : o153732 D S.projectedUnitValuation u < f670928 D S.projectedUnitValuation u) (hLt38 : o153732 D (S.w d) u < f670928 D (S.w d) u) (hMaxNe15 : LocalConfiguration D S.projectedUnitValuation u) :
+    (hNotLt17 : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u) (hLt38 : pairValuationMax D (S.w d) u < pairValuationSup D (S.w d) u) (hMaxNe15 : LocalConfiguration D S.projectedUnitValuation u) :
     size2 (localValuationBound D (S.w d) (S.δ d) u) = size2 (localValuationBound D S.projectedUnitValuation S.δ0 u) := by
   classical
   have hw : ∀ g, realMagnitude2 (S.w d g) = realMagnitude2 (S.projectedUnitValuation g) := matched_derivation_magnitude_eq S d
@@ -769,19 +769,19 @@ theorem dim_eq_of_strict_gap_controlled_base (hA : LocalSymbolBounds) (hS : Radi
   simp only [map_mul, Valuation.map_neg, real_magnitude_mul] at hEqProd
   have hpp : ∀ i j, realMagnitude2 (pp D S.projectedUnitValuation u i j) = realMagnitude2 (S.projectedUnitValuation (u i)) *
       realMagnitude2 (S.projectedUnitValuation (u j)) * realMagnitude2 (S.projectedUnitValuation (logDeriv2 D (u i / u j))) ^ 7 /
-        realMagnitude2 (n746359 S.projectedUnitValuation u) ^ 2 := by
+        realMagnitude2 (supCoordValuation S.projectedUnitValuation u) ^ 2 := by
     intro i j
     unfold pp
     simp only [map_mul, map_pow, real_magnitude_div, real_magnitude_mul, real_magnitude_pow]
-  have h13 : realMagnitude2 (pp D S.projectedUnitValuation u 1 3) ≤ realMagnitude2 (f670928 D S.projectedUnitValuation u) :=
+  have h13 : realMagnitude2 (pp D S.projectedUnitValuation u 1 3) ≤ realMagnitude2 (pairValuationSup D S.projectedUnitValuation u) :=
     real_magnitude_monotone (Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D S.projectedUnitValuation u c.1 c.2)
       (Finset.mem_univ ((1 : Fin 4), (3 : Fin 4))))
-  have hSumNe12 : realMagnitude2 (pp D S.projectedUnitValuation u 0 1) ≤ realMagnitude2 (o153732 D S.projectedUnitValuation u) :=
+  have hSumNe12 : realMagnitude2 (pp D S.projectedUnitValuation u 0 1) ≤ realMagnitude2 (pairValuationMax D S.projectedUnitValuation u) :=
     real_magnitude_monotone (le_max_left _ _)
-  have h23 : realMagnitude2 (pp D S.projectedUnitValuation u 2 3) ≤ realMagnitude2 (o153732 D S.projectedUnitValuation u) :=
+  have h23 : realMagnitude2 (pp D S.projectedUnitValuation u 2 3) ≤ realMagnitude2 (pairValuationMax D S.projectedUnitValuation u) :=
     real_magnitude_monotone (le_max_right _ _)
   rw [hpp] at h13 hSumNe12 h23
-  have hNormEq46 : realMagnitude2 (n746359 S.projectedUnitValuation u) =
+  have hNormEq46 : realMagnitude2 (supCoordValuation S.projectedUnitValuation u) =
       max (realMagnitude2 (S.projectedUnitValuation (u 1))) (realMagnitude2 (S.projectedUnitValuation (u 3))) := by
     rw [isolated_coordinate_comparison, real_magnitude_max, real_magnitude_max, real_magnitude_max, hValFirst2, hValPair,
       max_self, max_self]
@@ -907,17 +907,17 @@ theorem max_seventh_powers_absorb_lower_terms (e n b s j : Γ) (hn : n ≤ e) (h
     · exact le_max_of_le_right ((pow_le_pow_left' hj 14).trans ht)
 
 theorem threshold_derivation_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (h0 : w (u 0) = n746359 w u)
+    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (h0 : w (u 0) = supCoordValuation w u)
     (hN : ¬ (w (u 0 + u 1) < w (u 1) ∧ w (u 0 + u 1) < w (u 3))) :
-    pairMaxRatio w u = max (w (u 2)) (w (u 3)) / n746359 w u ∧ pairMaxRatio w u ≤ 1 ∧ pairMaxRatio w u ≠ 0 ∧
-      pairMaxRatio w u ≤ w (u 0 + u 1) / n746359 w u := by
-  have hle : ∀ i, w (u i) ≤ n746359 w u := fun i =>
+    pairMaxRatio w u = max (w (u 2)) (w (u 3)) / supCoordValuation w u ∧ pairMaxRatio w u ≤ 1 ∧ pairMaxRatio w u ≠ 0 ∧
+      pairMaxRatio w u ≤ w (u 0 + u 1) / supCoordValuation w u := by
+  have hle : ∀ i, w (u i) ≤ supCoordValuation w u := fun i =>
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
-  have hMaxNe15 : n746359 w u ≠ 0 := by
+  have hMaxNe15 : supCoordValuation w u ≠ 0 := by
     rw [← h0]; exact (Valuation.ne_zero_iff w).mpr (hu.ne 0)
-  have hM : max (w (u 2)) (w (u 3)) ≤ n746359 w u := max_le (hle 2) (hle 3)
+  have hM : max (w (u 2)) (w (u 3)) ≤ supCoordValuation w u := max_le (hle 2) (hle 3)
   have hValEq61 : w (u 1) ≤ w (u 0) := by rw [h0]; exact hle 1
-  have hScaleEq36 : pairMaxRatio w u = max (w (u 2)) (w (u 3)) / n746359 w u := by
+  have hScaleEq36 : pairMaxRatio w u = max (w (u 2)) (w (u 3)) / supCoordValuation w u := by
     unfold ArithmeticCore.ValuationComplexes.pairMaxRatio
     rw [max_eq_left hValEq61, h0, min_eq_right hM]
   have h2 : u 2 = -(u 0 + u 1) - u 3 := by
@@ -951,42 +951,42 @@ theorem threshold_derivation_estimate {K F : Type} [Field K] [Field F] [Algebra 
     exact div_le_div_right2 hbe _
 
 theorem threshold_product_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (h0 : w (u 0) = n746359 w u)
-    (hScaleEq36 : pairMaxRatio w u = max (w (u 2)) (w (u 3)) / n746359 w u) (x : F)
+    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (h0 : w (u 0) = supCoordValuation w u)
+    (hScaleEq36 : pairMaxRatio w u = max (w (u 2)) (w (u 3)) / supCoordValuation w u) (x : F)
     (hx : w x ≤ max (w (logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) :
-    w ((∏ i, u i) * x ^ 7) / n746359 w u ^ 4 ≤ max (pairMaxRatio w u * f670928 D w u) (o153732 D w u) := by
-  have hle : ∀ i, w (u i) ≤ n746359 w u := fun i =>
+    w ((∏ i, u i) * x ^ 7) / supCoordValuation w u ^ 4 ≤ max (pairMaxRatio w u * pairValuationSup D w u) (pairValuationMax D w u) := by
+  have hle : ∀ i, w (u i) ≤ supCoordValuation w u := fun i =>
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
-  have hMaxNe15 : n746359 w u ≠ 0 := by
+  have hMaxNe15 : supCoordValuation w u ≠ 0 := by
     rw [← h0]; exact (Valuation.ne_zero_iff w).mpr (hu.ne 0)
-  have hPowSplit21 : n746359 w u ^ 4 = n746359 w u * n746359 w u ^ 3 := by rw [pow_succ']
-  have hCubeSplit : n746359 w u ^ 3 = n746359 w u * n746359 w u ^ 2 := by rw [pow_succ']
+  have hPowSplit21 : supCoordValuation w u ^ 4 = supCoordValuation w u * supCoordValuation w u ^ 3 := by rw [pow_succ']
+  have hCubeSplit : supCoordValuation w u ^ 3 = supCoordValuation w u * supCoordValuation w u ^ 2 := by rw [pow_succ']
   have hProdPerm3 : w ((∏ i, u i) * x ^ 7) =
-      n746359 w u * w (u 1) * w (u 2) * w (u 3) * w x ^ 7 := by
+      supCoordValuation w u * w (u 1) * w (u 2) * w (u 3) * w x ^ 7 := by
     rw [map_mul, map_pow, Fin.prod_univ_four, map_mul, map_mul, map_mul, h0]
   rcases le_max_iff.mp hx with hx | hx
-  · have hpp : pp D w u 1 3 ≤ f670928 D w u :=
+  · have hpp : pp D w u 1 3 ≤ pairValuationSup D w u :=
       Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (1, 3))
-    have hL : w ((∏ i, u i) * x ^ 7) / n746359 w u ^ 4 =
-        w (u 2) * (w (u 1) * w (u 3) * w x ^ 7) / n746359 w u ^ 3 := by
-      rw [hProdPerm3, hPowSplit21, show n746359 w u * w (u 1) * w (u 2) * w (u 3) * w x ^ 7 =
-        n746359 w u * (w (u 2) * (w (u 1) * w (u 3) * w x ^ 7)) by ac_rfl, mul_div_mul_left _ _ hMaxNe15]
+    have hL : w ((∏ i, u i) * x ^ 7) / supCoordValuation w u ^ 4 =
+        w (u 2) * (w (u 1) * w (u 3) * w x ^ 7) / supCoordValuation w u ^ 3 := by
+      rw [hProdPerm3, hPowSplit21, show supCoordValuation w u * w (u 1) * w (u 2) * w (u 3) * w x ^ 7 =
+        supCoordValuation w u * (w (u 2) * (w (u 1) * w (u 3) * w x ^ 7)) by ac_rfl, mul_div_mul_left _ _ hMaxNe15]
     have hR : pairMaxRatio w u * pp D w u 1 3 = max (w (u 2)) (w (u 3)) *
-        (w (u 1) * w (u 3) * w (logDeriv2 D (u 1 / u 3)) ^ 7) / n746359 w u ^ 3 := by
+        (w (u 1) * w (u 3) * w (logDeriv2 D (u 1 / u 3)) ^ 7) / supCoordValuation w u ^ 3 := by
       unfold ArithmeticCore.DiophantineExamples.pp
       rw [hScaleEq36, div_mul_div_comm, ← hCubeSplit, map_mul, map_mul, map_pow]
     refine le_max_of_le_left ?_
-    calc w ((∏ i, u i) * x ^ 7) / n746359 w u ^ 4 ≤ pairMaxRatio w u * pp D w u 1 3 := by
+    calc w ((∏ i, u i) * x ^ 7) / supCoordValuation w u ^ 4 ≤ pairMaxRatio w u * pp D w u 1 3 := by
           rw [hL, hR]
           exact div_le_div_right2
             (mul_le_mul' (le_max_left _ _) (mul_le_mul' le_rfl (pow_le_pow_left' hx 7))) _
-      _ ≤ pairMaxRatio w u * f670928 D w u := mul_le_mul' le_rfl hpp
-  · have hL : w ((∏ i, u i) * x ^ 7) / n746359 w u ^ 4 =
-        w (u 1) * (w (u 2) * w (u 3) * w x ^ 7) / n746359 w u ^ 3 := by
-      rw [hProdPerm3, hPowSplit21, show n746359 w u * w (u 1) * w (u 2) * w (u 3) * w x ^ 7 =
-        n746359 w u * (w (u 1) * (w (u 2) * w (u 3) * w x ^ 7)) by ac_rfl, mul_div_mul_left _ _ hMaxNe15]
-    have hR : pp D w u 2 3 = n746359 w u *
-        (w (u 2) * w (u 3) * w (logDeriv2 D (u 2 / u 3)) ^ 7) / n746359 w u ^ 3 := by
+      _ ≤ pairMaxRatio w u * pairValuationSup D w u := mul_le_mul' le_rfl hpp
+  · have hL : w ((∏ i, u i) * x ^ 7) / supCoordValuation w u ^ 4 =
+        w (u 1) * (w (u 2) * w (u 3) * w x ^ 7) / supCoordValuation w u ^ 3 := by
+      rw [hProdPerm3, hPowSplit21, show supCoordValuation w u * w (u 1) * w (u 2) * w (u 3) * w x ^ 7 =
+        supCoordValuation w u * (w (u 1) * (w (u 2) * w (u 3) * w x ^ 7)) by ac_rfl, mul_div_mul_left _ _ hMaxNe15]
+    have hR : pp D w u 2 3 = supCoordValuation w u *
+        (w (u 2) * w (u 3) * w (logDeriv2 D (u 2 / u 3)) ^ 7) / supCoordValuation w u ^ 3 := by
       unfold ArithmeticCore.DiophantineExamples.pp
       rw [hCubeSplit, mul_div_mul_left _ _ hMaxNe15, map_mul, map_mul, map_pow]
     refine le_max_of_le_right (le_trans ?_ (le_max_right _ _))
@@ -998,7 +998,7 @@ theorem dim_eq_of_uncontrolled_direction_max (hA : LocalSymbolBounds) (hS : Radi
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hLevel34 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hq : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (d : S.Dir)
-    (hNotLt17 : o153732 D S.projectedUnitValuation u < f670928 D S.projectedUnitValuation u) (hLt38 : o153732 D (S.w d) u < f670928 D (S.w d) u) (hApprox75 : ¬ LocalConfiguration D (S.w d) u) (hd : S.w d (u 0) = n746359 (S.w d) u) :
+    (hNotLt17 : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u) (hLt38 : pairValuationMax D (S.w d) u < pairValuationSup D (S.w d) u) (hApprox75 : ¬ LocalConfiguration D (S.w d) u) (hd : S.w d (u 0) = supCoordValuation (S.w d) u) :
     size2 (localValuationBound D (S.w d) (S.δ d) u) = size2 (localValuationBound D S.projectedUnitValuation S.δ0 u) := by
   obtain ⟨φ, hMono36, hStrictMono4, hPhiEq13, hPhiConclusion⟩ := exists_monotone_order_retraction
   have hw : ∀ g, φ (S.w d g) = S.projectedUnitValuation g := by
@@ -1008,25 +1008,25 @@ theorem dim_eq_of_uncontrolled_direction_max (hA : LocalSymbolBounds) (hS : Radi
   have hBotZero : (⊥ : Γ) = 0 := le_antisymm bot_le zero_le'
   have hbot : φ ⊥ = ⊥ := by rw [hBotZero, map_zero]
   have hsup : ∀ x y, φ (x ⊔ y) = φ x ⊔ φ y := fun x y => hMono36.map_sup x y
-  have hnA : φ (n746359 (S.w d) u) = n746359 S.projectedUnitValuation u := by
-    unfold ArithmeticCore.ValuationComplexes.n746359
+  have hnA : φ (supCoordValuation (S.w d) u) = supCoordValuation S.projectedUnitValuation u := by
+    unfold ArithmeticCore.ValuationComplexes.supCoordValuation
     rw [Finset.comp_sup_eq_sup_comp φ hsup hbot]
     exact Finset.sup_congr rfl fun i _ => hw (u i)
   have hpp : ∀ i j, φ (pp D (S.w d) u i j) = pp D S.projectedUnitValuation u i j := by
     intro i j
     unfold ArithmeticCore.DiophantineExamples.pp
     rw [map_div₀, map_pow, hw, hnA]
-  have hep : φ (f670928 D (S.w d) u) = f670928 D S.projectedUnitValuation u := by
-    unfold ArithmeticCore.DiophantineExamples.f670928
+  have hep : φ (pairValuationSup D (S.w d) u) = pairValuationSup D S.projectedUnitValuation u := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationSup
     rw [Finset.comp_sup_eq_sup_comp φ hsup hbot]
     exact Finset.sup_congr rfl fun c _ => hpp c.1 c.2
-  have hnn : φ (o153732 D (S.w d) u) = o153732 D S.projectedUnitValuation u := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+  have hnn : φ (pairValuationMax D (S.w d) u) = pairValuationMax D S.projectedUnitValuation u := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [hMono36.map_max, hpp, hpp]
   have hScaleEq36 : φ (pairMaxRatio (S.w d) u) = pairMaxRatio S.projectedUnitValuation u := by
     unfold ArithmeticCore.ValuationComplexes.pairMaxRatio
     rw [map_div₀, hMono36.map_min, hMono36.map_max, hMono36.map_max, hw, hw, hw, hw, hnA]
-  have hFirstMax7 : S.projectedUnitValuation (u 0) = n746359 S.projectedUnitValuation u := by rw [← hw, ← hnA, hd]
+  have hFirstMax7 : S.projectedUnitValuation (u 0) = supCoordValuation S.projectedUnitValuation u := by rw [← hw, ← hnA, hd]
   have hlt : ∀ g h, S.projectedUnitValuation g < S.projectedUnitValuation h → S.w d g < S.w d h := by
     intro g h hgh
     by_contra hc
@@ -1040,21 +1040,21 @@ theorem dim_eq_of_uncontrolled_direction_max (hA : LocalSymbolBounds) (hS : Radi
   have hSymbolEq5 : symbolOrMinorSize D S.projectedUnitValuation S.δ0 u = normalizedRankWeight D S.projectedUnitValuation S.δ0 u := by
     unfold ArithmeticCore.DiophantineExamples.symbolOrMinorSize; rw [if_neg (fun h => hMaxNe15 ⟨h.2.1, h.2.2⟩), if_pos hFirstMax7]
   obtain ⟨baseVal, hBaseValDef⟩ : ∃ baseVal, baseVal = S.projectedUnitValuation ((∏ i, u i) *
-      halfSymbol D (S.δ d) (u 1 / u 3) (u 2 / u 3) ^ 7) / n746359 S.projectedUnitValuation u ^ 4 := ⟨_, rfl⟩
+      halfSymbol D (S.δ d) (u 1 / u 3) (u 2 / u 3) ^ 7) / supCoordValuation S.projectedUnitValuation u ^ 4 := ⟨_, rfl⟩
   obtain ⟨modVal, hModValDef⟩ : ∃ modVal, modVal = S.projectedUnitValuation ((∏ i, u i) *
-      halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3) ^ 7) / n746359 S.projectedUnitValuation u ^ 4 := ⟨_, rfl⟩
+      halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3) ^ 7) / supCoordValuation S.projectedUnitValuation u ^ 4 := ⟨_, rfl⟩
   have hjk : φ (normalizedRankWeight D (S.w d) (S.δ d) u) = baseVal := by
     rw [hBaseValDef]; unfold ArithmeticCore.DiophantineExamples.normalizedRankWeight; rw [map_div₀, map_pow, hw, hnA]
   have hBlockEndEq : normalizedRankWeight D S.projectedUnitValuation S.δ0 u = modVal := by rw [hModValDef]; rfl
   have hz : ∀ (w : Valuation F Γ) (δ : F → F), localValuationBound D w δ u =
-      max (max ((f670928 D w u * o153732 D w u) ^ 7)
-        (((w (u 0 + u 1) / n746359 w u) ^ 7 * f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
-      (max ((pairMaxRatio w u * f670928 D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8) (symbolOrMinorSize D w δ u ^ 14)) := fun _ _ => rfl
+      max (max ((pairValuationSup D w u * pairValuationMax D w u) ^ 7)
+        (((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
+      (max ((pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8) (symbolOrMinorSize D w δ u ^ 14)) := fun _ _ => rfl
   have key : φ (localValuationBound D (S.w d) (S.δ d) u) = localValuationBound D S.projectedUnitValuation S.δ0 u := by
     rw [hz, hz, hSymbolEq6, hSymbolEq5, hBlockEndEq]
     simp only [hMono36.map_max, map_mul, map_pow, map_div₀, hep, hnn, hScaleEq36, hw, hnA, hjk]
     obtain ⟨hDegScaleNe, hs1, hsn, hScaleAux⟩ := threshold_derivation_estimate D S.projectedUnitValuation u hu hFirstMax7 hMaxNe15
-    have hnle : o153732 D S.projectedUnitValuation u ≤ f670928 D S.projectedUnitValuation u := hNotLt17.le
+    have hnle : pairValuationMax D S.projectedUnitValuation u ≤ pairValuationSup D S.projectedUnitValuation u := hNotLt17.le
     have hB := rank_index_sub_le_max_block_vector K F D S d (u 1 / u 3) (u 2 / u 3)
     have hsplit : halfSymbol D (S.δ d) (u 1 / u 3) (u 2 / u 3) = halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3) +
         (halfSymbol D (S.δ d) (u 1 / u 3) (u 2 / u 3) - halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3)) := by ring
@@ -1210,21 +1210,21 @@ theorem valuation_same_dim_and_zero {F : Type} [Field F]
 
 theorem coordinate_sup_same_dim_and_zero {F : Type} [Field F]
     {v1 v2 : Valuation F Γ} (hl : ∀ g, size2 (v1 g) = size2 (v2 g)) (a : Fin 4 → F) :
-    SameDimAndZero (n746359 v1 a) (n746359 v2 a) :=
+    SameDimAndZero (supCoordValuation v1 a) (supCoordValuation v2 a) :=
   same_dim_and_zero_sup _ _ _ fun _ => valuation_same_dim_and_zero hl _
 
 theorem derivation_same_dim_and_zero {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     {v1 v2 : Valuation F Γ} (hl : ∀ g, size2 (v1 g) = size2 (v2 g)) (u : Fin 4 → F) :
-    SameDimAndZero (f670928 D v1 u) (f670928 D v2 u) := by
-  unfold f670928
+    SameDimAndZero (pairValuationSup D v1 u) (pairValuationSup D v2 u) := by
+  unfold pairValuationSup
   exact same_dim_and_zero_sup _ _ _ fun c => by
     unfold pp
     exact same_dim_and_zero_div (valuation_same_dim_and_zero hl _) (same_dim_and_zero_pow (coordinate_sup_same_dim_and_zero hl _) 2)
 
 theorem generator_same_dim_and_zero {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     {v1 v2 : Valuation F Γ} (hl : ∀ g, size2 (v1 g) = size2 (v2 g)) (u : Fin 4 → F) :
-    SameDimAndZero (o153732 D v1 u) (o153732 D v2 u) := by
-  unfold o153732 pp
+    SameDimAndZero (pairValuationMax D v1 u) (pairValuationMax D v2 u) := by
+  unfold pairValuationMax pp
   exact same_dim_and_zero_max
     (same_dim_and_zero_div (valuation_same_dim_and_zero hl _) (same_dim_and_zero_pow (coordinate_sup_same_dim_and_zero hl _) 2))
     (same_dim_and_zero_div (valuation_same_dim_and_zero hl _) (same_dim_and_zero_pow (coordinate_sup_same_dim_and_zero hl _) 2))
@@ -1239,17 +1239,17 @@ theorem coordinate_product_same_dim_and_zero {F : Type} [Field F]
 
 def coordinateThreshold {F : Type} [Field F]
     (u : Fin 4 → F) (w : Valuation F Γ) (m : F) : Γ :=
-  w ((∏ i, swapPairs3 u i) * m ^ 7) / n746359 w (swapPairs3 u) ^ 4
+  w ((∏ i, swapPairs3 u i) * m ^ 7) / supCoordValuation w (swapPairs3 u) ^ 4
 
 def derivationThreshold {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (w : Valuation F Γ) (m : F) : Γ :=
-  max (max ((f670928 D w u * o153732 D w u) ^ 7)
-      (((w (u 0 + u 1) / n746359 w u) ^ 7 * f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
-    (max ((pairMaxRatio w u * f670928 D w u) ^ 6 * coordinateThreshold u w m ^ 8) (coordinateThreshold u w m ^ 14))
+  max (max ((pairValuationSup D w u * pairValuationMax D w u) ^ 7)
+      (((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
+    (max ((pairMaxRatio w u * pairValuationSup D w u) ^ 6 * coordinateThreshold u w m ^ 8) (coordinateThreshold u w m ^ 14))
 
 theorem derivation_threshold_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (w : Valuation F Γ) (δ : F → F) (hN : ¬ LocalConfiguration D w u)
-    (h0 : w (u 0) ≠ n746359 w u) :
+    (h0 : w (u 0) ≠ supCoordValuation w u) :
     localValuationBound D w δ u = derivationThreshold D u w (halfSymbol D δ (u 3 / u 1) (u 0 / u 1)) := by
   simp only [localValuationBound, symbolOrMinorSize, hN, h0, ↓reduceIte]
   rfl
@@ -1276,15 +1276,15 @@ theorem derivation_threshold_estimate {K F : Type} [Field K] [Field F] [Algebra 
 
 
 theorem coordinate_threshold_bound {F : Type} [Field F]
-    (w : Valuation F Γ) (u : Fin 4 → F) (i : Fin 4) : w (u i) ≤ n746359 w u :=
+    (w : Valuation F Γ) (u : Fin 4 → F) (i : Fin 4) : w (u i) ≤ supCoordValuation w u :=
   Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
 
 theorem coordinate_threshold_comparison {F : Type} [Field F]
-    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ∀ i, u i ≠ 0) : 0 < n746359 w u :=
+    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ∀ i, u i ≠ 0) : 0 < supCoordValuation w u :=
   lt_of_lt_of_le ((Valuation.pos_iff w).2 (hu 0)) (coordinate_threshold_bound w u 0)
 
 theorem coordinate_threshold_sup_bound {F : Type} [Field F]
-    (w : Valuation F Γ) (u : Fin 4 → F) : n746359 w (swapPairs3 u) = n746359 w u := by
+    (w : Valuation F Γ) (u : Fin 4 → F) : supCoordValuation w (swapPairs3 u) = supCoordValuation w u := by
   apply le_antisymm
   · exact Finset.sup_le fun i _ => by fin_cases i <;> exact coordinate_threshold_bound w u _
   · refine Finset.sup_le fun i _ => ?_
@@ -1302,12 +1302,12 @@ theorem prod_swap_halves {F : Type} [Field F]
 
 theorem derivation_swap_halves {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (hu : ∀ i, u i ≠ 0) :
-    coordinateThreshold u w (logDeriv2 D (u 3 / u 1)) ≤ pairMaxRatio w u * f670928 D w u := by
+    coordinateThreshold u w (logDeriv2 D (u 3 / u 1)) ≤ pairMaxRatio w u * pairValuationSup D w u := by
   have hn := coordinate_threshold_comparison w u hu
-  have hp : pp D w u 3 1 ≤ f670928 D w u :=
+  have hp : pp D w u 3 1 ≤ pairValuationSup D w u :=
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (3, 1))
   have key : coordinateThreshold u w (logDeriv2 D (u 3 / u 1)) =
-      w (u 0) * w (u 2) / n746359 w u ^ 2 * pp D w u 3 1 := by
+      w (u 0) * w (u 2) / supCoordValuation w u ^ 2 * pp D w u 3 1 := by
     unfold coordinateThreshold pp
     rw [coordinate_threshold_sup_bound]
     rw [prod_swap_halves]
@@ -1318,22 +1318,22 @@ theorem derivation_swap_halves {K F : Type} [Field K] [Field F] [Algebra K F] (D
   rw [key]
   refine mul_le_mul' ?_ hp
   unfold pairMaxRatio
-  have h1 : w (u 0) * w (u 2) / n746359 w u ≤ max (w (u 0)) (w (u 1)) := by
+  have h1 : w (u 0) * w (u 2) / supCoordValuation w u ≤ max (w (u 0)) (w (u 1)) := by
     rw [div_le_iff₀ hn]
     exact mul_le_mul' (le_max_left _ _) (coordinate_threshold_bound w u 2)
-  have h2 : w (u 0) * w (u 2) / n746359 w u ≤ max (w (u 2)) (w (u 3)) := by
+  have h2 : w (u 0) * w (u 2) / supCoordValuation w u ≤ max (w (u 2)) (w (u 3)) := by
     rw [div_le_iff₀ hn, mul_comm (w (u 0))]
     exact mul_le_mul' (le_max_left _ _) (coordinate_threshold_bound w u 0)
-  calc w (u 0) * w (u 2) / n746359 w u ^ 2 = w (u 0) * w (u 2) / n746359 w u / n746359 w u := by
+  calc w (u 0) * w (u 2) / supCoordValuation w u ^ 2 = w (u 0) * w (u 2) / supCoordValuation w u / supCoordValuation w u := by
         rw [pow_two, div_div]
     _ ≤ _ := div_le_div_of_nonneg_right (le_min h1 h2) zero_le
 
 theorem generator_swap_halves {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (hu : ∀ i, u i ≠ 0) :
-    coordinateThreshold u w (logDeriv2 D (u 0 / u 1)) ≤ o153732 D w u := by
+    coordinateThreshold u w (logDeriv2 D (u 0 / u 1)) ≤ pairValuationMax D w u := by
   have hn := coordinate_threshold_comparison w u hu
   have key : coordinateThreshold u w (logDeriv2 D (u 0 / u 1)) =
-      w (u 2) * w (u 3) / n746359 w u ^ 2 * pp D w u 0 1 := by
+      w (u 2) * w (u 3) / supCoordValuation w u ^ 2 * pp D w u 0 1 := by
     unfold coordinateThreshold pp
     rw [coordinate_threshold_sup_bound]
     rw [prod_swap_halves]
@@ -1342,7 +1342,7 @@ theorem generator_swap_halves {K F : Type} [Field K] [Field F] [Algebra K F] (D 
     congr 1
     simp only [mul_comm, mul_left_comm, mul_assoc]
   rw [key]
-  have h : w (u 2) * w (u 3) / n746359 w u ^ 2 ≤ 1 := by
+  have h : w (u 2) * w (u 3) / supCoordValuation w u ^ 2 ≤ 1 := by
     rw [div_le_one₀ (pow_pos hn 2), pow_two]
     exact mul_le_mul' (coordinate_threshold_bound w u 2) (coordinate_threshold_bound w u 3)
   exact (mul_le_of_le_one_left' h).trans (le_max_left _ _)
@@ -1357,7 +1357,7 @@ theorem coordinate_threshold_swap_halves {F : Type} [Field F]
 theorem derivation_threshold_swap_halves {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
     (hb : w (u 1) ≤ w (u 0 + u 1) ∨ w (u 3) ≤ w (u 0 + u 1)) :
-    pairMaxRatio w u ≤ w (u 0 + u 1) / n746359 w u := by
+    pairMaxRatio w u ≤ w (u 0 + u 1) / supCoordValuation w u := by
   unfold pairMaxRatio
   apply div_le_div_of_nonneg_right _ zero_le
   rcases hb with h | h
@@ -1390,10 +1390,10 @@ theorem coordinate_sup_threshold_estimate {F : Type} [Field F]
 
 theorem derivation_product_threshold_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
-    (hz : o153732 D w u < f670928 D w u) (hb : w (u 1) ≤ w (u 0 + u 1) ∨ w (u 3) ≤ w (u 0 + u 1)) (m : F)
-    (hm : coordinateThreshold u w m ≤ pairMaxRatio w u * f670928 D w u ∨ coordinateThreshold u w m ≤ o153732 D w u) :
-    derivationThreshold D u w m = max ((f670928 D w u * o153732 D w u) ^ 7)
-      (((w (u 0 + u 1) / n746359 w u) ^ 7 * f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7) := by
+    (hz : pairValuationMax D w u < pairValuationSup D w u) (hb : w (u 1) ≤ w (u 0 + u 1) ∨ w (u 3) ≤ w (u 0 + u 1)) (m : F)
+    (hm : coordinateThreshold u w m ≤ pairMaxRatio w u * pairValuationSup D w u ∨ coordinateThreshold u w m ≤ pairValuationMax D w u) :
+    derivationThreshold D u w m = max ((pairValuationSup D w u * pairValuationMax D w u) ^ 7)
+      (((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7) := by
   unfold derivationThreshold
   apply max_eq_left
   have hs1 := coordinate_sup_threshold_estimate w u hu.ne
@@ -1402,9 +1402,9 @@ theorem derivation_product_threshold_bound {K F : Type} [Field K] [Field F] [Alg
   have hNe := hz.le
   generalize coordinateThreshold u w m = j at hm ⊢
   generalize pairMaxRatio w u = s at *
-  generalize f670928 D w u = e at *
-  generalize o153732 D w u = N at *
-  generalize w (u 0 + u 1) / n746359 w u = t at *
+  generalize pairValuationSup D w u = e at *
+  generalize pairValuationMax D w u = N at *
+  generalize w (u 0 + u 1) / supCoordValuation w u = t at *
   rcases hm with h | h
   · have key : (s * e) ^ 14 ≤ (t ^ 7 * e ^ 2 / s ^ 5) ^ 7 := by
       rw [show (s * e) ^ 14 = ((s * e) ^ 2) ^ 7 by rw [← pow_mul]]
@@ -1450,20 +1450,20 @@ theorem dim_eq_of_uncontrolled_base_nonmax (hA : LocalSymbolBounds) (hS : Radius
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hLevel34 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hq : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (d : S.Dir)
-    (hNotLt17 : o153732 D S.projectedUnitValuation u < f670928 D S.projectedUnitValuation u) (hLt38 : o153732 D (S.w d) u < f670928 D (S.w d) u) (hApprox75 : ¬ LocalConfiguration D (S.w d) u) (h0 : S.projectedUnitValuation (u 0) ≠ n746359 S.projectedUnitValuation u) :
+    (hNotLt17 : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u) (hLt38 : pairValuationMax D (S.w d) u < pairValuationSup D (S.w d) u) (hApprox75 : ¬ LocalConfiguration D (S.w d) u) (h0 : S.projectedUnitValuation (u 0) ≠ supCoordValuation S.projectedUnitValuation u) :
     size2 (localValuationBound D (S.w d) (S.δ d) u) = size2 (localValuationBound D S.projectedUnitValuation S.δ0 u) := by
   have hNonzero := hu.ne
   have hl : ∀ g, size2 (S.w d g) = size2 (S.projectedUnitValuation g) := S.size d
   have hMaxNe15 : ¬ LocalConfiguration D S.projectedUnitValuation u := by
     rintro ⟨_, h1, h3⟩
     exact hApprox75 ⟨hLt38, valuation_threshold_case_estimate D S d h1, valuation_threshold_case_estimate D S d h3⟩
-  have hFirstMax7 : S.w d (u 0) ≠ n746359 (S.w d) u := by
+  have hFirstMax7 : S.w d (u 0) ≠ supCoordValuation (S.w d) u := by
     intro e
     apply h0
     obtain ⟨k, -, hk⟩ :=
       Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => S.projectedUnitValuation (u i))
-    have hk' : n746359 S.projectedUnitValuation u = S.projectedUnitValuation (u k) := hk
-    have hlg : size2 (S.projectedUnitValuation (u 0)) = size2 (n746359 S.projectedUnitValuation u) := by
+    have hk' : supCoordValuation S.projectedUnitValuation u = S.projectedUnitValuation (u k) := hk
+    have hlg : size2 (S.projectedUnitValuation (u 0)) = size2 (supCoordValuation S.projectedUnitValuation u) := by
       rw [← hl, e]
       exact (coordinate_sup_same_dim_and_zero hl u).2
     refine compare_of_valuation_order_eq ((Valuation.ne_zero_iff _).2 (hNonzero 0)) ?_ ?_ hlg
@@ -1491,7 +1491,7 @@ theorem dim_eq_of_uncontrolled_base_nonmax (hA : LocalSymbolBounds) (hS : Radius
       rw [not_or, not_le, not_le] at hc
       exact hMaxNe15 ⟨hNotLt17, hc.1, hc.2⟩
     have hm : ∀ m, S.projectedUnitValuation m ≤ max (S.projectedUnitValuation (logDeriv2 D (u 3 / u 1))) (S.projectedUnitValuation (logDeriv2 D (u 0 / u 1))) →
-        coordinateThreshold u S.projectedUnitValuation m ≤ pairMaxRatio S.projectedUnitValuation u * f670928 D S.projectedUnitValuation u ∨ coordinateThreshold u S.projectedUnitValuation m ≤ o153732 D S.projectedUnitValuation u := by
+        coordinateThreshold u S.projectedUnitValuation m ≤ pairMaxRatio S.projectedUnitValuation u * pairValuationSup D S.projectedUnitValuation u ∨ coordinateThreshold u S.projectedUnitValuation m ≤ pairValuationMax D S.projectedUnitValuation u := by
       intro m hm
       rcases le_max_iff.1 hm with h | h
       · exact Or.inl ((coordinate_threshold_swap_halves u S.projectedUnitValuation h).trans (derivation_swap_halves D S.projectedUnitValuation u hNonzero))
@@ -1551,19 +1551,19 @@ theorem valuation_weighted_product_bound {F : Type} [Field F] (w : Valuation F �
       _ ≤ _ := max_product_comparison m (w c) (w a) (w e) _ _ hm0 ha he h
 
 theorem coordinate_weighted_product_bound {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) (i : Fin 4) :
-    w (u i) ≤ n746359 w u :=
+    w (u i) ≤ supCoordValuation w u :=
   Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
 
 theorem derivation_weighted_product_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
-    (hz : ArithmeticCore.DiophantineExamples.o153732 D w u < ArithmeticCore.DiophantineExamples.f670928 D w u) : w (u 0 + u 1) < n746359 w u := by
-  have hle : w (u 0 + u 1) ≤ n746359 w u :=
+    (hz : ArithmeticCore.DiophantineExamples.pairValuationMax D w u < ArithmeticCore.DiophantineExamples.pairValuationSup D w u) : w (u 0 + u 1) < supCoordValuation w u := by
+  have hle : w (u 0 + u 1) ≤ supCoordValuation w u :=
     (Valuation.map_add _ _ _).trans (max_le (coordinate_weighted_product_bound w u 0) (coordinate_weighted_product_bound w u 1))
   rcases lt_or_eq_of_le hle with h | hm
   · exact h
   exfalso
   refine (not_le.mpr hz) ?_
-  have hm0 : n746359 w u ≠ 0 := by
+  have hm0 : supCoordValuation w u ≠ 0 := by
     rw [← hm]; exact (Valuation.ne_zero_iff w).mpr (hu.off 0 1 (by decide))
   have h4 : u 0 + u 1 + u 2 + u 3 = 0 := by rw [← Fin.sum_univ_four]; exact hu.eq
   have hD : D (u 0) + D (u 1) + D (u 2) + D (u 3) = 0 := by
@@ -1573,10 +1573,10 @@ theorem derivation_weighted_product_bound {K F : Type} [Field K] [Field F] [Alge
       u 3 * (D (u 3) / u 3) = 0 := by rw [hul, hul, hul, hul]; exact hD
   have hSum23 : u 2 + u 3 = -(u 0 + u 1) := by linear_combination h4
   have hSumPairNeg : u 3 + u 2 = -(u 0 + u 1) := by linear_combination h4
-  have hValSumEq : w (u 1 + u 0) = n746359 w u := by rw [add_comm]; exact hm
+  have hValSumEq : w (u 1 + u 0) = supCoordValuation w u := by rw [add_comm]; exact hm
   have hb := coordinate_weighted_product_bound w u
   have hpp : ∀ i j, ArithmeticCore.DiophantineExamples.pp D w u i j =
-      w (u i * u j * (D (u i) / u i - D (u j) / u j) ^ 7) / n746359 w u ^ 2 := by
+      w (u i * u j * (D (u i) / u i - D (u j) / u j) ^ 7) / supCoordValuation w u ^ 2 := by
     intro i j
     unfold ArithmeticCore.DiophantineExamples.pp
     rw [final_derivation_estimate D (hu.ne i) (hu.ne j)]
@@ -1611,9 +1611,9 @@ theorem derivation_weighted_product_bound {K F : Type} [Field K] [Field F] [Alge
       | exact (valuation_bilinear_bound w _ _ _ _).le.trans hPair0132
       | exact (valuation_bilinear_bound w _ _ _ _).le.trans hMixed1023
       | exact (valuation_bilinear_bound w _ _ _ _).le.trans hMixed1032
-  unfold ArithmeticCore.DiophantineExamples.f670928 ArithmeticCore.DiophantineExamples.o153732
+  unfold ArithmeticCore.DiophantineExamples.pairValuationSup ArithmeticCore.DiophantineExamples.pairValuationMax
   refine Finset.sup_le fun c _ => ?_
-  have hDivMono : ∀ x y : Γ, x ≤ y → x / n746359 w u ^ 2 ≤ y / n746359 w u ^ 2 := fun x y h => by
+  have hDivMono : ∀ x y : Γ, x ≤ y → x / supCoordValuation w u ^ 2 ≤ y / supCoordValuation w u ^ 2 := fun x y h => by
     rw [div_eq_mul_inv, div_eq_mul_inv]; exact mul_le_mul' h le_rfl
   rw [hpp, hpp, hpp]
   rcases le_max_iff.mp (key c.1 c.2) with h | h
@@ -1642,7 +1642,7 @@ theorem dim_eq_of_base_max_direction_nonmax (hA : LocalSymbolBounds) (hS : Radiu
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hLevel34 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hq : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (d : S.Dir)
-    (hNotLt17 : o153732 D S.projectedUnitValuation u < f670928 D S.projectedUnitValuation u) (hLt38 : o153732 D (S.w d) u < f670928 D (S.w d) u) (hApprox75 : ¬ LocalConfiguration D (S.w d) u) (h0 : S.projectedUnitValuation (u 0) = n746359 S.projectedUnitValuation u) (hd : S.w d (u 0) ≠ n746359 (S.w d) u) :
+    (hNotLt17 : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u) (hLt38 : pairValuationMax D (S.w d) u < pairValuationSup D (S.w d) u) (hApprox75 : ¬ LocalConfiguration D (S.w d) u) (h0 : S.projectedUnitValuation (u 0) = supCoordValuation S.projectedUnitValuation u) (hd : S.w d (u 0) ≠ supCoordValuation (S.w d) u) :
     size2 (localValuationBound D (S.w d) (S.δ d) u) = size2 (localValuationBound D S.projectedUnitValuation S.δ0 u) := by
   exfalso
   apply hApprox75
@@ -1651,24 +1651,24 @@ theorem dim_eq_of_base_max_direction_nonmax (hA : LocalSymbolBounds) (hS : Radiu
   have hBotZero := derivation_weighted_product_bound D S.projectedUnitValuation u hu hNotLt17
   have hCase25 := derivation_weighted_product_bound D (S.w d) u hu hLt38
   have h4 : u 0 + u 1 + u 2 + u 3 = 0 := by rw [← Fin.sum_univ_four]; exact hu.eq
-  have h1 : S.projectedUnitValuation (u 1) = n746359 S.projectedUnitValuation u := by
+  have h1 : S.projectedUnitValuation (u 1) = supCoordValuation S.projectedUnitValuation u := by
     have hlt : S.projectedUnitValuation (u 0 + u 1) < S.projectedUnitValuation (-u 0) := by rw [Valuation.map_neg, h0]; exact hBotZero
     have := Valuation.map_add_eq_of_lt_right S.projectedUnitValuation hlt
     rw [show u 0 + u 1 + -u 0 = u 1 by ring, Valuation.map_neg] at this
     rw [this, h0]
-  have hFirstMax7 : S.w d (u 0) < n746359 (S.w d) u := lt_of_le_of_ne (coordinate_weighted_product_bound _ u 0) hd
-  have hSecondLt2 : S.w d (u 1) < n746359 (S.w d) u := by
+  have hFirstMax7 : S.w d (u 0) < supCoordValuation (S.w d) u := lt_of_le_of_ne (coordinate_weighted_product_bound _ u 0) hd
+  have hSecondLt2 : S.w d (u 1) < supCoordValuation (S.w d) u := by
     refine lt_of_le_of_ne (coordinate_weighted_product_bound _ u 1) fun hValEq => ?_
     have := Valuation.map_add_eq_of_lt_right (S.w d) (hFirstMax7.trans_eq hValEq.symm)
     exact absurd (this.trans hValEq) (ne_of_lt hCase25)
-  have h23 : S.w d (u 2 + u 3) < n746359 (S.w d) u := by
+  have h23 : S.w d (u 2 + u 3) < supCoordValuation (S.w d) u := by
     rw [show u 2 + u 3 = -(u 0 + u 1) by linear_combination h4, Valuation.map_neg]; exact hCase25
-  have h3 : S.w d (u 3) = n746359 (S.w d) u := by
+  have h3 : S.w d (u 3) = supCoordValuation (S.w d) u := by
     by_contra h3
-    have hLtMax2 : S.w d (u 3) < n746359 (S.w d) u := lt_of_le_of_ne (coordinate_weighted_product_bound _ u 3) h3
+    have hLtMax2 : S.w d (u 3) < supCoordValuation (S.w d) u := lt_of_le_of_ne (coordinate_weighted_product_bound _ u 3) h3
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.w d (u i))
-    change n746359 (S.w d) u = S.w d (u k) at hk
+    change supCoordValuation (S.w d) u = S.w d (u k) at hk
     fin_cases k
     · exact absurd hk (ne_of_gt hFirstMax7)
     · exact absurd hk (ne_of_gt hSecondLt2)
@@ -2108,9 +2108,9 @@ theorem real_valuation_difference_comparison {F : Type} [Field F] (w : Valuation
   rwa [add_sub_cancel_right] at this
 
 theorem real_coordinate_sup_bound {F : Type} [Field F] (w : Valuation F Γ) (v : Fin 4 → F) :
-    realMagnitudeHom (n746359 w v) = max (max (max (realValuation w (v 0)) (realValuation w (v 1)))
+    realMagnitudeHom (supCoordValuation w v) = max (max (max (realValuation w (v 0)) (realValuation w (v 1)))
       (realValuation w (v 2))) (realValuation w (v 3)) := by
-  unfold n746359
+  unfold supCoordValuation
   rw [sup_fin_four_eq_max4]
   simp only [real_magnitude_hom_max, realValuation]
 
@@ -2128,14 +2128,14 @@ theorem sup_congr_of_pointwise_comparison {ι : Type} (s : Finset ι) (hs : s.No
 theorem derivation_sup_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (i j : Fin 4) :
     realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D w u i j) =
-      realValuation w (u i * u j * logDeriv2 D (u i / u j) ^ 7) / realMagnitudeHom (n746359 w u) ^ 2 := by
+      realValuation w (u i * u j * logDeriv2 D (u i / u j) ^ 7) / realMagnitudeHom (supCoordValuation w u) ^ 2 := by
   unfold ArithmeticCore.DiophantineExamples.pp
   rw [map_div₀, map_pow]
   rfl
 
 theorem coordinate_sup_real_comparison {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) :
     realMagnitudeHom (pairMaxRatio w u) = min (max (realValuation w (u 0)) (realValuation w (u 1)))
-      (max (realValuation w (u 2)) (realValuation w (u 3))) / realMagnitudeHom (n746359 w u) := by
+      (max (realValuation w (u 2)) (realValuation w (u 3))) / realMagnitudeHom (supCoordValuation w u) := by
   unfold pairMaxRatio
   rw [map_div₀, real_magnitude_hom_min, real_magnitude_hom_max, real_magnitude_hom_max]
   rfl
@@ -2146,9 +2146,9 @@ def realSeventhPowerBound (e n b N s j : ℝ) : ℝ :=
 
 theorem derivation_seventh_power_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (u : Fin 4 → F) :
-    realMagnitudeHom (ArithmeticCore.DiophantineExamples.localValuationBound D w δ u) = realSeventhPowerBound (realMagnitudeHom (ArithmeticCore.DiophantineExamples.f670928 D w u))
-      (realMagnitudeHom (ArithmeticCore.DiophantineExamples.o153732 D w u)) (realValuation w (u 0 + u 1))
-      (realMagnitudeHom (n746359 w u)) (realMagnitudeHom (pairMaxRatio w u))
+    realMagnitudeHom (ArithmeticCore.DiophantineExamples.localValuationBound D w δ u) = realSeventhPowerBound (realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationSup D w u))
+      (realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationMax D w u)) (realValuation w (u 0 + u 1))
+      (realMagnitudeHom (supCoordValuation w u)) (realMagnitudeHom (pairMaxRatio w u))
       (realMagnitudeHom (ArithmeticCore.DiophantineExamples.symbolOrMinorSize D w δ u)) := by
   unfold ArithmeticCore.DiophantineExamples.localValuationBound realSeventhPowerBound
   simp only [real_magnitude_hom_max, map_mul, map_pow, map_div₀]
@@ -2221,10 +2221,10 @@ theorem real_normalized_product_estimate {P N x z E M : ℝ} (hP : 0 ≤ P) (hN 
       exact le_max_of_le_left (mono z x hz h2)
 
 theorem matched_derivation_real_estimate {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (u : Fin 4 → F) : secondaryOrder (n746359 S.projectedUnitValuation u) = 0 := by
+    (S : DirectionalValuationSystem 2 K F D) (u : Fin 4 → F) : secondaryOrder (supCoordValuation S.projectedUnitValuation u) = 0 := by
   obtain ⟨k, _, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => S.projectedUnitValuation (u i))
-  unfold n746359
+  unfold supCoordValuation
   rw [hk]
   exact S.real2 _
 
@@ -2234,7 +2234,7 @@ theorem prod_swap_halves_eq {F : Type} [Field F] (u : Fin 4 → F) :
   ring
 
 theorem valuation_prod_swap_halves {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) :
-    realMagnitudeHom (n746359 w (swapPairs3 u)) = realMagnitudeHom (n746359 w u) := by
+    realMagnitudeHom (supCoordValuation w (swapPairs3 u)) = realMagnitudeHom (supCoordValuation w u) := by
   rw [real_coordinate_sup_bound, real_coordinate_sup_bound]
   simp only [swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
@@ -2250,33 +2250,33 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hLevel34 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hq : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (d : S.Dir)
-    (hNotLt17 : o153732 D S.projectedUnitValuation u < f670928 D S.projectedUnitValuation u) (hLt38 : o153732 D (S.w d) u < f670928 D (S.w d) u) (hApprox75 : LocalConfiguration D (S.w d) u) (hMaxNe15 : ¬ LocalConfiguration D S.projectedUnitValuation u) :
+    (hNotLt17 : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u) (hLt38 : pairValuationMax D (S.w d) u < pairValuationSup D (S.w d) u) (hApprox75 : LocalConfiguration D (S.w d) u) (hMaxNe15 : ¬ LocalConfiguration D S.projectedUnitValuation u) :
     size2 (localValuationBound D (S.w d) (S.δ d) u) = size2 (localValuationBound D S.projectedUnitValuation S.δ0 u) := by
   have h2 : (2 : F) ≠ 0 := by
     have h := (map_ne_zero (algebraMap K F)).mpr (two_ne_zero : (2 : K) ≠ 0)
     rwa [map_ofNat] at h
   have hValAgree : ∀ g, realValuation (S.w d) g = realValuation S.projectedUnitValuation g := fun g =>
     real_magnitude_hom_eq_of_dim_eq (S.size d g) (by rw [Valuation.zero_iff, Valuation.zero_iff])
-  have hnA : realMagnitudeHom (n746359 (S.w d) u) = realMagnitudeHom (n746359 S.projectedUnitValuation u) := by
+  have hnA : realMagnitudeHom (supCoordValuation (S.w d) u) = realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := by
     rw [real_coordinate_sup_bound, real_coordinate_sup_bound]
     simp only [hValAgree]
   have hpp : ∀ i j, realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D (S.w d) u i j) =
       realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D S.projectedUnitValuation u i j) := by
     intro i j
     rw [derivation_sup_comparison, derivation_sup_comparison, hValAgree, hnA]
-  have hep : realMagnitudeHom (ArithmeticCore.DiophantineExamples.f670928 D (S.w d) u) =
-      realMagnitudeHom (ArithmeticCore.DiophantineExamples.f670928 D S.projectedUnitValuation u) :=
+  have hep : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationSup D (S.w d) u) =
+      realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation u) :=
     sup_congr_of_pointwise_comparison _ Finset.univ_nonempty _ _ (fun c => hpp c.1 c.2)
-  have hnn : realMagnitudeHom (ArithmeticCore.DiophantineExamples.o153732 D (S.w d) u) =
-      realMagnitudeHom (ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation u) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+  have hnn : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationMax D (S.w d) u) =
+      realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation u) := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [real_magnitude_hom_max, real_magnitude_hom_max, hpp, hpp]
   have hScaleEq36 : realMagnitudeHom (pairMaxRatio (S.w d) u) = realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) := by
     rw [coordinate_sup_real_comparison, coordinate_sup_real_comparison]
     simp only [hValAgree, hnA]
   have hSymbolEq6 : realMagnitudeHom (ArithmeticCore.DiophantineExamples.symbolOrMinorSize D (S.w d) (S.δ d) u) =
       realValuation S.projectedUnitValuation ((∏ i, u i) * ArithmeticCore.DiophantineExamples.scaledPairSumHalfSymbol D (S.δ d) u ^ 7) *
-        realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 3 := by
+        realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 3 := by
     unfold ArithmeticCore.DiophantineExamples.symbolOrMinorSize
     simp only [hApprox75, ↓reduceIte]
     rw [map_mul, map_pow, hnA]
@@ -2324,18 +2324,18 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
       exact absurd (real_magnitude_hom_monotone h) (not_le.mpr hc.2)
   have hN := real_coordinate_sup_bound S.projectedUnitValuation u
   have hs := coordinate_sup_real_comparison S.projectedUnitValuation u
-  have hne' : realMagnitudeHom (ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation u) ≤ realMagnitudeHom (ArithmeticCore.DiophantineExamples.f670928 D S.projectedUnitValuation u) :=
+  have hne' : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation u) ≤ realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation u) :=
     real_magnitude_hom_monotone hNotLt17.le
   have hPP13Le2 : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D S.projectedUnitValuation u 1 3) ≤
-      realMagnitudeHom (ArithmeticCore.DiophantineExamples.f670928 D S.projectedUnitValuation u) :=
+      realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation u) :=
     real_magnitude_hom_monotone (Finset.le_sup
       (f := fun c : Fin 4 × Fin 4 => ArithmeticCore.DiophantineExamples.pp D S.projectedUnitValuation u c.1 c.2)
       (Finset.mem_univ (1, 3)))
   have hPP23Le : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D S.projectedUnitValuation u 2 3) ≤
-      realMagnitudeHom (ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation u) :=
+      realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation u) :=
     real_magnitude_hom_monotone (le_max_right _ _)
   have hPP01Le : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D S.projectedUnitValuation u 0 1) ≤
-      realMagnitudeHom (ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation u) :=
+      realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation u) :=
     real_magnitude_hom_monotone (le_max_left _ _)
   have hP : realValuation S.projectedUnitValuation (∏ i, u i) = realValuation S.projectedUnitValuation (u 0) * realValuation S.projectedUnitValuation (u 1) *
       realValuation S.projectedUnitValuation (u 2) * realValuation S.projectedUnitValuation (u 3) := by
@@ -2347,43 +2347,43 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
   have hu1 := hNonzero 1
   have hu2 := hNonzero 2
   have hu3 := hNonzero 3
-  have hNPos : 0 < realMagnitudeHom (n746359 S.projectedUnitValuation u) := by
+  have hNPos : 0 < realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := by
     rw [hN]
     exact lt_max_of_lt_right (hpos 3)
-  have hNormMagNe : realMagnitudeHom (n746359 S.projectedUnitValuation u) ≠ 0 := hNPos.ne'
+  have hNormMagNe : realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ≠ 0 := hNPos.ne'
   have hMagPos : 0 < realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) := by
     rw [hs]
     exact div_pos (lt_min (lt_max_of_lt_left (hpos 0)) (lt_max_of_lt_left (hpos 2))) hNPos
-  have he0 := real_magnitude_hom_nonneg (ArithmeticCore.DiophantineExamples.f670928 D S.projectedUnitValuation u)
-  have hMagAux := real_magnitude_hom_nonneg (ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation u)
+  have he0 := real_magnitude_hom_nonneg (ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation u)
+  have hMagAux := real_magnitude_hom_nonneg (ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation u)
   have hP0 := real_valuation_nonneg S.projectedUnitValuation (∏ i, u i)
   have hPP13Eq : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D S.projectedUnitValuation u 1 3) = realValuation S.projectedUnitValuation (u 1) *
       realValuation S.projectedUnitValuation (u 3) * realValuation S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 /
-        realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 2 := by
+        realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 2 := by
     rw [derivation_sup_comparison, real_valuation_mul, real_valuation_mul, real_valuation_pow]
   have hPP23Eq2 : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D S.projectedUnitValuation u 2 3) = realValuation S.projectedUnitValuation (u 2) *
       realValuation S.projectedUnitValuation (u 3) * realValuation S.projectedUnitValuation (logDeriv2 D (u 2 / u 3)) ^ 7 /
-        realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 2 := by
+        realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 2 := by
     rw [derivation_sup_comparison, real_valuation_mul, real_valuation_mul, real_valuation_pow]
   have hPP01Eq : realMagnitudeHom (ArithmeticCore.DiophantineExamples.pp D S.projectedUnitValuation u 0 1) = realValuation S.projectedUnitValuation (u 0) *
       realValuation S.projectedUnitValuation (u 1) * realValuation S.projectedUnitValuation (logDeriv2 D (u 0 / u 1)) ^ 7 /
-        realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 2 := by
+        realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 2 := by
     rw [derivation_sup_comparison, real_valuation_mul, real_valuation_mul, real_valuation_pow]
   have hU : u 1 / u 3 ≠ 0 := div_ne_zero hu1 hu3
-  by_cases hc : S.projectedUnitValuation (u 0) = n746359 S.projectedUnitValuation u
+  by_cases hc : S.projectedUnitValuation (u 0) = supCoordValuation S.projectedUnitValuation u
   ·
     have hSymbolEq5 : realMagnitudeHom (ArithmeticCore.DiophantineExamples.symbolOrMinorSize D S.projectedUnitValuation S.δ0 u) = realValuation S.projectedUnitValuation (∏ i, u i) *
         realValuation S.projectedUnitValuation (halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3)) ^ 7 /
-          realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 4 := by
+          realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 4 := by
       unfold ArithmeticCore.DiophantineExamples.symbolOrMinorSize ArithmeticCore.DiophantineExamples.normalizedRankWeight
       simp only [hMaxNe15, hc, ↓reduceIte]
       rw [map_div₀, map_pow]
       change realValuation S.projectedUnitValuation _ / _ = _
       rw [real_valuation_mul, real_valuation_pow]
     rw [hSymbolEq5]
-    have hSizeZeroNeMax : realValuation S.projectedUnitValuation (u 0) = realMagnitudeHom (n746359 S.projectedUnitValuation u) := congrArg realMagnitudeHom hc
-    have hSizeOneEqMax : realValuation S.projectedUnitValuation (u 1) = realMagnitudeHom (n746359 S.projectedUnitValuation u) := hVal01Eq ▸ hSizeZeroNeMax
-    have hSizeThreeEqMax : realValuation S.projectedUnitValuation (u 3) ≤ realMagnitudeHom (n746359 S.projectedUnitValuation u) := by
+    have hSizeZeroNeMax : realValuation S.projectedUnitValuation (u 0) = realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := congrArg realMagnitudeHom hc
+    have hSizeOneEqMax : realValuation S.projectedUnitValuation (u 1) = realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := hVal01Eq ▸ hSizeZeroNeMax
+    have hSizeThreeEqMax : realValuation S.projectedUnitValuation (u 3) ≤ realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := by
       rw [hN]
       exact le_max_right _ _
     have hValSum3Eq : realValuation S.projectedUnitValuation (u 0 + u 1) = realValuation S.projectedUnitValuation (u 3) := by
@@ -2425,7 +2425,7 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
     set X := ArithmeticCore.DiophantineExamples.scaledPairSumHalfSymbol D (S.δ d) u
     set Z := u 2 / u 3 * halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3) / u 1
     set E := max (realValuation S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) (realValuation S.projectedUnitValuation (logDeriv2 D (u 2 / u 3))) /
-      realMagnitudeHom (n746359 S.projectedUnitValuation u)
+      realMagnitudeHom (supCoordValuation S.projectedUnitValuation u)
     have hSizeAddLe : realValuation S.projectedUnitValuation (X + Z) ≤ E := by
       rw [hXZ, real_valuation_div, hSizeOneEqMax]
       exact div_le_div_of_nonneg_right hEst6 hNPos.le
@@ -2438,19 +2438,19 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
       rw [max_comm, add_comm]
       exact max_le_max le_rfl hSizeAddLe
     have rZ : realValuation S.projectedUnitValuation Z = realValuation S.projectedUnitValuation (halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3)) /
-        realMagnitudeHom (n746359 S.projectedUnitValuation u) := by
+        realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := by
       simp only [Z]
       rw [real_valuation_div, real_valuation_mul, hValOne45, one_mul, hSizeOneEqMax]
     have hB : realValuation S.projectedUnitValuation (∏ i, u i) *
-        realValuation S.projectedUnitValuation (halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3)) ^ 7 / realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 4 =
+        realValuation S.projectedUnitValuation (halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3)) ^ 7 / realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 4 =
         realValuation S.projectedUnitValuation (∏ i, u i) * realValuation S.projectedUnitValuation Z ^ 7 *
-          realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 3 := by
+          realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 3 := by
       rw [rZ]
       field_simp
     have hENonneg : 0 ≤ E := div_nonneg ((real_valuation_nonneg _ _).trans (le_max_left _ _)) hNPos.le
-    have hMb : realValuation S.projectedUnitValuation (∏ i, u i) * E ^ 7 * realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 3 ≤
-        max (realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) * realMagnitudeHom (ArithmeticCore.DiophantineExamples.f670928 D S.projectedUnitValuation u))
-          (realMagnitudeHom (ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation u)) := by
+    have hMb : realValuation S.projectedUnitValuation (∏ i, u i) * E ^ 7 * realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 3 ≤
+        max (realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) * realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation u))
+          (realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation u)) := by
       simp only [E]
       rcases le_total (realValuation S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) (realValuation S.projectedUnitValuation (logDeriv2 D (u 2 / u 3)))
         with hle | hle
@@ -2466,7 +2466,7 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
     have cl := real_normalized_product_estimate hP0 hNPos.le (real_valuation_nonneg _ _) (real_valuation_nonneg _ _)
       hx hz hMb
     rw [hB]
-    have hRatioEq23 : realValuation S.projectedUnitValuation (u 0 + u 1) / realMagnitudeHom (n746359 S.projectedUnitValuation u) =
+    have hRatioEq23 : realValuation S.projectedUnitValuation (u 0 + u 1) / realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) =
         realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) := by
       rw [hs, hVal01Eq, hVal23Eq, max_self, max_self, hSizeOneEqMax, min_eq_right hSizeThreeEqMax, hValSum3Eq]
     exact real_seventh_power_bound_mono he0 hMagAux hne' hMagPos hRatioEq23
@@ -2477,7 +2477,7 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
   ·
     have hSymbolEq5 : realMagnitudeHom (ArithmeticCore.DiophantineExamples.symbolOrMinorSize D S.projectedUnitValuation S.δ0 u) = realValuation S.projectedUnitValuation (∏ i, u i) *
         realValuation S.projectedUnitValuation (halfSymbol D S.δ0 (u 3 / u 1) (u 0 / u 1)) ^ 7 /
-          realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 4 := by
+          realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 4 := by
       unfold ArithmeticCore.DiophantineExamples.symbolOrMinorSize ArithmeticCore.DiophantineExamples.normalizedRankWeight
       simp only [hMaxNe15, hc, ↓reduceIte]
       rw [map_div₀, map_pow, valuation_prod_swap_halves]
@@ -2486,9 +2486,9 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
       rfl
     rw [hSymbolEq5]
     have hVal1Ne : realValuation S.projectedUnitValuation (u 1) ≠ 0 := (hpos 1).ne'
-    have hSizeZeroNeMax : realValuation S.projectedUnitValuation (u 0) ≠ realMagnitudeHom (n746359 S.projectedUnitValuation u) := fun h =>
+    have hSizeZeroNeMax : realValuation S.projectedUnitValuation (u 0) ≠ realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := fun h =>
       hc (order_zero_magnitude_comparison (S.real2 _) (matched_derivation_real_estimate S u) h)
-    have hN' : realMagnitudeHom (n746359 S.projectedUnitValuation u) =
+    have hN' : realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) =
         max (realValuation S.projectedUnitValuation (u 1)) (realValuation S.projectedUnitValuation (u 3)) := by
       rw [hN, hVal01Eq, hVal23Eq]
       simp only [max_self, max_assoc]
@@ -2497,7 +2497,7 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
       rw [not_le] at h
       apply hSizeZeroNeMax
       rw [hN', hVal01Eq, max_eq_left h.le]
-    have hSizeThreeEqMax : realValuation S.projectedUnitValuation (u 3) = realMagnitudeHom (n746359 S.projectedUnitValuation u) := by
+    have hSizeThreeEqMax : realValuation S.projectedUnitValuation (u 3) = realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := by
       rw [hN', max_eq_right hVal1Le3]
     have hSizeOneLtThree : realValuation S.projectedUnitValuation (u 1) < realValuation S.projectedUnitValuation (u 3) := by
       refine lt_of_le_of_ne hVal1Le3 (fun h => hSizeZeroNeMax ?_)
@@ -2556,7 +2556,7 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
     set X := ArithmeticCore.DiophantineExamples.scaledPairSumHalfSymbol D (S.δ d) u
     set Z := u 0 / u 3 * halfSymbol D S.δ0 (u 3 / u 1) (u 0 / u 1) / u 1
     set E := max (realValuation S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) (realValuation S.projectedUnitValuation (logDeriv2 D (u 0 / u 1))) /
-      realMagnitudeHom (n746359 S.projectedUnitValuation u)
+      realMagnitudeHom (supCoordValuation S.projectedUnitValuation u)
     have hSizeAddLe : realValuation S.projectedUnitValuation (X + Z) ≤ E := by
       rw [hXZ, real_valuation_div]
       refine (div_le_div_of_nonneg_right (hEst6.trans (mul_le_mul_of_nonneg_left
@@ -2573,23 +2573,23 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
       rw [max_comm, add_comm]
       exact max_le_max le_rfl hSizeAddLe
     have rZ : realValuation S.projectedUnitValuation Z = realValuation S.projectedUnitValuation (halfSymbol D S.δ0 (u 3 / u 1) (u 0 / u 1)) /
-        realMagnitudeHom (n746359 S.projectedUnitValuation u) := by
+        realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := by
       simp only [Z]
       rw [real_valuation_div, real_valuation_mul, real_valuation_div, hVal01Eq, hSizeThreeEqMax]
       field_simp
     have hB : realValuation S.projectedUnitValuation (∏ i, u i) *
-        realValuation S.projectedUnitValuation (halfSymbol D S.δ0 (u 3 / u 1) (u 0 / u 1)) ^ 7 / realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 4 =
+        realValuation S.projectedUnitValuation (halfSymbol D S.δ0 (u 3 / u 1) (u 0 / u 1)) ^ 7 / realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 4 =
         realValuation S.projectedUnitValuation (∏ i, u i) * realValuation S.projectedUnitValuation Z ^ 7 *
-          realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 3 := by
+          realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 3 := by
       rw [rZ]
       field_simp
     have hENonneg : 0 ≤ E := div_nonneg ((real_valuation_nonneg _ _).trans (le_max_left _ _)) hNPos.le
     have hsa : realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) =
-        realValuation S.projectedUnitValuation (u 1) / realMagnitudeHom (n746359 S.projectedUnitValuation u) := by
+        realValuation S.projectedUnitValuation (u 1) / realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) := by
       rw [hs, hVal01Eq, hVal23Eq, max_self, max_self, min_eq_left hVal1Le3]
-    have hMb : realValuation S.projectedUnitValuation (∏ i, u i) * E ^ 7 * realMagnitudeHom (n746359 S.projectedUnitValuation u) ^ 3 ≤
-        max (realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) * realMagnitudeHom (ArithmeticCore.DiophantineExamples.f670928 D S.projectedUnitValuation u))
-          (realMagnitudeHom (ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation u)) := by
+    have hMb : realValuation S.projectedUnitValuation (∏ i, u i) * E ^ 7 * realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) ^ 3 ≤
+        max (realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) * realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation u))
+          (realMagnitudeHom (ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation u)) := by
       simp only [E]
       rcases le_total (realValuation S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) (realValuation S.projectedUnitValuation (logDeriv2 D (u 0 / u 1)))
         with hle | hle
@@ -2605,7 +2605,7 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
     have cl := real_normalized_product_estimate hP0 hNPos.le (real_valuation_nonneg _ _) (real_valuation_nonneg _ _)
       hx hz hMb
     rw [hB]
-    have hRatioEq23 : realValuation S.projectedUnitValuation (u 0 + u 1) / realMagnitudeHom (n746359 S.projectedUnitValuation u) =
+    have hRatioEq23 : realValuation S.projectedUnitValuation (u 0 + u 1) / realMagnitudeHom (supCoordValuation S.projectedUnitValuation u) =
         realMagnitudeHom (pairMaxRatio S.projectedUnitValuation u) := by
       rw [hsa, hValSum1Eq]
     exact real_seventh_power_bound_mono he0 hMagAux hne' hMagPos hRatioEq23
@@ -2617,8 +2617,8 @@ theorem dim_eq_of_controlled_direction_only (hA : LocalSymbolBounds) (hS : Radiu
 namespace repaired_dim_eq_of_controlled_approx
 
 theorem coord_max_comp_perm4 {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) :
-    n746359 w (u ∘ σ) = n746359 w u := by
-  unfold n746359
+    supCoordValuation w (u ∘ σ) = supCoordValuation w u := by
+  unfold supCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ (σ i))
   · refine Finset.sup_le fun i _ => ?_
@@ -2626,10 +2626,10 @@ theorem coord_max_comp_perm4 {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 
     simpa using this
 
 theorem derivation_comp_perm {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : f670928 D w (u ∘ σ) = f670928 D w u := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : pairValuationSup D w (u ∘ σ) = pairValuationSup D w u := by
   have hp : ∀ i j, pp D w (u ∘ σ) i j = pp D w u (σ i) (σ j) := by
     intro i j; unfold pp; rw [coord_max_comp_perm4]; rfl
-  unfold f670928
+  unfold pairValuationSup
   apply le_antisymm
   · refine Finset.sup_le fun c _ => ?_
     rw [hp]
@@ -2842,8 +2842,8 @@ theorem val_half_symbol_combination_le_log_deriv {K F : Type} [Field K] [Field F
 
 theorem derivation_seventh_power_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (hδ : IsApproximateDerivation2 2 w δ) (h2 : (2 : F) ≠ 0) (v : Fin 4 → F)
-    (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) (h3 : w (v 3) = n746359 w v) :
-    max (f670928 D w v) (normalizedRankWeight D w δ (v ∘ Equiv.swap 0 2)) = max (f670928 D w v) (symbolOrMinorSize D w δ v) := by
+    (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) (h3 : w (v 3) = supCoordValuation w v) :
+    max (pairValuationSup D w v) (normalizedRankWeight D w δ (v ∘ Equiv.swap 0 2)) = max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) := by
   have hNonzero := hWitness.ne
   have hSwapFirst := hNonzero 0
   have hv1 := hNonzero 1
@@ -2888,7 +2888,7 @@ theorem derivation_seventh_power_comparison {K F : Type} [Field K] [Field F] [Al
       ← w.map_mul]
     congr 1
     field_simp
-  have hP : w ((∏ i, v i) / v 3 ^ 4) * w (logDeriv2 D (v 1 / v 3)) ^ 7 ≤ f670928 D w v := by
+  have hP : w ((∏ i, v i) / v 3 ^ 4) * w (logDeriv2 D (v 1 / v 3)) ^ 7 ≤ pairValuationSup D w v := by
     have hLinComb3 : (∏ i, v i) / v 3 ^ 4 * logDeriv2 D (v 1 / v 3) ^ 7 =
         (v 0 / v 3) * (v 2 / v 3) * (v 1 * v 3 * logDeriv2 D (v 1 / v 3) ^ 7 / v 3 ^ 2) := by
       rw [Fin.prod_univ_four]; field_simp
@@ -2900,7 +2900,7 @@ theorem derivation_seventh_power_comparison {K F : Type} [Field K] [Field F] [Al
           rw [← h3, ← w.map_pow, ← w.map_mul, hLinComb3, w.map_mul, w.map_mul,
             w.map_div (v 1 * v 3 * logDeriv2 D (v 1 / v 3) ^ 7), w.map_pow]
       _ ≤ pp D w v 1 3 := mul_le_of_le_one_left' (mul_le_one' h0 h2')
-      _ ≤ f670928 D w v := Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w v c.1 c.2)
+      _ ≤ pairValuationSup D w v := Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w v c.1 c.2)
           (Finset.mem_univ (1, 3))
   rw [hjk, hjs]
   exact seventh_power_bound_of_max_eq _ _ _ _ _ hmax hP
@@ -2926,14 +2926,14 @@ theorem derivation_permutation_estimate {K F : Type} [Field K] [Field F] [Algebr
 
 theorem derivation_error_case_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (hδ : IsApproximateDerivation2 2 w δ) (h2 : (2 : F) ≠ 0) (v : Fin 4 → F)
-    (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) (h3 : w (v 3) = n746359 w v) :
-    normalizedRankWeight D w δ v ≤ max (f670928 D w v) (symbolOrMinorSize D w δ v) := by
+    (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) (h3 : w (v 3) = supCoordValuation w v) :
+    normalizedRankWeight D w δ v ≤ max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) := by
   have hNonzero := hWitness.ne
   have hsum : v 0 + v 1 + v 2 + v 3 = 0 := by simpa [Fin.sum_univ_four] using hWitness.eq
-  have hle : ∀ i, w (v i) ≤ n746359 w v := fun i =>
+  have hle : ∀ i, w (v i) ≤ supCoordValuation w v := fun i =>
     Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ i)
-  have hn : n746359 w v ≠ 0 := by rw [← h3]; exact (Valuation.ne_zero_iff w).2 (hNonzero 3)
-  have hpos : ∀ k : ℕ, 0 < n746359 w v ^ k := fun k => zero_lt_iff.2 (pow_ne_zero k hn)
+  have hn : supCoordValuation w v ≠ 0 := by rw [← h3]; exact (Valuation.ne_zero_iff w).2 (hNonzero 3)
+  have hpos : ∀ k : ℕ, 0 < supCoordValuation w v ^ k := fun k => zero_lt_iff.2 (pow_ne_zero k hn)
   have hBotZero : v 0 + v 1 ≠ 0 := hWitness.off 0 1 (by decide)
   set h := (v 0 + v 1) / v 3 with hExpansion
   set g := v 1 / v 3 with mul_div_identity
@@ -2954,7 +2954,7 @@ theorem derivation_error_case_estimate {K F : Type} [Field K] [Field F] [Algebra
   ·
     have hPairEq : scaledPairSumHalfSymbol D δ v = h * halfSymbol D δ g h / v 1 := by
       unfold scaledPairSumHalfSymbol; rw [← mul_div_identity, hExpansion]; ring
-    have hjs : symbolOrMinorSize D w δ v = w (P * (h * halfSymbol D δ g h / v 1) ^ 7) * n746359 w v ^ 3 := by
+    have hjs : symbolOrMinorSize D w δ v = w (P * (h * halfSymbol D δ g h / v 1) ^ 7) * supCoordValuation w v ^ 3 := by
       unfold symbolOrMinorSize; rw [if_pos hN, hPairEq]
     have e1 : P * (h * halfSymbol D δ g h) ^ 7 = P * (h * halfSymbol D δ g h / v 1) ^ 7 * v 1 ^ 7 := by
       field_simp [hNonzero 1]
@@ -2964,17 +2964,17 @@ theorem derivation_error_case_estimate {K F : Type} [Field K] [Field F] [Algebra
           mul_le_mul_right (pow_le_pow_left₀ zero_le hLeLeft 7) _
       _ = w (P * (h * halfSymbol D δ g h / v 1) ^ 7) * w (v 1) ^ 7 := by
           rw [← w.map_mul h, ← w.map_pow, ← w.map_mul, e1, w.map_mul, w.map_pow]
-      _ ≤ w (P * (h * halfSymbol D δ g h / v 1) ^ 7) * n746359 w v ^ 7 :=
+      _ ≤ w (P * (h * halfSymbol D δ g h / v 1) ^ 7) * supCoordValuation w v ^ 7 :=
           mul_le_mul_right (pow_le_pow_left₀ zero_le (hle 1) 7) _
-      _ = symbolOrMinorSize D w δ v * n746359 w v ^ 4 := by rw [hjs, mul_assoc, ← pow_add]
-      _ ≤ max (f670928 D w v) (symbolOrMinorSize D w δ v) * n746359 w v ^ 4 := mul_le_mul_left (le_max_right _ _) _
+      _ = symbolOrMinorSize D w δ v * supCoordValuation w v ^ 4 := by rw [hjs, mul_assoc, ← pow_add]
+      _ ≤ max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) * supCoordValuation w v ^ 4 := mul_le_mul_left (le_max_right _ _) _
   ·
-    have hpp : pp D w v 1 3 ≤ f670928 D w v :=
+    have hpp : pp D w v 1 3 ≤ pairValuationSup D w v :=
       Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w v c.1 c.2) (Finset.mem_univ (1, 3))
-    have hProdEq58 : pp D w v 1 3 * n746359 w v ^ 4 = w (v 1) * w (v 3) * w (logDeriv2 D g) ^ 7 * n746359 w v ^ 2 := by
+    have hProdEq58 : pp D w v 1 3 * supCoordValuation w v ^ 4 = w (v 1) * w (v 3) * w (logDeriv2 D g) ^ 7 * supCoordValuation w v ^ 2 := by
       unfold pp
       rw [← mul_div_identity, w.map_mul, w.map_mul, w.map_pow, div_mul_eq_mul_div, mul_div_assoc]
-      have : n746359 w v ^ 4 / n746359 w v ^ 2 = n746359 w v ^ 2 := by
+      have : supCoordValuation w v ^ 4 / supCoordValuation w v ^ 2 = supCoordValuation w v ^ 2 := by
         rw [div_eq_iff (pow_ne_zero 2 hn), ← pow_add]
       rw [this]
     calc w (P * halfSymbol D δ g (-(1 + h)) ^ 7) = w P * w (halfSymbol D δ g (-(1 + h))) ^ 7 := by
@@ -2982,10 +2982,10 @@ theorem derivation_error_case_estimate {K F : Type} [Field K] [Field F] [Algebra
       _ ≤ w P * w (logDeriv2 D g) ^ 7 := mul_le_mul_right (pow_le_pow_left₀ zero_le hbAux4 7) _
       _ = w (v 1) * w (v 3) * w (logDeriv2 D g) ^ 7 * (w (v 0) * w (v 2)) := by
           rw [prod_four_eq, Fin.prod_univ_four, w.map_mul, w.map_mul, w.map_mul]; ac_rfl
-      _ ≤ w (v 1) * w (v 3) * w (logDeriv2 D g) ^ 7 * (n746359 w v * n746359 w v) :=
+      _ ≤ w (v 1) * w (v 3) * w (logDeriv2 D g) ^ 7 * (supCoordValuation w v * supCoordValuation w v) :=
           mul_le_mul_right (mul_le_mul' (hle 0) (hle 2)) _
-      _ = pp D w v 1 3 * n746359 w v ^ 4 := by rw [hProdEq58, sq]
-      _ ≤ max (f670928 D w v) (symbolOrMinorSize D w δ v) * n746359 w v ^ 4 :=
+      _ = pp D w v 1 3 * supCoordValuation w v ^ 4 := by rw [hProdEq58, sq]
+      _ ≤ max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) * supCoordValuation w v ^ 4 :=
           mul_le_mul_left (hpp.trans (le_max_left _ _)) _
 
 theorem valuation_sub_le_of_le {F : Type} [Field F] (w : Valuation F Γ) {x y : F} {M : Γ}
@@ -3080,8 +3080,8 @@ theorem derivation_product_difference_bound {K F : Type} [Field K] [Field F] [Al
 
 theorem derivation_quotient_difference_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (hδ : IsApproximateDerivation2 2 w δ) (h2 : (2 : F) ≠ 0) (v : Fin 4 → F)
-    (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) (h3 : w (v 3) = n746359 w v) :
-    normalizedRankWeight D w δ (v ∘ Equiv.swap 0 1) ≤ max (f670928 D w v) (symbolOrMinorSize D w δ v) := by
+    (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) (h3 : w (v 3) = supCoordValuation w v) :
+    normalizedRankWeight D w δ (v ∘ Equiv.swap 0 1) ≤ max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) := by
   have hThirdNe4 : v 3 ≠ 0 := hWitness.ne 3
   have hValEq61 : v 1 ≠ 0 := hWitness.ne 1
   have hFirstLe11 : v 0 ≠ 0 := hWitness.ne 0
@@ -3097,7 +3097,7 @@ theorem derivation_quotient_difference_bound {K F : Type} [Field K] [Field F] [A
   have q0 : w (v 0 / v 3) ≤ 1 := valuation_div_bound w hThirdNe4 (hle 0)
   have hRatio1Le : w (v 1 / v 3) ≤ 1 := valuation_div_bound w hThirdNe4 (hle 1)
   have hRatio2Le : w (v 2 / v 3) ≤ 1 := valuation_div_bound w hThirdNe4 (hle 2)
-  have hep : ∀ i j, pp D w v i j ≤ f670928 D w v := fun i j =>
+  have hep : ∀ i j, pp D w v i j ≤ pairValuationSup D w v := fun i j =>
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w v c.1 c.2) (Finset.mem_univ (i, j))
   have hpp : ∀ i j, pp D w v i j = w (v i * v j * logDeriv2 D (v i / v j) ^ 7 / v 3 ^ 2) := by
     intro i j
@@ -3181,7 +3181,7 @@ theorem derivation_quotient_difference_bound {K F : Type} [Field K] [Field F] [A
       field_simp
     rw [e]
     exact valuation_mul_constant w _ _ (by rw [map_pow]; exact pow_le_one' hRatio1Le 7)
-  have hFineThree : w (P * logDeriv2 D (v 0 / v 3) ^ 7) ≤ f670928 D w v := by
+  have hFineThree : w (P * logDeriv2 D (v 0 / v 3) ^ 7) ≤ pairValuationSup D w v := by
     have e : P * logDeriv2 D (v 0 / v 3) ^ 7 =
         v 0 * v 3 * logDeriv2 D (v 0 / v 3) ^ 7 / v 3 ^ 2 * (v 1 / v 3 * (v 2 / v 3)) := by
       rw [hP]
@@ -3190,7 +3190,7 @@ theorem derivation_quotient_difference_bound {K F : Type} [Field K] [Field F] [A
     refine (valuation_mul_constant w _ _ ?_).trans ((hpp 0 3).symm.le.trans (hep 0 3))
     rw [map_mul]
     exact mul_le_one' hRatio1Le hRatio2Le
-  have hTerm0Le : w (P * (v 0 / v 3 * logDeriv2 D (v 0 / v 3)) ^ 7) ≤ f670928 D w v := by
+  have hTerm0Le : w (P * (v 0 / v 3 * logDeriv2 D (v 0 / v 3)) ^ 7) ≤ pairValuationSup D w v := by
     have e : P * (v 0 / v 3 * logDeriv2 D (v 0 / v 3)) ^ 7 =
         v 0 * v 3 * logDeriv2 D (v 0 / v 3) ^ 7 / v 3 ^ 2 *
           (v 1 / v 3 * (v 2 / v 3) * (v 0 / v 3) ^ 7) := by
@@ -3200,7 +3200,7 @@ theorem derivation_quotient_difference_bound {K F : Type} [Field K] [Field F] [A
     refine (valuation_mul_constant w _ _ ?_).trans ((hpp 0 3).symm.le.trans (hep 0 3))
     rw [map_mul, map_mul, map_pow]
     exact mul_le_one' (mul_le_one' hRatio1Le hRatio2Le) (pow_le_one' q0 7)
-  have hTerm1Le : w (P * (v 1 / v 3 * logDeriv2 D (v 1 / v 3)) ^ 7) ≤ f670928 D w v := by
+  have hTerm1Le : w (P * (v 1 / v 3 * logDeriv2 D (v 1 / v 3)) ^ 7) ≤ pairValuationSup D w v := by
     have e : P * (v 1 / v 3 * logDeriv2 D (v 1 / v 3)) ^ 7 =
         v 1 * v 3 * logDeriv2 D (v 1 / v 3) ^ 7 / v 3 ^ 2 *
           (v 0 / v 3 * (v 2 / v 3) * (v 1 / v 3) ^ 7) := by
@@ -3269,18 +3269,18 @@ theorem mul_div_fourth_le_div_sq (X Y N : Γ) (hN : N ≠ 0) (hY : Y ≤ N ^ 2) 
 theorem derivation_fourth_power_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v)
     (i j a b : Fin 4) (hp : ∏ l, v l = v i * v j * (v a * v b)) :
-    w (∏ l, v l) * w (logDeriv2 D (v i / v j)) ^ 7 / n746359 w v ^ 4 ≤ f670928 D w v := by
-  have hle : ∀ l, w (v l) ≤ n746359 w v := fun l =>
+    w (∏ l, v l) * w (logDeriv2 D (v i / v j)) ^ 7 / supCoordValuation w v ^ 4 ≤ pairValuationSup D w v := by
+  have hle : ∀ l, w (v l) ≤ supCoordValuation w v := fun l =>
     Finset.le_sup (f := fun l => w (v l)) (Finset.mem_univ l)
-  have hN : n746359 w v ≠ 0 := by
+  have hN : supCoordValuation w v ≠ 0 := by
     intro h
     have h0 := hle 0
     rw [h] at h0
     exact hWitness.ne 0 ((Valuation.zero_iff w).1 (le_antisymm h0 zero_le))
-  have hab : w (v a * v b) ≤ n746359 w v ^ 2 := by
+  have hab : w (v a * v b) ≤ supCoordValuation w v ^ 2 := by
     rw [map_mul, sq]
     exact mul_le_mul' (hle a) (hle b)
-  have h1 : w (∏ l, v l) * w (logDeriv2 D (v i / v j)) ^ 7 / n746359 w v ^ 4 ≤ pp D w v i j := by
+  have h1 : w (∏ l, v l) * w (logDeriv2 D (v i / v j)) ^ 7 / supCoordValuation w v ^ 4 ≤ pp D w v i j := by
     unfold pp
     have hq : w (∏ l, v l) * w (logDeriv2 D (v i / v j)) ^ 7 =
         w (v i * v j * logDeriv2 D (v i / v j) ^ 7) * w (v a * v b) := by
@@ -3295,7 +3295,7 @@ theorem derivation_fourth_power_bound {K F : Type} [Field K] [Field F] [Algebra 
 theorem derivation_normalized_product_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (hδ : IsApproximateDerivation2 2 w δ) (h2 : (2 : F) ≠ 0) (v : Fin 4 → F)
     (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) :
-    normalizedRankWeight D w δ (v ∘ Equiv.swap 0 3) ≤ max (f670928 D w v) (max (normalizedRankWeight D w δ v)
+    normalizedRankWeight D w δ (v ∘ Equiv.swap 0 3) ≤ max (pairValuationSup D w v) (max (normalizedRankWeight D w δ v)
       (max (normalizedRankWeight D w δ (v ∘ Equiv.swap 0 1)) (normalizedRankWeight D w δ (v ∘ Equiv.swap 0 2)))) := by
   have hNonzero := hWitness.ne
   have h0 := hNonzero 0
@@ -3307,7 +3307,7 @@ theorem derivation_normalized_product_bound {K F : Type} [Field K] [Field F] [Al
     (div_ne_zero (hNonzero 1) h3) (div_ne_zero (hNonzero 2) h3) (div_ne_zero h0 h3) (div_ne_zero h3 h0) hxr
   rw [← e1, ← e2] at hS
   set A := w (∏ l, v l)
-  set N := n746359 w v
+  set N := supCoordValuation w v
   let f : Γ → Γ := fun t => A * t ^ 7 / N ^ 4
   have hf : Monotone f := fun s t hst => by
     simp only [f, div_eq_mul_inv]
@@ -3343,7 +3343,7 @@ theorem derivation_normalized_product_bound {K F : Type} [Field K] [Field F] [Al
   refine (hf hIndexJ).trans ?_
   simp only [hf.map_max]
   have hep : ∀ (i j a b : Fin 4), ∏ l, v l = v i * v j * (v a * v b) →
-      f (w (logDeriv2 D (v i / v j))) ≤ f670928 D w v := fun i j a b hp =>
+      f (w (logDeriv2 D (v i / v j))) ≤ pairValuationSup D w v := fun i j a b hp =>
     derivation_fourth_power_bound D w v hWitness i j a b hp
   have hProdPerm3 := Fin.prod_univ_four v
   refine max_le (max_le (max_le ?_ ?_) ?_) (max_le (max_le ?_ ?_) (max_le ?_ ?_))
@@ -3383,21 +3383,21 @@ theorem dim_pow_of_ne_zero4 {a : Γ} (ha : a ≠ 0) (n : ℕ) : size2 (a ^ n) = 
 
 theorem derivation_dim_bound2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) :
-    localValuationBound D w δ v ≤ max (f670928 D w v) (symbolOrMinorSize D w δ v) ^ 14 := by
-  set e := f670928 D w v
+    localValuationBound D w δ v ≤ max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) ^ 14 := by
+  set e := pairValuationSup D w v
   set j := symbolOrMinorSize D w δ v
   set M := max e j
-  have hA : n746359 w v ≠ 0 := by
+  have hA : supCoordValuation w v ≠ 0 := by
     have h0 : w (v 0) ≠ 0 := (map_ne_zero w).mpr (hWitness.ne 0)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr h0)
       (Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ 0)))
-  have hle : ∀ i, w (v i) ≤ n746359 w v := fun i =>
+  have hle : ∀ i, w (v i) ≤ supCoordValuation w v := fun i =>
     Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ i)
   have hs1 : pairMaxRatio w v ≤ 1 := by
     unfold pairMaxRatio
     rw [div_eq_mul_inv, ← mul_inv_cancel₀ hA]
     exact mul_le_mul_left (le_trans (min_le_left _ _) (max_le (hle 0) (hle 1))) _
-  have hbs : w (v 0 + v 1) / n746359 w v ≤ pairMaxRatio w v := by
+  have hbs : w (v 0 + v 1) / supCoordValuation w v ≤ pairMaxRatio w v := by
     unfold pairMaxRatio
     rw [div_eq_mul_inv, div_eq_mul_inv]
     refine mul_le_mul_left (le_min ?_ ?_) _
@@ -3405,13 +3405,13 @@ theorem derivation_dim_bound2 {K F : Type} [Field K] [Field F] [Algebra K F] (D 
     · exact le_trans hN.2.2.le (le_max_right _ _)
   have hELeM : e ≤ M := le_max_left _ _
   have hJLeM2 : j ≤ M := le_max_right _ _
-  have hNormLeM : o153732 D w v ≤ M := le_trans hN.1.le hELeM
+  have hNormLeM : pairValuationMax D w v ≤ M := le_trans hN.1.le hELeM
   have hProdLe41 : pairMaxRatio w v * e ≤ M := le_trans (mul_le_of_le_one_left' hs1) hELeM
   have hPowLe83 : M ^ 14 = (M ^ 2) ^ 7 := by rw [← pow_mul]
-  have h2 : (w (v 0 + v 1) / n746359 w v) ^ 7 * e ^ 2 / pairMaxRatio w v ^ 5 ≤ M ^ 2 := by
+  have h2 : (w (v 0 + v 1) / supCoordValuation w v) ^ 7 * e ^ 2 / pairMaxRatio w v ^ 5 ≤ M ^ 2 := by
     by_cases hs0 : pairMaxRatio w v = 0
     · simp [hs0]
-    · calc (w (v 0 + v 1) / n746359 w v) ^ 7 * e ^ 2 / pairMaxRatio w v ^ 5
+    · calc (w (v 0 + v 1) / supCoordValuation w v) ^ 7 * e ^ 2 / pairMaxRatio w v ^ 5
             ≤ pairMaxRatio w v ^ 7 * e ^ 2 / pairMaxRatio w v ^ 5 := by
               rw [div_eq_mul_inv, div_eq_mul_inv (pairMaxRatio w v ^ 7 * e ^ 2)]
               exact mul_le_mul_left (mul_le_mul_left (pow_le_pow_left' hbs 7) _) _
@@ -3433,19 +3433,19 @@ theorem derivation_dim_bound2 {K F : Type} [Field K] [Field F] [Algebra K F] (D 
 
 theorem derivation_dim_comparison2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v)
-    (hn : o153732 D w v ≠ 0) (hl : size2 (o153732 D w v) = size2 (f670928 D w v)) :
-    size2 (localValuationBound D w δ v) = size2 (max (f670928 D w v) (symbolOrMinorSize D w δ v) ^ 14) := by
-  have he : f670928 D w v ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le hN.1)
-  have h1 : (f670928 D w v * o153732 D w v) ^ 7 ≤ localValuationBound D w δ v := by
+    (hn : pairValuationMax D w v ≠ 0) (hl : size2 (pairValuationMax D w v) = size2 (pairValuationSup D w v)) :
+    size2 (localValuationBound D w δ v) = size2 (max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) ^ 14) := by
+  have he : pairValuationSup D w v ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le hN.1)
+  have h1 : (pairValuationSup D w v * pairValuationMax D w v) ^ 7 ≤ localValuationBound D w δ v := by
     unfold localValuationBound; exact le_trans (le_max_left _ _) (le_max_left _ _)
   have h4 : symbolOrMinorSize D w δ v ^ 14 ≤ localValuationBound D w δ v := by
     unfold localValuationBound; exact le_trans (le_max_right _ _) (le_max_right _ _)
-  have hProdPowNe : (f670928 D w v * o153732 D w v) ^ 7 ≠ 0 := pow_ne_zero 7 (mul_ne_zero he hn)
+  have hProdPowNe : (pairValuationSup D w v * pairValuationMax D w v) ^ 7 ≠ 0 := pow_ne_zero 7 (mul_ne_zero he hn)
   have hz : localValuationBound D w δ v ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr hProdPowNe) h1)
   apply le_antisymm (dim_mono_of_ne_zero5 hz (derivation_dim_bound2 D w δ v hWitness hN))
-  rcases le_total (symbolOrMinorSize D w δ v) (f670928 D w v) with hLe68 | hGe4
+  rcases le_total (symbolOrMinorSize D w δ v) (pairValuationSup D w v) with hLe68 | hGe4
   · rw [max_eq_left hLe68]
-    calc size2 (f670928 D w v ^ 14) = size2 ((f670928 D w v * o153732 D w v) ^ 7) := by
+    calc size2 (pairValuationSup D w v ^ 14) = size2 ((pairValuationSup D w v * pairValuationMax D w v) ^ 7) := by
           rw [dim_pow_of_ne_zero4 he, dim_pow_of_ne_zero4 (mul_ne_zero he hn),
             dim_mul_of_ne_zero5 he hn, hl]
           push_cast; ring
@@ -3497,30 +3497,30 @@ theorem exists_monotone_dim_projection : ∃ ρ : Γ →*₀ WithZero (Multiplic
 theorem projected_derivation_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (ρ : Γ →*₀ WithZero (Multiplicative ℝ)) (hm : Monotone ρ)
     (w w' : Valuation F Γ) (hw : ∀ g, ρ (w g) = ρ (w' g)) (v : Fin 4 → F) :
-    ρ (f670928 D w v) = ρ (f670928 D w' v) ∧ ρ (o153732 D w v) = ρ (o153732 D w' v) := by
+    ρ (pairValuationSup D w v) = ρ (pairValuationSup D w' v) ∧ ρ (pairValuationMax D w v) = ρ (pairValuationMax D w' v) := by
   have hsup : ∀ {ι : Type} (s : Finset ι) (f : ι → Γ), ρ (s.sup f) = s.sup (ρ ∘ f) :=
     fun s f => Finset.apply_sup_eq_sup_comp_of_linearOrder ρ hm (map_zero ρ)
-  have hn : ρ (n746359 w v) = ρ (n746359 w' v) := by
-    unfold n746359; rw [hsup, hsup]; congr 1; funext i; exact hw _
+  have hn : ρ (supCoordValuation w v) = ρ (supCoordValuation w' v) := by
+    unfold supCoordValuation; rw [hsup, hsup]; congr 1; funext i; exact hw _
   have hp : ∀ a b, ρ (pp D w v a b) = ρ (pp D w' v a b) := by
     intro a b
     simp only [pp, map_div₀, map_pow, hn, hw]
   refine ⟨?_, ?_⟩
-  · unfold f670928; rw [hsup, hsup]; congr 1; funext c
+  · unfold pairValuationSup; rw [hsup, hsup]; congr 1; funext c
     exact hp c.1 c.2
-  · unfold o153732; rw [hm.map_max, hm.map_max, hp, hp]
+  · unfold pairValuationMax; rw [hm.map_max, hm.map_max, hp, hp]
 
 theorem projected_derivation_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) :
-    o153732 D w v ≤ f670928 D w v ∧ f670928 D w v ≠ 0 := by
-  have hpe : ∀ a b, pp D w v a b ≤ f670928 D w v := fun a b =>
+    pairValuationMax D w v ≤ pairValuationSup D w v ∧ pairValuationSup D w v ≠ 0 := by
+  have hpe : ∀ a b, pp D w v a b ≤ pairValuationSup D w v := fun a b =>
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w v c.1 c.2) (Finset.mem_univ (a, b))
   refine ⟨max_le (hpe 0 1) (hpe 2 3), ?_⟩
   obtain ⟨a, b, hab⟩ := hWitness.exists_nondegenerate_index
   have hx : v a / v b ≠ 0 := div_ne_zero (hWitness.ne a) (hWitness.ne b)
   have hom : logDeriv2 D (v a / v b) ≠ 0 := div_ne_zero hab hx
-  have hnA : n746359 w v ≠ 0 := by
-    have h1 : w (v 0) ≤ n746359 w v := Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ 0)
+  have hnA : supCoordValuation w v ≠ 0 := by
+    have h1 : w (v 0) ≤ supCoordValuation w v := Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ 0)
     have h2 : w (v 0) ≠ 0 := (Valuation.ne_zero_iff w).2 (hWitness.ne 0)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 h2) h1)
   have hpp : pp D w v a b ≠ 0 := by
@@ -3532,19 +3532,19 @@ theorem projected_derivation_comparison {K F : Type} [Field K] [Field F] [Algebr
 theorem projected_derivation_estimate (K F : Type) [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (i : Fin 3)
     (h0 : ¬ HasSubmaximalPairing D S.projectedUnitValuation u) :
-    o153732 D (S.w d) (permutePairing i u) ≠ 0 ∧ size2 (o153732 D (S.w d) (permutePairing i u)) = size2 (f670928 D (S.w d) (permutePairing i u)) := by
+    pairValuationMax D (S.w d) (permutePairing i u) ≠ 0 ∧ size2 (pairValuationMax D (S.w d) (permutePairing i u)) = size2 (pairValuationSup D (S.w d) (permutePairing i u)) := by
   obtain ⟨ρ, hm, hlg, hρ⟩ := exists_monotone_dim_projection
   have hw : ∀ g, ρ (S.w d g) = ρ (S.projectedUnitValuation g) := fun g =>
     hρ _ _ (by rw [Valuation.zero_iff, Valuation.zero_iff]) (S.size d g)
   have hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D (permutePairing i u) := matched_basic_comp_perm5 hu (Equiv.swap 1 i.succ)
   obtain ⟨hCoordFirst, hCoordSecond⟩ := projected_derivation_comparison D S.projectedUnitValuation (permutePairing i u) hWitness
-  have hep : f670928 D S.projectedUnitValuation (permutePairing i u) = f670928 D S.projectedUnitValuation u := derivation_comp_perm D S.projectedUnitValuation u (Equiv.swap 1 i.succ)
-  have hNormEqMax2 : o153732 D S.projectedUnitValuation (permutePairing i u) = f670928 D S.projectedUnitValuation (permutePairing i u) := by
+  have hep : pairValuationSup D S.projectedUnitValuation (permutePairing i u) = pairValuationSup D S.projectedUnitValuation u := derivation_comp_perm D S.projectedUnitValuation u (Equiv.swap 1 i.succ)
+  have hNormEqMax2 : pairValuationMax D S.projectedUnitValuation (permutePairing i u) = pairValuationSup D S.projectedUnitValuation (permutePairing i u) := by
     refine le_antisymm hCoordFirst ?_
     rw [hep]
     exact not_lt.1 fun h => h0 ⟨i, h⟩
   obtain ⟨he, hn⟩ := projected_derivation_bound D ρ hm (S.w d) S.projectedUnitValuation hw (permutePairing i u)
-  have hRhoNormEq : ρ (o153732 D (S.w d) (permutePairing i u)) = ρ (f670928 D (S.w d) (permutePairing i u)) := by
+  have hRhoNormEq : ρ (pairValuationMax D (S.w d) (permutePairing i u)) = ρ (pairValuationSup D (S.w d) (permutePairing i u)) := by
     rw [hn, hNormEqMax2, he]
   refine ⟨?_, hlg _ _ hRhoNormEq⟩
   refine (map_ne_zero ρ).1 ?_
@@ -3587,10 +3587,10 @@ theorem derivation_coordinate_permutation {K F : Type} [Field K] [Field F] [Alge
 
 theorem derivation_permuted_product_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (u : Fin 4 → F) (ρ : Perm (Fin 4)) :
-    o153732 D w (u ∘ ρ) = max (pp D w u (ρ 0) (ρ 1)) (pp D w u (ρ 2) (ρ 3)) := by
+    pairValuationMax D w (u ∘ ρ) = max (pp D w u (ρ 0) (ρ 1)) (pp D w u (ρ 2) (ρ 3)) := by
   have hp : ∀ i j, pp D w (u ∘ ρ) i j = pp D w u (ρ i) (ρ j) := by
     intro i j; unfold pp; rw [coord_max_comp_perm4]; rfl
-  unfold o153732; rw [hp, hp]
+  unfold pairValuationMax; rw [hp, hp]
 
 theorem derivation_permuted_sup_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (h0 : ¬ HasSubmaximalPairing D w u) (π : Perm (Fin 4)) :
@@ -3624,9 +3624,9 @@ theorem derivation_permuted_sup_bound {K F : Type} [Field K] [Field F] [Algebra 
 
 theorem derivation_distinct_case_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) :
-    w (v 0) = w (v 1) ∧ w (v 2) = w (v 3) ∧ (w (v 3) = n746359 w v ∨ w (v 1) = n746359 w v) ∧
+    w (v 0) = w (v 1) ∧ w (v 2) = w (v 3) ∧ (w (v 3) = supCoordValuation w v ∨ w (v 1) = supCoordValuation w v) ∧
       LocalConfiguration D w (v ∘ ⇑(Equiv.swap 0 2 * Equiv.swap 1 3 : Perm (Fin 4))) ∧
-      o153732 D w (v ∘ ⇑(Equiv.swap 0 2 * Equiv.swap 1 3 : Perm (Fin 4))) = o153732 D w v := by
+      pairValuationMax D w (v ∘ ⇑(Equiv.swap 0 2 * Equiv.swap 1 3 : Perm (Fin 4))) = pairValuationMax D w v := by
   have hs : v 0 + v 1 + (v 2 + v 3) = 0 := by
     have := hWitness.eq
     simp only [Fin.sum_univ_four] at this
@@ -3640,7 +3640,7 @@ theorem derivation_distinct_case_estimate {K F : Type} [Field K] [Field F] [Alge
     have := Valuation.map_sub_eq_of_lt_right w hLtMax2
     have hSumRel4 : -(v 0 + v 1) - v 3 = v 2 := by linear_combination -hs
     rwa [hSumRel4] at this
-  have hA : n746359 w v = max (w (v 1)) (w (v 3)) := by
+  have hA : supCoordValuation w v = max (w (v 1)) (w (v 3)) := by
     apply le_antisymm
     · refine Finset.sup_le fun i _ => ?_
       fin_cases i
@@ -3656,8 +3656,8 @@ theorem derivation_distinct_case_estimate {K F : Type} [Field K] [Field F] [Alge
   have hBound161 : (Equiv.swap 0 2 * Equiv.swap 1 3 : Perm (Fin 4)) 3 = 1 := by decide
   have hp : ∀ (σ : Perm (Fin 4)) i j, pp D w (v ∘ ⇑σ) i j = pp D w v (σ i) (σ j) := by
     intro σ i j; unfold pp; rw [coord_max_comp_perm4]; rfl
-  have hn : o153732 D w (v ∘ ⇑(Equiv.swap 0 2 * Equiv.swap 1 3 : Perm (Fin 4))) = o153732 D w v := by
-    unfold o153732
+  have hn : pairValuationMax D w (v ∘ ⇑(Equiv.swap 0 2 * Equiv.swap 1 3 : Perm (Fin 4))) = pairValuationMax D w v := by
+    unfold pairValuationMax
     rw [hp, hp, s0, s1, s2, hBound161, max_comm]
   have hb : v 2 + v 3 = -(v 0 + v 1) := by linear_combination hs
   refine ⟨e0, e2, ?_, ⟨?_, ?_, ?_⟩, hn⟩
@@ -3693,11 +3693,11 @@ theorem dim_pow_of_base_ne_zero {a : Γ} (ha : a ≠ 0) (n : ℕ) : size2 (a ^ n
   rfl
 
 theorem derivation_power_dim_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (x : Fin 4 → F) (hx : ArithmeticCore.DiophantineExamples.NondegenerateSolution D x) : f670928 D w x ≠ 0 := by
+    (w : Valuation F Γ) (x : Fin 4 → F) (hx : ArithmeticCore.DiophantineExamples.NondegenerateSolution D x) : pairValuationSup D w x ≠ 0 := by
   obtain ⟨i, j, hij⟩ := hx.exists_nondegenerate_index
-  have hn : n746359 w x ≠ 0 := by
+  have hn : supCoordValuation w x ≠ 0 := by
     intro h
-    have h0 : w (x 0) ≤ n746359 w x :=
+    have h0 : w (x 0) ≤ supCoordValuation w x :=
       Finset.le_sup (f := fun i => w (x i)) (Finset.mem_univ 0)
     rw [h] at h0
     exact ((Valuation.ne_zero_iff w).mpr (hx.ne 0)) (le_antisymm h0 zero_le')
@@ -3725,10 +3725,10 @@ theorem coordinate_sup_factor_comparison (e0 e1 : Γ) (leftFamily f1 : Fin 4 →
 
 theorem derivation_coordinate_sup_estimate (K F : Type) [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (x : Fin 4 → F) (hx : ArithmeticCore.DiophantineExamples.NondegenerateSolution D x) :
-    size2 (max (f670928 D (S.w d) x) (Finset.univ.sup fun k => normalizedRankWeight D (S.w d) (S.δ d) (x ∘ Equiv.swap 0 k)) ^ 14) =
-      size2 (max (f670928 D S.projectedUnitValuation x) (Finset.univ.sup fun k => normalizedRankWeight D S.projectedUnitValuation S.δ0 (x ∘ Equiv.swap 0 k)) ^ 14) := by
-  have hC : ∀ k, size2 (max (f670928 D (S.w d) x) (normalizedRankWeight D (S.w d) (S.δ d) (x ∘ Equiv.swap 0 k))) =
-      size2 (max (f670928 D S.projectedUnitValuation x) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (x ∘ Equiv.swap 0 k))) := by
+    size2 (max (pairValuationSup D (S.w d) x) (Finset.univ.sup fun k => normalizedRankWeight D (S.w d) (S.δ d) (x ∘ Equiv.swap 0 k)) ^ 14) =
+      size2 (max (pairValuationSup D S.projectedUnitValuation x) (Finset.univ.sup fun k => normalizedRankWeight D S.projectedUnitValuation S.δ0 (x ∘ Equiv.swap 0 k)) ^ 14) := by
+  have hC : ∀ k, size2 (max (pairValuationSup D (S.w d) x) (normalizedRankWeight D (S.w d) (S.δ d) (x ∘ Equiv.swap 0 k))) =
+      size2 (max (pairValuationSup D S.projectedUnitValuation x) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (x ∘ Equiv.swap 0 k))) := by
     intro k
     have := dim_max_pair_rank_eq_base K F D S d (x ∘ Equiv.swap 0 k)
     rwa [derivation_comp_perm, derivation_comp_perm] at this
@@ -3744,14 +3744,14 @@ theorem derivation_coordinate_sup_estimate (K F : Type) [Field K] [Field F] [Alg
 
 theorem derivation_case_combination {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (hδ : IsApproximateDerivation2 2 w δ) (h2 : (2 : F) ≠ 0) (v : Fin 4 → F)
-    (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) (h3 : w (v 3) = n746359 w v) :
-    max (f670928 D w v) (symbolOrMinorSize D w δ v) =
-      max (f670928 D w v) (Finset.univ.sup fun k => normalizedRankWeight D w δ (v ∘ Equiv.swap 0 k)) := by
+    (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (hN : LocalConfiguration D w v) (h3 : w (v 3) = supCoordValuation w v) :
+    max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) =
+      max (pairValuationSup D w v) (Finset.univ.sup fun k => normalizedRankWeight D w δ (v ∘ Equiv.swap 0 k)) := by
   have hD := derivation_seventh_power_comparison D w δ hδ h2 v hWitness hN h3
   have hENonneg := derivation_error_case_estimate D w δ hδ h2 v hWitness hN h3
   have hBound2 := derivation_quotient_difference_bound D w δ hδ h2 v hWitness hN h3
   have hF := derivation_normalized_product_bound D w δ hδ h2 v hWitness
-  have hSwapBound : normalizedRankWeight D w δ (v ∘ Equiv.swap 0 2) ≤ max (f670928 D w v) (symbolOrMinorSize D w δ v) := by
+  have hSwapBound : normalizedRankWeight D w δ (v ∘ Equiv.swap 0 2) ≤ max (pairValuationSup D w v) (symbolOrMinorSize D w δ v) := by
     rw [← hD]; exact le_max_right _ _
   apply le_antisymm
   · rw [← hD]
@@ -3772,7 +3772,7 @@ theorem repaired_dim_eq_of_controlled_approx (hA : LocalSymbolBounds) (hS : Radi
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hLevel34 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hq : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (d : S.Dir)
-    (i : Fin 3) (hi : o153732 D (S.w d) (permutePairing i u) < f670928 D (S.w d) u) (h0 : ¬ HasSubmaximalPairing D S.projectedUnitValuation u) (hN : LocalConfiguration D (S.w d) (permutePairing i u)) :
+    (i : Fin 3) (hi : pairValuationMax D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) u) (h0 : ¬ HasSubmaximalPairing D S.projectedUnitValuation u) (hN : LocalConfiguration D (S.w d) (permutePairing i u)) :
     size2 (localValuationBound D (S.w d) (S.δ d) (permutePairing i u)) = size2 (pairingGrowth D S.projectedUnitValuation S.δ0 u) := by
   obtain ⟨hDirSpec2, hSecondNe5, -⟩ := two_lt_one_and_strict_gap_transfer K F D S d
   have h2 : (2 : F) ≠ 0 := by
@@ -3783,8 +3783,8 @@ theorem repaired_dim_eq_of_controlled_approx (hA : LocalSymbolBounds) (hS : Radi
     exact h
   have hS0 := hS K F D u hu S.projectedUnitValuation S.δ0 q0 hSecondNe5 S.generatorPencil2 hLevel34
   have key : ∀ (x : Fin 4 → F) (π : Perm (Fin 4)), x = u ∘ π → ArithmeticCore.DiophantineExamples.NondegenerateSolution D x →
-      LocalConfiguration D (S.w d) x → S.w d (x 3) = n746359 (S.w d) x → o153732 D (S.w d) x ≠ 0 →
-      size2 (o153732 D (S.w d) x) = size2 (f670928 D (S.w d) x) →
+      LocalConfiguration D (S.w d) x → S.w d (x 3) = supCoordValuation (S.w d) x → pairValuationMax D (S.w d) x ≠ 0 →
+      size2 (pairValuationMax D (S.w d) x) = size2 (pairValuationSup D (S.w d) x) →
       size2 (localValuationBound D (S.w d) (S.δ d) x) = size2 (pairingGrowth D S.projectedUnitValuation S.δ0 u) := by
     intro x π hPerm hx hX2 h3 hn hl
     rw [repaired_dim_eq_of_controlled_approx.derivation_dim_comparison2 D (S.w d) (S.δ d) x hx hX2 hn hl,
@@ -3931,7 +3931,7 @@ def derivationHalfLog {K F : Type} [Field K] [Field F] [Algebra K F] (D : Deriva
     (halfLogDerivative δ y - halfLogDerivative δ c) * (logDeriv2 D x - logDeriv2 D c)
 
 def coordinateError {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) (γ : Γ) : Γ :=
-  w (∏ i, u i) * γ ^ 7 / n746359 w u ^ 4
+  w (∏ i, u i) * γ ^ 7 / supCoordValuation w u ^ 4
 
 theorem coordinate_error_bound {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) :
     Monotone (coordinateError w u) := by
@@ -4024,8 +4024,8 @@ theorem matched_half_log_estimate {K F : Type} [Field K] [Field F] [Algebra K F]
     exact ⟨σ.symm i, σ.symm j, by simpa using h⟩
 
 theorem coordinate_error_sup_bound {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (σ : Perm (Fin 4)) : n746359 w (u ∘ σ) = n746359 w u := by
-  unfold n746359
+    (σ : Perm (Fin 4)) : supCoordValuation w (u ∘ σ) = supCoordValuation w u := by
+  unfold supCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ (σ i))
   · refine Finset.sup_le fun i _ => ?_
@@ -4033,10 +4033,10 @@ theorem coordinate_error_sup_bound {F : Type} [Field F] (w : Valuation F Γ) (u 
     simpa using this
 
 theorem derivation_coordinate_error_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : f670928 D w (u ∘ σ) = f670928 D w u := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : pairValuationSup D w (u ∘ σ) = pairValuationSup D w u := by
   have hp : ∀ i j, pp D w (u ∘ σ) i j = pp D w u (σ i) (σ j) := by
     intro i j; unfold pp; rw [coordinate_error_sup_bound]; rfl
-  unfold f670928
+  unfold pairValuationSup
   apply le_antisymm
   · refine Finset.sup_le fun c _ => ?_
     rw [hp]
@@ -4047,7 +4047,7 @@ theorem derivation_coordinate_error_bound {K F : Type} [Field K] [Field F] [Alge
     simpa [hp] using this
 
 theorem coordinate_error_comparison {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) (i : Fin 4) :
-    w (u i) ≤ n746359 w u :=
+    w (u i) ≤ supCoordValuation w u :=
   Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
 
 theorem le_max_trans_same_right {a b c e : Γ} (h1 : a ≤ max b e) (h2 : b ≤ max c e) : a ≤ max c e :=
@@ -4062,11 +4062,11 @@ theorem coordinate_error_max_bound {F : Type} [Field F] (w : Valuation F Γ) (u 
 
 theorem derivation_error_propagation {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (hu : ∀ i, u i ≠ 0) {x y : Fin 4} (hxy : x ≠ y) :
-    coordinateError w u (w (logDeriv2 D (u x / u y))) ≤ f670928 D w u := by
-  have hN : n746359 w u ≠ 0 := fun h => hu 0 ((map_eq_zero w).mp
+    coordinateError w u (w (logDeriv2 D (u x / u y))) ≤ pairValuationSup D w u := by
+  have hN : supCoordValuation w u ≠ 0 := fun h => hu 0 ((map_eq_zero w).mp
     (le_antisymm (h ▸ coordinate_error_comparison w u 0) zero_le))
   have hy : y ∈ Finset.univ.erase x := Finset.mem_erase.2 ⟨hxy.symm, Finset.mem_univ y⟩
-  have hProdLe : w (∏ i ∈ (Finset.univ.erase x).erase y, u i) ≤ n746359 w u ^ 2 := by
+  have hProdLe : w (∏ i ∈ (Finset.univ.erase x).erase y, u i) ≤ supCoordValuation w u ^ 2 := by
     rw [map_prod]
     have hc : ((Finset.univ.erase x).erase y).card = 2 := by
       rw [Finset.card_erase_of_mem hy, Finset.card_erase_of_mem (Finset.mem_univ x)]
@@ -4075,22 +4075,22 @@ theorem derivation_error_propagation {K F : Type} [Field K] [Field F] [Algebra K
     exact Finset.prod_le_pow_card _ _ _ fun i _ => coordinate_error_comparison w u i
   have hProdPerm3 : ∏ i, u i = u x * (u y * ∏ i ∈ (Finset.univ.erase x).erase y, u i) := by
     rw [Finset.mul_prod_erase _ u hy, Finset.mul_prod_erase _ u (Finset.mem_univ x)]
-  have h4 : n746359 w u ^ 4 = n746359 w u ^ 2 * n746359 w u ^ 2 := by rw [← pow_add]
+  have h4 : supCoordValuation w u ^ 4 = supCoordValuation w u ^ 2 * supCoordValuation w u ^ 2 := by rw [← pow_add]
   calc coordinateError w u (w (logDeriv2 D (u x / u y)))
-      ≤ w (u x) * w (u y) * w (logDeriv2 D (u x / u y)) ^ 7 * n746359 w u ^ 2 / (n746359 w u ^ 2 * n746359 w u ^ 2) := by
+      ≤ w (u x) * w (u y) * w (logDeriv2 D (u x / u y)) ^ 7 * supCoordValuation w u ^ 2 / (supCoordValuation w u ^ 2 * supCoordValuation w u ^ 2) := by
         unfold coordinateError
         rw [hProdPerm3, map_mul, map_mul, ← h4]
         refine div_le_div_of_nonneg_right ?_ zero_le
         calc w (u x) * (w (u y) * w (∏ i ∈ (Finset.univ.erase x).erase y, u i)) *
               w (logDeriv2 D (u x / u y)) ^ 7
-            ≤ w (u x) * (w (u y) * n746359 w u ^ 2) * w (logDeriv2 D (u x / u y)) ^ 7 :=
+            ≤ w (u x) * (w (u y) * supCoordValuation w u ^ 2) * w (logDeriv2 D (u x / u y)) ^ 7 :=
               mul_le_mul_left (mul_le_mul_right (mul_le_mul_right hProdLe _) _) _
           _ = _ := by ac_rfl
     _ = pp D w u x y := by
         rw [mul_div_mul_right _ _ (pow_ne_zero 2 hN)]
         unfold pp
         rw [map_mul, map_mul, map_pow]
-    _ ≤ f670928 D w u :=
+    _ ≤ pairValuationSup D w u :=
         Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (x, y))
 
 theorem derivation_half_log_error_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -4107,11 +4107,11 @@ theorem derivation_coordinate_comparison {K F : Type} [Field K] [Field F] [Algeb
     (w : Valuation F Γ) (δ : F → F) (hδ : IsApproximateDerivation2 2 w δ) (h2 : (2 : F) ≠ 0) (u : Fin 4 → F)
     (hu : ∀ i, u i ≠ 0) {x y c : Fin 4} (hxc : x ≠ c) (hyc : y ≠ c) :
     coordinateError w u (w (halfSymbol D δ (u x / u c) (u y / u c))) ≤
-        max (coordinateError w u (w (derivationHalfLog D δ (u x) (u y) (u c)))) (f670928 D w u) ∧
+        max (coordinateError w u (w (derivationHalfLog D δ (u x) (u y) (u c)))) (pairValuationSup D w u) ∧
       coordinateError w u (w (derivationHalfLog D δ (u x) (u y) (u c))) ≤
-        max (coordinateError w u (w (halfSymbol D δ (u x / u c) (u y / u c)))) (f670928 D w u) := by
+        max (coordinateError w u (w (halfSymbol D δ (u x / u c) (u y / u c)))) (pairValuationSup D w u) := by
   have h := derivation_half_log_comparison D w δ hδ h2 (hu x) (hu y) (hu c)
-  have hm : coordinateError w u (max (w (logDeriv2 D (u x / u c))) (w (logDeriv2 D (u y / u c)))) ≤ f670928 D w u := by
+  have hm : coordinateError w u (max (w (logDeriv2 D (u x / u c))) (w (logDeriv2 D (u y / u c)))) ≤ pairValuationSup D w u := by
     rw [(coordinate_error_bound w u).map_max]
     exact max_le (derivation_error_propagation D w u hu hxc) (derivation_error_propagation D w u hu hyc)
   constructor
@@ -4130,10 +4130,10 @@ theorem alg_closed_derivation_estimate {K F : Type} [Field K] [IsAlgClosed K] [C
     (hK : WeightedSymbolSumBounds) (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
     (w : Valuation F Γ) (δ q : F → F) (hwTwoLtOne : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q)
     (h2 : (2 : F) ≠ 0) (σ : Perm (Fin 4)) {a e c : Fin 4} (ha : σ 0 = a) (h1 : σ 1 = 0)
-    (he : σ 2 = e) (hc : σ 3 = c) (hu0 : w (u 0) = n746359 w u) (huc : w (u c) = n746359 w u) :
+    (he : σ 2 = e) (hc : σ 3 = c) (hu0 : w (u 0) = supCoordValuation w u) (huc : w (u c) = supCoordValuation w u) :
     coordinateError w u (w (derivationHalfLog D δ (u 0) (u e) (u c))) ≤
-      max (coordinateError w u (w (derivationHalfLog D δ (u a) (u e) (u c)))) (f670928 D w u) := by
-  have hc3 : w ((u ∘ σ) 3) = n746359 w (u ∘ σ) := by
+      max (coordinateError w u (w (derivationHalfLog D δ (u a) (u e) (u c)))) (pairValuationSup D w u) := by
+  have hc3 : w ((u ∘ σ) 3) = supCoordValuation w (u ∘ σ) := by
     rw [coordinate_error_sup_bound]
     show w (u (σ 3)) = _
     rw [hc]
@@ -4151,10 +4151,10 @@ theorem alg_closed_derivation_estimate {K F : Type} [Field K] [IsAlgClosed K] [C
         u a * derivationHalfLog D δ (u a) (u e) (u c) -
         u a * (halfSymbol D δ (u a / u c) (u e / u c) - derivationHalfLog D δ (u a) (u e) (u c)) -
         u 0 * (halfSymbol D δ (u 0 / u c) (u e / u c) - derivationHalfLog D δ (u 0) (u e) (u c)) := by ring
-  have hN : n746359 w u ≠ 0 := by rw [← hu0]; exact (map_ne_zero w).mpr (hNonzero 0)
-  have hUaLe : w (u a) ≤ n746359 w u := coordinate_error_comparison w u a
-  have key : n746359 w u * w (derivationHalfLog D δ (u 0) (u e) (u c)) ≤
-      n746359 w u * max (w (derivationHalfLog D δ (u a) (u e) (u c)))
+  have hN : supCoordValuation w u ≠ 0 := by rw [← hu0]; exact (map_ne_zero w).mpr (hNonzero 0)
+  have hUaLe : w (u a) ≤ supCoordValuation w u := coordinate_error_comparison w u a
+  have key : supCoordValuation w u * w (derivationHalfLog D δ (u 0) (u e) (u c)) ≤
+      supCoordValuation w u * max (w (derivationHalfLog D δ (u a) (u e) (u c)))
         (max (max (w (logDeriv2 D (u 0 / u c))) (w (logDeriv2 D (u e / u c)))) (w (logDeriv2 D (u a / u c)))) := by
     rw [← hu0, ← map_mul, e1, hu0]
     refine Valuation.map_sub_le _ (Valuation.map_sub_le _ (Valuation.map_sub_le _ ?_ ?_) ?_) ?_
@@ -4181,16 +4181,16 @@ theorem derivation_error_product_bound {K F : Type} [Field K] [Field F] [Algebra
   unfold derivationHalfLog; ring
 
 theorem matched_derivation_error_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (hu0 : w (u 0) = n746359 w u) :
-    ∃ c, c ≠ 0 ∧ w (u c) = n746359 w u := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (hu0 : w (u 0) = supCoordValuation w u) :
+    ∃ c, c ≠ 0 ∧ w (u c) = supCoordValuation w u := by
   by_contra hcon
   push_neg at hcon
-  have hlt : ∀ c, c ≠ 0 → w (u c) < n746359 w u :=
+  have hlt : ∀ c, c ≠ 0 → w (u c) < supCoordValuation w u :=
     fun c hc => lt_of_le_of_ne (coordinate_error_comparison w u c) (hcon c hc)
   have hs := hu.eq
   rw [Fin.sum_univ_four] at hs
   have e : u 0 = -(u 1 + u 2 + u 3) := by linear_combination hs
-  have h' : w (u 0) < n746359 w u := by
+  have h' : w (u 0) < supCoordValuation w u := by
     rw [e, Valuation.map_neg]
     exact Valuation.map_add_lt _ (Valuation.map_add_lt _ (hlt 1 (by decide)) (hlt 2 (by decide)))
       (hlt 3 (by decide))
@@ -4211,18 +4211,18 @@ theorem coordinate_error_product_bound {F : Type} [Field F] (w : Valuation F Γ)
 theorem alg_closed_derivation_error_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (hK : WeightedSymbolSumBounds) (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
     (w : Valuation F Γ) (δ q : F → F) (hwTwoLtOne : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q)
-    (h2 : (2 : F) ≠ 0) (hu0 : w (u 0) = n746359 w u) :
+    (h2 : (2 : F) ≠ 0) (hu0 : w (u 0) = supCoordValuation w u) :
     coordinateError w u (w (derivationHalfLog D δ (u 0) (u 2) (u 3))) ≤
-        max (coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3)))) (f670928 D w u) ∧
+        max (coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3)))) (pairValuationSup D w u) ∧
       coordinateError w u (w (derivationHalfLog D δ (u 1) (u 0) (u 3))) ≤
-        max (coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3)))) (f670928 D w u) ∧
+        max (coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3)))) (pairValuationSup D w u) ∧
       coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 0))) ≤
-        max (coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3)))) (f670928 D w u) := by
+        max (coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3)))) (pairValuationSup D w u) := by
   have hsum : derivationHalfLog D δ (u 1) (u 2) (u 3) = derivationHalfLog D δ (u 0) (u 2) (u 3) +
       derivationHalfLog D δ (u 1) (u 0) (u 3) + derivationHalfLog D δ (u 1) (u 2) (u 0) := by
     unfold derivationHalfLog; ring
   have hP : coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3))) ≤
-      max (coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3)))) (f670928 D w u) :=
+      max (coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3)))) (pairValuationSup D w u) :=
     le_max_left _ _
   obtain ⟨c, hc0, huc⟩ := matched_derivation_error_bound w u hu hu0
   fin_cases c
@@ -4280,13 +4280,13 @@ theorem alg_closed_derivation_error_bound {K F : Type} [Field K] [IsAlgClosed K]
 theorem alg_closed_derivation_case_estimate {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (hK : WeightedSymbolSumBounds) (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
     (w : Valuation F Γ) (δ q : F → F) (hwTwoLtOne : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q)
-    (h2 : (2 : F) ≠ 0) (hu0 : w (u 0) = n746359 w u) (i : Fin 3) :
-    max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) =
-      max (f670928 D w u) (normalizedRankWeight D w δ (permutePairing i u)) := by
+    (h2 : (2 : F) ≠ 0) (hu0 : w (u 0) = supCoordValuation w u) (i : Fin 3) :
+    max (pairValuationSup D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) =
+      max (pairValuationSup D w u) (normalizedRankWeight D w δ (permutePairing i u)) := by
   obtain ⟨p1, p2, hBound⟩ := alg_closed_derivation_error_bound hK D u hu w δ q hwTwoLtOne hδ hq h2 hu0
   have hNonzero := hu.ne
   set B := coordinateError w u (w (derivationHalfLog D δ (u 1) (u 2) (u 3))) with hBDef
-  set E := f670928 D w u
+  set E := pairValuationSup D w u
   have hIndexJ : normalizedRankWeight D w δ (permutePairing i u) ≤ max B E ∧ B ≤ max (normalizedRankWeight D w δ (permutePairing i u)) E := by
     have ht : permutePairing i u = u ∘ Equiv.swap 1 i.succ := rfl
     rw [ht, derivation_half_log_error_bound]
@@ -4396,33 +4396,33 @@ theorem matched_derivation_dim_congr {K F : Type} [Field K] [Field F] [Algebra K
 
 theorem derivation_error_dim_congr {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (u : Fin 4 → F) :
-    ((f670928 D (S.w d) u = 0 ↔ f670928 D S.projectedUnitValuation u = 0) ∧ size2 (f670928 D (S.w d) u) = size2 (f670928 D S.projectedUnitValuation u)) ∧
-      ((o153732 D (S.w d) u = 0 ↔ o153732 D S.projectedUnitValuation u = 0) ∧ size2 (o153732 D (S.w d) u) = size2 (o153732 D S.projectedUnitValuation u)) := by
-  have hA : (n746359 (S.w d) u = 0 ↔ n746359 S.projectedUnitValuation u = 0) ∧ size2 (n746359 (S.w d) u) = size2 (n746359 S.projectedUnitValuation u) :=
+    ((pairValuationSup D (S.w d) u = 0 ↔ pairValuationSup D S.projectedUnitValuation u = 0) ∧ size2 (pairValuationSup D (S.w d) u) = size2 (pairValuationSup D S.projectedUnitValuation u)) ∧
+      ((pairValuationMax D (S.w d) u = 0 ↔ pairValuationMax D S.projectedUnitValuation u = 0) ∧ size2 (pairValuationMax D (S.w d) u) = size2 (pairValuationMax D S.projectedUnitValuation u)) := by
+  have hA : (supCoordValuation (S.w d) u = 0 ↔ supCoordValuation S.projectedUnitValuation u = 0) ∧ size2 (supCoordValuation (S.w d) u) = size2 (supCoordValuation S.projectedUnitValuation u) :=
     zero_and_dim_sup_congr _ _ _ fun i => matched_derivation_dim_congr S d (u i)
   have hp : ∀ i j, (pp D (S.w d) u i j = 0 ↔ pp D S.projectedUnitValuation u i j = 0) ∧
       size2 (pp D (S.w d) u i j) = size2 (pp D S.projectedUnitValuation u i j) := by
     intro i j
     unfold pp
     exact zero_and_dim_div_congr (matched_derivation_dim_congr S d _) (zero_and_dim_pow_congr hA 2)
-  unfold f670928 o153732
+  unfold pairValuationSup pairValuationMax
   exact ⟨zero_and_dim_sup_congr _ _ _ fun c => hp c.1 c.2, zero_and_dim_max_congr (hp 0 1) (hp 2 3)⟩
 
 theorem derivation_product_dim_congr {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) : o153732 D w u ≤ f670928 D w u := by
-  unfold o153732
+    (w : Valuation F Γ) (u : Fin 4 → F) : pairValuationMax D w u ≤ pairValuationSup D w u := by
+  unfold pairValuationMax
   exact max_le
     (Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (0, 1)))
     (Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (2, 3)))
 
 theorem derivation_threshold_dim_congr {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) : f670928 D w u ≠ 0 := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) : pairValuationSup D w u ≠ 0 := by
   obtain ⟨a, b, hab⟩ := hu.exists_nondegenerate_index
   have hNonzero := hu.ne
-  have hN : n746359 w u ≠ 0 := fun h => hNonzero 0 ((map_eq_zero w).mp
+  have hN : supCoordValuation w u ≠ 0 := fun h => hNonzero 0 ((map_eq_zero w).mp
     (le_antisymm (h ▸ coordinate_error_comparison w u 0) zero_le))
   intro h
-  have hle : pp D w u a b ≤ f670928 D w u :=
+  have hle : pp D w u a b ≤ pairValuationSup D w u :=
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (a, b))
   rw [h] at hle
   have h0 : pp D w u a b = 0 := le_antisymm hle zero_le
@@ -4437,8 +4437,8 @@ theorem valuation_dim_case_assembly (hA : LocalSymbolBounds) (hS : RadiusPropert
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hLevel34 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hq : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (d : S.Dir)
-    (i : Fin 3) (hi : o153732 D (S.w d) (permutePairing i u) < f670928 D (S.w d) u) (h0 : ¬ HasSubmaximalPairing D S.projectedUnitValuation u) (hN : ¬ LocalConfiguration D (S.w d) (permutePairing i u))
-    (hd : S.w d (permutePairing i u 0) = n746359 (S.w d) (permutePairing i u)) :
+    (i : Fin 3) (hi : pairValuationMax D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) u) (h0 : ¬ HasSubmaximalPairing D S.projectedUnitValuation u) (hN : ¬ LocalConfiguration D (S.w d) (permutePairing i u))
+    (hd : S.w d (permutePairing i u 0) = supCoordValuation (S.w d) (permutePairing i u)) :
     size2 (localValuationBound D (S.w d) (S.δ d) (permutePairing i u)) = size2 (pairingGrowth D S.projectedUnitValuation S.δ0 u) := by
   classical
   haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
@@ -4449,11 +4449,11 @@ theorem valuation_dim_case_assembly (hA : LocalSymbolBounds) (hS : RadiusPropert
   have hSwapFirst : permutePairing i u 0 = u 0 := by
     show u (Equiv.swap 1 i.succ 0) = u 0
     rw [Equiv.swap_apply_of_ne_of_ne (by decide) (Fin.succ_ne_zero i).symm]
-  have hFInvariant : ∀ w : Valuation F Γ, f670928 D w (permutePairing i u) = f670928 D w u :=
+  have hFInvariant : ∀ w : Valuation F Γ, pairValuationSup D w (permutePairing i u) = pairValuationSup D w u :=
     fun w => derivation_coordinate_error_bound D w u _
-  have hNInvariant : ∀ w : Valuation F Γ, n746359 w (permutePairing i u) = n746359 w u := fun w => coordinate_error_sup_bound w u _
-  have hd' : S.w d (u 0) = n746359 (S.w d) u := by rw [← hNInvariant, ← hd, hSwapFirst]
-  have hu0 : S.projectedUnitValuation (u 0) = n746359 S.projectedUnitValuation u := by
+  have hNInvariant : ∀ w : Valuation F Γ, supCoordValuation w (permutePairing i u) = supCoordValuation w u := fun w => coordinate_error_sup_bound w u _
+  have hd' : S.w d (u 0) = supCoordValuation (S.w d) u := by rw [← hNInvariant, ← hd, hSwapFirst]
+  have hu0 : S.projectedUnitValuation (u 0) = supCoordValuation S.projectedUnitValuation u := by
     apply le_antisymm (coordinate_error_comparison _ u 0)
     refine Finset.sup_le fun j _ => ?_
     have hj : S.w d (u j) ≤ S.w d (u 0) := (coordinate_error_comparison _ u j).trans hd'.ge
@@ -4464,30 +4464,30 @@ theorem valuation_dim_case_assembly (hA : LocalSymbolBounds) (hS : RadiusPropert
       (S.real2 _) (S.real2 _) hl
   have hP := alg_closed_derivation_case_estimate hK D u hu S.projectedUnitValuation S.δ0 q0 hBaseTwoLtOne S.generatorPencil2 hLevel34 h2 hu0 i
   have hTotal4 : pairingGrowth D S.projectedUnitValuation S.δ0 u =
-      max (f670928 D S.projectedUnitValuation (permutePairing i u)) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (permutePairing i u)) ^ 14 := by
+      max (pairValuationSup D S.projectedUnitValuation (permutePairing i u)) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (permutePairing i u)) ^ 14 := by
     unfold pairingGrowth
     rw [dif_neg h0, hP, hFInvariant]
   have hMatched18 : ArithmeticCore.DiophantineExamples.NondegenerateSolution D (permutePairing i u) := matched_half_log_estimate hu _
-  have hENonneg : f670928 D S.projectedUnitValuation (permutePairing i u) ≠ 0 := derivation_threshold_dim_congr D S.projectedUnitValuation _ hMatched18
-  have hNormEqMax : o153732 D S.projectedUnitValuation (permutePairing i u) = f670928 D S.projectedUnitValuation (permutePairing i u) := by
+  have hENonneg : pairValuationSup D S.projectedUnitValuation (permutePairing i u) ≠ 0 := derivation_threshold_dim_congr D S.projectedUnitValuation _ hMatched18
+  have hNormEqMax : pairValuationMax D S.projectedUnitValuation (permutePairing i u) = pairValuationSup D S.projectedUnitValuation (permutePairing i u) := by
     refine le_antisymm (derivation_product_dim_congr D _ _) ?_
     rw [hFInvariant]
     exact not_lt.mp fun h => h0 ⟨i, h⟩
   obtain ⟨hIff, hNe⟩ := derivation_error_dim_congr D S d (permutePairing i u)
-  have hFNe : f670928 D (S.w d) (permutePairing i u) ≠ 0 := fun h => hENonneg (hIff.1.mp h)
-  have hApprox75 : o153732 D (S.w d) (permutePairing i u) ≠ 0 := fun h => hENonneg (hNormEqMax ▸ hNe.1.mp h)
-  have hDimEq : size2 (o153732 D (S.w d) (permutePairing i u)) = size2 (f670928 D (S.w d) (permutePairing i u)) := by
+  have hFNe : pairValuationSup D (S.w d) (permutePairing i u) ≠ 0 := fun h => hENonneg (hIff.1.mp h)
+  have hApprox75 : pairValuationMax D (S.w d) (permutePairing i u) ≠ 0 := fun h => hENonneg (hNormEqMax ▸ hNe.1.mp h)
+  have hDimEq : size2 (pairValuationMax D (S.w d) (permutePairing i u)) = size2 (pairValuationSup D (S.w d) (permutePairing i u)) := by
     rw [hNe.2, hIff.2, hNormEqMax]
   have hC := dim_max_pair_rank_eq_base K F D S d (permutePairing i u)
   have hjs : symbolOrMinorSize D (S.w d) (S.δ d) (permutePairing i u) = normalizedRankWeight D (S.w d) (S.δ d) (permutePairing i u) := by
     unfold symbolOrMinorSize
     rw [if_neg hN, if_pos hd]
   set v := permutePairing i u with hvDef
-  set E := f670928 D (S.w d) v with hEEq
+  set E := pairValuationSup D (S.w d) v with hEEq
   set J := normalizedRankWeight D (S.w d) (S.δ d) v with hJDef2
   set M := max E J with hMDef
   set s := pairMaxRatio (S.w d) v with hsDef
-  have hNormEq46 : n746359 (S.w d) v ≠ 0 := by
+  have hNormEq46 : supCoordValuation (S.w d) v ≠ 0 := by
     rw [hNInvariant, ← hd']; exact (_root_.map_ne_zero _).mpr (hNonzero 0)
   have hs1 : s ≤ 1 := by
     rw [hsDef, pairMaxRatio, div_le_one₀ (zero_lt_iff.mpr hNormEq46)]
@@ -4498,7 +4498,7 @@ theorem valuation_dim_case_assembly (hA : LocalSymbolBounds) (hS : RadiusPropert
     refine ne_of_gt (lt_min ?_ ?_)
     · exact lt_max_of_lt_left (zero_lt_iff.mpr ((_root_.map_ne_zero _).mpr (hMatched18.ne 0)))
     · exact lt_max_of_lt_left (zero_lt_iff.mpr ((_root_.map_ne_zero _).mpr (hMatched18.ne 2)))
-  have hx : S.w d (v 0 + v 1) / n746359 (S.w d) v ≤ s := by
+  have hx : S.w d (v 0 + v 1) / supCoordValuation (S.w d) v ≤ s := by
     rw [hsDef, pairMaxRatio]
     refine div_le_div_of_nonneg_right (le_min (Valuation.map_add _ _ _) ?_) zero_le
     have hs := hMatched18.eq
@@ -4512,32 +4512,32 @@ theorem valuation_dim_case_assembly (hA : LocalSymbolBounds) (hS : RadiusPropert
     unfold localValuationBound
     rw [hjs]
     refine max_le (max_le ?_ ?_) (max_le ?_ ?_)
-    · calc (f670928 D (S.w d) v * o153732 D (S.w d) v) ^ 7 ≤ (M * M) ^ 7 :=
+    · calc (pairValuationSup D (S.w d) v * pairValuationMax D (S.w d) v) ^ 7 ≤ (M * M) ^ 7 :=
             pow_le_pow_left' (mul_le_mul' hELeM2 ((derivation_product_dim_congr D _ v).trans hELeM2)) 7
         _ = M ^ 14 := by rw [← pow_two, ← pow_mul]
-    · have h1 : (S.w d (v 0 + v 1) / n746359 (S.w d) v) ^ 7 ≤ s ^ 5 := by
-        calc (S.w d (v 0 + v 1) / n746359 (S.w d) v) ^ 7 ≤ s ^ 7 := pow_le_pow_left' hx 7
+    · have h1 : (S.w d (v 0 + v 1) / supCoordValuation (S.w d) v) ^ 7 ≤ s ^ 5 := by
+        calc (S.w d (v 0 + v 1) / supCoordValuation (S.w d) v) ^ 7 ≤ s ^ 7 := pow_le_pow_left' hx 7
           _ = s ^ 5 * s ^ 2 := by rw [← pow_add]
           _ ≤ s ^ 5 := mul_le_of_le_one_right' (pow_le_one' hs1 2)
-      have h2' : (S.w d (v 0 + v 1) / n746359 (S.w d) v) ^ 7 * E ^ 2 / s ^ 5 ≤ M ^ 2 := by
+      have h2' : (S.w d (v 0 + v 1) / supCoordValuation (S.w d) v) ^ 7 * E ^ 2 / s ^ 5 ≤ M ^ 2 := by
         rw [div_le_iff₀ (zero_lt_iff.mpr (pow_ne_zero 5 hs0)), mul_comm (M ^ 2)]
         exact mul_le_mul' h1 (pow_le_pow_left' hELeM2 2)
-      calc ((S.w d (v 0 + v 1) / n746359 (S.w d) v) ^ 7 * f670928 D (S.w d) v ^ 2 / s ^ 5) ^ 7
+      calc ((S.w d (v 0 + v 1) / supCoordValuation (S.w d) v) ^ 7 * pairValuationSup D (S.w d) v ^ 2 / s ^ 5) ^ 7
           ≤ (M ^ 2) ^ 7 := pow_le_pow_left' h2' 7
         _ = M ^ 14 := by rw [← pow_mul]
-    · calc (s * f670928 D (S.w d) v) ^ 6 * J ^ 8 ≤ M ^ 6 * M ^ 8 :=
+    · calc (s * pairValuationSup D (S.w d) v) ^ 6 * J ^ 8 ≤ M ^ 6 * M ^ 8 :=
             mul_le_mul' (pow_le_pow_left' ((mul_le_of_le_one_left' hs1).trans hELeM2) 6)
               (pow_le_pow_left' hJLeM 8)
         _ = M ^ 14 := by rw [← pow_add]
     · exact pow_le_pow_left' hJLeM 14
-  have hProdPowLe : (E * o153732 D (S.w d) v) ^ 7 ≤ localValuationBound D (S.w d) (S.δ d) v := by
+  have hProdPowLe : (E * pairValuationMax D (S.w d) v) ^ 7 ≤ localValuationBound D (S.w d) (S.δ d) v := by
     unfold localValuationBound
     exact le_max_of_le_left (le_max_left _ _)
   have hJPowLe : J ^ 14 ≤ localValuationBound D (S.w d) (S.δ d) v := by
     unfold localValuationBound
     rw [hjs]
     exact le_max_of_le_right (le_max_right _ _)
-  have hProdNe2 : E * o153732 D (S.w d) v ≠ 0 := mul_ne_zero hFNe hApprox75
+  have hProdNe2 : E * pairValuationMax D (S.w d) v ≠ 0 := mul_ne_zero hFNe hApprox75
   have hNotLt17 : localValuationBound D (S.w d) (S.δ d) v ≠ 0 := fun h =>
     pow_ne_zero 7 hProdNe2 (le_antisymm (h ▸ hProdPowLe) zero_le)
   have hMaxNe16 : M ≠ 0 := fun h => hFNe (le_antisymm (h ▸ hELeM2) zero_le)
@@ -4558,7 +4558,7 @@ theorem valuation_dim_case_assembly (hA : LocalSymbolBounds) (hS : RadiusPropert
       rcases le_total (size2 E) (size2 J) with h | h
       · rw [max_eq_right h] at hu1 ⊢; linarith
       · rw [max_eq_left h] at hu1 ⊢; linarith
-  have hMaxNe : max (f670928 D S.projectedUnitValuation v) (normalizedRankWeight D S.projectedUnitValuation S.δ0 v) ≠ 0 := fun h =>
+  have hMaxNe : max (pairValuationSup D S.projectedUnitValuation v) (normalizedRankWeight D S.projectedUnitValuation S.δ0 v) ≠ 0 := fun h =>
     hENonneg (le_antisymm (h ▸ le_max_left _ _) zero_le)
   rw [hDimMatrix, hTotal4, dim_pow5 hMaxNe, ← hC]
   push_cast
@@ -4707,8 +4707,8 @@ theorem matched_generator_flatten_eq {K F : Type} [Field K] [Field F] [Algebra K
   flatten_eq_self_of_order_zero (S.real2 g)
 
 theorem coordinate_sup_flatten_eq {F : Type} [Field F] {w' w : Valuation F Γ}
-    (hw : ∀ g, flatten2 (w' g) = w g) (v : Fin 4 → F) : flatten2 (n746359 w' v) = n746359 w v := by
-  unfold n746359; rw [flatten_sup]; simp only [hw]
+    (hw : ∀ g, flatten2 (w' g) = w g) (v : Fin 4 → F) : flatten2 (supCoordValuation w' v) = supCoordValuation w v := by
+  unfold supCoordValuation; rw [flatten_sup]; simp only [hw]
 
 theorem derivation_flatten_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     {w' w : Valuation F Γ} (hw : ∀ g, flatten2 (w' g) = w g) (v : Fin 4 → F) (i j : Fin 4) :
@@ -4717,13 +4717,13 @@ theorem derivation_flatten_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D 
 
 theorem generator_flatten_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     {w' w : Valuation F Γ} (hw : ∀ g, flatten2 (w' g) = w g) (v : Fin 4 → F) :
-    flatten2 (f670928 D w' v) = f670928 D w v := by
-  unfold f670928; rw [flatten_sup]; simp only [derivation_flatten_eq D hw]
+    flatten2 (pairValuationSup D w' v) = pairValuationSup D w v := by
+  unfold pairValuationSup; rw [flatten_sup]; simp only [derivation_flatten_eq D hw]
 
 theorem derivation_ratio_flatten_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     {w' w : Valuation F Γ} (hw : ∀ g, flatten2 (w' g) = w g) (v : Fin 4 → F) :
-    flatten2 (o153732 D w' v) = o153732 D w v := by
-  unfold o153732; rw [flatten_max, derivation_flatten_eq D hw, derivation_flatten_eq D hw]
+    flatten2 (pairValuationMax D w' v) = pairValuationMax D w v := by
+  unfold pairValuationMax; rw [flatten_max, derivation_flatten_eq D hw, derivation_flatten_eq D hw]
 
 theorem coordinate_product_flatten_eq {F : Type} [Field F] {w' w : Valuation F Γ}
     (hw : ∀ g, flatten2 (w' g) = w g) (v : Fin 4 → F) : flatten2 (pairMaxRatio w' v) = pairMaxRatio w v := by
@@ -4739,9 +4739,9 @@ theorem derivation_product_flatten_eq {K F : Type} [Field K] [Field F] [Algebra 
 
 theorem derivation_threshold_flatten_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     {w' w : Valuation F Γ} (hw : ∀ g, flatten2 (w' g) = w g) (δ : F → F) (v : Fin 4 → F) :
-    flatten2 (localValuationBound D w' δ v) = max (max ((f670928 D w v * o153732 D w v) ^ 7)
-      (((w (v 0 + v 1) / n746359 w v) ^ 7 * f670928 D w v ^ 2 / pairMaxRatio w v ^ 5) ^ 7))
-      (max ((pairMaxRatio w v * f670928 D w v) ^ 6 * flatten2 (symbolOrMinorSize D w' δ v) ^ 8)
+    flatten2 (localValuationBound D w' δ v) = max (max ((pairValuationSup D w v * pairValuationMax D w v) ^ 7)
+      (((w (v 0 + v 1) / supCoordValuation w v) ^ 7 * pairValuationSup D w v ^ 2 / pairMaxRatio w v ^ 5) ^ 7))
+      (max ((pairMaxRatio w v * pairValuationSup D w v) ^ 6 * flatten2 (symbolOrMinorSize D w' δ v) ^ 8)
         (flatten2 (symbolOrMinorSize D w' δ v) ^ 14)) := by
   unfold localValuationBound
   simp only [flatten_max, flatten_pow, flatten_mul, flatten_div,
@@ -4897,8 +4897,8 @@ theorem le_max_trans_common_threshold {a b c Ω : Γ} (h1 : a ≤ max b Ω) (h2 
   h1.trans (max_le h2 (le_max_right _ _))
 
 theorem coordinate_threshold_max_bound {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (σ : Perm (Fin 4)) : n746359 w (u ∘ σ) = n746359 w u := by
-  unfold n746359
+    (σ : Perm (Fin 4)) : supCoordValuation w (u ∘ σ) = supCoordValuation w u := by
+  unfold supCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ (σ i))
   · refine Finset.sup_le fun i _ => ?_
@@ -4908,24 +4908,24 @@ theorem coordinate_threshold_max_bound {F : Type} [Field F] (w : Valuation F Γ)
 theorem derivation_mixed_triple_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (u : Fin 4 → F) (σ : Perm (Fin 4)) :
     normalizedRankWeight D w δ (u ∘ σ) = w (∏ i, u i) * w (halfSymbol D δ (u (σ 1) / u (σ 3)) (u (σ 2) / u (σ 3))) ^ 7 /
-      n746359 w u ^ 4 := by
+      supCoordValuation w u ^ 4 := by
   unfold normalizedRankWeight
   rw [coordinate_threshold_max_bound, map_mul, map_pow]
   simp only [Function.comp, Equiv.prod_comp σ u]
 
 theorem coordinate_threshold_product_bound {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (hNonzero : ∀ i, u i ≠ 0) : n746359 w u ≠ 0 := by
-  have h : w (u 0) ≤ n746359 w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
+    (hNonzero : ∀ i, u i ≠ 0) : supCoordValuation w u ≠ 0 := by
+  have h : w (u 0) ≤ supCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
   intro h0; rw [h0] at h
   exact (by simpa using hNonzero 0 : w (u 0) ≠ 0) (le_antisymm h (by simp))
 
 theorem coordinate_threshold_power_bound {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) (i : Fin 4) :
-    w (u i) ≤ n746359 w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
+    w (u i) ≤ supCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
 
 theorem derivation_even_odd_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (hNonzero : ∀ i, u i ≠ 0) :
     w (∏ i, u i) * (Finset.univ.sup fun c : Fin 4 × Fin 4 => w (logDeriv2 D (u c.1 / u c.2))) ^ 7 /
-      n746359 w u ^ 4 ≤ f670928 D w u := by
+      supCoordValuation w u ^ 4 ≤ pairValuationSup D w u := by
   obtain ⟨c, -, hc⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4 × Fin 4))
     Finset.univ_nonempty fun c : Fin 4 × Fin 4 => w (logDeriv2 D (u c.1 / u c.2))
   rw [hc]
@@ -4935,11 +4935,11 @@ theorem derivation_even_odd_comparison {K F : Type} [Field K] [Field F] [Algebra
   · subst hxy
     simp [logDeriv2, div_self (hNonzero x)]
   have hN := coordinate_threshold_product_bound w u hNonzero
-  have hpp : pp D w u x y ≤ f670928 D w u :=
+  have hpp : pp D w u x y ≤ pairValuationSup D w u :=
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (x, y))
   refine le_trans ?_ hpp
   unfold pp
-  have hProdPerm3 : w (∏ i, u i) ≤ w (u x) * w (u y) * n746359 w u ^ 2 := by
+  have hProdPerm3 : w (∏ i, u i) ≤ w (u x) * w (u y) * supCoordValuation w u ^ 2 := by
     rw [← Finset.mul_prod_erase Finset.univ u (Finset.mem_univ x),
       ← Finset.mul_prod_erase (Finset.univ.erase x) u
         (Finset.mem_erase.2 ⟨Ne.symm hxy, Finset.mem_univ y⟩),
@@ -4952,21 +4952,21 @@ theorem derivation_even_odd_comparison {K F : Type} [Field K] [Field F] [Algebra
       simp
     rw [← hc]
     exact Finset.prod_le_pow_card _ _ _ fun i _ => coordinate_threshold_power_bound w u i
-  have hN2 : n746359 w u ^ 2 ≠ 0 := pow_ne_zero _ hN
+  have hN2 : supCoordValuation w u ^ 2 ≠ 0 := pow_ne_zero _ hN
   rw [map_mul, map_mul, map_pow,
     div_le_div_iff₀ (zero_lt_iff.2 (pow_ne_zero _ hN)) (zero_lt_iff.2 hN2)]
-  calc w (∏ i, u i) * w (logDeriv2 D (u x / u y)) ^ 7 * n746359 w u ^ 2
-      ≤ w (u x) * w (u y) * n746359 w u ^ 2 * w (logDeriv2 D (u x / u y)) ^ 7 * n746359 w u ^ 2 := by
+  calc w (∏ i, u i) * w (logDeriv2 D (u x / u y)) ^ 7 * supCoordValuation w u ^ 2
+      ≤ w (u x) * w (u y) * supCoordValuation w u ^ 2 * w (logDeriv2 D (u x / u y)) ^ 7 * supCoordValuation w u ^ 2 := by
         gcongr
-    _ = w (u x) * w (u y) * w (logDeriv2 D (u x / u y)) ^ 7 * n746359 w u ^ 4 := by
-        rw [show n746359 w u ^ 4 = n746359 w u ^ 2 * n746359 w u ^ 2 by rw [← pow_add]]
+    _ = w (u x) * w (u y) * w (logDeriv2 D (u x / u y)) ^ 7 * supCoordValuation w u ^ 4 := by
+        rw [show supCoordValuation w u ^ 4 = supCoordValuation w u ^ 2 * supCoordValuation w u ^ 2 by rw [← pow_add]]
         ac_rfl
 
 theorem derivation_mixed_product_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     {w : Valuation F Γ} {δ : F → F} (ha : IsApproximateDerivation2 2 w δ) (h2 : (2 : F) ≠ 0) (u : Fin 4 → F)
-    (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (i : Fin 3) (hm : w (permutePairing i u 2) = n746359 w u) :
-    max (f670928 D w u) (normalizedRankWeight D w δ (swapPairs3 (permutePairing i u))) =
-      max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) := by
+    (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (i : Fin 3) (hm : w (permutePairing i u 2) = supCoordValuation w u) :
+    max (pairValuationSup D w u) (normalizedRankWeight D w δ (swapPairs3 (permutePairing i u))) =
+      max (pairValuationSup D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) := by
   have hNonzero := hu.ne
   have hN := coordinate_threshold_product_bound w u hNonzero
   set Ω := Finset.univ.sup fun c : Fin 4 × Fin 4 => w (logDeriv2 D (u c.1 / u c.2)) with hBoundE4
@@ -4980,7 +4980,7 @@ theorem derivation_mixed_product_bound {K F : Type} [Field K] [Field F] [Algebra
   set o : Fin 4 → F := fun i => D (u i) / u i with ho
   have hO : u 0 * o 0 + u 1 * o 1 + u 2 * o 2 + u 3 * o 3 = 0 := by
     simp only [ho, mul_div_cancel₀ _ (hNonzero _)]; exact hDs
-  have hs : w (u 0 * e 0 + u 1 * e 1 + u 2 * e 2 + u 3 * e 3) ≤ w 2 * n746359 w u := by
+  have hs : w (u 0 * e 0 + u 1 * e 1 + u 2 * e 2 + u 3 * e 3) ≤ w 2 * supCoordValuation w u := by
     simp only [he, mul_div_cancel₀ _ (hNonzero _)]
     exact valuation_mixed_term_bound2 ha _ _ _ _ hS _ (coordinate_threshold_power_bound w u 0) (coordinate_threshold_power_bound w u 1)
       (coordinate_threshold_power_bound w u 2) (coordinate_threshold_power_bound w u 3)
@@ -5012,12 +5012,12 @@ theorem derivation_mixed_product_bound {K F : Type} [Field K] [Field F] [Algebra
               (halfSymbol D δ (u p / u r) (u q / u r) - mixedTriple e o p q r)) := by
             rw [sub_sub_cancel]
         _ ≤ _ := (Valuation.map_sub _ _ _).trans (max_le_max le_rfl hb)
-  have hl : ∀ k, w (u k) ≤ n746359 w u := coordinate_threshold_power_bound w u
-  have hln : ∀ k, w (-u k) ≤ n746359 w u := fun k => by rw [Valuation.map_neg]; exact hl k
+  have hl : ∀ k, w (u k) ≤ supCoordValuation w u := coordinate_threshold_power_bound w u
+  have hln : ∀ k, w (-u k) ≤ supCoordValuation w u := fun k => by rw [Valuation.map_neg]; exact hl k
   set j : Fin 4 → Γ := fun k => w (halfSymbol D δ (u ((Equiv.swap 0 k) 1) / u ((Equiv.swap 0 k) 3))
     (u ((Equiv.swap 0 k) 2) / u ((Equiv.swap 0 k) 3))) with hj
   have hsup : (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) =
-      Finset.univ.sup fun k => w (∏ i, u i) * j k ^ 7 / n746359 w u ^ 4 := by
+      Finset.univ.sup fun k => w (∏ i, u i) * j k ^ 7 / supCoordValuation w u ^ 4 := by
     congr 1; funext k; rw [derivation_mixed_triple_bound]
   rw [hsup]
   have jetVal : j 0 = w (halfSymbol D δ (u 1 / u 3) (u 2 / u 3)) := by simp [hj]
@@ -5029,12 +5029,12 @@ theorem derivation_mixed_product_bound {K F : Type} [Field K] [Field F] [Algebra
   have hTripleSymm : mixedTriple e o 3 0 2 = mixedTriple e o 0 2 3 := by
     unfold mixedTriple; ring
   obtain rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
-  · have hm' : w (u 2) = n746359 w u := by simpa [permutePairing] using hm
+  · have hm' : w (u 2) = supCoordValuation w u := by simpa [permutePairing] using hm
     have hA : swapPairs3 (permutePairing 0 u) =
         u ∘ ⇑((Equiv.swap (0 : Fin 4) 2     * Equiv.swap (1 : Fin 4) 3 : Perm (Fin 4))) := by
       funext x; fin_cases x <;> simp [swapPairs3, permutePairing, Equiv.swap_apply_of_ne_of_ne]
     have hBlockEq9 : normalizedRankWeight D w δ (swapPairs3 (permutePairing 0 u)) =
-        w (∏ i, u i) * w (halfSymbol D δ (u 3 / u 1) (u 0 / u 1)) ^ 7 / n746359 w u ^ 4 := by
+        w (∏ i, u i) * w (halfSymbol D δ (u 3 / u 1) (u 0 / u 1)) ^ 7 / supCoordValuation w u ^ 4 := by
       rw [hA, derivation_mixed_triple_bound]; rfl
     rw [hBlockEq9]
     have t0 := valuation_mixed_triple_bound (firstTriple := mixedTriple  e o 1 2 3) (secondTriple := mixedTriple e o 1 0 3)
@@ -5054,12 +5054,12 @@ theorem derivation_mixed_product_bound {K F : Type} [Field K] [Field F] [Algebra
       · rw [hJThree]; exact le_max_trans_common_threshold (le_max_trans_common_threshold (key 1 2 0).1 hEst9) hKey32.2
     refine sup_seventh_power_le_of_le_max j hPairingRel (fun k => h1 k (by fin_cases k <;> simp)) ⟨2, ?_⟩
     · rw [hJTwo]; exact le_max_trans_common_threshold hKey32.1 (key 1 0 3).2
-  · have hm' : w (u 1) = n746359 w u := by simpa [permutePairing] using hm
+  · have hm' : w (u 1) = supCoordValuation w u := by simpa [permutePairing] using hm
     have hA : swapPairs3 (permutePairing 1 u) = u ∘ ⇑((Equiv.swap (0 : Fin 4) 1 * Equiv.swap (1 : Fin 4) 3 *
         Equiv.swap (3 : Fin 4) 2 : Perm     (Fin 4))) := by
       funext x; fin_cases x <;> simp [swapPairs3, permutePairing, Equiv.swap_apply_of_ne_of_ne]
     have hBlockEq9 : normalizedRankWeight D w δ (swapPairs3 (permutePairing 1 u)) =
-        w (∏ i, u i) * w (halfSymbol D δ (u 3 / u 2) (u 0 / u 2)) ^ 7 / n746359 w u ^ 4 := by
+        w (∏ i, u i) * w (halfSymbol D δ (u 3 / u 2) (u 0 / u 2)) ^ 7 / supCoordValuation w u ^ 4 := by
       rw [hA, derivation_mixed_triple_bound]; rfl
     rw [hBlockEq9]
     have t0 := valuation_mixed_triple_bound (firstTriple := mixedTriple  e o 1 2 3) (secondTriple := mixedTriple e o 0 2 3)
@@ -5079,11 +5079,11 @@ theorem derivation_mixed_product_bound {K F : Type} [Field K] [Field F] [Algebra
       · rw [hJThree]; exact le_max_trans_common_threshold (le_max_trans_common_threshold (key 1 2 0).1 hEst9) hKey32.2
     refine sup_seventh_power_le_of_le_max j hPairingRel (fun k => h1 k (by fin_cases k <;> simp)) ⟨1, ?_⟩
     rw [hJOne]; exact le_max_trans_common_threshold hKey32.1 (key 0 2 3).2
-  · have hm' : w (u 2) = n746359 w u := by simpa [permutePairing, Equiv.swap_apply_of_ne_of_ne] using hm
+  · have hm' : w (u 2) = supCoordValuation w u := by simpa [permutePairing, Equiv.swap_apply_of_ne_of_ne] using hm
     have hA : swapPairs3 (permutePairing 2 u) = u ∘ ⇑(Equiv.swap (0 : Fin 4) 2) := by
       funext x; fin_cases x <;> simp [swapPairs3, permutePairing, Equiv.swap_apply_of_ne_of_ne]
     have hBlockEq9 : normalizedRankWeight D w δ (swapPairs3 (permutePairing 2 u)) =
-        w (∏ i, u i) * w (halfSymbol D δ (u 1 / u 3) (u 0 / u 3)) ^ 7 / n746359 w u ^ 4 := by
+        w (∏ i, u i) * w (halfSymbol D δ (u 1 / u 3) (u 0 / u 3)) ^ 7 / supCoordValuation w u ^ 4 := by
       rw [hA, derivation_mixed_triple_bound]; rfl
     rw [hBlockEq9]
     have t0 := valuation_mixed_triple_bound (firstTriple := mixedTriple  e o 1 2 3) (secondTriple := mixedTriple e o 1 0 3)
@@ -5175,13 +5175,13 @@ theorem derivation_mixed_power_bound {K F : Type} [Field K] [Field F] [Algebra K
     _ = _ := by rw [inv_mul_cancel_left₀ hNPowNe]
 
 theorem derivation_mixed_case_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (h : o153732 D w v < f670928 D w v) :
-    w (v 0 + v 1) < n746359 w v := by
+    (w : Valuation F Γ) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (h : pairValuationMax D w v < pairValuationSup D w v) :
+    w (v 0 + v 1) < supCoordValuation w v := by
   by_contra hc
   rw [not_lt] at hc
   have hNonzero := hWitness.ne
   have hN := coordinate_threshold_product_bound w v hNonzero
-  have hb : w (v 0 + v 1) = n746359 w v :=
+  have hb : w (v 0 + v 1) = supCoordValuation w v :=
     le_antisymm (Valuation.map_add_le _ (coordinate_threshold_power_bound w v 0) (coordinate_threshold_power_bound w v 1)) hc
   have hS : v 0 + v 1 + v 2 + v 3 = 0 := by
     have := hWitness.eq; rwa [Fin.sum_univ_four] at this
@@ -5202,7 +5202,7 @@ theorem derivation_mixed_case_estimate {K F : Type} [Field K] [Field F] [Algebra
     have := derivation_mixed_power_bound D w _ _ _ _ (hNonzero 0) (hNonzero 1) (hNonzero 3) (hNonzero 2) (by linear_combination hS)
       (by linear_combination hDs) _ hN hb (hl 1) (hl 3) (hl 2)
     rwa [show w (v 3 * v 2 * logDeriv2 D (v 3 / v 2) ^ 7) = W 2 3 from hWSymm 2 3] at this
-  have hb' : w (v 1 + v 0) = n746359 w v := by rw [add_comm]; exact hb
+  have hb' : w (v 1 + v 0) = supCoordValuation w v := by rw [add_comm]; exact hb
   have hW12Le : W 1 2 ≤ M := by
     have := derivation_mixed_power_bound D w _ _ _ _ (hNonzero 1) (hNonzero 0) (hNonzero 2) (hNonzero 3) (by linear_combination hS)
       (by linear_combination hDs) _ hN hb' (hl 0) (hl 2) (hl 3)
@@ -5219,11 +5219,11 @@ theorem derivation_mixed_case_estimate {K F : Type} [Field K] [Field F] [Algebra
     all_goals obtain rfl | rfl | rfl | rfl := hFinFourCases j
     exacts [hd 0, hValFirst2, hW02Le, hW03Le, (hWSymm 0 1).symm ▸ hValFirst2, hd 1, hW12Le, hW13Le, (hWSymm 0 2) ▸ hW02Le,
       (hWSymm 1 2) ▸ hW12Le, hd 2, hValPair, (hWSymm 0 3) ▸ hW03Le, (hWSymm 1 3) ▸ hW13Le, (hWSymm 2 3).symm ▸ hValPair, hd 3]
-  have hep : f670928 D w v ≤ o153732 D w v := by
-    unfold f670928
+  have hep : pairValuationSup D w v ≤ pairValuationMax D w v := by
+    unfold pairValuationSup
     refine Finset.sup_le fun c _ => ?_
-    unfold o153732 pp
-    have hmono : Monotone fun t : Γ => t / n746359 w v ^ 2 := fun a b h => by
+    unfold pairValuationMax pp
+    have hmono : Monotone fun t : Γ => t / supCoordValuation w v ^ 2 := fun a b h => by
       simp only; gcongr <;> simp
     rw [← hmono.map_max]
     exact hmono (all c.1 c.2)
@@ -5252,11 +5252,11 @@ theorem normalized_bound_of_le_intermediate {N m x a c : Γ} (hN : N ≠ 0) (hmN
     _ = m * (x * N * a ^ 7) := by rw [inv_mul_cancel_left₀ hPowSplit21]
 
 theorem derivation_intermediate_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (h2 : w (v 2) = n746359 w v)
-    (h3 : w (v 3) = n746359 w v) (hep : f670928 D w v ≠ 0) (hz : ¬ o153732 D w v < f670928 D w v) : pairMaxRatio w v = 1 := by
+    (w : Valuation F Γ) (v : Fin 4 → F) (hWitness : ArithmeticCore.DiophantineExamples.NondegenerateSolution D v) (h2 : w (v 2) = supCoordValuation w v)
+    (h3 : w (v 3) = supCoordValuation w v) (hep : pairValuationSup D w v ≠ 0) (hz : ¬ pairValuationMax D w v < pairValuationSup D w v) : pairMaxRatio w v = 1 := by
   have hNonzero := hWitness.ne
   have hN := coordinate_threshold_product_bound w v hNonzero
-  set N := n746359 w v with hNSpec
+  set N := supCoordValuation w v with hNSpec
   have hl := coordinate_threshold_power_bound w v
   have hS : v 0 + v 1 + v 2 + v 3 = 0 := by
     have := hWitness.eq; rwa [Fin.sum_univ_four] at this
@@ -5315,30 +5315,30 @@ theorem derivation_intermediate_bound {K F : Type} [Field K] [Field F] [Algebra 
         rw [← hPair03Eq]; exact le_max_left _ _
       · refine (normalized_bound_of_le_intermediate hN hMLtN.le m1 h).trans (mul_le_mul_left2 ?_)
         rw [← hPair13Eq2]; exact le_max_right _ _
-    have hX : X ≤ f670928 D w v * N ^ 2 := by
-      have hPP03Le : pp D w v 0 3 ≤ f670928 D w v :=
+    have hX : X ≤ pairValuationSup D w v * N ^ 2 := by
+      have hPP03Le : pp D w v 0 3 ≤ pairValuationSup D w v :=
         Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w v c.1 c.2) (Finset.mem_univ (0, 3))
-      have hPP13Le : pp D w v 1 3 ≤ f670928 D w v :=
+      have hPP13Le : pp D w v 1 3 ≤ pairValuationSup D w v :=
         Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w v c.1 c.2) (Finset.mem_univ (1, 3))
       unfold pp at hPP03Le hPP13Le
       rw [div_le_iff₀ (zero_lt_iff.2 (pow_ne_zero _ hN))] at hPP03Le hPP13Le
       exact max_le hPP03Le hPP13Le
-    have hnn : N * (o153732 D w v * N ^ 2) ≤ m * (f670928 D w v * N ^ 2) := by
-      unfold o153732 pp
-      rw [show max (w (v 0 * v 1 * logDeriv2 D (v 0 / v 1) ^ 7) / n746359 w v ^ 2)
-          (w (v 2 * v 3 * logDeriv2 D (v 2 / v 3) ^ 7) / n746359 w v ^ 2) * N ^ 2 =
+    have hnn : N * (pairValuationMax D w v * N ^ 2) ≤ m * (pairValuationSup D w v * N ^ 2) := by
+      unfold pairValuationMax pp
+      rw [show max (w (v 0 * v 1 * logDeriv2 D (v 0 / v 1) ^ 7) / supCoordValuation w v ^ 2)
+          (w (v 2 * v 3 * logDeriv2 D (v 2 / v 3) ^ 7) / supCoordValuation w v ^ 2) * N ^ 2 =
           max (w (v 0 * v 1 * logDeriv2 D (v 0 / v 1) ^ 7)) (w (v 2 * v 3 * logDeriv2 D (v 2 / v 3) ^ 7)) by
         rw [(show Monotone fun t : Γ => t * N ^ 2 from fun x y h => mul_le_mul_right2 h).map_max,
           div_mul_cancel₀ _ (pow_ne_zero _ hN), div_mul_cancel₀ _ (pow_ne_zero _ hN)]]
       rw [(show Monotone fun t : Γ => N * t from fun x y h => mul_le_mul_left2 h).map_max]
       exact (max_le A B).trans (mul_le_mul_left2 hX)
-    have hle : f670928 D w v ≤ o153732 D w v := not_lt.1 hz
-    have hProdNe : f670928 D w v * N ^ 2 ≠ 0 := mul_ne_zero hep (pow_ne_zero _ hN)
-    have : N * (f670928 D w v * N ^ 2) ≤ m * (f670928 D w v * N ^ 2) :=
+    have hle : pairValuationSup D w v ≤ pairValuationMax D w v := not_lt.1 hz
+    have hProdNe : pairValuationSup D w v * N ^ 2 ≠ 0 := mul_ne_zero hep (pow_ne_zero _ hN)
+    have : N * (pairValuationSup D w v * N ^ 2) ≤ m * (pairValuationSup D w v * N ^ 2) :=
       (mul_le_mul_left2 (mul_le_mul_right2 hle)).trans hnn
     have hNLeM : N ≤ m := by
-      calc N = N * (f670928 D w v * N ^ 2) * (f670928 D w v * N ^ 2)⁻¹ := by rw [mul_inv_cancel_right₀ hProdNe]
-        _ ≤ m * (f670928 D w v * N ^ 2) * (f670928 D w v * N ^ 2)⁻¹ := mul_le_mul_right2 this
+      calc N = N * (pairValuationSup D w v * N ^ 2) * (pairValuationSup D w v * N ^ 2)⁻¹ := by rw [mul_inv_cancel_right₀ hProdNe]
+        _ ≤ m * (pairValuationSup D w v * N ^ 2) * (pairValuationSup D w v * N ^ 2)⁻¹ := mul_le_mul_right2 this
         _ = m := by rw [mul_inv_cancel_right₀ hProdNe]
     exact absurd hMLtN (not_lt.2 hNLeM)
   unfold pairMaxRatio
@@ -5354,10 +5354,10 @@ theorem matched_derivation_threshold_bound {K F : Type} [Field K] [Field F] [Alg
     exact ⟨σ.symm i, σ.symm j, by simpa using h⟩
 
 theorem derivation_mixed_threshold_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : f670928 D w (u ∘ σ) = f670928 D w u := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : pairValuationSup D w (u ∘ σ) = pairValuationSup D w u := by
   have hp : ∀ i j, pp D w (u ∘ σ) i j = pp D w u (σ i) (σ j) := by
     intro i j; unfold pp; rw [coordinate_threshold_max_bound]; rfl
-  unfold f670928
+  unfold pairValuationSup
   apply le_antisymm
   · refine Finset.sup_le fun c _ => ?_
     rw [hp]
@@ -5373,7 +5373,7 @@ theorem swap_halves_eq_comp_swaps {F : Type} (x : Fin 4 → F) :
   funext j; fin_cases j <;> simp [swapPairs3, Equiv.swap_apply_of_ne_of_ne]
 
 theorem derivation_swap_halves_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) : f670928 D w u ≠ 0 := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) : pairValuationSup D w u ≠ 0 := by
   obtain ⟨i, j, h⟩ := hu.exists_nondegenerate_index
   have hNonzero := hu.ne
   have hp : pp D w u i j ≠ 0 := by
@@ -5383,12 +5383,12 @@ theorem derivation_swap_halves_estimate {K F : Type} [Field K] [Field F] [Algebr
     have : w (u i * u j * logDeriv2 D (u i / u j) ^ 7) ≠ 0 := by
       simpa using mul_ne_zero (mul_ne_zero (hNonzero i) (hNonzero j)) (pow_ne_zero 7 hom)
     exact div_ne_zero this (pow_ne_zero _ (coordinate_threshold_product_bound w u hNonzero))
-  have hle : pp D w u i j ≤ f670928 D w u :=
+  have hle : pp D w u i j ≤ pairValuationSup D w u :=
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (i, j))
   intro h0; rw [h0] at hle; exact hp (le_antisymm hle (by simp))
 
 theorem coordinate_sup_swap_halves {F : Type} [Field F] (w : Valuation F Γ) (v : Fin 4 → F) :
-    ∃ k, w (v k) = n746359 w v := by
+    ∃ k, w (v k) = supCoordValuation w v := by
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4)) Finset.univ_nonempty
     fun i => w (v i)
   exact ⟨k, hk.symm⟩
@@ -5431,8 +5431,8 @@ theorem valuation_selection_case_assembly (hA : LocalSymbolBounds) (hS : RadiusP
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hLevel34 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hq : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (d : S.Dir)
-    (i : Fin 3) (hi : o153732 D (S.w d) (permutePairing i u) < f670928 D (S.w d) u) (h0 : ¬ HasSubmaximalPairing D S.projectedUnitValuation u) (hN : ¬ LocalConfiguration D (S.w d) (permutePairing i u))
-    (hd : S.w d (permutePairing i u 0) ≠ n746359 (S.w d) (permutePairing i u)) :
+    (i : Fin 3) (hi : pairValuationMax D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) u) (h0 : ¬ HasSubmaximalPairing D S.projectedUnitValuation u) (hN : ¬ LocalConfiguration D (S.w d) (permutePairing i u))
+    (hd : S.w d (permutePairing i u 0) ≠ supCoordValuation (S.w d) (permutePairing i u)) :
     size2 (localValuationBound D (S.w d) (S.δ d) (permutePairing i u)) = size2 (pairingGrowth D S.projectedUnitValuation S.δ0 u) := by
   set v := permutePairing i u with hvDef
   have hσ : v = u ∘ ⇑(Equiv.swap (1 : Fin 4) i.succ) := rfl
@@ -5442,68 +5442,68 @@ theorem valuation_selection_case_assembly (hA : LocalSymbolBounds) (hS : RadiusP
     rwa [map_ofNat, map_zero] at this
   have hValSpec := matched_derivation_flatten_eq S d
   have hw0 := matched_generator_flatten_eq S
-  have hFEq : ∀ w : Valuation F Γ, f670928 D w v = f670928 D w u := fun w => by
+  have hFEq : ∀ w : Valuation F Γ, pairValuationSup D w v = pairValuationSup D w u := fun w => by
     rw [hσ, derivation_mixed_threshold_estimate]
-  have hMaxInvariant : ∀ w : Valuation F Γ, n746359 w v = n746359 w u := fun w => by
+  have hMaxInvariant : ∀ w : Valuation F Γ, supCoordValuation w v = supCoordValuation w u := fun w => by
     rw [hσ, coordinate_threshold_max_bound]
-  have hE : f670928 D S.projectedUnitValuation u ≠ 0 := derivation_swap_halves_estimate D S.projectedUnitValuation u hu
+  have hE : pairValuationSup D S.projectedUnitValuation u ≠ 0 := derivation_swap_halves_estimate D S.projectedUnitValuation u hu
   have hjs : symbolOrMinorSize D (S.w d) (S.δ d) v = normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v) := by
     unfold symbolOrMinorSize; simp only [hN, hd, ite_false]
-  have hNotLt17 : ¬ o153732 D S.projectedUnitValuation v < f670928 D S.projectedUnitValuation v := by
+  have hNotLt17 : ¬ pairValuationMax D S.projectedUnitValuation v < pairValuationSup D S.projectedUnitValuation v := by
     rw [hFEq]; exact fun h => h0 ⟨i, h⟩
-  have hLt38 : o153732 D (S.w d) v < f670928 D (S.w d) v := by rw [hFEq]; exact hi
-  have hNormLeF : o153732 D S.projectedUnitValuation v ≤ f670928 D S.projectedUnitValuation v := by
+  have hLt38 : pairValuationMax D (S.w d) v < pairValuationSup D (S.w d) v := by rw [hFEq]; exact hi
+  have hNormLeF : pairValuationMax D S.projectedUnitValuation v ≤ pairValuationSup D S.projectedUnitValuation v := by
     rw [← derivation_ratio_flatten_eq D hValSpec, ← generator_flatten_eq D hValSpec]
     exact flatten_monotone hLt38.le
-  have hNormEqF : o153732 D S.projectedUnitValuation v = f670928 D S.projectedUnitValuation v := le_antisymm hNormLeF (not_lt.1 hNotLt17)
+  have hNormEqF : pairValuationMax D S.projectedUnitValuation v = pairValuationSup D S.projectedUnitValuation v := le_antisymm hNormLeF (not_lt.1 hNotLt17)
   have hb := derivation_mixed_case_estimate D (S.w d) v hMatched18 hLt38
   have hl := coordinate_threshold_power_bound (S.w d) v
-  have hSwapFirst : S.w d (v 0) < n746359 (S.w d) v := lt_of_le_of_ne (hl 0) hd
-  have hv1 : S.w d (v 1) < n746359 (S.w d) v := by
+  have hSwapFirst : S.w d (v 0) < supCoordValuation (S.w d) v := lt_of_le_of_ne (hl 0) hd
+  have hv1 : S.w d (v 1) < supCoordValuation (S.w d) v := by
     rw [show v 1 = (v 0 + v 1) - v 0 by ring]
     exact lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt hb hSwapFirst)
   have hS : v 0 + v 1 + v 2 + v 3 = 0 := by
     have := hMatched18.eq; rwa [Fin.sum_univ_four] at this
-  have h23 : S.w d (v 2 + v 3) < n746359 (S.w d) v := by
+  have h23 : S.w d (v 2 + v 3) < supCoordValuation (S.w d) v := by
     rw [show v 2 + v 3 = -(v 0 + v 1) by linear_combination hS, Valuation.map_neg]; exact hb
-  have hV23Max : S.w d (v 2) = n746359 (S.w d) v ∧ S.w d (v 3) = n746359 (S.w d) v := by
+  have hV23Max : S.w d (v 2) = supCoordValuation (S.w d) v ∧ S.w d (v 3) = supCoordValuation (S.w d) v := by
     obtain ⟨k, hk⟩ := coordinate_sup_swap_halves (S.w d) v
     obtain rfl | rfl | rfl | rfl : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by fin_cases k <;> simp
     · exact absurd hk (ne_of_lt hSwapFirst)
     · exact absurd hk (ne_of_lt hv1)
     · exact ⟨hk, val_eq_of_le_of_val_add_lt _ hk (hl 3) h23⟩
     · exact ⟨val_eq_of_le_of_val_add_lt _ hk (hl 2) (by rwa [add_comm] at h23), hk⟩
-  have hSumRel4 : S.projectedUnitValuation (v 2) = n746359 S.projectedUnitValuation v := by rw [← hValSpec, hV23Max.1, coordinate_sup_flatten_eq hValSpec]
-  have hThirdPos2 : S.projectedUnitValuation (v 3) = n746359 S.projectedUnitValuation v := by rw [← hValSpec, hV23Max.2, coordinate_sup_flatten_eq hValSpec]
+  have hSumRel4 : S.projectedUnitValuation (v 2) = supCoordValuation S.projectedUnitValuation v := by rw [← hValSpec, hV23Max.1, coordinate_sup_flatten_eq hValSpec]
+  have hThirdPos2 : S.projectedUnitValuation (v 3) = supCoordValuation S.projectedUnitValuation v := by rw [← hValSpec, hV23Max.2, coordinate_sup_flatten_eq hValSpec]
   have hScaleEq36 : pairMaxRatio S.projectedUnitValuation v = 1 :=
     derivation_intermediate_bound D S.projectedUnitValuation v hMatched18 hSumRel4 hThirdPos2 (by rw [hFEq]; exact hE) hNotLt17
-  have hBA : S.projectedUnitValuation (v 0 + v 1) / n746359 S.projectedUnitValuation v ≤ 1 := by
+  have hBA : S.projectedUnitValuation (v 0 + v 1) / supCoordValuation S.projectedUnitValuation v ≤ 1 := by
     rw [div_le_iff₀ (zero_lt_iff.2 (coordinate_threshold_product_bound _ v hMatched18.ne)), one_mul]
     exact Valuation.map_add_le _ (coordinate_threshold_power_bound _ v 0) (coordinate_threshold_power_bound _ v 1)
   have hDataZ : flatten2 (localValuationBound D (S.w d) (S.δ d) v) =
-      max (f670928 D S.projectedUnitValuation u) (flatten2 (normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v))) ^ 14 := by
+      max (pairValuationSup D S.projectedUnitValuation u) (flatten2 (normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v))) ^ 14 := by
     rw [derivation_threshold_flatten_eq D hValSpec, hjs, hScaleEq36, hNormEqF, hFEq S.projectedUnitValuation]
     exact seventh_power_max_of_ratio_le_one _ _ _ _ hBA
-  have hFSwapEq : ∀ w : Valuation F Γ, f670928 D w (swapPairs3 v) = f670928 D w u := fun w => by
+  have hFSwapEq : ∀ w : Valuation F Γ, pairValuationSup D w (swapPairs3 v) = pairValuationSup D w u := fun w => by
     rw [swap_halves_eq_comp_swaps, derivation_mixed_threshold_estimate, hFEq]
   have hC := dim_max_pair_rank_eq_base K F D S d (swapPairs3 v)
   rw [hFSwapEq, hFSwapEq] at hC
-  have hMaxEq : max (f670928 D S.projectedUnitValuation u) (flatten2 (normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v))) =
-      max (f670928 D S.projectedUnitValuation u) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (swapPairs3 v)) := by
-    have l : flatten2 (max (f670928 D (S.w d) u) (normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v))) =
-        max (f670928 D S.projectedUnitValuation u) (flatten2 (normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v))) := by
+  have hMaxEq : max (pairValuationSup D S.projectedUnitValuation u) (flatten2 (normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v))) =
+      max (pairValuationSup D S.projectedUnitValuation u) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (swapPairs3 v)) := by
+    have l : flatten2 (max (pairValuationSup D (S.w d) u) (normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v))) =
+        max (pairValuationSup D S.projectedUnitValuation u) (flatten2 (normalizedRankWeight D (S.w d) (S.δ d) (swapPairs3 v))) := by
       rw [flatten_max, generator_flatten_eq D hValSpec]
-    have r : flatten2 (max (f670928 D S.projectedUnitValuation u) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (swapPairs3 v))) =
-        max (f670928 D S.projectedUnitValuation u) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (swapPairs3 v)) := by
+    have r : flatten2 (max (pairValuationSup D S.projectedUnitValuation u) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (swapPairs3 v))) =
+        max (pairValuationSup D S.projectedUnitValuation u) (normalizedRankWeight D S.projectedUnitValuation S.δ0 (swapPairs3 v)) := by
       rw [flatten_max, generator_flatten_eq D hw0, derivation_product_flatten_eq D hw0]
     rw [← l, ← r]
     refine flatten_eq_of_dim_eq ?_ ?_ hC
     · exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (derivation_swap_halves_estimate D _ u hu)) (le_max_left _ _))
     · exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 hE) (le_max_left _ _))
-  have hCoord2Max : S.projectedUnitValuation (permutePairing i u 2) = n746359 S.projectedUnitValuation u := by rw [← hMaxInvariant]; exact hSumRel4
+  have hCoord2Max : S.projectedUnitValuation (permutePairing i u 2) = supCoordValuation S.projectedUnitValuation u := by rw [← hMaxInvariant]; exact hSumRel4
   have hIndexJ := derivation_mixed_product_bound D S.generatorPencil2 hTwoNe u hu i hCoord2Max
   have hTotal4 : pairingGrowth D S.projectedUnitValuation S.δ0 u =
-      max (f670928 D S.projectedUnitValuation u) (Finset.univ.sup fun k => normalizedRankWeight D S.projectedUnitValuation S.δ0 (u ∘ Equiv.swap 0 k)) ^ 14 := by
+      max (pairValuationSup D S.projectedUnitValuation u) (Finset.univ.sup fun k => normalizedRankWeight D S.projectedUnitValuation S.δ0 (u ∘ Equiv.swap 0 k)) ^ 14 := by
     unfold pairingGrowth; simp only [h0, dif_neg, not_false_eq_true]
   rw [← dim_flatten (localValuationBound D (S.w d) (S.δ d) v), hDataZ, hMaxEq, hvDef, hIndexJ, hTotal4]
 
@@ -5517,8 +5517,8 @@ theorem matched_basic_swap_halves {K F : Type} [Field K] [Field F] [Algebra K F]
     exact ⟨σ.symm i, σ.symm j, by simpa using h⟩
 
 theorem coord_max_comp_perm3 {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) :
-    n746359 w (u ∘ σ) = n746359 w u := by
-  unfold n746359
+    supCoordValuation w (u ∘ σ) = supCoordValuation w u := by
+  unfold supCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ (σ i))
   · refine Finset.sup_le fun i _ => ?_
@@ -5526,10 +5526,10 @@ theorem coord_max_comp_perm3 {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 
     simpa using this
 
 theorem pair_max_comp_perm3 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : f670928 D w (u ∘ σ) = f670928 D w u := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) : pairValuationSup D w (u ∘ σ) = pairValuationSup D w u := by
   have hp : ∀ i j, pp D w (u ∘ σ) i j = pp D w u (σ i) (σ j) := by
     intro i j; unfold pp; rw [coord_max_comp_perm3]; rfl
-  unfold f670928
+  unfold pairValuationSup
   apply le_antisymm
   · refine Finset.sup_le fun c _ => ?_
     rw [hp]
@@ -5549,7 +5549,7 @@ theorem translation_selection : RadiusDimInvarianceReduction := by
   by_cases hSubmax : HasSubmaximalPairing D S.projectedUnitValuation u
   · obtain ⟨i, hi⟩ := hSubmax
     have hMatched18 := LexicographicValuations.matched_basic_swap_halves hu (Equiv.swap 1 i.succ)
-    have hNotLt17 : o153732 D S.projectedUnitValuation (permutePairing i u) < f670928 D S.projectedUnitValuation (permutePairing i u) := by
+    have hNotLt17 : pairValuationMax D S.projectedUnitValuation (permutePairing i u) < pairValuationSup D S.projectedUnitValuation (permutePairing i u) := by
       rw [show permutePairing i u = u ∘ Equiv.swap 1 i.succ from rfl, LexicographicValuations.pair_max_comp_perm3]; exact hi
     have hLt38 := hnn _ hNotLt17
     have hTotalEq2 : pairingGrowth D (S.w d) (S.δ d) u = localValuationBound D (S.w d) (S.δ d) (permutePairing i u) := by
@@ -5563,15 +5563,15 @@ theorem translation_selection : RadiusDimInvarianceReduction := by
     · exact LexicographicValuations.dim_eq_of_strict_gap_controlled_base hA hS K F D _ hMatched18 S q0 q hB hLevel34 hq d hNotLt17 hLt38 hMaxNe15
     by_cases hApprox75 : LocalConfiguration D (S.w d) (permutePairing i u)
     · exact LexicographicValuations.dim_eq_of_controlled_direction_only hA hS K F D _ hMatched18 S q0 q hB hLevel34 hq d hNotLt17 hLt38 hApprox75 hMaxNe15
-    by_cases hd : S.w d (permutePairing i u 0) = n746359 (S.w d) (permutePairing i u)
+    by_cases hd : S.w d (permutePairing i u 0) = supCoordValuation (S.w d) (permutePairing i u)
     · exact LexicographicValuations.dim_eq_of_uncontrolled_direction_max hA hS K F D _ hMatched18 S q0 q hB hLevel34 hq d hNotLt17 hLt38 hApprox75 hd
-    by_cases h0 : S.projectedUnitValuation (permutePairing i u 0) = n746359 S.projectedUnitValuation (permutePairing i u)
+    by_cases h0 : S.projectedUnitValuation (permutePairing i u 0) = supCoordValuation S.projectedUnitValuation (permutePairing i u)
     · exact LexicographicValuations.dim_eq_of_base_max_direction_nonmax hA hS K F D _ hMatched18 S q0 q hB hLevel34 hq d hNotLt17 hLt38 hApprox75 h0 hd
     · exact LexicographicValuations.dim_eq_of_uncontrolled_base_nonmax hA hS K F D _ hMatched18 S q0 q hB hLevel34 hq d hNotLt17 hLt38 hApprox75 h0
   · by_cases hSubmax2 : HasSubmaximalPairing D (S.w d) u
     · obtain ⟨i, hi⟩ := hSubmax2
       have hMatched18 := LexicographicValuations.matched_basic_swap_halves hu (Equiv.swap 1 i.succ)
-      have hLt38 : o153732 D (S.w d) (permutePairing i u) < f670928 D (S.w d) (permutePairing i u) := by
+      have hLt38 : pairValuationMax D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) (permutePairing i u) := by
         rw [show permutePairing i u = u ∘ Equiv.swap 1 i.succ from rfl, LexicographicValuations.pair_max_comp_perm3]; exact hi
       have hTotalEq2 : pairingGrowth D (S.w d) (S.δ d) u = localValuationBound D (S.w d) (S.δ d) (permutePairing i u) := by
         rw [← hSd.2.1 (Equiv.swap 1 i.succ)]
@@ -5579,7 +5579,7 @@ theorem translation_selection : RadiusDimInvarianceReduction := by
       rw [hTotalEq2]
       by_cases hN : LocalConfiguration D (S.w d) (permutePairing i u)
       · exact LexicographicValuations.repaired_dim_eq_of_controlled_approx hA hS K F D u hu S q0 q hB hLevel34 hq d i hi hSubmax hN
-      by_cases hd : S.w d (permutePairing i u 0) = n746359 (S.w d) (permutePairing i u)
+      by_cases hd : S.w d (permutePairing i u 0) = supCoordValuation (S.w d) (permutePairing i u)
       · exact LexicographicValuations.valuation_dim_case_assembly hA hS K F D u hu S q0 q hB hLevel34 hq d i hi hSubmax hN hd
       · exact LexicographicValuations.valuation_selection_case_assembly hA hS K F D u hu S q0 q hB hLevel34 hq d i hi hSubmax hN hd
     · exact LexicographicValuations.dim_eq_of_no_submaximal_pairing hA hS K F D u hu S q0 q hB hLevel34 hq d hSubmax2

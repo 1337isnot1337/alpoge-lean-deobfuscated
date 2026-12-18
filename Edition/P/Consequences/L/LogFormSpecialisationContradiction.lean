@@ -122,9 +122,9 @@ def pair2 (y : Fin (r + 1) → C) (γ : Fin N → C) (o : Fin (r + 1)) (hyo : y 
   x i := ⟨coord2 y γ (finsetEnum o i), coord_mem_coordField y γ _⟩
   x_zero := Subtype.ext (by simp [finsetEnum_zero, coord_zero_base_eq_one γ hyo])
   x_ne i h := coord_ne_zero2 hγ _ (congrArg Subtype.val h)
-  auxProof := adjoin_coords_eq_top γ hyo
+  coordinatesGenerateField := adjoin_coords_eq_top γ hyo
   n := n
-  shiftDerivation := shiftDerivation
+  basisOfQDerivations := shiftDerivation
   r := 1
   g _ := 1
   deg _ := 0

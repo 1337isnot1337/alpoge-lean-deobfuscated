@@ -11,7 +11,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace UniformPoints2.PointCountEncoding
 open MvPolynomial Complexes.FirstOrder3 SmoothHypersurfaces2.Vojta.Definable2
-open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input hundred_le_lam)
+open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input scaledAndReciprocalFamily)
 
 section cmFieldPropertiesProof
 variable {ι : Type} [Fintype ι] {s r : ℕ} (n : ℕ) (y : ι → ℂ) (η : Fin s ⊕ Fin r → ℂ) (m : ℕ) (f : ℂ) (a : Fin n → ℂ) (η' q : Option (Fin r) → ℂ)
@@ -121,7 +121,7 @@ theorem isFormula_binary_polynomial (t : IsPrimrecBoundedIndex Γ ι) (hy : Vec2
     have hFormula10 := is_formula_eq_zero K (isScalar_eval K o hχ D'.hDefinable8)
     have hTendsto := is_formula_eq_zero K (isScalar_eval K o hχ D'.hq)
     have d := isPolyFamily_pderiv K o hχ (isIndex_none K (Γ := Δ) (ι := fun z => Fin (r (σ z))))
-    have hTendstoAux := o153732 K (is_formula_eq_zero K (isScalar_eval K o d D'.hq))
+    have hTendstoAux := isFormula_negation K (is_formula_eq_zero K (isScalar_eval K o d D'.hq))
     have a := isFormula_and2 K hAnalytic50 (isFormula_and2 K hFormula10 (isFormula_and2 K hTendsto hTendstoAux))
     exact a
   have hSquareSiteAux := isFormula_exists_square_site K t yo D.hn hy (Φ := fun a A => ∃ B, IsThetaSystemPolynomial (n a) (y a) B ∧ eval (q a) B ≠ 0 ∧ ∃ i v, HasJacobianChartIdentity (n a) (η a) (m a) (f a) (c a) (η' a) (q a) A B i v) fun Δ σ μ A hA => by
@@ -135,7 +135,7 @@ theorem isFormula_binary_polynomial (t : IsPrimrecBoundedIndex Γ ι) (hy : Vec2
       have D' := dominated_restrict_along_map K D M
       have o := is_index_comp K M yo
       have A' := is_polynomial_comp K μ' hA
-      have hAnalytic50 := o153732 K (is_formula_eq_zero K (isScalar_eval K o hB D'.hq))
+      have hAnalytic50 := isFormula_negation K (is_formula_eq_zero K (isScalar_eval K o hB D'.hq))
       have hFormula10 := isFormula_exists_theta_dependence K D' A' hB
       have a := isFormula_and2 K hAnalytic50 hFormula10
       exact a

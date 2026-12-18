@@ -23,8 +23,8 @@ theorem few_sections_above_five_jumps {G : ℕ → ℕ} (h : Good G) : HoldsAbov
   rw [hIterFive]
   generalize jump2 (jump2^[3] G) = H at t
   have h₀ := t.good
-  have e := CombinedExplicitBoundsForm.slope_one_ingredients
-  have p := Cone.slope_one_ingredients
+  have e := CombinedExplicitBoundsForm.log_jacobian_and_span_steps
+  have p := Cone.cone_height_reduction_steps
   have hDivisors := p.divisors p.present (e.divisorData t.firstInput3 t.extension6 t.derivativeInput)
     (e.dualExtension t.extension6 t.dual t.ext)
   have ul := h₀.holds_above_succ_of_lift 0 fun _ h => e.conductor2 t.conductor _ _ h (t.additionLawsExistIff.at h₀ 0) (t.generator.at h₀ 0)

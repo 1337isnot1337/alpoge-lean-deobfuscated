@@ -31,11 +31,11 @@ theorem estimate_of_unbounded_limit_data (L : Type) [Field L] [NumberField L] [I
     ∀ δ : ℝ, 0 < δ → δ < 1 / 2 → shareTruncatedKernelBound (frobeniusShare L) (splitPrimes L) δ := by
   have hBaseCondition : ParameterizedProfileApproximation L := sieveBound_of_positivePath (positivePathHypothesis_holds (L := L))
   have hValid : IntervalProfileApproximation L := derived_main hBaseCondition
-  have hClosed : BandApproximantExists L := main_of_constant_bound (scaleWindowBound_of_indicatorBound L hValid)
-  have hComplete : InductiveDepthStep L := quantitative_bound_of_three_estimates hValid (prime_estimate_of_reduction_estimate L hBaseCondition) hBaseCondition
+  have hBandApprox : BandApproximantExists L := main_of_constant_bound (scaleWindowBound_of_indicatorBound L hValid)
+  have hDepthStep : InductiveDepthStep L := quantitative_bound_of_three_estimates hValid (prime_estimate_of_reduction_estimate L hBaseCondition) hBaseCondition
   intro δ hDeltaLower3 hδ
-  exact smoothed_prime_bound_of_hypotheses (L := L) hw hClosed hComplete (quantitative_estimate_of_height_bound (L := L) hClosed) (derived_from_shear (L := L) hClosed)
-    (LowerBound.cap_estimates_of_band_approximant (L := L) hClosed) δ hDeltaLower3 hδ
+  exact smoothed_prime_bound_of_hypotheses (L := L) hw hBandApprox hDepthStep (quantitative_estimate_of_height_bound (L := L) hBandApprox) (derived_from_shear (L := L) hBandApprox)
+    (LowerBound.cap_estimates_of_band_approximant (L := L) hBandApprox) δ hDeltaLower3 hδ
 
 theorem field_criterion_of_main_hypotheses (h : MainHypotheses) : dedekindZeroFreeRightOfHalf :=
   target_of_galois_prime_bounds fun L _ _ _ δ hDeltaLower3 hδ =>

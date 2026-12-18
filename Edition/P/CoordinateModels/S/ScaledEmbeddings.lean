@@ -76,7 +76,7 @@ theorem exists_op_of_invariant (t : Matrix κ κ M.toSubmoduleModel.endomorphism
 
 theorem scaled_embedding_nonempty (c : ℝ≥0) (hc : c ≠ 0) : Nonempty (ScaledEmbedding A c) := by
   refine ⟨{
-    N := (subspaceSystem A).of_le_params c hc
+    N := (subspaceSystem A).rescale c hc
     rep := subspaceRep A
     inj := subspace_rep_injective A
     rep_mem := fun y => ?_

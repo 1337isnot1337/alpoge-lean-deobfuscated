@@ -69,7 +69,7 @@ theorem eq_zero_of_trace_orthogonal {𝔩 : Siegel2.Lie g} {τ : Siegel2.Coordin
   have := congrArg (fun M => M i j) h1
   simpa [Siegel2.toR] using this
 
-theorem scale_transfer_props {ι : Type} [Fintype ι] (a : Matrix ι ι ℚ) :
+theorem exists_pos_nat_smul_eq_map_int {ι : Type} [Fintype ι] (a : Matrix ι ι ℚ) :
     ∃ d : ℕ, 0 < d ∧ ∃ A : Matrix ι ι ℤ, (d : ℚ) • a = A.map (Int.cast : ℤ → ℚ) := by
   classical
   have hd : ∀ i j, (a i j).den ∣ ∏ p : ι × ι, (a p.1 p.2).den := fun i j =>
@@ -87,11 +87,11 @@ theorem exists_scaled_trace_projection {τ : Siegel2.CoordinateFamily g} (hN : S
     ∃ n : ℕ, 0 < n ∧ ∃ m ∈ Siegel2.partner τ, ∀ y ∈ Siegel2.partner τ, (((n : ℚ) • a - m) * y).trace = 0 := by
   have P := Siegel2.projection_structure_bounds g _ τ hN
   obtain ⟨N, hN'⟩ := P.2.2.1
-  obtain ⟨v, hHeightSum, hv⟩ := (P.2.2.2.1 N).1 hN'
-  obtain ⟨d, hd, A, hA⟩ := scale_transfer_props a
+  obtain ⟨v, hNPos, hv⟩ := (P.2.2.2.1 N).1 hN'
+  obtain ⟨d, hd, A, hA⟩ := exists_pos_nat_smul_eq_map_int a
   have hA' : (d : ℚ) • a = Siegel2.intToRat A := hA
   obtain ⟨h1, h2⟩ := hv A
-  refine ⟨N * d, Nat.mul_pos hHeightSum hd, _, h1, fun y hy => ?_⟩
+  refine ⟨N * d, Nat.mul_pos hNPos hd, _, h1, fun y hy => ?_⟩
   rw [Nat.cast_mul, ← smul_smul, hA']
   exact h2 y hy
 
@@ -175,11 +175,11 @@ theorem mem_real_span_trace_kernel {𝔥 : Siegel2.Lie g} {τ : Siegel2.Coordina
 theorem trace_zero_on_orthogonal_center {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hs : τ ∈ Siegel2.siegelProof g) (hc : Siegel2.hcLe2 τ ∈ Siegel2.project2 𝔥) :
     ∀ x ∈ Siegel2.partner τ, ∀ z ∈ traceOrthogonalCenter 𝔥 τ, (x * z).trace = 0 := by
   intro x hx z hz
-  obtain ⟨-, hMemH, ht⟩ := mem_trace_orthogonal_center_elim hz
+  obtain ⟨-, hCommH, ht⟩ := mem_trace_orthogonal_center_elim hz
   exact (show x ∈ 𝔥 ∧ (x * z).trace = 0 from
-    ((Siegel2.local_uniformization g).2.2.2.2 τ hs).2 _ (mem_real_span_trace_kernel hc hMemH ht) hx).2
+    ((Siegel2.local_uniformization g).2.2.2.2 τ hs).2 _ (mem_real_span_trace_kernel hc hCommH ht) hx).2
 
-theorem exists_scaled_central_remainder {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hA : Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 τ) {a : Siegel2.MatrixFamily g ℚ} (ha : a ∈ 𝔥) :
+theorem exists_scaled_central_remainder {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hA : Siegel2.ThetaAndLieBounds.IsCommutingModCentralizer 𝔥 τ) {a : Siegel2.MatrixFamily g ℚ} (ha : a ∈ 𝔥) :
     ∃ n : ℕ, 0 < n ∧ ∃ m ∈ Siegel2.partner τ, (n : ℚ) • a - m ∈ traceOrthogonalCenter 𝔥 τ := by
   have hs := hA.1.1
   have hFramework := (Siegel2.local_uniformization g).2.2.2.2 τ hs
@@ -206,8 +206,8 @@ theorem exists_scaled_central_remainder {𝔥 : Siegel2.Lie g} {τ : Siegel2.Coo
   show w ∈ lieCenter 𝔥 ∧ (Siegel2.hcLe2 τ * Siegel2.toR w).trace = 0
   exact ⟨Submodule.mem_inf.2 ⟨hw, (show ∀ y ∈ 𝔥, w * y = y * w from hcz)⟩, hTraceZero⟩
 
-theorem lie_eq_inter_trace_orthogonal {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hA : Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 τ) :
-    Siegel2.hErrorNonneg2.intStep (Siegel2.partner τ) = (𝔥.toSubmodule : Set (Siegel2.MatrixFamily g ℚ)) ∩ (pp (traceOrthogonalCenter 𝔥 τ) : Set (Siegel2.MatrixFamily g ℚ)) := by
+theorem lie_eq_inter_trace_orthogonal {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hA : Siegel2.ThetaAndLieBounds.IsCommutingModCentralizer 𝔥 τ) :
+    Siegel2.ThetaAndLieBounds.intStep (Siegel2.partner τ) = (𝔥.toSubmodule : Set (Siegel2.MatrixFamily g ℚ)) ∩ (pp (traceOrthogonalCenter 𝔥 τ) : Set (Siegel2.MatrixFamily g ℚ)) := by
   have hs := hA.1.1
   have le := ((Siegel2.local_uniformization g).2.2.2.2 τ hs).2 𝔥 hA.1.2.2
   have d1 := trace_zero_on_orthogonal_center (𝔥 := 𝔥) hs hA.1.2.2
@@ -246,7 +246,7 @@ theorem relation_consequence_of_bounds (rel : BoundedSeminormKernelGenerators) (
   have hκ : Fintype.card (Fin h ⊕ Fin h) ≤ R := by
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
   obtain ⟨c1, hc1, hC1Spec⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (Fin h ⊕ Fin h) R hR hκ
-  obtain ⟨c2, hC2Mem, hC2Spec⟩ := ThetaMatrixArithmetic.Z.effective_matrix_subspace_bounds ThetaMatrixArithmetic.trace_duality_and_real_span (Fin h ⊕ Fin h) R hR hκ
+  obtain ⟨c2, hC2Le, hC2Spec⟩ := ThetaMatrixArithmetic.Z.effective_matrix_subspace_bounds ThetaMatrixArithmetic.trace_duality_and_real_span (Fin h ⊕ Fin h) R hR hκ
   have norm_pow_sub_pow_le2 : ∀ (k c Y : ℕ), c ≤ GrowthBounds.E k R → ((Y : ℝ) + 2) ^ c ≤ (scale2 k R Y : ℝ) := fun k c Y hc => by
     simp only [TorsionPoints2.scale2, Nat.cast_pow, Nat.cast_add, Nat.cast_ofNat]
     exact pow_le_pow_right₀ (by linarith [(Nat.cast_nonneg Y : (0 : ℝ) ≤ Y)]) hc
@@ -263,22 +263,22 @@ theorem relation_consequence_of_bounds (rel : BoundedSeminormKernelGenerators) (
   have sh : ThetaMatrixArithmetic.Small2 ((𝔥.toSubmodule : Submodule ℚ (Siegel2.MatrixFamily h ℚ)) : Set (Siegel2.MatrixFamily h ℚ)) (X : ℝ) := hX
   have hSubmoduleSmall : ThetaMatrixArithmetic.Small2 ((matrixCentralizer 𝔥 : Submodule ℚ (Siegel2.MatrixFamily h ℚ)) : Set (Siegel2.MatrixFamily h ℚ)) (scale2 2 R X : ℝ) := by
     rw [centralizer_eq_commutator_preimage]
-    exact mono _ _ _ (by positivity) (norm_pow_sub_pow_le2 2 c2 X hC2Mem) ((hC2Spec X (by positivity)).2.2 _ _ sh hBotBound).2.2
+    exact mono _ _ _ (by positivity) (norm_pow_sub_pow_le2 2 c2 X hC2Le) ((hC2Spec X (by positivity)).2.2 _ _ sh hBotBound).2.2
   have hCenterSmall : ThetaMatrixArithmetic.Small2 ((lieCenter 𝔥 : Submodule ℚ (Siegel2.MatrixFamily h ℚ)) : Set (Siegel2.MatrixFamily h ℚ)) (scale2 3 R X : ℝ) := by
     have := ((hC2Spec (scale2 2 R X) (by positivity)).2.2 _ _ (mono _ _ _ (by positivity) (hLeTensorPow 2 X) sh) hSubmoduleSmall).2.1
     exact mono _ _ _ (by positivity)
-      ((norm_pow_sub_pow_le2 2 c2 _ hC2Mem).trans (up 2 2 3 _ X (by norm_num) (by norm_num) le_rfl)) this
+      ((norm_pow_sub_pow_le2 2 c2 _ hC2Le).trans (up 2 2 3 _ X (by norm_num) (by norm_num) le_rfl)) this
   have hOrthogonalCenter : ThetaMatrixArithmetic.Small2 ((traceOrthogonalCenter 𝔥 τ : Submodule ℚ (Siegel2.MatrixFamily h ℚ)) : Set (Siegel2.MatrixFamily h ℚ)) (scale2 6 R X : ℝ) := by
     have := rel h R (scale2 3 R X) τ (lieCenter 𝔥) hR h4 hs (fun z hz => ⟨hA.1.2.1 z (Submodule.mem_inf.1 hz).1,
       commutes_of_mem_span (𝔥 : Set (Siegel2.MatrixFamily h ℚ)) z (Submodule.mem_inf.1 hz).2 _ hA.1.2.2⟩) hCenterSmall
     exact mono _ _ _ (by positivity) (up 5 3 6 _ X (by norm_num) (by norm_num) le_rfl) this
-  have hProjectedCenterSmall : ThetaMatrixArithmetic.Small2 ((pp (traceOrthogonalCenter 𝔥 τ) : Submodule ℚ (Siegel2.MatrixFamily h ℚ)) : Set (Siegel2.MatrixFamily h ℚ)) (scale2 7 R X : ℝ) := by
+  have hPerpCenterSmall : ThetaMatrixArithmetic.Small2 ((pp (traceOrthogonalCenter 𝔥 τ) : Submodule ℚ (Siegel2.MatrixFamily h ℚ)) : Set (Siegel2.MatrixFamily h ℚ)) (scale2 7 R X : ℝ) := by
     have := (hC1Spec (traceOrthogonalCenter 𝔥 τ) (scale2 6 R X) (by positivity) hOrthogonalCenter).1
     exact mono _ _ _ (by positivity)
       ((norm_pow_sub_pow_le2 1 c1 _ hc1).trans (up 1 6 7 _ X (by norm_num) (by norm_num) le_rfl)) this
-  have := ((hC2Spec (scale2 7 R X) (by positivity)).2.2 _ _ (mono _ _ _ (by positivity) (hLeTensorPow 7 X) sh) hProjectedCenterSmall).2.1
+  have := ((hC2Spec (scale2 7 R X) (by positivity)).2.2 _ _ (mono _ _ _ (by positivity) (hLeTensorPow 7 X) sh) hPerpCenterSmall).2.1
   rw [lie_eq_inter_trace_orthogonal hA]
   exact mono _ _ _ (by positivity)
-    ((norm_pow_sub_pow_le2 2 c2 _ hC2Mem).trans (up 2 7 9 _ X (by norm_num) (by norm_num) le_rfl)) this
+    ((norm_pow_sub_pow_le2 2 c2 _ hC2Le).trans (up 2 7 9 _ X (by norm_num) (by norm_num) le_rfl)) this
 
 end TorsionPoints2.P

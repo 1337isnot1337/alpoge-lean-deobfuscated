@@ -1,7 +1,12 @@
 /- Reading edition
-Relates projective and affine logarithmic heights to the normalized library height, proves
-single-coordinate and subadditivity bounds, and uses them to bound heights in a minimal
-vanishing subsum of S-unit terms.
+Identifies `absoluteLogProjectiveHeight` and `formHeight2` with
+`Height.logHeight / finrank`, proves single coordinate and subadditivity bounds for
+`formHeight2`, and proves the normalized height bound reduction for a minimal
+vanishing subsum of S-unit terms, assuming the bound at the erased size. The
+conclusion involves coefficient ratio heights, `log |discr K|`, and
+`log (placesNormProduct T)`. Warning: `affineHeight_eq_logHeight_div` states the
+projective height identity for `absoluteLogProjectiveHeight`, not an affine height
+identity. The form height identity is `formHeight_eq_logHeight_cons`.
 -/
 
 module

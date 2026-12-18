@@ -120,14 +120,14 @@ theorem gram_image_translated_image {l : ℝ} {j : ℕ} (hj : j ≤ n) {γ : ℕ
   · intro i _ hi
     simp [initialWindowWeights, Finset.mem_range.not.1 hi]
 omit hE in
-theorem integral_window_indicator {l : ℝ} (h : Orthogonal2 p η l) : ∫ μ, (windowWeight η l μ : ℝ) ∂D.m = logWindowWidth η := by
+theorem integral_window_indicator {l : ℝ} (h : WindowBounds p η l) : ∫ μ, (windowWeight η l μ : ℝ) ∂D.m = logWindowWidth η := by
   rw [D.measure_eq_log_measure (le_trans (by norm_num) h.hSevenLeP4)]
   exact h.integral_window_indicator.1
-theorem gram_window_partition_element {l : ℝ} (h : Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n) :
+theorem gram_window_partition_element {l : ℝ} (h : WindowBounds p η l) {j : ℕ} (hj : j ≤ n) :
     pairing2 (digitWeightedSum D n (initialWindowWeights η l j) E) (partitionValue W E) = j * logWindowWidth η := by
   rw [← weighted_digit_sum_one_eq_partition (D := D) hE, gram_image_translated_image (D := D) hE hj fun _ => admissible_one]
   simp [integral_window_indicator h]
-theorem gram_window_window_of_le {l : ℝ} (h : Orthogonal2 p η l) {j j' : ℕ} (hj : j ≤ j') (hj' : j' ≤ n) :
+theorem gram_window_window_of_le {l : ℝ} (h : WindowBounds p η l) {j j' : ℕ} (hj : j ≤ j') (hj' : j' ≤ n) :
     pairing2 (digitWeightedSum D n (initialWindowWeights η l j) E) (digitWeightedSum D n (initialWindowWeights η l j') E) = j * logWindowWidth η := by
   rw [gram_image_translated_image (D := D) hE (hj.trans hj') fun i => initial_window_weights_admissible l j' i,
     Finset.sum_eq_card_nsmul (b := logWindowWidth η) fun i hi => ?_]

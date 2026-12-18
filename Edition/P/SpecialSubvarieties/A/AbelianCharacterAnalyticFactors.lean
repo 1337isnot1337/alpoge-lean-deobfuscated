@@ -41,7 +41,7 @@ theorem exists_abelian_character_factors (hFE : dedekindZetaFunctionalEquation) 
   classical
   have hex : ∀ ψ : Gal(L/K) →* ℂˣ, ψ ≠ 1 → ∃ F : ℂ → ℂ, Differentiable ℂ F ∧
       (∃ C : ℝ, ∀ s : ℂ, ‖F s‖ ≤ C * Real.exp (C * ‖s‖ ^ (3 / 2 : ℝ))) ∧
-      ∀ s : ℂ, 1 < s.re → F s = (realizingHeckeCharacter hr ψ).gammaFactor2 s * (realizingHeckeCharacter hr ψ).lSeries s :=
+      ∀ s : ℂ, 1 < s.re → F s = (realizingHeckeCharacter hr ψ).heckeGammaFactor s * (realizingHeckeCharacter hr ψ).lSeries s :=
     fun ψ hψ => exists_entire_hecke_completion hhk hOrderNonneg10 _ (realizing_character_not_principal hr hab hψ)
   let scaledZeta : ℂ → ℂ := fun s =>
     ChebyshevBounds.dedekindZetaWitness hFE K s * (((|(discr L : ℝ)| / |(discr K : ℝ)| : ℝ)) : ℂ) ^ (s / 2)
@@ -53,12 +53,12 @@ theorem exists_abelian_character_factors (hFE : dedekindZetaFunctionalEquation) 
       rw [hGNeOne ψ h]; exact ⟨(hex ψ h).choose_spec.1, (hex ψ h).choose_spec.2.2⟩)
   have hrank : nrRealPlaces K + 2 * nrComplexPlaces K = Module.finrank ℚ K :=
     NumberField.InfinitePlace.card_add_two_mul_card_eq_rank K
-  have hcard : ∀ c : HeckeCharacter K, c.supportSet2.card ≤ nrRealPlaces K := fun c =>
+  have hcard : ∀ c : HeckeCharacter K, c.realSignPlaces.card ≤ nrRealPlaces K := fun c =>
     (Finset.card_le_univ _).trans_eq rfl
   refine ⟨G, fun ψ => if ψ = 1 then nrRealPlaces K + nrComplexPlaces K else
-      nrRealPlaces K - (realizingHeckeCharacter hr ψ).supportSet2.card + nrComplexPlaces K,
+      nrRealPlaces K - (realizingHeckeCharacter hr ψ).realSignPlaces.card + nrComplexPlaces K,
     fun ψ => if ψ = 1 then nrComplexPlaces K else
-      (realizingHeckeCharacter hr ψ).supportSet2.card + nrComplexPlaces K, ?_, ?_, ?_⟩
+      (realizingHeckeCharacter hr ψ).realSignPlaces.card + nrComplexPlaces K, ?_, ?_, ?_⟩
   · intro ψ hψ
     by_cases h : ψ = 1
     · subst h
@@ -80,18 +80,18 @@ theorem exists_abelian_character_factors (hFE : dedekindZetaFunctionalEquation) 
       · intro n
         have h1 := HeckeCharacter.norm_twistedMangoldt_le (realizingHeckeCharacter hr ψ) n
         have h2 := ChebyshevBounds.numberFieldMangoldt_le_degree_mul (K := K) n
-        have hsum : nrRealPlaces K - (realizingHeckeCharacter hr ψ).supportSet2.card + nrComplexPlaces K +
-            ((realizingHeckeCharacter hr ψ).supportSet2.card + nrComplexPlaces K) = Module.finrank ℚ K := by
+        have hsum : nrRealPlaces K - (realizingHeckeCharacter hr ψ).realSignPlaces.card + nrComplexPlaces K +
+            ((realizingHeckeCharacter hr ψ).realSignPlaces.card + nrComplexPlaces K) = Module.finrank ℚ K := by
           have := hcard (realizingHeckeCharacter hr ψ); omega
         rw [hsum]
         exact h1.trans h2
       · intro s hs
         have hopen : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const Complex.continuous_re
         have hLocalEq : (hex ψ h).choose =ᶠ[nhds s]
-            fun z => (realizingHeckeCharacter hr ψ).gammaFactor2 z * (realizingHeckeCharacter hr ψ).lSeries z :=
+            fun z => (realizingHeckeCharacter hr ψ).heckeGammaFactor z * (realizingHeckeCharacter hr ψ).lSeries z :=
           Filter.eventually_of_mem (hopen.mem_nhds hs) (fun z hz => heq z hz)
         have hl : logDeriv (hex ψ h).choose s =
-            logDeriv (fun z => (realizingHeckeCharacter hr ψ).gammaFactor2 z * (realizingHeckeCharacter hr ψ).lSeries z) s := by
+            logDeriv (fun z => (realizingHeckeCharacter hr ψ).heckeGammaFactor z * (realizingHeckeCharacter hr ψ).lSeries z) s := by
           simp only [logDeriv_apply, hLocalEq.deriv_eq, hLocalEq.eq_of_nhds]
         rw [hl]
         exact logDeriv_completed_hecke_eq (realizingHeckeCharacter hr ψ) hs

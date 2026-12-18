@@ -23,7 +23,7 @@ theorem integer_lattice_cramer_bounds_holds : IntegerLatticeCramerBounds := by
   intro p _ R₀ hR hg₀
   refine ⟨2 * Fintype.card p ^ 2 + 4 * Fintype.card p + 1, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible apply GrowthBounds.Le.add
@@ -100,19 +100,19 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 theorem gram_reduction : GlobalPositivityFromOnePoint → IntegerLatticeCramerBounds → CongruenceDichotomy := by
   classical
   intro pos gram g R₀ hR hg₀
   let p := (SymplecticIndex g × SymplecticIndex g) × (SymplecticIndex g × SymplecticIndex g)
-  have b₀ : Fintype.card p ≤ GrowthBounds.E 1 R₀ := GrowthBounds.cross_layer_cons_zero hR (GrowthBounds.Le.card_prod_prod_le (GrowthBounds.Le.pairSub hg₀))
+  have b₀ : Fintype.card p ≤ GrowthBounds.E 1 R₀ := GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.card_prod_prod_le (GrowthBounds.Le.pairSub hg₀))
   obtain ⟨c₀, b₁, hc₀⟩ := gram p _ (hR.E 1) b₀
   rw [GrowthBounds.E_comp] at b₁
   refine ⟨(Fintype.card p + 1) * Fintype.card p + 1 + c₀ + Fintype.card p, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₁)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -193,7 +193,7 @@ section
 set_option linter.deprecated false
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open MvPolynomial (eval)
 variable {g : ℕ}
 theorem heightBound_of_stabilizer : StabilizerFixesCentralizerModLevel → TwistedOrbitSpanGenerators := by
@@ -202,7 +202,7 @@ theorem heightBound_of_stabilizer : StabilizerFixesCentralizerModLevel → Twist
   set N := Fintype.card (SymplecticIndex g × SymplecticIndex g) with hN
   refine ⟨Module.finrank ℝ (TensorMatrix g ℝ) + 2 * (N + 2), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [Module.finrank_matrix, Module.finrank_self, hN]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -293,7 +293,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.G
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open scoped Kronecker
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -383,7 +383,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.G
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open scoped Kronecker
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -394,7 +394,7 @@ theorem commutator_bound_implication : GramTraceBound → HodgeFormRealization �
   obtain ⟨c, e₁, hc⟩ := GrowthBounds.exists_pow_bound_const_mul ((P * P : ℕ) * 4 * ((P * P).factorial * ((P : ℝ) ^ 4 + 1) ^ (P * P))) (2 + 2 * (P * P))
   refine ⟨c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [e₁, hP]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -475,11 +475,11 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.G
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open scoped Kronecker
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
-theorem orbit_commutes_or_bounded_modulus (height_bound_of_growth_and_placement : TwistedOrbitSpanGenerators) (cg : CommutingOrBoundedPrimeModulus) (g R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
+theorem orbit_commutes_or_bounded_modulus (height_bound_of_growth_and_placement : TwistedOrbitSpanGenerators) (cg : CommutingOrBoundedPrimeModulus) (g R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
     ∀ (G : Type) [Group G] (σ σ' : G →* SubFamily g) (A : Set G)
     (y : TensorMatrix g ℤ) (B : ℝ) (𝔥 : Lie g) τ N v, 2 ≤ B → Control B y → TaggedSlotIndex σ A B → TaggedSlotIndex σ' A B → TorsionMatrixCompatibility 𝔥 τ → IsCellProjection 𝔥 N v →
     (N : ℝ) ≤ B → Stab (DomainSizeBound (hcLe2 τ) (hcLe2 τ)) (twoSidedOrbit σ σ' A y) → (∀ z ∈ realSpan3 (twoSidedOrbit σ σ' A y), z * toReal2 v = toReal2 v * z) ∨
@@ -489,7 +489,7 @@ theorem orbit_commutes_or_bounded_modulus (height_bound_of_growth_and_placement 
   refine ⟨(c₁ * (c₁ + 1) + 1) * c₂, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 3) b₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 3) b₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 3) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 3) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -600,7 +600,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.G
 open Matrix Complex Filter Topology Metric
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 open scoped Kronecker
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -608,11 +608,11 @@ theorem smallCore_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramD
     SmallCoreStatement := fun g R₀ hR hg₀ => by
   obtain ⟨c, b₁, defectIdeal⟩ := defectIdeal g R₀ hR hg₀
   refine ⟨c, GrowthBounds.up b₁, fun G _ ρ 𝒯 𝔥 hPrime N F s hs τ hτ ha ⟨x, x1, hXAux, hXBound⟩ ha' hd hn => ?_⟩
-  obtain ⟨𝔫, mem, hNormalizerBound⟩ := normalize_with_positions l1 routing_lower_bound exists_singleton_norm_lower_bound locUnif map_arithmeticAction2 F 𝔥.normalizer hs (lie_image_span_mono 𝔥.le_normalizer ha.1.2.2)
+  obtain ⟨𝔫, mem, hNormalizerBound⟩ := exists_conj_invariant_lie_torsionMatrixCompatibility l1 routing_lower_bound exists_singleton_norm_lower_bound locUnif map_arithmeticAction2 F 𝔥.normalizer hs (lie_image_span_mono 𝔥.le_normalizer ha.1.2.2)
   obtain ⟨𝔨, hKLeN, hKProperties, hLower, hFirstTerm⟩ := (minLie g 𝔫 _).1 (hNormalizerBound s hs)
   have pf := ((minLie g 𝔨 _).2 hKProperties).2.1
   have hIndexJ := ((l1 g).1 _ hn.1).1
-  have hMemIffAnticommute : ∀ Y, Y ∈ lower_left_trace_eq_zero (s false) ↔ hcLe2 (s false) * Y + Y * hcLe2 (s false) = 0 := fun Y => Iff.rfl
+  have hMemIffAnticommute : ∀ Y, Y ∈ anticommutingSubmodule (s false) ↔ hcLe2 (s false) * Y + Y * hcLe2 (s false) = 0 := fun Y => Iff.rfl
   have m1 : 𝔨 ≤ partner (s false) := hKProperties.2 _ fun Y ⟨hYMem, y2⟩ => by
     have hAtOne := ((mem Y).1 (lie_image_span_mono hKLeN hYMem)).2 1
     rw [map_one, conjAct_one] at hAtOne

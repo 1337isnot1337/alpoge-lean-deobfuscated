@@ -26,14 +26,14 @@ variable (N : Finset (OnePoint K)) (z z' : OnePoint K → TriBits M) (s : OnePoi
 private theorem support_fiber_limit_eq_finset_enum : supportFiberLimit p N z s = fibreLimit p (finsetEnum N) (fun v => z (finsetEnum N v)) s := (enumerates_finsetEnum N).supportFiberLimit_add_weighted z s p
 omit [Infinite K] in
 theorem frobenius_fixes_prime_points [Algebra (ZMod p) K] (e : ℕ) (v : OnePoint (ZMod p)) :
-    exists_root_of_pow_eq p e (embed2 (K := K) p v) = embed2 p v ∧ (FrobeniusData.iterateFrobenius2 K p).up e (embed2 (K := K) p v) = embed2 p v := by
+    invFrobeniusPow p e (embed2 (K := K) p v) = embed2 p v ∧ (FrobeniusData.iterateFrobenius2 K p).up e (embed2 (K := K) p v) = embed2 p v := by
   have up : (FrobeniusData.iterateFrobenius2 K p).up e (embed2 (K := K) p v) = embed2 p v := by
     induction v using OnePoint.rec with
     | infty => rfl
     | coe a =>
       exact congrArg some <| Function.iterate_fixed (f := ⇑(frobeniusEquiv K p))
         (by rw [frobeniusEquiv_apply, frobenius_def, ← map_pow, ZMod.pow_card]) e
-  exact ⟨(congrArg (exists_root_of_pow_eq p e) up).symm.trans (FrobeniusData.down_up2 ..), up⟩
+  exact ⟨(congrArg (invFrobeniusPow p e) up).symm.trans (FrobeniusData.down_up2 ..), up⟩
 theorem tendsto_supportFiberLimit : Tendsto (rescaledSupportFiber (FrobeniusData.iterateFrobenius2 K p) N z s) atTop (𝓝 (supportFiberLimit p N z s)) := by
   rw [(enumerates_finsetEnum N).rescaledSupportFiber_eq_approxFibre, support_fiber_limit_eq_finset_enum]; exact tendsto_fibreLimit p ..
 theorem supportFiberLimit_eq_truncated {R : ℕ} (hz : ∀ v ∈ N, IsIntegerStep (z v) R) : supportFiberLimit p N z s = truncatedSupportFiber N z R s := by
@@ -85,17 +85,17 @@ theorem supportFiberLimit_singleton (a : OnePoint K) : supportFiberLimit p {a} z
     simp [@eq_comm _ v]; rfl
   rw [hr.supportFiberLimit_add_weighted]; exact fibreLimit_one p ..
 theorem supportFiberLimit_frobenius [DecidableEq (OnePoint K)] (e : ℕ) :
-    supportFiberLimit p (N.image (exists_root_of_pow_eq p e)) (fun v => (p : ℝ≥0) ^ e • z ((FrobeniusData.iterateFrobenius2 K p).up e v)) (exists_root_of_pow_eq p e s) =
+    supportFiberLimit p (N.image (invFrobeniusPow p e)) (fun v => (p : ℝ≥0) ^ e • z ((FrobeniusData.iterateFrobenius2 K p).up e v)) (invFrobeniusPow p e s) =
       (p : ℝ≥0) ^ e • supportFiberLimit p N z s := by
-  have hr : Enumerates ((finsetEnum N).trans (frobIterEmbedding (FrobeniusData.iterateFrobenius2 K p) e)) (N.image (exists_root_of_pow_eq p e)) := (enumerates_finsetEnum N).imported_height_final_tail _
+  have hr : Enumerates ((finsetEnum N).trans (frobIterEmbedding (FrobeniusData.iterateFrobenius2 K p) e)) (N.image (invFrobeniusPow p e)) := (enumerates_finsetEnum N).imported_height_final_tail _
   rw [hr.supportFiberLimit_add_weighted, support_fiber_limit_eq_finset_enum]
   simpa only [Function.Embedding.trans_apply, frobIterEmbedding, Function.Embedding.coeFn_mk, FrobeniusData.up_down2, frobeniusScale_eq_pow] using
     fibreLimit_frob_scale p (finsetEnum N) (fun i => z (finsetEnum N i)) s e
 theorem supportFiberLimit_prime_smul [Algebra (ZMod p) K] (C : Finset (OnePoint (ZMod p))) (e : ℕ) :
-    supportFiberLimit p (C.map (embed2 p)) (fun v => (p : ℝ≥0) ^ e • z v) (exists_root_of_pow_eq p e s) =
+    supportFiberLimit p (C.map (embed2 p)) (fun v => (p : ℝ≥0) ^ e • z v) (invFrobeniusPow p e s) =
       (p : ℝ≥0) ^ e • supportFiberLimit p (C.map (embed2 p)) z s := by
   classical
-  have hC : (C.map (embed2 p)).image (exists_root_of_pow_eq p e) = C.map (embed2 (K := K) p) := by ext w; simp [frobenius_fixes_prime_points]
+  have hC : (C.map (embed2 p)).image (invFrobeniusPow p e) = C.map (embed2 (K := K) p) := by ext w; simp [frobenius_fixes_prime_points]
   rw [← supportFiberLimit_frobenius, hC]
   refine supportFiberLimit_congr p _ _ _ _ fun v hWitness => ?_
   obtain ⟨u, -, rfl⟩ := Finset.mem_map.1 hWitness

@@ -24,7 +24,7 @@ open TriangleAssembly in
 theorem assemble_triangle : TriangleAssembly := by
   intro sup inf lower upper index_formula_away_from A q a U U' V ha hU hU'
   classical
-  set s := (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q with hs
+  set s := (GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ a).natAbs).erase q with hs
   have hq : q ∉ s := Finset.notMem_erase q _
   have hidx := index_formula_away_from A q U U' s hU hU' hq
   have hlen : ∀ W W', A.B.relativeHeightAwayFrom q a W W' = ∑ ℓ ∈ s, Real.log ℓ * A.B.frobeniusRelativeValue ℓ a W W' := fun W W' => by

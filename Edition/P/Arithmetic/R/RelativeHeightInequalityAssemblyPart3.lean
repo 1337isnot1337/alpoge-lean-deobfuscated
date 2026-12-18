@@ -136,7 +136,7 @@ theorem sourceRelativeAt.mono {r n C E C' E' : ℕ} (h : sourceRelativeAt r n C 
   have low := (ExplicitAbc.imported_projective_level_bound_properties E' k).2.2.2.1 C E hE
   have high := (ExplicitAbc.imported_projective_level_bound_properties E' k).2.1 C C' hC
   have := h k F hr x h₀ h₁
-  unfold ExplicitAbc.importedProjectiveLevelBound logRootDiscriminant at low high
+  unfold ExplicitAbc.fieldErrorTerm logRootDiscriminant at low high
   linarith
 
 theorem assemble_relative_height_inequalities (f : LaurentFrameAuxiliaryInputs) (g : ModelIngredients) (y : LocalArithmeticIngredients) (s : TangentTransferInputs) :

@@ -50,11 +50,11 @@ private theorem growth_le_scaled_growth {G : ℝ} (hOneLeCardD3 : (1 : ℝ) ≤ 
 theorem Setup2.VanishingWeights.dist_transvection_box_partition_le {q : ℕ} [NeZero q] {a : ℕ → ℝ → ℝ≥0} (J : w.VanishingWeights sc β q a)
     (hc : w.supportedSet ≤ sc.T) {X : SampleDomain → ResidueVector w.D q} (hX : Uniform2 X) {Δ : Type} [Fintype Δ] {Z : SampleDomain → Δ} (hDataZ : Loc Z)
     (hXZ : Indep X Z) (hH : H Z ≤ sc.G) (integerShift : Δ → 𝓞 L)
-    (hκ : ∀ c, (Fintype.card w.D : ℝ) * maxCoordAbs (w.right_independent_of_basis_change β) (integerShift c) ≤ sc.τ * q / 4) :
+    (hκ : ∀ c, (Fintype.card w.D : ℝ) * maxCoordAbs (w.galoisConjugateBasis β) (integerShift c) ≤ sc.τ * q / 4) :
     dist (J.Y (w.shiftByIntegralVector β X (integerShift ∘ Z)) ⊞₂ partitionValue w.W Z) (J.Y X ⊞₂ partitionValue w.W Z) ≤ 50 * sc.e := by
   have hω : w.Support2 sc.ω := J.supported4
   have hX' : Uniform2 (w.shiftByIntegralVector β X (integerShift ∘ Z)) :=
-    (Indep.shearMatrix hX hXZ fun c => Equiv.addRight (coordReduce (w.right_independent_of_basis_change β) q (integerShift c))).1
+    (Indep.shearMatrix hX hXZ fun c => Equiv.addRight (coordReduce (w.galoisConjugateBasis β) q (integerShift c))).1
   have hτ : 0 < sc.τ := sc.eps_pos
   have hQNonneg2 : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
   have hOneLeCardD3 : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
@@ -77,9 +77,9 @@ theorem Setup2.VanishingWeights.dist_transvection_box_partition_le {q : ℕ} [Ne
       have hYPowLeCardMul : sc.Y ^ sc.n ≤ (Fintype.card w.D : ℝ) * sc.Y ^ sc.n :=
         le_mul_of_one_le_left (le_trans (by positivity) hPPowLeYPow) hOneLeCardD3
       linarith only [hPPowLeYPow, J.hat, hYPowLeCardMul]
-    have hEApprox : w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) := ⟨hECondition2, by linarith⟩
+    have hEApprox : w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.galoisConjugateBasis β) (X o)) := ⟨hECondition2, by linarith⟩
     have hSumApprox : w.nearResidues P sc.n sc.τ (fun o => E o + w.primePowerReduction P sc.n (integerShift (Z o)))
-        (fun o => lift2 (w.right_independent_of_basis_change β) (w.shiftByIntegralVector β X (integerShift ∘ Z) o)) := by
+        (fun o => lift2 (w.galoisConjugateBasis β) (w.shiftByIntegralVector β X (integerShift ∘ Z) o)) := by
       refine ⟨(Indep.shearMatrix hECondition2 hIndepPairZ fun c => Equiv.addRight (w.primePowerReduction P sc.n (integerShift c))).1, ?_⟩
       have h4 : sc.τ * q / 4 / q = sc.τ / 4 := by field_simp
       linarith
@@ -128,7 +128,7 @@ theorem Setup2.VanishingWeights.dist_transvection_box_weights_le {q q' : ℕ} [N
   have hω : w.Support2 sc.ω := J.supported4
   obtain ⟨hX, hY, hIndepXY⟩ := nondegenerate_pair_iff.1 hXY
   have hX' : Uniform2 (w.shiftByIntegralVector β X (w.galoisIntegerLift β Y')) :=
-    (Indep.shearMatrix hX hIndepXY fun c => Equiv.addRight (coordReduce (w.right_independent_of_basis_change β) q (lift2 (w.right_independent_of_basis_change β) c))).1
+    (Indep.shearMatrix hX hIndepXY fun c => Equiv.addRight (coordReduce (w.galoisConjugateBasis β) q (lift2 (w.galoisConjugateBasis β) c))).1
   have hτ : 0 < sc.τ := sc.eps_pos
   have hQNonneg2 : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
   have hqPrimePos : (0 : ℝ) < q' := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q')
@@ -191,12 +191,12 @@ theorem Setup2.VanishingWeights.dist_transvection_box_weights_le {q q' : ℕ} [N
 theorem Setup2.VanishingWeights.dist_transvection_le_add_entropy_error {q : ℕ} [NeZero q] {a : ℕ → ℝ → ℝ≥0} (J : w.VanishingWeights sc β q a)
     (hc : w.supportedSet ≤ sc.T) {X : SampleDomain → ResidueVector w.D q} (hX : Uniform2 X) {Δ : Type} [Fintype Δ] {Z : SampleDomain → Δ} (hDataZ : Loc Z)
     (hXZ : Indep X Z) (hH : H Z ≤ sc.G) (integerShift : Δ → 𝓞 L) {τ₀ : ℝ} (hTauBound7 : τ₀ ≤ 1 / 4)
-    (hκ : ∀ c, (Fintype.card w.D : ℝ) * maxCoordAbs (w.right_independent_of_basis_change β) (integerShift c) ≤ τ₀ * q) :
+    (hκ : ∀ c, (Fintype.card w.D : ℝ) * maxCoordAbs (w.galoisConjugateBasis β) (integerShift c) ≤ τ₀ * q) :
     dist (J.Y (w.shiftByIntegralVector β X (integerShift ∘ Z)) ⊞₂ partitionValue w.W Z) (J.Y X ⊞₂ partitionValue w.W Z) ≤
-      50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+      50 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
   have hω : w.Support2 sc.ω := J.supported4
   have hX' : Uniform2 (w.shiftByIntegralVector β X (integerShift ∘ Z)) :=
-    (Indep.shearMatrix hX hXZ fun c => Equiv.addRight (coordReduce (w.right_independent_of_basis_change β) q (integerShift c))).1
+    (Indep.shearMatrix hX hXZ fun c => Equiv.addRight (coordReduce (w.galoisConjugateBasis β) q (integerShift c))).1
   have hτ : 0 < sc.τ := sc.eps_pos
   have hQNonneg2 : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
   have hOneLeCardD3 : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
@@ -209,7 +209,7 @@ theorem Setup2.VanishingWeights.dist_transvection_le_add_entropy_error {q : ℕ}
     have h2 : (sc.e / sc.T) ^ 4 ≤ sc.e / sc.T :=
       pow_le_of_le_one (by positivity) (by linarith) (by norm_num)
     linarith [sc.tLe]
-  have hSqrtTermNonneg : 0 ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+  have hSqrtTermNonneg : 0 ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
   by_cases hε : 2 * τ₀ + 2 * sc.τ ≤ 1 / 2
   swap
   ·
@@ -225,7 +225,7 @@ theorem Setup2.VanishingWeights.dist_transvection_le_add_entropy_error {q : ℕ}
       linarith
     have hEntropyArgLeOne : 2 * τ₀ + 2 * sc.τ ≤ 1 := by linarith
     have hEntropyBound6 : 0 ≤ Real.binEntropy (2 * τ₀ + 2 * sc.τ) := Real.binEntropy_nonneg (by linarith) hEntropyArgLeOne
-    have hs : √(sc.T / 4) ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T :=
+    have hs : √(sc.T / 4) ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T :=
       Real.sqrt_le_sqrt (by nlinarith only [hEntropyBound6, hε, hT])
     have hSqrtQuarterEqHalf : √(sc.T / 4) = √sc.T / 2 := by
       rw [Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4), show (4 : ℝ) = 2 ^ 2 by norm_num,
@@ -235,7 +235,7 @@ theorem Setup2.VanishingWeights.dist_transvection_le_add_entropy_error {q : ℕ}
   have hMostPrimesDist2 : sc.ω.ForMostGoodPrimes (1 / 2) fun P =>
       dist (w.reduce2 P (J.Y (w.shiftByIntegralVector β X (integerShift ∘ Z))) ⊞₂ w.reduce2 P (partitionValue w.W Z))
         (w.reduce2 P (J.Y X) ⊞₂ w.reduce2 P (partitionValue w.W Z)) ≤
-          2 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+          2 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     have n₁ : sc.ω.ForMostGoodPrimes sc.e _ := J.names _ hX'
     have n₂ : sc.ω.ForMostGoodPrimes sc.e _ := J.names X hX
     refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω n₁ n₂)
@@ -297,7 +297,7 @@ theorem Setup2.VanishingWeights.dist_transvection_le_add_entropy_error {q : ℕ}
     have hmul := mul_le_mul hp hLogCardZModLeT hLogCardZModNonneg (by linarith)
     have hConeDistBound : dist (w.toBase5.cone2 P sc.n a E'')
         (w.toBase5.cone2 P sc.n a (fun o => E o + w.primePowerReduction P sc.n (integerShift (Z o)))) ≤
-        4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+        4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
       simp only [ZeroEstimates.Setup2.cone2, dif_pos h7]
       simp only [Setup2.toBase5]
       erw [(w.core P).isometry_shift_increment.dist_eq]
@@ -313,14 +313,14 @@ theorem Setup2.VanishingWeights.dist_transvection_le_add_entropy_error {q : ℕ}
             (w.toBase5.cone2 P sc.n a (fun o => E o + w.primePowerReduction P sc.n (integerShift (Z o))) ⊞₂ partitionValue (w.A.res P) Z) +
           dist (w.toBase5.cone2 P sc.n a (fun o => E o + w.primePowerReduction P sc.n (integerShift (Z o))) ⊞₂ partitionValue (w.A.res P) Z)
             (w.reduce2 P (J.Y X) ⊞₂ partitionValue (w.A.res P) Z) := dist_triangle4 _ _ _ _
-      _ ≤ (sc.e + 0) + (4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T + 0) + (sc.e + 0) := by
+      _ ≤ (sc.e + 0) + (4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T + 0) + (sc.e + 0) := by
           refine add_le_add (add_le_add (le_trans (dist_box_eq_of_compatible _ _ _ _) ?_) (le_trans (dist_box_eq_of_compatible _ _ _ _) ?_)) ?_
           · erw [dist_self]; exact add_le_add d₁ le_rfl
           · erw [dist_self]; exact add_le_add hConeDistBound le_rfl
           · rw [hcone]
             refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
             erw [dist_self]; exact add_le_add ((dist_comm _ _).trans_le d₂) le_rfl
-      _ = 2 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by ring
+      _ = 2 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by ring
   have hG : 100 ≤ sc.G := le_trans sc.hundred_le_T sc.threshold_le_half
   have hF0 : (partitionValue w.W Z).mean2 = 0 := (w.W.degree_norm_embed (partitionPath_isAdapted hDataZ)).1
   have hsq : 1 ≤ √sc.G := by rw [Real.one_le_sqrt]; linarith

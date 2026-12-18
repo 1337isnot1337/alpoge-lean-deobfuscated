@@ -1,7 +1,7 @@
 /- Reading edition
-Proves subadditivity and superadditivity of block exponents under direct sums by cutting
-out summands, and develops a transitive comparison relation between blocks that is stable
-under adding a common summand.
+Bounds sidePos spread halfSupportIntegral and cut2 cuts, proving Condition.ex
+subadditive for 0 < G with spread ≤ G and superadditive for 0 < G ≤ h. Defines scaled
+⊞ relation Condition.Le, composing to c * c' and stable under ⊞ for 0 ≤ c, 0 < G.
 -/
 
 module
@@ -19,11 +19,11 @@ def coreSides (L : Type) [DecidableEq L] : Finset (CellSide L) := {.o, .z}
 
 theorem o_mem_coreSides {L : Type} [DecidableEq L] : CellSide.o ∈ coreSides L := by simp [coreSides]
 
-theorem LabelSpace.h_le_spread_core (H : LabelSpace) {h : ℝ} (hh : 0 ≤ h) (s : ℝ) : h ≤ halfSupportIntegral fun v : coreSides H.L => H.stageFactor h s v :=
-  (dist_zero_vertical hh).ge.trans (dist_le_spread (fun v : coreSides H.L => H.stageFactor h s v) ⟨.o, o_mem_coreSides⟩ ⟨.z, by simp [coreSides]⟩)
+theorem LabelSpace.h_le_spread_core (H : LabelSpace) {h : ℝ} (hh : 0 ≤ h) (s : ℝ) : h ≤ halfSupportIntegral fun v : coreSides H.L => H.sidePos h s v :=
+  (dist_zero_vertical hh).ge.trans (dist_le_spread (fun v : coreSides H.L => H.sidePos h s v) ⟨.o, o_mem_coreSides⟩ ⟨.z, by simp [coreSides]⟩)
 
-theorem LabelSpace.spread_stageFactor_le (H : LabelSpace) {h s R : ℝ} (hh : 0 ≤ h) (hs : h ≤ s) (hR : 0 ≤ R) (hd : ∀ l, ‖H.d l‖ ≤ R) :
-    halfSupportIntegral (H.stageFactor h s) ≤ s + Real.pi * R := by
+theorem LabelSpace.spread_sidePos_le (H : LabelSpace) {h s R : ℝ} (hh : 0 ≤ h) (hs : h ≤ s) (hR : 0 ≤ R) (hd : ∀ l, ‖H.d l‖ ≤ R) :
+    halfSupportIntegral (H.sidePos h s) ≤ s + Real.pi * R := by
   refine spread_le_add_pi_mul _ (hh.trans hs) hR ?_
   rintro (_ | _ | _ | l)
   exacts [.inl (norm_zero.trans_le hR), .inr ⟨h, ⟨hh, hs⟩, rfl⟩, .inr ⟨s, ⟨hh.trans hs, le_rfl⟩, rfl⟩, .inl (hd l)]
@@ -33,7 +33,7 @@ variable {H : LabelSpace} {K : Type} [Fintype K] {A B C : Condition H K} (F : Fl
 
 abbrev ex (A : Condition H K) (F : Flat) (h s G : ℝ) : ℝ := (A.toTensor3 h s).ex F G
 
-theorem RatRestricts.ex_le (hr : A.RatRestricts B) (hG : 0 < G) : A.ex F h s G ≤ B.ex F h s G := (hr.commutant_bound_of_pow_sub h s).ex_le F hG
+theorem RatRestricts.ex_le (hr : A.RatRestricts B) (hG : 0 < G) : A.ex F h s G ≤ B.ex F h s G := (hr.reaches h s).ex_le F hG
 
 open Classical in
 @[reducible] def cut2 (A : Condition H K) (p : A.O → A.Z → Prop) : Condition H K :=
@@ -92,7 +92,7 @@ theorem cutOut_right_restricts (A B : Condition H K) : ((A ⊞ B).cut2 fun a _ =
     · rw [(ite_ne_right_iff.1 h).1]
       exact le_rfl
 
-theorem ex_add_le (A B : Condition H K) (hG : 0 < G) (hV : halfSupportIntegral (H.stageFactor h s) ≤ G) :
+theorem ex_add_le (A B : Condition H K) (hG : 0 < G) (hV : halfSupportIntegral (H.sidePos h s) ≤ G) :
     (A ⊞ B).ex F h s G ≤ A.ex F h s G + B.ex F h s G := by
   let T : Bool → (∀ v, ((A ⊞ B).toTensor3 h s).X v) → ℚ := fun c =>
     (((A ⊞ B).cut2 fun a _ => a.isLeft = c).toTensor3 h s).T

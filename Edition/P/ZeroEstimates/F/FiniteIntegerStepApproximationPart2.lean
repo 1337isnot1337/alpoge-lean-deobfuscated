@@ -68,7 +68,7 @@ theorem law_reduceAtPrime_of_mem {P : Nat.Primes} (hP : P ∈ w.SubFamily) (y : 
 open Classical in
 theorem exists_integer_step_approx_of_rat {ν : Type} [Fintype ν] {ω : PrimeWeights2} {n : ℕ}
     {b : ν × (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0} (hb : ∀ i, IsDecreasingProfile n (b i)) {V : ν → SampleDomain → 𝓞 L}
-    {ε e τ R B A T ζ : ℝ} {y : w.W.M.F} (hy : w.IsRat y R B) (hShiftInv3 : w.shift_invariant_of_le ω n ε e τ b V y)
+    {ε e τ R B A T ζ : ℝ} {y : w.W.M.F} (hy : w.IsRat y R B) (hShiftInv3 : w.GaloisConeSumApproximation ω n ε e τ b V y)
     (hω : w.Support2 ω) (hε : ε < 1)
     (hE : ∀ P ∈ ω.S, ∃ E : ν × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n), w.conjugatesNearResidues P n τ E V)
     (hNormLeNu : ∀ P ∈ ω.S, ∀ E : ν × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n), Uniform2 (fun o i => E i o) →

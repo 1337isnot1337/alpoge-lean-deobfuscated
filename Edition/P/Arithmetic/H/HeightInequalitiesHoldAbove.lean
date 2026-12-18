@@ -30,7 +30,7 @@ theorem height_inequalities_hold_above {G₀ G : ℕ → ℕ} (h₀ : Good G) (h
   have h₈ := h₄.jump2.jump2.jump2.jump2
   have up := fun b => (((h₄.le_jump b).trans (h₄.jump2.le_jump b)).trans (h₄.jump2.jump2.le_jump b)).trans
     (h₄.jump2.jump2.jump2.le_jump b)
-  have small := Cone.bounded_section_after_four_jumps t CombinedExplicitBoundsForm.slope_one_ingredients Cone.slope_one_ingredients
+  have small := Cone.bounded_section_after_four_jumps t CombinedExplicitBoundsForm.log_jacobian_and_span_steps Cone.cone_height_reduction_steps
   have additionLawsExistIff := (((t.additionLawsExistIff.next h₄).next h₄.jump2).next h₄.jump2.jump2).next h₄.jump2.jump2.jump2
   generalize jump2 (jump2 (jump2 (jump2 H))) = K at h₈ up small additionLawsExistIff
   have hFirstLift := h₈.holds_above_succ_of_lift 0 fun _ h => intermediate_height_bound_of_lift G₀ _ _ (fun b => (le b).trans (up b)) h (additionLawsExistIff.at h₈ 0) v

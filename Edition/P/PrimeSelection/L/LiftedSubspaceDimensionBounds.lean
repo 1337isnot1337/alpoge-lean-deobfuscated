@@ -10,8 +10,8 @@ open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel
 
 theorem liftLengthBounds : liftDistortionBound := by
   intro p _ B _ _ j Ω N κ η r X P G τ L S S' hS
-  have hrel : ∀ A A' : N.Sub Unit, ValuedLattice.rel A A' = size2 A - size2 (A ⊓ A') := fun _ _ => rfl
-  have hRelEq2 : ∀ A A' : Ω.Sub Unit, ValuedLattice.rel A A' = size2 A - size2 (A ⊓ A') := fun _ _ => rfl
+  have hrel : ∀ A A' : N.Sub Unit, ValuedLattice.rel A A' = relativeDimension A - relativeDimension (A ⊓ A') := fun _ _ => rfl
+  have hRelEq2 : ∀ A A' : Ω.Sub Unit, ValuedLattice.rel A A' = relativeDimension A - relativeDimension (A ⊓ A') := fun _ _ => rfl
   have e1 := L.length S
   rw [inf_eq_left.2 hS] at e1
   refine ⟨fun h0 hS2 hS' => ?_, fun hle => ?_⟩
@@ -27,8 +27,8 @@ theorem liftLengthBounds : liftDistortionBound := by
     have hsup : L.lift S ⊔ L.lift S' ≤ L.lift (S ⊔ S') :=
       sup_le (L.mono le_sup_left) (L.mono le_sup_right)
     have m1 := dim_sup_add_dim_inf S S'
-    have hLiftInf := dim_sup_add_dim_inf (L.lift S) (L.lift S')
-    rw [← hinf] at hLiftInf
+    have hLiftModular := dim_sup_add_dim_inf (L.lift S) (L.lift S')
+    rw [← hinf] at hLiftModular
     refine ⟨?_, ?_⟩
     · rw [hRelEq2, hrel, ← hinf, abs_le]
       constructor <;> linarith
@@ -37,7 +37,7 @@ theorem liftLengthBounds : liftDistortionBound := by
   · have e2 := L.length S'
     rw [inf_eq_left.2 (hle.trans hS)] at e2
     simp only [Set.mem_Icc] at e1 e2
-    have hK : size2 (S' ⊓ X.baseKernel P) ≤ size2 (S ⊓ X.baseKernel P) := dim_strictMono.monotone (inf_le_inf_right _ hle)
+    have hK : relativeDimension (S' ⊓ X.baseKernel P) ≤ relativeDimension (S ⊓ X.baseKernel P) := dim_strictMono.monotone (inf_le_inf_right _ hle)
     linarith
 
 end ArithmeticCore.PrimeBounds

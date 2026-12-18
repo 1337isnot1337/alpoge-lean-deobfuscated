@@ -46,9 +46,9 @@ private lemma degree_growth_le_tenth_power (x : ℝ) (hx : 2 ≤ x) : 14 * x ^ 8
   have : 0 ≤ (u + 2 + 2) ^ 10 - (14 * (u + 2) ^ 8 + (u + 2) + 2) := by ring_nf; positivity
   linarith
 
-private lemma scaled_base_lower_bounds (x degree8 : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) :
-    x + 2 ≤ x * degree8 + 2 ∧ 4 ≤ x * degree8 + 2 := by
-  have : 0 ≤ x * (degree8 - 1) := mul_nonneg (by linarith) (by linarith)
+private lemma scaled_base_lower_bounds (x degreeFactor : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degreeFactor) :
+    x + 2 ≤ x * degreeFactor + 2 ∧ 4 ≤ x * degreeFactor + 2 := by
+  have : 0 ≤ x * (degreeFactor - 1) := mul_nonneg (by linarith) (by linarith)
   constructor <;> nlinarith
 
 private lemma add_pow_le_pow_two_hundred (X : ℝ) (hX : 2 ≤ X) {a b : ℕ} (hab : b ≤ a) (hac : a + 1 ≤ 200) :
@@ -83,12 +83,12 @@ private lemma power_twelve_add_one_le (x X : ℝ) (hx : 2 ≤ x) (hXAddTwoLe : x
   have h4 : X * X ^ 12 = X ^ 13 := by ring
   linarith
 
-private lemma combined_polynomial_height_le (x degree8 h hg hp : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h)
+private lemma combined_polynomial_height_le (x degreeFactor h hg hp : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degreeFactor) (hh : 0 ≤ h)
     (hg' : hg ≤ (14 * x ^ 8 + x + 2) ^ 14 *
-      ((x + 2) ^ 12 * ((x * degree8 + 2) ^ 14 * (h + 1) + 1) + (x * degree8 + 2) ^ 14 * (h + 1) + 1))
-    (hp' : hp ≤ 2 * x ^ 4) : hg + 0 + 0 + hp ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hXAddTwoLe, hFourLe11⟩ := scaled_base_lower_bounds x degree8 hx hd
-  generalize x * degree8 + 2 = X at hXAddTwoLe hFourLe11 hg' ⊢
+      ((x + 2) ^ 12 * ((x * degreeFactor + 2) ^ 14 * (h + 1) + 1) + (x * degreeFactor + 2) ^ 14 * (h + 1) + 1))
+    (hp' : hp ≤ 2 * x ^ 4) : hg + 0 + 0 + hp ≤ (x * degreeFactor + 2) ^ 200 * (h + 1) := by
+  obtain ⟨hXAddTwoLe, hFourLe⟩ := scaled_base_lower_bounds x degreeFactor hx hd
+  generalize x * degreeFactor + 2 = X at hXAddTwoLe hFourLe hg' ⊢
   have hOneLeH4 : 1 ≤ h + 1 := by linarith
   have hL : (x + 2) ^ 12 * (X ^ 14 * (h + 1) + 1) + X ^ 14 * (h + 1) + 1 ≤
       X ^ 13 * (X ^ 15 * (h + 1)) := by
@@ -111,19 +111,19 @@ private lemma combined_polynomial_height_le (x degree8 h hg hp : ℝ) (hx : 2 �
   have h2 := mul_le_mul_of_nonneg_right h1 (by linarith : (0 : ℝ) ≤ h + 1)
   linarith
 
-private lemma sixth_power_height_le_two_hundredth_power (x degree8 h : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h) :
-    (x + 2) ^ 6 * (h + 1) ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hXAddTwoLe, hFourLe11⟩ := scaled_base_lower_bounds x degree8 hx hd
+private lemma sixth_power_height_le_two_hundredth_power (x degreeFactor h : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degreeFactor) (hh : 0 ≤ h) :
+    (x + 2) ^ 6 * (h + 1) ≤ (x * degreeFactor + 2) ^ 200 * (h + 1) := by
+  obtain ⟨hXAddTwoLe, hFourLe⟩ := scaled_base_lower_bounds x degreeFactor hx hd
   refine mul_le_mul_of_nonneg_right ?_ (by linarith)
   exact (pow_le_pow_left₀ (by linarith) hXAddTwoLe 6).trans (pow_le_pow_right₀ (by linarith) (by norm_num))
 
-private lemma height_with_parameter_le (x degree8 h t : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h) (hTNonneg3 : 0 ≤ t)
-    (ht : t ≤ (x * degree8 + 2) ^ 14 * (h + 1) + 1) :
-    (x + 2) ^ 6 * (h + 1 + t) ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hXAddTwoLe, hFourLe11⟩ := scaled_base_lower_bounds x degree8 hx hd
-  generalize x * degree8 + 2 = X at hXAddTwoLe hFourLe11 ht ⊢
+private lemma height_with_parameter_le (x degreeFactor h t : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degreeFactor) (hh : 0 ≤ h) (hTNonneg3 : 0 ≤ t)
+    (ht : t ≤ (x * degreeFactor + 2) ^ 14 * (h + 1) + 1) :
+    (x + 2) ^ 6 * (h + 1 + t) ≤ (x * degreeFactor + 2) ^ 200 * (h + 1) := by
+  obtain ⟨hXAddTwoLe, hFourLe⟩ := scaled_base_lower_bounds x degreeFactor hx hd
+  generalize x * degreeFactor + 2 = X at hXAddTwoLe hFourLe ht ⊢
   have hΛ := power_fourteen_add_one_le X h (by linarith) hh
-  have hOneLeH4 : h + 1 ≤ X ^ 15 * (h + 1) := le_mul_of_one_le_left (by linarith)
+  have hSuccLeScaled : h + 1 ≤ X ^ 15 * (h + 1) := le_mul_of_one_le_left (by linarith)
       (one_le_pow₀ (by linarith))
   have hTwoMul : 2 * (X ^ 15 * (h + 1)) ≤ X * (X ^ 15 * (h + 1)) := by gcongr; linarith
   have e : X * (X ^ 15 * (h + 1)) = X ^ 16 * (h + 1) := by ring

@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs permutations of finite coordinate configurations from supported renamings and
-conversely, proves entropy invariance, and matches functions with equal fiber
-cardinalities.
+Restricts Renaming g I to Equiv.Perm (RestrictedConfig I) and lifts back, proves
+partitionEntropy I (Y.move g) = partitionEntropy I Y under Renaming g I and Y.DependsOnlyOn
+I, and builds a permutation of finite X matching functions with equal fiber sizes.
 -/
 
 module
@@ -99,11 +99,11 @@ theorem renaming_lift_restricted_perm (e : Equiv.Perm (RestrictedConfig I)) : Re
   refine ⟨fun ω => agree_off_replace_coords _ _, fun ω ω' h => agree_on_iff_restrict_eq.2 ?_⟩
   rw [restrict_lift_restricted_perm, restrict_lift_restricted_perm, agree_on_iff_restrict_eq.1 h]
 
-theorem on_iff_of_relations_eq {Y : CoordIndex N} (hY : Y.On2 I) {a a' b b' : Config N} (ha : agreeOn I a a') (hb : agreeOn I b b') :
+theorem rel_iff_of_agree_on {Y : ConfigPartition N} (hY : Y.DependsOnlyOn I) {a a' b b' : Config N} (ha : agreeOn I a a') (hb : agreeOn I b b') :
     Y a b ↔ Y a' b' :=
   ⟨fun e => Y.trans (Y.symm (hY ha)) (Y.trans e (hY hb)), fun e => Y.trans (hY ha) (Y.trans e (Y.symm (hY hb)))⟩
 
-theorem move_preserves_support_and_count (hg : Renaming g I) {Y : CoordIndex N} (hY : Y.On2 I) :
+theorem partition_entropy_move (hg : Renaming g I) {Y : ConfigPartition N} (hY : Y.DependsOnlyOn I) :
     partitionEntropy I (Y.move g) = partitionEntropy I Y := by
   classical
   have hg' := renaming_symm hg
@@ -113,7 +113,7 @@ theorem move_preserves_support_and_count (hg : Renaming g I) {Y : CoordIndex N} 
   congr 5
   refine Finset.card_equiv (restrictedPerm hg') fun b => ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  exact (on_iff_of_relations_eq hY (agree_on_extend_restricted_perm hg' a) (agree_on_extend_restricted_perm hg' b)).symm
+  exact (rel_iff_of_agree_on hY (agree_on_extend_restricted_perm hg' a) (agree_on_extend_restricted_perm hg' b)).symm
 
 theorem exists_perm_of_fiber_card_eq {X α : Type} [Fintype X] [DecidableEq α] (f f' : X → α)
     (h : ∀ a, (Finset.univ.filter fun b => f b = a).card = (Finset.univ.filter fun b => f' b = a).card) :

@@ -18,16 +18,16 @@ variable {T : AuxiliaryBounds} {a : Fin (T.n + 1) → T.R} {J : T.R}
 def IsHeightData (a : Fin (T.n + 1) → T.R) (J : T.R) : Prop := (∀ b, T.extendedDegree 1 (a b)) ∧ ∀ t : Fin T.n → T.F,
   (∀ b, T.φ (t b) = T.ι (a b.succ) / T.ι (a 0)) → T.ι J = T.ι (a 0) ^ (T.k * (T.n + 1)) * T.detPowerForm t
 theorem IsHeightData.map (h : IsHeightData a J) {σ Φ} (s : T.IsFrobeniusMatrix σ Φ) : IsHeightData (fun b => Φ (a b)) (Φ J) := ⟨fun b => s.2.1 _ _ (h.1 b), fun t' e => by
-  choose t ht using fun b : Fin T.n => ratio_const_of_sq_eq (h.1 b.succ) (h.1 0)
+  choose t ht using fun b : Fin T.n => exists_phi_eq_div (h.1 b.succ) (h.1 0)
   rw [← ext_iota, h.2 t ht, map_mul, map_pow, ext_iota, s.2.2 t t' fun b => by rw [e, ht, map_div₀, ext_iota, ext_iota]]⟩
 theorem IsHeightData.eq (h : IsHeightData a J) {a' J'} (h' : IsHeightData a' J') (n : a 0 ≠ 0) (n' : a' 0 ≠ 0) (e : ∀ b, a b * a' 0 = a' b * a 0) :
     J' * a 0 ^ (T.k * (T.n + 1)) = J * a' 0 ^ (T.k * (T.n + 1)) := iota_injective (by
-  choose t ht using fun b : Fin T.n => ratio_const_of_sq_eq (h.1 b.succ) (h.1 0)
+  choose t ht using fun b : Fin T.n => exists_phi_eq_div (h.1 b.succ) (h.1 0)
   rw [map_mul, map_mul, h.2 t ht, h'.2 t fun b => by
     rw [ht, div_eq_div_iff ((map_ne_zero_iff _ iota_injective).2 n) ((map_ne_zero_iff _ iota_injective).2 n'), ← map_mul, ← map_mul, e], map_pow, map_pow]
   ring)
 theorem IsHeightData.degree4 (h : IsHeightData a J) : T.extendedDegree (T.k * (T.n + 1) + 1) J := by
-  choose t ht using fun b : Fin T.n => ratio_const_of_sq_eq (h.1 b.succ) (h.1 0)
+  choose t ht using fun b : Fin T.n => exists_phi_eq_div (h.1 b.succ) (h.1 0)
   have q := h.2 t ht
   obtain ⟨j, f, g, u, v, e⟩ := (T.mem_const_range_iff _).1 ⟨T.h * (of fun a b => T.d a (t b)).det ^ T.k, rfl⟩
   rw [detPowerForm, e] at q
@@ -47,7 +47,7 @@ theorem algebraic_transfer (fn : GaloisTransportOfHomomorphisms) : Lattice3.Frob
   obtain ⟨u', w, -⟩ := (inverse_matching_holds D (correspondenceOfDatum C) σ _ _ u k).1
   have p2 := Nat.mul_pos p p
   have lv : ∀ g, ∀ γ ∈ D.level2 M, o.mat g = queryKey γ.1 → g ∈ m.Γ := fun g γ a e => (is.level2 g).2 ⟨γ, a, by rw [e, one_mul, mul_one]⟩
-  have key : ∀ y, ∃ s : ℂ, s ≠ 0 ∧ ∀ j, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j f → Ψ f = f → T.ev y (T.ρ g' (Ψ (T.ρ g⁻¹ f))) = s ^ j * T.ev y f := fun y => by
+  have key : ∀ y, ∃ s : ℂ, s ≠ 0 ∧ ∀ j, ∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree j f → Ψ f = f → T.ev y (T.ρ g' (Ψ (T.ρ g⁻¹ f))) = s ^ j * T.ev y f := fun y => by
     obtain ⟨_, v, n, e⟩ := exists_conj_preimage2 inverse_matching_holds (T := correspondenceOfDatum C) k (Nat.mul_pos p2 (pow_pos h.1 2)) ((t.mul_right _).mul_right _) _
       (o.im.1.le ⟨g'⁻¹ • y, rfl⟩)
     obtain ⟨x, rfl⟩ := o.im.1.ge (C.wf _ _ _ _ n).1

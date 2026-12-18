@@ -8,7 +8,7 @@ import P.Arithmetic.S.ScaleHypothesisParameterChoice
 
 noncomputable section
 namespace ArithmeticCore.HasUniformCoordinateApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone E E.scaleParams E.PreliminaryApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone E E.scaleParams E.PreliminaryApproximation
 
 theorem contains_special_linear_of_bounds {n : ℕ} {J t : ℝ} (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t) (hIndexJ : t ^ combinedLiftExponent n ≤ J)
     (hLogBound28 : Real.log J ≤ t) : ContainsSpecialLinear2 n (liftScaleExponent n) (liftScaleExponent n * liftExponentMultiplier n) 2000 J t := by

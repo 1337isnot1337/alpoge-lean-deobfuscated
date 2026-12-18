@@ -21,7 +21,7 @@ def BoxRow (x : T.X) : Prop := m.CoordinateFamily V x ∧ m'.CoordinateFamily V 
 abbrev traceOrthogonalCenter : Set T.R := .range fun j => Φ (m'.z j)
 def correspondence_integrality_and_places : Prop := ∀ (T : AuxiliaryBounds) (m m' : T.termModel) V p s g Φ, CoordStepRel m m' V p s g Φ → (∀ i, IsIntegral (m'.A V ⊤) (Φ.symm (m.z i))) ∧
   (∀ w, m'.IsAdaptedValuation2 V (scaledBoxBudget Φ w) → (∃ i, w.valuation (T.ι (m.z i)) = 1) → m.IsAdaptedValuation2 V w ∧ EventuallyForUniformizers V fun K π =>
-    BadPrimesBound (HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ)) (HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ ∪ .range m.z)) w p (dist_sq_le_of_segment T π) fun i => T.ι (m.z i)) ∧
+    BadPrimesBound (HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ)) (HasCompatibleGaloisLift T K (traceOrthogonalCenter m' Φ ∪ .range m.z)) w p (algToOmega T π) fun i => T.ι (m.z i)) ∧
   ∀ x, BoxRow m m' V s g x → ∃ w, m'.IsAdaptedValuation2 V (scaledBoxBudget Φ w) ∧ ∃ i, w.valuation (T.ι (m.z i)) = 1
 def valuationTransfer : Prop := ∀ (T : AuxiliaryBounds) (m m' : T.termModel) V p s g Φ x, CoordStepRel m m' V p s g Φ → BoxRow m m' V s g x → ∀ N ∈ T.Op,
   (N.subgroupOf m'.Γ).Normal → (∀ γ ∈ N, γ ∈ m'.Γ → g⁻¹ * γ * g ∈ m.Γ) → p ∣ N.relIndex m'.Γ
@@ -47,7 +47,7 @@ def ForAllLevelData (P : ∀ (T : AuxiliaryBounds) (m m' : T.termModel) (V : Val
 def GramDeterminantAndGenerationBounds : Prop := ∀ (T : AuxiliaryBounds) (m m' : T.termModel) V p s g Φ, CoordStepRel m m' V p s g Φ → (∀ i, IsIntegral (m'.A V ⊤) (Φ.symm (m.z i))) →
   ∀ f, T.ι f ∈ HasCompatibleGaloisLift T ⊤ (.range m.z ∪ traceOrthogonalCenter m' Φ) → (∀ w, m'.IsAdaptedValuation2 V (scaledBoxBudget Φ w) → (∃ i, w.valuation (T.ι (m.z i)) = 1) →
     m.IsAdaptedValuation2 V w ∧ T.ι f ∈ w ∧ EventuallyForUniformizers V fun K π => ∀ y ∈ HasCompatibleGaloisLift T K (.range m.z ∪ traceOrthogonalCenter m' Φ), y ∈ w →
-      ∃ a ∈ HasCompatibleGaloisLift T K (.range m.z), w.valuation (y - a) ≤ w.valuation (dist_sq_le_of_segment T π)) →
+      ∃ a ∈ HasCompatibleGaloisLift T K (.range m.z), w.valuation (y - a) ≤ w.valuation (algToOmega T π)) →
   ∀ x I τ, IsGoodPoint4 m V x I τ → m'.CoordinateFamily V (s • g • x) → rescaleRange V (τ f)
 def ValuationLowerBound2 : Prop := ForAllLevelData fun _ m m' V p _ _ _ _ r r' => ∀ s g Φ s' Φ' x x', CoordStepRel m m' V p s g Φ → CoordStepRel m' m V p s' g⁻¹ Φ' →
   BoxRow m m' V s g x → BoxRow m' m V s' g⁻¹ x' → ∃ φ, CongruenceData p s g Φ r r' φ
@@ -58,7 +58,7 @@ def boundedRationalInteriorBall : Prop := ForAllGaloisExtensions fun T m V _ => 
   a ∉ m.toFamily2 V ⊤ ∧ ∀ x, (∀ i, T.ev x (m.z i) ∈ V) → V.valuation (T.ev x a.1) = 1 → ∃ γ ∈ m.Γ, ∀ f ∈ E, T.ev (γ • x) f ∈ V ∧
     (V.valuation (T.ev (γ • x) f) < 1 ↔ w.valuation (T.ι f) < 1)
 
-def posDef_succ_smul_sub_of_form_le {σ R : Type} [CommRing R] (i : σ) (F : MvPowerSeries σ R) : MvPowerSeries σ R :=
+def partialDeriv {σ R : Type} [CommRing R] (i : σ) (F : MvPowerSeries σ R) : MvPowerSeries σ R :=
   fun μ => (μ i + 1) * coeff (μ + .single i 1) F
 structure right2 (c : m.κ →₀ ℕ) (I : LayeredIndex m) (D : Fin (T.n + 1) → Derivation ℤ κ κ) : Prop where
   dual : (of fun i b => D i (r (intCastMatrixHom m V (I b)))) = 1
@@ -68,7 +68,7 @@ structure right2 (c : m.κ →₀ ℕ) (I : LayeredIndex m) (D : Fin (T.n + 1) �
   eulerDerivation3 : ∀ j y, iteratedPderiv4 r j y → ∑ i, r (intCastMatrixHom m V (I i)) * D i y = j * y
   ker : ∀ y, (∀ i, D i y = 0) ↔ ∃ y', y = y' ^ p
   reg : ∀ i (a h : m.A V ⊤), h.1 = logHeight2 m c I → ∃ (N : ℕ) (b : m.A V ⊤), r h ^ N * D i (r a) = r b ∧ ∀ x τ, T.ev x h.1 ≠ 0 →
-    InputCodeIndex m x I τ → τ h.1 ^ N * posDef_succ_smul_sub_of_form_le i (τ a.1) = τ b.1
+    InputCodeIndex m x I τ → τ h.1 ^ N * partialDeriv i (τ a.1) = τ b.1
 def p_basis_of_dual_derivations : Prop := ∀ (κ : Type) [Field κ] (p : ℕ) [Fact p.Prime] [CharP κ p] (r : ℕ) (y : Fin r → κ)
   (D : Fin r → Derivation ℤ κ κ), (of fun i b => D i (y b)) = 1 →
     LinearIndependent (frobenius κ p).fieldRange (fun a : Fin r → Fin p => ∏ i, y i ^ (a i).1) ∧
@@ -88,7 +88,7 @@ def exists_uniform_integral_denominator : Prop := ∀ (T : AuxiliaryBounds) (m :
 def detectsGradedKernel (m : T.termModel) (V : ValuationSubring ℂ) (d : ℕ) (S : Set T.X) : Prop :=
   ∀ a : m.A V ⊤, T.extendedDegree d a.1 → (∀ x ∈ S, V.valuation (T.ev x a.1) < 1) → a ∈ m.toFamily2 V ⊤
 def VanishingSetReductionBound : Prop := ∀ (T : AuxiliaryBounds) (m : T.termModel) (d : ℕ) (S : Set T.X), (∀ x ∈ S, m.CoordinatesIn AlgNumbers x) →
-  (∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree d f → (∀ x ∈ S, T.ev x f = 0) → f = 0) →
+  (∀ f ∈ T.fixedPoints m.Γ, T.extendedDegree d f → (∀ x ∈ S, T.ev x f = 0) → f = 0) →
     ∃ S₀ ⊆ S, S₀.Finite ∧ ForAlmostAllPrimes fun _ V => detectsGradedKernel m V d S₀ ∧ ∀ x ∈ S₀, m.CoordinateFamily V x
 def IsTangentDerivationFamily (m : T.termModel) (x : T.X) (v : Fin T.n → T.R →ₗ[AlgNumbers] ℂ) : Prop := (∀ i f f', v i (f * f') = T.ev x f * v i f' + T.ev x f' * v i f) ∧
   ∀ (c₀ : ℂ) (c : Fin T.n → ℂ), (∀ j, c₀ * T.ev x (m.z j) + ∑ i, c i * v i (m.z j) = 0) → c = 0

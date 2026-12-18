@@ -9,7 +9,7 @@ public import P.Consequences.C.CurvePointCountingCorollaries
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.PlaneModels
+namespace ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels
 open NumberField Module Polynomial IntermediateField StatementData ArithmeticResults.Curves2
 
 def PlaneModelPointAndGenusBounds : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (G : k[X][X])
@@ -17,7 +17,7 @@ def PlaneModelPointAndGenusBounds : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type)
     (points2 k K).encard ≤ c * ((Prod.fst '' {p : k × k | G.evalEval p.1 p.2 = 0}).encard + 1) ∧
       (G.IsPrimitive → {p : k × k | G.evalEval p.1 p.2 = 0}.encard ≤ (points2 k K).encard + c) ∧ genus2 k K ≤ c
 
-def HasGaussianFiltrationModel (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
+def HasPlaneModelOfBoundedDegree (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
   2 ≤ genus2 k K → ∃ (G : k[X][X]) (t y : K), importedIsModel G t y ∧ DegreeLe2 G (n (genus2 k K))
 
 def LargeHeightFirstCoordinateBound (𝒟 : Set ℕ) (err : ℝ → ℝ → ℝ) : Prop := ∀ n, ∃ (N : ℕ) (C₁ : ℝ), ∀ d ∈ 𝒟, ∃ C : ℝ,
@@ -47,17 +47,17 @@ def ScaleBoundsOfMonotoneErrorInput : Prop := ∀ 𝒟 err, (∀ L, 0 ≤ L → 
 def HeightReductionOfMonotoneErrorInput (n : ℕ → ℕ) : Prop :=
   ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → ArithmeticCore.V.LogJacobianHeightBound3 𝒟 err → ModelAndPointHeightReduction n 𝒟 err
 
-def UniformPlaceCountBoundReduction : Prop := PlaneModelPointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
+def UniformPlaceCountBoundReduction : Prop := PlaneModelPointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasPlaneModelOfBoundedDegree n →
   (∀ d, LargeHeightFirstCoordinateBound {d} fun C L => C * (1 + L)) → (∀ d, ModelAndPointHeightReduction n {d} fun C L => C * (1 + L)) → UniformPlaceCountBound
 
-def SmallHeightModelReduction2 : Prop := PlaneModelPointAndGenusBounds → ∀ n, HasGaussianFiltrationModel n →
+def SmallHeightModelReduction2 : Prop := PlaneModelPointAndGenusBounds → ∀ n, HasPlaneModelOfBoundedDegree n →
   (LargeHeightFirstCoordinateBound Set.univ fun C L => C * (1 + L)) → (ModelAndPointHeightReduction n Set.univ fun C L => C * (1 + L)) → SmallHeightModelExists
 
 def LargeCurvesFinitenessReduction : Prop := NumberFieldHeightFacts → SmallHeightModelExists → LargeCurvesFinitelyMany
 
-def DegreeUniformPlaceBoundReduction : Prop := PlaneModelPointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
+def DegreeUniformPlaceBoundReduction : Prop := PlaneModelPointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasPlaneModelOfBoundedDegree n →
   (∀ d, LargeHeightFirstCoordinateBound {d} fun C L => L + C) → (∀ d, ModelAndPointHeightReduction n {d} fun C L => L + C) → DegreeUniformPlaceBound
 
 def PlaneCorollaryOfDegreePointBound : Prop := PlaneModelPointAndGenusBounds → DegreeUniformPlaceBound → PlaneModelZeroCountBound
 
-end ArithmeticCore.hData34.PlaneModels
+end ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels

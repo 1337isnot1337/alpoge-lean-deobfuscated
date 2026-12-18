@@ -101,13 +101,13 @@ end Closed
 variable {Z : Full2} {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ]
   [Fintype κ]
 
-theorem J_eq_integratedStepDimension {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) :
+theorem J_eq_integratedStepDimension {s : PathScheme CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) :
     Z.J s = integratedStepDimension s.v (fun i => Z.F (s.x i)) s.β :=
   ((integrated_column_dimension_eq_integral Z.F s).symm.trans (Z.rep.deg s hs)).symm
 include hℓ in
-theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) : ∃ B : D.R.T.Sub ρ,
+theorem exists_tower_bound_with_rel_eq {s : PathScheme CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) : ∃ B : D.R.T.Sub ρ,
     (∀ a, D.R.T.scale2 (-a) (D.placeEmbedding.placeImage (towerSpan s.v (fun i => Z.F (s.x i)) s.β a)) ≤ B) ∧
-    D.R.T.rel B (span_bounded_elements_eq_top s.v fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) =
+    D.R.T.rel B (columnImageSpan s.v fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) =
       ENNReal.ofReal (Z.J s - Z.Δ ℓ s) := by
   obtain ⟨A, hA⟩ : ∃ A : ℝ → D.R.T.Sub ρ,
       A = fun a => D.placeEmbedding.placeImage (towerSpan s.v (fun i => Z.F (s.x i)) s.β a) := ⟨_, rfl⟩
@@ -123,7 +123,7 @@ theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsS
   have hNMem : n ∈ D.R.T.C ρ := D.R.T.closure3 ρ hn
   refine ⟨n, fun a => by simpa only [hA] using sup.2.1 _ ⟨a, rfl⟩, ?_⟩
   have hU : ∀ i, D.R.U (s.x i) ∈ D.R.T.C Unit := fun i => D.R.mem _ (hs.1 i)
-  have le : span_bounded_elements_eq_top s.v (fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) ≤ n := by
+  have le : columnImageSpan s.v (fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) ≤ n := by
     refine le_of_component_bounds fun i => ?_
     have hx := hs.1 i
     have csup := D.R.isClosedLUB_shifted_upper_rays chainClosure_reachable (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) hx
@@ -148,12 +148,12 @@ theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsS
     have hTensorPowLe := (Closed2.shift_le_shift_iff (-s.β i) (mapVector_mem _ (hU i)) hn').2 hLeTensorPow
     rw [← Closed2.shift_add5 _ _ hNMem, neg_add_cancel, Closed2.shift_zero hNMem] at hTensorPowLe
     exact (tensorPow_mapVector _ _ (hU i)).ge.trans hTensorPowLe
-  have hFamilyMemL : span_bounded_elements_eq_top s.v (fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) ∈ D.R.T.L ρ :=
+  have hFamilyMemL : columnImageSpan s.v (fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) ∈ D.R.T.L ρ :=
     D.R.T.toMeasuredLattice.combine_mem (rightInvertible_of_basis_columns hs.2) fun i => Closed2.shift_mem_lattice _ (D.R.U_mem_lattice (hs.1 i))
   have hvol : D.R.T.toMeasuredLattice.volume3 n = Z.J s := by
     rw [volume3, J_eq_integratedStepDimension hs, integratedStepDimension]
     exact integral_congr_ae (Filter.Eventually.of_forall rk)
-  have fin : D.R.T.rel n (span_bounded_elements_eq_top s.v fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) ≠ ∞ :=
+  have fin : D.R.T.rel n (columnImageSpan s.v fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) ≠ ∞ :=
     ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨(D.R.T.fin n hn).1, (D.R.T.fin _ hFamilyMemL).2⟩)
       (D.R.T.rel_triangle _ _ _)
   have e := Closed2.stepIndex_eq_volume_sub hn hFamilyMemL

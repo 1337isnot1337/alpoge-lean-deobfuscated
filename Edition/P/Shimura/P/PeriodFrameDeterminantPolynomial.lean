@@ -16,17 +16,17 @@ variable {n g r k : ℕ} {D : ActionCompatibilityData n} {μ₀ μ x y s s' : Ve
 
 section
 variable {q d : ℕ} (ε : Fin r → Fin q)
-def intMatrix_mulVec_eq_sum : (Fin q → Vec2 n ℂ) →ₗ[ℂ] SymplecticIndex g → ℂ where
+def blockColumnSumMap : (Fin q → Vec2 n ℂ) →ₗ[ℂ] SymplecticIndex g → ℂ where
   toFun x i := ∑ j, complexRho e (x (ε j)) (e3 g r (.inl i)) (e3 g r (.inr (.inr j)))
   map_add' x y := by ext; simp [Finset.sum_add_distrib]
   map_smul' t x := by ext; simp [Finset.mul_sum]
 theorem mulVec_column_sum_apply {x : Fin q → Vec2 n ℂ} {v : Fin q → IsPowerProductForm g r ℂ} {S : Fin q → ReducedFourVertexData r ℂ}
     (h : ∀ t, complexRho e (x t) = toSubmodule2 0 0 (v t) (S t)) {κ : Type} (A : Matrix κ (SymplecticIndex g) ℂ) (i : κ) :
-    (A *ᵥ intMatrix_mulVec_eq_sum e ε x) i = ∑ j, (A * v (ε j)) i j := by
-  simp only [intMatrix_mulVec_eq_sum, LinearMap.coe_mk, AddHom.coe_mk, h, block_apply_inl_inr_inr, mulVec, dotProduct, mul_apply, Finset.mul_sum]
+    (A *ᵥ blockColumnSumMap e ε x) i = ∑ j, (A * v (ε j)) i j := by
+  simp only [blockColumnSumMap, LinearMap.coe_mk, AddHom.coe_mk, h, block_apply_inl_inr_inr, mulVec, dotProduct, mul_apply, Finset.mul_sum]
   exact Finset.sum_comm
 theorem exists_grade_one_column_section (h : Function.Injective ε) : ∃ fiberTranslationCentralizer : Vec2 g ℂ →ₗ[ℂ] Fin q → Vec2 n ℂ, ∀ b, (∀ t, fiberTranslationCentralizer b t ∈ G D ℂ 1) ∧
-    intMatrix_mulVec_eq_sum e ε (fiberTranslationCentralizer b) = fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g) *ᵥ b := by
+    blockColumnSumMap e ε (fiberTranslationCentralizer b) = fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g) *ᵥ b := by
   choose v hWitness ev using fun i : Fin g => e.col.surjOn (Set.mem_univ (Pi.single (.inl i) 1))
   refine ⟨Fintype.linearCombination ℂ fun i => Function.extend ε (fun j => splitting_map ℂ (v i j)) 0, fun b => ⟨fun t => ?_, ?_⟩⟩
   · rw [Fintype.linearCombination_apply, Finset.sum_apply]
@@ -35,9 +35,9 @@ theorem exists_grade_one_column_section (h : Function.Injective ε) : ∃ fiberT
     · obtain ⟨j, rfl⟩ := c
       rw [h.extend_apply]; exact map_mem_grade (Rat.castHom ℂ) (hWitness i j)
     · rw [Function.extend_apply' _ _ _ c]; exact zero_mem _
-  have : ∀ i, intMatrix_mulVec_eq_sum e ε (Function.extend ε (fun j => splitting_map ℂ (v i j)) 0) = Pi.single (.inl i) 1 := fun i => funext fun k => by
+  have : ∀ i, blockColumnSumMap e ε (Function.extend ε (fun j => splitting_map ℂ (v i j)) 0) = Pi.single (.inl i) 1 := fun i => funext fun k => by
     have := congrArg (Rat.cast : ℚ → ℂ) (congrFun (ev i) k)
-    simp only [intMatrix_mulVec_eq_sum, LinearMap.coe_mk, AddHom.coe_mk, h.extend_apply, complex_rho_on_rational, hqMem3, map_apply]
+    simp only [blockColumnSumMap, LinearMap.coe_mk, AddHom.coe_mk, h.extend_apply, complex_rho_on_rational, hqMem3, map_apply]
     rw [← Rat.cast_sum, this, Pi.single_apply, Pi.single_apply]; split_ifs <;> simp
   rw [Fintype.linearCombination_apply, map_sum]
   ext (k | k) <;> simp [this, Pi.single_apply]
@@ -64,7 +64,7 @@ def complexParameters (C₁ : Matrix (Fin n) (Fin d) ℂ) (fiberTranslationCentr
 variable (M : LieBlockAlgebraStatement) {lam : CoordinateFamily (g + r) →ₗ[ℂ] G D ℂ 2} (hl : ∀ T (s : G D ℂ 2), lam (Y e T s) = s)
 include M hl
 theorem det_frame_composite {fiberTranslationCentralizer : Vec2 g ℂ →ₗ[ℂ] Fin q → Vec2 n ℂ} (hm : ∀ b, (∀ t, fiberTranslationCentralizer b t ∈ G D ℂ 1) ∧
-      intMatrix_mulVec_eq_sum e ε (fiberTranslationCentralizer b) = fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g) *ᵥ b) (K : Matrix (Fin d) (Fin B.D.n) ℂ) (C₁ : Matrix (Fin n) (Fin d) ℂ)
+      blockColumnSumMap e ε (fiberTranslationCentralizer b) = fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g) *ᵥ b) (K : Matrix (Fin d) (Fin B.D.n) ℂ) (C₁ : Matrix (Fin n) (Fin d) ℂ)
     (T : CoordinateFamily (g + r)) {Γ : SquareMatrix n ℂ} {δ : SquareMatrix B.D.n ℂ} {γ : MatrixFamily g ℂ} {b₀ : IsPowerProductForm g r ℂ} (ha : hqMem3 ℂ e.α * Γ = δ * hqMem3 ℂ e.α)
     (hr : ∀ x v S, complexRho e x = toSubmodule2 0 0 v S → complexRho e (Γ *ᵥ x) = toSubmodule2 0 0 (γ * v) (S + scaledBoxBudget b₀ (γ * v))) :
     LinearMap.det (hNLeMul3 e ε lam (K * hqMem3 ℂ e.α) T ∘ₗ liftToGenericFiber q Γ ∘ₗ complexParameters C₁ fiberTranslationCentralizer) =
@@ -116,10 +116,10 @@ theorem frame_coordinates_eq_zero_iff (hwLe : ComplexStructureEquivariance) (l1 
     rw [block_apply_inl_inr_inr, Matrix.smul_apply, Matrix.neg_apply, block_apply_inl_inr_inr] at this
     simp at this ⊢
     linear_combination this
-  have c0 : intMatrix_mulVec_eq_sum e ε (fun t => hMulBound6 D ℂ *ᵥ x' t) = 0 := by
+  have c0 : blockColumnSumMap e ε (fun t => hMulBound6 D ℂ *ᵥ x' t) = 0 := by
     refine eq_zero_of_neg_eigenvector_and_ker (X := local_rules (Siegel2.hcLe2 (MixedShimura2.tau2 (e.σ μ).1))) (T := MixedShimura2.tau2 (e.σ μ).1) ((((l1 g).1 _ (sigma_complex_coordinates e h).1.2).2.2.2.2 _).2 rfl)
       (funext fun i => ?_) (funext fun i => ?_)
-    · rw [mulVec_column_sum_apply e ε hWitness, ← one_mulVec (intMatrix_mulVec_eq_sum _ _ _), Pi.smul_apply, mulVec_column_sum_apply e ε hWitness]
+    · rw [mulVec_column_sum_apply e ε hWitness, ← one_mulVec (blockColumnSumMap _ _ _), Pi.smul_apply, mulVec_column_sum_apply e ε hWitness]
       simp [hActNegI, Finset.mul_sum]
     · rw [mulVec_column_sum_apply e ε hWitness]
       exact Eq.trans (Finset.sum_congr rfl fun j _ => by rw [tangent_map_apply, hx, graph_eval_vector_block]) (congrFun (congrArg (·.2.1) N) i)
@@ -130,7 +130,7 @@ theorem frame_coordinates_eq_zero_iff (hwLe : ComplexStructureEquivariance) (l1 
         (fun j => by beta_reduce; rw [← ratCast_projOne, dual_comp_ratCast_mulVec]; exact proj_one_mul_vec_mem_grade_one _) 0 (fun _ => zero_mem (G D ℚ 1)) (funext fun i => ?_)) j
       have := congrArg φ (congrFun c0 i)
       simp only [← complex_rho_map_rational_linear, map_apply, ← map_sum]
-      simpa [intMatrix_mulVec_eq_sum] using this
+      simpa [blockColumnSumMap] using this
     · exact eq_zero_of_rho_alpha_zero e (by rw [hWitness, show v t = 0 from Matrix.ext fun _ j => isEmptyElim j,
         show S t = 0 from  Matrix.ext fun _ j => isEmptyElim j, lie_block_zero]) (alpha_vanishes_on_positive_grade e (proj_one_mul_vec_mem_grade_one _))
   exact congrArg Subtype.val ((hl _ ⟨x' t, by rw [p t, p1, zero_add]; exact rho_inv_mul_rho _⟩).symm.trans (congrFun (congrArg (·.2.2) N) t))

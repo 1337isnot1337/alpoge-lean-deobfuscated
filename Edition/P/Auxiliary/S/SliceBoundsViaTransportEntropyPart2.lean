@@ -14,7 +14,7 @@ open Finset Filter Topology
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.SchemeTransport
 variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ}
-  {s : Scheme2 BinaryIndex ρ κ}
+  {s : PathScheme BinaryIndex ρ κ}
 
 theorem NearOptimalSlice.sliceBaseValue_lower_bound [Nonempty ρ] {φ : WeightedValuationBounds (SchemeVertex E)} {j n : ℕ} {L K : ℝ}
     {τ : SchemeVertex E → κ ⊕ ρ → ℕ}

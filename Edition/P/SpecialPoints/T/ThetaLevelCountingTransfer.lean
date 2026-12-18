@@ -36,7 +36,7 @@ end PureShimuraBounds2.B.LayeredIndex.DescentData
 namespace PureShimuraBounds2.F
 open PureShimura2 PureShimura2.HasLocalProductExpansion Matrix MvPolynomial PureShimuraBounds2.B.LayeredIndex Pointwise
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
-def CountingYieldsCurveTransfer : Prop := ForAllThetaBases fun D M κ' _ θ' => ∀ (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) 𝒯 k 𝔉 c, D.Base 3 θ 𝒯 → (∀ i, D.hFLe3 M k (θ' · i)) →
+def CountingYieldsCurveTransfer : Prop := ForAllThetaBases fun D M κ' _ θ' => ∀ (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) 𝒯 k 𝔉 c, D.Base 3 θ 𝒯 → (∀ i, D.IsAutomorphicForm M k (θ' · i)) →
   countingYieldsCurve D θ 𝔉 c → countingYieldsCurve D θ' 𝔉 fun δ e => 2 ^ M ^ D.n ^ 2 * c ((M ^ D.n ^ 2) ^ 2 * (k * (δ + Fintype.card κ'))) e
 variable (lv : PureShimura2.F.CanonicalHeights2) {D : Datum2} {M δ : ℕ} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯 : Finset (Finset κ)} {V : Set (Vec2 D.n ℝ)}
 include lv
@@ -68,7 +68,7 @@ theorem hDet5 (hOrderAux : AutomorphicClosedSetCriterion) (B : D.Base M θ 𝒯)
   refine ⟨P '' T, Set.forall_mem_image.2 p1, Set.ext fun y => and_congr_right fun u => ?_⟩
   rw [Set.forall_mem_image]
   exact ⟨fun h f v => (hxBound3 y u).elim fun F w => (p2 f v y F w).1 (h f v F w), fun h f v F w => (p2 f v y F w).2 (h v)⟩
-theorem eq_of_comp_equiv_symm_eq (ch : PeriodCoordinateTopology) (nu : NumericalBounds) (M0 : 0 < M) (B : D.Base M θ 𝒯) {k : ℕ} (w : ∀ i, D.hFLe3 M k (θ · i))
+theorem eq_of_comp_equiv_symm_eq (ch : PeriodCoordinateTopology) (nu : NumericalBounds) (M0 : 0 < M) (B : D.Base M θ 𝒯) {k : ℕ} (w : ∀ i, D.IsAutomorphicForm M k (θ · i))
     (h : IsCutOutByHomogeneousEquations D.X θ Set.univ δ V) : CutOutInWeight2 D.L D.y₀ (D.level2 M) (k * (δ + Fintype.card κ)) V := by
   obtain ⟨d, d0, hxBound3, -, hDegreeSpec⟩ := termModel.hAuxHeight lv fr ho (Γ := D.level2 M) fun _ u => mem_level_one_of_isAut lv (isAut_unipotent_real lv u)
   obtain ⟨𝒢, g, rfl⟩ := h

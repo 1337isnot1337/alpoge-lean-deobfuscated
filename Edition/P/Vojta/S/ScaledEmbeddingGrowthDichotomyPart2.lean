@@ -1,6 +1,9 @@
 /- Reading edition
 Uses uniform Nullstellensatz certificates and iterated growth estimates to derive
 alternatives involving bounded polynomial relations for selected coordinates of a point.
+The iterate result states an exceptional or bounded alternative, not a bound alone.
+The coordinate relation result states a tangent complement trichotomy, not a
+two way alternative.
 -/
 
 import P.Vojta.Q.QuantitativeAtlasInputsConstructionPart2

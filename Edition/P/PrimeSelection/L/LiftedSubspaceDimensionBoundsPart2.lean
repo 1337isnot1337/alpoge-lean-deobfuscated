@@ -10,8 +10,8 @@ open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel
 
 theorem liftLengthBounds : liftDistortionBound := by
   intro p _ B _ _ j Ω N κ η r X P G τ L S S' hS
-  have hrel : ∀ A A' : N.Sub Unit, ValuedLattice.rel A A' = size2 A - size2 (A ⊓ A') := fun _ _ => rfl
-  have hRelEq2 : ∀ A A' : Ω.Sub Unit, ValuedLattice.rel A A' = size2 A - size2 (A ⊓ A') := fun _ _ => rfl
+  have hrel : ∀ A A' : N.Sub Unit, ValuedLattice.rel A A' = relativeDimension A - relativeDimension (A ⊓ A') := fun _ _ => rfl
+  have hRelEq2 : ∀ A A' : Ω.Sub Unit, ValuedLattice.rel A A' = relativeDimension A - relativeDimension (A ⊓ A') := fun _ _ => rfl
   have e1 := L.length S
   rw [inf_eq_left.2 hS] at e1
   refine ⟨fun h0 hS2 hS' => ?_, fun hle => ?_⟩
@@ -37,7 +37,7 @@ theorem liftLengthBounds : liftDistortionBound := by
   · have e2 := L.length S'
     rw [inf_eq_left.2 (hle.trans hS)] at e2
     simp only [Set.mem_Icc] at e1 e2
-    have hK : size2 (S' ⊓ X.baseKernel P) ≤ size2 (S ⊓ X.baseKernel P) := dim_strictMono.monotone (inf_le_inf_right _ hle)
+    have hK : relativeDimension (S' ⊓ X.baseKernel P) ≤ relativeDimension (S ⊓ X.baseKernel P) := dim_strictMono.monotone (inf_le_inf_right _ hle)
     linarith
 
 end ArithmeticCore.PrimeBounds

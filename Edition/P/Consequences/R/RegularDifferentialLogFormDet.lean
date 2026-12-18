@@ -54,23 +54,23 @@ open LogFormDeterminant in
 theorem isLogForm_det_of_local_regular (P : Pair) (h : Fin P.n → Derivation ℚ P.K P.K → P.K)
     (hloc : ∀ b (q : PrimeSpectrum (P.chart2 b)) i, ∃ (t : ℕ) (R s : Fin t → P.K),
       (∀ a, P.RegularAt2 b q (R a)) ∧ (∀ a, s a ∈ P.chart2 b) ∧ ∀ D, h i D = ∑ a, R a * D (s a)) :
-    P.IsLogForm2 1 0 (Matrix.of fun i j => h i (P.shiftDerivation j)).det := by
+    P.IsLogForm2 1 0 (Matrix.of fun i j => h i (P.basisOfQDerivations j)).det := by
   intro b q
   choose t R s hR hs hD using hloc b q
   choose w hw hwMem using fun i a => exists_notMem_prime_same_deriv (q := q) (⟨s i a, hs i a⟩ : P.chart2 b)
   have h0 : ∀ i a, (w i a : P.K) ≠ 0 := fun i a h =>
     hw i a (by rw [show w i a = 0 from Subtype.ext h]; exact q.asIdeal.zero_mem)
   let c : (i : Fin P.n) → Fin (t i) → P.K := fun i a => R i a * w i a
-  let l : (i : Fin P.n) → Fin (t i) → Fin P.n → P.K := fun i a j => P.shiftDerivation j (w i a) / w i a
-  have hEntriesExpand : (fun i j => h i (P.shiftDerivation j)) = fun i => ∑ a, c i a • l i a := by
+  let l : (i : Fin P.n) → Fin (t i) → Fin P.n → P.K := fun i a j => P.basisOfQDerivations j (w i a) / w i a
+  have hEntriesExpand : (fun i j => h i (P.basisOfQDerivations j)) = fun i => ∑ a, c i a • l i a := by
     funext i j
     rw [hD, Finset.sum_apply]
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [Pi.smul_apply, smul_eq_mul, c, l]
     rw [← hwMem i a, mul_assoc, mul_div_cancel₀ _ (h0 i a)]
-  have hDetExpand : (Matrix.of fun i j => h i (P.shiftDerivation j)).det =
+  have hDetExpand : (Matrix.of fun i j => h i (P.basisOfQDerivations j)).det =
       ∑ τ : (i : Fin P.n) → Fin (t i), (∏ i, c i (τ i)) * P.logJacobian2 fun i => (w i (τ i) : P.K) := by
-    change (Matrix.detRowAlternating (n := Fin P.n) (R := P.K)).toMultilinearMap (fun i j => h i (P.shiftDerivation j)) = _
+    change (Matrix.detRowAlternating (n := Fin P.n) (R := P.K)).toMultilinearMap (fun i j => h i (P.basisOfQDerivations j)) = _
     rw [hEntriesExpand, MultilinearMap.map_sum]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [MultilinearMap.map_smul_univ, smul_eq_mul]

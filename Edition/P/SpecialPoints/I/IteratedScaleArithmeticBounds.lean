@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.AlgebraicCoordinateCalculus
 open PureShimura2 PureShimura2.hasTranslationInvariantSize Matrix Finset Polynomial PureShimuraBounds2.AlgebraicHeight
-variable {F G : Sc} {R n a c : ℕ} (g : GroundRelation F)
+variable {F G : Sc} {R n a c : ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 
 theorem ack_le_iterate (k R : ℕ) : A (9 * k) R ≤ F^[k] R := by
@@ -21,7 +21,7 @@ theorem ack_le_iterate (k R : ℕ) : A (9 * k) R ≤ F^[k] R := by
   | succ k ih => rw [Function.iterate_succ_apply', mul_add, add_comm, ← A_comp_eq_add]; exact (g.le _).trans (g.mono ih)
 omit g in
 theorem intStep (j : ℕ) : F (F^[j] R) ≤ F^[j + 1] R := (Function.iterate_succ_apply' F j R).ge
-variable (b : ContainsSpecialLinear2 R)
+variable (b : ScaleAtLeast65536 R)
 include b
 omit g in
 theorem weight_natCast_of_le {K : Type} [CommRing K] (l : c ≤ R) : flagWeightsSatisfy R (c : K) := by
@@ -60,11 +60,11 @@ theorem matrix_pow_bounded (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition
   have e : 32 * c ≤ F R := (val_prod_le_add (b2 b) l').trans (tensor_pow_iterate_le_growth g b (k := 1))
   exact (this c).mono ((iterate_le_A_one_of_four_mul_le (R := F R) (by omega)).trans ((ack_le_ground g (F^[1] R)).trans (intStep 1)))
 
-theorem ratIndicator (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition R M) : ∃ P : ℚ[X], ReducedFourVertexData (F^[16] R) (aeval M P) ∧ Set.InjOn (aeval · P) (mem_roots_map_of_eval_eq_zero M) ∧
-    ∀ x ∈ mem_roots_map_of_eval_eq_zero M, aeval x P ≠ 0 ∧ ∀ y ∈ mem_roots_map_of_eval_eq_zero M, x + y ∈ mem_roots_map_of_eval_eq_zero M → aeval (x + y) P = aeval x P * aeval y P := by
+theorem ratIndicator (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition R M) : ∃ P : ℚ[X], ReducedFourVertexData (F^[16] R) (aeval M P) ∧ Set.InjOn (aeval · P) (minpolyRootSet M) ∧
+    ∀ x ∈ minpolyRootSet M, aeval x P ≠ 0 ∧ ∀ y ∈ minpolyRootSet M, x + y ∈ minpolyRootSet M → aeval (x + y) P = aeval x P * aeval y P := by
   classical
   have B := large_growth_iterate g b
-  obtain ⟨Λ, e, lc⟩ : ∃ Λ : Finset ℂ, mem_roots_map_of_eval_eq_zero M = Λ ∧ Λ.card ≤ (minpoly ℚ M).natDegree := ⟨_, rootSet_def _ _,
+  obtain ⟨Λ, e, lc⟩ : ∃ Λ : Finset ℂ, minpolyRootSet M = Λ ∧ Λ.card ≤ (minpoly ℚ M).natDegree := ⟨_, rootSet_def _ _,
     (Multiset.toFinset_card_le _).trans ((card_roots' _).trans natDegree_map_le)⟩
   have dg : (minpoly ℚ M).natDegree ≤ n :=
     (natDegree_le_of_dvd M.minpoly_dvd_charpoly M.charpoly_monic.ne_zero).trans_eq (by simp)
@@ -103,7 +103,7 @@ theorem ratIndicator (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition R M) 
     (bracket2 g b 9 (segmentProfile g b 8 (lc.trans (up g R 0 8)) (bracket2 g b 7 le_rfl le_rfl)) (b2 (B 9))))
   obtain ⟨P, hP⟩ := lagrangeInterpolant (minpoly ℚ M) χ fun σ a ha => c1 σ a (e.le ha)
   have hMonic := minpoly.monic (isIntegral_rat_matrix M)
-  obtain ⟨y, hYBound, y2⟩ := (ratio_scalar_descends g.le (F^[14] R) (Fin (n + 1)) Λ (of fun t k => (t : ℂ) ^ k.1) (fun t => χ t) ⊥ (B 14)
+  obtain ⟨y, hYBound, y2⟩ := (linear_systems_have_bounded_solutions g.le (F^[14] R) (Fin (n + 1)) Λ (of fun t k => (t : ℂ) ^ k.1) (fun t => χ t) ⊥ (B 14)
     ((Fintype.card_fin _).trans_le ((bracket2 g b 0 l (b2 b)).trans (up g R 1 14)))
     (fun t k => alg_bound_mono (pow_bounded_iter g b 5 (hIntegralT t) ((Nat.lt_succ_iff.1 k.2).trans (l.trans (up g R 0 5)))) (up g R 6 14)) fun t => by
       obtain ⟨k, hKLe, hKSpec⟩ := (hChiSpec t t.2).1
@@ -125,7 +125,7 @@ theorem ratIndicator (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition R M) 
     alg_bound_mono (matrix_pow_bounded g b l h ((Nat.lt_succ_iff.1 k.2).trans l) i j) (up g R 2 15)
 
 omit g b in
-theorem sector_and_auxiliary_inputs (h : DominatesIterates F G) : TorsionReductionRigidity G := fun D 𝔱 x R s t m => by
+theorem sector_and_auxiliary_inputs (h : DominatesIterates F G) : BoundedTorusPolynomialGenerator G := fun D 𝔱 x R s t m => by
   have g := h.1
   have b := s.1
   have l : D.n ≤ R := s.2.1

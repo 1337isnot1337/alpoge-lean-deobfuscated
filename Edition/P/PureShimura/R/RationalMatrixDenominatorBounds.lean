@@ -7,7 +7,7 @@ cyclic subspaces.
 import P.PureShimura.C.CyclicCompanionGramForms
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset Polynomial
 
 variable {n n' n'' : Type} {T T' : ℕ}
@@ -171,4 +171,4 @@ theorem exists_polynomial_pseudoinverse (h : isChartPlace Q) (s : IsIntertwining
   show _ • _ = _ • _
   rw [← mul_smul_comm, f, smul_zero]
   exact ratReal_injective (by simpa using h.mul_eq_zero_of_pow_mul_eq_zero s k z)
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

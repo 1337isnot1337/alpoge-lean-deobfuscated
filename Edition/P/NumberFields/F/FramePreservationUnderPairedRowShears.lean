@@ -8,7 +8,7 @@ import P.NumberFields.S.SlopeEstimateDependencyReductions
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace RowShearEstimates
 
@@ -82,9 +82,9 @@ theorem row_shear_reduction : RowShearReduction := by
   have hNormYEq : norm2 Y = r := hY ▸ ((hAssume S P _ E hP hTransformedCondition hU).metric a a).2.1
   have hny : ∀ v, norm2 (y v) = r := fun v => hy v ▸ ((hAssume S P _ E hP (hFrameAux v).1 hU).metric a a).2.1
   have hNormXiEq : norm2 (S.ξ P.1 E M a) = r := ((hAssume S P w E hP hfr hU).metric a a).2.1
-  have hu : ∀ v, dist (A.restrictValue P (z v)) (y v) ≤ e := fun v => hy v ▸ (hFrameAux v).2 E hE
+  have hu : ∀ v, dist (A.reduceFiltration P (z v)) (y v) ≤ e := fun v => hy v ▸ (hFrameAux v).2 E hE
   have hMappedNInjective : Function.Injective fun v => residueProjectivePoint (N v : ZMod P.1) := ElementaryShear.residue_point_injective.comp hCont
-  have hGluedDistLe := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hMappedNInjective (fun v => A.restrictValue P (z v)) y (wittResiduePoint (P.2 s))).1
+  have hGluedDistLe := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hMappedNInjective (fun v => A.reduceFiltration P (z v)) y (wittResiduePoint (P.2 s))).1
   have hGluedNormLe := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hMappedNInjective y y (wittResiduePoint (P.2 s))).2
   set h := perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) y (wittResiduePoint (P.2 s)) with hh
   have hContEstimate := cont.saturated_of_lift_base E M a top bot k N y (P.2 s) hU hfr hinj hint hCont hunit
@@ -98,13 +98,13 @@ theorem row_shear_reduction : RowShearReduction := by
     rw [MetricCone.dist_sq_eq_norm_sq_sub_inner, MetricCone.normOf_smul, MetricCone.inner_smul_right2, hNormYEq, NNReal.coe_natCast]
     have := pow_le_pow_left₀ (normOf_nonneg h) hNormHLe 2
     nlinarith
-  have hsum : ∑ v, dist (A.restrictValue P (z v)) (y v) ≤ k * e :=
+  have hsum : ∑ v, dist (A.reduceFiltration P (z v)) (y v) ≤ k * e :=
     (Finset.sum_le_sum fun v _ => hu v).trans_eq (by simp)
   rw [hScaledImageEq]
-  calc dist (A.restrictValue P (C.eval2 s)) ((k : ℝ≥0) • Y)
-      ≤ dist (A.restrictValue P (C.eval2 s)) (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v))
+  calc dist (A.reduceFiltration P (C.eval2 s)) ((k : ℝ≥0) • Y)
+      ≤ dist (A.reduceFiltration P (C.eval2 s)) (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.reduceFiltration P (z v))
           (wittResiduePoint (P.2 s))) +
-        dist (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v)) (wittResiduePoint (P.2 s))) h +
+        dist (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.reduceFiltration P (z v)) (wittResiduePoint (P.2 s))) h +
         dist h ((k : ℝ≥0) • Y) := dist_triangle4 _ _ _ _
     _ ≤ k * e + √(4 * (k * R) * S.η) + √(2 * k * μ) := by linarith
 

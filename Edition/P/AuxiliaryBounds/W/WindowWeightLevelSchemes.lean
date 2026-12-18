@@ -32,7 +32,7 @@ structure Scheme2 (D : WeightedSupportData W) where
   gram : ∀ γ γ' (n j j' : ℕ) E, SupportedWeight p γ → SupportedWeight p γ' → j ≤ n → j' ≤ n → Uniform2 E →
     pairing2 ((Z γ j).up n E) ((Z γ' j').up n E) = (min j j' : ℕ) * weightInner p γ γ'
   mass : ∀ γ j E, SupportedWeight p γ → Uniform2 E → pairing2 (partitionValue W E) (Z γ j E) = j * weightMass p γ
-  link : ∀ η l, PrimeCoordinates.Orthogonal2 p η l → joinShiftedUnit η l ⊆ admissibleInterval p → ∀ (L : OrderedLevels D η l) j E, Uniform2 E →
+  link : ∀ η l, PrimeCoordinates.WindowBounds p η l → joinShiftedUnit η l ⊆ admissibleInterval p → ∀ (L : OrderedLevels D η l) j E, Uniform2 E →
     Z (windowWeight η l) j E = L.G j E
 
 abbrev Scheme2.G {D : WeightedSupportData W} (S : Scheme2 D) (γ : ℝ → ℝ≥0) (n j : ℕ) : DigitFamily W n := (S.Z γ j).up n

@@ -15,21 +15,21 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.FrameApproximation
-open EffectiveMixedShimuraModelForm EffectiveMixedShimuraModelForm.ScaleAssembly PrimeCoordinates
+open GrowthScaleModels GrowthScaleModels.ScaleAssembly PrimeCoordinates
 
 section Windows
-variable {η x : ℝ} {Λ : Finset ℝ} (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4)
-include hη eta_le_one_div_fifty
+variable {η x : ℝ} {Λ : Finset ℝ} (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4)
+include hη hEtaLtQuarter
 
 theorem variance_le_two : dyadicScale η ≤ η := by
-  linarith [Real.add_one_le_exp (dyadicScale η), ElementaryShear.exp_variance_le hη eta_le_one_div_fifty]
+  linarith [Real.add_one_le_exp (dyadicScale η), ElementaryShear.exp_variance_le hη hEtaLtQuarter]
 
 theorem lo_mul_variance_le_width (hx : 0 < x) : lo η x * dyadicScale η ≤ upperWindow η x - lo η x := by
   have ratio : upperWindow η x = lo η x * Real.exp (dyadicScale η) := by
     rw [dyadicScale, Real.exp_log (div_pos (by linarith) (by linarith)), lo, upperWindow, mul_assoc,
       mul_div_cancel₀ _ (by linarith)]
   rw [ratio]
-  nlinarith [mul_le_mul_of_nonneg_left (Real.add_one_le_exp (dyadicScale η)) (ElementaryShear.lo_pos eta_le_one_div_fifty hx).le]
+  nlinarith [mul_le_mul_of_nonneg_left (Real.add_one_le_exp (dyadicScale η)) (ElementaryShear.lo_pos hEtaLtQuarter hx).le]
 
 theorem upper_scale_le (hx : 0 < x) : upperWindow η x ≤ (1 + η) * lo η x := by
   rw [upperWindow, lo]
@@ -37,12 +37,12 @@ theorem upper_scale_le (hx : 0 < x) : upperWindow η x ≤ (1 + η) * lo η x :=
 
 private theorem sq_window_gap_bounds (hx : 0 < x) : lo η x ^ 2 * dyadicScale η ≤ (upperWindow η x ^ 2 - lo η x ^ 2) / 2 ∧
     (upperWindow η x ^ 2 - lo η x ^ 2) / 2 ≤ (1 + η) ^ 2 * (lo η x ^ 2 * dyadicScale η) := by
-  have a₀ := ElementaryShear.lo_pos eta_le_one_div_fifty hx
-  have h₁ := lo_mul_variance_le_width hη eta_le_one_div_fifty hx
-  have h₂ := ElementaryShear.upper_sub_lo_le hη eta_le_one_div_fifty hx
-  have h₃ := upper_scale_le hη eta_le_one_div_fifty hx
+  have a₀ := ElementaryShear.lo_pos hEtaLtQuarter hx
+  have h₁ := lo_mul_variance_le_width hη hEtaLtQuarter hx
+  have h₂ := ElementaryShear.upper_sub_lo_le hη hEtaLtQuarter hx
+  have h₃ := upper_scale_le hη hEtaLtQuarter hx
   have s₀ := ElementaryShear.lo_le_upper hη hx
-  have w₀ := ElementaryShear.log_nonneg2 hη eta_le_one_div_fifty
+  have w₀ := ElementaryShear.log_nonneg2 hη hEtaLtQuarter
   constructor
   · nlinarith [mul_le_mul_of_nonneg_left h₁ a₀.le, sq_nonneg (upperWindow η x - lo η x)]
   · nlinarith [mul_le_mul_of_nonneg_right h₂ (by linarith : 0 ≤ upperWindow η x + lo η x),
@@ -53,15 +53,15 @@ theorem first_window_moment_bounds (hΛ : ∀ l ∈ Λ, 0 < l) :
     ∑ l ∈ Λ, lo η l * dyadicScale η ≤ intervalLengthSum η Λ ∧
       intervalLengthSum η Λ ≤ (1 + η) * ∑ l ∈ Λ, lo η l * dyadicScale η := by
   rw [intervalLengthSum, Finset.mul_sum]
-  exact ⟨Finset.sum_le_sum fun l hl => lo_mul_variance_le_width hη eta_le_one_div_fifty (hΛ l hl), Finset.sum_le_sum fun l hl =>
-    (ElementaryShear.upper_sub_lo_le hη eta_le_one_div_fifty (hΛ l hl)).trans_eq (mul_assoc _ _ _)⟩
+  exact ⟨Finset.sum_le_sum fun l hl => lo_mul_variance_le_width hη hEtaLtQuarter (hΛ l hl), Finset.sum_le_sum fun l hl =>
+    (ElementaryShear.upper_sub_lo_le hη hEtaLtQuarter (hΛ l hl)).trans_eq (mul_assoc _ _ _)⟩
 
 theorem second_window_moment_bounds (hΛ : ∀ l ∈ Λ, 0 < l) :
     ∑ l ∈ Λ, lo η l ^ 2 * dyadicScale η ≤ intervalFirstMomentSum η Λ ∧
       intervalFirstMomentSum η Λ ≤ (1 + η) ^ 2 * ∑ l ∈ Λ, lo η l ^ 2 * dyadicScale η := by
   rw [intervalFirstMomentSum, Finset.mul_sum]
-  exact ⟨Finset.sum_le_sum fun l hl => (sq_window_gap_bounds hη eta_le_one_div_fifty (hΛ l hl)).1,
-    Finset.sum_le_sum fun l hl => (sq_window_gap_bounds hη eta_le_one_div_fifty (hΛ l hl)).2⟩
+  exact ⟨Finset.sum_le_sum fun l hl => (sq_window_gap_bounds hη hEtaLtQuarter (hΛ l hl)).1,
+    Finset.sum_le_sum fun l hl => (sq_window_gap_bounds hη hEtaLtQuarter (hΛ l hl)).2⟩
 
 end Windows
 
@@ -76,25 +76,25 @@ theorem tendsto_div_of_scale_squeeze {f g l : ℝ → ℝ} {κ : ℝ} (m : ℕ) 
   · exact h.mono fun J hIndexJ => (div_le_div_of_nonneg_right hIndexJ.2 (hl J)).trans_eq (mul_div_assoc _ _ _)
 
 section Side
-variable {θ η L : ℝ} (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4)
-include h0 h1 hη eta_le_one_div_fifty
+variable {θ η L : ℝ} (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4)
+include h0 h1 hη hEtaLtQuarter
 
 theorem scales_nonempty (hL : 0 < L) (small : 3 * η < 1 - θ) : (geometricGrid θ η L).Nonempty := by
   rw [Finset.nonempty_iff_ne_empty]
   intro e
-  have s := linear_scale_sum_approx h0 h1 hη eta_le_one_div_fifty hL
+  have s := linear_scale_sum_approx h0 h1 hη hEtaLtQuarter hL
   rw [e, Finset.sum_empty, zero_sub, abs_neg, abs_of_pos (mul_pos (by linarith) hL)] at s
   nlinarith
 
 theorem scale_windows_subset_interior (hL : 27 ≤ L) {p : ℕ} (hp : 2 * L ≤ p) :
     ∀ l ∈ geometricGrid θ η L, joinShiftedUnit η l ⊆ admissibleWindow p := by
   intro l hl μ hμ
-  obtain ⟨low, high⟩ := mem_scales_bounds h0 h1 hη eta_le_one_div_fifty (by linarith) l hl
+  obtain ⟨low, high⟩ := mem_scales_bounds h0 h1 hη hEtaLtQuarter (by linarith) l hl
   have two : 2 < lo η l := by rw [lo]; nlinarith
   exact ⟨two.trans hμ.1, by linarith [hμ.2]⟩
 
 theorem scales_card_mul_variance_le_two : (geometricGrid θ η L).card * dyadicScale η ≤ 2 := by
-  exact (mul_le_mul (scales_card_le h0 h1 hη eta_le_one_div_fifty) (variance_le_two hη eta_le_one_div_fifty) (ElementaryShear.log_nonneg2 hη eta_le_one_div_fifty)
+  exact (mul_le_mul (scales_card_le h0 h1 hη hEtaLtQuarter) (variance_le_two hη hEtaLtQuarter) (ElementaryShear.log_nonneg2 hη hEtaLtQuarter)
     (by positivity)).trans_eq (div_mul_cancel₀ 2 hη.ne')
 
 end Side

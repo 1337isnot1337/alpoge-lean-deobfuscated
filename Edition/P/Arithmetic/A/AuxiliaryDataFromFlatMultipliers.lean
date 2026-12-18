@@ -29,7 +29,7 @@ theorem auxiliary_reduction : AuxiliaryReduction := by
     · exact h0
   have hOneLeKCube : (1 : ℝ) ≤ (k : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast hk)
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hCProperty := c.importedHeightGapProof
+  have hCProperty := c.weightedDifferenceLowerBound
   refine ⟨⟨Δ, y, U, M, ⟨hDeltaNeZero, hU, hMBound, hThetaPos⟩, ⟨hDeltaMul, hDeltaDvdU, hDeltaM, fun f => (dvd_mul_right _ _).trans (hy f)⟩,
     ⟨hDeltaSize, hFortyLeTheta, hM, ?_, hThetaLe2⟩, hPointwise, hIntegralZero, ⟨hUProperty, ?_⟩, hSystem⟩⟩
   · have h1 : c.θ ≤ (k : ℝ) ^ 3 * c.θ := le_mul_of_one_le_left (by linarith) hOneLeKCube

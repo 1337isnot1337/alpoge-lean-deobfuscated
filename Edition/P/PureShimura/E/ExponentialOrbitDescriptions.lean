@@ -39,7 +39,7 @@ theorem intertwine_exp_sub {α : Matrix (Fin n') (Fin n) ℝ} {A' : SquareMatrix
   refine ((hasSum_exp_sub A y).map α.mulVecLin (continuous_const.matrix_mulVec continuous_id)).unique ?_
   simpa only [Function.comp_def, mulVecLin_apply, mulVec_smul, k] using hasSum_exp_sub A' y'
 end
-variable {D : Datum2} {x y Y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {x y Y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
 theorem exists_exp_orbit_rep {V : Submodule ℝ (Vec2 D.n ℝ)} (h : y ∈ D.X) (s : Lie.Sub D.L V) (hV : ∀ x ∈ V, ad D.L ℝ y *ᵥ x ∈ V)
     (a : x ∈ D.X) (m : x - y ∈ V) : ∃ Y ∈ V, weightAt D.L y Y ∧ x = exp (ad D.L ℝ Y) *ᵥ y := by
   have hp := mem_periods_of_mem_domain h
@@ -66,11 +66,11 @@ theorem exists_exp_orbit_rep {V : Submodule ℝ (Vec2 D.n ℝ)} (h : y ∈ D.X) 
   exact add_mem e1 (V.smul_mem _ (hV _ (hV _ e1)))
 theorem ad_mulVec_mem_realSpan (h : D.TorsionMatrixCompatibility U y) (m : Y ∈ project2 U) : ad D.L ℝ Y *ᵥ y ∈ project2 U := by
   rw [ad_mul_vec_antisymm]; exact neg_mem (ad_mulVec_mem_of_generators h.2.2 Y m)
-theorem exp_mem_orbit (h : D.TorsionMatrixCompatibility U y) (m : Y ∈ project2 U) : exp (ad D.L ℝ Y) *ᵥ y ∈ D.scheme_bound_of_auxiliary_inputs U y :=
+theorem exp_mem_orbit (h : D.TorsionMatrixCompatibility U y) (m : Y ∈ project2 U) : exp (ad D.L ℝ Y) *ᵥ y ∈ D.subspaceSlice U y :=
   ⟨exp_ad_mem_hermitianDomain Y h.1, exp_sub_mem (realSpan_isSub h.2.1 Y m) (ad_mulVec_mem_realSpan h m)⟩
 theorem orbit_eq_exp_image : LeafIsExpOrbit := fun _ _ _ h _ => ⟨fun m => let ⟨Y, a, _, b⟩ := exists_exp_orbit_rep h.1 (realSpan_isSub h.2.1) (ad_mulVec_mem_of_generators h.2.2) m.1 m.2; ⟨Y, a, b⟩,
   fun ⟨_, a, b⟩ => b ▸ exp_mem_orbit h a⟩
-theorem eq_on_realSpan_of_eq_rat {n n' : ℕ} {U : ShiftedBaseIndex n} {A B : Matrix (Fin n') (Fin n) ℝ} (h : ∀ x ∈ U, A *ᵥ countable_algebraicClosure_rat x = B *ᵥ countable_algebraicClosure_rat x) :
+theorem eq_on_realSpan_of_eq_rat {n n' : ℕ} {U : RationalSubspace n} {A B : Matrix (Fin n') (Fin n) ℝ} (h : ∀ x ∈ U, A *ᵥ countable_algebraicClosure_rat x = B *ᵥ countable_algebraicClosure_rat x) :
     ∀ x ∈ project2 U, A *ᵥ x = B *ᵥ x := (realSpan_le_iff (W := LinearMap.eqLocus A.mulVecLin B.mulVecLin)).2 h
 theorem reduction_holds : LinearLeafMapIntoTarget := by
   intro D D' U α y y₁ ⟨h, h₁, r⟩ x m

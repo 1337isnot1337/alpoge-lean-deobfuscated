@@ -7,7 +7,7 @@ namespace TriangleSlice
 
 -- Project 11, P.M29854:32–61. Keep only the lowest possible weight on the support.
 def slice (m : ℕ) (z : Fin 3 → Fin 3 → Fin (m + 1)) : ℚ :=
-  if ∑ v, triangleWeight m v (z v) = 2 * m ^ 2 then degree_blockSum_ge m z else 0
+  if ∑ v, triangleWeight m v (z v) = 2 * m ^ 2 then triangleTensor m z else 0
 
 -- Each row has sum m. Two entries in each row already agree with the
 -- diagonal by the edge tests. The sum of the diagonal forces the third.
@@ -62,17 +62,17 @@ theorem logBound (y : Fin 3 → P) {m : ℕ} {A : Type} [Fintype A] [DecidableEq
     (restricts : RatRestricts (diagonalIndicator (A := A) (univ : Finset (Fin 3))) (slice m)) :
     F.g y * Real.log (Fintype.card A) ≤
       (F.d (y 0) (y 1) + F.d (y 1) (y 2) + F.d (y 2) (y 0)) * Real.log (m + 1) := by
-  have lower := F.upper_companion restricts y
-  rw [F.scaleParameter] at lower
+  have lower := F.val_le_of_ratRestricts restricts y
+  rw [F.val_diagonal_univ] at lower
   have upper := val_min_weight_slice_le F (triangleWeight m) (2 * m ^ 2)
-    (degree_blockSum_ge m) (fun z hz => by
+    (triangleTensor m) (fun z hz => by
       have edges := sum_triangle_weight_eq (z := z)
         (by_contra fun h => hz (by rw [triangle_tensor_apply, ite_eq_right h]))
       have sq := sq_nonneg (((z 0 0 : ℕ) : ℤ) + (z 1 1 : ℕ) + (z 2 2 : ℕ) - m)
       exact_mod_cast (by rw [edges]; push_cast; linarith :
         ((2 * m ^ 2 : ℕ) : ℤ) ≤ (∑ v, triangleWeight m v (z v) : ℕ))) y
   refine (lower.trans upper).trans_eq ?_
-  unfold degree_blockSum_ge
+  unfold triangleTensor
   rw [F.edgeDiagonal, Fin.sum_univ_three]
   simp only [Fintype.card_fin, Nat.cast_add, Nat.cast_one, add_mul]
   rfl

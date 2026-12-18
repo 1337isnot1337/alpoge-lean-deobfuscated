@@ -17,16 +17,16 @@ variable {s : ℂˣ} {g : T.G} {Φ : IsIntegralAutomorph T}
 theorem valuation_prime_lt_one4 (G : TaggedIndex m V p) : V.valuation p < 1 := let ⟨_, _, _, _, _, h⟩ := G; h.exists_poly_derivation_extends.1
 theorem rho_conj (b : encodedChartWitness s g Φ) (γ : T.G) (f : T.R) : T.ρ γ (Φ f) = Φ (T.ρ (g * γ * g⁻¹) f) := eq_of_agree_on_eigenvectors fun y => by
   rw [ev_rho, b, b, ev_rho, T.stabilizer_proj_eq_of_cond_indep]; simp [mul_smul]
-theorem fixed_of_mem_invariant (b : encodedChartWitness s g Φ) {f : T.R} (h : f ∈ T.perm_apply_eq_of_fixes_torsion A) : Φ f ∈ T.perm_apply_eq_of_fixes_torsion (powAct g A) := fun γ r => (rho_conj b γ f).trans (congrArg Φ (h _ r))
+theorem fixed_of_mem_invariant (b : encodedChartWitness s g Φ) {f : T.R} (h : f ∈ T.fixedPoints A) : Φ f ∈ T.fixedPoints (powAct g A) := fun γ r => (rho_conj b γ f).trans (congrArg Φ (h _ r))
 theorem degree_preserved (b : encodedChartWitness s g Φ) {j : ℕ} {f : T.R} (h : T.extendedDegree j f) : T.extendedDegree j (Φ f) := fun t y => by
   simp only [b _ f, T.stabilizer_proj_eq_of_cond_indep, smul_smul, mul_comm s t]; simpa only [smul_smul] using h t (s • g • y)
 theorem conj_mem_open (o : A ∈ T.Op) (g : T.G) : powAct g A ∈ T.Op := (T.up _ ((T.up A o).2.2 g⁻¹)).1 _ (by
   rintro _ ⟨a, r, rfl⟩; simpa [mul_assoc] using r)
-theorem mem_of_fixes (x : T.X) (o : A ∈ T.Op) (le : A ≤ m.Γ) (a : g ∈ m.Γ) (h : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ρ g f = f) : g ∈ A :=
+theorem mem_of_fixes (x : T.X) (o : A ∈ T.Op) (le : A ≤ m.Γ) (a : g ∈ m.Γ) (h : ∀ f ∈ T.fixedPoints A, T.ρ g f = f) : g ∈ A :=
   m.mem_of_ev_invariant (x := x) o le a fun f r => by rw [← T.ev_smul_action g f x, h f r]
 theorem left_common_of_level_four_rigidity {H : Subgroup T.G} (le : H ≤ m.Γ) (o : A ∈ T.Op) : ∃ (ι : Type) (_ : Fintype ι) (γ : ι → T.G), (∀ i, γ i ∈ H) ∧
-    (∃ i, γ i ∈ A) ∧ ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, (∀ h ∈ H, ∃ i, T.ρ h f = T.ρ (γ i) f) ∧ ∑ i, T.ρ (γ i) f ∈ T.perm_apply_eq_of_fixes_torsion H ∧
-      ∏ i, T.ρ (γ i) f ∈ T.perm_apply_eq_of_fixes_torsion H := by
+    (∃ i, γ i ∈ A) ∧ ∀ f ∈ T.fixedPoints A, (∀ h ∈ H, ∃ i, T.ρ h f = T.ρ (γ i) f) ∧ ∑ i, T.ρ (γ i) f ∈ T.fixedPoints H ∧
+      ∏ i, T.ρ (γ i) f ∈ T.fixedPoints H := by
   haveI : (A.subgroupOf H).FiniteIndex := ⟨mt (Subgroup.relIndex_eq_zero_of_le_right le) (m.op.2 A o)⟩
   haveI := Fintype.ofFinite (H ⧸ A.subgroupOf H)
   refine ⟨H ⧸ A.subgroupOf H, inferInstance, fun q => q.out, fun q => q.out.2, ⟨(1 : H), ?_⟩, fun f r => ?_⟩
@@ -80,7 +80,7 @@ theorem eq_zero_of_apply {f : T.R} (h : τ f = 0) : f = 0 := by
   have := (k _ (by rw [z]; exact fun _ => zero_mem _)).2.2 (by rw [z]; exact fun _ => by simp)
   rw [map_mul, map_mul, e, ← map_mul, ← map_mul, ← map_mul, inv_mul_cancel₀ a0, map_one, map_one, map_one] at this
   exact absurd this (lt_irrefl _)
-theorem integral_jet_of_stabilizer_invariant (r : m.CoordinatesIn AlgNumbers x) {E : Set T.R} (fin : E.Finite) (hE : ∀ e ∈ E, rescaleRange V (τ e)) {f : T.R} (h : f ∈ T.perm_apply_eq_of_fixes_torsion (HasLocalProductExpansion m E))
+theorem integral_jet_of_stabilizer_invariant (r : m.CoordinatesIn AlgNumbers x) {E : Set T.R} (fin : E.Finite) (hE : ∀ e ∈ E, rescaleRange V (τ e)) {f : T.R} (h : f ∈ T.fixedPoints (HasLocalProductExpansion m E))
     (i : IsIntegral (m.A V ⊤) f) : rescaleRange V (τ f) := by
   let S := (integralPowerSeries2 V _).comap (τ : T.R →+* productCoeff T ℂ)
   have pS : ∀ n : ℕ, (p : T.R) ^ n ∈ S := fun n => pow_mem (natCast_mem S p) n

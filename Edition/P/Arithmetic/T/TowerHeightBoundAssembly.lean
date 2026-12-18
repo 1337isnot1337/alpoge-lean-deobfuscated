@@ -93,7 +93,7 @@ theorem tower_bound_of_hypotheses (hS : heightScaleProperties) (hG : ProjectiveB
       _ = A * B * Fs * X := by ring
       _ ≤ ht x₀ := hIndexJ
 
-theorem height_bound_of_tower (hS : heightScaleProperties) (derivation_triangular_induction : TangentSystemDescentContradiction) : RecursiveRelativeHeightInequality := by
+theorem height_bound_of_tower (hS : heightScaleProperties) (hDescentContradiction : TangentSystemDescentContradiction) : RecursiveRelativeHeightInequality := by
   intro r n k F _ _ _ _ _ hd x h0 h1
   by_contra hlt
   rw [not_le] at hlt
@@ -104,7 +104,7 @@ theorem height_bound_of_tower (hS : heightScaleProperties) (derivation_triangula
   obtain ⟨witness, hWitness⟩ := radical_discriminant_estimate F n x _ hY hlt
   obtain ⟨𝓛, c, hs, hSize, hc, hCoeffCond⟩ := trivial_system_exists k r
   have hsize : 𝓛.Size2 (2 ^ 2 ^ (r + n + 2)) := rational_tangent_system_size_mono _ 0 𝓛 0 _ (Nat.zero_le _) hSize
-  refine derivation_triangular_induction k F r n r (r + n + 2) x 𝓛 c hd h0 h1 hs hsize (hCoeffCond _) le_rfl witness ?_
+  refine hDescentContradiction k F r n r (r + n + 2) x 𝓛 c hd h0 h1 hs hsize (hCoeffCond _) le_rfl witness ?_
   rw [hc]
   push_cast at hWitness ⊢
   have hDNonneg : (0 : ℝ) ≤ D := Nat.cast_nonneg _

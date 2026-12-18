@@ -36,7 +36,7 @@ theorem ThetaOrbitData.hEvalZero7 (o : ThetaOrbitData g N D L) (hN : Even N) (N�
       fun j hj => z j (hj.trans_le (le_add_right (by gcongr)))) x
 
 theorem ThetaOrbitData.zero_smul_eq_thetaNull (o : ThetaOrbitData g N D L) : trivialAbelianVariety N o.Ω ((0 : ℕ) • o.a) = thetaNullValue N o.Ω :=
-  _root_.funext fun b => by simp [theta_const_eq_translate o.siegelProof, translateWitt, sym_zero_right, hBetaLe5.ex_zero, thetaNullValue]
+  _root_.funext fun b => by simp [theta_const_eq_translate o.siegelProof, translateWitt, sym_zero_right, PiIExponential.ex_zero, thetaNullValue]
 
 theorem ThetaOrbitData.shift_consistent_of_le (o : ThetaOrbitData g N D L) (hN : Even N) (N₀ : N ≠ 0) {m m' : ℕ} (hm : m ≤ m') (hD : m' ≤ D) :
     IsZariskiDenseOrbit N m o.Ω fun j : Fin (thetaSectionDimBound g N m') => j.1 • o.a :=

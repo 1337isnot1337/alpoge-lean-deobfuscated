@@ -1,6 +1,9 @@
 /- Reading edition
-Establishes scaling formulas for weighted homogeneous polynomials on an affine chart and
-relates their partial derivatives to derivatives of dehomogenized polynomials.
+Proves equality from evaluations off a hyperplane, scaling formulas for weighted
+homogeneous polynomials, and derivative formulas for dehomogenized polynomials. It
+also proves weighted homogeneity and divisibility for the homogenizations, graded
+preservation under derivatives, compatibility with coefficient maps, chart
+evaluation formulas, and a Frobenius Euler identity.
 -/
 
 import P.ExplicitBounds.W.WittCurveCoordinatesAndHomogenization
@@ -186,12 +189,12 @@ theorem eval_lift_weighted_embedding {a w : ℕ} {H : (BinaryPolynomial K)[X]} (
     eval_map, eval₂_eq_sum, sum_def, eval_finsetSum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hle := hH.mul_le_of_mem_support hi
-  have hCoeffBound15 : (fun j : Fin 2 => ξ (0, 0) ^ (1 : Fin 2 → ℕ) j * ![1, ξ (2, 0) / ξ (0, 0)] j) =
+  have hCoordVectorEq : (fun j : Fin 2 => ξ (0, 0) ^ (1 : Fin 2 → ℕ) j * ![1, ξ (2, 0) / ξ (0, 0)] j) =
       ![ξ (0, 0), ξ (2, 0)] := by
     funext j
     fin_cases j <;> simp [mul_div_cancel₀ _ h0]
   have hAux := eval_scale_weightedHomogeneous (hH.1 i) (ξ (0, 0)) ![1, ξ (2, 0) / ξ (0, 0)]
-  rw [hCoeffBound15] at hAux
+  rw [hCoordVectorEq] at hAux
   have hcomp : ((ξ ∘ fun j : Fin 3 => (j, (0 : Fin 2))) ∘ ![(0 : Fin 3), 2]) =
       ![ξ (0, 0), ξ (2, 0)] := by
     funext j
@@ -321,22 +324,22 @@ theorem eval_lift_weighted_homogeneous {a e : ℕ} {F : MvPolynomial (Fin 3) K}
       ξ (0, 0) ^ e * evalBivariate2 (dehomogenizeTernaryForm F) (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^
           a) := by
   have ha : ξ (0, 0) ^ a ≠ 0 := pow_ne_zero _ h0
-  have hCoeffBound15 : (ξ ∘ fun j : Fin 3 => (j, (0 : Fin 2))) = fun i =>
+  have hCoordVectorEq : (ξ ∘ fun j : Fin 3 => (j, (0 : Fin 2))) = fun i =>
       ξ (0, 0) ^ curveWeights a i * ![1, ξ (1, 0) / ξ (0, 0) ^ a, ξ (2, 0) / ξ (0, 0)] i := by
     funext j
     fin_cases j <;> simp [curveWeights, mul_div_cancel₀ _ h0, mul_div_cancel₀ _ ha]
-  rw [chart_eval_dehomogenize_ternary, renameToZerothCoordinates2, MvPolynomial.eval_rename, hCoeffBound15,
+  rw [chart_eval_dehomogenize_ternary, renameToZerothCoordinates2, MvPolynomial.eval_rename, hCoordVectorEq,
       eval_scale_weightedHomogeneous hF]
 
 theorem eval_lift_renamed_homogeneous {d : ℕ} {r : BinaryPolynomial K} (hr : r.IsHomogeneous d)
     (ξ : Fin 3 × Fin 2 → K) (h0 : ξ (0, 0) ≠ 0) :
     MvPolynomial.eval ξ (renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3), 2] r)) =
       ξ (0, 0) ^ d * (dehomogenizeBinaryForm r).eval (ξ (2, 0) / ξ (0, 0)) := by
-  have hCoeffBound15 : ((ξ ∘ fun j : Fin 3 => (j, (0 : Fin 2))) ∘ ![(0 : Fin 3), 2]) = fun i =>
+  have hCoordVectorEq : ((ξ ∘ fun j : Fin 3 => (j, (0 : Fin 2))) ∘ ![(0 : Fin 3), 2]) = fun i =>
       ξ (0, 0) ^ (1 : Fin 2 → ℕ) i * ![1, ξ (2, 0) / ξ (0, 0)] i := by
     funext j
     fin_cases j <;> simp [mul_div_cancel₀ _ h0]
-  rw [renameToZerothCoordinates2, MvPolynomial.eval_rename, MvPolynomial.eval_rename, eval_dehomogenize4, hCoeffBound15,
+  rw [renameToZerothCoordinates2, MvPolynomial.eval_rename, MvPolynomial.eval_rename, eval_dehomogenize4, hCoordVectorEq,
       eval_scale_weightedHomogeneous hr]
 
 end

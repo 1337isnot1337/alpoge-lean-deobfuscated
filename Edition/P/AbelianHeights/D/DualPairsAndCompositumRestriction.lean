@@ -1,7 +1,7 @@
 /- Reading edition
-Proves monotonicity of dual subgroup pairs for an automorphism family, restricts algebra
-maps into intermediate fields, and checks compositum conditions persist under such
-restrictions, assembling these into a dual-pair result.
+In a dual pair, enlarging one subgroup shrinks the other. Restrict
+algebra maps to intermediate fields, check the compositum conditions
+and combine the Galois and translation results for dual pairs.
 -/
 
 module
@@ -24,8 +24,8 @@ theorem t_zero_apply (x : E) : Θ.t 0 x = x := by
 theorem exists_const_eq_r_zero : ∃ c : AlgebraicNumbers3, algebraMap AlgebraicNumbers3 E c = Θ.r 0 :=
   Θ.const 0 (zero_mem _)
 
-theorem dual_pair_antitone {G₀ G₁ G₀' subgroupOne : AddSubgroup H} (h₀ : Θ.isDualPair G₀ G₀') (h₁ : Θ.isDualPair G₁ subgroupOne)
-    (hle : G₀ ≤ G₁) : subgroupOne ≤ G₀' := fun m hm =>
+theorem dual_pair_antitone {G₀ G₁ G₀' G1Dual : AddSubgroup H} (h₀ : Θ.isDualPair G₀ G₀') (h₁ : Θ.isDualPair G₁ G1Dual)
+    (hle : G₀ ≤ G₁) : G1Dual ≤ G₀' := fun m hm =>
   (h₀.2 m).2 fun l hl => (h₁.2 m).1 hm l (hle hl)
 
 end Group
@@ -91,13 +91,13 @@ end DualPairCompositum
 
 open DualPairCompositum in
 public theorem dual_pair_assembly : galoisAssemblyStep := by
-  intro hTwoPLe hAux hEmb E H _ _ _ _ Θ hSetup23 F₁ F₂ _ _ _ _ j₁ j₂ G₀ G₁ G₀' subgroupOne a b ζ σ₁ σ₂ hp₀ hp₁ hle ha hb hab
+  intro hCompositumAut hAux hDualPairWitness E H _ _ _ _ Θ hSetup23 F₁ F₂ _ _ _ _ j₁ j₂ G₀ G₁ G₀' subgroupOne a b ζ σ₁ σ₂ hp₀ hp₁ hle ha hb hab
     hj₁ hj₂ hSigmaOneApply hPowerRelation
   obtain ⟨Φ, _, _, i₁, i₂, μ, hSetup23⟩ := hSetup23
   have hEmbed7 : isCompositumPair i₁ i₂ := hSetup23.1
   have hle' : subgroupOne ≤ G₀' := dual_pair_antitone Θ hp₀ hp₁ hle
-  obtain ⟨β₀, hβ₀, hBeta0Fix⟩ := hEmb E H Θ Φ i₁ i₂ μ G₀ G₀' hSetup23 hp₀
-  obtain ⟨β₁, hβ₁, hBeta1Fix⟩ := hEmb E H Θ Φ i₁ i₂ μ G₁ subgroupOne hSetup23 hp₁
+  obtain ⟨β₀, hβ₀, hBeta0Fix⟩ := hDualPairWitness E H Θ Φ i₁ i₂ μ G₀ G₀' hSetup23 hp₀
+  obtain ⟨β₁, hβ₁, hBeta1Fix⟩ := hDualPairWitness E H Θ Φ i₁ i₂ μ G₁ subgroupOne hSetup23 hp₁
   have hMuNe : ∀ m, μ (Θ.r m) ≠ 0 := fun m => by simpa using Θ.r_ne_zero m
   have hRNe2 : ∀ m, i₂ (Θ.r m) ≠ 0 := fun m => by simpa using Θ.r_ne_zero m
   set y : Φ := β₁ / β₀ with hy
@@ -127,17 +127,17 @@ public theorem dual_pair_assembly : galoisAssemblyStep := by
   set k₁ := codRestrictAlgHom F (i₁.comp j₁) h₁
   set k₂ := codRestrictAlgHom F (i₂.comp j₂) h₂
   have hCompat : isCompositumPair k₁ k₂ := compositum_restrict i₁ i₂ j₁ j₂ hEmbed7 F hF h₁ h₂
-  obtain ⟨σ', ⟨hσ'₁, hSigmaPRight⟩, -⟩ := hTwoPLe E E Φ i₁ i₂ hEmbed7 (Θ.t a) (AlgEquiv.refl)
-  obtain ⟨τ', ⟨hTauLeft, hTauRight⟩, -⟩ := hTwoPLe E E Φ i₁ i₂ hEmbed7 (AlgEquiv.refl) (Θ.t b)
-  obtain ⟨ρ, -, hρ⟩ := hTwoPLe E E Φ i₁ i₂ hEmbed7 (Θ.t a) (Θ.t b)
+  obtain ⟨σ', ⟨hσ'₁, hSigmaPRight⟩, -⟩ := hCompositumAut E E Φ i₁ i₂ hEmbed7 (Θ.t a) (AlgEquiv.refl)
+  obtain ⟨τ', ⟨hTauLeft, hTauRight⟩, -⟩ := hCompositumAut E E Φ i₁ i₂ hEmbed7 (AlgEquiv.refl) (Θ.t b)
+  obtain ⟨ρ, -, hρ⟩ := hCompositumAut E E Φ i₁ i₂ hEmbed7 (Θ.t a) (Θ.t b)
   have hcomm : ∀ z, σ' (τ' z) = τ' (σ' z) := by
     have e₁ := hρ (τ'.trans σ') ⟨fun x => by simp [hTauLeft, hσ'₁], fun x => by simp [hTauRight, hSigmaPRight]⟩
     have e₂ := hρ (σ'.trans τ') ⟨fun x => by simp [hTauLeft, hσ'₁], fun x => by simp [hTauRight, hSigmaPRight]⟩
     intro z
     have := congrArg (fun e : Φ ≃ₐ[AlgebraicNumbers3] Φ => e z) (e₁.trans e₂.symm)
     simpa using this
-  obtain ⟨σ, ⟨hSigmaLeft, hSigmaRight⟩, -⟩ := hTwoPLe F₁ F₂ F k₁ k₂ hCompat σ₁ AlgEquiv.refl
-  obtain ⟨τ, ⟨hTauLeft2, hTauRight2⟩, -⟩ := hTwoPLe F₁ F₂ F k₁ k₂ hCompat AlgEquiv.refl σ₂
+  obtain ⟨σ, ⟨hSigmaLeft, hSigmaRight⟩, -⟩ := hCompositumAut F₁ F₂ F k₁ k₂ hCompat σ₁ AlgEquiv.refl
+  obtain ⟨τ, ⟨hTauLeft2, hTauRight2⟩, -⟩ := hCompositumAut F₁ F₂ F k₁ k₂ hCompat AlgEquiv.refl σ₂
   have hk₁ : ∀ w, ((k₁ w : F) : Φ) = i₁ (j₁ w) := fun w => rfl
   have hk₂ : ∀ w, ((k₂ w : F) : Φ) = i₂ (j₂ w) := fun w => rfl
   have hσσ' : ∀ z : F, (σ z : Φ) = σ' z := by

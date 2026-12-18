@@ -18,13 +18,13 @@ open Coordinates4 (Qbar)
 variable {k F K L σ : Type} [Field k] [Field F] [Field K] [Field L] [Algebra k K] [Fintype σ] [DecidableEq σ]
 
 variable (k K) in
-def HasResidualProperty (w : ℕ) : Prop := ∃ (σ : Type) (_ : Fintype σ) (_ : DecidableEq σ) (z : σ → K) (D : _), hFLe3 (k := k) z D ∧ RatiosGenerate k (inWidth D w : Set K)
+def HasResidualProperty (w : ℕ) : Prop := ∃ (σ : Type) (_ : Fintype σ) (_ : DecidableEq σ) (z : σ → K) (D : _), TranscendenceBasisWithDualDerivations (k := k) z D ∧ RatiosGenerate k (inWidth D w : Set K)
 
 theorem mem_cubicResidual_iff_tagged2 {D : σ → Derivation k K K} {m : ℕ} {g : K} : g ∈ inWidth D m ↔ TaggedIndex D m (fun _ => 1) g := by simp only [inWidth, mem_weightedDerivationSpace_iff]
 
 variable [CharZero k]
 
-theorem cubicResidual_property_of_level (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) {w : ℕ} (h : HasResidualProperty k K w) {z : σ → K} {D : σ → Derivation k K K} (hCoeffs4 : hFLe3 z D) : RatiosGenerate k (inWidth D w : Set K) := by
+theorem cubicResidual_property_of_level (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) {w : ℕ} (h : HasResidualProperty k K w) {z : σ → K} {D : σ → Derivation k K K} (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) : RatiosGenerate k (inWidth D w : Set K) := by
   obtain ⟨σ', _, _, z', D', hExtendedInput, a⟩ := h
   obtain ⟨c, c0, hc⟩ := (derivation_space_properties_proof k K hCoeffs4.fg σ' z' D' hExtendedInput w).2.2.1 σ z D hCoeffs4
   exact adjoin_ratios_eq_top_of_scaled (pow_ne_zero w c0) (fun g p => (hc w g).1 p) a
@@ -45,7 +45,7 @@ theorem base_proof (derivation_space_properties_proof : UniformBounds2.Derivatio
 
 variable [Algebra k F] [Algebra F L] [Algebra k L] [IsScalarTower k F L]
 
-theorem translateWitt (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (toTensor2 : UniformBounds2.BaseChangeProperties2) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (j : K →ₐ[k] L) (f : FinitelyGeneratedExtension k K) (interp : FinitenessOverClosure k K)
+theorem translateWitt (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hBaseChange : UniformBounds2.BaseChangeProperties2) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (j : K →ₐ[k] L) (f : FinitelyGeneratedExtension k K) (interp : FinitenessOverClosure k K)
     (fr : GridBoundary F j) (w : ℕ) : HasResidualProperty k K w ↔ HasResidualProperty F L w := by
   classical
   have := charZero_of_algebra k F
@@ -53,29 +53,29 @@ theorem translateWitt (left_supplement_of_base : UniformBounds2.AnalyticFrameCoo
   have := Fintype.ofFinite σ
   have hTrBasis : IsTranscendenceBasis F (j ∘ z) :=
     (FieldTensorLift.algebraicIndependent_comp_of_trdeg_eq j tb fr.1 fr.2).isTranscendenceBasis_iff_isAlgebraic.2 (FieldTensorLift.curve_valuation_ratio_cases j tb fr.1)
-  obtain ⟨D, hCoeffs4, -⟩ := (left_supplement_of_base k K f σ z tb).1
-  obtain ⟨D', hExtendedInput, -⟩ := (left_supplement_of_base F L (CommonExtensionBounds.fg_top_of_generating_embedding j fr.1 f) σ _ hTrBasis).1
-  have e := lower_comparison_of_hypotheses k F L K j interp fr σ z D D' w hCoeffs4 hExtendedInput
+  obtain ⟨D, hCoeffs4, -⟩ := (hDualDerivations k K f σ z tb).1
+  obtain ⟨D', hExtendedInput, -⟩ := (hDualDerivations F L (CommonExtensionBounds.fg_top_of_generating_embedding j fr.1 f) σ _ hTrBasis).1
+  have e := hDerivationBaseChange k F L K j interp fr σ z D D' w hCoeffs4 hExtendedInput
   refine ⟨fun h => ⟨σ, inferInstance, inferInstance, _, D', hExtendedInput, ?_⟩,
-    fun h => ⟨σ, inferInstance, inferInstance, z, D, hCoeffs4, dropUnit j (toTensor2.1 k F L K j f interp fr).2.1 ?_⟩⟩
+    fun h => ⟨σ, inferInstance, inferInstance, z, D, hCoeffs4, dropUnit j (hBaseChange.1 k F L K j f interp fr).2.1 ?_⟩⟩
   · rw [e]
     exact up j fr.1 (cubicResidual_property_of_level derivation_space_properties_proof h hCoeffs4)
   · rw [← e]
     exact cubicResidual_property_of_level derivation_space_properties_proof h hExtendedInput
 
-theorem mid (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (down2 : UniformBounds2.GeneralTypeDescends) (toTensor2 : UniformBounds2.BaseChangeProperties2) (lower_comparison_of_hypotheses : UniformBounds2.CubicResidualBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) [Algebra Qbar k] {n w : ℕ}
+theorem mid (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (down2 : UniformBounds2.GeneralTypeDescends) (hBaseChange : UniformBounds2.BaseChangeProperties2) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) [Algebra Qbar k] {n w : ℕ}
     (h : ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] [Algebra Qbar k], FinitelyGeneratedExtension Qbar k → FinitenessOverClosure k K →
       Algebra.trdeg k K = n → GeneralType2 k K → HasResidualProperty k K w) (interp : FinitenessOverClosure k K) (t : Algebra.trdeg k K = n)
     (gt : GeneralType2 k K) : HasResidualProperty k K w := by
   obtain ⟨k₁, K₁, fr, f₁, f₂, hSpec⟩ := GeneralTypeDescentAndProducts.transportModel Qbar gt.1 interp
   have := charZero_of_algebra Qbar k₁
-  exact (translateWitt left_supplement_of_base toTensor2 lower_comparison_of_hypotheses derivation_space_properties_proof K₁.val f₂ hSpec fr w).1 (h k₁ K₁ f₁ hSpec (fr.2.symm.trans t) (down2 k₁ k K K₁ K₁.val f₂ fr gt))
+  exact (translateWitt hDualDerivations hBaseChange hDerivationBaseChange derivation_space_properties_proof K₁.val f₂ hSpec fr w).1 (h k₁ K₁ f₁ hSpec (fr.2.symm.trans t) (down2 k₁ k K K₁ K₁.val f₂ fr gt))
 
 theorem hAuxBound6 : UniformBounds2.GeneralPositionBoundAssembly := by
   intro left_supplement_of_base sub down2 toTensor2 _ lower_comparison_of_hypotheses derivation_space_properties_proof _ form_homogeneous_quotient hm0 n
   obtain ⟨m, m0, hm⟩ := hm0 n
   refine ⟨(n + 1) * m + 1 + m + m * ((n + 1) * m + 1), fun w hw k K _ _ _ _ z D interp gt tb du => ?_⟩
-  have hCoeffs4 : hFLe3 z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
+  have hCoeffs4 : TranscendenceBasisWithDualDerivations z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
   obtain ⟨F, _, _, ⟨_⟩⟩ : ∃ (F : Type) (_ : Field F) (_ : Algebra k F), Nonempty (Algebra Qbar F) := by
     have : Algebra.IsAlgebraic ℚ Qbar := AlgebraicClosure.isAlgebraic ℚ
     exact ⟨AlgebraicClosure k, inferInstance, inferInstance,

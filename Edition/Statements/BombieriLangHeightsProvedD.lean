@@ -1,7 +1,7 @@
 /- Reading edition
-The proof identifies the search procedures and their zero sets, then proves equivalence of
-the two chain relations by induction. This transfers hyperbolicity modulo a subset while
-preserving the partial recursive function that computes the height bound.
+The two presentations agree on how to evaluate a signed polynomial and take the common
+zero set of a family at a parameter. Induction on chains gives the same hyperbolicity
+condition on both sides, so the same partial recursive function computes the bound.
 -/
 
 import Statements.BombieriLangHeights
@@ -10,8 +10,8 @@ import P.AdditionalResults.S.SingleModuleImportPart3
 namespace PolynomialModel
 
 theorem definitions_eq :
-    @BombieriLangHeights.Arithmetic.VojtaInequality.SchemeSetting.SearchProcedure = @_root_.ArithmeticCore.V.SchemeSetting2.SearchProcedure2 ∧
-    @BombieriLangHeights.Arithmetic.VojtaInequality.SchemeSetting.SearchProcedure.val = @_root_.ArithmeticCore.V.SchemeSetting2.SearchProcedure2.val ∧
+    @BombieriLangHeights.Arithmetic.VojtaInequality.SchemeSetting.SearchProcedure = @_root_.ArithmeticCore.V.SchemeSetting2.SignedPolynomialCode ∧
+    @BombieriLangHeights.Arithmetic.VojtaInequality.SchemeSetting.SearchProcedure.val = @_root_.ArithmeticCore.V.SchemeSetting2.SignedPolynomialCode.val ∧
     @BombieriLangHeights.Arithmetic.Hyperbolic.Space = @_root_.ArithmeticCore.Hyperbolic2.ComplexVec ∧
     @BombieriLangHeights.Arithmetic.SearchHeights.zerosOf = @_root_.ArithmeticCore.SearchHeights2.commonZerosAtParameter :=
   ⟨rfl, rfl, rfl, rfl⟩

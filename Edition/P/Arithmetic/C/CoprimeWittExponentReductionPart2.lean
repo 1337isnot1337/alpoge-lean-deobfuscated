@@ -19,10 +19,10 @@ section Universal
 variable (p : ℕ) [Fact p.Prime] (L : Type) [CommRing L] {s m : ℕ}
 
 def normalizedRowWittVector (i : Fin s) : WittVector p (MvPolynomial (WittReductionVar s m) L) :=
-  mul_vec_eq_of_cm_fixed_torsion p 1 fun j : Fin m => X (Sum.inr i) ^ p ^ ((j : ℕ) + 1) * X (Sum.inl (some i, j.succ))
+  zeroPaddedWittVector p 1 fun j : Fin m => X (Sum.inr i) ^ p ^ ((j : ℕ) + 1) * X (Sum.inl (some i, j.succ))
 
 def baseWittVector : WittVector p (MvPolynomial (WittReductionVar s m) L) :=
-  mul_vec_eq_of_cm_fixed_torsion p (X (Sum.inl (none, 0))) fun j : Fin m => X (Sum.inl (none, j.succ))
+  zeroPaddedWittVector p (X (Sum.inl (none, 0))) fun j : Fin m => X (Sum.inl (none, j.succ))
 
 def pivotPowerSubstitution (i₀ : Fin s) (e' : ℕ) (intervalProjection2 : Fin s → ℕ) (v : Fin s × Fin m) : MvPolynomial (WittReductionVar s m) L :=
   if v.1 = i₀ then (baseWittVector p L * normalizedRowWittVector p L i₀ ^ e').coeff ((v.2 : ℕ) + 1)
@@ -59,9 +59,9 @@ theorem normalized_row_witt_filtered (i : Fin s) :
   intro j hj
   rw [mem_doubled_weight_filtration]
   rcases j with _ | j
-  · simp only [normalizedRowWittVector, mul_vec_eq_of_cm_fixed_torsion, WittVector.coeff_mk, Nat.cast_zero, zero_add, pow_zero, mul_one, mul_zero]
+  · simp only [normalizedRowWittVector, zeroPaddedWittVector, WittVector.coeff_mk, Nat.cast_zero, zero_add, pow_zero, mul_one, mul_zero]
     exact (weightFiltration5 (R := L) _).one
-  · simp only [normalizedRowWittVector, mul_vec_eq_of_cm_fixed_torsion, WittVector.coeff_mk]
+  · simp only [normalizedRowWittVector, zeroPaddedWittVector, WittVector.coeff_mk]
     rw [dif_pos (show j < m by omega)]
     refine weighted_filtration_monotone _ ?_ ((weightFiltration5 _).mul
       (pow_mem_filtration2 (weightFiltration5 _) (variable_mem_weight_bound _ (Sum.inr i)) _) (variable_mem_weight_bound _ _))
@@ -73,10 +73,10 @@ theorem normalized_row_witt_filtered (i : Fin s) :
 theorem base_witt_degree_bound : HasWittDegreeBound (weightFiltration5 (R := L) (wittReductionWeight p (s := s) (m := m))) 1 m (baseWittVector p L) := by
   intro j hj
   rcases j with _ | j
-  · simp only [baseWittVector, mul_vec_eq_of_cm_fixed_torsion, WittVector.coeff_mk]
+  · simp only [baseWittVector, zeroPaddedWittVector, WittVector.coeff_mk]
     refine weighted_filtration_monotone _ (le_of_eq ?_) (variable_mem_weight_bound _ _)
     simp [wittReductionWeight]
-  · simp only [baseWittVector, mul_vec_eq_of_cm_fixed_torsion, WittVector.coeff_mk]
+  · simp only [baseWittVector, zeroPaddedWittVector, WittVector.coeff_mk]
     rw [dif_pos (show j < m by omega)]
     refine weighted_filtration_monotone _ (le_of_eq ?_) (variable_mem_weight_bound _ _)
     simp [wittReductionWeight]
@@ -171,12 +171,12 @@ theorem coeff_eq_of_truncate_eq_of_le {A : Type} [CommRing A] {m : ℕ} {a b : W
 
 theorem truncate_witt_mk_eq_of_coeff_eq {A : Type} [CommRing A] {m : ℕ} (x₀ : A) (y : Fin m → A) (w : WittVector p A)
     (h0 : w.coeff 0 = x₀) (hy : ∀ j : Fin m, y j = w.coeff ((j : ℕ) + 1)) :
-    WittVector.truncate (m + 1) (mul_vec_eq_of_cm_fixed_torsion p x₀ y) = WittVector.truncate (m + 1) w := by
+    WittVector.truncate (m + 1) (zeroPaddedWittVector p x₀ y) = WittVector.truncate (m + 1) w := by
   refine TruncatedWittVector.ext fun k => ?_
   rw [WittVector.coeff_truncate, WittVector.coeff_truncate]
   rcases k with ⟨_ | k, hk⟩
-  · simp [mul_vec_eq_of_cm_fixed_torsion, h0]
-  · simp only [mul_vec_eq_of_cm_fixed_torsion, WittVector.coeff_mk]
+  · simp [zeroPaddedWittVector, h0]
+  · simp only [zeroPaddedWittVector, WittVector.coeff_mk]
     rw [dif_pos (show k < m by omega), hy]
 
 end Lemmas
@@ -300,25 +300,25 @@ theorem ArithmeticCore.UniformSelection.Approximation3.approximation_over_prime_
     refine congrArg (fun c => u.coeff 0 ^ min N W * c) (congrArg (fun g => eval₂ f.toRingHom g q) (funext fun v => ?_))
     obtain ⟨i, j⟩ := v
     have hk : (j : ℕ) + 1 ≤ m := j.isLt
-    have hV0 : WittVector.truncate (m + 1) (mul_vec_eq_of_cm_fixed_torsion p 1 fun j' => y (i₀, j')) =
+    have hV0 : WittVector.truncate (m + 1) (zeroPaddedWittVector p 1 fun j' => y (i₀, j')) =
         WittVector.truncate (m + 1) (WittVector.teichmuller p a * u * n i₀ ^ e') := by
       refine truncate_witt_mk_eq_of_coeff_eq p _ _ _ ?_ fun j' => ?_
       · rw [WittVector.mul_coeff_zero, hTeichMulConstCoeff, hε0, one_mul]
       · show y (i₀, j') = _
         rw [hy, if_pos rfl, hPhiCoeff, if_pos rfl, mul_assoc, teichmuller_mul_coeff2]
-    have hTruncateOtherRow : ∀ i', i' ≠ i₀ → WittVector.truncate (m + 1) (mul_vec_eq_of_cm_fixed_torsion p 1 fun j' => y (i', j')) =
+    have hTruncateOtherRow : ∀ i', i' ≠ i₀ → WittVector.truncate (m + 1) (zeroPaddedWittVector p 1 fun j' => y (i', j')) =
         WittVector.truncate (m + 1) (n i' * (n i₀ ^ e') ^ (p ^ m - intervalProjection2 i')) := fun i' hi' => by
       refine truncate_witt_mk_eq_of_coeff_eq p _ _ _ ?_ fun j' => ?_
       · rw [WittVector.mul_coeff_zero, hNConstCoeff, WittChartRepresentation.pow_coeff_zero2, hε0, one_pow, one_mul]
       · show y (i', j') = _
         rw [hy, if_neg hi', hPhiCoeff, if_neg hi']
     rw [← het i]
-    have hT : WittVector.truncate (m + 1) ((mul_vec_eq_of_cm_fixed_torsion p 1 fun j' => y (i₀, j')) ^ intervalProjection2 i *
-          (if i = i₀ then 1 else mul_vec_eq_of_cm_fixed_torsion p 1 fun j' => y (i, j'))) =
+    have hT : WittVector.truncate (m + 1) ((zeroPaddedWittVector p 1 fun j' => y (i₀, j')) ^ intervalProjection2 i *
+          (if i = i₀ then 1 else zeroPaddedWittVector p 1 fun j' => y (i, j'))) =
         WittVector.truncate (m + 1) ((WittVector.teichmuller p a * u) ^ intervalProjection2 i * n i) := by
       by_cases hi : i = i₀
       · rw [if_pos hi, hi, mul_one]
-        calc WittVector.truncate (m + 1) ((mul_vec_eq_of_cm_fixed_torsion p 1 fun j' => y (i₀, j')) ^ intervalProjection2 i₀)
+        calc WittVector.truncate (m + 1) ((zeroPaddedWittVector p 1 fun j' => y (i₀, j')) ^ intervalProjection2 i₀)
             = WittVector.truncate (m + 1) ((WittVector.teichmuller p a * u) ^ intervalProjection2 i₀) *
                 WittVector.truncate (m + 1) (n i₀ ^ (e' * intervalProjection2 i₀)) := by
               rw [map_pow, hV0, ← map_pow, mul_pow (WittVector.teichmuller p a * u), ← pow_mul, map_mul]
@@ -329,7 +329,7 @@ theorem ArithmeticCore.UniformSelection.Approximation3.approximation_over_prime_
           _ = _ := (map_mul _ _ _).symm
       · rw [if_neg hi]
         have hP : p ^ m = intervalProjection2 i + (p ^ m - intervalProjection2 i) := (Nat.add_sub_cancel' (hlt i).le).symm
-        calc WittVector.truncate (m + 1) ((mul_vec_eq_of_cm_fixed_torsion p 1 fun j' => y (i₀, j')) ^ intervalProjection2 i * mul_vec_eq_of_cm_fixed_torsion p 1 fun j' => y (i, j'))
+        calc WittVector.truncate (m + 1) ((zeroPaddedWittVector p 1 fun j' => y (i₀, j')) ^ intervalProjection2 i * zeroPaddedWittVector p 1 fun j' => y (i, j'))
             = WittVector.truncate (m + 1) ((WittVector.teichmuller p a * u * n i₀ ^ e') ^ intervalProjection2 i *
                 (n i * (n i₀ ^ e') ^ (p ^ m - intervalProjection2 i))) := by
               simp only [map_mul, map_pow, hV0, hTruncateOtherRow i hi]

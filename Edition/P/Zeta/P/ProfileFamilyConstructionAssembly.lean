@@ -24,12 +24,12 @@ theorem each_le_sum_four (P₁ P₂ P₃ P₄ : ℕ) : P₁ ≤ P₁ + P₂ + P�
 theorem rpow_mono_exponent_of_one_le {x y z : ℝ} (hx : 1 ≤ x) (h : y ≤ z) : x ^ y ≤ x ^ z :=
   Real.rpow_le_rpow_of_exponent_le hx h
 
-theorem mul_le_rpow_of_two_power_bounds {x u v a b : ℝ} (hx : 1 ≤ x) (hu : u ≤ x ^ a) (hNz2 : 0 ≤ v) (hWitness : v ≤ x ^ 2)
+theorem mul_le_rpow_of_two_power_bounds {x u v a b : ℝ} (hx : 1 ≤ x) (hu : u ≤ x ^ a) (hvNonneg : 0 ≤ v) (hWitness : v ≤ x ^ 2)
     (hab : a + 2 ≤ b) : u * v ≤ x ^ b := by
   have hx0 : 0 < x := by linarith
   calc u * v ≤ x ^ a * x ^ (2 : ℝ) := by
         rw [Real.rpow_two]
-        exact mul_le_mul hu hWitness hNz2 (Real.rpow_nonneg hx0.le _)
+        exact mul_le_mul hu hWitness hvNonneg (Real.rpow_nonneg hx0.le _)
     _ = x ^ (a + 2) := (Real.rpow_add hx0 _ _).symm
     _ ≤ x ^ b := rpow_mono_exponent_of_one_le hx hab
 
@@ -44,7 +44,7 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
   obtain ⟨ce, hce⟩ : ∃ ce : ℕ, ce = cP + cConst + cG + cAux + c₄ + cQ + 20 := ⟨_, rfl⟩
   obtain ⟨cS, hcS, hSBound⟩ := hQLower ce (by omega)
   intro β₀ hβ₀ hBetaCp
-  obtain ⟨c₁, cr, CC, hc₁, hUpper, hCTwoLe⟩ := hCBound ce (by omega) β₀ cp hβ₀ hBetaCp hcp
+  obtain ⟨c₁, cr, CC, hc₁, hCrPos, hCTwoLe⟩ := hCBound ce (by omega) β₀ cp hβ₀ hBetaCp hcp
   obtain ⟨CP, hP2⟩ := hP1 ce (by omega) (4 * c₂) (4 * c₂ / Real.log 2) (cG + cS)
     (div_nonneg (by linarith) (Real.log_nonneg (by norm_num)))
   refine ⟨c₁, 2 * max (max CC 0 * (max CP 0 + 2) + 2) 0 + 2, hc₁, ?_⟩
@@ -81,7 +81,7 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
   have hKLeA4 : 3 * (K : ℝ) ≤ a₄ := by rw [haFour]; linarith [le_max_right aBase (3 * (K : ℝ))]
   have hA1LeMax : a₁ + 2 ≤ aMid := by rw [haM]; linarith [le_max_left a₁ aBase]
   have hBaseLeMax : aBase + 2 ≤ aMid := by rw [haM]; linarith [le_max_right a₁ aBase]
-  obtain ⟨cutBoxAtSix, hCutDef⟩ : ∃ cutBoxAtSix : ℕ, cutBoxAtSix =
+  obtain ⟨scaleExponent, hCutDef⟩ : ∃ scaleExponent : ℕ, scaleExponent =
       hcS * (ce + (stepIdx + auxiliaryOffset + c₄) + (cG + cAux) + cS + K + ⌈a⌉₊ + ⌈aMid⌉₊ + ⌈h₀⌉₊ + 1) +
         1000 * (⌈A'⌉₊ + ⌈aMax⌉₊ + cG + cS + 20) + 1000 * (⌈a₄⌉₊ + cAux + cS + 3 * K + 20) +
         c₄ * (⌈A⌉₊ + ⌈a₄⌉₊ + ce + cS + 1) := ⟨_, rfl⟩
@@ -89,21 +89,21 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
     (hcS * (ce + (stepIdx + auxiliaryOffset + c₄) + (cG + cAux) + cS + K + ⌈a⌉₊ + ⌈aMid⌉₊ + ⌈h₀⌉₊ + 1))
     (1000 * (⌈A'⌉₊ + ⌈aMax⌉₊ + cG + cS + 20)) (1000 * (⌈a₄⌉₊ + cAux + cS + 3 * K + 20))
     (c₄ * (⌈A⌉₊ + ⌈a₄⌉₊ + ce + cS + 1))
-  refine ⟨3 * a₄ + 10, cutBoxAtSix, ?_⟩
+  refine ⟨3 * a₄ + 10, scaleExponent, ?_⟩
   intro B
   obtain ⟨x₁, hx₁⟩ := hAOneBound B
   obtain ⟨x₂, hx₂⟩ := hBaseBound B
-  obtain ⟨x₃, hx₃⟩ := hSBound (stepIdx + auxiliaryOffset + c₄) (cG + cAux) K (by omega) ϑ h₀ a aMid hTheta hKcLe cutBoxAtSix hFirstPart B
-  obtain ⟨x₄, hxFourBound⟩ := exists_initial_stage_of_iteration C₃ c₂ cG cS hGOne CP ϑ A' aMax h₀ cutBoxAtSix hTheta (by linarith) hA60Le hFirst8 B
+  obtain ⟨x₃, hx₃⟩ := hSBound (stepIdx + auxiliaryOffset + c₄) (cG + cAux) K (by omega) ϑ h₀ a aMid hTheta hKcLe scaleExponent hFirstPart B
+  obtain ⟨x₄, hxFourBound⟩ := exists_initial_stage_of_iteration C₃ c₂ cG cS hGOne CP ϑ A' aMax h₀ scaleExponent hTheta (by linarith) hA60Le hFirst8 B
   obtain ⟨hCmpWit, hCPBound⟩ := exponent_budget_le_n_log_sq c₂ CP ϑ hTheta
-  obtain ⟨x₅, hxFiveBound⟩ := apply_stage_growth_to_replicated c₂' cAux cS hGSq ϑ A a₄ (2 * max CC 0) K cutBoxAtSix hTheta hSixLeK hAK hKLeA4 hSecond2 B
-  obtain ⟨x₆, hxSixBound⟩ := hQFourth A a₄ ce cS cutBoxAtSix (by omega) hThird3 B
+  obtain ⟨x₅, hxFiveBound⟩ := apply_stage_growth_to_replicated c₂' cAux cS hGSq ϑ A a₄ (2 * max CC 0) K scaleExponent hTheta hSixLeK hAK hKLeA4 hSecond2 B
+  obtain ⟨x₆, hxSixBound⟩ := hQFourth A a₄ ce cS scaleExponent (by omega) hThird3 B
   obtain ⟨x₈, hX8⟩ := eventually_twice_n_log_cube_le_sq
   obtain ⟨x₇, hX7⟩ := shifted_profile_weight_bound (max CC 0 * (max CP 0 + 2) + 2) δ ϑ β₀ B hδ hTheta hβ₀ hBetaCp
   refine ⟨max (max (max x₁ x₂) (max x₃ x₄)) (max (max hCmpWit x₅) (max x₆ (max x₇ (max x₈ 100)))), ?_⟩
   intro x hx η hη₁ hη₂ n hn₁ hn₂
   simp only [max_le_iff] at hx
-  obtain ⟨⟨⟨hx1, hx2⟩, hx3, hxBound⟩, ⟨hxLarge, hPowerEstimate⟩, hInvSix, hxAux, hXPowNonneg, hHundredBound⟩ := hx
+  obtain ⟨⟨⟨hx1, hx2⟩, hx3, hxBound⟩, ⟨hxLarge, hx5⟩, hx6, hxAux, hx8, hHundredBound⟩ := hx
   have hOneLeX : (1 : ℝ) ≤ x := by linarith only [hHundredBound]
   have hx0 : (0 : ℝ) < x := by linarith only [hHundredBound]
   have hOneLeLog : 1 ≤ Real.log x := by
@@ -124,7 +124,7 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
   have hEtaLeA : η ≤ x ^ (-expA) := hη₂.trans (Real.rpow_le_rpow_of_exponent_le hOneLeX (by linarith only [hExpALe]))
   have hEtaLeB : η ≤ x ^ (-expB) := hη₂.trans (Real.rpow_le_rpow_of_exponent_le hOneLeX (by linarith only [hExpBLe]))
   have hEtaLower : x ^ (-aMax) ≤ η := (Real.rpow_le_rpow_of_exponent_le hOneLeX (by linarith only [hALeM])).trans hη₁
-  obtain ⟨m, Λ, hInt, totalDepth, iN, f, G, e₀, hExpFactor, hmn, hAux2, hPl, hfm, hΛ, hFBound, hGBound, he₀, hPBound3⟩ :=
+  obtain ⟨m, Λ, instFintype, instDecidableEq, iN, f, G, e₀, hExpFactor, hmn, hAux2, hPl, hfm, hΛ, hFBound, hGBound, he₀, hPBound3⟩ :=
     hx₁ x hx1 η hη₁ hEtaLeA n hn₁ hn₂
   obtain ⟨G', hG'⟩ : ∃ G' : ℕ, G' = ⌈(K : ℝ) * max c₂' 0 / Real.log 2 * Real.log x⌉₊ := ⟨_, rfl⟩
   have hNz2 : 0 ≤ (K : ℝ) * max c₂' 0 / Real.log 2 * Real.log x :=
@@ -139,12 +139,12 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
   obtain ⟨side, hs1, hSqrtLe, r, N, M', g, k₀, offset, hrLower2, hrn, hN, hM', hNM, hgr, hNatDeg, hk₀, hKBound, hMain, hMass,
     heAux15, hBound23⟩ := hx₂ x hx2 η hEtaLower hEtaLeB n hn₁ hn₂ m Λ f e₀ G G' hExpFactor hmn hCardLambda hAux2 hPl hfm hEstimate hGLe
   have hr1 : 1 ≤ r := by
-    have h0 : (0 : ℝ) < r := lt_of_lt_of_le (mul_pos hUpper (by linarith only [hOneLeN])) hrLower2
+    have h0 : (0 : ℝ) < r := lt_of_lt_of_le (mul_pos hCrPos (by linarith only [hOneLeN])) hrLower2
     have hRPos : 0 < r := by exact_mod_cast h0
     omega
   have hOffsetLe : (offset : ℝ) ≤ x ^ 2 := by
     have h1 : (offset : ℝ) ≤ ((offset + (G' + 1) * r : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right _ _
-    linarith only [h1, heAux15, hX8 x hXPowNonneg n hn₂]
+    linarith only [h1, heAux15, hX8 x hx8 n hn₂]
   have hStep := shifted_admissible_and_average_mass β₀ η n r N g k₀ hrn hgr hMain
   have hNMLe : ((N * M' : ℕ) : ℝ) ≤ x ^ a₄ :=
     hNM.trans (Real.rpow_le_rpow_of_exponent_le hOneLeX (by linarith only [hBaseLeA4]))
@@ -156,7 +156,7 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
   · intro q _ hqProp hqBound w sc h hS J
     obtain ⟨sc', hn', hT', hY', heBound, hScaleOk, hSE, hxScale, hYBound, hTY, hYUpper, hScaleBound, hSup, hFEstimate⟩ :=
       hx₃ x hx3 η hη₁ hη₂ n hn₁ hn₂ w sc h hS k₀ hk₀ hKBound
-    have hXPowLeT : x ^ cutBoxAtSix ≤ sc'.T := by rw [hT']; exact hxScale
+    have hXPowLeT : x ^ scaleExponent ≤ sc'.T := by rw [hT']; exact hxScale
     have hLogYPos : 0 < Real.log sc'.Y := by rw [hY']; exact hYBound
     have hLogTY : Real.log sc'.T ≤ Real.log sc'.Y := by rw [hT', hY']; exact hTY
     have hYB' : Real.log sc'.Y ≤ B * Real.log x := by rw [hY']; exact hYUpper
@@ -168,12 +168,12 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
       have hm : (m : ℝ) ≤ n := by exact_mod_cast hmn
       exact mul_le_rpow_of_two_power_bounds hOneLeX hΛ (by positivity) (by linarith only [hm, hn2]) (by linarith only [hA1LeMax])
     have hCGStep := hScaleBound cG (by omega) _ le_rfl hNFourLe _ hCardLe
-    obtain ⟨E₁, ρ₁, hEFirst, ε₁, U₁, δ₁, hErrorNonneg, hEps1, hDeltaBound, hRho2, hU₁, hε₁, ho₁, hδ₁, hTail3⟩ :=
+    obtain ⟨E₁, ρ₁, o1, ε₁, U₁, δ₁, hErrorNonneg, hE1LogBound, hE1LeNCube, hRho2, hU₁, hε₁, ho₁, hδ₁, hTail3⟩ :=
       hxFourBound x hxBound η hEtaPos hη₂ n hn₁ hn₂ w sc' _ hn' hXPowLeT hLogYPos hLogTY hYB' hSup m Λ f G e₀ side hmn hAux2 hfm hCardLambda
         hFBound hGBound he₀ hPLower4 hs1 hSqrtLe hCGStep hPUpper
-    obtain ⟨cWit, hCSpec3⟩ := hBound23 w sc' (h * Real.exp (-(k₀ * η))) E₁ ρ₁ hEFirst ε₁
+    obtain ⟨cWit, hCSpec3⟩ := hBound23 w sc' (h * Real.exp (-(k₀ * η))) E₁ ρ₁ o1 ε₁
       (3 * sc'.n * Real.log sc'.Y) U₁ δ₁ (hSE auxiliaryOffset (by omega)) hn'
-    obtain ⟨S₂⟩ := hCSpec3 hErrorNonneg hDeltaBound hRho2 rfl hU₁ hε₁ ho₁ hδ₁ hTail3
+    obtain ⟨S₂⟩ := hCSpec3 hErrorNonneg hE1LeNCube hRho2 rfl hU₁ hε₁ ho₁ hδ₁ hTail3
     have hL : 0 ≤ (n : ℝ) ^ 2 * Real.log n := mul_nonneg (by positivity) (Real.log_nonneg hOneLeN)
     have hCCNonneg : 0 ≤ max CC 0 := le_max_right _ _
     have hCPNonneg : 0 ≤ max CP 0 := le_max_right _ _
@@ -186,7 +186,7 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
     have hCCBound : CC * (E₁ + n ^ 2 * Real.log n) ≤ 2 * max CC 0 * n ^ 3 :=
       calc CC * (E₁ + n ^ 2 * Real.log n) ≤ max CC 0 * (E₁ + n ^ 2 * Real.log n) :=
             mul_le_mul_of_nonneg_right (le_max_left _ _) hS0
-        _ ≤ max CC 0 * (2 * n ^ 3) := mul_le_mul_of_nonneg_left (by linarith only [hDeltaBound, hNSqLog]) hCCNonneg
+        _ ≤ max CC 0 * (2 * n ^ 3) := mul_le_mul_of_nonneg_left (by linarith only [hE1LeNCube, hNSqLog]) hCCNonneg
         _ = 2 * max CC 0 * n ^ 3 := by ring
     have hCardProdLe : ((Fintype.card (Fin N × Fin M') * (r + 1) : ℕ) : ℝ) ≤ x ^ aMid := by
       simp only [Fintype.card_prod, Fintype.card_fin]
@@ -196,14 +196,14 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
       exact mul_le_rpow_of_two_power_bounds hOneLeX hNM (by positivity) (by linarith only [hr, hn2]) (by linarith only [hBaseLeMax])
     have hBStep := hScaleBound cAux (by omega) _ hNFourLe le_rfl _ hCardProdLe
     obtain ⟨updatedFamily, E, ρ, o, ε, hDyadicLower, hDyadicUpper, hENonneg, hEBound, hAuxE, hRhoPos, hRho, hONonneg, hOBound, hε0, hEpsBound, ⟨S₃⟩⟩ :=
-      hxFiveBound x hPowerEstimate η hEtaPos n hn₁ hn₂ w sc' _ hn' hXPowLeT hLogYPos hLogTY hYB' hSup q hqProp hqBound r N M' g offset G' _ hrn hN hM'
+      hxFiveBound x hx5 η hEtaPos n hn₁ hn₂ w sc' _ hn' hXPowLeT hLogYPos hLogTY hYB' hSup q hqProp hqBound r N M' g offset G' _ hrn hN hM'
         hNatDeg hgr hNMLe heAux15 hGCeil cWit hCCBound hBStep S₂
-    have hOneLe10 : 1 ≤ cutBoxAtSix := by omega
+    have hOneLe10 : 1 ≤ scaleExponent := by omega
     have hHundredLeT : (100 : ℝ) ≤ sc.T := by
       have := pow_le_pow_right₀ hOneLeX hOneLe10
       rw [pow_one] at this; linarith only [this, hS.hundred_le_T, hHundredBound]
     have hHPos : 0 < h := lt_of_lt_of_le (pow_pos (by linarith only [hHundredLeT]) _) hS.hPowLeH
-    have hMainStep := hxSixBound x hInvSix η hEtaPos hEtaSmall n hn1 hn₂ w sc sc' h k₀ hS hk₀ hKBound hn' hT' hY' heBound hScaleOk
+    have hMainStep := hxSixBound x hx6 η hEtaPos hEtaSmall n hn1 hn₂ w sc sc' h k₀ hS hk₀ hKBound hn' hT' hY' heBound hScaleOk
       (hSE c₄ (by omega)) hSup hFEstimate q hqProp hqBound r N M' g offset updatedFamily cAux E ρ o ε _ _ hr1 hrn hN hM' hOffsetLe hNMLe hNatDeg
       hgr (by rw [← hT']; exact cWit) (by rw [← hT']; exact hDyadicLower) (by rw [← hT']; exact hDyadicUpper) hENonneg hAuxE hRhoPos hRho hONonneg
       (by rw [← hT']; exact hOBound) hε0 hEpsBound le_rfl le_rfl S₃ J
@@ -212,7 +212,7 @@ theorem profile_family_of_stage_inputs (hH : BandApproximantExists) (hP : DepthO
       calc CC * (E₁ + n ^ 2 * Real.log n) ≤ max CC 0 * (E₁ + n ^ 2 * Real.log n) :=
             mul_le_mul_of_nonneg_right (le_max_left _ _) hS0
         _ ≤ max CC 0 * ((max CP 0 + 1) * (n ^ 2 * Real.log n) + 1) :=
-            mul_le_mul_of_nonneg_left (by linarith only [hEps1]) hCCNonneg
+            mul_le_mul_of_nonneg_left (by linarith only [hE1LogBound]) hCCNonneg
     have hMaxLe : max (CC * (E₁ + n ^ 2 * Real.log n)) 0 ≤
         max CC 0 * ((max CP 0 + 1) * (n ^ 2 * Real.log n) + 1) :=
       max_le hCCLe (mul_nonneg hCCNonneg (add_nonneg (mul_nonneg (by linarith only [hCPNonneg]) hL) zero_le_one))

@@ -14,14 +14,14 @@ noncomputable section
 namespace MixedShimura3.M
 open MvPolynomial PureShimura2 MixedShimura3.T MixedShimura3.L MixedDatum
 open Finsupp (degree mapDomain)
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (Closed2 formsOver coordForm)
 open MixedShimura2 (Over over_iff_exists_map over_X over_C eval_bind kerFixedField co)
 open MixedShimura2.C (over_rename2 over_monomial_one normExponent eval_monomial_eq_mul weightCharacter co_ne_zero)
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 
 theorem mem_unipotent_slice_iff (a : OptimalSubvarietyInputs) (hyPolar : ∀ S ∈ 𝔲, S.IsSymm) {x z : B.P r} (h : x ∈ B.X r) :
-    z ∈ scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x ↔ z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
+    z ∈ pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x ↔ z.1 ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) x.1 ∧ z.2 = x.2 := and_congr_right fun w => by
   obtain ⟨S, -, e⟩ := (MixedShimura2.C.generated_lie_orbit_eq_grid_translates a.l hyPolar h.1).le w
   have hTauEq : MixedShimura2.tau2 z.1 = MixedShimura2.tau2 x.1 := by rw [e]; ext i j; simp [MixedShimura2.tau2, MixedShimura2.idempotent_combination_mul]
   refine ⟨fun u => funext fun i => ?_, fun e => ?_⟩
@@ -37,7 +37,7 @@ theorem product_model_criterion (a : OptimalSubvarietyInputs) : ProductModelAndO
       ⟨δ, d, (congrArg Prod.snd e).trans (congrArg (act2 δ) ((mem_unipotent_slice_iff a D.symm u).1 t).2)⟩)⟩⟩⟩
 
 theorem closed_theta_of_closed_coordinates {A ι : Type} {X W : Set A} {K : Subfield ℂ} (a : OptimalSubvarietyInputs) (D : MixedShimura2.AsympMonotone g r M 𝔲) (t : A → CoordinateFamily (g + r)) {ψ : A → ι → ℂ}
-    (ht : ∀ p ∈ X, t p ∈ MixedShimura2.siegelBlockMatrices g r ∧ ψ p ≠ 0) (st : ∀ p ∈ W, ∀ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) (t p), ∃ q ∈ W, t q = T ∧ ψ q = ψ p)
+    (ht : ∀ p ∈ X, t p ∈ MixedShimura2.siegelBlockMatrices g r ∧ ψ p ≠ 0) (st : ∀ p ∈ W, ∀ T ∈ MixedShimura2.lieLocus (MixedShimura2.modular_uniform_below_budget g 𝔲) (t p), ∃ q ∈ W, t q = T ∧ ψ q = ψ p)
     (c : Closed2 X (formsOver (fun p => htPos2 (co M (t p)) (ψ p)) K) W) :
     Closed2 X (formsOver (fun p => htPos2 (D.θ (t p)) (ψ p)) K) W := by
   classical
@@ -75,14 +75,14 @@ theorem closed_theta_of_closed_coordinates {A ι : Type} {X W : Set A} {K : Subf
     rw [monomial_tensor, monomial_tensor, MixedShimura2.C.monomial_translate_eq_exp_mul a.l a.b.hB1 m (MixedShimura2.C.isSymm_of_mem_span2 D.symm S.toAdd.2), mul_assoc, mul_assoc (Siegel2.ex _), mul_comm (_ * _)]; rfl
 
 theorem ratio_scalar_descends (x : LieAndAnalyticInputs) {D : Datum2} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (b : D.Base M θ 𝒯) {δ : IntGL D.n} (d : δ ∈ D.level2 1) :
-    ∃ G : κ → MvPolynomial κ ℂ, (∀ j, (G j).IsHomogeneous 1) ∧ ∀ y ∈ D.X, Orthogonal2 (θ y) fun j => eval (θ (act2 δ y)) (G j) := by
+    ∃ G : κ → MvPolynomial κ ℂ, (∀ j, (G j).IsHomogeneous 1) ∧ ∀ y ∈ D.X, NonzeroScalarProportional (θ y) fun j => eval (θ (act2 δ y)) (G j) := by
   obtain ⟨k, -, hFull⟩ := b.full
   choose G g1 g2 using fun j => (hFull 1 _).1 (((EntrywiseAnalyticAt.P.automorphic_forms_closure_holds x.cone x.chartBound_scale x.lv D).2.2 _ _ _ (HasLocalProductExpansion.isAut_unipotent_real x.lv (inv_mem d))).2.1 M
     ((hFull 1 fun y => θ y j).2 ⟨.X j, isHomogeneous_X ℂ j, fun _ _ => (eval_X j).symm⟩))
   exact ⟨G, g1, fun y u => ⟨_, inv_ne_zero (pow_ne_zero (k * 1) (((HasLocalProductExpansion.discriminant_estimates_le_bound x.lv x.cone x.height_condition_of_subgroup_vanishing D).2 _ le_rfl).automorphyFactor_ne_zero ⟨_, inv_mem d⟩
     (HasLocalProductExpansion.arithmeticAction_mem_of_terms x.lv d u))), funext fun j => by rw [← g2 j _ (HasLocalProductExpansion.arithmeticAction_mem_of_terms x.lv d u), EntrywiseAnalyticAt.certificateBoxes, HasLocalProductExpansion.arithmetic_action_inv_apply2]; exact div_eq_inv_mul _ _⟩⟩
 theorem mono (a : OptimalSubvarietyInputs) {𝒯} (b : MixedShimura2.ThetaFamilyStructure g r M 𝒯) (D : MixedShimura2.AsympMonotone g r M 𝔲) {γ : Siegel2.SubFamily (g + r)} (h : MixedShimura2.FixesLowVectors γ) :
-    ∃ (c : Fin D.n → ℂ) (ι : Fin D.n → Fin D.n), ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, Orthogonal2 (D.θ T) fun i => c i * D.θ (Siegel2.act2 γ.1 T) (ι i) := by
+    ∃ (c : Fin D.n → ℂ) (ι : Fin D.n → Fin D.n), ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, NonzeroScalarProportional (D.θ T) fun i => c i * D.θ (Siegel2.act2 γ.1 T) (ι i) := by
   obtain ⟨N, hN⟩ := MixedShimura2.C.exists_common_monomial_degree D
   obtain ⟨e, e0, m⟩ := b.mono
   obtain ⟨π, ζ, h1, h2, h3⟩ := m γ h
@@ -99,7 +99,7 @@ theorem mono (a : OptimalSubvarietyInputs) {𝒯} (b : MixedShimura2.ThetaFamily
   rw [← h2 k.1]
   exact (hs k).trans (by rw [Pi.smul_apply, smul_eq_mul]; ring)
 
-theorem coordinate_comparison_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) : CoordinateComparisonAndActionGraphs := fun g => MixedShimura2.FrobeniusData.mono (a.b.frobBase g) fun M _ ⟨c, 𝒮, hg⟩ r 𝔲 D _ B κ _ θ 𝒯 b => by
+theorem coordinate_comparison_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) : CoordinateComparisonAndActionGraphs := fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (a.b.frobBase g) fun M _ ⟨c, 𝒮, hg⟩ r 𝔲 D _ B κ _ θ 𝒯 b => by
   have hBoundAux := a.b.hMLeB2 g r M c 𝒮 hg
   obtain ⟨_, m⟩ := (a.b.hDefMatrix g r M c 𝒮 hg).1
   obtain ⟨N, hN⟩ := MixedShimura2.C.exists_common_monomial_degree D

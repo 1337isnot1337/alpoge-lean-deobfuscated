@@ -9,7 +9,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField Module
 
 namespace PrimitiveElementBound2
@@ -83,4 +83,4 @@ theorem primitive_element_bound : PrimitiveElementBound2 := by
   have := congrArg (restrictScalars k) hprim
   rwa [adjoin_adjoin_left, restrictScalars_top, Set.singleton_union] at this
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

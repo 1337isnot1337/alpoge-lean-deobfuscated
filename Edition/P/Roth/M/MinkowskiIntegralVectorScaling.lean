@@ -310,7 +310,7 @@ theorem exists_integral_scaling_with_height_bound {n : ℕ} (x : Fin n → K) (h
     exact (one_le_norm_sum_mul_finprod_finite_norm x c hzNonzero).trans (mul_le_mul_of_nonneg_right hzBound hP)
   have hPPos : 0 < P := pos_of_mul_pos_right (lt_of_lt_of_le one_pos h1) (mul_pos hK hPos).le
   have hHeightEq : relativeMultiplicativeHeight x = (∏ w, m w ^ w.mult) * P := rfl
-  obtain ⟨t, ht, htBound, hSlotAdd⟩ := exists_nonzero_mem_ideal_weighted_bound unitIdeal⁻¹ m hm
+  obtain ⟨t, ht, htNe, hSlotAdd⟩ := exists_nonzero_mem_ideal_weighted_bound unitIdeal⁻¹ m hm
   have hInvNorm : (FractionalIdeal.absNorm
       ((unitIdeal⁻¹ : (FractionalIdeal (nonZeroDivisors (𝓞 K)) K)ˣ) :
         FractionalIdeal (nonZeroDivisors (𝓞 K)) K) : ℝ) = idealNorm⁻¹ := by
@@ -339,7 +339,7 @@ theorem exists_integral_scaling_with_height_bound {n : ℕ} (x : Fin n → K) (h
     obtain ⟨c, hc⟩ := (FractionalIdeal.mem_one_iff _).1 hmem
     rw [← hc]
     exact RingOfIntegers.isIntegral_coe c
-  refine ⟨t, htBound, hint, fun w => ?_, by rw [hHeightEq]; exact mul_pos hG hPPos⟩
+  refine ⟨t, htNe, hint, fun w => ?_, by rw [hHeightEq]; exact mul_pos hG hPPos⟩
   exact (hSlotAdd w).le.trans (Real.rpow_le_rpow hXPos.le hXLe (by positivity))
 
 end Discriminant3

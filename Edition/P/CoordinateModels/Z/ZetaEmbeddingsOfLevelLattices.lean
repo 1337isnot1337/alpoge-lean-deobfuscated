@@ -1,7 +1,7 @@
 /- Reading edition
-Defines submodule blocks of p-adic level vectors, tame and cofinite blocks, log relative
-indices, diagonal splittings, and Gaussian modular embedding structures assigning
-lattice-valued vectors to blocks with prescribed Gram pairings.
+Defines submodules of LevelVector p m over ZMod (p^(m+1)), tame and cofinite classes,
+logRelIndex, and split submodules. Packages modular, Gaussian, and equivariant
+filtration embeddings with Gram pairings, BlockData, and IsAdmissibleZeta.
 -/
 
 module
@@ -29,21 +29,21 @@ def logRelIndex (A B : Condition p m) : ℝ := Real.logb p (B.toAddSubgroup.relI
 
 def modularAction (g : LinearGroup p m) (N : Condition p m) : Condition p m := N.map g.1.toLinearMap
 
-def linearCombo (a : LevelVector p m) (j : ℕ) : Condition p m := Submodule.span _ {(p : ZMod (p ^ (m + 1))) ^ (m + 1 - j) • a}
+def cyclicSubmodule (a : LevelVector p m) (j : ℕ) : Condition p m := Submodule.span _ {(p : ZMod (p ^ (m + 1))) ^ (m + 1 - j) • a}
 
-def diagonal2 (g : LinearGroup p m) {d : ℕ} (j : Fin d → ℕ) : Condition p m := ⨆ l : Fin d, linearCombo (PrimeCoordinates.survives g l) (j l)
+def diagonal2 (g : LinearGroup p m) {d : ℕ} (j : Fin d → ℕ) : Condition p m := ⨆ l : Fin d, cyclicSubmodule (PrimeCoordinates.basisImage g l) (j l)
 
-def eventually_low_gap_top (g : LinearGroup p m) (d : ℕ) : Condition p m := Submodule.span _ (PrimeCoordinates.survives g '' Set.Ici d)
+def tailCoordinateSpan (g : LinearGroup p m) (d : ℕ) : Condition p m := Submodule.span _ (PrimeCoordinates.basisImage g '' Set.Ici d)
 
-def hyp (g : LinearGroup p m) (l : ℕ) : Condition p m := Submodule.span _ (PrimeCoordinates.survives g '' {l}ᶜ)
+def hyp (g : LinearGroup p m) (l : ℕ) : Condition p m := Submodule.span _ (PrimeCoordinates.basisImage g '' {l}ᶜ)
 
 def Split2 (g : LinearGroup p m) (N : Condition p m) : Prop :=
-  ∃ (d : ℕ) (j : Fin d → ℕ), (∀ l, j l ≤ m + 1) ∧ (N = diagonal2 g j ∨ N = diagonal2 g j ⊔ eventually_low_gap_top g d)
+  ∃ (d : ℕ) (j : Fin d → ℕ), (∀ l, j l ≤ m + 1) ∧ (N = diagonal2 g j ∨ N = diagonal2 g j ⊔ tailCoordinateSpan g d)
 
-def compatibleAt (g : LinearGroup p m) (l : ℕ) (N : Condition p m) : Prop := (N.FG ∧ N ≤ hyp g l) ∨ (isCofinite N ∧ PrimeCoordinates.survives g l ∈ N)
+def compatibleAt (g : LinearGroup p m) (l : ℕ) (N : Condition p m) : Prop := (N.FG ∧ N ≤ hyp g l) ∨ (isCofinite N ∧ PrimeCoordinates.basisImage g l ∈ N)
 
 def skewLattice (g : LinearGroup p m) (s : ZMod (p ^ (m + 1))) : Condition p m :=
-  Submodule.span _ {PrimeCoordinates.survives g 0 + s • PrimeCoordinates.survives g 1, (p : ZMod (p ^ (m + 1))) • PrimeCoordinates.survives g 1}
+  Submodule.span _ {PrimeCoordinates.basisImage g 0 + s • PrimeCoordinates.basisImage g 1, (p : ZMod (p ^ (m + 1))) • PrimeCoordinates.basisImage g 1}
 
 end Modules
 
@@ -53,7 +53,7 @@ inductive Cone {L : Type} [CompleteValuedLattice L] (gen : Set (Filtration2 L)) 
   | box {y y'} : Cone gen y → Cone gen y' → Cone gen (y ⊞₂ y')
   | smul {y} (c : ℝ≥0) : Cone gen y → Cone gen (c • y)
 
-def MatchedGenerated {L : Type} [CompleteValuedLattice L] (y : Filtration2 L) : Prop := y.extendedGroupLaw = gaussianReal 0 (norm2 y ^ 2).toNNReal
+def IsCenteredGaussian {L : Type} [CompleteValuedLattice L] (y : Filtration2 L) : Prop := y.marginalMeasure = gaussianReal 0 (norm2 y ^ 2).toNNReal
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -77,43 +77,43 @@ structure IsModularEmbedding (m : ℕ) {M : FiniteRankModel.{0} (PrimeFieldClosu
 
 structure IsGaussianEmbedding (m : ℕ) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} (κ : ℝ) (ζ : Condition p m → M.F) : Prop extends IsModularEmbedding m κ ζ where
   flat : ∀ g, FlatSubcone {y | Cone (ζ '' {N | Split2 g N}) y}
-  normal : ∀ g y, Cone (ζ '' {N | Split2 g N}) y → MatchedGenerated y
-  base : ∀ g, projectiveLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.survives g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.survives g 1}))) =
-    projectiveLimit p (threePoints p) (threePointFun (ζ (skewLattice g 0)) (ζ (.span _ {PrimeCoordinates.survives g 0 + PrimeCoordinates.survives g 1})) (ζ (.span _ {PrimeCoordinates.survives g 1})))
+  normal : ∀ g y, Cone (ζ '' {N | Split2 g N}) y → IsCenteredGaussian y
+  base : ∀ g, projectiveLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.basisImage g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.basisImage g 1}))) =
+    projectiveLimit p (threePoints p) (threePointFun (ζ (skewLattice g 0)) (ζ (.span _ {PrimeCoordinates.basisImage g 0 + PrimeCoordinates.basisImage g 1})) (ζ (.span _ {PrimeCoordinates.basisImage g 1})))
   fibre_property : ∀ g (s : ZMod p),
-    supportFiberLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.survives g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.survives g 1}))) (embed2 p s) =
-      ζ (.span _ {PrimeCoordinates.survives g 0, PrimeCoordinates.survives g 1}) ⊞₂ ζ (skewLattice g s.val)
+    supportFiberLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.basisImage g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.basisImage g 1}))) (embed2 p s) =
+      ζ (.span _ {PrimeCoordinates.basisImage g 0, PrimeCoordinates.basisImage g 1}) ⊞₂ ζ (skewLattice g s.val)
 
-structure TorusOrbits (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) where
+structure EquivariantGaussianEmbedding (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) where
   act : FiniteRankModel.GroupAction2 (LinearGroup p m) Ω
   ζ : Condition p m → Ω.F
-  additionLawsExistIff : IsGaussianEmbedding m κ ζ
-  hEquivariant : ∀ g N, isTame N → act.toFiltration3 g (ζ N) = ζ (modularAction g N)
+  isGaussianEmbedding : IsGaussianEmbedding m κ ζ
+  hEquivariant : ∀ g N, isTame N → act.actOnFiltration g (ζ N) = ζ (modularAction g N)
   hExistsOpposite : ∀ g l j, j ≤ m + 1 → ∃ (M : FiniteRankModel.{0} (PrimeFieldClosure p)) (φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel) (h : FiniteRankModel.PreservesDim φ) (o : M.F),
-    Filtration2.IsOpposite (FiniteRankModel.mapFiltration φ (h Unit) (ζ (linearCombo (PrimeCoordinates.survives g l) j))) o ∧
-    ∀ N, (∃ j' ≤ j, N = linearCombo (PrimeCoordinates.survives g l) j') ∨ compatibleAt g l N →
-      Filtration2.CancelsOnSteps (FiniteRankModel.mapFiltration φ (h Unit) (ζ (linearCombo (PrimeCoordinates.survives g l) j))) o (FiniteRankModel.mapFiltration φ (h Unit) (ζ N))
+    Filtration2.IsOpposite (FiniteRankModel.mapFiltration φ (h Unit) (ζ (cyclicSubmodule (PrimeCoordinates.basisImage g l) j))) o ∧
+    ∀ N, (∃ j' ≤ j, N = cyclicSubmodule (PrimeCoordinates.basisImage g l) j') ∨ compatibleAt g l N →
+      Filtration2.CancelsOnSteps (FiniteRankModel.mapFiltration φ (h Unit) (ζ (cyclicSubmodule (PrimeCoordinates.basisImage g l) j))) o (FiniteRankModel.mapFiltration φ (h Unit) (ζ N))
 
 variable [NeZero p] {W : ResidueClosureModel p} {n : ℕ}
 
-structure BlockData (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (κ : ℝ) {σ : Type} (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) where
+structure BlockData (ζ : GrowthScaleModels.PrimePowerCombination W n) (κ : ℝ) {σ : Type} (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) where
   Ω : σ → FiniteRankModel.{0} (PrimeFieldClosure p)
-  X : ∀ β, TorusOrbits (j β) (Ω β) κ
+  X : ∀ β, EquivariantGaussianEmbedding (j β) (Ω β) κ
   φ : ∀ β, (Ω β).toSubmoduleModel.Hom W.M.toSubmoduleModel
-  size2 : ∀ β, FiniteRankModel.PreservesDim (φ β)
-  trace_zero_on_real_span : ∀ β β' N N', β ≠ β' → isTame N → isTame N' →
-    pairing2 (FiniteRankModel.mapFiltration (φ β) (size2 β Unit) ((X β).ζ N)) (FiniteRankModel.mapFiltration (φ β') (size2 β' Unit) ((X β').ζ N')) = 0
+  preservesDim : ∀ β, FiniteRankModel.PreservesDim (φ β)
+  pairing_eq_zero_of_distinct_tame_blocks : ∀ β β' N N', β ≠ β' → isTame N → isTame N' →
+    pairing2 (FiniteRankModel.mapFiltration (φ β) (preservesDim β Unit) ((X β).ζ N)) (FiniteRankModel.mapFiltration (φ β') (preservesDim β' Unit) ((X β').ζ N')) = 0
   shiftValue : ∀ β (y : ZMod (p ^ n)) (i : Fin n), (i : ℕ) ≤ j β →
-    FiniteRankModel.mapFiltration (φ β) (size2 β Unit) ((X β).ζ (linearCombo (basisVector 0 + reduce2 p (j β + 1) y • basisVector 1) (i + 1))) =
+    FiniteRankModel.mapFiltration (φ β) (preservesDim β Unit) ((X β).ζ (cyclicSubmodule (basisVector 0 + reduce2 p (j β + 1) y • basisVector 1) (i + 1))) =
       ζ (fun _ : Unit => E (β, false) + y • E (β, true)) (Pi.single ((), i) 1)
   unitValue : ∀ β (i : Fin n), (i : ℕ) ≤ j β →
-    FiniteRankModel.mapFiltration (φ β) (size2 β Unit) ((X β).ζ (linearCombo (basisVector 1) (i + 1))) = ζ (fun _ : Unit => E (β, true)) (Pi.single ((), i) 1)
+    FiniteRankModel.mapFiltration (φ β) (preservesDim β Unit) ((X β).ζ (cyclicSubmodule (basisVector 1) (i + 1))) = ζ (fun _ : Unit => E (β, true)) (Pi.single ((), i) 1)
 
-structure IsAdmissibleZeta (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (κ : ℝ) : Prop where
+structure IsAdmissibleZeta (ζ : GrowthScaleModels.PrimePowerCombination W n) (κ : ℝ) : Prop where
   pos : 0 < κ
-  zeta : ∃ κ₁ l, EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws ζ κ κ₁ l
+  zeta : ∃ κ₁ l, GrowthScaleModels.PrimePowerCombinationLaws ζ κ κ₁ l
   normal : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
-    Uniform2 (fun ω α => E α ω) → MatchedGenerated (ζ E a)
+    Uniform2 (fun ω α => E α ω) → IsCenteredGaussian (ζ E a)
   blocks : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)),
     (∀ β, j β < n) → Uniform2 (fun ω α => E α ω) → Nonempty (BlockData ζ κ j E)
 

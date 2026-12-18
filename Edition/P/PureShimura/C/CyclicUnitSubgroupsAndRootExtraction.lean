@@ -53,9 +53,9 @@ theorem levelProduct : ExistsWronskianGaloisScalar := fun L a e hI ha _ e0 h => 
     have hζ := Complex.isPrimitiveRoot_exp _ e0.ne'
     generalize Complex.exp _ = ζ at hζ
     let χ : IsIntegralAutomorph →* (ZMod (r ^ k))ˣ := (hζ.autToPow ℚ).comp
-      ⟨⟨fun σ => AlgEquiv.ofRingEquiv (f := σ) (paired_bounds_of_height_and_growth σ).commutes, rfl⟩, fun _ _ => rfl⟩
+      ⟨⟨fun σ => AlgEquiv.ofRingEquiv (f := σ) (asRatAlgebraEnd σ).commutes, rfl⟩, fun _ _ => rfl⟩
     have sp : ∀ σ, ζ ^ (χ σ : ZMod (r ^ k)).val = σ ζ := fun σ => hζ.autToPow_spec ℚ _
-    haveI := isCyclic_subgroup_units_zmod hr ((smul_up_eq_self L).map χ) (by
+    haveI := isCyclic_subgroup_units_zmod hr ((fixingSubgroup L).map χ) (by
       rintro ⟨s, d⟩ _ ⟨σ, f, rfl⟩
       have x := hζ.pow e0 (d.trans (mul_comm _ _))
       obtain ⟨i, -, y⟩ := Complex.isPrimitiveRoot_I.eq_pow_of_pow_eq_one x.pow_eq_one
@@ -63,11 +63,11 @@ theorem levelProduct : ExistsWronskianGaloisScalar := fun L a e hI ha _ e0 h => 
       rw [map_pow, ← sp, pow_right_comm] at this
       have := x.dvd_of_pow_eq_one ((χ σ : ZMod (r ^ k)).val + 3) (by rw [pow_add, this, ← pow_succ', x.pow_eq_one])
       exact Units.ext ((ZMod.natCast_val _).symm.trans ((ZMod.natCast_eq_natCast_iff' _ 1 4).2 (by omega))))
-    obtain ⟨⟨_, σ₀, f₀, rfl⟩, g⟩ := IsCyclic.exists_monoid_generator (α := (smul_up_eq_self L).map χ)
+    obtain ⟨⟨_, σ₀, f₀, rfl⟩, g⟩ := IsCyclic.exists_monoid_generator (α := (fixingSubgroup L).map χ)
     obtain ⟨b, x, y⟩ := h σ₀ f₀
     refine ⟨b, mem_of_fixed_by_stabilizer L fun σ f => ?_, x⟩
     obtain ⟨t, ht⟩ := g ⟨_, σ, f, rfl⟩
-    obtain ⟨b', x', y'⟩ := h _ ((smul_up_eq_self L).mul_mem f ((smul_up_eq_self L).inv_mem ((smul_up_eq_self L).pow_mem f₀ t)))
+    obtain ⟨b', x', y'⟩ := h _ ((fixingSubgroup L).mul_mem f ((fixingSubgroup L).inv_mem ((fixingSubgroup L).pow_mem f₀ t)))
     have z := sp (σ * (σ₀ ^ t)⁻¹)
     rw [map_mul, map_inv, map_pow, show χ σ₀ ^ t = χ σ from congrArg Subtype.val ht, mul_inv_cancel, ← map_one χ, sp] at z
     have hBPrimeNeZero : b' ≠ 0 := fun q => a0 (by rw [← x', q, zero_pow e0.ne'])

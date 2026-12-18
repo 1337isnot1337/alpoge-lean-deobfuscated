@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds the multiplicative height of a vector by a product of heights of coordinate pairs,
-then deduces that some pair controls the affine height up to a dimension factor.
+Bounds the multiplicative height of a vector by a product of heights of coordinate pairs
+sharing one fixed coordinate, then deduces that one such pair controls the absolute log
+projective height up to a factor of one less than the number of coordinates. The pair
+theorem name says affine height. The height it bounds is `absoluteLogProjectiveHeight`.
 -/
 
 module

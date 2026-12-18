@@ -24,7 +24,7 @@ theorem eventually_exists_zero_estimate_data (uniform_genus_bound_of_auxiliaries
   obtain ⟨k, st⟩ := exists_big_bound c
   obtain ⟨c₁, c₂, hConstantsSpec⟩ := exists_basis_certificates (D := D) uniform_point_stabilizer_bound
   obtain ⟨w, -, hw⟩ := b.full
-  have hThetaCoord : ∀ i, D.hFLe3 3 (w * 1) fun y => θ y i := fun i =>
+  have hThetaCoord : ∀ i, D.IsAutomorphicForm 3 (w * 1) fun y => θ y i := fun i =>
     (hw 1 _).2 ⟨MvPolynomial.X i, MvPolynomial.isHomogeneous_X ℂ i, fun y _ => (MvPolynomial.eval_X i).symm⟩
   obtain ⟨-, -, -, -, holomorphic⟩ := hFinMod D c
   obtain ⟨m1, hPreimageMem, -⟩ := c.bij.2 _ (EntrywiseAnalyticAt.P.base_point_mem_domain (D := D))
@@ -35,7 +35,7 @@ theorem eventually_exists_zero_estimate_data (uniform_genus_bound_of_auxiliaries
   refine ((eventually_all_finite fin (p := fun a (k₁ : ℕ) => ∀ y V (B : ℕ) (X : ℝ), y ∈ a.set → D.IntegralChangeOfBasis P c₀ y → D.TorsionMatrixCompatibility V y → D.PrimePowerOrbitLocalSpec V B →
     2 ≤ X → B ≤ X → Real.exp (-X) ≤ thetaMonomialSum D θ 𝒯 y → ∃ Y : ℕ, Y ≤ X ^ k₁ ∧ bigN θ V y (D.hFinMod V y) (Real.exp (X ^ k₁) ^ k) Y)).2
       fun a _ => ?_).mono fun k₁ h y V B X r => let ⟨a, ha, m⟩ := hCover y r; h a ha y V B X m r
-  obtain ⟨E₀, co⟩ := normalize_with_positions (fun i => (holomorphic _).1 (b.holomorphic i).1) lo Z.Lattice5.chart_translation_jacobian (FunctionalTranscendence.WronskianJacobian.bounded_wronskian_power_expansion cayley_param_bijection lie_domain_chart_structure hFinMod) cn b hThetaCoord m1 a
+  obtain ⟨E₀, co⟩ := exists_analytic_chart_with_jacobian_lower_bound (fun i => (holomorphic _).1 (b.holomorphic i).1) lo Z.Lattice5.chart_translation_jacobian (FunctionalTranscendence.WronskianJacobian.bounded_wronskian_power_expansion cayley_param_bijection lie_domain_chart_structure hFinMod) cn b hThetaCoord m1 a
   obtain ⟨C₂, C0, hCUpper⟩ := hLocal41 D κ θ 𝒯 b a
   obtain ⟨e, he⟩ := exists_pow_bound_polynomial (((C (K : ℝ) * X ^ 2 + 3) ^ c₁ + 2) ^ c₂ + (C (K : ℝ) * X ^ 2 + 3) ^ c₁ + (1 + C |E₀|) * (1 + (X + C C₂) * C C₂))
   simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_ofNat, eval_one] at he

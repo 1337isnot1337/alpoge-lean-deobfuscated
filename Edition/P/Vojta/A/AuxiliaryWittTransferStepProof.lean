@@ -50,7 +50,7 @@ theorem auxiliary_witt_transfer_step_holds : auxiliaryWittTransferStep := by
   set cc : WittVector p Ω →+* Ω := WittVector.constantCoeff with hcc
   set x' : CoordinateFamily p (σ ⊕ ν) Ω := x ∘ Sum.map id some with hx'
   set χ := evaluationHom2 c' x' with hχ
-  set ϑ := x (.inr none) with hTheta13
+  set ϑ := x (.inr none) with hTheta
   have hCompEval : cc.comp χ = evaluationHom2 (cc ∘ c') (cc ∘ x') := comp_evalParamsVars cc c' x'
   have hc0 : VanishesOnIdeal I (cc ∘ c') :=
     vanishesOnIdeal_comp (cc.comp (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) Ω))) hc
@@ -84,10 +84,10 @@ theorem auxiliary_witt_transfer_step_holds : auxiliaryWittTransferStep := by
     rw [← hW, map_mul]
     exact mul_ne_zero hEvalConstantNeZero hu0
   have hu' : u * (derivative (∏ i, (X - C (Θ i)))).eval ϑ = 1 := by rw [← hW]; exact hu
-  obtain ⟨hε, hWittBound, hWittEq⟩ := periodRepresentation_holds (WittVector p Ω) 𝒜.W.natDegree Θ ϑ u hu'
+  obtain ⟨hε, hWittCoeffEq, hWittEq⟩ := periodRepresentation_holds (WittVector p Ω) 𝒜.W.natDegree Θ ϑ u hu'
     fun h0 => hCcProductEvalNeZero (by rw [h0, map_zero])
   set ε : Fin 𝒜.W.natDegree → WittVector p Ω :=
-    fun i => (∏ j ∈ Finset.univ.erase i, (ϑ - Θ j)) * u with hEpsEq3
+    fun i => (∏ j ∈ Finset.univ.erase i, (ϑ - Θ j)) * u with hEpsEq
   have hε0 : ∀ i, cc (ε i) ≠ 0 := fun i h0 => hCcProductEvalNeZero (by rw [← hε i, map_mul, h0, zero_mul])
   have hCcEpsilonInj : Function.Injective fun i => cc (ε i) := by
     intro i j hij
@@ -100,7 +100,7 @@ theorem auxiliary_witt_transfer_step_holds : auxiliaryWittTransferStep := by
   have hwt : ∀ i, (lossWeight ε i).coeff 0 ≠ 0 := lossWeight_coeff_zero_ne_zero p ε hε0 hCcEpsilonInj
   rw [hW] at lift hDeg hCoeffMem
   have hProductCoeff : ∀ j : Fin 𝒜.W.natDegree, (∏ i, (X - C (ε i))).coeff j = coeffData (.inl j) := fun j =>
-    (hWittBound j j.2).trans (lift j).symm
+    (hWittCoeffEq j j.2).trans (lift j).symm
   have hDConstNeZero : (evaluationHom2 c' x' 𝒜.D).coeff 0 ≠ 0 := hD0
   obtain ⟨R, hFibreProperty, hR⟩ := fibre Ω x' hDConstNeZero
   set dUnit := hUSpec.unit with hDStandard
@@ -111,7 +111,7 @@ theorem auxiliary_witt_transfer_step_holds : auxiliaryWittTransferStep := by
     fun i w => ↑dUnit⁻¹ * ((𝒜.z f w).map χ).eval (Θ i) with hEvalDef6
   set Z' : Fin 𝒜.W.natDegree → Option ζ → WittVector p Ω :=
     fun i o => o.elim (↑otherUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ i)) (normalizedZ i) with hYDef2
-  have hEvalW2 : ∀ i, evalCoeffPoly c' x' (Θ i) 𝒜.W = 0 := fun i => by
+  have hEvalW : ∀ i, evalCoeffPoly c' x' (Θ i) 𝒜.W = 0 := fun i => by
     rw [evalCoeffPoly, ← Polynomial.eval_map, hW, Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
   have hDMulNormalizedZ : ∀ i w, χ 𝒜.D * normalizedZ i w = evalCoeffPoly c' x' (Θ i) (𝒜.z f w) := fun i w => by
@@ -146,16 +146,16 @@ theorem auxiliary_witt_transfer_step_holds : auxiliaryWittTransferStep := by
     congr 1
     · exact MvPolynomial.aeval_rename _ _ _
     · exact congrArg (· ^ p ^ (n - 1)) (MvPolynomial.aeval_X _ _)
-  have hEvalQZero : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ =
+  have hEvalQEq : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ =
       cc (↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ i)) ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R :=
       fun i => by
     have h3 := hDMulNormalizedBeta i
     have h2 := hDMulNormalizedZ i
-    have h1 := hEvalW2 i
+    have h1 := hEvalW i
     exact hR (Θ i) _ (normalizedZ i) h1 h2 h3
   have hy : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ * (cc β ^ p ^ (n - 1))⁻¹ =
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option ζ => n) (Z' i) R' := fun i => by
-    rw [hEvalEq, hEvalQZero i, hCcScaledBetaEq i, mul_pow]
+    rw [hEvalEq, hEvalQEq i, hCcScaledBetaEq i, mul_pow]
     calc cc (Z' i none) ^ p ^ (n - 1) * cc β ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R *
           (cc β ^ p ^ (n - 1))⁻¹
         = ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R * cc (Z' i none) ^ p ^ (n - 1) *

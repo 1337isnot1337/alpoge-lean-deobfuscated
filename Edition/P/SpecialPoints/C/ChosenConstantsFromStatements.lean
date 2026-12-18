@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.EffectiveStabilizerBounds.C
 open PureShimura2 Setup6
-open hPowDiv2 (hasBoundedRepresentationData)
+open SubdataAndModularForms (hasBoundedRepresentationData)
 variable (S : Scheme2) (D : Datum2) (n : ℕ)
 def firstScheduleConst := rowSchedule fun h : Auxiliary56.transcendentalRatioDiscVariation => h n
 def secondScheduleConst := rowSchedule fun h : Auxiliary56.polynomialActionDataExists => h n
@@ -21,9 +21,9 @@ def specScheduleConst := rowSchedule fun h : Auxiliary56.SubgroupClosureAndRatio
 def specAuxScheduleConst := rowSchedule fun h : Auxiliary56.uniformTraceDescentCondition S => h n
 def analyticDimensionBound2 := rowSchedule fun h : Auxiliary56.analyticDimensionBound S => h n
 def eventuallyPeriodicConst := rowSchedule fun h : AlgebraicIdempotentExists.modularFormSpanningBound => h n
-def numericalBound := rowSchedule fun h : hPowDiv2.NumericalBounds => h n
-def scaledLocalChartBound := rowSchedule fun h : hPowDiv2.RankStatement => h n
-def uniformAuxiliaryChartBound := rowSchedule fun h : hPowDiv2.uniformAuxiliaryChartBounds => h n
+def numericalBound := rowSchedule fun h : SubdataAndModularForms.NumericalBounds => h n
+def scaledLocalChartBound := rowSchedule fun h : SubdataAndModularForms.RankStatement => h n
+def uniformAuxiliaryChartBound := rowSchedule fun h : SubdataAndModularForms.uniformAuxiliaryChartBounds => h n
 def geometricStabilizerBound := rowSchedule fun h : GeometricPointStabilizers.ThetaHeightUnderHeckeBound S ∧ hasBoundedRepresentationData D => h.1 D h.2
 def periodicStabilizerConst := rowSchedule fun h : AlgebraicIdempotentExists.HeckeTranslateZeroStatement S ∧ hasBoundedRepresentationData D => h.1 D h.2
 def thetaComparisonBound := rowSchedule fun h : Auxiliary56.consequencesOfThetaComparison S ∧ hasBoundedRepresentationData D ∧ AlgebraicIdempotentExists.HasBoundedAnnihilatingPolynomial (S.C D) => h.1 D h.2.1 h.2.2 n

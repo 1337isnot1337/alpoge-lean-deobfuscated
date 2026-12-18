@@ -18,8 +18,8 @@ namespace Data2
 variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [Fintype κ] (D : Data2 p α β κ)
 
 private theorem exists_cleared_relation_mul {r w : D.Field} (hr : r ∈ D.differenceChartEquations)
-    (hw : w ∈ D.span_bounded_elements_eq_top D.globalWeightBound) :
-    ∃ Q : JetCoeffIndex (PrimeFieldClosure p) D.n α,
+    (hw : w ∈ D.localizedEvalSpace D.globalWeightBound) :
+    ∃ Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n α,
       algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * (r * w) ∧
       D.pullLeft Q ∈ (D.scaledGermValuation 0 ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 (D.c ^ 2 : ℕ) := by
   have h4 : (D.n * D.N + 1) * D.globalWeightBound ≤ D.c := by
@@ -34,15 +34,15 @@ private theorem exists_cleared_relation_mul {r w : D.Field} (hr : r ∈ D.differ
     exact e1.trans (e2.trans D.transfer_bound_le_c)
   have hKLeK : D.k ≤ D.k' := by
     have h1 : D.k ≤ D.globalWeightBound := by
-      have hw : D.k ≤ D.eq_inner_of_bounded := by
-        unfold eq_inner_of_bounded
+      have hw : D.k ≤ D.baseWeight := by
+        unfold baseWeight
         calc D.k ≤ D.k + 1 := Nat.le_succ _
           _ ≤ _ := Nat.le_mul_of_pos_left _ (by omega)
       have h2 : 1 ≤ (D.H + 2) ^ (2 * D.len) := Nat.one_le_pow _ _ (by omega)
       unfold globalWeightBound
-      calc D.k ≤ D.eq_inner_of_bounded := hw
-        _ ≤ 2 * D.eq_inner_of_bounded := by omega
-        _ ≤ 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) := Nat.le_mul_of_pos_right _ h2
+      calc D.k ≤ D.baseWeight := hw
+        _ ≤ 2 * D.baseWeight := by omega
+        _ ≤ 2 * D.baseWeight * (D.H + 2) ^ (2 * D.len) := Nat.le_mul_of_pos_right _ h2
     have h2 : D.globalWeightBound ≤ (D.n * D.N + 1) * D.globalWeightBound := Nat.le_mul_of_pos_left _ (by omega)
     have h3 : D.c ≤ D.c ^ 3 := Nat.le_self_pow (by norm_num) _
     exact h1.trans (h2.trans (h4.trans (h3.trans D.cubeLe)))
@@ -62,16 +62,16 @@ private theorem exists_cleared_relation_mul {r w : D.Field} (hr : r ∈ D.differ
 theorem forward_chain_vanishing_zero (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) : D.CoverStage 𝒞 0 := by
   intro y hy Q hQ
   rw [pow_zero, pow_one, h𝒞.1, bot_sup_eq] at hy
-  have hle : D.span_bounded_elements_eq_top (D.spanLevel 0) ≤ D.span_bounded_elements_eq_top D.globalWeightBound :=
+  have hle : D.localizedEvalSpace (D.spanLevel 0) ≤ D.localizedEvalSpace D.globalWeightBound :=
     D.shift_span_mono (by
       exact_mod_cast Nat.le_of_add_right_le (D.stage_bound_add_power_cost_le_global (Nat.zero_le _)))
-  obtain ⟨Q', hQ', hmem⟩ : ∃ Q' : JetCoeffIndex (PrimeFieldClosure p) D.n α,
+  obtain ⟨Q', hQ', hmem⟩ : ∃ Q' : UniformCoordPolynomial (PrimeFieldClosure p) D.n α,
       algebraMap _ D.Field Q' = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * y ∧
       D.pullLeft Q' ∈ (D.scaledGermValuation 0 ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 (D.c ^ 2 : ℕ) := by
     refine Submodule.mul_induction_on hy (fun r hr w hw => D.exists_cleared_relation_mul hr (hle hw)) ?_
     rintro x z ⟨xPre, hx, hQx⟩ ⟨zPre, hz, hQz⟩
     exact ⟨xPre + zPre, by rw [map_add, hx, hz, mul_add], by rw [map_add]; exact add_mem hQx hQz⟩
-  have : Q = Q' := IsFractionRing.injective (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field (hQ.trans hQ'.symm)
+  have : Q = Q' := IsFractionRing.injective (UniformCoordPolynomial (PrimeFieldClosure p) D.n α) D.Field (hQ.trans hQ'.symm)
   subst this
   simpa using hmem
 

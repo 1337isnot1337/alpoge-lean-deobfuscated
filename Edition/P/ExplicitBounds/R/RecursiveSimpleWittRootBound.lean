@@ -30,7 +30,7 @@ def simpleRootWeightBoundSpec (G c n c' : ℕ) : Prop :=
     wittWeightAtMost p K n x c (WittVector.teichmuller p u) → wittWeightAtMost p K n x c' θ
 
 theorem simpleRootWeightBound_spec (G c n : ℕ) : simpleRootWeightBoundSpec G c n (simpleRootWeightBound G c n) := by
-  intro p _ K _ _ η S _ _ x g θ u hG hg hGCoeff hu hθ hu'
+  intro p _ K _ _ η S _ _ x g θ u hG hg hGEvalZero hu hθ hu'
   rcases subsingleton_or_nontrivial S with hS | hS
   · intro j _
     rw [Subsingleton.elim (θ.coeff j) 0]
@@ -58,17 +58,17 @@ theorem simpleRootWeightBound_spec (G c n : ℕ) : simpleRootWeightBoundSpec G c
           (by gcongr; exact_mod_cast simpleRootWeightBound_mono G c (Nat.le_succ j)) h
       · rw [hlt (by omega)]
         have hCoeffSucc := eval_coeff_eq_initial_add_derivative (j := j + 1) g θ (by omega)
-        rw [hGCoeff, WittVector.zero_coeff] at hCoeffSucc
+        rw [hGEvalZero, WittVector.zero_coeff] at hCoeffSucc
         have hD : u ^ p ^ (j + 1) * ((derivative g).eval θ).coeff 0 ^ p ^ (j + 1) = 1 := by
           rw [← mul_pow, hu, one_pow]
         have hThetaCoeff : θ.coeff (j + 1) =
             -(u ^ p ^ (j + 1) * (g.eval (initialPart θ (j + 1))).coeff (j + 1)) := by
           linear_combination u ^ p ^ (j + 1) * hCoeffSucc.symm - θ.coeff (j + 1) * hD
-        have hTeich := pow_mem2 (hu' 0 (by omega)) (p ^ (j + 1))
-        rw [WittVector.teichmuller_coeff_zero] at hTeich
+        have hUPowMem := pow_mem2 (hu' 0 (by omega)) (p ^ (j + 1))
+        rw [WittVector.teichmuller_coeff_zero] at hUPowMem
         have hEval := wittWeightAtMost.eval g (fun k => (hg k).mono (hc j)) ih hG (j + 1) hl
         rw [hThetaCoeff]
-        refine Submodule.neg_mem _ (monotone4 p K n x ?_ (mul_mem3 hTeich hEval))
+        refine Submodule.neg_mem _ (monotone4 p K n x ?_ (mul_mem3 hUPowMem hEval))
         calc _ = ((c + (G + 1) * simpleRootWeightBound G c j : ℕ) : ℝ) * (p : ℝ) ^ (j + 1 + 1) / p ^ n := by
               push_cast; ring
           _ ≤ _ := by gcongr; simp only [simpleRootWeightBound]; omega

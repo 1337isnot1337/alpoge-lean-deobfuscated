@@ -62,12 +62,12 @@ theorem valuation_nat_cast_eq_one (o : Over k O) {e : ℕ} (n : e ≠ 0) : O.val
   rw [← map_natCast (algebraMap k K)]
   exact valuation_algebra_map_eq_one o (Nat.cast_ne_zero.2 n)
 
-theorem jacobian_bound_or_power_ratios (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) {v h : σ → K} {i : σ} {N : ℕ}
-    (d : IsValuationAdaptedBasis k O v i) (u : Uniform2 O (v i)) (hh : ∀ j, h j ∈ O ∧ O.valuation (v i) ^ N ≤ O.valuation (h j)) :
+theorem jacobian_bound_or_power_ratios (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {v h : σ → K} {i : σ} {N : ℕ}
+    (d : IsValuationAdaptedBasis k O v i) (u : IsValuationUniformizer O (v i)) (hh : ∀ j, h j ∈ O ∧ O.valuation (v i) ^ N ≤ O.valuation (h j)) :
     O.valuation (map_log_jacobian_det D h) ≤ O.valuation (map_log_jacobian_det D v * ∏ j, h j) ∨
       ∃ (i₀ : σ) (y : σ → K), IsValuationAdaptedBasis k O y i₀ ∧ y i₀ = h i₀ ∧ ∀ j ≠ i₀, ∃ p ≤ N, ∃ q ≤ N, y j = h j ^ p / h i₀ ^ q := by
-  obtain ⟨-, E, hBasisSpec13, e, hDerivMem19⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation left_supplement_of_base shiftDerivation f d u
-  obtain ⟨⟨-, o⟩, -, -, -, size2, -⟩ := dvr_of_transcendence_center k K f.fg σ O v i d
+  obtain ⟨-, E, hBasisSpec13, e, hDerivMem19⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation hDualDerivations shiftDerivation f d u
+  obtain ⟨⟨-, o⟩, -, -, -, size2, -⟩ := hAdaptedBasisProps k K f.fg σ O v i d
   choose a ε e1 e2 using fun j => ValuationDerivation.exists_pow_mul_unit_of_val_bounds u N (h j) (hh j).2 ((O.valuation_le_one_iff _).2 (hh j).1)
   have p0 : 0 < O.valuation (v i) := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 u.1)
   have hValH : ∀ j, O.valuation (h j) = O.valuation (v i) ^ a j := fun j => by rw [e2 j, map_mul, map_pow, e1, mul_one]
@@ -131,12 +131,12 @@ theorem jacobian_bound_or_power_ratios (left_supplement_of_base : AnalyticFrameC
       rw [Function.update_of_ne q.2, hValOne c q.1]) (by simp) (by simp), Function.update_of_ne (Ne.symm m), Function.update_self, hyBase] at this
     exact le_of_mul_le_mul_right (this.trans (mul_le_mul_right l _)) p0
 
-theorem derivation_mem_and_valuation_le (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) (fg : FinitelyGeneratedExtension k K) {u : σ → K} {i : σ} (d : IsValuationAdaptedBasis k O u i) (δ : Derivation k K K)
+theorem derivation_mem_and_valuation_le (hDualDerivations : DualDerivationsAndJacobianChange) (hAdaptedBasisProps : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) (fg : FinitelyGeneratedExtension k K) {u : σ → K} {i : σ} (d : IsValuationAdaptedBasis k O u i) (δ : Derivation k K K)
     (hDerivMem31 : ∀ j ≠ i, δ (u j) ∈ O) : (∀ R : Subalgebra k K, IntermediateField.adjoin k (R : Set K) = ⊤ → (∀ a ∈ R, a ∈ O ∧ δ a ∈ R) →
       ∀ a ∈ O, δ a ∈ O) ∧ ∀ β ≠ (0 : K), O.valuation β < 1 → δ β / β ∈ O → ∀ c, O.valuation (δ c) ≤ O.valuation c := by
-  obtain ⟨⟨coordWeight, o⟩, -, -, hFourth, -⟩ := dvr_of_transcendence_center k K fg σ O u i d
+  obtain ⟨⟨coordWeight, o⟩, -, -, hFourth, -⟩ := hAdaptedBasisProps k K fg σ O u i d
   obtain ⟨π, un, fac⟩ := DiscreteValuationDerivation.exists_uniformizer_factorization O
-  obtain ⟨E, hBasisSpec13, -⟩ := (left_supplement_of_base k K fg σ _ (hFourth π un).1).1
+  obtain ⟨E, hBasisSpec13, -⟩ := (hDualDerivations k K fg σ _ (hFourth π un).1).1
   have hDerivMem19 : ∀ δ : Derivation k K K, δ π ∈ O → (∀ j ≠ i, δ (u j) ∈ O) → ∀ a ∈ O, δ a ∈ O := fun δ h h' a m => by
     refine shiftDerivation k K fg σ O _ i (δ.restrictScalars ℤ) (hFourth π un) (by rw [Function.update_self]; exact un) ?_ a trivial m
     rintro _ (⟨c, rfl⟩ | ⟨j, rfl⟩) -
@@ -160,7 +160,7 @@ theorem derivation_mem_and_valuation_le (left_supplement_of_base : AnalyticFrame
       ring
   have hUnit : ∀ {w : K}, O.valuation w = 1 → w ≠ 0 ∧ w ∈ O ∧ w⁻¹ ∈ O := fun h => ⟨(Valuation.ne_zero_iff _).1 (h.trans_ne one_ne_zero),
     (O.valuation_le_one_iff _).1 h.le, (O.valuation_le_one_iff _).1 (by rw [map_inv₀, h, inv_one])⟩
-  refine ⟨fun R top hR => hDerivMem19 δ (DiscreteValuationDerivation.normalize_with_positions un.1 un.2.1 fac (fun a m => (hR a m).1) ?_ δ (fun a m => (hR a m).2) sp) hDerivMem31,
+  refine ⟨fun R top hR => hDerivMem19 δ (DiscreteValuationDerivation.derivation_uniformizer_mem un.1 un.2.1 fac (fun a m => (hR a m).1) ?_ δ (fun a m => (hR a m).2) sp) hDerivMem31,
     fun β hBeta hAux hb c => ?_⟩
   · simpa only [Algebra.adjoin_eq] using IntermediateField.mem_adjoin_iff_div.1 (top.ge (show π ∈ (⊤ : IntermediateField k K) from trivial))
   obtain ⟨e, w, hwMem23, rfl⟩ := fac β ((O.valuation_le_one_iff _).1 hAux.le) hBeta

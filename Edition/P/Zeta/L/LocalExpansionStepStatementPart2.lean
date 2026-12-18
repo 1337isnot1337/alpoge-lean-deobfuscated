@@ -34,14 +34,14 @@ def localExpansionStep : Prop := ∃ c₀ : ℕ, ∀ c₄ : ℕ, c₀ ≤ c₄ �
       x ^ (3 * a₄ + 10) ≤ R →
       StageExpansion w sc' (h * Real.exp (-(k₀ * η))) η r (Λ := Fin N × Fin M') (fun α => g α.1) (plateauExponents e₀ stages) E ρ o ε →
         (Real.log q ≤ sc'.T ^ (1 / 1000 : ℝ)) ∧
-      (∀ α : Fin N × Fin n × Fin M', IsDecreasingProfile n ((WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1).toBoundedStep h η)) ∧
+      (∀ α : Fin N × Fin n × Fin M', IsDecreasingProfile n ((WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1).toBoundedStep h η)) ∧
       (∀ α : Fin N × Fin n × Fin M', ∃ Q : ℕ, ∃ _ : NeZero Q, (q : ℝ) * sc'.T ^ 10 ≤ Q ∧
         Real.log Q ≤ sc'.T ^ (1 / 1000 : ℝ) ∧
-        Nonempty (w.VanishingWeights sc' Q ((WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 k - α.2.1).toBoundedStep (h * Real.exp (-(k₀ * η))) η))) ∧
+        Nonempty (w.VanishingWeights sc' Q ((WeightSystem.indicatorBelow fun k => g α.1 k - α.2.1).toBoundedStep (h * Real.exp (-(k₀ * η))) η))) ∧
       ∃ D₁ R₁ o₁ ε₁ : ℝ, D₁ ≤ D ∧ R₁ ≤ R ∧
         o₁ + ε₁ * Real.sqrt (Fintype.card (Fin N × Fin n × Fin M') : ℝ) + 2 * (Fintype.card (Fin N × Fin n × Fin M') : ℝ) / sc'.T ≤ x ^ (-A) * Real.sqrt (Fintype.card (Fin N × Fin n × Fin M') : ℝ) ∧
         Nonempty (HasLocalProductExpansion w sc' (h * Real.exp (-(k₀ * η))) η
-          (fun α : Fin N × Fin n × Fin M' => WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 k - α.2.1) (fun _ => q) D₁ R₁ o₁ ε₁)
+          (fun α : Fin N × Fin n × Fin M' => WeightSystem.indicatorBelow fun k => g α.1 k - α.2.1) (fun _ => q) D₁ R₁ o₁ ε₁)
 
 def finSplitProdEquiv (N r n M' : ℕ) (hr : r ≤ n) :
     (Fin N × Fin r × Fin M') ⊕ (Fin N × Fin (n - r) × Fin M') ≃ Fin N × Fin n × Fin M' where
@@ -79,7 +79,7 @@ theorem localExpansionStep_holds : localExpansionStep := by
     hProdCompat hk₀ hKBound hn' hT' hY' hEBound2 hScaleOk hSE hSup q hQLower hQAuxBound r N M' g e₀ stages cF E ρ o ε D R hr1 hr hN hM' he₀ hNM hGrowth28 hg
     hLogBound28 hDyadicLower hDyadicUpper hENonneg hEBound hRhoSign hStepBound20 hONonneg hInvScaleEq hε0 hEpsLeNegPow hD hR st
   have hBlockIndices : ∀ (b : Fin N × Fin (n - r) × Fin M') (j : ℕ) (k : ℤ),
-      (WeightSystem.exists_weights_halve_of_truncate fun k => g (finSplitProdEquiv N r n M' hr (Sum.inr b)).1 k -
+      (WeightSystem.indicatorBelow fun k => g (finSplitProdEquiv N r n M' hr (Sum.inr b)).1 k -
         ((finSplitProdEquiv N r n M' hr (Sum.inr b)).2.1 : ℕ)) j k = 0 := by
     intro b j k
     have := hg b.1 k
@@ -88,7 +88,7 @@ theorem localExpansionStep_holds : localExpansionStep := by
   refine ⟨hlq, hQAux, hCellAux, D₁, R₁, o₁,
     ε₁ + (Fintype.card (Fin N × Fin (n - r) × Fin M') : ℝ) / Real.sqrt sc'.T, hDBound, hR₁, hSumLe, ?_⟩
   exact zeroCellExtension_holds (finSplitProdEquiv N r n M' hr)
-    (P := fun α : Fin N × Fin n × Fin M' => WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 k - α.2.1) hScaleOk hlq hε₁ hBlockIndices
+    (P := fun α : Fin N × Fin n × Fin M' => WeightSystem.indicatorBelow fun k => g α.1 k - α.2.1) hScaleOk hlq hε₁ hBlockIndices
     (fun b => hcell _ (Nat.le_add_right r _)) s
 
 end ZetaTheory.ProfileFamilyConstruction.LocalExpansionStep2

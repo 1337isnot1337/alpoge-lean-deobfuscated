@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.X
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius NumberField
-open normProduct (IsBoundedIsogeny Eqv queryKey criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny Eqv queryKey ratMatrixToComplex)
 open PairingBoxLowerBound (pIntegralClosure map8)
 variable {r m : ℕ} (K : TriBits) [FiniteDimensional ℚ K]
 

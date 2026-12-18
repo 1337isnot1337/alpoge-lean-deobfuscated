@@ -24,7 +24,7 @@ set_option autoImplicit false
 namespace MixedCoordinateModels
 open PureShimura2 MixedShimura3
 structure modularRelationBound : Prop where
-  (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (st : Siegel2.ModularAndThetaFormPowerComparison) (hSum8 : Siegel2.AnalyticUniformization.hLambdaBounds) (hMem8 : Siegel2.AnalyticUniformization.ThetaModerateGrowth) (left_supplement_of_base : HermitianTransfer.AnalyticFrameCoordinates) (en : MixedShimura2.AnalyticUniformization.LieEnvelopeDimensionCondition) (indexEmbed : A.Gate) (anchor : LocalUniformization.AnalyticUniformizationInputs)
+  (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (st : Siegel2.ModularAndThetaFormPowerComparison) (hSum8 : Siegel2.AnalyticUniformization.hLambdaBounds) (hMem8 : Siegel2.AnalyticUniformization.ThetaModerateGrowth) (analyticFrameCoordinates : HermitianTransfer.AnalyticFrameCoordinates) (en : MixedShimura2.AnalyticUniformization.LieEnvelopeDimensionCondition) (indexEmbed : A.Gate) (anchor : LocalUniformization.AnalyticUniformizationInputs)
   (product_chart_input : LocalChartFamilyExists) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization) (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) (locUnif : ProjectionDimensionBound) (local_finiteness_of_translates : LocalFinitenessOfTranslates) (reduction_input_holds : FundamentalSetCover) (fin : BoundedComplexityFiniteness) (main_statement_of_component_inputs : SpecialPointDensity)
   (isAlgebraic_of_galois_equivariant : SpecialThetaRatiosAlgebraic) (min : LiftDimensionFormula) (stateAt : ProductModelCriterion) (two : ProductCompatibility4) (left_independent_input_proof : CountingGivesAnalyticCurve) (main_reduction : ExpansionContextExists) (finite_integralChange_cover : integralBaseChangeFinite) (product_integralChange_input : integralChangeProduct) (dom : embeddingDomainCorrespondence) (aut : domainAutomorphismProperties)
   (closed_iff_and_separation : formClosureAndSeparation) (den : ThetaHeightBoundOfGeneratingSet) (hClosedSet2 : polynomialFrameExists) (imag_part_invariant_aut : linearPeriodDecomposition) (assemble_theta_level_estimates : ThetaHeightComparison)
@@ -33,7 +33,7 @@ include b
 theorem smul_up_eq_self (lb : OptimalSubvarietyHypotheses2 k) (hOptimal10 : MixedShimura2.AnalyticUniformization.finiteThetaChartCover k) : IsTrivialOn k :=
   have ha := product_model_criterion b.a
   have quadratic_limit_of_bounded_defect := coordinate_comparison_holds lb b.a b.x
-  have cl := mixed_coordinate_statement_holds lb b.a b.x b.y.wp b.y.wz b.st b.hSum8 b.hMem8 b.left_supplement_of_base
+  have cl := mixed_coordinate_statement_holds lb b.a b.x b.y.wp b.y.wz b.st b.hSum8 b.hMem8 b.analyticFrameCoordinates
   have hb2 := level_saturated_slices_proof lb b.a
   have al := slice_dimension_reduction lb b.a b.x ha b.trace_mul_neg b.l1 b.routing_lower_bound quadratic_limit_of_bounded_defect b.local_finiteness_of_translates (countable_field_slice_growth_bound lb b.a b.x b.heights_statement_holds b.l1 b.routing_lower_bound quadratic_limit_of_bounded_defect cl hb2)
   have as := curve_transcendence_bound b.a b.x b.indexEmbed hOptimal10 b.en b.l1 b.exists_singleton_norm_lower_bound b.locUnif b.product_chart_input

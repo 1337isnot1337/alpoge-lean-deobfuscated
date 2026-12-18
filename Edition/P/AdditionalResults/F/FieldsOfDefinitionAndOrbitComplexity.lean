@@ -40,7 +40,7 @@ theorem exists_field_of_definition {A κ : Type} {X : Set A} {θ : A → κ → 
 
 theorem complexity_bound_of_orbit_count (f : IsTrivialOn) {M N : ℕ} {𝒯} {c C ω : ℝ} (hl : GradingRep g M 𝒯) {Γ : Subgroup (SubFamily g)} (hΓ : Over Γ M)
     (hFundamentalDomain : ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ)) (hS : projectionEntryBound g c C) {S : Set (CoordinateFamily g)} (h : HasSpecialLevel M S N)
-    (hω : C * N ^ 2 ≤ ω) : ComplexityAtMost2 Γ ω (relfinrank_bounds_of_orbit_card Γ S) := by
+    (hω : C * N ^ 2 ≤ ω) : ComplexityAtMost2 Γ ω (orbitSet Γ S) := by
   obtain ⟨𝔥, τ, hA, hD, rfl⟩ := h
   obtain ⟨γ, hγ⟩ := hFundamentalDomain τ hA.1
   obtain ⟨hcj, -, hDen⟩ := f.hRouting2 g _ ((f.hLTwo g).2.1 γ).1

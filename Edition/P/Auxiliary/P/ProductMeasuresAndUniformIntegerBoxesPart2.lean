@@ -13,7 +13,7 @@ public import P.Auxiliary.U.UltrafilterProcessLawFramework
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.PiMeasureBox
+namespace AuxiliaryTheory.GrowthScaleModels.PiMeasureBox
 
 section Pi
 variable {α : Type} [MeasurableSpace α] {σ τ : Type} [Fintype σ] [Fintype τ]
@@ -123,26 +123,26 @@ theorem zero_mem_box (z : ℝ) : 0 ∈ box z := by
 theorem mem_box_iff {z : ℝ} {x : ℤ} : x ∈ box z ↔ |(x : ℝ)| ≤ Real.exp z := by
   rw [box, Finset.mem_Icc, ← abs_le, Int.le_floor, Int.cast_abs]
 
-theorem box_measure_eq_uniform (z : ℝ) : box_estimate_of_components z = uniformOn (box z : Set ℤ) := by
-  simp only [box_estimate_of_components, box, Finset.coe_Icc]
+theorem box_measure_eq_uniform (z : ℝ) : uniformExpIntervalMeasure z = uniformOn (box z : Set ℤ) := by
+  simp only [uniformExpIntervalMeasure, box, Finset.coe_Icc]
 
-theorem box_measure_is_probability (z : ℝ) : IsProbabilityMeasure (box_estimate_of_components z) := by
+theorem box_measure_is_probability (z : ℝ) : IsProbabilityMeasure (uniformExpIntervalMeasure z) := by
   rw [box_measure_eq_uniform]
   exact isProbabilityMeasure_uniformOn (box z).finite_toSet ⟨0, zero_mem_box z⟩
 
 theorem box_measure_singleton (z : ℝ) (x : ℤ) :
-    box_estimate_of_components z {x} = if x ∈ box z then ((box z).card : ℝ≥0∞)⁻¹ else 0 := by
+    uniformExpIntervalMeasure z {x} = if x ∈ box z then ((box z).card : ℝ≥0∞)⁻¹ else 0 := by
   rw [box_measure_eq_uniform, uniformOn, cond_apply (box z).finite_toSet.measurableSet,
     Measure.count_apply_finset]
   split_ifs with h
   · rw [Set.inter_eq_right.2 (Set.singleton_subset_iff.2 h), Measure.count_singleton, mul_one]
   · rw [Set.inter_singleton_eq_empty.2 (by simpa using h), measure_empty, mul_zero]
 
-theorem box_measure_outside_zero (z : ℝ) : box_estimate_of_components z {x | Real.exp z < |(x : ℝ)|} = 0 := by
+theorem box_measure_outside_zero (z : ℝ) : uniformExpIntervalMeasure z {x | Real.exp z < |(x : ℝ)|} = 0 := by
   have : (box z : Set ℤ) ∩ {x | Real.exp z < |(x : ℝ)|} = ∅ := by
     ext x; simp [mem_box_iff]
   rw [box_measure_eq_uniform, ← uniformOn_inter_self (box z).finite_toSet, this, measure_empty]
 
 end Box
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.PiMeasureBox
+end AuxiliaryTheory.GrowthScaleModels.PiMeasureBox

@@ -13,23 +13,23 @@ public import P.Arithmetic.Q.QuantitativeWittRelationInputs
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex pull QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial pull QuantitativeInputs)
 
 section Defs
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι κ : Type}
 
-def wittEvalPoly (f : MvPolynomial ι ℤ) : WittVector p (JetCoeffIndex K 2 ι) := aeval (wittVariables p (fun _ : ι => 2) K) f
+def wittEvalPoly (f : MvPolynomial ι ℤ) : WittVector p (UniformCoordPolynomial K 2 ι) := aeval (wittVariables p (fun _ : ι => 2) K) f
 
-def wittEvalZeroPow (f : MvPolynomial ι ℤ) : JetCoeffIndex K 2 ι := (wittEvalPoly p K f).coeff 0 ^ p
+def wittEvalZeroPow (f : MvPolynomial ι ℤ) : UniformCoordPolynomial K 2 ι := (wittEvalPoly p K f).coeff 0 ^ p
 
-def relationIdealSpan (ρ : κ → MvPolynomial ι ℤ) (b : ℕ) : Submodule K (JetCoeffIndex K 2 ι) :=
+def relationIdealSpan (ρ : κ → MvPolynomial ι ℤ) (b : ℕ) : Submodule K (UniformCoordPolynomial K 2 ι) :=
   Submodule.span K {a | ∃ i, ∃ j < 2, a = (wittEvalPoly p K (ρ i)).coeff j} * weightAtMost p _ K 1 b
 
-def weightedRelationSpace2 (ρ : κ → MvPolynomial ι ℤ) (b : ℕ) : Submodule K (JetCoeffIndex K 2 ι) :=
+def weightedRelationSpace2 (ρ : κ → MvPolynomial ι ℤ) (b : ℕ) : Submodule K (UniformCoordPolynomial K 2 ι) :=
   relationSpace p K 2 b (fun i => wittEvalPoly p K (ρ i)) * weightAtMost p _ K 1 b
 
 structure IsBoundedDescentOperator (ρ : κ → MvPolynomial ι ℤ) (Δ : MvPolynomial ι ℤ) (t : ℕ)
-    (𝒯 : JetCoeffIndex K 2 ι →ₗ[K] JetCoeffIndex K 2 ι) : Prop where
+    (𝒯 : UniformCoordPolynomial K 2 ι →ₗ[K] UniformCoordPolynomial K 2 ι) : Prop where
   degree : ∀ (τ : ι → ℝ) (t₀ γ : ℝ), 0 ≤ t₀ → (∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) → ∀ A ∈ weightAtMost p _ K τ γ,
     𝒯 A ∈ weightAtMost p _ K τ (γ + t * t₀)
   mapMulLeft : ∀ h A, 𝒯 (wittEvalZeroPow p K h * A) = wittEvalZeroPow p K h * 𝒯 A
@@ -80,7 +80,7 @@ def BoundedSecondCoordinateElimination : Prop := ∀ (ι : Type) [Fintype ι] [D
 
 def BoundedZeroCoordinateRemainder : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (𝒟 : AlgebraicPresentation ι) (g : ℕ), 𝒟.Bounds19 g →
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p], ∀ A ∈ weightAtMost p (fun _ : ι => 2) K 1 g,
-    ∃ r : JetCoeffIndex K 2 ι, (∀ l : {l // l ∉ 𝒟.T}, r.degreeOf ⟨(l.1, 0), Nat.two_pos⟩ < (𝒟.ν l).natDegree) ∧
+    ∃ r : UniformCoordPolynomial K 2 ι, (∀ l : {l // l ∉ 𝒟.T}, r.degreeOf ⟨(l.1, 0), Nat.two_pos⟩ < (𝒟.ν l).natDegree) ∧
       wittEvalZeroPow p K 𝒟.lead ^ g * A - r ∈
         Submodule.span K (Set.range fun l => (wittEvalPoly p K (𝒟.rel l)).coeff 0) * weightAtMost p _ K 1 (G g)
 
@@ -92,11 +92,11 @@ def BoundedWittNullstellensatz : Prop := ∀ (ι : Type) [Fintype ι] [Decidable
 def BoundedNonvanishingDescent : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (𝒟 : AlgebraicPresentation ι) (g : ℕ), 𝒟.Bounds19 g →
   ∃ t ≤ G g, ∀ a : ℕ, ∃ e k : ℕ, e + k ≤ G (g + a) ∧
     ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p], p ≠ 2 →
-    ∀ (u : ι) (τ : ι → ℝ) (t₀ γ : ℝ) (P R : JetCoeffIndex K 2 ι) (x₀ : CoordinateFamily p ι K), (∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) →
+    ∀ (u : ι) (τ : ι → ℝ) (t₀ γ : ℝ) (P R : UniformCoordPolynomial K 2 ι) (x₀ : CoordinateFamily p ι K), (∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) →
       P ∈ weightAtMost p _ K τ γ → P ∈ weightAtMost p _ K 1 g → R ∈ weightAtMost p _ K 1 g →
       (∀ x : CoordinateFamily p ι K, isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E x → ev K _ x P = (x u).coeff 0 ^ p * ev K _ x R) →
       isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E x₀ → ev K _ x₀ P ≠ 0 →
-      ∃ Y B : JetCoeffIndex K 2 ι, Y ∈ weightAtMost p _ K τ (a * γ + t * t₀) ∧ Y ∈ weightAtMost p _ K 1 k ∧ B ∈ weightAtMost p _ K 1 k ∧
+      ∃ Y B : UniformCoordPolynomial K 2 ι, Y ∈ weightAtMost p _ K τ (a * γ + t * t₀) ∧ Y ∈ weightAtMost p _ K 1 k ∧ B ∈ weightAtMost p _ K 1 k ∧
         wittEvalZeroPow p K 𝒟.E ^ e * (Y - wittEvalZeroPow p K (X u) ^ a * B) ∈ weightedRelationSpace2 p K 𝒟.rel k ∧ ev K _ x₀ Y ≠ 0
 
 def augmentedRelations2 {ι κ : Type} (ρ : κ → MvPolynomial ι ℤ) (E : MvPolynomial ι ℤ) (u : ι) (a e : ℕ) :
@@ -106,7 +106,7 @@ def augmentedRelations2 {ι κ : Type} (ρ : κ → MvPolynomial ι ℤ) (E : Mv
 def liftedRelationBound : Prop := ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (ρ : κ → MvPolynomial ι ℤ) (E : MvPolynomial ι ℤ)
   (u : ι) (d a e k g : ℕ), d + a + e + k ≤ g → E.totalDegree ≤ g → ∀ k' ≥ G g,
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (τ : ι ⊕ Fin 3 → ℝ) (γ' : ℝ) (γ : ℕ → ℝ)
-    (Y B : Fin d → JetCoeffIndex K 2 ι), (∀ i, Y i ∈ weightAtMost p _ K (τ ∘ .inl) γ' ∧ Y i ∈ weightAtMost p _ K 1 k ∧ B i ∈ weightAtMost p _ K 1 k ∧
+    (Y B : Fin d → UniformCoordPolynomial K 2 ι), (∀ i, Y i ∈ weightAtMost p _ K (τ ∘ .inl) γ' ∧ Y i ∈ weightAtMost p _ K 1 k ∧ B i ∈ weightAtMost p _ K 1 k ∧
       wittEvalZeroPow p K E ^ e * (Y i - wittEvalZeroPow p K (X u) ^ a * B i) ∈ weightedRelationSpace2 p K ρ k) →
     d * (γ' + e * τ (.inr 1)) ≤ γ 0 →
     ∏ i, wittFrobeniusSubstitution p _ K (X (.inr 1, i)) ^ e * pull p K 2 (fun l => (.inl l, i)) (Y i) ∈

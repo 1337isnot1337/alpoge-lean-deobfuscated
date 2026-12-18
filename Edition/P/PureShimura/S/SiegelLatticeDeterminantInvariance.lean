@@ -14,9 +14,9 @@ set_option pp.deepTerms false
 set_option pp.deepTerms.threshold 6
 set_option pp.maxSteps 400
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix Complex
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli bound_of_combined_polynomial_families IsReduced3)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel IsReduced3)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 variable {g M : ℕ} {τ : CoordinateFamily g} {S : Matrix (SymplecticIndex g) (Fin g) ℝ} {β : ℝ}
 
@@ -24,7 +24,7 @@ def IsIntegralLagrangian (S : Matrix (SymplecticIndex g) (Fin g) ℝ) : Prop := 
   ∃ Z : Matrix (SymplecticIndex g) (Fin g) ℤ, S = Z.map (Int.castRingHom ℝ)
 def periodDeterminant (τ : CoordinateFamily g) (S : Matrix (SymplecticIndex g) (Fin g) ℝ) : ℝ := (Sᵀ * extendModuli τ * S).det
 def complexPeriodDet (τ : CoordinateFamily g) (S : Matrix (SymplecticIndex g) (Fin g) ℝ) : ℂ := (periodGraphQuotient τ * S.map ofReal).det
-def nu2 (M : ℕ) (τ : CoordinateFamily g) : ℝ := (‖bound_of_combined_polynomial_families M τ‖ ^ 2) ^ 2 * (τ.map im).det
+def nu2 (M : ℕ) (τ : CoordinateFamily g) : ℝ := (‖thetaConstantAtLevel M τ‖ ^ 2) ^ 2 * (τ.map im).det
 
 theorem eq_re_add_im (τ : CoordinateFamily g) : τ = local_rules (τ.map re) + I • local_rules (τ.map im) :=
   Matrix.ext fun i j => (re_add_im (τ i j)).symm.trans (congrArg _ (mul_comm _ _))
@@ -196,4 +196,4 @@ theorem exists_lower_upper_bounds : ∃ ε > 0, ∃ C ≥ 0, ∀ τ ∈ siegelPr
   exact mul_le_mul (by have := (pi_norm_le_iff_of_nonneg (abs_nonneg C)).2 fun i => (d2 i).trans (le_abs_self C); gcongr)
     ((le_mul_of_one_le_left r.1.2.det_pos.le k1_2).trans_eq (by rw [mul_assoc, k2, mul_one])) r.1.2.det_pos.le (by positivity)
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

@@ -48,8 +48,8 @@ theorem exists_rat_linear_of_rat_on_lattice (he : IsSymplecticProjection Ω e) {
       obtain ⟨u, hu, rfl⟩ := hw
       exact hx u hu
     | zero => simp [sym]
-    | add a b _ _ ha hb => rw [hBetaLe5.sym_add_left, ha, hb, add_zero]
-    | smul t a _ ha => rw [hBetaLe5.sym_smul_left, ha, mul_zero]
+    | add a b _ _ ha hb => rw [PiIExponential.sym_add_left, ha, hb, add_zero]
+    | smul t a _ ha => rw [PiIExponential.sym_smul_left, ha, mul_zero]
   have kill : ∀ x, (∀ u ∈ U, sym (withTensor u) x = 0) → e x = 0 := fun x hx =>
     eq_zero_of_pairing_eq_zero he fun y => hSymSpan x hx _ ((hU _).1 (he.idempotent y))
   let B : LinearMap.BilinForm ℚ (RatCharSpace (Fin g)) := LinearMap.mk₂ ℚ hyPolar ratSymp_add_left
@@ -84,14 +84,14 @@ theorem exists_rat_linear_of_rat_on_lattice (he : IsSymplecticProjection Ω e) {
   induction (gen ▸ Submodule.mem_top : l ∈ Submodule.span ℤ (S : Set _)) using Submodule.span_induction with
   | mem l hl =>
     obtain ⟨k, hk⟩ := Finset.dvd_prod_of_mem n hl
-    exact ⟨(k : ℤ) • m l, by rw [hk, mul_nsmul, hm, hBetaLe5.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul]⟩
-  | zero => exact ⟨0, by simp [hBetaLe5.latticePoint_zero]⟩
+    exact ⟨(k : ℤ) • m l, by rw [hk, mul_nsmul, hm, PiIExponential.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul]⟩
+  | zero => exact ⟨0, by simp [PiIExponential.latticePoint_zero]⟩
   | add l l' _ _ a a' =>
     obtain ⟨k, hk⟩ := a
     obtain ⟨k', hk'⟩ := a'
-    exact ⟨k + k', by rw [hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_add, map_add, smul_add, hk, hk']⟩
+    exact ⟨k + k', by rw [PiIExponential.latticePoint_add, PiIExponential.latticePoint_add, map_add, smul_add, hk, hk']⟩
   | smul z l _ a =>
     obtain ⟨k, hk⟩ := a
-    exact ⟨z • k, by rw [hBetaLe5.latticePoint_zsmul, hBetaLe5.latticePoint_zsmul, map_smul, smul_comm, hk]⟩
+    exact ⟨z • k, by rw [PiIExponential.latticePoint_zsmul, PiIExponential.latticePoint_zsmul, map_smul, smul_comm, hk]⟩
 
 end PeriodLatticeRealization.ConcreteEstimates.VanishingSectionExists

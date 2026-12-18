@@ -71,10 +71,10 @@ noncomputable instance (A : AbelianVariety3 F) (i : F →+* R) : AddCommGroup (C
 
 def CoordinateFamily.hom {A : AbelianVariety3 F} {i : F →+* R} (P : CoordinateFamily A i) : spec i ⟶ A.X := Additive.toMul P
 
-noncomputable def CoordinateFamily.exists_morphism_of_point_map {A : AbelianVariety3 F} {i : F →+* R} (P : CoordinateFamily A i) : Spec (.of R) ⟶ A.X.left :=
+noncomputable def CoordinateFamily.schemeHom {A : AbelianVariety3 F} {i : F →+* R} (P : CoordinateFamily A i) : Spec (.of R) ⟶ A.X.left :=
   P.hom.left
 
-theorem CoordinateFamily.ext {A : AbelianVariety3 F} {i : F →+* R} {P Q : CoordinateFamily A i} (h : P.exists_morphism_of_point_map = Q.exists_morphism_of_point_map) : P = Q :=
+theorem CoordinateFamily.ext {A : AbelianVariety3 F} {i : F →+* R} {P Q : CoordinateFamily A i} (h : P.schemeHom = Q.schemeHom) : P = Q :=
   Over.OverMorphism.ext (f := P.hom) (g := Q.hom) h
 
 noncomputable def CoordinateFamily.map (A : AbelianVariety3 F) {i : F →+* R} {i' : F →+* R'} (ψ : R →+* R')
@@ -98,12 +98,12 @@ noncomputable instance (A : AbelianVariety3 K) : DistribMulAction (absoluteGaloi
   smul g P := CoordinateFamily.map A (g.1 : AlgNumbers →+* AlgNumbers) (galois_comp_algebra_map g) P
   one_smul P := by
     apply CoordinateFamily.ext
-    show specMap2 (RingHom.id AlgNumbers) ≫ P.exists_morphism_of_point_map = _
+    show specMap2 (RingHom.id AlgNumbers) ≫ P.schemeHom = _
     simp [specMap2]
   mul_smul g h P := by
     apply CoordinateFamily.ext
-    show specMap2 ((g.1 : AlgNumbers →+* AlgNumbers).comp (h.1 : AlgNumbers →+* AlgNumbers)) ≫ P.exists_morphism_of_point_map =
-      specMap2 (g.1 : AlgNumbers →+* AlgNumbers) ≫ specMap2 (h.1 : AlgNumbers →+* AlgNumbers) ≫ P.exists_morphism_of_point_map
+    show specMap2 ((g.1 : AlgNumbers →+* AlgNumbers).comp (h.1 : AlgNumbers →+* AlgNumbers)) ≫ P.schemeHom =
+      specMap2 (g.1 : AlgNumbers →+* AlgNumbers) ≫ specMap2 (h.1 : AlgNumbers →+* AlgNumbers) ≫ P.schemeHom
     simp [specMap2]
   smul_zero g := map_zero (CoordinateFamily.map A _ (galois_comp_algebra_map g))
   smul_add g := map_add (CoordinateFamily.map A _ (galois_comp_algebra_map g))
@@ -134,9 +134,9 @@ noncomputable def ev {R : Type} [CommRing R] {Y : Scheme} (P : Spec (.of R) ⟶ 
 structure IsNormalizedExponential {F : ComplexSubfield} {X : AbelianVariety3 F} {σ : F →+* ℂ} {I : Type} [Fintype I] {U : X.X.left.Opens}
     (t : I → Γ(X.X.left, U)) (u : (I → ℂ) →+ CoordinateFamily X σ) : Prop where
   surj : Function.Surjective u
-  holomorphic : ∀ (V : X.X.left.Opens) (s : Γ(X.X.left, V)), IsOpen {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V} ∧
-    DifferentiableOn ℂ (fun z => ev (u z).exists_morphism_of_point_map V s) {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V}
-  mem : ⊤ ≤ (u 0).exists_morphism_of_point_map ⁻¹ᵁ U
-  deriv : HasFDerivAt (fun z i => ev (u z).exists_morphism_of_point_map U (t i)) (ContinuousLinearMap.id ℂ (I → ℂ)) 0
+  holomorphic : ∀ (V : X.X.left.Opens) (s : Γ(X.X.left, V)), IsOpen {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V} ∧
+    DifferentiableOn ℂ (fun z => ev (u z).schemeHom V s) {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V}
+  mem : ⊤ ≤ (u 0).schemeHom ⁻¹ᵁ U
+  deriv : HasFDerivAt (fun z i => ev (u z).schemeHom U (t i)) (ContinuousLinearMap.id ℂ (I → ℂ)) 0
 
 end AbelianVarietyGalois

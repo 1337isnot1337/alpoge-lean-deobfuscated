@@ -18,29 +18,29 @@ variable {B : Subalgebra ℂ ℂ⸨X⸩} {k d : ℕ} {φ f : B} {b : Fin k → B
   {Δ : MvPolynomial (Fin 1) ℂ} {x : ℂ × ℂ → B →ₐ[ℂ] ℂ}
 
 private theorem exists_enum_fiber (H : FiberBasisData φ f b u x) {T : ℂ} (hT : (u.F T).Separable) :
-    ∃ z : Fin k → ℂ × ℂ, BijOn z univ (u.saturated_of_lift_base {T}) := by
+    ∃ z : Fin k → ℂ × ℂ, BijOn z univ (u.separableRootLocus {T}) := by
   obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration H.pos (H.fiber_ncard_of_separable hT)
   have hb := H.bijOn_chart_fiber hT
-  choose z hz hxz using fun i => hb.surjOn (hr ▸ mem_range_self i : w i ∈ periodPoints2 φ T)
+  choose z hz hxz using fun i => hb.surjOn (hr ▸ mem_range_self i : w i ∈ algHomFiber φ T)
   refine ⟨z, fun i _ => hz i, fun i _ j _ hij => hw (by rw [← hxz, hij, hxz]), fun v hWitness => ?_⟩
   obtain ⟨i, hi⟩ : x v ∈ range w := hr ▸ hb.mapsTo hWitness
   exact ⟨i, mem_univ i, hb.injOn (hz i) hWitness (by rw [hxz, hi])⟩
 
 theorem FiberBasisData.exists_denominator_poly (H : FiberBasisData φ f b u x) (hM : RegularFunctionFacts) (hS : (planeCurvePropagation u Δ).IsFiniteCover)
     (hL : DetectsSeparableFibers u Δ) : ∃ G : ℂ[X], (∀ T, (u.F T).Separable → G.eval T ≠ 0) ∧
-      ∀ h, IsLocallyBoundedRegular u Δ h → ∃ y, ∀ z ∈ u.saturated_of_lift_base univ, G.eval z.1 * h z = x z y := by
-  have hn : ∀ T, (u.F T).Separable → (u.saturated_of_lift_base {T}).ncard = k := fun T hT => by
+      ∀ h, IsLocallyBoundedRegular u Δ h → ∃ y, ∀ z ∈ u.separableRootLocus univ, G.eval z.1 * h z = x z y := by
+  have hn : ∀ T, (u.F T).Separable → (u.separableRootLocus {T}).ncard = k := fun T hT => by
     have hb := H.bijOn_chart_fiber hT
     rw [← hb.injOn.ncard_image, hb.image_eq, H.fiber_ncard_of_separable hT]
   have tr : ∀ h, IsLocallyBoundedRegular u Δ h → ∃ p : Fin k → ℂ[X], ∀ T, (u.F T).Separable → ∀ z : Fin k → ℂ × ℂ,
-      BijOn z univ (u.saturated_of_lift_base {T}) → ∀ a, (p a).eval T = ∑ i, x (z i) (b a) * h (z i) := fun h hh => by
+      BijOn z univ (u.separableRootLocus {T}) → ∀ a, (p a).eval T = ∑ i, x (z i) (b a) * h (z i) := fun h hh => by
     choose p hp using fun a => ((H.eval_isLocallyBoundedRegular Δ (b a)).mul hM hS hh).exists_poly_sum_over_fiber hM hS hL H.pos hn
     refine ⟨p, fun T hT z hz a => ?_⟩
     rw [← hp a T hT, ← finsum_mem_eq_of_bijOn z hz fun _ _ => rfl, finsum_mem_univ, finsum_eq_sum_of_fintype]
     rfl
   choose t ht using fun a' => tr _ (H.eval_isLocallyBoundedRegular Δ (b a'))
   set M : Matrix (Fin k) (Fin k) ℂ[X] := Matrix.of fun a a' => t a' a with hMDef
-  have hV : ∀ T, (u.F T).Separable → ∀ z : Fin k → ℂ × ℂ, BijOn z univ (u.saturated_of_lift_base {T}) →
+  have hV : ∀ T, (u.F T).Separable → ∀ z : Fin k → ℂ × ℂ, BijOn z univ (u.separableRootLocus {T}) →
       (Matrix.of fun i a => x (z i) (b a)).det ≠ 0 := fun T hT z hz =>
     have hb := (H.bijOn_chart_fiber hT).comp hz
     H.basis.det_eval_basis_ne_zero (w := x ∘ z) (injOn_univ.1 hb.injOn) fun i => hb.mapsTo (mem_univ i)
@@ -55,7 +55,7 @@ theorem FiberBasisData.exists_denominator_poly (H : FiberBasisData φ f b u x) (
   · obtain ⟨p, hp⟩ := tr h hh
     refine ⟨∑ a, aeval φ (M.cramer p a) * b a, fun v hWitness => ?_⟩
     obtain ⟨z, hz⟩ := exists_enum_fiber H hWitness.2.1
-    obtain ⟨j, -, rfl⟩ := hz.surjOn (⟨rfl, hWitness.2⟩ : v ∈ u.saturated_of_lift_base {v.1})
+    obtain ⟨j, -, rfl⟩ := hz.surjOn (⟨rfl, hWitness.2⟩ : v ∈ u.separableRootLocus {v.1})
     set T := (z j).1
     have key : (Matrix.of fun i a => x (z i) (b a)).transpose.mulVec
         (fun i => M.det.eval T * h (z i) - ∑ a, (M.cramer p a).eval T * x (z i) (b a)) = 0 := by
@@ -87,10 +87,10 @@ private theorem dvd_of_pow_dvd_mul_pow {R : Type*} [CommRing R] [IsDomain R] [Is
 
 theorem FiberBasisData.exists_eq_eval_of_bounded (H : FiberBasisData φ f b u x) (hM : RegularFunctionFacts) (hS : (planeCurvePropagation u Δ).IsFiniteCover)
     (hL : DetectsSeparableFibers u Δ) (hB : IsIntegrallyClosed B) {h : ℂ × ℂ → ℂ} (hh : IsLocallyBoundedRegular u Δ h) :
-    ∃ y, ∀ z ∈ u.saturated_of_lift_base univ, h z = x z y := by
+    ∃ y, ∀ z ∈ u.separableRootLocus univ, h z = x z y := by
   obtain ⟨G, hG, hy⟩ := H.exists_denominator_poly hM hS hL
   choose y hy using fun n => hy _ (hh.pow hM hS n)
-  have hEvalG : ∀ z ∈ u.saturated_of_lift_base univ, x z (aeval φ G) = G.eval z.1 := fun z hz => by
+  have hEvalG : ∀ z ∈ u.separableRootLocus univ, x z (aeval φ G) = G.eval z.1 := fun z hz => by
     rw [← aeval_algHom_apply, coe_aeval_eq_eval, (H.point z hz).1]
   have hg : aeval φ G ≠ 0 := fun e => by
     obtain ⟨T, hT⟩ := H.cofinite.exists

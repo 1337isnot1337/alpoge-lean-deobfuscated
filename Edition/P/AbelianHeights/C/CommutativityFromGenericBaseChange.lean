@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -116,4 +116,4 @@ theorem model_commutative_of_generic_fiber : CommutativityReduction := by
       (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ pullback.fst G.hom f) h5)).trans
         (Category.assoc _ _ _)))
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

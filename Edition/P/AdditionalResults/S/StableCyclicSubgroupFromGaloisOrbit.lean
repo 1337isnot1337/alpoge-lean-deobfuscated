@@ -112,9 +112,9 @@ theorem stable_cyclic_of_galois_orbit : ModularUnlikelyIntersections.G.HodgeDeco
       have hg0 : ((CyclicIsogenyBounds.legendreCurveAt l).toAffine⁄(AlgebraicClosure F)).Nonsingular (σ x0) (σ hyPos) :=
         (WeierstrassCurve.Affine.baseChange_nonsingular (W := (CyclicIsogenyBounds.legendreCurveAt l).toAffine)
           (σ : AlgebraicClosure F →ₐ[F] AlgebraicClosure F).injective x0 hyPos).mpr h0
-      have hMapSome : CyclicIsogenyBounds.is_galois_of_algebraic_alg_closed (CyclicIsogenyBounds.legendreCurveAt l) σ (.some x0 hyPos h0) = .some (σ x0) (σ hyPos) hg0 := rfl
+      have hMapSome : CyclicIsogenyBounds.galoisPointMap (CyclicIsogenyBounds.legendreCurveAt l) σ (.some x0 hyPos h0) = .some (σ x0) (σ hyPos) hg0 := rfl
       obtain ⟨h4, hMapSigmaPoint⟩ := hms (σ x0) (σ hyPos) hg0
-      have hMapGaloisPoint : m (CyclicIsogenyBounds.is_galois_of_algebraic_alg_closed (CyclicIsogenyBounds.legendreCurveAt l) σ (.some x0 hyPos h0)) =
+      have hMapGaloisPoint : m (CyclicIsogenyBounds.galoisPointMap (CyclicIsogenyBounds.legendreCurveAt l) σ (.some x0 hyPos h0)) =
           ModularUnlikelyIntersections.G.pointConjFixed (τ : ℂ →+* ℂ) (l : ℂ) (hF' (l : ℂ) l.2) (.some (ι x0) (ι hyPos) hxy) := by
         rw [hMapSome, hMapSigmaPoint]
         unfold ModularUnlikelyIntersections.G.pointConjFixed

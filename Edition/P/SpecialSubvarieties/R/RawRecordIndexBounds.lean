@@ -16,7 +16,7 @@ noncomputable section
 namespace ShimuraComponentBounds.C
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial Filter Topology PureShimuraBounds2 PureShimuraBounds2.HeightSizeComparisons
 open Siegel2 (CoordinateFamily)
-open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding archimedeanSum sym_unsym_of_transpose_eq analyticAt_sym_apply sym_injective sym_transpose2)
+open Siegel2.AnalyticUniformization (sym upperTriangularCoords archimedeanSum sym_unsym_of_transpose_eq analyticAt_sym_apply sym_injective sym_transpose2)
 open GrowthBounds.GraphParametrization (complexDegreeBound_mono_degree complexDegreeBound_mono_list complexDegreeBound_mul smooth_and_partial_bound)
 open ZilberPink3.C.SmallPointGapAndCounting (count2 analyticAt_coord analyticAt_upper_left_block tau_coords_mem_iff)
 open PureShimura2.N.HeightCounting (exists_scale_ball holomorphic)
@@ -35,7 +35,7 @@ theorem raw_record_index_holds : approxClosure fun 𝔉 c => ZeroSetCurvePropert
     ((mul_le_mul_of_nonneg_right (Nat.cast_le.2 l) (Real.rpow_nonneg (zero_le_one.trans y) _)).trans_lt hc)
 
 theorem raw_record_index_bound [Fintype κ] (netParams : EffectiveModularRelations.existsCountingInput) (coe : ZilberPink3.C.PeriodDomainCompatibility) (theta_series_analytic_derivative : ZilberPink3.C.ThetaSeriesAnalyticDerivative) (hStep53 : Siegel2.AnalyticUniformization.hJCube) (uniform_coordinate_definability : PfaffianTupleParametrization) (hRelation3 : GrowthBounds.Good (g + 1) M b)
-    (h1 : b ≤ Z) (h2 : g + r ≤ Z) (h3 : n ≤ Z) (hSpecialLinear3 : ContainsSpecialLinear2 Z) (ce : HasBoundedAnalyticChart B.D θ Z 𝔉) : ZeroSetCurveProperty r M B θ 𝔉 n (A 22 Z) := by
+    (h1 : b ≤ Z) (h2 : g + r ≤ Z) (h3 : n ≤ Z) (hSpecialLinear3 : ScaleAtLeast65536 Z) (ce : HasBoundedAnalyticChart B.D θ Z 𝔉) : ZeroSetCurveProperty r M B θ 𝔉 n (A 22 Z) := by
   classical
   intro e ι hIotaSpec β _ Y S v f Q he en hIndexSpec hY hf hQ hS hc
   have hTowerData := GrowthBounds.RegularZeroBounds.complex_degree_closure_rules
@@ -55,7 +55,7 @@ theorem raw_record_index_bound [Fintype κ] (netParams : EffectiveModularRelatio
   obtain ⟨K, hK⟩ := GrowthBounds.RegularZeroBounds.scheme_class_from_zero_bound I L _ _ b1 (by decide) hLatticeSpec hLatticeBound
   obtain ⟨F, f1, f2⟩ := GrowthBounds.C.exists_finset_same_zero_locus (Set.range f)
   obtain ⟨F', hFieldSpec, hFieldBound⟩ := GrowthBounds.C.exists_finset_same_zero_locus (Set.range Q)
-  have hSymFixed : ∀ t, sym (projective_chart_result_of_embedding (τ t)) = τ t := fun t => sym_unsym_of_transpose_eq (widthFactor t).1.1
+  have hSymFixed : ∀ t, sym (upperTriangularCoords (τ t)) = τ t := fun t => sym_unsym_of_transpose_eq (widthFactor t).1.1
   choose k hLower8 hPowEq19 using fun n' : F => show ∃ k ≤ n, n'.1.IsHomogeneous k by
     obtain ⟨j, hj⟩ := f1 n'.2
     exact hj ▸ (hf j).1
@@ -79,7 +79,7 @@ theorem raw_record_index_bound [Fintype κ] (netParams : EffectiveModularRelatio
   obtain ⟨_, m1, _, hRhoInvMulRho, d, ζ, g1, g2, hComp, hCompSecond, hSizeBound, hGLe, hDoubleG⟩ := count2 (N := F ⊕ F') (B := archimedeanSum (g + r) ⊕ Fin a)
     (ψ := Sum.elim (fun P p => eval (fun i => MixedShimura2.co M (sym (p.2 ∘ .inl)) i.1 * u (p.2 ∘ .inr) i.2) P.1)
       fun P p => eval (Sum.elim p.1 (lexKey ((sym (p.2 ∘ .inl), w (p.2 ∘ .inr)) : B.P r))) P.1)
-    GrowthBounds.C.weierstrass_division_holds PfaffianCounting.A.function_span_algebra hTowerData netParams K (L := L) (y := fun t => Sum.elim (projective_chart_result_of_embedding (τ t)) (z t)) (continuous_pi (by
+    GrowthBounds.C.weierstrass_division_holds PfaffianCounting.A.function_span_algebra hTowerData netParams K (L := L) (y := fun t => Sum.elim (upperTriangularCoords (τ t)) (z t)) (continuous_pi (by
       rintro (i | i)
       exacts [((smooth_and_partial_bound hTowerData (hLowerBound _ _) hFinitenessBranch.bounded_partials).1 0).continuous, (continuous_apply i).comp hFinitenessBranch.hAnalytic2.continuous]))
     (fun t t' h => slotLabels (Prod.ext ((hSymFixed t).symm.trans ((congrArg sym (funext fun i => congrFun h (.inl i))).trans (hSymFixed t')))
@@ -91,7 +91,7 @@ theorem raw_record_index_bound [Fintype κ] (netParams : EffectiveModularRelatio
       · refine (AnalyticOnNhd.eval_mvPolynomial P.1 _ trivial).comp (analyticAt_pi_iff.2 ?_)
         rintro (i | i)
         exacts [analyticAt_pi_iff.1 analyticAt_fst i, analyticAt_pi_iff.1
-          ((a3 (Sum.elim (projective_chart_result_of_embedding (τ t)) (z t)) (hFinitenessBranch.mem_chart_domain t)).comp_of_eq analyticAt_snd rfl) i])
+          ((a3 (Sum.elim (upperTriangularCoords (τ t)) (z t)) (hFinitenessBranch.mem_chart_domain t)).comp_of_eq analyticAt_snd rfl) i])
     (Sum.elim (fun i t => s t * MixedShimura2.co M (τ t) i.1 * u (z t) i.2) fun i t => lexKey ((τ t, w (z t)) : B.P r) i)
     (Sum.elim (fun P => rename (.inr ∘ .inl) P.1) fun P => rename (Sum.map id .inr) P.1) (D := A 16 Z + A 16 Z) (by
       rintro (i | i | i)
@@ -152,15 +152,15 @@ theorem main_statement_holds4 (H : AnalyticDiscComparisons.PointCountHypotheses)
     (hRelation3 : ∀ g M, ZilberPink3.logT 5 g M → GrowthBounds.Good g M (GrowthBounds.E 20 M)) (F S) : RecordBoundImplication F S := fun uniform_coordinate_definability G ge hGrowthCond g M lv r B R hAffineType sd => by
   have l : logT M R := ⟨lv.1, lv.dvd_of_le three_pos (le_trans (by omega) (GrowthBounds.le_E 6 _)), (GrowthBounds.le_E 95 M).trans hAffineType.1⟩
   obtain ⟨K, ζ, z, b₀, exists_injective_family_of_distinct_fibers, i⟩ := hGrowthCond B.D M R sd l
-  have u := J.le_ground_apply G.toGroundRelation
-  have hRestrictLe : ContainsSpecialLinear2 (F R) := sd.1.trans (u R)
+  have u := J.le_ground_apply G.toMonotoneWithAckermannLowerBound
+  have hRestrictLe : ScaleAtLeast65536 (F R) := sd.1.trans (u R)
   have fa : ∀ {j} x, j ≤ 9 → A j x ≤ F x := fun x h => (Setup6.ack_iterate_mono_index h).trans (G.le x)
   have hAckSevenLe : ∀ x, ack 7 x ≤ F x := fun x => le_trans (ack_le_ack (by decide) le_rfl) (G.hAtZero3 x)
   obtain ⟨b, hb⟩ : ∃ b, b = A 3 (F R) := ⟨_, rfl⟩
   have b1 : F R ≤ b := hb ▸ Setup6.standardProductBasis le_rfl
   have b2 : b ≤ F (F R) := hb ▸ fa _ (by decide)
-  have hRLeIterate : R ≤ F^[5] R := ShimuraComponentBounds.iterate_mono_count G.toGroundRelation (m := 0) (by decide) R
-  have entriesBoundedBy2 : ContainsSpecialLinear2 (F^[5] R) := sd.1.trans hRLeIterate
+  have hRLeIterate : R ≤ F^[5] R := ShimuraComponentBounds.iterate_mono_count G.toMonotoneWithAckermannLowerBound (m := 0) (by decide) R
+  have entriesBoundedBy2 : ScaleAtLeast65536 (F^[5] R) := sd.1.trans hRLeIterate
   have := embedInterval H ho hCentral4 ignoreExtra un no hbMem pow_bound_le_counting_bound l.1 l.2.1 ((S.C B.D).base M l.1 l.2.1).1
     (li 1 ![ζ] _ hRestrictLe (le_trans (by decide) hRestrictLe) fun i => by rwa [Subsingleton.elim i 0]) (ge B.D R b sd b1).1 ce sg
     (ac B.D _ K M 1 _ _ b i (hb ▸ ThetaChartSetup.ack_iterate_mono_right 3 exists_injective_family_of_distinct_fibers)) (raw_record_index_holds (r := r) (M := M) (n := R)) (Z := F^[5] R)
@@ -169,5 +169,5 @@ theorem main_statement_holds4 (H : AnalyticDiscComparisons.PointCountHypotheses)
   refine raw_record_index_holds.up _ _ _ _ this (fun y ⟨P, p1, p2⟩ => ⟨P, ThetaChartSetup.matrix_inverse_bound_mono p1 ((u R).trans b1), ThetaChartSetup.change_of_basis_bound_antitone p2 (one_div_le_one_div_of_le
     (Nat.cast_pos.2 (lt_of_lt_of_le (by decide) sd.1)) (Nat.cast_le.2 ((u R).trans b1)))⟩) ?_
   exact (Setup6.segmentProfile entriesBoundedBy2 (Setup6.standardProductBasis le_rfl) (Setup6.segmentProfile entriesBoundedBy2 (Setup6.standardProductBasis le_rfl) (Setup6.segmentProfile entriesBoundedBy2 (Setup6.standardProductBasis le_rfl) le_rfl))).trans ((Setup6.ack_iterate_mono_index (k := 9 * 3) (by decide)).trans
-    ((ShimuraComponentBounds.ackIterate_le_iterate G.toGroundRelation 3 _).trans ((Function.iterate_add_apply F 3 5 R).ge.trans (ShimuraComponentBounds.iterate_mono_count G.toGroundRelation (by decide) R))))
+    ((ShimuraComponentBounds.ackIterate_le_iterate G.toMonotoneWithAckermannLowerBound 3 _).trans ((Function.iterate_add_apply F 3 5 R).ge.trans (ShimuraComponentBounds.iterate_mono_count G.toMonotoneWithAckermannLowerBound (by decide) R))))
 end ShimuraComponentBounds.C

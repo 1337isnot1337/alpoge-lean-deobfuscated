@@ -58,7 +58,7 @@ structure ArithmeticData (D : V.X.IdealSheafData) where
   hThetaNe3 : θ ≠ 0
   hThetaGenerates : IntermediateField.adjoin ℚ {(θ : k)} = ⊤
   hCoordsGenerate : IntermediateField.adjoin ℚ (Set.range (V.thetaInterleavedCoords θ)) = ⊤
-  shiftDerivation : Basis (Fin V.dim) V.K (Derivation ℚ V.K V.K)
+  basisOfQDerivations : Basis (Fin V.dim) V.K (Derivation ℚ V.K V.K)
   r : ℕ
   g : Fin r → MvPolynomial (Fin (2 * V.M + 1 + 1)) ℤ
   deg : Fin r → ℕ
@@ -75,9 +75,9 @@ noncomputable def ArithmeticData.toPair2 {D : V.X.IdealSheafData} (d : V.Arithme
   x := V.thetaInterleavedCoords d.θ
   x_zero := V.thetaCoords_zero d.θ
   x_ne := V.thetaCoords_ne_zero d.θ d.hThetaNe3
-  auxProof := d.hCoordsGenerate
+  coordinatesGenerateField := d.hCoordsGenerate
   n := V.dim
-  shiftDerivation := d.shiftDerivation
+  basisOfQDerivations := d.basisOfQDerivations
   r := d.r
   g := d.g
   deg := d.deg

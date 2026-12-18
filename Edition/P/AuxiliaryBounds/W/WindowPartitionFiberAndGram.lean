@@ -74,9 +74,9 @@ theorem exists_delta_fiber_dist_le (hW : StandardWindowConventions) {N' : Finset
   have hA' := fiberCardBounds.isDecreasingProfile_interpolate hA hC hAC htm hWeightLeDiff hWeightZeroOut hWeightZeroHigh (s := 1 - (N'.card : ℝ≥0)⁻¹) tsub_le_self
   have hC' := fiberCardBounds.isDecreasingProfile_interpolate hA hC hAC htm hWeightLeDiff hWeightZeroOut hWeightZeroHigh hu1
   have hd := dist_sq_shiftedStep_eq S hA' hC' hA hC hE s
-  have hCutIntegrable : ∀ {a : ℕ → ℝ → ℝ≥0}, IsDecreasingProfile n a → ∀ i, LogIntegration.integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (a i) μ : ℝ)) :=
+  have hCutIntegrable : ∀ {a : ℕ → ℝ → ℝ≥0}, IsDecreasingProfile n a → ∀ i, LogIntegration.IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (a i) μ : ℝ)) :=
     fun ha i => LogIntegration.bounded_measurable_cut_weight (ha.1 i) (fun μ _ => ha.2.1.choose_spec i μ)
-  have hDiffIntegrable : ∀ i, LogIntegration.integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p ((A - C) i) μ : ℝ)) :=
+  have hDiffIntegrable : ∀ i, LogIntegration.IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p ((A - C) i) μ : ℝ)) :=
     fun i => LogIntegration.bounded_measurable_cut_weight ((hA.1 i).sub (hC.1 i)) (fun μ _ => tsub_le_self.trans (hBA i μ))
   have hCoeffBound15 : ∀ i < n, weightDistSq p (ZeroEstimates.cut2 p ((fun m μ => C m μ + (1 - (N'.card : ℝ≥0)⁻¹) * weightedIndicatorSum2 U (cellSlope n U A C) m μ) i))
         (ZeroEstimates.cut2 p (A i)) +
@@ -88,7 +88,7 @@ theorem exists_delta_fiber_dist_le (hW : StandardWindowConventions) {N' : Finset
     have hAInt := fiberCardBounds.isBoundedMeasurable_sq ((hCutIntegrable hA' i).sub2 (hCutIntegrable hA i))
     have hCInt := fiberCardBounds.isBoundedMeasurable_sq ((hCutIntegrable hC' i).sub2 (hCutIntegrable hC i))
     have hSqBound := ((hDiffIntegrable i).mul (hDiffIntegrable i)).const_mul2 (2 * ((N'.card : ℝ≥0)⁻¹ : ℝ) ^ 2)
-    have hConstIntegrable : LogIntegration.integral_add_logMeasure (fun _ : ℝ => δ' * (2 * (p : ℝ) * boundA + (p : ℝ) ^ 2)) :=
+    have hConstIntegrable : LogIntegration.IsBoundedMeasurable (fun _ : ℝ => δ' * (2 * (p : ℝ) * boundA + (p : ℝ) ^ 2)) :=
       ⟨measurable_const, _, fun _ => le_abs_self _⟩
     simp only [weightDistSq, weightInner]
     rw [LogIntegration.integral_sub_logMeasure hAInt hCInt]

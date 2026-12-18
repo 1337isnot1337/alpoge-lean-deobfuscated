@@ -25,10 +25,10 @@ theorem chart_gamma_existence (routing_lower_bound : GramDeterminantBounds) (map
     (hDMap2 : ∀ j, y.map (D j) = y * ∑ k, D j (X.U.x v (X.C.f k)) • X.C.B k v)
     (hind : LinearIndependent ℂ fun j k => D j (X.U.x v (X.ι k))) :
     ∃ 𝔫, MixedShimura2.TorsionMatrixCompatibility 𝔫 (sym v) ∧
-      (∀ j, ∃ Δ ∈ eval_smul_of_homogeneous 𝔫 (sym v), exists_periodic_growth_bound (F.embed2 (co M) c₀) (sym v) Δ = fun k => D j (X.U.x v (X.ι k))) ∧
+      (∀ j, ∃ Δ ∈ lieTangentSubspace 𝔫 (sym v), exists_periodic_growth_bound (F.embed2 (co M) c₀) (sym v) Δ = fun k => D j (X.U.x v (X.ι k))) ∧
       MixedShimura2.hFinMod 𝔫 (sym v) + z ≤ transcendenceDegreeOver K σ + growthRate K (co M (sym v)) ∧
-      (∃ T₀ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔫 (sym v), ∀ c k, co M T₀ k / co M T₀ c ∈ K) ∧
-      ∀ 𝔮 T₁, MixedShimura2.IsAdmissibleExtension 𝔮 T₁ → F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) K (sym v) ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔮 T₁) →
+      (∃ T₀ ∈ MixedShimura2.lieLocus 𝔫 (sym v), ∀ c k, co M T₀ k / co M T₀ c ∈ K) ∧
+      ∀ 𝔮 T₁, MixedShimura2.IsAdmissibleExtension 𝔮 T₁ → F.pointClosureOver (siegelBlockMatrices g r) (co M) K (sym v) ⊆ orbitSet (degree_closure_realization g r M) (MixedShimura2.lieLocus 𝔮 T₁) →
         ∃ γ ∈ degree_closure_realization g r M, ∃ nPrime, HasBoundedDuplicationModel (intToRat γ.1) 𝔫 nPrime ∧ nPrime ≤ 𝔮 ∧ MixedShimura2.IsAdmissibleExtension 𝔮 (act2 γ.1 (sym v)) := by
   classical
   have hW : ∀ u ∈ X.U.Ω, u ∈ X.C.W := fun u hu => X.full.all.1 ▸ hu
@@ -90,7 +90,7 @@ theorem chart_gamma_existence (routing_lower_bound : GramDeterminantBounds) (map
       simp only [map_sum, map_smul, map_zero, ← hch] at h1
       simpa using h1))
   obtain ⟨subsetWitness, hsub, -⟩ := hn.left_combined_of_linear_input _ ⟨_, hImageMem a ha, congrArg sym hsa⟩
-  have hws : ∀ w ∈ solutionDomain, sym (s w) ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 (sym v) := fun w hw => hsub ⟨_, hImageMem w hw, rfl⟩
+  have hws : ∀ w ∈ solutionDomain, sym (s w) ∈ MixedShimura2.lieLocus 𝔩 (sym v) := fun w hw => hsub ⟨_, hImageMem w hw, rfl⟩
   have hCoEqSmulCoords : ∀ u ∈ X.U.Ω, co M (sym u) = co M (sym u) c₀ • fun k => X.U.x u (X.ι k) := fun u hu => funext fun k => by
     rw [Pi.smul_apply, (X.rat u hu).2, smul_eq_mul, F.embed2, mul_div_cancel₀ _ (X.rat u hu).1]
   refine ⟨𝔩, subsetWitness, fun j => ⟨sym (fderiv ℂ s a fun i => D j (a i)), ?_, funext fun k => ?_⟩, ?_, ?_,

@@ -12,7 +12,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hPowDiv2
+namespace PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts
 open Matrix LatticeModel LatticeModel.TriBits
 open PureShimura2.IsPrimrecBoundedIndex (FlatConnectionData withinBounds_zero transport_map connection_trans frobenius_congr_mod_p span_le_comap isChartPlace_span_p flat_connection_self EtaleIdentityChart eq_zero_of_mem_all_pow)
 open Transfer4 (WeightedLieData)
@@ -28,7 +28,7 @@ include K ok
 variable (el : liftingProperty) (auxInput5 : ChartDerivationBasis) (w : IsPadicHenselRing p W) (ignoreExtra : Lift p σ)
 include el auxInput5 w ignoreExtra
 end LiftingHypotheses
-theorem initial_structure_frobenius_criterion (el : liftingProperty) (auxInput5 : ChartDerivationBasis) : InitialStructureAndFrobeniusCriterion := PureShimura2.hCoordBounds.ForAllLiftedCharts.up ( large_prime_weight_of_good_prime fun _ _ _ _ _ _ _ K _ _ _ _ ok _ _ e _ _ w ignoreExtra => by
+theorem initial_structure_frobenius_criterion (el : liftingProperty) (auxInput5 : ChartDerivationBasis) : InitialStructureAndFrobeniusCriterion := PureShimura2.FrobeniusChartsAndTransfer.ForAllLiftedCharts.up ( large_prime_weight_of_good_prime fun _ _ _ _ _ _ _ K _ _ _ _ ok _ _ e _ _ w ignoreExtra => by
   subst e
   exact ⟨K.exists_chart_instance_of_unit ok el auxInput5 w ignoreExtra, fun _ I => ⟨K.exists_extension_along_map el auxInput5 w ignoreExtra I, fun _ _ _ z _ => K.weight_lower_iff_frobenius_comm ok I z⟩⟩)
-end PureShimura2.hCoordBounds.hPowDiv2
+end PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts

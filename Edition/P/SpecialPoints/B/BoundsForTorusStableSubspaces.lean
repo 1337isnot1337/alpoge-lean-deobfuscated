@@ -12,16 +12,16 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.AdjointSeparation
 open PureShimura2 Matrix PureShimura2.LT PureShimura2.LT.A PureShimura2.L Complex Submodule PureShimura2.normProduct.RealRootApproximation PureShimura2.Lattice3.TorusWeightDecomposition
-variable {F G : Sc} {R : ℕ} {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : ShiftedBaseIndex D.n}
+variable {F G : Sc} {R : ℕ} {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : RationalSubspace D.n}
 
 theorem centralizer_eq_of_self_centralizing (a : ∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) : D.lieCenter 𝔱 = 𝔱 := Submodule.ext fun x => by
   rw [a x, Datum2.lieCenter]
   simp only [mem_iInf, LinearMap.mem_ker, mulVecLin_apply]
   exact forall₂_congr fun b _ => by rw [ad_mul_vec_antisymm, neg_eq_zero]
 
-theorem cast_zero2 : criterion_of_coordinate_denominators (0 : Vec2 D.n ℚ) = 0 := funext fun _ => Rat.cast_zero
-theorem auxWidth (x y : Vec2 D.n ℚ) : criterion_of_coordinate_denominators (x + y) = criterion_of_coordinate_denominators x + criterion_of_coordinate_denominators y := funext fun _ => Rat.cast_add _ _
-theorem cast_smul (t : ℚ) (x : Vec2 D.n ℚ) : criterion_of_coordinate_denominators (t • x) = (t : ℂ) • criterion_of_coordinate_denominators x := funext fun _ => Rat.cast_mul _ _
+theorem cast_zero2 : ratVecToComplex (0 : Vec2 D.n ℚ) = 0 := funext fun _ => Rat.cast_zero
+theorem auxWidth (x y : Vec2 D.n ℚ) : ratVecToComplex (x + y) = ratVecToComplex x + ratVecToComplex y := funext fun _ => Rat.cast_add _ _
+theorem cast_smul (t : ℚ) (x : Vec2 D.n ℚ) : ratVecToComplex (t • x) = (t : ℂ) • ratVecToComplex x := funext fun _ => Rat.cast_mul _ _
 theorem complex_span_le_bounded_span (h : hasBoundedSpanningSet R U) : degreeBlock U ≤ span ℂ {x ∈ degreeBlock U | IsIrreducibleClosed R x} := degreeBlock_le_iff2.2 fun u m => by
   replace m := h m
   induction m using span_induction with
@@ -30,12 +30,12 @@ theorem complex_span_le_bounded_span (h : hasBoundedSpanningSet R U) : degreeBlo
   | add x y _ _ p q => rw [auxWidth]; exact add_mem p q
   | smul t x _ p => rw [cast_smul]; exact smul_mem _ _ p
 
-theorem degreeBlock_mono {V : ShiftedBaseIndex D.n} (h : U ≤ V) : degreeBlock U ≤ degreeBlock V := degreeBlock_le_iff2.2 fun _ m => cast_mem_complexSpan_iff.2 (h m)
+theorem degreeBlock_mono {V : RationalSubspace D.n} (h : U ≤ V) : degreeBlock U ≤ degreeBlock V := degreeBlock_le_iff2.2 fun _ m => cast_mem_complexSpan_iff.2 (h m)
 
-theorem joinedRays (r : EigenvectorHeightBound F) (sl : BoxRow R D.L) (b : normProduct.ContainsSpecialLinear2 D c 𝔱) (hSignSq : hasBoundedSpanningSet R 𝔱) {x : Vec2 D.n ℂ} (n : x ∉ degreeBlock 𝔱)
+theorem joinedRays (r : EigenvectorHeightBound F) (sl : BoxRow R D.L) (b : normProduct.IsAdaptedSelfCentralizingSubspace D c 𝔱) (hSignSq : hasBoundedSpanningSet R 𝔱) {x : Vec2 D.n ℂ} (n : x ∉ degreeBlock 𝔱)
     (e : ∀ h ∈ degreeBlock 𝔱, ∃ l : ℂ, ad D.L ℂ h *ᵥ x = l • x) : ∃ s : ℂ, s ≠ 0 ∧ IsIrreducibleClosed (F R) (s • x) := by
   choose! l hl using e
-  exact (r D R 𝔱 c (fun t => l (criterion_of_coordinate_denominators t)) x ⊤ sl b.1 (centralizer_eq_of_self_centralizing b.2.1) hSignSq n fun t m =>
+  exact (r D R 𝔱 c (fun t => l (ratVecToComplex t)) x ⊤ sl b.1 (centralizer_eq_of_self_centralizing b.2.1) hSignSq n fun t m =>
     ⟨hl _ (cast_mem_complexSpan_iff.2 m), IntermediateField.mem_top⟩).2.imp fun s p => ⟨p.1, p.2.1⟩
 
 theorem bounded_and_finite_subspaces (g : DominatesIterates F G) (r : EigenvectorHeightBound F) (hSignSq : tripleNormLimit F) (b : boundedPointAndTorus R D c 𝔱) :
@@ -51,8 +51,8 @@ theorem bounded_and_finite_subspaces (g : DominatesIterates F G) (r : Eigenvecto
     representativeOrZero β (fun k f => ((s j).resolve_left n k f).elim fun t g => ⟨_, _, e t, g, fun _ => bracket_mem_of_complexSpan
       (fun r r' w w' => rat_cast_ad_mulVec (L := D.L) r w ▸ cast_mem_complexSpan_iff.2 (u.2.1 r r' w w')) t.2⟩) m d
   refine ⟨fun U u => ?_, ?_⟩
-  · obtain ⟨V, v0, v1⟩ : ∃ V : ShiftedBaseIndex D.n, (∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ V) ∧
-        ∀ W : ShiftedBaseIndex D.n, (∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ W) → V ≤ W :=
+  · obtain ⟨V, v0, v1⟩ : ∃ V : RationalSubspace D.n, (∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ V) ∧
+        ∀ W : RationalSubspace D.n, (∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ W) → V ≤ W :=
       ⟨sInf {W | ∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ W}, fun t p x q => mem_sInf.2 fun W w => w t p x q, fun W w => sInf_le w⟩
     have hUCondition := u.1.1.2.1
     have hUConsequence := v1 U u.2.1
@@ -66,11 +66,11 @@ theorem bounded_and_finite_subspaces (g : DominatesIterates F G) (r : Eigenvecto
       rw [k'] at k ⊢
       rw [of_not_not fun o => z ((smul_mem_iff _ o).1 k), zero_smul]
     have s1 : hasBoundedSpanningSet (F (F R)) V := (hSignSq D _ V V (sl.mono (self_le_ground g.1 R))).1 (degreeBlock_le_iff2.2 (v1
-      { carrier := {x | criterion_of_coordinate_denominators x ∈ span ℂ {x ∈ degreeBlock V | IsIrreducibleClosed (F R) x}}
+      { carrier := {x | ratVecToComplex x ∈ span ℂ {x ∈ degreeBlock V | IsIrreducibleClosed (F R) x}}
         zero_mem' := by rw [Set.mem_setOf_eq, cast_zero2]; exact zero_mem _
         add_mem' := fun p q => by rw [Set.mem_setOf_eq, auxWidth]; exact add_mem p q
         smul_mem' := fun t _ p => by rw [Set.mem_setOf_eq, cast_smul]; exact smul_mem _ _ p }
-      fun t p x q => show criterion_of_coordinate_denominators (ad D.L ℚ t *ᵥ x) ∈ span ℂ {x ∈ degreeBlock V | IsIrreducibleClosed (F R) x} from mem_of_basis_support_mem β fun j d => by
+      fun t p x q => show ratVecToComplex (ad D.L ℚ t *ᵥ x) ∈ span ℂ {x ∈ degreeBlock V | IsIrreducibleClosed (F R) x} from mem_of_basis_support_mem β fun j d => by
         have n : β j ∉ degreeBlock 𝔱 := fun z => d (by
           rw [rat_cast_ad_mulVec, co β (e ⟨_, cast_mem_complexSpan_iff.2 p⟩), (smul_eq_zero.1 ((e ⟨_, cast_mem_complexSpan_iff.2 p⟩ j).symm.trans
             (bilinear_eq_zero_of_mem a (cast_mem_complexSpan_iff.2 p) z))).resolve_right (β.ne_zero j), zero_mul])

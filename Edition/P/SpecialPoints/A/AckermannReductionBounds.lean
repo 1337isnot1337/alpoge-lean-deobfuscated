@@ -29,9 +29,9 @@ theorem ack_five_le_ack_six {R : ℕ} (h : 1 ≤ R) : ack 5 (R + 10) ≤ A 1 R :
   omega
 theorem tower_le_ackermann {k R : ℕ} (h : 1 ≤ R) (l : k ≤ 5) : GrowthBounds.E k R ≤ A 1 R :=
   (GrowthBounds.G.iterate_le_ack_five2 (lt_ack_right 5 R).le k).trans ((ack_mono_right 5 (by omega)).trans (ack_five_le_ack_six h))
-theorem reductionConstant_le_ackermann {n R : ℕ} (hR : ContainsSpecialLinear2 R) (hn : n ≤ R) : Siegel2.N.reduce2 n ≤ A 1 R := by
+theorem reductionConstant_le_ackermann {n R : ℕ} (hR : ScaleAtLeast65536 R) (hn : n ≤ R) : Siegel2.N.reduce2 n ≤ A 1 R := by
   have := GrowthBounds.G.eight_mul_le_E_one (R := R) (g := n) hR hn
-  have := tower_le_ackermann (k := 1) (R := R) (by unfold ContainsSpecialLinear2 at hR; omega) (by norm_num)
+  have := tower_le_ackermann (k := 1) (R := R) (by unfold ScaleAtLeast65536 at hR; omega) (by norm_num)
   omega
 theorem reducedWeights_mono {κ : Type} [Fintype κ] {c c' : ℝ} {Q : Matrix κ κ ℝ} {χ : κ → ℝ} (h : Siegel2.LaurentPoly c Q χ) (h0 : 0 ≤ c') (l : c' ≤ c) :
     Siegel2.LaurentPoly c' Q χ := by

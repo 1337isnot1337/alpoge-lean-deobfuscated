@@ -24,9 +24,9 @@ def guardIndex (e : ℕ) : ℕ := 2 * (1 + Nat.pair e 0) + 1
 
 def reassocIndex : ℕ → ℕ := fun j => if j % 4 = 0 then j / 2 else if j % 4 = 2 then j - 1 else 2 * j + 1
 
-def guardedSystem (E : List SearchProcedure2) (e : ℕ) : List SearchProcedure2 := E.map fun c => pre (guardIndex e) (renameVars2 (shiftedPairOddIndex e) c)
+def guardedSystem (E : List SignedPolynomialCode) (e : ℕ) : List SignedPolynomialCode := E.map fun c => pre (guardIndex e) (renameVars2 (shiftedPairOddIndex e) c)
 
-def inverseSumPoly (l : List ℕ) : SearchProcedure2 := (l.map fun e => (false, [1, guardIndex e])) ++ [(true, [])]
+def inverseSumPoly (l : List ℕ) : SignedPolynomialCode := (l.map fun e => (false, [1, guardIndex e])) ++ [(true, [])]
 
 theorem mixRows_one (x y : ℕ → ℂ) : interleave6 x y 1 = y 0 := mixRows_odd x y 0
 
@@ -72,16 +72,16 @@ theorem mixRows_reassoc (x y w : ℕ → ℂ) : interleave6 x (interleave6 y w) 
   · have h : reassocIndex (2 * k + 1) = 2 * (2 * k + 1) + 1 := by simp only [reassocIndex]; split_ifs <;> omega
     simp only [Function.comp_apply, h, mixRows_odd]
 
-theorem guardedSystem_saturated_iff (E : List SearchProcedure2) (e : ℕ) (z : ℕ → ℂ) :
+theorem guardedSystem_saturated_iff (E : List SignedPolynomialCode) (e : ℕ) (z : ℕ → ℂ) :
     VanishesOn2 (guardedSystem E e) z ↔ ∀ c ∈ E, z (guardIndex e) * c.val (z ∘ shiftedPairOddIndex e) = 0 := by
   simp only [VanishesOn2, guardedSystem, List.forall_mem_map, val_pre, val_reindex]
 
 theorem inverseSumPoly_val (l : List ℕ) (z : ℕ → ℂ) :
     (inverseSumPoly l).val z = z 1 * (l.map fun e => z (guardIndex e)).sum - 1 := by
   induction l with
-  | nil => simp [inverseSumPoly, SearchProcedure2.val]
+  | nil => simp [inverseSumPoly, SignedPolynomialCode.val]
   | cons e l ih =>
-    simp only [inverseSumPoly, SearchProcedure2.val, List.map_cons, List.cons_append, List.sum_cons] at ih ⊢
+    simp only [inverseSumPoly, SignedPolynomialCode.val, List.map_cons, List.cons_append, List.sum_cons] at ih ⊢
     rw [ih]; simp; ring
 
 theorem sum_ite_eq_filter_length {β : Type} (l : List β) (b : β) {d : ∀ b', Decidable (b' = b)} :

@@ -1,7 +1,7 @@
 /- Reading edition
-States the abc conjecture via radicals, its effective version with computable constants,
-and uniform number field height bounds against a conductor term and the discriminant,
-including effective and fixed-ε variants.
+Defines rational abc and its computable form. For degree-d fields and x ≠ 0, 1, bounds ht x
+by (1+ε) times the logarithmic radical plus A(1+log|discr F|). Effective uniform abc computes
+A(d,n) at ε = 1/(n+1). The weak form computes A(d) for one real ε without requiring ε > 0.
 -/
 
 import P.Auxiliary.A.AbcConjectureStatement
@@ -35,7 +35,7 @@ def FieldInequalityAt (d : ℕ) (ε A : ℝ) : Prop :=
 
 def UniformAbcAt (ε : ℝ) : Prop := ∀ d, ∃ A, FieldInequalityAt d ε A
 
-def Uniform3 : Prop := ∀ ε > 0, UniformAbcAt ε
+def UniformAbc : Prop := ∀ ε > 0, UniformAbcAt ε
 
 def EffectiveUniformAbc : Prop := ∃ A : ℕ → ℕ → ℕ, Computable₂ A ∧ ∀ d n : ℕ, FieldInequalityAt d (1 / (n + 1)) (A d n)
 

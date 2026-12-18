@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 open MvPolynomial Set
 
-namespace UniformBounds2.hAdjoin9
+namespace UniformBounds2.ValuationSpecialization
 variable {k Ω L ι ν σ : Type} [Field k] [Field Ω] [Field L] {O : ValuationSubring L}
 
 theorem comap_valuation_isEquiv5 (f : Ω →+* L) (O : ValuationSubring L) : (O.comap f).valuation.IsEquiv (O.valuation.comap f) :=
@@ -105,7 +105,7 @@ theorem aeval_mem7 {x : σ → L} (hx : ∀ i, x i ∈ O) (P : MvPolynomial σ k
   | C a => rw [aeval_C]; exact hk a
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
   | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (hx i)
-theorem controlled_approx_of_same_point {x y : σ → L} (hy : ∀ i, y i ∈ O) (h : ∀ i, O.valuation (x i - y i) < 1) (P : MvPolynomial σ k) :
+theorem valuation_aeval_sub_lt_one {x y : σ → L} (hy : ∀ i, y i ∈ O) (h : ∀ i, O.valuation (x i - y i) < 1) (P : MvPolynomial σ k) :
     O.valuation (aeval x P - aeval y P) < 1 := by
   have hx : ∀ i, x i ∈ O := fun i => sub_add_cancel (x i) (y i) ▸ add_mem ((O.valuation_le_one_iff _).1 (h i).le) (hy i)
   induction P using MvPolynomial.induction_on with
@@ -118,7 +118,7 @@ theorem controlled_approx_of_same_point {x y : σ → L} (hy : ∀ i, y i ∈ O)
 theorem valuation_aeval_lt_one_iff_specialize {c : ι → L} {ξ : ν → L} {c' : ι → k} (hc : ∀ i, O.valuation (c i - algebraMap k L (c' i)) < 1) (hξ : ∀ j, ξ j ∈ O)
     (Q : MvPolynomial (ι ⊕ ν) k) : O.valuation (aeval (Sum.elim c ξ) Q) < 1 ↔
       O.valuation (aeval ξ (aeval (Sum.elim (C ∘ c') X) Q : MvPolynomial ν k)) < 1 := by
-  have := controlled_approx_of_same_point hk (x := Sum.elim c ξ) (y := Sum.elim (algebraMap k L ∘ c') ξ) (Sum.forall.2 ⟨fun _ => hk _, hξ⟩)
+  have := valuation_aeval_sub_lt_one hk (x := Sum.elim c ξ) (y := Sum.elim (algebraMap k L ∘ c') ξ) (Sum.forall.2 ⟨fun _ => hk _, hξ⟩)
     (Sum.forall.2 ⟨hc, fun _ => by simp⟩) Q
   rw [toFamily2]
   exact ⟨fun h => by simpa using O.valuation.map_sub_lt h this, fun h => by simpa using O.valuation.map_add_lt this h⟩
@@ -215,7 +215,7 @@ theorem vertexProduct {t : ι → Ω} {y : σ → L} (ht : IsTranscendenceBasis 
   funext o; cases o <;> rfl
 
 variable [IsAlgClosed k] [Finite ν]
-theorem normalize_with_positions (c : ι → Ω) (top : IntermediateField.adjoin k (range c) = ⊤) (ξ : ν → L) (f : σ → ν) (ind : AlgebraicIndependent Ω (ξ ∘ f))
+theorem exists_poly_for_valuationSubring_extension (c : ι → Ω) (top : IntermediateField.adjoin k (range c) = ⊤) (ξ : ν → L) (f : σ → ν) (ind : AlgebraicIndependent Ω (ξ ∘ f))
     (al : ∀ j, IsAlgebraic (Algebra.adjoin Ω (range (ξ ∘ f))) (ξ j)) : ∃ s : MvPolynomial ι k, aeval c s ≠ 0 ∧
     ∀ (c' : ι → k) (L' : Type) [Field L'] [Algebra k L'] (compositeMap : ν → L'), aeval c' s ≠ 0 →
       (∀ Q : MvPolynomial (ι ⊕ ν) k, aeval (Sum.elim (algebraMap Ω L ∘ c) ξ) Q = 0 → aeval (Sum.elim (algebraMap k L' ∘ c') compositeMap) Q = 0) →
@@ -268,7 +268,7 @@ theorem normalize_with_positions (c : ι → Ω) (top : IntermediateField.adjoin
   have hValEqOne : ∀ j, O.valuation (aeval (Sum.elim (ξ ∘ f) (algebraMap Ω L ∘ c)) (D j)) = 1 := fun j => by
     rw [aeval_sum_elim_eq_aeval_map]
     refine g1 _ _ (α j) (aeval_mem7 k₀ hCMem) ?_
-    have a := controlled_approx_of_same_point k₀ (x := c) (y := algebraMap k Ω ∘ c') (fun _ => k₀ _) c₀ ((sumAlgEquiv k σ ι (D j)).coeff (α j))
+    have a := valuation_aeval_sub_lt_one k₀ (x := c) (y := algebraMap k Ω ∘ c') (fun _ => k₀ _) c₀ ((sumAlgEquiv k σ ι (D j)).coeff (α j))
     have b := localPairing k₀ (s0 j (Finset.mem_univ _))
     rw [aeval_algebraMap_apply, ← b] at a
     exact (Valuation.map_eq_of_sub_lt _ a).trans b
@@ -341,7 +341,7 @@ theorem pre {R μ : Type} [Field R] [Finite μ] [Algebra Ω R] [Algebra R L] [Al
     convert i0.comp _ (rangeSplitting_injective (e ∘ b)) using 1
     exact funext fun j => (congrArg ξ (apply_rangeSplitting (e ∘ b) j)).symm)
   rw [image_eq_range] at al
-  obtain ⟨s, s0, h⟩ := normalize_with_positions c top ξ (Subtype.val : Y → ν) hXiIndep al
+  obtain ⟨s, s0, h⟩ := exists_poly_for_valuationSubring_extension c top ξ (Subtype.val : Y → ν) hXiIndep al
   have ev : ∀ P : MvPolynomial μ k, algebraMap R L (aeval η P) = aeval ξ (rename e P) := fun P => by
     rw [aeval_rename, ← aeval_algebraMap_apply, show algebraMap R L ∘ η = ξ ∘ e from funext hη]
   refine ⟨s, s0, fun c' L' _ _ compositeMap s1 spec hLeBound5 => ⟨fun P z => ?_, fun eq P => ?_, fun valSubring3 k₀ c₀ => ?_⟩⟩
@@ -371,4 +371,4 @@ theorem pre {R μ : Type} [Field R] [Finite μ] [Algebra Ω R] [Algebra R L] [Al
   rw [Valuation.comap_apply, ← aeval_algebraMap_apply, e₁]
   exact valuation_aeval_eq_one_of_not_mem_vars _ _ _ hInj t i (U _ _) ht P p0 n
 
-end UniformBounds2.hAdjoin9
+end UniformBounds2.ValuationSpecialization

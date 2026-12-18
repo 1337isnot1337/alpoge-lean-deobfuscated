@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
+open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
 
 @[fun_prop] def IsPolynomiallyBounded (f : ℕ → ℕ) : Prop := ∃ c, ∀ x, f x ≤ (x + 2) ^ c
 @[fun_prop] theorem polynomial_bound_id : IsPolynomiallyBounded fun x => x := ⟨1, fun x => by simp⟩
@@ -142,7 +142,7 @@ theorem progression2 (h0 : GlobalSections2) (h1 : HeightAxioms) (n1 : hNPos4) (n
       refine ⟨ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives M fun i => (a i : ℕ)) (survives 1 (t • l)) / 2) * z, 2 * (M * 1), c, by positivity, by
         rw [mul_pow, ThetaMatrixArithmetic.D.expTwoPiI_pairing_pow_eq_one E M0 one_pos, mul_one, hcSpec, one_mul], ?_⟩
       rw [mul_assoc, ← e 0, scaledChar_add, scaledChar_smul_self M0, survives_one2]
-      simp [valClosure, shift_invariant_of_le, logDeriv2, expTwoPiI_zero])).2 hCoeffEst (ne_zero_and_algebraic_multiple ((a1 _).1 (a2 _))).1).2
+      simp [valClosure, twistedTranslate, logDeriv2, expTwoPiI_zero])).2 hCoeffEst (ne_zero_and_algebraic_multiple ((a1 _).1 (a2 _))).1).2
     rw [div_lt_iff₀ h] at ht
     nth_rw 1 2 [e] at b1
     simp only [map_nsmul, LinearMap.smul_apply, nsmul_eq_mul, Nat.cast_zero, add_zero] at b1 b2

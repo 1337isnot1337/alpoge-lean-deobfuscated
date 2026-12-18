@@ -136,7 +136,7 @@ private theorem exists_algIndependent_subfamily_algebraic (P : Pair) :
     ∃ T : Fin P.n → Fin (P.M + 1), AlgebraicIndependent ℚ (P.x ∘ T) ∧
       ∀ y : P.K, IsAlgebraic (Algebra.adjoin ℚ (Set.range (P.x ∘ T))) y := by
   classical
-  have := isAlgebraic_over_adjoin_of_adjoin_eq_top P.auxProof
+  have := isAlgebraic_over_adjoin_of_adjoin_eq_top P.coordinatesGenerateField
   obtain ⟨t, htSubset, hT⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range P.x)
   have : Finite t := ((Set.finite_range P.x).subset htSubset).to_subtype
   have := Fintype.ofFinite t
@@ -145,7 +145,7 @@ private theorem exists_algIndependent_subfamily_algebraic (P : Pair) :
     · let emb : Fin (P.n + 1) → t := fun i => (Finite.equivFin t).symm (Fin.castLE h i)
       have hEmbInj : Function.Injective emb := fun i j hij =>
         Fin.castLE_injective h ((Finite.equivFin t).symm.injective hij)
-      exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbInj)
+      exact Northcott3.not_alg_indep_of_derivation_basis P.basisOfQDerivations _ (hT.1.comp emb hEmbInj)
     · let ev : Derivation ℚ P.K P.K →ₗ[P.K] t → P.K :=
         { toFun := fun D u => D u, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
       have hinj : Function.Injective ev := by
@@ -154,9 +154,9 @@ private theorem exists_algIndependent_subfamily_algebraic (P : Pair) :
         ext y
         exact derivation_eq_zero_of_isAlgebraic2 D (fun u => congrFun hD u)
           (hT.isAlgebraic_field.isAlgebraic y)
-      have := Module.Finite.of_basis P.shiftDerivation
+      have := Module.Finite.of_basis P.basisOfQDerivations
       have := LinearMap.finrank_le_finrank_of_injective hinj
-      rwa [Module.finrank_eq_card_basis P.shiftDerivation, Fintype.card_fin, Module.finrank_fintype_fun_eq_card,
+      rwa [Module.finrank_eq_card_basis P.basisOfQDerivations, Fintype.card_fin, Module.finrank_fintype_fun_eq_card,
         ← Nat.card_eq_fintype_card] at this
   choose idx hidx using fun u : t => htSubset u.2
   let e := (Finite.equivFinOfCardEq hcard).symm
@@ -172,9 +172,9 @@ theorem period_value_bound_implies_target : UniformPairHeightOfEffectiveBound :=
   classical
   obtain ⟨T, hind, halg⟩ := exists_algIndependent_subfamily_algebraic P
   let 𝒞 := (importedCharts.exists_period_representation P m k N f hf).some
-  obtain ⟨b, p, hb, hp⟩ := exists_common_denominator12 P.auxProof f
+  obtain ⟨b, p, hb, hp⟩ := exists_common_denominator12 P.coordinatesGenerateField f
   have hquot : ∀ w : P.K, ∀ᶠ g in atTop, QuotOfSize2 g P.x w := fun w => by
-    obtain ⟨a, a', ha', ha⟩ := exists_int_poly_fraction P.auxProof w
+    obtain ⟨a, a', ha', ha⟩ := exists_int_poly_fraction P.coordinatesGenerateField w
     exact ((eventually_bounded3 a).and (eventually_bounded3 a')).mono
       fun g h => ⟨a, a', h.1, h.2, ha', ha⟩
   have hrel : ∀ l, ∀ᶠ g in atTop, AlgOfSize2 g (P.x ∘ T) (P.x l) := fun l => by

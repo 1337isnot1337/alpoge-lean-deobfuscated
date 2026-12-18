@@ -1,6 +1,6 @@
 /- Reading edition
-Decomposes an auxiliary tensor into the component insertion and correction terms, then
-combines restriction and entropy estimates to bound the valuation after insertion.
+For good D, i ∉ H, splits an auxiliary tensor into growthTensor (insert i H) plus
+corrections, using RatRestricts and G log |Z₀| ≤ componentEntropy i to bound F.val.
 -/
 
 module
@@ -14,14 +14,14 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors
 variable {B Z W V Z₀ W₀ : Type} {X X₀ : V → Type} [Fintype B] [DecidableEq B] [Fintype Z] [Fintype V]
   [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (X₀ v)] [Fintype Z₀] [DecidableEq Z₀] [Fintype W₀]
-  {D : PlanarGrowthData B} (t : Decoration D Z W) (T : StructuralData B Z W V X) (T₀ : StructuralData B Z₀ W₀ V X₀) (s : B → Finset Z₀)
+  {D : PlanarGrowthData B} (t : Decoration D Z W) (T : GradedTensor B Z W V X) (T₀ : GradedTensor B Z₀ W₀ V X₀) (s : B → Finset Z₀)
   (H : Finset D.C) (i : D.C)
 
 def fixedGradeFactor (ι : Z₀) :
     ∀ p, CombinedTensorIndex Z₀ W₀ X X₀ t → sumFamily (fun v => X v × X₀ v) (fun _ : Q D => SampleDomain Z₀ W₀ t) p → ℚ :=
   growthFactor t (IsGradeExposed (insert i H)) (IsSelected (insert i H)) fun q z => if auxClass D q = some i then ι else z (auxNode D q)
 
-def imported_height_final_tail : (∀ p, sumFamily (fun v => X v × X₀ v) (fun _ : Q D => SampleDomain Z₀ W₀ t) p) → ℚ :=
+def auxiliaryTensor : (∀ p, sumFamily (fun v => X v × X₀ v) (fun _ : Q D => SampleDomain Z₀ W₀ t) p) → ℚ :=
   weightedProductSum (fun h : CombinedTensorIndex Z₀ W₀ X X₀ t × Z₀ => wt t T T₀ s h.1) fun p h => fixedGradeFactor t H i h.2 p h.1
 
 def drop (b : B) (ι : Z₀) : B → Finset Z₀ := Function.update s b ((s b).erase ι)
@@ -68,10 +68,10 @@ theorem fixedGradeFactor_on_component (ι : Z₀) {q : Q D} (hq : auxClass D q =
 variable {ε γ₀ : ℝ} (hD : D.Good ε γ₀)
 include hD
 
-theorem auxiliary_eq_insert_add_corrections : imported_height_final_tail t T T₀ s H i =
+theorem auxiliary_eq_insert_add_corrections : auxiliaryTensor t T T₀ s H i =
     growthTensor t T T₀ s (insert i H) + ∑ ι, gradeCorrection t T T₀ s H i ι := by
   funext x
-  simp only [imported_height_final_tail, growthTensor, gradeCorrection, weightedProductSum, Fintype.sum_prod_type (α₂ :=
+  simp only [auxiliaryTensor, growthTensor, gradeCorrection, weightedProductSum, Fintype.sum_prod_type (α₂ :=
       Z₀), Pi.add_apply, Finset.sum_apply, weight_drop_eq]
   rw [sum_comm (γ := Z₀), ← sum_add_distrib]
   refine sum_congr rfl fun h _ => ?_
@@ -100,7 +100,7 @@ theorem factor_before_insertion {q : Q D} (hq : auxClass D q = some i) (h : Comb
     boolIndicator_true, mul_one]
 
 theorem auxiliary_ratRestricts_tensor_copy [Nonempty Z₀] :
-    RatRestricts (imported_height_final_tail t T T₀ s H i) (tensor2 (growthTensor t T T₀ s H) (equalityTensor Z₀
+    RatRestricts (auxiliaryTensor t T T₀ s H i) (tensor2 (growthTensor t T T₀ s H) (equalityTensor Z₀
         (indexSet V fun q => auxClass D q = some i))) := by
   rw [growthTensor, equalityTensor, tensor_weightedProductSum]
   refine weightedProductSum_ratRestricts (Equiv.refl _) (fun _ => (mul_one _).symm) ?_
@@ -118,9 +118,9 @@ theorem auxiliary_ratRestricts_tensor_copy [Nonempty Z₀] :
   · exact Loc.reindex4 (fun x => (x, Classical.arbitrary _)) fun h _ x => by simp [fixedGradeFactor_off_component t H i _ hq, hq]
 
 theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (gradeCorrection t T T₀ s H i ι)
-    (int_matrix_ext_of_mod_mul_vec t V ∅))
-    (tensor2 (int_matrix_ext_of_mod_mul_vec t V {i}) (growthTensor t T T₀ (drop s (D.nodeOf i) ι) H)) := by
-  rw [gradeCorrection, int_matrix_ext_of_mod_mul_vec, int_matrix_ext_of_mod_mul_vec, growthTensor,
+    (selectedBoxTensor t V ∅))
+    (tensor2 (selectedBoxTensor t V {i}) (growthTensor t T T₀ (drop s (D.nodeOf i) ι) H)) := by
+  rw [gradeCorrection, selectedBoxTensor, selectedBoxTensor, growthTensor,
       tensor_weightedProductSum, tensor_weightedProductSum]
   refine weightedProductSum_ratRestricts (swapAssignmentsEquiv t fun _ => only (D.nodeOf i) ι) (fun h => ?_) ?_
   · rw [mul_one, one_mul, weight_drop_eq, weight_drop_eq]
@@ -166,12 +166,12 @@ variable (F : Flat) (y : V → EuclideanPlane) {U : ℝ}
   (hU : ∀ s, growthTensor t T T₀ s H ≠ 0 → F.val (mkLabeled (growthTensor t T T₀ s H) (D.extendedPositions y)) ≤ U)
 include hU
 
-theorem val_auxiliary_le [Nonempty Z₀] (h0 : imported_height_final_tail t T T₀ s H i ≠ 0) :
-    F.val (mkLabeled (imported_height_final_tail t T T₀ s H i) (D.extendedPositions y)) ≤
+theorem val_auxiliary_le [Nonempty Z₀] (h0 : auxiliaryTensor t T T₀ s H i ≠ 0) :
+    F.val (mkLabeled (auxiliaryTensor t T T₀ s H i) (D.extendedPositions y)) ≤
       U + halfSupportIntegral2 (D.pos '' {a | D.indexOf a = some i}) * Real.log (Fintype.card Z₀) := by
   have hres := auxiliary_ratRestricts_tensor_copy t T T₀ s hD hi
   have hN : growthTensor t T T₀ s H ≠ 0 := fun h => hres.ne_zero_of_ne_zero h0 (by rw [h]; exact funext fun _ => zero_mul _)
-  refine (F.upper_companion hres _).trans ((F.val_prod_le_add ..).trans (add_le_add (hU s hN) ?_))
+  refine (F.val_le_of_ratRestricts hres _).trans ((F.val_prod_le_add ..).trans (add_le_add (hU s hN) ?_))
   rw [val_copy, extendedPositions_image_indexSet]
   exact mul_le_mul_of_nonneg_right (halfPerimeter_component_indices_le hD i) (Real.log_natCast_nonneg _)
 
@@ -180,7 +180,7 @@ theorem val_gradeCorrection_le (ι : Z₀) (h0 : gradeCorrection t T T₀ s H i 
   have hres := correction_tensor_ratRestricts t T T₀ s hD hi ι
   have hN : growthTensor t T T₀ (drop s (D.nodeOf i) ι) H ≠ 0 := fun h =>
     hres.ne_zero_of_ne_zero (tensor_ne_zero h0 (empty_component_tensor_ne_zero t)) (by rw [h]; exact funext fun _ => mul_zero _)
-  have h := (F.upper_companion hres (D.extendedPositions y)).trans (F.val_prod_le_add ..)
+  have h := (F.val_le_of_ratRestricts hres (D.extendedPositions y)).trans (F.val_prod_le_add ..)
   rw [F.mul _ _ _ h0 (empty_component_tensor_ne_zero t)] at h
   linarith [hU _ hN, sum_nodeEntropy_le_val_empty t F y, val_singleton_le_sub_componentEntropy t hD F y i]
 
@@ -195,22 +195,22 @@ theorem val_insert_component_le [Nonempty V] [Nonempty Z₀] {G : ℝ} (hG : Fla
   have hV : 0 ≤ halfSupportIntegral2 (D.pos '' {a | D.indexOf a = some i}) * Real.log (Fintype.card Z₀) :=
     mul_nonneg (halfPerimeter_nonneg (Set.toFinite _).isBounded) hLogCardNonneg
   set R := (-1 : ℚ) • ∑ ι, gradeCorrection t T T₀ s H i ι with hR
-  have hsum : growthTensor t T T₀ s (insert i H) = imported_height_final_tail t T T₀ s H i + R := by
+  have hsum : growthTensor t T T₀ s (insert i H) = auxiliaryTensor t T T₀ s H i + R := by
     rw [auxiliary_eq_insert_add_corrections t T T₀ s H i hD, hR, neg_one_smul, add_neg_cancel_right]
   have hValLeOfNeZero : R ≠ 0 → F.val (mkLabeled R (D.extendedPositions y)) ≤ U := fun h => by
     have := F.val_sum_le_log_card _ (D.extendedPositions y) (val_gradeCorrection_le t T T₀ s hD hi F y hU) (right_ne_zero_of_smul h)
     rw [hR, F.smul (by norm_num)]
     linarith [mul_le_mul_of_nonneg_right hg hLogCardNonneg]
   rw [hsum] at h0 ⊢
-  by_cases hI : imported_height_final_tail t T T₀ s H i = 0
+  by_cases hI : auxiliaryTensor t T T₀ s H i = 0
   · rw [hI, zero_add] at h0 ⊢
     linarith [hValLeOfNeZero h0]
-  have hPolynomial := val_auxiliary_le t T T₀ s hD hi F y hU hI
-  by_cases hSizePos2 : R = 0
-  · rw [hSizePos2, add_zero]
+  have hAuxValLe := val_auxiliary_le t T T₀ s hD hi F y hU hI
+  by_cases hRZero : R = 0
+  · rw [hRZero, add_zero]
     linarith
   have hunit : F.val (mkLabeled (diagonalIndicator (A := Bool) univ) (D.extendedPositions y)) ≤ G * Real.log 2 :=
       (div_le_iff₀ hLogTwoPos).1 hg
-  exact (F.add _ _ _ hI hSizePos2 h0).trans (add_le_add (max_le hPolynomial (by linarith [hValLeOfNeZero hSizePos2])) hunit)
+  exact (F.add _ _ _ hI hRZero h0).trans (add_le_add (max_le hAuxValLe (by linarith [hValLeOfNeZero hRZero])) hunit)
 
 end AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors

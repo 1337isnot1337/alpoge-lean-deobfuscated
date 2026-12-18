@@ -170,7 +170,7 @@ theorem diagonalScore_one_X_prime_pow (a e : ℕ) (N : Finset (OnePoint (ZMod p)
 theorem projectivePairEval_one_X_prime_pow (e : ℕ) : projectivePairEval (1 : (ZMod p)[X]) (X ^ p ^ e) = id := by
   funext s
   induction s using OnePoint.rec with
-  | infty => simp [projectivePairEval, pairDegree, ratio_const_of_sq_eq, coeff_one, (Fact.out : p.Prime).ne_zero]
-  | coe v => simp [projectivePairEval, ratio_const_of_sq_eq, ZMod.pow_card_pow]
+  | infty => simp [projectivePairEval, pairDegree, projectiveRatio, coeff_one, (Fact.out : p.Prime).ne_zero]
+  | coe v => simp [projectivePairEval, projectiveRatio, ZMod.pow_card_pow]
 
 end AuxiliaryTheory.PrimeCoordinates.Congruence3

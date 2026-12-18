@@ -12,7 +12,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.T
 open Matrix PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (Closed2 coordForm AlgNumbers)
 open MixedShimura2 (reindexedBlockDiagonal siegelBlockMatrices co modular_uniform_below_budget)
 open MixedShimura2.C (projectively_equivalent_symm)
@@ -22,8 +22,8 @@ theorem _root_.MixedCoordinateModels.consequence_of_branch_hypotheses {level8 : 
   refine fun g => ZilberPink3.holdsAtLevel.mono (ZilberPink3.holdsAtLevel.conj2 (lb.good g).up (ZilberPink3.holdsAtLevel.conj2 (lb.good (g + g)).approximable_level_step_sub_inv (ZilberPink3.holdsAtLevel.conj2 (lb.hKappaInput (g + g)).approximable_level_step_sub_inv
     (ZilberPink3.holdsAtLevel.conj2 (al (g + g)).approximable_level_step_sub_inv (quadratic_limit_of_bounded_defect (g + g)).approximable_level_step_sub_inv)))) ?_
   rintro M m0 ⟨⟨c, 𝒮, hg⟩, ⟨c₂, scalePair, hg₂⟩, mu, al, quadratic_limit_of_bounded_defect⟩ hBound r 𝔲 otherSub 𝒟 otherDatum B B' E₂ e₂ 𝔥 G κ κ' _ _ θ θ' 𝒯 familyPrime K p₂ b b' le cm hDomain hSubalgebra
-  generalize hW : {p ∈ B.X r ×ˢ B'.X r | ∃ z ∈ relfinrank_bounds_of_orbit_card M {p.1}, ∃ z' ∈ relfinrank_bounds_of_orbit_card M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z'} = W
-  have hMemWIff : ∀ p, p ∈ W ↔ (p.1 ∈ B.X r ∧ p.2 ∈ B'.X r) ∧ ∃ z ∈ relfinrank_bounds_of_orbit_card M {p.1}, ∃ z' ∈ relfinrank_bounds_of_orbit_card M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z' :=
+  generalize hW : {p ∈ B.X r ×ˢ B'.X r | ∃ z ∈ levelOrbit M {p.1}, ∃ z' ∈ levelOrbit M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z'} = W
+  have hMemWIff : ∀ p, p ∈ W ↔ (p.1 ∈ B.X r ∧ p.2 ∈ B'.X r) ∧ ∃ z ∈ levelOrbit M {p.1}, ∃ z' ∈ levelOrbit M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z' :=
     fun p => hW ▸ Iff.rfl
   have hWSubsetProd : W ⊆ B.X r ×ˢ B'.X r := fun p h => ((hMemWIff p).1 h).1
   have hDetProd2 := a.b.hMLeB2 g r M c 𝒮 hg

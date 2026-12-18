@@ -179,30 +179,30 @@ theorem pow_mul_mem_cubicResidual_of_tagged [Fintype ι] {D : σ → Derivation 
   have := (h' O d).mul ((h O d).pow c)
   rwa [← mul_pow, mul_inv_cancel₀ (height_pos x O).ne', one_pow, mul_comm G] at this
 theorem cubicResidual_smul_derivations (D : σ → Derivation k K K) {c : σ → k} (c0 : ∀ i, c i ≠ 0) (m : ℕ) : inWidth (fun a => algebraMap k K (c a) • D a) m = inWidth D m := by
-  have e : ∀ O, RelativeDerivation k O → ∀ u, O.valuation (map_log_jacobian_det (fun a => algebraMap k K (c a) • D a) u) = O.valuation (map_log_jacobian_det D u) := fun O d u => by
+  have e : ∀ O, IsDiscreteValuationRingOver k O → ∀ u, O.valuation (map_log_jacobian_det (fun a => algebraMap k K (c a) • D a) u) = O.valuation (map_log_jacobian_det D u) := fun O d u => by
     have : map_log_jacobian_det (fun a => algebraMap k K (c a) • D a) u = (∏ a, algebraMap k K (c a)) * map_log_jacobian_det D u := Matrix.det_mul_column _ _
     have v : ∀ a, O.valuation (algebraMap k K (c a)) = 1 := fun a => (O.valuation_eq_one_iff ⟨_, d.2 _⟩).1
       (IsUnit.of_mul_eq_one ⟨_, d.2 (c a)⁻¹⟩ (Subtype.ext (by simp [c0 a])))
     rw [this, map_mul, map_prod, Finset.prod_eq_one fun a _ => v a, one_mul]
   ext g
-  simp only [mem_cubicResidual_iff_tagged, TaggedIndex, FieldInequalityAt]
+  simp only [mem_cubicResidual_iff_tagged, TaggedIndex, HasLogJacobianValuationBound]
   exact forall₂_congr fun O d => by simp only [e O d]
-theorem rel (lower_comparison_of_hypotheses : CubicResidualBaseChange) [CharZero k] [Algebra k Ω] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L] {j : K →ₐ[k] L} (ge : FinitenessOverClosure k K) (fr : GridBoundary Ω j) {z : σ → K}
-    {D : σ → Derivation k K K} (f : hFLe3 z D) {Y : σ → L} {D' : σ → Derivation Ω L L} (f' : hFLe3 Y D') (h : ∀ i, ∃ c ≠ (0 : Ω), ∃ c' : Ω, Y i = c • j (z i) + algebraMap Ω L c') (m : ℕ) :
+theorem rel (hDerivationBaseChange : DerivationSpaceBaseChange) [CharZero k] [Algebra k Ω] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L] {j : K →ₐ[k] L} (ge : FinitenessOverClosure k K) (fr : GridBoundary Ω j) {z : σ → K}
+    {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {Y : σ → L} {D' : σ → Derivation Ω L L} (f' : TranscendenceBasisWithDualDerivations Y D') (h : ∀ i, ∃ c ≠ (0 : Ω), ∃ c' : Ω, Y i = c • j (z i) + algebraMap Ω L c') (m : ℕ) :
     inWidth D' m = span Ω (j '' inWidth D m) := by
   choose c c0 c' e using h
   rw [← cubicResidual_smul_derivations D' c0]
-  refine lower_comparison_of_hypotheses k Ω L K j ge fr σ z D _ m f ⟨f'.fg, (FieldTensorLift.algebraicIndependent_comp_of_trdeg_eq j f.tb fr.1 fr.2).isTranscendenceBasis_iff_isAlgebraic.2 (FieldTensorLift.curve_valuation_ratio_cases j f.tb fr.1), fun a b => ?_⟩
+  refine hDerivationBaseChange k Ω L K j ge fr σ z D _ m f ⟨f'.fg, (FieldTensorLift.algebraicIndependent_comp_of_trdeg_eq j f.tb fr.1 fr.2).isTranscendenceBasis_iff_isAlgebraic.2 (FieldTensorLift.curve_valuation_ratio_cases j f.tb fr.1), fun a b => ?_⟩
   have := f'.dual a b
   rw [e, map_add, Derivation.map_algebraMap, add_zero, Derivation.map_smul, Algebra.smul_def] at this
   rw [Derivation.smul_apply, smul_eq_mul, Function.comp_apply]
   split_ifs at this ⊢ with q
   · rwa [q] at this ⊢
   · rw [(mul_eq_zero.1 this).resolve_left ((map_ne_zero _).2 (c0 b)), mul_zero]
-theorem isTranscendenceBasis_of_residue (dvr_of_transcendence_center : adaptedBasisProperties) [CharZero k] (fg : FinitelyGeneratedExtension k K) [Fintype ι] [DecidableEq ι] {O : ValuationSubring K} {u : Option ι → K} {Y : σ → K} (hCoordCond2 : IsValuationAdaptedBasis k O (Sum.elim u Y) (.inl none))
+theorem isTranscendenceBasis_of_residue (hAdaptedBasisProps : adaptedBasisProperties) [CharZero k] (fg : FinitelyGeneratedExtension k K) [Fintype ι] [DecidableEq ι] {O : ValuationSubring K} {u : Option ι → K} {Y : σ → K} (hCoordCond2 : IsValuationAdaptedBasis k O (Sum.elim u Y) (.inl none))
     [Algebra k L] {φ : O →+* L} (hSurj22 : Function.Surjective φ) (lo : IsLocalHom φ) (hc : ∀ c : k, ∃ h, φ ⟨algebraMap k K c, h⟩ = algebraMap k L c) {s : ι → L} {Y' : σ → L}
     (hs : ∀ i, ∃ h, φ ⟨u (some i), h⟩ = s i) (hY : ∀ i, ∃ h, φ ⟨Y i, h⟩ = Y' i) : FinitelyGeneratedExtension k L ∧ IsTranscendenceBasis k (Sum.elim s Y') := by
-  obtain ⟨a, b⟩ := (dvr_of_transcendence_center k K fg _ O _ _ hCoordCond2).2.2.2.2.2 L φ (fun i => Sum.elim (fun o : Option ι => o.elim 0 s) Y' i.1) hSurj22 lo hc (by
+  obtain ⟨a, b⟩ := (hAdaptedBasisProps k K fg _ O _ _ hCoordCond2).2.2.2.2.2 L φ (fun i => Sum.elim (fun o : Option ι => o.elim 0 s) Y' i.1) hSurj22 lo hc (by
     rintro ⟨(_ | i) | i, n⟩
     exacts [absurd rfl n, hs i, hY i])
   let e : ι ⊕ σ ≃ {i : Option ι ⊕ σ // i ≠ .inl none} := .ofBijective (fun b => ⟨b.map some id, by cases b <;> simp⟩) ⟨fun a b e => by

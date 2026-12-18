@@ -50,7 +50,7 @@ theorem combined_height_bound2 : conicApproxCertificate := by
     · exact h1
     · exact hInvSizeLe m
     · exact h1
-  have hgp : ∀ (gp : ι → Fin (b_le_T2 ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
+  have hgp : ∀ (gp : ι → Fin (vertexInputBound ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
   have hHeightDiffBound : ∀ l, (Q:ℝ) * (integerLogHeight (y l) - e l * Real.log q) ≤ J := fun l =>
     mul_le_of_nonneg_of_le_left hQNonneg hQQ' hJNonneg (hyEq l).2

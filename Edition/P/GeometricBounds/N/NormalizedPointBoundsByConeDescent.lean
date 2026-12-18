@@ -143,8 +143,8 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
   have hAuxPoly := hAuxPolynomial
   obtain ⟨hPoint4, hSplit7, -, ⟨p₀, hpZeroSpec, hp0Aux⟩, -⟩ := hAuxPoly
   set ρ := algebraMap X.K R.Ω with hρ
-  set J := j * Q.importedProjectiveLevelBound c with hIndexJ
-  set M := j * Q.importedProjectiveLevelBound c + (n + 5) * Q.E + 1 with hM
+  set J := j * Q.valuationExponent c with hIndexJ
+  set M := j * Q.valuationExponent c + (n + 5) * Q.E + 1 with hM
   have hu0 : R.u ≠ 0 := R.free.ne_zero
   obtain ⟨hWNeZero, hWeightsSnd, hdisc⟩ := hBoxEst4.weights
   obtain ⟨f, hfProp, hfZMultiples, hfLocal⟩ := hIdem Q n c j (n + 5) X R x hBoxEst4 hRatCase hAuxPolynomial
@@ -331,7 +331,7 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
       have h := hWeightsSnd p₀ hpZeroSpec.ne'
       rw [← hd] at h
       exact Int.natCast_dvd_natCast.1 h
-    have hWDvdJ : Q.W ∣ J := dvd_mul_of_dvd_right (by unfold System.importedProjectiveLevelBound; exact dvd_mul_right _ _) j
+    have hWDvdJ : Q.W ∣ J := dvd_mul_of_dvd_right (by unfold System.valuationExponent; exact dvd_mul_right _ _) j
     have hGenMem := normalized_bound_from_cone_descent.cone_gen_le_rescaled_closure R x ha _ hmem
     have hud : R.u ^ d ∈ gen (Q.cone2 R x) := by
       have h : Q.cone2 R x p₀ = R.u ^ d := by

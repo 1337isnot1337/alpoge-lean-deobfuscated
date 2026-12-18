@@ -16,9 +16,9 @@ def ExplicitAbelianHeightBounds : Prop := CanonicalHeightExists ∧ (TorsionOrHe
 
 theorem abelian_bounds_of_integral_and_thue (h : ConcreteEstimates.IntegralAndThueCorollaries) : ExplicitAbelianHeightBounds := by
   obtain ⟨hCore, named, sizes, mono⟩ := h
-  have good := hIteration2.power_isGrowthFunction
-  have low := hIteration2.jump_iterate_mono 4
-  generalize hIteration2.power2 = K at good low
+  have good := ShiftedPowerIteration.power_isGrowthFunction
+  have low := ShiftedPowerIteration.jump_iterate_mono 4
+  generalize ShiftedPowerIteration.power2 = K at good low
   obtain ⟨a, b, c, -⟩ := named (fun t n => jump2 K (n + t)) (fun t n => jump2 K (n + t)) (ShiftedDimensionEstimates.auxiliaryValue2 good)
   have le (g d : ℕ) := ((sizes _ _).2 (jump2 K) good.jump2 (fun t n => (congrArg (jump2 K) (add_comm n t)).le)
     (fun t n => (congrArg (jump2 K) (add_comm n t)).le) g d).trans (low _)

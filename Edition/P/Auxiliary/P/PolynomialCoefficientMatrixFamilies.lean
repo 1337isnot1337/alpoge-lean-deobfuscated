@@ -44,18 +44,18 @@ theorem natDegree_linear_form_pow_le (g : Matrix (Fin 2) (Fin 2) K) (i : Fin 2) 
     (linearForm g i ^ n).natDegree ≤ n :=
   by simpa using natDegree_pow_le_of_le n (natDegree_linear_form_le_one g i)
 
-def right_independent_of_basis_change (g : Matrix (Fin 2) (Fin 2) K) (e j : ℕ) : K[X] := linearForm g 0 ^ j * linearForm g 1 ^ (e - 1 - j)
+def transformedMonomial (g : Matrix (Fin 2) (Fin 2) K) (e j : ℕ) : K[X] := linearForm g 0 ^ j * linearForm g 1 ^ (e - 1 - j)
 
 theorem degree_second_form_pow_lt (g : Matrix (Fin 2) (Fin 2) K) {e j : ℕ} (h : j < e) :
     (linearForm g 1 ^ (e - 1 - j)).degree < (e - j : ℕ) :=
   degree_lt_of_natDegree_lt ((natDegree_linear_form_pow_le g 1 _).trans_lt (by omega))
 
-theorem degree_transformed_monomial_lt (g : Matrix (Fin 2) (Fin 2) K) {e j : ℕ} (h : j < e) : (right_independent_of_basis_change g e j).degree < e :=
+theorem degree_transformed_monomial_lt (g : Matrix (Fin 2) (Fin 2) K) {e j : ℕ} (h : j < e) : (transformedMonomial g e j).degree < e :=
   degree_mul_lt_of_natDegree_le (natDegree_linear_form_pow_le g 0 j) (degree_second_form_pow_lt g h) (by omega)
 
 theorem exists_transformed_monomial_expansion {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) {e : ℕ} {f : K[X]}
     (hf : f.degree < e) :
-    ∃ c : Fin e → K, f = ∑ j, c j • right_independent_of_basis_change g e j := by
+    ∃ c : Fin e → K, f = ∑ j, c j • transformedMonomial g e j := by
   classical
   obtain ⟨c, hc⟩ := Matrix.mulVec_surjective_iff_isUnit.2
     ((Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 (det_symPowMatrix_ne_zero hg e)))
@@ -64,23 +64,23 @@ theorem exists_transformed_monomial_expansion {g : Matrix (Fin 2) (Fin 2) K} (hg
   rw [finsetSum_coeff]
   simp only [coeff_smul, smul_eq_mul]
   by_cases hn : n < e
-  · simp [← congrFun hc ⟨n, hn⟩, Matrix.mulVec, dotProduct, symPowMatrix, right_independent_of_basis_change, mul_comm]
+  · simp [← congrFun hc ⟨n, hn⟩, Matrix.mulVec, dotProduct, symPowMatrix, transformedMonomial, mul_comm]
   · have hn : (e : WithBot ℕ) ≤ n := by exact_mod_cast not_lt.1 hn
     simp [coeff_eq_zero_of_degree_lt (hf.trans_le hn),
       fun j : Fin e => coeff_eq_zero_of_degree_lt ((degree_transformed_monomial_lt g j.2).trans_le hn)]
 
-def mul_vec_eq_of_cm_fixed_torsion (e : ℕ) (f : K[X]) (w : M.W) : Fin e → M.W := fun r => f.coeff r • w
+def coeffSmulVector (e : ℕ) (f : K[X]) (w : M.W) : Fin e → M.W := fun r => f.coeff r • w
 def coeffMatrix (T : K[X] →ₗ[K] K[X]) (e e' : ℕ) : Matrix (Fin e') (Fin e) K :=
   fun r i => (T (X ^ (i : ℕ))).coeff r
 
-theorem coeff_vector_smul (e : ℕ) (c : K) (f : K[X]) (w : M.W) : mul_vec_eq_of_cm_fixed_torsion e (c • f) w = c • mul_vec_eq_of_cm_fixed_torsion e f w := by
+theorem coeff_vector_smul (e : ℕ) (c : K) (f : K[X]) (w : M.W) : coeffSmulVector e (c • f) w = c • coeffSmulVector e f w := by
   funext r
-  simp [mul_vec_eq_of_cm_fixed_torsion, mul_smul]
+  simp [coeffSmulVector, mul_smul]
 
 theorem coeff_vector_sum {J : Type*} (s : Finset J) (e : ℕ) (f : J → K[X]) (w : M.W) :
-    mul_vec_eq_of_cm_fixed_torsion e (∑ j ∈ s, f j) w = ∑ j ∈ s, mul_vec_eq_of_cm_fixed_torsion e (f j) w := by
+    coeffSmulVector e (∑ j ∈ s, f j) w = ∑ j ∈ s, coeffSmulVector e (f j) w := by
   funext r
-  simp [mul_vec_eq_of_cm_fixed_torsion, finsetSum_coeff, Finset.sum_smul]
+  simp [coeffSmulVector, finsetSum_coeff, Finset.sum_smul]
 
 theorem mul_matrix_eq_coeff_matrix (u : K[X]) (e e' : ℕ) : multMatrix u e e' = coeffMatrix (LinearMap.mulLeft K u) e e' := rfl
 
@@ -94,9 +94,9 @@ theorem sum_coeff_mul_eq_coeff_apply (T : K[X] →ₗ[K] K[X]) {e : ℕ} {f : K[
 
 theorem coeff_matrix_action_coeff_vector (T : K[X] →ₗ[K] K[X]) {e : ℕ} (e' : ℕ) {f : K[X]} (hf : f.degree < e)
     (w : M.W) :
-    act2 M.W (coeffMatrix T e e') (mul_vec_eq_of_cm_fixed_torsion e f w) = mul_vec_eq_of_cm_fixed_torsion e' (T f) w := by
+    act2 M.W (coeffMatrix T e e') (coeffSmulVector e f w) = coeffSmulVector e' (T f) w := by
   funext r
-  simp only [arithmeticAction_apply, coeffMatrix, mul_vec_eq_of_cm_fixed_torsion, smul_smul, ← Finset.sum_smul, sum_coeff_mul_eq_coeff_apply T hf]
+  simp only [arithmeticAction_apply, coeffMatrix, coeffSmulVector, smul_smul, ← Finset.sum_smul, sum_coeff_mul_eq_coeff_apply T hf]
 
 theorem coeff_matrix_mul_eq_comp (S T : K[X] →ₗ[K] K[X]) {e e' : ℕ} (e'' : ℕ)
     (h : ∀ i < e, (T (X ^ i)).degree < e') :
@@ -135,7 +135,7 @@ theorem matrix_action_sum_left {ι κ J : Type} [Fintype ι] (s : Finset J) (t :
   exact Finset.sum_comm
 
 theorem transformed_action_eq_sum (g : Matrix (Fin 2) (Fin 2) K) (e : ℕ) (x : Fin e → M.W) :
-    act2 M.W (symPowMatrix g e) x = ∑ i : Fin e, mul_vec_eq_of_cm_fixed_torsion e (right_independent_of_basis_change g e i) (x i) := by
+    act2 M.W (symPowMatrix g e) x = ∑ i : Fin e, coeffSmulVector e (transformedMonomial g e i) (x i) := by
   funext r
   rw [arithmeticAction_apply, Finset.sum_apply]
   rfl
@@ -148,7 +148,7 @@ theorem transformed_family_one (A : ℕ → M.Sub Unit) (e : ℕ) : transformedF
 
 theorem transformed_monomial_mem (g : Matrix (Fin 2) (Fin 2) K) (A : ℕ → M.Sub Unit) {e j : ℕ} (hj : j < e)
     {w : M.W}
-    (hw : (fun _ => w) ∈ (A j).1) : mul_vec_eq_of_cm_fixed_torsion e (right_independent_of_basis_change g e j) w ∈ (transformedFamily g A e).1 := by
+    (hw : (fun _ => w) ∈ (A j).1) : coeffSmulVector e (transformedMonomial g e j) w ∈ (transformedFamily g A e).1 := by
   classical
   rw [transformedFamily, SubmoduleModel.Sub.mem_map2]
   refine ⟨Pi.single (⟨j, hj⟩ : Fin e) w, (mem_sigmaTensor_iff _ _).2 fun i => ?_, ?_⟩
@@ -158,18 +158,18 @@ theorem transformed_monomial_mem (g : Matrix (Fin 2) (Fin 2) K) (A : ℕ → M.S
       exact funext fun _ => by simp [Pi.single_eq_of_ne hi]
   · rw [transformed_action_eq_sum, Fintype.sum_eq_single (⟨j, hj⟩ : Fin e)]
     · simp
-    exact fun i hi => funext fun r => by simp [mul_vec_eq_of_cm_fixed_torsion, Pi.single_eq_of_ne hi]
+    exact fun i hi => funext fun r => by simp [coeffSmulVector, Pi.single_eq_of_ne hi]
 
 theorem linear_form_pow_mul_mem {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (A : ℕ → M.Sub Unit)
     {e i : ℕ} {w : M.W}
     (hw : ∀ r, i ≤ r → (fun _ => w) ∈ (A r).1) {f : K[X]} (hf : f.degree < (e - i : ℕ)) :
-    mul_vec_eq_of_cm_fixed_torsion e (linearForm g 0 ^ i * f) w ∈ (transformedFamily g A e).1 := by
+    coeffSmulVector e (linearForm g 0 ^ i * f) w ∈ (transformedFamily g A e).1 := by
   obtain ⟨c, rfl⟩ := exists_transformed_monomial_expansion hg hf
   rw [Finset.mul_sum, coeff_vector_sum]
   refine (transformedFamily g A e).1.sum_mem fun k _ => ?_
   have hk : i + k < e := by have := k.2; omega
-  have hb : linearForm g 0 ^ i * (c k • right_independent_of_basis_change g (e - i) k) = c k • right_independent_of_basis_change g e (i + k) := by
-    simp only [mul_smul_comm, right_independent_of_basis_change, ← mul_assoc, ← pow_add,
+  have hb : linearForm g 0 ^ i * (c k • transformedMonomial g (e - i) k) = c k • transformedMonomial g e (i + k) := by
+    simp only [mul_smul_comm, transformedMonomial, ← mul_assoc, ← pow_add,
       show e - i - 1 - (k : ℕ) = e - 1 - (i + k) by omega]
   rw [hb, coeff_vector_smul]
   exact (transformedFamily g A e).1.smul_mem _ (transformed_monomial_mem g A hk (hw _ (Nat.le_add_right i k)))
@@ -177,7 +177,7 @@ theorem linear_form_pow_mul_mem {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0
 theorem map_transformed_family_le (g : Matrix (Fin 2) (Fin 2) K) (A : ℕ → M.Sub Unit) (T : K[X] →ₗ[K] K[X])
     {e e' : ℕ}
     {B : M.Sub (Fin e')}
-    (h : ∀ i < e, ∀ w, (fun _ => w) ∈ (A i).1 → mul_vec_eq_of_cm_fixed_torsion e' (T (right_independent_of_basis_change g e i)) w ∈ B.1) :
+    (h : ∀ i < e, ∀ w, (fun _ => w) ∈ (A i).1 → coeffSmulVector e' (T (transformedMonomial g e i)) w ∈ B.1) :
     (transformedFamily g A e).map (coeffMatrix T e e') ≤ B := by
   rw [transformedFamily, SubmoduleModel.Sub.map_map2, SubmoduleModel.Sub.map_le_iff_le_comap2, SubmoduleModel.Sub.le_iff_pointwise]
   intro x hx
@@ -190,7 +190,7 @@ theorem map_transformed_family_le_of_factor (g : Matrix (Fin 2) (Fin 2) K) {g' :
     (hg' : g'.det ≠ 0)
     {A A' : ℕ → M.Sub Unit} (T : K[X] →ₗ[K] K[X]) {e e' : ℕ} (σ : ℕ → ℕ)
     (hA : ∀ i r, σ i ≤ r → A i ≤ A' r)
-    (h : ∀ i < e, ∃ f : K[X], f.degree < (e' - σ i : ℕ) ∧ T (right_independent_of_basis_change g e i) = linearForm g' 0 ^ σ i * f) :
+    (h : ∀ i < e, ∃ f : K[X], f.degree < (e' - σ i : ℕ) ∧ T (transformedMonomial g e i) = linearForm g' 0 ^ σ i * f) :
     (transformedFamily g A e).map (coeffMatrix T e e') ≤ transformedFamily g' A' e' := by
   refine map_transformed_family_le g A T fun i hi w hw => ?_
   obtain ⟨f, hf, hT⟩ := h i hi

@@ -23,8 +23,8 @@ theorem closed_eq_finite_zero_locus {A : Type} {X W : Set A} {𝓕 : Set (A → 
     fun _ ⟨T, t, _, e⟩ => ⟨T, t.trans s, e⟩
   exact ⟨T, t.trans s, f, Subset.antisymm (fun _ u => ⟨u.1, fun g a => u.2 g (t a)⟩) fun τ u => ⟨u.1, fun g a =>
     (m ⟨insert g T, insert_subset a t, f.insert g, rfl⟩ (fun _ w => ⟨w.1, fun g' a' => w.2 g' (mem_insert_of_mem _ a')⟩) u).2 g (mem_insert ..)⟩⟩
-theorem closed_saturation_of_invariant (v : Environment) {E : Datum2} {Δ} (a : IsArithmeticSubgroup E.L E.y₀ Δ) {R} (c : Siegel2.F.Closed2 E.X E.polynomialGrowthFunctions R) (i : relfinrank_bounds_of_orbit_card (E.level2 3) R = R)
-    {S : Set (IntGL E.n)} (s : S ⊆ Δ) : Siegel2.F.Closed2 E.X (adjugateTracePairing E Δ) (relfinrank_bounds_of_orbit_card Δ {z ∈ R | ∀ g ∈ S, act2 g z ∈ R}) := by
+theorem closed_saturation_of_invariant (v : Environment) {E : Datum2} {Δ} (a : IsArithmeticSubgroup E.L E.y₀ Δ) {R} (c : Siegel2.F.Closed2 E.X E.polynomialGrowthFunctions R) (i : orbitSet (E.level2 3) R = R)
+    {S : Set (IntGL E.n)} (s : S ⊆ Δ) : Siegel2.F.Closed2 E.X (adjugateTracePairing E Δ) (orbitSet Δ {z ∈ R | ∀ g ∈ S, act2 g z ∈ R}) := by
   obtain ⟨le, Λ, -, f1, hSpec, nm⟩ := (v.finiteIndex E).2 Δ a
   obtain ⟨T, t1, t2⟩ := exists_finite_coset_representatives2 (Λ := Λ) (H := Δ) ⟨mt (Subgroup.relIndex_eq_zero_of_le_right le) f1.2.1⟩
   obtain ⟨c1, c2⟩ := closed_iff2.1 c
@@ -50,7 +50,7 @@ theorem closed_saturation_of_invariant (v : Environment) {E : Datum2} {Δ} (a : 
 theorem finiteness_of_closed_saturation : TranslateComplexityReduction := fun v hv D Γ κ _ θ 𝒯 ar B N ι _ γ s => by
   obtain ⟨μ, hu⟩ := hull2 (X := D.X) (θ := θ) N
   suffices ∀ r, ∃ C, ∀ y : Fin r → _, (∀ l, y l ∈ D.X) → ∀ Z, Z = {p ∈ D.X | DegreeDependent θ N (Fin.cons p y : Fin (r + 1) → _)} →
-      DefinedByLowDegreeForms D.L D.y₀ Γ C (relfinrank_bounds_of_orbit_card Γ (Z ∩ ⋂ q ∈ s, act2 (γ q).1 '' Z)) by
+      DefinedByLowDegreeForms D.L D.y₀ Γ C (orbitSet Γ (Z ∩ ⋂ q ∈ s, act2 (γ q).1 '' Z)) by
     choose C c using this
     refine ⟨(Finset.range (μ + 1)).sup C, fun Z z => ?_⟩
     obtain ⟨r, l, y, a, b⟩ := hu Z z
@@ -61,7 +61,7 @@ theorem finiteness_of_closed_saturation : TranslateComplexityReduction := fun v 
   obtain ⟨E, e, h⟩ := posDef_succ_smul_sub_of_form_le P D
   have a3 := fun D => isArithmeticSubgroup_of_bounds v.lv ((v.finiteIndex D).1 3 three_pos)
   obtain ⟨Δ, g, a⟩ := exists_product_arithmetic_subgroup h v (a3 P) ar
-  obtain ⟨R, c, i, m⟩ : ∃ R, Siegel2.F.Closed2 E.X E.polynomialGrowthFunctions R ∧ relfinrank_bounds_of_orbit_card (E.level2 3) R = R ∧ ∀ x ∈ P.X, ∀ p,
+  obtain ⟨R, c, i, m⟩ : ∃ R, Siegel2.F.Closed2 E.X E.polynomialGrowthFunctions R ∧ orbitSet (E.level2 3) R = R ∧ ∀ x ∈ P.X, ∀ p,
       hJT e x p ∈ R ↔ p ∈ D.X ∧ DegreeDependent θ N (Fin.cons p fun l => π l x : Fin (r + 1) → _) := by
     obtain ⟨c, i⟩ := ((grading_rep v (a3 E)).cl _).1 (closed_preimage_degenerate (δ := N) v B (grading_rep v (a3 E)) (π := Fin.cons (fun z i => z (e (.inr i))) fun l z => π l fun i => z (e (.inl i)))
       (Fin.cases (projections_compatible v h).2 fun l => (p1 l).comp (projections_compatible v h).1))

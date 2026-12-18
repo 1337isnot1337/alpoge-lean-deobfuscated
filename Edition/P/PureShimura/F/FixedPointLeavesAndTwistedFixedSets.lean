@@ -9,7 +9,7 @@ import P.PureShimura.M.ModularSectionsAndOrbitDescent
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open MvPolynomial hiding funext
 open Matrix Complex PureShimura2.Z.logT PureShimura2.scaleFactor5.K
 open PureShimura2.LinearGroup (roundedWeight_le_scaled arithmetic_action_inv_apply2 congr_iff_reduce_eq2)
@@ -20,16 +20,16 @@ open PureShimura2.scaleFactor5 (certificateBoxes)
 open PureShimura2.W (CoordinateRankEmbedding)
 open PureShimura2.H (modularAction)
 open Siegel2.F (coordForm)
-variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {M N w r Δ s : ℕ} {x y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {z : Vec2 D.n ℝ → Fin r → ℂ}
+variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {M N w r Δ s : ℕ} {x y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {z : Vec2 D.n ℝ → Fin r → ℂ}
 
 theorem finrank_div_le_dim : D.hFinMod U x ≤ D.n :=
   (Nat.div_le_self _ _).trans ((Submodule.finrank_le _).trans_eq (Module.finrank_fin_fun ℝ))
 theorem exists_degree_bound_and_linear_dependence (dg : BoundedDegreeAlgebraicRelations) (ind : InducedHomFamilyExists) (overflow_le_bucket_capacity : F.SpecialLieStructure) (E : CoordinateRankEmbedding D 3 w z Δ) (L : GradingRep D Γ M) (h : D.TorsionMatrixCompatibility U x) {δ₀ C₀ : ℕ}
-    (b : ∀ k, DimensionAtMost (modularFormSet D Γ k) (D.scheme_bound_of_auxiliary_inputs U x) (δ₀ * (k + C₀) ^ D.hFinMod U x)) : ∃ δ C, δ ≤ (Δ + D.n) ^ (2 * D.n) * δ₀ ∧ leftKer D Γ U x δ ∧
-    (∀ k, hControl4 (modularFormSet D Γ (w * (k + C))) (D.scheme_bound_of_auxiliary_inputs U x) (δ * (k + D.hFinMod U x).choose (D.hFinMod U x))) ∧
-    ∀ k j (g : Fin (δ * (k + 1) ^ D.hFinMod U x + 1) → Vec2 D.n ℝ → ℂ), ∀ h ∈ modularFormSet D Γ j, (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U x, h y ≠ 0) →
-      (∀ i, g i ∈ modularFormSet D Γ (j + w * k) ∧ ∃ P : Polynomial (MvPolynomial (Fin r) ℂ), P.Monic ∧ ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U x, ∀ t : ℂ, h y ≠ 0 →
-        P.eval₂ (eval (t • z y)) (t ^ k * g i y / h y) = 0) → ∃ a : _ → ℂ, a ≠ 0 ∧ ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U x, ∑ i, a i * g i y = 0 := by
+    (b : ∀ k, DimensionAtMost (modularFormSet D Γ k) (D.subspaceSlice U x) (δ₀ * (k + C₀) ^ D.hFinMod U x)) : ∃ δ C, δ ≤ (Δ + D.n) ^ (2 * D.n) * δ₀ ∧ leftKer D Γ U x δ ∧
+    (∀ k, hControl4 (modularFormSet D Γ (w * (k + C))) (D.subspaceSlice U x) (δ * (k + D.hFinMod U x).choose (D.hFinMod U x))) ∧
+    ∀ k j (g : Fin (δ * (k + 1) ^ D.hFinMod U x + 1) → Vec2 D.n ℝ → ℂ), ∀ h ∈ modularFormSet D Γ j, (∃ y ∈ D.subspaceSlice U x, h y ≠ 0) →
+      (∀ i, g i ∈ modularFormSet D Γ (j + w * k) ∧ ∃ P : Polynomial (MvPolynomial (Fin r) ℂ), P.Monic ∧ ∀ y ∈ D.subspaceSlice U x, ∀ t : ℂ, h y ≠ 0 →
+        P.eval₂ (eval (t • z y)) (t ^ k * g i y / h y) = 0) → ∃ a : _ → ℂ, a ≠ 0 ∧ ∀ y ∈ D.subspaceSlice U x, ∑ i, a i * g i y = 0 := by
   obtain ⟨-, -, -, w0, wd⟩ := E.pos
   obtain ⟨δ, C, -, a, c⟩ := dg _ _ (modularFormSet D Γ) _ z w _ δ₀ C₀ (inducedMap D Γ) (irreducible_of_analyticallyIrreducible (overflow_le_bucket_capacity D U x h).2.2.2.2.2.2.2.1 ⟨x, self_mem_slice h.1⟩) w0
     (fun i => weighted_sections_antitone L.2.2.2 (E.coordForm i)) (fun k f a => (E.int M k f L.1 (weighted_sections_antitone L.2.2.1 a)).imp fun P p =>
@@ -45,15 +45,15 @@ theorem main_bound_of_auxiliary_inputs (ub : BoundTransferStatement) (dg : Bound
   obtain ⟨y₀, -, hY0Spec, gen⟩ := generalPosition D U x _ h isOpen_univ ⟨x, trivial, self_mem_slice h.1⟩
   obtain ⟨M0, hCubeMul, l1, hL4⟩ := id L
   obtain ⟨Q, _, ρ, r1, r2, -⟩ := exists_finite_coset_representatives3 M0 le_rfl (le_refl (D.level2 3))
-  obtain ⟨P, hP⟩ : ∃ P : IntGL D.n → Prop, ∀ γ, P γ ↔ ∃ g ∈ Γ, act2 (g * γ) '' D.scheme_bound_of_auxiliary_inputs U x = D.scheme_bound_of_auxiliary_inputs U x := ⟨_, fun _ => Iff.rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : IntGL D.n → Prop, ∀ γ, P γ ↔ ∃ g ∈ Γ, act2 (g * γ) '' D.subspaceSlice U x = D.subspaceSlice U x := ⟨_, fun _ => Iff.rfl⟩
   have p1 : ∀ g ∈ Γ, ∀ γ, P (g * γ) → P γ := fun g a γ p =>
     let ⟨g', b, e⟩ := (hP _).1 p; (hP _).2 ⟨g' * g, mul_mem b a, by rwa [mul_assoc]⟩
-  obtain ⟨Z, hZDef⟩ : ∃ Z : Set (Vec2 D.n ℝ), ∀ y, y ∈ Z ↔ ∃ γ ∈ D.level2 3, ¬ P γ ∧ y ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U x :=
-    ⟨{y | ∃ γ ∈ D.level2 3, ¬ P γ ∧ y ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U x}, fun _ => Iff.rfl⟩
+  obtain ⟨Z, hZDef⟩ : ∃ Z : Set (Vec2 D.n ℝ), ∀ y, y ∈ Z ↔ ∃ γ ∈ D.level2 3, ¬ P γ ∧ y ∈ act2 γ '' D.subspaceSlice U x :=
+    ⟨{y | ∃ γ ∈ D.level2 3, ¬ P γ ∧ y ∈ act2 γ '' D.subspaceSlice U x}, fun _ => Iff.rfl⟩
   have hZInvariant : ∀ g ∈ Γ, ∀ y ∈ Z, act2 g y ∈ Z := fun g a y m => by
     obtain ⟨γ, b, n, y', m', rfl⟩ := (hZDef _).1 m
     exact (hZDef _).2 ⟨g * γ, mul_mem (hL4 a) b, mt (p1 g a γ) n, y', m', arithmeticAction_mul_apply _ _ _⟩
-  have hZStable : ∀ Λ ≤ Γ, relfinrank_bounds_of_orbit_card Λ Z = Z := fun Λ l => Set.Subset.antisymm (by rintro _ ⟨g, a, y, m, rfl⟩; exact hZInvariant g (l a) y m)
+  have hZStable : ∀ Λ ≤ Γ, orbitSet Λ Z = Z := fun Λ l => Set.Subset.antisymm (by rintro _ ⟨g, a, y, m, rfl⟩; exact hZInvariant g (l a) y m)
     fun _ => mem_orbit_self2
   have hNotMem : ∀ a ∈ D.level2 3, P a → act2 a y₀ ∉ Z := fun a b p m => by
     obtain ⟨γ, c, n, y, m, e⟩ := (hZDef _).1 m
@@ -66,7 +66,7 @@ theorem main_bound_of_auxiliary_inputs (ub : BoundTransferStatement) (dg : Bound
       obtain ⟨γ, b, -, y', m', rfl⟩ := (hZDef _).1 m
       exact action_mem_domain2 b m'.1, fun y m n => by
       obtain ⟨j, f, a, b, c⟩ := exists_function_vanishing_on_union (inducedMap D (D.level2 M)) (y := y) ((Set.toFinite {q | ¬ P (ρ q)}).image fun q =>
-        relfinrank_bounds_of_orbit_card (D.level2 M) (act2 (ρ q) '' D.scheme_bound_of_auxiliary_inputs U x)) (by
+        orbitSet (D.level2 M) (act2 (ρ q) '' D.subspaceSlice U x)) (by
           rintro _ ⟨q, v, rfl⟩
           obtain ⟨U', a, b⟩ := slotDegree (r1 q) h
           beta_reduce
@@ -90,7 +90,7 @@ theorem main_bound_of_auxiliary_inputs (ub : BoundTransferStatement) (dg : Bound
     subset_rfl subset_rfl ((Nat.mul_le_mul_right _ (Finset.card_filter_le _ _)).trans_eq (mul_assoc _ _ _).symm)
   exact fun k => dimBound_mono (b k) subset_rfl subset_rfl (Nat.mul_le_mul_right _ (a.trans_eq (mul_assoc _ _ _).symm))
 
-theorem left_independent_input_proof (hLower8 : Siegel2.F.ProductExpansionNormBounds) (p2 : Siegel2.F.BinaryPolynomial2) {A κ : Type} [Fintype κ] {X W : Set A} {θ : A → κ → ℂ} {𝒯} (h : Siegel2.F.ImportedModel X θ 𝒯)
+theorem exists_mem_superset_of_countable_closed_cover (hLower8 : Siegel2.F.ProductExpansionNormBounds) (p2 : Siegel2.F.BinaryPolynomial2) {A κ : Type} [Fintype κ] {X W : Set A} {θ : A → κ → ℂ} {𝒯} (h : Siegel2.F.ImportedModel X θ 𝒯)
     (s : Siegel2.F.Subvariety2 X (coordForm θ) W) {𝒞 : Set (Set A)} (c : 𝒞.Countable) (cl : ∀ Y ∈ 𝒞, Siegel2.F.Closed2 X (coordForm θ) Y) (le : W ⊆ ⋃₀ 𝒞) :
     ∃ Y ∈ 𝒞, W ⊆ Y := by
   choose! t ht using fun Y m => ((hLower8 A κ X θ).1 Y (cl Y m)).1
@@ -111,7 +111,7 @@ theorem mem_realSpan_fixedSpace_iff : y ∈ project2 (fixedSubspace δ) ↔ ∀ 
       (L.functional_comp_realMatrix_mulVec φ _ y).symm.trans (congrArg (φ ∘ ·) (h j))⟩
 theorem isAdmissible_fixedSpace_of_fixed (i : ∀ j, D.EquivariantBasisChanges D (δ j)) (m : x ∈ D.X) (h : ∀ j, modularAction D (δ j) x = x) : D.IsAdmissibleExtension (fixedSubspace δ) x :=
   ⟨m, fun v a v' a' => mem_fixedSubmodule_iff.2 fun j => (L.harm.monoElt (i j).2.2.1 v v').trans (by rw [mem_fixedSubmodule_iff.1 a j, mem_fixedSubmodule_iff.1 a' j]), mem_realSpan_fixedSpace_iff.2 h⟩
-theorem mem_leaf_fixedSpace_iff (h : ∀ j, modularAction D (δ j) x = x) : y ∈ D.scheme_bound_of_auxiliary_inputs (fixedSubspace δ) x ↔ y ∈ D.X ∧ ∀ j, modularAction D (δ j) y = y :=
+theorem mem_leaf_fixedSpace_iff (h : ∀ j, modularAction D (δ j) x = x) : y ∈ D.subspaceSlice (fixedSubspace δ) x ↔ y ∈ D.X ∧ ∀ j, modularAction D (δ j) y = y :=
   and_congr_right fun _ => (Submodule.sub_mem_iff_left _ (mem_realSpan_fixedSpace_iff.2 h)).trans mem_realSpan_fixedSpace_iff
 def scaledOrbitSet (δ : Fin s → SquareMatrix D.n ℚ) : Set (Vec2 D.n ℝ) := {y ∈ D.X | ∀ j, ∃ γ ∈ D.level2 3, modularAction D (δ j) y = act2 γ y}
 theorem twistedFixedSet_mono (h : ∀ j, ∃ β ∈ D.level2 3, δ' j = castMap2 β * δ j) : scaledOrbitSet δ ⊆ scaledOrbitSet δ' := fun y m => ⟨m.1, fun j =>
@@ -138,7 +138,7 @@ theorem exists_forms_cutting_twistedFixedSet (cn : ProjectiveThetaImageInvarianc
     ring
 theorem leafOrbit_maximal_in_twistedFixedSet (al : ThetaAlgebraicityFromTorsion) (hLower8 : Siegel2.F.ProductExpansionNormBounds) (p2 : Siegel2.F.BinaryPolynomial2) (M0 : 0 < M) (hCubeMul : 3 ∣ M) {κ : Type} [Fintype κ]
     {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (b : D.Base M θ 𝒯) (m : x ∈ D.X) (h : ∀ j, modularAction D (δ j) x = x) :
-    Maximal (fun W => Siegel2.F.Subvariety2 D.X (coordForm θ) W ∧ W ⊆ scaledOrbitSet δ) (relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace δ) x)) := by
+    Maximal (fun W => Siegel2.F.Subvariety2 D.X (coordForm θ) W ∧ W ⊆ scaledOrbitSet δ) (orbitSet (D.level2 M) (D.subspaceSlice (fixedSubspace δ) x)) := by
   have A := al D M _ θ 𝒯 M0 hCubeMul b
   have hDeltaConj : ∀ j β γ y, δ j * castMap2 β = castMap2 γ * δ j → modularAction D (δ j) (act2 β y) = act2 γ (modularAction D (δ j) y) := fun j β γ y e => by
     rw [← actOn_intCast_eq_arithmeticAction, ← actOn_intCast_eq_arithmeticAction, ← action_mul4, e, action_mul4]
@@ -149,11 +149,11 @@ theorem leafOrbit_maximal_in_twistedFixedSet (al : ThetaAlgebraicityFromTorsion)
     exact ⟨γ * β⁻¹, mul_mem g (inv_mem (roundedWeight_le_scaled hCubeMul u)), by rw [hDeltaConj j β γ y e, ((mem_leaf_fixedSpace_iff h).1 n).2, arithmeticAction_mul_apply, arithmetic_action_inv_apply2]⟩
   haveI : Countable (SquareMatrix D.n ℤ) := inferInstanceAs (Countable (Fin D.n → Fin D.n → ℤ))
   haveI : Countable (IntGL D.n) := Units.val_injective.countable
-  obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := left_independent_input_proof hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D.n | (∀ j, γ j ∈ D.level2 3) ∧
-      ∃ y ∈ D.X, ∀ j, modularAction D (castMap2 (γ j) * δ j) y = y}).image fun γ => relfinrank_bounds_of_orbit_card (D.level2 M) {y ∈ D.X | ∀ j, modularAction D (castMap2 (γ j) * δ j) y = y}) (by
+  obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := exists_mem_superset_of_countable_closed_cover hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D.n | (∀ j, γ j ∈ D.level2 3) ∧
+      ∃ y ∈ D.X, ∀ j, modularAction D (castMap2 (γ j) * δ j) y = y}).image fun γ => orbitSet (D.level2 M) {y ∈ D.X | ∀ j, modularAction D (castMap2 (γ j) * δ j) y = y}) (by
     rintro _ ⟨γ, ⟨g, y, n, e⟩, rfl⟩
     beta_reduce
-    rw [← show D.scheme_bound_of_auxiliary_inputs (fixedSubspace fun j => castMap2 (γ j) * δ j) y = _ from Set.ext fun _ => mem_leaf_fixedSpace_iff e]
+    rw [← show D.subspaceSlice (fixedSubspace fun j => castMap2 (γ j) * δ j) y = _ from Set.ext fun _ => mem_leaf_fixedSpace_iff e]
     exact (A _ _ (L.compatible_of_admissible (isAdmissible_fixedSpace_of_fixed (fun j => basisChange_mul (basisChange_of_mem_congruence (g j)) (i j)) n e))).1.1) fun y n => by
     choose γ g e using (le n).2
     have : ∀ j, modularAction D (castMap2 (γ j)⁻¹ * δ j) y = y := fun j => by rw [action_mul4, e, actOn_intCast_eq_arithmeticAction, arithmetic_action_inv_apply2]
@@ -214,9 +214,9 @@ theorem ext_fixes_invariant (cn : ProjectiveThetaImageInvariance) (ch : Function
   have hSpecI := fun i => leafOrbit_maximal_in_twistedFixedSet (I i) (l i) al hLower8 p2 M0 hCubeMul b (h i).1 fun j => ((h i).2 j).2.2
   have hAlI := fun i => (al D M _ θ 𝒯 M0 hCubeMul b _ _ (L.compatible_of_admissible (am i))).2
   obtain ⟨t1, t2⟩ := al D M _ θ 𝒯 M0 hCubeMul b ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
-  rw [show relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
+  rw [show orbitSet (D.level2 M) (D.subspaceSlice ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
     fun y n => mem_orbit_self2 ⟨n, L.mem_realSpan_top⟩] at t1 t2
-  have de : D.hFinMod ⊤ D.y₀ = W.expTwoPiIDeriv D := by rw [Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
+  have de : D.hFinMod ⊤ D.y₀ = W.domainComplexDimension D := by rw [Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
   have hVolume : ∀ i e, extendedDegree (modularFormSet D (D.level2 M)) (⋃₀ {W | Siegel2.F.dim D.X (coordForm θ) W = e ∧ Maximal (fun W => Siegel2.F.Subvariety2 D.X (coordForm θ) W ∧ W ⊆ scaledOrbitSet (δ i)) W})
       e (Δ * M ^ D.n ^ 2 * ((w + w) * w + 1) ^ D.hFinMod ⊤ D.y₀ ^ 2) := fun i e => by
     obtain ⟨T, u, v⟩ := exists_forms_cutting_twistedFixedSet (I i) (l i) cn c E hCubeMul
@@ -256,7 +256,7 @@ theorem ext_fixes_invariant (cn : ProjectiveThetaImageInvariance) (ch : Function
   have k : ∀ i, _ → D.hFinMod (fixedSubspace (δ i)) (x i) = D.hFinMod (fixedSubspace (δ i₀)) (x i₀) ∧ scaledOrbitSet (δ i) = scaledOrbitSet (δ i₀) := fun i (u : _ = _ ∧ _) =>
     ⟨u.2, (hSubset _ _ u.1.symm).antisymm (hSubset _ _ u.1)⟩
   refine (group_compatibility_of_lifts (w := w) (C := C) ad G _ (fun i u => ?_) (hVolume i₀ (D.hFinMod (fixedSubspace (δ i₀)) (x i₀)))
-    (W := fun i => relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (δ i)) (x i)))).trans ?_
+    (W := fun i => orbitSet (D.level2 M) (D.subspaceSlice (fixedSubspace (δ i)) (x i)))).trans ?_
   · obtain ⟨e1, e2⟩ := k i ((Prod.ext_iff.1 (Finset.mem_filter.1 u).2).imp_right (congrArg Fin.val))
     refine ⟨(hSpecI i).1.1, Set.subset_sUnion_of_mem ⟨(hAlI i).trans e1, e2 ▸ hSpecI i⟩, fun j v le => inj (le.antisymm ((hSpecI i).2
       ⟨(hSpecI j).1.1, (hSpecI j).1.2.trans ((k j ((Prod.ext_iff.1 (Finset.mem_filter.1 v).2).imp_right
@@ -271,4 +271,4 @@ theorem ext_fixes_invariant (cn : ProjectiveThetaImageInvariance) (ch : Function
         (hPowLe _ _ (Nat.pow_le_pow_left nn 2))) (p1 _ 3 _ _ (le_trans (by nlinarith [Nat.zero_le (w ^ 3)]) (q 3))
           (Nat.pow_le_pow_left      (finrank_div_le_dim.trans nn) 2)))
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

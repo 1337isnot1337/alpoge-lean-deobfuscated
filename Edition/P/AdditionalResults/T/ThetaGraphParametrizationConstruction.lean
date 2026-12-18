@@ -15,7 +15,7 @@ namespace GrowthBounds
 namespace GraphParametrization
 open Siegel2 Finset Matrix PfaffianCounting.A
 open PfaffianCounting (hasGraphSizeBound W HasBoundedPartials)
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords)
 open scoped ContDiff Real
 variable {g : ℕ}
 
@@ -88,10 +88,10 @@ theorem weighted_block_degree_and_abs_bound (l : IsSplitGadget g ⊕ (Fin g × F
   · exact ⟨PfaffianCounting.A.up (by omega) (pow_span_arctan_le_chart (exp_two_pi_mem (k + 1))), fun t => (abs_of_pos (cumProd_pos _ t)).trans_le
       ((cumProd_le_pow_four_mul (Nat.zero_le _) k.2 t).trans_eq (mul_one _))⟩
 
-theorem extend_bounded_family (lin : GaloisAnnihilatorHeightBound) (degreeHyp : ComplexDegreeClosureRules) (h : BoundedThetaDifferentialSystem M b φ ψ δ G s) (hg : g + 14 ≤ b) (hn : o153732 g ≤ b) (hB : 16 * (b * b) ≤ B)
+theorem extend_bounded_family (lin : GaloisAnnihilatorHeightBound) (degreeHyp : ComplexDegreeClosureRules) (h : BoundedThetaDifferentialSystem M b φ ψ δ G s) (hg : g + 14 ≤ b) (hn : levelBoundConstant g ≤ b) (hB : 16 * (b * b) ≤ B)
     (hB' : b ^ 8 ≤ B) (hTSmooth2 : ContDiff ℝ ω T) (HasPairedFlagTransfer : ∀ t, T t ∈ LevelFunction g ∧ T t + ψ (T t) = signMatrix t)
     (hFderivEq : ∀ t ξ, fderiv ℝ T t ξ = ∑ k, fderiv ℝ (fun t => signMatrix t k) t ξ • δ k (T t))
-    (hDerivBound7 : ∀ t ξ, normalizedDeviationSum (T t) (fderiv ℝ T t ξ) ≤ (o153732 g : ℝ) ^ 7 * ∑ l, |fderiv ℝ (parameterFamily2 g l) t ξ|)
+    (hDerivBound7 : ∀ t ξ, normalizedDeviationSum (T t) (fderiv ℝ T t ξ) ≤ (levelBoundConstant g : ℝ) ^ 7 * ∑ l, |fderiv ℝ (parameterFamily2 g l) t ξ|)
     (l1 : ∀ u ∈ LocalUniformization g, u ∈ L) (routing_lower_bound : ∀ a, ComplexDegreeBound L 1 fun t => φ a (T t)) (hBoundedPartials : HasBoundedPartials (3 * b) L) (hTowerZero : TowerZeroBound L 5 B) :
     ∃ L', (∀ u ∈ L, u ∈ L') ∧ (∀ a a', ComplexDegreeBound L' 4 fun t => G (T t) a a') ∧ HasBoundedPartials (4 * b) L' ∧ TowerZeroBound L' 9 B := by
   have b1 : 16 * b ≤ B := by nlinarith
@@ -163,15 +163,15 @@ theorem extend_bounded_family (lin : GaloisAnnihilatorHeightBound) (degreeHyp : 
     exact mul_le_mul_of_nonneg_right (((mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Nat.cast_nonneg _)
       (Nat.cast_le.2 hn) 7) b.cast_nonneg).trans_eq (pow_succ' _ 7).symm).trans hBPowLe) (sum_nonneg fun _ _ => abs_nonneg _)
 
-theorem bounds_of_slot_degree_le (h : slotDegree 3 (g + 8) ≤ b) : g + 14 ≤ b ∧ o153732 g ≤ b ∧ 16 * (b * b) ≤ E 1 b ∧ b ^ 8 ≤ E 1 b := by
+theorem bounds_of_slot_degree_le (h : slotDegree 3 (g + 8) ≤ b) : g + 14 ≤ b ∧ levelBoundConstant g ≤ b ∧ 16 * (b * b) ≤ E 1 b ∧ b ^ 8 ≤ E 1 b := by
   have h1 : g + 4 < 2 ^ (g + 4) := Nat.lt_two_pow_self
-  have h2 : o153732 g ≤ b := le_trans (Nat.pow_le_pow_right two_pos ((Nat.pow_le_pow_left h1.le 2).trans
+  have h2 : levelBoundConstant g ≤ b := le_trans (Nat.pow_le_pow_right two_pos ((Nat.pow_le_pow_left h1.le 2).trans
     ((pow_mul 2 _ 2).ge.trans (Nat.pow_le_pow_right two_pos
       (show (g + 4) * 2 ≤ 2 ^ (g + 4 + 4) by rw [pow_add 2 (g + 4)]; omega))))) h
-  have h3 : ContainsSpecialLinear2 b := le_trans (Nat.pow_le_pow_right two_pos (show 16 ≤ (g + 4) ^ 2 by nlinarith)) h2
-  have h4 : (g + 4) ^ 2 < o153732 g := Nat.lt_two_pow_self
+  have h3 : ScaleAtLeast65536 b := le_trans (Nat.pow_le_pow_right two_pos (show 16 ≤ (g + 4) ^ 2 by nlinarith)) h2
+  have h4 : (g + 4) ^ 2 < levelBoundConstant g := Nat.lt_two_pow_self
   have a : Le 0 b b := Le.pairSub le_rfl
-  exact ⟨by nlinarith, h2, cross_layer_cons_zero h3 (Le.mul Le.discriminant_estimates_le_bound (a.mul a)).mono, cross_layer_cons_zero h3 (a.pow Le.discriminant_estimates_le_bound).mono⟩
+  exact ⟨by nlinarith, h2, le_E_one_of_Le h3 (Le.mul Le.discriminant_estimates_le_bound (a.mul a)).mono, le_E_one_of_Le h3 (a.pow Le.discriminant_estimates_le_bound).mono⟩
 
 end GraphParametrization
 open GraphParametrization
@@ -181,7 +181,7 @@ theorem graph_parametrization_of_zero_bounds (hInitialChain : InitialChainZeroBo
   obtain ⟨n1, hSup, hSample, hPeriod⟩ := bounds_of_slot_degree_le hb
   generalize E 1 b = B at hSample hPeriod ⊢
   have b1 : 16 * b ≤ B := by nlinarith
-  obtain ⟨T, hTSmooth2, HasPairedFlagTransfer, hSpec, hFderivEq, hDerivBound7⟩ := compare_of_coordinate_dependence h.small h.dual
+  obtain ⟨T, hTSmooth2, HasPairedFlagTransfer, hSpec, hFderivEq, hDerivBound7⟩ := exists_analytic_solution_and_fderiv_bound h.small h.dual
   obtain ⟨L₁, a1, a2, a3, hImEq6⟩ := exists_bounded_family2 hInitialChain adj degreeHyp h n1 hSample hTSmooth2 HasPairedFlagTransfer hFderivEq
   obtain ⟨L₂, c1, c2, hL2Spec, hSlots⟩ := extend_bounded_family lin degreeHyp h n1 hSup hSample hPeriod hTSmooth2 HasPairedFlagTransfer hFderivEq (fun t ξ =>
     have k := fun l => Finset.single_le_sum (f := fun l => |fderiv ℝ (parameterFamily2 g l) t ξ|) (fun _ _ => abs_nonneg _) (Finset.mem_univ l)
@@ -204,7 +204,7 @@ theorem graph_parametrization_of_zero_bounds (hInitialChain : InitialChainZeroBo
       (periodPoint_im t ⟨(i, j), l⟩).symm.trans (e2 ▸ periodPoint_im t' ⟨(i, j), l⟩)
   · exact Matrix.ext fun i j => sym_symm _ j i
   · exact Matrix.ext fun i j => congrArg Complex.im (sym_symm _ j i)
-  · have hPos : (0 : ℝ) < o153732 g := by linarith [(towerConstant_bounds g).2.2.2]
+  · have hPos : (0 : ℝ) < levelBoundConstant g := by linarith [(towerConstant_bounds g).2.2.2]
     exact (mul_pos_iff_of_pos_left hPos).1 ((Finset.sum_nonneg fun i _ => mul_nonneg
       ((mul_pos_iff_of_pos_left hPos).1    (one_pos.trans ((HasPairedFlagTransfer t).1.1 i))).le (sq_nonneg _)).trans_lt ((HasPairedFlagTransfer t).1.2.2.1 m hm))
   · beta_reduce

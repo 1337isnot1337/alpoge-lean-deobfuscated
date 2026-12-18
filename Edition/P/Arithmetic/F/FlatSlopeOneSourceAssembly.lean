@@ -26,7 +26,7 @@ import P.NumberFields.P.PrincipalIdealRemainderBound
 namespace ArithmeticCore.Flat.One
 open ArithmeticCore.NumberFields
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem slope_one_ingredients : SlopeOneReductionSteps where
   line := linear_combination_reduction
   extend := witt_extension_compatibility
   first := main_step_of_input

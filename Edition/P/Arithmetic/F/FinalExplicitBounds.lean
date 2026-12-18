@@ -63,12 +63,12 @@ theorem computable_final_bound2 : Computable finalBound := by
   exact CountingAndHeightBounds.computable_iterate_jump2 computable_amplify_growth
     (CountingAndHeightBounds.computable_iterate_jump2 computable_amplify_growth (height_bound_function_computable computable_amplify_growth) 6) 7
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
+theorem point_counting_reduction_steps : PointCountingReductionSteps :=
   ⟨integral_system_of_dim_le_one, elimination_bounds_of_lift, small_solution_of_lift, smooth_point_branch_exists, pole_space_dim_lower_bound, genus_le_one_dichotomy, fraction_representation_of_reduced, degree_one_function_case,
     cubic_presentation_of_fraction_bounds, bounded_descent_two_pole_data, bounded_descent_split_cubic_data, bounded_parametrization_of_small_zero, common_zero_bound, cellEstimate_of_fibre, gradedFamily, line_count_of_cells,
     integral_point_bound_of_line, count_elliptic_case, integer_points_dichotomy, affine_dichotomy_of_elim_and_plane, point_bound_of_thin_and_space⟩
 
-theorem positive_genus_ingredients : QuotientClosure.AuxiliaryParameterEstimates :=
+theorem positive_genus_ingredients : QuotientClosure.PositiveGenusBoundSteps :=
   ⟨QuotientClosure.genus_zero_of_pole_dimension_formula, QuotientClosure.genusOneCubicPresentation_of_reductions, QuotientClosure.scaled, QuotientClosure.common_zero_bound, QuotientClosure.cubic_point_bound_of_line,
     QuotientClosure.monic_bound_of_genus_estimates, QuotientClosure.point_bound_of_monic_bound⟩
 
@@ -86,7 +86,7 @@ theorem thue_bound_holds_above : HoldsAbove (jump2^[6] G) UniformAffineZeroCount
     ((height_bound_implications_of_lift ⟨h, fun _ => le_rfl⟩).2 frames)).2
 
 theorem integral_point_bound_holds_above : HoldsAbove (jump2^[6] (jump2^[6] G)) IntegralPointBound :=
-  slope_one_ingredients.auxiliary_arithmetic_input exists_two_chart_integral_basis AckermannBounds5.integral_basis_corollaries.2 log_height_eq_sum_of_max_coordinates
+  point_counting_reduction_steps.auxiliary_arithmetic_input exists_two_chart_integral_basis AckermannBounds5.integral_basis_corollaries.2 log_height_eq_sum_of_max_coordinates
     (new_prime_bound_of_local_and_weighted local_vandermonde_order_lower weighted_prime_log_sum_le) discriminant_and_northcott_bounds (h.jump_iterate_step_bounded 6) (frame_bound_holds_above h frames) (thue_bound_holds_above h frames)
 
 theorem positive_genus_bound_holds_above : HoldsAbove (jump2^[3] (jump2^[2] (jump2^[6] G))) QuotientClosure.PositiveGenusPointBound := by
@@ -139,12 +139,12 @@ theorem curve_point_count_final_bound : ShiftedBoxCurveCountBound finalBound :=
   shifted_box_bound_of_inputs _ auxiliary_arithmetic_input shift_evalEval_formula shift_preserves_degree_bound shift_preserves_abs_irreducible shift_preserves_genus bivariate_eval_compat_holds
     total_degree_bound_holds hypersurface_dim_le_one polynomial_parameter_constant_holds shifted_box_reduction_holds
 
-theorem height_bounds_of_growth_lift : ∃ G, Lift G finalBound ∧ UnrestrictedDenseHeightBound G ∧ IntegralPointBound G := by
+theorem exists_lift_height_and_integral_point_bound : ∃ G, Lift G finalBound ∧ UnrestrictedDenseHeightBound G ∧ IntegralPointBound G := by
   rw [final_bound_eq_jump_seven_six]
   exact exists_lift_integral_point_bound AckermannBounds5.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold.1 lifted_vojta_height_bound lifted_vojta_le_base_bound
 
 theorem ternary_form_count_final_bound : IntegralPointCounting2.SphereCaps.IntegerCapCountBound finalBound :=
-  have ⟨G, lift, fibre, saturated_of_lift_base⟩ := height_bounds_of_growth_lift
-  IntegralPointCounting2.ModularIndependence.lift_bound_of_fibre_and_point_bounds G _ lift fibre saturated_of_lift_base
+  have ⟨G, lift, fibre, hIntegralPointBound⟩ := exists_lift_height_and_integral_point_bound
+  IntegralPointCounting2.ModularIndependence.lift_bound_of_fibre_and_point_bounds G _ lift fibre hIntegralPointBound
 
 end ArithmeticCore.FinalExplicitBounds

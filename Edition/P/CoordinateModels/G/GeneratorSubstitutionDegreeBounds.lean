@@ -1,7 +1,7 @@
 /- Reading edition
-Defines substitution of chosen elements into Witt coordinate polynomials and tracks graded
-membership of images, proving coefficient bounds for products of truncated exponential
-selectors and evaluating the product polynomial at integer Witt points.
+Defines reversed-coordinate map gen and images hom. For ν = 0 past dep, wittCharacterFactor
+products have coeff I in hom (slotDegree p I) if p = 0 in A, and if CharP K p, c 0 = 1, M ≥
+dep their ev at integerWittPoint equals gen on integerCharacterPolynomial.
 -/
 
 module
@@ -104,22 +104,22 @@ theorem weightedCoeffBound.mul {P R : CoordPolynomial A dep} (hP : weightedCoeff
   rw [← Finset.HasAntidiagonal.mem_antidiagonal.1 hq, slot_degree_add]
   exact mul_mem_hom_add (hP _) (hR _)
 
-theorem weightedCoeffBound_selector (hp : (p : A) = 0) (hν : ∀ l i, dep l ≤ i → ν l i = 0) (l : ι) (i : ℕ) :
-    weightedCoeffBound p K ν (branchSelector p dep c l i (ν l i)) := by
+theorem weightedCoeffBound_wittCharacterFactor (hp : (p : A) = 0) (hν : ∀ l i, dep l ≤ i → ν l i = 0) (l : ι) (i : ℕ) :
+    weightedCoeffBound p K ν (wittCharacterFactor p dep c l i (ν l i)) := by
   intro I
-  by_cases hI : (branchSelector p dep c l i (ν l i)).coeff I = 0
+  by_cases hI : (wittCharacterFactor p dep c l i (ν l i)).coeff I = 0
   · rw [hI]
     exact Submodule.zero_mem _
-  · obtain ⟨s, z, hs, hz⟩ := branch_selector_coeff_form c hp l i _ I hI
+  · obtain ⟨s, z, hs, hz⟩ := wittCharacterFactor_coeff_form c hp l i _ I hI
     rw [hs, hz, ← nsmul_eq_mul]
     exact nsmul_mem (pow_mem_hom_single hν l i s) z
 
-theorem weightedCoeffBound_prod_branchSelector (hp : (p : A) = 0) (hν : ∀ l i, dep l ≤ i → ν l i = 0) (M : ℕ) :
-    weightedCoeffBound p K ν (∏ l, ∏ i ∈ Finset.range M, branchSelector p dep c l i (ν l i)) :=
+theorem weightedCoeffBound_prod_wittCharacterFactor (hp : (p : A) = 0) (hν : ∀ l i, dep l ≤ i → ν l i = 0) (M : ℕ) :
+    weightedCoeffBound p K ν (∏ l, ∏ i ∈ Finset.range M, wittCharacterFactor p dep c l i (ν l i)) :=
   Finset.prod_induction _ _ (fun _ _ => weightedCoeffBound.mul) weightedCoeffBound_one fun l _ =>
-    Finset.prod_induction _ _ (fun _ _ => weightedCoeffBound.mul) weightedCoeffBound_one fun i _ => weightedCoeffBound_selector hp hν l i
+    Finset.prod_induction _ _ (fun _ _ => weightedCoeffBound.mul) weightedCoeffBound_one fun i _ => weightedCoeffBound_wittCharacterFactor hp hν l i
 
-theorem truncExp_apply_zero (hc : c 0 = 1) (n : ℕ) {S : Type} [CommRing S] (ξ : WittVector p S) : wittCharacterSeries c n ξ 0 = 1 := by
+theorem wittCharacterSeries_apply_zero (hc : c 0 = 1) (n : ℕ) {S : Type} [CommRing S] (ξ : WittVector p S) : wittCharacterSeries c n ξ 0 = 1 := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
   refine Finset.prod_eq_one fun k _ => ?_
   rw [zero_pow (pow_pos hp k).ne', mul_zero, Finset.sum_eq_single 0]
@@ -141,8 +141,8 @@ theorem frobenius_coeff_char_p {S : Type} [CommRing S] [CharP S p] (i : ℕ) (ξ
   | succ i ih => rw [Function.iterate_succ_apply', WittVector.coeff_frobenius_charP, ih, ← pow_mul, pow_succ]
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem ev_integerPoint_selector [CharP A p] (z : ι → ℤ) (l : ι) (i : ℕ) (x : A) :
-    ev A dep (integerWittPoint p A z) (branchSelector p dep c l i x) = wittCharacterSeries c (dep l) (integerWittPoint p A z l) x := by
+theorem ev_integerPoint_wittCharacterFactor [CharP A p] (z : ι → ℤ) (l : ι) (i : ℕ) (x : A) :
+    ev A dep (integerWittPoint p A z) (wittCharacterFactor p dep c l i x) = wittCharacterSeries c (dep l) (integerWittPoint p A z l) x := by
   have hx : (ev A dep (integerWittPoint p A z) : CoordPolynomial A dep →+* A) (C x) = x := (ev A dep (integerWittPoint p A z)).commutes x
   refine (map_witt_character_series c _ (ev A dep (integerWittPoint p A z) : CoordPolynomial A dep →+* A) _ _).trans ?_
   rw [hx]
@@ -170,13 +170,13 @@ theorem prod_index_eq_prod_range {R : Type} [CommMonoid R] (g : ι → ℕ → R
 omit [DecidableEq ι] in
 theorem gen_productPoly_eq_ev [CharP K p] (hc : c 0 = 1) (hν : ∀ l i, dep l ≤ i → ν l i = 0) {M : ℕ} (hM : ∀ l, dep l ≤ M)
     (z : ι → ℤ) : gen dep K ν (integerCharacterPolynomial p dep c K z) =
-      ev A dep (integerWittPoint p A z) (∏ l, ∏ i ∈ Finset.range M, branchSelector p dep c l i (ν l i)) := by
+      ev A dep (integerWittPoint p A z) (∏ l, ∏ i ∈ Finset.range M, wittCharacterFactor p dep c l i (ν l i)) := by
   rcases subsingleton_or_nontrivial A with _ | _
   · exact Subsingleton.elim _ _
   have : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
-  simp only [map_prod, ev_integerPoint_selector]
+  simp only [map_prod, ev_integerPoint_wittCharacterFactor]
   rw [← prod_index_eq_prod_range (fun l i => wittCharacterSeries c (dep l) (integerWittPoint p A z l) (ν l i))
-      (fun l i hi => by rw [hν l i hi, truncExp_apply_zero hc]) hM,
+      (fun l i hi => by rw [hν l i hi, wittCharacterSeries_apply_zero hc]) hM,
     integerCharacterPolynomial, map_prod]
   refine Finset.prod_congr rfl fun β _ => (map_witt_character_series c _ (gen dep K ν : CoordPolynomial K dep →+* A) _ _).trans ?_
   rw [RingHom.coe_coe, gen_X, ← CoordinateFamily.map_integer_family (gen dep K ν : CoordPolynomial K dep →+* A)]
@@ -185,6 +185,6 @@ theorem gen_productPoly_eq_ev [CharP K p] (hc : c 0 = 1) (hν : ∀ l i, dep l �
 omit [DecidableEq ι] in
 theorem constantCoeff_productPoly (hc : c 0 = 1) (z : ι → ℤ) : constantCoeff (integerCharacterPolynomial p dep c K z) = 1 := by
   rw [integerCharacterPolynomial, map_prod]
-  exact Finset.prod_eq_one fun β _ => by rw [map_witt_character_series, constantCoeff_X, truncExp_apply_zero hc]
+  exact Finset.prod_eq_one fun β _ => by rw [map_witt_character_series, constantCoeff_X, wittCharacterSeries_apply_zero hc]
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials.TruncatedDuality

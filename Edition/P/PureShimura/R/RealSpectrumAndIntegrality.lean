@@ -7,7 +7,7 @@ vectors.
 import Mathlib
 
 set_option autoImplicit false
-namespace PureShimura2.hEAux7.exponentialTransportMatrix
+namespace PureShimura2.PadicLevelBounds.exponentialTransportMatrix
 open Matrix Polynomial
 variable {n : ℕ}
 theorem mem_spectrum_iff_exists_eigenvector3 {A : Matrix (Fin n) (Fin n) ℂ} {z : ℂ} : z ∈ spectrum ℂ A ↔ ∃ x ≠ 0, A *ᵥ x = z • x := by
@@ -62,4 +62,4 @@ theorem isIntegral_intCast4 (m : ℤ) : IsIntegral ℤ (m : ℂ) := eq_intCast (
 theorem intMatrix_mulVec_isIntegral (T : Matrix (Fin n) (Fin n) ℤ) {x : Fin n → ℂ} (h : ∀ i, IsIntegral ℤ (x i)) (i : Fin n) :
     IsIntegral ℤ ((T.map (Int.cast : ℤ → ℂ) *ᵥ x) i) :=
   show IsIntegral ℤ (∑ k, (T i k : ℂ) * x k) from IsIntegral.sum _ fun k _ => (isIntegral_intCast4 _).mul (h k)
-end PureShimura2.hEAux7.exponentialTransportMatrix
+end PureShimura2.PadicLevelBounds.exponentialTransportMatrix

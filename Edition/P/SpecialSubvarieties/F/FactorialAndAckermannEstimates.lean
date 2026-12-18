@@ -18,18 +18,18 @@ noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
-open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
+open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof thetaConstantAtLevel GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
-open GrowthBounds (E Le ContainsSpecialLinear2 exists_power_series_correction cross_layer_cons_zero le_E_of_le)
+open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
 theorem exists_uniform_bound8 (l : GradingRep g M 𝒯) {U} (hU : U ∈ 𝒯) (m : ℕ) : ∃ K : ℝ, ∀ τ ∈ siegelProof g,
-    (‖∏ c ∈ U, bound_of_combined_polynomial_families M τ c‖ * ‖bound_of_combined_polynomial_families M τ‖ ^ m) ^ 4 * (τ.map im).det ^ (4 ^ g + m) ≤ K := by
+    (‖∏ c ∈ U, thetaConstantAtLevel M τ c‖ * ‖thetaConstantAtLevel M τ‖ ^ m) ^ 4 * (τ.map im).det ^ (4 ^ g + m) ≤ K := by
   choose K h using fun i => cusp_product_bounded l hU (isHomogeneous_X_pow (R := ℂ) i m)
   refine ⟨∑ i, |K i|, fun τ t => ?_⟩
   have : Nonempty (LayeredIndex g M) := ⟨fun _ => ⟨0, l.1⟩⟩
-  obtain ⟨i, e⟩ := Finite.exists_max fun i => ‖bound_of_combined_polynomial_families M τ i‖
+  obtain ⟨i, e⟩ := Finite.exists_max fun i => ‖thetaConstantAtLevel M τ i‖
   rw [le_antisymm ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 e) (norm_le_pi_norm _ i)]
   simpa only [map_mul, map_prod, map_pow, eval_X, norm_mul, norm_pow] using (h i τ t).trans ((le_abs_self _).trans
     (Finset.single_le_sum (f := fun i => |K i|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)))

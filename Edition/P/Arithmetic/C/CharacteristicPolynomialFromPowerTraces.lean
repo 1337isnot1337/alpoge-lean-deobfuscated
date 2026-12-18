@@ -34,7 +34,7 @@ private theorem char_poly_coeff_trace_recurrence {η : Frame F K} {u : K} (hu : 
 
 theorem Frame.IsIntegralOverParameter.char_poly_size_le_double_jump {η : Frame F K} {u : K} (hu : η.IsIntegralOverParameter u) (hη : η.degree3 ≤ b)
     (h : ∀ j < η.degree3, (scaledHeightSize F J).doubleCoverPoly.size (η.tracePoly (u ^ (j + 1))) ≤ b) :
-    (scaledHeightSize F J).importedPlaneHeightTheorem.size (η.charPoly u) ≤ jump2 G b := by
+    (scaledHeightSize F J).bivariatePolySize.size (η.charPoly u) ≤ jump2 G b := by
   set ν := scaledHeightSize F J
   set n := η.degree3
   have key : ∀ r, r ≤ n → ν.doubleCoverPoly.size ((η.charPoly u).coeff (n - r)) ≤ G^[3 * r] b := by
@@ -81,7 +81,7 @@ theorem Frame.IsIntegralOverParameter.char_poly_size_le_double_jump {η : Frame 
   have hDegLe : (η.charPoly u).natDegree ≤ G^[3 * b] b := by
     rw [η.natDegree_charPoly]
     exact hG.of_le2 _ hη
-  have hP : ν.importedPlaneHeightTheorem.size (η.charPoly u) ≤ G^[3 * b + 1] b := ν.doubleCoverPoly.polySize_le_of_degree_coeff_bound hG hDegLe hcoeff
+  have hP : ν.bivariatePolySize.size (η.charPoly u) ≤ G^[3 * b + 1] b := ν.doubleCoverPoly.polySize_le_of_degree_coeff_bound hG hDegLe hcoeff
   refine hP.trans (hG.iterate_le_jump ?_)
   have h3 : 3 ≤ G^[2] b := hG.le_iterate_add_two_of_le_thousand2 (i := 0) (by norm_num)
   have hb : b ≤ G^[2] b := hG.of_le2 2 le_rfl

@@ -90,7 +90,7 @@ theorem centre2 (h : ContainsRationals U) : ∃ y, ValuationCenteredAt S.q U y :
     have := h ((n : ℚ)⁻¹)
     rwa [Rat.cast_inv_nat] at this
 
-theorem exists_wittWeight_unit : ∃ f ∈ localRing2 (pointImage S.q), ∃ e, Φ.WittWeightAtLeast (Φ.chartRatio (pointImage S.q)) f e ∧ IsUnitAt2 (pointImage S.q) e := by
+theorem exists_wittWeight_unit : ∃ f ∈ localRing2 (pointImage S.q), ∃ e, Φ.HasDifferentialCoefficient (Φ.chartRatio (pointImage S.q)) f e ∧ IsUnitAt2 (pointImage S.q) e := by
   obtain ⟨f, m, e, s, u⟩ := S.smooth
   have v := ((pointed_family_compatibility Φ.toPointedFamily2).2.2 _).2.2 S.off
   refine ⟨f, m, e * Φ.f (pointImage S.q), s.trans ?_, mul_unit2 u v⟩
@@ -102,7 +102,7 @@ theorem size (g : S.HasCompatibleLogValues γ) (n : ValuationCenteredAt S.q U y)
   obtain ⟨T, m, s⟩ := (g y n.1).2.2.2
   exact s U fun f h => n.2 f (m f h)
 
-theorem valuation_derivation_eq (g : S.HasCompatibleLogValues γ) (n : pointImage S.q ⤳ y) {f e : Φ.K} (s : Φ.WittWeightAtLeast (Φ.chartRatio y) f e) (h : HasValueAt S.q f a)
+theorem valuation_derivation_eq (g : S.HasCompatibleLogValues γ) (n : pointImage S.q ⤳ y) {f e : Φ.K} (s : Φ.HasDifferentialCoefficient (Φ.chartRatio y) f e) (h : HasValueAt S.q f a)
     (h' : HasValueAt S.q e b) (U : ValuationSubring L) : U.valuation (d a) = U.valuation b * U.valuation (γ y) := by
   have := congrArg U.valuation ((g y n).2.2.1 f e a b s h h')
   rwa [map_pow, map_pow, pow_left_inj₀ zero_le zero_le Φ.pos.ne', map_mul] at this

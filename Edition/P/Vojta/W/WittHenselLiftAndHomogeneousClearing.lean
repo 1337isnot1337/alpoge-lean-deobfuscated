@@ -2,6 +2,9 @@
 Defines model-point, approximate-fixed-point and clearing statements, proves nonnegativity
 of p-power perturbation weights, and constructs Hensel lifts of simple roots over Witt
 vectors via iterated Verschiebung–Teichmüller corrections.
+Warning: `ultrafilterProd` is the sequence of Hensel iterates. No ultrafilter and no
+product occur. `henselStep` returns one corrected approximation. It
+is not an existence statement and no power series occurs.
 -/
 
 import P.Vojta.A.AuxiliaryTowerHeightBounds
@@ -16,7 +19,7 @@ noncomputable section
 namespace ArithmeticCore.V.Lifts3
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Finite2
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial QuantitativeInputs)
 
 def IsPoint2 {γ Φ B S : Type} {s : ℕ} [CommRing S] (𝓜 : ImportedModel γ s Φ B) (c : γ → S) (T : Fin s → S)
     (Θ : S) (v : Φ → S) :
@@ -39,7 +42,7 @@ def WittHenselLemma : Prop := ∀ (p : ℕ) [Fact p.Prime] (A : Type) [CommRing 
 
 def HomogeneousClearing : Prop := ∀ (p : ℕ) [Fact p.Prime] (K ζ : Type) [Field K] [CharP K p] [Fintype ζ]
     (n k : ℕ)
-  (R : JetCoeffIndex K n ζ), 0 < n → R ∈ weightAtMost p _ K 1 k → ∃ R' : JetCoeffIndex K n (Option ζ),
+  (R : WittCoordinatePolynomial K n ζ), 0 < n → R ∈ weightAtMost p _ K 1 k → ∃ R' : WittCoordinatePolynomial K n (Option ζ),
       R' ∈ exactWeight p _ K 1 (n * k : ℕ) ∧
     ∀ (S : Type) [CommRing S] [Algebra K S] (x : WittVector p S) (y : CoordinateFamily p ζ S),
       ev K _ (fun o : Option ζ => o.elim 1 y * x) R' =
@@ -58,7 +61,7 @@ section
 noncomputable section
 namespace ArithmeticCore.V.Lifts3.TruncCongr
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 
 section weights
 
@@ -122,7 +125,7 @@ theorem indexWeight_le_of_weight_le {ι : Type} {n : ℕ} (hn : 0 < n) {a : Witt
   exact le_of_mul_le_mul_right h2 hp
 
 theorem coeff_mem_weightAtMost {K : Type} [Field K] {ι : Type} {n : ℕ} (hn : 0 < n)
-    {f : JetCoeffIndex K n ι} {x : ℤ}
+    {f : WittCoordinatePolynomial K n ι} {x : ℤ}
     {c : ℕ} (hf : f ∈ (WittAuxiliary.weightFiltration2 K (perturbationWeight p)).F x) (hx : x ≤ c * (p : ℤ) ^ (n - 1)) :
     f ∈ weightAtMost p _ K 1 c :=
   mem_weightAtMost_iff.2 fun a ha => indexWeight_le_of_weight_le hn ((WittAuxiliary.mem_weightFiltration_iff.1 hf a ha).trans hx)
@@ -320,19 +323,19 @@ theorem exists_eval_shift_correction (g : Polynomial (WittVector p A)) (j : ℕ)
     ← WittVector.iterate_verschiebung_mul_left]
   ring
 
-def exists_power_series_correction (g : Polynomial (WittVector p A)) (j : ℕ) (θ : WittVector p A) : WittVector p A :=
+def henselStep (g : Polynomial (WittVector p A)) (j : ℕ) (θ : WittVector p A) : WittVector p A :=
   θ + (⇑(WittVector.verschiebung (p := p) (R := A)))^[j] (WittVector.teichmuller p
     (-(g.eval θ).coeff j * Ring.inverse (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j))
 
 theorem henselStep_spec [CharP A p] (g : Polynomial (WittVector p A)) {j : ℕ} (hj : 0 < j)
     {θ : WittVector p A}
     (h0 : WittCoeffAgreement2 j (g.eval θ) 0) (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) :
-    WittCoeffAgreement2 (j + 1) (g.eval (exists_power_series_correction g j θ)) 0 ∧ WittCoeffAgreement2 j (exists_power_series_correction g j θ) θ := by
+    WittCoeffAgreement2 (j + 1) (g.eval (henselStep g j θ)) 0 ∧ WittCoeffAgreement2 j (henselStep g j θ) θ := by
   have hCoeffZero2 : ∀ i < j, (g.eval θ).coeff i = 0 := fun i hi => (h0 i hi).trans (by simp)
   obtain ⟨k, hk⟩ := exists_eval_shift_correction g j θ (WittVector.teichmuller p
     (-(g.eval θ).coeff j * Ring.inverse (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j)) hCoeffZero2
   refine ⟨fun i hi => ?_, ?_⟩
-  · rw [exists_power_series_correction, hk, WittVector.zero_coeff]
+  · rw [henselStep, hk, WittVector.zero_coeff]
     rcases Nat.lt_or_ge i j with hij | hij
     · exact WittVector.iterate_verschiebung_coeff_eq_zero _ hij
     · obtain rfl : i = j := by omega
@@ -361,11 +364,11 @@ theorem henselStep_spec [CharP A p] (g : Polynomial (WittVector p A)) {j : ℕ} 
             (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j))) 0 :=
       fun i hi => by rw [WittVector.iterate_verschiebung_coeff_eq_zero _ hi, WittVector.zero_coeff]
     rw [truncEq_iff] at hz ⊢
-    rw [exists_power_series_correction, map_add, hz, map_zero, add_zero]
+    rw [henselStep, map_add, hz, map_zero, add_zero]
 
 def ultrafilterProd (g : Polynomial (WittVector p A)) (n : ℕ) (θ : WittVector p A) : ℕ → WittVector p A
   | 0 => θ
-  | k + 1 => exists_power_series_correction g (n + k) (ultrafilterProd g n θ k)
+  | k + 1 => henselStep g (n + k) (ultrafilterProd g n θ k)
 
 theorem hensel_iterate_spec [CharP A p] (g : Polynomial (WittVector p A)) {n : ℕ} (hn : 0 < n)
     {θ : WittVector p A}
@@ -385,10 +388,10 @@ theorem hensel_iterate_spec [CharP A p] (g : Polynomial (WittVector p A)) {n : �
 theorem hensel_iterate_congruent [CharP A p] (g : Polynomial (WittVector p A)) {n : ℕ} (hn : 0 < n)
     {θ : WittVector p A}
     (h0 : WittCoeffAgreement2 n (g.eval θ) 0) (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) {k l : ℕ}
-    (hkLe30 : k ≤ l) : WittCoeffAgreement2 (n + k) (ultrafilterProd g n θ l) (ultrafilterProd g n θ k) := by
-  induction l, hkLe30 using Nat.le_induction with
+    (hkLe : k ≤ l) : WittCoeffAgreement2 (n + k) (ultrafilterProd g n θ l) (ultrafilterProd g n θ k) := by
+  induction l, hkLe using Nat.le_induction with
   | base => exact fun _ _ => rfl
-  | succ l hkLe30 ih =>
+  | succ l hkLe ih =>
     have s := (henselStep_spec g (j := n + l) (by omega) (hensel_iterate_spec g hn h0 hu l).1
       ((hensel_iterate_spec g hn h0 hu l).2.2 ▸ hu)).2
     exact fun i hi => (s i (by omega)).trans (ih i hi)
@@ -416,76 +419,76 @@ section
 noncomputable section
 namespace ArithmeticCore.V.Lifts3
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs HomogenizationProperty)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial QuantitativeInputs HomogenizationProperty)
 
 theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
   intro hHomogenize p _ K ζ _ _ _ n k R hn hR
-  obtain ⟨R', hRPrime, -, hRelBound⟩ := (hHomogenize p K n).2.2.2.2 k R hn hR
-  refine ⟨R', hRPrime, ?_⟩
-  let u : CoordinateFamily p (Option ζ) (JetCoeffIndex K n (Option ζ)) := wittVariables p (fun _ : Option ζ => n) K
-  let Y : CoordinateFamily p ζ (JetCoeffIndex K n (Option ζ)) := fun w => u (some w)
-  let x' : CoordinateFamily p (Option ζ) (JetCoeffIndex K n (Option ζ)) := fun o => o.elim 1 Y * u none
+  obtain ⟨R', hRExactWeight, -, hRelBound⟩ := (hHomogenize p K n).2.2.2.2 k R hn hR
+  refine ⟨R', hRExactWeight, ?_⟩
+  let u : CoordinateFamily p (Option ζ) (WittCoordinatePolynomial K n (Option ζ)) := wittVariables p (fun _ : Option ζ => n) K
+  let Y : CoordinateFamily p ζ (WittCoordinatePolynomial K n (Option ζ)) := fun w => u (some w)
+  let x' : CoordinateFamily p (Option ζ) (WittCoordinatePolynomial K n (Option ζ)) := fun o => o.elim 1 Y * u none
   have hxn : x' none = u none := one_mul _
   have hu0 : (u none).coeff 0 = X (⟨(none, 0), hn⟩ : CoordIndex fun _ : Option ζ => n) := by
     simp [u, wittVariables, WittVector.coeff_mk, hn]
     rfl
   have key : ev K _ x' R' = ((u none).coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev K _ Y R := by
-    letI : Algebra K (FractionRing (JetCoeffIndex K n (Option ζ))) :=
-      ((algebraMap (JetCoeffIndex K n (Option ζ)) (FractionRing (JetCoeffIndex K n (Option ζ)))).comp
-        (algebraMap K (JetCoeffIndex K n (Option ζ)))).toAlgebra
-    let φ : JetCoeffIndex K n (Option ζ) →ₐ[K] FractionRing (JetCoeffIndex K n (Option ζ)) :=
-      { algebraMap (JetCoeffIndex K n (Option ζ)) (FractionRing (JetCoeffIndex K n (Option ζ))) with commutes' :=
+    letI : Algebra K (FractionRing (WittCoordinatePolynomial K n (Option ζ))) :=
+      ((algebraMap (WittCoordinatePolynomial K n (Option ζ)) (FractionRing (WittCoordinatePolynomial K n (Option ζ)))).comp
+        (algebraMap K (WittCoordinatePolynomial K n (Option ζ)))).toAlgebra
+    let φ : WittCoordinatePolynomial K n (Option ζ) →ₐ[K] FractionRing (WittCoordinatePolynomial K n (Option ζ)) :=
+      { algebraMap (WittCoordinatePolynomial K n (Option ζ)) (FractionRing (WittCoordinatePolynomial K n (Option ζ))) with commutes' :=
           fun _ => rfl }
     have hφ : Function.Injective φ := fun a b h =>
-      IsFractionRing.injective (JetCoeffIndex K n (Option ζ)) (FractionRing (JetCoeffIndex K n (Option ζ))) h
+      IsFractionRing.injective (WittCoordinatePolynomial K n (Option ζ)) (FractionRing (WittCoordinatePolynomial K n (Option ζ))) h
     have e0 :
-        (CoordinateFamily.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) x' none).coeff 0 =
+        (CoordinateFamily.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ))) x' none).coeff 0 =
           φ ((u none).coeff 0) := by
-      show (WittVector.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ)))
+      show (WittVector.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ)))
           (x' none)).coeff 0 = _
       rw [WittVector.map_coeff, hxn]
       rfl
-    have h0 : (CoordinateFamily.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) x' none).coeff
+    have h0 : (CoordinateFamily.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ))) x' none).coeff
         0 ≠ 0 := by
       rw [e0, hu0]
       exact fun h => X_ne_zero _ (hφ (h.trans (map_zero φ).symm))
-    have hx : ∀ w, CoordinateFamily.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) x'
+    have hx : ∀ w, CoordinateFamily.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ))) x'
         (some w) =
-        CoordinateFamily.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) x' none *
-          CoordinateFamily.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) Y w := by
+        CoordinateFamily.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ))) x' none *
+          CoordinateFamily.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ))) Y w := by
       intro w
-      show WittVector.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ)))
+      show WittVector.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ)))
           (Y w * u none) =
-        WittVector.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) (x' none) *
-          WittVector.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) (Y w)
+        WittVector.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ))) (x' none) *
+          WittVector.map (φ : WittCoordinatePolynomial K n (Option ζ) →+* FractionRing (WittCoordinatePolynomial K n (Option ζ))) (Y w)
       rw [hxn, map_mul, mul_comm]
     apply hφ
     rw [ev_map_eq, hRelBound _ _ _ h0 hx, e0, map_mul, map_pow, map_pow, ev_map_eq]
   intro S _ _ x y
   let z : CoordinateFamily p (Option ζ) S := fun o => o.elim x y
   let ψ := ev K (fun _ : Option ζ => n) z
-  have hu : ∀ o, WittVector.truncate n (WittVector.map (ψ : JetCoeffIndex K n (Option ζ) →+* S) (u o)) =
+  have hu : ∀ o, WittVector.truncate n (WittVector.map (ψ : WittCoordinatePolynomial K n (Option ζ) →+* S) (u o)) =
       WittVector.truncate n (z o) :=
     fun o => by exact truncate_map_ev_genericWitt (K := K) (S := S) (dep := fun _ : Option ζ => n) z o
   have h1 := congrArg ψ key
   rw [ev_map_eq, map_mul, map_pow, map_pow, ev_map_eq] at h1
-  have e1 : ev K _ (CoordinateFamily.map (ψ : JetCoeffIndex K n (Option ζ) →+* S) x') R' =
+  have e1 : ev K _ (CoordinateFamily.map (ψ : WittCoordinatePolynomial K n (Option ζ) →+* S) x') R' =
       ev K _ (fun o : Option ζ => o.elim 1 y * x) R' := by
-    refine congrArg (fun f : JetCoeffIndex K n (Option ζ) →ₐ[K] S => f R') (ev_eq_of_truncate_eq fun o => ?_)
+    refine congrArg (fun f : WittCoordinatePolynomial K n (Option ζ) →ₐ[K] S => f R') (ev_eq_of_truncate_eq fun o => ?_)
     cases o with
     | none =>
-      show WittVector.truncate n (WittVector.map (ψ : JetCoeffIndex K n (Option ζ) →+* S) (x' none)) =
+      show WittVector.truncate n (WittVector.map (ψ : WittCoordinatePolynomial K n (Option ζ) →+* S) (x' none)) =
         WittVector.truncate n (1 * x)
       rw [hxn, one_mul]
       exact hu none
     | some w =>
-      show WittVector.truncate n (WittVector.map (ψ : JetCoeffIndex K n (Option ζ) →+* S)
+      show WittVector.truncate n (WittVector.map (ψ : WittCoordinatePolynomial K n (Option ζ) →+* S)
           (u (some w) * u none)) =
         WittVector.truncate n (y w * x)
       rw [map_mul, map_mul, map_mul, hu (some w), hu none]
       rfl
-  have e2 : ev K _ (CoordinateFamily.map (ψ : JetCoeffIndex K n (Option ζ) →+* S) Y) R = ev K _ y R :=
-    congrArg (fun f : JetCoeffIndex K n ζ →ₐ[K] S => f R) (ev_eq_of_truncate_eq fun w => hu (some w))
+  have e2 : ev K _ (CoordinateFamily.map (ψ : WittCoordinatePolynomial K n (Option ζ) →+* S) Y) R = ev K _ y R :=
+    congrArg (fun f : WittCoordinatePolynomial K n ζ →ₐ[K] S => f R) (ev_eq_of_truncate_eq fun w => hu (some w))
   have hCoeffZero : ψ ((u none).coeff 0) = x.coeff 0 := by
     rw [hu0]
     exact ev_X z _

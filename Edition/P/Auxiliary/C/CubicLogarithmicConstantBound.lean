@@ -75,9 +75,9 @@ theorem eventually_fourPointAbcBound : ∀ᶠ C in atTop, d.FourPointAbcBound C 
   rw [show |((c / a : ℚ) : ℝ)| = c / a by push_cast; exact abs_of_pos (div_pos hc ha)] at hTow
   have lo := h.le_ack_five_factorial_add d hTow
   have up := h.four_point_height_bound d hC2Prop
-  have G := hC1Prop h.residue_zero_iff_exists_nsmul ν (2 * E.degree2) (by rw [h.threeBranch_totalRadius, h.degree2]; omega)
-  have H₁ : h.residue_zero_iff_exists_nsmul.H = 1 := rfl
-  simp only [show ∀ v, h.residue_zero_iff_exists_nsmul.z v = E.z v.castSucc from fun _ => rfl, H₁, Fin.sum_univ_three,
+  have G := hC1Prop h.threeBranchSupportData ν (2 * E.degree2) (by rw [h.threeBranch_totalRadius, h.degree2]; omega)
+  have H₁ : h.threeBranchSupportData.H = 1 := rfl
+  simp only [show ∀ v, h.threeBranchSupportData.z v = E.z v.castSucc from fun _ => rfl, H₁, Fin.sum_univ_three,
     Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc] at G
   have M := log_bound_combined hOneLeRZero hOneLeROne hC₁ hC₂ hC3Prop hC h.degree2
   have lc := mul_nonneg (sq_nonneg (R₁ : ℝ)) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ c) : (1 : ℝ) ≤ c))

@@ -25,7 +25,7 @@ theorem clear {κ : Type} [Fintype κ] (f : κ → ℚ) :
   choose c hc using hm
   exact ⟨m, c, nonZeroDivisors.ne_zero m.2, fun k => by simpa using hc k⟩
 
-theorem eventual_base_mem (W : Submodule ℚ (Matrix n n ℚ)) : ∃ e : n × n → Matrix n n ℤ, (∀ p, intCastMatrix2 (e p) ∈ W) ∧
+theorem exists_int_spanning_family (W : Submodule ℚ (Matrix n n ℚ)) : ∃ e : n × n → Matrix n n ℤ, (∀ p, intCastMatrix2 (e p) ∈ W) ∧
     (∀ w, intCastMatrix2 w ∈ W → w = ∑ q : n × n, w q.1 q.2 • e q) ∧
     W ≤ Submodule.span ℚ (Set.range fun p => intCastMatrix2 (e p)) := by
   let φ : Matrix n n ℤ →ₗ[ℤ] (Matrix n n ℚ ⧸ W) :=
@@ -95,12 +95,12 @@ theorem LieCongruenceData.one2 {W : Submodule ℚ (Matrix n n ℚ)} {U δ} {l a 
   exact ⟨Int.gcdA (u * z).trace (l ^ a : ℕ) * t, Int.gcdB (u * z).trace (l ^ a : ℕ) * t, by
     rw [ht, Int.gcd_eq_gcd_ab]; ring⟩
 
-theorem normalize_with_positions : ∃ c : ℕ, ∀ (W : Submodule ℚ (Matrix n n ℚ)) U δ (l a : ℕ) x (p : n × n), l.Prime →
+theorem exists_nat_forall_prime_pow_dvd_of_lieCongruenceData : ∃ c : ℕ, ∀ (W : Submodule ℚ (Matrix n n ℚ)) U δ (l a : ℕ) x (p : n × n), l.Prime →
     LieCongruenceData W U δ (l ^ a : ℕ) → U.Nonempty → intCastMatrix2 x ∈ W → (∀ w, intCastMatrix2 w ∈ W → ((l ^ a : ℕ) : ℤ) ∣ (w * x).trace) →
     ¬(l : ℤ) ∣ x p.1 p.2 → ((l ^ a : ℕ) : ℤ) ∣ (c.factorial * δ) ^ c := by
   by_contra! H
   choose W U δ l a x p hl h hU hx ht hp hc using H
-  choose e e1 e2 e3 using fun c => eventual_base_mem (W c)
+  choose e e1 e2 e3 using fun c => exists_int_spanning_family (W c)
   obtain ⟨q, hq⟩ : ∃ q : ℕ → ℤ, ∀ c, q c = (l c ^ a c : ℕ) := ⟨_, fun _ => rfl⟩
   let S : Submonoid (ℕ → ℤ) :=
     { carrier := {s | ∃ b i : ℕ, b ≠ 0 ∧ s = b * δ ^ i}
@@ -167,7 +167,7 @@ theorem normalize_with_positions : ∃ c : ℕ, ∀ (W : Submodule ℚ (Matrix n
 
 theorem reduction_main : ∃ c : ℕ, ∀ (W : Submodule ℚ (Matrix n n ℚ)) U δ q x, LieCongruenceData W U δ q → q ≠ 0 → intCastMatrix2 x ∈ W →
     (∀ w, intCastMatrix2 w ∈ W → q ∣ (w * x).trace) → ∀ i j, q ∣ (c.factorial * δ) ^ c * x i j := by
-  obtain ⟨c, hc⟩ := normalize_with_positions (n := n)
+  obtain ⟨c, hc⟩ := exists_nat_forall_prime_pow_dvd_of_lieCongruenceData (n := n)
   refine ⟨c, fun W U δ q x h hq hx ht i j => Int.natAbs_dvd_natAbs.1
     ((Nat.dvd_iff_prime_pow_dvd_dvd _ _).2 fun l a hl ha => Int.natCast_dvd.1 ?_)⟩
   replace ha := Int.natCast_dvd.2 ha

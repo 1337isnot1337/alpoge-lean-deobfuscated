@@ -39,7 +39,7 @@ theorem gram_le_gram_graph_map (O : GrowthActionCompatibility D η l G) (u u' : 
   O.T.inducedMap.inner_add_inner_nonpos u u'
 theorem norm_graph_map (O : GrowthActionCompatibility D η l G) (u : W.M.F) : norm2 (O.inducedMap u) = norm2 u :=
   O.T.inducedMap.normOf_transfer u
-variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem symmetric_up : EquivariantPolarFamily (G.up (j + 1)) :=
   (hG.up_properties h j.le_succ).1
@@ -81,10 +81,10 @@ theorem norm_targetDegree_sq : norm2 (targetDegree D η l j) ^ 2 =
   obtain ⟨u₀, u₁, ind⟩ := nondegenerate_pair_iff.1 (generalPosition_pair (p := p) (j := j) zero_ne_one).exists_uniform_multiplier_of_lifts
   have hψ := energy_admissible (p := p) η l
   have h0 : isAdmissibleWeight p (0 : ℝ → ℝ≥0) := isAdmissibleWeight.const 0
-  have n746359 : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) (energy η l)) := weighted_digit_sum_symmetric fun i => transition_weights_admissible hψ i
+  have hPolarFamily : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) (energy η l)) := weighted_digit_sum_symmetric fun i => transition_weights_admissible hψ i
   have hDegreeAtZero : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) 0) := weighted_digit_sum_symmetric fun i => transition_weights_admissible h0 i
   rw [targetDegree, normOf_box_sq, ← inner_self, ← inner_self, gram_transition_digit_sums h hψ hψ u₀, gram_transition_digit_sums h h0 h0 u₁,
-    gram_eq_zero_of_indep ind (n746359.outputNode _ u₀) (n746359.eqv.perm_apply_eq_of_fixes_torsion u₀) (hDegreeAtZero.eqv.perm_apply_eq_of_fixes_torsion u₁)]
+    gram_eq_zero_of_indep ind (hPolarFamily.outputNode _ u₀) (hPolarFamily.eqv.perm_apply_eq_of_fixes_torsion u₀) (hDegreeAtZero.eqv.perm_apply_eq_of_fixes_torsion u₁)]
   simp only [Pi.zero_apply, NNReal.coe_zero, mul_zero, MeasureTheory.integral_zero]
   ring
 theorem matches_growth_single_neg (g : LinearGroup p j) (a : ℕ) : EventuallyMatchesGrowth G g (Finsupp.single a (-1)) ((coordinateExpansion evenEmbedding g a).neg2 W) := by
@@ -100,7 +100,7 @@ theorem matches_growth_shear (i : ℕ) : EventuallyMatchesGrowth G (shearToBase 
   rw [← pairExpansion_shear_neg, pairExpansion_neg_eq_box _ zero_ne_one]
   exact (matches_growth_single_neg h hG _ 0).box h hG (matches_growth_single_neg h hG _ 1)
 variable {O} {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {S : Set ℝ} {u : W.M.F}
-theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (residue_zero_iff_exists_nsmul p l)) u) (i : ℕ) :
+theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (zeroTwoThreeWeight p l)) u) (i : ℕ) :
     EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (upperThreshold η l)) (shiftedPairModel j (doubleLowerThreshold η l) u i) := by
   have hb := (matches_growth_of_subFamily_eq h hG (subFamily_shear_eq_one i).symm hu).box h hG ((matches_growth_shear h hG i).smul h hG (doubleLowerThreshold η l))
   unfold shiftedPairModel
@@ -112,7 +112,7 @@ theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeig
       NNReal.coe_add]
   split_ifs <;> ring
 theorem model_integral_pos (hb : BranchWeights p η l leftWeight2 rightWeight3) (hS : MeasurableSet S) (hA : joinShiftedUnit η l ⊆ S)
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l) (S.indicator leftWeight2) (S.indicator rightWeight3) u) (i : ℕ) :
+    (hu : SaturatedFiltration O (zeroTwoThreeWeight p l) (S.indicator leftWeight2) (S.indicator rightWeight3) u) (i : ℕ) :
     norm2 (limitPair O (basisVector 0) (basisVector 1)) ^ 2 ≤ pairing2 (O.inducedMap (shiftedPairModel j (doubleLowerThreshold η l) u i)) (limitPair O (basisVector 0) (basisVector 1)) := by
   set g := shearToBase p j i
   set n : ℕ → W.M.F := fun k => (coordinateExpansion evenEmbedding g k).neg2 W
@@ -162,7 +162,7 @@ theorem model_integral_pos (hb : BranchWeights p η l leftWeight2 rightWeight3) 
   rw [← reduce_coeffs_basis, ← reduce_coeffs_basis] at hGraph
   have ind := linear_independent_basis_pair (p := p) (one_ne_zero : (1 : ℕ) ≠ 0)
   rw [← reduce_coeffs_basis (p := p) (j := j) 0, ← reduce_coeffs_basis (p := p) (j := j) 1] at ind
-  have bV : residue_zero_iff_exists_nsmul p l * upperThreshold η l * (2 * (j * dyadicScale η)) ≤
+  have bV : zeroTwoThreeWeight p l * upperThreshold η l * (2 * (j * dyadicScale η)) ≤
       pairing2 (O.inducedMap u) (upperThreshold η l • (O.G' (basisVector 0) ⊞₂ O.G' (basisVector 1))) := by
     rw [hGraph]
     refine le_trans ?_ (sup _ _ _)
@@ -203,7 +203,7 @@ theorem model_integral_pos (hb : BranchWeights p η l leftWeight2 rightWeight3) 
   refine le_trans ?_ (sup _ _ _)
   rw [inner_smul_left2]
   have bu : _ ≤ pairing2 (O.inducedMap u) (limitPair O (basisVector 0) (basisVector 1)) := le_trans (add_le_add bV hIndicatorIntegralLe) (inner_box_left_of_compatible _ _ _)
-  rw [show ((residue_zero_iff_exists_nsmul p l : ℝ≥0) : ℝ) = upperThreshold η l + θ by rw [residue_eq_upper_add_lower h, NNReal.coe_add], hint] at bu
+  rw [show ((zeroTwoThreeWeight p l : ℝ≥0) : ℝ) = upperThreshold η l + θ by rw [residue_eq_upper_add_lower h, NNReal.coe_add], hint] at bu
   rw [hGraphAux]
   ring_nf at bu hScaledSumLe ⊢
   linarith
@@ -215,7 +215,7 @@ structure HasTaggedMatrixLimit (O : GrowthActionCompatibility D η l G) (u Φ : 
   cut : Invariant2 (digitCoordPair p j 0 1) Φ → cut2 W (doubleLowerThreshold η l) u = Φ
 
 theorem exists_limit_of_cauchy (hb : BranchWeights p η l leftWeight2 rightWeight3) (hS : MeasurableSet S) (hA : joinShiftedUnit η l ⊆ S)
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l) (S.indicator leftWeight2) (S.indicator rightWeight3) u) : ∃ Φ, HasTaggedMatrixLimit O u Φ := by
+    (hu : SaturatedFiltration O (zeroTwoThreeWeight p l) (S.indicator leftWeight2) (S.indicator rightWeight3) u) : ∃ Φ, HasTaggedMatrixLimit O u Φ := by
   have hψ := energy_admissible (p := p) η l
   have ha := hb.hp.indicator3 hS
   have ha' := hb.hm.indicator3 hS

@@ -27,7 +27,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 variable {w : ZeroEstimates.Setup2}
 
 def generatedStepSublattice (w : ZeroEstimates.Setup2) (I : Finset CoordSlot) : Sublattice (w.A.M.Sub Unit) where
-  carrier := {U | SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F I) Unit U}
+  carrier := {U | SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F I) Unit U}
   supClosed' := fun _ ha _ hb => SubmoduleModel.Generated.sup ha hb
   infClosed' := fun _ ha _ hb => SubmoduleModel.Generated.inf ha hb
 
@@ -42,12 +42,12 @@ theorem generated_mono5 {𝒰 𝒰' : Set (w.A.M.Sub Unit)} (h : 𝒰 ⊆ 𝒰')
   | comap t _ ih => exact SubmoduleModel.Generated.comap t ih
 
 theorem supportedSteps_mono {I I' : Finset CoordSlot} (h : I ⊆ I') :
-    supportedSteps PartitionPath.IsAdapted2 w.A.F I ⊆ supportedSteps PartitionPath.IsAdapted2 w.A.F I' :=
+    supportedSteps PartitionPath.IsFinitelyAdapted w.A.F I ⊆ supportedSteps PartitionPath.IsFinitelyAdapted w.A.F I' :=
   fun _ ⟨x, a, hq, hon, hU⟩ => ⟨x, a, hq, hon.mono2 h, hU⟩
 
 theorem exp_moment_box_eq_mul {I I' : Finset CoordSlot} (hd : Disjoint I I') {y z : w.A.M.F}
-    (hy : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F I) Unit (y.step a))
-    (hz : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F I') Unit (z.step a)) (s : ℝ) :
+    (hy : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F I) Unit (y.step a))
+    (hz : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F I') Unit (z.step a)) (s : ℝ) :
     ∫ t, Real.exp (s * t) ∂(y ⊞₂ z).extendedGroupLaw = (∫ t, Real.exp (s * t) ∂y.extendedGroupLaw) * ∫ t, Real.exp (s * t) ∂z.extendedGroupLaw := by
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
   have h2 := FiniteRankModel.Indep.distribution_sum_eq_convolution (DisjointDimensionProduct.linear_independent_of_cover w.A.prod hd) (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _) hm
@@ -68,9 +68,9 @@ theorem exp_moment_box_eq_mul {I I' : Finset CoordSlot} (hd : Disjoint I I') {y 
 
 theorem foldr_box_generated_finite_exp_moment {N : ℕ} {J : Fin N → Finset CoordSlot} (hIndexJ : Pairwise fun i j => Disjoint (J i) (J j))
     {u : Fin N → w.A.M.F} (hu : ∀ i, w.A.isFiniteBasic (u i))
-    (hw : ∀ i a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F (J i)) Unit ((u i).step a)) (s : ℝ) :
+    (hw : ∀ i a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F (J i)) Unit ((u i).step a)) (s : ℝ) :
     ∀ l : List (Fin N), l.Nodup →
-      (∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F (l.toFinset.biUnion J)) Unit
+      (∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F (l.toFinset.biUnion J)) Unit
         (((l.map u).foldr (· ⊞₂ ·) 0).step a)) ∧
       w.A.isFiniteBasic ((l.map u).foldr (· ⊞₂ ·) 0) ∧
       ∫ t, Real.exp (s * t) ∂((l.map u).foldr (· ⊞₂ ·) 0).extendedGroupLaw =

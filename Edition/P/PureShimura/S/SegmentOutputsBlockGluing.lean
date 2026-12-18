@@ -7,7 +7,7 @@ intertwiner with power growth.
 import P.PureShimura.S.SymplecticBasisFromCyclicBlocks
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset Polynomial
 
 variable {n n' : Type} [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] {W d : ℕ} {a ψ e e' π π' s s' : Matrix n n ℚ}
@@ -41,7 +41,7 @@ theorem trace_mul_eq_of_projections {s s' P E E' z : Matrix n n ℝ} (a : s * P 
 theorem BoundedSplitting.selectByKeyOrder {K : Matrix n (Fin d) ℚ} {Y : Matrix (Fin d) n ℚ} (x : BoundedSplitting W ψ π K Y) : π * K = K ∧ Y * π = Y := by
   rw [← x.hKMulYEq, Matrix.mul_assoc, ← Matrix.mul_assoc Y, x.hLeftInv7]; simp
 
-theorem normalize_with_positions [NeZero d] {B T : ℕ} {C : Matrix (Fin d) (Fin d) ℚ} {G : Matrix (Fin d) (Fin d) ℝ} (hLayout : HasCyclicBasis (R C)) (hG : isChartPlace G) (b : IsIntertwining G (R C) (-R C))
+theorem segmentOutputs_of_ad_stable_pair [NeZero d] {B T : ℕ} {C : Matrix (Fin d) (Fin d) ℚ} {G : Matrix (Fin d) (Fin d) ℝ} (hLayout : HasCyclicBasis (R C)) (hG : isChartPlace G) (b : IsIntertwining G (R C) (-R C))
     (k : ψᵀ = -ψ) (u : IsUnit ψ.det) (u' : IsUnit χ.det) (hPowDiv2 : 2 ≤ W) (P P' : ℝ[X]) {σ τ : Matrix n' (Fin d) ℚ} {σ' τ' : Matrix (Fin d) n' ℚ}
     (m : BoundedSplitting W χ 1 σ σ') (m' : BoundedSplitting W χ 1 τ τ') (l1 : 4 * Fintype.card n ≤ T) (hSmallLeT : B * B ≤ T) (T1 : 1 ≤ T) (hTLe23 : T ≤ W) (hDLeW : d ≤ W)
     (overflow_le_bucket_capacity : Fintype.card n' ≤ W) (h : isChartPlace Q) (sj : IsIntertwining (R ψ) j (-j)) (x : IsAdStable ψ a Q j B e) (x' : IsAdStable ψ a Q j B e')
@@ -133,4 +133,4 @@ theorem normalize_with_positions [NeZero d] {B T : ℕ} {C : Matrix (Fin d) (Fin
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Y', y'.hLeftInv7]; simp [m.hKMulYEq]
   · simp only [hU, cast_mul4, ← Matrix.mul_assoc, hRatio, Matrix.mul_assoc _ (R σ') (R σ), cast_mul_eq_one m.hLeftInv7, Matrix.mul_one]
   · simp only [hU', cast_mul4, Matrix.mul_assoc, hY4, ← Matrix.mul_assoc (R τ') (R τ), cast_mul_eq_one m'.hLeftInv7, Matrix.one_mul]
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

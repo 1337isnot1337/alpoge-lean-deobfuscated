@@ -283,7 +283,7 @@ structure BoundaryIntersectionHypotheses : Prop where
     ∀ J : Finset (Fin T.boundary.length),
       AlgebraicGeometry.Smooth ((boundaryIntersectionIdeal T.boundary J).subschemeι ≫ T.structureMap2)
   stageStandard : ∀ (T : ResolutionProblem.{u}), T.Valid3 →
-    ∀ (s : T.Resolution3) (i : ℕ), i ≤ s.toBlowupSequence2.length → (T.importedProjectiveLevelBound s i).Valid3
+    ∀ (s : T.Resolution3) (i : ℕ), i ≤ s.toBlowupSequence2.length → (T.stageProblem s i).Valid3
   idealProperty : ∀ (T : ResolutionProblem.{u}), T.Valid3 →
     ∀ I : T.scheme.IdealSheafData, SupportContainsNoComponent I →
       ∃ B : ℕ, ∀ x : ↥T.scheme, orderAt I x ≤ (B : ℕ∞)

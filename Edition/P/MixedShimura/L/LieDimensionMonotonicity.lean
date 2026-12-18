@@ -19,7 +19,7 @@ theorem orbit_dim_mono {𝔩 𝔨 : Lie G} (h : 𝔩 ≤ 𝔨) (T : CoordinateFa
   Submodule.finrank_mono (Submodule.span_mono (Set.image_mono h))
 
 theorem sd_product_le_add_inf_dim (l : auxiliaryForms) {s : CoordinateFamily (g₁ + r₁)} {T₀ T : CoordinateFamily (g + r)} {𝔩 : Lie (g + r)} (hs : s ∈ siegelBlockMatrices g₁ r₁) (n0 : TorsionMatrixCompatibility 𝔩 T₀)
-    (w : T ∈ scheme_bound_of_auxiliary_inputs 𝔩 T₀) : sd (reindexedBlockDiagonal (reindexedBlockDiagonal s T₀) T) ≤ sd (reindexedBlockDiagonal s T₀) + hFinMod (𝔩 ⊓ partner T) T := by
+    (w : T ∈ lieLocus 𝔩 T₀) : sd (reindexedBlockDiagonal (reindexedBlockDiagonal s T₀) T) ≤ sd (reindexedBlockDiagonal s T₀) + hFinMod (𝔩 ⊓ partner T) T := by
   have h0 := (siegelBlockSum_mem_mixed_iff s T₀).2 ⟨hs, n0.1⟩
   have h := (siegelBlockSum_mem_mixed_iff _ T).2 ⟨h0, w.1⟩
   have n1 := ((l.hPartitionInput _ _ _ _ n0).2.1 T w).1

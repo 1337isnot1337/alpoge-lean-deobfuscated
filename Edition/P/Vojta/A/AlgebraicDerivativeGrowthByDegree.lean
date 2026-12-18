@@ -78,7 +78,7 @@ private theorem derivative_bound_antitone_size {E : IndependentParameterField} {
     {L : Set E.K} {b b' : ℕ} (h : b ≤ b') (hD : DerivativeGrowthOnSizedElements E O strict D L b') : DerivativeGrowthOnSizedElements E O strict D L b :=
   fun f hf hs => hD f hf (algOfSize_mono9 h hs)
 
-private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPrinciple) (pairwise_first_rows_independent : valuationRootStatement) (controlled_approx_of_same_point : ValuationSubringEstimate) {G : ℕ → ℕ}
+private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPrinciple) (hSeparatedRootCoeffBound : valuationRootStatement) (hNearestRootCriticalPoint : ValuationSubringEstimate) {G : ℕ → ℕ}
     (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) (hGrowthAux19 : AlgebraicRootSizeBound G) (hBelowFind : MinimalPolynomialSizeBound G) (E : IndependentParameterField) [IsAlgClosed E.K]
     (O : ValuationSubring E.K) (hO : ∀ q : ℚ, (q : E.K) ∈ O) {g : ℕ} {γ : Type} [Fintype γ] (c : γ → E.K)
     (hc : E.StructuralData g c) (strict : Prop) (D : Derivation ℚ E.K E.K) (n : ℕ) :
@@ -124,7 +124,7 @@ private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPr
     have h := (IsAlgClosed.splits F).eq_prod_roots_of_monic hFMonic
     rwa [hRootsEq, Multiset.map_cons, Multiset.prod_cons] at h
   by_cases hValLe30 : ∀ y ∈ R, O.valuation x ≤ O.valuation (x - y)
-  · refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D x R hx0 hxR hValLe30 fun i j => ?_
+  · refine log_derivative_bound_separated_root simple hSeparatedRootCoeffBound O strict D x R hx0 hxR hValLe30 fun i j => ?_
     rw [← hFSplit]
     exact coeff_ratio_bound_of_mem_support O strict D F i j fun _ _ =>
       hL 3 (by norm_num) _ (K₀.div_mem (hCoeffMem i) (hCoeffMem j)) (alg_of_size_div hG additionLawsExistIff.1 (hFc i) (hFc j))
@@ -137,7 +137,7 @@ private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPr
     fun y hy => hMinVal y (Multiset.mem_toFinset.2 hy)
   have hY0NeX : y₀ ≠ x := fun h => hxR (h ▸ hy0Mem)
   have hlt : O.valuation (x - y₀) < O.valuation x := (hValLe y₁ hy1Mem).trans_lt hy₁
-  obtain ⟨a, ha, hva⟩ := controlled_approx_of_same_point E.K O hO x y₀ R hy0Mem hY0NeX hValLe
+  obtain ⟨a, ha, hva⟩ := hNearestRootCriticalPoint E.K O hO x y₀ R hy0Mem hY0NeX hValLe
   rw [← hFSplit] at ha
   have hf1 : (minpoly K₀ x).natDegree ≠ 0 := (minpoly.natDegree_pos hxi).ne'
   have hDerivNe : derivative (minpoly K₀ x) ≠ 0 := derivative_ne_zero.2 hf1
@@ -199,7 +199,7 @@ private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPr
     rw [h, map_zero] at hva
     exact sub_ne_zero.2 hY0NeX.symm ((Valuation.zero_iff _).1 hva.symm)
   refine log_derivative_bound_of_close O strict D x a hx0 (hva.trans_lt hlt) ?_ hIH
-  refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D (x - a) (R.map fun y => y - a) hSubNeZero ?_ ?_ fun i j => ?_
+  refine log_derivative_bound_separated_root simple hSeparatedRootCoeffBound O strict D (x - a) (R.map fun y => y - a) hSubNeZero ?_ ?_ fun i j => ?_
   · intro h
     obtain ⟨y, hy, hya⟩ := Multiset.mem_map.1 h
     exact hxR (by rwa [sub_left_inj.1 hya] at hy)
@@ -214,11 +214,11 @@ private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPr
     exact ih (G^[5] b) hGLe hD' _ (hsr i j (mem_support_iff.1 hj)) hri (by omega)
 
 theorem algebraic_derivative_growth_reduction : AlgebraicDerivativeGrowthReduction := by
-  intro simple pairwise_first_rows_independent controlled_approx_of_same_point G G' hGroupData additionLawsExistIff hGrowthAux19 hBelowFind E _ O g γ _ c hO hc strict D hD x hx hxs
+  intro simple hSeparatedRootCoeffBound hNearestRootCriticalPoint G G' hGroupData additionLawsExistIff hGrowthAux19 hBelowFind E _ O g γ _ c hO hc strict D hD x hx hxs
   have hG : Good G := hGroupData.1
   have hxi : IsIntegral (gen c) x := hx.isIntegral
   have hN := (hBelowFind E g γ c x hc hxs hx).1
-  refine derivative_growth_by_minpoly_degree simple pairwise_first_rows_independent controlled_approx_of_same_point hG additionLawsExistIff hGrowthAux19 hBelowFind E O hO c hc strict D (G g) g le_rfl
+  refine derivative_growth_by_minpoly_degree simple hSeparatedRootCoeffBound hNearestRootCriticalPoint hG additionLawsExistIff hGrowthAux19 hBelowFind E O hO c hc strict D (G g) g le_rfl
     (derivative_bound_antitone_size ?_ hD) x hxs hxi hN
   rw [← Function.iterate_mul]
   calc G^[5 * G g] g ≤ jump2 G g := by

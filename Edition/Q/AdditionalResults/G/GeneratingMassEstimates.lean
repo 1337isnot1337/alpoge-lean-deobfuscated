@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds weighted generating sums over exponent tables by geometric products, using central
-binomial style product inequalities and the normalization z^(2T) = 1/2 to control the
-masses of constraint families.
+For 0 < p, z^(2T) = 1/2, and m + 1 ≤ 4^h, combines even-odd factorial product
+bounds, geometric-factor monotonicity, and mass_bound_by_product to bound
+weighted tail and pole-slot mass2 sums against the full linearSlotWeight mass.
 -/
 
 module
@@ -71,7 +71,7 @@ theorem lt_one_of_pow_eq_half {z : ℝ≥0∞} {T : ℕ} (hz : z ^ (2 * T) = 2�
   rw [hz] at this
   exact absurd this (by norm_num)
 
-theorem ratio_const_of_sq_eq {x : ℝ≥0∞} (hx : x < 1) {c d e : ℕ} (he : 0 < e) (hc : 0 < c) (hcd : c ≤ d) :
+theorem mul_inv_one_sub_pow_mul_mono {x : ℝ≥0∞} (hx : x < 1) {c d e : ℕ} (he : 0 < e) (hc : 0 < c) (hcd : c ≤ d) :
     (c : ℝ≥0∞) * (1 - x ^ (c * e))⁻¹ ≤ d * (1 - x ^ (d * e))⁻¹ := by
   have := mul_inv_one_sub_pow_mono hx (α := d * e) (β := c * e) (Nat.mul_pos hc he) (Nat.mul_le_mul_right _ hcd)
   push_cast at this
@@ -137,16 +137,16 @@ theorem two_pow_mul_mass_bound {n m p T u h : ℕ} (hp : 0 < p) {z : ℝ≥0∞}
     (fun v => (1 - z ^ (2 * linearSlotWeight p (v.1, v.2.val) - copyWeight p i (v.1, v.2.val)))⁻¹) ?_ ?_
   · push_cast at key; exact key
   · intro v _
-    by_cases hWitness : v.1 = i
-    · simp only [hWitness, if_true, copyWeight, linearSlotWeight]
+    by_cases hvi : v.1 = i
+    · simp only [hvi, if_true, copyWeight, linearSlotWeight]
       have e1 : 2 * ((v.2.val + 1) * p ^ v.2.val) - p ^ v.2.val = (2 * v.2.val + 1) * p ^ v.2.val := by
         apply Nat.sub_eq_of_eq_add; ring
       have e2 : 2 * ((v.2.val + 1) * p ^ v.2.val) = (2 * v.2.val + 2) * p ^ v.2.val := by ring
       rw [e1, e2]
-      have := ratio_const_of_sq_eq hLtOne (c := 2 * v.2.val + 1) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
+      have := mul_inv_one_sub_pow_mul_mono hLtOne (c := 2 * v.2.val + 1) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
         (pow_pos hp _) (by omega) (by omega)
       push_cast at this ⊢; exact this
-    · simp [hWitness, copyWeight]
+    · simp [hvi, copyWeight]
   · rw [Fintype.prod_prod_type, Fintype.prod_prod_type,
       Finset.prod_eq_single i (fun b _ hb => by simp [hb]) (by simp),
       Finset.prod_eq_single i (fun b _ hb => by simp [hb]) (by simp)]
@@ -187,8 +187,8 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
       refine ⟨a - s, ?_⟩
       funext v
       simp only [Pi.add_apply, Pi.sub_apply, hs]
-      split_ifs with hWitness
-      · have : v = (v.1, 0) := Prod.ext rfl (Fin.ext hWitness)
+      split_ifs with hvSecondZero
+      · have : v = (v.1, 0) := Prod.ext rfl (Fin.ext hvSecondZero)
         have h2 := hP.1 v.1
         rw [← this] at h2
         omega
@@ -250,19 +250,19 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
       rw [if_pos hj, if_pos hj, hw1, hTwiceSlotWeight, hj]; simp
     · rw [if_neg hj, if_neg hj, hTwiceSlotWeight]
       have hq : 0 < p ^ v.2.val := pow_pos hp _
-      by_cases hWitness : v.1 = i0
+      by_cases hvFirstEq : v.1 = i0
       · have hw1 : 2 * tailSlotWeight p (v.1, v.2.val) - copyTailWeight p i0 (v.1, v.2.val) =
             (2 * v.2.val - 1) * p ^ v.2.val := by
-          unfold tailSlotWeight copyTailWeight; rw [if_neg hj, if_pos ⟨hWitness, hj⟩, Nat.sub_mul, one_mul, mul_assoc]
-        rw [if_pos hWitness, hw1]
-        have := ratio_const_of_sq_eq hLtOne (c := 2 * v.2.val - 1) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
+          unfold tailSlotWeight copyTailWeight; rw [if_neg hj, if_pos ⟨hvFirstEq, hj⟩, Nat.sub_mul, one_mul, mul_assoc]
+        rw [if_pos hvFirstEq, hw1]
+        have := mul_inv_one_sub_pow_mul_mono hLtOne (c := 2 * v.2.val - 1) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
           hq (by omega) (by omega)
         push_cast at this ⊢; exact this
       · have hw1 : 2 * tailSlotWeight p (v.1, v.2.val) - copyTailWeight p i0 (v.1, v.2.val) =
             (2 * v.2.val) * p ^ v.2.val := by
-          unfold tailSlotWeight copyTailWeight; rw [if_neg hj, if_neg (fun h => hWitness h.1), Nat.sub_zero]; ring
-        rw [if_neg hWitness, hw1]
-        have := ratio_const_of_sq_eq hLtOne (c := 2 * v.2.val) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
+          unfold tailSlotWeight copyTailWeight; rw [if_neg hj, if_neg (fun h => hvFirstEq h.1), Nat.sub_zero]; ring
+        rw [if_neg hvFirstEq, hw1]
+        have := mul_inv_one_sub_pow_mul_mono hLtOne (c := 2 * v.2.val) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
           hq (by omega) (by omega)
         push_cast at this ⊢; exact this
 

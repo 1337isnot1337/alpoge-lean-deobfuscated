@@ -13,7 +13,7 @@ import P.MixedShimura.U.UniformSiegelReductionConstant
 set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.GenericValueBounds
-open PureShimura2 PureShimura2.L Matrix Module MixedShimura3 MixedShimura2 Siegel2 MixedShimura2.hCoordBounds
+open PureShimura2 PureShimura2.L Matrix Module MixedShimura3 MixedShimura2 Siegel2 MixedShimura2.ParabolicLieAlgebraBounds
 open GrowthBounds (E)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 theorem rowSpans_sup_of_le_normalizer {G X Y : ℕ} {𝔫 𝔨 : Lie G} (h : SpannedByBounded 𝔫.toSubmodule X) (h' : SpannedByBounded 𝔨.toSubmodule Y) (n : 𝔨 ≤ 𝔫.normalizer) :
@@ -30,9 +30,9 @@ theorem rowSpans_sup_of_le_normalizer {G X Y : ℕ} {𝔫 𝔨 : Lie G} (h : Spa
     (h'.trans (Submodule.span_mono fun _ k => ?_)))
   · exact ⟨(le_sup_left : 𝔫 ≤ 𝔫 ⊔ 𝔨) k.1, HasBoundedIntEntries.mono k.2 (Nat.le_add_right _ _)⟩
   · exact ⟨(le_sup_right : 𝔨 ≤ 𝔫 ⊔ 𝔨) k.1, HasBoundedIntEntries.mono k.2 (Nat.le_add_left _ _)⟩
-theorem growth_statement_of_inputs (a : OptimalSubvarietyInputs) (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (overflow_le_bucket_capacity : Siegel2.SpecialLieStructure) (hOneLeZ2 : Siegel2.WeightedSlTwoNormEstimate) (hCubeNonneg3 : Siegel2.ReducedBoundProperties) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.GroundRelation F) : LieSpanEnlargement F := by
+theorem growth_statement_of_inputs (a : OptimalSubvarietyInputs) (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (overflow_le_bucket_capacity : Siegel2.SpecialLieStructure) (hOneLeZ2 : Siegel2.WeightedSlTwoNormEstimate) (hCubeNonneg3 : Siegel2.ReducedBoundProperties) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) : LieSpanEnlargement F := by
   rintro g r N hB hg 𝔮 𝔫 ambientLie 𝔲 uPrime T T' ratSymp hSOneSpec s u hSU n w hAdmissibleExt hWSpec sz ⟨𝔨, hK, hKRel, hLower, hKSize⟩
-  replace hB : GrowthBounds.ContainsSpecialLinear2 N := hB
+  replace hB : GrowthBounds.ScaleAtLeast65536 N := hB
   have n0 : 65536 ≤ N := hB
   obtain ⟨c₀, c1, c0, red⟩ := PointedDifferentialAlgebra.exists_uniform_reduction_constant g N hB (by omega)
   obtain ⟨d1, -, -, -, hDInput, hDSpec⟩ : complementDigitSum g r (E 10 N) := dimension_bounds_of_tower hB (by omega) (by omega) (GrowthBounds.E_mono_index (by decide) _)
@@ -40,7 +40,7 @@ theorem growth_statement_of_inputs (a : OptimalSubvarietyInputs) (l1 : Siegel2.c
     a.l.hMatrixInput a.l.subvar a.l.subvarSpec g r c0 _ (hB.E 1) (GrowthBounds.le_E_of_le 1 (by omega)) (GrowthBounds.le_E_of_le 1 (by omega)) c1 (E 10 N) (GrowthBounds.E_comp 9 1 N).le)
   obtain ⟨fn, hFn, hn⟩ := normalizer_equations_bounded (SymplecticIndex (g + r)) _ hDInput hDSpec
   have K := kernel_bound_explicit_poly _ _ hDSpec
-  have b := (GrowthBounds.exists_power_series_correction hB ((Place2.mono (j := 90) (pf.add (K.comp ((K.comp pf).add (hFn.comp pf))))).val (.pairSub (GrowthBounds.le_E 10 N))).mono).trans
+  have b := (GrowthBounds.le_E_succ_of_Le hB ((Place2.mono (j := 90) (pf.add (K.comp ((K.comp pf).add (hFn.comp pf))))).val (.pairSub (GrowthBounds.le_E 10 N))).mono).trans
     ((explicit_le_ack_six (by omega) (by omega)).trans ((ackIterate_mono (m := 1) (by omega) N).trans (inducedMap.le N)))
   have hEnergy := a.l.hPartitionInput g r
   have SpecialLieStructure := (a.l.hMatrixInput g r).2.2
@@ -48,7 +48,7 @@ theorem growth_statement_of_inputs (a : OptimalSubvarietyInputs) (l1 : Siegel2.c
   obtain ⟨γ, i, hr⟩ := (a.l.hSymmetricInput g r).2.2.2.2.2.2 c₀ red T' w.1
   have i' := fixes_low_inv a.l i
   have back : ∀ 𝔩, MixedShimura2.TorsionMatrixCompatibility 𝔩 T' → SizeAtMost2 𝔩 N → ∃ liftedLie : Lie (g + r), SpannedByBounded liftedLie.toSubmodule (f N) ∧ ∃ liftWitness, HasBoundedDuplicationModel (intToRat γ⁻¹.1) liftedLie liftWitness ∧ MixedShimura2.TorsionMatrixCompatibility liftedLie (Siegel2.act2 γ.1 T') ∧
-      MixedShimura2.scheme_bound_of_auxiliary_inputs liftedLie (Siegel2.act2 γ.1 T') = Siegel2.act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T' ∧ ∀ 𝔲, modular_uniform_below_budget g 𝔲 ≤ 𝔩 → modular_uniform_below_budget g 𝔲 ≤ liftedLie := fun 𝔩 h z => by
+      MixedShimura2.lieLocus liftedLie (Siegel2.act2 γ.1 T') = Siegel2.act2 γ.1 '' MixedShimura2.lieLocus 𝔩 T' ∧ ∀ 𝔲, modular_uniform_below_budget g 𝔲 ≤ 𝔩 → modular_uniform_below_budget g 𝔲 ≤ liftedLie := fun 𝔩 h z => by
     obtain ⟨hCaseL, c1⟩ := exists_conjugate_lie2 a.G γ 𝔩
     obtain ⟨t1, t2, hEstimate13⟩ := eq_zero_of_posDef_adjoint_trace a.G a.l i c1
     obtain ⟨liftedLie, m, -, x1, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n⟩ := (hN _ _ _ hr (t1 _ z) ((hEstimate13 T' w.1).1 h)).2
@@ -59,11 +59,11 @@ theorem growth_statement_of_inputs (a : OptimalSubvarietyInputs) (l1 : Siegel2.c
   have am := (SpecialLieStructure T n.1).2.2.2.2.2 𝔲 ratSymp |>.1
   have am' := am.mem_lie_domain_iff_admissible.1 (hWSpec w)
   have hWeight := ((hEnergy _ T (am.left_combined_of_linear_input a.l)).2.1 T' (hWSpec w)).2.1
-  have km : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 T' ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T' := hKRel.trans (by
+  have km : MixedShimura2.lieLocus 𝔨 T' ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T' := hKRel.trans (by
     rw [specialHull, sup_comm]
     exact sup_locus_subset_of_normalizer a ((SpecialLieStructure T' w.1).2.2.2.2.2 uPrime hSOneSpec).2.1 ((SpecialLieStructure T' w.1).1.left_combined_of_linear_input a.l) (le_normalizer_of_block_condition a.l uPrime (SpecialLieStructure T' w.1).1.2.1) (am'.left_combined_of_linear_input a.l)
       ((locus_mono u1 _).trans (by rw [hWidthBound, hWeight]; exact hWSpec)) (locus_mono (am'.partner_le a.l) _))
-  have hOptimal : MixedShimura2.TorsionMatrixCompatibility (kLift ⊓ mLift.normalizer) (Siegel2.act2 γ.1 T') ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs kLift (Siegel2.act2 γ.1 T') ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (kLift ⊓ mLift.normalizer) (Siegel2.act2 γ.1 T') := by
+  have hOptimal : MixedShimura2.TorsionMatrixCompatibility (kLift ⊓ mLift.normalizer) (Siegel2.act2 γ.1 T') ∧ MixedShimura2.lieLocus kLift (Siegel2.act2 γ.1 T') ⊆ MixedShimura2.lieLocus (kLift ⊓ mLift.normalizer) (Siegel2.act2 γ.1 T') := by
     obtain ⟨𝔭, p1, p2⟩ := (a.l.hMatrixInput g r).2.1
     have ap := (p2 _ x1.1).1.admissible_inf_normalizer a.l x1
     obtain ⟨e1, e2, -⟩ := (hEnergy kLift _ hKLiftSpec).2.2.2.1 _ (ap.left_combined_of_linear_input a.l)
@@ -77,7 +77,7 @@ theorem growth_statement_of_inputs (a : OptimalSubvarietyInputs) (l1 : Siegel2.c
   obtain ⟨t1, t2, hEstimate13⟩ := eq_zero_of_posDef_adjoint_trace a.G a.l i' c1
   obtain ⟨hXLeft, -, hXRight, -⟩ := hEstimate13 _ x1.1
   rw [arithmetic_action_inv_apply2 a.G a.l i w.1] at hXLeft hXRight
-  have up : ∀ 𝔩, Siegel2.act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T' ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (mLift ⊔ kLift ⊓ mLift.normalizer) (Siegel2.act2 γ.1 T') → MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T' ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔪 T' :=
+  have up : ∀ 𝔩, Siegel2.act2 γ.1 '' MixedShimura2.lieLocus 𝔩 T' ⊆ MixedShimura2.lieLocus (mLift ⊔ kLift ⊓ mLift.normalizer) (Siegel2.act2 γ.1 T') → MixedShimura2.lieLocus 𝔩 T' ⊆ MixedShimura2.lieLocus 𝔪 T' :=
     fun 𝔩 h Z z => hXRight.le ⟨_, h ⟨Z, z, rfl⟩, arithmetic_action_inv_apply2 a.G a.l i z.1⟩
   have s1 := up 𝔫 (scaled_C_zero_add_beta_le_C_zero_aux.ge.trans (locus_mono le_sup_left _))
   have s2 := up 𝔨 (y2.ge.trans (hOptimal.2.trans (locus_mono le_sup_right _)))

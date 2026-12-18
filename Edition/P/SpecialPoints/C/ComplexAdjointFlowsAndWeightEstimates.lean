@@ -17,10 +17,10 @@ namespace PureShimuraBounds2.HeightSizeComparisons.ChartBounds
 open PureShimura2 PureShimura2.Datum2 PureShimura2.L Matrix Complex Filter Topology
 open PureShimura2.N.A (IsZeroWeightSupported cartanInnerProduct)
 open PureShimura2.N (isAutomorphismMatrix movesTo)
-open PureShimura2.N.hBound6 (killingBilin twistTerm isLocalThetaSystem_of_mem mk_eq_of_eventuallyEq)
+open PureShimura2.N.NilpotentOrbitDegeneration (killingBilin twistTerm isLocalThetaSystem_of_mem mk_eq_of_eventuallyEq)
 open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates analyticAtSubalgebra vector_mem_analyticAt_iff left_auxiliary_condition_proof)
 open PureShimura2.EntrywiseAnalyticAt.Y (chosenPoint movesTo_movedPoint sigma_equivariant chosenPoint_eq rational_action_mul e2_zero3 eq_mulVec_of_movesTo_real grw realMatrix_mulVec_ofReal coeff_monomial_sum_of_not_mem)
-open scoped PureShimura2.N.hBound6
+open scoped PureShimura2.N.NilpotentOrbitDegeneration
 variable {D : Datum2} {x y e h f a b a' b' : Vec2 D.n ℝ} {t : ℝ}
 
 abbrev Q (y : Vec2 D.n ℝ) := cartanInnerProduct (killingBilin D) (twistTerm D y)
@@ -31,7 +31,7 @@ theorem point2 (m : y ∈ periodPoints2 D.L) : CoordinateFamily (killingBilin D)
     show (1 + (2 : ℝ) • ad D.L ℝ y ^ 2) *ᵥ u = u + (2 : ℝ) • ad D.L ℝ y *ᵥ ad D.L ℝ y *ᵥ u
     rw [add_mulVec, one_mulVec, smul_mulVec, pow_two, mulVec_mulVec]
   finalCost := fun u => (finiteness_branch_of_auxiliary_results m.1 u).trans (neg_mulVec _ _) }
-theorem hEstimate13 (T : IsSplitGadget e h f) : hBetaLe5 e h f := ⟨fun u => (finiteness_branch_of_auxiliary_results T.1 u).trans (zero_mulVec u), T.2.1, T.2.2.1, T.2.2.2.trans (neg_smul _ _).symm⟩
+theorem hEstimate13 (T : IsSplitGadget e h f) : IsShortSlTwoTriple e h f := ⟨fun u => (finiteness_branch_of_auxiliary_results T.1 u).trans (zero_mulVec u), T.2.1, T.2.2.1, T.2.2.2.trans (neg_smul _ _).symm⟩
 theorem cartanForm_map_one (m : y ∈ periodPoints2 D.L) (u : Vec2 D.n ℝ) : Q y ⁅y, u⁆ ⁅y, u⁆ ≤ Q y u u := by
   have P := point2 m
   have := P.nonneg8 (u + ⁅y, ⁅y, u⁆⁆)
@@ -138,7 +138,7 @@ theorem norm_at_I_le_real_boundary_bound {F : ℂ → ℂ} {A M : ℝ} {e : ℕ}
 
 theorem projected_imaginary_flow_bound (hbMem : N.AdaptedValuationEstimates) (ch : HasLocalProductExpansion.PeriodCoordinateTopology) {R : ℝ} (hRNonneg3 : 0 ≤ R) (c : ad D.L ℝ e ^ 3 = 0) (p : SlotIndex e) (t0 : 0 ≤ t) (hx : x ∈ D.X)
     (k : ∀ y ∈ D.X, ∀ v, supportFiltration D D.y₀ (D.pm D.y₀ *ᵥ D.e2 (-D.co D.y₀ y) *ᵥ v) ≤ R * supportFiltration D y (D.pm y *ᵥ v))
-    (T : D.shift_invariant_of_le ((I * t) • permutationTags e) x D.y₀) (v : Vec2 D.n ℂ) : supportFiltration D D.y₀ (D.pm D.y₀ *ᵥ D.e2 ((I * t) • permutationTags e) *ᵥ v) ≤ R * supportFiltration D x v := by
+    (T : D.IsAdjointDomainShift ((I * t) • permutationTags e) x D.y₀) (v : Vec2 D.n ℂ) : supportFiltration D D.y₀ (D.pm D.y₀ *ᵥ D.e2 ((I * t) • permutationTags e) *ᵥ v) ≤ R * supportFiltration D x v := by
   generalize hr : D.pm D.y₀ *ᵥ D.e2 ((I * t) • permutationTags e) *ᵥ v = r
   have m0 : ∀ {X : Type} {𝓡 : Subalgebra ℂ (X → ℂ)} {z : X → ℂ}, z ∈ 𝓡 → BoundedEntries 𝓡 fun q => D.e2 ((z q * t) • permutationTags e) := fun {_ 𝓡 _} z =>
     HasPolynomialCoordinates.e2 fun i => mul_mem (mul_mem z (𝓡.algebraMap_mem t)) (𝓡.algebraMap_mem (e i))
@@ -197,7 +197,7 @@ theorem k1_2 (hbMem : N.AdaptedValuationEstimates) (ch : HasLocalProductExpansio
   rw [Module.finrank_fin_fun, map_smul, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← pow_two, ← quadratic_form_of_real] at this
   exact this.trans (by exact_mod_cast n)
 
-theorem abs_sum_le_mul {n : ℕ} {φ : Fin n → ℝ} {B R : ℝ} (l : n ≤ R) (importedConstantZero : 0 ≤ B) (k : ∀ i, |φ i| ≤ B) : |∑ i, φ i| ≤ R * B :=
+theorem abs_sum_le_mul {n : ℕ} {φ : Fin n → ℝ} {B R : ℝ} (l : n ≤ R) (hBNonneg : 0 ≤ B) (k : ∀ i, |φ i| ≤ B) : |∑ i, φ i| ≤ R * B :=
   (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ B fun i _ => k i).trans (by simp; gcongr))
 theorem scaleChain {R : ℕ} (s : Small2 D.L R) (a : Vec2 D.n ℝ) : (∀ b : Vec2 D.n ℝ, ‖ad D.L ℝ a *ᵥ b‖ ≤ R ^ 3 * (‖a‖ * ‖b‖)) ∧
     ∀ b, |a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ b| ≤ R ^ 6 * (‖a‖ * ‖b‖) := by
@@ -244,7 +244,7 @@ theorem shiftedCentralBlock : WeightedSlTwoNormEstimate := fun D R e h f y t B s
       (mul_le_mul_of_nonneg_right (le_trans (by nlinarith) (hPowMono (i := 2) (by norm_num))) (sq_nonneg _))
 
 theorem relfinrank_bounds_of_orbit_card (k1_2 : AdjointPairs) (g : EventualDomainAndChartBounds) (T : IsSplitGadget e h f) (p : SlotIndex e) (hx : x ∈ D.X) : ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 ≤ t → ∀ y,
-    D.shift_invariant_of_le ((I * t) • permutationTags e) x y → ∀ l w, HasAdjointWeight h l w → Q y w w * (1 + t) ^ l ≤ C * ‖w‖ ^ 2 := by
+    D.IsAdjointDomainShift ((I * t) • permutationTags e) x y → ∀ l w, HasAdjointWeight h l w → Q y w w * (1 + t) ^ l ≤ C * ‖w‖ ^ 2 := by
   obtain ⟨_, g⟩ := g D
   obtain ⟨R₀, G₀, -⟩ := g.exists
   have u := fun z : ℝ => tendsto_natCast_atTop_atTop.eventually_ge_atTop z

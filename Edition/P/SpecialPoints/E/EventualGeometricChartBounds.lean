@@ -21,7 +21,7 @@ theorem ev {n : ℕ} (C : ℝ) (e : ℕ) : ∀ᶠ b : ℕ in atTop, ∀ y : Vec2
   rw [mul_pow]
   exact mul_le_mul (k.trans (le_self_pow₀ (Nat.one_le_cast.2 (by omega)) e.succ_ne_zero))
     (pow_le_pow_right₀ (le_add_of_nonneg_right (norm_nonneg y)) e.le_succ) (by positivity) (by positivity)
-theorem discriminant_estimates_le_bound {T j y w : ℝ} (ten_pow_eight_le_T : 0 ≤ T) (hJCastNonneg : 0 ≤ j) (hyPos : 0 ≤ y) (w0 : 0 ≤ w) (h : w ≤ T * (j + y + w))
+theorem le_one_of_le_mul_add_self {T j y w : ℝ} (ten_pow_eight_le_T : 0 ≤ T) (hJCastNonneg : 0 ≤ j) (hyPos : 0 ≤ y) (w0 : 0 ≤ w) (h : w ≤ T * (j + y + w))
     (l : 2 * T * ((1 + j) * (1 + y)) ≤ 1) : w ≤ 1 := by
   have a := mul_nonneg ten_pow_eight_le_T hJCastNonneg
   have b := mul_nonneg ten_pow_eight_le_T hyPos
@@ -31,7 +31,7 @@ theorem discriminant_estimates_le_bound {T j y w : ℝ} (ten_pow_eight_le_T : 0 
 section
 variable {n : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} (hIndexJ : J ∈ periodPoints2 L)
 include hIndexJ
-theorem exists_resolvent_bound : ∃ C : ℝ, 0 < C ∧ ∀ (b : Vec2 n ℝ) (ε : ℝ), 0 < ε → ε ≤ 1 → (1 + ε) • b ∈ Lie.forall_mem_countable L J →
+theorem exists_resolvent_bound : ∃ C : ℝ, 0 < C ∧ ∀ (b : Vec2 n ℝ) (ε : ℝ), 0 < ε → ε ≤ 1 → (1 + ε) • b ∈ Lie.boundedDomain L J →
     ∀ y, ε * ‖y‖ ≤ C * ‖y - ad L ℝ b *ᵥ y‖ := by
   obtain ⟨s, s0, hs⟩ := exists_pos_quadratic_lower hIndexJ.2
   obtain ⟨B, hBPos, hB⟩ := exists_biadditive_polarization (pairing2 L J)
@@ -50,7 +50,7 @@ theorem exists_resolvent_bound : ∃ C : ℝ, 0 < C ∧ ∀ (b : Vec2 n ℝ) (ε
   have p : 0 ≤ B * ‖y‖ * ‖y - ad L ℝ b *ᵥ y‖ := by positivity
   nlinarith [mul_le_mul_of_nonneg_left hLeAbs (by linarith : 0 ≤ 1 + ε), mul_le_mul_of_nonneg_left hCoercive e0.le,
     mul_le_mul_of_nonneg_left e1 p]
-theorem exists_lipschitz_constrainedValue : ∃ C : ℝ, 0 < C ∧ ∀ b ∈ Lie.forall_mem_countable L J, ∀ b' ∈ Lie.forall_mem_countable L J, C * (1 + ‖Lie.constrainedValue L J b‖) ^ 2 * ‖b' - b‖ ≤ 1 →
+theorem exists_lipschitz_constrainedValue : ∃ C : ℝ, 0 < C ∧ ∀ b ∈ Lie.boundedDomain L J, ∀ b' ∈ Lie.boundedDomain L J, C * (1 + ‖Lie.constrainedValue L J b‖) ^ 2 * ‖b' - b‖ ≤ 1 →
     ‖Lie.constrainedValue L J b' - Lie.constrainedValue L J b‖ ≤ 1 := by
   obtain ⟨a, a0, h⟩ := down2 hIndexJ PureShimura2.L.analytic_frame_coordinates_exist
   obtain ⟨C, C0, k⟩ := exists_resolvent_bound hIndexJ
@@ -71,7 +71,7 @@ theorem exists_lipschitz_constrainedValue : ∃ C : ℝ, 0 < C ∧ ∀ b ∈ Lie
     simp only [sub_mulVec, mulVec_add, mulVec_sub]
     linear_combination e' - e
   rw [q, div_mul_eq_mul_div, div_le_iff₀ (by positivity), ← le_div_iff₀' d0] at k
-  refine discriminant_estimates_le_bound (T := C * A * ‖b' - b‖ * (1 + ‖y‖) / δ) (by positivity) (norm_nonneg J) n0 (norm_nonneg _) (k.trans ?_)
+  refine le_one_of_le_mul_add_self (T := C * A * ‖b' - b‖ * (1 + ‖y‖) / δ) (by positivity) (norm_nonneg J) n0 (norm_nonneg _) (k.trans ?_)
     (le_of_eq_of_le (by ring) l)
   refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ((hA _ _).trans
     (mul_le_mul_of_nonneg_left norm_add₃_le (by positivity))) C0.le) (by positivity)) d0.le).trans_eq (by ring)

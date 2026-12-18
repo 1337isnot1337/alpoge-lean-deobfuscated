@@ -37,12 +37,12 @@ variable [Infinite K]
 def truncatedSupportFiber (N : Finset (OnePoint K)) (z : OnePoint K → TriBits M) (R : ℕ) (s : OnePoint K) : TriBits M :=
   (chartSupportData N z R).supportFiltration.eval2 (point2 s)
 open Classical in
-def scaledSupportData (Λ : FrobeniusData K) (N : Finset (OnePoint K)) (z : OnePoint K → TriBits M) (f : ℕ) : Data2 M (N.image (Λ.exists_root_of_pow_eq f)).card :=
-  chartSupportData (N.image (Λ.exists_root_of_pow_eq f)) (fun v => Λ.Q f • z (Λ.up f v)) (f * Λ.q ^ f)
+def scaledSupportData (Λ : FrobeniusData K) (N : Finset (OnePoint K)) (z : OnePoint K → TriBits M) (f : ℕ) : Data2 M (N.image (Λ.onePointInverseIterate f)).card :=
+  chartSupportData (N.image (Λ.onePointInverseIterate f)) (fun v => Λ.Q f • z (Λ.up f v)) (f * Λ.q ^ f)
 def rescaledSupportFiber (Λ : FrobeniusData K) (N : Finset (OnePoint K)) (z : OnePoint K → TriBits M) (s : OnePoint K) (f : ℕ) : TriBits M :=
-  (Λ.Q f)⁻¹ • (scaledSupportData Λ N z f).supportFiltration.eval2 (point2 (Λ.exists_root_of_pow_eq f s))
+  (Λ.Q f)⁻¹ • (scaledSupportData Λ N z f).supportFiltration.eval2 (point2 (Λ.onePointInverseIterate f s))
 variable (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
-abbrev exists_root_of_pow_eq (e : ℕ) : OnePoint K → OnePoint K := (FrobeniusData.iterateFrobenius2 K p).exists_root_of_pow_eq e
+abbrev invFrobeniusPow (e : ℕ) : OnePoint K → OnePoint K := (FrobeniusData.iterateFrobenius2 K p).onePointInverseIterate e
 def supportFiberLimit (N : Finset (OnePoint K)) (z : OnePoint K → TriBits M) (s : OnePoint K) : TriBits M :=
   haveI : Nonempty (TriBits M) := ⟨0⟩
   limUnder atTop (rescaledSupportFiber (FrobeniusData.iterateFrobenius2 K p) N z s)

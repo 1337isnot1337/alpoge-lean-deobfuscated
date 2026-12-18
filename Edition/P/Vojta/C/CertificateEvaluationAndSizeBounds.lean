@@ -2,6 +2,9 @@
 Proves evaluation soundness for list-encoded polynomials, relates encoding sizes to degree
 and coefficient L1-norm bounds, and derives strict valuation-subring inequalities and
 list-section lemmas for chart certificates.
+Warning: `val_X_sub_mul_pderiv_isZero` is a conjunction of subtraction, multiplication,
+derivative and zero-test laws. It states no equivalence and no existence claim.
+`mem_and_val_mul` states no membership fact. `perm7` is a permutation variable.
 -/
 
 module
@@ -20,72 +23,72 @@ section Values
 
 variable {R : Type} [CommRing R]
 
-lemma val_nil (x : ℕ → R) : SearchProcedure2.val x [] = 0 := by simp [SearchProcedure2.val]
+lemma val_nil (x : ℕ → R) : SignedPolynomialCode.val x [] = 0 := by simp [SignedPolynomialCode.val]
 
-lemma val_cons (x : ℕ → R) (m : Bool × List ℕ) (p : SearchProcedure2) :
-    SearchProcedure2.val x (m :: p) = (if m.1 then -1 else 1) * (m.2.map x).prod + SearchProcedure2.val x p := by
-  simp [SearchProcedure2.val]
+lemma val_cons (x : ℕ → R) (m : Bool × List ℕ) (p : SignedPolynomialCode) :
+    SignedPolynomialCode.val x (m :: p) = (if m.1 then -1 else 1) * (m.2.map x).prod + SignedPolynomialCode.val x p := by
+  simp [SignedPolynomialCode.val]
 
-lemma val_append (x : ℕ → R) (p q : SearchProcedure2) :
-    SearchProcedure2.val x (p ++ q) = SearchProcedure2.val x p + SearchProcedure2.val x q := by
-  simp [SearchProcedure2.val]
+lemma val_append (x : ℕ → R) (p q : SignedPolynomialCode) :
+    SignedPolynomialCode.val x (p ++ q) = SignedPolynomialCode.val x p + SignedPolynomialCode.val x q := by
+  simp [SignedPolynomialCode.val]
 
 lemma map_val7 {S F : Type} [CommRing S] [FunLike F R S] [RingHomClass F R S] (f : F)
-    (x : ℕ → R) (p : SearchProcedure2) : f (SearchProcedure2.val x p) = SearchProcedure2.val (fun i => f (x i)) p := by
+    (x : ℕ → R) (p : SignedPolynomialCode) : f (SignedPolynomialCode.val x p) = SignedPolynomialCode.val (fun i => f (x i)) p := by
   induction p with
   | nil => simp [val_nil]
   | cons m p ih =>
     rw [val_cons, val_cons, map_add, map_mul, ih, map_list_prod, List.map_map]
     split_ifs <;> simp [Function.comp_def]
 
-lemma config_val_congr {x x' : ℕ → R} {p : SearchProcedure2} (h : ∀ m ∈ p, ∀ i ∈ m.2, x i = x' i) :
-    SearchProcedure2.val x p = SearchProcedure2.val x' p := by
+lemma config_val_congr {x x' : ℕ → R} {p : SignedPolynomialCode} (h : ∀ m ∈ p, ∀ i ∈ m.2, x i = x' i) :
+    SignedPolynomialCode.val x p = SignedPolynomialCode.val x' p := by
   induction p with
   | nil => rfl
   | cons m p ih =>
     rw [val_cons, val_cons, List.map_congr_left (h m List.mem_cons_self),
       ih fun m' hm' => h m' (List.mem_cons_of_mem _ hm')]
 
-lemma val_eq_aeval_val_X (x : ℕ → R) (p : SearchProcedure2) :
-    SearchProcedure2.val x p = aeval x (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) p) := by
+lemma val_eq_aeval_val_X (x : ℕ → R) (p : SignedPolynomialCode) :
+    SignedPolynomialCode.val x p = aeval x (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p) := by
   rw [map_val7]
   simp
 
-lemma additionLawsExistIff (hL : SignedPolynomialCorrectness) (p q : SearchProcedure2) :
-    SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (p.sub2 q) = SearchProcedure2.val X p - SearchProcedure2.val X q ∧
-    SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (p.mul q) = SearchProcedure2.val X p * SearchProcedure2.val X q ∧
-    (∀ l, SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (p.partialDerivative l) = pderiv l (SearchProcedure2.val X p)) ∧
-    (p.isZero2 = true ↔ SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) p = 0) :=
+lemma val_X_sub_mul_pderiv_isZero (hL : SignedPolynomialCorrectness) (p q : SignedPolynomialCode) :
+    SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (p.sub2 q) = SignedPolynomialCode.val X p - SignedPolynomialCode.val X q ∧
+    SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (p.mul q) = SignedPolynomialCode.val X p * SignedPolynomialCode.val X q ∧
+    (∀ l, SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (p.partialDerivative l) = pderiv l (SignedPolynomialCode.val X p)) ∧
+    (p.isZero2 = true ↔ SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p = 0) :=
   ⟨(hL p q).2.1, (hL p q).2.2.1, (hL p q).2.2.2.1, (hL p q).2.2.2.2.1⟩
 
-lemma val_sub10 (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p q : SearchProcedure2) :
-    SearchProcedure2.val x (p.sub2 q) = SearchProcedure2.val x p - SearchProcedure2.val x q := by
-  rw [val_eq_aeval_val_X, (additionLawsExistIff hL p q).1, map_sub, ← val_eq_aeval_val_X, ← val_eq_aeval_val_X]
+lemma val_sub10 (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p q : SignedPolynomialCode) :
+    SignedPolynomialCode.val x (p.sub2 q) = SignedPolynomialCode.val x p - SignedPolynomialCode.val x q := by
+  rw [val_eq_aeval_val_X, (val_X_sub_mul_pderiv_isZero hL p q).1, map_sub, ← val_eq_aeval_val_X, ← val_eq_aeval_val_X]
 
-lemma mem_and_val_mul (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p q : SearchProcedure2) :
-    SearchProcedure2.val x (p.mul q) = SearchProcedure2.val x p * SearchProcedure2.val x q := by
-  rw [val_eq_aeval_val_X, (additionLawsExistIff hL p q).2.1, map_mul, ← val_eq_aeval_val_X, ← val_eq_aeval_val_X]
+lemma mem_and_val_mul (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p q : SignedPolynomialCode) :
+    SignedPolynomialCode.val x (p.mul q) = SignedPolynomialCode.val x p * SignedPolynomialCode.val x q := by
+  rw [val_eq_aeval_val_X, (val_X_sub_mul_pderiv_isZero hL p q).2.1, map_mul, ← val_eq_aeval_val_X, ← val_eq_aeval_val_X]
 
-lemma val_derivative_eq_aeval_pderiv (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p : SearchProcedure2) (l : ℕ) :
-    SearchProcedure2.val x (p.partialDerivative l) = aeval x (pderiv l (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) p)) := by
-  rw [val_eq_aeval_val_X, (additionLawsExistIff hL p p).2.2.1]
+lemma val_derivative_eq_aeval_pderiv (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p : SignedPolynomialCode) (l : ℕ) :
+    SignedPolynomialCode.val x (p.partialDerivative l) = aeval x (pderiv l (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p)) := by
+  rw [val_eq_aeval_val_X, (val_X_sub_mul_pderiv_isZero hL p p).2.2.1]
 
-lemma val_eq_zero_of_is_zero (hL : SignedPolynomialCorrectness) (x : ℕ → R) {p : SearchProcedure2}
-    (h : p.isZero2 = true) : SearchProcedure2.val x p = 0 := by
-  rw [val_eq_aeval_val_X, (additionLawsExistIff hL p p).2.2.2.1 h, map_zero]
+lemma val_eq_zero_of_is_zero (hL : SignedPolynomialCorrectness) (x : ℕ → R) {p : SignedPolynomialCode}
+    (h : p.isZero2 = true) : SignedPolynomialCode.val x p = 0 := by
+  rw [val_eq_aeval_val_X, (val_X_sub_mul_pderiv_isZero hL p p).2.2.2.1 h, map_zero]
 
-lemma val_ne_zero_of_is_zero_false (hL : SignedPolynomialCorrectness) {p : SearchProcedure2} (h : p.isZero2 = false) :
-    SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) p ≠ 0 := fun h0 => by
-  rw [← (additionLawsExistIff hL p p).2.2.2] at h0
+lemma val_ne_zero_of_is_zero_false (hL : SignedPolynomialCorrectness) {p : SignedPolynomialCode} (h : p.isZero2 = false) :
+    SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p ≠ 0 := fun h0 => by
+  rw [← (val_X_sub_mul_pderiv_isZero hL p p).2.2.2] at h0
   simp [h0] at h
 
-lemma val_dot_product (hL : SignedPolynomialCorrectness) (x : ℕ → R) : ∀ p q : List SearchProcedure2,
-    SearchProcedure2.val x (SearchProcedure2.dotProduct2 p q) =
-      ∑ l ∈ Finset.range p.length, SearchProcedure2.val x (p.getD l []) * SearchProcedure2.val x (q.getD l [])
-  | [], q => by simp [SearchProcedure2.dotProduct2, val_nil]
-  | a :: p, [] => by simp [SearchProcedure2.dotProduct2, val_nil]
+lemma val_dot_product (hL : SignedPolynomialCorrectness) (x : ℕ → R) : ∀ p q : List SignedPolynomialCode,
+    SignedPolynomialCode.val x (SignedPolynomialCode.dotProduct2 p q) =
+      ∑ l ∈ Finset.range p.length, SignedPolynomialCode.val x (p.getD l []) * SignedPolynomialCode.val x (q.getD l [])
+  | [], q => by simp [SignedPolynomialCode.dotProduct2, val_nil]
+  | a :: p, [] => by simp [SignedPolynomialCode.dotProduct2, val_nil]
   | a :: p, b :: q => by
-    rw [show SearchProcedure2.dotProduct2 (a :: p) (b :: q) = a.mul b ++ SearchProcedure2.dotProduct2 p q by simp [SearchProcedure2.dotProduct2],
+    rw [show SignedPolynomialCode.dotProduct2 (a :: p) (b :: q) = a.mul b ++ SignedPolynomialCode.dotProduct2 p q by simp [SignedPolynomialCode.dotProduct2],
       val_append, mem_and_val_mul hL, val_dot_product hL x p q, List.length_cons, Finset.sum_range_succ']
     simp [add_comm]
 
@@ -94,19 +97,19 @@ lemma list_get_d_mem_or_eq {α : Type} (l : List α) (d : α) (k : ℕ) : l.getD
   · exact Or.inl (List.getD_eq_getElem _ _ h ▸ List.getElem_mem h)
   · exact Or.inr (List.getD_eq_default _ _ h)
 
-lemma val_dot_product_eq_zero (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p q : List SearchProcedure2)
-    (hq : ∀ b ∈ q, SearchProcedure2.val x b = 0) : SearchProcedure2.val x (SearchProcedure2.dotProduct2 p q) = 0 := by
+lemma val_dot_product_eq_zero (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p q : List SignedPolynomialCode)
+    (hq : ∀ b ∈ q, SignedPolynomialCode.val x b = 0) : SignedPolynomialCode.val x (SignedPolynomialCode.dotProduct2 p q) = 0 := by
   rw [val_dot_product hL]
   refine Finset.sum_eq_zero fun l _ => ?_
   rcases list_get_d_mem_or_eq q [] l with h | h
   · rw [hq _ h, mul_zero]
   · rw [h, val_nil, mul_zero]
 
-lemma val_foldr_mul_eq_prod (hL : SignedPolynomialCorrectness) (x : ℕ → R) (l : List FactorCertificate) :
-    SearchProcedure2.val x (l.foldr (fun P q => P.1.mul q) [(false, [])]) =
-      (l.map fun P => SearchProcedure2.val x P.1).prod := by
+lemma val_foldr_mul_eq_prod (hL : SignedPolynomialCorrectness) (x : ℕ → R) (l : List FactorAtlasCertificate) :
+    SignedPolynomialCode.val x (l.foldr (fun P q => P.1.mul q) [(false, [])]) =
+      (l.map fun P => SignedPolynomialCode.val x P.1).prod := by
   induction l with
-  | nil => simp [SearchProcedure2.val]
+  | nil => simp [SignedPolynomialCode.val]
   | cons P l ih => rw [List.foldr_cons, mem_and_val_mul hL, ih, List.map_cons, List.prod_cons]
 
 end Values
@@ -115,17 +118,17 @@ open Classical in
 def pullbackVar {ι : Type} (e : ι → ℕ) (i : ℕ) : MvPolynomial ι ℤ :=
   if h : ∃ t, e t = i then X h.choose else 0
 
-lemma rename_val_pullback_var {ι : Type} (e : ι → ℕ) (p : SearchProcedure2)
+lemma rename_val_pullback_var {ι : Type} (e : ι → ℕ) (p : SignedPolynomialCode)
     (hp : ∀ m ∈ p, ∀ i ∈ m.2, ∃ t, e t = i) :
-    rename e (SearchProcedure2.val (pullbackVar e) p) = SearchProcedure2.val X p := by
+    rename e (SignedPolynomialCode.val (pullbackVar e) p) = SignedPolynomialCode.val X p := by
   rw [map_val7]
   exact config_val_congr fun m hm i hi => by
     rw [pullbackVar, dite_eq_left_of_eq_true (eq_true (hp m hm i hi)), rename_X,
       (hp m hm i hi).choose_spec]
 
-lemma aeval_comp_val_pullback_var {ι R : Type} [CommRing R] (e : ι → ℕ) (p : SearchProcedure2)
+lemma aeval_comp_val_pullback_var {ι R : Type} [CommRing R] (e : ι → ℕ) (p : SignedPolynomialCode)
     (hp : ∀ m ∈ p, ∀ i ∈ m.2, ∃ t, e t = i) (z : ℕ → R) :
-    aeval (fun t => z (e t)) (SearchProcedure2.val (pullbackVar e) p) = SearchProcedure2.val z p := by
+    aeval (fun t => z (e t)) (SignedPolynomialCode.val (pullbackVar e) p) = SignedPolynomialCode.val z p := by
   rw [show (fun t => z (e t)) = z ∘ e from rfl, ← aeval_rename, rename_val_pullback_var e p hp,
     ← val_eq_aeval_val_X]
 
@@ -239,8 +242,8 @@ lemma pullback_var_prod_degree_and_norm (e : σ → ℕ) (L : List ℕ) :
     · simp only [List.length_cons]; omega
     · simpa using Nat.mul_le_mul hi.2 ih.2
 
-lemma val_pullback_var_degree_and_norm (e : σ → ℕ) (E : ℕ) : ∀ p : SearchProcedure2, (∀ m ∈ p, m.2.length ≤ E) →
-    (SearchProcedure2.val (pullbackVar e) p).totalDegree ≤ E ∧ l1Norm4 (SearchProcedure2.val (pullbackVar e) p) ≤ p.length
+lemma val_pullback_var_degree_and_norm (e : σ → ℕ) (E : ℕ) : ∀ p : SignedPolynomialCode, (∀ m ∈ p, m.2.length ≤ E) →
+    (SignedPolynomialCode.val (pullbackVar e) p).totalDegree ≤ E ∧ l1Norm4 (SignedPolynomialCode.val (pullbackVar e) p) ≤ p.length
   | [], _ => by simp [val_nil, l1Norm4]
   | m :: p, h => by
     obtain ⟨h1, h2⟩ := pullback_var_prod_degree_and_norm e m.2
@@ -273,14 +276,14 @@ lemma encode_snd_le_encode {α β : Type} [Encodable α] [Encodable β] (p : α 
     encode p.2 ≤ encode p := by
   rw [show p = (p.1, p.2) from rfl, encode_prod_val]; exact Nat.right_le_pair _ _
 
-lemma val_pullback_var_bounds_of_encode {σ : Type} (e : σ → ℕ) {p : SearchProcedure2} {E : ℕ} (h : encode p ≤ E) :
-    (SearchProcedure2.val (pullbackVar e) p).totalDegree ≤ E ∧ l1Norm4 (SearchProcedure2.val (pullbackVar e) p) ≤ E := by
+lemma val_pullback_var_bounds_of_encode {σ : Type} (e : σ → ℕ) {p : SignedPolynomialCode} {E : ℕ} (h : encode p ≤ E) :
+    (SignedPolynomialCode.val (pullbackVar e) p).totalDegree ≤ E ∧ l1Norm4 (SignedPolynomialCode.val (pullbackVar e) p) ≤ E := by
   obtain ⟨h1, h2⟩ := val_pullback_var_degree_and_norm e E p fun m hm =>
     (length_le_encode _).trans ((encode_snd_le_encode m).trans ((encode_le_encode_list_of_mem hm).trans h))
   exact ⟨h1, h2.trans ((length_le_encode p).trans h)⟩
 
-lemma bounded_val_pullback_var_of_encode {σ : Type} (e : σ → ℕ) {p : SearchProcedure2} {E : ℕ} (h : encode p ≤ E) :
-    Bounded2 E (SearchProcedure2.val (pullbackVar e) p) :=
+lemma bounded_val_pullback_var_of_encode {σ : Type} (e : σ → ℕ) {p : SignedPolynomialCode} {E : ℕ} (h : encode p ≤ E) :
+    Bounded2 E (SignedPolynomialCode.val (pullbackVar e) p) :=
   ⟨(val_pullback_var_bounds_of_encode e h).1, (val_pullback_var_bounds_of_encode e h).2.trans Nat.lt_two_pow_self.le⟩
 
 def squaredTowerBound (E : ℕ) : ℕ := ((E + 2) ^ (E + 2)) ^ 2
@@ -310,34 +313,34 @@ lemma quotOfSize_mono2 {τ K : Type} [CommRing K] {g g' : ℕ} (h : g ≤ g') {w
   obtain ⟨p, q, hp, hq, h1, h2⟩ := hx
   exact ⟨p, q, bounded_mono40 h hp, bounded_mono40 h hq, h1, h2⟩
 
-lemma vars_check_eq_true_iff {a : ℕ} {L : List ℕ} {p : SearchProcedure2} :
+lemma vars_check_eq_true_iff {a : ℕ} {L : List ℕ} {p : SignedPolynomialCode} :
     p.usesAllowedVariables a L = true ↔ ∀ m ∈ p, ∀ i ∈ m.2, i < a ∨ i ∈ L := by
-  simp [SearchProcedure2.usesAllowedVariables]
+  simp [SignedPolynomialCode.usesAllowedVariables]
 
-lemma var_lt_of_vars_check_nil {a : ℕ} {p : SearchProcedure2} (h : p.usesAllowedVariables a [] = true) :
+lemma var_lt_of_vars_check_nil {a : ℕ} {p : SignedPolynomialCode} (h : p.usesAllowedVariables a [] = true) :
     ∀ m ∈ p, ∀ i ∈ m.2, i < a := fun m hm i hi => by
   simpa using vars_check_eq_true_iff.1 h m hm i hi
 
-lemma nonzero_base_check_iff {a : ℕ} {p : SearchProcedure2} :
+lemma nonzero_base_check_iff {a : ℕ} {p : SignedPolynomialCode} :
     p.isNonzeroBelow a = true ↔ p.usesAllowedVariables a [] = true ∧ p.isZero2 = false := by
-  simp [SearchProcedure2.isNonzeroBelow]
+  simp [SignedPolynomialCode.isNonzeroBelow]
 
 lemma val_ne_zero_of_algebraicIndependent (hL : SignedPolynomialCorrectness) {N : ℕ} {K : Type} [Field K] [CharZero K] {x : ℕ → K}
-    (hx : AlgebraicIndependent ℚ fun i : Fin N => x i) {p : SearchProcedure2}
-    (hp : ∀ m ∈ p, ∀ i ∈ m.2, i < N) (hz : p.isZero2 = false) : SearchProcedure2.val x p ≠ 0 := by
+    (hx : AlgebraicIndependent ℚ fun i : Fin N => x i) {p : SignedPolynomialCode}
+    (hp : ∀ m ∈ p, ∀ i ∈ m.2, i < N) (hz : p.isZero2 = false) : SignedPolynomialCode.val x p ≠ 0 := by
   have hr : ∀ m ∈ p, ∀ i ∈ m.2, ∃ t : Fin N, (t : ℕ) = i := fun m hm i hi =>
     ⟨⟨i, hp m hm i hi⟩, rfl⟩
-  have hQ : SearchProcedure2.val (pullbackVar (Fin.val : Fin N → ℕ)) p ≠ 0 := fun h =>
+  have hQ : SignedPolynomialCode.val (pullbackVar (Fin.val : Fin N → ℕ)) p ≠ 0 := fun h =>
     val_ne_zero_of_is_zero_false hL hz (by rw [← rename_val_pullback_var _ p hr, h, map_zero])
   rw [← aeval_comp_val_pullback_var _ p hr x]
   intro h0
   apply hQ
-  have hm : MvPolynomial.map (algebraMap ℤ ℚ) (SearchProcedure2.val (pullbackVar (Fin.val : Fin N → ℕ)) p) = 0 :=
+  have hm : MvPolynomial.map (algebraMap ℤ ℚ) (SignedPolynomialCode.val (pullbackVar (Fin.val : Fin N → ℕ)) p) = 0 :=
     algebraicIndependent_iff.1 hx _ (by rw [aeval_map_algebraMap]; exact h0)
   exact map_injective _ (algebraMap ℤ ℚ).injective_int (by rw [hm, map_zero])
 
-lemma val_mem_intermediateField {K : Type} [Field K] [CharZero K] (S : IntermediateField ℚ K) {x : ℕ → K} {p : SearchProcedure2}
-    (h : ∀ m ∈ p, ∀ i ∈ m.2, x i ∈ S) : SearchProcedure2.val x p ∈ S := by
+lemma val_mem_intermediateField {K : Type} [Field K] [CharZero K] (S : IntermediateField ℚ K) {x : ℕ → K} {p : SignedPolynomialCode}
+    (h : ∀ m ∈ p, ∀ i ∈ m.2, x i ∈ S) : SignedPolynomialCode.val x p ∈ S := by
   induction p with
   | nil => rw [val_nil]; exact zero_mem S
   | cons m p ih =>
@@ -377,8 +380,8 @@ lemma valuation_list_prod_lt_one {K : Type} [Field K] (O : ValuationSubring K) (
         _ < 1 := by rw [one_mul]; exact ih hL' ⟨j, hj, hjEq⟩
 
 lemma valuation_poly_val_lt_one {K : Type} [Field K] (O : ValuationSubring K) (x : ℕ → K) :
-    ∀ p : SearchProcedure2, (∀ m ∈ p, (∀ i ∈ m.2, O.valuation (x i) ≤ 1) ∧ ∃ i ∈ m.2, O.valuation (x i) < 1) →
-      O.valuation (SearchProcedure2.val x p) < 1
+    ∀ p : SignedPolynomialCode, (∀ m ∈ p, (∀ i ∈ m.2, O.valuation (x i) ≤ 1) ∧ ∃ i ∈ m.2, O.valuation (x i) < 1) →
+      O.valuation (SignedPolynomialCode.val x p) < 1
   | [], _ => by simp [val_nil]
   | m :: p, h => by
     rw [val_cons]
@@ -420,13 +423,13 @@ lemma get_elem_mem_zip_idx {α : Type} {l : List α} {k : ℕ} (hk : k < l.lengt
   List.mem_zipIdx_iff_getElem?.2 (by simp [hk])
 
 lemma coord_mul_next_eq_one_of_cert {K : Type} [Field K] (C : ChartCertificate) {x' : ℕ → K}
-    (hValZero8 : ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0) {t : ℕ} (ht : t ∈ C.coneGenerators) :
+    (hConstraintsZero : ∀ q ∈ C.constraints, SignedPolynomialCode.val x' q = 0) {t : ℕ} (ht : t ∈ C.coneGenerators) :
     x' t * x' (t + 1) = 1 := by
   have hm : [(false, [t, t + 1]), (true, [])] ∈ C.constraints := by
     simp only [ChartCertificate.constraints, List.mem_append]
     exact Or.inl (Or.inl (Or.inl (List.mem_map.2 ⟨t, ht, rfl⟩)))
-  have h := hValZero8 _ hm
-  simp [SearchProcedure2.val] at h
+  have h := hConstraintsZero _ hm
+  simp [SignedPolynomialCode.val] at h
   linear_combination h
 
 end ArithmeticCore.V.SchemeSetting2.CertificateSoundness

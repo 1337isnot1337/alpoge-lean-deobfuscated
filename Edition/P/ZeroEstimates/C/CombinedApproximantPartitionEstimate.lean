@@ -27,8 +27,8 @@ private theorem exists_uniform_bound_of_loc_nat {C : SampleDomain → ℕ} (h : 
   exact ⟨M, fun ω => hM ⟨ω, rfl⟩⟩
 
 private theorem conditional_entropy_error_mono {τ τ' L L' : ℝ} (h0 : 0 ≤ τ) (h : τ ≤ τ') (h' : τ' ≤ 1 / 2) (hL : 0 ≤ L)
-    (hLLe4 : L ≤ L') : conditionalEntropy_le_error_bound τ L ≤ conditionalEntropy_le_error_bound τ' L' := by
-  unfold conditionalEntropy_le_error_bound
+    (hLLe4 : L ≤ L') : entropyScale τ L ≤ entropyScale τ' L' := by
+  unfold entropyScale
   apply Real.sqrt_le_sqrt
   have h1 : Real.binEntropy τ ≤ Real.binEntropy τ' :=
     Real.binEntropy_strictMonoOn.monotoneOn ⟨h0, by linarith⟩ ⟨by linarith, by linarith⟩ h
@@ -75,7 +75,7 @@ theorem local_pairing_partition_sum_bound (ST : FactorizationScaleData w sc g S 
         ((w.A.pl P).nu2 (mixRows w.A.toEquivariantModel (fun α ω => X'' ω α) (fun α => (s α).toNNReal) ⊞₂
           realizationPoint ST s₀ G)) -
         Fintype.card σ * s₀ * (200 * Fintype.card σ * ST.scale10.e * sc.T) -
-        3 * sc.T * (Fintype.card σ * s₀ * (2 * conditionalEntropy_le_error_bound (30 * (sc.T ^ 40)⁻¹) (2 * sc.T))) ≤
+        3 * sc.T * (Fintype.card σ * s₀ * (2 * entropyScale (30 * (sc.T ^ 40)⁻¹) (2 * sc.T))) ≤
       (w.A.pl P).b (w.combinedApproximant J fun α ω => X ω α)
         ((w.A.pl P).nu2 ((coneSum Finset.univ fun α => (s α).toNNReal • partitionValue w.A.toEquivariantModel
           (fun ω => (((X ω α).val : ZMod (P : ℕ)), (X ω α).val / Ω α, Rx ω α))) ⊞₂ realizationPoint ST s₀ G)) := by
@@ -143,7 +143,7 @@ theorem local_pairing_partition_sum_bound (ST : FactorizationScaleData w sc g S 
     have a := Real.log_le_log (hDPos α) (hDLeQ α)
     linarith [hq α]
   have hφ : ∀ α, dist (partitionValue w.A.toEquivariantModel (pair2 (fun ω => X'' ω α) (cFin α)))
-      (partitionValue w.A.toEquivariantModel (pair2 (coordPair α) (Y' α))) ≤ 2 * conditionalEntropy_le_error_bound (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) := by
+      (partitionValue w.A.toEquivariantModel (pair2 (coordPair α) (Y' α))) ≤ 2 * entropyScale (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) := by
     intro α
     have e1 : partitionValue w.A.toEquivariantModel (pair2 (fun ω => X'' ω α) (cFin α)) =
         partitionValue w.A.toEquivariantModel (pair2 (fun ω => X'' ω α) (C α)) :=
@@ -225,8 +225,8 @@ theorem local_pairing_partition_sum_bound (ST : FactorizationScaleData w sc g S 
     exact partitionElement_eq_of_refines (fun ω ω' h => by simp only [pair2, coordPair, Prod.mk.injEq, Fin.mk.injEq] at h ⊢; tauto)
       (fun ω ω' h => by simp only [pair2, coordPair, Prod.mk.injEq, Fin.mk.injEq] at h ⊢; tauto)
   rw [hMeasureEq] at key
-  have hK : 0 ≤ (Fintype.card σ : ℝ) * s₀ * (2 * conditionalEntropy_le_error_bound (30 * (sc.T ^ 40)⁻¹) (2 * sc.T)) := by
-    have : 0 ≤ conditionalEntropy_le_error_bound (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) := Real.sqrt_nonneg _
+  have hK : 0 ≤ (Fintype.card σ : ℝ) * s₀ * (2 * entropyScale (30 * (sc.T ^ 40)⁻¹) (2 * sc.T)) := by
+    have : 0 ≤ entropyScale (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) := Real.sqrt_nonneg _
     positivity
   have hmul := mul_le_mul_of_nonneg_right hNormLe hK
   linarith

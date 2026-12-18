@@ -11,27 +11,27 @@ import P.PureShimura.P.PrimePowerTransferOfGaloisElements
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift.N
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 norm_sub_le_of_le_of_le norm_add_le_of_le4)
-variable {n l p : ℕ} [Fact l.Prime] {L : LieLattice2 n} {κ : ℚ_[l] →+* ℂ} {e g₀ ω : SquareMatrix n ℂ} {g g' W : SquareMatrix n ℚ_[l]} {U : ShiftedBaseIndex n}
+variable {n l p : ℕ} [Fact l.Prime] {L : LieLattice2 n} {κ : ℚ_[l] →+* ℂ} {e g₀ ω : SquareMatrix n ℂ} {g g' W : SquareMatrix n ℚ_[l]} {U : RationalSubspace n}
   {a b : Vec2 n ℚ_[l]} {𝔰 admissibleSet eligibleB : centralizerSet n ℂ}
-variable {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d E : ℕ} {z t : Vec2 D.n ℤ} {f : Polynomial ℤ} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y x : Vec2 D.n ℝ}
+variable {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d E : ℕ} {z t : Vec2 D.n ℤ} {f : Polynomial ℤ} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y x : Vec2 D.n ℝ}
 variable {v : RulePiece p} {w : ℕ → IntGL D.n} {δ₀ : SquareMatrix D.n ℚ} {e : SquareMatrix D.n ℂ}
 theorem tor (ta : FixesCombinedOffsets) (D : Datum2) : ∃ c, ∀ {C : D.ThetaFamilyData} {y V t p} {v : RulePiece p} {E x w 𝔱 δ₀}, HasPrimeLocalData C y V t v E x w 𝔱 δ₀ →
     𝔱 ≤ toFamily2 D V ⊔ D.lieCenter V ∧ ∃ N z f d, N ≤ (E + 2) ^ c ∧ SemisimpleElementData D 𝔱 N z f d := (ta D).imp fun c h _ _ _ _ _ _ _ _ _ _ _ ⟨_, _, _, _, _, _, _, k, s⟩ =>
   let ⟨N, p, q⟩ := k.reg.2
   let ⟨z, f, d, u⟩ := h _ _ _ N k.tor.1 (Submodule.ext fun b => mem_centralizer_iff2.trans (k.tor.2.1 b).symm) k.reg.1 q k.tor.2.2
   ⟨s.2.1.trans (sup_le_sup_left inf_le_left _), _, z, f, d, Nat.pow_le_pow_left (by omega) _, u⟩
-theorem compare_of_coordinate_dependence (hIgnore : LocalAlignmentMatrices) (st : BoundedDiagonalTorsion) (hNormSmul : PrimeToPTorsionGeneration) (R : CompatibleLAdicSystem C k y) {σ : hgLe2 k} (G : FrameworkConditions D y V t N) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D V)) (F : IsEquivariantEmbedding D V e)
+theorem exists_ladic_alignment_matrix (hIgnore : LocalAlignmentMatrices) (st : BoundedDiagonalTorsion) (hNormSmul : PrimeToPTorsionGeneration) (R : CompatibleLAdicSystem C k y) {σ : hgLe2 k} (G : FrameworkConditions D y V t N) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D V)) (F : IsEquivariantEmbedding D V e)
     (s : v.σ = σ) (h : HasPrimeLocalData C y V t v E x w 𝔱 δ₀) (ne : l ≠ p) (κ : ℚ_[l] →+* ℂ) : ∃ W, HasBoundedProjectiveCoords p w W ∧ TaggedIndex D.L κ e W ∧
-      W ∈ diagonal_equalizer_stable (hsCompat l (toFamily2 D V)) ∧ (∀ a ∈ 𝔱, R.ϱ l σ *ᵥ W *ᵥ indexMap2 a = W *ᵥ indexMap2 a) ∧ ∀ M, logT p M → TaggedIndex D.L κ e (proj_mul_centralizer_eq_mul_proj (queryKey (w M).1)) ∧
-        (l ^ 2 ∣ M → ‖W - proj_mul_centralizer_eq_mul_proj (queryKey (w M).1)‖ ≤ ‖(l : ℚ_[l])‖ ^ 2) := by
+      W ∈ diagonal_equalizer_stable (hsCompat l (toFamily2 D V)) ∧ (∀ a ∈ 𝔱, R.ϱ l σ *ᵥ W *ᵥ indexMap2 a = W *ᵥ indexMap2 a) ∧ ∀ M, logT p M → TaggedIndex D.L κ e (toPadicSquareMatrix (queryKey (w M).1)) ∧
+        (l ^ 2 ∣ M → ‖W - toPadicSquareMatrix (queryKey (w M).1)‖ ≤ ‖(l : ℚ_[l])‖ ^ 2) := by
   obtain ⟨hStep16, r₀, γ, c, e', δ, m, k, u⟩ := h
   obtain ⟨W, hWidthBound, periodVector3, -, -, cube_apply_eq_zero⟩ := hIgnore D C _ y R σ p v r₀ γ c E e' x w 𝔱 δ₀ δ hStep16 (s ▸ m) k l ne
   have hm := fun M q => ((canonical_heights_holds3 D 3).2 _ (((canonical_heights_holds3 D 3).1 _).1 (k.action_entry_compatible M q).1).1).2.2.1
@@ -40,22 +40,22 @@ theorem compare_of_coordinate_dependence (hIgnore : LocalAlignmentMatrices) (st 
     refine (Submodule.span_le (p := (D.shiftDerivation _).comap (queryKey (w M).1).mulVecLin)).2 ?_
     rintro _ ⟨a, i, b, j, rfl⟩
     exact Submodule.subset_span ⟨_, (u.2.2.1 M q).2 a i, _, (u.2.2.1 M q).2 b j, harm.monoElt (hm M q) a b⟩
-  have h2 : ∀ M, logT p M → TaggedIndex D.L κ e (proj_mul_centralizer_eq_mul_proj (queryKey (w M).1)) := fun M q => ⟨integralAuto_iff.2 ⟨isAut_map_ringHom (Rat.castHom ℚ_[l]) (hm M q), norm_intMatrix_le_one _, _,
-    (map_mul (criterion_of_coordinate_denominators ℚ_[l]) _ _).symm.trans ((congrArg _ (cast_integral_matrix_inv_products (w M)).1).trans (map_one _)), norm_intMatrix_le_one _⟩, show Commute (Matrix.map _ κ) e by
+  have h2 : ∀ M, logT p M → TaggedIndex D.L κ e (toPadicSquareMatrix (queryKey (w M).1)) := fun M q => ⟨integralAuto_iff.2 ⟨isAut_map_ringHom (Rat.castHom ℚ_[l]) (hm M q), norm_intMatrix_le_one _, _,
+    (map_mul (ratMatrixCastHom ℚ_[l]) _ _).symm.trans ((congrArg _ (cast_integral_matrix_inv_products (w M)).1).trans (map_one _)), norm_intMatrix_le_one _⟩, show Commute (Matrix.map _ κ) e by
       rw [B.padic_cast_map_eq_complex]; exact ((st D V y G.map9.1.1).2.2 e F).2.2.2.2.2 _ (k.action_entry_compatible M q).1 (h1 M q)⟩
   exact ⟨W, hWidthBound, ⟨periodVector3, mem_of_projective_coords hWidthBound v.hp.1 hStep16 ne _ fun M q => (h2 M q).2⟩, mem_of_projective_coords hWidthBound v.hp.1 hStep16 ne _ fun M q => cast_mem_stabilizer (h1 M q), cube_apply_eq_zero,
     fun M q => ⟨h2 M q, fun d => ((hNBoundReal (norm_nonneg _)).1 (hWidthBound M q)).trans (norm_le_of_prime_pow_dvd d)⟩⟩
-end PureShimura2.EffectiveLieBound.hTwoLeShift.N
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift.N
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
 theorem sup_eq_and_ad_mem {C : D.ThetaFamilyData} {y t p} {v : RulePiece p} {E x w δ₀} (st : BoundedDiagonalTorsion) (G : FrameworkConditions D y V t N) (h : HasPrimeLocalData C y V t v E x w 𝔱 δ₀) :
     𝔱 ⊔ toFamily2 D V = toFamily2 D V ⊔ hScaledBound D V t ∧ ∀ a ∈ 𝔱, ∀ b ∈ toFamily2 D V, ad D.L ℚ a *ᵥ b ∈ toFamily2 D V := by
   obtain ⟨-, _, _, _, _, _, -, k, u⟩ := h
@@ -65,18 +65,18 @@ theorem sup_eq_and_ad_mem {C : D.ThetaFamilyData} {y t p} {v : RulePiece p} {E x
   · rw [mem_centralizer_iff2.1 (s2.ge m.1) s p, G.fix_advice.2.2 c' q c m.2, add_zero]
   · rw [ad_mul_vec_antisymm c', mem_centralizer_iff2.1 (s2.ge q.1) b j, neg_zero, add_zero]; exact s1.1.2.1 s p b j
 
-end PureShimura2.EffectiveLieBound.hTwoLeShift.N
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift.N
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
-theorem exists_power_series_correction (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant) (subspace_conjugation_statement : CentralizerConjugationToTorus) {C : D.ThetaFamilyData} {k K : ComplexSubfield} {y} (R : CompatibleLAdicSystem C k y) {U t B e ω}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+theorem exists_isTwistedConj_transfer (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant) (subspace_conjugation_statement : CentralizerConjugationToTorus) {C : D.ThetaFamilyData} {k K : ComplexSubfield} {y} (R : CompatibleLAdicSystem C k y) {U t B e ω}
     (G : FrameworkConditions D y U t B) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D U)) (F : IsEquivariantEmbedding D U e) {p p'} {v : RulePiece p} {v' : RulePiece p'} {σ σ' : hgLe2 k} {E E' x x' w w' tPrime δ₀ δ' B₁ B₂ z' f' d'}
     (s : v.σ = σ) (s' : v'.σ = σ') (h : HasPrimeLocalData C y U t v E x w 𝔱 δ₀) (h' : HasPrimeLocalData C y U t v' E' x' w' tPrime δ') (T : SemisimpleElementData D 𝔱 B₁ z f d)
     (T' : SemisimpleElementData D tPrime B₂ z' f' d') (hFrobenius3 : eligible D.L e (intervalProjection2 e 𝔱)) (ca' : eligible D.L e (intervalProjection2 e tPrime)) (hIdem4 : intervalProjection2 e tPrime = intervalProjection2 e (tPrime ⊓ toFamily2 D U)) {modulus4 c₂ : ℕ}
@@ -88,8 +88,8 @@ theorem exists_power_series_correction (unipotentCriterion_holds : UnipotentCrit
   obtain ⟨s1, -, hStFun⟩ := st D U y G.map9.1.1
   obtain ⟨-, -, cm, -⟩ := hStFun e F
   have hLSqDvd : l ^ 2 ∣ 3 * N := ((pow_dvd_pow _ (by omega)).trans coordWeight).mul_left _
-  obtain ⟨W, hWidthBound, periodVector3, cube_apply_eq_zero, -, hCompare12⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F s h ne ν.κ
-  obtain ⟨W', -, v2, v3, hValSpec, hValBound⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F s' h' ne' ν.κ
+  obtain ⟨W, hWidthBound, periodVector3, cube_apply_eq_zero, -, hCompare12⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F s h ne ν.κ
+  obtain ⟨W', -, v2, v3, hValSpec, hValBound⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F s' h' ne' ν.κ
   obtain ⟨π, hπ⟩ := blockProjectionMatrix s1.1.2.1 down2 hMapEq43
   have hApprox50 := mul_inv_and_inv_mul_of_isUnit periodVector3.1.1.1
   have hMulVecInv : ∀ a, W *ᵥ W⁻¹ *ᵥ a = a ∧ W⁻¹ *ᵥ W *ᵥ a = a := fun a => by simp only [mulVec_mulVec, hApprox50, one_mulVec, and_self]
@@ -145,23 +145,23 @@ theorem exists_power_series_correction (unipotentCriterion_holds : UnipotentCrit
     refine ⟨e *ᵥ (ν.κ ∘ a), ⟨_, comp_mem_complexify ((mulBound T).le i.2), rfl⟩, ?_⟩
     rw [mulVecLin_apply, mulVec_mulVec, (hDistMul.inv2.mul gg).boundedNormalizedHeight.2.1, ← mulVec_mulVec, ← comp_mulVec, ← mulVec_mulVec, show g *ᵥ a = _ from j,
       mulVecLin_apply, mulVec_mulVec, (mul_inv_and_inv_mul_of_isUnit hDistMul.1.1.1).2, one_mulVec, comp_ratCast_eq]
-end PureShimura2.EffectiveLieBound.hTwoLeShift.N
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift.N
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
 variable {n l : ℕ} [Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {R : CompatibleLAdicSystem C k y} {σ : hgLe2 k}
 variable (R) in
-def GaloisRealizationCondition (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (𝔰 : centralizerSet D.n ℂ) (N : ℕ) (s : hgLe2 k) (ω : SquareMatrix D.n ℂ) : Prop :=
+def GaloisRealizationCondition (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (𝔰 : centralizerSet D.n ℂ) (N : ℕ) (s : hgLe2 k) (ω : SquareMatrix D.n ℂ) : Prop :=
   ∀ p (v : RulePiece p) (σ : hgLe2 k) E x w 𝔱 δ₀ M, v.σ = σ → s⁻¹ * σ ∈ B.K R N → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ → logT p M → N ∣ M →
     boundFn D.L e (hMem8 (queryKey (w M).1))⁻¹ ∧ ∃ τ ∈ hgLe2 K, ∃ g ∈ neatCompatibleMonoid D.L e, isTwistedConj D.L e 𝔰 (intervalProjection2 e 𝔱) τ ω ((hMem8 (queryKey (w M).1))⁻¹ * g * 1)
 theorem one2 (slotDegree : LocalGaloisTwistExistence) (ap : LocalIntegrality2) (hDiagInput : CentralizerConjugacyUnderPerturbation) (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (ta : FixesCombinedOffsets) (sl : BoundedSymplecticDiagonalization) {U t B₀ e 𝔰 ω} {K K' : ComplexSubfield}
-    (rk : ∀ (l : ℕ) [Fact l.Prime], ∀ x ∈ U, indexMap2 x ∈ uniform_points_of_bounds l C k y) (G : FrameworkConditions D y U t B₀) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D U)) (F : IsEquivariantEmbedding D U e) (hFrobenius3 : eligible D.L e 𝔰)
+    (rk : ∀ (l : ℕ) [Fact l.Prime], ∀ x ∈ U, indexMap2 x ∈ lAdicLieSpan l C k y) (G : FrameworkConditions D y U t B₀) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D U)) (F : IsEquivariantEmbedding D U e) (hFrobenius3 : eligible D.L e 𝔰)
     (m : ω ∈ goodSet4 D.L e 𝔰) (fd : FiniteDimensional ℚ K') (levelStepCount : K ≤ K') (eK : ∀ i j, e i j ∈ K') (baseChangeSubmodule : ∀ ν ∈ exists_lattice_matrix_factorization D.L e 𝔰, ∀ i, ν i ∈ K') {r : ℕ}
     (hRPos17 : 0 < r) : ∃ l, l.Prime ∧ ¬ l ∣ r ∧ ∀ G₀ : Subgroup (hgLe2 k), G₀.index ≠ 0 → ∃ j, ∃ s ∈ G₀, GaloisRealizationCondition R U t e K 𝔰 (l ^ j) s ω := by
   obtain ⟨scaleChain, -, -, sc, hSc, -⟩ := (st D U y G.map9.1.1).2.2 e F
@@ -205,7 +205,7 @@ theorem one2 (slotDegree : LocalGaloisTwistExistence) (ap : LocalIntegrality2) (
   obtain ⟨s, ms, δ, d0, hs⟩ := ap _ D.L l ⟨_, D.mem⟩ _ (R.ϱ l) G₀ (B.haAux7 R l) finiteIndex x₀ hXZero (‖(l : ℚ_[l])‖ ^ 3 / (β ^ 4 * (‖π‖ + 1))) (by positivity)
   obtain ⟨j, hFirst, hTwoLe⟩ := ((eventually_norm_pow_mul_lt (l := l) 1 d0).and (eventually_ge_atTop 2)).exists
   refine ⟨j, s, ms, fun p v σ E x w 𝔱 δ₀ M hM cn h lv hNoPrimeFactor => ?_⟩
-  obtain ⟨W, -, periodVector3, -, hW, hCompare12⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F hM h (fun q : l = p => (Fact.out : l.Prime).ne_one ((Nat.coprime_self l).1
+  obtain ⟨W, -, periodVector3, -, hW, hCompare12⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F hM h (fun q : l = p => (Fact.out : l.Prime).ne_one ((Nat.coprime_self l).1
     (Nat.Coprime.coprime_dvd_left ((dvd_pow_self l (by omega)).trans hNoPrimeFactor) (q ▸ lv.2.2)))) ν.κ
   obtain ⟨le, _, z, f, d, -, T⟩ := (tor ta D).choose_spec h
   obtain ⟨-, ca', -⟩ := sl D U y _ 𝔱 _ z f d G.map9.1.1 F T le
@@ -290,4 +290,4 @@ theorem main_of_inputs5 (slotDegree : BoundedFrobeniusPrime → LocalGaloisTwist
   exact ⟨N, s, ms, Nat.pos_of_dvd_of_pos diagScale (pow_pos P0 j), fun p v σ E x w tPrime δ₀ q n c h => fin hPrimeBound11 scaleChain hFrobenius3 hOmegaAux fun ω m =>
     ⟨boundFn_one, hs ω m p v σ E x w tPrime δ₀ _ q (B.congr_iff_mem_kernel.1 c) h (logT_three_mul v.hp.1 h.1 n) (dvd_mul_left _ _)⟩⟩
 
-end PureShimura2.EffectiveLieBound.hTwoLeShift.N
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N

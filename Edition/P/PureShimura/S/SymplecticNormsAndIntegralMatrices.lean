@@ -9,9 +9,9 @@ import P.Siegel.C.ComplexStructureOfSiegelPoints
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix Siegel2
-open hPowDiv2 (symplecticTrace Db AuxiliaryPolynomialExistence4)
+open SubdataAndModularForms (symplecticTrace Db AuxiliaryPolynomialExistence4)
 variable {κ ι ν μ R R' : Type} [Fintype κ] [DecidableEq κ] [Fintype ι] [CommRing R] [CommRing R'] {g g' m N N' : ℕ}
 section
 variable {Ψ M M' A A' E E' : Matrix κ κ R} {S T : Matrix (SymplecticIndex g) κ R} {S' T' : Matrix κ (SymplecticIndex g) R} {φ φ' : MatrixFamily g R}
@@ -35,35 +35,35 @@ theorem symplecticNorm_smul (c : R) (φ : MatrixFamily g R) : symplecticTrace (c
 theorem trace_fromBlocks_diag (A : Matrix κ κ R) (B : Matrix ι ι R) : (fromBlocks A 0 0 B).trace = A.trace + B.trace := by
   simp [trace, Fintype.sum_sum_type]
 variable (Ψ E S S') in
-structure hFLe3 : Prop where
+structure SymplecticSplitting : Prop where
   i : S * S' = 1
   e : S' * S = E
   a : S'ᵀ * Ψ = -(J (Fin g) R * S)
   b : Sᵀ * J (Fin g) R = -(Ψ * S')
-variable (F : hFLe3 Ψ E S S') (F' : hFLe3 Ψ E' T T')
+variable (F : SymplecticSplitting Ψ E S S') (F' : SymplecticSplitting Ψ E' T T')
 include F
-theorem hFLe3.map (f : R →+* R') : hFLe3 (Ψ.map f) (E.map f) (S.map f) (S'.map f) :=
+theorem SymplecticSplitting.map (f : R →+* R') : SymplecticSplitting (Ψ.map f) (E.map f) (S.map f) (S'.map f) :=
   ⟨by rw [← Matrix.map_mul, F.i, Matrix.map_one _ (map_zero f) (map_one f)], by rw [← Matrix.map_mul, F.e],
     by rw [← transpose_map, ← Matrix.map_mul, F.a, Matrix.map_neg _ (map_neg f), Matrix.map_mul, map_J],
     by rw [← transpose_map, ← map_J _ f, ← Matrix.map_mul, F.b, Matrix.map_neg _ (map_neg f), Matrix.map_mul]⟩
-theorem hFLe3.mulVec_mulVec_cancel2 : S * E = S := by rw [← F.e, ← Matrix.mul_assoc, F.i, Matrix.one_mul]
-theorem hFLe3.r : E * S' = S' := by rw [← F.e, Matrix.mul_assoc, F.i, Matrix.mul_one]
-theorem hFLe3.mul : T * M * S' * (S * A * T') = T * (M * E * A) * T' := by simp only [← F.e, Matrix.mul_assoc]
-theorem hFLe3.translateWitt : (S * M * S').trace = (M * E).trace := by rw [trace_mul_cycle, F.e, trace_mul_comm]
-theorem hFLe3.q : S'ᵀ * (Ψ * M * E) * S' = -(J (Fin g) R * (S * M * S')) := by
+theorem SymplecticSplitting.mulVec_mulVec_cancel2 : S * E = S := by rw [← F.e, ← Matrix.mul_assoc, F.i, Matrix.one_mul]
+theorem SymplecticSplitting.r : E * S' = S' := by rw [← F.e, Matrix.mul_assoc, F.i, Matrix.mul_one]
+theorem SymplecticSplitting.mul : T * M * S' * (S * A * T') = T * (M * E * A) * T' := by simp only [← F.e, Matrix.mul_assoc]
+theorem SymplecticSplitting.translateWitt : (S * M * S').trace = (M * E).trace := by rw [trace_mul_cycle, F.e, trace_mul_comm]
+theorem SymplecticSplitting.q : S'ᵀ * (Ψ * M * E) * S' = -(J (Fin g) R * (S * M * S')) := by
   rw [Matrix.mul_assoc, Matrix.mul_assoc, F.r, Matrix.mul_assoc, ← Matrix.mul_assoc, F.a, Matrix.neg_mul, Matrix.mul_assoc,
     Matrix.mul_assoc]
 include F'
-theorem hFLe3.ext : T * M * S' = T * A * S' ↔ E' * M * E = E' * A * E :=
+theorem SymplecticSplitting.ext : T * M * S' = T * A * S' ↔ E' * M * E = E' * A * E :=
   ⟨fun h => by simpa only [← F.e, ← F'.e, Matrix.mul_assoc] using congrArg (T' * · * S) h, fun h => by
     have := congrArg (T * · * S') h
     simp only [← Matrix.mul_assoc, F'.mulVec_mulVec_cancel2] at this
     simpa only [Matrix.mul_assoc, F.r] using this⟩
-theorem hFLe3.adjoin_eq_ev (a : coordIndex5 Ψ M M') : coordIndex5 (J (Fin g) R) (T * M * S') (S * M' * T') := by
+theorem SymplecticSplitting.adjoin_eq_ev (a : coordIndex5 Ψ M M') : coordIndex5 (J (Fin g) R) (T * M * S') (S * M' * T') := by
   rw [coordIndex5, transpose_mul, transpose_mul, Matrix.mul_assoc, Matrix.mul_assoc, F'.b, Matrix.mul_neg, ← Matrix.mul_assoc Mᵀ, a,
     Matrix.mul_neg, ← Matrix.mul_assoc, ← Matrix.mul_assoc, F.a]
   simp only [Matrix.neg_mul, neg_neg, Matrix.mul_assoc]
-theorem hFLe3.symplecticTrace (a : coordIndex5 Ψ M M') : symplecticTrace (T * M * S') = (M' * E' * M * E).trace := by rw [symplecticTrace_eq (F.adjoin_eq_ev F' a), F'.mul, F.translateWitt]
+theorem SymplecticSplitting.symplecticTrace (a : coordIndex5 Ψ M M') : symplecticTrace (T * M * S') = (M' * E' * M * E).trace := by rw [symplecticTrace_eq (F.adjoin_eq_ev F' a), F'.mul, F.translateWitt]
 end
 open scoped MatrixOrder in
 theorem scaled_adjoint_product_nonneg {Ψ w w' M M' : Matrix κ κ ℝ} (h : (Ψ * w).PosDef) (h' : (Ψ * w').PosDef) (c : M * w = w' * M) (a : coordIndex5 Ψ M M') :
@@ -158,7 +158,7 @@ theorem even_rank_of_symplectic_projection {e ψ : SquareMatrix m ℚ} (h : e * 
     mul_eq_right₀ (isUnit_det_of_left_inverse u).ne_zero] at this
   exact (neg_one_pow_eq_one_iff_even (by norm_num)).1 this
 theorem sym (h : AuxiliaryPolynomialExistence4) (m : ℕ) : ∃ c : ℕ, ∀ (ψ e : SquareMatrix m ℚ) g g' B, ψᵀ = -ψ → ψ.det ≠ 0 → Db B ψ → Db B ψ⁻¹ → Db B e → e * e = e →
-    coordIndex5 ψ e e → e.rank = 2 * g → ∃ S S', hFLe3 (g := g + g') (fromBlocks ψ 0 0 (-J (Fin g') ℚ)) (fromBlocks e 0 0 1) S S' ∧
+    coordIndex5 ψ e e → e.rank = 2 * g → ∃ S S', SymplecticSplitting (g := g + g') (fromBlocks ψ 0 0 (-J (Fin g') ℚ)) (fromBlocks e 0 0 1) S S' ∧
       Db ((B + 2) ^ c) S ∧ Db ((B + 2) ^ c) S' := (h m).imp fun c h ψ e g g' B s d b b' b'' i j r => by
   obtain ⟨σ, σ', a1, a2, a3, hSigmaSpec, hOtherSigmaSpec⟩ := h (-ψ) e g B (by rw [transpose_neg, s]) (s ▸ (det_transpose ψ).trans_ne d)
     (b.imp fun _ k => ⟨k.1, k.2.1, fun i j => k.2.2 i j⟩)
@@ -187,4 +187,4 @@ theorem sym (h : AuxiliaryPolynomialExistence4) (m : ℕ) : ∃ c : ℕ, ∀ (ψ
   · rw [hJBlockDecomp, transpose_submatrix, submatrix_mul_equiv]
     exact congrArg (submatrix · id P) hBlockTransposeMulJ
 
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

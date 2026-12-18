@@ -26,16 +26,16 @@ omit [DecidableEq ι] in
 theorem exists_integral_curve_on_compact {w : (ι → ℝ) → ι → ℝ} {K : Set (ι → ℝ)} (hK : IsCompact K) {C : NNReal} (h : LipschitzOnWith C w K)
     {τ : ℝ} (hτ : 0 < τ) (p : ι → ℝ) : ∃ γ : ℝ → ι → ℝ, γ 0 = p ∧
       ∀ t ∈ Icc (-τ) τ, ContinuousAt γ t ∧ (γ t ∈ K → HasDerivAt γ (w (γ t)) t) := by
-  obtain ⟨B, importedConstantZero, hB⟩ := (hK.image_of_continuousOn h.continuousOn).isBounded.exists_pos_norm_le
+  obtain ⟨B, hBPos, hB⟩ := (hK.image_of_continuousOn h.continuousOn).isBounded.exists_pos_norm_le
   obtain ⟨u, h1, h2⟩ := h.extend_pi
   lift τ to NNReal using hτ.le
-  lift B to NNReal using importedConstantZero.le
+  lift B to NNReal using hBPos.le
   obtain ⟨γ, h3, h4⟩ := IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt₀ (tmin := -(τ + 1)) (tmax := τ + 1)
     (f := fun _ x j => max (-B : ℝ) (min (B : ℝ) (u x j))) (t₀ := ⟨0, by constructor <;> linarith⟩) (x₀ := p)
     (a := B * (τ + 1)) (L := B) (K := 1 * C) ⟨fun _ _ => (LipschitzWith.of_dist_le_mul fun x y =>
       (dist_pi_le_iff (by positivity)).2 fun j => ((((LipschitzWith.eval j).comp h1).const_min _).const_max
         _).dist_le_mul x y).lipschitzOnWith, fun _ _ => continuousOn_const, fun _ _ x _ =>
-      (pi_norm_le_iff_of_nonneg importedConstantZero.le).2 fun j => abs_le.2 ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩,
+      (pi_norm_le_iff_of_nonneg hBPos.le).2 fun j => abs_le.2 ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩,
       by simp⟩
   refine ⟨γ, h3, fun t ht => ?_⟩
   have a := (h4 t ⟨by linarith [ht.1], by linarith [ht.2]⟩).hasDerivAt
@@ -72,7 +72,7 @@ theorem first {κ : Type} [Fintype κ] {u : κ → ℝ → ℝ} {η τ : ℝ} (h
 
 theorem normalized_flow_exit : SegmentOutputBound := by
   refine fun ι _ _ v hWitness => ⟨fun s γ γ' a b hs h h' e hUpper38 => ?_, fun κ _ h f P hh hf hO hs hP => ?_⟩
-  · have c : ∀ γ, shift_invariant_of_le v s γ a b → ContinuousOn γ (Icc a b) := fun γ h t ht => (h t ht).2.continuousAt.continuousWithinAt
+  · have c : ∀ γ, IsIntegralCurve v s γ a b → ContinuousOn γ (Icc a b) := fun γ h t ht => (h t ht).2.continuousAt.continuousWithinAt
     obtain ⟨C, hC⟩ := exists_lipschitz_bound hWitness hs ((isCompact_Icc.image_of_continuousOn (c γ h)).union
       (isCompact_Icc.image_of_continuousOn (c γ' h'))) (by
         rintro _ (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩); exacts [(h t ht).1, (h' t ht).1])
@@ -87,14 +87,14 @@ theorem normalized_flow_exit : SegmentOutputBound := by
   have hK := Metric.isCompact_of_isClosed_isBounded (setOf_forall _ ▸ isClosed_iInter fun k =>
     isClosed_le continuous_const (hh k 0).continuous) (hO.subset sub)
   obtain ⟨C, hC⟩ := exists_lipschitz_bound hWitness (smooth_directional_deriv hWitness hf) hK fun x a => hs x (sub a)
-  obtain ⟨B, importedConstantZero, hB⟩ := (hK.image (hf 0).continuous).isBounded.exists_pos_norm_le
-  choose γ hStepAux5 g1 using exists_integral_curve_on_compact hK hC (mul_pos three_pos importedConstantZero)
+  obtain ⟨B, hBPos, hB⟩ := (hK.image (hf 0).continuous).isBounded.exists_pos_norm_le
+  choose γ hStepAux5 g1 using exists_integral_curve_on_compact hK hC (mul_pos three_pos hBPos)
   obtain ⟨η, h1, h2, h3⟩ := (Measure.dense_of_ae ((eventually_all_finset P).2 fun p _ => eventually_all.2 fun k =>
     measure_eq_zero_iff_ae_notMem.1 (addHaar_image_eq_zero_of_det_fderivWithin_eq_zero volume
       (s := {t | HasDerivAt (h k ∘ γ p) 0 t}) (fun t a => a.hasFDerivAt.hasFDerivWithinAt)
         fun _ _ => by simp))).exists_between (half_lt_self ε0)
   refine ⟨η, (half_pos ε0).trans h2, fun p hp => ?_⟩
-  have tr : ∀ a b, -(3 * B) ≤ a → b ≤ 3 * B → (∀ t ∈ Icc a b, ∀ k, η ≤ h k (γ p t)) → shift_invariant_of_le v (coordWeight v f) (γ p) a b :=
+  have tr : ∀ a b, -(3 * B) ≤ a → b ≤ 3 * B → (∀ t ∈ Icc a b, ∀ k, η ≤ h k (γ p t)) → IsIntegralCurve v (coordWeight v f) (γ p) a b :=
     fun a b ha hb c t ht => ⟨hs _ (sub fun k => h2.le.trans (c t ht k)), (g1 p t (Icc_subset_Icc ha hb ht)).2
       fun k => h2.le.trans (c t ht k)⟩
   have ex : ∀ a b, -(3 * B) ≤ a → b ≤ 3 * B → b - a = 3 * B → ¬ ∀ t ∈ Icc a b, ∀ k, η < h k (γ p t) :=

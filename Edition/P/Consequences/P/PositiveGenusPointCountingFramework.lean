@@ -47,7 +47,7 @@ def PlaneDataCountingBound (G : ℕ → ℕ) : Prop := ∀ (n : ℕ) (J : ℝ) (
   [NumberField F], 1 ≤ J → P.Monic → Irreducible P → DegreeLe2 P n → PlanePointsInBox P J T → NumberFieldBounds2 n J F →
     SplitCubicData (k := F) (fun c => logHeight₁ c ≤ J) P.natDegree n T → (T.card : ℝ) ≤ G n * exp (J / (n + 1))
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PositiveGenusBoundSteps : Prop where
   line : PoleSpaceDimensionFormula → SimpleGeneratorImpliesGenusZero
   model : LaurentBranchExistence → SinglePoleDimensionBound → RationalOrCubicModel → BoundedFractionRepresentation → SimpleGeneratorImpliesGenusZero → GenusOneCubicPresentation
   scaled : ∀ G G', Lift G G' → BoundedNumberFieldZero G → NumberFieldDescendable G'
@@ -57,7 +57,7 @@ structure AuxiliaryParameterEstimates : Prop where
     PointBoundWithCondition Monic G'
   shearMatrix : ∀ G G', Lift G G' → PointBoundWithCondition Monic G → PositiveGenusPointBound G'
 
-theorem AuxiliaryParameterEstimates.positive_genus_bound_after_three_jumps (s : AuxiliaryParameterEstimates) (hPoleDim : PoleSpaceDimensionFormula) (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound)
+theorem PositiveGenusBoundSteps.positive_genus_bound_after_three_jumps (s : PositiveGenusBoundSteps) (hPoleDim : PoleSpaceDimensionFormula) (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound)
     (hHeight12 : RationalOrCubicModel) (fraction : BoundedFractionRepresentation) (meet : NewPrimeLogBound) {G : ℕ → ℕ} (h : Good G) (zero : BoundedNumberFieldZero G)
     (count : PrimeSupportCountingBound G) (high : HoldsAbove G UniformAffineZeroCountBound) : HoldsAbove (jump2^[3] G) PositiveGenusPointBound := by
   have up : ∀ i {G'}, (∀ b, jump2^[i + 1] G b ≤ G' b) → Lift (jump2^[i] G) G' := fun i _ hG => IteratedLift.lift (i := 0)

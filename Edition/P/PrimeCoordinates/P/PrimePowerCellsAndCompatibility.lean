@@ -25,12 +25,12 @@ def primePowerCell {n n' : M.F} (h : Filtration2.IsOpposite n n') (j : ℕ) (θ 
   (exists_cellDecomposition h (inv_prime_pow_ne_zero p j) θ (ϱ * p ^ j)).choose
 def gradedPiece (e : LocalModels.CellDecomposition M) (m : ℤ) : M.Sub Unit := e.z.step m ⊓ e.z'.step (-m)
 structure GluedAlongPieces (e c : LocalModels.CellDecomposition M) (cs : ℤ → LocalModels.CellDecomposition M) : Prop where
-  eval_pairing_cancels : Filtration2.CancelsOnSteps e.z e.z' c.z ∧ Filtration2.CancelsOnSteps e.z e.z' c.z'
+  cancelsOnSteps : Filtration2.CancelsOnSteps e.z e.z' c.z ∧ Filtration2.CancelsOnSteps e.z e.z' c.z'
   eq : ∀ m t, c.z.step t ⊓ gradedPiece e m = (cs m).z.step t ⊓ gradedPiece e m ∧
     c.z'.step t ⊓ gradedPiece e m = (cs m).z'.step t ⊓ gradedPiece e m
 structure CompatibleOppositePairs2 (α α' β β' : M.F) : Prop where
-  second_opposite : Filtration2.IsOpposite α α'
+  first_opposite : Filtration2.IsOpposite α α'
   opposite2 : Filtration2.IsOpposite β β'
-  eval_pairing_cancels : Filtration2.CancelsOnSteps α α' β ∧ Filtration2.CancelsOnSteps α α' β'
+  cancelsOnSteps : Filtration2.CancelsOnSteps α α' β ∧ Filtration2.CancelsOnSteps α α' β'
 
 end AuxiliaryTheory.PrimeCoordinates

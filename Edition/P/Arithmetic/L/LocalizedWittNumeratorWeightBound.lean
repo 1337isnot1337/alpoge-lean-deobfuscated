@@ -16,9 +16,9 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 namespace Data2
 variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [Fintype κ] (D : Data2 p α β κ)
 
-private def universalDenominator : WittVector p (JetCoeffIndex (PrimeFieldClosure p) D.n α) := evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p (fun _ : α => D.n) (PrimeFieldClosure p)) D.den
+private def universalDenominator : WittVector p (UniformCoordPolynomial (PrimeFieldClosure p) D.n α) := evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p (fun _ : α => D.n) (PrimeFieldClosure p)) D.den
 
-private theorem mem_weightAtMost_of_le7 {Q : JetCoeffIndex (PrimeFieldClosure p) D.n α} {γ γ' : ℝ} (h : Q ∈ weightAtMost p (fun _ : α => D.n) (PrimeFieldClosure p) 1 γ)
+private theorem mem_weightAtMost_of_le7 {Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n α} {γ γ' : ℝ} (h : Q ∈ weightAtMost p (fun _ : α => D.n) (PrimeFieldClosure p) 1 γ)
     (hle : γ ≤ γ') : Q ∈ weightAtMost p (fun _ : α => D.n) (PrimeFieldClosure p) 1 γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hle
 
@@ -51,7 +51,7 @@ private theorem den_coeff_zero_mem_weight_at_most :
 
 private theorem localized_den_eq_map_universal :
     evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal D.den = WittVector.map (algebraMap _ D.Field) D.universalDenominator := by
-  have hMapComp : (WittVector.map (algebraMap (JetCoeffIndex (PrimeFieldClosure p) D.n α) D.Field)).comp
+  have hMapComp : (WittVector.map (algebraMap (UniformCoordPolynomial (PrimeFieldClosure p) D.n α) D.Field)).comp
       (evalWittPolynomial p (PrimeFieldClosure p) (wittVariables p (fun _ : α => D.n) (PrimeFieldClosure p))) = evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal := by
     rw [evalWittPolynomial, comp_eval₂Hom, evalWittPolynomial]
     congr 1
@@ -197,7 +197,7 @@ private theorem indexWeight_one_eq3 (m : WittMultiIndex fun _ : Option α => D.n
       Nat.cast_mul, Nat.cast_pow, D.succ_pow_div_pow_eq_div_pred_pow v.1.2]
     ring
 
-theorem exists_bounded_numerator {b : ℕ} {y : D.Field} (hy : y ∈ D.span_bounded_elements_eq_top b) :
+theorem exists_bounded_numerator {b : ℕ} {y : D.Field} (hy : y ∈ D.localizedEvalSpace b) :
     ∃ Q ∈ weightAtMost p (fun _ : α => D.n) (PrimeFieldClosure p) 1 ((D.n * D.N + 1) * b : ℕ),
       algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ (D.n * b) * y := by
   obtain ⟨F, hF, hFEq⟩ := Submodule.mem_map.1 hy

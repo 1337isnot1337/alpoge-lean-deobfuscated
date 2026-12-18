@@ -30,7 +30,7 @@ variable {K L : Type} [Field K] [Field L] [Algebra K L] {W : ValuationSubring K}
 
 variable (f : L) in
 def fiberConstantSubmodule (N : Finset (GoodReductionData L W)) : Submodule (ResidueField W) (↥N → ResidueField W) where
-  carrier := {v | ∀ b b' : ↥N, b.1.compare_of_coordinate_dependence f = b'.1.compare_of_coordinate_dependence f → v b = v b'}
+  carrier := {v | ∀ b b' : ↥N, b.1.localizedCoordinateSubring f = b'.1.localizedCoordinateSubring f → v b = v b'}
   add_mem' := by
     intro v w hWitness hw b b' e
     simp [hWitness b b' e, hw b b' e]
@@ -42,17 +42,17 @@ def fiberConstantSubmodule (N : Finset (GoodReductionData L W)) : Submodule (Res
     simp [hWitness b b' e]
 
 theorem finrank_agreement_le_card (f : L) (N : Finset (GoodReductionData L W)) :
-    finrank (ResidueField W) (fiberConstantSubmodule f N) ≤ (N.image fun b => b.compare_of_coordinate_dependence f).card := by
-  let P : ((↥(N.image fun b => b.compare_of_coordinate_dependence f)) → ResidueField W) →ₗ[ResidueField W] (↥N → ResidueField W) :=
-    LinearMap.funLeft _ _ (fun b : ↥N => ⟨b.1.compare_of_coordinate_dependence f, Finset.mem_image_of_mem _ b.2⟩)
+    finrank (ResidueField W) (fiberConstantSubmodule f N) ≤ (N.image fun b => b.localizedCoordinateSubring f).card := by
+  let P : ((↥(N.image fun b => b.localizedCoordinateSubring f)) → ResidueField W) →ₗ[ResidueField W] (↥N → ResidueField W) :=
+    LinearMap.funLeft _ _ (fun b : ↥N => ⟨b.1.localizedCoordinateSubring f, Finset.mem_image_of_mem _ b.2⟩)
   have hle : fiberConstantSubmodule f N ≤ LinearMap.range P := by
     intro v hWitness
     refine ⟨fun O => v ⟨(Finset.mem_image.1 O.2).choose, (Finset.mem_image.1 O.2).choose_spec.1⟩,
       funext fun b => ?_⟩
-    exact hWitness _ _ (Finset.mem_image.1 (Finset.mem_image_of_mem (fun b => b.compare_of_coordinate_dependence f) b.2)).choose_spec.2
+    exact hWitness _ _ (Finset.mem_image.1 (Finset.mem_image_of_mem (fun b => b.localizedCoordinateSubring f) b.2)).choose_spec.2
   calc finrank (ResidueField W) (fiberConstantSubmodule f N) ≤ finrank (ResidueField W) (LinearMap.range P) :=
         Submodule.finrank_mono hle
-    _ ≤ finrank (ResidueField W) ((↥(N.image fun b => b.compare_of_coordinate_dependence f)) → ResidueField W) :=
+    _ ≤ finrank (ResidueField W) ((↥(N.image fun b => b.localizedCoordinateSubring f)) → ResidueField W) :=
         LinearMap.finrank_range_le P
     _ = _ := by simp
 

@@ -140,7 +140,7 @@ theorem hyp (y : τ → R) {μ : MvPolynomial τ k} (h : Irreducible μ) (hk : �
       a * b ∈ 𝔪 • (adjoin O (range y)).toSubmodule →
         a ∈ 𝔪 • (adjoin O (range y)).toSubmodule ∨ b ∈ 𝔪 • (adjoin O (range y)).toSubmodule := by
   have t : ∀ f : MvPolynomial τ k, f ∈ adjoin k (range X) := fun f => mem_adjoin_range_iff2.2 ⟨f, aeval_X_left_apply f⟩
-  refine ((exists_torsion_mul_eval_ne_zero h).and (eventually_mul_mem_adjoin X (t μ))).mono fun O ⟨⟨ν, e, i⟩, d⟩ 𝔪 _ a u b v => ?_
+  refine ((eventually_exists_lift_irreducible_map h).and (eventually_mul_mem_adjoin X (t μ))).mono fun O ⟨⟨ν, e, i⟩, d⟩ 𝔪 _ a u b v => ?_
   have m : ∀ f : MvPolynomial τ O, aeval X f = map O.subtype f := fun f => (aeval_map_subtype2 O X f).symm.trans (aeval_X_left_apply _)
   have key : ∀ f : MvPolynomial τ O, aeval y f ∈ 𝔪 • (adjoin O (range y)).toSubmodule ↔
       map (Ideal.Quotient.mk 𝔪) ν ∣ map (Ideal.Quotient.mk 𝔪) f := fun f => by

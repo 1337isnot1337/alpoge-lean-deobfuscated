@@ -74,13 +74,13 @@ theorem map_minor_ratio_eq_formal_ratio {k : Type} [Field k] [NumberField k] {r 
     (hDerivCompat5 : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
       e (Z.D s y) = algebraMap _ _ (MvPowerSeries.pderiv (ν s) Y)) (I₀ I : Fin Z.n → Fin ω.g)
     (h₀ : MvPowerSeries.constantCoeff (formalCotangentMinor ω o w indexedWittVariables ν I₀) ≠ 0) :
-    e (Z.ratio_const_of_sq_eq ω I₀ I) = algebraMap _ _ (formalMinorRatio ω o w indexedWittVariables ν I₀ I) := by
+    e (Z.cotangentMinorRatio ω I₀ I) = algebraMap _ _ (formalMinorRatio ω o w indexedWittVariables ν I₀ I) := by
   have hinv : algebraMap (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))
       (formalCotangentMinor ω o w indexedWittVariables ν I₀)⁻¹ =
       (algebraMap (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))
         (formalCotangentMinor ω o w indexedWittVariables ν I₀))⁻¹ :=
     eq_inv_of_mul_eq_one_right (by rw [← map_mul, MvPowerSeries.mul_inv_cancel _ h₀, map_one])
-  rw [NormalizedFunctionField.ratio_const_of_sq_eq, map_div₀, map_minor_eq_formal_minor ω o Z T w indexedWittVariables e hoEq3 heXi ν hDerivCompat5,
+  rw [NormalizedFunctionField.cotangentMinorRatio, map_div₀, map_minor_eq_formal_minor ω o Z T w indexedWittVariables e hoEq3 heXi ν hDerivCompat5,
     map_minor_eq_formal_minor ω o Z T w indexedWittVariables e hoEq3 heXi ν hDerivCompat5, formalMinorRatio, map_mul, hinv, div_eq_mul_inv]
 
 theorem lift_coeff_identity_of_commuting {k : Type} [Field k] [NumberField k] {r : ℕ} (Z : NormalizedFunctionField k r)

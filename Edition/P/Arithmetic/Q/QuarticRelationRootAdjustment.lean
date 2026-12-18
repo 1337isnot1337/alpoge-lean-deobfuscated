@@ -1,7 +1,7 @@
 /- Reading edition
-Adjusts squared quartic relations to unsquared ones by changing coordinates up to eighth
-roots of unity, and extracts fourth roots with prescribed product, to derive a factor
-relation.
+Changes the signs of B and C to remove the squares from two quadratic
+relations while preserving all eighth powers. Choosing fourth roots
+with a prescribed product of their squares gives the factor relation.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -62,8 +62,8 @@ theorem fermat_factor_relation : OcticConverseFromParametrization := by
   suffices H : ∃ A B C E : K, A ^ 8 = u (swapOneSucc j 0) ∧ B ^ 8 = u (swapOneSucc j 1) ∧
       C ^ 8 = -u (swapOneSucc j 2) ∧ E ^ 8 = -u (swapOneSucc j 3) ∧
       (A ^ 2 + B ^ 2) ^ 2 = (α * C * E) ^ 2 ∧ (C ^ 2 + E ^ 2) ^ 2 = (α * A * B) ^ 2 by
-    obtain ⟨A, B, C, E, h0, h1, h2, h3, hSumEq, hDiffEq⟩ := H
-    obtain ⟨B', C', hB', hC', e1, e2⟩ := fermat_factor_relation.fix_eighth_roots α A B C E hSumEq hDiffEq
+    obtain ⟨A, B, C, E, h0, h1, h2, h3, hSumEq, hSecondSumSqEq⟩ := H
+    obtain ⟨B', C', hB', hC', e1, e2⟩ := fermat_factor_relation.fix_eighth_roots α A B C E hSumEq hSecondSumSqEq
     exact ⟨swapOneSucc j, α, A, B', C', E, hα, h0, hB'.trans h1, hC'.trans h2, h3, e1, e2⟩
   have hCompApply : ∀ k, u (swapOneSucc j k) = (u ∘ swapOneSucc j) k := fun k => rfl
   simp only [hCompApply]

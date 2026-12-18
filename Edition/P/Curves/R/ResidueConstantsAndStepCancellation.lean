@@ -15,7 +15,7 @@ namespace ReductionPreservesGenus
 
 open IsLocalRing
 
-theorem paramBound (M : ImportedModel) (Γ : RelativeHeightBounds M) :
+theorem paramBound (M : ImportedModel) (Γ : ComponentValuation M) :
     Γ.ρ '' {f | f.1 ∈ (algebraMap M.F M.K).range} ⊆ (algebraMap M.residueField4 Γ.L).range := by
   rintro _ ⟨f, ⟨a, ha⟩, rfl⟩
   have hO : ∀ b : M.O, algebraMap M.F M.K (algebraMap M.O M.F b) = algebraMap M.O M.K b :=

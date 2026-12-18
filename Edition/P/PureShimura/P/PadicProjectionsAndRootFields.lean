@@ -8,16 +8,16 @@ import P.PureShimura.P.PadicSpanAndCommutingGaloisImages
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
 
 theorem norm_natCast_eq_one_of_not_dvd4 (h : ¬ l ∣ N) : ‖(N : ℚ_[l])‖ = 1 := Padic.norm_natCast_eq_one_iff.2 ((Fact.out : l.Prime).coprime_iff_not_dvd.2 h)
 theorem truncWittVars_of_not_dvd (h : SemisimpleElementData D 𝔱 N z f d) (n : ¬ l ∣ d) : truncWittVars D.L (indexMap2 (matrixCentralizer z) : Vec2 D.n ℚ_[l]) := by
@@ -33,7 +33,7 @@ theorem truncWittVars_of_not_dvd (h : SemisimpleElementData D 𝔱 N z f d) (n :
     refine ⟨Polynomial.C (d : ZMod l)⁻¹ * u.map (Int.castRingHom _), Polynomial.C (d : ZMod l)⁻¹ * v.map (Int.castRingHom _), ?_⟩
     rw [Polynomial.derivative_map, mul_assoc, mul_assoc, ← mul_add, ← Polynomial.map_mul, ← Polynomial.map_mul, ← Polynomial.map_add, e,
       Polynomial.map_natCast, ← Polynomial.C_eq_natCast, ← map_mul, inv_mul_cancel₀ (mt (ZMod.natCast_eq_zero_iff _ _).1 n), map_one]
-theorem cast_mem_normalizer_padicSpan {x : Vec2 D.n ℚ} (h : ∀ b ∈ V, ad D.L ℚ x *ᵥ b ∈ V) : indexMap2 x ∈ left_combined_of_linear_input D.L (hsCompat l V) := mem_normalizer_iff4.2 (ad_ratCast_eq_map (l := l) x ▸ cast_mem_stabilizer h)
+theorem cast_mem_normalizer_padicSpan {x : Vec2 D.n ℚ} (h : ∀ b ∈ V, ad D.L ℚ x *ᵥ b ∈ V) : indexMap2 x ∈ lieNormalizer D.L (hsCompat l V) := mem_normalizer_iff4.2 (ad_ratCast_eq_map (l := l) x ▸ cast_mem_stabilizer h)
 theorem blockProjectionMatrix (s : D.Sub V) (h : D.PrimePowerOrbitLocalSpec V N) (n : ¬ l ∣ N) : ∃ π, HasIntegralGrading D.L π (hsCompat l V) := by
   obtain ⟨P, p⟩ := LinearGroup.exists_cell_projection h
   have hNNeZero : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.2 p.1.ne'
@@ -45,7 +45,7 @@ theorem blockProjectionMatrix (s : D.Sub V) (h : D.PrimePowerOrbitLocalSpec V N)
   have c : ∀ x y, x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ π *ᵥ y = (π *ᵥ x) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ π *ᵥ y := fun x y => by
     have := LinearGroup.mem_killing_orthogonal_iff.1 (a x).2 _ (a y).1
     rwa [LinearGroup.bounded_generated_field_properties, sub_dotProduct, sub_eq_zero] at this
-  refine ⟨criterion_of_coordinate_denominators ℚ_[l] π, (hNBoundReal zero_le_one).2 ?_, (map_mul _ _ _).symm.trans (congrArg _ (ext_iff_mulVec.2 fun x =>
+  refine ⟨ratMatrixCastHom ℚ_[l] π, (hNBoundReal zero_le_one).2 ?_, (map_mul _ _ _).symm.trans (congrArg _ (ext_iff_mulVec.2 fun x =>
     (mulVec_mulVec _ _ _).symm.trans (b _ (a x).1))), ?_, le_antisymm ?_ (padicSpan_le fun x m => ⟨indexMap2 x, (ratMatrix_mulVec_cast2 π x).trans (congrArg _ (b x m))⟩),
     fun x m => mem_normalizer_iff4.1 (padicSpan_le (fun x m => cast_mem_normalizer_padicSpan (s x m)) m)⟩
   · rw [e, cast_matrix_smul, norm_smul, Rat.cast_inv, Rat.cast_natCast, norm_inv, norm_natCast_eq_one_of_not_dvd4 n, inv_one, one_mul]; exact norm_intMatrix_le_one P
@@ -84,4 +84,4 @@ theorem sup_eq_and_ad_mem {C : D.ThetaFamilyData} {y t p} {v : RulePiece p} {E x
   · rw [mem_centralizer_iff2.1 (s2.ge m.1) s p, G.fix_advice.2.2 c' q c m.2, add_zero]
   · rw [ad_mul_vec_antisymm c', mem_centralizer_iff2.1 (s2.ge q.1) b j, neg_zero, add_zero]; exact s1.1.2.1 s p b j
 
-end PureShimura2.EffectiveLieBound.hTwoLeShift
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent

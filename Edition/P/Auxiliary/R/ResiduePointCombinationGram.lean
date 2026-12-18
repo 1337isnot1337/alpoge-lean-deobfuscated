@@ -15,7 +15,7 @@ public import P.Auxiliary.F.FourPointTripleNormInequality
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+namespace AuxiliaryTheory.GrowthScaleModels.ElementaryShear
 open MetricCone PrimeCoordinates Function
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p]
@@ -169,8 +169,8 @@ theorem pair_combine_estimate (hK : 𝒥.SatisfiesFiberIdentity) (l : Λ) (j : F
   rw [mul_smul, constrained_value_eq_comb_pair 𝒥 hE hNonzero] at h2
   exact h2
 
-theorem gram_pair_comb_shear_eq (l : Λ) (j : Fin n) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ importedHeightGapProof α γ R l m)
-    (hSizePos2 : importedHeightGapProof α γ R l j = 0) {t v : ZMod p} (h : v ≠ t) :
+theorem gram_pair_comb_shear_eq (l : Λ) (j : Fin n) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ levelDifference α γ R l m)
+    (hSizePos2 : levelDifference α γ R l j = 0) {t v : ZMod p} (h : v ≠ t) :
     MetricCone.pairing2 (𝒥.comb (joinedRays E α γ t) (squareInterp α γ l j)) (𝒥.comb (joinedRays E α γ v) R) = tripleForm η (squareInterp α γ l j) R := by
   have hP : ∀ (l' : Λ) (m : ℕ),
       level2 (fun i => squareInterp α γ l j (γ, l', i)) m ≤ level2 (fun i => squareInterp α γ l j (α, l', i)) m := by
@@ -183,20 +183,20 @@ theorem gram_pair_comb_shear_eq (l : Λ) (j : Fin n) {R : σ × Λ × Fin n → 
       tripleForm η (squareInterp γ α l j) R := 𝒥.gram _ _ _ (nondegenerate_double_shear hE hNonzero h)
   rw [key, triple_form_pair_swap, hSizePos2, zero_mul, sub_zero]
 
-theorem pair_step_lower_bound (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (l : Λ) (j : Fin n) {L : ℝ}
-    (hl : 0 < l.1 ∧ upperWindow η l ≤ L) {c : ℝ≥0} (hc : c ≤ 1) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ importedHeightGapProof α γ R l m)
-    (hSizePos2 : importedHeightGapProof α γ R l j = 0) {T : Finset (ZMod p)} (hT : 2 * T.card + 8 ≤ p) (s : ZMod p) :
+theorem pair_step_lower_bound (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (l : Λ) (j : Fin n) {L : ℝ}
+    (hl : 0 < l.1 ∧ upperWindow η l ≤ L) {c : ℝ≥0} (hc : c ≤ 1) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ levelDifference α γ R l m)
+    (hSizePos2 : levelDifference α γ R l j = 0) {T : Finset (ZMod p)} (hT : 2 * T.card + 8 ≤ p) (s : ZMod p) :
     let P := (lo η l).toNNReal • squareInterp α γ l j
     let h := pointCombine T (fun v => 𝒥.comb (joinedRays E α γ v) (c • P + R)) s
     T.card * tripleForm η (c • P) (c • P + R) - c * ((1 + η) * (lo η l ^ 2 * dyadicScale η)) -
       2 * (T.card * (2 + 2 * n) * L ^ 2 + MetricCone.norm2 h * L) / p ≤ MetricCone.pairing2 h (𝒥.comb (joinedRays E α γ s) (c • P)) := by
   dsimp only
   classical
-  have hlo : 0 < lo η l := lo_pos eta_le_one_div_fifty hl.1
+  have hlo : 0 < lo η l := lo_pos hEtaLtQuarter hl.1
   have hLoLe : lo η l ≤ upperWindow η l := lo_le_upper hη hl.1
-  have hScaleNonneg : 0 ≤ dyadicScale η := log_nonneg2 hη eta_le_one_div_fifty
-  have hScaleLeOne : dyadicScale η ≤ 1 := variance_le_one hη eta_le_one_div_fifty
-  have hGapBound : upperWindow η l - lo η l ≤ (1 + η) * lo η l * dyadicScale η := upper_sub_lo_le hη eta_le_one_div_fifty hl.1
+  have hScaleNonneg : 0 ≤ dyadicScale η := log_nonneg2 hη hEtaLtQuarter
+  have hScaleLeOne : dyadicScale η ≤ 1 := variance_le_one hη hEtaLtQuarter
+  have hGapBound : upperWindow η l - lo η l ≤ (1 + η) * lo η l * dyadicScale η := upper_sub_lo_le hη hEtaLtQuarter hl.1
   have hL : upperWindow η l ≤ L := hl.2
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hu : ∀ v : ZMod p, Uniform2 fun ω δ => joinedRays E α γ v δ ω := fun v => nondegenerate_shear hE hNonzero v
@@ -387,4 +387,4 @@ theorem pair_step_lower_bound (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) 
     linarith only [hcMulE1, hcMulB, hcMulTest, hCardExpand, hCardMul, hCardTermNonneg, hTotalLe, e2]
   exact le_of_mul_le_mul_left key hNPos
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+end AuxiliaryTheory.GrowthScaleModels.ElementaryShear

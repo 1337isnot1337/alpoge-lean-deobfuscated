@@ -1,6 +1,6 @@
 /- Reading edition
-Represents grid contraction through a local kernel and bounds its flat valuation by the
-sum of the individual grid tensor valuations.
+Realizes grid contraction by a local kernel on a tensor product. When the contraction
+is nonzero, its flat valuation is at most the sum of the factor valuations.
 -/
 
 module
@@ -33,7 +33,7 @@ private theorem val_gridTensorProduct_le (F : Flat) (G : (V → Fin (m + 1)) →
   have hB (t) : B t ≠ 0 := by
     obtain ⟨w, hw⟩ := Function.ne_iff.1 (hG t)
     exact Function.ne_iff.2 ⟨fun s => w s.2, hw⟩
-  refine (F.upper_companion (T := bigTensor B) (RatRestricts.sub' (fun _ a _ => a) fun _ => rfl) _).trans ?_
+  refine (F.val_le_of_ratRestricts (T := bigTensor B) (RatRestricts.sub' (fun _ a _ => a) fun _ => rfl) _).trans ?_
   rw [F.bigTensor B hB]
   refine sum_le_sum fun t _ => ?_
   refine le_trans (F.val_le_of_factorization (fun v => (t, v)) (B t) (G t) (fun _ _ => 1) (fun _ a => a) (by simp [B]) _) ?_
@@ -49,11 +49,11 @@ private theorem grid_kernel_local : GradedValuationTheory.Loc (fun s : GridBound
     gridLabel y s.1) (gridLabel y) (kernel r θ) := by
   classical
   unfold kernel
-  refine GradedValuationTheory.Loc.mul (GradedValuationTheory.Loc.abelianProd _ fun s _ =>
-      GradedValuationTheory.DependsOnlyOnLabel.compare_of_coordinate_dependence (p :=
+  refine GradedValuationTheory.Loc.mul (GradedValuationTheory.Loc.prod _ fun s _ =>
+      GradedValuationTheory.DependsOnlyOnLabel.toLoc (p :=
       gridLabel y s.1) fun x x' w w' hx hw => ?_)
-    (GradedValuationTheory.Loc.abelianProd _ fun q _ =>
-        GradedValuationTheory.DependsOnlyOnLabel.compare_of_coordinate_dependence (p := ∑ u, (((q u : ℕ) :
+    (GradedValuationTheory.Loc.prod _ fun q _ =>
+        GradedValuationTheory.DependsOnlyOnLabel.toLoc (p := ∑ u, (((q u : ℕ) :
         ℝ) + 1) • y u) fun x x' w w' _ hw => ?_)
   · rw [hx s rfl, hw s.1 rfl]
   · refine sum_congr rfl fun a _ => congrArg _ (if_congr (forall_congr' fun v => ?_) rfl rfl)

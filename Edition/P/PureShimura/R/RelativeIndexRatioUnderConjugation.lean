@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 
 section MatrixAux
 variable {Z : Type} [Group Z]
@@ -140,4 +140,4 @@ theorem relIndex_conj_inversion : RelIndexConjInversion := by
   rw [div_eq_div_iff a b] at key
   exact_mod_cast key
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

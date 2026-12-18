@@ -11,7 +11,7 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory NumberField Module HeightElimination
 
 private theorem dim_ext_eq {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
-    (E : EquivariantScalarExtension A.toEquivariantModel 𝔽 ω) (U : A.M.Sub Unit) : FiniteRankModel.size2 (E.ext Unit U) = FiniteRankModel.size2 U := by
+    (E : EquivariantScalarExtension A.toEquivariantModel 𝔽 ω) (U : A.M.Sub Unit) : FiniteRankModel.relativeDimension (E.ext Unit U) = FiniteRankModel.relativeDimension U := by
   have key := E.st.size2 (E.ext Unit U)
   rw [E.st_ext, FiniteRankModel.dim_prod, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at key
   have hd : (Fintype.card (Fin (finrank ℚ 𝔽)) : ℝ) ≠ 0 := by
@@ -25,12 +25,12 @@ theorem arithmetic_model_of_scalar_extension2 : ArithmeticModelFromScalarExtensi
   choose T' hT' using fun ℓ : Nat.Primes => power (A.pl ℓ).T (Fin (finrank ℚ 𝔽))
   let h : ∀ ℓ, TensorIdentityEquivalence (A.pl ℓ).T (T' ℓ) (Fin (finrank ℚ 𝔽)) := fun ℓ => (hT' ℓ).some
   choose a ha using fun ℓ => act (A.pl ℓ).T (T' ℓ) (Fin (finrank ℚ 𝔽)) (h ℓ) (A.localAction ℓ)
-  have hExtDimEq : ∀ U, FiniteRankModel.size2 (E.ext Unit U) = FiniteRankModel.size2 U := dim_ext_eq E
+  have hExtDimEq : ∀ U, FiniteRankModel.relativeDimension (E.ext Unit U) = FiniteRankModel.relativeDimension U := dim_ext_eq E
   refine ⟨{ toEquivariantModel := E.B
-            pl := fun ℓ => IndexSet.mkUniv (T' ℓ) E.B.mass (E.restrictScalarsSub ℓ (h ℓ) Unit)
+            pl := fun ℓ => FiltrationPlace.ofPlaceImage (T' ℓ) E.B.mass (E.restrictScalarsSub ℓ (h ℓ) Unit)
               (fun S => (E.restrictScalarsSub_saturated_growth ℓ (h ℓ) S).1) (fun S => (E.restrictScalarsSub_saturated_growth ℓ (h ℓ) S).2.trans (FiniteRankModel.val_eq_dim S).symm)
             shiftEq := fun _ => rfl
-            shiftOverlap := fun ℓ => (h ℓ).place_tree_compatible (A.place_tree_compatible ℓ)
+            place_map_smul_eq_scale := fun ℓ => (h ℓ).place_tree_compatible (A.place_isPadicScaling ℓ)
             placeImage := fun ℓ ι _ => E.restrictScalarsSub ℓ (h ℓ) ι
             embeddingEq := fun _ _ => rfl
             pure2 := fun ℓ _ _ S => E.restrictScalarsSub_saturated_growth ℓ (h ℓ) S

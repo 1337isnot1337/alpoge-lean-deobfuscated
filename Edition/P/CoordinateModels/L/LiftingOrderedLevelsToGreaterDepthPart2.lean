@@ -18,7 +18,7 @@ open MetricCone CompleteCATZeroSpace PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p}
 
 open RowInterpolation in
-theorem nonempty_interval_dimension_model [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l)
+theorem nonempty_interval_dimension_model [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : PrimeCoordinates.WindowParameterBounds p η l)
     (T : OrderedLevels D η l) (n : ℕ) :
     ∃ T' : IntervalDimensionModel D n η l, ∀ j, T'.G j = (T.G j).up n := by
   have hG := T.good

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines exponential integral estimates with relative dimension identities and finite
-approximation to recover a submodule’s relative dimension from an antitone function.
+Under ExponentialLayerData with a > 0, if finite joins of S(β,aβ) approximate V above
+them and V has relative size v ≥ 0, proves integrability and v = ∫ a exp(aβ) f(β) dβ.
 -/
 
 module
@@ -106,7 +106,7 @@ theorem exists_submodule_ge_scaled_integral (ha : 0 < a) {V : M.toSubmoduleModel
     rw [← mul_assoc, mul_sub, ← Real.exp_add, ← Real.exp_add]
     congr 3 <;> ring
 
-theorem interval_integral_le_of_rel_eq {V : M.toSubmoduleModel.Sub σ} (ha : 0 < a) (hV : ∀ β, S β (a * β) ≤ V) {v : ℝ} (hWitness : 0 ≤ v)
+theorem interval_integral_le_of_rel_eq {V : M.toSubmoduleModel.Sub σ} (ha : 0 < a) (hV : ∀ β, S β (a * β) ≤ V) {v : ℝ} (hvNonneg : 0 ≤ v)
     (hrel : M.rel V K = ENNReal.ofReal v) {p q : ℝ} (hpq : p ≤ q) :
     ∫ β in p..q, a * Real.exp (a * β) * f β ≤ v := by
   have lim : Tendsto (fun n : ℕ => Real.exp (-(a * ((q - p) / n))) * ∫ β in p..q, a * Real.exp (a * β) * f β)
@@ -117,14 +117,14 @@ theorem interval_integral_le_of_rel_eq {V : M.toSubmoduleModel.Sub σ} (ha : 0 <
   have hn' : (0 : ℝ) < n := Nat.cast_pos.2 hn
   obtain ⟨T, -, -, h₃, h₄⟩ := h.exists_submodule_ge_scaled_integral ha hV p (div_nonneg (sub_nonneg.2 hpq) hn'.le) n
   rw [mul_div_cancel₀ _ hn'.ne', add_sub_cancel] at h₄
-  exact (ENNReal.ofReal_le_ofReal_iff hWitness).1 (hrel ▸ h₄.trans (M.rel_mono_left h₃ K))
+  exact (ENNReal.ofReal_le_ofReal_iff hvNonneg).1 (hrel ▸ h₄.trans (M.rel_mono_left h₃ K))
 
-theorem integrable_and_integral_le_rel {V : M.toSubmoduleModel.Sub σ} (ha : 0 < a) (hV : ∀ β, S β (a * β) ≤ V) {v : ℝ} (hWitness : 0 ≤ v)
+theorem integrable_and_integral_le_rel {V : M.toSubmoduleModel.Sub σ} (ha : 0 < a) (hV : ∀ β, S β (a * β) ≤ V) {v : ℝ} (hvNonneg : 0 ≤ v)
     (hrel : M.rel V K = ENNReal.ofReal v) : (Integrable fun β => a * Real.exp (a * β) * f β) ∧
       ∫ β, a * Real.exp (a * β) * f β ≤ v := by
   have pos : ∀ β, 0 ≤ a * Real.exp (a * β) * f β := fun β => mul_nonneg (by positivity) (h.nonneg β)
   have bound : ∀ᶠ R : ℝ in atTop, ∫ β in -R..R, a * Real.exp (a * β) * f β ≤ v :=
-    (eventually_ge_atTop 0).mono fun R hR => h.interval_integral_le_of_rel_eq ha hV hWitness hrel (by linarith)
+    (eventually_ge_atTop 0).mono fun R hR => h.interval_integral_le_of_rel_eq ha hV hvNonneg hrel (by linarith)
   have hi : Integrable fun β => a * Real.exp (a * β) * f β := by
     refine integrable_of_intervalIntegral_norm_bounded v (fun R : ℝ => (intervalIntegrable_exp_mul_antitone h.anti a (-R) R).1)
       tendsto_neg_atTop_atBot tendsto_id ?_
@@ -159,11 +159,11 @@ theorem rel_sup_le (ha : 0 < a) (hi : Integrable fun β => a * Real.exp (a * β)
     ((h.rel_sup_le_integral_Iic ha hi B b hb).trans (ENNReal.ofReal_le_ofReal ?_))
   exact setIntegral_le_integral hi (.of_forall fun β => mul_nonneg (by positivity) (h.nonneg β))
 
-theorem rel_eq_integral_of_finite_approx {V : M.toSubmoduleModel.Sub σ} (ha : 0 < a) (hV : ∀ β, S β (a * β) ≤ V) {v : ℝ} (hWitness : 0 ≤ v)
+theorem rel_eq_integral_of_finite_approx {V : M.toSubmoduleModel.Sub σ} (ha : 0 < a) (hV : ∀ β, S β (a * β) ≤ V) {v : ℝ} (hvNonneg : 0 ≤ v)
     (hrel : M.rel V K = ENNReal.ofReal v)
     (span : ∀ ε > (0 : ℝ≥0∞), ∃ B : Finset ℝ, M.rel V ((B.sup fun β => S β (a * β)) ⊔ K) ≤ ε) :
     (Integrable fun β => a * Real.exp (a * β) * f β) ∧ v = ∫ β, a * Real.exp (a * β) * f β := by
-  obtain ⟨hi, hle⟩ := h.integrable_and_integral_le_rel ha hV hWitness hrel
+  obtain ⟨hi, hle⟩ := h.integrable_and_integral_le_rel ha hV hvNonneg hrel
   refine ⟨hi, le_antisymm ?_ hle⟩
   rw [← ENNReal.ofReal_le_ofReal_iff (integral_nonneg fun β => mul_nonneg (by positivity) (h.nonneg β)), ← hrel]
   refine ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_

@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight map_mem2)
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 section MatrixSections
@@ -35,9 +35,9 @@ theorem sum_same_block_eq_sum_fibers (f : σ × Fin n → σ × Fin n → ℝ) :
   simp
 
 theorem self_product_le_sum_sq_sum_abs (S : IntervalDimensionModel A n) (v : σ × Fin n → ℝ) :
-    product_le_sections S v v ≤ n * S.κ * ∑ α, (∑ j, |v (α, j)|) ^ 2 := by
+    blockMinGramForm S v v ≤ n * S.κ * ∑ α, (∑ j, |v (α, j)|) ^ 2 := by
   have hκ := S.kappa_nonneg3
-  calc product_le_sections S v v = ∑ x, ∑ y, v x * blockMinGram σ n S.κ x y * v y := rfl
+  calc blockMinGramForm S v v = ∑ x, ∑ y, v x * blockMinGram σ n S.κ x y * v y := rfl
     _ ≤ ∑ x, ∑ y, (if x.1 = y.1 then |v x| * (n * S.κ) * |v y| else 0) := by
         refine Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ => ?_
         calc v x * blockMinGram σ n S.κ x y * v y ≤ |v x * blockMinGram σ n S.κ x y * v y| := le_abs_self _
@@ -64,7 +64,7 @@ theorem weight_dist_le_of_row_sum_bounds (S : IntervalDimensionModel A n) (a b :
     Finset.sum_le_sum fun α _ =>
       pow_le_pow_left₀ (Finset.sum_nonneg fun j _ => abs_nonneg _) (hB α) 2
   unfold hRelation3
-  calc √(product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x) ≤ √(c ^ 2) :=
+  calc √(blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x) ≤ √(c ^ 2) :=
         Real.sqrt_le_sqrt ((self_product_le_sum_sq_sum_abs S _).trans ((mul_le_mul_of_nonneg_left hsq hnk).trans h))
     _ = c := Real.sqrt_sq hc
 

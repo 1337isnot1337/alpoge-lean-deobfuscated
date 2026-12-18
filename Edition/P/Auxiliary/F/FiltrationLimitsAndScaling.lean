@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds filtration step valuations by shifted steps plus a distance term. Inequalities and
-equalities of step valuations pass to limits, and scaling, truncation and translation are
-monotone or continuous.
+Proves val (x.step a) ≤ val (y.step (a - r)) + dist x y^2 / r^2 (r > 0) to pass step
+inequalities and distribution equality to nontrivial limits. Shows monotone scaling
+and truncation, nonzero scaling of translations, and joint translation continuity.
 -/
 
 module
@@ -44,17 +44,17 @@ theorem val_step_le_of_tendsto {L' : Type*} [CompleteValuedLattice L'] {α : Typ
   rw [show a - r - r = b by rw [hrd]; ring] at h₂
   linarith [h n (a - r)]
 
-theorem extendedGroupLaw_eq_of_tendsto {L' : Type*} [CompleteValuedLattice L'] {α : Type*} {l : Filter α}
+theorem distribution_eq_of_tendsto {L' : Type*} [CompleteValuedLattice L'] {α : Type*} {l : Filter α}
     [l.NeBot] {x : α → Filtration2 L}
     {y : α → Filtration2 L'} {x₀ : Filtration2 L} {y₀ : Filtration2 L'} (hx : Tendsto x l (𝓝 x₀)) (hy : Tendsto y l (𝓝 y₀))
-    (h : ∀ n a, val ((x n).step a) = val ((y n).step a)) : x₀.extendedGroupLaw = y₀.extendedGroupLaw :=
-  extendedGroupLaw_eq_of_tail _ fun a => by
+    (h : ∀ n a, val ((x n).step a) = val ((y n).step a)) : x₀.marginalMeasure = y₀.marginalMeasure :=
+  filtrationLaw_eq_of_tail _ fun a => by
     rw [distribution_Ici]
     exact le_antisymm (val_step_le_of_tendsto hy hx (fun n b => (h n b).ge) a)
       (val_step_le_of_tendsto hx hy (fun n b => (h n b).le) a)
 
 theorem smul_mono2 (t : ℝ≥0) {x y : Filtration2 L} (h : x ≤ y) : t • x ≤ t • y := fun a => by
-  rw [smul_eq_actOn, smul_eq_actOn, step_scale, step_scale]
+  rw [smul_eq_scaleFiltration, smul_eq_scaleFiltration, step_scale, step_scale]
   split_ifs
   exacts [le_rfl, h _]
 

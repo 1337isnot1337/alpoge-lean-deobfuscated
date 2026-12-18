@@ -159,7 +159,7 @@ theorem isAlgebraic_theta_ratio (idealUnit : Siegel2.F.GaloisTransitivity) (p : 
     exact ⟨β, (theta_quotient_eq_of_compatible p d (s _ (C.base M p d).2) m' c i j).symm⟩
 
 theorem modularAction (fn : GaloisTransportOfHomomorphisms) {α₁ : weights5 D'.n D.n ℚ} {u₀ : ℕ → SquareMatrix D.n ℤ} {v v₀ v₁ : ℕ → SquareMatrix D'.n ℤ} {z : Vec2 D'.n ℝ} (h : IsBoundedIsogeny D D' d α)
-    (h₁ : IsBoundedIsogeny D D' N α₁) (p : 0 < M) (t : 3 ∣ M) (c₀ : IsCoherentSeq u₀) (c₁ : IsCoherentSeq v₁) (i : smooth_hypersurfaces_result v₀ * smooth_hypersurfaces_result v₁ = 1) (l : smooth_hypersurfaces_result v₀ * mul_le_shifted_ack_pow α = mul_le_shifted_ack_pow α₁ * smooth_hypersurfaces_result u₀)
+    (h₁ : IsBoundedIsogeny D D' N α₁) (p : 0 < M) (t : 3 ∣ M) (c₀ : IsCoherentSeq u₀) (c₁ : IsCoherentSeq v₁) (i : smooth_hypersurfaces_result v₀ * smooth_hypersurfaces_result v₁ = 1) (l : smooth_hypersurfaces_result v₀ * ratMatrixToAlgebra α = ratMatrixToAlgebra α₁ * smooth_hypersurfaces_result u₀)
     (m : C.GaloisCompatibleData σ y y' u) (m' : C'.GaloisCompatibleData σ (translateWitt α y) z v) (a : sameValueAt (M * d ^ 2) (u (M * d ^ 2)) (u₀ (M * d ^ 2))) (b : sameValueAt M (v M * v₁ M) 1) :
     ∃ w, C'.GaloisCompatibleData σ (translateWitt α y) (translateWitt α₁ y') w ∧ IsRationallyIntertwined u w α α₁ ∧ sameValueAt M (w M) (v M) := by
   obtain ⟨β, hb, li, rfl⟩ := fn D D' C C' σ α y y' z u v h.2.1 m m'
@@ -173,11 +173,11 @@ theorem modularAction (fn : GaloisTransportOfHomomorphisms) {α₁ : weights5 D'
   rw [ratCongr_iff_limMatrix_intertwines w.c w'.c] at li
   have q := Nat.mul_pos p (pow_pos h.1 2)
   have co := (w'.c.mul (((IsCoherentSeq.const A).mul (w.symm.c.mul c₀)).mul (.const B))).mul c₁
-  have e1 : mul_le_shifted_ack_pow β = smooth_hypersurfaces_result v * (mul_le_shifted_ack_pow α * smooth_hypersurfaces_result u') := by rw [← Matrix.mul_assoc, li, Matrix.mul_assoc, w.i, Matrix.mul_one]
-  have e2 : mul_le_shifted_ack_pow β₁ = smooth_hypersurfaces_result u₀ * (mul_le_shifted_ack_pow α' * smooth_hypersurfaces_result v₁) := by
-    rw [← Matrix.one_mul (smooth_hypersurfaces_result u₀), ← ratEmbed_one, ← hBetaOneEq, ratEmbed_mul, Matrix.mul_assoc (mul_le_shifted_ack_pow β₁), ← l, Matrix.mul_assoc, Matrix.mul_assoc,
-      ← Matrix.mul_assoc (mul_le_shifted_ack_pow α), ← ratEmbed_mul, hAlphaRep, ratEmbed_one, Matrix.one_mul, i, Matrix.mul_one]
-  have e3 : smooth_hypersurfaces_result (fun N => v N * (A * (u' N * u₀ N) * B) * v₁ N) = mul_le_shifted_ack_pow (((d ^ 2 : ℕ) : ℚ) • (β * β₁)) := by
+  have e1 : ratMatrixToAlgebra β = smooth_hypersurfaces_result v * (ratMatrixToAlgebra α * smooth_hypersurfaces_result u') := by rw [← Matrix.mul_assoc, li, Matrix.mul_assoc, w.i, Matrix.mul_one]
+  have e2 : ratMatrixToAlgebra β₁ = smooth_hypersurfaces_result u₀ * (ratMatrixToAlgebra α' * smooth_hypersurfaces_result v₁) := by
+    rw [← Matrix.one_mul (smooth_hypersurfaces_result u₀), ← ratEmbed_one, ← hBetaOneEq, ratEmbed_mul, Matrix.mul_assoc (ratMatrixToAlgebra β₁), ← l, Matrix.mul_assoc, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (ratMatrixToAlgebra α), ← ratEmbed_mul, hAlphaRep, ratEmbed_one, Matrix.one_mul, i, Matrix.mul_one]
+  have e3 : smooth_hypersurfaces_result (fun N => v N * (A * (u' N * u₀ N) * B) * v₁ N) = ratMatrixToAlgebra (((d ^ 2 : ℕ) : ℚ) • (β * β₁)) := by
     simp only [limMatrix_mul, preservesLie_complexify, eA, eB, map_smul, ratEmbed_mul, e1, e2, Matrix.mul_assoc, Matrix.mul_smul, Matrix.smul_mul, smul_smul, pow_two,
       Nat.cast_mul]
   obtain ⟨G, hGSpec⟩ := exists_int_of_limMatrix_eq_rat co e3

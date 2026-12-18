@@ -16,14 +16,14 @@ open NumberField Height Module Polynomial ArithmeticCore.V StatementData Arithme
 private lemma ht_nonneg {F : Type} [Field F] [NumberField F] (x : F) : 0 ≤ ht x :=
   div_nonneg (zero_le_logHeight₁ x) (Nat.cast_nonneg _)
 
-theorem integral_points_encard_bounded (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (facts : NumberFieldHeightFacts)
+theorem integral_points_encard_bounded (hMassHeight : WeightedMassHeightProperties) (facts : NumberFieldHeightFacts)
     (sum : ∀ d, SmallWeightedMassPointBound {d} fun C L => L + C) (d c : ℕ) (hc : c ≠ 0) (A : ℝ) : ∃ L : ℕ,
     ∀ (K : Type) [Field K] [NumberField K] (a b : K) (G : Set K) (T : Set (K × K)) (H : ℝ), finrank ℚ K ≤ d →
       4 * a ^ 3 + 27 * b ^ 2 ≠ 0 → IntermediateField.adjoin ℚ G = ⊤ → 0 ≤ H → (∀ z ∈ G, ht z ≤ A * (1 + H)) →
       ht a + ht b ≤ A * (1 + H) → (∀ p ∈ T, p.2 ^ 2 = p.1 ^ 3 + a * p.1 + b ∧ H ≤ weightedPointHeight2 a b p.1 ∧
         ∀ w : FinitePlace K, w 6 = 1 → w (c : K) = 1 → w a ≤ 1 → w b ≤ 1 → w (4 * a ^ 3 + 27 * b ^ 2) = 1 → w p.1 ≤ 1) →
       T.encard ≤ L := by
-  obtain ⟨chart, hChart11, hCBound⟩ := importedMixedShimuraHeightsProof
+  obtain ⟨chart, hChart11, hCBound⟩ := hMassHeight
   obtain ⟨hdisc, hBoxBound, hinv⟩ := facts
   obtain ⟨cd, hcd⟩ := hdisc d
   choose countBound4 hCountBound9 using hBoxBound d

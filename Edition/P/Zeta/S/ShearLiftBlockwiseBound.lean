@@ -32,8 +32,8 @@ theorem shear_lift_norm_sq_le_blocks (hS : BandApproximantExists) (c₁ : ℕ) :
     ∀ R : ℕ, (σ' : ℝ) * sc.G ^ 5 + 2 ≤ R → (R : ℝ) ≤ sc.G ^ 7 →
     ∀ s : ℤ, TransferCertificate.admissiblePoint ν (s, 1) → (|s| : ℝ) ≤ H →
     ∀ X : SampleDomain → Box Q, Uniform2 X →
-      norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y X) ≤
-        √(∑ π, norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+      norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y X) ≤
+        √(∑ π, norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
               shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y
               (fun o i => X o (pairCoord3 e π i))) ^ 2 +
           ∑ i, norm2 ((J (e (Sum.inr i))).Y (fun o => X o (e (Sum.inr i)))) ^ 2) +
@@ -95,13 +95,13 @@ theorem shear_lift_norm_sq_le_blocks (hS : BandApproximantExists) (c₁ : ℕ) :
     rcases x with π | j
     · exact shearFamily_filtered (fun i => J (pairCoord3 e π i)) (ν v) hTwoGLe
     · exact vanishing_weights_bound_of_ge (J (e (.inr j))) (by linarith [hTwoGLe, hTLeG, hT])
-  have hA : (TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e gradedFamilies (ν v)).Y X =
-      (TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => StructuralData.stack (z v)).Y X' := saturatedLift_shear_Y_eq_stack e gradedFamilies hν (s, 1) σ' R X hX
+  have hA : (TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e gradedFamilies (ν v)).Y X =
+      (TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => StructuralData.stack (z v)).Y X' := saturatedLift_shear_Y_eq_stack e gradedFamilies hν (s, 1) σ' R X hX
   have hB := TransferCertificate.averaged_stack_close hν hs hkPos hSigmaPos hCardMulQuotLeR z hShifted X' hX'
   let F' : ∀ x, StructuralData w (blockCoordType e Q x) := fun x => match x with
-    | .inl π => TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => z v (.inl π)
+    | .inl π => TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => z v (.inl π)
     | .inr j => gradedFamilies (e (.inr j))
-  have hDistLift : ∀ x, dist ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R' fun v => z v x).Y (fun o => X' o x))
+  have hDistLift : ∀ x, dist ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R' fun v => z v x).Y (fun o => X' o x))
       ((F' x).Y (fun o => X' o x)) ≤ 4 * o + 22 / σ' := by
     intro x
     have h4 : 4 / (σ' : ℝ) ≤ 22 / σ' := div_le_div_of_nonneg_right (by norm_num) hSigmaRealPos.le
@@ -113,10 +113,10 @@ theorem shear_lift_norm_sq_le_blocks (hS : BandApproximantExists) (c₁ : ℕ) :
     · have := TransferCertificate.averaged_const_close hν hs hkPos hSigmaPos (y := gradedFamilies (e (.inr j))) (hShifted ⟨0, hkPos⟩ (.inr j)) _
         (hUx (.inr j))
       exact this.trans (by linarith)
-  have hBC : dist ((StructuralData.stack fun x => TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R' fun v => z v x).Y X') ((StructuralData.stack F').Y X') ≤
+  have hBC : dist ((StructuralData.stack fun x => TransferCertificate.averagedStructuralData hν (s, 1) σ' R' fun v => z v x).Y X') ((StructuralData.stack F').Y X') ≤
       Fintype.card (Pl ⊕ Rest) * (4 * o + 22 / σ') := by
     refine (dist_finset_box_sum_le_sum_dist _ _ _).trans ?_
-    calc ∑ x ∈ Finset.univ, dist ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R' fun v => z v x).Y (fun o => X' o x))
+    calc ∑ x ∈ Finset.univ, dist ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R' fun v => z v x).Y (fun o => X' o x))
           ((F' x).Y (fun o => X' o x)) ≤ ∑ _x ∈ (Finset.univ : Finset (Pl ⊕ Rest)), (4 * o + 22 / σ') :=
           Finset.sum_le_sum fun x _ => hDistLift x
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -126,27 +126,27 @@ theorem shear_lift_norm_sq_le_blocks (hS : BandApproximantExists) (c₁ : ℕ) :
       normFromZero_sq_placeLogSum_indep hX' _ (fun x => (F' x).mean _ (hUx x)) (fun x => (F' x).fix _ (hUx x)) _
         (Finset.nodup_toList _), Finset.sum_map_toList]
   have hsum : ∑ x, norm2 ((F' x).Y (fun o => X' o x)) ^ 2 =
-      ∑ π, norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+      ∑ π, norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
               shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y
               (fun o i => X o (pairCoord3 e π i))) ^ 2 +
           ∑ i, norm2 ((J (e (Sum.inr i))).Y (fun o => X o (e (Sum.inr i)))) ^ 2 :=
     Fintype.sum_sum_type _
-  have hStackNormEq : norm2 ((StructuralData.stack F').Y X') = √(∑ π, norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+  have hStackNormEq : norm2 ((StructuralData.stack F').Y X') = √(∑ π, norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
                  shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y
                  (fun o i => X o (pairCoord3 e π i))) ^ 2 +
           ∑ i, norm2 ((J (e (Sum.inr i))).Y (fun o => X o (e (Sum.inr i)))) ^ 2) := by
     rw [← hsum, ← hStackNormSq]
     exact (Real.sqrt_sq dist_nonneg).symm
   have hAB := hB
-  have hLiftNormLe : norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e gradedFamilies (ν v)).Y X) ≤
-      norm2 ((StructuralData.stack F').Y X') + dist ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => StructuralData.stack (z v)).Y X')
-        ((StructuralData.stack fun x => TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R' fun v => z v x).Y X') +
-      dist ((StructuralData.stack fun x => TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R' fun v => z v x).Y X') ((StructuralData.stack F').Y X') := by
+  have hLiftNormLe : norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e gradedFamilies (ν v)).Y X) ≤
+      norm2 ((StructuralData.stack F').Y X') + dist ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => StructuralData.stack (z v)).Y X')
+        ((StructuralData.stack fun x => TransferCertificate.averagedStructuralData hν (s, 1) σ' R' fun v => z v x).Y X') +
+      dist ((StructuralData.stack fun x => TransferCertificate.averagedStructuralData hν (s, 1) σ' R' fun v => z v x).Y X') ((StructuralData.stack F').Y X') := by
     rw [hA]
     show dist _ 0 ≤ dist _ 0 + _ + _
-    linarith [dist_triangle ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => StructuralData.stack (z v)).Y X')
-      ((StructuralData.stack fun x => TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R' fun v => z v x).Y X') 0,
-      dist_triangle ((StructuralData.stack fun x => TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R' fun v => z v x).Y X') ((StructuralData.stack F').Y X') 0]
+    linarith [dist_triangle ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => StructuralData.stack (z v)).Y X')
+      ((StructuralData.stack fun x => TransferCertificate.averagedStructuralData hν (s, 1) σ' R' fun v => z v x).Y X') 0,
+      dist_triangle ((StructuralData.stack fun x => TransferCertificate.averagedStructuralData hν (s, 1) σ' R' fun v => z v x).Y X') ((StructuralData.stack F').Y X') 0]
   have hTPos : 0 < sc.T := by linarith
   have hfin : 12 * sc.T * (sc.T ^ c)⁻¹ ≤ (sc.T ^ c₁)⁻¹ := twelve_mul_inv_pow_le sc.T hT hc
   have hIndexCardRealLe : (Fintype.card (Pl ⊕ Rest) : ℝ) ≤ Fintype.card σ := by exact_mod_cast hCardLe
@@ -164,7 +164,7 @@ theorem shear_lift_norm_sq_le_blocks (hS : BandApproximantExists) (c₁ : ℕ) :
       ring
     rw [hWeightedCardSumEq]
     linarith
-  calc norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e gradedFamilies (ν v)).Y X)
+  calc norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e gradedFamilies (ν v)).Y X)
       ≤ norm2 ((StructuralData.stack F').Y X') + ((2 * o + 22 / σ') * Fintype.card (Pl ⊕ Rest)) +
           Fintype.card (Pl ⊕ Rest) * (4 * o + 22 / σ') := by linarith [hLiftNormLe, hAB, hBC]
     _ ≤ _ := by rw [hStackNormEq]; linarith [hWeightedCardSumLe]

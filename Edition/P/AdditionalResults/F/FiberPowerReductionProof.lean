@@ -15,13 +15,13 @@ open Submodule Set Filter
 open DerivationHeights.Frame2 (Frame2 IsCartierOperator2 primesAtTop upperThreshold residueImage2 Corresponds residueImageSpan CompatibleReduction exists_cartier_operator)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis reductionAxioms_holds residue_degree_trace_compat)
 open DerivationHeights.ModPReduction.Preliminaries12 (mem_reduceSpan_iff reduce_prod2)
-open DerivationHeights.ModPReduction.hPos13 (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_prime2 fg_finset_prod reduce_one3)
+open DerivationHeights.ModPReduction.GradedModuleValuations (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_prime2 fg_finset_prod reduce_one3)
 open Coordinates4 (Qbar)
 section
 variable {Ω R L τ κ I : Type} [Field Ω] [Field R] [Field L] [Algebra Qbar Ω] [Algebra Ω R] [Algebra Qbar R] [Algebra Ω L] [Algebra Qbar L] [Fintype τ] [Fintype κ] [Fintype I]
   [DecidableEq τ] [DecidableEq κ] [DecidableEq I] {W : ValuationFamily Qbar} {ι : I → R →ₐ[Ω] L} [IsScalarTower Qbar Ω R] [IsScalarTower Qbar Ω L] [boundedStrip Qbar Ω] [boundedStrip Qbar R] [boundedStrip Qbar L]
-theorem _root_.UniformBounds2.HeightConductorEstimates.cartier_compatible_reduction_step {μ : MultiplicityFunction Ω R} (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {t : τ → Ω} {y : κ → R} {D₀ D₁ D₂} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (f₂ : hFLe3 (k := Qbar) (Z t y ι) D₂) (un : ∀ D, hFLe3 (k := Qbar) (Z t y ι) D → D = D₂) {V K : Submodule Ω R} {M 𝒦 : Submodule Qbar L} (hSpanLe17 : V.FG) (hKFG3 : K.FG) (hMFG2 : M.FG)
+theorem _root_.UniformBounds2.HeightConductorEstimates.cartier_compatible_reduction_step {μ : MultiplicityFunction Ω R} (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {t : τ → Ω} {y : κ → R} {D₀ D₁ D₂} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
+    (f₂ : TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D₂) (un : ∀ D, TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D → D = D₂) {V K : Submodule Ω R} {M 𝒦 : Submodule Qbar L} (hSpanLe17 : V.FG) (hKFG3 : K.FG) (hMFG2 : M.FG)
     (hKFG2 : 𝒦.FG) {m N i c c' l : ℕ} {b : Fin l → Ω} (hb : range t ⊆ range b)
     (hBlockSum2 : consistentBlockSum W t y (m + 2) N fun p _ C J => ∀ g ∈ residueImageSpan (W Ω p) (W R p) V ^ (J - i) * residueImageSpan _ _ K, C g ∈ residueImageSpan (W Ω p) (W R p) V) (hSpanK : span Ω (𝒦 : Set L) = pm ι K)
     (hGrowthK : ∀ g ∈ 𝒦, IsControlledGrowthFunction Qbar μ t y ι ((m + 2) * (N + i)) c' b g) (hM : ∀ g ∈ M, IsControlledGrowthFunction Qbar μ t y ι (m + 2) c b g ∧ g ∈ pm ι V) : ∃ M' : Submodule Qbar L, M'.FG ∧
@@ -44,7 +44,7 @@ theorem _root_.UniformBounds2.HeightConductorEstimates.cartier_compatible_reduct
     obtain ⟨⟨C, hC⟩, -, sec⟩ := cr
     have := slotDegree (W Qbar p) (W Ω p) (W L p)
     have hIndexArith : (m + 1) * j + (1 + (N + i) * m) + i + N = (m + 1) * (j + (N + i)) + 1 := by ring
-    have a := (sec ι' h C C' hC hC' _ _ (hBlockSum2 C (j + (N + i)) _ hC (hp.trans (by ring)) hIndexArith)).1 g (normalize_with_positions ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
+    have a := (sec ι' h C C' hC hC' _ _ (hBlockSum2 C (j + (N + i)) _ hC (hp.trans (by ring)) hIndexArith)).1 g (mem_pm_pow_mul_of_mem_span_pow_mul ι' (residueImage2 _ ∘ t) (M := residueImageSpan (W Qbar p) (W L p) M)
       ((span_le.2 fun a x => by
         obtain ⟨g, a1, a2, a3⟩ := mem_reduceSpan_iff.1 x
         exact mem_reduceSpan_iff.2 ⟨g, (hM g a1).2, a2, a3⟩).trans (bV ι' h).le) (Eq.trans hSpanEq36 (by rw [hSpanK]; exact hBaseEq10 ι' h)) ((hAux j _ hp hIndexArith).le hg))
@@ -69,7 +69,7 @@ theorem _root_.UniformBounds2.HeightConductorEstimates.cartier_compatible_reduct
     have aH := mul_le_boundedSubmodule (mul_le_boundedSubmodule (pow_le_boundedSubmodule hMLeBound (1 + (N + i) * m)) hKLeBound) (pow_le_boundedSubmodule hBLe (Fintype.card τ * (m + 2) * (N + i)))
     have nm := mul_add_mul_lt_mul (c := c) (q := Fintype.card τ) (m := m) (c' := max (c - 1) ((Fintype.card τ + 1) * (m + 2))) (Nat.le_add_of_sub_le (le_max_left _ _)) (le_max_right _ _)
     refine (UniformBounds2.HeightConductorEstimates.exists_prime_valuation_of_not_integral hπ.1).2 ?_
-    show FieldInequalityAt D₂ O (m + 2) g (ht (algebraMap Ω L ∘ b) O ^ max (c - 1) ((Fintype.card τ + 1) * (m + 2)) * O.valuation π⁻¹ ^ (m + 2 - (m + 2) ⌈/⌉ μ I L ι O))
+    show HasLogJacobianValuationBound D₂ O (m + 2) g (ht (algebraMap Ω L ∘ b) O ^ max (c - 1) ((Fintype.card τ + 1) * (m + 2)) * O.valuation π⁻¹ ^ (m + 2 - (m + 2) ⌈/⌉ μ I L ι O))
     have hFlat := UniformBounds2.HeightConductorEstimates.flat m (μ I L ι O) ((m + 2) * (N + i))
     have u1 : 1 < O.valuation π⁻¹ := by rw [map_inv₀]; exact (one_lt_inv₀ (O.valuation.pos_iff.2 hπ.1)).2 hπ.2.1
     generalize max (c - 1) ((Fintype.card τ + 1) * (m + 2)) = e at nm ⊢
@@ -83,7 +83,7 @@ theorem _root_.UniformBounds2.HeightConductorEstimates.cartier_compatible_reduct
     · obtain rfl := hFlat z.2
       obtain ⟨rfl, rfl⟩ := z
       exact .inr ⟨fun g x => splitting_map (aG x) (by ring) (by simp), fun g x => splitting_map (aH x) (by ring) (by simp)⟩
-    · exact .inl ⟨_, UniformBounds2.HeightConductorEstimates.importedHeightGapProof h1 u1 nm z, fun g x => splitting_map (aG x) (by ring) le_rfl⟩
+    · exact .inl ⟨_, UniformBounds2.HeightConductorEstimates.mul_pow_lt_of_exp_lt h1 u1 nm z, fun g x => splitting_map (aG x) (by ring) le_rfl⟩
   · unfold DerivationHeights.ModPReduction.Good at hMPrimeSpec
     filter_upwards [eventually_corresponds_all_pairs Ω R L hW, hom ι hW, cr, hAux, eventually_reduce_prodMap ι hW hKFG3, eventually_span_reduce_comm Ω hW hKFG2, hMPrimeSpec, (eventually_ge_atTop (1 + (m + 2) * (N + i))).filter_mono (inf_le_left : primesAtTop ≤ atTop)]
       with p o hm cr hAux hBaseEq10 hSpanEq36 hgMem8 ge _ C j J hC hp hIndexArith F lF F' hFPrime on sp _ T hT
@@ -103,7 +103,7 @@ theorem _root_.UniformBounds2.HeightConductorEstimates.cartier_compatible_reduct
     exact ⟨e1.le (subset_span ⟨g, hg, rfl⟩), hgMem8 C' hC' j _ (Finset.mem_singleton_self _) hp' g
       ((hAux j J hp' hIndexArith).ge (mul_le_mul' le_rfl (mul_le_mul' (pow_le_pow_left' l₀ _) le_rfl) hg))⟩
 end
-theorem _root_.UniformBounds2.HeightConductorEstimates.hBoundLtOne (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (cartier_span_product_statement : UniformBounds2.CartierProductCompatibility) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.FiberPowerReductionPropagation := by
+theorem _root_.UniformBounds2.HeightConductorEstimates.hBoundLtOne (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (pow : UniformBounds2.GenericCompositumExists) (cartier_span_product_statement : UniformBounds2.CartierProductCompatibility) (lim : UniformBounds2.ExistsGrowthSubmodule) : UniformBounds2.FiberPowerReductionPropagation := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D μ hBaseInput tb coordForm interp _ W hW I _ _ L _ _ _ _ ι tensorPow V M hSpanLe17 hMFG2
   have := charZero_of_algebra Qbar Ω
   obtain ⟨fL, -, -, hFinite, -⟩ := pow.2 Ω R coordForm.fg interp L I ι tensorPow
@@ -112,9 +112,9 @@ theorem _root_.UniformBounds2.HeightConductorEstimates.hBoundLtOne (left_supplem
   have := hFlatRep hBaseInput
   have := hFlatRep hFinGen
   have := hFlatRep fL
-  obtain ⟨⟨D₀, f₀, -⟩, -⟩ := left_supplement_of_base Qbar Ω hBaseInput τ t tb
-  obtain ⟨⟨D₁, f₁, -⟩, -⟩ := left_supplement_of_base Qbar R hFinGen _ _ (isTranscendenceBasis_sum_elim tb coordForm.tb)
-  obtain ⟨⟨D₂, f₂, un⟩, -⟩ := left_supplement_of_base Qbar L fL _ (Z t y ι) (isTranscendenceBasis_sum_elim tb (hFinite κ y coordForm.tb))
+  obtain ⟨⟨D₀, f₀, -⟩, -⟩ := hDualDerivations Qbar Ω hBaseInput τ t tb
+  obtain ⟨⟨D₁, f₁, -⟩, -⟩ := hDualDerivations Qbar R hFinGen _ _ (isTranscendenceBasis_sum_elim tb coordForm.tb)
+  obtain ⟨⟨D₂, f₂, un⟩, -⟩ := hDualDerivations Qbar L fL _ (Z t y ι) (isTranscendenceBasis_sum_elim tb (hFinite κ y coordForm.tb))
   refine ⟨fun E lE hE => ?_, fun m hm N ρ c l b K 𝒦 hb hBlockSum2 hK hM => ?_⟩
   · obtain ⟨s, rfl⟩ := hMFG2
     rw [span_span_of_tower] at hE

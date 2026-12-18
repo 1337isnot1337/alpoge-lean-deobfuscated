@@ -33,7 +33,7 @@ theorem bounded_of_expansion (p1 : FrobeniusProjectiveFiltration.hMulBound6) {σ
   exact_mod_cast this
 
 theorem discriminant_bound_of_estimate (p1 : FrobeniusProjectiveFiltration.hMulBound6) {E₀ G : ℕ → ℕ} (h : ArithmeticCore.PointBounds2.QuotientMinorHeightBound E₀)
-    (hG : ∀ Z, ContainsSpecialLinear2 Z → E₀ (4 * Z) * (3 * (E₀ (4 * Z)).factorial) ≤ G Z) : H.LinearFormsHeightBound G := by
+    (hG : ∀ Z, ScaleAtLeast65536 Z → E₀ (4 * Z) * (3 * (E₀ (4 * Z)).factorial) ≤ G Z) : H.LinearFormsHeightBound G := by
   intro σ ν _ _ _ _ ρ Z hDataZ hc hρ F _ _ x v hT hI A B A1 hBEq
   classical
   have hGZ := hG Z hDataZ

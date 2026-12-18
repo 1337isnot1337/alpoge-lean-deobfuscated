@@ -119,12 +119,12 @@ def ExpansionTermIndex : Subring (ℕ → ℚ) where
     rintro a ⟨C, e⟩
     exact ⟨C, by simpa using e⟩
 
-abbrev criterion_of_coordinate_denominators (K : Type) [Field K] [CharZero K] : SquareMatrix n ℚ →+* SquareMatrix n K := (Rat.castHom K).mapMatrix
+abbrev ratMatrixCastHom (K : Type) [Field K] [CharZero K] : SquareMatrix n ℚ →+* SquareMatrix n K := (Rat.castHom K).mapMatrix
 section
 variable {K : Type} [Field K] [CharZero K]
-theorem ratCast_intCast_matrix (A : SquareMatrix n ℤ) : criterion_of_coordinate_denominators K (domainActionMatrix ℚ A) = domainActionMatrix K A := by ext i j; simp
-theorem cast_matrix_smul (c : ℚ) (A : SquareMatrix n ℚ) : criterion_of_coordinate_denominators K (c • A) = (c : K) • criterion_of_coordinate_denominators K A := by ext i j; simp
-theorem ratCast_transpose2 (A : SquareMatrix n ℚ) : criterion_of_coordinate_denominators K Aᵀ = (criterion_of_coordinate_denominators K A)ᵀ := rfl
+theorem ratCast_intCast_matrix (A : SquareMatrix n ℤ) : ratMatrixCastHom K (domainActionMatrix ℚ A) = domainActionMatrix K A := by ext i j; simp
+theorem cast_matrix_smul (c : ℚ) (A : SquareMatrix n ℚ) : ratMatrixCastHom K (c • A) = (c : K) • ratMatrixCastHom K A := by ext i j; simp
+theorem ratCast_transpose2 (A : SquareMatrix n ℚ) : ratMatrixCastHom K Aᵀ = (ratMatrixCastHom K A)ᵀ := rfl
 end
 
 theorem pow_bound_le_counting_bound {G H : SquareMatrix n ℝ} {c d : ℝ} {χ : Fin n → ℝ} (hc : 0 < c) (w : LaurentPoly c G χ) (d0 : d ≠ 0) (e : G * H = d • 1)
@@ -170,9 +170,9 @@ theorem exists_int_of_norm_le_one {x : ℚ} (h : x ∈ integersAwayFrom l) (d : 
 
 theorem norm_le_one_iff_supported_padicInt {A : SquareMatrix n ℚ_[l]} : ‖A‖ ≤ 1 ↔ Support2 (PadicInt.subring l) A := matrix_norm_le_iff zero_le_one
 theorem nz (A : SquareMatrix n ℤ) : ‖domainActionMatrix ℚ_[l] A‖ ≤ 1 := norm_le_one_iff_supported_padicInt.2 (Support2.int A)
-theorem one_le_abs_of_ne_zero {A : SquareMatrix n ℚ} (h : Support2 (integersAwayFrom l) A) (d : ‖criterion_of_coordinate_denominators ℚ_[l] A‖ ≤ 1) (i : Fin n) (z : criterion_of_coordinate_denominators ℝ A i i ≠ 0) : 1 ≤ |criterion_of_coordinate_denominators ℝ A i i| := by
+theorem one_le_abs_of_ne_zero {A : SquareMatrix n ℚ} (h : Support2 (integersAwayFrom l) A) (d : ‖ratMatrixCastHom ℚ_[l] A‖ ≤ 1) (i : Fin n) (z : ratMatrixCastHom ℝ A i i ≠ 0) : 1 ≤ |ratMatrixCastHom ℝ A i i| := by
   obtain ⟨w, e⟩ := exists_int_of_norm_le_one (h i i) (norm_le_one_iff_supported_padicInt.1 d i i)
-  have : criterion_of_coordinate_denominators ℝ A i i = w := by simp [e]
+  have : ratMatrixCastHom ℝ A i i = w := by simp [e]
   rw [this] at z ⊢
   exact_mod_cast Int.one_le_abs (Int.cast_ne_zero.1 z)
 
@@ -180,8 +180,8 @@ structure Frame2 (g g' : SquareMatrix n ℚ_[l]) (e e' : SquareMatrix n ℚ) : P
   inv : e * e' = 1
   s : Support2 (integersAwayFrom l) e
   s' : Support2 (integersAwayFrom l) e'
-  b : ‖g' * criterion_of_coordinate_denominators ℚ_[l] e‖ ≤ 1
-  b' : ‖criterion_of_coordinate_denominators ℚ_[l] e' * g‖ ≤ 1
+  b : ‖g' * ratMatrixCastHom ℚ_[l] e‖ ≤ 1
+  b' : ‖ratMatrixCastHom ℚ_[l] e' * g‖ ≤ 1
 
 theorem localShiftPoint {g g' : SquareMatrix n ℚ_[l]} (i : g' * g = 1) : ∃ e e', Frame2 g g' e e' := by
   obtain ⟨m, h1, h2⟩ := ((eventually_norm_pow_mul_lt (l := l) ‖g‖ one_pos).and (eventually_norm_pow_mul_lt (l := l) ‖g'‖ one_pos)).exists
@@ -207,10 +207,10 @@ theorem localShiftPoint {g g' : SquareMatrix n ℚ_[l]} (i : g' * g = 1) : ∃ e
     rw [smul_mul_smul_comm, ← map_mul, ← hFactor, map_zsmul2, map_one, smul_smul]
     push_cast
     rw [← mul_inv, inv_mul_cancel₀ (mul_ne_zero q0 q0), one_smul]
-  have c : ∀ A : SquareMatrix n ℤ, criterion_of_coordinate_denominators ℚ_[l] (((l : ℚ) ^ m)⁻¹ • domainActionMatrix ℚ A) = t⁻¹ • domainActionMatrix ℚ_[l] A := fun A => by
+  have c : ∀ A : SquareMatrix n ℤ, ratMatrixCastHom ℚ_[l] (((l : ℚ) ^ m)⁻¹ • domainActionMatrix ℚ A) = t⁻¹ • domainActionMatrix ℚ_[l] A := fun A => by
     rw [cast_matrix_smul, ratCast_intCast_matrix, ht]; push_cast; rfl
   have mm : ((l : ℚ) ^ m)⁻¹ ∈ integersAwayFrom l := ⟨m, 1, by rw [mul_inv_cancel₀ q0, Int.cast_one]⟩
-  have hCongr := congrArg (criterion_of_coordinate_denominators ℚ_[l]) (mul_eq_one_comm.1 hMulInv12)
+  have hCongr := congrArg (ratMatrixCastHom ℚ_[l]) (mul_eq_one_comm.1 hMulInv12)
   rw [map_mul, c, c, map_one] at hCongr
   have f1 := congrArg (domainActionMatrix ℚ_[l]) e1
   have f2 := congrArg (domainActionMatrix ℚ_[l]) e2
@@ -246,12 +246,12 @@ theorem reduce2 (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionM
   have hMulAdjugate : ∀ (K : Type) [Field K], domainActionMatrix K Q * domainActionMatrix K Q.adjugate = (Q.det : K) • 1 := fun K _ => by
     rw [← map_mul, mul_adjugate, map_zsmul2, map_one]
   refine ⟨|(Q.det : ℝ)| / (c * c * c₀) + (∑ j, |domainActionMatrix ℝ Q j j|) / (c * c) + 1, fun g g' i q => ?_⟩
-  obtain ⟨e, e', F, χ, w⟩ : ∃ e e', Frame2 g g' e e' ∧ ∃ χ, LaurentPoly c ((criterion_of_coordinate_denominators ℝ e)ᵀ * domainActionMatrix ℝ Q * criterion_of_coordinate_denominators ℝ e) χ := by
+  obtain ⟨e, e', F, χ, w⟩ : ∃ e e', Frame2 g g' e e' ∧ ∃ χ, LaurentPoly c ((ratMatrixCastHom ℝ e)ᵀ * domainActionMatrix ℝ Q * ratMatrixCastHom ℝ e) χ := by
     obtain ⟨e, e', F⟩ := localShiftPoint i
-    have hMulInv12 : criterion_of_coordinate_denominators ℝ e' * criterion_of_coordinate_denominators ℝ e = 1 := by rw [← map_mul, mul_eq_one_comm.1 F.inv, map_one]
-    obtain ⟨P, χ, w⟩ := H ((criterion_of_coordinate_denominators ℝ e)ᵀ * domainActionMatrix ℝ Q * criterion_of_coordinate_denominators ℝ e) (by
-      simpa only [conjTranspose_eq_transpose_of_trivial] using hQ.conjTranspose_mul_mul_same (B := criterion_of_coordinate_denominators ℝ e)
-        fun x y h => by simpa only [mulVec_mulVec, hMulInv12, one_mulVec] using congrArg (criterion_of_coordinate_denominators ℝ e' *ᵥ ·) h)
+    have hMulInv12 : ratMatrixCastHom ℝ e' * ratMatrixCastHom ℝ e = 1 := by rw [← map_mul, mul_eq_one_comm.1 F.inv, map_one]
+    obtain ⟨P, χ, w⟩ := H ((ratMatrixCastHom ℝ e)ᵀ * domainActionMatrix ℝ Q * ratMatrixCastHom ℝ e) (by
+      simpa only [conjTranspose_eq_transpose_of_trivial] using hQ.conjTranspose_mul_mul_same (B := ratMatrixCastHom ℝ e)
+        fun x y h => by simpa only [mulVec_mulVec, hMulInv12, one_mulVec] using congrArg (ratMatrixCastHom ℝ e' *ᵥ ·) h)
     refine ⟨e * domainActionMatrix ℚ P.1, domainActionMatrix ℚ P⁻¹.1 * e', ⟨?_, F.s.mul (Support2.int _), (Support2.int _).mul F.s', ?_, ?_⟩, χ, ?_⟩
     · rw [mul_assoc, ← mul_assoc (domainActionMatrix ℚ P.1), ← map_mul, P.mul_inv, map_one, one_mul, F.inv]
     · rw [map_mul, ← mul_assoc, ratCast_intCast_matrix]; exact (hProd5 (nz _) _).trans F.b
@@ -261,19 +261,19 @@ theorem reduce2 (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionM
       exact w
   refine ⟨e, e', F, fun a b => ?_⟩
   have i' := mul_eq_one_comm.1 i
-  have hMulInv12 : ∀ (K : Type) [Field K] [CharZero K], criterion_of_coordinate_denominators K e * criterion_of_coordinate_denominators K e' = 1 := fun K _ _ => by rw [← map_mul, F.inv, map_one]
+  have hMulInv12 : ∀ (K : Type) [Field K] [CharZero K], ratMatrixCastHom K e * ratMatrixCastHom K e' = 1 := fun K _ _ => by rw [← map_mul, F.inv, map_one]
   have hInvComm : ∀ (K : Type) [Field K] (u u' : SquareMatrix n K), u * u' = 1 →
       uᵀ * domainActionMatrix K Q * u * (u' * domainActionMatrix K Q.adjugate * u'ᵀ) = (Q.det : K) • 1 := fun K _ u u' z => by
     rw [mul_assoc, mul_assoc u', ← mul_assoc u, z, one_mul, mul_assoc, ← mul_assoc (domainActionMatrix K Q), hMulAdjugate, smul_mul_assoc, one_mul,
       mul_smul_comm, ← transpose_mul, mul_eq_one_comm.1 z, transpose_one]
-  have u1 : (criterion_of_coordinate_denominators ℚ_[l] e)ᵀ * domainActionMatrix ℚ_[l] Q * criterion_of_coordinate_denominators ℚ_[l] e = (g' * criterion_of_coordinate_denominators ℚ_[l] e)ᵀ * domainActionMatrix ℚ_[l] Q * (g' * criterion_of_coordinate_denominators ℚ_[l] e) := by
+  have u1 : (ratMatrixCastHom ℚ_[l] e)ᵀ * domainActionMatrix ℚ_[l] Q * ratMatrixCastHom ℚ_[l] e = (g' * ratMatrixCastHom ℚ_[l] e)ᵀ * domainActionMatrix ℚ_[l] Q * (g' * ratMatrixCastHom ℚ_[l] e) := by
     conv_rhs => rw [← q]
     rw [← mul_assoc (g' * _)ᵀ, ← mul_assoc (g' * _)ᵀ, ← transpose_mul, ← mul_assoc g, i', one_mul, mul_assoc _ g, ← mul_assoc g,
       i', one_mul]
-  have hConjEq : criterion_of_coordinate_denominators ℚ_[l] e' * domainActionMatrix ℚ_[l] Q.adjugate * (criterion_of_coordinate_denominators ℚ_[l] e')ᵀ =
-      (criterion_of_coordinate_denominators ℚ_[l] e' * g) * domainActionMatrix ℚ_[l] Q.adjugate * (criterion_of_coordinate_denominators ℚ_[l] e' * g)ᵀ := by
+  have hConjEq : ratMatrixCastHom ℚ_[l] e' * domainActionMatrix ℚ_[l] Q.adjugate * (ratMatrixCastHom ℚ_[l] e')ᵀ =
+      (ratMatrixCastHom ℚ_[l] e' * g) * domainActionMatrix ℚ_[l] Q.adjugate * (ratMatrixCastHom ℚ_[l] e' * g)ᵀ := by
     have hEqA := hInvComm _ _ _ (hMulInv12 ℚ_[l])
-    have hEqB := hInvComm _ (g' * criterion_of_coordinate_denominators ℚ_[l] e) (criterion_of_coordinate_denominators ℚ_[l] e' * g) (by rw [mul_assoc, ← mul_assoc (criterion_of_coordinate_denominators _ e), hMulInv12, one_mul, i])
+    have hEqB := hInvComm _ (g' * ratMatrixCastHom ℚ_[l] e) (ratMatrixCastHom ℚ_[l] e' * g) (by rw [mul_assoc, ← mul_assoc (ratMatrixCastHom _ e), hMulInv12, one_mul, i])
     rw [← u1, ← hEqA] at hEqB
     have hScaledEq := congrArg (((Q.det : ℚ_[l]))⁻¹ • ·) hEqA
     simp only [← mul_smul_comm, inv_smul_smul₀ (show (Q.det : ℚ_[l]) ≠ 0 from Int.cast_ne_zero.2 d0)] at hScaledEq
@@ -289,19 +289,19 @@ theorem reduce2 (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionM
   have p1 : 0 ≤ |(Q.det : ℝ)| / (c * c * c₀) := by positivity
   have p2 : 0 ≤ (∑ j, |domainActionMatrix ℝ Q j j|) / (c * c) := by positivity
   constructor
-  · have v1 := H0 fun i => criterion_of_coordinate_denominators ℝ e i b
+  · have v1 := H0 fun i => ratMatrixCastHom ℝ e i b
     rw [dg] at v1
-    have v2 : c₀ * (e a b : ℝ) ^ 2 ≤ c₀ * ∑ i, criterion_of_coordinate_denominators ℝ e i b ^ 2 := mul_le_mul_of_nonneg_left
-      (Finset.single_le_sum (f := fun i => criterion_of_coordinate_denominators ℝ e i b ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ a)) h0.le
+    have v2 : c₀ * (e a b : ℝ) ^ 2 ≤ c₀ * ∑ i, ratMatrixCastHom ℝ e i b ^ 2 := mul_le_mul_of_nonneg_left
+      (Finset.single_le_sum (f := fun i => ratMatrixCastHom ℝ e i b ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ a)) h0.le
     have v3 : (e a b : ℝ) ^ 2 ≤ |(Q.det : ℝ)| / (c * c * c₀) := by
       rw [le_div_iff₀ (by positivity)]
       have := (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (v2.trans v1) hc.le) hc.le).trans (B b).2
       exact le_of_eq_of_le (by ring) this
     linarith [sq (e a b)]
-  · have v1 := w.2.2.2 fun i => criterion_of_coordinate_denominators ℝ e' i b
+  · have v1 := w.2.2.2 fun i => ratMatrixCastHom ℝ e' i b
     rw [dg, ← mul_assoc, ← mul_assoc, ← transpose_mul, mul_assoc, hMulInv12, transpose_one, mul_one, one_mul] at v1
-    have v2 : c * (e' a b : ℝ) ^ 2 ≤ ∑ i, χ i * criterion_of_coordinate_denominators ℝ e' i b ^ 2 := (mul_le_mul_of_nonneg_right (B a).1 (sq_nonneg _)).trans
-      (Finset.single_le_sum (f := fun i => χ i * criterion_of_coordinate_denominators ℝ e' i b ^ 2) (fun i _ => mul_nonneg (w.2.1 i).le (sq_nonneg _))
+    have v2 : c * (e' a b : ℝ) ^ 2 ≤ ∑ i, χ i * ratMatrixCastHom ℝ e' i b ^ 2 := (mul_le_mul_of_nonneg_right (B a).1 (sq_nonneg _)).trans
+      (Finset.single_le_sum (f := fun i => χ i * ratMatrixCastHom ℝ e' i b ^ 2) (fun i _ => mul_nonneg (w.2.1 i).le (sq_nonneg _))
         (Finset.mem_univ a))
     have v3 : (e' a b : ℝ) ^ 2 ≤ (∑ j, |domainActionMatrix ℝ Q j j|) / (c * c) := by
       rw [le_div_iff₀ (by positivity)]
@@ -310,15 +310,15 @@ theorem reduce2 (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionM
       exact le_of_eq_of_le (by ring) this
     linarith [sq (e' a b)]
 
-theorem normalize_with_positions (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionMatrix ℝ Q).PosDef) (T : Vec2 n ℤ) {s s' : SquareMatrix n ℚ_[l]} (i : s' * s = 1) (a : harm L s)
+theorem exists_rational_aut_approx_padic_pow (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ : (domainActionMatrix ℝ Q).PosDef) (T : Vec2 n ℤ) {s s' : SquareMatrix n ℚ_[l]} (i : s' * s = 1) (a : harm L s)
     (t : (s *ᵥ fun i => (T i : ℚ_[l])) = fun i => (T i : ℚ_[l])) (q : sᵀ * domainActionMatrix ℚ_[l] Q * s = domainActionMatrix ℚ_[l] Q) {ε : ℝ} (h : 0 < ε) :
     ∃ (τ τ' : SquareMatrix n ℚ) (k j : ℕ) (w : SquareMatrix n ℚ_[l]), 0 < j ∧ τ * τ' = 1 ∧ Support2 (integersAwayFrom l) τ ∧ Support2 (integersAwayFrom l) τ' ∧ harm L τ ∧
-      ((τ *ᵥ fun i => (T i : ℚ)) = fun i => (T i : ℚ)) ∧ ‖w - 1‖ < ε ∧ w = s' ^ (k + j) * criterion_of_coordinate_denominators ℚ_[l] τ * s ^ k := by
+      ((τ *ᵥ fun i => (T i : ℚ)) = fun i => (T i : ℚ)) ∧ ‖w - 1‖ < ε ∧ w = s' ^ (k + j) * ratMatrixCastHom ℚ_[l] τ * s ^ k := by
   obtain ⟨C, H⟩ := reduce2 (l := l) mk hQ
   have hPowMulPow : ∀ k : ℕ, s' ^ k * s ^ k = 1 := fun k => pow_mul_pow_eq_one k i
   choose e e' F b using fun k : ℕ => H _ _ (hPowMulPow k) (inv_pow' q k)
   obtain ⟨X, -, φ, hPhiStrictMono, tt⟩ := (isCompact_closedBall (0 : SquareMatrix n ℚ_[l]) 1).tendsto_subseq
-    (x := fun k : ℕ => s' ^ k * criterion_of_coordinate_denominators ℚ_[l] (e k)) fun k => mem_closedBall_zero_iff.2 (F k).b
+    (x := fun k : ℕ => s' ^ k * ratMatrixCastHom ℚ_[l] (e k)) fun k => mem_closedBall_zero_iff.2 (F k).b
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 tt.cauchySeq ε h
   choose B hB using structureData_mem_of_supported (L := L) (T := T) (S := ExpansionTermIndex) (e := of fun i j k => e k i j) (e' := of fun i j k => e' k i j)
     (fun i j => ⟨C, fun k => (b k i j).1⟩) fun i j => ⟨C, fun k => (b k i j).2⟩
@@ -345,7 +345,7 @@ theorem normalize_with_positions (mk : extendLie n) {Q : SquareMatrix n ℤ} (hQ
   refine ⟨e k' * e' k, e k * e' k', k, j + 1, _, j.succ_pos, ?_, (F k').s.mul (F k).s', (F k).s.mul (F k').s', a1, a2, ?_, rfl⟩
   · rw [mul_assoc, ← mul_assoc (e' k), mul_eq_one_comm.1 (F k).inv, one_mul, (F k').inv]
   · refine lt_of_eq_of_lt ?_ ((hProd5 (F k).b' _).trans_lt d)
-    rw [sub_mul, mul_assoc (s' ^ k), ← mul_assoc (criterion_of_coordinate_denominators _ (e k)), ← map_mul, (F k).inv, map_one, one_mul, hPowMulPow, ← add_assoc, ← hj,
+    rw [sub_mul, mul_assoc (s' ^ k), ← mul_assoc (ratMatrixCastHom _ (e k)), ← map_mul, (F k).inv, map_one, one_mul, hPowMulPow, ← add_assoc, ← hj,
       map_mul]
     simp only [mul_assoc]
 

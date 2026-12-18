@@ -1,6 +1,10 @@
 /- Reading edition
-Derives local bounds from a chart cover for a nonzero family of functions using finitely
-many tuples with nonvanishing logarithmic Jacobians.
+Proves `LocalBoundsFromChartCover`. It enumerates index triples for which `P.logJacobian2 (C.u
+...)` is nonzero. It forms a finite generator set from coordinates, functions, logarithmic
+Jacobians, chart coordinates, and their inverses. For `z` containing these generators in `z.A`, it
+applies `exists_finite_place_chart_bounds` and `exists_infinite_place_chart_bounds`. It assembles
+their conclusions at finite and infinite places with the stated bound. Warning: `C.hPair6` is a
+natural-number index bound, not a hypothesis.
 -/
 
 module
@@ -19,7 +23,7 @@ theorem local_bounds_from_chart_cover : LocalBoundsFromChartCover := by
     by_contra h
     push_neg at h
     exact hf (funext h)
-  obtain ⟨j₀, hJ0Proper⟩ := P.proper
+  obtain ⟨j₀, hAevalGNeZero⟩ := P.proper
   obtain ⟨Lr, hLr⟩ := exists_uniform_nat_aeval_bound C.r
   obtain ⟨bound, hLc⟩ := exists_uniform_nat_aeval_bound fun q : Fin C.hPair6 × Fin N × Fin C.pairing_radical_bound => C.c q.1 q.2.1 q.2.2
   let e := (Fintype.equivFin
@@ -43,24 +47,24 @@ theorem local_bounds_from_chart_cover : LocalBoundsFromChartCover := by
   have hf : ∀ i, f i ∈ z.A := fun i => mem (.inr (.inl (.inl i)))
   have hfi : (f i₀)⁻¹ ∈ z.A := mem (.inr (.inl (.inr true)))
   have hgi : (aeval P.x (P.g j₀))⁻¹ ∈ z.A := mem (.inr (.inl (.inr false)))
-  have hUMem : ∀ t a l, P.logJacobian2 (C.u t a l) ∈ z.A := fun t a l => mem (.inr (.inr (.inl (.inl (t, a, l)))))
+  have hLogJacobianMem : ∀ t a l, P.logJacobian2 (C.u t a l) ∈ z.A := fun t a l => mem (.inr (.inr (.inl (.inl (t, a, l)))))
   have hJi : ∀ t a l, (P.logJacobian2 (C.u t a l))⁻¹ ∈ z.A :=
     fun t a l => mem (.inr (.inr (.inl (.inr (t, a, l)))))
   have hu : ∀ t a l i, C.u t a l i ∈ z.A := fun t a l i => mem (.inr (.inr (.inr (.inl (t, a, l, i)))))
   have hui : ∀ t a l i, (C.u t a l i)⁻¹ ∈ z.A := fun t a l i => mem (.inr (.inr (.inr (.inr (t, a, l, i)))))
   have hy : z.val (f i₀) ≠ 0 := (val_inv_and_ne_zero3 z (hf i₀) hfi hi₀).2
-  choose chosenPoint2 finiteUnit hFiniteBound5 hbF huF using fun w : FinitePlace F =>
-    exists_finite_place_chart_bounds P C z hx hxi hf hUMem hu hui hy (R := C.den * (C.hPair6 * C.pairing_radical_bound * Lr * bound + 1))
+  choose finiteChart finitePairingIndex hFiniteLogJacobianNeZero hbF huF using fun w : FinitePlace F =>
+    exists_finite_place_chart_bounds P C z hx hxi hf hLogJacobianMem hu hui hy (R := C.den * (C.hPair6 * C.pairing_radical_bound * Lr * bound + 1))
       (Dvd.intro _ rfl) w
-  choose infiniteChart aI hInfiniteBound4 hB7 using fun w : InfinitePlace F =>
-    exists_infinite_place_chart_bounds P C z hx hxi hf hUMem hy (R := C.den * (C.hPair6 * C.pairing_radical_bound * Lr * bound + 1)) w
+  choose infiniteChart aI hInfiniteLogJacobianNeZero hB7 using fun w : InfinitePlace F =>
+    exists_infinite_place_chart_bounds P C z hx hxi hf hLogJacobianMem hy (R := C.den * (C.hPair6 * C.pairing_radical_bound * Lr * bound + 1)) w
       (fun t ξ hξ => hLr t F w ξ hξ) (fun t i a ξ hξ => hLc (t, i, a) F w ξ hξ)
       (le_trans (Nat.le_succ _) (Nat.le_mul_of_pos_left _ C.den_pos))
-  refine ⟨fun h => hy (congrFun h i₀), fun a => (val_inv_and_ne_zero3 z (hUMem _ _ _) (hJi _ _ _) (e a).2).2,
+  refine ⟨fun h => hy (congrFun h i₀), fun a => (val_inv_and_ne_zero3 z (hLogJacobianMem _ _ _) (hJi _ _ _) (e a).2).2,
     fun a i => (val_inv_and_ne_zero3 z (hu _ _ _ _) (hui _ _ _ _) (C.unit _ _ _ i).1).2, ⟨j₀, ?_⟩,
-    fun l w => e.symm ⟨(infiniteChart w, aI w, l), hInfiniteBound4 w l⟩, fun l w => e.symm ⟨(chosenPoint2 w, finiteUnit w, l), hFiniteBound5 w l⟩, ?_, ?_, ?_⟩
+    fun l w => e.symm ⟨(infiniteChart w, aI w, l), hInfiniteLogJacobianNeZero w l⟩, fun l w => e.symm ⟨(finiteChart w, finitePairingIndex w, l), hFiniteLogJacobianNeZero w l⟩, ?_, ?_, ?_⟩
   · rw [← (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).2]
-    exact (val_inv_and_ne_zero3 z (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).1 hgi hJ0Proper).2
+    exact (val_inv_and_ne_zero3 z (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).1 hgi hAevalGNeZero).2
   · intro w i
     simpa only [Equiv.apply_symm_apply] using hB7 w i
   · intro w i

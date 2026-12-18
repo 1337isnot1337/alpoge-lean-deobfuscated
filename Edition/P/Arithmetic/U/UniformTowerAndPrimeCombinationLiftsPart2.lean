@@ -119,7 +119,7 @@ def hasPrimeCombinationLifts {A : ArithmeticModel} (d : DegreeTheory A)
           (badLocus.card : ℝ) ≤ t⁻¹ ^ 5 *
             ((Finset.Icc ⌈J ^ C₀⌉₊ ⌊2 * J ^ C₀⌋₊).filter Nat.Prime).card ∧
           ∀ (p : Nat.Primes) h h', p.1 ∉ badLocus → ∀ (E : SampleDomain → ZMod ((p : ℕ) ^ n)) (I : Finset CoordSlot), Uniform2 E →
-            CoordIndex.On2 (Setoid.ker E) I → CoordIndex.On2 (Setoid.ker L) I →
+            ConfigPartition.DependsOnlyOn (Setoid.ker E) I → ConfigPartition.DependsOnlyOn (Setoid.ker L) I →
             finiteProb I (fun ω => E ω ≠ L ω) ≤ J⁻¹ ^ 4 →
             dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
               2 * t⁻¹ ^ 5
@@ -153,7 +153,7 @@ theorem prime_combination_lifts_of_params {A : ArithmeticModel} (d : DegreeTheor
       _ ≤ J := by rwa [← pow_mul]
   have H := fun l hl hl' => all ⟨J, l⟩ (ok l hl hl')
   clear all ok hT hLogPowLe4 hSevenLeT
-  have e_t : ∀ s : Sc, encoding_of_combined_input s = t := fun _ => rfl
+  have e_t : ∀ s : Sc, constT s = t := fun _ => rfl
   intro Λ hΛ hd
   have hη : (0 : ℝ) < t⁻¹ ^ 2 := by positivity
   have hInvSqLt : t⁻¹ ^ 2 < 1 / 4 := by

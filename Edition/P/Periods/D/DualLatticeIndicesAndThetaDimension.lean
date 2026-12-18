@@ -19,19 +19,19 @@ private theorem linearIndependent_symplectic_chars {ι : Type} (y : ι → V (Fi
   let χ : ι → Multiplicative Λ →* ℂ := fun i =>
     { toFun := fun l => ex (2 * sym (y i) l.toAdd.1)
       map_one' := by simp [sym, ex]
-      map_mul' := fun l l' => by simp [hBetaLe5.sym_add_right, mul_add, hBetaLe5.ex_add] }
+      map_mul' := fun l l' => by simp [PiIExponential.sym_add_right, mul_add, PiIExponential.ex_add] }
   suffices inj : Function.Injective χ from (linearIndependent_monoidHom (Multiplicative Λ) ℂ).comp χ inj
   refine fun i j e => hy i j fun l hl => exists_int_of_ex_two_mul (r := sym (y i - y j) l) ?_
   have e' : ex (2 * sym (y i) l) = ex (2 * sym (y j) l) := by
     simpa only [χ, MonoidHom.coe_mk, OneHom.coe_mk, toAdd_ofAdd] using DFunLike.congr_fun e (.ofAdd ⟨l, hl⟩)
   have sum : ((2 * sym (y i - y j) l : ℝ) : ℂ) + 2 * sym (y j) l = 2 * sym (y i) l := by
-    rw [sub_eq_add_neg, hBetaLe5.sym_add_left, hBetaLe5.sym_neg_left]
+    rw [sub_eq_add_neg, PiIExponential.sym_add_left, PiIExponential.sym_neg_left]
     push_cast
     ring
-  exact mul_right_cancel₀ (hBetaLe5.ex_ne_zero _) ((hBetaLe5.ex_add _ _).symm.trans ((congrArg ex sum).trans (e'.trans (one_mul _).symm)))
+  exact mul_right_cancel₀ (PiIExponential.ex_ne_zero _) ((PiIExponential.ex_add _ _).symm.trans ((congrArg ex sum).trans (e'.trans (one_mul _).symm)))
 
 private noncomputable def scaledLatticeHom (g δ : ℕ) : (Fin g → ℤ) × (Fin g → ℤ) →+ V (Fin g) :=
-  .mk' (fun l => (δ : ℝ)⁻¹ • localShiftPoint l) fun l l' => by rw [hBetaLe5.latticePoint_add, smul_add]
+  .mk' (fun l => (δ : ℝ)⁻¹ • localShiftPoint l) fun l l' => by rw [PiIExponential.latticePoint_add, smul_add]
 
 private theorem index_nsmul_range_eq_pow (g δ : ℕ) :
     (nsmulAddMonoidHom (α := (Fin g → ℤ) × (Fin g → ℤ)) δ).range.index = δ ^ (2 * g) := by
@@ -40,14 +40,14 @@ private theorem index_nsmul_range_eq_pow (g δ : ℕ) :
 private theorem standard_lattice_le_symplectic_dual (le : Λ ≤ integerPointSubgroup g) : integerPointSubgroup g ≤ dualLattice2 Λ := by
   rintro _ ⟨l, rfl⟩ y hy
   obtain ⟨l', rfl⟩ := le hy
-  exact ⟨_, hBetaLe5.sym_latticePoint l l'⟩
+  exact ⟨_, PiIExponential.sym_latticePoint l l'⟩
 
 private theorem dual_index_mul_comap_index (δ₀ : δ ≠ 0) (le : Λ ≤ integerPointSubgroup g) (exponent : ∀ l, δ • localShiftPoint l ∈ Λ) :
     (integerPointSubgroup g).relIndex (dualLattice2 Λ) * ((dualLattice2 Λ).comap (scaledLatticeHom g δ)).index = δ ^ (2 * g) := by
   have δ₁ : (δ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 δ₀
   have h₁ : dualLattice2 Λ ≤ (scaledLatticeHom g δ).range := fun y hy => by
     obtain ⟨l, hl⟩ := exists_int_pair_of_integral_symp (x := (δ : ℝ) • y) fun l => (hy _ (exponent l)).elim fun n e => ⟨-n, by
-      rw [hBetaLe5.sym_smul_right, ← hBetaLe5.sym_smul_left, hBetaLe5.sym_antisymm, Nat.cast_smul_eq_nsmul, e, Int.cast_neg]⟩
+      rw [PiIExponential.sym_smul_right, ← PiIExponential.sym_smul_left, PiIExponential.sym_antisymm, Nat.cast_smul_eq_nsmul, e, Int.cast_neg]⟩
     exact ⟨l, ((eq_inv_smul_iff₀ δ₁).2 hl).symm⟩
   have h₂ : (integerPointSubgroup g).comap (scaledLatticeHom g δ) = (nsmulAddMonoidHom δ).range := by
     refine AddSubgroup.ext fun m => exists_congr fun l => ((eq_inv_smul_iff₀ δ₁).trans ?_)
@@ -74,16 +74,16 @@ theorem card_le_of_independent_periodic_family (h : CellAssignment Ω) (hN : Eve
   have hTranslate : ∀ p, ∀ l ∈ Λ, translateWitt q ((N : ℝ) • l) (G p) = ex (2 * sym (y p.1) l) • G p := fun p l hl => by
     simp only [G]
     conv_rhs => rw [← period p.2 l hl]
-    rw [translate_translate2, translate_translate2, smul_smul, ← hBetaLe5.ex_add, add_comm ((N : ℝ) • l), hBetaLe5.sym_antisymm ((N : ℝ) • l), hBetaLe5.sym_smul_left,
-      hBetaLe5.sym_smul_right]
+    rw [translate_translate2, translate_translate2, smul_smul, ← PiIExponential.ex_add, add_comm ((N : ℝ) • l), PiIExponential.sym_antisymm ((N : ℝ) • l), PiIExponential.sym_smul_left,
+      PiIExponential.sym_smul_right]
     congr 2
     push_cast
     field_simp
     ring
   have sec : ∀ p, IsWeightedAutomorphic (N * δ) Ω q (G p) := fun p => ⟨(holomorphic p.2).translateWitt h _, fun l => by
     rw [Nat.cast_mul, mul_smul, Nat.cast_smul_eq_nsmul ℝ δ, hTranslate p _ (exponent l), ← Nat.cast_smul_eq_nsmul ℝ δ,
-      show y p.1 = (δ : ℝ)⁻¹ • localShiftPoint p.1.out from rfl, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, inv_mul_cancel_left₀ δ₁,
-      hBetaLe5.sym_latticePoint, Complex.ofReal_intCast, ex_two_mul_int, one_smul]⟩
+      show y p.1 = (δ : ℝ)⁻¹ • localShiftPoint p.1.out from rfl, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, inv_mul_cancel_left₀ δ₁,
+      PiIExponential.sym_latticePoint, Complex.ofReal_intCast, ex_two_mul_int, one_smul]⟩
   have indep : LinearIndependent ℂ G := Fintype.linearIndependent_iff.2 fun c hc => by
     have χ := linearIndependent_symplectic_chars (Λ := Λ) y fun x x' e => by
       rw [← x.out_eq, ← x'.out_eq]
@@ -100,7 +100,7 @@ theorem card_le_of_independent_periodic_family (h : CellAssignment Ω) (hN : Eve
     refine Fintype.linearIndependent_iff.1 hi (fun i => c (x, i)) (funext fun a => ?_) i
     have e := zero (a - (q * N : ℝ)⁻¹ • y x) x
     simp only [G, translateWitt, sub_add_cancel, mul_left_comm (c _), ← Finset.mul_sum] at e
-    simpa using (mul_eq_zero.1 e).resolve_left (hBetaLe5.ex_ne_zero _)
+    simpa using (mul_eq_zero.1 e).resolve_left (PiIExponential.ex_ne_zero _)
   have count := IsWeightedAutomorphic.card_le_of_linearIndependent2 h (hN.mul_right δ) (mul_ne_zero N₀ δ₀) q₀ sec indep
   rw [Fintype.card_prod, ← Nat.card_eq_fintype_card, ← AddSubgroup.index, Fintype.card_fin, mul_pow N, ← mul_assoc,
     mul_pow, ← pow_mul, ← index, ← mul_assoc, mul_comm D.index] at count
@@ -125,7 +125,7 @@ theorem dual_relIndex_ne_zero_and_sq_le (δ₀ : δ ≠ 0) (le : Λ ≤ integerP
   have χ := linearIndependent_symplectic_chars (Λ := L) (fun x : dualLattice2 Λ ⧸ L.addSubgroupOf _ => x.out.1) fun x x' e => by
     rw [← x.out_eq, ← x'.out_eq]
     obtain ⟨l, hl⟩ := exists_int_pair_of_integral_symp fun l => (e _ ⟨l, rfl⟩).elim fun n e => ⟨-n, by
-      rw [hBetaLe5.sym_antisymm, Int.cast_neg, ← e]
+      rw [PiIExponential.sym_antisymm, Int.cast_neg, ← e]
       rfl⟩
     refine (QuotientAddGroup.eq.2 (AddSubgroup.mem_addSubgroupOf.2 ?_)).symm
     exact ⟨l, by simpa [neg_add_eq_sub] using hl.symm⟩
@@ -136,8 +136,8 @@ theorem dual_relIndex_ne_zero_and_sq_le (δ₀ : δ ≠ 0) (le : Λ ≤ integerP
     funext x l
     obtain ⟨m, hm⟩ := QuotientAddGroup.mk_out_eq_add (Λ.addSubgroupOf L) l
     obtain ⟨n, hn⟩ := x.out.2 _ m.2
-    refine hBetaLe5.ex_eq_of_sub_even n ?_
-    rw [hm, AddSubgroup.coe_add, hBetaLe5.sym_add_right, show sym x.out.1 m.1.1 = n from hn]
+    refine PiIExponential.ex_eq_of_sub_even n ?_
+    rw [hm, AddSubgroup.coe_add, PiIExponential.sym_add_right, show sym x.out.1 m.1.1 = n from hn]
     push_cast
     ring
   simpa only [Module.finrank_fintype_fun_eq_card, ← Nat.card_eq_fintype_card, AddSubgroup.relIndex, AddSubgroup.index]

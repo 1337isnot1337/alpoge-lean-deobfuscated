@@ -14,7 +14,7 @@ open Siegel2 (MatrixFamily toR intToRat hcLe2 SymplecticIndex)
 open E (ComplexSubfield)
 open AdicBranch (IsIntegralAutomorph CombinedMaskIndex cartan_form_lie_y)
 open LinearGroup.ResidueSubspaceFamily (taggedConsistencyRows basisCombination_map latticeMap_apply)
-variable {n g l : ℕ} [hl : Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g}
+variable {n g l : ℕ} [hl : Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g}
   {σ σ' : IsIntegralAutomorph} {a : SquareMatrix D.n ℤ_[l]} {b b' : MatrixFamily g ℤ_[l]} {k k' : ComplexSubfield} (P : Place2 l)
 
 def hFlatRep (j : ℕ) : MatrixFamily g ℤ_[l] →+* MatrixFamily g (ZMod (l ^ j)) := (toZModPow j).mapMatrix
@@ -24,8 +24,8 @@ lemma exists_factor_of_reduction_eq {j : ℕ} (h : hFlatRep j b = hFlatRep j b')
     ((map_sub _ _ _).trans (sub_eq_zero.2 (congrFun (congrFun h i) i')) : toZModPow j (b i i' - b' i i') = 0))
   exact ⟨of c, Matrix.ext e⟩
 def BlockStatementFamily (σ : IsIntegralAutomorph) (τ : Siegel2.CoordinateFamily g) (b : MatrixFamily g ℤ_[l]) : Prop :=
-  ∃ v, Siegel2.GaloisCompatibleData σ τ τ v ∧ Siegel2.CongruentMod 3 (v 3) 1 ∧ ∀ j, hFlatRep j b = Siegel2.hErrorNonneg2.gatherAt _ (v (l ^ j))
-lemma exists_padic_matrix_of_reductions {v} (m : Siegel2.GaloisCompatibleData σ τ τ v) : ∃ b : MatrixFamily g ℤ_[l], ∀ j, hFlatRep j b = Siegel2.hErrorNonneg2.gatherAt _ (v (l ^ j)) := by
+  ∃ v, Siegel2.GaloisCompatibleData σ τ τ v ∧ Siegel2.CongruentMod 3 (v 3) 1 ∧ ∀ j, hFlatRep j b = Siegel2.ThetaAndLieBounds.gatherAt _ (v (l ^ j))
+lemma exists_padic_matrix_of_reductions {v} (m : Siegel2.GaloisCompatibleData σ τ τ v) : ∃ b : MatrixFamily g ℤ_[l], ∀ j, hFlatRep j b = Siegel2.ThetaAndLieBounds.gatherAt _ (v (l ^ j)) := by
   have h : ∀ k k' i, (l : ℤ) ^ i ∣ v (l ^ (i + 1)) k k' - v (l ^ i) k k' := fun k k' i => dvd_sub_comm.1 (by
     exact_mod_cast m.action_entry_compatible _ _ blockProjectionMatrix (pow_dvd_pow l i.le_succ) k k')
   exact ⟨fun k k' => ofIntSeq _ (isCauSeq_padicNorm_of_pow_dvd_sub _ l (h k k')), fun j => Matrix.ext fun k k' =>
@@ -33,20 +33,20 @@ lemma exists_padic_matrix_of_reductions {v} (m : Siegel2.GaloisCompatibleData σ
 section
 variable (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds)
 include l1 routing_lower_bound
-lemma blockStatement_reduction_eq (h : BlockStatementFamily σ τ b) {v} (m : Siegel2.GaloisCompatibleData σ τ τ v) (c : Siegel2.CongruentMod 3 (v 3) 1) (j : ℕ) : hFlatRep j b = Siegel2.hErrorNonneg2.gatherAt _ (v (l ^ j)) :=
+lemma blockStatement_reduction_eq (h : BlockStatementFamily σ τ b) {v} (m : Siegel2.GaloisCompatibleData σ τ τ v) (c : Siegel2.CongruentMod 3 (v 3) 1) (j : ℕ) : hFlatRep j b = Siegel2.ThetaAndLieBounds.gatherAt _ (v (l ^ j)) :=
   h.elim fun _ h => (h.2.2 j).trans (reductions_agree_of_same_action l1 routing_lower_bound m h.1 c h.2.1 blockProjectionMatrix)
 lemma hom (i : C.Support2 k y) (le : k ≤ k') (h : ∀ σ ∈ hgLe2 k', ∃ v, Siegel2.GaloisCompatibleData σ τ τ v ∧ Siegel2.CongruentMod 3 (v 3) 1) :
     ∃ (a : hgLe2 k' →* SquareMatrix D.n ℤ_[l]) (b : hgLe2 k' →* MatrixFamily g ℤ_[l]), ∀ σ, CombinedMaskIndex C σ.1 y y (a σ) ∧ BlockStatementFamily σ.1 τ (b σ) := by
   choose a ha using fun σ : hgLe2 k' => exists_padic_rep_of_fixed_field (p := l) (F := k.toSubfield) ⟨i.1, i.2.2⟩ fun z m => σ.2 z (le m)
   choose v v1 v2 using fun σ : hgLe2 k' => h σ σ.2
   choose b hb using fun σ => exists_padic_matrix_of_reductions (l := l) (v1 σ)
-  have o := (Siegel2.GaloisActionOnDomainPoints.galois_composition_and_level_four l1 routing_lower_bound g).2 1 τ (v1 1).src (.inl (Siegel2.hErrorNonneg2.congr_iff_reduce_eq.2 rfl))
+  have o := (Siegel2.GaloisActionOnDomainPoints.galois_composition_and_level_four l1 routing_lower_bound g).2 1 τ (v1 1).src (.inl (Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.2 rfl))
   rw [(routing_lower_bound g).1, show intToRat (1 : Siegel2.SubFamily g).1 = 1 from Matrix.map_one _ rfl rfl, ((routing_lower_bound g).2.2.1 τ).1] at o
   exact ⟨⟨⟨a, padic_rep_unique (ha 1) (by simpa [EntrywiseAnalyticAt.P.arithmeticAction_one_apply] using mk_one (C := C) (p := l) i.1 (one_mem _))⟩, fun σ σ' =>
-    padic_rep_unique (ha _) (combinedMaskIndex_comp (ha σ') (ha σ))⟩, ⟨⟨b, padic_matrix_ext_of_reductions fun j => (blockStatement_reduction_eq l1 routing_lower_bound ⟨_, v1 1, v2 1, hb 1⟩ o (Siegel2.hErrorNonneg2.congr_iff_reduce_eq.2 rfl) j).trans
+    padic_rep_unique (ha _) (combinedMaskIndex_comp (ha σ') (ha σ))⟩, ⟨⟨b, padic_matrix_ext_of_reductions fun j => (blockStatement_reduction_eq l1 routing_lower_bound ⟨_, v1 1, v2 1, hb 1⟩ o (Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.2 rfl) j).trans
       ((map_one _).trans (map_one _).symm)⟩, fun σ σ' => padic_matrix_ext_of_reductions fun j => (blockStatement_reduction_eq l1 routing_lower_bound ⟨_, v1 _, v2 _, hb _⟩
-        ((Siegel2.GaloisActionOnDomainPoints.galois_composition_and_level_four l1 routing_lower_bound g).1 _ _ _ _ _ _ _ (v1 σ') (v1 σ)) (Siegel2.hErrorNonneg2.congr_iff_reduce_eq.2 (by
-          rw [map_mul, Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 (v2 σ), Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 (v2 σ'), ← map_mul, mul_one])) j).trans (by
+        ((Siegel2.GaloisActionOnDomainPoints.galois_composition_and_level_four l1 routing_lower_bound g).1 _ _ _ _ _ _ _ (v1 σ') (v1 σ)) (Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.2 (by
+          rw [map_mul, Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 (v2 σ), Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 (v2 σ'), ← map_mul, mul_one])) j).trans (by
             simp only [map_mul, hb])⟩, fun σ => ⟨ha σ, _, v1 σ, v2 σ, hb σ⟩⟩
 end
 def matrix_point_norm_two_sided : ℤ_[l] →+* ℂ := P.j.comp Coe.ringHom
@@ -150,7 +150,7 @@ lemma localShiftPoint {m : ℕ} (h : ∀ a, matrixCentralizer a ∈ U → ∃ A,
   ext i j
   simpa [intToRat] using congrArg (Rat.cast : ℚ → ℂ) (congrFun (congrFun (e a p) i) j)
 lemma intertwines_on_degreeBlock (hAuxInput13 : LinearGroup.SelfCorrespondencePreservesLeafSpace) (t : D.IsMinimalLie U y) {m : ℕ} (m0 : m ≠ 0) (h : ∀ a, matrixCentralizer a ∈ U → ∃ A, intToRat A = (m : ℚ) • ρ (matrixCentralizer a))
-    (hSelfRel : CombinedMaskIndex C σ y y a) {u v} (mu : C.GaloisCompatibleData σ y y u) (hb : ∀ j, hFlatRep j b = Siegel2.hErrorNonneg2.gatherAt _ (v (l ^ j))) (localReg : CongruenceCompatible U ρ u v) :
+    (hSelfRel : CombinedMaskIndex C σ y y a) {u v} (mu : C.GaloisCompatibleData σ y y u) (hb : ∀ j, hFlatRep j b = Siegel2.ThetaAndLieBounds.gatherAt _ (v (l ^ j))) (localReg : CongruenceCompatible U ρ u v) :
     ∀ x ∈ degreeBlock U, b.map (matrix_point_norm_two_sided P) * guardedPhi ρ ℂ x = guardedPhi ρ ℂ (a.map (matrix_point_norm_two_sided P) *ᵥ x) * b.map (matrix_point_norm_two_sided P) := fun x hx => by
   obtain ⟨B, hBSpec, hBAux⟩ := localShiftPoint h
   obtain ⟨d, d0, localReg⟩ := localReg
@@ -164,10 +164,10 @@ lemma intertwines_on_degreeBlock (hAuxInput13 : LinearGroup.SelfCorrespondencePr
     have c : ∀ x, matrixCentralizer x ∈ U → matrixCentralizer (m • x) ∈ U ∧ intToRat (d • taggedConsistencyRows ℤ B x) = (d : ℚ) • ρ (matrixCentralizer (m • x)) := fun x p => by
       rw [show matrixCentralizer (m • x) = (m : ℚ) • matrixCentralizer x from funext fun i => by simp [matrixCentralizer], map_smul, ← hBSpec x p]
       exact ⟨U.smul_mem _ p, Siegel2.GaloisActionOnDomainPoints.intToRat_smul d _⟩
-    have := Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 (localReg _ blockProjectionMatrix _ _ _ _ (c x hx).1 (c z hOneLeZ2).1 (fun i => by
+    have := Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 (localReg _ blockProjectionMatrix _ _ _ _ (c x hx).1 (c z hOneLeZ2).1 (fun i => by
       rw [mulVec_smul, ← smul_sub]; exact (dvd_of_hat_eq_zero i).mul_left m) (c x hx).2 (c z hOneLeZ2).2)
     have r : ∀ x, hFlatRep j (taggedConsistencyRows _ B x) = taggedConsistencyRows _ B (toZModPow (p := l) j ∘ x) := fun x => basisCombination_map _ x
-    have r' : ∀ x, Siegel2.hErrorNonneg2.gatherAt (l ^ j) (taggedConsistencyRows _ B x) = taggedConsistencyRows _ B (intCastVec _ x) := fun x => basisCombination_map _ x
+    have r' : ∀ x, Siegel2.ThetaAndLieBounds.gatherAt (l ^ j) (taggedConsistencyRows _ B x) = taggedConsistencyRows _ B (intCastVec _ x) := fun x => basisCombination_map _ x
     simp only [map_mul, map_nsmul, mul_smul_comm, smul_mul_assoc, r, r', hb, ringHom_comp_intCast] at this ⊢
     rwa [reduce2 (gatherAt_eq_of_congr hSelfRel mu hProductPos (dvd_mul_left _ _) LinearGroup.congr_refl2), dvd_sub_iff_reduction_eq.1 fun i => (Int.natCast_dvd_natCast.2 (dvd_mul_left _ d)).trans (dvd_of_hat_eq_zero i)])
   replace e : b * taggedConsistencyRows _ B (intCastVec _ x) = taggedConsistencyRows _ B (a *ᵥ intCastVec _ x) * b :=
@@ -191,15 +191,15 @@ lemma height_bound_of_growth_and_placement (l1 : Siegel2.coefficientNorm2) (rout
   obtain ⟨Q, cartanForm_map_one, complement_mul_add⟩ := hom_isSaturated (U.map (φ ∘ₗ ρ))
   let M : Submodule ℤ_[l] (MatrixFamily g ℤ_[l]) := ⟨W.toAddSubmonoid.comap (matrix_point_norm_two_sided P).mapMatrix, fun c b m => show (c • b).map (matrix_point_norm_two_sided P) ∈ W from Set.mem_of_eq_of_mem
     (Matrix.map_smul' (matrix_point_norm_two_sided P) c b (map_mul (matrix_point_norm_two_sided P))) (W.smul_mem ⟨_, padicInt_image_mem_valuationSubring P c⟩ m)⟩
-  have r : ∀ j A, hFlatRep j ((Int.castRingHom ℤ_[l]).mapMatrix A) = Siegel2.hErrorNonneg2.gatherAt (g := g) _ A := fun j A => Matrix.ext fun _ _ => map_intCast (toZModPow j) _
+  have r : ∀ j A, hFlatRep j ((Int.castRingHom ℤ_[l]).mapMatrix A) = Siegel2.ThetaAndLieBounds.gatherAt (g := g) _ A := fun j A => Matrix.ext fun _ _ => map_intCast (toZModPow j) _
   have k : ∀ A, intToRat A ∈ ρ '' U → (t : ℂ) • A.map (Int.cast : ℤ → ℂ) ∈ W := fun A m => by
     have : (Int.castRingHom ℤ_[l]).mapMatrix (t • A) ∈ M := extended_group_law_consequences fun j => by
       obtain ⟨B, m, e⟩ := h.2 A m _ (blockProjectionMatrix (p := l) (j := j))
       obtain ⟨b, p, q⟩ := (AddSubgroup.closure_le ((M.toAddSubgroup.map (hFlatRep j).toAddMonoidHom).comap
-        (Siegel2.hErrorNonneg2.gatherAt (l ^ j)).toAddMonoidHom)).2 (by
+        (Siegel2.ThetaAndLieBounds.gatherAt (l ^ j)).toAddMonoidHom)).2 (by
           rintro _ ⟨σ, v, s, m, c, rfl⟩
           exact (w σ s v m).imp fun b p => ⟨p.2, blockStatement_reduction_eq l1 routing_lower_bound p.1 m c j⟩) m
-      exact ⟨b, p, (r j _).trans ((Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 e).trans q.symm)⟩
+      exact ⟨b, p, (r j _).trans ((Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 e).trans q.symm)⟩
     exact Set.mem_of_eq_of_mem (y := (matrix_point_norm_two_sided P).mapMatrix ((Int.castRingHom ℤ_[l]).mapMatrix (t • A))) (Matrix.ext fun i j =>
       ((map_intCast (matrix_point_norm_two_sided P) (t * A i j)).trans ((Int.cast_mul _ _).trans (congrArg (· * _) (Int.cast_natCast t)))).symm) this
   have e : guardedPhi ρ ℂ x = ∑ q : SymplecticIndex g × SymplecticIndex g, guardedPhi ρ ℂ x q.1 q.2 • (of fun i j => Q (i, j) q).map (Int.cast : ℤ → ℂ) := by

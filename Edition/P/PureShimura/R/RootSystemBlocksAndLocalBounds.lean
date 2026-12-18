@@ -9,13 +9,13 @@ import P.PureShimura.A.ArithmeticPointBoundInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm)
 open Transfer4 (Lower2)
 open E (ComplexSubfield IsMinimalFlat)
 open GeometricPointStabilizers (AllIntegral FrameworkConditions IsEquivariantEmbedding DiagonalTorsion ExplicitAbc respectsWeights toFamily2 hScaledBound)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open W (isIrreducibleDatum)
 
 section
@@ -118,7 +118,7 @@ def divisorCountBounds : Prop := ∀ k : ℕ, ∃ c : ℕ, ∀ N : ℕ, 0 < N �
 
 def IsIntegralWithDenom {a b : Type} (q : ℕ) (A : Matrix a b ℂ) : Prop := ∀ i, AllIntegral (((q : ℂ) • A) i)
 def entriesInField {a b : Type} (F : ComplexSubfield) (A : Matrix a b ℂ) : Prop := ∀ i j, A i j ∈ F
-structure firstRadius {D : Datum2} (x : Vec2 D.n ℝ) {𝔱 : ShiftedBaseIndex D.n} (δ : SquareMatrix D.n ℚ) (R : RootDecomposition D.L (degreeBlock 𝔱)) (F : ComplexSubfield) (q : ℕ) : Prop where
+structure firstRadius {D : Datum2} (x : Vec2 D.n ℝ) {𝔱 : RationalSubspace D.n} (δ : SquareMatrix D.n ℚ) (R : RootDecomposition D.L (degreeBlock 𝔱)) (F : ComplexSubfield) (q : ℕ) : Prop where
   pt : D.IsAdmissibleExtension 𝔱 x ∧ 0 < q ∧ Lie.IsSpecialPoint F
   pr : ∀ i, R.π i ∈ Algebra.adjoin ℂ {hMem8 δ} ∧ IsIntegralWithDenom q (R.π i) ∧ entriesInField F (R.π i) ∧ (∀ j, R.z i j ∈ F) ∧
     (R.π i).map star = R.π (R.conjIndex2 i) ∧ ∀ σ : ℂ ≃+* ℂ, ∃ j, (R.π i).map σ = R.π j
@@ -126,16 +126,16 @@ structure firstRadius {D : Datum2} (x : Vec2 D.n ℝ) {𝔱 : ShiftedBaseIndex D
 def BoundedDenominatorStatement : Prop := ∀ D : Datum2, isIrreducibleDatum D → ∃ c : ℕ, ∀ y U t (E : ℕ) x 𝔱 δ, DiagonalTorsion D y U t E x 𝔱 δ → ∃ (R : RootDecomposition D.L (degreeBlock 𝔱)) (q : ℕ),
   q ≤ (E + 2) ^ c ∧ firstRadius x δ R (.adjoin ℚ ((minpoly ℚ δ).rootSet ℂ)) q ∧ (minpoly ℚ δ).natDegree ≤ D.n ∧
     ∀ χ ∈ (minpoly ℚ δ).rootSet ℂ, IsIntegral ℤ (q * χ) ∧ ‖χ‖ = 1
-structure ProjectorTorusData (D : Datum2) (U 𝔱 : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (e ε : SquareMatrix D.n ℂ) (μ : Vec2 D.n ℂ) (w : GL (Fin D.n) ℂ) (q : ℕ) : Prop where
+structure ProjectorTorusData (D : Datum2) (U 𝔱 : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e ε : SquareMatrix D.n ℂ) (μ : Vec2 D.n ℂ) (w : GL (Fin D.n) ℂ) (q : ℕ) : Prop where
   fa : ε * ε = ε ∧ ε * e = e ∧ ε ∈ lieCenter D.L ℂ ∧ ∀ ω ∈ lieCenter D.L ℂ, ∃ z : ℂ, ε * ω = z • ε
   mu : μ ∈ degreeBlock 𝔱 ∧ ε *ᵥ μ = μ ∧ residualTerm2 D.L 1 μ ∧ e *ᵥ μ ≠ 0 ∧ μ - e *ᵥ μ ∈ degreeBlock (hScaledBound D U t) ∧ hScaledBound D U t ≤ 𝔱
-  ww : w ∈ G D.L ℂ ∧ w.1 * e = e ∧ (∀ a ∈ degreeBlock 𝔱, w ∈ smul_up_eq_self a) ∧ 0 < q ∧ IsIntegralWithDenom q w.1 ∧ IsIntegralWithDenom q w⁻¹.1 ∧
-    (∀ σ : ℂ ≃+* ℂ, e.map σ = e → w.1.map σ = w.1) ∧ ∀ k ∈ G D.L ℂ, (k ∈ genericFiberMap {e} → (∀ a ∈ degreeBlock (hScaledBound D U t), k ∈ smul_up_eq_self a) → k ∈ genericFiberMap {w.1}) ∧
-      ∀ a, a ≠ 0 → e *ᵥ a = a → k ∈ genericFiberMap {w.1} ⊓ smul_up_eq_self a → k ∈ genericFiberMap {e}
+  ww : w ∈ G D.L ℂ ∧ w.1 * e = e ∧ (∀ a ∈ degreeBlock 𝔱, w ∈ vecStabilizer a) ∧ 0 < q ∧ IsIntegralWithDenom q w.1 ∧ IsIntegralWithDenom q w⁻¹.1 ∧
+    (∀ σ : ℂ ≃+* ℂ, e.map σ = e → w.1.map σ = w.1) ∧ ∀ k ∈ G D.L ℂ, (k ∈ genericFiberMap {e} → (∀ a ∈ degreeBlock (hScaledBound D U t), k ∈ vecStabilizer a) → k ∈ genericFiberMap {w.1}) ∧
+      ∀ a, a ≠ 0 → e *ᵥ a = a → k ∈ genericFiberMap {w.1} ⊓ vecStabilizer a → k ∈ genericFiberMap {e}
 def centralIdempotentDataStatement : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y U t (B E q : ℕ) e x 𝔱 δ (R : RootDecomposition D.L (degreeBlock 𝔱)) F, FrameworkConditions D y U t B → IsEquivariantEmbedding D U e →
   DiagonalTorsion D y U t E x 𝔱 δ → firstRadius x δ R F q → R.BoxRow e ∧ entriesInField F e ∧ e.map star = e ∧ ∃ ε μ w q', q' ≤ (B + q + 2) ^ c ∧ ProjectorTorusData D U 𝔱 t e ε μ w q'
 def RetractionForLocalCharts : Prop := ∀ D D' : Datum2, ∃ (c : ℕ) (F₀ : ComplexSubfield), FiniteDimensional ℚ F₀ ∧ (∀ z ∈ F₀, ∀ σ : ℂ ≃+* ℂ, σ z ∈ F₀ ∧ star z = z) ∧
   ∀ y y' U U' β e e' ψ (N N' : ℕ), D.IsMinimalLie U y → D'.IsMinimalLie U' y' → ExplicitAbc ψ U U' β e e' → D.PrimePowerOrbitLocalSpec (toFamily2 D U) N → D'.PrimePowerOrbitLocalSpec (toFamily2 D' U') N' →
     productCoeff D.L D'.L e e' ψ ∧ (∀ σ : ℂ ≃+* ℂ, IsRelated2 F₀ σ (.refl ℂ) → e.map σ = e → ψ.map σ = ψ) ∧ ∀ T (R : RootDecomposition D.L T), R.BoxRow e →
       0 < c ∧ IsIntegralWithDenom (c * N ^ 2) e ∧ IsIntegralWithDenom (c * N' ^ 2) e'
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

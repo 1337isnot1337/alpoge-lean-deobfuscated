@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 
 section Weight
 
@@ -23,7 +23,7 @@ variable {σ τ S : Type} [CommRing S] (wt : σ → ℕ)
 private def weightAtLeast2 (n : ℕ) (P : MvPolynomial σ S) : Prop :=
   ∀ a ∈ P.support, n ≤ Finsupp.weight wt a
 
-private lemma weight_at_least_zero3 (n : ℕ) : weightAtLeast2 wt n (0 : MvPolynomial σ S) := by
+private lemma weight_at_least_zero (n : ℕ) : weightAtLeast2 wt n (0 : MvPolynomial σ S) := by
   simp [weightAtLeast2]
 
 private lemma weight_at_least_add {n : ℕ} {P Q : MvPolynomial σ S} (hP : weightAtLeast2 wt n P)
@@ -49,7 +49,7 @@ private lemma weight_at_least_sum {ι : Type} (s : Finset ι) (f : ι → MvPoly
     (h : ∀ i ∈ s, weightAtLeast2 wt n (f i)) : weightAtLeast2 wt n (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using weight_at_least_zero3 wt n
+  | empty => simpa using weight_at_least_zero wt n
   | insert i s hi ih =>
     rw [Finset.sum_insert hi]
     exact weight_at_least_add wt (h i (by simp)) (ih fun j hj => h j (by simp [hj]))
@@ -70,78 +70,78 @@ private lemma weighted_component_eq_zero_of_succ_le {n : ℕ} {P : MvPolynomial 
     simp [coeff_weightedHomogeneousComponent, hd, hP]
   · simp [coeff_weightedHomogeneousComponent, hd]
 
-private def HasWeightedInitialForm2 (n : ℕ) (P Q : MvPolynomial σ S) : Prop :=
+private def HasWeightedInitialForm (n : ℕ) (P Q : MvPolynomial σ S) : Prop :=
   IsWeightedHomogeneous wt Q n ∧ weightAtLeast2 wt (n + 1) (P - Q)
 
-private lemma HasWeightedInitialForm2.weight_at_least2 {n : ℕ} {P Q : MvPolynomial σ S} (h : HasWeightedInitialForm2 wt n P Q) :
+private lemma HasWeightedInitialForm.weight_at_least {n : ℕ} {P Q : MvPolynomial σ S} (h : HasWeightedInitialForm wt n P Q) :
     weightAtLeast2 wt n P := by
   have := weight_at_least_add wt (weight_at_least_of_weighted_homogeneous wt h.1) (weight_at_least_mono wt n.le_succ h.2)
   simpa using this
 
-private lemma HasWeightedInitialForm2.mul {n n' : ℕ} {P Q P' Q' : MvPolynomial σ S} (h : HasWeightedInitialForm2 wt n P Q)
-    (h' : HasWeightedInitialForm2 wt n' P' Q') : HasWeightedInitialForm2 wt (n + n') (P * P') (Q * Q') := by
+private lemma HasWeightedInitialForm.mul {n n' : ℕ} {P Q P' Q' : MvPolynomial σ S} (h : HasWeightedInitialForm wt n P Q)
+    (h' : HasWeightedInitialForm wt n' P' Q') : HasWeightedInitialForm wt (n + n') (P * P') (Q * Q') := by
   refine ⟨h.1.mul h'.1, ?_⟩
   have e : P * P' - Q * Q' = (P - Q) * P' + Q * (P' - Q') := by ring
   rw [e]
   refine weight_at_least_add wt ?_ ?_
-  · exact weight_at_least_mono wt (by omega) (weight_at_least_mul wt h.2 (h'.weight_at_least2 wt))
+  · exact weight_at_least_mono wt (by omega) (weight_at_least_mul wt h.2 (h'.weight_at_least wt))
   · exact weight_at_least_mono wt (by omega) (weight_at_least_mul wt (weight_at_least_of_weighted_homogeneous wt h.1) h'.2)
 
-private lemma HasWeightedInitialForm2.pow {n : ℕ} {P Q : MvPolynomial σ S} (h : HasWeightedInitialForm2 wt n P Q) (k : ℕ) :
-    HasWeightedInitialForm2 wt (k * n) (P ^ k) (Q ^ k) := by
+private lemma HasWeightedInitialForm.pow {n : ℕ} {P Q : MvPolynomial σ S} (h : HasWeightedInitialForm wt n P Q) (k : ℕ) :
+    HasWeightedInitialForm wt (k * n) (P ^ k) (Q ^ k) := by
   induction k with
   | zero =>
     simp only [pow_zero, zero_mul]
-    exact ⟨isWeightedHomogeneous_one S wt, by rw [sub_self]; exact weight_at_least_zero3 wt _⟩
+    exact ⟨isWeightedHomogeneous_one S wt, by rw [sub_self]; exact weight_at_least_zero wt _⟩
   | succ k ih =>
     rw [pow_succ, pow_succ, Nat.succ_mul]
     exact ih.mul wt h
 
-variable (coordWeight5 : τ → ℕ)
+variable (coordWeight : τ → ℕ)
 
 private lemma initial_form_map_monomial (f g : MvPolynomial σ S →ₐ[S] MvPolynomial τ S)
-    (hX : ∀ v, HasWeightedInitialForm2 coordWeight5 (wt v) (f (X v)) (g (X v))) (a : σ →₀ ℕ) (c : S) :
-    HasWeightedInitialForm2 coordWeight5 (Finsupp.weight wt a) (f (monomial a c)) (g (monomial a c)) := by
+    (hX : ∀ v, HasWeightedInitialForm coordWeight (wt v) (f (X v)) (g (X v))) (a : σ →₀ ℕ) (c : S) :
+    HasWeightedInitialForm coordWeight (Finsupp.weight wt a) (f (monomial a c)) (g (monomial a c)) := by
   induction a using Finsupp.induction with
   | zero =>
     simp only [map_zero, monomial_zero', algHom_C, algebraMap_eq]
-    exact ⟨isWeightedHomogeneous_C coordWeight5 c, by rw [sub_self]; exact weight_at_least_zero3 coordWeight5 _⟩
+    exact ⟨isWeightedHomogeneous_C coordWeight c, by rw [sub_self]; exact weight_at_least_zero coordWeight _⟩
   | single_add v k a _ _ ih =>
     rw [monomial_single_add, map_mul, map_mul, map_pow, map_pow, map_add, Finsupp.weight_single,
       smul_eq_mul]
-    exact ((hX v).pow coordWeight5 k).mul coordWeight5 ih
+    exact ((hX v).pow coordWeight k).mul coordWeight ih
 
 private lemma weight_and_component_map_monomial (f g : MvPolynomial σ S →ₐ[S] MvPolynomial τ S)
-    (hX : ∀ v, HasWeightedInitialForm2 coordWeight5 (wt v) (f (X v)) (g (X v))) {n : ℕ} (a : σ →₀ ℕ) (c : S)
+    (hX : ∀ v, HasWeightedInitialForm coordWeight (wt v) (f (X v)) (g (X v))) {n : ℕ} (a : σ →₀ ℕ) (c : S)
     (ha : n ≤ Finsupp.weight wt a) :
-    weightAtLeast2 coordWeight5 n (f (monomial a c)) ∧ weightedHomogeneousComponent coordWeight5 n (f (monomial a c)) =
+    weightAtLeast2 coordWeight n (f (monomial a c)) ∧ weightedHomogeneousComponent coordWeight n (f (monomial a c)) =
       g (weightedHomogeneousComponent wt n (monomial a c)) := by
   classical
-  have hc := initial_form_map_monomial wt coordWeight5 f g hX a c
-  refine ⟨weight_at_least_mono coordWeight5 ha (hc.weight_at_least2 coordWeight5), ?_⟩
+  have hc := initial_form_map_monomial wt coordWeight f g hX a c
+  refine ⟨weight_at_least_mono coordWeight ha (hc.weight_at_least coordWeight), ?_⟩
   rcases ha.eq_or_lt with h | h
   · rw [weightedHomogeneousComponent_eq_self (isWeightedHomogeneous_monomial wt a c h.symm)]
     rw [← h] at hc
     have e : f (monomial a c) = g (monomial a c) + (f (monomial a c) - g (monomial a c)) := by
       ring
-    rw [e, map_add, weightedHomogeneousComponent_eq_self hc.1, weighted_component_eq_zero_of_succ_le coordWeight5 hc.2,
+    rw [e, map_add, weightedHomogeneousComponent_eq_self hc.1, weighted_component_eq_zero_of_succ_le coordWeight hc.2,
       add_zero]
   · rw [weightedHomogeneousComponent_of_mem
       ((mem_weightedHomogeneousSubmodule _ _ _ _).2 (isWeightedHomogeneous_monomial wt a c rfl)),
 ]
     simp only [h.ne, ↓reduceIte, map_zero]
-    exact weighted_component_eq_zero_of_succ_le coordWeight5 (weight_at_least_mono coordWeight5 h (hc.weight_at_least2 coordWeight5))
+    exact weighted_component_eq_zero_of_succ_le coordWeight (weight_at_least_mono coordWeight h (hc.weight_at_least coordWeight))
 
 private lemma weight_and_component_map_of_initial_forms (f g : MvPolynomial σ S →ₐ[S] MvPolynomial τ S)
-    (hX : ∀ v, HasWeightedInitialForm2 coordWeight5 (wt v) (f (X v)) (g (X v))) {n : ℕ} {P : MvPolynomial σ S}
+    (hX : ∀ v, HasWeightedInitialForm coordWeight (wt v) (f (X v)) (g (X v))) {n : ℕ} {P : MvPolynomial σ S}
     (hP : weightAtLeast2 wt n P) :
-    weightAtLeast2 coordWeight5 n (f P) ∧
-      weightedHomogeneousComponent coordWeight5 n (f P) = g (weightedHomogeneousComponent wt n P) := by
+    weightAtLeast2 coordWeight n (f P) ∧
+      weightedHomogeneousComponent coordWeight n (f P) = g (weightedHomogeneousComponent wt n P) := by
   classical
   rw [P.as_sum]
   simp only [map_sum]
-  exact ⟨weight_at_least_sum coordWeight5 _ _ fun a ha => (weight_and_component_map_monomial wt coordWeight5 f g hX a _ (hP a ha)).1,
-    Finset.sum_congr rfl fun a ha => (weight_and_component_map_monomial wt coordWeight5 f g hX a _ (hP a ha)).2⟩
+  exact ⟨weight_at_least_sum coordWeight _ _ fun a ha => (weight_and_component_map_monomial wt coordWeight f g hX a _ (hP a ha)).1,
+    Finset.sum_congr rfl fun a ha => (weight_and_component_map_monomial wt coordWeight f g hX a _ (hP a ha)).2⟩
 
 end Weight
 
@@ -160,7 +160,7 @@ private lemma coeff_add_congr_right {p : ℕ} [Fact p.Prime] {R : Type} [CommRin
 private lemma coeff_map_add_witt_variables {p : ℕ} [Fact p.Prime] {m : ℕ} {S ι κ : Type} [CommRing S]
     (x : CoordinateFamily p ι S) (x' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1))
     (φ : CoordPolynomial S (fun _ : ι => m + 1) →+* CoordPolynomial S fun _ : κ => m + 1) (hC : ∀ s, φ (C s) = C s)
-    (hPhiX4 : ∀ v : CoordIndex (fun _ : ι => m + 1),
+    (hPhiX : ∀ v : CoordIndex (fun _ : ι => m + 1),
       φ (X v) = (x' v.1.1 - WittVector.map C (x v.1.1)).coeff v.1.2)
     (l : ι) (j : ℕ) (hj : j < m + 1) :
     (WittVector.map φ (WittVector.map C (x l) + wittVariables p (fun _ : ι => m + 1) S l)).coeff j =
@@ -171,7 +171,7 @@ private lemma coeff_map_add_witt_variables {p : ℕ} [Fact p.Prime] {m : ℕ} {S
   rw [map_add, hA, e]
   refine coeff_add_congr_right (m + 1) _ _ _ (fun i hi => ?_) j hj
   simp only [WittVector.map_coeff, wittVariables, WittVector.coeff_mk, hi, ↓reduceDIte]
-  exact hPhiX4 ⟨(l, i), hi⟩
+  exact hPhiX ⟨(l, i), hi⟩
 
 theorem perturbation_initial_form_formula : LeadingComponentPullback := by
   intro p _ m K S ι κ _ _ _ _ Q x J x' w hQ hShift
@@ -186,7 +186,7 @@ theorem perturbation_initial_form_formula : LeadingComponentPullback := by
     exact (coeff_map_add_witt_variables x x' φ (fun s => by simp [φ]) (fun v => by simp [φ]) v.1.1 v.1.2
       v.2).symm
   have hX : ∀ v : CoordIndex (fun _ : ι => m + 1),
-      HasWeightedInitialForm2 (fun v : CoordIndex (fun _ : κ => m + 1) => wittLevelWeight p m v.1.2) (wittLevelWeight p m v.1.2)
+      HasWeightedInitialForm (fun v : CoordIndex (fun _ : κ => m + 1) => wittLevelWeight p m v.1.2) (wittLevelWeight p m v.1.2)
         (φ (X v)) (ratio_scalar_descends p m J (X v)) := by
     intro v
     refine ⟨?_, ?_⟩

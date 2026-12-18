@@ -6,7 +6,7 @@ combines it with prior inputs to derive prime-to-p torsion generation.
 import P.PureShimura.B.BoundedLatticeElementsAndChartApproximation
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 MvPowerSeries
 open Lie (isAutomorphismMatrix)
 open Ideal (mem_span_singleton)
@@ -110,7 +110,7 @@ theorem gen (w : boundedFiberWitnesses) (hOrderAux : PowerSeriesLiftProperties) 
     refine ⟨of g, m', hKappa, hm, lift_exists (K.hRelation3 _ _ V.pad.2 (Ideal.mem_span_singleton_self _)) inj hX1_3, ⟨nb.pull hm, fun ψ r => ?_⟩,
       u.mono fun z _ ⟨_, _, _, _, _, _, o⟩ => o, fun φ φ' d => ?_⟩
     · rw [RingHom.coe_comp, ← Matrix.map_map, weightMinor_map]; exact (hs ψ r).map π
-    · obtain ⟨d', k⟩ := exists_derivation_pushforward exists_rat_point_near auxInput5 θ pd.2.toIsHausdorff AuxiliaryHypothesis.posDef_succ_smul_sub_of_form_le (fun i l => by
+    · obtain ⟨d', k⟩ := exists_derivation_pushforward exists_rat_point_near auxInput5 θ pd.2.toIsHausdorff AuxiliaryHypothesis.partialDeriv (fun i l => by
         rw [x1.2.2, map_add, AuxiliaryHypothesis.partial_deriv_C, zero_add]
         show pderiv i (X l) = _
         simp [pderiv_X, Pi.single_apply, eq_comm]) d
@@ -146,4 +146,4 @@ theorem weightedMaximum_holds (w : boundedFiberWitnesses) (rel : FiniteGrowthAlg
   gen w hOrderAux quarterMin e1 e2 auxInput5 hPt ga (integral_automorphism_statement_holds w rel) ty nat hgZero2 monoElt (complex_rho_grade_one_blocks w (integral_automorphism_statement_holds w rel) mem_roots_map_of_eval_eq_zero preserves_of_rel inducedMap)
     (complex_rho_grade_two_blocks w hOrderAux auxInput5 (integral_automorphism_statement_holds w rel) (basisThreePointLimit ty complexMatrixEmbedding) complexMatrixEmbedding fb cm lw orbitInput2 nb ty nat hgZero2 mem_roots_map_of_eval_eq_zero)
 
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

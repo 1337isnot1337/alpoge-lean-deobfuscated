@@ -10,17 +10,17 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 Orthogonal2 GeometricPoint2 coordLevel coordinateFamily)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 StripData GeometricPoint2 coordLevel gaussianProductMeasure)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
 section Chain
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {κ : Type} [DecidableEq κ]
 
 private theorem prod_kernel_dim_and_image_bound (V : Finset κ → M.Sub Unit) (f : κ → M.toSubmoduleModel.endomorphismAlgebra) (c : ℝ)
-    (short : ∀ I β, β ∉ I → size2 (V I ⊓ Sub.comapEnd (f β) ⊥) ≤ c)
+    (short : ∀ I β, β ∉ I → relativeDimension (V I ⊓ Sub.comapEnd (f β) ⊥) ≤ c)
     (exists_uniform_gram_eq : ∀ I β, β ∉ I → (V I).mapEnd (f β) ≤ V (insert β I)) :
     ∀ l : List κ, l.Nodup → ∀ I, (∀ β ∈ l, β ∉ I) →
-      size2 (V I ⊓ Sub.comapEnd (l.map f).prod ⊥) ≤ l.length * c ∧
+      relativeDimension (V I ⊓ Sub.comapEnd (l.map f).prod ⊥) ≤ l.length * c ∧
         (V I).mapEnd (l.map f).prod ≤ V (I ∪ l.toFinset)
   | [], _, I, _ => by
     have bot : Sub.comapEnd (1 : M.toSubmoduleModel.endomorphismAlgebra) (⊥ : M.Sub Unit) = ⊥ :=
@@ -100,12 +100,12 @@ theorem boxKernelLowerBound : boxGapReduction := by
     have := P.measurable_y (B := CoordIndex dep)
     refine P.measurableSet_truncated_strip.inter ?_
     measurability
-  have hRealLe : (coordinateFamily (coordLevel dep) (σ ^ 2)).real E ≤ size2 (S.Z.L.lift (S.X.C.cell E)) := by
+  have hRealLe : (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real E ≤ relativeDimension (S.Z.L.lift (S.X.C.cell E)) := by
     have hInterRegion : E ∩ P.admissibleRegion = E :=
       Set.inter_eq_left.2 fun ω hω β => ⟨(hω.1.1 β).1, (hω.1.2 β).1⟩
     have hInterOutsideEmpty : E ∩ (P.admissibleRegion \ P.boundedStrip) = ∅ :=
       Set.eq_empty_of_forall_notMem fun ω hω => hω.2.2 hω.1.1
-    have cell : size2 (S.X.C.cell E) = (coordinateFamily (coordLevel dep) (σ ^ 2)).real E := by
+    have cell : relativeDimension (S.X.C.cell E) = (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real E := by
       rw [← S.X.law]
       exact S.X.C.valCell E hE
     have len := (S.Z.L.length (S.X.C.cell E)).1
@@ -113,7 +113,7 @@ theorem boxKernelLowerBound : boxGapReduction := by
       ← S.X.C.cellInter _ _ hE (P.measurableSet_lower_region.diff P.measurableSet_truncated_strip), hInterRegion, hInterOutsideEmpty,
       S.X.C.cell_empty, dim_bot, sub_zero, cell] at len
     linarith
-  have hDimLe : v ≤ size2 (S.Z.box (P.Δ + 3) (2 * P.Δ + 3)) := by
+  have hDimLe : v ≤ relativeDimension (S.Z.box (P.Δ + 3) (2 * P.Δ + 3)) := by
     refine hvBound.trans (hRealLe.trans (dim_mono ((S.Z.L.lift_le _ hE).trans (S.Z.G.sub_mono_on_support ?_))))
     rintro t ⟨ω, ⟨⟨-, hω⟩, -⟩, hd⟩ - β
     have hDiffBounds := abs_le.1 (hd β)
@@ -122,16 +122,16 @@ theorem boxKernelLowerBound : boxGapReduction := by
   let V : Finset (CoordIndex dep) → S.Z.N.Sub Unit := fun I => S.Z.G.sub2 {t | ∀ β',
     scaledCoord2 p t β' - (if β' ∈ I then (⌈P.N⌉₊ : ℝ) else 0) ∈ Set.Ico (P.Δ + 3) (2 * P.Δ + 3)}
   let c := Real.exp (-(a - 1) ^ 2 / 4) * (3 * v) +
-    (coordinateFamily (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} + 1 / (2 * σ)
+    (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} + 1 / (2 * σ)
   have short : ∀ I β, β ∉ I →
-      size2 (V I ⊓ Sub.comapEnd (S.Z.ν β ^ (p ^ β.1.2 * ⌈P.N⌉₊)) ⊥) ≤ c :=
+      relativeDimension (V I ⊓ Sub.comapEnd (S.Z.ν β ^ (p ^ β.1.2 * ⌈P.N⌉₊)) ⊥) ≤ c :=
     fun I β hβ => (block p ι dep n a e σ S I β hβ).trans
       (add_le_add (add_le_add
         (mul_le_mul_of_nonneg_left (hSupport I) (Real.exp_pos _).le) le_rfl) le_rfl)
   have chain := (prod_kernel_dim_and_image_bound V (fun β => S.Z.ν β ^ (p ^ β.1.2 * ⌈P.N⌉₊)) c short
     (fun I β hβ => nu_pow_maps_shifted_box S.Z.toGradedWittAction _ _ _ I β hβ) _
     (Finset.nodup_toList Finset.univ) ∅ (by simp)).1
-  have hCardLe11 : size2 (S.Z.box (P.Δ + 3) (2 * P.Δ + 3) ⊓ S.Z.kernel ⌈P.N⌉₊) ≤
+  have hCardLe11 : relativeDimension (S.Z.box (P.Δ + 3) (2 * P.Δ + 3) ⊓ S.Z.kernel ⌈P.N⌉₊) ≤
       Fintype.card (CoordIndex dep) * c := by
     have hBoxLeEmpty : S.Z.box (P.Δ + 3) (2 * P.Δ + 3) ≤ V ∅ := by
       refine S.Z.G.sub_mono_on_support fun t ht _ β' => ?_
@@ -147,7 +147,7 @@ theorem boxKernelLowerBound : boxGapReduction := by
   have h₁ : (Fintype.card (CoordIndex dep) : ℝ) * (Real.exp (-(a - 1) ^ 2 / 4) * (3 * v)) ≤ v / 2 := by
     nlinarith [mul_le_mul_of_nonneg_right hx hv₀]
   have h₂ : (Fintype.card (CoordIndex dep) : ℝ) *
-      (coordinateFamily (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} ≤ Fintype.card (CoordIndex dep) * (1 / σ) :=
+      (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} ≤ Fintype.card (CoordIndex dep) * (1 / σ) :=
     mul_le_mul_of_nonneg_left htail hb
   have h₃ : (Fintype.card (CoordIndex dep) : ℝ) * c ≤
       v / 2 + 3 / 2 * (Fintype.card (CoordIndex dep) : ℝ) / σ := by

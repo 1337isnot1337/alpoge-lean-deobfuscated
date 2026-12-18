@@ -1,7 +1,9 @@
 /- Reading edition
-Bounds heights of powers, products and sums of algebraic numbers. Rewrites an exponential
-polynomial along an arithmetic progression of indices as a new exponential polynomial with
-bounded-height coefficients and bases.
+Bounds scalar heights of powers, products and sums of algebraic numbers. It rewrites an
+exponential polynomial along indices L * m + r by grouping terms with the same base power
+β j ^ L and dropping groups whose coefficient sum is zero. The new bases and coefficients have
+bounded scalar height. The local name hMulLe79 has two meanings in this file. The local name
+hFiberCard defines the grouped coefficient sum, not a cardinality.
 -/
 
 module

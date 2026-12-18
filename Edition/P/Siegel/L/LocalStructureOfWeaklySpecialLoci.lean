@@ -48,15 +48,15 @@ private theorem real_span_isClosed (𝔩 : Lie g) : IsClosed (project2 𝔩 : Se
   Submodule.closed_of_finiteDimensional (project2 𝔩)
 
 private theorem mem_locus_of_mem_closure (𝔩 : Lie g) (τ₀ : CoordinateFamily g) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g)
-    (hc : τ ∈ closure (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) : τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := by
-  have hcont : ContinuousWithinAt (fun τ => hcLe2 τ - hcLe2 τ₀) (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) τ :=
+    (hc : τ ∈ closure (lieLocus 𝔩 τ₀)) : τ ∈ lieLocus 𝔩 τ₀ := by
+  have hcont : ContinuousWithinAt (fun τ => hcLe2 τ - hcLe2 τ₀) (lieLocus 𝔩 τ₀) τ :=
     (((complex_structure_properties g).2.2.1 τ hτ).mono fun x hx => hx.1).sub continuousWithinAt_const
-  have hsub : (fun τ => hcLe2 τ - hcLe2 τ₀) '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ ⊆ project2 𝔩 := by
+  have hsub : (fun τ => hcLe2 τ - hcLe2 τ₀) '' lieLocus 𝔩 τ₀ ⊆ project2 𝔩 := by
     rintro _ ⟨x, hx, rfl⟩
     exact hx.2
   exact ⟨hτ, (real_span_isClosed 𝔩).closure_subset_iff.2 hsub (hcont.mem_closure_image hc)⟩
 
-private theorem compatible_of_mem_locus {𝔩 : Lie g} {τ₀ τ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ₀) (hτ : τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀) :
+private theorem compatible_of_mem_locus {𝔩 : Lie g} {τ₀ τ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ₀) (hτ : τ ∈ lieLocus 𝔩 τ₀) :
     TorsionMatrixCompatibility 𝔩 τ := by
   obtain ⟨-, hTauCond, hn⟩ := h
   refine ⟨hτ.1, hTauCond, fun A hA => ?_⟩
@@ -68,8 +68,8 @@ private theorem compatible_of_mem_locus {𝔩 : Lie g} {τ₀ τ : CoordinateFam
   rw [he]
   exact add_mem (hn A hA) hb
 
-private theorem locus_eq_of_mem {𝔩 : Lie g} {τ₀ τ : CoordinateFamily g} (hτ : τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀) :
-    scheme_bound_of_auxiliary_inputs 𝔩 τ = scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := by
+private theorem locus_eq_of_mem {𝔩 : Lie g} {τ₀ τ : CoordinateFamily g} (hτ : τ ∈ lieLocus 𝔩 τ₀) :
+    lieLocus 𝔩 τ = lieLocus 𝔩 τ₀ := by
   ext τ'
   constructor
   · rintro ⟨h1, h2⟩
@@ -113,7 +113,7 @@ private theorem exists_small_symmetric_perturbation {τ₁ : CoordinateFamily g}
   exact ⟨ε, hε, hd, hu⟩
 
 private theorem locus_subset_of_anticommutant_le {𝔩 liePrime : Lie g} {τ₀ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ₀) (h' : TorsionMatrixCompatibility liePrime τ₀)
-    (hle : project2 𝔩 ⊓ lower_left_trace_eq_zero τ₀ ≤ project2 liePrime) : scheme_bound_of_auxiliary_inputs 𝔩 τ₀ ⊆ scheme_bound_of_auxiliary_inputs liePrime τ₀ := by
+    (hle : project2 𝔩 ⊓ anticommutingSubmodule τ₀ ≤ project2 liePrime) : lieLocus 𝔩 τ₀ ⊆ lieLocus liePrime τ₀ := by
   intro τ hτ
   have hs := (mem_locus_iff_coordinate_mem_slice g 𝔩 τ₀ h τ hτ.1).1 hτ
   obtain ⟨hsym, hY⟩ := (((subalgebra_gradient_models g τ₀ h.1).2.2.2 𝔩 h).1 (co τ₀ τ)).1 hs
@@ -128,8 +128,8 @@ private theorem tangent_embedding_real_smul2 (τ₀ s : CoordinateFamily g) (ε 
   ring
 
 private theorem exists_escape_point_of_not_le {𝔩 liePrime : Lie g} {τ₁ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ₁) (h' : TorsionMatrixCompatibility liePrime τ₁)
-    (hle : ¬ project2 𝔩 ⊓ lower_left_trace_eq_zero τ₁ ≤ project2 liePrime) {U : Set (CoordinateFamily g)} (hU : IsOpen U) (hτ₁ : τ₁ ∈ U) :
-    ∃ τ ∈ U ∩ scheme_bound_of_auxiliary_inputs 𝔩 τ₁, τ ∉ scheme_bound_of_auxiliary_inputs liePrime τ₁ := by
+    (hle : ¬ project2 𝔩 ⊓ anticommutingSubmodule τ₁ ≤ project2 liePrime) {U : Set (CoordinateFamily g)} (hU : IsOpen U) (hτ₁ : τ₁ ∈ U) :
+    ∃ τ ∈ U ∩ lieLocus 𝔩 τ₁, τ ∉ lieLocus liePrime τ₁ := by
   obtain ⟨Y, hYMemInf, hYNotMem⟩ := SetLike.not_le_iff_exists.1 hle
   obtain ⟨hYMemLeft, hYMemRight⟩ := Submodule.mem_inf.1 hYMemInf
   have h7 := subalgebra_gradient_models g τ₁ h.1
@@ -148,7 +148,7 @@ private theorem exists_escape_point_of_not_le {𝔩 liePrime : Lie g} {τ₁ : C
     exact (Submodule.smul_mem_iff _ hε).1 hr
 
 private theorem exists_continuous_rank_function (𝔩 : Lie g) : ∃ F : MatrixFamily g ℝ → ℝ, Continuous F ∧
-    ∀ τ, TorsionMatrixCompatibility 𝔩 τ → F (hcLe2 τ) = finrank ℝ ↥(project2 𝔩 ⊓ lower_left_trace_eq_zero τ) := by
+    ∀ τ, TorsionMatrixCompatibility 𝔩 τ → F (hcLe2 τ) = finrank ℝ ↥(project2 𝔩 ⊓ anticommutingSubmodule τ) := by
   obtain ⟨q, hq⟩ := Submodule.exists_isCompl (project2 𝔩)
   set P : MatrixFamily g ℝ →ₗ[ℝ] MatrixFamily g ℝ := (project2 𝔩).subtype ∘ₗ (project2 𝔩).projectionOnto q hq with hP
   have hProjMem : ∀ Z, P Z ∈ project2 𝔩 := fun Z => (((project2 𝔩).projectionOnto q hq) Z).2
@@ -172,7 +172,7 @@ private theorem exists_continuous_rank_function (𝔩 : Lie g) : ∃ F : MatrixF
   · intro τ hN
     have hIndexJ : hcLe2 τ * hcLe2 τ = -1 := ((complex_structure_properties g).1 τ hN.1).1
     have h5 := (projection_structure_bounds g 𝔩 τ hN).1
-    have hIsProj : LinearMap.IsProj (project2 𝔩 ⊓ lower_left_trace_eq_zero τ) (T (hcLe2 τ)) := by
+    have hIsProj : LinearMap.IsProj (project2 𝔩 ⊓ anticommutingSubmodule τ) (T (hcLe2 τ)) := by
       constructor
       · intro Z
         rw [hT]
@@ -231,8 +231,8 @@ private theorem integer_valued_continuous_constant {f : ℝ → ℝ} (hf : Conti
     obtain ⟨n, hn'⟩ := hn t ht
     exact absurd (hn' ▸ hft) (hNatNeHalfSucc n c)
 
-private theorem anticommutant_rank_const_on_locus {𝔩 : Lie g} {τ₀ τ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ₀) (hτ : τ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀) :
-    finrank ℝ ↥(project2 𝔩 ⊓ lower_left_trace_eq_zero τ) = finrank ℝ ↥(project2 𝔩 ⊓ lower_left_trace_eq_zero τ₀) := by
+private theorem anticommutant_rank_const_on_locus {𝔩 : Lie g} {τ₀ τ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ₀) (hτ : τ ∈ lieLocus 𝔩 τ₀) :
+    finrank ℝ ↥(project2 𝔩 ⊓ anticommutingSubmodule τ) = finrank ℝ ↥(project2 𝔩 ⊓ anticommutingSubmodule τ₀) := by
   obtain ⟨F, hF, hFSpec⟩ := exists_continuous_rank_function 𝔩
   obtain ⟨hFlowMem, hChartAux, hFlowBound, hFlowCont, -, -, hFlowSpec⟩ := cayley_chart_properties g τ₀ h.1
   have hSliceData := mem_locus_iff_coordinate_mem_slice g 𝔩 τ₀ h
@@ -245,7 +245,7 @@ private theorem anticommutant_rank_const_on_locus {𝔩 : Lie g} {τ₀ τ : Coo
     exact (hFlowMem τ₀ h.1).1
   have hSegmentMem : ∀ t ∈ Icc (0 : ℝ) 1, t • s ∈ additional_joint_input_proof τ₀ := fun t ht =>
     hFlowCont.smul_mem_of_zero_mem h0 hsMem ht
-  have hws : ∀ t ∈ Icc (0 : ℝ) 1, sliceToPoint τ₀ (t • s) ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := by
+  have hws : ∀ t ∈ Icc (0 : ℝ) 1, sliceToPoint τ₀ (t • s) ∈ lieLocus 𝔩 τ₀ := by
     intro t ht
     obtain ⟨hSelectedMem, hSelection, -⟩ := hChartAux _ (hSegmentMem t ht)
     refine (hSliceData _ hSelectedMem).2 ?_
@@ -268,9 +268,9 @@ private theorem anticommutant_rank_const_on_locus {𝔩 : Lie g} {τ₀ τ : Coo
   exact_mod_cast key.symm
 
 private theorem exists_point_avoiding_finite_union {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (h : TorsionMatrixCompatibility 𝔩 τ₀)
-    (𝒳 : Finset (Set (CoordinateFamily g))) (hCurve : ∀ X ∈ 𝒳, (∃ liePrime τ', TorsionMatrixCompatibility liePrime τ' ∧ X = scheme_bound_of_auxiliary_inputs liePrime τ') ∧ ¬ scheme_bound_of_auxiliary_inputs 𝔩 τ₀ ⊆ X)
-    {U : Set (CoordinateFamily g)} (hU : IsOpen U) (hNonzero : (U ∩ scheme_bound_of_auxiliary_inputs 𝔩 τ₀).Nonempty) :
-    ∃ τ ∈ U ∩ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, τ ∉ ⋃₀ (𝒳 : Set (Set (CoordinateFamily g))) := by
+    (𝒳 : Finset (Set (CoordinateFamily g))) (hCurve : ∀ X ∈ 𝒳, (∃ liePrime τ', TorsionMatrixCompatibility liePrime τ' ∧ X = lieLocus liePrime τ') ∧ ¬ lieLocus 𝔩 τ₀ ⊆ X)
+    {U : Set (CoordinateFamily g)} (hU : IsOpen U) (hNonzero : (U ∩ lieLocus 𝔩 τ₀).Nonempty) :
+    ∃ τ ∈ U ∩ lieLocus 𝔩 τ₀, τ ∉ ⋃₀ (𝒳 : Set (Set (CoordinateFamily g))) := by
   classical
   induction 𝒳 using Finset.induction_on generalizing U with
   | empty =>
@@ -279,13 +279,13 @@ private theorem exists_point_avoiding_finite_union {𝔩 : Lie g} {τ₀ : Coord
   | insert X 𝒴 _ ih =>
     obtain ⟨⟨liePrime, τ', hN', rfl⟩, hns⟩ := hCurve _ (Finset.mem_insert_self _ _)
     obtain ⟨τ₁, hMemU5, hNotMem11⟩ := hNonzero
-    have hfind : ∃ τ₂ ∈ U ∩ scheme_bound_of_auxiliary_inputs 𝔩 τ₀, τ₂ ∉ scheme_bound_of_auxiliary_inputs liePrime τ' := by
-      by_cases hBounds2 : τ₁ ∈ scheme_bound_of_auxiliary_inputs liePrime τ'
+    have hfind : ∃ τ₂ ∈ U ∩ lieLocus 𝔩 τ₀, τ₂ ∉ lieLocus liePrime τ' := by
+      by_cases hBounds2 : τ₁ ∈ lieLocus liePrime τ'
       · have hN1 := compatible_of_mem_locus h hNotMem11
         have hNAux := compatible_of_mem_locus hN' hBounds2
         have e1 := locus_eq_of_mem hNotMem11
         have e2 := locus_eq_of_mem hBounds2
-        have hle : ¬ project2 𝔩 ⊓ lower_left_trace_eq_zero τ₁ ≤ project2 liePrime := fun hle => hns (by
+        have hle : ¬ project2 𝔩 ⊓ anticommutingSubmodule τ₁ ≤ project2 liePrime := fun hle => hns (by
           rw [← e1, ← e2]
           exact locus_subset_of_anticommutant_le hN1 hNAux hle)
         obtain ⟨τ₂, ⟨hNorm9, hPowDiv3⟩, hn2⟩ := exists_escape_point_of_not_le hN1 hNAux hle hU hMemU5
@@ -294,7 +294,7 @@ private theorem exists_point_avoiding_finite_union {𝔩 : Lie g} {τ₀ : Coord
         exact ⟨τ₂, ⟨hNorm9, hPowDiv3⟩, hn2⟩
       · exact ⟨τ₁, ⟨hMemU5, hNotMem11⟩, hBounds2⟩
     obtain ⟨τ₂, ⟨hNorm9, hPowDiv3⟩, hn2⟩ := hfind
-    have hTauTwoNotMemClosure : τ₂ ∉ closure (scheme_bound_of_auxiliary_inputs liePrime τ') := fun hc => hn2 (mem_locus_of_mem_closure liePrime τ' hPowDiv3.1 hc)
+    have hTauTwoNotMemClosure : τ₂ ∉ closure (lieLocus liePrime τ') := fun hc => hn2 (mem_locus_of_mem_closure liePrime τ' hPowDiv3.1 hc)
     obtain ⟨τ, ⟨hTauMem, hTauCond2⟩, hTauSpec17⟩ := ih (fun Y hY => hCurve Y (Finset.mem_insert_of_mem hY))
       (hU.inter isClosed_closure.isOpen_compl) ⟨τ₂, ⟨hNorm9, hTauTwoNotMemClosure⟩, hPowDiv3⟩
     refine ⟨τ, ⟨hTauMem.1, hTauCond2⟩, ?_⟩
@@ -305,18 +305,18 @@ private theorem exists_point_avoiding_finite_union {𝔩 : Lie g} {τ₀ : Coord
 
 theorem locus_structure_properties : SubvarietyBasicProperties := by
   intro g 𝔩 τ₀ h
-  have hTauZeroMem : τ₀ ∈ scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := ⟨h.1, by simp⟩
+  have hTauZeroMem : τ₀ ∈ lieLocus 𝔩 τ₀ := ⟨h.1, by simp⟩
   refine ⟨hTauZeroMem, fun τ hτ => ⟨compatible_of_mem_locus h hτ, locus_eq_of_mem hτ, ?_⟩,
     fun τ hτ hc => mem_locus_of_mem_closure 𝔩 τ₀ hτ hc, fun liePrime h' => ?_, ?_⟩
   · unfold hFinMod
     rw [anticommutant_rank_const_on_locus h hτ]
-  · have key : scheme_bound_of_auxiliary_inputs 𝔩 τ₀ ⊆ scheme_bound_of_auxiliary_inputs liePrime τ₀ ↔ project2 𝔩 ⊓ lower_left_trace_eq_zero τ₀ ≤ project2 liePrime := by
+  · have key : lieLocus 𝔩 τ₀ ⊆ lieLocus liePrime τ₀ ↔ project2 𝔩 ⊓ anticommutingSubmodule τ₀ ≤ project2 liePrime := by
       refine ⟨fun hsub => ?_, locus_subset_of_anticommutant_le h h'⟩
       by_contra hle
       obtain ⟨τ, ⟨-, hτ⟩, hτ'⟩ := exists_escape_point_of_not_le h h' hle isOpen_univ (mem_univ τ₀)
       exact hτ' (hsub hτ)
     refine ⟨key, fun hsub => ?_⟩
-    have hle : project2 𝔩 ⊓ lower_left_trace_eq_zero τ₀ ≤ project2 liePrime ⊓ lower_left_trace_eq_zero τ₀ := le_inf (key.1 hsub) inf_le_right
+    have hle : project2 𝔩 ⊓ anticommutingSubmodule τ₀ ≤ project2 liePrime ⊓ anticommutingSubmodule τ₀ := le_inf (key.1 hsub) inf_le_right
     have h2 := (subalgebra_gradient_models g τ₀ h.1).2.2.2 𝔩 h
     have h2' := (subalgebra_gradient_models g τ₀ h.1).2.2.2 liePrime h'
     have hmono := Submodule.finrank_mono hle

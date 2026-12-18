@@ -19,8 +19,8 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 private theorem reduce_apply (E : ZeroDensityData2 L) (r : ℕ) {q : ℕ} (X : SampleDomain → ResidueVector E.w.D q) (o : SampleDomain) (j : E.w.D) :
     E.upper_companion r X o j = (((X o j).val : ℕ) : ZMod (E.P ^ r)) := by
-  show ((((E.w.right_independent_of_basis_change 1).repr (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (X o)) j : ℤ)) : ZMod (E.P ^ r)) = _
-  have h : ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (X o) = (E.w.right_independent_of_basis_change 1).equivFun.symm (fun c => ((X o c).val : ℤ)) := by
+  show ((((E.w.galoisConjugateBasis 1).repr (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (X o)) j : ℤ)) : ZMod (E.P ^ r)) = _
+  have h : ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (X o) = (E.w.galoisConjugateBasis 1).equivFun.symm (fun c => ((X o c).val : ℤ)) := by
     simp [ZeroEstimates.Field.lift2, Module.Basis.equivFun_symm_apply]
   rw [h, ← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply, Int.cast_natCast]
 

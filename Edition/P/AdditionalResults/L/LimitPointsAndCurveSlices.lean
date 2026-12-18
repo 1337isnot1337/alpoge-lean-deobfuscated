@@ -13,7 +13,7 @@ set_option linter.unusedSectionVars false
 namespace SupplementaryConditions.TraceForms
 open MvPolynomial Module
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2)
 noncomputable section
@@ -56,7 +56,7 @@ theorem exists_small_iterate_mem {K V : Type} [SMul K V] {Φ : V → V} {Z : V �
 
 namespace DescentSequence
 variable {δ : ℕ} (S : DescentSequence δ)
-abbrev specializeVec (n : ℕ) (y : τ → S.LimitAlgebraicClosure) : τ → Qbar := mul_vec_eq_of_cm_fixed_torsion n fun i => (y i : Q)
+abbrev specializeVec (n : ℕ) (y : τ → S.LimitAlgebraicClosure) : τ → Qbar := germFamilyRep n fun i => (y i : Q)
 theorem specialize_eval2 (y : τ → S.LimitAlgebraicClosure) (A : MvPolynomial τ S.LimitAlgebraicClosure) :
     ∀ᶠ n in hyperfilterNat, germRep ((eval y A : S.LimitAlgebraicClosure) : Q) n = eval (S.specializeVec n y) (S.specializePoly n A) := by
   rw [S.coe_eval_eq_aeval2]; exact S.specialize_aeval _ A
@@ -138,7 +138,7 @@ theorem exists_mem_eval_ne_zero2 (j : ℤ) (G : ArithmeticCompatibleForms S.Limi
     ⟨a.1, _, a.2.trans (Nat.le_mul_of_pos_right _ (S.d n).one_le_degree2), S.specialize_isHomogeneous g.2 n⟩)
   exact ⟨z, a, fun e => ((S.eval_eq_zero_iff_eventually.1 e).and b).exists.elim fun n x => x.2 x.1⟩
 
-theorem admissible_of_choice (j : ℤ) {b : ℕ} (h : ∀ᶠ n in hyperfilterNat, S.m n j ≤ b) : ∃ (m : ℕ) (ι : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1) (q : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2),
+theorem exists_limit_forms_of_eventually_le (j : ℤ) {b : ℕ} (h : ∀ᶠ n in hyperfilterNat, S.m n j ≤ b) : ∃ (m : ℕ) (ι : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1) (q : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2),
     (m ≤ b ∧ pairConsistencyIndicator m ι q) ∧ (∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (ι i) = S.ι n j i) ∧
       ∀ᶠ n in hyperfilterNat, S.specializePoly n q = map (S.d n).σ ((S.d n).C.C (S.level2 n j)).q := by
   obtain ⟨m, hmSpec, hm⟩ := eventually_const_of_bounded h
@@ -159,7 +159,7 @@ theorem admissible_of_choice (j : ℤ) {b : ℕ} (h : ∀ᶠ n in hyperfilterNat
   · filter_upwards [hι, hq, S.specialize_bind ι q] with n a c d
     rw [d, _root_.funext a, c, (S.prob n j).on, specializePoly, map_zero, slice_zero2]
 
-theorem squareInterp (j : ℤ) : ∃ (φ φ' : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 1) (r : S.LimitAlgebraicClosure), (∀ i, Support2 S.boundedLimitSubfield (φ'.F i)) ∧ (φ'.F = fun i => C r * φ.F i) ∧
+theorem squareInterp (j : ℤ) : ∃ (φ φ' : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 1) (r : S.LimitAlgebraicClosure), (∀ i, Support2 S.boundedLimitSubfield (φ'.F i)) ∧ (φ'.F = fun i => C r * φ.F i) ∧
     ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (φ.F i) = map (S.d n).σ (((S.d n).C.φ (S.level2 n j)).F i) := by
   have st := (S.index_lt_three_J j).mono fun n => (S.d n).C.step _
   obtain ⟨e, -, he⟩ := eventually_const_of_bounded (st.mono fun n a => a.2.1)
@@ -194,11 +194,11 @@ theorem squareInterp (j : ℤ) : ∃ (φ φ' : E291425.HomogeneousSelfMap S.Limi
     (mul_eq_zero.1 (by simpa only [map_mul, eval_C] using h i)).resolve_left hf1Spec⟩, r,
     fun i α => by change (C r * φ.F i).coeff α ∈ _; rw [← hr, coeff_map]; exact Subtype.mem _, rfl, hφ⟩
 
-variable {S} {f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (hf : S.isLimitMap f)
+variable {S} {f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (hf : S.isLimitMap f)
 include hf
-theorem isLimitMap.exists_power_series_correction (j : ℕ) {ι ι' : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1} {m : ℕ} (hm : ∀ i, (ι' i).IsHomogeneous m)
+theorem isLimitMap.exists_selfMap_pull_eq_C_mul_bind (j : ℕ) {ι ι' : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1} {m : ℕ} (hm : ∀ i, (ι' i).IsHomogeneous m)
     (h : ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (ι i) = S.ι n j i) (h' : ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (ι' i) = S.ι n (j + 1 : ℕ) i) :
-    ∃ φ : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 1, (∀ i, Support2 S.boundedLimitSubfield (φ.F i)) ∧ ∃ c : S.LimitAlgebraicClosure, ∀ i, φ.pull (ι' i) = C c * bind₁ ι (f.F i) := by
+    ∃ φ : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 1, (∀ i, Support2 S.boundedLimitSubfield (φ.F i)) ∧ ∃ c : S.LimitAlgebraicClosure, ∀ i, φ.pull (ι' i) = C c * bind₁ ι (f.F i) := by
   obtain ⟨φ, φ', r, a1, a2, a3⟩ := S.squareInterp j
   obtain ⟨c, hc⟩ := exists_eventually_choice ((S.index_lt_three_J j).mono fun n a => ((S.d n).C.step _ a).2.2.2)
   obtain ⟨γ, hγ⟩ := S.exists_limit_point fun n (_ : Unit) => c n
@@ -211,8 +211,8 @@ theorem isLimitMap.exists_power_series_correction (j : ℕ) {ι ι' : Fin 3 → 
     rw [hFiniteSum2, hEqC, hEqD, hPowLeIterate, _root_.funext b1, b2, _root_.funext first_index_card_le_two_pow_T, hEqB2, show germRep (γ () : Q) n = (S.d n).σ (c n) from congrFun hSigmaEq15 (),
       DescentSequence.ι, show S.level2 n (j + 1 : ℕ) = S.level2 n j + 1 by rw [index_natCast, index_natCast, add_assoc]]
     exact this)
-  rw [E291425.HomogeneousSelfMap.pull, a2, map_mul, map_pow, mul_assoc, ← k]
-  exact E291425.aeval_smul_of_is_homogeneous (hm i) (C r) φ.F
+  rw [ArithmeticBackground.HomogeneousSelfMap.pull, a2, map_mul, map_pow, mul_assoc, ← k]
+  exact ArithmeticBackground.aeval_smul_of_is_homogeneous (hm i) (C r) φ.F
 theorem isLimitMap.reductionDefect {l : ℕ} {Z : Finset (ArithmeticCompatibleForms S.LimitAlgebraicClosure 2)} (hLPos17 : 0 < l) (ne : Z.Nonempty) (hDual13 : ∀ G ∈ Z, CoordDual G)
     (inv : ∀ y, (∀ G ∈ Z, eval y G = 0) ↔ ∀ G ∈ Z, eval ((f.pow l).map_mem2 y) G = 0) : ∀ᶠ n in hyperfilterNat, ∀ x,
       (∀ G ∈ Z, eval x (S.specializePoly n G) = 0) → IsExceptional (S.d n).f (S.d n).σ n x := by
@@ -258,12 +258,12 @@ end DescentSequence
 theorem dense_or_steps_from_rigidity : DenseOrStepsFromRigidity := fun ratio_mem_adjoin fx δ S f hf => by
   refine ⟨S.denseSpecializations_zero ratio_mem_adjoin, fun u => ?_⟩
   obtain ⟨b, hb⟩ := not_forall.1 (mt tendsto_atTop.2 u)
-  choose m ι q a1 a2 a3 using fun j : ℕ => S.admissible_of_choice j (b := δ * b) (((S.joinShiftedUnit j).and (eventually_not_of_not hb)).mono fun n a => by
+  choose m ι q a1 a2 a3 using fun j : ℕ => S.exists_limit_forms_of_eventually_le j (b := δ * b) (((S.joinShiftedUnit j).and (eventually_not_of_not hb)).mono fun n a => by
     have := (not_le.1 a.2).le
     rw [DescentSequence.m, show S.level2 n 0 = S.j₀ n from S.index_natCast n 0] at this
     rw [DescentSequence.m, S.index_natCast]
     exact a.1.2.2.trans (Nat.mul_le_mul_left _ this))
-  choose φ b1 b2 using fun j => hf.exists_power_series_correction j (a1 (j + 1)).2.hom.1 (a2 j) (a2 (j + 1))
+  choose φ b1 b2 using fun j => hf.exists_selfMap_pull_eq_C_mul_bind j (a1 (j + 1)).2.hom.1 (a2 j) (a2 (j + 1))
   refine ⟨δ * b, m, ι, q, φ, ⟨a1, fun j => (b2 j).imp fun c e i => (e i).trans
     (congrArg (fun A => C c * bind₁ (ι j) A) (map_id _).symm)⟩, b1, fun i j d => ?_, fun j => hf.one2 j (a2 j),
     fun j => ⟨fun z hz => S.eq_of_eventually_specialize ?_, S.exists_mem_eval_ne_zero2 j⟩, fun j => fx δ S f hf j⟩

@@ -13,32 +13,32 @@ open MeasureTheory
 noncomputable section
 namespace ZeroEstimates.PrimePowerApproximation
 
-def sq_le_sq_add (xH xU wHeight : ℝ) : ℝ := max (min xH 1 + min xU 1 + min wHeight 1 - 2) 0
+def clippedExcess (xH xU wHeight : ℝ) : ℝ := max (min xH 1 + min xU 1 + min wHeight 1 - 2) 0
 
-theorem clipped_sum_nonneg (xH xU wHeight : ℝ) : 0 ≤ sq_le_sq_add xH xU wHeight := le_max_right _ _
+theorem clipped_sum_nonneg (xH xU wHeight : ℝ) : 0 ≤ clippedExcess xH xU wHeight := le_max_right _ _
 
-theorem clipped_sum_le_one (xH xU wHeight : ℝ) : sq_le_sq_add xH xU wHeight ≤ 1 := by
-  unfold sq_le_sq_add
+theorem clipped_sum_le_one (xH xU wHeight : ℝ) : clippedExcess xH xU wHeight ≤ 1 := by
+  unfold clippedExcess
   refine max_le ?_ zero_le_one
   linarith [min_le_right xH 1, min_le_right xU 1, min_le_right wHeight 1]
 
-theorem clipped_sum_le_zero_of_first_nonpos {xH : ℝ} (h : xH ≤ 0) (xU wHeight : ℝ) : sq_le_sq_add xH xU wHeight ≤ 0 := by
-  unfold sq_le_sq_add
+theorem clipped_sum_le_zero_of_first_nonpos {xH : ℝ} (h : xH ≤ 0) (xU wHeight : ℝ) : clippedExcess xH xU wHeight ≤ 0 := by
+  unfold clippedExcess
   refine max_le ?_ le_rfl
   linarith [min_le_left xH 1, min_le_right xU 1, min_le_right wHeight 1]
 
-theorem clipped_sum_le_zero_of_second_nonpos (xH : ℝ) {xU : ℝ} (h : xU ≤ 0) (wHeight : ℝ) : sq_le_sq_add xH xU wHeight ≤ 0 := by
-  unfold sq_le_sq_add
+theorem clipped_sum_le_zero_of_second_nonpos (xH : ℝ) {xU : ℝ} (h : xU ≤ 0) (wHeight : ℝ) : clippedExcess xH xU wHeight ≤ 0 := by
+  unfold clippedExcess
   refine max_le ?_ le_rfl
   linarith [min_le_right xH 1, min_le_left xU 1, min_le_right wHeight 1]
 
-theorem clipped_sum_le_zero_of_third_nonpos (xH xU : ℝ) {wHeight : ℝ} (h : wHeight ≤ 0) : sq_le_sq_add xH xU wHeight ≤ 0 := by
-  unfold sq_le_sq_add
+theorem clipped_sum_le_zero_of_third_nonpos (xH xU : ℝ) {wHeight : ℝ} (h : wHeight ≤ 0) : clippedExcess xH xU wHeight ≤ 0 := by
+  unfold clippedExcess
   refine max_le ?_ le_rfl
   linarith [min_le_right xH 1, min_le_right xU 1, min_le_left wHeight 1]
 
-theorem clipped_sum_eq_one_of_one_le {xH xU wHeight : ℝ} (hH : 1 ≤ xH) (hU : 1 ≤ xU) (hL : 1 ≤ wHeight) : sq_le_sq_add xH xU wHeight = 1 := by
-  unfold sq_le_sq_add
+theorem clipped_sum_eq_one_of_one_le {xH xU wHeight : ℝ} (hH : 1 ≤ xH) (hU : 1 ≤ xU) (hL : 1 ≤ wHeight) : clippedExcess xH xU wHeight = 1 := by
+  unfold clippedExcess
   rw [min_eq_right hH, min_eq_right hU, min_eq_right hL]
   norm_num
 

@@ -8,7 +8,7 @@ import P.PureShimura.P.PowerSeriesExpansionAtGoodPoints
 set_option autoImplicit false
 set_option pp.maxSteps 9
 noncomputable section
-namespace PureShimura2.Lattice3.hInitialBound3
+namespace PureShimura2.Lattice3.PowerSeriesExpansions
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p : ℕ} {x : T.X} {I : LayeredIndex m} {τ : ExponentVector T}
 
@@ -23,7 +23,7 @@ theorem statement_of_lifted_pi_expansion (intervalGrading : GoodReductionBound2)
   obtain ⟨lt, hPiProp, hPiCond⟩ := valuation_lt_one4 G pi
   have p0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 G.1.ne_zero
   have hEvalSpec := (jet_algebraic_and_equivariant_holds T m V p G x I τ c).1 hcSpec
-  have hzMemClosed : ∀ i, m.z i ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := fun i => (m.full _).2 (Algebra.subset_adjoin ⟨i, rfl⟩)
+  have hzMemClosed : ∀ i, m.z i ∈ T.fixedPoints m.Γ := fun i => (m.full _).2 (Algebra.subset_adjoin ⟨i, rfl⟩)
   obtain ⟨ω, hω⟩ : ∃ ω, ω = σ π / π := ⟨_, rfl⟩
   have hOmegaMem : ω ∈ V := (mem_and_algebraic_of_pow_eq_self V G.1.one_lt (by
     rw [← mul_pow_sub_one G.1.ne_zero, hω, div_pow, ← map_pow, pi, map_neg, map_natCast, div_self (neg_ne_zero.2 p0), mul_one])).1
@@ -46,11 +46,11 @@ theorem statement_of_lifted_pi_expansion (intervalGrading : GoodReductionBound2)
   rw [← e, T.stabilizer_proj_eq_of_cond_indep, inv_smul_smul, T.stabilizer_proj_eq_of_cond_indep] at ht
   obtain ⟨u, hu⟩ : ∃ u : T.R → ℂ, ∀ f, u f = (T.ev y f - T.ev x f) / π := ⟨_, fun _ => rfl⟩
   simp only [← hu] at hySpec
-  have huMem : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, rescaleRange V (τ f) → u f ∈ V := fun f h i => sub_add_cancel (u f) _ ▸ add_mem (mem_of_valuation_lt_one2 (hySpec f h i))
+  have huMem : ∀ f ∈ T.fixedPoints A, rescaleRange V (τ f) → u f ∈ V := fun f h i => sub_add_cancel (u f) _ ▸ add_mem (mem_of_valuation_lt_one2 (hySpec f h i))
     (sum_mem fun d _ => mul_mem (i _) (hS d).1)
-  have hOneLeZ2 : ∀ i, m.z i ∈ T.perm_apply_eq_of_fixes_torsion A := fun i a k => hzMemClosed i a (le k).1
+  have hOneLeZ2 : ∀ i, m.z i ∈ T.fixedPoints A := fun i a k => hzMemClosed i a (le k).1
   have hzCond : ∀ i, rescaleRange V (τ (m.z i)) := fun i => isSetImage _ (mem_B_of_mem_A_top (le.trans inf_le_left) (intCastMatrixHom m V i).2)
-  have hThetaMem : ∀ i, Θ (m.z i) ∈ T.perm_apply_eq_of_fixes_torsion A := fun i a k => automorph_fixed_of_conjugate_fixed intervalGrading pb (hzMemClosed i _ (le k).2)
+  have hThetaMem : ∀ i, Θ (m.z i) ∈ T.fixedPoints A := fun i a k => automorph_fixed_of_conjugate_fixed intervalGrading pb (hzMemClosed i _ (le k).2)
   have hValLtOne : ∀ i, V.valuation (σ (u (m.z i)) - u (m.z i)) < 1 := fun i => by
     simpa only [pow_one] using rationalMatrixQuotient _ (huMem _ (hOneLeZ2 i) (hzCond i)) (mem_algebraicClosure_iff.1 (hu _ ▸ div_mem (sub_mem (ry i) (hcSpec i)) hPiMemClosure))
   have sV : ∀ i, σ (u (m.z i)) ∈ V := fun i => sub_add_cancel (σ (u (m.z i))) _ ▸ add_mem (mem_of_valuation_lt_one2 (hValLtOne i)) (huMem _ (hOneLeZ2 i) (hzCond i))
@@ -81,4 +81,4 @@ theorem statement_of_lifted_pi_expansion (intervalGrading : GoodReductionBound2)
   rw [x1] at hEqFirst
   linear_combination (T.ev x (m.z (I b.succ)) + π * u (Θ (m.z (I b.succ)))) * hEqFirst - (1 + π * u (Θ (m.z (I 0)))) * hEqSucc
 
-end PureShimura2.Lattice3.hInitialBound3
+end PureShimura2.Lattice3.PowerSeriesExpansions

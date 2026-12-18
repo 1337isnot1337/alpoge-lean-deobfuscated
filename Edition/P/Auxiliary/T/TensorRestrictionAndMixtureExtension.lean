@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that pointwise value domination yields eventual restriction of tensor powers with
-subexponential overhead, and extends a valuation to a disjoint sum bounded by a weighted
-mixture of pulled-back valuations.
+For nonempty V and T ≠ 0, turns valuation domination into eventual tensor-power
+restriction with subexponential diagonal factor, builds convex-mixture-bounded extensions
+on P ⊕ Z, and deduces convexity of F.val along coordinatewise metric segments.
 -/
 
 module
@@ -22,7 +22,7 @@ variable {V V' : Type} {X Y Z : V → Type} [Fintype V] [DecidableEq V] [∀ v, 
 theorem RatRestricts.eventually_restricts_tensorPow [Nonempty V] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h0 : T ≠ 0)
     (h : ∀ F : TensorValuation V, F.val (mkLabeled S id) ≤ F.val (mkLabeled T id)) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ n : ℕ in atTop, ∃ J : ℕ, (J : ℝ) ≤ Real.exp (η * n) ∧
-      RatRestricts (scale2 n S) (tensor2 (diagonalIndicator (A := Fin J) univ) (scale2 n T)) :=
+      RatRestricts (tensorPow n S) (tensor2 (diagonalIndicator (A := Fin J) univ) (tensorPow n T)) :=
   TensorValuationExtension.eventually_restricts_exp_bound h0 h hη
 
 namespace TensorValuation
@@ -35,7 +35,7 @@ theorem exists_mixture_extension {Z Ω : Type} [Fintype Ω] (w : Ω → ℝ) (hw
   exacts [TensorValuationExtension.exists_firstMoment_extension_empty F σ hw1,
       TensorValuationExtension.exists_firstMoment_extension_nonempty F σ hw hw1]
 
-theorem isBetweenAt_of_affine (T : (∀ v, X v) → ℚ) (y y' m : V → P) {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1)
+theorem val_le_convex_of_segment (T : (∀ v, X v) → ℚ) (y y' m : V → P) {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1)
     (h : ∀ v, F.d (y v) (m v) = r * F.d (y v) (y' v) ∧ F.d (m v) (y' v) = (1 - r) * F.d (y v) (y' v)) :
     F.val (mkLabeled T m) ≤ (1 - r) * F.val (mkLabeled T y) + r * F.val (mkLabeled T y') := by
   obtain ⟨G, hG, hle⟩ := F.exists_mixture_extension (Z := V) (fun b : Bool => cond b r (1 - r))

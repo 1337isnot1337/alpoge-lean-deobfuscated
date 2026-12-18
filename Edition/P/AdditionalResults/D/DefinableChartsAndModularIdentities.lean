@@ -43,9 +43,9 @@ def LocalAlgebraicChart.ext {X : Type} (C : LocalAlgebraicChart X) (W : Type) [N
 def HasZeroCountBound (C : LocalAlgebraicChart X) (b : ℕ → ℕ) : Prop :=
   ∀ (M : ℕ) (W : Type) [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W],
     finrank ℝ X + finrank ℝ W ≤ M → UniformQuantitativeBounds (C.ext W) M (b M)
-def LocalAlgebraicChart.compare_of_coordinate_dependence {X : Type} (C : LocalAlgebraicChart X) (g : X → ℝ) : LocalAlgebraicChart X :=
+def LocalAlgebraicChart.localize {X : Type} (C : LocalAlgebraicChart X) (g : X → ℝ) : LocalAlgebraicChart X :=
   ⟨{x | x ∈ C.U ∧ g x ≠ 0}, insert (fun x => (g x)⁻¹) C.G⟩
-def LocalAlgebraicChart.adjoin_eq_ev {X : Type} (C : LocalAlgebraicChart X) (r : X → ℂ) : LocalAlgebraicChart X :=
+def LocalAlgebraicChart.adjoinComplex {X : Type} (C : LocalAlgebraicChart X) (r : X → ℂ) : LocalAlgebraicChart X :=
   ⟨C.U, insert (fun x => (r x).re) (insert (fun x => (r x).im) C.G)⟩
 def LocalAlgebraicChart.abelianProd {X Y : Type} (C : LocalAlgebraicChart X) (D : LocalAlgebraicChart Y) : LocalAlgebraicChart (X × Y) :=
   ⟨C.U ×ˢ D.U, {h | (∃ g ∈ C.G, h = fun p => g p.1) ∨ ∃ g ∈ D.G, h = fun p => g p.2}⟩
@@ -95,17 +95,17 @@ def AlgebraicAdjoinRules : Prop :=
     (b : ℕ → ℕ) (e : ℕ), IsCOneChart C →
     (∀ (r : X → ℂ) (p : X × ℂ → ℂ), ContDiffOn ℝ 1 r C.U → IsPolyMap (C.ext ℂ) e p →
       (∀ x ∈ C.U, p (x, r x) = 0 ∧ Function.Bijective (fderiv ℝ (fun y => p (x, y)) (r x))) →
-      HasZeroCountBound C b → HasZeroCountBound (C.adjoin_eq_ev r) (fun M => b (M + e + 2))) ∧
-    (∀ g, ArithmeticCompatibleForms C e g → HasZeroCountBound C b → HasZeroCountBound (C.compare_of_coordinate_dependence g) (fun M => b (M + e + 3))) ∧
+      HasZeroCountBound C b → HasZeroCountBound (C.adjoinComplex r) (fun M => b (M + e + 2))) ∧
+    (∀ g, ArithmeticCompatibleForms C e g → HasZeroCountBound C b → HasZeroCountBound (C.localize g) (fun M => b (M + e + 3))) ∧
     ∀ (r : X → ℂ) (V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-      (F : X → V), IsPolyMap (C.adjoin_eq_ev r) e F →
+      (F : X → V), IsPolyMap (C.adjoinComplex r) e F →
       ∃ F' : X × ℂ → V, IsPolyMap (C.ext ℂ) e F' ∧ ∀ x ∈ C.U, F x = F' (x, r x)
 def FrameStabilityRules : Prop :=
   ∀ (X Y : Type) [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] [FiniteDimensional ℝ Y] (C : LocalAlgebraicChart X) (α : ℕ)
     (ξ : X → X →L[ℝ] X), 2 ≤ α → AdmissibleFrame C α ξ →
-    (∀ e g, ArithmeticCompatibleForms C e g → AdmissibleFrame (C.compare_of_coordinate_dependence g) (α + e + 2) ξ ∧
-      ∀ K c, FiniteIndexZilberPink C α ξ K c → FiniteIndexZilberPink (C.compare_of_coordinate_dependence g) (α + e + 2) ξ K c) ∧
+    (∀ e g, ArithmeticCompatibleForms C e g → AdmissibleFrame (C.localize g) (α + e + 2) ξ ∧
+      ∀ K c, FiniteIndexZilberPink C α ξ K c → FiniteIndexZilberPink (C.localize g) (α + e + 2) ξ K c) ∧
     AdmissibleFrame (C.ext Y) α (fun p => (ξ p.1).prodMap (ContinuousLinearMap.id ℝ Y)) ∧
     ∀ (D : LocalAlgebraicChart Y) (η : Y → Y →L[ℝ] Y), AdmissibleFrame D α η →
       AdmissibleFrame (C.abelianProd D) α (fun p => (ξ p.1).prodMap (η p.2)) ∧
@@ -161,11 +161,11 @@ def DominatesAckEight : Prop :=
     (K : ℕ) (b : ℕ → ℕ) (ξ : X → X →L[ℝ] X) (η : ℂ × ℂ → ℂ × ℂ →L[ℝ] ℂ × ℂ) (r : ℂ → ℂ)
     (g : ℂ × ℂ → ℝ) (c : ℂ × ℂ → ℂ), 1 ≤ K → Monotone b → AdmissibleFrame C 30 ξ → IsCOneChart D →
     ContDiffOn ℝ 1 r D.U → ArithmeticCompatibleForms (D.ext ℂ) 2 g →
-    AdmissibleFrame ⟨{p | p.1 ∈ D.U ∧ 0 < g p}, ((D.ext ℂ).compare_of_coordinate_dependence g).G⟩ 30 η →
-    FiniteIndexZilberPink ⟨{p | p.1 ∈ D.U ∧ 0 < g p}, ((D.ext ℂ).compare_of_coordinate_dependence g).G⟩ 30 η K c →
+    AdmissibleFrame ⟨{p | p.1 ∈ D.U ∧ 0 < g p}, ((D.ext ℂ).localize g).G⟩ 30 η →
+    FiniteIndexZilberPink ⟨{p | p.1 ∈ D.U ∧ 0 < g p}, ((D.ext ℂ).localize g).G⟩ 30 η K c →
     (∀ z ∈ D.U, 0 < g (z, r z) ∧ c (z, r z) = 0 ∧
       Function.Bijective (fderiv ℝ (fun y => c (z, y)) (r z))) →
-    HasZeroCountBound (C.abelianProd D) b → HasZeroCountBound (C.abelianProd (D.adjoin_eq_ev r)) (fun M => K * (M + 30) ^ 4 * b ((M + 30) ^ 11))
+    HasZeroCountBound (C.abelianProd D) b → HasZeroCountBound (C.abelianProd (D.adjoinComplex r)) (fun M => K * (M + 30) ^ 4 * b ((M + 30) ^ 11))
 def Base (D : LocalAlgebraicChart ℂ) (n : ℕ) : Prop :=
   ∀ (X : Type) [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] (C : LocalAlgebraicChart X) (b : ℕ → ℕ),
     IsCOneChart C → Monotone b → HasZeroCountBound C b → HasZeroCountBound (C.abelianProd D) (fun M => b (M + n))
@@ -174,15 +174,15 @@ def ChartClosureRules : Prop :=
     (ξ : X → X →L[ℝ] X),
     (∀ α', α ≤ α' → AdmissibleFrame C α ξ → AdmissibleFrame C α' ξ) ∧
     (∀ r : X → ℂ, AdmissibleFrame C α ξ → ContDiffOn ℝ 1 r C.U →
-      (∀ e, IsPolyMap (C.adjoin_eq_ev r) α (fun x => fderiv ℝ r x (ξ x e))) → AdmissibleFrame (C.adjoin_eq_ev r) α ξ) ∧
-    ∀ e g, IsCOneChart C → ArithmeticCompatibleForms C e g → AdmissibleFrame (C.compare_of_coordinate_dependence g) α ξ → AdmissibleFrame ⟨{x | x ∈ C.U ∧ 0 < g x}, (C.compare_of_coordinate_dependence g).G⟩ α ξ) ∧
+      (∀ e, IsPolyMap (C.adjoinComplex r) α (fun x => fderiv ℝ r x (ξ x e))) → AdmissibleFrame (C.adjoinComplex r) α ξ) ∧
+    ∀ e g, IsCOneChart C → ArithmeticCompatibleForms C e g → AdmissibleFrame (C.localize g) α ξ → AdmissibleFrame ⟨{x | x ∈ C.U ∧ 0 < g x}, (C.localize g).G⟩ α ξ) ∧
   (∀ (U : Set ℂ) (x : ℂ → ℂ), IsOpen U → DifferentiableOn ℂ x U → InjOn x U → (∀ z ∈ U, deriv x z ≠ 0) →
     Base ⟨U, {fun z => (x z).re, fun z => (x z).im}⟩ 0) ∧
   ∀ (D : LocalAlgebraicChart ℂ) (n e : ℕ), IsCOneChart D → Base D n →
     (∀ n', n ≤ n' → Base D n') ∧
     (∀ (r : ℂ → ℂ) (p : ℂ × ℂ → ℂ), ContDiffOn ℝ 1 r D.U → IsPolyMap (D.ext ℂ) e p →
       (∀ z ∈ D.U, p (z, r z) = 0 ∧ ∃ w ≠ 0, HasDerivAt (fun y => p (z, y)) w (r z)) →
-      Base (D.adjoin_eq_ev r) (n + e + 2)) ∧
+      Base (D.adjoinComplex r) (n + e + 2)) ∧
     ∀ g, ArithmeticCompatibleForms D e g → (∀ z ∈ D.U, g z ≠ 0) → Base ⟨D.U, insert (fun z => (g z)⁻¹) D.G⟩ (n + e + 3)
 
 def hParam3 (z : ℂ) : ℂ := EisensteinSeries.E2 (UpperHalfPlane.ofComplex z)
@@ -194,7 +194,7 @@ def hComp10 (z : ℂ) : ℂ := eisensteinSix z / widthBound z ^ 3
 def taggedConsistencyRows (z : ℂ) : ℂ := hParam3 z / widthBound z
 def twoPiI : ℂ := 2 * Real.pi * Complex.I
 def etaFrame (z : ℂ) : ℂ →L[ℝ] ℂ := ContinuousLinearMap.mul ℝ ℂ (twoPiI * widthBound z)⁻¹
-def hJ8 : Prop :=
+def ModularDifferentialIdentities : Prop :=
   (∀ z ∈ ModularUnlikelyIntersections.upperHalf, widthBound z ≠ 0 ∧ widthBound z ^ 6 = hBSize z ∧ complex_rho_grade_two_blocks z ^ 3 - hComp10 z ^ 2 = 1728 ∧ ModularUnlikelyIntersections.jComplex z = complex_rho_grade_two_blocks z ^ 3 ∧
     HasDerivAt widthBound (twoPiI * widthBound z * (widthBound z * taggedConsistencyRows z / 6)) z ∧ HasDerivAt complex_rho_grade_two_blocks (twoPiI * widthBound z * (-hComp10 z / 3)) z ∧
     HasDerivAt hComp10 (twoPiI * widthBound z * (-complex_rho_grade_two_blocks z ^ 2 / 2)) z ∧
@@ -221,9 +221,9 @@ def JInvariantProperties : Prop :=
     ∀ (X : Type) [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] (C : LocalAlgebraicChart X)
       (ξ : X → X →L[ℝ] X) (b : ℕ → ℕ), Monotone b → AdmissibleFrame C 30 ξ → HasZeroCountBound C b →
         HasZeroCountBound (C.abelianProd D') (fun M => (M + 100) ^ 2000 * b ((M + 100) ^ 2000))
-def hLambdaBounds : Prop :=
+def CompactStripChartCover : Prop :=
   ∀ z₀ : ℂ, 3 / 4 ≤ z₀.im → z₀.im ≤ 20 → ∃ D, unitMonomialSupport D ∧ ball z₀ (1 / 10 ^ 224) ⊆ D.U
-def hJCube : Prop := ∀ a : ℝ, ∃ D, unitMonomialSupport D ∧ {z : ℂ | |z.re - a| ≤ 1 / 8 ∧ 20 ≤ z.im} ⊆ D.U
+def CuspStripChartCover : Prop := ∀ a : ℝ, ∃ D, unitMonomialSupport D ∧ {z : ℂ | |z.re - a| ≤ 1 / 8 ∧ 20 ≤ z.im} ⊆ D.U
 def modularStripChart (N : ℕ) : LocalAlgebraicChart (Fin N → ℂ) :=
   ⟨{z | ∀ i, |(z i).re| < 1 ∧ 3 / 4 < (z i).im},
     {h | ∃ i, ∃ f ∈ ({id, hParam3, eisensteinFour, eisensteinSix, fun z => (hBSize z)⁻¹} : Set (ℂ → ℂ)),

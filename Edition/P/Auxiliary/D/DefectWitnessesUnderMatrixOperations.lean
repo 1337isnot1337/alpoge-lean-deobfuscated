@@ -48,12 +48,12 @@ structure DefectWitness (S : A.M.Sub ι) (X : ∀ P, I P → (A.res P).M.Sub ι)
 theorem deg_split_lower_bound {S : A.M.Sub ι} (hS : A.Generated S) (t : Matrix κ ι ℤ) {N : ℝ} (hN : 1 ≤ N)
     (ht : entriesBoundedBy (intMatrixCast ℚ t) N) (s : Finset Nat.Primes) :
     d.deg S + ∑ P ∈ s, A.localDefect P t S * Real.log P - transferCost (Fintype.card ι) (Fintype.card κ) N ≤
-      d.deg (commutant_bound_of_pow_sub t S) + d.deg (nsmul_eq_zero_of_mem_kernel t S) := by
+      d.deg (mapIntMatrix t S) + d.deg (infKer t S) := by
   have hDisjointEmptyCase := d.adjustedDegree_add_defects_le_volume (LocalPointData.triv A) t hS s (Finset.disjoint_empty_right _)
   simp only [d.adjustedDegree_triv] at hDisjointEmptyCase
   have law := d.rationalVolume_le_of_entriesBoundedBy hS (zero_lt_one.trans_le hN) ht
   rw [d.rationalVolume_intMatrixCast hS] at law
-  have rank : FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) ≤ Fintype.card κ :=
+  have rank : FiniteRankModel.size2 (mapIntMatrix t S) ≤ Fintype.card κ :=
     (FiniteRankModel.dim_mono le_top).trans_eq (by rw [FiniteRankModel.dim_top, A.mass, mul_one])
   simp only [transferCost, mul_comm (A.localDefect _ _ _)]
   linarith [mul_le_mul_of_nonneg_right rank (Real.log_nonneg hN)]
@@ -91,7 +91,7 @@ theorem pow2 (h : DefectWitness d S X ε β) (κ : Type) [Fintype κ] :
 variable (t : Matrix κ ι ℤ) {N : ℝ}
 
 theorem commutant_bound_of_pow_sub (h : DefectWitness d S X ε β) (hN : 1 ≤ N) (ht : entriesBoundedBy (intMatrixCast ℚ t) N) :
-    DefectWitness d (commutant_bound_of_pow_sub t S) (fun P i => (X P i).map (intMatrixCast _ t)) (fun P => ε P + A.localDefect P t S)
+    DefectWitness d (mapIntMatrix t S) (fun P i => (X P i).map (intMatrixCast _ t)) (fun P => ε P + A.localDefect P t S)
       (β + transferCost (Fintype.card ι) (Fintype.card κ) N) := by
   refine ⟨generated_map _ h.word, fun P => add_nonneg (h.nonneg P) ENNReal.toReal_nonneg,
     fun s => ?_, fun P i => ?_⟩
@@ -101,7 +101,7 @@ theorem commutant_bound_of_pow_sub (h : DefectWitness d S X ε β) (hN : 1 ≤ N
       (extendedLocalDefect_ne_top P (d.summable t S h.word))).trans ?_)
     linarith [h.controlled_approx_of_same_point P i]
 theorem nsmul_eq_zero_of_mem_kernel (h : DefectWitness d S X ε β) (hN : 1 ≤ N) (ht : entriesBoundedBy (intMatrixCast ℚ t) N) :
-    DefectWitness d (nsmul_eq_zero_of_mem_kernel t S) (fun P i => X P i ⊓ comap2 (intMatrixCast _ t) ⊥) (fun P => ε P + A.localDefect P t S)
+    DefectWitness d (infKer t S) (fun P i => X P i ⊓ comap2 (intMatrixCast _ t) ⊥) (fun P => ε P + A.localDefect P t S)
       (β + transferCost (Fintype.card ι) (Fintype.card κ) N) := by
   refine ⟨generated_inf_ker t h.word, fun P => add_nonneg (h.nonneg P) ENNReal.toReal_nonneg,
     fun s => ?_, fun P i => ?_⟩
@@ -125,7 +125,7 @@ theorem comap2 (t : Matrix ι κ ℤ) (h : DefectWitness d S X ε β) (hN : 1 �
       split_ifs <;> simp [hN, zero_le_one.trans hN])).commutant_bound_of_pow_sub (fromCols (1 : Matrix κ κ ℤ) 0) le_rfl (by
     rintro k (j | j) <;> simp [Matrix.one_apply]
     split_ifs <;> simp)
-  rw [SupportReduction.ker_graph_matrix_eq_graph, ArithmeticModel.commutant_bound_of_pow_sub, intMatrixCast_fromCols_one_zero, SupportReduction.map_fst_graph,
+  rw [SupportReduction.ker_graph_matrix_eq_graph, ArithmeticModel.mapIntMatrix, intMatrixCast_fromCols_one_zero, SupportReduction.map_fst_graph,
     Fintype.card_sum] at h2
   refine ⟨_, h2.congr fun P i => ?_⟩
   rw [SupportReduction.cast_graph_matrix, intMatrixCast_fromCols_one_zero]

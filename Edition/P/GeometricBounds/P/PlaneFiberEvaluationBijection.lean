@@ -22,7 +22,7 @@ theorem exists_plane_fiber_eval_bijection (fl : PlaneEquationFacts) (fn : Regula
     (hs : ∀ z ∈ T.Ω, ((u z.1).F z.2.1).Separable) : ∃ w : B × ℂ × ℂ → A →ₐ[ℂ] ℂ,
       (∀ z ∈ (fiber4 U T Prod.fst x).Ω, w z φ = z.2.1 ∧ w z f = z.2.2) ∧
       ∀ t, MvPolynomial.eval t (fiber4 U T Prod.fst x).Δ ≠ 0 →
-        BijOn w ((fiber4 U T Prod.fst x).stableLead t) (periodPoints2 φ (t 0)) := by
+        BijOn w ((fiber4 U T Prod.fst x).stableLead t) (algHomFiber φ (t 0)) := by
   obtain ⟨-, v, -, -, hvSpec, -⟩ := fn A γ k d φ f (u x) hA hk hφ hf hu hn
   have hF := ((fl A γ k φ f hA hk hφ hf).2.2.2 d (u x) hu).2
   have hw : ∀ z ∈ (fiber4 U T Prod.fst x).Ω, v z.2 φ = z.2.1 ∧ v z.2 f = z.2.2 := by

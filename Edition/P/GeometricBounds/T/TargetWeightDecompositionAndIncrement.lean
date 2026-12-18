@@ -37,7 +37,7 @@ variable {k K : Type} [Field k] [Algebra k ℂ] [Field K] [Algebra k K] {n : ℕ
 private theorem target_eq_integer_combination (A : BasicAtlas k K n) (P : RepresentsUpperLevels K) (a : Fin A.N → Fin n → ℕ) {R : Subalgebra k K}
     (U : BranchedDomain (ComplexPoint R) n) (c M j e r : ℕ) : target A P a U c M j e r =
       0 + ((M : ℤ) : ℝ) • weightedLogNorm A U c (monomialVolumeRatio A a) + ((-(j : ℤ) : ℤ) : ℝ) • P.logNormSq 0 + ((j : ℤ) : ℝ) • P.logNormSq 1 +
-        ((-(e : ℤ) : ℤ) : ℝ) • P.logNormSq 4 + ((r : ℤ) : ℝ) • P.hundred_le_lam := by
+        ((-(e : ℤ) : ℤ) : ℝ) • P.logNormSq 4 + ((r : ℤ) : ℝ) • P.logOneAddNormSq := by
   funext x
   simp only [target, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
   push_cast

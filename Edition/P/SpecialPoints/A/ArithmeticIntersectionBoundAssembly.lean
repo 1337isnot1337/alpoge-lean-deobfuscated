@@ -120,12 +120,12 @@ theorem fin : ThetaTorsionAndClosedSubgroupBounds := fun hSubgroupInput hThetaCo
   have hRLeAckermann : R ≤ ackermannBound2 (ω + R) := le_add_self.trans (le_ackermann_bound _)
   beta_reduce at p x ⊢
   generalize ackermannBound2 (ω + R) = N, ackermannBound2 (ω + ackermannBound2 s) = E' at E hRLeAckermann p x ⊢
-  have BN : ContainsSpecialLinear2 N := B.trans hRLeAckermann
+  have BN : ScaleAtLeast65536 N := B.trans hRLeAckermann
   have B' := hundred_le_lam (j := 4) BN
   obtain ⟨-, -, ξ, a1, -, -, a3, -⟩ := everyAtom.kerFixedField _ {z | flagWeightsSatisfy (A 4 N) z} B' fun _ h => h
   have e : A 1 (A 4 N) ≤ A 1 (A 4 N) := le_rfl
   have e' : A 5 (A 4 N) ≤ E' := A_comp_eq_add.le.trans E
-  refine ⟨ξ, hSizeBound10 (AlgebraicHeight.alg_bound_mono a1 ((Setup6.up e).trans e')), {H | SizeAtMost2 E' H ∧ ∀ v ∈ relfinrank_bounds_of_orbit_card (level2 L J M) S, ∀ x ∈ cone2 L J Θ {v},
+  refine ⟨ξ, hSizeBound10 (AlgebraicHeight.alg_bound_mono a1 ((Setup6.up e).trans e')), {H | SizeAtMost2 E' H ∧ ∀ v ∈ orbitSet (level2 L J M) S, ∀ x ∈ cone2 L J Θ {v},
     aeval (fun o => o.elim ξ x) H = 0}, fun _ => And.left, Set.ext fun v => ⟨fun h => ⟨(y.le h).1, fun H g => g.2 v h⟩, fun h =>
       y.ge ⟨h.1, fun G g => ?_⟩⟩⟩
   obtain ⟨G', g1, g2⟩ := exists_bounded_polynomial_specialization BN (hThetaAux.card.trans hRLeAckermann) (Closure3.Coordinates3.bounded_root_of_integer_equation BN p.1 p.2.1 p.2.2) (x G g)

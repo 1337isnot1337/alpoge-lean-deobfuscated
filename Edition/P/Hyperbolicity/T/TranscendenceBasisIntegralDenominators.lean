@@ -63,7 +63,7 @@ theorem finite_dimensional_of_trans_basis (hξ : IsTranscendenceBasis k ξ)
       exact L.algebraMap_mem _
     have hle : IntermediateField.adjoin k (Set.range Y.x) ≤ L' :=
       IntermediateField.adjoin_le_iff.2 fun z hz => IntermediateField.subset_adjoin F _ hz
-    rw [Y.auxProof] at hle
+    rw [Y.coordinatesGenerateField] at hle
     exact eq_top_iff.2 fun z _ => hle (IntermediateField.mem_top (x := z))
   rw [htop] at hfin
   exact (IntermediateField.topEquiv (F := F) (E := K)).toLinearEquiv.finiteDimensional

@@ -72,7 +72,7 @@ private theorem exists_separating_poly_degree_bound (R ι : Type) [CommRing R] [
     have hTNonempty : T.Nonempty := by
       obtain ⟨k, hk, hkv⟩ := Finset.mem_image.mp hvMemV
       exact ⟨k, Finset.mem_filter.mpr ⟨hk, hkv⟩⟩
-    obtain ⟨i, hiMem, ν, P, hν, hIndexWeightEq, hfst, hiso⟩ := ih T (fun k j => z k j.succ) hTNonempty
+    obtain ⟨i, hiMem, ν, P, hν, hDegreeBound, hfst, hiso⟩ := ih T (fun k j => z k j.succ) hTNonempty
     have hiS := (Finset.mem_filter.mp hiMem).1
     have hFstEq : (z i 0).fst = v := (Finset.mem_filter.mp hiMem).2
     have hCardPos : 0 < V.card := Finset.card_pos.mpr ⟨v, hvMemV⟩
@@ -108,7 +108,7 @@ private theorem exists_separating_poly_degree_bound (R ι : Type) [CommRing R] [
         have h0 := degreeOf_mul_le j'.succ Q (rename Fin.succ P)
         rw [degreeOf_rename_succ_succ] at h0
         simp only [Fin.cons_succ]
-        have := hIndexWeightEq j'
+        have := hDegreeBound j'
         omega
     · rw [fst_aeval_eq_aeval_fst, map_mul, ← fst_aeval_eq_aeval_fst, ← fst_aeval_eq_aeval_fst, hAevalQ, hRenameEval]
       refine mul_ne_zero ?_ hfst
@@ -138,8 +138,8 @@ private theorem exists_separating_poly_degree_bound (R ι : Type) [CommRing R] [
 
 theorem dual_number_point_separation : DualNumberPointSeparation := by
   intro R ι _ _ c S z hS
-  obtain ⟨i, hi, ν, P, hν, hIndexWeightEq, hfst, hiso⟩ := exists_separating_poly_degree_bound R ι c S z hS
+  obtain ⟨i, hi, ν, P, hν, hDegreeBound, hfst, hiso⟩ := exists_separating_poly_degree_bound R ι c S z hS
   exact ⟨i, hi, ν, P, hν,
-    fun a ha j => (Nat.add_le_add_right (monomial_le_degreeOf j ha) 2).trans (hIndexWeightEq j), hfst, hiso⟩
+    fun a ha j => (Nat.add_le_add_right (monomial_le_degreeOf j ha) 2).trans (hDegreeBound j), hfst, hiso⟩
 
 end ArithmeticCore.V.AtlasAssembly

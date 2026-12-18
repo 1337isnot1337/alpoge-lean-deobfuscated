@@ -31,7 +31,7 @@ theorem shearForward_comp_apply {a b : A → (ℕ →₀ R)} {f : A → Module.D
 theorem shearForward_zero_apply (f : A → Module.Dual R (ℕ →₀ R)) (x : ℕ →₀ R) : additiveCorrection 0 f x = x := by
   simp [shearForward_apply]
 
-def shearMatrix (a : A → (ℕ →₀ R)) (f : A → Module.Dual R (ℕ →₀ R)) (h : ∀ j k, f j (a k) = 0) :
+def shearEquiv (a : A → (ℕ →₀ R)) (f : A → Module.Dual R (ℕ →₀ R)) (h : ∀ j k, f j (a k) = 0) :
     (ℕ →₀ R) ≃ₗ[R] (ℕ →₀ R) :=
   LinearEquiv.ofLinearMap (additiveCorrection a f) (additiveCorrection (-a) f)
     (LinearMap.ext fun x => by
@@ -41,7 +41,7 @@ def shearMatrix (a : A → (ℕ →₀ R)) (f : A → Module.Dual R (ℕ →₀ 
 
 def finitaryShear (a : A → (ℕ →₀ R)) (f : A → Module.Dual R (ℕ →₀ R)) (h : ∀ j k, f j (a k) = 0)
     (hf : ∀ᶠ n in atTop, ∀ k, f k (Finsupp.single n 1) = 0) : finitaryLinearGroup R :=
-  ⟨shearMatrix a f h, hf.mono fun n hn => by simp [shearMatrix, shearForward_apply, hn]⟩
+  ⟨shearEquiv a f h, hf.mono fun n hn => by simp [shearEquiv, shearForward_apply, hn]⟩
 
 theorem finitaryShear_apply (a : A → (ℕ →₀ R)) (f : A → Module.Dual R (ℕ →₀ R)) (h : ∀ j k, f j (a k) = 0)
     (hf : ∀ᶠ n in atTop, ∀ k, f k (Finsupp.single n 1) = 0) (x : ℕ →₀ R) :

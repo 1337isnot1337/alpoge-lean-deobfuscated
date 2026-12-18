@@ -144,7 +144,7 @@ theorem SeparatedByPoints.exists_pow_mul_mem_B_bot (S : SeparatedByPoints m V e 
   choose N k using fun i => S.scale2 G binaryEncode (map_mem_invariants_inf_conj b (m.z_mem_invariants i)) (F.mem i)
   refine ⟨∑ i, N i, fun i => ?_⟩
   obtain ⟨a, t⟩ := Nat.exists_eq_add_of_le' (Finset.single_le_sum (f := N) (fun _ _ => zero_le) (Finset.mem_univ i))
-  rw [t, pow_add, mul_assoc]; exact importedConstantZero (mul_mem (pow_mem S.mem a) (k i))
+  rw [t, pow_add, mul_assoc]; exact mem_B_bot (mul_mem (pow_mem S.mem a) (k i))
 theorem valuation_ev_smul_of_homogeneous2 (d : T.extendedDegree j f) (u : V.valuation t.1 = 1) : V.valuation (T.ev (t • x) f) = V.valuation (T.ev x f) := by
   rw [show T.ev (t • x) f = _ from d t x]; simp [u]
 
@@ -185,7 +185,7 @@ theorem quintic_arith_bound (binaryEncode : totalVGram) (ge : PrimeToPTorsionGen
     obtain ⟨_, ⟨_, _, γ, _, -, -, q, -, l, -⟩, -⟩ := k₀ 1 (one_mem _) (by simp)
     simpa using (B.1 _ q _ (inv_mem l)).2
   obtain ⟨e, S₀⟩ := (F₀.exists_scaled_trace_projection G (finiteIndex_inv_lt_and_mem B hTMem).1 hBT (F₀.generatorInAdjoin ge hInjective28 G hBT)).sector_and_auxiliary_inputs F₀.hModel14 (inf_conj_mem_open t) inf_le_left
-  obtain ⟨_, ⟨η, η', γ, u, k, k', hPairData, f, l, q, v, rfl⟩, e1⟩ := k₀ e (importedConstantZero S₀.mem) S₀.one
+  obtain ⟨_, ⟨η, η', γ, u, k, k', hPairData, f, l, q, v, rfl⟩, e1⟩ := k₀ e (mem_B_bot S₀.mem) S₀.one
   obtain ⟨j, hDeg⟩ := S₀.dg
   rw [valuation_ev_smul_of_homogeneous2 hDeg v] at e1
   obtain ⟨I', τ', c'⟩ := (hInjective28 T m V p G _).1 f.1
@@ -220,7 +220,7 @@ theorem quintic_arith_bound (binaryEncode : totalVGram) (ge : PrimeToPTorsionGen
     rw [slotEval_of_homogeneous _ _ (homogeneous_rho (m.hOneLeZ2 i)), pow_one, mul_comm] at this
     convert mem_B_bot_iff_isIntegral.2 this using 2
     exact eq_of_agree_on_eigenvectors fun y => ((ev_rho _ _ (Φ' _)).trans (by rw [b', b, inv_inv, ← mul_smul (t * γ), q, mul_smul, ← T.stabilizer_proj_eq_of_cond_indep, T.ev_smul_action])).symm
-  obtain ⟨e₂, g1, g2, hComp10, hE2Spec⟩ := dropUnit (H := m.Γ ⊓ powAct δ m.Γ) inf_le_left (H _ (importedConstantZero (pow_mem S₀.mem N))) (T.ev x : T.R →+* ℂ)
+  obtain ⟨e₂, g1, g2, hComp10, hE2Spec⟩ := dropUnit (H := m.Γ ⊓ powAct δ m.Γ) inf_le_left (H _ (mem_B_bot (pow_mem S₀.mem N))) (T.ev x : T.R →+* ℂ)
     (fun _ => termModel.ev_mem c.1.1) (by simp [ev_rho, e1, -map_inv])
   obtain ⟨j₂, hComp10⟩ := hComp10 _ (homogeneous_rho (homogeneous_rho (extended_degree_pow hDeg N)))
   have hMulMem : ∀ i, e₂ * Φ (m.z i) ∈ m.B V (m.Γ ⊓ powAct δ m.Γ) := fun i => m.mem_integral_iff.2 ⟨(IsTrivialOn _).mul_mem (m.mem_integral_iff.1 g1).1 (map_mem_invariants_inf_conj b (m.z_mem_invariants i)),
@@ -236,12 +236,12 @@ theorem quintic_arith_bound (binaryEncode : totalVGram) (ge : PrimeToPTorsionGen
   · have := (W.2 _ (by
       rw [map_sub, map_mul]; exact integral_sub6 (integral_mul3 (iA _ u1) (integral_of_bounded_degree_mem hInjective28 exists_bezout_on_zero_locus exists_theta_specialSet G (finiteIndex_inv_lt_and_mem B a).1 b c r z W J hProdMem E2)) (iA _ h1))).2.1 h3 0
     rw [coeff_zero_eq_constantCoeff, c.2.2.1, map_sub, Valuation.map_sub_swap] at this
-    refine controlled_approx_of_same_point ?_ this
+    refine valuation_eq_one_of_sub_lt_one ?_ this
     replace g2 : V.valuation (T.ev x e₂) = 1 := g2
     simp only [map_mul, map_prod, hUSpec, g2, b _ _, fx, one_mul]
     exact Finset.prod_eq_one hChiEq
   have t := fun i => termModel.ev_mem o.1.1 (hMulMem i)
-  have := controlled_approx_of_same_point v (map_sub (T.ev y) _ _ ▸ o.2 _ hB h3)
+  have := valuation_eq_one_of_sub_lt_one v (map_sub (T.ev y) _ _ ▸ o.2 _ hB h3)
   simp only [map_mul (T.ev y) u, map_mul (T.ev y) e₂ (∏ _ ∈ _, _), map_prod (T.ev y)] at this
   have P := prod_mem (t := χ.support) fun i _ => t i
   obtain ⟨v1, v2⟩ := valuation_eq_one_of_mul_eq_one5 (termModel.ev_mem o.1.1 g1) P (valuation_eq_one_of_mul_eq_one5 (m.ev_mem_of_coords_mem o.1.1 _ u1) (mul_mem (termModel.ev_mem o.1.1 g1) P) this).2

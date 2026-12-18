@@ -1,6 +1,6 @@
 /- Reading edition
-Represents two finite filtrations and their sum on a common breakpoint grid to prove
-superadditivity of integrated degree under a sublattice supermodularity hypothesis.
+Uses gradedFamily on a product grid to prove integratedDegree superadditivity for
+finite-range filtrations in a sublattice S if deg is supermodular on S and deg ⊥ = 0.
 -/
 
 module
@@ -27,7 +27,7 @@ theorem integrated_degree_eq_threshold_integral {ι : Type*} [DecidableEq ι] [F
   rw [e] at int ⊢
   exact integral_split_centered_at_zero int
 
-section ExtendedGridPoint
+section GradedProductGrid
 variable {x y : Filtration2 L} {n m : ℕ} {β : Fin (n + 1) → ℝ} {γ : Fin (m + 1) → ℝ}
 
 def gradedFamily (x y : Filtration2 L) (β : Fin (n + 1) → ℝ) (γ : Fin (m + 1) → ℝ) (D : Finset (Fin (n + 1) × Fin (m + 1))) : L :=
@@ -77,17 +77,17 @@ theorem sum_step_eq_graded_family (fin : (range x.step).Finite) (hx : OrderedLev
 
 theorem graded_family_mem_sublattice {S : Sublattice L} (hx : OrderedLevels x β) (hxS : ∀ a, x.step a ∈ S) (hyS : ∀ a, y.step a ∈ S)
     (D : Finset (Fin (n + 1) × Fin (m + 1))) : gradedFamily x y β γ D ∈ S := by
-  obtain ⟨a, ha⟩ := hx.map_const_bot
+  obtain ⟨a, ha⟩ := hx.exists_step_eq_bot
   exact Finset.sup_induction (ha ▸ hxS a) (fun _ h₁ _ h₂ => S.supClosed h₁ h₂)
     fun i _ => S.infClosed (hxS _) (hyS _)
-end ExtendedGridPoint
+end GradedProductGrid
 
 theorem integratedDegree_add_le_sum (deg : L → ℝ) (S : Sublattice L) (h0 : deg ⊥ = 0)
     (sup : ∀ a ∈ S, ∀ b ∈ S, deg a + deg b ≤ deg (a ⊔ b) + deg (a ⊓ b)) {x y : Filtration2 L}
     (hx : (range x.step).Finite) (hy : (range y.step).Finite) (hxS : ∀ a, x.step a ∈ S)
     (hyS : ∀ a, y.step a ∈ S) : integratedDegree deg x + integratedDegree deg y ≤ integratedDegree deg (sum2 x y) := by
-  obtain ⟨n, β, hβ⟩ := exists_lp_isometry_of_opposite_pairs hx
-  obtain ⟨m, γ, hγ⟩ := exists_lp_isometry_of_opposite_pairs hy
+  obtain ⟨n, β, hβ⟩ := exists_orderedLevels_of_finite_step_range hx
+  obtain ⟨m, γ, hγ⟩ := exists_orderedLevels_of_finite_step_range hy
   have bot : deg (gradedFamily x y β γ ∅) = 0 := h0
   rw [integrated_degree_eq_threshold_integral bot (graded_family_univ hβ hγ) (left_step_eq_graded_family hβ hγ), integrated_degree_eq_threshold_integral bot (graded_family_univ hβ hγ) (right_step_eq_graded_family hβ hγ),
     integrated_degree_eq_threshold_integral bot (graded_family_univ hβ hγ) (sum_step_eq_graded_family hx hβ hγ)]

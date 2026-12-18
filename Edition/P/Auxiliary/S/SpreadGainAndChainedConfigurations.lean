@@ -1,7 +1,7 @@
 /- Reading edition
-Defines replicated tensors and the property that spreading positions raises every flat
-value by a multiple of the half-perimeter, plus layered integrals of log fiber sizes and
-symmetric chained configuration structures.
+Defines replicate3, HasSpreadGain raising G.val by at least c times halfSupportIntegral,
+and HasUniformSpreadGain on flats with value at least f0. Also defines
+trapezoidPositions, layerIntegral of log projection sizes, and ChainedSymmetricConfig.
 -/
 
 module
@@ -35,17 +35,17 @@ def trapezoidPositions (ξ : E → ℝ) (L : ℝ) : Bool ⊕ E → EuclideanPlan
   | .inr e => !₂[ξ e, 0]
 
 open Classical in
-def logFiberCard (T : (∀ v, X v) → ℚ) (v : Bool ⊕ E) : ℝ := Real.log #{a : X v | ∃ x, T x ≠ 0 ∧ x v = a}
+def logCoordSupportCard (T : (∀ v, X v) → ℚ) (v : Bool ⊕ E) : ℝ := Real.log #{a : X v | ∃ x, T x ≠ 0 ∧ x v = a}
 
 def layerIntegral (T : (∀ v, X v) → ℚ) (ξ : E → ℝ) : ℝ :=
-  (∫ s in Set.Ioi (0 : ℝ), ⨆ e, if s ≤ ξ e then logFiberCard T (.inr e) else 0) / 2
+  (∫ s in Set.Ioi (0 : ℝ), ⨆ e, if s ≤ ξ e then logCoordSupportCard T (.inr e) else 0) / 2
 
 structure ChainedSymmetricConfig (T : (∀ v, X v) → ℚ) (ξ : E → ℝ) (Y : ℝ) (Γ : Type) [Group Γ]
     (ρ : ∀ v, Γ →* Equiv.Perm (X v)) : Prop where
   ne : T ≠ 0
   hYNonneg3 : 0 ≤ Y
   range : ∀ e, 0 ≤ ξ e ∧ ξ e ≤ Y
-  reindex_pullback : ∀ x x', T x ≠ 0 → T x' ≠ 0 → x (.inl false) = x' (.inl false) → ∀ e, x (.inr e) = x' (.inr e)
+  false_determines_right : ∀ x x', T x ≠ 0 → T x' ≠ 0 → x (.inl false) = x' (.inl false) → ∀ e, x (.inr e) = x' (.inr e)
   chain : ∀ x x', T x ≠ 0 → T x' ≠ 0 → ∀ e e', ξ e ≤ ξ e' → x (.inr e) = x' (.inr e) → x (.inr e') = x' (.inr e')
   inv : ∀ g x, T (fun v => ρ v g (x v)) = T x
   trans : ∀ (s : Bool) x x', T x ≠ 0 → T x' ≠ 0 → ∃ g, ρ (.inl s) g (x (.inl s)) = x' (.inl s)

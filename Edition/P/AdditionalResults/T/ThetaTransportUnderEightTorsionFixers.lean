@@ -33,16 +33,16 @@ theorem TorsionUniformization.theta_transport_of_fixes_level_eight [NumberField 
   replace hπ : ∀ a, io (π a) = j (withTensor a) := hπ
   have inj : Function.Injective io := Hypotheses.map_injective_of_field A e rfl
   have alg {n : ℕ} (z : n ≠ 0) {y : KernelTestBounds A e} (q : n • y = 0) : ∃ P, io P = y :=
-    Hypotheses.exists_geometric_torsion_lift (Hypotheses.torsion_card_of_geometric_torsion convolveMatrix) rfl z q
+    Hypotheses.exists_geometric_torsion_lift (Hypotheses.torsion_card_of_geometric_torsion geometric_divisibility_and_torsion) rfl z q
   have fx (σ : AbelianVarietyArithmetic.Invariant2 (e '' K)) : ∀ z ∈ K, σ.1 (e z) = e z := fun z k => σ.2 _ ⟨z, k, rfl⟩
   let φ : AbelianVarietyArithmetic.Invariant2 (e '' K) →* Module.End ℤ (KernelTestBounds A e) :=
     { toFun σ := (conjugateMap A (fx σ)).toIntLinearMap
       map_one' := LinearMap.ext fun P => Hypotheses.CoordinateFamily.ext (by
-        change Hypotheses.specMap2 (RingHom.id ℂ) ≫ P.exists_morphism_of_point_map = _
+        change Hypotheses.specMap2 (RingHom.id ℂ) ≫ P.schemeHom = _
         simp [Hypotheses.specMap2])
       map_mul' σ τ := LinearMap.ext fun P => Hypotheses.CoordinateFamily.ext (by
-        change Hypotheses.specMap2 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.exists_morphism_of_point_map =
-          Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (τ.1 : ℂ →+* ℂ) ≫ P.exists_morphism_of_point_map
+        change Hypotheses.specMap2 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.schemeHom =
+          Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (τ.1 : ℂ →+* ℂ) ≫ P.schemeHom
         simp [Hypotheses.specMap2]) }
   have hGaloisAct (σ : AbelianVarietyArithmetic.Invariant2 (e '' K)) (ν : absoluteGaloisGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
       φ σ (io P) = io (ν • P) := Hypotheses.CoordinateFamily.ext (by
@@ -107,7 +107,7 @@ theorem TorsionUniformization.theta_transport_of_fixes_level_eight [NumberField 
     rw [v, mul_assoc, ← this, inv_mul_cancel_left₀ ((map_ne_zero σ).2 c0)]
   · have := (hU _ (l1 a ha)).2.2 _ (l1 b hb)
     simp only [IntegralBilinearForms.hbStep, LinearMap.mk₂_apply] at this
-    simp only [map_smul, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right] at this
+    simp only [map_smul, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right] at this
     rw [← hσ, X.hFinMod.ex, X.hFinMod.ex, ← Complex.ofReal_ratCast, ← Complex.ofReal_ratCast, ← sym_to_real,
       ← sym_to_real, v, v]
     convert this using 3 <;> push_cast <;> ring

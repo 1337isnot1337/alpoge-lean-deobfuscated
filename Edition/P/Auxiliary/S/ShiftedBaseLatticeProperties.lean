@@ -37,14 +37,14 @@ theorem blockSum_eq_sup_map [DecidableEq ι] [DecidableEq κ] (A : M.Sub ι) (B 
   rw [← map_blockSum_fromCols, Matrix.fromCols_fromRows_eq_fromBlocks, Matrix.fromBlocks_one, Sub.map_one2]
 
 theorem columnSpan_fromCols (v : Matrix ι κ R) (v' : Matrix ι κ' R) (U : κ ⊕ κ' → M.Sub Unit) :
-    span_bounded_elements_eq_top (Matrix.fromCols v v') U = span_bounded_elements_eq_top v (fun i => U (.inl i)) ⊔ span_bounded_elements_eq_top v' fun i => U (.inr i) := by
-  delta Sub.span_bounded_elements_eq_top
+    columnImageSpan (Matrix.fromCols v v') U = columnImageSpan v (fun i => U (.inl i)) ⊔ columnImageSpan v' fun i => U (.inr i) := by
+  delta Sub.columnImageSpan
   rw [← Finset.univ_disjSum_univ, Finset.sup_disjSum]
   rfl
 
 theorem columnSpan_sup (v : Matrix ι κ R) (U V : κ → M.Sub Unit) :
-    (span_bounded_elements_eq_top v fun i => U i ⊔ V i) = span_bounded_elements_eq_top v U ⊔ span_bounded_elements_eq_top v V := by
-  delta Sub.span_bounded_elements_eq_top
+    (columnImageSpan v fun i => U i ⊔ V i) = columnImageSpan v U ⊔ columnImageSpan v V := by
+  delta Sub.columnImageSpan
   simp only [mapVector, Sub.map_sup2]
   exact Finset.sup_sup (f := fun i => (U i).map (Matrix.of fun j (_ : Unit) => v j i))
     (g := fun i => (V i).map (Matrix.of fun j (_ : Unit) => v j i))

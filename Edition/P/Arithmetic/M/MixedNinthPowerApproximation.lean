@@ -39,7 +39,7 @@ theorem twoPowNeg_mul (p q : ℝ) : twoPowNeg p * twoPowNeg q = twoPowNeg (p + q
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 namespace CurveData
 variable (C : CurveData K t)
@@ -69,17 +69,17 @@ theorem exists_x_pow_nine_mul_z_error_factor {k₀ k k' : A} (c0 : IsConstant k�
     C.x * C.z' - (k' - 1) * (C.p - k₀ * C.x * C.z), by gg, by gg, ?_⟩
   linear_combination C.octicDifference + k₀ * C.x * C.z * C.eq
 
-theorem nu_neg_mul_errors_le (k₀ k k' : A) (h1 : o153732 (C.z ^ 8 - k * T ^ 8 - k') ≤ twoPowNeg (7 / 4)) (h2 : o153732 (C.p - k₀ * C.x * C.z) ≤ twoPowNeg (3 / 2)) :
-    o153732 (-((C.z ^ 8 - k * T ^ 8 - k') * (C.p - k₀ * C.x * C.z))) ≤ twoPowNeg (13 / 4) := by
+theorem nu_neg_mul_errors_le (k₀ k k' : A) (h1 : unitBallNu (C.z ^ 8 - k * T ^ 8 - k') ≤ twoPowNeg (7 / 4)) (h2 : unitBallNu (C.p - k₀ * C.x * C.z) ≤ twoPowNeg (3 / 2)) :
+    unitBallNu (-((C.z ^ 8 - k * T ^ 8 - k') * (C.p - k₀ * C.x * C.z))) ≤ twoPowNeg (13 / 4) := by
   rw [val_neg4]
   calc _ ≤ _ := size_mul3 _ _
     _ ≤ twoPowNeg (7 / 4) * twoPowNeg (3 / 2) := mul_le_mul h1 h2 (val_nonneg2 _) (twoPowNeg_pos _).le
     _ = twoPowNeg (13 / 4) := by rw [twoPowNeg_mul]; norm_num
 
 theorem exists_cubic_approx_mixed_ninth_powers {k₀ k k' : A} (c0 : IsConstant k₀) (hKCancels : IsConstant k) (hKPrimeCancels2 : IsConstant k')
-    (h1 : o153732 (C.z ^ 8 - k * T ^ 8 - k') ≤ twoPowNeg (7 / 4)) (h2 : o153732 (C.p - k₀ * C.x * C.z) ≤ twoPowNeg (3 / 2)) :
-    (∃ y y', HasLevel 3 y ∧ HasLevel 3 y' ∧ o153732 (k₀ * C.x * C.z ^ 9 - (T ^ 7 * y + y')) ≤ twoPowNeg (13 / 4)) ∧
-    ∃ y y', HasLevel 3 y ∧ HasLevel 3 y' ∧ o153732 (k₀ * C.x ^ 9 * C.z - (T ^ 7 * y + y')) ≤ twoPowNeg (13 / 4) := by
+    (h1 : unitBallNu (C.z ^ 8 - k * T ^ 8 - k') ≤ twoPowNeg (7 / 4)) (h2 : unitBallNu (C.p - k₀ * C.x * C.z) ≤ twoPowNeg (3 / 2)) :
+    (∃ y y', HasLevel 3 y ∧ HasLevel 3 y' ∧ unitBallNu (k₀ * C.x * C.z ^ 9 - (T ^ 7 * y + y')) ≤ twoPowNeg (13 / 4)) ∧
+    ∃ y y', HasLevel 3 y ∧ HasLevel 3 y' ∧ unitBallNu (k₀ * C.x ^ 9 * C.z - (T ^ 7 * y + y')) ≤ twoPowNeg (13 / 4) := by
   obtain ⟨y, y', g, g', e⟩ := C.exists_x_mul_z_pow_nine_error_factor c0 hKCancels hKPrimeCancels2
   obtain ⟨u, u', f, f', e'⟩ := C.exists_x_pow_nine_mul_z_error_factor c0 hKCancels hKPrimeCancels2
   exact ⟨⟨y, y', g, g', by rw [e]; exact C.nu_neg_mul_errors_le k₀ k k' h1 h2⟩, u, u', f, f', by rw [e']; exact C.nu_neg_mul_errors_le k₀ k k' h1 h2⟩

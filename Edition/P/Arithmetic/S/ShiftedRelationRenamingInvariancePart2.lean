@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone
 theorem join_shifted_unit_action2 {T : Closed2} {Γ : Type} [Group Γ] (a : T.GroupAction2 Γ) (g : Γ) (φ : ℝ) {S : T.Sub Unit}
     (hS : S ∈ T.C Unit) : T.joinShiftedUnit φ (a.app g S) = a.app g (T.joinShiftedUnit φ S) := by
   unfold Closed2.joinShiftedUnit
-  rw [a.sup g _ hS _ (T.tensorPow_mem _ _ Closed2.base_pow_mem_closed), a.app_tensorPow_base]
+  rw [a.sup g _ hS _ (T.scale_mem _ _ Closed2.base_pow_mem_closed), a.app_scale_base_pow]
 
 theorem local_shifted_rel_rename (A : ArithmeticModel) (ℓ : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (φ :
     ℝ) (U U' : A.M.Sub Unit) :
@@ -24,7 +24,7 @@ theorem local_shifted_rel_rename (A : ArithmeticModel) (ℓ : Nat.Primes) (g : f
   have hU' : A.placeImage ℓ U' ∈ (A.pl ℓ).T.C Unit := (A.pure2 ℓ U').1.1
   have hW : (A.pl ℓ).T.joinShiftedUnit φ (A.placeImage ℓ U') ∈ (A.pl ℓ).T.C Unit := by
     unfold Closed2.joinShiftedUnit
-    exact ((A.pl ℓ).T.C Unit).sup_mem hU' ((A.pl ℓ).T.tensorPow_mem _ _ Closed2.base_pow_mem_closed)
+    exact ((A.pl ℓ).T.C Unit).sup_mem hU' ((A.pl ℓ).T.scale_mem _ _ Closed2.base_pow_mem_closed)
   unfold LocalRelations.localShiftedRel actOnSub
   rw [← A.actionCompat ℓ g Unit U, ← A.actionCompat ℓ g Unit U', join_shifted_unit_action2 (A.localAction ℓ) g φ hU',
     (A.localAction ℓ).rel g _ hU _ hW]

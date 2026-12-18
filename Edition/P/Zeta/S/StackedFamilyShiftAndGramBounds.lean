@@ -60,7 +60,7 @@ theorem stacked_shift_dist_le_entropy_sum (w : ZeroEstimates.Setup2) {sc : Infin
       ((StructuralData.stack fun α => (J₂ α).toRationalApproximantFamily.toStructuralData).Y
           (fun ω α => D ω α + ((((B ω α).val : ℤ) + ν (X ω) α : ℤ) : ZMod (Q₂ α))) ⊞₂
         partitionValue w.A.toEquivariantModel D) ≤
-      ∑ α, (70 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (radius9 / Q α) + 2 * sc.τ) sc.T) := by
+      ∑ α, (70 * sc.e + 20 * entropyScale (2 * (radius9 / Q α) + 2 * sc.τ) sc.T) := by
   classical
   set A := w.A with hA
   set V : SampleDomain → ∀ α, ZMod (Q α) := fun ω α => B ω α + ((ν (X ω) α : ℤ) : ZMod (Q α)) with hVDef
@@ -121,7 +121,7 @@ theorem stacked_shift_dist_le_entropy_sum (w : ZeroEstimates.Setup2) {sc : Infin
     refine le_trans (le_of_eq ?_) (hWrapProb.trans hle)
     simp [lift2, liftedV, shift2]
   have hLiftedVDistLe : ∀ α, dist ((J₂ α).Y (liftedV α)) ((J₂ α).Y (shiftedB α)) ≤
-      20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (radius9 / Q α) + 2 * sc.τ) sc.T := by
+      20 * sc.e + 20 * entropyScale (2 * (radius9 / Q α) + 2 * sc.τ) sc.T := by
     intro α
     refine Setup2.VanishingWeights.dist_le_of_disagreement w (J₂ α) (J₂ α) (hLiftedVNondeg α) (hShiftedBNondeg α) (by linarith [hAnalytic23 α]) ?_
     have hBAuxiliary2 : Indep (fun ω => B ω α) (fun ω => ν (X ω) α) :=
@@ -167,7 +167,7 @@ theorem stacked_shift_dist_le_entropy_sum (w : ZeroEstimates.Setup2) {sc : Infin
     exact hunit α
   have h2 : dist (coneSum Finset.univ (fun α => (J₂ α).Y (liftedV α)) ⊞₂ partitionValue A.toEquivariantModel D)
       (coneSum Finset.univ (fun α => (J₂ α).Y (shiftedB α)) ⊞₂ partitionValue A.toEquivariantModel D) ≤
-      ∑ α, (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (radius9 / Q α) + 2 * sc.τ) sc.T) := by
+      ∑ α, (20 * sc.e + 20 * entropyScale (2 * (radius9 / Q α) + 2 * sc.τ) sc.T) := by
     refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
     rw [dist_self, add_zero]
     exact (dist_finsetBoxSum_le_sum3 _ _ _).trans (Finset.sum_le_sum fun α _ => hLiftedVDistLe α)

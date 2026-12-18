@@ -1,6 +1,6 @@
 /- Reading edition
-Specializes the natural number inequality at 49 to obtain a primitive radical bound with ε
-= 1/50 and derives explicit height and torsion estimates.
+Specialize the integer abc inequality at n = 49, so ε = 1/50. Combine the resulting radical
+estimate with height and torsion bounds to obtain an explicit count of group points.
 -/
 
 import P.Arithmetic.E.ExplicitTowerConstantsPrimitiveRecursive
@@ -42,7 +42,7 @@ theorem primitive_radical_of_natural_bound {K : ℕ} (hK : AbcInequalityAt (1 / 
 theorem primitive_radical_bound_one_fiftieth : PrimitiveRadicalPowerBound (1 / 50) (ImportedConstants.importedIntegerConstant 49) :=
   primitive_radical_of_natural_bound (ImportedConstants.natural_inequality_holds 49)
 
-theorem explicit_local_height_bound :
+theorem explicit_large_height_lower_bound :
     LargeHeightLowerBound (1 / (sumBound : ℝ)) (scaledPairBound (ImportedConstants.importedIntegerConstant 49)) :=
   height_bound_of_local_estimates _ canonicalHeight_properties.2.1
     (derive_uniform_point_estimate dup_map_lower_bound duplication_det_upper_bound_of_inputs height_bound_of_duplication_estimates)
@@ -56,7 +56,7 @@ theorem explicit_canonical_height_lower_bound : CanonicalHeightLowerBound (heigh
 theorem canonical_height_bound_consequence : DiscriminantHeightLowerBound (discHeightConstant (ImportedConstants.importedIntegerConstant 49)) :=
   discr_bound_of_coefficient_bound _ explicit_canonical_height_lower_bound
 
-theorem canonical_height_comparison_bound : MinimalModelHeightLowerBound (minimalModelConstant (ImportedConstants.importedIntegerConstant 49)) :=
+theorem explicit_minimal_model_height_lower_bound : MinimalModelHeightLowerBound (minimalModelConstant (ImportedConstants.importedIntegerConstant 49)) :=
   canonical_height_lower_bound_minimal _ explicit_canonical_height_lower_bound
     (short_weierstrass_reduction_bound minimal_model_common_scale_bound exists_rational_point_equiv_affine_x) canonicalHeight_properties
     affine_log_height_difference_bounded
@@ -71,7 +71,7 @@ theorem explicit_torsion_count_bound : TorsionCardBound (torsionCardConstant (Im
     height_bound_of_duplication_estimates log_bound_of_weighted_radical_bound card_le_of_naive_height_le
     uniform_torsion_order_bound torsion_order_bound_of_minimal torsion_count_of_order_bound _ primitive_radical_bound_one_fiftieth
 
-theorem combined_height_and_torsion_bound :
+theorem explicit_group_point_count_bound :
     GroupPointCountBound (pointCountConstant (ImportedConstants.importedIntegerConstant 49) (ReciprocalBoundConsequences.specializedUnitBound ImportedConstants.abcVariantConstant)) :=
   combined_point_bound_of_estimates dup_map_lower_bound canonical_naive_height_diff_bound duplication_det_upper_bound_of_inputs
     height_bound_of_duplication_estimates log_bound_of_weighted_radical_bound height_bound_of_local_estimates card_le_of_naive_height_le

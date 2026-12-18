@@ -14,7 +14,7 @@ public import P.Auxiliary.S.SignTensorApproximationHardness
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.RankDistanceEstimates
+namespace AuxiliaryTheory.GrowthScaleModels.RankDistanceEstimates
 open GrowthScale
 variable {R : GrowthScale}
 
@@ -31,4 +31,4 @@ theorem tendsto_linear_log_div_J (s k : ℝ) :
 
 variable {A B : IntegerProcess} {x y : ℕ → ℝ}
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.RankDistanceEstimates
+end AuxiliaryTheory.GrowthScaleModels.RankDistanceEstimates

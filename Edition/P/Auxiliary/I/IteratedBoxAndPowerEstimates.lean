@@ -1,6 +1,6 @@
 /- Reading edition
-Derives an iterated box bound on flat frames and supplies arithmetic estimates controlling
-iteration depth, exponential growth, and polynomial factors.
+Iterates recursiveStep on flat frames to bound DeductionBoxBound for k < μ^j and
+proves power, logarithm, and logCube estimates for stage parameters.
 -/
 
 module
@@ -21,7 +21,7 @@ namespace StageRecursion
 
 variable {V : Val} {Frame2 : Frame} {T h i₀ i₁ K : ℕ}
 
-lemma basic_companion {b μ e A E D k₀ W₀ v₁ : ℕ} (H : recursiveStep V Frame2 T h i₀ i₁ K b μ e A E D k₀ W₀ v₁) (hF : Frame2.Flat i₀ i₁ h)
+lemma iterated_deduction_box_bound {b μ e A E D k₀ W₀ v₁ : ℕ} (H : recursiveStep V Frame2 T h i₀ i₁ K b μ e A E D k₀ W₀ v₁) (hF : Frame2.Flat i₀ i₁ h)
     (K1 : 1 ≤ K) (hMuPos2 : 0 < μ) (heLeE : e ≤ E) (A2 : 2 ≤ A) (hD : 4000 * (b + 1) ≤ D) (j : ℕ) : ∀ i W k, i₀ ≤ i →
     i + j * E ≤ i₁ → k < μ ^ j → k ≤ T → W₀ ≤ W → v₁ ≤ stageWidth W k → A ^ j * D * stageWidth W k ≤ 2 ^ T →
     DeductionBoxBound Frame2 T h i ⟨j * E, K * (A ^ j * D * stageWidth W k), K * (A ^ j * D * stageWidth W k) *
@@ -51,14 +51,14 @@ lemma basic_companion {b μ e A E D k₀ W₀ v₁ : ℕ} (H : recursiveStep V F
     have a1 : 2 * (D * stageWidth W k) ≤ A ^ (j + 1) * D * stageWidth W k :=
       calc 2 * (D * stageWidth W k) = 1 * 2 * D * stageWidth W k := by ring
         _ ≤ A ^ j * A * D * stageWidth W k := by gcongr
-    obtain ⟨W', hWidthBound, hDistBound, hMul, B⟩ := H i W k hi hk₀ hT hW hV (by omega)
+    obtain ⟨W', hWidthBound, hStageWidthLe, hMul, B⟩ := H i W k hi hk₀ hT hW hV (by omega)
     have a2 : 2 * (A ^ j * D * stageWidth W' (k / μ)) ≤ A ^ (j + 1) * D * stageWidth W k :=
       calc 2 * (A ^ j * D * stageWidth W' (k / μ)) = A ^ j * D * (2 * stageWidth W' (k / μ)) := by ring
         _ ≤ A ^ j * D * (A * stageWidth W k) := by gcongr
         _ = _ := by ring
     rw [add_one_mul] at hi'
     have B' := B _ (by simpa only [add_assoc] using hi') (ih (i + e) W' (k / μ) (by omega) (by omega)
-      ((Nat.div_lt_iff_lt_mul hMuPos2).2 hk) ((Nat.div_le_self _ _).trans hT) (hW.trans hWidthBound) (hV.trans hDistBound) (by omega))
+      ((Nat.div_lt_iff_lt_mul hMuPos2).2 hk) ((Nat.div_le_self _ _).trans hT) (hW.trans hWidthBound) (hV.trans hStageWidthLe) (by omega))
     refine DeductionBoxBound.mono B' ?_ (flat_subinterval hF hi (by simpa only [add_one_mul] using hi')) le_rfl le_rfl le_rfl
     generalize A ^ (j + 1) * D * stageWidth W k = y, A ^ j * D * stageWidth W' (k / μ) = y', D * stageWidth W k = y'' at *
     have a3 : y' + y'' ≤ y := by omega
@@ -71,11 +71,11 @@ lemma basic_companion {b μ e A E D k₀ W₀ v₁ : ℕ} (H : recursiveStep V F
     omega
 
 lemma exists_power_scale_parameters {e x c : ℕ} (a d : ℕ) (a0 : 0 < a) (d0 : 0 < d)
-    (scaled_C_zero_add_beta_le_C_zero_aux : 2 ≤ x) (h : c ^ e ≤ x) :
+    (hTwoLeX : 2 ≤ x) (h : c ^ e ≤ x) :
     ∃ r μ, 0 < r ∧ 2 ≤ μ ∧ d * μ ≤ x ^ r ∧ (a * c ^ r) ^ e ≤ μ ^ 2 := by
   have a1 : 1 ≤ a ^ e := Nat.one_le_pow _ _ a0
   obtain ⟨r, hr⟩ : ∃ r, r = 2 * a ^ e * d * d := ⟨_, rfl⟩
-  have h1 : r ≤ x ^ r := (Nat.lt_pow_self scaled_C_zero_add_beta_le_C_zero_aux).le
+  have h1 : r ≤ x ^ r := (Nat.lt_pow_self hTwoLeX).le
   have h2 : 2 * a ^ e * d ≤ x ^ r / d := (Nat.le_div_iff_mul_le d0).2 (hr ▸ h1)
   have h3 := Nat.lt_mul_div_succ (x ^ r) d0
   have h4 : 2 ≤ x ^ r / d := le_trans (by nlinarith) h2
@@ -100,24 +100,24 @@ lemma pow_log_succ_le_sq {e A μ k z : ℕ} (e1 : 1 ≤ e) (hA : A ^ e ≤ μ ^ 
     _ = (μ ^ Nat.log μ k) ^ 2 := pow_right_comm ..
     _ ≤ k ^ 2 := by gcongr; exact Nat.pow_log_le_self μ hK6.ne'
 
-lemma le_pow_bound {l : ℕ} (routing_lower_bound : 2 ≤ l) (a : ℕ) : a ≤ l ^ a := (Nat.lt_pow_self routing_lower_bound).le
+lemma le_pow_bound {l : ℕ} (hTwoLeL : 2 ≤ l) (a : ℕ) : a ≤ l ^ a := (Nat.lt_pow_self hTwoLeL).le
 
 lemma le_two_pow_mul {l : ℕ} (l1 : 1 ≤ l) (a : ℕ) : a ≤ 2 ^ (a * l) :=
   (le_pow_bound le_rfl a).trans (Nat.pow_le_pow_right two_pos (Nat.le_mul_of_pos_right _ l1))
 
-lemma polynomial_product_le_two_pow {x a n T l : ℕ} (routing_index_count_le_two_pow_T : 3 ≤ l) (hT : T ≤ 2 ^ l) (hn : n ≤ T) :
+lemma polynomial_product_le_two_pow {x a n T l : ℕ} (hThreeLeL : 3 ≤ l) (hT : T ≤ 2 ^ l) (hn : n ≤ T) :
     x ^ (l + 1) * (n * (a * (7 * T) ^ 5)) ≤ 2 ^ ((2 * x + a + 11) * l) :=
   calc x ^ (l + 1) * (n * (a * (7 * T) ^ 5)) ≤ (2 ^ x) ^ (2 * l) * (2 ^ l * (2 ^ (a * l) * (2 ^ l * 2 ^ l) ^ 5)) := by
         gcongr ?_ * (?_ * (?_ * (?_ * ?_) ^ 5))
         · exact (Nat.pow_le_pow_left (le_pow_bound le_rfl x) _).trans (Nat.pow_le_pow_right (by positivity) (by omega))
         · exact hn.trans hT
         · exact le_two_pow_mul (by omega) a
-        · exact le_trans (by norm_num) (Nat.pow_le_pow_right two_pos routing_index_count_le_two_pow_T)
+        · exact le_trans (by norm_num) (Nat.pow_le_pow_right two_pos hThreeLeL)
     _ = _ := by simp only [← pow_mul, ← pow_add]; congr 1; ring
 
-lemma dim_le_cube_mul_cube {y g l : ℕ} (l1 : 1 ≤ l) (h : y ≤ 2 ^ (g * l)) : size2 y ≤ (g + 1) ^ 3 * l ^ 3 := by
+lemma dim_le_cube_mul_cube {y g l : ℕ} (l1 : 1 ≤ l) (h : y ≤ 2 ^ (g * l)) : logCube y ≤ (g + 1) ^ 3 * l ^ 3 := by
   have h1 := (Nat.log_mono_right (b := 2) h).trans_eq (Nat.log_pow one_lt_two _)
-  rw [size2, ← mul_pow]
+  rw [logCube, ← mul_pow]
   exact Nat.pow_le_pow_left (by rw [add_one_mul]; omega) 3
 
 end StageRecursion

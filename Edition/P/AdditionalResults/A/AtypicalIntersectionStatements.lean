@@ -17,8 +17,8 @@ def FiniteOptimalCover : Prop := ∃ 𝒬 : Finset (Set (CoordinateFamily g)), (
     ∀ S, IsSpecialSet Γ S → S ⊆ V → ∃ Q ∈ 𝒬, S ⊆ Q
 
 def AuxiliaryPolynomialExists3 : Prop := Subvariety2 (forms2 Γ) V → ∀ S, IsLeast {S | IsSpecialSet Γ S ∧ V ⊆ S} S →
-  ∃ (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ), (k : ℝ) ≤ ω ^ 2 ∧ CoordDual K k P ∧ (∃ τ ∈ V, eval (bound_of_combined_polynomial_families M τ) P ≠ 0) ∧
-    ∀ T, IsSpecialSet Γ T → T ⊆ S → dim (forms2 Γ) V + dim (forms2 Γ) T < dim (forms2 Γ) S → ∀ τ ∈ V ∩ T, eval (bound_of_combined_polynomial_families M τ) P = 0
+  ∃ (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ), (k : ℝ) ≤ ω ^ 2 ∧ CoordDual K k P ∧ (∃ τ ∈ V, eval (thetaConstantAtLevel M τ) P ≠ 0) ∧
+    ∀ T, IsSpecialSet Γ T → T ⊆ S → dim (forms2 Γ) V + dim (forms2 Γ) T < dim (forms2 Γ) S → ∀ τ ∈ V ∩ T, eval (thetaConstantAtLevel M τ) P = 0
 
 def CurveOrbitFiniteness : Prop := Subvariety2 (forms2 Γ) V → dim (forms2 Γ) V = 1 → ∀ S, IsLeast {S | IsSpecialSet Γ S ∧ V ⊆ S} S →
   ∃ F : Finset (CoordinateFamily g), (F.card : ℝ) ≤ ω ∧ ↑F ⊆ V ∧ ∀ T, IsSpecialSet Γ T → T ⊆ S → dim (forms2 Γ) T + 2 ≤ dim (forms2 Γ) S →
@@ -30,10 +30,10 @@ def UniformZilberPinkBounds (g M : ℕ) (C : ℕ → ℕ → ℕ) (κ : ℕ) : P
     ∀ δ D e K, 0 < e → FinitelyGeneratedOfDegree2 D K → IsCutOutByThetaEquations K M δ V → ∀ ω ω' : ℝ, ω = C δ e * (D : ℝ) ^ (1 / (e : ℝ)) → ω' = (C δ 1 * D : ℝ) ^ κ →
       FiniteOptimalCover Γ K M ω ω' V ∧ AuxiliaryPolynomialExists3 Γ K M ω V ∧ CurveOrbitFiniteness Γ K M ω ω' V
 
-def Uniform3 : Prop := ∀ g, FrobeniusData fun M => ∃ C κ, UniformZilberPinkBounds g M C κ
+def Uniform3 : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ C κ, UniformZilberPinkBounds g M C κ
 def CombinedExplicitBoundsForm : Prop := ∀ g M, 0 < M → level2 g ∣ M → UniformZilberPinkBounds g M (SampleDomain g M) (ackermannBound2 M)
 
-def importedTwoVarietyStatement : Prop := ∀ g M, 0 < M → level2 g ∣ M → ∀ Γ : Subgroup (SubFamily g), (∀ γ : SubFamily g, CongruentMod M γ.1 1 → γ ∈ Γ) →
+def MinimalSpecialSetComplexityBound : Prop := ∀ g M, 0 < M → level2 g ∣ M → ∀ Γ : Subgroup (SubFamily g), (∀ γ : SubFamily g, CongruentMod M γ.1 1 → γ ∈ Γ) →
   ∀ d : ℕ, ∀ τ ∈ siegelProof g, BoundedAlgebraicDegree ⊥ M d τ →
     ∃ S, IsLeast {S | IsSpecialSet Γ S ∧ τ ∈ S} S ∧ ComplexityAtMost2 Γ ((ackermannBound2 M * d : ℝ) ^ ackermannBound2 M) S
 

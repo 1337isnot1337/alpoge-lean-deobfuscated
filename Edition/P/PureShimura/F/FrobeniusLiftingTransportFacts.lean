@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.X
 open Matrix Datum2 K TriBits IsLocalRing MvPowerSeries
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement Over)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex GaussianRayAgreement Over)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p}
 theorem uniform_of_everyAtom {Q : ∀ {n l : ℕ}, Transfer4.WeightedLieData n l → ℕ → FiniteGrowthAlgebra.AuxVar2 l → Prop} (h : FiniteGrowthAlgebra.everyAtom Q) : consistentBlockSum fun {_ _ p _} e => ∃ c, c < p ∧ Q e.H c ⊤ :=
   fun _ _ g _ => let ⟨c, h0, u⟩ := h _ _ g.H g.hH.1; ⟨c, h0, fun _ _ _ t l => by subst t; exact ⟨c, l, u ⊤⟩⟩

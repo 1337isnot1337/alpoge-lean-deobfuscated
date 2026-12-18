@@ -20,7 +20,7 @@ open AuxiliaryTheory MetricCone AuxiliaryTheory.PrimeCoordinates
 variable {A : ArithmeticModel} {Γ Δ : Type}
 
 theorem sectionMassDefect_eq_zero (hI : AdaptedPathDistanceIdentity A) (ℓ : Nat.Primes) {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (hDataZ : Indep Z Z')
-    {p : PartitionPath CoordSlot} (hp : p.IsAdapted2) (hu : Invariant2 Z (A.F p)) {x : A.M.F} (hx : Invariant2 Z' x) (hx0 : x.mean2 = 0) :
+    {p : PartitionPath CoordSlot} (hp : p.IsFinitelyAdapted) (hu : Invariant2 Z (A.F p)) {x : A.M.F} (hx : Invariant2 Z' x) (hx0 : x.mean2 = 0) :
     sectionMassDefect (A.pl ℓ) (A.F p) x = 0 := by
   have hu0 : (A.F p).mean2 = 0 := (A.toEquivariantModel.degree_norm_embed hp).1
   have hip : pairing2 (A.F p) x = 0 := gram_eq_zero_of_indep hDataZ (polar_of_adapted_path hp) hu hx
@@ -31,7 +31,7 @@ theorem sectionMassDefect_eq_zero (hI : AdaptedPathDistanceIdentity A) (ℓ : Na
   linarith
 
 theorem pairing_add_gram_le (hI : AdaptedPathDistanceIdentity A) (ℓ : Nat.Primes) {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (hDataZ : Indep Z Z')
-    {p : PartitionPath CoordSlot} (hp : p.IsAdapted2) (hu : Invariant2 Z (A.F p)) {x : A.M.F} (hx : Invariant2 Z' x) (hx0 : x.mean2 = 0)
+    {p : PartitionPath CoordSlot} (hp : p.IsFinitelyAdapted) (hu : Invariant2 Z (A.F p)) {x : A.M.F} (hx : Invariant2 Z' x) (hx0 : x.mean2 = 0)
     {y : A.M.F} (hy : y.mean2 = 0) :
     (A.pl ℓ).b y ((A.pl ℓ).nu2 x) + pairing2 y (A.F p) ≤ (A.pl ℓ).b y ((A.pl ℓ).nu2 (x ⊞₂ A.F p)) := by
   have hd := sectionMassDefect_eq_zero hI ℓ hDataZ hp hu hx hx0

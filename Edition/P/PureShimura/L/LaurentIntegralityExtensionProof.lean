@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open MvPolynomial (X)
 open Ideal (mem_span_singleton)
@@ -60,4 +60,4 @@ theorem laurent_integrality_extends (w : boundedFiberWitnesses) (el : liftingPro
     exact (bounded_mul4 (map_ringHom2 (bounded_mul4 (diagEntryForm (over_gauge_automorphism_lowerTriangular o₂).1) (nonsing_inv (diagEntryForm (over_gauge_automorphism_lowerTriangular o₁).1))) _) (map_ringHom2 (diagEntryForm hAlgebraicCoord) _)).1
   · rw [← RingHom.comp_assoc, v2]
     exact (RingHom.congr_fun e₂ r).symm.trans (q.symm_apply_eq.1 (RingHom.congr_fun hZeta (η' r)).symm))
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

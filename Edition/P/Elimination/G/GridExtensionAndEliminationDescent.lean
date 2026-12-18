@@ -201,7 +201,7 @@ theorem gridExtensionFromZeroCriterion : GridExtensionOfVanishing := by
     have h2 : indexWeight p (indicatorWeight2 T) a ≤ indexWeight p 1 a :=
         indexWeight_mono (fun l => by unfold indicatorWeight2; split_ifs <;> simp) a
     linarith
-  have hsub : ev K dep (FiltrationTransfer.residue_partition_sum_mem p n K dep Ξ) (D p K I Q) ∈ weightAtMost p (constantDepth d n) K 1 (M * θ) :=
+  have hsub : ev K dep (FiltrationTransfer.substitutionFamily p n K dep Ξ) (D p K I Q) ∈ weightAtMost p (constantDepth d n) K 1 (M * θ) :=
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 (FiltrationTransfer.substitution_weightAtMost hn hTAux hIndexWeightEq) a ha).trans hN
   have h0 := hLtBound5 d n M p hp K θ _ hθ hsub fun ω h => FiltrationTransfer.substitution_translatedWeightAbove hn ω (hind ω h)
   rw [← FiltrationTransfer.ev_substitution_integer hn z, h0, map_zero]
@@ -306,12 +306,12 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
     rw [mul_one] at h
     refine (Submodule.span_le (p := (derivativeIdeal p _ Q).restrictScalars K)).2 ?_ h
     rintro _ ⟨I, hI, A, -, rfl⟩
-    exact Ideal.mul_mem_right _ _ (PolynomialElimination.D_mem_eliminationSpace hI Q)
+    exact Ideal.mul_mem_right _ _ (PolynomialElimination.D_mem_derivativeIdeal hI Q)
   obtain ⟨I, h, δ, hI, hh, hhom, hδ, hLowSpec⟩ := low p K r m G' (indexWeight p 1 a₀) hGPrimeNeZero hGPrimeSupported hGPrimeMem
   refine ⟨h, δ, hh, hhom, ?_, ?_⟩
   · exact_mod_cast hδ.trans (hGSupportWeight a₀ ha₀)
   · rw [hLowSpec]
-    refine PolynomialElimination.eliminationSpace_mono ?_ Q (PolynomialElimination.D_mem_of_mem_eliminationSpace hGPrimeMemQ I)
+    refine PolynomialElimination.derivativeIdeal_mono ?_ Q (PolynomialElimination.D_mem_of_mem_derivativeIdeal hGPrimeMemQ I)
     push_cast
     linarith
 
@@ -497,7 +497,7 @@ namespace ArithmeticCore.PolynomialElimination
 theorem auxiliaryToCertificateFamily_holds : AuxiliaryToCertificateFamily := by
   intro hc l
   have hpc : E.params5.NonzeroSizeBoundedExistence (E.params5.combinedOffset + 2) (E.params5.basePowerFourBound l) l :=
-    E.params5.hLowWeight.size_bounded_of_matrix_auxiliary _ _ _ (E.params5.hLowWeight.matrix_auxiliary_of_mass_gap 2 3 _ _ _ (E.params5.hLowWeight.uniform_power_four_mass_gap 2 4 E.params5.baseOffset E.params5.growthScale
+    E.params5.MassGapToSizeBounds.size_bounded_of_matrix_auxiliary _ _ _ (E.params5.MassGapToSizeBounds.matrix_auxiliary_of_mass_gap 2 3 _ _ _ (E.params5.MassGapToSizeBounds.uniform_power_four_mass_gap 2 4 E.params5.baseOffset E.params5.growthScale
       (by norm_num [E.params5.baseOffset]) (by norm_num [E.params5.baseOffset, E.params5.growthScale]) l))
   refine hc (E.params5.combinedOffset + 2) (E.params5.basePowerFourBound l) l (Nat.succ_pos _) fun p _ K _ _ _ r hr => ?_
   exact hpc p K r _ hr (by nlinarith)

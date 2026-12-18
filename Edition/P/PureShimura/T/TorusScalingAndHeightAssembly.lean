@@ -9,10 +9,10 @@ import P.PureShimura.G.GaloisFieldCompositumLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HeightsFromUniform
+namespace PureShimura2.PadicLevelBounds.HeightsFromUniform
 open Matrix Finset LiftedCellExistence ModularImageIndex PureShimura2.L
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {a y : Vec2 n K} {c : ℕ} {i : ℤ}
 theorem mem_wt_iff2 : y ∈ wt L a i ↔ ad L K a *ᵥ y = (i : K) • y := Module.End.mem_eigenspace_iff
@@ -95,10 +95,10 @@ theorem valuation_conj_le_inv_of_isIntegral (h : IsIntegral ℤ (q * u)) : v.ν 
 theorem bounded_map_of_denominator {a b : Type} {A : Matrix a b ℂ} (h : IsIntegralWithDenom q A) : RationalPeriodMap v (v.ν q)⁻¹ (A.map σ) := fun i j => valuation_conj_le_inv_of_isIntegral v pl q0 σ (h i j)
 theorem one_le_inv_valuation_natCast : 1 ≤ (v.ν q)⁻¹ := by simpa using valuation_conj_le_inv_of_isIntegral v pl q0 (.refl ℂ) (u := 1) (by simpa using isIntegral_natCast q)
 end
-theorem tor (pl : BoundedSplitPrimeForPairs) {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {δ : SquareMatrix D.n ℚ} {R : RootDecomposition D.L (degreeBlock 𝔱)} {L : ComplexSubfield} {q q₁ c : ℕ}
+theorem tor (pl : BoundedSplitPrimeForPairs) {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ} {R : RootDecomposition D.L (degreeBlock 𝔱)} {L : ComplexSubfield} {q q₁ c : ℕ}
     (mem_roots_map_of_eval_eq_zero : firstRadius x δ R L q) (d : q ∣ q₁) (q0 : 0 < q₁) {a : Vec2 D.n ℂ} (h : a ∈ degreeBlock 𝔱)
     (z : residualTerm2 D.L c a) : ∃ g : ℂ → SquareMatrix D.n ℂ, ∀ u, u ≠ 0 → FiniteCoords D.L a u (g u) ∧ (∀ s ∈ degreeBlock 𝔱, g u *ᵥ s = s) ∧
-      (∃ k ∈ G D.L ℂ, k.1 = g u ∧ k⁻¹.1 = g u⁻¹) ∧ ((∃ k : _ → ℤ, g u = 1 + ∑ j, (u ^ k j - 1) • R.π j) ∧ ∀ F, shift_invariant_of_le F →
+      (∃ k ∈ G D.L ℂ, k.1 = g u ∧ k⁻¹.1 = g u⁻¹) ∧ ((∃ k : _ → ℤ, g u = 1 + ∑ j, (u ^ k j - 1) • R.π j) ∧ ∀ F, IsTotallyRealGaloisNumberField F →
         (∀ z ∈ L, star z = z → z ∈ F) → u ∈ L ⊔ F → u * star u = 1 → entriesInField F (g u)) ∧ ∀ (v : Val ℂ) (σ : ℂ ≃+* ℂ) r,
         0 ≤ r → (∀ k : ℤ, |k| ≤ c → v.ν (σ u ^ k - 1) ≤ r) → RationalPeriodMap v (r * (v.ν q₁)⁻¹) ((g u - 1).map σ) := by
   choose k k1_2 k2 using root_value_bounded_int R h z
@@ -170,4 +170,4 @@ theorem composeLeft (pl : BoundedSplitPrimeForPairs) {l : pairConsistencyIndicat
   exact fun i j => (v.nm _).ge.trans (by
     simpa using (mono46 this (le_max_left _ _)).add (mono46 entryBound_one (le_max_right _ _)) i j)
 end
-end PureShimura2.hEAux7.HeightsFromUniform
+end PureShimura2.PadicLevelBounds.HeightsFromUniform

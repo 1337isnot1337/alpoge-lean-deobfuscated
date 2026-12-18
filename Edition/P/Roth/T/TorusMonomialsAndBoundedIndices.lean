@@ -255,7 +255,7 @@ public theorem torus_monomial_index_reduction : DominantSumNegativityWindowReduc
       have hTorsion := hLSpec (∏ j, μ j ^ c j)
         ⟨L * M, Nat.mul_pos hLLower hM, by rw [pow_mul, ← hProdPow, hMSpec]⟩
       rw [hmono, hProdPow, hTorsion, map_one]
-  obtain ⟨reducedDim, B, y, hsn, hy, hBasisData, hRelations, hExpand⟩ :=
+  obtain ⟨reducedDim, B, y, hsn, hy, hBBound, hMonomialParam, hExpand⟩ :=
     hCoreAux n (fun j => σ (ν j)) hTorus r (boxSizeBound n (Module.finrank ℚ K) heightScale) b hbBound hiff
   obtain ⟨E, hE⟩ : ∃ E : Fin n → Fin n → ℤ,
       E = fun j (i : Fin n) => if hi : (i : ℕ) < reducedDim then B j ⟨i, hi⟩ else 0 := ⟨_, rfl⟩
@@ -272,11 +272,11 @@ public theorem torus_monomial_index_reduction : DominantSumNegativityWindowReduc
     · simp only [hi, dite_true]; exact hy _
     · simp [hi]
   have hSigmaNu2 : ∀ j, σ (ν j) = monomialEval y' (E j) := fun j => by
-    rw [hEvalCast, hRestrict]; exact hRelations j
+    rw [hEvalCast, hRestrict]; exact hMonomialParam j
   have hExpBound2 : ∀ j i, |E j i| ≤ (D₀ : ℤ) := fun j i => by
     rw [hE]; dsimp only
     split_ifs
-    · exact hBasisData _ _
+    · exact hBBound _ _
     · simp
   obtain ⟨m₁, hm₁⟩ := hneg
   obtain ⟨ε, t₁, hε, rfl⟩ : ∃ ε t, ε < 2 ∧ m₁ = 2 * t + ε :=

@@ -48,13 +48,13 @@ structure satisfiesStageHypotheses [Fintype γ] (g : ℕ) : Prop where
   denomNeZero : X.f none ≠ 0
   jacobian : (Matrix.of fun s t : X.T => X.D t (X.f (some s) / X.f none)).det ≠ 0
 
-def ratio_const_of_sq_eq (b l : Fin (r + 1)) : K := X.coord5 l / X.coord5 b
+def coordRatio (b l : Fin (r + 1)) : K := X.coord5 l / X.coord5 b
 
 def coeff (b : Fin (r + 1)) (i : Fin p) (l : Fin (r + 1)) : K :=
-  aeval (Sum.elim (fun j => X.W (.inl j)) (X.ratio_const_of_sq_eq b)) (X.q i b l)
+  aeval (Sum.elim (fun j => X.W (.inl j)) (X.coordRatio b)) (X.q i b l)
 
 def shiftedRatio3 (b : Fin (r + 1)) (ε : Fin (r + 1) → Bool) (l : Fin (r + 1)) : K :=
-  if l ∉ X.Λ b ∧ ε l = true then 1 + X.ratio_const_of_sq_eq b l else X.ratio_const_of_sq_eq b l
+  if l ∉ X.Λ b ∧ ε l = true then 1 + X.coordRatio b l else X.coordRatio b l
 
 def lossWeight (b : Fin (r + 1)) (ε : Fin (r + 1) → Bool) (l : Fin (r + 1)) : K :=
   if l ∈ X.Λ b then 1 else X.shiftedRatio3 b ε l
@@ -100,9 +100,9 @@ def pair2 (hX : X.satisfiesStageHypotheses g) (shiftDerivation : Basis (X.U ⊕ 
     induction b using Fin.cases with
     | zero => simp [CoordinateHeightReduction.paddedCoordinates] at h
     | succ b => exact CoordinateHeightReduction.nonzero_entry_ne_zero X.W _ (by simpa [CoordinateHeightReduction.paddedCoordinates] using h)
-  auxProof := (CoordinateHeightReduction.adjoin_padded_coordinates_eq_gen X.W).trans hX.genTop
+  coordinatesGenerateField := (CoordinateHeightReduction.adjoin_padded_coordinates_eq_gen X.W).trans hX.genTop
   n := Fintype.card (X.U ⊕ X.T)
-  shiftDerivation := shiftDerivation.reindex (Fintype.equivFin _)
+  basisOfQDerivations := shiftDerivation.reindex (Fintype.equivFin _)
   r := 1
   g _ := 1
   deg _ := 0

@@ -29,7 +29,7 @@ theorem on (torsion_bound_of_projection_inputs : UniversalLiftExists) (P : W.Goo
   obtain ⟨x, rfl, -⟩ := lift torsion_bound_of_projection_inputs h P.pr.2.2.1 x₀
   exact ⟨x, rfl, exists_on_of_bound h t⟩
 omit hp in
-def push (δ : W.GaussianFiltrationData v M R) (η : R →+* R') (inducedMap : GroundRelation p (η ∘ δ.φ ∘ (W.P δ.j).t)) (x : R' →+* v.V) (t : δ.FieldInequalityAt (x.comp η) y) : W.GaussianFiltrationData v M R' :=
+def push (δ : W.GaussianFiltrationData v M R) (η : R →+* R') (inducedMap : EtaleCoordsWithDomainQuotient p (η ∘ δ.φ ∘ (W.P δ.j).t)) (x : R' →+* v.V) (t : δ.FieldInequalityAt (x.comp η) y) : W.GaussianFiltrationData v M R' :=
   ⟨δ.j, δ.S, δ.hModLoc, δ.wittAdditionPullback, η.comp δ.lam, δ.g.map η, inducedMap, matrixSubring2.equivariantFrame_map δ.iso η, x, y, t⟩
 omit hp in
 theorem le_of_le_intClosure_chart {O} {S T : Subring W.F} (o : W.PolynomialAction O M i S) (z : W.normalization4 (W.Z O i) ≤ T) (l : S ≤ W.normalization4 T) : S ≤ T := by
@@ -42,13 +42,13 @@ omit hp in
 theorem le_preimageSubring_of_evalHom {S : Subring W.F} {ε : S →+* v.V} (t : W.CoordinateFamily y (flattenMatrix v ε)) : S ≤ W.pullbackSubring2 y v.V.toSubring := fun a m =>
   (mem_preimageSubring_iff t.mem_hom_iff_intertwines).2 ⟨_, (ε _).2, t ⟨a, m⟩⟩
 omit hp in
-theorem left_supplement_of_base (hElim2 : HenselianLifting) {𝒢} (ok : W.isFiniteChartCover N 𝒢) (ε : W.S j →+* v.V) : ∃ (R : Type) (_ : CommRing R) (φ : W.S j →+* R) (g : SquareMatrix s.N R)
+theorem exists_etale_chart_lift (hElim2 : HenselianLifting) {𝒢} (ok : W.isFiniteChartCover N 𝒢) (ε : W.S j →+* v.V) : ∃ (R : Type) (_ : CommRing R) (φ : W.S j →+* R) (g : SquareMatrix s.N R)
     (x : R →+* v.V), φ.Etale ∧ EquivariantBasisChanges (W.P j) W.𝒬 φ g ∧ x.comp φ = ε := by
   haveI := residueField_isAlgClosed4 v.V
   obtain ⟨a, -, φ, g, z, h, e⟩ := ok.2.2 j _ ((residue v.V).comp ε)
   obtain ⟨x, u, -⟩ := (hElim2 _ _ φ h.intervalProjection2.1).1 v.V ε z e
   exact ⟨_, _, φ, g, x, h.intervalProjection2.1, h.intervalProjection2.2, u.1⟩
-theorem wittAdditionPullback (P : W.GoodPrimeData N v) (c : M.Coprime p) : FrobeniusData (3 * M) ∧ (3 * M).Coprime p :=
+theorem wittAdditionPullback (P : W.GoodPrimeData N v) (c : M.Coprime p) : IsPositiveMultipleOfThree (3 * M) ∧ (3 * M).Coprime p :=
   ⟨⟨Nat.mul_pos three_pos (Nat.pos_of_ne_zero fun e => hp.out.ne_one (by simpa [e] using c)), dvd_mul_right _ _⟩,
     .mul_left ((hp.out.coprime_iff_not_dvd.2 fun u => P.pr.2.1 (u.mul_right N)).symm) c⟩
 variable (A : W.FieldOfDefinition H N)

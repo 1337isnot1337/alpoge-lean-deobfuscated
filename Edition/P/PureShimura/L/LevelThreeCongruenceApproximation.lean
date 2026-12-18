@@ -132,7 +132,7 @@ theorem exists_finite_valuation_conditions : LAdicDensity := by
     exact cast_matrix_intertwines_ad (hGammaProps γ m).1
   have hClosure := congruence_image_isBoundedInvClosed (l := l) Γ
   obtain ⟨W, hW⟩ : ∃ W : Submodule ℚ_[l] (Vec2 D.n ℚ_[l]), ∀ x, x ∈ W ↔ IsTangentAtOne l (fourPermutations l Γ) (ad D.L ℚ_[l] x) :=
-    ⟨(jacobian_det_ne_zero_of_relations l (fourPermutations l Γ)).comap (adLinear D.L ℚ_[l]), fun _ => Iff.rfl⟩
+    ⟨(tangentSubmodule l (fourPermutations l Γ)).comap (adLinear D.L ℚ_[l]), fun _ => Iff.rfl⟩
   have id : ∀ y, ad D.L ℚ_[l] y ∈ SymplecticGrowth (W : Set (Vec2 D.n ℚ_[l])) W := ad_mem_of_generators sp _ fun γ m x hMax2 => by
     rw [sub_mulVec, one_mulVec]
     refine W.sub_mem ((hW _).2 ?_) hMax2
@@ -171,7 +171,7 @@ theorem exists_finite_valuation_conditions : LAdicDensity := by
   refine ⟨ε, e0, fun g hgMem d ε' e' => ?_⟩
   obtain ⟨_, ⟨γ, m, rfl⟩, d'⟩ := h g hgMem.2 ((norm_lt_iff_entries e0).2 d).le ε' e'
   refine ⟨γ, m, ?_⟩
-  rw [proj_mul_centralizer_eq_mul_proj, ratCast_intCast_eq_cast]
+  rw [toPadicSquareMatrix, ratCast_intCast_eq_cast]
   exact (norm_lt_iff_entries e').1 d'
 
 end PureShimura2.E.LevelThreeApproximation

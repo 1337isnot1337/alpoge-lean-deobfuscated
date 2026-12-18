@@ -14,9 +14,9 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
-theorem killing_quadratic_bound_effective {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) {D : Datum2} (z : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) {t : Vec2 D.n ℤ} (l : ∀ i, |t i| ≤ rankBound3) : ∃ B ≤ PureShimuraBounds2.A 9 rankBound3, ∀ (v : SquareMatrix D.n ℤ) (s : ℕ), (∀ i j, |v i j| ≤ s) →
+theorem killing_quadratic_bound_effective {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) {D : Datum2} (z : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) {t : Vec2 D.n ℤ} (l : ∀ i, |t i| ≤ rankBound3) : ∃ B ≤ PureShimuraBounds2.A 9 rankBound3, ∀ (v : SquareMatrix D.n ℤ) (s : ℕ), (∀ i j, |v i j| ≤ s) →
     |bounded_generated_field_properties D (v *ᵥ t) (v *ᵥ t)| ≤ (B * s ^ 2 : ℕ) := by
   obtain ⟨T, hT⟩ := Int.eq_ofNat_of_zero_le (Finset.sum_nonneg (s := .univ) fun i _ => abs_nonneg (t i))
   obtain ⟨K, hK⟩ := Int.eq_ofNat_of_zero_le (Finset.sum_nonneg (s := .univ) fun i _ =>
@@ -111,7 +111,7 @@ theorem torsion_level_from_descent (t0 : F.LevelThreeSpecialSetDescription) (all
     | succ r ih =>
       obtain ⟨b, β, ih⟩ := ih
       obtain ⟨a, hAEq⟩ : ∃ a, a = (1 + c₁ + 1 + 1 + 1) * c₁ + (c₁ + (1 + (c₁ + 1 + 1) * c₁ + 1 + 1) * b + 1 + 1 + 1) * c₁ := ⟨_, rfl⟩
-      have hb := Siegel2.hErrorNonneg2.le_pow_of_le_log_pow a
+      have hb := Siegel2.ThetaAndLieBounds.le_pow_of_le_log_pow a
       refine ⟨(2 + (2 * (a + 1) + 1) * (a + 1)) * 2, GrowthBounds.tower_block_succ_bound exists_model_with_given_periods (by
         rw [hAEq]; have := GrowthBounds.exponent_le_slotDegree (99 * r) c₁
         repeat' first | exact .pairSub (by with_reducible assumption) | exact .of_nat2 (by decide) | with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul),
@@ -148,7 +148,7 @@ theorem torsion_level_from_descent (t0 : F.LevelThreeSpecialSetDescription) (all
           ((show _ ≤ (X + N₁ + 2 : ℝ) ^ c₁ by exact_mod_cast hN').trans ((pow_le_pow_mul6 (by positivity)
           (add_le_pow_of_le_pows p2 (add_le_pow_of_le_pows p2 hX e2) p1) _).trans (pow_le_pow_right₀ (by linarith) (by omega))))
   obtain ⟨b, β, key⟩ := key (finrank ℚ (Vec2 D.n ℚ) + 1)
-  replace β := PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods (β.trans (GrowthBounds.tower_le_E_two (GrowthBounds.cross_layer_cons_zero exists_model_with_given_periods (by
+  replace β := PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods (β.trans (GrowthBounds.tower_le_E_two (GrowthBounds.le_E_one_of_Le exists_model_with_given_periods (by
     rw [finrank_fin_fun]; exact .mul .discriminant_estimates_le_bound (.add (.pairSub nb) .discriminant_estimates_le_bound)))))
   obtain ⟨B, hζ⟩ := C.base 3 three_pos dvd_rfl
   have fl := degree_bound_by_generator_finrank (κ := Fin (C.r 3)) hζ
@@ -163,14 +163,14 @@ theorem torsion_level_from_descent (t0 : F.LevelThreeSpecialSetDescription) (all
   exact Nat.pow_le_pow_left (by nlinarith) b
 theorem branch_witness_assembly (f1 : ThetaMatrixArithmetic.pairedRowProduct) (t0 : PureShimuraBounds2.F.SpecialClosureSpec) (hcLe2 : PureShimuraBounds2.Ackermann2.torsionLevelFromDescentBounds) : PureShimuraBounds2.torsionLevelOfIterate := fun F g ar D C M R s n l => by
   obtain ⟨S, nm, rfl, -⟩ := n.rankStructure n
-  have exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 (F R) := s.1.trans (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g.toGroundRelation R)
+  have exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 (F R) := s.1.trans (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g.toMonotoneWithAckermannLowerBound R)
   have z := fun M l => PureShimuraBounds2.Setup6.height_bound_mono6 (nm.nm D M R s l).ζ (g.hAtZero3 R)
   have hAtThree := z 3 ⟨three_pos, dvd_rfl, le_trans (by decide) s.1⟩
   obtain ⟨a, b, c⟩ := ar D _ M R s n l
   have : F R ≤ F R := le_rfl
   have : PureShimuraBounds2.A 9 (F R) ≤ PureShimuraBounds2.A 9 (F R) := le_rfl
-  exact PureShimuraBounds2.F.LevelReduction.level_bound_of_level_three_bound f1 t0 _ l.1 l.2.1 (hcLe2 D _ _ exists_model_with_given_periods (s.2.1.1.trans (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g.toGroundRelation R)) hAtThree a b c)
-    (Nat.mul_le_mul (PureShimuraBounds2.Ackermann2.adjoin_finrank_le_of_bounded (z M l)) (PureShimuraBounds2.Ackermann2.adjoin_finrank_le_of_bounded hAtThree)) (PureShimuraBounds2.Ackermann2.outputMatrix g.toGroundRelation (i := 1) (j := 15) (by rw [Function.iterate_one]; exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods))
+  exact PureShimuraBounds2.F.LevelReduction.level_bound_of_level_three_bound f1 t0 _ l.1 l.2.1 (hcLe2 D _ _ exists_model_with_given_periods (s.2.1.1.trans (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g.toMonotoneWithAckermannLowerBound R)) hAtThree a b c)
+    (Nat.mul_le_mul (PureShimuraBounds2.Ackermann2.adjoin_finrank_le_of_bounded (z M l)) (PureShimuraBounds2.Ackermann2.adjoin_finrank_le_of_bounded hAtThree)) (PureShimuraBounds2.Ackermann2.outputMatrix g.toMonotoneWithAckermannLowerBound (i := 1) (j := 15) (by rw [Function.iterate_one]; exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods))
 theorem uniform_descent_from_aux : PureShimuraBounds2.Ackermann2.uniformDescentFromAuxiliaryBounds := fun lt F S g re pt D R s => by
   have s' := PureShimuraBounds2.Ackermann2.bounded_datum_mono4 s (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g R)
   intro y k U X a b c d e

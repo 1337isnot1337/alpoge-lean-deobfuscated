@@ -219,9 +219,9 @@ theorem bounded_height_monomial_value {R : ℕ} {κ : Type} [Fintype κ] (hκ : 
     ((Finset.card_le_univ _).trans (hκ.trans (AlgebraicHeight.ground_le_iterated_scale 4 R))) (fun k _ => hPowWeights k)
   simpa [Finsupp.prod, ← Function.iterate_add_apply] using this
 
-theorem bounded_height_det {R r : ℕ} (hB : ContainsSpecialLinear2 R) (hr : r ≤ AlgebraicHeight.scale2 R) (M : Matrix (Fin r) (Fin r) ℂ)
+theorem bounded_height_det {R r : ℕ} (hB : ScaleAtLeast65536 R) (hr : r ≤ AlgebraicHeight.scale2 R) (M : Matrix (Fin r) (Fin r) ℂ)
     (hM : ∀ i j, flagWeightsSatisfy (AlgebraicHeight.scale2^[8] R) (M i j)) : flagWeightsSatisfy (AlgebraicHeight.scale2^[20] R) M.det := by
-  have h2 : ∀ k, 2 ≤ AlgebraicHeight.scale2^[k] R := fun k => le_trans (by unfold ContainsSpecialLinear2 at hB; omega) (AlgebraicHeight.ground_le_iterated_scale k R)
+  have h2 : ∀ k, 2 ≤ AlgebraicHeight.scale2^[k] R := fun k => le_trans (by unfold ScaleAtLeast65536 at hB; omega) (AlgebraicHeight.ground_le_iterated_scale k R)
   rw [Matrix.det_apply]
   have hProdWeights : ∀ τ : Equiv.Perm (Fin r), flagWeightsSatisfy (AlgebraicHeight.scale2^[12] R) (∏ i, M (τ i) i) := by
     intro τ
@@ -245,7 +245,7 @@ theorem bounded_height_det {R r : ℕ} (hB : ContainsSpecialLinear2 R) (hr : r �
     hcard (fun τ _ => hSignProdWeights τ)
   simpa [← Function.iterate_add_apply] using this
 
-theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelation F) : VanishingSetReductionBound F := by
+theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : VanishingSetReductionBound F := by
   classical
   intro T m R hM d hd X hX H p hp hRLt V hV a hda hMatchData
   obtain ⟨hB, hκ, -⟩ := hM
@@ -268,7 +268,7 @@ theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelat
     rw [Algebra.adjoin_range_eq_range_aeval] at this
     exact this
   have hPolyBound := aeval_eq_aeval_homogeneous_component m.z m.hOneLeZ2 d P (by rw [hP]; exact hda)
-  have haM : a.1 = ∑ c ∈ degreeExponents m.κ d, algebraMap AlgNumbers T.R (P.coeff c) * m.degree_le_of_bounded_shear c := by
+  have haM : a.1 = ∑ c ∈ degreeExponents m.κ d, algebraMap AlgNumbers T.R (P.coeff c) * m.generatorMonomial c := by
     rw [← hP, hPolyBound, homogeneous_component_eq_sum, map_sum]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [aeval_monomial]; rfl
@@ -280,14 +280,14 @@ theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelat
     rw [mem_degree_exponents_iff.1 hc] at this; omega
   let evalVals : X → m.κ → AlgNumbers := fun x i => ⟨T.ev x.1 (m.z i), hqb x.1 x.2 i⟩
   let monomialEval : degreeExponents m.κ d → X → AlgNumbers := fun c x => c.1.prod fun i k => evalVals x i ^ k
-  have hvf : ∀ c x, algebraMap AlgNumbers ℂ (monomialEval c x) = T.ev x.1 (m.degree_le_of_bounded_shear c.1) := by
+  have hvf : ∀ c x, algebraMap AlgNumbers ℂ (monomialEval c x) = T.ev x.1 (m.generatorMonomial c.1) := by
     intro c x
-    simp only [monomialEval, AuxiliaryBounds.termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+    simp only [monomialEval, AuxiliaryBounds.termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow]
     rfl
   let va : X → AlgNumbers := fun x => ∑ c : degreeExponents m.κ d, P.coeff c.1 * monomialEval c x
   have hva : ∀ x : X, algebraMap AlgNumbers ℂ (va x) = T.ev x.1 a.1 := by
     intro x
-    rw [haM, ← Finset.sum_coe_sort (degreeExponents m.κ d) (fun c => algebraMap AlgNumbers T.R (P.coeff c) * m.degree_le_of_bounded_shear c),
+    rw [haM, ← Finset.sum_coe_sort (degreeExponents m.κ d) (fun c => algebraMap AlgNumbers T.R (P.coeff c) * m.generatorMonomial c),
       map_sum, map_sum]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [map_mul, map_mul, hvf, AlgHom.commutes]
@@ -301,15 +301,15 @@ theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelat
   obtain ⟨μ, hμ⟩ := (Submodule.mem_span_range_iff_exists_fun AlgNumbers).1 hmem
   have hvaRepr : ∀ x, va x = ∑ i, μ i * monomialEval (σ i) x := fun x => by
     rw [← hμ]; simp [Finset.sum_apply]
-  set f : T.R := a.1 - ∑ i, algebraMap AlgNumbers T.R (μ i) * m.degree_le_of_bounded_shear (σ i).1 with hf
-  have hShearMem3 : ∀ c, m.degree_le_of_bounded_shear c ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := by
-    intro c; unfold AuxiliaryBounds.termModel.degree_le_of_bounded_shear Finsupp.prod
+  set f : T.R := a.1 - ∑ i, algebraMap AlgNumbers T.R (μ i) * m.generatorMonomial (σ i).1 with hf
+  have hShearMem3 : ∀ c, m.generatorMonomial c ∈ Algebra.adjoin AlgNumbers (Set.range m.z) := by
+    intro c; unfold AuxiliaryBounds.termModel.generatorMonomial Finsupp.prod
     exact Subalgebra.prod_mem _ fun k _ => Subalgebra.pow_mem _ (Algebra.subset_adjoin (Set.mem_range_self k)) _
-  have hExtDeg : ∀ c ∈ degreeExponents m.κ d, T.extendedDegree d (m.degree_le_of_bounded_shear c) := by
+  have hExtDeg : ∀ c ∈ degreeExponents m.κ d, T.extendedDegree d (m.generatorMonomial c) := by
     intro c hc
     have := degree_aeval_of_homogeneous m.z m.hOneLeZ2 (isHomogeneous_monomial (1 : AlgNumbers) (mem_degree_exponents_iff.1 hc))
     rwa [aeval_monomial, map_one, one_mul] at this
-  have hfix : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := (m.full f).2 (Subalgebra.sub_mem _ (hadj a)
+  have hfix : f ∈ T.fixedPoints m.Γ := (m.full f).2 (Subalgebra.sub_mem _ (hadj a)
     (Subalgebra.sum_mem _ fun i _ => Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _) (hShearMem3 _)))
   have hDf : T.extendedDegree d f := by
     intro s x
@@ -319,7 +319,7 @@ theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelat
     rw [ha', mul_sub, Finset.mul_sum]
     congr 1
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [show T.ev (s • x) (m.degree_le_of_bounded_shear (σ i).1) = s.1 ^ d * T.ev x (m.degree_le_of_bounded_shear (σ i).1) from hExtDeg _ (σ i).2 s x]
+    rw [show T.ev (s • x) (m.generatorMonomial (σ i).1) = s.1 ^ d * T.ev x (m.generatorMonomial (σ i).1) from hExtDeg _ (σ i).2 s x]
     ring
   have hfVanish : ∀ x ∈ X, T.ev x f = 0 := by
     intro x hx
@@ -374,9 +374,9 @@ theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelat
     rw [mul_comm]
     refine valuation_mul_lt_one3 ((V.valuation_le_one_iff _).2 (hinv j i)) ?_
     rw [hva]; exact hMatchData _ (y j).2
-  have hfin : a.1 = ∑ i, algebraMap AlgNumbers T.R (μ i) * m.degree_le_of_bounded_shear (σ i).1 := sub_eq_zero.1 (H f hfix hDf hfVanish)
-  have hMonoMem : ∀ c, m.degree_le_of_bounded_shear c ∈ m.A V ⊤ := by
-    intro c; unfold AuxiliaryBounds.termModel.degree_le_of_bounded_shear Finsupp.prod
+  have hfin : a.1 = ∑ i, algebraMap AlgNumbers T.R (μ i) * m.generatorMonomial (σ i).1 := sub_eq_zero.1 (H f hfix hDf hfVanish)
+  have hMonoMem : ∀ c, m.generatorMonomial c ∈ m.A V ⊤ := by
+    intro c; unfold AuxiliaryBounds.termModel.generatorMonomial Finsupp.prod
     exact Subring.prod_mem _ fun k _ =>
       Subring.pow_mem _ (Subring.subset_closure (Set.mem_union_right _ (Set.mem_range_self k))) _
   have hMuMem : ∀ i, algebraMap AlgNumbers T.R (μ i) ∈ m.A V ⊤ := fun i =>
@@ -386,7 +386,7 @@ theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelat
   rw [hsum]
   exact Ideal.sum_mem _ fun i _ => Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨μ i, hMuValLt i, rfl⟩)
 
-theorem homogeneous_valuation_bound_iterated {F : ℕ → ℕ} (g : GroundRelation F) : VanishingSetReductionBound (hxPolar F) := by
+theorem homogeneous_valuation_bound_iterated {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : VanishingSetReductionBound (hxPolar F) := by
   intro T m R hM d hd X hX H p hp hRLt
   have hIdLeF : id ≤ F := fun n =>
     (Function.id_le_iterate_of_id_le (fun k => (lt_ack_right 6 k).le) 9 n).trans (g.le n)

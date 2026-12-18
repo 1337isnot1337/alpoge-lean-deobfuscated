@@ -1,7 +1,11 @@
 /- Reading edition
-Relates Frobenius lifts to powers of zeroth Witt coefficients and establishes their weight
-bounds, relation space membership for coefficient powers, and evaluation at integer
-points.
+For a prime p, studies the Witt Frobenius substitution. In characteristic p
+it identifies the lift of an integer polynomial with a power of the zeroth
+Witt coefficient and computes evaluation at integer Witt points. It also
+bounds the weight of a lift, shows that coefficient powers lie in the relation
+space, and packages these results as the Frobenius lift properties.
+Warning: `frobeniusLift_map_int_eq_coeff_zero` states equality with a power
+of the zeroth coefficient, not with the zeroth coefficient itself.
 -/
 
 import P.CoordinateModels.M.MonomialPowerSubstitution
@@ -30,15 +34,15 @@ theorem frobeniusLift_map_int_eq_coeff_zero [CharP K p] (n : ℕ) (F : MvPolynom
 private def zeroWittCoordIdx (m : ℕ) (l : ι) : CoordIndex fun _ : ι => m + 1 := ⟨(l, 0), Nat.succ_pos m⟩
 
 omit [Fact p.Prime] in
-private theorem witt_variables_coeff_zero4 (m : ℕ) (l : ι) :
+private theorem witt_variables_coeff_zero (m : ℕ) (l : ι) :
     (wittVariables p (fun _ : ι => m + 1) K l).coeff 0 = X (zeroWittCoordIdx m l) := by
   simp only [wittVariables, WittVector.coeff_mk, Nat.succ_pos, ↓reduceDIte]
   rfl
 
 omit [Fact p.Prime] in
-private theorem frobenius_lift_x_eq_pow2 (m : ℕ) (l : ι) :
+private theorem frobenius_lift_x_eq_pow (m : ℕ) (l : ι) :
     wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) = X (zeroWittCoordIdx m l) ^ p ^ m := by
-  rw [wittFrobeniusSubstitution, aeval_X, witt_variables_coeff_zero4, Nat.add_sub_cancel]
+  rw [wittFrobeniusSubstitution, aeval_X, witt_variables_coeff_zero, Nat.add_sub_cancel]
 
 private theorem pow_mul_zero_coord_weight (m : ℕ) (τ : ι → ℝ) (l : ι) :
     ((p ^ m : ℕ) : ℝ) * (τ l * coordWeight p (zeroWittCoordIdx m l)) = τ l := by
@@ -56,7 +60,7 @@ theorem coeff_zero_pow_mem_relation_space (m : ℕ) {κ : Type} (r : CoordinateF
     rw [X_pow_eq_monomial] at ha
     exact Finset.mem_singleton.1 (support_monomial_subset ha)
   refine Submodule.mem_map.2 ⟨X (zeroWittCoordIdx m i) ^ p ^ m,
-    Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
+    Submodule.mem_inf.2 ⟨mem_weightAtLeast_iff.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
   · rw [hs a ha, hd]
   · rw [hs a ha, hd]
     exact_mod_cast hk
@@ -70,7 +74,7 @@ theorem frobenius_lift_mem_weight_of_vars_le (m : ℕ) (F : MvPolynomial ι K) (
   classical
   refine mem_weightAtMost_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := PolynomialElimination.exists_up_of_mem_map_support (f := zeroWittCoordIdx m)
-    (e := fun _ => p ^ m) (fun l => frobenius_lift_x_eq_pow2 m l) hb
+    (e := fun _ => p ^ m) (fun l => frobenius_lift_x_eq_pow m l) hb
   have hw : indexWeight p τ (PolynomialElimination.up (zeroWittCoordIdx m) (fun _ => p ^ m) a) = Finsupp.weight τ a :=
     PolynomialElimination.weight_up (fun l => pow_mul_zero_coord_weight m τ l) a
   rw [hw, Finsupp.weight_apply, Finsupp.sum]
@@ -90,7 +94,7 @@ theorem ev_integer_witt_point_frobenius_lift [CharP K p] (m : ℕ) (F : MvPolyno
   have : ExpChar K p := ExpChar.prime Fact.out
   rw [← AlgHom.comp_apply, wittFrobeniusSubstitution, comp_aeval]
   refine (congrArg (fun x => aeval x F) (funext fun l => ?_)).trans rfl
-  rw [witt_variables_coeff_zero4, Nat.add_sub_cancel, map_pow, ev, aeval_X]
+  rw [witt_variables_coeff_zero, Nat.add_sub_cancel, map_pow, ev, aeval_X]
   change WittVector.constantCoeff (z l : WittVector p K) ^ p ^ m = (z l : K)
   rw [map_intCast, ← iterateFrobenius_def, map_intCast]
 

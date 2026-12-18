@@ -1,7 +1,7 @@
 /- Reading edition
-Defines submodule systems equipped with an extended-real relative size that vanishes on
-inclusions, is additive along chains and compatible with matrix maps, plus completeness,
-strictness and finiteness conditions.
+Defines MeasuredSystem via rel with A ≤ B implying rel A B = 0, rel A (A ⊓ B) = rel A
+B, chain additivity and matrix compatibility, plus monotone completeness,
+StrictMeasuredSystem (strict and complete) and FiniteRankModel (rel ⊤ ⊥ ≠ ∞ on Unit).
 -/
 
 module
@@ -19,7 +19,7 @@ universe u
 structure MeasuredSystem (R : Type) [CommRing R] extends SubmoduleModel.{u} R where
   rel : ∀ {ι : Type} [Fintype ι], toSubmoduleModel.Sub ι → toSubmoduleModel.Sub ι → ℝ≥0∞
   rel_eq_zero_of_le : ∀ {ι} [Fintype ι] {A B : toSubmoduleModel.Sub ι}, A ≤ B → rel A B = 0
-  rel_refl : ∀ {ι} [Fintype ι] (A B : toSubmoduleModel.Sub ι), rel A (A ⊓ B) = rel A B
+  rel_inf_right : ∀ {ι} [Fintype ι] (A B : toSubmoduleModel.Sub ι), rel A (A ⊓ B) = rel A B
   rel_add : ∀ {ι} [Fintype ι] {A B C : toSubmoduleModel.Sub ι}, C ≤ B → B ≤ A → rel A C = rel A B + rel B C
   rel_map : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : toSubmoduleModel.Sub ι) (B : toSubmoduleModel.Sub κ),
     rel (A.map t ⊔ B) B = rel A (B.comap2 t)
@@ -40,23 +40,23 @@ structure FiniteRankModel (R : Type) [CommRing R] extends StrictMeasuredSystem.{
 structure IsMeasuredSystem {R : Type} [CommRing R] (M : SubmoduleModel.{u} R)
     (rel : ∀ {ι : Type} [Fintype ι], M.Sub ι → M.Sub ι → ℝ≥0∞) : Prop where
   rel_eq_zero_of_le : ∀ {ι} [Fintype ι] {A B : M.Sub ι}, A ≤ B → rel A B = 0
-  rel_refl : ∀ {ι} [Fintype ι] (A B : M.Sub ι), rel A (A ⊓ B) = rel A B
+  rel_inf_right : ∀ {ι} [Fintype ι] (A B : M.Sub ι), rel A (A ⊓ B) = rel A B
   rel_add : ∀ {ι} [Fintype ι] {A B C : M.Sub ι}, C ≤ B → B ≤ A → rel A C = rel A B + rel B C
   rel_map : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : M.Sub ι) (B : M.Sub κ),
     rel (A.map t ⊔ B) B = rel A (B.comap2 t)
-@[reducible] def MeasuredSystem.of_dist_le2 {R : Type} [CommRing R] (M : SubmoduleModel.{u} R)
+@[reducible] def MeasuredSystem.ofIsMeasuredSystem {R : Type} [CommRing R] (M : SubmoduleModel.{u} R)
     (rel : ∀ {ι : Type} [Fintype ι], M.Sub ι → M.Sub ι → ℝ≥0∞) (h : IsMeasuredSystem M rel) : MeasuredSystem.{u} R where
   toSubmoduleModel := M
   rel := rel
   rel_eq_zero_of_le := h.rel_eq_zero_of_le
-  rel_refl := h.rel_refl
+  rel_inf_right := h.rel_inf_right
   rel_add := h.rel_add
   rel_map := h.rel_map
 structure IsStrictCompleteFinite {R : Type} [CommRing R] (M : MeasuredSystem.{u} R) : Prop where
   strict : ∀ {ι} [Fintype ι] {A B : M.toSubmoduleModel.Sub ι}, M.rel A B = 0 → A ≤ B
   complete : M.Complete2
   fin : M.rel (⊤ : M.toSubmoduleModel.Sub Unit) ⊥ ≠ ∞
-@[reducible] def FiniteRankModel.of_dist_le2 {R : Type} [CommRing R] (M : MeasuredSystem.{u} R) (h : IsStrictCompleteFinite M) : FiniteRankModel.{u} R where
+@[reducible] def FiniteRankModel.ofIsStrictCompleteFinite {R : Type} [CommRing R] (M : MeasuredSystem.{u} R) (h : IsStrictCompleteFinite M) : FiniteRankModel.{u} R where
   toMeasuredSystem := M
   strict := h.strict
   complete := h.complete

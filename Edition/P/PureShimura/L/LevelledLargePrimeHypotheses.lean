@@ -17,12 +17,12 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 IsLocalRing
 open Ideal (mem_span_singleton)
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 theorem padicFiniteGrowth_levelled : forAllLargePrimesWeight (degree18 := (PureShimuraBounds2.Y.affineLineGrading 1)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun p _ _ H _ _ _ => ∀ (A : Type) [CommRing A], TorsionApproximation p A → FiniteGrowthAlgebra.TaggedIndex H A := fun _ _ H s =>
   ⟨(killingMatrix2 H.L ℤ).det.natAbs + 3, by omega, fun _ p _ hp c _ A _ P => s.hRelation3 le_rfl (by
     obtain ⟨u, v, e⟩ : IsCoprime (p : A) _ := Nat.Coprime.cast (hp.coprime_iff_not_dvd.2 fun d => (hp.dvd_factorial.1 d).not_gt c)
@@ -55,10 +55,10 @@ structure LargePrimeInputs (𝔥 : SaturationHypotheses) : Prop where
 theorem core_structure_of_uniqueness (𝔥 : SaturationHypotheses) : forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => LargePrimeInputs e 𝔥 := PureShimura2.LatticeModel.forAllLargePrimesEnv.up (
   forAllLargePrimesEnv_mp (forAllLargePrimesEnv_of_loc (forAllLargePrimes_of_weight padicFiniteGrowth_levelled)) <| forAllLargePrimesEnv_mp (forAllLargePrimesEnv_of_loc (forAllLargePrimes_of_weight PureShimura2.IsPrimrecBoundedIndex.frobeniusStructureUnique_holds)) <| forAllLargePrimesEnv_mp 𝔥.frobeniusLift_package_of_inputs <| forAllLargePrimesEnv_mp (forAllLargePrimesEnv_of_loc (forAllLargePrimes_of_weight 𝔥.chart_frobenius_lift_theorem)) <| forAllLargePrimesEnv_mp 𝔥.nb <| forAllLargePrimesEnv_mp 𝔥.span <|
     forAllLargePrimesEnv_of_forall fun _ _ p _ e _ h3 _ a _ b _ c _ d _ f _ g => ⟨h3, g _ (𝔥.output.2 p e.toLoc).2.1, ⟨0, f⟩, ⟨0, d⟩, ⟨0, c⟩, ⟨0, b⟩, ⟨0, a⟩⟩)
-variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : hFLe3 e}
+variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : EnvironmentMatrix e}
   {g g' c h s : MatrixGroup e} {𝔥 : SaturationHypotheses}
 namespace LargePrimeInputs
-open PureShimura2.hCoordBounds.ChartSaturation.BoundedHypotheses
+open PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation.BoundedHypotheses
 variable (κ : LargePrimeInputs e 𝔥) {A : Type} [CommRing A] {φ : A →+* A}
 include κ
 theorem hasThetaTransport : IsPadicHenselRing p e.W := exists_rat_point_near 𝔥.output e.toLoc
@@ -83,7 +83,7 @@ theorem hFlatRep (q : (pIdeal p A).IsPrime) : ∃ x : SquareMatrix _ (ZMod (p ^ 
       congrMod_trans (congrMod_of_eq (nonsing_inv_mul_cancel_right _ _ (isUnit_det2 u)).symm) (congrMod_mul_right ε h)
 omit P l b u f t o
 theorem trans (s : z ∈ J.U.coefficientSpace) (s' : z' ∈ J'.U.coefficientSpace) (hβ : SubmoduleModel D p β) (on : J.On2 z y E) (hOnTarget : J'.On2 z' (translateWitt β y) E')
-    (hc : E' * criterion_of_coordinate_denominators β = netParams e c * E) (hh : tailComplementSum p k (J'.I.e.map z' * c) (h * J.I.e.map z)) (hg : tailComplementSum p k (h * g) g')
+    (hc : E' * ratMatrixToComplex β = netParams e c * E) (hh : tailComplementSum p k (J'.I.e.map z' * c) (h * J.I.e.map z)) (hg : tailComplementSum p k (h * g) g')
     (L : SameWeightHeightLe J.U (matchingSectionSet J.I E₀ g) z) : SameWeightHeightLe J'.U (matchingSectionSet J'.I E₀ g') z' := by
   obtain ⟨_, sp⟩ := κ.span
   obtain ⟨_, n⟩ := κ.nb
@@ -116,7 +116,7 @@ theorem trans (s : z ∈ J.U.coefficientSpace) (s' : z' ∈ J'.U.coefficientSpac
     have := map22 v hm
     rwa [Matrix.map_mul, Matrix.map_mul, castMatrix_map] at this
   have pt : ∀ (v : T.S →+* e.W) y E, b.On2 ((e.ι.comp v).comp x) y E → ∃ F F', J.On2 (v.comp π) y F ∧ J'.On2 (v.comp ρ) (translateWitt β y) F' ∧
-      netParams e (q.map v) * (F' * criterion_of_coordinate_denominators β) = F := fun v y E a => by
+      netParams e (q.map v) * (F' * ratMatrixToComplex β) = F := fun v y E a => by
     obtain ⟨F, a1, a2⟩ := exists_frame_over_translation κ.h3 (Dvd.intro M rfl) o a
     obtain ⟨F', a3, hFactorSpec⟩ := exists_frame_over_translation κ.h3 (Dvd.intro M rfl) o' a
     rw [RingHom.comp_assoc, hFirstTranslation, rational_action_one] at a1
@@ -143,4 +143,4 @@ theorem trans (s : z ∈ J.U.coefficientSpace) (s' : z' ∈ J'.U.coefficientSpac
   rw [mul_assoc g, ← mul_assoc h]
   exact congrMod_mul_right _ hg
 end LargePrimeInputs
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

@@ -73,7 +73,7 @@ theorem two_le_genus : 2 ≤ genus2 k C.K :=
   C.realizes_atlas_of_plane_model.genusEq ▸ s.σ.two_le
 
 theorem chart_plane_model (c : s.σ.Γ) : IsPlaneModel (b.chartX2 C c) (b.chartY2 C c) (b.equation2 c) :=
-  (C.realizes_atlas_of_plane_model.chart2 c).importedPlaneHeightTheorem
+  (C.realizes_atlas_of_plane_model.chart2 c).isPlaneModel
 
 theorem chart_derivative_ne_zero (c : s.σ.Γ) : aevalAeval (b.chartX2 C c) (b.chartY2 C c) (derivative (b.equation2 c)) ≠ 0 :=
   (b.chart_plane_model C c).derivative_ne_zero_iff_separating.2 (C.realizes_atlas_of_plane_model.chart2 c).is_separating_parameter2

@@ -8,7 +8,7 @@ import P.NumberFields.R.RelativeHeightAndFiberEstimateStatements
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
     ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 def GenericFiberFiniteIntegerStep : Prop :=
@@ -19,6 +19,6 @@ def GenericFiberFiniteIntegerStep : Prop :=
 
 def GenericFiberDegreeSum : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (p : A.F × A.F), E.IsAdapted p →
-    A.D (E.eval2 p) = -∑ j ∈ Finset.range (2 * E.degree2), A.indexWeight ((E.product_le_sections (j + 1)).map (evalRow p (j + 1)))
+    A.D (E.eval2 p) = -∑ j ∈ Finset.range (2 * E.totalRadius), A.indexWeight ((E.sectionSpace (j + 1)).map (evalRow p (j + 1)))
 
 end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates

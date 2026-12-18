@@ -15,7 +15,7 @@ namespace ReadingEdition.ShafarevichVarietiesBAdapter
 open SmoothHypersurfaces2 renaming
   subst → importedHypersurfaceSubst
 open SmoothHypersurfaces2.EffectiveCase2 renaming
-  discriminantBound5 → importedCond
+  logConductorSize → importedCond
 open GT renaming
   Regular2 → ImportedRegular,
   GeneralType2 → ImportedGeneralType

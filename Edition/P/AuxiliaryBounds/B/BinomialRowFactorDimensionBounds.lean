@@ -46,13 +46,13 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansi
 theorem dim_sections_le_tau (p : Place2 L) {k : ℕ} (E : h.ExpansionData k) (E' : LocalModels.Data2 (h.A.res p.1.P).M k) (hE : E.IsReduction p E')
     (e : ℕ) (hfin : (h.matrixBlock p).tau2 (SupportReduction.binomialRowFactor (jetSymPowMatrix E.mappedLift E.R e))
       ((⊤ : h.W.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R)) ≠ ∞) :
-    FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) ≤
+    FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e) ≤
       ((h.matrixBlock p).tau2 (SupportReduction.binomialRowFactor (jetSymPowMatrix E.mappedLift E.R e))
         ((⊤ : h.W.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))).toReal := by
   obtain ⟨hg, hz, hR⟩ := hE
-  have h1 : E.product_le_sections e = (SupportReduction.lam E.z E.R).comap2 ((jetSymPowMatrix E.mappedLift E.R e).map (algebraMap (𝓞 L) L)) :=
+  have h1 : E.sectionSubmodule e = (SupportReduction.lam E.z E.R).comap2 ((jetSymPowMatrix E.mappedLift E.R e).map (algebraMap (𝓞 L) L)) :=
     product_le_sections_eq_comap (algebraMap (𝓞 L) L) E.toData2 E.mappedLift E.cast E.one e
-  have h2 : E'.product_le_sections e = (SupportReduction.lam E'.z E'.R).comap2 ((jetSymPowMatrix E.mappedLift E'.R e).map p.1.ι) :=
+  have h2 : E'.sectionSubmodule e = (SupportReduction.lam E'.z E'.R).comap2 ((jetSymPowMatrix E.mappedLift E'.R e).map p.1.ι) :=
     product_le_sections_eq_comap p.1.ι E' E.mappedLift hg E.one e
   have hΛ : SupportReduction.lam E'.z E.R = (h.res p).red (SupportReduction.lam E.z E.R) := by
     unfold SupportReduction.lam
@@ -88,7 +88,7 @@ theorem dim_sections_le_tau (p : Place2 L) {k : ℕ} (E : h.ExpansionData k) (E'
 theorem local_dimension_gain_sum_le (P : Nat.Primes) {k : ℕ} (E : h.ExpansionData k) (hGenerated9 : h.W.Generated (SupportReduction.lam E.z E.R))
     (s : Finset (Place2 L)) (hs : ∀ p ∈ s, p.1.P = P) (e : ℕ) (g : Place2 L → ℝ)
     (hg : ∀ p ∈ s, ∃ E' : LocalModels.Data2 (h.A.res p.1.P).M k, E.IsReduction p E' ∧
-      g p = FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e)) :
+      g p = FiniteRankModel.size2 (E'.sectionSubmodule e) - FiniteRankModel.size2 (E.sectionSubmodule e)) :
     ∑ p ∈ s, g p ≤
       h.A.localDefect P (SupportReduction.binomialRowFactor (reg2 h.ω (jetSymPowMatrix E.mappedLift E.R e)))
         (SubmoduleModel.Sub.blockSum ⊤ (h.e (SupportReduction.JetIndex E.R) (SupportReduction.lam E.z E.R))) := by

@@ -10,7 +10,7 @@ import P.AdditionalResults.L.LocalAndGlobalPolynomialHeightBounds
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace CyclicIsogenyBounds.X.hIntegral62
+namespace CyclicIsogenyBounds.X.AdicAbsAndLogBounds
 
 open MvPolynomial NumberField IsDedekindDomain CyclicIsogenyBounds.G CyclicIsogenyBounds.E
 
@@ -91,7 +91,7 @@ lemma sum_log_inv_finite_places_int_le {F : Type} [Field F] [NumberField F] (S' 
 
 end
 
-end CyclicIsogenyBounds.X.hIntegral62
+end CyclicIsogenyBounds.X.AdicAbsAndLogBounds
 
 namespace CyclicIsogenyBounds.X
 
@@ -104,7 +104,7 @@ theorem constant_term_adic_sum_bound : ConstantTermAdicSumBound := by
   have key : ∀ w ∈ S, Core.adicAbs2 w (n0 : F) ≤ Core.adicAbs2 w t := by
     intro w hw
     obtain ⟨hξ, hTCondition, hNLocal⟩ := hS w hw
-    have hAdicAbsXiLeOne : ∀ i, Core.adicAbs2 w (ξ i) ≤ 1 := fun i => hIntegral62.adicAbs_le_one w _ (hξ i)
+    have hAdicAbsXiLeOne : ∀ i, Core.adicAbs2 w (ξ i) ≤ 1 := fun i => AdicAbsAndLogBounds.adicAbs_le_one w _ (hξ i)
     have hMapDegreeLtSucc : (N.map (ev ξ)).natDegree < N.natDegree + 1 :=
       Nat.lt_succ_of_le (Polynomial.natDegree_map_le)
     rw [Polynomial.eval_eq_sum_range' hMapDegreeLtSucc, Finset.sum_range_succ'] at hNLocal
@@ -114,10 +114,10 @@ theorem constant_term_adic_sum_bound : ConstantTermAdicSumBound := by
       simp [ev]
     rw [hc0] at hNLocal
     have hAdicAbsRLeT : Core.adicAbs2 w R ≤ Core.adicAbs2 w t := by
-      apply hIntegral62.adicAbs_sum_le w _ _ _ (by positivity)
+      apply AdicAbsAndLogBounds.adicAbs_sum_le w _ _ _ (by positivity)
       intro i _
-      rw [hIntegral62.adicAbs_mul2, hIntegral62.adicAbs_pow, Polynomial.coeff_map]
-      have ha : Core.adicAbs2 w (ev ξ (N.coeff (i + 1))) ≤ 1 := hIntegral62.adic_abs_aeval_le_one2 w ξ hAdicAbsXiLeOne _
+      rw [AdicAbsAndLogBounds.adicAbs_mul2, AdicAbsAndLogBounds.adicAbs_pow, Polynomial.coeff_map]
+      have ha : Core.adicAbs2 w (ev ξ (N.coeff (i + 1))) ≤ 1 := AdicAbsAndLogBounds.adic_abs_aeval_le_one2 w ξ hAdicAbsXiLeOne _
       have htp : Core.adicAbs2 w t ^ (i + 1) ≤ Core.adicAbs2 w t := by
         calc Core.adicAbs2 w t ^ (i + 1) ≤ Core.adicAbs2 w t ^ 1 :=
               pow_le_pow_of_le_one (by positivity) hTCondition.le (by omega)
@@ -143,7 +143,7 @@ theorem constant_term_adic_sum_bound : ConstantTermAdicSumBound := by
         refine Finset.sum_congr rfl (fun w _ => ?_)
         show _ = Real.log ((FinitePlace.mk w) (n0 : F))⁻¹
         rw [FinitePlace.mk_apply, FinitePlace.norm_embedding]
-    _ ≤ (Module.finrank ℚ F : ℝ) * Real.log |(n0 : ℝ)| := hIntegral62.sum_log_inv_finite_places_int_le _ n0 hnNonneg
+    _ ≤ (Module.finrank ℚ F : ℝ) * Real.log |(n0 : ℝ)| := AdicAbsAndLogBounds.sum_log_inv_finite_places_int_le _ n0 hnNonneg
     _ = _ := mul_comm _ _
 
 end CyclicIsogenyBounds.X

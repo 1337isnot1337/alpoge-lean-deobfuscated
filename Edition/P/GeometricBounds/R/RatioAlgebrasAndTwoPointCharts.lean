@@ -41,10 +41,10 @@ private lemma exists_fraction_over_ratio_algebra {M : ℕ} (w : Fin M → K) (t 
     (⟨x, hx⟩ : IntermediateField.adjoin k S)
   refine ⟨a, a.2, s.1, s.1.2, fun h0 => nonZeroDivisors.coe_ne_zero s (Subtype.ext h0), congrArg Subtype.val e⟩
 
-private lemma pair_product_eq_neg_sub_sq (u v : K) : importedHeightGapProof ![u, v] = -(u - v) ^ 2 := by
+private lemma pair_product_eq_neg_sub_sq (u v : K) : pairwiseDiffProduct ![u, v] = -(u - v) ^ 2 := by
   have e0 : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
   have e1 : (Finset.univ : Finset (Fin 2)).erase 1 = {0} := by decide
-  simp [importedHeightGapProof, Fin.prod_univ_two, e0, e1]
+  simp [pairwiseDiffProduct, Fin.prod_univ_two, e0, e1]
   ring
 
 private lemma grid_node_double_exponents {n : ℕ} (a : Fin n → ℕ) (z : Fin n → K) : supportProduct (fun i => 2 * a i) z = supportProduct a z := by

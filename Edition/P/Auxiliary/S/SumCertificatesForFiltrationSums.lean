@@ -14,7 +14,7 @@ public import P.Auxiliary.F.FiltrationTruncationAndDiscretizationPart3
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 open MetricCone
 
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F}
@@ -117,4 +117,4 @@ theorem exists_sum_certificate {C : ℝ} (hA : d.DegreeEstimates C) {r ρ : ℕ}
         dist_box_eq_of_compatible (A.restrictValue P (y l)) (A.restrictValue P Y) (f (a l)) (f (∑ l ∈ s, a l)),
         dist_triangle (A.restrictValue P (y l ⊞₂ Y)) (A.restrictValue P (y l) ⊞₂ A.restrictValue P Y)
           (f (a l) ⊞₂ f (∑ l ∈ s, a l))]
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+end AuxiliaryTheory.GrowthScaleModels.ScaleAssembly

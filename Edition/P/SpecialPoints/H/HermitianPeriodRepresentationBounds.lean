@@ -23,10 +23,10 @@ theorem from_blocks_bounded [CommRing K] {a : Matrix σ σ K} {b : Matrix σ τ 
   rintro (i | i) (j | j)
   exacts [p i j, q i j, r i j, s i j]
 omit [Fintype ι] in
-theorem diagonal_bounded [CommRing K] (b : ContainsSpecialLinear2 R) {d : ι → K} (h : IsIrreducibleClosed R d) : Condition R (diagonal d) := fun i j => by
+theorem diagonal_bounded [CommRing K] (b : ScaleAtLeast65536 R) {d : ι → K} (h : IsIrreducibleClosed R d) : Condition R (diagonal d) := fun i j => by
   rw [diagonal_apply]; split_ifs; exacts [h i, bounded_zero3 (b2 b)]
 section
-variable (g : GroundRelation F) (b : ContainsSpecialLinear2 R)
+variable (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R)
 include g b
 theorem re_bounded {z : ℂ} (h : flagWeightsSatisfy R z) : flagWeightsSatisfy (F R) z.re := alg_bound_mono ((coordinate_height_transfer.2.2 R z b).1 h (0 : Fin 2)) (ack_le_ground g R)
 theorem im_bounded {z : ℂ} (h : flagWeightsSatisfy R z) : flagWeightsSatisfy (F R) z.im := alg_bound_mono ((coordinate_height_transfer.2.2 R z b).1 h (1 : Fin 2)) (ack_le_ground g R)
@@ -125,7 +125,7 @@ theorem hCompact2 (l : BoxRow R L) (h : 0 ∈ periodPoints2 L) : ∃ c : Hermiti
       (k.mono (up g R 4 7)) o
 end
 
-theorem cast_val_of_dvd (h : DominatesIterates F G) (exists_galois_basis : NumberFieldBounds3 F) (shifted_power_root_bound : boundedAbelianWeightRepresentation F) : PeriodRepresentationOfChartBounds G := fun D E r A P R sd cm sp o => by
+theorem cast_val_of_dvd (h : DominatesIterates F G) (exists_galois_basis : BoundedNumberFieldAndConjugates F) (shifted_power_root_bound : boundedAbelianWeightRepresentation F) : PeriodRepresentationOfChartBounds G := fun D E r A P R sd cm sp o => by
   have g := h.1
   have b := sd.1
   obtain ⟨l, y⟩ := bounded_datum_iff_lattice_and_point.1 sd

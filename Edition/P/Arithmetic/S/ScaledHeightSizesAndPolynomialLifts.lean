@@ -178,8 +178,8 @@ theorem polynomial_size_le_of_fibre_bounds {p : (heightControlledRing F H)[X]}
   exact h
 
 theorem bivariate_size_le_of_fibre_bounds {p : (heightControlledRing F H)[X][Y]}
-    (hp : ∀ o, (scaledHeightSize (F o) (H o)).importedPlaneHeightTheorem.size (p.map (mapRingHom (heightControlledRing.value2 o))) ≤ G^[i] b) :
-    (heightControlledSize F H).importedPlaneHeightTheorem.size p ≤ G^[i + 4] b := by
+    (hp : ∀ o, (scaledHeightSize (F o) (H o)).bivariatePolySize.size (p.map (mapRingHom (heightControlledRing.value2 o))) ≤ G^[i] b) :
+    (heightControlledSize F H).bivariatePolySize.size p ≤ G^[i + 4] b := by
   have hp' : ∀ o, (p.map (mapRingHom (heightControlledRing.value2 o))).natDegree ≤ G^[i] b := fun o =>
     (scaledHeightSize (F o) (H o)).doubleCoverPoly.natDegree_le2 hG (hp o)
   have hIndexWeightEq : p.natDegree ≤ G^[i] b :=
@@ -191,9 +191,9 @@ theorem bivariate_size_le_of_fibre_bounds {p : (heightControlledRing F H)[X][Y]}
   rw [coeff_map] at h
   exact h
 
-theorem exists_renaming_transport (P : ∀ o, (F o)[X][Y]) (hP : ∀ o, (scaledHeightSize (F o) (H o)).importedPlaneHeightTheorem.size (P o) ≤ G^[i] b) :
+theorem exists_renaming_transport (P : ∀ o, (F o)[X][Y]) (hP : ∀ o, (scaledHeightSize (F o) (H o)).bivariatePolySize.size (P o) ≤ G^[i] b) :
     ∃ p : (heightControlledRing F H)[X][Y], (∀ o, p.map (mapRingHom (heightControlledRing.value2 o)) = P o) ∧
-      (heightControlledSize F H).importedPlaneHeightTheorem.size p ≤ G^[i + 4] b := by
+      (heightControlledSize F H).bivariatePolySize.size p ≤ G^[i + 4] b := by
   have hc : ∀ o j, (scaledHeightSize (F o) (H o)).doubleCoverPoly.size ((P o).coeff j) ≤ G^[i + 1] b :=
     fun o j => (scaledHeightSize (F o) (H o)).doubleCoverPoly.size_coeff_le_iterate hG (hP o) j
   have hmem : ∀ k j, (fun o => ((P o).coeff j).coeff k) ∈ heightControlledRing F H := fun k j =>

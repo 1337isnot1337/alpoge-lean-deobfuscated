@@ -56,7 +56,7 @@ theorem gram_le_of_close_lifts (w : Setup2 L) {sc : InfiniteDepthScaling} {M M�
     (f : 𝓞 L → Γ) (hf : Real.log (Fintype.card Γ) ≤ sc.T) :
     pairing2 (w.sumVanishingWeights J X) (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X)) ≤
       pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X')) + 40 * (Fintype.card w.D : ℝ) * sc.e * √sc.T +
-        2 * conditionalEntropy_le_error_bound ρ sc.T * (norm2 (w.sumVanishingWeights J X) + norm2 (w.sumVanishingWeights J' X')) := by
+        2 * entropyScale ρ sc.T * (norm2 (w.sumVanishingWeights J X) + norm2 (w.sumVanishingWeights J' X')) := by
   have hτ1 := tau_le_one sc
   have hMismatchLeHalfTau : ∀ τ : L ≃ₐ[ℚ] L, prob (fun o => w.galoisIntegerLift τ X o ≠ w.galoisIntegerLift τ X' o) ≤ sc.τ / 2 := fun τ => by
     refine le_trans (FiniteProbability.prob_mono fun o h => ?_) (hρ.trans (by linarith [sc.eps_pos]))
@@ -69,7 +69,7 @@ theorem gram_le_of_close_lifts (w : Setup2 L) {sc : InfiniteDepthScaling} {M M�
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hL : Loc (f ∘ w.galoisIntegerLift 1 X) := (w.loc_galoisIntegerLift 1 hX.1).comp f
   have hL' : Loc (f ∘ w.galoisIntegerLift 1 X') := (w.loc_galoisIntegerLift 1 hX'.1).comp f
-  have hF : dist (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X)) (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X')) ≤ 2 * conditionalEntropy_le_error_bound ρ sc.T :=
+  have hF : dist (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X)) (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X')) ≤ 2 * entropyScale ρ sc.T :=
     ZeroEstimates.partition_dist_le_of_disagreement w.W hL hL'
       (le_trans (FiniteProbability.prob_mono fun o h => by intro h'; apply h; simp only [Function.comp_apply, h']) hρ) (by linarith) hf
   have hOtherPartitionNorm : norm2 (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X')) ≤ √sc.T := by
@@ -81,9 +81,9 @@ theorem gram_le_of_close_lifts (w : Setup2 L) {sc : InfiniteDepthScaling} {M M�
   have he : 0 ≤ sc.e := sc.tPowInvPos.le
   have hs : 0 ≤ √sc.T := Real.sqrt_nonneg _
   have hd : (0 : ℝ) ≤ Fintype.card (L ≃ₐ[ℚ] L) := Nat.cast_nonneg _
-  have hSqrtBoundNonneg : 0 ≤ conditionalEntropy_le_error_bound ρ sc.T := Real.sqrt_nonneg _
+  have hSqrtBoundNonneg : 0 ≤ entropyScale ρ sc.T := Real.sqrt_nonneg _
   have hNormMulPartitionDist : norm2 (w.sumVanishingWeights J X) * dist (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X)) (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X')) ≤
-      norm2 (w.sumVanishingWeights J X) * (2 * conditionalEntropy_le_error_bound ρ sc.T) := mul_le_mul_of_nonneg_left hF (normOf_nonneg _)
+      norm2 (w.sumVanishingWeights J X) * (2 * entropyScale ρ sc.T) := mul_le_mul_of_nonneg_left hF (normOf_nonneg _)
   have hPartitionNormMulDist : norm2 (partitionValue w.W (f ∘ w.galoisIntegerLift 1 X')) * dist (w.sumVanishingWeights J X) (w.sumVanishingWeights J' X') ≤
       √sc.T * ((Fintype.card (L ≃ₐ[ℚ] L) : ℝ) * (20 * sc.e)) :=
     mul_le_mul hOtherPartitionNorm hdist dist_nonneg hs
@@ -92,7 +92,7 @@ theorem gram_le_of_close_lifts (w : Setup2 L) {sc : InfiniteDepthScaling} {M M�
   have h3 : 0 ≤ (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) * sc.e * √sc.T := mul_nonneg (mul_nonneg hd he) hs
   have h4 : √sc.T * ((Fintype.card (L ≃ₐ[ℚ] L) : ℝ) * (20 * sc.e)) =
       20 * ((Fintype.card (L ≃ₐ[ℚ] L) : ℝ) * sc.e * √sc.T) := by ring
-  have h5 : 0 ≤ conditionalEntropy_le_error_bound ρ sc.T * norm2 (w.sumVanishingWeights J' X') := mul_nonneg hSqrtBoundNonneg (normOf_nonneg _)
+  have h5 : 0 ≤ entropyScale ρ sc.T * norm2 (w.sumVanishingWeights J' X') := mul_nonneg hSqrtBoundNonneg (normOf_nonneg _)
   rw [← card_aut_eq_card_index w]
   nlinarith
 

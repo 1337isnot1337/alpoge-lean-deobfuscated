@@ -1,6 +1,6 @@
 /- Reading edition
-Uses continuity of lattice and matrix operations to show matched pairs lie in a closure,
-deducing relative sizes scale by c whenever the underlying norms scale by c.
+Continuity of lattice and matrix maps puts CorrespondingSubmodules in the closure of
+MatchedGenerated, so r'.N = c * r.N (c ≥ 0) gives ρ'.M.rel A' B' = c * ρ.M.rel A B.
 -/
 
 module
@@ -16,9 +16,9 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.NormRealization
 open SubmoduleModel SubmoduleModel.Sub SubmoduleMetric RankRealization
 variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} {ρ : RankRealization r} {ρ' : RankRealization r'}
-  {ι integerShift : Type} [Fintype ι] [Fintype integerShift] {b₀ : integerShift → R}
+  {ι idx : Type} [Fintype ι] [Fintype idx] {b₀ : idx → R}
 
-private def matchedPairs (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShift → R) (ι : Type) [Fintype ι] :
+private def matchedPairs (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : idx → R) (ι : Type) [Fintype ι] :
     Set (ρ.Sub ι × ρ'.Sub ι) := {p | MatchedGenerated ρ ρ' b₀ p.1 p.2}
 
 private theorem closure_pair_map_mem {α α' β β' γ γ' : Type} [TopologicalSpace α] [TopologicalSpace α'] [TopologicalSpace β]
@@ -71,6 +71,6 @@ theorem rel_eq_mul_of_norm_eq_mul {c : ℝ≥0} (hN : ∀ {ι κ : Type} [Fintyp
   have mem : ((A, A'), (B, B')) ∈ closure (matchedPairs ρ ρ' b₀ ι ×ˢ matchedPairs ρ ρ' b₀ ι) := by
     rw [closure_prod_eq]
     exact ⟨mem_closure_of_compatible hA, mem_closure_of_compatible hB⟩
-  exact closed.closure_subset_iff.2 (fun _ h => MatchedGenerated.rel_eq_of_mem_graphClosure hN h.1 h.2) mem
+  exact closed.closure_subset_iff.2 (fun _ h => MatchedGenerated.rel_eq_mul hN h.1 h.2) mem
 
 end AuxiliaryTheory.PlanarValuation.NormRealization

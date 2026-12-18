@@ -8,7 +8,7 @@ import P.PureShimura.C.ChartVectorFieldCalculus
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex
 open PureShimura2.FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (holoProj_mulVec_eq antiholoProj_mulVec_eq adjoint_holoProj_eigen adjoint_antiholoProj_eigen holoProj_eq_self_of_eigen positive_proj_eq_self_of_eigen_I)
 variable {D : Datum2} {N : ℕ}
@@ -87,42 +87,42 @@ theorem unipotent_isometry_fixes_projector (hyPos : e * D.complexAdjoint D.y₀ 
 end
 
 variable (K : scaleFactor5.LocalAlgebraicChart D) {J J' : SquareMatrix K.N ℂ}
-def f670928 : ComplexColumnMatrix D (Fin K.N) := (killingMatrix2 D.L ℂ)⁻¹ * K.Aᵀ
-theorem lift_transpose_mul_killing : (f670928 K)ᵀ * killingMatrix2 D.L ℂ = K.A := by
-  rw [f670928, transpose_mul, transpose_nonsing_inv, killing_matrix_transpose, Matrix.mul_assoc, k2, Matrix.mul_one, transpose_transpose]
+def killingLift : ComplexColumnMatrix D (Fin K.N) := (killingMatrix2 D.L ℂ)⁻¹ * K.Aᵀ
+theorem lift_transpose_mul_killing : (killingLift K)ᵀ * killingMatrix2 D.L ℂ = K.A := by
+  rw [killingLift, transpose_mul, transpose_nonsing_inv, killing_matrix_transpose, Matrix.mul_assoc, k2, Matrix.mul_one, transpose_transpose]
 theorem A_mul_proj_eq_self : K.A * D.pm D.y₀ = K.A := by rw [← K.exists_fourth_roots.2, mul_mul_of_mul_eq K.exists_fourth_roots.1, Matrix.one_mul]
 theorem transpose_pm_mul_killing : (D.pm D.y₀)ᵀ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * D.bracket2 D.y₀ := by
   have := congrArg transpose (scaleFactor5.ChartVectorFieldCalculus.transpose_proj_killing (D := D) D.y₀)
   rw [transpose_mul, transpose_mul, killing_matrix_transpose, transpose_transpose] at this; exact this.symm
-theorem lift_mul_killing_eq_conj_proj : f670928 K * (K.Bᵀ * killingMatrix2 D.L ℂ) = D.bracket2 D.y₀ := by
-  rw [f670928, Matrix.mul_assoc, ← Matrix.mul_assoc K.Aᵀ, ← transpose_mul, K.exists_fourth_roots.2, transpose_pm_mul_killing, mul_mul_of_mul_eq k2, Matrix.one_mul]
-theorem killing_mul_lift_eq_one : K.Bᵀ * killingMatrix2 D.L ℂ * f670928 K = 1 := by
-  rw [f670928, Matrix.mul_assoc, mul_mul_of_mul_eq k1_2, Matrix.one_mul, ← transpose_mul, K.exists_fourth_roots.1, transpose_one]
-theorem conj_proj_mul_lift : D.bracket2 D.y₀ * f670928 K = f670928 K := by rw [← lift_mul_killing_eq_conj_proj K, Matrix.mul_assoc, killing_mul_lift_eq_one, Matrix.mul_one]
-theorem complex_structure_lift_eigen_I (u : Fin K.N → ℂ) : D.complexAdjoint D.y₀ *ᵥ f670928 K *ᵥ u = I • f670928 K *ᵥ u := by
+theorem lift_mul_killing_eq_conj_proj : killingLift K * (K.Bᵀ * killingMatrix2 D.L ℂ) = D.bracket2 D.y₀ := by
+  rw [killingLift, Matrix.mul_assoc, ← Matrix.mul_assoc K.Aᵀ, ← transpose_mul, K.exists_fourth_roots.2, transpose_pm_mul_killing, mul_mul_of_mul_eq k2, Matrix.one_mul]
+theorem killing_mul_lift_eq_one : K.Bᵀ * killingMatrix2 D.L ℂ * killingLift K = 1 := by
+  rw [killingLift, Matrix.mul_assoc, mul_mul_of_mul_eq k1_2, Matrix.one_mul, ← transpose_mul, K.exists_fourth_roots.1, transpose_one]
+theorem conj_proj_mul_lift : D.bracket2 D.y₀ * killingLift K = killingLift K := by rw [← lift_mul_killing_eq_conj_proj K, Matrix.mul_assoc, killing_mul_lift_eq_one, Matrix.mul_one]
+theorem complex_structure_lift_eigen_I (u : Fin K.N → ℂ) : D.complexAdjoint D.y₀ *ᵥ killingLift K *ᵥ u = I • killingLift K *ᵥ u := by
   rw [← conj_proj_mul_lift, ← mulVec_mulVec]; exact adjoint_antiholoProj_eigen D.mem _
 theorem complex_adjoint_mul_vec_eq_neg_I_smul (u : Fin K.N → ℂ) : D.complexAdjoint D.y₀ *ᵥ K.B *ᵥ u = -I • K.B *ᵥ u := by
   rw [← K.op.2.2.2.2, ← mulVec_mulVec]; exact adjoint_holoProj_eigen D.mem _
 theorem A_mulVec_eq_zero_of_eigen_I {x : Vec2 D.n ℂ} (h : D.complexAdjoint D.y₀ *ᵥ D.complexAdjoint D.y₀ *ᵥ x = I • D.complexAdjoint D.y₀ *ᵥ x) : K.A *ᵥ x = 0 := by
   rw [← A_mul_proj_eq_self, ← mulVec_mulVec, holoProj_mulVec_eq, h, sub_self, smul_zero, mulVec_zero]
-theorem A_mul_frame_eq_block : K.A * R (f670928 K * Jᵀ) (K.B * J') = fromCols (fromCols 0 J') 0 := by
-  have a : K.A * (f670928 K * Jᵀ) = 0 := Matrix.ext fun i j => congrFun (A_mulVec_eq_zero_of_eigen_I K (x := f670928 K *ᵥ J j) (by
+theorem A_mul_frame_eq_block : K.A * R (killingLift K * Jᵀ) (K.B * J') = fromCols (fromCols 0 J') 0 := by
+  have a : K.A * (killingLift K * Jᵀ) = 0 := Matrix.ext fun i j => congrFun (A_mulVec_eq_zero_of_eigen_I K (x := killingLift K *ᵥ J j) (by
     rw [complex_structure_lift_eigen_I, mulVec_smul, complex_structure_lift_eigen_I])) i
-  have m : K.A * segmentProfile (f670928 K * Jᵀ) (K.B * J') = 0 := Matrix.ext fun i p => congrFun (A_mulVec_eq_zero_of_eigen_I K
-    (x := ad D.L ℂ (K.B *ᵥ J'ᵀ p.1) *ᵥ f670928 K *ᵥ J p.2) (by
-      have := congrArg (· *ᵥ f670928 K *ᵥ J p.2) (ad_bracket_eq_commutator (L := D.L) (permutationTags D.y₀) (K.B *ᵥ J'ᵀ p.1))
+  have m : K.A * segmentProfile (killingLift K * Jᵀ) (K.B * J') = 0 := Matrix.ext fun i p => congrFun (A_mulVec_eq_zero_of_eigen_I K
+    (x := ad D.L ℂ (K.B *ᵥ J'ᵀ p.1) *ᵥ killingLift K *ᵥ J p.2) (by
+      have := congrArg (· *ᵥ killingLift K *ᵥ J p.2) (ad_bracket_eq_commutator (L := D.L) (permutationTags D.y₀) (K.B *ᵥ J'ᵀ p.1))
       simp only [← Datum2.complexAdjoint.eq_1, complex_adjoint_mul_vec_eq_neg_I_smul, ad_smul, sub_mulVec, ← mulVec_mulVec, complex_structure_lift_eigen_I, mulVec_smul, smul_mulVec, neg_smul, ad_neg,
         neg_mulVec, eq_sub_iff_add_eq, neg_add_cancel] at this
       rw [← this, mulVec_zero, smul_zero])) i
   rw [R, mul_fromCols, mul_fromCols, a, m, mul_mul_of_mul_eq K.exists_fourth_roots.1, Matrix.one_mul]
-theorem killing_pair_bracket_entry (x : Vec2 D.n ℂ) (i b : Fin K.N) : x ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ (segmentProfile (f670928 K * Jᵀ) (K.B * J'))ᵀ (i, b) =
+theorem killing_pair_bracket_entry (x : Vec2 D.n ℂ) (i b : Fin K.N) : x ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ (segmentProfile (killingLift K * Jᵀ) (K.B * J'))ᵀ (i, b) =
     (J * (K.A * ad D.L ℂ x * K.B) * J') b i := by
-  show x ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ ad D.L ℂ (K.B *ᵥ J'ᵀ i) *ᵥ f670928 K *ᵥ J b = (J b ᵥ* (K.A * ad D.L ℂ x * K.B)) ⬝ᵥ J'ᵀ i
+  show x ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ ad D.L ℂ (K.B *ᵥ J'ᵀ i) *ᵥ killingLift K *ᵥ J b = (J b ᵥ* (K.A * ad D.L ℂ x * K.B)) ⬝ᵥ J'ᵀ i
   rw [← neg_neg (x ⬝ᵥ _), ← killing_ad_mulVec_left, ad_mul_vec_antisymm, neg_dotProduct, neg_neg, killing_symm, ← dotProduct_mulVec, ← mulVec_mulVec,
     ← mulVec_mulVec, ← lift_transpose_mul_killing, ← mulVec_mulVec, dotProduct_mulVec (J b), vecMul_transpose]
 variable (j : J' * J = 1)
 include j
-theorem diag_bracket_sum_eq_half_I : ∑ i, (segmentProfile (f670928 K * Jᵀ) (K.B * J'))ᵀ (i, i) = (I / 2) • permutationTags D.y₀ := by
+theorem diag_bracket_sum_eq_half_I : ∑ i, (segmentProfile (killingLift K * Jᵀ) (K.B * J'))ᵀ (i, i) = (I / 2) • permutationTags D.y₀ := by
   rw [← one_mulVec (∑ _, _), ← one_mulVec (_ • _), ← k2, ← mulVec_mulVec, ← mulVec_mulVec]
   refine congrArg _ (dotProduct_eq _ _ fun x => ?_)
   have t : (D.complexAdjoint D.y₀ * D.complexAdjoint D.y₀ * ad D.L ℂ x).trace = 0 := by
@@ -140,11 +140,11 @@ theorem diag_bracket_sum_eq_half_I : ∑ i, (segmentProfile (f670928 K * Jᵀ) (
   rw [trace_mul_comm, mul_mul_of_mul_eq j, one_mul, trace_mul_comm, ← Matrix.mul_assoc, K.exists_fourth_roots.2, Datum2.pm, smul_mul_assoc, sub_mul, sq, trace_smul,
     trace_sub, t, smul_mul_assoc, trace_smul, Datum2.complexAdjoint]
   simp only [smul_eq_mul]; ring
-theorem frame_product_lift_formula : S' (f670928 K * Jᵀ) (K.B * J') = (killingMatrix2 D.L ℂ)⁻¹ * (of fun i j => (D.pm D.y₀ * ad D.L ℂ (Pi.single i 1) * D.pm D.y₀ *
+theorem frame_product_lift_formula : S' (killingLift K * Jᵀ) (K.B * J') = (killingMatrix2 D.L ℂ)⁻¹ * (of fun i j => (D.pm D.y₀ * ad D.L ℂ (Pi.single i 1) * D.pm D.y₀ *
     ad D.L ℂ (Pi.single j 1)).trace) - (2 : ℂ)⁻¹ • (D.pm D.y₀ + D.bracket2 D.y₀) := by
-  have m : killingMatrix2 D.L ℂ * (segmentProfile (f670928 K * Jᵀ) (K.B * J') * (((segmentProfile (f670928 K * Jᵀ) (K.B * J')).submatrix id Prod.swap)ᵀ * killingMatrix2 D.L ℂ)) =
+  have m : killingMatrix2 D.L ℂ * (segmentProfile (killingLift K * Jᵀ) (K.B * J') * (((segmentProfile (killingLift K * Jᵀ) (K.B * J')).submatrix id Prod.swap)ᵀ * killingMatrix2 D.L ℂ)) =
       of fun i j => (D.pm D.y₀ * ad D.L ℂ (Pi.single i 1) * D.pm D.y₀ * ad D.L ℂ (Pi.single j 1)).trace := by
-    have c : ∀ a p, (killingMatrix2 D.L ℂ * segmentProfile (f670928 K * Jᵀ) (K.B * J') : ComplexColumnMatrix D _) a p =
+    have c : ∀ a p, (killingMatrix2 D.L ℂ * segmentProfile (killingLift K * Jᵀ) (K.B * J') : ComplexColumnMatrix D _) a p =
         (J * (K.A * ad D.L ℂ (Pi.single a 1) * K.B) * J') p.2 p.1 := fun a p => by
       rw [← killing_pair_bracket_entry, single_one_dotProduct]; rfl
     conv_lhs => rw [← Matrix.mul_assoc]; rhs; rw [← killing_matrix_transpose, ← transpose_mul, mul_submatrix_prod_swap]
@@ -175,12 +175,12 @@ structure CoordinateFamily (e g g' : SquareMatrix D.n ℂ) (J J' : SquareMatrix 
   gg : g * g' = 1
   inv_mul5 : J' * J = 1
   eg : e * g = e ∧ g * e = e
-def augmentedFrameMatrix (e g : SquareMatrix D.n ℂ) (J J' : SquareMatrix K.N ℂ) : ComplexColumnMatrix D (smallCols K.N ⊕ Fin D.n) := fromCols (R (g * (f670928 K * Jᵀ)) (g * (K.B * J'))) e
+def augmentedFrameMatrix (e g : SquareMatrix D.n ℂ) (J J' : SquareMatrix K.N ℂ) : ComplexColumnMatrix D (smallCols K.N ⊕ Fin D.n) := fromCols (R (g * (killingLift K * Jᵀ)) (g * (K.B * J'))) e
 def dualFrameMatrix (e Ψ g g' : SquareMatrix D.n ℂ) (J J' : SquareMatrix K.N ℂ) : Matrix (smallCols K.N ⊕ Fin D.n) (Fin D.n) ℂ :=
-  fromRows ((R' (g * (f670928 K * Jᵀ)) (g * (K.B * J')))ᵀ * killingMatrix2 D.L ℂ * (g * Ψ * g')) e
+  fromRows ((R' (g * (killingLift K * Jᵀ)) (g * (K.B * J')))ᵀ * killingMatrix2 D.L ℂ * (g * Ψ * g')) e
 def LogarithmicSupports : Matrix (smallCols K.N ⊕ Fin D.n) (smallCols K.N ⊕ Fin D.n) ℂ := diagonal (Sum.elim (Sum.elim (Sum.elim 1 0) 1) 1)
 def WeightedSlTwoNormEstimate : Matrix (smallCols K.N ⊕ Fin D.n) (Fin D.n) ℂ := fromRows (fromRows (fromRows (K.Bᵀ * killingMatrix2 D.L ℂ) 0) 0) 0
 theorem weighted_rows_mul_conj_proj : WeightedSlTwoNormEstimate K * D.bracket2 D.y₀ = WeightedSlTwoNormEstimate K := by
   simp only [WeightedSlTwoNormEstimate, fromRows_mul, Matrix.zero_mul, ← lift_mul_killing_eq_conj_proj K, mul_mul_of_mul_eq (killing_mul_lift_eq_one K), Matrix.one_mul]
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

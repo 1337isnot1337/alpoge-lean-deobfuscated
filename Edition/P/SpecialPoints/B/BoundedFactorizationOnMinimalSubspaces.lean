@@ -11,11 +11,11 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.EffectiveBounds3.DomainPointBounds
 open PureShimura2 Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT PureShimura2.GeometricPointStabilizers.R
-variable {F : ℕ → ℕ} (g : GroundRelation F) (lin : LatticeExpressionJoinBound.GaloisAnnihilatorHeightBound F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (lin : LatticeExpressionJoinBound.BoundedLinearSystemSolutions F)
 include g lin
 
-theorem filteredWindow {σ : Type} [Fintype σ] {n R : ℕ} (b : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) (l : n ≤ R) {M : Matrix σ (Fin n) ℚ} (a : LatticeExpressionJoinBound.Condition R M)
-    {W : ShiftedBaseIndex n} (w : LatticeExpressionJoinBound.hasBoundedSpanningSet R W) (i : ∀ x ∈ W, M *ᵥ x = 0 → x = 0) :
+theorem filteredWindow {σ : Type} [Fintype σ] {n R : ℕ} (b : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R) (l : n ≤ R) {M : Matrix σ (Fin n) ℚ} (a : LatticeExpressionJoinBound.Condition R M)
+    {W : RationalSubspace n} (w : LatticeExpressionJoinBound.hasBoundedSpanningSet R W) (i : ∀ x ∈ W, M *ᵥ x = 0 → x = 0) :
     ∃ B : Matrix (Fin n) σ ℚ, LatticeExpressionJoinBound.Condition (F (F R)) B ∧ ∀ x ∈ W, B *ᵥ M *ᵥ x = x := by
   classical
   obtain ⟨f, hf⟩ := (M.mulVecLin.comp W.subtype).exists_leftInverse_of_injective

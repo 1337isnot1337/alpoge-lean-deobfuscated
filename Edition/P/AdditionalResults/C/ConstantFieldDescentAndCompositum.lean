@@ -171,7 +171,7 @@ theorem map_monoElt2 {M' : Type} [Field M'] [Algebra F K] [Algebra F M'] (φ : M
   rw [commutator3, commutator3, map_prod]
   exact Finset.prod_congr rfl fun l _ => (φ.map_det _).trans (congrArg _ (Matrix.ext fun a b => h _ _))
 end
-theorem bounded_field_representations (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (wp : UniformBounds2.ExistsGrowthProductSection) [Algebra Qbar F] (hFinGenF : FinitelyGeneratedExtension Qbar F) : ForAllTranscendenceBases F fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y _ => ∃ m > 0, ∃ (c l r : ℕ) (b : Fin l → Ω) (ψ : Fin r → R),
+theorem bounded_field_representations (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (wp : UniformBounds2.ExistsGrowthProductSection) [Algebra Qbar F] (hFinGenF : FinitelyGeneratedExtension Qbar F) : ForAllTranscendenceBases F fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y _ => ∃ m > 0, ∃ (c l r : ℕ) (b : Fin l → Ω) (ψ : Fin r → R),
     RatioGeneratingBasis Ω ψ ∧ ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ∃ g ≠ (0 : Ω), ForAllIndependentEmbeddings F Ω R (Λ × Fin r) fun _ _ _ _ _ ι => Good F t y ι m c b (g • commutator3 ψ ι) := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hDSpec tb coordForm interp gt
   obtain ⟨σ, _, s, hs⟩ := UniformBounds2.FieldTensorLift.exists_finite_transcendenceBasis_of_fg hFinGenF
@@ -191,7 +191,7 @@ theorem bounded_field_representations (left_supplement_of_base : UniformBounds2.
     convert this using 1
     ext ((i | i) | i)
     exacts [(IsScalarTower.algebraMap_apply F Ω L _).symm, rfl, rfl]
-  obtain ⟨D₁, f₁⟩ := exists_homogeneousCoefficients left_supplement_of_base (FinitelyGeneratedExtension.trans hFinGenF f'.fg) hTranscBasis2
+  obtain ⟨D₁, f₁⟩ := exists_homogeneousCoefficients hDualDerivations (FinitelyGeneratedExtension.trans hFinGenF f'.fg) hTranscBasis2
   let e : τ ⊕ (Λ × Fin r) × κ ↪ (σ ⊕ τ) ⊕ (Λ × Fin r) × κ := Function.Embedding.inr.sumMap (Function.Embedding.refl _)
   have hZComp : Z (Sum.elim (algebraMap F Ω ∘ s) t) y ι ∘ e = Z t y ι := by ext (i | i) <;> rfl
   refine ((rel Qbar F L _ _ _ D₁ D' e f₁ (by rw [hZComp]; exact f') ?_).2 O o _ _ _).1 (g.2 L ι scale2 D₁ f₁ O o.dropUnit)
@@ -200,13 +200,13 @@ theorem bounded_field_representations (left_supplement_of_base : UniformBounds2.
 variable [CharZero k] [Algebra k L] [Fintype σ] [DecidableEq σ]
 theorem jacobianDet_eq_one {z : σ → L} {D : σ → Derivation k L L} (h : ∀ a b, D a (z b) = if a = b then 1 else 0) : map_log_jacobian_det D z = 1 :=
   (congrArg _ (Matrix.ext fun a b => (h a b).trans Matrix.one_apply.symm)).trans Matrix.det_one
-theorem heightConductorBound_change_coords (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) {z z' : σ → L} {D D' : σ → Derivation k L L} (a : hFLe3 z' D) (b : hFLe3 z D') {O : ValuationSubring L} {m : ℕ} {g : L} {γ : O.ValueGroup}
-    (h : FieldInequalityAt D' O m g γ) : FieldInequalityAt D O m (map_log_jacobian_det D z ^ m * g) γ := h.imp fun u h => ⟨h.1, by
-  rw [(logJacobian_eq_mul left_supplement_of_base a b).2 u, map_mul, map_mul, map_pow, mul_pow, mul_left_comm]
+theorem heightConductorBound_change_coords (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) {z z' : σ → L} {D D' : σ → Derivation k L L} (a : TranscendenceBasisWithDualDerivations z' D) (b : TranscendenceBasisWithDualDerivations z D') {O : ValuationSubring L} {m : ℕ} {g : L} {γ : O.ValueGroup}
+    (h : HasLogJacobianValuationBound D' O m g γ) : HasLogJacobianValuationBound D O m (map_log_jacobian_det D z ^ m * g) γ := h.imp fun u h => ⟨h.1, by
+  rw [(logJacobian_eq_mul hDualDerivations a b).2 u, map_mul, map_mul, map_pow, mul_pow, mul_left_comm]
   exact mul_le_mul' le_rfl h.2⟩
-variable [Algebra k F] [Algebra F L] [IsScalarTower k F L] [Fintype τ] [DecidableEq τ] {t : τ → F} {D₀ : τ → Derivation k F F} (f₀ : hFLe3 t D₀)
+variable [Algebra k F] [Algebra F L] [IsScalarTower k F L] [Fintype τ] [DecidableEq τ] {t : τ → F} {D₀ : τ → Derivation k F F} (f₀ : TranscendenceBasisWithDualDerivations t D₀)
 section
-variable {s : σ → L} {E : τ ⊕ σ → Derivation k L L} (hHomogEDerivs : hFLe3 (Sum.elim (algebraMap F L ∘ t) s) E)
+variable {s : σ → L} {E : τ ⊕ σ → Derivation k L L} (hHomogEDerivs : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap F L ∘ t) s) E)
 include hHomogEDerivs
 theorem dual_inr_apply (a b : σ) : E (.inr a) (s b) = if a = b then 1 else 0 := (hHomogEDerivs.dual (.inr a) (.inr b)).trans (by simp)
 include f₀
@@ -215,9 +215,9 @@ theorem jacobian_sum_elim_split (u : τ → F) (w : σ → L) : map_log_jacobian
   refine congrArg _ (Matrix.ext ?_)
   rintro (i | i) (j | j)
   exacts [(f₀.base_proof hHomogEDerivs _).1 i, rfl, (f₀.base_proof hHomogEDerivs _).2 i, rfl]
-theorem up [Fintype ι] {b : ι → F} {m c : ℕ} {g : F} (h : TaggedIndex D₀ m (fun O => ht b O ^ c) g) {O : ValuationSubring L} (hRight14 : RelativeDerivation k O)
+theorem up [Fintype ι] {b : ι → F} {m c : ℕ} {g : F} (h : TaggedIndex D₀ m (fun O => ht b O ^ c) g) {O : ValuationSubring L} (hRight14 : IsDiscreteValuationRingOver k O)
     (hIntegralOrDVR : (∀ a, algebraMap F L a ∈ O) ∨ IsDiscreteValuationRing (O.comap (algebraMap F L))) :
-    FieldInequalityAt E O m (algebraMap F L g) (ht (algebraMap F L ∘ b) O ^ c * (ht s O ^ (2 * Fintype.card σ)) ^ m) := by
+    HasLogJacobianValuationBound E O m (algebraMap F L g) (ht (algebraMap F L ∘ b) O ^ c * (ht s O ^ (2 * Fintype.card σ)) ^ m) := by
   obtain ⟨u, hu, q⟩ : ∃ u : τ → F, (∀ i, algebraMap F L (u i) ∈ O) ∧
       O.valuation (algebraMap F L g) ≤ ht (algebraMap F L ∘ b) O ^ c * O.valuation (algebraMap F L (map_log_jacobian_det D₀ u)) ^ m := by
     rcases hIntegralOrDVR with o | o
@@ -251,28 +251,28 @@ theorem up [Fintype ι] {b : ι → F} {m c : ℕ} {g : F} (h : TaggedIndex D₀
 end
 variable [Algebra F M] [Algebra k M] [IsScalarTower k F M]
 include f₀ in
-theorem size (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) {W κ Λ : Type} [Field W] [Algebra F W] [Algebra W L] [IsScalarTower F W L] [Fintype κ] [DecidableEq κ] [Fintype Λ] [DecidableEq Λ]
+theorem size (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) {W κ Λ : Type} [Field W] [Algebra F W] [Algebra W L] [IsScalarTower F W L] [Fintype κ] [DecidableEq κ] [Fintype Λ] [DecidableEq Λ]
     {y : κ → W} {s : σ → L} {z : κ ⊕ σ → L} {D : κ ⊕ σ → Derivation F L L} (evalHom : FinitelyGeneratedExtension F W) (hFiniteW2 : FinitenessOverClosure F W) (interp : FinitenessOverClosure F L) (ty : IsTranscendenceBasis F y)
-    (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis W s) (hHomogCoeffs2 : hFLe3 z D) (sub : range s ⊆ range z) {m c l r : ℕ} {b : Fin l → F} {ψ : Fin r → W} {g : F}
-    (H : ForAllIndependentEmbeddings k F W (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m c b (g • commutator3 ψ ι)) {j : Λ × Fin r → L →ₐ[F] M} (P : IsIndependentCompositum j) {derivs2 : _} (hHomogDerivs : hFLe3 (k := k) (Z t z j) derivs2)
-    {O : ValuationSubring M} (hRight14 : RelativeDerivation k O) (hIntegralOrDVR : ∀ (K : Type) [Field K] (f : K →+* M), (∀ a, f a ∈ O) ∨ IsDiscreteValuationRing (O.comap f)) :
-    FieldInequalityAt derivs2 O m (g • commutator3 (fun i => map_log_jacobian_det D (Sum.elim (algebraMap W L ∘ y) s) ^ m * algebraMap W L (ψ i)) j)
+    (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis W s) (hHomogCoeffs2 : TranscendenceBasisWithDualDerivations z D) (sub : range s ⊆ range z) {m c l r : ℕ} {b : Fin l → F} {ψ : Fin r → W} {g : F}
+    (H : ForAllIndependentEmbeddings k F W (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m c b (g • commutator3 ψ ι)) {j : Λ × Fin r → L →ₐ[F] M} (P : IsIndependentCompositum j) {derivs2 : _} (hHomogDerivs : TranscendenceBasisWithDualDerivations (k := k) (Z t z j) derivs2)
+    {O : ValuationSubring M} (hRight14 : IsDiscreteValuationRingOver k O) (hIntegralOrDVR : ∀ (K : Type) [Field K] (f : K →+* M), (∀ a, f a ∈ O) ∨ IsDiscreteValuationRing (O.comap f)) :
+    HasLogJacobianValuationBound derivs2 O m (g • commutator3 (fun i => map_log_jacobian_det D (Sum.elim (algebraMap W L ∘ y) s) ^ m * algebraMap W L (ψ i)) j)
       (ht (algebraMap F M ∘ b) O ^ c * ht (fun p : (Λ × Fin r) × (κ ⊕ σ) => j p.1 (z p.2)) O ^ (2 * Fintype.card ((Λ × Fin r) × σ) * m)) := by
   have := charZero_of_algebra k F
   obtain ⟨normForm, -, -, tb, -⟩ := pow.2 F L hHomogCoeffs2.fg interp M _ j P
   have t1 := tb _ _ (isTranscendenceBasis_sum_elim ty scaled_chart_comparison_of_component_bounds)
   obtain ⟨j', e', P'⟩ := exists_restricted_embeddings_generic (fun i => (j i).comp (IsScalarTower.toAlgHom F W L)) ty (t1.1.comp (Prod.map id .inl) (Function.injective_id.prodMap Sum.inl_injective))
   obtain ⟨fN, -, -, hTbAux, -⟩ := pow.2 F W evalHom hFiniteW2 _ _ j' P'
-  obtain ⟨D₁, f₁⟩ := exists_homogeneousCoefficients left_supplement_of_base (FinitelyGeneratedExtension.trans f₀.fg fN) (isTranscendenceBasis_sum_elim f₀.tb (hTbAux _ _ ty))
-  obtain ⟨D₂, f₂⟩ := exists_homogeneousCoefficients left_supplement_of_base hHomogDerivs.fg (isTranscendenceBasis_sum_elim f₀.tb t1)
-  obtain ⟨E, hHomogEDerivs⟩ := exists_homogeneousCoefficients left_supplement_of_base normForm (tb _ _ hHomogCoeffs2.tb)
+  obtain ⟨D₁, f₁⟩ := exists_homogeneousCoefficients hDualDerivations (FinitelyGeneratedExtension.trans f₀.fg fN) (isTranscendenceBasis_sum_elim f₀.tb (hTbAux _ _ ty))
+  obtain ⟨D₂, f₂⟩ := exists_homogeneousCoefficients hDualDerivations hHomogDerivs.fg (isTranscendenceBasis_sum_elim f₀.tb t1)
+  obtain ⟨E, hHomogEDerivs⟩ := exists_homogeneousCoefficients hDualDerivations normForm (tb _ _ hHomogCoeffs2.tb)
   let ε := (Equiv.sumAssoc _ _ _).trans ((Equiv.refl τ).sumCongr (Equiv.prodSumDistrib (Λ × Fin r) κ σ).symm)
-  have f₃ : hFLe3 (k := k) (Sum.elim (algebraMap _ M ∘ Z t y j') fun p : (Λ × Fin r) × σ => j p.1 (s p.2)) (D₂ ∘ ε) := by
+  have f₃ : TranscendenceBasisWithDualDerivations (k := k) (Sum.elim (algebraMap _ M ∘ Z t y j') fun p : (Λ × Fin r) × σ => j p.1 (s p.2)) (D₂ ∘ ε) := by
     convert homogeneous_coefficients_comp_equiv f₂ ε using 1
     ext ((i | i) | i)
     exacts [rfl, e' _ _, rfl]
   have : IsScalarTower k (⨆ i, ((j i).comp (IsScalarTower.toAlgHom F W L)).fieldRange :) M := .of_algebraMap_eq fun _ => rfl
-  have h := heightConductorBound_change_coords left_supplement_of_base hHomogDerivs f₂ (height_bound_of_comp_equiv ε (up f₁ f₃ (H _ j' P' D₁ f₁) hRight14 (hIntegralOrDVR _ _)))
+  have h := heightConductorBound_change_coords hDualDerivations hHomogDerivs f₂ (height_bound_of_comp_equiv ε (up f₁ f₃ (H _ j' P' D₁ f₁) hRight14 (hIntegralOrDVR _ _)))
   rw [det_eq_block_det rel f₀ hHomogEDerivs hHomogDerivs, scale2 hHomogCoeffs2 j hHomogEDerivs, jacobianDet_eq_one f₀.dual, map_one, one_mul, Algebra.smul_def, map_mul, map_monoElt2 j _ j' (x := fun i => algebraMap W L (ψ i)) fun _ _ => e' _ _] at h
   rw [monoElt_mul_left, Algebra.smul_def, mul_left_comm, pow_mul _ _ m]
   simp only [map_pow, Finset.prod_pow]

@@ -8,7 +8,7 @@ import P.PureShimura.R.ReductionCellsPeakFormsAndFourierVanishing
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.B.IndexBound
-open Matrix PureShimura2 PureShimura2.hPowDiv2
+open Matrix PureShimura2 PureShimura2.SubdataAndModularForms
 
 variable {D : Datum2} {R : ℕ} {y : Vec2 D.n ℝ}
 

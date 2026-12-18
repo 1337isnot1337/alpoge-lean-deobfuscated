@@ -38,14 +38,14 @@ def RestrictsWithDiagonal (b : ℕ) (y : ι → L) (h h' : Fin c → κ → L) :
 
 def base_scale_input (u : Fin p → L) (v : Fin p → Fin p → L) : L := (Matrix.of fun a i => v a i / u i).det
 
-def hundred_le_lam (s : L) (τ u : Fin p → L) (ξ : L) : Option (Fin p) ⊕ Option (Fin p ⊕ Fin p) → L :=
+def scaledAndReciprocalFamily (s : L) (τ u : Fin p → L) (ξ : L) : Option (Fin p) ⊕ Option (Fin p ⊕ Fin p) → L :=
   Sum.elim (fun i => s / i.elim 1 τ) fun o => o.elim ξ⁻¹ (Sum.elim u fun i => (u i)⁻¹)
 
 def HasBoundedJacobianData (E b : ℕ) (y : ι → L) (τ : Fin p → L) : Prop := ∃ c ≤ b, ∃ m ≤ b, ∃ (u : Fin c → Fin p → L)
   (v : Fin c → Fin p → Fin p → L) (ξ : Fin c → L) (f : L), GridBoundary E τ ∧ f ≠ 0 ∧ HasBoundedRationalExpression b y f ∧ (∀ a, τ a ≠ 0 ∧ HasBoundedRationalExpression b y (τ a)) ∧
   (∀ j, ξ j ≠ 0 ∧ base_scale_input (u j) (v j) ≠ 0 ∧ HasBoundedRationalExpression b y (ξ j) ∧ ∀ i, HasBoundedRationalExpression b y (u j i) ∧ HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧
   RestrictsWithDiagonal b (fun _ : Unit => (0 : L)) (fun j (i : Option (Fin p)) => base_scale_input (u j) (v j) ^ m / f / i.elim 1 τ) (fun _ _ => 0) ∧
-  RestrictsWithDiagonal b y (fun j => hundred_le_lam ((base_scale_input (u j) (v j) * ξ j) ^ m / f) τ (u j) (ξ j)) fun j => Sum.elim (fun _ => 0) fun _ => (ξ j)⁻¹
+  RestrictsWithDiagonal b y (fun j => scaledAndReciprocalFamily ((base_scale_input (u j) (v j) * ξ j) ^ m / f) τ (u j) (ξ j)) fun j => Sum.elim (fun _ => 0) fun _ => (ξ j)⁻¹
 
 def HasBoundedFormRepresentation {n : ℕ} (E b : ℕ) (F : MvPolynomial (Fin n) L) (y : ι → L) : Prop := ∃ p ≤ b, ∃ τ : Fin p → L,
   HasBoundedJacobianData E b y τ ∧ ∃ g g' : Matrix (Fin n) (Fin n) L, g * g' = 1 ∧ (∀ i j, HasBoundedAlgebraicRelation b y (g i j)) ∧

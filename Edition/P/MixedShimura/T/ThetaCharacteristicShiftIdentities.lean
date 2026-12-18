@@ -16,13 +16,13 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField MixedShimura2.Special2
-open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives shift_invariant_of_le thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
+open ThetaMatrixArithmetic (logDeriv2 normSq2 augmentedCoords survives twistedTranslate thetaChar ArithmeticCompatibleForms Std riemannQuarticRelation cellsFromWires IsRat queryKey realMatrix IntLatticeEnd Small2 reduce2)
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {θ : (ι → ℝ) → ℂ}
 
 theorem norm_expTwoPiI2 (t : ℝ) : ‖ThetaMatrixArithmetic.hIdem4 t‖ = 1 := by simp [ThetaMatrixArithmetic.hIdem4, norm_exp]
 theorem expTwoPiI_ne_zero (t : ℝ) : ThetaMatrixArithmetic.hIdem4 t ≠ 0 := exp_ne_zero _
 theorem expTwoPiI_zero : ThetaMatrixArithmetic.hIdem4 0 = 1 := by simp [ThetaMatrixArithmetic.hIdem4]
-theorem shift_shift (y z : ι → ℝ) (f : (ι → ℝ) → ℂ) : shift_invariant_of_le E y (shift_invariant_of_le E z f) = ThetaMatrixArithmetic.hIdem4 (logDeriv2 E z y / 2) • shift_invariant_of_le E (y + z) f :=
+theorem shift_shift (y z : ι → ℝ) (f : (ι → ℝ) → ℂ) : twistedTranslate E y (twistedTranslate E z f) = ThetaMatrixArithmetic.hIdem4 (logDeriv2 E z y / 2) • twistedTranslate E (y + z) f :=
   (ThetaMatrixArithmetic.translation_rules_hold ι E 0).1 y z f
 omit [Fintype ι] [DecidableEq ι] in
 theorem scaledChar_add (N : ℕ) (x y : ι → ℤ) : survives N (x + y) = survives N x + survives N y := funext fun i => by simp [survives, add_div]
@@ -38,7 +38,7 @@ theorem galois_expPhase_compat {N : ℕ} {σ : ℂ → ℂ} {u w c} (H : ThetaLi
     σ (ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N a) (survives N b) / 2)) = ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N (u *ᵥ a)) (survives N (u *ᵥ b)) / 2) := by
   simpa only [MixedShimura2.hIdem4, ThetaMatrixArithmetic.hIdem4, ofReal_div, ofReal_ofNat] using H.2 a b
 omit [DecidableEq ι] in
-theorem shift_smul2 (y : ι → ℝ) (s : ℂ) : shift_invariant_of_le E y (s • θ) = s • shift_invariant_of_le E y θ := funext fun p => mul_left_comm _ _ _
+theorem shift_smul2 (y : ι → ℝ) (s : ℂ) : twistedTranslate E y (s • θ) = s • twistedTranslate E y θ := funext fun p => mul_left_comm _ _ _
 omit [DecidableEq ι] in
 theorem pairing_ex_pow (E : Matrix ι ι ℤ) (N : ℕ) (a b : ι → ℤ) :
     ThetaMatrixArithmetic.hIdem4 (logDeriv2 E (survives N a) (survives N b) / 2) = exp (2 * Real.pi * I / (2 * N ^ 2 : ℕ)) ^ (a ⬝ᵥ E *ᵥ b) := by
@@ -60,7 +60,7 @@ theorem expPhase_congr_mod {N : ℕ} (h : 0 < N) {a a' b b' : ι → ℤ} (ha : 
   simp only [dotProduct, mulVec, Int.cast_sum, Int.cast_mul, e, ha, hb]
 
 theorem shift_periodic_up_to_root_of_unity (T : thetaChar E J θ) {N : ℕ} (h : 0 < N) (a l : ι → ℤ) :
-    ∃ z : ℂ, z ^ (2 * N) = 1 ∧ shift_invariant_of_le E (survives N a) θ = z • shift_invariant_of_le E (survives N (a + N • l)) θ := by
+    ∃ z : ℂ, z ^ (2 * N) = 1 ∧ twistedTranslate E (survives N a) θ = z • twistedTranslate E (survives N (a + N • l)) θ := by
   have p := ThetaMatrixArithmetic.D.expTwoPiI_pairing_pow_eq_one E one_pos h l a
   have e := shift_shift (E := E) (survives N a) (augmentedCoords l) θ
   rw [scaledChar_add, scaledChar_smul_self h]
@@ -70,7 +70,7 @@ theorem shift_periodic_up_to_root_of_unity (T : thetaChar E J θ) {N : ℕ} (h :
   · exact ⟨_, ((even_two_mul N).neg_pow _).trans p, by rw [neg_smul, ← e, ← neg_one_smul ℂ θ, shift_smul2]; simp⟩
 
 theorem exists_root_unity_theta_rep (T : thetaChar E J θ) {N : ℕ} (h : 0 < N) (a : ι → ℤ) :
-    ∃ (z : ℂ) (c : ι → Fin N), z ^ (2 * N) = 1 ∧ ∀ p, shift_invariant_of_le E (survives N a) θ p = z * valClosure E θ N p c := by
+    ∃ (z : ℂ) (c : ι → Fin N), z ^ (2 * N) = 1 ∧ ∀ p, twistedTranslate E (survives N a) θ p = z * valClosure E θ N p c := by
   have : ∀ i, ∃ (c : Fin N) (m : ℤ), a i + N * m = (c : ℕ) := fun i => by
     have := Int.emod_nonneg (a i) (show (N : ℤ) ≠ 0 by omega)
     have := Int.emod_lt_of_pos (a i) (show (0 : ℤ) < N by omega)
@@ -80,9 +80,9 @@ theorem exists_root_unity_theta_rep (T : thetaChar E J θ) {N : ℕ} (h : 0 < N)
   exact ⟨z, c, hOneLeZ2, fun p => by rw [e, valClosure, ← funext hc]; rfl⟩
 
 theorem shift_congr_mod (T : thetaChar E J θ) {N : ℕ} (h : 0 < N) {a a' : ι → ℤ} (ha : reduce2 N a = reduce2 N a') :
-    shift_invariant_of_le E (survives N a) θ = shift_invariant_of_le E (survives N a') θ := by
+    twistedTranslate E (survives N a) θ = twistedTranslate E (survives N a') θ := by
   choose m hm using fun i => (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (congrFun ha i)
-  have e0 : shift_invariant_of_le E (augmentedCoords (N • m)) (shift_invariant_of_le E (augmentedCoords (N • m)) θ) = θ := by
+  have e0 : twistedTranslate E (augmentedCoords (N • m)) (twistedTranslate E (augmentedCoords (N • m)) θ) = θ := by
     obtain t | t := T.remaining_condition (N • m) <;> rw [t]
     exacts [t, by rw [← neg_one_smul ℂ θ, shift_smul2, t]; simp]
   have e1 : augmentedCoords (N • m) = survives N (N • N • m) := by rw [← survives_one2, ← survives_mul_nsmul h, mul_one]

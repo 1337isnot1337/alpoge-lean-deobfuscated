@@ -306,9 +306,9 @@ private theorem exists_regular_pluriform_coefficients {k K : Type} [Field k] [Nu
       IsRegularOn2 k n m (O : Set K) (ω i)) :
     ∃ f : Fin (n + 1) → K, BigDivisorial2 k m t f := by
   obtain ⟨shiftDerivation, hBasisProp⟩ := exists_dual_derivation_basis K t ht
-  obtain ⟨ev, hinj, homogeneousEvaluation⟩ := pluriform_evaluation_of_basis k K n m shiftDerivation
+  obtain ⟨ev, hinj, pluriformEvaluation⟩ := pluriform_evaluation_of_basis k K n m shiftDerivation
   have hε : ev (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n t : PluriForm2 k K n m) = 1 := by
-    rw [homogeneousEvaluation (fun _ => t), hBasisProp]
+    rw [pluriformEvaluation (fun _ => t), hBasisProp]
     simp
   refine ⟨fun i => ev (ω i), ?_⟩
   have hSmulTprod : (fun i => ev (ω i) •

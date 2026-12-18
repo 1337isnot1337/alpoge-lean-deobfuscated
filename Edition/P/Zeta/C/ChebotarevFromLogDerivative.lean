@@ -1,6 +1,9 @@
 /- Reading edition
-Uses the smoothed sum approximation and Perron formula with logarithmic derivative data to
-prove the class prime sum is ξ/|G| up to O(ξ^{9/10}).
+For a share system with logarithmic derivative data, proves the class prime sum equals
+ξ divided by the group order up to a constant multiple of ξ^(9/10). The proof combines
+the smoothed sum approximation with the Perron formula and a contour shift. Names to
+read with care: `hIndexJ` defines the shifted contour integral J, and `hHDef2` defines
+the smoothing length h.
 -/
 
 module
@@ -19,12 +22,12 @@ open Complex MeasureTheory
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {sh : G → ℕ → ℝ}
 
-theorem chebotarev_of_logDerivData (hShape2 : ZeroEstimates.isShareSystem sh) (hD : Nonempty (LogDerivDecomposition sh)) : ChebotarevEquidistributed sh := by
+theorem chebotarev_of_logDerivData (hShareSystem : ZeroEstimates.isShareSystem sh) (hD : Nonempty (LogDerivDecomposition sh)) : ChebotarevEquidistributed sh := by
   obtain ⟨D⟩ := hD
   intro K0
-  obtain ⟨C1, hCOneBound⟩ := exists_smoothed_sum_approx hShape2 K0
-  obtain ⟨cTwo, hCTwoBound⟩ := D.exists_integral_bound
-  refine ⟨120 * |C1| + |cTwo| + 1, fun σ ξ hξ => ?_⟩
+  obtain ⟨C1, hSmoothedBound⟩ := exists_smoothed_sum_approx hShareSystem K0
+  obtain ⟨integralConstant, hIntegralBound⟩ := D.exists_integral_bound
+  refine ⟨120 * |C1| + |integralConstant| + 1, fun σ ξ hξ => ?_⟩
   have hXiPos : 0 < ξ := by linarith
   set h : ℝ := ξ ^ (17 / 20 : ℝ) with hHDef2
   have hOneLeH : 1 ≤ h := Real.one_le_rpow hξ (by norm_num)
@@ -34,7 +37,7 @@ theorem chebotarev_of_logDerivData (hShape2 : ZeroEstimates.isShareSystem sh) (h
       _ = ξ := Real.rpow_one ξ
   set z : ℂ := 1 / (2 * Real.pi) * ∫ t : ℝ, D.smoothedExplicitIntegrand σ ξ h (2 + t * I) with hz
   set J : ℂ := 1 / (2 * Real.pi) * ∫ t : ℝ, D.smoothedExplicitIntegrand σ ξ h (3 / 5 + t * I) with hIndexJ
-  have hP := D.hasSum_perron hShape2 σ hXiPos hh
+  have hP := D.hasSum_perron hShareSystem σ hXiPos hh
   have hP' : HasSum (fun pj : ℕ × ℕ => vonMangoldtClassWeight sh σ pj * rampCutoff ξ h ((pj.1 : ℝ) ^ pj.2))
       z.re := by
     have := Complex.reCLM.hasSum hP
@@ -48,8 +51,8 @@ theorem chebotarev_of_logDerivData (hShape2 : ZeroEstimates.isShareSystem sh) (h
       push_cast
       ring
     rw [hzJ, Complex.add_re, e, Complex.ofReal_re]
-  have hc := hCOneBound σ ξ h z.re hξ hh hHLeXi hP'
-  have hl := hCTwoBound σ ξ h hξ hh hHLeXi
+  have hc := hSmoothedBound σ ξ h z.re hξ hh hHLeXi hP'
+  have hl := hIntegralBound σ ξ h hξ hh hHLeXi
   have hG : (1 : ℝ) ≤ Fintype.card G := by exact_mod_cast Fintype.card_pos
   have h5 : 0 ≤ ξ ^ (1 / 20 : ℝ) := Real.rpow_nonneg hXiPos.le _
   have hLogXiBound : Real.log (2 + ξ) ≤ 60 * ξ ^ (1 / 20 : ℝ) := by
@@ -91,7 +94,7 @@ theorem chebotarev_of_logDerivData (hShape2 : ZeroEstimates.isShareSystem sh) (h
       _ = 120 * |C1| * ξ ^ (9 / 10 : ℝ) := by
           rw [← e1]
           ring
-  have hZReError : |z.re - ξ / Fintype.card G| ≤ ξ ^ (9 / 10 : ℝ) + |cTwo| * ξ ^ (9 / 10 : ℝ) := by
+  have hZReError : |z.re - ξ / Fintype.card G| ≤ ξ ^ (9 / 10 : ℝ) + |integralConstant| * ξ ^ (9 / 10 : ℝ) := by
     have hZReSubEq : z.re - ξ / Fintype.card G = h / 2 / Fintype.card G + J.re := by
       rw [hZRe]
       ring
@@ -99,20 +102,20 @@ theorem chebotarev_of_logDerivData (hShape2 : ZeroEstimates.isShareSystem sh) (h
       rw [abs_of_nonneg (by positivity)]
       calc h / 2 / Fintype.card G ≤ h / 2 := div_le_self (by positivity) hG
         _ ≤ h := by linarith
-    have hJReBound : |J.re| ≤ |cTwo| * ξ ^ (9 / 10 : ℝ) := by
+    have hJReBound : |J.re| ≤ |integralConstant| * ξ ^ (9 / 10 : ℝ) := by
       calc |J.re| ≤ ‖J‖ := Complex.abs_re_le_norm J
-        _ ≤ cTwo * ξ ^ (8 / 5 : ℝ) / h := hl
-        _ ≤ |cTwo| * ξ ^ (8 / 5 : ℝ) / h :=
-            div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self cTwo) hX) hh.le
-        _ = |cTwo| * ξ ^ (3 / 4 : ℝ) := by rw [mul_div_assoc, e2]
-        _ ≤ |cTwo| * ξ ^ (9 / 10 : ℝ) := mul_le_mul_of_nonneg_left hXiRpowLe (abs_nonneg cTwo)
+        _ ≤ integralConstant * ξ ^ (8 / 5 : ℝ) / h := hl
+        _ ≤ |integralConstant| * ξ ^ (8 / 5 : ℝ) / h :=
+            div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self integralConstant) hX) hh.le
+        _ = |integralConstant| * ξ ^ (3 / 4 : ℝ) := by rw [mul_div_assoc, e2]
+        _ ≤ |integralConstant| * ξ ^ (9 / 10 : ℝ) := mul_le_mul_of_nonneg_left hXiRpowLe (abs_nonneg integralConstant)
     rw [hZReSubEq]
     calc |h / 2 / Fintype.card G + J.re| ≤ |h / 2 / Fintype.card G| + |J.re| := abs_add_le _ _
-      _ ≤ ξ ^ (9 / 10 : ℝ) + |cTwo| * ξ ^ (9 / 10 : ℝ) := add_le_add (hHalfDivLeH.trans hHLeXiRpow) hJReBound
+      _ ≤ ξ ^ (9 / 10 : ℝ) + |integralConstant| * ξ ^ (9 / 10 : ℝ) := add_le_add (hHalfDivLeH.trans hHLeXiRpow) hJReBound
   calc |primePowerSum sh K0 σ ξ - ξ / Fintype.card G|
       ≤ |primePowerSum sh K0 σ ξ - z.re| + |z.re - ξ / Fintype.card G| := abs_sub_le _ _ _
-    _ ≤ 120 * |C1| * ξ ^ (9 / 10 : ℝ) + (ξ ^ (9 / 10 : ℝ) + |cTwo| * ξ ^ (9 / 10 : ℝ)) :=
+    _ ≤ 120 * |C1| * ξ ^ (9 / 10 : ℝ) + (ξ ^ (9 / 10 : ℝ) + |integralConstant| * ξ ^ (9 / 10 : ℝ)) :=
         add_le_add hApproxZRe hZReError
-    _ = (120 * |C1| + |cTwo| + 1) * ξ ^ (9 / 10 : ℝ) := by ring
+    _ = (120 * |C1| + |integralConstant| + 1) * ξ ^ (9 / 10 : ℝ) := by ring
 
 end ZetaTheory

@@ -1,7 +1,7 @@
 /- Reading edition
-Characterizes matrix-generated subspaces by membership, expresses product constraints
-through Kronecker products, and gives sum or preimage presentations for basically
-generated subspaces.
+Characterizes membership and bounds for column spans and row preimages,
+expresses left and right product factors via Kronecker products with 1, and
+presents each BasicGenerated B subspace as a span or preimage from B, ⊤ and ⊥.
 -/
 
 module
@@ -37,7 +37,7 @@ theorem mem_vectorImage {v : μ → ℚ} {U : M.Sub Unit} {x} :
     exact ⟨_, hy, funext fun m => Fintype.sum_unique fun _ : Unit => v m • y⟩
 
 theorem mem_column_sum_iff {q : Matrix μ ι ℚ} {U : ι → M.Sub Unit} {x} :
-    x ∈ (span2 q U).1 ↔ ∃ y : ι → M.W, (∀ i, (fun _ => y i) ∈ (U i).1) ∧ x = act2 M.W q y := by
+    x ∈ (span2 q U).1 ↔ ∃ y : ι → M.W, (∀ i, (fun _ => y i) ∈ (U i).1) ∧ x = matrixAction M.W q y := by
   classical
   constructor
   · have h : span2 q U ≤ (univ.inf fun i => (U i).comap2 (coordinateMatrix ℚ fun _ : Unit => i)).map q := by
@@ -49,34 +49,34 @@ theorem mem_column_sum_iff {q : Matrix μ ι ℚ} {U : ι → M.Sub Unit} {x} :
         · subst hj; simpa using hy
         · rw [Pi.single_eq_of_ne hj]; exact (U j).1.zero_mem
       · funext m
-        simp [arithmeticAction_apply, Pi.single_apply]
+        simp [matrixAction_apply, Pi.single_apply]
     intro hx
     obtain ⟨y, hy, rfl⟩ := h hx
     refine ⟨y, fun i => ?_, rfl⟩
     have := mem_finset_inf.1 hy i (mem_univ i)
     rwa [mem_comap2, coordinateMatrix_action] at this
   · rintro ⟨y, hy, rfl⟩
-    have : act2 M.W q y = ∑ i, fun m => q m i • y i := by funext m; simp [arithmeticAction_apply]
+    have : matrixAction M.W q y = ∑ i, fun m => q m i • y i := by funext m; simp [matrixAction_apply]
     rw [this]
     exact (span2 q U).1.sum_mem fun i _ => map_vector_le_column_span2 q U i (mem_vectorImage.2 ⟨_, hy i, rfl⟩)
 
-theorem mem_product_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
-    x ∈ (importedIteratedJumpAckermannBound p K).1 ↔ ∀ k, (fun _ => act2 M.W p x k) ∈ (K k).1 := by
-  simp only [importedIteratedJumpAckermannBound, mem_finset_inf, mem_univ, forall_true_left]
+theorem mem_cutOut_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
+    x ∈ (matrixPreimage p K).1 ↔ ∀ k, (fun _ => matrixAction M.W p x k) ∈ (K k).1 := by
+  simp only [matrixPreimage, mem_finset_inf, mem_univ, forall_true_left]
   rfl
 
-theorem row_constraints_one_const2 [DecidableEq μ] (K : M.Sub Unit) : importedIteratedJumpAckermannBound (1 : Matrix μ μ ℚ) (fun _ => K) = pow μ K :=
-  ext2 fun x => by simp only [mem_product_iff, arithmeticAction_one_apply, mem_step_iff_fixed]
+theorem row_constraints_one_const2 [DecidableEq μ] (K : M.Sub Unit) : matrixPreimage (1 : Matrix μ μ ℚ) (fun _ => K) = pow μ K :=
+  ext2 fun x => by simp only [mem_cutOut_iff, matrixAction_one_apply, mem_pow]
 
-theorem span_one [DecidableEq μ] (U : μ → M.Sub Unit) : span2 (1 : Matrix μ μ ℚ) U = importedIteratedJumpAckermannBound 1 U :=
+theorem span_one [DecidableEq μ] (U : μ → M.Sub Unit) : span2 (1 : Matrix μ μ ℚ) U = matrixPreimage 1 U :=
   ext2 fun x => by
-    simp only [mem_product_iff, mem_column_sum_iff, arithmeticAction_one_apply]
+    simp only [mem_cutOut_iff, mem_column_sum_iff, matrixAction_one_apply]
     exact ⟨fun ⟨y, hy, e⟩ => e ▸ hy, fun h => ⟨x, h, rfl⟩⟩
 
-theorem pow_top : pow μ (⊤ : M.Sub Unit) = ⊤ := ext2 fun x => by simp only [mem_step_iff_fixed, mem_top2, implies_true]
+theorem pow_top : pow μ (⊤ : M.Sub Unit) = ⊤ := ext2 fun x => by simp only [mem_pow, mem_top2, implies_true]
 
 theorem pow_mono {U V : M.Sub Unit} (h : U ≤ V) : pow μ U ≤ pow μ V :=
-  fun _ hx => mem_step_iff_fixed.2 fun i => h (mem_step_iff_fixed.1 hx i)
+  fun _ hx => mem_pow.2 fun i => h (mem_pow.1 hx i)
 
 theorem map_vector_le_pow3 (v : μ → ℚ) (U : M.Sub Unit) : mapVector v U ≤ pow μ U := by
   have h := map_pow_le (fun i (_ : Unit) => v i) U
@@ -96,11 +96,11 @@ theorem span_fromCols (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) (U : ι �
   · exact map_vector_le_column_span2 (Matrix.fromCols q q') (Sum.elim U U') (.inr i)
 
 theorem cutOut_fromRows (p : Matrix κ μ ℚ) (p' : Matrix κ' μ ℚ) (K : κ → M.Sub Unit) (K' : κ' → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (Matrix.fromRows p p') (Sum.elim K K') = importedIteratedJumpAckermannBound p K ⊓ importedIteratedJumpAckermannBound p' K' :=
-  ext2 fun x => by simp only [mem_product_iff, mem_inf2, arithmeticAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr]
+    matrixPreimage (Matrix.fromRows p p') (Sum.elim K K') = matrixPreimage p K ⊓ matrixPreimage p' K' :=
+  ext2 fun x => by simp only [mem_cutOut_iff, mem_inf2, matrixAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr]
 
-theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound p K = ⊤ :=
-  ext2 fun x => by simp only [mem_product_iff, mem_top2, IsEmpty.forall_iff]
+theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : matrixPreimage p K = ⊤ :=
+  ext2 fun x => by simp only [mem_cutOut_iff, mem_top2, IsEmpty.forall_iff]
 
 theorem column_sum_le_sup_pow_of_expansion (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) {U : ι → M.Sub Unit} {U' : ι' → M.Sub Unit}
     {K : M.Sub Unit} (h : ∀ i, ∃ (c : ι' → ℚ), (∀ m, q m i = ∑ j, q' m j * c j) ∧ ∀ j, c j ≠ 0 → U i ≤ U' j ⊔ K) :
@@ -130,31 +130,31 @@ theorem mem_left_iff {S : M.Sub ι} {x} : x ∈ (left κ S).1 ↔ ∀ k, (fun i 
 theorem mem_right_iff {T : M.Sub κ} {x} : x ∈ (right ι T).1 ↔ ∀ i, (fun k => x (i, k)) ∈ T.1 := by
   simp only [right, mem_finset_inf, mem_univ, forall_true_left, mem_comap2, coordinateMatrix_action]
 
-theorem product_eq_left_inf_right (S : M.Sub ι) (T : M.Sub κ) : S.vectorTimesRow T = left κ S ⊓ right ι T := by
+theorem product_eq_left_inf_right (S : M.Sub ι) (T : M.Sub κ) : S.submoduleProduct T = left κ S ⊓ right ι T := by
   refine ext2 fun x => ?_
   rw [mem_inf2, mem_left_iff, mem_right_iff]
   refine and_congr mem_pi2 (mem_comap2.trans (mem_pi2.trans (forall_congr' fun i => Iff.of_eq ?_)))
   congr 1
   funext k
-  exact congrFun (arithmeticAction_of_selection_entries Prod.swap _ (by simp) (fun p q h => ite_eq_right fun e => h (by rw [e]; rfl)) x) (k, i)
+  exact congrFun (matrixAction_of_selection_entries Prod.swap _ (by simp) (fun p q h => ite_eq_right fun e => h (by rw [e]; rfl)) x) (k, i)
 
 omit [Fintype μ] in
-theorem arithmetic_action_kronecker_one [DecidableEq κ] (t : Matrix μ ι ℚ) (x : ι × κ → M.W) (p : μ × κ) :
-    act2 M.W (t ⊗ₖ (1 : Matrix κ κ ℚ)) x p = act2 M.W t (fun i => x (i, p.2)) p.1 := by
-  simp [arithmeticAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
+theorem matrix_action_kronecker_one [DecidableEq κ] (t : Matrix μ ι ℚ) (x : ι × κ → M.W) (p : μ × κ) :
+    matrixAction M.W (t ⊗ₖ (1 : Matrix κ κ ℚ)) x p = matrixAction M.W t (fun i => x (i, p.2)) p.1 := by
+  simp [matrixAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
 
 omit [Fintype μ] in
-theorem arithmetic_action_one_kronecker [DecidableEq ι] (t : Matrix μ κ ℚ) (x : ι × κ → M.W) (p : ι × μ) :
-    act2 M.W ((1 : Matrix ι ι ℚ) ⊗ₖ t) x p = act2 M.W t (fun k => x (p.1, k)) p.2 := by
-  simp [arithmeticAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
+theorem matrix_action_one_kronecker [DecidableEq ι] (t : Matrix μ κ ℚ) (x : ι × κ → M.W) (p : ι × μ) :
+    matrixAction M.W ((1 : Matrix ι ι ℚ) ⊗ₖ t) x p = matrixAction M.W t (fun k => x (p.1, k)) p.2 := by
+  simp [matrixAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
 
 theorem left_row_preimage [DecidableEq μ'] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) :
-    left μ' (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound (p ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun k => K k.1 :=
-  ext2 fun x => by simp only [mem_left_iff, mem_product_iff, arithmetic_action_kronecker_one, Prod.forall]; exact forall_comm
+    left μ' (matrixPreimage p K) = matrixPreimage (p ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun k => K k.1 :=
+  ext2 fun x => by simp only [mem_left_iff, mem_cutOut_iff, matrix_action_kronecker_one, Prod.forall]; exact forall_comm
 
 theorem right_row_preimage [DecidableEq μ] (p : Matrix κ μ' ℚ) (K : κ → M.Sub Unit) :
-    right μ (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound ((1 : Matrix μ μ ℚ) ⊗ₖ p) fun k => K k.2 :=
-  ext2 fun x => by simp only [mem_right_iff, mem_product_iff, arithmetic_action_one_kronecker, Prod.forall]
+    right μ (matrixPreimage p K) = matrixPreimage ((1 : Matrix μ μ ℚ) ⊗ₖ p) fun k => K k.2 :=
+  ext2 fun x => by simp only [mem_right_iff, mem_cutOut_iff, matrix_action_one_kronecker, Prod.forall]
 
 theorem left_column_sum [DecidableEq μ'] (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) :
     left μ' (span2 q U) = span2 (q ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun i => U i.1 := by
@@ -163,9 +163,9 @@ theorem left_column_sum [DecidableEq μ'] (q : Matrix μ ι ℚ) (U : ι → M.S
   constructor
   · intro h
     choose y hy e using h
-    exact ⟨fun i => y i.2 i.1, fun i => hy i.2 i.1, funext fun p => by rw [arithmetic_action_kronecker_one, ← e]⟩
+    exact ⟨fun i => y i.2 i.1, fun i => hy i.2 i.1, funext fun p => by rw [matrix_action_kronecker_one, ← e]⟩
   · rintro ⟨y, hy, rfl⟩ k
-    exact ⟨fun i => y (i, k), fun i => hy (i, k), funext fun i => arithmetic_action_kronecker_one q y (i, k)⟩
+    exact ⟨fun i => y (i, k), fun i => hy (i, k), funext fun i => matrix_action_kronecker_one q y (i, k)⟩
 
 theorem right_column_sum [DecidableEq μ] (q : Matrix μ' ι ℚ) (U : ι → M.Sub Unit) :
     right μ (span2 q U) = span2 ((1 : Matrix μ μ ℚ) ⊗ₖ q) fun i => U i.2 := by
@@ -174,14 +174,14 @@ theorem right_column_sum [DecidableEq μ] (q : Matrix μ' ι ℚ) (U : ι → M.
   constructor
   · intro h
     choose y hy e using h
-    exact ⟨fun i => y i.1 i.2, fun i => hy i.1 i.2, funext fun p => by rw [arithmetic_action_one_kronecker, ← e]⟩
+    exact ⟨fun i => y i.1 i.2, fun i => hy i.1 i.2, funext fun p => by rw [matrix_action_one_kronecker, ← e]⟩
   · rintro ⟨y, hy, rfl⟩ k
-    exact ⟨fun i => y (k, i), fun i => hy (k, i), funext fun i => arithmetic_action_one_kronecker q y (k, i)⟩
+    exact ⟨fun i => y (k, i), fun i => hy (k, i), funext fun i => matrix_action_one_kronecker q y (k, i)⟩
 end FiniteMatrixIndices
 
 theorem basic_generated_sum_or_preimage {M : FiniteRankModel.{0} ℚ} {B : Set (M.Sub Unit)} {ι : Type} [Fintype ι] {S : M.Sub ι}
     (h : BasicGenerated B ι S) : ∃ (κ : Type) (_ : Fintype κ) (U : κ → M.Sub Unit), (∀ k, U k ∈ B ∨ U k = ⊤ ∨ U k = ⊥) ∧
-      ((∃ q, S = span2 q U) ∨ ∃ p, S = importedIteratedJumpAckermannBound p U) := by
+      ((∃ q, S = span2 q U) ∨ ∃ p, S = matrixPreimage p U) := by
   induction h with
   | @sum κ _ _ v U hU =>
     exact ⟨κ, inferInstance, U, fun k => (hU k).imp_right .inl, .inl ⟨v, (Finset.sup_univ_eq_iSup _).symm⟩⟩
@@ -197,6 +197,6 @@ theorem basic_generated_sum_or_preimage {M : FiniteRankModel.{0} ℚ} {B : Set (
         congr 1
         funext m
         simp [Matrix.one_apply, Pi.single_apply]
-      · exact ext2 fun x => by simp only [mem_product_iff, mem_comap2, mem_bot2, funext_iff, Pi.zero_apply, forall_const]
+      · exact ext2 fun x => by simp only [mem_cutOut_iff, mem_comap2, mem_bot2, funext_iff, Pi.zero_apply, forall_const]
 
 end AuxiliaryTheory.PlanarValuation.ProductRank

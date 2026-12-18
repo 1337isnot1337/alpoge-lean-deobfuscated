@@ -29,9 +29,9 @@ theorem pairing_indicator_iSup_upper (z x : Filtration2 L) {U : Set ℝ} (hU : I
     pairing5 z (indicator2 (⨆ b ∈ U, x.step b)) = ∫ p, p.1 * U.indicator 1 p.2 ∂jointMeasure z x := by
   have law := jointMeasure_comp _ _ admissible_id (admissible_indicator_upper_set hU) z x
   rw [comp_id2] at law
-  have measurable_coe_real : Measurable fun p : ℝ × ℝ => (id p.1, U.indicator (1 : ℝ → ℝ) p.2) :=
+  have hMeasProdIndicator : Measurable fun p : ℝ × ℝ => (id p.1, U.indicator (1 : ℝ → ℝ) p.2) :=
     measurable_fst.prodMk ((admissible_indicator_upper_set hU).mono.measurable.comp measurable_snd)
-  rw [pairing5, bool_indicator_eq_comp_upper x hU, law, integral_map measurable_coe_real.aemeasurable (by fun_prop)]
+  rw [pairing5, bool_indicator_eq_comp_upper x hU, law, integral_map hMeasProdIndicator.aemeasurable (by fun_prop)]
   rfl
 
 theorem pairing_indicator_step (z x : Filtration2 L) (a : ℝ) :
@@ -66,15 +66,15 @@ theorem pairing_indicator_integral_formula (z : Filtration2 L) (S : L) :
     Integrable (fun a => val (z.step a ⊓ S) - if a ≤ 0 then val S else 0) ∧
       pairing5 z (indicator2 S) = ∫ a, (val (z.step a ⊓ S) - if a ≤ 0 then val S else 0) := by
   have hs : MeasurableSet {p : ℝ × ℝ | 1 ≤ p.2} := measurableSet_le measurable_const measurable_snd
-  have measurable_coe_real : Measurable fun p : ℝ × ℝ => if 1 ≤ p.2 then (1 : ℝ) else 0 :=
+  have hMeasIndicatorSnd : Measurable fun p : ℝ × ℝ => if 1 ≤ p.2 then (1 : ℝ) else 0 :=
     Measurable.ite hs measurable_const measurable_const
   have int : Integrable (fun p : ℝ × ℝ => if 1 ≤ p.2 then (1 : ℝ) else 0) (jointMeasure z (indicator2 S)) :=
     (integrable_const (1 : ℝ)).indicator hs
   have hIntegrable : Integrable (fun p : ℝ × ℝ => (if 1 ≤ p.2 then (1 : ℝ) else 0) * p.1) (jointMeasure z (indicator2 S)) :=
     ((integrable_fst z (indicator2 S)).indicator hs).congr (.of_forall fun p => by simp [indicator])
   simp only [← centered_indicator_integral_eq_val]
-  refine ⟨integrable_centered_inner_step measurable_fst measurable_coe_real int hIntegrable, ?_⟩
-  rw [integral_centered_inner_step measurable_fst measurable_coe_real int hIntegrable]
+  refine ⟨integrable_centered_inner_step measurable_fst hMeasIndicatorSnd int hIntegrable, ?_⟩
+  rw [integral_centered_inner_step measurable_fst hMeasIndicatorSnd int hIntegrable]
   simpa only [step_indicator_of_pos_le_one S one_pos le_rfl, mul_comm] using pairing_indicator_step z (indicator2 S) 1
 
 theorem pairing_indicator_bot (z : Filtration2 L) : pairing5 z (indicator2 ⊥) = 0 := by

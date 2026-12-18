@@ -26,7 +26,7 @@ private theorem degree_sup_inf_add_le (x y : ApproximableFamily (FrobeniusData.o
   have h := ApproximableFamily.drop x y (T.map ⟨_, OnePoint.coe_injective⟩)
   rwa [Finset.sum_map] at h
 
-private def push (φ : M.toSubmoduleModel.Hom M.toSubmoduleModel) (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := M) (φ.app Unit A) = FiniteRankModel.size2 A) :
+private def push (φ : M.toSubmoduleModel.Hom M.toSubmoduleModel) (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := M) (φ.app Unit A) = FiniteRankModel.relativeDimension A) :
     BoundedLatticeHom (ApproximableFamily (FrobeniusData.one2 K) M) (ApproximableFamily (FrobeniusData.one2 K) M) where
   toFun := ApproximableFamily.hom φ hφ
   map_sup' := ApproximableFamily.hom_sup φ hφ
@@ -58,7 +58,7 @@ private theorem sum_val_sub_degree_le_gram {k : ℕ} (D : Data2 M k) (U : Fin k 
   have inj : Function.Injective nd := fun v w e => by
     by_contra ne
     exact D.pairwise_first_rows_independent ne (by rw [hg, hg, show (c v : OnePoint K) = c w from e, mul_comm])
-  have zero : ∀ v, D.ratio_scalar_descends v (point2 (nd v)) = 0 := fun v => by simp [Data2.ratio_scalar_descends, hg, nd, chartMatrix, point2]
+  have zero : ∀ v, D.formValue v (point2 (nd v)) = 0 := fun v => by simp [Data2.formValue, hg, nd, chartMatrix, point2]
   have H := D.supportFiltration_supports_score (FrobeniusData.one2 K) (Finset.univ.map ⟨nd, inj⟩) (Function.extend nd D.z fun _ => 0) nd
     (fun v => by simp) zero (fun v => (inj.extend_apply _ _ v).symm)
   have h := H.localPairing_sum_sub_degree_le_gram hx
@@ -68,15 +68,15 @@ private theorem sum_val_sub_degree_le_gram {k : ℕ} (D : Data2 M k) (U : Fin k 
 theorem nonempty_evaluationTransfer {K : Type} [Field K] [Infinite K] (M : FiniteRankModel.{0} K) (hM : M.mass2 = 1) :
     Nonempty (EvaluationTransfer M hM) :=
   ⟨{ S := ApproximableFamily (FrobeniusData.one2 K) M
-     massOne := ApproximableFamily.lattice_unitDim_eq.trans hM
+     massOne := ApproximableFamily.lattice_mass_eq.trans hM
      ev := fun s => ApproximableFamily.ev (s : OnePoint K)
      val_apply2 := fun s => ApproximableFamily.val_apply2 (s : OnePoint K)
      evalTop := fun s => ApproximableFamily.top_apply2 (s : OnePoint K)
      constantLift := ApproximableFamily.constHom _ M
      evalConstantLift := fun _ _ => rfl
      dg := ApproximableFamily.degree4
-     energy_basic_eq_zero := ApproximableFamily.energy_basic_eq_zero
-     energy_le_of_tendsto := ApproximableFamily.energy_le_of_tendsto
+     dg_constantLift_eq_zero := ApproximableFamily.energy_basic_eq_zero
+     dg_le_of_tendsto := ApproximableFamily.energy_le_of_tendsto
      drop := degree_sup_inf_add_le
      push := fun φ hφ =>
        ⟨push φ (hφ Unit), ApproximableFamily.val_hom φ (hφ Unit), fun _ _ => rfl, ApproximableFamily.degree_hom_le φ (hφ Unit)⟩

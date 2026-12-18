@@ -1,6 +1,8 @@
 /- Reading edition
-Constructs a bounded auxiliary period representation from an imported model and bounded
-labels, verifying its compatibility with model relations and coordinate conditions.
+Embeds bounded labels into an imported model to build a period representation with a
+growth bound. It also checks model relations, coordinate duality, and evaluation formulas.
+The name `evalFrameMonomial` gives the stage polynomial value, not a
+structure built from components.
 -/
 
 module
@@ -16,7 +18,7 @@ open AuxiliaryTheory ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.AuxiliaryT
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 
-section Specialization17
+section TotalCoefficientBounds
 open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 variable {σ τ : Type}
 
@@ -67,19 +69,19 @@ private theorem total_coeff_norm_mul_le (p q : Polynomial (MvPolynomial σ ℤ))
             (total_coeff_norm_monomial _ _).trans_le (coeff_l1_norm_mul_le _ _)
     _ = totalCoeffL1Norm p * totalCoeffL1Norm q := by rw [totalCoeffL1Norm, totalCoeffL1Norm, Finset.sum_mul_sum]
 
-private theorem coeffL1Norm_rename_le2 (f : σ → τ) (P : MvPolynomial σ ℤ) :
+private theorem coeff_l1_norm_rename_le (f : σ → τ) (P : MvPolynomial σ ℤ) :
     coeffNatAbsSum5 (rename f P) ≤ coeffNatAbsSum5 P := by
   conv_lhs => rw [P.as_sum]
   rw [map_sum]
   refine (coeff_l1_norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ => ?_)
   rw [rename_monomial, coeff_l1_norm_monomial]
 
-private theorem bounded_mono97 {m n : ℕ} {P : MvPolynomial σ ℤ} (h : m ≤ n)
+private theorem bounded_mono {m n : ℕ} {P : MvPolynomial σ ℤ} (h : m ≤ n)
     (hP : Bounded2 m P) :
     Bounded2 n P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right two_pos h)⟩
 
-private theorem bounded_mul28 {m n : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 m P)
+private theorem bounded_mul {m n : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 m P)
     (hQ : Bounded2 n Q) :
     Bounded2 (m + n) (P * Q) :=
   ⟨(totalDegree_mul P Q).trans (Nat.add_le_add hP.1 hQ.1),
@@ -89,15 +91,15 @@ private theorem bounded_pow {n : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 n
     Bounded2 (k * n) (P ^ k) := by
   induction k with
   | zero => exact ⟨by simp, by simp⟩
-  | succ k ih => rw [pow_succ, Nat.succ_mul]; exact bounded_mul28 ih hP
+  | succ k ih => rw [pow_succ, Nat.succ_mul]; exact bounded_mul ih hP
 
 private theorem bounded_X (i : σ) : Bounded2 1 (X i : MvPolynomial σ ℤ) :=
   ⟨(totalDegree_X i).le, (coeff_l1_norm_monomial (Finsupp.single i 1) 1).trans_le (by norm_num)⟩
 
-private theorem bounded_rename17 {n : ℕ} (f : σ → τ) {P : MvPolynomial σ ℤ}
+private theorem bounded_rename {n : ℕ} (f : σ → τ) {P : MvPolynomial σ ℤ}
     (hP : Bounded2 n P) :
     Bounded2 n (rename f P) :=
-  ⟨(totalDegree_rename_le f P).trans hP.1, (coeffL1Norm_rename_le2 f P).trans hP.2⟩
+  ⟨(totalDegree_rename_le f P).trans hP.1, (coeff_l1_norm_rename_le f P).trans hP.2⟩
 
 private theorem total_coefficient_bound_mono {m n : ℕ} {q : Polynomial (MvPolynomial σ ℤ)} (h : m ≤ n)
     (hq : TotalCoefficientBound m q) : TotalCoefficientBound n q :=
@@ -138,7 +140,7 @@ private theorem total_coefficient_bound_map_rename {n : ℕ} (f : σ → τ)
   · rw [Polynomial.coeff_map]; exact (totalDegree_rename_le f _).trans (hq.2.1 k)
   · rw [total_coeff_norm_eq_sum_superset (Polynomial.support_map_subset _ q)]
     refine le_trans (Finset.sum_le_sum fun k _ => ?_) hq.2.2
-    rw [Polynomial.coeff_map]; exact coeffL1Norm_rename_le2 f _
+    rw [Polynomial.coeff_map]; exact coeff_l1_norm_rename_le f _
 
 private theorem total_bound_of_coefficient_bound {g : ℕ} {q : Polynomial (MvPolynomial σ ℤ)}
     (hq : UnivariateCoefficientBound g q) :
@@ -161,16 +163,16 @@ private theorem coefficient_bound_of_total_bound {n : ℕ} {q : Polynomial (MvPo
   · rw [Polynomial.notMem_support_iff.1 hk]
     exact (le_of_eq coeff_l1_norm_zero).trans (Nat.zero_le _)
 
-end Specialization17
+end TotalCoefficientBounds
 
 section Cover
 open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 variable {γ Φ B : Type} {s : ℕ}
 
-private theorem scaled_value_polynomial_total_bound {g : ℕ} (𝓜 : ImportedModel γ s Φ B) (hModelProp4 : ∀ f, UnivariateCoefficientBound g (𝓜.el f))
+private theorem scaled_value_polynomial_total_bound {g : ℕ} (𝓜 : ImportedModel γ s Φ B) (hModelCoeffBound : ∀ f, UnivariateCoefficientBound g (𝓜.el f))
     (f : Φ) :
     TotalCoefficientBound (2 * g) (scaledValuePolynomial 𝓜 f) :=
-  total_coefficient_bound_map_rename _ (total_bound_of_coefficient_bound (hModelProp4 f))
+  total_coefficient_bound_map_rename _ (total_bound_of_coefficient_bound (hModelCoeffBound f))
 
 private theorem coordinate_numerator_total_bound {g m : ℕ} {dl : MvPolynomial (γ ⊕ Fin s) ℤ}
     (hdl : Bounded2 g dl) (a b k : ℕ) (j : Bool) (z : ℤ)
@@ -178,7 +180,7 @@ private theorem coordinate_numerator_total_bound {g m : ℕ} {dl : MvPolynomial 
     (hP : TotalCoefficientBound m P) :
     TotalCoefficientBound ((a - k) * g + (b + 1) * 1 + ((b : ℤ) + 1 + z).toNat * 1 + m)
       (clearedLaurentTerm dl a b k j z P) :=
-  total_coefficient_bound_mul (total_coefficient_bound_C (bounded_mul28 (bounded_mul28 (bounded_pow (bounded_rename17 _ hdl) _)
+  total_coefficient_bound_mul (total_coefficient_bound_C (bounded_mul (bounded_mul (bounded_pow (bounded_rename _ hdl) _)
     (bounded_pow (bounded_X _) _)) (bounded_pow (bounded_X _) _))) hP
 
 private theorem coordinate_numerator_size_le_cubic {g a b k m : ℕ} {z : ℤ} (ha : a ≤ g + 2)
@@ -216,18 +218,18 @@ private theorem eight_mul_cube_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g 
 private theorem embedded_interval_period_bound {G G' : ℕ → ℕ} (hG : Lift G G') {γ Φ B : Type} [Fintype γ]
     [Fintype Φ] [Fintype B] {s : ℕ} (𝓜 : ImportedModel γ s Φ B) {φ : Type} [Fintype φ]
     (κ : φ → FrameExponentData Φ B s) {l D g : ℕ}
-    (hModel32 : ImportedModelSize g 𝓜) (hg : l + D + card φ ≤ g) (hκ : ∀ f, labelBoundedBy g (κ f)) :
+    (hModelSize : ImportedModelSize g 𝓜) (hg : l + D + card φ ≤ g) (hκ : ∀ f, labelBoundedBy g (κ f)) :
     periodRepresentationBound (G' g) (embedInterval 𝓜 κ l D) := by
-  obtain ⟨hcard, hdl, hW, hModelProp4, -⟩ := hModel32
+  obtain ⟨hcard, hdl, hW, hModelCoeffBound, -⟩ := hModelSize
   have hb := stage_size_le_of_bounded_labels κ (by omega) (by omega) hκ
   have hM := eight_mul_cube_le_lift hG g
   have hsize : ∀ {q : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ)},
       TotalCoefficientBound (8 * (g + 2) ^ 3) q → UnivariateCoefficientBound (G' g) q := fun hq =>
     coefficient_bound_of_total_bound (total_coefficient_bound_mono hM hq)
-  have hDecomp := scaled_value_polynomial_total_bound 𝓜 hModelProp4
+  have hScaledBound := scaled_value_polynomial_total_bound 𝓜 hModelCoeffBound
   refine ⟨?_, ?_, fun f i => hsize ?_, fun f => hsize ?_⟩
-  · refine bounded_mono97 ?_ (bounded_mul28 (bounded_pow (bounded_rename17 _ hdl) _)
-      (bounded_pow (bounded_mul28 (bounded_X _) (bounded_X _)) _))
+  · refine bounded_mono ?_ (bounded_mul (bounded_pow (bounded_rename _ hdl) _)
+      (bounded_pow (bounded_mul (bounded_X _) (bounded_X _)) _))
     have : (l + D + 2) * g ≤ (g + 2) * g := Nat.mul_le_mul_right _ (by omega)
     nlinarith
   · exact coefficient_bound_of_total_bound (total_coefficient_bound_mono (by nlinarith)
@@ -236,21 +238,21 @@ private theorem embedded_interval_period_bound {G G' : ℕ → ℕ} (hG : Lift G
     have hε := (hκ f).2
     rcases i with (_ | g') | (_ | i) | i
     · exact total_coefficient_bound_mono (coordinate_numerator_size_le_cubic (by omega) hb (by omega) (by nlinarith))
-        (coordinate_numerator_total_bound hdl _ _ 1 _ 0 (hDecomp _))
+        (coordinate_numerator_total_bound hdl _ _ 1 _ 0 (hScaledBound _))
     · exact total_coefficient_bound_mono (coordinate_numerator_size_le_cubic (by omega) hb (by omega) (by nlinarith))
-        (coordinate_numerator_total_bound hdl _ _ 2 _ 0 (total_coefficient_bound_mul (hDecomp _) (hDecomp _)))
+        (coordinate_numerator_total_bound hdl _ _ 2 _ 0 (total_coefficient_bound_mul (hScaledBound _) (hScaledBound _)))
     · exact total_coefficient_bound_mono (coordinate_numerator_size_le_cubic (by omega) hb (by omega) (by nlinarith))
         (coordinate_numerator_total_bound hdl _ _ 0 _ 1 total_coefficient_bound_one)
     · have := he i
       exact total_coefficient_bound_mono (coordinate_numerator_size_le_cubic (by omega) hb (by omega) (by nlinarith))
-        (coordinate_numerator_total_bound hdl _ _ 1 _ (-(κ f).e i) (hDecomp _))
+        (coordinate_numerator_total_bound hdl _ _ 1 _ (-(κ f).e i) (hScaledBound _))
     · have := he i
       exact total_coefficient_bound_mono (coordinate_numerator_size_le_cubic (by omega) hb (by omega) (by nlinarith))
-        (coordinate_numerator_total_bound hdl _ _ 1 _ ((κ f).e i + (κ f).ε) (hDecomp _))
+        (coordinate_numerator_total_bound hdl _ _ 1 _ ((κ f).e i + (κ f).ε) (hScaledBound _))
   · have hm : l * (2 * g) + D * (2 * g) ≤ 2 * g * g + 4 * g := by nlinarith
     exact total_coefficient_bound_mono (coordinate_numerator_size_le_cubic (by omega) hb (by omega) hm)
       (coordinate_numerator_total_bound hdl _ _ (l + D) _ (-((κ f).N : ℤ))
-        (total_coefficient_bound_mul (total_coefficient_bound_pow (hDecomp _) l) (total_coefficient_bound_pow (hDecomp         _) D)))
+        (total_coefficient_bound_mul (total_coefficient_bound_pow (hScaledBound _) l) (total_coefficient_bound_pow (hScaledBound         _) D)))
 
 end Cover
 
@@ -271,7 +273,7 @@ private theorem embedded_interval_compatibility (𝓜 : ImportedModel γ s Φ B)
         (∀ f i, evalCoeffPoly c x ϑ ((embedInterval 𝓜 κ l D).z f i) / evaluationHom2 c x (embedInterval 𝓜 κ l D).D =
           (κ f).expTower 𝓜 v u i) ∧
         ∀ f, evalCoeffPoly c x ϑ ((embedInterval 𝓜 κ l D).β f) / evaluationHom2 c x (embedInterval 𝓜 κ l D).D =
-          (κ f).auxiliary_structure_of_components 𝓜 l D v u := by
+          (κ f).evalFrameMonomial 𝓜 l D v u := by
   refine ⟨?_, ?_, ?_⟩
   · intro I hI S _ c x Θ hc hD hW
     have hd : evaluationHom2 c (x ∘ Sum.inl) 𝓜.dl ≠ 0 := fun h => hD (by
@@ -304,7 +306,7 @@ private theorem embedded_interval_compatibility (𝓜 : ImportedModel γ s Φ B)
       rw [← eval_at_root_map_inl]; exact hW
     have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hUnit.mul_left_cancel ((hZSpec i).trans
       (eval_stage_factor 𝓜 hWitness u hx (κ f) (by omega) (exponent_natAbs_le κ f) i))
-    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
+    have hβ' : β = (κ f).evalFrameMonomial 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
       (eval_stage_polynomial 𝓜 hWitness u hx (κ f) (by omega) (stageIndex_N_le_max κ f)))
     rw [hZ', hβ']
     exact hF S (fun i => x (.inl i)) Θ v u (hU ▸ U.isUnit) hW' hWitness
@@ -330,7 +332,7 @@ private theorem embedded_interval_compatibility (𝓜 : ImportedModel γ s Φ B)
 end Properties
 
 theorem auxiliary_from_labels_of_lift : auxiliaryFromLabelsStep := by
-  intro G G' hG γ Φ B _ _ _ s 𝓜 φ _ κ l D g hModel32 hg hκ
-  exact ⟨embedInterval 𝓜 κ l D, embedded_interval_period_bound hG 𝓜 κ hModel32 hg hκ, embedded_interval_compatibility 𝓜 κ l D⟩
+  intro G G' hG γ Φ B _ _ _ s 𝓜 φ _ κ l D g hModelSize hg hκ
+  exact ⟨embedInterval 𝓜 κ l D, embedded_interval_period_bound hG 𝓜 κ hModelSize hg hκ, embedded_interval_compatibility 𝓜 κ l D⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

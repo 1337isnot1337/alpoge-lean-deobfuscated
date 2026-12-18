@@ -112,7 +112,7 @@ theorem hApproxBound2 (lb : FiniteGrowthAlgebra.TwistedCentralizerDenominatorBou
   obtain ⟨η, -, hη, -⟩ := torus_element_algebraic_approx e.toLoc it.2
   have hConjOne : ϱ⁻¹ * E * (S * ϱ) = 1 := by rw [Matrix.mul_assoc, ← Matrix.mul_assoc E, hS, one_mul, hRProp]
   have hDiagConj : diagonal η * ϱ⁻¹ = ϱ⁻¹ * e.C j := by rw [← hη, mul_assoc, r2, mul_one]
-  have y2 : ϱ⁻¹ * E * normProduct.criterion_of_coordinate_denominators δ = diagonal η * (ϱ⁻¹ * E) := by
+  have y2 : ϱ⁻¹ * E * normProduct.ratMatrixToComplex δ = diagonal η * (ϱ⁻¹ * E) := by
     rw [Matrix.mul_assoc, ← hPrimary, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hDiagConj]
   have hEigenRoot : ∀ P : ℚ[X], aeval δ P = 0 → ∀ i, aeval (η i) P = 0 := fun P z i =>
     (eval_map_algebraMap P _).symm.trans (eigenvalue_root_of_annihilator hConjOne y2 (aeval_map_eq_zero z) i)

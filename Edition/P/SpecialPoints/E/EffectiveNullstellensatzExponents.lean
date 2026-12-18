@@ -18,7 +18,7 @@ def exponentSeq : ℕ → ℕ
 
 theorem nullstellensatz_bound_holds : ∀ n, NullstellensatzDenominatorBound n (exponentSeq n)
   | 0 => PureShimura2.H.EffectiveNullstellensatz4.base_proof
-  | n + 1 => PureShimura2.H.EffectiveNullstellensatz4.exists_power_series_correction (nullstellensatz_bound_holds n)
+  | n + 1 => PureShimura2.H.EffectiveNullstellensatz4.nullstellensatzDenominatorBound_succ (nullstellensatz_bound_holds n)
 
 theorem exponentSeq_succ_le (n : ℕ) : exponentSeq n + 1 ≤ 2 * 7 ^ n := by
   induction n with

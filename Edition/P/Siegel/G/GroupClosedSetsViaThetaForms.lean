@@ -65,7 +65,7 @@ private lemma exists_finset_range_rep {α β : Type*} [Nonempty α] (f : α → 
 end Siegel2
 
 theorem Siegel2.AnalyticInputs2.closed_iff_level_closed_invariant : Siegel2.GramDeterminantBounds → Siegel2.SecondAuxIndex → Siegel2.F.ProductExpansionNormBounds → Siegel2.ReductionTheoryFacts → Siegel2.ThetaBoundAboveImaginaryFloor → Siegel2.BoundedThetaFormZeroLocusClosed → Siegel2.integralFractionGeneratorBounds → ∀ g M 𝒯, GradingRep g M 𝒯 →
-    ∀ Γ : Subgroup (SubFamily g), diagonal_equalizer_stable g M ≤ Γ → ∀ W, Closed2 (forms2 Γ) W ↔ Closed2 (thetaForms M) W ∧ relfinrank_bounds_of_orbit_card Γ W = W := by
+    ∀ Γ : Subgroup (SubFamily g), diagonal_equalizer_stable g M ≤ Γ → ∀ W, Closed2 (forms2 Γ) W ↔ Closed2 (thetaForms M) W ∧ orbitSet Γ W = W := by
   intro hL2 hA2 hThree hSeventhPowerBound hTH hSheafEq hFracGen g M 𝒯 hYSpec Γ hΓ W
   obtain ⟨e, he, hESpec, hfb⟩ := exists_power_bounded_theta_form hL2 hSeventhPowerBound hA2 hTH g M 𝒯 hYSpec
   obtain ⟨hstab, -, hfin, -, -, -, -, hAuxProperty⟩ := hA2 g M 𝒯 hYSpec
@@ -105,7 +105,7 @@ theorem Siegel2.AnalyticInputs2.closed_iff_level_closed_invariant : Siegel2.Gram
     refine ⟨fun h => ⟨hWs h, fun f hf => hf.2 τ₀ h⟩, ?_⟩
     rintro ⟨hTauMem, hVanish⟩
     by_contra hFalse
-    obtain ⟨-, -, hav⟩ := (hThree (Siegel2.CoordinateFamily g) (Siegel2.LayeredIndex g M) (Siegel2.siegelProof g) (Siegel2.bound_of_combined_polynomial_families M)).1 W hW
+    obtain ⟨-, -, hav⟩ := (hThree (Siegel2.CoordinateFamily g) (Siegel2.LayeredIndex g M) (Siegel2.siegelProof g) (Siegel2.thetaConstantAtLevel M)).1 W hW
     obtain ⟨f, ⟨k, P, hP, -, rfl⟩, hFZeroOnW, hfE⟩ :=
       hav (s.image fun γ : Γ => Siegel2.act2 (γ : Siegel2.SubFamily g).1 τ₀) (by
         intro τ hτ

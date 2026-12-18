@@ -20,10 +20,10 @@ open GrowthBounds (E)
 open PureShimura2.H.HeightBoundedAlgebraics (ControlAssignment)
 
 def Condition {σ L : Type} [Field L] (T : σ → L) (a : L) (X : ℕ) : Prop := ∃ p, IsBoundedMonic p X ∧ p.eval₂ (intPolyEval T) a = 0
-def iteratedExponentialAckBound : Prop := ∀ j R, ContainsSpecialLinear2 R → R + 2 * j ≤ E 1 R → E j R ≤ A 3 R
+def iteratedExponentialAckBound : Prop := ∀ j R, ScaleAtLeast65536 R → R + 2 * j ≤ E 1 R → E j R ≤ A 3 R
 def scaledIntegralityTransitivity : Prop := ∀ (σ τ L : Type) [Fintype σ] [Fintype τ] [Field L] [CharZero L] [IsAlgClosed L] (T : σ → L) (w : τ → L) a (X ν : ℕ),
-  ContainsSpecialLinear2 X → Fintype.card τ ≤ X → 0 < ν → ν ≤ X → (∀ i, Condition T (ν * w i) X) → Condition w a X → Condition T (ν ^ Siegel2.FrobeniusProjectiveFiltration.Height3.mem_roots_map_of_eval_eq_zero X * a) (E 1 X)
-def GaloisEquivThetaRatios : Prop := ∀ (σ L : Type) [Fintype σ] [Field L] [CharZero L] [IsAlgClosed L] (T : σ → L) (X : ℕ), ContainsSpecialLinear2 X →
+  ScaleAtLeast65536 X → Fintype.card τ ≤ X → 0 < ν → ν ≤ X → (∀ i, Condition T (ν * w i) X) → Condition w a X → Condition T (ν ^ Siegel2.FrobeniusProjectiveFiltration.Height3.scaledRootBound X * a) (E 1 X)
+def GaloisEquivThetaRatios : Prop := ∀ (σ L : Type) [Fintype σ] [Field L] [CharZero L] [IsAlgClosed L] (T : σ → L) (X : ℕ), ScaleAtLeast65536 X →
   (∀ (q : Polynomial (MvPolynomial σ ℤ)) a, q.natDegree ≤ X → (∀ k, HasPermutationExpansion (q.coeff k) X (2 ^ X)) → q.eval₂ (intPolyEval T) a = 0 →
     Condition T (intPolyEval T q.leadingCoeff * a) (E 1 X)) ∧
   ∀ s : Finset L, s.card ≤ X → (∀ a ∈ s, Condition T a X) → (∃ p, IsBoundedMonic p (E 1 X) ∧ ∀ a ∈ s, p.eval₂ (intPolyEval T) a = 0) ∧
@@ -33,27 +33,27 @@ structure BoundedSpecialization2 {κ : Type} (s : κ → ℂ) (G : ControlAssign
   int : ∀ i, Condition G.x (G.M * G.ξ i) X
   right_base_of_compatible_forms : ∀ j, Condition G.ξ (G.x j) X
   ev : ∀ i, val pt (G.ξ i) = s i
-  importedHeightGapProof : ∀ a, Condition G.x a Z → val pt a = 0 → a = 0
+  vanishingImpliesZero : ∀ a, Condition G.x a Z → val pt a = 0 → a = 0
   rel : ∀ f : MvPolynomial κ ℤ, HasPermutationExpansion f X (2 ^ X) → aeval s f = 0 → aeval G.ξ f = 0
   alg : ∀ P : MvPolynomial κ ℂ, productCoeff X P → eval s P = 0 → eval (fun i => G.j (G.ξ i)) P = 0
-def boundedSpecializationExists : Prop := ∀ (κ : Type) [Fintype κ] (s : κ → ℂ) (k R : ℕ), ContainsSpecialLinear2 R → Fintype.card κ ≤ R →
+def boundedSpecializationExists : Prop := ∀ (κ : Type) [Fintype κ] (s : κ → ℂ) (k R : ℕ), ScaleAtLeast65536 R → Fintype.card κ ≤ R →
   ∃ G pt X, R ≤ X ∧ X ≤ E ((k + R + 9) * (R + 1)) R ∧ G.n ≤ R ∧ BoundedSpecialization2 s G pt X (E k X)
-def boundedAuxiliaryFamilyExists : Prop := ∀ (n : ℕ) (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (x : Fin n → K) (Φ : Finset K) (X Y : ℕ), ContainsSpecialLinear2 X → n ≤ X →
+def boundedAuxiliaryFamilyExists : Prop := ∀ (n : ℕ) (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (x : Fin n → K) (Φ : Finset K) (X Y : ℕ), ScaleAtLeast65536 X → n ≤ X →
   E (20 * n + 20) X ≤ Y → AlgebraicIndependent ℚ x → Φ.card ≤ X → (∀ φ ∈ Φ, φ ≠ 0 ∧ Condition x φ X) → ∃ (Ψ : Finset K) (N e : ℕ),
     Φ ⊆ Ψ ∧ 0 < N ∧ 0 < e ∧ N ≤ Y ∧ e ≤ Y ∧ Ψ.card ≤ Y ∧ (∀ ψ ∈ Ψ, ψ ≠ 0 ∧ Condition x ψ Y) ∧
       ∀ a, ∃ t : Fin n → K, IsAdaptedTower Ψ N e a t ∧ ∀ ψ ∈ Ψ, Condition t (N * ψ) Y
-def PolynomialGrowthBound2 : Prop := ∀ n R : ℕ, ContainsSpecialLinear2 R → n ≤ R → ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (T : Fin n → L) (κ : Type) [Fintype κ]
+def PolynomialGrowthBound2 : Prop := ∀ n R : ℕ, ScaleAtLeast65536 R → n ≤ R → ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (T : Fin n → L) (κ : Type) [Fintype κ]
   (x : κ → L) (Y : ℕ), IsTranscendenceBasis ℚ T → 2 ≤ Y → Fintype.card κ ≤ Y → (∀ i, Siegel2.FrobeniusProjectiveFiltration.diagonalEqualizer T (x i) Y (2 ^ Y)) →
   Module.finrank (baseKernel T) (IntermediateField.adjoin (baseKernel T) (Set.range x)) ≤ Y → (∀ φ : integralClosureSubring T →+* ℂ, ∃ i, val φ (x i) ≠ 0) →
   ∃ N : ℕ, 0 < N ∧ N ≤ 2 ^ Y ^ E 2 R ∧ ∀ 𝔪 : Ideal (integralHull T), 𝔪.IsPrime → (∀ i h, ⟨x i, h⟩ ∈ 𝔪) → (N : integralHull T) ∈ 𝔪
-def boundedInertiaAndExtension : Prop := ∀ (ζ : ℂ) R, ContainsSpecialLinear2 R → IsIntegral ℤ ζ → flagWeightsSatisfy R ζ → ∃ c : ℕ, c ≤ E 5 R ∧ 0 < c ∧ U.IsBoundedIntegral2 c ζ ∧
+def boundedInertiaAndExtension : Prop := ∀ (ζ : ℂ) R, ScaleAtLeast65536 R → IsIntegral ℤ ζ → flagWeightsSatisfy R ζ → ∃ c : ℕ, c ≤ E 5 R ∧ 0 < c ∧ U.IsBoundedIntegral2 c ζ ∧
   (∀ O σ, O.valuation (c : ℂ) = 1 → IsInertiaOnAlgebraic O σ → σ ζ = ζ) ∧
   ∀ (k : ComplexSubfield) [NumberField k], ∃ (k' : ComplexSubfield) (_ : NumberField k'), k ≤ k' ∧ ζ ∈ k' ∧ Module.finrank ℚ k' ≤ Module.finrank ℚ k * c
 
 variable {D : Datum2} (C : D.ThetaFamilyData) (ζ : ℂ)
 def boundedThetaChartEquations (R : ℕ) : Prop := ∀ c₀, ∃ 𝓟 : Set (MvPolynomial (Fin (C.r 3)) ℂ), (∀ P ∈ 𝓟, productCoeff R P) ∧ ∀ u, IsAdapted C u →
   ((∀ P ∈ 𝓟, eval u P = 0) ↔ ∃ x ∈ D.X, C.θ 3 x c₀ ≠ 0 ∧ embed2 (C.θ 3) c₀ x = u)
-def BoundedInputData (R : ℕ) : Prop := ContainsSpecialLinear2 R ∧ C.r 3 + 2 ≤ R ∧ flagWeightsSatisfy R ζ ∧ boundedThetaChartEquations C R
+def BoundedInputData (R : ℕ) : Prop := ScaleAtLeast65536 R ∧ C.r 3 + 2 ≤ R ∧ flagWeightsSatisfy R ζ ∧ boundedThetaChartEquations C R
 def residueSeparationBound (m c : ℕ) : Prop := ∀ l Y (Λ : BoxOutputIndex C ζ m l Y), 2 ≤ Y → ∀ x ∈ D.X, ∀ c₀, C.θ 3 x c₀ ≠ 0 → ∃ N : ℕ, 0 < N ∧ N ≤ 2 ^ Y ^ c ∧
   ∀ O : ValuationSubring ℂ, O.valuation (N : ℂ) = 1 → (∀ c, embed2 (C.θ 3) c₀ x c ∈ O) →
     (∃ T ∈ C.𝒯 3, O.valuation (∏ c ∈ T, embed2 (C.θ 3) c₀ x c) = 1) →
@@ -71,7 +71,7 @@ open Classical in
 def LocalLogApproximationAndSeparation : Prop := ForAllLevels fun D C ζ => ∀ (m₀ n N e M X : ℕ) (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (j : K →+* ℂ)
   (Ψ : Finset K) (t : Fin n → K) (b : Option (Fin (C.r 3)) → K) c₀, ∀ p ∈ D.X, PowerValuesCommuteWithCells C → 0 < N → 0 < e → 0 < M → C.θ 3 p c₀ ≠ 0 →
   IsTranscendenceBasis ℚ t → (∀ o, b o ∈ insert 0 Ψ ∧ j (b o) = M * o.elim ζ (embed2 (C.θ 3) c₀ p)) →
-  ContainsSpecialLinear2 X → C.r 3 + m₀ + n + N + e + M + Ψ.card < X → residueSeparationBound C ζ m₀ X → (∀ ψ ∈ Ψ, Condition t (N * ψ) X) →
+  ScaleAtLeast65536 X → C.r 3 + m₀ + n + N + e + M + Ψ.card < X → residueSeparationBound C ζ m₀ X → (∀ ψ ∈ Ψ, Condition t (N * ψ) X) →
   ∀ a m (I : BoundedIndexData C m) (s : K → Fin m) (s' : Fin n → Fin m) x (k : ComplexSubfield) [NumberField k] (y : Fin m → k) U (N₀ P : ℕ) v
     (𝒬 : Finset ℕ) (w : ℕ → ValuationSubring k), IsAdaptedTower Ψ N e a t → I.c₀ = c₀ → ¬ I.t → FieldInequalityAt I ζ x (fun i => y i) → E 9 X ≤ P → y I.z ≠ 0 →
     IsSubalgebraAdmissible D U (x false) → D.IsCellProjection U N₀ v → (∀ f : MvPolynomial ↥(insert 0 Ψ) ℤ, aeval Subtype.val f = 0 → aeval (fun ψ => y (s ψ.1)) f = 0) →

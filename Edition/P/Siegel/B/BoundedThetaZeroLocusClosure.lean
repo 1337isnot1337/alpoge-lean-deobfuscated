@@ -62,11 +62,11 @@ theorem Siegel2.AnalyticInputs2.bounded_theta_form_zero_locus_closed : Siegel2.c
   refine ⟨hτ, ?_⟩
   obtain ⟨-, -, 𝔰, hFrame, hdom, -⟩ := (hLBound g τ).2.2.2 hτ
   obtain ⟨hWSpec, hws, -⟩ := (hLBound g τ).2.1 𝔰 hFrame
-  have hValEq : scheme_bound_of_auxiliary_inputs 𝔰 τ = siegelProof g := hws.symm.trans hdom
+  have hValEq : lieLocus 𝔰 τ = siegelProof g := hws.symm.trans hdom
   have key := hAux2 g M 𝒯 hAux 𝔰 τ hWSpec Unit (fun _ => b) (fun _ => u) (fun _ => hu)
   simp only [hValEq] at key
   set A := cone2 (Sum.elim (fun _ => 1) fun _ : Unit => b)
-    (Sum.elim (fun i τ => bound_of_combined_polynomial_families M τ i) fun _ : Unit => u) (siegelProof g)
+    (Sum.elim (fun i τ => thetaConstantAtLevel M τ i) fun _ : Unit => u) (siegelProof g)
   let cut : MvPolynomial (LayeredIndex g M ⊕ Unit) ℂ → MvPolynomial (LayeredIndex g M) ℂ :=
     fun R => aeval (Sum.elim X fun _ => 0) R
   have hEvalCutEqAeval : ∀ R (y : LayeredIndex g M → ℂ), eval y (cut R) = aeval (Sum.elim y fun _ => 0) R := by
@@ -75,12 +75,12 @@ theorem Siegel2.AnalyticInputs2.bounded_theta_form_zero_locus_closed : Siegel2.c
     | C a => simp [cut]
     | add p q hp hq => simp_all [cut]
     | mul_X p i hp => cases i <;> simp_all [cut]
-  have hMemZeroLocus : Sum.elim (bound_of_combined_polynomial_families M τ) (fun _ => (0 : ℂ)) ∈ zeroLocus ℂ (vanishingIdeal ℂ A) := by
+  have hMemZeroLocus : Sum.elim (thetaConstantAtLevel M τ) (fun _ => (0 : ℂ)) ∈ zeroLocus ℂ (vanishingIdeal ℂ A) := by
     rw [mem_zeroLocus_iff]
     intro R hR
     rw [← hEvalCutEqAeval, ← sum_homogeneousComponent (cut R), map_sum]
     refine Finset.sum_eq_zero fun k _ => ?_
-    refine hf (fun τ' => eval (bound_of_combined_polynomial_families M τ') (homogeneousComponent k (cut R)))
+    refine hf (fun τ' => eval (thetaConstantAtLevel M τ') (homogeneousComponent k (cut R)))
       ⟨⟨k, _, homogeneousComponent_isHomogeneous k _, fun _ => trivial, rfl⟩, ?_⟩
     intro τ' hτ' hu'
     refine eval_homogeneousComponent_eq_zero3 (fun s hs => ?_) k
@@ -89,7 +89,7 @@ theorem Siegel2.AnalyticInputs2.bounded_theta_form_zero_locus_closed : Siegel2.c
     cases i <;> simp [hu']
   obtain ⟨T, hT, hTMem⟩ := hB.ratIndicator τ hτ
   obtain ⟨s, hs, τ', hτ', hx⟩ := key _ hMemZeroLocus ⟨T, hT, by simpa using hTMem⟩
-  have hθ : bound_of_combined_polynomial_families M τ = s • bound_of_combined_polynomial_families M τ' := by
+  have hθ : thetaConstantAtLevel M τ = s • thetaConstantAtLevel M τ' := by
     funext i
     simpa using hx (.inl i)
   have hu' : u τ' = 0 := by

@@ -11,14 +11,14 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
 open GeometricPointStabilizers.HasBoundedProjectiveCoords (exists_complex_auto_extending)
 variable {K : Type} [Field K]
 variable {l : ℕ} [hl : Fact l.Prime]
-theorem field_degree_statement_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.T.FieldDegreeStatement := by
+theorem field_degree_statement_core [PureShimuraBounds2.T.Sc] : PureShimura2.PadicLevelBounds.T.FieldDegreeStatement := by
   classical
   refine ⟨Fintype.card (ZMod 8 × Prop × Prop → Prop), fun f => ?_⟩
   obtain ⟨P, p1, p2, hPrimeSetCondition⟩ := exists_finset_primes_le_two_pow (2 ^ f)
@@ -42,7 +42,7 @@ theorem field_degree_statement_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEA
   let cl : P → ZMod 8 × Prop × Prop := fun p => ((p : ℕ), (p : ℕ) = l, quadraticChar (ZMod l) (p : ℕ) = 1)
   have k : ∀ σ, v.IsProductDecomp σ → ∀ p, σ (r p) = r p ↔ ∃ q, cl q = cl p ∧ σ (r q) = r q := fun σ h p =>
     ⟨fun c => ⟨p, rfl, c⟩, fun ⟨q, c, d⟩ => by
-      obtain ⟨y, w⟩ := controlled_approx_of_same_point (l := l) (p1 q.2) (p1 p.2) (congrArg (·.1) c) (iff_of_eq (congrArg (·.2.1) c))
+      obtain ⟨y, w⟩ := exists_int_norm_mul_sub_sq_lt_norm_two_mul_sq (l := l) (p1 q.2) (p1 p.2) (congrArg (·.1) c) (iff_of_eq (congrArg (·.2.1) c))
         (iff_of_eq (congrArg (·.2.2) c))
       have := galois_fixes_sqrt_of_padic_close v h (r := r q * r p) (by rw [mul_mul_mul_comm, r1, r1, Nat.cast_mul]) w
       rw [map_mul, d] at this
@@ -53,4 +53,4 @@ theorem field_degree_statement_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEA
   by_cases d : σ (r p) = r p
   · exact d.trans (this.2 d).symm
   · exact ((s σ p).resolve_left d).trans ((s τ p).resolve_left (mt this.1 d)).symm
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

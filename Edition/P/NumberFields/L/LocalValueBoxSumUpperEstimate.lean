@@ -8,7 +8,7 @@ import P.NumberFields.L.LiftedConvolutionEstimateConditions
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 theorem local_value_box_sum_le_of_bounds (box : BoxDefectLowerBound) (hColumnBound : BoxBounds.ZeroVolumeConvolutionBound) : LocalValueBoxSumUpperBound := by
   intro A q n y z R hn hR hq hAux hy hz

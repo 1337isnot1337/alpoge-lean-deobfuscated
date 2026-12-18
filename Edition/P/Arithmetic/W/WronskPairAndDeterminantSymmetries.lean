@@ -135,18 +135,18 @@ theorem comp_vecCons_four (δ : F → F) (b : Fin 4 → F) (i j k l : Fin 4) :
     δ ∘ ![b i, b j, b k, b l] = ![(δ ∘ b) i, (δ ∘ b) j, (δ ∘ b) k, (δ ∘ b) l] := by
   funext x; fin_cases x <;> rfl
 
-theorem crossTerm_permute_two (δ : F → F) (b : Fin 4 → F) : OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 2 b) 0 = OcticBounds.m768693 D δ b 2 := by
+theorem crossTerm_permute_two (δ : F → F) (b : Fin 4 → F) : OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 2 b) 0 = OcticBounds.scaledDeletedRowMinor D δ b 2 := by
   show 4 * deletedRowDerivativeMinor D ![b 2, b 3, b 0, b 1] (δ ∘ ![b 2, b 3, b 0, b 1]) 0 = 4 * deletedRowDerivativeMinor D b (δ ∘ b) 2
   rw [comp_vecCons_four δ b 2 3 0 1, detMinor_swapHalves_zero]
-theorem crossTerm_permute_three (δ : F → F) (b : Fin 4 → F) : OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 3 b) 0 = -OcticBounds.m768693 D δ b 3 := by
+theorem crossTerm_permute_three (δ : F → F) (b : Fin 4 → F) : OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 3 b) 0 = -OcticBounds.scaledDeletedRowMinor D δ b 3 := by
   show 4 * deletedRowDerivativeMinor D ![b 3, b 2, b 1, b 0] (δ ∘ ![b 3, b 2, b 1, b 0]) 0 = -(4 * deletedRowDerivativeMinor D b (δ ∘ b) 3)
   rw [comp_vecCons_four δ b 3 2 1 0, detMinor_reverse_zero]; ring
-theorem crossTerm_permute_one_two (δ : F → F) (b : Fin 4 → F) : OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 1 b) 2 = -OcticBounds.m768693 D δ b 3 := by
+theorem crossTerm_permute_one_two (δ : F → F) (b : Fin 4 → F) : OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 1 b) 2 = -OcticBounds.scaledDeletedRowMinor D δ b 3 := by
   show 4 * deletedRowDerivativeMinor D ![b 1, b 0, b 3, b 2] (δ ∘ ![b 1, b 0, b 3, b 2]) 2 = -(4 * deletedRowDerivativeMinor D b (δ ∘ b) 3)
   rw [comp_vecCons_four δ b 1 0 3 2, detMinor_swapPairs_two]; ring
 
 theorem maxValuation_perm_invariant (w : Valuation F Γ) (x c : Fin 4 → F) (h1 : ∀ i, ∃ j, c i = x j)
-    (h2 : ∀ j, ∃ i, c i = x j) : n746359 w c = n746359 w x := by
+    (h2 : ∀ j, ∃ i, c i = x j) : supCoordValuation w c = supCoordValuation w x := by
   apply le_antisymm
   · show (Finset.univ.sup fun i => w (c i)) ≤ _
     apply Finset.sup_le; intro i _; obtain ⟨j, hj⟩ := h1 i; rw [hj]; exact coord_valuation_le_max w x j
@@ -163,11 +163,11 @@ section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
 theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {b : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D b)
-    {X : Γ} (hem : OcticBounds.e721402 w b < 1) (h1 : (OcticBounds.e721402 w b * f670928 D w b) ^ 2 ≤ X)
-    (h2 : OcticBounds.normalizedFirstMinor D w b * f670928 D w b ≤ X) (h3 : OcticBounds.chartBoundSup D w δ b < X) :
-    OcticBounds.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ OcticBounds.normalizedFirstMinor D w b * f670928 D w b < X := by
+    {X : Γ} (hem : OcticBounds.firstPairMaxRatio w b < 1) (h1 : (OcticBounds.firstPairMaxRatio w b * normalizedBracketSup D w b) ^ 2 ≤ X)
+    (h2 : OcticBounds.normalizedFirstMinor D w b * normalizedBracketSup D w b ≤ X) (h3 : OcticBounds.chartBoundSup D w δ b < X) :
+    OcticBounds.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ OcticBounds.normalizedFirstMinor D w b * normalizedBracketSup D w b < X := by
   have hb : ∀ i, w (b i) ≠ 0 := fun i => (Valuation.ne_zero_iff w).2 (s.ne i)
-  obtain ⟨N, hNe⟩ : ∃ N, n746359 w b = N := ⟨_, rfl⟩
+  obtain ⟨N, hNe⟩ : ∃ N, supCoordValuation w b = N := ⟨_, rfl⟩
   obtain ⟨E, hEDef⟩ : ∃ E, (Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) = E := ⟨_, rfl⟩
   obtain ⟨M, hMDef⟩ : ∃ M, max (w (b 0)) (w (b 1)) = M := ⟨_, rfl⟩
   have hle : ∀ i, w (b i) ≤ N := fun i => by rw [← hNe]; exact coord_valuation_le_max w b i
@@ -175,26 +175,26 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
   have hNPowPos : ∀ n : ℕ, 0 < N ^ n := fun n => zero_lt_iff.2 (pow_ne_zero n hN)
   have hComboLeE : ∀ i j, w (derivativeBracket D b i j) ≤ E := fun i j => by
     rw [← hEDef]; exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, j))
-  have hCombo01NeZero : w (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff w).2 (s.exists_nondegenerate_index 0 1 (by decide))
+  have hCombo01NeZero : w (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff w).2 (s.bracket_ne_zero 0 1 (by decide))
   have hE : E ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 hCombo01NeZero) (hComboLeE 0 1))
   have hX : X ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le' h3)
   have hB0LeM : w (b 0) ≤ M := by rw [← hMDef]; exact le_max_left _ _
   have hb1 : w (b 1) ≤ M := by rw [← hMDef]; exact le_max_right _ _
   have hMN : M < N := by
     have h := hem
-    unfold OcticBounds.e721402 at h
+    unfold OcticBounds.firstPairMaxRatio at h
     rw [hNe, hMDef] at h
     exact (div_lt_one₀ (zero_lt_iff.2 hN)).1 h
   have hXN4NeZero : X * N ^ 4 ≠ 0 := mul_ne_zero hX (pow_ne_zero 4 hN)
   have hXN6NeZero : X * N ^ 6 ≠ 0 := mul_ne_zero hX (pow_ne_zero 6 hN)
   have hMESqLe : (M * E) ^ 2 ≤ X * N ^ 6 := by
     have h := h1
-    unfold OcticBounds.e721402 f670928 at h
+    unfold OcticBounds.firstPairMaxRatio normalizedBracketSup at h
     rw [hNe, hMDef, hEDef, div_mul_div_sq_eq] at h
     exact (div_le_iff₀ (hNPowPos 6)).1 h
   have h2' : w (derivativeBracket D b 0 1) * E ≤ X * N ^ 4 := by
     have h := h2
-    unfold OcticBounds.normalizedFirstMinor f670928 at h
+    unfold OcticBounds.normalizedFirstMinor normalizedBracketSup at h
     rw [hNe, hEDef, div_sq_mul_div_sq_eq] at h
     exact (div_le_iff₀ (hNPowPos 4)).1 h
   have hbe : w (b 0 ^ 8 - b 1 ^ 8) ≤ M ^ 8 := by
@@ -263,13 +263,13 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
       (mul_le_mul' hMN.le (le_max_right _ _)))) hN
   have hTwistLtX : ∀ k, OcticBounds.chartBound5 D w δ (OcticBounds.kleinFourPermute k b) < X := fun k =>
     lt_of_le_of_lt (Finset.le_sup (f := fun k => OcticBounds.chartBound5 D w δ (OcticBounds.kleinFourPermute k b)) (Finset.mem_univ k)) h3
-  have hTwist2Lt : w (OcticBounds.m768693 D δ b 2) ^ 2 < X * N ^ 6 := by
+  have hTwist2Lt : w (OcticBounds.scaledDeletedRowMinor D δ b 2) ^ 2 < X * N ^ 6 := by
     have h := hTwistLtX 2
-    have hA : n746359 w (OcticBounds.kleinFourPermute 2 b) = N := by rw [← hNe]; exact coord_max_swap_pairs w b
-    have h0 : w (OcticBounds.kleinFourPermute 2 b 0) = n746359 w (OcticBounds.kleinFourPermute 2 b) := by rw [hA]; exact h23First
+    have hA : supCoordValuation w (OcticBounds.kleinFourPermute 2 b) = N := by rw [← hNe]; exact coord_max_swap_pairs w b
+    have h0 : w (OcticBounds.kleinFourPermute 2 b 0) = supCoordValuation w (OcticBounds.kleinFourPermute 2 b) := by rw [hA]; exact h23First
     unfold OcticBounds.chartBound5 at h
     rw [if_pos h0, hA] at h
-    have e : OcticBounds.firstChartExpression D δ (OcticBounds.kleinFourPermute 2 b) = (OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 2 b) 0 ^ 2 +
+    have e : OcticBounds.firstChartExpression D δ (OcticBounds.kleinFourPermute 2 b) = (OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 2 b) 0 ^ 2 +
         b 3 * b 0 * derivativeBracket D b 3 1 * derivativeBracket D b 0 1) / b 2 ^ 7 := rfl
     rw [e, map_div₀, map_pow, h23First] at h
     have h' := lt_mul_pow_of_mul_div_pow_succ_lt hN 6 h
@@ -283,23 +283,23 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         _ < N * N * (X * N ^ 4) := mul_lt_mul_right_of_ne_zero2 (mul_lt_mul_left_of_ne_zero hMN hN) hXN4NeZero
         _ = X * N ^ 6 := mul_mul_pow_four_eq X N
     rw [← crossTerm_permute_two D δ b, ← map_pow]
-    have e2 : OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 2 b) 0 ^ 2 = (OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 2 b) 0 ^ 2 +
+    have e2 : OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 2 b) 0 ^ 2 = (OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 2 b) 0 ^ 2 +
         b 3 * b 0 * derivativeBracket D b 3 1 * derivativeBracket D b 0 1) - b 3 * b 0 * derivativeBracket D b 3 1 * derivativeBracket D b 0 1 := by ring
     rw [e2]
     exact lt_of_le_of_lt (Valuation.map_sub w _ _) (max_lt h' hT)
-  have hTwist3Lt : w (OcticBounds.m768693 D δ b 3) ^ 2 < X * N ^ 6 := by
+  have hTwist3Lt : w (OcticBounds.scaledDeletedRowMinor D δ b 3) ^ 2 < X * N ^ 6 := by
     have h := hTwistLtX 3
-    have hA : n746359 w (OcticBounds.kleinFourPermute 3 b) = N := by
+    have hA : supCoordValuation w (OcticBounds.kleinFourPermute 3 b) = N := by
       rw [← hNe]
       refine maxValuation_perm_invariant w b _ (fun i => ?_) (fun j => ?_)
       · fin_cases i
         exacts [⟨3, rfl⟩, ⟨2, rfl⟩, ⟨1, rfl⟩, ⟨0, rfl⟩]
       · fin_cases j
         exacts [⟨3, rfl⟩, ⟨2, rfl⟩, ⟨1, rfl⟩, ⟨0, rfl⟩]
-    have h0 : w (OcticBounds.kleinFourPermute 3 b 0) = n746359 w (OcticBounds.kleinFourPermute 3 b) := by rw [hA]; exact h23Second
+    have h0 : w (OcticBounds.kleinFourPermute 3 b 0) = supCoordValuation w (OcticBounds.kleinFourPermute 3 b) := by rw [hA]; exact h23Second
     unfold OcticBounds.chartBound5 at h
     rw [if_pos h0, hA] at h
-    have e : OcticBounds.firstChartExpression D δ (OcticBounds.kleinFourPermute 3 b) = (OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 3 b) 0 ^ 2 +
+    have e : OcticBounds.firstChartExpression D δ (OcticBounds.kleinFourPermute 3 b) = (OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 3 b) 0 ^ 2 +
         b 2 * b 1 * derivativeBracket D b 2 0 * derivativeBracket D b 1 0) / b 3 ^ 7 := rfl
     rw [e, map_div₀, map_pow, h23Second] at h
     have h' := lt_mul_pow_of_mul_div_pow_succ_lt hN 6 h
@@ -312,27 +312,27 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         _ ≤ N * M * (X * N ^ 4) := mul_le_mul' le_rfl h2'
         _ < N * N * (X * N ^ 4) := mul_lt_mul_right_of_ne_zero2 (mul_lt_mul_left_of_ne_zero hMN hN) hXN4NeZero
         _ = X * N ^ 6 := mul_mul_pow_four_eq X N
-    have hValFactor : OcticBounds.m768693 D δ b 3 = -OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 3 b) 0 := by rw [crossTerm_permute_three D δ b]; ring
+    have hValFactor : OcticBounds.scaledDeletedRowMinor D δ b 3 = -OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 3 b) 0 := by rw [crossTerm_permute_three D δ b]; ring
     rw [hValFactor, Valuation.map_neg, ← map_pow]
-    have e2 : OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 3 b) 0 ^ 2 = (OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 3 b) 0 ^ 2 +
+    have e2 : OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 3 b) 0 ^ 2 = (OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 3 b) 0 ^ 2 +
         b 2 * b 1 * derivativeBracket D b 2 0 * derivativeBracket D b 1 0) - b 2 * b 1 * derivativeBracket D b 2 0 * derivativeBracket D b 1 0 := by ring
     rw [e2]
     exact lt_of_le_of_lt (Valuation.map_sub w _ _) (max_lt h' hT)
   have h13 : w (derivativeBracket D b 1 3) * w (derivativeBracket D b 0 1) < X * N ^ 4 := by
     have h := hTwistLtX 0
-    have hA : n746359 w (OcticBounds.kleinFourPermute 0 b) = N := hNe
-    have hEntryZeroNotMax : ¬ w (OcticBounds.kleinFourPermute 0 b 0) = n746359 w (OcticBounds.kleinFourPermute 0 b) := by
+    have hA : supCoordValuation w (OcticBounds.kleinFourPermute 0 b) = N := hNe
+    have hEntryZeroNotMax : ¬ w (OcticBounds.kleinFourPermute 0 b 0) = supCoordValuation w (OcticBounds.kleinFourPermute 0 b) := by
       rw [hA]; exact ne_of_lt (lt_of_le_of_lt hB0LeM hMN)
-    have hEntryTwoMax : w (OcticBounds.kleinFourPermute 0 b 2) = n746359 w (OcticBounds.kleinFourPermute 0 b) := by rw [hA]; exact h23First
+    have hEntryTwoMax : w (OcticBounds.kleinFourPermute 0 b 2) = supCoordValuation w (OcticBounds.kleinFourPermute 0 b) := by rw [hA]; exact h23First
     unfold OcticBounds.chartBound5 at h
     rw [if_neg hEntryZeroNotMax, if_pos hEntryTwoMax, hA] at h
-    have e : OcticBounds.secondChartExpression D δ (OcticBounds.kleinFourPermute 0 b) = (b 0 ^ 7 * OcticBounds.m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 *
+    have e : OcticBounds.secondChartExpression D δ (OcticBounds.kleinFourPermute 0 b) = (b 0 ^ 7 * OcticBounds.scaledDeletedRowMinor D δ b 2 ^ 2 + derivativeBracket D b 1 3 *
         (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + (b 0 ^ 8 - b 1 ^ 8) * b 0 * derivativeBracket D b 1 3)) / b 2 ^ 14 := rfl
     rw [e, map_div₀, map_pow, h23First] at h
     have h' := lt_mul_pow_of_mul_div_pow_succ_lt hN 13 h
-    have hA1 : w (b 0 ^ 7 * OcticBounds.m768693 D δ b 2 ^ 2) < X * N ^ 13 := by
+    have hA1 : w (b 0 ^ 7 * OcticBounds.scaledDeletedRowMinor D δ b 2 ^ 2) < X * N ^ 13 := by
       rw [map_mul, map_pow, map_pow]
-      calc w (b 0) ^ 7 * w (OcticBounds.m768693 D δ b 2) ^ 2 ≤ N ^ 7 * w (OcticBounds.m768693 D δ b 2) ^ 2 :=
+      calc w (b 0) ^ 7 * w (OcticBounds.scaledDeletedRowMinor D δ b 2) ^ 2 ≤ N ^ 7 * w (OcticBounds.scaledDeletedRowMinor D δ b 2) ^ 2 :=
             mul_le_mul' (pow_le_pow_left₀ zero_le' (hle 0) 7) le_rfl
         _ < N ^ 7 * (X * N ^ 6) := mul_lt_mul_left_of_ne_zero hTwist2Lt (pow_ne_zero 7 hN)
         _ = X * N ^ 13 := pow_seven_mul_pow_six_eq X N
@@ -344,9 +344,9 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         _ ≤ M ^ 7 * (X * N ^ 6) := mul_le_mul' le_rfl hMESqLe
         _ < N ^ 7 * (X * N ^ 6) := mul_lt_mul_right_of_ne_zero2 hM7LtN7 hXN6NeZero
         _ = X * N ^ 13 := pow_seven_mul_pow_six_eq X N
-    have hValFactor : derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1) = (b 0 ^ 7 * OcticBounds.m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 *
+    have hValFactor : derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1) = (b 0 ^ 7 * OcticBounds.scaledDeletedRowMinor D δ b 2 ^ 2 + derivativeBracket D b 1 3 *
         (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + (b 0 ^ 8 - b 1 ^ 8) * b 0 * derivativeBracket D b 1 3)) -
-        b 0 ^ 7 * OcticBounds.m768693 D δ b 2 ^ 2 - derivativeBracket D b 1 3 * ((b 0 ^ 8 - b 1 ^ 8) * b 0 * derivativeBracket D b 1 3) := by ring
+        b 0 ^ 7 * OcticBounds.scaledDeletedRowMinor D δ b 2 ^ 2 - derivativeBracket D b 1 3 * ((b 0 ^ 8 - b 1 ^ 8) * b 0 * derivativeBracket D b 1 3) := by ring
     have hProdLt3 : w (derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1)) < X * N ^ 13 := by
       rw [hValFactor]
       exact lt_of_le_of_lt ((Valuation.map_sub w _ _).trans (max_le_max (Valuation.map_sub w _ _) le_rfl))
@@ -355,25 +355,25 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
     exact lt_of_mul_lt_mul_right2 hProdLt3
   have hComboProdLt : w (derivativeBracket D b 0 2) * w (derivativeBracket D b 0 1) < X * N ^ 4 := by
     have h := hTwistLtX 1
-    have hA : n746359 w (OcticBounds.kleinFourPermute 1 b) = N := by
+    have hA : supCoordValuation w (OcticBounds.kleinFourPermute 1 b) = N := by
       rw [← hNe]
       refine maxValuation_perm_invariant w b _ (fun i => ?_) (fun j => ?_)
       · fin_cases i
         exacts [⟨1, rfl⟩, ⟨0, rfl⟩, ⟨3, rfl⟩, ⟨2, rfl⟩]
       · fin_cases j
         exacts [⟨1, rfl⟩, ⟨0, rfl⟩, ⟨3, rfl⟩, ⟨2, rfl⟩]
-    have hEntryZeroNotMax : ¬ w (OcticBounds.kleinFourPermute 1 b 0) = n746359 w (OcticBounds.kleinFourPermute 1 b) := by
+    have hEntryZeroNotMax : ¬ w (OcticBounds.kleinFourPermute 1 b 0) = supCoordValuation w (OcticBounds.kleinFourPermute 1 b) := by
       rw [hA]; exact ne_of_lt (lt_of_le_of_lt hb1 hMN)
-    have hEntryTwoMax : w (OcticBounds.kleinFourPermute 1 b 2) = n746359 w (OcticBounds.kleinFourPermute 1 b) := by rw [hA]; exact h23Second
+    have hEntryTwoMax : w (OcticBounds.kleinFourPermute 1 b 2) = supCoordValuation w (OcticBounds.kleinFourPermute 1 b) := by rw [hA]; exact h23Second
     unfold OcticBounds.chartBound5 at h
     rw [if_neg hEntryZeroNotMax, if_pos hEntryTwoMax, hA] at h
-    have e : OcticBounds.secondChartExpression D δ (OcticBounds.kleinFourPermute 1 b) = (b 1 ^ 7 * OcticBounds.m768693 D δ (OcticBounds.kleinFourPermute 1 b) 2 ^ 2 + derivativeBracket D b 0 2 *
+    have e : OcticBounds.secondChartExpression D δ (OcticBounds.kleinFourPermute 1 b) = (b 1 ^ 7 * OcticBounds.scaledDeletedRowMinor D δ (OcticBounds.kleinFourPermute 1 b) 2 ^ 2 + derivativeBracket D b 0 2 *
         (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0 + (b 1 ^ 8 - b 0 ^ 8) * b 1 * derivativeBracket D b 0 2)) / b 3 ^ 14 := rfl
     rw [e, crossTerm_permute_one_two D δ b, map_div₀, map_pow, h23Second] at h
     have h' := lt_mul_pow_of_mul_div_pow_succ_lt hN 13 h
-    have hA1 : w (b 1 ^ 7 * (-OcticBounds.m768693 D δ b 3) ^ 2) < X * N ^ 13 := by
+    have hA1 : w (b 1 ^ 7 * (-OcticBounds.scaledDeletedRowMinor D δ b 3) ^ 2) < X * N ^ 13 := by
       rw [map_mul, map_pow, map_pow, Valuation.map_neg]
-      calc w (b 1) ^ 7 * w (OcticBounds.m768693 D δ b 3) ^ 2 ≤ N ^ 7 * w (OcticBounds.m768693 D δ b 3) ^ 2 :=
+      calc w (b 1) ^ 7 * w (OcticBounds.scaledDeletedRowMinor D δ b 3) ^ 2 ≤ N ^ 7 * w (OcticBounds.scaledDeletedRowMinor D δ b 3) ^ 2 :=
             mul_le_mul' (pow_le_pow_left₀ zero_le' (hle 1) 7) le_rfl
         _ < N ^ 7 * (X * N ^ 6) := mul_lt_mul_left_of_ne_zero hTwist3Lt (pow_ne_zero 7 hN)
         _ = X * N ^ 13 := pow_seven_mul_pow_six_eq X N
@@ -385,9 +385,9 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         _ ≤ M ^ 7 * (X * N ^ 6) := mul_le_mul' le_rfl hMESqLe
         _ < N ^ 7 * (X * N ^ 6) := mul_lt_mul_right_of_ne_zero2 hM7LtN7 hXN6NeZero
         _ = X * N ^ 13 := pow_seven_mul_pow_six_eq X N
-    have hValFactor : derivativeBracket D b 0 2 * (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0) = (b 1 ^ 7 * (-OcticBounds.m768693 D δ b 3) ^ 2 + derivativeBracket D b 0 2 *
+    have hValFactor : derivativeBracket D b 0 2 * (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0) = (b 1 ^ 7 * (-OcticBounds.scaledDeletedRowMinor D δ b 3) ^ 2 + derivativeBracket D b 0 2 *
         (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0 + (b 1 ^ 8 - b 0 ^ 8) * b 1 * derivativeBracket D b 0 2)) -
-        b 1 ^ 7 * (-OcticBounds.m768693 D δ b 3) ^ 2 - derivativeBracket D b 0 2 * ((b 1 ^ 8 - b 0 ^ 8) * b 1 * derivativeBracket D b 0 2) := by ring
+        b 1 ^ 7 * (-OcticBounds.scaledDeletedRowMinor D δ b 3) ^ 2 - derivativeBracket D b 0 2 * ((b 1 ^ 8 - b 0 ^ 8) * b 1 * derivativeBracket D b 0 2) := by ring
     have hProdLt3 : w (derivativeBracket D b 0 2 * (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0)) < X * N ^ 13 := by
       rw [hValFactor]
       exact lt_of_le_of_lt ((Valuation.map_sub w _ _).trans (max_le_max (Valuation.map_sub w _ _) le_rfl))
@@ -428,7 +428,7 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
     (fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2))
   rw [hEDef] at hq
   have hCombo01MulELt : w (derivativeBracket D b 0 1) * E < X * N ^ 4 := by rw [hq]; exact base q.1 q.2
-  unfold OcticBounds.normalizedCubicMinor OcticBounds.normalizedFirstMinor f670928
+  unfold OcticBounds.normalizedCubicMinor OcticBounds.normalizedFirstMinor normalizedBracketSup
   rw [hNe, hEDef, div_sq_mul_div_sq_eq, div_cube_sq_eq]
   exact ⟨(div_lt_iff₀ (hNPowPos 6)).2 hTwist2Lt, (div_lt_iff₀ (hNPowPos 4)).2 hCombo01MulELt⟩
 

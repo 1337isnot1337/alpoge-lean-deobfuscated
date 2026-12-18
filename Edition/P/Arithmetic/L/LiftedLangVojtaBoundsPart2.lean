@@ -49,9 +49,9 @@ theorem imported_companion_of_lift {G G' : ℕ → ℕ} (hL : Lift G G') (hS : L
   obtain ⟨p, q, hpq, hyS⟩ := exists_polynomials_with_height_bound hS hParams23 hind
   obtain ⟨g', hg', hgg', hGrowthBound9⟩ := exists_growth_predecessor_bounds hL.1 g
   have hmLeG3 : m ≤ g := by have := hParams23.2.1; omega
-  obtain ⟨-, -, hDualBound, hProjection, hFinalLower2, hFinalUpper2⟩ := lift_growth_bounds4 (d := finrank ℚ F) hL hmLeG3 hg'
+  obtain ⟨-, -, hGrowthLeLifted, hProjection, hFinalLower2, hFinalUpper2⟩ := lift_growth_bounds4 (d := finrank ℚ F) hL hmLeG3 hg'
   rcases hyS F y hy with hE | hX
-  · exact Or.inl (exceptional_mono (show G (2 * g) ≤ growthValue G' g (finrank ℚ F) from hDualBound) hE)
+  · exact Or.inl (exceptional_mono (show G (2 * g) ≤ growthValue G' g (finrank ℚ F) from hGrowthLeLifted) hE)
   rcases hV g' P T m 0 (P.n + 1) f p q (forms_bounded_mono hgg' hParams23) hPGood2
       (fun i => polynomial_bound_mono hGrowthBound9 (hpq i).1) (fun i => (hpq i).2) F y hy with hE | hY
   · exact Or.inl

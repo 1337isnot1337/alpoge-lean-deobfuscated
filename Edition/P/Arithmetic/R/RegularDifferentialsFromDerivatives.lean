@@ -24,7 +24,7 @@ theorem valuation_deriv_le_exp_divisor (hz : IsSeparatingElement k z) {P : Place
   exact mul_le_of_le_one_right' (valuation_derivative_le_one P hf)
 
 private theorem exists_unit_mul_differential_repr (hz : IsSeparatingElement k z) (ht : Transcendental k t) {h : L}
-    (hh : h ∈ combinedStageValue (differentialDivisor k z)) {P : Place2 k L} (hP : P.1 t ≤ 1) :
+    (hh : h ∈ riemannRochSpace (differentialDivisor k z)) {P : Place2 k L} (hP : P.1 t ≤ 1) :
     ∃ a ∈ affineRegularRing k t, P.1 a = 1 ∧ ∃ c ∈ affineRegularRing k t, ∃ b ∈ affineRegularRing k t,
       a * h = c * derivativeWrt k z b := by
   classical
@@ -60,8 +60,8 @@ private theorem exists_unit_mul_differential_repr (hz : IsSeparatingElement k z)
   have hWeightZero : (principalDivisorOfFunction k w)⁻ P = 0 := by rw [pole_divisor_apply, max_eq_right (by omega)]
   rw [Finsupp.sub_apply, Finsupp.smul_apply, pole_divisor_eq_zero_iff.2 hP, hWeightZero, smul_zero,
     sub_zero, neg_zero] at hPMem4
-  have hAMem6 : a ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻) := divisor_space_mono (sub_le_self _ (negPart_nonneg _)) haMem
-  have hAWMem : a * w ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻) := by
+  have hAMem6 : a ∈ riemannRochSpace (m • (principalDivisorOfFunction k t)⁻) := divisor_space_mono (sub_le_self _ (negPart_nonneg _)) haMem
+  have hAWMem : a * w ∈ riemannRochSpace (m • (principalDivisorOfFunction k t)⁻) := by
     refine (mem_riemann_roch_iff_neg_le_order (mul_ne_zero a0 hwNeZero)).2 fun Q => ?_
     have h1 := (mem_riemann_roch_iff_neg_le_order a0).1 haMem Q
     rw [Finsupp.sub_apply, pole_divisor_apply] at h1
@@ -72,7 +72,7 @@ private theorem exists_unit_mul_differential_repr (hz : IsSeparatingElement k z)
     WithZero.exp_zero], a * w, ((mem_pole_space_iff_regular_both t0 m).1 hAWMem).1, b, hbMem, ?_⟩
   rw [mul_assoc, hwMul]
 theorem exists_sum_regular_mul_deriv (hz : IsSeparatingElement k z) (ht : Transcendental k t) {h : L}
-    (hh : h ∈ combinedStageValue (differentialDivisor k z)) : ∃ (n : ℕ) (a b : Fin n → L), (∀ i, a i ∈ affineRegularRing k t) ∧
+    (hh : h ∈ riemannRochSpace (differentialDivisor k z)) : ∃ (n : ℕ) (a b : Fin n → L), (∀ i, a i ∈ affineRegularRing k t) ∧
       (∀ i, b i ∈ affineRegularRing k t) ∧ h = ∑ i, a i * derivativeWrt k z (b i) := by
   classical
   let A := affineRegularRing k t

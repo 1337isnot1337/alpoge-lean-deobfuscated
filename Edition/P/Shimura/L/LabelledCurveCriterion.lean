@@ -11,7 +11,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology MvPolynomial
-open Siegel2 (Orthogonal2 IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost CoordinateFamily)
 open MixedShimura2 (modular_uniform_below_budget)
 open MixedShimura2.N (analytic_on_nhd_coord analyticOn_unit_comp mem_ball_unit_iff exists_rescaling_unit_ball_of_eventually comp_mul_left2 eventually_coord_ne_zero monomials_holomorphic subset_of_closed6)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -26,8 +26,8 @@ theorem _root_.MixedCoordinateModels.curve_criterion_of_inputs {level8 : ℕ} (l
   obtain ⟨⟨_, m⟩, -⟩ := normExponent r 𝔲 D h3 B κ θ hThetaProp hb
   replace al := al r 𝔲 D h3 B κ θ hThetaProp hb
   have c1 := MixedShimura2.N.theta_holomorphic_of_disc a.b hx.1 M
-  obtain ⟨x, hT, e0, h1, hxAux, h4⟩ := shrink_curve_to_eventual x₀ exists_singleton_norm_lower_bound hx (P := fun p => ((MixedShimura2.co M p.1 (none, c₀) ≠ 0 ∧ MixedShimura2.degree_le_of_bounded_shear D.α (MixedShimura2.co M p.1) i₀ ≠ 0) ∧
-    θ p.2 j₀ ≠ 0) ∧ (∀ i, MixedShimura2.degree_le_of_bounded_shear Z.β (MixedShimura2.co M p.1) i ≠ 0 ∧ MixedShimura2.degree_le_of_bounded_shear Z.β' (MixedShimura2.co M p.1) i ≠ 0) ∧ p ∈ V ∧ p.1 ∈ Z.Z)
+  obtain ⟨x, hT, e0, h1, hxAux, h4⟩ := shrink_curve_to_eventual x₀ exists_singleton_norm_lower_bound hx (P := fun p => ((MixedShimura2.co M p.1 (none, c₀) ≠ 0 ∧ MixedShimura2.monomialMap D.α (MixedShimura2.co M p.1) i₀ ≠ 0) ∧
+    θ p.2 j₀ ≠ 0) ∧ (∀ i, MixedShimura2.monomialMap Z.β (MixedShimura2.co M p.1) i ≠ 0 ∧ MixedShimura2.monomialMap Z.β' (MixedShimura2.co M p.1) i ≠ 0) ∧ p ∈ V ∧ p.1 ∈ Z.Z)
     ((((eventually_coord_ne_zero c1 hc).and (eventually_coord_ne_zero (monomials_holomorphic c1 D.α) hi)).and (eventually_coord_ne_zero (growth_theta_holomorphic hx hb) hj)).and
       ((eventually_all.2 fun i => (eventually_coord_ne_zero (monomials_holomorphic c1 Z.β) (hO.2 i).1).and (eventually_coord_ne_zero (monomials_holomorphic c1 Z.β') (hO.2 i).2)).and
         (eventually_of_mem (ball_mem_nhds _ one_pos) hOrbitAux)))

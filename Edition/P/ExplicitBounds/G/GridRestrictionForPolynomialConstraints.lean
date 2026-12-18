@@ -28,11 +28,11 @@ private theorem mem_satisfying_joinExpressions_iff {ι V : Type} [Fintype ι] [D
     rw [Submodule.mem_inf, ih, List.forall_mem_cons]
     tauto
 
-variable [Size2]
+variable [DiscreteGridParameters]
 
 private theorem satisfying_fullGrid_le_reducedGrid {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ]
     {n s k p : ℕ} [Fact p.Prime] {N : ℝ}
-    {y : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ}
+    {y : PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.DefectCoordSlot ι κ φ s → ℤ}
     (i : Fin s) :
     expressionSubmodule p (PrimeDefectBounds.defectDepth ι κ φ n s) N y (PrimeDefectBounds.gridConstraint κ n i) ≤
         expressionSubmodule p (PrimeDefectBounds.defectDepth ι κ φ n s) N y (gridConstraint κ n i) := by
@@ -45,26 +45,26 @@ private theorem satisfying_fullGrid_le_reducedGrid {ι κ φ : Type} [Fintype ι
   exact hq.2 _ (List.mem_map.2 ⟨extendGridIndex g, by simp, rfl⟩)
 
 theorem relation_monomial_constraint : RelationMonomialConstraint := by
-  intro h ι κ φ _ _ _ n s k c1 c2 hKPos3 hNLeK2 hSLeK hCardLe30 z ρ u p _ N
+  intro h ι κ φ _ _ _ n s k c1 c2 hCardPhiLeK hnPos hnLeK hsLeK z ρ u p _ N
       y' hρ hy i B A weightBound h₁ h₂ h₃
-  obtain ⟨hm, hA⟩ := PrimeDefectBounds.relation_monomial_constraint h ι κ φ n s k c1 c2 hKPos3 hNLeK2 hSLeK hCardLe30
+  obtain ⟨hm, hA⟩ := PrimeDefectBounds.relation_monomial_constraint h ι κ φ n s k c1 c2 hCardPhiLeK hnPos hnLeK hsLeK
       z ρ u p N
       y' hρ hy i B A weightBound h₁ h₂ h₃
   exact ⟨hm, sup_le_sup_right (satisfying_fullGrid_le_reducedGrid i) _ hA⟩
 
 theorem lift_power_constraint : LiftPowerConstraint := by
-  intro h ι κ φ _ _ _ n s k c1 c2 hKPos3 hNLeK2 hSLeK hCardLe30 z ρ u p _ N
+  intro h ι κ φ _ _ _ n s k c1 c2 hCardPhiLeK hnPos hnLeK hsLeK z ρ u p _ N
       y' hu hy i f gg E A weightBound h₀ h₁ h₂ h₃
-  obtain ⟨hm, hA⟩ := PrimeDefectBounds.lift_power_constraint h ι κ φ n s k c1 c2 hKPos3 hNLeK2 hSLeK hCardLe30 z ρ u
+  obtain ⟨hm, hA⟩ := PrimeDefectBounds.lift_power_constraint h ι κ φ n s k c1 c2 hCardPhiLeK hnPos hnLeK hsLeK z ρ u
       p N y'
       hu hy i f gg E A weightBound h₀ h₁ h₂ h₃
   exact ⟨hm, sup_le_sup_right (satisfying_fullGrid_le_reducedGrid i) _ hA⟩
 
 theorem taylor_remainder_constraint : TaylorRemainderConstraint := by
-  intro h ι κ φ _ _ _ n s k c1 c2 hKPos3 hNLeK2 hSLeK hCardLe30 z ρ u p _ N
+  intro h ι κ φ _ _ _ n s k c1 c2 hCardPhiLeK hnPos hnLeK hsLeK z ρ u p _ N
       y' hy i C A otherWeight weightBound h₀ h₁ h₂ h₃
   obtain ⟨S, hS, hm, hA⟩ :=
-      PrimeDefectBounds.taylor_remainder_constraint h ι κ φ n s k c1 c2 hKPos3 hNLeK2 hSLeK hCardLe30 z ρ u p N
+      PrimeDefectBounds.taylor_remainder_constraint h ι κ φ n s k c1 c2 hCardPhiLeK hnPos hnLeK hsLeK z ρ u p N
           y' hy i C A otherWeight weightBound
       h₀ h₁ h₂ h₃
   exact ⟨S, hS, hm, satisfying_fullGrid_le_reducedGrid i hA⟩

@@ -114,7 +114,7 @@ theorem exists_permutation_satisfying_octic_quadrics {k L : Type} [Field k] [Fie
         first | linear_combination e1 | linear_combination e2)
 
 theorem sym {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] (a : Fin 4 → L)
-    (p0 p1 p2 pThird2 : Fin 4) (hZeroNeOne2 : p0 ≠ p1) (h02 : p0 ≠ p2) (hRatio03NeZero : p0 ≠ pThird2) (hOneNeTwo : p1 ≠ p2)
+    (p0 p1 p2 pThird2 : Fin 4) (hZeroNeOne2 : p0 ≠ p1) (h02 : p0 ≠ p2) (hZeroNeThird : p0 ≠ pThird2) (hOneNeTwo : p1 ≠ p2)
     (hOneNeThird : p1 ≠ pThird2) (hPair23_3 : p2 ≠ pThird2) (z0 rootAtOne rootAtTwo rootAtThree α : k)
     (hα : α ^ 4 = 2) (h0 : z0 ^ 8 = 1) (h1 : rootAtOne ^ 8 = 1) (h2 : rootAtTwo ^ 8 = -1) (h3 : rootAtThree ^ 8 = -1)
     (e1 : (algebraMap k L z0 * a p0) ^ 2 + (algebraMap k L rootAtOne * a p1) ^ 2 =
@@ -130,15 +130,15 @@ theorem sym {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] (a : 
   have g2 : (ω * rootAtTwo) ^ 8 = 1 := by rw [mul_pow, hω, h2]; ring
   have hOmegaW : (ω * rootAtThree) ^ 8 = 1 := by rw [mul_pow, hω, h3]; ring
   rcases hz with rfl | rfl | rfl | rfl
-  · exact exists_permutation_satisfying_octic_quadrics a p1 p2 pThird2 hZeroNeOne2.symm h02.symm hRatio03NeZero.symm hOneNeTwo hOneNeThird hPair23_3 z0 rootAtOne rootAtTwo rootAtThree α hα h0 h1 h2 h3
+  · exact exists_permutation_satisfying_octic_quadrics a p1 p2 pThird2 hZeroNeOne2.symm h02.symm hZeroNeThird.symm hOneNeTwo hOneNeThird hPair23_3 z0 rootAtOne rootAtTwo rootAtThree α hα h0 h1 h2 h3
       e1 e2
-  · exact exists_permutation_satisfying_octic_quadrics a p0 p2 pThird2 hZeroNeOne2 hOneNeTwo.symm hOneNeThird.symm h02 hRatio03NeZero hPair23_3 rootAtOne z0 rootAtTwo rootAtThree α hα h1 h0 h2 h3
+  · exact exists_permutation_satisfying_octic_quadrics a p0 p2 pThird2 hZeroNeOne2 hOneNeTwo.symm hOneNeThird.symm h02 hZeroNeThird hPair23_3 rootAtOne z0 rootAtTwo rootAtThree α hα h1 h0 h2 h3
       (by linear_combination e1) (by linear_combination e2)
-  · exact exists_permutation_satisfying_octic_quadrics a pThird2 p0 p1 hPair23_3.symm h02 hOneNeTwo hRatio03NeZero.symm hOneNeThird.symm hZeroNeOne2 (ω * rootAtTwo) (ω * rootAtThree) (ω * z0)
+  · exact exists_permutation_satisfying_octic_quadrics a pThird2 p0 p1 hPair23_3.symm h02 hOneNeTwo hZeroNeThird.symm hOneNeThird.symm hZeroNeOne2 (ω * rootAtTwo) (ω * rootAtThree) (ω * z0)
       (ω * rootAtOne) α hα g2 hOmegaW hOmegaZ g1
       (by simp only [map_mul]; linear_combination (algebraMap k L ω) ^ 2 * e2)
       (by simp only [map_mul]; linear_combination (algebraMap k L ω) ^ 2 * e1)
-  · exact exists_permutation_satisfying_octic_quadrics a p2 p0 p1 hPair23_3 hRatio03NeZero hOneNeThird h02.symm hOneNeTwo.symm hZeroNeOne2 (ω * rootAtThree) (ω * rootAtTwo) (ω * z0)
+  · exact exists_permutation_satisfying_octic_quadrics a p2 p0 p1 hPair23_3 hZeroNeThird hOneNeThird h02.symm hOneNeTwo.symm hZeroNeOne2 (ω * rootAtThree) (ω * rootAtTwo) (ω * z0)
       (ω * rootAtOne) α hα hOmegaW g2 hOmegaZ g1
       (by simp only [map_mul]; linear_combination (algebraMap k L ω) ^ 2 * e2)
       (by simp only [map_mul]; linear_combination (algebraMap k L ω) ^ 2 * e1)

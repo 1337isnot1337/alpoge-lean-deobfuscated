@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SubmoduleModel
+namespace PureShimura2.ModularFunctionBounds.SubmoduleModel
 open Matrix Finset
 abbrev M (m : ℕ) (R : Type) := Matrix (Fin m) (Fin m) R
 variable {m : ℕ}
@@ -191,4 +191,4 @@ theorem idempotent_fixed {Λ : Submodule ℤ (M m ℝ)} (int : ∀ x ∈ Λ, x �
   rw [hDiffSqProjector.2 (by simpa [hPos13.ne'] using t), zero_mul] at hDiffCubeEq
   rw [sub_eq_zero.1 hDiffCubeEq.symm]
 
-end PureShimura2.hDivMulLe.SubmoduleModel
+end PureShimura2.ModularFunctionBounds.SubmoduleModel

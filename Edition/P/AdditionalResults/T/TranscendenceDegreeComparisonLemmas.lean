@@ -12,7 +12,7 @@ import P.AdditionalResults.A.AlgebraicMatroidTranscendenceDegree
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace TorusUnlikelyIntersections.hErrorNonneg2
+namespace TorusUnlikelyIntersections.TranscendenceDegreeComparison
 
 open ModularFiniteness.S.AlgebraicMatroidTrdeg AlgebraicIndependent
 
@@ -24,13 +24,13 @@ theorem trDeg_ne_top {C F ι : Type} [Field C] [Field F] [Algebra C F] [Finite �
     ((AlgebraicIndependent.matroid C F).eRk_le_encard _)
 
 theorem trDeg_toNat_cast {C F ι : Type} [Field C] [Field F] [Algebra C F] [Finite ι] (x : ι → F) :
-    ((TorusUnlikelyIntersections.total_degree_aeval_le_sq C x : ℕ) : ℕ∞) = ModularFiniteness.growthRate C (Set.range x) :=
+    ((TorusUnlikelyIntersections.rangeTrDeg C x : ℕ) : ℕ∞) = ModularFiniteness.growthRate C (Set.range x) :=
   ENat.coe_toNat (trDeg_ne_top x)
 
 theorem trDeg_le_of_vanishing {C E E' ι : Type} [Field C] [Field E] [Field E'] [Algebra C E] [Algebra C E']
     [Finite ι] (x : ι → E) (y : ι → E')
     (h : ∀ G : MvPolynomial ι C, MvPolynomial.aeval x G = 0 → MvPolynomial.aeval y G = 0) :
-    TorusUnlikelyIntersections.total_degree_aeval_le_sq C y ≤ TorusUnlikelyIntersections.total_degree_aeval_le_sq C x := by
+    TorusUnlikelyIntersections.rangeTrDeg C y ≤ TorusUnlikelyIntersections.rangeTrDeg C x := by
   have key : ModularFiniteness.growthRate C (Set.range y) ≤ ModularFiniteness.growthRate C (Set.range x) := by
     show (AlgebraicIndependent.matroid C E').eRk (Set.range y) ≤
       (AlgebraicIndependent.matroid C E).eRk (Set.range x)
@@ -43,12 +43,12 @@ theorem trDeg_le_of_vanishing {C E E' ι : Type} [Field C] [Field E] [Field E'] 
       rw [comap_matroid_indep_iff, algebraicIndependent_subtype_iff]
       exact fun p hp => hy p (h _ hp)
     exact hind.encard_le_eRk_of_subset (Set.subset_univ I)
-  have h2 : ((TorusUnlikelyIntersections.total_degree_aeval_le_sq C y : ℕ) : ℕ∞) ≤ ((TorusUnlikelyIntersections.total_degree_aeval_le_sq C x : ℕ) : ℕ∞) := by
+  have h2 : ((TorusUnlikelyIntersections.rangeTrDeg C y : ℕ) : ℕ∞) ≤ ((TorusUnlikelyIntersections.rangeTrDeg C x : ℕ) : ℕ∞) := by
     rw [trDeg_toNat_cast, trDeg_toNat_cast]; exact key
   exact_mod_cast h2
 
 theorem exists_trBasis_subset : ∀ (C E ι : Type) [Field C] [Field E] [Algebra C E] [Fintype ι] (x : ι → E),
-    ∃ I : Finset ι, I.card = TorusUnlikelyIntersections.total_degree_aeval_le_sq C x ∧ AlgebraicIndependent C (fun i : I => x i) ∧
+    ∃ I : Finset ι, I.card = TorusUnlikelyIntersections.rangeTrDeg C x ∧ AlgebraicIndependent C (fun i : I => x i) ∧
       ∀ i, IsAlgebraic (IntermediateField.adjoin C (Set.range fun i : I => x i)) (x i) := by
   intro C E ι _ _ _ _ x
   classical
@@ -58,7 +58,7 @@ theorem exists_trBasis_subset : ∀ (C E ι : Type) [Field C] [Field E] [Algebra
   refine ⟨hfin.toFinset, ?_, ?_, ?_⟩
   · have h1 := hI.encard_eq_eRk
     rw [Matroid.eRk_comap, Set.image_univ, Set.encard_coe_eq_coe_finsetCard] at h1
-    have h2 : ((hfin.toFinset.card : ℕ) : ℕ∞) = ((TorusUnlikelyIntersections.total_degree_aeval_le_sq C x : ℕ) : ℕ∞) := by
+    have h2 : ((hfin.toFinset.card : ℕ) : ℕ∞) = ((TorusUnlikelyIntersections.rangeTrDeg C x : ℕ) : ℕ∞) := by
       rw [trDeg_toNat_cast]; exact h1
     exact_mod_cast h2
   · exact (comap_matroid_indep_iff (C := C) x _).1 hI.indep
@@ -81,7 +81,7 @@ theorem monomial_mem_adjoin {K E ι κ : Type} [Field K] [Field E] [Algebra K E]
 theorem trDeg_sum_le : ∀ (C E ι κ π : Type) [Field C] [Field E] [CharZero C] [CharZero E] [Algebra C E]
     [Fintype ι] [Fintype κ] [Fintype π] (p : π → E) (y : ι → E) (b : κ → ι → ℤ),
     (∀ l, TorusUnlikelyIntersections.scale2 b y l ∈ IntermediateField.adjoin C (Set.range p)) →
-      TorusUnlikelyIntersections.total_degree_aeval_le_sq C (Sum.elim p y) + TorusUnlikelyIntersections.total_degree_aeval_le_sq ℚ (TorusUnlikelyIntersections.scale2 b y) ≤ TorusUnlikelyIntersections.total_degree_aeval_le_sq C p + TorusUnlikelyIntersections.total_degree_aeval_le_sq ℚ y := by
+      TorusUnlikelyIntersections.rangeTrDeg C (Sum.elim p y) + TorusUnlikelyIntersections.rangeTrDeg ℚ (TorusUnlikelyIntersections.scale2 b y) ≤ TorusUnlikelyIntersections.rangeTrDeg C p + TorusUnlikelyIntersections.rangeTrDeg ℚ y := by
   intro C E ι κ π _ _ _ _ _ _ _ _ p y b hb
   obtain ⟨K1, hK1⟩ : ∃ K : IntermediateField ℚ E,
       K = IntermediateField.adjoin ℚ (Set.range (TorusUnlikelyIntersections.scale2 b y)) := ⟨_, rfl⟩
@@ -117,8 +117,8 @@ theorem trDeg_sum_le : ∀ (C E ι κ π : Type) [Field C] [Field E] [CharZero C
     have hm := monomial_mem_adjoin (K := ℚ) y b l
     exact (isAlgebraic_algebraMap (⟨_, hm⟩ : IntermediateField.adjoin ℚ (Set.range y))))
   have hd := trdeg_base_extension_le_holds K1 K2 E (Set.range y)
-  have hfin : ((TorusUnlikelyIntersections.total_degree_aeval_le_sq C (Sum.elim p y) : ℕ) : ℕ∞) + ((TorusUnlikelyIntersections.total_degree_aeval_le_sq ℚ (TorusUnlikelyIntersections.scale2 b y) : ℕ) : ℕ∞) ≤
-      ((TorusUnlikelyIntersections.total_degree_aeval_le_sq C p : ℕ) : ℕ∞) + ((TorusUnlikelyIntersections.total_degree_aeval_le_sq ℚ y : ℕ) : ℕ∞) := by
+  have hfin : ((TorusUnlikelyIntersections.rangeTrDeg C (Sum.elim p y) : ℕ) : ℕ∞) + ((TorusUnlikelyIntersections.rangeTrDeg ℚ (TorusUnlikelyIntersections.scale2 b y) : ℕ) : ℕ∞) ≤
+      ((TorusUnlikelyIntersections.rangeTrDeg C p : ℕ) : ℕ∞) + ((TorusUnlikelyIntersections.rangeTrDeg ℚ y : ℕ) : ℕ∞) := by
     rw [trDeg_toNat_cast, trDeg_toNat_cast, trDeg_toNat_cast, trDeg_toNat_cast, Set.Sum.elim_range, Set.union_comm, hc1, ← hb2,
       Set.union_comm, hRangeSpec]
     calc ModularFiniteness.growthRate C (Set.range p) + ModularFiniteness.growthRate K2 (Set.range y) + ModularFiniteness.growthRate ℚ (Set.range (TorusUnlikelyIntersections.scale2 b y))
@@ -174,7 +174,7 @@ theorem aeval_eq_zero_iff_rat {E E' ι : Type} [Field E] [Field E'] [CharZero E]
 theorem trDeg_eq_of_same_relations : ∀ (E E' ι κ : Type) [Field E] [Field E'] [CharZero E] [CharZero E'] [Fintype ι]
     [Fintype κ] (x : ι → E) (y : ι → E') (b : κ → ι → ℤ),
     (∀ G : MvPolynomial ι ℤ, MvPolynomial.aeval x G = 0 ↔ MvPolynomial.aeval y G = 0) →
-      TorusUnlikelyIntersections.total_degree_aeval_le_sq ℚ (TorusUnlikelyIntersections.scale2 b x) = TorusUnlikelyIntersections.total_degree_aeval_le_sq ℚ (TorusUnlikelyIntersections.scale2 b y) ∧ TorusUnlikelyIntersections.total_degree_aeval_le_sq ℚ x = TorusUnlikelyIntersections.total_degree_aeval_le_sq ℚ y := by
+      TorusUnlikelyIntersections.rangeTrDeg ℚ (TorusUnlikelyIntersections.scale2 b x) = TorusUnlikelyIntersections.rangeTrDeg ℚ (TorusUnlikelyIntersections.scale2 b y) ∧ TorusUnlikelyIntersections.rangeTrDeg ℚ x = TorusUnlikelyIntersections.rangeTrDeg ℚ y := by
   intro E E' ι κ _ _ _ _ _ _ x y b h
   have hQ := aeval_eq_zero_iff_rat x y h
   let aevalX : MvPolynomial ι ℚ →ₐ[ℚ] E := MvPolynomial.aeval x
@@ -221,8 +221,8 @@ theorem trDeg_eq_of_same_relations : ∀ (E E' ι κ : Type) [Field E] [Field E'
   have hx' : x = fun i => fracLiftX (t i) := funext fun i => (htx i).symm
   have hy' : y = fun i => fracLiftY (t i) := funext fun i => (hMapEqY i).symm
   constructor
-  · unfold TorusUnlikelyIntersections.total_degree_aeval_le_sq; rw [hpx, hpy, transfer]
-  · unfold TorusUnlikelyIntersections.total_degree_aeval_le_sq; rw [hx', hy', transfer]
+  · unfold TorusUnlikelyIntersections.rangeTrDeg; rw [hpx, hpy, transfer]
+  · unfold TorusUnlikelyIntersections.rangeTrDeg; rw [hx', hy', transfer]
 
 theorem dyadicDependence_holds : TorusUnlikelyIntersections.SubstitutionDerivativeSystem := by
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -235,4 +235,4 @@ theorem dyadicDependence_holds : TorusUnlikelyIntersections.SubstitutionDerivati
 
 end
 
-end TorusUnlikelyIntersections.hErrorNonneg2
+end TorusUnlikelyIntersections.TranscendenceDegreeComparison

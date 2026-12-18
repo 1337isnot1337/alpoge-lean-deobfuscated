@@ -172,9 +172,9 @@ theorem separating_fiber_step_holds : SeparatingFiberStep := by
     have hrk : Module.rank ℂ (C.ring ⧸ (l.map fun y => RingHom.ker y).prod) = (c + 1 : ℕ) := by rw [hr l, hlen]
     exact ha l U c hU hUc hl hrk
       (sup_span_initial_nongaps_eq_top cl hEProp hC e he _ (rank_quotient_scalar_mod_ideal hrk) (by omega) (by omega)) _
-  have hmem : ∀ y ∈ periodPoints2 φ (x φ), φ - algebraMap ℂ C.ring (x φ) ∈ RingHom.ker y := fun y hy => by
+  have hmem : ∀ y ∈ algHomFiber φ (x φ), φ - algebraMap ℂ C.ring (x φ) ∈ RingHom.ker y := fun y hy => by
     rw [RingHom.mem_ker, map_sub, AlgHom.commutes, show y φ = x φ from hy, Algebra.algebraMap_self_apply, sub_self]
-  have hx : x ∈ periodPoints2 φ (x φ) := rfl
+  have hx : x ∈ algHomFiber φ (x φ) := rfl
   refine ⟨φ, hφ, ?_, ?_⟩
   · by_contra hlt
     obtain ⟨z, hz⟩ := (co _ k φ b hb hn).2 (x φ) (not_le.1 hlt)

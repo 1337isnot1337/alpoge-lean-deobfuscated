@@ -19,7 +19,7 @@ theorem HasBoundedDenominator3.mul (h : HasBoundedDenominator3 A x) (k : HasBoun
 theorem HasBoundedDenominator3.add (h : HasBoundedDenominator3 A x) (k : HasBoundedDenominator3 B y) : HasBoundedDenominator3 (A * B * 2) (x + y) := by
   obtain ⟨d, d0, d1, d2⟩ := h
   obtain ⟨e, e0, e1, e2⟩ := k
-  refine ⟨d * e, mul_ne_zero d0 e0, (d1.mul e1).mono (by linarith [(d1.mul e1).o153732]), ?_⟩
+  refine ⟨d * e, mul_ne_zero d0 e0, (d1.mul e1).mono (by linarith [(d1.mul e1).height_bound_nonneg]), ?_⟩
   convert (d2.mul e1).add (d1.mul e2) using 1 <;> ring
 theorem HasBoundedDenominator3.inv2 (h : HasBoundedDenominator3 A x) : HasBoundedDenominator3 A x⁻¹ := by
   rcases eq_or_ne x 0 with rfl | x0
@@ -60,7 +60,7 @@ theorem exists_pow_bound_of_monic_root (lead : RootHeightBound4) {P : Polynomial
   rw [Polynomial.coeff_C_mul, Polynomial.coeff_map]
   by_cases a : j ∈ P.support
   · exact D2 j a
-  · rw [Polynomial.notMem_support_iff.1 a, map_zero, mul_zero]; exact Z.bound_zero_zero.mono D1.o153732
+  · rw [Polynomial.notMem_support_iff.1 a, map_zero, mul_zero]; exact Z.bound_zero_zero.mono D1.height_bound_nonneg
 
 open IntermediateField in
 theorem kerFixedField (k : IntermediateField ℚ ℂ) [FiniteDimensional ℚ k] (s : Finset κ') (w : κ' → ℂ) (N : κ' → ℕ)

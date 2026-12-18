@@ -1,6 +1,11 @@
 /- Reading edition
-Bounds the imported constants and their recurrence by exponential towers, then transfers
-the resulting recurrence estimate to an explicit function of three natural parameters.
+Proves the validity chain for defaultKappa30, the zero-sum proximity bound built
+from it, and the recurrence bound, then bounds the imported constants by
+exponential towers to reach explicitRecBound n e d = 2 ^ 2 ^ expTower 4 (n+e+d+440)
+and explicit_rec_bound_valid. The kappa numbers are archive indices. Each
+kappaN_below statement bounds a differently named function, with no kappa equality
+shown. Names ending in Constant are parameter-dependent bound functions, not
+constants. rec_estimate_mono is monotonicity in the bound constant only.
 -/
 
 import P.Arithmetic.D.DoubleExponentialPrimeDefectBound
@@ -131,16 +136,16 @@ theorem kappa16_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : Importe
   have hds := kappa14_below hy hN hq hd ht
   have four : ImportedBelow 2 y 52 (4 ^ wittLength N q t) := (((c 2).mul hm).exp.of_le2 (four_pow_le_two_pow_double _)).mono (by decide)
   have base : ImportedBelow 3 y 84 (2 * degreeProduct N q d t + 2) := (((c 2).mul hds).add (c 2)).up.up.mono (by decide)
-  exact ((base.compare_rescaled_matrices four).add ((hm.add (c 1)).mul hds).up.up).mono (by decide)
+  exact ((base.pow_of_lower_tower_bound four).add ((hm.add (c 1)).mul hds).up.up).mono (by decide)
 
 theorem kappa17_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : ImportedBelow 0 y 0 q) (hd : ImportedBelow 0 y 0 d)
     (ht : ImportedBelow 0 y 0 t) (hu : ImportedBelow 0 y 0 u) : ImportedBelow 3 y 100 (degreeIncrement N q d t u) := by
   have c := @tower_bound_of_le_two_pow_twenty 3 y hy
   have a3 := (kappa11_below hy hN hq hd ht).up.up.up
-  have belowAux := (kappa12_below hy hN hq hd ht).up.up
-  have kappaBelow := (kappa13_below hy hN hq hd ht).up.up
+  have hRelationDegreeBelow := (kappa12_below hy hN hq hd ht).up.up
+  have hApproxDenominatorBelow := (kappa13_below hy hN hq hd ht).up.up
   have hNUp := hN.up.up.up
-  have x := ((((c 2).mul belowAux).mul ((((c 2).mul a3).mul kappaBelow).add ((c 2).mul a3))).add belowAux).add
+  have x := ((((c 2).mul hRelationDegreeBelow).mul ((((c 2).mul a3).mul hApproxDenominatorBelow).add ((c 2).mul a3))).add hRelationDegreeBelow).add
     (((c 2).mul (kappa16_below hy hN hq hd ht)).mul hNUp)
   exact (((hd.up.up.up.mul hNUp).mul (hu.up.up.up.add (c 1))).mul x).mono (by decide)
 
@@ -187,7 +192,7 @@ theorem kappa18_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : Importe
     ((((hd.up.up.up.mul hk).add hk).add (kappa17_below hy hN hq hd ht hu)).add (tower_bound_of_le_two_pow_twenty (h := 3) hy 2)).mono
       (by decide)
   have hP : ImportedBelow 3 y 6 ((5 * d + 5) ^ (d + 1)) :=
-    ((((c 5).mul hd).add (c 5)).up.compare_rescaled_matrices (hd.add (c 1))).up.up.mono (by decide)
+    ((((c 5).mul hd).add (c 5)).up.pow_of_lower_tower_bound (hd.add (c 1))).up.up.mono (by decide)
   exact ((hP.mul hS).of_le2 (kappa18_le_of_index_le_succ N q d t u hj)).mono (by decide)
 
 theorem kappa19_succ_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : ImportedBelow 0 y 0 q) (hd : ImportedBelow 0 y 0 d)
@@ -199,7 +204,7 @@ theorem kappa19_succ_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : Im
 theorem kappa20_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : ImportedBelow 0 y 0 q) (ht : ImportedBelow 0 y 0 t) :
     ImportedBelow 1 y 25 (controlCount N q t) := by
   have c := @tower_bound_of_le_two_pow_twenty 0 y hy
-  exact (hq.up.mul (((kappa5_below hy hN ht).add (c 1)).up.compare_rescaled_matrices hN)).mono (by decide)
+  exact (hq.up.mul (((kappa5_below hy hN ht).add (c 1)).up.pow_of_lower_tower_bound hN)).mono (by decide)
 
 theorem kappa21_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : ImportedBelow 0 y 0 q) (hd : ImportedBelow 0 y 0 d)
     (ht : ImportedBelow 0 y 0 t) : ImportedBelow 1 y 90 (heightCap N q d t) := by
@@ -245,7 +250,7 @@ theorem kappa28_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : Importe
       (((hd.add (c 2)).up.mul hg).mul hn)).add ((hg.mul hn).mul hd.up)).add hn).add ((hr.mul hn).mul hd.up)).add
       (hr.mul hd.up))).add hN.up).add (c1 1)).mono (by decide)
   have hP : ImportedBelow 1 y 20 (kappa27_2 N q d t u) :=
-    (((c1 2).mul ((hN.up.compare_rescaled_matrices hN).of_le2 (Nat.factorial_le_pow N))).add
+    (((c1 2).mul ((hN.up.pow_of_lower_tower_bound hN).of_le2 (Nat.factorial_le_pow N))).add
       ((((c1 64).mul ((hd.add (c 1)).pow 3).up).mul (hu.add (c 1)).up).mul hN.up)).mono (by decide)
   exact (((((hg.add hr).add (he.mul hd.up)).add hd.up).add (c1 4)).mul (((hI.add hF).add hP).add (c1 1))).mono
     (by decide)
@@ -267,16 +272,16 @@ theorem kappa37_succ_below (hy : 20 ≤ y) (hn : n ≤ y) (hd : d ≤ y) (hs : I
   have c := @tower_bound_of_le_two_pow_twenty 0 y hy
   have slotLabels := @tower_bound_of_le_two_pow_twenty 4 y hy
   have hnNonneg : ImportedBelow 0 y 0 n := below_of_le_base hn
-  have hPowDvdPow : ImportedBelow 0 y 0 d := below_of_le_base hd
+  have hdBelow : ImportedBelow 0 y 0 d := below_of_le_base hd
   have hR : ImportedBelow 0 y 0 ((n + 1) ^ n) := pow_below_of_le_base (by omega) (by omega) hn
   have hnR : ImportedBelow 0 y 10 (n + (n + 1) + 1) := ((hnNonneg.add (hnNonneg.add (c 1))).add (c 1)).mono (by decide)
-  have hBelowA : ImportedBelow 0 y 20 (2 * (n + (n + 1) + 1) * (s + 1) - 1) :=
+  have hBelowTArg : ImportedBelow 0 y 20 (2 * (n + (n + 1) + 1) * (s + 1) - 1) :=
     ((((c 2).mul hnR).mul (hs.add (c 1))).of_le2 (Nat.sub_le _ _)).mono (by decide)
   have hTermBelow := fun k =>
     (default_kappa30_below (y := y + 20) (by omega)
       ((below_of_le_two_pow ((Nat.choose_le_two_pow n k).trans (Nat.pow_le_pow_right two_pos hn)) :
         ImportedBelow 0 y 0 (n.choose k)).mono (by decide)).absorb_shift
-      (hR.mono (by decide)).absorb_shift (hPowDvdPow.mono (by decide)).absorb_shift hBelowA.absorb_shift hu.absorb_shift).restore_shift
+      (hR.mono (by decide)).absorb_shift (hdBelow.mono (by decide)).absorb_shift hBelowTArg.absorb_shift hu.absorb_shift).restore_shift
   have hsum := Finset.sum_le_card_nsmul (Finset.range n)
     (fun k => defaultKappa30 (n.choose k) ((n + 1) ^ n) d (2 * (n + (n + 1) + 1) * (s + 1) - 1) u) _
     fun k _ => hTermBelow k
@@ -284,16 +289,16 @@ theorem kappa37_succ_below (hy : 20 ≤ y) (hn : n ≤ y) (hd : d ≤ y) (hs : I
       defaultKappa30 (n.choose k) ((n + 1) ^ n) d (2 * (n + (n + 1) + 1) * (s + 1) - 1) u) :=
     (((below_of_le_base hn : ImportedBelow 4 y 0 n).mul (le_rfl : ImportedBelow 4 y (20 + 340) _)).of_le2
       (hsum.trans_eq (by rw [Finset.card_range, smul_eq_mul]))).mono (by decide)
-  have hPolyBound23 : ImportedBelow 0 y 12 (secondMinkowskiConstant n (n + 1) d) :=
-    ((c 6).mul ((((hnNonneg.add (c 1)).pow 2).mul ((hPowDvdPow.add (c 1)).pow 2)).mul ((hR.add hPowDvdPow).add (c 2)))).mono
+  have hSecondMinkowskiBelow : ImportedBelow 0 y 12 (secondMinkowskiConstant n (n + 1) d) :=
+    ((c 6).mul ((((hnNonneg.add (c 1)).pow 2).mul ((hdBelow.add (c 1)).pow 2)).mul ((hR.add hdBelow).add (c 2)))).mono
       (by decide)
   have hCe : ImportedBelow 0 y 10 (reducedBasisConstant integralApproximationDegreeFactor n (n + 1) d) :=
     ((((pow_below_of_le_base (by omega) (by omega) hn : ImportedBelow 0 y 0 (2 ^ n)).mul hnNonneg).add (hnNonneg.pow 2)).add
-      (hnNonneg.mul (((c 2).mul hPowDvdPow).mul (hPowDvdPow.add (c 1))))).mono (by decide)
+      (hnNonneg.mul (((c 2).mul hdBelow).mul (hdBelow.add (c 1))))).mono (by decide)
   have hFactBelow : ImportedBelow 0 y 0 n.factorial :=
     (pow_below_of_le_base (by omega) (by omega) hn : ImportedBelow 0 y 0 (n ^ n)).of_le2 (Nat.factorial_le_pow n)
   have hsq := ((hnNonneg.add (hnNonneg.add (c 1))).add (c 2)).pow 2
-  have hpre := ((((((hPolyBound23.add hCe).add (c 1)).mul hsq).mul (hPowDvdPow.add (c 1))).mul (hFactBelow.add (c 1))).mul (hs.add (c 1)))
+  have hpre := ((((((hSecondMinkowskiBelow.add hCe).add (c 1)).mul hsq).mul (hdBelow.add (c 1))).mul (hFactBelow.add (c 1))).mul (hs.add (c 1)))
   exact (hpre.up.up.up.up.mul ((slotLabels 1).add hSumBelow)).mono (by decide)
 
 theorem default_kappa39_below (hy : 20 ≤ y) (hn : n ≤ y) (hd : d ≤ y) (ht : ImportedBelow 0 y 0 t) :
@@ -302,23 +307,23 @@ theorem default_kappa39_below (hy : 20 ≤ y) (hn : n ≤ y) (hd : d ≤ y) (ht 
   have c := @tower_bound_of_le_two_pow_twenty 0 y hy
   have slotLabels := @tower_bound_of_le_two_pow_twenty 4 y hy
   have hnNonneg : ImportedBelow 0 y 0 n := below_of_le_base hn
-  have hPowDvdPow : ImportedBelow 0 y 0 d := below_of_le_base hd
+  have hdBelow : ImportedBelow 0 y 0 d := below_of_le_base hd
   have hR : ImportedBelow 0 y 0 ((n + 1) ^ n) := pow_below_of_le_base (by omega) (by omega) hn
   have hnR : ImportedBelow 0 y 10 (n + (n + 1) + 1) := ((hnNonneg.add (hnNonneg.add (c 1))).add (c 1)).mono (by decide)
   have hs : ImportedBelow 0 y 10 (n ^ 2 * (t + 1) - 1) :=
     (((hnNonneg.pow 2).mul (ht.add (c 1))).of_le2 (Nat.sub_le _ _)).mono (by decide)
   have hu : ImportedBelow 0 y 20 (2 * (n + 1) ^ n * n ^ 2 * (n + (n + 1) + 1) * (t + 1) - 1) :=
     ((((((c 2).mul hR).mul (hnNonneg.pow 2)).mul hnR).mul (ht.add (c 1))).of_le2 (Nat.sub_le _ _)).mono (by decide)
-  have hPolyBound23 : ImportedBelow 0 y 12 (secondMinkowskiConstant n (n + 1) d) :=
-    ((c 6).mul ((((hnNonneg.add (c 1)).pow 2).mul ((hPowDvdPow.add (c 1)).pow 2)).mul ((hR.add hPowDvdPow).add (c 2)))).mono
+  have hSecondMinkowskiBelow : ImportedBelow 0 y 12 (secondMinkowskiConstant n (n + 1) d) :=
+    ((c 6).mul ((((hnNonneg.add (c 1)).pow 2).mul ((hdBelow.add (c 1)).pow 2)).mul ((hR.add hdBelow).add (c 2)))).mono
       (by decide)
-  have hCoeffBelow : ImportedBelow 0 y 20 (wedgeRigidityConstant secondMinkowskiConstant n (n + 1) d) :=
-    ((hnNonneg.mul hPolyBound23).add ((((c 16).mul (hR.add (c 1))).mul (pow_below_of_le_base (by omega) (by omega) hn :
+  have hWedgeRigidityBelow : ImportedBelow 0 y 20 (wedgeRigidityConstant secondMinkowskiConstant n (n + 1) d) :=
+    ((hnNonneg.mul hSecondMinkowskiBelow).add ((((c 16).mul (hR.add (c 1))).mul (pow_below_of_le_base (by omega) (by omega) hn :
       ImportedBelow 0 y 0 (2 ^ n))).mul ((hnNonneg.add (c 1)).pow 3))).mono (by decide)
   have hB : ImportedBelow 0 y 40 ((secondMinkowskiConstant n (n + 1) d + wedgeRigidityConstant secondMinkowskiConstant n (n + 1) d + integralPointScalingConstant d + 1) *
       (0 + 1) * (n + (n + 1) + 1) * (d + 1) * ((n + 1) ^ n + 1)) :=
-    (((((((hPolyBound23.add hCoeffBelow).add ((c 2).mul hPowDvdPow |>.add (c 2))).add (c 1)).mul ((c 0).add (c 1))).mul hnR).mul
-      (hPowDvdPow.add (c 1))).mul (hR.add (c 1))).mono (by decide)
+    (((((((hSecondMinkowskiBelow.add hWedgeRigidityBelow).add ((c 2).mul hdBelow |>.add (c 2))).add (c 1)).mul ((c 0).add (c 1))).mul hnR).mul
+      (hdBelow.add (c 1))).mul (hR.add (c 1))).mono (by decide)
   have hG := kappa37_succ_below hy hn hd hs hu
   exact ((((((c 8).mul (hnNonneg.pow 2)).mul (ht.add (c 1))).mul hB).up.up.up.up.mul (hG.add (slotLabels 1))).add
     (((pow_below_of_le_base (by omega) (by omega) hn : ImportedBelow 0 y 0 (4 ^ n)).mul hnNonneg).mul
@@ -341,20 +346,20 @@ theorem default_rec_bound_below {e : ℕ} (hy : 20 ≤ y) (hn : n ≤ y) (he : e
   have c := @tower_bound_of_le_two_pow_twenty 0 y hy
   have c1 := @tower_bound_of_le_two_pow_twenty 1 y hy
   have slotLabels := @tower_bound_of_le_two_pow_twenty 4 y hy
-  have hPowDvdPow : ImportedBelow 0 y 0 d := below_of_le_base hd
+  have hdBelow : ImportedBelow 0 y 0 d := below_of_le_base hd
   have hK : ImportedBelow 1 y 20 (heightGapDenominator d) :=
-    (((c1 2).mul hPowDvdPow.up).mul ((hPowDvdPow.up.mul ((((c 2).mul (pow_below_of_le_base (by omega) (by omega) hd :
-      ImportedBelow 0 y 0 (6 ^ d))).add (c 1)).up.compare_rescaled_matrices (hPowDvdPow.add (c 1)))).add (c1 1))).mono (by decide)
+    (((c1 2).mul hdBelow.up).mul ((hdBelow.up.mul ((((c 2).mul (pow_below_of_le_base (by omega) (by omega) hd :
+      ImportedBelow 0 y 0 (6 ^ d))).add (c 1)).up.pow_of_lower_tower_bound (hdBelow.add (c 1)))).add (c1 1))).mono (by decide)
   have hM : ImportedBelow 4 y 400 (maxConstantUpTo (kappa40_2 (importedKappa39 defaultKappa30 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor)
       (wedgeRigidityConstant secondMinkowskiConstant) integralPointScalingConstant)) n d) := by
     unfold maxConstantUpTo
     exact Finset.sup_le fun m hm => default_kappa40_zero_below hy ((Finset.mem_range.1 hm).le.trans hn) hd
   have hnBelow : ImportedBelow 4 y 0 n := below_of_le_base hn
   have heBelow : ImportedBelow 4 y 0 e := below_of_le_base he
-  have hKUp := hK.up.up.up
+  have hHeightGapDenominatorUp := hK.up.up.up
   have p := (slotLabels 2).mul ((hnBelow.pow 2).add (slotLabels 2))
-  exact ((((slotLabels 2).mul hKUp).mul ((p.mul ((hnBelow.add (slotLabels 1)).add (hnBelow.mul heBelow))).add hM)).add
-    ((hKUp.mul ((p.mul hnBelow).mul heBelow)).pow 2)).mono (by decide)
+  exact ((((slotLabels 2).mul hHeightGapDenominatorUp).mul ((p.mul ((hnBelow.add (slotLabels 1)).add (hnBelow.mul heBelow))).add hM)).add
+    ((hHeightGapDenominatorUp.mul ((p.mul hnBelow).mul heBelow)).pow 2)).mono (by decide)
 
 theorem rec_bound_le_explicit (n e d : ℕ) :
     exponentialZeroBoundConstant (kappa40_2 (importedKappa39 defaultKappa30 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor) (wedgeRigidityConstant secondMinkowskiConstant)

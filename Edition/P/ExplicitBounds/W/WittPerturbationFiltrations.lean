@@ -1,7 +1,11 @@
 /- Reading edition
-Defines ideals using perturbation weight and variable degree, proves their product and
-substitution bounds, and establishes compatibility of truncated Witt coordinates with
-polynomial evaluation.
+Defines right slot weighted degree and perturbation weight. It defines a monomialwise
+degree or weight ideal and an ideal from the imported rational pair predicate, plus scaling
+and extension helpers. It proves ideal product, power, and substitution membership. It
+proves Witt evaluation coefficient compatibility and perturbation extension and addition.
+The addition result assumes the weighted perturbation chain rule where stated. In the degree
+or weight ideal, degree means right slot weighted degree, and the thresholds are given in
+weight then degree order. The `ratio_scalar_descends` name is a linear substitution.
 -/
 
 import P.ExplicitBounds.W.WeightedWittPerturbationAndAuxiliaryBounds
@@ -260,13 +264,13 @@ theorem base_supplement_extend_left {ι μ ν S : Type} [CommRing S] [Fintype μ
     IsWeightedPerturbation p m x (fun l => Sum.elim (J l) (0 : ν → S))
       fun l => WittVector.map (rename (inlCoordIndex (m := m) (ν := ν))).toRingHom (x₀ l) := by
   intro v
-  have hWittAux := weight_at_least_rename_left (ν := ν) (h v)
+  have hRationalPairAboveRename := weight_at_least_rename_left (ν := ν) (h v)
   have hC : WittVector.map (C : S →+* CoordPolynomial S fun _ : μ ⊕ ν => m + 1) (x v.1.1) =
       WittVector.map (rename (inlCoordIndex (m := m) (ν := ν))).toRingHom
         (WittVector.map C (x v.1.1)) := by
     ext n; simp [WittVector.map_coeff]
   rw [hC, ← map_sub, WittVector.map_coeff]
-  convert hWittAux using 1
+  convert hRationalPairAboveRename using 1
   rw [map_sub]
   congr 1
   simp only [ratio_scalar_descends, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, C_0,
@@ -278,12 +282,12 @@ theorem base_supplement_extend_left {ι μ ν S : Type} [CommRing S] [Fintype μ
     (⟨(k, v.1.2), v.2⟩ : CoordIndex fun _ : μ => m + 1)).symm
 
 omit [Fact p.Prime] in
-theorem linear_subst_var2 {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι → κ → S) (v : CoordIndex fun _ : ι => m + 1) :
+theorem linear_subst_var {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι → κ → S) (v : CoordIndex fun _ : ι => m + 1) :
     ratio_scalar_descends p m J (X v) = ∑ k, C (J v.1.1 k ^ p ^ v.1.2) * X ⟨(k, v.1.2), v.2⟩ := by
   unfold ratio_scalar_descends
   exact aeval_X _ _
 
-theorem base_supplement_add_of_zero_base (hSupport21 : weightedPerturbationChainRule) {ι κ S : Type} [CommRing S] [CharP S p] [Finite ι]
+theorem base_supplement_add_of_zero_base (hChainRule : weightedPerturbationChainRule) {ι κ S : Type} [CommRing S] [CharP S p] [Finite ι]
     [Fintype κ] (x : CoordinateFamily p ι S) (J₀ J₁ : ι → κ → S) (x₁ y : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1))
     (h₁ : IsWeightedPerturbation p m x J₀ x₁) (h₂ : IsWeightedPerturbation p m 0 J₁ y) :
         IsWeightedPerturbation p m x (J₀ + J₁) (x₁ + y) := by
@@ -292,12 +296,12 @@ theorem base_supplement_add_of_zero_base (hSupport21 : weightedPerturbationChain
   have hz : IsWeightedPerturbation p m (Sum.elim x 0) (Sum.elim J₀ J₁) (Sum.elim x₁ y) := by
     rintro ⟨⟨l | l, j⟩, hj⟩
     · have := h₁ ⟨(l, j), hj⟩
-      erw [linear_subst_var2] at this ⊢
+      erw [linear_subst_var] at this ⊢
       simpa using this
     · have := h₂ ⟨(l, j), hj⟩
-      erw [linear_subst_var2] at this ⊢
+      erw [linear_subst_var] at this ⊢
       simpa using this
-  have h := (hSupport21 p m S (ι ⊕ ι) κ (Sum.elim x 0) (Sum.elim J₀ J₁)).2 _ hz ι
+  have h := (hChainRule p m S (ι ⊕ ι) κ (Sum.elim x 0) (Sum.elim J₀ J₁)).2 _ hz ι
     (fun l => X (.inl l) + X (.inr l))
   have e1 : (fun i => eval (Sum.elim x 0)
       (X (.inl i) + X (.inr i) : MvPolynomial (ι ⊕ ι) (WittVector p S))) = x := by
@@ -333,7 +337,7 @@ theorem constant_coeff_eval_perturbation_zero {K ι κ Ω : Type} [Field K] [Fie
     have hs : ∀ a b : WittVector p (CoordPolynomial Ω fun _ : κ => m + 1),
         (a - b).coeff 0 = a.coeff 0 - b.coeff 0 := fun a b => by
       simpa [WittVector.constantCoeff_apply] using map_sub WittVector.constantCoeff a b
-    erw [linear_subst_var2] at hc
+    erw [linear_subst_var] at hc
     rw [hs] at hc
     simp only [WittVector.map_coeff, pow_zero, pow_one, map_sub, constantCoeff_C, map_sum,
       map_mul] at hc

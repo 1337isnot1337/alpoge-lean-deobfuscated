@@ -107,7 +107,7 @@ private theorem exists_window_opposite {𝒦 : Set W.M.F} (hCone5 : DigitFlatSub
   · obtain ⟨subsetK, h'⟩ := exists_digit_flat_subcone D (nondegenerate_fin_two_iff_pair.2 (nondegenerate_shearOne_pairs hE).1)
     have trace_zero_on_real_span : ∀ {Z : SampleDomain → ZMod (p ^ (n + 1))} {y : W.M.F}, Indep (shearOne E E') Z → Invariant2 Z y →
         pairing2 (complementDigitSum D η l _ (shearOne E E')) y = 0 := fun h => gram_eq_zero_of_indep h (hEquivariant6.outputNode _ h₃) (hEquivariant6.eqv.perm_apply_eq_of_fixes_torsion h₃)
-    have importedPlaneHeightTheorem : complementDigitSum D η l _ (shearOne E E') ⊞₂ complementDigitSum D η l _ E' = complementDigitSum D η l _ E ⊞₂ complementDigitSum D η l _ E' :=
+    have hComplementShear : complementDigitSum D η l _ (shearOne E E') ⊞₂ complementDigitSum D η l _ E' = complementDigitSum D η l _ E ⊞₂ complementDigitSum D η l _ E' :=
       digitSum_shear_box _ hE (complement_admissible_const η l)
     have cS : complementDigitSum D η l _ (shearOne E E') ∈ subsetK := h'.weighted_digit_sum_mem (complement_admissible_const η l) 0
     have hShearWindowMem : windowDigitSum D η l _ (shearOne E E') ∈ subsetK := h'.weighted_digit_sum_mem (window_admissible_const η l) 0
@@ -122,7 +122,7 @@ private theorem exists_window_opposite {𝒦 : Set W.M.F} (hCone5 : DigitFlatSub
     rw [inner_self, trace_zero_on_real_span h₃₂ (hEquivariant6.eqv.perm_apply_eq_of_fixes_torsion h₂)] at e₃
     rw [trace_zero_on_real_span (nondegenerate_pair_iff.1 (nondegenerate_shearOne_pairs hE).2).2.2 (hSymm.eqv.perm_apply_eq_of_fixes_torsion h₁)] at e₂
     rw [e₁, trace_zero_on_real_span h₃₂ (hSymm.eqv.perm_apply_eq_of_fixes_torsion h₂), ← (complement_add_window (D := D) (η := η) (l := l) h₁).1,
-      box_comm (complementDigitSum D η l _ E), hCone5.flat.box_assoc2 hWindowEMem hComplementEMem hComplementEPrimeMem, ← importedPlaneHeightTheorem]
+      box_comm (complementDigitSum D η l _ E), hCone5.flat.box_assoc2 hWindowEMem hComplementEMem hComplementEPrimeMem, ← hComplementShear]
     linarith
 private theorem dist_sq_lower_bound (c ϱ t : ℝ≥0) {x : W.M.F} (hx : Invariant2 E x) :
     (norm2 (c • windowDigitSum D η l _ E) - norm2 x) ^ 2 + norm2 (c • complementDigitSum D η l _ (shearOne E E')) ^ 2 +
@@ -172,7 +172,7 @@ private theorem dist_sq_lower_bound (c ϱ t : ℝ≥0) {x : W.M.F} (hx : Invaria
     ← dist_self_box (t • prefixPartitionSum W _ E) x, ← dist_self_box (t • prefixPartitionSum W _ E) (c • windowDigitSum ..),
     dist_comm (t • _), dist_comm (t • _), ← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) (abs_dist_sub_le _ _ _) 2
-variable (h : Orthogonal2 p η l) {G : LevelFunction W (n + 1)} (hG : Good D η l (n + 1) G) {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
+variable (h : WindowParameterBounds p η l) {G : LevelFunction W (n + 1)} (hG : Good D η l (n + 1) G) {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
 include h hG hGammaLe10
 private theorem controlled_shear_combination : ControlledApprox (familyPrefixPartitionSum W _ ![E, E']) (c • partitionValue W (fun ω => E ω + E' ω) ⊞₂ ϱ • G E')
     (c • complementDigitSum D η l _ (shearOne E E') ⊞₂ (c • windowDigitSum D η l _ E ⊞₂ ϱ • windowDigitSum D η l _ E')) := by
@@ -206,14 +206,14 @@ private theorem controlled_shear_combination : ControlledApprox (familyPrefixPar
   have c₁ : complementDigitSum D η l _ (shearOne E E') ∈ K₁ := (hK₁.digitFlat_mem_pair (complement_admissible_const η l)).1
   have y₁ : Y (shearOne E E') ∈ K₁ ∧ Y E' ∈ K₁ := hK₁.digitFlat_mem_pair (window_admissible_const η l)
   have y₂ : Y E ∈ K₂ ∧ Y E' ∈ K₂ := hK₂.digitFlat_mem_pair (window_admissible_const η l)
-  have importedPlaneHeightTheorem : Y (shearOne E E') ⊞₂ Y E' = Y E ⊞₂ Y E' := digitSum_shear_box s1 hE (window_admissible_const η l)
+  have hWindowShear : Y (shearOne E E') ⊞₂ Y E' = Y E ⊞₂ Y E' := digitSum_shear_box s1 hE (window_admissible_const η l)
   have split : ϱ • Y E' = c • Y E' ⊞₂ (ϱ - c) • Y E' := by
     rw [smul_box_smul_same, add_tsub_cancel_of_le hGammaLe10]
   have k₁ := hK₁.flat
   have k₂ := hK₂.flat
   rw [split, smul_box, k₁.box_assoc2 (k₁.smul c _ c₁) (k₁.smul c _ y₁.1)
       (k₁.box _ (k₁.smul c _ y₁.2) _ (k₁.smul _ _ y₁.2)),
-    ← k₁.box_assoc2 (k₁.smul c _ y₁.1) (k₁.smul c _ y₁.2) (k₁.smul _ _ y₁.2), ← smul_box c, importedPlaneHeightTheorem,
+    ← k₁.box_assoc2 (k₁.smul c _ y₁.1) (k₁.smul c _ y₁.2) (k₁.smul _ _ y₁.2), ← smul_box c, hWindowShear,
     smul_box c, k₂.box_assoc2 (k₂.smul c _ y₂.1) (k₂.smul c _ y₂.2) (k₂.smul _ _ y₂.2)]
 theorem Good.gram_le_norm_mul_norm {x : W.M.F} (hx : Invariant2 E x) :
     pairing2 (c • partitionValue W (fun ω => E ω + E' ω) ⊞₂ ϱ • G E') x ≤ norm2 (c • G E) * norm2 x := by

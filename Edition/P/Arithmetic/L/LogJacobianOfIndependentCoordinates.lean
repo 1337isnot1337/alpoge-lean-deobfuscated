@@ -77,7 +77,7 @@ theorem derivation_eq_zero_of_vanish_on_coordinates {g : ℕ} {P : Pair} {T : Fi
     derivation_eq_zero_of_is_algebraic4 _ D hL (is_algebraic_of_exceptional_cons hP.2.1 (hP.2.2.1 b))
   have hK := derivation_zero_on_adjoin P.x D hx
   ext a
-  have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by rw [P.auxProof]; trivial
+  have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by rw [P.coordinatesGenerateField]; trivial
   exact hK ⟨a, ha⟩
 
 theorem log_jacobian_ne_zero_of_pair_bounded {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
@@ -86,8 +86,8 @@ theorem log_jacobian_ne_zero_of_pair_bounded {g : ℕ} {P : Pair} {T : Fin P.n �
   classical
   intro h0
   obtain ⟨c, hc0, hc⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
-  set D : Derivation ℚ P.K P.K := ∑ j, c j • P.shiftDerivation j
-  have hDEq : ∀ a, D a = ∑ j, c j * P.shiftDerivation j a := by
+  set D : Derivation ℚ P.K P.K := ∑ j, c j • P.basisOfQDerivations j
+  have hDEq : ∀ a, D a = ∑ j, c j * P.basisOfQDerivations j a := by
     intro a
     let ev : Derivation ℚ P.K P.K →+ P.K :=
       { toFun := fun d => d a, map_zero' := rfl, map_add' := fun _ _ => rfl }
@@ -100,12 +100,12 @@ theorem log_jacobian_ne_zero_of_pair_bounded {g : ℕ} {P : Pair} {T : Fin P.n �
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Function.comp_apply, Pi.zero_apply] at hi
     have hx := P.x_ne (T i)
     rw [hDEq]
-    have : ∑ j, c j * P.shiftDerivation j (P.x (T i)) =
-        P.x (T i) * ∑ j, P.shiftDerivation j (P.x (T i)) / P.x (T i) * c j := by
+    have : ∑ j, c j * P.basisOfQDerivations j (P.x (T i)) =
+        P.x (T i) * ∑ j, P.basisOfQDerivations j (P.x (T i)) / P.x (T i) * c j := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       field_simp
     rw [this, hi, mul_zero]
-  exact hc0 (funext (Fintype.linearIndependent_iff.mp P.shiftDerivation.linearIndependent c hD))
+  exact hc0 (funext (Fintype.linearIndependent_iff.mp P.basisOfQDerivations.linearIndependent c hD))
 
 end ArithmeticCore.EffectiveHeights.LangVojtaReduction

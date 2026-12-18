@@ -8,7 +8,7 @@ import P.PureShimura.H.HolomorphicPatchingAndLocalContinuity
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hKDLeW
+namespace PureShimura2.HolomorphicDomainCharts
 open Metric Filter Topology Set
 
 def approxProperty : Prop := ∀ (e : ℕ), ∀ ε > 0, ∃ δ > 0, ∀ Ψ : (Fin e → ℂ) → ℂ, (∀ x, ‖Ψ x‖ ≤ 1) → (∀ x ∈ ball 0 2, ∀ j, ∃ φ : ℂ → ℂ,
@@ -236,4 +236,4 @@ theorem FiniteCoords.fin (J : S.FiniteCoords j w) (ap : approxProperty) (hη : 0
   field_simp
   ring
 end SubFamily
-end PureShimura2.hKDLeW
+end PureShimura2.HolomorphicDomainCharts

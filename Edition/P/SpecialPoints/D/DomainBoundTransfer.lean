@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace PureShimuraBounds2
 open PureShimura2
 def X.transfersDomainBound (F : ℕ → ℕ) (S : Scheme2) : Prop := ∀ D U₀ R, LatticeExpressionJoinBound.boundedSubspaceWithPrime R D U₀ → Setup6.ParameterBoundsSetup S D U₀ (F R)
-theorem J.transfers_domain_bound {F : J.Sc} {S : Scheme2} (b : LatticeExpressionJoinBound.uniformPrimeForSubspacePoints) (g : GroundRelation F) (n : ExplicitInequalities2 F S) (a : X.EffectiveConductorInertiaBound F S) (o : X.uniformPrimeIndexedPeriodBound F S) : X.transfersDomainBound F S := fun D U₀ R h => by
+theorem J.transfers_domain_bound {F : J.Sc} {S : Scheme2} (b : LatticeExpressionJoinBound.uniformPrimeForSubspacePoints) (g : MonotoneWithAckermannLowerBound F) (n : ExplicitInequalities2 F S) (a : X.EffectiveConductorInertiaBound F S) (o : X.UniformPrimeReductionWitnessBound F S) : X.transfersDomainBound F S := fun D U₀ R h => by
   obtain ⟨r₀, l, _, r2, hRSpec⟩ := b R D U₀ h
   obtain ⟨-, hPhaseFinite, E, ⟨s, -, p, al, -⟩, r, -, q⟩ := h
   have k := n.nm D 3 R s (J.logT_three s.1)

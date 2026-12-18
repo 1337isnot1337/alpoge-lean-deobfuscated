@@ -9,7 +9,7 @@ import P.Arithmetic.E.ExplicitAbcAssembly
 namespace ArithmeticCore.Flat.One
 open ArithmeticCore.NumberFields ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
-structure AuxiliaryParameterEstimates : Prop where
+structure SlopeOneReductionSteps : Prop where
   line : LinearCombinationReduction
   extend : WittExtensionCompatibility
   first : MainStepReduction
@@ -24,7 +24,7 @@ structure AuxiliaryParameterEstimates : Prop where
   cover : PeriodCoverReduction
   slope : SlopeOneReduction
 
-theorem slope_one_abc_of_inputs (h : ExplicitAbcInputs) (s : AuxiliaryParameterEstimates) (hCongruences : ExplicitAbc.CongruencesFromIdealApproximation) (hc : fractionalIdealApproximation)
+theorem slope_one_abc_of_inputs (h : ExplicitAbcInputs) (s : SlopeOneReductionSteps) (hCongruences : ExplicitAbc.CongruencesFromIdealApproximation) (hc : fractionalIdealApproximation)
     (hb : fractionalIdealPlaceBounds) (hr : boundedIntegralRemainder) (cert : auxiliaryPolynomialFamilyExists 3 (rootAuxiliaryOffset 3) (certificateDepth 3) (certificateSizeBound 3))
     {E : ℕ → ℕ} {B : ℕ → ℕ → ℕ → ℕ} (hE : ∀ n, 0 < n → 2 ≤ E n)
     (hB : ∀ n a, 0 < n → n ≤ a → uniformGoodPrimeStatement (E n) n a (B n a)) :

@@ -16,11 +16,11 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
-namespace FinitePlace2
-variable {R : GrowthScale} (S : FinitePlace2 R)
+namespace AdmissibleModelData
+variable {R : GrowthScale} (S : AdmissibleModelData R)
 
 private theorem exists_jointBoxLaw {σ : Type} [Fintype σ] {z : σ → ℕ → ℝ} (hz : ∀ α, R.AdmissibleLogWidth (z α)) :
     ∃ Z, R.JointBoxLaw Z z :=
@@ -46,32 +46,32 @@ private theorem exists_reindexed_jointBoxLaw {𝔖 : Set (ℕ → ℝ)} {Q : ∀
 variable {𝔖 : Set (ℕ → ℝ)} (count : 𝔖.Countable)
 include count
 
-private theorem generic_defect_vanishes_on_widths : R.ForGenericSequence fun P => S.exists_geometric_base_change.DefectFreeFamilies (.fin P) 𝔖 := by
-  have hGeneric8 := generic_for_countable_widths count (Q := fun _ Z _ P => S.exists_geometric_base_change.DefectVanishesOn (.fin P) (Set.range (S.K Z)))
+private theorem generic_defect_vanishes_on_widths : R.ForGenericSequence fun P => S.heightModel.DefectFreeFamilies (.fin P) 𝔖 := by
+  have hGeneric8 := generic_for_countable_widths count (Q := fun _ Z _ P => S.heightModel.DefectVanishesOn (.fin P) (Set.range (S.K Z)))
     fun _ _ _ hDataZ => ScaledLimitSetup.isFlat_range_of_graded (.of_joint_box_law hDataZ)
   refine (hGeneric8.and2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨h, hP⟩ σ _ Z z hDataZ hz => ?_
   obtain ⟨m, e, Z₀, hZMem11, hDependsRight, clean⟩ := exists_reindexed_jointBoxLaw h hDataZ hz
-  exact S.exists_geometric_base_change.isFlat_range_of_same_level hP hDependsRight hDataZ (S.exists_geometric_base_change.isFlat_range_comp_equiv (.of_joint_box_law hZMem11) e clean)
+  exact S.heightModel.isFlat_range_of_same_level hP hDependsRight hDataZ (S.heightModel.isFlat_range_comp_equiv (.of_joint_box_law hZMem11) e clean)
 
 private theorem generic_defect_vanishes_on_sum_pair2 : R.ForGenericSequence fun P => ∀ (Z : Fin 2 → IntegerProcess) z, R.JointBoxLaw Z z → (∀ α, z α ∈ 𝔖) →
     (∀ᶠ i in (R.U : Filter ℕ), R.J i * Real.exp (z 1 i) ≤ Real.exp (z 0 i)) →
-    S.exists_geometric_base_change.DefectVanishesOn (.fin P) (Set.range (S.exists_geometric_base_change.K ![Z 0 + Z 1, Z 0])) := by
+    S.heightModel.DefectVanishesOn (.fin P) (Set.range (S.heightModel.K ![Z 0 + Z 1, Z 0])) := by
   have hGeneric8 : R.ForGenericSequence fun P => ∀ z ∈ {z : Fin 2 → ℕ → ℝ | ∀ α, z α ∈ 𝔖}, (∀ α, R.AdmissibleLogWidth (z α)) →
       (∀ᶠ i in (R.U : Filter ℕ), R.J i * Real.exp (z 1 i) ≤ Real.exp (z 0 i)) →
-      ∃ Z, R.JointBoxLaw Z z ∧ S.exists_geometric_base_change.DefectVanishesOn (.fin P) (Set.range (S.K ![Z 0 + Z 1, Z 0])) := by
-    refine .forall_mem_countable (Set.countable_pi fun _ => count) fun z _ => .imp_of_const fun hz => .imp_of_const fun importedHeightGapProof => ?_
+      ∃ Z, R.JointBoxLaw Z z ∧ S.heightModel.DefectVanishesOn (.fin P) (Set.range (S.K ![Z 0 + Z 1, Z 0])) := by
+    refine .forall_mem_countable (Set.countable_pi fun _ => count) fun z _ => .imp_of_const fun hz => .imp_of_const fun hScaleSeparation => ?_
     obtain ⟨Z, hDataZ⟩ := exists_jointBoxLaw hz
-    exact (ScaledLimitSetup.isFlat_range_of_graded (HeightModel.graded_add_pair hDataZ importedHeightGapProof)).mono fun P hP => ⟨Z, hDataZ, hP⟩
-  refine (hGeneric8.and2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨h, hP⟩ Z z hDataZ hz importedHeightGapProof => ?_
-  obtain ⟨Z₀, hZMem11, clean⟩ := h z hz hDataZ.2.1 importedHeightGapProof
-  exact S.exists_geometric_base_change.isFlat_pair_of_same_level hP hZMem11 hDataZ importedHeightGapProof clean
+    exact (ScaledLimitSetup.isFlat_range_of_graded (HeightModel.graded_add_pair hDataZ hScaleSeparation)).mono fun P hP => ⟨Z, hDataZ, hP⟩
+  refine (hGeneric8.and2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨h, hP⟩ Z z hDataZ hz hScaleSeparation => ?_
+  obtain ⟨Z₀, hZMem11, clean⟩ := h z hz hDataZ.2.1 hScaleSeparation
+  exact S.heightModel.isFlat_pair_of_same_level hP hZMem11 hDataZ hScaleSeparation clean
 
 private theorem generic_balanced_width_pairs (hn : 0 < R.n) : R.ForGenericSequence fun P => ∀ w ∈ 𝔖, ∀ w' ∈ 𝔖,
-    ScaledLimitSetup.DegreeBalance R w w' → S.exists_geometric_base_change.ForwardStep (.fin P) 𝔖 w w' := by
+    ScaledLimitSetup.DegreeBalance R w w' → S.heightModel.ForwardStep (.fin P) 𝔖 w w' := by
   have hGeneric8 := generic_for_countable_widths count (Q := fun _ Z z P => ∀ α γ, α ≠ γ → ScaledLimitSetup.DegreeBalance R (z α) (z γ) →
-      S.exists_geometric_base_change.shearInvariant (.fin P) (constantLift P) Z α γ)
-    fun _ _ _ hDataZ => .all fun _ => .all fun _ => .imp_of_const fun hNonzero => .imp_of_const fun importedHeightGapProof => ScaledLimitSetup.generic_finite_shear_of_balance hn hDataZ hNonzero importedHeightGapProof
-  refine (hGeneric8.and2 GrowthScale.eventually_mem_prime_range).mono fun P ⟨h, joinShiftedUnit⟩ w hw w' hw' importedHeightGapProof σ _ _ Z z α γ a hNonzero hDataZ hα hγ hCond ha => ?_
+      S.heightModel.shearInvariant (.fin P) (asIntegerSequence P) Z α γ)
+    fun _ _ _ hDataZ => .all fun _ => .all fun _ => .imp_of_const fun hNonzero => .imp_of_const fun hDegreeBalance => ScaledLimitSetup.generic_finite_shear_of_balance hn hDataZ hNonzero hDegreeBalance
+  refine (hGeneric8.and2 GrowthScale.eventually_mem_prime_range).mono fun P ⟨h, joinShiftedUnit⟩ w hw w' hw' hDegreeBalance σ _ _ Z z α γ a hNonzero hDataZ hα hγ hCond ha => ?_
   subst hα hγ
   have hz : ∀ δ, z δ ∈ 𝔖 := fun δ => by
     by_cases h₁ : δ = α
@@ -80,16 +80,16 @@ private theorem generic_balanced_width_pairs (hn : 0 < R.n) : R.ForGenericSequen
     · rwa [h₂]
     exact hCond δ h₁ h₂
   obtain ⟨m, e, Z₀, hZMem11, hDependsRight, step⟩ := exists_reindexed_jointBoxLaw h hDataZ hz
-  have size := Exists.intro _ (importedHeightGapProof.coordinate2 hDependsRight hNonzero joinShiftedUnit)
-  exact S.exists_geometric_base_change.shearInvariant_of_same_level (GrowthScale.withinBounds_of_mem_prime_range joinShiftedUnit) hDependsRight hDataZ hNonzero size (S.exists_geometric_base_change.shearInvariant_comp_equiv (.of_joint_box_law hZMem11) e hNonzero
-    size (step _ _ (e.injective.ne hNonzero) (by simpa using importedHeightGapProof))) a ha
+  have size := Exists.intro _ (hDegreeBalance.coordinate2 hDependsRight hNonzero joinShiftedUnit)
+  exact S.heightModel.shearInvariant_of_same_level (GrowthScale.withinBounds_of_mem_prime_range joinShiftedUnit) hDependsRight hDataZ hNonzero size (S.heightModel.shearInvariant_comp_equiv (.of_joint_box_law hZMem11) e hNonzero
+    size (step _ _ (e.injective.ne hNonzero) (by simpa using hDegreeBalance))) a ha
 
 omit count in
 theorem curve_point_gives_solution (hn : 0 < R.n) :
-    ∀ 𝔖 : Set (ℕ → ℝ), 𝔖.Countable → ∃ 𝒢 : ℕ → Finset ℕ, (∀ i, 𝒢 i ⊆ R.joinShiftedUnit i) ∧
+    ∀ 𝔖 : Set (ℕ → ℝ), 𝔖.Countable → ∃ 𝒢 : ℕ → Finset ℕ, (∀ i, 𝒢 i ⊆ R.primeWindow i) ∧
     {p : ℕ × ℕ | p.2 ∈ 𝒢 p.1} ∈ R.primeDensityFilter ∧ ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ 𝒢 i) →
-      S.exists_geometric_base_change.Good 𝔖 P := fun _ count =>
+      S.heightModel.Good 𝔖 P := fun _ count =>
   ((S.generic_defect_vanishes_on_widths count).and2 ((S.generic_defect_vanishes_on_sum_pair2 count).and2 (S.generic_balanced_width_pairs count hn))).exists_finset_witness
-end FinitePlace2
+end AdmissibleModelData
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

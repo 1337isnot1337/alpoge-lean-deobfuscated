@@ -1543,9 +1543,9 @@ w294710	mul_mem_weightAtMost	declaration	project-11	P.M28137	101	RationalAbc/Mem
 w295084	constantH	block	project-05	P.M44363	11	Statements.EffectiveFaltingsCosets	349
 w295084	importedConstantH	alias	project-05	Statements.EffectiveFaltingsCosetsProved	126	EntryPoints/project-05/EffectiveFaltingsCosets.lean	49
 w295084	importedConstantH	alias	project-05	Statements.FueterPolyaConjectureProvedB	25	EntryPoints/project-05/FueterPolyaConjectureB.lean	26
-w295491	simpleDominantPositivityProof	alias	project-03	Statements.SkolemPositivityProved	48	EntryPoints/project-03/SkolemPositivity.lean	27
-w295491	simpleDominantPositivityProof	body	project-03	Statements.SkolemPositivityProved	48	EntryPoints/project-03/SkolemPositivity.lean	106
-w295491	simpleDominantPositivityProof	body	project-03	Statements.SkolemPositivityProved	61	EntryPoints/project-03/SkolemPositivity.lean	120
+w295491	dominantDegreeZeroNonnegativityDeciders	alias	project-03	Statements.SkolemPositivityProved	48	EntryPoints/project-03/SkolemPositivity.lean	27
+w295491	dominantDegreeZeroNonnegativityDeciders	body	project-03	Statements.SkolemPositivityProved	48	EntryPoints/project-03/SkolemPositivity.lean	106
+w295491	dominantDegreeZeroNonnegativityDeciders	body	project-03	Statements.SkolemPositivityProved	61	EntryPoints/project-03/SkolemPositivity.lean	120
 w295783	constructCoefficientProjections	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	73
 w295783	constructCoefficientProjections	declaration	project-11	P.M76710	335	Integration/CoefficientProjections.lean	379
 w295832	importedPositivityOrderFive	alias	project-03	Statements.SkolemPositivityProved	39	EntryPoints/project-03/SkolemPositivity.lean	54
@@ -1780,8 +1780,8 @@ w351699	subspaceSimplePositivityProof	body	project-03	Statements.SkolemPositivit
 w351699	subspaceSimplePositivityProof	body	project-03	Statements.SkolemPositivityProved	74	EntryPoints/project-03/SkolemPositivity.lean	136
 w352401	measurableSet_outerRegion	declaration	project-11	P.M59107	30	RationalAbc/LocalEstimate/FlatBoxes.lean	92
 w352827	sourceTowerConst	alias	project-11	Statements.ClassGroupsAndFieldsProved	23	EntryPoints/project-11/ClassGroupsAndFields.lean	17
-w353361	compositumIdentity	alias	project-zeros	Statements.DedekindConjectureProvedE	90	EntryPoints/project-zeros/DedekindConjectureE.lean	12
-w353361	compositumIdentity	body	project-zeros	Statements.DedekindConjectureProvedE	90	EntryPoints/project-zeros/DedekindConjectureE.lean	98
+w353361	compositum_intersection_quotient_entire	alias	project-zeros	Statements.DedekindConjectureProvedE	90	EntryPoints/project-zeros/DedekindConjectureE.lean	12
+w353361	compositum_intersection_quotient_entire	body	project-zeros	Statements.DedekindConjectureProvedE	90	EntryPoints/project-zeros/DedekindConjectureE.lean	98
 w354107	small_size_lifts	alias	project-11	P.M98521	83	Integration/Lifts.lean	150
 w354107	small_size_lifts	body	project-11	P.M98521	83	Integration/Lifts.lean	207
 w354126	importedClassFormCount	alias	project-03	Statements.SkolemPositivityProved	29	EntryPoints/project-03/SkolemPositivity.lean	44
@@ -2798,8 +2798,8 @@ w674783	coarse_range	declaration	project-11	P.M72799	64	Integration/CellRepresen
 w675897	IntermediateScaleBound	body	project-11	P.M74499	10	RationalAbc/Growth.lean	32
 w675897	IntermediateScaleBound	declaration	project-11	P.M12451	17	RationalAbc/Growth.lean	24
 w677912	geometricPoints	block	project-01	P.M21423	102	Statements.LangSilvermanConjecture	174
-w678157	sourceFewIfBelow	alias	project-07	Statements.PolynomialValuesProvedA	13	EntryPoints/project-07/PolynomialValuesA.lean	12
-w678157	sourceFewIfBelow	body	project-07	Statements.PolynomialValuesProvedA	15	EntryPoints/project-07/PolynomialValuesA.lean	26
+w678157	LandauFewOfBddBelow	alias	project-07	Statements.PolynomialValuesProvedA	13	EntryPoints/project-07/PolynomialValuesA.lean	12
+w678157	LandauFewOfBddBelow	body	project-07	Statements.PolynomialValuesProvedA	15	EntryPoints/project-07/PolynomialValuesA.lean	26
 w679824	dualWeightBelow	declaration	project-11	P.M62496	21	RationalAbc/LocalEstimate/Duality.lean	32
 w680429	HeightAckermannBounds	block	project-02	P.M08516	14	Statements.SharpMordellConjecture	667
 w681323	importedVojtaExplicitProof	alias	project-06	Statements.VojtaConjectureProved	5	EntryPoints/project-06/VojtaConjecture.lean	16
@@ -2969,8 +2969,8 @@ w713586	totalDegree_substPoly_le	declaration	project-11	P.M77618	17	RationalAbc/
 w714041	Inequality	block	project-06	P.M92435	49	Statements.VojtaConjecture	334
 w714486	splitSum	body	project-11	P.M98521	66	Integration/Lifts.lean	168
 w714895	CellRepresentationInput	declaration	project-11	P.M57609	24	Integration/LocalEstimateInputs.lean	72
-w715011	quotientIdentity	alias	project-zeros	Statements.DedekindConjectureProvedC	11	EntryPoints/project-zeros/DedekindConjectureC.lean	12
-w715011	quotientIdentity	body	project-zeros	Statements.DedekindConjectureProvedC	11	EntryPoints/project-zeros/DedekindConjectureC.lean	19
+w715011	zeta_quotient_entire	alias	project-zeros	Statements.DedekindConjectureProvedC	11	EntryPoints/project-zeros/DedekindConjectureC.lean	12
+w715011	zeta_quotient_entire	body	project-zeros	Statements.DedekindConjectureProvedC	11	EntryPoints/project-zeros/DedekindConjectureC.lean	19
 w715738	latticePoints	declaration	project-11	P.M89446	142	RationalAbc/LocalEstimate/BoxGrowth.lean	191
 w715738	periodPoints	block	project-zilber-pink	P.M08830	40	Statements.ZilberPinkHeights	385
 w716735	HeightBelow	block	project-01	P.M21372	10	Statements.LangSilvermanConjecture	283

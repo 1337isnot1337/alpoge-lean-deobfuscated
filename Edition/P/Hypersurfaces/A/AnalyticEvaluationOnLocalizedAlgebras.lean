@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace SmoothHypersurfaces2.LocalizedAnalyticEvaluation
 variable {k : Type} [Field k] [Algebra k ℂ]
 
-theorem compare_of_coordinate_dependence {B E : Type} [CommRing B] [Algebra k B] [Field E] [Algebra k E] (v : B →ₐ[k] E) {c : B} (c0 : v c ≠ 0) : ∃ R : Subalgebra k E,
+theorem exists_localization_subalgebra_and_lift {B E : Type} [CommRing B] [Algebra k B] [Field E] [Algebra k E] (v : B →ₐ[k] E) {c : B} (c0 : v c ≠ 0) : ∃ R : Subalgebra k E,
     (∀ u, u ∈ R ↔ ∃ (n : ℕ) (S : B), v S = v c ^ n * u) ∧ ∀ e : B →ₐ[k] ℂ, (∀ S, v S = 0 → e S = 0) → e c ≠ 0 →
       ∃ ev : R →ₐ[k] ℂ, ∀ (u : R) (n : ℕ) (S : B), v S = v c ^ n * u → ev u = e S / e c ^ n := by
   have hLocalizationLift : ∀ {F : Type} [Field F] [Algebra k F] (e : B →ₐ[k] F), e c ≠ 0 → ∃ Λ : Localization.Away c →ₐ[k] F, ∀ S, Λ (algebraMap _ _ S) = e S := fun e h =>
@@ -38,7 +38,7 @@ theorem compare_of_coordinate_dependence {B E : Type} [CommRing B] [Algebra k B]
     obtain ⟨z, rfl⟩ := Λ.rangeRestrict_surjective u
     exact (AlgHom.liftOfSurjective_apply _ _ _ _ z).trans (key z n S h)
 
-theorem shiftDerivation {A Y ι : Type} [CommRing A] [Algebra k A] [NormedAddCommGroup Y] [NormedSpace ℂ Y] [Fintype ι] (Φ : Y → A →ₐ[k] ℂ) (δ : ι → Derivation k A A) (c : ι → ℂ) {y : Y} (w : Y)
+theorem fderiv_eq_sum_derivation_of_adjoin_eq_top {A Y ι : Type} [CommRing A] [Algebra k A] [NormedAddCommGroup Y] [NormedSpace ℂ Y] [Fintype ι] (Φ : Y → A →ₐ[k] ℂ) (δ : ι → Derivation k A A) (c : ι → ℂ) {y : Y} (w : Y)
     (d : ∀ a, DifferentiableAt ℂ (Φ · a) y) {s : Set A} (hs : Algebra.adjoin k s = ⊤) (h : ∀ a ∈ s, fderiv ℂ (Φ · a) y w = ∑ i, c i * Φ y (δ i a)) (a : A) :
     fderiv ℂ (Φ · a) y w = ∑ i, c i * Φ y (δ i a) := by
   have m : a ∈ Algebra.adjoin k s := hs ▸ trivial

@@ -119,22 +119,22 @@ theorem weighted_tensor_le {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
   refine φ.weighted_value_le (tensor_ne_zero hS hT) fun n σ hp => ?_
   obtain ⟨z, hz⟩ := Function.ne_iff.1 hp
   have hσ := counts_eq_of_slice_ne_zero hz
-  set τ := fun v => left_independent_input_proof Prod.fst (z v)
-  set τ' := fun v => left_independent_input_proof Prod.snd (z v)
-  have heq : ∀ x : ∀ v, Fin n → X v × Y v, (∀ v, left_independent_input_proof (fun a => a) (x v) = σ v) →
+  set τ := fun v => labelCount Prod.fst (z v)
+  set τ' := fun v => labelCount Prod.snd (z v)
+  have heq : ∀ x : ∀ v, Fin n → X v × Y v, (∀ v, labelCount (fun a => a) (x v) = σ v) →
       coordinateSubmodule (fun _ a => a) (tensor2 S T) n σ x =
         coordinateSubmodule (fun _ a => a) S n τ (fun v i => (x v i).1) * coordinateSubmodule (fun _ a => a) T n τ' (fun v i => (x
             v i).2) := by
     intro x hx
-    have h1 : ∀ v, left_independent_input_proof (fun a => a) (fun i => (x v i).1) = τ v := fun v =>
+    have h1 : ∀ v, labelCount (fun a => a) (fun i => (x v i).1) = τ v := fun v =>
       count_eq_of_identity_count_eq Prod.fst ((hx v).trans (hσ v).symm)
-    have h2 : ∀ v, left_independent_input_proof (fun a => a) (fun i => (x v i).2) = τ' v := fun v =>
+    have h2 : ∀ v, labelCount (fun a => a) (fun i => (x v i).2) = τ' v := fun v =>
       count_eq_of_identity_count_eq Prod.snd ((hx v).trans (hσ v).symm)
     rw [slice_eq_pow_of_counts_eq _ _ hx, slice_eq_pow_of_counts_eq _ _ h1, slice_eq_pow_of_counts_eq _ _ h2]
     simp only [scale2, tensor2, prod_mul_distrib]
   have hR : IntRestricts (coordinateSubmodule (fun _ a => a) (tensor2 S T) n σ)
       (tensor2 (coordinateSubmodule (fun _ a => a) S n τ) (coordinateSubmodule (fun _ a => a) T n τ')) :=
-    int_restricts_of_masked_pullback (fun v a => (fun i => (a i).1, fun i => (a i).2)) (fun v a => left_independent_input_proof (fun a => a) a =
+    int_restricts_of_masked_pullback (fun v a => (fun i => (a i).1, fun i => (a i).2)) (fun v a => labelCount (fun a => a) a =
         σ v)
       heq fun x hx => slice_eq_zero_of_counts_ne _ _ hx
   have hS' : coordinateSubmodule (fun _ a => a) S n τ ≠ 0 := fun h => hz (by rw [heq z hσ, h]; simp)
@@ -185,7 +185,7 @@ theorem weighted_tensorPow {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) (wt : ∀ v
   refine φ.weighted_value_le h0 fun m τ hp => ?_
   have := φ.masked_pullback_le_weighted_value (n := m) (T := scale2 n T) (wt := fun v a => ∑ i, wt v (a i)) (w := n *
       frequencyWeight wt τ)
-    (R := scale2 n (coordinateSubmodule (fun _ a => a) T m τ)) (fun v a j i => a i j) (fun v a => ∀ i, left_independent_input_proof (fun x => x)
+    (R := scale2 n (coordinateSubmodule (fun _ a => a) T m τ)) (fun v a j i => a i j) (fun v a => ∀ i, labelCount (fun x => x)
         (a i) = τ v)
     (fun x hx => ?_) (fun x hx => ?_) (fun x hx => ?_) (tensorPow_ne_zero hp n)
   · rw [φ.pow n hp] at this
@@ -211,21 +211,21 @@ private theorem exists_typeClass_decomposition {M : Type} [Fintype M] (T : M →
       coordinateSubmodule (fun _ a => a) (∑ m, T m) n τ = ∑ u, W u ∧
       ∀ u, W u ≠ 0 → (∀ i, T (u i) ≠ 0) ∧ φ.val (W u) + frequencyWeight wt τ ≤ ∑ i, φ.weightedValue (T (u i)) wt := by
   classical
-  refine ⟨fun u z => if ∀ v, left_independent_input_proof (fun a => a) (z v) = τ v then bigTensor (fun i => T (u i)) z else 0, ?_,
+  refine ⟨fun u z => if ∀ v, labelCount (fun a => a) (z v) = τ v then bigTensor (fun i => T (u i)) z else 0, ?_,
       fun u hu => ?_⟩
   · funext z
-    by_cases hz : ∀ v, left_independent_input_proof (fun a => a) (z v) = τ v
+    by_cases hz : ∀ v, labelCount (fun a => a) (z v) = τ v
     · simp [slice_eq_pow_of_counts_eq _ _ hz, Finset.sum_apply, hz, scale2, bigTensor, Fintype.prod_sum]
     · simp only [slice_eq_zero_of_counts_ne _ _ hz, Finset.sum_apply, hz, ↓reduceIte, sum_const_zero]
   obtain ⟨z, hz⟩ := Function.ne_iff.1 hu
-  have hz' : ∀ v, left_independent_input_proof (fun a => a) (z v) = τ v := by by_contra h; exact hz (by simp only [h,
+  have hz' : ∀ v, labelCount (fun a => a) (z v) = τ v := by by_contra h; exact hz (by simp only [h,
       ↓reduceIte, Pi.zero_apply])
   have hT : ∀ i, T (u i) ≠ 0 := fun i h => hz (by
     simp only [hz', implies_true, ↓reduceIte, bigTensor]; exact prod_eq_zero (mem_univ i) (congrFun h _))
   refine ⟨hT, le_trans ?_ (φ.weighted_bigTensor_le T wt u hT)⟩
   simpa using φ.masked_pullback_le_weighted_value (n := 1) (T := bigTensor fun i => T (u i)) (wt := fun v a => ∑ i, wt v
       (a i))
-    (fun v a _ => a) (fun v a => left_independent_input_proof (fun a => a) a = τ v) (fun x hx => by simp [scale2, hx])
+    (fun v a _ => a) (fun v a => labelCount (fun a => a) a = τ v) (fun x hx => by simp [scale2, hx])
     (fun x hx => by simp only [hx, ↓reduceIte]) (fun x hx => by rw [frequency_weight_eq_sum wt hx]; simp) hu
 
 theorem weighted_sum_le_add_log_card {M : Type} [Fintype M] (T : M → (∀ v, X v) → ℚ) (wt : ∀ v, X v → ℝ) {s : ℝ}
@@ -278,7 +278,7 @@ private theorem weighted_sum_le_logSumExp {M : Type} [Fintype M] (T : M → (∀
   refine HasLogSliceBound.weighted_value_le (C := G * Fintype.card M) (fun n τ hp => ?_) hs
   obtain ⟨W, hW, hb⟩ := φ.exists_typeClass_decomposition T wt n τ
   rw [hW] at hp ⊢
-  have := φ.val_sum_le_logSumExp_classes W (fun u m => (⟨left_independent_input_proof (fun a => a) u m, count_lt_length_succ _ _ _⟩ : Fin (n + 1))) hG h0
+  have := φ.val_sum_le_logSumExp_classes W (fun u m => (⟨labelCount (fun a => a) u m, count_lt_length_succ _ _ _⟩ : Fin (n + 1))) hG h0
     (s := fun u => ∑ i, φ.weightedValue (T (u i)) wt) (w := frequencyWeight wt τ) (fun u u' he => ?_) (fun u hu => (hb
         u hu).2) hp
   · have e : ∑ u : Fin n → M, Real.exp ((∑ i, φ.weightedValue (T (u i)) wt) / G) =
@@ -291,7 +291,7 @@ private theorem weighted_sum_le_logSumExp {M : Type} [Fintype M] (T : M → (∀
       (mul_nonneg (Nat.cast_nonneg (Fintype.card M)) (Real.log_nonneg (le_add_of_nonneg_left
           n.cast_nonneg)))
     linarith
-  · have hc : left_independent_input_proof (fun a => a) u = left_independent_input_proof (fun a => a) u' := funext fun m => congrArg Fin.val (congrFun
+  · have hc : labelCount (fun a => a) u = labelCount (fun a => a) u' := funext fun m => congrArg Fin.val (congrFun
       he m)
     exact (sum_eq_sum_mul_count (fun a => a) u fun m => φ.weightedValue (T m) wt).trans
       (by rw [hc]; exact (sum_eq_sum_mul_count (fun a => a) u' fun m => φ.weightedValue (T m) wt).symm)

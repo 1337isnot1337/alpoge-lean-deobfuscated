@@ -8,7 +8,7 @@ import P.MixedShimura.A.AnalyticContinuityAndVanishingTransfer
 
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.hPowLe11
+namespace MixedShimura2.LevelSaturatedSlices
 open Siegel2 MixedShimura2.C Filter Topology MvPolynomial Matrix
 open Siegel2.F (coordForm embed2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -47,9 +47,9 @@ theorem theta_tangent_eq_zero_of_proportional {D Φ Ξ} (h : WeaklySpecialChart 
     simp only [Function.comp, ← e0, embed2, Pi.zero_apply]
     ring
 include G l b in
-theorem hCompact2 (n : TorsionMatrixCompatibility 𝔩 T) (periodLinearMap : ∀ {K}, K ⊆ siegelBlockMatrices g r → IsCompact K → {Z | (∃ γ, FixesLowVectors γ ∧ Z = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T) ∧ (Z ∩ K).Nonempty}.Finite)
-    {x c} (m : x ∈ siegelBlockMatrices g r) (h0 : co M x c ≠ 0) : ∃ K ⊆ siegelBlockMatrices g r ∩ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔩 T), IsCompact K ∧
-    ∀ᶠ u in 𝓝 (embed2 (co M) c x), ∀ z ∈ scheme_bound_of_auxiliary_inputs 𝔩 T, co M z c ≠ 0 → embed2 (co M) c z = u → ∃ p ∈ K, Orthogonal2 (co M p) (co M z) := by
+theorem hCompact2 (n : TorsionMatrixCompatibility 𝔩 T) (periodLinearMap : ∀ {K}, K ⊆ siegelBlockMatrices g r → IsCompact K → {Z | (∃ γ, FixesLowVectors γ ∧ Z = act2 γ.1 '' lieLocus 𝔩 T) ∧ (Z ∩ K).Nonempty}.Finite)
+    {x c} (m : x ∈ siegelBlockMatrices g r) (h0 : co M x c ≠ 0) : ∃ K ⊆ siegelBlockMatrices g r ∩ orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 T), IsCompact K ∧
+    ∀ᶠ u in 𝓝 (embed2 (co M) c x), ∀ z ∈ lieLocus 𝔩 T, co M z c ≠ 0 → embed2 (co M) c z = u → ∃ p ∈ K, NonzeroScalarProportional (co M p) (co M z) := by
   obtain ⟨⟨U, hU, xU⟩, hOffWitnesses⟩ := b.off x m
   choose cc hc using hOffWitnesses
   have o : ∀ i, co M x i ≠ 0 → ∀ᶠ u in 𝓝 (embed2 (co M) c x), u i ≠ 0 := fun i h =>
@@ -57,7 +57,7 @@ theorem hCompact2 (n : TorsionMatrixCompatibility 𝔩 T) (periodLinearMap : ∀
   obtain ⟨K, K1, K2, hKCompact⟩ := local_compact_nhds (((eventually_all_finset U).2 fun i h => o _ (Finset.prod_ne_zero_iff.1 xU i h)).and
     (eventually_all.2 fun i => o _ (hc i)))
   obtain ⟨K', s1, s2, hPreimageSpec⟩ := b.proper K hKCompact fun y h => ⟨⟨U, hU, Finset.prod_ne_zero_iff.2 (K2 h).1⟩, fun o => ⟨_, (K2 h).2 o⟩⟩
-  refine ⟨⋃ Z ∈ {Z | (∃ γ ∈ degree_closure_realization g r M, Z = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T) ∧ (Z ∩ K').Nonempty}, K' ∩ closure Z, Set.iUnion₂_subset ?_,
+  refine ⟨⋃ Z ∈ {Z | (∃ γ ∈ degree_closure_realization g r M, Z = act2 γ.1 '' lieLocus 𝔩 T) ∧ (Z ∩ K').Nonempty}, K' ∩ closure Z, Set.iUnion₂_subset ?_,
     Set.Finite.isCompact_biUnion ((periodLinearMap s1 s2).subset fun _ h => ⟨h.1.imp fun _ u => ⟨fixes_low_of_mem_level_group l u.1, u.2⟩, h.2⟩) fun _ _ =>
       s2.inter_right isClosed_closure, Eventually.mono K1 ?_⟩
   · rintro _ ⟨⟨γ, u, rfl⟩, -⟩ y ⟨hyMem, y2⟩
@@ -67,7 +67,7 @@ theorem hCompact2 (n : TorsionMatrixCompatibility 𝔩 T) (periodLinearMap : ∀
     exact ⟨s1 hyMem, γ, u, z, hzMem, hzEq.symm⟩
   rintro _ h z hz - rfl
   obtain ⟨γ, u, p, hp, rfl⟩ := hPreimageSpec z hz.1 (co M z c)⁻¹ (Set.mem_of_eq_of_mem (funext fun i => (div_eq_inv_mul _ _).symm) h)
-  have : p ∈ act2 γ⁻¹.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T := ⟨_, hz, arithmetic_action_inv_apply2 G l (fixes_low_of_mem_level_group l u) (s1 hp)⟩
+  have : p ∈ act2 γ⁻¹.1 '' lieLocus 𝔩 T := ⟨_, hz, arithmetic_action_inv_apply2 G l (fixes_low_of_mem_level_group l u) (s1 hp)⟩
   exact ⟨p, Set.mem_biUnion ⟨⟨_, inv_mem u, rfl⟩, p, this, hp⟩ ⟨hp, subset_closure this⟩, ((b.mem γ).1 u).2 p (s1 hp)⟩
 theorem eval2 {A κ : Type} (θ : A → κ → ℂ) (x : κ → ℂ) {P : MvPolynomial (κ × κ) ℂ} {k} (h : P.IsHomogeneous k) :
     (fun y => eval (fun k => θ y k.1 * x k.2) P) ∈ coordForm θ :=
@@ -75,9 +75,9 @@ theorem eval2 {A κ : Type} (θ : A → κ → ℂ) (x : κ → ℂ) {P : MvPoly
     funext fun y => RingHom.congr_fun (g := (eval (θ y)).comp (aeval fun k : κ × κ => X k.1 * C (x k.2) : _ →ₐ[ℂ] _).toRingHom)
       (ringHom_ext (by simp) (by simp)) P⟩
 include l f in
-theorem cast_val_of_dvd (g : ℕ) : FrobeniusData fun M => ∀ r (𝔩 : Lie (g + r)) T, TorsionMatrixCompatibility 𝔩 T → ∃ s, ∀ z ∈ siegelBlockMatrices g r,
-    (∀ f ∈ coordForm (co M), (∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔩 T, f y = 0) → f z = 0) → ∃ δ : SubFamily (g + r), (TorsionMatrixCompatibility 𝔩 (act2 δ.1 s) ∧ hFinMod 𝔩 (act2 δ.1 s) = hFinMod 𝔩 T) ∧
-      ∃ γ ∈ degree_closure_realization g r M, act2 γ.1 z ∈ scheme_bound_of_auxiliary_inputs 𝔩 (act2 δ.1 s) := FrobeniusData.mono (f.modelPairs g) fun M _ pr r 𝔩 T n => by
+theorem cast_val_of_dvd (g : ℕ) : EventuallyOnPositiveMultiples fun M => ∀ r (𝔩 : Lie (g + r)) T, TorsionMatrixCompatibility 𝔩 T → ∃ s, ∀ z ∈ siegelBlockMatrices g r,
+    (∀ f ∈ coordForm (co M), (∀ y ∈ lieLocus 𝔩 T, f y = 0) → f z = 0) → ∃ δ : SubFamily (g + r), (TorsionMatrixCompatibility 𝔩 (act2 δ.1 s) ∧ hFinMod 𝔩 (act2 δ.1 s) = hFinMod 𝔩 T) ∧
+      ∃ γ ∈ degree_closure_realization g r M, act2 γ.1 z ∈ lieLocus 𝔩 (act2 δ.1 s) := EventuallyOnPositiveMultiples.mono (f.modelPairs g) fun M _ pr r 𝔩 T n => by
   obtain ⟨𝔭, p, q⟩ := (l.hMatrixInput g r).2.1
   have m := (q T n.1).1.admissible_inf_normalizer l n
   have le : 𝔩 ≤ 𝔭 ⊓ 𝔩.normalizer := le_inf (fun A u => (p A).2 (n.2.1 A u)) 𝔩.le_normalizer
@@ -97,4 +97,4 @@ theorem cast_val_of_dvd (g : ℕ) : FrobeniusData fun M => ∀ r (𝔩 : Lie (g 
   have e := (l.indepBound g r _ 𝔩 𝔮 ⊥ 𝔲 _ _ sl ub c1 hDeltaSpec c2).2.1
   rw [s2.mixed_dim_eq_kernel_add_projected l c2, m.mixed_dim_eq_kernel_add_projected l c1, ← (l.indepBound g r _ 𝔩 𝔮 ⊥ 𝔲 _ _ sl ub m s1 s2).2.1] at e
   exact ⟨δ, ⟨t.1, t.2.2.trans (add_left_cancel e)⟩, γ, u, t.2.1.ge (mem_own_lie_domain 𝔩 c1.1)⟩
-end MixedShimura2.hPowLe11
+end MixedShimura2.LevelSaturatedSlices

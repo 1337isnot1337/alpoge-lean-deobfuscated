@@ -22,7 +22,7 @@ theorem geometric_point_of_estimates : GeometricPointStep := by
   obtain ⟨d, hd, hd'⟩ := rowSchedule L Ω t hB
   obtain ⟨a, ⟨ha, -⟩, -⟩ := (k.pairing Ω F D.X).1 d 0
   obtain ⟨c, hc⟩ := (ta Ω S.s S.r n' p D.b D.u).1 htan d
-  have hka : C.twelveLambdaSubMeanDelta ≤ mean2 fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1) := by
+  have hka : C.twelveLambdaSubMeanDelta ≤ mean2 fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.cappedLocalBound (valuationToAbsoluteValue β.1) := by
     refine fb L Ω F t hB hg C S.r ξ d a hd hd' ha ?_ _ hs ?_
     · rw [hC]
       intro η hη h0
@@ -33,13 +33,13 @@ theorem geometric_point_of_estimates : GeometricPointStep := by
       rw [h2 d a ha η hη, this, Finset.sum_eq_zero fun a _ => by rw [← hξ a η hη, h0, mul_zero], neg_zero]
     · rw [hC]
       intro β
-      rcases min_choice ((2 * S.g - 2) * exists_prime_valuation_of_not_integral (valuationToAbsoluteValue β.1) D.discriminant_estimates_le_bound.b D.discriminant_estimates_le_bound.u S.r) (⨅ ν, D.discriminant_estimates_le_bound.localBranchBound (valuationToAbsoluteValue β.1) ν) with h | h
+      rcases min_choice ((2 * S.g - 2) * logSupDividedDifferenceDet (valuationToAbsoluteValue β.1) D.toAuxiliaryCoordinates.b D.toAuxiliaryCoordinates.u S.r) (⨅ ν, D.toAuxiliaryCoordinates.localBranchBound (valuationToAbsoluteValue β.1) ν) with h | h
       · have := lc L Ω F t hB D.X β hg S.s D.b hD.branch S.r D.u ξ hξ
         rw [hD.genus2] at this
         rw [AuxiliaryCoordinates2.cappedLocalBound, h]
         exact this
       · have : Nonempty (Fin S.g) := ⟨⟨0, by have := hD.low.1; omega⟩⟩
-        obtain ⟨ν, hν⟩ := exists_eq_ciInf_of_finite (f := fun ν => D.discriminant_estimates_le_bound.localBranchBound (valuationToAbsoluteValue β.1) ν)
+        obtain ⟨ν, hν⟩ := exists_eq_ciInf_of_finite (f := fun ν => D.toAuxiliaryCoordinates.localBranchBound (valuationToAbsoluteValue β.1) ν)
         have := hB.char
         have hu : valuationToAbsoluteValue β.1 (S.L.factorial : Ω) = 1 := by
           have := β.2.1 (S.L.factorial : L) (Nat.cast_ne_zero.mpr S.L.factorial_ne_zero)
@@ -51,22 +51,22 @@ theorem geometric_point_of_estimates : GeometricPointStep := by
   have hm : (2 : ℤ) ≤ S.m := by exact_mod_cast hD.low.2.2.2
   obtain ⟨v1, v2⟩ := transferHeight L Ω F t hB hg C S.s S.L' S.m S.M' _ D.b D.Q' D.f (hC ▸ hD.branch) (by omega)
     (hC ▸ hD.vanishing_weights.2.1) (hC ▸ hD.progressionPlaces.2.1) (hC ▸ hD.basis.1) (k.elimination4 L Ω F t hB hg C _ hm).1
-    (fun β => D.discriminant_estimates_le_bound.determinantNorm (valuationToAbsoluteValue β.1)) fun β => by rw [hC]; rfl
+    (fun β => D.toAuxiliaryCoordinates.determinantNorm (valuationToAbsoluteValue β.1)) fun β => by rw [hC]; rfl
   obtain ⟨n1, hn1, -⟩ := no L Ω F t hB hg C
   obtain ⟨hTransferFst, hTransferSnd⟩ := transferHeight L Ω F t hB hg C S.s S.L₁ 1 S.M₁ _ D.b D.Q₁ D.f₁ (hC ▸ hD.branch) one_pos
-    (hC ▸ hD.vanishing_weights.2.2) (hC ▸ hD.progressionPlaces.2.2) (hC ▸ hD.basis.2) n1 (fun β => D.discriminant_estimates_le_bound.baseVolume (valuationToAbsoluteValue β.1)) fun β => by rw [hC]; rfl
+    (hC ▸ hD.vanishing_weights.2.2) (hC ▸ hD.progressionPlaces.2.2) (hC ▸ hD.basis.2) n1 (fun β => D.toAuxiliaryCoordinates.baseVolume (valuationToAbsoluteValue β.1)) fun β => by rw [hC]; rfl
   have mu := (k.extension10 L Ω F t hB hg C).2.2 _ hm
   have hMean := k.degreeSub.mean L Ω t hB
   set x : ℝ := S.m * (S.m - 1) / 2 with hx
-  have s1 : IsAdmissiblePlaceFunction (x • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) := hMean.map₂ (fun a _ => x * a) _ _ (by simp) hs hs
-  have s2 : IsAdmissiblePlaceFunction ((-1 : ℝ) • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.baseVolume (valuationToAbsoluteValue β.1)) :=
+  have s1 : IsAdmissiblePlaceFunction (x • fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.cappedLocalBound (valuationToAbsoluteValue β.1)) := hMean.map₂ (fun a _ => x * a) _ _ (by simp) hs hs
+  have s2 : IsAdmissiblePlaceFunction ((-1 : ℝ) • fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.baseVolume (valuationToAbsoluteValue β.1)) :=
     hMean.map₂ (fun a _ => -1 * a) _ _ (by simp) hTransferFst hTransferFst
-  have hAffineComb : IsAdmissiblePlaceFunction ((x • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) + fun β => D.discriminant_estimates_le_bound.determinantNorm (valuationToAbsoluteValue β.1)) :=
+  have hAffineComb : IsAdmissiblePlaceFunction ((x • fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.cappedLocalBound (valuationToAbsoluteValue β.1)) + fun β => D.toAuxiliaryCoordinates.determinantNorm (valuationToAbsoluteValue β.1)) :=
     hMean.map₂ (fun a b => a + b) _ _ (by simp) s1 v1
-  have e : (fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.auxiliary_structure_of_components (valuationToAbsoluteValue β.1)) = ((x • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) +
-      fun β => D.discriminant_estimates_le_bound.determinantNorm (valuationToAbsoluteValue β.1)) + (-1 : ℝ) • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.baseVolume (valuationToAbsoluteValue β.1) := by
+  have e : (fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.localDetVolumeTerm (valuationToAbsoluteValue β.1)) = ((x • fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.cappedLocalBound (valuationToAbsoluteValue β.1)) +
+      fun β => D.toAuxiliaryCoordinates.determinantNorm (valuationToAbsoluteValue β.1)) + (-1 : ℝ) • fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.baseVolume (valuationToAbsoluteValue β.1) := by
     funext β
-    simp only [AuxiliaryCoordinates2.auxiliary_structure_of_components, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [AuxiliaryCoordinates2.localDetVolumeTerm, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
   have hx0 : 0 ≤ x := by
     have : (2 : ℝ) ≤ S.m := by exact_mod_cast hm

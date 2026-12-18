@@ -71,11 +71,11 @@ theorem isCompl_step_of_no_atom2 (h : IsOpposite x x') {a : ℝ} (ha : x.extende
 
 private def strictUpperIndicator (c : ℝ) : ℝ → ℝ := fun b => if c < b then 1 else 0
 
-private theorem admissible_strict_threshold (c : ℝ) : FrobeniusData (strictUpperIndicator c) where
+private theorem admissible_strict_threshold (c : ℝ) : MonotoneWithLinearGrowth (strictUpperIndicator c) where
   mono b d _ := by
     unfold strictUpperIndicator
     split_ifs <;> linarith
-  card_weightLevel_sqrt_growth := ⟨1, fun b => by
+  linear_growth := ⟨1, fun b => by
     unfold strictUpperIndicator
     split_ifs <;> simp
     positivity⟩
@@ -84,7 +84,7 @@ private theorem one_le_strict_threshold_iff {c b : ℝ} : 1 ≤ strictUpperIndic
   unfold strictUpperIndicator
   split_ifs <;> simp [*]
 
-private theorem frobenius_data_id : FrobeniusData (id : ℝ → ℝ) :=
+private theorem frobenius_data_id : MonotoneWithLinearGrowth (id : ℝ → ℝ) :=
   ⟨monotone_id, 1, fun a => by simp only [id, one_mul]; linarith⟩
 
 theorem isCompl_step_iSup_gt_neg (h : IsOpposite x x') (a : ℝ) : IsCompl (x.step a) (⨆ b ∈ Ioi (-a), x'.step b) := by
@@ -139,7 +139,7 @@ theorem opposite_of_dense_isCompl {D : Set ℝ} (hD : Dense D)
   · obtain ⟨a, ha, h1, h2⟩ := htd.exists_between (show -p.2 < p.1 by linarith)
     exact (hp ⟨a, ha⟩).1 ⟨h2.le, by simp only; linarith⟩
 
-theorem isOpposite_comp_reflected (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : FrobeniusData φ) (hφ' : FrobeniusData fun a => -φ (-a)) :
+theorem isOpposite_comp_reflected (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hφ' : MonotoneWithLinearGrowth fun a => -φ (-a)) :
     IsOpposite (comp φ hφ x) (comp _ hφ' x') := by
   have hPhiMeas := hφ.mono.measurable
   have hPhiMeasurable := hφ'.mono.measurable

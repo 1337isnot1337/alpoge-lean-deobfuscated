@@ -63,7 +63,7 @@ theorem double_block_lift_weight {w : ℕ → ℤ} {G : Condition p m} (h : X.La
   exact (h.map ((g _ fun _ => by omega).sub2 (g _ fun _ => by omega))).sup2
     (h.map ((g _ fun _ => by omega).smul _))
 
-theorem exists_power_series_correction {G : Condition p m} (h : X.LatticeExpr Nat.cast G) :
+theorem map_shift_sub_id_sup_p_smul {G : Condition p m} (h : X.LatticeExpr Nat.cast G) :
     X.LatticeExpr Nat.cast
       (G.map (reindex2 p m (· + 1) - LinearMap.id) ⊔
         G.map ((p : ZMod (p ^ (m + 1))) • LinearMap.id)) := by

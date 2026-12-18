@@ -98,7 +98,7 @@ theorem exists_reduced_profile_split_approx : ∃ c : ℕ, ∀ (w : Setup2) (ω 
   have hfin : ∀ v, w.A.isFiniteBasic (g v • z) := fun v => by
     rw [EquivariantModel.smul_eq_actOn]; exact hZDef.modularAction _
   have hint : ∀ v, LocalModels.IsIntegerStep (g v • z) R := fun v => by
-    rw [EquivariantModel.smul_eq_actOn]; exact AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction hGraded _
+    rw [EquivariantModel.smul_eq_actOn]; exact AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction hGraded _
   set E := Branch2.branchIntegralSupportData (fun v => g v • z) R hfin hint with hEEq
   have hEz : ∀ v, E.z v = g v • z := fun v => rfl
   have hMappedLift : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1] := fun v => rfl

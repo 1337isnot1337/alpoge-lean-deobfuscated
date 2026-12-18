@@ -43,7 +43,7 @@ theorem exists_conj_diagonal_of_semisimple (hSignSq : FiniteGrowthAlgebra.triple
   rw [q]
   exact ⟨r, r1, r', hPowLe45, hRespectsZero, r2, t, ht, σ.rank.ge.trans (Finset.card_le_card u), fun p i a b => a (Finset.mem_filter.1
     ((Finset.eq_of_subset_of_card_le u (p.trans σ.rank.ge)).ge (Finset.mem_filter.2 ⟨Finset.mem_univ i, b⟩))).2⟩
-theorem normalize_with_positions (hSignSq : FiniteGrowthAlgebra.tripleNormLimit) (F : Subfield ℂ) (g : SquareMatrix n F) (hg : g.map (algebraMap F ℂ) ∈ G H ⊤ (⊤ : Subring ℂ)) {P P' d} (e : P * P' = 1)
+theorem exists_algebraic_torus_conj_of_diagonalizable (hSignSq : FiniteGrowthAlgebra.tripleNormLimit) (F : Subfield ℂ) (g : SquareMatrix n F) (hg : g.map (algebraMap F ℂ) ∈ G H ⊤ (⊤ : Subring ℂ)) {P P' d} (e : P * P' = 1)
     (f : g.map (algebraMap F ℂ) * P = P * diagonal d) : ∃ ϱ ∈ G H ⊤ (⊤ : Subring ℂ), (∀ i j, IsAlgebraic F (ϱ i j)) ∧
       (∀ τ : ℂ ≃+* ℂ, (∀ a : F, τ a = a) → ϱ⁻¹ * ϱ.map τ ∈ N H ⊤ ⊤) ∧
       ∀ b ∈ G H ⊤ (⊤ : Subring ℂ), (∀ v, g.map (algebraMap F ℂ) *ᵥ v = v → b *ᵥ v = v) → ϱ⁻¹ * b * ϱ ∈ T H ⊤ := by
@@ -109,7 +109,7 @@ theorem exists_common_torus_conjugator (hSignSq : FiniteGrowthAlgebra.tripleNorm
   obtain ⟨P, P', d, u, f⟩ := exists_simultaneous_diagonalization3 j cm s
   obtain ⟨_, ⟨g1, g, rfl⟩, γ, g2, hGammaEq⟩ := exists_common_diagonal_element _ (m none) (f none) (fun a => j (some a)) (fun a => d (some a)) Finset.univ fun a _ =>
     ⟨m _, f _, fun i _ => eq_one_of_root_of_unity_near_one v.add7 v.hp.1 v.hp.2 hp (eigenvalue_le_of_entries_le v.add7 u (pow_mul_eq_mul_diagonal_pow (sub_one_mul_eq_mul_diagonal_sub_one (f _)) n) (hProd5 a) i)⟩
-  obtain ⟨ϱ, r1, r2, hPowLe45, hRespectsZero⟩ := normalize_with_positions σ hSignSq F g g1 u g2
+  obtain ⟨ϱ, r1, r2, hPowLe45, hRespectsZero⟩ := exists_algebraic_torus_conj_of_diagonalizable σ hSignSq F g g1 u g2
   refine ⟨ϱ, r1, r2, hPowLe45, fun a => hRespectsZero _ (m a).1 fun v t => sub_one_mulVec_eq_zero_iff.1 (mulVec_eq_zero_of_diag_zero_imp u (sub_one_mul_eq_mul_diagonal_sub_one g2) (sub_one_mul_eq_mul_diagonal_sub_one (f a))
     (fun i s => sub_eq_zero.2 ?_) (sub_one_mulVec_eq_zero_iff.2 t))⟩
   cases a
@@ -148,6 +148,6 @@ theorem tor (hSignSq : FiniteGrowthAlgebra.tripleNormLimit) (boundedFibers : bou
     ⟨fb, hRespectsZero none⟩, fun a m => ⟨(hS a m).2.2.1, hRespectsZero (some ⟨a, m⟩)⟩⟩
   obtain ⟨x, hx⟩ := (hOutputLast ⟨a.1, a.2.1⟩).1 (Subtype.ext ((e.hK.1 _).trans a.2.2)) ε ε0
   rw [show τ a - a = τ (a - x) - (a - x) by simp, zero_add]
-  exact (forall_mem_countable e.v.add7 ε0.le).sub_mem ((t _).trans_le hx.le) hx.le⟩
+  exact (closedBallAddSubgroup e.v.add7 ε0.le).sub_mem ((t _).trans_le hx.le) hx.le⟩
 
 end PureShimura2.BinaryField

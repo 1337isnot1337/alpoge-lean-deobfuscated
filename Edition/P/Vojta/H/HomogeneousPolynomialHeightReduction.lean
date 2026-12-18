@@ -2,6 +2,9 @@
 Combines a height inequality for homogeneous polynomial maps with weighted elimination
 bounds, using partial derivative estimates and determinants that recover individual
 coordinates.
+Warning: `hIndexWeightEq` carries two meanings here. In one proof it bounds the total
+degree of a polynomial. In another it bounds an exponent sum by the total degree. The
+name stays because one archive local carries one reading name.
 -/
 
 module

@@ -36,7 +36,7 @@ theorem shiftChainCondition_of_large_moduli {w : Setup2 L} {ω : PrimeWeights2} 
     obtain ⟨I, hI⟩ := Loc.comp hX.1 fun v => v α.1
     exact ⟨I, fun o o' ho => by
       have h' : X α.1 o = X α.1 o' := hI ho
-      show α.2 • lift2 (w.right_independent_of_basis_change 1) (X α.1 o) = α.2 • lift2 (w.right_independent_of_basis_change 1) (X α.1 o')
+      show α.2 • lift2 (w.galoisConjugateBasis 1) (X α.1 o) = α.2 • lift2 (w.galoisConjugateBasis 1) (X α.1 o')
       rw [h']⟩
   refine ⟨hV, hcard, fun P hP => ⟨(hA P hP).1, (hA P hP).2, hACondition P hP, ?_⟩⟩
   have hSp : P ∈ w.SubFamily := hω (Finset.mem_coe.2 hP)

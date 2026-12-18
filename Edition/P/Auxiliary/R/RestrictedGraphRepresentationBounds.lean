@@ -127,24 +127,24 @@ lemma HasGraphOn.binomialRowFactor [Fintype μ] (h : HasGraphOn TaggedIndex s g)
 
 lemma hasGraphSizeBound.weight_le_indicator {J : Type} [Fintype J] {w : ℕ} (n : ℕ) {act : (ι → F) → J → F} (ha : ∀ j, DependsOnOneCoord (act · j))
     (hIndexJ : card J < 2 ^ w) : hasGraphSizeBound (20 * (card J + 1) * (w + 1)) fun x (_ : Unit) => indicator2 (wt (act x) ≤ n) := by
-  have hct : ∀ x t, height_bound_of_offdiag (act x · = 1) t < 2 ^ w := fun x t =>
+  have hct : ∀ x t, prefixCount (act x · = 1) t < 2 ^ w := fun x t =>
     (Finset.card_le_univ _).trans_lt (by simpa using hIndexJ)
   have hwt : ∀ x, wt (act x) ≤ card J := fun x => (Finset.card_le_univ _).trans (by simp)
   have H := elim_unique_witness (B := Fin (card J + 1) × Fin w)
-    (p := fun z : (ι ⊕ Unit) ⊕ (Fin (card J + 1) × Fin w) → F => (∀ t, binaryEncode (fun i => z (.inr (t, i))) = height_bound_of_offdiag (act (fun i => z (.inl (.inl i))) · = 1) t) ∧
+    (p := fun z : (ι ⊕ Unit) ⊕ (Fin (card J + 1) × Fin w) → F => (∀ t, binaryEncode (fun i => z (.inr (t, i))) = prefixCount (act (fun i => z (.inl (.inl i))) · = 1) t) ∧
       (z (.inl (.inr ())) = 1 ↔ binaryEncode (fun i => z (.inr (Fin.last _, i))) < binaryEncode (binaryDecode w (min n (card J))) ∨
         binaryEncode (fun i => z (.inr (Fin.last _, i))) = binaryEncode (binaryDecode w (min n (card J))) ∧ (1 : F) = 1))
     (indicator_and (prefix_count_circuit (fun j => (ha j).reindex2 _) fun _ _ => DependsOnOneCoord.coord3 _)
       (Carry2.binary_lt_with_carry w (fun _ => DependsOnOneCoord.coord3 _) (fun _ => DependsOnOneCoord.const _) (DependsOnOneCoord.const _) (DependsOnOneCoord.coord3 _)))
-    (fun (y : ι ⊕ Unit → F) pairArg => binaryDecode w (height_bound_of_offdiag (act (fun i => y (.inl i)) · = 1) pairArg.1) pairArg.2)
+    (fun (y : ι ⊕ Unit → F) pairArg => binaryDecode w (prefixCount (act (fun i => y (.inl i)) · = 1) pairArg.1) pairArg.2)
     (q := fun y : ι ⊕ Unit → F => (fun k => y (.inr k)) = fun _ => indicator2 (wt (act fun i => y (.inl i)) ≤ n)) ?_
   · refine of_size_le H ?_
     simp only [Fintype.card_prod, Fintype.card_fin]
     nlinarith
   · intro y b
     simp only [Sum.elim_inl, Sum.elim_inr]
-    have hb : (∀ t, binaryEncode (fun i => b (t, i)) = height_bound_of_offdiag (act (fun i => y (.inl i)) · = 1) t) ↔
-        b = fun pairArg => binaryDecode w (height_bound_of_offdiag (act (fun i => y (.inl i)) · = 1) pairArg.1) pairArg.2 := by
+    have hb : (∀ t, binaryEncode (fun i => b (t, i)) = prefixCount (act (fun i => y (.inl i)) · = 1) t) ↔
+        b = fun pairArg => binaryDecode w (prefixCount (act (fun i => y (.inl i)) · = 1) pairArg.1) pairArg.2 := by
       constructor
       · intro H; funext ⟨t, i⟩; rw [← eq_binaryDecode_of_encode_eq (H t)]
       · rintro rfl t; exact binaryEncode_binaryDecode (hct (fun i => y (.inl i)) t)

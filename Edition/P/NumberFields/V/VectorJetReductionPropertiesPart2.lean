@@ -8,7 +8,7 @@ import P.NumberFields.I.IntervalModelApproximationLawsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -23,9 +23,9 @@ structure JetReductionProperties (A : LocalExpansionData) (c : ℝ) : Prop where
   auxiliary_structure_of_components : ∀ {k R H N z} (C : A.SaturatedFiltration k R H N z) (q : Nat.Primes) (m R' :
       ℕ) (s : A.CoordPolynomial) (y : A.M.F), A.isFiniteBasic y → LocalModels.IsIntegerStep y R' →
     H < (q : ℕ) → (∀ v, N v ≠ 0) → IsCoprime s (((q : ℕ) : A.CoordPolynomial) ^ m) → 2 * house (s : A.F) ≤ ((q : ℕ) : ℝ) ^ m →
-    A.localFiltrationValue q ((A.bracket2 q).nu2 y) (vectorJet C s (q ^ m)) ≤ ∑ v, A.localFiltrationValue q ((A.bracket2 q).nu2 y) (z v) +
-      m * Real.log (q : ℕ) * (norm2 (vectorJet C s (q ^ m)).center2 * (∑ v, norm2 (z v).center2 -
-          norm2 (vectorJet C s (q ^ m)).center2)) +
+    A.localFiltrationValue q ((A.bracket2 q).centeredLift y) (vectorJet C s (q ^ m)) ≤ ∑ v, A.localFiltrationValue q ((A.bracket2 q).centeredLift y) (z v) +
+      m * Real.log (q : ℕ) * (norm2 (vectorJet C s (q ^ m)).centerByFirstMoment * (∑ v, norm2 (z v).centerByFirstMoment -
+          norm2 (vectorJet C s (q ^ m)).centerByFirstMoment)) +
       (k + 1) * evaluationError c k R H + (k * R : ℝ) ^ 2 * degreeLogConstant A.F
   red : ∀ {k R H N z} (C : A.SaturatedFiltration k R H N z), ∃ (f : A.pairConsistencyIndicator → ℝ) (g : Nat.Primes →
       ℝ), A.ImportedBelow f g ∧
@@ -33,9 +33,9 @@ structure JetReductionProperties (A : LocalExpansionData) (c : ℝ) : Prop where
         ∀ (P : A.pairConsistencyIndicator) (s : A.CoordPolynomial) (Q : ℕ) (σ : ResidueClosureWittVectors P.1),
       2 * H < (P.1 : ℕ) → IsUnit (Q : ResidueClosureWittVectors P.1) → Q * σ = P.2 s → (∀ v, IsUnit (σ - (N v :
           ResidueClosureWittVectors P.1))) →
-      dist (A.restrictValue P (vectorJet C s Q))
+      dist (A.reduceFiltration P (vectorJet C s Q))
         (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v =>
-            A.restrictValue P (z v)) (wittResiduePoint σ)) ^ 2 ≤ 4 * (k * R) * f P
+            A.reduceFiltration P (z v)) (wittResiduePoint σ)) ^ 2 ≤ 4 * (k * R) * f P
 
 def jetExtensionStatement : Prop := ∀ (A₀ : ArithmeticModel) (d₀ : DegreeTheory A₀) (F : Type) [Field F] [NumberField F],
     FrobeniusInvariantImageDimension A₀ →

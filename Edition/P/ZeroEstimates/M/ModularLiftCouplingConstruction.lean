@@ -86,7 +86,7 @@ theorem nonempty_lifted_approximation (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero 
   have hQuotientPos : 0 < c₁ := hc₁ ▸ Nat.div_pos hQ hPPowSuccPos
   haveI : NeZero c₁ := ⟨hQuotientPos.ne'⟩
   have hcle : c₁ * (P : ℕ) ^ (n + 1) ≤ Y * N' := hc₁ ▸ Nat.div_mul_le_self _ _
-  have hd : 1 ≤ Fintype.card w.D := Fintype.card_pos_iff.mpr (w.right_independent_of_basis_change β).index_nonempty
+  have hd : 1 ≤ Fintype.card w.D := Fintype.card_pos_iff.mpr (w.galoisConjugateBasis β).index_nonempty
   obtain ⟨ρ', hInt, totalDepth, iN, enc, hEncSpec⟩ := RadiusConstruction.exists_splitting_of_ker_le_range w β hPIn n c₁
   obtain ⟨lowerLift, hLowerLiftDef⟩ : ∃ f : SampleDomain → 𝓞 L, f = T.affineBranchValue β N' (false, u) := ⟨_, rfl⟩
   obtain ⟨Lt, hUpperLiftDef⟩ : ∃ f : SampleDomain → 𝓞 L, f = T.affineBranchValue β N' (true, u + T.u P) := ⟨_, rfl⟩
@@ -95,27 +95,27 @@ theorem nonempty_lifted_approximation (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero 
     intro l o
     exact (integerRingEncoding L).injective (T.branch_label_determined_by_coords β hY hN l _ o (restrict_extend _ _))
   obtain ⟨copyMap, hCopyMapDef⟩ : ∃ f : 𝓞 L → ResidueVector w.D (c₁ * (P : ℕ) ^ (n + 1)),
-      f = coordReduce (w.right_independent_of_basis_change β) (c₁ * (P : ℕ) ^ (n + 1)) := ⟨_, rfl⟩
-  have hiv : ∀ z : 𝓞 L, (∀ j, 0 ≤ (w.right_independent_of_basis_change β).repr z j ∧
-      (w.right_independent_of_basis_change β).repr z j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) → lift2 (w.right_independent_of_basis_change β) (copyMap z) = z := by
+      f = coordReduce (w.galoisConjugateBasis β) (c₁ * (P : ℕ) ^ (n + 1)) := ⟨_, rfl⟩
+  have hiv : ∀ z : 𝓞 L, (∀ j, 0 ≤ (w.galoisConjugateBasis β).repr z j ∧
+      (w.galoisConjugateBasis β).repr z j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) → lift2 (w.galoisConjugateBasis β) (copyMap z) = z := by
     intro z hz
-    refine (w.right_independent_of_basis_change β).ext_elem fun j => ?_
+    refine (w.galoisConjugateBasis β).ext_elem fun j => ?_
     rw [ZeroEstimates.Field.repr_integerLift, hCopyMapDef]
     simp only [coordReduce]
     rw [ZMod.val_intCast]
     exact Int.emod_eq_of_lt (hz j).1 (hz j).2
   obtain ⟨rhoCoord, hRhoCoordDef⟩ : ∃ f : 𝓞 L → ρ', f = fun z => (enc.symm (copyMap z)).2 := ⟨_, rfl⟩
-  have hReprBoundsImp : ∀ z : 𝓞 L, (∀ j, 0 ≤ (w.right_independent_of_basis_change β).repr z j ∧
-      (w.right_independent_of_basis_change β).repr z j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) → enc (w.evalOrZero P (n + 1) z, rhoCoord z) = copyMap z := by
+  have hReprBoundsImp : ∀ z : 𝓞 L, (∀ j, 0 ≤ (w.galoisConjugateBasis β).repr z j ∧
+      (w.galoisConjugateBasis β).repr z j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) → enc (w.evalOrZero P (n + 1) z, rhoCoord z) = copyMap z := by
     intro z hz
     have h := hEncSpec (enc.symm (copyMap z)).1 (enc.symm (copyMap z)).2
     rw [Prod.mk.eta, Equiv.apply_symm_apply, hiv z hz] at h
     rw [h, hRhoCoordDef]
     exact Equiv.apply_symm_apply enc (copyMap z)
   obtain ⟨dec, hDecDef⟩ : ∃ f : ZMod ((P : ℕ) ^ (n + 1)) × ρ' → ℤ,
-      f = fun ar => integerRingEncoding L (lift2 (w.right_independent_of_basis_change β) (enc ar)) := ⟨_, rfl⟩
-  have hReprBoundsImp2 : ∀ z : 𝓞 L, (∀ j, 0 ≤ (w.right_independent_of_basis_change β).repr z j ∧
-      (w.right_independent_of_basis_change β).repr z j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) → dec (w.evalOrZero P (n + 1) z, rhoCoord z) = integerRingEncoding L z := by
+      f = fun ar => integerRingEncoding L (lift2 (w.galoisConjugateBasis β) (enc ar)) := ⟨_, rfl⟩
+  have hReprBoundsImp2 : ∀ z : 𝓞 L, (∀ j, 0 ≤ (w.galoisConjugateBasis β).repr z j ∧
+      (w.galoisConjugateBasis β).repr z j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) → dec (w.evalOrZero P (n + 1) z, rhoCoord z) = integerRingEncoding L z := by
     intro z hz
     rw [hDecDef]
     simp only
@@ -123,7 +123,7 @@ theorem nonempty_lifted_approximation (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero 
   have hDecInjective : Function.Injective dec := by
     intro a b h
     rw [hDecDef] at h
-    exact enc.injective (ZeroEstimates.Field.integerLift_injective (w.right_independent_of_basis_change β) ((integerRingEncoding L).injective h))
+    exact enc.injective (ZeroEstimates.Field.integerLift_injective (w.galoisConjugateBasis β) ((integerRingEncoding L).injective h))
   have hGatherUpperEq : ∀ o, w.evalOrZero P (n + 1) (Lt o) = w.evalOrZero P (n + 1) (lowerLift o) +
       ((P : ℕ) : ZMod ((P : ℕ) ^ (n + 1))) *
         ((((T.normalizedReducedDifference β N' P n o).val : ℕ) : ZMod ((P : ℕ) ^ n)).val : ZMod ((P : ℕ) ^ (n + 1))) := by
@@ -131,8 +131,8 @@ theorem nonempty_lifted_approximation (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero 
     rw [PrimePowerLift.mul_p_reduced_val_eq, hUpperLiftDef, hLowerLiftDef, T.gather_branch_eq β hIn hP hn, T.gather_branch_eq β hIn hP hn, T.certificateBoxes_true_shift hIn hP hn]
     ring
   obtain ⟨good, hGoodDef⟩ : ∃ g : SampleDomain → Prop, g = fun o => ∀ j,
-      (0 ≤ (w.right_independent_of_basis_change β).repr (lowerLift o) j ∧ (w.right_independent_of_basis_change β).repr (lowerLift o) j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) ∧
-      (0 ≤ (w.right_independent_of_basis_change β).repr (Lt o) j ∧ (w.right_independent_of_basis_change β).repr (Lt o) j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) :=
+      (0 ≤ (w.galoisConjugateBasis β).repr (lowerLift o) j ∧ (w.galoisConjugateBasis β).repr (lowerLift o) j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) ∧
+      (0 ≤ (w.galoisConjugateBasis β).repr (Lt o) j ∧ (w.galoisConjugateBasis β).repr (Lt o) j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) :=
     ⟨_, rfl⟩
   obtain ⟨φ, hPhiDef⟩ : ∃ f : ((m : w.branchIndexSet Y N') → Fin (SizedIndex.size (m : CoordSlot))) →
       ZMod ((P : ℕ) ^ (n + 1)) × ZMod ((P : ℕ) ^ n) × ρ' × ρ',
@@ -142,10 +142,10 @@ theorem nonempty_lifted_approximation (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero 
   obtain ⟨goodSet, hGoodSetDef⟩ : ∃ G : Set ((m : w.branchIndexSet Y N') → Fin (SizedIndex.size (m : CoordSlot))),
       G = {x | good (extend2 _ x)} := ⟨_, rfl⟩
   have hGoodReprBounds : ∀ x ∈ goodSet, ∀ j,
-      (0 ≤ (w.right_independent_of_basis_change β).repr (lowerLift (extend2 _ x)) j ∧
-        (w.right_independent_of_basis_change β).repr (lowerLift (extend2 _ x)) j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) ∧
-      (0 ≤ (w.right_independent_of_basis_change β).repr (Lt (extend2 _ x)) j ∧
-        (w.right_independent_of_basis_change β).repr (Lt (extend2 _ x)) j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) := by
+      (0 ≤ (w.galoisConjugateBasis β).repr (lowerLift (extend2 _ x)) j ∧
+        (w.galoisConjugateBasis β).repr (lowerLift (extend2 _ x)) j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) ∧
+      (0 ≤ (w.galoisConjugateBasis β).repr (Lt (extend2 _ x)) j ∧
+        (w.galoisConjugateBasis β).repr (Lt (extend2 _ x)) j < ((c₁ * (P : ℕ) ^ (n + 1) : ℕ) : ℤ)) := by
     intro x hx
     rw [hGoodSetDef, Set.mem_setOf_eq, hGoodDef] at hx
     exact hx

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FiniteCoords.stepFiber
 open MvPolynomial Set
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (ImportedModel coordForm hSegment embed2 gradingPoly transcendenceRank2 indepModIdeal)
 section
 variable {A R : Type} [CommRing A] [CommRing R] [Algebra A R]
@@ -291,6 +291,6 @@ theorem aeval_rename_slice (Q : MvPolynomial κ' ℂ) (a : κ) {x : κ → ℂ} 
       ∀ y : κ' → ℂ, aeval (fun p : κ × κ' => x p.1 * y p.2) (rename (a, ·) Q) = aeval y Q := by
   simp [aeval_rename, Function.comp_def, h, -aeval_eq_bind₁, -coe_aeval_eq_eval]
   exact aeval_X_left_apply Q
-theorem orthogonal_of_ratio_eq {x y : κ → ℂ} {b} (u : x b ≠ 0) (v : y b ≠ 0) (h : ∀ k, x k / x b = y k / y b) : Orthogonal2 x y :=
+theorem orthogonal_of_ratio_eq {x y : κ → ℂ} {b} (u : x b ≠ 0) (v : y b ≠ 0) (h : ∀ k, x k / x b = y k / y b) : NonzeroScalarProportional x y :=
   ⟨y b / x b, div_ne_zero v u, funext fun k => by rw [← (eq_div_iff v).1 (h k), Pi.smul_apply, smul_eq_mul]; ring⟩
 end PureShimura2.FiniteCoords.stepFiber

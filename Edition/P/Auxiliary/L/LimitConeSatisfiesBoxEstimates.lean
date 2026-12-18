@@ -15,7 +15,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.weightData2
+namespace AuxiliaryTheory.GrowthScaleModels.weightData2
 open FiltrationApproximation
 
 variable {R : GrowthScale} {S : FinitePlace2 R} {T : ℕ → admissibleDefect S.A}
@@ -150,4 +150,4 @@ theorem limit_satisfies_cone_axioms : (limitCone H).BoxEstimates where
   gramLe x z := inner_le_limitPairing H x z
   dist_sq_le x p := dist_limitProj_sq_le H x.1 p
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.weightData2
+end AuxiliaryTheory.GrowthScaleModels.weightData2

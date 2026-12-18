@@ -1,7 +1,11 @@
 /- Reading edition
-Proves by induction on total depth that a nonzero exact-weight Witt coordinate polynomial
-in characteristic p has a nonzero homogeneous Frobenius-lifted polynomial of bounded
-degree inside its iterated derivative ideal.
+Proves `HomogeneousFrobeniusCertificate` by induction on `S`, a bound on total excess
+depth `∑ l, (dep l - 1)`: for nonzero `Q` of exact weight `γ ≤ N₁` with `dep l ≥ 1` and
+`certificateDegreeBound S N₁ < p`, in characteristic `p` over an infinite field `K`, there
+is a nonzero homogeneous `h` of degree `δ ≤ certificateDegreeBound S N₁` whose Witt
+Frobenius substitution lies in `derivativeIdeal p (2 * S) Q`. The depth-one case is a
+direct lift. Otherwise one coordinate of depth at least two is reduced and induction
+applies. Warning: `hUpper8` binds the equality `(δ : ℝ) = γ`, not an upper bound.
 -/
 
 module
@@ -18,8 +22,8 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 private theorem frobenius_lift_X_of_all_depth_pos (h0 : ∀ l, 1 ≤ dep l) (l : ι) :
-    wittFrobeniusSubstitution p dep K (X l) = X (PolynomialElimination.map_const_bot h0 l) ^ p ^ (dep l - 1) := by
-  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
+    wittFrobeniusSubstitution p dep K (X l) = X (PolynomialElimination.baseCoord h0 l) ^ p ^ (dep l - 1) := by
+  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.baseCoord h0 l)]
   rfl
 
 omit [DecidableEq ι] in
@@ -28,7 +32,7 @@ private theorem exists_homogeneous_lift_of_depth_one (h1 : ∀ l, dep l = 1) {Q 
     ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ (δ : ℝ) = γ ∧ wittFrobeniusSubstitution p dep K h = Q := by
   have h0 : ∀ l, 1 ≤ dep l := fun l => (h1 l).ge
   obtain ⟨h, hh, hs⟩ := PolynomialElimination.exists_preimage_of_support_in_range (frobenius_lift_X_of_all_depth_pos (p := p) h0) (R := Q) fun b _ =>
-    PolynomialElimination.exists_up_of_ne_zero (fun l l' hl => congrArg (fun w : CoordIndex dep => w.1.1) hl)
+    PolynomialElimination.exists_up_of_support_and_dvd (fun l l' hl => congrArg (fun w : CoordIndex dep => w.1.1) hl)
       (fun w hw => absurd ⟨w.1.1, Subtype.ext (Prod.ext rfl (Nat.lt_one_iff.1 (h1 _ ▸ w.2)).symm)⟩ hw)
       fun l => by rw [h1, Nat.sub_self, pow_zero]; exact one_dvd _
   have hHNeZero : h ≠ 0 := by
@@ -79,21 +83,21 @@ theorem bounded_frobenius_certificate : HomogeneousFrobeniusCertificate := by
       omega
     obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := exists_homogeneous_lift_of_depth_one h1 hQ hγ
     exact ⟨h, δ, hh, hδ, (Nat.cast_le.1 (hUpper8.trans_le hN)).trans (le_certificateDegreeBound _ _),
-      PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
+      PolynomialElimination.self_mem_derivativeIdeal (by positivity) _⟩
   | succ S ih =>
     intro N₁ p _ hp K _ _ _ ι _ _ dep Q γ h0 hS hQ hγ hN
     by_cases h1 : ∀ l, dep l = 1
     · obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := exists_homogeneous_lift_of_depth_one h1 hQ hγ
       exact ⟨h, δ, hh, hδ, (Nat.cast_le.1 (hUpper8.trans_le hN)).trans (le_certificateDegreeBound _ _),
-        PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
+        PolynomialElimination.self_mem_derivativeIdeal (by positivity) _⟩
     obtain ⟨l, hl⟩ := not_forall.1 h1
     have hDepGeTwo : 2 ≤ dep l := by have := h0 l; omega
     obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ :=
       exists_depth_reduction_in_deriv_ideal hDepGeTwo hQ hγ hN ((le_certificateDegreeBound _ _).trans_lt hp)
     obtain ⟨hle, hDepthBound, hS'⟩ := PolynomialElimination.decrement_depth_props h0 hDepGeTwo hS
-    obtain ⟨h, δ, hh, hδ, hbBound, hb⟩ :=
+    obtain ⟨h, δ, hh, hδ, hDegBound, hb⟩ :=
       ih ((N₁ + 1) * N₁) p ((certificateDegreeBound_step_le S N₁).trans_lt hp) K ι _ Q' γ' hDepthBound hS' hQ' hγ' hN'
-    refine ⟨h, δ, hh, hδ, hbBound.trans (certificateDegreeBound_step_le S N₁), ?_⟩
+    refine ⟨h, δ, hh, hδ, hDegBound.trans (certificateDegreeBound_step_le S N₁), ?_⟩
     have h2 : (2 * (S + 1 : ℕ) : ℝ) = 2 + 2 * S := by push_cast; ring
     rw [← depth_lift_frobenius_lift hle hDepthBound h, h2]
     exact derivative_ideal_le_of_mem hD (depth_lift_mem_derivative_ideal hle hb)

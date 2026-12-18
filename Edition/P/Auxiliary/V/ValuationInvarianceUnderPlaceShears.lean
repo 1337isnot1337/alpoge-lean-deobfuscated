@@ -13,7 +13,7 @@ public import P.Auxiliary.P.PairSplitEquivalence
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.DepthStep2
+namespace AuxiliaryTheory.GrowthScaleModels.DepthStep2
 
 open HeightModel
 
@@ -129,4 +129,4 @@ theorem valuation_update_eq (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBound
     rw [hK]
     linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.DepthStep2
+end AuxiliaryTheory.GrowthScaleModels.DepthStep2

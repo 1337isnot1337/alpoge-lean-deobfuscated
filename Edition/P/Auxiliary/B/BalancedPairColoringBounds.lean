@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a bounded coloring that agrees on matched indices and controls each color count
-within active groups, then establishes two related representation bounds.
+For η ≤ σ and |J| ≤ 2^σ, constructs a coloring with a quintic graph bound that balances
+opposite pairs. Applies it to the small-index and large-dimension exact consistency reductions.
 -/
 
 module
@@ -33,8 +33,8 @@ theorem exists_balanced_pair_coloring (J CodeBit Kg : Type) [Fintype J] [Fintype
           2 ^ η * #{j | (c (j, .inl (.inl true)) = 1 ∧ c (j, .inl (.inl false)) = ρ ∧ ∀ t, c (j, .inr t) = γ t) ∧
             ∀ t, col c (j, t) = m t} <
           #{j | c (j, .inl (.inl true)) = 1 ∧ c (j, .inl (.inl false)) = ρ ∧ ∀ t, c (j, .inr t) = γ t} + 2 ^ η :=
-  let ⟨col, combinedTensor, h⟩ := Coloring.exists_balanced_key_coloring (CodeBit := CodeBit) (Kg := Kg) hIndexJ η
-  ⟨col, Coloring.graph_size_mono combinedTensor (Coloring.coloring_size_le_quintic hη), h⟩
+  let ⟨col, hColSize, h⟩ := Coloring.exists_balanced_key_coloring (CodeBit := CodeBit) (Kg := Kg) hIndexJ η
+  ⟨col, Coloring.graph_size_mono hColSize (Coloring.coloring_size_le_quintic hη), h⟩
 
 theorem paired_representation_small_index (T η : ℕ) (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv]
     (hIndexJ : card J ≤ 2 ^ (2 * η)) :

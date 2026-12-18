@@ -11,14 +11,14 @@ import P.AdditionalResults.B.BoundedPolynomialRelationsAndQuotients
 set_option autoImplicit false
 
 namespace ValuationHeights3.HomogeneousIdealRelations
-open MvPolynomial BoundContext E291425 SupplementaryConsequences ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth ValuationHeights3.M Sum
-open DerivationHeights (hFLe3)
-open SupplementaryConsequences.C (left_supplement_of_base)
+open MvPolynomial BoundContext ArithmeticBackground SupplementaryConsequences ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth ValuationHeights3.M Sum
+open DerivationHeights (FinSuccPolynomial)
+open SupplementaryConsequences.C (polynomialFromCoefficients)
 open SupplementaryConsequences.B.Z (aeval_mem_of_total_degree_le bounded_mono183 bounded_X7 b1 bounded_sub6 bounded_rename23)
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 variable {M κ δ k G : ℕ} {D : depth4 M κ δ}
-theorem aeval_dehomogenize {K B : Type} [Field K] [CommRing B] [Algebra K B] (z : Fin (κ + 2) → B) (h : z 0 = 1) (P : hFLe3 (κ + 1) K) :
+theorem aeval_dehomogenize {K B : Type} [Field K] [CommRing B] [Algebra K B] (z : Fin (κ + 2) → B) (h : z 0 = 1) (P : FinSuccPolynomial (κ + 1) K) :
     aeval (fun i : Fin (κ + 1) => z i.succ) (dehomogenize11 P) = aeval z P := by
   rw [dehomogenize11, aeval_bind₁]
   exact congrArg (aeval · P) (funext (Fin.cases (by simp [h]) fun i => by simp))
@@ -28,7 +28,7 @@ theorem rankStructure (fr : ValuationHeights3.M.AnalyticFrameCoordinates) (o : D
         ∃ z : Fin (M + 1) → Ω, (∀ P ∈ D.I, aeval z P = 0) ∧ z i = 1 ∧ z ∘ f = a := by
   obtain ⟨s, s1, s2⟩ := cut2 (I := D.I) (S := {P | P ∈ D.I ∧ P.totalDegree ≤ k}) fun x h => o.cut x fun P a b => h P ⟨a, b⟩
   choose u hu using fun P : s => (fr Qbar M k).2.2.1 P (s1 P.2).2
-  choose R r1 r2 using fun P : s => SupplementaryConsequences.C.Construction16.bracket2.left_supplement_of_base (γ := Qbar ⊕ τ) (inl ∘ u P)
+  choose R r1 r2 using fun P : s => SupplementaryConsequences.C.Construction16.bracket2.place_polynomialFromCoefficients (γ := Qbar ⊕ τ) (inl ∘ u P)
   have t : 2 ≤ (k + 2) ^ (M + 3) := le_add_self.trans (Nat.le_self_pow (by omega) _)
   refine ⟨s ⊕ Option (Option τ), inferInstance, Sum.elim (fun P => rename Sum.swap (R P)) fun o => o.elim (X (inr 0) - 1) fun o =>
     o.elim (X (inr i.succ) - 1) fun t => X (inr (f t).succ) - X (inl (inr t)), ?_, fun Ω _ _ a => ?_⟩
@@ -57,7 +57,7 @@ theorem fourPermutations (fr : ValuationHeights3.M.AnalyticFrameCoordinates) : G
   obtain ⟨e, he⟩ := (x_transcendence_basis_of_generators (B := L) D.prime D.hom D.dim).1
   have x0 : ξ (e 0) ≠ 0 := fun z => X_ne_zero 0 (he _ ((m _).1 (by rw [rename_X, aeval_X, z])))
   obtain ⟨x, x1, hx⟩ : ∃ x : Fin (M + 1) → L, x (e 0) = 1 ∧ ∀ P m, P.IsHomogeneous m → (aeval x P = 0 ↔ P ∈ D.I) :=
-    ⟨(ξ (e 0))⁻¹ • ξ, inv_mul_cancel₀ x0, fun P n h => by rw [scale_transfer_props h, mul_eq_zero_iff_left (pow_ne_zero _ (inv_ne_zero x0)), m]⟩
+    ⟨(ξ (e 0))⁻¹ • ξ, inv_mul_cancel₀ x0, fun P n h => by rw [aeval_smul_of_isHomogeneous h, mul_eq_zero_iff_left (pow_ne_zero _ (inv_ne_zero x0)), m]⟩
   have l := o.le
   have t := D.two
   have c := Fintype.card_le_of_embedding e
@@ -121,7 +121,7 @@ theorem rel (al : ValuationHeights3.AlgebraicDependenceBound4) {L σ : Type} [Fi
   rw [← AlgHom.comp_apply, comp_aeval, map_zero, ← dyadic_theta_dependence_of_components]
   exact congrArg (aeval · P) (funext fun o => by cases o <;> rfl)
 
-theorem admissible_of_choice (gp : GenericPointNormalization) (al : ValuationHeights3.AlgebraicDependenceBound4) (hMatrixFin : ValuationHeights3.M.MinimalRelationDividesAll) (fr : ValuationHeights3.M.AnalyticFrameCoordinates) : OrthogonalFormExists := fun M κ δ D k G o => by
+theorem exists_bounded_hypersurface_presentation (gp : GenericPointNormalization) (al : ValuationHeights3.AlgebraicDependenceBound4) (hMatrixFin : ValuationHeights3.M.MinimalRelationDividesAll) (fr : ValuationHeights3.M.AnalyticFrameCoordinates) : ExistsBoundedHypersurfacePresentation := fun M κ δ D k G o => by
   obtain ⟨L, _, _, x, e, hx, he, x1, hExtra⟩ := gp M κ δ D k G o
   obtain ⟨P, p1, p2, dyadic_theta_dependence_of_components⟩ := rel al hExtra
   replace p2 : P.totalDegree ≤ T 20 k := p2.trans (T_comp_le (boostedConfig 2 9 (((Le.of_nat2 (by norm_num)).mul (.pairSub le_rfl)).add (.of_nat2 (by norm_num))) le_rfl))
@@ -136,8 +136,8 @@ theorem admissible_of_choice (gp : GenericPointNormalization) (al : ValuationHei
   have v : ∀ R, aeval x (blockProjectionMatrix e (fun i => (n i : Qbar)) R) = aeval w (dehomogenize11 R) := fun R => by
     rw [blockProjectionMatrix, dehomogenize11, aeval_bind₁, aeval_bind₁]
     exact congrArg (aeval · R) (funext (Fin.cases (by simp [x1]) (Fin.cases (by simp [hwZero]) fun j => by simp [hwSucc])))
-  have s : (∑ i, C (n i : Qbar) * X i : hFLe3 M Qbar).IsHomogeneous 1 := .sum _ _ _ fun i _ => (isHomogeneous_X _ i).C_mul _
-  have h : ∀ {R : hFLe3 (κ + 1) Qbar} {m}, R.IsHomogeneous m → (blockProjectionMatrix e (fun i => (n i : Qbar)) R).IsHomogeneous (1 * m) := fun r =>
+  have s : (∑ i, C (n i : Qbar) * X i : FinSuccPolynomial M Qbar).IsHomogeneous 1 := .sum _ _ _ fun i _ => (isHomogeneous_X _ i).C_mul _
+  have h : ∀ {R : FinSuccPolynomial (κ + 1) Qbar} {m}, R.IsHomogeneous m → (blockProjectionMatrix e (fun i => (n i : Qbar)) R).IsHomogeneous (1 * m) := fun r =>
     r.aeval _ (Fin.cases (isHomogeneous_X _ (e 0)) (Fin.cases s fun j => isHomogeneous_X _ (e j.succ)))
   have f := fun i => h ((fr Qbar (κ + 1) d).1 (a i)).1
   refine ⟨n, u, a, μ, n1, ⟨he, c1, fun R m r => ?_, fun i => (hx _ _ (((f i).mul (isHomogeneous_X _ _)).sub ((f _).mul (isHomogeneous_X _ _)))).1 ?_,

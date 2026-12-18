@@ -44,7 +44,7 @@ theorem exists_normalizing_constant_on_finite_set {T : Set (ResidualTranscendent
 theorem integral_closure_of_generator_mono {R R' : Subring K} (h : R ≤ R') : hScaleBound10 R φ ≤ hScaleBound10 R' φ := fun _ hy =>
   mem_integralClosureOfGenerator_iff.2 (isIntegral_of_le5 (gen_mono h subset_rfl) (mem_integralClosureOfGenerator_iff.1 hy))
 
-theorem exists_denominator_valuation_lt_one (hφ : φ ∈ U) (hB : hScaleBound10 W.toSubring φ ≤ U'.toSubring) (h : ¬ compare_of_coordinate_dependence W φ U ≤ U'.toSubring) :
+theorem exists_denominator_valuation_lt_one (hφ : φ ∈ U) (hB : hScaleBound10 W.toSubring φ ≤ U'.toSubring) (h : ¬ localizedCoordinateSubring W φ U ≤ U'.toSubring) :
     ∃ s ∈ den W U φ, U'.valuation s < 1 := by
   by_contra! c
   refine h fun y hy => (U'.valuation_le_one_iff _).1 ?_
@@ -55,7 +55,7 @@ theorem exists_denominator_valuation_lt_one (hφ : φ ∈ U) (hB : hScaleBound10
 
 theorem clear [IsAlgClosed K] [hasGraphSizeBound K L] (hφ : φ ∈ U)
     (top : ∀ x, x ∈ hScaleBound10 (⊤ : Subring K) φ ↔ ∀ Q : Place2 K L, Q.1 φ ≤ 1 → Q.1 x ≤ 1)
-    (h : ∀ Q : Place2 K L, (∀ y ∈ compare_of_coordinate_dependence W φ U, Q.1 y ≤ 1) → Q.1 x ≤ 1) :
+    (h : ∀ Q : Place2 K L, (∀ y ∈ localizedCoordinateSubring W φ U, Q.1 y ≤ 1) → Q.1 x ≤ 1) :
     ∃ s ∈ den W U φ, s * x ∈ hScaleBound10 (⊤ : Subring K) φ := by
   classical
   rcases eq_or_ne x 0 with rfl | x0
@@ -65,7 +65,7 @@ theorem clear [IsAlgClosed K] [hasGraphSizeBound K L] (hφ : φ ∈ U)
   obtain ⟨s, a, b⟩ := exists_common_denominator13 (den W U φ) ((finite_valuation_ne_one3 (k := K) x0).toFinset.filter fun Q => Q.1 φ ≤ 1)
     (fun Q => Q.1.valuationSubring.toSubring) (fun _ => x) (fun Q hQ s hs => hB Q (Finset.mem_filter.1 hQ).2 hs.1)
     fun Q hQ => by
-      by_cases c : compare_of_coordinate_dependence W φ U ≤ Q.1.valuationSubring.toSubring
+      by_cases c : localizedCoordinateSubring W φ U ≤ Q.1.valuationSubring.toSubring
       · exact ⟨1, one_mem _, by rw [one_mul]; exact h Q c⟩
       obtain ⟨s, a, b⟩ := exists_denominator_valuation_lt_one hφ (hB Q (Finset.mem_filter.1 hQ).2) c
       obtain ⟨N, hN⟩ := (eventually_val_mul_pow_lt Q (Q.1.isEquiv_valuation_valuationSubring.lt_one_iff_lt_one.2 b) x 0).exists
@@ -76,13 +76,13 @@ theorem clear [IsAlgClosed K] [hasGraphSizeBound K L] (hφ : φ ∈ U)
   · exact b Q (by simp [hQ, c])
 
 theorem exists_transcendental_replacement (hU : LiesOver3 W U) (ci : residualTranscendenceLocus W f⁻¹ = residualTranscendenceLocus W f) (hf : Transcendental K f) (m : ¬ HasTranscendentalResidue K U f) :
-    ∃ φ ∈ U, Transcendental K φ ∧ ¬ HasTranscendentalResidue K U φ ∧ residualTranscendenceLocus W f = residualTranscendenceLocus W φ ∧ ∀ T, compare_of_coordinate_dependence W f T = compare_of_coordinate_dependence W φ T := by
+    ∃ φ ∈ U, Transcendental K φ ∧ ¬ HasTranscendentalResidue K U φ ∧ residualTranscendenceLocus W f = residualTranscendenceLocus W φ ∧ ∀ T, localizedCoordinateSubring W f T = localizedCoordinateSubring W φ T := by
   obtain ⟨φ, hφ, rfl | rfl, e⟩ := exists_mem_or_inv_preserving_local_rings W U f
   · exact ⟨_, hφ, hf, m, rfl, e⟩
   · exact ⟨_, hφ, fun c => hf (by simpa using c.inv), fun c => m ((Set.ext_iff.1 ci ⟨U, hU, _, c⟩).1 c),
       ci.symm, e⟩
 
-theorem one_sub_inv_mem_of_small (hx : x ∈ compare_of_coordinate_dependence W f U) (h : U.valuation x < 1) : 1 - x ≠ 0 ∧ (1 - x)⁻¹ ∈ compare_of_coordinate_dependence W f U := by
+theorem one_sub_inv_mem_of_small (hx : x ∈ localizedCoordinateSubring W f U) (h : U.valuation x < 1) : 1 - x ≠ 0 ∧ (1 - x)⁻¹ ∈ localizedCoordinateSubring W f U := by
   have := U.valuation.map_one_sub_of_lt h
   exact ⟨fun e => by simp [e] at this, inv_mem_local_ring_of_val_eq_one (sub_mem (one_mem _) hx) this⟩
 

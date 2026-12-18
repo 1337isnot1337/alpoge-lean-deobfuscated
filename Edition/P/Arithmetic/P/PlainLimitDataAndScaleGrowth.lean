@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 structure ContainsSpecialLinear2 (n b C : ℕ) (c₀ J t : ℝ) : Prop where
   hLogLe46 : Real.log J ≤ t
@@ -38,8 +38,8 @@ def t (W : Setup2 d n) : ℝ := Real.log W.J
 def Λ (W : Setup2 d n) : Finset ℝ := geometricGrid (1 / 2) (etaOfScale W.J) (Real.log W.J ^ W.b)
 end Setup2
 
-def ten_pow_eight_le_T : ℝ := 10 ^ 30
-def hundred_le_lam {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) : Filter (Setup2 d n) := Filter.principal {W | ten_pow_eight_le_T ≤ W.t}
+def tThreshold : ℝ := 10 ^ 30
+def largeTFilter {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) : Filter (Setup2 d n) := Filter.principal {W | tThreshold ≤ W.t}
 
 class Control (Q x : ℝ) (w : outParam ℤ) : Prop where
   le : |x| ≤ Q ^ w

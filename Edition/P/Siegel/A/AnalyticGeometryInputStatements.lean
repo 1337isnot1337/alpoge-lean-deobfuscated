@@ -30,7 +30,7 @@ def InverseDetDerivFromCalculus : Prop := hNeg → MatrixInvDetDerivative
 
 def hOneLeJ : Prop := ∀ (g : ℕ), ∀ τ ∈ siegelProof g, isComplexStructureAt τ (evalSup τ) ∧ isPositiveComplexStructure (evalSup τ) ∧
   ∀ a : MatrixFamily g ℝ, a.map ofReal * fromRows τ (1 : CoordinateFamily g) = 0 → a = 0
-def hLambdaBounds : Prop := ∀ (g : ℕ), (∀ τ ∈ siegelProof g, sym (projective_chart_result_of_embedding τ) = τ) ∧ (∀ v : Point3 g, projective_chart_result_of_embedding (sym v) = v ∧ (sym v).IsSymm) ∧
+def hLambdaBounds : Prop := ∀ (g : ℕ), (∀ τ ∈ siegelProof g, sym (upperTriangularCoords τ) = τ) ∧ (∀ v : Point3 g, upperTriangularCoords (sym v) = v ∧ (sym v).IsSymm) ∧
   (∀ v ∈ heightSubmodule g, act5 1 v = v) ∧ ∀ (γ : SubFamily g), ∀ v ∈ heightSubmodule g, (den γ.1 (sym v)).det ≠ 0 ∧ act5 γ v ∈ heightSubmodule g ∧
     repMatrix ℂ γ * fromRows (sym v) (1 : CoordinateFamily g) = fromRows (sym (act5 γ v)) (1 : CoordinateFamily g) * den γ.1 (sym v) ∧
     ∀ γ' : SubFamily g, act5 (γ' * γ) v = act5 γ' (act5 γ v)
@@ -54,14 +54,14 @@ def BlockDiagonalRepresentation : Prop := ∀ (g : ℕ) (p q : Type) [Fintype p]
   (R : EquivariantPositiveMetric g p), ∃ R' : EquivariantPositiveMetric g (p × q), (∀ γ, R'.ρ γ = blockDiagonal fun _ => R.ρ γ) ∧
     ∀ a, R'.rep2 a = blockDiagonal fun _ => R.rep2 a
 
-def consequence_of_common_and_shared {p r : Type} [Fintype p] [Fintype r] [DecidableEq r] (H : Matrix p p ℝ) (B : Matrix p r ℝ) :
+def projectionMatrix {p r : Type} [Fintype p] [Fintype r] [DecidableEq r] (H : Matrix p p ℝ) (B : Matrix p r ℝ) :
     Matrix p p ℝ := B * (Bᵀ * H * B)⁻¹ * Bᵀ * H
 def logGramDet {p r : Type} [Fintype p] [Fintype r] [DecidableEq r] (H : Matrix p p ℝ) (B : Matrix p r ℝ) : ℝ :=
   Real.log (Bᵀ * H * B).det
 def ProjectionTraceNonneg : Prop := ∀ (p r : Type) [Fintype p] [DecidableEq p] [Fintype r] [DecidableEq r]
   (H A : Matrix p p ℝ) (B : Matrix p r ℝ), H.PosDef → (H * A).IsSymm → Function.Injective B.mulVec →
-    0 ≤ (consequence_of_common_and_shared H B * A * (1 - consequence_of_common_and_shared H B) * A).trace ∧
-    ((consequence_of_common_and_shared H B * A * (1 - consequence_of_common_and_shared H B) * A).trace = 0 → ∃ C : Matrix r r ℝ, A * B = B * C)
+    0 ≤ (projectionMatrix H B * A * (1 - projectionMatrix H B) * A).trace ∧
+    ((projectionMatrix H B * A * (1 - projectionMatrix H B) * A).trace = 0 → ∃ C : Matrix r r ℝ, A * B = B * C)
 def AdjointPairs : Prop := ∀ (p r : Type) [Fintype p] [DecidableEq p] [Fintype r] [DecidableEq r]
   (H K : ℂ → Matrix p p ℝ) (B : Matrix p r ℝ) (u0 : ℂ), matrixAnalyticOn ℝ H {u0} → matrixAnalyticOn ℝ K {u0} →
     (∀ᶠ u in 𝓝 u0, (H u).PosDef ∧ ∀ w : ℂ, hNoPrimeFactor ℝ H u w = H u * hNoPrimeFactor ℝ K u (I * w)) →

@@ -30,8 +30,8 @@ def hasIntegralAuxiliaries (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomi
   ∃ (γ η : L) (E : Fin 4 → Fin 7 → Fin 4 → L), hasSmallRelation n f x y γ ∧ hasSmallRelation n f x y η ∧
     (∀ i a j, hasSmallRelation n f x y (E i a j)) ∧ ϖ ^ n = Polynomial.aeval x f * γ ∧
     ∑ i, ∑ a, ε i a = 1 + Polynomial.aeval x f * η ∧
-    ∀ i a, a ≠ 0 → ε i a * ratio_scalar_descends c 1 x y i = ϖ * E i a 0 + Polynomial.aeval x f * E i a 1 ∧
-      ε i a * ϖ ^ (a : ℕ) = ratio_scalar_descends c 1 x y i * E i a 2 + Polynomial.aeval x f ^ 7 * E i a 3
+    ∀ i a, a ≠ 0 → ε i a * fourLinearForms c 1 x y i = ϖ * E i a 0 + Polynomial.aeval x f * E i a 1 ∧
+      ε i a * ϖ ^ (a : ℕ) = fourLinearForms c 1 x y i * E i a 2 + Polynomial.aeval x f ^ 7 * E i a 3
 
 def hasLocalAuxiliaries (n : ℕ) (f : Polynomial ℤ) {L : Type} [Field L] [Algebra ℂ L] (x y ϖ : L) (ε : Fin 4 → Fin 7 → L) :
     Prop :=
@@ -75,7 +75,7 @@ def coversZerosOfPolynomial (f : Polynomial ℤ) {L : Type} [Field L] [Algebra �
 
 def hasLocalLinearFormBounds (c : Fin 4 → Fin 3 → ℤ) {L : Type} [Field L] [Algebra ℂ L] (x y : L) (T : Finset (Valuation L Γ))
     (cl : Valuation L Γ → Fin 4 × Fin 7) : Prop :=
-  ∀ v ∈ T, ((cl v).2 = 0 ∨ secondaryOrder (v (ratio_scalar_descends c 1 x y (cl v).1)) = (cl v).2) ∧ ∀ g : Fin 2 → L,
+  ∀ v ∈ T, ((cl v).2 = 0 ∨ secondaryOrder (v (fourLinearForms c 1 x y (cl v).1)) = (cl v).2) ∧ ∀ g : Fin 2 → L,
     (∀ j, v (g j) ≤ 1) → ∃ q : Fin 2 → ℂ, q ≠ 0 ∧ v (∑ j, q j • g j) < 1
 
 def hasPolynomialOrderBounds (f : Polynomial ℤ) {L : Type} [Field L] [Algebra ℂ L] (x : L) (T : Finset (Valuation L Γ)) :
@@ -1047,8 +1047,8 @@ theorem aeval_complex_polynomial_in_x {L : Type} [Field L] [Algebra ℂ L] (r : 
 
 theorem aeval_affine_linear_form {L : Type} [Field L] [Algebra ℂ L] (c : Fin 4 → Fin 3 → ℤ) (x y : L)
     (i : Fin 4) :
-    aeval ![x, y] (ratio_scalar_descends c 1 (X 0 : MvPolynomial (Fin 2) ℂ) (X 1) i) = ratio_scalar_descends c 1 x y i := by
-  simp [ratio_scalar_descends]
+    aeval ![x, y] (fourLinearForms c 1 (X 0 : MvPolynomial (Fin 2) ℂ) (X 1) i) = fourLinearForms c 1 x y i := by
+  simp [fourLinearForms]
 
 theorem total_degree_aeval_x_le (r : Polynomial ℂ) :
     (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) ℂ) r).totalDegree ≤ r.natDegree := by
@@ -4347,9 +4347,9 @@ theorem integral_of_top_y_coeff {Φ : MvPolynomial (Fin 2) ℂ} {L : Type} [Fiel
 
 theorem eval_affine_form {L : Type} [Field L] [Algebra ℂ L] (c : Fin 4 → Fin 3 → ℤ) (x y : L)
     (i : Fin 4) :
-    ratio_scalar_descends c 1 x y i = aeval ![x, y] (C (c i 0 : ℂ) + C (c i 1 : ℂ) * X 0 + C (c i 2 : ℂ) * X 1 :
+    fourLinearForms c 1 x y i = aeval ![x, y] (C (c i 0 : ℂ) + C (c i 1 : ℂ) * X 0 + C (c i 2 : ℂ) * X 1 :
       MvPolynomial (Fin 2) ℂ) := by
-  simp [ratio_scalar_descends]
+  simp [fourLinearForms]
 
 theorem affine_form_total_degree_le_one2 (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4) :
     (C (c i 0 : ℂ) + C (c i 1 : ℂ) * X 0 + C (c i 2 : ℂ) * X 1 :
@@ -4362,14 +4362,14 @@ theorem affine_form_total_degree_le_one2 (c : Fin 4 → Fin 3 → ℤ) (i : Fin 
   rw [totalDegree_C]; exact Nat.zero_le _
 
 theorem integral_affine_form {L : Type} [Field L] [Algebra ℂ L] (c : Fin 4 → Fin 3 → ℤ) {x y : L}
-    (hy : integralOverX x y) (i : Fin 4) : integralOverX x (ratio_scalar_descends c 1 x y i) := by
+    (hy : integralOverX x y) (i : Fin 4) : integralOverX x (fourLinearForms c 1 x y i) := by
   have hx : integralOverX x x := by
     have := integral_over_x_aeval x Polynomial.X
     rwa [Polynomial.aeval_X] at this
   have h1 : integralOverX x 1 := by
     have := integral_over_x_aeval x 1
     rwa [map_one] at this
-  unfold ratio_scalar_descends
+  unfold fourLinearForms
   exact integral_over_x_add (integral_over_x_add (integral_over_x_sub (integral_over_x_int_cast x _) h1)
     (integral_over_x_sub (integral_over_x_int_cast x _) hx))
     (integral_over_x_sub (integral_over_x_int_cast x _) hy)
@@ -4392,8 +4392,8 @@ theorem curve_bounded_affine_forms {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f : 
   have hnN : 7 * n ≤ quadraticDegreeBound n := by unfold quadraticDegreeBound; nlinarith
   obtain ⟨hIdealMem6, hUniformizer3, -, hpFourth, hpFifth⟩ := hp
   have hy : integralOverX x y := integral_of_top_y_coeff (top_y_coeff_of_irreducible hP.irred2.1 (hP.inf _ rfl).1) hP.field.2.2.2.1
-  have hRatioIntegral : ∀ i, integralOverX x (ratio_scalar_descends c 1 x y i) := integral_affine_form c hy
-  have hRepBound3 : ∀ i, hasBoundedRepresentation n f x y (1 + 12 * n ^ 4) (ratio_scalar_descends c 1 x y i) := fun i => by
+  have hRatioIntegral : ∀ i, integralOverX x (fourLinearForms c 1 x y i) := integral_affine_form c hy
+  have hRepBound3 : ∀ i, hasBoundedRepresentation n f x y (1 + 12 * n ^ 4) (fourLinearForms c 1 x y i) := fun i => by
     rw [eval_affine_form]
     exact bounded_representation_mono3 (Nat.add_le_add (affine_form_total_degree_le_one2 c i) hφ)
       (bounded_representation_aeval f x y _)
@@ -4444,8 +4444,8 @@ theorem curve_bounded_affine_forms {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f : 
     (bounded_representation_zero x y 0) (by unfold quadraticDegreeBound; nlinarith) (by nlinarith)
     (fun v hWitness => order_at_least_of_pow_factor (hsum v hWitness) (by have := hfo v hWitness; push_cast; linarith))
   have hE : ∀ i a, ∃ e : Fin 4 → L, (∀ j, hasSmallRelation n f x y (e j)) ∧ (a ≠ 0 →
-      ε i a * ratio_scalar_descends c 1 x y i = ϖ * e 0 + Polynomial.aeval x f * e 1 ∧
-      ε i a * ϖ ^ (a : ℕ) = ratio_scalar_descends c 1 x y i * e 2 + Polynomial.aeval x f ^ 7 * e 3) := by
+      ε i a * fourLinearForms c 1 x y i = ϖ * e 0 + Polynomial.aeval x f * e 1 ∧
+      ε i a * ϖ ^ (a : ℕ) = fourLinearForms c 1 x y i * e 2 + Polynomial.aeval x f ^ 7 * e 3) := by
     intro i a
     by_cases ha : a = 0
     · exact ⟨0, fun _ => bounded_representation_one x y hn, fun h => absurd ha h⟩
@@ -4457,12 +4457,12 @@ theorem curve_bounded_affine_forms {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f : 
     have hPowRep : hasBoundedRepresentation n f x y (180 * n ^ 4) (ϖ ^ (a : ℕ)) := by
       rw [hk]
       exact bounded_representation_mono3 (by nlinarith) (bounded_representation_pow hf hN hIdealMem6 hUniformizer3 k)
-    have hClassOrder : ∀ v ∈ T, cl v = (i, a) → secondaryOrder (v (ratio_scalar_descends c 1 x y i)) = ((a : ℕ) : ℤ) := by
+    have hClassOrder : ∀ v ∈ T, cl v = (i, a) → secondaryOrder (v (fourLinearForms c 1 x y i)) = ((a : ℕ) : ℤ) := by
       intro v hWitness h
       have hl := (hm v hWitness).1
       rw [h] at hl
       exact hl.resolve_left ha
-    obtain ⟨bWitness, c1, hb1, hc1, h1⟩ := hBoundedRepresentation (ε i a * ratio_scalar_descends c 1 x y i) ϖ
+    obtain ⟨bWitness, c1, hb1, hc1, h1⟩ := hBoundedRepresentation (ε i a * fourLinearForms c 1 x y i) ϖ
       (integral_over_x_sub (hpFourth i a).1 (hRatioIntegral i)) hIdealMem6 1 (1600 * n ^ 4 + (1 + 12 * n ^ 4)) (30 * n ^ 4)
       (bounded_representation_mul hf hN (integral_over_x_sub (hpFourth i a).1 (hRatioIntegral i)) (hpFourth i a).2.1 (hRepBound3 i))
       hUniformizer3 (by unfold quadraticDegreeBound; nlinarith) (by nlinarith) (fun v hWitness => by
@@ -4470,12 +4470,12 @@ theorem curve_bounded_affine_forms {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f : 
         rw [(hpFifth v hWitness).1]
         by_cases h : cl v = (i, a)
         · refine order_at_least_mono (by linarith) (order_at_least_mul (hz v hWitness _ (hpFourth i a).1)
-            (Or.inr (hClassOrder v hWitness h).ge : orderAtLeast2 v ((a : ℕ) : ℤ) (ratio_scalar_descends c 1 x y i)))
+            (Or.inr (hClassOrder v hWitness h).ge : orderAtLeast2 v ((a : ℕ) : ℤ) (fourLinearForms c 1 x y i)))
         · refine order_at_least_mono ?_
             (order_at_least_mul (((hpFifth v hWitness).2 i a).2 h) (hz v hWitness _ (hRatioIntegral i)))
           have : 7 * (n : ℤ) ≤ quadraticDegreeBound n := by exact_mod_cast hnN
           linarith)
-    obtain ⟨bWitnessPow, c2, hb2, hcIntegral, h2⟩ := hBoundedRepresentation (ε i a * ϖ ^ (a : ℕ)) (ratio_scalar_descends c 1 x y i)
+    obtain ⟨bWitnessPow, c2, hb2, hcIntegral, h2⟩ := hBoundedRepresentation (ε i a * ϖ ^ (a : ℕ)) (fourLinearForms c 1 x y i)
       (integral_over_x_sub (hpFourth i a).1 (integral_over_x_power hIdealMem6 _)) (hRatioIntegral i) 7
       (1600 * n ^ 4 + 180 * n ^ 4) (1 + 12 * n ^ 4)
       (bounded_representation_mul hf hN (integral_over_x_sub (hpFourth i a).1 (integral_over_x_power hIdealMem6 _))

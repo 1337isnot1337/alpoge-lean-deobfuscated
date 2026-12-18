@@ -95,11 +95,11 @@ theorem uniform_point_stabilizer_explicit : PureShimuraBounds2.EffectiveStabiliz
 end PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
 namespace PureShimura2.GeometricPointStabilizers.SpectrumMaximizingElements
 open Matrix Polynomial PureShimura2.L PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
-open hEAux7 (RootDecomposition)
-open hEAux7.CellAssignment (modularAction scaleFilter comp_injective4 valuation_pointX_nonneg_of_torsion ratVec_mem_span_iff span_le_of_real_mem mem_of_proj_vanish_or_mem matrix_eq_of_agree_torus_roots)
+open PadicLevelBounds (RootDecomposition)
+open PadicLevelBounds.CellAssignment (modularAction scaleFilter comp_injective4 valuation_pointX_nonneg_of_torsion ratVec_mem_span_iff span_le_of_real_mem mem_of_proj_vanish_or_mem matrix_eq_of_agree_torus_roots)
 open Transfer4 (queryKey Lower2)
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
-theorem explicit_stabilizer_schedule {bound20 : ℕ} (hLamLe4 : PureShimuraBounds2.ContainsSpecialLinear2 bound20) (D : Datum2) (_ : D.n ≤ bound20) (el : ∃ c ≤ bound20, PureShimuraBounds2.Setup6.stabilizerConst (1 + D.n + D.n) c) : ∃ c ≤ PureShimuraBounds2.A 12 bound20, PureShimuraBounds2.Setup6.rowSchedule (fun h => exists_bounded_level_polynomial_hom h D) c := by
+variable {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
+theorem explicit_stabilizer_schedule {bound20 : ℕ} (hLamLe4 : PureShimuraBounds2.ScaleAtLeast65536 bound20) (D : Datum2) (_ : D.n ≤ bound20) (el : ∃ c ≤ bound20, PureShimuraBounds2.Setup6.stabilizerConst (1 + D.n + D.n) c) : ∃ c ≤ PureShimuraBounds2.A 12 bound20, PureShimuraBounds2.Setup6.rowSchedule (fun h => exists_bounded_level_polynomial_hom h D) c := by
   obtain ⟨c, _, E⟩ := el
   obtain ⟨c', shiftedVertexProduct, b⟩ := PureShimuraBounds2.Setup6.exists_eval_shifted_power_bound ((C (c + 1) * ((C D.n * (X + 1) + 2) ^ c * C ((c + 1) ^ c))) ^ 2)
   simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_ofNat, eval_one] at b shiftedVertexProduct
@@ -186,7 +186,7 @@ theorem explicit_spectrum_assembly (lv : F.CanonicalHeights2) (overflow_le_bucke
   obtain ⟨P, N, n1, hNSpec, hSampleDegrees, hPeriod, hPeriodAux⟩ := el x m.1 t _ (LinearGroup.EffectiveHeightBounds4.ad_mulVec_centralizer_eq_zero p) b
   rw [LinearGroup.RationalSlTwoFrame] at p
   generalize matrixCentralizer t = t at *
-  obtain ⟨𝔱, e, hMemKerIff⟩ : ∃ 𝔱 : ShiftedBaseIndex D.n, 𝔱 = LinearMap.ker (ad D.L ℚ t).mulVecLin ∧ ∀ a, a ∈ 𝔱 ↔ ad D.L ℚ t *ᵥ a = 0 := ⟨_, rfl, fun _ => Iff.rfl⟩
+  obtain ⟨𝔱, e, hMemKerIff⟩ : ∃ 𝔱 : RationalSubspace D.n, 𝔱 = LinearMap.ker (ad D.L ℚ t).mulVecLin ∧ ∀ a, a ∈ 𝔱 ↔ ad D.L ℚ t *ᵥ a = 0 := ⟨_, rfl, fun _ => Iff.rfl⟩
   have A (a) : (ad D.L ℚ a).map (Rat.cast : ℚ → ℂ) = ad D.L ℂ (intCast_mulVec_eq a) := scaleFilter (Rat.castHom ℂ) a
   have tt : t ∈ 𝔱 := (hMemKerIff t).2 (ad_mulVec_self t)
   have hd (a) (q : a ∈ 𝔱) : LinearGroup.IsKilledByAd D x a := p.2 a (k a ((hMemKerIff a).1 q)) (by rw [ad_mul_vec_antisymm, (hMemKerIff a).1 q, neg_zero])
@@ -235,7 +235,7 @@ theorem explicit_spectrum_assembly (lv : F.CanonicalHeights2) (overflow_le_bucke
   refine ⟨x, 𝔱, δ, ⟨⟨⟨m.1, e ▸ scaleFactor5.SpecialPointStructure.nsmul_eq_zero_of_mem_kernel.1, e ▸ scaleFactor5.SpecialPointStructure.nsmul_eq_zero_of_mem_kernel.2 x (hd t tt)⟩, le_antisymm (fun a q => (hMemKerIff a).2 (mem_centralizer_iff2.1 q t tt))
     fun a q => mem_centralizer_iff2.2 fun s w => comp_injective4 (Rat.castHom ℂ) (by rw [modularAction, scaleFilter, hAdKillsComplexSpan s w _ (ratVec_mem_span_iff.2 q), valuation_pointX_nonneg_of_torsion]), fun a => ⟨fun q =>
       comp_injective4 (Rat.castHom ℂ) ((modularAction _ _ _).trans ((d0 _ (ratVec_mem_span_iff.2 q)).trans (by rw [hPeriod, one_smul]))), fun q => ratVec_mem_span_iff.1 (mem_of_proj_vanish_or_mem R le_rfl fun j =>
-        .inl ?_)⟩⟩, ⟨hNSpec, ⟨N, hEAux7.CellAssignment.scale2 le_rfl n1, hSampleDegrees⟩, sector_and_auxiliary_inputs fun r q => hEAux7.CellAssignment.matrix_map_injective (Rat.castHom ℂ) ?_, (growthRate R).trans (Nat.add_le_add_right ?_ _)⟩,
+        .inl ?_)⟩⟩, ⟨hNSpec, ⟨N, PadicLevelBounds.CellAssignment.scale2 le_rfl n1, hSampleDegrees⟩, sector_and_auxiliary_inputs fun r q => PadicLevelBounds.CellAssignment.matrix_map_injective (Rat.castHom ℂ) ?_, (growthRate R).trans (Nat.add_le_add_right ?_ _)⟩,
     ⟨m.1, realSpan_le_realSpan_iff.2 us m.2⟩, hKerLeU.trans (us.trans le_sup_left)⟩, hKerLeU⟩
   · have s : R.π j * δ.map (Rat.cast : ℚ → ℂ) = aeval (R.α j (intCast_mulVec_eq t)) P • R.π j := matrix_eq_of_agree_torus_roots R (fun s w => by
       rw [← mulVec_mulVec, d0 s w, mulVec_smul, smul_mulVec, (R.consequence_of_common_and_shared j).2.2.2 s w, smul_zero, smul_zero]) fun i => by
@@ -249,7 +249,7 @@ theorem explicit_spectrum_assembly (lv : F.CanonicalHeights2) (overflow_le_bucke
     exact by_contra fun z => Option.some_ne_none j (bi ((smul_left_injective ℂ z (this.trans (one_smul _ _).symm)).trans hPeriod.symm))
   · have w {μ : ℂ} {v} (s : δ.map (Rat.cast : ℚ → ℂ) *ᵥ v = μ • v) : (aeval δ r).map (Rat.cast : ℚ → ℂ) *ᵥ v = (0 : SquareMatrix D.n ℂ) *ᵥ v := by
       rw [LinearGroup.SpecialPointFixing.ev s, zero_mulVec]; exact smul_eq_zero.2 (or_iff_not_imp_right.2 fun z => q _ (hMinpolyEvalZero z s))
-    rw [hEAux7.CellAssignment.inverse_matching_holds]
+    rw [PadicLevelBounds.CellAssignment.inverse_matching_holds]
     exact matrix_eq_of_agree_torus_roots R (fun s u => w (d0 s u)) fun j => w (d1 j)
   · refine (Nat.eq_zero_or_pos _).elim (fun z => z.trans_le (Nat.zero_le _)) fun z => Nat.le_sub_one_of_lt ?_
     simpa using indexWeight (minpoly.ne_zero_of_finite ℚ δ) bi fun o => by

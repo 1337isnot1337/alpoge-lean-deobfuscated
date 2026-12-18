@@ -18,7 +18,7 @@ variable {L : Type*} [CompleteValuedLattice L]
 
 theorem jointMeasure_eq_map_graph {x y : Filtration2 L} {φ : ℝ → ℝ} (hφ : Measurable φ)
     (h : ∀ b, ((∀ s, b ≤ φ s) ∧ y.step b = ⊤) ∨ ((∀ s, φ s < b) ∧ y.step b = ⊥) ∨
-      ∃ c, (∀ s, b ≤ φ s ↔ c ≤ s) ∧ y.step b = x.step c) : jointMeasure x y = x.extendedGroupLaw.map fun s => (s, φ s) := by
+      ∃ c, (∀ s, b ≤ φ s ↔ c ≤ s) ∧ y.step b = x.step c) : jointMeasure x y = x.marginalMeasure.map fun s => (s, φ s) := by
   refine jointMeasure_unique x y fun a b => ?_
   rw [map_measureReal_apply (measurable_id'.prodMk hφ) (measurableSet_Ici.prod measurableSet_Ici)]
   rcases h b with ⟨hs, e⟩ | ⟨hs, e⟩ | ⟨c, hs, e⟩
@@ -26,7 +26,7 @@ theorem jointMeasure_eq_map_graph {x y : Filtration2 L} {φ : ℝ → ℝ} (hφ 
     congr 1
     ext s
     simp [hs]
-  · rw [e, inf_bot_eq, CompleteValuedLattice.val_bot, ← measureReal_empty (μ := x.extendedGroupLaw)]
+  · rw [e, inf_bot_eq, CompleteValuedLattice.val_bot, ← measureReal_empty (μ := x.marginalMeasure)]
     congr 1
     ext s
     simp [hs]
@@ -35,22 +35,22 @@ theorem jointMeasure_eq_map_graph {x y : Filtration2 L} {φ : ℝ → ℝ} (hφ 
     ext s
     simp [hs]
 
-def exists_bounded_coeffs_det_ne_zero (A δ s : ℝ) : ℝ := max (-A) (min A (δ * ⌊s / δ⌋))
+def clippedFloor (A δ s : ℝ) : ℝ := max (-A) (min A (δ * ⌊s / δ⌋))
 
-theorem measurable_clippedFloor (A δ : ℝ) : Measurable (exists_bounded_coeffs_det_ne_zero A δ) := by unfold exists_bounded_coeffs_det_ne_zero; fun_prop
+theorem measurable_clippedFloor (A δ : ℝ) : Measurable (clippedFloor A δ) := by unfold clippedFloor; fun_prop
 
 theorem jointMeasure_discretize_truncate (x : Filtration2 L) (A : ℝ≥0) {δ : ℝ} (hδ : 0 < δ) :
-    jointMeasure x ((x.discretize δ 0 hδ).truncate2 A) = x.extendedGroupLaw.map fun s => (s, exists_bounded_coeffs_det_ne_zero A δ s) := by
+    jointMeasure x ((x.discretize δ 0 hδ).truncate2 A) = x.marginalMeasure.map fun s => (s, clippedFloor A δ s) := by
   refine jointMeasure_eq_map_graph (measurable_clippedFloor A δ) fun b => ?_
   rw [step_truncate]
   split_ifs with h₁ h₂
   · exact .inl ⟨fun s => h₁.trans (le_max_left _ _), rfl⟩
   · refine .inr (.inr ⟨_, fun s => ?_, rfl⟩)
-    rw [exists_bounded_coeffs_det_ne_zero, le_max_iff, or_iff_right h₁, le_min_iff, and_iff_right h₂, zero_add, sub_zero, ← div_le_iff₀' hδ,
+    rw [clippedFloor, le_max_iff, or_iff_right h₁, le_min_iff, and_iff_right h₂, zero_add, sub_zero, ← div_le_iff₀' hδ,
       ← Int.ceil_le, Int.le_floor, le_div_iff₀' hδ]
   · exact .inr (.inl ⟨fun s => max_lt (not_le.1 h₁) (min_lt_of_left_lt (not_le.1 h₂)), rfl⟩)
 
-theorem abs_sub_clippedFloor_le {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (s : ℝ) : |s - exists_bounded_coeffs_det_ne_zero A δ s| ≤ δ + max (|s| - A) 0 := by
+theorem abs_sub_clippedFloor_le {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (s : ℝ) : |s - clippedFloor A δ s| ≤ δ + max (|s| - A) 0 := by
   have h₁ : δ * ⌊s / δ⌋ ≤ s := (le_div_iff₀' hδ).1 (Int.floor_le _)
   have h₂ : s < δ * (⌊s / δ⌋ + 1) := (div_lt_iff₀' hδ).1 (Int.lt_floor_add_one _)
   have h₃ := le_max_left (|s| - A) 0
@@ -58,23 +58,23 @@ theorem abs_sub_clippedFloor_le {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (s : 
   have h₅ := le_abs_self s
   have h₆ := neg_le_abs s
   generalize max (|s| - A) 0 = m at *
-  rw [exists_bounded_coeffs_det_ne_zero, abs_le, max_def, min_def]
+  rw [clippedFloor, abs_le, max_def, min_def]
   split_ifs <;> constructor <;> linarith
 
 theorem tendsto_clippedFloor_sq_error {μ : Measure ℝ} [IsFiniteMeasure μ] (hμ : MemLp (fun s : ℝ => s) 2 μ) :
-    Tendsto (fun n : ℕ => ∫ s, (s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s) ^ 2 ∂μ) atTop (𝓝 0) := by
-  have hApproxErr : ∀ (n : ℕ) s, |s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s| ≤ 1 / (n + 1) + max (|s| - n) 0 := fun n s =>
+    Tendsto (fun n : ℕ => ∫ s, (s - clippedFloor n (1 / (n + 1)) s) ^ 2 ∂μ) atTop (𝓝 0) := by
+  have hApproxErr : ∀ (n : ℕ) s, |s - clippedFloor n (1 / (n + 1)) s| ≤ 1 / (n + 1) + max (|s| - n) 0 := fun n s =>
     abs_sub_clippedFloor_le n.cast_nonneg Nat.one_div_pos_of_nat s
   have habs : MemLp (fun s : ℝ => |s|) 2 μ := hμ.abs
   have bound : MemLp (fun s : ℝ => 1 + |s|) 2 μ := (memLp_const (1 : ℝ)).add habs
-  have hMeasurable : ∀ n : ℕ, Measurable fun s => (s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s) ^ 2 := fun n =>
+  have hMeasurable : ∀ n : ℕ, Measurable fun s => (s - clippedFloor n (1 / (n + 1)) s) ^ 2 := fun n =>
     (measurable_id'.fun_sub (measurable_clippedFloor n (1 / (n + 1)))).pow_const 2
-  have dom : ∀ (n : ℕ) s, ‖(s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s) ^ 2‖ ≤ (1 + |s|) ^ 2 := fun n s => by
+  have dom : ∀ (n : ℕ) s, ‖(s - clippedFloor n (1 / (n + 1)) s) ^ 2‖ ≤ (1 + |s|) ^ 2 := fun n s => by
     rw [Real.norm_eq_abs, abs_pow]
     refine pow_le_pow_left₀ (abs_nonneg _) ((hApproxErr n s).trans (add_le_add ?_ ?_)) 2
     · exact div_le_one_of_le₀ (le_add_of_nonneg_left n.cast_nonneg) (by positivity)
     · exact max_le (sub_le_self _ n.cast_nonneg) (abs_nonneg s)
-  have point : ∀ s, Tendsto (fun n : ℕ => s - exists_bounded_coeffs_det_ne_zero n (1 / (n + 1)) s) atTop (𝓝 0) := fun s => by
+  have point : ∀ s, Tendsto (fun n : ℕ => s - clippedFloor n (1 / (n + 1)) s) atTop (𝓝 0) := fun s => by
     refine squeeze_zero_norm' (a := fun n : ℕ => 1 / ((n : ℝ) + 1)) ?_ tendsto_one_div_add_atTop_nhds_zero_nat
     filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop |s|] with n hn
     have := hApproxErr n s
@@ -84,7 +84,7 @@ theorem tendsto_clippedFloor_sq_error {μ : Measure ℝ} [IsFiniteMeasure μ] (h
   simpa using lim
 
 theorem dist_sq_discretize_truncate (x : Filtration2 L) (A : ℝ≥0) {δ : ℝ} (hδ : 0 < δ) :
-    filtrationDist x ((x.discretize δ 0 hδ).truncate2 A) ^ 2 = ∫ s, (s - exists_bounded_coeffs_det_ne_zero A δ s) ^ 2 ∂x.extendedGroupLaw := by
+    filtrationDist x ((x.discretize δ 0 hδ).truncate2 A) ^ 2 = ∫ s, (s - clippedFloor A δ s) ^ 2 ∂x.marginalMeasure := by
   rw [filtrationDist_sq_eq_integral, jointMeasure_discretize_truncate, integral_map (measurable_id'.prodMk (measurable_clippedFloor _ _)).aemeasurable
     (by fun_prop)]
 

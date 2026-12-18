@@ -97,9 +97,9 @@ private lemma twistedTranslation_comp_neg {E : Matrix ι ι ℤ} (hE : Eᵀ = -E
   rw [this, expTwoPiI_zero, one_mul]
 
 private lemma translationOp_apply_shifted {E : Matrix ι ι ℤ} {W : Submodule ℝ (ι → ℝ)}
-    (hShiftComp : ∀ y z (f : (ι → ℝ) → ℂ), shift_invariant_of_le E y (shift_invariant_of_le E z f) = hIdem4 (logDeriv2 E z y / 2) • shift_invariant_of_le E (y + z) f)
+    (hShiftComp : ∀ y z (f : (ι → ℝ) → ℂ), twistedTranslate E y (twistedTranslate E z f) = hIdem4 (logDeriv2 E z y / 2) • twistedTranslate E (y + z) f)
     (θ : (ι → ℝ) → ℂ) (w : W) (y : ι → ℝ) :
-    twistedTranslation E W w (fun x : W => shift_invariant_of_le E y θ x) = hIdem4 (logDeriv2 E y w / 2) • fun x : W => shift_invariant_of_le E (w + y) θ x := by
+    twistedTranslation E W w (fun x : W => twistedTranslate E y θ x) = hIdem4 (logDeriv2 E y w / 2) • fun x : W => twistedTranslate E (w + y) θ x := by
   funext p
   have h := congrFun (hShiftComp w y θ) p
   simp only [twistedTranslation, LinearMap.coe_mk, AddHom.coe_mk, Submodule.coe_add, Pi.smul_apply]
@@ -108,7 +108,7 @@ private lemma translationOp_apply_shifted {E : Matrix ι ι ℤ} {W : Submodule 
 theorem implies2 : FirstAuxIndex → ValuativeCertificate := by
   intro hA1 ι _ _ E θ L W r hE ⟨y₀, hy₀, hθ⟩ hRadius
   have hShiftComp := (hA1 ι E 0).1
-  let family : {y : ι → ℝ // Dual E L y} → (W → ℂ) := fun y x => shift_invariant_of_le E y.1 θ x
+  let family : {y : ι → ℝ // Dual E L y} → (W → ℂ) := fun y x => twistedTranslate E y.1 θ x
   obtain ⟨V, hV⟩ : ∃ V : Submodule ℂ (W → ℂ), V = Submodule.span ℂ (Set.range family) := ⟨_, rfl⟩
   obtain ⟨b, hBasisSubset, hSpanEq, hLinearIndependent⟩ := exists_linearIndependent ℂ (Set.range family)
   have hcard : #b < r := by
@@ -134,7 +134,7 @@ theorem implies2 : FirstAuxIndex → ValuativeCertificate := by
     rw [Module.finrank_pos_iff_exists_ne_zero]
     refine ⟨⟨family ⟨y₀, hy₀⟩, hV ▸ Submodule.subset_span ⟨_, rfl⟩⟩, fun h0 => hθ ?_⟩
     have h := congrFun (congrArg Subtype.val h0) 0
-    simpa [family, shift_invariant_of_le, logDeriv2, hIdem4] using h
+    simpa [family, twistedTranslate, logDeriv2, hIdem4] using h
   refine ⟨Module.finrank ℂ V, hpos, Module.finrank_lt_of_rank_lt hrank, ?_⟩
   intro w hw w' hw' haDual haPrimeAux2
   have hmaps : ∀ u : W, Dual E L u → ∀ F ∈ V, twistedTranslation E W u F ∈ V := by

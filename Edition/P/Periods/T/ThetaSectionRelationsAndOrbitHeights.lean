@@ -75,7 +75,7 @@ theorem IsWeightedAutomorphic.exists_scalar_proportional (hPos22 : CellAssignmen
     filter_upwards [hf.continuous.continuousAt.eventually_ne f₀] with w hw
     have := ht (P.symm w) (c (P.symm z))
     rw [e, e', back, mul_left_comm] at this
-    exact (eq_mul_inv_iff_mul_eq₀ hw).2 (mul_left_cancel₀ (hBetaLe5.ex_ne_zero _) this).symm
+    exact (eq_mul_inv_iff_mul_eq₀ hw).2 (mul_left_cancel₀ (PiIExponential.ex_ne_zero _) this).symm
   have cont : Continuous t := by simpa [Function.comp_def] using diff.continuous.comp P.continuous
   have period (a l) : t (a + (M : ℝ) • localShiftPoint l) = t a := by
     refine mul_right_cancel₀ (hc a) ?_

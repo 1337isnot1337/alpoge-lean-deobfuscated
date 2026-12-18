@@ -11,15 +11,15 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 FrobeniusData HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 open Datum2
 
 namespace Datum2
 variable (D : Datum2)
 def IntegralChangeOfBasis (P : IntGL D.n) (c : ℝ) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧
   ∃ χ, Siegel2.LaurentPoly c ((P.1.map (Int.cast : ℤ → ℝ))ᵀ * D.twistedKillingForm y * P.1.map (Int.cast : ℤ → ℝ)) χ
-def pointSpecialClosure (y : Vec2 D.n ℝ) : Set (Vec2 D.n ℝ) := relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs (D.partner y) y)
-def HasSpecialLevel (S : Set (Vec2 D.n ℝ)) (N : ℕ) : Prop := ∃ U y, D.IsAdmissibleExtension U y ∧ D.PrimePowerOrbitLocalSpec U N ∧ S = relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)
+def pointSpecialClosure (y : Vec2 D.n ℝ) : Set (Vec2 D.n ℝ) := orbitSet (D.level2 3) (D.subspaceSlice (D.partner y) y)
+def HasSpecialLevel (S : Set (Vec2 D.n ℝ)) (N : ℕ) : Prop := ∃ U y, D.IsAdmissibleExtension U y ∧ D.PrimePowerOrbitLocalSpec U N ∧ S = orbitSet (D.level2 3) (D.subspaceSlice U y)
 def KernelTestBounds (y : Vec2 D.n ℝ) (N : ℕ) : Prop :=
   ∃ U, D.IsAdmissibleExtension U y ∧ (∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' ∈ D.partner y) ∧ D.PrimePowerOrbitLocalSpec U N
 abbrev SpecialSet2 := IsSpecialSet D.L D.y₀ (D.level2 3)
@@ -40,15 +40,15 @@ def QuadraticProjectionBound : Prop := ∀ (D : Datum2) P (c : ℝ), 0 < c → �
     ∀ x ∈ U, ((N : ℚ) • matrixCentralizer a - matrixCentralizer (v *ᵥ a)) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0
 def ThetaBaseExistence : Prop := ∀ (D : Datum2) (M : ℕ), 0 < M → 3 ∣ M → ∃ (r : ℕ) (θ : Vec2 D.n ℝ → Fin r → ℂ), ∃ 𝒯, D.Base M θ 𝒯
 def CharacterizationStatement : Prop := ForAllThetaBases fun D M _ _ θ => ∀ W, Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) W ↔
-  Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ relfinrank_bounds_of_orbit_card (D.level2 M) W = W
+  Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ orbitSet (D.level2 M) W = W
 def AnalyticUniformization : Prop := ForAllThetaBases fun D _ _ _ θ => ∀ y c₀, D.LocalModelGrowth y → (∀ t ∈ Metric.ball (0 : ℂ) 1, θ (y t) c₀ ≠ 0) →
-  ∃ U, D.TorsionMatrixCompatibility U (y 0) ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, y t ∈ D.scheme_bound_of_auxiliary_inputs U (y 0)) ∧ ∀ a b,
+  ∃ U, D.TorsionMatrixCompatibility U (y 0) ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, y t ∈ D.subspaceSlice U (y 0)) ∧ ∀ a b,
     HasTranscendenceDegreeAtMost a (fun t => D.co D.y₀ (y t)) → HasTranscendenceDegreeAtMost b (fun t => Siegel2.F.embed2 θ c₀ (y t)) → D.hFinMod U (y 0) + 1 ≤ a + b
 def PrimeFiltrationFamily : Prop := ForAllThetaBases fun D M _ _ θ => ∀ W, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W →
-  ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : ShiftedBaseIndex D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧ (∃ y ∈ W, h y ≠ 0) ∧
-    (∀ y ∈ W, h y ≠ 0 → y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) B) ∧
+  ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : RationalSubspace D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧ (∃ y ∈ W, h y ≠ 0) ∧
+    (∀ y ∈ W, h y ≠ 0 → y ∈ orbitSet (D.level2 M) B) ∧
     (∀ f f', D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity f' → (∀ y ∈ B, f y * f' y = 0) → (∀ y ∈ B, f y = 0) ∨ ∀ y ∈ B, f' y = 0) ∧
-    (∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.scheme_bound_of_auxiliary_inputs U y) ∧ ∀ x ∈ U, ∃ (m : ℕ) (c : Fin m → ℚ) (γ : Fin m → IntGL D.n),
+    (∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.subspaceSlice U y) ∧ ∀ x ∈ U, ∃ (m : ℕ) (c : Fin m → ℚ) (γ : Fin m → IntGL D.n),
       (∀ i, γ i ∈ D.level2 M ∧ ∀ y ∈ B, act2 (γ i) y ∈ B) ∧
         ad D.L ℚ x = ∑ i, c i • ((γ i).1.map (Int.cast : ℤ → ℚ) - 1)
 def CountingImpliesAnalyticArc : Prop := ForAllThetaBases fun D _ _ _ θ => ∀ (a : D.NilpotentConeData) V (ε : ℝ), Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) V → 0 < ε →
@@ -58,17 +58,17 @@ def CountingImpliesAnalyticArc : Prop := ForAllThetaBases fun D _ _ _ θ => ∀ 
       D.LocalModelGrowth y ∧ Siegel2.IsHolomorphicAtIdentity (partitionEntropy w) ∧ y 0 = p ∧ w 0 = (v p').map (Int.cast : ℤ → ℂ) ∧ HasTranscendenceDegreeAtMost 1 (partitionEntropy w) ∧
         ∀ t ∈ Metric.ball (0 : ℂ) 1, y t ∈ V ∧ D.PreservesPeriodFlag (w t) (y t)
 def ThetaAlgebraicityFromTorsion : Prop := ForAllThetaBases fun D M _ _ θ => ∀ U y, D.TorsionMatrixCompatibility U y →
-  Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) (relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)) ∧
-    Siegel2.F.dim D.X (Siegel2.F.coordForm θ) (relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y)) = D.hFinMod U y
+  Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) (orbitSet (D.level2 M) (D.subspaceSlice U y)) ∧
+    Siegel2.F.dim D.X (Siegel2.F.coordForm θ) (orbitSet (D.level2 M) (D.subspaceSlice U y)) = D.hFinMod U y
 def GaloisTransportOfLieDomains : Prop := ∀ (S : Scheme2) (D : Datum2) σ y y' u, (S.C D).GaloisCompatibleData σ y y' u → D.sd y' = D.sd y ∧
   IsModularlyIntertwined u (D.partner y) (D.partner y') ∧ ∀ U, D.IsMinimalLie U y → ∃ U', D.IsMinimalLie U' y' ∧ IsModularlyIntertwined u U U' ∧
     Module.finrank ℚ U' = Module.finrank ℚ U ∧ D.hFinMod U' y' = D.hFinMod U y ∧
-    ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ x' ∈ D.scheme_bound_of_auxiliary_inputs U' y', ∃ v, (S.C D).GaloisCompatibleData σ x x' v ∧ ∀ N, 0 < N → ∃ γ ∈ D.level2 3,
-      act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y' = D.scheme_bound_of_auxiliary_inputs U' y' ∧ sameValueAt N (v N) (γ.1 * u N)
+    ∀ x ∈ D.subspaceSlice U y, ∃ x' ∈ D.subspaceSlice U' y', ∃ v, (S.C D).GaloisCompatibleData σ x x' v ∧ ∀ N, 0 < N → ∃ γ ∈ D.level2 3,
+      act2 γ '' D.subspaceSlice U' y' = D.subspaceSlice U' y' ∧ sameValueAt N (v N) (γ.1 * u N)
 def GaloisTransportOfHomomorphisms : Prop := ∀ (D D' : Datum2) (C : D.ThetaFamilyData) (C' : D'.ThetaFamilyData) σ α y y' y'' u u'', D.Hom D' α → C.GaloisCompatibleData σ y y' u →
   C'.GaloisCompatibleData σ (α.map (Rat.cast : ℚ → ℝ) *ᵥ y) y'' u'' →
     ∃ β, D.Hom D' β ∧ IsRationallyIntertwined u u'' α β ∧ y'' = β.map (Rat.cast : ℚ → ℝ) *ᵥ y'
-def Real (D : Datum2) {g : ℕ} (U : ShiftedBaseIndex D.n) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.MatrixFamily g ℚ) (y : Vec2 D.n ℝ) (τ : Siegel2.CoordinateFamily g) : Prop :=
+def Real (D : Datum2) {g : ℕ} (U : RationalSubspace D.n) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.MatrixFamily g ℚ) (y : Vec2 D.n ℝ) (τ : Siegel2.CoordinateFamily g) : Prop :=
   D.IsMinimalLie U y ∧ τ ∈ Siegel2.siegelProof g ∧ Set.InjOn ρ U ∧ (∀ x ∈ U, Siegel2.IsInfinitesimallySymplectic (ρ x) ∧ ∀ x' ∈ U,
     ρ (ad D.L ℚ x *ᵥ x') = ρ x * ρ x' - ρ x' * ρ x) ∧ ∃ r : Vec2 D.n ℝ →ₗ[ℝ] Siegel2.MatrixFamily g ℝ, (∀ x, r (countable_algebraicClosure_rat x) = Siegel2.toR (ρ x)) ∧
       ∀ x ∈ project2 U, Siegel2.hcLe2 τ * r x - r x * Siegel2.hcLe2 τ = (2 : ℝ) • r (ad D.L ℝ y *ᵥ x)
@@ -87,7 +87,7 @@ def ProjectiveTransfer : Prop := (∀ D : Datum2, ∃ (r : ℕ) (θ : Vec2 D.n �
 def uniformKernelLevelBound (S : Scheme2) : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y k η, (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η →
   ∃ N, D.KernelTestBounds y N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 def uniformHeightOrSubspace (S : Scheme2) : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y k N, (S.C D).Support2 k y → D.KernelTestBounds y N →
-  (S.C D).HasIntegralHeightBound k y ((Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c) ∨ ∃ (U : ShiftedBaseIndex D.n) (X : ℕ), U ≠ ⊥ ∧
+  (S.C D).HasIntegralHeightBound k y ((Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c) ∨ ∃ (U : RationalSubspace D.n) (X : ℕ), U ≠ ⊥ ∧
     D.IsMinimalLie U y ∧ U ≤ D.partner y ∧ D.PrimePowerOrbitLocalSpec U X ∧ (X : ℝ) ≤ (Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c
 def uniformDimensionDescent (S : Scheme2) : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y k U X, (S.C D).Support2 k y → D.IsMinimalLie U y → U ≤ D.partner y → U ≠ ⊥ →
   D.PrimePowerOrbitLocalSpec U X → ∃ y₁ k₁, (S.C D).Support2 k₁ y₁ ∧ Module.finrank ℚ k₁ ≤ Module.finrank ℚ k * (X + 2) ^ c ∧

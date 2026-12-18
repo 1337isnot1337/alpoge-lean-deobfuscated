@@ -73,8 +73,8 @@ private theorem generic_fiber_const_chart_eq_card_smul {k : ℕ} {ν : Fin k →
     ext i j
     fin_cases i <;> fin_cases j <;> simp [D, gradedDataOfIntegralMatrices, chartMatrix, LocalModels.chartMatrix, N, ]
   have hNormLe : norm2 (D.supportFiltration.eval2 p) ≤ k * norm2 L := by
-    have h1 := (EffectiveMixedShimuraModelForm.dist_and_norm_gluedFiber_le hM hN (z := D.z) (z' := D.z) (fun _ => ⟨R, hL⟩) (fun _ => ⟨R, hL⟩) hp).2
-    rw [EffectiveMixedShimuraModelForm.gluedFiber_eq_genericFiber_of_eq hM D hg hp] at h1
+    have h1 := (GrowthScaleModels.dist_and_norm_gluedFiber_le hM hN (z := D.z) (z' := D.z) (fun _ => ⟨R, hL⟩) (fun _ => ⟨R, hL⟩) hp).2
+    rw [GrowthScaleModels.gluedFiber_eq_genericFiber_of_eq hM D hg hp] at h1
     have hz : ∀ v, D.z v = L := fun _ => rfl
     simpa [hz, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using h1
   have hpos : ∑ v, pairing2 (D.z v) L ≤ pairing2 (D.supportFiltration.eval2 p) L := LocalModels.scaled_adjoint_product_nonneg D p hp L
@@ -196,9 +196,9 @@ theorem chart_lift_dist_le (hk : 0 < k) (hν : Function.Injective ν) {pt : ℤ 
     (hCover28 : ∀ v, HasUniformBoundedApproximation (inputFamily2 v) (R / t) o) {B : SampleDomain → Bits} {X : SampleDomain → Γ} (hBX : Uniform2 fun o => (B o, X o))
     (h₀ : ∀ v, dist ((ξ v).Y (fun o => j (B o, X o)) ⊞₂ partitionValue w.A.toEquivariantModel B)
       ((inputFamily2 v).Y X ⊞₂ partitionValue w.A.toEquivariantModel B) ≤ e₀)
-    (h₁ : pairing2 ((saturated_of_lift_base hν pt t R ξ).Y fun o => j (B o, X o)) (partitionValue w.A.toEquivariantModel B) ≤ e₁) :
-    dist ((saturated_of_lift_base hν pt t R ξ).Y (fun o => j (B o, X o)) ⊞₂ partitionValue w.A.toEquivariantModel B)
-      ((saturated_of_lift_base hν pt t R inputFamily2).Y X ⊞₂ partitionValue w.A.toEquivariantModel B) ≤
+    (h₁ : pairing2 ((averagedStructuralData hν pt t R ξ).Y fun o => j (B o, X o)) (partitionValue w.A.toEquivariantModel B) ≤ e₁) :
+    dist ((averagedStructuralData hν pt t R ξ).Y (fun o => j (B o, X o)) ⊞₂ partitionValue w.A.toEquivariantModel B)
+      ((averagedStructuralData hν pt t R inputFamily2).Y X ⊞₂ partitionValue w.A.toEquivariantModel B) ≤
       100 * (e₀ + √e₁ + √((e₀ + o + 1 / t) * (norm2 (partitionValue w.A.toEquivariantModel B) + 1)) + o + 1 / t) := by
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
   have hScalarCondition : (0 : ℝ) < t := by exact_mod_cast ht
@@ -272,8 +272,8 @@ theorem chart_lift_dist_le (hk : 0 < k) (hν : Function.Injective ν) {pt : ℤ 
     linarith
 
   set s : ℝ≥0 := ((k : ℝ≥0) * t)⁻¹ with hsDef
-  set c := (saturated_of_lift_base hν pt t R ξ).Y Z with hcEq
-  set c0 := (saturated_of_lift_base hν pt t R inputFamily2).Y X with hc0Def
+  set c := (averagedStructuralData hν pt t R ξ).Y Z with hcEq
+  set c0 := (averagedStructuralData hν pt t R inputFamily2).Y X with hc0Def
   have hc : c = s • f.center2 := rfl
   have hc0 : c0 = s • fiberVal.center2 := rfl
   have hk' : (k : ℝ≥0) ≠ 0 := by exact_mod_cast hk.ne'
@@ -292,7 +292,7 @@ theorem chart_lift_dist_le (hk : 0 < k) (hν : Function.Injective ν) {pt : ℤ 
     rw [hC0Eq, box_comm (t⁻¹ • normF) ((s • fiberVal).translate2 _), Filtration2.box_translate_left, Filtration2.truncation_translate hm,
       box_comm (t⁻¹ • normF) (s • fiberVal)]
   have hMeanZero : (c0 ⊞₂ F).mean2 = 0 := by
-    rw [Filtration2.degree_box, (saturated_of_lift_base hν pt t R inputFamily2).mean X hX, hFEq5, DeterminedBy.first_moment_partition_element_eq_zero _ hB.1]
+    rw [Filtration2.degree_box, (averagedStructuralData hν pt t R inputFamily2).mean X hX, hFEq5, DeterminedBy.first_moment_partition_element_eq_zero _ hB.1]
     ring
   have hT : (c0 ⊞₂ F).center2 = c0 ⊞₂ F := by
     have h := PrimeCoordinates.LevelStepLifting.dist_centered_eq_abs_first_moment hm (c0 ⊞₂ F)
@@ -322,7 +322,7 @@ theorem chart_lift_dist_le (hk : 0 < k) (hν : Function.Injective ν) {pt : ℤ 
             ring
     have hSplit2 : (16 : ℝ) / t = 14 / t + 2 / t := by ring
     linarith [dist_triangle c (t⁻¹ • normF ⊞₂ s • fiberVal).center2 (c0 ⊞₂ F)]
-  have hGramZero : pairing2 c0 F = 0 := (gram_pair_of_indep_fixed hIndep.symm ((saturated_of_lift_base hν pt t R inputFamily2).fix X hX)).2
+  have hGramZero : pairing2 c0 F = 0 := (gram_pair_of_indep_fixed hIndep.symm ((averagedStructuralData hν pt t R inputFamily2).fix X hX)).2
   have hNormSqLeGram2 : norm2 F ^ 2 ≤ pairing2 (c0 ⊞₂ F) F := by
     have h := inner_box_left_of_compatible F c0 F
     rw [inner_comm F c0, hGramZero, inner_self, inner_comm F (c0 ⊞₂ F)] at h

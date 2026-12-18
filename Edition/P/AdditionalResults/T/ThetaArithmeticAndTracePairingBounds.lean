@@ -28,7 +28,7 @@ structure Environment (J : Matrix ι ι ℝ) (C : Subalgebra ℚ (Matrix ι ι �
   least : ∃ W, IsLeast (rationalInvariantSubspaces (rowSchedule J) (augmentedCoords (flattenMatrix (2 • (1 : Matrix ι ι ℤ))))) W ∧
     ∀ x, flattenMatrix x ∈ W ↔ x ∈ realSpan (C : Set (Matrix ι ι ℚ))
 
-def D_one_pos : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (θ : (ι → ℝ) → ℂ)
+def ThetaScalingInvariance : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (θ : (ι → ℝ) → ℂ)
   (s : ℂ), s ≠ 0 → (thetaChar E J θ → thetaChar E J (s • θ)) ∧ (∀ g, riemannQuarticRelation g E θ → riemannQuarticRelation g E (s • θ)) ∧
   ∀ k Q, absoluteGaloisGroup E θ k Q → absoluteGaloisGroup E (s • θ) k Q
 

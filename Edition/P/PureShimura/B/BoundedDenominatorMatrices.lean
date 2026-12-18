@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Complex Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 section
 variable {l m n B B' : ℕ} {ψ ψ' : weights5 m n ℂ}
@@ -72,7 +72,7 @@ theorem degree_blockSum_ge {x a b : Vec2 n ℂ} (d : a ≠ 0) (h1 : monoElt L a 
     rwa [z, monoElt, ad_zero, zero_mulVec, ← two_smul ℂ, eq_comm, smul_eq_zero_iff_right two_ne_zero] at h2), h1,
     h2.trans (two_nsmul a).symm, h3.trans (congrArg _ (two_nsmul b).symm)⟩
   have k : ∀ (z : ℂ) v, v ≠ 0 → ad L ℂ x *ᵥ v = z • v → ∃ j ≤ (2 * n) ^ 2, z ^ 2 = (j : ℕ) := fun z v v0 u => by
-    obtain ⟨k, rfl⟩ := (M.cross_layer_cons_zero (V := M.G L) t v0 u).1
+    obtain ⟨k, rfl⟩ := (M.integral_weight_and_shifted_vector_of_isSl2Triple (V := M.G L) t v0 u).1
     have := lt_add t v0 u
     have := lt_add t.symm (k := -k) v0 ((neg_lie _ _).trans ((congrArg _ u).trans (by
       rw [Int.cast_neg]; exact (neg_smul (k : ℂ) v).symm)))
@@ -148,7 +148,7 @@ theorem inv2 (s : hasBoundedSpanningSet L S) (s' : hasBoundedSpanningSet L' S') 
     rw [x1, hMBound, hImageMBound, mul_comm] at this
     rw [this, mul_smul, ← Matrix.mul_smul (g * κ'), ← hKillingMatrixScaled, Matrix.mul_assoc g, ← Matrix.mul_assoc κ', k', Matrix.one_mul, hGFPEqualsP]
 
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 theorem complexMatrix_mul {a b c : ℕ} (A : weights5 a b ℚ) (B : weights5 b c ℚ) : hMem8 (A * B) = hMem8 A * hMem8 B := Matrix.map_mul (f := Rat.castHom ℂ)
 theorem killing_mul_rat_inv_eq_one (D : Datum2) : killingMatrix2 D.L ℂ * hMem8 (killingMatrix2 D.L ℚ)⁻¹ = 1 := by
   rw [show killingMatrix2 D.L ℂ = hMem8 (killingMatrix2 D.L ℚ) from Matrix.ext fun _ _ => (Rat.cast_intCast _).symm, ← complexMatrix_mul,

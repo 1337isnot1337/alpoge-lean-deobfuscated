@@ -1,6 +1,7 @@
 /- Reading edition
-Defines a stage exponent growth property, proves monotonicity in its input exponent, and
-introduces uniform good modulus conditions and a two-valued exponent schedule.
+Defines a stage exponent growth property, proves monotonicity in its second exponent
+parameter, shows the exponent can be taken nonnegative, and introduces uniform good
+modulus conditions and a two-valued exponent schedule.
 -/
 
 module
@@ -37,11 +38,11 @@ def StageGrowthAt (c₁ c₂ : ℝ) (c : ℕ) : Prop :=
           PrimePowerApproximation.UniformStackApproximation sc (shiftedBoundedStep h η m f) S'.y lo (U - Θ ^ 3) (2 * δ + Θ ^ 6 * (o + o₁ sc + Real.sqrt η))
 
 theorem stage_growth_at_mono {c₁ c₂ c₂' : ℝ} {c : ℕ} (hc : c₂ ≤ c₂') (hG : StageGrowthAt c₁ c₂ c) : StageGrowthAt c₁ c₂' c := by
-  intro Θ hΘ w sc h η m Λ _ _ _ f e e' G E ρ o ε lo U δ zc a1 a2 a3 hFourth hFifth hSixth a7 hEighth hNinth hTenth hEleventh hTwelfth hThirteenth
+  intro Θ hΘ w sc h η m Λ _ _ _ f e e' G E ρ o ε lo U δ zc a1 a2 a3 hExpLe hExpZeroEq hThetaPowLe a7 hLogSizeBound hSqExpLeTheta hRhoLeTheta hENonneg hELeTheta hEpsLe
   have hOneLeTheta : (1 : ℝ) ≤ Θ := le_trans (by norm_num) hΘ
-  exact hG Θ hΘ w sc h η m Λ f e e' G E ρ o ε lo U δ zc a1 a2 a3 hFourth hFifth
-    ((Real.rpow_le_rpow_of_exponent_le hOneLeTheta hc).trans hSixth) a7 hEighth hNinth hTenth hEleventh hTwelfth
-    (hThirteenth.trans (Real.rpow_le_rpow_of_exponent_le hOneLeTheta (neg_le_neg hc)))
+  exact hG Θ hΘ w sc h η m Λ f e e' G E ρ o ε lo U δ zc a1 a2 a3 hExpLe hExpZeroEq
+    ((Real.rpow_le_rpow_of_exponent_le hOneLeTheta hc).trans hThetaPowLe) a7 hLogSizeBound hSqExpLeTheta hRhoLeTheta hENonneg hELeTheta
+    (hEpsLe.trans (Real.rpow_le_rpow_of_exponent_le hOneLeTheta (neg_le_neg hc)))
 
 theorem exists_nonneg_stage_growth_exponent (hG : StageExponentGrowth) (c₁ : ℝ) : ∃ (c₂ : ℝ) (c : ℕ), 0 ≤ c₂ ∧ StageGrowthAt c₁ c₂ c := by
   obtain ⟨c₂, c, h⟩ := hG c₁

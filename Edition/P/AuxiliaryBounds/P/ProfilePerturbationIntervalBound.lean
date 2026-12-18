@@ -58,8 +58,8 @@ theorem mass_sum_le_interval_products {w : Setup2 L} {sc : InfiniteDepthScaling}
     {N : ℕ} [NeZero N] {AlgNumbers : σ₀ ⊕ σ₁ → ℕ} [∀ γ, NeZero (AlgNumbers γ)] (frame4 : ProfilePerturbationData w sc g c σ₀ σ₁ Nodes Grid N AlgNumbers)
     (hActivityPos2 : 0 < frame4.betaScale2) {lo hi : ℝ} (hlo : 0 < lo) (hlh : lo ≤ hi) (hSubset36 : frame4.IntervalBounds2 lo hi) :
     hi * profileMassSum sc.n frame4.b ≤
-      frame4.product_le_sections hi ((Finset.univ.erase frame4.j).map Function.Embedding.inr) - frame4.D₁ +
-        hi / lo * frame4.product_le_sections lo (Finset.univ.map Function.Embedding.inl) := by
+      frame4.profileTransferCost hi ((Finset.univ.erase frame4.j).map Function.Embedding.inr) - frame4.D₁ +
+        hi / lo * frame4.profileTransferCost lo (Finset.univ.map Function.Embedding.inl) := by
   classical
   have hBScale : ∀ i m μ, (frame4.b i m μ : ℝ) = (frame4.betaScale2.toNNReal : ℝ) * frame4.a i m μ := fun i m μ => by
     simp [ProfilePerturbationData.b]
@@ -91,19 +91,19 @@ theorem mass_sum_le_interval_products {w : Setup2 L} {sc : InfiniteDepthScaling}
     · simp only [h, zero_mul, zero_div, mul_zero]
     · rw [min_eq_left (hd m μ h).1]
       ring
-  have hHiRightSubEq : frame4.product_le_sections hi ((Finset.univ.erase frame4.j).map Function.Embedding.inr) - frame4.D₁ =
+  have hHiRightSubEq : frame4.profileTransferCost hi ((Finset.univ.erase frame4.j).map Function.Embedding.inr) - frame4.D₁ =
       hi * ∑ τ', totalWeight5 sc.n (frame4.b (some (.inr frame4.j), τ')) +
         hi * ∑ b' ∈ Finset.univ.erase frame4.j, ∑ τ', totalWeight5 sc.n (frame4.b (some (.inr b'), τ')) := by
-    unfold ProfilePerturbationData.product_le_sections
+    unfold ProfilePerturbationData.profileTransferCost
     rw [hSumInt2, Finset.sum_map]
     simp only [Function.Embedding.inr_apply]
     ring
   have hq : hi / lo * lo = hi := div_mul_cancel₀ hi hlo.ne'
-  have hScaledLoLeftEq : hi / lo * frame4.product_le_sections lo (Finset.univ.map Function.Embedding.inl) =
+  have hScaledLoLeftEq : hi / lo * frame4.profileTransferCost lo (Finset.univ.map Function.Embedding.inl) =
       hi * ∑ τ', totalWeight5 sc.n (frame4.b (some (.inr frame4.j), τ')) +
         hi * (totalWeight5 sc.n (frame4.b (none, frame4.τ)) - totalWeight5 sc.n (frame4.b (some (.inr frame4.j), frame4.τ))) +
         hi * ∑ a', ∑ τ', totalWeight5 sc.n (frame4.b (some (.inl a'), τ')) := by
-    unfold ProfilePerturbationData.product_le_sections
+    unfold ProfilePerturbationData.profileTransferCost
     rw [hSumInt, Finset.sum_map]
     simp only [Function.Embedding.inl_apply]
     linear_combination (∑ τ', totalWeight5 sc.n (frame4.b (some (.inr frame4.j), τ')) +

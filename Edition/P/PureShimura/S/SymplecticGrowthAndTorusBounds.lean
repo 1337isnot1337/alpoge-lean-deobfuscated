@@ -18,8 +18,8 @@ variable (A ε) in
 def SymplecticGrowth : Set (SquareMatrix n K) := {x | x ∈ rowProfile A ∧ (1 - ε) * x = 1 - ε}
 variable (K d) in
 abbrev supportProjection : SquareMatrix n K := indicator2 K fun a => d a ≠ 0
-theorem restrictedDet_smul (t : K) (g : SquareMatrix n K) : posDef_succ_smul_sub_of_form_le (supportProjection K d) (t • g) = t ^ (Finset.univ.filter fun a => d a ≠ 0).card * posDef_succ_smul_sub_of_form_le (supportProjection K d) g := by
-  rw [← one_mul g, ← smul_mul_assoc, compress_mul indicator_mul_self (Or.inl (by rw [mul_smul_comm, mul_one, smul_mul_assoc, indicator_mul_self])), one_mul, posDef_succ_smul_sub_of_form_le,
+theorem restrictedDet_smul (t : K) (g : SquareMatrix n K) : compressionDet (supportProjection K d) (t • g) = t ^ (Finset.univ.filter fun a => d a ≠ 0).card * compressionDet (supportProjection K d) g := by
+  rw [← one_mul g, ← smul_mul_assoc, compress_mul indicator_mul_self (Or.inl (by rw [mul_smul_comm, mul_one, smul_mul_assoc, indicator_mul_self])), one_mul, compressionDet,
     mul_smul_comm, mul_one, smul_mul_assoc, indicator_mul_self, show t • supportProjection K d + (1 - supportProjection K d) = diagonal fun a => if d a ≠ 0 then t else 1 by
       ext a b; by_cases e : a = b <;> by_cases f : d b = 0 <;> simp [indicator2, e, f], det_diagonal, Finset.prod_ite]
   simp
@@ -54,7 +54,7 @@ theorem SubFamily.mem6 (k : g ∈ rowProfile A) (z : ∀ a b, d a = 0 → d b = 
   calc _ = (1 - ε) * (1 - supportProjection K d) * ((g - 1) * ((1 - supportProjection K d) * (1 - ε))) := by rw [e1, e2]
     _ = (1 - ε) * ((1 - supportProjection K d) * (g - 1) * (1 - supportProjection K d)) * (1 - ε) := by simp only [mul_assoc]
     _ = 0 := by rw [hComplSandwich, mul_zero, zero_mul]
-theorem SubFamily.projMinor_ne_zero_of_centralizer (w : ω ∈ bracketCentralizer A) (z : ω * supportProjection K d ≠ 0) : posDef_succ_smul_sub_of_form_le (supportProjection K d) ω ≠ 0 := fun e => by
+theorem SubFamily.projMinor_ne_zero_of_centralizer (w : ω ∈ bracketCentralizer A) (z : ω * supportProjection K d ≠ 0) : compressionDet (supportProjection K d) ω ≠ 0 := fun e => by
   obtain ⟨v, v0, e⟩ := exists_mulVec_eq_zero_iff.2 e
   have e1 := congrArg (supportProjection K d *ᵥ ·) e
   simp only [mulVec_mulVec, mul_add, mul_sub, ← mul_assoc, indicator_mul_self, mul_one, sub_self, add_zero, mulVec_zero] at e1
@@ -64,13 +64,13 @@ theorem SubFamily.projMinor_ne_zero_of_centralizer (w : ω ∈ bracketCentralize
 theorem SubFamily.mem_block_zero_of_fixes (a : harm A g) (f : ∀ s, IsKernelCompatible A h s → g *ᵥ s = s) (p : c ∈ extendedDegree A d) : g ∈ Condition K c {0} := by
   obtain ⟨s, k, e⟩ := σ.monomialDominance p
   exact mem_block_zero_of_commute_diag (by rw [← e, a, f s k])
-theorem SubFamily.exists_centralizer_family_multiplicative (ex : hPowDiv2.sl2TripleExpIdentities) (a1 : harm A g) (e : g * g' = 1) (a2 : ∀ ω ∈ bracketCentralizer A, Commute ω g) (f : ∀ s, IsKernelCompatible A h s → g *ᵥ s = s) :
-    ∃ ω : Fin n → SquareMatrix n K, (∀ a, ω a ∈ bracketCentralizer A ∧ posDef_succ_smul_sub_of_form_le (supportProjection K d) (ω a) ≠ 0 ∧ (d a = 0 → ω a = 1) ∧ g *ᵥ ε *ᵥ Pi.single a 1 = ω a *ᵥ ε *ᵥ Pi.single a 1) ∧
-      ∀ i a b, A (Pi.single i 1) a b ≠ 0 → posDef_succ_smul_sub_of_form_le (supportProjection K d) (ω a) = posDef_succ_smul_sub_of_form_le (supportProjection K d) (ω i) * posDef_succ_smul_sub_of_form_le (supportProjection K d) (ω b) := by
+theorem SubFamily.exists_centralizer_family_multiplicative (ex : SubdataAndModularForms.sl2TripleExpIdentities) (a1 : harm A g) (e : g * g' = 1) (a2 : ∀ ω ∈ bracketCentralizer A, Commute ω g) (f : ∀ s, IsKernelCompatible A h s → g *ᵥ s = s) :
+    ∃ ω : Fin n → SquareMatrix n K, (∀ a, ω a ∈ bracketCentralizer A ∧ compressionDet (supportProjection K d) (ω a) ≠ 0 ∧ (d a = 0 → ω a = 1) ∧ g *ᵥ ε *ᵥ Pi.single a 1 = ω a *ᵥ ε *ᵥ Pi.single a 1) ∧
+      ∀ i a b, A (Pi.single i 1) a b ≠ 0 → compressionDet (supportProjection K d) (ω a) = compressionDet (supportProjection K d) (ω i) * compressionDet (supportProjection K d) (ω b) := by
   have l := σ.toIsNondegenerateLieBracket
   have hCommute : ∀ ω ∈ bracketCentralizer A, ∀ y, g *ᵥ ω *ᵥ y = ω *ᵥ g *ᵥ y := fun ω w y => by rw [mulVec_mulVec, ← (a2 ω w).eq, mulVec_mulVec]
   have hIdemApply : ∀ y, ε *ᵥ ε *ᵥ y = ε *ᵥ y := fun y => by rw [mulVec_mulVec, σ.idem]
-  have : ∀ a, ∃ ω ∈ bracketCentralizer A, posDef_succ_smul_sub_of_form_le (supportProjection K d) ω ≠ 0 ∧ (d a = 0 → ω = 1) ∧ ∀ y ∈ LaurentPoly A d (· a), g *ᵥ ε *ᵥ y = ω *ᵥ ε *ᵥ y := fun a => by
+  have : ∀ a, ∃ ω ∈ bracketCentralizer A, compressionDet (supportProjection K d) ω ≠ 0 ∧ (d a = 0 → ω = 1) ∧ ∀ y ∈ LaurentPoly A d (· a), g *ᵥ ε *ᵥ y = ω *ᵥ ε *ᵥ y := fun a => by
     by_cases z : d a = 0
     · refine ⟨1, one_mem _, by rw [minorDet_one indicator_mul_self]; exact one_ne_zero, fun _ => rfl, fun y p => ?_⟩
       rw [one_mulVec]
@@ -100,7 +100,7 @@ theorem SubFamily.exists_centralizer_family_multiplicative (ex : hPowDiv2.sl2Tri
     ← sub_eq_zero, ← sub_mulVec] at hProjApply
   have := σ.kerFixedField _ (sub_mem (hWidthBound a) (mul_mem (hWidthBound i) (hWidthBound b))) _ y2 (fun y => z (by simpa using congrFun y a)) hProjApply
   rw [sub_mul, sub_eq_zero] at this
-  have q : ∀ ω, posDef_succ_smul_sub_of_form_le (supportProjection K d) (ω * ε) = posDef_succ_smul_sub_of_form_le (supportProjection K d) ω := fun ω => by rw [posDef_succ_smul_sub_of_form_le, mul_assoc, mul_assoc, σ.eq, posDef_succ_smul_sub_of_form_le, mul_assoc]
+  have q : ∀ ω, compressionDet (supportProjection K d) (ω * ε) = compressionDet (supportProjection K d) ω := fun ω => by rw [compressionDet, mul_assoc, mul_assoc, σ.eq, compressionDet, mul_assoc]
   rw [← q, this, q, compress_mul indicator_mul_self (Or.inl (σ.proj_mul_centralizer_eq_mul_proj (hWidthBound i)))]
 theorem SubFamily.apply_mulVec_eq_hDist_comp (a : harm A g) (e : g * g' = 1) (z : g *ᵥ h = h) {f : Fin n → Fin n} (p : ∀ a, g a (f a) ≠ 0) (k : IsKernelCompatible A h s)
     (q : A s = hDist7 K c) : A (g *ᵥ s) = hDist7 K (c ∘ f) := by
@@ -120,7 +120,7 @@ theorem coeffValLe_mul3 {K : Type} [NormedField K] {a b : SquareMatrix n K} {c c
   rw [Matrix.mul_apply]
   simpa using norm_sum_le_of_le Finset.univ fun k _ => norm_mul_le_of_le (p i k) (q k j)
 
-variable {p : ℕ} [Fact p.Prime] {A : LinearAdMaps n ℚ_[p]} {ε : SquareMatrix n ℚ_[p]} {h : Vec2 n ℚ_[p]} {d : Fin n → ℤ} (σ : SubFamily A ε h d) (ex : hPowDiv2.sl2TripleExpIdentities)
+variable {p : ℕ} [Fact p.Prime] {A : LinearAdMaps n ℚ_[p]} {ε : SquareMatrix n ℚ_[p]} {h : Vec2 n ℚ_[p]} {d : Fin n → ℤ} (σ : SubFamily A ε h d) (ex : SubdataAndModularForms.sl2TripleExpIdentities)
 include σ ex
 theorem SubFamily.tor {ι : Type} {m m' : ι → SquareMatrix n ℚ_[p]} (a : ∀ i, harm A (m i) ∧ m i * m' i = 1 ∧ (∀ ω ∈ bracketCentralizer A, Commute ω (m i)) ∧
     ∀ s, IsKernelCompatible A h s → m i *ᵥ s = s) (b : TwistedWronskianAutomorphy fun i => (1 - ε) * m i) :
@@ -136,7 +136,7 @@ theorem SubFamily.tor {ι : Type} {m m' : ι → SquareMatrix n ℚ_[p]} (a : �
   choose η h1 h2 h3 using this
   obtain ⟨C, hC⟩ := exists_translate_bounded_below _ η h1 (fun c q a => h3 a c q) (Finset.univ.filter fun a => d a ≠ 0).card
   choose ω hWidthBound hPointMem12 using fun i => σ.exists_centralizer_family_multiplicative ex (a i).1 (a i).2.1 (a i).2.2.1 (a i).2.2.2
-  choose k hk using fun i => hC (fun a => (posDef_succ_smul_sub_of_form_le (supportProjection _ d) (ω i a)).valuation) ⟨fun s a b z => by
+  choose k hk using fun i => hC (fun a => (compressionDet (supportProjection _ d) (ω i a)).valuation) ⟨fun s a b z => by
     simp only [hPointMem12 i s a b z, Padic.valuation_mul (hWidthBound i s).2.1 (hWidthBound i b).2.1], fun a z => by
       simp only [(hWidthBound i a).2.2.1 z, minorDet_one indicator_mul_self, Padic.valuation_one]⟩
   have c1 : ∀ i, ∑ a, k i a • η a ∈ extendedDegree A d := fun i => sum_mem fun a _ => zsmul_mem (h1 a) _
@@ -160,8 +160,8 @@ theorem SubFamily.tor {ι : Type} {m m' : ι → SquareMatrix n ℚ_[p]} (a : �
     rw [sub_mul, one_mul, Matrix.sub_apply, show (ε * m i) s t = ε s t from this]
     simp
   have hCardNe := Finset.card_ne_zero_of_mem (Finset.mem_filter.2 ⟨Finset.mem_univ t, z⟩ : t ∈ Finset.univ.filter fun a => d a ≠ 0)
-  have q : ∀ ω, posDef_succ_smul_sub_of_form_le (supportProjection ℚ_[p] d) (ω * supportProjection _ d) = posDef_succ_smul_sub_of_form_le (supportProjection _ d) ω := fun ω => by rw [posDef_succ_smul_sub_of_form_le, mul_assoc, mul_assoc, indicator_mul_self, posDef_succ_smul_sub_of_form_le, mul_assoc]
-  convert hCompact2 ((bracketCentralizer A).toSubmodule.map (LinearMap.mulRight ℚ_[p] (supportProjection _ d))) (δ := posDef_succ_smul_sub_of_form_le (supportProjection _ d)) (Continuous.matrix_det
+  have q : ∀ ω, compressionDet (supportProjection ℚ_[p] d) (ω * supportProjection _ d) = compressionDet (supportProjection _ d) ω := fun ω => by rw [compressionDet, mul_assoc, mul_assoc, indicator_mul_self, compressionDet, mul_assoc]
+  convert hCompact2 ((bracketCentralizer A).toSubmodule.map (LinearMap.mulRight ℚ_[p] (supportProjection _ d))) (δ := compressionDet (supportProjection _ d)) (Continuous.matrix_det
     (((continuous_const.matrix_mul continuous_id).matrix_mul continuous_const).add continuous_const)) hCardNe restrictedDet_smul
     (by rintro _ ⟨x, x1, rfl⟩ y; exact (q x).trans_ne (σ.projMinor_ne_zero_of_centralizer x1 y)) (g := fun i => (p : ℚ_[p]) ^ (-(2 * c i t)) • (ω i t * supportProjection _ d))
     (fun i => Submodule.smul_mem _ _ ⟨_, (hWidthBound i t).1, rfl⟩) ⟨p ^ C, fun i => ?_⟩ s t using 2 with i
@@ -171,11 +171,11 @@ theorem SubFamily.tor {ι : Type} {m m' : ι → SquareMatrix n ℚ_[p]} (a : �
     rw [Matrix.smul_apply, supportProjection, indicator2, mul_diagonal, if_pos z, mul_one, show m i s t = ω i t s t from this, smul_eq_mul]
   have y := pow_ne_zero (Finset.univ.filter fun a => d a ≠ 0).card (zpow_ne_zero (-(2 * c i t)) p0)
   have := hk i hCardNe t
-  show ‖posDef_succ_smul_sub_of_form_le _ _‖ ≤ _
+  show ‖compressionDet _ _‖ ≤ _
   rw [restrictedDet_smul, q, Padic.norm_eq_zpow_neg_valuation (mul_ne_zero y (hWidthBound i t).2.1), Padic.valuation_mul y (hWidthBound i t).2.1, Padic.valuation_pow,
     Padic.valuation_zpow, Padic.valuation_p]
   exact zpow_le_zpow_right₀ (Nat.one_le_cast.2 (Fact.out : p.Prime).pos) (by linarith)
-theorem SubFamily.normalize_with_positions (fx : BoundedSubgroupConjugation) (G : Subgroup (SquareMatrix n ℚ_[p])ˣ) (g1 : ∀ g ∈ G, harm A g.1 ∧ ∀ ω ∈ bracketCentralizer A, Commute ω g.1)
+theorem SubFamily.exists_uniform_bounded_conj_of_subgroup (fx : BoundedSubgroupConjugation) (G : Subgroup (SquareMatrix n ℚ_[p])ˣ) (g1 : ∀ g ∈ G, harm A g.1 ∧ ∀ ω ∈ bracketCentralizer A, Commute ω g.1)
     (g2 : ∀ g : (SquareMatrix n ℚ_[p])ˣ, g.1 ∈ SymplecticGrowth A ε → g ∈ G) (hComp10 : TwistedWronskianAutomorphy fun g : G => (1 - ε) * g.1.1) :
     ∃ C : ℝ, ∀ Δ ≤ G, (∃ R, ∀ g ∈ Δ, EntriesBounded2 R g.1) → ∃ x ∈ SymplecticGrowth A ε, ∃ x', x * x' = 1 ∧ ∀ g ∈ Δ, EntriesBounded2 C (x * g.1 * x') := by
   have l := σ.toIsNondegenerateLieBracket

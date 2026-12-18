@@ -48,7 +48,7 @@ end IsAdaptedValuation2
 namespace Good
 variable (h : m.Good V K π s p)
 include h
-theorem exists_smul_eq2 (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : ∃ (c : AlgNumbers) (b : m.A V ⊤), b ∉ m.toFamily2 V ⊤ ∧ f = c • b.1 := by
+theorem exists_smul_eq2 (a : f ∈ T.fixedPoints m.Γ) : ∃ (c : AlgNumbers) (b : m.A V ⊤), b ∉ m.toFamily2 V ⊤ ∧ f = c • b.1 := by
   obtain ⟨S, li, e⟩ := h.theta_congruence_up_to_sign
   replace e := e ⊤ le_top
   have k : ∀ b ∈ m.A V ⊤, b ∈ Submodule.span AlgNumbers S := fun b r => Submodule.span_induction (p := fun b _ => b ∈ Submodule.span AlgNumbers S)
@@ -88,12 +88,12 @@ theorem exists_smul_eq2 (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : ∃ 
     simpa using inv_mul_le_one_of_le₀ (hMax2 j q) zero_le
   · simpa [n] using hValuationMulLtOne _ q 1 i
 theorem exists_adapted_valuation : ∃ w, m.IsAdaptedValuation2 V w := haveI := h.paired_common_condition_proof; exists_valuationSubring_of_prime (f := T.ι.comp (m.A V ⊤).subtype) (iota_injective.comp Subtype.val_injective) (m.toFamily2 V ⊤)
-theorem exists_valuation_eq2 (u : m.IsAdaptedValuation2 V w) (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : ∃ c : AlgNumbers, w.valuation (T.ι f) = w.valuation (T.ι (algebraMap AlgNumbers T.R c)) ∧
+theorem exists_valuation_eq2 (u : m.IsAdaptedValuation2 V w) (a : f ∈ T.fixedPoints m.Γ) : ∃ c : AlgNumbers, w.valuation (T.ι f) = w.valuation (T.ι (algebraMap AlgNumbers T.R c)) ∧
     ((c : ℂ) ∈ V → f ∈ m.A V ⊤) := by
   obtain ⟨c, b, n, rfl⟩ := h.exists_smul_eq2 a
   rw [Algebra.smul_def]
   exact ⟨c, by rw [map_mul, map_mul, u.eq_one_of_unit n, mul_one], fun k => mul_mem (m.algebraMap_mem5 k) b.2⟩
-theorem mem_hom_iff_intertwines (u : m.IsAdaptedValuation2 V w) (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) (i : T.ι f ∈ w) : f ∈ m.A V ⊤ :=
+theorem mem_hom_iff_intertwines (u : m.IsAdaptedValuation2 V w) (a : f ∈ T.fixedPoints m.Γ) (i : T.ι f ∈ w) : f ∈ m.A V ⊤ :=
   let ⟨c, e, k⟩ := h.exists_valuation_eq2 u a; k ((u.constantLift c).1 ((w.valuation_le_one_iff _).1 (e ▸ (w.valuation_le_one_iff _).2 i)))
 theorem binaryEncode (k : ∀ w, m.IsAdaptedValuation2 V w → T.ι f ∈ w) : IsIntegral (m.A V ⊤) f := by
   obtain ⟨w, u⟩ := h.exists_adapted_valuation
@@ -123,7 +123,7 @@ theorem val (u : m.IsAdaptedValuation2 V w) (y : T.Ω) : ∃ c : AlgNumbers, w.v
   rw [← map_pow _ (κ t), ← map_pow κ, hTPow, map_div₀, map_div₀,
     eq_div_iff (show w.valuation (κ d') ≠ 0 from left_ne_zero_of_mul (right_ne_zero_of_mul n')), mul_comm]
   exact (mul_left_cancel₀ (left_ne_zero_of_mul n') e).symm
-theorem compare_of_coordinate_dependence (le : A ≤ m.Γ) (u : m.IsAdaptedValuation2 V w) {a b : T.R} (ha : a ∈ T.perm_apply_eq_of_fixes_torsion A) (hb : b ∈ T.perm_apply_eq_of_fixes_torsion A) (exists_injective_family_of_distinct_fibers : b ≠ 0)
+theorem compare_of_coordinate_dependence (le : A ≤ m.Γ) (u : m.IsAdaptedValuation2 V w) {a b : T.R} (ha : a ∈ T.fixedPoints A) (hb : b ∈ T.fixedPoints A) (exists_injective_family_of_distinct_fibers : b ≠ 0)
     (t : T.ι a / T.ι b ∈ w) : ∃ s ∈ m.B V A, ∃ r ∈ m.B V A, w.valuation (T.ι s) = 1 ∧ s * a = r * b := by
   obtain ⟨ι, _, g, ⟨i, e⟩, k⟩ := m.norm (C b * Polynomial.X - C a)
   have ne : ∏ i, (C b * Polynomial.X - C a).map (T.ρ (g i) : T.R →+* T.R) ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ =>
@@ -156,7 +156,7 @@ theorem compare_of_coordinate_dependence (le : A ≤ m.Γ) (u : m.IsAdaptedValua
   obtain ⟨s, hSMem, rfl⟩ := key s s1 hSCondition
   obtain ⟨r, r1, r2⟩ := key _ (mul_mem s1 (Subring.subset_closure (.inl rfl))) hSMulCondition
   exact ⟨s, hSMem, r, r1, s2, iota_injective (by rw [map_mul, map_mul, r2, mul_assoc, div_mul_cancel₀ _ hMapNeZero])⟩
-theorem inv2 (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) (i : IsIntegral (m.A V ⊤) f) : f ∈ m.A V ⊤ := let ⟨_, u⟩ := h.exists_adapted_valuation; h.mem_hom_iff_intertwines u a (u.int i)
+theorem inv2 (a : f ∈ T.fixedPoints m.Γ) (i : IsIntegral (m.A V ⊤) f) : f ∈ m.A V ⊤ := let ⟨_, u⟩ := h.exists_adapted_valuation; h.mem_hom_iff_intertwines u a (u.int i)
 theorem den (hp : p.Prime) (f : T.R) : ∃ n : ℕ, IsIntegral (m.A V ⊤) (p ^ n * f) := by
   obtain ⟨P, a, b, c⟩ := m.exists_polynomial_simple_root f
   choose N k using fun n => show ∃ N : ℕ, (p : T.R) ^ N * P.coeff n ∈ m.A V ⊤ by

@@ -1,7 +1,8 @@
 /- Reading edition
-Defines Witt relation families, row combinations and inverse mapped matrices over residue
-fields, explicit weight budgets, and statements on weighted evaluation reduction,
-certificate existence and lifted relation membership.
+Defines Witt relation families, row combinations and inverse mapped matrices with
+coefficients in Witt vectors over PrimeCoordinates.PrimeFieldClosure p, explicit
+weight budgets, and statements on weighted evaluation reduction, certificate
+existence and lifted relation membership. Nothing is proved here.
 -/
 
 module
@@ -21,13 +22,13 @@ variable (p : ℕ) [Fact p.Prime] (N q d t : ℕ) {R : Type} [CommRing R]
 
 def specializedWittRelations (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (B : Fin q →
     Matrix (Fin N) (Fin N) R)
-    (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (m : ℕ) :
+    (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N) (m : ℕ) :
     CoordinateFamily p (RelationIndex2 N q d (rankBound2 N t) × Fin d) (CoordPolynomial
         (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => m) :=
   fun x => eval₂ ((WittVector.map C).comp (σ x.2))
     (fun l => wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d =>
         m) (PrimeCoordinates.PrimeFieldClosure p) (l, x.2))
-    (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x.1)
+    (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff j₁ j₂ x.1)
 
 def wittRowCombination (m : ℕ) (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) :
     CoordinateFamily p (Fin N) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
@@ -71,7 +72,7 @@ def halfRelationWeightBound (N q d t u : ℕ) : ℕ := totalSize N q d t u / 2
 def BoundedRelationProductMembership : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d → ∀ (p : ℕ) [Fact p.Prime], totalSize N q d t u < p →
   ∀ (R : Type) [CommRing R] (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N),
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N),
     (∀ i f, (σ i (B f).det).coeff 0 ≠ 0) →
   ∀ (c : Fin d → Fin N → ℝ) (h' : ℝ), (∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1) → 0 ≤ h' →
   ∀ (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (P : CoordPolynomial
@@ -86,13 +87,13 @@ def BoundedRelationProductMembership : Prop :=
           variableWeightBound N q d t c h' x.1) (slotHeightSeq N q d t u h' 0 / d) ∧
       energyWeightedEvaluation2 p N q d t (wittLength N q t + 1) i a P - R' ∈
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1)) *
+          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1)) *
               weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t)
 
 def DerivativeLossRelationMembership : Prop :=
   DerivativeVanishingOrderLoss → ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d → ∀ (p : ℕ) [Fact p.Prime], totalSize N q d t u < p →
   ∀ (R : Type) [CommRing R] (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N),
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N),
     ¬ (p : ℤ) ∣ M → (∀ i f, (σ i (B f).det).coeff 0 ≠ 0) →
   ∀ (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (P : CoordPolynomial
       (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1)
@@ -109,37 +110,37 @@ def DerivativeLossRelationMembership : Prop :=
       (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _
           (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp, i)) ^ relationDegree N q d t} ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) *
+          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))) *
               weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t)
 
 def WeightedRelationSpaceMembership : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d → ∀ (p : ℕ) [Fact p.Prime], totalSize N q d t u < p →
   ∀ (R : Type) [CommRing R] (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N),
-    shiftCoeff2 ≤ d → j₁ ≠ j₂ → ¬ (p : ℤ) ∣ M → ¬ (p : ℤ) ∣ M₀ → (∀ i f, (σ i (B f).det).coeff 0 ≠ 0) →
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N),
+    shiftCoeff ≤ d → j₁ ≠ j₂ → ¬ (p : ℤ) ∣ M → ¬ (p : ℤ) ∣ M₀ → (∀ i f, (σ i (B f).det).coeff 0 ≠ 0) →
   ∀ (c : Fin d → Fin N → ℝ) (h' : ℝ), (∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1) → 0 ≤ h' →
   ∃ (h : Fin d → MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) (δ : Fin d → ℕ),
     (∀ i, h i ≠ 0 ∧ (h i).IsHomogeneous (δ i) ∧ δ i ≤ importedOrder N q d t) ∧
     energyGProductLift p N q d t * binaryPolynomialProductLift p N q d t h ∈
       (multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1) (totalSize N q d t u)
-          (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
+          (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff j₁ j₂)
           (variableWeightBound N q d t c h') (slotHeightSeq N q d t u h') (shiftedSlotDegree N q d t u) 1 ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) *
+          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))) *
         weightAtMost p _ _ 1 (halfRelationWeightBound N q d t u)
 
 def SpecializedRelationSpaceMembership : Prop :=
   ∀ (N q d t u : ℕ) (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] (σ : Fin d →
       (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N)
     (x : RelationIndex2 N q d (rankBound2 N t)) (i : Fin d), 1 ≤ totalSize N q d t u →
     wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d =>
         wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (map ((iterateFrobenius (PrimeCoordinates.PrimeFieldClosure p) p (wittLength N q t)).comp
                 ((WittVector.constantCoeff).comp (σ i)))
-              (rename (fun l => (l, i)) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x))) ∈
+              (rename (fun l => (l, i)) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff j₁ j₂ x))) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-        (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))
+        (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))
 
 def WeightedRelationMembershipAssembly : Prop :=
   AuxiliaryPolynomialExistence3 → DerivativeVanishingOrderLoss → MatrixDerivativeWeightLoss → SignedMinorEliminationSpec →

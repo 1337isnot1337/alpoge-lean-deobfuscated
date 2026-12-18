@@ -14,15 +14,15 @@ open AuxiliaryTheory ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Slo
 namespace VolumeProjBound
 
 theorem action_projLeft {R W : Type} [CommRing R] [AddCommGroup W] [Module R W] {ι κ : Type} [Fintype ι]
-    [Fintype κ] (x : ι ⊕ κ → W) : act2 W (intMatrixCast R (projLeft ι κ)) x = fun i => x (.inl i) := by
+    [Fintype κ] (x : ι ⊕ κ → W) : matrixAction W (intMatrixCast R (projLeft ι κ)) x = fun i => x (.inl i) := by
   classical
   ext i
-  simp [arithmeticAction_apply, intMatrixCast, projLeft]
+  simp [matrixAction_apply, intMatrixCast, projLeft]
 
 theorem action_inclRight {R W : Type} [CommRing R] [AddCommGroup W] [Module R W] {ι κ : Type} [Fintype κ]
-    (x : κ → W) : act2 W (intMatrixCast R (inclRight ι κ)) x = Sum.elim (0 : ι → W) x := by
+    (x : κ → W) : matrixAction W (intMatrixCast R (inclRight ι κ)) x = Sum.elim (0 : ι → W) x := by
   classical
-  ext (i | k) <;> simp [arithmeticAction_apply, intMatrixCast, inclRight]
+  ext (i | k) <;> simp [matrixAction_apply, intMatrixCast, inclRight]
 
 theorem inf_ker_projLeft_eq (A : LocalExpansionData) {ι κ : Type} [Fintype ι] [Fintype κ] (X : A.M.Sub (ι ⊕ κ)) :
     X ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (projLeft ι κ)) (⊥ : A.M.Sub ι) =

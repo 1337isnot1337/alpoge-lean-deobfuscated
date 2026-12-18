@@ -72,7 +72,7 @@ theorem etale_integrality_holds (inj : GoodPointStatement) : integral_expansion_
   obtain ⟨l, e⟩ := e
   exact hom_eq_of_agree_mod_ideal (e c k ⟨_, m.monomial_mem2 V c⟩ rfl).1 n (fun y => h _ (by rw [inclusion_val]; exact y.2)) (u _ (inclusion_val l _)) d
 def bilinearSubring (A : Subgroup T.G) : Subring (T.G → T.R) where
-  carrier := {φ | ∃ (ι : Type) (_ : Fintype ι) (d : ι → ℕ) (a b : ι → T.R), (∀ i, a i ∈ T.perm_apply_eq_of_fixes_torsion A ∧ b i ∈ T.perm_apply_eq_of_fixes_torsion A ∧ T.extendedDegree (d i) (a i)) ∧
+  carrier := {φ | ∃ (ι : Type) (_ : Fintype ι) (d : ι → ℕ) (a b : ι → T.R), (∀ i, a i ∈ T.fixedPoints A ∧ b i ∈ T.fixedPoints A ∧ T.extendedDegree (d i) (a i)) ∧
     ∀ γ, ∑ i, a i * T.ρ γ (b i) = φ γ}
   mul_mem' := fun ⟨ι, _, d, a, b, h, e⟩ ⟨ι', _, d', a', b', h', e'⟩ => ⟨ι × ι', inferInstance, fun i => d i.1 + d' i.2,
     fun i => a i.1 * a' i.2, fun i => b i.1 * b' i.2, fun i => ⟨(IsTrivialOn A).mul_mem (h _).1 (h' _).1, (IsTrivialOn A).mul_mem (h _).2.1 (h' _).2.1,
@@ -88,12 +88,12 @@ def bilinearSubring (A : Subgroup T.G) : Subring (T.G → T.R) where
 theorem exists_galois_extension_containing : exists_invariant_sum_detecting_subgroup := by
   intro T m A l c k
   replace l := affineLineGrading l
-  have c1 : ∀ a ∈ T.perm_apply_eq_of_fixes_torsion A, (fun _ => a) ∈ bilinearSubring A := fun a h => ⟨Fin ((T.indicatorWeight a).natDegree + 1), inferInstance, (·.1), ((T.indicatorWeight a).coeff ·.1),
+  have c1 : ∀ a ∈ T.fixedPoints A, (fun _ => a) ∈ bilinearSubring A := fun a h => ⟨Fin ((T.indicatorWeight a).natDegree + 1), inferInstance, (·.1), ((T.indicatorWeight a).coeff ·.1),
     1, fun i => ⟨coeff_torusCoaction_mem_invariants h _, (IsTrivialOn A).one_mem, coeff_torusCoaction_homogeneous _ _⟩, fun γ => by
       simp only [Pi.one_apply, map_one, mul_one]; rw [Fin.sum_univ_eq_sum_range, ← eq_sum_homogeneous_parts]⟩
-  have c2 : ∀ b ∈ T.perm_apply_eq_of_fixes_torsion A, (T.ρ · b) ∈ bilinearSubring A := fun b h =>
+  have c2 : ∀ b ∈ T.fixedPoints A, (T.ρ · b) ∈ bilinearSubring A := fun b h =>
     ⟨Unit, inferInstance, 0, 1, fun _ => b, fun _ => ⟨(IsTrivialOn A).one_mem, h, fun _ _ => by simp⟩, by simp⟩
-  have key : ∀ g : m.Γ, ∃ t ∈ bilinearSubring A, ∃ N : ℕ, t 1 = m.degree_le_of_bounded_shear c ^ N ∧ (g.1 ∉ A → t g = 0) := fun g => by
+  have key : ∀ g : m.Γ, ∃ t ∈ bilinearSubring A, ∃ N : ℕ, t 1 = m.generatorMonomial c ^ N ∧ (g.1 ∉ A → t g = 0) := fun g => by
     by_cases n : g.1 ∈ A
     · exact ⟨1, one_mem _, 0, by simp, fun h => absurd n h⟩
     let J : Ideal (m.B ⊤ A) := ⟨⟨⟨{b | ∃ t ∈ bilinearSubring A, t 1 = b.1 ∧ t g = 0}, fun ⟨t, a, b, c⟩ ⟨t', a', b', c'⟩ =>

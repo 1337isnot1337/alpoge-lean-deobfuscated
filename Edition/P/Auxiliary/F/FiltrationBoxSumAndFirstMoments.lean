@@ -1,7 +1,7 @@
 /- Reading edition
-Characterizes filtration box sums through step inclusions and first moments, proves
-associativity under a distributivity hypothesis, and gives integral and norm bounds for
-first moments.
+Characterizes x ⊞₂ y via step inclusions and first moments, proves associativity under
+finite-sup/inf distributivity, gives a valuation-domination filtration criterion, and
+shows the step integral and norm2 bound (when mass2 L = 1) for the first moment.
 -/
 
 module
@@ -20,25 +20,25 @@ open MetricCone
 variable {L : Type*} [CompleteValuedLattice L]
 
 theorem inf_step_le_box_step_add (x y : Filtration2 L) (a b : ℝ) : x.step a ⊓ y.step b ≤ (x ⊞₂ y).step (a + b) := by
-  rw [box_step_eq_iSup_int]
+  rw [box_step_eq_iInf_iSup_inf]
   exact le_iInf₂ fun c hc => le_iSup_of_le a (inf_le_inf_left _ (y.anti (by linarith [mem_Iio.1 hc])))
 
-theorem eq_of_step_le_of_firstMoment_ge {x y : Filtration2 L} (h : ∀ a, x.step a ≤ y.step a) (hm : y.mean2 ≤ x.mean2) : x = y := by
+theorem eq_of_step_le_of_firstMoment_ge {x y : Filtration2 L} (h : ∀ a, x.step a ≤ y.step a) (hm : y.firstMoment ≤ x.firstMoment) : x = y := by
   ext a
   exact ValuedLattice.eq_of_le_of_val_le (h a) (by rw [← distribution_Ici, ← distribution_Ici, distribution_eq_of_step_le_of_moment_ge h hm])
 
 theorem box_eq_of_step_and_firstMoment_le {x y z : Filtration2 L} (h : ∀ a b, x.step a ⊓ y.step b ≤ z.step (a + b))
-    (hm : z.mean2 ≤ x.mean2 + y.mean2) : x ⊞₂ y = z :=
-  eq_of_step_le_of_firstMoment_ge (sum_step_le h) (by rwa [degree_box])
+    (hm : z.firstMoment ≤ x.firstMoment + y.firstMoment) : x ⊞₂ y = z :=
+  eq_of_step_le_of_firstMoment_ge (sum_step_le h) (by rwa [firstMoment_box])
 
 theorem box_assoc_of_inf_sup_distrib {x y z : Filtration2 L} (hd : ∀ (s : Finset ℝ) (c t : ℝ),
       (s.sup fun a => x.step a ⊓ y.step (c - a)) ⊓ z.step t ≤ s.sup fun a => x.step a ⊓ y.step (c - a) ⊓ z.step t) :
     x ⊞₂ y ⊞₂ z = x ⊞₂ (y ⊞₂ z) := by
-  refine box_eq_of_step_and_firstMoment_le (fun s t => ?_) (by simp only [degree_box, add_assoc, le_refl])
+  refine box_eq_of_step_and_firstMoment_le (fun s t => ?_) (by simp only [firstMoment_box, add_assoc, le_refl])
   rw [(x ⊞₂ (y ⊞₂ z)).left]
   refine le_iInf₂ fun c hc => ?_
   have h₁ : (x ⊞₂ y).step s ≤ ⨆ u : Finset ℝ, u.sup fun a => x.step a ⊓ y.step (c - t - a) := by
-    rw [box_step_eq_iSup_int]
+    rw [box_step_eq_iInf_iSup_inf]
     refine iInf₂_le_of_le (c - t) (by simpa [sub_lt_iff_lt_add] using hc) (iSup_le fun a => ?_)
     exact le_iSup_of_le {a} (by simp)
   refine (inf_le_inf_right _ h₁).trans ?_
@@ -82,22 +82,22 @@ theorem isFiltration_of_val_bounds {L' J : Type*} [CompleteValuedLattice L'] [Fi
     have lim : Tendsto (fun a => ∑ j, val ((y j).step a)) atTop (𝓝 0) := by
       simpa using tendsto_finsetSum Finset.univ fun j _ => tendsto_val_step_atTop2 (y j)
     exact ge_of_tendsto' lim fun a => (val_mono (iInf_le s a)).trans (hi a)
-  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).lowerIntegrable)
+  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).posTailIntegrable)
       (measurable_id.mul hValAntitone.measurable).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Ioi fun a ha => ?_)
     rw [← Finset.mul_sum, Real.norm_of_nonneg (mul_nonneg (le_of_lt ha) (val_nonneg _))]
     exact mul_le_mul_of_nonneg_left (hi a) (le_of_lt ha)
-  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).upperIntegrable).neg
+  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).negTailIntegrable).neg
       (measurable_id.mul (measurable_const.sub hValAntitone.measurable)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [Pi.neg_apply, ← Finset.mul_sum,
       Real.norm_of_nonpos (mul_nonpos_of_nonpos_of_nonneg (le_of_lt ha) (sub_nonneg.2 (val_le_total _)))]
     exact neg_le_neg (mul_le_mul_of_nonpos_left (lo a) (le_of_lt ha))
 
-theorem firstMoment_eq_integral_val_step (x : Filtration2 L) : x.mean2 = ∫ a, (val (x.step a) - if a ≤ 0 then mass2 L else 0) := by
+theorem firstMoment_eq_integral_val_step (x : Filtration2 L) : x.firstMoment = ∫ a, (val (x.step a) - if a ≤ 0 then mass2 L else 0) := by
   simpa [indicator_top, inner_const_left, mass2] using inner_indicator_eq_integral ⊤ x
 
-theorem abs_firstMoment_le_norm_of_mass_one (hm : mass2 L = 1) (x : Filtration2 L) : |x.mean2| ≤ norm2 x := by
+theorem abs_firstMoment_le_norm_of_mass_one (hm : mass2 L = 1) (x : Filtration2 L) : |x.firstMoment| ≤ norm2 x := by
   have h := abs_inner_le_norm_mul_norm (indicator2 (⊤ : L)) x
   have h₁ : norm2 (indicator2 (⊤ : L)) = 1 :=
     (sq_eq_sq₀ (normOf_nonneg _) zero_le_one).1 (by rw [norm_indicator_sq, one_pow]; exact hm)

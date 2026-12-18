@@ -45,6 +45,6 @@ theorem change_support_weight_bound : UniformBounds2.PrimeReductionKey := by
   have hMemSpan : ∀ i, x i ∈ toFamily2 Ω x := fun i => subset_span ⟨i, rfl⟩
   have hCert := hCert2.cert
   rw [add_assoc] at hCert
-  exact normalize_with_positions hC'.lin (DerivationHeights.Frame2.mixRows h₀ hC') hC.lin (top (DerivationHeights.Frame2.mixRows h₀ hC)) hCNe hCert ha hm eq hBound hN hl (fun b => (mul_div_cancel₀ _ n0).symm) (fun b => hMemSpan _) (hMemSpan i)
+  exact exists_mem_submodule_pow_map_smul_eq hC'.lin (DerivationHeights.Frame2.mixRows h₀ hC') hC.lin (top (DerivationHeights.Frame2.mixRows h₀ hC)) hCNe hCert ha hm eq hBound hN hl (fun b => (mul_div_cancel₀ _ n0).symm) (fun b => hMemSpan _) (hMemSpan i)
     (subset_span ⟨I, rfl⟩) hDual lt md' P0 hP hPEq
 end UniformBounds2.AnalyticRelationPropagationProof

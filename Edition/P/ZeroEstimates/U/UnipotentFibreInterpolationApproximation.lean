@@ -25,7 +25,7 @@ theorem reduceProfile_integral_identity (k : ℕ) {f : ℝ → ℝ≥0} (hf : is
     (k : ℝ) * ((k : ℝ) * ∫ μ, (f μ : ℝ) * reduceProfile k f μ ∂logMeasure p) -
         (k : ℝ) ^ 2 * (∫ μ, (reduceProfile k f μ : ℝ) ^ 2 ∂logMeasure p + ∫ μ, ((f - reduceProfile k f) μ : ℝ) ^ 2 ∂logMeasure p) =
       k * ∫ μ in Set.Ico (1 : ℝ) p, (2 * (reduceProfile k f μ : ℝ) - f μ) :=
-  hAdmissible67.shave_step_energy_identity k hf
+  WeightProfileAndTransport.shave_step_energy_identity k hf
 
 variable {W : ResidueClosureModel p} [W.IsDense] (D : WeightedSupportSystem W)
 
@@ -37,7 +37,7 @@ theorem fibreInterpInt_dist_le {k : ℕ} (hk : 3 ≤ k) (hkp : k ≤ p) {f : ℝ
         ((k : ℝ≥0) • (D.digitPartition (reduceProfile k f) (fun ω => e₁ ω + (s : ZMod p) * e₂ ω) ⊞₂
           D.digitPartition (f - reduceProfile k f) e₂)) ≤
       2 * k * hi * √(Real.log p) / p :=
-  hAdmissible67.fibre_interp_weighted_support_dist_le D hk hkp hf hfμ hhi hVanishAbove he s
+  WeightProfileAndTransport.fibre_interp_weighted_support_dist_le D hk hkp hf hfμ hhi hVanishAbove he s
 
 omit [W.IsDense] in
 theorem genericFiber_eq_fibreInterpInt {k : ℕ} (hkp : k ≤ p) (E : LocalModels.Data2 W.M k)

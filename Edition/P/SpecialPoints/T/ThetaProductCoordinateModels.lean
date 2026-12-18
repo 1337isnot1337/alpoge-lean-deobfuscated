@@ -25,14 +25,14 @@ theorem reindexRat {f g : α → ℂ} (h : ArithmeticCompatibleForms ℂ R fun p
   · exact dependent_of_nontrivial_root h' (div_eq_zero_iff.2 (.inr z)) ⟨1, one_ne_zero⟩
   · exact dependent_of_nontrivial_root h (sub_eq_zero.2 (div_mul_cancel₀ _ z)) ⟨f a / g a + 1, show (_ + 1) * g a - f a ≠ 0 by
       rwa [add_mul, div_mul_cancel₀ _ z, one_mul, add_sub_cancel_left]⟩
-theorem bounded_coordinate_ratios (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (l : N ≤ R) (x : κ → ℂ) (i j : κ) :
+theorem bounded_coordinate_ratios (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (l : N ≤ R) (x : κ → ℂ) (i j : κ) :
     firstRadius ℂ (A 1 R) x (x i / x j) ∧ ∀ v : ℂ, firstRadius ℂ (A 1 R) (x, v) (x i ^ N * v / x j ^ N) := by
   have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
   have : levelPowerOperator (hFrame7 b) N 0 := ⟨l⟩
   exact ⟨reindexRat (f := fun x : κ → ℂ => x i) (g := fun x : κ → ℂ => x j) (P.mono (bracket2 (hFrame7 b) 30) (double_ack_level_le_ack_six b 30)) (P.mono (bracket2 (hFrame7 b) 30) (double_ack_level_le_ack_six b 30)) x,
     fun v => reindexRat (f := fun p : (κ → ℂ) × ℂ => p.1 i ^ N * p.2) (g := fun p : (κ → ℂ) × ℂ => p.1 j ^ N) (P.mono (bracket2 (hFrame7 b) 30) (double_ack_level_le_ack_six b 30))
       (P.mono (bracket2 (hFrame7 b) 30) (double_ack_level_le_ack_six b 30)) (x, v)⟩
-theorem hVertical (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card ι ≤ R) (l : N ≤ R) (ε : κ → Fin N → ι)
+theorem hVertical (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card ι ≤ R) (l : N ≤ R) (ε : κ → Fin N → ι)
     {S : (ι → ℂ) × (ι → ℂ) → Prop} (h : coeffBound2 R S) :
     coeffBound2 (A 1 R) fun w : κ → ℂ => ∃ u : ι → ℂ, ∃ t : ℂ, S (u, u) ∧ t ≠ 0 ∧ ∀ i, w i = t * ∏ j, u (ε i j) := by
   have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
@@ -40,7 +40,7 @@ theorem hVertical (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n'
   have : levelPowerOperator (hFrame7 b) N 0 := ⟨l⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 b) h).comp
   exact predicate_bound_ack_six b
-theorem scale_transfer_props {F : ℕ → ℕ} (g : GroundRelation F) (no : PrimeAvoidanceFiniteness F) (de : existsWeightZeroQuotient F) (un : BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : AlgRelTransitivity F) {T : AuxiliaryBounds} (m : T.termModel) (h : FrobeniusNorm m R) :
+theorem exists_nonzero_smul_subFamily {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (no : PrimeAvoidanceFiniteness F) (de : existsWeightZeroQuotient F) (un : BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : AlgRelTransitivity F) {T : AuxiliaryBounds} (m : T.termModel) (h : FrobeniusNorm m R) :
     ∃ c : AlgNumbers, c ≠ 0 ∧ ∀ I, SubFamily m (F^[5] R) (c • m.J I) := by
   classical
   obtain ⟨ξ, hξ⟩ := (no T m R h).2.1
@@ -51,7 +51,7 @@ theorem scale_transfer_props {F : ℕ → ℕ} (g : GroundRelation F) (no : Prim
   replace n' := (Setup6.scale2 b (Setup6.standardProductBasis h1) n').trans g.iter_le_of_le_nine
   choose t ht using fun (I : Fin (T.n + 1) → m.κ) (a : Fin T.n) => (T.mem_const_range_iff _).2 ⟨1, _, _, m.hOneLeZ2 (I a.succ), m.hOneLeZ2 (I 0), rfl⟩
   obtain ⟨e, he⟩ : ∃ e : T.Ω →+* ℂ, ∀ f, e (T.ι f) = T.ev ξ f := ⟨_, IsFractionRing.lift_algebraMap (g := (T.ev ξ).toRingHom) hξ⟩
-  have q := bounded_coordinate_ratios (N := T.k * (T.n + 1)) (le_trans b c.2.1 : ContainsSpecialLinear2 (F R)) (h1.trans c.2.1) (by omega) (hCrossIntegral m ξ)
+  have q := bounded_coordinate_ratios (N := T.k * (T.n + 1)) (le_trans b c.2.1 : ScaleAtLeast65536 (F R)) (h1.trans c.2.1) (by omega) (hCrossIntegral m ξ)
   have a := g.iter_le_of_le_nine (R := F R) (j := 1)
   have r : ∀ I a, firstRadius ℂ (F (F R)) (hCrossIntegral m ξ) (e (T.φ (t I a))) := fun I _ => by
     rw [ht, map_div₀, he, he]; exact isAlgebraicOverCoords_mono (q _ _).1 a
@@ -79,12 +79,12 @@ end PureShimuraBounds2.M.ThetaProductModels
 namespace PureShimura2.FrobeniusNorm.G
 open Matrix Complex MvPolynomial PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.MatrixGroup
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex queryKey)
 open PureShimuraBounds2 (isBoundedDatum ExplicitInequalities2 hxPolar)
 open PureShimuraBounds2.M (Support2 SubFamily hCrossIntegral mem_boundedField)
 open W (CompatibleData)
 variable {D D' : Datum2} {c : ThetaCoordinateChange D} {Y : PointCountHypotheses} {integralInput2 : analyticDivisionProperty} {T : AuxiliaryBounds} (K : (chartData2 c Y integralInput2).shareChannel T) {F : ℕ → ℕ}
-theorem exists_theta_product_model (g : PureShimuraBounds2.GroundRelation F) (sc : ∀ R (m : T.termModel), PureShimuraBounds2.M.FrobeniusNorm m R → ∃ c : MatrixGroup.AlgNumbers, c ≠ 0 ∧ ∀ I, SubFamily m (F^[5] R) (c • m.J I))
+theorem exists_theta_product_model (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (sc : ∀ R (m : T.termModel), PureShimuraBounds2.M.FrobeniusNorm m R → ∃ c : MatrixGroup.AlgNumbers, c ≠ 0 ∧ ∀ I, SubFamily m (F^[5] R) (c • m.J I))
     (k2 : W.HasDescentConstruction K.pt K.g) (J₁ n) {α β j} (h : scaledDerivative D D' α β) (J : truncated α j) (C : D'.ThetaFamilyData) {M w e R : ℕ} (s1 : isBoundedDatum D R) (s2 : isBoundedDatum D' R)
     (lv : PureShimuraBounds2.logT M R) (nm : PureShimuraBounds2.IsPlaneNorm C M (F R)) (dot_mulVec_comm : PureShimuraBounds2.coeffBound2 (F R) (PureShimuraBounds2.scaledThetaPairs D'.X (C.θ M) fun y => C.θ M (realMatrix (1 : SquareMatrix D'.n ℚ) *ᵥ y + 0)))
     (wt : HasLocalProductExpansion.LaurentPoly D' M (C.θ M) w) (k : T.k = w * (e + 1)) (kl : T.k ≤ F (F R)) : ∃ m, Support2 (hxPolar F R) (optionIdx K J₁ n) α C M m ∧
@@ -150,9 +150,9 @@ theorem exists_theta_product_model (g : PureShimuraBounds2.GroundRelation F) (sc
       fun σ y y' u a => key σ y y' u (heightSubmodule.P.galois_fix_level_three_root (hScaledIntegral _ (.inl rfl)) a) fun b t => heightSubmodule.P.galois_fix_level_three_root (hScaledIntegral _ (.inr ⟨b, t, rfl⟩)) a⟩,
     fun σ y y' u a => key σ y y' u (a _ (mem_boundedField nm.ζ)) fun b t => a _ (mem_boundedField (PureShimuraBounds2.K.P.height_bound_map (algebraMap MatrixGroup.AlgNumbers ℂ) (e2 b t)) hNineIteratesLe)⟩,
     ε, s, s', fun y q i => (congrArg (fun z => T.ev (K.pt (1, z)) _) (toDomainPoint_of_mem q)).trans (hPointwiseEstimate m ε s' f ⟨y, q⟩ i)⟩
-theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integralInput2 : analyticDivisionProperty) (eq_one_of_pow_eq_one_of_reduction : ComponentBoundsAssembly) {S : Scheme2} (g : PureShimuraBounds2.GroundRelation F) (nm : ExplicitInequalities2 F S) (no : PureShimuraBounds2.M.PrimeAvoidanceFiniteness F) (de : PureShimuraBounds2.M.existsWeightZeroQuotient F)
+theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integralInput2 : analyticDivisionProperty) (eq_one_of_pow_eq_one_of_reduction : ComponentBoundsAssembly) {S : Scheme2} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (no : PureShimuraBounds2.M.PrimeAvoidanceFiniteness F) (de : PureShimuraBounds2.M.existsWeightZeroQuotient F)
     (un : PureShimuraBounds2.M.BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : PureShimuraBounds2.M.AlgRelTransitivity F) : PureShimuraBounds2.M.ExistsJointDomainModels (hxPolar F) S ∧ PureShimuraBounds2.M.ExistsThetaCoordModel (hxPolar F) S := by
-  have sc := fun (T : AuxiliaryBounds) R (m : T.termModel) => PureShimuraBounds2.M.ThetaProductModels.scale_transfer_props (R := R) g no de un mem_roots_map_of_eval_eq_zero m
+  have sc := fun (T : AuxiliaryBounds) R (m : T.termModel) => PureShimuraBounds2.M.ThetaProductModels.exists_nonzero_smul_subFamily (R := R) g no de un mem_roots_map_of_eval_eq_zero m
   have dot_mulVec_comm := fun D M R (s : isBoundedDatum D R) (l : PureShimuraBounds2.logT M R) => nm.inducedMap D D 1 0 M M R s s l l (fun i j => by
     rw [one_apply]; split_ifs; exacts [Int.cast_one (R := ℚ) ▸ PureShimuraBounds2.M.int_of_abs_le_one s.1 le_rfl, Int.cast_zero (R := ℚ) ▸ PureShimuraBounds2.M.int_of_abs_le_one s.1 zero_le_one])
     (fun _ => show PureShimuraBounds2.flagWeightsSatisfy R (0 : ℝ) from Int.cast_zero (R := ℝ) ▸ PureShimuraBounds2.M.int_of_abs_le_one s.1 zero_le_one) (PureShimuraBounds2.M.ThetaProductModels.symplecticGrowth_refl D)
@@ -166,7 +166,7 @@ theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integra
     obtain ⟨T, k⟩ := W.exists_model_with_galois_descent (chartData2 c Y integralInput2) _ ⟨⟨_, w, _, e, θ, m.toExpansionTermIndex, rfl⟩, exists_level_comparison c Y integralInput2 h J C⟩
     have := (Y.map_arithmeticAction2 D D' α ⊤ _ h.first_joint_of_inputs EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.left_combined_of_linear_input).2.2.1
     rw [Submodule.map_top, LinearMap.range_eq_top.2 fun x => ⟨β *ᵥ x, (mulVec_mulVec _ _ _).trans (by rw [h.2.2.2, one_mulVec])⟩,
-      show D.hFinMod ⊤ D.y₀ = complexDimension2 D.L D.y₀ by rw [Datum2.hFinMod, show project2 (⊤ : ShiftedBaseIndex D.n) = ⊤ from top_unique fun _ _ => L.mem_realSpan_top, top_inf_eq]; rfl] at this
+      show D.hFinMod ⊤ D.y₀ = complexDimension2 D.L D.y₀ by rw [Datum2.hFinMod, show project2 (⊤ : RationalSubspace D.n) = ⊤ from top_unique fun _ _ => L.mem_realSpan_top, top_inf_eq]; rfl] at this
     exact ⟨c, T, (Nat.succ.inj (J.wr c c').1).symm.trans ((Y.wz D' M _ _ _ p d (C.base M p d).1 c' _ (h.1.2 _ base_point_mem_domain)).1.trans this), k⟩
   refine ⟨fun D R l D' α M relativeMass lR s h => ?_, fun D M R s l => ?_⟩
   · choose β v using fun i => (h i).1.elim fun _ ⟨_, a, β, b, e, e', _⟩ => (⟨β, a, b, e, e'⟩ : ∃ β, scaledDerivative D (D' i) (α i) β)
@@ -185,7 +185,7 @@ theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integra
   replace wt := PureShimuraBounds2.M.ThetaProductModels.hasLocalProductExpansion wt
   obtain ⟨c, T, n, k, K, k2⟩ := key isInversePair_id (J₁ D) _ l.1 l.2.1 wt 0
   obtain ⟨m, a, ε, t, t', b⟩ := exists_theta_product_model K g (sc T) k2 (J₁ D) n isInversePair_id (J₁ D) _ s s l (nm.nm D M R s l) (dot_mulVec_comm D M R s l) wt k
-    ((k.trans (mul_one w)).trans_le (wl.trans (g.m768693 _)))
+    ((k.trans (mul_one w)).trans_le (wl.trans (g.le_apply_self _)))
   exact ⟨T, _, m, ⟨a, rfl⟩, (k.trans (mul_one w)).symm ▸ wt, ε.trans (Equiv.funUnique (Fin 1) _), t * t', fun y q i => (b y q i).trans
     ((congrArg (· * t') (by simp [rational_action_one, mul_comm])).trans (mul_right_comm t _ t'))⟩
 end PureShimura2.FrobeniusNorm.G

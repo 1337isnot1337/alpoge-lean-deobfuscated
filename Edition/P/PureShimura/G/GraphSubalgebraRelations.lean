@@ -13,10 +13,10 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.G.GraphRelations
 open Matrix PureShimura2.L PureShimura2.TranscendenceData MvPolynomial
-variable {D : Datum2} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {U : RationalSubspace D.n}
 
 variable (D U) in
-def nz : ShiftedBaseIndex D.n := ⨅ u ∈ U, U.comap (ad D.L ℚ u).mulVecLin
+def nz : RationalSubspace D.n := ⨅ u ∈ U, U.comap (ad D.L ℚ u).mulVecLin
 theorem mem_normalizer_iff2 {x : Vec2 D.n ℚ} : x ∈ nz D U ↔ ∀ u ∈ U, ad D.L ℚ x *ᵥ u ∈ U := by
   simp only [nz, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply]
   exact forall₂_congr fun u _ => by rw [ad_mul_vec_antisymm, neg_mem_iff]
@@ -24,7 +24,7 @@ theorem mem_real_normalizer_iff {y : Vec2 D.n ℝ} : y ∈ project2 (nz D U) ↔
   simp only [L.mem_real_span_iff_rho_add_central, mem_normalizer_iff2, functional_comp_ad_mulVec]
   exact ⟨fun h u a φ => h φ u a, fun h φ u a => h u a φ⟩
 variable (D U) in
-def inducedMap : ShiftedBaseIndex (D.n + D.n) := ((nz D U).comap (LinearMap.fst ℚ _ _) ⊓ U.comap (LinearMap.snd ℚ _ _ - LinearMap.fst ℚ _ _)).map (concatLinear ℚ)
+def inducedMap : RationalSubspace (D.n + D.n) := ((nz D U).comap (LinearMap.fst ℚ _ _) ⊓ U.comap (LinearMap.snd ℚ _ _ - LinearMap.fst ℚ _ _)).map (concatLinear ℚ)
 theorem mem_iff3 {a b : Vec2 D.n ℚ} : hJT a b ∈ inducedMap D U ↔ a ∈ nz D U ∧ b - a ∈ U :=
   ⟨fun ⟨p, h, e⟩ => by
     obtain ⟨rfl, rfl⟩ := (concat_inj_iff p.1 a p.2 b).1 e
@@ -49,15 +49,15 @@ theorem graph_isSubalgebra (h : D.Sub U) : (prodDatum D D).Sub (inducedMap D U) 
       abel
     rw [this]
     exact sub_mem (add_mem (h _ d _ d') (mem_normalizer_iff2.1 c _ d')) (mem_normalizer_iff2.1 c' _ d)
-theorem mem_product_orbit_graph_iff {y a b : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) : hJT a b ∈ (prodDatum D D).scheme_bound_of_auxiliary_inputs (inducedMap D U) (hJT y y) ↔ D.TorsionMatrixCompatibility U a ∧ b ∈ D.scheme_bound_of_auxiliary_inputs U a := by
+theorem mem_product_orbit_graph_iff {y a b : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) : hJT a b ∈ (prodDatum D D).subspaceSlice (inducedMap D U) (hJT y y) ↔ D.TorsionMatrixCompatibility U a ∧ b ∈ D.subspaceSlice U a := by
   have m := mem_real_normalizer_iff.2 h.2.2
   have e : (hJT a b - hJT y y ∈ project2 (inducedMap D U)) ↔ a ∈ project2 (nz D U) ∧ b - a ∈ project2 U := by
     rw [concat_sub, mem_real_graph_iff, sub_sub_sub_cancel_right, Submodule.sub_mem_iff_left _ m]
   exact ⟨fun k => ⟨⟨((concat_mem_domain_iff a b).1 k.1).1, h.2.1, mem_real_normalizer_iff.1 (e.1 k.2).1⟩, ((concat_mem_domain_iff a b).1 k.1).2, (e.1 k.2).2⟩,
     fun k => ⟨(concat_mem_domain_iff a b).2 ⟨k.1.1, k.2.1⟩, e.2 ⟨mem_real_normalizer_iff.2 k.1.2.2, k.2.2⟩⟩⟩
 theorem mem_congruence_orbit_graph_iff (lv : F.CanonicalHeights2) {M : ℕ} (h3 : 3 ∣ M) {y p q : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) :
-    hJT p q ∈ relfinrank_bounds_of_orbit_card ((prodDatum D D).level2 M) ((prodDatum D D).scheme_bound_of_auxiliary_inputs (inducedMap D U) (hJT y y)) ↔
-      ∃ a, D.TorsionMatrixCompatibility U a ∧ p ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {a} ∧ q ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U a) := by
+    hJT p q ∈ orbitSet ((prodDatum D D).level2 M) ((prodDatum D D).subspaceSlice (inducedMap D U) (hJT y y)) ↔
+      ∃ a, D.TorsionMatrixCompatibility U a ∧ p ∈ orbitSet (D.level2 M) {a} ∧ q ∈ orbitSet (D.level2 M) (D.subspaceSlice U a) := by
   constructor
   · rintro ⟨γ, g, u, hu, e⟩
     obtain ⟨α, c, β, d, rfl⟩ := (mem_congruence_product_iff lv h3 γ).1 g
@@ -83,7 +83,7 @@ theorem rel (ch : N.BoundedFrobeniusPrime) (cn : EntrywiseAnalyticAt.ProjectiveT
   have key : ∀ F ∈ T, ∃ f : MvPolynomial (κ ⊕ κ) ℂ, ∀ p ∈ D.X, ∀ q ∈ D.X, ∀ a b : ℂ, a ≠ 0 → b ≠ 0 →
       (eval (Sum.elim (a • θ p) (b • θ q)) f = 0 ↔ F (hJT p q) = 0) := fun F hF => by
     obtain ⟨j, P, hP, -, rfl⟩ := hT hF
-    have hPowHomog : (prodDatum D D).hFLe3 M (k * (l * j)) fun u => eval (Θ u) (P ^ k) := by
+    have hPowHomog : (prodDatum D D).IsAutomorphicForm M (k * (l * j)) fun u => eval (Θ u) (P ^ k) := by
       rw [show k * (l * j) = l * (j * k) by ring]
       exact (hEFull _ _).2 ⟨_, hP.pow k, fun _ _ => rfl⟩
     obtain ⟨N, Q, R, ho, e⟩ := exists_finite_expansion D.X D.X θ θ (fun p q => eval (Θ (hJT p q)) (P ^ k)) (l * j) (l * j)

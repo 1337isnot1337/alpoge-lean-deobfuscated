@@ -61,22 +61,22 @@ theorem map_torsion_eq_reduced_mul_vec (h : IsUniformizedHom F F' φ a)
     (int_cast_matrix_mul_vec (ZMod n) a m)).trans (t' n _))).symm)
 
 theorem extendedGroupLaw (Φ : LevelStructure3 A g) (s : absoluteGaloisGroup K) (n : ℕ+) (p) :
-    is_galois_of_algebraic_alg_closed s • ad (Φ.t n (ofAdd p)) = ad (Φ.t n (ofAdd (reduceMod4 n (Φ.L.ρ s) *ᵥ p))) := Φ.law s n p
+    toAbelianVarietyGaloisGroup s • ad (Φ.t n (ofAdd p)) = ad (Φ.t n (ofAdd (reduceMod4 n (Φ.L.ρ s) *ᵥ p))) := Φ.law s n p
 
 end TorsionPoints2.P.TorsionMatrixCompatibility
 
 open TorsionPoints2.P.TorsionMatrixCompatibility Matrix Multiplicative in
-theorem TorsionPoints2.P.left_combined_of_linear_input (_ : TorsionPoints2.ApproximationStatement) (lin : TorsionPoints2.GaloisAnnihilatorHeightBound) : TorsionPoints2.TorsionCompatibilityOfRealizations := by
+theorem TorsionPoints2.P.left_combined_of_linear_input (_ : TorsionPoints2.ProfiniteIntegerLaws) (lin : TorsionPoints2.UniformizedHomMatrixCorrespondence) : TorsionPoints2.TorsionCompatibilityOfRealizations := by
   intro K _ A B e g g' Φ Φ' ⟨F, j, _, t⟩ ⟨F', j', _, t'⟩ s a ha
   obtain ⟨l₁, l₂⟩ := lin K A B e g g' F F'
   obtain ⟨φ, p, r⟩ := l₁ a (by rw [← j, ← j']; exact ha.1)
-  obtain ⟨a', c, r'⟩ := l₂ _ (Hypotheses.GaloisDescent2.isAlgebraic_galois_conjugate p (is_galois_of_algebraic_alg_closed s))
+  obtain ⟨a', c, r'⟩ := l₂ _ (Hypotheses.GaloisDescent2.isAlgebraic_galois_conjugate p (toAbelianVarietyGaloisGroup s))
   refine ⟨a', ⟨by rw [j, j']; exact c, fun x hx => ?_⟩, matrix_ext_of_reduced_mul_vec fun n q => ?_⟩
   · obtain rfl := Subgroup.mem_bot.1 hx
     simp
   · have h1 := map_torsion_eq_reduced_mul_vec r' t t' n (reduceMod4 n (Φ.L.ρ s) *ᵥ q)
     rw [← extendedGroupLaw Φ s n q] at h1
-    change is_galois_of_algebraic_alg_closed s • φ ((is_galois_of_algebraic_alg_closed s)⁻¹ • is_galois_of_algebraic_alg_closed s • ad (Φ.t n (ofAdd q))) = _ at h1
+    change toAbelianVarietyGaloisGroup s • φ ((toAbelianVarietyGaloisGroup s)⁻¹ • toAbelianVarietyGaloisGroup s • ad (Φ.t n (ofAdd q))) = _ at h1
     rw [inv_smul_smul, map_torsion_eq_reduced_mul_vec r t t', extendedGroupLaw] at h1
     have k := (Φ'.tEmbedding n).1 h1
     rw [reduceMod_mul5, reduceMod_mul5, reduceMod_intCast, reduceMod_intCast, ← mulVec_mulVec, ← mulVec_mulVec]

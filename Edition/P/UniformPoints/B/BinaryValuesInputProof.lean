@@ -39,7 +39,7 @@ theorem base_scale_input : UniformPoints2.existsUnitJacobianMinor := by
   by_cases r : i ∈ range J
   · exact hr i r
   obtain ⟨G, mG, e, e'⟩ := hPartials i r
-  refine exists_power_series_correction δ (hI G mG) i (e.trans_ne fun z => ?_) fun l ne => (em (l ∈ range J)).symm.imp (fun n => e' l n ne) (hr l)
+  refine derivation_eq_zero_of_pderiv_ne_zero δ (hI G mG) i (e.trans_ne fun z => ?_) fun l ne => (em (l ∈ range J)).symm.imp (fun n => e' l n ne) (hr l)
   rw [z, map_zero] at v1
   exact zero_ne_one v1
 

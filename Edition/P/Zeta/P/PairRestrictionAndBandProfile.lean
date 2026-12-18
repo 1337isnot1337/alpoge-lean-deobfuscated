@@ -43,7 +43,7 @@ theorem modelParams_restrict_pair [Fintype σ] {c : ℕ} {sc : InfiniteDepthScal
   le_one := fun _ => h.le_one _
   tiles := fun _ => h.tiles _
   supp := fun _ => h.supp _
-  importedPlaneHeightTheorem := fun _ m μ => h.importedPlaneHeightTheorem π m μ
+  interlacedProfile := fun _ m μ => h.interlacedProfile π m μ
   alphaSizeBound := fun _ => h.alphaSizeBound _
   alphaProductBound := fun _ => h.alphaProductBound _
   hLogQLe6 := fun _ => h.hLogQLe6 _

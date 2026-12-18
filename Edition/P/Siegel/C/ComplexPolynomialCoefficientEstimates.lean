@@ -8,7 +8,7 @@ import P.Siegel.A.AlgebraicHeightBoundHypotheses
 import P.Siegel.I.IntegralHullHeightBounds
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift
+namespace Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates
 open MvPolynomial Complex Metric
 
 theorem trace_zero_on_real_span {N : ℕ} {ω : ℂ} (h : IsPrimitiveRoot ω N) {a b : ℕ} (ha : a < N) (hb : b < N) :
@@ -61,7 +61,7 @@ theorem abs_coeff_mul_pow_le2 {σ : Type} [Fintype σ] {f : MvPolynomial σ ℤ}
 
 theorem weight_polynomial_matrix_bound : hMulBound6 := by
   intro σ _ f D B h
-  have importedConstantZero := h.bound_nonneg6
+  have hBNonneg := h.bound_nonneg6
   refine ⟨Finset.sup_le fun μ hμ => not_lt.1 fun l => ?_, fun μ => ?_⟩
   · rw [Finsupp.sum_fintype _ _ fun _ => rfl] at l
     have a := abs_coeff_mul_pow_le2 h hμ (ρ := B + 1) (by linarith)
@@ -73,12 +73,12 @@ theorem weight_polynomial_matrix_bound : hMulBound6 := by
     nlinarith
   · by_cases hμ : μ ∈ f.support
     · simpa using abs_coeff_mul_pow_le2 h hμ le_rfl
-    · rw [notMem_support_iff.1 hμ]; simpa using importedConstantZero
+    · rw [notMem_support_iff.1 hμ]; simpa using hBNonneg
 
 theorem two_pow_mono : BinaryPolynomial2 := by
   intro σ _ f D B hD hB t ρ hρ ht
   classical
-  have importedConstantZero : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hBNonneg : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have c : f.support.card ≤ (D + 1) ^ Fintype.card σ := by
     have := Finset.card_le_card_of_injOn (s := f.support) (t := Fintype.piFinset fun _ : σ => Finset.range (D + 1))
       (fun ν => ⇑ν) (fun ν hν => Finset.mem_coe.2 (Fintype.mem_piFinset.2 fun i => Finset.mem_range.2 (Nat.lt_succ_of_le
@@ -87,7 +87,7 @@ theorem two_pow_mono : BinaryPolynomial2 := by
   rw [aeval_def, eval₂_eq']
   refine (norm_sum_le_of_le _ (n := fun _ => B * ρ ^ D) fun ν hν => ?_).trans ?_
   · rw [norm_mul, eq_intCast, Complex.norm_intCast, norm_prod]
-    refine mul_le_mul (hB ν) ?_ (by positivity) importedConstantZero
+    refine mul_le_mul (hB ν) ?_ (by positivity) hBNonneg
     have l := (le_totalDegree hν).trans hD
     rw [Finsupp.sum_fintype _ _ fun _ => rfl] at l
     refine le_trans ?_ (pow_le_pow_right₀ hρ l)
@@ -142,4 +142,4 @@ theorem hStep16 : hErrorNonneg2 := by
   · obtain ⟨n, a, h1, h2⟩ := WfDvdMonoid.max_power_factor' h (x := X i) fun u => by
       simpa using u.map constantCoeff
     exact ⟨n, a, h2, h1⟩
-end Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift
+end Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates

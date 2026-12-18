@@ -7,8 +7,8 @@ import P.PureShimura.W.WeightBasisAuxiliaryLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Ab
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.Ab
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix)
 open Siegel2 (CoordinateFamily MatrixFamily)
@@ -29,7 +29,7 @@ theorem add_two_pow_le_add_two_pow {x y : ℝ} {c c' : ℕ} (o : 0 ≤ x) (a : x
 theorem withinBounds.mono (h : withinBounds M N b c p q D l r τ 𝒥 Γ X) {X' c' : ℕ} (a : X ≤ X') (e : c ≤ c') : withinBounds M N b c' p q D l r τ 𝒥 Γ X' :=
   ⟨mono43 h.intCast_mulVec_eq a, h.hProd5, ⟨h.lv.1, h.lv.2.1, h.lv.2.2.trans a⟩, fun γ m k T y u v => uniform_basis_bound_of_scaled (h.fr γ m k T y u v)
     (add_two_pow_le_add_two_pow (by positivity) (by gcongr) e) one_ne_zero one_ne_zero fun _ => rfl⟩
-theorem withinBounds.left_supplement_of_base (h : withinBounds M N b c p q D 1 r τ 𝒥 Γ X) : TransformationBound D τ M (N * p) (N * b) (𝒥 ^ N) Γ X c := fun γ m T y =>
+theorem withinBounds.to_transformation_bound (h : withinBounds M N b c p q D 1 r τ 𝒥 Γ X) : TransformationBound D τ M (N * p) (N * b) (𝒥 ^ N) Γ X c := fun γ m T y =>
   h.fr γ m (by rw [mul_one, one_mul]) T y (rationalAction_one y)
 theorem integralBasisChange_mono {k X' e c' : ℕ} (h : IntegralBasisChange D τ M p b 𝒥 Γ X c l k) (a : X ≤ (X' + 2) ^ e) (u : (e + 2) * c ≤ c') :
     IntegralBasisChange D τ M p b 𝒥 Γ X' c' l k := by
@@ -134,4 +134,4 @@ theorem exists_uniform_constants (hStepBound19 : subdatumConstruction) (adic_lif
   · rw [Sum.elim_inl, Sum.elim_inl, hTransformedEval, mul_pow, ← pow_mul, one_mul]
   · exact (one_mul _).trans (hFFactorization i y m)
 
-end PureShimura2.hDivMulLe.Ab
+end PureShimura2.ModularFunctionBounds.Ab

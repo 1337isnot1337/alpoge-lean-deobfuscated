@@ -21,7 +21,7 @@ open MetricCone EquivariantPartitions
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {Γ : Type} [W.IsDense]
 private theorem _root_.ArithmeticCore.Scales.eventually_sqrt_le_inv_log_pow_mul_lam (c : ℝ) (b : ℕ)
     (hT : c ≤ ArithmeticCore.Scales.logT.T) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ x : ℝ,
-    x ≤ c * (ArithmeticCore.Scales.encoding_of_combined_input s) * (ArithmeticCore.Scales.invLogPow s) (2 * b + 1 + 1) * s.lam ^ 2 → √x ≤ (ArithmeticCore.Scales.invLogPow s) b * s.lam := by
+    x ≤ c * (ArithmeticCore.Scales.constT s) * (ArithmeticCore.Scales.invLogPow s) (2 * b + 1 + 1) * s.lam ^ 2 → √x ≤ (ArithmeticCore.Scales.invLogPow s) b * s.lam := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_power_absorption c 1 (2 * b) hT,
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone,
     ArithmeticCore.Scales.eventually_le_lambda 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s h ⟨pos, _⟩ hl x hx
@@ -50,8 +50,8 @@ theorem _root_.ArithmeticCore.Scales.exists_box_witness (n : ℕ) {C₀ : ℕ} (
   obtain ⟨z, hFixedPair, controlled_approx_of_same_point, main⟩ := ArithmeticCore.Scales.exists_pair_fixed_tower_approximation (T := T) (ok p) (hp p) hj B (sz p _ _ (by unfold ex; omega) (lt_add_one _))
   rw [endpointCutWeight] at controlled_approx_of_same_point main
   refine ⟨z, hFixedPair, fun E hE => (controlled_approx_of_same_point E hE).trans (by norm_num), fun hπ => (main _ hπ).mono ?_⟩
-  have := root (20 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) * ((ArithmeticCore.Scales.invLogPow s) (2 * (a' + 1) + 1 + 1) * s.lam + 6 * (1 / 20)))
-    (by nlinarith [mul_pos hl (by linarith : 0 < (ArithmeticCore.Scales.encoding_of_combined_input s))])
+  have := root (20 * s.lam * (ArithmeticCore.Scales.constT s) * ((ArithmeticCore.Scales.invLogPow s) (2 * (a' + 1) + 1 + 1) * s.lam + 6 * (1 / 20)))
+    (by nlinarith [mul_pos hl (by linarith : 0 < (ArithmeticCore.Scales.constT s))])
   have := mul_le_mul_of_nonneg_right last hl.le
   simp only [pow_zero, mul_one, add_zero] at this
   linarith
@@ -87,12 +87,12 @@ theorem _root_.ArithmeticCore.Scales.exists_box_witness_step (n : ℕ) {C₀ : �
   set x := (ArithmeticCore.Scales.invLogPow s) (2 * b + 1 + 1) * s.lam with hx
   have hxLe : x ≤ (ArithmeticCore.Scales.invLogPow s) b * s.lam := mul_le_mul_of_nonneg_right (anti (by omega)) hl.le
   have hMono : (ArithmeticCore.Scales.invLogPow s) b * s.lam ≤ (ArithmeticCore.Scales.invLogPow s) c * s.lam := mul_le_mul_of_nonneg_right (anti (by omega)) hl.le
-  have hLamLe : (ArithmeticCore.Scales.invLogPow s) b * s.lam ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by
+  have hLamLe : (ArithmeticCore.Scales.invLogPow s) b * s.lam ≤ s.lam * (ArithmeticCore.Scales.constT s) := by
     have : (ArithmeticCore.Scales.invLogPow s) b ≤ 1 := anti (Nat.zero_le b) |>.trans_eq (pow_zero _)
     nlinarith
-  have r₁ := root (20 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) * (x + 3 * (5 * x))) (le_of_eq (by rw [hx]; ring))
-  have r₂ := hErrorBound13 (22 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam) * (4 * (s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) + 22 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam))) (by nlinarith)
-  have := main x (5 * x) (22 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam)) (s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) (by linarith) hπ hπ' (by linarith) (by nlinarith) E hE
+  have r₁ := root (20 * s.lam * (ArithmeticCore.Scales.constT s) * (x + 3 * (5 * x))) (le_of_eq (by rw [hx]; ring))
+  have r₂ := hErrorBound13 (22 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam) * (4 * (s.lam * (ArithmeticCore.Scales.constT s)) + 22 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam))) (by nlinarith)
+  have := main x (5 * x) (22 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam)) (s.lam * (ArithmeticCore.Scales.constT s)) (by linarith) hπ hπ' (by linarith) (by nlinarith) E hE
   have hLastMulLe := mul_le_mul_of_nonneg_right last hl.le
   simp only [pow_zero, mul_one, add_zero] at hLastMulLe
   linarith

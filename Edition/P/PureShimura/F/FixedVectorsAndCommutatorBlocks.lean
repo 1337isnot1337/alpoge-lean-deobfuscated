@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.E7
 open Matrix Complex PureShimura2.L PureShimura2.LT PureShimura2.GeometricPointStabilizers PureShimura2.E PureShimura2.E.Estimates31 PureShimura2.Top.U Module PureShimura2.LinearGroup PureShimura2.GeometricPointStabilizers.R
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open NormedSpace (exp)
 section
 variable {n : ℕ} {L : LieLattice2 n} {e A X : SquareMatrix n ℂ} {W C : Submodule ℂ (Vec2 n ℂ)}
@@ -37,14 +37,14 @@ theorem comp_ad_mulVec3 {K : Type} [Field K] [CharZero K] (φ : K →ₗ[ℚ] �
     φ ∘ (ad L K (padicVal K t) *ᵥ a) = ad L ℚ t *ᵥ (φ ∘ a) := by
   rw [ad_ratCast_eq_ratCastMatrix_ad]
   exact map_linear_combination φ _ a
-theorem map_mem_span_ratVec {K K' : Type} [Field K] [CharZero K] [Field K'] [CharZero K'] (f : K →+* K') {U : ShiftedBaseIndex n} {a : Vec2 n K}
+theorem map_mem_span_ratVec {K K' : Type} [Field K] [CharZero K] [Field K'] [CharZero K'] (f : K →+* K') {U : RationalSubspace n} {a : Vec2 n K}
     (h : a ∈ Submodule.span K (padicVal K '' (U : Set _))) : f ∘ a ∈ Submodule.span K' (padicVal K' '' (U : Set _)) :=
   mem_span_iff_functionals.2 fun ψ => mem_span_iff_functionals.1 h (ψ ∘ₗ f.toRatAlgHom.toLinearMap)
 theorem mulVec_form_eq_zero {K : Type} [Field K] [CharZero K] {M : SquareMatrix n ℚ} {w : Vec2 n K} (h : hqMem3 K M *ᵥ w = 0) (φ : K →ₗ[ℚ] ℚ) : M *ᵥ (φ ∘ w) = 0 :=
   (map_linear_combination φ M w).symm.trans ((congrArg (φ ∘ ·) h).trans (funext fun _ => φ.map_zero))
 theorem complexEmbed_eq_ratVec (a : Vec2 n ℚ) : hLowBound3 n a = padicVal ℂ a := (ratToComplex_eq_ofReal a).trans (funext fun _ => ofReal_ratCast _)
 end
-variable {l : ℕ} [Fact l.Prime] {S : Scheme2} {D D₁ : Datum2} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {g : SquareMatrix D.n ℚ_[l]} {a : Vec2 D.n ℚ_[l]}
+variable {l : ℕ} [Fact l.Prime] {S : Scheme2} {D D₁ : Datum2} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {g : SquareMatrix D.n ℚ_[l]} {a : Vec2 D.n ℚ_[l]}
   {e : SquareMatrix D.n ℂ}
 theorem padicGaloisImage_preserves_span (hAdmissible54 : SourceHypotheses.GaloisPreservesIntegerSteps S) (h : y ∈ D.X) (m : g ∈ hImageMem4 l (S.C D) k y) {t} (v : t ∈ D.partner y) :
     g *ᵥ padicVal ℚ_[l] t ∈ Submodule.span ℚ_[l] (padicVal ℚ_[l] '' (D.partner y : Set _)) := by
@@ -72,7 +72,7 @@ theorem padicGaloisImage_preserves_span (hAdmissible54 : SourceHypotheses.Galois
   exact A1 _
 theorem logLimit_mem_commutator_block (t1 : StabilizerFixesCentralizerModLevel) (hAdmissible54 : SourceHypotheses.GaloisPreservesIntegerSteps S) (h : y ∈ D.X) (m : g ∈ hImageMem4 l (S.C D) k y) (s : BoxInputIndex D.L g a) (κ : ℚ_[l] →+* ℂ) :
     κ ∘ a ∈ degreeBlock (commutatorPreimage D (D.partner y) (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y))) := by
-  have o : a ∈ left_combined_of_linear_input D.L (Submodule.span ℚ_[l] (padicVal ℚ_[l] '' (D.partner y : Set _))) := logLimit_mem_idealizer s fun v u => by
+  have o : a ∈ lieNormalizer D.L (Submodule.span ℚ_[l] (padicVal ℚ_[l] '' (D.partner y : Set _))) := logLimit_mem_idealizer s fun v u => by
     rw [← mulVecLin_apply, ← Submodule.mem_comap]
     refine Submodule.span_le.2 ?_ u
     rintro _ ⟨t, v, rfl⟩

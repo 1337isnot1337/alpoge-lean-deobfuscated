@@ -60,13 +60,13 @@ theorem coord_residues_agree_across_edges : Statement2.CoordinateResiduesAgreeAc
   obtain ⟨u, hu⟩ : ∃ u : Fin 4 → F, ∀ i, u i = algebraMap K F (exceptionRate i - uVec i) := ⟨_, fun _ => rfl⟩
   have hu3Zero : u 3 = 0 := by rw [hu, hAdSumZero, hRoutingBound, sub_zero, map_zero]
   have u0 : u 0 = u 1 + u 2 := by rw [hu, hu, hu, t0, htAux, ← map_add]; congr 1; ring
-  have up : ∀ i, (C.S e'.1).w e'.2 (a i) = n746359 ((C.S e'.1).w e'.2) a →
-      (C.S e.1).w e.2 (a i) = n746359 ((C.S e.1).w e.2) a := fun i h => by
+  have up : ∀ i, (C.S e'.1).w e'.2 (a i) = supCoordValuation ((C.S e'.1).w e'.2) a →
+      (C.S e.1).w e.2 (a i) = supCoordValuation ((C.S e.1).w e.2) a := fun i h => by
     obtain ⟨k, hk⟩ := exists_coord_valuation_eq_max ((C.S e.1).w e.2) a
     exact le_antisymm (coord_valuation_le_max _ _ _)
       (hk.ge.trans ((le_iff_le_of_edge C he (ne i) fun δ => hq δ k i).2 ((coord_valuation_le_max _ _ _).trans h.ge)))
-  obtain ⟨m, hm⟩ : ∃ m, ∀ i, i ≠ m → (C.S e'.1).w e'.2 (a i) = n746359 ((C.S e'.1).w e'.2) a := by
-    by_cases h : ∃ m, (C.S e'.1).w e'.2 (a m) ≠ n746359 ((C.S e'.1).w e'.2) a
+  obtain ⟨m, hm⟩ : ∃ m, ∀ i, i ≠ m → (C.S e'.1).w e'.2 (a i) = supCoordValuation ((C.S e'.1).w e'.2) a := by
+    by_cases h : ∃ m, (C.S e'.1).w e'.2 (a m) ≠ supCoordValuation ((C.S e'.1).w e'.2) a
     · obtain ⟨m, h⟩ := h
       refine ⟨m, fun i hi => ?_⟩
       have := hAdmissible (i, m) hi

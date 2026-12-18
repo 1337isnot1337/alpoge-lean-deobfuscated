@@ -71,9 +71,9 @@ theorem integer_lift_level_congr {a a' : ℕ} (h : a = a') (ω : SampleDomain) :
   rfl
 
 theorem level_zero_eq_digit_sum_mod (ω : SampleDomain) :
-    L.hundred_le_lam 0 ω = (∑ k ∈ Finset.range L.n, (L.s : ℤ) ^ k * lift2 (L.X k) ω + (L.s : ℤ) ^ L.n * lift2 L.Z ω) %
+    L.largeRecursionAtLevel 0 ω = (∑ k ∈ Finset.range L.n, (L.s : ℤ) ^ k * lift2 (L.X k) ω + (L.s : ℤ) ^ L.n * lift2 L.Z ω) %
       (L.M 0 : ℤ) := by
-  unfold hundred_le_lam
+  unfold largeRecursionAtLevel
   rw [Nat.sub_zero, L.recursive_value_eq_digit_sum_mod L.n le_rfl ω]
   have hM : L.M (L.n - L.n) = L.M 0 := by rw [Nat.sub_self]
   rw [hM]

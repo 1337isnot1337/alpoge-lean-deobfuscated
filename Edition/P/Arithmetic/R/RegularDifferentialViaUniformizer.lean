@@ -11,7 +11,7 @@ public import P.Arithmetic.D.DifferentialsRankOneOverCurve
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace RegularDifferentialCriterion
 
 open Polynomial IntermediateField
@@ -90,4 +90,4 @@ theorem regular_differential_criterion : RegularDifferentialCriterion := by
     refine Submodule.subset_span ⟨s / differentialRatio k K t π, h, π, hπ.1, ?_⟩
     rw [hq, smul_smul, div_mul_cancel₀ _ hDetNe]
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

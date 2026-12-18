@@ -63,22 +63,22 @@ theorem bracket_relation_holds : InfinitesimalFormClosedness := by
       (T.map (derivationDualHom D') P - T.map (inlAlgHom k L L) P))) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) + inr (inl (∑ l, aeval x (c a b l) * D' (x l))) :=
     chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ (hDiffBound D'))) (by funext a; ext <;> simp [swap_apply2, algebraMap_eq_inl'])
-  have hSwapBound := chart_coords_congr T (T.mapsTo3 (swap L) (identity_chart_sub_of_additive T h0 ht hX1 hX2))
+  have hSwapCoords := chart_coords_congr T (T.mapsTo3 (swap L) (identity_chart_sub_of_additive T h0 ht hX1 hX2))
     (show _ = fun a => inl (algebraMap k (DualNumber L) (e a)) +
       inr (inr (D (∑ l, aeval x (c a b l) * D' (x l)))) by
         funext a; ext <;> simp [swap_apply2, algebraMap_eq_inl'])
   rw [map_sub, map_map_of_comp_eq T (swap L) (swap L) (AlgHom.id k _) (fun s => by ext <;> simp [swap_apply2]),
     map_map_of_comp_eq T (swap L) (swap L) (AlgHom.id k _) (fun s => by ext <;> simp [swap_apply2]), T.map_id,
-    T.map_id] at hSwapBound
-  have hDerivBound : T.FieldInequalityAt (T.map (dualDoubleInner D') (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
+    T.map_id] at hSwapCoords
+  have hDerivCoords : T.FieldInequalityAt (T.map (dualDoubleInner D') (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) +
         inr (inl (∑ l, aeval x (c a b l) * D (x l)) + inr (D' (∑ l, aeval x (c a b l) * D (x l)))) :=
     chart_coords_congr T (T.mapsTo3 _ (hDiffBound D))
       (by funext a; ext <;> simp [dualDoubleInner, dual_number_hom_apply, derivation_dual_hom_apply, algebraMap_eq_inl'])
-  have hInrBound : T.FieldInequalityAt (T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
+  have hOuterCoords : T.FieldInequalityAt (T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) + inr (inl (∑ l, aeval x (c a b l) * D (x l))) :=
     chart_coords_congr T (T.mapsTo3 _ (hDiffBound D)) (by funext a; ext <;> simp [outer_dual_inclusion_apply, algebraMap_eq_inl'])
-  have hV := identity_chart_sub_of_additive T h0 ht hSwapBound (identity_chart_sub_of_additive T h0 ht hDerivBound hInrBound)
+  have hV := identity_chart_sub_of_additive T h0 ht hSwapCoords (identity_chart_sub_of_additive T h0 ht hDerivCoords hOuterCoords)
   have e1 : T.map (dualDoubleOuter D) (T.map (inlAlgHom k L L) P) = T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P) := by
     rw [T.map_map, T.map_map, outer_comp_inl]
   have e2 : T.map (dualDoubleInner D') (T.map (inlAlgHom k L L) P) =

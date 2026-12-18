@@ -1,7 +1,15 @@
 /- Reading edition
-Defines modulus casting and a two-element index splitting equivalence, proves cast
-invariance for gathers, uniformizations, and lifted additions, relates lifted addition to
-unit transvections, and decomposes transvected family gathers.
+Defines modulus casting along an equality of moduli, an index equivalence
+splitting off two distinct indices, and the matching splitting of residue
+families. Cast invariance for gathers, step fibers, and lifted addition holds by
+substitution. A unit shift by a lifted family equals lifted addition. Splitting
+a jointly uniform family and adding the second family into the first preserve
+`Uniform2`. Weight level sets are monotone in the depth profile. Under joint
+uniformity and the size parameter hypotheses, replacing the `x` family by its
+lifted sum with the `y` family decomposes the combined output into the `x`, `y`,
+and remaining index parts.
+Names left unchanged: `hIndexJ` binds joint uniformity, with no index or `J`
+fact, and the `nondegenerate` theorem names conclude `Uniform2`.
 -/
 
 module
@@ -135,9 +143,9 @@ theorem gather_family_split_two_coordinates (E : ZeroDensityData2 L) {ι : Type}
     | some (some z) => a z.1
   let qq := ReductionCompat2.optionModulus2 (ι := OtherIndices x y) n₁ n₂ n₂
   let localLift : ∀ o, SampleDomain → ResidueVector E.w.D (qq o) := ReductionCompat2.optionFamily U Y₀ T₀
-  have hJointNondegenerate : Uniform2 fun ω => (U ω, Y₀ ω, fun z => T₀ z ω) := nondegenerate_addMod_fst E _ _ _ (nondegenerate_split_family E hxy q X hx hz hIndexJ)
-  have hJX : E.jointlyNondegenerate localLift := ReductionCompat2.nondegenerate_optionFamily _ _ _ hJointNondegenerate
-  have hRelAll : ∀ o, E.SizeParams m (a' o) (qq o) := by
+  have hUniformTriple : Uniform2 fun ω => (U ω, Y₀ ω, fun z => T₀ z ω) := nondegenerate_addMod_fst E _ _ _ (nondegenerate_split_family E hxy q X hx hz hIndexJ)
+  have hJX : E.jointlyNondegenerate localLift := ReductionCompat2.nondegenerate_optionFamily _ _ _ hUniformTriple
+  have hSizeParamsAll : ∀ o, E.SizeParams m (a' o) (qq o) := by
     intro o
     rcases o with _ | _ | z
     · show E.SizeParams m (a x) n₁
@@ -153,8 +161,8 @@ theorem gather_family_split_two_coordinates (E : ZeroDensityData2 L) {ι : Type}
   have hxo : ∀ o, InFixedPolar (E.ℛ.evalOrZero (a' o) (qq o) (localLift o)) ∧ Invariant2 (localLift o) (E.ℛ.evalOrZero (a' o) (qq o) (localLift o)) := by
     intro o
     have hT : ShiftChainCondition E.w E.sc E.depth6 E.B m (a' o) :=
-      ⟨(hRelAll o).1, (hRelAll o).2.1, E.g, E.width_params_exist, E.hAdmit, (hRelAll o).2.2.2.1⟩
-    exact ⟨E.ℛ.outputNode (localLift o) hT (hRelAll o).2.2.2.2 (hX'.1 o), E.ℛ.fix (localLift o) hT (hRelAll o).2.2.2.2 (hX'.1 o)⟩
+      ⟨(hSizeParamsAll o).1, (hSizeParamsAll o).2.1, E.g, E.width_params_exist, E.hAdmit, (hSizeParamsAll o).2.2.2.1⟩
+    exact ⟨E.ℛ.outputNode (localLift o) hT (hSizeParamsAll o).2.2.2.2 (hX'.1 o), E.ℛ.fix (localLift o) hT (hSizeParamsAll o).2.2.2.2 (hX'.1 o)⟩
   have hD : E.w.W.IsDense := E.w.toLocalExpansionData.isDense
   obtain ⟨𝒦, hKSpec, hmem, -⟩ := exists_flatSubcone_of_indep hX'.2 hxo
   let e : Option (Option (OtherIndices x y)) ≃ ι := splitPairIndexEquiv hxy

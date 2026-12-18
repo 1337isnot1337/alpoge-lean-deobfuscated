@@ -115,7 +115,7 @@ theorem levelSubgroupEtaleReduction_holds (ch : N.BoundedFrobeniusPrime) (idealU
     refine N.ComplexStructureProjections.minusProj_mulVec_of_mulVec_zero ((Submodule.span_le (p := LinearMap.ker (D.complexAdjoint x).mulVecLin)).2 (Set.image_subset_iff.2 fun a m => ?_) s)
     exact (complexAdjoint_complexify x _).trans ((congrArg permutationTags (hd a m.1 (sub_eq_zero.1 (by
       simpa only [mulVecLin_apply, sub_mulVec, one_mulVec] using LinearMap.mem_ker.1 m.2)))).trans (funext fun _ => rfl)))
-  have hPointTendstoWithin : Tendsto (fun w => J.pt (A w)) (𝓝 0) (𝓝[D.scheme_bound_of_auxiliary_inputs V x] x) := tendsto_nhdsWithin_iff.2 ⟨by
+  have hPointTendstoWithin : Tendsto (fun w => J.pt (A w)) (𝓝 0) (𝓝[D.subspaceSlice V x] x) := tendsto_nhdsWithin_iff.2 ⟨by
     simpa only [map_zero, hBaseCoordRelation, Function.comp_def] using (((J.hAnalytic2.1 _ hBaseCoordCondition).continuousAt.comp_of_eq A.continuous.continuousAt
       (map_zero A))).tendsto, a0.mono fun w m => (hChartCondition _ m.1).2 (m.2.symm ▸ t1 w)⟩
   refine ⟨f ∘ I, h.trans ((map_congr ?_).trans_le (map_mono hPointTendstoWithin))⟩

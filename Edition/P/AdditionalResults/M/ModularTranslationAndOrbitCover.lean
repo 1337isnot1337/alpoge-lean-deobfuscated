@@ -84,7 +84,7 @@ theorem sector_cover_of_jFiber_orbits (hInput32 : JFiberIsOrbit) : CuspParametri
   have hJ1 := ModularUnlikelyIntersections.J.jInvariantProperties
   obtain ⟨approxPoint, C, hJProp5⟩ := hJ1.2.2.2.2.2
   set auxSeries := GermReparam.germOf discriminantRatioCuspFunction hJ1.2.2.2.1 with hAuxDef3
-  obtain ⟨M, hMCondition, -, hKey⟩ := normalize_with_positions hInput32 V i hi 1 auxSeries deltaRatio_germ_nonalgebraic
+  obtain ⟨M, hMCondition, -, hKey⟩ := exists_upperHalfPlaneParametrization_cover_of_isGenericPair hInput32 V i hi 1 auxSeries deltaRatio_germ_nonalgebraic
   have hMCastNeZero : (M : ℕ) ≠ 0 := PNat.ne_zero M
   have hMr : (0 : ℝ) < M := by exact_mod_cast PNat.pos M
   have hfB := GermReparam.rep_germOf discriminantRatioCuspFunction hJ1.2.2.2.1

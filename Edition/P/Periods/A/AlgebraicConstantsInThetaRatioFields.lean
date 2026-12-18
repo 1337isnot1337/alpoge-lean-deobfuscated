@@ -115,7 +115,7 @@ private theorem exists_homogeneous_free_theta_family (hM : M ≠ 0) (h₂ : Even
     ∃ f : Option (Fin g) → ThetaCharacteristic g M, ∀ w : Option (Fin g) → ℂ, (∀ o, w o ≠ 0) →
       ∀ (H : MvPolynomial (Option (Fin g)) ℂ) n, H.IsHomogeneous n →
         (∀ z, eval (fun o => w o * thetaSeries M τ z (f o)) H = 0) → H = 0 := by
-  obtain ⟨f, free⟩ := PolyIntegerPoints.exists_algebraically_independent_selection (p := trivialAbelianVariety 2 τ) (eventual_base_mem 2 τ) (PolyIntegerPoints.theta_simultaneous_nonvanishing h even_two id)
+  obtain ⟨f, free⟩ := PolyIntegerPoints.exists_algebraically_independent_selection (p := trivialAbelianVariety 2 τ) (jetMatrix 2 τ) (PolyIntegerPoints.theta_simultaneous_nonvanishing h even_two id)
     (fun n Q => relation_gradient_kernel g 2 n τ Q h) fun a => Function.ne_iff.1 (level_two_tangent_criterion g τ h a)
   obtain ⟨m, rfl⟩ := h₂.two_dvd
   have m₀ : 0 < m := Nat.pos_of_ne_zero (right_ne_zero_of_mul hM)

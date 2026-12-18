@@ -51,8 +51,8 @@ theorem norm_charpoly_root_le (F : TriBits W) (s : IsGradingElement W (ρ φ₁ 
   rw [← R.r2, mem_realSpan_adjoin.1 m, Int.cast_smul_eq_zsmul, map_zsmul, Int.cast_smul_eq_zsmul])
 theorem ideal_bounded [FiniteDimensional ℝ G] (F : TriBits W) (h : ∀ b, IsInvariantSubmodule ρ (W b)) {r : ℕ} {e f : Fin r → G} (E : Frame2 e f) {l : Fin r → ℝ}
     (lie_sub_eq_zero : ∀ i, 0 < l i) (hAnalytic2 : StrictAnti l) (s : IsGradingElement W (Frame2.weightedProductSum e f l)) {t : Finset (Fin r)} (up : ∀ i ∈ t, ∀ j ∉ t, i < j) :
-    (∀ z ∈ W 0, IsAdInvariant z (ev (Frame2.scheme_bound_of_auxiliary_inputs e f t) 2)) ∧ IsInvariantSubmodule ρ (ev (Frame2.scheme_bound_of_auxiliary_inputs e f t) 2) := by
-  have st : ∀ z ∈ W 0, IsAdInvariant z (ev (Frame2.scheme_bound_of_auxiliary_inputs e f t) 2) := fun z => E.diagonal_equalizer_stable lie_sub_eq_zero (fun i a j b => hAnalytic2 (up i a j b))
+    (∀ z ∈ W 0, IsAdInvariant z (ev (Frame2.corootSum e f t) 2)) ∧ IsInvariantSubmodule ρ (ev (Frame2.corootSum e f t) 2) := by
+  have st : ∀ z ∈ W 0, IsAdInvariant z (ev (Frame2.corootSum e f t) 2) := fun z => E.diagonal_equalizer_stable lie_sub_eq_zero (fun i a j b => hAnalytic2 (up i a j b))
     (fun i => F.degree_closure_realization (F.w0 s (E.weightedCoroot_lie_coroot_comm l i)) 0) fun x m n c k => by
       obtain ⟨b, rfl, q⟩ := F.indexWeight s n k
       exact_mod_cast (q 0).1 m

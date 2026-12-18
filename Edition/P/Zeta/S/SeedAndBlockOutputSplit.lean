@@ -40,7 +40,7 @@ def LevelState (X : R.ComponentIndex2 → SampleDomain → ResidueVector Support
 
 def pairedResidueFamily (X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q) (blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q') :
     SampleDomain → (Fin Support2.I → ResidueVector Support2.w.D (Q ^ R.r')) × (R.ComponentIndex2 → ResidueVector Support2.w.D Support2.q) :=
-  fun o => ((fun b => coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)), fun k => R.transvectedInputs X blockPoints k o)
+  fun o => ((fun b => coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)), fun k => R.transvectedInputs X blockPoints k o)
 
 def inverseSupportScale : ℝ := (Support2.x * (1 + doubleLowerThreshold R.chain2 R.supp))⁻¹
 

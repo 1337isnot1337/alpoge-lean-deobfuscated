@@ -14,7 +14,7 @@ open scoped Polynomial AlgebraicGeometry
 
 namespace AdditionCertificate
 
-open Transcendence.K.hBetaLe5
+open Transcendence.K.PiIExponential
 
 open private theta_four_term_addition theta_product_addition_shifted exists_char_theta_nonzero from P.Periods.T.ThetaAdditionFormulas
 
@@ -42,7 +42,7 @@ theorem sum_fiber_smul_eq {δ ι R : Type} [Fintype δ] [Fintype ι] [DecidableE
   exact Finset.sum_congr rfl fun d hd => by rw [(Finset.mem_filter.1 hd).2]
 
 noncomputable def torsionLattice (g N : ℕ) : AddSubgroup (V (Fin g)) :=
-  (AddMonoidHom.mk' (torsion_of_smooth_case N) fun l l' => by rw [torsion_of_smooth_case, latticePoint_add, smul_add, torsion_of_smooth_case, torsion_of_smooth_case]).range
+  (AddMonoidHom.mk' (scaledShiftPoint N) fun l l' => by rw [scaledShiftPoint, latticePoint_add, smul_add, scaledShiftPoint, scaledShiftPoint]).range
 
 theorem pointToModel_mem3 (b : LayeredIndex (Fin g) N) : point2 b ∈ torsionLattice g N := ⟨up b, (torsionPoint_eq_inv_smul b).symm⟩
 
@@ -50,7 +50,7 @@ theorem half_mem_Icc (N₀ : N ≠ 0) (hN : 4 ∣ N) (p : LayeredIndex (Fin g) 2
   obtain ⟨k, hk⟩ := hN
   refine ⟨(k : ℤ) • up p, ?_⟩
   have k₀ : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul (hk ▸ N₀))
-  rw [AddMonoidHom.mk'_apply, torsion_of_smooth_case, latticePoint_zsmul, torsionPoint_eq_inv_smul, smul_smul, smul_smul, hk]
+  rw [AddMonoidHom.mk'_apply, scaledShiftPoint, latticePoint_zsmul, torsionPoint_eq_inv_smul, smul_smul, smul_smul, hk]
   congr 1
   push_cast
   field_simp

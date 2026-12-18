@@ -1,7 +1,10 @@
 /- Reading edition
 Defines the root approximation certificate, relation vanishing, factor evaluation
-compatibility and depth two parameter choice, then combines them to obtain depth two
-factor auxiliary existence.
+compatibility, depth two construction and depth two parameter choice as propositions.
+The final theorem assumes the parameter choice, the construction and eleven further
+inputs, and derives depth two factor auxiliary existence from them. None of the
+assumed inputs is proved here. Warning: `hDataZ` binds the relation vanishing
+proposition, not data about a variable named Z.
 -/
 
 module
@@ -54,8 +57,8 @@ theorem depth_two_factor_aux_of_components (hN : DepthTwoParameterChoice) (hA : 
     (hS : boundedGraphApproximation) (hY : frobeniusYFactorReduction) (hE : frobeniusGroupPowerReduction) (hDataZ : RelationIdealVanishes) (hM : FactorSystemEvalCompat) (h1 : groupedExponentBounds)
     (h2 : factorSplittingProperties) (h3 : primePowerGroupProperties) (h4 : commonPrimePowerDividesLeading) : depthTwoFactorAuxExistence := by
   intro d t hd κ hκ hβ
-  obtain ⟨h, e, ν, hG, hν, h5, hNuBound, he⟩ := hN d t hd κ hκ hβ
-  exact ⟨_, h, e, ν, hG, hA hB hR hS hY hE hDataZ hM h1 h2 h3 h4 d _ _ ν e h hd hν h5 hNuBound hG.2.2.2.2.2.2.2.2.2.2.2.1
+  obtain ⟨h, e, ν, hG, hν, h5, hEightDBound, he⟩ := hN d t hd κ hκ hβ
+  exact ⟨_, h, e, ν, hG, hA hB hR hS hY hE hDataZ hM h1 h2 h3 h4 d _ _ ν e h hd hν h5 hEightDBound hG.2.2.2.2.2.2.2.2.2.2.2.1
     hG.2.2.2.2.2.2.2.2.2.1 he⟩
 
 end ArithmeticCore.Roth2

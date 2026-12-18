@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the multiplicities and sigma index type for a two-group product construction and
-states that a lifted state with port embedding yields a new state with potential divided
-by the group sizes.
+For finite nonempty G₁ and G, turns a local product expansion with counts bounded by K
+and load constraints into an equality expansion with potential 2Ψ/(|G₁||G|) + c′|X|.
+The normalization comes from weighting the copies by the corresponding group orders.
 -/
 
 module
@@ -30,46 +30,46 @@ theorem finish [Nonempty G₁] [Nonempty G] (port : D × Bool ↪ H) (g : G₁ �
     ∃ c', ∀ (𝒜 : ExpansionContext) (X X' R Λ : Type) [Fintype X] [Fintype X'] [Fintype R] [Fintype Λ]
     (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly)
     (ne : D → X' → (R → F) → ℕ) (ce : D → Bool → Fin 𝒜.z → Λ) (be : X' → (R → F) → H × (G₁ ⊕ G) → ℕ)
-    (card_fin_fun_le_pow_self : H → (H × (G₁ ⊕ G)) × Fin 𝒜.z → Λ) (K N GateInput : ℕ) (Ψ : ℝ),
+    (edgeTag : H → (H × (G₁ ⊕ G)) × Fin 𝒜.z → Λ) (K N loadBound : ℕ) (Ψ : ℝ),
         boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V →
     (∀ k o, IsCheapDecodable 𝒜.Γ c (ne k o)) → (∀ o p, IsCheapDecodable 𝒜.Γ c (be o · p)) →
     HasLocalProductExpansion 𝒜 c N (Good 𝒜.σ₁ component2) V (fun ω (a : X → Λ → 𝒜.W) => indicator2 ((∀ k o (j : Fin 𝒜.z), j < ne k o ω →
       a (ε (o, port (k, false))) (ce k false j) = a (ε (π' k o, port (k, true))) (ce k true j)) ∧
-      ∀ o, GroundRelation (permutationEdgeEndpoint g) (be o ω) fun v s => a (ε (o, v)) (card_fin_fun_le_pow_self v s))) →
+      ∀ o, EndpointsAgreeOnPrefix (permutationEdgeEndpoint g) (be o ω) fun v s => a (ε (o, v)) (edgeTag v s))) →
     (∀ k o ω, ne k o ω ≤ K) → (∀ o ω p, be o ω p ≤ K) → c' * (K + 1) < 𝒜.z →
-    (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ k, ∑ o, ne k o ω + ∑ o, ∑ p, be o ω p ≤ GateInput) →
+    (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ k, ∑ o, ne k o ω + ∑ o, ∑ p, be o ω p ≤ loadBound) →
     (∀ ω, Good 𝒜.σ₁ component2 ω → ((∑ k, ∑ o, ne k o ω ^ 2 + ∑ o, (card G₁ * ∑ u, ∑ i, be o ω (u, .inl i) ^ 2 +
       card G * ∑ u, ∑ i, be o ω (u, .inr i) ^ 2) : ℕ) : ℝ) ≤ Ψ) →
     ∃ (pm : productIndex G₁ G → H → Equiv.Perm X') (outerPerm : productIndex G₁ G → Equiv.Perm H),
       (∀ k u, pm k u = 1 ∨ ∃ i, pm k u = π' i) ∧
-      HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (normalize_permutation_endpoints fun k =>
+      HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * loadBound) (condPerm fun k =>
           fiberPerm ε (pm k) (outerPerm k)) (c' * (K + 1))
         (2 * (Ψ / (card G₁ * card G)) + c' * card X) := by
   obtain ⟨c', hn⟩ := norm (Option (G₁ ⊕ G)) Unit (productMultiplicity G₁ G)
     (by rintro (_ | _ | _) <;> simp [productMultiplicity, Fintype.card_pos]) c one_pos
-  refine ⟨c', fun 𝒜 X X' R Λ _ _ _ _ π' ε component2 V ne ce be card_fin_fun_le_pow_self K N GateInput Ψ hR
-      hOneLeIOne hThreeLeTwoPowIOne h hScaledNOneLeKZeroMulTwoPowT hAMulNOneLeTagCapacity hz hW hΨ => ?_⟩
+  refine ⟨c', fun 𝒜 X X' R Λ _ _ _ _ π' ε component2 V ne ce be edgeTag K N loadBound Ψ hR
+      hCheapNe hCheapBe h hNeLeK hBeLeK hz hW hΨ => ?_⟩
   have hi : Function.Injective fun k => port (k, false) := fun a b h => by simpa using h
   let fl : Equiv.Perm H := Equiv.Perm.viaEmbedding ((Equiv.refl D).prodCongr (Equiv.swap false true)) port
   let pm : H → Equiv.Perm X' := Function.extend (fun k => port (k, false)) π' 1
   let mid : (D → ℕ) → H → Control 𝒜.z Λ := fun s u => Function.extend (fun k => port (k, false))
     (fun k => (s k, (false, true), ce k))
-    (fun u => (0, (false, true), fun _ j => card_fin_fun_le_pow_self u ((u, .inl (Classical.arbitrary G₁)), j))) u
+    (fun u => (0, (false, true), fun _ j => edgeTag u ((u, .inl (Classical.arbitrary G₁)), j))) u
   have m1 : ∀ s k, mid s (port (k, false)) = (s k, (false, true), ce k) := fun s k => hi.extend_apply ..
   have hMidOffPort : ∀ s u, (¬ ∃ k, port (k, false) = u) →
-      mid s u = (0, (false, true), fun _ j => card_fin_fun_le_pow_self u ((u, .inl (Classical.arbitrary G₁)), j)) :=
+      mid s u = (0, (false, true), fun _ j => edgeTag u ((u, .inl (Classical.arbitrary G₁)), j)) :=
     fun s u hu => Function.extend_apply' _ _ _ hu
   have hSumMid : ∀ s (φ : ℕ → ℕ), φ 0 = 0 → ∑ u, φ (mid s u).1 = ∑ k, φ (s k) := fun s φ h =>
     (Fintype.sum_of_injective _ hi _ _ (fun u hu => by rw [hMidOffPort s u hu, h]) fun k => by rw [m1]).symm
-  have hMidFiltrationEq : ∀ s u, (mid s u).effectiveLength = (mid s u).1 := fun s u => by
+  have hMidEffectiveLen : ∀ s u, (mid s u).effectiveLength = (mid s u).1 := fun s u => by
     simp only [mid, Function.extend_def]; split_ifs <;> rfl
   have hG : (0 : ℝ) < card G := by exact_mod_cast Fintype.card_pos
   have hG' : (0 : ℝ) < card G₁ := by exact_mod_cast Fintype.card_pos
-  have key := hn 𝒜 X X R Λ (normalize_permutation_endpoints fun q : Option (G₁ ⊕ G) => fiberPerm ε (q.elim pm fun _ => 1) (q.elim fl g))
+  have key := hn 𝒜 X X R Λ (condPerm fun q : Option (G₁ ⊕ G) => fiberPerm ε (q.elim pm fun _ => 1) (q.elim fl g))
     (fun q _ x ω => q.elim (mid (fun k => ne k (ε.symm x).1 ω) (ε.symm x).2) fun i =>
       (be (ε.symm x).1 ω ((ε.symm x).2, i), (false, true),
-        fun b j => card_fin_fun_le_pow_self (permutationEdgeEndpoint g ((ε.symm x).2, i) b) (((ε.symm x).2,
-            i), j))) K N GateInput (Ψ / (card G₁ * card G))
+        fun b j => edgeTag (permutationEdgeEndpoint g ((ε.symm x).2, i) b) (((ε.symm x).2,
+            i), j))) K N loadBound (Ψ / (card G₁ * card G))
     component2 V hR (conditional_perm_injective _) ?_ (h.congr fun ω a => ?_) ?_ hz (fun ω hω => ?_) fun ω hω => ?_
   · refine ⟨fun k => k.1.elim pm fun _ => 1, fun k => k.1.elim fl g, ?_, one_add_one_eq_two (R := ℝ) ▸ key⟩
     rintro ⟨_ | _, _⟩ u
@@ -81,27 +81,27 @@ theorem finish [Nonempty G₁] [Nonempty G] (port : D × Bool ↪ H) (g : G₁ �
   · rintro (_ | i) _ x
     · by_cases hu : ∃ k, port (k, false) = (ε.symm x).2
       · obtain ⟨k, hk⟩ := hu
-        exact ((hOneLeIOne k (ε.symm x).1).map fun s => ((s, (false, true), ce k) : Control _ _)).congr fun ω => by
+        exact ((hCheapNe k (ε.symm x).1).map fun s => ((s, (false, true), ce k) : Control _ _)).congr fun ω => by
           simp only [Option.elim, ← hk, m1]
       · exact (IsCheapDecodable.const _).congr fun ω => hMidOffPort (fun k => ne k (ε.symm x).1 ω) _ hu
-    · exact (hThreeLeTwoPowIOne (ε.symm x).1 ((ε.symm x).2, i)).map fun s => ((s, (false, true),
-        fun b j => card_fin_fun_le_pow_self (permutationEdgeEndpoint g ((ε.symm x).2, i) b) (((ε.symm x).2, i), j)) : Control _ _)
+    · exact (hCheapBe (ε.symm x).1 ((ε.symm x).2, i)).map fun s => ((s, (false, true),
+        fun b j => edgeTag (permutationEdgeEndpoint g ((ε.symm x).2, i) b) (((ε.symm x).2, i), j)) : Control _ _)
   · simp only [Option.forall, ε.surjective.forall, Prod.forall, Equiv.symm_apply_apply, Option.elim,
-      forall_const, FiniteConstructions.GroundRelation]
+      forall_const, FiniteConstructions.EndpointsAgreeOnPrefix]
     refine bool_indicator_congr (and_congr ⟨fun H k o => ?_, fun H o u => ?_⟩ ?_)
-    · simpa [m1, pm, fl, normalize_permutation_endpoints, hi.extend_apply, Equiv.Perm.viaEmbedding_apply] using H o (port (k, false))
+    · simpa [m1, pm, fl, condPerm, hi.extend_apply, Equiv.Perm.viaEmbedding_apply] using H o (port (k, false))
     · by_cases hu : ∃ k, port (k, false) = u
       · obtain ⟨k, rfl⟩ := hu
-        simpa [m1, pm, fl, normalize_permutation_endpoints, hi.extend_apply, Equiv.Perm.viaEmbedding_apply] using H k o
+        simpa [m1, pm, fl, condPerm, hi.extend_apply, Equiv.Perm.viaEmbedding_apply] using H k o
       · simp [hMidOffPort _ _ hu]
-    · simp only [normalize_permutation_endpoints, Bool.cond_true, Bool.cond_false, fiberPerm_apply, permutationEdgeEndpoint, id]
+    · simp only [condPerm, Bool.cond_true, Bool.cond_false, fiberPerm_apply, permutationEdgeEndpoint, id]
       exact ⟨fun H o u i => H i o u, fun H i o u => H o u i⟩
   · rintro (_ | i) _ x ω
     · by_cases hu : ∃ k, port (k, false) = (ε.symm x).2
       · obtain ⟨k, hk⟩ := hu
-        simpa only [Option.elim, ← hk, m1] using hScaledNOneLeKZeroMulTwoPowT ..
+        simpa only [Option.elim, ← hk, m1] using hNeLeK ..
       · simp [hMidOffPort _ _ hu]
-    · exact hAMulNOneLeTagCapacity ..
+    · exact hBeLeK ..
   · refine le_trans (le_of_eq ?_) (hW ω hω)
     simp only [Fintype.sum_option, ← ε.sum_comp, Fintype.sum_prod_type, Equiv.symm_apply_apply,
       Option.elim, Fintype.sum_unique]
@@ -114,15 +114,15 @@ theorem finish [Nonempty G₁] [Nonempty G] (port : D × Bool ↪ H) (g : G₁ �
     have hMidSumSquares : ∑ o, ∑ u, ((mid (fun k => ne k o ω) u).effectiveLength : ℝ) ^ 2 = ∑ k, ∑ o, (ne k o ω : ℝ) ^ 2 := by
       rw [sum_comm (s := (univ : Finset D))]
       refine sum_congr rfl fun o _ => ?_
-      simp only [hMidFiltrationEq]
+      simp only [hMidEffectiveLen]
       exact_mod_cast hSumMid _ (· ^ 2) rfl
-    have hFiniteTest : ∀ {T : Type} [Fintype T] (φ : X' → H → T → ℝ),
+    have hTripleSumSwap : ∀ {T : Type} [Fintype T] (φ : X' → H → T → ℝ),
         ∑ o, ∑ u, ∑ i, φ o u i = ∑ i, ∑ o, ∑ u, φ o u i := fun φ => by
       rw [sum_comm (t := (univ : Finset X'))]
       exact sum_congr rfl fun o _ => sum_comm
     push_cast at hPsiAtOmega
     simp only [sum_add_distrib, ← mul_sum] at hPsiAtOmega
-    rw [hFiniteTest, hFiniteTest, ← hMidSumSquares] at hPsiAtOmega
+    rw [hTripleSumSwap, hTripleSumSwap, ← hMidSumSquares] at hPsiAtOmega
     simp only [Fintype.sum_option, Fintype.sum_sum_type, ← ε.sum_comp, Fintype.sum_prod_type, Equiv.symm_apply_apply,
       Option.elim, Fintype.sum_unique, ← sum_div, productMultiplicity, Sum.elim_inl, Sum.elim_inr, Nat.cast_mul]
     simp only [Control.effectiveLength, Bool.false_eq_true, ite_false] at hPsiAtOmega ⊢

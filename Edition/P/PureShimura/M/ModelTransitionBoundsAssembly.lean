@@ -8,9 +8,9 @@ import P.PureShimura.R.RetractionPadicIntertwining
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ModelTransition
+namespace PureShimura2.PadicLevelBounds.ModelTransition
 open Matrix Finset LevelBoundAlgebraic LiftedCellExistence ModularImageIndex HeightsFromUniform PureShimura2.L
-open hPowDiv2 (hMem8 hPolar)
+open SubdataAndModularForms (hMem8 hPolar)
 open W (reindexRat realSquareMatrix)
 open Transfer4 (Lower2)
 
@@ -97,7 +97,7 @@ theorem height_properties_of_number_field_eq (arithmetic_group_properties_hold :
   simpa only [GaloisTransferData.ext, Matrix.mul_sub, Matrix.sub_mul] using boundedEntries_ext κ.b this (norm_nonneg _)
 
 set_option maxHeartbeats 800000 in
-theorem exists_bounded_algebraic_lift (haStep : ua_mem_univ) (hbStep : BoundedSubdatumReduction) (sc : FrobeniusProjectiveFiltration) (hFiltrationAux3 : ThetaAnalyticContinuation) (arithmetic_group_properties_hold : arithmeticGroupFacts) (ex : ResiduePowerLifting) (local_spec_transfer : cellCountingStatement) : ModelTransitionBounds := by
+theorem exists_bounded_algebraic_lift (haStep : BlockAnnihilationCriterion) (hbStep : BoundedSubdatumReduction) (sc : FrobeniusProjectiveFiltration) (hFiltrationAux3 : ThetaAnalyticContinuation) (arithmetic_group_properties_hold : arithmeticGroupFacts) (ex : ResiduePowerLifting) (local_spec_transfer : cellCountingStatement) : ModelTransitionBounds := by
   intro c c₁
   obtain ⟨a₁, haStep⟩ := haStep c c₁
   obtain ⟨a₂, hbStep⟩ := hbStep c c₁
@@ -140,7 +140,7 @@ theorem exists_bounded_algebraic_lift (haStep : ua_mem_univ) (hbStep : BoundedSu
     obtain ⟨x, x1, hRepLocal⟩ := (r2 m).2 l
     simpa [hA, mul_assoc] using mul_mem (mul_mem (mul_mem (inv_mem hRepLocal) (conj_mem_level_subgroup κ.g l x1 (inv_mem ((hComp10 a l).2 o)))) hRepLocal)
       (show shiftedCoordEval l (std_properties γ) ∈ _ from Subgroup.mem_iInf.1 k.2 l)
-  have hAGood : ∀ a ∈ R', ∀ γ ∈ κ.g.Γ, κ.shift_invariant_of_le (q₁ ^ C' * P) (A a γ) := fun a m γ k => ⟨hAMemQ a m γ k, by positivity, fun l => ⟨fun o =>
+  have hAGood : ∀ a ∈ R', ∀ γ ∈ κ.g.Γ, κ.HasLocalCellControl (q₁ ^ C' * P) (A a γ) := fun a m γ k => ⟨hAMemQ a m γ k, by positivity, fun l => ⟨fun o =>
     isLinearApproach_mono2 (Ab a m γ k l) (by
       rw [Nat.cast_mul, Nat.cast_mul, norm_mul, norm_mul, mul_inv, mul_inv, mul_comm, norm2 l M0, Nat.cast_pow, norm_pow, norm2 l q0,
         inv_pow, inv_inv, inv_inv, ← pow_mul']
@@ -225,4 +225,4 @@ theorem exists_bounded_algebraic_lift (haStep : ua_mem_univ) (hbStep : BoundedSu
   · rw [mul_smul_comm, smul_mul_assoc, show hMem8 (z • _) = (z : ℂ) • hMem8 _ from ext fun _ _ => Rat.cast_mul _ _, Matrix.mul_smul,
       Matrix.smul_mul, smul_mulVec, p j o b u, smul_zero]
 
-end PureShimura2.hEAux7.ModelTransition
+end PureShimura2.PadicLevelBounds.ModelTransition

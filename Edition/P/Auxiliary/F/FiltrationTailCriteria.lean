@@ -19,7 +19,7 @@ structure HasVanishingBaseTail (w : ℝ → ℝ) : Prop where
   lim : Tendsto w atTop (𝓝 0)
   int : ∃ r, IntegrableOn (fun a => a * w a) (Ioi r)
 
-theorem HasVanishingBaseTail.topPath : HasVanishingBaseTail fun _ => 0 := ⟨tendsto_const_nhds, 0, by simp⟩
+theorem HasVanishingBaseTail.zero : HasVanishingBaseTail fun _ => 0 := ⟨tendsto_const_nhds, 0, by simp⟩
 
 theorem HasVanishingBaseTail.add {u w : ℝ → ℝ} (hu : HasVanishingBaseTail u) (hw : HasVanishingBaseTail w) : HasVanishingBaseTail fun a => u a + w a := by
   obtain ⟨r, hr⟩ := hu.int
@@ -34,7 +34,7 @@ theorem HasVanishingBaseTail.const_mul2 {w : ℝ → ℝ} (hw : HasVanishingBase
   simp only [mul_left_comm _ C]
   exact hr.const_mul C
 
-theorem HasVanishingBaseTail.isBetweenAt_of_affine {w : ℝ → ℝ} (hw : HasVanishingBaseTail w) {k : ℝ} (hk : 0 < k) : HasVanishingBaseTail fun a => w (a / k) := by
+theorem HasVanishingBaseTail.comp_div_const {w : ℝ → ℝ} (hw : HasVanishingBaseTail w) {k : ℝ} (hk : 0 < k) : HasVanishingBaseTail fun a => w (a / k) := by
   obtain ⟨r, hr⟩ := hw.int
   refine ⟨hw.lim.comp (tendsto_id.atTop_div_const hk), r * k, ?_⟩
   have h := (integrableOn_Ioi_comp_mul_right_iff (fun a => a * w a) (r * k) (inv_pos.2 hk)).2
@@ -78,12 +78,12 @@ theorem integrableOn_neg_iff_reflect (v : ℝ → ℝ) :
     simpa using h.comp_neg_Iio.neg
 
 theorem has_vanishing_tail_val_step (x : Filtration2 L) : HasVanishingBaseTail fun a => val (x.step a) := by
-  refine ⟨?_, 0, x.lowerIntegrable⟩
+  refine ⟨?_, 0, x.posTailIntegrable⟩
   have := tendsto_val_iInf x.anti
   rwa [x.bot, val_bot] at this
 
 theorem has_vanishing_tail_mass_sub_val (x : Filtration2 L) : HasVanishingBaseTail fun a => mass2 L - val (x.step (-a)) := by
-  refine ⟨?_, 0, (integrableOn_neg_iff_reflect _).1 x.upperIntegrable⟩
+  refine ⟨?_, 0, (integrableOn_neg_iff_reflect _).1 x.negTailIntegrable⟩
   have mono : Monotone fun a => x.step (-a) := fun a b h => x.anti (neg_le_neg h)
   have top : ⨆ a, x.step (-a) = ⊤ := by rw [← x.top]; exact neg_surjective.iSup_comp x.step
   have := (tendsto_val_iSup mono).const_sub (mass2 L)
@@ -100,19 +100,19 @@ theorem is_filtration_of_tail_bounds {s : ℝ → L} (anti : Antitone s) (left :
     refine eq_top_of_total_le (sub_nonpos.1 (ge_of_tendsto hw.lim (lo.mono fun a ha => le_trans ?_ ha)))
     exact sub_le_sub_left (val_mono (le_iSup s (-a))) _
   bot := eq_bot_of_val_nonpos (ge_of_tendsto hu.lim (hi.mono fun a ha => (val_mono (iInf_le s a)).trans ha))
-  lowerIntegrable := hu.integrableOn_of_eventually_le (fun _ _ h => val_mono (anti h)) (fun _ => val_nonneg _) hi
-  upperIntegrable := (integrableOn_neg_iff_reflect fun a => mass2 L - val (s a)).2 <|
+  posTailIntegrable := hu.integrableOn_of_eventually_le (fun _ _ h => val_mono (anti h)) (fun _ => val_nonneg _) hi
+  negTailIntegrable := (integrableOn_neg_iff_reflect fun a => mass2 L - val (s a)).2 <|
     hw.integrableOn_of_eventually_le (fun _ _ h => sub_le_sub_left (val_mono (anti (neg_le_neg h))) _)
       (fun _ => sub_nonneg.2 (val_le_total _)) lo
 
 theorem is_filtration_of_scaled_bounds {s : ℝ → L} (anti : Antitone s) (left : LeftInfBound s) (x y : Filtration2 L) {k : ℝ} (hk : 0 < k)
     (hi : ∀ᶠ a in atTop, s a ≤ x.step (a / k)) (lo : ∀ᶠ a in atTop, y.step (-(a / k)) ≤ s (-a)) : IsFiltration s :=
-  is_filtration_of_tail_bounds anti left ((has_vanishing_tail_val_step x).isBetweenAt_of_affine hk) ((has_vanishing_tail_mass_sub_val y).isBetweenAt_of_affine hk) (hi.mono fun _ h => val_mono h)
+  is_filtration_of_tail_bounds anti left ((has_vanishing_tail_val_step x).comp_div_const hk) ((has_vanishing_tail_mass_sub_val y).comp_div_const hk) (hi.mono fun _ h => val_mono h)
     (lo.mono fun _ h => sub_le_sub_left (val_mono h) _)
 
 theorem is_filtration_of_eventually_extreme {s : ℝ → L} (anti : Antitone s) (left : LeftInfBound s)
     (hi : ∀ᶠ a in atTop, s a = ⊥) (lo : ∀ᶠ a in atTop, s (-a) = ⊤) : IsFiltration s :=
-  is_filtration_of_tail_bounds anti left .topPath .topPath (hi.mono fun _ h => by rw [h, val_bot])
+  is_filtration_of_tail_bounds anti left .zero .zero (hi.mono fun _ h => by rw [h, val_bot])
     (lo.mono fun _ h => by rw [h, mass2, sub_self])
 
 theorem left_inf_bound_of_eventually_le {s : ℝ → L} (h : ∀ a, ∀ᶠ b in 𝓝[<] a, s b ≤ s a) : LeftInfBound s := fun a => by
@@ -126,7 +126,7 @@ theorem eventually_le_iff_left (a c : ℝ) : ∀ᶠ b in 𝓝[<] a, b ≤ c ↔ 
   · filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds h)] with b hb
     exact iff_of_false (not_le.2 hb) h.not_ge
 
-theorem le_pointInsertion (x : Filtration2 L) {S : L} {a : ℝ} (h : ∀ b < a, S ≤ x.step b) : S ≤ x.step a := by
+theorem le_step_of_Iio (x : Filtration2 L) {S : L} {a : ℝ} (h : ∀ b < a, S ≤ x.step b) : S ≤ x.step a := by
   rw [x.left a]
   exact le_iInf₂ h
 
@@ -139,7 +139,7 @@ theorem step_eq_iInf_subtype (x : Filtration2 L) (a : ℝ) : x.step a = ⨅ b : 
 theorem is_filtration_reparametrize (x : Filtration2 L) {g : ℝ → ℝ} (mono : Monotone g) (left : ∀ a, ∀ b < g a, ∃ c < a, b ≤ g c)
     {k : ℝ} (hk : 0 < k) (hi : ∀ᶠ a in atTop, a / k ≤ g a) (lo : ∀ᶠ a in atTop, g (-a) ≤ -(a / k)) :
     IsFiltration fun a => x.step (g a) := by
-  refine is_filtration_of_scaled_bounds (x.anti.comp_monotone mono) (fun a => le_pointInsertion x fun b hb => ?_) x x hk
+  refine is_filtration_of_scaled_bounds (x.anti.comp_monotone mono) (fun a => le_step_of_Iio x fun b hb => ?_) x x hk
     (hi.mono fun _ h => x.anti h) (lo.mono fun _ h => x.anti h)
   obtain ⟨c, hc, hbc⟩ := left a b hb
   exact iInf₂_le_of_le c hc (x.anti hbc)

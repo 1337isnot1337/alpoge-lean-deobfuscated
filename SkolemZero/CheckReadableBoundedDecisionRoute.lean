@@ -14,13 +14,13 @@ set_option maxHeartbeats 3000000 in
 run_cmd do
   let adapted := ``SkolemZeroTeaching.decideSkolemZerosFromArithmeticBounds
   let archived := ``skolem_decision_reduction
-  let forbidden := [archived, ``recurrence_effective_with_heights,
+  let forbidden := [archived, ``skolem_decidable_from_aux,
     ``skolem_bound_existence_reduction, ``recurrence_bound_computable,
     ``skolem_decidable_of_computable_bound]
   let required := [``SkolemZeroTeaching.shiftAfterDroppingZeroLastCoefficient,
     ``SkolemZeroTeaching.computePaddedRecurrenceTerms,
     ``SkolemZeroTeaching.decideSkolemZerosByBoundedSearch,
-    ``early_zero_of_modular_periodicity, ``computable_skolem_period_and_bounds]
+    ``early_zero_of_periodic_zeros, ``computable_skolem_period_and_bounds]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for decl in [adapted, archived] do
     let axs ← collectAxioms decl

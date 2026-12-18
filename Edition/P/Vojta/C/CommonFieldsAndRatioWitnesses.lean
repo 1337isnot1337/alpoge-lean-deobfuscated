@@ -34,9 +34,9 @@ theorem exists_common_field_realization {ι K K' : Type} [Field K] [Field K'] (w
     rw [IsFractionRing.lift_algebraMap]
     exact (Ideal.Quotient.lift_mk I _ hI).trans (aeval_X w' i)
 
-theorem map_val5 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : ℕ → R) (p : SearchProcedure2) :
+theorem map_val5 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : ℕ → R) (p : SignedPolynomialCode) :
     φ (p.val x) = p.val (φ ∘ x) := by
-  unfold SearchProcedure2.val
+  unfold SignedPolynomialCode.val
   rw [map_list_sum]
   simp [List.map_map, map_list_prod, Function.comp_def, apply_ite]
 
@@ -81,7 +81,7 @@ theorem ratio_condition_mono (hAxioms : Vojta.IntegralityBoundAxioms) {k : Type}
   obtain ⟨f, hf, hb⟩ := hn
   exact ⟨f, hf, fun l hl i hi e he => (hb l hl i hi e he).imp_right (hAxioms.mono h)⟩
 
-theorem proj_truncate_iff (E : List SearchProcedure2) (r : ℕ) (x : ℕ → ℂ) : Vojta.Proj E r (Vojta.truncateCoordinates r x) ↔ Vojta.Proj E r x := by
+theorem proj_truncate_iff (E : List SignedPolynomialCode) (r : ℕ) (x : ℕ → ℂ) : Vojta.Proj E r (Vojta.truncateCoordinates r x) ↔ Vojta.Proj E r x := by
   show (∃ y, _) ↔ ∃ y, _
   refine exists_congr fun y => ?_
   have e : (fun i => if i < 2 * r then Vojta.truncateCoordinates r x i else y i) = fun i => if i < 2 * r then x i else y i := by

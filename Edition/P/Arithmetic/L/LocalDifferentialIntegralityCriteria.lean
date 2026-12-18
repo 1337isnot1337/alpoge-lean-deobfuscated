@@ -12,7 +12,7 @@ public import P.Arithmetic.U.UniformityCountingStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField ArithmeticCore.V
 open ArithmeticResults.Curves2 (IsCurveFunctionField)
 
@@ -30,4 +30,4 @@ def DifferentialChartConstruction : Prop := LocalDifferentialUnitBounds → Valu
 
 def DerivationIntegrality2 : Prop := UniformizerExistence → UniformizerDifferentialGeneration → RegularDifferentialCriterion → CurveFieldIsOneVar → LocalDifferentialUnitBounds
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

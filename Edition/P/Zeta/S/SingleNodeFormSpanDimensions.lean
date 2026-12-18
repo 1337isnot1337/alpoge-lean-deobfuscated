@@ -39,12 +39,12 @@ def singleNodeData (D : LocalModels.Data2 M k) (v : Fin k) : LocalModels.Data2 M
   int := fun _ => D.int v
 
 theorem singleNode_sections_eq (D : LocalModels.Data2 M k) (v : Fin k) (N : ℕ) :
-    (singleNodeData D v).product_le_sections N = (jetStepSpace (D.z v) (D.R v)).comap2 (truncInvSymPow (D.g v) (2 * D.R v) N) := by
+    (singleNodeData D v).sectionSubmodule N = (jetStepSpace (D.z v) (D.R v)).comap2 (truncInvSymPow (D.g v) (2 * D.R v) N) := by
   rw [Data2.sections_eq_iInf_jet_comap]
   show (⨅ _ : Fin 1, (jetStepSpace (D.z v) (D.R v)).comap2 (truncInvSymPow (D.g v) (2 * D.R v) N)) = _
   exact iInf_const
 
-theorem sections_le_singleNode (D : LocalModels.Data2 M k) (v : Fin k) (N : ℕ) : D.product_le_sections N ≤ (singleNodeData D v).product_le_sections N :=
+theorem sections_le_singleNode (D : LocalModels.Data2 M k) (v : Fin k) (N : ℕ) : D.sectionSubmodule N ≤ (singleNodeData D v).sectionSubmodule N :=
   le_iInf fun _ => iInf_le _ v
 
 theorem singleNode_isAdapted (D : LocalModels.Data2 M k) {v w : Fin k} (h : w ≠ v) :
@@ -61,8 +61,8 @@ theorem singleNode_isAdapted (D : LocalModels.Data2 M k) {v w : Fin k} (h : w �
 
 theorem singleNode_comap_formProduct (D : LocalModels.Data2 M k) (v : Fin k) (r : Multiset (Fin k)) (hr : ∀ w ∈ r, w ≠ v)
     (n : ℕ) :
-    ((singleNodeData D v).product_le_sections (n + Multiset.card r)).comap2 (multMatrix (ZeroEstimates.formProduct2 D r) n (n + Multiset.card r)) =
-      (singleNodeData D v).product_le_sections n := by
+    ((singleNodeData D v).sectionSubmodule (n + Multiset.card r)).comap2 (multMatrix (ZeroEstimates.formProduct2 D r) n (n + Multiset.card r)) =
+      (singleNodeData D v).sectionSubmodule n := by
   induction r using Multiset.induction_on generalizing n with
   | empty =>
     simp only [ZeroEstimates.formProduct2, Multiset.map_zero, Multiset.prod_zero, Multiset.card_zero, Nat.add_zero, mulMatrix_one]
@@ -98,7 +98,7 @@ theorem formSpan_add_eq_comap (D : LocalModels.Data2 M k) (e : ℕ) (a b : Multi
     show n + Multiset.card b + Multiset.card a = n + Multiset.card (a + b) by rw [Multiset.card_add]; ring]
 
 theorem formSpan_full_eq (D : LocalModels.Data2 M k) {e : ℕ} (he : e ≤ 2 * D.degree2 + 1) (N : ℕ) :
-    ZeroEstimates.formSpan2 D e (ZeroEstimates.radiusMultiset D) N = D.product_le_saturatedFamily e N := by
+    ZeroEstimates.formSpan2 D e (ZeroEstimates.radiusMultiset D) N = D.shiftPreimageFamily e N := by
   have hcard : Multiset.card (ZeroEstimates.radiusMultiset D) = 2 * D.degree2 := by
     rw [ZeroEstimates.radiusMultiset, Multiset.card_bind, LocalModels.Data2.degree2, Finset.mul_sum]
     show (Finset.univ.val.map fun v => Multiset.card (Multiset.replicate (2 * D.R v) v)).sum = ∑ v, 2 * D.R v
@@ -107,7 +107,7 @@ theorem formSpan_full_eq (D : LocalModels.Data2 M k) {e : ℕ} (he : e ≤ 2 * D
   have hFullProductEq : ZeroEstimates.formProduct2 D (ZeroEstimates.radiusMultiset D) = D.productPolynomial_mul := by
     simp [ZeroEstimates.formProduct2, ZeroEstimates.radiusMultiset, Multiset.map_bind, Multiset.prod_bind, LocalModels.Data2.productPolynomial_mul,
       Finset.prod_eq_multiset_prod]
-  simp only [ZeroEstimates.formSpan2, hFullProductEq, LocalModels.Data2.product_le_saturatedFamily, min_eq_left he]
+  simp only [ZeroEstimates.formSpan2, hFullProductEq, LocalModels.Data2.shiftPreimageFamily, min_eq_left he]
   rw [hcard]
 
 theorem formProduct_ne_zero (D : LocalModels.Data2 M k) (r : Multiset (Fin k)) : ZeroEstimates.formProduct2 D r ≠ 0 := by
@@ -129,9 +129,9 @@ variable [Infinite K]
 
 theorem map_form_span_eval_row_eq_map_sections (D : LocalModels.Data2 M k) {e : ℕ} (he : e ≤ 2 * D.degree2) {m : Multiset (Fin k)}
     (hm : m ≤ ZeroEstimates.radiusMultiset D) {p : K × K} (hp : D.IsAdapted p) {N : ℕ} (hN : e ≤ N) :
-    (ZeroEstimates.formSpan2 D e m N).map (evalRow p N) = (D.product_le_sections e).map (evalRow p e) := by
+    (ZeroEstimates.formSpan2 D e m N).map (evalRow p N) = (D.sectionSubmodule e).map (evalRow p e) := by
   refine le_antisymm ?_ ?_
-  · have h1 : ZeroEstimates.formSpan2 D e m N ≤ D.product_le_saturatedFamily e N := by
+  · have h1 : ZeroEstimates.formSpan2 D e m N ≤ D.shiftPreimageFamily e N := by
       have := formSpan_le_add D (e := e) (N := N) (m := m) (by omega) (ZeroEstimates.radiusMultiset D - m)
       rwa [add_tsub_cancel_of_le hm, formSpan_full_eq D (by omega)] at this
     refine (SubmoduleModel.Sub.map_mono2 _ h1).trans ?_
@@ -233,34 +233,34 @@ theorem dim_formSpan_replicate_ge {A : ArithmeticModel} {k : ℕ} (E : IntegralS
           (jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) n)) ≤
         FiniteRankModel.size2 (ZeroEstimates.formSpan2 E.toData2 e m' e) - FiniteRankModel.size2 (ZeroEstimates.formSpan2 E.toData2 e m e) := by
     intro n hn
-    change FiniteRankModel.size2 (E.product_le_saturatedFamily e n) - FiniteRankModel.size2 (E.product_le_saturatedFamily e n ⊓
+    change FiniteRankModel.size2 (E.shiftPreimageFamily e n) - FiniteRankModel.size2 (E.shiftPreimageFamily e n ⊓
       (jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) n)) ≤ _
     have hF : ZeroEstimates.formSpan2 E.toData2 e m (n + Multiset.card remainder) ≤
         (jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) (n + Multiset.card remainder)) := by
       calc ZeroEstimates.formSpan2 E.toData2 e m (n + Multiset.card remainder)
-          ≤ ((singleNodeData E.toData2 v).product_le_sections (n + Multiset.card remainder + Multiset.card m)).comap2
+          ≤ ((singleNodeData E.toData2 v).sectionSubmodule (n + Multiset.card remainder + Multiset.card m)).comap2
               (multMatrix (ZeroEstimates.formProduct2 E.toData2 m) (n + Multiset.card remainder)
                 (n + Multiset.card remainder + Multiset.card m)) :=
             SubmoduleModel.Sub.comap_mono2 _ ((E.shiftSpan_le_sections (by omega)).trans (sections_le_singleNode E.toData2 v _))
         _ = _ := by rw [singleNode_comap_formProduct E.toData2 v m hvm, singleNode_sections_eq]
     have hCardShiftLe : ZeroEstimates.formSpan2 E.toData2 e m (n + Multiset.card remainder) ≤
         ZeroEstimates.formSpan2 E.toData2 e m' (n + Multiset.card remainder) := formSpan_le_add E.toData2 (by omega) _
-    have hH : E.product_le_saturatedFamily e n = (ZeroEstimates.formSpan2 E.toData2 e m' (n + Multiset.card remainder)).comap2
+    have hH : E.shiftPreimageFamily e n = (ZeroEstimates.formSpan2 E.toData2 e m' (n + Multiset.card remainder)).comap2
         (multMatrix (ZeroEstimates.formProduct2 E.toData2 remainder) n (n + Multiset.card remainder)) := by
       rw [← formSpan_full_eq E.toData2 (by omega) n, ← hsum, formSpan_add_eq_comap]
-    have hY : (E.product_le_saturatedFamily e n).map (multMatrix (ZeroEstimates.formProduct2 E.toData2 remainder) n (n + Multiset.card remainder)) ≤
+    have hY : (E.shiftPreimageFamily e n).map (multMatrix (ZeroEstimates.formProduct2 E.toData2 remainder) n (n + Multiset.card remainder)) ≤
         ZeroEstimates.formSpan2 E.toData2 e m' (n + Multiset.card remainder) := by
       rw [hH]
       exact SubmoduleModel.Sub.map_comap_le2 _ _
-    have hMappedInf : (E.product_le_saturatedFamily e n).map (multMatrix (ZeroEstimates.formProduct2 E.toData2 remainder) n (n + Multiset.card remainder)) ⊓
+    have hMappedInf : (E.shiftPreimageFamily e n).map (multMatrix (ZeroEstimates.formProduct2 E.toData2 remainder) n (n + Multiset.card remainder)) ⊓
           (jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) (n + Multiset.card remainder)) =
-        (E.product_le_saturatedFamily e n ⊓ (jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) n)).map
+        (E.shiftPreimageFamily e n ⊓ (jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) n)).map
           (multMatrix (ZeroEstimates.formProduct2 E.toData2 remainder) n (n + Multiset.card remainder)) := by
       rw [← SubmoduleModel.Sub.map_inf_comap, ← singleNode_sections_eq, ← singleNode_sections_eq, singleNode_comap_formProduct E.toData2 v remainder hRemainderNeV n]
     have hMPrimeDimension := FiniteRankModel.dim_sup_add_dim_inf (ZeroEstimates.formSpan2 E.toData2 e m' (n + Multiset.card remainder))
       ((jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) (n + Multiset.card remainder)))
     have hMappedDimIdentity := FiniteRankModel.dim_sup_add_dim_inf
-      ((E.product_le_saturatedFamily e n).map (multMatrix (ZeroEstimates.formProduct2 E.toData2 remainder) n (n + Multiset.card remainder)))
+      ((E.shiftPreimageFamily e n).map (multMatrix (ZeroEstimates.formProduct2 E.toData2 remainder) n (n + Multiset.card remainder)))
       ((jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) (n + Multiset.card remainder)))
     have hsup := FiniteRankModel.dim_strictMono.monotone (sup_le_sup_right hY
       ((jetStepSpace (E.z v) (E.R v)).comap2 (truncInvSymPow (E.g v) (2 * E.R v) (n + Multiset.card remainder))))

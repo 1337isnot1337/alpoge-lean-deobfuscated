@@ -41,7 +41,7 @@ theorem integral_le_shift_mul_bound {h g : ℝ → ℝ} (hh : Integrable h) (hg 
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ρ κ : Type} [Fintype ρ] [Fintype κ]
 
 def towerSpan (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ → ℝ) (a : ℝ) : M.Sub ρ :=
-  span_bounded_elements_eq_top (intMatrixCast K v) fun i => (y i).step (a - β i)
+  columnImageSpan (intMatrixCast K v) fun i => (y i).step (a - β i)
 
 theorem integrand_eq_dim_sub_rank (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ → ℝ) (a : ℝ) :
     normalizedStepDimension v y β a = FiniteRankModel.size2 (towerSpan v y β a) - if a < 0 then (Fintype.card ρ : ℝ) else 0 := by
@@ -84,13 +84,13 @@ theorem lower_tail_factor_le_two_div_pow [DecidableEq ρ] (hm : M.mass2 = 1) {v 
   exact le_of_mul_le_mul_right (by linarith) hδ
 structure ColumnChain [DecidableEq ρ] {n : ℕ} (y : ρ → M.F) (b : ρ → ℝ) (v : Matrix ρ (Fin n) ℤ)
     (S : ℕ → M.Sub ρ) : Prop where
-  zero : S 0 = span_bounded_elements_eq_top 1 fun j => (y j).step (b j)
+  zero : S 0 = columnImageSpan 1 fun j => (y j).step (b j)
   succ : ∀ i : Fin n, S (i + 1) = S i ⊔ mapVector (fun j => (v j i : K)) ⊤
   last : S n = ⊤
 
 def scaledExtendedFiltrations (n : ℕ) (y : ρ → M.F) (ξ : ℝ≥0) : ρ ⊕ Fin n → M.F := Sum.elim (fun j => ξ • y j) fun _ => 0
 
-def importedMixedShimuraHeightsProof (n : ℕ) (b : ρ → ℝ) (ξ ϑ : ℝ) : ρ ⊕ Fin n → ℝ :=
+def extendedShifts (n : ℕ) (b : ρ → ℝ) (ξ ϑ : ℝ) : ρ ⊕ Fin n → ℝ :=
   Sum.elim (fun j => -(ξ * b j)) fun i => -(ϑ * ((i : ℕ) + 1))
 
 omit [Fintype ρ] [Fintype κ] in
@@ -127,13 +127,13 @@ theorem sum_dims_and_increments_eq_card (hm : M.mass2 = 1) :
 include hξ hTheta13
 
 theorem chain_le_shifted_span {k : ℕ} (hk : k ≤ n) {a : ℝ} (ha : a ≤ -(ϑ * k)) :
-    S k ≤ towerSpan (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (importedMixedShimuraHeightsProof n b ξ ϑ) a := by
+    S k ≤ towerSpan (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (extendedShifts n b ξ ϑ) a := by
   induction k with
   | zero =>
     refine h.zero.le.trans (le_of_component_bounds fun j => ?_)
-    have hj := column_step_le_shifted_span (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (importedMixedShimuraHeightsProof n b ξ ϑ) a (.inl j)
+    have hj := column_step_le_shifted_span (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (extendedShifts n b ξ ϑ) a (.inl j)
     rw [fromCols_one_cast_left] at hj
-    simp only [scaledExtendedFiltrations, importedMixedShimuraHeightsProof, Sum.elim_inl, Filtration2.smul_step_of_ne_zero hξ] at hj
+    simp only [scaledExtendedFiltrations, extendedShifts, Sum.elim_inl, Filtration2.smul_step_of_ne_zero hξ] at hj
     refine (vectorImage_mono _ ((y j).anti ?_)).trans hj
     rw [div_le_iff₀ (mod_cast pos_iff_ne_zero.2 hξ)]
     linarith [show a ≤ 0 by simpa using ha]
@@ -141,13 +141,13 @@ theorem chain_le_shifted_span {k : ℕ} (hk : k ≤ n) {a : ℝ} (ha : a ≤ -(�
     have hm' : m < n := by omega
     refine (h.succ ⟨m, hm'⟩).le.trans
       (sup_le (ih (by omega) (ha.trans (by push_cast; linarith))) ?_)
-    have hc := column_step_le_shifted_span (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (importedMixedShimuraHeightsProof n b ξ ϑ) a (.inr ⟨m, hm'⟩)
-    have hz : a - importedMixedShimuraHeightsProof n b ξ ϑ (.inr ⟨m, hm'⟩) ≤ 0 := by
-      simp only [importedMixedShimuraHeightsProof, Sum.elim_inr, Fin.val_mk]; push_cast at ha; linarith
+    have hc := column_step_le_shifted_span (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (extendedShifts n b ξ ϑ) a (.inr ⟨m, hm'⟩)
+    have hz : a - extendedShifts n b ξ ϑ (.inr ⟨m, hm'⟩) ≤ 0 := by
+      simp only [extendedShifts, Sum.elim_inr, Fin.val_mk]; push_cast at ha; linarith
     rwa [show scaledExtendedFiltrations n y ξ (.inr ⟨m, hm'⟩) = 0 from rfl, Filtration2.zero_step, if_pos hz] at hc
 variable (hm : M.mass2 = 1) {sh : ρ ⊕ Fin n → ℝ}
-  (hShiftLift2 : ∀ β', integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (importedMixedShimuraHeightsProof n b ξ ϑ) +
-      ∑ i, sh i * (β' i - importedMixedShimuraHeightsProof n b ξ ϑ i) ≤
+  (hShiftLift2 : ∀ β', integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (extendedShifts n b ξ ϑ) +
+      ∑ i, sh i * (β' i - extendedShifts n b ξ ϑ i) ≤
     integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) β')
 include hm hShiftLift2
 
@@ -170,26 +170,26 @@ theorem right_subgradient_le_dim_increment (i : Fin n) : sh (.inr i) ≤ FiniteR
       ((dim_sup_sub_antitone (h.chain_le_shifted_span hξ hTheta13 i.isLt.le ha') (mapVector (fun j => (v j i : K)) ⊤)).trans_eq
         (by rw [← h.succ i, sub_zero]))
   · push_neg at ha'
-    have hz : ¬ (a - ϑ - importedMixedShimuraHeightsProof n b ξ ϑ (.inr i) ≤ 0) := by
-      simp only [importedMixedShimuraHeightsProof, Sum.elim_inr]; push_neg; linarith
+    have hz : ¬ (a - ϑ - extendedShifts n b ξ ϑ (.inr i) ≤ 0) := by
+      simp only [extendedShifts, Sum.elim_inr]; push_neg; linarith
     rw [if_neg (not_le.2 (by linarith)), if_neg (not_le.2 ha),
       show scaledExtendedFiltrations n y ξ (.inr i) = 0 from rfl, Filtration2.zero_step, if_neg hz,
       sup_eq_left.2 ((vectorImage_mono _ bot_le).trans
-        (column_step_le_shifted_span (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (importedMixedShimuraHeightsProof n b ξ ϑ) a (.inr i)))]
+        (column_step_le_shifted_span (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (extendedShifts n b ξ ϑ) a (.inr i)))]
     simp
 theorem left_subgradient_le_shifted_dim (j : ρ) : sh (.inl j) ≤ FiniteRankModel.size2 ((y j).step (b j - (ϑ * n + 1) / ξ)) := by
-  refine (lower_tail_factor_le_two_div_pow (g := fun a => FiniteRankModel.size2 ((y j).step ((a - importedMixedShimuraHeightsProof n b ξ ϑ (.inl j)) / ξ)))
+  refine (lower_tail_factor_le_two_div_pow (g := fun a => FiniteRankModel.size2 ((y j).step ((a - extendedShifts n b ξ ϑ (.inl j)) / ξ)))
     (c := -(ϑ * n)) (δ := 1) hm (fromCols_one_has_basis_columns v) hShiftLift2 (.inl j)
     (fun a a' haEq2 => FiniteRankModel.dim_strictMono.monotone ((y j).anti (by gcongr)))
     (fun a => FiniteRankModel.dim_nonneg _) one_pos
     (fun a ha => le_top.trans (h.last.symm.le.trans (h.chain_le_shifted_span hξ hTheta13 le_rfl ha)))
     fun a _ => ?_).trans
     (le_of_eq ?_)
-  · have hb := column_step_le_shifted_span (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (importedMixedShimuraHeightsProof n b ξ ϑ) a (.inl j)
+  · have hb := column_step_le_shifted_span (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (extendedShifts n b ξ ϑ) a (.inl j)
     simp only [scaledExtendedFiltrations, Sum.elim_inl, Filtration2.smul_step_of_ne_zero hξ] at hb ⊢
     exact dim_sup_mapVector_sub_le _ ((y j).anti (by gcongr; linarith)) hb
   · congr 2
-    simp only [importedMixedShimuraHeightsProof, Sum.elim_inl]
+    simp only [extendedShifts, Sum.elim_inl]
     field_simp
     ring
 end ColumnChain

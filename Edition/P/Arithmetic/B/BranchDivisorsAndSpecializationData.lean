@@ -43,7 +43,7 @@ theorem exists_nodal_reduction_inv (T : ν.HasSimpleMarkedFibersAndDivisor) : �
 variable {d : Derivation K L L} {C : Divisor3 K L}
 
 theorem exists_local_generator_of_no_symmetry (T : ν.HasSimpleMarkedFibersAndDivisor) (hd : d ≠ 0) (hC : IsDerivationDivisor d C) (hU : LiesOver3 W U) (s : ∀ x, ¬ HasTranscendentalResidue K U x) :
-    ∃ l, IsLocalLogGenerator ν d C (compare_of_coordinate_dependence W f U) l := by
+    ∃ l, IsLocalLogGenerator ν d C (localizedCoordinateSubring W f U) l := by
   rcases U.mem_or_inv_mem f with hr | hr
   · obtain ⟨b, z, a, G, h, c, e⟩ := exists_chart_data_at_local_ring ν T hU (s _) hr
     exact ⟨_, e ▸ chart_differential_general ν c T hd hC⟩
@@ -93,7 +93,7 @@ end ArithmeticCore.Pipeline.LocalChartSelection
 namespace ArithmeticCore.Pipeline
 open PlaneChartConstruction LocalChartSelection
 
-theorem nodal_specialization_and_charts (h : HypPlaneHeight) : DerivationDivisorSpecializationAndCharts := by
+theorem nodal_specialization_and_charts (h : HypMonicGeneratingModel) : DerivationDivisorSpecializationAndCharts := by
   intro K L _ _ _ _ _ _ W hW f m Q ν T d C hd hC
   have := residue_field_hypotheses_of_rat_mem L h.toHypPrimitiveModel hW
   exact ⟨exists_nodal_reduction_inv ν T, exists_divisor_specialization_deg ν T hd hC, fun k η hη U hU s hr => exists_good_chart_with_unit_ratio ν T hd hC hη hU s hr⟩

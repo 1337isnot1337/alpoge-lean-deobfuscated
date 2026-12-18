@@ -16,7 +16,7 @@ theorem neg_part_apply_eq_max {X : Type} (D : X →₀ ℤ) (P : X) : D⁻ P = m
   rw [negPart_def]; rfl
 
 theorem integral_mem_regular_subalgebra {U : ValuationSubring L} {φ x : L} (hφ : φ ∈ ({f, f⁻¹} : Set L)) (hPhiMem16 : φ ∈ U)
-    (hx : x ∈ hScaleBound10 W.toSubring φ) : x ∈ compare_of_coordinate_dependence W f U :=
+    (hx : x ∈ hScaleBound10 W.toSubring φ) : x ∈ localizedCoordinateSubring W f U :=
   Subring.subset_closure ⟨φ, hφ, hPhiMem16, 1, Subring.one_mem _, map_one _, by rwa [one_mul]⟩
 
 theorem generator_mem_integral_closure (φ : L) : φ ∈ hScaleBound10 W.toSubring φ :=
@@ -25,10 +25,10 @@ theorem generator_mem_integral_closure (φ : L) : φ ∈ hScaleBound10 W.toSubri
 theorem algebra_map_mem_integral_closure3 (φ : L) {a : K} (ha : a ∈ W) : algebraMap K L a ∈ hScaleBound10 W.toSubring φ :=
   (integralClosure (gen W.toSubring {φ}) L).algebraMap_mem ⟨algebraMap K L a, algebraMap_mem_gen ha⟩
 
-theorem generator_mem_regular_subalgebra {U : ValuationSubring L} (hfU : f ∈ U) : f ∈ compare_of_coordinate_dependence W f U :=
+theorem generator_mem_regular_subalgebra {U : ValuationSubring L} (hfU : f ∈ U) : f ∈ localizedCoordinateSubring W f U :=
   integral_mem_regular_subalgebra (Set.mem_insert _ _) hfU (generator_mem_integral_closure f)
 
-theorem algebra_map_mem_local_ring2 (U : ValuationSubring L) {a : K} (ha : a ∈ W) : algebraMap K L a ∈ compare_of_coordinate_dependence W f U := by
+theorem algebra_map_mem_local_ring2 (U : ValuationSubring L) {a : K} (ha : a ∈ W) : algebraMap K L a ∈ localizedCoordinateSubring W f U := by
   rcases U.mem_or_inv_mem f with h | h
   · exact integral_mem_regular_subalgebra (Set.mem_insert _ _) h (algebra_map_mem_integral_closure3 f ha)
   · exact integral_mem_regular_subalgebra (Set.mem_insert_of_mem _ rfl) h (algebra_map_mem_integral_closure3 _ ha)
@@ -51,7 +51,7 @@ variable [IsAlgClosed K] [CharZero K] [hasGraphSizeBound K L] (h : HypFullPairWi
 
 include h hW hf in
 theorem exists_ne_zero2 (c : Preliminaries5 W f) {U : ValuationSubring L} (hU : LiesOver3 W U) (hm : ¬ HasTranscendentalResidue K U f) :
-    c.t (compare_of_coordinate_dependence W f U) ≠ 0 := by
+    c.t (localizedCoordinateSubring W f U) ≠ 0 := by
   obtain ⟨b, hb, hbl⟩ := (h.basisBounds K L W hW f hf U hU hm).1
   intro e
   have := c.unit b hb
@@ -59,13 +59,13 @@ theorem exists_ne_zero2 (c : Preliminaries5 W f) {U : ValuationSubring L} (hU : 
   exact zero_ne_one this
 
 include h hW hf in
-theorem div_local_generator_mem_local_ring (c : Preliminaries5 W f) {x : L} (hx : x ∈ combinedStageValue c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V)
-    {U : ValuationSubring L} (hU : LiesOver3 W U) (hm : ¬ HasTranscendentalResidue K U f) : x / c.t (compare_of_coordinate_dependence W f U) ∈ compare_of_coordinate_dependence W f U := by
+theorem div_local_generator_mem_local_ring (c : Preliminaries5 W f) {x : L} (hx : x ∈ riemannRochSpace c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V)
+    {U : ValuationSubring L} (hU : LiesOver3 W U) (hm : ¬ HasTranscendentalResidue K U f) : x / c.t (localizedCoordinateSubring W f U) ∈ localizedCoordinateSubring W f U := by
   have ht := exists_ne_zero2 h hW hf c hU hm
   refine h.locality K L W hW f hf U hU hm _ (fun b hb hbl => ?_) (fun Q hQ => ?_)
   · have hu := c.unit b hb
     rw [hbl] at hu
-    have hi : (c.t (compare_of_coordinate_dependence W f U))⁻¹ ∈ b.1.V :=
+    have hi : (c.t (localizedCoordinateSubring W f U))⁻¹ ∈ b.1.V :=
       (b.1.V.valuation_le_one_iff _).1 (by rw [map_inv₀, hu, inv_one])
     rw [div_eq_mul_inv]
     exact mul_mem (hV _ hb) hi
@@ -78,15 +78,15 @@ theorem div_local_generator_mem_local_ring (c : Preliminaries5 W f) {x : L} (hx 
     linarith
 
 include h hW hf in
-theorem div_mem_and_residue_at_branch (c : Preliminaries5 W f) {x : L} (hx : x ∈ combinedStageValue c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V)
+theorem div_mem_and_residue_at_branch (c : Preliminaries5 W f) {x : L} (hx : x ∈ riemannRochSpace c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V)
     (b : GoodReductionData L W) (hb : b.1 ∈ residualTranscendenceLocus W f) :
-    x / c.t (b.compare_of_coordinate_dependence f) ∈ compare_of_coordinate_dependence W f b.ring ∧ b.1.V.valuation (c.t (b.compare_of_coordinate_dependence f)) = 1 ∧
-      b.1.reduce2 (x / c.t (b.compare_of_coordinate_dependence f)) = b.1.reduce2 x / b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f)) := by
+    x / c.t (b.localizedCoordinateSubring f) ∈ localizedCoordinateSubring W f b.ring ∧ b.1.V.valuation (c.t (b.localizedCoordinateSubring f)) = 1 ∧
+      b.1.reduce2 (x / c.t (b.localizedCoordinateSubring f)) = b.1.reduce2 x / b.1.reduce2 (c.t (b.localizedCoordinateSubring f)) := by
   have hB := (h.basic K L W hW).2.2.2.1 b
   exact ⟨div_local_generator_mem_local_ring h hW hf c hx hV hB.1 (hB.2 f).1, c.unit b hb, b.1.reduce_div (hV _ hb) (c.unit b hb)⟩
 
 include h hW hf in
-theorem compatible_section_of_residues (c : Preliminaries5 W f) {x : L} (hx : x ∈ combinedStageValue c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
+theorem compatible_section_of_residues (c : Preliminaries5 W f) {x : L} (hx : x ∈ riemannRochSpace c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
     c.IsCompatibleSection fun V => V.reduce2 x := by
   have := (h.basic K L W hW).1
   refine ⟨fun V hV' => ?_, fun b b' hb hb' hl => ?_⟩
@@ -97,25 +97,25 @@ theorem compatible_section_of_residues (c : Preliminaries5 W f) {x : L} (hx : x 
     have hB := (h.basic K L W hW).2.2.2.1 ⟨V, P⟩
     have hle := ((hB.2 _).2.1.1 ((h.valuationBounds K L W hW f hf _ hB.1).2.2.1 hy)).2
     rw [hr] at hle
-    have hClosedEq : c.E V P = -P.ord2 (V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))) := c.closed ⟨V, P⟩ hV'
-    have t0 : V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f)) ≠ 0 := V.reduce_ne_zero_iff.2 hu
+    have hClosedEq : c.E V P = -P.ord2 (V.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f))) := c.closed ⟨V, P⟩ hV'
+    have t0 : V.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f)) ≠ 0 := V.reduce_ne_zero_iff.2 hu
     rw [hClosedEq, ← P.v_eq_sum_V t0]
     calc P.1 (V.reduce2 x)
-        = P.1 (V.reduce2 x / V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))) * P.1 (V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))) := by
+        = P.1 (V.reduce2 x / V.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f))) * P.1 (V.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f))) := by
           rw [← map_mul, div_mul_cancel₀ _ t0]
       _ ≤ _ := mul_le_of_le_one_left' hle
   · obtain ⟨hy, -, hr⟩ := div_mem_and_residue_at_branch h hW hf c hx hV b hb
     obtain ⟨-, -, hr'⟩ := div_mem_and_residue_at_branch h hW hf c hx hV b' hb'
-    have hl' : compare_of_coordinate_dependence W f b.ring = compare_of_coordinate_dependence W f b'.ring := hl
+    have hl' : localizedCoordinateSubring W f b.ring = localizedCoordinateSubring W f b'.ring := hl
     rw [← hr, ← hr', ← hl]
     have hB := (h.basic K L W hW).2.2.2.1 b
     have hB' := (h.basic K L W hW).2.2.2.1 b'
     have hValBounds := h.valuationBounds K L W hW f hf b.ring hB.1
     obtain ⟨a, ha, hlt⟩ := hValBounds.2.2.2.2.2.2.1 (hB.2 f).1 _ hy
-    have hya : x / c.t (b.compare_of_coordinate_dependence f) - algebraMap K L a ∈ compare_of_coordinate_dependence W f b.ring :=
+    have hya : x / c.t (b.localizedCoordinateSubring f) - algebraMap K L a ∈ localizedCoordinateSubring W f b.ring :=
       Subring.sub_mem _ hy (algebra_map_mem_local_ring2 _ ha)
     have hlt' := ((hValBounds.2.2.2.2.2.2.2.1 b'.ring hB'.1).1 hl' _ hya).2 hlt
-    have hy' : x / c.t (b.compare_of_coordinate_dependence f) ∈ b'.ring := ((hValBounds.2.2.2.2.2.2.2.1 b'.ring hB'.1).1 hl' _ hy).1
+    have hy' : x / c.t (b.localizedCoordinateSubring f) ∈ b'.ring := ((hValBounds.2.2.2.2.2.2.2.1 b'.ring hB'.1).1 hl' _ hy).1
     have e1 := (hB.2 _).2.2.1 hlt
     have e2 := (hB'.2 _).2.2.1 hlt'
     rw [eval_residue_eq_of_sub_lt_one b ((hB.2 _).2.1.1 (hValBounds.2.2.1 hy)).1 ha e1.2, eval_residue_eq_of_sub_lt_one b' ((hB'.2 _).2.1.1 hy').1 ha e2.2]
@@ -181,7 +181,7 @@ theorem exists_specialization_data_add_zsmul (c c' : Preliminaries5 W f) (n : �
   · have hu := c.unit b hb
     have hu' := c'.unit b hb
     have m1 := (b.1.V.valuation_le_one_iff _).1 hu.le
-    have hPowMem : c'.t (b.compare_of_coordinate_dependence f) ^ n ∈ b.1.V :=
+    have hPowMem : c'.t (b.localizedCoordinateSubring f) ^ n ∈ b.1.V :=
       (b.1.V.valuation_le_one_iff _).1 (by rw [map_zpow₀, hu', one_zpow])
     simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, c.closed b hb, c'.closed b hb]
     rw [b.1.residue_mul2 m1 hPowMem, residue_zpow_of_valuation_eq_one _ hu', Place2.order_mul3 _ (b.1.reduce_ne_zero_iff.2 hu)

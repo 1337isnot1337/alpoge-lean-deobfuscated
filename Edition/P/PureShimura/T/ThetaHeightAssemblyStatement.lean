@@ -8,9 +8,9 @@ import P.PureShimura.F.FurtherPropertiesHypothesisCatalogue
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T.H
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 Siegel2.hErrorNonneg2.T IntermediateField
-theorem endomorphism_bound_assembly (base : Siegel2.ThetaBaseExistence) (gatherAt : Siegel2.AdaptedPolynomialBasis) (g1 : NormalizedThetaGaloisExistence) (ht : hErrorNonneg2.uniformHeightOrSubspace) : FurtherProperties.thetaHeightFromCommutingMatrices := fun g => by
+namespace PureShimura2.SubdataAndModularForms.T.H
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds Siegel2.ThetaAndLieBounds.T IntermediateField
+theorem endomorphism_bound_assembly (base : Siegel2.ThetaBaseExistence) (gatherAt : Siegel2.AdaptedPolynomialBasis) (g1 : NormalizedThetaGaloisExistence) (ht : ThetaAndLieBounds.uniformHeightOrSubspace) : FurtherProperties.thetaHeightFromCommutingMatrices := fun g => by
   obtain ⟨c, hc, gatherAt⟩ := gatherAt g
   obtain ⟨M₀, m0, bs⟩ := base g c hc
   obtain ⟨M₁, m1, ht⟩ := ht g
@@ -91,4 +91,4 @@ theorem endomorphism_bound_assembly (base : Siegel2.ThetaBaseExistence) (gatherA
     refine absurd (eq_bot_iff.2 fun A hA => Submodule.span_le (p := ⊥).2 ?_ (x1 hA)) x0
     rintro _ ⟨x, hx, y, hy, rfl⟩
     exact a3 x (le hx) y (le hy)
-end PureShimura2.hPowDiv2.T.H
+end PureShimura2.SubdataAndModularForms.T.H

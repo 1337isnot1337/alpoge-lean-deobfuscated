@@ -124,7 +124,7 @@ theorem normalized_lift_proof : NormalizedLiftFromInputs := by
       exact h1.trans (sub_zero 0).symm) x hx
   obtain ⟨Y, t1, t2, hYSpec⟩ := translationMap G g r d e h S Γ hc hconn X v₁
   have hPiEq : Y.π = X.π := congrArg PeriodicAnalyticData.π t1
-  have f670928 : Y.pr = X.pr := congrArg PeriodicAnalyticData.pr t1
+  have hPrEq : Y.pr = X.pr := congrArg PeriodicAnalyticData.pr t1
   have hBEq : Y.b = X.b := funext fun γ => by rw [(hYSpec γ).1, hFixed, add_sub_cancel_right]
   have hCEq : ∀ γ, Y.c γ = X.c γ + scaledBoxBudget (X.b γ) v₁ := fun γ => by
     have h1 : scaledBoxBudget v₁ (X.b γ + v₁) = -scaledBoxBudget (X.b γ) v₁ := by
@@ -135,10 +135,10 @@ theorem normalized_lift_proof : NormalizedLiftFromInputs := by
     have := (baseChangeSubmodule ℝ B).sub_mem (W.pt p hp).1 (W.pt q hq).1
     rwa [sub_sub_sub_cancel_right] at this
   have hArith := (connectedFamilyArith G d e h S Γ hc hconn g X.toPeriodicAnalyticData).2 𝔫 hn
-  refine ⟨v₁, Y, L, ⟨t1, t2, hYSpec⟩, ⟨by rw [hPiEq, f670928]; exact hn, ⟨hn.sp, fun A hA => ?_, fun a ha x hx => ?_,
+  refine ⟨v₁, Y, L, ⟨t1, t2, hYSpec⟩, ⟨by rw [hPiEq, hPrEq]; exact hn, ⟨hn.sp, fun A hA => ?_, fun a ha x hx => ?_,
     fun x hx x' hx' => ?_⟩, ⟨Y.spliceComm, mean G d e h S Γ hc hconn g Y.toPeriodicAnalyticData, hPiEq ▸ W.diagonal_equalizer_stable,
     fun γ => ⟨hBEq ▸ W.mem γ, hCEq γ ▸ hMemL γ⟩, by rw [hPiEq, hBEq]; exact W.subfamily_of_twisted_relation, fun l μ h1 h2 A hA => ?_⟩,
-    fun p hp q hq => ?_, fun p hp => ⟨fun x hx => ⟨f670928 ▸ (W.pt p hp).2 _ (real_matrix_mem_rational_span hx), ?_⟩, fun a ha => ?_⟩⟩, hFixed⟩
+    fun p hp q hq => ?_, fun p hp => ⟨fun x hx => ⟨hPrEq ▸ (W.pt p hp).2 _ (real_matrix_mem_rational_span hx), ?_⟩, fun a ha => ?_⟩⟩, hFixed⟩
   · have := congrArg (fun Z => Z.map relativeMass) (hNSymm _ (hL ▸ real_matrix_mem_rational_span hA))
     exact (hMapCast Aᵀ).symm.trans (this.trans (hMapCast A))
   · obtain ⟨s, t, rfl, -⟩ := hArith a ha

@@ -16,7 +16,7 @@ variable {F : ℕ → ℕ} {T : AuxiliaryBounds} {ξ x : T.X}
 theorem val_of_cleared_denominator {f c c'} (v : Val ⊥ ξ f c') {g h : T.R} (e : T.φ f * T.ι g = T.ι h) (n : T.ev x g ≠ 0) (k : c * T.ev x g = T.ev x h) :
     Val ⊥ x f c := by
   obtain ⟨j, A, -, B, -, a, b, hab, e1, -⟩ := v
-  have fx : ∀ f, f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun f γ q => by rw [Subgroup.mem_bot.1 q, map_one]; rfl
+  have fx : ∀ f, f ∈ T.fixedPoints ⊥ := fun f γ q => by rw [Subgroup.mem_bot.1 q, map_one]; rfl
   have e2 : ∀ d, T.φ f * T.ι ((T.indicatorWeight g).coeff d) = T.ι ((T.indicatorWeight h).coeff d) := fun d => by
     have := congrArg (fun r => T.ι ((T.indicatorWeight r).coeff (d + j))) (show g * A = h * B from iota_injective (by rw [map_mul, map_mul, ← e, ← e1]; ring))
     simp only [map_mul, AuxiliaryBounds.torusCoaction_homogeneous a, AuxiliaryBounds.torusCoaction_homogeneous b, Polynomial.coeff_mul_monomial, ← e1] at this
@@ -26,7 +26,7 @@ theorem val_of_cleared_denominator {f c c'} (v : Val ⊥ ξ f c') {g h : T.R} (e
   refine ⟨d, _, fx _, _, fx _, AuxiliaryBounds.coeff_torusCoaction_homogeneous h d, AuxiliaryBounds.coeff_torusCoaction_homogeneous g d, left_ne_zero_of_mul q, e2 d, mul_right_cancel₀ n ?_⟩
   rw [mul_right_comm, k, ← map_mul, ← map_mul]
   exact congrArg _ (iota_injective (by rw [map_mul, map_mul, ← e, ← e2]; ring))
-variable (g : GroundRelation F) (r1 : AlgRelTransitivity F)
+variable (g : MonotoneWithAckermannLowerBound F) (r1 : AlgRelTransitivity F)
 include g r1
 
 theorem generic_derivative_bound_of_inputs (va : DiscreteValueAndLogHeightBounds) (hModel19 : M.existsWeightZeroQuotient F) : genericDerivativeBound (hxPolar F) := by
@@ -49,7 +49,7 @@ theorem generic_derivative_bound_of_inputs (va : DiscreteValueAndLogHeightBounds
   rw [v1, mul_div_cancel_left₀ _ v0, map_pow, hε] at this
   exact algebraic_over_coords_mono2 (value_bound_of_pow (s := scaleOfGrowthBound g m0.1) (k := 11) r1 T.kpos (algebraic_over_coords_mono2 this ((scaleOfGrowthBound g m0.1).succ_of_scale_by_q 10).ge)) ((scaleOfGrowthBound g m0.1).up (j := 99))
 
-theorem bounded_generic_value_locus_of_inputs (en : M.BoundedIntegralProps F) (compatibleVectors : M.BoundedDenominator F) : boundedGenericValueLocus (hxPolar F) := by
+theorem bounded_generic_value_locus_of_inputs (en : M.BoundedIntegralProps F) (compatibleVectors : M.IntegralEvaluationRangeCoefficientBound F) : boundedGenericValueLocus (hxPolar F) := by
   intro T m R m0 ξ ε gp ι _ f c h
   classical
   obtain ⟨e, he, hε⟩ := exists_fraction_field_evaluation gp
@@ -62,7 +62,7 @@ theorem bounded_generic_value_locus_of_inputs (en : M.BoundedIntegralProps F) (c
     (P := map (algebraMap AlgNumbers ℂ) (P i)) (Q := C ((1 : ℤ) : ℂ)) ⟨(Finset.sup_mono (support_map_subset _ _)).trans (p1 i).1, fun α => by
       rw [coeff_map]; exact K.P.height_bound_map _ ((p1 i).2 α)⟩ (boundedPoly_C (of_int_cast_abs_le (Int.ofNat_le.2 (K.P.eq_zero_of_zsmul_eq_zero m0.1 (k := 1))) (K.P.eq_zero_of_zsmul_eq_zero m0.1))) (by simp)
         (by rw [eval_C, Int.cast_one, mul_one, eval_map, comp_aeval_apply]; rfl)) (aLeM g (n := 9) (by omega) R)
-  have G := compatibleVectors T m _ (frobenius_norm_mono m0 ((scaleOfGrowthBound g m0.1).up (i := 0) (j := 11))) (ι ⊕ ι) (Sum.elim (fun i => aeval m.z (P i)) u) (o097893 _ _ _) fun i =>
+  have G := compatibleVectors T m _ (frobenius_norm_mono m0 ((scaleOfGrowthBound g m0.1).up (i := 0) (j := 11))) (ι ⊕ ι) (Sum.elim (fun i => aeval m.z (P i)) u) (le_affineLineGrading_of_le _ _ _) fun i =>
     representation_bound_mono ((en T m _ (frobenius_norm_mono m0 ((scaleOfGrowthBound g m0.1).up (i := 0) (j := 10))) _).1 ξ gp.1 (by
       cases i with
       | inl i => exact algebraic_over_coords_mono2 (t i) (scaleOfGrowthBound g m0.1).up

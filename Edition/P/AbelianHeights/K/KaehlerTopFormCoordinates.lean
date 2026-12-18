@@ -125,17 +125,17 @@ theorem not_linearIndependent_D_of_not_algIndep [CharZero L] [Fintype ι] (T : �
   have hex : ∃ n, ∃ P : MvPolynomial ι L, P ≠ 0 ∧ aeval T P = 0 ∧ P.totalDegree = n := by
     rw [algebraicIndependent_iff] at hT
     push_neg at hT
-    obtain ⟨P, hPDegree, hP0⟩ := hT
-    exact ⟨_, P, hP0, hPDegree, rfl⟩
-  obtain ⟨P, hP0, hPDegree, hEval⟩ := Nat.find_spec hex
+    obtain ⟨P, hPEval, hP0⟩ := hT
+    exact ⟨_, P, hP0, hPEval, rfl⟩
+  obtain ⟨P, hP0, hPEval, hEval⟩ := Nat.find_spec hex
   have hMinimal : ∀ Q : MvPolynomial ι L, Q.totalDegree < Nat.find hex → aeval T Q = 0 → Q = 0 :=
     fun Q hQ hQEval => by
       by_contra hQNonneg
       exact Nat.find_min hex hQ ⟨Q, hQNonneg, hQEval, rfl⟩
   have hconst : ¬(P = C (P.coeff 0)) := by
     intro hC
-    rw [hC, aeval_C, map_eq_zero_iff _ (algebraMap L K).injective] at hPDegree
-    exact hP0 (by rw [hC, hPDegree, map_zero])
+    rw [hC, aeval_C, map_eq_zero_iff _ (algebraMap L K).injective] at hPEval
+    exact hP0 (by rw [hC, hPEval, map_zero])
   obtain ⟨i, hi⟩ : ∃ i, pderiv i P ≠ 0 := by
     by_contra H
     push_neg at H
@@ -147,7 +147,7 @@ theorem not_linearIndependent_D_of_not_algIndep [CharZero L] [Fintype ι] (T : �
       omega
   have hNonzero : aeval T (pderiv i P) ≠ 0 := fun h => hi (hMinimal _ hDerivDeg h)
   have hrel : ∑ j, aeval T (pderiv j P) • KaehlerDifferential.D L K (T j) = 0 := by
-    rw [← derivation_aeval_eq_sum_pderiv28, hPDegree, map_zero]
+    rw [← derivation_aeval_eq_sum_pderiv28, hPEval, map_zero]
   exact Fintype.not_linearIndependent_iff.mpr ⟨_, hrel, i, hNonzero⟩
 
 end Relations
@@ -184,7 +184,7 @@ theorem form_ne_zero (hK : KaehlerBasisOfTranscendence) [CharZero L] {g : ℕ} {
   have : τ i = τ j ↔ i = j := ⟨fun h => hT.injective (congrArg Subtype.val h), fun h => h ▸ rfl⟩
   simp only [this]
 
-theorem exists_unique_tripleForm_coeff (hK : KaehlerBasisOfTranscendence) [CharZero L] {g : ℕ} {T : Fin g → F}
+theorem exists_unique_tripleForm_coeff_of_transcendence_basis (hK : KaehlerBasisOfTranscendence) [CharZero L] {g : ℕ} {T : Fin g → F}
     (hT : IsFiniteTranscendenceBasis2 L T) (ω : ⋀[F]^g Ω[F⁄L]) : ∃! ψ, ω = tripleForm L ψ T := by
   classical
   have hTBasis := isTranscendenceBasis_of_generic_coords hT
@@ -261,7 +261,7 @@ theorem top_form_coords_of_kaehler_basis (hK : KaehlerBasisOfTranscendence) : to
   unfold topFormCoordsStatement TopFormCoordinates
   intro L F _ _ _ _ g T
   refine ⟨fun φ f a h => ?_, ⟨fun hT => form_ne_zero hK hT, fun h => ?_⟩,
-    fun hT => ⟨exists_unique_tripleForm_coeff hK hT, fun T' hT' => generic_coords_of_algIndep hT hT',
+    fun hT => ⟨exists_unique_tripleForm_coeff_of_transcendence_basis hK hT, fun T' hT' => generic_coords_of_algIndep hT hT',
       exists_derivations_differential_expansion hK hT⟩⟩
   · simp only [tripleForm]
     rw [show (fun i => KaehlerDifferential.D L F (f i)) = fun i => ∑ j, a i j • KaehlerDifferential.D L F (T j)

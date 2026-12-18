@@ -28,19 +28,19 @@ theorem add (h : BoundedNilpotentFamily R N) (z z' : V a) : D.e2 (coordVal N (z 
   show quadraticExp _ = quadraticExp _ * quadraticExp _
   rw [← truncExp_add_of_commute k (hEstimate13 h _ _ _) (hEstimate13 h _ _ _)]
   simp only [ad_complex_nilpotent_sum, Pi.add_apply, add_smul, sum_add_distrib]
-theorem composeLeft (h : BoundedNilpotentFamily R N) (hx : x ∈ D.X) {z z' : V a} (t : D.shift_invariant_of_le (coordVal N z) x y) : D.shift_invariant_of_le (coordVal N z') y y' ↔ D.shift_invariant_of_le (coordVal N (z' + z)) x y' := by
+theorem composeLeft (h : BoundedNilpotentFamily R N) (hx : x ∈ D.X) {z z' : V a} (t : D.IsAdjointDomainShift (coordVal N z) x y) : D.IsAdjointDomainShift (coordVal N z') y y' ↔ D.IsAdjointDomainShift (coordVal N (z' + z)) x y' := by
   have hCubeZeroConsequence := fun z => (domain_automorphism_properties3 D).1 (coordVal N z) ((pow_three' _).trans (hEstimate13 h z z z))
   have := (((domain_automorphism_properties3 D).2.2 x hx).2.2.2 _ y (hCubeZeroConsequence z) t).2.1 _ y' (hCubeZeroConsequence z')
   rwa [← add h] at this
-theorem translate_zero_self (hx : x ∈ D.X) : D.shift_invariant_of_le (coordVal N 0) x x := ⟨hx, by simp [coordVal, e2, ad_zero]⟩
-theorem ex (h : BoundedNilpotentFamily R N) (hOrderAux : ∀ j, SlotIndex (countable_algebraicClosure_rat (N j))) (hx : x ∈ D.X) (z : V a) (i : ∀ j, 0 ≤ (z j).im) : ∃ y, D.shift_invariant_of_le (coordVal N z) x y := by
+theorem translate_zero_self (hx : x ∈ D.X) : D.IsAdjointDomainShift (coordVal N 0) x x := ⟨hx, by simp [coordVal, e2, ad_zero]⟩
+theorem ex (h : BoundedNilpotentFamily R N) (hOrderAux : ∀ j, SlotIndex (countable_algebraicClosure_rat (N j))) (hx : x ∈ D.X) (z : V a) (i : ∀ j, 0 ≤ (z j).im) : ∃ y, D.IsAdjointDomainShift (coordVal N z) x y := by
   rw [← univ_sum_single z]
   refine Finset.induction_on univ ⟨x, translate_zero_self hx⟩ fun j s u ⟨y, t⟩ => ?_
   obtain ⟨y', t'⟩ := hOrderAux j _ (i j) y t.1
   exact ⟨y', sum_insert (f := fun j => Pi.single j (z j)) u ▸ (composeLeft h hx t).1 (by simpa [coordVal, Pi.single_apply] using t')⟩
 theorem zLast (c : ℂ) (r : Fin a → ℝ) : (coordVal N fun j => c * r j) = c • permutationTags (U (countable_algebraicClosure_rat ∘ N) r) := funext fun i => by
   simp [coordVal, U, permutationTags, mul_sum, mul_assoc]
-theorem real_translation_iff_imaginary_sum {r : Fin a → ℝ} : ImaginaryOrbitRelation (countable_algebraicClosure_rat ∘ N) r x y ↔ D.shift_invariant_of_le (coordVal N fun j => I * r j) x y := by rw [zLast, ImaginaryOrbitRelation]
+theorem real_translation_iff_imaginary_sum {r : Fin a → ℝ} : ImaginaryOrbitRelation (countable_algebraicClosure_rat ∘ N) r x y ↔ D.IsAdjointDomainShift (coordVal N fun j => I * r j) x y := by rw [zLast, ImaginaryOrbitRelation]
 theorem quadratic_form_le_pow_mul_norm_sq (l : D.n ≤ X) (h : Control X k (D.twistedKillingForm y)) (v : Vec2 D.n ℂ) : supportFiltration D y v ≤ (X : ℝ) ^ (k + 2) * ‖v‖ ^ 2 := by
   have s : ∀ (f : Fin D.n → ℂ) (c : ℝ), 0 ≤ c → (∀ i, ‖f i‖ ≤ c) → ‖∑ i, f i‖ ≤ X * c := fun f c c0 u =>
     (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ c fun i _ => u i).trans (by simp; gcongr))
@@ -51,10 +51,10 @@ theorem quadratic_form_le_pow_mul_norm_sq (l : D.n ≤ X) (h : Control X k (D.tw
   exact mul_le_mul ((Complex.norm_real _).trans_le (h i j)) (norm_le_pi_norm v j) (norm_nonneg _) (by positivity)
 theorem hermitian_form_real_cast : supportFiltration D y (permutationTags w) = w ⬝ᵥ D.twistedKillingForm y *ᵥ w := by rw [supportFiltration, ← complexify_mulVec2]; simp [dotProduct, permutationTags]
 theorem hsCompat (k1_2 : AdjointPairs) (s1 : WeightedSlTwoNormEstimate) (g : ActionDatum D R) (r : R ≤ X) {e h f : Vec2 D.n ℝ} (hSplit19 : IsSplitGadget e h f) (hSlot3 : SlotIndex e) (n1 : ‖e‖ ≤ X) (neg_one_zpow_mul_self3 : ‖h‖ ≤ X)
-    (hSubLe7 : ‖f‖ ≤ X) (hx : x ∈ D.X) (m : Control X 5 (D.twistedKillingForm x)) {t : ℝ} (t0 : 0 ≤ t) (tr : D.shift_invariant_of_le (I • permutationTags (t • e)) x y) {c : ℤ} (hWeight14 : HasAdjointWeight h c w)
+    (hSubLe7 : ‖f‖ ≤ X) (hx : x ∈ D.X) (m : Control X 5 (D.twistedKillingForm x)) {t : ℝ} (t0 : 0 ≤ t) (tr : D.IsAdjointDomainShift (I • permutationTags (t • e)) x y) {c : ℤ} (hWeight14 : HasAdjointWeight h c w)
     (hPeriod2 : commonBound X 1 w) : (w ⬝ᵥ D.twistedKillingForm y *ᵥ w) * (1 + t) ^ c ≤ slotDegree 6 X := by
   rw [show I • permutationTags (t • e) = (I * t) • permutationTags e from funext fun i => by simp [permutationTags, mul_assoc]] at tr
-  have b : ContainsSpecialLinear2 X := le_trans g.scaleChain.1 r
+  have b : ScaleAtLeast65536 X := le_trans g.scaleChain.1 r
   have hXLePowEight : X ≤ X ^ 8 := (pow_one X).symm.trans_le (selectByKeyOrder b (by decide))
   have hCastXLePowEight : (X : ℝ) ≤ (X ^ 8 : ℕ) := Nat.cast_le.2 hXLePowEight
   have hDegreeFive := exponent_le_slotDegree 5 X
@@ -71,13 +71,13 @@ theorem hsCompat (k1_2 : AdjointPairs) (s1 : WeightedSlTwoNormEstimate) (g : Act
 theorem degree_blockSum_ge {e h f : Vec2 D.n ℚ} (t : IsSplitGadget e h f) : IsSplitGadget (countable_algebraicClosure_rat e) (countable_algebraicClosure_rat h) (countable_algebraicClosure_rat f) :=
   ⟨ad_cube_zero_real_cast t.1, by rw [ad_cast_mulVec_cast, t.2.1], by rw [ad_cast_mulVec_cast, t.2.2.1]; ext; simp [countable_algebraicClosure_rat], by rw [ad_cast_mulVec_cast, t.2.2.2]; ext; simp [countable_algebraicClosure_rat]⟩
 theorem basis_bound_of_antitone_parameters (k1_2 : AdjointPairs) (s1 : WeightedSlTwoNormEstimate) (hg : FinitenessEstimates) (sl : CompatibleSlTwoTriples) (g : ActionDatum D R) (norm_mul_le_of_norm_le_one : BoundedNilpotentFamily R N) (hOrderAux : ∀ j, SlotIndex (countable_algebraicClosure_rat (N j)))
-    {t : Fin a → ℝ} (hAnalytic2 : Antitone t) (t0 : ∀ j, 0 ≤ t j) (hx : x ∈ D.X) (hNormLe23 : ‖x‖ ≤ R) (tr : D.shift_invariant_of_le (coordVal N fun j => I * t j) x y) :
+    {t : Fin a → ℝ} (hAnalytic2 : Antitone t) (t0 : ∀ j, 0 ≤ t j) (hx : x ∈ D.X) (hNormLe23 : ‖x‖ ≤ R) (tr : D.IsAdjointDomainShift (coordVal N fun j => I * t j) x y) :
     HasBoundedKillingFormReduction (A 3 R) y := by
   obtain ⟨h, f, P, l, sh, sf, d, sp, H⟩ := sl D R a N g.scaleChain.1 g.scaleChain.2 norm_mul_le_of_norm_le_one hOrderAux
   have r : R < A 1 R := lt_ack_right 6 R
   have hAckSixLe : ack 6 (A 1 R) ≤ A 3 R := (lt_ack_right 6 _).le
   generalize A 1 R = X at *
-  have b : ContainsSpecialLinear2 X := le_trans g.scaleChain.1 r.le
+  have b : ScaleAtLeast65536 X := le_trans g.scaleChain.1 r.le
   have b' : 65536 ≤ X := b
   have scaleChain : Small2 D.L X := small_mono33 g.scaleChain.2 r.le
   have n := scaleChain.1

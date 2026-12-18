@@ -23,8 +23,8 @@ def IsPrimeToDegree (k : ℕ) (G : J → Poly2 N L) : Prop := (∃ x, Coordinate
 
 def crossMinorDifference (n m e : ℕ) (G : J → Poly2 N L) (h : Fin N × (Fin (N - (n + 1)) → J) → Poly2 N L)
     (u u' : Fin N × (Fin (N - (n + 1)) → J)) (κ : Fin (N - (n + 1)) → Fin N) : Poly2 N L :=
-  X u'.1 ^ (e + m * (n + 1)) * h u * exists_eval_det_ne_zero_of_indep G u'.2 κ ^ m -
-      X u.1 ^ (e + m * (n + 1)) * h u' * exists_eval_det_ne_zero_of_indep G u.2 κ ^ m
+  X u'.1 ^ (e + m * (n + 1)) * h u * jacobianMinor G u'.2 κ ^ m -
+      X u.1 ^ (e + m * (n + 1)) * h u' * jacobianMinor G u.2 κ ^ m
 
 def HasSeparatingSections (n d m e : ℕ) (G : J → Poly2 N L) : Prop := ∃ h : Fin (n + 1) → Fin N × (Fin (N - (n + 1)) → J) → Poly2 N L,
   (∀ i u, (h i u).IsHomogeneous (e + m * ((N - (n + 1)) * (d - 1))) ∧
@@ -73,11 +73,11 @@ def FiltrationYieldsApproach (D : SystemData3) (k E : ℕ) : Prop := 0 < D.a ∧
 def ForAllGenericPoints (Q : ∀ (N n _d : ℕ) (k R J : Type) [Field k] [Field R] [Algebra k R] [Fintype J] (_ : J → Poly2 N k)
     (_ : Fin N → R) (_ : Fin n → Derivation k R R), Prop) : Prop := ∀ (N n d : ℕ) (k R J : Type) [Field k] [CharZero k]
   [IsAlgClosed k] [Field R] [Algebra k R] [Fintype J] (G : J → Poly2 N k) (x : Fin N → R) (y : Fin n → R) D,
-    IsSmoothCanonical n d 0 0 G → IsGeneratingGenericPoint G x → UniformBounds2.hFLe3 y D → Q N n d k R J G x D
+    IsSmoothCanonical n d 0 0 G → IsGeneratingGenericPoint G x → UniformBounds2.TranscendenceBasisWithDualDerivations y D → Q N n d k R J G x D
 
 def IsCompatibleMinorFrame {N n : ℕ} {k R J : Type} [Field k] [Field R] [Algebra k R] (d : ℕ) (G : J → Poly2 N k) (x : Fin N → R)
     (D : Fin n → Derivation k R R) (ρ : (Fin (N - (n + 1)) → J) → R) : Prop :=
-  (∀ ι ι' κ, ρ ι * aeval x (exists_eval_det_ne_zero_of_indep G ι' κ) = ρ ι' * aeval x (exists_eval_det_ne_zero_of_indep G ι κ)) ∧ (∃ ι, ρ ι ≠ 0) ∧ ∀ (m : ℕ) (g : R),
+  (∀ ι ι' κ, ρ ι * aeval x (jacobianMinor G ι' κ) = ρ ι' * aeval x (jacobianMinor G ι κ)) ∧ (∃ ι, ρ ι ≠ 0) ∧ ∀ (m : ℕ) (g : R),
     UniformBounds2.TaggedIndex D m (fun _ => 1) g ↔ ∀ (O : ValuationSubring R) l ι, Over k O → x l ≠ 0 → (∀ j, x j / x l ∈ O) →
       g * (ρ ι * x l ^ (n + 1) / x l ^ ((N - (n + 1)) * (d - 1))) ^ m ∈ O
 
@@ -155,10 +155,10 @@ def ForBoundedNumberFields (Q : ∀ (_c _N _n _d : ℕ) (K : Type) [Field K] [Nu
     Prop := HasComputableWitness fun σ c => ∀ (N n d : ℕ) (K : Type) [Field K] [NumberField K] S, N + d + finrank ℚ K ≤ σ → Q c N n d K S
 
 def BoundedRelationWithSupport : Prop := ForBoundedNumberFields fun c N n d K _ _ S => ∀ I : Ideal (Poly2 N K), BirationalCase2.IsAdmissibleVariety n d S I →
-  HasBoundedHeightRelation n c (c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) I
+  HasBoundedHeightRelation n c (c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) I
 
 def BirationalClassCount : Prop := ForBoundedNumberFields fun c N n d K _ _ S => ∃ T : Finset (Ideal (Poly2 N K)),
-  (T.card : ℝ) ≤ Real.exp (c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) ∧ ∀ I, BirationalCase2.IsAdmissibleVariety n d S I →
+  (T.card : ℝ) ≤ Real.exp (c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) ∧ ∀ I, BirationalCase2.IsAdmissibleVariety n d S I →
     ∃ J ∈ T, BirationalCase2.IsAdmissibleVariety n d S J ∧ BirationalCase2.Birational2 (AlgebraicClosure K) I J
 
 def AutomorphismCountBound : Prop := ForBoundedNumberFields fun c N n d K _ _ S => ∀ (I : Ideal (Poly2 N K)) (R : Type) [Field R]

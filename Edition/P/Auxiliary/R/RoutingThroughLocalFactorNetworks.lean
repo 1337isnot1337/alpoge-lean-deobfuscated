@@ -50,7 +50,7 @@ lemma exists_aux_extension {g : (V → Λ ⊕ U₀ → 𝓦.W) → LaurentPoly} 
     fun v c (w : Λ ⊕ U ⊕ (P × Fin z ⊕ Fin z) → 𝓦.W) => op v c (w ∘ Sum.elim (Sum.map id .inl)
         (.inr ∘ .inr)),
     fun v c => LocalFunctionFamily.comp (h1 v c) _, ?_, fun x => ?_⟩
-  · calc _ ≤ ∑ v, (card U₀ + (o097893 (lv v) + o097893 (op v · ≠ 1))) := sum_le_sum fun v _ => by
+  · calc _ ≤ ∑ v, (card U₀ + (countSatisfying (lv v) + countSatisfying (op v · ≠ 1))) := sum_le_sum fun v _ => by
           simp only [count_sum2, Sum.elim_inl, Sum.elim_inr, ← add_assoc]; gcongr
           · exact (count_le_of_surjective_on e fun u ⟨u₀, hu⟩ => ⟨u₀, trivial, hu⟩).trans (by simp)
           · exact count_mono2 fun c hc h' => hc (funext fun w => by simp [h'])
@@ -99,9 +99,9 @@ lemma exists_routing {P₀ : Type} [Fintype P₀] {pick3 : P₀ → Bool → H} 
   obtain ⟨r, nn, hr, hn, hq, hg⟩ := hc (Σ p, Fin (al p)) (fun j => pick3 j.1 false) (fun j =>
       pick3 j.1 true)
   simp only [Fintype.card_sigma, Fintype.card_fin] at hr hn hg
-  have hCollisionBound : ∀ b, ∑ u, o097893 (fun j : Σ p, Fin (al p) => pick3 j.1 b = u) ^ 2 ≤ h * ∑ p, al p ^ 2 :=
+  have hCollisionBound : ∀ b, ∑ u, countSatisfying (fun j : Σ p, Fin (al p) => pick3 j.1 b = u) ^ 2 ≤ h * ∑ p, al p ^ 2 :=
       fun b => by
-    have e1 : ∀ u, o097893 (fun j : Σ p, Fin (al p) => pick3 j.1 b = u) = ∑ p with pick3 p b = u, al p :=
+    have e1 : ∀ u, countSatisfying (fun j : Σ p, Fin (al p) => pick3 j.1 b = u) = ∑ p with pick3 p b = u, al p :=
         fun u => by
       rw [count_eq_sum_indicator, Fintype.sum_sigma, sum_filter]
       exact sum_congr rfl fun p _ => by by_cases hp : pick3 p b = u <;> simp [hp]

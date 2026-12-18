@@ -9,14 +9,14 @@ import P.PureShimura.F.FrobeniusLiftsAndTeichmullerRigidity
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E IsLocalRing Polynomial
+open FrobeniusChartsAndTransfer.E IsLocalRing Polynomial
 open Ideal.Quotient (mk mk_surjective)
 
 variable {p n : ℕ} {R S B : Type} [CommRing R] [CommRing S] [CommRing B] {t : Fin n → R} {ι : R →+* S} {d : Fin n → Derivation ℤ S S}
 theorem hChain4 (h : IsEtaleCoordinates t) (i : EquivariantBasisChanges p ι) (hd : DualCoordinates2 d (ι ∘ t)) (b : IsHausdorff (I p B) B) {θ : S →+* B} {δ : S →+ B} (l : IsTwistedDerivation θ δ) (a : S) :
     δ a = ∑ j, δ (ι (t j)) * θ (d j a) := by
   let D : S →+ B := δ - .mk' (fun a => ∑ j, δ (ι (t j)) * θ (d j a)) (by simp [mul_add, Finset.sum_add_distrib])
-  obtain ⟨d0, h0⟩ := (shiftDerivation n R t h).1
+  obtain ⟨d0, h0⟩ := (exists_etale_coord_derivations n R t h).1
   refine sub_eq_zero.1 (eq_zero_of_vanish_on_image i.1 b pm D (fun z => (chain_of_normal h h0 (φ := θ.comp ι) (δ := D.comp ι.toAddMonoidHom) (fun x y => ?_) z).trans ?_) a)
   · simp [D, l _ _, mul_add, Finset.sum_add_distrib, Finset.mul_sum, mul_sub, mul_comm, mul_left_comm]; ring
   · simp [D, show ∀ i j, d i (ι (t j)) = _ from hd, apply_ite θ]
@@ -26,7 +26,7 @@ theorem derivation_teichmuller_zero (c : fiberTranslationCentralizer p S) (δ : 
   rw [e] at this
   exact (isUnit_of_residue_isUnit c (x := 1 - (p * k) • τ ^ (p * k - 1)) (by simp [natCast_eq_zero_of_mem (pm (A := S))])).mul_right_eq_zero.1 (by
     simp at this ⊢; linear_combination this)
-theorem matrixCentralizer {V : ValuationSubring ℂ} (hp : p.Prime) (hWitness : V.valuation p < 1) (v : fiberTranslationCentralizer p V) (g : GroundRelation p t) (c : isChartPlace p S) (i : EquivariantBasisChanges p ι)
+theorem matrixCentralizer {V : ValuationSubring ℂ} (hp : p.Prime) (hWitness : V.valuation p < 1) (v : fiberTranslationCentralizer p V) (g : EtaleCoordsWithDomainQuotient p t) (c : isChartPlace p S) (i : EquivariantBasisChanges p ι)
     (hd : DualCoordinates2 d (ι ∘ t)) (x : S →+* V) {s : S} (s1 : ∀ j, d j s = 0) (s2 : residue V (x s) = 0) : (p : S) ∣ s := by_contra fun z => by
   obtain ⟨h, -, _⟩ := g
   have := isDomain_quotient_of_padicLift i

@@ -1,6 +1,9 @@
 /- Reading edition
-Shows that for nontrivial torus parameters the inverse torus action on an eigen element is
+Shows that for an element eigen for every binomial grading operator, and a torus
+parameter whose p to the level power is not one, the inverse torus action on it is
 approximated by a three point limit grading within error 3 divided by p to the level.
+One local step bound keeps an archive name about modular reduction. Its statement
+compares down grading steps with opposite affine steps, not modular reduction.
 -/
 
 module

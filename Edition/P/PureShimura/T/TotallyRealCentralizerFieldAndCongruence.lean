@@ -15,7 +15,7 @@ import P.PureShimura.M.MatrixRepresentationsOfNumberFields
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.BinaryField
-open Matrix Complex Module Polynomial NumberField PureShimura2.L PureShimura2.E.Estimates31 PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+open Matrix Complex Module Polynomial NumberField PureShimura2.L PureShimura2.E.Estimates31 PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open W (isIrreducibleDatum boundedIntegralGeneratorData)
 variable {D : Datum2}
 
@@ -65,7 +65,7 @@ theorem kerFixedField (s : isIrreducibleDatum D) : ∃ (K : Type) (_ : Field K) 
   · exact (LinearMap.finrank_le_finrank_of_injective (f := (mulVecBilin ℚ ℚ).flip (1 : Vec2 D.n ℚ) ∘ₗ ρ.toRatAlgHom.toLinearMap)
       ((injective_iff_map_eq_zero _).2 fun _ q => hControl5 (ρ := ρ) q one_ne_zero)).trans_eq (finrank_fin_fun ℚ)
 open LinearGroup.IntegralAdjointCasts in
-theorem congruence_commutes_with_centralizer {M : ℕ} {γ : IntGL D.n} (d : 3 ∣ M) (h : γ ∈ D.level2 M) : ∀ ω ∈ boundedIntegralGeneratorData D, ω * hPowDiv2.queryKey γ = hPowDiv2.queryKey γ * ω := fun ω w => by
+theorem congruence_commutes_with_centralizer {M : ℕ} {γ : IntGL D.n} (d : 3 ∣ M) (h : γ ∈ D.level2 M) : ∀ ω ∈ boundedIntegralGeneratorData D, ω * SubdataAndModularForms.queryKey γ = SubdataAndModularForms.queryKey γ * ω := fun ω w => by
   obtain ⟨q, hq⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) fun p : Fin D.n × Fin D.n => ω p.1 p.2
   choose u hu using hq
   let f : SquareMatrix D.n ℤ →+* SquareMatrix D.n ℚ := (Int.castRingHom ℚ).mapMatrix

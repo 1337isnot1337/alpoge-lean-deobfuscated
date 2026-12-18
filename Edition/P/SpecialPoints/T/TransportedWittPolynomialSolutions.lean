@@ -8,9 +8,9 @@ import P.SpecialPoints.P.ProportionalityAndTransportedDerivatives
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -118,7 +118,7 @@ theorem exists_polyQbar_of_conjugate (j : K.IsComponentwiseRelated d k θ θ') (
   filter_upwards [l.controlled_approx_of_same_point H, T.eventually l₂.e, T.eventually (p i), eventually_all.2 fun i => ((q _ _ _).1 (j₃ i)).2,
     ((q _ _ _).1 (jet_relation_mapped H (j₃ i))).2, T (l₂.tendsto_nhdsWithin2 H weight_one), l.tendsto_nhdsWithin2 H (tendsto_matrix_action_within hKSpec l.mem_hom_iff_intertwines (e ▸ weight_one :))] with y theta_mem_projective_cone y2 hDimSplit hNonvanish12 hFinal28 hEventually37 hEventuallyNext
   have c : θ' y = (K.lam v ^ k * J₂ (modularAction D v.h y) ^ k / D.idx5 v.h y ^ k) • θ (ψ₂ (modularAction D v.h y)) := funext fun i => (hNonvanish12 i).trans (by
-    simp only [effective_etale_lifting_of_growth, Pi.smul_apply, smul_eq_mul, y2.2]; ring)
+    simp only [weightedPullback, Pi.smul_apply, smul_eq_mul, y2.2]; ring)
   have n := b.model.ne _ theta_mem_projective_cone.mem_hom_iff_intertwines
   have h := (theta_mem_projective_cone.e.self_of_nhdsWithin theta_mem_projective_cone.m).2
   have r : ψ₂ (modularAction D v.h y) = act2 γ (ψ y) :=
@@ -128,7 +128,7 @@ theorem exists_polyQbar_of_conjugate (j : K.IsComponentwiseRelated d k θ θ') (
     (ModularDescentOfCorrespondences.slash_eq_of_congruence H.cn (B.2.2.1 i) m m'))).self_of_nhdsWithin theta_mem_projective_cone.mem_hom_iff_intertwines).symm.trans (mapped_derivative_action_comm H hKSpec theta_mem_projective_cone.mem_hom_iff_intertwines (theta_coord_holomorphic H B (hKSpec.2 _ theta_mem_projective_cone.mem_hom_iff_intertwines) i))
   rw [← domainActionMatrix_eq_map_real, ← scaleFactor5.K.intSlash_eq_realSlash_cast] at w
   rw [hFinal28, slashAction, smul_left_injective ℂ n c, w]
-  simp only [effective_etale_lifting_of_growth, Pi.smul_apply, smul_eq_mul, hDimSplit, slashAction, r, EntrywiseAnalyticAt.certificateBoxes]
+  simp only [weightedPullback, Pi.smul_apply, smul_eq_mul, hDimSplit, slashAction, r, EntrywiseAnalyticAt.certificateBoxes]
   rw [mul_assoc, mul_div_cancel₀ _ (fγ _ theta_mem_projective_cone.mem_hom_iff_intertwines).1]
   ring
 theorem SubmoduleModel.exists_polyQbar (p : SubmoduleModel K k θ (ψ d.y') ξ d.σ) (j : K.IsComponentwiseRelated d k θ θ') (l : paddedTensor K k θ θ' ψ J d.y') : ∃ z, polyQbar K k θ θ' ψ J d.y' z ξ :=
@@ -159,7 +159,7 @@ theorem exists_bounded_algebraic_lift (hx : x ∈ D.X) (hy : y ∈ D.X) : Submod
       rw [RingHom.map_det, show (c.σ : ℂ →+* ℂ).mapMatrix _ = c.s ^ (k * G.1) • of fun a b => G' a b c.y' from Matrix.ext fun a b =>
         ((H.hBlockEnd D K c).2.2.2.1 _ _ _ (hEntry10 a b)).2.2.1, det_smul]
       exact mul_eq_zero_of_right _ z))
-  obtain ⟨O, o, weight_one, hImageEq20, hOSpec⟩ := o097893 H l.m (((l.controlled_approx_of_same_point H).and n).and ((eventually_all.2 fun i => ((H.it D _).2.1 _ l.m (monomialProduct H (j i)).2.1).2.1).and
+  obtain ⟨O, o, weight_one, hImageEq20, hOSpec⟩ := exists_preconnected_relOpen_nhds_subset H l.m (((l.controlled_approx_of_same_point H).and n).and ((eventually_all.2 fun i => ((H.it D _).2.1 _ l.m (monomialProduct H (j i)).2.1).2.1).and
     (eventually_all.2 fun a => eventually_all.2 fun b => (h a b).2.1)))
   have t : ∀ x ∈ O, ∀ y ∈ O, ∀ z, polyQbar K k θ θ' ψ J x z ξ → polyQbar K k θ θ' ψ J y z ξ := fun x m y m' z p i =>
     mem_of_superset (weight_one y m').2 ((H.it D _).2.2 _ _ weight_one hImageEq20 (fun u v => ⟨mapped_derivative_holomorphic H (weight_one u v).1 ((o v).2.1 i),
@@ -188,4 +188,4 @@ theorem all (hEmbedding6 : IsCompactFactorProjection D e) (hy : y ∈ D.X) (hx :
     exact exists_polyQbar_of_conjugate H B j l b c a (inv_mem m) e (by rwa [mulVec_mulVec, show domainActionMatrix D _ * domainActionMatrix D _ = 1 from (L.cast_integral_matrix_inv_products γ).2, one_mulVec])
 end
 
-end PureShimuraBounds2.hBetaLe5.CoordPolynomial
+end PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial

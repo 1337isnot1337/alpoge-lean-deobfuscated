@@ -12,7 +12,7 @@ open UniformBounds2 Set DerivationHeights.Frame2.J
 variable {k K σ ι : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] [Fintype ι] {z : σ → K}
   {D : σ → Derivation k K K} {μ : ValuationSubring K → ℕ} {m : ℕ} {w w' : ∀ O : ValuationSubring K, O.ValueGroup} {g : K}
 
-theorem control_mul_of_valuation_le (h : AdaptedHeightBound D μ m w g) {a : K} (l : ∀ O, RelativeDerivation k O → O.valuation a * w O ≤ w' O) : AdaptedHeightBound D μ m w' (a * g) :=
+theorem control_mul_of_valuation_le (h : AdaptedHeightBound D μ m w g) {a : K} (l : ∀ O, IsDiscreteValuationRingOver k O → O.valuation a * w O ≤ w' O) : AdaptedHeightBound D μ m w' (a * g) :=
   fun O o π u => mul_assoc a g _ ▸ (h O o π u).smul (l O o)
 
 theorem hStepAux5 : AdaptedHeightBound D μ 0 (fun _ => 1) 1 := fun O _ π _ => heightConductorBound_zero_iff.2 (by simp)
@@ -23,7 +23,7 @@ theorem low {y : ι → K} (h : ∀ a ∈ insert 1 (range y), AdaptedHeightBound
   have := (h β a O o π u).smul (g' := β⁻¹) (γ' := (ht y O)⁻¹) (by rw [mul_one, map_inv₀, c])
   rwa [mul_right_comm, mul_comm β⁻¹, mul_inv_cancel_right₀ b] at this
 
-variable [CharZero k] (control_assignment_properties_proof : ControlAssignmentProperties) (f : hFLe3 z D)
+variable [CharZero k] (control_assignment_properties_proof : ControlAssignmentProperties) (f : TranscendenceBasisWithDualDerivations z D)
 include control_assignment_properties_proof f
 
 theorem control_mul {m' : ℕ} {g' : K} (h : AdaptedHeightBound D μ m w g) (h' : AdaptedHeightBound D μ m' w' g') : AdaptedHeightBound D μ (m + m') (fun O => w O * w' O) (g * g') :=
@@ -34,9 +34,9 @@ theorem control_pow (h : AdaptedHeightBound D μ m w g) (n : ℕ) : AdaptedHeigh
   | zero => simpa using hStepAux5
   | succ n ih => simpa only [← pow_succ, ← Nat.mul_succ] using control_mul control_assignment_properties_proof f ih h
 
-theorem exists_nonzero_control_one_of_inv_ht (left_supplement_of_base : AnalyticFrameCoordinates) (hJacobian7 : localJacobianBoundProperties) {y : σ → K} (tb : IsTranscendenceBasis k y) (n : g ≠ 0)
+theorem exists_nonzero_control_one_of_inv_ht (hDualDerivations : DualDerivationsAndJacobianChange) (hJacobian7 : localJacobianBoundProperties) {y : σ → K} (tb : IsTranscendenceBasis k y) (n : g ≠ 0)
     (h : AdaptedHeightBound D μ m (fun O => (ht y O)⁻¹) g) : ∃ c ≠ 0, AdaptedHeightBound D μ (m * (2 * Fintype.card σ) + 1) (fun _ => 1) c := by
-  obtain ⟨⟨D', f', -⟩, r⟩ := left_supplement_of_base k K f.fg σ y tb
+  obtain ⟨⟨D', f', -⟩, r⟩ := hDualDerivations k K f.fg σ y tb
   have := control_mul control_assignment_properties_proof f (control_pow control_assignment_properties_proof f h (2 * Fintype.card σ)) ((control_assignment_properties_proof k K f.fg σ z D f μ 1 fun O => ht y O ^ (2 * Fintype.card σ)).2.1
     (map_log_jacobian_det D y) fun O o => ((hJacobian7 k K f.fg σ y D' f' O o).1).imp fun u p => ⟨p.1, by
       rw [(r z D f).2 D' f' u, pow_one, map_mul, mul_left_comm]

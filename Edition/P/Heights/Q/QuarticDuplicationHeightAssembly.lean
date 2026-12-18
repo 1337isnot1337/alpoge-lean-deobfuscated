@@ -1,6 +1,9 @@
 /- Reading edition
 Bounds heights of signed coordinate selections and flattened matrices, then combines these
 estimates with polynomial hypotheses to establish the quartic duplication result.
+Names to read with care: `pairedWordEquiv` is that assembly step. It is not an equivalence
+of paired words. `sub2` bounds the height of a signed selection of coordinates. `one2`
+gives the monomial coordinate vector, not the constant one.
 -/
 
 import P.Heights.P.ProjectiveClosureAndHeightDescent
@@ -20,7 +23,7 @@ theorem matrix_height_le_card_mul_row_bound2 (hk : ProjectiveHeightLaws) (G : Ma
   classical
   have : ∀ s : Finset κ, ht (one2 fun p : κ × ι => if p.1 ∈ s then G p.1 p.2 else 1) ≤ s.card * B := fun s => by
     induction s using Finset.induction_on with
-    | empty => exact (sub2 hk (x := degree_le_of_bounded_shear 0 (1 : Unit → Q)) fun j => ⟨Fin.elim0, .inl (by cases j <;> simp [one2, degree_le_of_bounded_shear])⟩).trans_eq ((hk Unit Unit 1 1).2.2.2.2.1 0 |>.trans (by simp))
+    | empty => exact (sub2 hk (x := tensorPower 0 (1 : Unit → Q)) fun j => ⟨Fin.elim0, .inl (by cases j <;> simp [one2, tensorPower])⟩).trans_eq ((hk Unit Unit 1 1).2.2.2.2.1 0 |>.trans (by simp))
     | insert a s n ih =>
       refine (sub2 hk (x := one2 (Sum.elim (G a) fun p : κ × ι => if p.1 ∈ s then G p.1 p.2 else 1)) ?_).trans ((hk _ _ _ _).2.2.2.2.2.2.1.trans ?_)
       · rintro (_ | ⟨i, j⟩)
@@ -35,5 +38,5 @@ theorem matrix_height_le_card_mul_row_bound2 (hk : ProjectiveHeightLaws) (G : Ma
 
 end CanonicalHeights2.P.QuarticDuplication
 
-theorem CanonicalHeights2.P.pairedWordEquiv (hTower9 : CanonicalHeights2.TowerGrowthBounds) (hk : CanonicalHeights2.ProjectiveHeightLaws) (lin : CanonicalHeights2.GaloisAnnihilatorHeightBound) (finite_span_of_slot_degree_bounds : CanonicalHeights2.EffectiveHomogeneousNullstellensatz) : CanonicalHeights2.QuarticDoublingAndModelBound :=
-  fun _ _ _ _ _ _ _ _ _ _ _ _ m => CanonicalHeights2.P.QuarticDuplication.exists_bounded_quartic_duplication_model hTower9 hk lin finite_span_of_slot_degree_bounds (fun _ _ _ _ G _ => CanonicalHeights2.P.QuarticDuplication.matrix_height_le_card_mul_row_bound2 hk G) m
+theorem CanonicalHeights2.P.pairedWordEquiv (hTowerBounds : CanonicalHeights2.TowerGrowthBounds) (hk : CanonicalHeights2.ProjectiveHeightLaws) (lin : CanonicalHeights2.GaloisAnnihilatorHeightBound) (finite_span_of_slot_degree_bounds : CanonicalHeights2.EffectiveHomogeneousNullstellensatz) : CanonicalHeights2.QuarticDoublingAndModelBound :=
+  fun _ _ _ _ _ _ _ _ _ _ _ _ m => CanonicalHeights2.P.QuarticDuplication.exists_bounded_quartic_duplication_model hTowerBounds hk lin finite_span_of_slot_degree_bounds (fun _ _ _ _ G _ => CanonicalHeights2.P.QuarticDuplication.matrix_height_le_card_mul_row_bound2 hk G) m

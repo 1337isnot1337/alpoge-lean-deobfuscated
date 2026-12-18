@@ -116,20 +116,20 @@ theorem definable_ball_list {R : α × β → (ℕ → ℂ) → Prop} {l : α �
 theorem computable_branch_var : Computable guardIndex :=
   (by fun_prop : Computable fun e : ℕ => 2 * (1 + Nat.pair e 0) + 1)
 
-theorem computable_pre_code {γ : Type} [Primcodable γ] {t : γ → ℕ} {c : γ → SearchProcedure2} (ht : Computable t)
+theorem computable_pre_code {γ : Type} [Primcodable γ] {t : γ → ℕ} {c : γ → SignedPolynomialCode} (ht : Computable t)
     (hc : Computable c) : Computable fun a => pre (t a) (c a) := by
   unfold pre
   exact Computable2.tailComplementSum.map hc (h := fun a m => (m.1, t a :: m.2))
     ((Computable.fst.comp Computable.snd).pair
       (Computable2.tailComplementSum.prepend (Computable.snd.comp Computable.snd) (ht.comp Computable.fst)))
 
-theorem computable_tagged_system {E : α × β → List SearchProcedure2} (hE : Computable E) :
+theorem computable_tagged_system {E : α × β → List SignedPolynomialCode} (hE : Computable E) :
     Computable fun p : α × β => guardedSystem (E p) (encode p.2) := by
-  have h1 : Computable fun q : (α × β) × SearchProcedure2 => renameVars2 (fun j => shiftedPairOddIndex (encode q.1.2) j) q.2 :=
-    computable_reindex (ρ := fun q : ((α × β) × SearchProcedure2) × ℕ => shiftedPairOddIndex (encode q.1.1.2) q.2)
-      (computable_shiftedPairOddIndex (k := fun q : (α × β) × SearchProcedure2 => encode q.1.2)
+  have h1 : Computable fun q : (α × β) × SignedPolynomialCode => renameVars2 (fun j => shiftedPairOddIndex (encode q.1.2) j) q.2 :=
+    computable_reindex (ρ := fun q : ((α × β) × SignedPolynomialCode) × ℕ => shiftedPairOddIndex (encode q.1.1.2) q.2)
+      (computable_shiftedPairOddIndex (k := fun q : (α × β) × SignedPolynomialCode => encode q.1.2)
         (Computable.encode.comp (Computable.snd.comp Computable.fst))) Computable.snd
-  have h2 : Computable fun q : (α × β) × SearchProcedure2 =>
+  have h2 : Computable fun q : (α × β) × SignedPolynomialCode =>
       pre (guardIndex (encode q.1.2)) (renameVars2 (shiftedPairOddIndex (encode q.1.2)) q.2) :=
     computable_pre_code (computable_branch_var.comp (Computable.encode.comp (Computable.snd.comp Computable.fst))) h1
   unfold guardedSystem

@@ -26,7 +26,7 @@ theorem dimension_add_genus_eq_degree_add_one {D : Divisor3 k F} (hD : 2 * (genu
   simpa using this
 
 theorem approx {D E : Divisor3 k F} (hE : E ≤ D) (h : 2 * (genus2 k F : ℤ) - 1 ≤ E.degree) {α : Place2 k F → F}
-    (hα : α ∈ boundedAdeleSpace D) : ∃ x ∈ combinedStageValue D, (α - fun _ => x) ∈ boundedAdeleSpace E := by
+    (hα : α ∈ boundedAdeleSpace D) : ∃ x ∈ riemannRochSpace D, (α - fun _ => x) ∈ boundedAdeleSpace E := by
   have top := bounded_plus_constants_eq_top_of_rr (dimension_add_genus_eq_degree_add_one h)
   have m : (⟨α, D, hα⟩ : adeleSpace k F) ∈ boundedAdelesPlusConstants E := top ▸ Submodule.mem_top
   obtain ⟨f, hf⟩ := mem_bounded_adeles_plus_constants_iff.1 m

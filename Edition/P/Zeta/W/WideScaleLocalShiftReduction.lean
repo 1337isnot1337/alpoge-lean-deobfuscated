@@ -290,7 +290,7 @@ theorem wide_scale_local_shift_bound : WideScaleLocalShiftBound := by
     have hH : ∀ X : SampleDomain → WeightedStepFiberCompatibility.Box (fun _ : GridParameters Φ β r => Q₂), Uniform2 X →
         H (fun o => id (X o)) ≤ sc.T ^ 2 := by
       intro X hX
-      have h1 : H X ≤ Real.log (Fintype.card (WeightedStepFiberCompatibility.Box fun _ : GridParameters Φ β r => Q₂)) := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hX.1
+      have h1 : H X ≤ Real.log (Fintype.card (WeightedStepFiberCompatibility.Box fun _ : GridParameters Φ β r => Q₂)) := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hX.1
       rw [hcard] at h1
       exact h1.trans ((hMulLeUSq hLogQTwoLeU).trans hUSqLeTSq)
     have hz := TransferCertificate.pathApprox_reweight hr (1 : ℝ≥0) (by simp only [NNReal.coe_one]; exact one_le_pow₀ hOneLeG)

@@ -20,18 +20,18 @@ theorem row_empty_eq_one (b : Bool) : K.row b ∅ = 1 := by
   cases b <;> simp [ValueContext.row, K.monEmptyEq]
 
 theorem jump_matrix_empty_column {σ : Type} [DecidableEq σ] [IndexIntegrality σ] (α γ : σ) :
-    K.importedIteratedJumpAckermannBound σ α (γ, ∅) = if γ = α then 1 else 0 := by
-  simp only [ValueContext.importedIteratedJumpAckermannBound]
+    K.indexedBlockRow σ α (γ, ∅) = if γ = α then 1 else 0 := by
+  simp only [ValueContext.indexedBlockRow]
   split_ifs <;> simp [row_empty_eq_one]
 
 theorem triple_form_jump_matrix {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ] (α : σ) (v : σ × K.C → ℤ) :
-    tripleForm (K.importedIteratedJumpAckermannBound σ) α v = ∑ I, K.row (IndexIntegrality.int α) I * (v (α, I) : A.CoordPolynomial) := by
-  simp only [tripleForm, ValueContext.importedIteratedJumpAckermannBound, Fintype.sum_prod_type, ite_mul, zero_mul]
+    tripleForm (K.indexedBlockRow σ) α v = ∑ I, K.row (IndexIntegrality.int α) I * (v (α, I) : A.CoordPolynomial) := by
+  simp only [tripleForm, ValueContext.indexedBlockRow, Fintype.sum_prod_type, ite_mul, zero_mul]
   rw [Finset.sum_eq_single α (fun γ _ h => by simp [h]) (by simp)]
   simp
 
 theorem triple_form_jump_of_int {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ] {α : σ}
-    (h : IndexIntegrality.int α = true) (v : σ × K.C → ℤ) : tripleForm (K.importedIteratedJumpAckermannBound σ) α v = v (α, ∅) := by
+    (h : IndexIntegrality.int α = true) (v : σ × K.C → ℤ) : tripleForm (K.indexedBlockRow σ) α v = v (α, ∅) := by
   simp [triple_form_jump_matrix, ValueContext.row, h]
 
 theorem triple_form_shear_matrix {R 𝒜 σ B : Type} [CommRing R] [Fintype 𝒜] [Fintype B] [DecidableEq σ]
@@ -78,8 +78,8 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ] {B : Ty
 
 theorem triple_form_jump_shear_vector {top bot : B → σ}
     (hk : ∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true) (c : B → K.C → ℤ) (α : σ)
-    (v : σ × K.C → ℤ) : tripleForm (K.importedIteratedJumpAckermannBound σ) α (emptyComponentShear top bot c v) =
-      tripleForm (K.importedIteratedJumpAckermannBound σ) α v + ∑ β with top β = α, K.val (c β) * (v (bot β, ∅) : A.CoordPolynomial) := by
+    (v : σ × K.C → ℤ) : tripleForm (K.indexedBlockRow σ) α (emptyComponentShear top bot c v) =
+      tripleForm (K.indexedBlockRow σ) α v + ∑ β with top β = α, K.val (c β) * (v (bot β, ∅) : A.CoordPolynomial) := by
   rw [triple_form_jump_matrix, triple_form_jump_matrix]
   simp only [emptyComponentShear, ← Finset.sum_filter, Int.cast_add, Int.cast_sum, Int.cast_mul, mul_add,
     Finset.sum_add_distrib, Finset.mul_sum]
@@ -94,10 +94,10 @@ theorem triple_form_jump_shear_vector {top bot : B → σ}
 
 theorem shear_vector_equivariant {top bot : B → σ}
     (hk : ∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true) (c : B → K.C → ℤ)
-    (e : B → A.CoordPolynomial) : IsRowFormPullback (emptyComponentShear top bot c) (addRowsWithCoefficients top bot e (K.importedIteratedJumpAckermannBound σ))
-      (addRowsWithCoefficients top bot (fun β => e β + K.val (c β)) (K.importedIteratedJumpAckermannBound σ)) := by
+    (e : B → A.CoordPolynomial) : IsRowFormPullback (emptyComponentShear top bot c) (addRowsWithCoefficients top bot e (K.indexedBlockRow σ))
+      (addRowsWithCoefficients top bot (fun β => e β + K.val (c β)) (K.indexedBlockRow σ)) := by
   refine ⟨shear_vector_right_invertible (top_ne_bot_of_int_flags hk) c, fun α v => ?_⟩
-  have hb : ∀ (β : B) (u : σ × K.C → ℤ), tripleForm (K.importedIteratedJumpAckermannBound σ) (bot β) u = u (bot β, ∅) :=
+  have hb : ∀ (β : B) (u : σ × K.C → ℤ), tripleForm (K.indexedBlockRow σ) (bot β) u = u (bot β, ∅) :=
     fun β u => triple_form_jump_of_int K (hk β).2 u
   have hs : ∀ β, emptyComponentShear top bot c v (bot β, ∅) = v (bot β, ∅) := fun β =>
     shear_vector_apply_of_ne_top top bot c v fun β' => top_ne_bot_of_int_flags hk β' β
@@ -115,7 +115,7 @@ theorem frame_of_coeff_independent {𝒜 : Type} (P : A.pairConsistencyIndicator
 
 theorem compatible_row_add_of_int_flags {σ : Type} [Finite σ] [DecidableEq σ] [IndexIntegrality σ] {top bot : B → σ}
     (hk : ∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true) (e : B → A.CoordPolynomial) (P : A.pairConsistencyIndicator) :
-    IsFrameAtPrime P (addRowsWithCoefficients top bot e (K.importedIteratedJumpAckermannBound σ)) := by
+    IsFrameAtPrime P (addRowsWithCoefficients top bot e (K.indexedBlockRow σ)) := by
   have hbot : ∀ (β : B) (γ : σ), IndexIntegrality.int γ = false → bot β ≠ γ := fun β γ hγ e' => by
     have h := (hk β).2
     rw [e', hγ] at h
@@ -154,7 +154,7 @@ theorem jump_matrix_frame_laws : FrameRowFormCompatibility K σ where
   comp {τ} _ _ _ f hf hk := by
     refine ⟨⟨fun _ _ => rfl, fun u => ⟨Function.extend (Prod.map f id) u 0,
       Function.extend_comp (hf.prodMap Function.injective_id) u 0⟩⟩, fun β v => ?_⟩
-    change tripleForm (K.importedIteratedJumpAckermannBound σ) (f β) v = _
+    change tripleForm (K.indexedBlockRow σ) (f β) v = _
     rw [triple_form_jump_matrix, triple_form_jump_matrix, hk]
     rfl
   add α γ u hNonzero hk := by
@@ -184,7 +184,7 @@ theorem jump_matrix_frame_laws : FrameRowFormCompatibility K σ where
 variable {ι : Type} [Finite ι] [DecidableEq ι] (dep : ι → ℕ)
 
 theorem copy_matrix_eq_shear (z : ι → K.C → ℤ) : shearedCoordinateRows K dep z = addRowsWithCoefficients (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep))
-    (fun β => (β, true)) (fun β => K.val (z (ArithmeticCore.G.SignedDigitExpansion.slot β))) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) := by
+    (fun β => (β, true)) (fun β => K.val (z (ArithmeticCore.G.SignedDigitExpansion.slot β))) (K.indexedBlockRow (IsPlaneNorm dep)) := by
   funext x l
   rcases x with ⟨β, b⟩
   cases b <;> simp [shearedCoordinateRows, ArithmeticCore.G.survives, addRowsWithCoefficients]

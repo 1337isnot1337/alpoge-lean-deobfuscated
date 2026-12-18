@@ -26,7 +26,7 @@ theorem derivation_frame_cover_of_inputs : Log2.ExistsModelForHomogeneousFamily 
   have w : ∀ b, (x 0 / x (b₀ b))⁻¹ = x (b₀ b) := fun b => by rw [x0, one_div, inv_inv]
   choose S s hSpec77 using fun b => LogarithmicDerivationFrames.exists_finite_valuation_unit_cover (A := Y.chart2 b) (P := fun σ => LocalChart5.IsDerivationChart2 δ (fun i => Y.x i / Y.x b) (Y.chart2 b) σ) fun q u => by
     obtain ⟨z, a, l, hZMem, hAMem, -⟩ := h b q u
-    exact LocalChart5.controlled_approx_of_same_point (γ := fun i => Y.x i / Y.x b) (A := Y.chart2 b) (fun l => Algebra.subset_adjoin (Set.mem_range_self l)) (LogarithmicDerivationFrames.derivation_eq_zero_of_ratios_eq_zero Y.auxProof Y.x_zero (Y.x_ne b)) hδ q (fun i => (hZMem i).1) hAMem
+    exact LocalChart5.exists_notMem_isDerivationChart (γ := fun i => Y.x i / Y.x b) (A := Y.chart2 b) (fun l => Algebra.subset_adjoin (Set.mem_range_self l)) (LogarithmicDerivationFrames.derivation_eq_zero_of_ratios_eq_zero Y.coordinatesGenerateField Y.x_zero (Y.x_ne b)) hδ q (fun i => (hZMem i).1) hAMem
   choose z D d1 d2 d3 using fun ν : Σ b, S b => (s ν.1 ν.2.1 ν.2.2).2
   obtain ⟨q, ⟨e⟩⟩ := Finite.exists_equiv_fin (Σ b, S b)
   obtain ⟨B, hB⟩ : ∃ B : (Σ b, S b) → Subalgebra k E, ∀ ν, B ν = Algebra.adjoin k (Set.range (fun i => Y.x i / Y.x ν.1) ∪ {((ν.2.1 : Y.chart2 ν.1) : E)⁻¹, (x 0 / x (b₀ ν.1))⁻¹}) :=

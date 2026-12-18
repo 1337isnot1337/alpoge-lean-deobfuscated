@@ -12,18 +12,18 @@ import P.PureShimura.P.PoincareSeriesConvergence
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open H (dist_sq_le_of_segment blockMinGram_pos isAut_of_mem_congruence)
 open P (finite_coord_valuations_below_one arithmeticAction_mem_of_terms base_point_mem_domain)
-open hLtMulDivSucc.K (homogeneous_mul homogeneous_pow3 homogeneous_const_mul homogeneous_sum2 homogeneous_prod2 homogeneous_of_dvd_level)
+open ModelValuationsAndHeights.K (homogeneous_mul homogeneous_pow3 homogeneous_const_mul homogeneous_sum2 homogeneous_prod2 homogeneous_of_dvd_level)
 variable {D : Datum2} {M k : ℕ}
 theorem right_independent_of_basis_change (hDistLe6 : ThetaBaseExistence) (ir : D.IsAnalyticallyIrreducible D.X) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (k : ℕ) : ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ),
-    LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.hFLe3 M k) z := by
-  obtain ⟨μ, a, -, hs, hi⟩ := exists_linearIndependent' ℂ fun (f : {f // D.hFLe3 M k f}) (y : D.X) => f.1 y
+    LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.IsAutomorphicForm M k) z := by
+  obtain ⟨μ, a, -, hs, hi⟩ := exists_linearIndependent' ℂ fun (f : {f // D.IsAutomorphicForm M k f}) (y : D.X) => f.1 y
   obtain ⟨r, θ, _, B⟩ := hDistLe6 D M M0 hCubeMul
   obtain ⟨_ | j, hMem93, hj⟩ := B.full
   · cases hMem93
@@ -42,8 +42,8 @@ theorem right_independent_of_basis_change (hDistLe6 : ThetaBaseExistence) (ir : 
   obtain ⟨b, hb⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 (e.surjective.range_comp _ ▸ hs.ge (Submodule.subset_span ⟨⟨f, m⟩, rfl⟩))
   exact ⟨b, fun y q => (congrFun hb ⟨y, q⟩).symm.trans (Finset.sum_apply _ _ _)⟩
 
-theorem finite_cusp_cover_of_inputs (hDistLe6 : ThetaBaseExistence) (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (nu : NumericalBounds) (hKernel7 : boundedIntegralKernelStatement) (hAux56 : cellCoverExists) (hDescent6 : cellEigenspaceBounds) (up : BoundTransferStatement) (hSpanGen : ProductLowerBound) :
-    hPowDiv2.finiteCover := fun n => by
+theorem finite_cusp_cover_of_inputs (hDistLe6 : ThetaBaseExistence) (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (nu : NumericalBounds) (hKernel7 : boundedIntegralKernelStatement) (hAux56 : cellCoverExists) (hDescent6 : cellEigenspaceBounds) (up : BoundTransferStatement) (hSpanGen : ProductLowerBound) :
+    SubdataAndModularForms.finiteCover := fun n => by
   obtain ⟨c₂, k, hkSpec, hConstruct5⟩ := cusp_factor_counting_bound_holds inner_frame_apply_eq_matrix_sum nu hKernel7 hDescent6 (P.poincare_series_converges dist_sq_le_of_segment height_bound_of_offdiag) n
   obtain ⟨c₁, hAux56⟩ := (hAux56 n).choose_spec 1 n
   refine ⟨(1 + c₁ * c₂) * n ^ 2 + k, fun D X l sp dX M M0 hCubeMul => ?_⟩
@@ -52,7 +52,7 @@ theorem finite_cusp_cover_of_inputs (hDistLe6 : ThetaBaseExistence) (overflow_le
   obtain ⟨M', hM⟩ : ∃ M', M' = M * ((X + 2) ^ c₁) ^ c₂ := ⟨_, rfl⟩
   have hMPrimePos : 0 < M' := hM ▸ by positivity
   have M2 : M ∣ M' := ⟨_, hM⟩
-  obtain ⟨r, z, hrSpec, hTraceBounds, hTopGram⟩ := right_independent_of_basis_change (D := D) hDistLe6 ((Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
+  obtain ⟨r, z, hrSpec, hTraceBounds, hTopGram⟩ := right_independent_of_basis_change (D := D) hDistLe6 ((Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.subspaceSlice ⊤ D.y₀ = D.X) ▸
     (overflow_le_bucket_capacity D ⊤ _ ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩).2.2.2.2.2.2.2.1) hMPrimePos (hCubeMul.trans M2) k
   choose A hA using fun (γ : D.level2 3) i => hTopGram _ (((P.automorphic_forms_closure_holds dist_sq_le_of_segment height_bound_of_offdiag canonical_heights_holds3 D).2.2 γ k _ (isAut_of_mem_congruence γ.2)).2.1 _ (hTraceBounds i))
   have hMem93 := fun (γ : D.level2 3) y (m : y ∈ D.X) => pow_ne_zero k (finite_coord_valuations_below_one dist_sq_le_of_segment (isAut_of_mem_congruence γ.2) m).1
@@ -108,8 +108,8 @@ theorem finite_cusp_cover_of_inputs (hDistLe6 : ThetaBaseExistence) (overflow_le
   obtain ⟨T, tm, -, t1, x, h, S⟩ := hAux56 y m
   obtain ⟨E, hEBound, E2, hESpec⟩ := hConstruct5 T M' y x h S (hCubeMul.trans M2) (hM ▸ (Nat.pow_le_pow_left t1 _).trans (Nat.le_mul_of_pos_left _ M0))
   obtain ⟨b, hb⟩ := hTopGram E hEBound
-  have hRatioNonneg : 0 ≤ hPowDiv2.rho2 D y x := div_nonneg (mul_pos (blockMinGram_pos m) (blockMinGram_pos S.pt.2.1.1)).le (sq_nonneg _)
-  have hNormScale : ∀ k f, norm2 D k f y * √(hPowDiv2.rho2 D y x ^ k) = ‖f y‖ * √(blockMinGram D y * hPowDiv2.rho2 D y x) ^ k := fun k f => by
+  have hRatioNonneg : 0 ≤ SubdataAndModularForms.rho2 D y x := div_nonneg (mul_pos (blockMinGram_pos m) (blockMinGram_pos S.pt.2.1.1)).le (sq_nonneg _)
+  have hNormScale : ∀ k f, norm2 D k f y * √(SubdataAndModularForms.rho2 D y x ^ k) = ‖f y‖ * √(blockMinGram D y * SubdataAndModularForms.rho2 D y x) ^ k := fun k f => by
     have := (blockMinGram_pos m).le
     rw [norm2, mul_assoc, ← Real.sqrt_mul (by positivity), ← mul_pow, Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, Real.rpow_pow_comm (by positivity)]
   have hUpBound := (up T y x h S).trans ((le_abs_self _).trans (Finset.single_le_sum (f := fun T => |C₂ T|) (fun _ _ => abs_nonneg _) tm))

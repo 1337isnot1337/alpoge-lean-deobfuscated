@@ -61,7 +61,7 @@ theorem heights_statement_holds (a : OptimalSubvarietyInputs) : FormCharacteriza
   · obtain ⟨τ', t', rfl⟩ := h.bij.2.2 u.1
     exact ⟨τ', ⟨t', by rw [h.hcLe2 τ t, h.hcLe2 τ' t', ← smul_sub, ← map_sub]; exact (m _ q _).2 u.2⟩, rfl⟩
   · have j := (((a.G.f.hCoefficientNorm g).1 τ t).1)
-    have hMemIff : ∀ w, taggedConsistencyRows ℝ b w ∈ Siegel2.lower_left_trace_eq_zero τ ↔ w ∈ D.pp (π τ) := fun w => by
+    have hMemIff : ∀ w, taggedConsistencyRows ℝ b w ∈ Siegel2.anticommutingSubmodule τ ↔ w ∈ D.pp (π τ) := fun w => by
       show hcLe2 τ * taggedConsistencyRows ℝ b w + taggedConsistencyRows ℝ b w * hcLe2 τ = 0 ↔ _
       rw [h.hcLe2 τ t] at j ⊢
       refine ⟨fun k => ⟨-(ad D.L ℝ (π τ) *ᵥ w), i ?_⟩, ?_⟩
@@ -78,7 +78,7 @@ theorem heights_statement_holds (a : OptimalSubvarietyInputs) : FormCharacteriza
           mul_assoc, one_mul, mul_one] at k1_2 k2 ⊢
         linear_combination (norm := module) (1 / 2 : ℝ) • k2 - (1 / 2 : ℝ) • k1_2
     rw [Siegel2.hFinMod, Datum2.hFinMod, (Submodule.equivMapOfInjective _ i _).finrank_eq, ← mp 𝔥 q,
-      show D.pp (π τ) = (Siegel2.lower_left_trace_eq_zero τ).comap (taggedConsistencyRows ℝ b) from Submodule.ext fun w => (hMemIff w).symm, Submodule.map_inf_eq_map_inf_comap]
+      show D.pp (π τ) = (Siegel2.anticommutingSubmodule τ).comap (taggedConsistencyRows ℝ b) from Submodule.ext fun w => (hMemIff w).symm, Submodule.map_inf_eq_map_inf_comap]
 
 section
 variable {g r : ℕ} (a : OptimalSubvarietyInputs)
@@ -90,7 +90,7 @@ theorem action_injective {n : ℕ} (η : IntGL n) : Function.Injective (act2 η)
 theorem realMatrix_evalPolynomial_eq_cast {n : ℕ} (η : IntGL n) : (realMatrix (castMap2 η)).mulVec = act2 η := funext fun y =>
   congrArg (· *ᵥ y) (Matrix.ext fun _ _ => Rat.cast_intCast _)
 include a
-theorem low_fixing_tau_and_conj_compat {γ : SubFamily (g + r)} (h : MixedShimura2.FixesLowVectors γ) {β : SubFamily g} {v c} (e : intToRat γ.1 = MixedShimura2.group_compatibility_of_lifts (intToRat β.1) v c) :
+theorem low_fixing_tau_and_conj_compat {γ : SubFamily (g + r)} (h : MixedShimura2.FixesLowVectors γ) {β : SubFamily g} {v c} (e : intToRat γ.1 = MixedShimura2.jacobiBlockMatrix (intToRat β.1) v c) :
     (∀ T ∈ MixedShimura2.siegelBlockMatrices g r, MixedShimura2.tau2 (Siegel2.act2 γ.1 T) = Siegel2.act2 β.1 (MixedShimura2.tau2 T)) ∧
       ∀ A, MixedShimura2.IsParabolicInfinitesimal A → MixedShimura2.castBlock (intToRat γ.1 * A * (intToRat γ.1)⁻¹) = intToRat β.1 * MixedShimura2.castBlock A * (intToRat β.1)⁻¹ := by
   obtain ⟨g1, -, g2⟩ := (a.l.hOptimalInput g r).1 ℚ
@@ -116,7 +116,7 @@ theorem trace_mul_neg (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (
   obtain ⟨b, rfl, h⟩ := exists_basis_of_siegelModel s
   obtain ⟨l1, hl1, -⟩ := y.lp IsDirectSumDecomposition D E e p
   have hGf := a.G.f.hLTwo
-  have fa : ∀ (γ : SubFamily (g + r)) (β : SubFamily g) v c (u : IntGL IsDirectSumDecomposition.n) δ (η : IntGL E.n), MixedShimura2.FixesLowVectors γ → intToRat γ.1 = MixedShimura2.group_compatibility_of_lifts (intToRat β.1) v c → AuxiliaryBounds b β.1 u.1 →
+  have fa : ∀ (γ : SubFamily (g + r)) (β : SubFamily g) v c (u : IntGL IsDirectSumDecomposition.n) δ (η : IntGL E.n), MixedShimura2.FixesLowVectors γ → intToRat γ.1 = MixedShimura2.jacobiBlockMatrix (intToRat β.1) v c → AuxiliaryBounds b β.1 u.1 →
       η.1 = LinearGroup.shiftedVertexProduct e u.1 δ.1 → ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ z, LinearGroup.prob e (π (MixedShimura2.tau2 (Siegel2.act2 γ.1 T))) (act2 δ z) = act2 η (LinearGroup.prob e (π (MixedShimura2.tau2 T)) z) :=
     fun γ β v c u δ η i q t k T m z => by rw [(low_fixing_tau_and_conj_compat a i q).1 T m, h.act2 hGf t (τ := MixedShimura2.tau2 T) m.2, LinearGroup.SubmoduleModel.arithmeticAction_baseChangePointMap k]
   refine ⟨fun γ i δ o => ?_, fun η o => ?_⟩
@@ -149,7 +149,7 @@ theorem trace_mul_neg (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (
     rw [q'] at t'
     rw [map_one]
     refine AuxiliaryBounds.model_hom_ext_of_projection (h.basisCombination_injective_zmod three_pos) (mul_one 1) (fun z => ?_) .one2
-    rcases cg with cg | cg <;> simpa [Siegel2.hMulBound6.matrix_congr_iff_exists_smul.1 cg] using t' z
+    rcases cg with cg | cg <;> simpa [Siegel2.CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 cg] using t' z
   obtain ⟨𝔩, hLattice⟩ := MixedShimura2.exists_conjugate_lie2 a.G γ l.1
   obtain ⟨t1, -, t2⟩ := MixedShimura2.eq_zero_of_posDef_adjoint_trace a.G a.l i hLattice
   refine ⟨(𝔩, l.2.map (castMap2 η).mulVecLin), hLattice, rfl, fun N ⟨hTraceBounds, N', topGram, hThreeTermRatio⟩ => ⟨t1 N hTraceBounds, N', topGram, PrimeFiltrationFamily.projection_level_map_aut hEta hThreeTermRatio⟩, fun z n => ?_⟩
@@ -189,7 +189,7 @@ theorem trace_mul_neg (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (
     have hAux := (block_projection_dim_and_locus a n').2.1
     have hL := (L _ (mixed_projection_maps_locus_onto a d n).1).2.2.1
     rw [mixed_dim_eq_kernel_add_projected a n.1.2.1, mixed_dim_eq_kernel_add_projected a (by exact n'.2.1)]
-    refine congrArg₂ _ (show MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) (Siegel2.act2 γ.1 z.1) = _ by omega) (Eq.trans (congrArg (E.hFinMod · _) ?_) hL)
+    refine congrArg₂ _ (show MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) (Siegel2.act2 γ.1 z.1) = _ by omega) (Eq.trans (congrArg (E.hFinMod · _) ?_) hL)
     rw [ignoreExtra, ignoreExtra, Submodule.map_inf_eq_map_inf_comap]
     refine congrArg (fun V => Submodule.map _ (_ ⊓ V)) (Submodule.ext fun w => ?_)
     obtain ⟨w, w', rfl⟩ := exists_paired_vector e w

@@ -51,7 +51,7 @@ theorem deriv_line {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {F : E 
 section Level
 variable {M : ℕ} [NeZero M]
 
-theorem theta_value_differentiable_on (i : LayeredIndex g M) : DifferentiableOn ℂ (fun τ : Fin g → Fin g → ℂ => bound_of_combined_polynomial_families M (Matrix.of τ) i)
+theorem theta_value_differentiable_on (i : LayeredIndex g M) : DifferentiableOn ℂ (fun τ : Fin g → Fin g → ℂ => thetaConstantAtLevel M (Matrix.of τ) i)
     {τ | Matrix.of τ ∈ siegelProof g} := by
   intro τ₀ h₀
   have h1 : DifferentiableAt ℂ (fun τ : Fin g → Fin g → ℂ => symmetricMatrixCoords (Matrix.of τ - Matrix.of τ₀)) τ₀ := by
@@ -64,7 +64,7 @@ theorem theta_value_differentiable_on (i : LayeredIndex g M) : DifferentiableOn 
     have : symmetricMatrixCoords (Matrix.of τ₀ - Matrix.of τ₀) = 0 := by
       ext p; simp [symmetricMatrixCoords]
     rw [this]; exact theta_constant_differentiable_at M h₀ _
-  have e : ∀ τ ∈ {τ : Fin g → Fin g → ℂ | Matrix.of τ ∈ siegelProof g}, bound_of_combined_polynomial_families M (Matrix.of τ) i = logDeriv2 i *
+  have e : ∀ τ ∈ {τ : Fin g → Fin g → ℂ | Matrix.of τ ∈ siegelProof g}, thetaConstantAtLevel M (Matrix.of τ) i = logDeriv2 i *
       thetaConstant M (perturbedPeriod (Matrix.of τ₀) (symmetricMatrixCoords (Matrix.of τ - Matrix.of τ₀))) (selectCoordinateBlock i) := by
     intro τ hτ
     have := chart_symmetric_shift (Matrix.of τ₀) (hτ.1.sub h₀.1) 1
@@ -75,7 +75,7 @@ theorem theta_value_differentiable_on (i : LayeredIndex g M) : DifferentiableOn 
 theorem theta_transformation_law (h2 : 2 ∣ M) (γ : SubFamily g) : ∃ (π : LayeredIndex g M ≃ LayeredIndex g M) (ζ : LayeredIndex g M → ℂ),
     (∀ i, ζ i ^ (8 * M ^ 2) = 1) ∧ (∀ T ∈ admissibleFamilies g M, T.map π.toEmbedding ∈ admissibleFamilies g M) ∧ ∀ τ ∈ siegelProof g, ∃ s : ℂ,
       s ^ (16 * M ^ 2) = (den γ.1 τ).det ^ (8 * M ^ 2) ∧
-        ∀ i, bound_of_combined_polynomial_families M (act2 γ.1 τ) (π i) = s * ζ i * bound_of_combined_polynomial_families M τ i := by
+        ∀ i, thetaConstantAtLevel M (act2 γ.1 τ) (π i) = s * ζ i * thetaConstantAtLevel M τ i := by
   obtain ⟨σ, ζ, hζ, hT, h⟩ := frame_transform_of_symplectic_action symplectic_action_well_defined g M h2
     (Nat.pos_of_ne_zero (NeZero.ne M)) γ.1 γ.2
   refine ⟨(selectCoordinateBlock.trans σ.symm).trans selectCoordinateBlock.symm, fun i => logDeriv2 (selectCoordinateBlock.symm (σ.symm (selectCoordinateBlock i))) * ζ (σ.symm (selectCoordinateBlock i)) / logDeriv2 i,
@@ -102,7 +102,7 @@ theorem theta_transformation_law (h2 : 2 ∣ M) (γ : SubFamily g) : ∃ (π : L
       rw [show act2 γ.1 τ = symplecticAction2 γ.1 τ from rfl, this]
       field_simp
 
-theorem exists_frame_prod_ne_zero (h4 : 4 ∣ M) (τ : CoordinateFamily g) (hτ : τ ∈ siegelProof g) : ∃ T ∈ admissibleFamilies g M, ∏ i ∈ T, bound_of_combined_polynomial_families M τ i ≠ 0 := by
+theorem exists_frame_prod_ne_zero (h4 : 4 ∣ M) (τ : CoordinateFamily g) (hτ : τ ∈ siegelProof g) : ∃ T ∈ admissibleFamilies g M, ∏ i ∈ T, thetaConstantAtLevel M τ i ≠ 0 := by
   obtain ⟨T, hT, h⟩ := exists_nonvanishing_theta_subset g M (Nat.pos_of_ne_zero (NeZero.ne M)) h4 τ hτ
   refine ⟨_, mem_halfCharacteristicSets.2 (frame_set_of_map_symm T hT).1, ?_⟩
   rw [prod_eq, (frame_set_of_map_symm T hT).2, rescale_theta_eq_constant]
@@ -110,7 +110,7 @@ theorem exists_frame_prod_ne_zero (h4 : 4 ∣ M) (τ : CoordinateFamily g) (hτ 
 
 theorem direction_eq_zero_of_deriv_proportional (hIndexJ : ∀ τ : CoordinateFamily g, sourceSiegel τ → ∃ f : Frame g M, thetaFrameDeterminant M τ f ≠ 0) (τ : CoordinateFamily g)
     (hτ : τ ∈ siegelProof g) (Δ : CoordinateFamily g) (s : ℂ) (hΔ : Δ.IsSymm)
-    (h : ∀ i, deriv (fun t : ℂ => bound_of_combined_polynomial_families M (τ + t • Δ) i) 0 = s * bound_of_combined_polynomial_families M τ i) : Δ = 0 := by
+    (h : ∀ i, deriv (fun t : ℂ => thetaConstantAtLevel M (τ + t • Δ) i) 0 = s * thetaConstantAtLevel M τ i) : Δ = 0 := by
   classical
   obtain ⟨f, hf⟩ := hIndexJ τ hτ
   have key : ∀ c : ThetaCharacteristic g M, thetaConstant M τ c * -s +
@@ -148,7 +148,7 @@ theorem direction_eq_zero_of_deriv_proportional (hIndexJ : ∀ τ : CoordinateFa
   simp [symmetricMatrixOfCoords]
 
 omit [NeZero M] in
-theorem theta_related_of_mem_level {γ : SubFamily g} (h : γ ∈ diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
+theorem theta_related_of_mem_level {γ : SubFamily g} (h : γ ∈ diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M (act2 γ.1 τ)) := by
   have hS := symplectic_action_well_defined2 g
   have hM := siegel_action_properties2 g
   induction h using Subgroup.closure_induction with
@@ -205,11 +205,11 @@ theorem theta_base_exists : ThetaBaseEventually := by
         refine Finset.sum_eq_zero fun k _ => ?_
         obtain ⟨Q, hQ, hQHomog⟩ := ConeMap.isForm_comp_linear (homogeneousComponent_isHomogeneous k P) (toScaledCoord (g := g) (M := M))
         refine (hQHomog x).trans (hP k Q hQ fun τ hτ => (hQHomog _).symm.trans ?_)
-        show eval (toScaledCoord (bound_of_combined_polynomial_families M τ)) _ = 0
+        show eval (toScaledCoord (thetaConstantAtLevel M τ)) _ = 0
         rw [rescale_theta_eq_constant]
         exact eval_homogeneous_component_eq_zero P _ (fun s => hHomogeneous _ ⟨τ, hτ, s, rfl⟩) k)
       ⟨_, (frame_set_iff_map T).1 (mem_halfCharacteristicSets.1 hT), fun h0 => hx (by rw [prod_eq, h0, mul_zero])⟩
-    have e' : x = s • bound_of_combined_polynomial_families M τ := rescale_injective (by rw [map_smul, rescale_theta_eq_constant]; exact e)
+    have e' : x = s • thetaConstantAtLevel M τ := rescale_injective (by rw [map_smul, rescale_theta_eq_constant]; exact e)
     refine ⟨τ, hτ, s, fun h0 => hx ?_, e'⟩
     obtain ⟨i, hi⟩ : T.Nonempty := Finset.card_pos.1 (by rw [card_frame_set_eq (mem_halfCharacteristicSets.1 hT)]; positivity)
     exact Finset.prod_eq_zero hi (by rw [e', h0, zero_smul, Pi.zero_apply])

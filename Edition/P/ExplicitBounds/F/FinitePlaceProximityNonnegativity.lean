@@ -1,6 +1,8 @@
 /- Reading edition
-Uses the ultrametric bound for dot products to prove nonnegativity of local logarithmic
-ratios and the normalized sum of their truncated contributions.
+Uses the ultrametric bound for dot products to prove nonnegativity of local
+logarithmic ratios and of the normalized sum of their truncated contributions.
+The cap term in the truncated sum is nonnegative on its own. The log ratio
+uses the convention that a zero denominator gives a zero logarithm.
 -/
 
 import P.Roth.G.GeneralPositionFrameCountingStatements

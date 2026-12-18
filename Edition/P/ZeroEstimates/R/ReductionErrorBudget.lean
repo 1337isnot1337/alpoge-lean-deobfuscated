@@ -71,7 +71,7 @@ theorem exists_reduction_error_bound : ∃ c : ℝ, 0 ≤ c ∧ ∀ {k : ℕ} (E
     have hLowerC3 := AuxSum.scaledExpansionCost_one_le h hc3 E hHp
     have hLowerC1 := AuxSum.mul_heightBound_le_scaledCost h (c := c1) E hHp
     have hFactorNonneg : (0 : ℝ) ≤ 2 * (E.degree2 : ℝ) + 1 := by positivity
-    have hScaledLe : (2 * (E.degree2 : ℝ) + 1) * -h.normalizedDegreeScore (E.product_le_sections (j + 1)) ≤ (2 * (E.degree2 : ℝ) + 1) * AuxSum.expansionHeightBound h c1 E :=
+    have hScaledLe : (2 * (E.degree2 : ℝ) + 1) * -h.normalizedDegreeScore (E.sectionSubmodule (j + 1)) ≤ (2 * (E.degree2 : ℝ) + 1) * AuxSum.expansionHeightBound h c1 E :=
       mul_le_mul_of_nonneg_left g1 hFactorNonneg
     have hsum : AuxSum.scaledExpansionCost h (2 * max 1 c1) E Hp + AuxSum.scaledExpansionCost h c2 E Hp + AuxSum.scaledExpansionCost h auxConst E Hp +
         AuxSum.scaledExpansionCost h slotLabels E Hp + AuxSum.scaledExpansionCost h widthFactor E Hp =

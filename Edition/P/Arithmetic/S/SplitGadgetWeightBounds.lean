@@ -16,11 +16,11 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
-private theorem mem_weightAtMost_of_le4 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : JetCoeffIndex K n ι} (h : A ∈ weightAtMost p _ K ω x)
+private theorem mem_weightAtMost_of_le4 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : UniformCoordPolynomial K n ι} (h : A ∈ weightAtMost p _ K ω x)
     (hxy : x ≤ y) : A ∈ weightAtMost p _ K ω y :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hxy
 
-private theorem prod_mem_weightAtMost5 {ι α : Type} {ω : ι → ℝ} (s : Finset α) (A : α → JetCoeffIndex K n ι) (d : α → ℝ)
+private theorem prod_mem_weightAtMost5 {ι α : Type} {ω : ι → ℝ} (s : Finset α) (A : α → UniformCoordPolynomial K n ι) (d : α → ℝ)
     (h : ∀ i ∈ s, A i ∈ weightAtMost p _ K ω (d i)) : ∏ i ∈ s, A i ∈ weightAtMost p _ K ω (∑ i ∈ s, d i) := by
   classical
   induction s using Finset.induction_on with
@@ -29,7 +29,7 @@ private theorem prod_mem_weightAtMost5 {ι α : Type} {ω : ι → ℝ} (s : Fin
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     exact mul_mem_weightAtMost (h a (Finset.mem_insert_self _ _)) (ih fun b hb => h b (Finset.mem_insert_of_mem hb))
 
-private theorem mul_mem_product_weight {ι : Type} {M : Submodule K (JetCoeffIndex K n ι)} {c c' : ℝ} {x y : JetCoeffIndex K n ι}
+private theorem mul_mem_product_weight {ι : Type} {M : Submodule K (UniformCoordPolynomial K n ι)} {c c' : ℝ} {x y : UniformCoordPolynomial K n ι}
     (hx : x ∈ M * weightAtMost p _ K 1 c) (hy : y ∈ weightAtMost p _ K 1 c') : x * y ∈ M * weightAtMost p _ K 1 (c + c') := by
   induction hx using Submodule.mul_induction_on' with
   | mem_mul_mem m hm d hd =>
@@ -39,12 +39,12 @@ private theorem mul_mem_product_weight {ι : Type} {M : Submodule K (JetCoeffInd
     rw [add_mul]
     exact add_mem hx hz
 
-private theorem relationSpace_mul_weight_mono2 {ι κ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) {b k : ℕ} {c c' : ℝ} (hb : b ≤ k)
+private theorem relationSpace_mul_weight_mono2 {ι κ : Type} (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) {b k : ℕ} {c c' : ℝ} (hb : b ≤ k)
     (hc : c ≤ c') : relationSpace p K n b r * weightAtMost p _ K 1 c ≤ relationSpace p K n k r * weightAtMost p _ K 1 c' :=
   mul_le_mul' (Submodule.map_mono (inf_le_inf_left _ fun _ h => mem_weightAtMost_of_le4 h (by exact_mod_cast hb)))
     fun _ h => mem_weightAtMost_of_le4 h hc
 
-private theorem squareThickening_mul_weight_mono {ι κ : Type} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (t : ℝ) {b k : ℕ} {c c' : ℝ} (hb : b ≤ k)
+private theorem squareThickening_mul_weight_mono {ι κ : Type} (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) (t : ℝ) {b k : ℕ} {c c' : ℝ} (hb : b ≤ k)
     (hc : c ≤ c') : squareThickening p K n t b r * weightAtMost p _ K 1 c ≤ squareThickening p K n t k r * weightAtMost p _ K 1 c' :=
   mul_le_mul' (Submodule.map_mono (inf_le_inf_left _ fun _ h => mem_weightAtMost_of_le4 h (by exact_mod_cast hb)))
     fun _ h => mem_weightAtMost_of_le4 h hc
@@ -54,7 +54,7 @@ private def uniformWittCoordIdx {ι : Type} (l : ι) (j : ℕ) (h : j < n) : Coo
 private theorem frobeniusCoord_mem_weight_one {ι : Type} (hn : 0 < n) (l : ι) :
     (wittVariables p (fun _ : ι => n) K l).coeff 0 ^ p ^ (n - 1) ∈ weightAtMost p _ K 1 1 := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
-  have hu : (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (uniformWittCoordIdx l 0 hn) : JetCoeffIndex K n ι) := dif_pos hn
+  have hu : (wittVariables p (fun _ : ι => n) K l).coeff 0 = (X (uniformWittCoordIdx l 0 hn) : UniformCoordPolynomial K n ι) := dif_pos hn
   rw [hu, X_pow_eq_monomial]
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   rw [Finset.mem_singleton.1 (support_monomial_subset ha), indexWeight, Finsupp.weight_apply,
@@ -85,12 +85,12 @@ private theorem frobeniusConstantCoeff_apply2 {S : Type} [CommRing S] [CharP S p
 
 private theorem denominatorPower_mem_weight [CharP K p] {α β : Type} (hn : 0 < n) {den : MvPolynomial α (WittVector p K)}
     {N : ℕ} (hden : den.totalDegree ≤ N) : denominatorFrobeniusPower p K n (β := β) den ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 N := by
-  have key : denominatorFrobeniusPower p K n (β := β) den = ((frobeniusConstantCoeff4 p n (JetCoeffIndex K n (α ⊕ β))).comp
+  have key : denominatorFrobeniusPower p K n (β := β) den = ((frobeniusConstantCoeff4 p n (UniformCoordPolynomial K n (α ⊕ β))).comp
       (evalWittPolynomial p K fun a => wittVariables p (fun _ : α ⊕ β => n) K (.inl a))) den := rfl
   rw [key, evalWittPolynomial, comp_eval₂Hom, coe_eval₂Hom, eval₂_eq]
   refine Submodule.sum_mem _ fun m hm => ?_
-  have hc : ((frobeniusConstantCoeff4 p n (JetCoeffIndex K n (α ⊕ β))).comp (WittVector.map (algebraMap K (JetCoeffIndex K n (α ⊕ β)))))
-      (den.coeff m) = algebraMap K (JetCoeffIndex K n (α ⊕ β)) ((den.coeff m).coeff 0 ^ p ^ (n - 1)) := by
+  have hc : ((frobeniusConstantCoeff4 p n (UniformCoordPolynomial K n (α ⊕ β))).comp (WittVector.map (algebraMap K (UniformCoordPolynomial K n (α ⊕ β)))))
+      (den.coeff m) = algebraMap K (UniformCoordPolynomial K n (α ⊕ β)) ((den.coeff m).coeff 0 ^ p ^ (n - 1)) := by
     rw [RingHom.comp_apply, frobeniusConstantCoeff_apply2, WittVector.map_coeff, map_pow]
   rw [hc, ← Algebra.smul_def]
   refine Submodule.smul_mem _ _ (mem_weightAtMost_of_le4 (prod_mem_weightAtMost5 _ _ (fun i => (m i : ℝ) * 1)
@@ -180,7 +180,7 @@ theorem split_gadget_statement : LocalDivisibilityByLift := by
     have hX : D p K I (T (P ^ (a + (c + 1)))) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ a * B =
         D p K I (T (P ^ (a + (c + 1)) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * R ^ (a + (c + 1)))) := by
       rw [hBSpec, hTEval, map_sub]
-    have hsplit : ∀ Y : JetCoeffIndex K n (α ⊕ β), denominatorFrobeniusPower p K n (β := β) den ^ E * Y =
+    have hsplit : ∀ Y : UniformCoordPolynomial K n (α ⊕ β), denominatorFrobeniusPower p K n (β := β) den ^ E * Y =
         denominatorFrobeniusPower p K n (β := β) den ^ (n * (b - (c + 1)) * (c + 1)) * Y * denominatorFrobeniusPower p K n (β := β) den ^ (E - e) := by
       intro Y
       rw [he] at heLe ⊢

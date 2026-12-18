@@ -27,8 +27,8 @@ theorem bracket2 (h : flagWeightsSatisfy (s.affineLineGrading j) x) (h' : flagWe
 theorem scaleChain {ι : Type} {t : Finset ι} {f : ι → ℂ} (c : #t ≤ s.affineLineGrading j) (h : ∀ a ∈ t, flagWeightsSatisfy (s.affineLineGrading j) (f a)) : flagWeightsSatisfy (s.affineLineGrading (j + 1)) (∑ a ∈ t, f a) :=
   alg_bound_mono (bounded_sum4 c h) (s.intStep j 4)
 theorem traceOrthogonalCenter {c : ℤ} (h : |c| ≤ s.affineLineGrading j) : flagWeightsSatisfy (s.affineLineGrading j) (c : ℂ) := of_int_cast_abs_le h (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j))
-theorem o153732 {c : ℕ} (h : c ≤ s.affineLineGrading j) : flagWeightsSatisfy (s.affineLineGrading j) (c : ℂ) := Int.cast_natCast (R := ℂ) c ▸ traceOrthogonalCenter (by simpa using h)
-theorem weight_one : flagWeightsSatisfy (s.affineLineGrading j) (1 : ℂ) := Nat.cast_one (R := ℂ) ▸ o153732 (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j))
+theorem natCast_has_bounded_annihilator {c : ℕ} (h : c ≤ s.affineLineGrading j) : flagWeightsSatisfy (s.affineLineGrading j) (c : ℂ) := Int.cast_natCast (R := ℂ) c ▸ traceOrthogonalCenter (by simpa using h)
+theorem weight_one : flagWeightsSatisfy (s.affineLineGrading j) (1 : ℂ) := Nat.cast_one (R := ℂ) ▸ natCast_has_bounded_annihilator (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j))
 theorem hUnitPoint : flagWeightsSatisfy (s.affineLineGrading j) (0 : ℂ) := bounded_zero3 (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j))
 theorem hbStep (h : flagWeightsSatisfy (s.affineLineGrading j) x) (h' : flagWeightsSatisfy (s.affineLineGrading j) y) : flagWeightsSatisfy (s.affineLineGrading (j + 2)) (x - y) := by
   simpa [sub_eq_add_neg] using bracket2 (up h) (segmentProfile (traceOrthogonalCenter (c := -1) (by simpa using eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j) (k := 1))) h')
@@ -37,11 +37,11 @@ theorem weight_pow {n : ℕ} (h : flagWeightsSatisfy (s.affineLineGrading j) x) 
   simpa using alg_bound_mono (bounded_prod3 (s := range n) (f := fun _ => x) ((card_range n).trans_le c) fun _ _ => h) (s.intStep j 4)
 end
 variable {F G : Sc} {R : ℕ} {E : TriBits}
-theorem fin (h : DominatesIterates F G) (b : ContainsSpecialLinear2 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
-theorem leading_block_matrix_bound (g : GroundRelation F) (R : ℕ) : A 1 R ≤ F R := aLeM g (j := 1) (n := 1) (by omega) R
+theorem fin (h : DominatesIterates F G) (b : ScaleAtLeast65536 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
+theorem leading_block_matrix_bound (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : A 1 R ≤ F R := aLeM g (j := 1) (n := 1) (by omega) R
 theorem IsBoundedIntegral.up {R' : ℕ} (h : IsBoundedIntegral R E) (l : R ≤ R') : IsBoundedIntegral R' E := h.trans (adjoin.mono _ _ _ fun _ a => ⟨a.1, alg_bound_mono a.2 l⟩)
 
-theorem gen (b : ContainsSpecialLinear2 R) (h : IsBoundedIntegral R E) : ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ IsIntegral ℤ ζ ∧ adjoin ℚ {ζ} = E ∧ FiniteDimensional ℚ E ∧
+theorem gen (b : ScaleAtLeast65536 R) (h : IsBoundedIntegral R E) : ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ IsIntegral ℤ ζ ∧ adjoin ℚ {ζ} = E ∧ FiniteDimensional ℚ E ∧
     finrank ℚ E ≤ A 1 R := by
   obtain ⟨-, -, ζ, hOneLeZ2, dvd_of_hat_eq_zero, hAdjoinEq5, -, hGen14⟩ := AuxiliaryGaloisFields.bounded_primitive_element EqualityExpansion.algebraic_height_properties R {z ∈ E | flagWeightsSatisfy R z} b fun _ => And.right
   rw [show adjoin ℚ {z ∈ E | flagWeightsSatisfy R z} = E from le_antisymm (adjoin_le_iff.2 fun _ => And.left) h] at hAdjoinEq5 hGen14
@@ -103,7 +103,7 @@ theorem exists_int_combo_with_signs {X : ℕ} (K : GaloisTraceDual E) (d : K.d �
     rcases eq_or_eq_neg_of_abs_eq (e t) with q | q <;> rw [q] <;> linarith
 
 section
-variable (g : GroundRelation F) (lin : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) {j : ℕ} (h : IsBoundedIntegral ((scaleOfGrowthBound g b).affineLineGrading j) E)
+variable (g : MonotoneWithAckermannLowerBound F) (lin : BoundedLinearSystemSolutions F) (b : ScaleAtLeast65536 R) {j : ℕ} (h : IsBoundedIntegral ((scaleOfGrowthBound g b).affineLineGrading j) E)
 include lin h
 theorem exists_galois_basis : ∃ K : GaloisTraceDual E, K.d ≤ (scaleOfGrowthBound g b).affineLineGrading (j + 3) ∧ IsIrreducibleClosed ((scaleOfGrowthBound g b).affineLineGrading (j + 3)) K.a ∧ IsIrreducibleClosed ((scaleOfGrowthBound g b).affineLineGrading (j + 3)) K.b := by
   classical
@@ -183,7 +183,7 @@ theorem exists_scalar_mul_integral_poly : ∃ α ∈ E, flagWeightsSatisfy ((sca
     (s := univ.image fun p : Fin K.d × Fin K.d => (K.s p.1 δ * K.s p.1 θ - K.s p.2 δ * K.s p.2 θ) / (K.s p.2 δ - K.s p.1 δ))
     (card_image_le.trans_lt (by simp [card_image_of_injective _ Nat.cast_injective]))
   obtain ⟨N, n, rfl⟩ := mem_image.1 u
-  refine ⟨δ * (θ + N), mul_mem d1 (add_mem hThetaCondition (_root_.natCast_mem E N)), segmentProfile (up d3) (bracket2 hThetaAux (o153732 ((Nat.lt_succ_iff.1 (mem_range.1 n)).trans
+  refine ⟨δ * (θ + N), mul_mem d1 (add_mem hThetaCondition (_root_.natCast_mem E N)), segmentProfile (up d3) (bracket2 hThetaAux (natCast_has_bounded_annihilator ((Nat.lt_succ_iff.1 (mem_range.1 n)).trans
     ((val_prod_le_add d d).trans (((scaleOfGrowthBound g b).intStep _ 1).trans (scaleOfGrowthBound g b).up))))), by simp [d2, hFirstTerm2], fun σ τ e x m => ?_⟩
   simp only [map_mul, map_add, map_natCast] at e
   have e1 : τ δ = σ δ := by_contra fun z => by
@@ -199,7 +199,7 @@ theorem exists_scalar_mul_integral_poly : ∃ α ∈ E, flagWeightsSatisfy ((sca
   linear_combination (p1 + mul_left_cancel₀ z p2) / 2
 end
 
-theorem number_field_bounds (h : DominatesIterates F G) (lin : GaloisAnnihilatorHeightBound F) : NumberFieldBounds3 G := fun R E b u => by
+theorem number_field_bounds (h : DominatesIterates F G) (lin : BoundedLinearSystemSolutions F) : BoundedNumberFieldAndConjugates G := fun R E b u => by
   obtain ⟨-, -, -, -, f, d⟩ := gen b u
   replace u : IsBoundedIntegral ((scaleOfGrowthBound h.1 b).affineLineGrading 0) E := u
   refine ⟨f, d.trans ((leading_block_matrix_bound h.1 R).trans (fin h b 1)), (exists_galois_basis h.1 lin b u).imp fun K k => ⟨k.1.trans (fin h b _), fun i => alg_bound_mono (k.2.1 i) (fin h b _),

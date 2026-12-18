@@ -35,7 +35,7 @@ theorem exists_derivation_factor {K Ω : Type} [Field K] [IsAlgClosed K] [CharZe
     Derivation.liftKaehlerDifferential_comp_D] at this
   exact this.symm.trans (mul_comm _ _)
 
-theorem scale_transfer_props {Ω : Type} [Field Ω] {μ ν v c a b : Ω} {k : ℕ} (m : μ ≠ 0) (n : ν ≠ 0) :
+theorem div_pow_mul_div_eq_scaled {Ω : Type} [Field Ω] {μ ν v c a b : Ω} {k : ℕ} (m : μ ≠ 0) (n : ν ≠ 0) :
     (v / c) ^ k * b / a = (μ * v / c) ^ k * (ν * b) / (μ ^ k * ν * a) := by
   rw [← mul_div_mul_left ((v / c) ^ k * b) a (mul_ne_zero (pow_ne_zero k m) n), mul_div_assoc μ, mul_pow]
   ring
@@ -66,7 +66,7 @@ theorem derivationTransfer_of_systemLift (h : WithSystemLift) : CurveHeightHypot
   · rw [Ultrafilter.eventually_not, ← hl.2, ← hLimSpec, hRingSpec]
     simp [x0, n0]
   · push_cast
-    rw [scale_transfer_props x0 n0, ← hd, ← hRingSpec, ← hValSpec, hLimSpec, hTLast, hvEq, hc, hδ, ultraproduct_div hl, ← map_pow, ← map_mul, ultraproduct_div hl]
+    rw [div_pow_mul_div_eq_scaled x0 n0, ← hd, ← hRingSpec, ← hValSpec, hLimSpec, hTLast, hvEq, hc, hδ, ultraproduct_div hl, ← map_pow, ← map_mul, ultraproduct_div hl]
     rfl
 
 end ArithmeticCore.Pipeline.CurveHeightHypotheses

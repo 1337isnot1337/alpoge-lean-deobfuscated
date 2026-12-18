@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.T
 open SupplementaryConditions.K
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open MvPolynomial hiding funext
 open Matrix hiding map
 open Module (finrank)
@@ -27,7 +27,7 @@ theorem height_growth_lower_bound {f : HomogeneousSelfMap K N e} (e1 : 1 ≤ e) 
       obtain ⟨A, -, w⟩ := SupplementaryConditions.X.finite_span_of_slot_degree_bounds (f.map s) e1 (Nat.le_add_right _ _) (isHomogeneous_X_pow i _)
       exact Ideal.mem_span_range_iff_exists_fun.2 ⟨A, w.symm⟩) (h.map s) ((generalPosition_image_iff s).2 g) (a.map s) (b.map s)
     fun w => z0 (by rw [w]; exact funext fun _ => map_zero j)
-theorem exists_bounded_layered_coeffs (C : Orthogonal2 σ m) {X : Set (CoordSpace K 1)} (hGeneral : GeneralPosition2 (2 * m) X) (a : ActiveKeysBounded V X) (g : GL (Fin 3) Qbar) (topColumn : 0 ≤ U)
+theorem exists_bounded_layered_coeffs (C : ParametrizedPlaneCurve σ m) {X : Set (CoordSpace K 1)} (hGeneral : GeneralPosition2 (2 * m) X) (a : ActiveKeysBounded V X) (g : GL (Fin 3) Qbar) (topColumn : 0 ≤ U)
     (b : ∀ t ∈ X, absLogHeight2 (g.1 *ᵥ C.point2 (σ ∘ t)) ≤ U) : ∃ (c : LayeredIndex m → Qbar) (r : Qbar), r ≠ 0 ∧
       (∀ t, (fun i => eval t (combinedForm c i)) = r • g.1 *ᵥ C.point2 t) ∧
       absLogHeight2 c ≤ 3 * (m + 1) ^ 2 * (U + m * V) + (3 * (m + 1) ^ 2) ^ 2 := by
@@ -65,7 +65,7 @@ theorem exists_bounded_layered_coeffs (C : Orthogonal2 σ m) {X : Set (CoordSpac
         exact congrArg j ((mul_comm _ _).trans ((sub_eq_zero.1 ((cross_dotProduct_eq _ _ _ _ _).symm.trans (v2 (⟨t, x⟩, n, i)))).trans
           (mul_comm _ _)))
       simp only [map_sub, map_mul, aeval_eq_bind₁, w, this, mulVec_smul, mulVec_mulVec, g.inv_mul, one_mulVec, eval_map,
-        Pi.smul_apply, smul_eq_mul, Orthogonal2.point2]
+        Pi.smul_apply, smul_eq_mul, ParametrizedPlaneCurve.point2]
       ring))
   have k : ∀ t, (fun i => eval t (combinedForm (j ∘ v) i)) = r • g.1 *ᵥ C.point2 t := fun t => by
     rw [← mulVec_smul, show r • C.point2 t = _ from funext fun i => ((w t i).symm.trans ((congrArg _ (hr i)).trans (by
@@ -74,7 +74,7 @@ theorem exists_bounded_layered_coeffs (C : Orthogonal2 σ m) {X : Set (CoordSpac
     (MvPolynomial.funext fun t => by simpa [z] using congrFun (k t) i))), k, (SupplementaryConditions.X.absHeight_of_numberField j v).trans_le ?_⟩
   simpa [logHouse] using v3
 omit [NumberField K] in
-theorem q_dvd_of_associated_map {m' : ℕ} (C : Orthogonal2 σ m) (C' : Orthogonal2 σ m') (h : Associated (map σ C.q) (map σ C'.q)) : C.q ∣ C'.q := by
+theorem q_dvd_of_associated_map {m' : ℕ} (C : ParametrizedPlaneCurve σ m) (C' : ParametrizedPlaneCurve σ m') (h : Associated (map σ C.q) (map σ C'.q)) : C.q ∣ C'.q := by
   obtain ⟨u, h⟩ := h
   obtain ⟨r, -, e⟩ := isUnit_iff_eq_C_of_isReduced.1 u.isUnit
   obtain ⟨μ, n⟩ := ne_zero_iff.1 C.prime.ne_zero

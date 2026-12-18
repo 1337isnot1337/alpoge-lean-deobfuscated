@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -75,10 +75,10 @@ theorem mul_inverse_block_eq_transpose_action_mul (h2 : GramDeterminantBounds) (
 theorem abs_J_entry_le_one : ∀ i k, |J (Fin g) ℝ i k| ≤ 1 := fun i k => by
   simpa only [mul_one] using (abs_J_mul_entry_le (A := 1) (a := 1) (fun i k => by rw [one_apply]; split_ifs <;> simp) i k).1
 
-variable (f : hErrorNonneg2.Frame) (routing_lower_bound : JacobiGroupLiftStatement) (hLevelProps : MixedCoordinateStatement)
+variable (f : ThetaAndLieBounds.Frame) (routing_lower_bound : JacobiGroupLiftStatement) (hLevelProps : MixedCoordinateStatement)
 include f hLevelProps
 
-theorem action_on_grid_components {γ : SubFamily (g + r)} {γ₀ : SubFamily g} {b c} (hc : c.IsSymm) (e : intToRat γ.1 = group_compatibility_of_lifts (intToRat γ₀.1) b c) {T : CoordinateFamily (g + r)}
+theorem action_on_grid_components {γ : SubFamily (g + r)} {γ₀ : SubFamily g} {b c} (hc : c.IsSymm) (e : intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) b c) {T : CoordinateFamily (g + r)}
     (hT : T ∈ siegelBlockMatrices g r) : act2 γ.1 T ∈ siegelBlockMatrices g r ∧ tau2 (act2 γ.1 T) = act2 γ₀.1 (tau2 T) ∧
       lowerUnit (act2 γ.1 T) = intMatrixToReal2 γ₀.1 * lowerUnit T + realMatrix b ∧
       hSignSq (act2 γ.1 T) = hSignSq T + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (intMatrixToReal2 γ₀.1 * lowerUnit T)) := by
@@ -93,7 +93,7 @@ theorem action_on_grid_components {γ : SubFamily (g + r)} {γ₀ : SubFamily g}
 
 include routing_lower_bound
 omit f hLevelProps in
-theorem symm_of_fixes_low {γ : SubFamily (g + r)} (h : FixesLowVectors γ) {γ₀ b c} (e : intToRat γ.1 = group_compatibility_of_lifts γ₀ b c) : c.IsSymm := by
+theorem symm_of_fixes_low {γ : SubFamily (g + r)} (h : FixesLowVectors γ) {γ₀ b c} (e : intToRat γ.1 = jacobiBlockMatrix γ₀ b c) : c.IsSymm := by
   obtain ⟨γ', -, b', c', s, e'⟩ := (((routing_lower_bound g r).1 ℚ).1 _).1 ((routing_lower_bound g r).2.2.1 γ h).1
   have k := (reindex _ _).injective (e.symm.trans e')
   rw [fromBlocks_inj, fromBlocks_inj] at k
@@ -137,16 +137,16 @@ theorem exists_finite_reducing_set {M R : ℕ} (G : GrowthBounds.Good g M R) (hr
   obtain ⟨c, -, -, hConstSpec, c0, hcR, -⟩ := GrowthBounds.exists_bounded_theta_constants G
   obtain ⟨c', hNewConstSpec, c1, hNewConstBound⟩ := explicit_reduced_metric_bounds g c c0 R hR hκ hcR
   have p2 : (0 : ℝ) < GrowthBounds.E 2 R := Nat.cast_pos.2 (lt_of_lt_of_le (by norm_num) (hR.E 2))
-  obtain ⟨C, hConstBound, hMatrixEstimate⟩ := paired_lie_bounds_of_inputs (κ := SymplecticIndex g) f.nestedBound4 (inv_pos.2 p2) (hR.E 2) (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero hR (by
+  obtain ⟨C, hConstBound, hMatrixEstimate⟩ := paired_lie_bounds_of_inputs (κ := SymplecticIndex g) f.nestedBound4 (inv_pos.2 p2) (hR.E 2) (GrowthBounds.up (GrowthBounds.le_E_one_of_Le hR (by
     simp only [Fintype.card_sum, Fintype.card_fin]; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))) (inv_inv _).le
   rw [GrowthBounds.E_comp] at hConstBound
   obtain ⟨Γ, S1, hGammaFamilySpec⟩ := count2 (GrowthBounds.E 10 R) (fun (d : SymplecticIndex g × SymplecticIndex g ⊕ SymplecticIndex g × Fin r ⊕ Fin r × Fin r → ℤ) (γ : SubFamily (g + r)) =>
-    intToRat γ.1 = group_compatibility_of_lifts (intToRat (of fun i j => d (.inl (i, j)))) ((of fun i j => d (.inr (.inl (i, j)))).map Int.cast)
+    intToRat γ.1 = jacobiBlockMatrix (intToRat (of fun i j => d (.inl (i, j)))) ((of fun i j => d (.inr (.inl (i, j)))).map Int.cast)
       ((2 : ℚ)⁻¹ • (of fun i j => d (.inr (.inr (i, j)))).map Int.cast))
     fun d p q a b => Subtype.ext (intToRat_injective (a.trans b.symm))
   have io := GrowthBounds.hMeetEstimate hR hκ
   have hTowerZero := GrowthBounds.le_E 0 R
-  refine ⟨Γ, S1.trans (GrowthBounds.exists_power_series_correction (k := 11) hR (by
+  refine ⟨Γ, S1.trans (GrowthBounds.le_E_succ_of_Le (k := 11) hR (by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     have := GrowthBounds.le_E_of_le 11 hκ; have := GrowthBounds.le_E_of_le 11 hr; have := GrowthBounds.up (k := 11) (le_refl (GrowthBounds.E 10 R)); repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound)), fun T hT t1 t2 hInputSpec => ?_⟩
   obtain ⟨γ, hγ, j⟩ : ∃ γ, FixesLowVectors γ ∧ JordanSl2Decomposition (act2 γ.1 T) := by

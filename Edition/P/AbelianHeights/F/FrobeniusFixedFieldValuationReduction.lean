@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -233,4 +233,4 @@ theorem frobenius_reduction_of_point_lift : FrobeniusReductionFromLift := by
           exact hN'
         exact hres (liftedHom y) (intoO (liftHom y)) (congr_arg (fun q => q.hom y) (Spec.map_injective h2))
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

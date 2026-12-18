@@ -35,11 +35,11 @@ theorem bounded_relation_with_support : CoreFoundations → IntegralModelHeightR
     fun σ N n d K _ _ S sz I hI => ?_⟩
   obtain ⟨D, l, γ, t, G, t0, t1, e, m, gt, go⟩ := hGGe σ N n d K S I (by omega) hI
   have nz : ∀ w ∈ S, Ideal.absNorm w.asIdeal ≠ 0 := fun w _ => mt Ideal.absNorm_eq_zero_iff.1 w.ne_bot
-  obtain ⟨L, R, _, _, _, _, _, x, u, χ, a1, a2, a3, hIterAckFour, hIterAckFive, hIterAckSix, a7⟩ := ge (σ + g σ + g σ) N n D _ _ K G (by omega)
+  obtain ⟨L, R, _, _, _, _, _, x, u, χ, a1, a2, a3, hRelationNeZero, hRelationVanishes, hRelationDegree, a7⟩ := ge (σ + g σ + g σ) N n D _ _ K G (by omega)
     (Nat.mul_pos t0 (Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.2 nz))) (e.symm ▸ m) gt go
   rw [e, (o.move N K I γ).2.2.2.2.2.1] at a2
   have c := Nat.le_mul_of_pos_right (f (σ + g σ + g σ)) (Nat.succ_pos ((σ + σ) ^ (g σ + 1)))
-  refine ⟨L, R, _, ‹_›, _, _, _, _, u, χ, a1.trans c, IteratedBounds2.isFunctionField_mulVec_of_move2 o a2, a3, hIterAckFour, hIterAckFive, hIterAckSix.trans c, fun α => (a7 α).trans ?_⟩
+  refine ⟨L, R, _, ‹_›, _, _, _, _, u, χ, a1.trans c, IteratedBounds2.isFunctionField_mulVec_of_move2 o a2, a3, hRelationNeZero, hRelationVanishes, hRelationDegree.trans c, fun α => (a7 α).trans ?_⟩
   have r1 : 1 ≤ finrank ℚ K := finrank_pos
   have D1 : (1 : ℝ) ≤ |(discr K : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero K)
   have b := o.heightBound19 (g σ) 0 (finrank ℚ K) 0 0 _ 0 r1 D1
@@ -48,6 +48,6 @@ theorem bounded_relation_with_support : CoreFoundations → IntegralModelHeightR
   have q := ((Real.log_le_log (Nat.cast_pos.2 t0) t1).trans (le_mul_of_one_le_left (Real.log_nonneg (D1.trans b.1)) (Nat.one_le_cast.2 r1))).trans
     (b.2.2.2.2.2.2.2.2.trans (mul_le_mul p (add_le_add_left (le_add_of_nonneg_right s0) _) (add_nonneg zero_le_one (Real.log_nonneg D1)) (by positivity)))
   rw [Nat.cast_mul (f _), mul_assoc, Nat.cast_mul, Nat.cast_prod, Real.log_mul (Nat.cast_ne_zero.2 t0.ne') (Finset.prod_ne_zero_iff.2 fun w m => Nat.cast_ne_zero.2 (nz w m)),
-    Real.log_prod fun w m => Nat.cast_ne_zero.2 (nz w m), Nat.cast_succ, Nat.cast_pow, add_one_mul, SmoothHypersurfaces2.EffectiveCase2.discriminantBound5]
+    Real.log_prod fun w m => Nat.cast_ne_zero.2 (nz w m), Nat.cast_succ, Nat.cast_pow, add_one_mul, SmoothHypersurfaces2.EffectiveCase2.logConductorSize]
   exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
 end ProjectiveVarieties2.C

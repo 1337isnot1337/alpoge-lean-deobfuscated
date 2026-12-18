@@ -10,7 +10,7 @@ import P.PureShimura.G.GramFactorContinuityAndBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation
 open W (FrameworkConditions realSquareMatrix reindexRat hasBoundedDenominator IsReduced2)
 variable {D : Datum2} {r M : ℕ} [hr : Fact r.Prime] {α β : SquareMatrix D.n ℚ}
@@ -22,10 +22,10 @@ theorem exists_int_of_den_dvd4 {x : ℚ} {q : ℕ} (h : x.den ∣ q) : ∃ z : �
   h.elim fun c e => ⟨c * x.num, by rw [e, Nat.cast_mul, mul_right_comm, Rat.den_mul_eq_num]; push_cast; ring⟩
 theorem ad_map4 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : Vec2 D.n R) : (ad D.L R x).map φ = ad D.L S (φ ∘ x) := by
   ext; simp only [ad, map_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_mul, map_intCast, Function.comp]
-theorem padicCast_injective {n : ℕ} : Function.Injective (proj_mul_centralizer_eq_mul_proj (l := r) (n := n)) := Matrix.map_injective Rat.cast_injective
+theorem padicCast_injective {n : ℕ} : Function.Injective (toPadicSquareMatrix (l := r) (n := n)) := Matrix.map_injective Rat.cast_injective
 theorem mul_mem18 (a : α ∈ UniformResiduesBelowDepth D r M) (b : β ∈ UniformResiduesBelowDepth D r M) : α * β ∈ UniformResiduesBelowDepth D r M :=
   let ⟨_, c, e⟩ := (modular_uniform_below_budget r D M).mul_mem ⟨_, a, rfl⟩ ⟨_, b, rfl⟩
-  padicCast_injective (r := r) ((map_mul (criterion_of_coordinate_denominators ℚ_[r]) α β).trans e) ▸ c
+  padicCast_injective (r := r) ((map_mul (ratMatrixCastHom ℚ_[r]) α β).trans e) ▸ c
 theorem exists_inverse_mem (a : α ∈ UniformResiduesBelowDepth D r M) : ∃ β ∈ UniformResiduesBelowDepth D r M, α * β = 1 := by
   obtain ⟨h, β, B, i, a1, a2, a3, e⟩ := (mem_congruence_iff2 hr.1.pos).1 a
   have i' : realMatrix α * realMatrix β = 1 := by rw [← ratMatrixToReal_mul, i, realMatrix_one]
@@ -38,23 +38,23 @@ theorem realMatrix_mem_framework_of_mem (hPowLe45 : 3 < r) (inner_frame_apply_eq
   refine inner_frame_apply_eq_matrix_sum α (r ^ j) (equivariant_of_uniformResidues a) (((Nat.coprime_primes hr.1 Nat.prime_three).2 hPowLe45.ne').pow_left j) ?_
   rw [div_eq_inv_mul, mul_smul, Nat.cast_pow, e, Nat.cast_ofNat, inv_smul_smul₀ three_ne_zero]
   exact A.isIntegral.map (domainActionMatrix ℚ).toIntAlgHom
-theorem bounded_denominator_of_norm_le (a : α ∈ UniformResiduesBelowDepth D r M) {B : ℕ} (importedConstantZero : B ≠ 0) (h : ‖proj_mul_centralizer_eq_mul_proj (l := r) α‖ ≤ B) : hasBoundedDenominator (B * r) α := by
+theorem bounded_denominator_of_norm_le (a : α ∈ UniformResiduesBelowDepth D r M) {B : ℕ} (hBNeZero : B ≠ 0) (h : ‖toPadicSquareMatrix (l := r) α‖ ≤ B) : hasBoundedDenominator (B * r) α := by
   obtain ⟨-, _, _, -, a1, -⟩ := (mem_congruence_iff2 hr.1.pos).1 a
-  refine ⟨r ^ (Nat.log r B + 1), pow_pos hr.1.pos _, Nat.mul_le_mul_right r (Nat.pow_log_le_self r importedConstantZero), fun p q =>
+  refine ⟨r ^ (Nat.log r B + 1), pow_pos hr.1.pos _, Nat.mul_le_mul_right r (Nat.pow_log_le_self r hBNeZero), fun p q =>
     (exists_int_of_norm_le_one (mul_mem (natCast_mem _ _) (a1 p q)) ?_).elim fun z => den_dvd_of_mul_eq_int2 (pow_pos hr.1.pos _)⟩
   rw [Rat.cast_mul, norm_mul, Rat.cast_natCast, Nat.cast_pow, norm_pow, Padic.norm_p, inv_pow, inv_mul_le_one₀ (pow_pos (Nat.cast_pos.2 hr.1.pos) _)]
   exact ((matrix_norm_le_iff (Nat.cast_nonneg B)).1 h p q).trans (by exact_mod_cast (Nat.lt_pow_succ_log_self hr.1.one_lt B).le)
-theorem norm_sub_one_le_of_mem_congruence {j : ℕ} {γ : IntGL D.n} (m : γ ∈ D.level2 (3 * r ^ j)) : ‖proj_mul_centralizer_eq_mul_proj (l := r) (queryKey γ) - 1‖ ≤ ‖(r : ℚ_[r])‖ ^ j := by
+theorem norm_sub_one_le_of_mem_congruence {j : ℕ} {γ : IntGL D.n} (m : γ ∈ D.level2 (3 * r ^ j)) : ‖toPadicSquareMatrix (l := r) (queryKey γ) - 1‖ ≤ ‖(r : ℚ_[r])‖ ^ j := by
   choose B hB using (((canonical_heights_holds3 D _).1 γ).1 m).2
   have e : γ.1 - 1 = ((r : ℤ) ^ j) • ((3 : ℤ) • of B) := Matrix.ext fun p q => (hB p q).trans (by simp; ring)
-  rw [show proj_mul_centralizer_eq_mul_proj (queryKey γ) = domainActionMatrix ℚ_[r] γ.1 from LevelThreeApproximation.ratCast_intCast_eq_cast γ, ← (domainActionMatrix ℚ_[r]).map_one, ← map_sub, e, map_zsmul2, norm_smul]
+  rw [show toPadicSquareMatrix (queryKey γ) = domainActionMatrix ℚ_[r] γ.1 from LevelThreeApproximation.ratCast_intCast_eq_cast γ, ← (domainActionMatrix ℚ_[r]).map_one, ← map_sub, e, map_zsmul2, norm_smul]
   exact (mul_le_of_le_one_right (norm_nonneg _) (nz _)).trans_eq (by simp)
-theorem exists_congruence_preimage_of_close (hPowLe45 : 3 < r) (a : α ∈ UniformResiduesBelowDepth D r 3) {j : ℕ} (h : ‖proj_mul_centralizer_eq_mul_proj (l := r) α - 1‖ < ‖(r : ℚ_[r])‖ ^ j) : ∃ γ ∈ D.level2 (3 * r ^ j), queryKey γ = α := by
+theorem exists_congruence_preimage_of_close (hPowLe45 : 3 < r) (a : α ∈ UniformResiduesBelowDepth D r 3) {j : ℕ} (h : ‖toPadicSquareMatrix (l := r) α - 1‖ < ‖(r : ℚ_[r])‖ ^ j) : ∃ γ ∈ D.level2 (3 * r ^ j), queryKey γ = α := by
   obtain ⟨β, b, i⟩ := exists_inverse_mem a
   obtain ⟨-, _, B, -, a1, -, a3, e⟩ := (mem_congruence_iff2 hr.1.pos).1 a
   obtain ⟨-, _, _, -, b1, -⟩ := (mem_congruence_iff2 hr.1.pos).1 b
   obtain ⟨v, hvPos, n1, neg_one_zpow_mul_self3⟩ := exists_inverse_norm_le_one (h.trans_le (pow_le_one₀ hrZeroCond.le trace_duality_and_real_span.le))
-  obtain rfl : v = proj_mul_centralizer_eq_mul_proj β := (inv_eq_right_inv hvPos).symm.trans (inv_eq_right_inv ((map_mul (criterion_of_coordinate_denominators ℚ_[r]) α β).symm.trans (by rw [i, map_one])))
+  obtain rfl : v = toPadicSquareMatrix β := (inv_eq_right_inv hvPos).symm.trans (inv_eq_right_inv ((map_mul (ratMatrixCastHom ℚ_[r]) α β).symm.trans (by rw [i, map_one])))
   choose A hA using fun p q => exists_int_of_norm_le_one (a1 p q) ((matrix_norm_le_iff zero_le_one).1 n1 p q)
   choose A' hA' using fun p q => exists_int_of_norm_le_one (b1 p q) ((matrix_norm_le_iff zero_le_one).1 neg_one_zpow_mul_self3 p q)
   obtain rfl : α = domainActionMatrix ℚ (of A) := Matrix.ext hA
@@ -75,7 +75,7 @@ theorem exists_congruence_preimage_of_close (hPowLe45 : 3 < r) (a : α ∈ Unifo
   have e1 : (((of A - 1 : SquareMatrix D.n ℤ) p q : ℤ) : ℚ) = (3 : ℕ) * B p q :=
     congrFun₂ (show domainActionMatrix ℚ (of A - 1) = ((3 : ℕ) : ℚ) • B by rw [map_sub, map_one, e, add_sub_cancel_left]) p q
   have e2 := ((norm_lt_iff_entries (pow_pos hrZeroCond j)).1 h p q).le
-  rw [show proj_mul_centralizer_eq_mul_proj (domainActionMatrix ℚ (of A)) = domainActionMatrix ℚ_[r] (of A) from ratCast_intCast_matrix _, ← (domainActionMatrix ℚ_[r]).map_one, ← map_sub] at e2
+  rw [show toPadicSquareMatrix (domainActionMatrix ℚ (of A)) = domainActionMatrix ℚ_[r] (of A) from ratCast_intCast_matrix _, ← (domainActionMatrix ℚ_[r]).map_one, ← map_sub] at e2
   obtain ⟨k, z, hCoprimeRep⟩ := a3 p q
   have cp : ∀ k, IsCoprime ((3 : ℕ) : ℤ) (r ^ k) := fun k =>
     (Nat.isCoprime_iff_coprime.2 ((Nat.coprime_primes Nat.prime_three hr.1).2 hPowLe45.ne)).pow_right
@@ -146,4 +146,4 @@ theorem squareThickening (num : NumericalBounds) (tr : HasPairedFlagTransfer) (c
   rw [← hAdBound, ← hOneLe] at hOneLeCast
   nlinarith
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

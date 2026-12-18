@@ -117,7 +117,7 @@ theorem local_frame_reduction : LocalFrameReduction := by
   have huc : ∀ c : {i // i ∉ Set.range l}, u c.1 = y c.1 := by
     intro c
     simp only [u, ← embeddingSumComplEquiv_inr l c, Equiv.symm_apply_apply, Sum.elim_inr]
-  have hBinaryEq : φ (jacobianDet4 d u) = jacobianDet4 (δ ∘ l) fun m => iterDeriv (δ ∘ l) (witnessList m) (φ h) := by
+  have hMapDetEq : φ (jacobianDet4 d u) = jacobianDet4 (δ ∘ l) fun m => iterDeriv (δ ∘ l) (witnessList m) (φ h) := by
     rw [map_derivDet φ d δ hδ]
     refine derivDet_eq_of_dual_coords l δ _ _ (fun m => by rw [hul, map_iterDeriv φ d δ hδ]) ?_
     intro i hi j
@@ -129,14 +129,14 @@ theorem local_frame_reduction : LocalFrameReduction := by
     · exact Or.inr ⟨(witnessList m).map l, by simpa using (hlen m).trans_le hrn, by simp [u, hs]⟩
     · exact Or.inl ⟨c.1, by simp [u, hs]⟩
   · change O'.valuation (ρ' _) = 0
-    rw [← hBinaryEq, hRhoComm, h0, map_zero, map_zero]
+    rw [← hMapDetEq, hRhoComm, h0, map_zero, map_zero]
   · have hequiv : (O'.valuation.comap ι).IsEquiv O.valuation :=
       Valuation.isEquiv_of_val_le_one fun x => by
         rw [Valuation.comap_apply, ValuationSubring.valuation_le_one_iff,
           ValuationSubring.valuation_le_one_iff, ← hcomap, ValuationSubring.mem_comap]
     rw [← map_prod O.valuation, ← map_prod ρ, ← map_mul O.valuation, ← map_mul ρ]
     refine (hequiv _ _).1 ?_
-    simp only [Valuation.comap_apply, map_mul, ← hRhoComm, hBinaryEq]
+    simp only [Valuation.comap_apply, map_mul, ← hRhoComm, hMapDetEq]
     change v (φ (∏ i, u i)) ≤ v (φ h) * v (jacobianDet4 (δ ∘ l) fun m => iterDeriv (δ ∘ l) (witnessList m) (φ h))
     rw [map_prod, map_prod, ← (embeddingSumComplEquiv l).prod_comp, Fintype.prod_sum_type]
     simp only [embeddingSumComplEquiv_inl, embeddingSumComplEquiv_inr, hul, huc, map_iterDeriv φ d δ hδ]

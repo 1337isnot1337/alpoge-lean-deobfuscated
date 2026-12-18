@@ -118,17 +118,17 @@ lemma circuit_lookup_eq [Nonempty ι] {J K1 K2 : Type} [Fintype J] [Fintype K1] 
 
 lemma circuit_count_le {ι J : Type} [Fintype J] {w n : ℕ} {act : (ι → F) → J → F}
     (ha : ∀ j, DependsOnOneCoord (act · j)) (hIndexJ : card J < 2 ^ (w + 1)) (hn : n < 2 ^ (w + 1)) :
-    hasSizeBound (20 * (card J + 1) * (w + 1)) fun x => indicator2 (height_bound_of_offdiag (act x · = 1) (card J) ≤ n) := by
+    hasSizeBound (20 * (card J + 1) * (w + 1)) fun x => indicator2 (prefixCount (act x · = 1) (card J) ≤ n) := by
   haveI : Nonempty (ι ⊕ Fin (card J + 1) × Fin (w + 1)) := ⟨.inr (0, 0)⟩
-  have hct : ∀ x t, height_bound_of_offdiag (act x · = 1) t < 2 ^ (w + 1) := fun x t =>
+  have hct : ∀ x t, prefixCount (act x · = 1) t < 2 ^ (w + 1) := fun x t =>
     (card_le_univ _).trans_lt hIndexJ
   refine of_size_le (elim_unique_witness (indicator_and (prefix_count_circuit (act := fun y => act fun i => y (.inl i))
       (r := fun y t k => y (.inr (t, k))) (fun j => (ha j).reindex2 _) fun t k => DependsOnOneCoord.coord3 _)
     (Carry2.binary_lt_with_carry (w + 1) (a := fun y k => y (.inr (Fin.last _, k)))
       (b := fun _ => binaryDecode (w + 1) n) (ci := fun _ => 1) (co := fun _ => 1) (fun k => DependsOnOneCoord.coord3 _)
       (fun k => DependsOnOneCoord.const _) (DependsOnOneCoord.const _) (DependsOnOneCoord.const _)))
-    (fun x q => binaryDecode (w + 1) (height_bound_of_offdiag (act x · = 1) q.1) q.2) fun x b => ?_) ?_
-  · have hv' : ∀ t, binaryEncode (binaryDecode (w + 1) (height_bound_of_offdiag (act x · = 1) t)) = height_bound_of_offdiag (act x · = 1) t :=
+    (fun x q => binaryDecode (w + 1) (prefixCount (act x · = 1) q.1) q.2) fun x b => ?_) ?_
+  · have hv' : ∀ t, binaryEncode (binaryDecode (w + 1) (prefixCount (act x · = 1) t)) = prefixCount (act x · = 1) t :=
       fun t => binaryEncode_binaryDecode (hct x t)
     simp only [Sum.elim_inl, Sum.elim_inr]
     refine (and_congr_left' ⟨fun hb => funext fun q => congrFun (eq_binaryDecode_of_encode_eq (hb q.1)) q.2,

@@ -18,7 +18,7 @@ theorem height_properties_of_number_field_eq (m0 : FrobeniusNorm) (pair_matching
   have hd : ∀ a ∈ D.lieCenter U, ∀ x ∈ D'.X, IsKilledByAd D' x (α *ᵥ a) := fun a p x q => by
     obtain ⟨z, s, rfl⟩ := (basis_change_bijective_surjective h).2 q
     exact operator_model_map_hom h.2.2.1 ((c' a).1 p z s)
-  obtain ⟨β, hBetaSpec, rk, li, -, z, r⟩ := normalize_with_positions m0 pair_matching_compatibility hx inducedMap pa h.2.2 m m' c c' t fun a p => ⟨_, share_channel_self_of_annihilated m' (hd a p)⟩
+  obtain ⟨β, hBetaSpec, rk, li, -, z, r⟩ := exists_transported_adjoint_intertwiner m0 pair_matching_compatibility hx inducedMap pa h.2.2 m m' c c' t fun a p => ⟨_, share_channel_self_of_annihilated m' (hd a p)⟩
   obtain ⟨-, a', -, hLeftWitness, -⟩ := T.wf _ _ _ _ m
   obtain ⟨-, b', -, hTargetCondition, -⟩ := T'.wf _ _ _ _ m'
   obtain ⟨β', i, -⟩ := exists_inverse_of_rank_eq (rk.trans h.1) h.2.1

@@ -28,7 +28,7 @@ def ratio_scalar_descends (s t : B → ℝ≥0) (ω : logT B) : ℝ := ∑ β, (
 def lowerUnit (ω : logT B) (β : B) : ℝ := (ω β).1 + (ω β).2
 def ratIndicator [DecidableEq B] (T : Finset B) : B → ℝ≥0 := fun β => if β ∈ T then 1 else 0
 
-structure Orthogonal2 where
+structure AuxiliaryEstimateParameters where
   A : ℝ
   N : ℝ
   Δ : ℝ
@@ -37,8 +37,8 @@ structure Orthogonal2 where
   r : ℝ
   s : ℝ
 
-namespace Orthogonal2
-variable (P : Orthogonal2)
+namespace AuxiliaryEstimateParameters
+variable (P : AuxiliaryEstimateParameters)
 def admissibleRegion : Set (logT B) := {ω | ∀ β, P.A ≤ lowerUnit ω β ∧ 0 ≤ (ω β).2}
 def exceptionalRegion : Set (logT B) := P.admissibleRegion ∩ ({ω | ∃ β, P.A + P.Δ ≤ lowerUnit ω β} ∪ {ω | P.N ≤ ∑ β, (ω β).2})
 def sumStrip : Set (logT B) := {ω | ∀ β, P.A ≤ lowerUnit ω β ∧ lowerUnit ω β < P.A + P.Δ}
@@ -60,9 +60,9 @@ structure withinBounds (j : B → ℕ) (κ : ℝ) : Prop where
     |(coordinateFamily j κ).real (P.reflectedCoordSlice G) - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G)
   tail : (coordinateFamily j κ).real {ω | ∃ β, P.R ≤ (ω β).2} ≤ P.ε ^ 2 * (P.r * P.Δ ^ Fintype.card B)
   hSNonneg : 0 ≤ P.s
-  importedHeightGapProof : ∀ β, P.s ≤ (P.A + P.Δ) / (j β + 1) - 5 * P.N - 15
+  s_le_level_bound : ∀ β, P.s ≤ (P.A + P.Δ) / (j β + 1) - 5 * P.N - 15
   small : Real.exp (-P.s ^ 2 / (4 * κ)) * (3 * P.N) ^ Fintype.card B ≤ P.ε ^ 2 * P.Δ ^ Fintype.card B
-end Orthogonal2
+end AuxiliaryEstimateParameters
 
 def weightedSimplex (τ : B → ℝ) (c N : ℝ) : Set (B → ℝ) := {x | (∀ β, 0 ≤ x β) ∧ ∑ β, x β < N ∧ ∑ β, τ β * x β ≤ c}
 def simplex (B : Type) [Fintype B] (N : ℝ) : Set (B → ℝ) := weightedSimplex 0 0 N
@@ -96,10 +96,10 @@ namespace GeometricPoint2
 variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} (X : GeometricPoint2 p Ω j κ)
 def e : Set (logT B) → Ω.toSubmoduleModel.endomorphismAlgebra := (exists_cell_projections X.C).choose
 def grading_rep (D : ℕ) (k : B → ℤ) : Set (logT B) := {ω | ∀ β, ⌊(ω β).1 * (p : ℝ) ^ D⌋ = k β}
-def M (P : Orthogonal2) : Ω.Sub Unit := X.C.cell P.admissibleRegion
-def CoordPolynomial (P : Orthogonal2) : Ω.Sub Unit := X.C.cell P.exceptionalRegion
-def baseKernel (P : Orthogonal2) : Ω.Sub Unit := X.C.cell (P.admissibleRegion \ P.boundedStrip)
-def relativeMass (P : Orthogonal2) : ℝ := ValuedLattice.rel (X.M P) (X.CoordPolynomial P)
+def M (P : AuxiliaryEstimateParameters) : Ω.Sub Unit := X.C.cell P.admissibleRegion
+def CoordPolynomial (P : AuxiliaryEstimateParameters) : Ω.Sub Unit := X.C.cell P.exceptionalRegion
+def baseKernel (P : AuxiliaryEstimateParameters) : Ω.Sub Unit := X.C.cell (P.admissibleRegion \ P.boundedStrip)
+def relativeMass (P : AuxiliaryEstimateParameters) : ℝ := ValuedLattice.rel (X.M P) (X.CoordPolynomial P)
 def HasGradedPolynomialBlocks (D : ℕ) (F : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → Ω.toSubmoduleModel.endomorphismAlgebra) : Prop :=
   ∀ k k' : B → ℤ, ∃ co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Ω.toSubmoduleModel.endomorphismAlgebra,
     (∀ I ∈ co.support, ∀ β, (WittPolynomials.slotDegree p I β : ℤ) = (k β - k' β) * p ^ j β) ∧
@@ -152,7 +152,7 @@ structure GradedRepresentationLift {M : FiniteRankModel.{0} (PrimeFieldClosure2 
 
 def relativeDimensionGain (p : ℕ) (j : B → ℕ) (D : ℕ) (d : B → ℕ) (β : B) : ℝ := d β / (p : ℝ) ^ (D + j β)
 
-structure AsympMonotone {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (D : ℕ) where
+structure AsympMonotone {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} (X : GeometricPoint2 p Ω j κ) (P : AuxiliaryEstimateParameters) (D : ℕ) where
   N : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   a : GradedWittRepresentation N j
   lift : Ω.Sub Unit → N.Sub Unit

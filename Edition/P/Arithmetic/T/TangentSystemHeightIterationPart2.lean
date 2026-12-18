@@ -47,7 +47,7 @@ def BoundedTangentCoordinateExtension : Prop := ∀ (k : Type) [Field k] [Number
   isRegularAtPoint 𝓛 c a → IsCompatible4 𝓛 c a v → (∀ i, Bounded2 e (ξ i)) → (∀ i, a (𝓛.e i) ≠ 0) →
   ∃ (r : ℕ) (system2 : RationalPolynomialData (Fin 𝓛.s) r) (c' : system2.γ → k) (x : Fin 𝓛.s ⊕ Fin r → k) (V : _) (A : _)
     (f : {i // aeval a (ξ i) ≠ 0} → Fin 𝓛.s ⊕ Fin r), 0 < r ∧ 𝓛.s + r ≤ d + N + 1 ∧ system2.s = 𝓛.s ∧ system2.Size2 (2 * g + 1) ∧
-    height2 c' = height2 c ∧ FieldInequalityAt system2 c' x V A ∧ x ∘ .inl = a ∘ 𝓛.e ∧
+    height2 c' = height2 c ∧ IsTangentFrameAt system2 c' x V A ∧ x ∘ .inl = a ∘ 𝓛.e ∧
     (∀ i, x (f i) = aeval a (ξ i) ∧ ∀ j, V j (f i) = ∑ l, aeval a (pderiv l (ξ i)) * v j l) ∧
     ∀ l, ∃ P : MvPolynomial (Fin d) ℤ, Bounded2 e P ∧ x l = aeval a P
 

@@ -48,16 +48,16 @@ theorem localEvaluationBounds_of_le {C : ℝ} (hC : 920 ≤ C) : d.LocalEvaluati
   have hnn : ∀ v, norm2 (E.z v).center2 * norm2 (E.eval2 (intPairToRat p)).center2 ≤ R * (k * R) := fun v => by
     rw [← hSizeEqKR]; exact mul_le_mul (hCenteredNormLeR v) hfc dist_nonneg (Nat.cast_nonneg _)
   have hSumLe : ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
+      ∑ v, A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
         k * (k * (2 * Real.log (2 * (E.H : ℝ))) * (R * (k * R))) := by
     have : ∀ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-        A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + k * (2 * Real.log (2 * (E.H : ℝ))) * (R * (k * R)) := by
+        A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + k * (2 * Real.log (2 * (E.H : ℝ))) * (R * (k * R)) := by
       intro v
       have h1 := (hPartitionAux v).2.2 (E.eval2 (intPairToRat p)) (E.z v)
       have h3 : 0 ≤ (k : ℝ) * (2 * Real.log (2 * (E.H : ℝ))) := by positivity
       have := mul_le_mul_of_nonneg_left (hnn v) h3
       linarith
-    calc _ ≤ ∑ v, (A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
+    calc _ ≤ ∑ v, (A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
           k * (2 * Real.log (2 * (E.H : ℝ))) * (R * (k * R))) := Finset.sum_le_sum fun v _ => this v
       _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have hm := evaluation_error_bound_of_le hC k R E.H (fun h => by rw [← hTotalRadius2] at h; exact SupportReduction.one_le_height_of_totalRadius_pos E h)
@@ -83,7 +83,7 @@ theorem localEvaluationBounds_of_le {C : ℝ} (hC : 920 ≤ C) : d.LocalEvaluati
     have h5 := mul_le_mul_of_nonneg_left (hnn v) hL
     have hKMulLeCubeMul : (k : ℝ) * (R ^ 2 * Real.log (2 * (E.H : ℝ))) ≤ (k : ℝ) ^ 3 * (R ^ 2 * Real.log (2 * (E.H : ℝ))) :=
       mul_le_mul_of_nonneg_right (nat_cast_le_cube k) (by positivity)
-    have h7 := le_abs_self (A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v))
+    have h7 := le_abs_self (A.valuationPairingSum (E.u v p) (E.eval2 (intPairToRat p)) (E.z v))
     have hCubeSqLogNonneg : 0 ≤ (k : ℝ) ^ 3 * R ^ 2 * Real.log (2 * (E.H : ℝ)) := by positivity
     nlinarith
   · have hu0 : E.u v₀ p = p.1 := by simp [IntegralSupportData.u, hv₀]

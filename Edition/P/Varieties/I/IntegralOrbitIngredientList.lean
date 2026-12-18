@@ -20,7 +20,7 @@ def SmoothnessLaws : Prop := ∀ (N n : ℕ) (A : Type) [CommRing A] (I : Ideal 
 
 def algebraicDegreeBound : Prop := HasComputableWitness fun σ D => ∀ c ≤ σ, ∀ (F L : Type) [Field F] [CharZero F] [Field L] [Algebra F L]
   (G : Fin c → Poly2 c F) (x : Fin c → L) (t : Poly2 c F), (∀ j, (G j).totalDegree ≤ σ ∧ aeval x (G j) = 0) →
-  aeval x (exists_eval_det_ne_zero_of_indep G id id) ≠ 0 → t.totalDegree ≤ 1 →
+  aeval x (jacobianMinor G id id) ≠ 0 → t.totalDegree ≤ 1 →
     ∃ χ : Polynomial F, χ ≠ 0 ∧ χ.natDegree ≤ D ∧ Polynomial.aeval (aeval x t) χ = 0
 
 def JacobianPrimitiveElement : Prop := ∀ (N c D : ℕ) (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L]
@@ -34,7 +34,7 @@ def JacobianPrimitiveElement : Prop := ∀ (N c D : ℕ) (K L : Type) [Field K] 
     (∀ i ∉ Set.range κ, z i = φ (x i)) → ∑ i, φ (residue O (t i)) * (z i - φ (x i)) = 0 → z = φ ∘ x) →
     ∃ f ∈ I, ∃ m ≤ D, f.IsHomogeneous m ∧ ((∃ g ∈ I, eval₂ (residue O) x g ≠ 0) → eval₂ (residue O) x f ≠ 0) ∧
       ∀ G : Fin c → Poly2 N O, (∀ j, G j ∈ I) → (∀ g ∈ I, eval₂ (residue O) x g = 0) →
-        eval₂ (residue O) x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0 →
+        eval₂ (residue O) x (jacobianMinor G id κ) ≠ 0 →
           ∃ u ≠ 0, ∀ j, eval₂ (residue O) x (pderiv (κ j) f) = u * residue O (t (κ j))
 
 def NoetherPositionExists : Prop := ∀ (N n : ℕ) (k : Type) [Field k] [IsAlgClosed k] (I : Ideal (Poly2 N k))
@@ -54,7 +54,7 @@ def residualReductionStatement (Q : ∀ (dim3 N _n : ℕ) (K : Type) [Field K] (
 
 def residualJacobianWitness : Prop := residualReductionStatement fun D N n K _ O J => IsAlgClosed K → ∀ x : Fin N → ResidueField O, x ≠ 0 →
   (∀ f ∈ J, f.IsHomogeneous D → eval₂ (residue O) x f = 0) → On2 J (residue O) x ∧ ∃ (G : Fin (N - (n + 1)) → Poly2 N O)
-    (κ : _), (∀ j, G j ∈ J ∧ (G j).IsHomogeneous D) ∧ eval₂ (residue O) x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0
+    (κ : _), (∀ j, G j ∈ J ∧ (G j).IsHomogeneous D) ∧ eval₂ (residue O) x (jacobianMinor G id κ) ≠ 0
 
 def generatorsCutOutReduction : Prop := residualReductionStatement fun D N n _ _ O J => ∀ (q : ℕ) (G : Fin q → Poly2 N O), IsDiscreteValuationRing O →
   (∀ f, f ∈ Submodule.span O (Set.range G) ↔ f ∈ J ∧ f.IsHomogeneous D) →
@@ -62,7 +62,7 @@ def generatorsCutOutReduction : Prop := residualReductionStatement fun D N n _ _
 
 def localizedPrimeAtPoint : Prop := ∀ (N c : ℕ) (A k : Type) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A] [Field k]
   (φ : A →+* k) (G : Fin c → Poly2 N A) (κ : Fin c → Fin N) (x : Fin N → k), (∀ j, eval₂ φ x (G j) = 0) →
-  eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0 → ∃ P : Ideal (Poly2 N A), P.IsPrime ∧ (∀ u, C u ∈ P → u = 0) ∧
+  eval₂ φ x (jacobianMinor G id κ) ≠ 0 → ∃ P : Ideal (Poly2 N A), P.IsPrime ∧ (∀ u, C u ∈ P → u = 0) ∧
     ∀ f, f ∈ P ↔ ∃ h, eval₂ φ x h ≠ 0 ∧ h * f ∈ gen G
 
 def dvrReductionStatement (Q : ∀ (N _n _d _a _b : ℕ) (K : Type) [Field K] (O : ValuationSubring K) (_ : Ideal (Poly2 N O)), Prop) :

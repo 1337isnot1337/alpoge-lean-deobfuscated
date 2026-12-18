@@ -95,7 +95,7 @@ theorem factor_membership_step : FactorMembershipStep := by
     · have hEvMem : ev K _ (evaluatedWittTriple p K r m) (substitution m (![0, 1, 0] v) v (monomial I 1)) ∈
           relationSpace p K (m + 1) k (evaluatedWittTriple p K r m) := by
         refine Submodule.mem_map_of_mem (f := (ev K _ (evaluatedWittTriple p K r m)).toLinearMap) ⟨?_, ?_⟩
-        · exact mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hMonomial a ha).symm ▸ h1
+        · exact mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 hMonomial a ha).symm ▸ h1
         · refine mem_weightAtMost_iff.2 fun a ha => ?_
           rw [mem_exactWeight_iff.1 hMonomial a ha]
           linarith
@@ -113,7 +113,7 @@ theorem factor_membership_step : FactorMembershipStep := by
     have hM : ∀ a ∈ (ev K _ (localJetTuple p K m v ((e : ℕ) + 1)) (D p K I P)).support, p ^ m * G ≤ a (parameterCoord m) := by
       intro a ha
       have h2 : g - ((((e : ℕ) + 1 : ℕ) : ℝ) + m + 1) * indexWeight p 1 I ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m :=
-        mem_vanishingConditions_iff.1 hv I ha
+        mem_local_jet_space_iff.1 hv I ha
       rw [le_div_iff₀ (by positivity)] at h2
       have h3 : (G : ℝ) ≤ g - ((((e : ℕ) + 1 : ℕ) : ℝ) + m + 1) * indexWeight p 1 I := by
         push_cast at hg ⊢
@@ -122,7 +122,7 @@ theorem factor_membership_step : FactorMembershipStep := by
         push_cast
         nlinarith [pow_pos hp m]
       exact_mod_cast h4
-    obtain ⟨R, hR⟩ := SevenSlotEmbedding.exists_X_pow_mul_of_support_le hM
+    obtain ⟨R, hR⟩ := SevenSlotEmbedding.X_pow_dvd_of_le_support hM
     have hRMem : R ∈ weightAtMost p _ K 1 (((((e : ℕ) + 1 : ℕ) : ℝ) + 1) * N) := by
       refine mem_weightAtMost_iff.2 fun b hb => ?_
       have hs : Finsupp.single (parameterCoord m) (p ^ m * G) + b ∈ (ev K _ (localJetTuple p K m v ((e :

@@ -19,24 +19,24 @@ variable [ArithmeticCore.Scales.logT]
 open MetricCone
 structure _root_.ArithmeticCore.Scales.ParameterSet (s : Sc) (n C₀ p : ℕ) : Prop where
   powerBound3 : 10 ≤ s.J
-  t_lower_bound : 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)
-  scaled_linear_term_le_fourth_pow : (n : ℝ) + 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)
-  logEventually : (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ s.lam
-  sq_le : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 ≤ s.J
-  hLamAck : 16 * s.lam ^ 2 * ackermannBound2 s ≤ 1
+  t_lower_bound : 2 ≤ (ArithmeticCore.Scales.tOfScale s)
+  scaled_linear_term_le_fourth_pow : (n : ℝ) + 1 ≤ (ArithmeticCore.Scales.tOfScale s)
+  logEventually : (ArithmeticCore.Scales.tOfScale s) ≤ s.lam
+  sq_le : (ArithmeticCore.Scales.tOfScale s) ^ 2 ≤ s.J
+  hEntropyErrorLe : 16 * s.lam ^ 2 * entropyError s ≤ 1
   hLogBound8 : ∀ k ≤ 2 * n + 51, Real.log (s.budget n C₀ k) ≤ s.J
-  hLogLeSq : Real.log (p ^ n : ℕ) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2
+  hLogLeSq : Real.log (p ^ n : ℕ) ≤ (ArithmeticCore.Scales.tOfScale s) ^ 2
   ratio : ∀ k, 2 * (s.budget n C₀ k : ℝ) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
   budgetGrowth : ∀ k, 2 * (p : ℝ) ^ (n + 1) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
   hOneLeP : 1 ≤ p
 theorem _root_.ArithmeticCore.Scales.eventually_scaled_bound_le_exception (c : ℕ)
-    (hBeLower2 : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, s.lam ^ c * ackermannBound2 s ≤ s.invLambdaPow c := by
+    (hBeLower2 : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, s.lam ^ c * entropyError s ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_entropy_error_le c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s h h0
   clear hBeLower2
   exact h _ _ (by positivity) le_rfl le_rfl
 theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, ArithmeticCore.Scales.ParameterSet s n C₀ p.1 := by
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PrimeInDyadicInterval C₀ s.J, ArithmeticCore.Scales.ParameterSet s n C₀ p.1 := by
   filter_upwards [ArithmeticCore.Scales.eventually_le_J 10 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_scale_pos,
     ArithmeticCore.Scales.eventually_le_log (n + 1) (ArithmeticCore.Scales.nat_succ_le_T n),
@@ -47,7 +47,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) 
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ + 21)) 1 (ArithmeticCore.Scales.prod_bound_le_T n C₀) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_log ((n + 4) * C₀ + 21) (ArithmeticCore.Scales.n_add_four_mul_add_le_T n C₀)]
     with s hIndexJ ⟨ht, hLe3, hLamPowLeJ⟩ hn hsq hκ hKappa11 ⟨_, hSecond8, hbase⟩ hLogBound28 hc p
-  set b : ℝ := (s.base_proof n C₀ : ℝ) with hb
+  set b : ℝ := (s.baseSizeBound n C₀ : ℝ) with hb
   set A := 2 * s.J ^ C₀ with hA
   have hp : ((p.1 : ℕ) : ℝ) ≤ A := p.2.2
   have hp1 : 1 ≤ (p.1 : ℕ) := p.1.2.one_le
@@ -68,14 +68,14 @@ theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) 
   have hOneLeBPow : ∀ k : ℕ, 1 ≤ b ^ k := fun k => one_le_pow₀ (by linarith)
   refine ⟨hIndexJ, ht, hn, hLe3, by linarith, ?_, fun k hk => ?_, ?_, fun k => ?_, fun k => ?_, hp1⟩
   · have hti : s.invLambdaPow 3 ≤ 1 := pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ (by linarith))
-    calc 16 * s.lam ^ 2 * ackermannBound2 s ≤ s.lam * s.lam ^ 2 * ackermannBound2 s := by gcongr; exact ackermann_bound_nonneg s
-      _ = s.lam ^ 3 * ackermannBound2 s := by ring
+    calc 16 * s.lam ^ 2 * entropyError s ≤ s.lam * s.lam ^ 2 * entropyError s := by gcongr; exact entropyError_nonneg s
+      _ = s.lam ^ 3 * entropyError s := by ring
       _ ≤ 1 := hκ.trans hti
   · have hk' : (k : ℝ) + 1 ≤ 2 * n + 52 := by exact_mod_cast (by omega : k + 1 ≤ 2 * n + 52)
     calc Real.log (s.budget n C₀ k) ≤ Real.log (b ^ (k + 1)) :=
           Real.log_le_log (by rw [hBudgetCastEq]; positivity) (by rw [hBudgetCastEq, pow_succ]; nlinarith [hOneLeBPow k])
       _ = (k + 1) * s.logSizeBound n C₀ := by rw [Real.log_pow, Sc.logSizeBound]; push_cast; rfl
-      _ ≤ (2 * n + 52) * (((n + 4) * C₀ + 21) * (ArithmeticCore.Scales.encoding_of_combined_input s)) := by
+      _ ≤ (2 * n + 52) * (((n + 4) * C₀ + 21) * (ArithmeticCore.Scales.tOfScale s)) := by
           gcongr
       _ ≤ s.J := by linarith
   · have hP : ((p.1 : ℕ) : ℝ) ^ n ≤ b :=
@@ -83,7 +83,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) 
         _ ≤ b := by nlinarith [pow_pos (show (0 : ℝ) < (p.1 : ℕ) by exact_mod_cast hp1) (n + 1)]
     calc Real.log ((p.1 : ℕ) ^ n : ℕ) ≤ s.logSizeBound n C₀ :=
           Real.log_le_log (by positivity) (by rwa [Nat.cast_pow])
-      _ ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by nlinarith
+      _ ≤ (ArithmeticCore.Scales.tOfScale s) ^ 2 := by nlinarith
   · rw [hBudgetCastEq, hBudgetCastEq, pow_succ b]
     nlinarith [hOneLeBPow k, mul_le_mul_of_nonneg_left hb1 (zero_le_one.trans (hOneLeBPow k))]
   · rw [hBudgetCastEq, pow_succ b]
@@ -95,26 +95,26 @@ theorem _root_.ArithmeticCore.Scales.ParameterSet.two_le_J : 2 ≤ s.J := by lin
 theorem _root_.ArithmeticCore.Scales.ParameterSet.eventually_lam_pos : 0 < s.lam := by linarith [h.t_lower_bound, h.logEventually]
 theorem _root_.ArithmeticCore.Scales.ParameterSet.coe_level_param : (s.lambdaNNReal : ℝ) = s.lam := Real.coe_toNNReal _ h.eventually_lam_pos.le
 theorem _root_.ArithmeticCore.Scales.ParameterSet.eta_of_scale_bounds : 0 ≤ (ArithmeticCore.Scales.etaOfScale s) ∧ (ArithmeticCore.Scales.etaOfScale s) ≤ 1 := by
-  have ht : 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) := h.t_lower_bound
+  have ht : 2 ≤ (ArithmeticCore.Scales.tOfScale s) := h.t_lower_bound
   exact ⟨by unfold ArithmeticCore.Scales.etaOfScale; positivity, pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ (by linarith))⟩
 theorem _root_.ArithmeticCore.Scales.ParameterSet.upper_scale_bounds : s.lam ≤ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam ∧ (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) ≤ 2 * s.lam := by
   obtain ⟨h0, h1⟩ := h.eta_of_scale_bounds
   have := h.eventually_lam_pos
   rw [upperScaleNN, Real.coe_toNNReal _ (by unfold upperWindow; positivity), upperWindow]
   constructor <;> nlinarith
-theorem _root_.ArithmeticCore.Scales.ParameterSet.variance_le_two : dyadicScale (ArithmeticCore.Scales.etaOfScale s) ≤ 1 := by
+theorem _root_.ArithmeticCore.Scales.ParameterSet.variance_le_two : windowLogWidth (ArithmeticCore.Scales.etaOfScale s) ≤ 1 := by
   obtain ⟨h0, h1⟩ := h.eta_of_scale_bounds
   refine (Real.log_le_sub_one_of_pos (div_pos (by linarith) (by linarith))).trans ?_
   rw [sub_le_iff_le_add, div_le_iff₀ (by linarith)]
   linarith
-theorem _root_.ArithmeticCore.Scales.ParameterSet.rho_one_le_and_coe (r : ℕ) : 1 ≤ (ArithmeticCore.Scales.rho2 s) r ∧ ((ArithmeticCore.Scales.rho2 s) r : ℝ) = (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r := by
-  have : 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r := one_le_pow₀ (by linarith [h.t_lower_bound])
+theorem _root_.ArithmeticCore.Scales.ParameterSet.rho_one_le_and_coe (r : ℕ) : 1 ≤ (ArithmeticCore.Scales.rho2 s) r ∧ ((ArithmeticCore.Scales.rho2 s) r : ℝ) = (ArithmeticCore.Scales.tOfScale s) ^ r := by
+  have : 1 ≤ (ArithmeticCore.Scales.tOfScale s) ^ r := one_le_pow₀ (by linarith [h.t_lower_bound])
   exact ⟨Real.one_le_toNNReal.2 this, Real.coe_toNNReal _ (by linarith)⟩
-theorem _root_.ArithmeticCore.Scales.ParameterSet.four_mul_scale_bound_le_one {ϱ : ℝ} (hGammaLe10 : ϱ ≤ 2 * s.lam) : 4 * ϱ * ackermannBound2 s ≤ 1 := by
-  have := ackermann_bound_nonneg s
+theorem _root_.ArithmeticCore.Scales.ParameterSet.four_mul_scale_bound_le_one {ϱ : ℝ} (hGammaLe10 : ϱ ≤ 2 * s.lam) : 4 * ϱ * entropyError s ≤ 1 := by
+  have := entropyError_nonneg s
   have h1 : 1 ≤ s.lam := by linarith [h.t_lower_bound, h.logEventually]
-  have : ϱ * ackermannBound2 s ≤ 2 * s.lam ^ 2 * ackermannBound2 s := by gcongr; nlinarith
-  nlinarith [h.hLamAck, mul_nonneg (sq_nonneg s.lam) (ackermann_bound_nonneg s)]
+  have : ϱ * entropyError s ≤ 2 * s.lam ^ 2 * entropyError s := by gcongr; nlinarith
+  nlinarith [h.hEntropyErrorLe, mul_nonneg (sq_nonneg s.lam) (entropyError_nonneg s)]
 theorem _root_.ArithmeticCore.Scales.ParameterSet.log_card_prime_power_le_J [NeZero p] : Real.log (Fintype.card (ZMod (p ^ n))) ≤ s.J := by
   rw [ZMod.card]
   exact h.hLogLeSq.trans h.sq_le

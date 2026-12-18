@@ -13,7 +13,7 @@ namespace MixedShimura2.AnalyticUniformization
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.AnalyticUniformization
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem ratio_coords_invariant_of_relation {A κ : Type} {θ : A → κ → ℂ} (c₀ : κ) (𝒰 : Finset κ) {T T' : A} (h : Orthogonal2 (θ T) (θ T')) :
+theorem ratio_coords_invariant_of_relation {A κ : Type} {θ : A → κ → ℂ} (c₀ : κ) (𝒰 : Finset κ) {T T' : A} (h : NonzeroScalarProportional (θ T) (θ T')) :
     (∏ k ∈ 𝒰, θ T k ≠ 0 → ∏ k ∈ 𝒰, θ T' k ≠ 0) ∧ ratioCoords2 θ c₀ 𝒰 T' = ratioCoords2 θ c₀ 𝒰 T := by
   obtain ⟨s, hs, h⟩ := h
   have h1 : ∏ k ∈ 𝒰, θ T' k = s ^ 𝒰.card * ∏ k ∈ 𝒰, θ T k := by
@@ -40,7 +40,7 @@ theorem ground_chart_assembly : ThetaChartImplication := by
         refine sym_injective ((hB.theta_tangent_eq_zero_of_proportional (sym v) hWitness (sym z) (fderiv ℂ (fun y => co M (sym y) c₀) v z / co M (sym v) c₀)
           (sym_transpose2 z) fun k => ?_).trans symLinear.map_zero.symm)
         have h1 := deriv_line_eq (hA k v hWitness).differentiableAt (sym z)
-        have h2 : ∀ t : ℂ, sym (projective_chart_result_of_embedding (sym v + t • sym z)) = sym v + t • sym z := fun t =>
+        have h2 : ∀ t : ℂ, sym (upperTriangularCoords (sym v + t • sym z)) = sym v + t • sym z := fun t =>
           sym_unsym_of_transpose_eq (by rw [transpose_add, transpose_smul, sym_transpose2, sym_transpose2])
         have h3 : (fun y => co M (sym y) k) =ᶠ[𝓝 v] (fun y => F.embed2 (co M) c₀ (sym y) k) * fun y => co M (sym y) c₀ :=
           ((hA c₀ v hWitness).continuousAt.eventually_ne h0).mono fun y hy => (div_mul_cancel₀ _ hy).symm
@@ -69,7 +69,7 @@ theorem ground_chart_assembly : ThetaChartImplication := by
     refine ⟨⟨?_, h3 hWitness.2⟩, h4⟩
     rw [(hRouting _).1]
     exact ((complex_structure_equivariance2 g r _ hWitness.1).2.2.2 _ ((hAux g r).2.2.1 γ h1).1).1
-  have hSymMem : ∀ T ∈ siegelBlockMatrices g r, projective_chart_result_of_embedding T ∈ HasEqualityFactorization g r := fun T h => by show sym _ ∈ siegelBlockMatrices g r; rwa [sym_unsym_of_transpose_eq h.1]
+  have hSymMem : ∀ T ∈ siegelBlockMatrices g r, upperTriangularCoords T ∈ HasEqualityFactorization g r := fun T h => by show sym _ ∈ siegelBlockMatrices g r; rwa [sym_unsym_of_transpose_eq h.1]
   refine ⟨⟨degree_closure_realization g r M, Ω, fun v => ratioCoords2 (co M) c₀ 𝒰 (sym v),
     isOpen_iff_mem_nhds.2 fun v hWitness => Filter.Eventually.and (hLinFirst.mem_nhds hWitness.1)
       ((hπ v hWitness.1).continuousAt.eventually_ne hWitness.2), fun γ hγ v hWitness => hden γ hγ v hWitness.1, hst,
@@ -85,11 +85,11 @@ theorem ground_chart_assembly : ThetaChartImplication := by
           have := hy.2
           rw [h0, norm_zero, mul_zero] at this
           exact absurd this (by norm_num)
-    have hc : IsCompact (projective_chart_result_of_embedding '' K') := hK2.image (continuous_pi fun p => continuous_apply_apply p.1.1 p.1.2)
-    have hsub : projective_chart_result_of_embedding '' K' ⊆ HasEqualityFactorization g r := by
+    have hc : IsCompact (upperTriangularCoords '' K') := hK2.image (continuous_pi fun p => continuous_apply_apply p.1.1 p.1.2)
+    have hsub : upperTriangularCoords '' K' ⊆ HasEqualityFactorization g r := by
       rintro _ ⟨T, hT, rfl⟩
       exact hSymMem T (hK1 hT)
-    refine ⟨{v ∈ projective_chart_result_of_embedding '' K' | ‖co M (sym v)‖ ^ 𝒰.card ≤
+    refine ⟨{v ∈ upperTriangularCoords '' K' | ‖co M (sym v)‖ ^ 𝒰.card ≤
       ((2 + R) ^ (𝒰.card + 1)) ^ 𝒰.card * ‖∏ k ∈ 𝒰, co M (sym v) k‖}, fun v hWitness => ⟨hsub hWitness.1, fun h0 => ?_⟩,
       hc.of_isClosed_subset (hc.isClosed.isClosed_le
         (((continuousOn_pi.2 fun k => (hA k).continuousOn.mono hsub).norm).pow _)
@@ -109,8 +109,8 @@ theorem ground_chart_assembly : ThetaChartImplication := by
         congr 1
         simp only [ratioCoords2, Option.elim, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, inv_pow]
         field_simp⟩
-      have h2 : act5 γ⁻¹ v = projective_chart_result_of_embedding T := by
-        have h3 := (hInput _ (projective_chart_result_of_embedding T)).2 γ (hden γ hγ _ (hSymMem T (hK1 hT)))
+      have h2 : act5 γ⁻¹ v = upperTriangularCoords T := by
+        have h3 := (hInput _ (upperTriangularCoords T)).2 γ (hden γ hγ _ (hSymMem T (hK1 hT)))
         rw [sym_injective (v := v) (h1.trans (by rw [h3.2.1, sym_unsym_of_transpose_eq (hK1 hT).1])), ← (h3.2.2.2 γ⁻¹).2, inv_mul_cancel,
           (hInput _ _).1]
       obtain ⟨h4, h5⟩ := hst γ⁻¹ ((degree_closure_realization g r M).inv_mem hγ) v hWitness
@@ -163,7 +163,7 @@ theorem ground_chart_assembly : ThetaChartImplication := by
         exact this⟩ ⟨_, hVMem.1, hVMem⟩
     refine ⟨P, hP, Set.Subset.antisymm (fun z hz => ?_) ?_⟩
     · obtain ⟨T, hT, rfl⟩ := hPWitness hz
-      exact ⟨projective_chart_result_of_embedding T, by show sym _ ∈ nonvanishingLocus _ _ _; rwa [sym_unsym_of_transpose_eq hT.1.1], by simp only [sym_unsym_of_transpose_eq hT.1.1]⟩
+      exact ⟨upperTriangularCoords T, by show sym _ ∈ nonvanishingLocus _ _ _; rwa [sym_unsym_of_transpose_eq hT.1.1], by simp only [sym_unsym_of_transpose_eq hT.1.1]⟩
     · rintro _ ⟨v, hWitness, rfl⟩
       exact (hiff _ hWitness).2 hWitness.1
 

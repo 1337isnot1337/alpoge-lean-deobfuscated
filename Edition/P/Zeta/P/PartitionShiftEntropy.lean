@@ -29,12 +29,12 @@ theorem dist_box_partition_le_entropy_half {sc : InfiniteDepthScaling} {q q' : �
     (hIndepXPrimeC : Indep X' c) (κ : Δ → ℤ) {X : SampleDomain → ZMod q} (hX : Uniform2 X) {τ₀ : ℝ} (hSmallTermBound : τ₀ + sc.τ ≤ 1 / 2)
     (hpr : prob (fun o => lift2 X o ≠ κ (c o) + lift2 X' o) ≤ τ₀) :
     dist (J.Y X ⊞₂ partitionValue w.A.toEquivariantModel c) (J'.Y X' ⊞₂ partitionValue w.A.toEquivariantModel c) ≤
-      50 * sc.e + 4 * conditionalEntropy_le_error_bound (τ₀ + sc.τ) sc.T := by
+      50 * sc.e + 4 * entropyScale (τ₀ + sc.τ) sc.T := by
   have hτ : 0 < sc.τ := sc.tauPos
   have hqPrimePos : (0 : ℝ) < q' := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q')
   have hDistEventually : sc.ω.ForMostGoodPrimes (1 / 2) fun P =>
       dist (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel c))
-        (w.A.restrictValue P (J'.Y X') ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel c)) ≤ 2 * sc.e + 4 * conditionalEntropy_le_error_bound (τ₀ + sc.τ) sc.T := by
+        (w.A.restrictValue P (J'.Y X') ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel c)) ≤ 2 * sc.e + 4 * entropyScale (τ₀ + sc.τ) sc.T := by
     have n₁ : sc.ω.ForMostGoodPrimes sc.e _ := J.names X hX
     have n₂ : sc.ω.ForMostGoodPrimes sc.e _ := J'.names X' hX'
     refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω n₁ n₂)
@@ -88,7 +88,7 @@ theorem dist_box_partition_le_entropy_half {sc : InfiniteDepthScaling} {q q' : �
           dist (w.cone2 P sc.n a E₀ ⊞₂ partitionValue (w.A.res P) c) (w.cone2 P sc.n a E ⊞₂ partitionValue (w.A.res P) c) +
           dist (w.cone2 P sc.n a E ⊞₂ partitionValue (w.A.res P) c) (w.A.restrictValue P (J'.Y X') ⊞₂ partitionValue (w.A.res P) c) :=
           dist_triangle4 _ _ _ _
-      _ ≤ (sc.e + 0) + (4 * conditionalEntropy_le_error_bound (τ₀ + sc.τ) sc.T + 0) + (sc.e + 0) := by
+      _ ≤ (sc.e + 0) + (4 * entropyScale (τ₀ + sc.τ) sc.T + 0) + (sc.e + 0) := by
           refine add_le_add (add_le_add ?_ ?_) ?_
           · refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
             rw [dist_self]; exact add_le_add d₁ le_rfl
@@ -97,7 +97,7 @@ theorem dist_box_partition_le_entropy_half {sc : InfiniteDepthScaling} {q q' : �
           · rw [hcone]
             refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
             rw [dist_self, dist_comm]; exact add_le_add d₂ le_rfl
-      _ = 2 * sc.e + 4 * conditionalEntropy_le_error_bound (τ₀ + sc.τ) sc.T := by ring
+      _ = 2 * sc.e + 4 * entropyScale (τ₀ + sc.τ) sc.T := by ring
   have hH : H c ≤ sc.G := by
     have h1 := entropy_le_log_card hc
     have h2 : Real.log (Fintype.card Δ) ≤ sc.T := by

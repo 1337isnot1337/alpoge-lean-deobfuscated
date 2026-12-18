@@ -92,13 +92,13 @@ theorem small_symbol_of_selected_pair (hs : SecondWittCoordinateFormulas) (hp : 
     exact small_add hs hp ha hb
   rcases hg with rfl | rfl
   · simp only [RelationIndex3.selectedLinearForm]
-    generalize f.eventual_base_mem = i
+    generalize f.tripleIndex = i
     fin_cases i
     · exact ha
     · exact hb
     · exact hab
   · simp only [RelationIndex3.snd]
-    generalize f.eventual_base_mem = i
+    generalize f.tripleIndex = i
     fin_cases i
     · exact hb
     · exact ha
@@ -126,13 +126,13 @@ theorem lead_mul_auxiliary_weight_bound (hs : SecondWittCoordinateFormulas) (hp 
     frobeniusSymbol p 2 f.lead * wittForm B A (symbol p 2 f.selectedLinearForm) (symbol p 2 f.snd) ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (degreeBound14 r) := by
   have hX : ∀ l : Constraint r, (X l : MvPolynomial (Constraint r) ℤ).totalDegree ≤ 1 := fun l => (totalDegree_X l).le
   have hfst : f.selectedLinearForm.totalDegree ≤ 1 := by
-    simp only [RelationIndex3.selectedLinearForm]; generalize f.eventual_base_mem = i
+    simp only [RelationIndex3.selectedLinearForm]; generalize f.tripleIndex = i
     fin_cases i
     · exact hX _
     · exact hX _
     · exact (totalDegree_add _ _).trans (max_le (hX _) (hX _))
   have hsnd : f.snd.totalDegree ≤ 1 := by
-    simp only [RelationIndex3.snd]; generalize f.eventual_base_mem = i
+    simp only [RelationIndex3.snd]; generalize f.tripleIndex = i
     fin_cases i <;> exact hX _
   have hunit : f.scaleParameter.totalDegree ≤ 1 := by
     simp only [RelationIndex3.scaleParameter]; split_ifs

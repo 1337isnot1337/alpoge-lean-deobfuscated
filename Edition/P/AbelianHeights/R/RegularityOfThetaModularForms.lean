@@ -203,17 +203,17 @@ private lemma mem_of_integral_over_ringOfIntegers {L K : Type} [Field L] [Number
   exact y.2
 
 
-private lemma chart_wedge_expansion_form_bound (hLe24 : TopFormBaseChange) (hRingBound : valuationChartCover) {g M : ℕ} (hM : 0 < M) {τ : Matrix (Fin g) (Fin g) ℂ}
+private lemma isEverywhereRegular_of_chart_wedge_expansion (hLe24 : TopFormBaseChange) (hChartCover : valuationChartCover) {g M : ℕ} (hM : 0 < M) {τ : Matrix (Fin g) (Fin g) ℂ}
     (hS : sourceSiegel τ) {L : Type} [Field L] [NumberField L] {i : L →+* ℂ} {F : Type} [Field F] [Algebra L F]
     {ρ : MvPolynomial (ThetaCharacteristic g M) L →ₐ[L] F} (hcone : isThetaRealization L i τ M F ρ) {E : Type} [Field E]
     [Algebra AlgebraicNumbers3 E] {a : L →+* AlgebraicNumbers3} {ψ : thetaFunctionField hM ρ →+* E} (hCompat57 : IsScalarExtensionCompositum a ψ)
     (m : ImportedTopFormModel L (thetaFunctionField hM ρ) g)
-    (hSpanTop7 : ∀ b, ∃ (n : ℕ) (A : Fin n → thetaFunctionField hM ρ) (I : Fin n → Fin g → ThetaCharacteristic g M),
+    (hChartExpansion : ∀ b, ∃ (n : ℕ) (A : Fin n → thetaFunctionField hM ρ) (I : Fin n → Fin g → ThetaCharacteristic g M),
       (∀ j, A j ∈ chartRing hM ρ b) ∧
         m.formIn2 L (thetaFunctionField hM ρ) = ∑ j, A j • chartDifferentialWedge hM ρ b (I j)) :
     isEverywhereRegular (ψ (m.coeff : thetaFunctionField hM ρ)) (ψ ∘ fun j => (m.coord j : thetaFunctionField hM ρ)) := by
   classical
-  choose n A I hA hScaledEq2 using hSpanTop7
+  choose n A I hA hScaledEq2 using hChartExpansion
   have hO : ∀ b (d : 𝓞 L), algebraMap L (thetaFunctionField hM ρ) (algebraMap (𝓞 L) L d) ∈
       integralChartRing hM ρ b :=
     fun b d => Subring.subset_closure (Or.inl (RingHom.isIntegralElem_map _))
@@ -238,7 +238,7 @@ private lemma chart_wedge_expansion_form_bound (hLe24 : TopFormBaseChange) (hRin
   · have hV : ∀ d : 𝓞 L, algebraMap L _ (algebraMap (𝓞 L) L d) ∈ O.comap ψ := fun d =>
       ValuationSubring.mem_comap.2 (mem_valuationSubring_of_isIntegral3 O
         ((NumberField.RingOfIntegers.isIntegral_coe d).map (ψ.comp (algebraMap L _)).toIntAlgHom))
-    obtain ⟨b, hb⟩ := hRingBound g M hM τ hS L i F ρ hcone (O.comap ψ)
+    obtain ⟨b, hb⟩ := hChartCover g M hM τ hS L i F ρ hcone (O.comap ψ)
     have hle : integralChartRing hM ρ b ≤ (O.comap ψ).toSubring :=
       Subring.closure_le.2 (Set.union_subset (fun k hk => mem_of_integral_over_ringOfIntegers _ hV hk)
         (by rintro _ ⟨c, rfl⟩; exact hb c))
@@ -288,19 +288,19 @@ public theorem theta_modular_forms_spec : thetaModularFormsStep := by
   have d₂ : M₂ g ∣ M := dvd_trans ⟨M₁ g * M₃ g * M₄ g, by ring⟩ hdvd
   have d₃ : M₃ g ∣ M := dvd_trans ⟨M₁ g * M₂ g * M₄ g, by ring⟩ hdvd
   have hM4Dvd : M₄ g ∣ M := dvd_trans ⟨M₁ g * M₂ g * M₃ g, by ring⟩ hdvd
-  obtain ⟨L₀, _, _, a₀, y₀, F₀, _, _, ρ₀, hL0Spec, hy₀, hZeta0, hEq13, hRho9, hAux0, -, -⟩ :=
+  obtain ⟨L₀, _, _, a₀, y₀, F₀, _, _, ρ₀, psi0, hy₀, hZeta0, hEq13, hRho9, hAux0, -, -⟩ :=
     hSAux g M hM τ hE hτ E t ht hg ∅
   obtain ⟨m₀, hm₀⟩ := hSRel g M hM d₁ τ hS L₀ _ y₀ hy₀ hZeta0 hEq13 F₀ ρ₀ hRho9
-  obtain ⟨φ₀, x₀, hPhi0Spec, hCompat20⟩ : ∃ (φ₀ : E) (x₀ : Fin g → E), HasPositiveFiniteArchNorms φ₀ x₀ ∧ isEverywhereRegular φ₀ x₀ :=
+  obtain ⟨φ₀, x₀, hPhi0Spec, hReg0⟩ : ∃ (φ₀ : E) (x₀ : Fin g → E), HasPositiveFiniteArchNorms φ₀ x₀ ∧ isEverywhereRegular φ₀ x₀ :=
     ⟨_, _, regularDifferential_of_regular_model hALeL3 hAB hAux0 m₀ hm₀,
-      chart_wedge_expansion_form_bound hLe24 hRingBound hM hS hRho9 hAux0 m₀ (hCS g M hM hM4Dvd τ hS L₀ _ y₀ hy₀ F₀ ρ₀ hRho9 m₀ hm₀)⟩
-  refine ⟨φ₀, x₀, hPhi0Spec, hCompat20, fun φ x => ⟨fun hreg => ?_, fun c hx hφ he σ => ?_⟩⟩
+      isEverywhereRegular_of_chart_wedge_expansion hLe24 hRingBound hM hS hRho9 hAux0 m₀ (hCS g M hM hM4Dvd τ hS L₀ _ y₀ hy₀ F₀ ρ₀ hRho9 m₀ hm₀)⟩
+  refine ⟨φ₀, x₀, hPhi0Spec, hReg0, fun φ x => ⟨fun hreg => ?_, fun c hx hφ he σ => ?_⟩⟩
   · classical
     obtain ⟨L₁, _, _, a₁, y₁, F₁, _, _, ρ₁, ψ₁, hy₁, hζ₁, hLAuxiliary, hRho1, hCOneClosed, hS₁, -⟩ :=
       hSAux g M hM τ hE hτ E t ht hg (insert φ (insert φ₀ (Finset.univ.image x ∪ Finset.univ.image x₀)))
     obtain ⟨φ', x', m, hφ', hx', -, hm, hDistSq6⟩ :=
       exists_descended_top_form_model hALeL3 hAB hCOneClosed hreg.1 hreg.2.1 (hS₁ (by simp)) (fun j => hS₁ (by simp))
-    obtain ⟨liftData, x₀', m', hValid9, hResidue14, -, hm', hDistSqBound⟩ :=
+    obtain ⟨liftData, x₀', m', hValid9, hx0Preimage, -, hm', hDistSqBound⟩ :=
       exists_descended_top_form_model hALeL3 hAB hCOneClosed hPhi0Spec.1 hPhi0Spec.2.1 (hS₁ (by simp)) (fun j => hS₁ (by simp))
     have r : m.Regular2 := regular_of_archNorm_finite hGaloisAction2 a₁ m fun σ => by rw [hDistSq6]; exact hreg.2.2 σ
     have r' : m'.Regular2 := regular_of_archNorm_finite hGaloisAction2 a₁ m' fun σ => by rw [hDistSqBound]; exact hPhi0Spec.2.2 σ
@@ -308,7 +308,7 @@ public theorem theta_modular_forms_spec : thetaModularFormsStep := by
     refine ⟨a₁ k, ?_⟩
     rw [hm, hm', ← triple_form_mul] at hk
     have := tripleForm_eq_map hLe24 a₁ ψ₁ hCOneClosed.1 hk
-    rwa [hφ', hx', map_mul, hResidue14, compositum_algebraMap_comm hCOneClosed, hValid9] at this
+    rwa [hφ', hx', map_mul, hx0Preimage, compositum_algebraMap_comm hCOneClosed, hValid9] at this
   · classical
     have hc : c ≠ 0 := by
       rintro rfl
@@ -324,7 +324,7 @@ public theorem theta_modular_forms_spec : thetaModularFormsStep := by
         (insert φ (insert (algebraMap AlgebraicNumbers3 E c * φ₀) (Finset.univ.image x ∪ Finset.univ.image x₀)))
     obtain ⟨φ', x', m, hφ', hx', hmEval, hm, hDistSq6⟩ :=
       exists_descended_top_form_model hALeL3 hAB hCOneClosed hx hφ (hS₁ (by simp)) (fun j => hS₁ (by simp))
-    obtain ⟨u, x₀', m', hu, hResidue14, -, hm', hDistSqBound⟩ :=
+    obtain ⟨u, x₀', m', hu, hx0Preimage, -, hm', hDistSqBound⟩ :=
       exists_descended_top_form_model hALeL3 hAB hCOneClosed hPhi0Spec.1 hc0 (hS₁ (by simp)) (fun j => hS₁ (by simp))
     have r' : m'.Regular2 := regular_of_archNorm_finite hGaloisAction2 a₁ m' fun σ' => by
       rw [hDistSqBound, hSigmaEq]
@@ -336,7 +336,7 @@ public theorem theta_modular_forms_spec : thetaModularFormsStep := by
       show m.tripleForm = m'.tripleForm
       rw [hm, hm']
       refine tripleForm_map_of_algebraic hLe24 a₁ ψ₁ hCOneClosed.1 (isAlgebraic_closure_of_numberField a₁) ⟨x', hmEval⟩ ?_
-      rw [hφ', hx', hu, hResidue14]
+      rw [hφ', hx', hu, hx0Preimage]
       exact he
     have hSAApplied := hSA g M hM d₃ τ hS L₁ _ y₁ hy₁ hζ₁ hLAuxiliary F₁ ρ₁ hRho1 m m' r' hmRel (σ.comp a₁)
     rw [← hSigmaEq σ, ← hDistSq6, ← hDistSqBound, hSAApplied]

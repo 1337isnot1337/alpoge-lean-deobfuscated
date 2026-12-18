@@ -27,7 +27,7 @@ structure ArcReductionData {Γ : Type} [Group Γ] (c₀ : ℕ) (ρ : Γ →* Sub
   mon : ∀ U : Submodule ℚ (MatrixFamily (g + r) ℚ), (∀ x ∈ U, IsParabolicInfinitesimal x ∧ ∀ γ, intToRat (ρ γ).1 * x * intToRat (ρ γ)⁻¹.1 ∈ U) →
     ∀ T ∈ 𝒯, ∀ T' ∈ 𝒯, ∀ x ∈ U, (inducedMap T - inducedMap T') * toC x - toC x * (inducedMap T - inducedMap T') ∈ baseChangeSubmodule ℂ U
   gen : Submonoid.closure A = ⊤
-  base : a.bounded_descent_of_flatness ∧ a.c = 0 ∧ Real.exp (-Y) ≤ a.R
+  base : a.IsAnalyticDisc ∧ a.c = 0 ∧ Real.exp (-Y) ≤ a.R
   ch : ∃ k : ℕ, (k : ℝ) ≤ Y ∧ ∀ γ ∈ A, RelChain IntegralAdjoints k a (a.map (act5 (ρ γ)))
   exists_scheme_bound_of_orthogonality : ∀ m Q : ℕ, 0 < Q → m ≤ Q → (m : ℝ) / Q < a.R → imaginaryCornerShift lam (a.β (m / Q)) ∈ 𝒯 ∧
     ∃ N : ℕ, SizeAtMost2 (beta2 ⊥ (imaginaryCornerShift lam (a.β (m / Q)))) N ∧ (N : ℝ) ≤ (Y + Real.log Q) ^ c₀
@@ -35,7 +35,7 @@ def ExistsBoundedCommonLieAlgebra : Prop := ∀ g r c₀, ∃ c : ℕ, ∀ (Γ :
   ArcReductionData c₀ ρ π 𝒯 A a lam Y → FixesLowVectors δ → Control (Real.exp Y) (imagPartMatrix (act5 δ (a.β 0))) → ∃ T ∈ 𝒯, ∃ N N' : ℕ, (N : ℝ) ≤ Y ^ c ∧
     (N' : ℝ) ≤ Real.exp (Y ^ c) ∧ SizeAtMost2 (beta2 ⊥ T) N ∧ SpannedByBounded (beta2 ⊥ (act2 δ.1 T)).toSubmodule N' ∧ ∀ P ∈ 𝒯, MixedShimura2.IsAdmissibleExtension (beta2 ⊥ T) P
 
-def SelfNormalizingFrameStatement : Prop := ∀ g r, ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension (beta2 ⊥ T) T ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs (beta2 ⊥ T) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull ⊥ T) T ∧
+def SelfNormalizingFrameStatement : Prop := ∀ g r, ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension (beta2 ⊥ T) T ∧ MixedShimura2.lieLocus (beta2 ⊥ T) T ⊆ MixedShimura2.lieLocus (specialHull ⊥ T) T ∧
   (∀ A, IsParabolicInfinitesimal A → A ∈ (beta2 ⊥ T).normalizer → A ∈ beta2 ⊥ T) ∧
   ∀ γ : SubFamily (g + r), FixesLowVectors γ → Siegel2.HasBoundedDuplicationModel (intToRat γ.1) (beta2 ⊥ T) (beta2 ⊥ (act2 γ.1 T))
 def hInitialBound3 (B : ℝ) (T : CoordinateFamily (g + r)) : Prop := Control B (hcLe2 (tau2 T)) ∧ Control B (lowerUnit T) ∧ Control B (hSignSq T)
@@ -47,7 +47,7 @@ def ActionAndInversePowerBounds : Prop := ∀ g r (c : ℝ), 0 < c → ∃ e : �
 def rationalMatrixQuotient {m n : Type} (q : ℕ) (z : Matrix m n ℤ) : Matrix m n ℚ := (q : ℚ)⁻¹ • z.map Int.cast
 def BoundedSplitPresentation (N q : ℕ) (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (s₀ : ReducedFourVertexData r ℤ) (𝔥 : Lie g) (B : Submodule ℚ (MixedShimura2.IsPowerProductForm g r ℚ)) (L : Sub r)
     (𝔮 : Lie (g + r)) : Prop := 0 < q ∧ q ≤ N ∧ s₀.IsSymm ∧ (∀ i j, |v₀ i j| ≤ N) ∧ (∀ i j, |s₀ i j| ≤ N) ∧ IsSplitGadget 𝔥 B L ∧
-  Siegel2.HasBoundedDuplicationModel (group_compatibility_of_lifts 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) (mk true 𝔥 B L) 𝔮 ∧ SpannedByBounded 𝔥.toSubmodule N ∧ SpannedByBounded B N ∧ SpannedByBounded L N
+  Siegel2.HasBoundedDuplicationModel (jacobiBlockMatrix 1 (rationalMatrixQuotient q v₀) (rationalMatrixQuotient q s₀)) (mk true 𝔥 B L) 𝔮 ∧ SpannedByBounded 𝔥.toSubmodule N ∧ SpannedByBounded B N ∧ SpannedByBounded L N
 def ComplexityPropagationStatement : Prop := ∀ g r, ∃ e : ℕ, (∀ N q v₀ s₀ 𝔥 B L (𝔮 : Lie (g + r)), BoundedSplitPresentation N q v₀ s₀ 𝔥 B L 𝔮 →
     SpannedByBounded 𝔮.toSubmodule ((N + 2) ^ e)) ∧ ∀ (N : ℕ) (γ : SubFamily (g + r)) (𝔮 ambientLie : Lie (g + r)), Control N γ.1 → Control N γ⁻¹.1 →
     Siegel2.HasBoundedDuplicationModel (intToRat γ.1) 𝔮 ambientLie → SpannedByBounded ambientLie.toSubmodule N → SpannedByBounded 𝔮.toSubmodule ((N + 2) ^ e)
@@ -69,7 +69,7 @@ def IsHolomorphicAlongFamilies (F : CoordinateFamily (g + r) → ℂ) : Prop := 
   Differentiable ℂ fun w => F (T w)
 def HolomorphicVanishingBound (𝔮 : Lie (g + r)) (B ε : ℝ) (T₁ : CoordinateFamily (g + r)) : Prop := SubstitutionDerivativeSystem B T₁ ∧ ∀ (F : CoordinateFamily (g + r) → ℂ) (M : ℝ), IsHolomorphicAlongFamilies F →
   (∀ T, SubstitutionDerivativeSystem B T → ‖F T‖ ≤ M) → (∀ T, MixedShimura2.IsAdmissibleExtension 𝔮 T → F T = 0) → ‖F T₁‖ ≤ M * ε
-def AdmissibleLocusCharacterization : Prop := ∀ g r (b : MixedShimura2.IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) 𝔥 B L 𝔮, c.IsSymm → IsSplitGadget 𝔥 B L → Siegel2.HasBoundedDuplicationModel (group_compatibility_of_lifts 1 b c) (mk true 𝔥 B L) 𝔮 →
+def AdmissibleLocusCharacterization : Prop := ∀ g r (b : MixedShimura2.IsPowerProductForm g r ℚ) (c : ReducedFourVertexData r ℚ) 𝔥 B L 𝔮, c.IsSymm → IsSplitGadget 𝔥 B L → Siegel2.HasBoundedDuplicationModel (jacobiBlockMatrix 1 b c) (mk true 𝔥 B L) 𝔮 →
   ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔮 T ↔ Siegel2.IsAdmissibleExtension 𝔥 (tau2 T) ∧ lowerUnit T - realMatrix b ∈ baseChangeSubmodule ℝ B ∧
     hSignSq T - local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (lowerUnit T)) ∈ baseChangeSubmodule ℂ L
 def PointMorphisms : Prop := ∀ g r, ∃ c : ℕ, ∀ (Γ : Type) [Group Γ] (ρ : Γ →* SubFamily (g + r)) (π : Γ →* SubFamily g) (𝒯 : Set (Bool → CoordinateFamily g))

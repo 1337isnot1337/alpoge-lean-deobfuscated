@@ -48,7 +48,7 @@ theorem mixRows_mem_adapted_range (w : Setup2 L) (p : Place2 L) {ν : Type} [Fin
   have hU : Uniform2 fun o (α : κ) => X (pos α) o := hX.comp (uniform_fibers_surjective_add_hom r hr)
   have hI : mutuallyIndep fun α => X (pos α) := (nondegenerate_family_iff.mp hU).2
   have hC : mutuallyIndep fun α => residueLiftMap p (X (pos α)) :=
-    mutuallyIndep_comp hI (fun _ x => p.1.ι (lift2 (w.right_independent_of_basis_change 1) x))
+    mutuallyIndep_comp hI (fun _ x => p.1.ι (lift2 (w.galoisConjugateBasis 1) x))
   exact mixRows_mem_adapted_path_range (h := w.toLocalExpansionData) _ hC s
 
 end ZeroEstimates.Field.Quantitative2.LowerBound.AdaptedRange

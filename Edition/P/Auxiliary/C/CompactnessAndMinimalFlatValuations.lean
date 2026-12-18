@@ -45,7 +45,7 @@ variable (F : Flat)
 theorem convexOn_val (T : (∀ v, X v) → ℚ) : ConvexOn ℝ Set.univ fun y : V → EuclideanPlane => F.val (mkLabeled T y) := by
   refine ⟨convex_univ, fun y _ y' _ a r ha hr hSumOne2 => ?_⟩
   obtain rfl : a = 1 - r := eq_sub_of_add_eq hSumOne2
-  refine F.isBetweenAt_of_affine T y y' _ ⟨hr, sub_nonneg.1 ha⟩ fun v => ?_
+  refine F.val_le_convex_of_segment T y y' _ ⟨hr, sub_nonneg.1 ha⟩ fun v => ?_
   rw [F.distEq, F.distEq, F.distEq, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, dist_eq_norm, dist_eq_norm, dist_eq_norm,
     show y v - ((1 - r) • y v + r • y' v) = r • (y v - y' v) by module,
     show (1 - r) • y v + r • y' v - y' v = (1 - r) • (y v - y' v) by module, norm_smul, norm_smul,
@@ -85,11 +85,11 @@ instance : CompactSpace Flat := compactSpace_flat
 
 theorem exists_flat_of_similarity (f : EuclideanPlane → EuclideanPlane) {c : ℝ} (hc : 0 < c) (hf : ∀ p q, dist (f p) (f q) = c * dist p q) :
     ∃ G : Flat, (∀ x : LabeledTensor EuclideanPlane, c * G.val x = (F.comap2 f).val x) ∧ ∀ O, F.AsympMonotone O → G.AsympMonotone O :=
-  ⟨⟨(F.comap2 f).scale_transfer_props c⁻¹ (inv_nonneg.2 hc.le), fun p q => by
+  ⟨⟨(F.comap2 f).scale c⁻¹ (inv_nonneg.2 hc.le), fun p q => by
       rw [TensorValuation.scale_d, TensorValuation.comap_d, F.distEq, hf, inv_mul_cancel_left₀ hc.ne']⟩,
-    fun _ => mul_inv_cancel_left₀ hc.ne' _, fun _ hO => TensorValuation.AsympMonotone.scale_transfer_props (TensorValuation.AsympMonotone.comap2 hO f) _ (inv_nonneg.2 hc.le)⟩
+    fun _ => mul_inv_cancel_left₀ hc.ne' _, fun _ hO => TensorValuation.AsympMonotone.scale (TensorValuation.AsympMonotone.comap2 hO f) _ (inv_nonneg.2 hc.le)⟩
 
-theorem exists_homogeneous_flat_below : ∃ G : Flat, G.PositivelyHomogeneous ∧ G.ImportedBelow F.toTensorValuation ∧ ∀ O, F.AsympMonotone O → G.AsympMonotone O := by
+theorem exists_homogeneous_flat_below : ∃ G : Flat, G.PositivelyHomogeneous ∧ G.PointwiseLe F.toTensorValuation ∧ ∀ O, F.AsympMonotone O → G.AsympMonotone O := by
   obtain ⟨G, h1, h2, h3⟩ := F.toTensorValuation.exists_homogeneous_flat_of_isometry id Set.univ convex_univ 0 univ_mem fun p _ q _ => F.distEq p q
   exact ⟨G, h1, fun x => by simpa using h3 x fun _ => trivial, h2⟩
 
@@ -106,19 +106,19 @@ theorem isClosed_positively_homogeneous : IsClosed {F : Flat | F.PositivelyHomog
     fun G hG => hG x t ht
   exact closure_minimal hsub (isClosed_eq (Flat.continuous_val2 _) ((Flat.continuous_val2 x).const_mul t)) hF
 
-private theorem isClosed_imported_below (F : Flat) : IsClosed {G : Flat | G.ImportedBelow F.toTensorValuation} := by
-  simp only [TensorValuation.ImportedBelow, Set.ofPred_forall]
+private theorem isClosed_pointwiseLe (F : Flat) : IsClosed {G : Flat | G.PointwiseLe F.toTensorValuation} := by
+  simp only [TensorValuation.PointwiseLe, Set.ofPred_forall]
   exact isClosed_iInter fun x => isClosed_le (Flat.continuous_val2 x) continuous_const
 
 theorem exists_minimal_flat {K : Set Flat} (hK : IsClosed K) (h : K.Nonempty) :
-    ∃ F ∈ K, ∀ G ∈ K, G.ImportedBelow F.toTensorValuation → G = F := by
+    ∃ F ∈ K, ∀ G ∈ K, G.PointwiseLe F.toTensorValuation → G = F := by
   let _ : Preorder Flat := Preorder.lift fun F => OrderDual.toDual F.val
   obtain ⟨F₀, hF₀⟩ := h
   obtain ⟨F, -, hF⟩ := zorn_le_nonempty₀ K (fun c hc hchain G₀ hG₀ => by
     have : Nonempty c := ⟨⟨G₀, hG₀⟩⟩
-    have hClosed4 : ∀ G : c, IsClosed (K ∩ {G' : Flat | G'.ImportedBelow G.1.toTensorValuation}) := fun G => hK.inter (isClosed_imported_below _)
+    have hClosed4 : ∀ G : c, IsClosed (K ∩ {G' : Flat | G'.PointwiseLe G.1.toTensorValuation}) := fun G => hK.inter (isClosed_pointwiseLe _)
     obtain ⟨B, hB⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
-      (fun G : c => K ∩ {G' : Flat | G'.ImportedBelow G.1.toTensorValuation})
+      (fun G : c => K ∩ {G' : Flat | G'.PointwiseLe G.1.toTensorValuation})
       (fun G G' : c => by
         obtain ⟨G'', hG'', h₁, h₂⟩ := hchain.directedOn G G.2 G' G'.2
         exact ⟨⟨G'', hG''⟩, fun _ h => ⟨h.1, fun x => (h.2 x).trans (h₁ x)⟩,
@@ -129,7 +129,7 @@ theorem exists_minimal_flat {K : Set Flat} (hK : IsClosed K) (h : K.Nonempty) :
   exact ⟨F, hF.1, fun G hG hGLeF => Flat.ext (funext fun x => le_antisymm (hGLeF x) (hF.2 hG hGLeF x))⟩
 
 private theorem imported_below_of_unit_ball_le {F G : Flat} (hF : F.PositivelyHomogeneous) (hG : G.PositivelyHomogeneous)
-    (h : ∀ l : LabeledTensor EuclideanPlane, (∀ v, ‖l.y v‖ ≤ 1) → G.val l ≤ F.val l) : G.ImportedBelow F.toTensorValuation := fun x => by
+    (h : ∀ l : LabeledTensor EuclideanPlane, (∀ v, ‖l.y v‖ ≤ 1) → G.val l ≤ F.val l) : G.PointwiseLe F.toTensorValuation := fun x => by
   have hR : 0 < 1 + ∑ v, ‖x.y v‖ := by positivity
   have := h { x with y := fun v => (1 + ∑ v, ‖x.y v‖)⁻¹ • x.y v } fun v => by
     rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hR.le), inv_mul_le_one₀ hR]
@@ -154,7 +154,7 @@ theorem MinimalFlatLiouvilleData.exists_finite_tests_for_lower_bound (C : Minima
   have hSublevelInterClosed : IsClosed (C.K ∩ {G | G.val x ≤ C.F.val x - ε}) :=
     C.closed.inter (isClosed_le (Flat.continuous_val2 x) continuous_const)
   obtain ⟨i, hi⟩ := hSublevelInterClosed.isCompact.elim_directed_family_closed t hClosed4 (Set.disjoint_left.2 fun G hG hMemInter => by
-    obtain rfl := C.minimal G hG.1 (imported_below_of_unit_ball_le (C.of_le_const_level _ C.mem) (C.of_le_const_level G hG.1) fun l hl =>
+    obtain rfl := C.minimal G hG.1 (imported_below_of_unit_ball_le (C.posHomogeneous _ C.mem) (C.posHomogeneous G hG.1) fun l hl =>
       le_of_forall_pos_le_add fun δ hδ =>
         Set.mem_iInter.1 hMemInter ⟨([l], δ), List.forall_mem_singleton.2 hl, hδ⟩ l (List.mem_singleton_self l))
     exact (sub_lt_self _ hε).not_ge hG.2) hdir

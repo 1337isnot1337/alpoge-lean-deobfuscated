@@ -185,7 +185,7 @@ theorem boundaryIntersectionHypotheses_of_results (hR : BoundaryIntersectionResu
   boundary_intersection_smooth := hR.boundary_intersection_smooth
   stageStandard := by
     intro T hT s i hi
-    exact ResolutionProblem.Valid3.importedProjectiveLevelBound SchemeGeometry.divisor_support_avoids_components hT s i hi
+    exact ResolutionProblem.Valid3.stageProblem_valid SchemeGeometry.divisor_support_avoids_components hT s i hi
   idealProperty := by
     intro T hT I hI
     exact SchemeGeometry.exists_uniform_order_bound T hT I hI

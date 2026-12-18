@@ -25,7 +25,7 @@ theorem exists_tendsto_of_eventually_norm_le_one (ρ : ℕ → ℂ) (h : ∀ᶠ 
   rw [Ultrafilter.coe_map] at hst
   exact hst
 
-def trivialValue3 (ℓ : ℕ) : Orthogonal2 ℓ where
+def trivialValue3 (ℓ : ℕ) : PointFamilyParameters ℓ where
   r := 0
   p := 0
   lam := fun _ => 0
@@ -40,13 +40,13 @@ theorem admissible_trivial {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T Point
   filter_upwards [hT.eventually_ge_atTop 0] with m hm x _
   exact (pi_norm_le_iff_of_nonneg (Real.rpow_nonneg hm _)).2 fun j => j.elim0
 
-def coordProj {ℓ : ℕ} (π : Orthogonal2 ℓ) (N : ℕ) (i : Fin N) : π.W N →L[ℂ] ℂ :=
+def coordProj {ℓ : ℕ} (π : PointFamilyParameters ℓ) (N : ℕ) (i : Fin N) : π.W N →L[ℂ] ℂ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun w => w.2.2 i
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
 
-def hJT {ℓ : ℕ} (π₁ π₂ : Orthogonal2 ℓ) (μ : ℕ → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) : Orthogonal2 ℓ where
+def hJT {ℓ : ℕ} (π₁ π₂ : PointFamilyParameters ℓ) (μ : ℕ → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) : PointFamilyParameters ℓ where
   r := π₁.r + π₂.r + 1
   p := π₁.p + π₂.p
   lam m := Fin.append (Fin.append (π₁.lam m) (π₂.lam m)) (fun _ => μ m)
@@ -68,15 +68,15 @@ def hJT {ℓ : ℕ} (π₁ π₂ : Orthogonal2 ℓ) (μ : ℕ → ℂ) (hμ : Te
 
 section join
 
-variable {N ℓ : ℕ} (π₁ π₂ : Orthogonal2 ℓ) (μ : ℕ → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0))
+variable {N ℓ : ℕ} (π₁ π₂ : PointFamilyParameters ℓ) (μ : ℕ → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0))
 
 theorem join_nu_left (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin π₁.p) :
     (hJT π₁ π₂ μ hμ).nu2 m E (Fin.castAdd π₂.p j) = π₁.nu2 m E j := by
-  simp [Orthogonal2.nu2, hJT, Fin.append_left]
+  simp [PointFamilyParameters.nu2, hJT, Fin.append_left]
 
 theorem join_nu_right (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin π₂.p) :
     (hJT π₁ π₂ μ hμ).nu2 m E (Fin.natAdd π₁.p j) = π₂.nu2 m E j := by
-  simp [Orthogonal2.nu2, hJT, Fin.append_right]
+  simp [PointFamilyParameters.nu2, hJT, Fin.append_right]
 
 theorem admissible_join (T : ℕ → ℝ) (S : SetSequence N ℓ) (h₁ : IsAdmissibleExtension T π₁ S) (h₂ : IsAdmissibleExtension T π₂ S) :
     IsAdmissibleExtension T (hJT π₁ π₂ μ hμ) S := by
@@ -111,7 +111,7 @@ def joinProjExtra : (hJT π₁ π₂ μ hμ).W N →L[ℂ] ℂ :=
 
 theorem joinProjLeft_arg (m : ℕ) (y : X N ℓ) :
     joinProjLeft π₁ π₂ μ hμ ((hJT π₁ π₂ μ hμ).arg m y) = π₁.arg m y := by
-  simp only [joinProjLeft, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, Orthogonal2.arg]
+  simp only [joinProjLeft, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, PointFamilyParameters.arg]
   refine Prod.ext ?_ (Prod.ext ?_ rfl)
   · funext i
     simp [hJT, Fin.append_left]
@@ -120,7 +120,7 @@ theorem joinProjLeft_arg (m : ℕ) (y : X N ℓ) :
 
 theorem joinProjRight_arg (m : ℕ) (y : X N ℓ) :
     joinProjRight π₁ π₂ μ hμ ((hJT π₁ π₂ μ hμ).arg m y) = π₂.arg m y := by
-  simp only [joinProjRight, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, Orthogonal2.arg]
+  simp only [joinProjRight, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, PointFamilyParameters.arg]
   refine Prod.ext ?_ (Prod.ext ?_ rfl)
   · funext i
     simp [hJT, Fin.append_left, Fin.append_right]
@@ -129,7 +129,7 @@ theorem joinProjRight_arg (m : ℕ) (y : X N ℓ) :
 
 theorem joinProjExtra_arg (m : ℕ) (y : X N ℓ) :
     joinProjExtra π₁ π₂ μ hμ ((hJT π₁ π₂ μ hμ).arg m y) = μ m := by
-  simp only [joinProjExtra, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, Orthogonal2.arg]
+  simp only [joinProjExtra, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, PointFamilyParameters.arg]
   simp [hJT, Fin.append_right]
 
 theorem analyticAt_comp_left_proj {Φ : π₁.W N → ℂ} (hΦ : AnalyticAt ℂ Φ 0) (L : (hJT π₁ π₂ μ hμ).W N →L[ℂ] π₁.W N) :
@@ -149,7 +149,7 @@ theorem representable_const_and_coords : ModularFiniteness.F.constCoordClosed :=
     fun _ => 1, fun _ => one_ne_zero, ?_⟩⟩
   · exact Eventually.of_forall fun m x _ => Eventually.of_forall fun y => by simp
   · exact Eventually.of_forall fun m x _ => Eventually.of_forall fun y => by
-      simp [coordProj, Orthogonal2.arg]
+      simp [coordProj, PointFamilyParameters.arg]
 
 theorem representable_smul_seq : ModularFiniteness.F.scalarMulClosed := by
   intro N ℓ T _ S a f ⟨π, Φ, hA, hΦ, γ, hγ, hEventually27⟩
@@ -182,7 +182,7 @@ theorem closedUnderMul_holds : ModularFiniteness.F.ClosedUnderMul := by
   ring
 
 theorem representable_add_of_ratio_le {N ℓ : ℕ} (T : ℕ → ℝ) (S : SetSequence N ℓ) (f g : ℕ → X N ℓ → ℂ)
-    (π₁ : Orthogonal2 ℓ) (Φ₁ : π₁.W N → ℂ) (γ₁ : ℕ → ℂ) (π₂ : Orthogonal2 ℓ) (Φ₂ : π₂.W N → ℂ) (γ₂ : ℕ → ℂ)
+    (π₁ : PointFamilyParameters ℓ) (Φ₁ : π₁.W N → ℂ) (γ₁ : ℕ → ℂ) (π₂ : PointFamilyParameters ℓ) (Φ₂ : π₂.W N → ℂ) (γ₂ : ℕ → ℂ)
     (hA₁ : IsAdmissibleExtension T π₁ S) (hA₂ : IsAdmissibleExtension T π₂ S) (hΦ₁ : AnalyticAt ℂ Φ₁ 0) (hΦ₂ : AnalyticAt ℂ Φ₂ 0)
     (hGammaNe9 : ∀ m, γ₁ m ≠ 0)
     (hf : On2 S (fun m x => f m =ᶠ[𝓝 x] fun y => γ₁ m * Φ₁ (π₁.arg m y)))
@@ -221,16 +221,16 @@ theorem closedUnderAdd_holds : ModularFiniteness.F.ClosedUnderAdd := by
     rw [e]
     exact representable_add_of_ratio_le T S g f π₂ Φ₂ γ₂ π₁ Φ₁ γ₁ hA₂ hA₁ hΦ₂ hΦ₁ hGammaTwoNe hg hf hle'
 
-def frequencyCoefficient {ℓ : ℕ} (π : Orthogonal2 ℓ) (v₂ : Fin ℓ → ℂ) (j : Fin π.p) : ℂ :=
+def frequencyCoefficient {ℓ : ℕ} (π : PointFamilyParameters ℓ) (v₂ : Fin ℓ → ℂ) (j : Fin π.p) : ℂ :=
   2 * (Real.pi : ℂ) * Complex.I * ∑ i, ((π.κ j i : ℚ) : ℂ) * v₂ i
 
-def phaseDerivOp {ℓ : ℕ} (π : Orthogonal2 ℓ) (N : ℕ) (v₂ : Fin ℓ → ℂ) : π.W N →L[ℂ] π.W N :=
+def phaseDerivOp {ℓ : ℕ} (π : PointFamilyParameters ℓ) (N : ℕ) (v₂ : Fin ℓ → ℂ) : π.W N →L[ℂ] π.W N :=
   LinearMap.toContinuousLinearMap
     { toFun := fun w => (0, fun j => w.2.1 j * frequencyCoefficient π v₂ j, 0)
       map_add' := fun a b => by ext <;> simp [add_mul]
       map_smul' := fun c w => by ext <;> simp [mul_assoc] }
 
-theorem hasFDerivAt_phase_coord {ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin π.p) :
+theorem hasFDerivAt_phase_coord {ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin π.p) :
     HasFDerivAt (fun E : Fin ℓ → ℂ => π.c m j * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
         ∑ i, ((π.κ j i : ℚ) : ℂ) * E i))
       (π.c m j • (Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
@@ -242,7 +242,7 @@ theorem hasFDerivAt_phase_coord {ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (E 
     HasFDerivAt.fun_sum fun i _ => (hasFDerivAt_apply (𝕜 := ℂ) i E).const_mul ((π.κ j i : ℚ) : ℂ)
   exact ((h1.const_mul (2 * (Real.pi : ℂ) * Complex.I)).cexp).const_mul (π.c m j)
 
-theorem exists_hasFDerivAt_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y v : X N ℓ) :
+theorem exists_hasFDerivAt_arg {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (y v : X N ℓ) :
     ∃ L : X N ℓ →L[ℂ] π.W N, HasFDerivAt (π.arg m) L y ∧
       L v = (0, fun j => π.nu2 m y.2 j * frequencyCoefficient π v.2 j, v.1) := by
   have hPiFDeriv := hasFDerivAt_pi.2 (hasFDerivAt_phase_coord π m y.2)
@@ -254,15 +254,15 @@ theorem exists_hasFDerivAt_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y
     hL.congr_of_eventuallyEq (Eventually.of_forall fun z => rfl)
   refine ⟨_, hL', ?_⟩
   refine Prod.ext (by simp) (Prod.ext (funext fun j => ?_) (by simp))
-  simp [Orthogonal2.nu2, hIdem4, frequencyCoefficient]
+  simp [PointFamilyParameters.nu2, hIdem4, frequencyCoefficient]
   ring
 
-theorem continuous_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) : Continuous (π.arg (N := N) m) :=
+theorem continuous_arg {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) : Continuous (π.arg (N := N) m) :=
   continuous_iff_continuousAt.2 fun y => by
     obtain ⟨L, hL, -⟩ := exists_hasFDerivAt_arg π m y 0
     exact hL.continuousAt
 
-theorem eventually_norm_arg_lt {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ) (π : Orthogonal2 ℓ)
+theorem eventually_norm_arg_lt {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ) (π : PointFamilyParameters ℓ)
     (hB : Base T S) (hA : IsAdmissibleExtension T π S) (ε : ℝ) (hε : 0 < ε) :
     On2 S (fun m x => ‖π.arg m x‖ < ε) := by
   obtain ⟨η, hη, hB⟩ := hB
@@ -274,15 +274,15 @@ theorem eventually_norm_arg_lt {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T P
     have := (Metric.tendsto_nhds.1 π.tendsto2) ε hε
     simpa [dist_zero_right] using this
   filter_upwards [h1, h2, h3, hB, hA 1] with m a b c d e x hx
-  simp only [Orthogonal2.arg, Prod.norm_mk]
+  simp only [PointFamilyParameters.arg, Prod.norm_mk]
   exact max_lt c (max_lt (lt_of_le_of_lt (e x hx) b) (lt_of_le_of_lt (d x hx) a))
 
-theorem deriv_direction_eq {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y v : X N ℓ) :
+theorem deriv_direction_eq {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (y v : X N ℓ) :
     ((0, 0, v.1) : π.W N) + phaseDerivOp π N v.2 (π.arg m y) =
       (0, fun j => π.nu2 m y.2 j * frequencyCoefficient π v.2 j, v.1) := by
-  ext <;> simp [phaseDerivOp, Orthogonal2.arg]
+  ext <;> simp [phaseDerivOp, PointFamilyParameters.arg]
 
-theorem analyticAt_fderiv_along_op {N ℓ : ℕ} (π : Orthogonal2 ℓ) (Φ : π.W N → ℂ) (hΦ : AnalyticAt ℂ Φ 0) (v : X N ℓ) :
+theorem analyticAt_fderiv_along_op {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (Φ : π.W N → ℂ) (hΦ : AnalyticAt ℂ Φ 0) (v : X N ℓ) :
     AnalyticAt ℂ (fun w => fderiv ℂ Φ w (((0, 0, v.1) : π.W N) + phaseDerivOp π N v.2 w)) 0 :=
   (ContinuousLinearMap.analyticAt_bilinear (ContinuousLinearMap.id ℂ (π.W N →L[ℂ] ℂ)) _).comp
     (hΦ.fderiv.prod (analyticAt_const.add ((phaseDerivOp π N v.2).analyticAt 0)))

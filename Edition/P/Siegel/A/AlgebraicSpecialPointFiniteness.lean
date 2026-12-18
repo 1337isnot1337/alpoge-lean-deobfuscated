@@ -12,10 +12,10 @@ namespace Siegel2.F
 
 variable {κ : Type}
 
-private theorem proportional_refl3 (x : κ → ℂ) : Orthogonal2 x x := ⟨1, one_ne_zero, (one_smul ℂ x).symm⟩
+private theorem proportional_refl3 (x : κ → ℂ) : NonzeroScalarProportional x x := ⟨1, one_ne_zero, (one_smul ℂ x).symm⟩
 
-private theorem proj_equiv_of_equiv_chain {a b y z : κ → ℂ} (hy : Orthogonal2 a y) (hz : Orthogonal2 b z) (hyz : Orthogonal2 y z) :
-    Orthogonal2 a b := by
+private theorem proj_equiv_of_equiv_chain {a b y z : κ → ℂ} (hy : NonzeroScalarProportional a y) (hz : NonzeroScalarProportional b z) (hyz : NonzeroScalarProportional y z) :
+    NonzeroScalarProportional a b := by
   obtain ⟨s, hs, rfl⟩ := hy
   obtain ⟨t, ht, rfl⟩ := hz
   obtain ⟨u, hu, h⟩ := hyz
@@ -25,7 +25,7 @@ private theorem proj_equiv_of_equiv_chain {a b y z : κ → ℂ} (hy : Orthogona
   calc b c = t⁻¹ * (t * b c) := by field_simp
     _ = t⁻¹ * u * s * a c := by rw [hc]; ring
 
-private theorem degreeAtMost_of_proj_equiv {E : Subfield ℂ} {d : ℕ} {x y : κ → ℂ} (h : BoundedAlgebraicDegree E d x) (hp : Orthogonal2 x y) :
+private theorem degreeAtMost_of_proj_equiv {E : Subfield ℂ} {d : ℕ} {x y : κ → ℂ} (h : BoundedAlgebraicDegree E d x) (hp : NonzeroScalarProportional x y) :
     BoundedAlgebraicDegree E d y := by
   obtain ⟨L, hL, hr, hx⟩ := h
   obtain ⟨s, hs, rfl⟩ := hp
@@ -108,7 +108,7 @@ theorem Siegel2.F.special_algebraic_points_finite : Siegel2.F.GaloisTransitivity
     exact ⟨hmem.1 hpV, fun h => hnj (hImageSpec h)⟩
   have hExistsSizeBound : ∀ i, ∃ N ≤ c * d ^ k, hKernelTestBounds (sp (q i)) N := fun i =>
     hCk d (q i) (hq i).2.1 (Siegel2.F.degreeAtMost_of_proj_equiv (hSigmaSpec i) (hq i).2.2)
-  have hinj : ∀ i j, Siegel2.Orthogonal2 (θ (q i)) (θ (q j)) → i = j := fun i j h =>
+  have hinj : ∀ i j, Siegel2.NonzeroScalarProportional (θ (q i)) (θ (q j)) → i = j := fun i j h =>
     hOrbitSpec i j (Siegel2.F.proj_equiv_of_equiv_chain (hq i).2.2 (hq j).2.2 h)
   have hInjQ : Function.Injective q := fun i j h => hinj i j (by rw [h]; exact Siegel2.F.proportional_refl3 _)
   have hcard : (Finset.univ.image q).card = d := by
@@ -124,7 +124,7 @@ theorem Siegel2.F.special_algebraic_points_finite : Siegel2.F.GaloisTransitivity
       obtain ⟨N, hN, hcx⟩ := hExistsSizeBound i
       exact ⟨(hqV i).1, hCoordinateSpec i, N, hN.trans (Nat.le_succ _), hcx⟩
     have hImagePairSpec : ∀ p' ∈ Finset.univ.image q, ∀ p'' ∈ Finset.univ.image q,
-        Siegel2.Orthogonal2 (θ p') (θ p'') → p' = p'' := by
+        Siegel2.NonzeroScalarProportional (θ p') (θ p'') → p' = p'' := by
       intro p' hp' p'' hp'' hPairCondition
       obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hp'
       obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hp''

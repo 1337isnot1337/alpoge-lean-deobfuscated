@@ -61,9 +61,9 @@ private lemma half_conditional_tail_weight_le_cond_entropy (μ : FiniteDistribut
   · exact div_le_div_of_nonneg_right (prob_mono2 μ hμ fun ω h => ⟨hE ω h.2, h.1⟩) hm
   · exact div_le_one_of_le₀ (prob_mono2 μ hμ fun ω h => h.2) hm
 
-theorem tail_decay_of_log_loss_bound (additionLawsExistIff : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (θ : ℝ) (hθ : 0 < θ)
+theorem tail_decay_of_log_loss_bound (hEntropyBasics : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (θ : ℝ) (hθ : 0 < θ)
     (hFourAux4 : θ ≤ 1 / 4) (hW : LogLossBound ε θ) : OneSidedTailContraction ε θ := by
-  have hS := @sum_threshold_condEntropy_le additionLawsExistIff ε θ hFourAux4 hW
+  have hS := @sum_threshold_condEntropy_le hEntropyBasics ε θ hFourAux4 hW
   intro Ω δ γ μ Z V c W hμ hind hIndep87 hTail10 hnc r R hR hrR hneg hpos
   set T := tailFunctional μ Z c (4 * R) with hTDef2
   set A := tailFunctional μ Z c R with hADef2
@@ -79,7 +79,7 @@ theorem tail_decay_of_log_loss_bound (additionLawsExistIff : EntropyBasics) (ε 
     intro j hj
     have hj' : (j : ℝ) + 1 ≤ R := by exact_mod_cast Finset.mem_range.mp hj
     have hρ : (0 : ℝ) < ((2 * R + j : ℕ) : ℝ) + 1 / 2 := by positivity
-    have affine_height_le_projection_add_const : T / 2 ≤ μ.condEntropy (fun ω => ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) c :=
+    have hHalfTailLeCondEntropy : T / 2 ≤ μ.condEntropy (fun ω => ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) c :=
       half_conditional_tail_weight_le_cond_entropy μ hμ Z c hTail10 (E := fun ω => ((4 * R : ℝ)) < (Z ω : ℝ))
         (fun ω h => by
           have : (0 : ℝ) < Z ω := lt_trans hρ h
@@ -90,7 +90,7 @@ theorem tail_decay_of_log_loss_bound (additionLawsExistIff : EntropyBasics) (ε 
     rcases hnc _ hρ with h0 | h1
     · linarith
     · have : ε * (T / 2) ≤ ε * μ.condEntropy (fun ω => ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) c :=
-        mul_le_mul_of_nonneg_left affine_height_le_projection_add_const hε.le
+        mul_le_mul_of_nonneg_left hHalfTailLeCondEntropy hε.le
       linarith
   have hsum : ∑ j ∈ range R, μ.condEntropy (fun ω => ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) W ≤
       R * (3 * ε / 256 * (A + w) + ε * T / 16) :=
@@ -180,7 +180,7 @@ private lemma signed_tail_probs_le_total_abs_tail_prob (μ₁ : FiniteDistributi
   unfold totalAbsTailProb
   exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
-private lemma signed_threshold_entropy_alternative_left (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ)
+private lemma signed_one_sided_hypotheses_left (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ)
     (mu : Ω₂ → β) (W : Ω₁ × Ω₂ → γ) (H : TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W) (s : ℤ) (hs : s = 1 ∨ s = -1) :
     (∀ (A : α → ℤ → Prop) (B : ℤ → Prop),
       (μ₁.abelianProd μ₂).hProb2 (fun ω => A (lam ω.1) (s * X ω.1) ∧ B (s * Y ω.2)) =
@@ -205,7 +205,7 @@ private lemma signed_threshold_entropy_alternative_left (ε : ℝ) (μ₁ : Fini
   · rw [DisjointDimensionProduct.condEntropy_prod_fst μ₁ μ₂ h₂ (fun x => ρ < ((s * X x : ℤ) : ℝ)) lam]
     exact hn₁ s ρ hs hρ
 
-private lemma signed_threshold_entropy_alternative_right (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ)
+private lemma signed_one_sided_hypotheses_right (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ)
     (mu : Ω₂ → β) (W : Ω₁ × Ω₂ → γ) (H : TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W) (s : ℤ) (hs : s = 1 ∨ s = -1) :
     (∀ (A : β → ℤ → Prop) (B : ℤ → Prop),
       (μ₁.abelianProd μ₂).hProb2 (fun ω => A (mu ω.2) (s * Y ω.2) ∧ B (s * X ω.1)) =
@@ -237,7 +237,7 @@ private lemma signed_tail_contraction_left {ε θ : ℝ} (hD : OneSidedTailContr
     (hs : s = 1 ∨ s = -1) (r R : ℕ) (hR : 1 ≤ R) (hrR : (r : ℝ) ≤ θ * R) (ht : totalAbsTailProb μ₁ μ₂ X Y r ≤ θ) :
     tailFunctional μ₁ (fun x => s * X x) lam (4 * R) ≤
       (tailFunctional μ₁ (fun x => s * X x) lam R + tailFunctional μ₂ (fun y => s * Y y) mu R) / 32 := by
-  obtain ⟨i, d, m, n⟩ := signed_threshold_entropy_alternative_left ε μ₁ μ₂ X lam Y mu W H s hs
+  obtain ⟨i, d, m, n⟩ := signed_one_sided_hypotheses_left ε μ₁ μ₂ X lam Y mu W H s hs
   have h₁ := H.1
   have h₂ := H.2.1
   obtain ⟨-, hneg, hpos⟩ := signed_tail_probs_le_total_abs_tail_prob μ₁ μ₂ h₁ h₂ X Y s hs r
@@ -257,7 +257,7 @@ private lemma signed_tail_contraction_right {ε θ : ℝ} (hD : OneSidedTailCont
     (hs : s = 1 ∨ s = -1) (r R : ℕ) (hR : 1 ≤ R) (hrR : (r : ℝ) ≤ θ * R) (ht : totalAbsTailProb μ₁ μ₂ X Y r ≤ θ) :
     tailFunctional μ₂ (fun y => s * Y y) mu (4 * R) ≤
       (tailFunctional μ₂ (fun y => s * Y y) mu R + tailFunctional μ₁ (fun x => s * X x) lam R) / 32 := by
-  obtain ⟨i, d, m, n⟩ := signed_threshold_entropy_alternative_right ε μ₁ μ₂ X lam Y mu W H s hs
+  obtain ⟨i, d, m, n⟩ := signed_one_sided_hypotheses_right ε μ₁ μ₂ X lam Y mu W H s hs
   have h₁ := H.1
   have h₂ := H.2.1
   obtain ⟨⟨hneg, hpos⟩, -⟩ := signed_tail_probs_le_total_abs_tail_prob μ₁ μ₂ h₁ h₂ X Y s hs r
@@ -277,7 +277,7 @@ private lemma signed_tail_contraction_zero_left {ε θ : ℝ} (hDataZ : OneSided
     (hs : s = 1 ∨ s = -1) (ht : totalAbsTailProb μ₁ μ₂ X Y 0 ≤ θ) :
     tailFunctional μ₁ (fun x => s * X x) lam 0 ≤
       (tailFunctional μ₁ (fun x => s * X x) lam 0 + tailFunctional μ₂ (fun y => s * Y y) mu 0) / 32 := by
-  obtain ⟨i, d, m, n⟩ := signed_threshold_entropy_alternative_left ε μ₁ μ₂ X lam Y mu W H s hs
+  obtain ⟨i, d, m, n⟩ := signed_one_sided_hypotheses_left ε μ₁ μ₂ X lam Y mu W H s hs
   have h₁ := H.1
   have h₂ := H.2.1
   obtain ⟨-, hneg, hpos⟩ := signed_tail_probs_le_total_abs_tail_prob μ₁ μ₂ h₁ h₂ X Y s hs 0
@@ -296,7 +296,7 @@ private lemma signed_tail_contraction_zero_right {ε θ : ℝ} (hDataZ : OneSide
     (hs : s = 1 ∨ s = -1) (ht : totalAbsTailProb μ₁ μ₂ X Y 0 ≤ θ) :
     tailFunctional μ₂ (fun y => s * Y y) mu 0 ≤
       (tailFunctional μ₂ (fun y => s * Y y) mu 0 + tailFunctional μ₁ (fun x => s * X x) lam 0) / 32 := by
-  obtain ⟨i, d, m, n⟩ := signed_threshold_entropy_alternative_right ε μ₁ μ₂ X lam Y mu W H s hs
+  obtain ⟨i, d, m, n⟩ := signed_one_sided_hypotheses_right ε μ₁ μ₂ X lam Y mu W H s hs
   have h₁ := H.1
   have h₂ := H.2.1
   obtain ⟨⟨hneg, hpos⟩, -⟩ := signed_tail_probs_le_total_abs_tail_prob μ₁ μ₂ h₁ h₂ X Y s hs 0

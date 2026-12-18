@@ -11,6 +11,6 @@ import P.GeometricBounds.F.FinitePlaceFactsForNumberFields
 namespace ArithmeticCore.MilnorWood2
 
 theorem sharp_inequalities_and_all_degrees : RootsHeightSharp ∧ RootsHeightSharpOverField ∧ MonicSeparationSharp ∧ ApproximationSharp :=
-  AbcCriteria.slope_one_ingredients.top ArithmeticModel.discr_root_formula ArithmeticModel.finite_place_facts
+  AbcCriteria.sharpness_steps.top ArithmeticModel.discr_root_formula ArithmeticModel.finite_place_facts
 
 end ArithmeticCore.MilnorWood2

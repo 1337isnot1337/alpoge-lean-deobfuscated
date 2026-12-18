@@ -76,7 +76,7 @@ theorem lieCenter {e : SquareMatrix D.n ℝ} (hFlag4 : scaleFactor5.IsCompactFac
     have : ad D.L ℂ (permutationTags D.y₀) *ᵥ w = 0 := eq_zero_of_ad_eq_zero D.mem (by rw [ad_bracket_eq_commutator, m, m', sub_zero])
     simp [this]
 
-theorem normalize_with_positions (s0 : semisimpleGradingNormalForm) (sq : existsInvariantPolynomials) {N : ℕ} {A : Matrix (Fin N) (Fin D.n) ℂ} {B : Matrix (Fin D.n) (Fin N) ℂ} (exists_fourth_roots : A * B = 1)
+theorem exists_compatible_graded_pairing_of_split_proj (s0 : semisimpleGradingNormalForm) (sq : existsInvariantPolynomials) {N : ℕ} {A : Matrix (Fin N) (Fin D.n) ℂ} {B : Matrix (Fin D.n) (Fin N) ℂ} (exists_fourth_roots : A * B = 1)
     (l : ∀ x, B * A * ad D.L ℂ x = ad D.L ℂ ((B * A) *ᵥ x) ∧ ad D.L ℂ x * (B * A) = ad D.L ℂ ((B * A) *ᵥ x))
     (kl : (B * A)ᵀ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * (B * A)) (hStripIff : ∀ x, stripRegion D x ↔ (B * A) *ᵥ x = 0)
     (id : ∀ v, ad D.L ℂ v * D.complexAdjoint D.y₀ = 0 → (B * A) *ᵥ v = 0) (hFix16 : (B * A) *ᵥ permutationTags D.y₀ = permutationTags D.y₀) :
@@ -192,7 +192,7 @@ theorem exists_twisted_conjugate2 (s0 : semisimpleGradingNormalForm) (sq : exist
     have := congrArg ofRealHom.mapMatrix E.1
     rwa [map_mul] at this
   obtain ⟨A, B, exists_fourth_roots, hBAEq⟩ := branchSelector hMapIdempotent
-  refine normalize_with_positions s0 sq exists_fourth_roots (by rw [hBAEq]; exact E.2.1) (by rw [hBAEq]; exact (scaleFactor5.SpanProjection.squareSlot_map_ofReal hFlag4).killingMatrix2) (fun x => ?_) (by rw [hBAEq]; exact lieCenter hFlag4)
+  refine exists_compatible_graded_pairing_of_split_proj s0 sq exists_fourth_roots (by rw [hBAEq]; exact E.2.1) (by rw [hBAEq]; exact (scaleFactor5.SpanProjection.squareSlot_map_ofReal hFlag4).killingMatrix2) (fun x => ?_) (by rw [hBAEq]; exact lieCenter hFlag4)
     (by rw [hBAEq]; exact scaleFactor5.SpanProjection.projection_complex_fixes_point hFlag4 scaleFactor5.SpanProjection.basePoint_mem)
   rw [hBAEq]
   refine ⟨fun h => scaleFactor5.SpanProjection.defectIdeal hFlag4 scaleFactor5.SpanProjection.basePoint_mem (neg_ne_zero.2 I_ne_zero) scaleFactor5.SpanProjection.ad_mulVec_mem_localEigenSpace

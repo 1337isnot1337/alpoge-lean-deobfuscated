@@ -1,6 +1,9 @@
 /- Reading edition
-Establishes polynomial bounds for a binary form’s graph relation and coordinate
-constraints, then computes their evaluations at the associated integer point.
+Bounds the graph relation polynomial of a homogeneous binary form and the coordinate
+monomials, and evaluates both at the graph point. The coordinate monomials are not
+constraints on the form. In eval_binary_constraint_zero, zero is the monomial index.
+The value is a coordinate or one. hIndexJ states 0 ≤ J for a real bound parameter,
+not an index fact.
 -/
 
 import P.Roth.R.RothParameterStatements

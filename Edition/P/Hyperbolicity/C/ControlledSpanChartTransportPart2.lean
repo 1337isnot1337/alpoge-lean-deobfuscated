@@ -284,8 +284,8 @@ def productModel : ImportedModel k K where
   x_ne := by
     intro j
     exact div_ne_zero (mul_ne_zero (Y.x_ne _) (G.gNe _)) (G.gNe 0)
-  auxProof := by
-    rw [eq_top_iff, ← Y.auxProof]
+  coordinatesGenerateField := by
+    rw [eq_top_iff, ← Y.coordinatesGenerateField]
     apply IntermediateField.adjoin.mono
     rintro _ ⟨i, rfl⟩
     refine ⟨G.productIndex2 (i, 0), ?_⟩

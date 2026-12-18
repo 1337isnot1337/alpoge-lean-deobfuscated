@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.T
 open MvPolynomial Filter Topology Set Function PureShimura2 PureShimura2.LinearGroup.isChartPlace MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.T MixedShimura3.M PureShimuraBounds2.U
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (Closed2 coordForm IsZeroLocusCorrespondence embed2)
 open MixedShimura2 (co siegelBlockMatrices FixesLowVectors ThetaFamilyStructure)
 open MixedShimura3.LevelStructure4 (projectively_equivalent_symm projectively_equivalent_trans proportional_of_chart_eq ne_zero_of_proportional_right)
@@ -24,7 +24,7 @@ abbrev PointBox (B : MixedDatum g) (r j : ℕ) : Set (Fin j → B.P r) := univ.p
 variable (M θ) in
 abbrev tensorCoordinate2 (p : Fin j → B.P r) (c : Fin j → MixedShimura2.PreservesUpper g r M × κ) : ℂ := ∏ i, stateAt (co M) θ (p i) (c i)
 theorem factor_proportional_of_product2 {A ι : Type} {φ : A → ι → ℂ} {p q : Fin j → A} {c : Fin j → ι} (n : ∏ i, φ (q i) (c i) ≠ 0)
-    (h : Orthogonal2 (fun c : Fin j → ι => ∏ i, φ (p i) (c i)) fun c => ∏ i, φ (q i) (c i)) (i) : Orthogonal2 (φ (p i)) (φ (q i)) :=
+    (h : NonzeroScalarProportional (fun c : Fin j → ι => ∏ i, φ (p i) (c i)) fun c => ∏ i, φ (q i) (c i)) (i) : NonzeroScalarProportional (φ (p i)) (φ (q i)) :=
   have n' := ne_zero_of_proportional_right h n
   proportional_of_chart_eq (Finset.prod_ne_zero_iff.1 n' i (Finset.mem_univ i)) (Finset.prod_ne_zero_iff.1 n i (Finset.mem_univ i)) (funext fun t =>
     (tensorPow_ratio_update n' i t).symm.trans ((MixedShimura2.C.ratio_eq_of_proportional h c _).symm.trans (tensorPow_ratio_update n i t)))
@@ -38,8 +38,8 @@ include L in
 theorem exists_importedModel_pow : ∃ 𝒯, Siegel2.F.ImportedModel (PointBox B r j) (tensorCoordinate2 M θ) 𝒯 :=
   PeriodDomainPowers.exists_imported_model_tensor_power L.mod.choose_spec (Y := PointBox B r j) (π := id) (fun _ u i => u i trivial) fun p u => ⟨p, fun i _ => u i, rfl⟩
 include L in
-theorem product_proportional_iff_orbit (u : p ∈ PointBox B r j) (v : q ∈ PointBox B r j) : Orthogonal2 (tensorCoordinate2 M θ p) (tensorCoordinate2 M θ q) ↔ ∀ i, q i ∈ relfinrank_bounds_of_orbit_card M {p i} := by
-  refine ⟨fun h i => ?_, fun h => PeriodDomainPowers.admissible_of_choice (u := fun i => stateAt (co M) θ (p i)) (v := fun i => stateAt (co M) θ (q i)) fun i =>
+theorem product_proportional_iff_orbit (u : p ∈ PointBox B r j) (v : q ∈ PointBox B r j) : NonzeroScalarProportional (tensorCoordinate2 M θ p) (tensorCoordinate2 M θ q) ↔ ∀ i, q i ∈ levelOrbit M {p i} := by
+  refine ⟨fun h i => ?_, fun h => PeriodDomainPowers.proportional_prod (u := fun i => stateAt (co M) θ (p i)) (v := fun i => stateAt (co M) θ (q i)) fun i =>
     (L.sep _ (u i trivial) _ (v i trivial)).2 (h i)⟩
   obtain ⟨c, n⟩ := ne_iff.1 ((exists_importedModel_pow L).choose_spec.ne q v)
   exact (L.sep _ (u i trivial) _ (v i trivial)).1 (factor_proportional_of_product2 n h i)
@@ -48,7 +48,7 @@ include scale2 in
 theorem mem_hom_iff_intertwines : MapsTo (shiftedVertexProduct e) (PointBox B r j) (B'.X (r * j)) :=
   fun _ u => ⟨MixedShimura2.periodMatrix3.iterProduct_mem_domain j _ fun i => (u i trivial).1, (scale2.2.1 _).2 fun i => (u i trivial).2⟩
 include x
-theorem logDeriv2 {p q : B.P r} (u : p ∈ B.X r) : q ∈ relfinrank_bounds_of_orbit_card M {p} → q ∈ B.X r := by
+theorem logDeriv2 {p q : B.P r} (u : p ∈ B.X r) : q ∈ levelOrbit M {p} → q ∈ B.X r := by
   rintro ⟨γ, v, δ, w, _, rfl, rfl⟩
   exact modularAction_mem a x (MixedShimura2.fixes_low_of_mem_level_group a.l v) w u
 include L in
@@ -58,7 +58,7 @@ theorem e2 (W) : down2 e M W = saturation5 (PointBox B r j) (tensorCoordinate2 M
     fun ⟨o, p, u, v, w⟩ => ⟨p, fun i => ⟨u i trivial, (product_proportional_iff_orbit L u o).1 v i⟩, w⟩⟩
 include L in
 theorem boundedCoannihilator (u : p ∈ PointBox B r j) {c} (n : tensorCoordinate2 M θ p c ≠ 0) : ∃ K ⊆ PointBox B r j, IsCompact K ∧ ∀ᶠ u in 𝓝 (embed2 (tensorCoordinate2 M θ) c p),
-    ∀ z ∈ PointBox B r j, tensorCoordinate2 M θ z c ≠ 0 → embed2 (tensorCoordinate2 M θ) c z = u → ∃ q ∈ K, Orthogonal2 (tensorCoordinate2 M θ q) (tensorCoordinate2 M θ z) := by
+    ∀ z ∈ PointBox B r j, tensorCoordinate2 M θ z c ≠ 0 → embed2 (tensorCoordinate2 M θ) c z = u → ∃ q ∈ K, NonzeroScalarProportional (tensorCoordinate2 M θ q) (tensorCoordinate2 M θ z) := by
   obtain ⟨m0, base_ad_cube_mul_vec, ⟨_, _, hProp⟩, _, b⟩ := L.level2
   have hAux := a.b.hMLeB2 g r M _ _ hProp
   choose K k1_2 k2 hLower8 using fun i => MixedShimura3.LevelStructure4.boundedCoannihilator x hAux b m0 base_ad_cube_mul_vec (u i trivial) (Finset.prod_ne_zero_iff.1 n i (Finset.mem_univ i))
@@ -69,8 +69,8 @@ theorem boundedCoannihilator (u : p ∈ PointBox B r j) {c} (n : tensorCoordinat
     (funext (tensorPow_ratio_update w i)).symm)
   exact ⟨q, fun i _ => cartanForm_map_one i, (product_proportional_iff_orbit L (fun i _ => k1_2 i (cartanForm_map_one i)) v).2 complement_mul_add⟩
 include scale2 L'
-theorem upMap_image_shiftedVertexProduct {Z} (s : Z ⊆ PointBox B r j) : relfinrank_bounds_of_orbit_card M' (shiftedVertexProduct e '' Z) = up (B'.X _) (stateAt (co M') θ') (shiftedVertexProduct e) Z :=
-  Set.ext fun w => ⟨fun ⟨γ, u, δ, v, _, ⟨p, m, y⟩, z⟩ => have o : w ∈ relfinrank_bounds_of_orbit_card M' {shiftedVertexProduct e p} := ⟨γ, u, δ, v, _, y.symm, z⟩
+theorem upMap_image_shiftedVertexProduct {Z} (s : Z ⊆ PointBox B r j) : levelOrbit M' (shiftedVertexProduct e '' Z) = up (B'.X _) (stateAt (co M') θ') (shiftedVertexProduct e) Z :=
+  Set.ext fun w => ⟨fun ⟨γ, u, δ, v, _, ⟨p, m, y⟩, z⟩ => have o : w ∈ levelOrbit M' {shiftedVertexProduct e p} := ⟨γ, u, δ, v, _, y.symm, z⟩
       have t := mem_hom_iff_intertwines a scale2 (s m)
       ⟨logDeriv2 a x t o, p, m, (L'.sep _ t _ (logDeriv2 a x t o)).2 o⟩,
     fun ⟨u, p, m, v⟩ => orbit_hull_mono (singleton_subset_iff.2 (mem_image_of_mem _ m)) ((L'.sep _ (mem_hom_iff_intertwines a scale2 (s m)) _ u).1 v)⟩
@@ -81,7 +81,7 @@ theorem valClosure (l1 : SpecialSubvarietyAxioms) (scaledBoxBudget : BlockDiagon
     z ⟨0, 1, isHomogeneous_one _ _, fun q v => (y ⟨q, v⟩).elim, (map_one _).trans_ne one_ne_zero⟩
   obtain ⟨o, v⟩ := ((l1 _ _ B').2 k _).1 ((hk _).2 ⟨mem_hom_iff_intertwines a scale2 m, p, rfl⟩)
   have := (L'.alg k _ o).1.1
-  rw [show scheme_bound_of_auxiliary_inputs k (shiftedVertexProduct e p) = shiftedVertexProduct e '' PointBox B r j from Set.ext fun t => ((v t).trans (hk t)).trans
+  rw [show pairedLocus k (shiftedVertexProduct e p) = shiftedVertexProduct e '' PointBox B r j from Set.ext fun t => ((v t).trans (hk t)).trans
     ⟨fun ⟨s, q, y⟩ => ⟨q, fun i _ => (hProp2 q).1 (y ▸ s) i, y⟩, fun ⟨q, s, y⟩ => ⟨y ▸ mem_hom_iff_intertwines a scale2 s, q, y⟩⟩, upMap_image_shiftedVertexProduct a x scale2 L' subset_rfl] at this
   exact z ((closed_iff2.1 this).2 w u n)
 include L
@@ -122,7 +122,7 @@ theorem fin {W} (c : Closed2 (B'.X _) (coordForm (stateAt (co M') θ')) W) : ∃
     (finite_modularAction_images a m0' x mb' b' c).subset fun _ u => u.1, ?_, fun q u => ⟨fun ⟨_, p, v, w, m⟩ => ?_, fun ⟨Y, y, m⟩ => y.2 q u m⟩⟩
   · rintro _ ⟨⟨γ, u, δ, v, rfl⟩, -⟩
     obtain ⟨t1, -, -, -, t2⟩ := (a.G.f.hFixedTR _ _ _ _ (modularAction_graph_closed a x mb' b' u v)).2 W c
-    rw [show modularAction γ δ '' W = Siegel2.F.commutant_bound_of_pow_sub (fun p z => p ∈ B'.X _ ∧ z = modularAction γ δ p) W from Set.ext fun z => exists_congr fun p =>
+    rw [show modularAction γ δ '' W = Siegel2.F.relImage (fun p z => p ∈ B'.X _ ∧ z = modularAction γ δ p) W from Set.ext fun z => exists_congr fun p =>
       and_congr_right fun m => ⟨fun y => ⟨s m, y.symm⟩, fun y => y.2.symm⟩]
     exact ⟨t1, congrArg sSup t2⟩
   · choose γ g1 δ d1 y theta_mem_projective_cone y2 using (product_proportional_iff_orbit L v u).1 w

@@ -57,12 +57,12 @@ theorem summable_log_mul_localDefect {ι κ : Type} [Fintype ι] [Fintype κ] (t
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.log_natCast_nonneg _)]
 
 theorem nat_abs_graph_matrix_entry_le {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq κ] {t : Matrix κ ι ℤ} {N : ℕ}
-    (hN : 1 ≤ N) (ht : matrixHeight t ≤ N) (k : κ) (j : ι ⊕ κ) : (SupportReduction.binomialRowFactor t k j).natAbs ≤ N := by
+    (hN : 1 ≤ N) (ht : matrixHeight t ≤ N) (k : κ) (j : ι ⊕ κ) : (SupportReduction.graphEquationMatrix t k j).natAbs ≤ N := by
   rcases j with i | j
   · exact (Finset.le_sup (f := fun p : κ × ι => (t p.1 p.2).natAbs) (Finset.mem_univ (k, i))).trans ht
   · by_cases h : k = j
-    · simpa [SupportReduction.binomialRowFactor, Matrix.one_apply, h] using hN
-    · simp [SupportReduction.binomialRowFactor, h]
+    · simpa [SupportReduction.graphEquationMatrix, Matrix.one_apply, h] using hN
+    · simp [SupportReduction.graphEquationMatrix, h]
 
 end ComapDegreeLowerBound
 
@@ -72,19 +72,19 @@ theorem comap_degree_bound_of_volume_graph (volume : MatrixMapDegreeBound) (grap
   intro A ι κ _ _ _ _ t Λ N s hΛ hN ht
   have hS : A.B.toEquivariantModel.Generated ((⊤ : A.M.Sub ι).blockSum Λ) := SubmoduleModel.Generated.blockSum
       (SubmoduleModel.Generated.top ι) hΛ
-  have hVolume := volume A (SupportReduction.binomialRowFactor t) _ N hS (by omega) (nat_abs_graph_matrix_entry_le hN ht)
+  have hVolume := volume A (SupportReduction.graphEquationMatrix t) _ N hS (by omega) (nat_abs_graph_matrix_entry_le hN ht)
   have cut := graph A t Λ hΛ
-  have ker : ((⊤ : A.M.Sub ι).blockSum Λ) ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (SupportReduction.binomialRowFactor t)) ⊥ =
-      SupportReduction.evalGraphClosure (intMatrixCast A.F t) Λ := by
+  have ker : ((⊤ : A.M.Sub ι).blockSum Λ) ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (SupportReduction.graphEquationMatrix t)) ⊥ =
+      SupportReduction.graphSubspace (intMatrixCast A.F t) Λ := by
     rw [SupportReduction.cast_graph_matrix]
   have split : A.dg.deg ((⊤ : A.M.Sub ι).blockSum Λ) = A.dg.deg Λ := by
     rw [A.dg.blockSum _ _ (SubmoduleModel.Generated.top ι) hΛ, deg_top, zero_add]
-  have rank : FiniteRankModel.size2 (((⊤ : A.M.Sub ι).blockSum Λ).map (intMatrixCast A.F
-      (SupportReduction.binomialRowFactor t))) ≤ Fintype.card κ :=
+  have rank : FiniteRankModel.relativeDimension (((⊤ : A.M.Sub ι).blockSum Λ).map (intMatrixCast A.F
+      (SupportReduction.graphEquationMatrix t))) ≤ Fintype.card κ :=
     (FiniteRankModel.dim_mono le_top).trans_eq (by rw [FiniteRankModel.dim_top, A.mass2, mul_one])
   have scale := mul_le_mul_of_nonneg_right rank (Real.log_nonneg (by exact_mod_cast hN : (1 : ℝ) ≤ N))
-  have tau : ∑ ℓ ∈ s, Real.log ℓ * (A.B.localMapDefect ℓ (SupportReduction.binomialRowFactor t) ((⊤ : A.M.Sub ι).blockSum Λ)).toReal ≤
-      A.B.tau2 (SupportReduction.binomialRowFactor t) ((⊤ : A.M.Sub ι).blockSum Λ) :=
+  have tau : ∑ ℓ ∈ s, Real.log ℓ * (A.B.localMapDefect ℓ (SupportReduction.graphEquationMatrix t) ((⊤ : A.M.Sub ι).blockSum Λ)).toReal ≤
+      A.B.tau2 (SupportReduction.graphEquationMatrix t) ((⊤ : A.M.Sub ι).blockSum Λ) :=
     (summable_log_mul_localDefect A _ hS).sum_le_tsum s fun ℓ _ => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
   have sizes : Fintype.card (ι ⊕ κ) + Fintype.card κ = Fintype.card ι + 2 * Fintype.card κ := by
     rw [Fintype.card_sum]; ring

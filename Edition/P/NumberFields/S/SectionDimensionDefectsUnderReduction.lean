@@ -8,7 +8,7 @@ import P.NumberFields.G.GenericFiberReductionEstimates
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace SectionDimensionDefectBound
 
@@ -60,7 +60,7 @@ theorem red_sigmaTensor (π : Pair F) (U : ι → B.M.Sub Unit) :
       ((B.red π).monotone (intMatrixCast_coordinateMatrix_transpose F _ ▸ map_coordinate_le_inf_comap U j))
 
 theorem reduce_lam {k : ℕ} (π : Pair F) (z : Fin k → B.M.F) (R : Fin k → ℕ) :
-    B.red π (SupportReduction.lam z R) = SupportReduction.lam (fun v => B.restrictValue π (z v)) R := by
+    B.red π (SupportReduction.lam z R) = SupportReduction.lam (fun v => B.reduceFiltration π (z v)) R := by
   rw [SupportReduction.lam, SupportReduction.lam, red_sigmaTensor]
   rfl
 end Over
@@ -73,23 +73,23 @@ theorem generated_top_block_sum_lam (e : ℕ) : A.B.Generated ((⊤ : A.M.Sub (F
     exact SubmoduleModel.Generated.finset_inf _ fun i _ => ((E.fin i.1).2 _).comap _)
 
 theorem section_dim_sub_eq_rel_reduction (π : A.pairConsistencyIndicator) (E' : LocalModels.Data2 (A.A₀.res π.1).M k) (h : E.IsReduction π E') (e : ℕ) :
-    FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) =
+    FiniteRankModel.relativeDimension (E'.sectionSpace e) - FiniteRankModel.relativeDimension (E.sectionSpace e) =
       ((A.A₀.res π.1).M.rel
         (A.B.red π (((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R)).map
-          (intMatrixCast A.F (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e)))))
+          (intMatrixCast A.F (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R e)))))
         ((A.B.red π ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))).map
-          (intMatrixCast _ (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e))))).toReal := by
-  have hΓ := SupportReduction.sections_eq_iInf_branchSpace E.toData2 E.cast E.one e
-  have hRedEq : E'.product_le_sections e = (A.B.red π (SupportReduction.lam E.z E.R)).comap2 (intMatrixCast _ (SupportReduction.co E.mappedLift E.R e)) := by
-    rw [SupportReduction.sections_eq_iInf_branchSpace E' h.1 E.one, reduce_lam, h.2.2, funext h.2.1]
+          (intMatrixCast _ (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R e))))).toReal := by
+  have hΓ := SupportReduction.sectionSpace_eq_comap_lam E.toData2 E.cast E.one e
+  have hRedEq : E'.sectionSpace e = (A.B.red π (SupportReduction.lam E.z E.R)).comap2 (intMatrixCast _ (SupportReduction.co E.mappedLift E.R e)) := by
+    rw [SupportReduction.sectionSpace_eq_comap_lam E' h.1 E.one, reduce_lam, h.2.2, funext h.2.1]
   have g₁ := SupportReduction.dim_graph_eq_dim_comap (intMatrixCast A.F (SupportReduction.co E.mappedLift E.R e)) (SupportReduction.lam E.z E.R)
   have g₂ := SupportReduction.dim_graph_eq_dim_comap (intMatrixCast (algClosureZMod π.1) (SupportReduction.co E.mappedLift E.R e))
     (A.B.red π (SupportReduction.lam E.z E.R))
-  unfold SupportReduction.evalGraphClosure at g₁ g₂
+  unfold SupportReduction.graphSubspace at g₁ g₂
   rw [← SupportReduction.cast_graph_matrix] at g₁ g₂
-  have below := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast A.F (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e)))
+  have below := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast A.F (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R e)))
     ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))
-  have above := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast (algClosureZMod π.1) (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e)))
+  have above := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast (algClosureZMod π.1) (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R e)))
     (A.B.red π ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R)))
   have sum : A.B.red π ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R)) =
       (⊤ : (A.A₀.res π.1).M.Sub (Fin e)).blockSum (A.B.red π (SupportReduction.lam E.z E.R)) := by
@@ -107,12 +107,12 @@ theorem section_dimension_defect_bound : SectionDimensionDefectBound := by
   intro A k E P s E' e h
   have hTauSpec := fun τ (hτ : τ ∈ s) => section_dim_sub_eq_rel_reduction A E ⟨P, τ⟩ (E' τ) (h τ hτ) e
   refine ⟨fun τ hτ => sub_nonneg.1 ((hTauSpec τ hτ).trans_ge ENNReal.toReal_nonneg), ?_⟩
-  have bound := A.B.red_shift_bounds P s (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e))
+  have bound := A.B.red_shift_bounds P s (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R e))
     ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))
   rw [← ArithmeticModel2.localMapDefect] at bound
-  have fin : A.B.localMapDefect P (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e))
+  have fin : A.B.localMapDefect P (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R e))
       ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R)) ≠ ∞ := by
-    have sum := A.dg.summable (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e)) _ (generated_top_block_sum_lam A E e)
+    have sum := A.dg.summable (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R e)) _ (generated_top_block_sum_lam A E e)
     have hP : ENNReal.ofReal (Real.log P) ≠ 0 :=
       (ENNReal.ofReal_pos.2 (Real.log_pos (by exact_mod_cast P.2.one_lt))).ne'
     intro htop

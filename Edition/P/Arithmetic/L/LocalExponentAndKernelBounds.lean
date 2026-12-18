@@ -1,6 +1,6 @@
 /- Reading edition
-Relates local absolute values to exponent signs, computes the height contribution of
-conditional powers, and establishes auxiliary kernel and counting bounds.
+Relate local absolute values to exponent signs and sum the negative logarithms. Use the identity
+matrix to witness a small tangent relation, then bound the number of factors of an extended state.
 -/
 
 import P.Arithmetic.W.WittSubstitutionFiltrationLemmas

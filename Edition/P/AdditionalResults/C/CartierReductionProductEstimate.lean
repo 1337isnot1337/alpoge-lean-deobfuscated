@@ -6,7 +6,7 @@ identity to derive the product estimate.
 import P.AdditionalResults.G.GeneratorSpaceValuationBounds
 set_option autoImplicit false
 
-namespace DerivationHeights.Frame2.hPos13
+namespace DerivationHeights.Frame2.GeneratorValuations
 open Filter BoundContext Submodule
 noncomputable section
 theorem rat_mem_bot_intermediateField (a : ℚ) : a ∈ (⊥ : @IntermediateField ℚ ℚ _ _ DivisionRing.toRatAlgebra) :=
@@ -114,10 +114,10 @@ theorem reduce2 (rat : RationalCurveNotGeneralType) (sec : CartierProductStateme
   rw [pairingBound, residueImageSpan, residueImageSpan, Submodule.map_span, map_coe, Set.image_image, Set.image_image]
   exact congrArg _ (Set.image_congr fun g _ => hι' i g)
 end
-end DerivationHeights.Frame2.hPos13
+end DerivationHeights.Frame2.GeneratorValuations
 
 namespace DerivationHeights.Frame2
-open Filter BoundContext Submodule hPos13
+open Filter BoundContext Submodule GeneratorValuations
 theorem frame_reduction_assembly : cartierReductionImpliesProductBound := by
   rintro cartierExists rat sec ⟨W, hW⟩ reductionAxioms_holds residueCompat reduction_of_axioms con val cut indexEmbed ν a n e Ω Y R _ _ _ _ _ _ _ _ _ S h f L _ _ _ m ι l X s c l' b ⟨D₀, hBasisSpec⟩ hs hX
     hb right_base_of_compatible_forms

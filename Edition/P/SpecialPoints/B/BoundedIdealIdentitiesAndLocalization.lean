@@ -14,13 +14,13 @@ open MvPolynomial Setup6 K
 variable {F : ℕ → ℕ} (hInput31 : boundedIntegralKernelStatement) (id : LatticeIndexBound) (fl : boundedPrimitiveElementStatement) (f : ∀ R, A 31 R ≤ F R)
 theorem polynomial_size_mono4 {σ : Type} {a b : ℕ} {P : MvPolynomial σ ℤ} (h : SizeAtMost2 a P) (l : a ≤ b) : SizeAtMost2 b P :=
   ⟨h.1.trans l, fun m => (h.2 m).trans (Int.ofNat_le.2 l)⟩
-theorem ack_thirty_one_le_growth_iterate (g : GroundRelation F) (R) : A 31 R ≤ hxPolar F R := (up (j := 22 + 9) le_rfl).trans (A_comp_eq_add.ge.trans
+theorem ack_thirty_one_le_growth_iterate (g : MonotoneWithAckermannLowerBound F) (R) : A 31 R ≤ hxPolar F R := (up (j := 22 + 9) le_rfl).trans (A_comp_eq_add.ge.trans
   (((ack_mono_right 6).iterate 22 (g.le R)).trans (nat_le_iterate_of_bound g (by norm_num))))
 include hInput31 id fl f
 theorem effective_integral_vanishing : C.effectiveRadicalMembership F := by
   intro R σ B _ _ _ _ ρ b ⟨n, s, d⟩ ι _ a a₀ c h ⟨Q, q, e⟩ v
   choose P p r using h
-  obtain ⟨_, k⟩ := left_independent_input_proof (hundred_le_lam (j := 15) b) (standardProductBasis n) (S := {P | SizeAtMost2 (A 15 R) P ∧ aeval ρ P = 0}) fun _ h => h.1
+  obtain ⟨_, k⟩ := finite_and_card_le_of_sizeAtMost (hundred_le_lam (j := 15) b) (standardProductBasis n) (S := {P | SizeAtMost2 (A 15 R) P ∧ aeval ρ P = 0}) fun _ h => h.1
   haveI := Fintype.ofFinite {P : MvPolynomial σ ℤ | SizeAtMost2 (A 15 R) P ∧ aeval ρ P = 0}
   rw [A_comp_eq_add, Nat.card_eq_fintype_card] at k
   obtain ⟨N, m, z, l, l', y, t, u⟩ := exists_bounded_integral_ideal_identity (R := A 19 R) hInput31 (hundred_le_lam b) (standardProductBasis n) (Fintype.card_sum.trans_le (ad b (standardProductBasis c) k)) (f := Sum.elim P Subtype.val)
@@ -39,7 +39,7 @@ theorem exists_poly_derivation_extends : C.uniformFactorialLocalization F := by
   obtain rfl : t = fun b => aeval ρ (T b) := funext r
   refine etaOfScale s z e (Nat.factorial_pos _) fun L _ w M0 h h' i => ?_
   have n' : Fintype.card (σ ⊕ σ) ≤ A 1 R := Fintype.card_sum.trans_le (ad b (j := 0) n n)
-  obtain ⟨_, k⟩ := left_independent_input_proof (hundred_le_lam (j := 20) b) (up n') (S := {P | SizeAtMost2 (A 20 R) P ∧ aeval w P = 0}) fun _ h => h.1
+  obtain ⟨_, k⟩ := finite_and_card_le_of_sizeAtMost (hundred_le_lam (j := 20) b) (up n') (S := {P | SizeAtMost2 (A 20 R) P ∧ aeval w P = 0}) fun _ h => h.1
   haveI := Fintype.ofFinite {P : MvPolynomial (σ ⊕ σ) ℤ | SizeAtMost2 (A 20 R) P ∧ aeval w P = 0}
   rw [A_comp_eq_add, Nat.card_eq_fintype_card] at k
   have q : ∀ P : MvPolynomial σ ℤ, SizeAtMost2 (A 15 R) P → SizeAtMost2 (A 20 R) (rename (Sum.inl : σ → σ ⊕ σ) P) ∧ SizeAtMost2 (A 20 R) (hVDep P) := fun P a =>

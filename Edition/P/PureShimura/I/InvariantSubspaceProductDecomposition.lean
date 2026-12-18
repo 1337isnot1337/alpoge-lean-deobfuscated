@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.Top.U
 open Matrix Module PureShimura2.L
-variable {n m : ℕ} {L : LieLattice2 n} {L' : LieLattice2 m} {D F : Datum2} {U W : ShiftedBaseIndex D.n}
+variable {n m : ℕ} {L : LieLattice2 n} {L' : LieLattice2 m} {D F : Datum2} {U W : RationalSubspace D.n}
 
 theorem Condition.of_dist_le2 (i : Vec2 m ℚ →ₗ[ℚ] Vec2 n ℚ) (p : Vec2 n ℚ →ₗ[ℚ] Vec2 m ℚ) (a : ∀ x, p (i x) = x)
     (b : ∀ x y, ad L ℚ (i x) *ᵥ y = i (ad L' ℚ x *ᵥ p y)) (c : ∀ x y, p (ad L ℚ x *ᵥ y) = ad L' ℚ (p x) *ᵥ p y) :
@@ -23,7 +23,7 @@ theorem Condition.hom {ι π} (s : Condition D.L F.L ι π) (e : realMatrix π *
   rwa [show hqMem3 ℝ π *ᵥ D.y₀ = F.y₀ from e] at this⟩
 
 variable (D) in
-def SupportingConsequences (U : ShiftedBaseIndex D.n) : Prop := ∀ x, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U
+def SupportingConsequences (U : RationalSubspace D.n) : Prop := ∀ x, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U
 theorem SupportingConsequences.torsion_bound_of_projection_inputs (h : SupportingConsequences D U) : ∃ W, SupportingConsequences D W ∧ IsCompl U W := by
   have o : ∀ x, x ∈ (toBilin' (killingMatrix2 D.L ℚ)).orthogonal U ↔ ∀ u ∈ U, u ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0 := fun x =>
     forall₂_congr fun u _ => by rw [← toBilin'_apply']

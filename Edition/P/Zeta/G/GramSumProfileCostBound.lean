@@ -1,6 +1,19 @@
 /- Reading edition
-Bounds the pairing between two assembled weighted sums by the total profile cost of the
-second family plus an inverse power of the scale.
+gram_sum_le_profile_cost proves one bound by assembling four imported bounds. For every κ and k,
+there are k' and a bound parameter such that the following holds for every
+E : ZeroDensityData2 L satisfying E.withinBounds for that parameter. Here L is a Galois number
+field, ι is a finite type with decidable equality, b and c are families of type
+GaloisWeightFamily L, every q i is nonzero, and X i maps SampleDomain to ResidueVector E.w.D (q i).
+Assume (Fintype.card ι : ℝ) ≤ E.Z ^ κ, (r : ℝ) ≤ E.Z ^ 3, E.SizeParams m (b i) (q i) and
+E.SizeParams m (c i) (q i) for every i, E.liftStable m r (E.Z ^ k')⁻¹ (c i) for every i,
+E.AdmissibleModulus m r (q i) for every i, q i * E.Υ ≤ E.top for every i, and
+E.jointlyNondegenerate X. Then pairing2 applied to E.S.reduce2 (E.combinedOutput b q X) and
+E.S.reduce2 (E.combinedOutput c q X) is at most ∑ i, totalWeightSum m (c i) + (E.Z ^ k)⁻¹. Only
+the second family c needs liftStable, and only totalWeightSum for c appears on the right. The
+bound parameter and the family c are both spelled c in the statement. Warning:
+jointlyNondegenerate is a shared name not defined in this file; here it is used only through
+exists_disjoint_uniform_copy to obtain a disjoint uniform copy, so do not read it as a proved
+ordinary nondegeneracy statement about X.
 -/
 
 module
@@ -36,15 +49,15 @@ theorem gram_sum_le_profile_cost : ∀ κ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroD
   obtain ⟨c₃, h₃⟩ := DigitDecoupling.gram_le_partition_digit_lift (L := L) κ (k + 1)
   obtain ⟨c₄, h₄⟩ := DigitDecoupling.gram_partition_digit_lift_le (L := L) κ (k + 1)
   refine ⟨k₂, max (max c₁ c₂) (max c₃ c₄), ?_⟩
-  intro E hE ι _ _ m r b c q _ X hι hr hb hc hq hX htop hBound
-  obtain ⟨D, H, hU⟩ := DigitDecoupling.exists_disjoint_uniform_copy E r q X hBound
-  have e₁ := h₁ E (hE.mono (le_trans (le_max_left _ _) (le_max_left _ _))) m r b c q X D H hι hr hb hc hX
+  intro E hE ι _ _ m r b c q _ X hι hr hb hc hLiftStableC hAdmissibleModulusQ htop hJointlyNondegenerateX
+  obtain ⟨D, H, hU⟩ := DigitDecoupling.exists_disjoint_uniform_copy E r q X hJointlyNondegenerateX
+  have e₁ := h₁ E (hE.mono (le_trans (le_max_left _ _) (le_max_left _ _))) m r b c q X D H hι hr hb hc hAdmissibleModulusQ
     htop hU
-  have e₂ := h₂ E (hE.mono (le_trans (le_max_right _ _) (le_max_left _ _))) m r b c q X D H hι hr hb hc hq
-    hX htop hU
-  have e₃ := h₃ E (hE.mono (le_trans (le_max_left _ _) (le_max_right _ _))) m r b c q X D H hι hr hb hc hX
+  have e₂ := h₂ E (hE.mono (le_trans (le_max_right _ _) (le_max_left _ _))) m r b c q X D H hι hr hb hc hLiftStableC
+    hAdmissibleModulusQ htop hU
+  have e₃ := h₃ E (hE.mono (le_trans (le_max_left _ _) (le_max_right _ _))) m r b c q X D H hι hr hb hc hAdmissibleModulusQ
     htop hU
-  have e₄ := h₄ E (hE.mono (le_trans (le_max_right _ _) (le_max_right _ _))) m r b c q X D H hι hr hb hc hX
+  have e₄ := h₄ E (hE.mono (le_trans (le_max_right _ _) (le_max_right _ _))) m r b c q X D H hι hr hb hc hAdmissibleModulusQ
     htop hU
   have hZPos : (0 : ℝ) < E.Z := by linarith [E.hundred_le]
   have hInvZPowPos : (0 : ℝ) < (E.Z ^ k)⁻¹ := inv_pos.2 (pow_pos hZPos k)

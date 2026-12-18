@@ -1,7 +1,7 @@
 /- Reading edition
-Verifies the numeric parameter conditions for the main setup, using harmonic sums bounded
-by log2 n + 2, comparisons between exponentials and powers of two, and a tail parameter
-exponential bound.
+The depth bounds control the number of coordinates. Harmonic sum estimates and
+exponential bounds then show that the chosen radius, height and Gaussian mass
+satisfy the inequalities required by parameterBounds.
 -/
 
 import P.PrimeSelection.U.UniformLengthBoundAssembly
@@ -75,23 +75,23 @@ private theorem tail_param_exp_bound (m b : ℕ) (hb : b ≤ m) :
       exact h
 
 theorem explicitHeightBounds : parameterBounds := by
-  intro ι _ dep n c E a b F hPowNeZero hAux hc hE ha hb hF
-  obtain ⟨l₀⟩ := hPowNeZero
+  intro ι _ dep n c E a b F hNonempty hDepBounds hc hE ha hb hF
+  obtain ⟨l₀⟩ := hNonempty
   set A := logRadius (c * n)
   set B := Fintype.card (CoordIndex dep) with hBDef
   set L := Nat.log 2 n
-  have hn : 1 ≤ n := lt_of_lt_of_le (hAux l₀).1 (hAux l₀).2
+  have hn : 1 ≤ n := lt_of_lt_of_le (hDepBounds l₀).1 (hDepBounds l₀).2
   have hc₁ : 1 ≤ c := lt_of_lt_of_le (Fintype.card_pos_iff.mpr ⟨l₀⟩) hc
   have hBSum : B = ∑ l, dep l := card_witt_coord_idx dep
   have hCNPos : 1 ≤ c * n := Nat.mul_le_mul hc₁ hn
   have hB : B ≤ c * n := by
     rw [hBSum]
-    calc ∑ l, dep l ≤ ∑ _l : ι, n := Finset.sum_le_sum fun l _ => (hAux l).2
+    calc ∑ l, dep l ≤ ∑ _l : ι, n := Finset.sum_le_sum fun l _ => (hDepBounds l).2
       _ = Fintype.card ι * n := by simp
       _ ≤ c * n := Nat.mul_le_mul_right _ hc
   have hB₁ : 1 ≤ B := by
     rw [hBSum]
-    exact lt_of_lt_of_le (hAux l₀).1
+    exact lt_of_lt_of_le (hDepBounds l₀).1
       (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ l₀))
   have hA : 3 ≤ A := Nat.le_add_left 3 _
   subst ha hb hF
@@ -136,7 +136,7 @@ theorem explicitHeightBounds : parameterBounds := by
             pow_le_pow_of_le_one (by positivity) ((div_le_one hQ').mpr (by exact_mod_cast hQ)) hB
         _ = ∏ _β : CoordIndex dep, 1 / (Q : ℝ) := by rw [Finset.prod_const, Finset.card_univ]
         _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => by positivity) fun β _ =>
-            hK β.1.2 (by have := β.2; have := (hAux β.1.1).2; omega)
+            hK β.1.2 (by have := β.2; have := (hDepBounds β.1.1).2; omega)
     have hH : ∑ β : CoordIndex dep, 1 / ((β.1.2 : ℝ) + 1) ≤ c * (L + 2) := by
       refine (sum_coords_eq_sum_range dep fun j : ℕ => 1 / ((j : ℝ) + 1)).trans_le ?_
       calc ∑ l, ∑ j ∈ Finset.range (dep l), 1 / ((j : ℝ) + 1) ≤ ∑ _l : ι, ((L : ℝ) + 2) := by
@@ -145,7 +145,7 @@ theorem explicitHeightBounds : parameterBounds := by
               simp [harmonic]
             rw [h1]
             refine (harmonic_le_log_two _).trans ?_
-            have h2 : Nat.log 2 (dep l) ≤ L := Nat.log_mono_right (hAux l).2
+            have h2 : Nat.log 2 (dep l) ≤ L := Nat.log_mono_right (hDepBounds l).2
             have h3 : (Nat.log 2 (dep l) : ℝ) ≤ L := by exact_mod_cast h2
             linarith
         _ = Fintype.card ι * ((L : ℝ) + 2) := by

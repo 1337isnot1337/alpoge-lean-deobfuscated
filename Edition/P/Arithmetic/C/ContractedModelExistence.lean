@@ -24,7 +24,7 @@ theorem contracted_model_exists : ContractedModelExistsStep := by
   have hParNotMem : ∀ β : D.toSkeleton.ComponentPlace, (S.other4 (S.includeComplementPlace T β)).1 ∉ T → (M.exists_conjugating D sp p).par β = M.par (S.includeComplementPlace T β) :=
     fun β h => if_neg h
   have hfv : ∀ η : S.ComponentPlace, η ∈ S.nodeSupport2 → (S.other4 η).1 ∈ T → S.proximity2 η ≠ η → ∃ c : Ω, M.v (S.proximity2 η).1 (p η) = b.1 c ∧
-      c ≠ 0 ∧ b.1 c < 1 ∧ size2 (b.1 c) = M.chain_of_normal η ∧ p η * p (S.proximity2 η) = algebraMap Ω F c := by
+      c ≠ 0 ∧ b.1 c < 1 ∧ size2 (b.1 c) = M.branchLengthPairSum η ∧ p η * p (S.proximity2 η) = algebraMap Ω F c := by
     intro η hη hj hJ
     obtain ⟨c, hc0, hc1, hlg, hpc⟩ := (hp η hη hj).2 hJ
     have hMem : S.proximity2 η ∈ S.nodeSupport2 := (sibling_eq_self_or_mem_nodes S η).resolve_left hJ
@@ -120,7 +120,7 @@ theorem contracted_model_exists : ContractedModelExistsStep := by
     congr 1
   · intro β hb
     change size2 (M.v (S.includeComplementPlace T (D.other4 β)).1 ((M.exists_conjugating D sp p).par β)) =
-      if (S.other4 (S.includeComplementPlace T β)).1 ∈ T then M.chain_of_normal (S.includeComplementPlace T β) else M.branchLength (S.includeComplementPlace T β)
+      if (S.other4 (S.includeComplementPlace T β)).1 ∈ T then M.branchLengthPairSum (S.includeComplementPlace T β) else M.branchLength (S.includeComplementPlace T β)
     by_cases hj : (S.other4 (S.includeComplementPlace T β)).1 ∈ T
     · have hf : S.includeComplementPlace T (D.other4 β) = S.proximity2 (S.includeComplementPlace T β) := (D.spec β).trans (next_of_partner_mem hj)
       have hη := mem_nodes_of_partner_mem (η := S.includeComplementPlace T β) β.1.2 hj

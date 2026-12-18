@@ -65,12 +65,12 @@ theorem natDegree_coeff_le2 (o : Place2 K L) {a : ℕ} (hx : o.1 x = exp (a : �
     have := Nat.eq_of_mul_eq_mul_right (by omega) (Nat.add_left_cancel e)
     rw [show i = i' by omega]
 
-theorem le_one_of_ne_pole {o P : Place2 K L} {a : ℕ} (h : x ∈ combinedStageValue (a • point2 o)) (n : P ≠ o) : P.1 x ≤ 1 := by
+theorem le_one_of_ne_pole {o P : Place2 K L} {a : ℕ} (h : x ∈ riemannRochSpace (a • point2 o)) (n : P ≠ o) : P.1 x ≤ 1 := by
   simpa [n.symm] using mem_riemann_roch_iff_valuation_le.1 h P
 
 variable [IsAlgClosed K] [hasGraphSizeBound K L]
 
-theorem transcendental_of_pole_order {o : Place2 K L} {a : ℕ} (h : x ∈ combinedStageValue ((a + 1) • point2 o)) (hx : o.1 x = exp ((a + 1 : ℕ) : ℤ)) :
+theorem transcendental_of_pole_order {o : Place2 K L} {a : ℕ} (h : x ∈ riemannRochSpace ((a + 1) • point2 o)) (hx : o.1 x = exp ((a + 1 : ℕ) : ℤ)) :
     1 < o.1 x ∧ Transcendental K x ∧ finrank K⟮x⟯ L = a + 1 := by
   have l : 1 < o.1 x := by rw [hx, ← exp_zero, exp_lt_exp]; omega
   have t := transcendental_of_val_ne_one o (fun e => by simp [e] at l) l.ne'
@@ -96,7 +96,7 @@ theorem exists_monic_relation_of_generators (tr : Transcendental K x) (top : K�
     (minpoly.monic i).natDegree_map]
 
 theorem exists_mem_riemannRoch_exact_pole [CharZero K] (h : LargeDegreeDimensionAndApproximation) {D : Divisor3 K L} (hD : 2 * (genus2 K L : ℤ) ≤ D.degree) (P : Place2 K L) :
-    ∃ f ∈ combinedStageValue D, P.1 f = exp (D P) := by
+    ∃ f ∈ riemannRochSpace D, P.1 f = exp (D P) := by
   obtain ⟨f, hf, e⟩ := exists_simultaneous_valuation_eq (A := D) le_rfl {P} fun P _ l => by
     have h₁ := (h K L).1 D (by omega)
     have h₂ := (h K L).1 (D - point2 P) (by simpa using hD)
@@ -106,7 +106,7 @@ theorem exists_mem_riemannRoch_exact_pole [CharZero K] (h : LargeDegreeDimension
   exact ⟨f, hf, e P (Finset.mem_singleton_self P)⟩
 
 theorem exists_separating_function [CharZero K] (h : LargeDegreeDimensionAndApproximation) {D : Divisor3 K L} (hD : 2 * (genus2 K L : ℤ) + 1 ≤ D.degree) (o : Place2 K L)
-    {S : Set (Place2 K L)} (hS : S.Finite) : ∃ f ∈ combinedStageValue D, o.1 f = exp (D o) ∧
+    {S : Set (Place2 K L)} (hS : S.Finite) : ∃ f ∈ riemannRochSpace D, o.1 f = exp (D o) ∧
       ∀ P ∈ S, ∀ P' ∈ S, P.ev (f * P.u ^ D P) = P'.ev (f * P'.u ^ D P') → P = P' := by
   choose l hl hl' using lead D
   have := hS.to_subtype
@@ -116,8 +116,8 @@ theorem exists_separating_function [CharZero K] (h : LargeDegreeDimensionAndAppr
       · obtain ⟨f, m, hf⟩ := exists_mem_riemannRoch_exact_pole h (D := D) (by omega) o
         exact not_mem_sub_point_of_valuation_eq hf ((hl' o ⟨f, m⟩).1 (e.ge Submodule.mem_top))
       · obtain ⟨f, m, hf⟩ := exists_mem_riemannRoch_exact_pole h (D := D - point2 P') (by simp; omega) P
-        have m' : f ∈ combinedStageValue D := divisor_space_mono (sub_le_self _ (by simp)) m
-        have : l P ⟨f, m'⟩ - l P' ⟨f, m'⟩ = 0 := e.ge (Submodule.mem_top (x := (⟨f, m'⟩ : combinedStageValue D)))
+        have m' : f ∈ riemannRochSpace D := divisor_space_mono (sub_le_self _ (by simp)) m
+        have : l P ⟨f, m'⟩ - l P' ⟨f, m'⟩ = 0 := e.ge (Submodule.mem_top (x := (⟨f, m'⟩ : riemannRochSpace D)))
         rw [(hl' P' ⟨f, m'⟩).2 m, sub_zero, hl'] at this
         exact not_mem_sub_point_of_valuation_eq (by simpa [Finsupp.single_eq_of_ne n] using hf) this)
   refine ⟨f, f.2, valuation_eq_of_mem_not_mem_sub_point f.2 fun c => hf none ((hl' o f).2 c), fun P m P' m' e => by_contra fun n => ?_⟩

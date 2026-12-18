@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PlaneModelFinitenessAndPointReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 open Polynomial IntermediateField
 
@@ -163,4 +163,4 @@ theorem singular_fibres_bounded : SingularFibreBound := by
     _ ≤ ((n ^ 2 * (2 * n - 1) : ℕ) : ℕ∞) := by exact_mod_cast hcard
     _ = _ := by push_cast [ENat.natCast_sub]; rfl
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

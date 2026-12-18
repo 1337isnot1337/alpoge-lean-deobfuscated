@@ -32,15 +32,15 @@ def minimalRelationDegreeBound : Prop := ForAllCutOutTuples fun k _ _ _ _ N δ �
 def boundedRationalTranscendenceBasis : Prop := CertificateWiring.generalTypeRatiosGenerate → ForAllCutOutTuples fun k L _ _ _ N δ ξ => ∀ (W : Type) [Field W] [Algebra k W], GeneralType2 k W → Nonempty (W →ₐ[k] L) → ∃ d ≤ N, ∃ w : Option (Fin d) → W,
   IsTranscendenceBasis k (w ∘ some) ∧ adjoin k (range w) = ⊤ ∧ ∀ j : W →ₐ[k] L, ∃ (a : Option (Fin d) → MvPolynomial (Fin N) k) (b : MvPolynomial (Fin N) k),
     (∀ o, (a o).totalDegree ≤ (δ + 2) ^ 2 ^ (N + 16)) ∧ b.totalDegree ≤ (δ + 2) ^ 2 ^ (N + 16) ∧ aeval ξ b ≠ 0 ∧ ∀ o, j (w o) = aeval ξ (a o) / aeval ξ b
-def mem_roots_map_of_eval_eq_zero {k L ρ σ : Type} [Field k] [Field L] [Algebra k L] [Fintype ρ] (β : ρ → L) (c : Option σ → ρ → k) (o : σ) : L := (∑ l, c (some o) l • β l) / ∑ l, c none l • β l
+def ratioOfLinearForms {k L ρ σ : Type} [Field k] [Field L] [Algebra k L] [Fintype ρ] (β : ρ → L) (c : Option σ → ρ → k) (o : σ) : L := (∑ l, c (some o) l • β l) / ∑ l, c none l • β l
 def generalTypeSpecializes : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => IsAlgClosed k → FinitelyGeneratedExtension k K → GridBoundary F j → ∀ (π ρ σ : Type) [Fintype π] [Fintype ρ] [Fintype σ] (β : ρ → K) (i : Option (Option σ) → ρ → π) (p : π → k) (η : π → F),
-  let w := mem_roots_map_of_eval_eq_zero β fun o l => p (i o l); let w' : Option σ → L := mem_roots_map_of_eval_eq_zero (j ∘ β) fun o l => η (i o l); adjoin k (range η) = ⊤ → defectIdeal k η ≤ defectIdeal k p → ∑ l, p (i none l) • β l ≠ 0 → AlgebraicIndependent k (w ∘ some) → ¬ AlgebraicIndependent F w' → lastGeneratorDegree F w' ≤ lastGeneratorDegree k w →
+  let w := ratioOfLinearForms β fun o l => p (i o l); let w' : Option σ → L := ratioOfLinearForms (j ∘ β) fun o l => η (i o l); adjoin k (range η) = ⊤ → defectIdeal k η ≤ defectIdeal k p → ∑ l, p (i none l) • β l ≠ 0 → AlgebraicIndependent k (w ∘ some) → ¬ AlgebraicIndependent F w' → lastGeneratorDegree F w' ≤ lastGeneratorDegree k w →
     GeneralType2 k (adjoin k (range w)) → GeneralType2 F (adjoin F (range w'))
 def generalTypeFiberUnique : Prop := ForAllAlgClosedCharZero fun k _ => ∀ (L π ρ σ : Type) [Field L] [Algebra k L] [Fintype π] [Fintype ρ] [Fintype σ] (β : ρ → L) (i : Option (Option σ) → ρ → π) (R : MvPolynomial (Option σ) (MvPolynomial π k))
-  (Z : Set (π → k)), let w := fun p : π → k => mem_roots_map_of_eval_eq_zero β fun o l => p (i o l); FinitelyGeneratedExtension k L → Coordinates4.Irred2 univ Z → (∀ p ∈ Z, ∑ l, p (i none l) • β l ≠ 0 → aeval (w p) (map (eval p) R) = 0) →
+  (Z : Set (π → k)), let w := fun p : π → k => ratioOfLinearForms β fun o l => p (i o l); FinitelyGeneratedExtension k L → Coordinates4.Irred2 univ Z → (∀ p ∈ Z, ∑ l, p (i none l) • β l ≠ 0 → aeval (w p) (map (eval p) R) = 0) →
     ((fun p => adjoin k (range (w p))) '' {p ∈ Z | ∑ l, p (i none l) • β l ≠ 0 ∧ map (eval p) R ≠ 0 ∧ AlgebraicIndependent k (w p ∘ some) ∧ R.degreeOf none ≤ lastGeneratorDegree k (w p) ∧
       GeneralType2 k (adjoin k (range (w p)))}).Subsingleton
 def GeneralTypeSubfieldCount : Prop := CertificateWiring.generalTypeRatiosGenerate → ForAllCutOutTuples fun k L _ _ _ N δ _ => {W : IntermediateField k L | GeneralType2 k W}.encard ≤ (2 ^ (δ + 2) ^ 2 ^ (2 * N + 24) : ℕ)
 def TM : Prop := CertificateWiring.generalTypeRatiosGenerate → UniformBounds2.FiniteGeneralTypeEmbeddings → GeneralTypeSubfieldCount → CertificateWiring.GeneralTypeBoundsOfAffinePresentation
-def restrictTo : Prop := CertificateWiring.generalTypeRatiosGenerate → CertificateWiring.GeneralTypeBoundsOfAffinePresentation → CertificateWiring.FieldCountFromSectionGrowth
+def SectionGrowthBoundsFromAffinePresentation : Prop := CertificateWiring.generalTypeRatiosGenerate → CertificateWiring.GeneralTypeBoundsOfAffinePresentation → CertificateWiring.FieldCountFromSectionGrowth
 end UniformPoints2.S

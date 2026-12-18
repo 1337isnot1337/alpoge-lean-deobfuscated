@@ -12,7 +12,7 @@ public import Mathlib
 
 open Finset
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition
+namespace AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition
 
 theorem half_le_log_prime {P : ℕ} (hP : P.Prime) : (1 / 2 : ℝ) ≤ Real.log P := by
   have h2 : (2 : ℝ) ≤ P := by exact_mod_cast hP.two_le
@@ -120,4 +120,4 @@ theorem exists_disjoint_prime_blocks (S : Finset ℕ) (hS : ∀ P ∈ S, P.Prime
   rw [Nat.cast_prod, Real.log_prod hCastPNeZero]
   exact hB b
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition
+end AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition

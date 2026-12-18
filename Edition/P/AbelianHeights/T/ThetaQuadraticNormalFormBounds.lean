@@ -329,7 +329,7 @@ theorem thetaNormalFormBound_holds : thetaNormalFormBound := by
           fun _ => norm_one.trans_le one, detVectorAndImage s.1 k⟩⟩ }
   refine ⟨_, _, X, sized, fun χ hχ => ⟨12 ^ (2 * (g + 1).factorial * g), fun t ξ hξ => ?_⟩,
     fun r hr => ?_, fun _ _ => rfl, rfl, ⟨ThetaPhasePermutation.refl2, ThetaPhasePermutation.refl_biTotal⟩, fun Ω hPos22 => ?_⟩
-  · obtain ⟨a, ha⟩ := t.1.sub.rowSupportSize χ hχ (torsion_of_smooth_case 4 (1, 0)) ⟨_, sub_zero _⟩
+  · obtain ⟨a, ha⟩ := t.1.sub.rowSupportSize χ hχ (scaledShiftPoint 4 (1, 0)) ⟨_, sub_zero _⟩
     exact ⟨a, (norm_null_eq_norm_thetaChar hM _ (IsSiegelReduced3.siegelProof hξ) _).trans_le (IsSiegelReduced3.theta_norm_le_of_quarter_class hξ ha)⟩
   · obtain ⟨c, c0, hc⟩ := hr
     refine ⟨c ^ 4, by positivity, fun t ξ hξ => ?_⟩

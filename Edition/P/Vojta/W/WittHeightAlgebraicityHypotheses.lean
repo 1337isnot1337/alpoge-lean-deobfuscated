@@ -94,8 +94,8 @@ def LinearPeriodQuotientReduction : Prop := ∀ (γ σ ν ζ φ : Type) [Fintype
       (τ (.inl (.inr (.inr 1))) + s' + (n * k : ℕ) * s) e k''
 
 def BoundedFrobeniusDerivativeRepresentation : Prop := ∀ s n k : ℕ, s + n ≤ a → 0 < n → ∃ e ≤ G k, ∀ (p : ℕ) [Fact p.Prime], e < p →
-  ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (Q : JetCoeffIndex K n (Fin s)), Q ≠ 0 → Q ∈ weightAtMost p _ K 1 k →
-    ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → JetCoeffIndex K n (Fin s)) (h : MvPolynomial (Fin s) K),
+  ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (Q : WittCoordinatePolynomial K n (Fin s)), Q ≠ 0 → Q ∈ weightAtMost p _ K 1 k →
+    ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → WittCoordinatePolynomial K n (Fin s)) (h : MvPolynomial (Fin s) K),
       h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ K h = ∑ i, A i * D p K (J i) Q ∧
       ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧ A i ∈ weightAtMost p _ K 1 e
 

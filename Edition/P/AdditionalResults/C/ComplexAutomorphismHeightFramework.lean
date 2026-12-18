@@ -62,10 +62,10 @@ abbrev ConjugateMeasureFamily (ι : Type) := ComplexRingAut → Measure (ι → 
 variable (A : HeightStructureWithFiniteness)
 def ConjugateMeasureFamily.withinBounds (p : Ideal (Place2 ι)) (m : ConjugateMeasureFamily ι) : Prop := (∀ᵐ τ ∂A.P, IsProbabilityMeasure (m τ) ∧ m τ (zeroLocus6 (conjIdeal τ p))ᶜ = 0) ∧
   (∀ ψ : PolynomialPairTest ι, AEMeasurable (fun τ => ∫ z, ψ.at τ z ∂m τ) A.P) ∧ ∀ g ∉ p, ∀ᵐ τ ∂A.P, m τ {z | eval z (map (τ : ℂ →+* ℂ) g) = 0} = 0
-def importedHeightGapProof (m : ConjugateMeasureFamily ι) (χ : ComplexRingAut → ℝ) (ψ : PolynomialPairTest ι) (y : ι → ℂ) : ℝ := ∫ τ, χ τ * (ψ.at τ (τ ∘ y) - ∫ z, ψ.at τ z ∂m τ) ∂A.P
+def discrepancyIntegral (m : ConjugateMeasureFamily ι) (χ : ComplexRingAut → ℝ) (ψ : PolynomialPairTest ι) (y : ι → ℂ) : ℝ := ∫ τ, χ τ * (ψ.at τ (τ ∘ y) - ∫ z, ψ.at τ z ∂m τ) ∂A.P
 def HasGenericHeightDiscrepancyBound [Fintype κ] (p : Ideal (Place2 ι)) (s : κ → Place2 ι) (η : ℝ) (m : ConjugateMeasureFamily ι) : Prop := m.withinBounds A p ∧
-  ∀ n (χ : Fin n → ComplexRingAut → ℝ) (ψ : Fin n → PolynomialPairTest ι), (∀ i, IsBoundedMeasurable2 (χ i)) → ∀ δ > 0, ∃ᶠ y in gen p, A.h (ev s y) - η - δ ≤ ∑ i, importedHeightGapProof A m (χ i) (ψ i) y
-def IsEquidistributionLimit (p : Ideal (Place2 ι)) (𝓕 : Filter (ι → ℂ)) (μ : ConjugateMeasureFamily ι) : Prop := μ.withinBounds A p ∧ ∀ χ ψ, IsBoundedMeasurable2 χ → Tendsto (importedHeightGapProof A μ χ ψ) 𝓕 (𝓝 0)
+  ∀ n (χ : Fin n → ComplexRingAut → ℝ) (ψ : Fin n → PolynomialPairTest ι), (∀ i, IsBoundedMeasurable2 (χ i)) → ∀ δ > 0, ∃ᶠ y in gen p, A.h (ev s y) - η - δ ≤ ∑ i, discrepancyIntegral A m (χ i) (ψ i) y
+def IsEquidistributionLimit (p : Ideal (Place2 ι)) (𝓕 : Filter (ι → ℂ)) (μ : ConjugateMeasureFamily ι) : Prop := μ.withinBounds A p ∧ ∀ χ ψ, IsBoundedMeasurable2 χ → Tendsto (discrepancyIntegral A μ χ ψ) 𝓕 (𝓝 0)
 end cmFieldPropertiesProof
 
 structure HomogeneousConeEndomorphism (d : ℕ) where

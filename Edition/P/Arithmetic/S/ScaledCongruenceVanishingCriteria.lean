@@ -1,19 +1,19 @@
 /- Reading edition
-Defines admissibility conditions for integer coordinates and exponents, a coordinatewise
-scaled congruence, and a vanishing criterion involving two auxiliary primes.
+First choose q avoiding M. For each admissible rational system with denominators qᵉ,
+choose p > k avoiding qM. Vanishing must hold at every z satisfying qᵉz ≡ y modulo pⁿ.
 -/
 
 import P.Arithmetic.S.SignedDigitScaleLatticeEncoding
 import P.Arithmetic.A.ArithmeticWittVanishingConditions
 
 namespace ArithmeticCore.E
-def importedConstantH (F : ℕ → ℕ) (k : ℕ) : ℕ := (10 ^ 4 * k ^ 8 * (F (1000 * k ^ 8) + 1)) ^ 2
+def liftedSelectionThreshold (F : ℕ → ℕ) (k : ℕ) : ℕ := (10 ^ 4 * k ^ 8 * (F (1000 * k ^ 8) + 1)) ^ 2
 end ArithmeticCore.E
 
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
 structure AdmissibleCoordinates (T : RuleSystem) (Q : ℕ) (J : ℝ) (q : ℕ) (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ) : Prop where
@@ -21,7 +21,7 @@ structure AdmissibleCoordinates (T : RuleSystem) (Q : ℕ) (J : ℝ) (q : ℕ) (
   adm : ∀ v l, e v l * Real.log q ≤ (T.τ l - 1 / T.k) * J ∧ Q * (ArithmeticCore.integerLogHeight (y v l) - e v l * Real.log q) ≤ J
   small : ∀ v ∈ T.small, e v = 0
   wt : ∀ r ∈ T.rules, ∀ l, r.ω l = T.τ l ∨ r.ω l = 0 ∧ y r.z l = 0
-  sum_product_of_injective_placement : ∀ r ∈ T.rules, (∀ f ∈ r.pl, 0 < y r.z f.ϖ ∧ ¬ (q : ℤ) ∣ y r.z f.ϖ ∧
+  ruleFactorConditions : ∀ r ∈ T.rules, (∀ f ∈ r.pl, 0 < y r.z f.ϖ ∧ ¬ (q : ℤ) ∣ y r.z f.ϖ ∧
           2 * ArithmeticCore.integerLogHeight (y r.z f.ϖ) ≤ (T.τ f.ϖ - 1 / T.k) * J) ∧
     r.pl.Pairwise fun f f' => IsCoprime (y r.z f.ϖ) (y r.z f'.ϖ)
 def scaledCongruence {α : Type} (q : ℕ) (m : ℤ) (y : α → ℤ) (e : α → ℕ) (y' : α → ℤ) : Prop :=

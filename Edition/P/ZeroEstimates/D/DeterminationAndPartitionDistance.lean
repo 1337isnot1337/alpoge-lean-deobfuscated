@@ -52,7 +52,7 @@ theorem dist_partitionElement_approx_inv_le {K : Type} [Field K] (W : Equivarian
     dist (partitionValue W (pair2 X'' C))
       (partitionValue W (pair2 (fun ω => ((((X'' ω - ((P * (Y₀ ω).val : ℕ) : ZMod q)).val : ZMod P)),
         (X'' ω - ((P * (Y₀ ω).val : ℕ) : ZMod q)).val / Ω)) Y')) ≤
-      2 * conditionalEntropy_le_error_bound τ₀ (Real.log q + Real.log D) := by
+      2 * entropyScale τ₀ (Real.log q + Real.log D) := by
   classical
   obtain ⟨X, hX⟩ : ∃ X : SampleDomain → ZMod q, X = fun ω => X'' ω - ((P * (Y₀ ω).val : ℕ) : ZMod q) := ⟨_, rfl⟩
   have hRecoverX : ∀ ω, X'' ω - ((P * (Y₀ ω).val : ℕ) : ZMod q) = X ω := fun ω => by rw [hX]
@@ -140,7 +140,7 @@ theorem dist_partitionElement_approx_inv_le {K : Type} [Field K] (W : Equivarian
   have hB' : H (pair2 Z₁ Z₂) - H Z₁ ≤ Real.binEntropy τ₀ + τ₀ * T :=
     hB.trans (mono _ (Or.inr rfl) hpf)
   calc dist (partitionValue W Z₁) (partitionValue W Z₂) ≤ √(H (pair2 Z₁ Z₂) - H Z₂) + √(H (pair2 Z₁ Z₂) - H Z₁) := dist_partition_element_le hL₁ hL₂
-    _ ≤ conditionalEntropy_le_error_bound τ₀ T + conditionalEntropy_le_error_bound τ₀ T := add_le_add (Real.sqrt_le_sqrt hA') (Real.sqrt_le_sqrt hB')
-    _ = 2 * conditionalEntropy_le_error_bound τ₀ T := by ring
+    _ ≤ entropyScale τ₀ T + entropyScale τ₀ T := add_le_add (Real.sqrt_le_sqrt hA') (Real.sqrt_le_sqrt hB')
+    _ = 2 * entropyScale τ₀ T := by ring
 
 end ZeroEstimates

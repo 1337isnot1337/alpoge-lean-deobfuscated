@@ -9,7 +9,7 @@ import P.PureShimura.I.IntegralLinearCombinationExistence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H
+namespace PureShimura2.ModelValuationsAndHeights.H
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -33,10 +33,10 @@ def EmbeddingValuationEquidistribution : Prop := ∀ e n, ∃ c : ℕ, ∀ (κ �
   ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((Q + B + 2) ^ c) d ∧ Le ((Q + B + 2) ^ c) k (d * (evalAlgebraic ω a / evalAlgebraic ω a'))
     fun o : Option Λ => o.elim 1 fun l => evalAlgebraic ω (b l) / evalAlgebraic ω (b' l)
 def extendProfiles {e : ℕ} (s : Fin (e + 1) → ℂ) (j : Fin e) : ℂ := s j.succ / s 0
-def ChartIntegralityStatement : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => ∀ A (M' k : ℕ) a y, IntegralOverCoordinates z A → 0 < M' → M ∣ M' → D.hFLe3 M' (w * k) a →
+def ChartIntegralityStatement : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => ∀ A (M' k : ℕ) a y, IntegralOverCoordinates z A → 0 < M' → M ∣ M' → D.IsAutomorphicForm M' (w * k) a →
   zeroLocus4 D.X (fun x (o : Option _) => o.elim (a x) (linearCoordinates z A x)) y → linearCoordinates z A y 0 ≠ 0 ∧ AlgebraicIndependent AlgNumbers (extendProfiles (linearCoordinates z A y)) ∧
     (IsIntegral (codeBit_closed (extendProfiles (linearCoordinates z A y))) (a y / linearCoordinates z A y 0 ^ k) → firstRadius ((Δ + M' + k + 2) ^ c) (extendProfiles (linearCoordinates z A y)) (a y / linearCoordinates z A y 0 ^ k) ∧
-      Int (Set.univ : Set Unit) AlgNumbers k (fun _ => a y / linearCoordinates z A y 0 ^ k) fun _ => (Fin.cons 1 (extendProfiles (linearCoordinates z A y)) : Fin (expTwoPiIDeriv D + 1) → ℂ))
+      Int (Set.univ : Set Unit) AlgNumbers k (fun _ => a y / linearCoordinates z A y 0 ^ k) fun _ => (Fin.cons 1 (extendProfiles (linearCoordinates z A y)) : Fin (domainComplexDimension D + 1) → ℂ))
 def ChartIntegralityFromBridge : Prop := ModelChartReductionBridge → ChartIntegralityStatement
 
 section
@@ -45,12 +45,12 @@ def IsRootTuple (f : Fin e → ℂ) : Prop := ∀ j, evalAlgebraic (x + Pi.singl
 def HeightBoundedAtRoots (B : ℝ) (w : ℕ) (a : ℂ) : Prop := (∀ O : ValuationSubring ℂ, ∃ f, IsRootTuple q x f ∧ a * (∏ j, f j) ^ w ∈ O) ∧
   ∀ φ : ℂ ≃+* ℂ, ∃ f, IsRootTuple q x f ∧ ‖φ (a * (∏ j, f j) ^ w)‖ ≤ Real.exp B
 end
-def WronskianJacobianBound : Prop := ∀ (D : Datum2) (M w : ℕ) β (s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ) a (𝒰 : Set _) (N : ℕ), 0 < M → 3 ∣ M → ExpansionTermIndex D β →
-  (∀ j, D.hFLe3 M w (s · j)) → D.hFLe3 M w a → IsCoveringMapOn (fun p : D.X × ℂˣ => (p.2 : ℂ) • s p.1) 𝒰 →
-  (∀ y ∈ D.X, ∀ l : ℂ, l • s y ∈ 𝒰 → local_constancy_of_analytic_ring D β s y ≠ 0) → ∃ K ≥ 0, ∀ y ∈ D.X, ∀ ψ : (Fin (expTwoPiIDeriv D) → ℂ) → Fin (expTwoPiIDeriv D) → ℂ, s y 0 ≠ 0 →
+def WronskianJacobianBound : Prop := ∀ (D : Datum2) (M w : ℕ) β (s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ) a (𝒰 : Set _) (N : ℕ), 0 < M → 3 ∣ M → ExpansionTermIndex D β →
+  (∀ j, D.IsAutomorphicForm M w (s · j)) → D.IsAutomorphicForm M w a → IsCoveringMapOn (fun p : D.X × ℂˣ => (p.2 : ℂ) • s p.1) 𝒰 →
+  (∀ y ∈ D.X, ∀ l : ℂ, l • s y ∈ 𝒰 → directionalJetDet D β s y ≠ 0) → ∃ K ≥ 0, ∀ y ∈ D.X, ∀ ψ : (Fin (domainComplexDimension D) → ℂ) → Fin (domainComplexDimension D) → ℂ, s y 0 ≠ 0 →
     ψ 0 = extendProfiles (s y) → DifferentiableOn ℂ ψ (Metric.ball 0 1) → (∀ v ∈ Metric.ball 0 1, Fin.cons 1 (ψ v) ∈ 𝒰) →
-      ‖a y‖ ^ (N * (expTwoPiIDeriv D + 1)) * ‖s y 0 ^ (expTwoPiIDeriv D + 1) * (fderiv ℂ ψ 0).det‖ ^ (w * (N + 1) * (expTwoPiIDeriv D + 1) + 1) ≤
-        K * ‖local_constancy_of_analytic_ring D β s y‖ ^ (w * (N + 1) * (expTwoPiIDeriv D + 1))
-def WronskianBoundFromBridge : Prop := ModelChartReductionBridge → hPowDiv2.QuotientGrowthBound → ChartBallJacobianDetBound → WronskianJacobianBound
+      ‖a y‖ ^ (N * (domainComplexDimension D + 1)) * ‖s y 0 ^ (domainComplexDimension D + 1) * (fderiv ℂ ψ 0).det‖ ^ (w * (N + 1) * (domainComplexDimension D + 1) + 1) ≤
+        K * ‖directionalJetDet D β s y‖ ^ (w * (N + 1) * (domainComplexDimension D + 1))
+def WronskianBoundFromBridge : Prop := ModelChartReductionBridge → SubdataAndModularForms.QuotientGrowthBound → ChartBallJacobianDetBound → WronskianJacobianBound
 
-end PureShimura2.hLtMulDivSucc.H
+end PureShimura2.ModelValuationsAndHeights.H

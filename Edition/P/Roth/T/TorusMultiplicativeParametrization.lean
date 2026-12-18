@@ -140,7 +140,7 @@ private lemma abs_submatrixCofactorVec_le {r n ρ β : ℕ} (b : Fin r → Fin n
     rw [this, abs_zero]
     exact hpos
 
-private lemma exists_bounded_integer_kernel_basis {r n β : ℕ} (b : Fin r → Fin n → ℤ)
+private lemma exists_bounded_int_real_kernel_span {r n β : ℕ} (b : Fin r → Fin n → ℤ)
     (hb : ∀ i j, |b i j| ≤ β) :
     ∃ B : Fin n → Fin n → ℤ, (∀ j k, |B j k| ≤ factorialPowBound n β) ∧
       (∀ i k, ∑ j, b i j * B j k = 0) ∧
@@ -301,7 +301,7 @@ theorem exists_torus_multiplicative_param : BoundedTorusParametrization := by
   obtain ⟨m, hm⟩ := exists_int_shift_orthogonal θ L hSaturated10 hint
   have hbL : ∀ i, b i ∈ L := fun i =>
     ⟨1, one_ne_zero, by rw [one_smul]; exact Submodule.subset_span ⟨i, rfl⟩⟩
-  obtain ⟨B, hBSpec, hBSpec13, hSpan⟩ := exists_bounded_integer_kernel_basis b hb
+  obtain ⟨B, hBSpec, hBSpec13, hSpan⟩ := exists_bounded_int_real_kernel_span b hb
   obtain ⟨φ, hφ⟩ := hSpan (fun j => θ j - m j) (fun i => hm (b i) (hbL i))
   refine ⟨n, B, fun k => Complex.exp (((2 * π * φ k : ℝ) : ℂ) * I),
     le_rfl, fun k => Complex.norm_exp_ofReal_mul_I _, hBSpec, ?_, ?_⟩

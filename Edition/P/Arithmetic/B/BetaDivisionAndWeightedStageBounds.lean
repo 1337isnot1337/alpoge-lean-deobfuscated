@@ -220,7 +220,7 @@ theorem stage_weight_bounds : DiscountedWeightBound := by
   obtain ⟨c', hc'⟩ : ∃ c' : WittVector p K, c' * s₀ ^ r = 1 :=
     ⟨(↑hs₀.unit⁻¹ : WittVector p K) ^ r, by rw [← mul_pow, IsUnit.val_inv_mul, one_pow]⟩
   obtain ⟨Y, hY⟩ : ∃ Y : WittVector p (CoordPolynomial K (auxVarDepth r m)),
-      Y = WittVector.map C c' * wittVariables p (auxVarDepth r m) K Constraint.beta ^ r * wittVariables p (auxVarDepth r m) K Constraint.normalize_with_positions := ⟨_, rfl⟩
+      Y = WittVector.map C c' * wittVariables p (auxVarDepth r m) K Constraint.beta ^ r * wittVariables p (auxVarDepth r m) K Constraint.coreVar := ⟨_, rfl⟩
   have hNonnegWeightEstimate : ∀ τ : Constraint r → ℝ, (∀ x, 0 ≤ τ x) → HasCoeffWeightBound p K r m τ (q * binaryWeightBound q r τ) Y := fun τ hτ => by
     rw [hY]
     exact scaled_beta_product_weight_bound hW hτ hq c'
@@ -242,7 +242,7 @@ theorem stage_weight_bounds : DiscountedWeightBound := by
         liftedVariable p K r m Constraint.beta ^ betaWeightDiscount r s l m * R := by
     intro v
     have hYMulWeight : Y * w v = wittVariables p (auxVarDepth r m) K Constraint.beta ^ r *
-        (WittVector.map C c' * wittVariables p (auxVarDepth r m) K Constraint.normalize_with_positions * w v) := by
+        (WittVector.map C c' * wittVariables p (auxVarDepth r m) K Constraint.coreVar * w v) := by
       rw [hY]
       ring
     rw [hYMulWeight]
@@ -252,7 +252,7 @@ theorem stage_weight_bounds : DiscountedWeightBound := by
     have hL := Subring.mul_mem _ (teichmuller_mem_beta_free_subring hc) (witt_variable_mem_beta_free_of_ne (p := p) (K := K) (r := r) (m := m)
       (l := Constraint.denominatorVar) (by simp))
     have hU := Subring.mul_mem _ (Subring.mul_mem _ (map_C_mem_beta_free_subring c') (witt_variable_mem_beta_free_of_ne (p := p) (K := K)
-      (r := r) (m := m) (l := Constraint.normalize_with_positions) (by simp))) (hwSpec9 v (hVectorMem v))
+      (r := r) (m := m) (l := Constraint.coreVar) (by simp))) (hwSpec9 v (hVectorMem v))
     exact hRootAux p K r m (θ v) r _ P Constraint.beta _ _ _ (betaWeightDiscount r s l m) (hframe v) (beta_weight_discount_le hr hl)
       fun j _ => ⟨beta_coord_not_mem_coeff_vars hL j, beta_coord_not_mem_coeff_vars hU j⟩
   choose R hR using hExistsR

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines geodesic interpolation points in a space satisfying the CAT(0) squared-distance
-inequality, together with geodesic convexity, concave functions, closed convex sets,
-running barycentric means, constant-speed rays and a Busemann-type slope.
+Defines geodesic interpolation interp via the CAT(0) squared-distance inequality,
+geodesic convexity and concavity, nonempty closed convex sets, running means,
+constant-speed rays, and busemannSlope as lim (d(γ 0, γ t)^2 - d(x, γ t)^2)/(2t).
 -/
 
 module
@@ -31,7 +31,7 @@ theorem dist_sq_interp_le (x y z : X) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
 def isGeodesicConvex (K : Set X) : Prop := ∀ x ∈ K, ∀ y ∈ K, ∀ t ∈ Set.Icc (0:ℝ) 1, interp x y t ∈ K
 def isGeodesicConcave (f : X → ℝ) : Prop :=
   ∀ x y, ∀ t ∈ Set.Icc (0:ℝ) 1, (1 - t) * f x + t * f y ≤ f (interp x y t)
-structure ClosedConvexSet (K : Set X) : Prop where
+structure NonemptyClosedConvexSet (K : Set X) : Prop where
   closed : IsClosed K
   convex : isGeodesicConvex K
   ne : K.Nonempty

@@ -1,6 +1,6 @@
 /- Reading edition
-Develops limit comparisons with vanishing errors, estimates valuation growth for positive
-scheme labels, and converts exponential sum bounds into additive inequalities.
+Proves standardness of direct sums, ultralimit comparisons with vanishing error,
+dyadic scale bounds for positive E and a linearized estimate from exponential sums.
 -/
 
 module
@@ -16,57 +16,57 @@ open PartitionTensorValues
 variable {ρ κ ρ' κ' : Type} {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ}
 
 theorem is_standard_sum3 [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex →
-    Prop} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
-    (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.sum2 s').IsStandard Q := by
+    Prop} {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'}
+    (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.directSum s').IsStandard Q := by
   refine ⟨Sum.rec hs.1 hs'.1, Sum.rec (fun r => ?_) fun r => ?_⟩
   · obtain ⟨i, hi⟩ := hs.2 r
-    exact ⟨.inl i, by rintro (r' | r') <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
+    exact ⟨.inl i, by rintro (r' | r') <;> simp [PathScheme.directSum, PathScheme.glueWith, hi]⟩
   · obtain ⟨i, hi⟩ := hs'.2 r
-    exact ⟨.inr i, by rintro (r' | r') <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
+    exact ⟨.inr i, by rintro (r' | r') <;> simp [PathScheme.directSum, PathScheme.glueWith, hi]⟩
 
-theorem positive_labels_of_standard_local [DecidableEq ρ] [Nonempty ρ] {s : Scheme2 BinaryIndex ρ κ} (hs :
+theorem positive_labels_of_standard_local [DecidableEq ρ] [Nonempty ρ] {s : PathScheme BinaryIndex ρ κ} (hs :
     s.IsStandard (Local2 I E)) : ∀ e ∈ E, 0 < e :=
   let ⟨i, _⟩ := hs.2 (Classical.arbitrary ρ)
   (hs.1 i).2.2.1
 
-theorem tendsto_dyadic_scale_snd_zero : Tendsto (fun p : ℕ × ℕ => dyadicScale p.2) slope_one_ingredients (𝓝 0) := by
+theorem tendsto_dyadic_scale_snd_zero : Tendsto (fun p : ℕ × ℕ => dyadicScale p.2) scaleLevelFilter (𝓝 0) := by
   have h1 : Tendsto dyadicScale atTop (𝓝 0) := Real.sqrt_zero ▸
     (tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt (one_lt_two (α := ℝ)))).sqrt
   exact h1.comp (tendsto_atTop.2 fun j => (eventually_pos_and_level_ge j).mono fun _ h => h.2)
 
-theorem tendsto_fst_nat_cast_at_top : Tendsto (fun p : ℕ × ℕ => (p.1 : ℝ)) slope_one_ingredients atTop :=
+theorem tendsto_fst_nat_cast_at_top : Tendsto (fun p : ℕ × ℕ => (p.1 : ℝ)) scaleLevelFilter atTop :=
   tendsto_atTop.2 fun a => eventually_curry_iff.2
     ((tendsto_natCast_atTop_atTop.eventually_ge_atTop a).mono fun _ h => .of_forall fun _ => h)
 
-theorem limit_le_of_vanishing_errors {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f ingredientsUltrafilter (𝓝 a))
-    (hg : Tendsto g ingredientsUltrafilter (𝓝 b))
-    (K K' : ℝ) (h : ∀ᶠ p in slope_one_ingredients, f p ≤ g p + K * dyadicScale p.2 + K' / p.1) : a ≤ b := by
-  have hU : (ingredientsUltrafilter : Filter (ℕ × ℕ)) ≤ slope_one_ingredients := Ultrafilter.of_le _
+theorem limit_le_of_vanishing_errors {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f scaleLevelUltrafilter (𝓝 a))
+    (hg : Tendsto g scaleLevelUltrafilter (𝓝 b))
+    (K K' : ℝ) (h : ∀ᶠ p in scaleLevelFilter, f p ≤ g p + K * dyadicScale p.2 + K' / p.1) : a ≤ b := by
+  have hU : (scaleLevelUltrafilter : Filter (ℕ × ℕ)) ≤ scaleLevelFilter := Ultrafilter.of_le _
   have h1 := (hg.add ((tendsto_dyadic_scale_snd_zero.mono_left hU).const_mul K)).add
     ((tendsto_const_nhds (x := K')).div_atTop (tendsto_fst_nat_cast_at_top.mono_left hU))
   rw [mul_zero, add_zero, add_zero] at h1
   exact le_of_tendsto_of_tendsto hf h1 (h.filter_mono hU)
 
-theorem limit_eq_of_eventually_eq {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f ingredientsUltrafilter (𝓝 a)) (hg :
-    Tendsto g ingredientsUltrafilter (𝓝 b))
-    (h : ∀ᶠ p in slope_one_ingredients, f p = g p) : a = b :=
+theorem limit_eq_of_eventually_eq {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f scaleLevelUltrafilter (𝓝 a)) (hg :
+    Tendsto g scaleLevelUltrafilter (𝓝 b))
+    (h : ∀ᶠ p in scaleLevelFilter, f p = g p) : a = b :=
   tendsto_nhds_unique_of_eventuallyEq hf hg (h.filter_mono (Ultrafilter.of_le _))
 
 variable (Φ : BoundedValuationFamily F I E)
 
 theorem g_univ_eq_G {p : ℕ × ℕ} (hp : 0 < p.1) : (Φ.Φ p).g univ = (Φ.Φ p).G := by
   have : Nonempty (univ : Finset (SchemeVertex E)) := ⟨⟨.inl false, mem_univ _⟩⟩
-  rw [Φ.labelRestriction, Φ.flatOfPos p hp, F.g_eq_half_support_integral, halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter]
+  rw [Φ.labelRestriction, Φ.G_eq_halfSupportIntegral_of_pos p hp, F.g_eq_half_support_integral, halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter]
   congr 1
   exact Set.ext fun _ => ⟨fun ⟨v, h⟩ => ⟨v, h⟩, fun ⟨v, h⟩ => ⟨⟨v, mem_univ v⟩, h⟩⟩
 
-theorem exists_G_variance_bounds (hE : ∀ e ∈ E, 0 < e) :
+theorem exists_G_dyadic_bounds (hE : ∀ e ∈ E, 0 < e) :
     ∃ K : ℝ, ∀ p : ℕ × ℕ, 0 < p.1 → p.1 ≤ (Φ.Φ p).G ∧ (Φ.Φ p).G ≤ p.1 + K * dyadicScale p.2 :=
-  (exists_halfPerimeter_bounds hE).imp fun _ h p hp => Φ.flatOfPos p hp ▸ h p.2 p.1 p.1.cast_nonneg
+  (exists_halfPerimeter_bounds hE).imp fun _ h p hp => Φ.G_eq_halfSupportIntegral_of_pos p hp ▸ h p.2 p.1 p.1.cast_nonneg
 
-theorem exists_g_subset_variance_bound (hE : ∀ e ∈ E, 0 < e) : ∃ K : ℝ, ∀ p : ℕ × ℕ, (Φ.Φ p).g (base_proof E) ≤ K * dyadicScale p.2 := by
-  obtain ⟨n, e, he⟩ := exists_lp_isometry_of_opposite_pairs hE
-  have : Nonempty (base_proof E) := ⟨⟨_, false_mem_nontrue_vertices⟩⟩
+theorem exists_g_subset_dyadic_bound (hE : ∀ e ∈ E, 0 < e) : ∃ K : ℝ, ∀ p : ℕ × ℕ, (Φ.Φ p).g (nontrueVertices E) ≤ K * dyadicScale p.2 := by
+  obtain ⟨n, e, he⟩ := exists_orderedLevels hE
+  have : Nonempty (nontrueVertices E) := ⟨⟨_, false_mem_nontrue_vertices⟩⟩
   exact ⟨e (Fin.last n), fun p =>
     ((Φ.labelRestriction p _).trans (F.g_eq_half_support_integral _)).trans_le (half_support_nontrue_le hE p.2
         (he.nonneg2 _) he.le_last_of_mem)⟩

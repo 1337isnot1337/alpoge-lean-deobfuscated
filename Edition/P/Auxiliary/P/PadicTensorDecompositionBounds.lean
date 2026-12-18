@@ -1,7 +1,7 @@
 /- Reading edition
-Defines finite ℓ-adic tensor decompositions with exponential valuation sums, proves
-closure under sums, scalar multiplication, integral restrictions, and tensor products, and
-relates them to their infimum regularized valuation.
+Defines PadicDecompBound via finite ℓ-adic sums with exponential valuation weights.
+Proves sum closure and, for prime ℓ and G > 0, closure under maps, integral restrictions,
+scaling, and tensor products, characterizing padicDecompositionCost for S ≠ 0.
 -/
 
 module
@@ -38,7 +38,7 @@ theorem of_fintype_sum {ι : Type} [Fintype ι] (t : ι → (∀ v, X v) → ℚ
   exact ⟨_, fun j => t (e j), fun j => m (e j), fun j => h _, (e.sum_comp t).symm,
     (e.sum_comp fun j => Real.exp ((F.val (mkLabeled (t j) y) - m j) / G)).trans_le hr⟩
 
-theorem topPath (r : ℝ) : PadicDecompBound F ℓ G y (0 : (∀ v, X v) → ℚ) r :=
+theorem of_zero (r : ℝ) : PadicDecompBound F ℓ G y (0 : (∀ v, X v) → ℚ) r :=
   ⟨0, Fin.elim0, Fin.elim0, fun j => j.elim0, by simp, by simpa using (Real.exp_pos _).le⟩
 
 theorem of_single {m : ℤ} (h : PadicTensorBound ℓ m S) : PadicDecompBound F ℓ G y S (F.val (mkLabeled S y) - m) :=
@@ -85,11 +85,11 @@ theorem of_intRestricts (h : IntRestricts S T) (hT : PadicDecompBound F ℓ G y 
   obtain ⟨A, hA⟩ := h
   rw [show S = localApply (fun v a b => (A v a b : ℚ)) T from funext hA]
   simpa using hT.map hGPos3 (localApply fun v a b => (A v a b : ℚ)) (fun _ => localApply_sum _ _) (k := 0) (c := 0)
-    (fun m t h => by simpa using h.localApply A) fun t => by simpa using F.upper_companion ⟨_, fun _ => rfl⟩ y
+    (fun m t h => by simpa using h.localApply A) fun t => by simpa using F.val_le_of_ratRestricts ⟨_, fun _ => rfl⟩ y
 
 theorem smul (c : ℚ) (h : PadicDecompBound F ℓ G y S r) : PadicDecompBound F ℓ G y (c • S) (r - padicValRat ℓ c) := by
   by_cases hc : c = 0
-  · simpa [hc] using topPath r
+  · simpa [hc] using of_zero r
   simpa [sub_eq_add_neg] using h.map hGPos3 (c • ·) (fun _ _ => smul_sum) (c := 0) (fun m t h => h.smul c)
     fun t => by simp [F.smul hc]
 
@@ -105,10 +105,10 @@ protected theorem tensor2 (hS : PadicDecompBound F ℓ G y S r) (hT : PadicDecom
     exact mul_le_mul_of_nonneg_right hw (Real.exp_pos _).le
 
 theorem of_eq_one (h : ∀ x, S x = 1) : PadicDecompBound F ℓ G y S 0 := by
-  have h1 : PadicDecompBound F ℓ G y (scale2 0 S) 0 := by
+  have h1 : PadicDecompBound F ℓ G y (tensorPow 0 S) 0 := by
     simpa [F.pow] using of_single (F := F) (G := G) (y := y)
-      (PadicTensorBound.of_integral2 (ℓ := ℓ) (S := scale2 0 S) fun _ => ⟨1, by simp [scale2]⟩)
-  exact h1.of_intRestricts hGPos3 (IntRestricts.sub' (fun _ _ => Fin.elim0) fun x => by simp [h, scale2])
+      (PadicTensorBound.of_integral2 (ℓ := ℓ) (S := tensorPow 0 S) fun _ => ⟨1, by simp [tensorPow]⟩)
+  exact h1.of_intRestricts hGPos3 (IntRestricts.sub' (fun _ _ => Fin.elim0) fun x => by simp [h, tensorPow])
 
 private theorem finset_prod2 {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι → V → Type} [∀ i v, Fintype (X i v)]
     {T : ∀ i, (∀ v, X i v) → ℚ} {r : ι → ℝ} (h : ∀ i, PadicDecompBound F ℓ G y (T i) (r i)) (s : Finset ι) :
@@ -123,7 +123,7 @@ protected theorem bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι �
     {T : ∀ i, (∀ v, X i v) → ℚ} {r : ι → ℝ} (h : ∀ i, PadicDecompBound F ℓ G y (T i) (r i)) :
     PadicDecompBound F ℓ G y (bigTensor T) (∑ i, r i) := finset_prod2 hGPos3 h univ
 
-protected theorem scale2 (h : PadicDecompBound F ℓ G y S r) (n : ℕ) : PadicDecompBound F ℓ G y (scale2 n S) (n * r) := by
+protected theorem tensorPow (h : PadicDecompBound F ℓ G y S r) (n : ℕ) : PadicDecompBound F ℓ G y (tensorPow n S) (n * r) := by
   simpa [tensorPow_eq_bigTensor] using PadicDecompBound.bigTensor hGPos3 (X := fun _ : Fin n => X) fun _ => h
 
 theorem neg_padicValRat_le (h : PadicDecompBound F ℓ G y S r) {x : ∀ v, X v} (hx : S x ≠ 0) : -(padicValRat ℓ (S x) : ℝ) ≤ r := by
@@ -137,7 +137,7 @@ theorem neg_padicValRat_le (h : PadicDecompBound F ℓ G y S r) {x : ∀ v, X v}
 
 end PadicDecompBound
 
-section endpointCutWeight
+section PadicDecompositionCost
 variable (hGPos3 : 0 < G)
 include hGPos3
 
@@ -175,5 +175,5 @@ theorem of_infVal_lt (h0 : S ≠ 0) (h : padicDecompositionCost F ℓ G S y < r)
     (by exact ⟨_, 1, fun _ => S, fun _ => m₀, fun _ => ⟨h0, hm₀⟩, by simp, rfl⟩) h
   exact (of_log_sum_exp hGPos3 (fun j => (hm j).2) h0).mono hGPos3 hlt.le
 
-end endpointCutWeight
+end PadicDecompositionCost
 end AuxiliaryTheory.PlanarValuation

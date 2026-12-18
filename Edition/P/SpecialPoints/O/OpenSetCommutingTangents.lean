@@ -44,15 +44,15 @@ theorem low {n : ℕ} {M : SquareMatrix n ℝ} (h : M.PosDef) : ∃ a > 0, ∀ u
   refine ⟨a, p, fun u => (norm_nonneg u).eq_or_lt.elim (fun e => by simp [norm_eq_zero.1 e.symm]) fun l => ?_⟩
   have := k (‖u‖⁻¹ • u) (by simp [norm_smul, l.ne'])
   rwa [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← mul_inv, le_inv_mul_iff₀ (mul_pos l l)] at this
-theorem controlled_approx_of_same_point {D : Datum2} {O : Set (Vec2 D.n ℝ)} (o : IsOpen O) (ne : (O ∩ D.X).Nonempty) : (interior {v | (∃ x, x ∈ O ∧ x ∈ D.X ∧ ad D.L ℝ v *ᵥ x = 0) ∧
+theorem interior_commuting_centralizer_nonempty {D : Datum2} {O : Set (Vec2 D.n ℝ)} (o : IsOpen O) (ne : (O ∩ D.X).Nonempty) : (interior {v | (∃ x, x ∈ O ∧ x ∈ D.X ∧ ad D.L ℝ v *ᵥ x = 0) ∧
     ∀ w w', ad D.L ℝ v *ᵥ w = 0 → ad D.L ℝ v *ᵥ w' = 0 → ad D.L ℝ w *ᵥ w' = 0}).Nonempty := by
   obtain ⟨y, yo, hy⟩ := ne
   obtain ⟨c, -, Z⟩ := GrowthHypothesis.hPrimeCase D.n
   obtain ⟨a, p, l⟩ := low (connectedComponentIn_subset _ _ hy).2
   obtain ⟨r, hrPos, b⟩ := Metric.isOpen_iff.1 o y yo
-  have hOpenSet : IsOpen {v | c * hPowDiv2.derivation_div_self_sub D y v < min 1 (r * r * a)} := isOpen_lt (by unfold hPowDiv2.derivation_div_self_sub hPowDiv2.hPolar; fun_prop) continuous_const
+  have hOpenSet : IsOpen {v | c * SubdataAndModularForms.domainSeparation D y v < min 1 (r * r * a)} := isOpen_lt (by unfold SubdataAndModularForms.domainSeparation SubdataAndModularForms.hPolar; fun_prop) continuous_const
   obtain ⟨v, m, k⟩ := reg2 (toLin'.toLinearMap ∘ₗ adLinear D.L ℝ) (fun v w u (e : ad D.L ℝ v *ᵥ w = 0) => (base_scale_input v w u).trans (by
-    rw [e, ad_zero, zero_mulVec, zero_add]; rfl)) hOpenSet ⟨y, by simp [hPowDiv2.derivation_div_self_sub, hPowDiv2.hPolar, hrPos, p]⟩ fun v m u (e : ad D.L ℝ v *ᵥ ad D.L ℝ v *ᵥ u = 0) => by
+    rw [e, ad_zero, zero_mulVec, zero_add]; rfl)) hOpenSet ⟨y, by simp [SubdataAndModularForms.domainSeparation, SubdataAndModularForms.hPolar, hrPos, p]⟩ fun v m u (e : ad D.L ℝ v *ᵥ ad D.L ℝ v *ᵥ u = 0) => by
       obtain ⟨x, hx, -, -, k⟩ := Z D le_rfl y hy v (lt_min_iff.1 m).1.le
       refine by_contra fun (c : ad D.L ℝ v *ᵥ u ≠ 0) => ?_
       have := (connectedComponentIn_subset _ _ hx).2.dotProduct_mulVec_pos c
@@ -67,13 +67,13 @@ variable {F G : Sc}
 theorem hermitianDomain2 (h : DominatesIterates F G) : embeddingDomainCorrespondence G := fun D R s =>
   have : K.DomainSizeBound (K.hFrame7 s.1) D 0 := ⟨s⟩
   K.P.predicate_bound_mono (K.predicate_bound_ack_six s.1 (h := K.domain_membership_bound)) ((ack_le_ground h.1 R).trans (h.iterate_le_dominating_scale R 1))
-theorem tor (h : DominatesIterates F G) (hSignSq : tripleNormLimit F) : ConditionalRationalTorsionBound G := by
+theorem tor (h : DominatesIterates F G) (hSignSq : tripleNormLimit F) : BoundedAbelianLieExtension G := by
   intro D R O s o d ne
   have : K.DomainSizeBound (K.hFrame7 s.1) D 0 := ⟨s⟩
   have : ∀ (α : Type) [FiniteCoords ℝ α] (f : α → Vec2 D.n ℝ) (i : ℕ) [K.BoundedGraphInput realOrder (K.hFrame7 s.1) f i], K.IsBoundedDefinable realOrder (K.hFrame7 s.1) (fun _ a => f a ∈ O) (max 5 i + 2) :=
-    K.IsBoundedDefinable.adCentralizer (S := fun _ y => y ∈ O) ⟨K.o097893 _ _ 5, K.P.predicate_bound_mono d (K.o097893 _ R 5)⟩
+    K.IsBoundedDefinable.adCentralizer (S := fun _ y => y ∈ O) ⟨K.le_affineLineGrading_of_le _ _ 5, K.P.predicate_bound_mono d (K.le_affineLineGrading_of_le _ R 5)⟩
   obtain ⟨q, a, k⟩ := K.everyAtom.exists_finite_valuation_conditions (Fin D.n) (A 1 R) _ (s.1.trans (AlgebraicHeight.le_ack_iterate2 1 R)) (K.le_ack_six_of_scale_bound s.1 _)
-    (K.P.predicate_bound_mono (K.predicate_bound_of_prod_unit (K.hFrame7 s.1) 99) (K.double_ack_level_le_ack_six s.1 99)) (controlled_approx_of_same_point o ne)
+    (K.P.predicate_bound_mono (K.predicate_bound_of_prod_unit (K.hFrame7 s.1) 99) (K.double_ack_level_le_ack_six s.1 99)) (interior_commuting_centralizer_nonempty o ne)
   obtain ⟨⟨x, hxMem, hx, e⟩, k⟩ := k (countable_algebraicClosure_rat q) ((dist_self _).trans_le (by positivity))
   have m : ∀ {z}, z ∈ D.lieCenter (ℚ ∙ q) ↔ ad D.L ℚ q *ᵥ z = 0 := mem_centralizer_iff2.trans ⟨fun h => h q (Submodule.mem_span_singleton_self q), fun h x hx => by
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx

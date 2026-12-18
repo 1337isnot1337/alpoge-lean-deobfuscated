@@ -15,13 +15,13 @@ theorem exists_finite_support_of_point {A : AbelianVariety3 K} (P : GeometricPoi
   classical
   obtain ⟨x⟩ : Nonempty (Spec (.of AlgNumbers)) := inferInstance
   obtain ⟨R, j, _, hj, -⟩ := Scheme.exists_affine_mem_range_and_range_subset
-    (TopologicalSpace.Opens.mem_top (P.exists_morphism_of_point_map x))
-  have hr : Set.range P.exists_morphism_of_point_map ⊆ Set.range j := by
+    (TopologicalSpace.Opens.mem_top (P.schemeHom x))
+  have hr : Set.range P.schemeHom ⊆ Set.range j := by
     rintro _ ⟨y, rfl⟩
     rwa [Subsingleton.elim y x]
-  obtain ⟨a, ha⟩ := Spec.map_surjective (IsOpenImmersion.lift j P.exists_morphism_of_point_map hr)
+  obtain ⟨a, ha⟩ := Spec.map_surjective (IsOpenImmersion.lift j P.schemeHom hr)
   obtain ⟨b, hb⟩ := Spec.map_surjective (j ≫ A.X.hom)
-  have e : Spec.map a ≫ j = P.exists_morphism_of_point_map := by rw [ha, IsOpenImmersion.lift_fac]
+  have e : Spec.map a ≫ j = P.schemeHom := by rw [ha, IsOpenImmersion.lift_fac]
   have hft : b.hom.FiniteType := by
     rw [← HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType), hb]
     infer_instance
@@ -32,7 +32,7 @@ theorem exists_finite_support_of_point {A : AbelianVariety3 K} (P : GeometricPoi
   let _ : Algebra K R := b.hom.toAlgebra
   obtain ⟨T, hT⟩ := Algebra.FiniteType.out (R := K) (A := R) (self := hft)
   refine ⟨T.image a, fun g hg => CoordinateFamily.ext ?_⟩
-  show specMap2 (g.1 : AlgNumbers →+* AlgNumbers) ≫ P.exists_morphism_of_point_map = _
+  show specMap2 (g.1 : AlgNumbers →+* AlgNumbers) ≫ P.schemeHom = _
   rw [← e, ← Category.assoc, specMap2, ← Spec.map_comp]
   congr 2
   ext z

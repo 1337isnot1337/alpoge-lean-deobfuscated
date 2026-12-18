@@ -42,44 +42,44 @@ abbrev GrowthLabelIndex : Type := {a : D.A // D.indexOf a = none} ⊕ D.J
 
 def growthLabelNode : GrowthLabelIndex D → B := Sum.elim (fun a => D.node a) D.segmentNode
 
-abbrev Orthogonal2 (V : Type) : Type := (V ⊕ D.A ⊕ D.J ⊕ D.J) ⊕ D.J
+abbrev ExtendedVertex (V : Type) : Type := (V ⊕ D.A ⊕ D.J ⊕ D.J) ⊕ D.J
 
-def growthLabelVertex : GrowthLabelIndex D → Orthogonal2 D V := Sum.elim (fun a => .inl (.inr (.inl a))) .inr
+def growthLabelVertex : GrowthLabelIndex D → ExtendedVertex D V := Sum.elim (fun a => .inl (.inr (.inl a))) .inr
 
 variable (ExtendedLabel Db : Type) (Dc : D.J → Type)
 
-@[reducible] def growthModelFiber (X : V → Type) : Orthogonal2 D V → Type :=
+@[reducible] def growthModelFiber (X : V → Type) : ExtendedVertex D V → Type :=
   sumFamily (sumFamily X (sumFamily (fun _ => ExtendedLabel) (sumFamily Dc fun _ => Db))) fun j => ExtendedLabel × Dc j × Db
 
-def extendGradedFamily (T : StructuralData B Z W V X) : StructuralData B (Z × ExtendedLabel) W (Orthogonal2 D V) (growthModelFiber D ExtendedLabel Db Dc X) := fun z w x =>
+def extendGradedFamily (T : StructuralData B Z W V X) : StructuralData B (Z × ExtendedLabel) W (ExtendedVertex D V) (growthModelFiber D ExtendedLabel Db Dc X) := fun z w x =>
   open Classical in
   if (∀ a, D.indexOf a = none → x (.inl (.inr (.inl a))) = (z (D.node a)).2) ∧
       ∀ j, x (.inr j) = ((z (D.segmentNode j)).2, x (.inl (.inr (.inr (.inl j)))),
         x (.inl (.inr (.inr (.inr j))))) then
     T (fun b => (z b).1) w fun v => x (.inl (.inl v)) else 0
 
-def segmentEndpoints : D.J ⊕ D.J → Bool → Orthogonal2 D V
+def segmentEndpoints : D.J ⊕ D.J → Bool → ExtendedVertex D V
   | .inl j, false => .inl (.inr (.inr (.inl j)))
   | .inl j, true => .inr j
   | .inr j, false => .inr j
   | .inr j, true => .inl (.inr (.inr (.inr j)))
 
-def growthVertexInclusion : V ⊕ GrowthLabelIndex D → Orthogonal2 D V := Sum.elim (fun v => .inl (.inl v)) (growthLabelVertex D)
+def growthVertexInclusion : V ⊕ GrowthLabelIndex D → ExtendedVertex D V := Sum.elim (fun v => .inl (.inl v)) (growthLabelVertex D)
 
 variable [Fintype ExtendedLabel] [Nonempty ExtendedLabel] [Fintype Db] [Nonempty Db] [∀ j, Fintype (Dc j)]
   [∀ j, Nonempty (Dc j)]
 
-instance instFintypeGrowthModelFiber (p : Orthogonal2 D V) : Fintype (growthModelFiber D ExtendedLabel Db Dc X p) :=
+instance instFintypeGrowthModelFiber (p : ExtendedVertex D V) : Fintype (growthModelFiber D ExtendedLabel Db Dc X p) :=
   inferInstanceAs (Fintype (sumFamily (sumFamily X (sumFamily (fun _ => ExtendedLabel) (sumFamily Dc fun _ => Db)))
     (fun j => ExtendedLabel × Dc j × Db) p))
 
 open Classical in
-def labeledEdgeTensor (T : StructuralData B Z W V X) : StructuralData B ((Z × ExtendedLabel) × Unit) (W × Unit) (Orthogonal2 D V) fun _ =>
+def labeledEdgeTensor (T : StructuralData B Z W V X) : StructuralData B ((Z × ExtendedLabel) × Unit) (W × Unit) (ExtendedVertex D V) fun _ =>
     (∀ p, sumFamily X (fun _ : GrowthLabelIndex D => ExtendedLabel) p) × ∀ e, sumFamily Dc (fun _ : D.J => Db) e :=
   ((T.attachLabels (growthLabelNode D) fun _ => (univ : Finset ExtendedLabel)).push (growthVertexInclusion D)).tensor2
     (StructuralData.trivialGrading B (edgeDiagonal (segmentEndpoints D) (sumFamily Dc fun _ => Db)))
 
-def reindex_pullback : ∀ p : Orthogonal2 D V, (∀ p, sumFamily X (fun _ : GrowthLabelIndex D => ExtendedLabel) p) ×
+def reindex_pullback : ∀ p : ExtendedVertex D V, (∀ p, sumFamily X (fun _ : GrowthLabelIndex D => ExtendedLabel) p) ×
     (∀ e, sumFamily Dc (fun _ : D.J => Db) e) → growthModelFiber D ExtendedLabel Db Dc X p
   | .inl (.inl v), c => c.1 (.inl v)
   | .inl (.inr (.inl a)), c =>
@@ -149,7 +149,7 @@ theorem growth_model_ne_zero {T : StructuralData B Z W V X} (h0 : T ≠ 0) : ext
     (labeled_edge_tensor_eq_pullback D ExtendedLabel Db Dc T z w x).trans (congrFun (congrFun (congrFun h _) _) _)
 
 theorem growth_model_val_lower_bound (hG : 0 < G) (ψ : GradedValuation P B G) {F : TensorValuation P} (hF : ψ.ExtendsTensorValuation F id id)
-    {T : StructuralData B Z W V X} (h0 : T ≠ 0) (π : Orthogonal2 D V → P) :
+    {T : StructuralData B Z W V X} (h0 : T ≠ 0) (π : ExtendedVertex D V → P) :
     ψ.val T (fun v => π (.inl (.inl v))) +
       (∑ b, ψ.I b fun h : {h // growthLabelNode D h = b} => π (growthLabelVertex D h)) * Real.log (Fintype.card ExtendedLabel) +
       ∑ j, (F.d (π (.inl (.inr (.inr (.inl j))))) (π (.inr j)) *

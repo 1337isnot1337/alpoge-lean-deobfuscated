@@ -1,7 +1,13 @@
 /- Reading edition
-Defines conditions excluding exceptional specializations and combines height comparisons,
-generic derivation frames and induction on algebraic dependence to derive the tower height
-bound.
+Defines frame data, exceptional points, and the statement packages for fiber
+exclusion, height transfer, open locus lifting, algebraicity transfer, and generic
+derivation frames. The final theorem combines those assumed implications to derive
+the tower height bound. It proves none of the packages itself. The name
+`scale_transfer_props` is a real number, not a proposition. `HeightProductStatement`
+bounds one coordinate height by the tuple height and states no product.
+`PlaceLogJacobianBound` bounds a place log sum. The plain binder names
+`independence`, `coordinate` and `le` in `tower_height_bound` hold a generated
+field height bound, a height statement, and a place log bound.
 -/
 
 module
@@ -130,10 +136,10 @@ def JacobianHeightFromFiberExclusion : Prop := GeneratedFieldHeightBound → Hei
   ∀ 𝒟, AllFiberExclusionBounds 𝒟 → LogJacobianHeightBound3 𝒟 fun C L => C * (1 + L)
 
 theorem tower_height_bound (independence : GeneratedFieldHeightBound) (coordinate : HeightProductStatement) (le : PlaceLogJacobianBound)
-    (compare : numberFieldTransferStatement) (point : OpenLocusPointLifting) (logDeriv6 : OpenLocusAlgebraicityTransfer)
+    (compare : numberFieldTransferStatement) (point : OpenLocusPointLifting) (hAlgebraicityTransfer : OpenLocusAlgebraicityTransfer)
     (exchange : AlgebraicDependenceTransfer) (generic2 : GenericFrameFromDualDerivations) (relation : SmallRelationFromTransfer)
     (part : PrimeExclusionFromSmallRelation) (all : FiberExclusionInduction) (final : JacobianHeightFromFiberExclusion) : TowerHeightBound :=
   fun dual contraction 𝒟 gate => final independence coordinate le 𝒟 (all 𝒟
-    (part point logDeriv6 exchange (generic2 dual) 𝒟 (relation independence coordinate compare contraction 𝒟 gate)))
+    (part point hAlgebraicityTransfer exchange (generic2 dual) 𝒟 (relation independence coordinate compare contraction 𝒟 gate)))
 
 end ArithmeticCore.V.SmallHeight

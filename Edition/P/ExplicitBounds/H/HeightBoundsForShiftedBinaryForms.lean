@@ -172,11 +172,11 @@ private theorem house_norm_substitution_le (p : BinaryPolynomial F) (m j c : ℕ
 theorem log_house_coeff_substitution_le {p : BinaryPolynomial F} {n : ℕ} (hp : p.IsHomogeneous n)
     (m j c : ℕ) (hm : 1 ≤ m) {L : ℝ} (hL : 0 ≤ L)
     (hpL : ∀ e, Real.log (max 1 (house (p.coeff e))) ≤ L)
-    (hLogLe24 : Real.log m ≤ L) (e' : Fin 2 →₀ ℕ) :
+    (hLogMLe : Real.log m ≤ L) (e' : Fin 2 →₀ ℕ) :
     Real.log (max 1
         (house ((MvPolynomial.C ((m : F) ^ c) * linearChangeVar (m : F) (j : F) p).coeff e'))) ≤
       n + (1 + n + c) * L + n * j := by
-  have hmLeExp : (m : ℝ) ≤ Real.exp L := (Real.log_le_iff_le_exp (by exact_mod_cast hm)).1 hLogLe24
+  have hmLeExp : (m : ℝ) ≤ Real.exp L := (Real.log_le_iff_le_exp (by exact_mod_cast hm)).1 hLogMLe
   set B := (1 + n + c) * L + n * j
   have hValLe7 : ∀ e ∈ p.support,
       house (p.coeff e * (m : F) ^ (e 0 + e 1 + c)) * (1 + (j : ℝ)) ^ e 0 ≤ Real.exp B := by

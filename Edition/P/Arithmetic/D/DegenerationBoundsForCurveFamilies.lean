@@ -101,8 +101,8 @@ def HeightGrowthBounds : Prop := forAllCopyFamilies fun _ Ω F _ _ _ _ _ _ _ C =
 def admitsChainWeightBound (L : Type) {Ω F : Type} [Field L] [Field Ω] [Field F] [Algebra L Ω] [Algebra Ω F] (X : Frame Ω F)
     (b : Valuation Ω ℝ≥0) (p : ℝ) : Prop := ∃ (S : NodalConfiguration L) (M : GaussianRayAgreement Ω F S), IsAdaptedModel X b M ∧ S.IsStableDegreeData ∧
   ((∃ τ : S.ComponentPlace → ℝ, (∀ β, 0 ≤ τ β ∧ τ β ≤ 1) ∧ (∀ i, ∑ β ∈ S.positiveDegreeBranches with β.1 = i, τ β ≤ S.d i) ∧
-    p ≤ ∑ β ∈ S.positiveDegreeBranches, (2 * τ β - τ β ^ 2) * M.chain_of_normal β / 2) ∨
-  ∃ β ∈ S.positiveDegreeBranches, genus2 L (S.K β.1) = 1 ∧ S.d β.1 = 1 ∧ p ≤ 4 * M.chain_of_normal β)
+    p ≤ ∑ β ∈ S.positiveDegreeBranches, (2 * τ β - τ β ^ 2) * M.branchLengthPairSum β / 2) ∨
+  ∃ β ∈ S.positiveDegreeBranches, genus2 L (S.K β.1) = 1 ∧ S.d β.1 = 1 ∧ p ≤ 4 * M.branchLengthPairSum β)
 
 def WittWeightAtLeast : Prop := forAllCopyFamilies fun L Ω F _ _ _ _ _ _ t C => 10 ^ 12 ≤ genus2 Ω F → IsPairingNondegenerate C.X →
   ∀ p : NormalizedPlace L t → ℝ, IsAdmissiblePlaceFunction p → (∀ b, admitsChainWeightBound L C.X b.1 (p b)) → mean2 p ≤ (1 + 1 / 1000) * C.twelveLambdaSubMeanDelta + C.meanDelta / 1000

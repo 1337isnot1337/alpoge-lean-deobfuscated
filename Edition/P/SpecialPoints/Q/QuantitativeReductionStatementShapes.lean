@@ -20,15 +20,15 @@ def generators6 (R : ℕ) {D : Datum2} {C : D.ThetaFamilyData} (g : DominatesLog
 variable (F : ℕ → ℕ)
 def hasUniformReductionData (S : Scheme2) : Prop := ∀ D R, isBoundedDatum D R → Top.IsVariableOrZero D → ∃ (g : DominatesLogIterates D (S.C D)) (ζ : ℂ), generators6 (F R) g ∧ flagWeightsSatisfy (F R) ζ ∧
   ∀ (p : ℕ) [Fact p.Prime] (v : RulePiece p), F R < p → PadicFrobeniusLift.tailComplementSum v → v.σ ζ = ζ → ∃ e : Environment D (S.C D) p, e.v = v ∧ e.toDominatesLogIterates = g
-def BoundedDescendedSections : Prop := ∀ (σ τ : Type) [Fintype σ] [Fintype τ] R (x : σ → ℂ) (z : τ → ℂ) (X : ℝ), ContainsSpecialLinear2 R → Fintype.card σ ≤ R → 2 ≤ X →
+def BoundedDescendedSections : Prop := ∀ (σ τ : Type) [Fintype σ] [Fintype τ] R (x : σ → ℂ) (z : τ → ℂ) (X : ℝ), ScaleAtLeast65536 R → Fintype.card σ ≤ R → 2 ≤ X →
   (∀ i, HasBoundedDenominator2 X (x i)) → firstRadius ℂ R x z → ∀ i, HasBoundedDenominator2 (X ^ A 1 R) (z i)
-def BoundedSolutions : Prop := ∀ (κ κ' : Type) [Fintype κ] [Fintype κ'] R (𝓡 : Set (MvPolynomial (κ ⊕ κ') ℚ)), ContainsSpecialLinear2 R → Fintype.card κ ≤ R →
+def BoundedSolutions : Prop := ∀ (κ κ' : Type) [Fintype κ] [Fintype κ'] R (𝓡 : Set (MvPolynomial (κ ⊕ κ') ℚ)), ScaleAtLeast65536 R → Fintype.card κ ≤ R →
   Fintype.card κ' ≤ R → (∀ f ∈ 𝓡, productCoeff R f) → ∀ (x : κ → ℂ) (k : H.ComplexSubfield) (X : ℝ), FiniteDimensional ℚ k → 2 ≤ X →
   (∀ i, x i ∈ k ∧ HasBoundedDenominator2 X (x i)) → (∃ z : κ' → ℂ, ∀ f ∈ 𝓡, MvPolynomial.aeval (Sum.elim x z) f = 0) →
   ∃ (z : κ' → ℂ) (k' : H.ComplexSubfield), k ≤ k' ∧ FiniteDimensional ℚ k' ∧ Module.finrank ℚ k' ≤ A 3 R * Module.finrank ℚ k ∧
     (∀ i, z i ∈ k' ∧ HasBoundedDenominator2 (X ^ A 3 R) (z i)) ∧ ∀ f ∈ 𝓡, MvPolynomial.aeval (Sum.elim x z) f = 0
 def ForAllGaloisExtensions (Q : ∀ {D : Datum2} {C : D.ThetaFamilyData} (s : TaggedSlotIndex) {K N}, normProduct.GlobalChartModel C s.s K N → ℕ → Prop) : Prop :=
-  ∀ (D : Datum2) (C : D.ThetaFamilyData) (s : TaggedSlotIndex) K N (g : normProduct.GlobalChartModel C s.s K N) R, FiniteDimensional ℚ K → ContainsSpecialLinear2 R → C.r 3 ≤ R → Small2 s.s.L R → Q s g R
+  ∀ (D : Datum2) (C : D.ThetaFamilyData) (s : TaggedSlotIndex) K N (g : normProduct.GlobalChartModel C s.s K N) R, FiniteDimensional ℚ K → ScaleAtLeast65536 R → C.r 3 ≤ R → Small2 s.s.L R → Q s g R
 def DomainPointsHaveHermitianLifts : Prop := ForAllGaloisExtensions fun _ _ _ g R => ∀ n (υ : Fin n → g.R), PureShimuraBounds2.C.BoundedGeneratingFamily R υ → (∀ l, PureShimuraBounds2.C.SubmoduleReindexing R υ (g.f l)) →
   ∀ x : g.R →+* ℂ, firstRadius ℂ (A 4 R) (x ∘ g.f) (x ∘ υ)
 def PrimeToPTorsionGeneration : Prop := ForAllGaloisExtensions fun {_ C} _ _ _ g R => ∀ ζ : ℂ, PureShimuraBounds2.C.RankPresentation R g → flagWeightsSatisfy R ζ → ∃ n ≤ R, ∃ r : Fin n → g.R,

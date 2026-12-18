@@ -184,7 +184,7 @@ theorem exists_monic_power_family (aut : Siegel2.F.domainAutomorphismProperties)
     rw [map_pow, map_mul, map_pow, h3, mul_pow, ← pow_mul] at h2
     exact mul_left_cancel₀ (pow_ne_zero _ u0) h2
 
-theorem isIntegral_of_forall_valuation (t : Fin e → ℂ) (ht : AlgebraicIndependent AlgNumbers t) (c : AlgNumbers) (h : ∀ O, hPowDiv2.isGaussValued t O → (c : ℂ) ∈ O) :
+theorem isIntegral_of_forall_valuation (t : Fin e → ℂ) (ht : AlgebraicIndependent AlgNumbers t) (c : AlgNumbers) (h : ∀ O, SubdataAndModularForms.isGaussValued t O → (c : ℂ) ∈ O) :
     IsIntegral ℤ (c : ℂ) := by
   classical
   by_contra hn
@@ -240,8 +240,8 @@ theorem isIntegral_of_forall_valuation (t : Fin e → ℂ) (ht : AlgebraicIndepe
   have := mul_mem (mul_mem hq huEq) ((hMemIff _).2 (hCoeffMem μ))
   rwa [mul_inv_cancel_right₀ u1, coeff_C_mul, mul_assoc, ← MulMemClass.coe_mul, mul_inv_cancel_left₀ c0] at this
 
-theorem adapted_comap_of_fixing_aut {t : Fin e → ℂ} {O : ValuationSubring ℂ} (h : hPowDiv2.isGaussValued t O) (ψ : ℂ ≃+* ℂ) (h1 : ∀ c ∈ AlgNumbers, ψ c = c)
-    (h2 : ∀ i, ψ (t i) = t i) : hPowDiv2.isGaussValued t (O.comap ψ.toRingHom) := by
+theorem adapted_comap_of_fixing_aut {t : Fin e → ℂ} {O : ValuationSubring ℂ} (h : SubdataAndModularForms.isGaussValued t O) (ψ : ℂ ≃+* ℂ) (h1 : ∀ c ∈ AlgNumbers, ψ c = c)
+    (h2 : ∀ i, ψ (t i) = t i) : SubdataAndModularForms.isGaussValued t (O.comap ψ.toRingHom) := by
   intro p hp ρ
   have : ψ (eval t p) = eval t p := by simp only [eval_eq, map_sum, map_mul, map_prod, map_pow, h2, h1 _ (hp _)]
   simpa [ValuationSubring.mem_comap, this, h1 _ (hp _)] using h p hp (ψ ρ)

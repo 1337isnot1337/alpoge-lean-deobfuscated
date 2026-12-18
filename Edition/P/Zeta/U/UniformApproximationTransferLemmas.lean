@@ -1,7 +1,9 @@
 /- Reading edition
 Shows the uniform approximation property survives agreement of weights on relevant primes,
-weaker bounds, equal moduli and reindexing by an equivalence, and defines an interleaving
-equivalence splitting dyadic addresses.
+weaker bounds, equal moduli and reindexing by an equivalence. Also shows uniform profile
+bounds survive splitting each profile into a part capped at θ and a part reduced by θ,
+under a cardinality bound. Defines an equivalence from two copies of a product with
+dyadic addresses to the next dyadic level, by interleaving.
 -/
 
 module

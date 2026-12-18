@@ -1,7 +1,11 @@
 /- Reading edition
 Defines evaluation of local sections at field-valued scheme points and proves
-compatibility with field maps, basic open membership, and descent of homogeneous
-relations.
+compatibility with field maps and basic open membership. It also lifts
+constants from the base field and proves dot product vanishing statements.
+Warning: `cast_val_of_dvd` chooses an open cover member containing the point,
+with no divisibility, `rounding_balance_identity` is a dot product vanishing
+criterion, and `coordinateSubmodule` is a vanishing sum. None is a rounding
+identity or a submodule.
 -/
 
 import Mathlib

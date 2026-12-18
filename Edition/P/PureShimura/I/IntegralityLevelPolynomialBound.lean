@@ -14,8 +14,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.IntegralityLevel2
-open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.IntegralityLevel2
+open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator)
 variable {D D' : Datum2} {p : Matrix (Fin D.n) (Fin D'.n) ℚ} {N X M : ℕ} {e : SquareMatrix D.n ℝ}
 theorem integrality_level_bound_holds : LevelCongruenceExplicitStatement := fun n => ⟨5, fun D D' p N _ s s' b k' => by
@@ -90,4 +90,4 @@ theorem integrality_level_bound_holds : LevelCongruenceExplicitStatement := fun 
   exact ⟨γ, Subgroup.subset_closure ⟨⟨hz, (mv γ γ' hz g2 h).antisymm (by
     conv_lhs => rw [← arithmeticAction_one_apply D.X, ← mul_inv_cancel γ, arithmeticAction_mul_apply]
     exact Set.image_mono (mv γ⁻¹ _ (hz.inv2 i) f2 (inv_mem h)))⟩, g1⟩, g2⟩⟩
-end PureShimura2.hDivMulLe.IntegralityLevel2
+end PureShimura2.ModularFunctionBounds.IntegralityLevel2

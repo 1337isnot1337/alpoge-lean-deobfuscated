@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Closure3.right2
 open PureShimura2 MvPolynomial PureShimuraBounds2.K Metric Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Transport3 (eval_family_smul image_cone_eq_cone_comp)
 variable {B κ μ : Type} {k : ℕ} {a : μ → MvPolynomial κ ℂ}
 
@@ -28,7 +28,7 @@ theorem biquadratic_eval_difference_bounds (hAnalytic2 : DifferentiableOn ℂ θ
   refine .fun_sum fun w _ => .mul ((differentiableOn_pi.1 d (m, w)).comp differentiableOn_fst fun _ h => h.1) ?_
   exact ((AnalyticOnNhd.eval_mvPolynomial _).differentiableOn.comp (hAnalytic2.comp differentiableOn_snd fun _ h => h.2)
     fun _ _ => Set.mem_univ _).congr fun p _ => e w _
-theorem normalize_with_positions (hDiscLifting : discLiftingCriterion) (hFlatRep : LogDerivativeStatement) (o : IsOpen Ω) (rowSchedule : Bornology.IsBounded Ω) (hAnalytic2 : DifferentiableOn ℂ θ Ω) (directionalDerivative11 : hasAnalyticFiberTransitions Ω θ) (hK6 : 0 < k)
+theorem exists_hasDerivAt_smul_self_at_zero (hDiscLifting : discLiftingCriterion) (hFlatRep : LogDerivativeStatement) (o : IsOpen Ω) (rowSchedule : Bornology.IsBounded Ω) (hAnalytic2 : DifferentiableOn ℂ θ Ω) (directionalDerivative11 : hasAnalyticFiberTransitions Ω θ) (hK6 : 0 < k)
     {Y' : Set (μ → ℂ)} (z : 0 ∉ Y') (d : DifferentiableOn ℂ γ (ball 0 1)) (g : ∀ t ∈ ball (0 : ℂ) 1, Good (natSmulCancels Ω θ) Y' k (polynomialOfCoeffFamily (γ t)))
     (L : hasLocalProjectiveInverse Ω fun v => evalFamily4 (polynomialOfCoeffFamily (γ 0)) (θ v)) {x} (m : x ∈ natSmulCancels Ω θ) :
     ∃ e : ℂ, HasDerivAt (fun t => evalFamily4 (polynomialOfCoeffFamily (γ t)) x) (e • evalFamily4 (polynomialOfCoeffFamily (γ 0)) x) 0 := by
@@ -63,7 +63,7 @@ theorem joint_consequence_of_inputs (height_bound_of_offdiag : FunctionalTransce
   rw [cone_eq_chart_cone c fun y => evalFamily4 a₀ (θ y)] at y'
   have z : 0 ∉ natSmulCancels c.Ω fun v => evalFamily4 a₀ (θ (c.pt v)) := fun ⟨v, m, s, s0, e⟩ => smul_ne_zero s0 (hThetaCompatibility v m).1 e.symm
   obtain ⟨a, a1, a2⟩ := small arithmetic_action_preserves_curve growthBound_scale b n n' l y y' z g₀ fun γ d g x m =>
-    normalize_with_positions hDiscLifting hFlatRep c.op.1 c.op.2.2.1 hAnalytic2.differentiableOn directionalDerivative11 hK6 z d g (L _ (g 0 (mem_ball_self one_pos))) m
+    exists_hasDerivAt_smul_self_at_zero hDiscLifting hFlatRep c.op.1 c.op.2.2.1 hAnalytic2.differentiableOn directionalDerivative11 hK6 z d g (L _ (g 0 (mem_ball_self one_pos))) m
   exact ⟨a, a1, fun y m => a2 _ ((cone_eq_chart_cone c θ).le (mem_cone_of_mem θ m))⟩
 
 end PureShimuraBounds2.Closure3.right2

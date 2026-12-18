@@ -10,10 +10,10 @@ import P.SpecialPoints.P.ProportionalAutomorphicFamilies
 import P.SpecialPoints.P.PackagedSlashAndHeightStatements
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds
 open PureShimura2
-theorem projective_image_bounds_main (lv : F.CanonicalHeights2) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (hc : Lie.Comparison2) (tensor2 : hPowDiv2.ModelDimensionFormula) (tr : hPowDiv2.HasPairedFlagTransfer) (gp : hPowDiv2.QuadraticFieldExtensionBound) (monoElt : hLtMulDivSucc.ModelChartReductionBridge)
-    (down2 : hLtMulDivSucc.PrimeZeroLocusOpenDense) (f1 : hDivMulLe.LinearProjectiveEmbedding) (hIL : HomogeneousEquationDegreeCutoff) (bounded_contracting_stabilizers : BoundedContractingStabilizers (A 20)) {F : ℕ → ℕ} (g : GroundRelation F) : RankEmbeddingsFromSampling F :=
+theorem projective_image_bounds_main (lv : F.CanonicalHeights2) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (hc : Lie.Comparison2) (tensor2 : SubdataAndModularForms.ModelDimensionFormula) (tr : SubdataAndModularForms.HasPairedFlagTransfer) (gp : SubdataAndModularForms.QuadraticFieldExtensionBound) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge)
+    (down2 : ModelValuationsAndHeights.PrimeZeroLocusOpenDense) (f1 : ModularFunctionBounds.LinearProjectiveEmbedding) (hIL : HomogeneousEquationDegreeCutoff) (bounded_contracting_stabilizers : BoundedContractingStabilizers (A 20)) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : RankEmbeddingsFromSampling F :=
   projectiveImage_main monoElt gp Morphism3.first_joint_of_inputs (Morphism3.eval_homogeneous_scaling lv hDistLe6 it ho) (controlledTensor hDistLe6 down2 monoElt f1) (bounded_projective_closure_reduction monoElt hIL) (IndexBound.slash_lift_statement tensor2 tr)
     (projective_image_core_assembly monoElt gp (controlledTensor hDistLe6 down2 monoElt f1) (IndexBound.local_free_action_statement hc)) bounded_contracting_stabilizers F g
-end PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds

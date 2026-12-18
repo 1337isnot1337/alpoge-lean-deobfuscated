@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section ImportedGeneralCase
@@ -401,7 +401,7 @@ private theorem exists_field_map_nonzero_of_ne_zero {I : Ideal (MvPolynomial γ 
     rw [← Ideal.Quotient.eq_zero_iff_mem]
     exact IsFractionRing.injective (L ⧸ Q) (FractionRing (L ⧸ Q)) (h.trans (map_zero _).symm)
 
-private theorem generic_point_eval_eq_zero {n : ℕ} (P : JetCoeffIndex (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η))
+private theorem generic_point_eval_eq_zero {n : ℕ} (P : WittCoordinatePolynomial (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η))
     (hgen : ∀ (Ω : Type) [Field Ω] [Algebra (PrimeFieldClosure p) Ω] T Θ (v : CoordinateFamily p Φ Ω)
       (u : η → (WittVector p Ω)ˣ), IsWittPoint 𝓜 p c T Θ v →
       Function.Injective (ev (PrimeFieldClosure p) (fun _ : Fin s => n) T) →
@@ -420,7 +420,7 @@ private theorem generic_point_eval_eq_zero {n : ℕ} (P : JetCoeffIndex (PrimeFi
     intro a b h
     simp only [emb, Prod.mk.injEq, Sum.inl.injEq] at h
     exact Subtype.ext (Prod.ext h.1 h.2)
-  have hEvalMapEq : ∀ Q' : JetCoeffIndex (PrimeFieldClosure p) n (Fin s),
+  have hEvalMapEq : ∀ Q' : WittCoordinatePolynomial (PrimeFieldClosure p) n (Fin s),
       ev (PrimeFieldClosure p) (fun _ : Fin s => n) (fun i => WittVector.map ψ (genericWittVariables η 𝓜 c i)) Q' =
         ψ (toGenericRootRing2 η 𝓜 c (rename emb Q')) := by
     intro Q'

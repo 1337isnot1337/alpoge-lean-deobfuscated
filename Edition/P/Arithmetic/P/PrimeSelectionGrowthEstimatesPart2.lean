@@ -102,6 +102,6 @@ theorem factor_exponent_growth_estimate : explicitToPrimeSelectionBound := by
   replace factor := factor.trans (Nat.pow_le_pow_right (by omega) le)
   refine ExplicitInequalities2.PrimeSelectionGrowthOfVanishing.nonzero_witt_vanishing_mono (hInitialInput n y hn (by omega) F ι κ s k J (by omega) (by omega) (by omega) hk ?_) factor
   refine (((imported_projective_level_bound_properties _ F).2.1 _ _ factor).trans ((imported_projective_level_bound_properties _ F).2.2.2.1 _ _ (exponent.trans le))).trans ?_
-  simpa [ExplicitAbc.importedProjectiveLevelBound, logDegreeDiscScale] using hBound
+  simpa [ExplicitAbc.fieldErrorTerm, logDegreeDiscScale] using hBound
 
 end ArithmeticCore.UniformExplicitBoundsForm

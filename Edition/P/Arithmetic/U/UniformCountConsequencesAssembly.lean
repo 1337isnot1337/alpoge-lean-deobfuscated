@@ -9,7 +9,7 @@ namespace ArithmeticCore.DiophantineExamples.Field
 open MvPolynomial ArithmeticCore.DiophantineExamples.ExplicitInequalities2 NumberField Height Module
 
 theorem map_affine_linear_form2 {R S : Type} [CommRing R] [CommRing S] (i : R →+* S) (c : Fin 4 → Fin 3 → ℤ) (x y : R) (k : Fin 4) :
-    i (ratio_scalar_descends c 1 x y k) = ratio_scalar_descends c 1 (i x) (i y) k := by simp [ratio_scalar_descends]
+    i (fourLinearForms c 1 x y k) = fourLinearForms c 1 (i x) (i y) k := by simp [fourLinearForms]
 
 theorem aeval_pair_eq_zero_map {R S : Type} [CommRing R] [CommRing S] (i : R →+* S) {Ψ : MvPolynomial (Fin 2) ℤ} {x y : R}
     (h : aeval ![x, y] Ψ = 0) : aeval ![i x, i y] Ψ = 0 := by

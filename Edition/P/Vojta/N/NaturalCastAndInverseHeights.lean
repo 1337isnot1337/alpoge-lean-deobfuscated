@@ -1,6 +1,8 @@
 /- Reading edition
 Bounds the logarithmic height of a nonzero natural number in a number field and deduces
-normalized height bounds for both the number and its inverse.
+normalized height bounds for both the number and its inverse. The log2 suffix in
+log_height_nat_cast_le_finrank_mul_log2 is an archive index. The bound uses the natural
+logarithm.
 -/
 
 module

@@ -69,7 +69,7 @@ theorem fibreInterp_pairedCone_dist_sq_le {c' : ℕ} (hc' : 1 ≤ c') (hc : 2000
   rw [hProjDef, hD1Def2]
   have hErrNonneg : 0 ≤ shearErrorBound (g.β * sc.T ^ 2) sc.T (sc.T ^ 900)⁻¹
       (Fintype.card (Option (σ₀ ⊕ σ₁) × (L ≃ₐ[ℚ] L))) k := by
-    unfold shearErrorBound conditionalEntropy_le_error_bound
+    unfold shearErrorBound entropyScale
     positivity
   have hMainBound : 100 * (k : ℝ) ^ 2 * (g.β * (sc.T ^ 190)⁻¹ + 3) * (g.β * sc.T ^ 2) * sc.T +
       10 * (g.β * sc.T ^ 2) ^ 2 * sc.T + 1 ≤

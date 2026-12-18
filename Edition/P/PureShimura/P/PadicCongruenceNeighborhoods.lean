@@ -11,7 +11,7 @@ import P.PureShimura.E.ExponentialAdjointAutomorphisms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AdelicCongruence
+namespace PureShimura2.PadicLevelBounds.AdelicCongruence
 open Matrix L
 open Transfer4 (Lower2)
 open W (reindexRat isIrreducibleDatum)
@@ -218,7 +218,7 @@ theorem arithmetic_group_properties_hold : arithmeticGroupFacts := fun _ => ⟨f
   rfl, a.2⟩, fun a => ⟨h, a.2.2⟩⟩, fun ⟨_, a, b⟩ => mem_arithmetic_iff.2 ⟨h, hom_of_maps_point_into_domain (mem_G_iff.1 h).1 a b⟩⟩, fun _ _ m => ⟨intMatrix_denom_iff m, mem_principalCongruence_iff2 m⟩,
   fun _ _ h c => exists_arithmetic_of_congruent 3 le_rfl h c.symm dvd_rfl⟩
 theorem hNormHeight2 (h : isIrreducibleDatum D) : E.SourceSlot D := fun a p => by
-  let U : ShiftedBaseIndex D.n := ⟨⟨⟨{a | ∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a = 0}, fun p q y c => by rw [ratCast_add, mulVec_add, p y c, q y c, add_zero]⟩,
+  let U : RationalSubspace D.n := ⟨⟨⟨{a | ∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a = 0}, fun p q y c => by rw [ratCast_add, mulVec_add, p y c, q y c, add_zero]⟩,
     fun y _ => by rw [show countable_algebraicClosure_rat 0 = 0 from funext fun _ => Rat.cast_zero, mulVec_zero]⟩, fun c a p y d => by
       rw [show countable_algebraicClosure_rat (c • a) = (c : ℝ) • countable_algebraicClosure_rat a from funext fun _ => Rat.cast_mul _ _, mulVec_smul, p y d, smul_zero]⟩
   refine (h.2 U fun x a p y c => ?_).elim (fun e => e.le p) fun e => absurd (eq_zero_of_ad_eq_zero D.mem (matrix_ext_of_dot_mul_vec fun u x => ?_)) h.1
@@ -236,4 +236,4 @@ theorem conj_mem_congruence_of_denominator (n : 0 < N) (a : g ∈ G D.L ℚ_[l])
   have := (norm_natCast_pos (p := l) n).ne'
   rw [Nat.cast_mul, Nat.cast_pow, norm_mul, norm_pow]; apply le_of_eq; field_simp) (norm_natCast_le_one7 M)
 end
-end PureShimura2.hEAux7.AdelicCongruence
+end PureShimura2.PadicLevelBounds.AdelicCongruence

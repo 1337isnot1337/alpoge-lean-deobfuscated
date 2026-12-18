@@ -1,6 +1,6 @@
 /- Reading edition
-Compares the quadratic scale sum with the interval first moment sum and bounds both using
-the square of the rounded scale cutoff.
+Bounds the quadratic scale sum K and interval first moment X by lam^2/3 ≤ K ≤ X ≤
+(1 + 3/W.t^2)K and X ≤ (2/5)lam^2 for lam = ⌈W.t^W.b⌉₊ using W.t ≥ 20 and W.b ≥ 1.
 -/
 
 import P.Arithmetic.P.PlainLimitSystemRequirements
@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.ScaleApproximation.Setup2.MomentComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 theorem inflated_moment_le_two_fifths {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 / 400) : (1 + η) ^ 2 * (3 / 8 + 3 * η) ≤ 2 / 5 := by
   have e2 : η * η ≤ η / 400 := by nlinarith
@@ -44,20 +44,20 @@ theorem scale_moment_bounds : scaleMomentBounds := by
     hEtaPos hEtaLtQuarter hTPowBPos
   have hΛ : ∀ l ∈ W.Λ, 0 < l := fun l hl => by have := (hmem l hl).1; linarith
   have hX := CoordinateModels.FrameApproximation.second_window_moment_bounds hEtaPos hEtaLtQuarter hΛ
-  have hk : ackermannBound2 W.t W.Λ = ∑ l ∈ geometricGrid (1 / 2) (etaOfScale W.t) (W.t ^ W.b),
-      PrimeCoordinates.lo (etaOfScale W.t) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale W.t) := rfl
+  have hk : quadraticScaleSum W.t W.Λ = ∑ l ∈ geometricGrid (1 / 2) (etaOfScale W.t) (W.t ^ W.b),
+      PrimeCoordinates.lo (etaOfScale W.t) l ^ 2 * PrimeCoordinates.windowLogWidth (etaOfScale W.t) := rfl
   have hLambdaEq : CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ = CoordinateModels.intervalFirstMomentSum (etaOfScale W.t)
       (geometricGrid (1 / 2) (etaOfScale W.t) (W.t ^ W.b)) := rfl
   rw [← hk] at hs
-  replace hX : ackermannBound2 W.t W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ∧
-      CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ≤ (1 + etaOfScale W.t) ^ 2 * ackermannBound2 W.t W.Λ := hX
-  have hTPowBLeCeil : W.t ^ W.b ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) := log_pow_le_ceil
-  have hCeilLtTPowBAddOne : ((ceilLogPow W.b W.t : ℕ) : ℝ) < W.t ^ W.b + 1 := Nat.ceil_lt_add_one hTPowBPos.le
+  replace hX : quadraticScaleSum W.t W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ∧
+      CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ≤ (1 + etaOfScale W.t) ^ 2 * quadraticScaleSum W.t W.Λ := hX
+  have hTPowBLeCeil : W.t ^ W.b ≤ ((ceilScalePow W.b W.t : ℕ) : ℝ) := scale_pow_le_ceil
+  have hCeilLtTPowBAddOne : ((ceilScalePow W.b W.t : ℕ) : ℝ) < W.t ^ W.b + 1 := Nat.ceil_lt_add_one hTPowBPos.le
   set L := W.t ^ W.b with hL
-  set K := ackermannBound2 W.t W.Λ with hK
-  set X := CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ with hDef8
+  set K := quadraticScaleSum W.t W.Λ with hK
+  set X := CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ with hXDef
   set η := etaOfScale W.t with hEtaDef
-  set lam := ((ceilLogPow W.b W.t : ℕ) : ℝ) with hLamLowerBound
+  set lam := ((ceilScalePow W.b W.t : ℕ) : ℝ) with hLamDef
   rw [abs_le] at hs
   obtain ⟨hs₁, hs₂⟩ := hs
   have hEtaMulLSqLe : η * L ^ 2 ≤ L ^ 2 / 400 := by nlinarith [sq_nonneg L]

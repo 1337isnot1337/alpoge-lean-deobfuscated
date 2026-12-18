@@ -13,8 +13,8 @@ namespace PureShimura2.LinearGroup.EffectiveHeightBounds4
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup.HeightBoundedSubspaces
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat twisted_killing_pairing_eq)
 open Siegel2 (intMatrixToReal2)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
-variable {n : ℕ} {D : Datum2} {U W : ShiftedBaseIndex D.n} {x y w z : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ} {t : Vec2 D.n ℤ} {γ : IntGL D.n}
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
+variable {n : ℕ} {D : Datum2} {U W : RationalSubspace D.n} {x y w z : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ} {t : Vec2 D.n ℤ} {γ : IntGL D.n}
 
 theorem int_to_real_trace (A : SquareMatrix n ℤ) : (intMatrixToReal2 A).trace = (A.trace : ℤ) := by simp [trace, intMatrixToReal2]
 theorem mul_le_of_factor_bounds2 {A B : SquareMatrix n ℤ} {a b : ℝ} (h : ∀ i j, |(A i j : ℝ)| ≤ a) (k : ∀ i j, |(B i j : ℝ)| ≤ b) (i j : Fin n) :
@@ -103,7 +103,7 @@ theorem exists_cell_projection_bound (smul_of_isIntegral : QuadraticProjectionBo
   exact_mod_cast b' j i
 
 theorem ad_mulVec_centralizer_eq_zero (a : RationalSlTwoFrame D U t x) : ad D.L ℝ x *ᵥ countable_algebraicClosure_rat (matrixCentralizer t) = 0 := a.2 _ a.1 (ad_mulVec_self _)
-theorem frame_point_unique (energyBounds : F.SubvarietyBasicProperties) (o : D.TorsionMatrixCompatibility U y) (m : x ∈ D.scheme_bound_of_auxiliary_inputs U y) (a : RationalSlTwoFrame D U t x) (b : RationalSlTwoFrame D U t y) : x = y := by
+theorem frame_point_unique (energyBounds : F.SubvarietyBasicProperties) (o : D.TorsionMatrixCompatibility U y) (m : x ∈ D.subspaceSlice U y) (a : RationalSlTwoFrame D U t x) (b : RationalSlTwoFrame D U t y) : x = y := by
   let Z := U ⊓ Submodule.comap (ad D.L ℚ (matrixCentralizer t)).mulVecLin ⊥
   have z : ∀ w ∈ Z, ad D.L ℚ (matrixCentralizer t) *ᵥ w = 0 := fun _ => And.right
   have h : ∀ w ∈ Z, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat w = 0 := fun w k => b.2 w k.1 (by rw [ad_mul_vec_antisymm, z w k, neg_zero])
@@ -149,7 +149,7 @@ theorem hEstimate13 (smul_of_isIntegral : QuadraticProjectionBound) (lv : F.Cano
   simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_ofNat, eval_one] at hk
   refine ⟨k, fun y U X Y r hHyp2 d => ?_⟩
   obtain ⟨-, -, ⟨u, hu, hz⟩, hySpec, -⟩ := overflow_le_bucket_capacity D U y hHyp2.1
-  obtain ⟨N, nb, hNSpec2⟩ := (ha (D.lieCenter U) _ ((ha U _ (h1 U y X r hHyp2.1 d).1).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2).1 y hySpec
+  obtain ⟨N, nb, hNSpec2⟩ := (ha (D.lieCenter U) _ ((ha U _ (h1 U y X r hHyp2.1 d).1).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2).1 y hySpec
   obtain ⟨v, hvSpec⟩ := ((overflow_le_bucket_capacity D _ y hySpec).2.1 N).1 hNSpec2
   obtain ⟨S, S1, hSSpec⟩ := count2 (baseBound * X ^ 2 + ⌈selfBound⌉₊ * (Y + 1) + ⌈crossBound⌉₊ * (D.n * N ^ 2 + 1))
     (fun (d : Fin 3 × Fin D.n × Fin D.n → ℤ) (p : Vec2 D.n ℝ) => ∃ V t, D.TorsionMatrixCompatibility V p ∧ D.IsCellProjection V X (of fun i j => d (0, i, j)) ∧
@@ -194,7 +194,7 @@ theorem hEstimate13 (smul_of_isIntegral : QuadraticProjectionBound) (lv : F.Cano
     rw [intMatrixToReal_mul3, ← mulVec_mulVec, ← mulVec_smul, ← mulVec_sub, e, ← smul_sub, ← sub_add]
     exact PrimeFiltrationFamily.arithmetic_action_mem_mapped_span (Submodule.smul_mem _ _ (add_mem m.2 hu))
 
-theorem scaleFilter {V : ShiftedBaseIndex D.n} (o : D.TorsionMatrixCompatibility U x) (hy : y ∈ D.X) (hm : U ≤ D.partner y) (m : x - y ∈ project2 U) (a : D.IsAdmissibleExtension V x)
+theorem scaleFilter {V : RationalSubspace D.n} (o : D.TorsionMatrixCompatibility U x) (hy : y ∈ D.X) (hm : U ≤ D.partner y) (m : x - y ∈ project2 U) (a : D.IsAdmissibleExtension V x)
     (b : ∀ u ∈ V, ∀ u' ∈ V, ad D.L ℚ u *ᵥ u' ∈ D.partner x) : D.IsAdmissibleExtension (U ⊔ V ⊓ commutatorPreimage D U U) y ∧
       ∀ u ∈ U ⊔ V ⊓ commutatorPreimage D U U, ∀ u' ∈ U ⊔ V ⊓ commutatorPreimage D U U, ad D.L ℚ u *ᵥ u' ∈ D.partner y := by
   have key : ∀ W, U ≤ W → (∀ u ∈ V ⊓ commutatorPreimage D U U, ∀ u' ∈ V ⊓ commutatorPreimage D U U, ad D.L ℚ u *ᵥ u' ∈ W) →

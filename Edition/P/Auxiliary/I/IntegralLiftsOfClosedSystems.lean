@@ -1,7 +1,7 @@
 /- Reading edition
-Builds lifts of a closed subobject system over the integers by embedding an interval
-model, verifies lattice, map and comap compatibility, and derives rational and prime-field
-lifts under extra hypotheses.
+Defines Lift T R on [low T ι, T.o.pow ι] ∩ T.C ι and constructs Lift T ℤ from
+the closed subsystem of intervalModel T. Extends scalars to Lift T ℚ under
+T.isTrivialScaling and to Lift T (ZMod P) for prime P under T.isPadicScaling P.
 -/
 
 module
@@ -24,8 +24,8 @@ variable {T : Closed2} {ι κ : Type} [Fintype ι] [Fintype κ]
 
 abbrev low (T : Closed2) (ι : Type) [Fintype ι] : T.Sub ι := T.scale2 1 (T.o.pow ι)
 
-theorem low_mem : low T ι ∈ T.C ι := T.tensorPow_mem 1 _ Closed2.base_pow_mem_closed
-theorem low_le : low T ι ≤ T.o.pow ι := T.pow_le_pow_of_le 1 zero_le_one _ Closed2.base_pow_mem_closed
+theorem low_mem : low T ι ∈ T.C ι := T.scale_mem 1 _ Closed2.base_pow_mem_closed
+theorem low_le : low T ι ≤ T.o.pow ι := T.scale_le_self 1 zero_le_one _ Closed2.base_pow_mem_closed
 theorem base_mem_closed : T.o ∈ T.C Unit := pow_unit T.o ▸ Closed2.base_pow_mem_closed
 theorem low_eq_pow : low T ι = (T.scale2 1 T.o).pow ι := Closed2.shift_pow 1 base_mem_closed
 theorem map_low_le (t : Matrix κ ι ℤ) : (low T ι).map t ≤ low T κ := by
@@ -34,7 +34,7 @@ theorem map_low_le (t : Matrix κ ι ℤ) : (low T ι).map t ≤ low T κ := by
 theorem low_sum : low T (ι ⊕ κ) = (low T ι).blockSum (low T κ) := by
   rw [low_eq_pow, low_eq_pow, low_eq_pow, pow_sum_eq_block_sum]
 theorem rel_low_ne_top {S : T.Sub ι} (ho : S ≤ T.o.pow ι) : T.rel S (low T ι) ≠ ∞ :=
-  ne_top_of_le_ne_top (T.fin _ (Closed2.shift_mem_lattice 1 (T.base_mem_closed ι))).2 (T.rel_mono_left ho _)
+  ne_top_of_le_ne_top (T.fin _ (Closed2.shift_mem_lattice 1 (T.base_pow_mem ι))).2 (T.rel_mono_left ho _)
 theorem map_le_pow_of_le (t : Matrix κ ι ℤ) {S : T.Sub ι} (ho : S ≤ T.o.pow ι) : S.map t ≤ T.o.pow κ :=
   (map_mono2 t ho).trans (map_pow_le t _)
 theorem sum_le_pow {S : T.Sub ι} {B : T.Sub κ} (ho : S ≤ T.o.pow ι) (ho' : B ≤ T.o.pow κ) :
@@ -47,7 +47,7 @@ structure Lift (T : Closed2) (R : Type) [CommRing R] where
   M : FiniteRankModel.{0} R
   above : ∀ {ι : Type} [Fintype ι], M.Sub ι ↪o T.Sub ι
   range : ∀ {ι} [Fintype ι] (S : T.Sub ι), (∃ X, above X = S) ↔ S ∈ T.C ι ∧ low T ι ≤ S ∧ S ≤ T.o.pow ι
-  size2 : ∀ {ι} [Fintype ι] (X : M.Sub ι), FiniteRankModel.size2 X = T.growthRate (above X)
+  size2 : ∀ {ι} [Fintype ι] (X : M.Sub ι), FiniteRankModel.relativeDimension X = T.growthRate (above X)
   map : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (X : M.Sub ι),
     above (X.map (intMatrixCast R t)) = (above X).map t ⊔ low T κ
   comap : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (X : M.Sub κ),
@@ -56,7 +56,7 @@ structure Lift (T : Closed2) (R : Type) [CommRing R] where
 namespace Lift
 variable {R : Type} [CommRing R] (l : Lift T R)
 
-theorem mem_hom_iff_intertwines (X : l.M.Sub ι) : l.above X ∈ T.C ι := ((l.range _).1 ⟨X, rfl⟩).1
+theorem above_mem_closed (X : l.M.Sub ι) : l.above X ∈ T.C ι := ((l.range _).1 ⟨X, rfl⟩).1
 theorem low_le (X : l.M.Sub ι) : low T ι ≤ l.above X := ((l.range _).1 ⟨X, rfl⟩).2.1
 theorem above_le_pow (X : l.M.Sub ι) : l.above X ≤ T.o.pow ι := ((l.range _).1 ⟨X, rfl⟩).2.2
 theorem above_top : l.above (⊤ : l.M.Sub ι) = T.o.pow ι := by
@@ -67,13 +67,13 @@ theorem above_bot : l.above (⊥ : l.M.Sub ι) = low T ι := by
   exact le_antisymm (hX ▸ l.above.monotone bot_le) (l.low_le ⊥)
 theorem above_sup (X Y : l.M.Sub ι) : l.above (X ⊔ Y) = l.above X ⊔ l.above Y := by
   obtain ⟨Z, hDataZ⟩ := (l.range (l.above X ⊔ l.above Y)).2
-    ⟨(T.C ι).sup_mem (l.mem_hom_iff_intertwines X) (l.mem_hom_iff_intertwines Y), le_sup_of_le_left (l.low_le X), sup_le (l.above_le_pow X) (l.above_le_pow Y)⟩
+    ⟨(T.C ι).sup_mem (l.above_mem_closed X) (l.above_mem_closed Y), le_sup_of_le_left (l.low_le X), sup_le (l.above_le_pow X) (l.above_le_pow Y)⟩
   refine le_antisymm (hDataZ ▸ l.above.monotone (sup_le ?_ ?_))
     (sup_le (l.above.monotone le_sup_left) (l.above.monotone le_sup_right))
   exacts [l.above.le_iff_le.1 (hDataZ ▸ le_sup_left), l.above.le_iff_le.1 (hDataZ ▸ le_sup_right)]
 theorem above_inf (X Y : l.M.Sub ι) : l.above (X ⊓ Y) = l.above X ⊓ l.above Y := by
   obtain ⟨Z, hDataZ⟩ := (l.range (l.above X ⊓ l.above Y)).2
-    ⟨(T.C ι).inf_mem (l.mem_hom_iff_intertwines X) (l.mem_hom_iff_intertwines Y), le_inf (l.low_le X) (l.low_le Y), inf_le_of_left_le (l.above_le_pow X)⟩
+    ⟨(T.C ι).inf_mem (l.above_mem_closed X) (l.above_mem_closed Y), le_inf (l.low_le X) (l.low_le Y), inf_le_of_left_le (l.above_le_pow X)⟩
   refine le_antisymm (le_inf (l.above.monotone inf_le_left) (l.above.monotone inf_le_right))
     (hDataZ ▸ l.above.monotone (le_inf ?_ ?_))
   exacts [l.above.le_iff_le.1 (hDataZ ▸ inf_le_left), l.above.le_iff_le.1 (hDataZ ▸ inf_le_right)]
@@ -86,7 +86,7 @@ theorem above_sum (X : l.M.Sub ι) (Y : l.M.Sub κ) :
 theorem mass2 : l.M.mass2 = 1 := by
   rw [FiniteRankModel.mass2, l.size2, above_top, Closed2.saturated_origin_pow_growth_rate.2, Fintype.card_unit, Nat.cast_one]
 
-def absorb_shift (l : Lift T ℤ) {N : FiniteRankModel.{0} R} (B : FiniteRankModel.ScalarExtensionEquiv l.M N) : Lift T R where
+def extendScalars (l : Lift T ℤ) {N : FiniteRankModel.{0} R} (B : FiniteRankModel.ScalarExtensionEquiv l.M N) : Lift T R where
   M := N
   above := (B.app _).symm.toOrderEmbedding.trans l.above
   range S := (B.app _).symm.surjective.exists.symm.trans (l.range S)
@@ -105,11 +105,11 @@ def absorb_shift (l : Lift T ℤ) {N : FiniteRankModel.{0} R} (B : FiniteRankMod
     exact l.comap t A
 end Lift
 
-theorem lowOne_le_base : T.scale2 1 T.o ≤ T.o := T.pow_le_pow_of_le 1 zero_le_one _ base_mem_closed
+theorem lowOne_le_base : T.scale2 1 T.o ≤ T.o := T.scale_le_self 1 zero_le_one _ base_mem_closed
 theorem rel_lowOne_ne_top : T.rel T.o (T.scale2 1 T.o) ≠ ∞ := by
   simpa only [low, pow_unit] using rel_low_ne_top (le_refl (T.o.pow Unit))
 
-abbrev intervalModel (T : Closed2) : FiniteRankModel.{0} ℤ := T.toStrictMeasuredSystem.exists_lattice_matrix_factorization T.o (T.scale2 1 T.o) lowOne_le_base rel_lowOne_ne_top
+abbrev intervalModel (T : Closed2) : FiniteRankModel.{0} ℤ := T.toStrictMeasuredSystem.subquotientModel T.o (T.scale2 1 T.o) lowOne_le_base rel_lowOne_ne_top
 
 def embedInterval : (intervalModel T).Sub ι ↪o T.Sub ι :=
   OrderEmbedding.ofMapLEIff (fun X => (DimensionConstructions.up ι).symm (StrictMeasuredSystem.lift X)) fun _ _ =>
@@ -136,7 +136,7 @@ theorem rel_embedInterval (X Y : (intervalModel T).Sub ι) : T.rel (embedInterva
   rw [← DimensionConstructions.rel_up T.toMeasuredSystem, up_embedInterval, up_embedInterval]
   rfl
 theorem exists_embedInterval_eq {S : T.Sub ι} (h : low T ι ≤ S) (ho : S ≤ T.o.pow ι) : ∃ X : (intervalModel T).Sub ι, embedInterval X = S :=
-  ⟨StrictMeasuredSystem.upper_companion lowOne_le_base rel_lowOne_ne_top (DimensionConstructions.up ι S), (DimensionConstructions.up ι).symm_apply_eq.2 <| (DimensionConstructions.quotientEmbed_quotientOf_up lowOne_le_base S).trans <|
+  ⟨StrictMeasuredSystem.projectToSubquotient lowOne_le_base rel_lowOne_ne_top (DimensionConstructions.up ι S), (DimensionConstructions.up ι).symm_apply_eq.2 <| (DimensionConstructions.quotientEmbed_quotientOf_up lowOne_le_base S).trans <|
     by rw [inf_eq_left.2 ho, ← low_eq_pow, sup_eq_left.2 h]⟩
 
 private theorem mem_of_eq {S S' : T.Sub ι} (e : S = S') (h : S' ∈ T.C ι) : S ∈ T.C ι := e ▸ h
@@ -153,7 +153,7 @@ theorem limitClosure_subset (ι : Type) [Fintype ι] :
     ValuedLattice.valClosure (L := (intervalModel T).Sub ι) {X | embedInterval X ∈ T.C ι} ⊆ {X | embedInterval X ∈ T.C ι} := by
   intro X hX
   choose Y hY d using fun n : ℕ => hX (1 / (n + 1)) Nat.one_div_pos_of_nat
-  refine T.closure3 ι (T.closed (fun n => embedInterval (Y n)) _ (fun n => ?_) ?_)
+  refine T.lattice_le_closed ι (T.closed (fun n => embedInterval (Y n)) _ (fun n => ?_) ?_)
   · have h := T.supShiftedOriginMem 1 _ (hY n)
     rwa [sup_eq_left.2 (embedInterval_bot.ge.trans (embedInterval.monotone bot_le))] at h
   · have lim := ENNReal.tendsto_ofReal (squeeze_zero (fun n => ValuedLattice.valDist_nonneg X (Y n)) (fun n => (d n).le)
@@ -164,14 +164,14 @@ theorem limitClosure_subset (ι : Type) [Fintype ι] :
       ENNReal.ofReal_add (ValuedLattice.rel_nonneg ..) (ValuedLattice.rel_nonneg ..)]
 
 theorem nonempty_lift_int (T : Closed2) : Nonempty (Lift T ℤ) := by
-  refine ⟨FiniteRankModel.of_dist_le2 _ (FiniteRankModel.subsystem_isStrictCompleteFinite closedFamily_admissible limitClosure_subset), fun {ι} _ => OrderEmbedding.ofMapLEIff
-    (fun X => embedInterval (closedFamily_admissible.genericFiberProjection.app ι X)) fun _ _ => embedInterval.le_iff_le, fun {ι} _ S => ⟨?_, fun ⟨hS, h, ho⟩ => ?_⟩,
-    fun X => ?_, fun t X => embedInterval_map t (closedFamily_admissible.genericFiberProjection.app _ X), fun t X => embedInterval_comap t (closedFamily_admissible.genericFiberProjection.app _ X)⟩
+  refine ⟨FiniteRankModel.ofIsStrictCompleteFinite _ (FiniteRankModel.subsystem_isStrictCompleteFinite closedFamily_admissible limitClosure_subset), fun {ι} _ => OrderEmbedding.ofMapLEIff
+    (fun X => embedInterval (closedFamily_admissible.inclusion.app ι X)) fun _ _ => embedInterval.le_iff_le, fun {ι} _ S => ⟨?_, fun ⟨hS, h, ho⟩ => ?_⟩,
+    fun X => ?_, fun t X => embedInterval_map t (closedFamily_admissible.inclusion.app _ X), fun t X => embedInterval_comap t (closedFamily_admissible.inclusion.app _ X)⟩
   · rintro ⟨X, rfl⟩
-    exact ⟨closedFamily_admissible.range_projection_eq.le ⟨X, rfl⟩, embedInterval_bot.ge.trans (embedInterval.monotone bot_le),
+    exact ⟨closedFamily_admissible.range_inclusion_eq.le ⟨X, rfl⟩, embedInterval_bot.ge.trans (embedInterval.monotone bot_le),
       (embedInterval.monotone le_top).trans embedInterval_top.le⟩
   · obtain ⟨X, rfl⟩ := exists_embedInterval_eq h ho
-    obtain ⟨Y, rfl⟩ := closedFamily_admissible.range_projection_eq.ge (show X ∈ {X | embedInterval X ∈ T.C ι} from hS)
+    obtain ⟨Y, rfl⟩ := closedFamily_admissible.range_inclusion_eq.ge (show X ∈ {X | embedInterval X ∈ T.C ι} from hS)
     exact ⟨Y, rfl⟩
   · rw [Closed2.growthRate, ← low, ← embedInterval_bot]
     exact congrArg ENNReal.toReal (rel_embedInterval _ _).symm
@@ -190,14 +190,14 @@ theorem nonempty_lift_rat (h : T.isTrivialScaling) : Nonempty (Lift T ℚ) := by
     have e := FiniteRankModel.dim_eq_map_add_ker (Matrix.of fun _ _ : Unit => q) (⊤ : l.M.Sub Unit)
     rw [hMapTopEqTop, top_inf_eq, left_eq_add] at e
     exact (FiniteRankModel.eq_of_le_of_dim_le bot_le (e.trans FiniteRankModel.dim_bot.symm).le).symm
-  exact ⟨l.absorb_shift B⟩
+  exact ⟨l.extendScalars B⟩
 
 theorem nonempty_lift_zmod (P : ℕ) [hP : Fact P.Prime] (h : T.isPadicScaling P) : Nonempty (Lift T (ZMod P)) := by
   obtain ⟨l⟩ := nonempty_lift_int T
   obtain ⟨N, ⟨B⟩⟩ := FiniteRankModel.exists_scalarExtension_zmod l.M P <| l.above.injective <| by
     rw [l.above_scalar_map, h _ Closed2.base_pow_mem_closed P (Int.natCast_ne_zero.2 hP.out.ne_zero), padicValInt_self, Nat.cast_one,
       l.above_bot, sup_idem]
-  exact ⟨l.absorb_shift B⟩
+  exact ⟨l.extendScalars B⟩
 end LowerLift
 
 end AuxiliaryTheory

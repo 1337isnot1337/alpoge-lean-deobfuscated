@@ -1,6 +1,8 @@
 /- Reading edition
-Collects real-power inequalities used to calibrate parameters, including power
-comparisons, an entropy bound by 4s², and combined error and height budget estimates.
+Collects real-power inequalities for parameter calibration: power comparisons, a
+conditional entropy bound by 4 * s ^ 2, a combined negative-power error bound, and a
+logarithmic error bound. The parameter `supportedSet` is a real coefficient, not a set,
+and `hDataZ` binds x ^ p ≤ Z.
 -/
 
 module
@@ -29,7 +31,7 @@ theorem rpow_mul_nat_le_pow {x p Z : ℝ} (hx : 1 ≤ x) (hp : 0 ≤ p) (hDataZ 
   exact pow_le_pow_left₀ (Real.rpow_nonneg hx0.le _) hDataZ k
 
 theorem entropy_bound_le_sq {τ T s : ℝ} (hTauNonneg : 0 ≤ τ) (hs0 : 0 < s) (hs1 : s ≤ 1 / 100) (hSTEqOne : s * T = 1)
-    (hτ : τ ≤ s ^ 8) : ZeroEstimates.conditionalEntropy_le_error_bound (2 * τ) T ≤ 4 * s ^ 2 := by
+    (hτ : τ ≤ s ^ 8) : ZeroEstimates.entropyScale (2 * τ) T ≤ 4 * s ^ 2 := by
   have hPowLeS : s ^ 8 ≤ s := pow_le_of_le_one hs0.le (by linarith) (by norm_num)
   have h12 : 2 * τ ≤ 1 / 2 := by nlinarith [pow_pos hs0 8]
   have h4 : 2 * τ ≤ (2 * s ^ 2) ^ 4 := by nlinarith [pow_pos hs0 8]
@@ -47,7 +49,7 @@ theorem entropy_bound_le_sq {τ T s : ℝ} (hTauNonneg : 0 ≤ τ) (hs0 : 0 < s)
   have := ZeroEstimates.Field.DistanceBounds2.conditionalEntropy_le_two_mul (by linarith) (by positivity) h12 h4 h2
   linarith
 
-theorem twice_mul_rpow_add_two_le_rpow_succ {x a k d : ℝ} (hx1 : 1 ≤ x) (ha : 0 ≤ a) (hk : 0 ≤ k) (hPowDvdPow : 0 ≤ d) (hdx : 8 * d ≤ x) :
+theorem twice_mul_rpow_add_two_le_rpow_succ {x a k d : ℝ} (hx1 : 1 ≤ x) (ha : 0 ≤ a) (hk : 0 ≤ k) (hDNonneg : 0 ≤ d) (hdx : 8 * d ≤ x) :
     2 * (d * (x ^ ((a + 12) * k) + 2)) ≤ x ^ ((a + 12) * (k + 1)) := by
   have hx0 : 0 < x := by linarith
   have hOneLeRZero3 : 1 ≤ x ^ ((a + 12) * k) := Real.one_le_rpow hx1 (mul_nonneg (by linarith) hk)
@@ -59,10 +61,10 @@ theorem twice_mul_rpow_add_two_le_rpow_succ {x a k d : ℝ} (hx1 : 1 ≤ x) (ha 
   rw [hsplit]
   have hXPowNonneg2 : 0 ≤ x ^ ((a + 12) * k) := by linarith
   nlinarith [mul_le_mul_of_nonneg_left hxa hXPowNonneg2, mul_nonneg (sub_nonneg.2 hdx) hXPowNonneg2,
-    mul_nonneg hPowDvdPow (sub_nonneg.2 hOneLeRZero3), mul_nonneg hPowDvdPow hXPowNonneg2]
+    mul_nonneg hDNonneg (sub_nonneg.2 hOneLeRZero3), mul_nonneg hDNonneg hXPowNonneg2]
 
 theorem combined_error_le_neg_rpow {x a d D f eT s : ℝ} (hx : 200000 ≤ x) (ha : 0 ≤ a) (hd : d ≤ x) (hD0 : 0 ≤ D) (hD : D ≤ x)
-    (hErrorNonneg19 : 0 ≤ f) (hf : f ≤ 4 * s ^ 2) (hETLeSSq : eT ≤ s ^ 2) (hSSqLe2 : s ^ 2 ≤ x ^ (-(8 * a + 240))) :
+    (hFNonneg : 0 ≤ f) (hf : f ≤ 4 * s ^ 2) (hETLeSSq : eT ≤ s ^ 2) (hSSqLe : s ^ 2 ≤ x ^ (-(8 * a + 240))) :
     20 * d * x ^ (-(20 * (a + 12))) + (D * (1000 * x ^ (-(20 * (a + 12))) + 1000 * f) + eT) ≤
       x ^ (-(2 * a + 20)) := by
   have hx1 : 1 ≤ x := by linarith
@@ -72,7 +74,7 @@ theorem combined_error_le_neg_rpow {x a d D f eT s : ℝ} (hx : 200000 ≤ x) (h
       1000 * x ^ (-(20 * (a + 12))) + 4000 * x ^ (-(8 * a + 240)) := by linarith
   have hD' := mul_le_mul hD hSumLe (by linarith) hx0.le
   have hsx : s ^ 2 ≤ x * x ^ (-(8 * a + 240)) :=
-    hSSqLe2.trans (le_mul_of_one_le_left (Real.rpow_nonneg hx0.le _) hx1)
+    hSSqLe.trans (le_mul_of_one_le_left (Real.rpow_nonneg hx0.le _) hx1)
   have hMulLe : d * x ^ (-(20 * (a + 12))) ≤ x * x ^ (-(20 * (a + 12))) := mul_le_mul_of_nonneg_right hd he₀
   have t1 := mul_mul_rpow_le_rpow hx1 (K := 2040) (p := -(20 * (a + 12))) (r := -(2 * a + 20)) (by norm_num)
     (by linarith) (by linarith)
@@ -80,8 +82,8 @@ theorem combined_error_le_neg_rpow {x a d D f eT s : ℝ} (hx : 200000 ≤ x) (h
     (by linarith) (by linarith)
   linarith
 
-theorem log_error_le_mul_rpow {x a d h supportedSet R₀ Z : ℝ} (hx1 : 1 ≤ x) (ha : 0 ≤ a) (hOneLeD10 : 1 ≤ d) (hdx : 8 * d ≤ x)
-    (hHundredLeZ : 100 ≤ Z) (hh : Z ^ 100 ≤ h) (hXLeZ : x ≤ Z) (hCNonneg8 : 0 ≤ supportedSet) (hCLeZ : supportedSet ≤ Z) (hOneLeRZero3 : 1 ≤ R₀)
+theorem log_error_le_mul_rpow {x a d h supportedSet R₀ Z : ℝ} (hx1 : 1 ≤ x) (ha : 0 ≤ a) (hOneLeD : 1 ≤ d) (hdx : 8 * d ≤ x)
+    (hHundredLeZ : 100 ≤ Z) (hh : Z ^ 100 ≤ h) (hXLeZ : x ≤ Z) (hCNonneg : 0 ≤ supportedSet) (hCLeZ : supportedSet ≤ Z) (hOneLeRZero3 : 1 ≤ R₀)
     (hRZeroLeZ : R₀ ≤ Z) (hXPowLeZCube : x ^ (10 * a + 70) ≤ Z ^ 3) (hXPowLeZFifth : x ^ (20 * (a + 12)) ≤ Z ^ 5) :
     d * (h * x ^ (-(10 * a + 79))) + supportedSet * d * (d * (R₀ + 2)) * Real.log (2 * (d * (R₀ + 2)) / x ^ (-(20 * (a + 12))))
       ≤ h * x ^ (-(10 * a + 70)) := by
@@ -107,11 +109,11 @@ theorem log_error_le_mul_rpow {x a d h supportedSet R₀ Z : ℝ} (hx1 : 1 ≤ x
       _ = h * x ^ (-(10 * a + 70)) / 2 := by ring
   obtain ⟨S, hS⟩ : ∃ S : ℝ, S = d * (R₀ + 2) := ⟨_, rfl⟩
   rw [← hS]
-  have hDLeZ2 : d ≤ Z := by linarith
+  have hDLeZ : d ≤ Z := by linarith
   have hSLe : S ≤ 3 * Z ^ 2 := by
     rw [hS]
     calc d * (R₀ + 2) ≤ Z * (3 * Z) :=
-          mul_le_mul hDLeZ2 (by linarith) (by linarith) (by linarith)
+          mul_le_mul hDLeZ (by linarith) (by linarith) (by linarith)
       _ = 3 * Z ^ 2 := by ring
   have hS1 : 1 ≤ S := by rw [hS]; nlinarith
   have hy : 2 * S / x ^ (-(20 * (a + 12))) = 2 * S * x ^ (20 * (a + 12)) := by
@@ -127,7 +129,7 @@ theorem log_error_le_mul_rpow {x a d h supportedSet R₀ Z : ℝ} (hx1 : 1 ≤ x
     have h2 : (6 * Z ^ 2) * Z ^ 5 = 6 * Z ^ 7 := by ring
     linarith
   have hTermBound : supportedSet * d * S * Real.log (2 * S / x ^ (-(20 * (a + 12)))) ≤ 18 * Z ^ 11 := by
-    have h1 : supportedSet * d ≤ Z * Z := mul_le_mul hCLeZ hDLeZ2 (by linarith) (by linarith)
+    have h1 : supportedSet * d ≤ Z * Z := mul_le_mul hCLeZ hDLeZ (by linarith) (by linarith)
     have h2 : supportedSet * d * S ≤ Z * Z * (3 * Z ^ 2) := mul_le_mul h1 hSLe (by linarith) (by positivity)
     have h3 := mul_le_mul h2 hLogLe hLogNonneg (by positivity)
     have h4 : Z * Z * (3 * Z ^ 2) * (6 * Z ^ 7) = 18 * Z ^ 11 := by ring

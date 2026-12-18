@@ -10,7 +10,7 @@ import P.PureShimura.F.FormalEtaleLiftsAndTwistedDerivations
 import P.PureShimura.Q.QuotientPrimeLyingOver
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open LatticeModel MvPowerSeries EuclideanPlane
 open Ideal (span)
 
@@ -53,7 +53,7 @@ theorem unique_theta_lift (el : liftingProperty) (e1 : ThetaTruncationEstimates)
   · have := exists_lift_powerSeries L hW.2.1.2 (Ideal.mem_span_singleton_self _) (EuclideanPlane.composeLeft hW.2.1.2) z
     rwa [show z.comp U.j = RingHom.id W from hz] at this
   have := (e1 p W m U hW).1
-  obtain ⟨s, a, b⟩ := compare_of_coordinate_dependence L hz hθ.1 hθ.2.1 hθ.2.2 (fun f => (AuxiliaryHypothesis.exists_scaled_trace_projection f).imp fun _ => And.left) (fun B _ I c => AuxiliaryHypothesis.exists_ringHom_extend_of_adicComplete c)
+  obtain ⟨s, a, b⟩ := exists_mul_mem_of_mem_ideal_map L hz hθ.1 hθ.2.1 hθ.2.2 (fun f => (AuxiliaryHypothesis.exists_scaled_trace_projection f).imp fun _ => And.left) (fun B _ I c => AuxiliaryHypothesis.exists_ringHom_extend_of_adicComplete c)
     (span {(p : U.S), h}) (Ideal.subset_span (.inl rfl)) r (by rwa [Ideal.map_span, Set.image_pair, map_natCast])
   exact ⟨s, a ▸ isUnit_one, b⟩
 
@@ -127,4 +127,4 @@ theorem hPt (el : liftingProperty) (e1 : ThetaTruncationEstimates) : ChartSectio
   obtain ⟨M, m1, hIdealLeM⟩ := Ideal.exists_le_maximal (pIdeal p V.S) ((Ideal.ne_top_iff_one _).2 (mt ms.1 n1))
   obtain ⟨Q, -, -, hQMaximal4, hNotMem34⟩ := G _ M hU m1.isPrime (Ideal.mem_span_singleton_self _) ((span_natCast_le_comap3 π).trans (Ideal.comap_mono hIdealLeM))
   exact ms.1 (hNotMem34.le (hQMaximal4 (ms.2 hx)))
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

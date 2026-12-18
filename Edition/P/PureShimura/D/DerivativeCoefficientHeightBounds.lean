@@ -9,9 +9,9 @@ import P.PureShimura.B.BoundedPrimitiveElementDerivatives
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.FieldPredicate2.H
+namespace PureShimura2.SubdataAndModularForms.FieldPredicate2.H
 export PureShimura2.FurtherProperties (IsBoundedAlgebraic HasBoundedRepresentative siegelKernelSpanBound IntegralBoundedRelation Condition BoundedSeminormKernelGenerators boundedCoordinateWitness thetaHeightFromCommutingMatrices LinearDescentOfTrivialTorsionFiber ComplexStructureAlgebraicBound JointCoefficientBound TransformationBound IntegralBasisChange BoxColumnHeightBound denominatorBound ThetaSpanInductionStep uniformDegreeBoundStatement StructuralData boundedProjectiveInversePolynomials thetaRatioHeightBound existsGradedFamily boundedHeightBasis)
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A Filter Topology
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A Filter Topology
 variable {A κ : Type} [Fintype κ] {Y : Set A} {z : A → κ → ℂ} {σ τ : Type} {d : ℕ}
 
 theorem hInput5 [Fintype τ] [DecidableEq τ] (M : Option τ × κ → ℕ) (D : ℕ) (hM : ∀ i, M i ≤ D) (w : ExponentOfDegree (Option τ) d → ℂ) {B : ℝ}
@@ -86,7 +86,7 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
   have hUNine : U + U * U ≤ U ^ 9 := le_trans (by nlinarith [Nat.mul_le_mul_right (U * U) (show 2 ≤ U by omega)])
     (Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ 9))
   rw [pow_one] at hDOne
-  have hW := discriminant_estimates_le_bound N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hPowLe56)
+  have hW := poly_le_pow_nine N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hPowLe56)
     (le_trans (Nat.cast_le.2 (by omega : d ≤ U)) hPowLe56) (by linarith) (by linarith) (by linarith)
   choose 𝒟 e1 e2 using fun y : Y => show ∃ 𝒟 : MvPolynomial κ ℂ, eval (z y) 𝒟 ≠ 0 ∧ 𝒟.IsHomogeneous (d - 1) ∧
       (∀ μ, IsBoundedAlgebraic (W ^ 9) (𝒟.coeff μ)) ∧ ∀ k f i (P Q : MvPolynomial κ ℂ), Int Y Set.univ k f z → P.IsHomogeneous (i + k) →
@@ -95,7 +95,7 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
     obtain ⟨Φ, p1, p2, hTwoPowAck, hFourSmul, hQuintic⟩ := hs y y.2
     have : IsDomain (CoordinateRing5 Y 1 z) := cone_ring_isDomain h.exists_torsion_mul_eval_ne_zero ⟨y, y.2⟩
     rw [← closure_eq_homogeneous_vanishing, ← p2] at hQuintic
-    obtain ⟨M, m1, hRhoInv, hBoundTwo, hMul, v, hStep, hKeyAux⟩ := normalize_with_positions h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
+    obtain ⟨M, m1, hRhoInv, hBoundTwo, hMul, v, hStep, hKeyAux⟩ := exists_bounded_projection_with_nonzero_deriv h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
     obtain ⟨w, t1, t2, hwSpec⟩ := joint_consequence_of_inputs h hB (by omega) M _ m1 hN v hStep _ hKeyAux
     exact ⟨_, by rw [eval_aeval_linearForm, ← p2, ← evalNoneDeriv_apply]; exact t2, aeval_linearForm_isHomogeneous _ (combination_isHomogeneous w).pderiv, fun μ => FurtherProperties.P.mono (hwSpec μ) (by push_cast; exact hW),
       exists_homogeneous_derivative_relation hRhoInv hBoundTwo hMul (combination_isHomogeneous w) t1⟩
@@ -107,4 +107,4 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
   obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero ((hc ⟨y, hy⟩).symm.trans_ne (e1 ⟨y, hy⟩))
   exact ⟨j, right_ne_zero_of_mul hj⟩
 
-end PureShimura2.hPowDiv2.FieldPredicate2.H
+end PureShimura2.SubdataAndModularForms.FieldPredicate2.H

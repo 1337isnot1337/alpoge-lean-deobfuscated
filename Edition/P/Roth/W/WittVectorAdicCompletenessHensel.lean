@@ -1,7 +1,8 @@
 /- Reading edition
-Characterizes divisibility by pⁿ in Witt vectors through vanishing coordinates, proves
-p-adic completeness of W(k), and derives a Hensel-type lifting of simple residue roots to
-Witt vector roots.
+Characterizes divisibility by pⁿ in Witt vectors through vanishing first coordinates. For a perfect
+residue ring, it proves p-adic completeness. It then lifts a simple residue root of a polynomial
+with unit leading coefficient to a Witt vector root with that constant coefficient. The namespace
+`PolyAux` contains Witt vector results, not general polynomial auxiliaries.
 -/
 
 module

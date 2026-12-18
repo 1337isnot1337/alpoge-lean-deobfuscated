@@ -114,7 +114,7 @@ theorem HasConeLowerBound.of_flat_and_projection {S : A.M.Sub (ι ⊕ κ)} (h' :
 
 theorem HasConeLowerBound.binomialRowFactor {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) {S : A.M.Sub ι}
     {β : ℝ} (hab : ∀ k i, g k i ≠ 0 → Real.log |(g k i : ℝ)| ≤ α - β)
-    (h : A.HasConeLowerBound (commutant_bound_of_pow_sub g S) β s) :
+    (h : A.HasConeLowerBound (mapIntMatrix g S) β s) :
     A.HasConeLowerBound S α (s + (A.globalMapDefect g S).toReal - logRowSupport g) := by
   obtain ⟨n, U, a, X, y, hU, hc, hs⟩ := h
   obtain ⟨X', y', hX, hy, hc'⟩ := Elimination2.binomialRowFactor (a := fun _ => α) (b := fun _ => β) hg hab hc

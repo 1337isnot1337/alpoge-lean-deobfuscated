@@ -20,7 +20,7 @@ noncomputable section
 namespace ZeroEstimates
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
-open Locality EffectiveMixedShimuraModelForm.UniformCoordinates in
+open Locality GrowthScaleModels.UniformCoordinates in
 theorem partition_norms_le_sqrt_two_log {K : Type} [Field K] (W : EquivariantModel K) {Y N' : ℕ} (hY : 2 ≤ Y) (hN : 2 ≤ N') :
     norm2 (partitionValue W (restrictTo (sourceDigitIndices Y N'))) ≤ Real.sqrt (2 * Real.log ((Y : ℝ) * N')) ∧
       (∀ v : ℤ, norm2 (partitionValue W (shiftedDigitCombination Y N' v)) ≤ Real.sqrt (2 * Real.log ((Y : ℝ) * N'))) ∧

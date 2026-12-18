@@ -1,7 +1,13 @@
 /- Reading edition
 Establishes weight bounds for Witt polynomial substitutions and products, defines a
 low-weight expansion, and relates evaluation to a matrix pullback at a corrected Witt
-family.
+family. Also proves parameter inequalities for the approximation denominator and the
+relation degree. Warning: `kappa_thirteen_mul_kappa_twelve`, `one_le_kappa_thirteen`,
+and `four_add_four_mul_dim_le_kappa_twelve` name archive kappa indices. Their statements
+use `approxDenominator` and `relationDegree`. `stage_degree_le_evaluation_weight_bound`
+bounds a relation degree expression by `relationMultiplierWeightBound`. No stage degree
+or evaluation appears. `hBLe` is the defining equation for
+`mappedMatrix`. It states no inequality.
 -/
 
 module
@@ -17,7 +23,7 @@ namespace ArithmeticCore.Roth2.Subspace2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore
 
 variable {p : ℕ} [Fact p.Prime]
-section DependencySection
+section WeightMembership
 variable {K : Type} [Field K] {ι : Type} {dep : ι → ℕ}
 
 theorem index_weight_eq_sum_support5 (ω : ι → ℝ) (a : WittMultiIndex dep) :
@@ -74,9 +80,9 @@ theorem index_weight_eq_mul_of_const_on_support (ω : ι → ℝ) (W : ℝ) (a :
 theorem mem_weight_at_most_of_mem_exact_weight {ω : ι → ℝ} {γ : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ exactWeight p dep K ω γ) : Q ∈ weightAtMost p dep K ω γ :=
   mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).le
 
-end DependencySection
+end WeightMembership
 
-section ParameterSection
+section ParameterBounds
 variable (N q d t u : ℕ)
 
 theorem kappa_thirteen_mul_kappa_twelve : approxDenominator N q d t * relationDegree N q d t = d * ((wittLength N q t + 1) * degreeProduct N q d t + relationDegree N q d t) := by
@@ -119,9 +125,9 @@ theorem stage_weight_bound_zero_div_dim {d : ℕ} (hd : 1 ≤ d) (h' : ℝ) :
   have : (d : ℝ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
   simp only [slotHeightSeq]
   field_simp
-end ParameterSection
+end ParameterBounds
 
-section DependencyBounds
+section SubmoduleWeightBounds
 variable {K : Type} [Field K] {ι : Type} {dep : ι → ℕ}
 
 theorem submodule_mul_mono_right {M M' M'' : Submodule K (CoordPolynomial K dep)} (h : M' ≤ M'') : M * M' ≤ M * M'' :=
@@ -150,7 +156,7 @@ theorem pow_sub_pow_mul_mem_mul_weight_at_most {M : Submodule K (CoordPolynomial
   have : ((a : ℕ) : ℝ) + ((T - 1 - a : ℕ) : ℝ) = (T - 1 : ℝ) := by
     rw [← Nat.cast_add, show a + (T - 1 - a) = T - 1 by omega, Nat.cast_sub (by omega), Nat.cast_one]
   nlinarith
-end DependencyBounds
+end SubmoduleWeightBounds
 
 section objects
 variable (p) (N q d t : ℕ)
@@ -165,7 +171,7 @@ def presentationZerothCoord (l : VariableIndex2 N q d (rankBound2 N t) × Fin d)
 def linearPresentationFamily (i ρ : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) :
     CoordinateFamily p (Fin (N + 1)) (PresentationWittPolynomial p N q d t) :=
   Fin.cases (motive := fun _ => WittVector p (PresentationWittPolynomial p N q d t))
-    (wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.f670928 ρ, i)) fun k =>
+    (wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.multiIndexScalarVar ρ, i)) fun k =>
       ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* PresentationWittPolynomial p N q d t) (a b) *
         wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.n ρ k b, i)
 
@@ -185,18 +191,18 @@ def inverseMatrixCofactorTransform (σ : Fin d → (R →+* WittVector p (PrimeC
       (matrixWittFamily p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t) N (inverseMappedMatrix p N q d σ B i f)) P)
 
 def evaluatedLinearCorrectionFamily (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (B : Fin q → Matrix (Fin N) (Fin N) R)
-    (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
+    (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) : CoordinateFamily p (Fin (N + 1)) (PresentationWittPolynomial p N q d t) :=
   CoordinateFamily.map (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : RelationIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
-    (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))).toRingHom (linearRelationCorrectionFamily p N q d t i ρ a)
+    (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))).toRingHom (linearRelationCorrectionFamily p N q d t i ρ a)
 
 def linearCorrectionTaylorTerm (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (B : Fin q → Matrix (Fin N) (Fin N) R)
-    (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
+    (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1) :
     PresentationWittPolynomial p N q d t :=
   ∑ I ∈ (wittAdditionPullback p _ (PrimeCoordinates.PrimeFieldClosure p) (inverseMatrixCofactorTransform p N q d t σ B i (matrixIndex ρ) P)).support with indexWeight p 1 I < 1,
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (linearPresentationFamily p N q d t i ρ a) (D p (PrimeCoordinates.PrimeFieldClosure p) I (inverseMatrixCofactorTransform p N q d t σ B i (matrixIndex ρ) P)) *
-      ev (PrimeCoordinates.PrimeFieldClosure p) _ (evaluatedLinearCorrectionFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ a) (monomial I 1)
+      ev (PrimeCoordinates.PrimeFieldClosure p) _ (evaluatedLinearCorrectionFamily p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ i ρ a) (monomial I 1)
 end objects
 
 section chain
@@ -236,43 +242,43 @@ theorem witt_variables_coeff_zero8 {K ι : Type} [Field K] (m : ℕ) (l : ι) :
   try rfl
 
 theorem witt_relation_family_linear_entry {R : Type} [CommRing R] (N q d t : ℕ) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
     (k : Fin N) (b : Fin (N - 1)) :
-    specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1) ((.inl (ρ, k, b) : RelationIndex2 N q d (rankBound2 N t)), i) =
-      wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.n ρ k b, i) - wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.f670928 ρ, i) *
+    specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1) ((.inl (ρ, k, b) : RelationIndex2 N q d (rankBound2 N t)), i) =
+      wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.n ρ k b, i) - wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.multiIndexScalarVar ρ, i) *
         ∑ j, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* PresentationWittPolynomial p N q d t) (σ i (B (matrixIndex ρ) k j)) *
           wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.y b j, i) := by
   simp only [specializedWittRelations, presentationRelations, relationFamily2, linearForm5, eval₂_sub, eval₂_mul, eval₂_X, eval₂_sum, eval₂_C, RingHom.comp_apply]
 
 end chain
 
-section CoefficientSection
+section CorrectedEvaluation
 variable (N q d t : ℕ) {R : Type} [CommRing R]
 
 theorem ev_eq_ev_corrected_inverse_transform (hF : InverseMatrixActionCancellation) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
     (hDetCoeffNe : (σ i (B (matrixIndex ρ)).det).coeff 0 ≠ 0) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1) (W : ℕ)
     (hW : ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (z : CoordinateFamily p (Fin N) S) (x : S),
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (fun j => WittVector.teichmuller p x * z j) P =
         x ^ W * ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) z P) :
-    X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ, i)) ^ ((wittLength N q t + 1) * W) *
+    X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ, i)) ^ ((wittLength N q t + 1) * W) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P =
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin (N + 1) => wittLength N q t + 1)
-        (linearPresentationFamily p N q d t i ρ a + evaluatedLinearCorrectionFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ a)
+        (linearPresentationFamily p N q d t i ρ a + evaluatedLinearCorrectionFamily p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ i ρ a)
         (inverseMatrixCofactorTransform p N q d t σ B i (matrixIndex ρ) P) := by
   classical
-  set z := linearPresentationFamily p N q d t i ρ a + evaluatedLinearCorrectionFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ a with hz
-  set ε : WittVector p (PresentationWittPolynomial p N q d t) := wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.f670928 ρ, i) with hε
+  set z := linearPresentationFamily p N q d t i ρ a + evaluatedLinearCorrectionFamily p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ i ρ a with hz
+  set ε : WittVector p (PresentationWittPolynomial p N q d t) := wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.multiIndexScalarVar ρ, i) with hε
   set x := wittRowCombination p N q d t (wittLength N q t + 1) i a with hx
   set mappedMatrix : Matrix (Fin N) (Fin N) (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) := (B (matrixIndex ρ)).map (σ i) with hBLe
   have hdet' : mappedMatrix.det.coeff 0 ≠ 0 := by
     rw [hBLe, ← RingHom.mapMatrix_apply, ← RingHom.map_det]; exact hDetCoeffNe
   set w : CoordinateFamily p (Fin N) (PresentationWittPolynomial p N q d t) := fun j => teichmullerCofactor p (wittLength N q t + 1) ε * ε * x j with hw
-  have hε0 : ε.coeff 0 = X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ, i)) := witt_variables_coeff_zero8 (wittLength N q t) _
-  have h1 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => (wittLength N q t + 1)) w P = X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ, i)) ^ ((wittLength N q t + 1) * W) * ev (PrimeCoordinates.PrimeFieldClosure p) _ x P := by
+  have hε0 : ε.coeff 0 = X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ, i)) := witt_variables_coeff_zero8 (wittLength N q t) _
+  have h1 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => (wittLength N q t + 1)) w P = X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ, i)) ^ ((wittLength N q t + 1) * W) * ev (PrimeCoordinates.PrimeFieldClosure p) _ x P := by
     have e1 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => (wittLength N q t + 1)) w =
-        ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => WittVector.teichmuller p (X (presentationZerothCoord N q d t (VariableIndex2.f670928 ρ, i)) ^ (wittLength N q t + 1)) * x j) := by
+        ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => WittVector.teichmuller p (X (presentationZerothCoord N q d t (VariableIndex2.multiIndexScalarVar ρ, i)) ^ (wittLength N q t + 1)) * x j) := by
       refine ev_eq_of_truncate_eq fun j => ?_
       show WittVector.truncate (wittLength N q t + 1) (teichmullerCofactor p (wittLength N q t + 1) ε * ε * x j) = WittVector.truncate (wittLength N q t + 1) (WittVector.teichmuller p _ * x j)
       rw [map_mul, truncate_cofactor_mul_eq_teichmuller_pow, hε0, ← map_mul]
@@ -290,7 +296,7 @@ theorem ev_eq_ev_corrected_inverse_transform (hF : InverseMatrixActionCancellati
         ∑ j, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* PresentationWittPolynomial p N q d t) (σ i (B (matrixIndex ρ) k j)) * wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.y b j, i)) =
         ∑ b, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* PresentationWittPolynomial p N q d t) (a b) * wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.n ρ k b, i) +
         ∑ b, WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PresentationWittPolynomial p N q d t)) (-a b) *
-          specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1) ((.inl (ρ, k, b) : RelationIndex2 N q d (rankBound2 N t)), i) := by
+          specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1) ((.inl (ρ, k, b) : RelationIndex2 N q d (rankBound2 N t)), i) := by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun b _ => ?_
       rw [witt_relation_family_linear_entry, map_neg, MvPolynomial.algebraMap_eq]
@@ -312,6 +318,6 @@ theorem ev_eq_ev_corrected_inverse_transform (hF : InverseMatrixActionCancellati
     refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun j _ => ?_
     ring
   rw [inverseMatrixCofactorTransform, ev_map_eq, h3, show inverseMappedMatrix p N q d σ B i (matrixIndex ρ) = mappedMatrix⁻¹ from rfl, h2, h1]
-end CoefficientSection
+end CorrectedEvaluation
 
 end ArithmeticCore.Roth2.Subspace2

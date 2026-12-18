@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.A
 open Matrix Complex PureShimura2 Filter Topology Metric
-open Siegel2.AnalyticUniformization (archimedeanSum sym projective_chart_result_of_embedding matrixAnalyticOn hNoPrimeFactor upperHalf ackermannBound2 imagPartMatrix heightSubmodule)
+open Siegel2.AnalyticUniformization (archimedeanSum sym upperTriangularCoords matrixAnalyticOn hNoPrimeFactor upperHalf ackermannBound2 imagPartMatrix heightSubmodule)
 open MixedShimura2.AnalyticUniformization (frameZeroSet hodgeMatrix)
 open PureShimura2.FunctionalTranscendence (ActionDatum PolarizedVariationData)
 variable {g : ActionDatum} {p q κ : Type} [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q] [Fintype κ]
@@ -79,13 +79,13 @@ theorem exists_period_representation2 (a : OptimalSubvarietyInputs) (x : LieAndA
   obtain ⟨R₂, r1, r2⟩ := FunctionalTranscendence.AdmissibleDiscs.reduction_main2 Siegel2.AnalyticUniformization.place_extension x.exists_scalar_of_commute B.D G.c M a₂ ρ₂ hWeightCtrl hAdmSeq h₁ h₂ hImageSet
   obtain ⟨R₁, s1, s2, hR1⟩ := (j.hWitness g).1
   let φ : archimedeanSum g → FunctionalTranscendence.archimedeanSum G.interp := fun p => .inl (Siegel2.AnalyticUniformization.stepIndex (Fin.castAdd r p.1.1) (Fin.castAdd r p.1.2))
-  have e0 : ∀ v : FunctionalTranscendence.Point3 G.interp, v ∘ φ = projective_chart_result_of_embedding (MixedShimura2.tau2 (sym (v ∘ .inl))) := fun v => funext fun p => (Siegel2.AnalyticUniformization.sym_apply_eq_coord (v ∘ .inl) _ _).symm
+  have e0 : ∀ v : FunctionalTranscendence.Point3 G.interp, v ∘ φ = upperTriangularCoords (MixedShimura2.tau2 (sym (v ∘ .inl))) := fun v => funext fun p => (Siegel2.AnalyticUniformization.sym_apply_eq_coord (v ∘ .inl) _ _).symm
   have e1 : ∀ v : FunctionalTranscendence.Point3 G.interp, sym (v ∘ φ) = MixedShimura2.tau2 (sym (v ∘ .inl)) := fun v =>
     (congrArg sym (e0 v)).trans (Siegel2.AnalyticUniformization.sym_unsym_of_transpose_eq (congrArg MixedShimura2.tau2 (Siegel2.AnalyticUniformization.sym_transpose2 (v ∘ .inl))))
   have m : ∀ v ∈ G.interp.X, v ∘ φ ∈ heightSubmodule g := fun v h => (congrArg (· ∈ Siegel2.siegelProof g) (e1 v)).mpr h.1.2
   have e2 : ∀ γ, ∀ v ∈ G.interp.X, FunctionalTranscendence.act5 γ v ∘ φ = Siegel2.AnalyticUniformization.act5 (π γ.1) (v ∘ φ) := fun γ v h => by
     rw [e0, action_apply G γ h, Siegel2.AnalyticUniformization.act5, Siegel2.AnalyticUniformization.act5, e1]
-    exact congrArg projective_chart_result_of_embedding ((hπ γ.1).2 _ h.1).2.2
+    exact congrArg upperTriangularCoords ((hπ γ.1).2 _ h.1).2.2
   have hCongr := fun γ v h => (congrArg (· ∘ Sum.inr) (action_apply G γ (v := v) h)).trans
     ((FunctionalTranscendence.act_of_mem (g := ⟨_, _, _, _, a₂, ρ₂, hWeightCtrl, hAdmSeq, _, G.c.op.1, h₁, h₂⟩) γ.2 h.2).trans (hImageSet.1 _ _).1).symm
   refine ⟨directSum (directSum (hWeightPreserved (R₁.ρ.comp (π.comp (.fst _ _))) φ imagPartMatrix hodgeMatrix m ⟨(j.hStep53 g).2.1, fun i l =>

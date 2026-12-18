@@ -11,17 +11,17 @@ import P.AdditionalResults.T.TranscendenceClosureAndGenericSpecialization
 set_option autoImplicit false
 
 namespace ValuationHeights3.G
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences SupplementaryConsequences.C Function
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences SupplementaryConsequences.C Function
 open BoundContext.Generation2 (exists_limit_of_approx mem_defect_ideal_iff)
 open SupplementaryConditions.K (growthRate Top On2 AlgIndependent)
 open DerivationHeights.MinpolyAux (upperRay upperRay_eval upperRay_coeff)
 open DerivationHeights.IntegralChangeOfBasis (weightedCopies eval_bind4)
 attribute [local irreducible] slotDegree
-variable {M δ e n x r : ℕ} {p : Ideal (hFLe3 M Qbar)} {S : IntegralBasis.IntegralChangeOfBasis.RationalOrbitConfiguration (M := M) algebraicTupleLogHeight δ e n} {Ω : Type} [Field Ω] [Algebra Qbar Ω] {z : Fin (M + 1) → Ω}
+variable {M δ e n x r : ℕ} {p : Ideal (FinSuccPolynomial M Qbar)} {S : IntegralBasis.IntegralChangeOfBasis.RationalOrbitConfiguration (M := M) algebraicTupleLogHeight δ e n} {Ω : Type} [Field Ω] [Algebra Qbar Ω] {z : Fin (M + 1) → Ω}
 
-def V (S : IntegralBasis.IntegralChangeOfBasis.RationalOrbitConfiguration (M := M) algebraicTupleLogHeight δ e n) (x : ℕ) : Set (hFLe3 M Qbar) :=
+def V (S : IntegralBasis.IntegralChangeOfBasis.RationalOrbitConfiguration (M := M) algebraicTupleLogHeight δ e n) (x : ℕ) : Set (FinSuccPolynomial M Qbar) :=
   {P | ∃ e ≤ x, P.IsHomogeneous e ∧ ∀ a ∈ S.S, BoxRow (weightedCopies S.g) δ x a → eval a P = 0}
-def tailComplementSum (S : IntegralBasis.IntegralChangeOfBasis.RationalOrbitConfiguration (M := M) algebraicTupleLogHeight δ e n) (x r : ℕ) : Set (Ideal (hFLe3 M Qbar)) :=
+def tailComplementSum (S : IntegralBasis.IntegralChangeOfBasis.RationalOrbitConfiguration (M := M) algebraicTupleLogHeight δ e n) (x r : ℕ) : Set (Ideal (FinSuccPolynomial M Qbar)) :=
   {p | p.IsPrime ∧ V S x ⊆ p ∧ ∃ u : Fin r → Fin (M + 1), ∀ P, rename u P ∈ p → P = 0}
 theorem tailComplementSum.lower_left_trace_eq_zero {x' : ℕ} (h : x ≤ x') : tailComplementSum S x' r ⊆ tailComplementSum S x r := fun _ a => ⟨a.1, fun _ ⟨e, b, c, d⟩ =>
   a.2.1 ⟨e, b.trans h, c, fun y u v => d y u (v.mono h)⟩, a.2.2⟩
@@ -42,14 +42,14 @@ theorem top (h : tailComplementSum S x (r + 1) = ∅) (m : defectIdeal Qbar z �
   le_trans (Order.le_of_lt_add_one (not_le.1 fun k => h.le (kernel_mem_tail_iff_on_and_rank.2 ⟨o, by exact_mod_cast k⟩))) (kernel_mem_tail_iff_on_and_rank.1 m).2⟩
 theorem scale2 {c y : ℕ} (h : c ≤ Q.T 20 y) (h' : y ≤ 3 * x) : x ^ c ≤ T 6 x := boostedConfig 6 0 ((Le.pairSub (self_le_T _ _)).pow (.of_le2 h
   ((((Le.mul Le.discriminant_estimates_le_bound (Le.pairSub (self_le_T _ _))).of_le2 h').add Le.discriminant_estimates_le_bound).pow ((Le.mul (a := 1024) (b := 1024) Le.discriminant_estimates_le_bound Le.discriminant_estimates_le_bound).of_le2 (by norm_num)))))
-theorem left_independent_input_proof (l : M + 2 ≤ x) (h : tailComplementSum S x (r + 1) = ∅) : (tailComplementSum S x r).encard ≤ (T 6 x : ℕ) := by
+theorem encard_tailComplementSum_le (l : M + 2 ≤ x) (h : tailComplementSum S x (r + 1) = ∅) : (tailComplementSum S x r).encard ≤ (T 6 x : ℕ) := by
   obtain ⟨c, b, g⟩ := SupplementaryConditions.K.FirstAuxIndex.minimalPrime_count_T_bound (Fin (M + 1))
   obtain ⟨Ps, a, g, -⟩ := g x _ (by omega) (vanishing_polys_degree_bounded (S := S))
   refine (Set.encard_le_encard (t := Ps) fun p m => ?_).trans ((Set.encard_coe_eq_coe_finsetCard _).trans_le
     (Nat.cast_le.2 (a.trans (scale2 b (by rw [Fintype.card_fin]; omega)))))
   obtain ⟨L, _, _, z, rfl, -⟩ := exists_limit_of_approx p m.1
   exact g L z (top h m)
-theorem sector_and_auxiliary_inputs (l : M + 2 ≤ x) (t : Top (V S x) z) : ∃ ρ : hFLe3 M Qbar, ρ.totalDegree ≤ T 6 x ∧ aeval z ρ ≠ 0 ∧
+theorem sector_and_auxiliary_inputs (l : M + 2 ≤ x) (t : Top (V S x) z) : ∃ ρ : FinSuccPolynomial M Qbar, ρ.totalDegree ≤ T 6 x ∧ aeval z ρ ≠ 0 ∧
     ∀ (L : Type) [Field L] [Algebra Qbar L] (w : Fin (M + 1) → L), On2 (V S x) w → upperRay w ρ ≠ 0 → ∀ P ∈ defectIdeal Qbar z, upperRay w P = 0 := by
   obtain ⟨c, b, g⟩ := SupplementaryConditions.K.FirstAuxIndex.effectiveGenericSpecialization_holds (Fin (M + 1))
   obtain ⟨ρ, a, g1, g2⟩ := g x _ Ω z (by omega) vanishing_polys_degree_bounded t
@@ -64,7 +64,7 @@ theorem sector_and_auxiliary_inputs (l : M + 2 ≤ x) (t : Top (V S x) z) : ∃ 
       exact (aeval_scaled_X_of_homogeneous w v).trans (by rw [o q u, map_zero, zero_mul])) k)
   rw [map_mul] at k
   exact (mul_eq_zero.1 k).resolve_right n
-theorem aeval_eq_zero_of_upperRay_eq_zero {P : hFLe3 M Qbar} (h : upperRay z P = 0) : aeval z P = 0 := by
+theorem aeval_eq_zero_of_upperRay_eq_zero {P : FinSuccPolynomial M Qbar} (h : upperRay z P = 0) : aeval z P = 0 := by
   simpa [h] using (upperRay_eval (x := z) P 1).symm
 theorem hom (l : M + 2 ≤ x) (t : Top (V S x) z) : Hom (defectIdeal Qbar z) := fun P m j =>
   let ⟨_, _, a, b⟩ := sector_and_auxiliary_inputs l t
@@ -91,8 +91,8 @@ theorem push (two : 2 ≤ δ) (l : M + δ + e ≤ x) (h : tailComplementSum A x 
       (O.valuation_le_one_iff _).2 (k _ (Algebra.subset_adjoin ⟨j, rfl⟩))))))
 theorem unmatched_card_bound_of_mixing (l : M + 2 ≤ x) (l' : x ≤ n + 1) (h : tailComplementSum A x 2 = ∅) : n < T 6 x := by
   let w : Fin (n + 1) → Fin (M + 1) → RatFunc Qbar := fun a => (RatFunc.X : RatFunc Qbar) • (algebraMap Qbar _ ∘ (A.u a).1)
-  have ev : ∀ a {P : hFLe3 M Qbar} {d}, P.IsHomogeneous d → (P ∈ defectIdeal Qbar (w a) ↔ eval (A.u a).1 P = 0) := fun a P d u => by
-    rw [mem_defect_ideal_iff, E291425.aeval_smul_of_is_homogeneous u, aeval_algebraMap_apply, mul_eq_zero, or_iff_right (pow_ne_zero _ RatFunc.X_ne_zero), map_eq_zero]
+  have ev : ∀ a {P : FinSuccPolynomial M Qbar} {d}, P.IsHomogeneous d → (P ∈ defectIdeal Qbar (w a) ↔ eval (A.u a).1 P = 0) := fun a P d u => by
+    rw [mem_defect_ideal_iff, ArithmeticBackground.aeval_smul_of_is_homogeneous u, aeval_algebraMap_apply, mul_eq_zero, or_iff_right (pow_ne_zero _ RatFunc.X_ne_zero), map_eq_zero]
     rfl
   choose i hi using fun a => Function.ne_iff.1 (A.mem _ (A.u a).2).1
   have := (Set.encard_le_encard_of_injOn (s := Set.univ) (t := tailComplementSum A x 1) (f := fun a => defectIdeal Qbar (w a)) (fun a _ => ⟨RingHom.ker_isPrime _,
@@ -107,11 +107,11 @@ theorem unmatched_card_bound_of_mixing (l : M + 2 ≤ x) (l' : x ≤ n + 1) (h :
         have := (ev a u).1 (k.ge ((ev b u).2 (by simp [mul_comm])))
         simp only [map_sub, map_mul, eval_C, eval_X] at this
         rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff (hi b)]
-        linear_combination this)).trans (left_independent_input_proof l h)
+        linear_combination this)).trans (encard_tailComplementSum_le l h)
   rw [Set.encard_univ, ENat.card_eq_coe_fintype_card, Fintype.card_fin] at this
   exact Nat.cast_le.1 this
-theorem ultrafilterProd (l : ℕ) : ∃ g : Fin (M + 1) → hFLe3 M Qbar, (∀ j, (g j).IsHomogeneous (δ ^ l)) ∧ weightedCopies g = (weightedCopies A.g)^[l] ∧
-    ∀ p : Ideal (hFLe3 M Qbar), (Ideal.comap (bind₁ A.g))^[l] p = p.comap (bind₁ g) := by
+theorem ultrafilterProd (l : ℕ) : ∃ g : Fin (M + 1) → FinSuccPolynomial M Qbar, (∀ j, (g j).IsHomogeneous (δ ^ l)) ∧ weightedCopies g = (weightedCopies A.g)^[l] ∧
+    ∀ p : Ideal (FinSuccPolynomial M Qbar), (Ideal.comap (bind₁ A.g))^[l] p = p.comap (bind₁ g) := by
   induction l with
   | zero => exact ⟨X, fun j => by simpa using isHomogeneous_X Qbar j, funext fun _ => funext fun j => eval_X j,
       fun p => Ideal.ext fun P => by simp⟩
@@ -148,7 +148,7 @@ theorem rankStructure (cut : EquationHeightBound) (two : 2 ≤ δ) (l : M + δ +
       not_lt.1 fun v => c _ (a - b) (m b _ (by omega)) (by omega) (by omega) (by
         rw [← iterate_add_apply, Nat.sub_add_cancel (by omega), u])
     have := (Set.encard_le_encard_of_injOn (s := Set.univ) (fun (a : Fin (T 6 x + 1)) _ => tailComplementSum.lower_left_trace_eq_zero ((x1.trans hGLe).trans (up 0))
-      (m a 0 (by omega))) fun a _ b _ u => (q a b u).antisymm (q b a u.symm)).trans (left_independent_input_proof (by omega) h)
+      (m a 0 (by omega))) fun a _ b _ u => (q a b u).antisymm (q b a u.symm)).trans (encard_tailComplementSum_le (by omega) h)
     rw [Set.encard_univ, ENat.card_eq_coe_fintype_card, Fintype.card_fin, Nat.cast_le] at this
     omega
   have nz := (it k 0 p st).2
@@ -159,7 +159,7 @@ theorem rankStructure (cut : EquationHeightBound) (two : 2 ≤ δ) (l : M + δ +
   have t := top h m
   have hMDeltaLe : M + δ ^ k ≤ T 40 x := boostedConfig 3 6 ((Le.pairSub (le_tower3 6)).add ((Le.pairSub (le_tower3 6)).pow (Le.pairSub hKPos)))
   obtain ⟨u, hu⟩ := m.2.2
-  obtain ⟨d, hd⟩ := Cardinal.lt_aleph0.1 (show Algebra.trdeg Qbar (hFLe3 M Qbar ⧸ defectIdeal Qbar z) < _ from trdeg_lt_aleph0_of_finiteType)
+  obtain ⟨d, hd⟩ := Cardinal.lt_aleph0.1 (show Algebra.trdeg Qbar (FinSuccPolynomial M Qbar ⧸ defectIdeal Qbar z) < _ from trdeg_lt_aleph0_of_finiteType)
   have d2 := AlgebraicIndependent.cardinalMk_le_trdeg (x := fun i => Ideal.Quotient.mkₐ Qbar (defectIdeal Qbar z) (X (u i)))
     (algebraicIndependent_iff.2 fun P a => hu P (Ideal.Quotient.eq_zero_iff_mem.1 (by
       rw [← comp_aeval_apply] at a; rw [rename_eq_aeval]; exact a)))

@@ -27,7 +27,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace ZetaTheory.LayerDecomposition.hEta15
+namespace ZetaTheory.LayerDecomposition.ShiftInvariantCone
 
 open ZeroEstimates ZeroEstimates.Cone AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.Locality AuxiliaryTheory.CoordinateModels MetricCone CompleteCATZeroSpace ZetaTheory.ProjectiveLineShells
 
@@ -186,4 +186,4 @@ theorem gram_layer_le_cone_of_dominated (hDataZ : Uniform2 Z) {t : ProfileFamily
   exact gram_le_cone_of_shift_invariant S (u := fun E => nodeShellPoint S n t E u) (fun E hE => nodeShellPoint_inFixedPolar S ht hE u)
     (fun E hE => nodeShellPoint_fixedByStabilizer S ht hE u) hη hρ (box_node_eval_eq_box_node_eval_sub S ht hη hle u) hDataZ hV hY
 
-end ZetaTheory.LayerDecomposition.hEta15
+end ZetaTheory.LayerDecomposition.ShiftInvariantCone

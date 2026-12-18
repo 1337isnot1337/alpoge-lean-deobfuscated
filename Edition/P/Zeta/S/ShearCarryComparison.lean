@@ -82,7 +82,7 @@ theorem shift_comparison_le {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScalin
     {v : ℤ} (hWitness : 0 ≤ v) (hLoMulLeUp : ∀ π, v * q (e.lo π) ≤ q (e.up π)) (hqMulTPowLe : ∀ α, (q α : ℝ) * sc.T ^ 10 ≤ Q₀ α)
     {st : σ → ℕ → ℝ → ℝ≥0} (J : ∀ α, w.VanishingWeights sc (Q₀ α) (st α)) :
     Le (fun b X => addCarryOffset e v b X) (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData) (reweight 1 (e.shearCarryIndicator v) (topPath : StructuralData w (Box q)))
-      (Fintype.card σ * (50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T)) := by
+      (Fintype.card σ * (50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T)) := by
   refine ⟨fun d => (Equiv.addRight (fun α => ((carryOffset e v d α : ℤ) : ZMod (Q₀ α)))).bijective, fun A X hAXProp => ?_⟩
   set B : ∀ α, SampleDomain → ZMod (Q₀ α) := fun α o => A o α with hSumEq17
   set W : ∀ α, SampleDomain → Fin 2 := fun α o => carryDigit e v (X o) α with hCast2
@@ -166,10 +166,10 @@ theorem shift_comparison_le {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScalin
   have hgoal : dist (coneSum Finset.univ (fun α => (J α).Y (B α)) ⊞₂ partitionValue w.A.toEquivariantModel (fun o α => W α o))
       (coneSum Finset.univ (fun α => (J α).Y (shift2 (B α) (fun o => upperCarryOffset e q α (W α o)))) ⊞₂
         partitionValue w.A.toEquivariantModel (fun o α => W α o)) ≤
-      Fintype.card σ * (50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) := by
+      Fintype.card σ * (50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) := by
     rw [hPartitionSum, hSplitZero, r1]
     refine (dist_finset_box_sum_le_sum_dist13 _ _ _).trans ?_
-    refine (Finset.sum_le_sum (g := fun _ => 50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T)
+    refine (Finset.sum_le_sum (g := fun _ => 50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T)
       fun α _ => ?_).trans (le_of_eq ?_)
     · rw [dist_comm]
       exact Setup2.VanishingWeights.dist_shift_box_le_with_entropy w (J α) (hBNondeg α) (hWLoc α) (hBWIndep α) (hH α) (upperCarryOffset e q α) hInvLe (hκ α)

@@ -37,7 +37,7 @@ import P.GeometricBounds.N.NormalizedBasisChangeProperties
 
 namespace ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem filtration_reduction_steps : FiltrationReductionSteps where
   hBaseInput8 := unique_auto_from_uniformizer
   base2 := scaled_autos_of_uniformizer
   root := root_from_scaled_autos
@@ -70,6 +70,6 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   hModelReduction := pointed_curve_filtration_models
   hCellInput2 := smooth_disk_of_scaled_coeff_bounds
 
-theorem gradedFamily : CellDecomposition := slope_one_ingredients.top
+theorem gradedFamily : CellDecomposition := filtration_reduction_steps.top
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations

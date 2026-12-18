@@ -15,7 +15,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Preliminaries
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
 
 private theorem val_red2 (A : ArithmeticModel) (P : Nat.Primes) (U : A.M.Sub Unit) : val (A.red P U) = val U := A.dim_red P U
 

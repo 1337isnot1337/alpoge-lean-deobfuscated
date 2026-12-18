@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that a polynomial of slot weight degree below p uses only zeroth slots and descends
-to a polynomial of bounded total degree.
+Slot j has weight p^j. If D < p, every positive slot has weight larger than D, so
+a polynomial of weighted degree ≤ D uses only slot 0 and has total degree ≤ D.
 -/
 
 module
@@ -20,7 +20,7 @@ open scoped Polynomial ENNReal
 namespace ZeroSlotReduction
 
 theorem exists_zero_slot_poly_of_degree_lt {p n D : ℕ} (hp : D < p) {k : Type*} [Field k] {H : MvPolynomial (V n) k}
-    (hH : WeightedDegeneration (slotVectorWeight p) D H) : ∃ H₀ : MvPolynomial (Fin n) k,
+    (hH : WeightedDegreeAtMost (slotVectorWeight p) D H) : ∃ H₀ : MvPolynomial (Fin n) k,
       rename (fun i => ((i, 0) : V n)) H₀ = H ∧ H₀.totalDegree ≤ D := by
   have hinj : Function.Injective (fun i : Fin n => ((i, 0) : V n)) := fun a b h => by simpa using h
   obtain ⟨H₀, rfl⟩ := exists_rename_eq_of_vars_subset_range H _ hinj (by

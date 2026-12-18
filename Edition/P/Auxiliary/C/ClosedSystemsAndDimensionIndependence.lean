@@ -175,7 +175,7 @@ private theorem indep_unitSublattice : IndependentPair (SubmoduleModel.Closed2.u
     SubmoduleModel.Sub.ext fun x => SubmoduleModel.Sub.mem_step_iff_fixed.trans ⟨fun hx => hx (), fun hx _ => hx⟩
   simpa only [e, FiniteRankModel.val_eq_dim] using val_inf_pow_eq_mul h c c' hU hV
 theorem matrixImage_inf_const (v : Matrix ι κ R) {V : κ → M.Sub Unit} (hV : ∀ i, V i ∈ 𝒲 Unit) {U : M.Sub Unit}
-    (hU : U ∈ otherFamily Unit) : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => V i ⊓ U) = SubmoduleModel.Sub.span_bounded_elements_eq_top v V ⊓ U.pow ι := by
+    (hU : U ∈ otherFamily Unit) : SubmoduleModel.Sub.columnImageSpan v (fun i => V i ⊓ U) = SubmoduleModel.Sub.columnImageSpan v V ⊓ U.pow ι := by
   rw [SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.pi_inf_const]
   exact inf_pow_map h c c' (SubmoduleModel.Closed2.stack_mem_of_forall_mem2 c hV) hU _
 variable {y y' z z' : M.F} (hm : M.mass2 = 1) (hy : ∀ a, y.step a ∈ 𝒲 Unit)

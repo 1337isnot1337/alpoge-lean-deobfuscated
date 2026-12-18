@@ -68,7 +68,7 @@ theorem integral_model_witnesses_of_foundations : CoreFoundations → IntegralMo
     exact add_le_add (by omega) (Nat.mul_le_mul (v6 _ (by omega) _ (by omega)) (v6 _ (by omega) _ (by omega)))
   obtain ⟨H, hH⟩ := Finite.exists_le fun a : _ × _ => Real.exp (Height.logHeight₁ (macaulayMatrix (withJacobianMinors2 c G) (fun j => e - variableDegreeWeight c d j) e a.1 a.2))
   obtain ⟨B, e2, r2⟩ := hgSpec m _ _ K (macaulayMatrix (withJacobianMinors2 c G) (fun j => e - variableDegreeWeight c d j) e) M (max 1 H) hTotalCardLe M0 (le_max_left _ _)
-    (fun i j => hMulLe17.mono (o.sizeHeightComparison K _).1 ((hH (i, j)).trans (le_max_right _ _))) fun O h => by
+    (fun i j => AlgebraicSize.mono (o.sizeHeightComparison K _).1 ((hH (i, j)).trans (le_max_right _ _))) fun O h => by
     obtain ⟨G₀, rfl, rk⟩ := go O h
     rw [(map_compat _ G₀).2.2]
     refine exists_unit_minor_of_residue_injective O _ ?_

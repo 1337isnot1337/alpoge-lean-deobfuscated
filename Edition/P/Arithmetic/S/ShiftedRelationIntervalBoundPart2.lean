@@ -55,11 +55,11 @@ theorem sum_local_shifted_rel_le_total_local_defect (h5 : ValuativeCertificate) 
   have hPadicEq : (padicValInt ℓ (u : ℤ) : ℝ) = (u.factorization ℓ : ℝ) := by
     rw [padicValInt.of_nat, Nat.factorization_def _ ℓ.2]
   have hShiftedTermLe : ∀ j ∈ Finset.range (2 * E.degree2),
-      f ((E.degree2 : ℤ) - j) ≤ A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) := by
+      f ((E.degree2 : ℤ) - j) ≤ A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSubmodule (j + 1)) := by
     intro j _
     have hH5 := h5 A k E ℓ s (u : ℤ) j G hk hs hu h0 h1
     rw [hPadicEq] at hH5
-    have hNonzero : A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) ≠ ⊤ :=
+    have hNonzero : A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSubmodule (j + 1)) ≠ ⊤ :=
       ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable _ _ (ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin (j + 1)))
     simp only [hf, LocalRelations.localShiftedRel, ArithmeticModel.localDefect_eq_toReal]
     push_cast
@@ -71,7 +71,7 @@ theorem sum_local_shifted_rel_le_total_local_defect (h5 : ValuativeCertificate) 
         Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun a _ _ => ENNReal.toReal_nonneg
     _ = ∑ j ∈ Finset.range (2 * E.degree2), f ((E.degree2 : ℤ) - j) :=
         Finset.sum_image fun x _ y _ hxy => by simpa using hxy
-    _ ≤ ∑ j ∈ Finset.range (2 * E.degree2), A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) :=
+    _ ≤ ∑ j ∈ Finset.range (2 * E.degree2), A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSubmodule (j + 1)) :=
         Finset.sum_le_sum hShiftedTermLe
     _ = EvaluationDefects.totalLocalDefect E ℓ := rfl
 
@@ -81,15 +81,15 @@ theorem interval_bound_of_local_and_global : IntervalBoundOfLocalAndGlobalBounds
     ((E.eval2 ((s : ℚ), 1)).step ((a : ℝ) - G * k)) with hf
   have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ DegreeBound3 d E := by
     calc ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a
-        = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, Real.log ℓ * ∑ a ∈ Finset.Ioc a₀ (a₀ + L),
+        = ∑ ℓ ∈ GrowthScaleModels.FinitePlace2.supportFunction u, Real.log ℓ * ∑ a ∈ Finset.Ioc a₀ (a₀ + L),
             LocalRelations.localShiftedRel ℓ ((G : ℝ) * u.factorization ℓ) ((E.eval2 (0, 1)).step a)
               ((E.eval2 ((s : ℚ), 1)).step ((a : ℝ) - G * k)) := by
           simp only [hf, Preliminaries.weightedShiftedRelation, Finset.mul_sum]
           exact Finset.sum_comm
-      _ ≤ ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, Real.log ℓ * EvaluationDefects.totalLocalDefect E ℓ :=
+      _ ≤ ∑ ℓ ∈ GrowthScaleModels.FinitePlace2.supportFunction u, Real.log ℓ * EvaluationDefects.totalLocalDefect E ℓ :=
           Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left
             (sum_local_shifted_rel_le_total_local_defect h5 d E hk hs hu h0 hs1 ℓ _) (Real.log_natCast_nonneg _)
-      _ = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ :=
+      _ = ∑ ℓ ∈ GrowthScaleModels.FinitePlace2.supportFunction u, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ :=
           Finset.sum_congr rfl fun ℓ _ => mul_comm _ _
       _ ≤ DegreeBound3 d E := h1 A d k E h0 _
   have hNonzero : (Finset.Ioc a₀ (a₀ + L)).Nonempty := ⟨a₀ + 1, Finset.mem_Ioc.2 ⟨by omega, by omega⟩⟩

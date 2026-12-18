@@ -1,7 +1,13 @@
 /- Reading edition
-Proves Teichmüller diagonal matrices act trivially on transported frame combinations,
-inserting one coordinate at a time and using that torus-translated limits of cancelling
-points equal the original point.
+Defines `partialTeichmullerDiagonal s t`: the diagonal matrix with entry `WittVector.teichmuller
+p (t α)` on `s` and `1` off `s`. Proves `teichmuller_diagonal_base_of_transport`, of type
+`TeichmullerDiagonalBaseOfTransport`: `ξ E (partialTeichmullerDiagonal s t) a = ζ E a` for every
+finset `s`, by finset induction. Assumed inputs: `lim : ControlledLimitLaws`, a package `hR`
+supplying `hR.base` and `hR.limit_spec`, and a hypothesis `hE` on `E` from the imported
+statement. The insert step uses `partial_teichmuller_diagonal_insert` and
+`eq_of_torus_geometric_approximation`: if `N.CancelsOnSteps y` and `IsControlledLimit p (fun D
+=> unitAction2 (N.tor p D (s D)) • y) z`, then `z = y`, because the action fixes `y` at every
+step.
 -/
 
 module
@@ -20,7 +26,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 open AuxiliaryTheory.CoordinateModels (ControlledApprox unitAction2 GradingRep)
 
 namespace TeichmullerDiagonalBaseOfTransport

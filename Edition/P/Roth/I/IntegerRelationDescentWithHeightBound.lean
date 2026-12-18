@@ -15,12 +15,12 @@ open NumberField
 
 variable {M : Type} [Field M] [NumberField M]
 
-private theorem relativeLogHeight_eq_mulHeight5 {n : ℕ} {x : Fin n → M} (hx : x ≠ 0) :
+private theorem relativeMultiplicativeHeight_eq_mulHeight {n : ℕ} {x : Fin n → M} (hx : x ≠ 0) :
     relativeMultiplicativeHeight x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
-private theorem exists_nat_mul_isIntegral2 {n : ℕ} (y : Fin n → M) :
+private theorem exists_nat_mul_isIntegral {n : ℕ} (y : Fin n → M) :
     ∃ c : ℕ, c ≠ 0 ∧ ∀ i, IsIntegral ℤ ((c : M) * y i) := by
   have hYAlgebraic : ∀ i, IsAlgebraic ℤ (y i) := fun i =>
     (IsFractionRing.isAlgebraic_iff ℤ ℚ M).mpr (.of_finite ℚ (y i))
@@ -33,10 +33,10 @@ omit [NumberField M] in
 private theorem infinitePlace_natCast (w : InfinitePlace M) (c : ℕ) : w (c : M) = c := by
   rw [← InfinitePlace.norm_embedding_eq, map_natCast, Complex.norm_natCast]
 
-private theorem exists_denominator_relativeLogHeight_eq {n : ℕ} (y : Fin n → M) (j : Fin n) (hj : y j = 1) :
+private theorem exists_denominator_relativeMultiplicativeHeight_eq {n : ℕ} (y : Fin n → M) (j : Fin n) (hj : y j = 1) :
     ∃ m : ℕ, m ≠ 0 ∧ (∀ i, IsIntegral ℤ ((m : M) * y i)) ∧
       relativeMultiplicativeHeight y = (m : ℝ) * ∏ w : InfinitePlace M, infiniteNorm2 w y ^ w.mult := by
-  obtain ⟨c, hc0, hc⟩ := exists_nat_mul_isIntegral2 y
+  obtain ⟨c, hc0, hc⟩ := exists_nat_mul_isIntegral y
   have hcM : (c : M) ≠ 0 := Nat.cast_ne_zero.mpr hc0
   let a : Fin n → 𝓞 M := fun i => ⟨(c : M) * y i, hc i⟩
   have ha : ∀ i, algebraMap (𝓞 M) M (a i) = (c : M) * y i := fun i => rfl
@@ -70,7 +70,7 @@ private theorem exists_denominator_relativeLogHeight_eq {n : ℕ} (y : Fin n →
       rw [← Nat.cast_mul, ← map_mul Ideal.absNorm, ← hB, Ideal.absNorm_span_natCast,
         RingOfIntegers.rank, Nat.cast_pow]
     have h1 : relativeMultiplicativeHeight y = relativeMultiplicativeHeight (fun i => algebraMap (𝓞 M) M (a i)) := by
-      rw [relativeLogHeight_eq_mulHeight5 hy0, relativeLogHeight_eq_mulHeight5 hMapANe, hya,
+      rw [relativeMultiplicativeHeight_eq_mulHeight hy0, relativeMultiplicativeHeight_eq_mulHeight hMapANe, hya,
         Height.mulHeight_smul_eq_mulHeight _ hcM]
     have h3 : ∏ w : InfinitePlace M, infiniteNorm2 w (fun i => algebraMap (𝓞 M) M (a i)) ^ w.mult =
         (c : ℝ) ^ Module.finrank ℚ M * ∏ w : InfinitePlace M, infiniteNorm2 w y ^ w.mult := by
@@ -94,7 +94,7 @@ theorem integer_relation_descent_bound2 : IntegerRelationDescentBound := by
   have hj0 : y j ≠ 0 := hj
   obtain ⟨y', hy'⟩ : ∃ y' : Fin n → M, y' = (y j)⁻¹ • y := ⟨_, rfl⟩
   have hYPrimeJOne : y' j = 1 := by rw [hy']; simp [hj0]
-  obtain ⟨m, hm0, hint, hH⟩ := exists_denominator_relativeLogHeight_eq y' j hYPrimeJOne
+  obtain ⟨m, hm0, hint, hH⟩ := exists_denominator_relativeMultiplicativeHeight_eq y' j hYPrimeJOne
   have hz : ∀ i, ∃ k : ℤ, (k : ℚ) = Algebra.trace ℚ M ((m : M) * y' i) := fun i => by
     obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp (Algebra.isIntegral_trace (L := ℚ) (F := M) (hint i))
     exact ⟨k, by simpa using hk⟩
@@ -128,7 +128,7 @@ theorem integer_relation_descent_bound2 : IntegerRelationDescentBound := by
     exact_mod_cast h
   have hYPrimeNe : y' ≠ 0 := fun h => one_ne_zero (hYPrimeJOne ▸ congrFun h j)
   have hrel : relativeMultiplicativeHeight y' = relativeMultiplicativeHeight y := by
-    rw [relativeLogHeight_eq_mulHeight5 hYPrimeNe, relativeLogHeight_eq_mulHeight5 hy, hy',
+    rw [relativeMultiplicativeHeight_eq_mulHeight hYPrimeNe, relativeMultiplicativeHeight_eq_mulHeight hy, hy',
       Height.mulHeight_smul_eq_mulHeight _ (inv_ne_zero hj0)]
   have hOneLeLocalHeight : ∀ w : InfinitePlace M, 1 ≤ infiniteNorm2 w y' := fun w => by
     have hle : w (y' j) ≤ infiniteNorm2 w y' := by
@@ -171,7 +171,7 @@ theorem integer_relation_descent_bound2 : IntegerRelationDescentBound := by
     unfold intSupNorm
     exact lt_of_lt_of_le (abs_pos.mpr (Int.cast_ne_zero.mpr hZJNe)) (le_ciSup (Finite.bddAbove_range fun i => |(z i : ℝ)|) j)
   have hYHeightPos : 0 < relativeMultiplicativeHeight y := by
-    rw [relativeLogHeight_eq_mulHeight5 hy]
+    rw [relativeMultiplicativeHeight_eq_mulHeight hy]
     exact Height.mulHeight_pos _
   have hd : (0 : ℝ) < Module.finrank ℚ M := Nat.cast_pos.mpr hFinrankPos
   refine ⟨z, fun h => hZJNe (congrFun h j), hZDotXZero, ?_⟩

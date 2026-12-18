@@ -13,18 +13,18 @@ open Matrix Datum2
 open Transfer4 (logT Eqv queryKey Lower2)
 variable {p n : ℕ}
 abbrev PrimesAwayFromP (p : ℕ) := {q : Nat.Primes // q.1 ≠ p}
-def paired_bounds_of_height_and_growth (p : ℕ) : ℚ →+* HasBoundedProjectiveCoords p := Pi.ringHom fun _ => Rat.castHom _
-theorem adelic_map_eq_mapMatrix (α : SquareMatrix n ℚ) : auxWidth p α = (paired_bounds_of_height_and_growth p).mapMatrix α := rfl
-theorem adelic_map_mul (α β : SquareMatrix n ℚ) : auxWidth p (α * β) = auxWidth p α * auxWidth p β := map_mul (paired_bounds_of_height_and_growth p).mapMatrix α β
-theorem adelic_map_one : auxWidth p (1 : SquareMatrix n ℚ) = 1 := map_one (paired_bounds_of_height_and_growth p).mapMatrix
-theorem adelic_map_pow (α : SquareMatrix n ℚ) (k : ℕ) : auxWidth p (α ^ k) = auxWidth p α ^ k := map_pow (paired_bounds_of_height_and_growth p).mapMatrix α k
-theorem adelic_map_sub (α β : SquareMatrix n ℚ) : auxWidth p (α - β) = auxWidth p α - auxWidth p β := map_sub (paired_bounds_of_height_and_growth p).mapMatrix α β
+def diagonalRatCastHom (p : ℕ) : ℚ →+* HasBoundedProjectiveCoords p := Pi.ringHom fun _ => Rat.castHom _
+theorem adelic_map_eq_mapMatrix (α : SquareMatrix n ℚ) : auxWidth p α = (diagonalRatCastHom p).mapMatrix α := rfl
+theorem adelic_map_mul (α β : SquareMatrix n ℚ) : auxWidth p (α * β) = auxWidth p α * auxWidth p β := map_mul (diagonalRatCastHom p).mapMatrix α β
+theorem adelic_map_one : auxWidth p (1 : SquareMatrix n ℚ) = 1 := map_one (diagonalRatCastHom p).mapMatrix
+theorem adelic_map_pow (α : SquareMatrix n ℚ) (k : ℕ) : auxWidth p (α ^ k) = auxWidth p α ^ k := map_pow (diagonalRatCastHom p).mapMatrix α k
+theorem adelic_map_sub (α β : SquareMatrix n ℚ) : auxWidth p (α - β) = auxWidth p α - auxWidth p β := map_sub (diagonalRatCastHom p).mapMatrix α β
 theorem adelic_map_mulVec (α : SquareMatrix n ℚ) (x : Vec2 n ℚ) : auxWidth p α *ᵥ alpha_coroot p x = alpha_coroot p (α *ᵥ x) :=
-  funext fun i => (RingHom.map_mulVec (paired_bounds_of_height_and_growth p) α x i).symm
+  funext fun i => (RingHom.map_mulVec (diagonalRatCastHom p) α x i).symm
 theorem exists_uniform_period_probe (p : ℕ) : Nonempty (PrimesAwayFromP p) := by
   obtain ⟨q, h, hq⟩ := Nat.exists_infinite_primes (p + 1)
   exact ⟨⟨⟨q, hq⟩, fun e => by simp only at e; omega⟩⟩
-theorem ratToAdelic_injective : Function.Injective (paired_bounds_of_height_and_growth p) := fun _ _ h => (exists_uniform_period_probe p).elim fun q => Rat.cast_injective (congrFun h q)
+theorem ratToAdelic_injective : Function.Injective (diagonalRatCastHom p) := fun _ _ h => (exists_uniform_period_probe p).elim fun q => Rat.cast_injective (congrFun h q)
 theorem ratVecEmbed_injective : Function.Injective (auxWidth p : SquareMatrix n ℚ → _) := Matrix.map_injective ratToAdelic_injective
 theorem adelic_vec_injective : Function.Injective (alpha_coroot p : Vec2 n ℚ → _) := fun _ _ h => funext fun i => ratToAdelic_injective (congrFun h i)
 theorem castIntMatrix_mul (A B : SquareMatrix n ℤ) : queryKey (A * B) = queryKey A * queryKey B := Matrix.map_mul (f := Int.castRingHom ℚ)

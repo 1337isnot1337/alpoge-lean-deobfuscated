@@ -85,7 +85,7 @@ theorem mem_frobeniusLift_component {ι : Type} [Fintype ι] {U : ι → A.M.Sub
   rw [lift_sigmaTensor] at hx
   exact (mem_comap_coordinateMatrix (f := fun _ => j)).1 (mem_finset_inf.1 hx j (Finset.mem_univ j))
 theorem frobeniusLift_nodeIndex_eq_map {g : Matrix (Fin 2) (Fin 2) ℤ} (hg : g.det = 1) :
-    A.placeImage ℓ (branchSpace (intMatrixCast ℚ g) y R₀ e) = (A.placeImage ℓ (repr_aut_trace_dual_mul_aut_basis y R₀ e)).map (LocalModels.symPowMatrix g e) := by
+    A.placeImage ℓ (branchSpace (intMatrixCast ℚ g) y R₀ e) = (A.placeImage ℓ (stepProductSub y R₀ e)).map (LocalModels.symPowMatrix g e) := by
   have h : LocalModels.symPowMatrix (adjugate g) e * LocalModels.symPowMatrix g e = 1 := by
     rw [← LocalModels.symPowMatrix_mul, mul_adjugate, hg, one_smul, LocalModels.symPowMatrix_one]
   rw [branchSpace, show LocalModels.symPowMatrix (intMatrixCast ℚ g) e = intMatrixCast ℚ (LocalModels.symPowMatrix g e) from
@@ -98,7 +98,7 @@ include d
 theorem local_defect_lower_bound (hΓ : A.Generated Γ) (hy : A.isFiniteBasic y) (hz : A.isFiniteBasic z) (hR : LocalModels.IsIntegerStep z R₁)
     (hg : g.det = 1)
     (le : Γ ≤ branchSpace (intMatrixCast ℚ g) y R₀ e)
-    (top : commutant_bound_of_pow_sub (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ))
+    (top : mapIntMatrix (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ))
       (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) = ⊤)
     (hu : u ≠ 0) (dvd : ∀ j i, u ^ (i.1 - j.1) ∣ (r * LocalModels.symPowMatrix g e) j i)
     (hℓ : ((ℓ : ℕ) : ℤ) ∣ u) :
@@ -109,7 +109,7 @@ theorem local_defect_lower_bound (hΓ : A.Generated Γ) (hy : A.isFiniteBasic y)
   set q := padicValInt ℓ u
   have h0 := ((A.pl ℓ).center_properties ((q : ℝ≥0) • y) 0).2.1
   have hX : (A.placeImage ℓ (blockSum2 Γ (LocalModels.jetStepSpace z R₁))).map (fromCols r 1) ≤
-      (A.placeImage ℓ (repr_aut_trace_dual_mul_aut_basis y R₀ e)).map (r * LocalModels.symPowMatrix g e) ⊔ A.placeImage ℓ (LocalModels.jetStepSpace z R₁) := by
+      (A.placeImage ℓ (stepProductSub y R₀ e)).map (r * LocalModels.symPowMatrix g e) ⊔ A.placeImage ℓ (LocalModels.jetStepSpace z R₁) := by
     rw [blockSum2, A.blockSum3, map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, ← SubmoduleModel.Sub.map_map2, ← frobeniusLift_nodeIndex_eq_map ℓ hg]
     exact sup_le_sup_right (SubmoduleModel.Sub.map_mono2 _ ((A.placeImage ℓ).mono le)) _
   have hs := ((A.pl ℓ).T.sum_rel_le_rel_pow (A.pl ℓ).T.o
@@ -137,10 +137,10 @@ theorem local_defect_lower_bound (hΓ : A.Generated Γ) (hy : A.isFiniteBasic y)
 theorem global_defect_lower_bound (hΓ : A.Generated Γ) (hy : A.isFiniteBasic y) (hz : A.isFiniteBasic z) (hR : LocalModels.IsIntegerStep z R₁)
     (hg : g.det = 1)
     (le : Γ ≤ branchSpace (intMatrixCast ℚ g) y R₀ e)
-    (top : commutant_bound_of_pow_sub (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ))
+    (top : mapIntMatrix (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ))
       (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) = ⊤)
     {u : ℕ} (hu : u ≠ 0) (dvd : ∀ j i, (u : ℤ) ^ (i.1 - j.1) ∣ (r * LocalModels.symPowMatrix g e) j i) :
-    A.auxiliary_structure_of_components u z y + Real.log u * ∑ j, codimProfile z R₁ j * (R₀ - j - y.mean2) ≤ ∑ ℓ ∈ primeDivisors u, Real.log ℓ *
+    A.valuationPairingSum u z y + Real.log u * ∑ j, codimProfile z R₁ j * (R₀ - j - y.mean2) ≤ ∑ ℓ ∈ primeDivisors u, Real.log ℓ *
       A.localDefect ℓ (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ))
         (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) := by
   rw [sum_local_defect_eq hu, ← sum_log_padicVal_eq_log hu, Finset.sum_mul, ← Finset.sum_add_distrib]

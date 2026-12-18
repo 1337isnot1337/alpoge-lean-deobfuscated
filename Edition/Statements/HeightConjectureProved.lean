@@ -10,6 +10,6 @@ import P.AbelianHeights.A.AbelianHeightConjectureAssembly
 import P.Arithmetic.A.AckermannPointsAndHeightBoundsPart2
 
 theorem HeightConjectureProof.published_result : HeightConjecture.Statement := HeightConjectureEquiv.iff.2
-  ⟨_root_.ArithmeticCore.AbelianHeights2.ArtinSchreier.importedStableHeightBound, _root_.ArithmeticCore.Effective.DualAssembly.importedStableNeronHeightBound,
-    _root_.ArithmeticCore.AbelianHeights2.ArtinSchreier.importedDegreeStability, _root_.ArithmeticCore.AbelianHeights2.ArtinSchreier.importedSlopeSharpness,
+  ⟨_root_.ArithmeticCore.AbelianHeights2.Semiabelian2.importedStableHeightBound, _root_.ArithmeticCore.Effective.DualAssembly.importedStableNeronHeightBound,
+    _root_.ArithmeticCore.AbelianHeights2.Semiabelian2.importedDegreeStability, _root_.ArithmeticCore.AbelianHeights2.Semiabelian2.importedSlopeSharpness,
     _root_.ArithmeticCore.Effective.DualAssembly.importedAllVarietiesOccurInFamilies⟩

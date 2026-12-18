@@ -48,7 +48,7 @@ theorem boundedDefinability_of_components (hLower8 : consistentBlockSum fun e =>
   rw [← frobTwist, ← map_frobTwist_eq r.scale2.2.1, frobTwist_mul_right q] at s
   rw [← map_frobenius_iterate_comm r.scale2.2.1] at q'
   obtain ⟨al, hOk⟩ := ok.alg _ (c.pow_left 2) a ha _ _ _ (of_boundedStrip r) N a' ha' κ _ _ _ (bounded_degree_of_adjusted r.of_boundedStrip.1 s)
-  have := hVolumeBound.hermitianDomain2 r
+  have := PowerSeriesFrobeniusLifts.hermitianDomain2 r
   have le : (r.ι.comp f).range ⊔ (r.ι.comp C).range ≤ r.ι.range := sup_le (fun _ ⟨_, e⟩ => ⟨_, e⟩) fun _ ⟨_, e⟩ => ⟨_, e⟩
   have up : ∀ v, IsAlgebraic ↥((r.ι.comp f).range ⊔ (r.ι.comp C).range) v → IsAlgebraic r.ι.range v := fun v h =>
     h.ringHom_of_comp_eq (Subring.inclusion le) (RingHom.id r.O)

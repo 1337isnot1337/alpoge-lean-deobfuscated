@@ -1,7 +1,8 @@
 /- Reading edition
 Defines a statement that the places of ℚ agree with standard absolute values, are
 nonarchimedean at primes, and satisfy the product formula with total logarithmic size at
-most twice the height.
+most twice the height. Warning: `stageFactor` is the absolute value at a place of ℚ,
+not a stage factor.
 -/
 
 import P.ExplicitBounds.D.DerivationAndRationalPlaceStatements

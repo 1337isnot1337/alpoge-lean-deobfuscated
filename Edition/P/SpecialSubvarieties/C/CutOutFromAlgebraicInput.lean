@@ -1,7 +1,7 @@
 /- Reading edition
-Derives the bounded-height vanishing equation statement from an algebraic independence
-input, producing polynomials of controlled degree that separate a point from the zero set
-of a weighted function.
+Uses the bounded-degree integral equations supplied by
+theta algebraicity to control the height of equations
+separating a point from the zero set of a weighted function.
 -/
 
 import P.SpecialSubvarieties.I.IntegralEquationsOverLinearProjections

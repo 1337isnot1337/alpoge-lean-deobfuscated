@@ -105,9 +105,9 @@ theorem uniform_box_bound_of_plane_model_fibers (wl : CurveDefinabilityRules) {P
     (hc : ∀ π C, HasUniformBoxBound (a π) fun y => S π y C) :
     IsDefinableRelation V (fun π y => ∃ C : PlaneCurveField, C.HasBoundedRelation3 (2 * n π) ∧ ImportedModel (fun t => y (a π (co π t))) C.z ∧ S π y C) ∧
       ∀ π, HasUniformBoxBound (a π) fun y => ∃ C : PlaneCurveField, C.HasBoundedRelation3 (2 * n π) ∧ ImportedModel (fun t => y (a π (co π t))) C.z ∧ S π y C := by
-  have d : IsUniformCurveRelation ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound V) fun π x C => S π x.2 C := fun Γ ρ C hC =>
+  have d : IsUniformCurveRelation ((GaussianRayAgreement.base_proof P).adjoinCoordinates V) fun π x C => S π x.2 C := fun Γ ρ C hC =>
     hS Γ ρ.par _ C ρ.components2 ((gadget.defs.var (Γ := .base_proof P) V).pull ρ) hC
-  refine ⟨gadget.cur.ex (Γ := (GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound V)
+  refine ⟨gadget.cur.ex (Γ := (GaussianRayAgreement.base_proof P).adjoinCoordinates V)
     (R := fun π x C => ImportedModel (fun t => x.2 (a π (co π t))) C.z ∧ S π x.2 C) ((ShiftChainCondition.const 2).mul hn)
     fun Γ ρ C hC => gadget.defs.and (wl.model hC (hn.comp ρ.components2)
       (sub2 ((gadget.defs.var (Γ := .base_proof P) V).pull ρ) fun π t => a _ (co _ t))) (d Γ ρ C hC), fun π c => ?_⟩

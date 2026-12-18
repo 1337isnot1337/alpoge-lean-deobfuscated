@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt DiagonalTorsion)
 
 section
 variable {P Q : ∀ p, Place2 p → Prop} {p : ℕ} {v : Place2 p} {a x : ℂ}
@@ -216,8 +216,8 @@ variable {D : Datum2} {p d d' M n : ℕ} {α β : SquareMatrix D.n ℚ} {v : Pla
 theorem intMatrixToRat_mul (A B : SquareMatrix n ℤ) : queryKey (A * B) = queryKey A * queryKey B := Matrix.map_mul (f := Int.castRingHom ℚ)
 theorem castMatrix_one3 : queryKey (1 : SquareMatrix n ℤ) = 1 := map_one (Int.castRingHom ℚ).mapMatrix
 theorem intMatrixToRat_injective : Function.Injective (queryKey : SquareMatrix n ℤ → _) := Matrix.map_injective Int.cast_injective
-theorem rat_cast_int_matrix_mulVec (α β : SquareMatrix n ℚ) : criterion_of_coordinate_denominators (α * β) = criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β := Matrix.map_mul (f := Rat.castHom ℂ)
-theorem rat_cast_single_one : criterion_of_coordinate_denominators (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
+theorem rat_cast_int_matrix_mulVec (α β : SquareMatrix n ℚ) : ratMatrixToComplex (α * β) = ratMatrixToComplex α * ratMatrixToComplex β := Matrix.map_mul (f := Rat.castHom ℂ)
+theorem rat_cast_single_one : ratMatrixToComplex (1 : SquareMatrix n ℚ) = 1 := map_one (Rat.castHom ℂ).mapMatrix
 theorem rational_action_mul (α β : SquareMatrix D.n ℚ) (y) : translateWitt (α * β) y = translateWitt α (translateWitt β y) := (congrArg (· *ᵥ y) (ratMatrixToReal_mul α β)).trans (mulVec_mulVec ..).symm
 theorem rational_action_one (y) : translateWitt (1 : SquareMatrix D.n ℚ) y = y := (congrArg (· *ᵥ y) realMatrix_one).trans (one_mulVec y)
 theorem hom_mul (h : D.Hom D α) (h' : D.Hom D β) : D.Hom D (α * β) :=
@@ -247,8 +247,8 @@ theorem isogeny_trans (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIsogeny D D
     B' * B, by rw [intMatrixToRat_mul, h5, hSizeBound, smul_mul_smul_comm, Nat.cast_mul, mul_comm (d : ℚ)]⟩
 theorem admissible_one2 (h : 0 < d) : IsBoundedIsogeny D D d 1 := ⟨h, hom_one, 1, hom_one, mul_one _, mul_one _, fun i j => by
   constructor <;> simp only [Matrix.one_apply] <;> split_ifs <;> simp⟩
-theorem ratMatrix_mul_inv_of_isogeny (h : IsBoundedIsogeny D D d α) : criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators α⁻¹ = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_mul_inv h, rat_cast_single_one]
-theorem inv_mul_cancel_of_height (h : IsBoundedIsogeny D D d α) : criterion_of_coordinate_denominators α⁻¹ * criterion_of_coordinate_denominators α = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_inv_mul h, rat_cast_single_one]
+theorem ratMatrix_mul_inv_of_isogeny (h : IsBoundedIsogeny D D d α) : ratMatrixToComplex α * ratMatrixToComplex α⁻¹ = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_mul_inv h, rat_cast_single_one]
+theorem inv_mul_cancel_of_height (h : IsBoundedIsogeny D D d α) : ratMatrixToComplex α⁻¹ * ratMatrixToComplex α = 1 := by rw [← rat_cast_int_matrix_mulVec, admissible_inv_mul h, rat_cast_single_one]
 theorem translateWitt_eq_arithmeticAction (γ : IntGL D.n) (y : Vec2 D.n ℝ) : translateWitt (queryKey γ.1) y = act2 γ y :=
   congrArg (· *ᵥ y) (Matrix.ext fun _ _ => Rat.cast_intCast _)
 theorem ad_map_ringHom {L : LieLattice2 n} {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (x : Vec2 n R) : (ad L R x).map f = ad L S (f ∘ x) :=
@@ -263,26 +263,26 @@ theorem isAut_of (h : IsBoundedIsogeny D D d α) {A B : SquareMatrix D.n ℤ} (e
     ⟨_, h3.2 y m, (t _).trans ((rational_action_mul _ _ y).symm.trans (by rw [h1, rational_action_one]))⟩⟩, rfl⟩
   rw [intMatrixToRat_mul, intMatrixToRat_mul, z, z, e, h2.1, ← e]
   exact congrArg (fun y => ad D.L ℚ y * _) (funext fun i => ((Int.castRingHom ℚ).map_mulVec A x i).symm)
-theorem homogeneous_rep_of_height (h : IsBoundedIsogeny D D d α) : L.harm D.L (criterion_of_coordinate_denominators α) := fun x => by
-  have e : ∀ i, criterion_of_coordinate_denominators α * adLinear D.L ℂ (Pi.single i 1) = adLinear D.L ℂ (criterion_of_coordinate_denominators α *ᵥ Pi.single i 1) * criterion_of_coordinate_denominators α := fun i => by
-    have := congrArg criterion_of_coordinate_denominators (h.2.1.1 (Pi.single i 1))
+theorem homogeneous_rep_of_height (h : IsBoundedIsogeny D D d α) : L.harm D.L (ratMatrixToComplex α) := fun x => by
+  have e : ∀ i, ratMatrixToComplex α * adLinear D.L ℂ (Pi.single i 1) = adLinear D.L ℂ (ratMatrixToComplex α *ᵥ Pi.single i 1) * ratMatrixToComplex α := fun i => by
+    have := congrArg ratMatrixToComplex (h.2.1.1 (Pi.single i 1))
     rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec] at this
     refine (congrArg _ ((congrArg _ (funext fun k => ?_)).trans (ad_map_ringHom (Rat.castHom ℂ) _).symm)).trans
-      (this.trans (congrArg (· * criterion_of_coordinate_denominators α) ((ad_map_ringHom (Rat.castHom ℂ) _).trans (congrArg _ (funext fun k => ?_)))))
+      (this.trans (congrArg (· * ratMatrixToComplex α) ((ad_map_ringHom (Rat.castHom ℂ) _).trans (congrArg _ (funext fun k => ?_)))))
     · simp [Pi.single_apply, apply_ite (Rat.cast : ℚ → ℂ)]
     · simp
   rw [ad_eq_ad_linear, ad_eq_ad_linear, pi_eq_sum_univ' x]
   simp only [map_sum, map_smul, mulVec_sum, mulVec_smul, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, e]
-theorem complexify_action_mulVec (α : SquareMatrix D.n ℚ) (y) : permutationTags (translateWitt α y) = criterion_of_coordinate_denominators α *ᵥ permutationTags y :=
+theorem complexify_action_mulVec (α : SquareMatrix D.n ℚ) (y) : permutationTags (translateWitt α y) = ratMatrixToComplex α *ᵥ permutationTags y :=
   (complexify_mulVec2 _ y).trans (congrArg (· *ᵥ permutationTags y) (Matrix.ext fun _ _ => Complex.ofReal_ratCast _))
-theorem entries_mem_lift_of_coprime (hp : p.Prime) (c : d.Coprime p) (h : IsBoundedIsogeny D D d α) : MultiIndex2 (IsRootOfBoundedPoly v) (criterion_of_coordinate_denominators α) := fun i j => by
+theorem entries_mem_lift_of_coprime (hp : p.Prime) (c : d.Coprime p) (h : IsBoundedIsogeny D D d α) : MultiIndex2 (IsRootOfBoundedPoly v) (ratMatrixToComplex α) := fun i j => by
   obtain ⟨d0, -, -, -, ⟨A, e⟩, -⟩ := absoluteHeight_iff.1 h
   have k := congrArg (Rat.cast : ℚ → ℂ) (congrFun₂ e i j)
   have := mul_mem (inv_mem_of_valuation_eq_one4 hp (intCast_mem (IsRootOfBoundedPoly v) (d : ℤ)) (valuation_int_eq_one_of_not_dvd3 hp (mt Int.natCast_dvd_natCast.1
     (hp.coprime_iff_not_dvd.1 c.symm)))) (intCast_mem _ (A i j))
   simp only [map_apply, Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, Rat.cast_natCast, Rat.cast_intCast] at k
   rwa [k, Int.cast_natCast, inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 d0.ne')] at this
-theorem integral_of_monic_relation (hp : p.Prime) {α : SquareMatrix n ℚ} (h : MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators α)) (k : ℕ) : (∃ A, queryKey A = (p ^ k : ℚ) • α) → ∃ A, queryKey A = α := by
+theorem integral_of_monic_relation (hp : p.Prime) {α : SquareMatrix n ℚ} (h : MultiIndex2 v.V.toSubring (ratMatrixToComplex α)) (k : ℕ) : (∃ A, queryKey A = (p ^ k : ℚ) • α) → ∃ A, queryKey A = α := by
   induction k with
   | zero => simp
   | succ k ih =>
@@ -318,7 +318,7 @@ theorem eqv_of_dvd {α β : SquareMatrix n ℚ} {N : ℕ} (d : N ∣ M) (h : Eqv
   let ⟨k, A, e⟩ := h; let ⟨c, b⟩ := d
   ⟨k, (c : ℤ) • A, by rw [e, castMatrix_zsmul, smul_smul, b]; push_cast; rfl⟩
 theorem exists_mem_principalCongruence_eq_mul (hp : p.Prime) (c : M.Coprime p) {j j' : ℕ} (h : IsBoundedIsogeny D D (p ^ j) α) (h' : IsBoundedIsogeny D D (p ^ j') β) (e : Eqv p M α β)
-    (m : MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators (α⁻¹ * β))) (m' : MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators (β⁻¹ * α))) : ∃ γ ∈ D.level2 M, β = α * queryKey γ.1 := by
+    (m : MultiIndex2 v.V.toSubring (ratMatrixToComplex (α⁻¹ * β))) (m' : MultiIndex2 v.V.toSubring (ratMatrixToComplex (β⁻¹ * α))) : ∃ γ ∈ D.level2 M, β = α * queryKey γ.1 := by
   have k := isogeny_trans (admissible_inv h) h'
   obtain ⟨-, -, -, -, a, b⟩ := absoluteHeight_iff.1 k
   rw [← pow_add, Nat.cast_pow] at a b
@@ -328,7 +328,7 @@ theorem exists_mem_principalCongruence_eq_mul (hp : p.Prime) (c : M.Coprime p) {
   refine ⟨γ, Subgroup.subset_closure ⟨g, sameValueAt_of_eqv c ?_⟩, by rw [a, ← mul_assoc, admissible_mul_inv h, one_mul]⟩
   rw [a, castMatrix_one3, ← admissible_inv_mul h]
   exact eqv_mul_left (absoluteHeight_iff.1 h).2.2.2.2.2 (eqv_symm e)
-theorem exists_int_matrix_eq_prime_smul (hp : p.Prime) {j : ℕ} (h : IsBoundedIsogeny D D (p ^ j) α) (k : MultiIndex2 v.V.toSubring ((p : ℂ) • criterion_of_coordinate_denominators α)) : ∃ A, queryKey A = (p : ℚ) • α :=
+theorem exists_int_matrix_eq_prime_smul (hp : p.Prime) {j : ℕ} (h : IsBoundedIsogeny D D (p ^ j) α) (k : MultiIndex2 v.V.toSubring ((p : ℂ) • ratMatrixToComplex α)) : ∃ A, queryKey A = (p : ℚ) • α :=
   let ⟨A, e⟩ := (absoluteHeight_iff.1 h).2.2.2.2.1
   integral_of_monic_relation hp (fun i j => by simpa using k i j) j ⟨(p : ℤ) • A, by rw [castMatrix_zsmul, e, smul_comm]; push_cast; rfl⟩
 theorem eventually_entries_mem_lift_of_algebraic {l m : Type} [Finite l] [Finite m] {A : Matrix l m ℂ} (h : MultiIndex2 AlgNumbers.toSubalgebra.toSubring A) : FunctionalTranscendence fun _ v => MultiIndex2 (IsRootOfBoundedPoly v) A :=

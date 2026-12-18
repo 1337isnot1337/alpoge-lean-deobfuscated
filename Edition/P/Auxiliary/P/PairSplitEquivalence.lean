@@ -12,7 +12,7 @@ public import P.Auxiliary.A.AdmissiblePathPairAsymptotics
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.DepthStep2
+namespace AuxiliaryTheory.GrowthScaleModels.DepthStep2
 
 variable {R : GrowthScale} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess} {z : σ → ℕ → ℝ} {α γ : σ}
 
@@ -84,4 +84,4 @@ theorem nondeg_transvect (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) {χ
     linarith
   linarith [mul_le_mul_of_nonneg_left (not_lt.1 hle) (abs_nonneg (χ i : ℝ))]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.DepthStep2
+end AuxiliaryTheory.GrowthScaleModels.DepthStep2

@@ -18,7 +18,7 @@ noncomputable section
 namespace ShimuraComponentBounds.E
 open Matrix PureShimura2 PureShimura2.L MixedShimura3 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Filter
 open MixedShimura3.S hiding exists_symplectic_basis_of_nondegenerate2 ArithmeticCompatibleForms
-open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy hasBoundedCoords FiniteCoords lexKey realOrder)
+open PureShimuraBounds2 (ScaleAtLeast65536 A flagWeightsSatisfy hasBoundedCoords FiniteCoords lexKey realOrder)
 open Siegel2 (SymplecticIndex MatrixFamily)
 open MixedShimura2 (toSubmodule2 LieBlockAlgebraStatement)
 variable {s : Sc} {n m g r i j l R : ℕ} {D : ActionCompatibilityData n} {K σ τ : Type} [Field K] [CharZero K] [Fintype σ] [Fintype τ]
@@ -114,6 +114,6 @@ theorem bounded_section_of_symplectic_data [levelPowerOperator s g 0] [levelPowe
   have : smallCols ℚ s (k.v ℚ x) 30 := ⟨degreeBlock s _ (b := of fun i j => (k.E j *ᵥ x) i)⟩
   have : smallCols ℚ s (k.a ℚ x) 30 := ⟨degreeBlock s _ (b := ∑ j, k.E j * ad D.L ℚ x * k.F j - slotDegree D ℚ x • 1)⟩
   have : smallCols ℚ s (-slotDegree D ℚ x) 30 := ⟨degreeBlock s _⟩
-  have : levelPowerOperator s g 30 := ⟨o097893 s _ _⟩
+  have : levelPowerOperator s g 30 := ⟨le_affineLineGrading_of_le s _ _⟩
   exact ⟨inferInstance, hCompat7 (i := 30)⟩
 end ShimuraComponentBounds.E

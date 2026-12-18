@@ -28,7 +28,7 @@ theorem finite_bounded_admissible_lie (N : ℕ) : {𝔨 | SizeAtMost2 𝔨 N ∧
   refine k.induction_on (p := fun K => {𝔨 | SizeAtMost2 𝔨 N ∧ ∃ T ∈ K, IsAdmissibleExtension 𝔨 T}.Finite) (by simp)
     (fun _ _ u v => v.subset fun _ ⟨i, T, m, j⟩ => ⟨i, T, u m, j⟩)
     (fun _ _ u v => (u.union v).subset fun _ ⟨i, T, m, j⟩ => m.imp (fun m => ⟨i, T, m, j⟩) fun m => ⟨i, T, m, j⟩) fun T₀ m => ?_
-  choose δ hδ hEventually35 using fun γ => hCoordBounds.controlled_approx_of_same_point a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput γ (s m)
+  choose δ hδ hEventually35 using fun γ => ParabolicLieAlgebraBounds.exists_subfamily_eventually_isReducedMixedPoint a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput γ (s m)
   refine ⟨_, (((G.eventually_all.2 fun γ _ => hEventually35 γ).filter_mono (nhdsWithin_mono _ s)).and self_mem_nhdsWithin),
     (G.finite_toSet.biUnion fun γ _ => f.biUnion (t := fun 𝔫 => {𝔨 | HasBoundedDuplicationModel (intToRat (δ γ).1) 𝔨 𝔫}) fun 𝔫 _ => Set.Subsingleton.finite
       fun 𝔨 h hSub h' => LieSubalgebra.ext _ _ fun A => (h A).trans (h' A).symm).subset fun 𝔨 ⟨i, T, ⟨u, v⟩, j⟩ => ?_⟩
@@ -37,14 +37,14 @@ theorem finite_bounded_admissible_lie (N : ℕ) : {𝔨 | SizeAtMost2 𝔨 N ∧
   obtain ⟨t, -, t'⟩ := eq_zero_of_posDef_adjoint_trace a.G a.l (hδ γ) e
   exact Set.mem_biUnion g1 (Set.mem_biUnion ((h 𝔫 _ (u γ g1 c g2) (t N i)).1 ((t' T j.1).2.1 j)) e)
 theorem finite_translates_meeting {𝔩 : Siegel2.Lie (g + r)} {T : CoordinateFamily (g + r)} (n : TorsionMatrixCompatibility 𝔩 T) :
-    {Z | (∃ γ, FixesLowVectors γ ∧ Z = Siegel2.act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T) ∧ (Z ∩ K).Nonempty}.Finite := by
+    {Z | (∃ γ, FixesLowVectors γ ∧ Z = Siegel2.act2 γ.1 '' lieLocus 𝔩 T) ∧ (Z ∩ K).Nonempty}.Finite := by
   obtain ⟨hOrbitFirst, hOrbitSecond, -, hOrbitLast⟩ := a.l.orbitEquiv g r g r
   obtain ⟨𝔭, p, q⟩ := (a.l.hMatrixInput g r).2.1
   have m := (q T n.1).1.admissible_inf_normalizer a.l n
   have le : 𝔩 ≤ 𝔭 ⊓ 𝔩.normalizer := le_inf (fun A u => (p A).2 (n.2.1 A u)) 𝔩.le_normalizer
   obtain ⟨𝔥, h⟩ := hOrbitLast _ 𝔩 _ m.2.1 le inf_le_right le_rfl
   obtain ⟨N, z⟩ := (a.l.closureProp _ _).1 𝔥
-  have h' : ∀ X ∈ scheme_bound_of_auxiliary_inputs 𝔩 T, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal T X) := fun X u => (h _).2 ⟨T, X, rfl, m, m.mem_lie_domain_iff_admissible.1 (locus_mono le T u), u⟩
+  have h' : ∀ X ∈ lieLocus 𝔩 T, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal T X) := fun X u => (h _).2 ⟨T, X, rfl, m, m.mem_lie_domain_iff_admissible.1 (locus_mono le T u), u⟩
   refine ((finite_bounded_admissible_lie a (K := reindexedBlockDiagonal T '' K) (Set.image_subset_iff.2 fun X u => (hOrbitFirst T X).1.2 ⟨n.1, s u⟩) (k.image
     ((continuous_const.matrix_fromBlocks continuous_const continuous_const continuous_id).matrix_reindex _ _)) N).image
       fun 𝔪 => {X | IsAdmissibleExtension 𝔪 (reindexedBlockDiagonal T X)}).subset ?_
@@ -53,7 +53,7 @@ theorem finite_translates_meeting {𝔩 : Siegel2.Lie (g + r)} {T : CoordinateFa
   simp only [arithmeticAction_one_apply] at d'
   obtain ⟨𝔪, e⟩ := exists_conjugate_lie2 a.G δ 𝔥
   obtain ⟨t, -, t'⟩ := eq_zero_of_posDef_adjoint_trace a.G a.l d e
-  have w : ∀ X ∈ Siegel2.act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T, IsAdmissibleExtension 𝔪 (reindexedBlockDiagonal T X) := Set.forall_mem_image.2 fun X u =>
+  have w : ∀ X ∈ Siegel2.act2 γ.1 '' lieLocus 𝔩 T, IsAdmissibleExtension 𝔪 (reindexedBlockDiagonal T X) := Set.forall_mem_image.2 fun X u =>
     d' T n.1 X u.1 ▸ (t' _ (h' X u).1).2.1 (h' X u)
   refine ⟨𝔪, ⟨t N z, _, ⟨X, v', rfl⟩, w X v⟩, Set.ext fun X => ⟨fun u => ?_, w X⟩⟩
   have i := h' T (mem_own_lie_domain 𝔩 n.1)
@@ -90,7 +90,7 @@ theorem local_finiteness_of_translates (y : LieAndAnalyticInputs) (t : frameTran
       rw [mu, ← (e2 z m).2]
       exact ((LinearGroup.isChartPlace.action_pair_concat 1 δ _ _).trans (congrArg₂ _ (o _) (congrArg _ (o _)))).symm
     generalize LinearGroup.isChartPlace.pair2 B.e 1 δ * η = η at hMulMem hFlipModularAct
-    have j : ∀ z ∈ modularAction γ δ '' scheme_bound_of_auxiliary_inputs l x, z.1 ∈ Siegel2.act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1 ∧ B.flipFirstBlock z ∈ act2 η '' B.E.scheme_bound_of_auxiliary_inputs l.2 (B.flipFirstBlock x) :=
+    have j : ∀ z ∈ modularAction γ δ '' pairedLocus l x, z.1 ∈ Siegel2.act2 γ.1 '' MixedShimura2.lieLocus l.1 x.1 ∧ B.flipFirstBlock z ∈ act2 η '' B.E.subspaceSlice l.2 (B.flipFirstBlock x) :=
       Set.forall_mem_image.2 fun z m => ⟨⟨_, m.1, rfl⟩, _, m.2, (hFlipModularAct z (mem_domain_of_paired_point m.1.1 m.2.1)).symm⟩
     refine ⟨_, ⟨⟨γ, u, rfl⟩, _, (j z w).1, z, w', rfl⟩, _, ⟨⟨η, hMulMem, rfl⟩, _, (j z w).2, z, w', rfl⟩,
       Set.ext fun z => ⟨fun ⟨⟨T, p, e⟩, q, p', e'⟩ => ?_, j z⟩⟩
@@ -99,7 +99,7 @@ theorem local_finiteness_of_translates (y : LieAndAnalyticInputs) (t : frameTran
     replace e' := congrArg (act2 η⁻¹) (e'.trans (hFlipModularAct _ ⟨p.1, m⟩))
     rw [← mu, ← mu, inv_mul_cancel, o, o] at e'
     exact ⟨_, ⟨p, e' ▸ p'⟩, rfl⟩
-  · convert (isClosed_closure.preimage continuous_fst (t := closure (MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1))).inter
+  · convert (isClosed_closure.preimage continuous_fst (t := closure (MixedShimura2.lieLocus l.1 x.1))).inter
       ((c.sub (continuousOn_const (c := B.flipFirstBlock x))).preimage_isClosed_of_isClosed k.isClosed (project2 l.2).closed_of_finiteDimensional) using 1
     exact Set.ext fun z => ⟨fun u => ⟨subset_closure u.1.1, u.2, u.1.2.2⟩,
       fun u => ⟨⟨(a.l.hPartitionInput g r _ _ n.1).2.2.1 _ (s u.2.1).1 u.1, paired_point_mem_domain (s u.2.1), u.2.2⟩, u.2.1⟩⟩

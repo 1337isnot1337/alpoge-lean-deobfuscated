@@ -22,7 +22,7 @@ def Q (k : ℕ) (e : SquareMatrix D.n ℝ) (η θ : Vec2 D.n ℝ → Fin r → �
 include H K in
 theorem exists_rational_auto_of_conj (cm : IsogenyImageLevelCompatibility) (hEmbedding6 : IsCompactFactorProjection D e) (s : T.σ = .refl ℂ) {Γ : Subgroup (IntGL D.n)} (i : Γ.relIndex (D.level2 3) ≠ 0)
     (p : ∀ γ ∈ Γ, γ ∈ D.level2 3 → ∃ β ∈ D.level2 3, T.h * domainActionMatrix D γ * e.map ofReal = domainActionMatrix D β * T.h * e.map ofReal) :
-    ∃ a, padicGL D a ∧ criterion_of_coordinate_denominators D a * e.map ofReal = T.h * e.map ofReal ∧ realMatrix a *ᵥ T.y = T.y' := by
+    ∃ a, padicGL D a ∧ ratMatrixToComplex D a * e.map ofReal = T.h * e.map ofReal ∧ realMatrix a *ᵥ T.y = T.y' := by
   obtain ⟨c, a1, a2, a3, hCSpec, -⟩ := (H.hBlockEnd D K T).2.2.2.2.2.2.1
   rw [s] at a1 hCSpec
   replace hCSpec : c.h = T.h⁻¹ := hCSpec
@@ -34,9 +34,9 @@ theorem exists_rational_auto_of_conj (cm : IsogenyImageLevelCompatibility) (hEmb
       mul_nonsing_inv_cancel_right _ _ u, z β b.1, ← mul_assoc, ← hCSpec, commute_ofReal_of_refl H hEmbedding6 a1]⟩
   have q' := ((H.el D).2.1 a q).1
   have hKSpec := scaleFactor5.K.realMatrix_mul_realMatrix_inv q.1
-  replace p1 : e.map ofReal * criterion_of_coordinate_denominators D a = _ := (Matrix.map_mul (f := ofRealHom)).symm.trans p1
+  replace p1 : e.map ofReal * ratMatrixToComplex D a = _ := (Matrix.map_mul (f := ofRealHom)).symm.trans p1
   refine ⟨_, q', ?_, by rw [← a3, ← p2, mulVec_mulVec, mul_eq_one_comm.1 hKSpec, one_mulVec, a2]⟩
-  have hMulInv : criterion_of_coordinate_denominators D a * criterion_of_coordinate_denominators D a⁻¹ = 1 := (Matrix.map_mul (f := ofRealHom)).symm.trans
+  have hMulInv : ratMatrixToComplex D a * ratMatrixToComplex D a⁻¹ = 1 := (Matrix.map_mul (f := ofRealHom)).symm.trans
     ((congrArg (·.map ofReal) hKSpec).trans (Matrix.map_one _ ofReal_zero ofReal_one))
   rw [← mul_one (T.h * _), ← hMulInv, ← mul_assoc, mul_assoc T.h, p1, hCSpec, ← mul_assoc, commute_ofReal_of_refl H hEmbedding6 s, mul_nonsing_inv_cancel_right _ _ u,
     expMap K H T hEmbedding6 q']
@@ -85,18 +85,18 @@ theorem disc_lifting_criterion_holds (la : existsGoodWronskianScalar) (cm : Isog
     obtain ⟨β, hScaledNLeK, -, hTagCapacity, -⟩ := exists_congruence_relating_pairs H B hEmbedding6 hKTheta (u1.trans (v1.trans t1.symm)) hLeMul3 fun i =>
       congr_eqOn2 H (hUSpec _ _ _ (v3 i)) (fun x hx => by rw [action_realMatrix_cast]; exact hΓ γ m i x hx) fun _ _ => rfl
     exact ⟨β, hScaledNLeK, by rw [← hTagCapacity t1, u4, ← complexMatrix_intMatrix_eq, mul_assoc, mul_assoc, expMap K H T hEmbedding6 (congruence_mem_admissible H hMem), ← mul_assoc, ← mul_assoc, hVSpec]⟩
-  have ch := (H.f670928 D e hEmbedding6).2.2.1 c he
+  have ch := (H.compact_projection_laws D e hEmbedding6).2.2.1 c he
   have l1 : K.lam T ^ k = 1 := mul_right_cancel₀ (pow_ne_zero k (H.hBlockEnd D K c).1) (by
     rw [← mul_pow, hTSpec, one_mul]
     exact la D K k r θ B _ θ (fun x hx => (t x hx).2) _ d _ c ⟨s, rfl, hGSpec⟩ ⟨rfl, rfl, hCond⟩)
   refine ⟨a, hAMem, by rw [← t2, a2, hEstimate13], by rw [← zilber_pink_of_orthogonal_to_both, mul_assoc, mul_assoc, ch, ← mul_assoc, ← mul_assoc, a1], fun j f f' J =>
     (both_finiteness_of_orthogonality _ _ _ _ J).1 ((((H.hBlockEnd D K T).2.2.2.2.2.2.2.2.1 t1).2 _ _ _).2 ⟨hEstimate13 ▸ (properties_and_iff H J).2.1,
       eventually_mem_nhdsWithin.mono fun x hx => ?_⟩)⟩
-  obtain ⟨hTraceBounds, hTopGram⟩ := ((H.f670928 D e hEmbedding6).2.2.2 x hx).1 _ _ a1
-  rw [pow_mul, l1, one_pow, one_smul, ← slash_eq_of_admissible K H hAMem hx, effective_etale_lifting_of_growth, effective_etale_lifting_of_growth, hTraceBounds, hTopGram]
+  obtain ⟨hTraceBounds, hTopGram⟩ := ((H.compact_projection_laws D e hEmbedding6).2.2.2 x hx).1 _ _ a1
+  rw [pow_mul, l1, one_pow, one_smul, ← slash_eq_of_admissible K H hAMem hx, weightedPullback, weightedPullback, hTraceBounds, hTopGram]
 
 omit H B in
-theorem hGlb (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (f670928 : CompactProjectionLaws) (it : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (un : PolyGrowthCongruentIsUnipotent) (ignoreExtra : ContinuationAlongContractible) (shiftedVertexProduct : TraceBallsContractibleAndCovering) (el : SpecialPointStructure2)
-    (la : existsGoodWronskianScalar) (cm : IsogenyImageLevelCompatibility) : discLiftingCriterion := disc_lifting_criterion_holds ⟨cn, hcLe2, hBlockEnd, f670928, it, rk, un, ignoreExtra, shiftedVertexProduct, el⟩ la cm
+theorem hGlb (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (hCompactProjection : CompactProjectionLaws) (it : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (un : PolyGrowthCongruentIsUnipotent) (ignoreExtra : ContinuationAlongContractible) (shiftedVertexProduct : TraceBallsContractibleAndCovering) (el : SpecialPointStructure2)
+    (la : existsGoodWronskianScalar) (cm : IsogenyImageLevelCompatibility) : discLiftingCriterion := disc_lifting_criterion_holds ⟨cn, hcLe2, hBlockEnd, hCompactProjection, it, rk, un, ignoreExtra, shiftedVertexProduct, el⟩ la cm
 
 end PureShimura2.scaleFactor5.DominatesLogIterates

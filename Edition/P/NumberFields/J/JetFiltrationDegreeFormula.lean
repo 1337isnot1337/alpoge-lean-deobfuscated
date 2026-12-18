@@ -18,8 +18,8 @@ variable (A : LocalExpansionData) {ι κ : Type} [Fintype ι] [Fintype κ]
 theorem deg_eq_of_mem_reindex (e : ι ≃ κ) {S : A.M.Sub ι} (hS : A.B.toEquivariantModel.Generated S) {T : A.M.Sub κ}
     (h : ∀ x, x ∈ T.1 ↔ (fun i => x (e i)) ∈ S.1) : A.dg.deg T = A.dg.deg S := by
   rw [← A.dg.reindex e S hS]
-  have act : ∀ x : ι → A.M.W, act2 A.M.W (equivMatrix A.F e) x = fun k => x (e.symm k) :=
-    arithmeticAction_of_selection_entries e.symm _ (fun k => by simp [equivMatrix]) fun k i hi => by
+  have act : ∀ x : ι → A.M.W, matrixAction A.M.W (equivMatrix A.F e) x = fun k => x (e.symm k) :=
+    matrixAction_of_selection_entries e.symm _ (fun k => by simp [equivMatrix]) fun k i hi => by
       simp only [equivMatrix, ite_eq_right_iff, one_ne_zero, imp_false]
       exact fun he => hi (by rw [← he, Equiv.symm_apply_apply])
   refine congrArg _ (ext2 fun x => (h x).trans ?_)
@@ -65,7 +65,7 @@ theorem deg_sigmaTensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.B.toEquivariantM
     A.dg.deg (LocalModels.productSub U) = ∑ j, A.dg.deg (U j) := by
   rw [← deg_stack A ι U h]
   refine deg_eq_of_mem_reindex A (Equiv.uniqueProd ι Unit) (SubmoduleModel.Generated.stack h) fun x => ?_
-  rw [mem_pi2, LocalModels.mem_sigmaTensor_iff]
+  rw [mem_pi2, LocalModels.mem_productSub_iff]
   rfl
 
 theorem D_eq_neg_sum_indexWeight_of_integerStep (y : A.M.F) {R : ℕ} (hy : IsIntegerStep y R) :

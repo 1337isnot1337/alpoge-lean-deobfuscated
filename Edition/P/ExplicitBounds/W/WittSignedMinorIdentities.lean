@@ -204,7 +204,7 @@ private theorem exists_bounded_minor_row_combination {N : ℕ} (y : Fin (N - 1) 
     · rw [Pi.single_apply]
       split_ifs
       · exact WittAuxiliary.HasWittDegreeBound.one2.mono (weight_filtration_monotone p K m) zero_le_one
-      · exact WittAuxiliary.HasWittDegreeBound.topPath
+      · exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
     · exact witt_variables_degree_bound p K m _
   · have hCoeffSumOffDiag : ∀ i, i ≠ j₁ → ∑ b, ((-1) ^ (j₁ : ℕ) * A.adjugate j' b).coeff 0 *
         (wittVariables p (fun _ : ι => m + 1) K (y b i)).coeff 0 =

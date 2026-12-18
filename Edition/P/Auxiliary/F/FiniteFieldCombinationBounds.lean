@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
@@ -50,7 +50,7 @@ theorem exists_shear_error_bound {σ : Type} [Fintype σ] [DecidableEq σ] {α �
   set T := Finset.univ.map ⟨fun v => reduceModPrime (N v), hN⟩
   have hT : T.card = k := by simp [T]
   have hMainAux := decomposed_pair_estimate 𝒥 hE hNonzero hK hη hLambda hl
-    (fun x m => by simp only [importedHeightGapProof, tail_sum_patch_weights, hb, sub_self]) hc (hs η Λ) (T := T) (hT ▸ hk) s
+    (fun x m => by simp only [levelDifference, tail_sum_patch_weights, hb, sub_self]) hc (hs η Λ) (T := T) (hT ▸ hk) s
   simp only [hT] at hMainAux
   have := combined_error_le_geometric (n := n) (k := k) (p := p) (by positivity : (0 : ℝ) ≤ ∑ q, (a q : ℝ))
     (card_mul_bound_nonneg hη hLambda hl) ((norm_point_combine_le T _ s).trans
@@ -66,4 +66,4 @@ theorem exists_shear_error_bound {σ : Type} [Fintype σ] [DecidableEq σ] {α �
     (fun t => 𝒥.comb (joinedRays E α γ t) (patchState η Λ a)) s) (comb_update_eq_shear_of_shifted_tail_le hE hNonzero 𝒥 hβ h' hLevelLe)).symm
   rw [norm_sq_comb_eq_triple_form 𝒥 hE, hm]
   linarith
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

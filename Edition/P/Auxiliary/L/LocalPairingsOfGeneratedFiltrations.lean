@@ -108,7 +108,7 @@ omit [Infinite K] in
 private theorem frobeniusScale_pos : (0 : ℝ) < Λ.Q f := NNReal.coe_pos.2 (Λ.qpow_pos f)
 
 private theorem local_pairing_smul_eq_mul (c : SaturatedFiltration M) (f : ℕ) (s : OnePoint K) (z : M.F) :
-    c.localPairing (chartMatrix (Λ.exists_root_of_pow_eq f s)) (Λ.Q f • z) = Λ.Q f * ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) := by
+    c.localPairing (chartMatrix (Λ.onePointInverseIterate f s)) (Λ.Q f • z) = Λ.Q f * ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) := by
   rw [SaturatedFiltration.localPairing_generatedFiltration, mul_div_cancel₀ _ (frobeniusScale_pos f).ne']
 
 private theorem sqrt_self_pairing_eq_norm_from_zero (c : SaturatedFiltration M) (f : ℕ) : √(c.genericInner c) = norm2 (c.generatedFiltration Λ f) := by
@@ -119,9 +119,9 @@ private theorem generic_dist_eq_generated_dist : c.genericDist c' = dist (c.gene
     ← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) c c' f, MetricCone.inner_self, MetricCone.inner_self, ← MetricCone.dist_sq_eq_norm_sq_sub_inner,
     Real.sqrt_sq dist_nonneg]
 
-private theorem genericFiber_eq : c.eval2 (kernelVector (chartMatrix (Λ.exists_root_of_pow_eq f s))) = (c.generatedFiltration Λ f).eval2 s := by
+private theorem genericFiber_eq : c.eval2 (kernelVector (chartMatrix (Λ.onePointInverseIterate f s))) = (c.generatedFiltration Λ f).eval2 s := by
   rw [SaturatedFiltration.genericFiber_generatedFiltration]
-  rcases kernelVector_chartMatrix_eq_or_neg (Λ.exists_root_of_pow_eq f s) with e | e
+  rcases kernelVector_chartMatrix_eq_or_neg (Λ.onePointInverseIterate f s) with e | e
   · rw [e]
   · rw [e]
     refine Filtration2.ext (funext fun a => ?_)
@@ -132,13 +132,13 @@ private theorem genericFiber_eq : c.eval2 (kernelVector (chartMatrix (Λ.exists_
 private theorem tendsto_generic_fiber_inner :
     Tendsto (fun v : OnePoint K => pairing2 z (c.eval2 (point2 v))) cofinite
       (𝓝 (pairing2 (ProjectiveFiltration.constantLift Λ z) (c.generatedFiltration Λ f))) := by
-  have lim : Tendsto (fun v => pairing2 z (c.eval2 (point2 (Λ.exists_root_of_pow_eq f v)))) cofinite
+  have lim : Tendsto (fun v => pairing2 z (c.eval2 (point2 (Λ.onePointInverseIterate f v)))) cofinite
       (𝓝 (pairing2 (ProjectiveFiltration.constantLift Λ z) (c.generatedFiltration Λ f))) :=
     (ProjectiveFiltration.tendsto_gram_genericFiber (ProjectiveFiltration.constantLift Λ z) (c.generatedFiltration Λ f)).congr fun v => by
       rw [ProjectiveFiltration.genericFiber_constantLift, SaturatedFiltration.genericFiber_generatedFiltration]
   have ne : (cofinite : Filter (OnePoint K)).NeBot :=
     @cofinite_neBot _ (Infinite.of_injective ((↑) : K → OnePoint K) OnePoint.coe_injective)
-  have inj : Function.Injective (Λ.exists_root_of_pow_eq f) :=
+  have inj : Function.Injective (Λ.onePointInverseIterate f) :=
     Function.LeftInverse.injective (g := Λ.up f) (Λ.up_down2 f)
   obtain ⟨r, hr⟩ := c.exists_limit_gram_generic_fiber z
   rwa [tendsto_nhds_unique' ne (hr.comp inj.tendsto_cofinite) lim] at hr
@@ -149,32 +149,32 @@ theorem is_finite_basic_box :
   have hr : Tendsto (fun v => pairing2 (Λ.Q f • z') (c.eval2 (point2 v))) cofinite
       (𝓝 (Λ.Q f * pairing2 (ProjectiveFiltration.constantLift Λ z') (c.generatedFiltration Λ f))) := by
     simpa only [MetricCone.inner_smul_left2] using (tendsto_generic_fiber_inner c f z').const_mul (Λ.Q f : ℝ)
-  have h := SaturatedFiltration.local_pairing_add_limit_le (projective_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) c (Λ.Q f • z) (Λ.Q f • z') hr
+  have h := SaturatedFiltration.local_pairing_add_limit_le (projective_matrix_det_ne_zero (Λ.onePointInverseIterate f s)) c (Λ.Q f • z) (Λ.Q f • z') hr
   rw [← MetricCone.smul_box, local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, ← mul_add] at h
   exact le_of_mul_le_mul_left h (frobeniusScale_pos f)
 
 theorem local_pairing_le_fiber_inner : ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) ≤ pairing2 z ((c.generatedFiltration Λ f).eval2 s) := by
-  have h := SaturatedFiltration.local_pairing_le_fiber_gram (projective_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) c (Λ.Q f • z)
+  have h := SaturatedFiltration.local_pairing_le_fiber_gram (projective_matrix_det_ne_zero (Λ.onePointInverseIterate f s)) c (Λ.Q f • z)
   rw [local_pairing_smul_eq_mul, genericFiber_eq, MetricCone.inner_smul_left2] at h
   exact le_of_mul_le_mul_left h (frobeniusScale_pos f)
 
 theorem local_pairing_mixed_sub_le : (ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z' (c.generatedFiltration Λ f)) -
     (ProjectiveFiltration.localPairing s z (c'.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z' (c'.generatedFiltration Λ f)) ≤
       dist z z' * dist (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f) := by
-  have h := SaturatedFiltration.local_pairing_mixed_diff_le (projective_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) c c' (Λ.Q f • z) (Λ.Q f • z')
+  have h := SaturatedFiltration.local_pairing_mixed_diff_le (projective_matrix_det_ne_zero (Λ.onePointInverseIterate f s)) c c' (Λ.Q f • z) (Λ.Q f • z')
   rw [local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, MetricCone.dist_smul_smul, generic_dist_eq_generated_dist] at h
   exact le_of_mul_le_mul_left (by linear_combination h) (frobeniusScale_pos f)
 
 theorem local_pairing_sub_le_dist_mul_norm2 :
     ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z' (c.generatedFiltration Λ f) ≤ dist z z' * norm2 (c.generatedFiltration Λ f) := by
-  have h := SaturatedFiltration.local_pairing_sub_le_dist_mul_norm (projective_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) c (Λ.Q f • z) (Λ.Q f • z')
+  have h := SaturatedFiltration.local_pairing_sub_le_dist_mul_norm (projective_matrix_det_ne_zero (Λ.onePointInverseIterate f s)) c (Λ.Q f • z) (Λ.Q f • z')
   rw [local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, MetricCone.dist_smul_smul, sqrt_self_pairing_eq_norm_from_zero] at h
   exact le_of_mul_le_mul_left (by linear_combination h) (frobeniusScale_pos f)
 
 theorem geodesic_concave_local_pairing : isGeodesicConcave fun z => ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) := by
   intro x y t ht
   beta_reduce
-  have h := SaturatedFiltration.local_pairing_concave (projective_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) c (Λ.Q f • x) (Λ.Q f • y) t ht
+  have h := SaturatedFiltration.local_pairing_concave (projective_matrix_det_ne_zero (Λ.onePointInverseIterate f s)) c (Λ.Q f • x) (Λ.Q f • y) t ht
   rw [← MetricCone.smul_geodesic _ _ _ ht, local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, local_pairing_smul_eq_mul] at h
   exact le_of_mul_le_mul_left (by linear_combination h) (frobeniusScale_pos f)
 
@@ -182,7 +182,7 @@ theorem inner_sub_radical_le_pairing_sub : pairing2 (c.generatedFiltration Λ f)
     2 * (ProjectiveFiltration.localPairing s z' (c.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f))) * norm2 (c'.generatedFiltration Λ f) ≤
       ProjectiveFiltration.localPairing s z' (c'.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z (c'.generatedFiltration Λ f) := by
   have hQ := frobeniusScale_pos (Λ := Λ) f
-  have h := SaturatedFiltration.local_pairing_difference_lower_bound (projective_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) (rescale5 c _ hQ) c' (Λ.Q f • z) (Λ.Q f • z')
+  have h := SaturatedFiltration.local_pairing_difference_lower_bound (projective_matrix_det_ne_zero (Λ.onePointInverseIterate f s)) (rescale5 c _ hQ) c' (Λ.Q f • z) (Λ.Q f • z')
   rw [← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) _ _ f, ← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) _ _ f,
     local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, local_pairing_smul_eq_mul, generated_filtration_rescale c (Λ.qpow_pos f), MetricCone.inner_smul_left2,
     MetricCone.inner_self, MetricCone.normOf_smul, MetricCone.dist_smul_smul, local_pairing_smul_right, local_pairing_smul_right, sqrt_self_pairing_eq_norm_from_zero c' f,

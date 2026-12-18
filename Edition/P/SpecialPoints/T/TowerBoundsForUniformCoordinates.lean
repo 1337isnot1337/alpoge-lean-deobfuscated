@@ -9,7 +9,7 @@ import P.SpecialPoints.A.AckermannIterationScaleCalculus
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.F.hMulLe17
+namespace PureShimuraBounds2.F.TowerBounds
 open PureShimura2 PureShimura2.Datum2
 variable {a b k t x κ : ℕ}
 
@@ -27,9 +27,9 @@ theorem pow_le_slot_degree_two (h : 4 ≤ t) (l : k ≤ t) : t ^ k ≤ slotDegre
   induction t, h using Nat.le_induction with
   | base => decide
   | succ t u v => rw [pow_succ]; nlinarith
-theorem discriminant_estimates_le_bound (n δ e : ℕ) (h : 16 ≤ b) (l : 8 * b ≤ κ) (l' : a < κ) :
-    (a + 1) * (slotDegree 3 b * (local_constancy_of_analytic_ring n b (a * δ + 1) (16 * b * e) + 1)) ^ 8 ≤ SampleDomain n κ δ e := by
-  unfold local_constancy_of_analytic_ring SampleDomain
+theorem mul_pow_le_sampleDomain (n δ e : ℕ) (h : 16 ≤ b) (l : 8 * b ≤ κ) (l' : a < κ) :
+    (a + 1) * (slotDegree 3 b * (countingSlotDegree n b (a * δ + 1) (16 * b * e) + 1)) ^ 8 ≤ SampleDomain n κ δ e := by
+  unfold countingSlotDegree SampleDomain
   have u : a * δ + 1 + 16 * b * e + b ≤ (δ + e + κ) ^ 3 := by
     have := Nat.mul_le_mul_right δ l'.le
     have := Nat.mul_le_mul_right e l
@@ -56,12 +56,12 @@ theorem uniform_coordinate_bounds_mono {C} (h : UniformCoordinateBounds L J θ M
       rcases (C δ 1 * d).eq_zero_or_pos with y | y
       · rw [y, Nat.cast_zero, zero_pow p.ne']; positivity
       · exact pow_le_pow_right₀ (Nat.one_le_cast.2 y) l), q.2⟩⟩⟩⟩⟩
-theorem fin (sp : SpecialStructureSpec) (fr : frameExistence2) {S : Scheme2} {D : Datum2} {θ : Fin r → Frame2 D.L D.y₀ → ℂ} (M0 : 0 < M) (hCubeMul : 3 ∣ M)
+theorem fin (sp : SpecialStructureSpec) (fr : OptimalFinitenessFromThetaBounds) {S : Scheme2} {D : Datum2} {θ : Fin r → Frame2 D.L D.y₀ → ℂ} (M0 : 0 < M) (hCubeMul : 3 ∣ M)
     (z : (S.C D).ζ M ∈ IntermediateField.adjoin ℚ {ζ}) (normExponent : ImportedModel D.L D.y₀ θ M t ζ) (w : AuxiliaryBounds D ((S.C D).θ M) θ ζ a)
-    (d : GaussianFiltrationData D M ((S.C D).θ M) b (local_constancy_of_analytic_ring D.n b)) (c : polyTorsionLevelBound D M ((S.C D).θ M) b) (h : 16 ≤ b) (q : (S.C D).r M ≤ b) (l : 8 * b ≤ κ)
+    (d : GaussianFiltrationData D M ((S.C D).θ M) b (countingSlotDegree D.n b)) (c : polyTorsionLevelBound D M ((S.C D).θ M) b) (h : 16 ≤ b) (q : (S.C D).r M ≤ b) (l : 8 * b ≤ κ)
     (l' : a < κ) : UniformCoordinateBounds D.L D.y₀ θ M ζ (SampleDomain D.n κ) κ := by
   refine uniform_coordinate_bounds_mono (uniform_bounds_of_coordinate_transfer w (fr D M _ _ _ M0 hCubeMul ((S.C D).base M M0 hCubeMul).1 ζ b _ ?_ (sp S D M M0 hCubeMul ζ z) d c h
-    ((Fintype.card_fin _).trans_le q)) fun δ e => discriminant_estimates_le_bound _ δ e h l l') (by omega) l
+    ((Fintype.card_fin _).trans_le q)) fun δ e => mul_pow_le_sampleDomain _ δ e h l l') (by omega) l
   obtain ⟨P, p0, -, p⟩ := normExponent.alg
   by_contra k
   exact p0 (algebraicIndependent_iff.1 (algebraicIndependent_unique_type_iff.2
@@ -79,9 +79,9 @@ theorem assemble_uniform_coordinate_bounds : nonuniformReduction := fun sp fr hc
   exact ⟨8 * b, r, θ, ζ, imported_model_mono normExponent (by omega), fin sp fr M0 hCubeMul z' normExponent t (d b (by omega)) (c b (by omega)) (by omega) (by omega)
     le_rfl (by omega)⟩
 
-theorem hCeilLe {F : ℕ → ℕ} (g : GroundRelation F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) (s : ℕ) : 8 * F (F (s + 65536)) ≤ ackermannBound2 s := by
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
-  have hContainsSLShift : ContainsSpecialLinear2 (F (s + 65536)) := b.trans (PureShimuraBounds2.J.le_ground_apply g _)
+theorem hCeilLe {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 18 R) (s : ℕ) : 8 * F (F (s + 65536)) ≤ ackermannBound2 s := by
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
+  have hContainsSLShift : ScaleAtLeast65536 (F (s + 65536)) := b.trans (PureShimuraBounds2.J.le_ground_apply g _)
   have u : s + 65536 ≤ ack 20 (s + 5) := by
     have := PureShimuraBounds2.J.iteration_count_le_ack (m := 19) (i := 3) (by decide) (by decide) (s + 4)
     have := lt_ack_right (19 + 1) (s + 4)
@@ -98,8 +98,8 @@ theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fu
       UniformCoordinateBounds L J θ M ζ (SampleDomain n (ackermannBound2 (ackermannBound2 s))) (ackermannBound2 (ackermannBound2 s)) from
     ⟨h, fun n L J M s a b c d e => let ⟨r, θ, ζ, u, _⟩ := h n L J M s a b c d e; ⟨r, θ, ζ, u⟩⟩
   intro n L J M s m hmProp M0 hCubeMul l
-  have g := ok.inducedMap.1.toGroundRelation
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
   have r := PureShimuraBounds2.J.le_ground_apply g
   have hBoundMono : ∀ {x}, s ≤ x → Small2 L x := fun o => ⟨hmProp.1.trans o, fun a j k => (hmProp.2 a j k).trans (Int.ofNat_le.2 o)⟩
   obtain ⟨J', hFirstCond, hSecondCond⟩ := ok.hyPos n L _ b (hBoundMono le_self_add) J m
@@ -116,4 +116,4 @@ theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fu
     (ok.hcLe2 D _ M _ sd (hSCover D) l) (by omega) ((N.nm D M _ sd l).r.trans (ok.inducedMap.1.hAtZero3 _)) (k.trans k') (by omega))
   exact ⟨q, θ', ζ, u⟩
 
-end PureShimuraBounds2.F.hMulLe17
+end PureShimuraBounds2.F.TowerBounds

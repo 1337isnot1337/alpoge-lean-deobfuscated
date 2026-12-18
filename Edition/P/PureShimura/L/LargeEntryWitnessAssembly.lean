@@ -12,7 +12,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.IntegralBoundedRelation
+namespace PureShimura2.PadicLevelBounds.IntegralBoundedRelation
 open Matrix Finset Instances3 ShiftedBaseIndex
 open L (harm ad_mul_vec_antisymm ad_smul killing_symm)
 open LinearMap (range)
@@ -24,7 +24,7 @@ variable (h : FrameworkConditions L' v R e ψ B S)
 include h
 omit h
 set_option maxHeartbeats 600000 in
-theorem large_entry_witness_of_inputs [PureShimuraBounds2.T.Sc] (structProps : structureProperties) (hNormSmul : PureShimura2.hEAux7.T.MainReduction3) (fa : PureShimura2.hEAux7.T.hasModularRealizations) (un : PureShimura2.hEAux7.T.UnipotentWordTranslation) (hReduce22 : PureShimura2.hEAux7.T.NilpotentExpEstimates) : PureShimura2.hEAux7.T.largeEntryWitnessStatement := by
+theorem large_entry_witness_of_inputs [PureShimuraBounds2.T.Sc] (structProps : structureProperties) (hNormSmul : PureShimura2.PadicLevelBounds.T.MainReduction3) (fa : PureShimura2.PadicLevelBounds.T.hasModularRealizations) (un : PureShimura2.PadicLevelBounds.T.UnipotentWordTranslation) (hReduce22 : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) : PureShimura2.PadicLevelBounds.T.largeEntryWitnessStatement := by
   intro n n'
   obtain ⟨c₀, hNormSmul⟩ := hNormSmul n n'
   refine ⟨c₀ + n * n + 3 ^ (n + n + 1), fun c hc => ?_⟩
@@ -103,7 +103,7 @@ theorem large_entry_witness_of_inputs [PureShimuraBounds2.T.Sc] (structProps : s
         ∀ a' ∈ range e.mulVecLin, logT v (B * B) a' → (∀ y ∈ Q, (u.1 *ᵥ corootSum v R ψ S - a') ⬝ᵥ killingMatrix2 L K *ᵥ y = 0) →
         ∃ u u', UniformResiduesBelowDepth L v c (range e.mulVecLin) (corootSum v R ψ S) S⁻¹ u ∧ UniformResiduesBelowDepth L v c (range e.mulVecLin) (-corootSum v R ψ S)
           (B ^ ((C₁ + 2 * C₂ + 2) * 3 ^ (n + n + 1))) u' ∧ a' = (u * u').1 *ᵥ corootSum v R ψ S := fun Q a1 a2 a3 hQCond => by
-    obtain ⟨u, p, q⟩ := fa Q fun i z => by obtain rfl : i = 0 := z; exact ⟨a1, a2, (h.controlled_approx_of_same_point a1 a3).1, hQCond⟩
+    obtain ⟨u, p, q⟩ := fa Q fun i z => by obtain rfl : i = 0 := z; exact ⟨a1, a2, (h.isBoundedApproximation_and_finrank_le a1 a3).1, hQCond⟩
     replace p := residues_mono p hLeInvS
     have p' := (hUnPos u p).2.2.1
     have t : u ∈ subspaceStabilizer L (range e.mulVecLin) := ⟨hReduce22 (hUnPos u p).1, fun y m => (hUnPos u p).2.2.2.1.le ⟨y, m, rfl⟩,
@@ -123,7 +123,7 @@ theorem large_entry_witness_of_inputs [PureShimuraBounds2.T.Sc] (structProps : s
     exact (inv_mul_le_one_of_le₀ ((pow_le_pow_left₀ s0 hsLePow _).trans (pow_le_pow_right₀ S1.le hc)) (by positivity)).trans
       (one_le_pow₀ hOneLeB)
   · obtain ⟨u, t, q, l, f⟩ := key (P v R' e ψ S) inf_le_left (fun x a => (ad_preserves_range_and_parabolic hPdSpec a).2) (fun y m s => h'.low (h'.projection_zero_of_neg_eigenvector m))
-      (h'.controlled_approx_of_same_point inf_le_left lw).2
+      (h'.isBoundedApproximation_and_finrank_le inf_le_left lw).2
     have hMulVecMemRange : u.1 *ᵥ corootSum v R ψ S ∈ range e.mulVecLin := t.2.1 _ hMemRange
     have := h'.htPos2 hMulVecMemRange fun x a y a' => by
       obtain ⟨x, p, rfl⟩ := q.ge a
@@ -150,4 +150,4 @@ theorem large_entry_witness_of_inputs [PureShimuraBounds2.T.Sc] (structProps : s
   rw [mulVecLin_apply, sub_dotProduct, killing_invariant hgMemG, ← mulVec_inv_mulVec2 u (g.1 *ᵥ y), killing_invariant t.1, ← segmentProfile, sub_eq_zero]
   exact (h.corootSum_killing_invariant m a).2 (u⁻¹ * g) (mul_mem (inv_mem t) ⟨hgMemG, hRangeInvariant g o, hRangeInvariant _ (inv_mem o)⟩)
     ⟨(G L K).mul_mem ((G L K).inv_mem t.1) hgMemG, c u g q.ge, c g u q.le⟩
-end PureShimura2.hEAux7.IntegralBoundedRelation
+end PureShimura2.PadicLevelBounds.IntegralBoundedRelation

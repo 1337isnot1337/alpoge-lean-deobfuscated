@@ -11,8 +11,8 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.Y
 open Matrix K A
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p n : ℕ} {𝔱 : ShiftedBaseIndex D.n} {X θ : SquareMatrix D.n ℚ}
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
+variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p n : ℕ} {𝔱 : RationalSubspace D.n} {X θ : SquareMatrix D.n ℚ}
 theorem inv_mem_and_lie {l : ℕ} {H : Transfer4.WeightedLieData n l} {Λ : FiniteGrowthAlgebra.AuxVar2 l} (σ : FiniteGrowthAlgebra.Std H) {F : Type} [Field F] [CharZero F] {S : Subring F} {g : SquareMatrix n F}
     (h : g ∈ FiniteGrowthAlgebra.G H Λ S) : g⁻¹ ∈ FiniteGrowthAlgebra.G H Λ S ∧ Lie.isAutomorphismMatrix H.L g := by
   have γ : FiniteGrowthAlgebra.TaggedIndex H F := σ.hRelation3 le_rfl (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)).isUnit
@@ -39,36 +39,36 @@ theorem commute_of_commute_torus (g : DominatesLogIterates D 𝒞) (hX : ∀ a �
   obtain ⟨c, -, -, γ⟩ := s.exists_factorial_bound2
   obtain ⟨h, d, e, h0, -, sep⟩ := (γ c le_rfl ℂ (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)).isUnit).reg2
   replace u := (isUnit_iff_isUnit_det _).1 u
-  have key : ∀ {X : SquareMatrix D.n ℚ}, (∀ a ∈ g.𝔱, X * ad D.L ℚ a = ad D.L ℚ a * X) → ∀ i j, (g.P₀⁻¹ * (criterion_of_coordinate_denominators X * g.P₀)) i j ≠ 0 →
+  have key : ∀ {X : SquareMatrix D.n ℚ}, (∀ a ∈ g.𝔱, X * ad D.L ℚ a = ad D.L ℚ a * X) → ∀ i j, (g.P₀⁻¹ * (ratMatrixToComplex X * g.P₀)) i j ≠ 0 →
       g.H₀.wt i = g.H₀.wt j := fun {X} hX i j z => by_contra fun w => z (by
-    have a : criterion_of_coordinate_denominators X * ad D.L ℂ (g.P₀ *ᵥ h) = ad D.L ℂ (g.P₀ *ᵥ h) * criterion_of_coordinate_denominators X :=
-      span_le4 (W := LinearMap.eqLocus (LinearMap.mulLeft ℂ (criterion_of_coordinate_denominators X) ∘ₗ L.adLinear D.L ℂ) (LinearMap.mulRight ℂ (criterion_of_coordinate_denominators X) ∘ₗ L.adLinear D.L ℂ))
-        (fun a m => show criterion_of_coordinate_denominators X * ad D.L ℂ _ = ad D.L ℂ _ * criterion_of_coordinate_denominators X by
-          rw [← map_ad2]; exact (rat_cast_int_matrix_mulVec _ _).symm.trans ((congrArg criterion_of_coordinate_denominators (hX a m)).trans (rat_cast_int_matrix_mulVec _ _))) (t h h0)
-    have b : g.P₀⁻¹ * (criterion_of_coordinate_denominators X * g.P₀) * diagonal d = diagonal d * (g.P₀⁻¹ * (criterion_of_coordinate_denominators X * g.P₀)) := by
+    have a : ratMatrixToComplex X * ad D.L ℂ (g.P₀ *ᵥ h) = ad D.L ℂ (g.P₀ *ᵥ h) * ratMatrixToComplex X :=
+      span_le4 (W := LinearMap.eqLocus (LinearMap.mulLeft ℂ (ratMatrixToComplex X) ∘ₗ L.adLinear D.L ℂ) (LinearMap.mulRight ℂ (ratMatrixToComplex X) ∘ₗ L.adLinear D.L ℂ))
+        (fun a m => show ratMatrixToComplex X * ad D.L ℂ _ = ad D.L ℂ _ * ratMatrixToComplex X by
+          rw [← map_ad2]; exact (rat_cast_int_matrix_mulVec _ _).symm.trans ((congrArg ratMatrixToComplex (hX a m)).trans (rat_cast_int_matrix_mulVec _ _))) (t h h0)
+    have b : g.P₀⁻¹ * (ratMatrixToComplex X * g.P₀) * diagonal d = diagonal d * (g.P₀⁻¹ * (ratMatrixToComplex X * g.P₀)) := by
       rw [← e, ← nonsing_inv_mul_cancel_left _ (ad g.H₀.L ℂ h * _) u, ← Matrix.mul_assoc g.P₀, Matrix.mul_assoc, Matrix.mul_assoc, l,
-        Matrix.mul_assoc _ g.P₀, mul_nonsing_inv_cancel_left _ _ u, ← Matrix.mul_assoc (criterion_of_coordinate_denominators X), a, Matrix.mul_assoc]
+        Matrix.mul_assoc _ g.P₀, mul_nonsing_inv_cancel_left _ _ u, ← Matrix.mul_assoc (ratMatrixToComplex X), a, Matrix.mul_assoc]
     have := congrFun₂ b i j
     rw [mul_diagonal, diagonal_mul] at this
     exact (sep i j w).mul_right_eq_zero.1 (by linear_combination -this))
   have k := key fun a m => by rw [f.1.1, f.2.2 a m]
-  have col : ∀ i j, g.H₀.wt j = 0 → (g.P₀⁻¹ * (criterion_of_coordinate_denominators θ * g.P₀)) i j = (Pi.single j 1 : Vec2 D.n ℂ) i := fun i j z => by
-    have : criterion_of_coordinate_denominators θ *ᵥ (g.P₀ *ᵥ Pi.single j 1) = g.P₀ *ᵥ Pi.single j 1 :=
-      span_le4 (W := LinearMap.eqLocus (criterion_of_coordinate_denominators θ).mulVecLin LinearMap.id) (fun a m => funext fun i =>
+  have col : ∀ i j, g.H₀.wt j = 0 → (g.P₀⁻¹ * (ratMatrixToComplex θ * g.P₀)) i j = (Pi.single j 1 : Vec2 D.n ℂ) i := fun i j z => by
+    have : ratMatrixToComplex θ *ᵥ (g.P₀ *ᵥ Pi.single j 1) = g.P₀ *ᵥ Pi.single j 1 :=
+      span_le4 (W := LinearMap.eqLocus (ratMatrixToComplex θ).mulVecLin LinearMap.id) (fun a m => funext fun i =>
         (RingHom.map_mulVec (Rat.castHom ℂ) θ a i).symm.trans (by rw [f.2.2 a m]; rfl))
         (t _ fun i w => Pi.single_eq_of_ne (fun e : i = j => w (e ▸ z)) _)
     have := congrFun (congrArg (g.P₀⁻¹ *ᵥ ·) this) i
     simp only [mulVec_mulVec, nonsing_inv_mul _ u, one_mulVec] at this
     rw [← this, mulVec_single_one]; rfl
-  generalize hT : g.P₀⁻¹ * (criterion_of_coordinate_denominators θ * g.P₀) = T at k col
+  generalize hT : g.P₀⁻¹ * (ratMatrixToComplex θ * g.P₀) = T at k col
   have dg : T = diagonal fun i => T i i := Matrix.ext fun i j => by
     by_cases c : i = j
     · rw [c, diagonal_apply_eq]
     rw [diagonal_apply_ne _ c]
     exact by_contra fun z => c (g.H₀.one i j (k i j z) fun w => z (by rw [col i j (k i j z ▸ w), Pi.single_eq_of_ne c]))
-  have : g.P₀⁻¹ * (criterion_of_coordinate_denominators X * g.P₀) * T = T * (g.P₀⁻¹ * (criterion_of_coordinate_denominators X * g.P₀)) := Matrix.ext fun i j => by
+  have : g.P₀⁻¹ * (ratMatrixToComplex X * g.P₀) * T = T * (g.P₀⁻¹ * (ratMatrixToComplex X * g.P₀)) := Matrix.ext fun i j => by
     rw [dg, mul_diagonal, diagonal_mul]
-    by_cases z : (g.P₀⁻¹ * (criterion_of_coordinate_denominators X * g.P₀)) i j = 0
+    by_cases z : (g.P₀⁻¹ * (ratMatrixToComplex X * g.P₀)) i j = 0
     · rw [z, mul_zero, zero_mul]
     by_cases w : g.H₀.wt i = 0
     · rw [col i i w, col j j (key hX i j z ▸ w), Pi.single_eq_same, Pi.single_eq_same, mul_comm]

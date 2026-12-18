@@ -33,7 +33,7 @@ theorem exists_analytic_frame_expansion (hFrame33 : EntrywiseAnalyticAt.existsEq
     ((hPeriodModelAux _).1 ((hH F).1 h).1).congr c.op.1 fun v hWitness => congrArg F (c.bij.1 v hWitness).2
   have up : ∀ φ ∈ D.polynomialGrowthFunctions, (fun v => φ (c.pt v)) ∈ 𝓗 := fun φ h =>
     (hH _).2 (mem_polynomialGrowth_of_eqOn h fun y hy => congrArg φ (c.bij.2 y hy).2.1)
-  have f1 : ∀ {w φ}, D.hFLe3 M w φ → IsAutomorphicOfWeight a 𝓗 w fun v => φ (c.pt v) := fun {_ φ} h => ⟨up _ h.1, fun γ v hWitness =>
+  have f1 : ∀ {w φ}, D.IsAutomorphicForm M w φ → IsAutomorphicOfWeight a 𝓗 w fun v => φ (c.pt v) := fun {_ φ} h => ⟨up _ h.1, fun γ v hWitness =>
     (congrArg φ (hWeightCtrl.point2 γ hWitness)).trans (h.2 _ γ.2 _ (hPointMem v hWitness))⟩
   obtain ⟨k₀, hWeightCondition, full⟩ := hB.full
   have f2 : ∀ {w F}, IsAutomorphicOfWeight a 𝓗 (k₀ * w) F → ∃ Q : MvPolynomial κ ℂ, ∀ v ∈ c.Ω, θ (c.pt v) c₀ ≠ 0 →
@@ -44,7 +44,7 @@ theorem exists_analytic_frame_expansion (hFrame33 : EntrywiseAnalyticAt.existsEq
     refine ⟨Q, fun v hWitness n => ?_⟩
     rw [← MixedShimura2.AnalyticUniformization.toFiltration_smul2 hDerivClosed, ← congrArg F (c.bij.1 v hWitness).2, hInvariant16 _ (hPointMem v hWitness)]
     exact congrArg (MvPolynomial.eval · Q) (funext fun k => (mul_div_cancel₀ _ n).symm)
-  have hThetaWeight : ∀ k, D.hFLe3 M k₀ fun y => θ y k := fun k => mul_one k₀ ▸ (full 1 _).2
+  have hThetaWeight : ∀ k, D.IsAutomorphicForm M k₀ fun y => θ y k := fun k => mul_one k₀ ▸ (full 1 _).2
     ⟨.X k, MvPolynomial.isHomogeneous_X ℂ k, fun y _ => (MvPolynomial.eval_X k).symm⟩
   have hThetaTransform : ∀ k γ, ∀ v ∈ c.Ω, θ (c.pt (a γ v)) k = D.idx5 (domainActionMatrix D γ.1) (c.pt v) ^ k₀ * θ (c.pt v) k := fun k => (f1 (hThetaWeight k)).2
   have hThetaRegularity := fun k => (f1 (hThetaWeight k)).1
@@ -90,7 +90,7 @@ theorem exists_analytic_frame_expansion (hFrame33 : EntrywiseAnalyticAt.existsEq
     exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ g2) x) (pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ x) y.ne_zero))
   obtain ⟨a1, -, e, F, mF, hFSpec⟩ := hDerivClosed _ (hBaseFormBound k i l)
   obtain ⟨Q', p2⟩ := f2 (mul_assoc (k' + 1) w (e + 1) ▸ hWeightedForm.pow (e + 1))
-  obtain ⟨Q, p1⟩ := f2 (mul_assoc (k' + 1) w (e + 1) ▸ hWeightedForm.discriminant_estimates_le_bound mF hFSpec fun γ v hWitness n => by
+  obtain ⟨Q, p1⟩ := f2 (mul_assoc (k' + 1) w (e + 1) ▸ hWeightedForm.mul_left_of_invariant_quotient mF hFSpec fun γ v hWitness n => by
     have n' : h (a γ v) ≠ 0 := (hWeightedForm.2 γ v hWitness).trans_ne (mul_ne_zero (pow_ne_zero _ (hMatrixPointMapNeZero γ v hWitness)) n)
     have k := fun u hu z => And.intro (hThetaPowAndDetNeZero u hu z).2.1 (And.intro (hThetaPowAndDetNeZero u hu z).2.2
       (And.intro (fun k => (hDerivClosed _ (m1 k)).1 u hu z) fun i l => (hDerivClosed _ (hBaseFormSpec i l)).1 u hu z))

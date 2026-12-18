@@ -51,8 +51,8 @@ private lemma symplectic_lie_of_real_span {𝔩 : Lie g} (h : ∀ Y ∈ project2
   intro A hA
   exact (hLieCriterion A).1 ((((estimates3 g).2.2 𝔰).2.1 A).1 ((hReduction11 _).2 (h _ (toR_mem_real_span hA))))
 
-private lemma mem_anticommutant_iff {τ : CoordinateFamily g} {Y : MatrixFamily g ℝ} : Y ∈ lower_left_trace_eq_zero τ ↔ hcLe2 τ * Y + Y * hcLe2 τ = 0 := by
-  simp [lower_left_trace_eq_zero, LinearMap.mem_ker]
+private lemma mem_anticommutant_iff {τ : CoordinateFamily g} {Y : MatrixFamily g ℝ} : Y ∈ anticommutingSubmodule τ ↔ hcLe2 τ * Y + Y * hcLe2 τ = 0 := by
+  simp [anticommutingSubmodule, LinearMap.mem_ker]
 
 private lemma mem_domain_iff_complex_structure_mem {𝔥 : Lie g} {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) :
     τ ∈ domain2 𝔥 ↔ hcLe2 τ ∈ project2 𝔥 := by
@@ -109,7 +109,7 @@ private lemma mem_domain_of_admissible_of_compatible {𝔥 : Lie g} {τ τ' : Co
   have hcx : hcLe2 τ' ∈ project2 (𝔥.normalizer ⊓ 𝔰) := by
     rw [hrs]
     exact ⟨((local_uniformization g).2.2.1 𝔥 _).2 h'.2.2, (hReduction11 _).2 ((complex_structure_properties g).1 τ' hτ').2.1⟩
-  have hsub : scheme_bound_of_auxiliary_inputs (𝔥.normalizer ⊓ 𝔰) τ ⊆ scheme_bound_of_auxiliary_inputs 𝔥 τ := by
+  have hsub : lieLocus (𝔥.normalizer ⊓ 𝔰) τ ⊆ lieLocus 𝔥 τ := by
     refine (((locus_structure_properties g _ τ (compatible_of_admissible3 hadm)).2.2.2.1 𝔥 (compatible_of_admissible3 h)).1).2 ?_
     intro Y hY
     rw [Submodule.mem_inf, hrs, Submodule.mem_inf] at hY
@@ -123,8 +123,8 @@ private lemma period_coordinate_model_mono {𝔩 liePrime : Lie g} (τ : Coordin
 private lemma slice_eq_of_dim_le {𝔩 liePrime : Lie g} {τ : CoordinateFamily g} (hl : TorsionMatrixCompatibility 𝔩 τ) (hl' : TorsionMatrixCompatibility liePrime τ)
     (hle : 𝔩 ≤ liePrime) (hPeriodLe2 : hFinMod liePrime τ ≤ hFinMod 𝔩 τ) : slice liePrime τ = slice 𝔩 τ := by
   have h7 := subalgebra_gradient_models g τ hl.1
-  have hsub : project2 𝔩 ⊓ lower_left_trace_eq_zero τ ≤ project2 liePrime ⊓ lower_left_trace_eq_zero τ := inf_le_inf_right _ (real_span_mono hle)
-  have heq : project2 𝔩 ⊓ lower_left_trace_eq_zero τ = project2 liePrime ⊓ lower_left_trace_eq_zero τ := by
+  have hsub : project2 𝔩 ⊓ anticommutingSubmodule τ ≤ project2 liePrime ⊓ anticommutingSubmodule τ := inf_le_inf_right _ (real_span_mono hle)
+  have heq : project2 𝔩 ⊓ anticommutingSubmodule τ = project2 liePrime ⊓ anticommutingSubmodule τ := by
     refine Submodule.eq_of_le_of_finrank_eq hsub ?_
     rw [(h7.2.2.2 𝔩 hl).2.2.2, (h7.2.2.2 liePrime hl').2.2.2]
     have := period_coordinate_model_mono τ hle
@@ -135,7 +135,7 @@ private lemma slice_eq_of_dim_le {𝔩 liePrime : Lie g} {τ : CoordinateFamily 
   have ha := (h7.1 s hs).2
   constructor
   · intro h
-    have : realSliceMatrix τ s ∈ project2 𝔩 ⊓ lower_left_trace_eq_zero τ := by
+    have : realSliceMatrix τ s ∈ project2 𝔩 ⊓ anticommutingSubmodule τ := by
       rw [heq]
       exact ⟨h, ha⟩
     exact this.1

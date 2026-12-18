@@ -9,7 +9,7 @@ import P.PureShimura.G.GradedFunctionDegreeBounds
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open MvPolynomial hiding funext
 open Module Submodule
 variable {A ι τ : Type} {𝓕 : ℕ → Set (A → ℂ)} {X Z Z' : Set A} {V V' : Set (A → ℂ)} {m m' j k w : ℕ} {f g : A → ℂ}
@@ -66,7 +66,7 @@ theorem sc₂ {R : Type} [CommRing R] [Algebra ℂ R] {P : Polynomial (MvPolynom
   ring
 
 section
-variable (G : GroundRelation 𝓕)
+variable (G : IsGradedFunctionAlgebra 𝓕)
 def sub2 (k : ℕ) : Submodule ℂ (A → ℂ) :=
   ⟨⟨⟨𝓕 k, fun a b => G.add k _ a _ b⟩, G.zero k⟩, fun c _ h => zero_add k ▸ G.mul 0 k _ (G.constantLift c) _ h⟩
 include G
@@ -159,4 +159,4 @@ theorem exists_indices_algebraically_independent {R : Type} [CommRing R] [IsDoma
   rw [hY]
   exact (degree_scaleCols_le p _ (c ∘ z ∘ I)).trans (by rw [e, x, map_zero, mul_zero])
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

@@ -51,8 +51,8 @@ theorem ad_mulVec_single {R : Type} [CommRing R] (y : Fin j → Vec2 E.n R) (i :
   rcases eq_or_ne k i with rfl | h
   · rw [Pi.single_eq_same, Pi.single_eq_same]
   · rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne h, mulVec_zero]
-theorem ad_mulVec_mem {U : ShiftedBaseIndex E.n} {y : Vec2 E.n ℝ} (h : E.TorsionMatrixCompatibility U y) : ∀ a ∈ E.partner y, ∀ u ∈ U, ad E.L ℚ a *ᵥ u ∈ U := by
-  let N : ShiftedBaseIndex E.n :=
+theorem ad_mulVec_mem {U : RationalSubspace E.n} {y : Vec2 E.n ℝ} (h : E.TorsionMatrixCompatibility U y) : ∀ a ∈ E.partner y, ∀ u ∈ U, ad E.L ℚ a *ᵥ u ∈ U := by
+  let N : RationalSubspace E.n :=
     { carrier := {x | ∀ u ∈ U, ad E.L ℚ x *ᵥ u ∈ U}
       add_mem' := fun a b u v => by rw [ad_add, add_mulVec]; exact add_mem (a u v) (b u v)
       zero_mem' := fun u _ => by rw [ad_zero, zero_mulVec]; exact zero_mem _
@@ -69,7 +69,7 @@ structure logBalancedWordCount : Prop where
   countable_algebraicClosure_rat : ∀ a, countable_algebraicClosure_rat (q a) = t fun i => countable_algebraicClosure_rat (a i)
 variable (h : logBalancedWordCount q t)
 include h
-theorem logBalancedWordCount.eval2 {U : ShiftedBaseIndex F.n} (o : F.TorsionMatrixCompatibility U (t y)) {i} (m : y i ∈ E.X) :
+theorem logBalancedWordCount.eval2 {U : RationalSubspace F.n} (o : F.TorsionMatrixCompatibility U (t y)) {i} (m : y i ∈ E.X) :
     ∃ k, E.TorsionMatrixCompatibility k (y i) ∧ ∀ w, w ∈ project2 k ↔ t (Pi.single i w) ∈ project2 U := by
   have e : ∀ w, w ∈ project2 (U.comap (q ∘ₗ LinearMap.single ℚ (fun _ => Vec2 E.n ℚ) i)) ↔ t (Pi.single i w) ∈ project2 U := fun w => by
     rw [mem_real_span_iff_rho_add_central, mem_real_span_iff_rho_add_central]
@@ -82,7 +82,7 @@ theorem logBalancedWordCount.eval2 {U : ShiftedBaseIndex F.n} (o : F.TorsionMatr
     rwa [h.adCompat, ad_mulVec_single, Pi.single_eq_same] at this
   · rw [← ad_mulVec_single, ← h.monoElt]
     exact ad_mulVec_mem_of_generators o.2.2 _ ((e _).1 (cast_mem_realSpan u))
-theorem logBalancedWordCount.up {U : ShiftedBaseIndex E.n} (o : ∀ i, E.TorsionMatrixCompatibility U (y i)) (d : ∀ i k, y i - y k ∈ project2 U) (m : t y ∈ F.X) :
+theorem logBalancedWordCount.up {U : RationalSubspace E.n} (o : ∀ i, E.TorsionMatrixCompatibility U (y i)) (d : ∀ i k, y i - y k ∈ project2 U) (m : t y ∈ F.X) :
     F.sd (t y) ≤ E.n + ∑ i, E.hFinMod (U ⊓ E.partner (y i)) (y i) := by
   have a := fun i => admissible_minimal_subspace (o i).1
   have hPartnerLeMap : F.partner (t y) ≤ (diagonalCongruenceSubmodule (fun i => E.partner (y i)) U).map q := sInf_le ⟨by

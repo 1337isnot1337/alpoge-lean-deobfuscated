@@ -8,12 +8,12 @@ import P.PureShimura.G.GlobalFormFamilyConstruction
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Ab.H
+namespace PureShimura2.ModularFunctionBounds.Ab.H
 export PureShimura2.FurtherProperties (IsBoundedAlgebraic HasBoundedRepresentative siegelKernelSpanBound IntegralBoundedRelation Condition BoundedSeminormKernelGenerators boundedCoordinateWitness thetaHeightFromCommutingMatrices LinearDescentOfTrivialTorsionFiber ComplexStructureAlgebraicBound JointCoefficientBound TransformationBound IntegralBasisChange BoxColumnHeightBound denominatorBound ThetaSpanInductionStep uniformDegreeBoundStatement StructuralData boundedProjectiveInversePolynomials thetaRatioHeightBound existsGradedFamily boundedHeightBasis)
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix)
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 open NormedSpace (exp)
 section
 variable {κ κ' : Type} {β β' : ℝ} {x : κ → ℂ} {x' : κ' → ℂ}
@@ -28,4 +28,4 @@ end
 variable {D H : Datum2} {l l' : SquareMatrix D.n ℚ} {y z : Vec2 D.n ℝ} {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {γ : IntGL D.n}
   {t : SquareMatrix D.n ℚ} {B B' : ℕ}
 
-end PureShimura2.hDivMulLe.Ab.H
+end PureShimura2.ModularFunctionBounds.Ab.H

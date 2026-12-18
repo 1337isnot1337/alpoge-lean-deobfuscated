@@ -30,7 +30,7 @@ theorem mFourier_torusProj (n : d → ℤ) (t : d → ℝ) : mFourier n (prob t)
 
 def IsLatticePeriodic2 (G : (d → ℂ) → ℂ) : Prop := ∀ z m, G (z + matrixCentralizer m) = G z
 def hat (G : (d → ℂ) → ℂ) (w : d → ℂ) (x : UnitAddTorus d) : ℂ := G (w + realPeriodCoords (ignoreExtra x))
-def left_common_of_level_four_rigidity (G : (d → ℂ) → ℂ) (w : d → ℂ) : ℂ := ∫ x, hat G w x ∂torusHaar d
+def torusAverage (G : (d → ℂ) → ℂ) (w : d → ℂ) : ℂ := ∫ x, hat G w x ∂torusHaar d
 variable {G : (d → ℂ) → ℂ}
 theorem hat_torusProj (hp : IsLatticePeriodic2 G) (w : d → ℂ) (t : d → ℝ) : hat G w (prob t) = G (w + realPeriodCoords t) := by
   obtain ⟨m, hm⟩ := exists_int_shift_lift t
@@ -42,14 +42,14 @@ theorem continuous_hat (hc : Continuous G) (hp : IsLatticePeriodic2 G) : Continu
 theorem integrable_hat (hc : Continuous G) (hp : IsLatticePeriodic2 G) (w : d → ℂ) : Integrable (hat G w) (torusHaar d) :=
   ((continuous_hat hc hp).comp (Continuous.prodMk_right w)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
-theorem torusAverage_real_shift (hp : IsLatticePeriodic2 G) {w : d → ℂ} (hw : IsRealValued w) : left_common_of_level_four_rigidity G w = left_common_of_level_four_rigidity G 0 := by
-  rw [left_common_of_level_four_rigidity, left_common_of_level_four_rigidity, ← integral_add_right_eq_self (hat G 0) (prob fun i => (w i).re)]
+theorem torusAverage_real_shift (hp : IsLatticePeriodic2 G) {w : d → ℂ} (hw : IsRealValued w) : torusAverage G w = torusAverage G 0 := by
+  rw [torusAverage, torusAverage, ← integral_add_right_eq_self (hat G 0) (prob fun i => (w i).re)]
   congr 1; ext x
   obtain ⟨t, rfl⟩ := torusProj_isOpenQuotientMap.surjective x
   have : prob t + (prob fun i => (w i).re) = prob (t + fun i => (w i).re) := by ext i; simp [prob]
   rw [this, hat_torusProj hp, hat_torusProj hp]; congr 1
   ext i; apply Complex.ext <;> simp [realPeriodCoords, hw i, add_comm]
-theorem differentiable_torusAverage_line (he : IsSeparatelyHolomorphic G) (hp : IsLatticePeriodic2 G) (p q : d → ℂ) : Differentiable ℂ fun ζ : ℂ => left_common_of_level_four_rigidity G (p + ζ • q) := by
+theorem differentiable_torusAverage_line (he : IsSeparatelyHolomorphic G) (hp : IsLatticePeriodic2 G) (p q : d → ℂ) : Differentiable ℂ fun ζ : ℂ => torusAverage G (p + ζ • q) := by
   intro hParam
   let F : UnitAddTorus d → ℂ → ℂ := fun x ζ => hat G (p + ζ • q) x
   have hF : Continuous F.uncurry :=
@@ -68,13 +68,13 @@ theorem differentiable_torusAverage_line (he : IsSeparatelyHolomorphic G) (hp : 
   rw [Metric.mem_sphere] at hz
   rw [Metric.mem_ball] at hζ
   rw [Metric.mem_closedBall]; linarith
-theorem torusAverage_const (he : IsSeparatelyHolomorphic G) (hp : IsLatticePeriodic2 G) (w : d → ℂ) : left_common_of_level_four_rigidity G w = left_common_of_level_four_rigidity G 0 := by
-  have := eq_zero_of_real_zero ((differentiable_torusAverage_line he hp (realPeriodCoords fun i => (w i).re) (realPeriodCoords fun i => (w i).im)).sub_const (left_common_of_level_four_rigidity G 0))
+theorem torusAverage_const (he : IsSeparatelyHolomorphic G) (hp : IsLatticePeriodic2 G) (w : d → ℂ) : torusAverage G w = torusAverage G 0 := by
+  have := eq_zero_of_real_zero ((differentiable_torusAverage_line he hp (realPeriodCoords fun i => (w i).re) (realPeriodCoords fun i => (w i).im)).sub_const (torusAverage G 0))
     (fun x => sub_eq_zero.2 (torusAverage_real_shift hp fun i => by simp [realPeriodCoords])) I
   convert sub_eq_zero.1 this using 2
   ext i; apply Complex.ext <;> simp [realPeriodCoords]
 theorem eq_zero_of_average_zero (he : IsSeparatelyHolomorphic G) (hp : IsLatticePeriodic2 G)
-    (H : ∀ n : d → ℤ, ∃ (c : ℂ) (w : d → ℂ), ∀ z, ex (matrixCentralizer n ⬝ᵥ z) * G z = c * G (w + z)) (h0 : left_common_of_level_four_rigidity G 0 = 0) (z : d → ℂ) :
+    (H : ∀ n : d → ℤ, ∃ (c : ℂ) (w : d → ℂ), ∀ z, ex (matrixCentralizer n ⬝ᵥ z) * G z = c * G (w + z)) (h0 : torusAverage G 0 = 0) (z : d → ℂ) :
     G z = 0 := by
   refine he.eq_zero_of_real_vanishing (fun y hy => ?_) z
   let f : C(UnitAddTorus d, ℂ) := ⟨hat G 0, (continuous_hat he.1 hp).comp (Continuous.prodMk_right 0)⟩
@@ -87,7 +87,7 @@ theorem eq_zero_of_average_zero (he : IsSeparatelyHolomorphic G) (hp : IsLattice
       obtain ⟨t, rfl⟩ := torusProj_isOpenQuotientMap.surjective x
       rw [mFourier_torusProj, hat_torusProj hp, hat_torusProj hp, zero_add, smul_eq_mul, h]
     rw [this, integral_const_mul]
-    change c * left_common_of_level_four_rigidity G w = 0
+    change c * torusAverage G w = 0
     rw [torusAverage_const he hp, h0, mul_zero]
   have hs := hasSum_mFourier_series_of_summable (f := f) (by rw [hc]; exact summable_zero)
   simp only [hc, Pi.zero_apply, zero_smul] at hs

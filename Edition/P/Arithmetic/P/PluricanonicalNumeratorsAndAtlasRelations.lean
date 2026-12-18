@@ -73,12 +73,12 @@ private theorem IsPlaneModel.mul_derivative_pow_mem_pole_space {x y : K} {G : k[
     (hd : TotalDegreeLE G.natDegree G) (hk : NonzeroNatCastsThrough k G.natDegree) (hsep : IsSeparatingElement k x) {w : ℕ} (hw : 0 < w)
     {s : K} (hs : s ∈ pluricanonicalSpace k x w) :
     s * aevalAeval x y (derivative G) ^ (w * G.natDegree - 1) ∈
-      combinedStageValue ((((w * G.natDegree - 1) * (G.natDegree - 1) : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) := by
+      riemannRochSpace ((((w * G.natDegree - 1) * (G.natDegree - 1) : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) := by
   set n := G.natDegree
   set g := aevalAeval x y (derivative G)
   have hg : g ≠ 0 := h.derivative_ne_zero_iff_separating.2 hsep
   have hx0 : x ≠ 0 := fun e => h.transcendental (e ▸ isAlgebraic_zero)
-  have hgMem : g ∈ combinedStageValue (((n - 1 : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) :=
+  have hgMem : g ∈ riemannRochSpace (((n - 1 : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) :=
     aevalAeval_mem_weighted_space hx0 (mem_weighted_space_of_monic_relation hx0 h.monic hd h.aeval_eq_zero) hd.derivative2
   rcases eq_or_ne s 0 with rfl | hs0
   · simp
@@ -118,7 +118,7 @@ private theorem IsPlaneModel.mul_derivative_pow_mem_pole_space {x y : K} {G : k[
     nlinarith [mul_le_mul_of_nonneg_left h2 hWNonneg, show (0:ℤ) ≤ w by positivity]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k K] in
-private theorem pow_mem_scaled_pole_space {A : Divisor3 k K} {u : K} (hu : u ∈ combinedStageValue A) (j : ℕ) : u ^ j ∈ combinedStageValue ((j : ℤ) • A) := by
+private theorem pow_mem_scaled_pole_space {A : Divisor3 k K} {u : K} (hu : u ∈ riemannRochSpace A) (j : ℕ) : u ^ j ∈ riemannRochSpace ((j : ℤ) • A) := by
   induction j with
   | zero => simp [mem_riemann_roch_iff_valuation_le]
   | succ j ih =>
@@ -186,14 +186,14 @@ theorem PlaneChartConditions.exists_bounded_chart_numerator (h : σ.PlaneChartCo
   obtain ⟨-, hξ, -⟩ := h.base_chart_properties
   have hxc := h.is_separating_parameter2 c
   have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hxc
-  obtain ⟨u, -, hu, e⟩ := (h.importedPlaneHeightTheorem c).exists_bounded_section_numerator (h.natDegree_eq c) (h.isDeg c) hk hw
+  obtain ⟨u, -, hu, e⟩ := (h.isPlaneModel c).exists_bounded_section_numerator (h.natDegree_eq c) (h.isDeg c) hk hw
     (pluricanonical_change_parameter2 hξ hxc hs)
   refine ⟨u, hu, ?_⟩
   rw [chartSectionEval, ← e, div_mul_cancel₀ _ (pow_ne_zero _ hD)]
 
 private theorem IsPlaneAtlas.fourth_derivative_ratio_mem_pole_space (h : σ.IsPlaneAtlas ξ υ G N) (c : σ.Γ) :
     derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ^ 4 / σ.chartTriple ξ υ G N c 0 ∈
-      combinedStageValue (((9 : ℕ) : ℤ) • (principalDivisorOfFunction k (σ.chartX3 ξ υ G N c))⁻) := by
+      riemannRochSpace (((9 : ℕ) : ℤ) • (principalDivisorOfFunction k (σ.chartX3 ξ υ G N c))⁻) := by
   obtain ⟨-, hξ, -⟩ := h.to_chart_system.base_chart_properties
   have hc := h.chart2 c
   have hxc : IsSeparatingElement k (σ.chartX3 ξ υ G N c) := hc.is_separating_parameter2
@@ -214,7 +214,7 @@ theorem IsPlaneAtlas.exists_derivative_power_congruence (h : σ.IsPlaneAtlas ξ 
     ∃ V : k[X][Y], TotalDegreeLE (σ.chartDegree2 + 8) V ∧ G c ∣ derivative (G c) ^ (4 * σ.chartDegree2 + 1) - u * V := by
   obtain ⟨-, hξ, -⟩ := h.to_chart_system.base_chart_properties
   have hc := h.chart2 c
-  have hp := hc.importedPlaneHeightTheorem
+  have hp := hc.isPlaneModel
   have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hc.is_separating_parameter2
   have hs0 := hc.ne_zero_of_ne_zero.1
   have hg := hp.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
@@ -291,7 +291,7 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
       exact ⟨hWAtP, by omega⟩
   have ord_pow : ∀ (P : Place2 k K) (m : ℕ), P.ord2 (s0 ^ m) = m * P.ord2 s0 := fun P m => by
     rw [← zpow_natCast, P.order_zpow2]
-  have hmem : ∀ m : ℕ, 8 ≤ m → m ≤ 9 → s0 ^ m ∈ combinedStageValue ((36 : ℤ) • W) := fun m hm hm' =>
+  have hmem : ∀ m : ℕ, 8 ≤ m → m ≤ 9 → s0 ^ m ∈ riemannRochSpace ((36 : ℤ) • W) := fun m hm hm' =>
     (mem_riemann_roch_iff_neg_le_order (pow_ne_zero _ hs0)).2 fun P => by
       rw [ord_pow, Finsupp.smul_apply, smul_eq_mul]
       by_cases hx1 : P.1 ξ ≤ 1
@@ -326,7 +326,7 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
     rw [e, hA, h.genusEq, chartDegree2]
     have := σ.two_le
     omega
-  have hw : σ.chartTriple ξ υ G N (σ.base 1) 0 ^ 19 ∈ combinedStageValue ((76 : ℤ) • W) := by
+  have hw : σ.chartTriple ξ υ G N (σ.base 1) 0 ^ 19 ∈ riemannRochSpace ((76 : ℤ) • W) := by
     have := pow_mem_scaled_pole_space ((h.chart2 (σ.base 1)).mem 0) 19
     rwa [smul_smul] at this
   obtain ⟨_, ⟨f, hf, rfl⟩, _, ⟨f', hf', rfl⟩, e⟩ := Submodule.mem_sup.1

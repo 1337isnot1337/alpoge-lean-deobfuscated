@@ -1,6 +1,10 @@
 /- Reading edition
 Defines bounded tower data and formulates the model realization, weighted reduction, local
-normalization and number field estimates needed for an auxiliary sum over places.
+normalization and number field estimates needed for an auxiliary sum over places. It also
+formulates selected place height, finite place norm and prime, ramified uniformizer and
+natural cast height bounds. The name evalFrameMonomial is a monomial
+scaling factor, not a structure. Auxiliary11 is the period representation statement.
+TowerConstants2 and Admissible3 carry suffixes with no meaning.
 -/
 
 module
@@ -33,7 +37,7 @@ def expTower {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : TowerCo
     (Sum.elim (fun o => o.elim (u κ.side : S) fun i => v (𝓜.fr κ.frame i) * (u κ.side ^ (-κ.e i) : Sˣ))
       fun i => v (𝓜.inv (𝓜.fr κ.frame i)) * (u κ.side ^ (κ.e i + κ.ε) : Sˣ))
 
-def auxiliary_structure_of_components (l D : ℕ) {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : S :=
+def evalFrameMonomial (l D : ℕ) {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : S :=
   v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ D * ((u κ.side)⁻¹ ^ κ.N : Sˣ)
 
 def Admissible3 (l c W A : ℕ) : Prop := (∀ i, (κ.e i).natAbs ≤ A) ∧
@@ -49,7 +53,7 @@ def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVec
     IsUnit (evaluationHom2 c' T 𝓜.dl) → evalCoeffPoly c' T Θ 𝓜.W = 0 →
     (∀ f, evaluationHom2 c' T 𝓜.dl * v f = evalCoeffPoly c' T Θ (𝓜.el f)) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q =
-      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
+      (κ.evalFrameMonomial 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
           (κ.expTower 𝓜 v u) R
 end FrameExponentData
 
@@ -84,7 +88,7 @@ def Auxiliary11 : Prop := ∀ (γ Φ B : Type) (s : ℕ) (𝓜 : ImportedModel �
       let x : Fin s ⊕ Bool → F := Sum.elim t fun j => u j
       evaluationHom2 c x 𝒜.D ≠ 0 ∧ evalCoeffPoly c x ϑ 𝒜.W = 0 ∧
         (∀ f i, evalCoeffPoly c x ϑ (𝒜.z f i) / evaluationHom2 c x 𝒜.D = (κ f).expTower 𝓜 v u i) ∧
-        ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D = (κ f).auxiliary_structure_of_components 𝓜 l D v u
+        ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D = (κ f).evalFrameMonomial 𝓜 l D v u
 
 def boundedTowerDataFiniteStatement : Prop := ∀ (Φ B : Type) [Fintype Φ] [Fintype B] (s l c W A : ℕ),
   {κ : FrameExponentData Φ B s | κ.Admissible3 l c W A}.Finite
@@ -117,13 +121,13 @@ def localTowerNormalizationStatement : Prop := ∀ (γ Φ B : Type) (s : ℕ) (�
   (w : AbsoluteValue F ℝ) (v : Φ → F) (u : Bool → Fˣ) (β : B) (f : Φ) (j : Bool), (∀ g, v g * v (𝓜.inv g) = 1) →
   (∀ g, w (v g) ≤ w (v f)) → w (u j : F) ≤ 1 →
   (w (u j : F) < 1 → Real.log (w (v f)) ≤ A * -Real.log (w (u j : F)) → ∃ κ : FrameExponentData Φ B s, κ.Admissible3 l c W A ∧
-    (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧ Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤
+    (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧ Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) ≤
       l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f)) + W * -Real.log (w (u j : F))) ∧
   ((∀ i, w (v (𝓜.fr β i)) = 1) → ∃ κ : FrameExponentData Φ B s, κ.Admissible3 l c W A ∧ (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧
-    Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f))) ∧
+    Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f))) ∧
   (w (u j : F) < 1 → Real.log (w (v f)) ≤ A * -Real.log (w (u j : F)) →
     (∀ i, ∃ e : ℤ, w (v (𝓜.fr β i)) = w (u j : F) ^ e) → ∃ κ : FrameExponentData Φ B s, κ.Admissible3 l c W A ∧
-    (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧ Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤
+    (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧ Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) ≤
       l * (Real.log (w (v (𝓜.twistedBlock β))) + -Real.log (w (u j : F))) + (D + c + s) * Real.log (w (v f)))
 
 def natCastAndInverseHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (m : ℕ), m ≠ 0 →
@@ -138,7 +142,7 @@ def AuxiliaryTowerChoice : Prop := ∀ (γ Φ B : Type) [Fintype Φ] [Fintype B]
       (∀ w, (b' w).Admissible3 l c W A ∧ ∀ i, w ((b' w).expTower 𝓜 v u i) ≤ 1) ∧
       l * placeLogSum (fun β => (v (𝓜.twistedBlock β))⁻¹) (fun β i => v (𝓜.fr β i)) a b - (D + c + s) * ∑ f, logHeight₁ (v f) -
         W * finrank ℚ F * (3 * (∑ f, logHeight₁ (v f)) / A + (1 + Real.log |(discr F : ℝ)|)) ≤
-        negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a' b'
+        negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a' b'
 
 def ramifiedUniformizerReduction : Prop := finitePlacePrimeAndLogBound → ramifiedPlaceUniformizerBound
 

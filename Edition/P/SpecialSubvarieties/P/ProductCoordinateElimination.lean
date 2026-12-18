@@ -13,20 +13,20 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.Bridge
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.RelationInput
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated coordForm IsOptimalAt)
-open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
+open MixedShimura2.Special2 (ComplexSubfield coordinateRatio ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
 open ZilberPink3 (RelationInput RankPresentation StepFiber)
 open ZilberPink3.P (logHeight2 degree_height_of_input input_of_height_bound ratio_heights_le_two_mul logHeight_eq_number_field)
-open GrowthBounds (E Le cross_layer_cons_zero)
+open GrowthBounds (E Le le_E_one_of_Le)
 open Module (finrank)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 open MvPolynomial hiding funext
-open PureShimuraBounds2 (flagWeightsSatisfy GroundRelation hxPolar)
+open PureShimuraBounds2 (flagWeightsSatisfy MonotoneWithAckermannLowerBound hxPolar)
 
 theorem eliminate_product_coordinates {μ κ κ' : Type} [Fintype μ] [Fintype κ] [Fintype κ'] {m R : ℕ} {𝒢 : Set (MvPolynomial (μ ⊕ κ × κ') ℤ)} (h : RankPresentation R 𝒢)
     (c : κ') (e : μ ⊕ κ' × κ' ≃ Fin m) : ∃ 𝒢' : Set (MvPolynomial (Fin m ⊕ κ) ℤ), RankPresentation (2 * R) 𝒢' ∧
-      ∀ (a : μ → ℂ) (x : κ → ℂ) (y : κ' → ℂ), y c ≠ 0 → ((∀ G ∈ 𝒢', aeval (Sum.elim (Sum.elim a (mem_roots_map_of_eval_eq_zero y) ∘ e.symm) x) G = 0) ↔
+      ∀ (a : μ → ℂ) (x : κ → ℂ) (y : κ' → ℂ), y c ≠ 0 → ((∀ G ∈ 𝒢', aeval (Sum.elim (Sum.elim a (coordinateRatio y) ∘ e.symm) x) G = 0) ↔
         ∀ G ∈ 𝒢, aeval (Sum.elim a fun i => x i.1 * y i.2) G = 0) := by
   let s : μ ⊕ κ × κ' → MvPolynomial (Fin m ⊕ κ) ℤ :=
     Sum.elim (fun i => .X (.inl (e (.inl i)))) fun i => .X (.inr i.1) * .X (.inl (e (.inr (i.2, c))))
@@ -49,22 +49,22 @@ theorem eliminate_product_coordinates {μ κ κ' : Type} [Fintype μ] [Fintype �
   · obtain ⟨-, k, q⟩ := h G m
     rw [aeval_bind₁, ← ZilberPink3.P.weighted_zero_iff_proportional a q ⟨(y c)⁻¹, inv_ne_zero n, rfl⟩]
     refine iff_of_eq (congrArg (fun z => aeval z G = 0) (funext ?_))
-    rintro (i | i) <;> simp [s, mem_roots_map_of_eval_eq_zero, div_eq_inv_mul, mul_left_comm]
+    rintro (i | i) <;> simp [s, coordinateRatio, div_eq_inv_mul, mul_left_comm]
 
 theorem height_sum_elim {μ κ : Type} [Fintype μ] [Fintype κ] {m : ℕ} (e : μ ⊕ κ ≃ Fin m) {k : ComplexSubfield} [NumberField k] (a : μ → k) (b : κ → k) :
     ht (Sum.elim a b ∘ e.symm) = ht a + ht b := by
   rw [ht, ht, ht, ← add_div, ← e.sum_comp, Fintype.sum_sum_type]
   simp only [Function.comp_apply, e.symm_apply_apply, Sum.elim_inl, Sum.elim_inr]
 
-theorem congruence_level_embedding_holds {c R r : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 c) (h1 : R ≤ c) (h2 : r ≤ c) : 8 * R ^ 2 ≤ E 1 c ∧ 2 * (c + 1) ≤ E 1 c ∧ 2 * R ≤ E 1 c ∧
+theorem congruence_level_embedding_holds {c R r : ℕ} (b : GrowthBounds.ScaleAtLeast65536 c) (h1 : R ≤ c) (h2 : r ≤ c) : 8 * R ^ 2 ≤ E 1 c ∧ 2 * (c + 1) ≤ E 1 c ∧ 2 * R ≤ E 1 c ∧
     R + r * r ≤ E 1 c ∧ R + R * r * (R * r) ≤ E 1 c ∧ c.factorial ≤ E 1 c := by
   have h5 := le_refl c
-  refine ⟨cross_layer_cons_zero b ?_, cross_layer_cons_zero b ?_, cross_layer_cons_zero b ?_, cross_layer_cons_zero b ?_, cross_layer_cons_zero b ?_, (Nat.factorial_le_pow c).trans (cross_layer_cons_zero b ?_)⟩ <;>
+  refine ⟨le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, (Nat.factorial_le_pow c).trans (le_E_one_of_Le b ?_)⟩ <;>
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (apply Le.of_nat2; decide) | with_reducible apply Le.add | with_reducible apply Le.mul | with_reducible apply Le.pow
 
 attribute [local irreducible] GrowthBounds.E in
 theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : AuxiliaryConstructionInputs) (powAct : GaloisTransportOfLieDomains) (l1 : SpecialSubvarietyAxioms) (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (weightPairs : GenericParameterExists) (go : MixedShimura2.growthFunctionExists 8) (al : MixedCoordinateModels.SliceSubvarietyAndDimension 8)
-    (hLevelEight : MixedCoordinateModels.FiberConditionOfNoLift 8) (li : MixedShimura2.Special2.BoundedAlgebraicCoordinateOrbit) (hb : ZilberPink3.FiniteDegreeReductionBound) (radius2 : ZilberPink3.HeightGapAlternative) {F : ℕ → ℕ} {S : Scheme2} (inducedMap : GroundRelation F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S)
+    (hLevelEight : MixedCoordinateModels.FiberConditionOfNoLift 8) (li : MixedShimura2.Special2.BoundedAlgebraicCoordinateOrbit) (hb : ZilberPink3.FiniteDegreeReductionBound) (radius2 : ZilberPink3.HeightGapAlternative) {F : ℕ → ℕ} {S : Scheme2} (inducedMap : MonotoneWithAckermannLowerBound F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S)
     (mk : GaloisConjugateCompat F S) (assemble_theta_level_estimates : LevelChangeComparison F S) (bounded_family_statement_holds : LiftedCountingEstimates F S) (reduction_input_holds : HeightGapAlternative F S) (discriminant_estimate_of_inputs : uniformIntegralSizeFromHeight F S) (height_step_of_bundles : FieldExtensionHeightGap F S) : LiftedSourceBounds (hxPolar F) S := by
   intro g M lv i f R hRConditions μ hμ 𝒢 pr α d H t p hp A1 A2 hFinalCondition
   have hLevelConsequence := ThetaConjugacy.three_dvd_admissible_level lv
@@ -77,7 +77,7 @@ theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : Auxiliary
   have hLevelMR : PureShimuraBounds2.logT M R := ⟨lv.1, hLevelConsequence, hMLeR⟩
   have hLevelThreeR : PureShimuraBounds2.logT 3 R := ⟨three_pos, dvd_rfl, le_trans (by decide) hRLower⟩
   have up := fun (m n : ℕ) (h : m ≤ n) => iterate_mono_count inducedMap h R
-  have hIterateLower : ∀ n, PureShimuraBounds2.ContainsSpecialLinear2 (F^[n] R) := fun n => hRLower.trans (up 0 n n.zero_le)
+  have hIterateLower : ∀ n, PureShimuraBounds2.ScaleAtLeast65536 (F^[n] R) := fun n => hRLower.trans (up 0 n n.zero_le)
   have rc := (nm.nm _ M R hRConditions.2.1 hLevelMR).r
   obtain ⟨hInitialBound, hKAddTwo, hLower, hFirstTerm, hMulLe, hLeMulLeft⟩ := congruence_level_embedding_holds (hIterateLower 1) (up 0 1 zero_le_one) rc
   have E2 : E 1 (F^[1] R) ≤ F^[2] R := iterate_bound_step inducedMap (hIterateLower 1) le_rfl
@@ -133,7 +133,7 @@ theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : Auxiliary
       let e := Fintype.equivFin (Fin μ ⊕ Fin ((S.C i.B.D).r M) × Fin ((S.C i.B.D).r M))
       obtain ⟨𝒢', g1, g2⟩ := eliminate_product_coordinates pr c e
       have hFiberEq : (StepFiber (MixedShimura2.siegelBlockMatrices g i.r) i.𝒟.θ 𝒢' fun j => ((Sum.elim α' ω ∘ e.symm) j : ℂ)) = {T | (T, x.2) ∈ StepFiber f.toFamily2.X f.toFamily2.θ 𝒢 α} := by
-        rw [show (fun j => ((Sum.elim α' ω ∘ e.symm) j : ℂ)) = Sum.elim α (mem_roots_map_of_eval_eq_zero ((S.C i.B.D).θ M x.2)) ∘ e.symm from funext fun j => by
+        rw [show (fun j => ((Sum.elim α' ω ∘ e.symm) j : ℂ)) = Sum.elim α (coordinateRatio ((S.C i.B.D).θ M x.2)) ∘ e.symm from funext fun j => by
           rw [Function.comp_apply, Function.comp_apply]
           rcases e.symm j with o | o
           exacts [e1 o, e2 o]]
@@ -149,8 +149,8 @@ theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : Auxiliary
       exact le_trans ‹ht z ≤ _› (mul_le_mul_of_nonneg_right (Nat.cast_le.2 ((iterate_bound_step inducedMap (hIterateLower 2) le_rfl).trans (up 3 5 (by norm_num))))
         (by positivity))
   have hEOneLeIterate : E 1 (F^[5] R) ≤ F^[6] R := iterate_bound_step inducedMap (hIterateLower 5) le_rfl
-  have hNestedELe : ∀ k ≤ 999, E k (E 1 (F^[5] R)) ≤ hxPolar F R := fun k o => (iterate_bound_step inducedMap (GrowthBounds.ContainsSpecialLinear2.E (hIterateLower 5) 1) hEOneLeIterate o).trans (up 7 99 (by norm_num))
-  refine (normalize_with_positions a J hp A1 A2 hFinalCondition).imp (fun ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T⟩ => ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T.trans (pow_le_pow_right₀ ?_ (hNestedELe 1 (by norm_num)))⟩)
+  have hNestedELe : ∀ k ≤ 999, E k (E 1 (F^[5] R)) ≤ hxPolar F R := fun k o => (iterate_bound_step inducedMap (GrowthBounds.ScaleAtLeast65536.E (hIterateLower 5) 1) hEOneLeIterate o).trans (up 7 99 (by norm_num))
+  refine (relationInput_bound_or_exists_galoisRelated_small a J hp A1 A2 hFinalCondition).imp (fun ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T⟩ => ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T.trans (pow_le_pow_right₀ ?_ (hNestedELe 1 (by norm_num)))⟩)
     fun ⟨σ, p', s, c, u⟩ => ⟨σ, p', s, c, u.imp (fun ⟨𝔫, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2⟩ => ⟨𝔫, n1, neg_one_zpow_mul_self3, hSubLe7, MixedShimura2.budget_mono2 hPeriod2 (hNestedELe 170 (by norm_num))⟩)
       fun ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hSizeBound⟩ => ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hSizeBound.trans (Nat.cast_le.2 (hEOneLeIterate.trans (up 6 99 (by norm_num))))⟩⟩
   linarith [(degree_height_of_input a.h0 A1).2.2, Nat.cast_nonneg (α := ℝ) d]

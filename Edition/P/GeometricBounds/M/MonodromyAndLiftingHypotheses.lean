@@ -51,7 +51,7 @@ def DegreeDoublingBound : Prop := ∀ (X Z G T : Type) [TopologicalSpace X] [Top
 
 def DimensionGrowthGivesSection : Prop := ∀ (X : Type) [TopologicalSpace X] (A : TowerConstants2 X) (i k : ℕ) (V : BranchedDomain (A.recursiveStep i) k)
   (L : A.recursiveStep i → ℝ) (c : ℝ), V.IsConnectedFiniteCover → V.IsDifferenceOfLogWeights L → 0 < c →
-  (∃ᶠ j in atTop, ∃ h : i ≤ j, c * (A.N j).index ≤ dim ((V.pull (A.exists_power_series_correction h)).boundedStepPoints (L ∘ A.exists_power_series_correction h))) →
+  (∃ᶠ j in atTop, ∃ h : i ≤ j, c * (A.N j).index ≤ dim ((V.pull (A.transitionMap h)).boundedStepPoints (L ∘ A.transitionMap h))) →
     ∃ f : A.Z → ℂ, HasWeightedFiberBound V Quotient.mk'' f L ∧ ∃ z, Quotient.mk'' z ∈ V.Ω ∧ f z ≠ 0
 
 def TrivialMonodromyPunctureLift : Prop := ∀ (X Z G : Type) [TopologicalSpace X] [TopologicalSpace Z] [Group G] [MulAction G Z]

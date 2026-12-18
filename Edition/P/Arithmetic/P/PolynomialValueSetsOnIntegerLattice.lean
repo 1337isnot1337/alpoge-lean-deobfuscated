@@ -25,7 +25,7 @@ def BinaryRangeNeNaturals : Prop := ∀ f : BinaryPolynomial2, Set.range (val f)
 def sourceLandauFew (f : BinaryPolynomial2) : Prop := ∃ C : ℝ, ∀ N : ℝ, 2 ≤ N → ∀ T : Finset ℚ,
   (∀ r ∈ T, r ∈ Set.range (val f) ∧ |(r : ℝ)| ≤ N) → (T.card : ℝ) ≤ C * N / Real.sqrt (Real.log N)
 
-def sourceFewIfBelow : Prop := ∀ f : BinaryPolynomial2, BddBelow (Set.range (val f)) → sourceLandauFew f
+def LandauFewOfBddBelow : Prop := ∀ f : BinaryPolynomial2, BddBelow (Set.range (val f)) → sourceLandauFew f
 
 def PairingUnique2 : Prop := ∀ (f : MvPolynomial (Fin 2) ℝ) (e : ℕ × ℕ ≃ ℕ),
   (∀ x y : ℕ, eval ![(x : ℝ), (y : ℝ)] f = (e (x, y) : ℝ)) →
@@ -316,9 +316,9 @@ def DegenerateSparseAssembly : Prop := PolyDerivLowerCount → QuadraticNormChar
 
 def SparseMissesNatural : Prop := ∀ f : BinaryPolynomial2, sourceLandauFew f → ∃ n : ℕ, (n : ℚ) ∉ Set.range (val f)
 
-def BoundedBelowAssembly : Prop := LineFamilyBoundedBelow → WholePlaneDichotomy → CurveValueSqrtCount → DegenerateFormsSparse → sourceFewIfBelow
+def BoundedBelowAssembly : Prop := LineFamilyBoundedBelow → WholePlaneDichotomy → CurveValueSqrtCount → DegenerateFormsSparse → LandauFewOfBddBelow
 
-def NaturalRangeAssembly : Prop := sourceFewIfBelow → SparseMissesNatural → BinaryRangeNeNaturals
+def NaturalRangeAssembly : Prop := LandauFewOfBddBelow → SparseMissesNatural → BinaryRangeNeNaturals
 
 def PolynomialSectionCover : Prop := ∀ (f : BinaryPolynomial2) (S : Set (ℚ × ℚ)), S = firstQuadrant ∨ S = Set.univ → HasPowerSavingCount f S →
   (∀ n : ℕ, ∃ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧ val f z = n) → ∃ (L : Finset (ℚ[X] × ℚ[X])) (n₀ : ℕ),
@@ -349,7 +349,7 @@ def PairingCoefficientValues : Prop := ∀ (f : BinaryPolynomial2) (d e g : ℚ)
 
 def CantorPairingAssembly : Prop := PairingDegreeAtMostTwo → PairingQuadraticShape → PairingCoefficientValues → PairingUnique2
 
-structure PackingReductionLemmas : Prop where
+structure BinaryValueAndPairingEstimates : Prop where
   jacobian_implies_deriv_bounds : JacobianImpliesDerivBounds
   powerSaving_closure : PowerSavingClosure
   power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion
@@ -403,8 +403,8 @@ structure PackingReductionLemmas : Prop where
   quadratic_bijection_coefficients : PairingCoefficientValues
   real_case_of_rational_case : CantorPairingAssembly
 
-theorem PackingReductionLemmas.binary_values_and_pairings_from_estimates (h : PackingReductionLemmas) (J : BinaryJacobianDeterminantBound) (K : IntegralPointBoundOffPolynomialCurves) :
-    BinaryRangeNeNaturals ∧ sourceFewIfBelow ∧ PairingUnique2 ∧ NoIntPairing2 := by
+theorem BinaryValueAndPairingEstimates.binary_values_and_pairings_from_estimates (h : BinaryValueAndPairingEstimates) (J : BinaryJacobianDeterminantBound) (K : IntegralPointBoundOffPolynomialCurves) :
+    BinaryRangeNeNaturals ∧ LandauFewOfBddBelow ∧ PairingUnique2 ∧ NoIntPairing2 := by
   have c := h.jacobian_implies_deriv_bounds J
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx
   have a := h.away_root_bound_of_edge_approx h.uniform_weighted_edge_approx

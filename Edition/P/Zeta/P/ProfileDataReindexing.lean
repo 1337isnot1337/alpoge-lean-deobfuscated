@@ -48,8 +48,8 @@ theorem exists_profile_data_reindex {sc : InfiniteDepthScaling} {h η : ℝ} {σ
           try rfl
       _ ≤ _ := h1
   · intro Q' _ hQ hLogBound28 J'
-    let J : ∀ k : σ, w.VanishingWeights sc (Q' (e.symm k)) ((WeightSystem.exists_weights_halve_of_truncate (g k)).toBoundedStep h η) := fun k =>
-      cast (congrArg (fun u => w.VanishingWeights sc (Q' (e.symm k)) ((WeightSystem.exists_weights_halve_of_truncate (g u)).toBoundedStep h η)) (e.apply_symm_apply k))
+    let J : ∀ k : σ, w.VanishingWeights sc (Q' (e.symm k)) ((WeightSystem.indicatorBelow (g k)).toBoundedStep h η) := fun k =>
+      cast (congrArg (fun u => w.VanishingWeights sc (Q' (e.symm k)) ((WeightSystem.indicatorBelow (g u)).toBoundedStep h η)) (e.apply_symm_apply k))
         (J' (e.symm k))
     have hL := S.abv (fun k => Q' (e.symm k)) (fun k => hQ (e.symm k)) (fun k => hLogBound28 (e.symm k)) J
     have hL2 := EquivalenceReindexing.le_comap_of_equiv (Equiv.piCongrLeft' (fun α => ZMod (Q' α)) e) (EquivalenceReindexing.boxCongrLeft e q)
@@ -58,7 +58,7 @@ theorem exists_profile_data_reindex {sc : InfiniteDepthScaling} {h η : ℝ} {σ
     refine EquivalenceReindexing.le_congr_left (fun A hA => ?_) hL2
     have hReindexEq2 : (fun k : σ => (J k).toRationalApproximantFamily.toStructuralData) = fun k => (J' (e.symm k)).toRationalApproximantFamily.toStructuralData := by
       funext k
-      exact EquivalenceReindexing.to_graded_family_cast_index (a := fun u => WeightSystem.exists_weights_halve_of_truncate (g u)) (e.apply_symm_apply k) (J' (e.symm k))
+      exact EquivalenceReindexing.to_graded_family_cast_index (a := fun u => WeightSystem.indicatorBelow (g u)) (e.apply_symm_apply k) (J' (e.symm k))
     show (StructuralData.stack fun k : σ => (J k).toRationalApproximantFamily.toStructuralData).Y
       (fun o => Equiv.piCongrLeft' (fun α => ZMod (Q' α)) e (A o)) = _
     rw [hReindexEq2]

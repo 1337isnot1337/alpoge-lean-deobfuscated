@@ -31,8 +31,8 @@ theorem expTwoPiI_blockPairing_prod (E : Matrix ι ι ℤ) (x y : ι × ι → �
   simp only [hIdem4, pairing_rowSchedule_sum, Finset.sum_div, ofReal_sum, Finset.mul_sum, exp_sum]
 
 theorem shift_tensorPow_eq_prod (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (y p : ι × ι → ℝ) :
-    shift_invariant_of_le (rowSchedule E) y (scale2 θ) p = ∏ j, shift_invariant_of_le E (valClosure y j) θ (valClosure p j) := by
-  simp only [shift_invariant_of_le, expTwoPiI_blockPairing_prod, Finset.prod_mul_distrib]
+    twistedTranslate (rowSchedule E) y (scale2 θ) p = ∏ j, twistedTranslate E (valClosure y j) θ (valClosure p j) := by
+  simp only [twistedTranslate, expTwoPiI_blockPairing_prod, Finset.prod_mul_distrib]
   rfl
 
 theorem rowSchedule_mul_self_eq_neg_one {R : Type} [CommRing R] {A : Matrix ι ι R} (h : A * A = -1) : rowSchedule A * rowSchedule A = -1 := by
@@ -68,10 +68,10 @@ theorem thetaChar_tensorPow {E : Matrix ι ι ℤ} {J : Matrix ι ι ℝ} {θ : 
     rw [shift_tensorPow_eq_prod, quadForm_blockDiagonal_sum, Finset.prod_mul_distrib, Finset.mul_sum, Finset.sum_div, ofReal_sum, exp_sum]
     simp only [degreeBlock, ← rowSchedule_mulVec_apply]
     rfl
-  · have : ∀ j, ∃ s : ℂ, s ^ 2 = 1 ∧ shift_invariant_of_le E (valClosure (augmentedCoords a) j) θ = s • θ := fun j =>
+  · have : ∀ j, ∃ s : ℂ, s ^ 2 = 1 ∧ twistedTranslate E (valClosure (augmentedCoords a) j) θ = s • θ := fun j =>
       (T.remaining_condition (valClosure a j)).elim (fun h => ⟨1, by simp, h.trans (by simp)⟩) fun h => ⟨-1, by simp, h.trans (by simp)⟩
     choose s s1 hs using this
-    have e : shift_invariant_of_le (rowSchedule E) (augmentedCoords a) (scale2 θ) = (∏ j, s j) • scale2 θ := funext fun p => by
+    have e : twistedTranslate (rowSchedule E) (augmentedCoords a) (scale2 θ) = (∏ j, s j) • scale2 θ := funext fun p => by
       simp only [shift_tensorPow_eq_prod, hs, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib]
       rfl
     rw [e]

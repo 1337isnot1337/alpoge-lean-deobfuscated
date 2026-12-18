@@ -13,7 +13,7 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -120,8 +120,8 @@ theorem exists_conjugated_action_data {G : Type} [Group G] {ρ : Bool → G →*
     rw [conjAct_sub, conjAct_mul_apply, conjAct_mul_apply, conjAct_conjAct_inv, ← e1 fun j => ρ j (γ i), ← e1 fun j => (ρ j (γ i))⁻¹]
     simp only [conjHom_apply, _root_.conj_inv]
 theorem mem_weaklySpecial_iff_action {γ : SubFamily (g + r)} (k : FixesLowVectors γ) {𝔩 liePrime : Lie (g + r)} (c : Siegel2.HasBoundedDuplicationModel (intToRat γ.1) 𝔩 liePrime) {T T' : CoordinateFamily (g + r)}
-    (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) : T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T ↔ act2 γ.1 T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs liePrime (act2 γ.1 T) := by
-  simp only [MixedShimura2.scheme_bound_of_auxiliary_inputs, Set.mem_setOf_eq, h', (F.action_mem_and_complexStructure h' k).1, true_and, (F.action_mem_and_complexStructure h' k).2, (F.action_mem_and_complexStructure h k).2, ← conjAct_sub]
+    (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) : T' ∈ MixedShimura2.lieLocus 𝔩 T ↔ act2 γ.1 T' ∈ MixedShimura2.lieLocus liePrime (act2 γ.1 T) := by
+  simp only [MixedShimura2.lieLocus, Set.mem_setOf_eq, h', (F.action_mem_and_complexStructure h' k).1, true_and, (F.action_mem_and_complexStructure h' k).2, (F.action_mem_and_complexStructure h k).2, ← conjAct_sub]
   exact conj_complex_span_iff c _
 theorem exists_arithmetic_action_preimage {γ : SubFamily (g + r)} (k : FixesLowVectors γ) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : ∃ T' ∈ siegelBlockMatrices g r, T = act2 γ.1 T' :=
   ⟨_, (F.action_mem_and_complexStructure h (fixes_low_inv k)).1, by simpa only [inv_inv] using (F.action_inv_cancel h (fixes_low_inv k)).symm⟩

@@ -47,7 +47,7 @@ abbrev toImportedCharts2 {K : EffectiveFaltingsCosets.AbelianSetting.Ground} {A 
     (c : A.Charts m) : _root_.AbelianSetting2.AbelianVariety2.importedCharts (K := K) (upAbelianVariety A) m :=
   ⟨c.domain, c.ratio, c.affine, c.cover, c.ratio_self, c.inf_eq, c.ratio_mul, c.generate⟩
 
-abbrev upCharts {K : _root_.AbelianSetting2.Ground2} {A : _root_.AbelianSetting2.AbelianVariety2 K} {m : ℕ}
+abbrev ofImportedCharts {K : _root_.AbelianSetting2.Ground2} {A : _root_.AbelianSetting2.AbelianVariety2 K} {m : ℕ}
     (c : A.importedCharts m) : EffectiveFaltingsCosets.AbelianSetting.AbelianVariety.Charts (K := K) (ofImportedAbelianVariety A) m :=
   ⟨c.domain, c.ratio, c.affine, c.cover, c.ratio_self2, c.inf_eq, c.ratio_mul, c.generate⟩
 
@@ -70,18 +70,18 @@ abbrev ofImportedGroupLaw {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι �
 theorem additionLawsExistIff :
     EffectiveFaltingsCosets.AbelianSetting.AdditionLawsExist ↔ _root_.AbelianSetting2.importedAdditionLawsExist := by
   constructor
-  · intro h K one_le_I_two A r c
-    exact @h K one_le_I_two (ofImportedAbelianVariety A) r (upCharts c)
-  · intro h K one_le_I_two A r c
-    exact @h K one_le_I_two (upAbelianVariety A) r (toImportedCharts2 c)
+  · intro h K instGroundNumberField A r c
+    exact @h K instGroundNumberField (ofImportedAbelianVariety A) r (ofImportedCharts c)
+  · intro h K instGroundNumberField A r c
+    exact @h K instGroundNumberField (upAbelianVariety A) r (toImportedCharts2 c)
 
 theorem offCosetsWithIff (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
     EffectiveFaltingsCosets.AbelianSetting.OffCosetsWith a B ↔ _root_.AbelianSetting2.importedOffCosetsWith a B := by
   constructor
-  · intro h g K one_le_I_two A r c
-    exact @h g K one_le_I_two (ofImportedAbelianVariety A) r (upCharts c)
-  · intro h g K one_le_I_two A r c
-    exact @h g K one_le_I_two (upAbelianVariety A) r (toImportedCharts2 c)
+  · intro h g K instGroundNumberField A r c
+    exact @h g K instGroundNumberField (ofImportedAbelianVariety A) r (ofImportedCharts c)
+  · intro h g K instGroundNumberField A r c
+    exact @h g K instGroundNumberField (upAbelianVariety A) r (toImportedCharts2 c)
 
 open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem off_cosets_with_iff (a : ℕ → ℕ) :
@@ -91,10 +91,10 @@ theorem off_cosets_with_iff (a : ℕ → ℕ) :
 theorem uniform (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
     EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetsUniform a B ↔ _root_.ArithmeticResults.LogCotangent2.importedCosetsUniform a B := by
   constructor
-  · intro h g k one_le_I_two alpha_add_three_le_two_pow_I_two r ι ι' one_le_second_constant scaled_second_constant_le_aux ρ hρ ω G
-    exact @h g k one_le_I_two alpha_add_three_le_two_pow_I_two r ι ι' one_le_second_constant scaled_second_constant_le_aux ρ hρ (ofImportedLogForms ω) (ofImportedGroupLaw G)
-  · intro h g k one_le_I_two alpha_add_three_le_two_pow_I_two r ι ι' one_le_second_constant scaled_second_constant_le_aux ρ hρ ω G
-    exact @h g k one_le_I_two alpha_add_three_le_two_pow_I_two r ι ι' one_le_second_constant scaled_second_constant_le_aux ρ hρ (toImportedLogForms ω) (toImportedGroupLaw G)
+  · intro h g k instField instNumberField r ι ι' instFintypeI instFintypeSecond ρ hρ ω G
+    exact @h g k instField instNumberField r ι ι' instFintypeI instFintypeSecond ρ hρ (ofImportedLogForms ω) (ofImportedGroupLaw G)
+  · intro h g k instField instNumberField r ι ι' instFintypeI instFintypeSecond ρ hρ ω G
+    exact @h g k instField instNumberField r ι ι' instFintypeI instFintypeSecond ρ hρ (toImportedLogForms ω) (toImportedGroupLaw G)
 
 open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem cosets_uniform_iff (a : ℕ → ℕ) :
@@ -104,10 +104,10 @@ theorem cosets_uniform_iff (a : ℕ → ℕ) :
 theorem list (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
     EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetListWith a B ↔ _root_.ArithmeticResults.LogCotangent2.importedCosetListWith a B := by
   constructor
-  · intro h g k one_le_I_two alpha_add_three_le_two_pow_I_two θ r ι ι' one_le_second_constant ρ hρ ω G
-    exact @h g k one_le_I_two alpha_add_three_le_two_pow_I_two θ r ι ι' one_le_second_constant ρ hρ (ofImportedLogForms ω) (ofImportedGroupLaw G)
-  · intro h g k one_le_I_two alpha_add_three_le_two_pow_I_two θ r ι ι' one_le_second_constant ρ hρ ω G
-    exact @h g k one_le_I_two alpha_add_three_le_two_pow_I_two θ r ι ι' one_le_second_constant ρ hρ (toImportedLogForms ω) (toImportedGroupLaw G)
+  · intro h g k instField instNumberField θ r ι ι' instFintypeI ρ hρ ω G
+    exact @h g k instField instNumberField θ r ι ι' instFintypeI ρ hρ (ofImportedLogForms ω) (ofImportedGroupLaw G)
+  · intro h g k instField instNumberField θ r ι ι' instFintypeI ρ hρ ω G
+    exact @h g k instField instNumberField θ r ι ι' instFintypeI ρ hρ (toImportedLogForms ω) (toImportedGroupLaw G)
 
 open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem listSum (a : ℕ → ℕ) :
@@ -183,10 +183,10 @@ theorem ackermannBoundsIff : EffectiveFaltingsCosets.AckermannBounds ↔
 theorem cut (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (e : ℕ → ℕ) :
     EffectiveFaltingsCosets.AbelianSetting.OffCutCosetsWith a B e ↔ _root_.AbelianSetting2.importedOffCutCosetsWith a B e := by
   constructor
-  · intro h g K one_le_I_two A r c
-    exact @h g K one_le_I_two (ofImportedAbelianVariety A) r (upCharts c)
-  · intro h g K one_le_I_two A r c
-    exact @h g K one_le_I_two (upAbelianVariety A) r (toImportedCharts2 c)
+  · intro h g K instGroundNumberField A r c
+    exact @h g K instGroundNumberField (ofImportedAbelianVariety A) r (ofImportedCharts c)
+  · intro h g K instGroundNumberField A r c
+    exact @h g K instGroundNumberField (upAbelianVariety A) r (toImportedCharts2 c)
 
 theorem cutOutInWeightIff : EffectiveFaltingsCosets.CutOutInWeight ↔ (type_of% @_root_.AbelianSetting2.importedCutOutInWeightTheorem) := by
   unfold EffectiveFaltingsCosets.CutOutInWeight

@@ -19,26 +19,26 @@ noncomputable section
 
 variable {ι : Type}
 
-structure GroundRelation (V : ℕ → Submodule ℝ (hasGraphSizeBound ι)) : Prop where
+structure IsMultiplicativeFiltration (V : ℕ → Submodule ℝ (hasGraphSizeBound ι)) : Prop where
   one : ∀ d, (1 : hasGraphSizeBound ι) ∈ V d
   mono : ∀ {d e : ℕ}, d ≤ e → V d ≤ V e
   mul : ∀ {d e : ℕ} {f g : hasGraphSizeBound ι}, f ∈ V d → g ∈ V e → f * g ∈ V (d + e)
 
 variable {V : ℕ → Submodule ℝ (hasGraphSizeBound ι)}
 
-theorem GroundRelation.const (hV : GroundRelation V) (d : ℕ) (c : ℝ) : (fun _ : ι → ℝ => c) ∈ V d := by
+theorem IsMultiplicativeFiltration.const (hV : IsMultiplicativeFiltration V) (d : ℕ) (c : ℝ) : (fun _ : ι → ℝ => c) ∈ V d := by
   convert (V d).smul_mem c (hV.one d) using 1
   funext x; simp
 
 def IsCurveDerivation (V : ℕ → Submodule ℝ (hasGraphSizeBound ι)) (d : ℕ) (F : (ι → ℝ) → ℂ) : Prop :=
   (fun x => (F x).re) ∈ V d ∧ (fun x => (F x).im) ∈ V d
 
-theorem IsCurveDerivation.const (hV : GroundRelation V) (d : ℕ) (c : ℂ) : IsCurveDerivation V d (fun _ => c) := ⟨hV.const d c.re, hV.const d c.im⟩
+theorem IsCurveDerivation.const (hV : IsMultiplicativeFiltration V) (d : ℕ) (c : ℂ) : IsCurveDerivation V d (fun _ => c) := ⟨hV.const d c.re, hV.const d c.im⟩
 
-theorem IsCurveDerivation.mono (hV : GroundRelation V) {d e : ℕ} (h : d ≤ e) {F : (ι → ℝ) → ℂ} (hF : IsCurveDerivation V d F) : IsCurveDerivation V e F :=
+theorem IsCurveDerivation.mono (hV : IsMultiplicativeFiltration V) {d e : ℕ} (h : d ≤ e) {F : (ι → ℝ) → ℂ} (hF : IsCurveDerivation V d F) : IsCurveDerivation V e F :=
   ⟨hV.mono h hF.1, hV.mono h hF.2⟩
 
-theorem IsCurveDerivation.of_real (hV : GroundRelation V) {d : ℕ} {f : hasGraphSizeBound ι} (hf : f ∈ V d) : IsCurveDerivation V d (fun x => (f x : ℂ)) := by
+theorem IsCurveDerivation.of_real (hV : IsMultiplicativeFiltration V) {d : ℕ} {f : hasGraphSizeBound ι} (hf : f ∈ V d) : IsCurveDerivation V d (fun x => (f x : ℂ)) := by
   refine ⟨?_, ?_⟩
   · exact hf
   · exact hV.const d 0
@@ -53,7 +53,7 @@ theorem IsCurveDerivation.sub2 {d : ℕ} {F G : (ι → ℝ) → ℂ} (hF : IsCu
   ⟨by convert (V d).sub_mem hF.1 hG.1 using 1 <;> funext x <;> simp,
    by convert (V d).sub_mem hF.2 hG.2 using 1 <;> funext x <;> simp⟩
 
-theorem IsCurveDerivation.mul (hV : GroundRelation V) {d e : ℕ} {F G : (ι → ℝ) → ℂ} (hF : IsCurveDerivation V d F) (hG : IsCurveDerivation V e G) :
+theorem IsCurveDerivation.mul (hV : IsMultiplicativeFiltration V) {d e : ℕ} {F G : (ι → ℝ) → ℂ} (hF : IsCurveDerivation V d F) (hG : IsCurveDerivation V e G) :
     IsCurveDerivation V (d + e) (fun x => F x * G x) :=
   ⟨by convert (V (d + e)).sub_mem (hV.mul hF.1 hG.1) (hV.mul hF.2 hG.2) using 1 <;> funext x <;> simp,
    by convert (V (d + e)).add_mem (hV.mul hF.1 hG.2) (hV.mul hF.2 hG.1) using 1 <;> funext x <;> simp⟩
@@ -63,7 +63,7 @@ theorem IsCurveDerivation.sum2 {α : Type} (s : Finset α) {d : ℕ} (F : α →
   ⟨by convert (V d).sum_mem (fun a ha => (h a ha).1) using 1 <;> funext x <;> simp [Finset.sum_apply, Complex.re_sum],
    by convert (V d).sum_mem (fun a ha => (h a ha).2) using 1 <;> funext x <;> simp [Finset.sum_apply, Complex.im_sum]⟩
 
-theorem IsCurveDerivation.abelianProd (hV : GroundRelation V) {α : Type} [DecidableEq α] (s : Finset α) (dg : α → ℕ) (F : α → (ι → ℝ) → ℂ)
+theorem IsCurveDerivation.abelianProd (hV : IsMultiplicativeFiltration V) {α : Type} [DecidableEq α] (s : Finset α) (dg : α → ℕ) (F : α → (ι → ℝ) → ℂ)
     (h : ∀ a ∈ s, IsCurveDerivation V (dg a) (F a)) : IsCurveDerivation V (∑ a ∈ s, dg a) (fun x => ∏ a ∈ s, F a x) := by
   induction s using Finset.induction_on with
   | empty => simpa using IsCurveDerivation.const hV 0 1
@@ -72,7 +72,7 @@ theorem IsCurveDerivation.abelianProd (hV : GroundRelation V) {α : Type} [Decid
     simp only [Finset.prod_insert ha]
     exact IsCurveDerivation.mul hV (h a (Finset.mem_insert_self a s)) (ih fun b hb => h b (Finset.mem_insert_of_mem hb))
 
-theorem IsCurveDerivation.pow (hV : GroundRelation V) {d : ℕ} {F : (ι → ℝ) → ℂ} (hF : IsCurveDerivation V d F) (m : ℕ) :
+theorem IsCurveDerivation.pow (hV : IsMultiplicativeFiltration V) {d : ℕ} {F : (ι → ℝ) → ℂ} (hF : IsCurveDerivation V d F) (m : ℕ) :
     IsCurveDerivation V (d * m) (fun x => F x ^ m) := by
   induction m with
   | zero => simpa using IsCurveDerivation.const hV 0 1
@@ -81,13 +81,13 @@ theorem IsCurveDerivation.pow (hV : GroundRelation V) {d : ℕ} {F : (ι → ℝ
     rw [Nat.mul_succ]
     exact IsCurveDerivation.mul hV ih hF
 
-theorem IsCurveDerivation.normSq_mem (hV : GroundRelation V) {d : ℕ} {F : (ι → ℝ) → ℂ} (hF : IsCurveDerivation V d F) :
+theorem IsCurveDerivation.normSq_mem (hV : IsMultiplicativeFiltration V) {d : ℕ} {F : (ι → ℝ) → ℂ} (hF : IsCurveDerivation V d F) :
     (fun x => Complex.normSq (F x)) ∈ V (2 * d) := by
   rw [two_mul]
   convert (V (d + d)).add_mem (hV.mul hF.1 hF.1) (hV.mul hF.2 hF.2) using 1
   funext x; simp [Complex.normSq_apply]
 
-theorem IsCurveDerivation.eval (hV : GroundRelation V) {n : ℕ} (J : (ι → ℝ) → Fin n → ℂ) (hIndexJ : ∀ k, IsCurveDerivation V 4 (fun x => J x k))
+theorem IsCurveDerivation.eval (hV : IsMultiplicativeFiltration V) {n : ℕ} (J : (ι → ℝ) → Fin n → ℂ) (hIndexJ : ∀ k, IsCurveDerivation V 4 (fun x => J x k))
     (G : MvPolynomial (Fin n) ℂ) {δ : ℕ} (hG : G.totalDegree ≤ δ) :
     IsCurveDerivation V (4 * δ) (fun x => MvPolynomial.eval (J x) G) := by
   have e : (fun x => MvPolynomial.eval (J x) G) = fun x => ∑ m ∈ G.support, G.coeff m * ∏ i, J x i ^ m i := by
@@ -110,7 +110,7 @@ def normSqSum {n : ℕ} (generators6 : Finset (MvPolynomial (Fin n) ℂ)) (a : F
     (e : Fin n → Fin 2 → Fin 2 → ℝ) : ℝ :=
   ∑ G ∈ generators6, Complex.normSq (MvPolynomial.eval j G) + ∑ i, Complex.normSq (mobiusResidual a z e i)
 
-theorem constraint_norm_sum_mem (hV : GroundRelation V) {n δ : ℕ} (generators6 : Finset (MvPolynomial (Fin n) ℂ)) (a : Fin n → Fin n)
+theorem constraint_norm_sum_mem (hV : IsMultiplicativeFiltration V) {n δ : ℕ} (generators6 : Finset (MvPolynomial (Fin n) ℂ)) (a : Fin n → Fin n)
     (hG : ∀ G ∈ generators6, G.totalDegree ≤ δ) (J Z : (ι → ℝ) → Fin n → ℂ) (E : (ι → ℝ) → Fin n → Fin 2 → Fin 2 → ℝ)
     (hIndexJ : ∀ k, IsCurveDerivation V 4 (fun x => J x k)) (hDataZ : ∀ k, IsCurveDerivation V 1 (fun x => Z x k))
     (hE : ∀ i r s, (fun x => E x i r s) ∈ V 1) :
@@ -140,7 +140,7 @@ def ValuationLowerBound2 (ι : Type) (d : ℕ) : Submodule ℝ (hasGraphSizeBoun
     refine ⟨C c * F, (totalDegree_mul _ _).trans (by simpa using hF), fun x => ?_⟩
     simp [hF']
 
-theorem ValuationLowerBound2.inducedMap : GroundRelation (ValuationLowerBound2 ι) where
+theorem ValuationLowerBound2.inducedMap : IsMultiplicativeFiltration (ValuationLowerBound2 ι) where
   one d := ⟨1, by simp, fun x => by simp⟩
   mono {d e} h := by
     rintro f ⟨F, hF, hF'⟩
@@ -152,7 +152,7 @@ theorem ValuationLowerBound2.inducedMap : GroundRelation (ValuationLowerBound2 �
 theorem coord_mem_W [Fintype ι] [DecidableEq ι] (L : List (hasGraphSizeBound ι)) (i : ι) : (fun x : ι → ℝ => x i) ∈ W L :=
   Submodule.subset_span (Or.inl (Or.inr ⟨i, rfl⟩))
 
-theorem W.inducedMap [Fintype ι] [DecidableEq ι] (al : ThetaAlgebraicityFromTorsion) (L : List (hasGraphSizeBound ι)) : GroundRelation (fun d => W L ^ d) where
+theorem W.inducedMap [Fintype ι] [DecidableEq ι] (al : ThetaAlgebraicityFromTorsion) (L : List (hasGraphSizeBound ι)) : IsMultiplicativeFiltration (fun d => W L ^ d) where
   one d := by
     have h1 : (1 : hasGraphSizeBound ι) ∈ W L := Submodule.subset_span (Or.inl (Or.inl rfl))
     simpa using Submodule.pow_mem_pow (W L) h1 d

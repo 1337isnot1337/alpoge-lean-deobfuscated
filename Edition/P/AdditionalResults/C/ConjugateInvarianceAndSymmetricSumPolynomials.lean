@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 variable {N : ℕ} {ι Ω : Type} [Field Ω] [Algebra Qbar Ω] {E : IntermediateField ℚ Qbar}
@@ -148,9 +148,9 @@ theorem fin (int : GenericIntegralityTransfer) (hq : HeightAxioms2) (N : ℕ) : 
   refine (b.trans_lt (hx η a)).ne ?_
   rw [Finset.sum_sub_distrib, Finset.sum_congr rfl hEvalRatio]
   simp [← Finset.mul_sum, μ.int x _ (Finset.card_pos.2 ⟨_, m⟩) hFiniteBranch]
-theorem exists_bounded_quotient_pullback_iterate {f : ℕ → E291425.HomogeneousSelfMap Qbar N} {L W i t : ℕ} {U : ℝ} (s : HeightGrowthHyp f L W U) (hi : i ≤ L)
+theorem exists_bounded_quotient_pullback_iterate {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} {L W i t : ℕ} {U : ℝ} (s : HeightGrowthHyp f L W U) (hi : i ≤ L)
     (over3 : ∀ j < L, ∀ l, Corresponds E ((f j).F l)) {ψ} {B : hMulBound6 N} (h : IsRationalOver E (W ^ t) ψ B) {b : Fin N → Qbar} (o : withinBounds f 0 i b)
-    (n : eval (relfinrank_bounds_of_orbit_card f 0 b i) B ≠ 0) : ∃ B', IsRationalOver E (W ^ (t + 3 * i + 1)) (fun y => ψ (relfinrank_bounds_of_orbit_card f 0 y i)) B' ∧ B' ≠ 0 := by
+    (n : eval (shiftedOrbit f 0 b i) B ≠ 0) : ∃ B', IsRationalOver E (W ^ (t + 3 * i + 1)) (fun y => ψ (shiftedOrbit f 0 y i)) B' ∧ B' ≠ 0 := by
   obtain ⟨A, a1, a2, a3, hABound, hAGrowth⟩ := h
   obtain ⟨p, p1, p2, hTwoPowLeAck⟩ := exists_pullback_clearing_denominator (iterComp f 0 i) A a3
   obtain ⟨q, quotOfSize_one, hDvd28, hUpper39⟩ := exists_pullback_clearing_denominator (iterComp f 0 i) B hABound

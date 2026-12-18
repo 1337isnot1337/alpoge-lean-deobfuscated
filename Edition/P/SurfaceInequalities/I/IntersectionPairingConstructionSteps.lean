@@ -25,7 +25,7 @@ def branchGenerator2 {S : NodalConfiguration L} (M : GaussianRayAgreement Ω F S
   Classical.epsilon fun g => g ≠ 0 ∧ g ∈ Set.range s ∧ ∀ j, s j / g ∈ M.CoordPolynomial β
 
 variable (Ω) in
-def sectionDivisor (s : ι → F) (σ : F) : Divisor2 Ω F := isBetweenAt_of_affine Ω σ + poleDivisor Ω s
+def sectionDivisor (s : ι → F) (σ : F) : Divisor2 Ω F := principalDivisor Ω σ + poleDivisor Ω s
 
 variable (L) in
 def Good (t : Ω) (Φ : Finset F) (s : ι → F) (σ : F) : Prop := σ ≠ 0 ∧ σ ∈ riemannRochSpace2 Ω (poleDivisor Ω s) ∧ ∀ b : NormalizedPlace L t,
@@ -46,7 +46,7 @@ def localIntersectionCorrection (β : S.ComponentPlace) (f f' : F) : ℝ := (∑
   size2 (M.v β.1 f') * M.normalizedReductionOrder Ω β f - if β ∈ S.nodeSupport2 then size2 (M.v (S.other4 β).1 f') * M.normalizedReductionOrder Ω (S.other4 β) f else 0
 
 def modelIntersectionValue (G G' : S.ComponentPlace → F) (σ σ' : F) : ℝ :=
-  (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G).sum (fun x k => k * size2 (b (x.val (σ' / G' (M.sp x))))) +
+  (principalDivisor Ω σ + negativeWeightDivisor M G).sum (fun x k => k * size2 (b (x.val (σ' / G' (M.sp x))))) +
     ∑ i, size2 (M.v i σ / componentGeneratorSize M G i) * componentDegree M G' i
 
 end
@@ -114,14 +114,14 @@ def LocalCompatibility : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b
   (∀ x, M.Over x β → x.order3 f = 0 ∨ x.order3 f' = 0) → localIntersectionCorrection M b β f f' = localIntersectionCorrection M b β f' f
 
 def ModelIntersectionSymmetry : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ G G' σ σ', CompatibleLocalGenerators M G → CompatibleLocalGenerators M G' → σ ≠ 0 → σ' ≠ 0 →
-  (∀ x, (isBetweenAt_of_affine Ω σ + negativeWeightDivisor M G) x = 0 ∨ (isBetweenAt_of_affine Ω σ' + negativeWeightDivisor M G') x = 0) → modelIntersectionValue M b G G' σ σ' = modelIntersectionValue M b G' G σ' σ
+  (∀ x, (principalDivisor Ω σ + negativeWeightDivisor M G) x = 0 ∨ (principalDivisor Ω σ' + negativeWeightDivisor M G') x = 0) → modelIntersectionValue M b G G' σ σ' = modelIntersectionValue M b G' G σ' σ
 
 def ForAllDivisorComparisons (p : ∀ (L Ω F ι J : Type) [Field L] [Field Ω] [Field F] [Algebra L Ω] [Algebra Ω F] [Fintype ι] [Fintype J]
     (κ : J → Type) [∀ j, Fintype (κ j)] (t : Ω) (s : ι → F) (σ : F) (s' : ∀ j, κ j → F) (m : J → ℤ) (φ : F)
     (E : Divisor2 Ω F) (c : NormalizedPlace L t → Ω), Prop) : Prop :=
   ForAllNonzeroFamilies fun L Ω F ι _ _ _ _ _ _ t s => ∀ (J : Type) [Fintype J] (κ : J → Type) [∀ j, Fintype (κ j)]
     (s' : ∀ j, κ j → F) (m : J → ℤ) (φ σ : F) (Φ : Finset F) (E : Divisor2 Ω F) (c : NormalizedPlace L t → Ω),
-    ContainsSectionRatios Φ s → (∀ j, ContainsSectionRatios Φ (s' j)) → Good L t Φ s σ → φ ≠ 0 → E = isBetweenAt_of_affine Ω φ + ∑ j, m j • poleDivisor Ω (s' j) →
+    ContainsSectionRatios Φ s → (∀ j, ContainsSectionRatios Φ (s' j)) → Good L t Φ s σ → φ ≠ 0 → E = principalDivisor Ω φ + ∑ j, m j • poleDivisor Ω (s' j) →
     (∀ x, E x = 0 ∨ sectionDivisor Ω s σ x = 0) → (∀ b, c b ≠ 0 ∧ ∀ V, IsUnitBounded b.1 V → ∀ a : ∀ j, κ j,
       (∀ j, s' j (a j) ≠ 0 ∧ ∀ e, s' j e / s' j (a j) ∈ V) → (c b)⁻¹ • φ / ∏ j, s' j (a j) ^ m j ∈ V) →
       p L Ω F ι J κ t s σ s' m φ E c

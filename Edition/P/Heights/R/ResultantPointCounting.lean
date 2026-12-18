@@ -1,7 +1,10 @@
 /- Reading edition
 Bounds the total degree of resultants of polynomials with bounded coefficient degrees.
-Uses this to show that a finite set over an algebraically closed field cut out by degree D
-polynomials has size at most (2D)^(2^m).
+Uses this to show that a finite set over an algebraically closed field, cut out in
+the sense of the separation hypothesis below by degree D polynomials, satisfies
+2 * D * #V ≤ (2 * D) ^ 2 ^ m in m variables.
+Plain archive names stay. Read top as choice of a direction meeting the top degree
+part, sub2 as the coordinate change polynomial and hSegment as the counting bound.
 -/
 
 import Mathlib
@@ -33,7 +36,7 @@ theorem top [Infinite k] {f : MvPolynomial (Fin (m + 1)) k} (h : f ≠ 0) : ∃ 
 
 theorem sub2 (w : Fin (m + 1) → k) (g : MvPolynomial (Fin (m + 1)) k) : ∃ P : Polynomial (MvPolynomial (Fin m) k),
     (∀ y t, (P.map (eval y)).eval t = eval (Fin.cons 0 y + t • w) g) ∧ ∀ i, P.coeff i ≠ 0 → (P.coeff i).totalDegree + i ≤ g.totalDegree := by
-  obtain ⟨L, l1, hLProp⟩ : ∃ L : Fin (m + 1) → MvPolynomial (Fin (m + 1)) k, (∀ i, (L i).totalDegree ≤ 1) ∧
+  obtain ⟨L, l1, hLinearCoordEval⟩ : ∃ L : Fin (m + 1) → MvPolynomial (Fin (m + 1)) k, (∀ i, (L i).totalDegree ≤ 1) ∧
       ∀ y t i, eval (Fin.cons t y : Fin (m + 1) → k) (L i) = (Fin.cons 0 y + t • w : Fin (m + 1) → k) i :=
     ⟨fun i => C (if i = 0 then 0 else 1) * X i + C (w i) * X 0, fun i => (totalDegree_add _ _).trans (max_le ((totalDegree_mul _ _).trans (by simp only [totalDegree_C, totalDegree_X, le_refl]))
       ((totalDegree_mul _ _).trans (by simp only [totalDegree_C, totalDegree_X, le_refl]))), fun y t i => by
@@ -41,7 +44,7 @@ theorem sub2 (w : Fin (m + 1) → k) (g : MvPolynomial (Fin (m + 1)) k) : ∃ P 
   refine ⟨finSuccEquiv k m (∑ s ∈ g.support, C (g.coeff s) * ∏ i ∈ s.support, L i ^ s i), fun y t => ?_,
     fun i h => (totalDegree_coeff_finSuccEquiv_add_le _ i h).trans (totalDegree_finsetSum_le fun s u => (totalDegree_mul _ _).trans ?_)⟩
   · rw [← eval_eq_eval_mv_eval', eval_eq _ g]
-    simp only [map_sum, map_mul, map_prod, map_pow, eval_C, hLProp]
+    simp only [map_sum, map_mul, map_prod, map_pow, eval_C, hLinearCoordEval]
   · rw [totalDegree_C, zero_add]
     exact (totalDegree_finsetProd _ _).trans (le_trans (sum_le_sum fun i _ => (totalDegree_pow _ _).trans (mul_le_of_le_one_right (Nat.zero_le _) (l1 i))) (le_totalDegree u))
 
@@ -88,12 +91,12 @@ theorem hSegment [IsAlgClosed k] (m : ℕ) : ∀ (D : ℕ) (V : Finset (Fin m �
       ((Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans ((hMapDeg f y).trans f1)))
     have s2 := ih (2 * D * D) (V.image ρ) fun y q => by_contra fun n => by
       let W : Submodule k (MvPolynomial (Fin (m + 1)) k) := restrictTotalDegree _ k D ⊓ ⨅ y ∈ V, LinearMap.ker (aeval y).toLinearMap
-      have hMemW : ∀ g, g ∈ W ↔ g.totalDegree ≤ D ∧ ∀ y ∈ V, eval y g = 0 := fun g => by simp [W, mem_restrictTotalDegree, Submodule.mem_iInf]
+      have hMemVanishingSpace : ∀ g, g ∈ W ↔ g.totalDegree ≤ D ∧ ∀ y ∈ V, eval y g = 0 := fun g => by simp [W, mem_restrictTotalDegree, Submodule.mem_iInf]
       obtain ⟨g, hg⟩ := Submodule.exists_forall_notMem_of_forall_ne_top (fun t : ((φ f).map (eval y)).roots.toFinset =>
         LinearMap.ker ((aeval (Fin.cons 0 y + t.1 • w : Fin (m + 1) → k)).toLinearMap ∘ₗ W.subtype)) fun t e => by
           obtain ⟨g, g1, g2, hgNe⟩ := h (Fin.cons 0 y + t.1 • w) fun u => n (mem_image.2 ⟨_, u, r2 y t⟩)
-          exact hgNe (e.ge (Submodule.mem_top (x := ⟨g, (hMemW g).2 ⟨g1, g2⟩⟩)))
-      obtain ⟨g1, g2⟩ := (hMemW g).1 g.2
+          exact hgNe (e.ge (Submodule.mem_top (x := ⟨g, (hMemVanishingSpace g).2 ⟨g1, g2⟩⟩)))
+      obtain ⟨g1, g2⟩ := (hMemVanishingSpace g).1 g.2
       have e : ∀ z, eval z ((φ f).resultant (φ g) f.totalDegree D) = 0 ↔ ∃ t ∈ ((φ f).map (eval z)).roots, eval (Fin.cons 0 z + t • w) g.1 = 0 := fun z => by
         rw [← Polynomial.resultant_map_map, ← Polynomial.natDegree_eq_of_le_of_coeff_ne_zero (hMapDeg f z) (c z),
           Polynomial.resultant_eq_prod_eval _ _ _ ((hMapDeg g z).trans g1) (IsAlgClosed.splits _), mul_eq_zero, or_iff_right (pow_ne_zero _ (Polynomial.leadingCoeff_ne_zero.2 (c0 z))),

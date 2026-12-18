@@ -317,7 +317,7 @@ theorem exists_energy_decrement (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : 
       (ε * s.lam + upperScaleNN s.etaOfScale s.lam * s.invLogPow (a' + 1) + 3 * s.invLambdaPow 16) r _ sh hFlatRep
       (by nlinarith [mul_le_mul_of_nonneg_right hε l₀.le,
             mul_nonneg (sub_nonneg.2 ht) (mul_nonneg (by linarith : (0 : ℝ) ≤ s.t) l₀.le)])
-      hz.low hRLambda ((reduce_range_and_grid p.1).2 hz.clippedFloor) fun E hE => by
+      hz.low hRLambda ((reduce_range_and_grid p.1).2 hz.discreteBounded) fun E hE => by
         rw [ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul]
         have box := dist_box_eq_of_compatible (A.restrictValue p.1 y) (upperScaleNN s.etaOfScale s.lam • A.restrictValue p.1 G) ((𝒮 p).shiftIncrement (yo B.X))
           (upperScaleNN s.etaOfScale s.lam • (𝒮 p).shiftIncrement ((𝒮 p).T.G j E))
@@ -327,22 +327,22 @@ theorem exists_energy_decrement (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : 
     exact ⟨u, e, e₀, e₁, fun _ => h⟩
   choose u err baseOffset2 e₁' sh using pick
   obtain ⟨σ, inj, Q₁, good⟩ := nodes r (fun i => B.g (i + 1) • z₀) err hRLambda (fun i => (action_preserves_bounds_and_grid
-      _).2 hz.clippedFloor)
+      _).2 hz.discreteBounded)
     baseOffset2 e₁'
   have hC₁ := hLamMono (show C₁ ≤ C₁ + C₂ + 42 by omega)
   have h₄₂ := hLamMono (show 42 ≤ C₁ + C₂ + 42 by omega)
-  obtain ⟨fin, hMidStep2, fib⟩ := hNodeBounds r z₀ (fun i => B.g (i + 1)) σ hz.fin hz.clippedFloor hRLambda
+  obtain ⟨fin, hMidStep2, fib⟩ := hNodeBounds r z₀ (fun i => B.g (i + 1)) σ hz.fin hz.discreteBounded hRLambda
       (by nlinarith [hz.ht]) inj
   have hRatePos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_cut_weight l₀.le]; exact i₀ 16
   have hMass := first_moment_sample_of_step_val_eq A.mass (z := fun i : Fin (s.floorJPower C₀ + 1) => B.g (i + 1) • z₀) hRatePos inj z₀
-      hz.clippedFloor
+      hz.discreteBounded
     (fun i a => by
       have e := congrArg Filtration2.mean2 (indicator_step_smul (B.g (i + 1)) z₀ a)
       rwa [EquivariantModel.smul_eq_actOn (y := Filtration2.indicator2 (z₀.step a)), EquivariantModel.degree_actOn, Filtration2.degree_indicator,
           Filtration2.degree_indicator] at e) 0
   have hpos := gram_le_sample_of_step_gram_eq A.mass (z := fun i : Fin (s.floorJPower C₀ + 1) => B.g (i + 1) • z₀) hRatePos inj z₀ (stabilizerProj
       B.Y G)
-    hz.clippedFloor (fun i a => by conv_lhs => rw [indicator_step_smul, ← fixed_proj B.Y G _ (B.rename_invariant (i + 1)), inner_smul_smul2]) 0
+    hz.discreteBounded (fun i a => by conv_lhs => rw [indicator_step_smul, ← fixed_proj B.Y G _ (B.rename_invariant (i + 1)), inner_smul_smul2]) 0
   have hWitness := IsRat.center2 hA fin (sample_filtration_bounded A.mass σ 0)
   have hEmbed := orbit_interpolation_estimate (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i : Fin (s.floorJPower C₀ + 1) => B.g (i + 1)) z₀ σ
   dsimp only at hEmbed
@@ -381,7 +381,7 @@ theorem exists_energy_decrement (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : 
   ·
     have hRange := (hG.rat.range.norm_le_of_boundedBy A.mass).1
     have hMean := norm_proj_sq_le B (s.two_le_budget _ _ _) (s.two_le_budget _ _ _) hy.rat.mean hG.rat.mean hy.hDistLeInvLamSq
-      (controlled_approx_of_same_point 𝒮 j hj B G hG) hG.off (hz.controlled_approx_of_same_point.trans (by rw [hInvPow, hInvPow]; linarith [sq_nonneg x])) hpos
+      (controlled_approx_of_same_point 𝒮 j hj B G hG) hG.off (hz.dist_le.trans (by rw [hInvPow, hInvPow]; linarith [sq_nonneg x])) hpos
       (by rw [hMass, hInvPow]; exact hz.mean.trans (by rw [hInvPow]; linarith [sq_nonneg x]))
           (by rw [hInvPow]; linarith) le_rfl
     have hNormWLe : norm2 w ≤ norm2 (stabilizerProj B.X (ξ 0)) + 3 * s.invLambdaPow 16 := by

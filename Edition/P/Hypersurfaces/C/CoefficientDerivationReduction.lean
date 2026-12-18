@@ -30,8 +30,8 @@ theorem derivation_bound_of_coefficients : SubstitutionLaws → GramDeterminantE
       simp only [coeff_map]
       exact h _⟩
   have hCont := fun a b => m.cont T l _ _ _ _ _ _ (s φ) (hHomogApprox F hF) (hHomogApprox _ (hd a)) (hHomogApprox _ (hd b))
-  obtain ⟨e, e0, he⟩ := hData19.low (y := fun t a => θ (map (Φ t : A →+* ℂ) F) (map (Φ t : A →+* ℂ) (coeffDerivation2 (δ a) F))) hCont (li φ)
-  refine ⟨hData19.tendsto_gram_det_re (y := fun t a => θ (map (Φ t : A →+* ℂ) F) (map (Φ t : A →+* ℂ) (coeffDerivation2 (δ a) F))) hCont, c * e, mul_pos m.pos e0,
+  obtain ⟨e, e0, he⟩ := GramDeterminantLowerBound.low (y := fun t a => θ (map (Φ t : A →+* ℂ) F) (map (Φ t : A →+* ℂ) (coeffDerivation2 (δ a) F))) hCont (li φ)
+  refine ⟨GramDeterminantLowerBound.tendsto_gram_det_re (y := fun t a => θ (map (Φ t : A →+* ℂ) F) (map (Φ t : A →+* ℂ) (coeffDerivation2 (δ a) F))) hCont, c * e, mul_pos m.pos e0,
     he.mono fun t q Θ v z u => ?_⟩
   have hHomogZero : ∀ G : MvPolynomial (Fin n) A, G.IsHomogeneous d → IsAnalyticGerm d (fun t => map (Θ t : A →+* ℂ) G) 0 := fun G q =>
     ⟨fun α => by

@@ -1,7 +1,14 @@
 /- Reading edition
-Builds regular polynomial systems from bounded relations whose derivative does not vanish.
-Shows that a bounded function that is nonzero at a point but vanishes at a specialization
-forces exceptional behaviour, which yields the specialization property.
+regular_system_of_relations builds an IsRegularSystemAt system from relations
+R b that vanish at the chart point and whose derivative pderiv none (R b) does
+not vanish there; boundedness is not a hypothesis of that step.
+exceptional_of_bounded_vanishing_function adds the boundedness hypotheses: a
+bounded polynomial that is nonzero at the original point but vanishes at a
+specialization forces an Exceptional2 conclusion at the specialized
+coordinates. exists_point_of_specialises constructs the complementary
+RationalPoint2 when no such bounded vanishing polynomial exists, and
+exceptional_specialization_holds combines the two cases into
+specializationLiftingReduction.
 -/
 
 module
@@ -97,7 +104,7 @@ private theorem elim_comp_chartVariableMap {K : Type} {n M : ℕ} (x : Fin (M + 
 
 private theorem regular_system_of_relations {K : Type} [Field K] [CharZero K] {n M : ℕ} (x : Fin (M + 1) → K)
     (T : Fin n → Fin (M + 1)) (R : Fin (M + 1) → MvPolynomial (Option (Fin n)) ℤ)
-    (hSizePos2 : ∀ b, aeval (fun o : Option (Fin n) => o.elim (x b) (x ∘ T)) (R b) = 0)
+    (hRelationVanishes : ∀ b, aeval (fun o : Option (Fin n) => o.elim (x b) (x ∘ T)) (R b) = 0)
     (hR1 : ∀ b, aeval (fun o : Option (Fin n) => o.elim (x b) (x ∘ T)) (pderiv none (R b)) ≠ 0) :
     IsRegularSystemAt (Finset.univ.map Function.Embedding.inl)
       (fun i => subst (Empty.elim : Empty → ℚ) (relationSystemPolys R i)) (Sum.elim (x ∘ T) x) := by
@@ -115,7 +122,7 @@ private theorem regular_system_of_relations {K : Type} [Field K] [CharZero K] {n
     | inr b =>
       simp only [relationSystemPolys, Sum.elim_inr, subst_empty_rename_inr_eq_map, aeval_map_algebraMap, aeval_rename,
         elim_comp_chartVariableMap]
-      exact hSizePos2 b
+      exact hRelationVanishes b
   · funext l
     cases l with
     | inl j => exact hvMem _ (hInlMem j)
@@ -203,7 +210,7 @@ private theorem exceptional_of_bounded_vanishing_function {a : ℕ} {G : ℕ →
     (ha : P.M + 1 ≤ a) (hAdmissible58 : PairBounded2 g P T) {F : Type} [Field F] {y : Fin (P.M + 1) → F}
     (hy : Specialises2 P.x y) {h : MvPolynomial (Fin (P.M + 1)) ℤ} (hh : Bounded2 g h)
     (hhx : aeval P.x h ≠ 0) (hhy : aeval y h = 0) : Exceptional2 (G ((g + 1) ^ 2)) (y ∘ T) := by
-  choose R hRb hSizePos2 hR1 using (hGrowth43 g P T hAdmissible58).1
+  choose R hRb hRelationVanishes hR1 using (hGrowth43 g P T hAdmissible58).1
   have hT : Function.Injective T := hAdmissible58.2.1.injective.of_comp
   have hcard : Fintype.card (Fin P.n ⊕ Fin (P.M + 1)) ≤ 2 * a := by
     have := Fintype.card_le_of_injective T hT
@@ -222,7 +229,7 @@ private theorem exceptional_of_bounded_vanishing_function {a : ℕ} {G : ℕ →
   obtain ⟨Q, hQb, hQNeZero10, hQSpec⟩ := het ((g + 1) ^ 2) ℚ P.K Empty (Fin P.n ⊕ Fin (P.M + 1))
     Empty.elim (Finset.univ.map Function.Embedding.inl) (relationSystemPolys R)
     (rename Sum.inr (rename Sum.inr h)) (Sum.elim (P.x ∘ T) P.x) hcard hρ hh'
-    (regular_system_of_relations P.x T R hSizePos2 hR1)
+    (regular_system_of_relations P.x T R hRelationVanishes hR1)
   have hx' : aeval (Sum.elim (P.x ∘ T) P.x)
       (subst (Empty.elim : Empty → ℚ) (rename Sum.inr (rename Sum.inr h))) = aeval P.x h := by
     rw [subst_empty_rename_inr_eq_map, aeval_map_algebraMap, aeval_rename]
@@ -317,11 +324,11 @@ private theorem exists_point_of_specialises {K F ι : Type} [Field K] [Field F] 
     rwa [hψ, hψ', aeval_X, aeval_X] at e
 
 theorem exceptional_specialization_holds : specializationLiftingReduction := by
-  intro a G G' hGDef hGrowth43 het g P T ha hAdmissible58 F _ y hy
+  intro a G G' hForwardStep hGrowth43 het g P T ha hAdmissible58 F _ y hy
   by_cases hex : ∃ h : MvPolynomial (Fin (P.M + 1)) ℤ, Bounded2 g h ∧ aeval P.x h ≠ 0 ∧ aeval y h = 0
   · obtain ⟨h, hh, hhx, hhy⟩ := hex
     obtain ⟨H, hCoeffNeZero7, hCoeffBounded2, hHSpec⟩ := exceptional_of_bounded_vanishing_function hGrowth43 het ha hAdmissible58 hy hh hhx hhy
-    exact Or.inl ⟨H, hCoeffNeZero7, bounded_mono29 hCoeffBounded2 (growth_sq_succ_le_forward_step hGDef g), hHSpec⟩
+    exact Or.inl ⟨H, hCoeffNeZero7, bounded_mono29 hCoeffBounded2 (growth_sq_succ_le_forward_step hForwardStep g), hHSpec⟩
   · simp only [not_exists, not_and] at hex
     obtain ⟨z, hzMem, hzx⟩ := exists_point_of_specialises P.x y hy {f | QuotOfSize2 g P.x f}
       fun f ⟨a', b', _, hb', hbx, hab⟩ => ⟨a', b', hex b' hb' hbx, hab⟩

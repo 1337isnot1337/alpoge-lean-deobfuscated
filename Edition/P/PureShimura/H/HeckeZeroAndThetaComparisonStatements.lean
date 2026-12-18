@@ -12,13 +12,13 @@ namespace PureShimura2.AlgebraicIdempotentExists
 open Matrix Complex Filter Topology Asymptotics
 open Transfer4 (RulePiece queryKey Lower2 Eqv logT IsAdaptedPoint ForwardStep)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative Le ExplicitAbc CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement)
-open hPowDiv2 (hasBoundedRepresentationData)
+open SubdataAndModularForms (hasBoundedRepresentationData)
 open E (ComplexSubfield absoluteGaloisGroup)
 open GeometricPointStabilizers (SymplecticGrowth isAutomorphicOfWeight GradingRep IsSeparatedSet ThetaHeightUnderHeckeBound)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 
-def ValuationLowerBound2 : Prop := ∀ p (v : RulePiece p) (k : ComplexSubfield) (ι κ : Type) [Fintype κ] (s : Finset ι) (a : ι → ℂ) (b : ι → κ → ℂ) (w : ℕ)
+def ValuationDecayExponentBound : Prop := ∀ p (v : RulePiece p) (k : ComplexSubfield) (ι κ : Type) [Fintype κ] (s : Finset ι) (a : ι → ℂ) (b : ι → κ → ℂ) (w : ℕ)
   (B H T : ℝ), FiniteDimensional ℚ k → 0 ≤ B → 0 ≤ H → (∀ i ∈ s, a i ≠ 0 ∧ Le B w (a i) (b i) ∧ HasBoundedRepresentative H (b i)) →
   (∀ σ : ℂ ≃+* ℂ, (∀ z ∈ k, σ z = z) → ∃ i ∈ s, v.ν (σ (a i)) ≤ (⨆ j, v.ν (σ (b i j))) ^ w * (p : ℝ) ^ (-T)) →
     T ≤ 2 * Module.finrank ℚ k * s.card * (B + w * H)
@@ -30,16 +30,16 @@ def VanishingOrderBigOCharacterization : Prop := (∀ (D : Datum2) (c : Function
   ∀ N (φ : (Fin N → ℂ) → ℂ) v m, AnalyticAt ℂ φ v → (φ =O[𝓝 v] (fun w => ‖w - v‖ ^ (m + 1)) ↔
     φ v = 0 ∧ ∀ a, (fun w => fderiv ℂ φ w (Pi.single a 1)) =O[𝓝 v] fun w => ‖w - v‖ ^ m)
 
-def truncatedSpace : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u (N m w : ℕ) (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ), 0 < N → 3 ∣ N →
-  σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → (∀ i, D.hFLe3 N w (F i) ∧ D.hFLe3 N w (F' i)) → (∀ x ∈ D.X, ∃ i, F i x ≠ 0) →
-  (∀ x x', C.IsConjugateAtLevel σ u N x x' → Orthogonal2 (fun i => σ (F i x)) fun i => F' i x') → ∀ i, IsAdaptedPoint D (F i) y m → IsAdaptedPoint D (F' i) y' m
+def AdaptedPointTransferByGaloisCompatibility : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u (N m w : ℕ) (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ), 0 < N → 3 ∣ N →
+  σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → (∀ i, D.IsAutomorphicForm N w (F i) ∧ D.IsAutomorphicForm N w (F' i)) → (∀ x ∈ D.X, ∃ i, F i x ≠ 0) →
+  (∀ x x', C.IsConjugateAtLevel σ u N x x' → NonzeroScalarProportional (fun i => σ (F i x)) fun i => F' i x') → ∀ i, IsAdaptedPoint D (F i) y m → IsAdaptedPoint D (F' i) y' m
 def ConjugateModularFormTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) N k, 0 < N → 3 ∣ N → HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k → ∃ r, 0 < r ∧ ∀ σ y y' u κ B f,
-  σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → D.hFLe3 N (k * (r * κ)) f → (∀ x ∈ D.X, Le B (r * κ) (f x) (C.θ 3 x)) →
-    ∃ f', D.hFLe3 N (k * (r * κ)) f' ∧ ∀ x x', C.IsConjugateAtLevel σ u N x x' →
+  σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → D.IsAutomorphicForm N (k * (r * κ)) f → (∀ x ∈ D.X, Le B (r * κ) (f x) (C.θ 3 x)) →
+    ∃ f', D.IsAutomorphicForm N (k * (r * κ)) f' ∧ ∀ x x', C.IsConjugateAtLevel σ u N x x' →
       ∃ s : ℂ, s ≠ 0 ∧ C.θ 3 x' = s • σ ∘ C.θ 3 x ∧ f' x' = s ^ (r * κ) * σ (f x)
 def integralHomogeneousDescent : Prop := ∀ (D : Datum2) (κ : Type) [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) N k w n B (ψ : Fin n → Vec2 D.n ℝ → ℂ),
-  (∀ i, D.hFLe3 N k fun x => θ x i) → (∀ i, D.IsHolomorphicAtIdentity (ψ i) ∧ IntegralBoundedRelation D.X B w (ψ i) θ) → ∀ r, 0 < r → ∃ (e : ℕ) (f : Vec2 D.n ℝ → ℂ), 0 < e ∧
-    D.hFLe3 N (k * (r * (e * n * w))) f ∧ ∀ x ∈ D.X, Le (r * (e * n * B)) (r * (e * n * w)) (f x) (θ x) ∧
+  (∀ i, D.IsAutomorphicForm N k fun x => θ x i) → (∀ i, D.IsHolomorphicAtIdentity (ψ i) ∧ IntegralBoundedRelation D.X B w (ψ i) θ) → ∀ r, 0 < r → ∃ (e : ℕ) (f : Vec2 D.n ℝ → ℂ), 0 < e ∧
+    D.IsAutomorphicForm N (k * (r * (e * n * w))) f ∧ ∀ x ∈ D.X, Le (r * (e * n * B)) (r * (e * n * w)) (f x) (θ x) ∧
       (f x = 0 → ∃ γ ∈ D.level2 N, ∃ i, ψ i (act2 γ x) = 0) ∧
       ∀ m, (∀ γ ∈ D.level2 N, ∃ i, IsAdaptedPoint D (ψ i) (act2 γ x) m) → IsAdaptedPoint D f x (r * (e * m))
 def approxClosure (D : Datum2) (p E N : ℕ) : Set (SquareMatrix D.n ℚ) := {g | D.Hom D g ∧ (∃ j, p ^ j ≤ E ∧ Lower2 (p ^ j) g) ∧ Eqv p N g 1}
@@ -56,7 +56,7 @@ def HeckeTranslateZeroStatement : Prop := ∀ D, hasBoundedRepresentationData D 
   ForwardStep (S.C D) v E N x y → (∀ i, D.IsHolomorphicAtIdentity (ψ i) ∧ IntegralBoundedRelation D.X B w (ψ i) ((S.C D).θ 3)) →
   (∀ γ ∈ D.level2 3, ∀ u u₀, absoluteGaloisGroup (S.C D) k y u → absoluteGaloisGroup (S.C D) k x u₀ → sameValueAt N (u N * γ.1) (u₀ N) →
     ∃ i, IsAdaptedPoint D (ψ i) (act2 γ x) m) → n * (w + B) * (X + 2) ^ c < m → ∃ g ∈ approxClosure D p E N, ∃ i, ψ i (reindexRat g y) = 0
-def HeckeZeroFromIngredients : Prop := ValuationLowerBound2 → truncatedSpace → ConjugateModularFormTransfer → integralHomogeneousDescent → SchemeClassFromZeroBound → transferAcrossDomain → ThetaHeightUnderHeckeBound S → HeckeTranslateZeroStatement S
+def HeckeZeroFromIngredients : Prop := ValuationDecayExponentBound → AdaptedPointTransferByGaloisCompatibility → ConjugateModularFormTransfer → integralHomogeneousDescent → SchemeClassFromZeroBound → transferAcrossDomain → ThetaHeightUnderHeckeBound S → HeckeTranslateZeroStatement S
 
 def encodedChartWitness {D₀ D : Datum2} {thetaIndex κ : Type} [Fintype thetaIndex] (θ : Vec2 D₀.n ℝ → thetaIndex → ℂ) (z : Vec2 D.n ℝ → κ → ℂ) (α : SymplecticGrowth D₀ D) (w w' : ℕ)
     (B : ℝ) : Prop := D₀.Hom D α ∧ 0 < w ∧ 0 < w' ∧ 0 ≤ B ∧ ∃ j, D₀.IsHolomorphicAtIdentity j ∧ (∀ x ∈ D₀.X, j x ≠ 0) ∧
@@ -73,7 +73,7 @@ def consequencesOfThetaComparison : Prop := ∀ D₀, hasBoundedRepresentationDa
     (∀ Ξ : Finset _, ↑Ξ ⊆ D.X → ∃ s 𝔇, GaussianRayAgreement D z Ξ ((X + Real.log (1 + Ξ.card) + 2) ^ c) s 𝔇) ∧
     ∃ w₁ w₂ : ℕ, w₁ + w₂ ≤ (X + 2) ^ c ∧ ∀ (N : ℕ) α, AdmissibleExtension D₀ D α N X → (∀ i k, (α i k).den ∣ N) → 0 < N →
       encodedChartWitness ((S.C D₀).θ 3) z α w₁ w₂ ((X + Real.log N + 2) ^ c)
-def ThetaComparisonAssembly : Prop := hPowDiv2.boundedIntegralityClosure → thetaComparisonOfDegreeBounds → FaithfulEmbeddingsFromColumns → hPowDiv2.ModelProjectiveEmbeddingBounds S → consequencesOfThetaComparison S ∧ ThetaHeightUnderHeckeBound S
+def ThetaComparisonAssembly : Prop := SubdataAndModularForms.boundedIntegralityClosure → thetaComparisonOfDegreeBounds → FaithfulEmbeddingsFromColumns → SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → consequencesOfThetaComparison S ∧ ThetaHeightUnderHeckeBound S
 
 def modularFormSpanningBound : Prop := ∀ n, ∃ c : ℕ, ∀ (D : Datum2) Γ M Z Ξ, D.n ≤ n → GradingRep D Γ M → IsSeparatedSet D Γ Z Ξ → ∀ j k : ℕ, (Z + 2) ^ c * (j + 1) ≤ k →
   ∃ f : Fin (Ξ.card * j ^ complexDimension2 D.L D.y₀) → Vec2 D.n ℝ → ℂ, (∀ i, isAutomorphicOfWeight D Γ k (f i)) ∧

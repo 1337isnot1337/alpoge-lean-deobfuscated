@@ -7,7 +7,7 @@ estimates.
 import Mathlib
 set_option autoImplicit false
 open MvPolynomial NumberField
-namespace ImportedFramework.K.hSetup31
+namespace ImportedFramework.K.PolynomialRelationLocalBounds
 
 variable {k K F σ κ : Type} [Field k] [Field K] [Field F]
 
@@ -151,4 +151,4 @@ theorem bounded_X7 {G : ℕ} (h : 1 ≤ G) (j : σ) : (X j : MvPolynomial σ ℤ
     ∑ a ∈ (X j : MvPolynomial σ ℤ).support, ((X j : MvPolynomial σ ℤ).coeff a).natAbs ≤ 2 ^ G :=
   ⟨(totalDegree_X j).le.trans h, by rw [support_X]; simpa using Nat.one_le_two_pow⟩
 
-end ImportedFramework.K.hSetup31
+end ImportedFramework.K.PolynomialRelationLocalBounds

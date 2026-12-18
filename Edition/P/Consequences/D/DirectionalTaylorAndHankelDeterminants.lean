@@ -293,10 +293,10 @@ theorem partial_deriv_mem_left_sub (i : 𝓑.Index2 ⊕ ι) {y : P.L} (hy : y �
   · exact zero_mem _
 
 theorem inverse_eval_matrix_mem_left_sub (a j : 𝓑.Index2) :
-    (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j ∈ P.sub2 (Set.range Sum.inl) := by
+    (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ a j ∈ P.sub2 (Set.range Sum.inl) := by
   let M : Matrix 𝓑.Index2 𝓑.Index2 (P.sub2 (Set.range Sum.inl)) :=
-    Matrix.of fun j b => ⟨mul_vec_eq_of_cm_fixed_torsion P (.inl j) b, x_inl_mem_sub P j _⟩
-  have hM : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = (algebraMap _ P.L).mapMatrix M := by ext; rfl
+    Matrix.of fun j b => ⟨coordinateValue P (.inl j) b, x_inl_mem_sub P j _⟩
+  have hM : (Matrix.of fun j b => coordinateValue P (.inl j) b) = (algebraMap _ P.L).mapMatrix M := by ext; rfl
   rw [hM, Matrix.inv_def, ← RingHom.map_det, ← RingHom.map_adjugate, Matrix.smul_apply, RingHom.mapMatrix_apply,
     Matrix.map_apply, smul_eq_mul, Ring.inverse_eq_inv', ← map_inv₀, ← map_mul]
   exact (M.det⁻¹ * M.adjugate a j).2

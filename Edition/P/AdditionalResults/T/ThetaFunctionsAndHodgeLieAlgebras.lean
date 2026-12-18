@@ -26,19 +26,19 @@ structure ArithmeticCompatibleForms (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ
   sym : ∀ x y, logDeriv2 E (J *ᵥ x) y = logDeriv2 E (J *ᵥ y) x
   pos : ∀ x, x ≠ 0 → 0 < normSq2 E J x
 
-def shift_invariant_of_le (E : Matrix ι ι ℤ) (y : ι → ℝ) (f : (ι → ℝ) → ℂ) : (ι → ℝ) → ℂ :=
+def twistedTranslate (E : Matrix ι ι ℤ) (y : ι → ℝ) (f : (ι → ℝ) → ℂ) : (ι → ℝ) → ℂ :=
   fun p => hIdem4 (logDeriv2 E y p / 2) * f (p + y)
 def degreeBlock (J : Matrix ι ι ℝ) (t : ℂ) (w : ι → ℝ) : ι → ℝ := t.re • w + t.im • J *ᵥ w
 
 structure IsHolomorphicAtIdentity (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (f : (ι → ℝ) → ℂ) : Prop where
   cont : Continuous f
   partitionEntropy : ∀ q w, Differentiable ℂ fun t : ℂ =>
-    shift_invariant_of_le E q f (degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ)
+    twistedTranslate E q f (degreeBlock J t w) * exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ)
 
 structure thetaChar (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (θ : (ι → ℝ) → ℂ) : Prop where
   right_base_of_compatible_forms : ArithmeticCompatibleForms E J
   holomorphic : IsHolomorphicAtIdentity E J θ
-  remaining_condition : ∀ a : ι → ℤ, shift_invariant_of_le E (augmentedCoords a) θ = θ ∨ shift_invariant_of_le E (augmentedCoords a) θ = -θ
+  remaining_condition : ∀ a : ι → ℤ, twistedTranslate E (augmentedCoords a) θ = θ ∨ twistedTranslate E (augmentedCoords a) θ = -θ
   even : ∀ x, θ (-x) = θ x
   ne : θ ≠ 0
 
@@ -47,8 +47,8 @@ def cellsFromWires (c : ι → Fin 2) : ι → ℝ := fun i => ((c i : ℕ) : �
 def riemannQuarticRelation (g : ℕ) (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) : Prop :=
   ∃ s : (ι → Fin 2) → ℂ, (∀ c, s c = 1 ∨ s c = -1) ∧ ∀ x y z w : ι → ℝ,
     (2 : ℂ) ^ g * (θ x * θ y * θ z * θ w) = ∑ c, s c *
-      (shift_invariant_of_le E (cellsFromWires c) θ ((1 / 2 : ℝ) • (x + y + z + w)) * shift_invariant_of_le E (cellsFromWires c) θ ((1 / 2 : ℝ) • (x + y - z - w)) *
-        shift_invariant_of_le E (cellsFromWires c) θ ((1 / 2 : ℝ) • (x - y + z - w)) * shift_invariant_of_le E (cellsFromWires c) θ ((1 / 2 : ℝ) • (x - y - z + w)))
+      (twistedTranslate E (cellsFromWires c) θ ((1 / 2 : ℝ) • (x + y + z + w)) * twistedTranslate E (cellsFromWires c) θ ((1 / 2 : ℝ) • (x + y - z - w)) *
+        twistedTranslate E (cellsFromWires c) θ ((1 / 2 : ℝ) • (x - y + z - w)) * twistedTranslate E (cellsFromWires c) θ ((1 / 2 : ℝ) • (x - y - z + w)))
 
 structure IntegralBoundedRelation (k : IntermediateField ℚ ℂ) (θ : (ι → ℝ) → ℂ) (η : ℝ) : Prop where
   nonneg : 0 ≤ η
@@ -59,7 +59,7 @@ structure IntegralBoundedRelation (k : IntermediateField ℚ ℂ) (θ : (ι → 
   ne : ∃ a, θ (survives 2 a) ≠ 0
 
 def IsGaloisCompatible (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (N : ℕ) (σ : ℂ → ℂ) (u : Matrix ι ι ℤ) : Prop :=
-  (∃ (κ : ℂ) (e : ι → ℤ), ∀ a, σ (θ (survives N a)) = κ * shift_invariant_of_le E (survives 2 e) θ (survives N (u *ᵥ a))) ∧
+  (∃ (κ : ℂ) (e : ι → ℤ), ∀ a, σ (θ (survives N a)) = κ * twistedTranslate E (survives 2 e) θ (survives N (u *ᵥ a))) ∧
   ∀ a b, σ (hIdem4 (logDeriv2 E (survives N a) (survives N b) / 2)) = hIdem4 (logDeriv2 E (survives N (u *ᵥ a)) (survives N (u *ᵥ b)) / 2)
 
 def IsRat (W : Submodule ℝ (ι → ℝ)) : Prop := W ≤ Submodule.span ℝ {x | x ∈ W ∧ ∃ a, x = augmentedCoords a}

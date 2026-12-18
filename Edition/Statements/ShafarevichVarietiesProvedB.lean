@@ -1,8 +1,8 @@
 /- Reading edition
-The argument lifts the equivalence of the two smoothness predicates through the
-definitions of general, canonically polarised, minimal and rigid varieties. It then
-preserves the computable bound and both finite sets of representatives while translating
-the hypotheses of the three conclusions.
+The proof transfers smoothness to the definitions of general and
+canonically polarised varieties, minimal surfaces and rigidity. It
+keeps the same computable bound and the same two finite sets of
+representatives when passing between the public and imported statements.
 -/
 
 import Statements.ShafarevichVarieties
@@ -12,7 +12,7 @@ namespace ShafarevichVarietiesTransfer
 
 theorem definitions_eq :
     @ShafarevichVarieties.SmoothHypersurfaces.subst = @_root_.SmoothHypersurfaces2.subst ∧
-    @ShafarevichVarieties.SmoothHypersurfaces.EffectiveCase.cond = @_root_.SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 ∧
+    @ShafarevichVarieties.SmoothHypersurfaces.EffectiveCase.cond = @_root_.SmoothHypersurfaces2.EffectiveCase2.logConductorSize ∧
     @ShafarevichVarieties.BirationalTypes.Regular = @_root_.GT.Regular2 ∧
     @ShafarevichVarieties.BirationalTypes.GeneralType = @_root_.GT.GeneralType2 ∧
     @ShafarevichVarieties.ProjectiveVarieties.IsSaturated = @_root_.ProjectiveVarieties2.IsSaturated2 ∧

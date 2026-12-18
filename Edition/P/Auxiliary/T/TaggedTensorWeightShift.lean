@@ -28,8 +28,8 @@ def taggedTensor (b : ∀ v, X v → Bool) (o : V) (S : Finset V) (m₀ : M) (T 
 private def truePositions {A : Type} {n : ℕ} (b : A → Bool) (a : Fin n → A) : Finset (Fin n) := {i | b (a i)}
 
 private theorem card_selected_eq_true_count {A : Type} [Fintype A] {n : ℕ} (b : A → Bool) (a : Fin n → A) :
-    #(truePositions b a) = left_independent_input_proof b a true := by
-  unfold truePositions left_independent_input_proof
+    #(truePositions b a) = labelCount b a true := by
+  unfold truePositions labelCount
   congr
 
 private theorem exists_finset_encoder_decoder (m₀ : M) (n n₁ : ℕ) :
@@ -48,28 +48,28 @@ private theorem exists_finset_encoder_decoder (m₀ : M) (n n₁ : ℕ) :
 variable {b : ∀ v, X v → Bool} {o : V} {S : Finset V} {m₀ : M} {T : (∀ v, X v) → ℚ} {n : ℕ}
 
 private theorem tensor_pow_tagged_eq (z : ∀ v, Fin n → X v × M) :
-    scale2 n (taggedTensor b o S m₀ T) z = scale2 n T (fun v i => (z v i).1) *
+    tensorPow n (taggedTensor b o S m₀ T) z = tensorPow n T (fun v i => (z v i).1) *
       if (∀ u ∈ S, ∀ v ∈ S, ∀ i ∈ truePositions (b o) fun i => (z o i).1, (z u i).2 = (z v i).2) ∧
         ∀ v, ∀ i ∉ truePositions (b o) fun i => (z o i).1, (z v i).2 = m₀ then 1 else 0 := by
-  simp only [scale2, taggedTensor, prod_mul_distrib]
+  simp only [tensorPow, taggedTensor, prod_mul_distrib]
   congr 1
   split_ifs with h
   · refine prod_eq_one fun i _ => ?_
     by_cases hi : b o (z o i).1 = true
-    · rw [ite_eq_left hi, diagonalIndicator, ite_eq_left fun u hu v hWitness => h.1 u hu v hWitness i (by simp [truePositions, hi])]
+    · rw [ite_eq_left hi, diagonalIndicator, ite_eq_left fun u hu v hv => h.1 u hu v hv i (by simp [truePositions, hi])]
     · rw [ite_eq_right hi, ite_eq_left fun v => h.2 v i (by simp [truePositions, hi])]
   · by_contra hNonzero
     have h1 := fun i => prod_ne_zero_iff.1 hNonzero i (mem_univ i)
-    refine h ⟨fun u hu v hWitness i hi => ?_, fun v i hi => ?_⟩
+    refine h ⟨fun u hu v hv i hi => ?_, fun v i hi => ?_⟩
     · have h2 := h1 i
       rw [ite_eq_left (by simpa [truePositions] using hi), diagonalIndicator] at h2
-      exact of_ite_zero_ne_zero h2 u hu v hWitness
+      exact of_ite_zero_ne_zero h2 u hu v hv
     · have h2 := h1 i
       rw [ite_eq_right (by simpa [truePositions] using hi)] at h2
       exact of_ite_zero_ne_zero h2 v
 
 private theorem selected_eq_of_tensor_pow_ne_zero (hb : ∀ x, T x ≠ 0 → ∀ v, b v (x v) = b o (x o)) {x : ∀ v, Fin n → X v}
-    (hx : scale2 n T x ≠ 0) (v : V) : truePositions (b v) (x v) = truePositions (b o) (x o) :=
+    (hx : tensorPow n T x ≠ 0) (v : V) : truePositions (b v) (x v) = truePositions (b o) (x o) :=
   filter_congr fun i _ => by rw [hb _ (prod_ne_zero_iff.1 hx i (mem_univ i)) v]
 
 private theorem sum_weights_add_selected (wt : ∀ v, X v → ℝ) (c : ℝ) (x : ∀ v, Fin n → X v) :
@@ -77,7 +77,7 @@ private theorem sum_weights_add_selected (wt : ∀ v, X v → ℝ) (c : ℝ) (x 
       ∑ v, ∑ i, wt v (x v i) + #(truePositions (b o) (x o)) * c := by
   simp only [sum_add_distrib]
   congr 1
-  rw [sum_eq_single o (fun v _ hWitness => by simp [hWitness]) (by simp)]
+  rw [sum_eq_single o (fun v _ hne => by simp [hne]) (by simp)]
   simp [truePositions, ← sum_filter]
 
 theorem tagged_tensor_ne_zero (h0 : T ≠ 0) : taggedTensor b o S m₀ T ≠ 0 := by
@@ -95,21 +95,21 @@ private theorem tagged_value_le_shifted (φ : WeightedValuationBounds V) (h0 : T
   refine φ.weighted_value_le (tagged_tensor_ne_zero h0) fun n σ hp => ?_
   obtain ⟨z, hz⟩ := Function.ne_iff.1 hp
   have hσ := counts_eq_of_slice_ne_zero hz
-  set τ : ∀ v, X v → ℕ := fun v => left_independent_input_proof Prod.fst (z v)
+  set τ : ∀ v, X v → ℕ := fun v => labelCount Prod.fst (z v)
   set n₁ := #(truePositions (b o) fun i => (z o i).1) with hn₁
-  obtain ⟨enc, _, hDecodeEncode⟩ := exists_finset_encoder_decoder m₀ n n₁
-  have hFiberAtX (x : ∀ v, Fin n → X v × M) (hx : ∀ v, left_independent_input_proof (fun a => a) (x v) = σ v) :
-      coordinateSubmodule (fun _ a => a) T n τ (fun v i => (x v i).1) = scale2 n T fun v i => (x v i).1 :=
+  obtain ⟨enc, _, hEncDec⟩ := exists_finset_encoder_decoder m₀ n n₁
+  have hFiberAtX (x : ∀ v, Fin n → X v × M) (hx : ∀ v, labelCount (fun a => a) (x v) = σ v) :
+      frequencySlice (fun _ a => a) T n τ (fun v i => (x v i).1) = tensorPow n T fun v i => (x v i).1 :=
     slice_eq_pow_of_counts_eq _ _ fun v => count_eq_of_identity_count_eq Prod.fst ((hx v).trans (hσ v).symm)
-  have hτ : coordinateSubmodule (fun _ a => a) T n τ (fun v i => (z v i).1) ≠ 0 := by
+  have hτ : frequencySlice (fun _ a => a) T n τ (fun v i => (z v i).1) ≠ 0 := by
     have h1 := pow_ne_zero_of_slice_ne_zero hz
     rw [tensor_pow_tagged_eq] at h1
     exact hFiberAtX z hσ ▸ left_ne_zero_of_mul h1
-  have hτ' : coordinateSubmodule (fun _ a => a) T n τ ≠ 0 := Function.ne_iff.2 ⟨_, hτ⟩
-  have hres : IntRestricts (coordinateSubmodule (fun _ a => a) (taggedTensor b o S m₀ T) n σ)
-      (tensor2 (coordinateSubmodule (fun _ a => a) T n τ) (diagonalIndicator (A := Fin n₁ → M) S)) := by
+  have hτ' : frequencySlice (fun _ a => a) T n τ ≠ 0 := Function.ne_iff.2 ⟨_, hτ⟩
+  have hres : IntRestricts (frequencySlice (fun _ a => a) (taggedTensor b o S m₀ T) n σ)
+      (tensor2 (frequencySlice (fun _ a => a) T n τ) (diagonalIndicator (A := Fin n₁ → M) S)) := by
     refine int_restricts_of_masked_pullback (fun v a => (fun i => (a i).1, enc (truePositions (b v) fun i => (a i).1) fun i => (a i).2))
-      (fun v a => left_independent_input_proof (fun a => a) a = σ v ∧ ∀ i ∉ truePositions (b v) fun i => (a i).1, (a i).2 = m₀)
+      (fun v a => labelCount (fun a => a) a = σ v ∧ ∀ i ∉ truePositions (b v) fun i => (a i).1, (a i).2 = m₀)
       (fun x hx => ?_) fun x hx => ?_
     · rw [slice_eq_pow_of_counts_eq _ _ fun v => (hx v).1, tensor_pow_tagged_eq, tensor2, hFiberAtX x fun v => (hx v).1]
       refine mul_eq_mul_left_iff.2 (or_iff_not_imp_right.2 fun hNonzero => ?_)
@@ -117,7 +117,7 @@ private theorem tagged_value_le_shifted (φ : WeightedValuationBounds V) (h0 : T
       have hcard : #(truePositions (b o) fun i => (x o i).1) = n₁ := by
         rw [hn₁, card_selected_eq_true_count, card_selected_eq_true_count]
         exact congrFun (count_eq_of_identity_count_eq (fun a : X o × M => b o a.1) ((hx o).1.trans (hσ o).symm)) true
-      simp only [diagonalIndicator, hm, (hDecodeEncode _ hcard).1]
+      simp only [diagonalIndicator, hm, (hEncDec _ hcard).1]
       exact ite_eq_of_iff (and_iff_left fun v => hm v ▸ (hx v).2)
     · by_contra hNonzero
       have h1 := pow_ne_zero_of_slice_ne_zero hNonzero
@@ -141,11 +141,11 @@ private theorem shifted_value_le_tagged (φ : WeightedValuationBounds V) (h0 : T
   obtain ⟨z, hz⟩ := Function.ne_iff.1 hp
   have hτ := counts_eq_of_slice_ne_zero hz
   set n₁ := #(truePositions (b o) (z o)) with hn₁
-  obtain ⟨_, dec, hDecodeEncode⟩ := exists_finset_encoder_decoder m₀ n n₁
+  obtain ⟨_, dec, hEncDec⟩ := exists_finset_encoder_decoder m₀ n n₁
   have h1 := φ.unit (M := Fin n₁ → M) S hp
   have h2 := φ.masked_pullback_le_weighted_value (T := taggedTensor b o S m₀ T) (wt := fun v a => wt v a.1) (w := frequencyWeight wt τ)
-    (R := tensor2 (coordinateSubmodule (fun _ a => a) T n τ) (diagonalIndicator (A := Fin n₁ → M) S))
-    (fun v a i => (a.1 i, dec (truePositions (b v) a.1) a.2 i)) (fun v a => left_independent_input_proof (fun a => a) a.1 = τ v)
+    (R := tensor2 (frequencySlice (fun _ a => a) T n τ) (diagonalIndicator (A := Fin n₁ → M) S))
+    (fun v a i => (a.1 i, dec (truePositions (b v) a.1) a.2 i)) (fun v a => labelCount (fun a => a) a.1 = τ v)
     (fun x hx => ?_) (fun x hx => by rw [tensor2, slice_eq_zero_of_counts_ne _ T hx, zero_mul])
     (fun x hx => (frequency_weight_eq_sum wt hx).le) (tensor_ne_zero hp (diagonal_ne_zero S))
   · rw [log_card_fin_fun] at h1
@@ -157,8 +157,8 @@ private theorem shifted_value_le_tagged (φ : WeightedValuationBounds V) (h0 : T
     have hcard : #(truePositions (b o) (x o).1) = n₁ := by
       refine Eq.trans ?_ hn₁.symm
       rw [card_selected_eq_true_count, card_selected_eq_true_count, count_eq_of_identity_count_eq (b o) ((hx o).trans (hτ o).symm)]
-    simp only [diagonalIndicator, hm, (hDecodeEncode _ hcard).2.1]
-    exact ite_eq_of_iff (and_iff_left fun v => (hDecodeEncode _ hcard).2.2 _).symm
+    simp only [diagonalIndicator, hm, (hEncDec _ hcard).2.1]
+    exact ite_eq_of_iff (and_iff_left fun v => (hEncDec _ hcard).2.2 _).symm
 
 theorem tagged_value_eq_shifted (φ : WeightedValuationBounds V) (h0 : T ≠ 0) (hb : ∀ x, T x ≠ 0 → ∀ v, b v (x v) = b o (x o))
     (wt : ∀ v, X v → ℝ) :

@@ -89,7 +89,7 @@ theorem vanishesAt_iff_constant_eq_zero {C : SmoothCurveData F} {y : C.X} {f : C
 theorem poleHeightAt_of_expansion_bound (pos : 0 < g) (h : PointedDifferentialHeightBound g n r ε B) : PoleHeightAt2 g n r ε B := by
   rintro F E _ _ _ _ _ P j y χ S hr rfl hx inj hΔ val good
   obtain ⟨S, rfl⟩ := exists_finset_primeDivisors_eq S
-  obtain ⟨saturated_of_lift_base, I, hI, -⟩ := U.divisor_ideal_exists F P j hx
+  obtain ⟨hPointed, I, hI, -⟩ := U.divisor_ideal_exists F P j hx
   obtain ⟨e, he⟩ := U.values F P.C P.x j hx
   have ne (i) : y i ≠ P.x := fun e => P.off (e ▸ hΔ.ge ⟨i, rfl⟩)
   have inj' : Function.Injective χ := fun i i' hi => inj (congrArg Subtype.val
@@ -97,7 +97,7 @@ theorem poleHeightAt_of_expansion_bound (pos : 0 < g) (h : PointedDifferentialHe
   have mem (c) : c ∈ I ↔ ∀ i, χ i c = 0 := by
     obtain ⟨f, hf⟩ := exists_preimage_regularOff T hx c
     simp only [hI f c hf, ← Finset.mem_coe, hΔ, Set.forall_mem_range, vanishesAt_iff_constant_eq_zero (val _ f c hf)]
-  exact endpoint_bound_eq_overlap_integrals S ▸ h F E hr _ χ S saturated_of_lift_base inj' ((forall_outside_primeDivisors_iff T S fun w O hO =>
+  exact endpoint_bound_eq_overlap_integrals S ▸ h F E hr _ χ S hPointed inj' ((forall_outside_primeDivisors_iff T S fun w O hO =>
     ((U.pair_good_reduction_iff F P w O hO).1 j I pos hx hI).trans (U.mem_prime_iff_exists_local_ring F _ n _ χ I w inj' mem)).1 good)
 
 theorem lineHeightWith_of_polynomial_bound (additionLawsExistIff : ArithmeticModel.FinitePlaceFacts) (h0 : 0 ≤ ε) (h : UniformRootsHeightBound n r ε B) :
@@ -129,7 +129,7 @@ theorem lt_of_le_linear_bound {c h s B₀ B₁ : ℝ} (hc : c < 1) (s0 : 0 ≤ s
   nlinarith [le_max_left c 0, le_max_right c 0, le_abs_self B₀, le_abs_self B₁, abs_nonneg B₀,
     mul_le_mul_of_nonneg_right (le_max_left c 0) s0, mul_le_mul_of_nonneg_left hs (le_max_right c 0)]
 
-theorem line_height_bound_equivalence (additionLawsExistIff : ArithmeticModel.FinitePlaceFacts) (h₁ : MilnorWood2.RootsHeightSharp) (h₂ : RootsHeightSharpOverField) : DifferenceHeightCoefficientsSharp := by
+theorem diff_height_coefficients_sharp_of_roots_sharp (additionLawsExistIff : ArithmeticModel.FinitePlaceFacts) (h₁ : MilnorWood2.RootsHeightSharp) (h₂ : RootsHeightSharpOverField) : DifferenceHeightCoefficientsSharp := by
   refine fun n three c hc c' B => ⟨fun h => ?_, fun h => ?_⟩
   · obtain ⟨B₀, H⟩ := h₁ n three
     obtain ⟨E, _, _, f, α, inj, hf, fin, hundred_le_lam, le⟩ := H _
@@ -142,7 +142,7 @@ theorem line_height_bound_equivalence (additionLawsExistIff : ArithmeticModel.Fi
     refine hundred_le_lam.not_gt (lt_of_le_linear_bound (B₁ := |c'| * B₀ + B) hc (Real.log_nonneg one) le ?_)
     nlinarith [(additionLawsExistIff.1 F {w | ¬ HasGoodReductionAt4 f w} ∅).1, le_abs_self c', abs_nonneg c']
 
-theorem pointed_curve_existence_equivalence (back : PoleBoundedDimension.PointedCurveFieldRealization) (pairwise_first_rows_independent : GoodReductionCofinite) (h : MilnorWood2.PointedCurveExistence) : DegreeTwoPairsAndGoodOutside := by
+theorem degree_two_pairs_and_good_outside_of_existence (back : PoleBoundedDimension.PointedCurveFieldRealization) (pairwise_first_rows_independent : GoodReductionCofinite) (h : MilnorWood2.PointedCurveExistence) : DegreeTwoPairsAndGoodOutside := by
   refine fun F _ _ => ⟨fun g pos => ?_, fun P pos => ?_⟩
   · obtain ⟨A, -, I, saturated_of_lift_base, -, -, ⟨ne, radical3, deg⟩, -⟩ := h F g pos
     obtain ⟨C, x, j, rfl, hx, rfl, -⟩ := T.pointed_curve_field_realization back pos saturated_of_lift_base

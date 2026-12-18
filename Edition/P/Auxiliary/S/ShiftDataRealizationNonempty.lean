@@ -21,11 +21,11 @@ namespace ShiftData
 variable {T : Type} [Preorder T] (τ : ShiftData T)
 
 theorem r_nonneg (φ : ℝ) {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T) : 0 ≤ τ.r φ v l :=
-  hFamily24.r_nonneg τ φ v l
+  GradedRankModels.r_nonneg τ φ v l
 
 theorem realization_nonempty : Nonempty τ.Realization2 := by
   classical
-  choose M U mono val using fun i : Finset T × ℝ => hFamily24.exists_model_realizing_rank τ i.1 i.2
+  choose M U mono val using fun i : Finset T × ℝ => GradedRankModels.exists_model_realizing_rank τ i.1 i.2
   let 𝒰 := Ultrafilter.of (atTop : Filter (Finset T × ℝ))
   have hEventuallyGe : ∀ a, ∀ᶠ i in (𝒰 : Filter (Finset T × ℝ)), a ≤ i := fun a =>
     Ultrafilter.of_le _ (eventually_ge_atTop a)
@@ -35,8 +35,8 @@ theorem realization_nonempty : Nonempty τ.Realization2 := by
         absurd (Set.mem_iInter.1 hi k) (not_le.2 hk)⟩
   refine ⟨⟨N, fun t => ψ.app Unit (SubmoduleModel.piSub fun i => U i t),
     fun a b h => ψ.mono (SubmoduleModel.piSub_le_iff.2 fun i => mono i h), fun φ ρ κ _ _ v l => ?_⟩⟩
-  rw [← hFamily24.app_span ψ v (fun k => SubmoduleModel.piSub fun i => U i (l k)), hFamily24.span_pi_sub, ← ψ.app_pow,
-    hFamily24.pi_sub_pow]
+  rw [← GradedRankModels.app_span ψ v (fun k => SubmoduleModel.piSub fun i => U i (l k)), GradedRankModels.span_pi_sub, ← ψ.app_pow,
+    GradedRankModels.pi_sub_pow]
   refine tendsto_nhds_unique (lim ρ _ _) (tendsto_const_nhds.congr' ?_)
   refine (hEventuallyGe (insert (τ.sh (-φ) τ.o) (Finset.univ.image l), φ)).mono fun i h => ?_
   have hs : _ ⊆ i.1 := h.1

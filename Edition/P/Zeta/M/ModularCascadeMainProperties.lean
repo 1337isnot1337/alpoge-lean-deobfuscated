@@ -1,8 +1,8 @@
 /- Reading edition
 Collects the main arithmetic, probabilistic, nondegeneracy, and determination theorems for
-the modular cascade, covering modulus factorizations, carry-free digit bounds, quotient
+the modular cascade, covering modulus factorizations, digit bounds, quotient
 error probabilities, complementary encodings, and mutual determination of residues and
-digits.
+digits. Warning: matrix_agree states a modulus factorization. No matrix appears in it.
 -/
 
 module

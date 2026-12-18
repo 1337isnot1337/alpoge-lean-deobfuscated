@@ -84,7 +84,7 @@ theorem unselectedFactor_coordinate_bound {w : ZeroEstimates.Setup2} {Φ : Type}
   rwa [← mul_assoc, inv_mul_cancel₀ hρ.ne', one_mul] at h2
 
 theorem scale_parameter_bounds2 {ρ r' N z R D δ S S₁ W K : ℝ} (hK : 10 ^ 40 ≤ K) (hρ : 2 ≤ ρ) (hr' : 0 ≤ r') (hN : 0 ≤ N)
-    (hz : 1 ≤ z) (hR : 0 ≤ R) (hWNonneg14 : 0 ≤ W) (hWLe10 : W ≤ r' + 1) (hr : ApproxRegime S S₁ δ)
+    (hz : 1 ≤ z) (hR : 0 ≤ R) (hWNonneg : 0 ≤ W) (hWLe : W ≤ r' + 1) (hr : ApproxRegime S S₁ δ)
     (hS₁ : K * ρ * (R + 1 + Real.sqrt (N * z + 1) * Real.log S₁) * (r' + 1) ≤ S₁)
     (hD : ρ * (r' + 1) ^ 2 * D ≤ S / 10 ^ 10) :
     (r' + 1) * (R + 1) ≤ S₁ ∧ (r' + 1) * D + (r' + 1) * S₁ ^ 6 * Real.log S ≤ S ∧
@@ -96,17 +96,17 @@ theorem scale_parameter_bounds2 {ρ r' N z R D δ S S₁ W K : ℝ} (hK : 10 ^ 4
     Real.sqrt ((r' + 1) * (N * z + 1)) * (1 + Real.log (Real.sqrt ((r' + 1) * (N * z + 1)) / δ)) ≤
       3 * ((r' + 1) * (R + 1 + Real.sqrt (N * z + 1) * Real.log S₁)) := by
   have hrAux := hr.hBase3
-  have hDeltaAux := hr.lo_le2
+  have hInvS1LeDelta := hr.lo_le2
   have hδ1 := hr.hInvLeOne
-  have hrProp := hr.hPowMulLe2
-  have hS1Large := hr.hHundredLe7
+  have hS1PowLeS := hr.hPowMulLe2
+  have hHundredLeS := hr.hHundredLe7
   have hS1Pos : 0 < S₁ := by linarith
-  have hDeltaPos : 0 < δ := lt_of_lt_of_le (one_div_pos.mpr hS1Pos) hDeltaAux
+  have hDeltaPos : 0 < δ := lt_of_lt_of_le (one_div_pos.mpr hS1Pos) hInvS1LeDelta
   have hLogGeOne : 1 ≤ Real.log S₁ := by
     rw [Real.le_log_iff_exp_le hS1Pos]; linarith [Real.exp_one_lt_d9]
   have hLogS2 : 0 ≤ Real.log S := Real.log_nonneg (by linarith)
   have hNZNonneg : 0 ≤ N * z := mul_nonneg hN (by linarith)
-  set A := Real.sqrt (N * z + 1) with hAEq5
+  set A := Real.sqrt (N * z + 1) with hADef
   have hA1 : 1 ≤ A := by
     have := Real.sqrt_le_sqrt (show (1 : ℝ) ≤ N * z + 1 by linarith)
     rwa [Real.sqrt_one] at this
@@ -114,7 +114,7 @@ theorem scale_parameter_bounds2 {ρ r' N z R D δ S S₁ W K : ℝ} (hK : 10 ^ 4
   set X := R + 1 + A * Real.log S₁ with hLiftEq
   have hALeLog : A ≤ A * Real.log S₁ := le_mul_of_one_le_right hANonneg hLogGeOne
   have hX1 : 1 ≤ X := by linarith
-  set B := Real.sqrt (r' + 1) with hSumEq17
+  set B := Real.sqrt (r' + 1) with hBDef
   have hB1 : 1 ≤ B := by
     have := Real.sqrt_le_sqrt (show (1 : ℝ) ≤ r' + 1 by linarith)
     rwa [Real.sqrt_one] at this
@@ -135,7 +135,7 @@ theorem scale_parameter_bounds2 {ρ r' N z R D δ S S₁ W K : ℝ} (hK : 10 ^ 4
   have hKP : 10 ^ 40 * (ρ * X * (r' + 1)) ≤ S₁ :=
     le_trans (mul_le_mul_of_nonneg_right hK hP0) (by linarith)
   have hSLarge2 : 10 ^ 40 ≤ S₁ := by linarith
-  have hPL := pow_seven_mul_log_le_div hSLarge2 hrProp
+  have hPL := pow_seven_mul_log_le_div hSLarge2 hS1PowLeS
   have hProdNonneg : 0 ≤ S₁ ^ 6 * Real.log S := mul_nonneg (by positivity) hLogS2
   have hL : S₁ * (S₁ ^ 6 * Real.log S) ≤ S / 10 ^ 12 := by
     have : S₁ * (S₁ ^ 6 * Real.log S) = S₁ ^ 7 * Real.log S := by ring
@@ -149,7 +149,7 @@ theorem scale_parameter_bounds2 {ρ r' N z R D δ S S₁ W K : ℝ} (hK : 10 ^ 4
     mul_le_mul_of_nonneg_right (by linarith) hProdNonneg
   have hBounds : (r' + 1) * D ≤ S / 10 ^ 10 ∧ ρ * (W * D) ≤ S / 10 ^ 10 := by
     rcases le_or_gt 0 D with hD0 | hD0
-    · have e1 : W * D ≤ (r' + 1) * D := mul_le_mul_of_nonneg_right hWLe10 hD0
+    · have e1 : W * D ≤ (r' + 1) * D := mul_le_mul_of_nonneg_right hWLe hD0
       have e2 : (r' + 1) * D ≤ (ρ * (r' + 1)) * ((r' + 1) * D) :=
         le_mul_of_one_le_left (mul_nonneg (by linarith) hD0)
           (one_le_mul_of_one_le_of_one_le (by linarith) (by linarith))
@@ -158,12 +158,12 @@ theorem scale_parameter_bounds2 {ρ r' N z R D δ S S₁ W K : ℝ} (hK : 10 ^ 4
         mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (mul_nonneg (by linarith) hD0) (by linarith))
           (by linarith)
       constructor <;> linarith
-    · have e1 : 0 ≤ W * (-D) := mul_nonneg hWNonneg14 (by linarith)
+    · have e1 : 0 ≤ W * (-D) := mul_nonneg hWNonneg (by linarith)
       have e2 : 0 ≤ ρ * (W * (-D)) := mul_nonneg (by linarith) e1
       have hMulLe55 : 0 ≤ (r' + 1) * (-D) := mul_nonneg (by linarith) (by linarith)
       constructor <;> linarith
   have hInvDeltaLe : 1 / δ ≤ S₁ := by
-    rw [div_le_iff₀ hDeltaPos]; rw [div_le_iff₀ hS1Pos] at hDeltaAux; linarith
+    rw [div_le_iff₀ hDeltaPos]; rw [div_le_iff₀ hS1Pos] at hInvS1LeDelta; linarith
   have hAMulLe : (r' + 1) * A ≤ (r' + 1) * X := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
   have hSigmaLeS1 : σ ≤ S₁ := by linarith
   have hRatioLe : σ / δ ≤ S₁ ^ 2 := by
@@ -184,33 +184,33 @@ theorem scale_parameter_bounds2 {ρ r' N z R D δ S S₁ W K : ℝ} (hK : 10 ^ 4
   have hR1LeX : (r' + 1) * (R + 1) ≤ (r' + 1) * X := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
   refine ⟨by linarith, by linarith, hσ1, hSigmaLeS1, by linarith, by linarith, by linarith, by linarith, hSigmaAux8⟩
 
-theorem radius_budget_le {t K r' X B R δ o R₀ slack9 : ℝ} (ht : 1 ≤ t) (hK : 10 ^ 40 ≤ K) (hr' : 0 ≤ r') (hX1 : 1 ≤ X)
-    (hB : 1 ≤ B) (ho : 0 ≤ o) (hδ : δ ≤ 1) (hRDeltaLe : R + δ ≤ X) (hSigmaAux8 : slack9 ≤ 3 * ((r' + 1) * X))
+theorem radius_budget_le {t K r' X B R δ o R₀ slack : ℝ} (ht : 1 ≤ t) (hK : 10 ^ 40 ≤ K) (hr' : 0 ≤ r') (hX1 : 1 ≤ X)
+    (hB : 1 ≤ B) (ho : 0 ≤ o) (hδ : δ ≤ 1) (hRDeltaLe : R + δ ≤ X) (hSigmaAux8 : slack ≤ 3 * ((r' + 1) * X))
     (hR₀ : t * (K * X * (r' + 1) + K * B * (o + 1)) + 2 ≤ R₀) :
-    t * ((r' + 1) * (R + δ) + 40 * slack9 + 4 + (B * o + δ + 6 * δ)) + 4 ≤ R₀ := by
+    t * ((r' + 1) * (R + δ) + 40 * slack + 4 + (B * o + δ + 6 * δ)) + 4 ≤ R₀ := by
   have f1 : (r' + 1) * (R + δ) ≤ (r' + 1) * X := mul_le_mul_of_nonneg_left hRDeltaLe (by linarith)
   have f2 : 1 ≤ (r' + 1) * X := one_le_mul_of_one_le_of_one_le (by linarith) hX1
   have hMulLe54 : 127 * ((r' + 1) * X) ≤ K * ((r' + 1) * X) := mul_le_mul_of_nonneg_right (by linarith) (by linarith)
   have hMulLe56 : 7 * (B * (o + 1)) ≤ K * (B * (o + 1)) :=
     mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg (by linarith) (by linarith))
   have hProdLe19 : 0 ≤ B * o := mul_nonneg (by linarith) ho
-  have hI : (r' + 1) * (R + δ) + 40 * slack9 + 4 + (B * o + δ + 6 * δ) + 2 ≤ K * X * (r' + 1) + K * B * (o + 1) := by
+  have hI : (r' + 1) * (R + δ) + 40 * slack + 4 + (B * o + δ + 6 * δ) + 2 ≤ K * X * (r' + 1) + K * B * (o + 1) := by
     linarith
   have hMulLeAbs2 := mul_le_mul_of_nonneg_left hI (by linarith : (0 : ℝ) ≤ t)
   linarith
 
-theorem boxScale_div_le_bound {t K coeff11 B r' ν o δ R₀ weightSum7 logFactor3 boxScale mainTerm4 sumSq M ratio3 logTerm4 hLower8 : ℝ} (hThreeEq : hLower8 = 3)
-    (ht : 1 ≤ t) (hK : 10 ^ 40 * (|coeff11| + 1) ≤ K) (hB : 1 ≤ B) (hBLower2 : B ^ 2 = r' + 1) (hν : 0 ≤ ν)
-    (ho : 0 ≤ o) (hδ : δ ≤ 1) (hR₀ : 2 ≤ R₀) (hIndexNonneg2 : 0 ≤ logFactor3) (hAux14 : 0 ≤ ratio3) (hRatioLe17 : ratio3 ≤ 7 / 5)
-    (hLogNonnegR : 0 ≤ logTerm4) (hLogTermLe3 : logTerm4 ≤ 2 * Real.log (2 * R₀)) (hSumSqNonneg2 : 0 ≤ sumSq) (hMNonneg19 : 0 ≤ M)
-    (hM : M ≤ t * (B * ν + (B * o + δ + 6 * δ)) + 4) (hSumSqLe4 : sumSq ≤ 3 * M ^ 2)
-    (hMainTermLe : mainTerm4 ≤ 3 * (t * (weightSum7 + (r' + 1) * logFactor3 + 3 * logFactor3)))
-    (hF : boxScale ≤ mainTerm4 + coeff11 * hLower8 ^ 2 * ratio3 * sumSq + coeff11 * hLower8 * R₀ * logTerm4) :
+theorem boxScale_div_le_bound {t K coeff B r' ν o δ R₀ weightSum7 logFactor3 boxScale mainTerm sumSq M ratio logTerm hLower8 : ℝ} (hThreeEq : hLower8 = 3)
+    (ht : 1 ≤ t) (hK : 10 ^ 40 * (|coeff| + 1) ≤ K) (hB : 1 ≤ B) (hBSqEq : B ^ 2 = r' + 1) (hν : 0 ≤ ν)
+    (ho : 0 ≤ o) (hδ : δ ≤ 1) (hR₀ : 2 ≤ R₀) (hLogFactorNonneg : 0 ≤ logFactor3) (hAux14 : 0 ≤ ratio) (hRatioLeSevenFifths : ratio ≤ 7 / 5)
+    (hLogNonnegR : 0 ≤ logTerm) (hLogTermLe : logTerm ≤ 2 * Real.log (2 * R₀)) (hSumSqNonneg2 : 0 ≤ sumSq) (hMNonneg : 0 ≤ M)
+    (hM : M ≤ t * (B * ν + (B * o + δ + 6 * δ)) + 4) (hSumSqLe : sumSq ≤ 3 * M ^ 2)
+    (hMainTermLe : mainTerm ≤ 3 * (t * (weightSum7 + (r' + 1) * logFactor3 + 3 * logFactor3)))
+    (hF : boxScale ≤ mainTerm + coeff * hLower8 ^ 2 * ratio * sumSq + coeff * hLower8 * R₀ * logTerm) :
     boxScale / (hLower8 * t) ≤ weightSum7 + K * t * (r' + 1) * (ν + o + 1) ^ 2 + K * R₀ * Real.log (2 * R₀) / t +
       K * (r' + 1) ^ 2 * logFactor3 := by
   subst hThreeEq
   have hTPos : 0 < t := by linarith
-  have hK1 : 10 ^ 40 ≤ K := by linarith [abs_nonneg coeff11]
+  have hK1 : 10 ^ 40 ≤ K := by linarith [abs_nonneg coeff]
   have hLogTwoRNonneg : 0 ≤ Real.log (2 * R₀) := Real.log_nonneg (by linarith)
   have hr1 : 1 ≤ r' + 1 := by nlinarith
   have hRNuNonneg : 0 ≤ (r' + 1) * (ν + o + 1) ^ 2 := mul_nonneg (by linarith) (sq_nonneg _)
@@ -219,9 +219,9 @@ theorem boxScale_div_le_bound {t K coeff11 B r' ν o δ R₀ weightSum7 logFacto
   have a3 : 0 ≤ t * B * (ν + o) := mul_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith)
   have hMLe : M ≤ 11 * (t * B * (ν + o + 1)) := by linarith
   have hM2 : M ^ 2 ≤ 121 * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2)) := by
-    have h1 := mul_self_le_mul_self hMNonneg19 hMLe
+    have h1 := mul_self_le_mul_self hMNonneg hMLe
     have h2 : (11 * (t * B * (ν + o + 1))) * (11 * (t * B * (ν + o + 1))) =
-        121 * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2)) := by rw [← hBLower2]; ring
+        121 * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2)) := by rw [← hBSqEq]; ring
     have h3 : M ^ 2 = M * M := sq M
     linarith
   have hTSqNonneg : 0 ≤ t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2) := mul_nonneg (sq_nonneg _) hRNuNonneg
@@ -231,21 +231,21 @@ theorem boxScale_div_le_bound {t K coeff11 B r' ν o δ R₀ weightSum7 logFacto
   have hsq : r' + 1 ≤ (r' + 1) ^ 2 := by nlinarith
   have hFourLe : 4 * (r' + 1) ^ 2 ≤ K * (r' + 1) ^ 2 := mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
   have f1 : t * logFactor3 * ((r' + 1) + 3) ≤ t * logFactor3 * (K * (r' + 1) ^ 2) :=
-    mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg (by linarith) hIndexNonneg2)
-  have f2 : coeff11 * (9 * ratio3 * sumSq) ≤ |coeff11| * (9 * ratio3 * sumSq) :=
-    mul_le_mul_of_nonneg_right (le_abs_self coeff11) (mul_nonneg (mul_nonneg (by norm_num) hAux14) hSumSqNonneg2)
-  have hMulLe54 : ratio3 * sumSq ≤ 7 / 5 * sumSq := mul_le_mul_of_nonneg_right hRatioLe17 hSumSqNonneg2
-  have hMulLe56 : |coeff11| * (9 * ratio3 * sumSq) ≤ |coeff11| * (4574 * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2))) :=
+    mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg (by linarith) hLogFactorNonneg)
+  have f2 : coeff * (9 * ratio * sumSq) ≤ |coeff| * (9 * ratio * sumSq) :=
+    mul_le_mul_of_nonneg_right (le_abs_self coeff) (mul_nonneg (mul_nonneg (by norm_num) hAux14) hSumSqNonneg2)
+  have hMulLe54 : ratio * sumSq ≤ 7 / 5 * sumSq := mul_le_mul_of_nonneg_right hRatioLeSevenFifths hSumSqNonneg2
+  have hMulLe56 : |coeff| * (9 * ratio * sumSq) ≤ |coeff| * (4574 * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2))) :=
     mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
-  have hProdLe19 : 4574 * |coeff11| * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2)) ≤
+  have hProdLe19 : 4574 * |coeff| * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2)) ≤
       3 * K * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2)) :=
-    mul_le_mul_of_nonneg_right (by linarith [abs_nonneg coeff11]) hTSqNonneg
-  have hMulLeAbs2 : coeff11 * (3 * R₀ * logTerm4) ≤ |coeff11| * (3 * R₀ * logTerm4) :=
-    mul_le_mul_of_nonneg_right (le_abs_self coeff11) (mul_nonneg (by linarith) hLogNonnegR)
-  have hAbsLe : |coeff11| * (3 * R₀ * logTerm4) ≤ |coeff11| * (3 * R₀ * (2 * Real.log (2 * R₀))) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hLogTermLe3 (by linarith)) (abs_nonneg _)
-  have hSixLe : 6 * |coeff11| * (R₀ * Real.log (2 * R₀)) ≤ 3 * K * (R₀ * Real.log (2 * R₀)) :=
-    mul_le_mul_of_nonneg_right (by linarith [abs_nonneg coeff11]) (mul_nonneg (by linarith) hLogTwoRNonneg)
+    mul_le_mul_of_nonneg_right (by linarith [abs_nonneg coeff]) hTSqNonneg
+  have hMulLeAbs2 : coeff * (3 * R₀ * logTerm) ≤ |coeff| * (3 * R₀ * logTerm) :=
+    mul_le_mul_of_nonneg_right (le_abs_self coeff) (mul_nonneg (by linarith) hLogNonnegR)
+  have hAbsLe : |coeff| * (3 * R₀ * logTerm) ≤ |coeff| * (3 * R₀ * (2 * Real.log (2 * R₀))) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hLogTermLe (by linarith)) (abs_nonneg _)
+  have hSixLe : 6 * |coeff| * (R₀ * Real.log (2 * R₀)) ≤ 3 * K * (R₀ * Real.log (2 * R₀)) :=
+    mul_le_mul_of_nonneg_right (by linarith [abs_nonneg coeff]) (mul_nonneg (by linarith) hLogTwoRNonneg)
   linarith
 
 end ZetaTheory.SieveParams.ScaleBudgetLemmas

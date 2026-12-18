@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the bounded-polynomial derivation extension lemma with an imported independence
-input to prove the general extension statement with degree bound (s+2)⁴.
+Uses derivation preservation under étale adjunction and the valuation degree bound to construct a nonzero exceptional polynomial
+of degree at most (s + 2)⁴. Where it evaluates to a unit, cancellation extends and the prescribed elements have valuation one.
 -/
 
 import P.UniformPoints.U.UniformFieldBoundStatements
@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace UniformPoints2.DerivationExtension.W
 open IntermediateField Set
 
-theorem linear_relation_descent (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (hDegreeBound31 : UniformPoints2.degreeBoundFromValuations) : UniformPoints2.W.BoundedExceptionalPolynomial := by
+theorem bounded_exceptional_polynomial_of_degree_bound (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (hDegreeBound31 : UniformPoints2.degreeBoundFromValuations) : UniformPoints2.W.BoundedExceptionalPolynomial := by
   classical
   rintro k K _ _ _ _ n s z θ T ⟨-, hz, top, hs, hT, hSpec, h⟩
   have top' : adjoin (adjoin k (range z)) {θ} = ⊤ := restrictScalars_injective k (by

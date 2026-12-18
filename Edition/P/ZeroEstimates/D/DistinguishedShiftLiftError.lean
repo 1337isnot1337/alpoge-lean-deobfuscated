@@ -32,7 +32,7 @@ theorem auxiliary_value_at_observed_index (o : SampleDomain) : auxiliaryValueAtI
   exact transfer16.factorsThrough transfer16.j _ _ h.choose_spec
 
 def shiftAtIndices (v : ℤ) (θ : bound12 × indexType2) : ResidueVector w.D N :=
-  coordReduce (w.right_independent_of_basis_change 1) N ((v : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (auxiliaryValueAtIndex transfer16 θ.2))
+  coordReduce (w.galoisConjugateBasis 1) N ((v : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (auxiliaryValueAtIndex transfer16 θ.2))
 
 theorem shiftedX_eq (v : ℤ) : shiftedX transfer16 v = fun o => transfer16.X o + shiftAtIndices transfer16 v (transfer16.T₀ o, transfer16.T₁ o) := by
   funext o
@@ -65,6 +65,6 @@ theorem shifted_integer_lift_error_le (v : ℤ) {k : ℕ} (hWitness : |v| ≤ (k
     have h1 : transfer16.T₁ o = transfer16.T₁ o' := congrArg Prod.snd hPairEq
     have h2 := transfer16.factorsThrough transfer16.j o o' h1
     simp only [Setup2.galoisIntegerLift, h2]
-  exact prob_integerLift_shift_ne_le (w.right_independent_of_basis_change 1) h.toPaired hi fun o => max_coord_abs_int_mul_integer_lift_le (w.right_independent_of_basis_change 1) v hWitness _
+  exact prob_integerLift_shift_ne_le (w.galoisConjugateBasis 1) h.toPaired hi fun o => max_coord_abs_int_mul_integer_lift_le (w.galoisConjugateBasis 1) v hWitness _
 
 end ZeroEstimates.Field.Quantitative2.DistinguishedCoordinateShift

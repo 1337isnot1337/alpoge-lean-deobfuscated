@@ -1,7 +1,7 @@
 /- Reading edition
-Embeds countable characteristic zero fields into ℂ via transcendence bases, realizes prime
-ideals of rational polynomial rings as vanishing ideals of complex points, and clears
-denominators of rational polynomials.
+Embeds countable fields of characteristic zero into ℂ. A complex point realizing a prime ideal
+in countably many rational variables gives the contradiction needed for the algebraic dependence
+witness. Clearing denominators gives an integral witness for the computability argument.
 -/
 
 import P.Arithmetic.C.ComputablePolyFamilyClosure
@@ -71,8 +71,8 @@ theorem exists_complex_point_of_prime {ι : Type} [Countable ι] (P : Ideal (MvP
   rw [hj]
   simp [j, map_eq_zero_iff _ e.injective, Ideal.Quotient.eq_zero_iff_mem]
 
-theorem val_eq_aeval_of_correctness (hC : SignedPolynomialCorrectness) {R : Type} [CommRing R] [i : Algebra ℤ R] (x : ℕ → R) (p : SearchProcedure2) :
-    p.val x = aeval x (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) p) := by
+theorem val_eq_aeval_of_correctness (hC : SignedPolynomialCorrectness) {R : Type} [CommRing R] [i : Algebra ℤ R] (x : ℕ → R) (p : SignedPolynomialCode) :
+    p.val x = aeval x (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p) := by
   obtain rfl : i = Ring.toIntAlgebra R := Subsingleton.elim _ _
   exact (hC p p).2.2.2.2.2.1 R x
 
@@ -98,7 +98,7 @@ theorem clear : SearchHeights2.CommonDenominatorStep := by
   intro hC E T hE
   classical
   let J : Ideal (MvPolynomial ℕ ℚ) := Ideal.span
-    ((fun c : SearchProcedure2 => map (algebraMap ℤ ℚ) (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) c)) '' {c | c ∈ E})
+    ((fun c : SignedPolynomialCode => map (algebraMap ℤ ℚ) (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) c)) '' {c | c ∈ E})
   let ρ : MvPolynomial (Fin T.length) ℚ →ₐ[ℚ] MvPolynomial ℕ ℚ := rename fun l => 2 * T.get l
   let M : Submonoid (MvPolynomial ℕ ℚ) := (nonZeroDivisors (MvPolynomial (Fin T.length) ℚ)).map ρ
   by_cases hd : Disjoint (J : Set (MvPolynomial ℕ ℚ)) M

@@ -10,7 +10,7 @@ import P.SpecialPoints.W.WeightInductionAndMatchedBases
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.FiniteGrowthAlgebra
-open Matrix PureShimura2 PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A PureShimura2.hCoordBounds.coordDiff
+open Matrix PureShimura2 PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Transfer4 (WeightedLieData)
 
 inductive hasBoundedSpanningSet {V : Type} [AddCommGroup V] (M : Set V) : ℕ → V → Prop

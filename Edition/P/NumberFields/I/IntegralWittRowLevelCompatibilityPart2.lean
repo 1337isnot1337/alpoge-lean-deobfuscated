@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace IntegralRowLevelCompatibility
@@ -25,7 +25,7 @@ theorem isUnit_intCast_of_witt_coeff_ne_zero {z : ℤ} (hz : ((z : ResidueClosur
   have hz' : (z : PrimeFieldClosure p) ≠ 0 := by
     have e : ((z : ResidueClosureWittVectors p)).coeff 0 = (z : PrimeFieldClosure p) := map_intCast (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p)) z
     rwa [e] at hz
-  rw [PrimeCoordinates.isUnit_iff_digit_zero_ne_zero, PrimeCoordinates.slotCompression, pow_zero, Nat.div_one, ZMod.natCast_val,
+  rw [PrimeCoordinates.isUnit_iff_digit_zero_ne_zero, PrimeCoordinates.basePDigit, pow_zero, Nat.div_one, ZMod.natCast_val,
     ZMod.cast_intCast (dvd_pow_self p N.succ_ne_zero)]
   intro h0
   rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h0
@@ -103,10 +103,10 @@ theorem comb_add_p_pow_single_of_lt (F : WittFrameCombinationLaws ζ ξ κ) {A :
       ξ Z (Matrix.of fun _ : Unit => r) (Pi.single ((), j) 1) := by
   have hr' : ((r + ((p : ResidueClosureWittVectors p) ^ i * x) • Pi.single b 1 : A → ResidueClosureWittVectors p) a).coeff 0 ≠ 0 := by
     simpa [Pi.single_apply, hab] using hr
-  have hShiftedSingleBound : ∀ k, level2 (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (0, j')) (k + i) ≤
-      level2 (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (1, j')) k := by
+  have hShiftedSingleBound : ∀ k, tailWeight (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (0, j')) (k + i) ≤
+      tailWeight (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (1, j')) k := by
     intro k
-    unfold level2
+    unfold tailWeight
     rw [Finset.sum_eq_zero fun j' _ => ?_]
     · exact bot_le
     · by_cases e : j' = j
@@ -195,14 +195,14 @@ theorem reduce_sum_intCast_mul {A : Type} [Fintype A] {j N : ℕ} (h : j ≤ N) 
   simp only [PrimeCoordinates.reduce_eq_castHom h, map_sum, map_mul, map_intCast]
 
 section Dense
-variable [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} (S : Scheme2 D) (U : Set ℝ) [W.IsDense]
+variable [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} (S : WindowWeightScheme D) (U : Set ℝ) [W.IsDense]
 
-theorem single_comb_reduce_level (hγ : isWindowWeight p (indicatorWeight U)) {m o : ℕ} (ho : o < m + 1) {L : SampleDomain → ZMod (p ^ (m + 1))}
+theorem single_comb_reduce_level (hγ : isWindowWeight p (identityIndicatorWeight U)) {m o : ℕ} (ho : o < m + 1) {L : SampleDomain → ZMod (p ^ (m + 1))}
     (hL : Uniform2 fun ω (_ : Unit) => L ω) :
-    S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1) (fun _ : Unit => fun ω => PrimeCoordinates.reduce2 p (o + 1) (L ω)) (Pi.single ((), Fin.last o) 1) =
-      S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) (fun _ : Unit => L) (Pi.single ((), ⟨o, ho⟩) 1) := by
+    S.windowGeneratorSum (identityIndicatorWeight U) (o + 1) (fun _ : Unit => fun ω => PrimeCoordinates.reduce2 p (o + 1) (L ω)) (Pi.single ((), Fin.last o) 1) =
+      S.windowGeneratorSum (identityIndicatorWeight U) (m + 1) (fun _ : Unit => L) (Pi.single ((), ⟨o, ho⟩) 1) := by
   have hL' : Uniform2 fun ω (_ : Unit) => PrimeCoordinates.reduce2 p (o + 1) (L ω) :=
-    nondegenerate_coord_reduction hL (k := fun _ => o + 1) fun _ => by omega
+    uniform_coord_reduction hL (k := fun _ => o + 1) fun _ => by omega
   rw [S.weightedGeneratorSum_single hγ hL', S.weightedGeneratorSum_single hγ hL, Fin.val_last]
   rw [← S.generator_up (n := m + 1) (j := o + 1) (j' := o + 1) le_rfl (by omega)]
   rfl
@@ -221,7 +221,7 @@ theorem integral_row_level_compatibility : IntegralRowLevelCompatibility := by
   have hrk : ((r k₀ : ResidueClosureWittVectors p)).coeff 0 ≠ 0 := by
     rwa [← coeff_zero_eq_of_prime_pow_dvd_sub2 (Nat.succ_ne_zero o) (hr k₀)]
   have hZ' : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Z α ω) :=
-    nondegenerate_coord_reduction hDataZ (k := fun _ => o + 1) fun _ => by omega
+    uniform_coord_reduction hDataZ (k := fun _ => o + 1) fun _ => by omega
   have low := hXiSpec.1.1.congr (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω)) w (Matrix.of fun _ β => (r β : ResidueClosureWittVectors p))
     (Pi.single ((), Fin.last o) 1) hZ' hw fun _ l => hr l
   have h1 := low.trans (combination_int_row_eq_linear_combination hXiSpec.2 hZ' r (isUnit_intCast_of_witt_coeff_ne_zero hrk o) _)

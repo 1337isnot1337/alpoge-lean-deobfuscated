@@ -1,7 +1,12 @@
 /- Reading edition
-Collects Galois-theoretic facts about the algebraic closure of ℚ, including countability,
-conjugacy of primes over a common prime, lifting automorphisms to ℂ, and a Baire-type
-selection for countable covers of fixing groups.
+General quotient-action and coprime-divisibility lemmas
+(`exists_quotient_action_of_compatible_lift`, `exists_coprime_mul_pow_dvd`), followed by
+facts about `RationalAlgebraicClosure`: countability
+(`countable_rational_algebraic_closure`), conjugacy of prime ideals with the same under
+(`exists_galois_conj_of_primes_same_under`), lifting automorphisms to ℂ
+(`exists_complex_aut_lifting_aut`), a Baire-type selection for countable covers of fixing
+groups (`exists_basic_open_subset_of_countable_cover`), and extension and relation of
+embeddings (`exists_aut_extending_closure_aut`, `exists_aut_relating_embeddings`).
 -/
 
 import Mathlib.Algebra.Algebra.Hom.Rat
@@ -183,18 +188,18 @@ theorem exists_basic_open_subset_of_countable_cover {ι : Type} [Countable ι] (
         (z n).2 ∈ y.2 ∧
         (∀ a ∈ x.2, y.1.1.1 a = x.1.1.1 a) ∧ ∀ g : absoluteFixingGroup M, (∀ z ∈ S₀, g.1 z = z) →
           (∀ a ∈ y.2, g.1 a = y.1.1.1 a) → g ∉ C (z n).1 := fun n x => by
-    obtain ⟨g, g1, g2, hgProp⟩ := H (z n).1 x.1.1 x.2 x.1.2
-    obtain ⟨S, hS⟩ := h₂ _ g g1 hgProp
+    obtain ⟨g, g1, g2, hgNotMemC⟩ := H (z n).1 x.1.1 x.2 x.1.2
+    obtain ⟨S, hS⟩ := h₂ _ g g1 hgNotMemC
     exact ⟨(⟨g, g1⟩, insert (z n).2 (x.2 ∪ S)), fun a ha => by simp [ha], by simp, g2,
       fun g' a b => hS g' a fun c hc => b c (by simp [hc])⟩
-  choose F f1 f2 hInverse14 hConstraint using st
+  choose F f1 f2 hAgreeOn hConstraint using st
   let x : ℕ → {g : absoluteFixingGroup M // ∀ z ∈ S₀, g.1 z = z} × Finset RationalAlgebraicClosure :=
     Nat.rec (⟨1, fun _ _ => rfl⟩, ∅) F
   have mono : ∀ n, ∀ a ∈ (x n).2, ∀ m, n ≤ m → a ∈ (x m).2 ∧ (x m).1.1.1 a = (x n).1.1.1 a :=
     fun n a ha m l => by
       induction l with
       | refl => exact ⟨ha, rfl⟩
-      | step _ ih => exact ⟨f1 _ _ ih.1, (hInverse14 _ _ a ih.1).trans ih.2⟩
+      | step _ ih => exact ⟨f1 _ _ ih.1, (hAgreeOn _ _ a ih.1).trans ih.2⟩
   choose G hG using fun a : RationalAlgebraicClosure => show ∃ b, ∀ᶠ m in Filter.atTop, (x m).1.1.1 a = b by
     obtain ⟨n, hn⟩ := hz (i₀, a)
     exact ⟨_, Filter.eventually_atTop.2 ⟨n + 1, fun m l =>

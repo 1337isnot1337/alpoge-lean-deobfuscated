@@ -62,7 +62,7 @@ these theorems. Keeping that distinction straight is most of the trace.
 **1. Adjoining a cube root of $j$ and a square root of $j-1728$.**
 `false_of_height_bound` ([`P.M44732 65–68`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L73), [lines 70–73](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L73))
 assumes `FinitePlaceFacts2`, `Ext`, `TorsionIntegralDistinct`, `GaloisConjugateTorsion`,
-`QuadraticLogRootDiscriminantBound` and `CMHeightBound`, together with the abc hypothesis
+`QuadraticLogRootDiscriminantBound` and `NonCMPrimeWeightBound`, together with the abc hypothesis
 `ArithBounds A E`, $37\le p$,
 $(A+E+10^{80})^{10^{10}(E+4)}\le p$, $(A+E+10^{80})^3d\le k$ for the weight $k$ below,
 $[K:\mathbb Q]\le60d$, a traceless witness $S$, `IsogenyDegreeCompatible p τ`, `ι j = modularJ τ`,
@@ -110,7 +110,7 @@ the height bound of step 2 in the variables $h,l,D$, and
 $k^2\le10^{50}(D+k\sqrt D)(h+\log^3p+\varpi)+100l$, it derives `False`.
 In `false_of_height_bound` these three estimates are supplied respectively by the
 assumed `QuadraticLogRootDiscriminantBound`, by step 2, and by the assumed
-`CMHeightBound`, with $B=A+E+10^{80}$, $D=m$, $h=h(i)$. The first of the two bounds
+`NonCMPrimeWeightBound`, with $B=A+E+10^{80}$, $D=m$, $h=h(i)$. The first of the two bounds
 $k^2\le p$ and $p\varpi\le120\,d\,h$ uses $k=p^{1/4}$ or $p^{1/2}$ according as
 $\det\phi=0$ or not (`primeWeight2`, [`P.M61427 175`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L181),
 [line 181](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L181-L181)).
@@ -121,7 +121,7 @@ $3\cdot2$ is the cube-then-square extensions.
 
 **4. Why the fourth power, and the $n=2$ versus $n=4$ split.**
 The assembled theorem ([`P.M44732 107–149`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L112-L154)) assumes, besides the inputs of steps
-1 and 3, `GaloisImageCMReduction`, `CompatibleCMExists`, `Dual` and
+1 and 3, `NonCMGaloisImageReduction`, `CompatibleNonCMWitnessExists`, `Dual` and
 `BadReductionHeightBound2`, and proves `UniformBoundStatement5`, i.e.
 `Uniform3` at $C=(A+E+10^{80})^{10^{10}(E+4)}$
 ([`P.M68925 44–49`](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L50-L55), [lines 50–55](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L50-L55)).
@@ -172,9 +172,9 @@ upstream assembly, not part of these two proofs.
 
 Here are three proofs used in that assembly.
 
-**The normalizer witness.** `GaloisImageCMReduction` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L190-L193)) has two parts. The first part says SL plus $p\nmid\operatorname{disc}F$ gives the full image. The second part produces the traceless witness over a field of degree at most $60[F:\mathbb Q]$ when SL fails or a normalizer matrix exists.
+**The normalizer witness.** `NonCMGaloisImageReduction` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L190-L193)) has two parts. The first part says SL plus $p\nmid\operatorname{disc}F$ gives the full image. The second part produces the traceless witness over a field of degree at most $60[F:\mathbb Q]$ when SL fails or a normalizer matrix exists.
 
-[`galoisImageCMReduction_holds`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L145-L197) in `P.M64245` proves both parts. For the first part, [`full_of_unramified`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L54-L67) picks a primitive $p$-th root of unity ([line 58](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L58)).
+[`nonCM_galois_image_reduction`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L145-L197) in `P.M64245` proves both parts. For the first part, [`full_of_unramified`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L54-L67) picks a primitive $p$-th root of unity ([line 58](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L58)).
 
 It moves that root by a Galois automorphism to the power given by the determinant of the target matrix ([lines 59–61](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L59-L61)). That move needs $p\nmid\operatorname{disc}F$. It makes the cyclotomic field and $F$ linearly disjoint. Then an SL element corrects the rest ([lines 62–66](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L62-L66)).
 
@@ -182,9 +182,9 @@ For the second part, a complex torsion model gives the period pair, the torsion 
 
 In the remaining case, a nonzero traceless matrix normalized up to scalar by the image works over $F$ itself ([line 187](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L187)). If its determinant is zero, its image is a stable line. A nonzero vector in that line has order $p$ ([lines 188–190](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L188-L190)). Its cyclic subgroup is the stable subgroup in the conclusion ([lines 191–195](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L191-L195)).
 
-**The compatible period pair.** `CompatibleCMExists` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L152-L153)) asks for a second witness with the same determinant. The new period pair must also satisfy the isogeny degree condition.
+**The compatible period pair.** `CompatibleNonCMWitnessExists` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L152-L153)) asks for a second witness with the same determinant. The new period pair must also satisfy the isogeny degree condition.
 
-[`compatibleCM_of_ext`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L197-L210) in `P.M58036` proves it from `Ext`, `GaloisConjugateTorsion` and `GaloisTransportOfMatrices`. First, the $j$-value lies in the embedded field. Every automorphism fixing the field fixes $j$, by the witness condition. So `Ext` puts $j$ in the range of the embedding ([lines 198–200](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L198-L200)).
+[`compatibleNonCM_of_ext`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L197-L210) in `P.M58036` proves it from `Ext`, `GaloisConjugateTorsion` and `GaloisTransportOfMatrices`. First, the $j$-value lies in the embedded field. Every automorphism fixing the field fixes $j$, by the witness condition. So `Ext` puts $j$ in the range of the embedding ([lines 198–200](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L198-L200)).
 
 Next, the set of primitive isogeny determinants from the period pair is finite. For each fixed embedding, the positive determinants divide each other, so they are equal. That bounds the set over each embedding, and there are finitely many embeddings ([lines 201–206](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L201-L206)). The proof then feeds the product of all those determinants into a reduction step. That step returns the new witness. Its determinant is unchanged ([lines 207–210](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L207-L210)).
 
@@ -192,7 +192,7 @@ The [reduction](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants
 
 **Distinct torsion coordinates.** `TorsionIntegralDistinct` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L95-L96)) concerns a valuation subring $O$ of $\mathbb C$. It assumes $1<N$, $(6N)^{-1}\in O$ and $c_4\in O$. It concludes that $x_N(a)\in O$ for every nonzero label $a$.
 
-It also concludes that coordinates with nonzero labels $a,a'$ differ by a nonunit only when $a=\pm a'$. [`torsionIntegralDistinct_holds`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L87-L90) in `P.M13135` proves both parts. Integrality comes from [`thetaVar2`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L65-L69).
+It also concludes that coordinates with nonzero labels $a,a'$ differ by a nonunit only when $a=\pm a'$. [`torsionIntegralDistinct_holds`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L87-L90) in `P.M13135` proves both parts. Integrality comes from [`torsion_x_mem`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L65-L69).
 
 The sixth power of the coordinate is a modular orbit value. Its $q$-expansion has coefficients in $O$ ([lines 66–67](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L66-L67)). So the sixth power lies in $O$, and then the coordinate does too ([lines 68–69](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L68-L69)).
 
@@ -206,7 +206,7 @@ Three further steps supply the finite place estimates, conjugate torsion and the
 
 The bad reduction height does not change under a field embedding. Every finite place also comes from a valuation subring of $\mathbb C$ through the embedding.
 
-[`weakHypothesis_holds`](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L162-L164) in `P.M38249` assembles the four parts. The lower bound reads the valuation of the residue characteristic. It is below $1$ and nonzero, so its negative logarithm is at least $1$ ([lines 42–48](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L42-L48)).
+[`finite_place_facts`](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L162-L164) in `P.M38249` assembles the four parts. The lower bound reads the valuation of the residue characteristic. It is below $1$ and nonzero, so its negative logarithm is at least $1$ ([lines 42–48](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L42-L48)).
 
 The upper bound compares norms. The prime power for the index divides the norm of the principal ideal generated by the residue characteristic. That norm is the prime raised to the degree ([lines 50–54](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L50-L54)).
 

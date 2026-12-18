@@ -7,7 +7,7 @@ import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.B.BoundedPolynomialMonotonicity
 set_option autoImplicit false
 set_option linter.unusedVariables false
-open MvPolynomial IntermediateField BoundContext E291425 BoundConditions EffectiveAlgebra.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground BoundConditions EffectiveAlgebra.Vojta
 open Fintype (card)
 open scoped ENNReal Classical
 noncomputable section

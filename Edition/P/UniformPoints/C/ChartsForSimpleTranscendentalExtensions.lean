@@ -24,7 +24,7 @@ theorem over_comap_algebra_map {O : ValuationSubring K} (o : Over k O) : Over k 
   rw [ValuationSubring.mem_comap, ← IsScalarTower.algebraMap_apply]
   exact o c
 
-theorem local_approximation_data_construction (hSq : SupportFromAdaptedValuations) (boundedProjectorRealization_holds : ValuationCancellation) (supported_log_derivative_bounds : LocalApproximationEstimates) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) {n : ℕ} {u w : K} {S T : Set F} {A : Finset F} {β : F} {h : Fin n → F} {A' : Finset K}
+theorem local_approximation_data_construction (supportFromAdaptedValuations : SupportFromAdaptedValuations) (hValuationCancellation : ValuationCancellation) (supported_log_derivative_bounds : LocalApproximationEstimates) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) {n : ℕ} {u w : K} {S T : Set F} {A : Finset F} {β : F} {h : Fin n → F} {A' : Finset K}
     (slotDegree : Transcendental F w) (top : adjoin F {w} = ⊤) (huEq6 : u = w ∨ u = w⁻¹) (hS : ∀ b ∈ S, b ≠ 0 → b ∈ T) (congr3 : hGrowthLe2 k T A β h)
     (hA : ∀ y, y ∈ A' ↔ y = w ∨ y = algebraMap F K β * w ∨ (∃ c ∈ A, algebraMap F K c = y) ∨ ∃ b ∈ S, u / (u - algebraMap F K b) = y) :
     hGrowthLe2 k (algebraMap F K '' T ∪ (fun b => u - algebraMap F K b) '' S) A' (algebraMap F K β * w) (Sum.elim (algebraMap F K ∘ h) fun _ : Fin 1 => w) := by
@@ -62,7 +62,7 @@ theorem local_approximation_data_construction (hSq : SupportFromAdaptedValuation
     · exact hValOne
   obtain ⟨D, hDSpec, hD⟩ := congr3.shiftDerivation
   have fg : FinitelyGeneratedExtension k K := FinitelyGeneratedExtension.trans hDSpec.fg ⟨{w}, by rw [Finset.coe_singleton]; exact top⟩
-  obtain ⟨D', hDPrime, -⟩ := (left_supplement_of_base k K fg _ _ (isTranscendenceBasis_sum_elim hDSpec.tb (singleton_transcendence_basis slotDegree top))).1
+  obtain ⟨D', hDPrime, -⟩ := (hDualDerivations k K fg _ _ (isTranscendenceBasis_sum_elim hDSpec.tb (singleton_transcendence_basis slotDegree top))).1
   obtain ⟨s, hs⟩ : ∃ s : Set K, ∀ y, y ∈ s ↔ y = w ∨ (∃ c, IntegralOverPlaces k A c ∧ algebraMap F K c = y) ∨ ∃ b ∈ S, u / (u - algebraMap F K b) = y := ⟨_, fun _ => Iff.rfl⟩
   have r1 : w ∈ Algebra.adjoin k s := Algebra.subset_adjoin ((hs _).2 (.inl rfl))
   have r2 : ∀ c, IntegralOverPlaces k A c → algebraMap F K c ∈ Algebra.adjoin k s := fun c p => Algebra.subset_adjoin ((hs _).2 (.inr (.inl ⟨c, p, rfl⟩)))
@@ -77,7 +77,7 @@ theorem local_approximation_data_construction (hSq : SupportFromAdaptedValuation
     rwa [← map_div₀, mul_div_cancel_left₀ _ d0] at this) (subset_adjoin k _ r1)
   have key : ∀ δ : Derivation k K K, (δ w = w ∨ δ w = 0) → (∀ c, ∃ c', δ (algebraMap F K c) = algebraMap F K c' ∧ (IntegralOverPlaces k A c → IntegralOverPlaces k A c') ∧ (c = β ∨ c ∈ T → IntegralOverPlaces k A (c' / c))) →
       IntegralOverPlaces k A' (δ (algebraMap F K β * w) / (algebraMap F K β * w)) ∧ ∀ a, IntegralOverPlaces k A' a → IntegralOverPlaces k A' (δ a) := fun δ p1 p2 => by
-    refine ⟨fun O o m => ?_, fun a ia => hSq k K fg _ _ D' hDPrime A' (is_algebraic_adjoin_mono (range_subset_iff.2 hElimMem) hDPrime.tb.isAlgebraic_field) _ fun O pa => ?_⟩
+    refine ⟨fun O o m => ?_, fun a ia => supportFromAdaptedValuations k K fg _ _ D' hDPrime A' (is_algebraic_adjoin_mono (range_subset_iff.2 hElimMem) hDPrime.tb.isAlgebraic_field) _ fun O pa => ?_⟩
     · obtain ⟨c', e, -, q⟩ := p2 β
       have : δ (algebraMap F K β * w) / (algebraMap F K β * w) = δ w / w + algebraMap F K (c' / β) := by
         rw [δ.leibniz, e, map_div₀, smul_eq_mul, smul_eq_mul]
@@ -91,7 +91,7 @@ theorem local_approximation_data_construction (hSq : SupportFromAdaptedValuation
         exact zero_mem _
     have o : Over k O := pa.2.elim fun _ q => q.elim fun _ q => over_of_adapted_coordinates q.1
     obtain ⟨e, he⟩ := hErrorLe δ hwNe huEq6 p1
-    refine (boundedProjectorRealization_holds k K fg _ A' O δ pa).1 (Algebra.adjoin k s) hSubAdj hAdjoinTop (fun x m => ⟨sub2 o (fun y hyMem56 => ?_) m, derivation_mem_adjoin_of_generators2 δ (fun y hyMem56 => ?_) m⟩) a trivial (ia O o pa.1)
+    refine (hValuationCancellation k K fg _ A' O δ pa).1 (Algebra.adjoin k s) hSubAdj hAdjoinTop (fun x m => ⟨sub2 o (fun y hyMem56 => ?_) m, derivation_mem_adjoin_of_generators2 δ (fun y hyMem56 => ?_) m⟩) a trivial (ia O o pa.1)
     · rcases (hs y).1 hyMem56 with rfl | ⟨c, q, rfl⟩ | ⟨b, q, rfl⟩
       exacts [pa.1 _ m1, up c q O o pa.1, pa.1 _ (hRecipMem b q)]
     rcases (hs y).1 hyMem56 with e' | ⟨c, q, rfl⟩ | ⟨b, q, rfl⟩
@@ -125,7 +125,7 @@ theorem local_approximation_data_construction (hSq : SupportFromAdaptedValuation
     · exact (congrArg (w * ·) (du.trans (if_pos (congrArg _ (Subsingleton.elim _ _))))).trans (mul_one _)
     · exact (congrArg (w * ·) ((hDSpec.base_proof hDPrime c).2 i)).trans ((mul_zero _).trans (map_zero _).symm)
 
-theorem effective_charts_of_local_approximation (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (boundedProjectorRealization_holds : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.W.blockCoordinatesCharacterize := by
+theorem approximable_family_of_transcendental_generator (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.W.ApproximableFamilyRationalExtension := by
   intro k F K _ _ _ _ _ _ _ _ n t S T Ξ tt top ne hS hTSpec j G O o
   obtain ⟨A, β, h, hBetaSpec10, hBetaSpec, congr3⟩ := hTSpec (O.comap (algebraMap F K)) (over_comap_algebra_map o)
   obtain ⟨a₀, m₀, hMinVal⟩ := S.exists_min_image (fun a => O.valuation (t - algebraMap F K a)) ne
@@ -155,7 +155,7 @@ theorem effective_charts_of_local_approximation (hSq : UniformPoints2.W.SupportF
       ∃ b ∈ (· - a₀) '' (S : Set F), u / (u - algebraMap F K b) = y :=
     ⟨insert w (insert (algebraMap F K β * w) (A.image (algebraMap F K) ∪ (S.image (· - a₀)).image fun b => u / (u - algebraMap F K b))), fun y => by
       simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image, mem_image, Finset.mem_coe]⟩
-  have c := local_approximation_data_reindex (local_approximation_data_construction hSq boundedProjectorRealization_holds supported_log_derivative_bounds left_supplement_of_base slotDegree top' huEq6 (T := T) (by
+  have c := local_approximation_data_reindex (local_approximation_data_construction hSq hValuationCancellation supported_log_derivative_bounds hDualDerivations slotDegree top' huEq6 (T := T) (by
     rintro _ ⟨a, m, rfl⟩ z
     exact hS a m a₀ m₀ (sub_ne_zero.1 z)) congr3 hA) (finSumFinEquiv (m := n) (n := 1)).symm
   rw [image_image, funext huSubEq] at c

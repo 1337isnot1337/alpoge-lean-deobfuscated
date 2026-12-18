@@ -1,7 +1,7 @@
 /- Reading edition
-Shows a twisted invariant differential on the cubic curve y² = x³ + x + 2 lies in every
-valuation-ring span of Kähler differentials, using explicit valuation estimates and an
-algebraic identity.
+For y² = x³ + x + 2 with x transcendental and τⁿ = c(x + 1)ᵐ, where c ≠ 0
+and 0 < 2m < n, proves the genus is at least two. The regularity argument
+checks the twisted differential at valuation rings containing the base field.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -254,7 +254,7 @@ theorem inv_y_tau_smul_D_mem_span [CharZero k] {x y τ : L} {c : k} {m n : ℕ} 
     refine valuation_add_eq_one_of_lt h4 (valuation_mul_lt_one2 hValXAddOneLtOne (add_mem (mul_mem (add_mem (natCast_mem O r) (one_mem O))
       (sub_mem hXAddOneMem (ofNat_mem O 3))) (mul_mem hNO
         (sub_mem (mul_mem (ofNat_mem O 2) hXAddOneMem) (ofNat_mem O 3)))))
-  have hPolynomialIdentity : ((r : L) + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
+  have hDenomNeZero : ((r : L) + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
       (2 * (m : L) + r + 1) * (x + 1) * (2 * (x + 1) - 3) ≠ 0 := by
     intro h0; rw [h0, map_zero] at hE; exact zero_ne_one hE
   have hN : 2 * (m : L) + r + 1 ≠ 0 := by exact_mod_cast (by omega : 2 * m + r + 1 ≠ 0)
@@ -263,7 +263,7 @@ theorem inv_y_tau_smul_D_mem_span [CharZero k] {x y τ : L} {c : k} {m n : ℕ} 
         (2 * (m : L) + r + 1) * (x + 1) * (2 * (x + 1) - 3))) •
       KaehlerDifferential.D k L (y / τ) := by
     rw [Derivation.leibniz_div, hDy4, hDTau2]
-    conv_lhs => rw [inv_y_tau_explicit_identity hP hy hTauNe9 hX hN hPolynomialIdentity]
+    conv_lhs => rw [inv_y_tau_explicit_identity hP hy hTauNe9 hX hN hDenomNeZero]
     module
   rw [he]
   exact smul_D_mem_span (by rw [div_eq_mul_inv]; exact mul_mem (mul_mem (ofNat_mem O 2) hNO) (inv_mem' hE))
@@ -274,7 +274,7 @@ end twisted_differential_regular
 theorem twisted_differential_regular : GenusObstructionFromFiniteDimension := by
   intro hF k L _ _ _ _ P τ c m n hC hP hx hc hm hmn hτ
   obtain ⟨x, y⟩ := P
-  simp only [hScale11, Set.mem_ofPred_eq] at hP
+  simp only [affineEllipticPoints, Set.mem_ofPred_eq] at hP
   simp only at hx hτ
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
   have : FiniteDimensional k (regularDifferentials2 k L) := hF k L hC

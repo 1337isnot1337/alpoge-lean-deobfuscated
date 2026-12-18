@@ -1,6 +1,6 @@
 /- Reading edition
-Represents orbit interpolation by integral chart matrices and shifted step indicators,
-then bounds its degree at zero and its reduction error away from sample nodes.
+Expresses orbit interpolation in integral successor charts, bounds degree at zero under degree
+and discreteness hypotheses, and scales the reduction error away from the reduced nodes.
 -/
 
 module
@@ -35,7 +35,7 @@ theorem successorChartMatrix_bound (i : Fin (m + 1)) : matrixHeight (successorCh
 
 theorem indicator_data_adapted_off_nodes {c : Fin k → K} (h : Function.Injective c) (U : Fin k → M.Sub Unit) {x : K}
     (hx : ∀ v, x ≠ c v) : (chartData3 c h U).IsAdapted (x, 1) :=
-  ⟨pointToModel_ne_zero x, fun v => by simpa [LocalModels.Data2.ratio_scalar_descends, chartData3, chartMatrix_coe,
+  ⟨affinePoint_ne_zero x, fun v => by simpa [LocalModels.Data2.formValue, chartData3, chartMatrix_coe,
       ← sub_eq_add_neg, sub_eq_zero] using hx v⟩
 
 theorem interpolation_eq_genericFiber [Infinite K] (hM : M.mass2 = 1) {ι : Type} {ν : ι → K} {ϑ : ℝ≥0} {r : ℕ} {z : ι → M.F}
@@ -54,9 +54,9 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {k m : ℕ}
 theorem exists_integral_successor_data {σ : Fin k → Fin (m + 1)} (h : Function.Injective (castSuccIndex ℚ ∘ σ)) {U : Fin k → A.M.Sub Unit}
     (hU : ∀ v, A.isFiniteBasic (Filtration2.indicator2 (U v))) :
     ∃ E : ArithmeticModel.IntegralSupportData A k, E.toData2 = chartData3 _ h U ∧ E.H = m + 1 ∧
-        ∀ v, E.mappedLift v = successorChartMatrix (σ v) :=
+        ∀ v, E.integralMatrices v = successorChartMatrix (σ v) :=
   ⟨{ toData2 := chartData3 _ h U
-     mappedLift := fun v => successorChartMatrix (σ v)
+     integralMatrices := fun v => successorChartMatrix (σ v)
      cast := fun v => chartMatrix_castSucc_eq_cast (σ v)
      one := fun v => by simp [successorChartMatrix]
      fin := hU
@@ -65,44 +65,44 @@ theorem exists_integral_successor_data {σ : Fin k → Fin (m + 1)} (h : Functio
 
 variable {ϑ : ℝ≥0} {r : ℕ} {z₀ : A.M.F} (g : Fin (m + 1) → RenamingGroup) {σ : Fin (2 * r) → Fin (m + 1)}
 
-theorem shifted_steps_finite_and_degree (hA : DegreeEstimates d C) (hTheta13 : 0 < ϑ) (fin : A.isFiniteBasic z₀)
-    (clippedFloor : IsDiscreteBounded z₀ ϑ (r * ϑ)) :
+theorem shifted_steps_finite_and_degree (hA : DegreeEstimates d C) (hThetaPos : 0 < ϑ) (fin : A.isFiniteBasic z₀)
+    (hDiscreteBounded : IsDiscreteBounded z₀ ϑ (r * ϑ)) :
     (∀ v, A.isFiniteBasic (Filtration2.indicator2 (component2 ϑ r (fun i => g i • z₀) σ v))) ∧
       ϑ * ∑ v, d.D (Filtration2.indicator2 (component2 ϑ r (fun i => g i • z₀) σ v)) = d.D z₀ := by
-  obtain ⟨h₁, h₂⟩ := degree_eq_sum_step_indicators hA fin (show (0 : ℝ) < ϑ from hTheta13) clippedFloor
+  obtain ⟨h₁, h₂⟩ := degree_eq_sum_step_indicators hA fin (show (0 : ℝ) < ϑ from hThetaPos) hDiscreteBounded
   simp only [component2, stepWindow, indicator_step_smul]
-  exact ⟨fun v => (h₁ _).modularAction _, by rw [← h₂]; congr 1; exact Finset.sum_congr rfl fun v _ => d.D_modularAction _ (h₁ _)⟩
+  exact ⟨fun v => (h₁ _).actOn _, by rw [← h₂]; congr 1; exact Finset.sum_congr rfl fun v _ => d.D_actOn _ (h₁ _)⟩
 
-theorem interpolation_zero_finite_degree (hA : DegreeEstimates d C) (hTheta13 : 0 < ϑ) (fin : A.isFiniteBasic z₀)
-    (clippedFloor : IsDiscreteBounded z₀ ϑ (r * ϑ))
+theorem interpolation_zero_finite_degree (hA : DegreeEstimates d C) (hThetaPos : 0 < ϑ) (fin : A.isFiniteBasic z₀)
+    (hDiscreteBounded : IsDiscreteBounded z₀ ϑ (r * ϑ))
     (h : Function.Injective (castSuccIndex ℚ ∘ σ)) :
     A.isFiniteBasic (genericFiberPoint A.mass (castSuccIndex ℚ) ϑ r (fun i => g i • z₀) σ 0) ∧
       d.D (genericFiberPoint A.mass (castSuccIndex ℚ) ϑ r (fun i => g i • z₀) σ 0) ≤
         d.D z₀ + ϑ * (C * (2 * r) ^ 2 * Real.log (2 * (m + 1) * (2 * r))) := by
-  obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA hTheta13 fin clippedFloor
+  obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA hThetaPos fin hDiscreteBounded
   obtain ⟨E, hE, hH, -⟩ := exists_integral_successor_data h h₁
   have off : ∀ v, (0 : ℚ) ≠ castSuccIndex ℚ (σ v) := fun v => (Nat.cast_ne_zero.2 (Nat.succ_ne_zero _)).symm
   have point : intPairToRat (0, 1) = (0, 1) := by simp [intPairToRat]
-  have degree2 : E.degree2 = 2 * r := by simp [hE, LocalModels.Data2.degree2, chartData3]
-  have hPointSpec := hA.evaluationDegree E (0, 1) isCoprime_one_right (by rw [point, hE]; exact indicator_data_adapted_off_nodes h _ off)
+  have totalRadius : E.totalRadius = 2 * r := by simp [hE, LocalModels.Data2.totalRadius, chartData3]
+  have hEvalDeg := hA.evaluationDegree E (0, 1) isCoprime_one_right (by rw [point, hE]; exact indicator_data_adapted_off_nodes h _ off)
   rw [interpolation_eq_genericFiber A.mass h off, d.D_smul_translate]
   refine ⟨((ArithmeticModel.finite_basic_data_fiber _ h₁ _).smul _).translate2 _, ?_⟩
-  rw [point, degree2, hH, hE] at hPointSpec
+  rw [point, totalRadius, hH, hE] at hEvalDeg
   rw [← h₂, ← mul_add]
-  refine mul_le_mul_of_nonneg_left (hPointSpec.trans_eq ?_) ϑ.2
+  refine mul_le_mul_of_nonneg_left (hEvalDeg.trans_eq ?_) ϑ.2
   simp [ht, chartData3]
 
 theorem dist_reduce_interpolation_le (P : Nat.Primes) (h : Function.Injective (castSuccIndex ℚ ∘ σ))
     (h' : Function.Injective (castSuccIndex (algClosureZMod P) ∘ σ)) {E : ArithmeticModel.IntegralSupportData A (2 * r)}
-    (hE : E.toData2 = chartData3 _ h (component2 ϑ r (fun i => g i • z₀) σ)) (hg : ∀ v, E.mappedLift v =
+    (hE : E.toData2 = chartData3 _ h (component2 ϑ r (fun i => g i • z₀) σ)) (hg : ∀ v, E.integralMatrices v =
         successorChartMatrix (σ v)) {δ : ℝ}
     (hδ : ∀ E' : LocalModels.Data2 (A.res P).M (2 * r), E.IsReduction P E' → ∀ x : ℤ × ℤ, E'.IsAdapted (x.1, x.2) →
-      dist (A.restrictValue P (E.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ δ) (x : ℕ) (hx : ∀ v,
+      dist (A.reduceFiltration P (E.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ δ) (x : ℕ) (hx : ∀ v,
           (x : algClosureZMod P) ≠ castSuccIndex _ (σ v)) :
-    dist (A.restrictValue P (genericFiberPoint A.mass (castSuccIndex ℚ) ϑ r (fun i => g i • z₀) σ x))
-      (genericFiberPoint (A.res P).mass (castSuccIndex _) ϑ r (fun i => g i • A.restrictValue P z₀) σ x) ≤ ϑ * δ := by
+    dist (A.reduceFiltration P (genericFiberPoint A.mass (castSuccIndex ℚ) ϑ r (fun i => g i • z₀) σ x))
+      (genericFiberPoint (A.res P).mass (castSuccIndex _) ϑ r (fun i => g i • A.reduceFiltration P z₀) σ x) ≤ ϑ * δ := by
   have off : ∀ v, (x : ℚ) ≠ castSuccIndex ℚ (σ v) := fun v e => hx v (congrArg _ (Nat.cast_injective e))
-  have red : E.IsReduction P (chartData3 _ h' (component2 ϑ r (fun i => g i • A.restrictValue P z₀) σ)) := by
+  have red : E.IsReduction P (chartData3 _ h' (component2 ϑ r (fun i => g i • A.reduceFiltration P z₀) σ)) := by
     refine ⟨fun v => (hg v).symm ▸ chartMatrix_castSucc_eq_cast (σ v), fun v => ?_, by rw [hE]; rfl⟩
     rw [hE]
     simp only [chartData3, component2, stepWindow, ArithmeticModel.reduce_indicator, ← reduce_smul_action, ArithmeticModel.step_reduce]

@@ -22,11 +22,11 @@ class logT where
   m_add_four_le_al : m + 4 ≤ al
   be_lower_bound : 530 ≤ be
 def logT.T [K : logT] : ℝ := 10 ^ 6 * ((K.m : ℝ) + 1) ^ 3
-def encoding_of_combined_input [K : logT] (_s : Sc) : ℝ := K.t
-def etaOfScale [logT] (s : Sc) : ℝ := (ArithmeticCore.Scale3.encoding_of_combined_input s)⁻¹ ^ 2
-def invLogPow [logT] (s : Sc) (a : ℕ) : ℝ := (ArithmeticCore.Scale3.encoding_of_combined_input s)⁻¹ ^ a
-def logT.withinBounds [K : logT] (s : Sc) : Prop := logT.T ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ∧ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ K.al ≤
-    s.lam ∧ s.lam ^ K.be ≤ s.J ∧ Real.log s.J ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s)
+def tOfScale [K : logT] (_s : Sc) : ℝ := K.t
+def etaOfScale [logT] (s : Sc) : ℝ := (ArithmeticCore.Scale3.tOfScale s)⁻¹ ^ 2
+def invLogPow [logT] (s : Sc) (a : ℕ) : ℝ := (ArithmeticCore.Scale3.tOfScale s)⁻¹ ^ a
+def logT.withinBounds [K : logT] (s : Sc) : Prop := logT.T ≤ (ArithmeticCore.Scale3.tOfScale s) ∧ (ArithmeticCore.Scale3.tOfScale s) ^ K.al ≤
+    s.lam ∧ s.lam ^ K.be ≤ s.J ∧ Real.log s.J ≤ (ArithmeticCore.Scale3.tOfScale s)
 def scaleFilter [logT] : Filter Sc := 𝓟 {s | logT.withinBounds s}
 class Control [K : logT] (x : ℝ) : Prop where
   le : x ≤ K.m
@@ -77,21 +77,21 @@ theorem n_mul_bound_le_T : (n : ℝ) * ((n + 4) * C₀ + 22) ≤ logT.T :=
   mul_le_T_of_bounds n C₀ (by linarith [n.cast_nonneg (α := ℝ)]) (by positivity) (by linarith)
 end Nat
 
-theorem logT.withinBounds.pow_le_lam {s : Sc} (h : logT.withinBounds s) {a : ℕ} (ha : a ≤ K.al) : (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ a ≤
+theorem logT.withinBounds.pow_le_lam {s : Sc} (h : logT.withinBounds s) {a : ℕ} (ha : a ≤ K.al) : (ArithmeticCore.Scale3.tOfScale s) ^ a ≤
     s.lam :=
   (pow_le_pow_right₀ ((le_T_of_le_million (by norm_num)).trans h.1) ha).trans h.2.1
 theorem logT.withinBounds.lam_pow_le_J {s : Sc} (h : logT.withinBounds s) {a : ℕ} (ha : a ≤ K.be) : s.lam ^ a ≤ s.J :=
   (pow_le_pow_right₀ (by simpa using h.pow_le_lam (Nat.zero_le _)) ha).trans h.2.2.1
 theorem eventually_withinBounds : ∀ᶠ s : Sc in scaleFilter, logT.withinBounds s := eventually_scale_iff.2 fun _ h => h
-theorem eventually_log_J_le : ∀ᶠ s : Sc in scaleFilter, Real.log s.J ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) :=
+theorem eventually_log_J_le : ∀ᶠ s : Sc in scaleFilter, Real.log s.J ≤ (ArithmeticCore.Scale3.tOfScale s) :=
   eventually_withinBounds.mono fun _ h => h.2.2.2
-theorem eventually_le_log (c : ℝ) (hc : c ≤ logT.T) : ∀ᶠ s : Sc in scaleFilter, c ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) :=
+theorem eventually_le_log (c : ℝ) (hc : c ≤ logT.T) : ∀ᶠ s : Sc in scaleFilter, c ≤ (ArithmeticCore.Scale3.tOfScale s) :=
   eventually_withinBounds.mono fun _ h => hc.trans h.1
 theorem eventually_mul_log_pow_le_lambda (c : ℝ) (a : ℕ) (hT : c ≤ logT.T) (ha : a + 1 ≤ K.al) : ∀ᶠ s : Sc in scaleFilter,
-    c * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ a ≤ s.lam := by
+    c * (ArithmeticCore.Scale3.tOfScale s) ^ a ≤ s.lam := by
   filter_upwards [eventually_le_log c hT, eventually_le_log 0 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)), eventually_withinBounds] with s hc h0 h
-  calc c * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ a ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ a := by gcongr
-    _ = (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ (a + 1) := by ring
+  calc c * (ArithmeticCore.Scale3.tOfScale s) ^ a ≤ (ArithmeticCore.Scale3.tOfScale s) * (ArithmeticCore.Scale3.tOfScale s) ^ a := by gcongr
+    _ = (ArithmeticCore.Scale3.tOfScale s) ^ (a + 1) := by ring
     _ ≤ s.lam := h.pow_le_lam ha
 theorem eventually_le_lambda (c : ℝ) (hT : c ≤ logT.T) : ∀ᶠ s : Sc in scaleFilter, c ≤ s.lam := by
   simpa using eventually_mul_log_pow_le_lambda c 0 hT (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
@@ -104,7 +104,7 @@ theorem eventually_mul_lambda_pow_le_J (c : ℝ) (a : ℕ) (hT : c ≤ logT.T) (
     _ ≤ s.J := h.lam_pow_le_J ha
 theorem eventually_le_J (c : ℝ) (hT : c ≤ logT.T) : ∀ᶠ s : Sc in scaleFilter, c ≤ s.J := by
   simpa using eventually_mul_lambda_pow_le_J c 0 hT (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
-theorem eventually_scale_pos : ∀ᶠ s : Sc in scaleFilter, 2 ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ∧ (ArithmeticCore.Scale3.encoding_of_combined_input s) ≤ s.lam ∧ s.lam ≤
+theorem eventually_scale_pos : ∀ᶠ s : Sc in scaleFilter, 2 ≤ (ArithmeticCore.Scale3.tOfScale s) ∧ (ArithmeticCore.Scale3.tOfScale s) ≤ s.lam ∧ s.lam ≤
     s.J := by
   filter_upwards [eventually_le_log 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)), eventually_withinBounds] with s h2 h
   exact ⟨h2, by simpa using h.pow_le_lam (a := 1) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)), by
@@ -121,7 +121,7 @@ private theorem mul_pow_mul_inv_pow_le_inv_pow {c x : ℝ} (hx : 0 < x) (hc : c 
     _ = (x * x⁻¹) ^ (b + 1) * x⁻¹ ^ a := by ring
     _ = x⁻¹ ^ a := by rw [mul_inv_cancel₀ hx.ne', one_pow, one_mul]
 theorem eventually_log_power_absorption (c : ℝ) (b a : ℕ) (hT : c ≤ logT.T) : ∀ᶠ s : Sc in scaleFilter,
-    c * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ b * (ArithmeticCore.Scale3.invLogPow s) (a + b + 1) ≤ (ArithmeticCore.Scale3.invLogPow s) a := by
+    c * (ArithmeticCore.Scale3.tOfScale s) ^ b * (ArithmeticCore.Scale3.invLogPow s) (a + b + 1) ≤ (ArithmeticCore.Scale3.invLogPow s) a := by
   filter_upwards [eventually_le_log c hT, eventually_le_log 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hc h1
   exact mul_pow_mul_inv_pow_le_inv_pow (one_pos.trans_le h1) hc b a
 theorem eventually_lambda_power_absorption (c : ℝ) (b a : ℕ) (hT : c ≤ logT.T) : ∀ᶠ s : Sc in scaleFilter,
@@ -132,7 +132,7 @@ theorem eventually_invLambda_le_invLogPow (c : ℝ) (a : ℕ) (hT : c ≤ logT.T
     c * s.invLambdaPow 1 ≤ (ArithmeticCore.Scale3.invLogPow s) a := by
   filter_upwards [eventually_mul_log_pow_le_lambda c a hT ha, eventually_le_log 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
       eventually_le_lambda 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hc ht hl
-  have hPowPos : 0 < (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ a := by positivity
+  have hPowPos : 0 < (ArithmeticCore.Scale3.tOfScale s) ^ a := by positivity
   rw [Sc.invLambdaPow, ArithmeticCore.Scale3.invLogPow, pow_one, inv_pow, ← div_eq_mul_inv, ← one_div,
       div_le_div_iff₀ (by positivity) hPowPos, one_mul]
   exact hc
@@ -146,16 +146,16 @@ theorem eventually_invPowers_pos_antitone : ∀ᶠ s : Sc in scaleFilter, (∀ a
   · exact pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ ht) hab
   · exact pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ hl) hab
 theorem eventually_size_and_log_bounds (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) [Control (n : ℝ)] : ∀ᶠ s : Sc in scaleFilter, 20 ≤ s.logSizeBound n C₀ ∧
-    s.logSizeBound n C₀ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scale3.encoding_of_combined_input s) ∧ (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 ≤
-        s.base_proof n C₀ := by
+    s.logSizeBound n C₀ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scale3.tOfScale s) ∧ (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 ≤
+        s.baseSizeBound n C₀ := by
   filter_upwards [eventually_le_J 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)), eventually_two_pow_le_J n, eventually_log_J_le,
       eventually_le_J 3 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s h2 hn hEventually77 h3
   set N := (n + 4) * C₀ + 20 with hN
   have hIndexJ : 0 < s.J := by linarith
   have hOneLeJPow : 1 ≤ s.J ^ N := one_le_pow₀ (by linarith)
-  have hJPowLeBase : s.J ^ N ≤ s.base_proof n C₀ := Nat.le_ceil _
-  have hBaseLeJPowSucc : (s.base_proof n C₀ : ℝ) ≤ s.J ^ (N + 1) :=
-    calc (s.base_proof n C₀ : ℝ) ≤ s.J ^ N + 1 := (Nat.ceil_lt_add_one (by positivity)).le
+  have hJPowLeBase : s.J ^ N ≤ s.baseSizeBound n C₀ := Nat.le_ceil _
+  have hBaseLeJPowSucc : (s.baseSizeBound n C₀ : ℝ) ≤ s.J ^ (N + 1) :=
+    calc (s.baseSizeBound n C₀ : ℝ) ≤ s.J ^ N + 1 := (Nat.ceil_lt_add_one (by positivity)).le
       _ ≤ s.J ^ N * 2 := by linarith
       _ ≤ s.J ^ N * s.J := by gcongr
       _ = s.J ^ (N + 1) := (pow_succ _ _).symm
@@ -167,7 +167,7 @@ theorem eventually_size_and_log_bounds (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) [
       _ ≤ s.logSizeBound n C₀ := Real.log_le_log (by positivity) hJPowLeBase
   · calc s.logSizeBound n C₀ ≤ Real.log (s.J ^ (N + 1)) := Real.log_le_log (by linarith) hBaseLeJPowSucc
       _ = ((n + 4) * C₀ + 21) * Real.log s.J := by rw [Real.log_pow, hN]; push_cast; ring
-      _ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scale3.encoding_of_combined_input s) :=
+      _ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scale3.tOfScale s) :=
           mul_le_mul_of_nonneg_left hEventually77 (by positivity)
   · have hC : (2 : ℝ) ^ (n + 3) ≤ s.J ^ C₀ := hn.trans (le_self_pow₀ (by linarith) (by omega))
     calc (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 =

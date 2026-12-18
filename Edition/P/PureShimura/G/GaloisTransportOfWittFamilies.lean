@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 K
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators SubFamily inSomeLocalChart GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex SubFamily inSomeLocalChart GaussianRayAgreement)
 section
 variable {n l m : ℕ} {H : Transfer4.WeightedLieData n l} {R A B : Type} [CommRing R] [CommRing A] [CommRing B]
 theorem map_mem_G3 {Λ : FiniteGrowthAlgebra.AuxVar2 l} (h2 : IsUnit (2 : A)) (φ : A →+* B) {g : SquareMatrix n A} (h : g ∈ FiniteGrowthAlgebra.G H Λ ⊤) : g.map φ ∈ FiniteGrowthAlgebra.G H Λ ⊤ :=
@@ -80,7 +80,7 @@ theorem exists_transport_of_chartPoint {x} (u : FieldInequalityAt P c x h) : ∃
 theorem eq_of_eq_source (s : HasBoundedDuplicationModel τ P P') (s' : HasBoundedDuplicationModel τ Q Q') (t : Eq P Q) : Eq P' Q' := eq_of_transport_consistent h3 fn G (consistent_of_transport h3 fn G s) (consistent_of_transport h3 fn G s') t
 theorem chartPoint_of_transport {x} (s : HasBoundedDuplicationModel τ P P') (u : FieldInequalityAt P c x h) : FieldInequalityAt P' c (τ'.comp x) (h.map τ) :=
   let ⟨_, r, v⟩ := exists_transport_of_chartPoint h3 fn G u; eq_of_heightBound v (eq_of_eq_source h3 fn G r s eq_refl2)
-theorem transport_mul_right (n : HeightElimination D p) (s : HasBoundedDuplicationModel τ P P') (g : η ∈ LinearGroup D p) : HasBoundedDuplicationModel τ (P.height_properties_of_number_field_eq η) (P'.height_properties_of_number_field_eq η) := by
+theorem transport_mul_right (n : HeightElimination D p) (s : HasBoundedDuplicationModel τ P P') (g : η ∈ LinearGroup D p) : HasBoundedDuplicationModel τ (P.rightMulA η) (P'.rightMulA η) := by
   obtain ⟨c, m, x, y, a, E, y', u, E', h, w, k, o, r, o', v⟩ := consistent_of_transport h3 fn G s
   obtain ⟨_, _, _, t⟩ := exists_chartPoint_of_lift h3 n m (eq_mul_right w η) (gen_mul_mem k g) o
   obtain ⟨_, s', -⟩ := exists_transport_of_chartPoint h3 fn G t

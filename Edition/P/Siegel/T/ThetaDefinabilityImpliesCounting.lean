@@ -47,7 +47,7 @@ theorem preservesPeriodFlag_iff (v : TensorMatrix g ℂ) (τ : CoordinateFamily 
 
 theorem theta_constant_analytic_in_chart (ha : WronskianJacobianBound) (M : ℕ) (hM : 0 < M) {K : ℕ} (w : Fin K → Fin g → ℤ)
     (hw : ∀ j a, ((2 * M : ℕ) : ℤ) ∣ w j a) {c : ℝ} (hc : 0 < c) (i : LayeredIndex g M) :
-    ∃ F : (Fin K → ℂ) → ℂ, (∀ ζ, F (expMap ζ) = bound_of_combined_polynomial_families M (tau2 w ζ) i) ∧
+    ∃ F : (Fin K → ℂ) → ℂ, (∀ ζ, F (expMap ζ) = thetaConstantAtLevel M (tau2 w ζ) i) ∧
       ∀ q ∈ closure (expMap '' {ζ | ActiveKeysBounded c (tau2 w ζ)}), AnalyticAt ℂ F q := by
   let a : Fin g → ℚ := fun j => -(((i (.inr j) : ℕ) : ℚ) / M)
   let b : Fin g → ℚ := fun j => ((i (.inl j) : ℕ) : ℚ) / M
@@ -108,7 +108,7 @@ theorem local_model_of_matrix_germ (Q : CoordinateFamily g → Prop) (v : Tensor
 
 theorem theta_polynomial_analytic_in_chart (ha : WronskianJacobianBound) (M : ℕ) (hM : 0 < M) {K : ℕ} (w : Fin K → Fin g → ℤ)
     (hw : ∀ j a, ((2 * M : ℕ) : ℤ) ∣ w j a) {c : ℝ} (hc : 0 < c) (P : MvPolynomial (LayeredIndex g M) ℂ) :
-    ∃ F : (Fin K → ℂ) → ℂ, (∀ ζ, F (expMap ζ) = MvPolynomial.eval (bound_of_combined_polynomial_families M (tau2 w ζ)) P) ∧
+    ∃ F : (Fin K → ℂ) → ℂ, (∀ ζ, F (expMap ζ) = MvPolynomial.eval (thetaConstantAtLevel M (tau2 w ζ)) P) ∧
       ∀ q ∈ closure (expMap '' {ζ | ActiveKeysBounded c (tau2 w ζ)}), AnalyticAt ℂ F q := by
   choose F h1 h2 using theta_constant_analytic_in_chart ha M hM w hw hc
   refine ⟨fun x => MvPolynomial.eval (fun j => F j x) P, fun ζ => ?_,
@@ -118,31 +118,31 @@ theorem theta_polynomial_analytic_in_chart (ha : WronskianJacobianBound) (M : �
 theorem counting_theta_germs (h0 : GermCountingHypothesis) (hch : heightBound24) (ha : WronskianJacobianBound) (M : ℕ) (hM : 0 < M) {α : Type} [Fintype α]
     (β : Type) [Fintype β] (P : α → MvPolynomial (LayeredIndex g M) ℂ) {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε) :
     ∃ C : ℝ, ∀ (a : β → α → ℂ) (V : Set (CoordinateFamily g)),
-      V = {τ ∈ siegelProof g | ∀ k, ∑ i, a k i * MvPolynomial.eval (bound_of_combined_polynomial_families M τ) (P i) = 0} →
+      V = {τ ∈ siegelProof g | ∀ k, ∑ i, a k i * MvPolynomial.eval (thetaConstantAtLevel M τ) (P i) = 0} →
       ∀ (T : ℝ) (S : Finset (CoordinateFamily g)) (v : CoordinateFamily g → TensorMatrix g ℤ), 1 ≤ T →
       (∀ p ∈ S, p ∈ V ∧ IsReduced3 c p ∧ PreservesPeriodFlag ((v p).map (Int.cast : ℤ → ℂ)) p ∧
         ∀ a b, |(v p a b : ℝ)| ≤ T) →
       C * T ^ ε < S.card → ∃ p ∈ S, ∃ p' ∈ S, ∃ (τ : ℂ → CoordinateFamily g) (w : ℂ → TensorMatrix g ℂ),
         LocalModelGrowth τ ∧ IsHolomorphicAtIdentity (partitionEntropy w) ∧ τ 0 = p ∧ w 0 = (v p').map (Int.cast : ℤ → ℂ) ∧ HasTranscendenceDegreeAtMost 1 (partitionEntropy w) ∧
           ∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ V ∧ PreservesPeriodFlag (w t) (τ t) := by
-  obtain ⟨C, hC⟩ := germ_counting_on_growth_region h0 hch β (fun i τ => MvPolynomial.eval (bound_of_combined_polynomial_families M τ) (P i)) hε (2 * M)
+  obtain ⟨C, hC⟩ := germ_counting_on_growth_region h0 hch β (fun i τ => MvPolynomial.eval (thetaConstantAtLevel M τ) (P i)) hε (2 * M)
     (by omega) c⁻¹ hc (mul_pos hc hc)
     (fun K w hw i => theta_polynomial_analytic_in_chart ha M hM w hw (mul_pos hc hc) (P i))
   refine ⟨C, fun a V hV T S v hT hS hcard => ?_⟩
-  have hV' : ∀ τ, τ ∈ V ↔ τ ∈ siegelProof g ∧ ∀ k, ∑ i, a k i * MvPolynomial.eval (bound_of_combined_polynomial_families M τ) (P i) = 0 :=
+  have hV' : ∀ τ, τ ∈ V ↔ τ ∈ siegelProof g ∧ ∀ k, ∑ i, a k i * MvPolynomial.eval (thetaConstantAtLevel M τ) (P i) = 0 :=
     fun τ => by rw [hV]; rfl
   obtain ⟨p, hp, p', hp', hD⟩ := hC a T S (fun p e => v p e.1 e.2) hT
     (fun p hp => ⟨growth_function_of_reduced hc (hS p hp).2.1, ((hV' p).1 (hS p hp).1).2,
       (cancelsOnSteps_intCast_iff (v p) p).1 (hS p hp).2.2.1, fun e => (hS p hp).2.2.2 e.1 e.2⟩) hcard
   obtain ⟨τ, w, h1, h2, h3, h4, h5, h6⟩ := local_model_of_matrix_germ
-    (fun τ => ∀ k, ∑ i, a k i * MvPolynomial.eval (bound_of_combined_polynomial_families M τ) (P i) = 0) (v p') p hD
+    (fun τ => ∀ k, ∑ i, a k i * MvPolynomial.eval (thetaConstantAtLevel M τ) (P i) = 0) (v p') p hD
   exact ⟨p, hp, p', hp', τ, w, h1, h2, h3, h4, h5, fun t ht => ⟨(hV' _).2 (h6 t ht).1, (h6 t ht).2⟩⟩
 
 theorem countingImpliesAnalyticArc_of (h0 : GermCountingHypothesis) (hch : heightBound24) (ha : WronskianJacobianBound) : Siegel2.CountingImpliesAnalyticArc := by
   intro g
   refine ⟨1, one_pos, fun M hM _ V c ε ⟨𝒯, hFamily, hV⟩ hc hε => ?_⟩
   obtain ⟨n, P, hP⟩ := exists_finite_defining_polynomials {Q : MvPolynomial (LayeredIndex g M) ℂ |
-    (fun τ => MvPolynomial.eval (bound_of_combined_polynomial_families M τ) Q) ∈ 𝒯}
+    (fun τ => MvPolynomial.eval (thetaConstantAtLevel M τ) Q) ∈ 𝒯}
   obtain ⟨C, hC⟩ := counting_theta_germs h0 hch ha M hM (Fin n) P hc hε
   refine ⟨C, hC (fun k i => if k = i then 1 else 0) V ?_⟩
   rw [hV]

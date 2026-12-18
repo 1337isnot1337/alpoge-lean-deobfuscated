@@ -9,7 +9,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 theorem is_probability_measure_map {α β : Type} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} [IsProbabilityMeasure μ] {g : α → β} (hg : Measurable g) :
@@ -28,9 +28,9 @@ theorem box_approx_restrict : profileRestriction := by
     unfold extendedGroupLaw
     rw [Measure.map_map Measurable.of_discrete hl]
     rfl
-  have h2 : (Measure.pi fun b => box_estimate_of_components ((z ∘ e) b)) =
-      (Measure.pi fun α => box_estimate_of_components (z α)).map (fun x b => x (e b)) :=
-    (map_pi_comp_embedding (fun α => box_estimate_of_components (z α)) e).symm
+  have h2 : (Measure.pi fun b => integerBoxLaw ((z ∘ e) b)) =
+      (Measure.pi fun α => integerBoxLaw (z α)).map (fun x b => x (e b)) :=
+    (map_pi_comp_embedding (fun α => integerBoxLaw (z α)) e).symm
   rw [h1, h2]
   have := is_probability_measure_joint_law h.1
   exact (total_variation_map_le _ _ _).trans h.2
@@ -39,12 +39,12 @@ theorem box_approx_marginal : profileMarginal := by
   intro σ _ Z z π h α
   refine ⟨h.1 α, ?_⟩
   have hl := measurable_local_family h.1
-  have h1 : pairConsistencyIndicator.map (Z α) = (extendedGroupLaw Z).map (fun x => x α) := by
+  have h1 : uniformProductMeasure.map (Z α) = (extendedGroupLaw Z).map (fun x => x α) := by
     unfold extendedGroupLaw
     rw [Measure.map_map Measurable.of_discrete hl]
     rfl
-  have h2 : box_estimate_of_components (z α) = (Measure.pi fun α => box_estimate_of_components (z α)).map (fun x => x α) :=
-    ((measurePreserving_eval (fun α => box_estimate_of_components (z α)) α).map_eq).symm
+  have h2 : integerBoxLaw (z α) = (Measure.pi fun α => integerBoxLaw (z α)).map (fun x => x α) :=
+    ((measurePreserving_eval (fun α => integerBoxLaw (z α)) α).map_eq).symm
   rw [h1, h2]
   have := is_probability_measure_joint_law h.1
   exact (total_variation_map_le _ _ _).trans h.2
@@ -53,7 +53,7 @@ theorem box_approx_rename : profileRenaming := by
   intro σ _ Z z π h g
   refine ⟨fun α => (h.1 α).rename2 g, ?_⟩
   have e : extendedGroupLaw (renameFamily2 g Z) = extendedGroupLaw Z := by
-    have h' := Measure.map_map (μ := pairConsistencyIndicator) (measurable_local_family h.1) (measurable_renaming g⁻¹)
+    have h' := Measure.map_map (μ := uniformProductMeasure) (measurable_local_family h.1) (measurable_renaming g⁻¹)
     rw [map_renaming_eq_self] at h'
     exact h'.symm
   rw [e]
@@ -70,7 +70,7 @@ theorem box_approx_of_disagreement : profileTransferByDisagreement := by
     by_contra hc
     simp only [Set.mem_setOf_eq, not_exists, not_not] at hc
     exact hω (funext fun α => (hc α).symm)
-  have h2 := total_variation_triangle (extendedGroupLaw Z') (extendedGroupLaw Z) (Measure.pi fun α => box_estimate_of_components (z α))
+  have h2 := total_variation_triangle (extendedGroupLaw Z') (extendedGroupLaw Z) (Measure.pi fun α => integerBoxLaw (z α))
   linarith [h.2]
 
 end ArithmeticCore.E.CoordIndex

@@ -40,20 +40,20 @@ def submoduleComap2 (f : K →+* K') (W : Submodule K' (κ → K')) : Submodule 
 theorem mem_pullback_of_comp_eq {f : K →+* K'} {W : Submodule K' (κ → K')} {x z} (e : f ∘ x = z) (m : z ∈ W) : x ∈ submoduleComap2 f W := show f ∘ x ∈ W from e ▸ m
 theorem ringHom_comp_cast_eq [CharZero K] (f : K →+* ℂ) (x : Vec2 n ℚ) : (f ∘ fun i => (x i : K)) = permutationTags (countable_algebraicClosure_rat x) :=
   funext fun _ => (map_ratCast f _).trans (ofReal_ratCast _).symm
-theorem cast_mem_degreeBlock {U : ShiftedBaseIndex n} {x} (m : x ∈ U) : permutationTags (countable_algebraicClosure_rat x) ∈ degreeBlock U := Submodule.subset_span ⟨x, m, rfl⟩
-theorem degreeBlock_mono4 {U V : ShiftedBaseIndex n} (h : U ≤ V) : degreeBlock U ≤ degreeBlock V := span_le_of_real_mem fun _ m => cast_mem_degreeBlock (h m)
-theorem bilinear_vanishes_on_degreeBlock {M : Type} [AddCommGroup M] [Module ℂ M] {U V : ShiftedBaseIndex n} (B : Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ →ₗ[ℂ] M)
+theorem cast_mem_degreeBlock {U : RationalSubspace n} {x} (m : x ∈ U) : permutationTags (countable_algebraicClosure_rat x) ∈ degreeBlock U := Submodule.subset_span ⟨x, m, rfl⟩
+theorem degreeBlock_mono4 {U V : RationalSubspace n} (h : U ≤ V) : degreeBlock U ≤ degreeBlock V := span_le_of_real_mem fun _ m => cast_mem_degreeBlock (h m)
+theorem bilinear_vanishes_on_degreeBlock {M : Type} [AddCommGroup M] [Module ℂ M] {U V : RationalSubspace n} (B : Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ →ₗ[ℂ] M)
     (h : ∀ x ∈ U, ∀ z ∈ V, B (permutationTags (countable_algebraicClosure_rat x)) (permutationTags (countable_algebraicClosure_rat z)) = 0) : ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock V, B x z = 0 := fun x a _ b =>
   span_le_of_real_mem (W := LinearMap.ker (B x)) (fun z b => span_le_of_real_mem (W := LinearMap.ker (B.flip _)) (fun x a => h x a z b) a) b
 variable (L) in
 def adMulVecBilin : Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ := mulVecBilin ℂ ℂ ∘ₗ adLinear L ℂ
 theorem ad_cast_mulVec (x z : Vec2 n ℚ) : ad L ℂ (permutationTags (countable_algebraicClosure_rat x)) *ᵥ permutationTags (countable_algebraicClosure_rat z) = permutationTags (countable_algebraicClosure_rat (ad L ℚ x *ᵥ z)) := by rw [← ad_cast_mulVec_cast, complexify_ad, monoElt]
-theorem span_normalizes_of_le_centralizer {U V : ShiftedBaseIndex n} (h : ∀ x ∈ U, ∀ z ∈ V, ad L ℚ z *ᵥ x = 0) : ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock V, ad L ℂ x *ᵥ z = 0 :=
+theorem span_normalizes_of_le_centralizer {U V : RationalSubspace n} (h : ∀ x ∈ U, ∀ z ∈ V, ad L ℚ z *ᵥ x = 0) : ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock V, ad L ℂ x *ᵥ z = 0 :=
   bilinear_vanishes_on_degreeBlock (adMulVecBilin L) fun x a z b => (ad_cast_mulVec x z).trans (by rw [ad_mul_vec_antisymm, h x a z b, neg_zero, complexify_ratCast2]; exact funext fun _ => Rat.cast_zero)
 theorem semisimple_of_nondegenerate {V : Condition n ℂ} (h : IsNondegenerateSubalgebra L V) : IsSemisimpleSubalgebra L V := ⟨h.1, fun I l s a => eq_bot_iff.2 fun x m => h.2 x (l m) fun y p =>
   a x m _ (ad_mul_vec_antisymm (L := L) x y ▸ neg_mem (s y p x m))⟩
 
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {i : MatrixFamily g ℚ}
 theorem complexified_bracket_compat (h : ∀ x ∈ U, ∀ x' ∈ U, ρ (ad D.L ℚ x *ᵥ x') = ρ x * ρ x' - ρ x' * ρ x) : ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock U,
     guardedPhi ρ ℂ (ad D.L ℂ x *ᵥ z) = guardedPhi ρ ℂ x * guardedPhi ρ ℂ z - guardedPhi ρ ℂ z * guardedPhi ρ ℂ x := fun x a z b => sub_eq_zero.1
   (bilinear_vanishes_on_degreeBlock ((adMulVecBilin D.L).compr₂ (guardedPhi ρ ℂ) - LinearMap.compl₁₂ (LinearMap.mul ℂ (MatrixFamily g ℂ) - (LinearMap.mul ℂ _).flip) (guardedPhi ρ ℂ) (guardedPhi ρ ℂ)) (fun x a z b =>
@@ -133,7 +133,7 @@ theorem mem_adjoin_of_rep_mem_adjoin (h : UniformResiduesBelowDepth y U ρ τ i)
 theorem mem_eigenspace_iff3 (h : y ∈ D.X) {x : Vec2 D.n ℂ} : D.bracket2 y *ᵥ x = x ∨ D.pm y *ᵥ x = x ↔
     ad D.L ℂ (I • permutationTags y) *ᵥ x = x ∨ ad D.L ℂ (I • permutationTags y) *ᵥ x = -x := by
   have c := tripotent_of_mem_period (mem_periodPoints2 h)
-  rw [upperProj_eq, pm_eq_lowerProj, ad_smul, ← scaling_zero_iff_components, or_comm]
+  rw [upperProj_eq, pm_eq_lowerProj, ad_smul, ← iSmulAd, or_comm]
   refine ⟨Or.imp (fun e => by conv_lhs => rw [← e, mulVec_mulVec, mul_posProj c, e]) (Upper.wt c), Or.imp (fun e => ?_) fun e => ?_⟩
   · rw [posProj, smul_mulVec, add_mulVec, ← mulVec_mulVec, e, e]; module
   · rw [negProj, smul_mulVec, sub_mulVec, ← mulVec_mulVec, e, mulVec_neg, e]; module
@@ -152,12 +152,12 @@ theorem hyPolar (t : IsIntegralAutomorph) (x : Vec2 n ℂ) : t ∘ t.symm ∘ x 
 theorem ResidueVector (hy : y ∈ D.X) (t : IsIntegralAutomorph) (z : Vec2 D.n ℂ) : monoElt D.L ℂ (t ∘ (I • permutationTags y)) (monoElt D.L ℂ (t ∘ (I • permutationTags y))
     (monoElt D.L ℂ (t ∘ (I • permutationTags y)) z)) = monoElt D.L ℂ (t ∘ (I • permutationTags y)) z := by
   have := congrArg (fun A => t ∘ (A *ᵥ (t.symm ∘ z))) (tripotent_of_mem_period (mem_periodPoints2 hy))
-  simp only [scaling_zero_iff_components, ← ad_smul, ← mulVec_mulVec] at this
+  simp only [iSmulAd, ← ad_smul, ← mulVec_mulVec] at this
   change t ∘ monoElt _ _ _ (monoElt _ _ _ (monoElt _ _ _ _)) = t ∘ monoElt _ _ _ _ at this
   simpa only [galois_bracket, hyPolar] using this
 theorem decomposition_invariant {Z E H V W : Condition D.n ℂ} (hStage8 : IsNondegenerateSubalgebra D.L V) (s : HasLocalProductExpansion (𝔤 := G D.L ℂ) Z E H (hbStep hStage8.1)) (hBlockEq6 : degreeBlock U = Z ⊔ (E ⊔ V)) (t : IsIntegralAutomorph)
     {l : List (SquareMatrix D.n ℂ)} (l1 : ∀ A ∈ l, ∃ Z ∈ degreeBlock U, ad D.L ℂ Z ^ 3 = 0 ∧ A = D.e2 Z)
-    (routing_lower_bound : ∀ w, t ∘ w ∈ W → t ∘ ((l.prod * scaling_zero_iff_components D.L (permutationTags y) * l.prod⁻¹) *ᵥ w) ∈ W) : ∃ α α' : Module.End ℂ (G D.L ℂ),
+    (routing_lower_bound : ∀ w, t ∘ w ∈ W → t ∘ ((l.prod * iSmulAd D.L (permutationTags y) * l.prod⁻¹) *ᵥ w) ∈ W) : ∃ α α' : Module.End ℂ (G D.L ℂ),
     neatCompatibleMonoid (𝔤 := G D.L ℂ) (Z ⊔ (E ⊔ V) : Condition D.n ℂ) (hbStep hStage8.1) α ∧
     neatCompatibleMonoid (𝔤 := G D.L ℂ) (Z ⊔ (E ⊔ V) : Condition D.n ℂ) (hbStep hStage8.1) α' ∧ α * α' = 1 ∧ α' * α = 1 ∧
       ∀ w ∈ W, monoElt D.L ℂ (α (t ∘ (I • permutationTags y))) w ∈ W := by
@@ -187,16 +187,16 @@ theorem decomposition_invariant {Z E H V W : Condition D.n ℂ} (hStage8 : IsNon
       exact ⟨_, truncExp_mul_truncExp_neg q, isAut_exp_of_ad_cube_zero q, k Z p q, ad_neg (L := D.L) Z ▸ k _ (neg_mem p) (by rw [ad_neg, neg_pow, q, mul_zero])⟩
   refine ⟨_, _, hOneLeITwo, hAlphaLe, by rw [← map_mul, e, map_one], by rw [← map_mul, mul_eq_one_comm.1 e, map_one], fun z p => ?_⟩
   have := routing_lower_bound _ ((hyPolar t z).symm ▸ p)
-  rw [inv_eq_right_inv e, scaling_zero_iff_components, ← ad_smul, ← o.ad_mulVec_eq_conj e, ← monoElt, galois_bracket, hyPolar] at this
+  rw [inv_eq_right_inv e, iSmulAd, ← ad_smul, ← o.ad_mulVec_eq_conj e, ← monoElt, galois_bracket, hyPolar] at this
   exact Set.mem_of_eq_of_mem (congrArg (monoElt D.L ℂ · z) (comp_mulVec_map (t : ℂ →+* ℂ) _ _).symm) this
 set_option maxHeartbeats 800000 in
-theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : ∀ c : ℂ, (∀ σ : IsIntegralAutomorph, σ c = c) → ∃ q : ℚ, (q : ℂ) = c) {𝔢 : ShiftedBaseIndex D.n} (d : isAdmissible y U 𝔢)
+theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : ∀ c : ℂ, (∀ σ : IsIntegralAutomorph, σ c = c) → ∃ q : ℚ, (q : ℂ) = c) {𝔢 : RationalSubspace D.n} (d : isAdmissible y U 𝔢)
     (m : D.partner y = traceOrthogonalCenter y ⊔ D.shiftDerivation (D.partner y)) (ke : IsSemisimpleSubalgebra D.L (degreeBlock 𝔢)) (isUnit_killingMatrix_det : IsSemisimpleSubalgebra D.L (degreeBlock U)) (h : UniformResiduesBelowDepth y U ρ τ i) {H : Condition D.n ℂ}
     (h1 : Lie.Sub D.L H) (h2 : H ≤ degreeBlock (D.partner y))
     (rk : ∀ x ∈ 𝔢, permutationTags (countable_algebraicClosure_rat x) ∈ Submodule.span ℂ {b | ∃ ω ∈ PureShimura2.W.boundedIntegralGeneratorData D, ∃ a ∈ H, b = ω.map (Rat.castHom ℂ) *ᵥ a})
     (ht : ∀ W ≤ degreeBlock (D.shiftDerivation (D.partner y)), (∀ a ∈ H, ∀ w ∈ W, ad D.L ℂ a *ᵥ w ∈ W) → ∀ t : IsIntegralAutomorph, ∃ l : List (SquareMatrix D.n ℂ),
       (∀ A ∈ l, ∃ Z ∈ degreeBlock (D.partner y), ad D.L ℂ Z ^ 3 = 0 ∧ A = D.e2 Z) ∧
-        ∀ w, t ∘ w ∈ W → t ∘ ((l.prod * scaling_zero_iff_components D.L (permutationTags y) * l.prod⁻¹) *ᵥ w) ∈ W)
+        ∀ w, t ∘ w ∈ W → t ∘ ((l.prod * iSmulAd D.L (permutationTags y) * l.prod⁻¹) *ᵥ w) ∈ W)
     (ar : ∀ (N : Submodule ℂ (MatrixFamily g ℂ)) (B : Subalgebra ℂ (MatrixFamily g ℂ)), 1 ∈ N → (∀ a ∈ N, ∀ b ∈ N, a * b - b * a ∈ N) →
       (∀ t : IsIntegralAutomorph, ∀ a ∈ N, a.map t ∈ N) → (hcLe2 τ).map ofReal ∈ N → (∀ Λ ∈ N, ∀ x ∈ H,
         (∀ z ∈ degreeBlock U, Λ * guardedPhi ρ ℂ z - guardedPhi ρ ℂ z * Λ = guardedPhi ρ ℂ (ad D.L ℂ x *ᵥ z)) → Λ ∈ B) → ∀ x ∈ degreeBlock U, guardedPhi ρ ℂ x ∈ B) :
@@ -262,7 +262,7 @@ theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : �
             Algebra.commute_of_mem_adjoin_of_forall_mem_commute (c1 t) (by
               rintro _ (rfl | rfl)
               exacts [residue_commutes_complexified h _ (a2 t I), Commute.refl _]))).symm))
-  refine And.elim (fun r1 r => ?_) (normalize_with_positions fx s ((span_le_of_real_mem rk).trans (Submodule.span_le.2 fun _ ⟨ω, o, b, u, e⟩ =>
+  refine And.elim (fun r1 r => ?_) (intersectionSubmodule_centralizer_and_adjoin fx s ((span_le_of_real_mem rk).trans (Submodule.span_le.2 fun _ ⟨ω, o, b, u, e⟩ =>
     Submodule.subset_span (M := G D.L ℂ) ⟨(ω.map (Rat.castHom ℂ)).mulVecLin, b, u, ad_commute_rational o, e⟩)) (μ := fun t : IsIntegralAutomorph => t ∘ (I • permutationTags y)) (a := a)
     (R := restrictLieHom2 hStage8.1 _ hom) (fun x z e => Subtype.ext (inj x.2 z.2 e)) (c := c)
     (fun t => ⟨Set.mem_of_eq_of_mem (sub_eq_of_eq_add (hDecomp t I).2) (hDecomp t I).1, ResidueVector hy t⟩) (fun t => (ht _ inf_le_left

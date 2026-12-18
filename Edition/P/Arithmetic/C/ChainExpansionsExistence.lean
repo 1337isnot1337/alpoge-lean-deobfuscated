@@ -23,7 +23,7 @@ theorem chain_expansions_exist : ChainExpansionStep := by
     exact ⟨Finset.mem_filter.mpr ⟨f1, by rwa [(hSkel _ (S.swap_mem_branches_iff.mpr f1)).mpr (.inr rfl)]⟩, f2, hMem154⟩
   obtain ⟨r, hr, r1, -⟩ := exists_involution_transversal S.proximity2 s (fun β h => (proximity2 β h).1) (fun β h => (proximity2 β h).2.2)
     (fun β h => (proximity2 β h).2.1) (fun _ => True) fun _ _ => .inl trivial
-  have A : ∀ β ∈ s, ∃ (p p' : F) (c : Ω), M.IsRegularLocalData β p ∧ M.IsRegularLocalData (S.proximity2 β) p' ∧ c ≠ 0 ∧ size2 (b.1 c) = M.chain_of_normal β ∧
+  have A : ∀ β ∈ s, ∃ (p p' : F) (c : Ω), M.IsRegularLocalData β p ∧ M.IsRegularLocalData (S.proximity2 β) p' ∧ c ≠ 0 ∧ size2 (b.1 c) = M.branchLengthPairSum β ∧
       p * p' = algebraMap Ω F c := fun β hβ =>
     have h := Finset.mem_filter.mp hβ
     hP L Ω F t hB X b S M hM β h.1 h.2.2 (hL.small _ h.2.1).1 (hL.positiveDegreeBranches β h.1 h.2.1 (proximity2 β hβ).2.1)
@@ -43,7 +43,7 @@ theorem chain_expansions_exist : ChainExpansionStep := by
       exact ⟨h1 β hs, fun _ => ⟨c β, h3 β hs, lt β hs, h4 β hs, h5 β hs⟩⟩
     · simp only [if_neg h, if_pos hs, if_pos (not_not.mp ((r1 β hs).not.mp h))]
       refine ⟨by simpa only [hMem154] using h2 _ f1, fun _ => ⟨c _, h3 _ f1, lt _ f1, ?_, (mul_comm _ _).trans (h5 _ f1)⟩⟩
-      rw [h4 _ f1, GaussianRayAgreement.chain_of_normal, GaussianRayAgreement.chain_of_normal, hMem154, add_comm]
+      rw [h4 _ f1, GaussianRayAgreement.branchLengthPairSum, GaussianRayAgreement.branchLengthPairSum, hMem154, add_comm]
   · simp only [if_neg hs, if_neg fun h => hs (hr h)]
     refine ⟨hq β hβ hBetaS, fun hf => (hs (Finset.mem_filter.mpr ⟨hβ, hBetaS, ((hL.small _ hBetaS).2.resolve_left ?_)⟩)).elim⟩
     intro h1

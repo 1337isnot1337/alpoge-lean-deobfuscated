@@ -17,7 +17,7 @@ noncomputable section
 namespace PureShimuraBounds2.C.DifferentialLifts
 open Matrix Finset Filter Topology PureShimura2 PureShimura2.matrixSubring2 PureShimura2.matrixSubring2.P
 open scaleFactor5 (LocalAlgebraicChart)
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
 open EntrywiseAnalyticAt.P (relMatrix)
 variable {D : Datum2} {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ψ : T.F →+* μ.M} {f f' : Vec2 D.n ℝ → ℂ} {a a' : μ.M}
@@ -47,8 +47,8 @@ theorem HasCompatibleGaloisLift.shiftDerivation (h : HasCompatibleGaloisLift μ 
 def differentialDeterminant (Z : Fin (K.N + 1) → μ.M) : μ.M :=
   (of fun i => Fin.cons (Z i) fun p => μ.ξ (K.Bᵀ p) (Z i) : Matrix (Fin (K.N + 1)) (Fin (K.N + 1)) μ.M).det
 theorem HasCompatibleGaloisLift.local_constancy_of_analytic_ring {Θ : Fin (K.N + 1) → Vec2 D.n ℝ → ℂ} {Z : Fin (K.N + 1) → μ.M} (h : ∀ i, HasCompatibleGaloisLift μ (Θ i) (Z i)) :
-    HasCompatibleGaloisLift μ (LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange Θ) (differentialDeterminant Z) := fun y hy => by
-  unfold differentialDeterminant LinearGroup.local_constancy_of_analytic_ring
+    HasCompatibleGaloisLift μ (LinearGroup.chartJetDet K.toThetaCoordinateChange Θ) (differentialDeterminant Z) := fun y hy => by
+  unfold differentialDeterminant LinearGroup.chartJetDet
   refine entrywiseSpecializes.det hy fun i j => ?_
   refine Fin.cases ?_ (fun p => ?_) j
   exacts [h i y hy, (h i).shiftDerivation p y hy]
@@ -94,7 +94,7 @@ theorem jacobian_det_mem_growth_lifts (hFinMod : FunctionalTranscendence.Definin
 theorem derivation_coordinate_mul_eq_one (c : matrixSubring2.FiniteCoords μ K.N) : (of fun b p => c.δ b (μ.v p)) * (of fun p j => μ.ξ (K.Bᵀ p) (c.t j)) = 1 :=
   Matrix.ext fun b j => (c.sp b (c.t j)).symm.trans ((c.dt b j).trans Matrix.one_apply.symm)
 theorem eval_section_transform (g : T.G) (hF : T.extendedDegree j F) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) :
-    sectionEval o (T.ρ g⁻¹ F) y * D.idx5 (criterion_of_coordinate_denominators (o.mat g)) y ^ (T.k * j) = sectionEval o F (realMatrix (o.mat g) *ᵥ y) := by
+    sectionEval o (T.ρ g⁻¹ F) y * D.idx5 (ratMatrixToComplex (o.mat g)) y ^ (T.k * j) = sectionEval o F (realMatrix (o.mat g) *ᵥ y) := by
   obtain ⟨s, hs, e⟩ := (o.sc y hy).2 g
   have e1 := T.ev_smul_action g⁻¹ F (g • o.sec y)
   rw [inv_smul_smul] at e1
@@ -110,7 +110,7 @@ theorem rescaleUnit {u : T.F} (hF : T.extendedDegree j F) (hG : T.extendedDegree
     have k : HasCompatibleGaloisLift μ (fun _ => 0) 0 := fun _ hy => consistentBlockSum.topPath hy
     rw [h.eq k fun y _ => by rw [z', sectionEval, map_zero], h'.eq k fun y _ => by rw [z, sectionEval, map_zero], mul_zero]
   obtain ⟨y, hy, n⟩ := exists_domain_sectionEval_ne_zero (o := o) hG z
-  have fb : ∀ F : T.R, F ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun F g k => by rw [Subgroup.mem_bot.1 k, map_one]; rfl
+  have fb : ∀ F : T.R, F ∈ T.fixedPoints ⊥ := fun F g k => by rw [Subgroup.mem_bot.1 k, map_one]; rfl
   refine eq_of_eventually_same_value hy (((eventually_sectionEval_ne_zero μ hG hy n).and self_mem_nhdsWithin).mono fun x ⟨p, q⟩ => ⟨_, ?_, h x q⟩)
   have v := (hIgnore.val (o.sec x) u (sectionEval o F x / sectionEval o G x)).1 ⟨j, F, fb F, G, fb G, hF, hG, p, e, div_mul_cancel₀ _ p⟩
   rw [(o.sc x q).1] at v
@@ -154,7 +154,7 @@ theorem jacobian_eq_const_mul_det_pow (hc : Lie.Comparison2) (ce : Lie.PeriodDom
   obtain ⟨l, hl⟩ := lam hIgnore h
   obtain ⟨c, hCSpec, r⟩ := exists_common_point fun _ : Unit => l
   have main : ∀ I, ∀ y ∈ D.X, sectionEval o (m.J I) y =
-      μ.val c l * LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange (fun i => sectionEval o (m.z (I (i.cast (congrArg (· + 1) h))))) y ^ T.k := fun I y hy => by
+      μ.val c l * LinearGroup.chartJetDet K.toThetaCoordinateChange (fun i => sectionEval o (m.z (I (i.cast (congrArg (· + 1) h))))) y ^ T.k := fun I y hy => by
     choose t ht using fun b : Fin T.n => (T.mem_const_range_iff _).2 ⟨1, _, _, m.hOneLeZ2 (I b.succ), m.hOneLeZ2 (I 0), rfl⟩
     have e := m.jac I t ht
     have hJacHom := ModPFrobenius.P.homogeneous_degree_of_index (m := m) I
@@ -163,14 +163,14 @@ theorem jacobian_eq_const_mul_det_pow (hc : Lie.Comparison2) (ce : Lie.PeriodDom
         funext fun _ => (congrArg (T.ev _) z0).trans (map_zero _)
       have hJZero : m.J I = 0 := iota_injective (by
         rw [e, z0, map_zero, zero_pow (Nat.mul_pos T.kpos T.n.succ_pos).ne', zero_mul])
-      have w0 : LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange (fun i => sectionEval o (m.z (I (i.cast (congrArg (· + 1) h))))) y = 0 :=
+      have w0 : LinearGroup.chartJetDet K.toThetaCoordinateChange (fun i => sectionEval o (m.z (I (i.cast (congrArg (· + 1) h))))) y = 0 :=
         det_eq_zero_of_row_eq_zero 0 fun j => by
           refine Fin.cases (congrFun hValZero y) (fun p => ?_) j
           show fderiv ℂ (fun v => sectionEval o (m.z (I ((0 : Fin (K.N + 1)).cast (congrArg (· + 1) h)))) (K.pt v)) _ _ = 0
           rw [hValZero]; simp
       rw [hJZero, w0, zero_pow T.kpos.ne', mul_zero, sectionEval, map_zero]
     have hEvalSmul : ∀ g, scaleFactor5.padicGL D g → sectionEval o (m.J I) (realMatrix g *ᵥ c) =
-        μ.val c l * LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange (fun i => sectionEval o (m.z (I (i.cast (congrArg (· + 1) h))))) (realMatrix g *ᵥ c) ^ T.k := fun g hg => by
+        μ.val c l * LinearGroup.chartJetDet K.toThetaCoordinateChange (fun i => sectionEval o (m.z (I (i.cast (congrArg (· + 1) h))))) (realMatrix g *ᵥ c) ^ T.k := fun g hg => by
       obtain ⟨g, rfl⟩ := (o.inj.2 g).2 (isBoundedMeasurable2.exists_denomIso_of_equivariant hg.1)
       obtain ⟨π, p, -⟩ := (discrete_value_height_bounds_holds T).2.1 g
       have can := o.can.1 g⁻¹

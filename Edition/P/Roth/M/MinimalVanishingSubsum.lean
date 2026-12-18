@@ -26,10 +26,10 @@ theorem exists_minimal_vanishing_subsum2 : MinimalVanishingSubsum := by
     exact hsum
   obtain ⟨I, hI, hMin⟩ := Finset.exists_min_image (Finset.univ.filter P) Finset.card
     ⟨_, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h₀⟩⟩
-  obtain ⟨hNeTop, hICond, hISum⟩ := (Finset.mem_filter.mp hI).2
+  obtain ⟨hINonempty, hICond, hISum⟩ := (Finset.mem_filter.mp hI).2
   refine ⟨I, ?_, hICond, hISum, ?_⟩
   · by_contra h
-    obtain ⟨i, rfl⟩ : ∃ i, I = {i} := Finset.card_eq_one.mp (by have := hNeTop.card_pos; omega)
+    obtain ⟨i, rfl⟩ : ∃ i, I = {i} := Finset.card_eq_one.mp (by have := hINonempty.card_pos; omega)
     rw [Finset.sum_singleton] at hISum
     exact hICond i (Finset.mem_singleton_self i) hISum
   · intro J hJSub hJNe hJSum

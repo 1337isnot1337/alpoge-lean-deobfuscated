@@ -16,27 +16,27 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 namespace derivativeIdealLiftStep
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction ArithmeticCore.V.WittConstruction.TruncCongr ArithmeticCore.V.WittConstruction.Affine
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial)
 open ArithmeticCore.UniformSelection.IsSplitGadget (BoundedFrobeniusLiftInDerivativeIdeal)
 open ArithmeticCore.UniformSelection.ExplicitInequalities2 (iteratedSquareBound derivative_ideal_existence)
 
 theorem frobenius_lift_in_derivative_ideal {s n k κ : ℕ} (clear : HomogeneousClearing) (hn : 0 < n)
     (hκ : BoundedFrobeniusLiftInDerivativeIdeal ((s + 1) * (n - 1)) (n * k) κ) (p : ℕ) [Fact p.Prime] (hp : κ + 2 * (s + 1) * n < p) (K : Type)
-    [Field K] [CharP K p] [Infinite K] (Q : JetCoeffIndex K n (Fin s)) (hQNeZero21 : Q ≠ 0) (hWeight33 : Q ∈ weightAtMost p _ K 1 k) :
-    ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → JetCoeffIndex K n (Fin s)) (h : MvPolynomial (Fin s) K),
+    [Field K] [CharP K p] [Infinite K] (Q : UniformCoordPolynomial K n (Fin s)) (hQNeZero21 : Q ≠ 0) (hWeight33 : Q ∈ weightAtMost p _ K 1 k) :
+    ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → UniformCoordPolynomial K n (Fin s)) (h : MvPolynomial (Fin s) K),
       h ≠ 0 ∧ h.totalDegree ≤ κ + 2 * (s + 1) * n ∧ wittFrobeniusSubstitution p _ K h = ∑ i, A i * D p K (J i) Q ∧
       ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧ A i ∈ weightAtMost p _ K 1 (κ + 2 * (s + 1) * n : ℕ) := by
   classical
   obtain ⟨Qs, hQsDeg, hQsProp⟩ := clear p K (Fin s) n k Q hn hWeight33
   have hEvalQs : ev K _ (affineChart p K s n) Qs = Q := by
-    have h1 := hQsProp (JetCoeffIndex K n (Fin s)) 1 (wittVariables p _ K)
+    have h1 := hQsProp (UniformCoordPolynomial K n (Fin s)) 1 (wittVariables p _ K)
     simp only [mul_one, WittVector.one_coeff_zero, one_pow, one_mul, ev_witt_variables] at h1
     exact h1
   have hQsNeZero : Qs ≠ 0 := fun h => hQNeZero21 (by rw [← hEvalQs, h, map_zero])
   obtain ⟨h, δ, hhSpec, hhom, hhBound, hhEval⟩ := hκ p (lt_of_le_of_lt (Nat.le_add_right _ _) hp) K (Option (Fin s))
     (fun _ => n) Qs ((n * k : ℕ) : ℝ) (fun _ => hn) (by simp) hQsNeZero hQsDeg le_rfl
   have hHomFamilyBound := mem_span_derivative_products hQsDeg (homogeneous_lift_exactWeight (fun _ => hn) hhom) hhEval
-  obtain ⟨T, hT⟩ : ∃ T : Set (JetCoeffIndex K n (Fin s)), T = {x | ∃ J : WittMultiIndex fun _ : Fin s => n,
+  obtain ⟨T, hT⟩ : ∃ T : Set (UniformCoordPolynomial K n (Fin s)), T = {x | ∃ J : WittMultiIndex fun _ : Fin s => n,
       indexWeight p 1 J ≤ ((2 * (s + 1) * n : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => n) K 1 ((κ + 2 * (s + 1) * n : ℕ) : ℝ), x = A * D p K J Q} := ⟨_, rfl⟩
   have hc0 : 2 * ((s + 1) * (n - 1)) ≤ 2 * (s + 1) * n := by
@@ -75,7 +75,7 @@ theorem frobenius_lift_in_derivative_ideal {s n k κ : ℕ} (clear : Homogeneous
   obtain ⟨m, f, g, hfg⟩ := Submodule.mem_span_set'.1 hσ
   have hg : ∀ i, ∃ J : WittMultiIndex fun _ : Fin s => n, indexWeight p 1 J ≤ ((2 * (s + 1) * n : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => n) K 1 ((κ + 2 * (s + 1) * n : ℕ) : ℝ),
-        (g i : JetCoeffIndex K n (Fin s)) = A * D p K J Q := by
+        (g i : UniformCoordPolynomial K n (Fin s)) = A * D p K J Q := by
     intro i
     exact (g i).2
   choose J hIndexJ A hA hgA using hg

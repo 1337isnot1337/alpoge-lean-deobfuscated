@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.LocalUniformization
 open Matrix Complex PureShimura2 Filter Topology MixedDatum MixedShimura3.L
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open Siegel2.AnalyticUniformization (upperHalf)
 open MixedShimura2 (co local_rules hSignSq siegelBlockMatrices)
@@ -179,12 +179,12 @@ theorem analytic_and_shift_chain_condition (a : OptimalSubvarietyInputs) (idealU
   obtain ⟨t1, t2, hFirstPart, hSecondPart⟩ := o.discBound β xl
   exact mem_strip_iff_growth.1 (mul_mem (pow_mem (section_mem_expAlgebra fx h₀ hf p idealUnit im (fun u m => w' _ (xl.2.1 m)) t1 t2) _) (mul_mem (pow_mem hFirstPart _) (pow_mem hSecondPart _)))
 
-theorem proportional_symm {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x := let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
-theorem proportional_trans {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem proportional_symm {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
+theorem proportional_trans {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, a, e⟩ := h; let ⟨t, b, e'⟩ := h'; ⟨t * s, mul_ne_zero b a, by rw [e', e, mul_smul]⟩
 theorem chart_assembly (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (anchor : AnalyticUniformizationInputs) (d : FormCharacterization) (t : frameTransportUnderBasisChange) (lc : LocalFinitenessOfTranslates) (normExponent : ProductModelAndOrbitCriterion) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (al : SliceSubvarietyAndDimension) (complexDimension2 : embeddingDomainCorrespondence) (idealUnit : domainAutomorphismProperties)
-    (hOrderAux : formClosureAndSeparation) (down2 : ThetaHeightBoundOfGeneratingSet) (fx : polynomialFrameExists) (im : linearPeriodDecomposition) : FormClosedImpliesCoordinateClosed := fun g => MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (normExponent g))
-      (MixedShimura2.FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (MixedShimura2.FrobeniusData.conj2 (al g) (level_locus_subvariety_and_dim a d quadratic_limit_of_bounded_defect al g)))) fun M M0 ⟨⟨⟨c, packing, hCSpec⟩, normExponent⟩, quadratic_limit_of_bounded_defect, al, a0⟩ r 𝔲 𝒟 hNilpotentComm B κ _ θ baseLevel4 b
+    (hOrderAux : formClosureAndSeparation) (down2 : ThetaHeightBoundOfGeneratingSet) (fx : polynomialFrameExists) (im : linearPeriodDecomposition) : FormClosedImpliesCoordinateClosed := fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (normExponent g))
+      (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (al g) (level_locus_subvariety_and_dim a d quadratic_limit_of_bounded_defect al g)))) fun M M0 ⟨⟨⟨c, packing, hCSpec⟩, normExponent⟩, quadratic_limit_of_bounded_defect, al, a0⟩ r 𝔲 𝒟 hNilpotentComm B κ _ θ baseLevel4 b
         n D μ₀ e Γ h₀ gp W cl => by
   have blockSumEmbedding := a.b.hMLeB2 g r M c packing hCSpec
   obtain ⟨-, normExponent⟩ := normExponent r 𝔲 𝒟 hNilpotentComm B κ θ baseLevel4 b
@@ -200,12 +200,12 @@ theorem chart_assembly (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) 
   have st := (((hOrderAux n D μ₀ h₀ Γ gp.1).1 W).1 cl).2
   obtain ⟨T, s, w⟩ := cl
   have wd : W ⊆ hermitianDomain2 D μ₀ := fun μ m => (w.le m).1
-  have p1 : ∀ x ∈ B.X r, ∀ z ∈ B.X r, z ∈ relfinrank_bounds_of_orbit_card M {x} → Orthogonal2 (stateAt 𝒟.θ θ x) (stateAt 𝒟.θ θ z) := fun x m z m' i => (normExponent x m z m').2
-    (orbit_hull_mono (W' := scheme_bound_of_auxiliary_inputs _ x) (Set.singleton_subset_iff.2 ⟨MixedShimura2.mem_own_lie_domain _ m.1, paired_point_mem_domain m, by simp⟩) i)
-  have p2 : ∀ μ ∈ W, ∀ μ' ∈ hermitianDomain2 D μ₀, Orthogonal2 (stateAt 𝒟.θ θ (e.σ μ)) (stateAt 𝒟.θ θ (e.σ μ')) → μ' ∈ W := fun μ m μ' m' i =>
+  have p1 : ∀ x ∈ B.X r, ∀ z ∈ B.X r, z ∈ levelOrbit M {x} → NonzeroScalarProportional (stateAt 𝒟.θ θ x) (stateAt 𝒟.θ θ z) := fun x m z m' i => (normExponent x m z m').2
+    (orbit_hull_mono (W' := pairedLocus _ x) (Set.singleton_subset_iff.2 ⟨MixedShimura2.mem_own_lie_domain _ m.1, paired_point_mem_domain m, by simp⟩) i)
+  have p2 : ∀ μ ∈ W, ∀ μ' ∈ hermitianDomain2 D μ₀, NonzeroScalarProportional (stateAt 𝒟.θ θ (e.σ μ)) (stateAt 𝒟.θ θ (e.σ μ')) → μ' ∈ W := fun μ m μ' m' i =>
     st.le ⟨μ, m, (gp.2.2 μ (wd m) μ' m').2.1 ((normExponent _ (X μ (wd m)) _ (X μ' m')).1 i)⟩
-  let V := {z ∈ B.X r | ∃ μ ∈ W, Orthogonal2 (stateAt 𝒟.θ θ (e.σ μ)) (stateAt 𝒟.θ θ z)}
-  have hCover : ∀ z ∈ V, ∃ μ ∈ W, z ∈ relfinrank_bounds_of_orbit_card M {e.σ μ} := fun z ⟨m, μ, i, j⟩ => by
+  let V := {z ∈ B.X r | ∃ μ ∈ W, NonzeroScalarProportional (stateAt 𝒟.θ θ (e.σ μ)) (stateAt 𝒟.θ θ z)}
+  have hCover : ∀ z ∈ V, ∃ μ ∈ W, z ∈ levelOrbit M {e.σ μ} := fun z ⟨m, μ, i, j⟩ => by
     obtain ⟨γ, u, δ, v, _, ⟨μ', m', rfl⟩, k⟩ := z₁.ge ⟨m, fun f k => (MixedShimura2.eq_zero_iff_of_proportional (s₁ k) j).2 ((z₁.le (mem_orbit_hull ⟨μ, wd i, rfl⟩)).2 f k)⟩
     exact ⟨μ', p2 μ i μ' m' (proportional_trans j (proportional_symm (p1 _ (X μ' m') z m ⟨γ, u, δ, v, _, rfl, k⟩))), γ, u, δ, v, _, rfl, k⟩
   suffices h : ∀ z ∈ B.X r, (∀ f ∈ {f ∈ coordForm (stateAt (co M) θ) | ∀ z ∈ V, f z = 0}, f z = 0) → z ∈ V by
@@ -221,7 +221,7 @@ theorem chart_assembly (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) 
   obtain ⟨T₀, s₀, z₀⟩ := evalMatrix2.1
   obtain ⟨γ, u, δ, v, _, ⟨p, m', rfl⟩, k⟩ := z₀.ge ⟨m, fun f i => h f ⟨s₀ i, fun z j => let ⟨μ, k, l⟩ := hCover z j
     (z₀.le (orbit_hull_mono (Set.singleton_subset_iff.2 (Set.mem_image_of_mem _ (wd k))) l)).2 f i⟩⟩
-  replace k : z ∈ relfinrank_bounds_of_orbit_card M {e.σ p} := ⟨γ, u, δ, v, _, rfl, k⟩
+  replace k : z ∈ levelOrbit M {e.σ p} := ⟨γ, u, δ, v, _, rfl, k⟩
   refine ⟨m, p, w.ge ⟨m', fun F hF => ?_⟩, p1 _ (X p m') z m k⟩
   obtain ⟨j, S', f, f1, f2⟩ := s hF
   obtain ⟨c₀, 𝒰, c0, hCover2, un⟩ := exists_local_uniformization_at_point a y anchor M0 hCSpec b hTSpec (X p m')

@@ -57,7 +57,7 @@ theorem box_of_mul (b : Box k F (U : Set K) N) (c : K) (n : c ≠ 0) (U' : Set K
   rw [zero_add] at l'
   exact ⟨σ, inferInstance, inferInstance, t, D, τ, ω, γ, T, w, C c * s, mul_mem_coefficient_space (constant_mem_coefficient_space τ (mem_singleton c)) m fun _ e u q => by rw [mem_singleton_iff.1 e]; exact h u q, l'⟩
 
-theorem sum_option_split (hFrameCoords : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (binomialMatrix : UniformBounds2.TaylorExpansionProperties) : UniformBounds2.BoxStabilityProperties := by
+theorem sum_option_split (hFrameCoords : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (hTaylorExpansion : UniformBounds2.TaylorExpansionProperties) : UniformBounds2.BoxStabilityProperties := by
   intro k F K _ _ _ _ _ _ _ _ U N
   have := charZero_of_algebra k K
   refine ⟨box_of_ne_bot, fun b => ⟨box_pow b, box_of_mul b, ?_⟩⟩
@@ -71,8 +71,8 @@ theorem sum_option_split (hFrameCoords : UniformBounds2.AnalyticFrameCoordinates
   have := charZero_of_algebra k F'
   have fg : FinitelyGeneratedExtension k F' := FinitelyGeneratedExtension.trans T.fg T'.fg
   obtain ⟨E, hESupp, -⟩ := (hFrameCoords k F' fg (σ ⊕ σ') _ (isTranscendenceBasis_sum_elim T.tb T'.tb)).1
-  obtain ⟨θ, Θ⟩ := (binomialMatrix.1 k F' fg _ _ E hESupp).1
-  have r := (rel k F F' _ σ' _ E D' .inr hESupp T'.tohFLe3 (by
+  obtain ⟨θ, Θ⟩ := (hTaylorExpansion.1 k F' fg _ _ E hESupp).1
+  have r := (rel k F F' _ σ' _ E D' .inr hESupp T'.toTranscendenceBasisWithDualDerivations (by
     rintro (i | i) h
     exacts [⟨t i, rfl⟩, (h ⟨i, rfl⟩).elim])).1
   have e1 := coeff_embDomain_taylor .inl (algebraMap F F') (τ := τ) (τ' := θ) (D := fun i => D i) (D' := fun i => E i) T.const Θ.const T.shiftDerivation Θ.shiftDerivation fun i => derivation_algebraMap_of_basis T.tb (D i) (E (.inl i)) fun j =>
@@ -88,7 +88,7 @@ theorem sum_option_split (hFrameCoords : UniformBounds2.AnalyticFrameCoordinates
       rintro β (i | i) h z y
       · exact (h ⟨i, rfl⟩).elim
       refine (y ((co _ _ _ _).trans (Finset.sum_eq_zero fun b _ => ?_))).elim
-      rw [transfer_coefficient_sum_vanishing (i := .inr i) (fun α => ?_) z, map_zero, mul_zero]
+      rw [coeff_eq_zero_of_mul_coeff_add_single (i := .inr i) (fun α => ?_) z, map_zero, mul_zero]
       rw [← Θ.shiftDerivation, show E (.inr i) _ = 0 from (r i _).trans ((D' i).map_algebraMap (c b)), map_zero θ])
   have L2 := l'.copyIndex .inr (ω' := Sum.elim (fun i => M * ω i) ω') (t := filteredWindow θ (fun b : Σ i, Fin (q i) => (x b.1 b.2 : K)) fun b => algebraMap F F' (a b.1 b.2) * c' b.1) one_pos
     (fun i => (one_mul (ω' i)).symm) (fun α => by

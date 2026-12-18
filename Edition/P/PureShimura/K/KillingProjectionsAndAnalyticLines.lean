@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.L
 open Matrix Module
 open Complex Filter Topology
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y b : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x y b : Vec2 D.n ℝ}
 
 theorem exists_killing_orthogonal_projection {n : ℕ} {L : LieLattice2 n} {R : Type} [Field R] (V : Submodule R (Vec2 n R))
     (h : ∀ w ∈ V, (∀ x ∈ V, w ⬝ᵥ killingMatrix2 L R *ᵥ x = 0) → w = 0) (z : Vec2 n R) :
@@ -134,7 +134,7 @@ theorem analyticAt_cayley_projection_formula (P : SquareMatrix n ℂ) (y₀ y b�
     y₀).const_smul (c := I)
 end
 
-theorem cayley_det_ne_zero_and_eq (m : b ∈ Lie.forall_mem_countable D.L y) : (1 - ad D.L ℂ (permutationTags b)).det ≠ 0 ∧
+theorem cayley_det_ne_zero_and_eq (m : b ∈ Lie.boundedDomain D.L y) : (1 - ad D.L ℂ (permutationTags b)).det ≠ 0 ∧
     ((1 - ad D.L ℂ (permutationTags b))⁻¹ * (1 + ad D.L ℂ (permutationTags b))) *ᵥ permutationTags y = permutationTags (Lie.constrainedValue D.L y b) := by
   have u := m.2.det_pos.ne'
   rw [show 1 - ad D.L ℝ b ^ 2 = (1 + ad D.L ℝ b) * (1 - ad D.L ℝ b) by noncomm_ring, det_mul, det_mul] at u
@@ -148,7 +148,7 @@ theorem analyticAt_real_comp_of_holomorphic {n : ℕ} {φ : Vec2 n ℂ → ℂ} 
     (v : ∀ᶠ s in 𝓝 (t : ℂ), r s ∈ S) : AnalyticAt ℝ (fun t : ℝ => φ (r t)) t :=
   (((f.comp (s := {s | r s ∈ S ∧ AnalyticAt ℂ r s}) (fun _ h => h.2.differentiableAt.differentiableWithinAt)
     fun _ h => h.1).analyticAt (v.and a.eventually_analyticAt)).restrictScalars (𝕜 := ℝ)).comp (ofRealCLM.analyticAt t)
-theorem exists_analytic_restriction_on_line (ch : N.BoundedFrobeniusPrime) {f} (hf : D.IsHolomorphicAtIdentity f) {b₀ b₁ : Vec2 D.n ℝ} : ∃ g : ℝ → ℂ, ∀ t, b₀ + t • b₁ ∈ Lie.forall_mem_countable D.L y →
+theorem exists_analytic_restriction_on_line (ch : N.BoundedFrobeniusPrime) {f} (hf : D.IsHolomorphicAtIdentity f) {b₀ b₁ : Vec2 D.n ℝ} : ∃ g : ℝ → ℂ, ∀ t, b₀ + t • b₁ ∈ Lie.boundedDomain D.L y →
     Lie.constrainedValue D.L y (b₀ + t • b₁) ∈ D.X → AnalyticAt ℝ g t ∧ g t = f (Lie.constrainedValue D.L y (b₀ + t • b₁)) := by
   obtain ⟨φ, f1, f2⟩ := hf
   have hBaseMemX : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem

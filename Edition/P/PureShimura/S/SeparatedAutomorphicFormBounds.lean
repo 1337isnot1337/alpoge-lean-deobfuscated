@@ -10,14 +10,14 @@ set_option autoImplicit false
 noncomputable section
 
 namespace PureShimura2.AlgebraicIdempotentExists.Q
-open Matrix Complex Filter Topology Asymptotics Metric PureShimura2.hPowDiv2
+open Matrix Complex Filter Topology Asymptotics Metric PureShimura2.SubdataAndModularForms
 open Transfer4 (IsAdaptedPoint)
-open W (expTwoPiIDeriv)
+open W (domainComplexDimension)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix tensor2 blockMinGram ProjectiveThetaImageInvariance)
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms matrixPointMap_mem_polyGrowth base_point_mem_domain continuousOn_of_holomorphic2)
 open Z.Lower (isAut_unipotent_real)
 variable {D : Datum2} {x y : Vec2 D.n ℝ} {c c' k : ℕ}
-attribute [local irreducible] rho2 derivation_div_self_sub EntrywiseAnalyticAt.blockMinGram Datum2.idx5
+attribute [local irreducible] rho2 domainSeparation EntrywiseAnalyticAt.blockMinGram Datum2.idx5
 
 theorem exists_bounded_coeffs_det_ne_zero (j : ℕ) : ∃ (m : ℕ) (g : Fin j → ℂ), 0 < m ∧ m ^ 2 ≤ 2 * (j + 1) ∧ ∀ i, ‖g i‖ ≤ 2 * m ∧ ∀ i', i ≠ i' → 1 ≤ ‖g i - g i'‖ := by
   have a := Nat.sqrt_le j
@@ -34,8 +34,8 @@ theorem exists_bounded_coeffs_det_ne_zero (j : ℕ) : ∃ (m : ℕ) (g : Fin j �
 
 variable (cn : ProjectiveThetaImageInvariance) (modelDim2 : ModelDimensionFormula) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (N : IsPlaneNorm c D)
 include cn modelDim2 height_bound_of_offdiag N
-theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (expTwoPiIDeriv D) → ℂ) →L[ℂ] Vec2 D.n ℂ} {χ} (hy : y ∈ D.X) (h : hPowDiv2.LocalAlgebraicChart c' D 1 y β χ) {F : Vec2 D.n ℝ → ℂ} (m : F ∈ D.polynomialGrowthFunctions)
-    {B : ℝ} (b : ∀ x ∈ D.X, W.norm2 D (k + 1) F x ≤ B) (o : IsAdaptedPoint D F y (k + 1)) {a : Fin (expTwoPiIDeriv D) → ℂ} (ha : ‖a‖ < 1) :
+theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (domainComplexDimension D) → ℂ) →L[ℂ] Vec2 D.n ℂ} {χ} (hy : y ∈ D.X) (h : SubdataAndModularForms.LocalAlgebraicChart c' D 1 y β χ) {F : Vec2 D.n ℝ → ℂ} (m : F ∈ D.polynomialGrowthFunctions)
+    {B : ℝ} (b : ∀ x ∈ D.X, W.norm2 D (k + 1) F x ≤ B) (o : IsAdaptedPoint D F y (k + 1)) {a : Fin (domainComplexDimension D) → ℂ} (ha : ‖a‖ < 1) :
     W.norm2 D (k + 1) F (χ a) ≤ B * (2 ^ c * ‖a‖) ^ (k + 1) := by
   obtain ⟨ch, -⟩ := height_bound_of_offdiag D
   obtain ⟨_, _, g, -⟩ := (cn D).2.2.2.2
@@ -43,7 +43,7 @@ theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (expTwoPiIDeriv D) → ℂ
     ⟨_, (relMatrix D).smul_mem ((relMatrix D).pow_mem (matrixPointMap_mem_polyGrowth cn _) _) _, fun _ => inv_mul_eq_div _ _⟩
   obtain ⟨φ, d, e⟩ := ((modelDim2 D y hy).1 _).1 ((relMatrix D).mul_mem m mG).1
   have hPtSpec2 := fun a q => (h.pt a q).1.1
-  have dl : ∀ a ∈ ball 0 1, derivation_div_self_sub D y (χ a) ≤ ‖a‖ ^ 2 := fun a q => by
+  have dl : ∀ a ∈ ball 0 1, domainSeparation D y (χ a) ≤ ‖a‖ ^ 2 := fun a q => by
     simpa only [h.jet_block_map_eq_top.1, zero_sub, norm_neg] using ((h.pt 0 (mem_ball_self one_pos)).2.2 a q).2
   have hNormEq : ∀ x ∈ D.X, W.norm2 D (k + 1) F x = ‖F x * G x‖ * √(rho2 D x y ^ (k + 1)) := fun x q => by
     have := (poincare_term_ne_zero_and_norm (k := k + 1) cn modelDim2 (one_mem _) q hy).2
@@ -51,7 +51,7 @@ theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (expTwoPiIDeriv D) → ℂ
     rw [← this, hG, ← mul_assoc, ← norm_mul, mul_assoc, div_mul_div_cancel₀ (ofReal_ne_zero.2
       (Real.sqrt_pos.2 (pow_pos (g y hy).1 _)).ne'), div_self (pow_ne_zero _ ((modelDim2 D y hy).2.2.1 x q).2.1), mul_one, W.norm2]
   obtain ⟨s, s0, hs⟩ := FunctionalTranscendence.BoundedDomainChart.exists_pos_quadratic_lower (twistedKillingForm_posDef hy)
-  have hBigO : (fun a => χ a - y) =O[𝓝 0] fun a : Fin (expTwoPiIDeriv D) → ℂ => a - 0 := .of_bound √s⁻¹
+  have hBigO : (fun a => χ a - y) =O[𝓝 0] fun a : Fin (domainComplexDimension D) → ℂ => a - 0 := .of_bound √s⁻¹
     (mem_of_superset (ball_mem_nhds 0 one_pos) fun a q => (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 (by
       rw [mul_pow, Real.sq_sqrt (by positivity), sub_zero, le_inv_mul_iff₀ s0]; exact (hs _).trans (domainDist_eq_quadratic.symm.trans_le (dl a q))))
   have hBigOComp := (IsBigO.comp_tendsto (vanishingOrder_mul4 o (vanishingOrder_zero_of_continuousWithinAt (continuousOn_of_holomorphic2 ch mG.1 y hy))) (tendsto_nhdsWithin_iff.2
@@ -81,7 +81,7 @@ theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (expTwoPiIDeriv D) → ℂ
 
 theorem exists_coeff_bound_of_separated (c0 : 0 < c) (T : SeparationBoundData c' D) (c1 : 0 < c') {Γ : Subgroup (IntGL D.n)} (le : Γ ≤ D.level2 3) {ι : Type} [Fintype ι]
     {P : ι → Vec2 D.n ℝ} (hP : ∀ i, P i ∈ D.X) {δ : ℝ} (d0 : 0 < δ) (d1 : δ ≤ 1)
-    (sep : ∀ i j, ∀ γ ∈ Γ, derivation_div_self_sub D (P i) (act2 γ (P j)) < δ → i = j ∧ γ = 1) (k1_2 : c * c' * 2 ≤ k)
+    (sep : ∀ i j, ∀ γ ∈ Γ, domainSeparation D (P i) (act2 γ (P j)) < δ → i = j ∧ γ = 1) (k1_2 : c * c' * 2 ≤ k)
     (k2 : 2 * (c' * 2 ^ c') * c' ≤ (k / 4 : ℕ) * δ) : ∃ f : ι → Vec2 D.n ℝ → ℂ, (∀ i, GeometricPointStabilizers.isAutomorphicOfWeight D Γ k (f i)) ∧ ∀ a : ι → ℂ,
       (∀ x ∈ D.X, W.norm2 D k (fun x => ∑ i, a i * f i x) x ≤ ‖a‖ * (c' * 2 ^ c')) ∧
         ∀ i, ‖a i‖ ≤ W.norm2 D k (fun x => ∑ i, a i * f i x) (P i) + ‖a‖ / 2 := by
@@ -103,7 +103,7 @@ theorem exists_coeff_bound_of_separated (c0 : 0 < c) (T : SeparationBoundData c'
   let t := fun x (q : ι × Γ) => a q.1 * automorphyFactor4 k (P q.1) q.2.1 x * (√(blockMinGram D x ^ k) : ℝ)
   have hNormT : ∀ x ∈ D.X, ∀ q, ‖t x q‖ = ‖a q.1‖ * √(rho2 D x (act2 q.2.1⁻¹ (P q.1)) ^ k) := fun x m q => by
     rw [← (poincare_term_ne_zero_and_norm cn modelDim2 (le q.2.2) m (hP _)).2, norm_mul, norm_mul, norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_assoc]
-  have hSumBound : ∀ x ∈ D.X, ∀ (R : ℝ) (s : Finset (ι × Γ)), 0 ≤ R → (∀ q ∈ s, R ≤ derivation_div_self_sub D x (act2 q.2.1⁻¹ (P q.1))) →
+  have hSumBound : ∀ x ∈ D.X, ∀ (R : ℝ) (s : Finset (ι × Γ)), 0 ≤ R → (∀ q ∈ s, R ≤ domainSeparation D x (act2 q.2.1⁻¹ (P q.1))) →
       ∑ q ∈ s, ‖t x q‖ ≤ ‖a‖ * (c' * 2 ^ c' / (1 + R / c') ^ (k / 4)) := fun x m R s r l =>
     (Finset.sum_le_sum fun q _ => (hNormT x m q).trans_le (mul_le_mul_of_nonneg_right (norm_le_pi_norm a _)
       (Real.sqrt_nonneg _))).trans ((Finset.mul_sum _ _ _).symm.trans_le (mul_le_mul_of_nonneg_left ((T R k s x m r hCLeK l).trans
@@ -116,13 +116,13 @@ theorem exists_coeff_bound_of_separated (c0 : 0 < c) (T : SeparationBoundData c'
       Real.norm_of_nonneg (Real.sqrt_nonneg _), W.norm2]
   refine ⟨fun x m => ?_, fun i => ?_⟩
   · obtain ⟨S, h, e⟩ := hs x m
-    exact e.trans_le (o097893 h fun s => (hSumBound x m 0 s le_rfl fun _ _ => domainDist_nonneg m).trans_eq (by simp))
+    exact e.trans_le (norm_le_of_hasSum_of_sum_norm_le h fun s => (hSumBound x m 0 s le_rfl fun _ _ => domainDist_nonneg m).trans_eq (by simp))
   obtain ⟨S, h, e⟩ := hs _ (hP i)
   have r1 : ‖t (P i) (i, 1)‖ = ‖a i‖ := by
     have := (N _ (hP i) _ (hP i)).2.2.1
     rw [domainDist_self, add_zero, one_pow, mul_one] at this
     rw [hNormT _ (hP i), OneMemClass.coe_one, inv_one, arithmeticAction_one_apply, (N.value_le_one (hP i) (hP i)).antisymm this, one_pow, Real.sqrt_one, mul_one]
-  have := o097893 (B := ‖a‖ / 2) (hasSum_ite_sub_hasSum h (i, 1)) fun s => by
+  have := norm_le_of_hasSum_of_sum_norm_le (B := ‖a‖ / 2) (hasSum_ite_sub_hasSum h (i, 1)) fun s => by
     rw [← Finset.sum_erase (a := (i, 1)) _ (by simp), Finset.sum_congr rfl fun q m => congrArg norm (if_neg (Finset.ne_of_mem_erase m))]
     refine (hSumBound _ (hP i) δ _ d0.le fun q m => not_lt.1 fun l => ?_).trans ((mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)).trans_eq
       (mul_one_div _ _))
@@ -145,7 +145,7 @@ theorem chartsCombined (nu : NumericalBounds) (ta : uniformAuxiliaryChartBounds)
   have N : IsPlaneNorm c₀ D := fun x a y b => let ⟨u1, hLeMul3, hMemCover2, u4, _⟩ := nu D l x a y b
     ⟨u1, hLeMul3, hMemCover2, ((modelDim2 D y b).2.2.1 x a).2.2.1, u4⟩
   have hPtSpec2 := fun y : Ξ => (hL y y.2).1
-  have : ∀ y : Ξ, ∃ β χ, hPowDiv2.LocalAlgebraicChart c₁ D 1 y.1 (d := expTwoPiIDeriv D) β χ := fun y => by
+  have : ∀ y : Ξ, ∃ β χ, SubdataAndModularForms.LocalAlgebraicChart c₁ D 1 y.1 (d := domainComplexDimension D) β χ := fun y => by
     obtain ⟨d, -, e, h⟩ := localCharts_of_scaled_bounds D l 1 y ⟨⟨⟨by simp, by simp⟩, fun y q => by rwa [one_mulVec]⟩, mul_one _, one_mulVec _, hPtSpec2 y⟩
     obtain rfl := e rfl
     exact h
@@ -169,18 +169,18 @@ theorem chartsCombined (nu : NumericalBounds) (ta : uniformAuxiliaryChartBounds)
   have h2 : 2 ^ c₀ * ε ≤ H * ε := mul_le_mul_of_nonneg_right (hH ▸ le_mul_of_one_le_right (by positivity) hBOne) ε0.le
   have h3 := le_mul_of_one_le_left ε0.le A1
   have h4 : H * ε ≤ 1 / 8 := by nlinarith
-  let a : (Fin (expTwoPiIDeriv D) → Fin j) → Fin (expTwoPiIDeriv D) → ℂ := fun I l => (ε / (2 * m) : ℝ) • g (I l)
+  let a : (Fin (domainComplexDimension D) → Fin j) → Fin (domainComplexDimension D) → ℂ := fun I l => (ε / (2 * m) : ℝ) • g (I l)
   have a1 : ∀ I, ‖a I‖ ≤ ε := fun I => (pi_norm_le_iff_of_nonneg ε0.le).2 fun l => (norm_smul _ _).trans_le (by
     rw [Real.norm_of_nonneg (by positivity), div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     exact mul_le_mul_of_nonneg_left (hg _).1 ε0.le)
   have a2 := fun I => mem_ball_zero_iff.2 ((a1 I).trans_lt (show ε < 1 by linarith))
   have hChiPoint := fun y I => ((ch y).pt _ (a2 I)).1.1
-  have dl : ∀ y I, derivation_div_self_sub D y.1 (χ y (a I)) ≤ ε ^ 2 := fun y I => le_trans (by simpa only [(ch y).jet_block_map_eq_top.1, zero_sub, norm_neg] using
+  have dl : ∀ y I, domainSeparation D y.1 (χ y (a I)) ≤ ε ^ 2 := fun y I => le_trans (by simpa only [(ch y).jet_block_map_eq_top.1, zero_sub, norm_neg] using
     (((ch y).pt 0 (mem_ball_self one_pos)).2.2 _ (a2 I)).2) (pow_le_pow_left₀ (norm_nonneg _) (a1 I) 2)
   have d1 : (ε / (2 * m)) ^ 2 / c₁ ≤ ε ^ 2 := (div_le_self (by positivity) c1).trans
     (pow_le_pow_left₀ (by positivity) (div_le_self ε0.le (by linarith)) 2)
   have e1 : ε ^ 2 ≤ 1 := pow_le_one₀ ε0.le (by linarith)
-  let e := (Fintype.equivFinOfCardEq (α := Ξ × (Fin (expTwoPiIDeriv D) → Fin j)) (n := Ξ.card * j ^ complexDimension2 D.L D.y₀) (by simp)).symm
+  let e := (Fintype.equivFinOfCardEq (α := Ξ × (Fin (domainComplexDimension D) → Fin j)) (n := Ξ.card * j ^ complexDimension2 D.L D.y₀) (by simp)).symm
   obtain ⟨f, hFProp, hf⟩ := exists_coeff_bound_of_separated cn modelDim2 height_bound_of_offdiag N p0 (ta D l) p2 lv.2.2.2 (P := fun i => χ (e i).1 (a (e i).2)) (fun _ => hChiPoint _ _)
     (by positivity) (d1.trans e1) (fun i i' γ q l => by
       rw [← e.injective.eq_iff]

@@ -13,9 +13,9 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m : ℕ}
 
 private theorem vanishingConditions_mono {P : CoordPolynomial K (constantDepth 2 (m + 1))} {v : Fin 3} {e : ℕ} {g g' : ℝ}
-    (hP : P ∈ vanishingConditions p K m v e g) (hg : g' ≤ g) : P ∈ vanishingConditions p K m v e g' := by
-  refine mem_vanishingConditions_iff.2 fun I => ?_
-  have h1 := mem_vanishingConditions_iff.1 hP I
+    (hP : P ∈ localVanishingSpace p K m v e g) (hg : g' ≤ g) : P ∈ localVanishingSpace p K m v e g' := by
+  refine mem_local_jet_space_iff.2 fun I => ?_
+  have h1 := mem_local_jet_space_iff.1 hP I
   rw [supportLowerBound, mem_restrictSupport_iff] at h1 ⊢
   intro a ha
   have h2 := h1 ha
@@ -23,8 +23,8 @@ private theorem vanishingConditions_mono {P : CoordPolynomial K (constantDepth 2
   linarith
 
 private theorem mem_vanishing_of_nonpos (P : CoordPolynomial K (constantDepth 2 (m + 1))) {v : Fin 3} {e : ℕ} {g : ℝ} (hg : g ≤ 0) :
-    P ∈ vanishingConditions p K m v e g := by
-  refine mem_vanishingConditions_iff.2 fun I => ?_
+    P ∈ localVanishingSpace p K m v e g := by
+  refine mem_local_jet_space_iff.2 fun I => ?_
   rw [supportLowerBound, mem_restrictSupport_iff]
   intro a _
   have h0 : 0 ≤ ((e : ℝ) + m + 1) * indexWeight p 1 I :=
@@ -84,7 +84,7 @@ theorem eliminationToCertificates : certificateReduction := by
       subst ht; push_cast; ring
     linarith
   · have hp : ¬ p ∣ e := Nat.not_dvd_of_pos_of_lt he (hIndexCondition.trans_lt hr)
-    refine vanishingConditions_mono (derivative_vanishingConditions (hPAux v e hp) I) ?_
+    refine vanishingConditions_mono (diff_mem_local_jet_space (hPAux v e hp) I) ?_
     have hD : ((4 * t * (h + 3) : ℕ) : ℝ) = ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) * ((h + 3 : ℕ) : ℝ) := by
       subst ht; push_cast; ring
     have hCastEq : ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) = 8 * (((2 ^ h : ℕ) : ℝ) + 1) ^ 2 := by push_cast; ring

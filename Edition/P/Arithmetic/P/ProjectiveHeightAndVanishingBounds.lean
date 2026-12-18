@@ -173,16 +173,16 @@ theorem adjoin_indeterminate_values_eq_top {k : Type} [Field k] [NumberField k] 
   obtain ⟨z, hz, hzy⟩ := hS y.2
   rwa [show z = y from Subtype.ext hzy] at hz
 
-theorem height_bound_of_reindexed_generators {G : ℕ → ℕ} (h : importedLogarithmicGeneralWith G) {K ι : Type} [Field K] [CharZero K] {g M n : ℕ}
+theorem height_bound_of_reindexed_generators {G : ℕ → ℕ} (h : projectiveGeneralWith G) {K ι : Type} [Field K] [CharZero K] {g M n : ℕ}
     (c : Fin (M + 1) ≃ ι) (w : ι → K) (T : Fin n → ι) (hM : M ≤ g) (one : w (c 0) = 1)
     (top : IntermediateField.adjoin ℚ (Set.range w) = ⊤) (ind : AlgebraicIndependent ℚ fun l => w (T l))
-    (size : ∀ o, AlgOfSize2 g (fun l => w (T l)) (w o)) (importedLogarithmicGeneralBound : IsGeneralType2 ℚ K n)
+    (size : ∀ o, AlgOfSize2 g (fun l => w (T l)) (w o)) (hGeneralType : IsGeneralType2 ℚ K n)
     (F : Type) [Field F] [NumberField F] (y : ι → F) (hy : Specialises2 w y) :
     (Exceptional2 (G g) fun l => y (T l)) ∨
       Height.logHeight (y ∘ c) ≤ G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by
   have hw : (w ∘ c) ∘ (c.symm ∘ T) = fun l => w (T l) := funext fun l => by simp
   have hy' : (y ∘ c) ∘ (c.symm ∘ T) = fun l => y (T l) := funext fun l => by simp
-  obtain ⟨s, hs⟩ := importedLogarithmicGeneralBound.1
+  obtain ⟨s, hs⟩ := hGeneralType.1
   have basis : IsTranscendenceBasis ℚ ((w ∘ c) ∘ (c.symm ∘ T)) := by
     rw [hw]
     exact ind.isTranscendenceBasis_of_trdeg_le_of_finite hs.cardinalMk_eq_trdeg.ge
@@ -195,11 +195,11 @@ theorem height_bound_of_reindexed_generators {G : ℕ → ℕ} (h : importedLoga
     exact hy _ hf
   obtain ⟨D, hD⟩ := (SearchHeights2.dual_derivation_basis_reduction signed_polynomial_correctness rational_derivation_basis _ _ _ basis).1
   rw [← hy']
-  exact h g M ⟨_, _, w ∘ c, c.symm ∘ T, D, one, top', basis, hD⟩ hM hReindexedCoords importedLogarithmicGeneralBound F (y ∘ c) sp
+  exact h g M ⟨_, _, w ∘ c, c.symm ∘ T, D, one, top', basis, hD⟩ hM hReindexedCoords hGeneralType F (y ∘ c) sp
 
 end ProjectiveChartBounds
 
-theorem projective_height_of_logarithmic {G : ℕ → ℕ} (h : importedLogarithmicGeneralWith G) : importedGeneralOver fun g => G (g + 1) := by
+theorem projective_height_of_logarithmic {G : ℕ → ℕ} (h : projectiveGeneralWith G) : importedGeneralOver fun g => G (g + 1) := by
   classical
   intro g k _ _ θ V b hb n T w t hθ hg ht hw hgen F _ _ _ x hx
   by_cases hxb : x b = 0
@@ -243,7 +243,7 @@ theorem projective_vanishing_of_height {G : ℕ → ℕ} (hG : Monotone G) (h : 
     rw [Nat.cast_mul]
     exact mul_le_mul (Nat.cast_le.2 (hG (Nat.add_le_add_left hd g))) h1 h0 (Nat.cast_nonneg _)
 
-theorem importedGeneralHeightTheorem : importedGeneralOver fun g => ack 19 (g + 6) := projective_height_of_logarithmic importedLogarithmicGeneralBound
+theorem importedGeneralHeightTheorem : importedGeneralOver fun g => ack 19 (g + 6) := projective_height_of_logarithmic projectiveGeneralBound
 
 theorem importedProjectiveHypersurfaceTheorem : importedOneHypersurfaceOver fun g => ack 19 (g + 6) :=
   projective_vanishing_of_height (fun _ _ h => ack_mono_right 19 (Nat.add_le_add_right h 6)) importedGeneralHeightTheorem

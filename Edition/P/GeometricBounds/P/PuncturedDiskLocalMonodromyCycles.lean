@@ -68,7 +68,7 @@ private theorem rel_of_sameCycle {α : Type*} {R : α → α → Prop} (hR : Equ
 private theorem mem_curve_punctured_ball {u : WeightedPlaneAndMonicCoefficients k d} {a b h h' r : ℝ} {β : ℂ}
     (hreg : ∀ x ∈ Icc a b, ∀ t, x ≠ β.re ∨ t ∈ Icc h h' \ {β.im} → IsSeparableAt u x t)
     (hBallRect : ∀ T ∈ ball β r, T.re ∈ Ioo a b ∧ T.im ∈ Ioo h h') {T y : ℂ} (hT : T ∈ ball β r)
-    (hNonzero : T ≠ β) (hy : (u.F T).IsRoot y) : (T, y) ∈ u.saturated_of_lift_base (ball β r \ {β}) := by
+    (hNonzero : T ≠ β) (hy : (u.F T).IsRoot y) : (T, y) ∈ u.separableRootLocus (ball β r \ {β}) := by
   refine ⟨⟨hT, hNonzero⟩, ?_, hy⟩
   obtain ⟨hReMem2, hImMem⟩ := hBallRect T hT
   have := hreg T.re (Ioo_subset_Icc_self hReMem2) T.im (by
@@ -81,8 +81,8 @@ private theorem connectedComponentIn_vertical_segment (S : Frame k d) {u : Weigh
     (hreg : ∀ x ∈ Icc a b, ∀ t, x ≠ β.re ∨ t ∈ Icc h h' \ {β.im} → IsSeparableAt u x t)
     (hBallRect : ∀ T ∈ ball β r, T.re ∈ Ioo a b ∧ T.im ∈ Ioo h h') {y τ₁ τ₂ : ℝ} (hy : y ≠ β.re)
     (hτ : τ₁ ≤ τ₂) (hUniformBound14 : ∀ τ ∈ Icc τ₁ τ₂, (⟨y, τ⟩ : ℂ) ∈ ball β r) (i : Fin k) :
-    connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨y, τ₁⟩, S.Y i (u, y, τ₁)) =
-      connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨y, τ₂⟩, S.Y i (u, y, τ₂)) := by
+    connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨y, τ₁⟩, S.Y i (u, y, τ₁)) =
+      connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨y, τ₂⟩, S.Y i (u, y, τ₂)) := by
   have hyMem : y ∈ Icc a b := Ioo_subset_Icc_self (hBallRect _ (hUniformBound14 τ₁ ⟨le_rfl, hτ⟩)).1
   have hl : ∀ t, IsSeparableAt u y t := fun t => hreg y hyMem t (Or.inl hy)
   apply connectedComponentIn_eq
@@ -92,7 +92,7 @@ private theorem connectedComponentIn_vertical_segment (S : Frame k d) {u : Weigh
     rintro _ ⟨τ, -, rfl⟩
     exact (frame_sheet_continuousAt S u (T := ⟨y, τ⟩) hl i).continuousWithinAt
   have hm : ∀ T ∈ (fun τ : ℝ => (⟨y, τ⟩ : ℂ)) '' Icc τ₁ τ₂,
-      (T, S.Y i (u, T.re, T.im)) ∈ u.saturated_of_lift_base (ball β r \ {β}) := by
+      (T, S.Y i (u, T.re, T.im)) ∈ u.separableRootLocus (ball β r \ {β}) := by
     rintro _ ⟨τ, hτ', rfl⟩
     exact mem_curve_punctured_ball hreg hBallRect (hUniformBound14 τ hτ') (fun he => hy (congrArg Complex.re he)) (is_root_frame_y_of_regular_line S u hl i)
   exact graph_mem_connectedComponentIn hP hc hm ⟨τ₁, ⟨le_rfl, hτ⟩, rfl⟩ ⟨τ₂, ⟨hτ, le_rfl⟩, rfl⟩
@@ -101,8 +101,8 @@ private theorem connectedComponentIn_horizontal_seg (S : Frame k d) {u : Weighte
     (hreg : ∀ x ∈ Icc a b, ∀ t, x ≠ β.re ∨ t ∈ Icc h h' \ {β.im} → IsSeparableAt u x t)
     (hBallRect : ∀ T ∈ ball β r, T.re ∈ Ioo a b ∧ T.im ∈ Ioo h h') {x₁ x₂ τ : ℝ} (hadm : IsSeparableRectangle u x₁ x₂ τ)
     (hτ : τ ≠ β.im) (hUniformBound14 : ∀ y ∈ Icc x₁ x₂, (⟨y, τ⟩ : ℂ) ∈ ball β r) (i : Fin k) :
-    connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x₁, τ⟩, S.Y i (u, x₁, τ)) =
-      connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x₂, τ⟩, S.Y (S.M u x₁ x₂ τ i) (u, x₂, τ)) := by
+    connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x₁, τ⟩, S.Y i (u, x₁, τ)) =
+      connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x₂, τ⟩, S.Y (S.M u x₁ x₂ τ i) (u, x₂, τ)) := by
   obtain ⟨η, hη, hEtaProp, h₁, h₂⟩ := S.cross u x₁ x₂ τ i hadm
   apply connectedComponentIn_eq
   have hP : IsPreconnected ((fun y : ℝ => (⟨y, τ⟩ : ℂ)) '' Icc x₁ x₂) :=
@@ -110,10 +110,10 @@ private theorem connectedComponentIn_horizontal_seg (S : Frame k d) {u : Weighte
   have hc : ContinuousOn (fun T : ℂ => η T.re) ((fun y : ℝ => (⟨y, τ⟩ : ℂ)) '' Icc x₁ x₂) :=
     hη.comp Complex.continuous_re.continuousOn (by rintro _ ⟨y, hy, rfl⟩; exact hy)
   have hm : ∀ T ∈ (fun y : ℝ => (⟨y, τ⟩ : ℂ)) '' Icc x₁ x₂,
-      (T, η T.re) ∈ u.saturated_of_lift_base (ball β r \ {β}) := by
+      (T, η T.re) ∈ u.separableRootLocus (ball β r \ {β}) := by
     rintro _ ⟨y, hy, rfl⟩
     exact mem_curve_punctured_ball hreg hBallRect (hUniformBound14 y hy) (fun he => hτ (congrArg Complex.im he)) (hEtaProp y hy)
-  have key : ((⟨x₂, τ⟩ : ℂ), η x₂) ∈ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x₁, τ⟩, η x₁) :=
+  have key : ((⟨x₂, τ⟩ : ℂ), η x₂) ∈ connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x₁, τ⟩, η x₁) :=
     graph_mem_connectedComponentIn hP hc hm ⟨x₁, ⟨le_rfl, hadm.1⟩, rfl⟩ ⟨x₂, ⟨hadm.1, le_rfl⟩, rfl⟩
   rw [h₁, h₂] at key
   exact key
@@ -125,7 +125,7 @@ theorem mem_connectedComponentIn_left_cycle (hC : FrameMonodromyProps) (S : Fram
     (hBallRect : ∀ T ∈ ball β r, T.re ∈ Ioo a b ∧ T.im ∈ Ioo h h') {x t : ℝ} (hx : x < β.re)
     (hT : (⟨x, t⟩ : ℂ) ∈ ball β r) {j j' : Fin k}
     (hj : ((S.M u a b h)⁻¹ * S.M u a b h').SameCycle j j') :
-    (⟨x, t⟩, S.Y j' (u, x, t)) ∈ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x, t⟩, S.Y j (u, x, t)) := by
+    (⟨x, t⟩, S.Y j' (u, x, t)) ∈ connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x, t⟩, S.Y j (u, x, t)) := by
   have hr : 0 ≤ r := (dist_nonneg.trans_lt (mem_ball.mp hT)).le
   obtain ⟨s, hsAbs, hSqSum3⟩ := exists_im_margin_in_ball hT
   have hs : 0 < s := (abs_nonneg _).trans_lt hsAbs
@@ -142,8 +142,8 @@ theorem mem_connectedComponentIn_left_cycle (hC : FrameMonodromyProps) (S : Fram
     hb1.1.1.le hx (by linarith) hb2.1.2.le (by linarith) hb2.2.2.le
   have hNonzero5 : x ≠ β.re := hx.ne
   have hx2Ne : x₂ ≠ β.re := by linarith
-  have step : ∀ i, connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x, t⟩, S.Y i (u, x, t)) =
-      connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β}))
+  have step : ∀ i, connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x, t⟩, S.Y i (u, x, t)) =
+      connectedComponentIn (u.separableRootLocus (ball β r \ {β}))
         (⟨x, t⟩, S.Y (((S.M u a b h')⁻¹ * S.M u a b h) i) (u, x, t)) := by
     intro i
     have e1 := connectedComponentIn_vertical_segment S hreg hBallRect hNonzero5 (τ₁ := β.im - s) (τ₂ := t) (by linarith)
@@ -163,8 +163,8 @@ theorem mem_connectedComponentIn_left_cycle (hC : FrameMonodromyProps) (S : Fram
     rfl
   have hj' : ((S.M u a b h')⁻¹ * S.M u a b h).SameCycle j j' := by
     rw [← Equiv.Perm.sameCycle_inv, mul_inv_rev, inv_inv]; exact hj
-  have hR := rel_of_sameCycle (R := fun i i' => connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β}))
-      (⟨x, t⟩, S.Y i (u, x, t)) = connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x, t⟩, S.Y i' (u, x, t)))
+  have hR := rel_of_sameCycle (R := fun i i' => connectedComponentIn (u.separableRootLocus (ball β r \ {β}))
+      (⟨x, t⟩, S.Y i (u, x, t)) = connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x, t⟩, S.Y i' (u, x, t)))
     ⟨fun _ => rfl, Eq.symm, Eq.trans⟩ _ step hj'
   have hl : ∀ τ, IsSeparableAt u x τ := fun τ => hreg x (Ioo_subset_Icc_self hb1.1) τ (Or.inl hNonzero5)
   rw [hR]
@@ -178,7 +178,7 @@ theorem mem_connectedComponentIn_right_cycle (hC : FrameMonodromyProps) (S : Fra
     (hBallRect : ∀ T ∈ ball β r, T.re ∈ Ioo a b ∧ T.im ∈ Ioo h h') {x t : ℝ} (hx : β.re < x)
     (hT : (⟨x, t⟩ : ℂ) ∈ ball β r) {j j' : Fin k}
     (hj : (S.M u a b h' * (S.M u a b h)⁻¹).SameCycle j j') :
-    (⟨x, t⟩, S.Y j' (u, x, t)) ∈ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x, t⟩, S.Y j (u, x, t)) := by
+    (⟨x, t⟩, S.Y j' (u, x, t)) ∈ connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x, t⟩, S.Y j (u, x, t)) := by
   have hr : 0 ≤ r := (dist_nonneg.trans_lt (mem_ball.mp hT)).le
   obtain ⟨s, hsAbs, hSqSum3⟩ := exists_im_margin_in_ball hT
   have hs : 0 < s := (abs_nonneg _).trans_lt hsAbs
@@ -195,8 +195,8 @@ theorem mem_connectedComponentIn_right_cycle (hC : FrameMonodromyProps) (S : Fra
     hb1.1.1.le (by linarith) hx hb2.1.2.le (by linarith) hb2.2.2.le
   have hNonzero5 : x ≠ β.re := hx.ne'
   have hxLeftNe : x₁ ≠ β.re := by linarith
-  have step : ∀ i, connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x, t⟩, S.Y i (u, x, t)) =
-      connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β}))
+  have step : ∀ i, connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x, t⟩, S.Y i (u, x, t)) =
+      connectedComponentIn (u.separableRootLocus (ball β r \ {β}))
         (⟨x, t⟩, S.Y ((S.M u a b h' * (S.M u a b h)⁻¹) i) (u, x, t)) := by
     intro i
     have e1 := connectedComponentIn_vertical_segment S hreg hBallRect hNonzero5 (τ₁ := β.im - s) (τ₂ := t) (by linarith)
@@ -214,8 +214,8 @@ theorem mem_connectedComponentIn_right_cycle (hC : FrameMonodromyProps) (S : Fra
       (S.M u a b h' ((S.M u a b h)⁻¹ i))
     rw [← e1, ← e2, hVerticalFull, hHorizontal, ← hVertical3]
     rfl
-  have hR := rel_of_sameCycle (R := fun i i' => connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β}))
-      (⟨x, t⟩, S.Y i (u, x, t)) = connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x, t⟩, S.Y i' (u, x, t)))
+  have hR := rel_of_sameCycle (R := fun i i' => connectedComponentIn (u.separableRootLocus (ball β r \ {β}))
+      (⟨x, t⟩, S.Y i (u, x, t)) = connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x, t⟩, S.Y i' (u, x, t)))
     ⟨fun _ => rfl, Eq.symm, Eq.trans⟩ _ step hj
   have hl : ∀ τ, IsSeparableAt u x τ := fun τ => hreg x (Ioo_subset_Icc_self hb2.1) τ (Or.inl hNonzero5)
   rw [hR]

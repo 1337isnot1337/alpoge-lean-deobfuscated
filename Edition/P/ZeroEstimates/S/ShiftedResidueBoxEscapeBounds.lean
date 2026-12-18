@@ -85,12 +85,12 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : Setup2 L} {�
 
 theorem prob_coords_out_of_window_le (T : w.BranchCertificate ω Y ζ) (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [NeZero N'] (hY : 2 ≤ Y)
     (hN : 2 ≤ N') {Q : ℕ} (hQ : 0 < Q) (hQq : Q ≤ Y * N') {t : ℝ} {u u' : 𝓞 L}
-    (hb : ∀ o j, (|(w.right_independent_of_basis_change β).repr (u * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ t * ((Y : ℝ) * N') ∧
-      (|(w.right_independent_of_basis_change β).repr (u' * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ t * ((Y : ℝ) * N')) :
-    prob (fun o => ¬ ∀ j, (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j ∧
-             (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ)) ∧
-      (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j ∧
-        (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ≤
+    (hb : ∀ o j, (|(w.galoisConjugateBasis β).repr (u * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ t * ((Y : ℝ) * N') ∧
+      (|(w.galoisConjugateBasis β).repr (u' * T.scaledDifferenceQuotient β N' o) j| : ℝ) ≤ t * ((Y : ℝ) * N')) :
+    prob (fun o => ¬ ∀ j, (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j ∧
+             (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ)) ∧
+      (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j ∧
+        (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ≤
       2 * Fintype.card w.D * (2 * t + Q / ((Y : ℝ) * N')) := by
   classical
   have hYPos : (0 : ℝ) < Y := by exact_mod_cast (show 0 < Y by omega)
@@ -98,10 +98,10 @@ theorem prob_coords_out_of_window_le (T : w.BranchCertificate ω Y ζ) (β : L �
   have hq : (0 : ℝ) < (Y : ℝ) * N' := mul_pos hYPos hNPos
   rcases lt_or_ge t 0 with ht | ht
   · by_cases hD : IsEmpty w.D
-    · have h0 : prob (fun o => ¬ ∀ j, (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j ∧
-          (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ)) ∧
-          (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j ∧
-          (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) = 0 := by
+    · have h0 : prob (fun o => ¬ ∀ j, (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j ∧
+          (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ)) ∧
+          (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j ∧
+          (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) = 0 := by
         unfold prob
         simp [IsEmpty.forall_iff]
       rw [h0, Fintype.card_eq_zero]
@@ -111,54 +111,54 @@ theorem prob_coords_out_of_window_le (T : w.BranchCertificate ω Y ζ) (β : L �
       obtain ⟨o⟩ := nonempty_of_isProbabilityMeasure (pairConsistencyIndicator)
       have h1 := (hb o j).1
       have h2 : t * ((Y : ℝ) * N') < 0 := mul_neg_of_neg_of_pos ht hq
-      linarith [abs_nonneg ((((w.right_independent_of_basis_change β).repr (u * T.scaledDifferenceQuotient β N' o) j : ℤ)) : ℝ)]
+      linarith [abs_nonneg ((((w.galoisConjugateBasis β).repr (u * T.scaledDifferenceQuotient β N' o) j : ℤ)) : ℝ)]
   · set a := t * ((Y : ℝ) * N') with hAEq6
     have ha : 0 ≤ a := mul_nonneg ht hq.le
-    have hReprFalse : ∀ o j, (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j =
-        ((T.firstBranchVector β N' o j).val : ℤ) + (w.right_independent_of_basis_change β).repr (u * T.scaledDifferenceQuotient β N' o) j := by
+    have hReprFalse : ∀ o j, (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j =
+        ((T.firstBranchVector β N' o j).val : ℤ) + (w.galoisConjugateBasis β).repr (u * T.scaledDifferenceQuotient β N' o) j := by
       intro o j
-      change (w.right_independent_of_basis_change β).repr (lift2 (w.right_independent_of_basis_change β) (T.firstBranchVector β N' o) + u * T.scaledDifferenceQuotient β N' o) j = _
+      change (w.galoisConjugateBasis β).repr (lift2 (w.galoisConjugateBasis β) (T.firstBranchVector β N' o) + u * T.scaledDifferenceQuotient β N' o) j = _
       rw [map_add, Finsupp.add_apply, repr_integerLift]
-    have hReprTrue : ∀ o j, (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j =
-        ((T.secondBranchVector β N' o j).val : ℤ) + (w.right_independent_of_basis_change β).repr (u' * T.scaledDifferenceQuotient β N' o) j := by
+    have hReprTrue : ∀ o j, (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j =
+        ((T.secondBranchVector β N' o j).val : ℤ) + (w.galoisConjugateBasis β).repr (u' * T.scaledDifferenceQuotient β N' o) j := by
       intro o j
-      change (w.right_independent_of_basis_change β).repr (lift2 (w.right_independent_of_basis_change β) (T.secondBranchVector β N' o) + u' * T.scaledDifferenceQuotient β N' o) j = _
+      change (w.galoisConjugateBasis β).repr (lift2 (w.galoisConjugateBasis β) (T.secondBranchVector β N' o) + u' * T.scaledDifferenceQuotient β N' o) j = _
       rw [map_add, Finsupp.add_apply, repr_integerLift]
     have hcast : (((Y * N' : ℕ) : ℝ)) = (Y : ℝ) * N' := by push_cast; ring
-    have hProbFalse : ∀ j, prob (fun o => ¬ (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j ∧
-        (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ≤
+    have hProbFalse : ∀ j, prob (fun o => ¬ (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j ∧
+        (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ≤
         (2 * a + Q) / ((Y : ℝ) * N') := by
       intro j
       simp only [hReprFalse]
       have hX : Uniform2 (fun o => T.firstBranchVector β N' o j) :=
         ZeroEstimates.nondegenerate_coord12 (E := fun j o => T.firstBranchVector β N' o j) (T.first_branch_nondegenerate β hY hN) j
-      have := prob_shift_out_of_window_le (q := Y * N') hX (s := fun o => (w.right_independent_of_basis_change β).repr (u * T.scaledDifferenceQuotient β N' o) j) ha hQ
+      have := prob_shift_out_of_window_le (q := Y * N') hX (s := fun o => (w.galoisConjugateBasis β).repr (u * T.scaledDifferenceQuotient β N' o) j) ha hQ
         (fun o => (hb o j).1)
       rwa [hcast] at this
-    have hProbTrue : ∀ j, prob (fun o => ¬ (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j ∧
-        (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ≤
+    have hProbTrue : ∀ j, prob (fun o => ¬ (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j ∧
+        (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ≤
         (2 * a + Q) / ((Y : ℝ) * N') := by
       intro j
       simp only [hReprTrue]
       have hX : Uniform2 (fun o => T.secondBranchVector β N' o j) :=
         ZeroEstimates.nondegenerate_coord12 (E := fun j o => T.secondBranchVector β N' o j) (T.second_branch_nondegenerate β hY hN) j
-      have := prob_shift_out_of_window_le (q := Y * N') hX (s := fun o => (w.right_independent_of_basis_change β).repr (u' * T.scaledDifferenceQuotient β N' o) j) ha hQ
+      have := prob_shift_out_of_window_le (q := Y * N') hX (s := fun o => (w.galoisConjugateBasis β).repr (u' * T.scaledDifferenceQuotient β N' o) j) ha hQ
         (fun o => (hb o j).2)
       rwa [hcast] at this
     calc _ ≤ prob (fun o => ∃ j ∈ (Finset.univ : Finset w.D),
-          (¬ (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j ∧
-            (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ∨
-          (¬ (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j ∧
-            (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ)))) := by
+          (¬ (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j ∧
+            (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ∨
+          (¬ (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j ∧
+            (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ)))) := by
           unfold prob
           refine measureReal_mono (fun o ho => ?_)
           obtain ⟨j, hj⟩ := not_forall.mp ho
           exact ⟨j, Finset.mem_univ _, not_and_or.mp hj⟩
       _ ≤ ∑ j ∈ (Finset.univ : Finset w.D), prob (fun o =>
-          (¬ (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j ∧
-            (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ∨
-          (¬ (0 ≤ (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j ∧
-            (w.right_independent_of_basis_change β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ)))) := by
+          (¬ (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j ∧
+            (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (false, u) o) j < ((Y * N' / Q * Q : ℕ) : ℤ))) ∨
+          (¬ (0 ≤ (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j ∧
+            (w.galoisConjugateBasis β).repr (T.affineBranchValue β N' (true, u') o) j < ((Y * N' / Q * Q : ℕ) : ℤ)))) := by
           unfold prob
           refine (measureReal_mono (fun o ho => ?_) (measure_ne_top _ _)).trans (measureReal_biUnion_finset_le _ _)
           obtain ⟨j, hj, hB⟩ := ho

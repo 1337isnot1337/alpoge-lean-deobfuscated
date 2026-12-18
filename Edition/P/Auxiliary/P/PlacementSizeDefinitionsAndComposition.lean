@@ -73,7 +73,7 @@ lemma HasPlacementSize.shiftPlacement {Good : (J → C → F) → Prop} {φ : (J
     rw [sub_add_cancel] at e2; rw [e, e2]
 
 def leftOutputKeys {O G : Type} [Fintype O] (Ψ : O → Option (G × (J' ⊕ P))) (c : O → C → F) (o : G × J') (t : C) : F :=
-  routedValue2 (exists_int_lift_of_reduction Ψ) (c · t) o
+  routedValue2 (restrictLeft Ψ) (c · t) o
 
 lemma HasInvariantPlacementSize.composeLeft [Fintype C] [Fintype Kv] {Good : (BinaryVector T × J → C → F) → Prop} {OtherGrowthFunction : (BinaryVector T × J' → C → F) → Prop}
     {Ψ : (BinaryVector T × J → C → F) → BinaryVector T × J → Option (BinaryVector T × (J' ⊕ P))}
@@ -89,13 +89,13 @@ lemma HasInvariantPlacementSize.composeLeft [Fintype C] [Fintype Kv] {Good : (Bi
   let c : (BinaryVector T → (J ⊕ (Q ⊕ P)) × (C ⊕ Kv) → F) → BinaryVector T × J → C → F := fun x o t => x o.1 (.inl o.2, .inl t)
   have H2 := hasTranslationInvariantSize_of_unique_extension (q := fun x => (Good (c x) ∧ OtherGrowthFunction (leftOutputKeys (Ψ (c x)) (c x))) ∧ ∀ g p r,
       x g (.inr p, r) = routedValue2 (IndexSet.composeLeft (Ψ (c x)) (leftMap2 (leftOutputKeys (Ψ (c x)) (c x)))) (fun o => x o.1 (.inl o.2, r)) (g, p)) H
-    (fun x g coordIdx2 => routedValue2 (exists_int_lift_of_reduction (Ψ (c x))) (fun o => x o.1 (.inl o.2, coordIdx2.2)) (g, coordIdx2.1)) ?_
+    (fun x g coordIdx2 => routedValue2 (restrictLeft (Ψ (c x))) (fun o => x o.1 (.inl o.2, coordIdx2.2)) (g, coordIdx2.1)) ?_
   · rw [show card J' * (card C + card Kv) = card (J' × (C ⊕ Kv)) by simp]
     exact H2
   intro x b
   constructor
   · rintro ⟨⟨hG, h1⟩, hG', h2⟩
-    have hb : b = fun g coordIdx2 => routedValue2 (exists_int_lift_of_reduction (Ψ (c x))) (fun o => x o.1 (.inl o.2, coordIdx2.2)) (g, coordIdx2.1) := by
+    have hb : b = fun g coordIdx2 => routedValue2 (restrictLeft (Ψ (c x))) (fun o => x o.1 (.inl o.2, coordIdx2.2)) (g, coordIdx2.1) := by
       funext g coordIdx2
       rw [action_restrict_left]; exact h1 g (.inl coordIdx2.1) coordIdx2.2
     subst hb

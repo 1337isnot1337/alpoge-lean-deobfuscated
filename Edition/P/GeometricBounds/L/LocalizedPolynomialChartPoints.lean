@@ -97,7 +97,7 @@ private lemma aeval_mem_of_forall_mem2 {ξ : Fin n → K} (hξ : ∀ i, ξ i ∈
   exact Algebra.adjoin_le (range_subset_iff.2 hξ) h
 
 private lemma ComplexPoint.val_aeval4 (φ : ComplexPoint R) {ξ : Fin n → K} (hξ : ∀ i, ξ i ∈ R) (c : MvPolynomial (Fin n) k) :
-    φ.val (MvPolynomial.aeval ξ c) = MvPolynomial.aeval (φ.mul_vec_eq_of_cm_fixed_torsion ξ) c := by
+    φ.val (MvPolynomial.aeval ξ c) = MvPolynomial.aeval (φ.evalFamily ξ) c := by
   induction c using MvPolynomial.induction_on with
   | C a => simpa using φ.val_algebra_map2 a
   | add p q hp hq => rw [map_add, φ.val_add15 (aeval_mem_of_forall_mem2 hξ p) (aeval_mem_of_forall_mem2 hξ q), hp, hq, map_add]
@@ -116,7 +116,7 @@ private lemma polynomial_eval_mem {ξ : Fin n → K} {t : K} (hξ : ∀ i, ξ i 
     exact mul_mem (aeval_mem_of_forall_mem2 hξ a) (pow_mem ht m)
 
 private lemma ComplexPoint.val_polynomial_eval (φ : ComplexPoint R) {ξ : Fin n → K} {t : K} (hξ : ∀ i, ξ i ∈ R) (ht : t ∈ R)
-    (S : Polynomial (MvPolynomial (Fin n) k)) : φ.val (fractionEvalHom2 ξ t S) = complexEvalHom (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) S := by
+    (S : Polynomial (MvPolynomial (Fin n) k)) : φ.val (fractionEvalHom2 ξ t S) = complexEvalHom (φ.evalFamily ξ, φ.val t) S := by
   induction S using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, φ.val_add15 (polynomial_eval_mem hξ ht p) (polynomial_eval_mem hξ ht q), hp, hq, map_add]
   | monomial m a =>
@@ -253,26 +253,26 @@ section Embedding
 variable {ξ : Fin n → K} {t : K} {Δ : MvPolynomial (Fin n) k} {Z : PeriodRepresentation n}
 
 private lemma ComplexPoint.val_localized_polynomial_eval (φ : ComplexPoint (primitiveAlgebra ξ t Δ)) (S : Polynomial (MvPolynomial (Fin n) k)) :
-    φ.val (fractionEvalHom2 ξ t S) = complexEvalHom (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) S :=
+    φ.val (fractionEvalHom2 ξ t S) = complexEvalHom (φ.evalFamily ξ, φ.val t) S :=
   φ.val_polynomial_eval coord_mem_localized_algebra generator_mem_localized_algebra S
 
 private lemma ComplexPoint.val_discriminant_eq_complex_eval (φ : ComplexPoint (primitiveAlgebra ξ t Δ)) :
-    φ.val (MvPolynomial.aeval ξ Δ) = complexEvalHom (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) (C Δ) := by
+    φ.val (MvPolynomial.aeval ξ Δ) = complexEvalHom (φ.evalFamily ξ, φ.val t) (C Δ) := by
   rw [← φ.val_localized_polynomial_eval, fraction_eval_hom_const]
 
 private lemma ComplexPoint.complex_eval_discriminant_ne_zero (hDataZ : IsPrimitiveElementRepresentation ξ t Δ Z) (φ : ComplexPoint (primitiveAlgebra ξ t Δ)) :
-    complexEvalHom (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) (C Δ) ≠ 0 := by
+    complexEvalHom (φ.evalFamily ξ, φ.val t) (C Δ) ≠ 0 := by
   have hm : MvPolynomial.aeval ξ Δ ∈ primitiveAlgebra ξ t Δ := aeval_mem_of_forall_mem2 coord_mem_localized_algebra Δ
   have h := φ.val_mul45 hm inv_discriminant_mem_localized_algebra
   rw [mul_inv_cancel₀ (aeval_delta_ne_zero hDataZ), φ.val_one2, φ.val_discriminant_eq_complex_eval] at h
   exact left_ne_zero_of_mul_eq_one h.symm
 
 private lemma ComplexPoint.complex_eval_zero_of_eval_zero (φ : ComplexPoint (primitiveAlgebra ξ t Δ)) {S : Polynomial (MvPolynomial (Fin n) k)}
-    (hS : fractionEvalHom2 ξ t S = 0) : complexEvalHom (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) S = 0 := by
+    (hS : fractionEvalHom2 ξ t S = 0) : complexEvalHom (φ.evalFamily ξ, φ.val t) S = 0 := by
   rw [← φ.val_localized_polynomial_eval, hS, φ.val_zero2]
 
 private lemma ComplexPoint.val_eq_point_value (hDataZ : IsPrimitiveElementRepresentation ξ t Δ Z) (φ : ComplexPoint (primitiveAlgebra ξ t Δ)) (s : K) :
-    φ.val s = localizedEval2 hDataZ (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) s := by
+    φ.val s = localizedEval2 hDataZ (φ.evalFamily ξ, φ.val t) s := by
   by_cases hs : s ∈ primitiveAlgebra ξ t Δ
   · obtain ⟨⟨e, S⟩, h⟩ := exists_discriminant_power_repr hDataZ hs
     have hd := φ.complex_eval_discriminant_ne_zero hDataZ
@@ -284,9 +284,9 @@ private lemma ComplexPoint.val_eq_point_value (hDataZ : IsPrimitiveElementRepres
   · simp [localizedEval2, hs, φ.val_eq_zero_of_not_mem hs]
 
 private lemma is_embedding_point_coordinates (hDataZ : IsPrimitiveElementRepresentation ξ t Δ Z) :
-    IsEmbedding fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) := by
+    IsEmbedding fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.evalFamily ξ, φ.val t) := by
   let D : Set (ComplexVec n × ℂ) := {q | complexEvalHom q (C Δ) ≠ 0}
-  let F : ComplexPoint (primitiveAlgebra ξ t Δ) → D := fun φ => ⟨(φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t), φ.complex_eval_discriminant_ne_zero hDataZ⟩
+  let F : ComplexPoint (primitiveAlgebra ξ t Δ) → D := fun φ => ⟨(φ.evalFamily ξ, φ.val t), φ.complex_eval_discriminant_ne_zero hDataZ⟩
   let H : D → K → ℂ := fun q s => localizedEval2 hDataZ q.1 s
   have hG : (fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => fun s => φ.val s) = H ∘ F :=
     funext fun φ => funext fun s => φ.val_eq_point_value hDataZ s
@@ -316,7 +316,7 @@ section Range
 variable {ξ : Fin n → K} {t : K} {Δ : MvPolynomial (Fin n) k} {Z : PeriodRepresentation n}
 
 private lemma range_point_coordinates (hDataZ : IsPrimitiveElementRepresentation ξ t Δ Z) :
-    range (fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t)) = Z.periodPoints2 := by
+    range (fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.evalFamily ξ, φ.val t)) = Z.periodPoints2 := by
   obtain ⟨hdisc, ⟨P, hP, -, hKernelEq⟩, -⟩ := id hDataZ
   have hEvalEq : ∀ q : ComplexVec n × ℂ, MvPolynomial.eval q.1 Z.additional_joint_input_proof = complexEvalHom q (C Δ) := fun q => by
     rw [hdisc, complex_eval_C]

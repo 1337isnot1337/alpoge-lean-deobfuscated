@@ -17,7 +17,7 @@ open Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.Hei
 open Transfer4 (Lower2)
 open W (reindexRat CoordinateRankEmbedding)
 open scaleFactor5.SpecialPointStructure (basisChange_iff_entrywise)
-variable {D : Datum2} {U V : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {t : Vec2 D.n ℚ} {γ : IntGL D.n} {δ : SquareMatrix D.n ℚ} {M N d : ℕ} {f g : ℕ → ℕ}
+variable {D : Datum2} {U V : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {t : Vec2 D.n ℚ} {γ : IntGL D.n} {δ : SquareMatrix D.n ℚ} {M N d : ℕ} {f g : ℕ → ℕ}
 
 def PolynomiallyBounded (f : ℕ → ℕ) : Prop := ∃ p : Polynomial ℕ, ∀ T, f T = p.eval T
 theorem PolynomiallyBounded.id2 : PolynomiallyBounded fun T => T := ⟨.X, fun _ => Polynomial.eval_X.symm⟩
@@ -42,7 +42,7 @@ theorem equivariantBasisChanges_of_hom_det (h : D.Hom D δ) (d : Lower2 N δ) : 
 theorem reindex_fixed_of_kernel_fixed (h : ∀ b, ad D.L ℚ t *ᵥ b = 0 → δ *ᵥ b = b) (k : IsKilledByAd D x t) : reindexRat δ x = x := by
   exact (realSpan_le_iff (W := LinearMap.eqLocus (realMatrix δ).mulVecLin .id)).2 (fun b m => (realMatrix_mulVec_cast δ b).trans (congrArg countable_algebraicClosure_rat (h b m)))
     (scaleFactor5.SpecialPointStructure.nsmul_eq_zero_of_mem_kernel.2 x k)
-theorem complex_map_eq_real_map_ofReal (δ : SquareMatrix D.n ℚ) : hPowDiv2.hMem8 δ = (realMatrix δ).map Complex.ofReal := by
+theorem complex_map_eq_real_map_ofReal (δ : SquareMatrix D.n ℚ) : SubdataAndModularForms.hMem8 δ = (realMatrix δ).map Complex.ofReal := by
   exact Matrix.ext fun _ _ => (Complex.ofReal_ratCast _).symm
 theorem exists_integral_conjugate (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) (h : D.EquivariantBasisChanges D δ) (d : Lower2 N δ) (g : γ ∈ D.level2 (3 * N ^ 2)) :
     ∃ γ' ∈ D.level2 3, Transfer4.queryKey γ'.1 * δ = δ * Transfer4.queryKey γ.1 := by
@@ -83,8 +83,8 @@ theorem projector_det_of_translate (cn : EntrywiseAnalyticAt.ProjectiveThetaImag
 theorem lo {M' : ℕ} (a : M ∣ M') : D.level2 M' ≤ D.level2 M := by
   exact Subgroup.closure_mono fun _ h => ⟨h.1, sameValueAt_of_dvd a h.2⟩
 theorem mono17 {M' d' : ℕ} (h : leftKer D (D.level2 M') V y d) (a : M ∣ M') (b : d ≤ d') : leftKer D (D.level2 M) V y d' := by
-  exact fun k => hFamilyBound2.dimBound_mono (h k) (fun f m => ⟨m.1, fun γ c => m.2 γ (lo a c)⟩) le_rfl (Nat.mul_le_mul_right _ b)
-theorem copyIndex {S : Scheme2} (exceptionRateNNReal : hPowDiv2.ModelProjectiveEmbeddingBounds S) (c : hPowDiv2.hasBoundedRepresentationData D) : ∃ w r z Δ, CoordinateRankEmbedding D 3 w (r := r) z Δ := by
+  exact fun k => OrbitClosuresAndStabilizers.dimBound_mono (h k) (fun f m => ⟨m.1, fun γ c => m.2 γ (lo a c)⟩) le_rfl (Nat.mul_le_mul_right _ b)
+theorem copyIndex {S : Scheme2} (exceptionRateNNReal : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S) (c : SubdataAndModularForms.hasBoundedRepresentationData D) : ∃ w r z Δ, CoordinateRankEmbedding D 3 w (r := r) z Δ := by
   obtain ⟨_, _, _, h⟩ := exceptionRateNNReal D c D.n
   obtain ⟨_, _, _, _, _, _, _, _, c⟩ := c
   obtain ⟨w, e, -⟩ := (h D 1 ((killingMatrix2 D.L ℤ).det.natAbs + 3) 3 c.cut.chartData2.1 le_rfl ⟨⟨1, one_pos, by omega, fun i j => by
@@ -139,7 +139,7 @@ theorem gen (overflow_le_bucket_capacity : F.SpecialLieStructure) (o : D.Torsion
     have r' : π *ᵥ _ = 0 := z _ (pj _).1 (sub_sub_cancel ((N : ℚ) • _) (π *ᵥ _) ▸ sub_mem (Submodule.smul_mem _ _ s) (pj _).2)
     exact (natCast_smul_mem_iff hProjection).1 (sub_eq_zero.1 ((k t).1 n _ (by rw [r', sub_zero, mulVec_smul, r, smul_zero, add_zero])) ▸ (pj b).1)
 theorem leftLeaf (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (o : D.TorsionMatrixCompatibility U x) {a : Vec2 D.n ℤ} (p : LinearGroup.RationalSlTwoFrame D U a x) (hTorsionV : D.TorsionMatrixCompatibility V x)
-    (z : ∀ b, b ∈ V ↔ ad D.L ℚ (matrixCentralizer a) *ᵥ b = 0) (h : V ≤ U ⊔ D.lieCenter U) : D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) x = D.scheme_bound_of_auxiliary_inputs V x ∧ D.hFinMod (D.lieCenter U) x = D.hFinMod V x := by
+    (z : ∀ b, b ∈ V ↔ ad D.L ℚ (matrixCentralizer a) *ᵥ b = 0) (h : V ≤ U ⊔ D.lieCenter U) : D.subspaceSlice (D.lieCenter U) x = D.subspaceSlice V x ∧ D.hFinMod (D.lieCenter U) x = D.hFinMod V x := by
   have hCapacity3 := (overflow_le_bucket_capacity D U x o).2.2.2.1
   have le : D.lieCenter U ≤ V := fun b m => (z b).2 (mem_centralizer_iff2.1 m _ p.1)
   obtain ⟨s, t⟩ := (energyBounds D _ x hCapacity3).2.1 V hTorsionV fun w m => ⟨m.1, realSpan_le_realSpan_iff.2 le m.2⟩

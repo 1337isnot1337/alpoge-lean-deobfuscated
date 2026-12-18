@@ -160,7 +160,7 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
     have h1 := hinv g
     rw [h0, zero_mul] at h1
     exact zero_ne_one h1
-  have hNonzero : ∀ (κ : FrameExponentData Φ B s) (l₀ D₀ : ℕ), κ.auxiliary_structure_of_components 𝓜 l₀ D₀ v u ≠ 0 := fun κ l₀ D₀ =>
+  have hNonzero : ∀ (κ : FrameExponentData Φ B s) (l₀ D₀ : ℕ), κ.evalFrameMonomial 𝓜 l₀ D₀ v u ≠ 0 := fun κ l₀ D₀ =>
     mul_ne_zero (mul_ne_zero (pow_ne_zero _ (hVNe _)) (pow_ne_zero _ (hVNe _))) (Units.ne_zero _)
   obtain ⟨hD0, hHt, hz, hβ⟩ := hPAux F c t ϑ v u hdl hW heAux
   have hle : ∀ x : ℝ, x ≤ max (max C C') 0 → x * J ≤ max (max C C') 0 * J := fun x hx =>
@@ -169,15 +169,15 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
   let b' : FinitePlace F → 𝒞 := fun w => ⟨b w, (hb w).1⟩
   have hRatio : (fun f : 𝒞 => evalCoeffPoly c (Sum.elim t fun j => (u j : F)) ϑ (𝒜.β f) /
       evaluationHom2 c (Sum.elim t fun j => (u j : F)) 𝒜.D) =
-      fun f : 𝒞 => f.1.auxiliary_structure_of_components 𝓜 l D v u ^ tensorPow * v f.1.top ^ D' := by
+      fun f : 𝒞 => f.1.evalFrameMonomial 𝓜 l D v u ^ tensorPow * v f.1.top ^ D' := by
     funext f
     rw [hβ f]
-    simp only [FrameExponentData.auxiliary_structure_of_components, Units.val_pow_eq_pow_val]
+    simp only [FrameExponentData.evalFrameMonomial, Units.val_pow_eq_pow_val]
     ring
-  have hCombined := negative_local_log_sum_pow_mul_pow (fun f : 𝒞 => f.1.auxiliary_structure_of_components 𝓜 l D v u) (fun f : 𝒞 => v f.1.top)
+  have hCombined := negative_local_log_sum_pow_mul_pow (fun f : 𝒞 => f.1.evalFrameMonomial 𝓜 l D v u) (fun f : 𝒞 => v f.1.top)
     (fun f => hNonzero _ _ _) (fun f => hVNe _) tensorPow D' a' b'
-  have hS : negativeLocalLogSum (fun f : 𝒞 => f.1.auxiliary_structure_of_components 𝓜 l D v u) a' b' =
-      negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b := rfl
+  have hS : negativeLocalLogSum (fun f : 𝒞 => f.1.evalFrameMonomial 𝓜 l D v u) a' b' =
+      negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a b := rfl
   have hT : -(∑ g, logHeight₁ (v g)) ≤ negativeLocalLogSum (fun f : 𝒞 => v f.1.top) a' b' := by
     have := selected_local_log_sum_le_sum_log_height selected_place_height_bound v hVNe (fun w => (a w).top) (fun w => (b w).top)
     show -(∑ g, logHeight₁ (v g)) ≤ -(∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (v (a w).top)) +
@@ -204,7 +204,7 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
       evaluationHom2 c (Sum.elim t fun j => (u j : F)) 𝒜.D) a' b' := by
     rw [hRatio, hCombined, hS]
     have hDJNonneg : 0 ≤ (d : ℝ) * J := mul_nonneg hDPos.le hJNonneg
-    have h1 : (tensorPow : ℝ) * (d * J) ≤ tensorPow * negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b :=
+    have h1 : (tensorPow : ℝ) * (d * J) ≤ tensorPow * negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a b :=
       mul_le_mul_of_nonneg_left horder (Nat.cast_nonneg _)
     have h2 : (D' : ℝ) * -(∑ g, logHeight₁ (v g)) ≤ D' * negativeLocalLogSum (fun f : 𝒞 => v f.1.top) a' b' :=
       mul_le_mul_of_nonneg_left hT (Nat.cast_nonneg _)

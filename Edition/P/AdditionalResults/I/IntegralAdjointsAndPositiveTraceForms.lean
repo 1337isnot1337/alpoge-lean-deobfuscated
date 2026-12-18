@@ -70,15 +70,15 @@ theorem slot_degree_self_pos {E j a : Matrix ι ι ℝ} (hQ : (jᵀ * E).PosDef)
 
 variable {Γ : Type} [Group Γ]
 
-theorem scaled_adjoint_mem_hom {L : Scheme2 Γ ι} {χ : Γ → ProfiniteIntegers} {E : Matrix ι ι ℤ} {Δ : Subgroup Γ} (hinv : IsPolarizationForm2 χ L E)
+theorem scaled_adjoint_mem_hom {L : LatticeRepresentationData Γ ι} {χ : Γ → ProfiniteIntegers} {E : Matrix ι ι ℤ} {Δ : Subgroup Γ} (hinv : IsPolarizationForm2 χ L E)
     {a : Matrix ι ι ℤ} (ha : a ∈ Hom L L Δ) : scaledAdjoint E a ∈ Hom L L Δ := by
-  obtain ⟨-, ⟨fiberPerm, hQ⟩, hE⟩ := hinv
+  obtain ⟨-, ⟨hSkew, hQ⟩, hE⟩ := hinv
   refine ⟨?_, fun s hs => ?_⟩
   · have sym : (L.jᵀ * intMatrixCast4 ℝ E)ᵀ = L.jᵀ * intMatrixCast4 ℝ E := by
       have := hQ.1
       rwa [IsHermitian, conjTranspose_eq_transpose_of_trivial] at this
     have sk : (intMatrixCast4 ℝ E)ᵀ = -intMatrixCast4 ℝ E := by
-      rw [← domainActionMatrix_neg, ← fiberPerm]; ext; simp
+      rw [← domainActionMatrix_neg, ← hSkew]; ext; simp
     rw [transpose_mul, transpose_transpose, sk] at sym
     have hDomainJ : intMatrixCast4 ℝ E * L.j = -L.jᵀ * intMatrixCast4 ℝ E := by rw [Matrix.neg_mul, ← sym, Matrix.neg_mul, neg_neg]
     have hc : (intMatrixCast4 ℝ a)ᵀ * -L.jᵀ = -L.jᵀ * (intMatrixCast4 ℝ a)ᵀ := by
@@ -98,17 +98,17 @@ theorem scaled_adjoint_mem_hom {L : Scheme2 Γ ι} {χ : Γ → ProfiniteInteger
 end TorsionPoints2.P.IntegralAdjoints
 
 open Matrix TorsionPoints2.P.IntegralAdjoints in
-theorem TorsionPoints2.P.adjoin_eq_ev (hTorsionInput2 : TorsionPoints2.ApproximationStatement) : TorsionPoints2.AlgebraicExtensionZeroBound := by
+theorem TorsionPoints2.P.integral_adjoints_and_trace_nondegeneracy_of_base (hTorsionInput2 : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy := by
   intro Γ ι _ _ _ L χ E Δ hinv
   have hinv' := hinv
   obtain ⟨-, ⟨-, hQ⟩, -⟩ := hinv'
   have d : ((E.det : ℤ) : ℝ) = (intMatrixCast4 ℝ E).det := (Int.castRingHom ℝ).map_det E
-  have boundary_condition_of_approx : (intMatrixCast4 ℝ E).det ≠ 0 := fun h => by
+  have hDetNeZero : (intMatrixCast4 ℝ E).det ≠ 0 := fun h => by
     have := hQ.det_pos
     rw [det_mul, h, mul_zero] at this
     exact lt_irrefl _ this
   refine ⟨fun a ha => ⟨E.det.natAbs ^ 2, scaledAdjoint E a, ?_, scaled_adjoint_mem_hom hinv ha, ?_⟩, fun y hy h0 => ?_⟩
-  · have : E.det ≠ 0 := fun h => boundary_condition_of_approx (by rw [← d, h, Int.cast_zero])
+  · have : E.det ≠ 0 := fun h => hDetNeZero (by rw [← d, h, Int.cast_zero])
     exact pow_pos (Int.natAbs_pos.2 this) 2
   · have hm : ((E.det.natAbs ^ 2 : ℕ) : ℝ) = (intMatrixCast4 ℝ E).det ^ 2 := by
       rw [← d]; first | simp [sq_abs] | (push_cast; simp [sq_abs])

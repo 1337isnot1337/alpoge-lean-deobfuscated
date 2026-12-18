@@ -17,12 +17,12 @@ open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram)
 theorem A_one_comp_eq_succ2 {R : ℕ} (j : ℕ) : A 1 (A j R) = A (j + 1) R := by
   unfold A; rw [← Function.iterate_add_apply, Nat.add_comm]
 
-theorem compatibility_scale {F : ℕ → ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (g : GroundRelation F) : ProjectiveThetaImageInvariance (hxPolar F) := by
+theorem compatibility_scale {F : ℕ → ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (g : MonotoneWithAckermannLowerBound F) : ProjectiveThetaImageInvariance (hxPolar F) := by
   intro D R b h l
   have := equivalenceExtension.hcLe3 everyAtom.real_equivalence_extension h.1
   have : DomainSizeBound (hcLe3 h.1) D 0 := ⟨h⟩
   obtain ⟨-, -, -, -, C, c, hC, hg⟩ := cn D
-  have B : ContainsSpecialLinear2 (A 200 R) := (hcLe3 h.1).exists_model_with_given_periods 200
+  have B : ScaleAtLeast65536 (A 200 R) := (hcLe3 h.1).exists_model_with_given_periods 200
   have hALeB : A 1 (A 200 R) ≤ b := (A_one_comp_eq_succ2 200).trans_le ((A_iterate_le_iterate g R (j := 201) (i := 0) (k := 99)).trans (iterate_le_of_scale_le g l))
   have d1 : PointedDifferentialAlgebra (A 200 R) fun u : ℝ => (∀ y ∈ D.X, ‖y‖ * blockMinGram D y ≤ u ∧ ‖D.co D.y₀ y‖ ≤ u) ∧
       ∀ g, hasFamilySizeWithAdvice D g → ∀ i j, |g i j| ≤ u * (1 + ‖g *ᵥ D.y₀‖) ∧ |g⁻¹ i j| ≤ u * (1 + ‖g *ᵥ D.y₀‖) := predicate_bound_of_prod_unit (hcLe3 h.1) 200

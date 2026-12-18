@@ -126,7 +126,7 @@ private theorem total_degree_aeval_le_of_degree_le_one5 {α β F : Type} [CommRi
 
 private theorem reduce_T_of_specialization_ne_zero (hCut3 : CutOutInWeight2) {G G' : ℕ → ℕ} (hG : Lift G G') {g : ℕ} {σ F : Type} [Fintype σ]
     [DecidableEq σ] [Field F] [CharZero F] {S : SumProductState σ} {c : S.γ → F} {t : σ → F} (hS : S.Size2 g)
-    (hConductor4 : S.FieldInequalityAt c t) (H : MvPolynomial (S.U ⊕ S.T) ℤ) (hBounded41 : Bounded2 g H) (hEvalH7 : aeval (S.linear_combination_not_torsion c t) H = 0)
+    (hConductor4 : S.FieldInequalityAt c t) (H : MvPolynomial (S.U ⊕ S.T) ℤ) (hBounded41 : Bounded2 g H) (hEvalH7 : aeval (S.restrictedCoordinates c t) H = 0)
     (hμ : aeval (Sum.elim (fun a : S.U => C (c a)) X : S.U ⊕ S.T → MvPolynomial S.T F) H ≠ 0) :
     ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G' g) ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' = c j) ∧
       S'.T.card < S.T.card := by

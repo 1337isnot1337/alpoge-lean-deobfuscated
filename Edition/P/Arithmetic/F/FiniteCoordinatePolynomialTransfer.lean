@@ -14,9 +14,9 @@ open MvPolynomial V.SchemeSetting2 V.Vojta
 
 namespace UnimodularSectorStep
 
-lemma map_val6 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : ℕ → R) (p : SearchProcedure2) :
+lemma map_val6 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (x : ℕ → R) (p : SignedPolynomialCode) :
     φ (p.val x) = p.val (φ ∘ x) := by
-  simp only [SearchProcedure2.val, map_list_sum, List.map_map]
+  simp only [SignedPolynomialCode.val, map_list_sum, List.map_map]
   congr 1
   refine List.map_congr_left fun m _ => ?_
   obtain ⟨b, l⟩ := m
@@ -30,31 +30,31 @@ lemma select_coordinates_eq_if {R : Type} [Zero R] (T : List ℕ) (y : ℕ → R
     selectCoordinates T y j = if h : j < T.length then y (T.get ⟨j, h⟩) else 0 := by
   by_cases h : j < T.length <;> simp [selectCoordinates, List.getD_eq_getElem?_getD, h]
 
-def truncatedPolynomial2 (N : ℕ) (U : SearchProcedure2) : MvPolynomial (Fin N) ℤ := U.val fun j => if h : j < N then X ⟨j, h⟩ else 0
+def truncatedPolynomial2 (N : ℕ) (U : SignedPolynomialCode) : MvPolynomial (Fin N) ℤ := U.val fun j => if h : j < N then X ⟨j, h⟩ else 0
 
-def ev (N : ℕ) (U : SearchProcedure2) (η : ℕ → ℂ) : ℂ := U.val (selectCoordinates (List.range N) η)
+def ev (N : ℕ) (U : SignedPolynomialCode) (η : ℕ → ℂ) : ℂ := U.val (selectCoordinates (List.range N) η)
 
-lemma aeval_truncated_polynomial {R : Type} [CommRing R] (n : ℕ) (w : Fin n → R) (U : SearchProcedure2) :
+lemma aeval_truncated_polynomial {R : Type} [CommRing R] (n : ℕ) (w : Fin n → R) (U : SignedPolynomialCode) :
     aeval w (truncatedPolynomial2 n U) = U.val fun j => if h : j < n then w ⟨j, h⟩ else 0 := by
   have := map_val6 (aeval w).toRingHom (fun j => if h : j < n then (X ⟨j, h⟩ : MvPolynomial (Fin n) ℤ) else 0) U
-  refine this.trans (congrArg (fun y => SearchProcedure2.val y U) (funext fun j => ?_))
+  refine this.trans (congrArg (fun y => SignedPolynomialCode.val y U) (funext fun j => ?_))
   by_cases h : j < n <;> simp [h]
 
-lemma rename_fin_val_box_polynomial (n : ℕ) (U : SearchProcedure2) :
+lemma rename_fin_val_box_polynomial (n : ℕ) (U : SignedPolynomialCode) :
     rename Fin.val (truncatedPolynomial2 n U) = U.val (selectCoordinates (List.range n) (X : ℕ → MvPolynomial ℕ ℤ)) := by
   have := map_val6 (rename (R := ℤ) (Fin.val : Fin n → ℕ)).toRingHom
     (fun j => if h : j < n then (X ⟨j, h⟩ : MvPolynomial (Fin n) ℤ) else 0) U
-  refine this.trans (congrArg (fun y => SearchProcedure2.val y U) (funext fun j => ?_))
+  refine this.trans (congrArg (fun y => SignedPolynomialCode.val y U) (funext fun j => ?_))
   by_cases h : j < n <;> simp [h, representativeOrZero_range]
 
-lemma ev_eq_aeval_truncated_polynomial (N : ℕ) (U : SearchProcedure2) (η : ℕ → ℂ) : ev N U η = aeval (fun i : Fin N => η i) (truncatedPolynomial2 N U) := by
+lemma ev_eq_aeval_truncated_polynomial (N : ℕ) (U : SignedPolynomialCode) (η : ℕ → ℂ) : ev N U η = aeval (fun i : Fin N => η i) (truncatedPolynomial2 N U) := by
   rw [aeval_truncated_polynomial]
   unfold ev
   congr 1
   funext j
   by_cases h : j < N <;> simp [h, representativeOrZero_range]
 
-lemma ev_eq_zero_of_imported_below {N : ℕ} {η x : ℕ → ℂ} (h : PrefixSpecialises N η x) (U : SearchProcedure2) (hU : ev N U η = 0) : ev N U x = 0 := by
+lemma ev_eq_zero_of_imported_below {N : ℕ} {η x : ℕ → ℂ} (h : PrefixSpecialises N η x) (U : SignedPolynomialCode) (hU : ev N U η = 0) : ev N U x = 0 := by
   rw [ev_eq_aeval_truncated_polynomial] at hU ⊢; exact h _ hU
 
 lemma imported_below_trans {N : ℕ} {a b c : ℕ → ℂ} (h₁ : PrefixSpecialises N a b) (h₂ : PrefixSpecialises N b c) : PrefixSpecialises N a c :=
@@ -92,7 +92,7 @@ lemma is_standard_of_endomorphism (hD : DiophantineRelationClosure) (hV : Certif
     c.IsValidCertificate N T x :=
   is_standard_of_prefix_eq c hT h (hD.map hV.1.1 ((N, T), c) η σ hWitness)
 
-lemma bounded_relation_of_vanishing_code (hC : PolyFamilyClosure) (hB : PolynomialBoundProperties) {s : ℕ} {T : List ℕ} {x : ℕ → ℂ} (D : SearchProcedure2)
+lemma bounded_relation_of_vanishing_code (hC : PolyFamilyClosure) (hB : PolynomialBoundProperties) {s : ℕ} {T : List ℕ} {x : ℕ → ℂ} (D : SignedPolynomialCode)
     (hs : size D ≤ s) (h0 : D.val (selectCoordinates (List.range T.length) (X : ℕ → MvPolynomial ℕ ℤ)) ≠ 0)
     (hz : D.val (selectCoordinates T x) = 0) : IsExceptionalOn s T x := by
   refine ⟨truncatedPolynomial2 T.length D, fun hp => h0 ?_, (hB _ Unit _ _ _ 0).1 hs (hC.bounded D _ fun i => ?_), ?_⟩
@@ -101,7 +101,7 @@ lemma bounded_relation_of_vanishing_code (hC : PolyFamilyClosure) (hB : Polynomi
     · exact Or.inr ⟨⟨i, h⟩, by simp [h]⟩
     · exact Or.inl (by simp [h])
   · rw [aeval_truncated_polynomial]
-    refine (congrArg (fun y => SearchProcedure2.val y D) (funext fun j => ?_)).trans hz
+    refine (congrArg (fun y => SignedPolynomialCode.val y D) (funext fun j => ?_)).trans hz
     rw [select_coordinates_eq_if]
 
 lemma exists_list_of_witnesses {α β : Type} (S : List α) (p : α → β → Prop) (h : ∀ a ∈ S, ∃ b, p a b) :

@@ -35,7 +35,7 @@ theorem inverse {F : Type} [Field F] :
 
 theorem points (G : ℕ → ℕ) :
     UniformMordellCountSharp.Arithmetic.SmoothCurve.UniformPoints G ↔ _root_.ArithmeticCore.SmoothCurveData.RationalPointBoundByGenusAndDegree G :=
-  ⟨fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C => @h F one_le_I_two alpha_add_three_le_two_pow_I_two (toStatementSmoothCurve C), fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C => @h F one_le_I_two alpha_add_three_le_two_pow_I_two (toProofSmoothCurve C)⟩
+  ⟨fun h F instField instNumberField C => @h F instField instNumberField (toStatementSmoothCurve C), fun h F instField instNumberField C => @h F instField instNumberField (toProofSmoothCurve C)⟩
 
 theorem model_bound_definitions_eq :
     @UniformMordellCountSharp.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht ∧
@@ -50,11 +50,11 @@ theorem isModelIff {k K : Type} [Field k] [Field K] [Algebra k K] (G : Polynomia
 
 theorem model (G : ℕ → ℕ) :
     UniformMordellCountSharp.Arithmetic.SmoothCurve.UniformModel G ↔ _root_.ArithmeticCore.SmoothCurveData.ManyPointsGiveBoundedModel G :=
-  ⟨fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C hg hc =>
-    (@h F one_le_I_two alpha_add_three_le_two_pow_I_two (toStatementSmoothCurve C) hg hc).elim fun P a => a.elim fun t b => b.elim fun y c =>
+  ⟨fun h F instField instNumberField C hg hc =>
+    (@h F instField instNumberField (toStatementSmoothCurve C) hg hc).elim fun P a => a.elim fun t b => b.elim fun y c =>
       ⟨P, t, y, (isModelIff P t y).mp c.1, c.2⟩,
-   fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C hg hc =>
-    (@h F one_le_I_two alpha_add_three_le_two_pow_I_two (toProofSmoothCurve C) hg hc).elim fun P a => a.elim fun t b => b.elim fun y c =>
+   fun h F instField instNumberField C hg hc =>
+    (@h F instField instNumberField (toProofSmoothCurve C) hg hc).elim fun P a => a.elim fun t b => b.elim fun y c =>
       ⟨P, t, y, (isModelIff P t y).mpr c.1, c.2⟩⟩
 
 theorem target_matches : UniformMordellCountSharp.Model ↔ (type_of% @_root_.ArithmeticCore.SmoothCurveData.importedUniformModelTheorem) := by

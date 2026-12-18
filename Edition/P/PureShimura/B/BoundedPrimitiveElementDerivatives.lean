@@ -8,8 +8,8 @@ import P.PureShimura.G.GenericLinearProjectionsOfCones
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.FieldPredicate2
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A Filter Topology
+namespace PureShimura2.SubdataAndModularForms.FieldPredicate2
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A Filter Topology
 
 variable {A κ : Type} [Fintype κ] {Y : Set A} {z : A → κ → ℂ} {σ τ : Type} {d : ℕ}
 variable (Y z) in
@@ -48,7 +48,7 @@ theorem exists_scalar_mul_integral_poly [Fintype τ] [DecidableEq τ] (v : (Opti
   simp only [Function.comp_def, exists_injective_family_of_distinct_fibers]
   ring
 
-theorem normalize_with_positions {e Δ N : ℕ} [IsDomain (CoordinateRing5 Y 1 z)] (hd : DegreeBound4 Y 1 z e Δ) {Φ : (Fin (e + 1) → ℂ) → κ → ℂ} (h1 : AnalyticAt ℂ Φ 0)
+theorem exists_bounded_projection_with_nonzero_deriv {e Δ N : ℕ} [IsDomain (CoordinateRing5 Y 1 z)] (hd : DegreeBound4 Y 1 z e Δ) {Φ : (Fin (e + 1) → ℂ) → κ → ℂ} (h1 : AnalyticAt ℂ Φ 0)
     (h2 : Function.Injective (fderiv ℂ Φ 0)) (h3 : map Φ (𝓝 0) = 𝓝[transport2 Y 1 z] (Φ 0)) (h0 : Φ 0 ≠ 0) (hx : Φ 0 ∈ transport2 Y 1 z)
     (hδ : (e + 1) * (Δ * (e + 1) ^ e) = d) (hN : Fintype.card (ExponentOfDegree (Option (Fin (e + 1))) d) = N) :
     ∃ M : Option (Fin (e + 1)) × κ → ℕ, (∀ i, M i ≤ N * d + (d + N * d)) ∧ hNLeMul3 Y z (M ·) ∧ AlgebraicIndependent ℂ (someCoordinateClass Y z (M ·)) ∧
@@ -82,7 +82,7 @@ theorem normalize_with_positions {e Δ N : ℕ} [IsDomain (CoordinateRing5 Y 1 z
     simp only [linear_map_combination_eq_dot]
     exact IsPolynomialFunctionDegLe.sum2 _ fun μ => ((IsPolynomialFunctionDegLe.const (n := 0) _).mul (v1 k₁ μ)).mono (by simp)
   have nn := noether_of_nonzero_functional _ l1.continuous_level_four_map fun a ha => ⟨_, combination_isHomogeneous _, ev_eq_eval _ _ ▸ ha, r1 k₁ a⟩
-  obtain ⟨a₁, a1, a2⟩ := compare_of_coordinate_dependence h1 h2 h3 (p1.mul l1) (mul_ne_zero c2 hKeyFirst)
+  obtain ⟨a₁, a1, a2⟩ := exists_poly_ne_zero_and_loc h1 h2 h3 (p1.mul l1) (mul_ne_zero c2 hKeyFirst)
   have n1 := nn _ (right_ne_zero_of_mul a1)
   generalize Φ 0 = x₀ at *
   obtain ⟨hQLe19, b₀, complement_mul_add⟩ := eval_poly_degree_and_nonvanishing (∏ x ∈ (n1.eval2 (blockProjectionMatrix a₁ x₀ ∘ some)).toFinset.erase x₀, ∑ i, C (x i - x₀ i) * X i)
@@ -232,7 +232,7 @@ theorem joint_consequence_of_inputs [Fintype τ] [DecidableEq τ] {e Δ Q N : �
   · have := hInput5 M D hM w hPowLe56 ν
     rwa [hN] at this
 
-theorem discriminant_estimates_le_bound (N d k B W : ℝ) (n0 : 0 ≤ N) (d0 : 0 ≤ d) (hK6 : 0 ≤ k) (exists_injective_family_of_distinct_fibers : 0 ≤ B) (a1 : N ≤ W) (a2 : d ≤ W) (a3 : k ≤ W) (hBLeW : B ≤ W)
+theorem poly_le_pow_nine (N d k B W : ℝ) (n0 : 0 ≤ N) (d0 : 0 ≤ d) (hK6 : 0 ≤ k) (exists_injective_family_of_distinct_fibers : 0 ≤ B) (a1 : N ≤ W) (a2 : d ≤ W) (a3 : k ≤ W) (hBLeW : B ≤ W)
     (hTwoLeW : 2 ≤ W) : N + (d + d * (k * (N * d + (d + N * d)))) + N * (d * (k * (N * d + (d + N * d)) + B) + N) ≤ W ^ 9 := by
   have up : ∀ i ≤ 5, W ^ i ≤ W ^ 5 := fun i hi => pow_le_pow_right₀ (by linarith) hi
   have w0 : 0 ≤ W := by linarith
@@ -272,7 +272,7 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
   have hUNine : U + U * U ≤ U ^ 9 := le_trans (by nlinarith [Nat.mul_le_mul_right (U * U) (show 2 ≤ U by omega)])
     (Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ 9))
   rw [pow_one] at hDOne
-  have hW := discriminant_estimates_le_bound N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hPowLe56)
+  have hW := poly_le_pow_nine N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hPowLe56)
     (le_trans (Nat.cast_le.2 (by omega : d ≤ U)) hPowLe56) (by linarith) (by linarith) (by linarith)
   choose 𝒟 e1 e2 using fun y : Y => show ∃ 𝒟 : MvPolynomial κ ℂ, eval (z y) 𝒟 ≠ 0 ∧ 𝒟.IsHomogeneous (d - 1) ∧
       (∀ μ, IsBoundedAlgebraic (W ^ 9) (𝒟.coeff μ)) ∧ ∀ k f i (P Q : MvPolynomial κ ℂ), Int Y Set.univ k f z → P.IsHomogeneous (i + k) →
@@ -281,7 +281,7 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
     obtain ⟨Φ, p1, p2, hTwoPowAck, hFourSmul, hQuintic⟩ := hs y y.2
     have : IsDomain (CoordinateRing5 Y 1 z) := cone_ring_isDomain h.exists_torsion_mul_eval_ne_zero ⟨y, y.2⟩
     rw [← closure_eq_homogeneous_vanishing, ← p2] at hQuintic
-    obtain ⟨M, m1, hModelInput8, base_ad_cube_mul_vec, hDistinctBound, v, hMBound14, hProdNe10⟩ := normalize_with_positions h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
+    obtain ⟨M, m1, hModelInput8, base_ad_cube_mul_vec, hDistinctBound, v, hMBound14, hProdNe10⟩ := exists_bounded_projection_with_nonzero_deriv h.deg p1 hFourSmul hQuintic (p2 ▸ hTwoPowAck) (fun P hP => hP _ ⟨y, y.2, 1, by simp [p2]⟩) hδ hN
     obtain ⟨w, t1, t2, hwSpec⟩ := joint_consequence_of_inputs h hB (by omega) M _ m1 hN v hMBound14 _ hProdNe10
     exact ⟨_, by rw [eval_aeval_linearForm, ← p2, ← evalNoneDeriv_apply]; exact t2, aeval_linearForm_isHomogeneous _ (combination_isHomogeneous w).pderiv, fun μ => CramerKernelSpan.mono (hwSpec μ) (by push_cast; exact hW),
       exists_homogeneous_derivative_relation hModelInput8 base_ad_cube_mul_vec hDistinctBound (combination_isHomogeneous w) t1⟩
@@ -293,4 +293,4 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
   obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero ((hc ⟨y, hy⟩).symm.trans_ne (e1 ⟨y, hy⟩))
   exact ⟨j, right_ne_zero_of_mul hj⟩
 
-end PureShimura2.hPowDiv2.FieldPredicate2
+end PureShimura2.SubdataAndModularForms.FieldPredicate2

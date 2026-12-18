@@ -8,8 +8,8 @@ import P.AdditionalResults.G.GenericPointsAndFormMonomials
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2.GenericEvaluationAux
-open MvPolynomial Module BoundContext SupplementaryConditions SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas.GenericEvaluationAux
+open MvPolynomial Module BoundContext SupplementaryConditions SupportingContext.HeightAndValuationLemmas
 noncomputable section
 variable {L : Type} [Field L] {N : ℕ}
 
@@ -67,4 +67,4 @@ theorem eval_matrix_det_ne_zero {n m : ℕ} (g : Fin n → ProjPolynomial L N) (
     exact hLastCoeffNe hCoeffZero
 
 end
-end SupportingContext.ContainsSpecialLinear2.GenericEvaluationAux
+end SupportingContext.HeightAndValuationLemmas.GenericEvaluationAux

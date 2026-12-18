@@ -35,7 +35,7 @@ theorem exists_two_pow_between_self_and_double {X : ℝ} (hX : 1 ≤ X) : ∃ k 
     rw [pow_succ]
     linarith
 
-theorem eventual_base_mem : ∀ c' : ℕ, ∃ threshold3 : ℕ, ∀ ce : ℕ, threshold3 ≤ ce → ∃ c : ℕ, ∀ {B x bound12 Θ : ℝ} {sc : InfiniteDepthScaling} {h η : ℝ}
+theorem exists_dyadic_frame_of_admissibleDefect : ∀ c' : ℕ, ∃ threshold3 : ℕ, ∀ ce : ℕ, threshold3 ≤ ce → ∃ c : ℕ, ∀ {B x bound12 Θ : ℝ} {sc : InfiniteDepthScaling} {h η : ℝ}
     {M : ℕ} {z : ℝ} {σ : Type} [Fintype σ] {P : σ → WeightSystem} {m N : ℕ} {e : σ → ℕ}
     (hh : 0 < h) (hη : 0 < η) (eta_le_one_div_fifty : η ≤ 1 / 50), 1 ≤ x → admissibleDefect ce c c' B x bound12 Θ sc h η M → m ≤ sc.n →
     (∀ α, (P α).withinBounds m 0 (MatrixExpBound.topScaleIndex η)) → (Fintype.card σ : ℝ) ≤ Θ →

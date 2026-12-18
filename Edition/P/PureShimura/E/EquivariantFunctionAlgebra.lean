@@ -141,7 +141,7 @@ theorem vanishing_exp_span_differences (key : KeyVanishingStatement) {d e : Type
   rwa [one_smul, ← e] at this
 end
 variable {D : Datum2}
-theorem discriminant_estimates_le_bound (ch : N.BoundedFrobeniusPrime) {𝓡 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ)} (h : HasPolynomialCoordinates 𝓡 permutationTags) (P : MvPolynomial (Fin D.n) ℂ) :
+theorem exists_mem_eval_eq_zero_iff (ch : N.BoundedFrobeniusPrime) {𝓡 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ)} (h : HasPolynomialCoordinates 𝓡 permutationTags) (P : MvPolynomial (Fin D.n) ℂ) :
     ∃ F ∈ 𝓡, ∀ x ∈ D.X, MvPolynomial.eval (D.co D.y₀ x) P = 0 ↔ F x = 0 := by
   have a : BoundedEntries 𝓡 D.pm := by
     have := BoundedEntries.smul (𝓡.algebraMap_mem (2 : ℂ)⁻¹) fun i j => sub_mem (BoundedEntries.smul (𝓡.algebraMap_mem I) h.ad i j) (h.ad.mul h.ad i j)
@@ -167,7 +167,7 @@ theorem discriminant_estimates_le_bound (ch : N.BoundedFrobeniusPrime) {𝓡 : S
     rw [map_mul, MvPolynomial.eval_X, Pi.mul_apply, Pi.mul_apply, mul_mul_mul_comm, (i x m).2, Datum2.co, Matrix.inv_def,
       Ring.inverse_eq_inv', smul_mulVec, smul_comm, Pi.smul_apply, smul_eq_mul, mul_comm _⁻¹]
     exact congrArg _ (inv_mul_cancel_right₀ n _)
-theorem exists_exp_ad_eq (energyBounds : F.SubvarietyBasicProperties) {U y x} (h : D.TorsionMatrixCompatibility U y) (m : x ∈ D.scheme_bound_of_auxiliary_inputs U y) :
+theorem exists_exp_ad_eq (energyBounds : F.SubvarietyBasicProperties) {U y x} (h : D.TorsionMatrixCompatibility U y) (m : x ∈ D.subspaceSlice U y) :
     ∃ z ∈ project2 U, x = exp (ad D.L ℝ (ad D.L ℝ y *ᵥ z)) *ᵥ y := by
   have h0 := mem_periods_of_mem_domain h.1
   have k : ∀ y, D.TorsionMatrixCompatibility U y → ∀ v ∈ project2 U, twistMatrix D.L y *ᵥ v ∈ project2 U := fun y h v m => by

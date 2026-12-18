@@ -13,14 +13,14 @@ open Matrix Complex Filter Topology ProjectionAlgebra KillingDualReconstruction
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix finite_coord_valuations_below_one arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms integral_automorph_props)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
 open EntrywiseAnalyticAt (domainActionMatrix)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open ModularDescentOfCorrespondences (jetCorrespondence_congr jetCorrespondence_smul proportional_theta_at_correspondence slash_eq_of_congruence)
 namespace ChartAssembly.Assembly8
-variable {D : Datum2} {K : LocalAlgebraicChart D} {Y : PureShimuraBounds2.hBetaLe5.depth4 D} {N w : ℕ} {x y : Vec2 D.n ℝ} {c d : HasBoundedDuplicationModel D} {f g : ComplexFunction2 D} {ζ : ℂ} {e : SquareMatrix D.n ℝ}
+variable {D : Datum2} {K : LocalAlgebraicChart D} {Y : PureShimuraBounds2.ThetaCoordinateBounds.depth4 D} {N w : ℕ} {x y : Vec2 D.n ℝ} {c d : HasBoundedDuplicationModel D} {f g : ComplexFunction2 D} {ζ : ℂ} {e : SquareMatrix D.n ℝ}
   {u v : ℕ → SquareMatrix D.n ℤ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (it : ChartAnalyticityLaws) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (c2 : F.hTwoLeC) (un : PolyGrowthCongruentIsUnipotent) (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer)
-theorem first_index_card_le_two_pow_T (Y : PureShimuraBounds2.hBetaLe5.depth4 D) : ExpansionTermIndex 3 (Y.w 3) (Y.η 3) := (Y.bs 3 three_pos dvd_rfl).2
-theorem proportional_symm9 {κ : Type} {a b : κ → ℂ} : Orthogonal2 a b → Orthogonal2 b a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
-theorem proportional_trans8 {κ : Type} {a b c : κ → ℂ} : Orthogonal2 a b → Orthogonal2 b c → Orthogonal2 a c := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ =>
+theorem first_index_card_le_two_pow_T (Y : PureShimuraBounds2.ThetaCoordinateBounds.depth4 D) : ExpansionTermIndex 3 (Y.w 3) (Y.η 3) := (Y.bs 3 three_pos dvd_rfl).2
+theorem proportional_symm9 {κ : Type} {a b : κ → ℂ} : NonzeroScalarProportional a b → NonzeroScalarProportional b a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
+theorem proportional_trans8 {κ : Type} {a b c : κ → ℂ} : NonzeroScalarProportional a b → NonzeroScalarProportional b c → NonzeroScalarProportional a c := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ =>
   ⟨t * s, mul_ne_zero h' h, by rw [e', e, mul_smul]⟩
 include hBlockEnd
 include it in
@@ -39,7 +39,7 @@ theorem move (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBall
   refine ⟨d, by rw [d1, a1, b1]; rfl, d2.trans a2, fun l => (d3 _ _ _).1 (a3 l), fun l => jetCorrespondence_congr hBlockEnd ((d3 _ _ _).1 (hMulLeftLe l))
     ((it D _).2.2 _ _ ModularDescentOfCorrespondences.nhdsWithin_self isPreconnected_connectedComponentIn (fun y m => ⟨(g2 y m).elim fun _ k => k.1.2.1 ▸ Transport4.holomorphic hBlockEnd (k.2 l),
       (it D _).1.1 (h l).2.1.1 y m⟩) _ b.ok.2.1 ((Transport4.huSpec3 hBlockEnd (g1 l)).1 ((i _ _ _).1 (h l).2.2.2))) fun _ _ => rfl⟩
-theorem exists_principal_of_proportional (a : K.IsComponentwiseRelated c (Y.w 3) (Y.η 3) (Y.η 3)) (hx : x ∈ D.X) (b : Orthogonal2 (Y.η 3 x) (c.σ ∘ Y.η 3 c.y)) : ∃ δ ∈ D.level2 3, c.y' = act2 δ x :=
+theorem exists_principal_of_proportional (a : K.IsComponentwiseRelated c (Y.w 3) (Y.η 3) (Y.η 3)) (hx : x ∈ D.X) (b : NonzeroScalarProportional (Y.η 3 x) (c.σ ∘ Y.η 3 c.y)) : ∃ δ ∈ D.level2 3, c.y' = act2 δ x :=
   (first_index_card_le_two_pow_T Y).1.elim fun _ k => (k.1.sep _ hx _ c.ok.2.1).1 (proportional_trans8 b (proportional_symm9 (proportional_theta_at_correspondence hBlockEnd a)))
 include cn c2
 include un in
@@ -50,8 +50,8 @@ theorem target_matches (he : IsCompactFactorProjection D e) (a : K.IsComponentwi
   obtain rfl := linear_combination_not_torsion c2 b1 c.ok.1 (b2.symm.trans e2)
   exact jetCorrespondence_congr hBlockEnd ((hDistBound j f g).1 h) (fun x m => by rw [scaleFactor5.K.intSlash_eq_realSlash_cast, L.cast_integral_matrix_one, scaleFactor5.K.slash_one_apply cn m]) fun _ _ => rfl
 include it haStep
-theorem jet_row_reconstruction_of_inputs (hPos13 : 0 < N) (ModularTransformationAxioms : 3 ∣ N) (h : CombinedMaskIndex K Y ζ d v) {A γ β} (m : γ ∈ D.level2 3) (m' : β ∈ D.level2 3) (a : shift_invariant_of_le K Y d N 1 1 A 1)
-    (b : shift_invariant_of_le K Y d N 1 γ A β) : queryKey (ZMod N) (v N) * queryKey (ZMod N) γ.1 = queryKey (ZMod N) β.1 * queryKey (ZMod N) (v N) := by
+theorem jet_row_reconstruction_of_inputs (hPos13 : 0 < N) (ModularTransformationAxioms : 3 ∣ N) (h : CombinedMaskIndex K Y ζ d v) {A γ β} (m : γ ∈ D.level2 3) (m' : β ∈ D.level2 3) (a : ShiftedBasisRel K Y d N 1 1 A 1)
+    (b : ShiftedBasisRel K Y d N 1 γ A β) : queryKey (ZMod N) (v N) * queryKey (ZMod N) γ.1 = queryKey (ZMod N) β.1 * queryKey (ZMod N) (v N) := by
   obtain ⟨A', l, -⟩ := h.hIgnore N hPos13 ModularTransformationAxioms
   obtain ⟨β₁, p1, p2⟩ := l 1 (one_mem _)
   obtain rfl := indicator2 cn hPos13 ModularTransformationAxioms (one_mem _) (a.r hBlockEnd it haStep hPos13 ModularTransformationAxioms (one_mem _) (one_mem _) (p2.one2 cn hBlockEnd hPos13 ModularTransformationAxioms (isUnit_of_isAutomorphism (h.wr N hPos13).1) p1))
@@ -60,24 +60,24 @@ theorem jet_row_reconstruction_of_inputs (hPos13 : 0 < N) (ModularTransformation
 include finiteIndex
 theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordEval : discLiftingCriterion) (hk : LevelTransport) {N₀ : ℕ} (hPos13 : 0 < N₀) (H : KillingDualReconstruction.Assembly8.hasCoherentConjugatorFamily D e N₀) (he : IsCompactFactorProjection D e) :
     ∀ M (c : HasBoundedDuplicationModel D), 0 < M → 3 ∣ M → c.σ ζ = ζ →
-    (∀ i j, c.σ (e i j) = e i j) → ParameterFiberPair c.σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) → PureShimuraBounds2.hBetaLe5.TaggedIndex K Y (N₀ * M) c → ∃ u, CombinedMaskIndex K Y ζ c u ∧ sameValueAt M (u M) 1 := by
+    (∀ i j, c.σ (e i j) = e i j) → ParameterFiberPair c.σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) → PureShimuraBounds2.ThetaCoordinateBounds.TaggedIndex K Y (N₀ * M) c → ∃ u, CombinedMaskIndex K Y ζ c u ∧ sameValueAt M (u M) 1 := by
   intro M c M0 hNilComm z s T G
   obtain ⟨ν, t, hν⟩ := hk D K _ _ _ (first_index_card_le_two_pow_T Y) e c he s G.1 T
-  have nu : ∀ N, 0 < N → 3 ∣ N → ∀ f f', TaggedMatrixRank D (Y.w N) f → D.hFLe3 N (Y.w N) f' → K.J c (Y.w N) f f' → ∀ γ ∈ D.level2 3, ∀ β,
+  have nu : ∀ N, 0 < N → 3 ∣ N → ∀ f f', TaggedMatrixRank D (Y.w N) f → D.IsAutomorphicForm N (Y.w N) f' → K.J c (Y.w N) f f' → ∀ γ ∈ D.level2 3, ∀ β,
       ν N (castMap2 γ) = castMap2 β → K.J c (Y.w N) (EntrywiseAnalyticAt.certificateBoxes D γ (Y.w N) f) (EntrywiseAnalyticAt.certificateBoxes D β (Y.w N) f') := fun N a b f f' => by
     obtain ⟨j, k⟩ := (Y.bs N a b).1
     rw [k]
     intro p q r γ m β i
     have := hν N j f f' _ a b ((el D).2.2.1 γ m) p q r
     rwa [i, ModularDescentOfCorrespondences.slash_rat_cast_eq, ModularDescentOfCorrespondences.slash_rat_cast_eq] at this
-  have hShiftInvariant : ∀ N, 0 < N → 3 ∣ N → ∀ A B, shift_invariant_of_le K Y c N A 1 B 1 → ∀ γ ∈ D.level2 3, ∀ β ∈ D.level2 3, ν N (castMap2 γ) = castMap2 β → shift_invariant_of_le K Y c N A γ B β :=
+  have hShiftInvariant : ∀ N, 0 < N → 3 ∣ N → ∀ A B, ShiftedBasisRel K Y c N A 1 B 1 → ∀ γ ∈ D.level2 3, ∀ β ∈ D.level2 3, ν N (castMap2 γ) = castMap2 β → ShiftedBasisRel K Y c N A γ B β :=
     fun N a b A B p γ m β m' i l => jetCorrespondence_congr hBlockEnd (nu N a b _ _ (ModularDescentOfCorrespondences.growthRate cn haStep finiteIndex a (coordForm haStep a b (one_mem _) A l) m).2
       (coordForm haStep a b (one_mem _) B l) (p l) γ m β i) (fun x q => by rw [action_mulVec_compose cn m q, one_mul]) fun x q => by rw [action_mulVec_compose cn m' q, one_mul]
   obtain ⟨u, u1, hLeMul3, hUSpec⟩ := H M ν M0 hNilComm t fun γ m => by
     have a := mul_pos hPos13 M0
     have b := hNilComm.mul_left N₀
     obtain ⟨τ, hTauSpec, p⟩ := G.2 _ b dvd_rfl
-    have q : ∀ γ ∈ D.level2 3, shift_invariant_of_le K Y c (N₀ * M) 1 γ (τ • 1) γ := fun γ m l =>
+    have q : ∀ γ ∈ D.level2 3, ShiftedBasisRel K Y c (N₀ * M) 1 γ (τ • 1) γ := fun γ m l =>
       jetCorrespondence_congr hBlockEnd (p γ m l) (fun x _ => by rw [one_mulVec]; rfl) fun x _ => by rw [smul_mulVec, one_mulVec]; rfl
     obtain ⟨β, b1, b2⟩ := (t.int _ a b γ m).1
     have := sector_and_auxiliary_inputs cn c2 a b m b1 c.ok.1 ((q γ m).det cn hBlockEnd it haStep a b m)
@@ -90,7 +90,7 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
   have cg : ∀ γ ∈ D.level2 3, ∀ β, ν N (castMap2 γ) = castMap2 β → queryKey (ZMod N) (u N) * queryKey (ZMod N) γ.1 = queryKey (ZMod N) β.1 * queryKey (ZMod N) (u N) := fun γ m β i => by
     rw [← map_mul, ← map_mul]; exact sameValueAt_iff_reduce_eq.1 ((hUSpec N a).2.2 γ m β b i)
   have hAtZero3 := (Y.bs N a b).2.2.2.1
-  have : ∀ i, ∃ F, D.hFLe3 N (Y.w N) F ∧ K.J c (Y.w N) F (Y.η N · i) := fun i => by
+  have : ∀ i, ∃ F, D.IsAutomorphicForm N (Y.w N) F ∧ K.J c (Y.w N) F (Y.η N · i) := fun i => by
     obtain ⟨j, k⟩ := (Y.bs N a b).1
     have := (shiftedCoordEval D K _ _ _ (first_index_card_le_two_pow_T Y) e c he s G.1 T).1 j (Y.η N · i)
     rw [← k] at this
@@ -104,7 +104,7 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
     rw [this]; exact (mul_div_cancel₀ _ (pow_ne_zero _ (finite_coord_valuations_below_one cn (isAut_of_mem_congruence m) hy).1)).symm
   choose F f1 f2 using this
   obtain ⟨A, hA⟩ := exists_matrix_representation a b f1
-  have p : shift_invariant_of_le K Y c N A 1 1 1 := fun l => jetCorrespondence_congr hBlockEnd (f2 l) (fun x q => by rw [shifted_eq_of_principal cn a b (one_mem _) q, hA x q])
+  have p : ShiftedBasisRel K Y c N A 1 1 1 := fun l => jetCorrespondence_congr hBlockEnd (f2 l) (fun x q => by rw [shifted_eq_of_principal cn a b (one_mem _) q, hA x q])
     fun x q => by rw [shifted_eq_of_principal cn a b (one_mem _) q, one_mulVec]
   have q := hShiftInvariant N a b _ _ ((p.isUnit_and_invert cn hBlockEnd it haStep a b (one_mem _)).2 _ _ p)
   refine ⟨_, fun γ m => (t.int N a b γ m).1.imp fun β r => ⟨r.1, cg γ m β r.2, q γ m β r.1 r.2⟩, fun β m => ?_⟩
@@ -114,16 +114,16 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
   exact ⟨γ, g1, r ▸ cg γ g1 _ hDeltaEq, fun l => jetCorrespondence_congr hBlockEnd (q γ g1 _ m' hDeltaEq l) (fun _ _ => rfl) fun x hx => by rw [shifted_eq_of_reduce_eq cn a b m' m r hx]⟩
 
 include hcLe2 un
-theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBallsContractibleAndCovering) (shiftedCoordEval : discLiftingCriterion) (hk : LevelTransport)
+theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBallsContractibleAndCovering) (shiftedCoordEval : discLiftingCriterion) (hk : LevelTransport)
     (he : IsCompactFactorProjection D e) {N₀ : ℕ} (n0 : 0 < N₀) (mk : KillingDualReconstruction.Assembly8.hasCoherentConjugatorFamily D e N₀) (ζ : ℕ → ℂ) (hZetaProps : ∀ M, 0 < M → 3 ∣ M → IsAlgebraic ℚ (ζ M) ∧
-      ∀ σ : ℂ ≃+* ℂ, σ (ζ M) = ζ M → σ (ζ 3) = ζ 3 ∧ (∀ i j, σ (e i j) = e i j) ∧ ParameterFiberPair σ (PureShimuraBounds2.hBetaLe5.TaggedIndex K Y (N₀ * M))) :
+      ∀ σ : ℂ ≃+* ℂ, σ (ζ M) = ζ M → σ (ζ 3) = ζ 3 ∧ (∀ i j, σ (e i j) = e i j) ∧ ParameterFiberPair σ (PureShimuraBounds2.ThetaCoordinateBounds.TaggedIndex K Y (N₀ * M))) :
     ∃ C : D.ThetaFamilyData, C.r = Y.r ∧ C.θ ≍ Y.η ∧ C.ζ = ζ ∧ ∀ M, 0 < M → 3 ∣ M → ∀ T ∈ C.𝒯 M, T.card = 1 := by
-  obtain ⟨N₁, ι, _, γ, n1, hGammaMemN, hGammaSpec⟩ := exists_level_separating_family overflow_le_bucket_capacity rowSchedule f670928 flip_conjugate_holds D
+  obtain ⟨N₁, ι, _, γ, n1, hGammaMemN, hGammaSpec⟩ := exists_level_separating_family overflow_le_bucket_capacity rowSchedule hIdempotentExists flip_conjugate_holds D
   have X := exists_mask_index_congr_one (K := K) (Y := Y) (ζ := ζ 3) cn hBlockEnd it haStep c2 finiteIndex el shiftedCoordEval hk n0 mk he
-  have tt : ∀ {σ N}, ParameterFiberPair σ (PureShimuraBounds2.hBetaLe5.TaggedIndex K Y N) → ParameterFiberPair σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) := fun T y m =>
+  have tt : ∀ {σ N}, ParameterFiberPair σ (PureShimuraBounds2.ThetaCoordinateBounds.TaggedIndex K Y N) → ParameterFiberPair σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) := fun T y m =>
     ⟨(T y m).1.imp fun _ k => ⟨k.1, k.2.1, k.2.2.1⟩, (T y m).2.imp fun _ k => ⟨k.1, k.2.1, k.2.2.1⟩⟩
   have hExistsMask : ∀ M (σ : ℂ ≃+* ℂ), 0 < M → 3 ∣ M → σ (ζ M) = ζ M → ∀ y ∈ D.X, ∃ c u, c.σ = σ ∧ c.y = y ∧ CombinedMaskIndex K Y (ζ 3) c u ∧ sameValueAt M (u M) 1 ∧
-      Orthogonal2 (σ ∘ Y.η M y) (Y.η M c.y') := fun M σ a b s y m => by
+      NonzeroScalarProportional (σ ∘ Y.η M y) (Y.η M c.y') := fun M σ a b s y m => by
     have T := ((hZetaProps M a b).2 σ s).2.2
     obtain ⟨c, rfl, rfl, G⟩ := (T y m).1
     obtain ⟨u, u1, hLeMul3⟩ := X M c a b ((hZetaProps M a b).2 _ s).1 ((hZetaProps M a b).2 _ s).2.1 (tt T) G
@@ -132,12 +132,12 @@ theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.Spe
     exact ⟨c, u, rfl, rfl, u1, hLeMul3, proportional_symm9 (proportional_trans8 ⟨t, t0, rfl⟩ (proportional_theta_at_correspondence hBlockEnd (θ' := fun x => t • Y.η M x)
       fun i => jetCorrespondence_congr hBlockEnd (p 1 (one_mem _) i) (fun x q => slash_eq_of_congruence cn (hAtZero3 i) (one_mem _) q) fun x q =>
         congrArg (t * ·) (slash_eq_of_congruence cn (hAtZero3 i) (one_mem _) q)))⟩
-  have hMaskCompare : ∀ {c d u v} M, 0 < M → 3 ∣ M → CombinedMaskIndex K Y (ζ 3) c u → CombinedMaskIndex K Y (ζ 3) d v → ∀ A (β : ι → IntGL D.n), shift_invariant_of_le K Y d (N₁ * M) 1 1 A 1 →
-      (∀ i, β i ∈ D.level2 3 ∧ UniformPowerComparison K Y c _ (u (N₁ * M)) A (γ i) (β i) ∧ shift_invariant_of_le K Y d _ 1 (γ i) A (β i)) → sameValueAt M (u M) (v M) :=
+  have hMaskCompare : ∀ {c d u v} M, 0 < M → 3 ∣ M → CombinedMaskIndex K Y (ζ 3) c u → CombinedMaskIndex K Y (ζ 3) d v → ∀ A (β : ι → IntGL D.n), ShiftedBasisRel K Y d (N₁ * M) 1 1 A 1 →
+      (∀ i, β i ∈ D.level2 3 ∧ UniformPowerComparison K Y c _ (u (N₁ * M)) A (γ i) (β i) ∧ ShiftedBasisRel K Y d _ 1 (γ i) A (β i)) → sameValueAt M (u M) (v M) :=
     fun M a b p q A β r s => have a' := mul_pos n1 a
       sameValueAt_iff_reduce_eq.2 (((sameValueAt_iff_reduce_eq.1 (p.co M _ a' (dvd_mul_left _ _))).trans (sameValueAt_iff_reduce_eq.1 (hGammaSpec M _ _ (p.wr _ a') (q.wr _ a') fun i => ⟨_, (s i).2.1.1,
         jet_row_reconstruction_of_inputs cn hBlockEnd it haStep c2 a' (b.mul_left _) q (hGammaMemN i) (s i).1 r (s i).2.2⟩))).trans (sameValueAt_iff_reduce_eq.1 (q.co M _ a' (dvd_mul_left _ _))).symm)
-  have hMaskExists : ∀ {c u} N, 0 < N → 3 ∣ N → CombinedMaskIndex K Y (ζ 3) c u → ∃ A, ∃ β : ι → IntGL D.n, shift_invariant_of_le K Y c N 1 1 A 1 ∧
+  have hMaskExists : ∀ {c u} N, 0 < N → 3 ∣ N → CombinedMaskIndex K Y (ζ 3) c u → ∃ A, ∃ β : ι → IntGL D.n, ShiftedBasisRel K Y c N 1 1 A 1 ∧
       ∀ i, β i ∈ D.level2 3 ∧ UniformPowerComparison K Y c N (u N) A (γ i) (β i) := fun N a b p => by
     obtain ⟨A, l, -⟩ := p.hIgnore N a b
     choose β hβ using fun i => l _ (hGammaMemN i)
@@ -156,7 +156,7 @@ theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.Spe
       exact sameValueAt_iff_reduce_eq.2 ((sameValueAt_iff_reduce_eq.1 (p.co N _ a' (dvd_mul_left _ _))).trans (dropUnit (dvd_mul_left _ _) (sameValueAt_iff_reduce_eq.1
         (hMaskCompare _ a' b p q A β (fun l => k (r l)) fun i => ⟨(t i).1, (t i).2, fun l => k ((t i).2.2 l)⟩))))
   have hMaskSame : ∀ {c d u v} M, 0 < M → 3 ∣ M → d.σ = c.σ → d.y = c.y → CombinedMaskIndex K Y (ζ 3) c u → CombinedMaskIndex K Y (ζ 3) d v → sameValueAt M (v M) (u M) →
-      Orthogonal2 (Y.η M c.y') (Y.η M d.y') := fun {c d u v} M a b s t p q k => by
+      NonzeroScalarProportional (Y.η M c.y') (Y.η M d.y') := fun {c d u v} M a b s t p q k => by
     obtain ⟨i, u', one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux, second_cubic_bound_le_block_size⟩ := p.inv2 cn hBlockEnd it haStep
     obtain ⟨j, hFirstCond, hSum8, hStep53, hFixed53⟩ := scaled_second_constant_le_aux.mul hBlockEnd q (t.trans one_le_second_constant.symm)
     obtain ⟨δ, d1, d2, d3⟩ := hMaskRefl (by rw [hFirstCond, one_le_I_two, s]; exact c.σ.symm_trans_self) hFixed53

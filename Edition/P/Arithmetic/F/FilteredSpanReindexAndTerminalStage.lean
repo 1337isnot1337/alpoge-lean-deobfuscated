@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that reindexing preserves Witt weight bounds and combines filtered span
-monotonicity with stage factor estimates to derive the terminal stage coefficient bound.
+Bound the rescaling correction in the Witt filtration. Reindex the weighted spans, then
+combine their monotonicity with stage factor estimates to bound the terminal coefficients.
 -/
 
 import P.Arithmetic.W.WittDirectionalAndRescalingReductions
@@ -11,7 +11,7 @@ import P.Arithmetic.W.WittStageCoefficientBoundReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 section Truncated
@@ -370,7 +370,7 @@ theorem rename_mem_weight_at_least4 {κ κ' R : Type} [CommRing R] {n : ℕ} (f 
     {P : CoordPolynomial R fun _ : κ' => n}
     (hP : P ∈ weightAtLeast p (fun _ : κ' => n) R 1 γ) :
         rename (reindexWittCoord3 n f) P ∈ weightAtLeast p (fun _ : κ => n) R 1 γ := by
-  rw [mem_weightedDegGeOne] at hP ⊢
+  rw [mem_weightAtLeast_iff] at hP ⊢
   intro b hb
   obtain ⟨u, rfl, hu⟩ := coeff_rename_ne_zero _ P b (mem_support_iff.1 hb)
   rw [indexWeight_mapDomain_reindex]
@@ -394,7 +394,7 @@ end ArithmeticCore.FixedDegree2
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 namespace TerminalStageBoundReduction

@@ -8,7 +8,7 @@ import P.Arithmetic.F.FiniteShearInsertionIdentities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 theorem geodesic_profile_map_shear (hVar3 : profileCoordinateShear) {σ : Type} [Fintype σ] [DecidableEq σ] {B : Type} [Fintype B]
     (top bot : B → σ) (c : B → ℤ) (Z : σ → IntegerObservable) (z : σ → ℝ) (π ε : ℝ) (hs : SeparatedByPoints top bot) (hDataZ : JointLawApproximation Z z π)

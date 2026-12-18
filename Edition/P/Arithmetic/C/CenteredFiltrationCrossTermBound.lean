@@ -20,9 +20,9 @@ noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
 open AuxiliaryTheory MetricCone
 
-private theorem centered_add3 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
-  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
+private theorem centered_add3 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.centerByFirstMoment ⊞₂ v.centerByFirstMoment = (u ⊞₂ v).centerByFirstMoment := by
+  rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
+    Filtration2.translate2_translate2, Filtration2.firstMoment_box, neg_add_rev]
 
 private theorem quadratic_step_ineq {a v e s k δ : ℝ} (a0 : 0 ≤ a) (v0 : 0 ≤ v) (e0 : 0 ≤ e) (e1 : e ≤ 1) (hK6 : 0 ≤ k)
     (δ0 : 0 ≤ δ) (hNormSq13 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s)) (hcs : s ≤ e * a) :
@@ -39,15 +39,15 @@ private theorem quadratic_step_ineq {a v e s k δ : ℝ} (a0 : 0 ≤ a) (v0 : 0 
 theorem distanceReduction_holds : upperLengthReduction := by
   intro setup A d C J δ X Y q Λ p x T R k hB hR hk hx hxR hT hΛ hp hPosAux hδ hdist hb hX hY
   show (k : ℝ) * IsAdmissibleZeta.constrainedValue d q p T ≤ X + Y + C * R * Real.log (2 * R) +
-    J * (k * pairing2 (Filtration2.indicator2 T).center2 x.center2 + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.center2 + k))
+    J * (k * pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.centerByFirstMoment + k))
   have hX' : -IsAdmissibleZeta.localFiltrationValue d q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤ X := hX
   have hY' : IsAdmissibleZeta.localFiltrationValue d q Λ x ≤ Y := hY
-  have hLogMulDistLe : Real.log q * dist p Λ ≤ J * (norm2 x.center2 + δ) := hdist
-  have hb' : Real.log q * (A.pl q).b x Λ + J * norm2 x.center2 ^ 2 - δ * J * norm2 x.center2 ≤ Real.log q * (A.pl q).b x p := by
+  have hLogMulDistLe : Real.log q * dist p Λ ≤ J * (norm2 x.centerByFirstMoment + δ) := hdist
+  have hb' : Real.log q * (A.pl q).b x Λ + J * norm2 x.centerByFirstMoment ^ 2 - δ * J * norm2 x.centerByFirstMoment ≤ Real.log q * (A.pl q).b x p := by
     rw [← inner_self]; exact hb
   have hI : A.isFiniteBasic ((k : ℝ≥0) • Filtration2.indicator2 T) := (ArithmeticModel.isFiniteBasic.indicator2 hT).smul _
   have hIR : LocalModels.IsIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) R :=
-    ((EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
+    ((GrowthScaleModels.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
   have hEstimate13 := setup.exact.hEstimate13 A d q p hp
   have hind : IsAdmissibleZeta.localFiltrationValue d q p ((k : ℝ≥0) • Filtration2.indicator2 T) = -((k : ℝ) * IsAdmissibleZeta.constrainedValue d q p T) := by
     rw [hEstimate13.1 T (k : ℝ≥0), NNReal.coe_natCast]
@@ -55,24 +55,24 @@ theorem distanceReduction_holds : upperLengthReduction := by
       IsAdmissibleZeta.localFiltrationValue d q p x + IsAdmissibleZeta.localFiltrationValue d q p ((k : ℝ≥0) • Filtration2.indicator2 T) + C * R * Real.log (2 * R) :=
     hEstimate13.2 C x ((k : ℝ≥0) • Filtration2.indicator2 T) R hB hR hx hI hxR hIR
   have hlip : |IsAdmissibleZeta.localFiltrationValue d q p (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) - IsAdmissibleZeta.localFiltrationValue d q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T)| ≤
-      Real.log q * (norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 * dist p Λ) :=
+      Real.log q * (norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment * dist p Λ) :=
     (setup.exact.t2 A d q p Λ hp hΛ).2.1 _
   have hLipLower := (abs_le.1 hlip).1
   have hxp : IsAdmissibleZeta.localFiltrationValue d q p x = IsAdmissibleZeta.localFiltrationValue d q Λ x + Real.log q * ((A.pl q).b x Λ - (A.pl q).b x p) := by
     unfold IsAdmissibleZeta.localFiltrationValue; ring
-  have e1 : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
-    simpa using FourPointHeights.norm_truncation_le (EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator (M := A.M) T)
-  have hV : (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 = x.center2 ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).center2 := by
-    rw [← centered_add3, Filtration2.truncation_smul]
-  have hNormSq13 : norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ^ 2 =
-      norm2 x.center2 ^ 2 + (k : ℝ) ^ 2 * norm2 (Filtration2.indicator2 T).center2 ^ 2 + 2 * ((k : ℝ) * pairing2 (Filtration2.indicator2 T).center2 x.center2) := by
-    rw [hV, normOf_box_sq, normOf_smul, inner_smul_right2, inner_comm x.center2, NNReal.coe_natCast, mul_pow]
-  have hcs : pairing2 (Filtration2.indicator2 T).center2 x.center2 ≤ norm2 x.center2 * norm2 (Filtration2.indicator2 T).center2 :=
+  have e1 : norm2 (Filtration2.indicator2 T).centerByFirstMoment ≤ 1 := by
+    simpa using FourPointHeights.centered_norm_le_radius (GrowthScaleModels.BoxAdditivity.isIntegerStep_indicator (M := A.M) T)
+  have hV : (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment = x.centerByFirstMoment ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment := by
+    rw [← centered_add3, Filtration2.centerByFirstMoment_smul]
+  have hNormSq13 : norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment ^ 2 =
+      norm2 x.centerByFirstMoment ^ 2 + (k : ℝ) ^ 2 * norm2 (Filtration2.indicator2 T).centerByFirstMoment ^ 2 + 2 * ((k : ℝ) * pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment) := by
+    rw [hV, normOf_box_sq, normOf_smul, inner_smul_right2, inner_comm x.centerByFirstMoment, NNReal.coe_natCast, mul_pow]
+  have hcs : pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment ≤ norm2 x.centerByFirstMoment * norm2 (Filtration2.indicator2 T).centerByFirstMoment :=
     (le_abs_self _).trans ((abs_inner_le_norm_mul_norm _ _).trans_eq (mul_comm _ _))
-  set a := norm2 x.center2
-  set v := norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2
-  set e := norm2 (Filtration2.indicator2 T).center2
-  set s := pairing2 (Filtration2.indicator2 T).center2 x.center2
+  set a := norm2 x.centerByFirstMoment
+  set v := norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment
+  set e := norm2 (Filtration2.indicator2 T).centerByFirstMoment
+  set s := pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment
   have a0 : 0 ≤ a := normOf_nonneg _
   have v0 : 0 ≤ v := normOf_nonneg _
   have e0 : 0 ≤ e := normOf_nonneg _

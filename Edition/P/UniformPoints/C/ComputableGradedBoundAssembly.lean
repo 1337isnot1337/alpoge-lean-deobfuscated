@@ -9,7 +9,7 @@ import P.UniformPoints.D.DimensionGrowthAndPolynomialRelations
 set_option autoImplicit false
 namespace UniformPoints2.GradedDimensionBounds
 open MvPolynomial Set Submodule
-theorem copyIndex (hArithmetic5 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hAnalytic54 : UniformBounds2.localJacobianBoundProperties) (hSectionsBounded : UniformPoints2.sectionsInBoundedSpan) (jac : UniformPoints2.existsUnitJacobianMinor) (left_independent_input_proof : UniformPoints2.SmallPointGapAndCounting) : UniformPoints2.boundedSectionSpan := by
+theorem copyIndex (hArithmetic5 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAnalytic54 : UniformBounds2.localJacobianBoundProperties) (hSectionsBounded : UniformPoints2.sectionsInBoundedSpan) (jac : UniformPoints2.existsUnitJacobianMinor) (left_independent_input_proof : UniformPoints2.ComputableQuotientDenominatorBound) : UniformPoints2.boundedSectionSpan := by
   obtain ⟨a, hACompute, ha⟩ := left_independent_input_proof
   obtain ⟨c', cc, hc⟩ := hSectionsBounded
   have c1 : Computable fun s : ℕ => 2 * s + 1 := Computable.succ.comp ((hArithmetic5 _ id).2 (Computable.const 2) Computable.id).2.1
@@ -37,7 +37,7 @@ theorem copyIndex (hArithmetic5 : SmoothHypersurfaces2.Vojta.ArithmeticComputabi
   simp only [hB, div_one] at h
   obtain ⟨U, hU⟩ := exists_spanning_family_of_finrank_le rk
   choose p p0 pd hSpanSub2 using fun i => h tb.1 _ (Nat.succ_pos _) _ (mem (U i) (hU.le (subset_span (mem_range_self i)))) _ mu
-  obtain ⟨D', hDCoord, -⟩ := (left_supplement_of_base k K fg σ _ tb).1
+  obtain ⟨D', hDCoord, -⟩ := (hDualDerivations k K fg σ _ tb).1
   have hy : ∀ i, (x ∘ J) i ∈ span k (range x) := fun i => subset_span (mem_range_self _)
   obtain ⟨d, d0, hd⟩ := hc (s + a s * (2 * s + 1)) M (le_add_right hBoundedModel) _ (Nat.le_add_left _ _) k K fg σ _ D' hDCoord x (range_comp_subset_range J x) top fun θ q =>
     (exists_relation_of_translation_bound rel tb hy lt.le q).imp fun P r => ⟨r.1, le_add_right r.2.1, r.2.2⟩

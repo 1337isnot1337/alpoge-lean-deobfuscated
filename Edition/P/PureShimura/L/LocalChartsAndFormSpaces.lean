@@ -26,16 +26,16 @@ structure LocalChartData2 (D : Datum2) (M : ℕ) (S : Set (Vec2 D.n ℝ)) (N : �
   f : Vec2 D.n ℝ → ℂ
   ε : ℝ
   top : IsCompact K ∧ IsOpen O ∧ K ⊆ O ∧ O ⊆ closure G ∧ ∀ p ∈ G, l p ≠ 0 ∧ π p ∈ S
-  ext : ∀ k f, D.hFLe3 M k f → ∃ F, AnalyticOnNhd ℂ F O ∧ (∀ p ∈ G, F p = l p ^ k * f (π p)) ∧ (BoundedEquationFamily D k f → ∀ p ∈ O \ G, F p = 0)
-  low : 0 < k ∧ D.hFLe3 M k f ∧ 0 < ε ∧ ∀ p ∈ K ∩ G, ε ≤ ‖l p ^ k * f (π p)‖
+  ext : ∀ k f, D.IsAutomorphicForm M k f → ∃ F, AnalyticOnNhd ℂ F O ∧ (∀ p ∈ G, F p = l p ^ k * f (π p)) ∧ (BoundedEquationFamily D k f → ∀ p ∈ O \ G, F p = 0)
+  low : 0 < k ∧ D.IsAutomorphicForm M k f ∧ 0 < ε ∧ ∀ p ∈ K ∩ G, ε ≤ ‖l p ^ k * f (π p)‖
 variable {D : Datum2} {M N : ℕ} {S : Set (Vec2 D.n ℝ)}
 def LocalChartData2.IsRepresented (c : LocalChartData2 D M S N) (x : Vec2 D.n ℝ) : Prop :=
-  ∃ p ∈ c.K ∩ c.G, ∃ μ : ℂ, μ ≠ 0 ∧ ∀ k f, D.hFLe3 M k f → f x = μ ^ k * f (c.π p)
+  ∃ p ∈ c.K ∩ c.G, ∃ μ : ℂ, μ ≠ 0 ∧ ∀ k f, D.IsAutomorphicForm M k f → f x = μ ^ k * f (c.π p)
 
-theorem compare_of_coordinate_dependence (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (hbMem : PureShimura2.N.AdaptedValuationEstimates) (rational_subspace_slice_result : localSliceParametrization) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (M0 : 0 < M) (a : D.NilpotentConeData) {U x₀}
-    (h : D.TorsionMatrixCompatibility U x₀) (hN : ∀ j, matrixCentralizer (a.N j) ∈ U) {k₀ f₀} (hK6 : 0 < k₀) (hf : D.hFLe3 M k₀ f₀) (lw : ActiveKeysBounded a k₀ f₀)
-    (e1 : D.scheme_bound_of_auxiliary_inputs U x₀ = S) (e2 : D.hFinMod U x₀ = N) : ∃ c : LocalChartData2 D M S N, ∀ᶠ x in 𝓝[S] x₀, x ∈ a.K → ∀ z y,
-      (∀ j, 0 ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y → c.IsRepresented y := by
+theorem exists_localChartData_isRepresented (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (hbMem : PureShimura2.N.AdaptedValuationEstimates) (rational_subspace_slice_result : localSliceParametrization) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (M0 : 0 < M) (a : D.NilpotentConeData) {U x₀}
+    (h : D.TorsionMatrixCompatibility U x₀) (hN : ∀ j, matrixCentralizer (a.N j) ∈ U) {k₀ f₀} (hK6 : 0 < k₀) (hf : D.IsAutomorphicForm M k₀ f₀) (lw : ActiveKeysBounded a k₀ f₀)
+    (e1 : D.subspaceSlice U x₀ = S) (e2 : D.hFinMod U x₀ = N) : ∃ c : LocalChartData2 D M S N, ∀ᶠ x in 𝓝[S] x₀, x ∈ a.K → ∀ z y,
+      (∀ j, 0 ≤ (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x y → c.IsRepresented y := by
   obtain ⟨k, ξ, s1, s2, hIterates, hMore⟩ := rational_subspace_slice_result D a U x₀ h hN
   subst e1
   obtain rfl := s1.trans e2
@@ -50,7 +50,7 @@ theorem compare_of_coordinate_dependence (ch : BoundedFrobeniusPrime) (idealUnit
   obtain ⟨-, -, hEquivariant⟩ := sigma_equivariant idealUnit hbMem hx (HasPolynomialCoordinates.e2 (D := D) (HasPolynomialCoordinates.padded_tensor_map_iff (vector_mem_analyticAt_iff.2 (analyticAt_id (z := 0))) ξ)) ga t0
   obtain ⟨xs, hxs⟩ : ∃ xs : (Fin k → ℂ) → Vec2 D.n ℝ, ∀ s, chosenPoint x₀ (D.e2 (∑ i, s i • ξ i)) = xs s := ⟨_, fun _ => rfl⟩
   simp only [id, hxs] at hEquivariant
-  have hEventually : ∀ᶠ s in 𝓝 0, xs s ∈ D.scheme_bound_of_auxiliary_inputs U x₀ ∧ movesTo D (D.e2 (∑ i, s i • ξ i)) x₀ (xs s) :=
+  have hEventually : ∀ᶠ s in 𝓝 0, xs s ∈ D.subspaceSlice U x₀ ∧ movesTo D (D.e2 (∑ i, s i • ξ i)) x₀ (xs s) :=
     ((tendsto_nhdsWithin_iff.2 ⟨Continuous.tendsto' (f := fun s : Fin k → ℂ => ∑ i, s i • ξ i) (by fun_prop) 0 _
       (by simp [coeff_monomial_sum_of_not_mem]), Eventually.of_forall pp⟩).eventually
         ((((ch D).1 _ hx).2 _ hx).2.2.2 _ self_mem_nhdsWithin)).mono fun s ⟨x, m, e⟩ => by
@@ -82,10 +82,10 @@ theorem compare_of_coordinate_dependence (ch : BoundedFrobeniusPrime) (idealUnit
     (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ => ℂ) i).analyticAt p
   have hQAnalytic : ∀ p, AnalyticAt ℂ q p := fun p => hq ▸ analyticAt_pi_iff.2 fun j => pj _ p
   have as : ∀ p, AnalyticAt ℂ s p := fun p => hs ▸ analyticAt_pi_iff.2 fun j => analyticAt_const.mul (pj _ p)
-  have ex' : ∀ k f, D.hFLe3 M k f → ∃ F, (AnalyticOnNhd ℂ F (ball 0 ρ) ∧ (∀ p ∈ {p ∈ ball 0 ρ | ∀ j, q p j ≠ 0}, F p =
+  have ex' : ∀ k f, D.IsAutomorphicForm M k f → ∃ F, (AnalyticOnNhd ℂ F (ball 0 ρ) ∧ (∀ p ∈ {p ∈ ball 0 ρ | ∀ j, q p j ≠ 0}, F p =
       (D.idx5 (D.e2 (a.coordVal fun j => size2 M (q p j))) (xs (s p)))⁻¹ ^ k * f (chosenPoint (xs (s p)) (D.e2 (a.coordVal fun j => size2 M (q p j))))) ∧
       (BoundedEquationFamily D k f → ∀ p ∈ ball 0 ρ \ {p ∈ ball 0 ρ | ∀ j, q p j ≠ 0}, F p = 0)) ∧ ∀ p ∈ ball 0 ρ, ∀ z y, (∀ j, -η < (z j).im) →
-        (q p = fun j => ex (z j / (2 * M))) → D.shift_invariant_of_le (a.coordVal z) (xs (s p)) y →
+        (q p = fun j => ex (z j / (2 * M))) → D.IsAdjointDomainShift (a.coordVal z) (xs (s p)) y →
           F p * D.idx5 (D.e2 (a.coordVal z)) (xs (s p)) ^ k = f y := fun k f hf => by
     obtain ⟨Θ, b1, b2, hThetaBound⟩ := hCubicBound k f hf
     refine ⟨Θ ∘ fun p => (q p, D.co D.y₀ (xs (s p))), ⟨fun p m => ?_, fun p m => ?_, fun c p m =>
@@ -127,7 +127,7 @@ theorem compare_of_coordinate_dependence (ch : BoundedFrobeniusPrime) (idealUnit
   have hPMem : p ∈ {p ∈ ball 0 ρ | ∀ j, q p j ≠ 0} := ⟨hClosedSub hPClosed, fun j => by rw [p1]; exact exp_ne_zero _⟩
   obtain ⟨⟨⟨hPBall, -⟩, hQNonzero⟩, -⟩ := bs p hPMem.1
   rw [← p2, ← rational_action_mul idealUnit hx (ga _) hQNonzero (isAutomorphism_e2_shift idealUnit a _)] at t1
-  have hReach : D.shift_invariant_of_le (a.coordVal (z + w.1)) (xs (s p)) y := by
+  have hReach : D.IsAdjointDomainShift (a.coordVal (z + w.1)) (xs (s p)) y := by
     have := (rational_action_mul idealUnit hPBall (isAutomorphism_e2_shift idealUnit a _) t1 (isAutomorphism_e2_shift idealUnit a z)).1 t2
     rwa [← (idealUnit D).2.1] at this
   have hImGtNegEta : ∀ j, -η < ((z + w.1) j).im := fun j => by linarith [hImLower j]
@@ -143,7 +143,7 @@ theorem compare_of_coordinate_dependence (ch : BoundedFrobeniusPrime) (idealUnit
     rw [← hComp10 p hPMem.1 _ y hImGtNegEta p1 hReach, g2 p hPMem, mul_pow, mul_right_comm]
 
 def modularFormSpace (homogeneous4 : automorphicFormsClosure) (D : Datum2) (M k : ℕ) : Submodule ℂ (Vec2 D.n ℝ → ℂ) where
-  carrier := {f | D.hFLe3 M k f}
+  carrier := {f | D.IsAutomorphicForm M k f}
   add_mem' a b := (homogeneous4 D).1.elim fun 𝓜 h => ⟨(h _).1 (add_mem ((h _).2 a.1) ((h _).2 b.1)), fun γ g y m => by
     rw [Pi.add_apply, Pi.add_apply, a.2 γ g y m, b.2 γ g y m, mul_add]⟩
   zero_mem' := (homogeneous4 D).1.elim fun 𝓜 h => ⟨(h _).1 (zero_mem _), fun _ _ _ _ => (mul_zero _).symm⟩
@@ -156,10 +156,10 @@ def exists_complexification (D : Datum2) (k : ℕ) : Submodule ℂ (Vec2 D.n ℝ
   zero_mem' γ _ c x _ j y _ := by simpa only [certificateBoxes, Pi.zero_apply, zero_div] using tendsto_const_nhds
   smul_mem' r _ a γ g c x hx j y h := by
     simpa only [certificateBoxes, Pi.smul_apply, smul_eq_mul, mul_div_assoc, mul_zero] using (a γ g c x hx j y h).const_mul r
-theorem mul_homogeneousCoefficients (homogeneous4 : automorphicFormsClosure) {k k' f f'} (a : D.hFLe3 M k f) (b : D.hFLe3 M k' f') : D.hFLe3 M (k + k') (f * f') :=
+theorem mul_homogeneousCoefficients (homogeneous4 : automorphicFormsClosure) {k k' f f'} (a : D.IsAutomorphicForm M k f) (b : D.IsAutomorphicForm M k' f') : D.IsAutomorphicForm M (k + k') (f * f') :=
   (homogeneous4 D).1.elim fun 𝓜 h => ⟨(h _).1 (mul_mem ((h _).2 a.1) ((h _).2 b.1)), fun γ g y m => by
     rw [Pi.mul_apply, Pi.mul_apply, a.2 γ g y m, b.2 γ g y m, pow_add, mul_mul_mul_comm]⟩
-theorem pow_homogeneousCoefficients (homogeneous4 : automorphicFormsClosure) {k f} (a : D.hFLe3 M k f) (d : ℕ) : D.hFLe3 M (k * d) (f ^ d) :=
+theorem pow_homogeneousCoefficients (homogeneous4 : automorphicFormsClosure) {k f} (a : D.IsAutomorphicForm M k f) (d : ℕ) : D.IsAutomorphicForm M (k * d) (f ^ d) :=
   (homogeneous4 D).1.elim fun 𝓜 h => ⟨(h _).1 (pow_mem ((h _).2 a.1) d), fun γ g y m => by
     rw [Pi.pow_apply, Pi.pow_apply, a.2 γ g y m, mul_pow, pow_mul]⟩
 theorem bounded_of_mem_cuspidal (cn : ProjectiveThetaImageInvariance) {k f} (h : f ∈ exists_complexification D k) : BoundedEquationFamily D k f := fun a x hx j y hy => by
@@ -175,17 +175,17 @@ theorem local_chart_assembly_holds : frameCoverFromInputs := by
   intro red ch idealUnit hbMem rational_subspace_slice_result lv overflow_le_bucket_capacity hBoundAux hBoundStep hMonomial cn homogeneous4 bp guardedPhi D M U y M0 _ h
   classical
   obtain ⟨𝒞, c1, c2, hCover⟩ := finite_cusp_cover_holds red idealUnit lv hBoundStep hMonomial cn homogeneous4 bp D M U y M0 h
-  have : ∀ a ∈ 𝒞, ∃ 𝒜 : Set (LocalChartData2 D M (D.scheme_bound_of_auxiliary_inputs U y) (D.hFinMod U y)), 𝒜.Finite ∧ ∀ x ∈ a.K, ∀ z w, (∀ j, 0 ≤ (z j).im) →
-      D.shift_invariant_of_le (a.coordVal z) x w → ∃ c ∈ 𝒜, c.IsRepresented w := fun a ha => by
+  have : ∀ a ∈ 𝒞, ∃ 𝒜 : Set (LocalChartData2 D M (D.subspaceSlice U y) (D.hFinMod U y)), 𝒜.Finite ∧ ∀ x ∈ a.K, ∀ z w, (∀ j, 0 ≤ (z j).im) →
+      D.IsAdjointDomainShift (a.coordVal z) x w → ∃ c ∈ 𝒜, c.IsRepresented w := fun a ha => by
     obtain ⟨b1, b2, k, f, hK6, hf, lw⟩ := hCover a ha
-    refine a.hCompact2.1.induction_on (p := fun T => ∃ 𝒜 : Set (LocalChartData2 D M (D.scheme_bound_of_auxiliary_inputs U y) (D.hFinMod U y)), 𝒜.Finite ∧ ∀ x ∈ T,
-      ∀ (z : Fin a.m → ℂ) w, (∀ j, 0 ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x w → ∃ c ∈ 𝒜, c.IsRepresented w)
+    refine a.hCompact2.1.induction_on (p := fun T => ∃ 𝒜 : Set (LocalChartData2 D M (D.subspaceSlice U y) (D.hFinMod U y)), 𝒜.Finite ∧ ∀ x ∈ T,
+      ∀ (z : Fin a.m → ℂ) w, (∀ j, 0 ≤ (z j).im) → D.IsAdjointDomainShift (a.coordVal z) x w → ∃ c ∈ 𝒜, c.IsRepresented w)
       ⟨∅, Set.finite_empty, fun _ m => m.elim⟩
       (fun _ _ s ⟨𝒜, u, v⟩ => ⟨𝒜, u, fun x m => v x (s m)⟩) (fun _ _ ⟨𝒜, u, v⟩ ⟨𝒜', u', v'⟩ => ⟨_, u.union u',
         fun x m z w i t => m.elim (fun m => (v x m z w i t).imp fun _ e => ⟨.inl e.1, e.2⟩)
           fun m => (v' x m z w i t).imp fun _ e => ⟨.inr e.1, e.2⟩⟩) fun x m => ?_
     obtain ⟨n, d⟩ := (hBoundAux D U y h).1 x (b1 m)
-    obtain ⟨c, hc⟩ := compare_of_coordinate_dependence ch idealUnit hbMem rational_subspace_slice_result overflow_le_bucket_capacity cn guardedPhi M0 a n b2 hK6 hf lw (S := D.scheme_bound_of_auxiliary_inputs U y) (Set.ext fun w => and_congr_right
+    obtain ⟨c, hc⟩ := exists_localChartData_isRepresented ch idealUnit hbMem rational_subspace_slice_result overflow_le_bucket_capacity cn guardedPhi M0 a n b2 hK6 hf lw (S := D.subspaceSlice U y) (Set.ext fun w => and_congr_right
       fun _ => by rw [← (project2 U).add_mem_iff_left (b1 m).2, sub_add_sub_cancel]) d
     exact ⟨_, (hc.filter_mono (nhdsWithin_mono _ b1)).and self_mem_nhdsWithin, {c}, Set.finite_singleton c,
       fun x m z w i t => ⟨c, rfl, m.1 m.2 z w i t⟩⟩
@@ -194,8 +194,8 @@ theorem local_chart_assembly_holds : frameCoverFromInputs := by
   obtain ⟨k, hk⟩ : ∃ k, k = ∏ c : ↥(⋃ a ∈ 𝒞, 𝒜 a), c.1.k := ⟨_, rfl⟩
   choose d hd using fun c : ↥(⋃ a ∈ 𝒞, 𝒜 a) => (hk ▸ Finset.dvd_prod_of_mem _ (Finset.mem_univ c) : c.1.k ∣ k)
   let e := Fintype.equivFin ↥(⋃ a ∈ 𝒞, 𝒜 a)
-  let ρ := LinearMap.funLeft ℂ ℂ (Subtype.val : D.scheme_bound_of_auxiliary_inputs U y → _)
-  obtain ⟨π, hπ⟩ : ∃ π : LocalChartData2 D M (D.scheme_bound_of_auxiliary_inputs U y) (D.hFinMod U y) → _ → D.scheme_bound_of_auxiliary_inputs U y, ∀ c, ∀ p ∈ c.G, (π c p).1 = c.π p :=
+  let ρ := LinearMap.funLeft ℂ ℂ (Subtype.val : D.subspaceSlice U y → _)
+  obtain ⟨π, hπ⟩ : ∃ π : LocalChartData2 D M (D.subspaceSlice U y) (D.hFinMod U y) → _ → D.subspaceSlice U y, ∀ c, ∀ p ∈ c.G, (π c p).1 = c.π p :=
     ⟨fun c p => if m : p ∈ c.G then ⟨_, (c.top.2.2.2.2 p m).2⟩ else ⟨y, h.1, by simp⟩, fun c p m => by simp only [dif_pos m]⟩
   refine ⟨k, ⟨fun j => (modularFormSpace homogeneous4 D M (k * j)).map ρ, fun j => (modularFormSpace homogeneous4 D M (k * j) ⊓ exists_complexification D (k * j)).map ρ, ↥(⋃ a ∈ 𝒞, 𝒜 a),
     inferInstance, fun c => c.1.K, fun c => c.1.O, fun c => c.1.G, fun c => π c.1, fun c p => c.1.l p ^ k, _,
@@ -206,7 +206,7 @@ theorem local_chart_assembly_holds : frameCoverFromInputs := by
         (and_congr_right fun _ => and_congr_right fun _ => eq_comm)⟩⟩
   · have := pow_homogeneousCoefficients homogeneous4 (e.symm i).1.low.2.1 (d (e.symm i))
     rwa [← hd, ← mul_one k] at this
-  · obtain ⟨f, f1, f2, rfl⟩ : ∃ f, D.hFLe3 M (k * j) f ∧ (φ ∈ (modularFormSpace homogeneous4 D M (k * j) ⊓ exists_complexification D (k * j)).map ρ →
+  · obtain ⟨f, f1, f2, rfl⟩ : ∃ f, D.IsAutomorphicForm M (k * j) f ∧ (φ ∈ (modularFormSpace homogeneous4 D M (k * j) ⊓ exists_complexification D (k * j)).map ρ →
         BoundedEquationFamily D (k * j) f) ∧ ρ f = φ := by
       by_cases c : φ ∈ (modularFormSpace homogeneous4 D M (k * j) ⊓ exists_complexification D (k * j)).map ρ
       · exact c.imp fun f m => ⟨m.1.1, fun _ => bounded_of_mem_cuspidal cn m.1.2, m.2⟩

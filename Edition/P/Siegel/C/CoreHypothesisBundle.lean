@@ -79,9 +79,9 @@ structure Core : Prop where
   b2 : monodromyMembershipFromInputs
   hFrame11 : FlagDerivativeVanishingFromInputs
   hFrameBound2 : normSliceDecomposition
-  t1 : modular_relation_of_countable_zeros
+  t1 : CoverInertConjugateImplication
   t2 : hMulLe17
-  hEstimate13 : torsion_values_of_inputs2
+  hEstimate13 : CommutatorStabilityPropagationFromInputs
 structure ImportedModel : Prop where
   hUniformizationBound : ExpSeriesAnalyticity
   hHeightInput : ThetaAnalyticFromExpSeries

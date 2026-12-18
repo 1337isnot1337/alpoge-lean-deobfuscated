@@ -1,6 +1,6 @@
 /- Reading edition
-Defines recursive integer coordinate elimination with logarithmic penalties and bounds its
-accumulated score by a weighted sum of dimensions and binary entropies.
+Defines recursive Elimination2, proving X ≠ ∞ and X.toReal + y ≤ weightedEntropyBound
+U a on products of basic subobjects U, plus permutation, shift and count rules.
 -/
 
 module
@@ -28,25 +28,25 @@ inductive Elimination2 : ∀ (ι : Type) [Fintype ι], A.M.Sub ι → (ι → �
   | step {ι ι' : Type} [Fintype ι] [Fintype ι'] (e : Option ι' ≃ ι) (v : ι' → ℤ) (S : A.M.Sub ι) (a : ι → ℝ)
       (c : ι → ℕ) (X : ℝ≥0∞) (y : ℝ) :
       (∀ j, v j ≠ 0 → Real.log |(v j : ℝ)| ≤ a (e none) - a (e (some j))) →
-      Elimination2 ι' (commutant_bound_of_pow_sub (eliminationMatrix e v) S) (fun j => a (e (some j)))
+      Elimination2 ι' (integerMatrixImage (eliminationMatrix e v) S) (fun j => a (e (some j)))
         (fun j => c (e (some j)) + if v j = 0 then 0 else 1) X y →
       Elimination2 ι S a c (A.globalMapDefect (eliminationMatrix e v) S + X)
-        (y + a (e none) * (FiniteRankModel.size2 S - FiniteRankModel.size2 (commutant_bound_of_pow_sub (eliminationMatrix e v) S)) - Real.log (1 + c (e none)))
+        (y + a (e none) * (FiniteRankModel.relativeDimension S - FiniteRankModel.relativeDimension (integerMatrixImage (eliminationMatrix e v) S)) - Real.log (1 + c (e none)))
 
 def weightedEntropyBound {μ : Type} [Fintype μ] (U : μ → A.M.Sub Unit) (a : μ → ℝ) : ℝ :=
-  ∑ j, (a j * FiniteRankModel.size2 (U j) + Real.binEntropy (FiniteRankModel.size2 (U j)))
+  ∑ j, (a j * FiniteRankModel.relativeDimension (U j) + Real.binEntropy (FiniteRankModel.relativeDimension (U j)))
 
 variable {A} {ι κ : Type} [Fintype ι] [Fintype κ] {S : A.M.Sub ι} {a : ι → ℝ} {c : ι → ℕ} {X : ℝ≥0∞} {y : ℝ}
 
 private theorem eliminationMatrix_split [DecidableEq ι] [DecidableEq κ] (e : Option κ ≃ ι) (v : κ → ℤ) :
     SplitMatrixActions.Split2 (eliminationMatrix e v) (SplitMatrixActions.someInclusionMatrix e) (SplitMatrixActions.extendVectorByOne e v) (SplitMatrixActions.noneProjectionMatrix e) where
-  indexedComponent := by
+  mul_section := by
     ext j j'
     simp [Matrix.mul_apply, SplitMatrixActions.someInclusionMatrix, eliminationMatrix, Matrix.one_apply]
-  mapColumn := by
+  mul_col_zero := by
     ext j _
     simp [Matrix.mul_apply, ← e.sum_comp, Fintype.sum_option, SplitMatrixActions.colMatrix, SplitMatrixActions.extendVectorByOne, eliminationMatrix]
-  proveFueterPolyaFromIntegerStatement := by
+  decomp_one := by
     ext k k'
     obtain ⟨k, rfl⟩ := e.surjective k
     obtain ⟨k', rfl⟩ := e.surjective k'
@@ -74,41 +74,41 @@ private theorem mul_permMatrix_eq_submatrix {R μ : Type} [CommRing R] (t : Matr
   rw [Matrix.mul_apply, Finset.sum_eq_single (e i) (fun k _ hk => by simp [equivMatrix, hk.symm]) (by simp)]
   simp [equivMatrix]
 
-private theorem dim_perm_matrix (e : ι ≃ κ) (S : A.M.Sub ι) : FiniteRankModel.size2 (perm_matrix e S) = FiniteRankModel.size2 S := by
+private theorem dim_reindexSub (e : ι ≃ κ) (S : A.M.Sub ι) : FiniteRankModel.relativeDimension (reindexSub e S) = FiniteRankModel.relativeDimension S := by
   have le : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (e : ι ≃ κ) (S : A.M.Sub ι),
-      FiniteRankModel.size2 (perm_matrix e S) ≤ FiniteRankModel.size2 S := fun e S => by
+      FiniteRankModel.relativeDimension (reindexSub e S) ≤ FiniteRankModel.relativeDimension S := fun e S => by
     rw [FiniteRankModel.dim_eq_map_add_ker (equivMatrix ℚ e) S]
     exact le_add_of_nonneg_right ENNReal.toReal_nonneg
   refine le_antisymm (le e S) ?_
-  have back : perm_matrix e.symm (perm_matrix e S) = S := by
+  have back : reindexSub e.symm (reindexSub e S) = S := by
     classical
     have one : equivMatrix ℚ e.symm * equivMatrix ℚ e = 1 := by
       rw [mul_permMatrix_eq_submatrix]
       ext i j
       simp [equivMatrix, Matrix.one_apply, eq_comm]
-    rw [perm_matrix, perm_matrix, SplitMatrixActions.map_map2, one, SplitMatrixActions.map_one2]
-  simpa only [back] using le e.symm (perm_matrix e S)
+    rw [reindexSub, reindexSub, SplitMatrixActions.map_map2, one, SplitMatrixActions.map_one2]
+  simpa only [back] using le e.symm (reindexSub e S)
 
-theorem Elimination2.perm_matrix (h : A.Elimination2 ι S a c X y) (e : ι ≃ κ) :
-    A.Elimination2 κ (perm_matrix e S) (fun k => a (e.symm k)) (fun k => c (e.symm k)) X y := by
+theorem Elimination2.reindex (h : A.Elimination2 ι S a c X y) (e : ι ≃ κ) :
+    A.Elimination2 κ (reindexSub e S) (fun k => a (e.symm k)) (fun k => c (e.symm k)) X y := by
   induction h generalizing κ with
   | nil ι S a c =>
     have : IsEmpty κ := e.symm.isEmpty
     exact Elimination2.nil κ _ _ _
   | @step ι ι' _ _ p v S a c X y hWitness h _ =>
-    have hCommutantEq : commutant_bound_of_pow_sub (eliminationMatrix (p.trans e) v) (ArithmeticModel.perm_matrix e S) = commutant_bound_of_pow_sub (eliminationMatrix p v) S := by
-      rw [commutant_bound_of_pow_sub, ArithmeticModel.perm_matrix, SplitMatrixActions.map_map2, mul_permMatrix_eq_submatrix]
+    have hIntegerMatrixImageEq : integerMatrixImage (eliminationMatrix (p.trans e) v) (ArithmeticModel.reindexSub e S) = integerMatrixImage (eliminationMatrix p v) S := by
+      rw [integerMatrixImage, ArithmeticModel.reindexSub, SplitMatrixActions.map_map2, mul_permMatrix_eq_submatrix]
       congr 1
       ext j k
       simp [eliminationMatrix]
-    have hDefectEq : A.globalMapDefect (eliminationMatrix (p.trans e) v) (ArithmeticModel.perm_matrix e S) = A.globalMapDefect (eliminationMatrix p v) S :=
+    have hDefectEq : A.globalMapDefect (eliminationMatrix (p.trans e) v) (ArithmeticModel.reindexSub e S) = A.globalMapDefect (eliminationMatrix p v) S :=
       tsum_congr fun ℓ => congrArg _ (extendedLocalDefect_reindex ℓ e (Equiv.refl ι') (eliminationMatrix p v) S)
-    have := Elimination2.step (p.trans e) v (ArithmeticModel.perm_matrix e S) (fun k => a (e.symm k)) (fun k => c (e.symm k)) X y
-      (by simpa using hWitness) (by simpa [hCommutantEq] using h)
-    simpa [hCommutantEq, hDefectEq, dim_perm_matrix] using this
+    have := Elimination2.step (p.trans e) v (ArithmeticModel.reindexSub e S) (fun k => a (e.symm k)) (fun k => c (e.symm k)) X y
+      (by simpa using hWitness) (by simpa [hIntegerMatrixImageEq] using h)
+    simpa [hIntegerMatrixImageEq, hDefectEq, dim_reindexSub] using this
 
 theorem Elimination2.shift (h : A.Elimination2 ι S a c X y) (α : ℝ) :
-    A.Elimination2 ι S (fun j => a j + α) c X (y + α * FiniteRankModel.size2 S) := by
+    A.Elimination2 ι S (fun j => a j + α) c X (y + α * FiniteRankModel.relativeDimension S) := by
   induction h with
   | nil ι S a c =>
     rw [SplitMatrixActions.sub_eq_of_isEmpty S ⊥, FiniteRankModel.dim_bot, mul_zero, add_zero]

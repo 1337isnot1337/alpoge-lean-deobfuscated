@@ -58,7 +58,7 @@ theorem uniformlyApproximable_perturbations (s : OnePoint K) : Filtration2.unifo
   refine Filtration2.uniformlyApproximableAlong.of_uniform_approx fun ε hε => ?_
   obtain ⟨A, hA⟩ := Filtration2.uniformlyApproximableAlong.of_eventually_const_measure (𝒰 := 𝒰) (x := fun _ => L s) (.of_forall fun _ => rfl) ε hε
   choose y hy hd using fun i => (S i).tail s A
-  refine ⟨y, .of_abs_le (A + ρ) (.of_forall fun i => Filtration2.SupportedIn.truncate_eq_self ((hy i).mono ?_)),
+  refine ⟨y, .of_eventually_truncate_eq (A + ρ) (.of_forall fun i => Filtration2.SupportedIn.truncate_eq_self ((hy i).mono ?_)),
     hA.mono fun i e => (hd i).trans e⟩
   push_cast; linarith [hr i]
 

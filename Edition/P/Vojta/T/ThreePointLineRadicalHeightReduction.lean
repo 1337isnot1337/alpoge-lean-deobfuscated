@@ -45,9 +45,9 @@ def threePointPair : Pair where
   x := ![1, RatFunc.X]
   x_zero := rfl
   x_ne b := by fin_cases b <;> simp [RatFunc.X_ne_zero]
-  auxProof := adjoin_one_rat_func_x_eq_top
+  coordinatesGenerateField := adjoin_one_rat_func_x_eq_top
   n := 1
-  shiftDerivation := derivationBasis
+  basisOfQDerivations := derivationBasis
   r := 1
   g _ := MvPolynomial.X 0 * MvPolynomial.X 1 * (MvPolynomial.X 1 - MvPolynomial.X 0)
   deg _ := 3
@@ -64,14 +64,14 @@ theorem coordinate_ne_zero : compat_step ≠ 0 := RatFunc.X_ne_zero
 
 theorem coordinate_sub_one_ne_zero : compat_step - 1 ≠ 0 := X_sub_one_ne_zero
 
-theorem basis_zero_eq_deriv : threePointPair.shiftDerivation ⟨0, Nat.one_pos⟩ = ratFuncDerivation := derivation_basis_apply _
+theorem basis_zero_eq_deriv : threePointPair.basisOfQDerivations ⟨0, Nat.one_pos⟩ = ratFuncDerivation := derivation_basis_apply _
 
-theorem basis_zero_coordinate : threePointPair.shiftDerivation ⟨0, Nat.one_pos⟩ compat_step = (1 : threePointPair.K) := by
+theorem basis_zero_coordinate : threePointPair.basisOfQDerivations ⟨0, Nat.one_pos⟩ compat_step = (1 : threePointPair.K) := by
   rw [basis_zero_eq_deriv]
   exact deriv_with_respect_to_X
 
 theorem basis_zero_coordinate_sub_one :
-    threePointPair.shiftDerivation ⟨0, Nat.one_pos⟩ (compat_step - 1) = (1 : threePointPair.K) := by
+    threePointPair.basisOfQDerivations ⟨0, Nat.one_pos⟩ (compat_step - 1) = (1 : threePointPair.K) := by
   rw [map_sub, basis_zero_coordinate, Derivation.map_one_eq_zero, sub_zero]
 
 def logForms : Fin 2 → threePointPair.K := ![(compat_step - 1)⁻¹, (compat_step * (compat_step - 1))⁻¹]
@@ -121,7 +121,7 @@ theorem coordinate_sub_one_unit_off (b : Fin (threePointPair.M + 1)) (q : PrimeS
 
 theorem log_jacobian_eq_shift_div_self (v : Fin threePointPair.n → threePointPair.K) :
     threePointPair.logJacobian2 v =
-      threePointPair.shiftDerivation ⟨0, Nat.one_pos⟩ (v ⟨0, Nat.one_pos⟩) / v ⟨0, Nat.one_pos⟩ :=
+      threePointPair.basisOfQDerivations ⟨0, Nat.one_pos⟩ (v ⟨0, Nat.one_pos⟩) / v ⟨0, Nat.one_pos⟩ :=
   Matrix.det_fin_one _
 
 theorem is_log_form_log_forms (i : Fin 2) : threePointPair.IsLogForm2 1 0 (logForms i) := by

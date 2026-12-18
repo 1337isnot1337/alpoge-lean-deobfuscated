@@ -19,8 +19,8 @@ theorem has_complex_value_det {K : Type} [Field K] [Algebra ℂ K] (X : Arithmet
     HasValueAt2 X (Matrix.of M).det y (Matrix.of A).det := by
   obtain ⟨q, ev, -, hMemIff⟩ := hV ℂ K X y b hy hb
   choose hm he using fun i l => (hMemIff (M i l) (A i l)).1 (hM i l)
-  let N : Matrix (Fin n) (Fin n) (compare_of_coordinate_dependence q) := Matrix.of fun i l => ⟨M i l, hm i l⟩
-  have h1 : (compare_of_coordinate_dependence q).val N.det = (Matrix.of M).det := by
+  let N : Matrix (Fin n) (Fin n) (localRingSubalgebra q) := Matrix.of fun i l => ⟨M i l, hm i l⟩
+  have h1 : (localRingSubalgebra q).val N.det = (Matrix.of M).det := by
     rw [AlgHom.map_det]
     congr 1
   have h2 : ev N.det = (Matrix.of A).det := by

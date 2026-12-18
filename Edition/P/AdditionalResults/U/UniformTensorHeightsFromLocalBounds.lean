@@ -7,8 +7,8 @@ import P.AdditionalResults.I.IteratedHomogeneousMapsAndValuations
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace DerivationHeights.hErrorNonneg2
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal InfiniteDepthScaling Matrix
+namespace DerivationHeights.TensorHeightEstimates
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal InfiniteDepthScaling Matrix
 noncomputable section
 variable {σ : InfiniteDepthScaling} {Ω : Type} [Field Ω] [CharZero Ω] [Algebra Ω σ.Q]
 
@@ -80,7 +80,7 @@ theorem push (Φ : StructuralData ℚ Ω) {L Q τ : Type} [Field L] [Field Q] [A
   simp only [wt, ← algHom_comp_iterate_eval]
   exact h
 theorem mul_height_le_of_valuation_bound {B κ τ : Type} [Fintype B] [Fintype κ] [Fintype τ] {j : B → σ.Q} {u : B → κ → σ.Q} (fb : σ.HasUltraPlaceBound j u 0)
-    (v : τ → σ.Q) {g : σ.Q} (hStepAux5 : g ≠ 0) (A : ℕ) {f c} (hb : SupportingContext.ContainsSpecialLinear2.ResidueBox σ f c) (key : ∀ O : ValuationSubring σ.Q, Over Qbar O →
+    (v : τ → σ.Q) {g : σ.Q} (hStepAux5 : g ≠ 0) (A : ℕ) {f c} (hb : SupportingContext.HeightAndValuationLemmas.ResidueBox σ f c) (key : ∀ O : ValuationSubring σ.Q, Over Qbar O →
       ∃ β, (∀ i, O.valuation (u β i) = 1) ∧ O.valuation g * maxValuation2 O v ^ A ≤ O.valuation (j β) ^ A * f O) : A * σ.indicatorWeight v ≤ c := by
   rcases eq_or_ne v 0 with rfl | v0
   · exact ((congrArg _ (σ.ultralimit_height_const 0)).trans (mul_zero _)).trans_le zero_le
@@ -98,7 +98,7 @@ theorem three_step_bound_combination {A m c w W : ℕ} {x β₁ β₂ H : ℝ≥
   rw [mul_add, mul_add, Nat.cast_mul, mul_comm (c : ℝ≥0∞) A, mul_assoc]
   exact add_le_add (add_le_add le_rfl (mul_le_mul' (Nat.cast_le.2 h1) (mul_le_mul' (Nat.cast_le.2 h2) le_rfl))) le_rfl
 omit [CharZero Ω] in
-theorem map_tensor_mulVec_and_mem_adjoin {L Q : Type} [Field L] [Field Q] [Algebra Ω L] [Algebra Ω Q] (e : L →ₐ[Ω] Q) {M m r : ℕ} (P : Fin r → hFLe3 M Ω)
+theorem map_tensor_mulVec_and_mem_adjoin {L Q : Type} [Field L] [Field Q] [Algebra Ω L] [Algebra Ω Q] (e : L →ₐ[Ω] Q) {M m r : ℕ} (P : Fin r → FinSuccPolynomial M Ω)
     (C : Matrix (Fin m → Fin r) (Fin m → Fin r) Ω) (z : Fin m → Fin (M + 1) → L) (T : Subfield Q)
     (h1 : ∀ a, algebraMap Ω Q a ∈ T) (h2 : ∀ i j, e (z i j) ∈ T) :
     (C.map (algebraMap Ω Q) *ᵥ toTensor2 P fun i => e ∘ z i) = e ∘ (C.map (algebraMap Ω L) *ᵥ toTensor2 P z) ∧
@@ -114,7 +114,7 @@ theorem exists_transcendental4 (Φ : StructuralData ℚ Ω) {ι : Type} [Fintype
   (IntermediateField.mem_bot.1 (Φ.reg (y₀ p) (h _))).imp fun q e =>
     (congrArg (algebraMap Ω σ.Q) e).symm.trans (map_ratCast (algebraMap Ω σ.Q) q))
 
-theorem normalize_with_positions (degree5 : FiniteHeightLogJacobianCondition) (loc : LocalLogApproximationAndSeparation) (matrix_height_statement : HomogeneousReductionInterpolation) (Φ : StructuralData ℚ Ω) (T : Subfield σ.Q) (hT : ∀ a ∈ T, firstRadius a ∧ σ.indicatorWeight ![1, a] ≠ ⊤)
+theorem exists_uniform_matrix_tensor_bound (degree5 : FiniteHeightLogJacobianCondition) (loc : LocalLogApproximationAndSeparation) (matrix_height_statement : HomogeneousReductionInterpolation) (Φ : StructuralData ℚ Ω) (T : Subfield σ.Q) (hT : ∀ a ∈ T, firstRadius a ∧ σ.indicatorWeight ![1, a] ≠ ⊤)
     (hPos22 : ∀ a, algebraMap Ω σ.Q a ∈ T) {ι : Type} [Fintype ι] (y₀ : ι → Ω) (h₀ : σ.indicatorWeight (algebraMap Ω σ.Q ∘ y₀) ≠ 0)
     {H : ℝ≥0∞} (hH : H ≠ ⊤) :
     ∃ (A : IncidenceData Φ.I) (C₀ : ℝ≥0∞), C₀ ≠ ⊤ ∧ ∀ a m, ∃ C : Matrix (Fin m → Fin (A.r a)) (Fin m → Fin (A.r a)) σ.Q,
@@ -122,7 +122,7 @@ theorem normalize_with_positions (degree5 : FiniteHeightLogJacobianCondition) (l
         (∀ i ν, (map_mem2 Φ.F)^[ν] (x i) ≠ 0 ∧ σ.indicatorWeight ((map_mem2 Φ.F)^[ν] (x i)) ≤ H) → AlgIndependent Φ.I Φ.κ x → σ.indicatorWeight (C *ᵥ toTensor2 (A.P a) x) ≤ C₀ := by
   obtain ⟨A, l, c, b, w, hA⟩ := matrix_height_statement Ω Φ
   obtain ⟨a₀, h₀⟩ := exists_transcendental4 Φ y₀ h₀
-  have k : ∀ {l : ℕ} (b : Fin l → Ω), ∃ β ≠ ⊤, SupportingContext.ContainsSpecialLinear2.ResidueBox σ (fun O => max 1 (maxValuation2 O (algebraMap Ω σ.Q ∘ b))) β := fun b =>
+  have k : ∀ {l : ℕ} (b : Fin l → Ω), ∃ β ≠ ⊤, SupportingContext.HeightAndValuationLemmas.ResidueBox σ (fun O => max 1 (maxValuation2 O (algebraMap Ω σ.Q ∘ b))) β := fun b =>
     ⟨_, σ.ultraHeight_ne_top_of_coords (algebraMap Ω σ.Q ∘ b) fun j => (hT _ (hPos22 (b j))).2, height_bound_option_one _⟩
   obtain ⟨β₁, f1, hFirstBound⟩ := k b
   obtain ⟨β₂, f2, hSecondBound⟩ := k (Fin.append Φ.b b)
@@ -131,9 +131,9 @@ theorem normalize_with_positions (degree5 : FiniteHeightLogJacobianCondition) (l
   obtain ⟨C, hC, hN⟩ := hA a m m
   clear hA
   refine ⟨C.map (algebraMap Ω σ.Q), by rwa [← RingHom.mapMatrix_apply, ← RingHom.map_det, map_ne_zero], fun x hx hg hi => ?_⟩
-  have hHtBound : ∀ i, SupportingContext.ContainsSpecialLinear2.ResidueBox σ (maxValuation2 · ((map_mem2 Φ.F)^[m] (x i))) H := fun i =>
+  have hHtBound : ∀ i, SupportingContext.HeightAndValuationLemmas.ResidueBox σ (maxValuation2 · ((map_mem2 Φ.F)^[m] (x i))) H := fun i =>
     ⟨_, inferInstance, _, (hg i m).1, fun _ => rfl, (hg i m).2⟩
-  have hProdBound := ((hFirstBound.pow (c * Φ.δ ^ m)).mul (SupportingContext.ContainsSpecialLinear2.ResidueBox.abelianProd fun i => (hHtBound i).pow (w a))).mul (hSecondBound.pow (Φ.δ ^ m))
+  have hProdBound := ((hFirstBound.pow (c * Φ.δ ^ m)).mul (SupportingContext.HeightAndValuationLemmas.ResidueBox.abelianProd fun i => (hHtBound i).pow (w a))).mul (hSecondBound.pow (Φ.δ ^ m))
   obtain ⟨L, _, _, _, e, z', hz, alg⟩ := exists_algClosed_model (K := Ω) x.uncurry
   obtain ⟨z, rfl⟩ : ∃ z : Fin m → Fin (Φ.M + 1) → L, z' = z.uncurry := ⟨Function.curry z', rfl⟩
   obtain rfl : x = fun i => e ∘ z i := funext₂ fun i j => (hz (i, j)).symm
@@ -160,17 +160,17 @@ theorem normalize_with_positions (degree5 : FiniteHeightLogJacobianCondition) (l
 
 section
 variable {k Q ι : Type} [Field k] [Field Q] [Algebra k Q] {M : ℕ}
-theorem exists_descent_model [IsAlgClosed Q] (E : IntermediateField k Q) {I : Ideal (hFLe3 M Q)} {F : Fin (M + 1) → hFLe3 M Q} (coefficientDescent_holds : sectionDefect E I F)
+theorem exists_descent_model [IsAlgClosed Q] (E : IntermediateField k Q) {I : Ideal (FinSuccPolynomial M Q)} {F : Fin (M + 1) → FinSuccPolynomial M Q} (coefficientDescent_holds : sectionDefect E I F)
     (pr : I.IsPrime) (hom : Hom I) {δ t : ℕ} (mapFilt : ∀ j, (F j).IsHomogeneous δ) (maps : ∀ P ∈ I, bind₁ F P ∈ I)
-    (G : Fin (M + 1) → Fin (M + 1) → hFLe3 M Q) (hG : ∀ i, X i ^ (t + δ) - ∑ j, G i j * F j ∈ I ∧
-      ∀ j, (G i j).IsHomogeneous t ∧ ∀ α, (G i j).coeff α ∈ E) {J : Ideal (hFLe3 M E)}
-    (hIndexJ : J = I.comap (MvPolynomial.map (algebraMap E Q))) : ∃ (F' : Fin (M + 1) → hFLe3 M E) (G' : Fin (M + 1) → Fin (M + 1) → hFLe3 M E),
+    (G : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M Q) (hG : ∀ i, X i ^ (t + δ) - ∑ j, G i j * F j ∈ I ∧
+      ∀ j, (G i j).IsHomogeneous t ∧ ∀ α, (G i j).coeff α ∈ E) {J : Ideal (FinSuccPolynomial M E)}
+    (hIndexJ : J = I.comap (MvPolynomial.map (algebraMap E Q))) : ∃ (F' : Fin (M + 1) → FinSuccPolynomial M E) (G' : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M E),
       Hom J ∧ (∀ (L : Type) [Field L] [Algebra E L], (J.map (MvPolynomial.map (algebraMap E L))).IsPrime) ∧
-      Algebra.trdeg E (hFLe3 M E ⧸ J) = Algebra.trdeg Q (hFLe3 M Q ⧸ I) ∧ (∀ j, (F' j).IsHomogeneous δ) ∧ (∀ P ∈ J, bind₁ F' P ∈ J) ∧
+      Algebra.trdeg E (FinSuccPolynomial M E ⧸ J) = Algebra.trdeg Q (FinSuccPolynomial M Q ⧸ I) ∧ (∀ j, (F' j).IsHomogeneous δ) ∧ (∀ P ∈ J, bind₁ F' P ∈ J) ∧
       map_mem2 (L := Q) F' = map_mem2 F ∧ (∀ i j, (G' i j).IsHomogeneous t) ∧ ∀ i, X i ^ (t + δ) - ∑ j, G' i j * F' j ∈ J := by
   choose F' hF using fun j => nonempty_lift_int (K := E) (F j) fun α => ⟨⟨_, coefficientDescent_holds.1 j α⟩, rfl⟩
   choose G' hG' using fun i j => nonempty_lift_int (K := E) (G i j) fun α => ⟨⟨_, ((hG i).2 j).2 α⟩, rfl⟩
-  have hh : ∀ {P : hFLe3 M E} {P' m}, MvPolynomial.map (algebraMap E Q) P = P' → P'.IsHomogeneous m → P.IsHomogeneous m :=
+  have hh : ∀ {P : FinSuccPolynomial M E} {P' m}, MvPolynomial.map (algebraMap E Q) P = P' → P'.IsHomogeneous m → P.IsHomogeneous m :=
     fun e h => IsHomogeneous.of_map (algebraMap E Q).injective (by rw [e]; exact h)
   have d2 : J.map (MvPolynomial.map (algebraMap E Q)) = I := by rw [hIndexJ]; exact coefficientDescent_holds.2
   have hMemJ : ∀ P, P ∈ J ↔ MvPolynomial.map (algebraMap E Q) P ∈ I := fun P => by rw [hIndexJ, Ideal.mem_comap]
@@ -218,7 +218,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
     (hT _).2 ⟨hx.2.2.1 j, ne_top_of_le_ne_top hH ((pair_height_le_of_coord_eq_one hi j).trans (hb x hx))⟩
   obtain ⟨y, hyMem, y2, hyBound⟩ := exists_adjoin_lift D.y.uncurry T fun p => hMemT _ (D.mem p.1).1 0 (D.mem p.1).2 p.2
   obtain ⟨s, b, top, hS2⟩ := exists_generators_for_max_valuation (two_pos.trans_le D.two).ne' D.J F G' hWidth hDerivSix hData y y2
-  obtain ⟨A, C₀, h0, h⟩ := normalize_with_positions degree5 loc matrix_height_statement
+  obtain ⟨A, C₀, h0, h⟩ := exists_uniform_matrix_tensor_bound degree5 loc matrix_height_statement
     { s := s, M := D.M, κ := D.κ, δ := D.δ, b := b, top := top, reg := fun a => reg2 a ((hT _).1 (hyBound a)).1, two := D.two
       pos := D.pos, I := D.J, hom := d1, interp := d2, dim := d3.trans D.dim, F := F, mapFilt := hWidth, maps := hCost
       right_base_of_compatible_forms := fun L _ _ O x _ => hS2 L O x } T (fun a => (hT a).1) hyBound y (by rw [hyMem, D.one]; exact one_ne_zero) hH
@@ -230,4 +230,4 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   exact quartic_symmetries D.toDenseDynamicalData hom hb ν (hx i)
 
 end
-end DerivationHeights.hErrorNonneg2
+end DerivationHeights.TensorHeightEstimates

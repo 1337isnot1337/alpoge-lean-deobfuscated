@@ -1,7 +1,19 @@
 /- Reading edition
-Uses an integral covering hypothesis and coordinate permutations to construct reduced
-vectors with scaled coordinates bounded by the smaller of two successive minima times an
-explicit factor.
+Constructs admissible vectors from successive minima, reducing coordinate
+permutations, and an integral covering hypothesis. Each corrected vector
+differs from the original by an element of the integral initial span. Its
+permuted weighted archimedean coordinates are bounded by an explicit
+factor times the smaller of two successive minima. The module also proves
+monotonicity of successive minima, bounds the reduction factor by an
+exponential in the discriminant height, and packages the result as a
+triangular minima basis bound. Triangular refers to the initial span
+correction.
+
+Name warnings: `discriminantHeight` is not the bare logarithm of the
+discriminant. The file uses a lower bound of one plus that logarithm for
+it. `embedVector2` and `PermutedCoordinateBound2` carry meaningless
+suffixes. The letter `E` is a covering radius in one theorem and an
+exponential value in another.
 -/
 
 module
@@ -24,7 +36,7 @@ theorem weighted_place_le_weighted_archimedean_sup (A : LocalFormMatrices K n) (
   le_ciSup_of_le (Finite.bddAbove_range _) w
     (le_ciSup (f := fun i => Real.exp (-b w i) * w ((A.inf w *ᵥ z) i)) (Finite.bddAbove_range _) i)
 
-theorem weighted_archimedean_sup_nonneg2 (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :
+theorem weightedArchimedeanSup_nonneg (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :
     0 ≤ weightedArchimedeanSup A b z :=
   Real.iSup_nonneg fun w => Real.iSup_nonneg fun i =>
     mul_nonneg (Real.exp_pos _).le (by rw [← InfinitePlace.norm_embedding_eq]; exact norm_nonneg _)
@@ -52,7 +64,7 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
       ∀ w i, ‖(weightedArchimedeanMatrix A b w *ᵥ embedVector2 w (g l)) (π w i)‖ ≤
         (1 + 2 ^ n * n) * (n * E + 1) ^ n * min (lam i) (lam l) := by
   classical
-  have hLamNonneg : ∀ l, 0 ≤ lam l := fun l => by rw [(hx.2 l).2.1]; exact weighted_archimedean_sup_nonneg2 A b _
+  have hLamNonneg : ∀ l, 0 ≤ lam l := fun l => by rw [(hx.2 l).2.1]; exact weightedArchimedeanSup_nonneg A b _
   have hMulVecNormLeLam : ∀ w r l, ‖(weightedArchimedeanMatrix A b w *ᵥ embedVector2 w (x l)) r‖ ≤ lam l := fun w r l => by
     rw [norm_weighted_matrix_mul_vec_apply, (hx.2 l).2.1]; exact weighted_place_le_weighted_archimedean_sup A b _ w r
   have hc0 : (0 : ℝ) ≤ 1 + 2 ^ n * n := by positivity
@@ -76,7 +88,7 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
           ∀ i, ‖(weightedArchimedeanMatrix A b w *ᵥ (embedVector2 w (x J) + ∑ l, τ l • embedVector2 w (G l))) (π w i)‖ ≤
             (1 + 2 ^ n * n) * lam J := by
         intro w
-        obtain ⟨u, hu, huJacobian, huBound⟩ := exists_initial_span_correction_with_bound (is_unit_weighted_archimedean_matrix A b w (hA w))
+        obtain ⟨u, hu, hu_coord_eq_zero_of_lt, huBound⟩ := exists_initial_span_correction_with_bound (is_unit_weighted_archimedean_matrix A b w (hA w))
           (linear_independent_embed_vector hx.1 w) (hπ w) J (hLamNonneg J) (fun r => hMulVecNormLeLam w r J)
         obtain ⟨Y, hY⟩ : ∃ Y : Fin n → Fin n → ℂ, ∀ l,
             Y l = if l.val < j then embedVector2 w (G l) else embedVector2 w (x l) := ⟨_, fun _ => rfl⟩
@@ -85,9 +97,9 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
           intro l
           by_cases hl : l.val < j
           · rw [hY l, if_pos hl]
-            obtain ⟨t, -, htBound9, ht⟩ := (hG l hl).2.1
+            obtain ⟨t, -, ht_eq_zero_of_le, ht⟩ := (hG l hl).2.1
             rw [← embed_vector_sub, ht, embed_vector_sum_smul]
-            exact sum_smul_mem_initial_span _ _ fun i hi => by rw [htBound9 i hi, map_zero]
+            exact sum_smul_mem_initial_span _ _ fun i hi => by rw [ht_eq_zero_of_le i hi, map_zero]
           · rw [hY l, if_neg hl, sub_self]; exact Submodule.zero_mem _
         obtain ⟨τ, hTauSupport, hτ⟩ :=
           exists_sum_smul_of_mem_initial_span (initial_span_le_of_sub_mem_initial_span _ Y hDiffMemSpan j hu)
@@ -97,7 +109,7 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
             · rw [hY l, if_pos hl]
             · rw [hTauSupport l (not_lt.mp hl), zero_smul, zero_smul]
         refine ⟨τ, hTauSupport, ?_, ?_⟩
-        · rw [← hTauSumEq, ← hτ]; exact huJacobian
+        · rw [← hTauSumEq, ← hτ]; exact hu_coord_eq_zero_of_lt
         · rw [← hTauSumEq, ← hτ]; exact huBound
       choose τ hTauSupport hCoordZero hCoordBound using hExistsTau
       obtain ⟨ξ, hξ⟩ : ∃ ξ : Fin n → InfinitePlace K → ℂ, ∀ l w,
@@ -149,11 +161,11 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
               ‖(M *ᵥ (embedVector2 w (x J) + ∑ l, τ w l • embedVector2 w (G l))) (π w i)‖ := by
             by_cases hw : w.IsReal
             · simp only [hξ, if_pos hw]
-              have hMulVecEstimate := mul_vec_add_sum_re_smul_eq_re (M := M) (Y := embedVector2 w (x J))
+              have hMulVec_eq_re := mul_vec_add_sum_re_smul_eq_re (M := M) (Y := embedVector2 w (x J))
                 (V := fun l => embedVector2 w (G l)) (τ w) (weighted_matrix_im_eq_zero_of_is_real A b hw)
                 (fun k => embedding_im_eq_zero_of_is_real2 hw _) (fun l k => embedding_im_eq_zero_of_is_real2 hw _) (π w i)
-              beta_reduce at hMulVecEstimate
-              rw [hMulVecEstimate, Complex.norm_real, Real.norm_eq_abs]
+              beta_reduce at hMulVec_eq_re
+              rw [hMulVec_eq_re, Complex.norm_real, Real.norm_eq_abs]
               exact Complex.abs_re_le_norm _
             · simp only [hξ, if_neg hw, le_refl]
           refine hle.trans ?_
@@ -218,7 +230,7 @@ theorem one_le_abs_discr (K : Type) [Field K] [NumberField K] : (1 : ℝ) ≤ |(
   have h := Int.one_le_abs (NumberField.discr_ne_zero K)
   exact_mod_cast h
 
-theorem reduction_factor_le_exp_kappa33_mul (C : ℕ → ℕ) (n R d : ℕ) (K : Type) [Field K] [NumberField K]
+theorem reductionFactor_le_exp_reducedBasisConstant_mul_discriminantHeight (C : ℕ → ℕ) (n R d : ℕ) (K : Type) [Field K] [NumberField K]
     (h₁ : ℝ) (hh₁ : 0 ≤ h₁) :
     (1 + 2 ^ n * n : ℝ) * (n * Real.exp (C d * (1 + Real.log |(discr K : ℝ)|)) + 1) ^ n ≤
       Real.exp (reducedBasisConstant C n R d * discriminantHeight K h₁) := by
@@ -264,12 +276,12 @@ theorem triangular_minima_basis_bound {C : ℕ → ℕ} (hP : PermutedCoordinate
   obtain ⟨g, hg⟩ := exists_reduced_family_with_minima_bounds (LocalFormMatrices.ofPlacewiseRows L T hTSpec hTAux) a b x lam hx π hπ hA _
     (Real.exp_pos _).le (hC d K hd)
   refine ⟨g, π, fun j => (hg j).1, fun j => ?_, fun w i j => ?_⟩
-  · obtain ⟨t, ht, htBound9, htEq⟩ := (hg j).2.1
-    exact ⟨t, ht, fun i hi => htBound9 i (Fin.le_def.mp hi), by rw [← htEq]; abel⟩
+  · obtain ⟨t, ht, ht_eq_zero_of_le, htEq⟩ := (hg j).2.1
+    exact ⟨t, ht, fun i hi => ht_eq_zero_of_le i (Fin.le_def.mp hi), by rw [← htEq]; abel⟩
   · rw [← norm_weighted_matrix_mul_vec_apply]
     refine ((hg j).2.2 w i).trans (mul_le_mul_of_nonneg_right ?_ (le_min ?_ ?_))
-    · exact reduction_factor_le_exp_kappa33_mul C n R d K h₁ hh₁
-    · rw [(hx.2 i).2.1]; exact weighted_archimedean_sup_nonneg2 _ _ _
-    · rw [(hx.2 j).2.1]; exact weighted_archimedean_sup_nonneg2 _ _ _
+    · exact reductionFactor_le_exp_reducedBasisConstant_mul_discriminantHeight C n R d K h₁ hh₁
+    · rw [(hx.2 i).2.1]; exact weightedArchimedeanSup_nonneg _ _ _
+    · rw [(hx.2 j).2.1]; exact weightedArchimedeanSup_nonneg _ _ _
 
 end ArithmeticCore.Roth2.Subspace2

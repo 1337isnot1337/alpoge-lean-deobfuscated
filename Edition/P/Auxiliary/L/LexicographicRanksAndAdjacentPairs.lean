@@ -1,6 +1,6 @@
 /- Reading edition
-Defines ranks by counting smaller values, bounds verification of binary ranks, and pairs
-consecutive ranks on a doubled set while preserving keys.
+Counts strict predecessors and bounds circuit size for checking packed ranks. With injective
+offsets below W ordered false before true, pairs consecutive ranks preserving keys.
 -/
 
 module
@@ -19,12 +19,12 @@ attribute [local instance] Val.empty2
 
 variable {ι X J : Type} [Fintype X] [Fintype J]
 
-def scaled_adjoint_product_nonneg (f : X → ℕ) (x : X) : ℕ := #{y | f y < f x}
+def strictRank (f : X → ℕ) (x : X) : ℕ := #{y | f y < f x}
 
-lemma rank_le_card (f : X → ℕ) (x : X) : scaled_adjoint_product_nonneg f x ≤ card X := card_le_univ _
+lemma rank_le_card (f : X → ℕ) (x : X) : strictRank f x ≤ card X := card_le_univ _
 
-lemma rank_eq_sorted_index {f : X → ℕ} {m : ℕ} (q : X ≃ Fin m) (h : StrictMono fun i => f (q.symm i)) (x : X) : scaled_adjoint_product_nonneg f x = q x := by
-  rw [scaled_adjoint_product_nonneg, ← Fin.card_Iio, ← card_map q.toEmbedding]
+lemma rank_eq_sorted_index {f : X → ℕ} {m : ℕ} (q : X ≃ Fin m) (h : StrictMono fun i => f (q.symm i)) (x : X) : strictRank f x = q x := by
+  rw [strictRank, ← Fin.card_Iio, ← card_map q.toEmbedding]
   refine congrArg _ (Finset.ext fun i => ?_)
   simp only [mem_map_equiv, mem_filter, mem_univ, true_and, mem_Iio, ← h.lt_iff_lt, Equiv.symm_apply_apply]
 
@@ -52,9 +52,9 @@ lemma packed_key_injective {k e : X → ℕ} {W : ℕ} (he : e.Injective) (hW : 
 lemma rank_check_plain_size_bound {h w : ℕ} (hX : card X < 2 ^ w) {e : X → ℕ} (he : e.Injective) (hw : ∀ z, e z < 2 ^ w)
     {k : (ι → F) → X → Fin h → F} {p : (ι → F) → X → Fin w → F} (hk : ∀ z i, DependsOnOneCoord (k · z i))
     (hp : ∀ z i, DependsOnOneCoord (p · z i)) : hasPlainSizeBound (3000 * card X * (h + 2 * w + 1) * (w + 2) ^ 2) fun x =>
-      indicator2 (∀ z, binaryEncode (p x z) = scaled_adjoint_product_nonneg (fun z => binaryEncode (k x z) * 2 ^ w + e z) z) := by
+      indicator2 (∀ z, binaryEncode (p x z) = strictRank (fun z => binaryEncode (k x z) * 2 ^ w + e z) z) := by
   rcases isEmpty_or_nonempty X with _ | _
-  · exact congr_fun2 representable_one fun x => by simp
+  · exact hasSizeBound_of_pointwise_eq representable_one fun x => by simp
   obtain ⟨n, hn⟩ : ∃ n, card X = n + 1 := Nat.exists_eq_succ_of_ne_zero Fintype.card_ne_zero
   choose q hq using fun x => exists_strictMono_enumeration (packed_key_injective (k := fun z => binaryEncode (k x z)) he hw) hn
   have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ Fin (n + 1) × (Fin h ⊕ Fin w) → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
@@ -84,7 +84,7 @@ lemma rank_check_plain_size_bound {h w : ℕ} (hX : card X < 2 ^ w) {e : X → �
     nlinarith [Nat.zero_le (n * h), Nat.zero_le (n * w)]
   have hEncodeDecode : ∀ i : Fin (n + 1), binaryEncode (binaryDecode w i) = i := fun i => binaryEncode_binaryDecode (by omega)
   have hStrictMonoImp : ∀ q' : X ≃ Fin (n + 1), (StrictMono fun i => binaryEncode (k x (q'.symm i)) * 2 ^ w + e (q'.symm i)) →
-      ∀ z, scaled_adjoint_product_nonneg (fun z => binaryEncode (k x z) * 2 ^ w + e z) z = q' z := fun q' a z => rank_eq_sorted_index q' a z
+      ∀ z, strictRank (fun z => binaryEncode (k x z) * 2 ^ w + e z) z = q' z := fun q' a z => rank_eq_sorted_index q' a z
   have hValInjective : ∀ z z', val x z = val x z' → z = z' := fun z z' a => he (by
     rw [← binaryEncode_binaryDecode (hw z), ← binaryEncode_binaryDecode (hw z'), (Sum.elim_eq_iff.1 a).2])
   simp only [Sum.elim_inl, Sum.elim_inr, zero_ne_one, and_false, or_false, true_iff, Sum.forall,
@@ -113,8 +113,8 @@ lemma rank_check_plain_size_bound {h w : ℕ} (hX : card X < 2 ^ w) {e : X → �
 
 lemma exists_key_preserving_rank_pairing (k : J → ℕ) {e : J × Bool → ℕ} {W : ℕ} (he : e.Injective) (hW : ∀ z, e z < W)
     (hb : ∀ i j, e (i, false) < e (j, true)) : ∃ σ : J × Bool → J × Bool,
-    (∀ x y, scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) x / 2 = scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) y / 2 ∧
-      scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) x % 2 ≠ scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) y % 2 ↔ y = σ x) ∧
+    (∀ x y, strictRank (fun z => k z.1 * W + e z) x / 2 = strictRank (fun z => k z.1 * W + e z) y / 2 ∧
+      strictRank (fun z => k z.1 * W + e z) x % 2 ≠ strictRank (fun z => k z.1 * W + e z) y % 2 ↔ y = σ x) ∧
     (∀ x, k (σ x).1 = k x.1) ∧
     ∀ i j, k i = k j → (σ (i, false)).2 = true → (σ (j, false)).2 = true → i = j := by
   obtain ⟨q, hq⟩ := exists_strictMono_enumeration (packed_key_injective (k := fun z => k z.1) he hW) (m := card J * 2) (by simp)
@@ -122,7 +122,7 @@ lemma exists_key_preserving_rank_pairing (k : J → ℕ) {e : J × Bool → ℕ}
     rw [← packed_lt_iff_lex (hW x) (hW y), ← Fin.lt_def, ← hq.lt_iff_lt, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
   have even : ∀ x y, (q y : ℕ) = q x + 1 → (q x : ℕ) % 2 = 0 → k y.1 = k x.1 := fun x y a b => by
     by_contra c
-    have : scaled_adjoint_product_nonneg (fun z => k z.1 * W + e z) y = #(({j | k j ≤ k x.1} : Finset J) ×ˢ (univ : Finset Bool)) :=
+    have : strictRank (fun z => k z.1 * W + e z) y = #(({j | k j ≤ k x.1} : Finset J) ×ˢ (univ : Finset Bool)) :=
       congrArg _ (Finset.ext fun z => by
         have := lt x y; have := lt z y; have := lt x z
         simp only [mem_filter, mem_univ, true_and, mem_product, and_true, packed_lt_iff_lex (hW z) (hW y)]

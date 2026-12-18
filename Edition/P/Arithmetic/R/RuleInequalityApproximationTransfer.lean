@@ -12,8 +12,8 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.B
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.G
-open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.G
+open AuxiliaryTheory.CoordinateModels (LatticeExpression PrimePowerPredicate InfiniteDepthScaling)
 
 theorem abs_sub_list_sum_le_length_mul {α : Type} (l : List α) (F G : α → ℝ) (e : ℝ) (h : ∀ x ∈ l, |F x - G x| ≤ e) :
     |(l.map F).sum - (l.map G).sum| ≤ l.length * e := by
@@ -288,7 +288,7 @@ theorem piece_depth_limit_and_bounds {r : Rule2 T.ι T.V} (hr : r ∈ T.rules) {
   exact tendsto_budget_and_bounds (Eventually.of_forall hb) (one_div_pos.2 hkReal).le
 
 theorem piece_rank_distance_within_bounds {r : Rule2 T.ι T.V} (hr : r ∈ T.rules) {f : RulePiece T.ι T.V} (hf : f ∈ r.pl) :
-    (Place2.fin (naturalCoordinateSequence (coordinateSequences y) r.z f.ϖ)).withinBounds (growthScaleOfTendsto J hIndexJ T.n) := by
+    (Place2.fin (naturalCoordinateSequence (coordinateSequences y) r.z f.ϖ)).IsAdmissiblePlace (growthScaleOfTendsto J hIndexJ T.n) := by
   have hkReal : (0 : ℝ) < T.k := by exact_mod_cast hT.card.2.2
   refine ⟨?_, ?_, fun _ h => by cases h⟩
   · filter_upwards [(eventually_ge_atTop 1).filter_mono (growthScaleOfTendsto J hIndexJ T.n).hU] with i hi
@@ -359,7 +359,7 @@ theorem approximate_rule_with_error {T : RuleSystem} (hT : T.WellFormed) {r : Ru
   rw [e1, ← e2]
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by linarith) hkReal.le) hδ.le
 
-theorem rule_system_approximation_transfer (X : ExponentVector) : RuleTransferOfLatticeEstimates X := by
+theorem rule_system_approximation_transfer (X : PrimePowerPredicate) : RuleTransferOfLatticeEstimates X := by
   intro hL hA hR T hT J y M hV
   have hkReal : (0 : ℝ) < T.k := by exact_mod_cast hT.card.2.2
   have hOneLeK18 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal

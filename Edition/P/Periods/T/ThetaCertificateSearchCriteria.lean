@@ -18,13 +18,13 @@ def HasLargePadicNormWitness (n : ℕ) (u : AlgNumbers) (v : Set AlgNumbers) : P
   n < p → ∃ z ∈ v, z ≠ 0 ∧ ‖ι u‖ ≤ ‖ι z‖
 
 def HasParityClassPadicBounds (n : ℕ) {g : ℕ} (y : LayeredIndex (Fin g) 8 → AlgNumbers) : Prop :=
-  ∀ a b : LayeredIndex (Fin g) 8, HasLargePadicNormWitness n (y a) (y '' {b' | ∃ t, hBetaLe5.up b' = hBetaLe5.up b + 2 • t})
+  ∀ a b : LayeredIndex (Fin g) 8, HasLargePadicNormWitness n (y a) (y '' {b' | ∃ t, PiIExponential.up b' = PiIExponential.up b + 2 • t})
 
 def IsFixedByLargePrimeInertia (n : ℕ) (z : AlgNumbers) : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : AlgNumbers →+* PadicAlgCl p) (γ : RingAut AlgNumbers),
   n < p → ActsByResiduePower ι 1 γ → γ z = z
 
 def IsThetaValueTable {g N M s : ℕ} (w : LayeredIndex (Fin g) s → LayeredIndex (Fin g) N → AlgNumbers) : Prop := ∃ (e : AlgNumbers →+* ℂ) (Ω : _) (κ : ℂ),
-  CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (torsion_of_smooth_case M (hBetaLe5.up l)) b = κ * e (w l b)
+  CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (scaledShiftPoint M (PiIExponential.up l)) b = κ * e (w l b)
 
 structure ThetaCertificate (g k m : ℕ) where
   classes : Set (LayeredIndex (Fin g) k)
@@ -38,27 +38,27 @@ namespace ThetaCertificate
 variable {g k m : ℕ} (c : ThetaCertificate g k m)
 
 def IsSymplecticOrthogonal (b : LayeredIndex (Fin g) (16 * k)) : Prop :=
-  ∀ a ∈ c.classes, (k : ℤ) ∣ (hBetaLe5.up b).1 ⬝ᵥ (hBetaLe5.up a).2 - (hBetaLe5.up b).2 ⬝ᵥ (hBetaLe5.up a).1
+  ∀ a ∈ c.classes, (k : ℤ) ∣ (PiIExponential.up b).1 ⬝ᵥ (PiIExponential.up a).2 - (PiIExponential.up b).2 ⬝ᵥ (PiIExponential.up a).1
 
 structure IsValidCertificate2 (K : ComplexSubfield) (n : ℕ) : Prop where
   ne_zero : k ≠ 0
-  zero_mem : ∃ a ∈ c.classes, hBetaLe5.up a = 0
+  zero_mem : ∃ a ∈ c.classes, PiIExponential.up a = 0
   is_theta_value_table : IsThetaValueTable (M := certificateDenominator g k) c.table
   hSpan35 : Submodule.span AlgNumbers (Set.range c.value) = Submodule.span AlgNumbers ((fun b l => c.table l b) '' {b | c.IsSymplecticOrthogonal b})
   kernel : ∀ v, (∀ l, ∑ μ, v μ * ∏ j, c.value (μ j) l = 0) ↔ v ∈ Submodule.span AlgNumbers {Q | Q ∈ c.equations3}
   hLattice10 : (∀ i, c.origin i ∈ K) ∧ ∀ Q ∈ c.equations3, ∀ μ, Q μ ∈ K
-  zero : ∀ l, hBetaLe5.up l = 0 → (∀ i, c.value i l = c.origin i) ∧
-    ∀ b b', hBetaLe5.up b' = (2 * k) • hBetaLe5.up b → c.table l b' = c.thetaNullValue b
+  zero : ∀ l, PiIExponential.up l = 0 → (∀ i, c.value i l = c.origin i) ∧
+    ∀ b b', PiIExponential.up b' = (2 * k) • PiIExponential.up b → c.table l b' = c.thetaNullValue b
   separation2 : HasParityClassPadicBounds n c.thetaNullValue
-  exists_exceptional_primes_of_discr : ∀ l, ∀ a ∈ c.classes, ∀ t, hBetaLe5.up l = (4 * certificateDenominator g k) • (hBetaLe5.up a + k • t) →
+  exists_exceptional_primes_of_discr : ∀ l, ∀ a ∈ c.classes, ∀ t, PiIExponential.up l = (4 * certificateDenominator g k) • (PiIExponential.up a + k • t) →
     ∀ i j, IsFixedByLargePrimeInertia n (c.value i l / c.value j l)
 
 def Small2 (H : ℕ) : Prop := k + m + c.equations3.length ≤ H ∧ ∀ z, (∃ l b, c.table l b = z) ∨ (∃ i l, c.value i l = z) ∨
   (∃ Q ∈ c.equations3, ∃ μ, Q μ = z) → ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ H ∧ (∀ i, (P.coeff i).natAbs ≤ H) ∧
     Polynomial.aeval z P = 0
 
-def PresentsVariety {K : ComplexSubfield} (A : AbelianVariety3 K) : Prop := ∃ ch : importedCharts A.X (Fin m), ch.IsChartCoordinates (0 : GeometricPoint2 A).exists_morphism_of_point_map c.origin ∧
-  ∀ y : Fin m → AlgNumbers, (∃ P : GeometricPoint2 A, ch.IsChartCoordinates P.exists_morphism_of_point_map y) ↔ y ≠ 0 ∧ ∀ Q ∈ c.equations3, ∑ μ, Q μ * ∏ j, y (μ j) = 0
+def PresentsVariety {K : ComplexSubfield} (A : AbelianVariety3 K) : Prop := ∃ ch : importedCharts A.X (Fin m), ch.IsChartCoordinates (0 : GeometricPoint2 A).schemeHom c.origin ∧
+  ∀ y : Fin m → AlgNumbers, (∃ P : GeometricPoint2 A, ch.IsChartCoordinates P.schemeHom y) ↔ y ≠ 0 ∧ ∀ Q ∈ c.equations3, ∑ μ, Q μ * ∏ j, y (μ j) = 0
 
 end ThetaCertificate
 
@@ -83,8 +83,8 @@ def ThetaEmbeddingDescent : Prop := ∀ (K : ComplexSubfield) [NumberField K] (e
   IsProjectiveLatticeEmbedding f Λ → (∀ σ : AbelianVarietyGalois.Invariant2 (e '' K), (∃ a : ℂ, σ.1 ∘ f 0 = a • f 0) ∧ ∀ z, ∃ z', ∃ a : ℂ, σ.1 ∘ f z = a • f z') →
   ∃ (A : AbelianVariety3 K) (F : UniformizationData A e g) (c : importedCharts A.X (Fin m)) (T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ)),
     (∀ z, F.exp (T z) = 0 ↔ z ∈ Λ) ∧ (∀ y z, LatticeDescription e y (f z) → ∃ P, CoordinateFamily.map A e rfl P = F.exp (T z)) ∧
-      (∀ (P : GeometricPoint2 A) y z, CoordinateFamily.map A e rfl P = F.exp (T z) → (c.IsChartCoordinates P.exists_morphism_of_point_map y ↔ LatticeDescription e y (f z))) ∧
-      ∀ (P : GeometricPoint2 A) (y : Fin m → AlgNumbers) (s : absoluteGaloisGroup K), c.IsChartCoordinates P.exists_morphism_of_point_map y →
+      (∀ (P : GeometricPoint2 A) y z, CoordinateFamily.map A e rfl P = F.exp (T z) → (c.IsChartCoordinates P.schemeHom y ↔ LatticeDescription e y (f z))) ∧
+      ∀ (P : GeometricPoint2 A) (y : Fin m → AlgNumbers) (s : absoluteGaloisGroup K), c.IsChartCoordinates P.schemeHom y →
         (s • P = P ↔ ∀ i j, s.1 (y i / y j) = y i / y j)
 
 def LatticeThetaSpanning : Prop := ∀ (g k : ℕ) (C : Type) [AddCommGroup C] Γ (X : ThetaCoverData g k C Γ) F, X.IsThetaForm2 F →

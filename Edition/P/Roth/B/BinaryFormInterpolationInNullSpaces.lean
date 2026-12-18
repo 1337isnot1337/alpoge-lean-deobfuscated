@@ -1,6 +1,14 @@
 /- Reading edition
-Replaces homogeneous binary factors successively by monomials with controlled degrees and
-uses the resulting identities to establish product null space closure.
+Replaces homogeneous binary factors successively by monomials. Each stage step writes a
+scaled stage product as the previous product times a coefficient, plus a monomial power
+times a coefficient, plus a linear relation term times relationTermCoeff, with degree
+bounds on all three coefficients. Under weight, placement and membership hypotheses, a
+multiple of the Witt-Frobenius substitution of a monomial product lies in the product
+null space at the final stage. Two names mislead. Only the hypothesis of that final
+membership theorem is a membership statement; the earlier hProdMem15 is a stage
+factorization equality. sum_product_of_injective_placement is a plain function from
+stages to indices, assumed constant on the stages in range. No sum, product or
+injectivity is stated.
 -/
 
 module
@@ -268,13 +276,13 @@ theorem exists_renamedStageProduct_eq_prod_X_pow (a cc : ι) (h : Fin d → MvPo
 
 theorem exists_stage_step_decomposition (a cc s₀ t₀ : ι) {h : Fin d → MvPolynomial (Fin 2) K} {δ : Fin d → ℕ} (G : ℕ → ℕ) (M : K)
     {integerShift : ℕ} (hh : ∀ i, h i ≠ 0 ∧ (h i).IsHomogeneous (δ i) ∧ δ i ≤ integerShift) {j : ℕ} (hj : j < d) :
-    ∃ A B hBMem4 : MvPolynomial (ι × Fin d) K,
+    ∃ A B relationTermCoeff : MvPolynomial (ι × Fin d) K,
       A.totalDegree ≤ (d - 1) * G (j + 2) + 2 * G (j + 2) ∧
       B.totalDegree ≤ accumulatedLevelDegree d integerShift G (j + 1) + (G (j + 2) + integerShift) ∧
-      hBMem4.totalDegree ≤ accumulatedLevelDegree d integerShift G (j + 1) + (d - 1) * G (j + 2) + (2 * G (j + 2) + integerShift) ∧
+      relationTermCoeff.totalDegree ≤ accumulatedLevelDegree d integerShift G (j + 1) + (d - 1) * G (j + 2) + (2 * G (j + 2) + integerShift) ∧
       C (M ^ G (j + 2)) * renamedStageProduct a cc h δ G (j + 1) = renamedStageProduct a cc h δ G j * A +
         (∏ i, X (cc, i)) ^ G (j + 2) * B +
-        (X (s₀, ⟨j, hj⟩) * X (a, ⟨j, hj⟩) + X (t₀, ⟨j, hj⟩) * X (cc, ⟨j, hj⟩) - C M) * hBMem4 := by
+        (X (s₀, ⟨j, hj⟩) * X (a, ⟨j, hj⟩) + X (t₀, ⟨j, hj⟩) * X (cc, ⟨j, hj⟩) - C M) * relationTermCoeff := by
   obtain ⟨hF, hProdMem15⟩ := stageProduct_succ_factorization h δ G hj
   set i0 : Fin d := ⟨j, hj⟩ with hiBound3
   obtain ⟨Q₁, Q₂, Q₃, d1, d2, d3, hE⟩ := exists_binary_form_power_decomposition (h i0) (hh i0).1 (hh i0).2.1
@@ -362,8 +370,8 @@ theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {
     rw [renamedStageProduct_zero]
     exact hProdMem15
   · intro j hj _
-    obtain ⟨hWeightAtSucc, hg, -⟩ := hst (j + 1) (by omega) (by omega)
-    obtain ⟨A, B, hBMem4, dA, hBDegree, hBlockAux, hRecursion2⟩ := exists_stage_step_decomposition a cc s₀ t₀ G M₀ hh hj
+    obtain ⟨hPlacementSuccEq, hg, -⟩ := hst (j + 1) (by omega) (by omega)
+    obtain ⟨A, B, relationTermCoeff, dA, hBDegree, hBlockAux, hRecursion2⟩ := exists_stage_step_decomposition a cc s₀ t₀ G M₀ hh hj
     have hg' : g (j + 1) = G (j + 2) := hg
     have hA1 : (d - 1) * G (j + 2) ≤ accumulatedLevelDegree d integerShift G (j + 2) := by
       show _ ≤ accumulatedLevelDegree d integerShift G (j + 1) + integerShift + (d - 1) * G (j + 2)
@@ -388,7 +396,7 @@ theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {
     show Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G (j + 1)) ∈ (Submodule.span K
         {(∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (sum_product_of_injective_placement (j + 1), i))) ^ g (j + 1)} ⊔ relationSpace p K (m + 1) k r ⊔
         Submodule.span K {Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G j)}) * weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (weightBound10 : ℝ)
-    rw [hWeightAtSucc, hg']
+    rw [hPlacementSuccEq, hg']
     refine (Submodule.smul_mem_iff _ hc).1 ?_
     have hFrobeniusCompatibility := congrArg (wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K) hRecursion2
     simp only [map_add, map_mul, map_pow, map_prod, frobeniusLift_C2] at hFrobeniusCompatibility
@@ -396,7 +404,7 @@ theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {
         Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G j) * wittFrobeniusSubstitution p _ K A +
         (∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (cc, i))) ^ G (j + 2) * (Y * wittFrobeniusSubstitution p _ K B) +
         wittFrobeniusSubstitution p _ K (X (s₀, ⟨j, hj⟩) * X (a, ⟨j, hj⟩) + X (t₀, ⟨j, hj⟩) * X (cc, ⟨j, hj⟩) - C M₀) *
-          (Y * wittFrobeniusSubstitution p _ K hBMem4) := by
+          (Y * wittFrobeniusSubstitution p _ K relationTermCoeff) := by
       rw [Algebra.smul_def, map_pow]
       linear_combination Y * hFrobeniusCompatibility
     rw [key]
@@ -407,7 +415,7 @@ theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {
         (Submodule.mem_sup_left (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)))
         (hDegreeToWeight B _ hBDegree (by omega))
     · exact Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_sup_right (hrel _)))
-        (hDegreeToWeight hBMem4 _ hBlockAux (by omega))
+        (hDegreeToWeight relationTermCoeff _ hBlockAux (by omega))
 
 end ArithmeticCore.Roth2.Subspace2.ProductNullSpace
 

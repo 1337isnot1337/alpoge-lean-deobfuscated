@@ -1,6 +1,6 @@
 /- Reading edition
-Develops arithmetic rules for bounds of the form (Q + 2) raised to (z + 2)ⁱ and applies
-them to control two auxiliary expressions at level 100.
+Controls powers of the form (Q + 2)^((z + 2)^i). Two estimates at level
+100 supply the parameters for the weighted homogeneous relation bound.
 -/
 
 import P.Arithmetic.A.AuxiliaryPolynomialParameterBounds

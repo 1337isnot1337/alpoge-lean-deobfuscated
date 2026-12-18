@@ -14,7 +14,7 @@ namespace AbelianHeightBoundTransfer
 
 variable {K : Ground2} {G : AbelianGroupModel K} {r n : ℕ} {ρ : Fin n → MvPolynomial (Fin (r + 1)) K}
 
-theorem boundary_count_eq_boundary_norm_sum {ω : importedLogForms ρ} {c : G.importedCharts (r + 1)} (h : ∀ o, ω.Λ o = ∅ ↔ c.degreeBound30 o)
+theorem boundary_count_eq_boundary_norm_sum {ω : importedLogForms ρ} {c : G.importedCharts (r + 1)} (h : ∀ o, ω.Λ o = ∅ ↔ c.IsChartIndex o)
     {F : Type} [Field F] [NumberField F] (z : Fin (r + 1) → F) : ω.boundaryCount2 z = c.boundaryLogNormSum z := by
   simp only [importedLogForms.boundaryCount2, importedCharts.boundaryLogNormSum, h]
 

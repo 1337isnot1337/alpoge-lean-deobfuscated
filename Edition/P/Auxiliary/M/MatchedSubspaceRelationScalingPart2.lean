@@ -37,12 +37,12 @@ theorem rel_inf_eq_add {M : MeasuredSystem.{0} ℚ} (X P P' : M.toSubmoduleModel
   rw [← M.rel_refl, ← inf_assoc, M.rel_add (inf_le_left : X ⊓ P ⊓ P' ≤ X ⊓ P) inf_le_left, M.rel_refl, M.rel_refl]
 
 theorem norm_add_rel_eq_fromRows (a : ι → C) (b : κ → R) (b' : κ' → R) (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) (p' : Matrix κ' ν ℚ) :
-    r.N b a (p * q) + ρ.M.rel (span2 q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)) (importedIteratedJumpAckermannBound p' (ρ.K ∘ b')) =
+    r.N b a (p * q) + ρ.M.rel (span2 q (ρ.U ∘ a) ⊓ matrixComapInf p (ρ.K ∘ b)) (matrixComapInf p' (ρ.K ∘ b')) =
       r.N (Sum.elim b b') a (fromRows p p' * q) := by
   rw [← ρ.rel_eq, ← ρ.rel_eq, Sum.comp_elim, cutOut_fromRows, rel_inf_eq_add]
 
 theorem low_pow_comap_eq (b₀ : integerShift → R) (m : Matrix μ ν ℚ) :
-    ((ρ.low b₀).pow μ).comap2 m = importedIteratedJumpAckermannBound (m.submatrix Prod.fst id) (ρ.K ∘ b₀ ∘ (Prod.snd : μ × integerShift → integerShift)) :=
+    ((ρ.low b₀).pow μ).comap2 m = matrixComapInf (m.submatrix Prod.fst id) (ρ.K ∘ b₀ ∘ (Prod.snd : μ × integerShift → integerShift)) :=
   inf_pow_comap_eq_cutOut m _
 end one
 
@@ -50,7 +50,7 @@ variable (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShif
 
 inductive MatchedBasic : ρ.Sub ν → ρ'.Sub ν → Prop
   | mk {ι κ : Type} [Fintype ι] [Fintype κ] (a : ι → C) (b : κ → R) (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) :
-      MatchedBasic (span2 q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)) (span2 q (ρ'.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ'.K ∘ b))
+      MatchedBasic (span2 q (ρ.U ∘ a) ⊓ matrixComapInf p (ρ.K ∘ b)) (span2 q (ρ'.U ∘ a) ⊓ matrixComapInf p (ρ'.K ∘ b))
 
 inductive MatchedGenerated : ρ.Sub μ → ρ'.Sub μ → Prop
   | mk {ν : Type} [Fintype ν] {X : ρ.Sub ν} {X' : ρ'.Sub ν} (h : MatchedBasic ρ ρ' X X') (m : Matrix μ ν ℚ) :
@@ -66,7 +66,7 @@ theorem MatchedBasic.blockSum {X : ρ.Sub ν} {X' : ρ'.Sub ν} {Y : ρ.Sub ν'}
     MatchedBasic.mk (ρ := ρ) (ρ' := ρ') (Sum.elim a a') (Sum.elim b b') (fromBlocks q 0 0 q') (fromBlocks p 0 0 p')
 
 theorem MatchedBasic.inf_cutOut {X : ρ.Sub ν} {X' : ρ'.Sub ν} (h : MatchedBasic ρ ρ' X X') (b' : κ → R) (p' : Matrix κ ν ℚ) :
-    MatchedBasic ρ ρ' (X ⊓ importedIteratedJumpAckermannBound p' (ρ.K ∘ b')) (X' ⊓ importedIteratedJumpAckermannBound p' (ρ'.K ∘ b')) := by
+    MatchedBasic ρ ρ' (X ⊓ matrixComapInf p' (ρ.K ∘ b')) (X' ⊓ matrixComapInf p' (ρ'.K ∘ b')) := by
   obtain ⟨a, b, q, p⟩ := h
   simpa only [Sum.comp_elim, cutOut_fromRows, inf_assoc] using
     MatchedBasic.mk (ρ := ρ) (ρ' := ρ') a (Sum.elim b b') q (fromRows p p')
@@ -102,7 +102,7 @@ theorem low_le (hA : MatchedGenerated ρ ρ' b₀ A A') : (ρ.low b₀).pow ι �
 end MatchedGenerated
 
 theorem MatchedBasic.rel_ne_top {X : ρ.Sub ν} {X' : ρ'.Sub ν} (h : MatchedBasic ρ ρ' X X') (b' : κ → R) (p' : Matrix κ ν ℚ) :
-    ρ.M.rel X (importedIteratedJumpAckermannBound p' (ρ.K ∘ b')) ≠ ∞ := by
+    ρ.M.rel X (matrixComapInf p' (ρ.K ∘ b')) ≠ ∞ := by
   obtain ⟨a, b, q, p⟩ := h
   exact ne_top_of_le_ne_top ENNReal.coe_ne_top (le_add_self.trans (norm_add_rel_eq_fromRows ρ a b b' q p p').le)
 
@@ -117,7 +117,7 @@ variable {c : ℝ≥0} (hN : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : �
 include hN
 
 theorem MatchedBasic.rel_eq_of_mem_graphClosure {X : ρ.Sub ν} {X' : ρ'.Sub ν} (h : MatchedBasic ρ ρ' X X') (b' : κ → R) (p' : Matrix κ ν ℚ) :
-    ρ'.M.rel X' (importedIteratedJumpAckermannBound p' (ρ'.K ∘ b')) = c * ρ.M.rel X (importedIteratedJumpAckermannBound p' (ρ.K ∘ b')) := by
+    ρ'.M.rel X' (matrixComapInf p' (ρ'.K ∘ b')) = c * ρ.M.rel X (matrixComapInf p' (ρ.K ∘ b')) := by
   obtain ⟨a, b, q, p⟩ := h
   refine (ENNReal.add_right_inj (ENNReal.coe_ne_top (r := r'.N b a (p * q)))).1 ?_
   rw [norm_add_rel_eq_fromRows, hN, hN, ENNReal.coe_mul, ENNReal.coe_mul, ← mul_add, norm_add_rel_eq_fromRows]

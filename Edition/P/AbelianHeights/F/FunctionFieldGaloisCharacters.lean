@@ -7,7 +7,7 @@ constructing Frobenius-twisted places.
 import Mathlib
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open Function
 
 abbrev algClosureRatFunc (k : Type) [Field k] : Type := AlgebraicClosure (RatFunc k)
@@ -82,4 +82,4 @@ def CharacterBoundReduction : Prop := IntegralAtZeroAndInftyConstant → ArtinSc
     ArtinSchreierDifferenceReduction → BoundedCharacterImage
 def FrobeniusPlacesReduction : Prop := GaloisActsTransitivelyOnLifts → ValuationAtMaximalIdeal → FrobeniusTwistedPlaces
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

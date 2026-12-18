@@ -8,13 +8,13 @@ import P.PureShimura.P.PadicProjectionsAndRootFields
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
-open E (ComplexSubfield proj_mul_centralizer_eq_mul_proj IsConjugateAtLevel BoundedFrobeniusPrime)
+open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
 variable {n l : ℕ} [Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {R : CompatibleLAdicSystem C k y} {σ : hgLe2 k}
@@ -40,7 +40,7 @@ theorem pow_mem_congruence_of_dvd {P N j : ℕ} (h : σ ∈ B.K R P) (o : 0 < N)
     exact (norm_pow_sub_one_le2 (this.trans (pow_le_one₀ hrZeroCond.le trace_duality_and_real_span.le)) m).trans this
 theorem eq_of_taggedMatrixLimit {u} {g : SquareMatrix D.n ℚ_[l]} (m : C.GaloisCompatibleData σ.1 y y u) (h : HasTaggedMatrixLimit u g) : g = R.ϱ l σ :=
   tendsto_nhds_unique h (tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ => norm_nonneg _) (fun j => by
-    rw [norm_sub_rev, show (u (l ^ j)).map Int.cast = proj_mul_centralizer_eq_mul_proj (queryKey (u (l ^ j))) from (ratCast_intCast_matrix _).symm]
+    rw [norm_sub_rev, show (u (l ^ j)).map Int.cast = toPadicSquareMatrix (queryKey (u (l ^ j))) from (ratCast_intCast_matrix _).symm]
     exact ((hNBoundReal (norm_nonneg _)).1 ((R.lim σ u m l).2 _ (pow_pos (Fact.out : l.Prime).pos j))).trans (norm_le_of_prime_pow_dvd dvd_rfl)) mem_roots_map_of_eval_eq_zero))
 theorem exists_scaled_trace_projection {V : centralizerSet n ℚ_[l]} {A : SquareMatrix n ℚ_[l]} (s : ∀ x ∈ V, A *ᵥ x ∈ V) (h : ∀ x ∈ V, A *ᵥ A *ᵥ x = 0 → A *ᵥ x = 0) :
     ∃ b, 1 ≤ b ∧ ∀ x ∈ V, ∃ z ∈ V, ‖z‖ ≤ b * ‖x‖ ∧ A *ᵥ (x - A *ᵥ z) = 0 := by
@@ -54,11 +54,11 @@ theorem exists_scaled_trace_projection {V : centralizerSet n ℚ_[l]} {A : Squar
   rw [mulVec_sub, ← hE, ← hE, sub_eq_zero]
   exact (congrArg Subtype.val ((congrArg E (E.apply_symm_apply _)).trans (E.apply_symm_apply ⟨_, x, m, rfl⟩))).symm
 variable (R) in
-def GaloisRealizationCondition (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (𝔰 : centralizerSet D.n ℂ) (N : ℕ) (s : hgLe2 k) (ω : SquareMatrix D.n ℂ) : Prop :=
+def GaloisRealizationCondition (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (𝔰 : centralizerSet D.n ℂ) (N : ℕ) (s : hgLe2 k) (ω : SquareMatrix D.n ℂ) : Prop :=
   ∀ p (v : RulePiece p) (σ : hgLe2 k) E x w 𝔱 δ₀ M, v.σ = σ → s⁻¹ * σ ∈ B.K R N → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ → logT p M → N ∣ M →
     boundFn D.L e (hMem8 (queryKey (w M).1))⁻¹ ∧ ∃ τ ∈ hgLe2 K, ∃ g ∈ neatCompatibleMonoid D.L e, isTwistedConj D.L e 𝔰 (intervalProjection2 e 𝔱) τ ω ((hMem8 (queryKey (w M).1))⁻¹ * g * 1)
 theorem one2 (slotDegree : LocalGaloisTwistExistence) (ap : LocalIntegrality2) (hDiagInput : CentralizerConjugacyUnderPerturbation) (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (ta : FixesCombinedOffsets) (sl : BoundedSymplecticDiagonalization) {U t B₀ e 𝔰 ω} {K K' : ComplexSubfield}
-    (rk : ∀ (l : ℕ) [Fact l.Prime], ∀ x ∈ U, indexMap2 x ∈ uniform_points_of_bounds l C k y) (G : FrameworkConditions D y U t B₀) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D U)) (F : IsEquivariantEmbedding D U e) (hFrobenius3 : eligible D.L e 𝔰)
+    (rk : ∀ (l : ℕ) [Fact l.Prime], ∀ x ∈ U, indexMap2 x ∈ lAdicLieSpan l C k y) (G : FrameworkConditions D y U t B₀) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D U)) (F : IsEquivariantEmbedding D U e) (hFrobenius3 : eligible D.L e 𝔰)
     (m : ω ∈ goodSet4 D.L e 𝔰) (fd : FiniteDimensional ℚ K') (levelStepCount : K ≤ K') (eK : ∀ i j, e i j ∈ K') (baseChangeSubmodule : ∀ ν ∈ exists_lattice_matrix_factorization D.L e 𝔰, ∀ i, ν i ∈ K') {r : ℕ}
     (hRPos17 : 0 < r) : ∃ l, l.Prime ∧ ¬ l ∣ r ∧ ∀ G₀ : Subgroup (hgLe2 k), G₀.index ≠ 0 → ∃ j, ∃ s ∈ G₀, GaloisRealizationCondition R U t e K 𝔰 (l ^ j) s ω := by
   obtain ⟨scaleChain, -, -, sc, hSc, -⟩ := (st D U y G.map9.1.1).2.2 e F
@@ -102,7 +102,7 @@ theorem one2 (slotDegree : LocalGaloisTwistExistence) (ap : LocalIntegrality2) (
   obtain ⟨s, ms, δ, d0, hs⟩ := ap _ D.L l ⟨_, D.mem⟩ _ (R.ϱ l) G₀ (B.haAux7 R l) finiteIndex x₀ hXZero (‖(l : ℚ_[l])‖ ^ 3 / (β ^ 4 * (‖π‖ + 1))) (by positivity)
   obtain ⟨j, hFirst, hTwoLe⟩ := ((eventually_norm_pow_mul_lt (l := l) 1 d0).and (eventually_ge_atTop 2)).exists
   refine ⟨j, s, ms, fun p v σ E x w 𝔱 δ₀ M hM cn h lv hNoPrimeFactor => ?_⟩
-  obtain ⟨W, -, hWProps, -, hW, hExistsPoint⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F hM h (fun q : l = p => (Fact.out : l.Prime).ne_one ((Nat.coprime_self l).1
+  obtain ⟨W, -, hWProps, -, hW, hExistsPoint⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F hM h (fun q : l = p => (Fact.out : l.Prime).ne_one ((Nat.coprime_self l).1
     (Nat.Coprime.coprime_dvd_left ((dvd_pow_self l (by omega)).trans hNoPrimeFactor) (q ▸ lv.2.2)))) ν.κ
   obtain ⟨le, _, z, f, d, -, T⟩ := (tor ta D).choose_spec h
   obtain ⟨-, ca', -⟩ := sl D U y _ 𝔱 _ z f d G.map9.1.1 F T le
@@ -187,4 +187,4 @@ theorem main_of_inputs5 (slotDegree : BoundedFrobeniusPrime → LocalGaloisTwist
   exact ⟨N, s, ms, Nat.pos_of_dvd_of_pos diagScale (pow_pos P0 j), fun p v σ E x w hwSpec δ₀ q n c h => fin hPrimeBound11 scaleChain hFrobenius3 hOmegaAux fun ω m =>
     ⟨boundFn_one, hs ω m p v σ E x w hwSpec δ₀ _ q (B.congr_iff_mem_kernel.1 c) h (logT_three_mul v.hp.1 h.1 n) (dvd_mul_left _ _)⟩⟩
 
-end PureShimura2.EffectiveLieBound.hTwoLeShift
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent

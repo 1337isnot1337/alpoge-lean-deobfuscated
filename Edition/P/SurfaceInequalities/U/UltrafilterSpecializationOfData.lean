@@ -40,8 +40,8 @@ theorem specialization_preserves_wellformed : AdmissibleSpecializationStep2 := b
       (by have := mem_weights_bounds hD.low.2.1 hD.low.2.2.1 hw; omega) _ _ ((hD.cell ν).2.2 w hw),
     (hSpec S.m).2 hg (by have := hD.low; omega) _ _ hD.basis.1, (hSpec 1).2 hg one_pos _ _ hD.basis.2, hl.const.one,
     hl.const.eventually_map_zero2] with i h1 h2 h3 h4 h5 hScaledHeight4 h7 hLeadingSpace hDeltaThreshold hLogRatio3 hThresholdStep h12 h13 hVolumeAxioms hGeometricPointStep hSpecializationStep hBoundB4 hMapOne2 hPow19
-  have hn : (D.push (X i) (φ i) (Φ i) (σ i)).discriminant_estimates_le_bound = D.discriminant_estimates_le_bound.map (φ i) := by
-    simp only [AuxiliaryFrameData.discriminant_estimates_le_bound, AuxiliaryCoordinates2.map, funext h1]
+  have hn : (D.push (X i) (φ i) (Φ i) (σ i)).toAuxiliaryCoordinates = D.toAuxiliaryCoordinates.map (φ i) := by
+    simp only [AuxiliaryFrameData.toAuxiliaryCoordinates, AuxiliaryCoordinates2.map, funext h1]
     simp only [AuxiliaryFrameData.push, h2, h3, h4, h5, hScaledHeight4]
   refine ⟨⟨hD.low, h7.trans hD.genus2, hLeadingSpace.mpr hD.branch, ⟨hDeltaThreshold, hLogRatio3, hThresholdStep⟩, ?_, fun ν => ⟨h13 ν, ?_, hGeometricPointStep ν⟩, ⟨hSpecializationStep, hBoundB4⟩,
     ?_⟩, hn⟩

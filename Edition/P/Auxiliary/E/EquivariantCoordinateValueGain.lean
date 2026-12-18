@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the valuation gain from adjoining a coordinate using an equivariant map to a
-transitive finite group action and a half-support integral difference.
+For G-invariant T ≠ 0 depending only on S, copying an equivariant color at u ∈ S to q raises
+flat valuation by at least the half-support integral jump times log |I| for finite transitive I.
 -/
 
 module
@@ -27,16 +27,16 @@ private theorem eq_of_agree_on_used_coordinates {T : (∀ v, X v) → ℚ} {S : 
     intro D
     induction D using Finset.induction_on with
     | empty => simp
-    | insert v D hWitness ih =>
+    | insert v D hvNotMem ih =>
       intro hD
       rw [disjoint_insert_left] at hD
       rw [piecewise_insert, hS v hD.1, ih hD.2]
   rw [← key Sᶜ disjoint_compl_left]
   congr 1
   funext v
-  by_cases hWitness : v ∈ S
-  · rw [piecewise_eq_of_notMem _ _ _ (by simpa using hWitness), h v hWitness]
-  · rw [piecewise_eq_of_mem _ _ _ (by simpa using hWitness)]
+  by_cases hvMem : v ∈ S
+  · rw [piecewise_eq_of_notMem _ _ _ (by simpa using hvMem), h v hvMem]
+  · rw [piecewise_eq_of_mem _ _ _ (by simpa using hvMem)]
 
 theorem equivariant_coordinate_value_gain (F : Flat) {G I : Type} [Group G] [Fintype I] [DecidableEq I] [MulAction G I]
     [MulAction.IsPretransitive G I] (ρ : ∀ v, G →* Equiv.Perm (X v)) (T : (∀ v, X v) → ℚ) (h0 : T ≠ 0)
@@ -49,8 +49,8 @@ theorem equivariant_coordinate_value_gain (F : Flat) {G I : Type} [Group G] [Fin
   have : Nonempty I := ⟨c u (x₀ u)⟩
   have : Nonempty S := ⟨⟨u, hu⟩⟩
   have : Nonempty (insert q S : Finset V) := ⟨⟨q, mem_insert_self ..⟩⟩
-  let h : V → S := fun v => if hWitness : v ∈ S then ⟨v, hWitness⟩ else ⟨u, hu⟩
-  have hh : ∀ v (hWitness : v ∈ S), h v = ⟨v, hWitness⟩ := fun v hWitness => dite_eq_left hWitness
+  let h : V → S := fun v => if hvMem : v ∈ S then ⟨v, hvMem⟩ else ⟨u, hu⟩
+  have hh : ∀ v (hvMem : v ∈ S), h v = ⟨v, hvMem⟩ := fun v hvMem => dite_eq_left hvMem
   let c' : (∀ v, X v) → I := fun x => c u (x u)
   have hG : HasLabelSymmetry G (push h T) ⟨u, hu⟩ c' :=
     fun g => ⟨fun _ x v => ρ v g (x v), fun z => hT g fun v => z (h v) v, fun x => hc g (x u)⟩
@@ -59,17 +59,17 @@ theorem equivariant_coordinate_value_gain (F : Flat) {G I : Type} [Group G] [Fin
     refine F.val_le_of_factorization (X := fun _ : S => ∀ v, X v) Subtype.val T (push h T) (fun _ _ => 1)
       (fun s a => Function.update x₀ s a) (fun z => ?_) y
     rw [prod_const_one, one_mul]
-    refine eq_of_agree_on_used_coordinates hS fun v hWitness => ?_
-    rw [hh v hWitness]
+    refine eq_of_agree_on_used_coordinates hS fun v hvMem => ?_
+    rw [hh v hvMem]
     exact (Function.update_self ..).symm
   have after : F.val (mkLabeled (copyLabel (push h T) ⟨u, hu⟩ c') (extendLabels (y q) fun v : S => y v)) ≤
       F.val (mkLabeled (copyColorToTag {u} q c T) y) := by
     have hy : (extendLabels (y q) fun v : S => y v) = y ∘ fun o : Option S => o.elim q Subtype.val := by
       ext (_ | v) <;> rfl
     rw [hy, ← F.push']
-    refine F.upper_companion (RatRestricts.sub' (fun v a => ((a (some (h v))).1 v, (a none).2)) fun z => ?_) y
+    refine F.val_le_of_ratRestricts (RatRestricts.sub' (fun v a => ((a (some (h v))).1 v, (a none).2)) fun z => ?_) y
     simp only [push, copyLabel, copyColorToTag, mem_singleton, forall_eq, Option.elim, hh u hu, c']
-    exact if_congr Iff.rfl (eq_of_agree_on_used_coordinates hS fun v hWitness => by rw [hh v hWitness]) rfl
+    exact if_congr Iff.rfl (eq_of_agree_on_used_coordinates hS fun v hvMem => by rw [hh v hvMem]) rfl
   have hg : F.g (extendLabels (y q) fun v : S => y v) = F.g fun v : (insert q S : Finset V) => y v :=
     F.g_eq_of_range_eq (by ext b; simp [Option.exists])
   rw [← F.g_eq_half_support_integral, ← F.g_eq_half_support_integral, ← hg]

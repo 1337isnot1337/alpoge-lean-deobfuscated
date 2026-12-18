@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Complex PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT PureShimura2.LT.M
 open NormedSpace (exp)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open Lie (Ab IsInvariantFamily IsSpecialPoint)
 variable {n : ℕ} (L : LieLattice2 n) {ι : Type} [Fintype ι] [DecidableEq ι] (R : Vec2 n ℂ →ₗ[ℂ] Matrix ι ι ℂ) (S : Submodule ℂ (Vec2 n ℂ))
 
@@ -84,7 +84,7 @@ theorem exists_rep_with_complex_structure (hFinMod : Lie.DefiningMatrixHeightBou
       simp only [this, map_smul, hRhoSpec, Matrix.sub_apply, diagonal_mul, mul_diagonal, Matrix.smul_apply, transpose_apply, of_apply,
         smul_eq_mul] <;> split_ifs with e <;> simp [e] <;> ring
 
-variable {D : Datum2} {R : Vec2 D.n ℂ →ₗ[ℂ] Matrix ι ι ℂ} {U V : ShiftedBaseIndex D.n} {x y Y : Vec2 D.n ℝ}
+variable {D : Datum2} {R : Vec2 D.n ℂ →ₗ[ℂ] Matrix ι ι ℂ} {U V : RationalSubspace D.n} {x y Y : Vec2 D.n ℝ}
 theorem exp_ad_mulVec_mem_real_span (s : D.Sub V) (m : Y ∈ project2 V) (u : y ∈ project2 V) : exp (ad D.L ℝ Y) *ᵥ y ∈ project2 V :=
   sub_add_cancel (_ *ᵥ y) y ▸ add_mem (DomainOrbitGeometry.exp_sub_mem (realSpan_isSub s Y m) (realSpan_isSub s Y m y u)) u
 open scoped Matrix.Norms.Operator in
@@ -103,7 +103,7 @@ theorem exists_conj_intertwining_exp_ad (s : D.Sub V) (m : Y ∈ project2 V) (h 
   rw [ratToComplex_eq_ofReal, ← complexify_mulVec2]
   simp only [e, one_smul, zero_smul, NormedSpace.exp_zero, one_mulVec] at this
   exact this
-theorem AuxiliaryBounds.move (a : D.IsAdmissibleExtension V y) (m : x ∈ D.scheme_bound_of_auxiliary_inputs V y) (h : IsLieRepresentation D.L R (degreeBlock V)) (t : AuxiliaryBounds D.L R (degreeBlock V) x) : AuxiliaryBounds D.L R (degreeBlock V) y := fun σ => by
+theorem AuxiliaryBounds.move (a : D.IsAdmissibleExtension V y) (m : x ∈ D.subspaceSlice V y) (h : IsLieRepresentation D.L R (degreeBlock V)) (t : AuxiliaryBounds D.L R (degreeBlock V) x) : AuxiliaryBounds D.L R (degreeBlock V) y := fun σ => by
   obtain ⟨Y, o, rfl⟩ := (DomainOrbitGeometry.orbit_eq_exp_image D V y (compatible_of_admissible a) x).1 m
   obtain ⟨X, sq, e⟩ := t σ
   obtain ⟨G, G', g1, g2⟩ : ∃ G G', G' * G = 1 ∧ ∀ b ∈ degreeBlock V, G' * R (σ ∘ ((exp (ad D.L ℝ Y)).map ofReal *ᵥ b)) * G = R (σ ∘ b) := by

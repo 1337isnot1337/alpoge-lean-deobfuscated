@@ -83,7 +83,7 @@ theorem bounded_universal_box_forms (κ : GaussianRayAgreement σ s s' r) (hL : 
 
 theorem bounded_active_ratio_and_form_minors (κ : GaussianRayAgreement σ s s' r) (hL : κ.IsAdmissible12 W) :
     (∀ i, Bounded2 ((s + r) * (W + 2 + (s + r))) (κ.leadingMinor (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
-    ∀ i l, Bounded2 ((s + r) * (W + 2 + (s + r))) (exists_eval_det_ne_zero_of_indep (κ.forms2 (universalBox (σ ⊕ Fin r) s s' r')) κ.τ i l) :=
+    ∀ i l, Bounded2 ((s + r) * (W + 2 + (s + r))) (updatedLeadingMinor (κ.forms2 (universalBox (σ ⊕ Fin r) s s' r')) κ.τ i l) :=
   ⟨fun i => bounded_lead hB _ (bounded_universal_box_forms hB κ hL) _ i,
     fun i _ => bounded_lead hB _ (bounded_universal_box_forms hB κ hL) _ i.succ⟩
 
@@ -109,8 +109,8 @@ theorem universal_box_polynomial_bounds2 [Fintype σ] (κ : GaussianRayAgreement
     let z := universalBox (σ ⊕ Fin r) s s' r'
     let b := boxPolynomialSizeBound (s + r) W D l'
     (∀ i, Bounded2 b (κ.leadingMinor z i)) ∧ Bounded2 b (κ.base_proof z) ∧
-      (∀ i, Bounded2 b (κ.int_matrix_ext_of_mod_mul_vec z i).1 ∧ Bounded2 b (κ.int_matrix_ext_of_mod_mul_vec z i).2.1) ∧
-      Bounded2 b (κ.auxiliary_structure_of_components z D W l').1 ∧ Bounded2 b (κ.auxiliary_structure_of_components z D W l').2.1 := by
+      (∀ i, Bounded2 b (κ.systemVarData z i).1 ∧ Bounded2 b (κ.systemVarData z i).2.1) ∧
+      Bounded2 b (κ.coordinateProductMinorRatioTuple z D W l').1 ∧ Bounded2 b (κ.coordinateProductMinorRatioTuple z D W l').2.1 := by
   intro z b
   set N := s + r with hNSpec
   have hQ : (N + 2) * (W + N + 2) ≤ b := Nat.le_mul_of_pos_right _ (by omega)
@@ -138,7 +138,7 @@ theorem universal_box_polynomial_bounds2 [Fintype σ] (κ : GaussianRayAgreement
     · exact ⟨hOneBounded, hx l⟩
     · exact ⟨bounded_zero hB b, hOneBounded⟩
     · refine ⟨?_, bounded_mono130 hB (hLeftBound _) hP⟩
-      dsimp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec]
+      dsimp only [GaussianRayAgreement.systemVarData]
       split_ifs
       · exact bounded_mono130 hB (hRightBound _ _) hP
       · exact bounded_zero hB b
@@ -148,7 +148,7 @@ theorem universal_box_polynomial_bounds2 [Fintype σ] (κ : GaussianRayAgreement
       · exact bounded_int_cast hB _ ((hL.1 _).trans Nat.lt_two_pow_self.le)
       · exact bounded_one hB W
     · refine ⟨?_, bounded_mono130 hB (hLeftBound _) hP⟩
-      dsimp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec]
+      dsimp only [GaussianRayAgreement.systemVarData]
       split_ifs
       · exact bounded_zero hB b
       · exact bounded_mono130 hB (hRightBound _ _) hP

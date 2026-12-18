@@ -16,7 +16,7 @@ theorem approximation_assembly_step_holds : LeadValuationStep := by
   have hy0 : y ≠ 0 := by
     rintro rfl
     exact hgmAux (by simpa [GaussianRayAgreement.reduceQuotientByDerivPow] using hM.toIsReductionModel.reduce_zero5 β.1)
-  have main : ∀ η > (0 : ℝ), (i - N : ℝ) * M.chain_of_normal β / 2 ≤ size2 (b.1 c) + (i + N) * η / 2 := by
+  have main : ∀ η > (0 : ℝ), (i - N : ℝ) * M.branchLengthPairSum β / 2 ≤ size2 (b.1 c) + (i + N) * η / 2 := by
     intro η hη
     obtain ⟨m, x, y', c₀, A, h⟩ := hT L Ω F t ht hg X b S M hM hB β hβ η hη
     have hc₀ : algebraMap Ω F c₀ ≠ 0 := by simpa using h.size.1
@@ -65,7 +65,7 @@ theorem approximation_assembly_step_holds : LeadValuationStep := by
     have hSizePart := h.size.2.2.1
     have h7 := h.size.2.2.2
     have hValLeBound : (β.2.order3 (M.reduceQuotientByDerivPow X (a + a' + i) y β.1 * S.gen β ^ (a + a' + i)) : ℝ) ≤ N := by exact_mod_cast hLast
-    have hMulBound := mul_le_mul_of_nonneg_right hValLeBound (by linarith : 0 ≤ (M.chain_of_normal β + η) / 2)
+    have hMulBound := mul_le_mul_of_nonneg_right hValLeBound (by linarith : 0 ≤ (M.branchLengthPairSum β + η) / 2)
     have hScaledBound := mul_le_mul_of_nonneg_left hSizePart (by positivity : (0 : ℝ) ≤ i)
     nlinarith
   refine le_of_forall_pos_le_add fun ε hε => ?_

@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a graded rank function on labels with an added top element by duplicating
-columns over a finite label set and verifies agreement on bounded labels.
+Extends ShiftData τ to GradedRankFunction on WithTop T by duplicating columns over
+finite 𝓛, matching τ.r φ when 𝓛 is nonempty and every label is ≤ some m in 𝓛.
 -/
 
 module
@@ -40,51 +40,51 @@ theorem r_submatrix_cols_of_surjective (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ
   have h := r_submatrix_cols_le τ φ (v.submatrix id f) (l := l ∘ f) (l' := l) g fun i => (congrArg l (hg i)).ge
   rwa [Matrix.submatrix_submatrix, hg.comp_eq_id, Function.id_comp, Matrix.submatrix_id_id] at h
 
-def ImportedBelow (𝓛 : Finset T) (s : WithTop T) : Prop := ∃ m : 𝓛, s ≤ (m.1 : WithTop T)
+def IsBelow (𝓛 : Finset T) (s : WithTop T) : Prop := ∃ m : 𝓛, s ≤ (m.1 : WithTop T)
 
 open Classical in
-def expandedLabel (𝓛 : Finset T) (s : WithTop T) (m : 𝓛) : T := if ImportedBelow 𝓛 s then s.untopD m.1 else m.1
+def expandedLabel (𝓛 : Finset T) (s : WithTop T) (m : 𝓛) : T := if IsBelow 𝓛 s then s.untopD m.1 else m.1
 
 variable {𝓛 : Finset T}
 
-theorem expanded_label_of_below {l : T} (h : ImportedBelow 𝓛 l) (m : 𝓛) : expandedLabel 𝓛 l m = l := by
+theorem expanded_label_of_below {l : T} (h : IsBelow 𝓛 l) (m : 𝓛) : expandedLabel 𝓛 l m = l := by
   rw [expandedLabel, ite_eq_left h, WithTop.untopD_coe]
 
-theorem expanded_label_of_not_below {s : WithTop T} (h : ¬ ImportedBelow 𝓛 s) (m : 𝓛) : expandedLabel 𝓛 s m = m.1 := ite_eq_right h
+theorem expanded_label_of_not_below {s : WithTop T} (h : ¬ IsBelow 𝓛 s) (m : 𝓛) : expandedLabel 𝓛 s m = m.1 := ite_eq_right h
 
-theorem ImportedBelow.exists_coe {s : WithTop T} (h : ImportedBelow 𝓛 s) : ∃ l : T, s = l := by
+theorem IsBelow.exists_coe {s : WithTop T} (h : IsBelow 𝓛 s) : ∃ l : T, s = l := by
   obtain ⟨m, hm⟩ := h
   obtain ⟨l, rfl, -⟩ := WithTop.le_coe_iff.1 hm
   exact ⟨l, rfl⟩
 
 theorem exists_expanded_label_ge {s s' : WithTop T} (h : s ≤ s') (m : 𝓛) : ∃ m', expandedLabel 𝓛 s m ≤ expandedLabel 𝓛 s' m' := by
-  by_cases h' : ImportedBelow 𝓛 s'
-  · have hs : ImportedBelow 𝓛 s := h'.imp fun _ => h.trans
+  by_cases h' : IsBelow 𝓛 s'
+  · have hs : IsBelow 𝓛 s := h'.imp fun _ => h.trans
     obtain ⟨l, rfl⟩ := hs.exists_coe
     obtain ⟨l', rfl⟩ := h'.exists_coe
     exact ⟨m, by rw [expanded_label_of_below hs, expanded_label_of_below h']; exact WithTop.coe_le_coe.1 h⟩
-  by_cases hs : ImportedBelow 𝓛 s
+  by_cases hs : IsBelow 𝓛 s
   · obtain ⟨l, rfl⟩ := hs.exists_coe
     obtain ⟨m', hm'⟩ := id hs
     exact ⟨m', by rw [expanded_label_of_below hs, expanded_label_of_not_below h']; exact WithTop.coe_le_coe.1 hm'⟩
   · exact ⟨m, by rw [expanded_label_of_not_below hs, expanded_label_of_not_below h']⟩
 
-def exists_basis_rank_le_card_sq (𝓛 : Finset T) (φ : ℝ) (a : κ → WithTop T) (t : Matrix ρ κ ℤ) : ℝ :=
+def expandedRank (𝓛 : Finset T) (φ : ℝ) (a : κ → WithTop T) (t : Matrix ρ κ ℤ) : ℝ :=
   τ.r φ (t.submatrix id (Prod.fst : κ × 𝓛 → κ)) fun p => expandedLabel 𝓛 (a p.1) p.2
 
 variable (𝓛) (φ : ℝ)
 
-theorem rank_nonneg2 (a : κ → WithTop T) (t : Matrix ρ κ ℤ) : 0 ≤ exists_basis_rank_le_card_sq τ 𝓛 φ a t := r_nonneg τ φ _ _
+theorem rank_nonneg2 (a : κ → WithTop T) (t : Matrix ρ κ ℤ) : 0 ≤ expandedRank τ 𝓛 φ a t := r_nonneg τ φ _ _
 
-theorem rank_zero2 (a : κ → WithTop T) : exists_basis_rank_le_card_sq τ 𝓛 φ a (0 : Matrix ρ κ ℤ) = 0 :=
+theorem rank_zero2 (a : κ → WithTop T) : expandedRank τ 𝓛 φ a (0 : Matrix ρ κ ℤ) = 0 :=
   le_antisymm (r_zero_le τ φ _) (rank_nonneg2 τ 𝓛 φ a 0)
 
 theorem rank_mul_left_le2 {μ : Type} [Fintype μ] (a : κ → WithTop T) (s : Matrix μ ρ ℤ) (t : Matrix ρ κ ℤ) :
-    exists_basis_rank_le_card_sq τ 𝓛 φ a (s * t) ≤ exists_basis_rank_le_card_sq τ 𝓛 φ a t :=
+    expandedRank τ 𝓛 φ a (s * t) ≤ expandedRank τ 𝓛 φ a t :=
   τ.rank_mul_left_le φ s (t.submatrix id (Prod.fst : κ × 𝓛 → κ)) _
 
 theorem rank_mul_right_le2 (b : κ → WithTop T) (a : κ' → WithTop T) (s : Matrix ρ κ ℤ) (t : Matrix κ κ' ℤ)
-    (h : ∀ k i, t k i ≠ 0 → a i ≤ b k) : exists_basis_rank_le_card_sq τ 𝓛 φ a (s * t) ≤ exists_basis_rank_le_card_sq τ 𝓛 φ b s := by
+    (h : ∀ k i, t k i ≠ 0 → a i ≤ b k) : expandedRank τ 𝓛 φ a (s * t) ≤ expandedRank τ 𝓛 φ b s := by
   classical
   have dom : ∀ k i (m : 𝓛), ∃ m', t k i ≠ 0 → expandedLabel 𝓛 (a i) m ≤ expandedLabel 𝓛 (b k) m' := fun k i m => by
     by_cases ht : t k i = 0
@@ -96,7 +96,7 @@ theorem rank_mul_right_le2 (b : κ → WithTop T) (a : κ' → WithTop T) (s : M
     ext j p'
     rw [Matrix.mul_apply, Fintype.sum_prod_type]
     simp [q, Matrix.mul_apply]
-  rw [exists_basis_rank_le_card_sq, ← e]
+  rw [expandedRank, ← e]
   refine τ.rank_mul_right_le φ _ _ q _ fun p p' hq => ?_
   obtain ⟨h₁, h₂⟩ : p.2 = σ p.1 p'.1 p'.2 ∧ t p.1 p'.1 ≠ 0 := by simpa [q] using hq
   rw [h₁]
@@ -104,27 +104,27 @@ theorem rank_mul_right_le2 (b : κ → WithTop T) (a : κ' → WithTop T) (s : M
 
 theorem rank_from_blocks_eq_expanded {ρ' : Type} [Fintype ρ'] (a : κ → WithTop T) (a' : κ' → WithTop T) (t : Matrix ρ κ ℤ)
     (w : Matrix ρ κ' ℤ) (t' : Matrix ρ' κ' ℤ) :
-    exists_basis_rank_le_card_sq τ 𝓛 φ (Sum.elim a a') (Matrix.fromBlocks t w 0 t') =
+    expandedRank τ 𝓛 φ (Sum.elim a a') (Matrix.fromBlocks t w 0 t') =
       τ.r φ (Matrix.fromBlocks (t.submatrix id (Prod.fst : κ × 𝓛 → κ)) (w.submatrix id (Prod.fst : κ' × 𝓛 → κ')) 0
         (t'.submatrix id Prod.fst))
         (Sum.elim (fun p => expandedLabel 𝓛 (a p.1) p.2) fun p => expandedLabel 𝓛 (a' p.1) p.2) := by
-  rw [exists_basis_rank_le_card_sq, ← r_submatrix_cols_of_surjective τ φ _ _ (Equiv.sumProdDistrib κ κ' 𝓛).symm.surjective]
+  rw [expandedRank, ← r_submatrix_cols_of_surjective τ φ _ _ (Equiv.sumProdDistrib κ κ' 𝓛).symm.surjective]
   congr 1
   · ext (j | j) (p | p) <;> rfl
   · ext (p | p) <;> rfl
 
 def extendedGradedRank : GradedRankFunction ℤ (WithTop T) where
-  rk _ a t := ⟨exists_basis_rank_le_card_sq τ 𝓛 φ a t, rank_nonneg2 τ 𝓛 φ a t⟩
+  rk _ a t := ⟨expandedRank τ 𝓛 φ a t, rank_nonneg2 τ 𝓛 φ a t⟩
   rank_zero3 _ a := NNReal.eq (rank_zero2 τ 𝓛 φ a)
   rank_comp _ b a s t _ h := ⟨rank_mul_right_le2 τ 𝓛 φ b a s t h, rank_mul_left_le2 τ 𝓛 φ a s t⟩
   rank_add _ _ a a' t t' w _ _ _ :=
     ⟨NNReal.eq ((rank_from_blocks_eq_expanded τ 𝓛 φ a a' t 0 t').trans (τ.rank_blockDiagonal φ _ _ _ _)),
       (τ.add_rank_le_blockTriangular φ _ _ _ _ _).trans (rank_from_blocks_eq_expanded τ 𝓛 φ a a' t w t').ge⟩
 
-theorem rank_eq_original_of_below (hFamily15 : 𝓛.Nonempty) {l : κ → T} (hl : ∀ i, ImportedBelow 𝓛 (l i)) (v : Matrix ρ κ ℤ) :
-    exists_basis_rank_le_card_sq τ 𝓛 φ (fun i => l i) v = τ.r φ v l := by
-  have : Nonempty 𝓛 := hFamily15.coe_sort
-  rw [exists_basis_rank_le_card_sq, ← r_submatrix_cols_of_surjective τ φ v l (Prod.fst_surjective (β := 𝓛))]
+theorem rank_eq_original_of_below (hNonempty : 𝓛.Nonempty) {l : κ → T} (hl : ∀ i, IsBelow 𝓛 (l i)) (v : Matrix ρ κ ℤ) :
+    expandedRank τ 𝓛 φ (fun i => l i) v = τ.r φ v l := by
+  have : Nonempty 𝓛 := hNonempty.coe_sort
+  rw [expandedRank, ← r_submatrix_cols_of_surjective τ φ v l (Prod.fst_surjective (β := 𝓛))]
   exact congrArg _ (funext fun p => expanded_label_of_below (hl p.1) p.2)
 
 end AuxiliaryTheory.GradedRankModels

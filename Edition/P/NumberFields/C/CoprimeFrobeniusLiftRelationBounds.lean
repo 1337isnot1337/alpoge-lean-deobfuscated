@@ -59,7 +59,7 @@ private theorem nat_scalar_op_lift_eq_of_not_dvd (A : LocalExpansionData) (ℓ :
   have hWitness : padicValInt ℓ (m : ℤ) = 0 := by
     refine padicValInt.eq_zero_of_not_dvd ?_
     exact_mod_cast hm
-  rw [e, A.B.op_intMatrix, A.B.shiftOverlap ℓ _ hC _ hm0, hWitness, Nat.cast_zero]
+  rw [e, A.B.op_intMatrix, A.B.place_map_smul_eq_scale ℓ _ hC _ hm0, hWitness, Nat.cast_zero]
   exact Closed2.shift_zero hC
 
 private theorem scalar_op_le_op_origin (A : LocalExpansionData) (ℓ : Nat.Primes) (c : A.CoordPolynomial) {S : (A.bracket2 ℓ).T.toSubmoduleModel.Sub Unit}
@@ -88,9 +88,9 @@ private theorem rel_add_eq_rel_inf_of_coprime (A : LocalExpansionData) (ℓ : Na
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) (Y ⊓ Z) := by
   have hFrobeniusInf := (A.bracket2 ℓ).T.rel_add_rel_eq_rel_sup_add_rel_inf (A := A.B.placeImage ℓ U) (B := A.B.placeImage ℓ U) (a := A.B.placeImage ℓ U ⊓ Y)
     (b := A.B.placeImage ℓ U ⊓ Z) inf_le_left inf_le_left
-  rw [(A.bracket2 ℓ).T.rel_refl, (A.bracket2 ℓ).T.rel_refl, sup_idem, inf_idem,
+  rw [(A.bracket2 ℓ).T.rel_inf_right, (A.bracket2 ℓ).T.rel_inf_right, sup_idem, inf_idem,
     (A.bracket2 ℓ).T.rel_eq_zero_of_le (lift_le_sup_inf_of_coprime A ℓ α β hαβ Y Z hY hDataZ U), zero_add] at hFrobeniusInf
-  rw [hFrobeniusInf, ← (A.bracket2 ℓ).T.rel_refl (A.B.placeImage ℓ U) (Y ⊓ Z)]
+  rw [hFrobeniusInf, ← (A.bracket2 ℓ).T.rel_inf_right (A.B.placeImage ℓ U) (Y ⊓ Z)]
   congr 1
   rw [inf_inf_inf_comm, inf_idem]
 

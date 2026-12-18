@@ -129,15 +129,15 @@ private lemma differentiable_const_mul_cpow_mul (a : ℂ) {β : ℝ} (hβ : 0 < 
   ((differentiable_id.const_cpow (.inl (Complex.ofReal_ne_zero.2 hβ.ne'))).const_mul a).mul hE
 
 theorem exists_completed_hecke_function (c : HeckeCharacter K) : ∃ ξ : ℂ → ℂ, Differentiable ℂ ξ ∧
-    (∀ s : ℂ, 1 < s.re → ξ s = s * (s - 1) * c.gammaFactor2 s * c.lSeries s) ∧
-    (¬ c.isPrincipal2 → ξ 1 = 0 ∧ ξ 0 = 0) ∧
-    (c.supportSet2.Nonempty → ξ 0 = 0) ∧
+    (∀ s : ℂ, 1 < s.re → ξ s = s * (s - 1) * c.heckeGammaFactor s * c.lSeries s) ∧
+    (¬ c.IsPrincipalCharacter → ξ 1 = 0 ∧ ξ 0 = 0) ∧
+    (c.realSignPlaces.Nonempty → ξ 0 = 0) ∧
     (∃ C : ℝ, ∀ s : ℂ, ‖ξ s‖ ≤ C * Real.exp (C * ‖s‖ ^ (3 / 2 : ℝ))) ∧
-    (∃ C : ℝ, ∃ N : ℕ, ∀ s : ℂ, s.re = -1 / 2 → ‖ξ s‖ ≤ C * (1 + ‖s‖) ^ N * ‖c.gammaFactor2 s‖) := by
+    (∃ C : ℝ, ∃ N : ℕ, ∀ s : ℂ, s.re = -1 / 2 → ‖ξ s‖ ≤ C * (1 + ‖s‖) ^ N * ‖c.heckeGammaFactor s‖) := by
   classical
   obtain ⟨n, Λ, M, w, a, β, B, hParameters, hL, h0, h1⟩ := exists_hecke_series_decomposition c
   obtain ⟨ρ, ρ', hP⟩ := exists_entire_norm_series_pair K
-  have hP' := fun i => hP (Λ i) (M i) c.supportSet2 (w i) B (hParameters i).1 (hParameters i).2.1 (hParameters i).2.2.1
+  have hP' := fun i => hP (Λ i) (M i) c.realSignPlaces (w i) B (hParameters i).1 (hParameters i).2.1 (hParameters i).2.2.1
     (hParameters i).2.2.2.1 (hParameters i).2.2.2.2.1 (hParameters i).2.2.2.2.2.1
   choose E Ê hE hCompletedEq hEMatrix hExpansion10 hComponents7 using hP'
   choose u huFourth hu1 hfe using fun i => (hComponents7 i).1
@@ -146,7 +146,7 @@ theorem exists_completed_hecke_function (c : HeckeCharacter K) : ∃ ξ : ℂ �
   choose growthConst hCE using fun i => (hComponents7 i).2.2.2.1
   choose dConst hCD using fun i => (hComponents7 i).2.2.2.2
   have hβ : ∀ i, 0 < β i := fun i => (hParameters i).2.2.2.2.2.2
-  have hg : ∀ s, c.gammaFactor2 s = archimedeanGammaFactor c.supportSet2 s := fun s => rfl
+  have hg : ∀ s, c.heckeGammaFactor s = archimedeanGammaFactor c.realSignPlaces s := fun s => rfl
   refine ⟨fun s => ∑ i, a i * (β i : ℂ) ^ s * E i s, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact Differentiable.fun_sum (fun i _ => differentiable_const_mul_cpow_mul (a i) (hβ i) (hE i))
   · intro s hs
@@ -154,7 +154,7 @@ theorem exists_completed_hecke_function (c : HeckeCharacter K) : ∃ ξ : ℂ �
     refine Finset.sum_congr rfl fun i _ => ?_
     ring
   · intro hc
-    by_cases hA : c.supportSet2 = ∅
+    by_cases hA : c.realSignPlaces = ∅
     · refine ⟨?_, ?_⟩
       · have key : ∀ i, a i * (β i : ℂ) ^ (1 : ℂ) * E i 1 =
             (ρ' / ((Real.sqrt |(discr K : ℝ)| : ℝ) : ℂ)) * (a i * (β i : ℂ) *
@@ -182,13 +182,13 @@ theorem exists_completed_hecke_function (c : HeckeCharacter K) : ∃ ξ : ℂ �
         rw [hRestLeft i, ite_eq_right hA]
         ring
   · intro hNonempty
-    have hA : c.supportSet2 ≠ ∅ := hNonempty.ne_empty
+    have hA : c.realSignPlaces ≠ ∅ := hNonempty.ne_empty
     show ∑ i, a i * (β i : ℂ) ^ (0 : ℂ) * E i 0 = 0
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [hRestLeft i, ite_eq_right hA]
     ring
   · exact growth_finset_sum _ _ fun i => growth_const_mul_cpow_mul (a i) (hβ i) (E i) (growthConst i) (hCE i)
-  · choose lineConst hLineBound using fun i => exists_scaled_left_line_bound (a i) (hβ i) (E i) (Ê i) (archimedeanGammaFactor c.supportSet2) _ (dConst i)
+  · choose lineConst hLineBound using fun i => exists_scaled_left_line_bound (a i) (hβ i) (E i) (Ê i) (archimedeanGammaFactor c.realSignPlaces) _ (dConst i)
       (Module.finrank ℚ K) ⟨_, hfe i⟩ (hExpansion10 i) (hCD i) (fun s hs => norm_archimedean_factor_reflected_le _ hs)
     refine ⟨∑ i, lineConst i, Module.finrank ℚ K + 2, fun s hs => ?_⟩
     rw [hg, Finset.sum_mul, Finset.sum_mul]

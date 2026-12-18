@@ -11,7 +11,7 @@ import P.PureShimura.P.PadicCongruenceNeighborhoods
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation RealInnerProductSpace IsUltrametricDist
 open W (FrameworkConditions realSquareMatrix)
 variable {D : Datum2} {r : ℕ} [hr : Fact r.Prime]
@@ -80,14 +80,14 @@ theorem exists_bounded_approx_element (tau : KernelSquareTorsionApproximation) (
     {Δ : Type} [Group Δ] (a : Δ →* SquareMatrix D.n ℚ) (ha : ∀ α, α ∈ UniformResiduesBelowDepth D r 3 ↔ ∃ δ, a δ = α) (R : DegreeCompatible Δ)
     (scaleChain : Dense {v | ∃ j, R.Invariant2 {δ | ∃ γ ∈ D.level2 (3 * r ^ j), queryKey γ = a δ} v}) {u v e : R.H} (e1 : R.Invariant2 Set.univ e) (e2 : ‖e‖ = 1)
     (eg : ∀ w j, R.Invariant2 {δ | ∃ γ ∈ D.level2 (3 * r ^ j), queryKey γ = a δ} w → FrameworkConditions D ⊆ closure (realSquareMatrix '' (a '' {δ | R.π δ w = w})) → ⟪w, u⟫ = ⟪w, v⟫)
-    {j : ℕ} (lt : ‖u‖ * ‖v‖ < 2 ^ j * ⟪u, e⟫ ^ 2) : ∃ δ g, ⟪R.π δ u, v⟫ ≠ 0 ∧ ν g ((c ^ 4) ^ (j + 1)) ∧ ‖proj_mul_centralizer_eq_mul_proj (a δ) - g‖ < 1 := by
+    {j : ℕ} (lt : ‖u‖ * ‖v‖ < 2 ^ j * ⟪u, e⟫ ^ 2) : ∃ δ g, ⟪R.π δ u, v⟫ ≠ 0 ∧ ν g ((c ^ 4) ^ (j + 1)) ∧ ‖toPadicSquareMatrix (a δ) - g‖ < 1 := by
   have hThreeLtR : 3 < r := by omega
-  obtain ⟨p, hp⟩ : ∃ p : Δ →* GL (Fin D.n) ℚ_[r], ∀ δ, (p δ).1 = proj_mul_centralizer_eq_mul_proj (a δ) := ⟨((criterion_of_coordinate_denominators ℚ_[r]).toMonoidHom.comp a).toHomUnits, fun _ => rfl⟩
+  obtain ⟨p, hp⟩ : ∃ p : Δ →* GL (Fin D.n) ℚ_[r], ∀ δ, (p δ).1 = toPadicSquareMatrix (a δ) := ⟨((ratMatrixCastHom ℚ_[r]).toMonoidHom.comp a).toHomUnits, fun _ => rfl⟩
   obtain ⟨G, hG⟩ : ∃ G : Subgroup (GL (Fin D.n) ℚ_[r]), (G : Set _) = closure (Set.range p) := ⟨p.range.topologicalClosure, rfl⟩
   have cG : IsClosed (G : Set (GL (Fin D.n) ℚ_[r])) := hG ▸ isClosed_closure
   have hExpMem : ∀ Y (n : IsNilpotent (ad D.L _ Y)) t, unipotent n t ∈ G := fun Y n t => hG.ge
     ((Units.isOpenEmbedding_val.isInducing.closure_eq_preimage_closure_image _).ge (Metric.mem_closure_iff.2 fun ε e => by
-      obtain ⟨α, m, d⟩ := approximate_nilpotent_ad_exp D r 3 _ (hEAux7.AdelicCongruence.hNormHeight2 sp) three_pos ((Nat.coprime_primes Nat.prime_three hr.1).2 hThreeLtR.ne) (isNilpotent_ad_smul n t) ε e
+      obtain ⟨α, m, d⟩ := approximate_nilpotent_ad_exp D r 3 _ (PadicLevelBounds.AdelicCongruence.hNormHeight2 sp) three_pos ((Nat.coprime_primes Nat.prime_three hr.1).2 hThreeLtR.ne) (isNilpotent_ad_smul n t) ε e
       obtain ⟨δ, rfl⟩ := (ha α).1 m
       exact ⟨_, ⟨_, ⟨δ, rfl⟩, hp δ⟩, by rw [dist_comm, dist_eq_norm]; exact (norm_lt_iff_entries e).2 d⟩))
   obtain ⟨q, hq⟩ : ∃ q : Δ →* G, ∀ δ, (q δ).1 = p δ := ⟨p.codRestrict G fun δ => hG.ge (subset_closure ⟨δ, rfl⟩), fun _ => rfl⟩
@@ -108,7 +108,7 @@ theorem exists_bounded_approx_element (tau : KernelSquareTorsionApproximation) (
     ⟨⟨⟨⟨{g | π g u₀ = u₀}, fun {g _} a b => by rw [Set.mem_setOf_eq, map_mul]; exact (congrArg (π g) b).trans a⟩, by simp⟩,
       fun {g} a => by rw [Set.mem_setOf_eq, map_inv]; exact (π g).symm_apply_eq.2 (Eq.symm a)⟩, fun _ => Iff.rfl⟩
   have cS : IsClosed (S : Set G) := Set.ext hS ▸ isClosed_eq (p2 u₀).1 continuous_const
-  have hFixU : ∀ δ, (∃ g ∈ S.map G.subtype, g.1 = proj_mul_centralizer_eq_mul_proj (a δ)) → R.π δ u₀ = u₀ := by
+  have hFixU : ∀ δ, (∃ g ∈ S.map G.subtype, g.1 = toPadicSquareMatrix (a δ)) → R.π δ u₀ = u₀ := by
     rintro δ ⟨_, ⟨g, m, rfl⟩, e⟩
     rw [← p1, show q δ = g from Subtype.ext (Units.ext (by rw [hq, hp]; exact e.symm))]
     exact (hS g).1 m
@@ -158,4 +158,4 @@ theorem exists_bounded_approx_element (tau : KernelSquareTorsionApproximation) (
     (isOpen_lt (hValCont.sub (continuous_const (y := w.1.1))).norm (continuous_const (y := 1)))) ⟨w, hS2, by simp⟩
   exact ⟨δ, _, p1 δ ▸ d1, s1 ▸ sz, by rw [← hp, ← hq]; exact d2⟩
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

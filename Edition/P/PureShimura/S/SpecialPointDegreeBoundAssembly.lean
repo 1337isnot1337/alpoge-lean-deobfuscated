@@ -12,27 +12,27 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.ZilberPinkStatement2
 open Matrix Module Complex PureShimura2.L PureShimura2.Top.U IntermediateField
-open hasTranslationInvariantSize (IsIntegralAutomorph mem_roots_map_of_eval_eq_zero)
+open hasTranslationInvariantSize (IsIntegralAutomorph minpolyRootSet)
 open Transfer4 (RulePiece)
 open normProduct (IsBoundedIsogeny)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open LinearGroup.CoordinateAgreement (add_le_pow_of_le_pows pow_le_pow_mul6)
 
 def FrobeniusEigenvalueCompatibility (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D → ∃ (c : ℕ) (ζ : ℂ), IsAlgebraic ℚ ζ ∧ ∀ p (v : RulePiece p) x δ, c < p → PadicFrobeniusLift.tailComplementSum v → v.σ ζ = ζ →
   D.IsSpecialPoint x → IsAdmissibleFrobenius D v x δ → ∀ x' u, (S.C D).GaloisCompatibleData v.σ x x' u → ∃ α, (∃ j, IsBoundedIsogeny D D (p ^ j) α) ∧ normProduct.translateWitt α x = x' ∧
     ∀ d β, Nat.Coprime d p → IsBoundedIsogeny D D d β → normProduct.translateWitt β x' = x → ∀ (z : Vec2 D.n ℂ) (k : ℤ) (a : ℂ), z ≠ 0 →
-      ad D.L ℂ (I • permutationTags x) *ᵥ z = (k : ℂ) • z → normProduct.criterion_of_coordinate_denominators (β * α) *ᵥ z = a • z → v.ν a = v.ν p ^ k
-def stabilizerSemisimpleUnitRoots : Prop := ∀ (D : Datum2), ∀ x ∈ D.X, ∀ δ, D.Hom D δ → δ.det ≠ 0 → realMatrix δ *ᵥ x = x → (minpoly ℚ δ).Separable ∧ ∀ b ∈ mem_roots_map_of_eval_eq_zero δ, ‖b‖ = 1
+      ad D.L ℂ (I • permutationTags x) *ᵥ z = (k : ℂ) • z → normProduct.ratMatrixToComplex (β * α) *ᵥ z = a • z → v.ν a = v.ν p ^ k
+def stabilizerSemisimpleUnitRoots : Prop := ∀ (D : Datum2), ∀ x ∈ D.X, ∀ δ, D.Hom D δ → δ.det ≠ 0 → realMatrix δ *ᵥ x = x → (minpoly ℚ δ).Separable ∧ ∀ b ∈ minpolyRootSet δ, ‖b‖ = 1
 
 theorem IsFixedByInertia.isFixedByInertia_union {Y Y' M M' T} (h : IsFixedByInertia Y M) (h' : IsFixedByInertia Y' M') (a : M ∣ T) (b : M' ∣ T) (t : 0 < T) : IsFixedByInertia (Y ∪ Y') T :=
   ⟨t, fun l O σ p v i d x m => m.elim (h.2 l O σ p v i (fun e => d (e.trans a)) x) (h'.2 l O σ p v i (fun e => d (e.trans b)) x)⟩
 theorem proportional_of_ratio_eq {κ : Type} {x : κ → ℂ} (h : x ≠ 0) {σ τ : IsIntegralAutomorph} (e : ∀ i j, σ (x i / x j) = τ (x i / x j)) :
-    Orthogonal2 (fun i => σ (x i)) fun i => τ (x i) := by
+    NonzeroScalarProportional (fun i => σ (x i)) fun i => τ (x i) := by
   obtain ⟨j, a : x j ≠ 0⟩ := Function.ne_iff.1 h
   have b := (map_ne_zero τ).2 a
   exact ⟨τ (x j) / σ (x j), div_ne_zero b ((map_ne_zero σ).2 a), funext fun i => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, ← map_div₀, e, map_div₀, div_mul_cancel₀ _ b]⟩
-theorem discriminant_estimates_le_bound (C C₀ c n : ℕ) (c0 : 0 < C₀) : ∃ a : ℕ, ∀ d N q E : ℕ, 0 < d → 0 < N → N ≤ C * E ^ 2 → E ≤ ((q * 2) ^ n) ^ n →
+theorem exists_le_mul_log_add_two_pow (C C₀ c n : ℕ) (c0 : 0 < C₀) : ∃ a : ℕ, ∀ d N q E : ℕ, 0 < d → 0 < N → N ≤ C * E ^ 2 → E ≤ ((q * 2) ^ n) ^ n →
     q ≤ (⌈Real.log (C₀ * N : ℕ)⌉₊ + d + 2) ^ c → (N : ℝ) ≤ (d * Real.log (3 * N) + 2) ^ a := by
   refine ⟨C + ((C₀ + 1 + 1 + 1 + 1) * c + 1) * n * n * 2, fun d N q E d0 hN h1 h2 h3 => ?_⟩
   obtain ⟨l1, hL2⟩ := hLogThree2 hN
@@ -61,7 +61,7 @@ theorem translateWitt_mul3 {D : Datum2} (α β : SquareMatrix D.n ℚ) (x) : nor
 theorem translateWitt_inv_cancel {D : Datum2} {α β : SquareMatrix D.n ℚ} (h : α * β = 1) (x) : normProduct.translateWitt α (normProduct.translateWitt β x) = x :=
   (translateWitt_mul3 α β x).symm.trans (h ▸ (congrArg (· *ᵥ x) realMatrix_one).trans (one_mulVec x))
 
-theorem degree_bound_of_framework_inputs (a2 : Siegel2.F.GaloisTransitivity) (dyadic_theta_dependence2 : Siegel2.hErrorNonneg2.ValuationBoundStatement) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (hFieldBound7 : Siegel2.uniformHeightOrSubspace.FieldEnlargementBound) (hInertiaBound : Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound) (ch : E.BoundedFrobeniusPrime) (pl : PadicFrobeniusLift.CoordinateDenominatorBound)
+theorem degree_bound_of_framework_inputs (a2 : Siegel2.F.GaloisTransitivity) (dyadic_theta_dependence2 : Siegel2.ThetaAndLieBounds.ValuationBoundStatement) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (hFieldBound7 : Siegel2.uniformHeightOrSubspace.FieldEnlargementBound) (hInertiaBound : Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound) (ch : E.BoundedFrobeniusPrime) (pl : PadicFrobeniusLift.CoordinateDenominatorBound)
     (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (idealUnit : stabilizerSemisimpleUnitRoots) (S : Scheme2) (fr : FrobeniusEigenvalueCompatibility S) {D : Datum2} (hTop14 : Top.IsVariableOrZero D) : SpecialPointLevelBound S D := by
   classical
   obtain ⟨c₀, ζ, hNeZero52, fr⟩ := fr D hTop14
@@ -75,7 +75,7 @@ theorem degree_bound_of_framework_inputs (a2 : Siegel2.F.GaloisTransitivity) (dy
   obtain ⟨c, two⟩ := eq_zero_of_zsmul_eq_zero dyadic_theta_dependence2 f1 hFieldBound7 hInertiaBound ch pl ((f.rootSet ℂ).ncard + (2 * D.n + 1) ^ D.n * D.n)
   have C0 : 0 < M₀ * (6 * c₀.factorial) * ((2 * D.n).factorial * (killingMatrix2 D.L ℤ).det.natAbs) := by
     have := u0.1; have := Int.natAbs_pos.2 (killingMatrix_det_ne_zero2 D); positivity
-  obtain ⟨a, nm⟩ := discriminant_estimates_le_bound (D.n.factorial * (D.n + 1) ^ D.n * (killingMatrix2 D.L ℤ).det.natAbs) _ c D.n C0
+  obtain ⟨a, nm⟩ := exists_le_mul_log_add_two_pow (D.n.factorial * (D.n + 1) ^ D.n * (killingMatrix2 D.L ℤ).det.natAbs) _ c D.n C0
   obtain ⟨b, g⟩ := dyadic_theta_dependence2.2 a
   refine ⟨b, fun x k hk cm => ?_⟩
   have ex := (overflow_le_bucket_capacity D _ x (compatible_of_admissible (admissible_minimal_subspace cm.1))).1
@@ -126,7 +126,7 @@ theorem degree_bound_of_framework_inputs (a2 : Siegel2.F.GaloisTransitivity) (dy
   generalize β' * castMap2 γ * α = η, β * castMap2 γ⁻¹ * α' = η' at *
   obtain ⟨s, hS⟩ := idealUnit D x cm.1 η hη.2.1 (isUnit_det_of_left_inverse hProdOne).ne_zero e1
   have hAux := ad_commute_of_fixed hη.2.1 e1 (.refl ℂ)
-  have ev := fun a (m : a ∈ mem_roots_map_of_eval_eq_zero η) => (mem_minpoly_rootSet_iff_eigenvalue.1 m).elim fun z w => exists_eigenvector_small_eigenvalue (ad_cube_eq_self cm.1 _) (eigenspace_invariant_of_commute hAux a) w.2 w.1
+  have ev := fun a (m : a ∈ minpolyRootSet η) => (mem_minpoly_rootSet_iff_eigenvalue.1 m).elim fun z w => exists_eigenvector_small_eigenvalue (ad_cube_eq_self cm.1 _) (eigenspace_invariant_of_commute hAux a) w.2 w.1
   obtain ⟨A, hA⟩ := mem_all_valuation_iff_integral.1 fun i j => (hη.2.2.choose_spec.2.2.2 i j).1
   obtain ⟨E, hEFirst, hESecond, E2⟩ := additional_joint_input_proof a2 s hS v v' (fun a m => let ⟨u, u1, u0, k, k1_2, k2⟩ := ev a m; valuation_mul_le_one3 v k1_2 (fα u k a u0 k2 u1))
     (fun a m => by
@@ -144,7 +144,7 @@ theorem degree_bound_of_framework_inputs (a2 : Siegel2.F.GaloisTransitivity) (dy
       fun u k u0 _ u1 hPowEq => zpow_right_injective₀ (v.ν.pos (Nat.cast_ne_zero.2 v.hp.1.ne_zero)) (hasTranslationInvariantSize.nu_lt_one v).ne
         ((fα u k a u0 hPowEq u1).symm.trans (Classical.epsilon_spec (p := fun k : ℤ => v.ν a = v.ν p ^ k) ⟨k, fα u k a u0 hPowEq u1⟩))
   obtain ⟨N', n1, hNSpec⟩ := den cm hFindSpec (((v.hp.1.coprime_iff_not_dvd.2 fun z => h.1 (z.mul_left _)).mul_left
-    (v'.hp.1.coprime_iff_not_dvd.2 fun z => h'.1 (z.mul_left _))).symm) hEFirst (by rw [scaling_zero_iff_components, ← ad_smul]; exact E2)
+    (v'.hp.1.coprime_iff_not_dvd.2 fun z => h'.1 (z.mul_left _))).symm) hEFirst (by rw [iSmulAd, ← ad_smul]; exact E2)
   have := hk.2.1
   exact nm _ _ _ _ finrank_pos hFindSpec.1 ((hFindMin N' hNSpec).trans n1) hESecond le
 

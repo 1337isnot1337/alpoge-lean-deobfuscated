@@ -1,6 +1,8 @@
 /- Reading edition
 Combines local absolute value estimates into global height bounds for polynomial roots,
-individual coordinates and tuples obtained by evaluating rational polynomials.
+individual coordinates and tuples obtained by evaluating rational polynomials. The name
+`imported_bound_spec` is the assumption that every nonzero coordinate has absolute value
+one at the chosen place. It is not imported and states no bound.
 -/
 
 module
@@ -72,7 +74,7 @@ theorem multiset_prod_weighted_factors {α J : Type} [Fintype J] (s : Multiset �
 theorem mulHeight_le_of_local_bounds2 {ι μ J κ : Type} [Fintype ι] [Fintype μ] [Fintype J] [Fintype κ]
     (x : ι → K) (u : μ → K) (hu : u ≠ 0) (y : J → κ → K) (hy : ∀ j, y j ≠ 0) (e : J → ℕ) {c : ℝ}
     (hc : 1 ≤ c)
-    (hArchBound6 : ∀ v ∈ archAbsVal (K := K),
+    (hArchBound : ∀ v ∈ archAbsVal (K := K),
       (⨆ i, v (x i)) ≤ c * ((⨆ k, v (u k)) * ∏ j, (⨆ k, v (y j k)) ^ e j))
     (hnon : ∀ v ∈ nonarchAbsVal (K := K),
       (⨆ i, v (x i)) ≤ (⨆ k, v (u k)) * ∏ j, (⨆ k, v (y j k)) ^ e j) :
@@ -90,7 +92,7 @@ theorem mulHeight_le_of_local_bounds2 {ι μ J κ : Type} [Fintype ι] [Fintype 
       c ^ Multiset.card (archAbsVal (K := K)) * ((archAbsVal.map fun v => ⨆ k, v (u k)).prod *
         ∏ j, (archAbsVal.map fun v => ⨆ k, v (y j k)).prod ^ e j) := by
     rw [← multiset_prod_weighted_factors]
-    exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => iSup_absVal_nonneg v x) hArchBound6
+    exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => iSup_absVal_nonneg v x) hArchBound
   have hFinX := finite_mulSupport_nonarch_sup hx
   have fU := finite_mulSupport_nonarch_sup hu
   have hFinY := fun j => finite_mulSupport_nonarch_sup (hy j)
@@ -133,13 +135,13 @@ theorem mulHeight_le_of_local_bounds2 {ι μ J κ : Type} [Fintype ι] [Fintype 
 theorem logHeight_le_of_local_bounds3 {ι μ J κ : Type} [Fintype ι] [Fintype μ] [Fintype J] [Fintype κ]
     (x : ι → K) (u : μ → K) (hu : u ≠ 0) (y : J → κ → K) (hy : ∀ j, y j ≠ 0) (e : J → ℕ) {c : ℝ}
     (hc : 1 ≤ c)
-    (hArchBound6 : ∀ v ∈ archAbsVal (K := K),
+    (hArchBound : ∀ v ∈ archAbsVal (K := K),
       (⨆ i, v (x i)) ≤ c * ((⨆ k, v (u k)) * ∏ j, (⨆ k, v (y j k)) ^ e j))
     (hnon : ∀ v ∈ nonarchAbsVal (K := K),
       (⨆ i, v (x i)) ≤ (⨆ k, v (u k)) * ∏ j, (⨆ k, v (y j k)) ^ e j) :
     logHeight x ≤ Multiset.card (archAbsVal (K := K)) * Real.log c +
       (logHeight u + ∑ j, e j * logHeight (y j)) := by
-  have h := mulHeight_le_of_local_bounds2 x u hu y hy e hc hArchBound6 hnon
+  have h := mulHeight_le_of_local_bounds2 x u hu y hy e hc hArchBound hnon
   have hc0 : 0 < c := zero_lt_one.trans_le hc
   have hpos : ∀ j, 0 < mulHeight (y j) ^ e j := fun j => pow_pos (zero_lt_one.trans_le (one_le_mulHeight _)) _
   have hu0 : 0 < mulHeight u := zero_lt_one.trans_le (one_le_mulHeight _)

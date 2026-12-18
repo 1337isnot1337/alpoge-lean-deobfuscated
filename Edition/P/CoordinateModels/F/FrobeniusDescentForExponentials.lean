@@ -1,7 +1,7 @@
 /- Reading edition
-In characteristic p relates Frobenius on Witt families to polynomial expansion, reduces
-exponentiality to a universal pair of tagged variables, and descends exponentiality from
-an expanded polynomial.
+When the prime p vanishes in the coefficient ring, Witt Frobenius acts by p-th power
+substitution. Vanishing partial derivatives give a preimage, and the universal addition law
+descends exponentiality. This applies in finite index with all linear coefficients zero.
 -/
 
 module
@@ -79,7 +79,7 @@ theorem map_expand_taggedWittVars (hp : (p : A) = 0) (b : Bool) :
     exact expand_X p _
   · simp [(Fact.out : p.Prime).ne_zero]
 
-theorem exponential_of_universal {T : CoordPolynomial A dep}
+theorem ev_add_of_universal {T : CoordPolynomial A dep}
     (h : ev A dep (taggedWittVars p dep A false + taggedWittVars p dep A true) T =
       ev A dep (taggedWittVars p dep A false) T * ev A dep (taggedWittVars p dep A true) T)
     (S : Type) [CommRing S] [Algebra A S] (x y : CoordinateFamily p ι S) :
@@ -105,8 +105,8 @@ theorem exists_expand_of_pderiv_zero {σ : Type} (hp : (p : A) = 0) {T : MvPolyn
     ∃ T', expand p T' = T := by
   classical
   have hd : ∀ a ∈ T.support, ∀ v, p ∣ a v := fun a ha v => by
-    by_contra hWitness
-    have hAvNe : a v ≠ 0 := fun h0 => hWitness (h0 ▸ dvd_zero p)
+    by_contra hNotDvd
+    have hAvNe : a v ≠ 0 := fun h0 => hNotDvd (h0 ▸ dvd_zero p)
     have e : a - Finsupp.single v 1 + Finsupp.single v 1 = a :=
       tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hAvNe))
     have e' : (((a - Finsupp.single v 1 : σ →₀ ℕ) v : ℕ) : A) + 1 = (a v : A) := by
@@ -115,7 +115,7 @@ theorem exists_expand_of_pderiv_zero {σ : Type} (hp : (p : A) = 0) {T : MvPolyn
     have h0 := coeff_pderiv (i := v) T (a - Finsupp.single v 1)
     rw [h v, e, e'] at h0
     have hu : IsUnit (a v : A) := by
-      have : IsCoprime (p : A) (a v : A) := (((Fact.out : p.Prime).coprime_iff_not_dvd).2 hWitness).cast
+      have : IsCoprime (p : A) (a v : A) := (((Fact.out : p.Prime).coprime_iff_not_dvd).2 hNotDvd).cast
       rwa [hp, isCoprime_zero_left] at this
     exact mem_support_iff.1 ha (hu.mul_left_eq_zero.1 h0.symm)
   refine ⟨∑ a ∈ T.support, monomial (a.mapRange (· / p) (Nat.zero_div p)) (T.coeff a), ?_⟩
@@ -132,7 +132,7 @@ theorem isExponential_of_expand (hp : (p : A) = 0) {T : CoordPolynomial A dep} (
   zero := by
     have := h.zero
     rwa [constantCoeff_eq, coeff_expand_zero p (Fact.out : p.Prime).ne_zero] at this
-  add := exponential_of_universal <| expand_injective (Fact.out : p.Prime).pos <| by
+  add := ev_add_of_universal <| expand_injective (Fact.out : p.Prime).pos <| by
     rw [map_mul, ev_map_eq, ev_map_eq, ev_map_eq, CoordinateFamily.map_add2, map_expand_taggedWittVars hp,
         map_expand_taggedWittVars hp, ← iterateFrobenius_add,
       ev_frobenius_eq_ev_expand hp, ev_frobenius_eq_ev_expand hp, ev_frobenius_eq_ev_expand hp, h.add]

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines integer values and denominator exponents on enlarged rule system coordinates using
-original variables, selected coordinates and stage-dependent copies.
+Defines liftedPointValues (ℤ) and liftedPointExponents (ℕ) from y, w, e, pl, ρ, with
+j ≤ i copies on the middle branch and evaluationTuple at 0 for values on the third.
 -/
 
 import P.Arithmetic.S.ScaledCongruenceVanishingCriteria
@@ -16,8 +16,8 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {s k : ℕ}
 
 open Classical in
 def liftedPointValues (n : ℕ) (y : ι → ℤ) (w : ℕ → φ → ℤ) (ρ : κ → MvPolynomial ι ℤ)
-    (pl : ℕ → φ → ι) : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
-        PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ
+    (pl : ℕ → φ → ι) : PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
+        PrimeDefectBounds.DefectCoordSlot ι κ φ s → ℤ
   | .inl _, _ => 0
   | .inr (.inl i), l => match l with
     | .inl m => y m
@@ -30,7 +30,7 @@ def liftedPointValues (n : ℕ) (y : ι → ℤ) (w : ℕ → φ → ℤ) (ρ : 
 
 open Classical in
 def liftedPointExponents (n : ℕ) (e : ι → ℕ) (pl : ℕ → φ → ι) :
-    PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.PrimeDefects ι κ φ s → ℕ
+    PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.DefectCoordSlot ι κ φ s → ℕ
   | .inr (.inl i), l => match l with
     | .inl m => e m
     | .inr (.inl _) => 0

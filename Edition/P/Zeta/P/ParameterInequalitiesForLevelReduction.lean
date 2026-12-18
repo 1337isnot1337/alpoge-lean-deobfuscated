@@ -44,15 +44,15 @@ theorem exists_uniform_band_parameter_bounds : ∀ c₀ : ℕ, ∃ threshold3 : 
       (1 ≤ (Θ ^ 5 * Real.sqrt N) ∧ (Θ ^ 5 * Real.sqrt N) ≤ sc.T ∧ 0 ≤ (N * D + h) ∧ (N * D + h) ≤ h * sc.T ∧ 0 ≤ (Real.sqrt N * (o + sc.T ^ (-(19 / 20 : ℝ))) + 1 / sc.T) ∧ (Real.sqrt N * (o + sc.T ^ (-(19 / 20 : ℝ))) + 1 / sc.T) ≤ ((2 * Θ) ^ 10)⁻¹ ∧
         0 ≤ (2 * ε + PrimePowerApproximation.lowDigitSum sc 5 + PrimePowerApproximation.lowDigitSum sc 6) ∧ (2 * ε + PrimePowerApproximation.lowDigitSum sc 5 + PrimePowerApproximation.lowDigitSum sc 6) ≤ 1) ∧
       2 * (Θ ^ 5 * Real.sqrt N) + (2 * Θ) ^ 11 * Real.sqrt ((Fintype.card (σ₁ ⊕ σ₀) * N : ℕ) : ℝ) * Real.log sc.T ≤ sc.T ∧ 1 ≤ h * sc.T ∧
-      (N * D + h) - N * ∑ i : σ₀, totalProfileMass sc.n ((WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))).toBoundedStep h η) *
+      (N * D + h) - N * ∑ i : σ₀, totalProfileMass sc.n ((WeightSystem.indicatorBelow (g (Sum.inr i))).toBoundedStep h η) *
           (Real.log ((2 ^ side : ℕ) : ℝ) - Real.log ((2 ^ (5 * sc.n) : ℕ) : ℝ) -
             (2 * c₀ + 1) * Real.log (h * sc.T)) +
         ((Fintype.card (σ₁ ⊕ σ₀) * N : ℕ) : ℝ) * h * (20 * (2 * ε + PrimePowerApproximation.lowDigitSum sc 5 + PrimePowerApproximation.lowDigitSum sc 6) * sc.n * (side * Real.log 2) ^ 2 + 10 / (side * Real.log 2)) ≤ (h * sc.T) ^ 2 / 10 ^ 9 ∧
-      (N * D + h) - N * ∑ i : σ₀, totalProfileMass sc.n ((WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))).toBoundedStep h η) *
+      (N * D + h) - N * ∑ i : σ₀, totalProfileMass sc.n ((WeightSystem.indicatorBelow (g (Sum.inr i))).toBoundedStep h η) *
           (Real.log ((2 ^ side : ℕ) : ℝ) - Real.log ((2 ^ (5 * sc.n) : ℕ) : ℝ) -
             (2 * c₀ + 1) * Real.log (h * sc.T)) +
         ((Fintype.card (σ₁ ⊕ σ₀) * N : ℕ) : ℝ) * h * (20 * (2 * ε + PrimePowerApproximation.lowDigitSum sc 5 + PrimePowerApproximation.lowDigitSum sc 6) * sc.n * (side * Real.log 2) ^ 2 + 10 / (side * Real.log 2)) + sc.T ^ 6 * Real.log ((h * sc.T) ^ 2) ≤
-        N * D - N * h * (∑ i : σ₀, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
+        N * D - N * h * (∑ i : σ₀, WeightSystem.wt (WeightSystem.indicatorBelow (g (Sum.inr i))) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
           C * h * Fintype.card (σ₁ ⊕ σ₀) * N * (n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1) ∧
       2 * (Θ ^ 5 * Real.sqrt N) + (2 * Θ) ^ 11 * Real.sqrt ((Fintype.card (σ₁ ⊕ σ₀) * N : ℕ) : ℝ) * Real.log sc.T + 1 / sc.T ≤ Θ ^ C * N ∧
       (Real.sqrt N * (o + sc.T ^ (-(19 / 20 : ℝ))) + 1 / sc.T) + 2 / sc.T + 2 * (1 / sc.T) ≤ Real.sqrt N * o + sc.T ^ (-(9 / 10 : ℝ)) ∧
@@ -116,11 +116,11 @@ theorem exists_uniform_band_parameter_bounds : ∀ c₀ : ℕ, ∃ threshold3 : 
     have : 0 < Fintype.card σ₁ := Fintype.card_pos
     exact_mod_cast this
   have hN1 : (1 : ℝ) ≤ N := (one_le_pow₀ (by linarith)).trans hSecond
-  set S : ℝ := ∑ i : σ₀, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))) η m 0 (topScaleIndex η) with hSEq3
-  have hwt : ∀ i : σ₀, 0 ≤ WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))) η m 0 (topScaleIndex η) ∧
-      WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))) η m 0 (topScaleIndex η) ≤ m := fun i =>
+  set S : ℝ := ∑ i : σ₀, WeightSystem.wt (WeightSystem.indicatorBelow (g (Sum.inr i))) η m 0 (topScaleIndex η) with hSEq3
+  have hwt : ∀ i : σ₀, 0 ≤ WeightSystem.wt (WeightSystem.indicatorBelow (g (Sum.inr i))) η m 0 (topScaleIndex η) ∧
+      WeightSystem.wt (WeightSystem.indicatorBelow (g (Sum.inr i))) η m 0 (topScaleIndex η) ≤ m := fun i =>
     ZetaTheory.SieveParams.Sieve.top_window_weight_bounds hThetaLeT2 (hSBasic.scaleEta_pos_le_one.trans (by norm_num)) fun j k => by
-      simp only [WeightSystem.exists_weights_halve_of_truncate]; split_ifs <;> norm_num
+      simp only [WeightSystem.indicatorBelow]; split_ifs <;> norm_num
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => (hwt i).1
   have hSM : S ≤ Fintype.card (σ₁ ⊕ σ₀) * sc.n := by
     calc S ≤ ∑ _i : σ₀, (m : ℝ) := Finset.sum_le_sum fun i _ => (hwt i).2
@@ -129,7 +129,7 @@ theorem exists_uniform_band_parameter_bounds : ∀ c₀ : ℕ, ∃ threshold3 : 
           have h1 : Fintype.card σ₀ ≤ Fintype.card (σ₁ ⊕ σ₀) := by rw [Fintype.card_sum]; omega
           have h2 : (m : ℝ) ≤ sc.n := by exact_mod_cast hmn
           exact mul_le_mul (by exact_mod_cast h1) h2 (by positivity) (by positivity)
-  have hSumEq : ∑ i : σ₀, totalProfileMass sc.n ((WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))).toBoundedStep h η) = h * S := by
+  have hSumEq : ∑ i : σ₀, totalProfileMass sc.n ((WeightSystem.indicatorBelow (g (Sum.inr i))).toBoundedStep h η) = h * S := by
     rw [hSEq3, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => ZetaTheory.SieveParams.Sieve.decreasing_sum_eq_wt (by linarith) hThetaLeT2 hmn
       (within_bounds_of_height_support hThetaLeT2 (hgm _) (hJoin _))

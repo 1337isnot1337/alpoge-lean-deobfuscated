@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext.pairs
-open MvPolynomial IntermediateField E291425
+open MvPolynomial IntermediateField ArithmeticBackground
 noncomputable section
 variable {k Ω ι : Type} [Field k] [Field Ω] [Algebra k Ω]
 
@@ -210,7 +210,7 @@ theorem valuation_le_of_inertia_fixed [IsAlgClosed Ω] [Infinite k] (ht : Algebr
     (hn : IsIntegrallyClosed (hFlatRep k t)) (hO : Over k O) (hTMem16 : ∀ i, t i ∈ O) {a : Ω} (ha : IsIntegral (hFlatRep k t) a)
     (hs : IsSeparable (coordinateField2 k t) a) (h : ∀ τ ∈ inertiaSubgroup6 k O t, τ a = a) (v : IndexSet k (coordinateField2 k t))
     (hWitness : O.comap (algebraMap (coordinateField2 k t) Ω) = placeRing v) (h1 : O.valuation a < 1) :
-    O.valuation a ≤ O.valuation (v.exists_uniform_multiplier_of_lifts : Ω) := by
+    O.valuation a ≤ O.valuation (v.uniformizer : Ω) := by
   obtain ⟨θ, -, ⟨χ, h2, h3, h4⟩, -, h5⟩ := exists_separable_generator_of_inertia_fixed ht hn hO hTMem16 ha hs h
   obtain ⟨b, hb, hab⟩ := place_extend_spec O (coordinateField2 k t) v hWitness (specializePolynomial4 t χ) (h2.map _) (fun i => by
     rw [specializePolynomial4, Polynomial.coeff_map]
@@ -218,7 +218,7 @@ theorem valuation_le_of_inertia_fixed [IsAlgClosed Ω] [Infinite k] (ht : Algebr
   rw [hab] at h1 ⊢
   have e := v.val.isEquiv_valuation_valuationSubring
   have hBLe14 := comap_valuation_lt_one_iff11 (algebraMap (coordinateField2 k t) Ω) O ⟨b, hb⟩
-  have h7 := comap_valuation_le_iff16 (algebraMap (coordinateField2 k t) Ω) O ⟨b, hb⟩ v.exists_uniform_multiplier_of_lifts
+  have h7 := comap_valuation_le_iff16 (algebraMap (coordinateField2 k t) Ω) O ⟨b, hb⟩ v.uniformizer
   rw [hWitness] at hBLe14 h7
   refine h7.1 ((e _ _).1 ?_)
   rw [v.val_uniformizer]

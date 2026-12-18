@@ -1,6 +1,10 @@
 /- Reading edition
-Defines uniform Witt polynomial and bounded relation conditions, then combines their
-reductions with arithmetic place estimates to obtain the frame height criterion.
+Defines the stage size condition, the uniform Witt polynomial statement, and the bounded
+relation criterion. It then assembles the three reduction inputs into the model reduction
+step. The place estimates are inputs to those reductions. None is proved here.
+Warning: exists_uniform_multiplier_of_lifts binds a ramified uniformizer reduction, and
+evalFrameMonomial is a frame exponent value in a place log sum. Neither
+name states what it holds.
 -/
 
 module
@@ -37,7 +41,7 @@ def towerBoundedRelationCriterion : Prop :=
           (∀ f, evaluationHom2 c t 𝓜.dl * v f = evalCoeffPoly c t ϑ (𝓜.el f)) →
           (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) → (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
           d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s =>
-              κ.auxiliary_structure_of_components 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
+              κ.evalFrameMonomial 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
 
 def towerWittPolynomialReduction : Prop := modelRealizationStatement → frameConstructionStatement →
   (∀ (p : ℕ) [Fact p.Prime], ArithmeticCore.UniformSelection.Approximation3.ChartTreeReductionBound p

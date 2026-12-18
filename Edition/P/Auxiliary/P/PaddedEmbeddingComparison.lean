@@ -1,7 +1,7 @@
 /- Reading edition
-Compares exponential values of matrix systems related by padded embeddings with a
-synchronizing configuration, bounding the change by cardinality logarithms, radius terms
-and approximation error, plus injective packing lemmas.
+Defines PaddedRefines and ApproxPaddedRefines via syncConfig, gives a deterministic
+criterion, bounds (matrixPair 1 b' a' m).ex F 1 for injective φ on nonempty types
+with 0 ≤ R and ‖q p‖ ≤ R, and proves injective cover and pack lemmas.
 -/
 
 module
@@ -20,11 +20,11 @@ variable {A B N N' M Q ι κ : Type} [Fintype A] [Fintype B] [Fintype N] [Fintyp
 
 def attachUnit (φ : B × N → A × N') (β : B × N) : A × N' × Unit := ((φ β).1, (φ β).2, ())
 
-def paddingConfig (N' M : Type) [Fintype N'] [Fintype M] (q : Q → EuclideanPlane) (δ : ℝ) : Compatibility (N' × Unit) :=
-  (Compatibility.basis2 N').mul (syncConfig M q δ)
+def paddingConfig (N' M : Type) [Fintype N'] [Fintype M] (q : Q → EuclideanPlane) (δ : ℝ) : WeightedTensorFamily (N' × Unit) :=
+  (WeightedTensorFamily.basis2 N').mul (syncConfig M q δ)
 
-def PaddedRefines (φ : B × N → A × N') (M : Type) [Fintype M] (q : Q → EuclideanPlane) (δ : ℝ) (e' : Compatibility B) (e : Compatibility A) : Prop :=
-  (push (e'.mul (Compatibility.basis2 N)) (attachUnit φ)).Reaches (e.mul (paddingConfig N' M q δ))
+def PaddedRefines (φ : B × N → A × N') (M : Type) [Fintype M] (q : Q → EuclideanPlane) (δ : ℝ) (e' : WeightedTensorFamily B) (e : WeightedTensorFamily A) : Prop :=
+  (push (e'.mul (WeightedTensorFamily.basis2 N)) (attachUnit φ)).Reaches (e.mul (paddingConfig N' M q δ))
 
 omit [Fintype A] [Fintype B] [Fintype N] [Fintype N'] in
 theorem attach_unit_injective {φ : B × N → A × N'} (hφ : Function.Injective φ) : Function.Injective (attachUnit φ) :=
@@ -32,7 +32,7 @@ theorem attach_unit_injective {φ : B × N → A × N'} (hφ : Function.Injectiv
 
 omit [Fintype A] [Fintype B] in
 theorem padded_refines_of_deterministic {φ : B × N → A × N'} (hφ : Function.Injective φ) (c : B × N → M) (q : Q → EuclideanPlane) {δ : ℝ}
-    {e' : Compatibility B} {e : Compatibility A} {ψ' ψ} (hOneLeE4 : IsDeterministic e' ψ') (he : IsDeterministic e ψ)
+    {e' : WeightedTensorFamily B} {e : WeightedTensorFamily A} {ψ' ψ} (hDetSrc : IsDeterministic e' ψ') (he : IsDeterministic e ψ)
     (hInjective14 : ∀ α α', (∀ l, e.d l = 0 → ψ α l = ψ α' l) → α = α')
     (hDetermined8 : ∀ l, e'.d l = 0 ∨ (∃ p, q p = e'.d l) ∧ ∀ β β', c β = c β' →
       (∀ l', e.d l' = e'.d l → ψ (φ β).1 l' = ψ (φ β').1 l') → ψ' β.1 l = ψ' β'.1 l)
@@ -42,7 +42,7 @@ theorem padded_refines_of_deterministic {φ : B × N → A × N'} (hφ : Functio
     Sum.rec (ψ (φ β).1) (Sum.rec (fun _ => (φ β).2) fun _ => c β)
   have hChiDeterminesBeta : ∀ β β', (∀ l, (e.mul (paddingConfig N' M q δ)).d l = 0 → χ β l = χ β' l) → β = β' := fun β β' h =>
     hφ (Prod.ext (hInjective14 _ _ fun l hl => h (.inl l) hl) (h (.inr (.inl ())) rfl))
-  refine push_refines_of_deterministic (attach_unit_injective hφ) (hOneLeE4.mul (IsDeterministic.basis2 N)) χ ?_ (fun β => ?_) (fun α x β h h₀ => ⟨β, ?_⟩)
+  refine push_refines_of_deterministic (attach_unit_injective hφ) (hDetSrc.mul (IsDeterministic.basis2 N)) χ ?_ (fun β => ?_) (fun α x β h h₀ => ⟨β, ?_⟩)
     ?_ ?_ ?_
   · rintro (l | l | l) x
     exacts [he.wt l x, rfl, rfl]
@@ -71,26 +71,26 @@ theorem padded_refines_of_deterministic {φ : B × N → A × N'} (hφ : Functio
   · change e'.w0 + 0 ≤ e.w0 + (0 + δ)
     rwa [add_zero, zero_add]
 
-theorem basis_radius2 (A : Type) [Fintype A] : (Compatibility.basis2 A).radius2 = 0 := by simp [Compatibility.radius2, Compatibility.basis2]
+theorem basis_radius2 (A : Type) [Fintype A] : (WeightedTensorFamily.basis2 A).radius2 = 0 := by simp [WeightedTensorFamily.radius2, WeightedTensorFamily.basis2]
 
 private theorem padding_config_radius_le {q : Q → EuclideanPlane} {R : ℝ} (hR : 0 ≤ R) (hq : ∀ p, ‖q p‖ ≤ R) (δ : ℝ) :
     (paddingConfig N' M q δ).radius2 ≤ R := by
-  rw [paddingConfig, Compatibility.radius_mul, basis_radius2]
+  rw [paddingConfig, WeightedTensorFamily.radius_mul, basis_radius2]
   exact max_le hR (Real.iSup_le (sync_config_d_norm_le hR hq δ) hR)
 
 theorem system_ex_le_of_padded_refines (F : Flat) [Nonempty A] [Nonempty B] [Nonempty N] [Nonempty N'] [Nonempty M]
     {φ : B × N → A × N'} (hφ : Function.Injective φ) {q : Q → EuclideanPlane} {δ R : ℝ} (hR : 0 ≤ R) (hq : ∀ p, ‖q p‖ ≤ R)
-    {b' : κ → Compatibility B} {a' : ι → Compatibility B} {b : κ → Compatibility A} {a : ι → Compatibility A} (hb : ∀ k, PaddedRefines φ M q δ (b' k) (b k))
+    {b' : κ → WeightedTensorFamily B} {a' : ι → WeightedTensorFamily B} {b : κ → WeightedTensorFamily A} {a : ι → WeightedTensorFamily A} (hb : ∀ k, PaddedRefines φ M q δ (b' k) (b k))
     (ha : ∀ i, PaddedRefines φ M q δ (a' i) (a i)) (rb' : ∀ k, (b' k).radius2 ≤ R) (ra' : ∀ i, (a' i).radius2 ≤ R)
-    (channelSide : ∀ k, (b k).radius2 ≤ R) (hZero5 : ∀ i, (a i).radius2 ≤ R) (m : Matrix κ ι ℚ) :
+    (hRadiusB : ∀ k, (b k).radius2 ≤ R) (hRadiusA : ∀ i, (a i).radius2 ≤ R) (m : Matrix κ ι ℚ) :
     (matrixPair 1 b' a' m).ex F 1 ≤ (matrixPair 1 b a m).ex F 1 * Real.exp
       (Real.log (Fintype.card A * Fintype.card N') - Real.log (Fintype.card B * Fintype.card N) + 2 * δ +
         2 * Real.pi * R * Real.log (Fintype.card M) +
         7 * R * (Real.log (Fintype.card ι) + Real.log (Fintype.card κ))) := by
-  have up := (matrix_pair_kronecker_estimate F (s := 1) one_pos b' a' m (fun _ : Unit => Compatibility.basis2 N) (fun _ : Unit => Compatibility.basis2 N) 1
+  have up := (matrix_pair_kronecker_estimate F (s := 1) one_pos b' a' m (fun _ : Unit => WeightedTensorFamily.basis2 N) (fun _ : Unit => WeightedTensorFamily.basis2 N) 1
     hR rb' ra' (fun _ => (basis_radius2 N).trans_le hR) fun _ => (basis_radius2 N).trans_le hR).1
   have down := (matrix_pair_kronecker_estimate F (s := 1) one_pos b a m (fun _ : Unit => paddingConfig N' M q δ)
-    (fun _ : Unit => paddingConfig N' M q δ) 1 hR channelSide hZero5 (fun _ => padding_config_radius_le hR hq δ) fun _ => padding_config_radius_le hR hq δ).2
+    (fun _ : Unit => paddingConfig N' M q δ) 1 hR hRadiusB hRadiusA (fun _ => padding_config_radius_le hR hq δ) fun _ => padding_config_radius_le hR hq δ).2
   have mid := WeightedTensor.Reaches.ex_le F (matrix_pair_mono (s := 1) (fun k : κ × Unit => hb k.1) (fun i : ι × Unit => ha i.1)
     (Matrix.kroneckerMap (· * ·) m (1 : Matrix Unit Unit ℚ))) one_pos
   have cat : (pair2 1 (paddingConfig N' M q δ) (paddingConfig N' M q δ)).ex F 1 ≤
@@ -104,37 +104,37 @@ theorem system_ex_le_of_padded_refines (F : Flat) [Nonempty A] [Nonempty B] [Non
   simp only [Fintype.card_prod, Fintype.card_unique, mul_one, one_mul, div_one, Nat.cast_mul, Real.exp_add]
   ring
 
-def ControlledApprox (R : ℝ) (e' e : Compatibility A) : Prop := ∃ f, e'.IsBoundedAttach R f ∧ f.IsAttachRefinement e
+def ControlledApprox (R : ℝ) (e' e : WeightedTensorFamily A) : Prop := ∃ f, e'.IsBoundedAttach R f ∧ f.IsAttachRefinement e
 
-theorem ControlledApprox.up {R : ℝ} {e' e : Compatibility A} (h : ControlledApprox R e' e) (c : ℝ) : ControlledApprox R (e'.up c) (e.up c) :=
+theorem ControlledApprox.up {R : ℝ} {e' e : WeightedTensorFamily A} (h : ControlledApprox R e' e) (c : ℝ) : ControlledApprox R (e'.up c) (e.up c) :=
   let ⟨_, h₁, h₂⟩ := h
   ⟨_, h₁.up c, h₂.up c⟩
 
-theorem ControlledApprox.mul {R : ℝ} {e' e : Compatibility A} {f' f : Compatibility B} (h : ControlledApprox R e' e) (h' : ControlledApprox R f' f) :
+theorem ControlledApprox.mul {R : ℝ} {e' e : WeightedTensorFamily A} {f' f : WeightedTensorFamily B} (h : ControlledApprox R e' e) (h' : ControlledApprox R f' f) :
     ControlledApprox R (e'.mul f') (e.mul f) :=
   let ⟨_, h₁, h₂⟩ := h
   let ⟨_, h₁', h₂'⟩ := h'
   ⟨_, h₁.mul h₁', h₂.mul h₂'⟩
 
-def ApproxPaddedRefines (φ : B × N → A × N') (M : Type) [Fintype M] (q : Q → EuclideanPlane) (δ R : ℝ) (e' : Compatibility B) (e : Compatibility A) : Prop :=
+def ApproxPaddedRefines (φ : B × N → A × N') (M : Type) [Fintype M] (q : Q → EuclideanPlane) (δ R : ℝ) (e' : WeightedTensorFamily B) (e : WeightedTensorFamily A) : Prop :=
   ∃ f' f, e'.Reaches f' ∧ PaddedRefines φ M q δ f' f ∧ ControlledApprox R f e ∧ f'.radius2 ≤ R ∧ f.radius2 ≤ R
 
 theorem system_ex_le_of_approx_padded (F : Flat) [Nonempty A] [Nonempty B] [Nonempty N] [Nonempty N'] [Nonempty M]
     {φ : B × N → A × N'} (hφ : Function.Injective φ) {q : Q → EuclideanPlane} {δ R : ℝ} (hR : 0 ≤ R) (hq : ∀ p, ‖q p‖ ≤ R)
-    {b' : κ → Compatibility B} {a' : ι → Compatibility B} {b : κ → Compatibility A} {a : ι → Compatibility A} (hb : ∀ k, ApproxPaddedRefines φ M q δ R (b' k) (b k))
+    {b' : κ → WeightedTensorFamily B} {a' : ι → WeightedTensorFamily B} {b : κ → WeightedTensorFamily A} {a : ι → WeightedTensorFamily A} (hb : ∀ k, ApproxPaddedRefines φ M q δ R (b' k) (b k))
     (ha : ∀ i, ApproxPaddedRefines φ M q δ R (a' i) (a i)) (m : Matrix κ ι ℚ) {D μ : ℝ}
     (hD : Real.log (Fintype.card A * Fintype.card N') - Real.log (Fintype.card B * Fintype.card N) ≤ D)
     (hμ : Real.log (Fintype.card M) ≤ μ) :
     (matrixPair 1 b' a' m).ex F 1 ≤ Real.exp (D + 2 * δ + 2 * Real.pi * R * μ +
       14 * R * (Real.log (Fintype.card ι) + Real.log (Fintype.card κ))) * (matrixPair 1 b a m).ex F 1 := by
-  choose b₁ b₂ hb₁ hb₂ hBoundedB hBaseLeft hComparisonLeft using hb
-  choose a₁ a₂ ha₁ ha₂ ha₃ hLeftBound2 hComparisonRight using ha
+  choose b₁ b₂ hb₁ hb₂ hBoundedB hRadiusB1 hRadiusB2 using hb
+  choose a₁ a₂ ha₁ ha₂ ha₃ hRadiusA1 hRadiusA2 using ha
   choose b₃ hBoundedB hRefines2 using hBoundedB
-  choose a₃ ha₃ hBounded9 using ha₃
+  choose a₃ ha₃ hRefinesA using ha₃
   have h₁ := WeightedTensor.Reaches.ex_le F (matrix_pair_mono (s := 1) hb₁ ha₁ m) one_pos
-  have h₂ := system_ex_le_of_padded_refines F hφ hR hq hb₂ ha₂ hBaseLeft hLeftBound2 hComparisonLeft hComparisonRight m
+  have h₂ := system_ex_le_of_padded_refines F hφ hR hq hb₂ ha₂ hRadiusB1 hRadiusA1 hRadiusB2 hRadiusA2 m
   have h₃ := ex_le_of_bounded F (s := 1) one_pos hR hBoundedB ha₃ m
-  have h₄ := ex_le_of_refines F (s := 1) one_pos hRefines2 hBounded9 m
+  have h₄ := ex_le_of_refines F (s := 1) one_pos hRefines2 hRefinesA m
   refine h₁.trans (h₂.trans ((mul_le_mul_of_nonneg_right (h₃.trans (mul_le_mul_of_nonneg_right h₄
     (Real.exp_pos _).le)) (Real.exp_pos _).le).trans ?_))
   rw [mul_assoc, mul_comm, ← Real.exp_add]

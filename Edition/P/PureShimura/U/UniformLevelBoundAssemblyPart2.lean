@@ -7,7 +7,7 @@ import P.SpecialPoints.U.UniformConstantSchedule
 
 set_option autoImplicit false
 open PureShimuraBounds2.UniformConstantBounds (ExistsAckBounded hPos13 add_le_pow_add_succ2 mul_le_pow_add9 pow_le_pow_mul7 le_add_two_pow_one le_add_two_pow_self)
-variable {R₀ : ℕ} (B₀ : PureShimuraBounds2.ContainsSpecialLinear2 R₀)
+variable {R₀ : ℕ} (B₀ : PureShimuraBounds2.ScaleAtLeast65536 R₀)
 include B₀
 
 section
@@ -18,10 +18,10 @@ namespace PureShimura2.BinaryPolynomial2.Ab
 open Matrix PureShimura2.L PureShimura2.HasPermutationExpansion PureShimura2.AdicBranch.M
 open Siegel2 (MatrixFamily intToRat SymplecticIndex)
 open E (ComplexSubfield)
-variable {g : ℕ} {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {k k' : ComplexSubfield}
+variable {g : ℕ} {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {k k' : ComplexSubfield}
   {O : ValuationSubring ℂ}
-theorem uniform_level_bound_assembly (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure)
-    (minLie : F.MinimalLieDomainProperties) (t1 : StabilizerFixesCentralizerModLevel) {S : Scheme2} (pl : CoordinateDenominatorBound) (hAuxInput13 : LinearGroup.SelfCorrespondencePreservesLeafSpace) (ge : PrimeToPTorsionGeneration S) {D : Datum2} {U₀ : ShiftedBaseIndex D.n} {c₀ maxDegree2 hCompat7 eq_zero_of_mem_cartan_of_central cF R₁ : ℕ}
+theorem uniform_level_bound_assembly (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.ThetaAndLieBounds.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure)
+    (minLie : F.MinimalLieDomainProperties) (t1 : StabilizerFixesCentralizerModLevel) {S : Scheme2} (pl : CoordinateDenominatorBound) (hAuxInput13 : LinearGroup.SelfCorrespondencePreservesLeafSpace) (ge : PrimeToPTorsionGeneration S) {D : Datum2} {U₀ : RationalSubspace D.n} {c₀ maxDegree2 hCompat7 eq_zero_of_mem_cartan_of_central cF R₁ : ℕ}
     (hSurj12 : PureShimuraBounds2.UniformConstantBounds.binaryDegreeConst D c₀) (re : PureShimuraBounds2.UniformConstantBounds.binaryHeightConst D maxDegree2) (hExtStab : PureShimuraBounds2.UniformConstantBounds.periodWitnessBound S D hCompat7) (tor : PureShimuraBounds2.UniformConstantBounds.subspaceFirstConst S D U₀ eq_zero_of_mem_cartan_of_central) (fl : PureShimuraBounds2.UniformConstantBounds.subspaceSecondConst S D U₀ cF)
     (aeval_mul_of_eigen : ∀ g ≤ maxDegree2, hPos13 R₁ (PureShimuraBounds2.UniformConstantBounds.binaryStatementConst S D g)) (sp : ∀ g ≤ R₁, hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.binaryPolyConst g)) (lc : ∀ g ≤ R₁, hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.killingInitialConst D g c₀))
     (r₀ : R₁ ≤ R₀) (_ : hCompat7 ≤ R₀) (_ : eq_zero_of_mem_cartan_of_central ≤ R₀) (_ : cF ≤ R₀) (_ : (killingMatrix2 D.L ℤ).det.natAbs ≤ R₀) : ExistsAckBounded 30 R₀ (PureShimuraBounds2.UniformConstantBounds.subspaceFourthConst S D U₀) := by
@@ -69,7 +69,7 @@ theorem uniform_level_bound_assembly (l1 : Siegel2.coefficientNorm2) (routing_lo
       by_cases c : l.1 = p
       exacts [(hRoutingBoundPrime l P (c.trans_ne pp.symm)).elim fun e h => ⟨t', e, dvd_mul_left _ _, h.1⟩,
         (hRoutingBound2 l P c).elim fun e h => ⟨t, e, dvd_mul_right _ _, h.1⟩]
-    obtain ⟨H, k₁, h1, h2, h3, h4⟩ := compare_of_coordinate_dependence l1 routing_lower_bound hAuxInput13 t1 P i le d u.re (Nat.factorial_ne_zero _) hm aeval_mul_of_eigen
+    obtain ⟨H, k₁, h1, h2, h3, h4⟩ := exists_finite_index_subgroup_dualityCondition l1 routing_lower_bound hAuxInput13 t1 P i le d u.re (Nat.factorial_ne_zero _) hm aeval_mul_of_eigen
       (fun N => exists_field_trivial_level l1 routing_lower_bound base a1 hThetaAux24 c2 f1 (hOverExtension _ le_rfl f)) (lc g (g1.trans (A₀ _ hGZeroSpec)) P.O) ⟨⟨(hDomainSpec V U d).1, (hDomainSpec V U d).2.1, b1,
         inf_le_left.trans (by rw [← d.2.2.1, degreeBlock_sup])⟩, ⟨fun a m b q => span_normalizes_of_le_centralizer inf_le_right a m b (by
           rwa [s1, ← d.2.2.1, degreeBlock_sup, degreeBlock_sup, ← sup_assoc]), span_normalizes_of_le_centralizer d.2.2.2.1⟩, s2, b2⟩ tr n1 _

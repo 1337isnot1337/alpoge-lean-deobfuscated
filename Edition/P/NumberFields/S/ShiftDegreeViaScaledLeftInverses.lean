@@ -14,7 +14,7 @@ import P.Auxiliary.L.LogarithmicPrimeFactorization
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace SlopeProof
 open ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
@@ -77,7 +77,7 @@ theorem map_le_comap_ker_diff [DecidableEq ι] {l : Matrix κ ι ℤ} {t s : Mat
 theorem padicVal_mul_dim_le_defect [DecidableEq ι] (ℓ : Nat.Primes) {l : Matrix κ ι ℤ} {t s : Matrix ι κ ℤ} {q : ℤ}
     (hq : q ≠ 0) (h : t * l = q • 1) (hs : s * l = 1) {S : A.M.Sub ι}
     (hX : A.B.toEquivariantModel.Generated (S.map (intMatrixCast A.F l))) :
-    padicValInt ℓ q * FiniteRankModel.size2 S ≤ (A.B.localMapDefect ℓ t (S.map (intMatrixCast A.F l))).toReal := by
+    padicValInt ℓ q * FiniteRankModel.relativeDimension S ≤ (A.B.localMapDefect ℓ t (S.map (intMatrixCast A.F l))).toReal := by
   have hMapNeTop : A.B.localMapDefect ℓ t (S.map (intMatrixCast A.F l)) ≠ ∞ := by
     have hℓ : ENNReal.ofReal (Real.log ℓ) ≠ 0 :=
       (ENNReal.ofReal_pos.2 (Real.log_pos (by exact_mod_cast ℓ.2.one_lt))).ne'
@@ -94,11 +94,11 @@ theorem padicVal_mul_dim_le_defect [DecidableEq ι] (ℓ : Nat.Primes) {l : Matr
 
 theorem dim_mul_log_le_torsion [DecidableEq ι] {l : Matrix κ ι ℤ} {t s : Matrix ι κ ℤ} {q : ℤ} (hq : q ≠ 0) (h : t * l = q • 1)
     (hs : s * l = 1) {S : A.M.Sub ι} (hX : A.B.toEquivariantModel.Generated (S.map (intMatrixCast A.F l))) :
-    FiniteRankModel.size2 S * Real.log |(q : ℝ)| ≤ A.B.tau2 t (S.map (intMatrixCast A.F l)) := by
+    FiniteRankModel.relativeDimension S * Real.log |(q : ℝ)| ≤ A.B.tau2 t (S.map (intMatrixCast A.F l)) := by
   have hsum : Summable fun ℓ : Nat.Primes => Real.log ℓ * (A.B.localMapDefect ℓ t (S.map (intMatrixCast A.F l))).toReal := by
     refine (ENNReal.summable_toReal (A.dg.summable t _ hX)).congr fun ℓ => ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.log_natCast_nonneg _)]
-  refine hasSum_le (fun ℓ => ?_) ((hasSum_log_mul_padicValInt q).mul_left (FiniteRankModel.size2 S)) hsum.hasSum
+  refine hasSum_le (fun ℓ => ?_) ((hasSum_log_mul_padicValInt q).mul_left (FiniteRankModel.relativeDimension S)) hsum.hasSum
   have := mul_le_mul_of_nonneg_left (padicVal_mul_dim_le_defect A ℓ hq h hs hX) (Real.log_natCast_nonneg ℓ)
   linarith
 
@@ -113,7 +113,7 @@ theorem mul_le_mul_sub_pred_mul (e : ℕ) {L m : ℝ} (hL : e = 0 → L = 0) :
 theorem deg_map_le_of_scaled_inverse (hSlope : ArithmeticCore.NumberFields.BoxEstimates.Lengths.MatrixMapDegreeBound) {e : ℕ} {l : Matrix (Fin (e + 1)) (Fin e) ℤ}
     {s t : Matrix (Fin e) (Fin (e + 1)) ℤ} {c : ℤ} (hc : c ≠ 0) (hs : s * l = 1) (h : t * l = c ^ e • 1)
     (hb : ∀ k i, (t k i).natAbs ≤ c.natAbs ^ (e - 1)) {S : A.M.Sub (Fin e)} (hS : A.B.toEquivariantModel.Generated S) :
-    A.dg.deg (S.map (intMatrixCast A.F l)) ≤ A.dg.deg S - FiniteRankModel.size2 S * Real.log (c.natAbs : ℝ) + 2 * sizeLogCost (2 * e + 1) := by
+    A.dg.deg (S.map (intMatrixCast A.F l)) ≤ A.dg.deg S - FiniteRankModel.relativeDimension S * Real.log (c.natAbs : ℝ) + 2 * sizeLogCost (2 * e + 1) := by
   have hX : A.B.toEquivariantModel.Generated (S.map (intMatrixCast A.F l)) := SubmoduleModel.Generated.map _ hS
   have hq : c ^ e ≠ 0 := pow_ne_zero e hc
   have K := hSlope A t (S.map (intMatrixCast A.F l)) (c.natAbs ^ (e - 1)) hX (pow_ne_zero _ (Int.natAbs_ne_zero.2 hc)) hb
@@ -121,7 +121,7 @@ theorem deg_map_le_of_scaled_inverse (hSlope : ArithmeticCore.NumberFields.BoxEs
     Nat.cast_pow, Real.log_pow] at K
   have T := dim_mul_log_le_torsion A hq h hs hX
   rw [Int.cast_pow, abs_pow, Real.log_pow, ← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast] at T
-  have hm := mul_le_mul_sub_pred_mul e (L := FiniteRankModel.size2 S) (m := Real.log (c.natAbs : ℝ)) fun he => by
+  have hm := mul_le_mul_sub_pred_mul e (L := FiniteRankModel.relativeDimension S) (m := Real.log (c.natAbs : ℝ)) fun he => by
     subst he
     rw [SubmoduleModel.Sub.eq_of_isEmpty S ⊥, FiniteRankModel.dim_bot]
   have card : e + 1 + e = 2 * e + 1 := by omega

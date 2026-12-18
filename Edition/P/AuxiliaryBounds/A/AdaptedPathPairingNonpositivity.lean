@@ -25,9 +25,9 @@ open scoped NNReal
 namespace ZeroEstimates
 open AuxiliaryTheory MetricCone AuxiliaryTheory.PrimeCoordinates
 
-theorem exists_renaming_adapted_move {p : PartitionPath CoordSlot} {I : Finset CoordSlot} (hp : p.Adapted2 I) (J B : Finset CoordSlot) (hIB : I ⊆ B) :
+theorem exists_renaming_adapted_move {p : PartitionPath CoordSlot} {I : Finset CoordSlot} (hp : p.AdaptedTo I) (J B : Finset CoordSlot) (hIB : I ⊆ B) :
     ∃ (g : RenamingGroup) (J' : Finset CoordSlot), Disjoint J' (B ∪ J) ∧ Renaming g.1 (J ∪ J') ∧
-      (p.move g.1).Adapted2 ((I \ J) ∪ J') := by
+      (p.move g.1).AdaptedTo ((I \ J) ∪ J') := by
   obtain ⟨σ, hσ1, -, hd, hfix⟩ := ConfigRenaming.exists_renaming J B
   have hs : ∀ n, SizedIndex.size (σ n) = SizedIndex.size n := fun n => by
     show (σ n).1 + 2 = n.1 + 2
@@ -49,7 +49,7 @@ theorem exists_renaming_adapted_move {p : PartitionPath CoordSlot} {I : Finset C
 variable {A : ArithmeticModel}
 
 theorem pairing_nonpos_of_disjoint_support (hI : AdaptedPathDistanceIdentity A) (ℓ : Nat.Primes) {I₀ excluded : Finset CoordSlot} (hd : Disjoint I₀ excluded)
-    {p : PartitionPath CoordSlot} (hp : p.IsAdapted2) (hu : SupportedOn I₀ (A.F p)) {x : A.M.F} (hx : SupportedOn excluded x)
+    {p : PartitionPath CoordSlot} (hp : p.IsFinitelyAdapted) (hu : SupportedOn I₀ (A.F p)) {x : A.M.F} (hx : SupportedOn excluded x)
     (hx0 : x.mean2 = 0) : (A.pl ℓ).b (A.F p) ((A.pl ℓ).nu2 x) ≤ 0 := by
   obtain ⟨I, hpI⟩ := hp
   obtain ⟨g₀, T', hT', hg₀, hp₂⟩ := exists_renaming_adapted_move hpI (I \ I₀) (I ∪ I₀ ∪ excluded) (fun n hn => by simp [hn])
@@ -68,10 +68,10 @@ theorem pairing_nonpos_of_disjoint_support (hI : AdaptedPathDistanceIdentity A) 
     intro n hn
     simp only [Finset.mem_sdiff, not_and, not_not] at hn
     exact hn.2 hn.1
-  have hpTwoWitness : p₂.IsAdapted2 := ⟨I₂, hp₂⟩
+  have hpTwoWitness : p₂.IsFinitelyAdapted := ⟨I₂, hp₂⟩
   have hvol : (A.pl ℓ).volume3 ((A.pl ℓ).nu2 x) = 0 := ((A.pl ℓ).center_properties x x).2.1
   set β := (A.pl ℓ).b (A.F p) ((A.pl ℓ).nu2 x) with hβ
-  have key : ∀ N : ℕ, 1 ≤ N → ∃ (q : PartitionPath CoordSlot) (K : Finset CoordSlot), q.Adapted2 K ∧ Disjoint K excluded ∧
+  have key : ∀ N : ℕ, 1 ≤ N → ∃ (q : PartitionPath CoordSlot) (K : Finset CoordSlot), q.AdaptedTo K ∧ Disjoint K excluded ∧
       norm2 (A.F q) ^ 2 = N * norm2 (A.F p) ^ 2 ∧ (N : ℝ) * β ≤ (A.pl ℓ).b (A.F q) ((A.pl ℓ).nu2 x) := by
     intro N hN
     induction N, hN using Nat.le_induction with
@@ -79,7 +79,7 @@ theorem pairing_nonpos_of_disjoint_support (hI : AdaptedPathDistanceIdentity A) 
     | succ N hN ih =>
       obtain ⟨q, K, hqSupport, hK, hn, hb⟩ := ih
       obtain ⟨g, J', hJ', hg, hp₃⟩ := exists_renaming_adapted_move hp₂ I₂ (I₂ ∪ K ∪ excluded) (fun n hn => by simp [hn])
-      have hp₃' : (p₂.move g.1).Adapted2 J' := hp₃.mono2 (by intro n hn; simp at hn ⊢; tauto)
+      have hp₃' : (p₂.move g.1).AdaptedTo J' := hp₃.mono2 (by intro n hn; simp at hn ⊢; tauto)
       have hJPrimeDisjointBlock : Disjoint J' excluded := Finset.disjoint_of_subset_right (by intro n hn; simp [hn]) hJ'
       have hKDisjointJPrime : Disjoint K J' :=
         (Finset.disjoint_of_subset_right (by intro n hn; simp [hn]) hJ').symm
@@ -87,12 +87,12 @@ theorem pairing_nonpos_of_disjoint_support (hI : AdaptedPathDistanceIdentity A) 
         hx g _ hg (Finset.disjoint_union_right.mpr ⟨hI₂.symm, hJPrimeDisjointBlock.symm⟩)
       have hu' : A.F (p₂.move g.1) = g • A.F p := by
         rw [← hF, EquivariantModel.smul_eq_actOn, EquivariantModel.actOn_embed _ _ hpTwoWitness]
-      have hQAdapted : q.IsAdapted2 := ⟨K, hqSupport⟩
-      have hMovedWitness : (p₂.move g.1).IsAdapted2 := ⟨J', hp₃'⟩
+      have hQAdapted : q.IsFinitelyAdapted := ⟨K, hqSupport⟩
+      have hMovedWitness : (p₂.move g.1).IsFinitelyAdapted := ⟨J', hp₃'⟩
       have hQNonneg2 : (A.F q).mean2 = 0 := (A.toEquivariantModel.degree_norm_embed hQAdapted).1
       have hMovedMomentZero : (A.F (p₂.move g.1)).mean2 = 0 := (A.toEquivariantModel.degree_norm_embed hMovedWitness).1
       have hMovedNormEq : norm2 (A.F (p₂.move g.1)) = norm2 (A.F p) := by
-        rw [(A.toEquivariantModel.degree_norm_embed hMovedWitness).2, PartitionPath.IsAdapted2.norm_move hpTwoWitness (show IsLocalRenaming g.1 from g.2),
+        rw [(A.toEquivariantModel.degree_norm_embed hMovedWitness).2, PartitionPath.IsFinitelyAdapted.norm_move hpTwoWitness (show IsLocalRenaming g.1 from g.2),
           ← (A.toEquivariantModel.degree_norm_embed hpTwoWitness).2, hF]
       refine ⟨q.add (p₂.move g.1), K ∪ J', hqSupport.add hp₃' hKDisjointJPrime, Finset.disjoint_union_left.mpr ⟨hK, hJPrimeDisjointBlock⟩, ?_, ?_⟩
       · rw [A.toEquivariantModel.add K J' q _ hqSupport hp₃' hKDisjointJPrime, normOf_box_sq, A.toEquivariantModel.inner_embed_of_disjoint hqSupport hp₃' hKDisjointJPrime, hn,
@@ -111,8 +111,8 @@ theorem pairing_nonpos_of_disjoint_support (hI : AdaptedPathDistanceIdentity A) 
           · have hTRealPos : (0 : ℝ) < t := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht)
             have hsq := A.toEquivariantModel.scale t q ht hQAdapted
             have hMovedScale := A.toEquivariantModel.scale t (p₂.move g.1) ht hMovedWitness
-            have hqs : (q.scale_transfer_props t).IsAdapted2 := ⟨K, hqSupport.scale_transfer_props hTRealPos⟩
-            have hus : ((p₂.move g.1).scale_transfer_props t).IsAdapted2 := ⟨J', hp₃'.scale_transfer_props hTRealPos⟩
+            have hqs : (q.rescaleTime t).IsFinitelyAdapted := ⟨K, hqSupport.rescaleTime hTRealPos⟩
+            have hus : ((p₂.move g.1).rescaleTime t).IsFinitelyAdapted := ⟨J', hp₃'.rescaleTime hTRealPos⟩
             rw [← hsq, ← hMovedScale, hI ℓ _ _ hqs hus, centered_of_first_moment_zero (A.toEquivariantModel.degree_norm_embed hqs).1,
               centered_of_first_moment_zero (A.toEquivariantModel.degree_norm_embed hus).1, hsq, hMovedScale, MetricCone.dist_smul_smul]
         have hIsometryResult := busemann_add_le_copySum (A.pl ℓ) hQNonneg2 hMovedMomentZero hiso hvol
@@ -150,7 +150,7 @@ theorem pairing_nonpos_of_disjoint_support (hI : AdaptedPathDistanceIdentity A) 
   linarith
 
 theorem pairing_nonpos_of_indep (hI : AdaptedPathDistanceIdentity A) (ℓ : Nat.Primes) {Γ Δ : Type} {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ}
-    (hDataZ : Indep Z Z') {p : PartitionPath CoordSlot} (hp : p.IsAdapted2) (hu : Invariant2 Z (A.F p)) {x : A.M.F} (hx : Invariant2 Z' x)
+    (hDataZ : Indep Z Z') {p : PartitionPath CoordSlot} (hp : p.IsFinitelyAdapted) (hu : Invariant2 Z (A.F p)) {x : A.M.F} (hx : Invariant2 Z' x)
     (hx0 : x.mean2 = 0) : (A.pl ℓ).b (A.F p) ((A.pl ℓ).nu2 x) ≤ 0 := by
   classical
   obtain ⟨B, hPairNondeg, hRepresentative⟩ := hDataZ.exists_representative_of_blocks
@@ -159,10 +159,10 @@ theorem pairing_nonpos_of_indep (hI : AdaptedPathDistanceIdentity A) (ℓ : Nat.
   rw [Locality.move_inv_eq_copySupport] at hon hoff
   have hRenameDependsOnI : DependsOn (rename2 B.g⁻¹ Z) (B.I : Set CoordSlot) := by
     rw [dependsOn_iff_kerOn]
-    simpa [SignedDigitExpansion.refinesBlock, SignedDigitExpansion.coord3, SignedDigitExpansion.copySupport, CoordIndex.On2, CoordIndex.move_one] using hon
+    simpa [SignedDigitExpansion.refinesBlock, SignedDigitExpansion.coord3, SignedDigitExpansion.copySupport, ConfigPartition.DependsOnlyOn, ConfigPartition.move_one] using hon
   obtain ⟨J, hDependsOnJ⟩ := hoff.1
   have hAgreeOffLeKer : agreeOff B.I ≤ Setoid.ker (rename2 B.g⁻¹ Z') := by
-    simpa [SignedDigitExpansion.isLocalOffBlock, SignedDigitExpansion.cast_val_of_dvd, SignedDigitExpansion.copySupport, CoordIndex.move_one] using hoff.2
+    simpa [SignedDigitExpansion.isLocalOffBlock, SignedDigitExpansion.offBlockPartition, SignedDigitExpansion.copySupport, ConfigPartition.move_one] using hoff.2
   have hRenameDependsOnDiff : DependsOn (rename2 B.g⁻¹ Z') ((J \ B.I : Finset CoordSlot) : Set CoordSlot) := by
     intro ω ω' hω
     let patchedConfig : SampleDomain := fun n => if n ∈ B.I then ω' n else ω n

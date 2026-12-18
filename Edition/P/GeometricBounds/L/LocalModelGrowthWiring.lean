@@ -30,7 +30,7 @@ def IntegralValuationModelStep : Prop := CellDecomposition → GrowthGivesSmooth
 
 def AssemblyFromGeometricEstimates : Prop := DiscAndPullbackCompatibility → CellDecomposition → MeromorphicGermFieldExists → MeromorphicGermFieldProperties → LogGrowthOfLift → ImportedModelRealization → CompleteFamilyStable → Approximation3 → Size2 → ScaledIntegralModelExists → GrowthGivesSmoothReduction → ModelGrowthFromLocalMap
 
-structure AuxiliaryParameterEstimates : Prop where
+structure ModelGrowthAssemblySteps : Prop where
   universalCover : MeromorphicGermFieldExists
   germFacts2 : MeromorphicGermFieldProperties
   logGrowth : LogGrowthValuationStep
@@ -45,7 +45,7 @@ structure AuxiliaryParameterEstimates : Prop where
   hCellCompat : IntegralValuationModelStep
   model_growth_from_local_map : AssemblyFromGeometricEstimates
 
-theorem model_growth_of_auxiliary_bundle (hDiscCompat : DiscAndPullbackCompatibility) (cells : CellDecomposition) (hCells : monicPolynomialRootFacts) (puiseux_root_parametrization : puiseuxRootParametrization) (h : AuxiliaryParameterEstimates) :
+theorem model_growth_of_auxiliary_bundle (hDiscCompat : DiscAndPullbackCompatibility) (cells : CellDecomposition) (hCells : monicPolynomialRootFacts) (puiseux_root_parametrization : puiseuxRootParametrization) (h : ModelGrowthAssemblySteps) :
     ModelGrowthFromLocalMap := by
   have universalCover : MeromorphicGermFieldExists := h.universalCover
   have germFacts2 : MeromorphicGermFieldProperties := h.germFacts2

@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E.InfiniteDepthScaling (SeparatedByPoints)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -19,9 +19,9 @@ private theorem paired_rows_separated {ι : Type} {dep : ι → ℕ} :
 
 private theorem paired_weight_comparison_of_le {ι : Type} {dep : ι → ℕ} {n : ℕ} (s t : SignedDigitExpansion dep → ℝ≥0)
     (ξ : ℝ≥0) (β : SignedDigitExpansion dep) (hst : s β ≤ t β) (l : ℕ) :
-    level2 (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, false), j)) l ≤
-      level2 (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, true), j)) l := by
-  unfold level2
+    tailWeight (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, false), j)) l ≤
+      tailWeight (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, true), j)) l := by
+  unfold tailWeight
   have hmul : ξ * s β ≤ ξ * t β := by gcongr
   refine Finset.sum_le_sum fun j _ => ?_
   simp only [Pi.smul_apply, smul_eq_mul, G.wt, Bool.false_eq_true, ite_true, ite_false]

@@ -7,7 +7,7 @@ torsion Kähler differentials.
 import P.SurfaceInequalities.D.DerivationsUnderEtaleAndUnramifiedMaps
 
 noncomputable section
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 open standard_node_properties
 open scoped TensorProduct
 set_option linter.unusedSectionVars false
@@ -188,4 +188,4 @@ theorem exists_mul_dvd_of_flat_base_change [IsNoetherianRing S] {B K : Type} [Co
   exact ⟨a, (congrArg Subtype.val ha).symm.trans (mul_comm _ _)⟩
 
 end
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

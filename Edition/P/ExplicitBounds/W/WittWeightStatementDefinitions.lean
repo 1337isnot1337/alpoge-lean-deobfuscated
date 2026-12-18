@@ -1,7 +1,7 @@
 /- Reading edition
 Defines a homogenized Witt family and several propositions describing supports, slot
-degrees and exact weights of Witt polynomial combinations, plus invariance under
-Teichmüller scaling and inverse matrix substitution.
+degrees and exact weights of Witt polynomial combinations, plus weighted homogeneity
+under Teichmüller scaling and invariance under inverse matrix substitution.
 -/
 
 import P.ExplicitBounds.W.WittRelationCertificateFramework
@@ -46,12 +46,12 @@ def ExactWeightHomogeneitySpec : Prop :=
           x ^ W * ev K (fun _ : Fin N => m + 1) z P
 
 def InverseSubstitutionSpec : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m N : ℕ) (CompatibleReduction : Matrix (Fin N) (Fin N)
+  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m N : ℕ) (substitutionMatrix : Matrix (Fin N) (Fin N)
       (WittVector p K)),
-    CompatibleReduction.det.coeff 0 ≠ 0 → ∀ (S : Type) [CommRing S] [Algebra K S] (z : CoordinateFamily p (Fin N) S)
+    substitutionMatrix.det.coeff 0 ≠ 0 → ∀ (S : Type) [CommRing S] [Algebra K S] (z : CoordinateFamily p (Fin N) S)
       (P : CoordPolynomial K fun _ : Fin N => m + 1),
-      ev K (fun _ : Fin N => m + 1) (fun i => ∑ j, WittVector.map (algebraMap K S) (CompatibleReduction i j) * z j)
-          (ev K (fun _ : Fin N => m + 1) (matrixActionFamily p K m N CompatibleReduction⁻¹) P) = ev K (fun _ : Fin N => m +
+      ev K (fun _ : Fin N => m + 1) (fun i => ∑ j, WittVector.map (algebraMap K S) (substitutionMatrix i j) * z j)
+          (ev K (fun _ : Fin N => m + 1) (matrixActionFamily p K m N substitutionMatrix⁻¹) P) = ev K (fun _ : Fin N => m +
               1) z P
 
 end ArithBounds.SubspaceTheorem2

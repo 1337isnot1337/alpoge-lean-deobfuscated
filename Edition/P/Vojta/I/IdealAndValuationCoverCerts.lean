@@ -40,21 +40,21 @@ lemma exists_list_zip_all_of_forall {α β : Type} (p : β → α → Bool) (l :
 variable (hL : SignedPolynomialCorrectness)
 include hL
 
-lemma poly_val_dot_product (p q : List SearchProcedure2) :
-    toPolynomial4 (SearchProcedure2.dotProduct2 p q) = (List.zipWith (fun r s => toPolynomial4 r * toPolynomial4 s) p q).sum := by
+lemma poly_val_dot_product (p q : List SignedPolynomialCode) :
+    toPolynomial4 (SignedPolynomialCode.dotProduct2 p q) = (List.zipWith (fun r s => toPolynomial4 r * toPolynomial4 s) p q).sum := by
   induction p generalizing q with
-  | nil => simp [SearchProcedure2.dotProduct2, SearchProcedure2.val]
+  | nil => simp [SignedPolynomialCode.dotProduct2, SignedPolynomialCode.val]
   | cons r p ih =>
     cases q with
-    | nil => simp [SearchProcedure2.dotProduct2, SearchProcedure2.val]
+    | nil => simp [SignedPolynomialCode.dotProduct2, SignedPolynomialCode.val]
     | cons s q =>
       have := ih q
-      simp only [SearchProcedure2.dotProduct2] at this ⊢
+      simp only [SignedPolynomialCode.dotProduct2] at this ⊢
       rw [List.zipWith_cons_cons, List.flatten_cons, to_polynomial_append hL, to_polynomial_mul hL, this,
         List.zipWith_cons_cons, List.sum_cons]
 
-lemma poly_val_dot_product_of_fn {m : ℕ} (c d : Fin m → SearchProcedure2) :
-    toPolynomial4 (SearchProcedure2.dotProduct2 (List.ofFn c) (List.ofFn d)) = ∑ i, toPolynomial4 (c i) * toPolynomial4 (d i) := by
+lemma poly_val_dot_product_of_fn {m : ℕ} (c d : Fin m → SignedPolynomialCode) :
+    toPolynomial4 (SignedPolynomialCode.dotProduct2 (List.ofFn c) (List.ofFn d)) = ∑ i, toPolynomial4 (c i) * toPolynomial4 (d i) := by
   rw [poly_val_dot_product hL]
   induction m with
   | zero => simp
@@ -63,8 +63,8 @@ lemma poly_val_dot_product_of_fn {m : ℕ} (c d : Fin m → SearchProcedure2) :
       ih]
 
 
-lemma poly_val_dot_product_of_fn_left {m : ℕ} (c : Fin m → SearchProcedure2) (q : List SearchProcedure2) (hq : q.length = m) :
-    toPolynomial4 (SearchProcedure2.dotProduct2 (List.ofFn c) q) =
+lemma poly_val_dot_product_of_fn_left {m : ℕ} (c : Fin m → SignedPolynomialCode) (q : List SignedPolynomialCode) (hq : q.length = m) :
+    toPolynomial4 (SignedPolynomialCode.dotProduct2 (List.ofFn c) q) =
       ∑ i : Fin m, toPolynomial4 (c i) * toPolynomial4 (q[(i : ℕ)]'(by omega)) := by
   rw [poly_val_dot_product hL]
   induction m generalizing q with
@@ -78,19 +78,19 @@ lemma poly_val_dot_product_of_fn_left {m : ℕ} (c : Fin m → SearchProcedure2)
         ih (fun i => c i.succ) q hq]
       rfl
 
-lemma exists_ideal_membership_cert {K : Type} [Field K] (N : ℕ) (ζ : ℕ → K) (W : SearchProcedure2)
-    (fr : List (SearchProcedure2 × SearchProcedure2))
+lemma exists_ideal_membership_cert {K : Type} [Field K] (N : ℕ) (ζ : ℕ → K) (W : SignedPolynomialCode)
+    (fr : List (SignedPolynomialCode × SignedPolynomialCode))
     (hD : ∀ d : Fin fr.length, toPolynomial4 fr[d].1 ∈ supported ℤ (Set.Iio N))
     (hp : ∀ d : Fin fr.length, toPolynomial4 fr[d].2 ∈ supported ℤ (Set.Iio (N + 1)))
     (hFirstEvalNeZero : ∀ d : Fin fr.length, aeval ζ (toPolynomial4 fr[d].1) ≠ 0) (hWEvalZero5 : aeval ζ (toPolynomial4 W) = 0)
     (hζ : ∀ d : Fin fr.length,
       aeval ζ (toPolynomial4 fr[d].1) * ζ (N + 1 + d) = aeval ζ (toPolynomial4 fr[d].2))
     (hKernelEq : ∀ f ∈ supported ℤ (Set.Iio (N + 1)), aeval ζ f = 0 → toPolynomial4 W ∣ f)
-    (q : SearchProcedure2) (hq : toPolynomial4 q ∈ supported ℤ (Set.Iio (N + 1 + fr.length)))
+    (q : SignedPolynomialCode) (hq : toPolynomial4 q ∈ supported ℤ (Set.Iio (N + 1 + fr.length)))
     (hEvalZero93 : aeval ζ (toPolynomial4 q) = 0) :
-    ∃ cert : SearchProcedure2 × List SearchProcedure2, cert.1.isNonzeroBelow N = true ∧
-      ((cert.1.mul q).sub2 (SearchProcedure2.dotProduct2 cert.2
-        (FactorCertificate.equations (W, fr, [], [], []) N))).isZero2 = true := by
+    ∃ cert : SignedPolynomialCode × List SignedPolynomialCode, cert.1.isNonzeroBelow N = true ∧
+      ((cert.1.mul q).sub2 (SignedPolynomialCode.dotProduct2 cert.2
+        (FactorAtlasCertificate.equations (W, fr, [], [], []) N))).isZero2 = true := by
   classical
   obtain ⟨E, hE, hEmb3, hmem⟩ := exists_mul_mem_span_of_relations N fr.length ζ (toPolynomial4 W)
     (fun d => toPolynomial4 fr[d].1) (fun d => toPolynomial4 fr[d].2) hD hp hFirstEvalNeZero hWEvalZero5 hζ hKernelEq _ hq hEvalZero93
@@ -102,7 +102,7 @@ lemma exists_ideal_membership_cert {K : Type} [Field K] (N : ℕ) (ζ : ℕ → 
     simpa using this)
   choose rc hrc using fun i => exists_representation_with_support hL (c i)
   refine ⟨(encoding, List.ofFn rc), ?_, ?_⟩
-  · simp only [SearchProcedure2.isNonzeroBelow, Bool.and_eq_true, Bool.not_eq_true']
+  · simp only [SignedPolynomialCode.isNonzeroBelow, Bool.and_eq_true, Bool.not_eq_true']
     refine ⟨hRenameSpec, ?_⟩
     have : ¬ encoding.isZero2 = true := by
       rw [is_zero_iff_polynomial_eq_zero2 hL, hBounded]
@@ -110,22 +110,22 @@ lemma exists_ideal_membership_cert {K : Type} [Field K] (N : ℕ) (ζ : ℕ → 
       simp at hEmb3
     simpa using this
   · rw [is_zero_iff_polynomial_eq_zero2 hL, to_polynomial_sub hL, to_polynomial_mul hL, sub_eq_zero, hBounded, ← hc]
-    rw [poly_val_dot_product_of_fn_left hL rc _ (by simp [FactorCertificate.equations])]
+    rw [poly_val_dot_product_of_fn_left hL rc _ (by simp [FactorAtlasCertificate.equations])]
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
     congr 1
-    · simp [FactorCertificate.equations, (hrc 0).1]
+    · simp [FactorAtlasCertificate.equations, (hrc 0).1]
     · refine Finset.sum_congr rfl fun d _ => ?_
-      have heq : (FactorCertificate.equations (W, fr, [], [], []) N)[(d.succ : ℕ)]'(by
-          simp [FactorCertificate.equations]) = (fr[d].1.mul [(false, [N + 1 + (d : ℕ)])]).sub2 fr[d].2 := by
-        simp [FactorCertificate.equations]
-      have hX : toPolynomial4 [(false, [N + 1 + (d : ℕ)])] = X (N + 1 + d) := by simp [SearchProcedure2.val]
+      have heq : (FactorAtlasCertificate.equations (W, fr, [], [], []) N)[(d.succ : ℕ)]'(by
+          simp [FactorAtlasCertificate.equations]) = (fr[d].1.mul [(false, [N + 1 + (d : ℕ)])]).sub2 fr[d].2 := by
+        simp [FactorAtlasCertificate.equations]
+      have hX : toPolynomial4 [(false, [N + 1 + (d : ℕ)])] = X (N + 1 + d) := by simp [SignedPolynomialCode.val]
       rw [heq, (hrc d.succ).1, Fin.cons_succ, to_polynomial_sub hL, to_polynomial_mul hL, hX]
 
 lemma exists_valuation_cover_cert {K : Type} [Field K] [CharZero K] (a B : ℕ) (ζ : ℕ → K)
     (ch : List ℕ) (hch : ∀ i ∈ ch, a ≤ i ∧ i < B) (hALeB3 : a ≤ B) (x : Fin ch.length → K)
     (hxz : ∀ j, x j * ζ ch[j] = 1)
     (hcov : ∀ O : ValuationSubring K, (∀ c ∈ gen fun i : Fin a => ζ i, c ∈ O) → ∃ j, x j ∈ O) :
-    ∃ e P : SearchProcedure2, e.isNonzeroBelow a = true ∧ P.usesAllowedVariables a ch = true ∧
+    ∃ e P : SignedPolynomialCode, e.isNonzeroBelow a = true ∧ P.usesAllowedVariables a ch = true ∧
       P.all (fun m => m.2.any (a ≤ ·)) = true ∧
       toPolynomial4 (e.sub2 P) ∈ supported ℤ (Set.Iio B) ∧ aeval ζ (toPolynomial4 (e.sub2 P)) = 0 := by
   classical
@@ -163,7 +163,7 @@ lemma exists_valuation_cover_cert {K : Type} [Field K] [CharZero K] (a B : ℕ) 
     · rintro ⟨_, ⟨j, rfl⟩, rfl⟩
       exact ⟨_, ⟨j, rfl⟩, rfl⟩
   refine ⟨re, encoded, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [SearchProcedure2.isNonzeroBelow, Bool.and_eq_true, Bool.not_eq_true']
+  · simp only [SignedPolynomialCode.isNonzeroBelow, Bool.and_eq_true, Bool.not_eq_true']
     refine ⟨hReSpec, ?_⟩
     have : ¬ re.isZero2 = true := by
       rw [is_zero_iff_polynomial_eq_zero2 hL]
@@ -171,7 +171,7 @@ lemma exists_valuation_cover_cert {K : Type} [Field K] [CharZero K] (a B : ℕ) 
       rw [h0, map_zero] at hAevalRe
       exact he₀ hAevalRe.symm
     simpa using this
-  · simp only [SearchProcedure2.usesAllowedVariables, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+  · simp only [SignedPolynomialCode.usesAllowedVariables, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
       List.contains_iff_mem]
     intro m hm i hi
     refine hVarsSub i ((mem_vars_iff_mem_support i).2 ⟨_, hRenameAux2 m hm, ?_⟩)

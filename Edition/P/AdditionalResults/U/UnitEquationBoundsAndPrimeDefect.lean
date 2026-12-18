@@ -50,7 +50,7 @@ def NondegenerateImpliesRelativeBound : Prop := NondegenerateUnitEquationBound �
 
 def AbsoluteImpliesRelativeBound : Prop := AbsoluteUnitEquationBound → RelativeUnitEquationBound
 
-def degree_le_of_bounded_shear {F : Type} [Field F] {n : ℕ} (a : Fin n → ℤ) (x : Fin n → F) : F := ∏ i, x i ^ a i
+def laurentMonomial {F : Type} [Field F] {n : ℕ} (a : Fin n → ℤ) (x : Fin n → F) : F := ∏ i, x i ^ a i
 
 def DiagonalTorsion {n : ℕ} (q : Ideal (MvPolynomial (Fin n) ℂ)) : Prop :=
   q.IsPrime ∧ ∀ i : Fin n, MvPolynomial.X i ∉ q
@@ -59,7 +59,7 @@ def torusZeroLocus2 {n : ℕ} (q : Ideal (MvPolynomial (Fin n) ℂ)) : Set (Fin 
   {x | x ∈ ModularUnlikelyIntersections.complexZeroLocus q ∧ ∀ i, x i ≠ 0}
 
 def relationRankOfSet {n : ℕ} (Y : Set (Fin n → ℂ)) : ℕ :=
-  Module.finrank ℤ (Submodule.span ℤ {a : Fin n → ℤ | ∀ x ∈ Y, degree_le_of_bounded_shear a x = 1})
+  Module.finrank ℤ (Submodule.span ℤ {a : Fin n → ℤ | ∀ x ∈ Y, laurentMonomial a x = 1})
 
 def sectionMassDefect {n : ℕ} (q : Ideal (MvPolynomial (Fin n) ℂ)) : ℤ :=
   (n : ℤ) - (relationRankOfSet (torusZeroLocus2 q) : ℤ) - (ModularFiniteness.quotientTranscendenceDegree q : ℤ)
@@ -68,9 +68,9 @@ def FiniteRelationWitnesses : Prop :=
   RelativeUnitEquationBound → ∀ (n : ℕ) (p : Ideal (MvPolynomial (Fin n) ℂ)), DiagonalTorsion p →
     ∃ S : Finset (Fin n → ℤ), (∀ a ∈ S, a ≠ 0) ∧
       ∀ (Λ : Submodule ℤ (Fin n → ℤ)) (q : Ideal (MvPolynomial (Fin n) ℂ)), DiagonalTorsion q → p ≤ q →
-        (∀ a ∈ Λ, ∀ x ∈ torusZeroLocus2 q, degree_le_of_bounded_shear a x = 1) →
+        (∀ a ∈ Λ, ∀ x ∈ torusZeroLocus2 q, laurentMonomial a x = 1) →
         ModularFiniteness.quotientTranscendenceDegree p < ModularFiniteness.quotientTranscendenceDegree q + Module.finrank ℤ Λ →
-          ∃ a ∈ S, ∀ x ∈ torusZeroLocus2 q, degree_le_of_bounded_shear a x = 1
+          ∃ a ∈ S, ∀ x ∈ torusZeroLocus2 q, laurentMonomial a x = 1
 
 def FiniteCoverBelowDefect : Prop :=
   RelativeUnitEquationBound → ∀ (n : ℕ) (p : Ideal (MvPolynomial (Fin n) ℂ)), DiagonalTorsion p → ∀ e : ℤ,
@@ -88,13 +88,13 @@ theorem bot_isTorusPrime (n : ℕ) : DiagonalTorsion (⊥ : Ideal (MvPolynomial 
   ⟨Ideal.isPrime_bot, fun i h => MvPolynomial.X_ne_zero i (Ideal.mem_bot.1 h)⟩
 
 theorem monomial_add2 {F : Type} [Field F] {n : ℕ} (a b : Fin n → ℤ) (x : Fin n → F) (hx : ∀ i, x i ≠ 0) :
-    degree_le_of_bounded_shear (a + b) x = degree_le_of_bounded_shear a x * degree_le_of_bounded_shear b x := by
-  unfold degree_le_of_bounded_shear
+    laurentMonomial (a + b) x = laurentMonomial a x * laurentMonomial b x := by
+  unfold laurentMonomial
   rw [← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i _ => zpow_add₀ (hx i) _ _
 
-theorem monomial_zero2 {F : Type} [Field F] {n : ℕ} (x : Fin n → F) : degree_le_of_bounded_shear 0 x = 1 := by
-  simp [degree_le_of_bounded_shear]
+theorem monomial_zero2 {F : Type} [Field F] {n : ℕ} (x : Fin n → F) : laurentMonomial 0 x = 1 := by
+  simp [laurentMonomial]
 
 end
 

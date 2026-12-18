@@ -65,8 +65,8 @@ theorem tensor_exponents_eq_zero_off_u (p : ℕ) {r m : ℕ} (w : CoordIndex (au
   simp [hKPow, Finsupp.finsetSum_apply, Finsupp.single_apply, hw]
 
 theorem frobenius_lift_eq_monomial (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ) :
-    wittFrobeniusSubstitution p (auxVarDepth r m) K (map (Int.castRingHom K) (auxiliary_structure_of_components r)) = monomial (hKPow p r m) 1 := by
-  simp only [hKPow, monomial_sum_one, ← X_pow_eq_monomial, auxiliary_structure_of_components, map_prod, map_pow, map_X]
+    wittFrobeniusSubstitution p (auxVarDepth r m) K (map (Int.castRingHom K) (uReducedPowerProduct r)) = monomial (hKPow p r m) 1 := by
+  simp only [hKPow, monomial_sum_one, ← X_pow_eq_monomial, uReducedPowerProduct, map_prod, map_pow, map_X]
   refine Finset.prod_congr rfl fun v _ => Finset.prod_congr rfl fun j _ => ?_
   simp only [wittFrobeniusSubstitution, aeval_X, wittVariables, WittVector.coeff_mk, auxVarDepth, Nat.add_sub_cancel, dif_pos (Nat.succ_pos m)]
   rw [← pow_mul, mul_comm]
@@ -174,7 +174,7 @@ theorem membership_of_sheared_support : membershipOfShearedSupport := by
         rw [← hEvalRel]
         unfold auxRelationSpace relationSpace
         refine Submodule.mem_map.2 ⟨monomial (Finsupp.mapDomain embedCurvePolynomial A) 1, Submodule.mem_inf.2 ⟨?_, ?_⟩, rfl⟩
-        · exact mem_weightedDegGeOne.2 fun b hb => by
+        · exact mem_weightAtLeast_iff.2 fun b hb => by
             rw [Finset.mem_singleton.1 (support_monomial_subset hb), index_weight_map_relation_coord, hIndexEq6]; exact hz
         · refine monomial_one_mem_weightAtMost _ _ ?_
           rw [index_weight_map_relation_coord]
@@ -183,7 +183,7 @@ theorem membership_of_sheared_support : membershipOfShearedSupport := by
       refine Submodule.mul_mem_mul (Submodule.mem_sup_right hmem) (monomial_one_mem_weightAtMost _ _ ?_)
       linarith
     ·
-      obtain ⟨g, hgDef⟩ : ∃ g, g = wittFrobeniusSubstitution p (auxVarDepth r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (auxiliary_structure_of_components r)) :=
+      obtain ⟨g, hgDef⟩ : ∃ g, g = wittFrobeniusSubstitution p (auxVarDepth r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (uReducedPowerProduct r)) :=
         ⟨_, rfl⟩
       have hle : paramD • hKPow p r m ≤ R := by
         refine Finsupp.le_def.2 fun w => ?_
@@ -230,7 +230,7 @@ theorem membership_of_sheared_support : membershipOfShearedSupport := by
         linarith
       have hrel : frobeniusLiftVar p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m AuxVar2.energy - g ∈ auxRelationSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m k := by
         have := hR p r m k 6 hOneLeK
-        have hRelSix : rel r 6 = X AuxVar2.energy - auxiliary_structure_of_components r := rfl
+        have hRelSix : rel r 6 = X AuxVar2.energy - uReducedPowerProduct r := rfl
         rw [hRelSix] at this
         simp only [map_sub, map_X] at this
         rw [hgDef]

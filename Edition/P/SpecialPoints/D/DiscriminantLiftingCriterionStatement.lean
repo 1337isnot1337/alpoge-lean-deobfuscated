@@ -16,7 +16,7 @@ open Module (finrank)
 open Height (logHeight logHeight₁)
 def discLiftingCriterion : Prop := ∀ (k : ComplexSubfield) [NumberField k] (s R a m : ℕ) (ν β : Type) [Fintype ν] [Fintype β] (κ : β → Type) [∀ b, Fintype (κ b)]
   (w : Fin s → k) (y : ν → k) (d : Fin s → ν → k) (Q : ν → MvPolynomial (Option (Fin s)) ℤ) (X : ∀ b, κ b → k) (e : β → ℤ),
-  ContainsSpecialLinear2 R → s + Fintype.card ν + a + m ≤ R →
+  ScaleAtLeast65536 R → s + Fintype.card ν + a + m ≤ R →
   (∀ q, HasPermutationExpansion (Q q) R (2 ^ R) ∧ aeval (fun o : Option _ => o.elim (y q) w) (Q q) = 0 ∧
     aeval (fun o : Option _ => o.elim (y q) w) (pderiv none (Q q)) ≠ 0 ∧
     ∀ c, d c q * aeval (fun o : Option _ => o.elim (y q) w) (pderiv none (Q q)) +

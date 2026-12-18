@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace ProjectiveVarieties2.B.hMulLe17
+namespace ProjectiveVarieties2.B.HomogeneousLocalizationValuation
 open MvPolynomial
 variable {σ A R : Type} [CommRing A] [Field R] (ev : MvPolynomial σ A →+* R) {P : Ideal (MvPolynomial σ A)}
 theorem exists_homogeneous_localization_subring (pr : P.IsPrime) (h0 : ∀ f m, f.IsHomogeneous m → ev f = 0 → f ∈ P) :
@@ -115,4 +115,4 @@ theorem exists_valuation_of_homogeneous_prime (pr : P.IsPrime) (h0 : ∀ f m, f.
   obtain ⟨k, u, b, c, e⟩ := fac a a.2 a0
   have u0 : u ≠ 0 := right_ne_zero_of_mul (e ▸ a0)
   exact ⟨k, ⟨⟨u, b⟩, ⟨u⁻¹, c⟩, Subtype.ext (mul_inv_cancel₀ u0), Subtype.ext (inv_mul_cancel₀ u0)⟩, Subtype.ext e.symm⟩
-end ProjectiveVarieties2.B.hMulLe17
+end ProjectiveVarieties2.B.HomogeneousLocalizationValuation

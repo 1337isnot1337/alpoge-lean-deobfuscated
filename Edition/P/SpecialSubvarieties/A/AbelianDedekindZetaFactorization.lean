@@ -29,7 +29,7 @@ theorem prod_hecke_factors_eq_completed_dedekind (hFE : dedekindZetaFunctionalEq
     (hFOne2 : F 1 = fun s =>
       ChebyshevBounds.dedekindZetaWitness hFE K s * (((|(discr L : ℝ)| / |(discr K : ℝ)| : ℝ)) : ℂ) ^ (s / 2))
     (hF : ∀ ψ, ψ ≠ 1 → Differentiable ℂ (F ψ) ∧
-      ∀ s : ℂ, 1 < s.re → F ψ s = (realizingHeckeCharacter hr ψ).gammaFactor2 s * (realizingHeckeCharacter hr ψ).lSeries s)
+      ∀ s : ℂ, 1 < s.re → F ψ s = (realizingHeckeCharacter hr ψ).heckeGammaFactor s * (realizingHeckeCharacter hr ψ).lSeries s)
     (s : ℂ) : ∏ ψ ∈ galoisCharacters K L, F ψ s = ChebyshevBounds.dedekindZetaWitness hFE L s := by
   classical
   have hK0 : |(discr K : ℝ)| ≠ 0 := abs_ne_zero.mpr (by exact_mod_cast discr_ne_zero K)
@@ -44,19 +44,19 @@ theorem prod_hecke_factors_eq_completed_dedekind (hFE : dedekindZetaFunctionalEq
     intro z hz
     have h1 : (1 : Gal(L/K) →* ℂˣ) ∈ galoisCharacters K L := by simp [galoisCharacters]
     have hProdErase : ∏ ψ ∈ (galoisCharacters K L).erase 1, F ψ z = ∏ ψ ∈ (galoisCharacters K L).erase 1,
-        (realizingHeckeCharacter hr ψ).gammaFactor2 z * (realizingHeckeCharacter hr ψ).lSeries z :=
+        (realizingHeckeCharacter hr ψ).heckeGammaFactor z * (realizingHeckeCharacter hr ψ).lSeries z :=
       Finset.prod_congr rfl (fun ψ hψ => (hF ψ (Finset.ne_of_mem_erase hψ)).2 z hz)
     have hFOne : F 1 z = z * (z - 1) * ((|(discr L : ℝ)| : ℝ) : ℂ) ^ (z / 2) *
-        ((realizingHeckeCharacter (K := K) (L := L) hr 1).gammaFactor2 z *
+        ((realizingHeckeCharacter (K := K) (L := L) hr 1).heckeGammaFactor z *
           (realizingHeckeCharacter (K := K) (L := L) hr 1).lSeries z) := by
       rw [hFOne2]
       simp only
-      rw [ChebyshevBounds.completedZeta_eq_of_one_lt_re hFE K hz, realizing_trivial_lSeries_eq_dedekindZeta hr hz, HeckeCharacter.gammaFactor2,
+      rw [ChebyshevBounds.completedZeta_eq_of_one_lt_re hFE K hz, realizing_trivial_lSeries_eq_dedekindZeta hr hz, HeckeCharacter.heckeGammaFactor,
         supportSet_trivial_character_empty hr, ← hFactor z]
       simp only [Finset.card_empty, Nat.sub_zero, pow_zero, mul_one]
       ring
     rw [← Finset.mul_prod_erase _ _ h1, hProdErase, hFOne, mul_assoc,
-      Finset.mul_prod_erase _ (fun ψ => (realizingHeckeCharacter hr ψ).gammaFactor2 z * (realizingHeckeCharacter hr ψ).lSeries z) h1,
+      Finset.mul_prod_erase _ (fun ψ => (realizingHeckeCharacter hr ψ).heckeGammaFactor z * (realizingHeckeCharacter hr ψ).lSeries z) h1,
       Finset.prod_mul_distrib, prod_gammaFactor_eq_dedekind_gamma hr hab z, ← dedekindZeta_eq_prod_heckeLSeries hr hab hz,
       ChebyshevBounds.completedZeta_eq_of_one_lt_re hFE L hz]
     ring

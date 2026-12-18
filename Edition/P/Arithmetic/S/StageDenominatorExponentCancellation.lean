@@ -19,8 +19,8 @@ theorem prod_pow_indicator [Fintype φ] [DecidableEq φ] {R : Type} [CommMonoid 
   simp [Indices2.of_single, pow_ite]
 
 theorem kappaWeight_le {ι : Type} [Fintype ι] (κ : RectangleRepresentation ι) (D W : ℕ) :
-    κ.exists_prime_valuation_of_not_integral D W ≤ D + W + 2 * ∑ l, (κ.e l).natAbs + 1 := by
-  unfold RectangleRepresentation.exists_prime_valuation_of_not_integral
+    κ.kindExponent D W ≤ D + W + 2 * ∑ l, (κ.e l).natAbs + 1 := by
+  unfold RectangleRepresentation.kindExponent
   generalize κ.kind = k
   fin_cases k <;> simp
   omega
@@ -41,8 +41,8 @@ theorem denominator_exponent_le_stage_exponent [Fintype φ] [DecidableEq φ] {P 
   have hs : ∀ (i₀ : FactorIndex s r φ) n, Indices2.of_single i₀ n i ≤ n := fun i₀ n => by
     unfold Indices2.of_single
     split_ifs <;> omega
-  have hk : stageExponents P D W j f i ≤ (P.shape f).exists_prime_valuation_of_not_integral D W + P.G j := by
-    have h5 := hs (unitFactorIndex (P.shape f).real) ((P.shape f).exists_prime_valuation_of_not_integral D W)
+  have hk : stageExponents P D W j f i ≤ (P.shape f).kindExponent D W + P.G j := by
+    have h5 := hs (unitFactorIndex (P.shape f).real) ((P.shape f).kindExponent D W)
     have hSApplied := hs sizeFactorIndex (P.G j)
     simp only [stageExponents, Pi.add_apply]
     split_ifs
@@ -55,7 +55,7 @@ theorem denominator_exponent_le_stage_exponent [Fintype φ] [DecidableEq φ] {P 
 theorem eval_denominator_factor_product [Fintype φ] [DecidableEq φ] (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r)
     (D W : ℕ) {R : Type} [CommRing R] (c : 𝓛.γ → R) (x : SectionInputIndex s r φ → R) (j : Fin (s + 1))
     (f : φ) : ∏ i, evaluationHom2 c x (stageFactorPoly P 𝓛 i) ^ stageExponents P D W j f i =
-      evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^ (P.shape f).exists_prime_valuation_of_not_integral D W *
+      evaluationHom2 c x (unitFactorVariable (P.shape f).real) ^ (P.shape f).kindExponent D W *
         evaluationHom2 c x (size (P.shape f).real) ^ P.G j := by
   simp only [stageExponents, Pi.add_apply, pow_add, Finset.prod_mul_distrib, prod_pow_indicator]
   cases (P.shape f).real
@@ -76,10 +76,10 @@ theorem stage_denominator_cancellation : StageDenominatorCancellation := by
     (stageExponents P D W j f) E (evaluationHom2 c x (stageProductPoly P 𝓛 D T j f))
     (fun i => denominator_exponent_le_stage_exponent hP (by omega) j f i) hden
   rw [eval_denominator_factor_product] at key
-  calc z.β (some j) f * u ^ κ.exists_prime_valuation_of_not_integral D W * v ^ P.G j
+  calc z.β (some j) f * u ^ κ.kindExponent D W * v ^ P.G j
       = E * (evaluationHom2 c x (stageProductPoly P 𝓛 D T j f) * ∏ i, evaluationHom2 c x (stageFactorPoly P 𝓛 i) ^
-          (weight13 g - stageExponents P D W j f i)) * (evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^
-          (P.shape f).exists_prime_valuation_of_not_integral D W * evaluationHom2 c x (size (P.shape f).real) ^ P.G j) := by
+          (weight13 g - stageExponents P D W j f i)) * (evaluationHom2 c x (unitFactorVariable (P.shape f).real) ^
+          (P.shape f).kindExponent D W * evaluationHom2 c x (size (P.shape f).real) ^ P.G j) := by
         simp only [z, κ, u, v, clearedRepresentatives, betaNumeratorPoly, scaledPoly, Option.elim, map_mul,
           map_prod, map_pow]
         ring

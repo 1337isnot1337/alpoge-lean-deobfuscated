@@ -1,6 +1,6 @@
 /- Reading edition
-Decomposes transport entropy for matrices augmented by identity columns and bounds it
-using binary entropy, row support sizes and logarithmic entry estimates.
+Splits transport entropy for [1, v]. Given log |v j i| ≤ λ i − a j for each nonzero
+entry, obtains an upper bound involving binary entropy and row support sizes.
 -/
 
 module
@@ -14,11 +14,11 @@ noncomputable section
 namespace AuxiliaryTheory
 namespace SplitMatrixActions
 
-theorem negMulLog_le_log_ratio_add {w m N : ℝ} (hw : 0 ≤ w) (hwLe3 : w ≤ m) (hN : 0 < N) :
+theorem negMulLog_le_log_ratio_add {w m N : ℝ} (hw : 0 ≤ w) (hwLeM : w ≤ m) (hN : 0 < N) :
     Real.negMulLog w ≤ w * (Real.log N - Real.log m) + (m / N - w) := by
   rcases hw.eq_or_lt with rfl | hw
-  · simpa using div_nonneg hwLe3 hN.le
-  · have hm : 0 < m := hw.trans_le hwLe3
+  · simpa using div_nonneg hwLeM hN.le
+  · have hm : 0 < m := hw.trans_le hwLeM
     have h := Real.log_le_sub_one_of_pos (show 0 < m / (N * w) by positivity)
     rw [Real.log_div hm.ne' (by positivity), Real.log_mul hN.ne' hw.ne'] at h
     have h' := mul_le_mul_of_nonneg_left h hw.le
@@ -60,7 +60,7 @@ theorem transportEntropy_nonneg {ρ κ : Type} [Fintype ρ] [Fintype κ] {v : Ma
 variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {v : Matrix ρ κ ℤ} {u : ρ → ℝ} {sh : κ → ℝ}
   {w : Matrix ρ (ρ ⊕ κ) ℝ}
 
-section Wiring
+section IdentityColumns
 variable (h : IsTransport (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v) (Sum.elim u sh) w)
 include h
 
@@ -95,8 +95,8 @@ theorem row_entropy_le_binEntropy_add_log (c : ℕ) (j : ρ) : Real.negMulLog (u
     h.supp j _ (by simpa [hs] using hi)
   have hsum : ∑ i ∈ s, w j (.inr i) = 1 - u j := by
     rw [Finset.sum_subset s.subset_univ hoff, sum_inr_weights h]
-  have hWeightSumBound := sum_negMulLog_le s (fun i => w j (.inr i)) fun i => h.nonneg j _
-  rw [hsum, Finset.sum_subset s.subset_univ fun i hi hi' => by rw [hoff i hi hi', Real.negMulLog_zero]] at hWeightSumBound
+  have hEntropySumLe := sum_negMulLog_le s (fun i => w j (.inr i)) fun i => h.nonneg j _
+  rw [hsum, Finset.sum_subset s.subset_univ fun i hi hi' => by rw [hoff i hi hi', Real.negMulLog_zero]] at hEntropySumLe
   have hu : 0 ≤ u j := inl_weight_eq h j ▸ h.nonneg j _
   have hLogCardLe : Real.log s.card ≤ Real.log (c + rowSupportSize v j : ℕ) := by
     rcases Nat.eq_zero_or_pos s.card with h0 | h0
@@ -123,7 +123,7 @@ theorem weighted_log_entries_le {a : ρ → ℝ} {lam : κ → ℝ}
   rw [Finset.sum_comm]
   simp only [← Finset.mul_sum, h.col, Sum.elim_inr]
 
-theorem exists_matrix_value_upper_bound {a : ρ → ℝ} {lam : κ → ℝ}
+theorem transportEntropy_fromCols_one_le {a : ρ → ℝ} {lam : κ → ℝ}
     (hl : ∀ j i, v j i ≠ 0 → Real.log |(v j i : ℝ)| ≤ lam i - a j) (c : ρ → ℕ) :
     transportEntropy (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v) w ≤ ∑ i, lam i * sh i - ∑ j, a j +
       ∑ j, (a j * u j + Real.binEntropy (u j)) + ∑ j, Real.log (c j + rowSupportSize v j : ℕ) := by
@@ -133,7 +133,7 @@ theorem exists_matrix_value_upper_bound {a : ρ → ℝ} {lam : κ → ℝ}
   simp only [mul_sub, mul_one, Finset.sum_sub_distrib, Finset.sum_add_distrib] at h1 h2 ⊢
   linarith
 
-end Wiring
+end IdentityColumns
 
 end SplitMatrixActions
 end AuxiliaryTheory

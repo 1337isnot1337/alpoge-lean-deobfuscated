@@ -84,7 +84,7 @@ theorem connection_form_chart_transform (a₀ : IsConeImmersionAt p₀ y) (a : I
   ring
 
 variable {J M : Type} [TopologicalSpace M] {G : J → ComplexPolynomial N} {ε : M → SquareMatrix N} {c c' : ComplexChart n M} {x : M}
-theorem eventually_orthogonal (h : Orthogonal2 G ε c p x) : ∀ᶠ x' in 𝓝 x, Orthogonal2 G ε c p x' :=
+theorem eventually_orthogonal (h : IsRegularProjectiveLiftAt G ε c p x) : ∀ᶠ x' in 𝓝 x, IsRegularProjectiveLiftAt G ε c p x' :=
   (c.open_source.eventually_mem h.1).and ((c.continuousAt h.1).eventually h.2.eventually_nhds)
 theorem chart_transition_deriv_comp [ChartedSpace (E n) M] (h : IsHolomorphicChart c) (h' : IsHolomorphicChart c') (m : x ∈ c.source) (m' : x ∈ c'.source) :
     translateWitt (chartAt (E n) x) c' (chartAt (E n) x x) ∘L translateWitt c (chartAt (E n) x) (c x) = fderiv ℝ (c' ∘ c.symm) (c x) := by

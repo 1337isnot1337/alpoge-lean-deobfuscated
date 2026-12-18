@@ -19,8 +19,8 @@ theorem jacobian_transfer2 : AnalyticRigidity := by
   obtain ⟨q', hq'⟩ : ∃ q', g q' ≠ 0 := by simpa using Function.ne_iff.mp hg0
   set w := q' - q with hw
   set e : ℂ → ℂ := fun t => exp ((Real.pi * ‖t‖ ^ 2 * normSq2 E J w / 2 : ℝ) : ℂ) with he
-  set F : ℂ → ℂ := fun t => shift_invariant_of_le E q f (degreeBlock J t w) * e t with hF
-  set G : ℂ → ℂ := fun t => shift_invariant_of_le E q g (degreeBlock J t w) * e t with hG
+  set F : ℂ → ℂ := fun t => twistedTranslate E q f (degreeBlock J t w) * e t with hF
+  set G : ℂ → ℂ := fun t => twistedTranslate E q g (degreeBlock J t w) * e t with hG
   have hFDiff : Differentiable ℂ F := hf.partitionEntropy q w
   have hGDiff : Differentiable ℂ G := hg.partitionEntropy q w
   have hFG : ∀ t, F t * G t = 0 := by
@@ -28,17 +28,17 @@ theorem jacobian_transfer2 : AnalyticRigidity := by
     have h := hfg (degreeBlock J t w + q)
     calc F t * G t
         = (f (degreeBlock J t w + q) * g (degreeBlock J t w + q)) * (hIdem4 (logDeriv2 E q (degreeBlock J t w) / 2) * e t) ^ 2 := by
-          simp only [hF, hG, shift_invariant_of_le]
+          simp only [hF, hG, twistedTranslate]
           ring
       _ = 0 := by rw [h, zero_mul]
   have hF0 : F 0 ≠ 0 := by
     have hcs : degreeBlock J 0 w = 0 := by simp [degreeBlock]
-    simp only [hF, he, shift_invariant_of_le, hcs, zero_add]
+    simp only [hF, he, twistedTranslate, hcs, zero_add]
     exact mul_ne_zero (mul_ne_zero (exp_ne_zero _) hq) (exp_ne_zero _)
   have hG1Ne : G 1 ≠ 0 := by
     have hcs : degreeBlock J 1 w = w := by simp [degreeBlock]
     have hq'' : w + q = q' := by simp [hw]
-    simp only [hG, he, shift_invariant_of_le, hcs, hq'']
+    simp only [hG, he, twistedTranslate, hcs, hq'']
     exact mul_ne_zero (mul_ne_zero (exp_ne_zero _) hq') (exp_ne_zero _)
   have hGEvZero : G =ᶠ[𝓝 0] 0 := by
     filter_upwards [hFDiff.continuous.continuousAt.eventually_ne hF0] with t ht

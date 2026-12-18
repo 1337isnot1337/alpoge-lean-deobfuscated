@@ -13,15 +13,15 @@ open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MixedShimura3.L 
 open MixedShimura2 (toSubmodule2 castBlock toC IsParabolicInfinitesimal low)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def subalgebraSliceRealization : Prop := forAllCoordinateEmbeddings fun _ D μ₀ g _ _ 𝔲 e => ∀ U : ShiftedBaseIndex _, ∀ μ₁ ∈ hermitianDomain2 D μ₀, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → D.u ≤ U →
+def subalgebraSliceRealization : Prop := forAllCoordinateEmbeddings fun _ D μ₀ g _ _ 𝔲 e => ∀ U : RationalSubspace _, ∀ μ₁ ∈ hermitianDomain2 D μ₀, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → D.u ≤ U →
   (∀ x ∈ U, ad D.L ℂ μ₁ *ᵥ splitting_map ℂ x ∈ MixedShimura2.spanOver2 ℂ (U : Set (Vec2 _ ℚ))) → ∃ l, TorsionMatrixCompatibility l (e.σ μ₁) ∧ MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 ∧
-    scheme_bound_of_auxiliary_inputs l (e.σ μ₁) = e.σ '' {μ ∈ hermitianDomain2 D μ₀ | μ - μ₁ ∈ MixedShimura2.spanOver2 ℂ (U : Set (Vec2 _ ℚ))}
+    pairedLocus l (e.σ μ₁) = e.σ '' {μ ∈ hermitianDomain2 D μ₀ | μ - μ₁ ∈ MixedShimura2.spanOver2 ℂ (U : Set (Vec2 _ ℚ))}
 
 namespace Descent5
 variable {n g r : ℕ} {D : ActionCompatibilityData n} {μ₀ μ ν : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
-  {P : Matrix (Fin B.IsDirectSumDecomposition.n) (Fin n) ℚ} {U : ShiftedBaseIndex n}
+  {P : Matrix (Fin B.IsDirectSumDecomposition.n) (Fin n) ℚ} {U : RationalSubspace n}
 
-def Z : ShiftedBaseIndex n where
+def Z : RationalSubspace n where
   carrier := {x | ∀ j, e.ρ x *ᵥ low ℚ g j = 0}
   add_mem' p q j := by rw [map_add, add_mulVec, p j, q j, add_zero]
   zero_mem' j := by rw [map_zero, zero_mulVec]
@@ -57,7 +57,7 @@ theorem sub_mem_kernel_span (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ h
 
 theorem split (m : μ ∈ hermitianDomain2 D μ₀) (s : ∀ x ∈ U, ad D.L ℂ μ *ᵥ splitting_map ℂ x ∈ degreeBlock U) {d} (h : d ∈ U) (z : d ∈ Z e)
     (k : castBlock (e.ρ d) = 0) : ∃ d' ∈ U, e.ρ d' = 0 ∧ e.α *ᵥ d' = e.α *ᵥ d := by
-  let N : ShiftedBaseIndex n :=
+  let N : RationalSubspace n :=
     { carrier := {w | ∀ x ∈ U, ad D.L ℚ w *ᵥ x ∈ U}
       add_mem' := fun p q x u => by rw [ad_add, add_mulVec]; exact add_mem (p x u) (q x u)
       zero_mem' := fun x u => by rw [ad_zero, zero_mulVec]; exact zero_mem _
@@ -82,7 +82,7 @@ theorem tag_sub {m : ℕ} (x y : Vec2 m ℝ) : permutationTags (x - y) = permuta
 
 theorem hEtaFactorNonneg (p : ∀ x, B.ρ (P *ᵥ x) = castBlock (e.ρ x)) (s : ∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) (m : μ ∈ hermitianDomain2 D μ₀)
     (t : ∀ x ∈ U, ad D.L ℂ μ *ᵥ splitting_map ℂ x ∈ degreeBlock U) (z : U ≤ Z e) :
-    TorsionMatrixCompatibility (e.hLabelCoord U) (e.σ μ) ∧ scheme_bound_of_auxiliary_inputs (e.hLabelCoord U) (e.σ μ) = e.σ '' {ν ∈ hermitianDomain2 D μ₀ | ν - μ ∈ degreeBlock U} := by
+    TorsionMatrixCompatibility (e.hLabelCoord U) (e.σ μ) ∧ pairedLocus (e.hLabelCoord U) (e.σ μ) = e.σ '' {ν ∈ hermitianDomain2 D μ₀ | ν - μ ∈ degreeBlock U} := by
   obtain ⟨k, hKSpec, k2⟩ := sigma_mem_and_period_identities e a p m
   have h1 : ∀ ν ∈ degreeBlock U, hcLe2 e.ρ ν ∈ MixedShimura2.degreeBlock (e.hLabelCoord U).1 := fun ν u =>
     (MixedShimura2.LocalUniformization.mem_scalar_extension_iff_map_mem (U := (e.hLabelCoord U).1.toSubmodule)).2 fun φ => by

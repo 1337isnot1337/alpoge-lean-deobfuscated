@@ -9,13 +9,13 @@ import P.PureShimura.T.ThetaAlgebraicityStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Ab
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.Ab
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open Siegel2 (CoordinateFamily MatrixFamily)
 
-def normProduct (g M : ℕ) : Prop := ∀ D₀ n q p b c₁, isIrreducibleDatum D₀ → ContainsSpecialLinear2 D₀ → 0 < b → 0 < p → choices g M b → ∃ c : ℕ,
+def normProduct (g M : ℕ) : Prop := ∀ D₀ n q p b c₁, isIrreducibleDatum D₀ → HasNonscalarAdjointCommutant D₀ → 0 < b → 0 < p → choices g M b → ∃ c : ℕ,
   ∀ D ι r τ B 𝒥 Γ d k, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι B B → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 → GradingRep D Γ B → d ≤ B →
     SeparatedByPoints D 1 τ (fun _ => Γ) D.X d → TransformationBound D τ M p b 𝒥 Γ B c₁ → IntegralBasisChange D τ M p b 𝒥 Γ B c 1 k
 def InductiveStep (g M : ℕ) : Prop := ∀ q p b c₁, 0 < b → choices g M b → forAllGenerators fun c D B _ t => ∀ r τ 𝒥 Γ k,
@@ -57,7 +57,7 @@ theorem one2 (i : Fin 2) : ∃ π > 0, ∀ g M N q a b c, normProduct g M → In
   generalize (X + 2) ^ e₁ = Y at *
   obtain ⟨t', ex'⟩ := exists_commuting_lifts _ H ι' _ _ (W.s i) C'.chartData2.1 u.hom.1 hConstApproach fun j => (C'.inv j).2.2.1
   refine up k e₃ (inner_frame_apply_eq_matrix_sum H ι' Y t' u.hom.1 hn hConstApproach ex' r' _ _ Γ' k o'.intCast_mulVec_eq (hCSpec H 1 r' _ _ _ _ _ _ hn u.hom.1 o'.intCast_mulVec_eq ⟨_, _, _, bounded_subspace_datum u.hom.1⟩ o'.hProd5)
-    o'.lv (o'.mono le_rfl (Nat.le_add_right _ _)).left_supplement_of_base fun j B l' hL => ?_)
+    o'.lv (o'.mono le_rfl (Nat.le_add_right _ _)).to_transformation_bound fun j B l' hL => ?_)
   obtain ⟨d, dl, d0, isFormula_set_eq⟩ := isFormula_set_eq H φ ι' t' (Y + B) j l' u f1 f2 (mono42 hConstApproach (by omega)) ex' (mono25 hL (by omega))
   have h1 := hWitness (Y + B)
   have h2 : d * M' ≤ (2 * (Y + B) + 2) ^ c * (Y + B) := Nat.mul_le_mul (dl.trans (Nat.pow_le_pow_left (by omega) _)) (by omega)
@@ -66,7 +66,7 @@ theorem one2 (i : Fin 2) : ∃ π > 0, ∀ g M N q a b c, normProduct g M → In
   obtain ⟨G, χ, ι₂, r₂, hRepresentationData, Γ₂, w, -, -, gaussValuation, scaled_C_zero_add_beta_le_C_zero_aux, hcTwoBound, hInterleave, o₂, g2, hFinalBound⟩ := d2 j M N b _ H ι' _ _ α' l' 1 r' _ hRepresentationData2 Γ' u.hom.1 hn
     (mono42 hConstApproach (by omega)) (fun _ => ex' j) hAlphaBound la' (.inr rfl) (o'.mono (by omega) le_rfl)
   refine integralBasisChange_mono (hFinalBound k _ (hFinMod j G ι₂ r₂ _ _ _ Γ₂ (d * M') k w.hom.1 gaussValuation hcTwoBound o₂.intCast_mulVec_eq (hCSpec G 1 r₂ _ _ _ _ _ _ gaussValuation w.hom.1 o₂.intCast_mulVec_eq
-    ⟨_, _, _, bounded_subspace_datum w.hom.1⟩ o₂.hProd5) o₂.lv (by omega) ⟨mul_pos d0 M0, fun K K0 hKDvd x hx x' hx' δ cg e => ?_⟩ o₂.left_supplement_of_base)) le_rfl
+    ⟨_, _, _, bounded_subspace_datum w.hom.1⟩ o₂.hProd5) o₂.lv (by omega) ⟨mul_pos d0 M0, fun K K0 hKDvd x hx x' hx' δ cg e => ?_⟩ o₂.to_transformation_bound)) le_rfl
       ((Finset.single_le_sum (f := fun j => (v + 2) * ((e₂ j + 2) * m j)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans
         (Nat.le_add_left _ _))
   have fx := fun x hx => w.commutant_bound_of_pow_sub.le ⟨x, hx, rfl⟩
@@ -209,4 +209,4 @@ theorem global_construction_of_inputs (cn : ProjectiveThetaImageInvariance) (mu 
     (h g η D ι X t B α r τ M (u * k) T s down2 hLeY ex M0 hCubeMul hkLe3 pl _ (le_trans ?_ (this.trans_eq (by push_cast; rfl))))
   exact_mod_cast Nat.pow_le_pow_left (by omega) _
 
-end PureShimura2.hDivMulLe.Ab
+end PureShimura2.ModularFunctionBounds.Ab

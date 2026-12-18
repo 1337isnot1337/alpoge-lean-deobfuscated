@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace SaturatedFiltrationAdditivity
 
@@ -21,7 +21,7 @@ theorem paired_mass_difference_add {n : ℕ} (κ : ℝ) {σ B : Type} [Fintype B
   unfold pairedMassDifference
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun β _ => ?_
-  simp only [EffectiveMixedShimuraModelForm.mass2, Pi.add_apply, NNReal.coe_add, add_mul, Finset.sum_add_distrib]
+  simp only [GrowthScaleModels.weightedLevelMass, Pi.add_apply, NNReal.coe_add, add_mul, Finset.sum_add_distrib]
   ring
 
 theorem gram_combination_add_right2 {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ξ : WittFrameCombination W n} {κ : ℝ} {ζ : PrimePowerCombination W n}
@@ -39,11 +39,11 @@ theorem gram_combination_add_right2 {W : PrimeCoordinates.ResidueClosureModel p}
 theorem inner_eq_integral_mul {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ξ : WittFrameCombination W n} {κ : ℝ} {ζ : PrimePowerCombination W n}
     (hR : WittFrameCombinationLaws ζ ξ κ) {A σ B : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] [Fintype B]
     {Z : A → SampleDomain → ZMod (p ^ n)} {w : Matrix σ A (ResidueClosureWittVectors p)} {top bot : B → σ} {k : ℕ} {N : Fin k → ℤ} {s : ResidueClosureWittVectors p}
-    {a b₁ b₂ : σ × Fin n → ℝ≥0} {c₁ c₂ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M}
+    {a b₁ b₂ : σ × Fin n → ℝ≥0} {c₁ c₂ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) W.M}
     (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w) (hinj : Function.Injective (Sum.elim top bot))
     (h₁ : SaturatedRowWitness ξ κ Z w top bot N s a b₁ c₁) (h₂ : SaturatedRowWitness ξ κ Z w top bot N s a b₂ c₂) :
-    pairing2 c₁ c₂ = ∑ x, ∑ y, (b₁ x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b₂ y := by
-  have hlim := (LocalModels.ProjectiveFiltration.tendsto_gram_genericFiber c₁ c₂).comp
+    pairing2 c₁ c₂ = ∑ x, ∑ y, (b₁ x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b₂ y := by
+  have hlim := (LocalModels.ProjectiveFiltration.tendsto_gram_eval c₁ c₂).comp
     (OnePoint.coe_injective (X := PrimeCoordinates.PrimeFieldClosure p)).tendsto_cofinite
   refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr' ?_)
   filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂
@@ -59,13 +59,13 @@ theorem saturated_filtration_additivity : SaturatedFiltrationAdditivity := by
   have hFiberEq : ∀ t x, c₁.eval2 t = ξ Z (inverseBasisMatrix top bot x w) b₁ → c₂.eval2 t = ξ Z (inverseBasisMatrix top bot x w) b₂ →
       (c₁ ⊞₂ c₂).eval2 t = ξ Z (inverseBasisMatrix top bot x w) (b₁ + b₂) := by
     intro t x e₁ e₂
-    rw [LocalModels.ProjectiveFiltration.genericFiber_box_of_gram_le c₁ c₂ t (le_of_eq (by rw [e₁, e₂, hip, hR.gram _ _ _ _ hDataZ (hfr x)])), e₁, e₂,
+    rw [LocalModels.ProjectiveFiltration.eval_box_of_gram_le c₁ c₂ t (le_of_eq (by rw [e₁, e₂, hip, hR.gram _ _ _ _ hDataZ (hfr x)])), e₁, e₂,
       hR.add _ _ _ _ hDataZ (hfr x)]
   refine ⟨h₁.fin.box h₂.fin, hFiberEq _ _ h₁.fib h₂.fib, ?_, ?_⟩
   · filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂ using hFiberEq _ _ e₁ e₂
   · have hInj : Function.Injective fun v => residueProjectivePoint (N v : ZMod p) := fun u v h =>
       hN (RingHom.injective _ (OnePoint.coe_injective h))
-    have hD : ∀ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M,
+    have hD : ∀ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) W.M,
         LocalModels.ProjectiveFiltration.filtrationScore (Finset.univ.map ⟨_, hInj⟩)
           (Function.extend (fun v => residueProjectivePoint (N v : ZMod p))
             (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) fun _ => 0) c =
@@ -74,7 +74,7 @@ theorem saturated_filtration_additivity : SaturatedFiltrationAdditivity := by
       rw [LocalModels.ProjectiveFiltration.filtrationScore, Finset.sum_map]
       refine congrArg (· - c.degree4) (Finset.sum_congr rfl fun v _ => ?_)
       exact congrArg (fun y => LocalModels.ProjectiveFiltration.localPairing _ y c) (hInj.extend_apply _ (fun _ => 0) v)
-    have hsup := LocalModels.ProjectiveFiltration.finiteDegree_box_and_score_le (Finset.univ.map ⟨_, hInj⟩)
+    have hsup := LocalModels.ProjectiveFiltration.filtrationScore_add_le_box (Finset.univ.map ⟨_, hInj⟩)
       (Function.extend (fun v => residueProjectivePoint (N v : ZMod p))
         (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) fun _ => 0) h₁.fin h₂.fin
     rw [hD, hD, hD] at hsup

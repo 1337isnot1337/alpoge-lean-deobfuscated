@@ -20,7 +20,7 @@ theorem imported_below_pow_of_le_two_pow {y c a b j : ℕ} (ha : ImportedBelow 0
 
 theorem base_power_four_add_one_bounds (l : ℕ) : l ≤ LocalCertificateExistence.basePowerFourBound l + 1 ∧ LocalCertificateExistence.basePowerFourBound l + 1 ≤ 2 ^ (l + 7) := by
   have e : LocalCertificateExistence.basePowerFourBound l + 1 = 2 ^ (2 * ((l + 6 + 1) / 2)) := by
-    rw [LocalCertificateExistence.basePowerFourBound, LocalCertificateExistence.powerFourBound, LocalCertificateExistence.bounded_C_of_natAbs_le2, pow_mul, Nat.sub_add_cancel (Nat.one_le_pow _ _ (by norm_num)),
+    rw [LocalCertificateExistence.basePowerFourBound, LocalCertificateExistence.powerFourBound, LocalCertificateExistence.baseOffset, pow_mul, Nat.sub_add_cancel (Nat.one_le_pow _ _ (by norm_num)),
       show 4 = 2 ^ 2 from rfl]
   rw [e]
   exact ⟨Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (by omega)), Nat.pow_le_pow_right two_pos (by omega)⟩

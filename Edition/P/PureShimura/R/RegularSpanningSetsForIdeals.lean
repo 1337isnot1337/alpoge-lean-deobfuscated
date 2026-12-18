@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.E7
 open Matrix Complex NumberField PureShimura2.GeometricPointStabilizers
 open Transfer4 (RulePiece queryKey)
-open E (ComplexSubfield UniformResiduesBelowDepth proj_mul_centralizer_eq_mul_proj)
+open E (ComplexSubfield UniformResiduesBelowDepth toPadicSquareMatrix)
 open PureShimura2.Lie (isAutomorphismMatrix monoElt)
 open Polynomial
 
@@ -306,9 +306,9 @@ theorem rootSpace_induction_vec {P : Vec2 n K → Prop} (h0 : P 0) (hAdd2 : ∀ 
   rootSpace_induction H (P := fun y => P (toVec3 y)) h0 hAdd2 hm v
 
 theorem integral_weights_full_eigenspan (z : H) (hz : ∀ χ : Weight K H (StructLie L K), ∃ k : ℤ, χ z = k) :
-    smul_up_eq_self L (toVec3 (z : StructLie L K)) = ⊤ := by
+    integerAdjointEigenspaceSum L (toVec3 (z : StructLie L K)) = ⊤ := by
   refine eq_top_iff.mpr fun v _ => ?_
-  refine rootSpace_induction_vec H (P := fun v => v ∈ smul_up_eq_self L (toVec3 (z : StructLie L K))) (zero_mem _)
+  refine rootSpace_induction_vec H (P := fun v => v ∈ integerAdjointEigenspaceSum L (toVec3 (z : StructLie L K))) (zero_mem _)
     (fun a b ha hb => add_mem ha hb) ?_ v
   intro χ y hy
   obtain ⟨k, hk⟩ := hz χ
@@ -318,12 +318,12 @@ theorem integral_weights_full_eigenspan (z : H) (hz : ∀ χ : Weight K H (Struc
   exact (le_iSup (fun i : ℤ => wt L (toVec3 (z : StructLie L K)) i) k) this
 
 variable {H} in
-theorem rootSpace_mem_ideal {I : centralizerSet n K} (hI : left_combined_of_linear_input L I = ⊤) {χ : Weight K H (StructLie L K)} {a : H}
+theorem rootSpace_mem_ideal {I : centralizerSet n K} (hI : lieNormalizer L I = ⊤) {χ : Weight K H (StructLie L K)} {a : H}
     (ha : toVec3 (a : StructLie L K) ∈ I) (hχ : χ a ≠ 0) : ∀ y ∈ rootSpace H χ, toVec3 y ∈ I := by
   intro y hy
   have hy' : ad L K (toVec3 (a : StructLie L K)) *ᵥ toVec3 y ∈ I := by
-    have hyMemTop : toVec3 y ∈ left_combined_of_linear_input L I := by rw [hI]; exact Submodule.mem_top
-    simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hyMemTop
+    have hyMemTop : toVec3 y ∈ lieNormalizer L I := by rw [hI]; exact Submodule.mem_top
+    simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hyMemTop
     exact hyMemTop _ ha
   rw [ad_rootSpace_eq_smul H a hy] at hy'
   have := I.smul_mem (χ a)⁻¹ hy'
@@ -333,15 +333,15 @@ def idealRoots (I : centralizerSet n K) : Finset (Weight K H (StructLie L K)) :=
   Finset.univ.filter fun α => α.IsNonZero ∧ ∀ y ∈ rootSpace H α, toVec3 y ∈ I
 
 variable {H} in
-theorem coroot_mem_ideal {I : centralizerSet n K} (hI : left_combined_of_linear_input L I = ⊤) {α : Weight K H (StructLie L K)} (hα : α ∈ idealRoots H I) :
+theorem coroot_mem_ideal {I : centralizerSet n K} (hI : lieNormalizer L I = ⊤) {α : Weight K H (StructLie L K)} (hα : α ∈ idealRoots H I) :
     toVec3 ((coroot α : H) : StructLie L K) ∈ I := by
   have hm := (mem_corootSpace (α : H → K) (x := coroot α)).mp (coroot_mem_corootSpace α)
   have := (Submodule.span_le (p := I.comap (toVecLinear L K))).mpr ?_ hm
   · exact this
   rintro _ ⟨y, hy, z, hz, rfl⟩
   have hyI := (Finset.mem_filter.mp hα).2.2 y hy
-  have hzMemTop : toVec3 z ∈ left_combined_of_linear_input L I := by rw [hI]; exact Submodule.mem_top
-  simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hzMemTop
+  have hzMemTop : toVec3 z ∈ lieNormalizer L I := by rw [hI]; exact Submodule.mem_top
+  simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hzMemTop
   exact hzMemTop _ hyI
 
 def rootIndex3 (α : Weight K H (StructLie L K)) : ℕ := (Fintype.equivFin (Weight K H (StructLie L K)) α : ℕ)
@@ -391,7 +391,7 @@ theorem weight_corootCombo (I : centralizerSet n K) (t : ℕ) (χ : Weight K H (
   exact Finset.sum_congr rfl fun α _ => by ring
 
 variable {H} in
-theorem corootCombo_mem_ideal {I : centralizerSet n K} (hI : left_combined_of_linear_input L I = ⊤) (t : ℕ) : toVec3 ((corootCombo H I t : H) : StructLie L K) ∈ I := by
+theorem corootCombo_mem_ideal {I : centralizerSet n K} (hI : lieNormalizer L I = ⊤) (t : ℕ) : toVec3 ((corootCombo H I t : H) : StructLie L K) ∈ I := by
   have : ((corootCombo H I t : H) : StructLie L K) =
       ∑ α ∈ idealRoots H I, ((t : K) ^ rootIndex3 H α) • ((coroot α : H) : StructLie L K) := by
     simp [corootCombo]
@@ -410,7 +410,7 @@ variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] [CharZero K] [IsAlgC
 def corootComboAd (H : LieSubalgebra K (StructLie L K)) [H.IsCartanSubalgebra] (I : centralizerSet n K) (t : ℕ) : Module.End K (Vec2 n K) :=
   (ad L K (toVec3 ((corootCombo H I t : H) : StructLie L K))).mulVecLin
 
-theorem weight_coroot_outside_eq_zero {I : centralizerSet n K} (hI : left_combined_of_linear_input L I = ⊤) {χ β : Weight K H (StructLie L K)} (hχ : χ ∈ idealRoots H I)
+theorem weight_coroot_outside_eq_zero {I : centralizerSet n K} (hI : lieNormalizer L I = ⊤) {χ β : Weight K H (StructLie L K)} (hχ : χ ∈ idealRoots H I)
     (hβ : β.IsNonZero) (hBetaNotMem2 : β ∉ idealRoots H I) : χ (coroot β) = 0 := by
   have h1 : β (coroot χ) = 0 := by
     by_contra h
@@ -427,7 +427,7 @@ theorem zero_weight_apply {χ : Weight K H (StructLie L K)} (h : ¬ χ.IsNonZero
   have h' : χ.IsZero := by simpa [Weight.IsNonZero] using h
   exact congrFun h' a
 
-theorem cartan_mem_ideal_span_coroots {I : centralizerSet n K} (hI : left_combined_of_linear_input L I = ⊤) (y : H) (hy : toVec3 (y : StructLie L K) ∈ I) :
+theorem cartan_mem_ideal_span_coroots {I : centralizerSet n K} (hI : lieNormalizer L I = ⊤) (y : H) (hy : toVec3 (y : StructLie L K) ∈ I) :
     toVec3 (y : StructLie L K) ∈ Submodule.span K
       (((idealRoots H I).image fun α => toVec3 ((coroot α : H) : StructLie L K)) : Set (Vec2 n K)) := by
   let ι : H →ₗ[K] Vec2 n K := (toVecLinear L K).comp (H.incl : H →ₗ[K] StructLie L K)
@@ -485,7 +485,7 @@ theorem cartan_mem_ideal_span_coroots {I : centralizerSet n K} (hI : left_combin
   rw [← hι, hyEq]
   exact hSpanLeImage hy1
 
-theorem coroot_ad_kernel_projection {I : centralizerSet n K} (hI : left_combined_of_linear_input L I = ⊤) (t : ℕ) (hreg : ∀ χ ∈ idealRoots H I, χ (corootCombo H I t) ≠ 0)
+theorem coroot_ad_kernel_projection {I : centralizerSet n K} (hI : lieNormalizer L I = ⊤) (t : ℕ) (hreg : ∀ χ ∈ idealRoots H I, χ (corootCombo H I t) ≠ 0)
     {α : Weight K H (StructLie L K)} (hα : α ∈ idealRoots H I) (v : Vec2 n K) :
     ad L K (toVec3 ((coroot α : H) : StructLie L K)) *ᵥ aeval (corootComboAd H I t) (lagrangeProjector (corootComboAd H I t) 0) v = 0 := by
   refine rootSpace_induction_vec H (P := fun v => ad L K (toVec3 ((coroot α : H) : StructLie L K)) *ᵥ
@@ -508,7 +508,7 @@ theorem coroot_ad_kernel_projection {I : centralizerSet n K} (hI : left_combined
     rw [Matrix.mulVec_smul, ad_rootSpace_eq_smul H _ hy, hChiCoroot, zero_smul, smul_zero]
   · rw [lagrangeProjector_eval_other _ (Ne.symm hChiZero) hS, zero_smul, Matrix.mulVec_zero]
 
-theorem kernel_projection_mem_coroot_span {I : centralizerSet n K} (hI : left_combined_of_linear_input L I = ⊤) (t : ℕ) (hreg : ∀ χ ∈ idealRoots H I, χ (corootCombo H I t) ≠ 0)
+theorem kernel_projection_mem_coroot_span {I : centralizerSet n K} (hI : lieNormalizer L I = ⊤) (t : ℕ) (hreg : ∀ χ ∈ idealRoots H I, χ (corootCombo H I t) ≠ 0)
     (v : Vec2 n K) (hWitness : v ∈ I) :
     aeval (corootComboAd H I t) (lagrangeProjector (corootComboAd H I t) 0) v ∈ Submodule.span K
       (((idealRoots H I).image fun α => toVec3 ((coroot α : H) : StructLie L K)) : Set (Vec2 n K)) := by
@@ -516,8 +516,8 @@ theorem kernel_projection_mem_coroot_span {I : centralizerSet n K} (hI : left_co
       (((idealRoots H I).image fun α => toVec3 ((coroot α : H) : StructLie L K)) : Set (Vec2 n K)) with hS4
   have hnorm : ∀ m x : StructLie L K, toVec3 m ∈ I → toVec3 ⁅m, x⁆ ∈ I := by
     intro m x hm
-    have hxn : toVec3 x ∈ left_combined_of_linear_input L I := by rw [hI]; exact Submodule.mem_top
-    simp only [left_combined_of_linear_input, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hxn
+    have hxn : toVec3 x ∈ lieNormalizer L I := by rw [hI]; exact Submodule.mem_top
+    simp only [lieNormalizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply] at hxn
     exact hxn _ hm
   let I' : LieIdeal K (StructLie L K) :=
     { toSubmodule := I.comap (toVecLinear L K)
@@ -574,7 +574,7 @@ theorem ideals_have_regular_spanning_set : IdealsHaveRegularSpanningSet := by
   haveI := isKilling_of_periods L K instLie
   obtain ⟨x0, hx0⟩ := LieAlgebra.exists_isCartanSubalgebra_engel (K := K) (L := StructLie L K)
   haveI : (LieSubalgebra.engel K x0).IsCartanSubalgebra := hx0
-  have hCombinedTop : left_combined_of_linear_input L I = ⊤ := hI.1.2
+  have hCombinedTop : lieNormalizer L I = ⊤ := hI.1.2
   obtain ⟨t, ht⟩ := exists_regular_parameter (LieSubalgebra.engel K x0) I
   have hreg : ∀ χ ∈ idealRoots (LieSubalgebra.engel K x0) I, χ (corootCombo (LieSubalgebra.engel K x0) I t) ≠ 0 :=
     fun χ hχ => by rw [weight_corootCombo]; exact_mod_cast ht χ hχ

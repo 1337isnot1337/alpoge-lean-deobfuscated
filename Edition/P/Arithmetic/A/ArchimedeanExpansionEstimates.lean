@@ -46,7 +46,7 @@ theorem archimedean_expansion_bound : ArchimedeanExpansionBound := by
     (hW.2.2.2 E (algebraMap F E ∘ t) (algebraMap F E ϑ) hRegMap b).1
   refine ⟨hTraceEq ▸ (hHeightBound F E γ σ s r 𝒮 ρ π c t ϑ).2 (z b) hStdForm, fun I v hI hV l => ?_⟩
   rw [hTraceEq] at hV ⊢
-  have hIE : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap F E ∘ c) (algebraMap F E ∘ t) (algebraMap F E ϑ) I ≠ 0 := by
+  have hIE : 𝒮.logDerivMinor (algebraMap F E ∘ c) (algebraMap F E ∘ t) (algebraMap F E ϑ) I ≠ 0 := by
     rw [ScaledEmbeddingDifferentials.minor_map2]
     exact (map_ne_zero _).2 hI
   obtain ⟨u, hu⟩ := ScaledEmbeddingDifferentials.exists_jacobian_solution 𝒮 hIE (z b)

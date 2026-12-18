@@ -143,7 +143,7 @@ theorem exists_derivative_unit_drop [CharZero K] {O : ValuationSubring K} {n : �
   · exact ⟨q, i, hN, le_rfl, hiS, hWitness, hu⟩
   have hlt : O.valuation (aeval z (pderiv i q)) < 1 :=
     lt_of_le_of_ne ((O.valuation_le_one_iff _).mpr (aeval_mem_of_contains_coords2 hz _)) hu
-  have hPairingRes := pderiv_total_degree_lt hNonzero
+  have hPDerivDegLt := pderiv_total_degree_lt hNonzero
   obtain ⟨k, hk⟩ : ∃ k, q.totalDegree = k + 1 := ⟨q.totalDegree - 1, by omega⟩
   have hN' : coeffAbsSum (pderiv i q) * (pderiv i q).totalDegree.factorial ≤ N := by
     refine le_trans ?_ hN
@@ -153,7 +153,7 @@ theorem exists_derivative_unit_drop [CharZero K] {O : ValuationSubring K} {n : �
       _ = coeffAbsSum q * q.totalDegree.factorial := by rw [hk, Nat.factorial_succ, Nat.mul_assoc]
   obtain ⟨p, j, hp1, hp2, hp3, hpProp3, hpEval⟩ :=
     ih _ (by omega) (pderiv i q) rfl hNonzero hN' ((vars_pderiv_subset q i).trans hS) hlt
-  exact ⟨p, j, hp1, hp2.trans hPairingRes.le, hp3, hpProp3, hpEval⟩
+  exact ⟨p, j, hp1, hp2.trans hPDerivDegLt.le, hp3, hpProp3, hpEval⟩
 
 end DerivativeUnitDrop
 

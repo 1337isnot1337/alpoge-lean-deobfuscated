@@ -61,9 +61,9 @@ theorem dist_genericFiber_box_le {k : ℕ} {Γ Δ : Type} [Fintype Γ] [Fintype 
   have hfix : ∀ v, Invariant2 (rename2 g₀ X) (g • y' v) := fun v => by
     rw [← hGSpec]
     exact (hX v).smul g
-  have hint : ∀ v, LocalModels.IsIntegerStep (g • y v) R := fun v => EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction (hy v) g
-  have hint' : ∀ v, LocalModels.IsIntegerStep (g • y' v) R' := fun v => EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction (hy' v) g
-  have hints : ∀ v, LocalModels.IsIntegerStep (g • (y v ⊞₂ y' v)) (R + R') := fun v => EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction (hs v) g
+  have hint : ∀ v, LocalModels.IsIntegerStep (g • y v) R := fun v => GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction (hy v) g
+  have hint' : ∀ v, LocalModels.IsIntegerStep (g • y' v) R' := fun v => GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction (hy' v) g
+  have hints : ∀ v, LocalModels.IsIntegerStep (g • (y v ⊞₂ y' v)) (R + R') := fun v => GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction (hs v) g
   have hSmulSum : ∀ v, g • (y v ⊞₂ y' v) = y v ⊞₂ g • y' v := fun v => by
     have h := w.A.toEquivariantModel.actOn_add g (y v) (y' v)
     calc g • (y v ⊞₂ y' v) = g • y v ⊞₂ g • y' v := h

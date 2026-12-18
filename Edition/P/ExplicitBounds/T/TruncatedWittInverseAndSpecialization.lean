@@ -1,7 +1,9 @@
 /- Reading edition
-Verifies truncated inverse powers using a signed binomial recurrence and relates
-transformed Witt relation coefficients to evaluations of homogenized polynomials after
-specialization.
+Verifies truncated inverse powers using a signed binomial recurrence. For j < n, a
+transformed Witt relation coefficient equals a truncated inverse power times the
+coefficient of a specialized homogenized polynomial evaluation. The dehomogenized
+extended relation coefficient equals the specialized evaluation coefficient, with no
+inverse factor.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData
@@ -126,9 +128,9 @@ private theorem dehomogenize_homogenizingCoord (K : Type) [Field K] (hn : 0 < n)
   rw [dehomogenize, aeval_X, ite_eq_left rfl]
 
 private theorem dehomogenize_X_of_ne (K : Type) [Field K] (hn : 0 < n)
-    {v : CoordIndex (fun _ : LiftedVar ι φ s => n)} (hWitness : v ≠ homogenizingCoord n hn) :
+    {v : CoordIndex (fun _ : LiftedVar ι φ s => n)} (hNeHomog : v ≠ homogenizingCoord n hn) :
     dehomogenize K n hn (X v) = X v := by
-  rw [dehomogenize, aeval_X, ite_eq_right hWitness]
+  rw [dehomogenize, aeval_X, ite_eq_right hNeHomog]
 
 private theorem map_dehomogenize_wittVariables (hn : 0 < n) (l : LiftedVar ι φ s) :
     WittVector.map (dehomogenize (PrimeCoordinates.PrimeFieldClosure p) n hn).toRingHom
@@ -175,7 +177,7 @@ private theorem map_dehomogenize_wittVariables (hn : 0 < n) (l : LiftedVar ι φ
   · exact huni _ (by simp [homogVar])
 
 theorem transformed_relation_coeff (i : κ) {j : ℕ} (hj : j < n) :
-    (WittVector.map (weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+    (WittVector.map (weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
         (relationFamily p n ρ i)).coeff j =
       (truncatedInversePower p (PrimeCoordinates.PrimeFieldClosure p) n (weightedDegree (scaledWeight n k τ) (ρ i)) *
         aeval (specializedVariables p (PrimeCoordinates.PrimeFieldClosure p) n)
@@ -183,7 +185,7 @@ theorem transformed_relation_coeff (i : κ) {j : ℕ} (hj : j < n) :
             (ρ i))).coeff j := by
   have hn : 0 < n := by omega
   suffices h : WittVector.truncate n (WittVector.map
-      (weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+      (weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
         (relationFamily p n ρ i)) =
       WittVector.truncate n
         (truncatedInversePower p (PrimeCoordinates.PrimeFieldClosure p) n (weightedDegree (scaledWeight n k τ) (ρ i)) *
@@ -193,7 +195,7 @@ theorem transformed_relation_coeff (i : κ) {j : ℕ} (hj : j < n) :
     have hc := congrArg (·.coeff ⟨j, hj⟩) h
     rwa [WittVector.coeff_truncate, WittVector.coeff_truncate] at hc
   have hx : ∀ l : ι, WittVector.truncate n (WittVector.map
-      (weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+      (weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
         (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l)) =
       WittVector.truncate n (specializedVariables (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl l)) *
         WittVector.truncate n (truncatedInversePower p (PrimeCoordinates.PrimeFieldClosure p) n (scaledWeight n k τ l)) := by
@@ -203,7 +205,7 @@ theorem transformed_relation_coeff (i : κ) {j : ℕ} (hj : j < n) :
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff]
     have hm : (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff m = X ⟨(l, (m : ℕ)), m.isLt⟩ := by
       simp [wittVariables, m.isLt]
-    rw [hm, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, weightedHomogenization, ev]
+    rw [hm, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, weightedInverseTailSubst, ev]
     exact aeval_X _ _
   calc _ = aeval (fun l => WittVector.truncate n
           (specializedVariables (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl l)) *

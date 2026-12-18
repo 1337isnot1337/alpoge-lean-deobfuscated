@@ -10,13 +10,13 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
-open E291425 (indexWeight IndexSet)
+open ArithmeticBackground (indexWeight IndexSet)
 set_option maxHeartbeats 800000 in
 theorem specialization_degree_step_holds : FieldDataFromColumns := fun paramK δ S f hf u => by
-  have st := exists_power_series_correction S hf
+  have st := eventually_specializedSelfMap_step S hf
   have hEval := eventually_homogeneous_eq_zero_of_aeval_bind S paramK hf u
   choose θ hθ using fun j => doubleLowerThreshold (evalGermHom S j) fun A d a z => S.eq_iff_eventually_specialize.2 (((Germ.coe_eq.1 z).and (hEval j d)).mono fun n x =>
     (x.2 _ (S.specialize_isHomogeneous a n) x.1).trans (by rw [DescentSequence.specializePoly, map_zero, slice_zero2]))
@@ -37,7 +37,7 @@ theorem specialization_degree_step_holds : FieldDataFromColumns := fun paramK δ
   haveI : Nonempty (Φ →ₐ[Qbar] Φ) := ⟨.id _ _⟩
   choose φ hφ using fun j => ((st j).mono fun n h => star (specializedSelfMap S n j) h.1).choice
   have x1 := isHomogeneous_X (σ := Fin 3) S.LimitAlgebraicClosure
-  have hEvAeval : ∀ j, ∀ᶠ n in hyperfilterNat, ∀ i, ev S j (X i) n = aeval encoding_of_combined_input (S.ι n j i) := fun j => eventually_all.2 fun i =>
+  have hEvAeval : ∀ j, ∀ᶠ n in hyperfilterNat, ∀ i, ev S j (X i) n = aeval basePoint (S.ι n j i) := fun j => eventually_all.2 fun i =>
     (S.specialize_X i).mono fun n h => by rw [ev, h, bind₁_X_right]
   have key : ∀ j, ∀ a ∈ ratioField S.LimitAlgebraicClosure, ρ a ∈ ratioField S.LimitAlgebraicClosure ∧ ∃ w : ℕ → Φ, θ (j + 1) a = RatFunc.C (germRingHom4 Φ w) ∧
       θ j (ρ a) = RatFunc.C (germRingHom4 Φ fun n => φ j n (w n)) := fun j a m => by
@@ -79,11 +79,11 @@ theorem specialization_degree_step_holds : FieldDataFromColumns := fun paramK δ
       ⟨_, mem_slowDegreeSubfield_iff.2 fun c => ?_, (hq j _ _ d (h i).2.2 (h 0).2.2).symm⟩⟩⟩
   · obtain ⟨n, a, b, c⟩ := ((hEvAeval 0).and ((hEval 0 1).and (eventually_all.2 fun i =>
       hCoeffGrowth (l (ratio_mem_ratioField2 (x1 i) (x1 0))) (hq 0 _ _ 1 (x1 i) (x1 0)) 4))).exists
-    have := (height_eval_homogeneous_eq (S.prob n 0).hom.1 (S.prob n 0).nz).ge.trans (E291425.height_le_sum_degree_ratios _ (j := 0) fun z => X_ne_zero 0
+    have := (height_eval_homogeneous_eq (S.prob n 0).hom.1 (S.prob n 0).nz).ge.trans (ArithmeticBackground.height_le_sum_degree_ratios _ (j := 0) fun z => X_ne_zero 0
       (b _ (isHomogeneous_X _ 0) (by rwa [bind₁_X_right])))
     simp only [Pi.div_apply, a] at c
     rw [Fin.sum_univ_three] at this
-    have p := le_mul_of_one_le_right (Nat.cast_nonneg (S.m n 0)) (show 1 ≤ E291425.ht Qbar encoding_of_combined_input from height_basePoint_pos)
+    have p := le_mul_of_one_le_right (Nat.cast_nonneg (S.m n 0)) (show 1 ≤ ArithmeticBackground.ht Qbar basePoint from height_basePoint_pos)
     have := c 0; have := c 1; have := c 2; have := (S.prob n 0).scaled_adjoint_product_nonneg
     omega
   · obtain ⟨p, pm, e⟩ := al.isIntegral
@@ -103,7 +103,7 @@ theorem specialization_degree_step_holds : FieldDataFromColumns := fun paramK δ
     refine ⟨_, mem_slowDegreeSubfield_iff.2 fun c => ?_, a2.symm⟩
     filter_upwards [hCoeffGrowth m a1 (c * δ), hφ j, st j] with n x ⟨y, _⟩ ⟨_, _, z, _⟩
     rw [y]
-    exact Nat.le_of_mul_le_mul_left (c := δ) (by nlinarith [Nat.mul_le_mul_left (exists_fin_range_cover_of_encard_le S n j) x]) (two_pos.trans_le S.two)
+    exact Nat.le_of_mul_le_mul_left (c := δ) (by nlinarith [Nat.mul_le_mul_left (specializedSelfMapDegree S n j) x]) (two_pos.trans_le S.two)
   · obtain ⟨K, hKSpec⟩ := degree_ratio_bound_of_vanishing_sum r (Nat.pos_of_ne_zero (by rintro rfl; exact (h 0).2.1 (by simpa using s)))
     choose T t1 t2 using fun i => (h i).1 j ((r + 1) * (2 * (c * K)))
     have z : ∀ i, ∀ᶠ n in hyperfilterNat, ∀ a : hMulBound6, eval a.rep (bind₁ (S.ι n j) (S.specializePoly n (A i))) = 0 → a ∈ T i n := fun i => eventually_forall_of_forall_seq fun x => by

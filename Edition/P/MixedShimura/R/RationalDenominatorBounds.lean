@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2 NumberField
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 mul_le_shifted_ack_pow)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio depth4 smallAdmissibleCorrespondence hasSmallSubSpecial isSpecialUpTo SmallSubSpecialStatement DimensionReductionStatement GlobalSections2 symmetricSpan ht LaurentPoly isInertConjugate IsInertiaOnAlgebraic specializationData4 placeCountOrCorrespondence WeightedTensor maximalThetaAtPlace DiagonalTorsion weights5 pairIndicatorQuadraticValue)
 open MixedShimura2.MixedArithmeticBounds (firstRadius rowSchedule Ext HeightAxioms ThetaSymmetry NormalizedEvaluationBound EvaluationFieldDegreeBound TraceExponentialBounds)
 open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cast mem_base_change_iff_forall_linear_map mem_of_cast_mem_span commutator_mem_span lieOfPredicate commutator_mem mem_normalizer_iff3 tailIndicator lowProjection pp IsSymplecticLieWithLowScalar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -38,7 +38,7 @@ theorem denom_one [DecidableEq n] (h : 0 < D) : Lower2 D (1 : Matrix n n ℚ) :=
 end
 theorem denom_J : Lower2 1 (J (Fin g) ℚ) := map_J (Fin g) (Int.castRingHom ℚ) ▸ Lower2.int _
 theorem denom_unipotent_lift {D : ℕ} {γ : MatrixFamily g ℚ} {b : MixedShimura2.IsPowerProductForm g r ℚ} {c : ReducedFourVertexData r ℚ} (h1 : Lower2 D γ) (h2 : Lower2 D b) (h3 : Lower2 D c) :
-    Lower2 (2 * D * D) (group_compatibility_of_lifts γ b c) := by
+    Lower2 (2 * D * D) (jacobiBlockMatrix γ b c) := by
   have p : 0 < 2 * D * D := by have := h1.1; positivity
   have a1 := (lower_iff_exists_int_entries.1 (h1.of_dvd2 p (dvd_mul_left _ _))).2
   have a2 := (lower_iff_exists_int_entries.1 (h2.of_dvd2 p (dvd_mul_left _ _))).2
@@ -48,17 +48,17 @@ theorem denom_unipotent_lift {D : ℕ} {γ : MatrixFamily g ℚ} {b : MixedShimu
   refine lower_iff_exists_int_entries.2 ⟨p, fun x y => ?_⟩
   obtain ⟨x, rfl⟩ := (e3 g r).surjective x
   obtain ⟨y, rfl⟩ := (e3 g r).surjective y
-  rw [group_compatibility_of_lifts, blocks_reindex_apply]
+  rw [jacobiBlockMatrix, blocks_reindex_apply]
   rcases x with x | x | x <;> rcases y with y | y | y
   exacts [a1 x y, ⟨0, by simp⟩, a2 x y, a3 x y, hPolynomialCondition x y, hMulLeftLe x y, ⟨0, by simp⟩, ⟨0, by simp⟩, hPolynomialCondition x y]
 
 section
 variable (E : Ext) {γ : MatrixFamily g ℚ} (hγ : γ ∈ symplecticGroup (Fin g) ℚ) (b : MixedShimura2.IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm)
 include E hγ hc
-theorem group_condition_of_symplectic_and_symm : IsLowFixingSymplectic (group_compatibility_of_lifts γ b c) := (((E.zero_add_shift_eq_mixed_add_zero.2.1 g r).1 ℚ).1 _).2 ⟨γ, hγ, b, c, hc, rfl⟩
-theorem group_action_mem_and_coordinates {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) : rationalSymplecticAction (group_compatibility_of_lifts γ b c) T ∈ siegelBlockMatrices g r ∧
-    tau2 (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T) = rationalSymplecticAction γ (tau2 T) ∧ lowerUnit (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T) = toR γ * lowerUnit T + realMatrix b ∧
-    hSignSq (rationalSymplecticAction (group_compatibility_of_lifts γ b c) T) = hSignSq T + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (toR γ * lowerUnit T)) := by
+theorem group_condition_of_symplectic_and_symm : IsLowFixingSymplectic (jacobiBlockMatrix γ b c) := (((E.zero_add_shift_eq_mixed_add_zero.2.1 g r).1 ℚ).1 _).2 ⟨γ, hγ, b, c, hc, rfl⟩
+theorem group_action_mem_and_coordinates {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) : rationalSymplecticAction (jacobiBlockMatrix γ b c) T ∈ siegelBlockMatrices g r ∧
+    tau2 (rationalSymplecticAction (jacobiBlockMatrix γ b c) T) = rationalSymplecticAction γ (tau2 T) ∧ lowerUnit (rationalSymplecticAction (jacobiBlockMatrix γ b c) T) = toR γ * lowerUnit T + realMatrix b ∧
+    hSignSq (rationalSymplecticAction (jacobiBlockMatrix γ b c) T) = hSignSq T + local_rules (realMatrix c + (2 : ℝ)⁻¹ • scaledBoxBudget (realMatrix b) (toR γ * lowerUnit T)) := by
   obtain ⟨m1, -, hFamilyWitness, -⟩ := E.zero_add_shift_eq_mixed_add_zero
   obtain ⟨e, s, -⟩ := (hFamilyWitness g r).1 T hT
   have x := ((hFamilyWitness g r).2.1 (tau2 T) hT.2 (lowerUnit T) _ s).2.2.2.2 γ hγ b c hc
@@ -69,7 +69,7 @@ theorem group_action_mem_and_coordinates {T : CoordinateFamily (g + r)} (hT : T 
   rw [x]
   exact ⟨a1, a2, a3, hMulLeftLe⟩
 theorem conjugate_lie_block (t : ℚ) {a : MatrixFamily g ℚ} (ha : IsInfinitesimallySymplectic a) (v : MixedShimura2.IsPowerProductForm g r ℚ) (S : ReducedFourVertexData r ℚ) :
-    group_compatibility_of_lifts γ b c * toSubmodule2 t a v S * (group_compatibility_of_lifts γ b c)⁻¹ = toSubmodule2 t (γ * a * γ⁻¹) (γ * v - γ * a * γ⁻¹ * b + t • b)
+    jacobiBlockMatrix γ b c * toSubmodule2 t a v S * (jacobiBlockMatrix γ b c)⁻¹ = toSubmodule2 t (γ * a * γ⁻¹) (γ * v - γ * a * γ⁻¹ * b + t • b)
       (S + scaledBoxBudget b (γ * v) - (2 : ℚ)⁻¹ • scaledBoxBudget b (γ * a * γ⁻¹ * b) + (2 * t) • c) := by
   rw [(((E.zero_add_shift_eq_mixed_add_zero.2.1 g r).1 ℚ).2.2 γ hγ b c).2.2 t a v S ha,
     mul_nonsing_inv_cancel_right _ _ (SymplecticGroup.symplectic_det (group_condition_of_symplectic_and_symm E hγ b hc).1)]

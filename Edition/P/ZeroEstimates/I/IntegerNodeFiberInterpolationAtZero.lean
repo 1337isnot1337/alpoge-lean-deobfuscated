@@ -66,10 +66,10 @@ theorem prime_power_lift_estimate (w : Setup2) {P : Nat.Primes} (h7 : 7 ≤ (P :
   have hFEq : ∀ j, (w.A.res P).F (D.secondPath j) =
       (1 / 2 + e.toNNReal) • (((x' j).2 : RenamingGroup) • indexElement (w.A.res P) (sourceDigitIndices Y N')) := by
     intro j
-    show (w.A.res P).F (((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).scale_transfer_props ((1 / 2 + e.toNNReal : ℝ≥0) : ℝ)).move
+    show (w.A.res P).F (((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).rescaleTime ((1 / 2 + e.toNNReal : ℝ≥0) : ℝ)).move
       ((x' j).2 : RenamingGroup).1) = _
     obtain ⟨I, hI⟩ := negStep_top_adapted (sourceDigitIndices Y N')
-    have hps : ((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).scale_transfer_props ((1 / 2 + e.toNNReal : ℝ≥0) : ℝ)).IsAdapted2 := ⟨I, hI.scale_transfer_props hThetaRealPos⟩
+    have hps : ((PartitionPath.negStep ⊤ (sourceDigitIndices Y N')).rescaleTime ((1 / 2 + e.toNNReal : ℝ≥0) : ℝ)).IsFinitelyAdapted := ⟨I, hI.rescaleTime hThetaRealPos⟩
     rw [← EquivariantModel.actOn_embed _ _ hps, EquivariantModel.scale _ _ _ hθ.ne' ⟨I, hI⟩, EquivariantModel.actOn_smul,
       EquivariantModel.smul_eq_actOn]
     rfl

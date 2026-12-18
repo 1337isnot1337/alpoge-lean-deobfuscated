@@ -176,7 +176,7 @@ private lemma sq_norm_pos_of_ne_zero {z : ComplexVec N} (hz : z ≠ 0) : 0 < nor
   have : toLp 2 z ≠ 0 := by simpa using hz
   positivity
 
-theorem left_comparison_condition : BoundOfBaseIdempotenceAndForms := by
+theorem left_comparison_condition : StrictMinorantStep := by
   intro _ hPeriodic hSmooth formHeight hSup hMin N n C δ ψ y hn hψ hy hApprox57
   have hyp : y ∈ C.periodPoints2 := by
     obtain ⟨_, hF, -⟩ := hy

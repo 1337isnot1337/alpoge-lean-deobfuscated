@@ -51,7 +51,7 @@ theorem exists_symplectic_basis_of_nondegenerate2 {V : Type} [AddCommGroup V] [M
       simp [J, s0, e, e', c1, c2, s (b _) x, s (b _) y, hTagCapacity, one_apply, Fin.succ_ne_zero, (Fin.succ_ne_zero _).symm]
   · rintro (i | i)
     exacts [q (.inl i.succ), q (.inr i.succ)]
-theorem importedIteratedJumpAckermannBound {ι σ : Type} [Fintype σ] (M : Matrix ι σ ℚ) : ∃ m ≤ Fintype.card σ, ∃ p : Fin m → ι,
+theorem exists_row_submatrix_with_same_kernel {ι σ : Type} [Fintype σ] (M : Matrix ι σ ℚ) : ∃ m ≤ Fintype.card σ, ∃ p : Fin m → ι,
     IsUnit (M.submatrix p id * (M.submatrix p id)ᵀ).det ∧ ∀ x, M.submatrix p id *ᵥ x = 0 ↔ M *ᵥ x = 0 := by
   obtain ⟨v, a, b, c⟩ := exists_fun_fin_finrank_span_eq ℚ (Set.range M.row)
   choose p hp using a

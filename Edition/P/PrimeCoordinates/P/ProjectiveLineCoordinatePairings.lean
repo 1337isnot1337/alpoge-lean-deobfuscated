@@ -76,7 +76,7 @@ theorem shifted_step_prime_embedding (X : EquivariantFiltrationPair a) (s) : com
   rw [component2, Function.leftInverse_invFun (embed2 p).injective]
 variable [Infinite K] [CharP K p] [PerfectRing K p]
 
-def saturated_of_lift_base (X : EquivariantFiltrationPair a) : FrobeniusProjectiveFiltration p M := projectiveLimit p (Finset.univ.map (embed2 p)) (component2 X)
+def projectiveLimitFiltration (X : EquivariantFiltrationPair a) : FrobeniusProjectiveFiltration p M := projectiveLimit p (Finset.univ.map (embed2 p)) (component2 X)
 
 def indexWeight (X : EquivariantFiltrationPair a) (η : FrobeniusProjectiveFiltration p M) : ℝ := ProjectiveFiltration.filtrationScore (Finset.univ.map (embed2 p)) (component2 X) η
 
@@ -84,19 +84,19 @@ theorem compatible_pairing_sum_formula (X : EquivariantFiltrationPair a) (η : F
     indexWeight X η = ∑ s, ProjectiveFiltration.localPairing (embed2 p s) (X.coordinateSetoid s) η - η.degree4 := by
   rw [indexWeight, ProjectiveFiltration.filtrationScore, Finset.sum_map]
   simp only [shifted_step_prime_embedding]
-theorem model_generic_fiber_eq_star (X : EquivariantFiltrationPair a) (t) : (saturated_of_lift_base X).eval2 t = X.star 1 t := by
-  simp [saturated_of_lift_base, generic_fiber_projective_limit, EquivariantFiltrationPair.star, projectiveStar]
+theorem model_generic_fiber_eq_star (X : EquivariantFiltrationPair a) (t) : (projectiveLimitFiltration X).eval2 t = X.star 1 t := by
+  simp [projectiveLimitFiltration, generic_fiber_projective_limit, EquivariantFiltrationPair.star, projectiveStar]
   rfl
-theorem norm_from_zero_lift_formula (X : EquivariantFiltrationPair a) : norm2 (saturated_of_lift_base X) = X.S := by
+theorem norm_from_zero_lift_formula (X : EquivariantFiltrationPair a) : norm2 (projectiveLimitFiltration X) = X.S := by
   rw [EquivariantFiltrationPair.S, ← model_generic_fiber_eq_star, ProjectiveFiltration.normFromZero_genericFiber]
-theorem model_satisfies_limit_condition (X : EquivariantFiltrationPair a) : ProjectiveFiltration.IsSupportingFiltration (Finset.univ.map (embed2 p)) (component2 X) (saturated_of_lift_base X) :=
+theorem model_satisfies_limit_condition (X : EquivariantFiltrationPair a) : ProjectiveFiltration.IsSupportingFiltration (Finset.univ.map (embed2 p)) (component2 X) (projectiveLimitFiltration X) :=
   projective_limit_condition p _ _
-theorem filtrationScore_le_genericInner (X : EquivariantFiltrationPair a) {η : FrobeniusProjectiveFiltration p M} (h : η.HasFiniteDegree2) : indexWeight X η ≤ pairing2 η (saturated_of_lift_base X) :=
+theorem filtrationScore_le_genericInner (X : EquivariantFiltrationPair a) {η : FrobeniusProjectiveFiltration p M} (h : η.HasFiniteDegree2) : indexWeight X η ≤ pairing2 η (projectiveLimitFiltration X) :=
   (model_satisfies_limit_condition X).le η h
-theorem index_weight_model_eq_sq (X : EquivariantFiltrationPair a) : indexWeight X (saturated_of_lift_base X) = X.S ^ 2 :=
+theorem index_weight_model_eq_sq (X : EquivariantFiltrationPair a) : indexWeight X (projectiveLimitFiltration X) = X.S ^ 2 :=
   norm_from_zero_lift_formula X ▸ (model_satisfies_limit_condition X).eq
 theorem norm_sq_variation_bounds {R : EquivariantFiltrationPair a} (h : Compatible3 X R) :
-    X.S ^ 2 - R.S ^ 2 - 2 * (indexWeight X (saturated_of_lift_base R) - indexWeight R (saturated_of_lift_base R)) ≤
+    X.S ^ 2 - R.S ^ 2 - 2 * (indexWeight X (projectiveLimitFiltration R) - indexWeight R (projectiveLimitFiltration R)) ≤
       2 * ((p + 1) * dist (X.coordinateSetoid OnePoint.infty) (R.coordinateSetoid OnePoint.infty)) ^ 2 := by
   have e := ((model_satisfies_limit_condition R).norm_sq_variation_bounds (model_satisfies_limit_condition X)).2
   have hs : ∑ s, dist (component2 R (embed2 p s)) (component2 X (embed2 p s)) =

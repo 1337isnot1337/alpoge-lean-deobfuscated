@@ -44,9 +44,9 @@ theorem pairing_integrality_of_inputs : FirstAuxIndex → hTwoLeC → FieldEmbed
     hc (Module.finrank ℚ k) η (normSq2 E J (augmentedCoords ω)) hdom.nonneg hs
   have hDualSeq : ∀ y : Fin (2 * M ^ Fintype.card ι + 1) → ι → ℝ, (∀ i, Dual E L (y i)) →
       ∃ ξ : Fin (2 * M ^ Fintype.card ι + 1) → ℂ, ξ ≠ 0 ∧
-        ∀ x ∈ W, ∑ i, ξ i * shift_invariant_of_le E (y i) θ x = 0 := by
+        ∀ x ∈ W, ∑ i, ξ i * twistedTranslate E (y i) θ x = 0 := by
     intro y hy
-    exact hCompat ι E J _ (fun i => shift_invariant_of_le E (y i) θ) L N' ω W hN' hLogBound
+    exact hCompat ι E J _ (fun i => twistedTranslate E (y i) θ) L N' ω W hN' hLogBound
       (fun i => (hA1 ι E J).2.1 (y i) θ hθ.holomorphic) hW
       (hAProp ι E J θ k η L N' M ω y hθ hdom hN' hLogBound hω hOmegaAux hWAux hM hy hineq)
   obtain ⟨a, ha⟩ := hdom.ne

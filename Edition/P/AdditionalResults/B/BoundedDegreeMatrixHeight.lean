@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace DerivationHeights.Frame2.N.K
 open MvPolynomial IntermediateField Set Function Submodule BoundContext Filter
-variable {Ω R : Type} [Field Ω] [Field R] [Algebra Ω R] [boundedStrip Ω] {Φ : S.StructuralData ℚ Ω} {ℓ : Fin (Φ.κ + 1) → hFLe3 Φ.M Ω} {x : Fin (Φ.M + 1) → R}
+variable {Ω R : Type} [Field Ω] [Field R] [Algebra Ω R] [boundedStrip Ω] {Φ : S.StructuralData ℚ Ω} {ℓ : Fin (Φ.κ + 1) → FinSuccPolynomial Φ.M Ω} {x : Fin (Φ.M + 1) → R}
 theorem BoundedRepresentation.exists_frame_setup (g : BoundedRepresentation Φ ℓ x) (fx : FrameExistence4) (nu : SpanPowerContainment) (hRegularity7 : traceDegreeBoundOfValuation) {q : ℕ} {t : Fin q → Ω} (ht : IsTranscendenceBasis ℚ t) [boundedStrip R] {Y : Type} [Field Y] [boundedStrip Y]
     [Algebra Ω Y] [Algebra Y R] [IsScalarTower Ω Y R] {y : Fin Φ.κ → Y} (hy : algebraMap Y R ∘ y = auxCoord2 ℓ x) (ty : adjoin Ω (range y) = ⊤) :
     ∃ c d D, ∃ S : FrameSetup2 ⟨q, Φ.κ, Φ.M, Φ.δ, c, d, D⟩ Ω Y R, S.withinBounds ℚ ∧ S.t = t ∧ S.y = y ∧ S.x = x ∧
@@ -56,7 +56,7 @@ theorem BoundedRepresentation.exists_frame_setup (g : BoundedRepresentation Φ �
     exact LinearMap.congr_fun s _
 theorem BoundedRepresentation.fin {Y : Type} [Field Y] [CharZero Y] [CharZero R] [Algebra Ω Y] [Algebra Y R] {q c d D t : ℕ}
     {S : FrameSetup2 ⟨q, Φ.κ, Φ.M, Φ.δ, c, d, D⟩ Ω Y R} (g : BoundedRepresentation Φ ℓ S.x) (ok : S.withinBounds ℚ) (degree5 : S.FiniteHeightLogJacobianCondition = span Ω (range (map_mem2 Φ.F S.x)))
-    {G : Fin (Φ.M + 1) → Fin (Φ.M + 1) → hFLe3 Φ.M Ω} (hG : ∀ i, X i ^ (t + Φ.δ) - ∑ l, G i l * Φ.F l ∈ Φ.I ∧ ∀ l, (G i l).IsHomogeneous t) :
+    {G : Fin (Φ.M + 1) → Fin (Φ.M + 1) → FinSuccPolynomial Φ.M Ω} (hG : ∀ i, X i ^ (t + Φ.δ) - ∑ l, G i l * Φ.F l ∈ Φ.I ∧ ∀ l, (G i l).IsHomogeneous t) :
     ∃ a n e, S.Full2 a n e ∧ S.Full2 (a + 1) n e ∧ S.E n (a + 1) = S.V * S.E n a ∧ a + 1 ≤ (Φ.M + 1) * (t + Φ.δ + 3) := by
   have hc : S.V ^ ((Φ.M + 1) * (t + Φ.δ) + Φ.δ) ≤ S.FiniteHeightLogJacobianCondition * S.V ^ ((Φ.M + 1) * (t + Φ.δ)) := fun a m => by
     obtain ⟨P, p, rfl⟩ := mem_span_pow_iff.1 m

@@ -51,15 +51,15 @@ theorem energy_condition_of_transversality (gb : GramDeterminantEstimates) (posi
         ((ContinuousLinearMap.apply ℂ ℂ (Pi.single (σ i) (1 : ℂ) : Fin p → ℂ)).analyticAt _).comp (hPhi (τ i) y hy).fderiv)
     · simp [(hV y hy).2, hτ, apply_ite (Φ y)]
   have h0 : ∀ y ∈ U, h y ≠ 0 := fun y hy => he y hy ▸ (hV y hy).1
-  have hGFormula : ∀ y ∈ U, exists_measure_of_chart_densities d θ G y = ‖h y‖ ^ 2 * derivativeGramDet d θ δ F (Φ y) := fun y hy => by
-    rw [← he y hy, derivativeGramDet, ← (gb p _ _).2.2.1, exists_measure_of_chart_densities]
+  have hGFormula : ∀ y ∈ U, pairingGramDet d θ G y = ‖h y‖ ^ 2 * derivativeGramDet d θ δ F (Φ y) := fun y hy => by
+    rw [← he y hy, derivativeGramDet, ← (gb p _ _).2.2.1, pairingGramDet]
     simp only [t1 y hy, single_one_vecMul]
     rfl
   have hContAt := fun y hy i j => (m.cont p U G hGSmooth (Pi.single i 1) (Pi.single j 1)).continuousAt (o.mem_nhds (x := y) hy)
-  refine ⟨ContinuousOn.congr (f := fun y => exists_measure_of_chart_densities d θ G y / ‖h y‖ ^ 2) (fun y hy => ContinuousAt.continuousWithinAt (ContinuousAt.div (hData19.tendsto_gram_det_re (hContAt y hy))
+  refine ⟨ContinuousOn.congr (f := fun y => pairingGramDet d θ G y / ‖h y‖ ^ 2) (fun y hy => ContinuousAt.continuousWithinAt (ContinuousAt.div (GramDeterminantLowerBound.tendsto_gram_det_re (hContAt y hy))
     ((ha y hy).continuousAt.norm.pow 2) (pow_ne_zero 2 (norm_ne_zero_iff.2 (h0 y hy))))) fun y hy => ?_, fun y hy => ?_⟩
   · simp only [hGFormula y hy, mul_div_cancel_left₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.2 (h0 y hy)))]
-  obtain ⟨c', c0, hc⟩ := hData19.low (hContAt y hy) (Fintype.linearIndependent_iff.2 fun v e => congrFun (eq_zero_of_vecMul_eq_zero (hV y hy).1
+  obtain ⟨c', c0, hc⟩ := GramDeterminantLowerBound.low (hContAt y hy) (Fintype.linearIndependent_iff.2 fun v e => congrFun (eq_zero_of_vecMul_eq_zero (hV y hy).1
     (funext (Fintype.linearIndependent_iff.1 (li (Φ y)) _ ((t1 y hy v).symm.trans ((t2 y hy v).symm.trans e))))))
   refine ⟨c * c', mul_pos m.pos c0, ?_⟩
   filter_upwards [hc, o.mem_nhds hy] with z h1 hz v

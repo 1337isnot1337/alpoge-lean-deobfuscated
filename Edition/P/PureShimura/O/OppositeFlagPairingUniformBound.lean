@@ -14,12 +14,12 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2)
 open N.A (cartanInnerProduct cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm)
+open scoped N.NilpotentOrbitDegeneration
 theorem opposite_flag_pair_uniform_bound (w : ReductionTheoryBounds) (z : IntegralKernelBasisBounds) : uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 11)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D X => ∀ (B : ℕ) (α : Fin 2 → SquareMatrix D.n ℚ) x, 0 < B → (∀ i, D.EquivariantBasisChanges D (α i) ∧ hasBoundedDenominator B (α i) ∧
     reindexRat (α i) x = x) → IsReduced2 D B x → ∃ v a : Fin D.n → Vec2 D.n ℤ, (∀ j, (∀ i, realSquareMatrix (α i) *ᵥ frameZeroSet (v j) = frameZeroSet (v j) ∧
       realSquareMatrix (α i) *ᵥ frameZeroSet (a j) = frameZeroSet (a j)) ∧ hPolar D x (frameZeroSet (a j)) ≤ (X + B + 2) ^ c) ∧ ∀ u, (∀ i, realSquareMatrix (α i) *ᵥ u = u) →
@@ -65,4 +65,4 @@ theorem opposite_flag_pair_uniform_bound (w : ReductionTheoryBounds) (z : Integr
   refine (Submodule.span_le (p := LinearMap.ker (ad D.L ℝ (frameZeroSet (a' j))).mulVecLin)).2 ?_ (v2 u fun i => (fx i u).2 (f i))
   rintro _ ⟨i, rfl⟩
   exact (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 ((a1 j).2.2 (.inr i)))
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

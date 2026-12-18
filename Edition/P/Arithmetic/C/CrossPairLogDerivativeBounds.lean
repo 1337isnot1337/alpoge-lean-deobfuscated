@@ -50,20 +50,20 @@ theorem pp_symm (w : Valuation F Γ) {u : Fin 4 → F} (hu : ArithmeticCore.Diop
   rw [mul_comm (w (u i)) (w (u j))]
 
 theorem full_bound_le_of_cross_pair_bounds (w : Valuation F Γ) {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
-    (hPairZeroThreeLe : pp D w u 0 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) (h13 : pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u)
-    (hPairZeroTwoLe : pp D w u 0 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) (h12 : pp D w u 1 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) :
-    ArithmeticCore.DiophantineExamples.f670928 D w u ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
-  have hPairZeroOneLe : pp D w u 0 1 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_left _ _
-  have h23 : pp D w u 2 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_right _ _
+    (hPairZeroThreeLe : pp D w u 0 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u) (h13 : pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u)
+    (hPairZeroTwoLe : pp D w u 0 2 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u) (h12 : pp D w u 1 2 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u) :
+    ArithmeticCore.DiophantineExamples.pairValuationSup D w u ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := by
+  have hPairZeroOneLe : pp D w u 0 1 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := le_max_left _ _
+  have h23 : pp D w u 2 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := le_max_right _ _
   have hFinCases : ∀ i : Fin 4, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by decide
-  have key : ∀ i j, pp D w u i j ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
+  have key : ∀ i j, pp D w u i j ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := by
     intro i j
     rcases hFinCases i with rfl | rfl | rfl | rfl <;> rcases hFinCases j with rfl | rfl | rfl | rfl <;>
       first
       | assumption
       | (rw [pp_self D w hu]; exact zero_le')
       | rwa [pp_symm D w hu]
-  unfold ArithmeticCore.DiophantineExamples.f670928
+  unfold ArithmeticCore.DiophantineExamples.pairValuationSup
   exact Finset.sup_le fun c _ => key c.1 c.2
 
 theorem scaled_seventh_pow_le_max {N P Q R S X Y Z : Γ} (hN : N ≠ 0) (hP : P ≤ N) (hQ : Q ≤ N) (hR : R ≤ N)
@@ -113,15 +113,15 @@ theorem cancellation_of_pair_bound_gap : CrossPairBounds := by
     fun i j => cancellation_of_pair_bound_gap.block_vector_div D (hu.ne i) (hu.ne j)
   have e1 : u 0 + u 1 + u 2 + u 3 = 0 := by rw [← Fin.sum_univ_four]; exact hu.eq
   have e2 := cancellation_of_pair_bound_gap.sum_mul_block_vector_eq_zero D hu
-  have hle : ∀ i, w (u i) ≤ n746359 w u := fun i =>
+  have hle : ∀ i, w (u i) ≤ supCoordValuation w u := fun i =>
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
-  have hN : n746359 w u ≠ 0 := fun h0 =>
+  have hN : supCoordValuation w u ≠ 0 := fun h0 =>
     (Valuation.ne_zero_iff w).2 (hu.ne 0) (le_antisymm (h0 ▸ hle 0) zero_le')
   constructor
   · by_contra hlt
-    have hs : w (u 0 + u 1) = n746359 w u :=
+    have hs : w (u 0 + u 1) = supCoordValuation w u :=
       le_antisymm ((Valuation.map_add w _ _).trans (max_le (hle 0) (hle 1))) (not_lt.1 hlt)
-    have hSupMulLe : ∀ {x a b : F}, (u 0 + u 1) * x = a - b → n746359 w u * w x ≤ max (w a) (w b) := by
+    have hSupMulLe : ∀ {x a b : F}, (u 0 + u 1) * x = a - b → supCoordValuation w u * w x ≤ max (w a) (w b) := by
       intro x a b h
       rw [← hs, ← Valuation.map_mul, h]
       exact Valuation.map_sub w a b
@@ -134,30 +134,30 @@ theorem cancellation_of_pair_bound_gap : CrossPairBounds := by
     have hCount12 := hSupMulLe (x := logDeriv2 D (u 1 / u 2)) (a := u 0 * -logDeriv2 D (u 0 / u 1))
       (b := u 3 * -logDeriv2 D (u 2 / u 3)) (by simp only [hx]; linear_combination e2 - logDeriv2 D (u 2) * e1)
     simp only [Valuation.map_mul, Valuation.map_neg] at hCount03 hCount13 hCount02 hCount12
-    have hPair03Le : pp D w u 0 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
+    have hPair03Le : pp D w u 0 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := by
       have := cancellation_of_pair_bound_gap.scaled_seventh_pow_le_max hN (hle 0) (hle 1) (hle 2) (hle 3) hCount03
-      unfold ArithmeticCore.DiophantineExamples.o153732
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       unfold pp
       simp only [Valuation.map_mul, Valuation.map_pow]
       exact this
-    have hPair13Le : pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
+    have hPair13Le : pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := by
       have := cancellation_of_pair_bound_gap.scaled_seventh_pow_le_max hN (hle 1) (hle 0) (hle 2) (hle 3) hCount13
       rw [mul_comm (w (u 1)) (w (u 0))] at this
-      unfold ArithmeticCore.DiophantineExamples.o153732
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       unfold pp
       simp only [Valuation.map_mul, Valuation.map_pow]
       exact this
-    have hPair02Le : pp D w u 0 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
+    have hPair02Le : pp D w u 0 2 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := by
       have := cancellation_of_pair_bound_gap.scaled_seventh_pow_le_max hN (hle 0) (hle 1) (hle 3) (hle 2) hCount02
       rw [mul_comm (w (u 3)) (w (u 2))] at this
-      unfold ArithmeticCore.DiophantineExamples.o153732
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       unfold pp
       simp only [Valuation.map_mul, Valuation.map_pow]
       exact this
-    have hPair12Le : pp D w u 1 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
+    have hPair12Le : pp D w u 1 2 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := by
       have := cancellation_of_pair_bound_gap.scaled_seventh_pow_le_max hN (hle 1) (hle 0) (hle 3) (hle 2) hCount12
       rw [mul_comm (w (u 1)) (w (u 0)), mul_comm (w (u 3)) (w (u 2))] at this
-      unfold ArithmeticCore.DiophantineExamples.o153732
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       unfold pp
       simp only [Valuation.map_mul, Valuation.map_pow]
       exact this
@@ -172,8 +172,8 @@ theorem cancellation_of_pair_bound_gap : CrossPairBounds := by
       simp only [Valuation.map_mul, Valuation.map_pow]
       rw [hik, hjl]
       exact div_le_div_of_nonneg_right (mul_le_mul' le_rfl (pow_le_pow_left' h 7)) zero_le'
-    have hPairZeroOneLe : pp D w u 0 1 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_left _ _
-    have h23 : pp D w u 2 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_right _ _
+    have hPairZeroOneLe : pp D w u 0 1 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := le_max_left _ _
+    have h23 : pp D w u 2 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := le_max_right _ _
     have hw : ∀ i j, w (u i) = w (u j) := fun i j => (hFinCases i).trans (hFinCases j).symm
     have three_quarter_pow_mul_l_capacity_le_v : w (logDeriv2 D (u 1 / u 3)) ≤ w (logDeriv2 D (u 0 / u 1)) := by
       have : logDeriv2 D (u 1 / u 3) = logDeriv2 D (u 0 / u 3) - logDeriv2 D (u 0 / u 1) := by simp only [hx]; ring
@@ -188,7 +188,7 @@ theorem cancellation_of_pair_bound_gap : CrossPairBounds := by
       rw [this]
       exact (Valuation.map_sub w _ _).trans (max_le_max three_quarter_pow_mul_l_capacity_le_v le_rfl)
     have pick : ∀ i j, w (logDeriv2 D (u i / u j)) ≤ max (w (logDeriv2 D (u 0 / u 1))) (w (logDeriv2 D (u 2 / u 3))) →
-        pp D w u i j ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
+        pp D w u i j ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w u := by
       intro i j h
       rcases le_max_iff.1 h with h | h
       · exact (mono i j 0 1 (hw i 0) (hw j 1) h).trans hPairZeroOneLe

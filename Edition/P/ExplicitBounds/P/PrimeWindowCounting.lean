@@ -8,19 +8,19 @@ import P.PrimeCoordinates.D.DyadicPrimeCountingLowerBound
 
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
-def PrimeWindowCardLower : Prop := ∀ J : ℝ, (361 : ℝ) ^ 2 ≤ J → J ^ 9 ≤ (primeDivisors J : ℝ)
+def PrimeWindowCardLower : Prop := ∀ J : ℝ, (361 : ℝ) ^ 2 ≤ J → J ^ 9 ≤ (primeCountDyadicTen J : ℝ)
 
 def PrimeWindowAvoidsSmallSet : Prop := ∀ J : ℝ, (361 : ℝ) ^ 2 ≤ J → ∀ B : Finset Nat.Primes,
-  (B.card : ℝ) ≤ (primeDivisors J : ℝ) / 50 + J ^ 5 → J ^ 9 / 2 ≤ ((scalePrimes J) \ B).card ∧
+  (B.card : ℝ) ≤ (primeCountDyadicTen J : ℝ) / 50 + J ^ 5 → J ^ 9 / 2 ≤ ((scalePrimes J) \ B).card ∧
     ∀ P ∈ scalePrimes J, J ^ 10 ≤ ((P : ℕ) : ℝ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10 ∧
       ⌈J ^ 10⌉₊ ≤ (P : ℕ) ∧ Real.log (P : ℕ) ≤ 11 * Real.log J
 
 def PrimeWindowAvoidOfCard : Prop := PrimeWindowCardLower → PrimeWindowAvoidsSmallSet
 
-private theorem window_card_eq (J : ℝ) : (scalePrimes J).card = primeDivisors J :=
-  (Finset.card_subtype Nat.Prime _).trans (by simp [primeDivisors, Finset.filter_filter])
+private theorem window_card_eq (J : ℝ) : (scalePrimes J).card = primeCountDyadicTen J :=
+  (Finset.card_subtype Nat.Prime _).trans (by simp [primeCountDyadicTen, Finset.filter_filter])
 
 private theorem bounds_of_mem2 {J : ℝ} {P : Nat.Primes}
     (hP : P ∈ scalePrimes J) :
@@ -29,8 +29,8 @@ private theorem bounds_of_mem2 {J : ℝ} {P : Nat.Primes}
   exact ⟨h₁, Nat.ceil_le.1 h₁, (Nat.le_floor_iff (by positivity)).1 h₂⟩
 
 theorem prime_window_card_lower : PrimeWindowCardLower := by
-  intro J hIndexJ
-  have hx : (1 : ℝ) ≤ J ^ 10 := one_le_pow₀ (le_trans (by norm_num) hIndexJ)
+  intro J hJLower
+  have hx : (1 : ℝ) ≤ J ^ 10 := one_le_pow₀ (le_trans (by norm_num) hJLower)
   set m := ⌊J ^ 10⌋₊
   have hlt : J ^ 10 < m + 1 := Nat.lt_floor_add_one _
   have hle : (m : ℝ) ≤ J ^ 10 := Nat.floor_le (by positivity)
@@ -42,22 +42,22 @@ theorem prime_window_card_lower : PrimeWindowCardLower := by
     have h₁ : (m : ℝ) + 1 ≤ q := by exact_mod_cast Nat.succ_le_of_lt hq₁
     have h₂ : (q : ℝ) ≤ 2 * m := by exact_mod_cast hq₂
     exact Finset.mem_Icc.2 ⟨Nat.ceil_le.2 (by linarith), Nat.le_floor (by linarith)⟩
-  exact (AuxiliaryTheory.PrimeCoordinates.InfiniteDepthScaling.pow_nine_le_card_dyadicPrimes hIndexJ (by linarith)).trans
+  exact (AuxiliaryTheory.PrimeCoordinates.InfiniteDepthScaling.pow_nine_le_card_dyadicPrimes hJLower (by linarith)).trans
     (Nat.cast_le.2 (Finset.card_le_card hsub))
 
 theorem prime_window_avoid_of_card : PrimeWindowAvoidOfCard := by
-  intro hW J hIndexJ B hB
-  have h₁ : (1 : ℝ) ≤ J := le_trans (by norm_num) hIndexJ
+  intro hW J hJLower B hB
+  have h₁ : (1 : ℝ) ≤ J := le_trans (by norm_num) hJLower
   have hJPowTenPos : (0 : ℝ) < J ^ 10 := by positivity
   refine ⟨?_, fun P hP => ?_⟩
-  · have hr : (primeDivisors J : ℝ) ≤ ((scalePrimes J \ B).card : ℝ) + B.card := by
+  · have hr : (primeCountDyadicTen J : ℝ) ≤ ((scalePrimes J \ B).card : ℝ) + B.card := by
       rw [← window_card_eq]
       exact_mod_cast Finset.card_le_card_sdiff_add_card
     have h₄ : (3 : ℝ) ≤ J ^ 4 := le_trans (by linarith) (le_self_pow₀ h₁ (by norm_num))
     have h₅ : 3 * J ^ 5 ≤ J ^ 9 :=
       calc 3 * J ^ 5 ≤ J ^ 4 * J ^ 5 := by gcongr
         _ = J ^ 9 := by ring
-    linarith [hW J hIndexJ]
+    linarith [hW J hJLower]
   · obtain ⟨hc, hA, hB₂⟩ := bounds_of_mem2 hP
     refine ⟨hA, hB₂, hc, ?_⟩
     have hl : Real.log 2 ≤ Real.log J := Real.log_le_log (by norm_num) (by linarith)

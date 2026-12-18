@@ -21,11 +21,11 @@ def leftRightDotProduct (l : SymplecticIndex g → ℤ) : ℤ := (l ∘ .inl) �
 def finiteIndex (c : LayeredIndex g M) : SymplecticIndex g → ℤ := fun i => (c i : ℕ)
 def pairSupportIndicator (o : UpperIndex r) : Fin r → ℤ := fun j => o.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then 1 else 0
 
-theorem castQ_pairVector_eq_castZ (o : UpperIndex r) : ratVecToReal (mul_vec_eq_of_cm_fixed_torsion o) = intVecToReal (pairSupportIndicator o) := by
+theorem castQ_pairVector_eq_castZ (o : UpperIndex r) : ratVecToReal (pairIndicator o) = intVecToReal (pairSupportIndicator o) := by
   funext j
   rcases o with _ | p
-  · simp [ratVecToReal, mul_vec_eq_of_cm_fixed_torsion, intVecToReal, pairSupportIndicator]
-  · simp only [ratVecToReal, mul_vec_eq_of_cm_fixed_torsion, intVecToReal, pairSupportIndicator, Option.elim]; split_ifs <;> simp
+  · simp [ratVecToReal, pairIndicator, intVecToReal, pairSupportIndicator]
+  · simp only [ratVecToReal, pairIndicator, intVecToReal, pairSupportIndicator, Option.elim]; split_ifs <;> simp
 
 theorem intCast_mulVec5 {κ ι : Type} [Fintype κ] (A : Matrix ι κ ℤ) (v : κ → ℤ) :
     intVecToReal (A *ᵥ v) = realMatrix (A.map Int.cast) *ᵥ intVecToReal v := by
@@ -138,7 +138,7 @@ theorem exists_theta_transformation_permutation (hL : ThetaTransformationLaw) (h
   push_cast; field_simp; ring
 
 theorem levelTheta_transform_of_proportional (hL : ThetaTransformationLaw) (hF : RelativeScaledBasisBound) (hM : 0 < M) (h4 : 4 ∣ M) {γ : SubFamily g} (hc : CongruentMod (2 * M) γ.1 1) {τ : CoordinateFamily g}
-    (hτ : τ ∈ siegelProof g) {κ : ℂ} (hκ : bound_of_combined_polynomial_families M (act2 γ.1 τ) = κ • bound_of_combined_polynomial_families M τ) (y : SymplecticIndex g → ℝ) :
+    (hτ : τ ∈ siegelProof g) {κ : ℂ} (hκ : thetaConstantAtLevel M (act2 γ.1 τ) = κ • thetaConstantAtLevel M τ) (y : SymplecticIndex g → ℝ) :
     eval2 M (act2 γ.1 τ) (toR (intToRat γ.1) *ᵥ y) = κ • eval2 M τ y := by
   obtain ⟨e, he0, he⟩ := hL g γ
   obtain ⟨s, hs, H⟩ := he τ hτ

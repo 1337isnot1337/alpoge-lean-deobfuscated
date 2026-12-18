@@ -1,7 +1,7 @@
 /- Reading edition
-Produces, using the successor function as a computable witness, a bound statement for the
-given family of polynomial data, with the precise conclusion depending on a predicate not
-shown here.
+Prove the local matrix approximation bound over a number field. Bounded
+lattice approximation gives a change of basis and a denominator. The
+successor function is a computable witness for the required size estimate.
 -/
 
 import P.Hypersurfaces.E.EffectiveFormBoundsAndCertificates

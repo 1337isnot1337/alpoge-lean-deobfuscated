@@ -21,23 +21,23 @@ open MetricCone PartitionPath ValuedLattice
 
 variable {I : Finset CoordSlot} {x x' : PartitionPath CoordSlot}
 
-theorem pull_top_path (k : ℕ) : (topPath : PartitionPath CoordSlot).pull k = topPath := by
+theorem pull_top_path (k : ℕ) : (zeroPath : PartitionPath CoordSlot).pull k = zeroPath := by
   funext t
-  simp only [PartitionPath.pull, PartitionPath.topPath, PartitionPath.F]
+  simp only [PartitionPath.pull, PartitionPath.zeroPath, PartitionPath.F]
   split_ifs
   · rfl
   all_goals exact Setoid.ext fun _ _ => by simp [Setoid.comap_rel]
 
-theorem imported_chain_pull (hx : x.ImportedChain) (k : ℕ) : (x.pull k).ImportedChain :=
+theorem imported_chain_pull (hx : x.IsPosAdapted) (k : ℕ) : (x.pull k).IsPosAdapted :=
   (pull_chain_and_adapted k hx hx.1.choose_spec).1
 
 private theorem comparable_self_aux {N : Type} [SizedIndex N] [DecidableEq N] {I : Finset N} {y : PartitionPath N}
-    (h : y.Adapted2 I) : Comparable3 I y y := by
+    (h : y.AdaptedTo I) : ComparableOn I y y := by
   simpa only [h.lift_zero] using (h.compatible_lifts_and_steps le_rfl le_rfl).1
 
-theorem comparable_self2 (h : x.Adapted2 I) : Comparable3 I x x := comparable_self_aux h
+theorem comparable_self2 (h : x.AdaptedTo I) : ComparableOn I x x := comparable_self_aux h
 
-theorem tendsto_norm_pull (hx : x.ImportedChain) : Tendsto (fun k => (x.pull k).norm) atTop (𝓝 x.norm) := by
+theorem tendsto_norm_pull (hx : x.IsPosAdapted) : Tendsto (fun k => (x.pull k).norm) atTop (𝓝 x.norm) := by
   obtain ⟨I, hI⟩ := hx.1
   have lim := (tendsto_quantileInner_pull hx hx (comparable_self2 hI)).sqrt
   rw [← hI.norm_sq_eq_pairing, Real.sqrt_sq (PartitionPath.norm_nonneg2 x)] at lim
@@ -62,14 +62,14 @@ variable (m : PointModel BinaryIndex)
 
 def limitFiltration (x : PartitionPath CoordSlot) : m.M.F := limUnder atTop fun k => m.F (x.pull k)
 
-theorem tendsto_filtration_pull (hx : x.ImportedChain) : Tendsto (fun k => m.F (x.pull k)) atTop (𝓝 (limitFiltration m x)) :=
+theorem tendsto_filtration_pull (hx : x.IsPosAdapted) : Tendsto (fun k => m.F (x.pull k)) atTop (𝓝 (limitFiltration m x)) :=
   tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (m.cauchySeq_map_pull hx))
 
-theorem limit_filtration_top_path : limitFiltration m topPath = m.F topPath := by
+theorem limit_filtration_top_path : limitFiltration m zeroPath = m.F zeroPath := by
   simp only [limitFiltration, pull_top_path]
   exact tendsto_const_nhds.limUnder_eq
 
-private theorem dim_step_eq_gaussian_tail {y : PartitionPath BinaryIndex} (hy : y.ImportedChain) (b : ℝ) :
+private theorem dim_step_eq_gaussian_tail {y : PartitionPath BinaryIndex} (hy : y.IsPosAdapted) (b : ℝ) :
     FiniteRankModel.size2 ((m.F y).step b) = scaledGaussianTail y.norm b := by
   obtain ⟨J, hJSpec⟩ := hy.1
   have h := m.normal J y y hy hy (comparable_self_aux hJSpec) y.norm y.norm 0 hJSpec.norm_sq_eq_pairing
@@ -82,7 +82,7 @@ private theorem dim_step_eq_gaussian_tail {y : PartitionPath BinaryIndex} (hy : 
     simp
   rw [e, measureReal_prod_prod, probReal_univ, mul_one]
 
-theorem val_step_limit_filtration (hx : x.ImportedChain) (ne : x ≠ topPath) (b : ℝ) : val ((limitFiltration m x).step b) =
+theorem val_step_limit_filtration (hx : x.IsPosAdapted) (ne : x ≠ zeroPath) (b : ℝ) : val ((limitFiltration m x).step b) =
     scaledGaussianTail x.norm b := by
   have hm : mass2 (m.M.Sub Unit) = 1 := m.mass
   have hd : x.norm ≠ 0 := fun h => ne ((hx.1.norm_eq_zero_iff2).1 h)
@@ -94,17 +94,17 @@ theorem val_step_limit_filtration (hx : x.ImportedChain) (ne : x ≠ topPath) (b
     exact this.congr fun k => (dim_step_eq_gaussian_tail m (imported_chain_pull hx k) c).symm
 
 structure PathApproximation (y : ℕ → PartitionPath BinaryIndex) (x : PartitionPath CoordSlot) : Prop where
-  chain : x.ImportedChain
+  chain : x.IsPosAdapted
   tendsto : Tendsto (fun k => m.F (y k)) atTop (𝓝 (limitFiltration m x))
-  zero : x = topPath → ∀ k, y k = topPath
+  zero : x = zeroPath → ∀ k, y k = zeroPath
 
-theorem pull_path_approximation (hx : x.ImportedChain) : PathApproximation m (fun k => x.pull k) x :=
+theorem pull_path_approximation (hx : x.IsPosAdapted) : PathApproximation m (fun k => x.pull k) x :=
   ⟨hx, tendsto_filtration_pull m hx, fun h k => by rw [h, pull_top_path]⟩
 
 variable {m} in
 theorem PathApproximation.tendsto_dist {y : ℕ → PartitionPath BinaryIndex} (h : PathApproximation m y x) (b : ℝ) :
     Tendsto (fun k => dist2 ((m.F (y k)).step b) ((limitFiltration m x).step b)) atTop (𝓝 0) := by
-  by_cases hz : x = PartitionPath.topPath
+  by_cases hz : x = PartitionPath.zeroPath
   · subst hz
     simp only [h.zero rfl, limit_filtration_top_path, valDist_self, tendsto_const_nhds]
   have hd : x.norm ≠ 0 := fun e => hz ((h.chain.1.norm_eq_zero_iff2).1 e)
@@ -115,7 +115,7 @@ theorem PathApproximation.tendsto_dist {y : ℕ → PartitionPath BinaryIndex} (
   rw [e]
   exact (continuous_at_scaled_gaussian_tail hd b).comp (continuousAt_const.prodMk continuousAt_id)
 
-theorem exists_renamings_approximating_move {κ : Type} [Finite κ] {x : κ → PartitionPath CoordSlot} (hx : ∀ i, (x i).ImportedChain)
+theorem exists_renamings_approximating_move {κ : Type} [Finite κ] {x : κ → PartitionPath CoordSlot} (hx : ∀ i, (x i).IsPosAdapted)
     {g : Equiv.Perm (Config CoordSlot)} (hg : IsLocalRenaming g) : ∃ h : ℕ → Equiv.Perm (Config BinaryIndex),
       (∀ k, IsLocalRenaming (h k)) ∧ ∀ i,
           PathApproximation m (fun k => ((x i).pull k).move (h k)) ((x i).move g) := by
@@ -123,11 +123,11 @@ theorem exists_renamings_approximating_move {κ : Type} [Finite κ] {x : κ → 
   obtain ⟨I, hI⟩ := exists_common_support x fun i => (hx i).1
   obtain ⟨h, hh, lim⟩ := m.exists_localRenaming_pull_tendsto (hI₀.mono (Finset.subset_union_left (s₂ := I)))
   refine ⟨h, hh, fun i => ?_⟩
-  have hxg : ((x i).move g).ImportedChain := chainClosure_importedChain.move (hx i) ⟨I₀, hI₀⟩
+  have hxg : ((x i).move g).IsPosAdapted := chainClosure_importedChain.move (hx i) ⟨I₀, hI₀⟩
   refine ⟨hxg, (tendsto_filtration_pull m hxg).congr_dist
       (lim (x i) (hx i) ((hI i).mono2 Finset.subset_union_right)), ?_⟩
   intro e k
-  have : x i = topPath := ((hx i).1.norm_eq_zero_iff2).1 (by
+  have : x i = zeroPath := ((hx i).1.norm_eq_zero_iff2).1 (by
     rw [← (hx i).1.norm_move ⟨I₀, hI₀⟩, e, norm_zero2])
   simp only [this, pull_top_path, move_zero]
 
@@ -144,7 +144,7 @@ theorem tendsto_column_span_dimension {ρ κ : Type} [Fintype ρ] [Fintype κ] (
 
 theorem column_span_dimension_move {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (x : κ → PartitionPath CoordSlot)
     (a : κ → ℝ)
-    (g : Equiv.Perm (Config CoordSlot)) (hx : ∀ i, (x i).ImportedChain) (hg : IsLocalRenaming g) :
+    (g : Equiv.Perm (Config CoordSlot)) (hx : ∀ i, (x i).IsPosAdapted) (hg : IsLocalRenaming g) :
     FiniteRankModel.size2 (columnSpan v fun i => (limitFiltration m ((x i).move g)).step (a i)) =
       FiniteRankModel.size2 (columnSpan v fun i => (limitFiltration m (x i)).step (a i)) := by
   obtain ⟨h, hh, ap⟩ := exists_renamings_approximating_move m hx hg
@@ -178,9 +178,9 @@ private theorem tendsto_zero_of_le_add {f g h : ℕ → ℝ} (hf : ∀ k, 0 ≤ 
   rw [add_zero] at lim
   exact squeeze_zero hf le lim
 
-private theorem tendsto_dist_eval_lattice_expr {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.ImportedChain} × ℝ) ι) :
-    Tendsto (fun k => dist2 (w.eval (M := m.M.toSubmoduleModel) (stepAt PartitionPath.ImportedChain fun x => m.F (x.pull k)))
-      (w.eval (stepAt PartitionPath.ImportedChain (limitFiltration m)))) atTop (𝓝 0) := by
+private theorem tendsto_dist_eval_lattice_expr {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.IsPosAdapted} × ℝ) ι) :
+    Tendsto (fun k => dist2 (w.eval (M := m.M.toSubmoduleModel) (stepAt PartitionPath.IsPosAdapted fun x => m.F (x.pull k)))
+      (w.eval (stepAt PartitionPath.IsPosAdapted (limitFiltration m)))) atTop (𝓝 0) := by
   induction w with
   | gen p => exact (pull_path_approximation m p.1.2).tendsto_dist p.2
   | bot ι => simp only [LatticeExpr.eval, valDist_self, tendsto_const_nhds]
@@ -191,16 +191,16 @@ private theorem tendsto_dist_eval_lattice_expr {ι : Type} [Fintype ι] (w : Lat
   | map t w ih => exact squeeze_zero (fun _ => valDist_nonneg _ _) (fun _ => FiniteRankModel.dist_map_le2 t _ _) ih
   | comap t w ih => exact squeeze_zero (fun _ => valDist_nonneg _ _) (fun _ => FiniteRankModel.dist_comap_le t _ _) ih
 
-theorem tendsto_dim_of_limit {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.ImportedChain} × ℝ) ι) :
+theorem tendsto_dim_of_limit {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.IsPosAdapted} × ℝ) ι) :
     Tendsto (fun k => FiniteRankModel.size2 (M := m.M)
-        (w.eval (stepAt PartitionPath.ImportedChain fun x => m.F (x.pull k)))) atTop
-      (𝓝 (FiniteRankModel.size2 (M := m.M) (w.eval (stepAt PartitionPath.ImportedChain (limitFiltration m))))) := by
+        (w.eval (stepAt PartitionPath.IsPosAdapted fun x => m.F (x.pull k)))) atTop
+      (𝓝 (FiniteRankModel.size2 (M := m.M) (w.eval (stepAt PartitionPath.IsPosAdapted (limitFiltration m))))) := by
   rw [tendsto_iff_dist_tendsto_zero]
   exact squeeze_zero (fun _ => dist_nonneg) (fun k => (Real.dist_eq _ _).trans_le (by
     rw [← FiniteRankModel.val_eq_dim, ← FiniteRankModel.val_eq_dim]; exact abs_val_sub_le_dist2 _ _)) (tendsto_dist_eval_lattice_expr m w)
 
 theorem quantile_gram_factorization {N : Type} [SizedIndex N] [DecidableEq N] {I : Finset N} {x x' : PartitionPath N}
-    (hc : Comparable3 I x x') : x.norm ^ 2 = quantileInner I x x ∧ x.norm * (quantileInner I x x' / x.norm) =
+    (hc : ComparableOn I x x') : x.norm ^ 2 = quantileInner I x x ∧ x.norm * (quantileInner I x x' / x.norm) =
         quantileInner I x x' ∧
       (quantileInner I x x' / x.norm) ^ 2 + √(quantileInner I x' x' - (quantileInner I x x' / x.norm) ^ 2) ^ 2 =
           quantileInner I x' x' := by
@@ -209,11 +209,11 @@ theorem quantile_gram_factorization {N : Type} [SizedIndex N] [DecidableEq N] {I
   rw [← Real.sqrt_sq (PartitionPath.norm_nonneg2 x), hA]
   exact gram_factorization_of_sq_le_mul (hA ▸ sq_nonneg _) (hC ▸ sq_nonneg _) (pairing_sq_le_mul_self hc.1 hc.2.1)
 
-theorem tendsto_normalized_quantile_inner (hx : x.ImportedChain) (hx' : x'.ImportedChain) (hc : Comparable3 I x x') :
+theorem tendsto_normalized_quantile_inner (hx : x.IsPosAdapted) (hx' : x'.IsPosAdapted) (hc : ComparableOn I x x') :
     Tendsto (fun k => quantileInner (CoordSlot.bitIndices k I) (x.pull k) (x'.pull k) / (x.pull k).norm) atTop
       (𝓝 (quantileInner I x x' / x.norm)) := by
   by_cases h0 : x.norm = 0
-  · obtain rfl : x = topPath := (hx.1.norm_eq_zero_iff2).1 h0
+  · obtain rfl : x = zeroPath := (hx.1.norm_eq_zero_iff2).1 h0
     simp only [pull_top_path, norm_zero2, div_zero]
     exact tendsto_const_nhds
   · exact (tendsto_quantileInner_pull hx hx' hc).div (tendsto_norm_pull hx) h0
@@ -227,7 +227,7 @@ private theorem tendsto_val_inf_of_dist {L : Type*} [Lattice L] [ValuedLattice L
     (fun k => ((Real.dist_eq _ _).trans_le (abs_val_sub_le_dist2 _ _)).trans
         (dist_inf_inf_le_add3 _ _ _ _)) hU hV
 
-theorem gaussian_step_intersections_limit : GaussianStepIntersections PartitionPath.ImportedChain (limitFiltration m) := by
+theorem gaussian_step_intersections_limit : GaussianStepIntersections PartitionPath.IsPosAdapted (limitFiltration m) := by
   intro I x x' hx hx' hc p q r hp hq hr a b
   obtain ⟨c₁, c₂, c₃⟩ := quantile_gram_factorization hc
   rw [← gaussianPair_quadrant, gaussian_pair_eq_of_covariance_eq (hp.trans c₁.symm) (hq.trans c₂.symm)
@@ -252,9 +252,9 @@ theorem gaussian_step_intersections_limit : GaussianStepIntersections PartitionP
   rw [← law, Filtration2.jointMeasure_Ici_prod_Ici]
   rfl
 
-theorem limit_filtration_add_of_disjoint (I I' : Finset CoordSlot) (x x' : PartitionPath CoordSlot) (hx : x.ImportedChain) (hx' : x'.ImportedChain)
-    (on : x.Adapted2 I)
-    (hOnOther : x'.Adapted2 I') (hd : Disjoint I I') : limitFiltration m (x.add x') = limitFiltration m x ⊞₂ limitFiltration m x' := by
+theorem limit_filtration_add_of_disjoint (I I' : Finset CoordSlot) (x x' : PartitionPath CoordSlot) (hx : x.IsPosAdapted) (hx' : x'.IsPosAdapted)
+    (on : x.AdaptedTo I)
+    (hOnOther : x'.AdaptedTo I') (hd : Disjoint I I') : limitFiltration m (x.add x') = limitFiltration m x ⊞₂ limitFiltration m x' := by
   refine tendsto_nhds_unique (tendsto_filtration_pull m (chainClosure_importedChain.add hx hx' on hOnOther hd)) ?_
   refine ((MetricCone.continuous_box.tendsto _).comp
       ((tendsto_filtration_pull m hx).prodMk_nhds (tendsto_filtration_pull m hx'))).congr
@@ -263,7 +263,7 @@ theorem limit_filtration_add_of_disjoint (I I' : Finset CoordSlot) (x x' : Parti
   obtain ⟨c', o'⟩ := pull_chain_and_adapted k hx' hOnOther
   rw [Function.comp_apply, pull_add, m.add _ _ _ _ c c' o o' (disjoint_binary_index_sets k hd k)]
 
-theorem disjoint_dimension_product_limit : DisjointDimensionProduct PartitionPath.ImportedChain (limitFiltration m) := by
+theorem disjoint_dimension_product_limit : DisjointDimensionProduct PartitionPath.IsPosAdapted (limitFiltration m) := by
   intro I I' hd ι κ _ _ S T hS hT
   obtain ⟨w, rfl, hw⟩ := exists_expr_of_generated hS
   obtain ⟨w', rfl, hw'⟩ := exists_expr_of_generated hT
@@ -271,8 +271,8 @@ theorem disjoint_dimension_product_limit : DisjointDimensionProduct PartitionPat
   have lim := tendsto_dim_of_limit m v
   simp only [hvSpec] at lim
   refine tendsto_nhds_unique lim (((tendsto_dim_of_limit m w).mul (tendsto_dim_of_limit m w')).congr fun k => ?_)
-  have steps : ∀ {J : Finset CoordSlot} (x : PartitionPath CoordSlot) (a : ℝ), x.ImportedChain → x.Adapted2 J →
-      (m.F (x.pull k)).step a ∈ supportedSteps PartitionPath.ImportedChain m.F (CoordSlot.bitIndices k J) := fun x a hx on =>
+  have steps : ∀ {J : Finset CoordSlot} (x : PartitionPath CoordSlot) (a : ℝ), x.IsPosAdapted → x.AdaptedTo J →
+      (m.F (x.pull k)).step a ∈ supportedSteps PartitionPath.IsPosAdapted m.F (CoordSlot.bitIndices k J) := fun x a hx on =>
     ⟨x.pull k, a, imported_chain_pull hx k, (pull_chain_and_adapted k hx on).2, rfl⟩
   exact (m.prod _ _ (disjoint_binary_index_sets k hd k) _ _ (hw m.M _ _ steps) (hw' m.M _ _ steps)).symm
 

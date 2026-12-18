@@ -141,10 +141,10 @@ def centeredValuationExists : Prop := forallModelContraction fun N _ _ _ _ K _ O
   BirationalCase2.IsHomogeneousGenericPoint I x → ∃ V, IsCenteredValuation J x V
 
 def derivationsPreserveValuation : Prop := forallModelContraction fun N n _ _ _ K _ O I J => ∀ (R : Type) [Field R] [Algebra K R] (x : Fin N → R) V
-  (y : Fin n → R) (D : Fin n → Derivation K R R), BirationalCase2.IsHomogeneousGenericPoint I x → IsCenteredValuation J x V → UniformBounds2.hFLe3 y D → JacobianValuationBound O V D
+  (y : Fin n → R) (D : Fin n → Derivation K R R), BirationalCase2.IsHomogeneousGenericPoint I x → IsCenteredValuation J x V → UniformBounds2.TranscendenceBasisWithDualDerivations y D → JacobianValuationBound O V D
 
 def uniqueValuationGeneralType : Prop := ∀ (n : ℕ) (K R : Type) [Field K] [CharZero K] [Field R] [Algebra K R] (O : ValuationSubring K)
-  (V : Bool → ValuationSubring R) (y : Fin n → R) (D : Fin n → Derivation K R R), UniformBounds2.hFLe3 y D → GT.GeneralType2 K R →
+  (V : Bool → ValuationSubring R) (y : Fin n → R) (D : Fin n → Derivation K R R), UniformBounds2.TranscendenceBasisWithDualDerivations y D → GT.GeneralType2 K R →
   (∀ i, (V i).comap (algebraMap K R) = O ∧ JacobianValuationBound O (V i) D ∧
     ∀ w, ∃ c, (V i).valuation w = (V i).valuation (algebraMap K R c)) → V true = V false
 

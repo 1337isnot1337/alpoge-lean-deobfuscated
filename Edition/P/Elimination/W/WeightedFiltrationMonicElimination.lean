@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a multiplicative weighted filtration and uses its stabilization modulo an ideal
-to obtain a monic polynomial in the parameter belonging to that ideal.
+Defines weightedFiltration and proves exists_monic_of_filtration_reduction.
+Stabilization mod I makes the quotient finite over O, yielding monic p with C p in I.
 -/
 
 import Mathlib
@@ -235,7 +235,7 @@ private theorem filtration_le_generator_span_pow [Fintype φ] (hu : ∀ v, 0 < u
     _ ≤ V ^ y := pow_le_pow_right' h1 hDegreeAddLe
 
 theorem exists_monic_of_filtration_reduction [Fintype φ] (a : φ → ℕ) (s : ℕ)
-    (I : Ideal (MvPolynomial φ (Polynomial O))) (hg : 0 < g) (ha : ∀ v, a v * u v = g) (hDataZ : Z.FG)
+    (I : Ideal (MvPolynomial φ (Polynomial O))) (hg : 0 < g) (ha : ∀ v, a v * u v = g) (hZFG : Z.FG)
     (hs : (Submodule.span O (Set.range fun v => (X v ^ a v : MvPolynomial φ (Polynomial O))) ⊔ Z) ^ (s + 1) ≤
       I.restrictScalars O ⊔ weightedFiltration u g Z ((s + 1) * g - 1))
     (hz : ∃ y, (C Polynomial.X : MvPolynomial φ (Polynomial O)) ∈ weightedFiltration u g Z y) :
@@ -247,7 +247,7 @@ theorem exists_monic_of_filtration_reduction [Fintype φ] (a : φ → ℕ) (s : 
     omega
   set N := s * g + ∑ v, (a v - 1) * u v
   set V := (Submodule.span O (insert 1 (Set.range X)) ⊔ Z : Submodule O (MvPolynomial φ (Polynomial O)))
-  have hV : (V ^ N).FG := ((Submodule.fg_span ((Set.finite_range _).insert 1)).sup hDataZ).pow N
+  have hV : (V ^ N).FG := ((Submodule.fg_span ((Set.finite_range _).insert 1)).sup hZFG).pow N
   have htop : (V ^ N).map (Ideal.Quotient.mkₐ O I).toLinearMap = ⊤ := by
     refine eq_top_iff.2 fun x _ => ?_
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mkₐ_surjective O I x

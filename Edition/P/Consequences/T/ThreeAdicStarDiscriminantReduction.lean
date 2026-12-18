@@ -68,14 +68,14 @@ private lemma three_prime_not_dvd_four_or_sixteen : Prime ((3 : ℕ) : ℤ_[3]) 
     exact (dvd_add_right (dvd_mul_right _ _)).1 h
 
 theorem three_adic_star_disc_of_b8_order : ThreeTypeIStarBoundsOfB8 := by
-  intro hThreePrime n W hW h
+  intro hb8Order n W hW h
   obtain ⟨hq, h4, hNotDvd⟩ := three_prime_not_dvd_four_or_sixteen
   rcases n with _ | n
   · obtain ⟨hc, hd⟩ := hW
     refine hd (hq.pow_dvd_of_dvd_mul_left 7 hNotDvd ?_)
     simpa using dvd_sub ((pow_dvd_pow _ (by omega)).trans h) (pow_seven_dvd_disc_sub_cubic hc)
   obtain ⟨⟨⟨h₁, h₂, h₃, h₄, h₆⟩, h₂'⟩, hExtra⟩ := hW
-  obtain ⟨hAuxBound, hInvPow8⟩ := hThreePrime 3 W (n + 1) (by omega) ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, h₂'⟩ hExtra
+  obtain ⟨hAuxBound, hInvPow8⟩ := hb8Order 3 W (n + 1) (by omega) ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, h₂'⟩ hExtra
   set q : ℤ_[3] := ((3 : ℕ) : ℤ_[3])
   have hb2 : q ^ 1 ∣ W.b₂ ∧ ¬ q ^ (1 + 1) ∣ W.b₂ := by
     rw [b₂, sq]

@@ -71,7 +71,7 @@ theorem SumHeightRestricts.fixedMultiplicityTensor {B : ι → (∀ v, X v) → 
   obtain ⟨g, hg⟩ := exists_fiber_reindex_bigTensor ω B
   have hj : ∑ i, count2 ω i = j := by simpa using sum_count_mul ω fun _ => 1
   refine ((((SumHeightRestricts.bigTensor fun i => h i (count2 ω i)).trans_intRestricts
-    (intRestricts_bigTensor_pow_pair S T (count2 ω) a c)).intRestricts_trans ((heightRestricts_tensorPow_of_le hS ((sum_count_mul ω a).trans_le hα)).tensor2
+    (intRestricts_bigTensor_pow_pair S T (count2 ω) a c)).trans_height_restriction ((heightRestricts_tensorPow_of_le hS ((sum_count_mul ω a).trans_le hα)).tensor2
     (heightRestricts_tensorPow_of_le hT ((sum_count_mul ω c).trans_le hβ)))).sub2 g hg).mono
     (by rw [prod_mul_distrib, ← Real.exp_sum, ← mul_sum, ← Nat.cast_sum, hj])
     (by rw [prod_pow_eq_pow_sum, hj])

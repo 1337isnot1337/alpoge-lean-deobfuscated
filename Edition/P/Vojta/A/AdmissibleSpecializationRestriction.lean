@@ -1,6 +1,8 @@
 /- Reading edition
-Derives a logarithmic lower bound on the height budget and preserves admissibility when
-restricting the terminal level under compatible dimension assumptions.
+Proves the imported `AdmissibleSpecializationRestriction` statement by assembling its conclusion
+from assumed data: nonnegativity of `log X`, from `2 ≤ X`, and coefficient monotonicity transfer
+the assumed logarithmic bound to the required bounds, while monotonicity of `size` transfers the
+`SmallHeight` hypothesis to the larger size parameter. No logarithmic lower bound is derived here.
 -/
 
 module
@@ -34,10 +36,10 @@ open AdmissibleSpecializationRestriction in
 theorem admissible_specialization_restrict : AdmissibleSpecializationRestriction := by
   intro F _ 𝒢 a X L L' J hD
   obtain ⟨_, _, _, hX, m, hm, hH⟩ := hD
-  have hXAux := log_nat_nonneg_of_two_le hX
+  have hLogXNonneg := log_nat_nonneg_of_two_le hX
   refine ⟨?_, fun a₁ L₁ L₁' hs ha hL hL' ↦ ⟨hs, ha, hL, hX, m, ?_, ?_⟩⟩
-  · exact (nat_cast_mul_le_mul_of_nonneg (Nat.pow_le_pow_left (by omega) _) hXAux).trans hm
-  · exact (nat_cast_mul_le_mul_of_nonneg (Nat.pow_le_pow_right (by omega) (size_mono hL')) hXAux).trans hm
-  · exact fun H hNonzero hMem ↦ hH H hNonzero (polynomial_bound_mono_left (size_mono hL') hMem)
+  · exact (nat_cast_mul_le_mul_of_nonneg (Nat.pow_le_pow_left (by omega) _) hLogXNonneg).trans hm
+  · exact (nat_cast_mul_le_mul_of_nonneg (Nat.pow_le_pow_right (by omega) (size_mono hL')) hLogXNonneg).trans hm
+  · exact fun H hNonzero hSmallHeight ↦ hH H hNonzero (polynomial_bound_mono_left (size_mono hL') hSmallHeight)
 
 end ArithmeticCore.V.AtlasAssembly

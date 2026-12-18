@@ -12,8 +12,8 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.LevelStructure4
 open PureShimura2 MixedDatum Filter Topology MvPolynomial Matrix Metric
-open Siegel2 (CoordinateFamily Orthogonal2)
-open Siegel2.F (coordForm formsOver ImportedModel compare_of_coordinate_dependence embed2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
+open Siegel2.F (coordForm formsOver ImportedModel pointClosureOver embed2)
 open MixedShimura2 (co siegelBlockMatrices ThetaFamilyStructure)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {κ : Type} [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝒯 : Finset (Finset κ)}
@@ -27,10 +27,10 @@ theorem _root_.MixedCoordinateModels.countable_field_slice_growth_bound {level8 
   have hW := (((l1 g r B).2 l x).2 n).2.1
   have : Countable (SquareMatrix B.E.n ℤ) := inferInstanceAs (Countable (Fin B.E.n → Fin B.E.n → ℤ))
   have : Countable (IntGL B.E.n) := Units.val_injective.countable
-  refine exists_countable_subfield_rank_le a.G a.k normExponent hW (fun η : B.E.level2 3 => {z | z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1 ∧ B.flipFirstBlock z ∈ act2 η.1 '' B.E.scheme_bound_of_auxiliary_inputs (MixedShimura3.L.ignoreExtra l) (B.flipFirstBlock x)})
+  refine exists_countable_subfield_rank_le a.G a.k normExponent hW (fun η : B.E.level2 3 => {z | z.1 ∈ MixedShimura2.lieLocus l.1 x.1 ∧ B.flipFirstBlock z ∈ act2 η.1 '' B.E.subspaceSlice (MixedShimura3.L.ignoreExtra l) (B.flipFirstBlock x)})
     (fun η => ?_) fun z hz => ?_
   · obtain ⟨t1, t2, hTSpec⟩ := PureShimura2.PrimeFiltrationFamily.translateWitt y.lv y.map_arithmeticAction2 (((y.lv B.E 3).1 η.1).1 η.2).1 n'
-    by_cases ne : ∃ p : B.P r, p.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1 ∧ B.flipFirstBlock p ∈ act2 η.1 '' B.E.scheme_bound_of_auxiliary_inputs (MixedShimura3.L.ignoreExtra l) (B.flipFirstBlock x)
+    by_cases ne : ∃ p : B.P r, p.1 ∈ MixedShimura2.lieLocus l.1 x.1 ∧ B.flipFirstBlock p ∈ act2 η.1 '' B.E.subspaceSlice (MixedShimura3.L.ignoreExtra l) (B.flipFirstBlock x)
     swap
     · exact ⟨0, Nat.zero_le _, ∅, fun _ => x, fun z h => (ne ⟨z, h⟩).elim, fun _ h => h.elim⟩
     obtain ⟨p, p1, p2⟩ := ne
@@ -53,7 +53,7 @@ theorem _root_.MixedCoordinateModels.countable_field_slice_growth_bound {level8 
     have := hz.2 _ ⟨k, rename (·, i) P, p.rename_isHomogeneous, fun _ => trivial, rfl⟩ fun w hw => (ev w).trans
       (mul_eq_zero_of_right _ (((Set.ext_iff.1 e w.1).1 ⟨1, one_mem _, _, hw.1, (MixedShimura2.arithmeticAction_one_apply _).symm⟩).2 _ hf))
     exact (mul_eq_zero.1 ((ev z).symm.trans this)).resolve_left (pow_ne_zero _ hi)⟩
-  have hStateRel : Orthogonal2 (stateAt (co M) θ ((T', z.2) : B.P r)) (stateAt (co M) θ z) :=
+  have hStateRel : NonzeroScalarProportional (stateAt (co M) θ ((T', z.2) : B.P r)) (stateAt (co M) θ z) :=
     stateAt_proportional_of_both (by rw [e']; exact ((b.mem γ).1 u).2 _ h'.1) ⟨1, one_ne_zero, (one_smul _ _).symm⟩
   obtain ⟨_, ϑ, 𝒱, s'⟩ := y.base B.E 3 three_pos dvd_rfl
   obtain ⟨-, η, hη, v, hWitness, e⟩ := closure_subset_of_closed2 (((q ⊤).1 _).1 (hcLe2 r 𝔲 𝒟 base_ad_cube_mul_vec B κ θ 𝒯 s _ ((y.hPrimeCase B.E 3 _ ϑ 𝒱 three_pos dvd_rfl s' _).1
@@ -70,7 +70,7 @@ theorem _root_.MixedCoordinateModels.slice_dimension_reduction {level8 : ℕ} (l
   obtain ⟨⟨Ω, Φ, op, hPhiCont, z, -, im, hAnalytic2, inj, -⟩, -⟩ := routing_lower_bound g r B l x n
   obtain ⟨-, hW, hImSub, -⟩ := ((l1 g r B).2 l x).2 n
   have hImageSub : Φ '' Ω ⊆ B.X r := im.le.trans hW
-  have hOrbitSub : MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x) ⊆ B.X r := by
+  have hOrbitSub : MixedDatum.levelOrbit M (pairedLocus l x) ⊆ B.X r := by
     rintro _ ⟨γ, u, δ, v, w, hw, rfl⟩
     obtain ⟨l', n', e, -⟩ := exists_transported_lie a y t base_ad_cube_mul_vec u v n
     exact (((l1 g r B).2 _ _).2 n').2.1 (e.le ⟨w, hw, rfl⟩)
@@ -85,16 +85,16 @@ theorem _root_.MixedCoordinateModels.slice_dimension_reduction {level8 : ℕ} (l
       obtain ⟨w, hw, -, o⟩ := exists_mutual_orbit_mem a hW hq.1
       exact ⟨w, hw, projectively_equivalent_trans ((sector_and_auxiliary_inputs b s (hW hw) (s1 hq.2)).2 o) (proportional_of_chart_eq q0 h0 e)⟩
   obtain ⟨hSubvariety2, fl, -⟩ := F K₀ c₀ r₀
-  have e : domainActionMatrix (B.X r) (stateAt (co M) θ) (scheme_bound_of_auxiliary_inputs l x) = MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x) := Set.Subset.antisymm
+  have e : domainActionMatrix (B.X r) (stateAt (co M) θ) (pairedLocus l x) = MixedDatum.levelOrbit M (pairedLocus l x) := Set.Subset.antisymm
     (fun p hp => by
       obtain ⟨w, hw, o⟩ := fl p hp
       exact orbit_hull_mono (Set.singleton_subset_iff.2 hw) ((sector_and_auxiliary_inputs b s (hW hw) hp.1).1 o)) fun p hp => by
       obtain ⟨w, hw, -, o⟩ := exists_mutual_orbit_mem a hW hp
       exact closure_mem_of_proportional ⟨hW hw, fun _ _ h => h w hw⟩ (hOrbitSub hp) ((sector_and_auxiliary_inputs b s (hW hw) (hOrbitSub hp)).2 o)
   rw [e] at hSubvariety2
-  have un : ∀ (l' : B.L r) p, MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l'.1 → scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) p ⊆ scheme_bound_of_auxiliary_inputs l' p := fun _ _ h _ v =>
+  have un : ∀ (l' : B.L r) p, MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l'.1 → pairedLocus (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) p ⊆ pairedLocus l' p := fun _ _ h _ v =>
     ⟨MixedShimura2.locus_mono h _ v.1, MixedShimura3.L.locus_mono bot_le v.2⟩
-  have hRegion : Siegel2.F.Subvariety2 (B.X r) (coordForm (stateAt 𝒟.θ θ)) (MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) := ⟨((q ⊤).1 _).2 ⟨hSubvariety2.1, by
+  have hRegion : Siegel2.F.Subvariety2 (B.X r) (coordForm (stateAt 𝒟.θ θ)) (MixedDatum.levelOrbit M (pairedLocus l x)) := ⟨((q ⊤).1 _).2 ⟨hSubvariety2.1, by
     rintro _ ⟨γ, u', δ, v, w, hw, rfl⟩
     obtain ⟨l', -, e', h⟩ := exists_transported_lie a y t base_ad_cube_mul_vec u' v (hImSub w hw).1
     refine (un l' _ (h _ u)).trans (e'.ge.trans ?_)
@@ -119,7 +119,7 @@ theorem _root_.MixedCoordinateModels.family_criterion_countable_cover {level8 : 
   have hWSub : W ⊆ B.X r := by obtain ⟨⟨T, -, rfl⟩, -⟩ := w; exact fun _ h => h.1
   obtain ⟨x₁, h₁⟩ := w.2.1
   obtain ⟨𝔭, p1, p2⟩ := (a.l.hMatrixInput g r).2.1
-  obtain ⟨_, ⟨⟨l, x, n, u, rfl⟩, hWSubS⟩, m768693⟩ := (a.G.f.hFieldInput _ _ _ _ _ normExponent).1.wf {S | uniformAuxiliaryCoordinateData M 𝔲 S ∧ W ⊆ S}
+  obtain ⟨_, ⟨⟨l, x, n, u, rfl⟩, hWSubS⟩, hMinimal⟩ := (a.G.f.hFieldInput _ _ _ _ _ normExponent).1.wf {S | uniformAuxiliaryCoordinateData M 𝔲 S ∧ W ⊆ S}
     ⟨_, ⟨(𝔭, ⊤), x₁, ⟨(p2 _ (hWSub h₁).1).1.left_combined_of_linear_input a.l, MixedShimura3.L.paired_point_mem_domain (hWSub h₁), fun _ _ _ _ => trivial, fun _ _ => PureShimura2.L.mem_realSpan_top⟩,
       fun A h => (p1 A).2 (((l1 g r B).1 𝔲 𝒟.symm x₁ (hWSub h₁)).2.1.1.2.1 A h), rfl⟩,
       fun v h => mem_orbit_hull ⟨(p2 _ (hWSub h₁).1).2.1.ge (hWSub h).1, MixedShimura3.L.paired_point_mem_domain (hWSub h), PureShimura2.L.mem_realSpan_top⟩⟩ fun S h => (hSubvariety2 S h.1).1
@@ -131,21 +131,21 @@ theorem _root_.MixedCoordinateModels.family_criterion_countable_cover {level8 : 
   have : Countable (Siegel2.SubFamily (g + r)) := Subtype.countable
   have hLx := (((l1 g r B).2 l x).2 n).2.1
   have hKz := (((l1 g r B).2 k z).2 n').2.1
-  have key : ∀ p : MixedShimura2.degree_closure_realization g r M × B.D.level2 M, (scheme_bound_of_auxiliary_inputs l x ∩ modularAction p.1.1 p.2.1 '' scheme_bound_of_auxiliary_inputs k z).Nonempty →
-      uniformAuxiliaryCoordinateData M 𝔲 (MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x ∩ modularAction p.1.1 p.2.1 '' scheme_bound_of_auxiliary_inputs k z)) := fun p ⟨v, h, h'⟩ => by
+  have key : ∀ p : MixedShimura2.degree_closure_realization g r M × B.D.level2 M, (pairedLocus l x ∩ modularAction p.1.1 p.2.1 '' pairedLocus k z).Nonempty →
+      uniformAuxiliaryCoordinateData M 𝔲 (MixedDatum.levelOrbit M (pairedLocus l x ∩ modularAction p.1.1 p.2.1 '' pairedLocus k z)) := fun p ⟨v, h, h'⟩ => by
     obtain ⟨k', m, e, hNeighbor⟩ := exists_transported_lie a y t base_ad_cube_mul_vec p.1.2 p.2.2 n'
     obtain ⟨a1, a2, -⟩ := (((l1 g r B).2 l x).2 n).2.2.1 v h
     obtain ⟨hScaledLe, hTagCapacity, -⟩ := (((l1 g r B).2 k' _).2 m).2.2.1 v (e.le h')
     obtain ⟨c1, c2⟩ := MixedShimura3.L.inf_compatible_and_locus_inter a a1 hScaledLe
     exact ⟨_, v, c1, le_inf u (hNeighbor _ u'), by rw [c2, a2, hTagCapacity, e]⟩
   obtain ⟨_, ⟨p, hp, rfl⟩, c⟩ := PureShimura2.PrimeFiltrationFamily.subset_member_of_countable_cover a.G.f.binaryTag normExponent w ((Set.to_countable
-    {p : MixedShimura2.degree_closure_realization g r M × B.D.level2 M | (scheme_bound_of_auxiliary_inputs l x ∩ modularAction p.1.1 p.2.1 '' scheme_bound_of_auxiliary_inputs k z).Nonempty}).image
-      fun p => MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x ∩ modularAction p.1.1 p.2.1 '' scheme_bound_of_auxiliary_inputs k z)) (by rintro _ ⟨p, hp, rfl⟩; exact (hSubvariety2 _ (key p hp)).1) fun v hWitness => by
+    {p : MixedShimura2.degree_closure_realization g r M × B.D.level2 M | (pairedLocus l x ∩ modularAction p.1.1 p.2.1 '' pairedLocus k z).Nonempty}).image
+      fun p => MixedDatum.levelOrbit M (pairedLocus l x ∩ modularAction p.1.1 p.2.1 '' pairedLocus k z)) (by rintro _ ⟨p, hp, rfl⟩; exact (hSubvariety2 _ (key p hp)).1) fun v hWitness => by
     obtain ⟨p, hp, o, o'⟩ := exists_mutual_orbit_mem a hLx (hWSubS hWitness)
     obtain ⟨γ, h1, δ, h2, q, hq, e⟩ := orbit_is_invariant_family a hKz (orbit_hull_mono (Set.singleton_subset_iff.2 (hZMem hWitness)) o)
-    have m : p ∈ scheme_bound_of_auxiliary_inputs l x ∩ modularAction γ δ '' scheme_bound_of_auxiliary_inputs k z := ⟨hp, q, hq, e.symm⟩
+    have m : p ∈ pairedLocus l x ∩ modularAction γ δ '' pairedLocus k z := ⟨hp, q, hq, e.symm⟩
     exact ⟨_, ⟨(⟨γ, h1⟩, ⟨δ, h2⟩), ⟨p, m⟩, rfl⟩, orbit_hull_mono (Set.singleton_subset_iff.2 m) o'⟩
-  refine Set.Subset.trans (m768693 ⟨key p hp, c⟩ (orbit_hull_mono Set.inter_subset_left)) ((orbit_hull_mono ?_).trans (orbit_is_invariant_family a hKz))
+  refine Set.Subset.trans (hMinimal ⟨key p hp, c⟩ (orbit_hull_mono Set.inter_subset_left)) ((orbit_hull_mono ?_).trans (orbit_is_invariant_family a hKz))
   rintro _ ⟨-, q, hq, rfl⟩
   exact ⟨_, p.1.2, _, p.2.2, q, hq, rfl⟩
 end MixedShimura3.LevelStructure4

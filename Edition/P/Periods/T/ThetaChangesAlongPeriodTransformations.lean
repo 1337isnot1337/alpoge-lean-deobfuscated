@@ -14,21 +14,21 @@ open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
 theorem ShiftCompatibleCorrespondence.exists_shift_transform (T : ShiftCompatibleCorrespondence (Fin g)) : ∃ γ : ThetaCharTransformation (Fin g),
-    (∀ a, γ.map a = T.map a + torsion_of_smooth_case 2 T.cellsFromWires) ∧ ∀ a, γ.phase a = ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map a)) := by
-  have key : ∀ (n : ℕ) l, ∃ l', T.map (torsion_of_smooth_case n l) = torsion_of_smooth_case n l' := fun n l =>
-    (T.inverseMap l).imp fun l' e => by rw [torsion_of_smooth_case, torsion_of_smooth_case, map_smul, e]
-  refine ⟨⟨T.map.toEquiv.trans (Equiv.addRight (torsion_of_smooth_case 2 T.cellsFromWires)),
-    fun a => ex (sym (torsion_of_smooth_case 2 T.cellsFromWires) (T.map a)), fun n a a' => ?_, ⟨T.cellsFromWires, by simp⟩,
+    (∀ a, γ.map a = T.map a + scaledShiftPoint 2 T.cellsFromWires) ∧ ∀ a, γ.phase a = ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map a)) := by
+  have key : ∀ (n : ℕ) l, ∃ l', T.map (scaledShiftPoint n l) = scaledShiftPoint n l' := fun n l =>
+    (T.inverseMap l).imp fun l' e => by rw [scaledShiftPoint, scaledShiftPoint, map_smul, e]
+  refine ⟨⟨T.map.toEquiv.trans (Equiv.addRight (scaledShiftPoint 2 T.cellsFromWires)),
+    fun a => ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map a)), fun n a a' => ?_, ⟨T.cellsFromWires, by simp⟩,
     fun a => norm_ex_real_eq_one _, fun M l _ => ?_⟩, fun _ => rfl, fun _ => rfl⟩
   · simp only [CongruentModLattice, Equiv.trans_apply, LinearEquiv.coe_toEquiv, Equiv.coe_addRight,
       add_sub_add_right_eq_sub, ← map_sub]
     refine ⟨fun ⟨l, e⟩ => (T.forwardMap l).imp fun l' e' => ?_, fun ⟨l, e⟩ => e ▸ key n l⟩
-    rw [← T.map.symm_apply_apply (a - a'), e, torsion_of_smooth_case, torsion_of_smooth_case, map_smul, e']
+    rw [← T.map.symm_apply_apply (a - a'), e, scaledShiftPoint, scaledShiftPoint, map_smul, e']
   · rcases eq_or_ne M 0 with rfl | hM
     · simp
     obtain ⟨l', e⟩ := key M l
     have M0 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-    rw [e, torsion_of_smooth_case, torsion_of_smooth_case, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint, ex, ← exp_nat_mul,
+    rw [e, scaledShiftPoint, scaledShiftPoint, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_latticePoint, ex, ← exp_nat_mul,
       ← exp_int_mul_two_pi_mul_I (T.cellsFromWires.1 ⬝ᵥ l'.2 - T.cellsFromWires.2 ⬝ᵥ l'.1)]
     generalize T.cellsFromWires.1 ⬝ᵥ l'.2 - T.cellsFromWires.2 ⬝ᵥ l'.1 = k
     congr 1
@@ -44,14 +44,14 @@ theorem index_eq_of_reduces_to_mod_one {b b' : LayeredIndex (Fin g) M} (h : Cong
     have e' : ((u : ℕ) : ℤ) - (v : ℕ) = k * M := by exact_mod_cast e
     have := Int.eq_zero_of_abs_lt_dvd (Dvd.intro_left k e'.symm) (abs_lt.2 (by omega))
     omega
-  exact Prod.ext (funext fun i => key _ _ (l.1 i) (by simpa [point2, torsion_of_smooth_case, localShiftPoint] using congrFun (congrArg Prod.fst hl) i))
-    (funext fun i => key _ _ (l.2 i) (by simpa [point2, torsion_of_smooth_case, localShiftPoint] using congrFun (congrArg Prod.snd hl) i))
+  exact Prod.ext (funext fun i => key _ _ (l.1 i) (by simpa [point2, scaledShiftPoint, localShiftPoint] using congrFun (congrArg Prod.fst hl) i))
+    (funext fun i => key _ _ (l.2 i) (by simpa [point2, scaledShiftPoint, localShiftPoint] using congrFun (congrArg Prod.snd hl) i))
 
 theorem phase_pow_eq_one2 (hM : M ≠ 0) (b : LayeredIndex (Fin g) M) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
     ex ((l.1 ⬝ᵥ l.2 : ℤ) + sym (point2 b) (localShiftPoint l)) ^ (2 * M) = 1 := by
   have M0 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-  rw [hBetaLe5.torsionPoint_eq_inv_smul, hBetaLe5.sym_smul_left, hBetaLe5.sym_latticePoint]
-  generalize (hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1 = k
+  rw [PiIExponential.torsionPoint_eq_inv_smul, PiIExponential.sym_smul_left, PiIExponential.sym_latticePoint]
+  generalize (PiIExponential.up b).1 ⬝ᵥ l.2 - (PiIExponential.up b).2 ⬝ᵥ l.1 = k
   generalize l.1 ⬝ᵥ l.2 = m
   rw [ex, ← exp_nat_mul, ← exp_int_mul_two_pi_mul_I (M * m + k)]
   congr 1
@@ -64,10 +64,10 @@ theorem ShiftCompatibleCorrespondence.exists_affine_compatible_system (T : Shift
   have h₁ (b : LayeredIndex (Fin g) M) : ∃ (b' : LayeredIndex (Fin g) M) (l : _), γ.map (point2 b) = point2 b' + localShiftPoint l := by
     obtain ⟨b', l, e⟩ := (((γ.reducesTo_map M _ _).2 (layered_point_reduces_to_zero_of_dvd hM dvd_rfl b)).trans
       (γ.map_zero.of_level_two_of_even h₂ hM)).exists_point_of_nested_bound hM
-    exact ⟨b', l, by simpa [torsion_of_smooth_case, sub_eq_iff_eq_add'] using e⟩
+    exact ⟨b', l, by simpa [scaledShiftPoint, sub_eq_iff_eq_add'] using e⟩
   choose σ l hσ using h₁
-  have h₃ (b) : CongruentModLattice 1 (γ.map (point2 b)) (point2 (σ b)) := ⟨l b, by simp [hσ, torsion_of_smooth_case]⟩
-  have h₄ (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ≠ 0 := hBetaLe5.ex_ne_zero _
+  have h₃ (b) : CongruentModLattice 1 (γ.map (point2 b)) (point2 (σ b)) := ⟨l b, by simp [hσ, scaledShiftPoint]⟩
+  have h₄ (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ≠ 0 := PiIExponential.ex_ne_zero _
   refine ⟨⟨σ, fun b => thetaCharacteristicPhase b * γ.phase (point2 b) * ex (((l b).1 ⬝ᵥ (l b).2 : ℤ) + sym (point2 (σ b)) (localShiftPoint (l b))) /
     thetaCharacteristicPhase (σ b), fun b => ?_, fun b => ?_, fun χ hχ q hq => ?_⟩, fun Ω W κ hPos22 hW h => ?_⟩
   · obtain ⟨b', e⟩ := γ.exists_torsion_preimage_mod_lattice hM h₂ (layered_point_reduces_to_zero_of_dvd hM dvd_rfl b)
@@ -75,7 +75,7 @@ theorem ShiftCompatibleCorrespondence.exists_affine_compatible_system (T : Shift
   · have k (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ^ (4 * M ^ 2) = 1 := by
       rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, theta_phase_pow_eq_one2, one_pow]
     have k' : γ.phase (point2 b) ^ (4 * M ^ 2) = 1 := by
-      rw [show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, hBetaLe5.torsionPoint_eq_inv_smul, ← torsion_of_smooth_case, γ.hPhasePow M _ h₂, one_pow]
+      rw [show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, PiIExponential.torsionPoint_eq_inv_smul, ← scaledShiftPoint, γ.hPhasePow M _ h₂, one_pow]
     rw [div_pow, mul_pow, mul_pow, k, k, k', show 4 * M ^ 2 = 2 * M * (2 * M) by ring, pow_mul, phase_pow_eq_one2 hM]
     simp
   · obtain ⟨q, rfl⟩ := γ.map.surjective q

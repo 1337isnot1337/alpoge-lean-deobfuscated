@@ -16,8 +16,8 @@ variable {L Ω F : Type} [Field L] [Field Ω] [Field F] [Algebra Ω F]
 def insertedPartner (S : NodalConfiguration L) (E : Finset S.ComponentPlace) (C : E → ReductionChart L Ω F) :
     (Σ i, Place5 L (S.extendedField C i)) → Σ i, Place5 L (S.extendedField C i)
   | ⟨.inl i, P⟩ =>
-    if h : (⟨i, P⟩ : S.ComponentPlace) ∈ E then S.gadget_inputs_of_ingredients C ⟨⟨i, P⟩, h⟩ none
-    else if h' : S.other4 ⟨i, P⟩ ∈ E then S.gadget_inputs_of_ingredients C ⟨S.other4 ⟨i, P⟩, h'⟩ (some 0)
+    if h : (⟨i, P⟩ : S.ComponentPlace) ∈ E then S.insertedLinePlace C ⟨⟨i, P⟩, h⟩ none
+    else if h' : S.other4 ⟨i, P⟩ ∈ E then S.insertedLinePlace C ⟨S.other4 ⟨i, P⟩, h'⟩ (some 0)
     else S.includeDirections C (S.other4 ⟨i, P⟩)
   | ⟨.inr e, P⟩ =>
     if P = (C e).pt none then S.includeDirections C e.1
@@ -28,14 +28,14 @@ section
 variable (S : NodalConfiguration L) (E : Finset S.ComponentPlace) (C : E → ReductionChart L Ω F)
 
 theorem insertedPartner_primary (β : S.ComponentPlace) : insertedPartner S E C (S.includeDirections C β) =
-    if h : β ∈ E then S.gadget_inputs_of_ingredients C ⟨β, h⟩ none
-    else if h' : S.other4 β ∈ E then S.gadget_inputs_of_ingredients C ⟨S.other4 β, h'⟩ (some 0)
+    if h : β ∈ E then S.insertedLinePlace C ⟨β, h⟩ none
+    else if h' : S.other4 β ∈ E then S.insertedLinePlace C ⟨S.other4 β, h'⟩ (some 0)
     else S.includeDirections C (S.other4 β) := rfl
 
-theorem insertedPartner_gadget (e : E) (l : Option L) : insertedPartner S E C (S.gadget_inputs_of_ingredients C e l) =
+theorem insertedPartner_gadget (e : E) (l : Option L) : insertedPartner S E C (S.insertedLinePlace C e l) =
     if (C e).pt l = (C e).pt none then S.includeDirections C e.1
     else if (C e).pt l = (C e).pt (some 0) then S.includeDirections C (S.other4 e.1)
-    else S.gadget_inputs_of_ingredients C e l := rfl
+    else S.insertedLinePlace C e l := rfl
 
 def toOldPlace : (Σ i, Place5 L (S.extendedField C i)) → Option S.ComponentPlace
   | ⟨.inl i, P⟩ => some ⟨i, P⟩
@@ -49,19 +49,19 @@ theorem primary_injective2 {β β' : S.ComponentPlace} (h : S.includeDirections 
   have := congrArg (toOldPlace S E C) h
   simpa [toOldPlace, NodalConfiguration.includeDirections] using this
 
-theorem gadget_injective {e e' : E} {l l' : Option L} (h : S.gadget_inputs_of_ingredients C e l = S.gadget_inputs_of_ingredients C e' l') : e = e' ∧ l = l' := by
+theorem gadget_injective {e e' : E} {l l' : Option L} (h : S.insertedLinePlace C e l = S.insertedLinePlace C e' l') : e = e' ∧ l = l' := by
   have h1 := congrArg (toGadgetPlace S E C) h
-  simp only [toGadgetPlace, NodalConfiguration.gadget_inputs_of_ingredients, Option.some.injEq] at h1
+  simp only [toGadgetPlace, NodalConfiguration.insertedLinePlace, Option.some.injEq] at h1
   obtain ⟨rfl, h2⟩ := Sigma.mk.inj_iff.mp h1
   exact ⟨rfl, (C e).line.bij.1 (eq_of_heq h2)⟩
 
-theorem primary_ne_gadget (β : S.ComponentPlace) (e : E) (l : Option L) : S.includeDirections C β ≠ S.gadget_inputs_of_ingredients C e l := by
+theorem primary_ne_gadget (β : S.ComponentPlace) (e : E) (l : Option L) : S.includeDirections C β ≠ S.insertedLinePlace C e l := by
   intro h
   have := congrArg (toOldPlace S E C) h
-  simp [toOldPlace, NodalConfiguration.includeDirections, NodalConfiguration.gadget_inputs_of_ingredients] at this
+  simp [toOldPlace, NodalConfiguration.includeDirections, NodalConfiguration.insertedLinePlace] at this
 
 theorem primary_fst (β : S.ComponentPlace) : (S.includeDirections C β).1 = .inl β.1 := rfl
-theorem gadget_fst (e : E) (l : Option L) : (S.gadget_inputs_of_ingredients C e l).1 = .inr e := rfl
+theorem gadget_fst (e : E) (l : Option L) : (S.insertedLinePlace C e l).1 = .inr e := rfl
 
 end
 
@@ -73,26 +73,26 @@ theorem insertion_skeleton_exists : InsertionSkeletonStep := by
   have hPtInj : ∀ e : E, Function.Injective (C e).pt := fun e => (C e).line.bij.1
   have hPtNe : ∀ e : E, (C e).pt (some 0) ≠ (C e).pt none := fun e h => by simpa using hPtInj e h
   have hEquivNotMem : ∀ e : E, S.other4 e.1 ∉ E := fun e => (hE e.1 e.2).2
-  have hPrimNone : ∀ e : E, insertedPartner S E C (S.gadget_inputs_of_ingredients C e none) = S.includeDirections C e.1 := by
+  have hPrimNone : ∀ e : E, insertedPartner S E C (S.insertedLinePlace C e none) = S.includeDirections C e.1 := by
     intro e; rw [insertedPartner_gadget]; simp
-  have hSectionEq : ∀ e : E, insertedPartner S E C (S.gadget_inputs_of_ingredients C e (some 0)) = S.includeDirections C (S.other4 e.1) := by
+  have hSectionEq : ∀ e : E, insertedPartner S E C (S.insertedLinePlace C e (some 0)) = S.includeDirections C (S.other4 e.1) := by
     intro e; rw [insertedPartner_gadget]; simp [hPtNe e]
-  have hPrimSome : ∀ (e : E) l, l ≠ 0 → insertedPartner S E C (S.gadget_inputs_of_ingredients C e (some l)) = S.gadget_inputs_of_ingredients C e (some l) := by
+  have hPrimSome : ∀ (e : E) l, l ≠ 0 → insertedPartner S E C (S.insertedLinePlace C e (some l)) = S.insertedLinePlace C e (some l) := by
     intro e l hl; rw [insertedPartner_gadget]
     have h1 : (C e).pt (some l) ≠ (C e).pt none := fun h => by simpa using hPtInj e h
     have h2 : (C e).pt (some l) ≠ (C e).pt (some 0) := fun h => hl (by simpa using hPtInj e h)
     simp [h1, h2]
-  have hMemE3 : ∀ β (h : β ∈ E), insertedPartner S E C (S.includeDirections C β) = S.gadget_inputs_of_ingredients C ⟨β, h⟩ none := by
+  have hMemE3 : ∀ β (h : β ∈ E), insertedPartner S E C (S.includeDirections C β) = S.insertedLinePlace C ⟨β, h⟩ none := by
     intro β h; rw [insertedPartner_primary]; simp [h]
-  have hShiftMem4 : ∀ β, β ∉ E → ∀ h' : S.other4 β ∈ E, insertedPartner S E C (S.includeDirections C β) = S.gadget_inputs_of_ingredients C ⟨S.other4 β, h'⟩ (some 0) := by
+  have hShiftMem4 : ∀ β, β ∉ E → ∀ h' : S.other4 β ∈ E, insertedPartner S E C (S.includeDirections C β) = S.insertedLinePlace C ⟨S.other4 β, h'⟩ (some 0) := by
     intro β h h'; rw [insertedPartner_primary]; simp [h, h']
   have hNotMem21 : ∀ β, β ∉ E → S.other4 β ∉ E → insertedPartner S E C (S.includeDirections C β) = S.includeDirections C (S.other4 β) := by
     intro β h h'; rw [insertedPartner_primary]; simp [h, h']
-  have cases : ∀ β' : Σ i, Place5 L (S.extendedField C i), (∃ β, β' = S.includeDirections C β) ∨ ∃ e l, β' = S.gadget_inputs_of_ingredients C e l := by
+  have cases : ∀ β' : Σ i, Place5 L (S.extendedField C i), (∃ β, β' = S.includeDirections C β) ∨ ∃ e l, β' = S.insertedLinePlace C e l := by
     rintro ⟨i | e, P⟩
     · exact Or.inl ⟨⟨i, P⟩, rfl⟩
     · obtain ⟨l, hl⟩ := (C e).line.bij.2 P
-      exact Or.inr ⟨e, l, by rw [NodalConfiguration.gadget_inputs_of_ingredients, hl]⟩
+      exact Or.inr ⟨e, l, by rw [NodalConfiguration.insertedLinePlace, hl]⟩
   have hCases : ∀ (e : E) (l : Option L), l = none ∨ l = some 0 ∨ ∃ l', l = some l' ∧ l' ≠ 0 := by
     intro e l
     rcases l with _ | l'
@@ -114,7 +114,7 @@ theorem insertion_skeleton_exists : InsertionSkeletonStep := by
         simp only [S.mapEq]
       · rw [hPrimSome e l' hl, hPrimSome e l' hl]
   · apply Set.Finite.subset ((S.fin.image (S.includeDirections C)).union
-      (Set.finite_range fun p : E × Bool => S.gadget_inputs_of_ingredients C p.1 (if p.2 then none else some 0)))
+      (Set.finite_range fun p : E × Bool => S.insertedLinePlace C p.1 (if p.2 then none else some 0)))
     intro β' hβ'
     simp only [Set.mem_setOf_eq] at hβ'
     rcases cases β' with ⟨β, rfl⟩ | ⟨e, l, rfl⟩

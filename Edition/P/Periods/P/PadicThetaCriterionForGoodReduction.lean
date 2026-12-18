@@ -10,7 +10,7 @@ namespace PeriodLatticeRealization
 open AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Transcendence.K Torsion5 Jacobian2 Matrix diagonalEqualizer diagonalEqualizer.stepFiber
 
 def HasDominantRepresentative {p g : ℕ} [Fact p.Prime] (ι : AlgNumbers →+* PadicAlgCl p) (y : LayeredIndex (Fin g) 8 → AlgNumbers) : Prop :=
-  ∀ a b : LayeredIndex (Fin g) 8, ∃ b' t, hBetaLe5.up b' = hBetaLe5.up b + 2 • t ∧ y b' ≠ 0 ∧ ‖ι (y a)‖ ≤ ‖ι (y b')‖
+  ∀ a b : LayeredIndex (Fin g) 8, ∃ b' t, PiIExponential.up b' = PiIExponential.up b + 2 • t ∧ y b' ≠ 0 ∧ ‖ι (y a)‖ ≤ ‖ι (y b')‖
 
 theorem dominant_iff_exists_shift {p g : ℕ} [Fact p.Prime] {ι : AlgNumbers →+* PadicAlgCl p} {y : LayeredIndex (Fin g) 8 → AlgNumbers} : HasDominantRepresentative ι y ↔
     ∀ b : LayeredIndex (Fin g) 8, ∃ b', (∃ l, 4 • (point2 b' - point2 b) = localShiftPoint l) ∧ y b' ≠ 0 ∧ ∀ a, ‖ι (y a)‖ ≤ ‖ι (y b')‖ := by
@@ -19,7 +19,7 @@ theorem dominant_iff_exists_shift {p g : ℕ} [Fact p.Prime] {ι : AlgNumbers �
     simp only [nsmul_eq_mul]
     push_cast
     exact ⟨fun h => by linarith, fun h => by linarith⟩
-  have controlled_approx_of_same_point (b b' : LayeredIndex (Fin g) 8) (t) : hBetaLe5.up b' = hBetaLe5.up b + 2 • t ↔ 4 • (point2 b' - point2 b) = localShiftPoint t := by
+  have controlled_approx_of_same_point (b b' : LayeredIndex (Fin g) 8) (t) : PiIExponential.up b' = PiIExponential.up b + 2 • t ↔ 4 • (point2 b' - point2 b) = localShiftPoint t := by
     simp only [Prod.ext_iff, funext_iff]
     exact and_congr (forall_congr' fun i => one _ _ _) (forall_congr' fun i => one _ _ _)
   refine ⟨fun h b => ?_, fun h a b => ?_⟩

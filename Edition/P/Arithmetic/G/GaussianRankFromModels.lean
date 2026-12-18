@@ -33,12 +33,12 @@ theorem exists_max_logJacobian (P : Pair) {t : ℕ} (u : Fin t → P.K) (ι : Fi
     funext i
     simp [hι, chartCoord_ratio]
   rw [hu, Pair.logJacobian2] at h₁
-  have h₂ : (Matrix.of fun i j => P.shiftDerivation j (P.x (σ i) / P.x b) / (P.x (σ i) / P.x b)) =
-      Matrix.of fun i j => (P.x (σ i) / P.x b)⁻¹ * P.shiftDerivation j (P.x (σ i) / P.x b) := by
+  have h₂ : (Matrix.of fun i j => P.basisOfQDerivations j (P.x (σ i) / P.x b) / (P.x (σ i) / P.x b)) =
+      Matrix.of fun i j => (P.x (σ i) / P.x b)⁻¹ * P.basisOfQDerivations j (P.x (σ i) / P.x b) := by
     ext i j
     simp [div_eq_inv_mul]
   have h₃ := Matrix.det_mul_column (fun i => (P.x (σ i) / P.x b)⁻¹)
-    (Matrix.of fun i j => P.shiftDerivation j (P.x (σ i) / P.x b))
+    (Matrix.of fun i j => P.basisOfQDerivations j (P.x (σ i) / P.x b))
   simp only [Matrix.of_apply] at h₃
   rw [h₂, h₃] at h₁
   refine hσ ((mul_eq_zero.1 h₁).resolve_left ?_)

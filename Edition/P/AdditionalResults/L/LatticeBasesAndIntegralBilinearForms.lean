@@ -17,7 +17,7 @@ variable {g : ℕ} {I : Type} [Fintype I] {Λ : AddSubgroup (Fin g → ℂ)}
   {j : V (Fin g) →+ Hypotheses.CoordinateFamily B (e.comp (algebraMap M AlgNumbers))} {σ : RingAut ℂ}
 namespace IntegralBilinearForms
 
-open Transcendence.K.hBetaLe5
+open Transcendence.K.PiIExponential
 variable {τ : RingAut ℂ} {a a' a'' b b' : V (Fin g)} {n : ℕ}
 
 theorem mem_lattice_iff_exists_shift : a ∈ standardLattice2 g ↔ ∃ l, localShiftPoint l = a :=
@@ -40,7 +40,7 @@ theorem lattice_le_of_basis_mem2 {G : AddSubgroup (V (Fin g))} (h : ∀ i, stand
 
 theorem conjugate_iff_map_point_eq (hσ : ∀ z ∈ M, σ (e z) = e z) :
     GaloisMapsTo j σ a a' ↔ Hypotheses.CoordinateFamily.map B _ (comp_embedding_eq_of_fixes hσ) (j a) = j a' :=
-  ⟨fun k => Hypotheses.CoordinateFamily.ext k, fun k => congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map k⟩
+  ⟨fun k => Hypotheses.CoordinateFamily.ext k, fun k => congrArg Hypotheses.CoordinateFamily.schemeHom k⟩
 
 variable (j) in
 def Int (A : LinearMap.BilinForm ℝ (V (Fin g))) : Prop :=

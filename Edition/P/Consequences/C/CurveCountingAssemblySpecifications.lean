@@ -75,9 +75,9 @@ def SmallHeightPlaceAssembly : Prop := PlaceResidueProperties → DifferentialBa
   PointSelectionWithErrorBound G → AuxiliaryRatioHeightBounds G → BoundedModelFromRatios G → SmallModelAndPointExistence G'
 def NumberFieldDescentAssembly : Prop := PlaceResidueProperties → CurveModelSpecializationDichotomy → GenusPreservedBySpecialization → BirationalModelSpecialization → ∀ G G', Lift G G' → NumberFieldDescentModel G'
 def PointCountFromTraceDual : Prop := TraceDualCriterion → ∀ G G', Lift G G' → PointCountAndGenusBound G'
-def ModelHeightBounds : Prop := HasGaussianFiltrationModel modelDegreeBound → ∀ G G', Lift G G' → LargeHeightPointCountBound G → SmallModelAndPointExistence G →
+def ModelHeightBounds : Prop := HasPlaneModelOfBoundedDegree modelDegreeBound → ∀ G G', Lift G G' → LargeHeightPointCountBound G → SmallModelAndPointExistence G →
   UnrestrictedDenseHeightBound G → BoundedModelOfManyPoints G'
-def ExplicitCurvePointBoundReduction : Prop := PlaceResidueProperties → HasGaussianFiltrationModel modelDegreeBound → NumberFieldHeightFacts → ∀ G G', Lift G G' →
+def ExplicitCurvePointBoundReduction : Prop := PlaceResidueProperties → HasPlaneModelOfBoundedDegree modelDegreeBound → NumberFieldHeightFacts → ∀ G G', Lift G G' →
   DiscriminantAndHeightCountBound G → NumberFieldDescentModel G → LargeHeightPointCountBound G → SmallModelAndPointExistence G → BoundedDegreeDenseHeightBound G → UniformPointCountBound G'
 def UniformCountAssembly : Prop := ∀ G G', Lift G G' → PointCountAndGenusBound G → UniformPointCountBound G → UniformAffineZeroCountBound G'
 

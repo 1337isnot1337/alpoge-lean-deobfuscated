@@ -25,7 +25,7 @@ theorem projective_constructions_congr {x x' y y' : LevelFunction W (m + 1)} (hx
 
 variable [W.IsDense] (S : Scheme2 D) {η l : ℝ}
 
-theorem window_limits_eq_and_fiber_dist_le (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleWindow p) :
+theorem window_limits_eq_and_fiber_dist_le (h : PrimeCoordinates.WindowBounds p η l) (hI : joinShiftedUnit η l ⊆ admissibleWindow p) :
     projectiveLimit p (threePoints p) (weightedProjectiveTriple S (schemeTensor η l) X Y) = projectiveLimit p (threePoints p) (subspaceLiftSum S (schemeTensor η l) X Y) ∧
       ∀ s : ZMod p, dist (supportFiberLimit p (threePoints p) (weightedProjectiveTriple S (schemeTensor η l) X Y) (embed2 p s))
         (gradedFiniteSlopeSum S (schemeTensor η l) X Y s) ^ 2 ≤ 2 * (η * l) ^ 2 * dyadicScale η := by
@@ -39,7 +39,7 @@ theorem window_limits_eq_and_fiber_dist_le (h : PrimeCoordinates.Orthogonal2 p �
 
 variable {ξ : FrobeniusProjectiveFiltration p W.M} (s : ZMod p)
 
-theorem gram_window_lower_bound_of_test (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleWindow p) {t : ℝ} (ht : 0 < t)
+theorem gram_window_lower_bound_of_test (h : PrimeCoordinates.WindowBounds p η l) (hI : joinShiftedUnit η l ⊆ admissibleWindow p) {t : ℝ} (ht : 0 < t)
     (hOneLeT4 : t ≤ 1) (hη : η ≤ t ^ 2) (test : norm2 (projectiveLimit p (threePoints p) (weightedProjectiveTriple S (schemeTensor η l) X Y)) ^ 2 ≤
       pairing2 (projectiveLimit p (threePoints p) (weightedProjectiveTriple S (schemeTensor η l) X Y)) ξ) :
     (8 * m + 5 - (12 * norm2 ξ + 8) * t) * logInner p (schemeTensor η l) (schemeTensor η l) ≤
@@ -53,7 +53,7 @@ theorem gram_window_lower_bound_of_test (h : PrimeCoordinates.Orthogonal2 p η l
   nlinarith [mul_le_mul_of_nonneg_left e.1 (normOf_nonneg ξ), e.2]
 
 theorem gram_open_lower_bound_of_tests {U : Set ℝ} (hU : IsOpen U) (hI : U ⊆ admissibleWindow p)
-    (test : ∀ η l, PrimeCoordinates.Orthogonal2 p η l → joinShiftedUnit η l ⊆ U → norm2 (projectiveLimit p (threePoints p)
+    (test : ∀ η l, PrimeCoordinates.WindowBounds p η l → joinShiftedUnit η l ⊆ U → norm2 (projectiveLimit p (threePoints p)
       (weightedProjectiveTriple S (schemeTensor η l) X Y)) ^ 2 ≤ pairing2 (projectiveLimit p (threePoints p) (weightedProjectiveTriple S (schemeTensor η l) X Y)) ξ) :
     (8 * m + 5) * logInner p (indicatorWeight U) (indicatorWeight U) ≤ pairing2 (ξ.eval2 (embed2 p s)) (gradedFiniteSlopeSum S (indicatorWeight U) X Y s) := by
   have hMeasurableAux := isWindowWeight_identityIndicator hU.measurableSet hI

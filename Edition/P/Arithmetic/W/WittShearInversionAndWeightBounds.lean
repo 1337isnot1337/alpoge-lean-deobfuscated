@@ -18,7 +18,7 @@ variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Φ : WittAuxiliary.Fi
 
 theorem has_witt_degree_bound_int_cast3 (c : ℤ) : WittAuxiliary.HasWittDegreeBound Φ 0 m ((c : WittVector p S)) := by
   induction c using Int.induction_on with
-  | zero => rw [Int.cast_zero]; exact WittAuxiliary.HasWittDegreeBound.topPath
+  | zero => rw [Int.cast_zero]; exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | succ i ih => push_cast; exact ih.add WittAuxiliary.HasWittDegreeBound.one2
   | pred i ih =>
     rw [Int.cast_sub, Int.cast_one, sub_eq_add_neg]
@@ -230,7 +230,7 @@ theorem shear_backward_weight_bound (hr : 2 ≤ r) (x : ℝ) (Q : CoordPolynomia
     · subst hb; rw [backward_family_prodB]; exact witt_eval_degree_of_total_degree_le _ (relation_degree_coeff_bound hr 1).1
     rw [backward_family_eq_of_other ha hb]
     exact (has_witt_degree_bound_witt_variables l).mono SevenSlotEmbedding.filtration_mono h1
-  have := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz hQ
+  have := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hz hQ
   rw [shear_backward_eq_ev]
   convert this using 2
   push_cast; ring
@@ -278,7 +278,7 @@ theorem shear_forward_weight_bounds (hr : 2 ≤ r) (x y : ℝ) (Q : CoordPolynom
     have hU' : ∀ s, WittAuxiliary.HasWittDegreeBound (weightFiltration p (auxVarDepth r m) K (m + 1) (productVariables r)) 0 m (U' s) := by
       intro s
       by_cases hs : s ∈ productVariables r
-      · simp only [U', if_pos hs]; exact WittAuxiliary.HasWittDegreeBound.topPath
+      · simp only [U', if_pos hs]; exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
       · simp only [U', if_neg hs]; exact (witt_variable_degree_bound (productVariables r) s).of_eq2 (by simp [hs])
     have hcong : ∀ y, y ≠ AuxVar2.prodA → y ≠ AuxVar2.base_specialization → U y = U' y := fun y ha hb => by simp [U', productVariables, ha, hb]
     have h0 : ∀ R : MvPolynomial (AuxVar2 r) ℤ, aeval U R = aeval U' R →

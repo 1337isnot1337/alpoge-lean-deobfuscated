@@ -97,8 +97,8 @@ private theorem has_sumElim_swap {w : Setup2 L} {ω : PrimeWeights2} {S : ℝ} {
   have h1 := (h Y hY).reindex3 hst (Equiv.sumComm σ σ')
   have e1 : (fun P => Sum.elim (y P) (x P)) = fun P => Sum.elim (x P) (y P) ∘ (Equiv.sumComm σ σ').symm := by
     funext P γ; cases γ <;> rfl
-  have e2 : (fun γ o => lift2 (w.right_independent_of_basis_change β) (X γ o)) =
-      (fun γ o => lift2 (w.right_independent_of_basis_change β) (Y γ o)) ∘ (Equiv.sumComm σ σ').symm := by
+  have e2 : (fun γ o => lift2 (w.galoisConjugateBasis β) (X γ o)) =
+      (fun γ o => lift2 (w.galoisConjugateBasis β) (Y γ o)) ∘ (Equiv.sumComm σ σ').symm := by
     funext γ; cases γ <;> rfl
   rw [e1, e2]; exact h1
 

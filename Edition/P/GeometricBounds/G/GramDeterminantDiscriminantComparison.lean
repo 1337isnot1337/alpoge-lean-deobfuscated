@@ -19,7 +19,7 @@ variable {A : Subalgebra ℂ ℂ⸨X⸩} {γ k d : ℕ} {φ f : A} {u : Weighted
 theorem gram_eq_const_mul_monic_poly_eval (hF : PlaneEquationFacts) (hD : DiscriminantFacts) (hA : HasGapCount A γ) (hk : 0 < k) (hu : IsPlaneModel2 φ f u)
     {b e : Fin k → A} (hb : IsPolyBasis φ b) {M : Matrix (Fin k) (Fin k) ℂ[X]}
     (he : ∀ a, e a = ∑ a', aeval φ (M a a') * b a') {c c' : ℂ} {χ D : ℂ[X]} (hχ : χ.Monic) (hD' : D.Monic)
-    (hM : M.det = C c' * χ) (hg : ∀ T, (periodPoints2 φ T).ncard = k → traceGramDet φ e T = c * D.eval T) {T : ℂ}
+    (hM : M.det = C c' * χ) (hg : ∀ T, (algHomFiber φ T).ncard = k → traceGramDet φ e T = c * D.eval T) {T : ℂ}
     (hT : (u.F T).Separable) : c' ^ 2 * traceGramDet φ b T = c * (monicPolyOfCoeffs u.2).eval T := by
   obtain ⟨b₀, x, H⟩ := exists_fiberBasisData hF hA hk hu.1 hu.2.1 hu.2.2.1
   obtain ⟨-, hSpanD, hbasis, -⟩ := hD A γ k φ f hA hk hu.1 hu.2.1
@@ -41,7 +41,7 @@ theorem power_basis_det_eval_ne_zero (hF : PlaneEquationFacts) (hA : HasGapCount
     (hT : (u.F T).Separable) : N.det.eval T ≠ 0 := by
   obtain ⟨b₀, x, H⟩ := exists_fiberBasisData hF hA hk hu.1 hu.2.1 hu.2.2.1
   obtain ⟨w, hw, hr⟩ := exists_injective_fiber_enumeration hk (H.fiber_ncard_of_separable hT)
-  have hm : ∀ i, w i ∈ periodPoints2 φ T := fun i => hr ▸ mem_range_self i
+  have hm : ∀ i, w i ∈ algHomFiber φ T := fun i => hr ▸ mem_range_self i
   have hd : (Matrix.vandermonde fun i => w i f).det = _ :=
     Eq.trans (congrArg Matrix.det (Matrix.ext fun i a => (map_pow (w i) f a).symm)) (eval_det_eq_det_eval_mul hm hN)
   exact left_ne_zero_of_mul <| hd ▸ Matrix.det_vandermonde_ne_zero_iff.2

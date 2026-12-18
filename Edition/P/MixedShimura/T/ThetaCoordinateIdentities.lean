@@ -12,8 +12,8 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.ValuationGaloisDescent
 open Matrix Siegel2 MixedShimura2.MixedArithmeticBounds MixedShimura2.MixedArithmeticBounds.I
-open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial mem_roots_map_of_eval_eq_zero GlobalSections2)
-open ThetaMatrixArithmetic (survives augmentedCoords shift_invariant_of_le)
+open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio GlobalSections2)
+open ThetaMatrixArithmetic (survives augmentedCoords twistedTranslate)
 variable {g r : ℕ}
 
 lemma coord_eq_evalCoeffs (E : Ext) (M : ℕ) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (k : PreservesUpper g r M) :
@@ -24,7 +24,7 @@ lemma coord_eq_evalCoeffs (E : Ext) (M : ℕ) {T : CoordinateFamily (g + r)} (hT
 lemma toR_J2 : toR (J (Fin g) ℚ) = J (Fin g) ℝ := by ext (i | i) (j | j) <;> simp [toR, J, one_apply, apply_ite (Rat.cast : ℚ → ℝ)]
 lemma cast_J2 : intToRat (J (Fin g) ℤ) = J (Fin g) ℚ := by ext (i | i) (j | j) <;> simp [intToRat, J, one_apply]
 lemma symplectic_shift_cocycle (τ : CoordinateFamily g) (x y z : SymplecticIndex g → ℝ) {γ : MatrixFamily g ℝ} (hγ : γᵀ * J (Fin g) ℝ * γ = J (Fin g) ℝ) :
-    ex ((-symplecticPairing2 (γ *ᵥ z) (γ *ᵥ y) / 2 : ℝ) : ℂ) * shift_invariant_of_le (-J (Fin g) ℤ) x (hErrorNonneg2.realOrder τ) (z + y) =
+    ex ((-symplecticPairing2 (γ *ᵥ z) (γ *ᵥ y) / 2 : ℝ) : ℂ) * twistedTranslate (-J (Fin g) ℤ) x (ThetaAndLieBounds.realOrder τ) (z + y) =
       ex ((-symplecticPairing2 x z / 2 : ℝ) : ℂ) * lowerTail τ (x + z) y := by
   have : symplecticPairing2 (γ *ᵥ z) (γ *ᵥ y) = symplecticPairing2 z y := by
     rw [symplecticPairing2, symplecticPairing2, ← vecMul_transpose γ z, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, hγ]
@@ -55,7 +55,7 @@ theorem quadraticForm3 : PointedDifferentialAlgebra.TransformHeightReduction := 
     ((hs.map _).add ((((E.zero_add_shift_eq_mixed_add_zero.1 g r).1 ℝ 0 0 0 0 0 (realMatrix b) (toR γ * lowerUnit T) 0 0).2.2.2.1).smul (2 : ℝ)⁻¹)) _))
   have hDRatNeZero : (D : ℚ) ≠ 0 := by exact_mod_cast hDPos.ne'
   have hDRealNeZero : (D : ℝ) ≠ 0 := by exact_mod_cast hDPos.ne'
-  have en : ∀ p q, group_compatibility_of_lifts γ b s (e3 g r p) (e3 g r q) = A (e3 g r p) (e3 g r q) / D := fun p q => by
+  have en : ∀ p q, jacobiBlockMatrix γ b s (e3 g r p) (e3 g r q) = A (e3 g r p) (e3 g r q) / D := fun p q => by
     have := congrFun (congrFun hA (e3 g r p)) (e3 g r q)
     rw [map_apply, Matrix.smul_apply, smul_eq_mul] at this
     rw [this, mul_div_cancel_left₀ _ hDRatNeZero]
@@ -64,16 +64,16 @@ theorem quadraticForm3 : PointedDifferentialAlgebra.TransformHeightReduction := 
   let S : ReducedFourVertexData r ℤ := of fun i j => A (e3 g r (.inr (.inl i))) (e3 g r (.inr (.inr j)))
   have a0 : intToRat A₀ = (D : ℚ) • γ := by
     ext i j
-    have : γ i j = A₀ i j / D := by simpa [group_compatibility_of_lifts, matrixBlock, A₀, B, S] using en (.inl i) (.inl j)
+    have : γ i j = A₀ i j / D := by simpa [jacobiBlockMatrix, matrixBlock, A₀, B, S] using en (.inl i) (.inl j)
     rw [Matrix.smul_apply, this, smul_eq_mul, mul_div_cancel₀ _ hDRatNeZero]; rfl
   have hRealBEntryEqDiv : ∀ i j, realMatrix b i j = B i j / D := fun i j => by
-    have : b i j = B i j / D := by simpa [group_compatibility_of_lifts, matrixBlock, A₀, B, S] using en (.inl i) (.inr (.inr j))
+    have : b i j = B i j / D := by simpa [jacobiBlockMatrix, matrixBlock, A₀, B, S] using en (.inl i) (.inr (.inr j))
     rw [realMatrix, map_apply, this]; push_cast; rfl
   have s0 : ∀ m : Fin r → ℤ, intQuadraticForm (local_rules (realMatrix s)) m / 2 = (m ⬝ᵥ S *ᵥ m : ℤ) / (2 * D : ℕ) := fun m => by
     have e1 : realMatrix s = (D : ℝ)⁻¹ • S.map (Int.cast : ℤ → ℝ) + (2 : ℝ)⁻¹ • ((realMatrix b)ᵀ * J (Fin g) ℝ * realMatrix b) := by
       ext i j
       have : s i j - 2⁻¹ * (bᵀ * J (Fin g) ℚ * b) i j = S i j / D := by
-        simpa [group_compatibility_of_lifts, matrixBlock, A₀, B, S] using en (.inr (.inl i)) (.inr (.inr j))
+        simpa [jacobiBlockMatrix, matrixBlock, A₀, B, S] using en (.inr (.inl i)) (.inr (.inr j))
       rw [sub_eq_iff_eq_add] at this
       rw [← toR_J2, realMatrix, map_apply, this]
       simp only [toR, realMatrix, Matrix.add_apply, Matrix.smul_apply, map_apply, mul_apply, transpose_apply, smul_eq_mul]
@@ -131,7 +131,7 @@ theorem quadraticForm3 : PointedDifferentialAlgebra.TransformHeightReduction := 
     have sh := lowerTail_shift_factor (rationalSymplecticAction γ (tau2 T)) (survives (M * D) a₁) (realMatrix b) (toR γ * lowerUnit T) (hSignSq T + local_rules (realMatrix s)) (pairSupportIndicator p.1)
     rw [e2, hSumEqGammaMulVec, lower_tail_eq_ex_mul _ (_ *ᵥ _), ← mulVec_mulVec, ← mulVec_add, quadExp_add (hSignSq T) (local_rules (realMatrix s)), add_div, s0,
       Siegel2.ValuationGaloisDescent.ex_add] at sh
-    have fin : σ / ϑ * co M (rationalSymplecticAction (group_compatibility_of_lifts γ b s) T) p = ∑ m, ex ((-symplecticPairing2 (survives (M * D) a₁) (survives (M * D) a₂) / 2 : ℝ) : ℂ) *
+    have fin : σ / ϑ * co M (rationalSymplecticAction (jacobiBlockMatrix γ b s) T) p = ∑ m, ex ((-symplecticPairing2 (survives (M * D) a₁) (survives (M * D) a₂) / 2 : ℝ) : ℂ) *
         (ex ((pairSupportIndicator p.1 ⬝ᵥ S *ᵥ pairSupportIndicator p.1 : ℤ) / (2 * D : ℕ)) * (ex (n m / (8 * D ^ 4 : ℕ)) *
           (ex ((-symplecticPairing2 (survives (2 * M * D ^ 2) (x' m)) (survives (2 * M * D ^ 2) a₃) / 2 : ℝ) : ℂ) *
             (thetaFourierTerm T (survives (2 * M * D ^ 2) (x' m + a₃)) (pairSupportIndicator p.1) / ϑ)))) := by

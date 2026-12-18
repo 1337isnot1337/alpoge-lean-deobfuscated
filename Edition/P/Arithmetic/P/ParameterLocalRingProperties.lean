@@ -40,7 +40,7 @@ theorem parameter_local_ring_properties (h : HypDerivationReduction) : LocalRing
     refine (mt x).1 hxMem ?_
     rw [← mul_div_cancel_left₀ x s0, V.reduce_div (integral_closure_le_valuation_subring hU hφ hs') hs.2, div_eq_mul_inv]
     exact (alg _ hs').mul (alg _ hs.1).inv
-  · have le : compare_of_coordinate_dependence W f' U ≤ compare_of_coordinate_dependence W f U := h'.elim (local_ring_le_of_mem hU) fun c => local_ring_inv.ge.trans (local_ring_le_of_mem hU c)
+  · have le : localizedCoordinateSubring W f' U ≤ localizedCoordinateSubring W f U := h'.elim (local_ring_le_of_mem hU) fun c => local_ring_inv.ge.trans (local_ring_le_of_mem hU c)
     exact ⟨le, fun U' hU' e => (local_ring_eq_iff_dominates hU hU').2 fun x hx => (local_ring_eq_iff_dominates hU hU').1 e x (le hx)⟩
 
 end ArithmeticCore.Pipeline

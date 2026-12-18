@@ -1,6 +1,7 @@
 /- Reading edition
 Bounds the logarithmic height of quotients of bounded integer polynomials evaluated at
-field elements using coefficient, support, and monomial height estimates.
+field elements using coefficient, support, and monomial height estimates. The final
+theorem turns that bound into a normalized height bound after a forward step.
 -/
 
 module
@@ -60,7 +61,7 @@ private theorem card_support_le_two_pow_of_bounded {ι : Type} {g : ℕ} {P : Mv
   simpa using Finset.card_nsmul_le_sum P.support (fun m => (P.coeff m).natAbs) 1
     fun m hm => Int.natAbs_pos.mpr (mem_support_iff.mp hm)
 
-private theorem nat_abs_coeff_le_two_pow_of_bounded3 {ι : Type} {g : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 g P)
+private theorem nat_abs_coeff_le_two_pow_of_bounded {ι : Type} {g : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 g P)
     (m : ι →₀ ℕ) : (P.coeff m).natAbs ≤ 2 ^ g := by
   by_cases hm : m ∈ P.support
   · exact (Finset.single_le_sum (f := fun m => (P.coeff m).natAbs) (fun _ _ => Nat.zero_le _)
@@ -77,7 +78,7 @@ private theorem prod_ite_lt_eq_pow {K : Type} [CommMonoid K] (u : K) {n g : ℕ}
     omega
   rw [hs, Finset.prod_const, Finset.card_range]
 
-private theorem log_height_monomials_le2 {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Type}
+private theorem log_height_monomials_le {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Type}
     [Fintype ι] (w : ι → K) {g : ℕ} (S : Finset (ι →₀ ℕ)) (hS : ∀ m ∈ S, ∀ l, m l ≤ g) :
     logHeight (fun m : S => ∏ l, w l ^ (m : ι →₀ ℕ) l) ≤ g * ∑ l, logHeight₁ (w l) := by
   classical
@@ -133,7 +134,7 @@ private theorem log_height_div_aeval_le {K : Type} [Field K] [AdmissibleAbsValue
     funext j
     rw [← hsum j]
     fin_cases j <;> rfl
-  have hDegLe : ∀ m ∈ S, ∀ l, m l ≤ g := by
+  have hExponentLe : ∀ m ∈ S, ∀ l, m l ≤ g := by
     intro m hm l
     rcases Finset.mem_union.mp hm with hm | hm
     · exact ((Finsupp.le_degree l m).trans (le_totalDegree hm)).trans ha.1
@@ -157,14 +158,14 @@ private theorem log_height_div_aeval_le {K : Type} [Field K] [AdmissibleAbsValue
   have hA : logHeight A ≤ totalWeight K * g := by
     have hM := mul_height_int_cast_le (K := K) (fun q : Fin 2 × S => (P q.1).coeff (q.2 : ι →₀ ℕ))
       (M := 2 ^ g) (one_le_pow₀ (by norm_num)) fun q => by
-        exact_mod_cast nat_abs_coeff_le_two_pow_of_bounded3 (hP q.1) q.2
+        exact_mod_cast nat_abs_coeff_le_two_pow_of_bounded (hP q.1) q.2
     rw [logHeight_eq_log_mulHeight]
     calc Real.log (mulHeight A) ≤ Real.log ((2 ^ g) ^ totalWeight K) :=
           Real.log_le_log (mulHeight_pos A) hM
       _ = totalWeight K * (g * Real.log 2) := by rw [Real.log_pow, Real.log_pow]
       _ ≤ totalWeight K * (g * 1) := by gcongr
       _ = totalWeight K * g := by rw [mul_one]
-  have hz := log_height_monomials_le2 w S hDegLe
+  have hz := log_height_monomials_le w S hExponentLe
   have hw : (0 : ℝ) ≤ totalWeight K := Nat.cast_nonneg _
   rw [logHeight₁_div_eq_logHeight, hEvalEq]
   refine (logHeight_linearMap_apply_le A z).trans ?_
@@ -188,13 +189,13 @@ private theorem two_mul_add_one_le_of_forward_step {a : ℕ} {G G' : ℕ → ℕ
     _ ≤ G' b := h.2 b
 
 theorem ArithmeticBoundInputs.quotient_height_bound_of_forward_step : holdsAfterForwardStep QuotientHeightBound := by
-  intro a G G' hGrowth g F ι _ _ _ w x ⟨p, q, hp, hq, hMulEq, hx⟩
+  intro a G G' hForwardStep g F ι _ _ _ w x ⟨p, q, hp, hq, hMulEq, hx⟩
   have hxEq : x = aeval w p / aeval w q :=
     eq_div_of_mul_eq hMulEq (by rw [mul_comm, hx])
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
   have hWeightBound := log_height_div_aeval_le w hp hq
   rw [totalWeight_eq_finrank, ← hxEq] at hWeightBound
-  have hK : (2 * g + 1 : ℝ) ≤ G' g := by exact_mod_cast two_mul_add_one_le_of_forward_step hGrowth g
+  have hK : (2 * g + 1 : ℝ) ≤ G' g := by exact_mod_cast two_mul_add_one_le_of_forward_step hForwardStep g
   set H := ∑ l, logHeight₁ (w l) with hHDef
   have hH : 0 ≤ H := Finset.sum_nonneg fun l _ => zero_le_logHeight₁ (w l)
   unfold ht

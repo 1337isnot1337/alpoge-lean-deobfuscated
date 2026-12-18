@@ -17,7 +17,7 @@ open Subring (inclusion closure)
 
 abbrev TriBits := IntermediateField ℚ ℂ
 def Invariant2 (K : TriBits) (σ : ℂ ≃+* ℂ) : Prop := ∀ a ∈ K, σ a = a
-def FrobeniusData (M : ℕ) : Prop := 0 < M ∧ 3 ∣ M
+def IsPositiveMultipleOfThree (M : ℕ) : Prop := 0 < M ∧ 3 ∣ M
 def CombinedMaskIndex {D : Datum2} (C : D.ThetaFamilyData) (σ : ℂ ≃+* ℂ) (M : ℕ) : Prop := ∃ y y' u, C.GaloisCompatibleData σ y y' u ∧ sameValueAt M (u M) 1
 structure CompatibleTransport (D : Datum2) (C : D.ThetaFamilyData) (s : GradedPairingData) (K : TriBits) where
   F : Type
@@ -57,7 +57,7 @@ def HasBoundedDuplicationModel (σ : ℂ ≃+* ℂ) (M : ℕ) (u₀ : SquareMatr
 structure GroupAction2 (σ : ℂ ≃+* ℂ) (u₀ : ℕ → SquareMatrix D.n ℤ) (Ψ : W.F ≃+* W.F) : Prop where
   cs : ∀ c c' : AlgNumbers, c'.1 = σ c → Ψ (algebraMap _ _ c) = algebraMap _ _ c'
   fx : ∀ i l, Ψ (W.f i l) = W.f i l
-  lv : ∀ M, FrobeniusData M → ∀ a, (Ψ a ∈ W.logT M ↔ a ∈ W.logT M) ∧ (a ∈ W.logT M → W.HasBoundedDuplicationModel σ M (u₀ M) a (Ψ a))
+  lv : ∀ M, IsPositiveMultipleOfThree M → ∀ a, (Ψ a ∈ W.logT M ↔ a ∈ W.logT M) ∧ (a ∈ W.logT M → W.HasBoundedDuplicationModel σ M (u₀ M) a (Ψ a))
   hk : ∀ d α β x x' u, IsBoundedIsogeny D D d α → IsBoundedIsogeny D D d β → C.GaloisCompatibleData σ x x' u → IsRationallyIntertwined u₀ u α β → ∀ i l, Ψ (W.ζ α l / W.ζ 1 i) = W.ζ β l / W.ζ 1 i
 variable {l : ℕ} (H : Transfer4.WeightedLieData s.N l) (N : ℕ)
 structure FieldOfDefinition : Prop where
@@ -65,24 +65,24 @@ structure FieldOfDefinition : Prop where
   loc : ∀ y ∈ D.X, (∀ c : AlgNumbers, W.consistentBlockSum y (algebraMap _ _ c) c) ∧ ∀ a : W.L y, W.ev y a ≠ 0 → a.1⁻¹ ∈ W.L y
   den : ∀ A : Finset W.F, ∃ y ∈ D.X, ∀ a ∈ A, ∃ z, W.consistentBlockSum y a z ∧ (z = 0 → a = 0)
   pull : ∀ d α, IsBoundedIsogeny D D d α → ∀ y ∈ D.X, ∀ a z, W.consistentBlockSum y (W.π α a) z ↔ W.consistentBlockSum (translateWitt α y) a z
-  val : ∀ d α, IsBoundedIsogeny D D d α → ∀ i l, W.ζ α l / W.ζ 1 i ∈ W.normalization4 (W.Z ⊤ i) ∧ ∀ y ∈ D.X, D.idx5 (criterion_of_coordinate_denominators α) y ≠ 0 ∧ (C.θ 3 y i ≠ 0 →
-    W.consistentBlockSum y (W.ζ α l / W.ζ 1 i) (C.θ 3 (translateWitt α y) l / (D.idx5 (criterion_of_coordinate_denominators α) y ^ W.k * C.θ 3 y i)) ∧ W.consistentBlockSum y (W.f i l) (C.θ 3 y l / C.θ 3 y i))
+  val : ∀ d α, IsBoundedIsogeny D D d α → ∀ i l, W.ζ α l / W.ζ 1 i ∈ W.normalization4 (W.Z ⊤ i) ∧ ∀ y ∈ D.X, D.idx5 (ratMatrixToComplex α) y ≠ 0 ∧ (C.θ 3 y i ≠ 0 →
+    W.consistentBlockSum y (W.ζ α l / W.ζ 1 i) (C.θ 3 (translateWitt α y) l / (D.idx5 (ratMatrixToComplex α) y ^ W.k * C.θ 3 y i)) ∧ W.consistentBlockSum y (W.f i l) (C.θ 3 y l / C.θ 3 y i))
   spliceComm : ∀ d α d' β, IsBoundedIsogeny D D d α → IsBoundedIsogeny D D d' β → (∀ i l, W.π α (W.ζ β l / W.ζ 1 i) = W.ζ (β * α) l / W.ζ α i) ∧
     ∀ γ ∈ D.level2 3, W.ζ (queryKey γ.1 * α) = W.ζ α
-  grading_rep : ∀ a, ∃ M, FrobeniusData M ∧ a ∈ W.logT M
+  grading_rep : ∀ a, ∃ M, IsPositiveMultipleOfThree M ∧ a ∈ W.logT M
   reg : ∀ y ∈ D.X, ∀ i, C.θ 3 y i ≠ 0 ↔ W.ζ 1 i ≠ 0 ∧ W.normalization4 (W.Z ⊤ i) ≤ W.L y
-  periodPoints2 : ∀ M i (ε : W.B ⊤ M i →+* ℂ), FrobeniusData M → (∀ a (c : AlgNumbers), a.1 = algebraMap _ _ c → ε a = c) → W.ζ 1 i ≠ 0 →
+  periodPoints2 : ∀ M i (ε : W.B ⊤ M i →+* ℂ), IsPositiveMultipleOfThree M → (∀ a (c : AlgNumbers), a.1 = algebraMap _ _ c → ε a = c) → W.ζ 1 i ≠ 0 →
     (∃ T ∈ C.𝒯 3, ∀ l ∈ T, ∀ a, a.1 = W.f i l → ε a ≠ 0) → ∃ y, W.CoordinateFamily y ε
-  sep : ∀ M i (ε : W.B ⊤ M i →+* ℂ) y y', FrobeniusData M → W.ζ 1 i ≠ 0 → W.CoordinateFamily y ε → W.CoordinateFamily y' ε → ∃ γ ∈ D.level2 M, y' = act2 γ y
+  sep : ∀ M i (ε : W.B ⊤ M i →+* ℂ) y y', IsPositiveMultipleOfThree M → W.ζ 1 i ≠ 0 → W.CoordinateFamily y ε → W.CoordinateFamily y' ε → ∃ γ ∈ D.level2 M, y' = act2 γ y
   free : ∀ γ ∈ D.level2 3, ∀ y ∈ D.X, act2 γ y = y → γ = 1
   norm2 : ∀ i, W.B ⊤ 3 i ≤ W.Z ⊤ i
   act : ∀ σ y y' u, Invariant2 K σ → C.GaloisCompatibleData σ y y' u → ∃ Ψ, W.GroupAction2 σ u Ψ
-  levelSubgroupEtaleReduction_holds : ∀ M, FrobeniusData M → W.EtaleIdentityChart ⊤ M
+  levelSubgroupEtaleReduction_holds : ∀ M, IsPositiveMultipleOfThree M → W.EtaleIdentityChart ⊤ M
   gen : ∀ j, W.S j = closure (Set.range W.κ ∪ Set.range (W.f (W.i j)) ∪ {(N : W.F)⁻¹, (W.h (W.i j) j 1)⁻¹}) ∧ W.h (W.i j) j 1 ≠ 0 ∧
     (∃ e, (W.U j).IsHomogeneous e) ∧ ∃ T ∈ C.𝒯 3, X (W.i j) * ∏ l ∈ T, X l ∣ W.U j
   cast_val_of_dvd : ∀ T ∈ C.𝒯 3, ∀ i, W.ζ 1 i ≠ 0 → ∃ (a n : ℕ) (b : Fin W.n → _),
     (N : W.F) ^ a * (∏ l ∈ T, W.f i l) ^ n = ∑ j, eval₂ W.κ (W.f i) (b j * W.U j)
-  exists_finite_valuation_conditions : ∀ M, FrobeniusData M → ∀ a ∈ W.logT M, ∃ A : Finset AlgNumbers, ∀ σ : ℂ ≃+* ℂ, (∀ c ∈ A, σ c = c) → CombinedMaskIndex C σ M ∧ W.HasBoundedDuplicationModel σ M 1 a a
+  exists_finite_valuation_conditions : ∀ M, IsPositiveMultipleOfThree M → ∀ a ∈ W.logT M, ∃ A : Finset AlgNumbers, ∀ σ : ℂ ≃+* ℂ, (∀ c ∈ A, σ c = c) → CombinedMaskIndex C σ M ∧ W.HasBoundedDuplicationModel σ M 1 a a
   intervalProjection2 : ∀ j, IsEtaleCoordinates (W.P j).t ∧ (W.P j).withinBounds ∧ matrixSubring2.UniformResiduesBelowDepth s (W.S j) ∧ (∀ b a, ((W.P j).d b a).1 = W.d j b a) ∧
     ∀ κ' : 𝓞 K →+* W.S j, (∀ a, (κ' a).1 = W.κ a) → (eval₂Hom κ' (W.P j).t).Etale
   bounded_of_bounded_mul : ∀ j (p e : ℕ), p.Prime → 0 < e → ∀ (k : Type) [Field k] [IsAlgClosed k] [CharP k p] (x : W.S j →+* k), (∀ a, x a ^ p ^ e = x a) →
@@ -95,26 +95,26 @@ structure FieldOfDefinition : Prop where
       (((∑ b, deriv (ε · ((W.P j).t b)) z • ((W.P j).Γ b).map (ε z)) * W.E j (w z)) i k) z
   hk : ∀ j j' d α, IsBoundedIsogeny D D d α → (W.P j).IsTransition (W.S j).subtype (W.P j') ((W.π α : W.F →+* W.F).comp (W.S j').subtype) (W.d j) (W.c j j' α) ∧
     ∀ y ∈ D.X, W.S j ≤ W.L y → W.S j' ≤ W.L (translateWitt α y) → ∃ c₀ : SquareMatrix s.N ℂ, (∀ a b, W.consistentBlockSum y (W.c j j' α a b) (c₀ a b)) ∧
-      W.E j' (translateWitt α y) * criterion_of_coordinate_denominators α = c₀ * W.E j y
+      W.E j' (translateWitt α y) * ratMatrixToComplex α = c₀ * W.E j y
 def ZetaRatioIntegral (O : Subring ℂ) (d : ℕ) : Prop := W.EtaleIdentityChart O (3 * d ^ 2) ∧ ∀ α, IsBoundedIsogeny D D d α → ∀ i l, W.ζ α l / W.ζ 1 i ∈ W.normalization4 (W.Z O i)
 def isogenyIntegralAway : Prop := ∀ p : ℕ, p.Prime → ¬ p ∣ N → ∀ v : Place2 p, ∀ d ∈ coprimeLevelSet D.n p, W.ZetaRatioIntegral v.V.toSubring d
 variable {p : ℕ} (v : Place2 p)
 structure GoodPrimeData : Prop where
   pr : p.Prime ∧ ¬ p ∣ 3 * N ∧ fiberTranslationCentralizer p v.V ∧ ∀ a ∈ K, a ∈ v.V → ∃ z : ℤ, (a - z) / p ∈ v.V
-  intervalProjection2 : ∀ M, FrobeniusData M → M.Coprime p → W.EtaleIdentityChart v.V.toSubring M
+  intervalProjection2 : ∀ M, IsPositiveMultipleOfThree M → M.Coprime p → W.EtaleIdentityChart v.V.toSubring M
   iso : ∀ d : ℕ, d.Coprime p → W.ZetaRatioIntegral v.V.toSubring d
   norm2 : ∀ i, W.B v.V.toSubring 3 i ≤ W.Z v.V.toSubring i
   rowSchedule : ∀ d α y, IsBoundedIsogeny D D d α → inSomeLocalChart v C y → inSomeLocalChart v C (translateWitt α y)
-  zeta_statement : ∀ M i, FrobeniusData M → ∀ b ∈ W.B v.V.toSubring M i, ∃ g, Control v C M i g ∧ ∀ y ∈ D.X, C.θ 3 y i ≠ 0 → W.consistentBlockSum y b (g y)
-  witnessRelation : ∀ M j g, FrobeniusData M → M.Coprime p → Control v C M (W.i j) g → ∃ (n : ℕ) (a : Fin n → v.V) (b : Fin n → ↥(W.S j ⊔ W.B v.V.toSubring M (W.i j))),
+  zeta_statement : ∀ M i, IsPositiveMultipleOfThree M → ∀ b ∈ W.B v.V.toSubring M i, ∃ g, Control v C M i g ∧ ∀ y ∈ D.X, C.θ 3 y i ≠ 0 → W.consistentBlockSum y b (g y)
+  witnessRelation : ∀ M j g, IsPositiveMultipleOfThree M → M.Coprime p → Control v C M (W.i j) g → ∃ (n : ℕ) (a : Fin n → v.V) (b : Fin n → ↥(W.S j ⊔ W.B v.V.toSubring M (W.i j))),
     ∀ y ε, W.CoordinateFamily y ε → g y = ∑ l, a l * ε (b l)
-  uniform_period_consequence2 : ∀ σ M, Support2 v.V σ → FrobeniusData M → M.Coprime p → ∃ y y' u, C.GaloisCompatibleData σ y y' u ∧ sameValueAt M (u M) 1 ∧ ∀ Ψ, W.GroupAction2 σ u Ψ → ∀ i,
+  uniform_period_consequence2 : ∀ σ M, Support2 v.V σ → IsPositiveMultipleOfThree M → M.Coprime p → ∃ y y' u, C.GaloisCompatibleData σ y y' u ∧ sameValueAt M (u M) 1 ∧ ∀ Ψ, W.GroupAction2 σ u Ψ → ∀ i,
     ∀ b ∈ W.B v.V.toSubring M i, ∃ n : ℕ, (Ψ b - b) ^ n / p ∈ W.B v.V.toSubring M i
   off : ∀ [Fact p.Prime] σ d α β y y' u u', Invariant2 K σ → IsBoundedIsogeny D D d α → C.GaloisCompatibleData σ y y' u → C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y') u' → IsRationallyIntertwined u u' α β →
     PreservesIntegralityOnKernel v D α → PreservesIntegralityOnKernel v D β
   res : ∀ b ∈ v.V, ∃ c : AlgNumbers, v.V.valuation (b - c) < 1
 def subringFilter (S : Subring W.F) (σ : ℂ ≃+* ℂ) : Prop := ∀ c : AlgNumbers, algebraMap _ _ c ∈ S → σ c = c
-def PolynomialAction (O : Subring ℂ) (M : ℕ) (i : Fin (C.r 3)) (S : Subring W.F) : Prop := FrobeniusData M ∧ S ≤ W.logT M ∧ ∃ h ∈ W.logT M, h ≠ 0 ∧
+def PolynomialAction (O : Subring ℂ) (M : ℕ) (i : Fin (C.r 3)) (S : Subring W.F) : Prop := IsPositiveMultipleOfThree M ∧ S ≤ W.logT M ∧ ∃ h ∈ W.logT M, h ≠ 0 ∧
   h⁻¹ ∈ W.normalization4 (S ⊔ constantLift W.F O) ∧ ∀ a ∈ S, ∃ n, h ^ (n + 1) * a ∈ W.normalization4 (W.Z O i)
 structure AdmissibleSubring (V : ValuationSubring ℂ) (M : ℕ) (j : Fin W.n) (S : Subring W.F) : Prop where
   le : W.S j ≤ S
@@ -130,7 +130,7 @@ structure GaussianFiltrationData (M : ℕ) (R : Type) [CommRing R] where
   wittAdditionPullback : M.Coprime p
   lam : S →+* R
   g : SquareMatrix s.N R
-  inducedMap : GroundRelation p (lam.comp (inclusion hModLoc.le) ∘ (W.P j).t)
+  inducedMap : EtaleCoordsWithDomainQuotient p (lam.comp (inclusion hModLoc.le) ∘ (W.P j).t)
   iso : EquivariantBasisChanges (W.P j) W.𝒬 (lam.comp (inclusion hModLoc.le)) g
   pt : ∃ (x : R →+* v.V) (y : _), W.CoordinateFamily y ((flattenMatrix v x).comp lam)
 variable {W v} {M M' : ℕ} {R R' : Type} [CommRing R] [CommRing R']

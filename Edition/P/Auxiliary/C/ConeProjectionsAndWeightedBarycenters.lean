@@ -18,7 +18,7 @@ open CompleteCATZeroSpace
 
 variable {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X]
 
-theorem inner_proj_cone {K : Set X} (h : ClosedConvexSet K) (hs : ∀ (a : ℝ≥0), ∀ x ∈ K, a • x ∈ K) (z : X) :
+theorem inner_proj_cone {K : Set X} (h : NonemptyClosedConvexSet K) (hs : ∀ (a : ℝ≥0), ∀ x ∈ K, a • x ∈ K) (z : X) :
     pairing2 z (proj K z) = norm2 (proj K z) ^ 2 ∧ ∀ u ∈ K, pairing2 z u ≤ pairing2 (proj K z) u := by
   have key : ∀ u ∈ K, norm2 (proj K z) ^ 2 + pairing2 z u ≤ pairing2 z (proj K z) + pairing2 (proj K z) u := fun u hu => by
     have := (proj_mem_and_pythagorean h z).2 u hu

@@ -11,7 +11,7 @@ noncomputable section
 namespace ShimuraComponentBounds.SubdomainRealization
 open Matrix PureShimura2 PureShimura2.L PureShimura2.Lie PureShimura2.LT PureShimura2.LT.A
 open NormedSpace (exp)
-variable {m : ℕ} {D : Datum2} {L' : LieLattice2 m} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} {J' : Vec2 m ℝ}
+variable {m : ℕ} {D : Datum2} {L' : LieLattice2 m} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} {J' : Vec2 m ℝ}
 
 theorem affine_slice_eq {Φ : Matrix (Fin D.n) (Fin m) ℝ} (h : y ∈ D.X) (inj : Function.Injective Φ.mulVec)
     (hr : ∀ x, Φ * ad L' ℝ x = ad D.L ℝ (Φ *ᵥ x) * Φ) (z : ad D.L ℝ (y - Φ *ᵥ J') * Φ = 0) (cn : ∀ x, ad L' ℝ x = 0 → x = 0)

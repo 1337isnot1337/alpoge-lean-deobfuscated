@@ -143,7 +143,7 @@ theorem quadratic_fit_coeff_bounds {H₀ H₁ H₂ p₁ p₂ a a' c s C₃ : ℝ
   have hq : ∀ t H : ℝ, 1 ≤ |t| → |t| ≤ c * s ^ 2 → |H| ≤ s ^ 27 →
       |H - (H₀ + p₁ * t + p₂ * t ^ 2)| ≤ C₃ * |t| ^ 3 * s ^ 18 →
       |H₀ + p₁ * t + p₂ * t ^ 2| ≤ |t| * X := by
-    intro t H jIndex ht hH hj
+    intro t H hOneLeAbsT ht hH hj
     have hTSqLe : |t| ^ 2 ≤ s ^ 4 := by
       calc |t| ^ 2 ≤ (c * s ^ 2) ^ 2 := by gcongr
         _ ≤ (1 * s ^ 2) ^ 2 := by gcongr; linarith [abs_nonneg t]
@@ -155,7 +155,7 @@ theorem quadratic_fit_coeff_bounds {H₀ H₁ H₂ p₁ p₂ a a' c s C₃ : ℝ
         have := abs_sub H (H - (H₀ + p₁ * t + p₂ * t ^ 2))
         rwa [sub_sub_cancel] at this
       linarith
-    have hst : s ^ 27 ≤ |t| * s ^ 27 := le_mul_of_one_le_left (by positivity) jIndex
+    have hst : s ^ 27 ≤ |t| * s ^ 27 := le_mul_of_one_le_left (by positivity) hOneLeAbsT
     have hC : C₃ * |t| ^ 3 * s ^ 18 ≤ |t| * (C₃ * s ^ 22) := by
       calc C₃ * |t| ^ 3 * s ^ 18 = |t| * (C₃ * |t| ^ 2 * s ^ 18) := by ring
         _ ≤ |t| * (C₃ * s ^ 4 * s ^ 18) := by gcongr
@@ -208,9 +208,9 @@ theorem exclude_three_small_scaled_values {γ : ℕ → ℕ → ℝ} (hγ : HasW
   have hK : (1 : ℝ) ≤ 1 + 1 / e := by
     have : 0 < 1 / e := by positivity
     linarith
-  obtain ⟨C₃, hC3Nonneg⟩ : ∃ C : ℝ, C = 20 * weightedAbsCoeffSum (leadingCoeffs r + γ) * (1 + 1 / e) ^ 7 * K₂ ^ 3 :=
+  obtain ⟨C₃, hC3Def⟩ : ∃ C : ℝ, C = 20 * weightedAbsCoeffSum (leadingCoeffs r + γ) * (1 + 1 / e) ^ 7 * K₂ ^ 3 :=
     ⟨_, rfl⟩
-  have hCThreeNonneg2 : 0 ≤ C₃ := by rw [hC3Nonneg]; have := weighted_coeff_sum_nonneg (leadingCoeffs r + γ); positivity
+  have hCThreeNonneg2 : 0 ≤ C₃ := by rw [hC3Def]; have := weighted_coeff_sum_nonneg (leadingCoeffs r + γ); positivity
   have hPos69 : 0 < r * e ^ 2 := by positivity
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = min 1 (r * e ^ 2 / (4 * (coeffBound16 + 1))) := ⟨_, rfl⟩
   have hc0 : 0 < c := hc ▸ lt_min one_pos (by positivity)
@@ -258,8 +258,8 @@ theorem exclude_three_small_scaled_values {γ : ℕ → ℕ → ℝ} (hγ : HasW
     rw [hmDef, abs_div, div_le_iff₀ hAbsPos6]; linarith
   have j₁ := abs_line_taylor_remainder_le hW (N := 3) (by norm_num) hK hK₂ hs1 hu hWitness hm (ha.trans hcs)
   have j₂ := abs_line_taylor_remainder_le hW (N := 3) (by norm_num) hK hK₂ hs1 hu hWitness hm (ha'.trans hcs)
-  rw [line_taylor_truncation_three, hmb, ← hC3Nonneg] at j₁
-  rw [line_taylor_truncation_three, hSlopeMul, ← hC3Nonneg] at j₂
+  rw [line_taylor_truncation_three, hmb, ← hC3Def] at j₁
+  rw [line_taylor_truncation_three, hSlopeMul, ← hC3Def] at j₂
   obtain ⟨hp₁, hp₂⟩ := quadratic_fit_coeff_bounds hs1 hc1 hCThreeNonneg2 hAbsAGe hValGe hDiffGe ha ha' hv₀ hv₁ hv₂ j₁ j₂
     (by linarith)
   have hκs := hKappaSpec s u₀ v₀ m (by linarith) hb₀ hv₀ hp₁

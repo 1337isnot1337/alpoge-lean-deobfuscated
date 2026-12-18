@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 variable {M : ℕ}
@@ -22,7 +22,7 @@ theorem IsTranslationBound.eq (h1 : coefficientNorm2) (hLevelProps : MixedCoordi
   rw [← ((hLevelProps g r).1 T h.1).1, ← ((hLevelProps g r).1 T' h'.1).1, h.2.2.1, h'.2.2.1, h.2.2.2, h'.2.2.2,
     eq_of_real_parts_commute h1 h.2.1.1 h'.2.1.1 (commute_of_commute h1 c h.2.1 h'.2.1.2)]
 
-theorem controlled_approx_of_same_point {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : ∀ᶠ T' in 𝓝 T, T'ᵀ = T' → T' ∈ siegelBlockMatrices g r :=
+theorem eventually_isSymm_imp_mem_siegelBlockMatrices {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : ∀ᶠ T' in 𝓝 T, T'ᵀ = T' → T' ∈ siegelBlockMatrices g r :=
   ((((continuous_id.matrix_submatrix (Fin.castAdd r) (Fin.castAdd r)).matrix_map continuous_im).tendsto T).eventually
     (eventually_pos_def_of_symmetric h.2.2)).mono fun _ k s => ⟨s, IsSymm.submatrix s _, k ((IsSymm.submatrix s _).map _)⟩
 
@@ -65,7 +65,7 @@ theorem isTranslationBound_line_of_two {w u : W g r} {T} {a b : ℝ} (n : a ≠ 
   exact ⟨h.1, ⟨h.1.2, (e s).2 (by simpa [hLower8] using (e a).1 h.2.1.2)⟩, by simpa [k1_2] using h.2.2.1, by
     simpa [k2] using h.2.2.2⟩
 
-variable (f : hErrorNonneg2.Frame) (hLevelProps : MixedCoordinateStatement) (b1 : hBOne) (hTowerInput : GrowthBounds.AnalyticCurveSelection)
+variable (f : ThetaAndLieBounds.Frame) (hLevelProps : MixedCoordinateStatement) (b1 : hBOne) (hTowerInput : GrowthBounds.AnalyticCurveSelection)
 include f hLevelProps b1 hTowerInput
 
 theorem segment_in_zero_set_of_local {P : MvPolynomial (PreservesUpper g r M) ℂ} {w u : W g r} {ε : ℝ} (c : ∀ s ∈ Set.Icc (0 : ℝ) 1, IsStrictlyPositiveForm ε (w + s • u).1)
@@ -91,7 +91,7 @@ theorem segment_in_zero_set_of_local {P : MvPolynomial (PreservesUpper g r M) �
     have m : Φ p ∈ siegelBlockMatrices g r := ⟨hp.2, by convert hp.1.2.1; ext; simp [Φ, point2]⟩
     exact ⟨analytic_at_eval_coordinates b1 P (fun i j => (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : HomogeneousMatrixIndex (g + r) => ℂ)
       (.inr (i, j))).analyticAt _) m,
-      ((cm.tendsto' _ (Φ p) rfl).eventually (controlled_approx_of_same_point m)).mono fun y hy z => hy z.2.1⟩
+      ((cm.tendsto' _ (Φ p) rfl).eventually (eventually_isSymm_imp_mem_siegelBlockMatrices m)).mono fun y hy z => hy z.2.1⟩
   · rintro s' ⟨⟨T, h1, h2⟩, h3⟩
     have h4 := Set.Ioo_subset_Icc_self h3
     have e : Φ (s', tau2 T) = T := by
@@ -118,8 +118,8 @@ theorem segment_subset_zero_locus_of_grid (G : GeometricAndArithmeticHypotheses)
   obtain ⟨Γ, g1, g2⟩ := exists_finite_reducing_set f l.hOptimalInput hLevelProps (A.mono (GrowthBounds.le_E 1 R)) (GrowthBounds.le_E_of_le 1 ((Nat.le_add_left r g).trans hGrowth35.2))
   rw [GrowthBounds.E_comp] at g1
   obtain ⟨C, hC, c1⟩ : ∃ C, C = GrowthBounds.slotDegree (Fintype.card Unit + 40) (R + 2 + Fintype.card Unit + GrowthBounds.E 9 R) ∧
-      Γ.card * C ≤ Q := ⟨_, rfl, le_trans (GrowthBounds.exists_power_series_correction (k := 13) hR ((GrowthBounds.Le.pairSub g1).mul fun h =>
-    (GrowthBounds.tower_mono_height (by simp) _).trans (GrowthBounds.tower_mono_base 98 (GrowthBounds.exists_power_series_correction (k := 12) hR (by
+      Γ.card * C ≤ Q := ⟨_, rfl, le_trans (GrowthBounds.le_E_succ_of_Le (k := 13) hR ((GrowthBounds.Le.pairSub g1).mul fun h =>
+    (GrowthBounds.tower_mono_height (by simp) _).trans (GrowthBounds.tower_mono_base 98 (GrowthBounds.le_E_succ_of_Le (k := 12) hR (by
       rw [Fintype.card_unit]; have := GrowthBounds.le_E 12 R; have := GrowthBounds.up (k := 12) (le_refl (GrowthBounds.E 9 R)); repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))))) hQ⟩
   have hQPos : 0 < Q := lt_of_lt_of_le (show 0 < 65536 by norm_num) ((hR.E 14).mono hQ)
   have hQMulQPos : 0 < Q * Q := Nat.mul_pos hQPos hQPos

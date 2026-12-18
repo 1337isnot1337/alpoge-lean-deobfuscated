@@ -1,6 +1,9 @@
 /- Reading edition
-Restates the height bound propositions with a polynomial-in-degree bound (2[K:ℚ]) raised
-to an Ackermann exponent in the dimension.
+Defines four height bound propositions at the bound `(2 * finrank ℚ K) ^ ack 32 A.dim`:
+a Lang–Silverman form, a small-generators form, a degree balance form, and regulator
+bounds. Warning: `canonicalHeight8` is the canonical height field of the embedding
+data, the suffix carries no meaning; `HeightGapAndSubgroupCount` also contains a counting bound
+for points of bounded height in a subgroup.
 -/
 
 import P.Heights.A.AbelianVarietyHeightBoundStatements
@@ -16,7 +19,7 @@ def ImportedLangSilverman : Prop := UniformEmbeddingBound fun {_ _ A _} c B => A
 
 def heightBound_of_small_generators : Prop := UniformEmbeddingBound fun {_ _ A _} c B => A.dim ≠ 0 → ∀ t, IsContentGenerator {P | c.canonicalHeight8 P ≤ t} → ImportedBelow A (B * t)
 
-def DegreeBalance : Prop := UniformEmbeddingBound fun {_ _ A _} c B => (∀ P, ¬ IsOfFinAddOrder P → 1 ≤ B * c.canonicalHeight8 P) ∧
+def HeightGapAndSubgroupCount : Prop := UniformEmbeddingBound fun {_ _ A _} c B => (∀ P, ¬ IsOfFinAddOrder P → 1 ≤ B * c.canonicalHeight8 P) ∧
   ∀ (r T : ℕ) (Γ : AddSubgroup (RationalPoints A)), Module.rank ℤ Γ ≤ r →
     {P ∈ Γ | c.canonicalHeight8 P ≤ T}.encard ≤ (B * ((B * T).sqrt + 1) ^ r : ℕ)
 

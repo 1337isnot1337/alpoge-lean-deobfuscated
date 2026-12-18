@@ -17,7 +17,7 @@ open Approximation3 (IsGenusGapAlgebra)
 def IsFractionFieldExpansion {k K : Type} [Field k] [Field K] [Algebra k K] (j : K →ₐ[k] k⸨X⸩) (A : Subalgebra k k⸨X⸩) : Prop :=
   A ≤ j.range ∧ ∀ f, ∃ c ∈ A, c ≠ 0 ∧ c * j f ∈ A
 
-def WittWeightAtLeast : Prop := ∀ (k K : Type) [Field k] [PerfectField k] [Field K] [Algebra k K] (φ : K), Transcendental k φ →
+def PolePowerDimensionEstimate : Prop := ∀ (k K : Type) [Field k] [PerfectField k] [Field K] [Algebra k K] (φ : K), Transcendental k φ →
   FiniteDimensional k⟮φ⟯ K → ∃ c : ℤ, ∀ m : ℕ, |(finrank k (polePowerSpace k φ m) : ℤ) - m * finrank k⟮φ⟯ K| ≤ c
 
 def IdealPoleDimensionFormula : Prop := ∀ (k : Type) [Field k] (g d : ℕ) (A : Subalgebra k k⸨X⸩) (I : Ideal A) (W : Submodule k A),
@@ -32,18 +32,18 @@ def PointedCurveFieldRealization : Prop := ∀ (F : Type) [Field F] [NumberField
   ∃ (K : Type) (_ : Field K) (_ : Algebra F K) (j : K →ₐ[F] F⸨X⸩), HasRiemannRochGenus F K g ∧ (∃ t, (j t).order = 1) ∧
     regularOff2 j = A ∧ ∀ w : FinitePlace F, HasSmoothIntegralModel g A w.1 → HasGoodGenusReduction K g w.1
 
-def WeightBoundFromIntegralClosure : Prop := IntegralClosureProperties → WittWeightAtLeast
+def WeightBoundFromIntegralClosure : Prop := IntegralClosureProperties → PolePowerDimensionEstimate
 
 def IdealDimensionFromCells : Prop := CellDecomposition → IdealPoleDimensionFormula
 
-def RiemannRochGenusFromInputs : Prop := CellDecomposition → IntegralClosureProperties → PlaceProperties → WittWeightAtLeast → IdealPoleDimensionFormula → RiemannRochGenusRealization
+def RiemannRochGenusFromInputs : Prop := CellDecomposition → IntegralClosureProperties → PlaceProperties → PolePowerDimensionEstimate → IdealPoleDimensionFormula → RiemannRochGenusRealization
 
-structure AuxiliaryParameterEstimates : Prop where
+structure RiemannRochGenusSteps : Prop where
   slope : WeightBoundFromIntegralClosure
   hCurve3 : IdealDimensionFromCells
   riemann_roch_genus_realization : RiemannRochGenusFromInputs
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (c : CellDecomposition) (l : IntegralClosureProperties) (p : PlaceProperties) :
+theorem RiemannRochGenusSteps.top (s : RiemannRochGenusSteps) (c : CellDecomposition) (l : IntegralClosureProperties) (p : PlaceProperties) :
     RiemannRochGenusRealization := by
   have slope := s.slope l
   have hCurve3 := s.hCurve3 c

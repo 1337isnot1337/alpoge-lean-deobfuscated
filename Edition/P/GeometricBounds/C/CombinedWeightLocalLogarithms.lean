@@ -60,7 +60,7 @@ theorem combined_weight_properties : CombinedWeightReduction := by
   have hκ : κ ∈ Submodule.span ℝ {B | U.IsLogSumOfSquares B} := by
     have := Submodule.sub_mem _ (mem hA.free) (Submodule.smul_mem _ (c : ℝ) (mem hα))
     simpa using this
-  have hMemCombo : U.IsAdmissibleFunction (U.trivial_of_quartic_vanish y κ v) :=
+  have hMemCombo : U.IsAdmissibleFunction (U.integerWeightCombination y κ v) :=
     add_mem (add_mem (Submodule.smul_mem _ _ (mem hα)) (Submodule.smul_mem _ _ (mem hψ)))
       (Submodule.smul_mem _ _ hκ)
   refine ⟨hMemCombo, (mod.2.2.2.2.2.2.2.2 _ hMemCombo).1, fun γ => ?_⟩
@@ -112,7 +112,7 @@ theorem combined_weight_properties : CombinedWeightReduction := by
   refine ⟨mul_ne_zero (mul_ne_zero (zpow_ne_zero _ hs) (zpow_ne_zero _ ht)) (zpow_ne_zero _ hu0), ?_⟩
   rw [log_norm_sq_mul (mul_ne_zero (zpow_ne_zero _ hs) (zpow_ne_zero _ ht)) (zpow_ne_zero _ hu0),
     log_norm_sq_mul (zpow_ne_zero _ hs) (zpow_ne_zero _ ht), log_norm_sq_zpow, log_norm_sq_zpow, log_norm_sq_zpow]
-  simp only [BranchedDomain.trivial_of_quartic_vanish, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [BranchedDomain.integerWeightCombination, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   calc _ = |(v.1 : ℝ) * (U.α ((T γ).ι ζ) - Real.log (‖σ γ ((T γ).ι ζ)‖ ^ 2)) +
         (v.2.1 : ℝ) * (energy y ((T γ).ι ζ) - Real.log (‖y ((T γ).ι ζ) l‖ ^ 2)) +
         (v.2.2 : ℝ) * (κ ((T γ).ι ζ) - Real.log (‖(T γ).J ((T γ).ι ζ) / supportProduct (a γ) ζ‖ ^ 2))| := by

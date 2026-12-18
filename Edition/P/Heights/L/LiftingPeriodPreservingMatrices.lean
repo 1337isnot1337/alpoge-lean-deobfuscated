@@ -1,7 +1,10 @@
 /- Reading edition
-Extends lattice-compatible actions from generators to their additive closure and lifts
-complex matrices preserving the specified periods to lattice-preserving rational linear
-maps.
+Extends lattice compatible actions from generators to their additive closure and lifts
+a period coordinate action to a lattice preserving rational linear map. Two arithmetic
+power and Ackermann estimates come first.
+
+Warning: `diagonal_equalizer_stable` contains no diagonal and no equalizer. The binder
+`hIdem4` is an exponent inequality, with no idempotence.
 -/
 
 import P.Heights.A.AdditivityAndPowerEstimates

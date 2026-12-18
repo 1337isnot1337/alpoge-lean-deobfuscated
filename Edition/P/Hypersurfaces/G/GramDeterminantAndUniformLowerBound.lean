@@ -8,7 +8,7 @@ import Mathlib
 open Matrix Filter Topology
 open scoped InnerProductSpace
 
-namespace SmoothHypersurfaces2.hData19
+namespace SmoothHypersurfaces2.GramDeterminantLowerBound
 variable {V T : Type} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {p : ℕ} {l : Filter T} {x : Fin p → V} {y : T → Fin p → V}
   (h : ∀ a b, Tendsto (fun t => ⟪y t a, y t b⟫_ℂ) l (𝓝 ⟪x a, x b⟫_ℂ))
 include h
@@ -36,4 +36,4 @@ theorem low (li : LinearIndependent ℂ x) : ∃ c > (0 : ℝ), ∀ᶠ t in l, �
   rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, ← RCLike.ofReal_pow, ← RCLike.ofReal_pow, ← RCLike.ofReal_sub, RCLike.norm_ofReal] at b
   linarith [(abs_le.1 b).1, mul_le_mul_of_nonneg_right q (sq_nonneg ‖v‖)]
 
-end SmoothHypersurfaces2.hData19
+end SmoothHypersurfaces2.GramDeterminantLowerBound

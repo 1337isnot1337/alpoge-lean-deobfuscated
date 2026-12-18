@@ -1,6 +1,6 @@
 /- Reading edition
-Expands a tensor power of a sum by the number of selected factors and bounds each layer’s
-divisibility, absolute value, and valuation.
+Expands the tensor power of Y + E by Y-factor count k, proving N^(ν - k) divisibility
+for integral Y and N-divisible E, entry and valuation bounds, and a T - Y bound.
 -/
 
 module
@@ -15,27 +15,27 @@ namespace AuxiliaryTheory.PlanarValuation.PrefixMass
 set_option linter.unusedSectionVars false
 variable {V P : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] {Y E : (∀ v, X v) → ℚ}
 
-def cmFieldPropertiesProof (Y E : (∀ v, X v) → ℚ) (ν k : ℕ) : (∀ v, Fin ν → X v) → ℚ :=
+def tensorLayer (Y E : (∀ v, X v) → ℚ) (ν k : ℕ) : (∀ v, Fin ν → X v) → ℚ :=
   ∑ σ : Fin ν → Bool, if #{i | σ i = true} = k then bigTensor (X := fun _ => X) fun i => cond (σ i) Y E else 0
 
-theorem tensorPow_add_eq_sum_layers (ν : ℕ) : scale2 ν (Y + E) = ∑ k : Fin (ν + 1), cmFieldPropertiesProof Y E ν k := by
+theorem tensorPow_add_eq_sum_layers (ν : ℕ) : tensorPow ν (Y + E) = ∑ k : Fin (ν + 1), tensorLayer Y E ν k := by
   have once (σ : Fin ν → Bool) (S : (∀ v, Fin ν → X v) → ℚ) :
       (∑ k : Fin (ν + 1), if #{i | σ i = true} = k then S else 0) = S := by
     have hσ : #{i | σ i = true} < ν + 1 := Nat.lt_succ_of_le ((card_le_univ _).trans_eq (Fintype.card_fin ν))
     rw [Fintype.sum_eq_single ⟨_, hσ⟩ fun k hk => ite_eq_right fun e => hk (Fin.ext e.symm), ite_eq_left rfl]
-  simp only [cmFieldPropertiesProof]
+  simp only [tensorLayer]
   rw [sum_comm]
   funext w
   simp only [once, Finset.sum_apply, bigTensor]
   rw [← Fintype.prod_sum fun i b => cond b Y E fun v => w v i]
-  simp [scale2]
+  simp [tensorPow]
 
 theorem tensorLayer_int_multiple (hY : Integral Y) {N : ℕ} (hE : ∀ x, ∃ n : ℤ, E x = N * n) (ν k : ℕ) (w : ∀ v, Fin ν → X v) :
-    ∃ n : ℤ, cmFieldPropertiesProof Y E ν k w = N ^ (ν - k) * n := by
+    ∃ n : ℤ, tensorLayer Y E ν k w = N ^ (ν - k) * n := by
   choose a ha using hY
   choose b hb using hE
   refine ⟨∑ σ : Fin ν → Bool, if #{i | σ i = true} = k then ∏ i, cond (σ i) a b fun v => w v i else 0, ?_⟩
-  rw [cmFieldPropertiesProof, Finset.sum_apply, Int.cast_sum, mul_sum]
+  rw [tensorLayer, Finset.sum_apply, Int.cast_sum, mul_sum]
   refine sum_congr rfl fun σ _ => ?_
   split_ifs with hσ
   · have hcard : #{i | ¬σ i = true} = ν - k := by
@@ -48,8 +48,8 @@ theorem tensorLayer_int_multiple (hY : Integral Y) {N : ℕ} (hE : ∀ x, ∃ n 
   · simp
 
 theorem abs_tensorLayer_le {M : ℝ} (hM : ∀ x, |(Y x : ℝ)| + |(E x : ℝ)| ≤ M) (ν k : ℕ) (w : ∀ v, Fin ν → X v) :
-    |(cmFieldPropertiesProof Y E ν k w : ℝ)| ≤ M ^ ν := by
-  rw [cmFieldPropertiesProof, Finset.sum_apply, Rat.cast_sum]
+    |(tensorLayer Y E ν k w : ℝ)| ≤ M ^ ν := by
+  rw [tensorLayer, Finset.sum_apply, Rat.cast_sum]
   calc _ ≤ ∑ σ : Fin ν → Bool, ∏ i, |((cond (σ i) Y E fun v => w v i : ℚ) : ℝ)| := by
         refine (abs_sum_le_sum_abs ..).trans (sum_le_sum fun σ _ => ?_)
         split_ifs
@@ -63,8 +63,8 @@ theorem abs_tensorLayer_le {M : ℝ} (hM : ∀ x, |(Y x : ℝ)| + |(E x : ℝ)| 
         exact prod_le_prod₀ (fun _ _ => by positivity) fun _ _ => hM _
 
 theorem val_tensorLayer_le (F : TensorValuation P) (y : V → P) {β η : ℝ} (hY : Y ≠ 0 → F.val (mkLabeled Y y) ≤ β - η)
-    (hE : E ≠ 0 → F.val (mkLabeled E y) ≤ β) {ν k : ℕ} (h : cmFieldPropertiesProof Y E ν k ≠ 0) :
-    F.val (mkLabeled (cmFieldPropertiesProof Y E ν k) y) ≤ ν * (β + F.g y * Real.log 2) - k * η := by
+    (hE : E ≠ 0 → F.val (mkLabeled E y) ≤ β) {ν k : ℕ} (h : tensorLayer Y E ν k ≠ 0) :
+    F.val (mkLabeled (tensorLayer Y E ν k) y) ≤ ν * (β + F.g y * Real.log 2) - k * η := by
   refine (F.val_sum_le_log_card _ y (s := ν * β - k * η) (fun σ hσ => ?_) h).trans_eq ?_
   · split_ifs at hσ ⊢ with hk
     · have hCondNeZero (i) : cond (σ i) Y E ≠ 0 := fun e => hσ <| funext fun w => prod_eq_zero (mem_univ i) (congrFun e _)

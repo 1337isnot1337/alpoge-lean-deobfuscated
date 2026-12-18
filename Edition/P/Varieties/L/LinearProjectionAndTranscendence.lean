@@ -29,11 +29,11 @@ theorem vanishingLocus2 {I P : Ideal (MvPolynomial (Fin N) k)} [P.IsPrime] (le :
       ∃ w : Fin r → Fin N → L, ∀ v : Fin N → L, (∀ f ∈ I, ∑ i, eval₂ φ x (pderiv i f) * v i = 0) → v ∈ Submodule.span L (range w))
     (l : Fin (r + 1) → MvPolynomial (Fin N) k) (hl : (l 0).IsHomogeneous 1) :
     ∃ R : MvPolynomial (Fin (r + 1)) k, R ≠ 0 ∧ aeval l R ∈ I := by
-  obtain ⟨L, _, _, y, top, hy, -⟩ := hDerivData.exists_generic_point_field (Ideal.Quotient.mkₐ k P) (Ideal.Quotient.mkₐ_surjective k P)
+  obtain ⟨L, _, _, y, top, hy, -⟩ := AlgebraicIndependenceAndDerivations.exists_generic_point_field (Ideal.Quotient.mkₐ k P) (Ideal.Quotient.mkₐ_surjective k P)
   replace hy : ∀ f, aeval y f = 0 ↔ f ∈ P := fun f => (hy f).trans Ideal.Quotient.eq_zero_iff_mem
   obtain ⟨w, hw⟩ := hNullstellensatz3 L (algebraMap k L) y (fun z => x0 ((hy _).1 (by rw [aeval_X, z]; rfl))) fun f m => (hy f).2 (le m)
-  obtain ⟨R, hRNe11, h⟩ := exists_algebraic_relation_of_trdeg_le ((hDerivData.up top w fun δ => hw _ fun f m =>
-    (hDerivData.shiftDerivation δ y f).symm.trans (by rw [(hy f).2 (le m), map_zero])).trans_eq (by simp)) y l
+  obtain ⟨R, hRNe11, h⟩ := exists_algebraic_relation_of_trdeg_le ((AlgebraicIndependenceAndDerivations.up top w fun δ => hw _ fun f m =>
+    (AlgebraicIndependenceAndDerivations.derivation_aeval_eq_sum_pderiv δ y f).symm.trans (by rw [(hy f).2 (le m), map_zero])).trans_eq (by simp)) y l
   obtain ⟨a, ha⟩ := exists_linear_form_of_homogeneous_one hl
   obtain ⟨e, he⟩ : l 0 ∈ (I.colon {aeval l R}).radical := ha ▸ sum_mem fun j _ => by
     rw [smul_eq_C_mul]

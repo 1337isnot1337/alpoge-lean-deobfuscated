@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints
-open Siegel2.hErrorNonneg2 (ComplexSubfield ValuationMatrixBounds ThetaStandardAndRational trace_form_nondegenerate frobeniusData_and2)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield ValuationMatrixBounds ThetaStandardAndRational trace_form_nondegenerate frobeniusData_and2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ} (k : ComplexSubfield) (τ : CoordinateFamily g) {N N' : ℕ}
 
@@ -54,26 +54,26 @@ theorem exists_congruent_closure_element (l1 : coefficientNorm2) (routing_lower_
   rw [show Submonoid.closure (galoisFixedValues k τ N) = S from S.closure_eq] at this
   exact ⟨y, this, congr_iff_limMatrix_eq.2 e.symm⟩
 
-theorem exists_power_series_correction (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (map_arithmeticAction2 : LieDomainTransportByIsomorphism) (a1 : NormalizedThetaGaloisExistence) {X : ℕ} {𝔩 : Lie g} {k' : ComplexSubfield}
+theorem exists_pos_smul_mem_galoisLevelSubring (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (map_arithmeticAction2 : LieDomainTransportByIsomorphism) (a1 : NormalizedThetaGaloisExistence) {X : ℕ} {𝔩 : Lie g} {k' : ComplexSubfield}
     (hkLe7 : k ≤ k') (H : ∀ (τ : CoordinateFamily (FrameworkConditions g)) (𝔩 : Lie (FrameworkConditions g)), (∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k', σ a = a) → IsGaloisConjugateUpToGroup σ τ) → IsMinimalLie 𝔩 τ → 𝔩 ≤ Siegel2.partner τ →
       ∃ N ≤ X, PrimePowerOrbitLocalSpec (𝔩 : Set (MatrixFamily (FrameworkConditions g) ℚ)) N)
     (o : ∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k', σ a = a) → ∃ v, GaloisCompatibleData σ τ τ v ∧ CongruentMod 3 (v 3) 1)
     (t : IsMinimalLie 𝔩 τ) (m : 𝔩 ≤ Siegel2.partner τ) (h0 : 0 < N) :
     ∃ b, 0 < b ∧ b ≤ X ∧ ∀ A, intToRat A ∈ 𝔩 → b • A ∈ galoisLevelSubring k τ N := by
   obtain ⟨α, a0, a2, a3, hAlphaSpec⟩ := exists_symplectic_conj_integral_embedding (galoisLevelSubring k τ N) h0 fun x => mem_levelRing_of_reduce_eq (congr_iff_limMatrix_eq.1 (matrix_congr_iff_exists_smul.2 ⟨x, (zero_add _).symm⟩)) (zero_mem _)
-  obtain ⟨t1, t2⟩ := flat_map_tensor_embed (f670928 g) locUnif (fun i => (i, .inl 0)) t
+  obtain ⟨t1, t2⟩ := flat_map_tensor_embed (extendedIndexEquiv g) locUnif (fun i => (i, .inl 0)) t
   obtain ⟨c1, c2, hcSpec⟩ := map_arithmeticAction2 _ α a0
-  obtain ⟨hcLeft, hcRight⟩ := c1 (𝔩.map (hDepL (f670928 g)))
+  obtain ⟨hcLeft, hcRight⟩ := c1 (𝔩.map (tensorEmbedLieHom (extendedIndexEquiv g)))
   have u := SymplecticGroup.symplectic_det a0
-  have back : ∀ Y ∈ hcLeft, ∃ Y₀ ∈ 𝔩, α * generatorPencil (hIdem4 (f670928 g)) ℚ Y₀ * α⁻¹ = Y := fun Y y => by
+  have back : ∀ Y ∈ hcLeft, ∃ Y₀ ∈ 𝔩, α * tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ Y₀ * α⁻¹ = Y := fun Y y => by
     have e : α * (α⁻¹ * Y * α) * α⁻¹ = Y := by
       rw [← mul_assoc, mul_nonsing_inv_cancel_left _ _ u, mul_nonsing_inv_cancel_right _ _ u]
     obtain ⟨Y₀, hyPos, hY0Eq⟩ := (hcRight _).2 (e ▸ y)
     exact ⟨Y₀, hyPos, by rw [← e, ← hY0Eq]; rfl⟩
-  obtain ⟨b, b1, exists_injective_family_of_distinct_fibers, b2⟩ := H (rationalSymplecticAction α (generatorPencil (f670928 g) ℂ τ)) hcLeft (fun σ s => by
+  obtain ⟨b, b1, exists_injective_family_of_distinct_fibers, b2⟩ := H (rationalSymplecticAction α (tensorEmbed (extendedIndexEquiv g) ℂ τ)) hcLeft (fun σ s => by
       obtain ⟨v, hWitness, h3⟩ := o σ s
       replace s := fun a m => s a (hkLe7 m)
-      refine first_joint_of_inputs l1 routing_lower_bound a1 (galois_compatible_tensor_embed (f670928 g) l1 hWitness) a0 h0 fun N' p d => ?_
+      refine first_joint_of_inputs l1 routing_lower_bound a1 (galois_compatible_tensor_embed (extendedIndexEquiv g) l1 hWitness) a0 h0 fun N' p d => ?_
       rw [cast_rat_tensor_embed]
       exact a2 _ (mem_galoisLevelSubring s hWitness h3 p d) (levelRing_antitone p d (symplectic_dual_mem_levelRing l1 s hWitness h3 p)))
     (((hcSpec _ _ hcRight).2.2 _ t1.1.1).2.1 t1) fun Y y => by
@@ -89,7 +89,7 @@ theorem exists_power_series_correction (l1 : coefficientNorm2) (routing_lower_bo
     rw [cast_int_nsmul, cast_int_nsmul]
     refine sub_eq_zero.1 (trace_form_nondegenerate overflow_le_bucket_capacity t.1 _ (sub_mem (𝔩.smul_mem _ hA) (𝔩.smul_mem _ hyPos)) fun Y y => ?_)
     have := q _ ((hcRight _).1 ⟨Y, y, rfl⟩)
-    change ((_ - _) * (α * generatorPencil (hIdem4 (f670928 g)) ℚ Y * α⁻¹)).trace = 0 at this
+    change ((_ - _) * (α * tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹)).trace = 0 at this
     rw [sub_mul, trace_sub, smul_mul_assoc, trace_smul, e, ← hY0Eq, ← mul_assoc, trace_mul_comm _ α⁻¹, mul_assoc _ α⁻¹,
       nonsing_inv_mul_cancel_left _ _ u, mul_assoc α, nonsing_inv_mul_cancel_left _ _ u, ← map_mul, tensor_embed_trace] at this
     rw [sub_mul, trace_sub, smul_mul_assoc, smul_mul_assoc, trace_smul, trace_smul]
@@ -102,7 +102,7 @@ theorem projector_eq_frame_formula (l1 : coefficientNorm2) (routing_lower_bound 
     (FiniteDimensional ℚ k ∧ ∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → ∃ v, GaloisCompatibleData σ τ τ v) → IsMinimalLie 𝔩 τ → 𝔩 ≤ Siegel2.partner τ →
       ∃ b : ℕ, b ≤ (Module.finrank ℚ k + 2) ^ c ∧ PrimePowerOrbitLocalSpec (𝔩 : Set (MatrixFamily g ℚ)) b ∧ ∀ A, intToRat A ∈ 𝔩 → ∀ N, 0 < N →
         ∃ B ∈ AddSubgroup.closure (galoisFixedValues k τ N), CongruentMod N (b • A) B := by
-  have zilber_pink_of_orthogonal_to_both := Siegel2.hErrorNonneg2.T.zilber_pink_of_orthogonal_to_both routing_lower_bound hThetaAux24 f1
+  have zilber_pink_of_orthogonal_to_both := Siegel2.ThetaAndLieBounds.T.zilber_pink_of_orthogonal_to_both routing_lower_bound hThetaAux24 f1
   obtain ⟨c, d1⟩ := den locUnif energyBounds minLie hBlock5 defectIdeal base zilber_pink_of_orthogonal_to_both hBaseAux9 g
   obtain ⟨e, d2⟩ := den locUnif energyBounds minLie hBlock5 defectIdeal base zilber_pink_of_orthogonal_to_both hBaseAux9 (FrameworkConditions g)
   obtain ⟨C, d3⟩ := exists_bounded_ext_with_level_three l1 routing_lower_bound base a1 hThetaAux24 c2 f1 g
@@ -122,7 +122,7 @@ theorem projector_eq_frame_formula (l1 : coefficientNorm2) (routing_lower_bound 
     choose! F hFirstFamily A hA hF using hn
     have p : 0 < ∏ b ∈ Finset.Icc 1 ((Module.finrank ℚ k + 2) ^ c'), F b :=
       Finset.prod_pos fun b h => hFirstFamily b (Finset.mem_Icc.1 h).1 (Finset.mem_Icc.1 h).2
-    obtain ⟨b, exists_injective_family_of_distinct_fibers, b1, b2⟩ := exists_power_series_correction l1 routing_lower_bound locUnif overflow_le_bucket_capacity map_arithmeticAction2 a1 hAdjointPairs (fun τ 𝔩 => d2 k' τ 𝔩 hkAddTwo) o' t m p
+    obtain ⟨b, exists_injective_family_of_distinct_fibers, b1, b2⟩ := exists_pos_smul_mem_galoisLevelSubring l1 routing_lower_bound locUnif overflow_le_bucket_capacity map_arithmeticAction2 a1 hAdjointPairs (fun τ 𝔩 => d2 k' τ 𝔩 hkAddTwo) o' t m p
     replace b1 := b1.trans ((Nat.pow_le_pow_left (Nat.add_le_add_right hkSpec 2) e).trans (hc _))
     exact hF b exists_injective_family_of_distinct_fibers b1 (levelRing_antitone p (Finset.dvd_prod_of_mem _ (Finset.mem_Icc.2 ⟨exists_injective_family_of_distinct_fibers, b1⟩)) (b2 _ (hA b exists_injective_family_of_distinct_fibers b1)))
   refine ⟨b * n, by rw [pow_add]; exact Nat.mul_le_mul b1 n1, ⟨by positivity, fun A => ?_⟩, fun A a N h0 =>

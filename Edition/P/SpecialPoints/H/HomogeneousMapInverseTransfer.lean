@@ -10,12 +10,12 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Closure3.Transport3
 open MvPolynomial Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 theorem homogeneous_map_inverse_transfer : homogeneousMapInverseTransfer := fun N κ μ _ _ Ω θ k a₀ op hThetaAnalytic li hCurveCondition h hSolutionCondition => ⟨curve_point_gives_solution hCurveCondition h hSolutionCondition, fun a g v m q₀ r => by
   have cn := (image_cone_eq_cone_comp g.hom hCurveCondition Ω θ).symm.trans g.im
   obtain ⟨v₀, m₀, r₀⟩ := cn.le ⟨v, m, r⟩
   obtain ⟨Ψ, hPsiAnalyticAt, hPsiEventuallyOnImage, hPsiLocalSpec⟩ : ∃ Ψ : (μ → ℂ) → Fin N → ℂ, AnalyticAt ℂ Ψ q₀ ∧ (∀ᶠ q in 𝓝 q₀, (q ∈ natSmulCancels Ω fun v => evalFamily4 a₀ (θ v)) →
-      Orthogonal2 (evalFamily4 a₀ (θ (Ψ q))) q) ∧ ∀ᶠ z in 𝓝 (v₀, q₀), Orthogonal2 (evalFamily4 a₀ (θ z.1)) z.2 → Ψ z.2 = z.1 := by
+      NonzeroScalarProportional (evalFamily4 a₀ (θ (Ψ q))) q) ∧ ∀ᶠ z in 𝓝 (v₀, q₀), NonzeroScalarProportional (evalFamily4 a₀ (θ z.1)) z.2 → Ψ z.2 = z.1 := by
     obtain ⟨t, -, P, -, b, c⟩ := inv' hSolutionCondition m₀
     obtain ⟨Ψ, a1, a2, a3⟩ := li v₀ m₀ _ ((c v₀ m₀ q₀ r₀).2 (b _ r₀))
     have t1 := (analytic_at_eval_family P q₀).continuousAt.tendsto
@@ -34,7 +34,7 @@ theorem homogeneous_map_inverse_transfer : homogeneousMapInverseTransfer := fun 
   obtain ⟨Φ, hΦ⟩ : ∃ Φ, Φ = fun u => Ψ (s • evalFamily4 a (θ u)) := ⟨_, rfl⟩
   have f2 : AnalyticAt ℂ Φ v := hΦ ▸ hPsiAnalyticAt.comp_of_eq' f1 rfl
   have e1 : Φ v = v₀ := hΦ ▸ e0
-  have hWeightedCopiesEventually : ∀ᶠ u in 𝓝 v, Orthogonal2 (evalFamily4 a₀ (θ (Φ u))) (evalFamily4 a (θ u)) := by
+  have hWeightedCopiesEventually : ∀ᶠ u in 𝓝 v, NonzeroScalarProportional (evalFamily4 a₀ (θ (Φ u))) (evalFamily4 a (θ u)) := by
     filter_upwards [f1.continuousAt.tendsto.eventually hPsiEventuallyOnImage, op.mem_nhds m] with u h1 h2
     exact hΦ ▸ point2 (h1 (cn.le ⟨u, h2, s, s0, rfl⟩)) (hOrderAux ⟨s, s0, rfl⟩)
   obtain ⟨J, hJAtPoint, hJLocalInverse, hJLocalSpec⟩ := exists_analytic_local_inverse3 f2 fun w hW => by
@@ -54,7 +54,7 @@ theorem homogeneous_map_inverse_transfer : homogeneousMapInverseTransfer := fun 
     simp only [Function.comp_apply, Pi.zero_apply, mul_zero, add_zero, e1, sub_eq_zero] at hCrossProductDeriv e2 hj
     obtain ⟨b, hb⟩ : ∃ b : ℂ, b * k * (c * evalFamily4 a₀ (θ v₀) j) = ∑ i, eval (θ (l 0)) (pderiv i (a j)) * w' i :=
       ⟨_, by rw [mul_assoc, div_mul_cancel₀ _ (mul_ne_zero (Nat.cast_ne_zero.2 hCurveCondition.ne') (mul_ne_zero c0 hj))]⟩
-    obtain ⟨γ, hGammaZero, g1, g2⟩ : ∃ γ : ℂ → κ → ℂ, γ 0 = θ (l 0) ∧ HasDerivAt γ (w' - b • θ (l 0)) 0 ∧ ∀ᶠ t in 𝓝 0, Orthogonal2 (θ (l t)) (γ t) := by
+    obtain ⟨γ, hGammaZero, g1, g2⟩ : ∃ γ : ℂ → κ → ℂ, γ 0 = θ (l 0) ∧ HasDerivAt γ (w' - b • θ (l 0)) 0 ∧ ∀ᶠ t in 𝓝 0, NonzeroScalarProportional (θ (l t)) (γ t) := by
       have d3 := ((hasDerivAt_id (0 : ℂ)).const_mul b).const_sub 1
       exact ⟨fun t => (1 - b * t) • θ (l t), by simp, (d3.fun_smul d1).congr_deriv (by simp [sub_eq_add_neg]),
         (d3.continuousAt.eventually_ne (by simp)).mono fun t n => ⟨_, n, rfl⟩⟩

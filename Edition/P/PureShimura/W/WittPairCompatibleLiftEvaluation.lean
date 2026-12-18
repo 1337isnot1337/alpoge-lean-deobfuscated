@@ -10,19 +10,19 @@ import P.PureShimura.A.AlgebraicPeriodicityAndDualNumberLifts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hInitialBound3
+namespace PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts
 open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2 MvPolynomial
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L M N d k : ℕ} {a a' : LevelStructure2 e L}
   {P B K : Type} [CommRing P] [CommRing B] {𝓗 : Set (SquareMatrix D.n ℚ)} {ι : a.R →+* B} {ι' : a'.R →+* B} {ω : B} {ζ : e.w.V} {c : SquareMatrix e.s.N B}
-  {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : hFLe3 e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
+  {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 theorem projection_zero_of_neg_eigenvector {K : Type} [Field K] [CharZero K] (k : ℕ) : (p : K) ^ k ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 fact_prime.ne_zero)
 theorem three_mul_pos_of_coprime (h : M.Coprime p) : 0 < 3 * M := Nat.mul_pos three_pos (Nat.pos_of_ne_zero fun z => (fact_prime (p := p)).ne_one (by simpa [z] using h))
-theorem det_unit_and_eq_inv_mul_vec {ξ} {Γ : SquareMatrix e.s.N ℂ} (o : a'.On2 ξ y E') (h : IsBoundedIsogeny D D d α) (u : (p : ℂ) ^ k • (E' * criterion_of_coordinate_denominators α) = Γ * E) : IsUnit Γ.det := by
+theorem det_unit_and_eq_inv_mul_vec {ξ} {Γ : SquareMatrix e.s.N ℂ} (o : a'.On2 ξ y E') (h : IsBoundedIsogeny D D d α) (u : (p : ℂ) ^ k • (E' * ratMatrixToComplex α) = Γ * E) : IsUnit Γ.det := by
   refine (isUnit_iff_isUnit_det _).1 (vecMul_injective_iff_isUnit.1 fun v w r => ?_)
   by_cases n : Nonempty (Fin e.s.N)
-  · have t : ∀ v : Vec2 e.s.N ℂ, (of (fun _ => (p : ℂ) ^ k • v) : SquareMatrix e.s.N ℂ) * E' = of (fun _ => v ᵥ* Γ) * E * criterion_of_coordinate_denominators α⁻¹ := fun v => by
+  · have t : ∀ v : Vec2 e.s.N ℂ, (of (fun _ => (p : ℂ) ^ k • v) : SquareMatrix e.s.N ℂ) * E' = of (fun _ => v ᵥ* Γ) * E * ratMatrixToComplex α⁻¹ := fun v => by
       show ((p : ℂ) ^ k • (of (fun _ => v) : SquareMatrix e.s.N ℂ)) * E' = _
       rw [show (of fun _ => v ᵥ* Γ : SquareMatrix e.s.N ℂ) = of (fun _ => v) * Γ from rfl, Matrix.mul_assoc _ Γ, ← u, Matrix.mul_smul,
         Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny h, Matrix.mul_one]
@@ -32,7 +32,7 @@ theorem det_unit_and_eq_inv_mul_vec {ξ} {Γ : SquareMatrix e.s.N ℂ} (o : a'.O
   · exact funext fun i => (n ⟨i⟩).elim
 variable (𝓗 k) in
 def HasCompatibleGaloisLift (j : e.W →+* P) (u : a.R → P) (u' : a'.R → P) (G Γ : SquareMatrix e.s.N P) (χ : P →+* e.w.V) : Prop := χ.comp j = e.ι ∧
-  ∃ α ∈ 𝓗, ∃ (x : a.R →+* e.w.V) (x' : a'.R →+* e.w.V), ∃ y E E' c', ⇑x = χ ∘ u ∧ ⇑x' = χ ∘ u' ∧ a.On2 x y E ∧ a'.On2 x' (translateWitt α y) E' ∧ (p : ℂ) ^ k • (E' * criterion_of_coordinate_denominators α) = c' * E ∧
+  ∃ α ∈ 𝓗, ∃ (x : a.R →+* e.w.V) (x' : a'.R →+* e.w.V), ∃ y E E' c', ⇑x = χ ∘ u ∧ ⇑x' = χ ∘ u' ∧ a.On2 x y E ∧ a'.On2 x' (translateWitt α y) E' ∧ (p : ℂ) ^ k • (E' * ratMatrixToComplex α) = c' * E ∧
     c' * (G.map χ).map e.w.V.subtype = (Γ.map χ).map e.w.V.subtype
 section
 variable {j : e.W →+* P} {u : a.R → P} {u' : a'.R → P} {G Γ : SquareMatrix e.s.N P} (T : BoxTagIndex a a' 𝓗 B ι ι' ω ζ k c)
@@ -83,7 +83,7 @@ theorem weightLevelSet {α₀ o} (l : 0 < L) (h : congruentModAwayFromP L (auxWi
   and_congr_right' (and_congr_left' ⟨fun u => sameValueAt_trans (congruentMod_of_eqv fact_prime u) h, fun u => eqv_of_congr l (sameValueAt_trans u (sameValueAt_symm h))⟩)
 variable {a a' : LevelStructure2 e (3 * M)} (hCoprime24 : M.Coprime p) (m : a ∈ e.𝒜 _) (m' : a' ∈ e.𝒜 _)
 include hCoprime24 m m'
-theorem normalize_with_positions (o : Prop) [CommRing K] [Nontrivial K] (χ : LatticeModel.IsTranslationBound e a a' →+* K) (h : ∀ f, (∀ α y ζ ζ' Γ', (o → PreservesIntegralityOnKernel e.w D α) →
+theorem exists_boxTagIndex_of_splitGadget_vanishing (o : Prop) [CommRing K] [Nontrivial K] (χ : LatticeModel.IsTranslationBound e a a' →+* K) (h : ∀ f, (∀ α y ζ ζ' Γ', (o → PreservesIntegralityOnKernel e.w D α) →
     IsSplitGadget e N a a' κ α y ζ ζ' Γ' → val e a a' e.ι ζ ζ' Γ' f = 0) → χ f = 0) : ∃ α₀, congruentModAwayFromP (3 * M) (auxWidth p α₀) κ ∧ ∃ (B : Type) (_ : CommRing B),
     ∃ ι ι' ω ζ k c, BoxTagIndex a a' (SchemeClass e.w D (3 * M) (2 * N) o α₀) B ι ι' ω ζ k c ∧ ∀ f, (∀ ev, HasCompatibleGaloisLift k (SchemeClass e.w D (3 * M) (2 * N) o α₀) C
       (fun r => .X (.inl r)) (fun r => .X (.inr (.inl r))) ((p : LatticeModel.IsTranslationBound e a a') ^ (2 * N) • 1) ((p : LatticeModel.IsTranslationBound e a a') ^ k • genericMatrix2 a a') ev →
@@ -98,7 +98,7 @@ theorem normalize_with_positions (o : Prop) [CommRing K] [Nontrivial K] (χ : La
   rw [map_pow_smul, map_pow_smul, map_pow_smul, map_pow_smul, map_one4, map_one4, genericMatrix_map_coordinateEval, Matrix.mul_smul, Matrix.mul_one, c2]
 theorem extended_group_law_consequences (o : Prop) {ξ baseHom2 Γ} (h : ∀ f, (∀ α y ζ ζ' Γ', (o → PreservesIntegralityOnKernel e.w D α) → IsSplitGadget e N a a' κ α y ζ ζ' Γ' →
     val e a a' e.ι ζ ζ' Γ' f = 0) → val e a a' e.ι ξ baseHom2 Γ f = 0) : ∃ α y, (o → PreservesIntegralityOnKernel e.w D α) ∧ IsSplitGadget e N a a' κ α y ξ baseHom2 Γ := by
-  obtain ⟨α₀, g, B, _, ι, ι', ω, ζ, k, c, T, h⟩ := normalize_with_positions hCoprime24 m m' o (coordinateEval e.ι ξ baseHom2 Γ) h
+  obtain ⟨α₀, g, B, _, ι, ι', ω, ζ, k, c, T, h⟩ := exists_boxTagIndex_of_splitGadget_vanishing hCoprime24 m m' o (coordinateEval e.ι ξ baseHom2 Γ) h
   obtain ⟨-, α, u, x, x', y, E, E', c', h1, h2, o, o', h3, h4⟩ := compatible_lift_of_vanishing_condition T _ (coordinateEval_comp_C ..) h
   obtain rfl : x = ξ := RingHom.ext fun r => (congrFun h1 r).trans (coordinateEval_X_inl ..)
   obtain rfl : x' = baseHom2 := RingHom.ext fun r => (congrFun h2 r).trans (coordinateEval_X_inr_inl ..)
@@ -111,7 +111,7 @@ theorem curve_valuation_ratio_cases (K : Type) [Field K] [CharZero K] (j : e.W �
     (∀ i, IsAlgebraic x.range (x' (a'.t i))) ∧ (∀ i i', IsAlgebraic x.range (Γ i i')) ∧ ∀ i f (O : ValuationSubring K), normProduct.ThetaRatioCoordinates a' i f →
       (∀ r, x r ∈ O) → ∃ T ∈ 𝒞.𝒯 3, ∀ l ∈ T, x' (f l) ≠ 0 ∧ ∀ l', x' (f l') / x' (f l) ∈ O := by
   let i := algebraMap K (AlgebraicClosure K)
-  obtain ⟨α₀, -, B, _, ι, ι', ω, ζ, k, c, T, h⟩ := normalize_with_positions hCoprime24 m m' False (coordinateEval j x x' Γ)
+  obtain ⟨α₀, -, B, _, ι, ι', ω, ζ, k, c, T, h⟩ := exists_boxTagIndex_of_splitGadget_vanishing hCoprime24 m m' False (coordinateEval j x x' Γ)
     fun f u => h f fun α y ζ ζ' Γ' => u α y ζ ζ' Γ' False.elim
   obtain ⟨-, z, -, -, h1, h2, h3⟩ := exists_lift_of_vanishing_condition T (i.comp (coordinateEval j x x' Γ)) fun f u => (congrArg i (h f u)).trans i.map_zero
   have h1 : z.comp ι = i.comp x := RingHom.ext fun r => (h1 r).trans (congrArg i (coordinateEval_X_inl ..))
@@ -129,4 +129,4 @@ theorem hClosed4 : CongruencePairAlgebraicity := fun _ _ _ _ => ⟨1, one_pos, f
     let ⟨α, y, v, t⟩ := extended_group_law_consequences hCoprime24 m m' True fun f u => h f fun α y ζ ζ' Γ' v => u α y ζ ζ' Γ' fun _ => v; ⟨α, y, v trivial, t⟩⟩,
     curve_valuation_ratio_cases hCoprime24 m m'⟩⟩
 
-end PureShimura2.hCoordBounds.hInitialBound3
+end PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts

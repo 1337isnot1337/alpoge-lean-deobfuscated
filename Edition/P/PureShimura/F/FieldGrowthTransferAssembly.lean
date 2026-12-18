@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Top.FieldGrowthTransfer
 open MvPolynomial Module Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.CoordinateAgreement
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 
 variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {z : Vec2 D'.n ℝ}
@@ -28,11 +28,11 @@ theorem evalGraphClosure (fib : RelativeScaledBasisBound) (frameworkInput : F.Sp
   obtain ⟨⟨⟨T, t1, t2⟩, -⟩, hTSpec⟩ := ignoreExtra D D' E e hESpec C C' 3 U α G y₁ _ three_pos dvd_rfl hLieSpec hGSpec
   replace hTSpec := hTSpec cm hLie
   have f1 := countable_fiber (z := z) e lp hESpec hThetaProp y₁
-  have f2 : ∀ y ∈ D.X, prob e y (realMatrix α *ᵥ y + z) ∈ relfinrank_bounds_of_orbit_card (E.level2 3) (E.scheme_bound_of_auxiliary_inputs G (prob e y₁ (realMatrix α *ᵥ y₁ + z))) := fun y hy => by
+  have f2 : ∀ y ∈ D.X, prob e y (realMatrix α *ᵥ y + z) ∈ orbitSet (E.level2 3) (E.subspaceSlice G (prob e y₁ (realMatrix α *ᵥ y₁ + z))) := fun y hy => by
     refine PrimeFiltrationFamily.subset_arithmetic_saturation _ _ ⟨(hESpec.2.1 _ _).2 ⟨hy, mem y hy⟩, ?_⟩
     rw [baseChangePointMap_sub, hThetaProp, add_sub_add_right_eq_sub, mulVec_sub]
     exact ⟨sub_mem (hU y hy).2.1 (hU _ cm.1).2.1, rfl⟩
-  generalize relfinrank_bounds_of_orbit_card (E.level2 3) (E.scheme_bound_of_auxiliary_inputs G (prob e y₁ (realMatrix α *ᵥ y₁ + z))) = W at t2 hTSpec f1 f2
+  generalize orbitSet (E.level2 3) (E.subspaceSlice G (prob e y₁ (realMatrix α *ᵥ y₁ + z))) = W at t2 hTSpec f1 f2
   replace t2 : ∀ τ, τ ∈ W ↔ τ ∈ E.X ∧ ∀ f ∈ T, f τ = 0 := fun τ => by rw [t2]; rfl
   obtain ⟨π, π', p1, p2, hProj⟩ : ∃ (π : Vec2 E.n ℝ → Vec2 D.n ℝ) (π' : Vec2 E.n ℝ → Vec2 D'.n ℝ), (∀ x x', π (prob e x x') = x ∧
       π' (prob e x x') = x') ∧ (∀ w, prob e (π w) (π' w) = w) ∧
@@ -40,7 +40,7 @@ theorem evalGraphClosure (fib : RelativeScaledBasisBound) (frameworkInput : F.Sp
     ⟨fun w i => w (e (.inl i)), fun w i => w (e (.inr i)), fun x x' => ⟨baseChangePointMap_inl e x x', baseChangePointMap_inr e x x'⟩, pairPoint_split e, productTheta_eq e _ _⟩
   rw [hProj] at hTSpec t1
   have hW : ∀ τ ∈ W, π τ ∈ D.X ∧ π' τ ∈ D'.X := fun τ h => (hESpec.2.1 _ _).1 (by rw [p2]; exact ((t2 τ).1 h).1)
-  obtain ⟨c, hc⟩ := normalize_with_positions fib (C.base 3 three_pos dvd_rfl).1.model (C'.base 3 three_pos dvd_rfl).1.model hW hTSpec fun x hx => by
+  obtain ⟨c, hc⟩ := exists_isBoundedAlgebraicVector_transfer fib (C.base 3 three_pos dvd_rfl).1.model (C'.base 3 three_pos dvd_rfl).1.model hW hTSpec fun x hx => by
     refine (f1 x).mono ?_
     rintro x' ⟨h1, h2⟩
     refine Set.mem_setOf.2 ((t2 (prob e x x')).2 ⟨(hESpec.2.1 x x').2 ⟨hx, h1⟩, fun f hf => ?_⟩)

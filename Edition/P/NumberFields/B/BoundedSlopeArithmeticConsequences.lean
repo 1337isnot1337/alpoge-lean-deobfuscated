@@ -24,14 +24,14 @@ namespace ArithmeticCore.NumberFields.Bounded2
 open AuxiliaryTheory Gadget
 
 theorem core_slope_of_bounded_components : ExplicitAbc.LatticeRealizationOfStageHypotheses := fun F _ _ T s m J hyp one hArg =>
-  SlopeEstimates.Bounded2.almost_superadditive_of_inputs (exists_compatible_cone_input (G.bounded_plane_model_exists2.elim cone_input_of_imported_model)) SlopeEstimates.Bounded2.bounded_slope_component
+  SlopeEstimates.Bounded2.almost_superadditive_of_inputs (exists_compatible_cone_input (G.bounded_plane_model_exists2.elim nonempty_arithmeticModel_of_imported)) SlopeEstimates.Bounded2.bounded_slope_component
     BoxEstimates.combined_bound_of_box_estimate
     (witt_hom_counting_bounds witt_reduction_properties exists_witt_lift_of_unramified) number_field_house_bound bound_of_encoding_properties (combination_to_frobenius_reduction AuxiliaryEstimates.combination_system_existence)
-    SlopeEstimates.Bounded2.reductionAxioms_holds SlopeEstimates.Bounded2.slope_one_ingredients F T s m J hyp one (by rwa [SlopeEstimates.Bounded2.numberFieldHeightThreshold, add_comm])
+    SlopeEstimates.Bounded2.reductionAxioms_holds SlopeEstimates.Bounded2.frame_slope_reduction_steps F T s m J hyp one (by rwa [SlopeEstimates.Bounded2.numberFieldHeightThreshold, add_comm])
 
 theorem inequality_fixed_degree : InequalityFixedDegree2 := fun t F _ _ x h₀ h₁ => by
   have := ExplicitAbc.explicit_abc_of_slope core_slope_of_bounded_components t F x h₀ h₁
-  rwa [ExplicitAbc.importedProjectiveLevelBound, add_comm _ (logRootDiscriminant F)] at this
+  rwa [ExplicitAbc.fieldErrorTerm, add_comm _ (logRootDiscriminant F)] at this
 
 theorem double_tower_abc_bound : uniformHeightConductorFamily fun t => StatementData.expTower 2 (2 ^ 16 * (t + 2)) := ExplicitAbc.tower_abc_bound_of_slope core_slope_of_bounded_components
 
@@ -48,7 +48,7 @@ theorem triple_tower_abc_inequality : TripleTowerAbcInequality := fun t F _ _ x 
     Nat.pow_le_pow_right two_pos (show _ ≤ 2 ^ (2 ^ 11 * (t + 2)) by have := lin (2 ^ 11); omega)
   have := (ExplicitAbc.explicit_abc_of_slope core_slope_of_bounded_components t F x h₀ h₁).trans (add_le_add le_rfl
     (((ExplicitAbc.imported_projective_level_bound_properties _ F).2.1 _ _ C).trans ((ExplicitAbc.imported_projective_level_bound_properties _ F).2.2.2.1 _ _ e)))
-  rwa [ExplicitAbc.importedProjectiveLevelBound, add_comm _ (logRootDiscriminant F)] at this
+  rwa [ExplicitAbc.fieldErrorTerm, add_comm _ (logRootDiscriminant F)] at this
 
 theorem binary_form_bound_of_witt_vanishing {q : ℕ} (hq : 3 ≤ q) (t : ℕ) :
     ExplicitAbc.binaryFormRadicalBound q (1 / (t + 1)) (ExplicitAbc.projectiveExponent (ExplicitAbc.certificateLevel2 q t)) (ExplicitAbc.binaryFormRadicalBoundParameter q t) :=

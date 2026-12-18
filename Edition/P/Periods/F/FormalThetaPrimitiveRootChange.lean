@@ -55,7 +55,7 @@ private theorem IsCharacteristicCover2.scaleSecondMod (hM : M ≠ 0) {k : ℕ} (
   have h1 := congrFun (congrArg Prod.snd hl) i
   have h2 := congrArg (Int.cast : ℤ → ℝ) (scaleCharacteristic_coe hM (2 * j + 1) (χ c) i)
   have h3 : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM
-  simp only [point2, torsion_of_smooth_case, localShiftPoint, Prod.snd_sub, Pi.sub_apply, Prod.smul_snd, Pi.smul_apply, smul_eq_mul,
+  simp only [point2, scaledShiftPoint, localShiftPoint, Prod.snd_sub, Pi.sub_apply, Prod.smul_snd, Pi.smul_apply, smul_eq_mul,
     Function.comp] at h1 ⊢
   generalize (2 * j + 1) * (χ c).2 i / M = m at h2 ⊢
   push_cast at h1 h2 ⊢

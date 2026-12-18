@@ -36,7 +36,7 @@ theorem proof_ingredients_hold : ProofIngredients where
   dyadic_theta_dependence_of_components := P.chordal_distance_properties
   localStep _ := P.embedding_dist_pseudometric
   grid := P.swapped_interval_data_exists
-  pairStep _ _ := P.unit_base_degree_zero
+  pairStep _ _ := P.pair_distance_zero_on_paired_image
   weight_quintic := P.ramified_prime_close_embeddings
   decay_rate _ := P.discriminant_log_bound_holds
   discr_bound_no_gain := P.discriminant_bound_of_spread

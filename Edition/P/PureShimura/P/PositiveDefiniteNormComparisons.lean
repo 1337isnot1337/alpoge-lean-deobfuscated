@@ -124,12 +124,12 @@ theorem zilber_pink_main : HeightSizeComparisons := by
   obtain ⟨f, hf⟩ : ∃ f : Vec2 D.n ℝ →L[ℝ] ℝ, ∀ x, T ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x = f x :=
     ⟨(toBilin' (killingMatrix2 D.L ℝ) T).toContinuousLinearMap, fun _ => (toBilin'_apply' _ _ _).symm⟩
   simp only [bounded_generated_field_properties, hf] at ht hMem
-  have cl : IsClosed (D.scheme_bound_of_auxiliary_inputs U y) := (hermitianDomain_complexModel_eq_image D.mem).2.inter
+  have cl : IsClosed (D.subspaceSlice U y) := (hermitianDomain_complexModel_eq_image D.mem).2.inter
     ((project2 U).closed_of_finiteDimensional.preimage (continuous_sub_right y))
-  have hyMem : y ∈ Metric.closedBall 0 (-f y) ∩ D.scheme_bound_of_auxiliary_inputs U y := ⟨mem_closedBall_zero_iff.2 (ht y h.1), h.1, by simp⟩
+  have hyMem : y ∈ Metric.closedBall 0 (-f y) ∩ D.subspaceSlice U y := ⟨mem_closedBall_zero_iff.2 (ht y h.1), h.1, by simp⟩
   obtain ⟨z, ⟨-, hz⟩, hzMax⟩ := ((isCompact_closedBall 0 (-f y)).inter_right cl).exists_isMaxOn ⟨y, hyMem⟩ f.continuous.continuousOn
   have nz := compatible_of_mem_slice h hz
-  replace hzMax : ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U z, f x ≤ f z := fun x m => by
+  replace hzMax : ∀ x ∈ D.subspaceSlice U z, f x ≤ f z := fun x m => by
     by_cases b : ‖x‖ ≤ -f y
     · exact hzMax ⟨mem_closedBall_zero_iff.2 b, m.1, by simpa using add_mem m.2 hz.2⟩
     · exact (neg_le_neg_iff.1 ((not_le.1 b).le.trans (ht x m.1))).trans (hzMax hyMem)

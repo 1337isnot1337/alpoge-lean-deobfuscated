@@ -58,7 +58,7 @@ theorem graph_substitution_mem_relation_mul : SubstitutionMemRelation := by
   rw [hMonomialEq, map_smul]
   refine Submodule.smul_mem _ _ ?_
   have hIndexWeightEq : indexWeight p (degreeWeights d) a = E := mem_exactWeight_iff.1 hE a ha
-  have hAuxWeightPos : 1 ≤ indexWeight p auxOnlyWeight a := mem_weightedDegGeOne.1 hg a ha
+  have hAuxWeightPos : 1 ≤ indexWeight p auxOnlyWeight a := mem_weightAtLeast_iff.1 hg a ha
   set noneCoords := a.filter fun v => v.1.1 = none with hFilterDef3
   set someCoords := a.filter fun v => ¬ v.1.1 = none with hFilterNotDef
   have hsplit : indexWeight p (degreeWeights d) a = indexWeight p (degreeWeights d) noneCoords + indexWeight p (degreeWeights d) someCoords := by
@@ -81,7 +81,7 @@ theorem graph_substitution_mem_relation_mul : SubstitutionMemRelation := by
       rw [h1, Pi.one_apply]
       rfl
     refine Submodule.mem_map.2 ⟨monomial (Finsupp.mapDomain (graphRelationCoord R) noneCoords) 1,
-      Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 fun b hb => ?_, mem_weightAtMost_iff.2 fun b hb => ?_⟩, ?_⟩
+      Submodule.mem_inf.2 ⟨mem_weightAtLeast_iff.2 fun b hb => ?_, mem_weightAtMost_iff.2 fun b hb => ?_⟩, ?_⟩
     · rw [support_monomial, if_neg one_ne_zero, Finset.mem_singleton] at hb
       subst hb
       rw [hMapWeight, indexWeight_filter_none]

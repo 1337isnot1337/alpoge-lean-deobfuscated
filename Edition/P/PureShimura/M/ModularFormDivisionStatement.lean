@@ -13,7 +13,7 @@ import P.PureShimura.L.LatticeActionImages
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix Complex Filter Topology PureShimura2.EntrywiseAnalyticAt.P
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance certificateBoxes blockMinGram)
 open PureShimura2.FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -90,4 +90,4 @@ theorem modular_form_division_statement (cn : ProjectiveThetaImageInvariance) (h
   rw [mul_pow, mul_assoc, pow_add, mul_mul_mul_comm, pow_mul, ← mul_pow C]
   exact mul_le_mul_of_nonneg_left v (by positivity)
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

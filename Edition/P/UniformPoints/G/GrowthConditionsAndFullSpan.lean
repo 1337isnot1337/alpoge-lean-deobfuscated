@@ -25,8 +25,8 @@ theorem weighted_sum_type_prod_le_pow {Γ σ τ : Type} [LinearOrderedCommGroupW
   rw [one_mul, mul_one, ← pow_mul, ← pow_add]
 
 theorem span_eq_top_of_growth {W : ValuationFamily Qbar} (red : IntegralChangeOfBasis W) {E K σ ι : Type} [Field E] [Field K] [Algebra Qbar E] [Algebra Qbar K] [boundedStrip Qbar E] [boundedStrip Qbar K] [Algebra E K]
-    [IsScalarTower Qbar E K] [Fintype σ] [DecidableEq σ] [Finite ι] {z : σ → E} {D₀ : σ → Derivation Qbar E E} {D : σ → Derivation Qbar K K} (f₀ : hFLe3 z D₀)
-    (f : hFLe3 (algebraMap E K ∘ z) D) {μ : ι → K} (top : span E (range μ) = ⊤) {ω : K} (hOmegaNe3 : ω ≠ 0) {s e : ℕ} (s0 : 0 < s) {G H M : Submodule Qbar K} (hMFG : M.FG)
+    [IsScalarTower Qbar E K] [Fintype σ] [DecidableEq σ] [Finite ι] {z : σ → E} {D₀ : σ → Derivation Qbar E E} {D : σ → Derivation Qbar K K} (f₀ : TranscendenceBasisWithDualDerivations z D₀)
+    (f : TranscendenceBasisWithDualDerivations (algebraMap E K ∘ z) D) {μ : ι → K} (top : span E (range μ) = ⊤) {ω : K} (hOmegaNe3 : ω ≠ 0) {s e : ℕ} (s0 : 0 < s) {G H M : Submodule Qbar K} (hMFG : M.FG)
     (hFiltration10 : DerivationHeights.ModPReduction.Good W (algebraMap E K ∘ z) s G {1} (fun _ => H) M) (hH : 1 ∈ H)
     (hG : ∀ α : σ → ℕ, (∀ i, α i ≤ s) → ∀ o : Option ι, ω ^ e * (∏ i, algebraMap E K (z i) ^ α i) * o.elim 1 μ ∈ G) : span E (M : Set K) = ⊤ := by
   have : boundedStrip Qbar Qbar := hFlatRep (fg_top_iff.2 inferInstance)
@@ -65,7 +65,7 @@ theorem span_eq_top_of_growth {W : ValuationFamily Qbar} (red : IntegralChangeOf
     (show algebraMap (DerivationHeights.Frame2.upperThreshold (W E p)) (DerivationHeights.Frame2.upperThreshold (W K p)) ((residueImage2 (W E p) ∘ z) j) = residueImage2 (W K p) (algebraMap E K (z j)) from o.bounded_of_le9.2 _), Function.comp_apply]
   ring
 
-theorem assemble_growth_consequence (lim : UniformBounds2.ExistsGrowthSubmodule) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (level2 : UniformBounds2.uniformGeneralTypeBound) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformPoints2.sectionsImplyWeightedSections := by
+theorem assemble_growth_consequence (lim : UniformBounds2.ExistsGrowthSubmodule) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (level2 : UniformBounds2.uniformGeneralTypeBound) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.sectionsImplyWeightedSections := by
   intro k K _ _ _ _ hK σ _ _ z D f _ hFinGenK c c0 ne m m0
   obtain ⟨g, hFiltration10, hgNeZero⟩ := (Submodule.ne_bot_iff _).1 ne
   replace hFiltration10 := mem_weightedDerivationSpace_iff.1 hFiltration10
@@ -83,8 +83,8 @@ theorem assemble_growth_consequence (lim : UniformBounds2.ExistsGrowthSubmodule)
   have := hFlatRep fK'
   obtain ⟨Z, hTrBasis2, hInlEq, hInrSpec⟩ : ∃ Z : τ ⊕ σ → adjoin k (range z), IsTranscendenceBasis Qbar Z ∧ (∀ i, algebraMap _ K (Z (.inl i)) = algebraMap k K (t i)) ∧
       (algebraMap _ K ∘ Z) ∘ Function.Embedding.inr = z := ⟨_, isTranscendenceBasis_sum_elim hTrBasis hBound, fun _ => rfl, rfl⟩
-  obtain ⟨D₀, f₀, -⟩ := (left_supplement_of_base Qbar _ hFinGenAdjoin _ Z hTrBasis2).1
-  obtain ⟨D₁, f₁, -⟩ := (left_supplement_of_base Qbar K fK' _ (algebraMap _ K ∘ Z) (by
+  obtain ⟨D₀, f₀, -⟩ := (hDualDerivations Qbar _ hFinGenAdjoin _ Z hTrBasis2).1
+  obtain ⟨D₁, f₁, -⟩ := (hDualDerivations Qbar K fK' _ (algebraMap _ K ∘ Z) (by
     rw [show algebraMap _ K ∘ Z = Sum.elim (algebraMap k K ∘ t) z from funext (Sum.forall.2 ⟨hInlEq, congrFun hInrSpec⟩)]
     exact isTranscendenceBasis_sum_elim hTrBasis f.tb)).1
   have r := (rel Qbar k K _ σ _ D₁ D Function.Embedding.inr f₁ (by rw [hInrSpec]; exact f) (Sum.forall.2 ⟨fun i _ => ⟨_, (hInlEq i).symm⟩, fun i n => (n ⟨i, rfl⟩).elim⟩)).2
@@ -102,13 +102,13 @@ theorem assemble_growth_consequence (lim : UniformBounds2.ExistsGrowthSubmodule)
     by_contra h
     exact bot_ne_top ((span_eq_bot.2 fun x hMax2 => by_contra fun n => h ⟨x, hMax2, n⟩).symm.trans top)
   refine ⟨x, x0, fun O o => ?_⟩
-  have o' : RelativeDerivation Qbar O := o.dropUnit
+  have o' : IsDiscreteValuationRingOver Qbar O := o.dropUnit
   have h1 := one_le_height7 z O
-  have w : FieldInequalityAt D₁ O (s * a) (g ^ (a * (l + 1))) 1 := by
+  have w : HasLogJacobianValuationBound D₁ O (s * a) (g ^ (a * (l + 1))) 1 := by
     have := ((r O o _ _ _).2 (hFiltration10 O o)).pow (a * (l + 1))
     rwa [one_pow, show a * (l + 1) * c = s * a by rw [hs]; ring] at this
   have hG := (span_le (p := boundedSubmodule2 D₁ (s * a) (ht z O ^ (s * Fintype.card σ + l)) Qbar o'.2)).2 (range_subset_iff.2 fun q : (τ ⊕ σ → Fin (s + 1)) × Option (Fin n) =>
-    show FieldInequalityAt D₁ O _ (g ^ (a * (l + 1)) * (∏ i, algebraMap _ K (Z i) ^ (q.1 i).1) * q.2.elim 1 fun i => d * b i) _ by
+    show HasLogJacobianValuationBound D₁ O _ (g ^ (a * (l + 1)) * (∏ i, algebraMap _ K (Z i) ^ (q.1 i).1) * q.2.elim 1 fun i => d * b i) _ by
       rw [mul_assoc, mul_comm (_ ^ (a * (l + 1)))]
       refine w.smul ?_
       simp only [map_mul, map_prod, map_pow]
@@ -123,8 +123,8 @@ theorem assemble_growth_consequence (lim : UniformBounds2.ExistsGrowthSubmodule)
   have lt : s * Fintype.card σ + l < (Fintype.card σ + 1) * s := by rw [add_mul, mul_comm s, one_mul]; exact Nat.add_lt_add_left hlLtS _
   rcases h1.lt_or_eq with h | h
   · exact .inl ⟨_, pow_lt_pow_right₀ h lt, fun y q => hG q⟩
-  refine .inr ⟨fun y q => FieldInequalityAt.mono (hG q) (pow_le_pow_right' h1 lt.le), fun y q => FieldInequalityAt.mono ((span_le (p := boundedSubmodule2 D₁ _ 1 Qbar o'.2)).2 (singleton_subset_iff.2 ?_) q) (one_le_pow₀ h1)⟩
-  have u : FieldInequalityAt D O 1 1 1 := ⟨z, fun i => (O.valuation_le_one_iff _).1 ((valuation_le_inv_height z O i).trans h.ge), by
+  refine .inr ⟨fun y q => HasLogJacobianValuationBound.mono (hG q) (pow_le_pow_right' h1 lt.le), fun y q => HasLogJacobianValuationBound.mono ((span_le (p := boundedSubmodule2 D₁ _ 1 Qbar o'.2)).2 (singleton_subset_iff.2 ?_) q) (one_le_pow₀ h1)⟩
+  have u : HasLogJacobianValuationBound D O 1 1 1 := ⟨z, fun i => (O.valuation_le_one_iff _).1 ((valuation_le_inv_height z O i).trans h.ge), by
     rw [show map_log_jacobian_det D z = 1 from (congrArg Matrix.det (Matrix.ext fun a c => (f.dual a c).trans Matrix.one_apply.symm)).trans Matrix.det_one]
     simp⟩
   have v := ((r O o _ _ _).2 u).pow (a + 1)

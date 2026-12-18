@@ -34,10 +34,10 @@ theorem zero_or_nonzero_of_const_zero_count {X ι : Type} [TopologicalSpace X] [
   exact p (Finset.mem_filter.1 (e.le (Finset.mem_filter.2 ⟨Finset.mem_univ i, q⟩))).2
 
 theorem le_iterate_one_of_le_ack (o : AdmissibleGrowthFunction ζ F) {j : ℕ} (p : x ≤ A j T) (l : j ≤ 9 := by decide) : x ≤ F^[1] T := p.trans ((Setup6.ack_iterate_mono_index l).trans (o.inducedMap.le T))
-theorem mul_le_iterate_one (o : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 T) (p : x ≤ T) (q : y ≤ T) : x * y ≤ F^[1] T := le_iterate_one_of_le_ack o (Setup6.segmentProfile b (j := 0) p q)
-theorem succ_le_iterate_one (o : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 T) (p : x ≤ T) : x + 1 ≤ F^[1] T := le_iterate_one_of_le_ack o (Setup6.ad b (j := 0) p (Setup6.constantLift b (by norm_num)))
+theorem mul_le_iterate_one (o : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 T) (p : x ≤ T) (q : y ≤ T) : x * y ≤ F^[1] T := le_iterate_one_of_le_ack o (Setup6.segmentProfile b (j := 0) p q)
+theorem succ_le_iterate_one (o : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 T) (p : x ≤ T) : x + 1 ≤ F^[1] T := le_iterate_one_of_le_ack o (Setup6.ad b (j := 0) p (Setup6.constantLift b (by norm_num)))
 
-theorem cons_coord (cmp : HolomorphicCoordinateHeightComparison) (o : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 T) {h : V a → V k} {β : V a → V r} (p : IsBoundedCoordinateMap ζ T ρ h) (q : IsBoundedCoordinateMap ζ T ρ β) (i : Fin k) :
+theorem cons_coord (cmp : HolomorphicCoordinateHeightComparison) (o : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 T) {h : V a → V k} {β : V a → V r} (p : IsBoundedCoordinateMap ζ T ρ h) (q : IsBoundedCoordinateMap ζ T ρ β) (i : Fin k) :
     IsBoundedCoordinateMap ζ (F^[4] T) ρ fun x => (Fin.cons (h x i) (β x) : V (r + 1)) := by
   have u := (cmp _ ζ F T o b _ _ _ _ p).2.2.2.1 _ _ q
   refine u.withTensor (le_trans (by have := i.2; omega) u.2.1) fun j => ?_
@@ -53,7 +53,7 @@ def HasUniformRootEnumeration (β : V a → V r) (h : V a → V k) : Prop := ∀
   ((∀ x ∈ isChartPlace ρ a, ∀ Y, (eval2 P (β x)).eval Y = 0 → Y ∈ Set.range (h x)) ∧
     ∀ i, (∀ x ∈ isChartPlace ρ a, (eval2 P (β x)).eval (h x i) = 0) ∨ ∀ x ∈ isChartPlace ρ a, (eval2 P (β x)).eval (h x i) ≠ 0)
 
-theorem uniform_charts_of_root_branches (cmp : HolomorphicCoordinateHeightComparison) (fb : GraphAvoidanceCharts2) (o : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 T) {β : V a → V r} {h : V a → V k} (c : IsBoundedImmersion ζ T 1000 β) (l : IsBoundedCoordinateMap ζ T 1000 h)
+theorem uniform_charts_of_root_branches (cmp : HolomorphicCoordinateHeightComparison) (fb : GraphAvoidanceCharts2) (o : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 T) {β : V a → V r} {h : V a → V k} (c : IsBoundedImmersion ζ T 1000 β) (l : IsBoundedCoordinateMap ζ T 1000 h)
     (inj : ∀ x ∈ isChartPlace 1000 a, Function.Injective (h x)) (H : HasUniformRootEnumeration 1000 𝒮 β h) :
     RestrictsWithDiagonal ζ (F^[69] T) {p : V (r + 1) | Fin.tail p ∈ β '' Support2 a} (UniformFiberVanishing 𝒮) := by
   have hGrowth40 := o.hundred_le_lam b 60
@@ -95,7 +95,7 @@ theorem uniform_charts_of_root_branches (cmp : HolomorphicCoordinateHeightCompar
 theorem mono_diagonal_eq_pow (n : ℕ) (w : V a) : mono (Matrix.diagonal fun _ => n) w = w ^ n := funext fun j =>
   (Finset.prod_eq_single j (fun i _ e => by rw [Matrix.diagonal_apply_ne' _ e, pow_zero]) (by simp)).trans (by simp)
 
-theorem restricts_with_uniform_fiber_vanishing (cmp : HolomorphicCoordinateHeightComparison) (ref : SmallDiameterChartRefinement) (ord : EigenDecomposition) (exists_bounded_base_rep : ExistsBoundedBaseRep) (fb : GraphAvoidanceCharts2) (o : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 T) {φ : V a → V r} (c : IsBoundedImmersion ζ T 1000 φ)
+theorem restricts_with_uniform_fiber_vanishing (cmp : HolomorphicCoordinateHeightComparison) (ref : SmallDiameterChartRefinement) (ord : EigenDecomposition) (exists_bounded_base_rep : ExistsBoundedBaseRep) (fb : GraphAvoidanceCharts2) (o : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 T) {φ : V a → V r} (c : IsBoundedImmersion ζ T 1000 φ)
     (toPoint2 : T₀.factorial ≤ T) (cl : ∀ P ∈ 𝒮, ∀ p, (eval2 P p).natDegree ≠ 0 → pderiv none P ∈ 𝒮) (zp : ∀ 𝒬 ⊆ 𝒮, isDefinable ζ T₀ (∏ P ∈ 𝒬, P))
     (constantLift : ∀ Q, isDefinable ζ T₀ Q → ∀ x ∈ isChartPlace 1000 a, ∀ x' ∈ isChartPlace 1000 a, (eval2 Q (φ x)).degree = (eval2 Q (φ x')).degree ∧
       (eval2 Q (φ x)).roots.toFinset.card = (eval2 Q (φ x')).roots.toFinset.card) :
@@ -195,7 +195,7 @@ theorem restricts_with_uniform_fiber_vanishing (cmp : HolomorphicCoordinateHeigh
       (pow_le_one_iff_of_nonneg (norm_nonneg _) d.factorial_ne_zero).1 (by rw [← norm_pow, hw]; exact (m j).2)⟩
     exact ⟨i, v, mv, (congrArg φ (funext fun j => (congrArg (fun u : V a => u j ^ d.factorial) e).trans (hw j))).trans q⟩
 
-theorem exists_pderiv_closed_family_bounded_prod (o : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 T) (l : r ≤ T) : ∃ 𝒮 : Finset (MvPolynomial (Option (Fin r)) ℂ),
+theorem exists_pderiv_closed_family_bounded_prod (o : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 T) (l : r ≤ T) : ∃ 𝒮 : Finset (MvPolynomial (Option (Fin r)) ℂ),
     (∀ Q, isDefinable ζ T Q → rename (finSuccEquiv r) Q ∈ 𝒮) ∧ (∀ P ∈ 𝒮, ∀ p, (eval2 P p).natDegree ≠ 0 → pderiv none P ∈ 𝒮) ∧
       ∀ 𝒬 ⊆ 𝒮, isDefinable ζ (F^[3] T) (∏ P ∈ 𝒬, P) := by
   have hGrowth40 := o.hundred_le_lam b 1
@@ -225,10 +225,10 @@ theorem exists_pderiv_closed_family_bounded_prod (o : AdmissibleGrowthFunction �
     rw [Finset.sum_const, Finset.prod_const, smul_eq_mul] at z
     exact z.to_uniform_bound ((le_iterate_one_of_le_ack o (Setup6.segmentProfile hGrowth40 n (Setup6.standardProductBasis u))).trans e) ((le_iterate_one_of_le_ack o (Setup6.scale2 hGrowth40 (Setup6.up le_rfl) n)).trans e)
 
-theorem exists_power_series_correction (cmp : HolomorphicCoordinateHeightComparison) (ref : SmallDiameterChartRefinement) (ord : EigenDecomposition) (consequence_of_common_and_shared : FiberDegreeAndRootCountInvariance) (exists_bounded_base_rep : ExistsBoundedBaseRep) (fb : GraphAvoidanceCharts2) : VanishingPatternInductionStep := fun s ζ F R R₁ r o b l u hArg => by
+theorem vanishing_pattern_induction_step (cmp : HolomorphicCoordinateHeightComparison) (ref : SmallDiameterChartRefinement) (ord : EigenDecomposition) (consequence_of_common_and_shared : FiberDegreeAndRootCountInvariance) (exists_bounded_base_rep : ExistsBoundedBaseRep) (fb : GraphAvoidanceCharts2) : VanishingPatternInductionStep := fun s ζ F R R₁ r o b l u hArg => by
   obtain ⟨𝒮, h1, h2, h3⟩ := exists_pderiv_closed_family_bounded_prod o b l
   have hHundred := o.hundred_le_lam b 3
-  have hGrowth40 : ContainsSpecialLinear2 R₁ := le_trans (o.hundred_le_lam b 5) u
+  have hGrowth40 : ScaleAtLeast65536 R₁ := le_trans (o.hundred_le_lam b 5) u
   have toPoint2 : (F^[3] R).factorial ≤ R₁ := ((le_iterate_one_of_le_ack o (Setup6.toPoint2 hHundred (j := 0) le_rfl)).trans_eq (iterate_iterate_eq_add F 1 3 R)).trans ((o.mono R (by omega)).trans u)
   refine hArg.of_maps_to_and_preimage_restrictions (R₁ := F^[83] R₁) Fin.tail (Set.mapsTo_univ _ _) (fun a φ c q => ?_) (o.mono R₁ (by omega))
     (((mul_le_iterate_one o (o.hundred_le_lam hGrowth40 83) (o.le 83 R₁) le_rfl).trans_eq (iterate_iterate_eq_add F 1 83 R₁)).trans (o.mono R₁ (by omega)))

@@ -43,7 +43,7 @@ theorem uniformization_add_eq_reduced_top (S : PairedCapData w sc g c σ₀ Node
   have hIndepXTZeroY : Indep (pair2 S.E.frame4.X S.E.frame4.T₀) S.E.Y :=
     hIndepXTZeroTOne.mono (Locality.factors_through_self _) (S.E.frame4.mono36 ())
   obtain ⟨-, hIndepShiftedPairY⟩ := Indep.shearMatrix hE hIndepXTZeroY fun y =>
-    Equiv.prodCongr (Equiv.addRight (coordReduce (w.right_independent_of_basis_change 1) N (S.E.ul v * lift2 (w.right_independent_of_basis_change 1) y))) (Equiv.refl Nodes)
+    Equiv.prodCongr (Equiv.addRight (coordReduce (w.galoisConjugateBasis 1) N (S.E.ul v * lift2 (w.galoisConjugateBasis 1) y))) (Equiv.refl Nodes)
   have hind : Indep S.E.Y (pair2 (S.E.shiftedX v) S.E.frame4.T₀) := hIndepShiftedPairY.symm
   have hPairSpec := (partitionElement_pair_of_indep (W := w.A.res p.1.P) hind).1
   have hc : partitionValue (w.A.res p.1.P) (pair2 S.E.Y (pair2 (S.E.shiftedX v) S.E.frame4.T₀)) =

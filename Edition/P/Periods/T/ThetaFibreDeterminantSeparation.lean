@@ -32,7 +32,7 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
   have hC := norm_thetaJetEntry_le g hM (mul_ne_zero two_ne_zero hNe)
   generalize hn : M ^ (8 * (g + 1)) = n
   let W (s : ThetaTransformation2 g M) (P : ThetaEvaluationPoint g) : ℂ :=
-    (of fun i t : Option (Fin g) => s.importedIteratedJumpAckermannBound P (.inr (f i)) (.inl (t.elim (.inl true) .inr))).det
+    (of fun i t : Option (Fin g) => s.transformedJetRow P (.inr (f i)) (.inl (t.elim (.inl true) .inr))).det
   have c₁ : Fintype.card (Sym2 (Fin g) ⊕ Fin g) ≤ (g + 2) ^ 2 := by
     have := Fintype.card_le_of_surjective _ (Sym2.mk_surjective (α := Fin g))
     rw [Fintype.card_prod, Fintype.card_fin] at this
@@ -48,7 +48,7 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
       unfold combinedDimensionLevelBound; omega))
     nlinarith [Nat.mul_le_mul_left (g + 1) c₁]
   have up : ∀ (s : ThetaTransformation2 g M) ξ, ThetaPointLowerBound M (2 * factorialPowerBound g) (thetaPointOfCoords M ξ) →
-      (∀ r t, ‖s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t‖ ≤ combinedDimensionLevelBound g M) ∧
+      (∀ r t, ‖s.transformedJetRow (thetaPointOfCoords M ξ) r t‖ ≤ combinedDimensionLevelBound g M) ∧
         ‖n * W s (thetaPointOfCoords M ξ) ^ 4‖ ≤ combinedDimensionLevelBound g M := fun s ξ hξ => by
     have k := fun r t => (norm_iteratedJump_eq_theta hM s _ r t).trans_le (hC _ (ThetaPointLowerBound.isSiegel_of_lowerBound (mul_ne_zero two_ne_zero hNe) hξ) hξ _ _)
     have le : n * ((g + 1).factorial * (3 ^ ((g + 4) * (2 * factorialPowerBound g)) * 4 ^ g) ^ (g + 1)) ^ 4 ≤ combinedDimensionLevelBound g M := by
@@ -63,8 +63,8 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
       gcongr
       exact (det_le (abv := NormedField.toAbsoluteValue ℂ) fun i j => k _ _).trans_eq (by simp)
   have both : ∀ {s t : ThetaTransformation2 g M} {P Q Z}, s.AffineCompatible P Q → t.AffineCompatible P Z → ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧
-      (fun a => s.importedIteratedJumpAckermannBound Q (.inl a) (.inl (.inl false))) = c • (fun a => t.importedIteratedJumpAckermannBound Z (.inl a) (.inl (.inl false))) ∧
-      (fun b => s.importedIteratedJumpAckermannBound Q (.inr b) (.inl (.inl true))) = d • (fun b => t.importedIteratedJumpAckermannBound Z (.inr b) (.inl (.inl true))) ∧
+      (fun a => s.transformedJetRow Q (.inl a) (.inl (.inl false))) = c • (fun a => t.transformedJetRow Z (.inl a) (.inl (.inl false))) ∧
+      (fun b => s.transformedJetRow Q (.inr b) (.inl (.inl true))) = d • (fun b => t.transformedJetRow Z (.inr b) (.inl (.inl true))) ∧
       n * W s Q ^ 4 = c ^ 8 * d ^ (4 * (g + 1)) * (n * W t Z ^ 4) := by
     rintro s t P Q Z ⟨c, d, hc, hd, h₁⟩ ⟨c', d', hc', hd', h₃⟩
     refine ⟨c' / c, d' / d, div_ne_zero hc' hc, div_ne_zero hd' hd, funext fun a => ?_, funext fun b => ?_, ?_⟩
@@ -78,8 +78,8 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
       {s : ThetaTransformation2 g M // s.IsBiTotal} 8 (4 * (g + 1)) :=
     { domain := {ξ | CellAssignment (thetaPointOfCoords M ξ).1}
       reduced := {ξ | IsReducedThetaPoint M (thetaPointOfCoords M ξ)}
-      base := fun s ξ a => s.1.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (.inl a) (.inl (.inl false))
-      fibre := fun s ξ b => s.1.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (.inr b) (.inl (.inl true))
+      base := fun s ξ a => s.1.transformedJetRow (thetaPointOfCoords M ξ) (.inl a) (.inl (.inl false))
+      fibre := fun s ξ b => s.1.transformedJetRow (thetaPointOfCoords M ξ) (.inr b) (.inl (.inl true))
       form := fun s ξ => n * W s.1 (thetaPointOfCoords M ξ) ^ 4
       denominator := thetaCoordinateShiftExponent g M
       map19 := χ
@@ -117,7 +117,7 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
         obtain ⟨K, k₁, k₂, k₃⟩ := exists_compact_of_imaginaryTrace_le (g := g) hM
           (12 ^ (2 * (g + 1).factorial * g) / δ / t)
         refine ⟨_, is_compact_theta_point_preimage hM k₁, fun ξ hξ => k₂ _ hξ, fun s ξ hξ h => k₃ _ hξ ?_⟩
-        obtain ⟨c, hc⟩ := s.1.rowSupportSize χ hχ (torsion_of_smooth_case 4 (1, 0)) ⟨_, sub_zero _⟩
+        obtain ⟨c, hc⟩ := s.1.rowSupportSize χ hχ (scaledShiftPoint 4 (1, 0)) ⟨_, sub_zero _⟩
         have e := (h c).trans ((norm_iteratedJump_inl_eq hM _ (IsReducedThetaPoint.reduced hξ).siegelProof _).trans_le
           ((IsReducedThetaPoint.reduced hξ).theta_norm_le_of_quarter_class hc))
         rw [← ht, Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀' (Real.exp_pos _), ← le_div_iff₀ hδ] at e

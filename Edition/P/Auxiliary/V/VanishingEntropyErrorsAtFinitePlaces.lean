@@ -13,7 +13,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem binEntropy_inv_le_log_add_one_div {J : ℝ} (hIndexJ : 1 < J) : Real.binEntropy (1 / J) ≤ (Real.log J + 1) / J := by
@@ -43,16 +43,16 @@ theorem normalize_prime_power_inequality {n k k₁ l e N u L g : ℝ} (hl : 0 < 
     _ = (a * (2 * √(Real.log 2) + 2 * (e / l + b)) + 30 * (√u * a + √u * √L)) * l ^ 2 := by field_simp; ring
     _ ≤ _ := by gcongr
 
-namespace FinitePlace2
-variable {R : GrowthScale} (S : FinitePlace2 R)
+namespace AdmissibleModelData
+variable {R : GrowthScale} (S : AdmissibleModelData R)
 include S in
 theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ c)
     (hq : ∀ᶠ i in (R.U : Filter ℕ), Real.log (q i) ≤ c * Real.log (R.J i)) : ∀ᶠ i in (R.U : Filter ℕ),
-    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) ∧
-    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) * √(Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) := by
+    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) ≤ √(1 / R.twentiethRoot i) ∧
+    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) * √(Real.log (q i)) ≤ √(1 / R.twentiethRoot i) := by
   filter_upwards [hq, S.eventually_lambda_bounds, R.eventually_le_twentieth_root (2 + 3 * c), R.eventually_twentieth_root_identities, GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 1] with
     i hq ⟨l₁, l₂⟩ hScaledBound ⟨e, _⟩ hOneLeJ
-  set t := R.encoding_of_combined_input i
+  set t := R.twentiethRoot i
   have t1 : 1 ≤ t := by linarith
   have hLogJLe : Real.log (R.J i) ≤ t := l₁.trans l₂
   have lq : Real.log (q i) ≤ c * t := hq.trans (by gcongr)
@@ -72,17 +72,17 @@ theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ 
     _ = t ^ 4 / t ^ 20 := by ring
     _ ≤ _ := hPowRatioLe 4 (by norm_num)
 
-theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.GrowthScale.tendsto_sqrt_inv_twentieth_root (R : GrowthScale) :
-    Tendsto (fun i => √(1 / R.encoding_of_combined_input i)) (R.U : Filter ℕ) (𝓝 0) := by
+theorem _root_.AuxiliaryTheory.GrowthScaleModels.GrowthScale.tendsto_sqrt_inv_twentieth_root (R : GrowthScale) :
+    Tendsto (fun i => √(1 / R.twentiethRoot i)) (R.U : Filter ℕ) (𝓝 0) := by
   simpa using ((tendsto_atTop.2 R.eventually_le_twentieth_root).const_div_atTop 1).sqrt
 
-theorem ControlledApprox.tendsto_scaled_norm {S : FinitePlace2 R} {w w' : S.PrimeFiltrationFamily} (h : S.ControlledApprox w w') {s : ℝ}
+theorem ControlledApprox.tendsto_scaled_norm {S : AdmissibleModelData R} {w w' : S.PrimeFiltrationFamily} (h : S.ControlledApprox w w') {s : ℝ}
     (hs : Tendsto (fun p => MetricCone.norm2 (w p) / S.lam p.1) R.indexedPrimeFilter (𝓝 s)) :
     Tendsto (fun p => MetricCone.norm2 (w' p) / S.lam p.1) R.indexedPrimeFilter (𝓝 s) := by
   have sub : (fun p => MetricCone.norm2 (w' p) - MetricCone.norm2 (w p)) =o[R.indexedPrimeFilter] fun p => (S.lam p.1 : ℝ) :=
     IsBigO.trans_isLittleO (IsBigO.of_bound 1 (.of_forall fun p => by
       simpa [MetricCone.norm2, dist_comm (w p)] using abs_dist_sub_le (w' p) (w p) 0)) h
   simpa [sub_div] using sub.tendsto_div_nhds_zero.add hs
-end FinitePlace2
+end AdmissibleModelData
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

@@ -1,13 +1,13 @@
 /- Reading edition
-Shows that ring maps from fields to nontrivial rings are local and applies this fact to a
-scheme’s closed point stalk map.
+If the generic point of a scheme factors through the spectrum of a field,
+the induced map from that field to the function field is surjective.
 -/
 
 import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
@@ -54,4 +54,4 @@ theorem closed_point_stalk_locality : GenericPointSurjective := by
   have := congrArg (fun f => f.hom z) key
   simpa using this
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

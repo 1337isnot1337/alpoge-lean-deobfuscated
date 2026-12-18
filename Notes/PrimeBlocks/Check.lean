@@ -2,7 +2,7 @@ import Notes.PrimeBlocks.Proof
 import P.Auxiliary.D.DisjointPrimeBlocksWithBoundedLog
 import Lean
 
-open Finset AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition
+open Finset AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition
 
 namespace PrimeBlocks
 

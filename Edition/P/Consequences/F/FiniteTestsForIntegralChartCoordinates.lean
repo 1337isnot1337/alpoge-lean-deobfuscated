@@ -87,7 +87,7 @@ theorem exists_embedInterval_eq (T : ProjectiveGroupFunctor ρ) {B : Type} [Comm
 
 theorem exists_integral_chart_test (T : ProjectiveGroupFunctor ρ) {B : Type} [CommRing B] [Algebra k B] (Q : T.CoordinateFamily B) :
     ∃ F : Finset B, ∀ (L : Type) [Field L] [Algebra k L] (O : ValuationSubring L) (ψ : B →ₐ[k] L),
-      (∀ b ∈ F, ψ b ∈ O) → ∃ j x, T.degreeBound30 j ∧ T.FieldInequalityAt (T.map ψ Q) j x ∧ ∀ l, x l ∈ O := by
+      (∀ b ∈ F, ψ b ∈ O) → ∃ j x, T.IsChartIndex j ∧ T.FieldInequalityAt (T.map ψ Q) j x ∧ ∀ l, x l ∈ O := by
   classical
   obtain ⟨n, c, h, j, hch, hz⟩ := exists_embedInterval_eq T Q
   choose z hz using hz

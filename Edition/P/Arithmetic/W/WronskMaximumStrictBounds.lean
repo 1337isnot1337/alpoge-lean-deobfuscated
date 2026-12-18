@@ -19,7 +19,7 @@ theorem strict_wronsk_bounds_off_max [CharZero F] {c : Fin 4 → F} (hNonzero : 
     (∀ l, v (c l) * v (derivativeBracket D c 0 1) < v (c i) * maxMinorValuation D v c) ∧
       v (c i) * v (derivativeBracket D c 2 3) < v (c j) * maxMinorValuation D v c := by
   set E := maxMinorValuation D v c with hEEq
-  set N := n746359 v c with hNSpec
+  set N := supCoordValuation v c with hNSpec
   have hcNe : ∀ k, v (c k) ≠ 0 := fun k => (Valuation.ne_zero_iff v).2 (hNonzero k)
   have hle := coord_valuation_le_max v c
   have hN : N ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hcNe 0)) (hle 0))
@@ -32,7 +32,7 @@ theorem strict_wronsk_bounds_off_max [CharZero F] {c : Fin 4 → F} (hNonzero : 
       v (derivativeBracket D c 0 1) < E ∧ v (derivativeBracket D c 2 3) < E := by
     unfold OcticBounds.IsAdmissibleBlock at hR
     split_ifs at hR with hem
-    · have hMaxLt : max (v (c 0)) (v (c 1)) < N := (div_lt_one₀ hNPos).1 (by simpa [OcticBounds.e721402] using hem)
+    · have hMaxLt : max (v (c 0)) (v (c 1)) < N := (div_lt_one₀ hNPos).1 (by simpa [OcticBounds.firstPairMaxRatio] using hem)
       have hMaxEq3 : max (v (c 2)) (v (c 3)) = N := by
         rw [hNEq] at hMaxLt ⊢
         rcases max_choice (max (v (c 0)) (v (c 1))) (max (v (c 2)) (v (c 3))) with h | h
@@ -44,7 +44,7 @@ theorem strict_wronsk_bounds_off_max [CharZero F] {c : Fin 4 → F} (hNonzero : 
           exact pow_lt_pow_left₀ (lt_of_le_of_lt (by simp) hMaxLt) zero_le (by norm_num)
       obtain ⟨p2, hMaxEq9⟩ := both_eq_max_of_octic_diff_lt v hN hMaxEq3 hbe
       have hp := hR.1
-      simp only [OcticBounds.normalizedFirstMinor, OcticBounds.e721402, f670928, ← hEEq, ← hNSpec] at hp
+      simp only [OcticBounds.normalizedFirstMinor, OcticBounds.firstPairMaxRatio, normalizedBracketSup, ← hEEq, ← hNSpec] at hp
       have hp' : v (derivativeBracket D c 0 1) < max (v (c 0)) (v (c 1)) / N * E := by
         have := (div_lt_iff₀ (pow_pos hNPos 2)).1 hp
         rw [mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 2 hN)] at this
@@ -82,19 +82,19 @@ theorem strict_wronsk_bounds_off_max [CharZero F] {c : Fin 4 → F} (hNonzero : 
               (zero_lt_iff.2 hE)
     · obtain ⟨hac, hnb, hnn, -⟩ := hR
       have hMaxEq2 : max (v (c 0)) (v (c 1)) = N := le_antisymm (max_le (hle 0) (hle 1))
-        ((one_le_div₀ hNPos).1 (not_lt.1 (by simpa [OcticBounds.e721402] using hem)))
+        ((one_le_div₀ hNPos).1 (not_lt.1 (by simpa [OcticBounds.firstPairMaxRatio] using hem)))
       have hA := coord_max_swap_pairs v c
       have hMaxEq : max (v (c 2)) (v (c 3)) = N := by
         have := hac
-        simp only [OcticBounds.e721402, hA] at this
+        simp only [OcticBounds.firstPairMaxRatio, hA] at this
         have h' := (div_eq_one_iff_eq hN).1 this
         simpa [swapPairs3] using h'
       have hbe : v (c 0 ^ 8 - c 1 ^ 8) < N ^ 8 := by
-        simp only [OcticBounds.o097893, OcticBounds.octicDifference] at hnb
+        simp only [OcticBounds.normalizedOcticDifference, OcticBounds.octicDifference] at hnb
         exact (div_lt_one₀ (pow_pos hNPos 8)).1 hnb
       obtain ⟨p0, p1⟩ := both_eq_max_of_octic_diff_lt v hN hMaxEq2 hbe
       obtain ⟨p2, hMaxEq9⟩ := both_eq_max_of_octic_diff_lt v hN hMaxEq (by rw [e2]; exact hbe)
-      simp only [o153732, f670928, ← hEEq, ← hNSpec] at hnn
+      simp only [twoPairBracketMax, normalizedBracketSup, ← hEEq, ← hNSpec] at hnn
       have hlt := (div_lt_div_iff_of_pos_right (pow_pos hNPos 2)).1 hnn
       have hComboLt : v (derivativeBracket D c 0 1) < E := lt_of_le_of_lt (le_max_left _ _) hlt
       have hComboLt2 : v (derivativeBracket D c 2 3) < E := lt_of_le_of_lt (le_max_right _ _) hlt
@@ -121,7 +121,7 @@ theorem maxWronsk_swapHalves (b : Fin 4 → F) : maxMinorValuation D v (swapPair
     rwa [wronskPair_swapHalves, e, e] at this
 
 theorem wronsk_max_attained_and_strict [CharZero F] {b : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D b) (side : Bool)
-    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.homogeneous_vanish_of_generic side b)) :
+    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.swapPairsIf side b)) :
     (∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) → v (b i) = max (v (b 0)) (v (b 1)) →
       v (b j) = max (v (b 2)) (v (b 3)) → v (derivativeBracket D b i j) = maxMinorValuation D v b) ∧
     max (v (b 2)) (v (b 3)) * v (derivativeBracket D b 0 1) < max (v (b 0)) (v (b 1)) * maxMinorValuation D v b ∧
@@ -138,13 +138,13 @@ theorem wronsk_max_attained_and_strict [CharZero F] {b : Fin 4 → F} (s : Octic
   obtain ⟨i0, hi0Mem, hi0Spec⟩ := hExistsI
   obtain ⟨j0, hj0, hjSpec⟩ := hExistsJ
   cases side
-  · have hs : OcticBounds.homogeneous_vanish_of_generic false b = b := by simp [OcticBounds.homogeneous_vanish_of_generic]
+  · have hs : OcticBounds.swapPairsIf false b = b := by simp [OcticBounds.swapPairsIf]
     rw [hs] at hR
     obtain ⟨hStrictFirst, hWronskBound2⟩ := strict_wronsk_bounds_off_max D v δ hNonzero e hComboNe4 hR hi0Mem hj0 hi0Spec hjSpec
     refine ⟨fun i j hi hj hmi hSecondMax => wronsk_val_eq_max_of_maximal D v δ hNonzero e hComboNe4 hR hi hj hmi hSecondMax, ?_, ?_⟩
     · have := hStrictFirst j0; rwa [hjSpec, hi0Spec] at this
     · rwa [hi0Spec, hjSpec] at hWronskBound2
-  · have hs : OcticBounds.homogeneous_vanish_of_generic true b = swapPairs3 b := by simp [OcticBounds.homogeneous_vanish_of_generic]
+  · have hs : OcticBounds.swapPairsIf true b = swapPairs3 b := by simp [OcticBounds.swapPairsIf]
     rw [hs] at hR
     have hne' : ∀ i, swapPairs3 b i ≠ 0 := fun i => by fin_cases i <;> simp [swapPairs3, hNonzero]
     have e' : swapPairs3 b 0 ^ 8 + swapPairs3 b 3 ^ 8 = swapPairs3 b 1 ^ 8 + swapPairs3 b 2 ^ 8 := by

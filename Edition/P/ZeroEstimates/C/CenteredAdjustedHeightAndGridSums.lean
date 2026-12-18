@@ -72,7 +72,7 @@ theorem weightedSupportSum_lipschitz (ν : h.LocalPointData) (y y' : h.W.M.F) :
 
 theorem dist_centered_self (y : h.W.M.F) : dist y.center2 y = |y.mean2| := by
   rw [dist_comm]
-  exact EffectiveMixedShimuraModelForm.FiltrationApproximation.dist_centered_eq_abs_first_moment (submodule_mass_eq_one h) y
+  exact GrowthScaleModels.FiltrationApproximation.dist_centered_eq_abs_first_moment (submodule_mass_eq_one h) y
 
 theorem firstMoment_finsetBoxSum {σ : Type} (s : Finset σ) (p : σ → h.W.M.F) : (coneSum s p).mean2 = ∑ i ∈ s, (p i).mean2 := by
   have key : ∀ l : List h.W.M.F, (l.foldr (· ⊞₂ ·) 0).mean2 = (l.map Filtration2.mean2).sum := by

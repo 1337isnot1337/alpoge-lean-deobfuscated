@@ -45,7 +45,7 @@ def WeightedFormEstimateReduction : Prop := StepBoundInputs → MarkedBasisChang
 
 def UniformMarkedHeightReduction : Prop := StepBoundInputs → UniformMarkedHeightAssembly
 
-structure AuxiliaryParameterEstimates : Prop where
+structure MarkedHeightReductionSteps : Prop where
   pointEval2 : FieldArithmeticReduction
   hInitial13 : IntegralRootLiftingReduction
   linear : PointRecurrenceReduction
@@ -67,7 +67,7 @@ structure AuxiliaryParameterEstimates : Prop where
   hBaseResult : UniformMarkedHeightReduction
   hIndependentResult : UnmarkedHeightFromMarkedHeight
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates)
+theorem MarkedHeightReductionSteps.top (s : MarkedHeightReductionSteps)
     (field_arithmetic_inputs : StepBoundInputs) : MarkedHeightReductionInputs := by
   have pointEval2 : PointEvaluationProperties2 := s.pointEval2 field_arithmetic_inputs
   have hInitial13 : PointDescentOfIntegralMonicPoleValue := s.hInitial13 field_arithmetic_inputs pointEval2

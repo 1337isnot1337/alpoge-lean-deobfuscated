@@ -89,15 +89,15 @@ section
 variable {K E : Type} [Field K] [Algebra Qbar K] [Field E] [Algebra E Qbar] (v : E → ℝ)
   (X : Frame Qbar K) {s N : ℕ} (b : Fin s → Qbar) (w : ℕ) {r : ℕ} (f : Fin r → K)
 
-def controlled_approx_of_same_point (Q : {Q : Place5 Qbar K // EnumeratesPlacesWithValues X b N Q}) : Fin s :=
+def nearestIndex (Q : {Q : Place5 Qbar K // EnumeratesPlacesWithValues X b N Q}) : Fin s :=
   argminIndex (fun l => v (pre E (Q.1.val X.x) - pre E (b l))) Q.2.2.choose
 
 def scaledPlaceValue (i : Fin r) (Q : {Q : Place5 Qbar K // EnumeratesPlacesWithValues X b N Q}) : E :=
-  pre E (Q.1.val (f i)) * (pre E (Q.1.val X.x) - pre E (b (controlled_approx_of_same_point v X b Q))) ^ w
+  pre E (Q.1.val (f i)) * (pre E (Q.1.val X.x) - pre E (b (nearestIndex v X b Q))) ^ w
 
 theorem det_scaled_eval_eq (Q : Fin r → {Q : Place5 Qbar K // EnumeratesPlacesWithValues X b N Q}) :
     (Matrix.of fun i j => scaledPlaceValue v X b w f i (Q j)).det =
-      (∏ j, (pre E ((Q j).1.val X.x) - pre E (b (controlled_approx_of_same_point v X b (Q j)))) ^ w) *
+      (∏ j, (pre E ((Q j).1.val X.x) - pre E (b (nearestIndex v X b (Q j)))) ^ w) *
         (Matrix.of fun i j => pre E ((Q j).1.val (f i))).det := by
   rw [← Matrix.det_mul_row]
   congr 1
@@ -107,7 +107,7 @@ theorem det_scaled_eval_eq (Q : Fin r → {Q : Place5 Qbar K // EnumeratesPlaces
 theorem inf_dist_eq_dist_nearest (v' : AbsoluteValue Qbar ℝ) (hv' : ∀ a, v' (up a) = v a)
     (hb : ∀ l, IsInBaseField E (b l)) (Q : {Q : Place5 Qbar K // EnumeratesPlacesWithValues X b N Q})
     (hx : IsInBaseField E (Q.1.val X.x)) :
-    ⨅ l, v' (Q.1.val X.x - b l) = v (pre E (Q.1.val X.x) - pre E (b (controlled_approx_of_same_point v X b Q))) := by
+    ⨅ l, v' (Q.1.val X.x - b l) = v (pre E (Q.1.val X.x) - pre E (b (nearestIndex v X b Q))) := by
   have hg : ∀ l, v' (Q.1.val X.x - b l) = v (pre E (Q.1.val X.x) - pre E (b l)) := fun l => by
     rw [← hv']
     congr 1
@@ -201,7 +201,7 @@ theorem place_normalization_step_holds : PlaceNormalizationStep := by
         have e1 : ∑ j, γ i j * place_normalization_step_holds.scaledPlaceValue v X b w f j ⟨Q, hQ⟩ =
             (∑ j, γ i j * place_normalization_step_holds.pre E (Q.val (f j))) *
               (place_normalization_step_holds.pre E (Q.val X.x) -
-                place_normalization_step_holds.pre E (b (place_normalization_step_holds.controlled_approx_of_same_point v X b ⟨Q, hQ⟩))) ^ w := by
+                place_normalization_step_holds.pre E (b (place_normalization_step_holds.nearestIndex v X b ⟨Q, hQ⟩))) ^ w := by
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun j _ => ?_
           simp only [place_normalization_step_holds.scaledPlaceValue]

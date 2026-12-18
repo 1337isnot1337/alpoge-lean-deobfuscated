@@ -43,7 +43,7 @@ theorem heightBound_sum_range (n : ℕ) {f : ℕ → (MvPolynomial ι ℤ)[X]} (
     refine (abs_sum_le_sum_abs _ _).trans ((sum_le_card_nsmul _ _ _ fun j m => (h j (mem_range.1 m)).2 H v p q s).trans ?_)
     rw [card_range, nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right ((Nat.cast_le.2 n.le_succ).trans (succ_le_pow p n)) (by positivity)⟩
-open PureShimura2.hPowDiv2.PolynomialMatrixSquareRoots in
+open PureShimura2.SubdataAndModularForms.PolynomialMatrixSquareRoots in
 theorem heightBound_entry (n : ℕ) {p : (ℕ × ℕ) × Fin 4} (h : p ∈ (range n ×ˢ range n) ×ˢ univ) : scaledOrbitSet (4 ^ n * (22 * n)) (quadrupleTermPolynomial n MvPolynomial.X p) := by
   have h1 := mem_range.1 (mem_product.1 (mem_product.1 h).1).1
   have h2 := mem_range.1 (mem_product.1 (mem_product.1 h).1).2
@@ -59,7 +59,7 @@ theorem heightBound_entry (n : ℕ) {p : (ℕ × ℕ) × Fin 4} (h : p ∈ (rang
   · have := Nat.mul_le_mul_right (n + 2 * n) (Nat.pow_le_pow_right (n := 4) (by omega) l.le)
     linarith
 end PureShimuraBounds2.W
-namespace PureShimura2.hPowDiv2.PolynomialMatrixSquareRoots
+namespace PureShimura2.SubdataAndModularForms.PolynomialMatrixSquareRoots
 open Matrix Polynomial Finset PureShimuraBounds2.W
 theorem _root_.PureShimuraBounds2.W.exists_symmetric_square_root_diag {R ι : Type} [CommRing R] (s : Finset ι) (x : ι → R) (Z : R → Prop) (z : Z 0) (z' : ∀ a, Z a → Z (-a))
     (h : ∀ i ∈ s, Z (x i)) :
@@ -179,4 +179,4 @@ theorem _root_.PureShimuraBounds2.W.exists_polynomial_square_root_matrix (m : �
     show E * O * R ^ 2 = (E - X * O) * (O * R ^ 2) + (O * R - C (q 0 : ℤ)) * (X * (O * R + C (q 0 : ℤ))) + q 0 ^ 2 • X by
       simp only [map_natCast, nsmul_eq_mul, Nat.cast_pow]; ring,
     map_add, map_add, map_mul, hEvalZero, map_mul _ (_ - _), hEvalZero2, zero_mul, zero_mul, zero_add, zero_add, map_nsmul, aeval_X]
-end PureShimura2.hPowDiv2.PolynomialMatrixSquareRoots
+end PureShimura2.SubdataAndModularForms.PolynomialMatrixSquareRoots

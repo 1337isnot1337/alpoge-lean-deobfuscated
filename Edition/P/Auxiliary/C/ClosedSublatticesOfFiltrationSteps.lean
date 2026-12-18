@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that bounded sublattices closed under rank distance limits admit arbitrary joins and
-meets and induce closed families of filtrations stable under box sums and scaling.
+A closed bounded sublattice is closed under arbitrary joins and meets. Filtrations with
+steps in it form a closed set containing zero and stable under nonnegative scaling and ⊞₂.
 -/
 
 module
@@ -36,7 +36,7 @@ theorem sq_mul_rel_le_dist_sq (x y : Filtration2 L) (a : ℝ) {r : ℝ} (hr : 0 
     r ^ 2 * rel (x.step a) (y.step (a - r)) ≤ dist x y ^ 2 := by
   have int : Integrable (fun p : ℝ × ℝ => (p.1 - p.2) ^ 2) (jointMeasure x y) :=
     ((memLp_fst_jointMeasure x y).sub (memLp_snd_jointMeasure x y)).integrable_sq
-  rw [← jointMeasure_Ici_prod_Iio, dist_sq_eq_integral_shiftOverlap]
+  rw [← jointMeasure_Ici_prod_Iio, dist_sq_eq_integral_sq_sub]
   refine le_trans (mul_le_mul_of_nonneg_left (measureReal_mono fun p hp => ?_) (sq_nonneg r))
     (mul_meas_ge_le_integral_of_nonneg (.of_forall fun p => sq_nonneg _) int (r ^ 2))
   have h₁ : a ≤ p.1 := hp.1
@@ -75,17 +75,17 @@ theorem zero_step (t : ℝ) : (0 : Filtration2 L).step t ∈ 𝒟 := by
   split_ifs
   exacts [h.top, h.bot]
 
-theorem smul_step_of_ne_zero (c : ℝ≥0) {x : Filtration2 L} (hx : ∀ t, x.step t ∈ 𝒟) (t : ℝ) : (c • x).step t ∈ 𝒟 := by
+theorem smul_step_mem (c : ℝ≥0) {x : Filtration2 L} (hx : ∀ t, x.step t ∈ 𝒟) (t : ℝ) : (c • x).step t ∈ 𝒟 := by
   rcases eq_or_ne c 0 with rfl | hc
   · rw [MetricCone.zero_smul2]; exact h.zero_step t
   · rw [Filtration2.smul_step_of_ne_zero hc]; exact hx _
 
-theorem box_step_eq_iSup_int {x y : Filtration2 L} (hx : ∀ t, x.step t ∈ 𝒟) (hy : ∀ t, y.step t ∈ 𝒟) (t : ℝ) :
+theorem box_step_mem {x y : Filtration2 L} (hx : ∀ t, x.step t ∈ 𝒟) (hy : ∀ t, y.step t ∈ 𝒟) (t : ℝ) :
     (x ⊞₂ y).step t ∈ 𝒟 := by
-  rw [Filtration2.box_step_eq_iSup_int, ← iInf_subtype'']
+  rw [Filtration2.box_step_eq_iInf_iSup_inf, ← iInf_subtype'']
   exact h.iInf_mem fun c => h.iSup_mem fun a => h.inf _ (hx _) _ (hy _)
 
-theorem exceptionalSet_isClosed : IsClosed {y : Filtration2 L | ∀ t, y.step t ∈ 𝒟} := by
+theorem isClosed_steps_mem : IsClosed {y : Filtration2 L | ∀ t, y.step t ∈ 𝒟} := by
   refine isClosed_of_closure_subset fun y hy t => h.lim _ fun ε hε => ?_
   obtain ⟨b, hb, hB⟩ := exists_lt_val_step_lt_add y t (half_pos hε)
   obtain ⟨r, hr, rfl⟩ : ∃ r > 0, b = t - r - r := ⟨(t - b) / 2, by linarith, by ring⟩

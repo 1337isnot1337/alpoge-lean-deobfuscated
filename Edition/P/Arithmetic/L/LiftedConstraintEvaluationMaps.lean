@@ -33,7 +33,7 @@ theorem map_join_expressions (g : α → β) (x₀ : LatticeExpression α) (l : 
   | cons y l ih => exact congrArg (LatticeExpression.sup (y.map g)) ih
 
 theorem map_compose {γ : Type} (g : α → LatticeExpression β) (h : β → γ) (x : LatticeExpression α) :
-    (x.compose_sum g).map h = x.compose_sum fun a => (g a).map h :=
+    (x.substituteAtoms g).map h = x.substituteAtoms fun a => (g a).map h :=
   LatticeExpression.compose_compose _ _ _
 end CMFieldProperties2
 
@@ -84,7 +84,7 @@ theorem eval_constraint_eq_mapped_lift : mappedLiftEvaluationIdentity := by
   have hf : (fun v : CoordinateFamily T => fun l => ((y' v.1 l : ℤ) : ZMod (p ^ T.n))) 0 = 0 := funext h0
   unfold G.evalConstraintExpr up
   rw [map_compose]
-  refine congrArg (LatticeExpression.eval _) (congrArg (fun F => LatticeExpression.compose_sum F x) (funext fun a => ?_))
+  refine congrArg (LatticeExpression.eval _) (congrArg (fun F => LatticeExpression.substituteAtoms F x) (funext fun a => ?_))
   exact (map_S_map_constraint s (fun v : CoordinateFamily T => fun l => ((y' v.1 l : ℤ) : ZMod (p ^ T.n))) hf
     (fun v => ((v, b) : CoordinateFamily T)) a).symm
 

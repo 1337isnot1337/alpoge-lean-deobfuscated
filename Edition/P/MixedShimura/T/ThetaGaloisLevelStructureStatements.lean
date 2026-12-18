@@ -47,7 +47,7 @@ def ModularThetaTransformStatement : Prop := ∀ g r M, Lw g M → ∀ (c₀ : L
 def LocalPlaceRelationStatement : Prop := ∀ g r M m, Lw g M → ∀ (I : RefinementWitness g r M m) c₀ a T T' (S : Fin m → ℂ) C X 𝔲 (L : ℕ) (O : ValuationSubring ℂ) σ,
   FieldInequalityAt I c₀ T T' S → Is I C X S (.inl a) → (∀ i, IsAlgebraic ℚ (S i)) → depth4 𝔲 → Odd L → O.valuation (M * L : ℂ) = 1 →
   (∀ i, S i ∈ O) → IsInertiaOnAlgebraic O σ → (∀ c, σ (S (I.u c)) = S (I.u' c)) →
-    relMatrix L (first_height_le_second_height L 𝔲 T T' (.inl a)) (S I.ζ) (S I.z) (hom_isSaturated_mono L c₀ T) (hom_isSaturated_mono L c₀ T') O (.inl a : CaseIndex g r M)
+    relMatrix L (CaseMatrixCondition L 𝔲 T T' (.inl a)) (S I.ζ) (S I.z) (hom_isSaturated_mono L c₀ T) (hom_isSaturated_mono L c₀ T') O (.inl a : CaseIndex g r M)
 def TameRamificationLevelStatement : Prop := ∀ g r M, Lw g M → ∀ (c₀ : LayeredIndex g M) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y 𝔲 (l n a₁ : ℕ)
   (O : ValuationSubring ℂ) (z π : ℂ), specializationData4 M T k y → MixedShimura2.co M T (none, c₀) ≠ 0 → depth4 𝔲 → l.Prime → M + 2 * (g + r) < l →
   O.valuation (M * l : ℂ) = 1 → π ∈ k → π ≠ 0 → O.valuation π < 1 →
@@ -135,7 +135,7 @@ def SegmentOrPolynomialStatement : Prop := ∀ g r M m n, Lw g M → ∃ C c : �
       SeparatedByPoints T (G.K l T ξ) (T 0 * MvPolynomial.aeval T J) ∧ FrobeniusProjectiveFiltration.Over (intPolyEval T) (MvPolynomial.X 0) O ∧
       𝓑.card * K ≤ X ^ c * Module.finrank (baseKernel T) (G.K l T ξ) ∧ IsSaturated2 O 𝓑 ∧ ∀ σ : 𝕃 ≃ₐ[baseKernel T] 𝕃, O.valuation (σ (ξ I.z)) < 1 →
         (t.isLeft → liftExists4 (l ^ n₀) (ξ I.ζ) (G.U (l ^ n₀)) (G.U' (l ^ n₀)) (Siegel2.uniformHeightOrSubspace.bracket2 O σ) M) ∧
-        (SubmoduleModel (l ^ n₀) (first_height_le_second_height (l ^ n₀) 𝔲 T₁ T₂ t) (ξ I.ζ) (ξ I.z) (G.U (l ^ n₀)) (G.U' (l ^ n₀)) (Siegel2.uniformHeightOrSubspace.bracket2 O σ) t → upper_companion (G.K l T ξ) σ ∈ 𝓑)
+        (SubmoduleModel (l ^ n₀) (CaseMatrixCondition (l ^ n₀) 𝔲 T₁ T₂ t) (ξ I.ζ) (ξ I.z) (G.U (l ^ n₀)) (G.U' (l ^ n₀)) (Siegel2.uniformHeightOrSubspace.bracket2 O σ) t → upper_companion (G.K l T ξ) σ ∈ 𝓑)
 def SegmentOrPolynomialAssembly : Prop := ApproximationLevelStatement → CountingCurveExistenceStatement → ThetaFieldIntegralityStatement → ThetaFieldSeparationStatement → SpecializationGaloisStatement → CurveAlgebraicityStatement → MonodromyTransportStatement → ModularThetaTransformStatement → Siegel2.uniformHeightOrSubspace.EmbeddingValuationEquidistribution → Siegel2.uniformHeightOrSubspace.AlgebraicFunctionHasExpOrder → Siegel2.uniformHeightOrSubspace.GenericPointWithCuspValuation →
   Siegel2.uniformHeightOrSubspace.QuotientDensityBound → Siegel2.uniformHeightOrSubspace.UnionDensityBound → SegmentOrPolynomialStatement
 def UniformLevelAssembly : Prop := FrobeniusProjectiveFiltration.ModelWithNormalizedGenerator → FrobeniusProjectiveFiltration.AuxiliaryElementExists → FrobeniusProjectiveFiltration.vanishingCriterion → Siegel2.uniformHeightOrSubspace.BoundedSeminormKernelGenerators → SegmentOrPolynomialStatement → ThetaFieldIntegralityStatement → LocalValuationTransferStatement → Siegel2.uniformHeightOrSubspace.valuationTransfer → Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds → ValuationDominationCountStatement → WeightedTensor →

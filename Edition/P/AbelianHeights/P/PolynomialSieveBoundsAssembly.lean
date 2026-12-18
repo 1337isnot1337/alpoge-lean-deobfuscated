@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles four component results to prove the polynomial sieve statement, which replaces
-one frame coordinate by an element far from p-th powers while keeping a valid frame.
+Use residue derivations to exchange a coordinate of a sharp frame. An integral element u with valuation
+of u − tᵖ at least one for every t can replace some coordinate to give a bounded differential frame.
 -/
 
 module
@@ -14,7 +14,7 @@ public import P.AbelianHeights.D.DerivationKernelIsPthPowers
 noncomputable section
 namespace ArithmeticCore.AbelianHeights2.Dual
 
-public theorem polynomial_sieve_bounds_holds : polynomialSieveStep :=
+public theorem differential_frame_exchange_of_scaled_points : DifferentialFrameExchangeReduction :=
   DifferentialFrameExchange.differential_frame_exchange_criterion DifferentialFrameExchange.derivation_kernel_eq_pth_powers DifferentialFrameExchange.residue_frame_generates DifferentialFrameExchange.residue_derivations_exist
 
 end ArithmeticCore.AbelianHeights2.Dual

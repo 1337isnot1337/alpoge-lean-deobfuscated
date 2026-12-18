@@ -18,16 +18,16 @@ variable {L : Type} [Field L] [NumberField L] {D : Type} [Fintype D] [DecidableE
 
 def stepIndex (k : ℕ) : Fin k ⊕ Fin (G.n - k) → ℕ := Sum.elim (fun a => a) (fun j => k + 1 + j)
 
-abbrev PrefixSpace (k : ℕ) : Type := (a : {i : Fin G.n // (i : ℕ) < k}) → ResidueVector D (G.modulus_eq_step_mul_succ2 a.1)
+abbrev PrefixSpace (k : ℕ) : Type := (a : {i : Fin G.n // (i : ℕ) < k}) → ResidueVector D (G.stepModulus a.1)
 
 abbrev TailSpace (k : ℕ) : Type :=
-  ((a : {i : Fin G.n // k < (i : ℕ)}) → ResidueVector D (G.modulus_eq_step_mul_succ2 a.1)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus
+  ((a : {i : Fin G.n // k < (i : ℕ)}) → ResidueVector D (G.stepModulus a.1)) × ResidueVector D G.B₀ × ResidueVector D G.topModulus
 
 def low (k : ℕ) (ω : SampleDomain) : PrefixSpace G k := fun a => G.X a.1 ω
 
 def high (k : ℕ) (ω : SampleDomain) : TailSpace G k := (fun a => G.X a.1 ω, G.Z ω, G.R ω)
 
-def familyModulus (k : ℕ) : Fin k ⊕ Fin (G.n - k) → ℕ := Sum.elim (fun a => G.modulus_eq_step_mul_succ2 a) (fun j => G.M (k + 1 + j))
+def familyModulus (k : ℕ) : Fin k ⊕ Fin (G.n - k) → ℕ := Sum.elim (fun a => G.stepModulus a) (fun j => G.M (k + 1 + j))
 
 instance neZero_splitModuli2 (k : ℕ) (γ : Fin k ⊕ Fin (G.n - k)) : NeZero (familyModulus G k γ) := by
   rcases γ with a | j
@@ -38,7 +38,7 @@ def encodedDigit (k : ℕ) (γ : Fin k ⊕ Fin (G.n - k)) : SampleDomain → Res
   fun ω => coordReduce b (familyModulus G k γ) (G.digitPrefix k (stepIndex G k γ) ω)
 
 def familyModulusWithTop (k : ℕ) : Fin k ⊕ Fin (G.n - k) → ℕ :=
-  Sum.elim (fun a => G.modulus_eq_step_mul_succ2 a) (fun j => if k + 1 + (j : ℕ) < G.n then G.modulus_eq_step_mul_succ2 (k + 1 + j) else G.topModulus)
+  Sum.elim (fun a => G.stepModulus a) (fun j => if k + 1 + (j : ℕ) < G.n then G.stepModulus (k + 1 + j) else G.topModulus)
 
 instance neZero_cutModuli2 (k : ℕ) (γ : Fin k ⊕ Fin (G.n - k)) : NeZero (familyModulusWithTop G k γ) := by
   rcases γ with a | j

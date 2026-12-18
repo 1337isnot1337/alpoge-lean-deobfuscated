@@ -14,9 +14,9 @@ open Finset MeasureTheory
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.MatrixConstruction2
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
-theorem log_class_word_count_antitone {Y Y' : CoordIndex BinaryIndex} (h : Y ≤ Y') : logClassWordCount Y' I j ≤ logClassWordCount Y I j := by
+theorem log_class_word_count_antitone {Y Y' : ConfigPartition BinaryIndex} (h : Y ≤ Y') : logClassWordCount Y' I j ≤ logClassWordCount Y I j := by
   cases isEmpty_or_nonempty (CMFieldProperties2 I j)
   · simp [logClassWordCount]
   unfold logClassWordCount
@@ -27,7 +27,7 @@ theorem log_class_word_count_antitone {Y Y' : CoordIndex BinaryIndex} (h : Y ≤
   obtain ⟨ω, -, rfl⟩ := mem_image.1 hb
   exact ⟨_, mem_image_of_mem _ (mem_univ ω), hf.extend_apply id ω⟩
 
-theorem integrableOn_log_class_word_count {x : PartitionPath BinaryIndex} (hx : x.Adapted2 I) (j : ℕ) :
+theorem integrableOn_log_class_word_count {x : PartitionPath BinaryIndex} (hx : x.AdaptedTo I) (j : ℕ) :
     IntegrableOn (fun t => logClassWordCount (x t) I j) (Set.Ioi 0) := by
   obtain ⟨t₀, ht₀⟩ := hx.high
   have hanti : Antitone fun t => logClassWordCount (x t) I j := fun _ _ h => log_class_word_count_antitone (hx.mono h)
@@ -43,7 +43,7 @@ theorem scaled_path_log_count_eq_integral (x : PartitionPath BinaryIndex) (I : F
   rw [h, scaledPathLogCount]
   ring
 
-theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : ℝ} (hMNonneg10 : 0 ≤ M) (hM : ∀ e ∈ E, e ≤ M)
+theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).AdaptedTo I) {M : ℝ} (hMNonneg10 : 0 ≤ M) (hM : ∀ e ∈ E, e ≤ M)
     (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0) :
     layerIntegral (typeModel s I E j n τ) (fun e : E => e * dyadicScale j) ≤
       ∑ c, colCount τ c * scaledPathLogCount (s.x c) I j + M * Real.log (Fintype.card κ) * n := by

@@ -31,14 +31,14 @@ theorem sum_smul_integral_mulVec (R : Type) [CommRing R] (γ : IntGL D.n) {m : �
   exact Finset.sum_congr rfl fun j _ => by
     rw [mulVec_smul]; congr 1; exact funext fun i => RingHom.map_mulVec (Int.castRingHom R) γ.1 (N j) i
 theorem shift_transport_automorph (idealUnit : domainAutomorphismProperties) (h : IsAut2 D.L D.y₀ γ) (a : D.NilpotentConeData) (z : Fin a.m → ℂ) {x y : Vec2 D.n ℝ} (hx : x ∈ D.X)
-    (t : D.shift_invariant_of_le (a.coordVal z) x y) : isAutomorphismMatrix D (D.e2 (domainActionMatrix D γ *ᵥ a.coordVal z)) ∧ D.shift_invariant_of_le (domainActionMatrix D γ *ᵥ a.coordVal z) (act2 γ x) (act2 γ y) := by
+    (t : D.IsAdjointDomainShift (a.coordVal z) x y) : isAutomorphismMatrix D (D.e2 (domainActionMatrix D γ *ᵥ a.coordVal z)) ∧ D.IsAdjointDomainShift (domainActionMatrix D γ *ᵥ a.coordVal z) (act2 γ x) (act2 γ y) := by
   have a1 : isAutomorphismMatrix D (D.e2 (domainActionMatrix D γ *ᵥ a.coordVal z)) := by
     rw [← mul_nonsing_inv_cancel_right (domainActionMatrix D γ) (D.e2 _) (integral_automorph_props h).1.1, e2_conj_integral h]
     exact mul_mem12 (mul_mem12 (integral_automorph_props h).1 (isAutomorphism_e2_shift idealUnit a z)) (N.ComplexStructureProjections.isAutomorphismMatrix_inv (integral_automorph_props h).1 (mul_nonsing_inv _ (integral_automorph_props h).1.1))
   exact ⟨a1, (rational_action_mul idealUnit hx (integral_automorph_props h).1 ((integral_automorph_props h).2.2 x hx) a1).2
     (e2_conj_integral h _ ▸ (rational_action_mul idealUnit hx (isAutomorphism_e2_shift idealUnit a z) t (integral_automorph_props h).1).1 ((integral_automorph_props h).2.2 y t.1))⟩
 theorem translate_compat (idealUnit : domainAutomorphismProperties) (h : IsAut2 D.L D.y₀ γ) (a : D.NilpotentConeData) {z : Fin a.m → ℂ} (hz : ∀ j, 0 ≤ (z j).im)
-    {x y : Vec2 D.n ℝ} (hx : x ∈ D.X) (t : D.shift_invariant_of_le (domainActionMatrix D γ *ᵥ a.coordVal z) (act2 γ x) y) : ∃ y', D.shift_invariant_of_le (a.coordVal z) x y' ∧ y = act2 γ y' :=
+    {x y : Vec2 D.n ℝ} (hx : x ∈ D.X) (t : D.IsAdjointDomainShift (domainActionMatrix D γ *ᵥ a.coordVal z) (act2 γ x) y) : ∃ y', D.IsAdjointDomainShift (a.coordVal z) x y' ∧ y = act2 γ y' :=
   (a.pos z hz x hx).imp fun _ t' => ⟨t', (chosenPoint_eq idealUnit (arithmeticAction_mem2 h hx) (shift_transport_automorph idealUnit h a z hx t').1 t).symm.trans
     (chosenPoint_eq idealUnit (arithmeticAction_mem2 h hx) (shift_transport_automorph idealUnit h a z hx t').1 (shift_transport_automorph idealUnit h a z hx t').2)⟩
 def transportCuspData (idealUnit : domainAutomorphismProperties) (h : IsAut2 D.L D.y₀ γ) (a : D.NilpotentConeData) : D.NilpotentConeData where
@@ -88,8 +88,8 @@ theorem transport_activeKeys (idealUnit : domainAutomorphismProperties) (cn : Pr
     (norm_nonneg _)
 
 def FiniteCuspCover : Prop := ∀ (D : Datum2) (M : ℕ) U y, 0 < M → D.TorsionMatrixCompatibility U y → ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧
-  (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ γ ∈ D.level2 M, ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧
-  ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.hFLe3 M k f ∧ ActiveKeysBounded a k f
+  (∀ x ∈ D.subspaceSlice U y, ∃ γ ∈ D.level2 M, ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧
+  ∀ a ∈ 𝒞, a.K ⊆ D.subspaceSlice U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f
 theorem finite_cusp_cover_holds (red : AdaptedPolynomialBasis) (idealUnit : domainAutomorphismProperties) (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) (cn : ProjectiveThetaImageInvariance) (homogeneous4 : automorphicFormsClosure) (bp : finiteCover) : FiniteCuspCover := by
   intro D M U y M0 h
   obtain ⟨c, PP, c0, red⟩ := red D
@@ -101,14 +101,14 @@ theorem finite_cusp_cover_holds (red : AdaptedPolynomialBasis) (idealUnit : doma
   choose 𝒞 f1 f2 hCombined3 using fun p : IntGL D.n × D.level2 3 => bp D M p.1 c _ _ M0 c0 (hGammaAction p.2).1
   have : NeZero M := ⟨M0.ne'⟩
   obtain ⟨T, T1, hTFinite, hImageEq⟩ := Set.Finite.exists_subset_finite_image_eq
-    (s := {p : IntGL D.n × D.level2 3 | p.1 ∈ PP ∧ (act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y ∩ {x | D.IntegralChangeOfBasis p.1 c x}).Nonempty})
-    (f := fun p => (p.1, act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y, hgZero2 (ZMod M) p.2.1)) ((PP.finite_toSet.prod ((PP.finite_toSet.biUnion
+    (s := {p : IntGL D.n × D.level2 3 | p.1 ∈ PP ∧ (act2 p.2.1 '' D.subspaceSlice U y ∩ {x | D.IntegralChangeOfBasis p.1 c x}).Nonempty})
+    (f := fun p => (p.1, act2 p.2.1 '' D.subspaceSlice U y, hgZero2 (ZMod M) p.2.1)) ((PP.finite_toSet.prod ((PP.finite_toSet.biUnion
       fun P _ => periodLinearMap D P c U y c0 h).prod Set.finite_univ)).subset (Set.image_subset_iff.2 fun p m =>
         ⟨m.1, Set.mem_biUnion m.1 ⟨⟨_, ia p.2, rfl⟩, m.2⟩, trivial⟩)) subset_rfl
   refine ⟨⋃ p ∈ T, transportCuspData idealUnit (ib _ p.2.2) '' 𝒞 p, hTFinite.biUnion fun p _ => (f1 p).image _, fun x hx => ?_, fun a m => ?_⟩
   · obtain ⟨γ, g, P, hP, r⟩ := red x hx.1
     obtain ⟨p, hp, e⟩ := hImageEq.ge ⟨(P, ⟨γ, g⟩), ⟨hP, _, ⟨x, hx, rfl⟩, r⟩, rfl⟩
-    obtain ⟨rfl, e1, e2⟩ : p.1 = P ∧ act2 p.2.1 '' D.scheme_bound_of_auxiliary_inputs U y = act2 γ '' D.scheme_bound_of_auxiliary_inputs U y ∧ hgZero2 (ZMod M) p.2.1 = hgZero2 (ZMod M) γ := by
+    obtain ⟨rfl, e1, e2⟩ : p.1 = P ∧ act2 p.2.1 '' D.subspaceSlice U y = act2 γ '' D.subspaceSlice U y ∧ hgZero2 (ZMod M) p.2.1 = hgZero2 (ZMod M) γ := by
       simpa only [Prod.mk.injEq] using e
     obtain ⟨a, ha, t, t0, x', m, tr⟩ := f2 p (act2 γ x) (by rw [← (hGammaAction p.2).2.1, q, e1]; exact ⟨x, hx, rfl⟩) r
     refine ⟨p.2.1⁻¹ * γ, ((lv D M).1 _).2 ⟨ia ⟨_, mul_mem (inv_mem p.2.2) g⟩, fun i j =>
@@ -118,7 +118,7 @@ theorem finite_cusp_cover_holds (red : AdaptedPolynomialBasis) (idealUnit : doma
       rw [← e2, (cast_integral_matrix_inv_products _).2, ← L.cast_integral_matrix_one] at this
       rw [Matrix.sub_apply, Int.cast_sub]; exact sub_eq_zero.2 (congrFun (congrFun this i) j)
     · rw [← arithmeticAction_mul2]
-      exact (congrArg (D.shift_invariant_of_le · _ _) (transport_shift_eq idealUnit (ib _ p.2.2) a _)).mpr (shift_transport_automorph idealUnit (ib _ p.2.2) a _ (a.hCompact2.2 m) tr).2
+      exact (congrArg (D.IsAdjointDomainShift · _ _) (transport_shift_eq idealUnit (ib _ p.2.2) a _)).mpr (shift_transport_automorph idealUnit (ib _ p.2.2) a _ (a.hCompact2.2 m) tr).2
   · obtain ⟨p, -, a, ha, rfl⟩ := Set.mem_iUnion₂.1 m
     obtain ⟨hScaledLe, hTagCapacity, k, f, hTraceLift, hf, l⟩ := hCombined3 p a ha
     refine ⟨?_, fun j => ?_, k, _, hTraceLift, ((homogeneous4 D).2.2 _ k f (ib _ (inv_mem p.2.2))).2.1 M hf,

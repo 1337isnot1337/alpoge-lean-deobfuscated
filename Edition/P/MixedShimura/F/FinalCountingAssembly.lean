@@ -16,7 +16,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open ZilberPink3 (JordanSl2Decomposition CountingToAnalyticCurve logT layeredSizeAtMost UniformThetaBoundsAndRelations LiftedCountingEstimates)
 open ZilberPink3.S (ad pow_le_of_le_max dimension_constant_le_E_one)
-open GrowthBounds (E ContainsSpecialLinear2 Le)
+open GrowthBounds (E ScaleAtLeast65536 Le)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 
 theorem epsilon_eq_first_offset_mul_ratio {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (T : CoordinateFamily (g + r)) :
@@ -52,15 +52,15 @@ theorem modular_image_inter_equations (G : GeometricAndArithmeticHypotheses) (l 
     rw [arithmetic_action_inv_apply2 G l hγ a.1]
     exact a.2 P.1 P.2
 
-theorem inv_E_pos {R : ℕ} (hR : ContainsSpecialLinear2 R) : (0 : ℝ) < 1 / E 1 R :=
+theorem inv_E_pos {R : ℕ} (hR : ScaleAtLeast65536 R) : (0 : ℝ) < 1 / E 1 R :=
   one_div_pos.2 (Nat.cast_pos.2 (lt_of_lt_of_le (by norm_num) (hR.E 1)))
-theorem exists_subgroup_reduction (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) {R : ℕ} (hR : ContainsSpecialLinear2 R) (h : g ≤ R) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
+theorem exists_subgroup_reduction (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) {R : ℕ} (hR : ScaleAtLeast65536 R) (h : g ≤ R) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
     ∃ γ : SubFamily (g + r), FixesLowVectors γ ∧ JordanSl2Decomposition (act2 γ.1 T) ∧ IsReducedMixedPoint (1 / E 1 R) (act2 γ.1 T) :=
-  (MixedShimura2.hCoordBounds.exists_low_fixing_reduction G.f.hLTwo l.hML2 l.hOptimalInput l.hSymmetricInput prod_pow_bounds hT).imp fun _ a => ⟨a.1, a.2, a.2.1, integralChange_mono_const (inv_E_pos hR)
+  (MixedShimura2.ParabolicLieAlgebraBounds.exists_low_fixing_reduction G.f.hLTwo l.hML2 l.hOptimalInput l.hSymmetricInput prod_pow_bounds hT).imp fun _ a => ⟨a.1, a.2, a.2.1, integralChange_mono_const (inv_E_pos hR)
     (one_div_le_one_div_of_le (by unfold Siegel2.N.reduce2; positivity) (Nat.cast_le.2 (dimension_constant_le_E_one hR h))) ((prod_pow_bounds g).2 _ a.2.2.1), a.2.2.2⟩
-theorem counts_lt {n : ℕ} (U : Set (MatrixFamily n ℂ)) (T : CoordinateFamily n) : exists_lift_embedding U T < 4 * (n * n) + 1 ∧ prod_mul_pow_eq_prod_updates U T < 4 * (n * n) + 1 := by
+theorem counts_lt {n : ℕ} (U : Set (MatrixFamily n ℂ)) (T : CoordinateFamily n) : exists_lift_embedding U T < 4 * (n * n) + 1 ∧ periodGraphPairRank U T < 4 * (n * n) + 1 := by
   have hFinrankLeNSq : exists_lift_embedding U T ≤ n * n := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix])
-  have r1 : prod_mul_pow_eq_prod_updates U T ≤ 4 * (n * n) := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix]; ring_nf; rfl)
+  have r1 : periodGraphPairRank U T ≤ 4 * (n * n) := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix]; ring_nf; rfl)
   omega
 theorem add_le_mul2 {R N : ℕ} (h : 1 ≤ N) : N + R ≤ (1 + R) * N := by nlinarith
 theorem pow_bound (R m : ℕ) {N : ℕ} (h : 1 ≤ N) : ((1 + R) * N + 2) ^ m ≤ ((R + 3) * N) ^ (m + 1) :=
@@ -71,7 +71,7 @@ theorem rpow_scaled_level_le (R N m : ℕ) {e : ℕ} (h : 0 < e) : ((((R + 3) * 
     mul_inv_cancel_left₀ (by positivity), Nat.cast_mul, Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _), one_div]
   exact mul_le_mul_of_nonneg_right ((Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.2 (by omega))
     (inv_le_one_of_one_le₀ (Nat.one_le_cast.2 h))).trans_eq (Real.rpow_one _)) (by positivity)
-theorem combined_constant_le_towerBound {R n M i x r e m c B ι : ℕ} (hR : ContainsSpecialLinear2 R) (hn : n ≤ R + R) (hM : M ≤ R) (hi : i ≤ R) (hr : r ≤ R)
+theorem combined_constant_le_towerBound {R n M i x r e m c B ι : ℕ} (hR : ScaleAtLeast65536 R) (hn : n ≤ R + R) (hM : M ≤ R) (hi : i ≤ R) (hr : r ≤ R)
     (hx : x ≤ r * r + 1) (he : e ≤ R) (hm : m ≤ E 11 R) (hc : c ≤ i.factorial * (4 * M) ^ (x * i)) (hB : B = 4 * (n * n) + 1)
     (hι : ι = (n + n) * (n + n) * ((n + n) * (n + n))) : c * i ^ x * (B * B) *
       rangeSubfield2 ι (R * R + 4 * M + (B + B + 1) * 3 + (m + 1) * e) R * (R + 3) ≤ E 30 R := by
@@ -84,13 +84,13 @@ theorem combined_constant_le_towerBound {R n M i x r e m c B ι : ℕ} (hR : Con
   have cn : ∀ {k}, Le 1 (E k R) n := (ad (A le_rfl) (A le_rfl)).of_le2 hn
   have hBLe : ∀ {k}, Le 4 (E k R) B := ((ad (mu hFourLe (mu cn cn)) n1).of_le2 hB.le).mono (by norm_num)
   have ci : Le 4 (E 11 R) ι := ((mu (mu (ad cn cn) (ad cn cn)) (mu (ad cn cn) (ad cn cn))).of_le2 hι.le).mono (by norm_num)
-  have hTowerBound := ((GrowthBounds.tower_mono_height (GrowthBounds.exists_power_series_correction hR ((ad ci (Le.discriminant_estimates_le_bound (j := 0) (a := 40))).mono (by norm_num))) _).trans
-    (GrowthBounds.tower_mono_base _ (GrowthBounds.exists_power_series_correction hR ((ad (ad (ad (ad (ad (mu (A le_rfl) (A le_rfl)) (mu hFourLe (A hM))) (mu (ad (ad hBLe hBLe) n1) hThreeLe))
+  have hTowerBound := ((GrowthBounds.tower_mono_height (GrowthBounds.le_E_succ_of_Le hR ((ad ci (Le.discriminant_estimates_le_bound (j := 0) (a := 40))).mono (by norm_num))) _).trans
+    (GrowthBounds.tower_mono_base _ (GrowthBounds.le_E_succ_of_Le hR ((ad (ad (ad (ad (ad (mu (A le_rfl) (A le_rfl)) (mu hFourLe (A hM))) (mu (ad (ad hBLe hBLe) n1) hThreeLe))
       (mu (ad (Le.pairSub (j := 0) hm) n1) (A he))) ci) (Le.pairSub (j := 0) (GrowthBounds.E_mono_index (show 9 ≤ 11 by norm_num) R))).mono
         (by norm_num))))).trans (GrowthBounds.E_succ 12 R).ge
   have hXLe : Le 2 (E 13 R) x := (ad (mu (A hr) (A hr)) n1).of_le2 hx
   have cg : Le 6 (E 13 R) c := ((mu (A hi).factorial3 (pow_le_of_le_max (mu hFourLe (A hM)) (mu hXLe (A hi)))).of_le2 hc).mono (by norm_num)
-  exact (GrowthBounds.exists_power_series_correction hR ((mu (mu (mu (mu cg (pow_le_of_le_max (A hi) hXLe)) (mu hBLe hBLe)) (Le.pairSub (j := 0) hTowerBound)) (ad (A le_rfl) hThreeLe)).mono
+  exact (GrowthBounds.le_E_succ_of_Le hR ((mu (mu (mu (mu cg (pow_le_of_le_max (A hi) hXLe)) (mu hBLe hBLe)) (Le.pairSub (j := 0) hTowerBound)) (ad (A le_rfl) hThreeLe)).mono
     (by norm_num))).trans (GrowthBounds.E_mono_index (by norm_num) R)
 
 attribute [local irreducible] rangeSubfield2
@@ -103,10 +103,10 @@ theorem main_counting_assembly (G : GeometricAndArithmeticHypotheses) (l : auxil
   obtain ⟨hDegree15, -, f2, hParameterBound⟩ := hDegree15
   have hg := (hgZero2 g M hLevelSix).good
   obtain ⟨m1, hPureUpper⟩ := (hgZero2 g M hLevelSix).pure.1.1.le
-  have hR : ContainsSpecialLinear2 R := lv.large_level.mono (m1.trans hDegree15.1)
+  have hR : ScaleAtLeast65536 R := lv.large_level.mono (m1.trans hDegree15.1)
   have hgLeR : g ≤ R := le_self_add.trans hDegree15.2
   have rR : r ≤ R := le_add_self.trans hDegree15.2
-  have hDoubleRLe : R + R ≤ E 1 R := GrowthBounds.cross_layer_cons_zero hR (Le.add (.pairSub le_rfl) (.pairSub le_rfl))
+  have hDoubleRLe : R + R ≤ E 1 R := GrowthBounds.le_E_one_of_Le hR (Le.add (.pairSub le_rfl) (.pairSub le_rfl))
   have ha := al g M (lv.mono hκ.1 le_rfl)
   replace ju := ju g M (lv.mono hκ.2.1 le_rfl)
   replace aevalTower_aeval_scaled := aevalTower_aeval_scaled g M (lv.mono hκ.2.2 le_rfl)
@@ -126,7 +126,7 @@ theorem main_counting_assembly (G : GeometricAndArithmeticHypotheses) (l : auxil
     obtain ⟨H, _, d1, d2, -⟩ := a2 𝔥 T N a b c
     exact ⟨H, fun k i j => (d1 k i j).1, d2⟩
   obtain ⟨B, eB⟩ : ∃ B, B = 4 * ((g₁ + g + (r₁ + r)) * (g₁ + g + (r₁ + r))) + 1 := ⟨_, rfl⟩
-  have hB : ∀ U (T : CoordinateFamily (g₁ + g + (r₁ + r))), exists_lift_embedding U T < B ∧ prod_mul_pow_eq_prod_updates U T < B := eB ▸ counts_lt
+  have hB : ∀ U (T : CoordinateFamily (g₁ + g + (r₁ + r))), exists_lift_embedding U T < B ∧ periodGraphPairRank U T < B := eB ▸ counts_lt
   have hFixesLowVectors : ∀ γ : Γ.filter FixesLowVectors, FixesLowVectors γ.1 := fun γ => (Finset.mem_filter.1 γ.2).2
   choose Z hZSpec18 hDataZ using fun (γ : Γ.filter FixesLowVectors) (o : UpperIndex r → LayeredIndex g M) => exists_transformed_degree_four_mul G l X lv.1 hd hGoodSpec (Z₀ o) (hFixesLowVectors γ)
   obtain ⟨γ₁, r1, -, r2⟩ := exists_subgroup_reduction G l prod_pow_bounds hR (gg.trans hgLeR) hs'
@@ -146,17 +146,17 @@ theorem main_counting_assembly (G : GeometricAndArithmeticHypotheses) (l : auxil
     rw [← mul_assoc, ← Nat.cast_mul]
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 nu) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
   clear nu eB hGammaBound
-  obtain ⟨x, S', t1, t2, hSubsetSpec⟩ := exists_subset_card_gt_of_cover (β := (Γ.filter FixesLowVectors × (UpperIndex r → LayeredIndex g M)) × Fin B × Fin B) (fun _ => (K : ℝ)) (fun x p => ∃ q ∈ siegelBlockMatrices g r, Orthogonal2 (D.θ p) (D.θ q) ∧ act2 x.1.1.1.1 q ∈ (Z x.1.1 x.1.2).CoordPolynomial ∧
+  obtain ⟨x, S', t1, t2, hSubsetSpec⟩ := exists_subset_card_gt_of_cover (β := (Γ.filter FixesLowVectors × (UpperIndex r → LayeredIndex g M)) × Fin B × Fin B) (fun _ => (K : ℝ)) (fun x p => ∃ q ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ q) ∧ act2 x.1.1.1.1 q ∈ (Z x.1.1 x.1.2).CoordPolynomial ∧
       (JordanSl2Decomposition (act2 x.1.1.1.1 q) ∧ IsReducedMixedPoint (1 / E 1 R) (act2 x.1.1.1.1 q)) ∧ act2 x.1.1.1.1 q ∈ act2 x.1.1.1.1 '' V ∩ (Z x.1.1 x.1.2).Z ∧
       D.complexDimension2 (D.toFamily2 (act2 x.1.1.1.1 q)) = n ∧ ∃ 𝔥, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) ∧ SizeAtMost2 𝔥 ((1 + R) * N) ∧
-        exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.1 ∧ prod_mul_pow_eq_prod_updates (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.2 ∧
+        exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.1 ∧ periodGraphPairRank (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.2 ∧
         ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal (act2 γ₁.1 s) T) → T ∈ D.toFamily2 (act2 x.1.1.1.1 q)) (fun p hp => by
     obtain ⟨a1, a2, 𝔥, a3, hPointConstraint, hPointSpec⟩ := h1 p hp
     have m := subset_of_closed6 hV a1
     choose o ho using (hGoodSpec.off p m).2
     obtain ⟨hMemImp, -, -, _, -, hGramSpec⟩ := s2 _ p (dvd_of_hat_eq_zero o p m ho)
     obtain ⟨-, n1, -, neg_one_zpow_mul_self3⟩ := ((l.hMatrixInput g r).2.2 p m).2.2.2.2.2 𝔲 D.symm
-    obtain ⟨q, hqMemFiber, hqMemZ⟩ : ∃ q ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, q ∈ (Z₀ o).Z :=
+    obtain ⟨q, hqMemFiber, hqMemZ⟩ : ∃ q ∈ lieLocus (modular_uniform_below_budget g 𝔲) p, q ∈ (Z₀ o).Z :=
       ⟨_, neg_one_zpow_mul_self3.ge ⟨_, (hGramSpec.self_of_nhdsWithin m).1, rfl⟩, (hGramSpec.self_of_nhdsWithin m).2⟩
     obtain ⟨γ, g1, g2⟩ := exists_subgroup_reduction G l prod_pow_bounds hR hgLeR hqMemFiber.1
     obtain ⟨γ', hGammaMem, hGammaFixes, hSizeBound⟩ := hΓ γ g1

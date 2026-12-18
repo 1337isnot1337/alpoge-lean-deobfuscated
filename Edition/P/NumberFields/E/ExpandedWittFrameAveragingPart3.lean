@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace ExpandedFrameAveraging
@@ -24,14 +24,14 @@ theorem singleLevelWeights_smul {ρ : Type} (j : Fin n) (t : ℝ≥0) (c : ρ �
   split_ifs <;> simp
 
 theorem singleLevelWeights_gram {ρ : Type} [Fintype ρ] [DecidableEq ρ] (κ : ℝ) (j : Fin n) (c d : ρ → ℝ≥0) :
-    ∑ x, ∑ y, (singleLevelWeights j c x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram ρ n κ x y * singleLevelWeights j d y =
+    ∑ x, ∑ y, (singleLevelWeights j c x : ℝ) * GrowthScaleModels.blockMinGram ρ n κ x y * singleLevelWeights j d y =
       ((j : ℕ) + 1) * κ * ∑ r, (c r : ℝ) * d r := by
   rw [Finset.mul_sum, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [Finset.sum_eq_single j (fun j' _ h => by simp [singleLevelWeights, h]) (by simp), Fintype.sum_prod_type,
-    Finset.sum_eq_single r (fun r' _ h => by simp [EffectiveMixedShimuraModelForm.blockMinGram, Ne.symm h]) (by simp),
+    Finset.sum_eq_single r (fun r' _ h => by simp [GrowthScaleModels.blockMinGram, Ne.symm h]) (by simp),
     Finset.sum_eq_single j (fun j' _ h => by simp [singleLevelWeights, h]) (by simp)]
-  simp [singleLevelWeights, EffectiveMixedShimuraModelForm.blockMinGram]
+  simp [singleLevelWeights, GrowthScaleModels.blockMinGram]
   ring
 
 omit [Fact p.Prime] in

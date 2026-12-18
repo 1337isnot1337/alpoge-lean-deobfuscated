@@ -162,28 +162,28 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) {α β : Type}
 
-abbrev JetCoeffIndex (ι : Type) : Type := CoordPolynomial K fun _ : ι => n
+abbrev WittCoordinatePolynomial (ι : Type) : Type := CoordPolynomial K fun _ : ι => n
 def evalWittPolynomial {S : Type} [CommRing S] [Algebra K S] (x : α → WittVector p S) :
     MvPolynomial α (WittVector p K) →+* WittVector p S :=
         eval₂Hom (WittVector.map (algebraMap K S)) x
-def pull {σ ι : Type} (e : σ → ι) : JetCoeffIndex K n σ →ₐ[K] JetCoeffIndex K n ι := ev K _ fun s => wittVariables p _ K (e s)
+def pull {σ ι : Type} (e : σ → ι) : WittCoordinatePolynomial K n σ →ₐ[K] WittCoordinatePolynomial K n ι := ev K _ fun s => wittVariables p _ K (e s)
 variable (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K))
-def rel : CoordinateFamily p β (JetCoeffIndex K n (α ⊕ β)) := fun l =>
+def rel : CoordinateFamily p β (WittCoordinatePolynomial K n (α ⊕ β)) := fun l =>
   evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) den * wittVariables p _ K (.inr l) - evalWittPolynomial p K
       (fun a => wittVariables p _ K (.inl a)) (num l)
-def denominatorFrobeniusPower : JetCoeffIndex K n (α ⊕ β) := (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) den).coeff
+def denominatorFrobeniusPower : WittCoordinatePolynomial K n (α ⊕ β) := (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) den).coeff
     0 ^ p ^ (n - 1)
-def VanishesOnGraph (A : JetCoeffIndex K n (α ⊕ β)) : Prop :=
+def VanishesOnGraph (A : WittCoordinatePolynomial K n (α ⊕ β)) : Prop :=
   ∀ (S : Type) [Field S] [Algebra K S] (x : CoordinateFamily p (α ⊕ β) S),
   (evalWittPolynomial p K (x ∘ .inl) den).coeff 0 ≠ 0 →
   (∀ l, evalWittPolynomial p K (x ∘ .inl) den * x (.inr l) = evalWittPolynomial p K (x ∘ .inl) (num l)) → ev K _ x A = 0
-def squareThickening {ι κ : Type} (t : ℝ) (k : ℕ) (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) : Submodule K (JetCoeffIndex K n ι) :=
+def squareThickening {ι κ : Type} (t : ℝ) (k : ℕ) (r : CoordinateFamily p κ (WittCoordinatePolynomial K n ι)) : Submodule K (WittCoordinatePolynomial K n ι) :=
   (weightAtLeast p (fun _ : κ => n) K 1 t ⊓ weightAtMost p (fun _ : κ => n) K 1 k).map
       (ev K (fun _ : κ => n) r).toLinearMap
 
 def DenominatorClearingOperator [Fintype α] [Fintype β] : Prop :=
   ∀ c t : ℕ, 0 < n → 0 < t → den.totalDegree ≤ c → (∀ l, (num l).totalDegree ≤ c) →
-  denominatorFrobeniusPower p K n (β := β) den ≠ 0 → ∃ T : JetCoeffIndex K n (α ⊕ β) →ₗ[K] JetCoeffIndex K n (α ⊕ β),
+  denominatorFrobeniusPower p K n (β := β) den ≠ 0 → ∃ T : WittCoordinatePolynomial K n (α ⊕ β) →ₗ[K] WittCoordinatePolynomial K n (α ⊕ β),
     (∀ N A, T (pull p K n .inl N * A) = pull p K n .inl N * T A) ∧ T 1 =
         denominatorFrobeniusPower p K n den ^ (n * t) ∧
     (∀ (τ : α ⊕ β → ℝ) (t₀ γ : ℝ) A, 0 ≤ t₀ → (∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) → A ∈ weightAtMost p _ K τ γ →
@@ -193,12 +193,12 @@ def DenominatorClearingOperator [Fintype α] [Fintype β] : Prop :=
           (b + n * c * b : ℕ)
 def HasRelationDerivativeBound : Prop := ∀ {ι κ : Type} [Fintype ι] [Fintype κ]
     (F : κ → MvPolynomial ι (WittVector p K)) (c k : ℕ) (t b : ℝ)
-  (I : WittMultiIndex fun _ : ι => n) (A : JetCoeffIndex K n ι), (∀ i, (F i).totalDegree ≤ c) →
+  (I : WittMultiIndex fun _ : ι => n) (A : WittCoordinatePolynomial K n ι), (∀ i, (F i).totalDegree ≤ c) →
   A ∈ squareThickening p K n t k (fun i => evalWittPolynomial p K (wittVariables p _ K) (F i)) * weightAtMost p _ K 1 b →
   D p K I A ∈ squareThickening p K n (t - indexWeight p 1 I) k (fun i => evalWittPolynomial p K (wittVariables p _ K) (F i)) * weightAtMost p _ K 1
       (b + c * k)
 def HasPowerDerivativeBounds : Prop := ∀ {ι : Type} [Fintype ι] (F : MvPolynomial ι (WittVector p K)) (c e : ℕ)
-    (A : JetCoeffIndex K n ι)
+    (A : WittCoordinatePolynomial K n ι)
   (I : WittMultiIndex fun _ : ι => n), 0 < n → F.totalDegree ≤ c → indexWeight p 1 I < e →
   let g := (evalWittPolynomial p K (wittVariables p _ K) F).coeff 0 ^ p ^ (n - 1)
   g ^ e * D p K I A ∈ Submodule.span K {x | ∃ I', indexWeight p 1 I' ≤ indexWeight p 1 I ∧ x = D p K I' (g * A)} *
@@ -211,17 +211,17 @@ def HasInjectivePullbackProperties : Prop := ∀ {σ ι : Type} [Fintype σ] [Fi
   (∀ (S : Type) [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S) A, ev K _ x (pull p K n e A) =
       ev K _ (x ∘ e) A) ∧
   (∀ h, pull p K n e (wittFrobeniusSubstitution p _ K h) = wittFrobeniusSubstitution p _ K (rename e h)) ∧
-  ∀ {κ κ' : Type} (e' : κ → κ') (r : CoordinateFamily p κ (JetCoeffIndex K n σ)) (r' : CoordinateFamily p κ' (JetCoeffIndex K n ι)) (k : ℕ),
+  ∀ {κ κ' : Type} (e' : κ → κ') (r : CoordinateFamily p κ (WittCoordinatePolynomial K n σ)) (r' : CoordinateFamily p κ' (WittCoordinatePolynomial K n ι)) (k : ℕ),
       Function.Injective e' →
     (∀ i, WittCoeffAgreement2 n (WittVector.map (pull p K n e).toRingHom (r i)) (r' (e' i))) →
     (relationSpace p K n k r).map (pull p K n e).toLinearMap ≤ relationSpace p K n k r'
-def HomogenizationProperty : Prop := ∀ {ζ : Type} [Fintype ζ] (k : ℕ) (R : JetCoeffIndex K n ζ), 0 < n → R ∈ weightAtMost p _ K 1 k →
-  ∃ R' : JetCoeffIndex K n (Option ζ), R' ∈ exactWeight p _ K 1 (n * k : ℕ) ∧ (R ≠ 0 → R' ≠ 0) ∧
+def HomogenizationProperty : Prop := ∀ {ζ : Type} [Fintype ζ] (k : ℕ) (R : WittCoordinatePolynomial K n ζ), 0 < n → R ∈ weightAtMost p _ K 1 k →
+  ∃ R' : WittCoordinatePolynomial K n (Option ζ), R' ∈ exactWeight p _ K 1 (n * k : ℕ) ∧ (R ≠ 0 → R' ≠ 0) ∧
     ∀ (S : Type) [Field S] [Algebra K S] (x : CoordinateFamily p (Option ζ) S) (y : CoordinateFamily p ζ S),
         (x none).coeff 0 ≠ 0 →
       (∀ w, x (some w) = x none * y w) → ev K _ x R' =
           ((x none).coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev K _ y R
-def leftVariableFrobeniusPower (a : α) : JetCoeffIndex K n (α ⊕ β) := (wittVariables p (fun _ : α ⊕ β => n) K (.inl a)).coeff 0 ^ p ^ (n - 1)
+def leftVariableFrobeniusPower (a : α) : WittCoordinatePolynomial K n (α ⊕ β) := (wittVariables p (fun _ : α ⊕ β => n) K (.inl a)).coeff 0 ^ p ^ (n - 1)
 end
 
 def QuantitativeInputs : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ),

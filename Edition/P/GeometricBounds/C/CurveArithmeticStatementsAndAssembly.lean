@@ -147,7 +147,7 @@ def OcticHeightBound : Prop := ∀ (n r : ℕ) (α β B : ℝ), 0 < n → Weight
     c ^ 2 = aeval a (shiftedPowerAddOne n) → logHeight₁ c ≤ β * Real.log |(NumberField.discr F : ℝ)| + s
 
 structure CurveArithmeticPrerequisites : Prop extends FieldArithmeticInputs where
-  slope : PoleBoundedDimension.WittWeightAtLeast
+  slope : PoleBoundedDimension.PolePowerDimensionEstimate
   hCurve3 : PoleBoundedDimension.IdealPoleDimensionFormula
   matching2 : HyperellipticPresentationExists
   normal : MatchedGenerated

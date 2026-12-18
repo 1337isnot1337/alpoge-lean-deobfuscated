@@ -1042,7 +1042,7 @@ This establishes the induction without enlarging the reserved exponent $D$.
 Both multiplication inductions extend the result from the displayed products to the full submodules.
 This is the reason the chart-power decomposition is used anew at every stage, rather than reserving more coordinate factors for every new $J$.
 
-The corresponding reading results are [scale2 and normalize_with_positions](../../Edition/P/AdditionalResults/S/SubmodulePowerFiltrationBounds.lean#L15-L85).
+The corresponding reading results are [scale2 and pow_mul_mem_filtration_of_mem_pow](../../Edition/P/AdditionalResults/S/SubmodulePowerFiltrationBounds.lean#L15-L85).
 
 ### A subalgebra that records the denominators
 

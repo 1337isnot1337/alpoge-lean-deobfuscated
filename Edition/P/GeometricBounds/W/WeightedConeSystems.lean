@@ -71,15 +71,15 @@ structure BoxEstimates : Prop where
   below : ∀ (L : Type) [Field L] [CharZero L] (x : Fin Q.N → L) (O : ValuationSubring L), Q.IsPoint2 x →
     (∀ c : ℚ, (c : L) ∈ O) → Q.Good x O → Q.ImportedBelow x O 1
 
-def importedProjectiveLevelBound (c : ℕ) : ℕ := Q.W * ((Q.N + 1) ^ (c + 1) * (c + 1)).factorial
+def valuationExponent (c : ℕ) : ℕ := Q.W * ((Q.N + 1) ^ (c + 1) * (c + 1)).factorial
 
 def Approximation3 : Prop := ∀ (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L] (n c j k : ℕ) (x : Fin Q.N → K)
   (D : Basis (Fin n) K (Derivation ℚ K K)), 0 < n → Q.IsPoint2 x → gen x = ⊤ → Q.IsSplitAlong (algebraMap K L ∘ x) →
   (Q.forms2 (algebraMap K L ∘ x)).encard ≤ c → ∃ f ≠ (0 : K), ∀ O : ValuationSubring L, (∀ a : ℚ, (a : L) ∈ O) →
     ∃ u : Fin n → K, (Q.Good (algebraMap K L ∘ x) O → ∀ i, O.valuation (algebraMap K L (u i)) = 1) ∧
       ∀ a, Q.ImportedBelow (algebraMap K L ∘ x) O a → ∀ B, 1 ≤ B → (∀ p, O.valuation (algebraMap K L (Q.pow x p)) ≤ B) → ∀ p,
-        O.valuation (a ^ (j * Q.importedProjectiveLevelBound c) * algebraMap K L (Q.pow x p ^ k * f)) ≤
-          B ^ (n + 2) * O.valuation (algebraMap K L (placeVolumeSum D u)) ^ (j * Q.importedProjectiveLevelBound c + k * Q.E + 1)
+        O.valuation (a ^ (j * Q.valuationExponent c) * algebraMap K L (Q.pow x p ^ k * f)) ≤
+          B ^ (n + 2) * O.valuation (algebraMap K L (placeVolumeSum D u)) ^ (j * Q.valuationExponent c + k * Q.E + 1)
 
 def HasGoodReductionOutside {F : Type} [Field F] [NumberField F] (x : Fin Q.N → F) (S : Set (FinitePlace F)) : Prop :=
   ∀ (E : Type) [Field E] [NumberField E] [Algebra F E] [IsGalois F E], Q.IsSplitAlong (algebraMap F E ∘ x) →

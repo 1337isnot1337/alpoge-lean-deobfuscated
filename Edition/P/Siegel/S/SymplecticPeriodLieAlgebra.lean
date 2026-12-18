@@ -69,9 +69,9 @@ private lemma ev_isSymm_of_isInfSymplectic {τ : CoordinateFamily g} (hτ : τ.I
     Matrix.neg_mul, Matrix.mul_neg, ← Matrix.mul_assoc aᵀ, ha']
   simp only [Matrix.neg_mul, neg_neg, Matrix.mul_assoc]
 
-private lemma sym_of_upperTriangle {M : CoordinateFamily g} (hM : M.IsSymm) : sym (projective_chart_result_of_embedding M) = M := by
+private lemma sym_of_upperTriangle {M : CoordinateFamily g} (hM : M.IsSymm) : sym (upperTriangularCoords M) = M := by
   ext i j
-  simp only [sym, projective_chart_result_of_embedding, of_apply]
+  simp only [sym, upperTriangularCoords, of_apply]
   split_ifs
   · rfl
   · exact hM.apply i j
@@ -89,13 +89,13 @@ theorem period_lie_algebra_from_inputs : PeriodLieAlgebraFromInputs := by
   · exact mem_realSpan_sp_of_isInfSymplectic hMatrixInput4 hMatrixAux3 (isInfSymplectic_commutator (hIndexJ τ hτ) (isInfSymplectic_map (Rat.castHom ℝ) ((mem_sp_iff_isInfSymplectic A).1 hA)))
   · ext τ'
     exact ⟨fun h => h.1, fun h => ⟨h, mem_realSpan_sp_of_isInfSymplectic hMatrixInput4 hMatrixAux3 (isInfSymplectic_sub (hIndexJ τ' h) (hIndexJ τ hτ))⟩⟩
-  · have hL : project2 (LieAlgebra.Symplectic.sp (Fin g) ℚ) ⊓ lower_left_trace_eq_zero τ ≤ pp (evalSup τ) := fun a ha => by
+  · have hL : project2 (LieAlgebra.Symplectic.sp (Fin g) ℚ) ⊓ anticommutingSubmodule τ ≤ pp (evalSup τ) := fun a ha => by
       have h2 := ha.2
-      simp only [lower_left_trace_eq_zero, pp, LinearMap.mem_ker, LinearMap.add_apply] at h2 ⊢
+      simp only [anticommutingSubmodule, pp, LinearMap.mem_ker, LinearMap.add_apply] at h2 ⊢
       rw [add_comm]
       exact h2
     have hE := hTauCond g τ hτ _ (LinearMap.range (symLinearMap2 g)) hL fun a ha =>
-      ⟨projective_chart_result_of_embedding (ev τ (a.map ofReal)), sym_of_upperTriangle (ev_isSymm_of_isInfSymplectic hτ.1
+      ⟨upperTriangularCoords (ev τ (a.map ofReal)), sym_of_upperTriangle (ev_isSymm_of_isInfSymplectic hτ.1
         (isInfSymplectic_map Complex.ofRealHom (isSymplectic_of_mem_span ha.1)))⟩
     have hr : Module.finrank ℂ (LinearMap.range (symLinearMap2 g)) ≤ Fintype.card (archimedeanSum g) :=
       (LinearMap.finrank_range_le _).trans (by simp)

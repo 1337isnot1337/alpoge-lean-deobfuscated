@@ -9,7 +9,7 @@ public import P.Arithmetic.B.BaseChangeCurveStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open scoped TensorProduct
 
 namespace TensorFractionDerivationExtension
@@ -156,4 +156,4 @@ theorem exists_tensor_fraction_derivation : TensorFractionDerivationExtension :=
   · rw [fraction_derivation_algebra_map]
     simp [tensorProductDerivation, tensor_derivation_linear_map_tmul]
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

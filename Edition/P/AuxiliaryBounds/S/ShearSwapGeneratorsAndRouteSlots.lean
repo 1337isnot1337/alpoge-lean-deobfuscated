@@ -162,7 +162,7 @@ theorem coord_eq_iff {q : ℕ} (hq : 2 ≤ q) (l : ℕ) (x y : SampleDomain) :
 
 theorem pair_expansion_agree_off_of_base_images {g : LinearGroup p j} {m m' : ℕ} (hm : 2 ≤ m ∧ 2 ≤ m') (h₀ : basisImage g m = basisVector 0)
     (h₁ : basisImage g m' = basisVector 1) (h : ∀ l, l ≠ 0 → l ≠ 1 → l ≠ m → l ≠ m' → basisImage g l = basisVector l) :
-    (pairExpansion g 0 1).cast_val_of_dvd = agreeOff (pairDigitIndices p j m m') := by
+    (pairExpansion g 0 1).offBlockPartition = agreeOff (pairDigitIndices p j m m') := by
   obtain ⟨d, hd⟩ := (finitaryLinearGroup.eventually_supportedOn g).exists
   set σ := (rho2 _ evenEmbedding g).1.symm
   have hSigmaFixesOutside : ∀ n, (∀ l, evenDigitIndex p j l ≠ n) → ∀ z, σ z n = z n := fun n hn z =>
@@ -248,7 +248,7 @@ theorem mem_closure_of_eventually_matches_growth {G : DigitFamily W j} {g : Line
     x ∈ eventualGramLiftClosure G g :=
   subset_closure ⟨_, h⟩
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
   {g g' : LinearGroup p j} {s s' : Finset ℕ} {ϱ : ℝ≥0} {x y : W.M.F}
 
 include h hG

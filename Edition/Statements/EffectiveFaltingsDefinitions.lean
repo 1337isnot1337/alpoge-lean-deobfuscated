@@ -35,24 +35,24 @@ abbrev ofImportedAbelianVariety {K : Type} [Field K] (A : _root_.AbelianSetting2
     EffectiveFaltings.AbelianSetting.AbelianVariety K :=
   { toGrp := A.toGrp, proper := A.proper, integral := A.integral }
 
-abbrev upCharts {K : _root_.AbelianSetting2.Ground2} {A : _root_.AbelianSetting2.AbelianVariety2 K} {m : ℕ}
+abbrev ofImportedCharts {K : _root_.AbelianSetting2.Ground2} {A : _root_.AbelianSetting2.AbelianVariety2 K} {m : ℕ}
     (c : A.importedCharts m) : EffectiveFaltings.AbelianSetting.AbelianVariety.Charts (K := K) (ofImportedAbelianVariety A) m :=
   ⟨c.domain, c.ratio, c.affine, c.cover, c.ratio_self2, c.inf_eq, c.ratio_mul, c.generate⟩
 
 theorem offCosetsWithIff (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
     EffectiveFaltings.AbelianSetting.OffCosetsWith a B ↔ _root_.AbelianSetting2.importedOffCosetsWith a B := by
   constructor
-  · intro h g K one_le_I_two A r c
-    exact @h g K one_le_I_two (ofImportedAbelianVariety A) r (upCharts c)
-  · intro h g K one_le_I_two A r c
-    exact @h g K one_le_I_two (upAbelianVariety A) r (toImportedCharts2 c)
+  · intro h g K instNumberField A r c
+    exact @h g K instNumberField (ofImportedAbelianVariety A) r (ofImportedCharts c)
+  · intro h g K instNumberField A r c
+    exact @h g K instNumberField (upAbelianVariety A) r (toImportedCharts2 c)
 
 theorem additionLawsExistIff : EffectiveFaltings.AbelianSetting.AdditionLawsExist ↔ _root_.AbelianSetting2.importedAdditionLawsExist := by
   constructor
-  · intro h K one_le_I_two A r c
-    exact @h K one_le_I_two (ofImportedAbelianVariety A) r (upCharts c)
-  · intro h K one_le_I_two A r c
-    exact @h K one_le_I_two (upAbelianVariety A) r (toImportedCharts2 c)
+  · intro h K instNumberField A r c
+    exact @h K instNumberField (ofImportedAbelianVariety A) r (ofImportedCharts c)
+  · intro h K instNumberField A r c
+    exact @h K instNumberField (upAbelianVariety A) r (toImportedCharts2 c)
 
 end FaltingsCosetsBridge
 

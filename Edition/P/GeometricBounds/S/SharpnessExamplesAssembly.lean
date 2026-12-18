@@ -70,7 +70,7 @@ def SeparationStep : Prop := IntegralTwistedFamily → MonicSeparationSharp
 
 def ApproximationStep : Prop := DiscrRootFormula → IntegralTwistedFamily → ApproximationSharp
 
-structure AuxiliaryParameterEstimates : Prop where
+structure SharpnessSteps : Prop where
   initialData7 : RadicalFieldDiscriminantBound
   inputLeft : TwistedFamilyDiscriminant
   inputMiddle : TwistedFamilyLargeRoot
@@ -85,7 +85,7 @@ structure AuxiliaryParameterEstimates : Prop where
   hFirstConclusion : SeparationStep
   hSecondConclusion : ApproximationStep
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (h₁ : DiscrRootFormula) (h₂ : FinitePlaceFacts) :
+theorem SharpnessSteps.top (s : SharpnessSteps) (h₁ : DiscrRootFormula) (h₂ : FinitePlaceFacts) :
     RootsHeightSharp ∧ RootsHeightSharpOverField ∧ MonicSeparationSharp ∧ ApproximationSharp := by
   have hBaseStep5 := s.hBaseStep5 h₁
   have hNextStep2 := s.hNextStep2 h₁ hBaseStep5

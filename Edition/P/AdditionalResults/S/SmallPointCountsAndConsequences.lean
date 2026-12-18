@@ -206,15 +206,15 @@ theorem SmallPointBoundWithConstant.height_lower_of_not_preperiodic {de c : ℕ}
   rw [mul_assoc]
   generalize c * finrank ℚ K ^ 1080 = N at h hProdPos ⊢
   have D1 : (1 : ℝ) ≤ de := by exact_mod_cast (by omega : 1 ≤ de)
-  have ht : ∀ n, canonicalHeight4 f ((commutant_bound_of_pow_sub f)^[n] x) = (de : ℝ) ^ n * canonicalHeight4 f x := fun n => by
+  have ht : ∀ n, canonicalHeight4 f ((evalProjective f)^[n] x) = (de : ℝ) ^ n * canonicalHeight4 f x := fun n => by
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [Function.iterate_succ_apply', canonicalHeight_eq_limit, commutant_bound_of_pow_sub.eq_1 f ((commutant_bound_of_pow_sub f)^[n] x),
+      rw [Function.iterate_succ_apply', canonicalHeight_eq_limit, evalProjective.eq_1 f ((evalProjective f)^[n] x),
         (hBound2_2 K f _ ((t.m0 K de f).2.2.2.2.2.2.2.1 _ (CoordinateFamily.projective_rep_ne_zero _))).2.2.2.2.2, (hBound2_2 K f _ (CoordinateFamily.projective_rep_ne_zero _)).2.2.2.1,
         ← canonicalHeight_eq_limit, ih, pow_succ', mul_assoc]
   by_contra hn
-  have := h ((range (N + 1)).image fun n => (commutant_bound_of_pow_sub f)^[n] x) fun y hy => by
+  have := h ((range (N + 1)).image fun n => (evalProjective f)^[n] x) fun y hy => by
     obtain ⟨n, hn', rfl⟩ := mem_image.1 hy
     have p : (0 : ℝ) < (de : ℝ) ^ N := by positivity
     rw [ht]
@@ -231,7 +231,7 @@ theorem SmallPointBoundWithConstant.torsion_card_le2 {c : ℕ} (h : SmallPointBo
     (W : WeierstrassCurve K) [W.IsElliptic] (T : Finset W.toAffine.Point) (hT : ∀ P ∈ T, IsOfFinAddOrder P) :
     T.card ≤ 2 * c * finrank ℚ K ^ 1080 := by
   have h := h.preperiodic_card_le (by norm_num)
-  have it : ∀ (P : W.toAffine.Point) n, (commutant_bound_of_pow_sub (duplicationMap W))^[n] (projRatio P.xRep) = projRatio (2 ^ n • P).xRep := fun P n => by
+  have it : ∀ (P : W.toAffine.Point) n, (evalProjective (duplicationMap W))^[n] (projRatio P.xRep) = projRatio (2 ^ n • P).xRep := fun P n => by
     induction n with
     | zero => simp
     | succ n ih => rw [Function.iterate_succ_apply', ih, duplicationMap_xRep, pow_succ', mul_smul, two_smul]

@@ -13,15 +13,15 @@ noncomputable section
 namespace UniformPoints2
 open MvPolynomial IntermediateField Set GT
 open Filter hiding map
-open UniformBounds2 (hFLe3 TaggedIndex HasPointsOnFGSubalgebras ForAllFieldExtensions ForAllDerivationBases ForAllAlgClosedCharZero PrimeDefects)
-open SmoothHypersurfaces2.Vojta (Val HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input hundred_le_lam HasComputableWitness)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations TaggedIndex HasPointsOnFGSubalgebras ForAllFieldExtensions ForAllDerivationBases ForAllAlgClosedCharZero PrimeDefects)
+open SmoothHypersurfaces2.Vojta (Val HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input scaledAndReciprocalFamily HasComputableWitness)
 open BoundContext (defectIdeal)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Complexes.FirstOrder3
 section cmFieldPropertiesProof
 variable {k K L ι σ : Type} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [Fintype ι] {N r s C p c : ℕ}
 def CertificateConditions (E b m : ℕ) (τ : Fin p → L) (u : Fin c → Fin p → L) (f : L) : Prop := 0 < p ∧ p ≤ b ∧ c ≤ b ∧ m ≤ b ∧ GridBoundary E τ ∧ f ≠ 0 ∧ (∀ a, τ a ≠ 0) ∧ ∃ v : Fin c → Fin p → Fin p → L,
-  (∀ j, base_scale_input (u j) (v j) ≠ 0 ∧ ∀ i, HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧ RestrictsWithDiagonal b (fun _ : Unit => (0 : L)) (fun j => hundred_le_lam (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1) fun _ _ => 0
+  (∀ j, base_scale_input (u j) (v j) ≠ 0 ∧ ∀ i, HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧ RestrictsWithDiagonal b (fun _ : Unit => (0 : L)) (fun j => scaledAndReciprocalFamily (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1) fun _ _ => 0
 variable (L) in
 def Lang2 (E : ℕ → ℕ) : Prop := ∀ b m p c (τ : Fin p → L) (u : Fin c → Fin p → L) f, ¬ CertificateConditions (E b) b m τ u f
 def HasRationalCertificate (E b n : ℕ) (y : ι → L) : Prop := ∃ m p c, ∃ (τ : Fin p → L) (u : Fin c → Fin p → L) (f : L), CertificateConditions E b m τ u f ∧ HasBoundedRationalExpression n y f ∧ ∀ i, HasBoundedRationalExpression n y (τ i) ∧ ∀ j, HasBoundedRationalExpression n y (u j i)
@@ -29,7 +29,7 @@ def pre (e : ℕ → L) (n : ℕ) (i : Fin n) : L := e i
 def point2 (N : ℕ) (κ : Fin C → L) (e : ℕ → L) (i : ℕ) (j : Fin N) : L := ∑ l, κ l * e ((i.pair j).pair l)
 variable (k) in
 def HasChartJacobianForm [Fintype σ] [DecidableEq σ] (u : σ → K) (m : ℕ) (f : K) : Prop := ∃ (η : Option σ → K) (q : Option σ → k) (χ A B : MvPolynomial (Option σ) k) (i : σ) (D : σ → Derivation k K K),
-  adjoin k (range η) = ⊤ ∧ hFLe3 (η ∘ some) D ∧ Irreducible χ ∧ aeval η χ = 0 ∧ eval q χ = 0 ∧ eval q (pderiv none χ) ≠ 0 ∧ eval q B ≠ 0 ∧ q (some i) = 0 ∧
+  adjoin k (range η) = ⊤ ∧ TranscendenceBasisWithDualDerivations (η ∘ some) D ∧ Irreducible χ ∧ aeval η χ = 0 ∧ eval q χ = 0 ∧ eval q (pderiv none χ) ≠ 0 ∧ eval q B ≠ 0 ∧ q (some i) = 0 ∧
     aeval η B = η (some i) * aeval η A * f * map_log_jacobian_det D u ^ m
 def IsThetaSystemPolynomial [Fintype σ] (n : ℕ) (y : ι → ℂ) (P : MvPolynomial σ ℂ) : Prop := ∃ a : (Fin n → Option σ) → ℂ, (∀ w, HasBoundedAlgebraicRelation n y (a w)) ∧ P = polyOfCoeffs9 a
 def encodedChartWitness (n : ℕ) (y : ι → ℂ) (η : Fin s ⊕ Fin r → ℂ) (m : ℕ) (f : ℂ) : Prop := ∃ (a : Fin n → ℂ) (η' q : Option (Fin r) → ℂ) (χ A B : MvPolynomial (Option (Fin r)) ℂ) (i : Fin r) (v : Fin r → Fin r → ℂ),
@@ -77,7 +77,7 @@ def encodedWitnessGivesChart : Prop := ForAllAlgClosedComplexEmbeddings fun k K 
 def chartEventuallyEncoded : Prop := ForAllAlgClosedComplexEmbeddings fun k K _ _ _ _ φ _ _ y => ∀ s r (η : Fin s ⊕ Fin r → K) m f (e : ℕ → k), adjoin k (range η) = ⊤ → Algebra.IsAlgebraic (adjoin ℚ (range y ∪ range e)) k →
   HasChartJacobianForm k (η ∘ .inr) m f → ∀ᶠ n in atTop, encodedChartWitness n (Sum.elim (φ ∘ algebraMap k K ∘ y) (pre (φ ∘ algebraMap k K ∘ e) n)) (φ ∘ η) m (φ f)
 
-def BoundedSeminormKernelGenerators : Prop := HasComputableWitness fun σ C => ForAllAlgClosedCharZero fun k _ => ∀ N ≤ σ, ∀ (X : Set (Fin N → k)) (L : Type) [Field L] [Algebra k L] (ξ : Fin N → L) (a : Fin σ → MvPolynomial (Fin N) k) (b : MvPolynomial (Fin N) k),
+def ComputableRelationDegreeForRatios : Prop := HasComputableWitness fun σ C => ForAllAlgClosedCharZero fun k _ => ∀ N ≤ σ, ∀ (X : Set (Fin N → k)) (L : Type) [Field L] [Algebra k L] (ξ : Fin N → L) (a : Fin σ → MvPolynomial (Fin N) k) (b : MvPolynomial (Fin N) k),
   UniformBounds2.GeneralPosition2.CutOutInWeight2 σ X → (∀ P, aeval ξ P = 0 ↔ ∀ x ∈ X, eval x P = 0) → (∀ i, (a i).totalDegree ≤ σ) → b.totalDegree ≤ σ → BoundedAlgebraicRelations2 k C fun i => aeval ξ (a i) / aeval ξ b
 def sectionsInBoundedSpan : Prop := HasComputableWitness fun σ c => ∀ N ≤ σ, ∀ m ≤ σ, ForAllDerivationBases fun k K κ _ _ _ _ _ y D => ∀ ξ : Fin N → K, range y ⊆ range ξ → adjoin k (range ξ) = ⊤ →
   (∀ θ ∈ UniformBounds2.toFamily2 k ξ, ∃ P ≠ (0 : MvPolynomial (Option κ) k), P.totalDegree ≤ σ ∧ aeval (Option.elim · θ y) P = 0) →

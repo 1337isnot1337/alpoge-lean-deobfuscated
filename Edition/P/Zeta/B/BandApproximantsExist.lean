@@ -92,8 +92,8 @@ theorem exists_band_approximation (hH : ZeroEstimates.BandApproximantExists) : �
     have h1 := (sc.bounded2 P hP)
     have h2 : 1 ≤ sc.lo := le_trans (one_le_pow₀ hOneLeHT) hSProp.lamLower
     linarith [h1.1, h1.2]
-  have hDataEq : WeightedStepFiberCompatibility.GridBandApproximation.shiftedGrid hhPos hEtaPos hEtaLe (-(kl : ℤ)) (logTwoSteps : ℤ) = hS.exists_bounded_coeffs_det_ne_zero := by
-    simp only [WideScaleApproximationBounds.exists_bounded_coeffs_det_ne_zero, baseGrid2, WeightedStepFiberCompatibility.GridBandApproximation.shiftedGrid]
+  have hDataEq : WeightedStepFiberCompatibility.GridBandApproximation.shiftedGrid hhPos hEtaPos hEtaLe (-(kl : ℤ)) (logTwoSteps : ℤ) = hS.baseGridPoint := by
+    simp only [WideScaleApproximationBounds.baseGridPoint, baseGrid2, WeightedStepFiberCompatibility.GridBandApproximation.shiftedGrid]
     congr 1
     · push_cast
       ring_nf
@@ -101,23 +101,23 @@ theorem exists_band_approximation (hH : ZeroEstimates.BandApproximantExists) : �
         | omega
         | (rw [show ((logTwoSteps : ℤ) - -(kl : ℤ)) = ((kl + logTwoSteps : ℕ) : ℤ) by push_cast; ring]
            exact Int.toNat_natCast _)
-  have hBetaLeH : hS.exists_bounded_coeffs_det_ne_zero.β ≤ h := by
-    simp only [WideScaleApproximationBounds.exists_bounded_coeffs_det_ne_zero, baseGrid2]
+  have hBetaLeH : hS.baseGridPoint.β ≤ h := by
+    simp only [WideScaleApproximationBounds.baseGridPoint, baseGrid2]
     have hKlEtaNonneg : (0 : ℝ) ≤ kl * η := by positivity
     have : Real.exp (-(kl * η)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
     nlinarith
-  have hBetaPos : 0 < hS.exists_bounded_coeffs_det_ne_zero.β := hS.exists_bounded_coeffs_det_ne_zero.betaPos
+  have hBetaPos : 0 < hS.baseGridPoint.β := hS.baseGridPoint.betaPos
   have hKTwoLower : Real.log 2 / η ≤ logTwoSteps := by rw [hS.hKTwoEq]; exact Nat.le_ceil _
   obtain ⟨hIs, hle, hSubProp, -⟩ := WeightedStepFiberCompatibility.GridBandApproximation.bounded_step_band_properties (bandBlockWeight η m i) (within_bounds_of_log_two_div_le hEtaPos hS.m_pos hKTwoLower)
     hhPos hEtaPos hEtaLe
   rw [hDataEq] at hSubProp
   have hDegValid : IsDecreasingProfile sc.n ((bandBlockWeight η m i).toBoundedStep h η) :=
     ⟨hIs.1, hIs.2.1, hIs.2.2.1, fun j hj => hIs.2.2.2 j (le_trans hS.mLeN hj)⟩
-  have hBetaTNonneg : 0 ≤ hS.exists_bounded_coeffs_det_ne_zero.β * sc.T := by positivity
-  have hB : (hS.exists_bounded_coeffs_det_ne_zero.β * sc.T) ^ cF ≤ (h * sc.T) ^ cF :=
+  have hBetaTNonneg : 0 ≤ hS.baseGridPoint.β * sc.T := by positivity
+  have hB : (hS.baseGridPoint.β * sc.T) ^ cF ≤ (h * sc.T) ^ cF :=
     pow_le_pow_left₀ hBetaTNonneg (mul_le_mul_of_nonneg_right hBetaLeH (by linarith)) cF
-  have hG : (hS.exists_bounded_coeffs_det_ne_zero.β * sc.T) ^ cF ≤ sc.G := by
-    rcases le_total (hS.exists_bounded_coeffs_det_ne_zero.β * sc.T) 1 with hBetaTLeOne | hOneLe15
+  have hG : (hS.baseGridPoint.β * sc.T) ^ cF ≤ sc.G := by
+    rcases le_total (hS.baseGridPoint.β * sc.T) 1 with hBetaTLeOne | hOneLe15
     · exact le_trans (pow_le_one₀ hBetaTNonneg hBetaTLeOne) (le_trans (one_le_pow₀ hOneLeHT) hSProp.scaleCondition)
     · exact le_trans (pow_le_pow_right₀ hOneLe15 hcF) hS.hInput3
   have hOneLeQ : (1 : ℝ) ≤ Q := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne Q)
@@ -127,15 +127,15 @@ theorem exists_band_approximation (hH : ZeroEstimates.BandApproximantExists) : �
     rw [← Real.log_le_log_iff (by positivity) hQPos, Real.log_pow, Real.log_pow]
     push_cast
     linarith
-  have hSqLeQ : ((hS.exists_bounded_coeffs_det_ne_zero.β * sc.T) ^ cF) ^ 2 ≤ (Q : ℝ) := by
-    calc ((hS.exists_bounded_coeffs_det_ne_zero.β * sc.T) ^ cF) ^ 2 ≤ ((h * sc.T) ^ cF) ^ 2 := pow_le_pow_left₀ (by positivity) hB 2
+  have hSqLeQ : ((hS.baseGridPoint.β * sc.T) ^ cF) ^ 2 ≤ (Q : ℝ) := by
+    calc ((hS.baseGridPoint.β * sc.T) ^ cF) ^ 2 ≤ ((h * sc.T) ^ cF) ^ 2 := pow_le_pow_left₀ (by positivity) hB 2
       _ = (h * sc.T) ^ (2 * cF) := by rw [← pow_mul, Nat.mul_comm cF 2]
       _ ≤ (h * sc.T) ^ c := pow_le_pow_right₀ hOneLeHT hTwiceCFLeC
       _ ≤ Q := hQ
-  have hProdLeQ : sc.Y ^ sc.n * (hS.exists_bounded_coeffs_det_ne_zero.β * sc.T) ^ cF ≤ Q := by
+  have hProdLeQ : sc.Y ^ sc.n * (hS.baseGridPoint.β * sc.T) ^ cF ≤ Q := by
     refine le_of_pow_le_pow_left₀ (n := 6) (by norm_num) hQPos.le ?_
-    calc (sc.Y ^ sc.n * (hS.exists_bounded_coeffs_det_ne_zero.β * sc.T) ^ cF) ^ 6
-        = ((sc.Y ^ sc.n) ^ 3) ^ 2 * (((hS.exists_bounded_coeffs_det_ne_zero.β * sc.T) ^ cF) ^ 2) ^ 3 := by ring
+    calc (sc.Y ^ sc.n * (hS.baseGridPoint.β * sc.T) ^ cF) ^ 6
+        = ((sc.Y ^ sc.n) ^ 3) ^ 2 * (((hS.baseGridPoint.β * sc.T) ^ cF) ^ 2) ^ 3 := by ring
       _ ≤ (Q : ℝ) ^ 2 * (Q : ℝ) ^ 3 :=
         mul_le_mul (pow_le_pow_left₀ (by positivity) hA 2) (pow_le_pow_left₀ (by positivity) hSqLeQ 3)
           (by positivity) (by positivity)
@@ -145,7 +145,7 @@ theorem exists_band_approximation (hH : ZeroEstimates.BandApproximantExists) : �
     refine le_trans hBound ?_
     calc sc.T ^ (1 / 1000 : ℝ) ≤ sc.T ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
       _ = sc.T := Real.rpow_one _
-  exact hF w sc hS.exists_bounded_coeffs_det_ne_zero (Full2.SaturationEstimates.RampProfileFacts.wide_scale_parameters_antitone hcF hS.wide) hG hSProp.eEq hS.hGridInvBetaLeTau _ Q hDegValid hSubProp hle
+  exact hF w sc hS.baseGridPoint (Full2.SaturationEstimates.RampProfileFacts.wide_scale_parameters_antitone hcF hS.wide) hG hSProp.eEq hS.hGridInvBetaLeTau _ Q hDegValid hSubProp hle
     hProdLeQ hLogQLeT
 
 end ZetaTheory.Base.BandApproximants

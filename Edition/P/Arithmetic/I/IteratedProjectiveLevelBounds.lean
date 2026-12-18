@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs an unconstrained initial system and bounds the iterated level recurrence by
-factorial growth to obtain an explicit triple-exponential projective estimate.
+Starts the descent from a free system and bounds the height at each step. Factorial estimates for the iterated
+levels give a triple exponential bound on the height constant and a double exponential bound on the level constant.
 -/
 
 import P.Arithmetic.C.CharpolyTangentHeightDescent

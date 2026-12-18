@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.heightSubmodule.P
 open Matrix Complex MvPolynomial HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.H
-open PureShimura2.LinearGroup (local_constancy_of_analytic_ring SL WronskianGaloisEquivariance WronskianNonvanishing sameValueAt_trans sameValueAt_symm congr_refl2 sameValueAt_mul2 sameValueAt_of_dvd)
+open PureShimura2.LinearGroup (chartJetDet SL WronskianGaloisEquivariance WronskianNonvanishing sameValueAt_trans sameValueAt_symm congr_refl2 sameValueAt_mul2 sameValueAt_of_dvd)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem ringEquiv_eval)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open Siegel2.F (AlgNumbers embed2)
@@ -113,10 +113,10 @@ theorem eq_mul_conj_of_cross_ratio {ι : Type} {σ : ℂ ≃+* ℂ} {a b : ι �
 variable {D : Datum2} (C : D.ThetaFamilyData) (c : ThetaCoordinateChange D) {k M : ℕ}
 def automorphyFactor4 (M : ℕ) (i : Fin (C.r M)) (x : Vec2 D.n ℝ) : ℂ := C.θ M x i
 def Sc (M : ℕ) (σ : ℂ ≃+* ℂ) (x x' : Vec2 D.n ℝ) (s r : ℂ) : Prop := s ≠ 0 ∧ r ≠ 0 ∧ (∀ i, automorphyFactor4 C M i x' = s * σ (automorphyFactor4 C M i x)) ∧
-  ∀ I, local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x' = r * σ (local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x)
-theorem exists_torsion_mul_eval_ne_zero (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) : ∀ f ∈ relMatrix D, ∀ f' ∈ relMatrix D, (∀ x ∈ D.X, f x * f' x = 0) → (∀ x ∈ D.X, f x = 0) ∨ ∀ x ∈ D.X, f' x = 0 := by
+  ∀ I, chartJetDet c (automorphyFactor4 C M ∘ I) x' = r * σ (chartJetDet c (automorphyFactor4 C M ∘ I) x)
+theorem eq_zero_or_eq_zero_of_mul_eq_zero_on_X (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) : ∀ f ∈ relMatrix D, ∀ f' ∈ relMatrix D, (∀ x ∈ D.X, f x * f' x = 0) → (∀ x ∈ D.X, f x = 0) ∨ ∀ x ∈ D.X, f' x = 0 := by
   have ir := (overflow_le_bucket_capacity D ⊤ _ EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.left_combined_of_linear_input).2.2.2.2.2.2.2.1
-  rw [show D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X from Set.ext fun y => and_iff_left (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.mem_realSpan_top.ge trivial)] at ir
+  rw [show D.subspaceSlice ⊤ D.y₀ = D.X from Set.ext fun y => and_iff_left (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.mem_realSpan_top.ge trivial)] at ir
   exact fun f a f' b => ir f f' a.1 b.1
 theorem eq_of_comp_equiv_symm_eq (p : 0 < M) (d : 3 ∣ M) {σ : ℂ ≃+* ℂ} (e : σ (C.ζ M) = C.ζ M) : ∀ x' ∈ D.X, ∃ x, C.IsConjugateAtLevel σ 1 M x x' := fun x' h => by
   obtain ⟨x, u', a, b⟩ := (C.ex M σ.symm p d (σ.symm_apply_eq.2 e.symm)).1 x' h
@@ -142,9 +142,9 @@ theorem exists_integral_generator_scaling (a2 : Siegel2.F.GaloisTransitivity) (o
   have S := @degree_scaleCols_le D C c k M wz disjoint_center p d w
   have hF := fun I => automorphic_wronskian c wo (F := automorphyFactor4 C M ∘ I) fun _ => automorphic_of_tuple_coord w _
   choose R r1 r2 using fun I => (w.2 _ _).1 (automorphic_pow (hF I) k)
-  replace r2 : ∀ I, ∀ x ∈ D.X, eval (C.θ M x) (R I) = local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x ^ k := fun I x h => (r2 I x h).symm
-  replace hF : ∀ I, local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) ∈ relMatrix D := fun I => (hF I).1
-  replace wz : ∀ x ∈ D.X, ∃ I, local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x ≠ 0 := fun x h => (wz D M _ _ _ p d B c x h).2
+  replace r2 : ∀ I, ∀ x ∈ D.X, eval (C.θ M x) (R I) = chartJetDet c (automorphyFactor4 C M ∘ I) x ^ k := fun I x h => (r2 I x h).symm
+  replace hF : ∀ I, chartJetDet c (automorphyFactor4 C M ∘ I) ∈ relMatrix D := fun I => (hF I).1
+  replace wz : ∀ x ∈ D.X, ∃ I, chartJetDet c (automorphyFactor4 C M ∘ I) x ≠ 0 := fun x h => (wz D M _ _ _ p d B c x h).2
   have hMemD : ∀ i, automorphyFactor4 C M i ∈ relMatrix D := B.holomorphic
   generalize (c.N + 1) * k + 1 = j at r1 ⊢
   obtain ⟨i₀, h0⟩ : ∃ i, automorphyFactor4 C M i D.y₀ ≠ 0 := Function.ne_iff.1 (B.model.ne _ base_point_mem_domain)
@@ -162,9 +162,9 @@ theorem exists_integral_generator_scaling (a2 : Siegel2.F.GaloisTransitivity) (o
     have : eval (s • C.θ M x) (R I) = 0 := hV _ (.inr ⟨I, rfl⟩)
     rw [TranscendenceData.toFiltration_smul2 (r1 I), r2 I x hx] at this
     exact mul_ne_zero (pow_ne_zero _ s0) (pow_ne_zero _ hI) this
-  let P := {x // x ∈ D.X ∧ automorphyFactor4 C M i₀ x ≠ 0 ∧ local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I₀) x ≠ 0}
+  let P := {x // x ∈ D.X ∧ automorphyFactor4 C M i₀ x ≠ 0 ∧ chartJetDet c (automorphyFactor4 C M ∘ I₀) x ≠ 0}
   let u : Fin (C.r M) → P → ℂ := fun i x => automorphyFactor4 C M i x / automorphyFactor4 C M i₀ x
-  let ρ : _ → P → ℂ := fun I x => local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x / local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I₀) x
+  let ρ : _ → P → ℂ := fun I x => chartJetDet c (automorphyFactor4 C M ∘ I) x / chartJetDet c (automorphyFactor4 C M ∘ I₀) x
   let 𝓣 : Subalgebra ℂ (P → ℂ) :=
     { carrier := {φ | ∃ g ∈ relMatrix D, ∃ h ∈ relMatrix D, ∀ x : P, g x ≠ 0 ∧ φ x = h x / g x}
       mul_mem' := fun ⟨_, a, _, b, e⟩ ⟨_, a', _, b', e'⟩ => ⟨_, mul_mem a a', _, mul_mem b b', fun x =>
@@ -173,7 +173,7 @@ theorem exists_integral_generator_scaling (a2 : Siegel2.F.GaloisTransitivity) (o
         ⟨mul_ne_zero (e x).1 (e' x).1, by rw [Pi.add_apply, (e x).2, (e' x).2, div_add_div _ _ (e x).1 (e' x).1]; rfl⟩⟩
       algebraMap_mem' := fun r => ⟨1, one_mem _, _, (relMatrix D).algebraMap_mem r, fun x => ⟨one_ne_zero, (div_one _).symm⟩⟩ }
   have kill : ∀ f ∈ relMatrix D, (∀ x : P, f x = 0) → ∀ x ∈ D.X, f x = 0 := fun f a b =>
-    (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity f a _ (mul_mem (hMemD i₀) (hF I₀)) fun x hx => mul_eq_zero.2 (or_iff_not_imp_right.2 fun q =>
+    (eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity f a _ (mul_mem (hMemD i₀) (hF I₀)) fun x hx => mul_eq_zero.2 (or_iff_not_imp_right.2 fun q =>
       b ⟨x, hx, mul_ne_zero_iff.1 q⟩)).resolve_right fun q => mul_ne_zero h0 h2 (q _ base_point_mem_domain)
   have hHomogEval : ∀ (x : P) e (Q : MvPolynomial _ ℂ), Q.IsHomogeneous e →
       eval (fun i => u i x) Q = eval (C.θ M x) Q / automorphyFactor4 C M i₀ x ^ e := fun x e Q h => by
@@ -203,7 +203,7 @@ theorem exists_integral_generator_scaling (a2 : Siegel2.F.GaloisTransitivity) (o
     obtain ⟨s, r, -, -, a, b⟩ := S e h
     exact ⟨⟨x, (C.wf _ _ _ _ h.choose_spec.1).1, (map_ne_zero σ).1 (right_ne_zero_of_mul ((a _).symm.trans_ne x'.2.2.1)),
       (map_ne_zero σ).1 (right_ne_zero_of_mul ((b _).symm.trans_ne x'.2.2.2))⟩, e, h⟩
-  obtain ⟨z, z0, Z, hZTrace, hZGram, hZRatio⟩ := scaleParameter a2 𝓣 (fun f ⟨g, _, h, b, e⟩ f' ⟨g', _, h', b', e'⟩ q => (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity h b h' b'
+  obtain ⟨z, z0, Z, hZTrace, hZGram, hZRatio⟩ := scaleParameter a2 𝓣 (fun f ⟨g, _, h, b, e⟩ f' ⟨g', _, h', b', e'⟩ q => (eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity h b h' b'
       (kill _ (mul_mem b b') fun x => by
         have := congrFun q x
         rw [Pi.mul_apply, (e x).2, (e' x).2, div_mul_div_comm] at this
@@ -225,7 +225,7 @@ theorem exists_integral_generator_scaling (a2 : Siegel2.F.GaloisTransitivity) (o
   refine ⟨ζ, z, one_le_I_two, alpha_add_three_le_two_pow_I_two _ (.inl rfl), z0, fun σ x x' e h => ?_⟩
   have e' := galois_fix_level_three_root (alpha_add_three_le_two_pow_I_two _ (.inl rfl)) e
   have key : ∀ y y' s r, C.IsConjugateAtLevel σ 1 M y y' → Sc C c M σ y y' s r → ∀ I, z * eval (C.θ M y') (R I) - σ z * eval (C.θ M y')
-      (map (σ : ℂ →+* ℂ) (R I)) = (z * r ^ k - σ z * s ^ j) * σ (local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) y) ^ k := fun y y' s r ⟨_, h, _⟩ a I => by
+      (map (σ : ℂ →+* ℂ) (R I)) = (z * r ^ k - σ z * s ^ j) * σ (chartJetDet c (automorphyFactor4 C M ∘ I) y) ^ k := fun y y' s r ⟨_, h, _⟩ a I => by
     rw [r2 I _ (C.wf _ _ _ _ h).2.1, a.2.2.2, show C.θ M y' = s • fun i => σ (C.θ M y i) from funext a.2.2.1,
       TranscendenceData.toFiltration_smul2 ((r1 I).map _), ← ringEquiv_eval, r2 I _ (C.wf _ _ _ _ h).1, map_pow]
     ring
@@ -266,25 +266,25 @@ theorem levelProduct (a2 : Siegel2.F.GaloisTransitivity) (hc : Lie.Comparison2) 
   refine ⟨ζ, z, ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two⟩, z0, fun σ u α β M e a b p U => ?_⟩
   have B := (C.base 3 three_pos dvd_rfl).1
   replace H := fun x x' v (m : C.GaloisCompatibleData σ x x' v) => H σ x x' e ⟨v, m, (C.wf _ _ _ _ m).2.2.1⟩
-  replace wz : ∀ x ∈ D.X, ∃ I, local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ I) x ≠ 0 := fun x h => (wz D 3 _ _ _ three_pos dvd_rfl B c x h).2
+  replace wz : ∀ x ∈ D.X, ∃ I, chartJetDet c (exceptionRateNNReal C ∘ I) x ≠ 0 := fun x h => (wz D 3 _ _ _ three_pos dvd_rfl B c x h).2
   obtain ⟨M₁, p₁, d₁, f₁, -⟩ := exists_level_wronskian_automorphic c lv wo sl w a
   obtain ⟨M₂, p₂, -, f₂, -⟩ := exists_level_wronskian_automorphic c lv wo sl w b
   have p₃ : 0 < M₁ * M₂ * M := by positivity
   have d₃ : 3 ∣ M₁ * M₂ * M := (d₁.mul_right _).mul_right _
-  have f₀ : ∀ i, D.hFLe3 (M₁ * M₂ * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv d₃ (automorphic_of_tuple_coord w i)
+  have f₀ : ∀ i, D.IsAutomorphicForm (M₁ * M₂ * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv d₃ (automorphic_of_tuple_coord w i)
   replace f₁ := fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_right M₁ M₂).mul_right M) (f₁ i)
   replace f₂ := fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_left M₂ M₁).mul_right M) (f₂ i)
   have J : ∀ x x', C.IsConjugateAtLevel σ u M x x' → ∀ w (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ),
-      (∀ i, D.hFLe3 (M₁ * M₂ * M) w (F i) ∧ D.hFLe3 (M₁ * M₂ * M) w (F' i)) →
+      (∀ i, D.IsAutomorphicForm (M₁ * M₂ * M) w (F i) ∧ D.IsAutomorphicForm (M₁ * M₂ * M) w (F' i)) →
       (∀ x x', C.IsConjugateAtLevel σ u M x x' → ∃ s : ℂ, s ≠ 0 ∧ ∀ i, F' i x' = s * σ (F i x)) → ∀ I J : Fin (c.N + 1) → ι,
-        σ (local_constancy_of_analytic_ring c (F ∘ I) x) * local_constancy_of_analytic_ring c (F' ∘ J) x' = σ (local_constancy_of_analytic_ring c (F ∘ J) x) * local_constancy_of_analytic_ring c (F' ∘ I) x' := fun x x' ⟨v, m, g⟩ w ι F F' f q =>
+        σ (chartJetDet c (F ∘ I) x) * chartJetDet c (F' ∘ J) x' = σ (chartJetDet c (F ∘ J) x) * chartJetDet c (F' ∘ I) x' := fun x x' ⟨v, m, g⟩ w ι F F' f q =>
     disjoint_center D C c σ x x' v _ w ι F F' p₃ d₃ m f fun y y' r =>
       let ⟨v', m', g'⟩ := ((LinearGroup.inverse_matching_holds D (LinearGroup.correspondenceOfDatum C) σ x x' v m).2.2.2 _ y y' p₃ d₃ r).1 M (dvd_mul_left _ _)
       let ⟨s, s0, h⟩ := q y y' ⟨v', m', sameValueAt_trans g' g⟩
       ⟨s, s0, funext h⟩
   have n := fun x (h : x ∈ D.X) => (map_ne_zero σ).2 (det_ne_zero_of_equivariant cn a h)
   have T : ∀ x ∈ D.X, ∀ x' s r, Sc C c 3 σ (modularAction D α x) (modularAction D β x') s r → ∀ i, exists_lattice_matrix_factorization β k (exceptionRateNNReal C i) x' =
-      s * σ (D.idx5 (criterion_of_coordinate_denominators α) x) ^ k / D.idx5 (criterion_of_coordinate_denominators β) x' ^ k * σ (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) x) := fun x h x' s r q i => by
+      s * σ (D.idx5 (ratMatrixToComplex α) x) ^ k / D.idx5 (ratMatrixToComplex β) x' ^ k * σ (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) x) := fun x h x' s r q i => by
     have := n x h
     rw [exists_lattice_matrix_factorization, exists_lattice_matrix_factorization, show exceptionRateNNReal C i (modularAction D β x') = s * σ (exceptionRateNNReal C i (modularAction D α x)) from q.2.2.1 i, map_div₀, map_pow]
     field_simp
@@ -306,10 +306,10 @@ theorem levelProduct (a2 : Siegel2.F.GaloisTransitivity) (hc : Lie.Comparison2) 
           fun p => by rw [T y hy y' _ _ q₁, show exceptionRateNNReal C p.1 y' = s * σ (exceptionRateNNReal C p.1 y) from q.2.2.1 _, map_mul, mul_mul_mul_comm]⟩)
       (fun l => (I' l, j)) fun l => (i, I l)
     have hGammaAction : ∀ γ, (∀ i, D.IsHolomorphicAtIdentity (exists_lattice_matrix_factorization γ k (exceptionRateNNReal C i))) → D.EquivariantBasisChanges D γ → ∀ y ∈ D.X,
-        local_constancy_of_analytic_ring c ((fun (p : _ × _) x => exceptionRateNNReal C p.1 x * exists_lattice_matrix_factorization γ k (exceptionRateNNReal C p.2) x) ∘ fun l => (I' l, j)) y =
-          exists_lattice_matrix_factorization γ k (exceptionRateNNReal C j) y ^ (c.N + 1) * local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I') y ∧
-        local_constancy_of_analytic_ring c ((fun (p : _ × _) x => exceptionRateNNReal C p.1 x * exists_lattice_matrix_factorization γ k (exceptionRateNNReal C p.2) x) ∘ fun l => (i, I l)) y = automorphyFactor4 C 3 i y ^ (c.N + 1) *
-          (local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) (modularAction D γ y) / D.idx5 (criterion_of_coordinate_denominators γ) y ^ ((c.N + 1) * k + 1)) := fun γ o g y h =>
+        chartJetDet c ((fun (p : _ × _) x => exceptionRateNNReal C p.1 x * exists_lattice_matrix_factorization γ k (exceptionRateNNReal C p.2) x) ∘ fun l => (I' l, j)) y =
+          exists_lattice_matrix_factorization γ k (exceptionRateNNReal C j) y ^ (c.N + 1) * chartJetDet c (automorphyFactor4 C 3 ∘ I') y ∧
+        chartJetDet c ((fun (p : _ × _) x => exceptionRateNNReal C p.1 x * exists_lattice_matrix_factorization γ k (exceptionRateNNReal C p.2) x) ∘ fun l => (i, I l)) y = automorphyFactor4 C 3 i y ^ (c.N + 1) *
+          (chartJetDet c (automorphyFactor4 C 3 ∘ I) (modularAction D γ y) / D.idx5 (ratMatrixToComplex γ) y ^ ((c.N + 1) * k + 1)) := fun γ o g y h =>
       ⟨(wronskian_congr_on_domain c (fun _ _ _ => mul_comm _ _) h).trans (wronskian_mul c hc ce cn (F := exceptionRateNNReal C ∘ I') h (o j) fun _ => (f₀ _).1.1),
         (wronskian_mul c hc ce cn (F := fun l => exists_lattice_matrix_factorization γ k (exceptionRateNNReal C (I l))) h (f₀ i).1.1 fun _ => o _).trans
           (congrArg _ (wronskian_slash_eq c hc ce cn (F := exceptionRateNNReal C ∘ I) g h fun _ => (f₀ _).1.1))⟩
@@ -319,9 +319,9 @@ theorem levelProduct (a2 : Siegel2.F.GaloisTransitivity) (hc : Lie.Comparison2) 
     refine ⟨s, r, ⟨q, q'⟩, fun l => (T x hx x' _ _ q₁ l).trans (congrArg (· * _) (eq_of_scaling_relations q.1 q₁.1 (n x hx) (det_ne_zero_of_equivariant cn b hx')
       ((map_ne_zero σ).2 z0) q' q₁' rfl (mul_left_cancel₀ ((map_ne_zero σ).2 (mul_ne_zero (mul_ne_zero hI hI') (pow_ne_zero
         (c.N + 1) (mul_ne_zero hi (div_ne_zero hj (pow_ne_zero k (det_ne_zero_of_equivariant cn a hx))))))) ?_)))⟩
-    generalize s₁ * σ (D.idx5 (criterion_of_coordinate_denominators α) x) ^ k / D.idx5 (criterion_of_coordinate_denominators β) x' ^ k = t at E ⊢
-    change σ (local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) (modularAction D α x) * local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I') x * (automorphyFactor4 C 3 i x * exists_lattice_matrix_factorization α k (exceptionRateNNReal C j) x) ^ (c.N + 1)) * _ =
-      σ (local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) (modularAction D α x) * local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I') x * (automorphyFactor4 C 3 i x * exists_lattice_matrix_factorization α k (exceptionRateNNReal C j) x) ^ (c.N + 1)) * _
+    generalize s₁ * σ (D.idx5 (ratMatrixToComplex α) x) ^ k / D.idx5 (ratMatrixToComplex β) x' ^ k = t at E ⊢
+    change σ (chartJetDet c (automorphyFactor4 C 3 ∘ I) (modularAction D α x) * chartJetDet c (automorphyFactor4 C 3 ∘ I') x * (automorphyFactor4 C 3 i x * exists_lattice_matrix_factorization α k (exceptionRateNNReal C j) x) ^ (c.N + 1)) * _ =
+      σ (chartJetDet c (automorphyFactor4 C 3 ∘ I) (modularAction D α x) * chartJetDet c (automorphyFactor4 C 3 ∘ I') x * (automorphyFactor4 C 3 i x * exists_lattice_matrix_factorization α k (exceptionRateNNReal C j) x) ^ (c.N + 1)) * _
     simp only [map_mul, map_pow, map_div₀, mul_pow] at E ⊢
     linear_combination E
   intro x x' m
@@ -334,8 +334,8 @@ theorem levelProduct (a2 : Siegel2.F.GaloisTransitivity) (hc : Lie.Comparison2) 
   have e1 := E (Function.update (.inl ∘ a.1) a.2.1 (.inr a.2.2))
   simp only [Function.comp_update] at e1
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero w.1.ne'
-  rw [wronskianProductTerm, wronskianProductTerm, show local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ a.1) x' = r * σ (local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ a.1) x) from q.2.2.2 _, show local_constancy_of_analytic_ring c (Function.update (exceptionRateNNReal C ∘ a.1) a.2.1
-    (exists_lattice_matrix_factorization β (k + 1) (exceptionRateNNReal C a.2.2))) x' = r * σ (local_constancy_of_analytic_ring c (Function.update (exceptionRateNNReal C ∘ a.1) a.2.1 (exists_lattice_matrix_factorization α (k + 1) (exceptionRateNNReal C a.2.2))) x) from e1,
+  rw [wronskianProductTerm, wronskianProductTerm, show chartJetDet c (exceptionRateNNReal C ∘ a.1) x' = r * σ (chartJetDet c (exceptionRateNNReal C ∘ a.1) x) from q.2.2.2 _, show chartJetDet c (Function.update (exceptionRateNNReal C ∘ a.1) a.2.1
+    (exists_lattice_matrix_factorization β (k + 1) (exceptionRateNNReal C a.2.2))) x' = r * σ (chartJetDet c (Function.update (exceptionRateNNReal C ∘ a.1) a.2.1 (exists_lattice_matrix_factorization α (k + 1) (exceptionRateNNReal C a.2.2))) x) from e1,
     map_mul, map_mul, map_pow, ← mul_assoc (s ^ _), mul_comm (s ^ _), ← q', Nat.add_sub_cancel]
   ring
 
@@ -358,7 +358,7 @@ theorem norm2 (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn : 
       · exact (mul_eq_left₀ (pow_ne_zero _ (finite_coord_valuations_below_one cn (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence a) b).1)).1 this.symm
       · exact (mul_eq_left₀ (pow_ne_zero _ (finite_coord_valuations_below_one cn (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence a) b).1)).1 this
     obtain ⟨i₀, h0⟩ : ∃ i, exceptionRateNNReal C i D.y₀ ≠ 0 := Function.ne_iff.1 (B.model.ne _ base_point_mem_domain)
-    obtain ⟨I, hI⟩ : ∃ I, local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ I) D.y₀ ≠ 0 := (wz D 3 _ _ _ three_pos dvd_rfl B c _ base_point_mem_domain).2
+    obtain ⟨I, hI⟩ : ∃ I, chartJetDet c (exceptionRateNNReal C ∘ I) D.y₀ ≠ 0 := (wz D 3 _ _ _ three_pos dvd_rfl B c _ base_point_mem_domain).2
     have cs : ∀ i, ∃ a, ∀ x ∈ D.X, exceptionRateNNReal C i₀ x ^ d * exceptionRateNNReal C i x = a := fun i => by
       have f := homogeneous_mul (automorphic_pow (automorphic_of_tuple_coord w i₀) d) (automorphic_of_tuple_coord w i)
       obtain ⟨P, a, b⟩ := (w.2 0 _).1 ⟨f.1, fun γ a x b => (f.2 γ a x b).trans (by
@@ -383,7 +383,7 @@ theorem norm2 (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn : 
   have := LinearGroup.limMatrix_eq_of_congr (v := fun _ => 1) fun N p => LinearGroup.congr_one_mul_comm (hInvRelation N p)
   rw [LinearGroup.limMatrix_mul, LinearGroup.limMatrix_const_one] at this
   obtain rfl : β = β' := LinearGroup.injective_restrict (by
-    rw [← mul_one (LinearGroup.mul_le_shifted_ack_pow β), ← this, ← mul_assoc, ← (LinearGroup.ratCongr_iff_limMatrix_intertwines c1 c2).1 l, (LinearGroup.ratCongr_iff_limMatrix_intertwines c1 c2).1 l', mul_assoc, this, mul_one])
+    rw [← mul_one (LinearGroup.ratMatrixToAlgebra β), ← this, ← mul_assoc, ← (LinearGroup.ratCongr_iff_limMatrix_intertwines c1 c2).1 l, (LinearGroup.ratCongr_iff_limMatrix_intertwines c1 c2).1 l', mul_assoc, this, mul_one])
   obtain ⟨M, p, U⟩ := U 3 three_pos
   obtain ⟨s, s0, t, -⟩ := H σ u α β M e a b p (fun y y' r => (U y y' r).imp fun _ => And.left) x x' ⟨u, m, congr_refl2⟩
   rw [hPowEqBasePow, hPowEqBasePow, ← div_div, ← div_div, map_div₀]

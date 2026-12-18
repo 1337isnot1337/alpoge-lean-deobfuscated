@@ -10,7 +10,7 @@ import P.AdditionalResults.C.CountingBoundedIntegerPolynomialsPart2
 set_option autoImplicit false
 
 namespace ValuationHeights3.P
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Sum
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Sum
 open Fintype (card)
 
 theorem SymbolSet.exceptional_of_surjective_comp {σ τ K : Type} [CommRing K] {e e' : ℕ} {t : σ → K} {t' : τ → K} (g : τ → σ) (s : g.Surjective) (l : e ≤ e')

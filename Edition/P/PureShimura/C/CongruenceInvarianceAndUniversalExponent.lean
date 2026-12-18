@@ -12,8 +12,8 @@ import P.PureShimura.C.CayleyParametrizationOfDomain
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Std
-open Matrix Complex Filter Topology PureShimura2.hPowDiv2
+namespace PureShimura2.ModularFunctionBounds.Std
+open Matrix Complex Filter Topology PureShimura2.SubdataAndModularForms
 open W (norm2 realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure FrameworkConditions isLieEmbeddingWithBasepoint UniformApproximationBound2 isIrreducibleDatum AdmissibleExtension ExponentVector SubFamily)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 open L (hgZero2)
@@ -100,7 +100,7 @@ theorem spreadGain_near_point (tensor2 : ModelDimensionFormula) (nm : NumericalB
     refine mul_le_mul_of_nonneg_left (((h.2 D l y m.1 x k.1).2.2.2.1 _).trans (mul_le_mul_of_nonneg_right ?_ (domainPairMatrix_nonneg k.1 _)))
       Z.cast_nonneg
     rw [← ((tensor2 D y m.1).2.2.1 x k.1).2.2.1, Nat.cast_pow, Nat.cast_two]
-    exact pow_le_pow_left₀ (by positivity) (by linarith [Real.sqrt_le_one.2 (show derivation_div_self_sub D y x ≤ 1 from k.2.trans_eq (one_pow 2))]) c)⟩⟩
+    exact pow_le_pow_left₀ (by positivity) (by linarith [Real.sqrt_le_one.2 (show domainSeparation D y x ≤ 1 from k.2.trans_eq (one_pow 2))]) c)⟩⟩
 theorem fin (h : y ∈ D.X) (r : ℝ) : {γ ∈ D.level2 3 | approxClosure D r (act2 γ y) y}.Finite := by
   obtain ⟨C, C0, b⟩ := EntrywiseAnalyticAt.P.exists_entry_bound_of_automorph (D := D) L.cayley_param_bijection
   obtain ⟨μ, _, hMuPos, -, a⟩ := eq_zero_of_zsmul_eq_zero h
@@ -203,4 +203,4 @@ theorem standard_statement (cn : ProjectiveThetaImageInvariance) (tr : HasPaired
     fun z => ⟨let ⟨_, _, _, m⟩ := hLiftIntertwiner _ _ z.2; (T.1 _ _ z.2 _ m).1.1, q _ _ z.2⟩⟩
   exact ⟨u, coefficientSpace_of_bounded cn u1 hUBound, fun x m => (hUBound x m).1.trans (Nat.cast_le.2 hK6.2.2), fun i l m x n z => hUSpec ⟨(i, l), m⟩ x n fun _ => hASpec _ _ _ z⟩
 
-end PureShimura2.hDivMulLe.Std
+end PureShimura2.ModularFunctionBounds.Std

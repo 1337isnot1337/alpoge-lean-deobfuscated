@@ -27,7 +27,7 @@ def ParameterizedProfileApproximation : Prop :=
     GrowthScale ω S G → ω.InDyadicRange Y (S ^ c)⁻¹ → 2 ≤ L → Real.log S ≤ L → Real.log G ≤ L → Real.log Y ≤ L →
     2 ≤ B → 2 * B + 5 ≤ n → (n : ℝ) ≤ Real.sqrt S → (N : ℝ) ≤ Real.sqrt S → S ^ c ≤ k → ((k : ℝ) * S) ^ c ≤ lam / k →
     lam ^ c ≤ Y → lam ^ 3 ≤ G → SizeParams ω S n (fun _ : Unit => q) → 1 ≤ z → Real.log q ≤ z → z ≤ Real.sqrt S →
-    w.Has2 ω S n (fun (_ : Nat.Primes) (_ : Unit) => iterate_bound_of_nonneg_gain (rampDefectProfile k lam) (1 / (2 * B)) N) (fun _ => q)
+    w.Has2 ω S n (fun (_ : Nat.Primes) (_ : Unit) => thresholdProfile (rampDefectProfile k lam) (1 / (2 * B)) N) (fun _ => q)
       (N * lam * z * L ^ c) (10 * N / S)
 
 end ZeroEstimates

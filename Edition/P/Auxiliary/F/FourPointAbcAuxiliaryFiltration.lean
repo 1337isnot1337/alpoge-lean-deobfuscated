@@ -17,7 +17,7 @@ import P.Auxiliary.F.FiltrationTruncationGeometry
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {M : FiniteRankModel.{0} ℚ} {a c : ℕ}
@@ -48,7 +48,7 @@ theorem fourPointData_first_rows (z : Fin 4 → M.F) (ρ h) : (fun v => (fourPoi
 theorem fourPointData_isAdapted (z : Fin 4 → M.F) (ρ h) : (fourPointConfiguration ha hac z ρ h).IsAdapted (1, -1) := by
   refine ⟨by simp, fun v => ?_⟩
   have : (0 : ℚ) < c + a := by positivity
-  fin_cases v <;> simp [LocalModels.Data2.ratio_scalar_descends, fourPointConfiguration, this.ne']
+  fin_cases v <;> simp [LocalModels.Data2.formValue, fourPointConfiguration, this.ne']
 
 theorem fourPoint_genericFiber_norm_le (hM : M.mass2 = 1) {z₀ z₁ zLast y : M.F} (ρ) (h : ∀ v, LocalModels.IsIntegerStep (![z₀, z₁, zLast, y] v) (ρ v)) :
     MetricCone.norm2 ((fourPointConfiguration ha hac _ ρ h).eval2 (1, -1)) ≤
@@ -59,7 +59,7 @@ theorem fourPoint_genericFiber_norm_le (hM : M.mass2 = 1) {z₀ z₁ zLast y : M
     exacts [h 0, h 1, h 2]
   have hGradedQuad : ∀ v, LocalModels.IsIntegerStep (![z₀, z₁, zLast, 0] v) (ρ v) := fun v => by
     fin_cases v
-    exacts [h 0, h 1, h 2, LocalModels.IsIntegerStep.topPath.mono (Nat.zero_le _)]
+    exacts [h 0, h 1, h 2, LocalModels.IsIntegerStep.zero_filtration.mono (Nat.zero_le _)]
   obtain ⟨D, hg, hz, -⟩ := setup_exists (standardThreePoints_injective (K := ℚ)) hGradedTriple
   have drop : (fourPointConfiguration ha hac _ ρ hGradedQuad).supportFiltration.eval2 (1, -1) = D.supportFiltration.eval2 (1, -1) := by
     have e := LocalModels.support_genericFiber_reindex_translate D (fourPointConfiguration ha hac _ ρ hGradedQuad) Fin.castSuccEmb 0 (fun v => ?_) (fun v => ?_) (fun w hw => ?_)
@@ -91,23 +91,23 @@ theorem exists_four_point_auxiliary {A : ArithmeticModel} {d : DegreeTheory A} {
     (h : 0 < a ∧ a ≤ b ∧ a + b = c ∧ Nat.Coprime a b) {z₀ z₁ zLast y : A.M.F} {ρ₀ ρ₁ : ℕ} (hOneLeRhoZero : 1 ≤ ρ₀) (hOneLeRhoOne : 1 ≤ ρ₁)
     (fin : ∀ v, A.isFiniteBasic (![z₀, z₁, zLast, y] v)) (int : ∀ v, LocalModels.IsIntegerStep (![z₀, z₁, zLast, y] v) (![ρ₀, ρ₀, ρ₀, ρ₁] v))
     (ν : ArithmeticModel.LocalPointData A) : ∃ h' : A.M.F, A.isFiniteBasic h' ∧ LocalModels.IsIntegerStep h' (3 * ρ₀ + ρ₁) ∧
-      MetricCone.norm2 h'.center2 ≤ (3 * ρ₀ + ρ₁ : ℕ) ∧ ((∀ ℓ ∈ ν.supp, ¬ (ℓ : ℕ) ∣ a * b * c * (a + c)) →
-      -d.adjustedD ν y + A.auxiliary_structure_of_components a y z₀ + A.auxiliary_structure_of_components b y z₁ + A.auxiliary_structure_of_components c y zLast + d.laurentVolumeCorrection y z₀ ρ₁ ρ₀ (c / a) ≤
-        Real.log c * (MetricCone.norm2 y.center2 * (MetricCone.norm2 (genericFiberOrZero A.mass (zeroOneInfinity ℚ) ![z₀, z₁, zLast] (0, 1)) + MetricCone.norm2 y) +
-          9 * ρ₁ ^ 2) + (d.adjustedD ν z₀ + d.adjustedD ν z₁ + d.adjustedD ν zLast) - d.adjustedD ν h' +
+      MetricCone.norm2 h'.centerByFirstMoment ≤ (3 * ρ₀ + ρ₁ : ℕ) ∧ ((∀ ℓ ∈ ν.supp, ¬ (ℓ : ℕ) ∣ a * b * c * (a + c)) →
+      -d.adjustedFiltrationDegree ν y + A.globalValuationPairing a y z₀ + A.globalValuationPairing b y z₁ + A.globalValuationPairing c y zLast + d.laurentVolumeCorrection y z₀ ρ₁ ρ₀ (c / a) ≤
+        Real.log c * (MetricCone.norm2 y.centerByFirstMoment * (MetricCone.norm2 (genericFiberOrZero A.mass (zeroOneInfinity ℚ) ![z₀, z₁, zLast] (0, 1)) + MetricCone.norm2 y) +
+          9 * ρ₁ ^ 2) + (d.adjustedFiltrationDegree ν z₀ + d.adjustedFiltrationDegree ν z₁ + d.adjustedFiltrationDegree ν zLast) - d.adjustedFiltrationDegree ν h' +
           C * (3 * ρ₀ + ρ₁ : ℕ) ^ 3 * Real.log (2 * (3 * ρ₀ + ρ₁ : ℕ))) := by
   obtain ⟨ha, hab, hc, hBound⟩ := h
   have hac : a < c := by omega
   have range : ∑ v, ![ρ₀, ρ₀, ρ₀, ρ₁] v = 3 * ρ₀ + ρ₁ := by simp [Fin.sum_univ_four]; ring
   have hRange := range ▸ fourPoint_genericFiber_integerStep ha hac _ _ int
-  have center2 := Filtration2.norm_truncation_le (L := A.M.Sub Unit) A.mass ((fourPointConfiguration ha hac _ _ int).eval2 (1, -1))
+  have center2 := Filtration2.norm_centerByFirstMoment_le (L := A.M.Sub Unit) A.mass ((fourPointConfiguration ha hac _ _ int).eval2 (1, -1))
   refine ⟨_, ArithmeticModel.finite_basic_data_fiber _ fin _, hRange, center2.trans (norm_le_radius_of_integerStep A.mass hRange), fun hν => ?_⟩
   have ub := hUpperBound7 a b c (fourPointConfiguration ha hac _ _ int) ρ₀ ρ₁ ν ha hab hc hBound hOneLeRhoZero hOneLeRhoOne fin rfl (fourPointData_first_rows ha hac _ _ int) hν
-  rw [show (fourPointConfiguration ha hac _ _ int).degree2 = 3 * ρ₀ + ρ₁ from range] at ub
+  rw [show (fourPointConfiguration ha hac _ _ int).totalRadius = 3 * ρ₀ + ρ₁ from range] at ub
   have norm := mul_le_mul_of_nonneg_left (center2.trans (fourPoint_genericFiber_norm_le ha hac A.mass _ int))
-    (mul_nonneg (Real.log_natCast_nonneg c) (normOf_nonneg y.center2))
+    (mul_nonneg (Real.log_natCast_nonneg c) (normOf_nonneg y.centerByFirstMoment))
   refine ub.trans ?_
-  change _ * MetricCone.norm2 y.center2 * _ + _ + (d.adjustedD ν z₀ + d.adjustedD ν z₁ + d.adjustedD ν zLast) - _ + _ ≤ _
+  change _ * MetricCone.norm2 y.centerByFirstMoment * _ + _ + (d.adjustedFiltrationDegree ν z₀ + d.adjustedFiltrationDegree ν z₁ + d.adjustedFiltrationDegree ν zLast) - _ + _ ≤ _
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

@@ -32,7 +32,7 @@ theorem Setup2.RationalApproximantFamily.of_radius_le (w : Setup2 L) {ω : Prime
   intro P hP hPAux E hE
   have hTauNonneg : 0 ≤ τ := le_trans (by positivity) (hq P hP)
   obtain ⟨E₀, hE0⟩ := exists_nondegenerate_mod_approx2 w (hω hP) (n := n) (β := β) hX
-  have hE0Tau : w.nearResidues P n τ E₀ (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) := hE0.mono (by push_cast; exact hq P hP)
+  have hE0Tau : w.nearResidues P n τ E₀ (fun o => lift2 (w.galoisConjugateBasis β) (X o)) := hE0.mono (by push_cast; exact hq P hP)
   have hDisagreementLe : prob (fun o => E o ≠ E₀ o) ≤ 2 * τ' := by linarith [hE.disagreement_le_add2 hE0Tau]
   have hU : ∀ F : SampleDomain → ZMod ((P : ℕ) ^ n), Uniform2 F → Uniform2 fun o (_ : Unit) => F o := fun F hF => by
     have h' := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_comp_equiv hF (Equiv.funUnique Unit (ZMod ((P : ℕ) ^ n))).symm

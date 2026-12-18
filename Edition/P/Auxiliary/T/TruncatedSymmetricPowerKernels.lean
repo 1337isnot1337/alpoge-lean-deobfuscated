@@ -1,6 +1,6 @@
 /- Reading edition
-Characterizes simultaneous vanishing under truncated inverse symmetric powers by
-divisibility by a product of linear form powers with a bounded degree quotient.
+For invertible 2x2 matrices with pairwise independent first rows, f of deg < e +
+∑ q lies in every truncInvSymPow kernel iff f = u ∏ linearForm^q with deg u < e.
 -/
 
 module
@@ -64,9 +64,9 @@ theorem degree_symPow_expansion_lt (g : Matrix (Fin 2) (Fin 2) K) {e : ℕ} (y :
   exact degree_mul_lt_add (m := 0) (natDegree_C (y j)).le (degree_linearForm_pow_mul_pow_lt g j)
 
 theorem factor_of_truncInvSymPow_eq_zero (hg : g.det ≠ 0) {q m : ℕ} {f : K[X]} (hf : f.degree < (m + q : ℕ))
-    (h : truncInvSymPow g q (m + q) *ᵥ conjugationEndomorphism (m + q) f = 0) : ∃ u : K[X], u.degree < m ∧
+    (h : truncInvSymPow g q (m + q) *ᵥ coeffVector (m + q) f = 0) : ∃ u : K[X], u.degree < m ∧
         f = linearForm g 0 ^ q * u := by
-  obtain ⟨y, hy⟩ := exists_symPowMatrix_preimage hg (conjugationEndomorphism (m + q) f)
+  obtain ⟨y, hy⟩ := exists_symPowMatrix_preimage hg (coeffVector (m + q) f)
   rw [hy, truncInvSymPow_mulVec_symPowMatrix hg, trunc_mulVec_eq_zero_iff] at h
   rw [symPowMatrix_mulVec_eq_coeffVector] at hy
   refine ⟨_, degree_symPow_expansion_lt g fun j : Fin m => y (Fin.addNat j q), ?_⟩
@@ -81,15 +81,15 @@ theorem factor_of_truncInvSymPow_eq_zero (hg : g.det ≠ 0) {q m : ℕ} {f : K[X
     exact hj (Finset.mem_map.2 ⟨⟨j - q, by omega⟩, Finset.mem_univ _, Fin.ext (by simp; omega)⟩)
 
 theorem truncInvSymPow_linearForm_mul_eq_zero (hg : g.det ≠ 0) (q : ℕ) {m : ℕ} {u : K[X]} (hu : u.degree < m) :
-    truncInvSymPow g q (m + q) *ᵥ conjugationEndomorphism (m + q) (linearForm g 0 ^ q * u) = 0 := by
-  obtain ⟨y, hy⟩ := exists_symPowMatrix_preimage hg (conjugationEndomorphism m u)
+    truncInvSymPow g q (m + q) *ᵥ coeffVector (m + q) (linearForm g 0 ^ q * u) = 0 := by
+  obtain ⟨y, hy⟩ := exists_symPowMatrix_preimage hg (coeffVector m u)
   rw [symPowMatrix_mulVec_eq_coeffVector] at hy
   rw [eq_of_coeffVector_eq hu (degree_symPow_expansion_lt g y) hy, Finset.mul_sum]
-  have : conjugationEndomorphism (m + q) (∑ j : Fin m, linearForm g 0 ^ q * (C (y j) * (linearForm g 0 ^ (j :
+  have : coeffVector (m + q) (∑ j : Fin m, linearForm g 0 ^ q * (C (y j) * (linearForm g 0 ^ (j :
       ℕ) * linearForm g 1 ^ (m - 1 - j)))) =
       ∑ j : Fin m, symPowMatrix g (m + q) *ᵥ Pi.single (Fin.addNat j q) (y j) := by
     funext i
-    rw [conjugationEndomorphism, finsetSum_coeff, Finset.sum_apply]
+    rw [coeffVector, finsetSum_coeff, Finset.sum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [mul_left_comm, coeff_C_mul, ← mul_assoc, ← pow_add, add_comm q, mulVec_single, Pi.smul_apply]
     simp [symPowMatrix, show m + q - 1 - (j + q) = m - 1 - j by omega, mul_comm]
@@ -122,7 +122,7 @@ theorem natDegree_prod_erase_linearForm_le (v : Fin k) :
 
 include hg in
 theorem truncInvSymPow_prod_mul_eq_zero {e : ℕ} {u : K[X]} (hu : u.degree < e) (v : Fin k) :
-    truncInvSymPow (g v) (q v) (e + ∑ w, q w) *ᵥ conjugationEndomorphism _ ((∏ w, linearForm (g w) 0 ^ q w) * u) = 0 := by
+    truncInvSymPow (g v) (q v) (e + ∑ w, q w) *ᵥ coeffVector _ ((∏ w, linearForm (g w) 0 ^ q w) * u) = 0 := by
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ v), ← Finset.sum_erase_add _ _ (Finset.mem_univ v), ← add_assoc,
     mul_assoc]
   exact truncInvSymPow_linearForm_mul_eq_zero (hg v) _ (degree_mul_lt_add (natDegree_prod_erase_linearForm_le q v) hu)
@@ -130,7 +130,7 @@ theorem truncInvSymPow_prod_mul_eq_zero {e : ℕ} {u : K[X]} (hu : u.degree < e)
 include hg in
 theorem factor_prod_of_all_truncations_zero (pairwise_first_rows_independent : Pairwise fun v w =>
     g v 0 0 * g w 0 1 ≠ g v 0 1 * g w 0 0) {e : ℕ} {f : K[X]}
-    (hf : f.degree < (e + ∑ w, q w : ℕ)) (h : ∀ v, truncInvSymPow (g v) (q v) (e + ∑ w, q w) *ᵥ conjugationEndomorphism _ f = 0) :
+    (hf : f.degree < (e + ∑ w, q w : ℕ)) (h : ∀ v, truncInvSymPow (g v) (q v) (e + ∑ w, q w) *ᵥ coeffVector _ f = 0) :
     ∃ u : K[X], u.degree < e ∧ f = (∏ w, linearForm (g w) 0 ^ q w) * u := by
   have hFactorization : ∀ v, ∃ u : K[X], u.degree < (e + ∑ w ∈ Finset.univ.erase v, q w : ℕ) ∧ f = linearForm (g v) 0 ^ q v * u := by
     intro v

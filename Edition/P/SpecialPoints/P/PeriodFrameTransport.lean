@@ -10,17 +10,17 @@ import P.PureShimura.J.JacobianWronskianAndAutomorphy
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex Filter Topology
 open PureShimura2.FunctionalTranscendence (base_scale_input fderiv_eq_jacobian_mulVec)
 open PureShimura2.scaleFactor5.ChartVectorFieldCalculus (proj_basepoint_B_mulVec empty2)
 variable {D : Datum2} (K : scaleFactor5.LocalAlgebraicChart D) (t : Fin K.N → (Fin K.N → ℂ) → ℂ) (e Ψ : SquareMatrix D.n ℂ) (v : Fin K.N → ℂ)
 
 def jacobianDerivativeContraction : Fin K.N → ℂ := ∑ i, hNoPrimeFactor (base_scale_input t) v ((base_scale_input t v)⁻¹ᵀ i) i
-def correctionVector : Vec2 D.n ℂ := f670928 K *ᵥ (2 : ℂ) • jacobianDerivativeContraction K t v
+def correctionVector : Vec2 D.n ℂ := killingLift K *ᵥ (2 : ℂ) • jacobianDerivativeContraction K t v
 def correctedActionMatrix : SquareMatrix D.n ℂ := D.e2 (K.B *ᵥ v) * D.e2 (correctionVector K t v)
 def inverseTransport : SquareMatrix D.n ℂ := D.e2 (-correctionVector K t v) * D.e2 (-(K.B *ᵥ v))
-def transformedJacobianFrame : ComplexColumnMatrix D (Fin K.N) := D.e2 (K.B *ᵥ v) * (f670928 K * (base_scale_input t v)ᵀ)
+def transformedJacobianFrame : ComplexColumnMatrix D (Fin K.N) := D.e2 (K.B *ᵥ v) * (killingLift K * (base_scale_input t v)ᵀ)
 def zetaD := augmentedFrameMatrix K e (correctedActionMatrix K t v) (base_scale_input t v) (base_scale_input t v)⁻¹
 def secondDerivData := dualFrameMatrix K e Ψ (correctedActionMatrix K t v) (inverseTransport K t v) (base_scale_input t v) (base_scale_input t v)⁻¹
 def SampleDomain (r : Fin K.N) := secondDerivData K t e Ψ v * hNoPrimeFactor (zetaD K t e) v ((base_scale_input t v)⁻¹ᵀ r)
@@ -31,18 +31,18 @@ theorem e2_neg_mul_self {x : Vec2 D.n ℂ} (h : ad D.L ℂ x ^ 3 = 0) : D.e2 x *
   simp only [Datum2.e2, ad_neg, pow_two, add_mul, mul_add, neg_mul, mul_neg, neg_neg, one_mul, mul_one, Matrix.smul_mul, Matrix.mul_smul,
     mul_assoc, h, mul_zero]
   module
-theorem ad_cube_eq_zero (u : Fin K.N → ℂ) : ad D.L ℂ (f670928 K *ᵥ u) ^ 3 = 0 := matrix_ext_of_dot_mul_vec fun a b => by
+theorem ad_cube_eq_zero (u : Fin K.N → ℂ) : ad D.L ℂ (killingLift K *ᵥ u) ^ 3 = 0 := matrix_ext_of_dot_mul_vec fun a b => by
   rw [pow_three, ← mulVec_mulVec, ← mulVec_mulVec, zero_mulVec]
   exact congrArg _ (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.cube_apply_eq_zero (E := (D.complexAdjoint D.y₀).mulVecLin) (W := (ad D.L ℂ _).mulVecLin) I_mul_I (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.ResidueVector D.mem)
     (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.shift (complex_structure_lift_eigen_I K u)) b)
-theorem ad_mul_kill_eq_zero (u : Fin K.N → ℂ) : ad D.L ℂ (f670928 K *ᵥ u) * f670928 K = 0 ∧ K.A * ad D.L ℂ (f670928 K *ᵥ u) = 0 := by
-  have a : ad D.L ℂ (f670928 K *ᵥ u) * f670928 K = 0 := by
-    have := mul_mul_of_mul_eq (EntrywiseAnalyticAt.P.exists_fourth_roots EntrywiseAnalyticAt.P.base_point_mem_domain (complex_structure_lift_eigen_I K u)) (f670928 K)
+theorem ad_mul_kill_eq_zero (u : Fin K.N → ℂ) : ad D.L ℂ (killingLift K *ᵥ u) * killingLift K = 0 ∧ K.A * ad D.L ℂ (killingLift K *ᵥ u) = 0 := by
+  have a : ad D.L ℂ (killingLift K *ᵥ u) * killingLift K = 0 := by
+    have := mul_mul_of_mul_eq (EntrywiseAnalyticAt.P.exists_fourth_roots EntrywiseAnalyticAt.P.base_point_mem_domain (complex_structure_lift_eigen_I K u)) (killingLift K)
     rwa [conj_proj_mul_lift, Matrix.zero_mul] at this
   refine ⟨a, ?_⟩
   rw [← lift_transpose_mul_killing, Matrix.mul_assoc, ← neg_neg (killingMatrix2 D.L ℂ * _), ← ad_transpose_killing, Matrix.mul_neg, ← Matrix.mul_assoc, ← transpose_mul, a]
   simp
-theorem transport_mul_proj_eq : correctedActionMatrix K t v * f670928 K = D.e2 (K.B *ᵥ v) * f670928 K ∧ K.A * inverseTransport K t v = K.A * D.e2 (-(K.B *ᵥ v)) := by
+theorem transport_mul_proj_eq : correctedActionMatrix K t v * killingLift K = D.e2 (K.B *ᵥ v) * killingLift K ∧ K.A * inverseTransport K t v = K.A * D.e2 (-(K.B *ᵥ v)) := by
   obtain ⟨a, b⟩ := ad_mul_kill_eq_zero K ((2 : ℂ) • jacobianDerivativeContraction K t v)
   refine ⟨?_, ?_⟩
   · rw [correctedActionMatrix, Matrix.mul_assoc]; congr 1
@@ -70,8 +70,8 @@ include idealUnit
 theorem e2_mem_and_mul_neg_eq_one : harm D.L (D.e2 (K.B *ᵥ v)) ∧ D.e2 (K.B *ᵥ v) * D.e2 (-(K.B *ᵥ v)) = 1 :=
   ⟨((idealUnit D).1 _ (empty2 idealUnit (proj_basepoint_B_mulVec K v))).2, e2_neg_mul_self (empty2 idealUnit (proj_basepoint_B_mulVec K v))⟩
 theorem point2 (m : CentralProjectionAndInverse e Ψ) (n : (base_scale_input t v).det ≠ 0) : CoordinateFamily e (correctedActionMatrix K t v) (inverseTransport K t v) (base_scale_input t v) (base_scale_input t v)⁻¹ := by
-  have a := m.e2 (x := K.B *ᵥ v) (by rw [mulVec_mulVec, (m.f670928 K).2.1, zero_mulVec])
-  have b := m.e2 (x := correctionVector K t v) (by rw [correctionVector, mulVec_mulVec, (m.f670928 K).1, zero_mulVec])
+  have a := m.e2 (x := K.B *ᵥ v) (by rw [mulVec_mulVec, (m.annihilates_chart_matrices K).2.1, zero_mulVec])
+  have b := m.e2 (x := correctionVector K t v) (by rw [correctionVector, mulVec_mulVec, (m.annihilates_chart_matrices K).1, zero_mulVec])
   exact ⟨(e2_mem_and_mul_neg_eq_one K idealUnit).1.mul ((idealUnit D).1 _ (ad_cube_eq_zero K _)).2, by
     rw [correctedActionMatrix, inverseTransport, mul_assoc, mul_mul_of_mul_eq (e2_neg_mul_self (x := correctionVector K t v) (ad_cube_eq_zero K _)), one_mul, (e2_mem_and_mul_neg_eq_one K idealUnit).2], nonsing_inv_mul _ n.isUnit,
     by rw [correctedActionMatrix, mul_mul_of_mul_eq a.1, b.1], by rw [correctedActionMatrix, mul_assoc, b.2, a.2]⟩
@@ -89,14 +89,14 @@ theorem e2_mul_vec_derivative : EntrywiseDifferentiableAt (fun w => D.e2 (K.B *�
   rw [b', a', c, add_mul, add_mul, one_mul, smul_mul_assoc, mul_assoc, z]
   module
 theorem frame_matrix_derivative (a : EntrywiseDifferentiableAt (base_scale_input t) v) : EntrywiseDifferentiableAt (transformedJacobianFrame K t) v ∧ hNoPrimeFactor (transformedJacobianFrame K t) v d =
-    D.e2 (K.B *ᵥ v) * (ad D.L ℂ (K.B *ᵥ d) * (f670928 K * (base_scale_input t v)ᵀ) + f670928 K * (hNoPrimeFactor (base_scale_input t) v d)ᵀ) := by
-  obtain ⟨b, b'⟩ := (EntrywiseDifferentiableAt.const (f670928 K)).mul (B := fun w => (base_scale_input t w)ᵀ) (d := d) fun i j => a j i
+    D.e2 (K.B *ᵥ v) * (ad D.L ℂ (K.B *ᵥ d) * (killingLift K * (base_scale_input t v)ᵀ) + killingLift K * (hNoPrimeFactor (base_scale_input t) v d)ᵀ) := by
+  obtain ⟨b, b'⟩ := (EntrywiseDifferentiableAt.const (killingLift K)).mul (B := fun w => (base_scale_input t w)ᵀ) (d := d) fun i j => a j i
   obtain ⟨c, c'⟩ := (e2_mul_vec_derivative K idealUnit (d := d)).1.mul b (d := d)
   refine ⟨c, c'.trans ?_⟩
   rw [b', (e2_mul_vec_derivative K idealUnit).2, matrixDeriv_const, Matrix.zero_mul, zero_add, Matrix.mul_add, Matrix.mul_assoc]; rfl
 theorem corrected_action_basepoint_eq_sum (a : EntrywiseDifferentiableAt (base_scale_input t) v) (n : (base_scale_input t v).det ≠ 0) :
     correctedActionMatrix K t v *ᵥ permutationTags D.y₀ = (-2 * I) • ∑ i, (hNoPrimeFactor (transformedJacobianFrame K t) v ((base_scale_input t v)⁻¹ᵀ i))ᵀ i := by
-  have b : ∑ i, (hNoPrimeFactor (transformedJacobianFrame K t) v ((base_scale_input t v)⁻¹ᵀ i))ᵀ i = D.e2 (K.B *ᵥ v) *ᵥ ((I / 2) • permutationTags D.y₀ + f670928 K *ᵥ jacobianDerivativeContraction K t v) := by
+  have b : ∑ i, (hNoPrimeFactor (transformedJacobianFrame K t) v ((base_scale_input t v)⁻¹ᵀ i))ᵀ i = D.e2 (K.B *ᵥ v) *ᵥ ((I / 2) • permutationTags D.y₀ + killingLift K *ᵥ jacobianDerivativeContraction K t v) := by
     rw [← diag_bracket_sum_eq_half_I K (nonsing_inv_mul _ n.isUnit), jacobianDerivativeContraction, mulVec_sum, ← Finset.sum_add_distrib, mulVec_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [(frame_matrix_derivative K idealUnit a).2]; rfl
   have c : ad D.L ℂ (correctionVector K t v) *ᵥ permutationTags D.y₀ = -I • correctionVector K t v := by rw [ad_mul_vec_antisymm, neg_smul]; exact congrArg _ (complex_structure_lift_eigen_I K _)
@@ -112,11 +112,11 @@ theorem frame_transpose_killing_eq : (transformedJacobianFrame K t v)ᵀ * killi
   simp only [transformedJacobianFrame, transpose_mul, transpose_transpose, Matrix.mul_assoc, this, mul_mul_of_mul_eq (lift_transpose_mul_killing K)]
 variable (ch : N.BoundedFrobeniusPrime)
 include ch
-theorem projection_relation {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (x : Vec2 D.n ℂ) : (D.bracket2 y *ᵥ x = x ↔ ∃ u, correctedActionMatrix K t (K.cd y) *ᵥ f670928 K *ᵥ u = x) ∧
+theorem projection_relation {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (x : Vec2 D.n ℂ) : (D.bracket2 y *ᵥ x = x ↔ ∃ u, correctedActionMatrix K t (K.cd y) *ᵥ killingLift K *ᵥ u = x) ∧
     (D.pm y *ᵥ x = 0 ↔ K.A *ᵥ inverseTransport K t (K.cd y) *ᵥ x = 0) := by
   have i := (e2_mem_and_mul_neg_eq_one K idealUnit (v := K.cd y)).2
   have m := EntrywiseAnalyticAt.P.chart_single_step_contraction ch idealUnit hy
-  have c := (scaleFactor5.ChartVectorFieldCalculus.normalize_with_positions (RingHom.id ℂ) EntrywiseAnalyticAt.P.base_point_mem_domain (EntrywiseAnalyticAt.P.chart2 ch idealUnit hy).1 m (D.e2 (-D.co D.y₀ y) *ᵥ x)).1
+  have c := (scaleFactor5.ChartVectorFieldCalculus.pm_mulVec_eq_zero_iff_and_trace_eq (RingHom.id ℂ) EntrywiseAnalyticAt.P.base_point_mem_domain (EntrywiseAnalyticAt.P.chart2 ch idealUnit hy).1 m (D.e2 (-D.co D.y₀ y) *ᵥ x)).1
   simp only [mulVec_mulVec _ (correctedActionMatrix K t _), mulVec_mulVec _ K.A, transport_mul_proj_eq K]
   rw [(K.bij.2 y hy).2.2] at i ⊢
   refine ⟨⟨fun h => ⟨(K.Bᵀ * killingMatrix2 D.L ℂ) *ᵥ ((EntrywiseAnalyticAt.P.E D y)⁻¹ * D.bracket2 y) *ᵥ x, ?_⟩, fun ⟨u, h⟩ => ?_⟩, ?_⟩
@@ -139,11 +139,11 @@ theorem frame_equivariant_under_gamma (hcLe2 : scaleFactor5.torsionLevelFromThre
     rw [frame_transpose_killing_eq K idealUnit, frame_transpose_killing_eq K idealUnit]
     refine Matrix.ext_iff_mulVec.2 fun x => funext fun b => ?_
     have c := ((hcLe2 D K _ witness _ hy _ (hProp _ hy)).2.2.2 0 (τ b) ((scaleFactor5.ChartVectorFieldCalculus.chartAnalytic_iff_analyticAt K hy').2 (a' b))).2 x
-    have q : (fun w => scaleFactor5.effective_etale_lifting_of_growth D (EntrywiseAnalyticAt.domainActionMatrix D γ) 0 (τ b) (K.pt w)) =ᶠ[𝓝 v] fun w => τ b (K.pt w) := by
+    have q : (fun w => scaleFactor5.weightedPullback D (EntrywiseAnalyticAt.domainActionMatrix D γ) 0 (τ b) (K.pt w)) =ᶠ[𝓝 v] fun w => τ b (K.pt w) := by
       filter_upwards [K.op.1.mem_nhds hWitness] with w hw
       have hx := (K.bij.1 w hw).1
-      rw [scaleFactor5.effective_etale_lifting_of_growth, (hcLe2 D K _ witness _ hx _ (hProp _ hx)).1, i b _ hx, pow_zero, div_one]
-    rw [scaleFactor5.ChartVectorFieldCalculus.chainDim_formula K hy (by rw [ev]; exact ((a b).congr q.symm).differentiableAt), ev, q.fderiv_eq, Nat.cast_zero, zero_mul, zero_mul, sub_zero, scaleFactor5.effective_etale_lifting_of_growth,
+      rw [scaleFactor5.weightedPullback, (hcLe2 D K _ witness _ hx _ (hProp _ hx)).1, i b _ hx, pow_zero, div_one]
+    rw [scaleFactor5.ChartVectorFieldCalculus.chainDim_formula K hy (by rw [ev]; exact ((a b).congr q.symm).differentiableAt), ev, q.fderiv_eq, Nat.cast_zero, zero_mul, zero_mul, sub_zero, scaleFactor5.weightedPullback,
       (hcLe2 D K _ witness _ hy _ (hProp _ hy)).1, scaleFactor5.ChartVectorFieldCalculus.chainDim_formula K hy' (a' b).differentiableAt] at c
     simp only [← mulVec_mulVec, ← fderiv_eq_jacobian_mulVec]
     simp only [Nat.cast_zero, zero_mul, sub_zero, pow_zero, div_one] at c
@@ -154,4 +154,4 @@ theorem frame_equivariant_under_gamma (hcLe2 : scaleFactor5.torsionLevelFromThre
   simp only [Matrix.mul_assoc, mul_mul_of_mul_eq u, one_mul, k1_2, Matrix.mul_one] at this
   exact transpose_injective this
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

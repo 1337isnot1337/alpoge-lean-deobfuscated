@@ -8,7 +8,7 @@ import P.AdditionalResults.U.UltrapowerEvaluationAndOrbitTransfer
 set_option autoImplicit false
 
 namespace DerivationHeights.ProjPolynomial
-open MvPolynomial IntermediateField Filter BoundContext E291425
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground
 noncomputable section
 variable {σ : InfiniteDepthScaling}
 section
@@ -48,14 +48,14 @@ theorem valuation_le_maxValuation_of_mem_span [Fintype τ] [Field L] [Algebra k 
 end
 
 structure LinearCoordinateChange (D : DenseDynamicalData σ) where
-  (a b F : Fin (D.M + 1) → hFLe3 D.M σ.Q)
+  (a b F : Fin (D.M + 1) → FinSuccPolynomial D.M σ.Q)
   ha : ∀ j, (a j).IsHomogeneous 1
   hb : ∀ j, (b j).IsHomogeneous 1
   selectedCoordinates : ∀ j, bind₁ b (a j) = X j
   hDistLe6 : ∀ j, bind₁ a (b j) = X j
   hZero5 : ∀ x : Fin (D.M + 1) → σ.Q, (∀ j, firstRadius (x j)) → ∀ j, firstRadius (weightedCopies a x j)
   channelSide : ∀ x : Fin (D.M + 1) → σ.Q, (∀ j, firstRadius (x j)) → ∀ j, firstRadius (weightedCopies b x j)
-  I : Ideal (hFLe3 D.M σ.Q)
+  I : Ideal (FinSuccPolynomial D.M σ.Q)
   hI : ∀ G, G ∈ I ↔ bind₁ b G ∈ D.I
   hF : ∀ j, (F j).IsHomogeneous D.δ
   c : σ.Q
@@ -140,7 +140,7 @@ theorem linearlyNormal_preserved (c : D.IsLinearlyNormal2) : h.chartData2.IsLine
   · exact (Submodule.span_le (p := Subalgebra.toSubmodule (adjoin σ.Q (Set.range (weightedCopies h.a x))).toSubalgebra)).2 (subset_adjoin _ _) (s j)
 end LinearCoordinateChange
 
-theorem ratio_scalar_descends (D : DenseDynamicalData σ) (a b : Fin (D.M + 1) → hFLe3 D.M σ.Q) (ha : ∀ j, (a j).IsHomogeneous 1) (hb : ∀ j, (b j).IsHomogeneous 1)
+theorem ratio_scalar_descends (D : DenseDynamicalData σ) (a b : Fin (D.M + 1) → FinSuccPolynomial D.M σ.Q) (ha : ∀ j, (a j).IsHomogeneous 1) (hb : ∀ j, (b j).IsHomogeneous 1)
     (selectedCoordinates : ∀ j, bind₁ b (a j) = X j) (hDistLe6 : ∀ j, bind₁ a (b j) = X j)
     (hZero5 : ∀ x : Fin (D.M + 1) → σ.Q, (∀ j, firstRadius (x j)) → ∀ j, firstRadius (weightedCopies a x j))
     (channelSide : ∀ x : Fin (D.M + 1) → σ.Q, (∀ j, firstRadius (x j)) → ∀ j, firstRadius (weightedCopies b x j)) : ∃ h : LinearCoordinateChange D, h.a = a ∧ h.b = b :=

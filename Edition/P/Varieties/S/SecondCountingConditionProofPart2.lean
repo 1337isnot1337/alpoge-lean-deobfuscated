@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds Jacobian determinants through span conditions on derivation vectors, builds
-subalgebras of regular elements with valuation properties, and assembles the geometric
-inputs to establish the second counting condition in the general type case.
+Bounds Jacobian determinants using spans of derivation vectors. For a valuation ring and
+a chosen submodule, forms the subalgebra of elements in the ring whose derivation
+vectors lie in that submodule. Uses it to deduce generation by derivations from a model.
 -/
 
 import P.Varieties.H.HeightIngredientInterfaces
@@ -47,14 +47,14 @@ theorem sub_dominated (o : Over K V) (M : Submodule V (Fin n → R)) : IsValuati
   have i : a⁻¹ ∈ V := (V.valuation_le_one_iff _).1 (by rw [map_inv₀, e, inv_one])
   ⟨i, (funext fun k => (D k).leibniz_inv a : derivVector2 D a⁻¹ = (-(⟨a⁻¹, i⟩ : V) ^ 2) • derivVector2 D a) ▸ M.smul_mem _ p.2⟩⟩
 
-theorem regular_of_forall_conductor_bound {m : ℕ} {g : R} (h : ∀ O : ValuationSubring R, Over K O → UniformBounds2.FieldInequalityAt D O m g 1) : GT.Regular2 D m g := fun O _ o => by
+theorem regular_of_forall_logJacobianBound {m : ℕ} {g : R} (h : ∀ O : ValuationSubring R, Over K O → UniformBounds2.HasLogJacobianValuationBound D O m g 1) : GT.Regular2 D m g := fun O _ o => by
   obtain ⟨u, a, b⟩ := h O o
   rw [one_mul, ← map_pow] at b
   obtain ⟨c, e⟩ := (O.valuation_le_iff _ _).1 b
   exact ⟨c, fun i => ⟨u i, a i⟩, e.symm⟩
 
 theorem exists_generating_model2 (localRingExists : LocalRingExists) {x y : Fin N → R} (l₀ : Fin N) (x0 : x ≠ 0) (hyNeZero7 : ∀ l, y l ≠ 0)
-    (hr : ∀ i j, x i / x j = y i / y j) {g : R} (hgNeZero5 : g ≠ 0) {a b : ℕ} (a0 : 0 < a) {z : Fin n → R} (f : UniformBounds2.hFLe3 z D)
+    (hr : ∀ i j, x i / x j = y i / y j) {g : R} (hgNeZero5 : g ≠ 0) {a b : ℕ} (a0 : 0 < a) {z : Fin n → R} (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D)
     (hVariantPow : ∀ i j, GT.Regular2 D a (y i ^ b * y j / g))
     (cc : ∀ O : ValuationSubring R, Over K O → ∀ l, (∀ j, y j / y l ∈ O) → ∀ S : Fin n → Fin N,
       O.valuation (Matrix.of fun i j => D i (y (S j) / y l)).det ^ a ≤ O.valuation (y l ^ b * y l / g)) :
@@ -71,8 +71,8 @@ theorem exists_generating_model2 (localRingExists : LocalRingExists) {x y : Fin 
   refine ⟨N * N, ψ, ⟨z, D, a, f.tb, Matrix.ext fun i j => (f.dual i j).trans Matrix.one_apply.symm, a0,
     finProdFinEquiv.surjective.forall.2 fun q => (hψ q.1 q.2).symm ▸ hVariantPow q.1 q.2, fun O o => ?_⟩, fun O o => ?_⟩
   all_goals
-    obtain ⟨B, e, complexDimension2, ⟨l, relativeMass, m⟩, lw⟩ := localRingExists N K R x O x0 o
-    obtain ⟨hMeasB, le⟩ := lw l relativeMass
+    obtain ⟨B, e, complexDimension2, ⟨l, hxlNeZero, m⟩, lw⟩ := localRingExists N K R x O x0 o
+    obtain ⟨hMeasB, le⟩ := lw l hxlNeZero
     simp only [hr] at m hMeasB le
   · refine ⟨finProdFinEquiv (l, l), fun u hu => ?_⟩
     have : Nonempty (Fin N) := ⟨l⟩
@@ -92,7 +92,7 @@ theorem exists_generating_model2 (localRingExists : LocalRingExists) {x y : Fin 
 
 end SecondCountingProof
 
-theorem second_counting_condition3 : GeometricInputs → LocalRingExists → ChartExists → GeneralTypeCase2.ModelImpliesDerivationGenerated := by
+theorem model_implies_derivationGenerated : GeometricInputs → LocalRingExists → ChartExists → GeneralTypeCase2.ModelImpliesDerivationGenerated := by
   intro o localRingExists _ N n d a b K _ _ I a0 prodB M
   have scaleChain := ((o.additionLawsExistIff N n K I).1 d a b M).1
   refine ⟨scaleChain, M.cut, fun R _ _ x f => ?_⟩
@@ -129,7 +129,7 @@ theorem second_counting_condition3 : GeometricInputs → LocalRingExists → Cha
     (fun i c => (D i).map_algebraMap c) hD
   have fr := (o.patchCompatibility N n d K R J G l S y D h p a b e γ hγ').1 1
   obtain ⟨b, rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by omega⟩
-  refine SecondCountingProof.exists_generating_model2 D localRingExists l (fun z => x0 l (congrFun z l)) hyNeZero7 hr hgNeZero5 (b := b) a0 p.frame (fun i j => SecondCountingProof.regular_of_forall_conductor_bound D fun O o => ?_)
+  refine SecondCountingProof.exists_generating_model2 D localRingExists l (fun z => x0 l (congrFun z l)) hyNeZero7 hr hgNeZero5 (b := b) a0 p.frame (fun i j => SecondCountingProof.regular_of_forall_logJacobianBound D fun O o => ?_)
     fun O o l' m S' => ?_
   · have := fr (X i ^ b * X j) O (by simpa using ((isHomogeneous_X K i).pow b).mul (isHomogeneous_X K j)) o
     rwa [mul_one, pow_one, map_mul, map_pow, aeval_X, aeval_X] at this

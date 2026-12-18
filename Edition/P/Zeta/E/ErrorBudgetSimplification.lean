@@ -29,7 +29,7 @@ theorem exp_mul_le_rpow_of_large_base {T c : ℝ} (hT : (10 : ℝ) ^ 5000 ≤ T)
   nlinarith
 
 theorem entropy_error_bound_le {T e τ : ℝ} (hT : 100 ≤ T) (he0 : 0 ≤ e) (he : e ≤ (T ^ 20)⁻¹) (hTauLower : 0 ≤ τ)
-    (hτ : τ ≤ (e / T) ^ 4) : conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * τ) T ≤ 2 * (T ^ 2)⁻¹ := by
+    (hτ : τ ≤ (e / T) ^ 4) : entropyScale (2 * (T ^ 10)⁻¹ + 2 * τ) T ≤ 2 * (T ^ 2)⁻¹ := by
   have hTPos4 : 0 < T := by linarith
   have hOneLeT5 : 1 ≤ T := by linarith
   have he1 : e ≤ 1 := he.trans (inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT5))
@@ -72,7 +72,7 @@ theorem entropy_error_bound_le {T e τ : ℝ} (hT : 100 ≤ T) (he0 : 0 ≤ e) (
       nlinarith
     linarith
   have h := ZetaTheory.PrimePowerApproximation.ShiftLevelOne.binEntropy_add_le_sq_of_small hPiNonneg hx hx1 hA hB
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 2 * (T ^ 2)⁻¹)]
   exact Real.sqrt_le_sqrt h
 
@@ -106,7 +106,7 @@ theorem aux_error_le_two_inv_sq {T τ' S : ℝ} (hT : 100 ≤ T) (h0 : 0 ≤ τ'
 theorem shear_carry_error_le {T e τ τ' S d : ℝ} {M : ℕ} (hT : (10 : ℝ) ^ 5000 ≤ T) (he0 : 0 ≤ e)
     (he : e ≤ T ^ (-20 : ℝ)) (hTauLower : 0 ≤ τ) (hτ : τ ≤ (e / T) ^ 4) (hM : (M : ℝ) ≤ T ^ (1 / 1000 : ℝ))
     (h0 : 0 ≤ τ') (hτ' : τ' ≤ M * (T ^ 10)⁻¹) (hS0 : 0 ≤ S) (hS : S ≤ M * T ^ (1 / 1000 : ℝ)) :
-    d + M * (50 * e + 20 * conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * τ) T) + T ^ (-((1 / 3 : ℝ) ^ 1)) * Real.sqrt M +
+    d + M * (50 * e + 20 * entropyScale (2 * (T ^ 10)⁻¹ + 2 * τ) T) + T ^ (-((1 / 3 : ℝ) ^ 1)) * Real.sqrt M +
         8 * hKBound6 τ' S ≤ d + T ^ (-((1 / 3 : ℝ) ^ 2)) * Real.sqrt M := by
   have hTGeHundred : (100 : ℝ) ≤ T :=
     le_trans (le_trans (by norm_num : (100 : ℝ) ≤ 10 ^ 2) (pow_le_pow_right₀ (by norm_num) (by norm_num))) hT
@@ -135,10 +135,10 @@ theorem shear_carry_error_le {T e τ τ' S d : ℝ} {M : ℕ} (hT : (10 : ℝ) ^
     exact_mod_cast he
   have hf := entropy_error_bound_le hTGeHundred he0 hELe hTauLower hτ
   have hSPowBound2 : (T ^ 20)⁻¹ ≤ (T ^ 2)⁻¹ := inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT5 (by norm_num))
-  have hδ : (M : ℝ) * (50 * e + 20 * conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * τ) T) ≤ 90 * T⁻¹ := by
-    have h1 : 50 * e + 20 * conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * τ) T ≤ 90 * (T ^ 2)⁻¹ := by linarith
-    have h2 : (M : ℝ) * (50 * e + 20 * conditionalEntropy_le_error_bound (2 * (T ^ 10)⁻¹ + 2 * τ) T) ≤ T * (90 * (T ^ 2)⁻¹) :=
-      mul_le_mul hMLeT h1 (by unfold conditionalEntropy_le_error_bound; positivity) hTPos4.le
+  have hδ : (M : ℝ) * (50 * e + 20 * entropyScale (2 * (T ^ 10)⁻¹ + 2 * τ) T) ≤ 90 * T⁻¹ := by
+    have h1 : 50 * e + 20 * entropyScale (2 * (T ^ 10)⁻¹ + 2 * τ) T ≤ 90 * (T ^ 2)⁻¹ := by linarith
+    have h2 : (M : ℝ) * (50 * e + 20 * entropyScale (2 * (T ^ 10)⁻¹ + 2 * τ) T) ≤ T * (90 * (T ^ 2)⁻¹) :=
+      mul_le_mul hMLeT h1 (by unfold entropyScale; positivity) hTPos4.le
     have h3 : T * (90 * (T ^ 2)⁻¹) = 90 * T⁻¹ := by field_simp
     linarith
   have hTauInvBound : τ' ≤ (T ^ 9)⁻¹ := by

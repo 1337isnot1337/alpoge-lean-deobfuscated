@@ -1,7 +1,7 @@
 /- Reading edition
-Compares points near a unit-speed geodesic line with points of the Euclidean plane,
-proving distance identities for affine combinations and building an isometric embedding of
-a half-strip via geodesic interpolation.
+Defines comparison points for a unit-speed geodesic γ, proves planar distance bounds
+and interpolation isometries to embed the strip 0 ≤ w 1 < Q 1 (Q 1 > 0) isometrically,
+and derives a barycenter squared-distance bound on convex isometric sets.
 -/
 
 module
@@ -120,7 +120,7 @@ theorem dist_interp_eq_planar (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {q : 
       dist_comm !₂[s, 0], dist_comm !₂[s, 0]]
   exact hComparison5
 
-theorem exists_isometric_half_strip (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {q : P} {Q : EuclideanPlane} (hQ : 0 < Q 1)
+theorem exists_isometric_half_open_strip (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {q : P} {Q : EuclideanPlane} (hQ : 0 < Q 1)
     (hq : isComparisonPoint G.toTensorValuation γ q Q) : ∃ f : EuclideanPlane → P,
       (∀ p ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < Q 1}, ∀ p' ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < Q 1},
           G.d (f p) (f p') = dist p p') ∧
@@ -143,7 +143,7 @@ theorem exists_isometric_half_strip (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|)
 theorem dist_sq_barycenter_le {ι : Type} [Fintype ι] (F : TensorValuation P) (f : EuclideanPlane →
     P) (H : Set EuclideanPlane) (hH : Convex ℝ H)
     (hf : ∀ p ∈ H, ∀ q ∈ H, F.d (f p) (f q) = dist p q) (A : ι → EuclideanPlane) (hA : ∀ i, A i ∈ H) (l : ι → ℝ)
-    (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i, l i = 1) (p : P) :
+    (hl : ∀ i, 0 ≤ l i) (hSumOne : ∑ i, l i = 1) (p : P) :
     F.d p (f (∑ j, l j • A j)) ^ 2 ≤ ∑ i, l i * (F.d p (f (A i)) ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2) := by
   set w := ∑ j, l j • A j with hw
   have hconv : ConvexOn ℝ H fun u => F.d (f u) p ^ 2 - dist u w ^ 2 := by
@@ -157,7 +157,7 @@ theorem dist_sq_barycenter_le {ι : Type} [Fintype ι] (F : TensorValuation P) (
     rw [hf _ hu _ hV] at hComparison5
     simp only [smul_eq_mul, dist_sq_affine_combination]
     linarith
-  have hj := hconv.map_sum_le (t := univ) (fun i _ => hl i) hOneLe23 fun i _ => hA i
+  have hj := hconv.map_sum_le (t := univ) (fun i _ => hl i) hSumOne fun i _ => hA i
   simp only [← hw, dist_self, smul_eq_mul] at hj
   simpa only [F.d_comm p, dist_comm w, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero] using hj
 

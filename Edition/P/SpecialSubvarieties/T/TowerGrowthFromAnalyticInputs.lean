@@ -15,16 +15,16 @@ noncomputable section
 namespace ZilberPink3.G
 open Siegel2 Siegel2.N GrowthBounds GrowthBounds.G Matrix
 
-theorem logT_level_properties {k g M : ℕ} (h : logT k g M) : ContainsSpecialLinear2 (g + 65536) ∧ (∀ a, 0 < a → a ≤ E k (g + 65536) → a ∣ M) ∧
+theorem logT_level_properties {k g M : ℕ} (h : logT k g M) : ScaleAtLeast65536 (g + 65536) ∧ (∀ a, 0 < a → a ≤ E k (g + 65536) → a ∣ M) ∧
     E k (g + 65536) ≤ M :=
   ⟨Nat.le_add_left _ _, fun _ h0 l => (Nat.dvd_factorial h0 l).trans h.2,
     (Nat.self_le_factorial _).trans (Nat.le_of_dvd h.1 h.2)⟩
 
 theorem towerGrowth_of_divisibility (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hSum8 : AnalyticUniformization.hLambdaBounds) (routingDepth : AnalyticUniformization.RealSpanLieClosure) (hEstimate13 : AnalyticUniformization.hBetaLe5) (conn : AnalyticUniformization.FrameChartExistence) (analytic_arc_lie_bound : AnalyticUniformization.analyticArcLieAlgebraBound)
-    (p1 : FrobeniusProjectiveFiltration.hMulBound6) {g M R : ℕ} (hM : 0 < M) (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (coordWeight : ∀ a, 0 < a → a ≤ E 4 R → a ∣ M)
+    (p1 : FrobeniusProjectiveFiltration.hMulBound6) {g M R : ℕ} (hM : 0 < M) (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (coordWeight : ∀ a, 0 < a → a ≤ E 4 R → a ∣ M)
     (hFourDvd : E 4 R ≤ M) : GrowthBounds.Good g M (E 20 M) := by
   obtain ⟨closureWitness, hbase, hconj, hClosureAux, hrel⟩ := closure_subset2
-  have bM : ContainsSpecialLinear2 M := (hR.E 4).mono hFourDvd
+  have bM : ScaleAtLeast65536 M := (hR.E 4).mono hFourDvd
   have depthScaleCeiling : g ≤ M := (le_E_of_le 4 hg).trans hFourDvd
   have hLowerPos := siegelConstant_pos g
   have r1 := eight_mul_le_E_one hR hg
@@ -86,7 +86,7 @@ theorem towerGrowthStatement_proof (l1 : coefficientNorm2) (routing_lower_bound 
     (p1 : FrobeniusProjectiveFiltration.hMulBound6) : TowerGrowthStatement := fun _ _ h => towerGrowth_of_logT_four l1 routing_lower_bound hSum8 routingDepth hEstimate13 conn analytic_arc_lie_bound p1 (h.mono (by norm_num) le_rfl)
 
 theorem thetaCoord_eq_shifted {g M : ℕ} (τ : CoordinateFamily g) (c : LayeredIndex g M) (z : Fin g → ℂ) :
-    MixedShimura2.Special2.eq_zero_of_posDef_conj M τ c z = MixedShimura2.B.shiftedTeich τ (fun i => ((c i : ℕ) : ℝ) / M) z := by
+    MixedShimura2.Special2.thetaCharAtLevel M τ c z = MixedShimura2.B.shiftedTeich τ (fun i => ((c i : ℕ) : ℝ) / M) z := by
   refine tsum_congr fun n => ?_
   have ha : (fun j => -((((c (.inr j) : ℕ) : ℚ) / M : ℚ) : ℂ)) = -MixedShimura2.B.finiteness_statement_holds fun i => ((c i : ℕ) : ℝ) / M := by
     funext j; simp [MixedShimura2.B.finiteness_statement_holds]
@@ -103,7 +103,7 @@ open Siegel2.Relations2 ArithmeticCore.AbelianHeights2 MvPolynomial in
 theorem exists_theta_polynomial_relation2 {g M : ℕ} (hM : 0 < M) (hd : relationLevel g ∣ M) (f : Option (AnalyticUniformization.archimedeanSum g) → LayeredIndex g M) (c : Fin (g + 2) → LayeredIndex g M) :
     ∃ P : MvPolynomial (Option (AnalyticUniformization.archimedeanSum g) ⊕ Fin (g + 2)) ℤ, P ≠ 0 ∧ FrobeniusProjectiveFiltration.HasPermutationExpansion P (rel g M) (2 ^ rel g M) ∧
       ∀ τ ∈ siegelProof g, ∀ (z : Fin g → ℂ) (s s' : ℂ),
-        aeval (Sum.elim (fun i => s * bound_of_combined_polynomial_families M τ (f i)) fun j => s' * MixedShimura2.Special2.eq_zero_of_posDef_conj M τ (c j) z) P = 0 := by
+        aeval (Sum.elim (fun i => s * thetaConstantAtLevel M τ (f i)) fun j => s' * MixedShimura2.Special2.thetaCharAtLevel M τ (c j) z) P = 0 := by
   haveI : NeZero M := ⟨hM.ne'⟩
   obtain ⟨P, p0, pb, evaluate2⟩ := (BoundedDifferenceChartEquations.allThetaRelationsBounded_of_uniform level_bound2 hM hd).2.2.2 (fun i => selectCoordinateBlock (f i))
     fun j => selectCoordinateBlock (c j)
@@ -117,9 +117,9 @@ theorem exists_theta_polynomial_relation2 {g M : ℕ} (hM : 0 < M) (hd : relatio
   · have := blockVector_ne_zero (c j)
     simp only [Sum.elim_inr, thetaCoord_eq_shifted, MixedShimura2.B.shiftedTheta_level_eq]; field_simp
 
-theorem periodRatioHeight_bounds {R g D : ℕ} (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hD : D ≤ R) : Constants3.thetaLevelThreshold2 g D ≤ E 1 R ∧ Constants3.thetaNormConstantThreshold g D ≤ E 1 R := by
+theorem periodRatioHeight_bounds {R g D : ℕ} (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hD : D ≤ R) : Constants3.thetaLevelThreshold2 g D ≤ E 1 R ∧ Constants3.thetaNormConstantThreshold g D ≤ E 1 R := by
   unfold Constants3.thetaLevelThreshold2 Constants3.thetaNormConstantThreshold
-  refine ⟨cross_layer_cons_zero hR ?_, cross_layer_cons_zero hR ?_⟩
+  refine ⟨le_E_one_of_Le hR ?_, le_E_one_of_Le hR ?_⟩
   all_goals repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
 theorem uniformThetaBounds_proof (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hSum8 : AnalyticUniformization.hLambdaBounds) (routingDepth : AnalyticUniformization.RealSpanLieClosure) (hEstimate13 : AnalyticUniformization.hBetaLe5) (conn : AnalyticUniformization.FrameChartExistence) (analytic_arc_lie_bound : AnalyticUniformization.analyticArcLieAlgebraBound)
@@ -130,7 +130,7 @@ theorem uniformThetaBounds_proof (l1 : coefficientNorm2) (routing_lower_bound : 
   have hM := h.1
   generalize g + 65536 = R at hR coordWeight hRangeAux hg
   have hRelation3 := towerGrowth_of_divisibility l1 routing_lower_bound hSum8 routingDepth hEstimate13 conn analytic_arc_lie_bound p1 hM hR hg (fun a h0 l => coordWeight a h0 (up l)) ((up le_rfl).trans hRangeAux)
-  have bM : ContainsSpecialLinear2 M := (hR.E 6).mono hRangeAux
+  have bM : ScaleAtLeast65536 M := (hR.E 6).mono hRangeAux
   have depthScaleCeiling : g ≤ M := (le_E_of_le 6 hg).trans hRangeAux
   obtain ⟨e1, -⟩ := exists_scheme_bound_of_orthogonality g M _ hRelation3
   have lv : uniformHeightOrSubspace.logT g M := ⟨dvd_trans ⟨4, rfl⟩ hRelation3.dvd, ⟨_, hRelation3.grading_rep, hq g M hM⟩, hRelation3.is_galois_of_algebraic_alg_closed, _, e1⟩

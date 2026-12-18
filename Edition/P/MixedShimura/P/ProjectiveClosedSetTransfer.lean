@@ -16,21 +16,21 @@ variable {g r : ℕ}
 
 section
 variable {A κ : Type} [Fintype κ] {X : Set A} {θ : A → κ → ℂ}
-theorem eq_zero_iff_of_proportional {f : A → ℂ} (hf : f ∈ F.coordForm θ) {a b : A} (h : Orthogonal2 (θ a) (θ b)) : f b = 0 ↔ f a = 0 := by
+theorem eq_zero_iff_of_proportional {f : A → ℂ} (hf : f ∈ F.coordForm θ) {a b : A} (h : NonzeroScalarProportional (θ a) (θ b)) : f b = 0 ↔ f a = 0 := by
   obtain ⟨k, P, hP, -, rfl⟩ := hf
   obtain ⟨s, hs, e⟩ := h
-  have : eval (θ b) P = s ^ k * eval (θ a) P := by rw [e]; exact hMulBound6.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s (θ a)
+  have : eval (θ b) P = s ^ k * eval (θ a) P := by rw [e]; exact CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s (θ a)
   simp [this, hs]
 omit [Fintype κ] in
 theorem closed_subset_ambient {𝓕 : Set (A → ℂ)} {W : Set A} (h : F.Closed2 X 𝓕 W) : W ⊆ X := by
   obtain ⟨T, -, rfl⟩ := h; exact fun _ h => h.1
-theorem mem_closed_of_proportional {W : Set A} (h : F.Closed2 X (F.coordForm θ) W) {a b : A} (ha : a ∈ X) (hb : b ∈ X) (p : Orthogonal2 (θ a) (θ b)) :
+theorem mem_closed_of_proportional {W : Set A} (h : F.Closed2 X (F.coordForm θ) W) {a b : A} (ha : a ∈ X) (hb : b ∈ X) (p : NonzeroScalarProportional (θ a) (θ b)) :
     b ∈ W ↔ a ∈ W := by
   obtain ⟨T, hT, rfl⟩ := h
   simp only [Set.mem_ofPred_eq, ha, hb, true_and]
   exact forall₂_congr fun f hf => eq_zero_iff_of_proportional (hT hf) p
 omit [Fintype κ] in
-theorem proportional_refl (x : κ → ℂ) : Orthogonal2 x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+theorem proportional_refl (x : κ → ℂ) : NonzeroScalarProportional x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
 omit [Fintype κ] in
 theorem closed_of_separating_functions {𝓕 : Set (A → ℂ)} {W : Set A} (s : W ⊆ X)
     (h : ∀ p ∈ X, p ∉ W → ∃ f ∈ 𝓕, (∀ q ∈ W, f q = 0) ∧ f p ≠ 0) : F.Closed2 X 𝓕 W :=
@@ -42,7 +42,7 @@ theorem exists_separator_of_closed {𝓕 : Set (A → ℂ)} {W : Set A} (h : F.C
   obtain ⟨T, hT, rfl⟩ := h
   by_contra c
   exact n ⟨hp, fun f hf => by_contra fun z => c ⟨f, hT hf, fun q hq => hq.2 f hf, z⟩⟩
-theorem inter_linear_conditions (ne : ∀ p ∈ X, θ p ≠ 0) {p : A} (hp : p ∈ X) : F.Closed2 X (F.coordForm θ) {q ∈ X | Orthogonal2 (θ p) (θ q)} := by
+theorem inter_linear_conditions (ne : ∀ p ∈ X, θ p ≠ 0) {p : A} (hp : p ∈ X) : F.Closed2 X (F.coordForm θ) {q ∈ X | NonzeroScalarProportional (θ p) (θ q)} := by
   refine closed_of_separating_functions (fun _ h => h.1) fun q hq n => ?_
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (ne p hp)
   have : ∃ j, θ p i * θ q j - θ p j * θ q i ≠ 0 := by
@@ -58,7 +58,7 @@ theorem inter_linear_conditions (ne : ∀ p ∈ X, θ p ≠ 0) {p : A} (hp : p �
   rintro t ⟨-, s, -, e⟩
   simp [e]; ring
 theorem closed_preimage_scaled_reindex {a : A → A} (m : ∀ p ∈ X, a p ∈ X) (ζ : κ → ℂ) (π : κ → κ)
-    (h : ∀ p ∈ X, Orthogonal2 (fun k => ζ k * θ p (π k)) (θ (a p))) {W : Set A} (c : F.Closed2 X (F.coordForm θ) W) :
+    (h : ∀ p ∈ X, NonzeroScalarProportional (fun k => ζ k * θ p (π k)) (θ (a p))) {W : Set A} (c : F.Closed2 X (F.coordForm θ) W) :
     F.Closed2 X (F.coordForm θ) {p ∈ X | a p ∈ W} := by
   refine closed_of_separating_functions (fun _ h => h.1) fun p hp n => ?_
   obtain ⟨_, ⟨k, P, hP, -, rfl⟩, z, nz⟩ := exists_separator_of_closed c (m p hp) fun h => n ⟨hp, h⟩
@@ -66,7 +66,7 @@ theorem closed_preimage_scaled_reindex {a : A → A} (m : ∀ p ∈ X, a p ∈ X
     intro q hq
     obtain ⟨s, hs, e⟩ := h q hq
     have e1 : eval (θ (a q)) P = s ^ k * eval (fun k => ζ k * θ q (π k)) P := by
-      rw [e]; exact hMulBound6.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s _
+      rw [e]; exact CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s _
     have e2 : eval (θ q) (eval₂ C (fun c => C (ζ c) * MvPolynomial.X (π c)) P) = eval (fun k => ζ k * θ q (π k)) P := by
       rw [eval₂_comp_left, eval, coe_eval₂Hom]
       congr 1
@@ -79,7 +79,7 @@ end
 
 section
 variable {A A' κ : Type} [Fintype κ] {X : Set A} (X' : Set A') (θ : A' → κ → ℂ) (σ : A → A')
-def up (W : Set A) : Set A' := {T ∈ X' | ∃ p ∈ W, Orthogonal2 (θ (σ p)) (θ T)}
+def up (W : Set A) : Set A' := {T ∈ X' | ∃ p ∈ W, NonzeroScalarProportional (θ (σ p)) (θ T)}
 variable {X' θ σ}
 omit [Fintype κ] in
 theorem dropUnit (m : ∀ p ∈ X, σ p ∈ X') {W' : Set A'} (c : F.Closed2 X' (F.coordForm θ) W') :
@@ -113,8 +113,8 @@ theorem fin (n1 : F.hNPos4) (hNormBound35 : F.ApproximateQuadraticFormPrinciple)
     (ac : ∀ p ∈ X, a 1 p = p ∧ ∀ γ ∈ Γ, a γ p ∈ X ∧ ∀ δ ∈ Γ, a (δ * γ) p = a δ (a γ p))
     (hR : ∀ p ∈ X, ∀ q, R p q ↔ ∃ γ ∈ Γ, q = a γ p)
     (mv : ∀ γ ∈ Γ, ∀ W, F.Closed2 X' (F.coordForm θ) W → F.Closed2 X (F.coordForm fun p => θ (σ p)) {p ∈ X | σ (a γ p) ∈ W})
-    (hFiniteReps : ∃ G₀ : Set G, G₀.Finite ∧ ∀ γ ∈ Γ, ∃ γ' ∈ G₀, γ' ∈ Γ ∧ ∀ p ∈ X, Orthogonal2 (θ (σ p)) (θ (σ (a (γ'⁻¹ * γ) p))))
-    (sep : ∀ p ∈ X, ∀ q ∈ X, Orthogonal2 (θ (σ p)) (θ (σ q)) → ∃ γ ∈ Γ, q = a γ p)
+    (hFiniteReps : ∃ G₀ : Set G, G₀.Finite ∧ ∀ γ ∈ Γ, ∃ γ' ∈ G₀, γ' ∈ Γ ∧ ∀ p ∈ X, NonzeroScalarProportional (θ (σ p)) (θ (σ (a (γ'⁻¹ * γ) p))))
+    (sep : ∀ p ∈ X, ∀ q ∈ X, NonzeroScalarProportional (θ (σ p)) (θ (σ q)) → ∃ γ ∈ Γ, q = a γ p)
     (f1 : ∀ f ∈ family5, F.Closed2 X (F.coordForm fun p => θ (σ p)) {p ∈ X | f p = 0} ∧
       ∀ γ ∈ Γ, ∀ p ∈ X, f p = 0 → f (a γ p) = 0)
     (f2 : ∀ h ∈ F.coordForm θ, ∃ f ∈ family5, ∀ p ∈ X, f p = 0 ↔ ∃ γ ∈ Γ, h (σ (a γ p)) = 0)
@@ -123,7 +123,7 @@ theorem fin (n1 : F.hNPos4) (hNormBound35 : F.ApproximateQuadraticFormPrinciple)
     (s1 : ∀ S' ⊆ up X' θ σ X, isSpecial S' ↔ ∃ D ∈ 𝒟, S' = up X' θ σ D) :
     ZilberPinkHolds2 X family5 hSpecial R N := by
   classical
-  have nm : ∀ γ ∈ Γ, ∀ p ∈ X, ∀ q ∈ X, Orthogonal2 (θ (σ p)) (θ (σ q)) → Orthogonal2 (θ (σ (a γ p))) (θ (σ (a γ q))) :=
+  have nm : ∀ γ ∈ Γ, ∀ p ∈ X, ∀ q ∈ X, NonzeroScalarProportional (θ (σ p)) (θ (σ q)) → NonzeroScalarProportional (θ (σ (a γ p))) (θ (σ (a γ q))) :=
     fun γ hγ p hp q hq e => by
       have u := m _ ((ac p hp).2 γ hγ).1
       exact ((mem_closed_of_proportional (mv γ hγ _ (inter_linear_conditions ne u)) hp hq e).2 ⟨hp, u, proportional_refl _⟩).2.2

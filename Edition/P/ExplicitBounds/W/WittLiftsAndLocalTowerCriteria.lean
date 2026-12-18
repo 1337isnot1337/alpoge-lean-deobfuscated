@@ -1,7 +1,9 @@
 /- Reading edition
-Defines finite places, normalized valuations, inertia, evaluation of integer polynomials,
-and Witt vector lifting conditions used to state criteria producing small integer
-relations for rational points.
+Defines finite places, normalized orders, inertia conditions, and evaluation of integer
+polynomials. It states Witt lift, algebraic tower, and frame specialization criteria,
+including the tangent determinant bound, whose conclusions are small-height integer
+relations for rational points. This module contains definitions and criterion statements
+only, with no proofs.
 -/
 
 import P.ExplicitBounds.R.RescaledWittPrimeSelection

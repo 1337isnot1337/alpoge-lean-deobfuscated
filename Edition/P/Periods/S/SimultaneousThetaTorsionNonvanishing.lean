@@ -32,7 +32,7 @@ theorem simultaneous_torsion_nonvanishing : TorsionEvaluationDensity := by
   intro g N M k r Ω S h hN M₀ hM hk hS
   choose! d hd using fun H m => (hS H m).1
   have key : ∀ s : Finset (Fin r), ∃ l : Fin r → _, ∀ H ∈ S, ∃ a : Fin r → V (Fin g),
-      (∀ i ∈ s, a i = torsion_of_smooth_case M (l i)) ∧ eval (fun v => trivialAbelianVariety N Ω (a v.1) v.2) H ≠ 0 := fun s => by
+      (∀ i ∈ s, a i = scaledShiftPoint M (l i)) ∧ eval (fun v => trivialAbelianVariety N Ω (a v.1) v.2) H ≠ 0 := fun s => by
     induction s using Finset.induction_on with
     | empty => exact ⟨0, fun H m => (hS H m).2.imp fun a ha => ⟨by simp, ha⟩⟩
     | insert i s hi ih =>

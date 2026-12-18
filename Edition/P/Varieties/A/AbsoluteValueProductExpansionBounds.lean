@@ -57,7 +57,7 @@ theorem nonarch_le_of_dvd (hw : IsNonarchimedean w) {a c : ℕ} (h : a ∣ c) : 
   rw [Nat.cast_mul, map_mul]
   exact mul_le_of_le_one_right (w.nonneg _) (natCast_le_one_of_nonarch hw N)
 
-theorem discriminant_estimates_le_bound {k q h m σ : ℕ} (s : k + q + h + m ≤ σ) : q ^ m * (h * k * (1 + 2 * h + 1) ^ k + 1) ≤
+theorem pow_mul_le_factorial_mul_of_sum_le {k q h m σ : ℕ} (s : k + q + h + m ≤ σ) : q ^ m * (h * k * (1 + 2 * h + 1) ^ k + 1) ≤
     σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) := by
   refine le_trans (Nat.mul_le_mul ?_ (Nat.succ_le_succ (Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega)) ?_)))
     (Nat.le_mul_of_pos_left _ σ.factorial_pos)

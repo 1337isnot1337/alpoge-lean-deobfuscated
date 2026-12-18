@@ -1,7 +1,23 @@
 /- Reading edition
-Uses compact representatives and finite vanishing tests to establish polynomial dependence
-of periodic coordinates and a holomorphic ratio, then develops rational descent for
-lattice maps.
+Defines `homogenizedMonomial` and `monomialSum`. Defines
+`PeriodicMeromorphicData`. Proves
+`PeriodicMeromorphicData.exists_compact_control` and
+`PeriodicMeromorphicData.exists_finite_vanishing_test`. Proves
+`PeriodicMeromorphicData.exists_polynomial_relation` for `τ` and the ratio
+`y z 1 / y z 0`. Characterises `standardLattice` membership by integer
+pairs. Develops rational descent for lattice-preserving maps in
+`exists_rational_lattice_restriction`. Proves
+`theta_eq_of_torsion_congruence2` and `theta_four_lattice_translation`.
+Defines `standardPairBasis` and `scaledSymplecticForm`. Proves
+`lattice_le_of_basis_mem`, `bilinForm_ext_scaled_basis`,
+`isFullLattice_map_equiv`, `conjugate_point_iff_action_eq`, and
+`addition_law_two_ringAut`. Some local names do not state what they bind.
+`hDistLe` binds a norm comparison with no distance term. `hWeightEq` binds
+membership, with no weight and no equality. `hVanish` binds a nonvanishing
+hypothesis. `hODE` binds compact norm-control data, with no differential
+equation. `hEval65` binds compactness, with no evaluation. `hNormSub3`
+binds eventual nonvanishing, with no norm and no subtraction. `hProdBound`
+binds membership, with no product and no bound.
 -/
 
 import P.ExplicitBounds.L.LatticeThetaFormsAndAdditionLaws

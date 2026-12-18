@@ -60,9 +60,9 @@ def differenceProductPair {k n : ℕ} (Q : NormalizedFieldGenerators (k + n)) {d
   x := Q.x
   x_zero := Q.x_zero
   x_ne := Q.x_ne
-  auxProof := Q.auxProof
+  coordinatesGenerateField := Q.coordinatesGenerateField
   n := d
-  shiftDerivation := shiftDerivation
+  basisOfQDerivations := shiftDerivation
   r := 1
   g := fun _ => differenceProduct k n
   deg := fun _ => differenceProductDegree k n

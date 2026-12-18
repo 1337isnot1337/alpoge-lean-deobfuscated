@@ -1,6 +1,15 @@
 /- Reading edition
-Defines weighted Witt perturbations and formulates counting, Jacobian inversion, lifting
-and rescaling hypotheses for constructing auxiliary polynomials in adapted bases.
+Defines weighted Witt level weights, controlled approximation and rescaling,
+Jacobian determinant saturation in MemJacobianSaturatedWittIdeal, and adapted
+rescaling. It formulates counting, Newton lifting, auxiliary polynomial existence,
+approximation, leading component pullback, normal degree and adapted rescaling
+representation hypotheses, plus implication hypotheses combining them. No theorem is
+proved in this module.
+Warning: RationalPairAbove is a weight bound on polynomial support terms. No rational
+pair occurs. coordinateSubmodule returns a weighted homogeneous component polynomial,
+not a submodule. ratio_scalar_descends is an algebra map formula. No ratio or descent
+is proved. jacobian5 is the determinant of the derivative matrix, not the Jacobian
+matrix itself.
 -/
 
 module
@@ -14,7 +23,7 @@ public import P.Arithmetic.Q.QuantitativeWittRelationInputsPart2
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open Fintype (card)
 
@@ -33,7 +42,7 @@ def ratio_scalar_descends {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι →
     (CoordPolynomial S fun _ : ι => m + 1) →ₐ[S] CoordPolynomial S fun _ : κ => m + 1 :=
   aeval fun v => ∑ k, C (J v.1.1 k ^ p ^ v.1.2) * X ⟨(k, v.1.2), v.2⟩
 
-def shift {ι K S : Type} [Field K] [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S) (Q : JetCoeffIndex K (m + 1) ι) :
+def shift {ι K S : Type} [Field K] [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S) (Q : UniformCoordPolynomial K (m + 1) ι) :
     CoordPolynomial S fun _ : ι => m + 1 := ev K _ (CoordinateFamily.map (C : S →+* CoordPolynomial S fun _ : ι => m + 1) x + wittVariables p _ S) Q
 
 def ControlledApproximation {ι κ S : Type} [Fintype κ] [CommRing S] (x : CoordinateFamily p ι S) (J : ι → κ → S)
@@ -41,19 +50,19 @@ def ControlledApproximation {ι κ S : Type} [Fintype κ] [CommRing S] (x : Coor
   ((x' v.1.1 - WittVector.map C (x v.1.1)).coeff v.1.2 - ratio_scalar_descends p m J (X v))
 
 def HasWeightedApproximation (K : Type) [Field K] {ι κ S : Type} [Fintype κ] [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S) (J : ι → κ → S) :
-    Prop := ∀ t, ∃ x', ControlledApproximation p m x J x' ∧ ∀ f : JetCoeffIndex K (m + 1) ι, ev K _ x f = 0 → RationalPairAbove p m t (ev K _ x' f)
+    Prop := ∀ t, ∃ x', ControlledApproximation p m x J x' ∧ ∀ f : UniformCoordPolynomial K (m + 1) ι, ev K _ x f = 0 → RationalPairAbove p m t (ev K _ x' f)
 
 def jacobian5 {σ ν R : Type} [Fintype ν] [DecidableEq ν] [CommRing R] (ρ : ν → MvPolynomial (σ ⊕ ν) R) :
     MvPolynomial (σ ⊕ ν) R :=
   (Matrix.of fun i j => pderiv (.inr j) (ρ i)).det
 
 def MemJacobianSaturatedWittIdeal (K : Type) [Field K] {σ ν : Type} [Fintype ν] [DecidableEq ν]
-    (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (θ : ℕ) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) : Prop :=
+    (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (θ : ℕ) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) : Prop :=
   ∃ E : ℕ, (evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (jacobian5 ρ)).coeff 0 ^ E * Q ∈ Ideal.span
     (ev K (fun _ : ν => m + 1) (fun i => evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (ρ i)) ''
       {P | P ∈ weightAtLeast p (fun _ : ν => m + 1) K 1 θ})
 
-def HasWeightedRescaling (K : Type) [Field K] {ι : Type} [Fintype ι] (Q : JetCoeffIndex K (m + 1) ι) (D k : ℕ) (e : ι → ℤ) (ε N : ℕ) : Prop :=
+def HasWeightedRescaling (K : Type) [Field K] {ι : Type} [Fintype ι] (Q : UniformCoordPolynomial K (m + 1) ι) (D k : ℕ) (e : ι → ℤ) (ε N : ℕ) : Prop :=
   ∃ R ∈ weightAtMost p (fun _ : Option ι ⊕ ι => m + 1) K 1 k, ∀ (A : Type) [CommRing A] [Algebra K A] (x u' : CoordinateFamily p ι A)
     (u : WittVector p A) (t : ι → A), (∀ l, IsUnit ((x l).coeff 0)) → IsUnit (u.coeff 0) →
     (∀ l, t l * (u' l).coeff 0 = u.coeff 0 ^ ε) → (∀ l, WittCoeffAgreement (m + 1) (x l * u ^ (-e l).toNat) (u ^ (e l).toNat * u' l)) →
@@ -65,7 +74,7 @@ def AdmissibleRescalingExponents {ι : Type} [Fintype ι] (D W : ℕ) (e : ι �
     (ε = 1 ∧ N = W + ∑ l, (e l).natAbs)
 
 def IsWeightedWittAuxiliary (K : Type) [Field K] {σ ν : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-    (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (D W θ : ℕ) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) : Prop :=
+    (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (D W θ : ℕ) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) : Prop :=
   Q ≠ 0 ∧ (∀ a ∈ Q.support, ∀ l, slotDegree p a l ≤ (D + 1) * p ^ m) ∧ MemJacobianSaturatedWittIdeal p m K ρ θ Q ∧
     ∀ e ε N, AdmissibleRescalingExponents p D W e ε N → HasWeightedRescaling p m K Q D (5 * W + D + 3 * ∑ l, (e l).natAbs) e ε N
 end Defs
@@ -97,7 +106,7 @@ def WeightedWittAuxiliaryExists : Prop := ∀ (p : ℕ) [Fact p.Prime] (K σ ν 
     ∃ Q, IsWeightedWittAuxiliary p (2 ^ l) K ρ (l + 10 * g + 10) (g * 2 ^ l * (l + 10 * g + 10)) (card ν * (l - y - 4)) Q
 
 def LeadingComponentPullback : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K S ι κ : Type) [Field K] [CommRing S] [Algebra K S]
-  [Fintype κ] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S) (J : ι → κ → S) (x' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (w : ℕ),
+  [Fintype κ] (Q : UniformCoordPolynomial K (m + 1) ι) (x : CoordinateFamily p ι S) (J : ι → κ → S) (x' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (w : ℕ),
   RationalPairAbove p m w (shift p m x Q) → ControlledApproximation p m x J x' →
     RationalPairAbove p m w (ev K _ x' Q) ∧ coordinateSubmodule p m w (ev K _ x' Q) = ratio_scalar_descends p m J (coordinateSubmodule p m w (shift p m x Q))
 
@@ -124,14 +133,14 @@ def GenericWittApproximation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K
     HasWeightedApproximation p m K x J
 
 def BaseChangeCompatibility3 : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K Ω ι κ μ : Type) [Field K] [CharP K p] [Field Ω]
-  [Algebra K Ω] [Fintype ι] [Fintype κ] [Fintype μ] (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (w : ℕ),
+  [Algebra K Ω] [Fintype ι] [Fintype κ] [Fintype μ] (Q : UniformCoordPolynomial K (m + 1) ι) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (w : ℕ),
   RationalPairAbove p m w (shift p m x Q) → HasWeightedApproximation p m K x J → ∀ (Ω' : Type) [Field Ω'] [Algebra Ω Ω'] (ν : ι → μ → Ω')
     (b : κ → μ → Ω'), ratio_scalar_descends p m (fun l a => ν l a + ∑ k, algebraMap Ω Ω' (J l k) * b k a)
       ((coordinateSubmodule p m w (shift p m x Q)).map (algebraMap Ω Ω')) = ratio_scalar_descends p m ν ((coordinateSubmodule p m w (shift p m x Q)).map (algebraMap Ω Ω'))
 
 def NormalDegreeLowerBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m θ : ℕ) (K Ω σ ν μ : Type) [Field K] [CharP K p] [Field Ω]
   [Algebra K Ω] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype μ] [DecidableEq μ]
-  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) Ω)
+  (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) Ω)
   (v : σ ⊕ ν → μ → Ω) (c : ν → Ω) (w : ℕ), MemJacobianSaturatedWittIdeal p m K ρ θ Q → (∀ i, WittCoeffAgreement (m + 1) (evalWittPolynomial p K x (ρ i)) 0) →
   (evalWittPolynomial p K x (jacobian5 ρ)).coeff 0 ≠ 0 →
   (∀ i a, ∑ l, (evalWittPolynomial p K x (pderiv l (ρ i))).coeff 0 * v l a = 0) → RationalPairAbove p m w (shift p m x Q) →
@@ -143,7 +152,7 @@ def Basic2 : Prop := ∀ (p : ℕ) [Fact p.Prime] (m n : ℕ) (S : Type) [CommRi
   (∀ i j, j < i → a i j = 0) → (ratio_scalar_descends p m a P).coeff I = (∏ i, a i i ^ slotDegree p I i) * P.coeff I
 
 def ScaledComponentRepresentation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K ι μ : Type) [Field K] [CharP K p] [Fintype ι]
-  [Fintype μ] (Q : JetCoeffIndex K (m + 1) ι) (D k θ : ℕ) (e : ι → ℤ) (ε N : ℕ) (I : WittMultiIndex fun _ : μ => m + 1),
+  [Fintype μ] (Q : UniformCoordPolynomial K (m + 1) ι) (D k θ : ℕ) (e : ι → ℤ) (ε N : ℕ) (I : WittMultiIndex fun _ : μ => m + 1),
   HasWeightedRescaling p m K Q D k e ε N → indexWeight p 1 I ≤ θ → ∃ R ∈ weightAtMost p (fun _ : (Option ι ⊕ ι) ⊕ Option ι × μ => m + 1) K 1 (k + θ : ℕ),
     ∀ (Ω : Type) [Field Ω] [Algebra K Ω] (x u' t : CoordinateFamily p ι Ω) (u : WittVector p Ω) (y : Option ι × μ → WittVector p Ω)
       (w : ℕ), (∀ l, (x l).coeff 0 ≠ 0) → u.coeff 0 ≠ 0 → (∀ l, t l * u' l = u ^ ε) →
@@ -163,7 +172,7 @@ def IsAdaptedRescaling {σ κ Ω : Type} [DecidableEq σ] [Fintype κ] [Field Ω
 
 def AdaptedRescalingRepresentation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (K Ω σ κ : Type) [Field K] [CharP K p] [Field Ω]
   [Algebra K Ω] [Fintype σ] [DecidableEq σ] [Fintype κ] (r' r D W l' : ℕ)
-  (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ Fin r))
+  (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) (WittVector p K)) (Q : UniformCoordPolynomial K (m + 1) (σ ⊕ Fin r))
   (x : CoordinateFamily p (σ ⊕ Fin r) Ω) (A : σ ⊕ Fin r → κ → Ω)
   (ν : (σ ⊕ Fin r) × Fin r' → WittVector p Ω), IsWeightedWittAuxiliary p m K ρ D W (l' + (r - 1) * (D + 1)) Q →
   (∀ i, evalWittPolynomial p K x (ρ i) = 0) → (evalWittPolynomial p K x (jacobian5 ρ)).coeff 0 ≠ 0 → (∀ l, (x l).coeff 0 ≠ 0) →

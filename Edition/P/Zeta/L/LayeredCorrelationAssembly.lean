@@ -305,10 +305,10 @@ theorem layeredCorrelation_of_inputs (hw : ZeroEstimates.Field.Quantitative2.Has
     have hRangeBound : ∀ n : ℕ, x ^ ε ≤ n → (n : ℝ) ≤ x ^ (0.9 : ℝ) → ∀ h' : ℝ,
         FieldScaleHypotheses w c B x sc h' → ∀ τ : L ≃ₐ[ℚ] L, ∀ J : ∀ ν : Fin (D.rowCount n) ⊕ Fin (D.GaloisTransferData n),
           w.VanishingWeightsFamily sc ((fun _ => q) ν)
-            fun τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g n) (D.g' n) τ ν τ')) h' η,
+            fun τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (combineProfiles L (D.g n) (D.g' n) τ ν τ')) h' η,
         conjugateBoxSumApprox w J (x ^ a')
           (h' * (∑ ν : Fin (D.rowCount n) ⊕ Fin (D.GaloisTransferData n), ∑ τ' : L ≃ₐ[ℚ] L,
-              WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g n) (D.g' n) τ ν τ')) η n 0 depth) *
+              WeightSystem.wt (WeightSystem.indicatorBelow (combineProfiles L (D.g n) (D.g' n) τ ν τ')) η n 0 depth) *
               Real.log q +
             D.rowCount n * h' * n ^ 2 * (xOneMax * Real.log n + δ / 2 * Real.log x))
           (x ^ (-(A + 2))) := by

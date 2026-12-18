@@ -255,10 +255,10 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
           rw [Function.iterate_succ_apply']
         exact (ExpressionBound.gen this).mono le_rfl (by omega)
       · exact expression_bound_zero (by omega)
-  let M : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b
+  let M : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun j b => coordinateValue P (.inl j) b
   have hEntryEq : ∀ j b, M j b = P.x (.inl j) 𝓑.t ^ (b.2 : ℕ) * P.x (.inl j) (𝓑.dual b.1) := by
     intro j b
-    simp [M, mul_vec_eq_of_cm_fixed_torsion, IntegralBasisData.s, map_mul, map_pow]
+    simp [M, coordinateValue, IntegralBasisData.s, map_mul, map_pow]
   have hExprT : ∀ j, ExpressionBound z gen 0 1 (P.x (.inl j) 𝓑.t) :=
     fun j => ExpressionBound.gen (Or.inl ⟨j, rfl⟩)
   have hExprDual : ∀ j l, ExpressionBound z gen 0 1 (P.x (.inl j) (𝓑.dual l)) :=

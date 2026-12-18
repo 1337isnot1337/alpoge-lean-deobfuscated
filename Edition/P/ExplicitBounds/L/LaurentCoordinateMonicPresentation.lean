@@ -284,7 +284,7 @@ private theorem eval_at_root_presentation_beta (𝓜 : Construction6.FrameSpecia
   change evalAtRoot c x Θ (shiftedPairPowerProduct 𝓜 g (𝒞.β f.1).1 b f.2 D
       fun j => (b : ℤ) * (𝒞.β f.1).2 j) = _
   rw [eval_at_root_coordinate_numerator c x u hx Θ v 𝓜 g hWitness _ _ _ _ _ (by omega) hk]
-  unfold LaurentFrameData.homogeneousFactor LaurentFrameData.auxiliary_structure_of_components evalLaurentTerm
+  unfold LaurentFrameData.homogeneousFactor LaurentFrameData.evalBeta evalLaurentTerm
   rw [mul_pow, ← Units.val_pow_eq_pow_val, hUnitProdPow]
   ring
 

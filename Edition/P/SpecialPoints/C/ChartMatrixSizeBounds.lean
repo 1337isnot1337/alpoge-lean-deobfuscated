@@ -7,7 +7,7 @@ import P.SpecialPoints.P.PeriodFrameTransport
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex
 open PureShimura2.FunctionalTranscendence (base_scale_input)
 variable {D : Datum2} {N m e e' : ℕ} {s : HasLocalProductExpansion N} {ι κ : Type}
@@ -57,7 +57,7 @@ theorem chart_matrices_bounded (K : scaleFactor5.LocalAlgebraicChart D) {s : Has
   have l : 1 ≤ 3 := by omega
   have hThreeNonneg : 0 ≤ 3 := by omega
   obtain ⟨k, k'⟩ := killing_and_inverse_bounded hn hc l
-  have p : IsSpecialPoint s 1 (2 * s.b) fun _ => f670928 K := (k'.mul (IsSpecialPoint.const_matrix (M := K.Aᵀ) l fun i j => (hA i j).1) l hn).mono le_rfl (by omega)
+  have p : IsSpecialPoint s 1 (2 * s.b) fun _ => killingLift K := (k'.mul (IsSpecialPoint.const_matrix (M := K.Aᵀ) l fun i j => (hA i j).1) l hn).mono le_rfl (by omega)
   have B := IsSpecialPoint.const_matrix (M := K.B) l fun i j => (hA i j).2
   have E := IsSpecialPoint.const_matrix (M := ε) l fun i j => (he i j).1
   have j : IsSpecialPoint s 2 3 (base_scale_input t) := fun b q => (ht b).shiftDerivation q
@@ -79,4 +79,4 @@ theorem chart_matrices_bounded (K : scaleFactor5.LocalAlgebraicChart D) {s : Has
   exact ⟨j, G.mono zero_le_one (by omega), G'.mono le_rfl (by omega), fun q => (G'.mul (G.shiftDerivation (j'.mono zero_le_one le_rfl) hThreeNonneg n' q)
     hThreeNonneg hn).mono le_rfl (by omega), ((G.translateWitt.mul k l hn).mul G l hn).mono zero_le_one (by omega)⟩
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

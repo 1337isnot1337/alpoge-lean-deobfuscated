@@ -17,11 +17,11 @@ open MvPolynomial (aeval X C)
 open Real (posLog)
 variable {g M : ℕ}
 open ZilberPink3.H (BoundedDyadicPoly)
-theorem addition_formula_bounded_exponents (h4 : 4 ∣ M) (h : 0 < M) (a b c d : LayeredIndex g M) (e : ∀ i, 2 ∣ (hCardEq7 a + hCardEq7 b + hCardEq7 d) i + hCardEq7 c i) :
+theorem addition_formula_bounded_exponents (h4 : 4 ∣ M) (h : 0 < M) (a b c d : LayeredIndex g M) (e : ∀ i, 2 ∣ (liftToIntegerVector a + liftToIntegerVector b + liftToIntegerVector d) i + liftToIntegerVector c i) :
     ∃ (n : (SymplecticIndex g → Fin 2) → ℕ) (p : (SymplecticIndex g → Fin 2) → Fin 4 → LayeredIndex g M), (∀ η, n η ≤ 8 * M ^ 2) ∧ ∀ τ ∈ siegelProof g, ∀ z w A B,
       ∑ η, ex (1 / (8 * M ^ 2)) ^ n η * (thetaAtIndex M τ (p η 0) z / A * (thetaAtIndex M τ (p η 1) z / A)) *
         (thetaAtIndex M τ (p η 2) w / B * (thetaAtIndex M τ (p η 3) w / B)) =
-      2 ^ g * (thetaAtIndex M τ a (z + w) * thetaAtIndex M τ b (z - w) * bound_of_combined_polynomial_families M τ c * bound_of_combined_polynomial_families M τ d) / (A ^ 2 * B ^ 2) := by
+      2 ^ g * (thetaAtIndex M τ a (z + w) * thetaAtIndex M τ b (z - w) * thetaConstantAtLevel M τ c * thetaConstantAtLevel M τ d) / (A ^ 2 * B ^ 2) := by
   obtain ⟨n, p, H⟩ := theta_addition_formula h4 h a b c d e
   have hMNeZero3 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h.ne'
   have z : ex (1 / (8 * M ^ 2)) ^ (8 * M ^ 2) = 1 := by
@@ -37,15 +37,15 @@ theorem boundedDyadic_ratioScalar {σ H κ : Type} [Fintype H] [DecidableEq κ] 
   BoundedDyadicPoly.sum2 fun η _ => (hw η).mul ((t _ _).add (t _ _))
 theorem exists_bounded_transfer_polys (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN : 9 ≤ N) (hg : g ≤ N) (hM : 8 * M ^ 2 ≤ N) (hI : Fintype.card (LayeredIndex g M) ≤ N)
     (hH : Fintype.card (SymplecticIndex g → Fin 2) ≤ N) (Z : Set (LayeredIndex g M)) (c₀ c₁ : LayeredIndex g M) :
-    ∃ 𝒟 : LayeredIndex g M → LayeredIndex g M → MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ, (∀ a b, BoundedDyadicPoly (4 * N) (𝒟 a b)) ∧ ∀ τ ∈ siegelProof g, {c | bound_of_combined_polynomial_families M τ c = 0} = Z → c₀ ∉ Z →
+    ∃ 𝒟 : LayeredIndex g M → LayeredIndex g M → MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ, (∀ a b, BoundedDyadicPoly (4 * N) (𝒟 a b)) ∧ ∀ τ ∈ siegelProof g, {c | thetaConstantAtLevel M τ c = 0} = Z → c₀ ∉ Z →
       ∀ z v y, thetaAtIndex M τ c₁ z ≠ 0 → ∀ c, totalCost M τ c₁ z v c =
         ∑ b, aeval (auxValues M τ c₀ y fun e => thetaAtIndex M τ e z / thetaAtIndex M τ c₁ z) (𝒟 c b) * totalCost M τ c₀ 0 v b := by
-  by_cases! hDataZ : ∀ τ ∈ siegelProof g, {c | bound_of_combined_polynomial_families M τ c = 0} ≠ Z
+  by_cases! hDataZ : ∀ τ ∈ siegelProof g, {c | thetaConstantAtLevel M τ c = 0} ≠ Z
   · exact ⟨0, fun _ _ => BoundedDyadicPoly.topPath, fun τ a b => (hDataZ τ a b).elim⟩
   obtain ⟨τ₀, h₀, rfl⟩ := hDataZ
-  choose q cartanForm_map_one complement_mul_add using fun c => weightLevelSet h4 h h₀ (hCardEq7 c + hCardEq7 c₁ + hCardEq7 c₀)
+  choose q cartanForm_map_one complement_mul_add using fun c => weightLevelSet h4 h h₀ (liftToIntegerVector c + liftToIntegerVector c₁ + liftToIntegerVector c₀)
   choose n p hNLe28 H using fun c => addition_formula_bounded_exponents h4 h c c₁ (q c) c₀ (complement_mul_add c)
-  obtain ⟨n', p', hAdmissible14, H'⟩ := addition_formula_bounded_exponents h4 h c₁ c₁ c₀ c₀ (admissible_of_choice _ _)
+  obtain ⟨n', p', hAdmissible14, H'⟩ := addition_formula_bounded_exponents h4 h c₁ c₁ c₀ c₀ (two_dvd_sum_of_doubled_entries _ _)
   let L : _ → _ → LayeredIndex g M → MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ := fun (n : (SymplecticIndex g → Fin 2) → ℕ) (p : _ → Fin 4 → LayeredIndex g M) =>
     ratio_scalar_descends (fun η => X none ^ n η * (X (some (3, p η 0)) * X (some (3, p η 1)))) (p · 2) (p · 3) fun e => X (some (0, e))
   refine ⟨fun c b => C (2 ^ g)⁻¹ * (X (some (1, q c)) * L (n c) (p c) b - X (some (3, c)) * L n' p' b),
@@ -53,30 +53,30 @@ theorem exists_bounded_transfer_polys (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN :
       ((BoundedDyadicPoly.coord3 _).mul (boundedDyadic_ratioScalar (fun η => boundedDyadic_monomial ((hAdmissible14 η).trans hM) _ _ _) _ _ _ b)))).mono (by omega),
     fun τ hτ e z0 z v y hOneLeZ2 c => ?_⟩
   rw [← e] at z0
-  replace z0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := z0
-  have dvd_of_hat_eq_zero : bound_of_combined_polynomial_families M τ (q c) ≠ 0 := fun x => cartanForm_map_one c (e.le x)
+  replace z0 : thetaConstantAtLevel M τ c₀ ≠ 0 := z0
+  have dvd_of_hat_eq_zero : thetaConstantAtLevel M τ (q c) ≠ 0 := fun x => cartanForm_map_one c (e.le x)
   have hDetNe22 := (levelTheta_zero_eq_nullValue τ c₀).trans_ne z0
-  have := deriv_relation_at_zero (κ := ratio_const_of_sq_eq M c₀ τ (q c)) (κ' := 1) (hasDerivAt_ratio_zero hτ v hOneLeZ2 c) (hasDerivAt_quadratic_sum _ (p c · 2) (p c · 3) (hasDerivAt_ratio_zero hτ v hDetNe22))
+  have := deriv_relation_at_zero (κ := valueRatio M c₀ τ (q c)) (κ' := 1) (hasDerivAt_ratio_zero hτ v hOneLeZ2 c) (hasDerivAt_quadratic_sum _ (p c · 2) (p c · 3) (hasDerivAt_ratio_zero hτ v hDetNe22))
     (hasDerivAt_quadratic_sum _ (p' · 2) (p' · 3) (hasDerivAt_ratio_zero hτ v hDetNe22)) (by
       filter_upwards [eventually_ne_zero_along_line hτ v hOneLeZ2, eventually_ne_zero_along_line hτ v hDetNe22] with s a b
-      rw [H c τ hτ z _ (thetaAtIndex M τ c₁ z), H' τ hτ z _ (thetaAtIndex M τ c₁ z), zero_add, ratio_const_of_sq_eq]
+      rw [H c τ hτ z _ (thetaAtIndex M τ c₁ z), H' τ hτ z _ (thetaAtIndex M τ c₁ z), zero_add, valueRatio]
       rw [zero_add] at b
       field_simp)
   rw [H' τ hτ] at this
   simp only [zero_smul, add_zero, sub_zero, levelTheta_zero_eq_nullValue] at this
   simp only [L, map_mul, map_sub, map_ratioScalar, map_pow, MvPolynomial.aeval_X, MvPolynomial.aeval_C, mul_assoc, sub_mul,
     ← Finset.mul_sum, Finset.sum_sub_distrib, map_inv₀, map_ofNat]
-  refine Eq.trans ?_ (congrArg (fun t => ((2 : ℂ) ^ g)⁻¹ * ((ratio_const_of_sq_eq M c₀ τ (q c))⁻¹ * t - _)) (this.trans (one_mul _)))
-  rw [inv_mul_cancel_left₀ (show ratio_const_of_sq_eq M c₀ τ (q c) ≠ 0 from div_ne_zero dvd_of_hat_eq_zero z0)]
+  refine Eq.trans ?_ (congrArg (fun t => ((2 : ℂ) ^ g)⁻¹ * ((valueRatio M c₀ τ (q c))⁻¹ * t - _)) (this.trans (one_mul _)))
+  rw [inv_mul_cancel_left₀ (show valueRatio M c₀ τ (q c) ≠ 0 from div_ne_zero dvd_of_hat_eq_zero z0)]
   erw [add_sub_cancel_right]
   field_simp
 theorem exists_bounded_logDeriv_poly (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN : 9 ≤ N) (hg : g ≤ N) (hM : 8 * M ^ 2 ≤ N) (hI : Fintype.card (LayeredIndex g M) ≤ N)
     (hH : Fintype.card (SymplecticIndex g → Fin 2) ≤ N) (Z : Set (LayeredIndex g M)) (c₀ c₁ : LayeredIndex g M) :
-    ∃ W : MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ, BoundedDyadicPoly (80 * N) W ∧ ∀ τ ∈ siegelProof g, {c | bound_of_combined_polynomial_families M τ c = 0} = Z → c₀ ∉ Z → ∀ z v, thetaAtIndex M τ c₁ z ≠ 0 →
+    ∃ W : MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ, BoundedDyadicPoly (80 * N) W ∧ ∀ τ ∈ siegelProof g, {c | thetaConstantAtLevel M τ c = 0} = Z → c₀ ∉ Z → ∀ z v, thetaAtIndex M τ c₁ z ≠ 0 →
       deriv (logDeriv fun s : ℂ => thetaAtIndex M τ c₁ (z + s • v)) 0 - deriv (logDeriv fun s : ℂ => thetaAtIndex M τ c₀ (0 + s • v)) 0 =
         aeval (auxValues M τ c₀ (totalCost M τ c₀ 0 v) fun e => thetaAtIndex M τ e z / thetaAtIndex M τ c₁ z) W := by
   obtain ⟨𝒟, hDSpec, hD⟩ := exists_bounded_transfer_polys h4 h hN hg hM hI hH Z c₀ c₀
-  obtain ⟨n, p, hNLe28, H⟩ := addition_formula_bounded_exponents h4 h c₁ c₁ c₀ c₀ (admissible_of_choice _ _)
+  obtain ⟨n, p, hNLe28, H⟩ := addition_formula_bounded_exponents h4 h c₁ c₁ c₀ c₀ (two_dvd_sum_of_doubled_entries _ _)
   let D : Option (Fin 4 × LayeredIndex g M) → MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ := fun o =>
     o.elim 0 fun i => ![0, 0, 0, ∑ b, 𝒟 i.2 b * X (some (2, b))] i.1
   let δ := MvPolynomial.mkDerivation ℚ D
@@ -103,7 +103,7 @@ theorem exists_bounded_logDeriv_poly (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN : 
     (hDegAdd.mul ((((hDegreeBound _ fun η => ((s2 η).shiftDerivation s1).mono (by omega)).mul (hTwoDeg.pow g)).mono (by omega)).sub2 (hIterDeg.mul hIterDeg))).mono
       (by omega),
     fun τ hτ e z0 z v hOneLeZ2 => ?_⟩
-  have dvd_of_hat_eq_zero : bound_of_combined_polynomial_families M τ c₀ ≠ 0 := fun x => z0 (e.le x)
+  have dvd_of_hat_eq_zero : thetaConstantAtLevel M τ c₀ ≠ 0 := fun x => z0 (e.le x)
   have hDetNe22 := (levelTheta_zero_eq_nullValue τ c₀).trans_ne dvd_of_hat_eq_zero
   let ξ : ℂ → _ := fun s => auxValues M τ c₀ (totalCost M τ c₀ 0 v) fun e => thetaAtIndex M τ e (0 + s • v) / thetaAtIndex M τ c₀ (0 + s • v)
   let Q : (_ → MvPolynomial _ ℚ) → ℂ → ℂ := fun G s => ∑ η, ex (1 / (8 * M ^ 2)) ^ n η *
@@ -116,7 +116,7 @@ theorem exists_bounded_logDeriv_poly (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN : 
       iterate 3 exact (hasDerivAt_const s _).congr_deriv (map_zero _).symm
       refine (hasDerivAt_theta_ratio hτ v a c).congr_deriv ((hD τ hτ e z0 _ v (totalCost M τ c₀ 0 v) a c).trans (Eq.trans ?_ (map_sum _ _ _).symm))
       exact Finset.sum_congr rfl fun b _ => by rw [map_mul, MvPolynomial.aeval_X]; rfl) _).const_mul _
-  have q : Q F = fun s => 2 ^ g * bound_of_combined_polynomial_families M τ c₀ ^ 2 / thetaAtIndex M τ c₁ z ^ 2 * (thetaAtIndex M τ c₁ (z + s • v) * thetaAtIndex M τ c₁ (z + -s • v)) /
+  have q : Q F = fun s => 2 ^ g * thetaConstantAtLevel M τ c₀ ^ 2 / thetaAtIndex M τ c₁ z ^ 2 * (thetaAtIndex M τ c₁ (z + s • v) * thetaAtIndex M τ c₁ (z + -s • v)) /
       thetaAtIndex M τ c₀ (0 + s • v) ^ 2 := funext fun s => by
     simp only [Q, F, map_mul, MvPolynomial.aeval_X]
     refine (H τ hτ z (0 + s • v) _ (thetaAtIndex M τ c₀ (0 + s • v))).trans ?_
@@ -143,8 +143,8 @@ open Matrix Complex Filter Topology Siegel2 Siegel2.GaloisActionOnDomainPoints S
 open Real (posLog)
 variable {g M : ℕ}
 theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ siegelProof g, ∀ (k : Type) [Field k] (φ : k →+* ℂ) (c₀ c₁ : LayeredIndex g M) z
-    (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (E : ℝ) (ζ : k), φ ζ = ex (1 / (8 * M ^ 2)) → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → thetaAtIndex M τ c₁ z ≠ 0 →
-    (∀ c, φ (u c) = ratio_const_of_sq_eq M c₀ τ c ∧ φ (x c) = thetaAtIndex M τ c z / thetaAtIndex M τ c₁ z ∧ v (x c) ≤ 1 ∧ v (u c) ≤ E ∧ v (u c)⁻¹ ≤ E) →
+    (u x : LayeredIndex g M → k) (v : AbsoluteValue k ℝ) (E : ℝ) (ζ : k), φ ζ = ex (1 / (8 * M ^ 2)) → thetaConstantAtLevel M τ c₀ ≠ 0 → thetaAtIndex M τ c₁ z ≠ 0 →
+    (∀ c, φ (u c) = valueRatio M c₀ τ c ∧ φ (x c) = thetaAtIndex M τ c z / thetaAtIndex M τ c₁ z ∧ v (x c) ≤ 1 ∧ v (u c) ≤ E ∧ v (u c)⁻¹ ≤ E) →
     1 ≤ E → (∀ p q, v (p + q) ≤ E * max (v p) (v q)) → v 2⁻¹ ≤ E → ∃ A : Matrix (LayeredIndex g M) (LayeredIndex g M) k,
       (∀ b c, v (A b c) ≤ E ^ (g + g + 7 + 2 * Fintype.card (SymplecticIndex g → Fin 2))) ∧
       ∀ w b, totalCost M τ c₀ 0 w b = ∑ c, φ (A b c) * totalCost M τ c₁ z w c := by
@@ -160,17 +160,17 @@ theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ s
       rw [← map_pow, φ.injective (a₁ := ζ ^ _) (a₂ := 1) (by
         rw [map_pow, hζ, ex_pow, map_one]; exact (congrArg ex (by push_cast; field_simp)).trans (ex_intCast 1)), map_one]),
       one_pow, pow_zero]
-  choose q cartanForm_map_one complement_mul_add using fun a b => weightLevelSet h4 h hτ (hCardEq7 a + hCardEq7 b + hCardEq7 c₀)
+  choose q cartanForm_map_one complement_mul_add using fun a b => weightLevelSet h4 h hτ (liftToIntegerVector a + liftToIntegerVector b + liftToIntegerVector c₀)
   choose n p H using fun a b => theta_addition_formula h4 h a b (q a b) c₀ (complement_mul_add a b)
   replace H := fun a b t => (Finset.sum_congr rfl fun _ _ => mul_right_comm _ _ _).trans
     (H a b τ hτ t z (thetaAtIndex M τ c₁ t) (thetaAtIndex M τ c₁ z))
-  obtain ⟨y, hy⟩ : ∃ y : LayeredIndex g M → k, ∀ a, φ (y a) = 2 ^ g * thetaAtIndex M τ a (z + z) * bound_of_combined_polynomial_families M τ c₀ ^ 3 / thetaAtIndex M τ c₁ z ^ 4 :=
+  obtain ⟨y, hy⟩ : ∃ y : LayeredIndex g M → k, ∀ a, φ (y a) = 2 ^ g * thetaAtIndex M τ a (z + z) * thetaConstantAtLevel M τ c₀ ^ 3 / thetaAtIndex M τ c₁ z ^ 4 :=
     ⟨fun a => (u (q a c₀))⁻¹ * ∑ η, ζ ^ n a c₀ η * (x (p a c₀ η 2) * x (p a c₀ η 3)) * (x (p a c₀ η 0) * x (p a c₀ η 1)),
       fun a => by
         have := cartanForm_map_one a c₀
-        simp only [map_mul, map_inv₀, map_sum, map_pow, hu, hx, hζ, H, sub_self, levelTheta_zero_eq_nullValue, ratio_const_of_sq_eq]
+        simp only [map_mul, map_inv₀, map_sum, map_pow, hu, hx, hζ, H, sub_self, levelTheta_zero_eq_nullValue, valueRatio]
         field_simp⟩
-  obtain ⟨n', p', D⟩ := theta_addition_formula2 (.trans ⟨2, rfl⟩ h4) h (a := hCardEq7 c₁) (b := hCardEq7 c₁) (c := hCardEq7 c₁) (d := -hCardEq7 c₁) (s := hCardEq7 c₁)
+  obtain ⟨n', p', D⟩ := theta_addition_formula2 (.trans ⟨2, rfl⟩ h4) h (a := liftToIntegerVector c₁) (b := liftToIntegerVector c₁) (c := liftToIntegerVector c₁) (d := -liftToIntegerVector c₁) (s := liftToIntegerVector c₁)
     (add_neg_cancel_right _ _)
   replace D := D τ hτ z z z (-z) (-z) (by ring)
   simp only [levelTheta_neg, add_neg_cancel, neg_zero, levelTheta_zero_eq_nullValue, ← neg_add, neg_neg] at D
@@ -178,7 +178,7 @@ theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ s
     rw [map_one, ← div_self (mul_ne_zero (pow_ne_zero g two_ne_zero) (mul_ne_zero (mul_ne_zero (mul_ne_zero hOneLeZ2 hOneLeZ2) hOneLeZ2) hOneLeZ2)),
       map_sum, eq_comm, div_eq_iff (by simpa using hOneLeZ2), Finset.sum_mul]
     refine D.trans (Finset.sum_congr rfl fun η _ => ?_)
-    simp only [map_mul, map_inv₀, map_pow, map_ofNat, hu, hy, hζ, ratio_const_of_sq_eq, inv_pow, pow_add]
+    simp only [map_mul, map_inv₀, map_pow, map_ofNat, hu, hy, hζ, valueRatio, inv_pow, pow_add]
     field_simp)
   have : Nonempty (LayeredIndex g M) := ⟨c₀⟩
   obtain ⟨a, ha⟩ := Finite.exists_max fun a => v (y a)
@@ -196,20 +196,20 @@ theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ s
     AbsBoundedByPow.mono h1 (bi'.mul (AbsBoundedByPow.add h1 hA (AbsBoundedByPow.mono h1 ((bi _).mul (bL b c)) (by omega)) (((bi _).mul (bu b)).mul (bL c₀ c)).neg2))
       (by omega), fun w b => ?_⟩
   have hDetNe22 := (levelTheta_zero_eq_nullValue τ c₀).trans_ne z0
-  have := deriv_relation_at_zero (κ := ratio_const_of_sq_eq M c₀ τ (q a b)) (κ' := ratio_const_of_sq_eq M c₀ τ (q a c₀)) (hasDerivAt_ratio_zero hτ w hDetNe22 b)
+  have := deriv_relation_at_zero (κ := valueRatio M c₀ τ (q a b)) (κ' := valueRatio M c₀ τ (q a c₀)) (hasDerivAt_ratio_zero hτ w hDetNe22 b)
     (hasDerivAt_quadratic_sum _ (p a b · 0) (p a b · 1) (hasDerivAt_ratio_zero hτ w hOneLeZ2)) (hasDerivAt_quadratic_sum _ (p a c₀ · 0) (p a c₀ · 1) (hasDerivAt_ratio_zero hτ w hOneLeZ2)) (by
       filter_upwards [eventually_ne_zero_along_line hτ w hOneLeZ2, eventually_ne_zero_along_line hτ w hDetNe22] with s c d
-      rw [H a b, H a c₀, add_sub_cancel_left, zero_add, ratio_const_of_sq_eq, ratio_const_of_sq_eq]
+      rw [H a b, H a c₀, add_sub_cancel_left, zero_add, valueRatio, valueRatio]
       rw [zero_add] at d
       field_simp)
   rw [H a c₀] at this
-  simp only [zero_smul, add_zero, sub_self, levelTheta_zero_eq_nullValue, ratio_const_of_sq_eq] at this
+  simp only [zero_smul, add_zero, sub_self, levelTheta_zero_eq_nullValue, valueRatio] at this
   have hPhiNe := (map_ne_zero φ).2 hyaNe
-  have e : 2 ^ g * (thetaAtIndex M τ a (z + z) * bound_of_combined_polynomial_families M τ c₀ * bound_of_combined_polynomial_families M τ (q a c₀) * bound_of_combined_polynomial_families M τ c₀) / (thetaAtIndex M τ c₁ z ^ 2 * thetaAtIndex M τ c₁ z ^ 2) =
-      φ (y a) * (bound_of_combined_polynomial_families M τ (q a c₀) / bound_of_combined_polynomial_families M τ c₀) := by rw [hy]; field_simp
+  have e : 2 ^ g * (thetaAtIndex M τ a (z + z) * thetaConstantAtLevel M τ c₀ * thetaConstantAtLevel M τ (q a c₀) * thetaConstantAtLevel M τ c₀) / (thetaAtIndex M τ c₁ z ^ 2 * thetaAtIndex M τ c₁ z ^ 2) =
+      φ (y a) * (thetaConstantAtLevel M τ (q a c₀) / thetaConstantAtLevel M τ c₀) := by rw [hy]; field_simp
   rw [e] at this
   simp only [L, of_apply, map_mul, map_add, map_neg, map_inv₀, map_ratioScalar, map_pow, hu, hx, hζ, mul_assoc, add_mul, neg_mul,
-    ← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_neg_distrib, ratio_const_of_sq_eq]
+    ← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_neg_distrib, valueRatio]
   rw [← (inv_mul_eq_iff_eq_mul₀ (div_ne_zero (cartanForm_map_one a c₀) z0)).2 this]
   have := cartanForm_map_one a b
   have := cartanForm_map_one a c₀
@@ -381,8 +381,8 @@ end MixedShimura2.growthMultiplier
 end
 namespace ZilberPink3.H
 open Siegel2 MixedShimura2 MixedShimura2.Special2 MixedShimura2.IsKeyConsistent
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
-theorem card_and_scale_le_tower {g M R : ℕ} (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) : 80 ≤ slotDegree 3 R ∧ g ≤ slotDegree 3 R ∧ 8 * M ^ 2 ≤ slotDegree 3 R ∧
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
+theorem card_and_scale_le_tower {g M R : ℕ} (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hM : M ≤ R) : 80 ≤ slotDegree 3 R ∧ g ≤ slotDegree 3 R ∧ 8 * M ^ 2 ≤ slotDegree 3 R ∧
     Fintype.card (LayeredIndex g M) ≤ slotDegree 3 R ∧ Fintype.card (SymplecticIndex g → Fin 2) ≤ slotDegree 3 R ∧ 80 * slotDegree 3 R ≤ slotDegree 5 R :=
   have a : 80 ≤ slotDegree 3 R := le_trans (by norm_num) (hR.slotDegree 3)
   have i : Le 1 R (Fintype.card (SymplecticIndex g)) := (Le.pairSub hg).card_fin2.card_sum2 (Le.pairSub hg).card_fin2
@@ -393,12 +393,12 @@ theorem bounded_polys_statement_holds : ThetaNullRelationsExist := fun g M R h4 
   choose D s a using exists_bounded_transfer_polys h4 h (le_trans (by norm_num) a1) a2 a3 hIterTwoPow hMidBound3 Z c₀
   choose W t b using exists_bounded_logDeriv_poly h4 h (le_trans (by norm_num) a1) a2 a3 hIterTwoPow hMidBound3 Z c₀
   refine ⟨D, W, fun c => ⟨(t c).mono hFinalBound10, fun x y => (s c x y).mono (by omega)⟩, fun τ p q u => ?_⟩
-  unfold ResidueBox.ThetaDerivativePolynomialIdentities derivation_div_self_sub two_pow_d_le_D
+  unfold ResidueBox.ThetaDerivativePolynomialIdentities thetaRatioDirectionalDeriv thetaDirectionalDerivLogDeriv
   rw [thetaFun_eq]
   exact fun c z v w => ⟨a c τ p q u z v 0 w, b c τ p q u z v w⟩
 theorem exists_matrix_bounded_by_power : DerivativeCoefficientExpansion := fun g M R h4 h hR hg hM τ hτ k c₀ c₁ z u x v E hζ => by
   obtain ⟨a1, a2, -, -, hMidBound3, hFinalBound10⟩ := card_and_scale_le_tower hR hg hM
-  unfold derivation_div_self_sub
+  unfold thetaRatioDirectionalDeriv
   rw [thetaFun_eq]
   exact fun p q U h2 y => (IsKeyConsistent.exists_matrix_bounded_by_power h4 h τ hτ k (algebraMap k ℂ) c₀ c₁ z u x v E ⟨_, hζ⟩ rfl p q y U.1 U.2 h2).imp fun A w =>
     ⟨fun b c => (w.1 b c).trans (pow_le_pow_right₀ U.1 (by omega)), w.2⟩

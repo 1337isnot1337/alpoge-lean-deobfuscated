@@ -17,19 +17,19 @@ def copyIndex : M.X.presheaf.stalk (genericPoint M.X) ⟶ .of F := CommRingCat.o
 def point2 : Spec (.of F) ⟶ M.X :=
   Spec.map (copyIndex M) ≫ M.X.fromSpecStalk (genericPoint M.X)
 
-def compare_of_coordinate_dependence (y : M.X) : M.X.presheaf.stalk y ⟶ .of F :=
+def stalkToField (y : M.X) : M.X.presheaf.stalk y ⟶ .of F :=
   M.X.presheaf.stalkSpecializes ((genericPoint_spec M.X).specializes trivial) ≫
     copyIndex M
 
-theorem stalkToField_apply (y : M.X) (a : M.X.presheaf.stalk y) : compare_of_coordinate_dependence M y a = M.ι (algebraMap _ _ a) := rfl
+theorem stalkToField_apply (y : M.X) (a : M.X.presheaf.stalk y) : stalkToField M y a = M.ι (algebraMap _ _ a) := rfl
 
-theorem spec_stalkToField_comp (y : M.X) : Spec.map (compare_of_coordinate_dependence M y) ≫ M.X.fromSpecStalk y = point2 M := by
-  rw [compare_of_coordinate_dependence, Spec.map_comp, Category.assoc, Scheme.SpecMap_stalkSpecializes_fromSpecStalk, point2]
+theorem spec_stalkToField_comp (y : M.X) : Spec.map (stalkToField M y) ≫ M.X.fromSpecStalk y = point2 M := by
+  rw [stalkToField, Spec.map_comp, Category.assoc, Scheme.SpecMap_stalkSpecializes_fromSpecStalk, point2]
 
-theorem mem_local_ring_iff_exists_stalk_element {y : M.X} {x : F} : x ∈ M.CoordPolynomial y ↔ ∃ a, compare_of_coordinate_dependence M y a = x := by
+theorem mem_local_ring_iff_exists_stalk_element {y : M.X} {x : F} : x ∈ M.CoordPolynomial y ↔ ∃ a, stalkToField M y a = x := by
   simp [ProperIntegralModel.CoordPolynomial, localRing2, ← stalkToField_apply]
 
-theorem stalkToField_injective (y : M.X) : Function.Injective (compare_of_coordinate_dependence M y) :=
+theorem stalkToField_injective (y : M.X) : Function.Injective (stalkToField M y) :=
   M.ι.injective.comp (IsFractionRing.injective (M.X.presheaf.stalk y) M.X.functionField)
 
 def ev {U : M.X.Opens} (h : genericPoint M.X ∈ U) : Γ(M.X, U) ⟶ .of F :=
@@ -82,7 +82,7 @@ theorem stalk_compat_iff_comp_eq {F' : Type} [Field F'] (i : F →+* F') (M' : P
 def HasCenter (W : ValuationSubring F) (y : M.X) : Prop := InvClosedOnUnits W (M.CoordPolynomial y : Set F)
 
 theorem exists_valuation_with_center (y : M.X) : ∃ W, HasCenter M W y := by
-  let A : LocalSubring F := .range (compare_of_coordinate_dependence M y).hom
+  let A : LocalSubring F := .range (stalkToField M y).hom
   obtain ⟨W, hW⟩ := A.exists_le_valuationSubring
   obtain ⟨h, hl⟩ := LocalSubring.le_def.1 hW
   have e : ∀ x, x ∈ M.CoordPolynomial y ↔ x ∈ A.toSubring := fun x => by

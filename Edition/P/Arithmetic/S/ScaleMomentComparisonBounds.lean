@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 theorem perturbed_three_eighths_le_two_fifths {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 / 400) : (1 + η) ^ 2 * (3 / 8 + 3 * η) ≤ 2 / 5 := by
   have e2 : η * η ≤ η / 400 := by nlinarith
@@ -44,15 +44,15 @@ theorem scaleMomentBounds_holds : AckermannAndIntervalFirstMomentBounds := by
     hEtaPos hEtaLtQuarter hLogPowPos
   have hΛ : ∀ l ∈ W.Λ, 0 < l := fun l hl => by have := (hmem l hl).1; linarith
   have hX := CoordinateModels.FrameApproximation.second_window_moment_bounds hEtaPos hEtaLtQuarter hΛ
-  have hk : ackermannBound2 W.J W.Λ = ∑ l ∈ geometricGrid (1 / 2) (etaOfScale W.J) (Real.log W.J ^ W.b),
-      PrimeCoordinates.lo (etaOfScale W.J) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale W.J) := rfl
+  have hk : quadraticScaleSum W.J W.Λ = ∑ l ∈ geometricGrid (1 / 2) (etaOfScale W.J) (Real.log W.J ^ W.b),
+      PrimeCoordinates.lo (etaOfScale W.J) l ^ 2 * PrimeCoordinates.windowLogWidth (etaOfScale W.J) := rfl
   rw [← hk] at hs
-  replace hX : ackermannBound2 W.J W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ∧
-      CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ≤ (1 + etaOfScale W.J) ^ 2 * ackermannBound2 W.J W.Λ := hX
+  replace hX : quadraticScaleSum W.J W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ∧
+      CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ≤ (1 + etaOfScale W.J) ^ 2 * quadraticScaleSum W.J W.Λ := hX
   have hCeilGe : Real.log W.J ^ W.b ≤ ((ceilLogPow W.b W.J : ℕ) : ℝ) := log_pow_le_ceil
   have hCeilLt : ((ceilLogPow W.b W.J : ℕ) : ℝ) < Real.log W.J ^ W.b + 1 := Nat.ceil_lt_add_one hLogPowPos.le
   set L := Real.log W.J ^ W.b with hL
-  set K := ackermannBound2 W.J W.Λ with hK
+  set K := quadraticScaleSum W.J W.Λ with hK
   set X := CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ with hDef8
   set η := etaOfScale W.J with hEtaDef
   set lam := ((ceilLogPow W.b W.J : ℕ) : ℝ) with hLamLowerBound

@@ -47,11 +47,11 @@ theorem shift_relations_of_model : SmoothnessLaws → OperatorPerturbationIdenti
     exact Finset.sum_congr rfl fun i _ => by rw [← (L.pm i ζ).2.2.2, ← mul_neg, neg_sub]
   · simp only [SectionHilbertModel.D, SectionHilbertModel.A, map_add, mul_add, Finset.sum_add_distrib, add_sub_right_comm]
   · simp only [SectionHilbertModel.D', SectionHilbertModel.A', map_add, L.add', mul_add, Finset.sum_add_distrib, add_sub_right_comm]
-  · rw [SectionHilbertModel.D, SectionHilbertModel.A, sub_mul, mul_sub, ← add_sub_add_comm, anticommutator_sum_mul_of_commute_right fun _ => (L.em _ _).2.2.1, anticommutator_sum_mul_of_commute_right fun _ => (L.f670928 _ _).2.2.2]
+  · rw [SectionHilbertModel.D, SectionHilbertModel.A, sub_mul, mul_sub, ← add_sub_add_comm, anticommutator_sum_mul_of_commute_right fun _ => (L.em _ _).2.2.1, anticommutator_sum_mul_of_commute_right fun _ => (L.ep_commute _ _).2.2.2]
     simp [M.isActiveSlot.isActiveSlot]
   · rw [SectionHilbertModel.D, SectionHilbertModel.A, LinearMap.sub_apply, LinearMap.sum_apply, LinearMap.sum_apply, map_sub, map_sum, map_sum]
     refine sub_eq_zero.2 ((Finset.sum_eq_zero fun i _ => M.evalELeft i _).trans (Finset.sum_eq_zero fun i _ => ?_).symm)
-    rw [(L.f670928 _ _).2.1.eq]
+    rw [(L.ep_commute _ _).2.1.eq]
     simp [SectionHilbertModel.p', M.evalCRight]
 
 end SmoothHypersurfaces2.OperatorModel

@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes norm and distance formulas for box addition, expresses geodesics and inductive
-means through box sums and proves associativity on flat subcones.
+In complete CAT(0) metric cones, proves norm, pairing, and distance laws for ⊞₂,
+writes geodesics and runningMean via box sums, and proves FlatSubcone associativity.
 -/
 
 module
@@ -21,7 +21,7 @@ theorem half_mem_Icc : (1 / 2 : ℝ) ∈ Set.Icc (0:ℝ) 1 := by norm_num
 
 theorem box_comm (x y : X) : x ⊞₂ y = y ⊞₂ x := by rw [box, box, mid_comm]
 
-theorem inner_box_left_of_compatible (z x y : X) : pairing2 z x + pairing2 z y ≤ pairing2 z (x ⊞₂ y) := by
+theorem inner_add_le_inner_box (z x y : X) : pairing2 z x + pairing2 z y ≤ pairing2 z (x ⊞₂ y) := by
   have h := geodesic_concave_inner z x y _ half_mem_Icc
   rw [box, inner_smul_right2, mid, NNReal.coe_ofNat]
   linarith
@@ -29,7 +29,7 @@ theorem inner_box_left_of_compatible (z x y : X) : pairing2 z x + pairing2 z y �
 theorem normOf_box_sq (x y : X) : norm2 (x ⊞₂ y) ^ 2 = norm2 x ^ 2 + norm2 y ^ 2 + 2 * pairing2 x y := by
   rw [box, normOf_smul, mul_pow, mid, norm_sq_geodesic x y half_mem_Icc, NNReal.coe_ofNat]; ring
 
-theorem dist_box_eq_of_compatible (x y x' y' : X) : dist (x ⊞₂ y) (x' ⊞₂ y') ≤ dist x x' + dist y y' := by
+theorem dist_box_le_add_dist (x y x' y' : X) : dist (x ⊞₂ y) (x' ⊞₂ y') ≤ dist x x' + dist y y' := by
   have h := dist_geodesic_le x y x' y' half_mem_Icc
   rw [box, box, dist_smul_smul2, mid, mid, NNReal.coe_ofNat]
   linarith
@@ -44,12 +44,12 @@ theorem dist_self_box (x y : X) : dist x (x ⊞₂ y) = norm2 y := by
   rw [← pow_left_inj₀ dist_nonneg (normOf_nonneg y) two_ne_zero, dist_sq_eq_norm_sq_sub_inner, gram_box_self_right, normOf_box_sq]; ring
 
 theorem inner_four_point_le (x x' y y' : X) : pairing2 x y - pairing2 x' y - pairing2 x y' + pairing2 x' y' ≤ dist x x' * dist y y' := by
-  have h := normalize_to_quadric x x' y y'
+  have h := four_point_cauchy_schwarz_inequality x x' y y'
   simp only [dist_sq_eq_norm_sq_sub_inner] at h
   linarith
 
 theorem continuous_box : Continuous fun p : X × X => p.1 ⊞₂ p.2 := by
-  refine (LipschitzWith.of_dist_le_mul (K := 2) fun p q => (dist_box_eq_of_compatible _ _ _ _).trans ?_).continuous
+  refine (LipschitzWith.of_dist_le_mul (K := 2) fun p q => (dist_box_le_add_dist _ _ _ _).trans ?_).continuous
   have h₁ : dist p.1 q.1 ≤ dist p q := le_max_left _ _
   have h₂ : dist p.2 q.2 ≤ dist p q := le_max_right _ _
   rw [NNReal.coe_ofNat]
@@ -57,10 +57,10 @@ theorem continuous_box : Continuous fun p : X × X => p.1 ⊞₂ p.2 := by
 
 theorem eq_add_of_norm_le {w x y : X} (h : norm2 w ≤ norm2 (x ⊞₂ y)) (h' : norm2 (x ⊞₂ y) ^ 2 ≤ pairing2 w x + pairing2 w y) : w = x ⊞₂ y := by
   have h₁ := pow_le_pow_left₀ (normOf_nonneg w) h 2
-  have h₂ := inner_box_left_of_compatible w x y
-  exact eq_of_norm_le_and_sq_le_gram (by linarith)
+  have h₂ := inner_add_le_inner_box w x y
+  exact eq_of_norm_sq_add_le_two_pairing (by linarith)
 
-theorem eq_box_of_norm_sq_le_and_gram_le {w x y : X} (h : norm2 w ^ 2 ≤ norm2 (x ⊞₂ y) ^ 2) (h' : norm2 (x ⊞₂ y) ^ 2 ≤ pairing2 w x + pairing2 w y) :
+theorem eq_box_of_norm_sq_le_and_le_pairing_add {w x y : X} (h : norm2 w ^ 2 ≤ norm2 (x ⊞₂ y) ^ 2) (h' : norm2 (x ⊞₂ y) ^ 2 ≤ pairing2 w x + pairing2 w y) :
     w = x ⊞₂ y := eq_add_of_norm_le (le_of_sq_le_sq h (normOf_nonneg _)) h'
 
 theorem smul_box (a : ℝ≥0) (x y : X) : a • (x ⊞₂ y) = a • x ⊞₂ a • y := by
@@ -80,7 +80,7 @@ theorem geodesic_eq_smul_box (x y : X) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) 
   have hn : norm2 ((1 - t).toNNReal • x ⊞₂ t.toNNReal • y) ^ 2 =
       (1 - t) ^ 2 * norm2 x ^ 2 + t ^ 2 * norm2 y ^ 2 + 2 * t * (1 - t) * pairing2 x y := by
     rw [normOf_box_sq, normOf_smul, normOf_smul, inner_smul_smul, h₁, h₂]; ring
-  refine eq_box_of_norm_sq_le_and_gram_le (by rw [hn, norm_sq_geodesic x y ht]) ?_
+  refine eq_box_of_norm_sq_le_and_le_pairing_add (by rw [hn, norm_sq_geodesic x y ht]) ?_
   have hx := mul_le_mul_of_nonneg_left (geodesic_concave_inner x x y t ht) (sub_nonneg.2 ht.2)
   have hy := mul_le_mul_of_nonneg_left (geodesic_concave_inner y x y t ht) ht.1
   rw [inner_self] at hx hy
@@ -99,25 +99,25 @@ theorem gram_box_smul_self (V x : X) (s : ℝ≥0) : pairing2 V (x ⊞₂ s • 
 theorem box_smul_box_smul_add (V x : X) (s r : ℝ≥0) : x ⊞₂ s • V ⊞₂ r • V = x ⊞₂ (s + r) • V := by
   have hn : norm2 (x ⊞₂ (s + r) • V) ^ 2 = norm2 x ^ 2 + (s + r) ^ 2 * norm2 V ^ 2 + 2 * (s + r) * pairing2 V x := by
     rw [normOf_box_sq, normOf_smul, inner_smul_right2, inner_comm x, NNReal.coe_add]; ring
-  refine eq_box_of_norm_sq_le_and_gram_le (le_of_eq ?_) ?_
+  refine eq_box_of_norm_sq_le_and_le_pairing_add (le_of_eq ?_) ?_
   · rw [hn, normOf_box_sq, normOf_box_sq, normOf_smul, normOf_smul, inner_smul_right2, inner_smul_right2, inner_comm _ V, inner_comm _ V,
       gram_box_smul_self]
     ring
-  · have hx := inner_box_left_of_compatible x (x ⊞₂ s • V) (r • V)
+  · have hx := inner_add_le_inner_box x (x ⊞₂ s • V) (r • V)
     rw [gram_box_self_right, inner_smul_right2, inner_smul_right2, inner_comm x V] at hx
     rw [hn, inner_smul_right2, inner_comm (_ ⊞₂ _) x, inner_comm (_ ⊞₂ _) V, gram_box_smul_self, gram_box_smul_self, NNReal.coe_add]
     linarith
 
 theorem antitone_dist_box_smul (V x y : X) : Antitone fun t : ℝ≥0 => dist (x ⊞₂ t • V) (y ⊞₂ t • V) := fun s t hst => by
   obtain ⟨r, rfl⟩ := exists_add_of_le hst
-  simpa only [box_smul_box_smul_add, dist_self, add_zero] using dist_box_eq_of_compatible (x ⊞₂ s • V) (r • V) (y ⊞₂ s • V) (r • V)
+  simpa only [box_smul_box_smul_add, dist_self, add_zero] using dist_box_le_add_dist (x ⊞₂ s • V) (r • V) (y ⊞₂ s • V) (r • V)
 
 theorem sum_inner_le_inner_sum (z : X) (x : ℕ → X) (n : ℕ) : ∑ i ∈ Finset.range n, pairing2 z (x i) ≤ pairing2 z (boxSum x n) := by
   induction n with
   | zero => simp [boxSum, inner_zero_right2]
   | succ n ih =>
     rw [Finset.sum_range_succ, boxSum]
-    exact (add_le_add_left ih _).trans (inner_box_left_of_compatible _ _ _)
+    exact (add_le_add_left ih _).trans (inner_add_le_inner_box _ _ _)
 
 theorem inductiveMean_eq_inv_smul_sum (x : ℕ → X) (n : ℕ) : runningMean x n = ((n : ℝ≥0) + 1)⁻¹ • boxSum x (n + 1) := by
   induction n with
@@ -148,7 +148,7 @@ theorem box_assoc_of_flat_subcone (h : FlatSubcone K) (hx : x ∈ K) (hy : y ∈
     rw [normOf_box_sq, normOf_box_sq, normOf_box_sq, normOf_box_sq, inner_comm _ z, h.add x hx y hy z hz, h.add y hy z hz x hx,
       inner_comm z x, inner_comm z y]
     ring
-  refine eq_box_of_norm_sq_le_and_gram_le hn.le (le_of_eq ?_)
+  refine eq_box_of_norm_sq_le_and_le_pairing_add hn.le (le_of_eq ?_)
   have hw := h.box _ hxy z hz
   rw [← hn, h.add y hy z hz _ hw, ← add_assoc, ← h.add x hx y hy _ hw, ← h.add _ hxy z hz _ hw, inner_self]
 

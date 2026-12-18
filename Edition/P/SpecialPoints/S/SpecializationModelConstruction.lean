@@ -21,7 +21,7 @@ theorem minpoly_nat_degree_le_finrank_of_mem {K L : Type} [Field K] [Field L] [A
     {a : L} (ha : a ∈ E) : (minpoly K a).natDegree ≤ Module.finrank K E := by
   have := minpoly.natDegree_le (A := K) (⟨a, ha⟩ : E)
   rwa [IntermediateField.minpoly_eq] at this
-theorem succ_mul_le_tower_one (hX : GrowthBounds.ContainsSpecialLinear2 X) : (X + 1) * X ≤ E 1 X := tower_bound_of_le hX
+theorem succ_mul_le_tower_one (hX : GrowthBounds.ScaleAtLeast65536 X) : (X + 1) * X ≤ E 1 X := tower_bound_of_le hX
 theorem weight_le_finrank_adjoin (hT : IsTranscendenceBasis ℚ T) (i : Fin m) :
     indexWeight T (N * ξ i) ≤ Module.finrank (baseKernel T) (IntermediateField.adjoin (baseKernel T) (Set.range ξ)) := by
   have := hT.isAlgebraic_field
@@ -29,7 +29,7 @@ theorem weight_le_finrank_adjoin (hT : IsTranscendenceBasis ℚ T) (i : Fin m) :
   have q := IntermediateField.subset_adjoin (baseKernel T) _ (Set.mem_range_self (f := ξ) i)
   generalize IntermediateField.adjoin (baseKernel T) (Set.range ξ) = F at *
   exact minpoly_nat_degree_le_finrank_of_mem (K := baseKernel T) (E := F) (F.mul_mem (F.natCast_mem N) q)
-theorem model_scaled_coord_integral (hX : GrowthBounds.ContainsSpecialLinear2 X) (M : ImportedModel S X Z T ξ ev N) (i : Fin m) : Condition T (N * ξ i) (E 1 X) :=
+theorem model_scaled_coord_integral (hX : GrowthBounds.ScaleAtLeast65536 X) (M : ImportedModel S X Z T ξ ev N) (i : Fin m) : Condition T (N * ξ i) (E 1 X) :=
   Condition.mono (block_statements_of_torsion_inputs (T := T) (a := N * ξ i) (Y := X) M.basis (M.hs i) (le_trans (weight_le_finrank_adjoin M.basis i) M.rank)) (succ_mul_le_tower_one hX)
 theorem exists_poly_expressing_basis (M : ImportedModel S X Z T ξ ev N) (e : κ ≃ Fin m) (i : Fin r) : ∃ f : MvPolynomial κ ℤ, Height3.productCoeff f X ∧ aeval (fun i => ξ (e i)) f = T i :=
   let ⟨f, a, b⟩ := M.poly i
@@ -39,10 +39,10 @@ theorem tower_one_le_nested_bound {k c R : ℕ} (l : c ≤ R) (h : X ≤ E ((k +
   have := Nat.mul_le_mul (show k + 7 + c + 2 ≤ k + R + 9 by omega) l
   refine (E_mono 1 h).trans ((E_comp _ _ _).trans_le (E_mono_index ?_ _))
   rw [mul_add_one]; omega
-theorem eq_zero_of_val_eq_zero_small {k : ℕ} (hX : GrowthBounds.ContainsSpecialLinear2 X) (M : ImportedModel S X (E (k + 7) X) T ξ ev N) {i : ℕ} (l : i ≤ k + 5) (a : L)
+theorem eq_zero_of_val_eq_zero_small {k : ℕ} (hX : GrowthBounds.ScaleAtLeast65536 X) (M : ImportedModel S X (E (k + 7) X) T ξ ev N) {i : ℕ} (l : i ≤ k + 5) (a : L)
     (h : Condition T a (E i (E 1 X))) : val ev a = 0 → a = 0 :=
   eq_zero_of_independent_values ((hX.E 1).E i) (indep_mono3 M.indep (by rw [E_comp, E_comp]; exact E_mono_index (by omega) _)) a h
-theorem exists_good_specialization {s : κ → ℂ} {ξ : κ → L} (hX : GrowthBounds.ContainsSpecialLinear2 X) (hT : IsTranscendenceBasis ℚ T) (hPos13 : 0 < N) (hNPos4 : N ≤ X) (r1 : r ≤ X)
+theorem exists_good_specialization {s : κ → ℂ} {ξ : κ → L} (hX : GrowthBounds.ScaleAtLeast65536 X) (hT : IsTranscendenceBasis ℚ T) (hPos13 : 0 < N) (hNPos4 : N ≤ X) (r1 : r ≤ X)
     (c : Fintype.card κ ≤ X) (int : ∀ i, Condition T (N * ξ i) X) (right_base_of_compatible_forms : ∀ i, ∃ f : MvPolynomial κ ℤ, Height3.productCoeff f X ∧ aeval ξ f = T i)
     (v : (fun i => val ev (ξ i)) = s) (g : ∀ a, Condition T a Z → val ev a = 0 → a = 0)
     (g' : ∀ a, Condition T a (E 1 (E 1 (E 1 (E 1 X)))) → val ev a = 0 → a = 0) : ∃ G pt, G.n = r ∧ BoundedSpecialization2 s G pt X Z := by
@@ -58,13 +58,13 @@ theorem exists_good_specialization {s : κ → ℂ} {ξ : κ → L} (hX : Growth
     eval_eq_zero_of_specialization_eq_zero hX c hPos13 hNPos4 int g' hj
   exact ⟨⟨r, L, j, T, ξ, N, hT, hPos13, fun i => (int i).mem_of_mem_polyImage, p1⟩, ev, rfl, ⟨r1, hNPos4⟩, int, p2, fun _ => rfl, g, rel, alg⟩
 
-theorem importedHeightGapProof : boundedSpecializationExists := by
+theorem bounded_specialization_exists : boundedSpecializationExists := by
   intro κ _ s k R hR c
-  replace hR : GrowthBounds.ContainsSpecialLinear2 R := hR
+  replace hR : GrowthBounds.ScaleAtLeast65536 R := hR
   obtain ⟨e⟩ : Nonempty (κ ≃ Fin (Fintype.card κ)) := ⟨Fintype.equivFin κ⟩
   obtain ⟨r, X, L, _, _, _, T, ξ, ev, N, hNSpec, hNBound, hNAux, M⟩ := exists_model_for_points _ (k + 7) (s ∘ e.symm) R hR
   have h₀ := hR.mono hNBound
-  have b : 2 ^ X ≤ E 1 X := cross_layer_cons_zero h₀ (Le.pow (j := 97) .discriminant_estimates_le_bound (.pairSub le_rfl))
+  have b : 2 ^ X ≤ E 1 X := le_E_one_of_Le h₀ (Le.pow (j := 97) .discriminant_estimates_le_bound (.pairSub le_rfl))
   have l := hNBound.trans (le_E 1 X)
   have hIterE : E 1 (E 1 (E 1 (E 1 (E 1 X)))) = E 4 (E 1 X) := by simp only [E_comp]
   obtain ⟨G, pt, q, g⟩ := exists_good_specialization (s := s) (ξ := fun i => ξ (e i)) (ev := ev) (h₀.E 1) M.basis M.pos (M.le.trans b) (hNSpec.trans (c.trans l))

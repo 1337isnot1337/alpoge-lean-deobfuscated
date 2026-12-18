@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a three-point support limit from an opposing grading pair and bounds its
-approximation by inverse torus action with error 3 divided by pᴰ.
+Given atomless N.up and value y at 1, discretize the grading. Binomial operators shift steps by
+at most i/p^j, leading to an inverse torus approximation at t^(p^D) with error at most 3/p^D.
 -/
 
 module
@@ -23,18 +23,18 @@ variable {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure p)
 def gradingThreePointLimit (N : GradingRep M) (y : M.F) (s : OnePoint (PrimeFieldClosure p)) : M.F :=
     supportFiberLimit p (threePoints p) (threePointFun N.up y N.down2) s
 
-variable (law_basis_singleton_zero : ∀ a, N.up.extendedGroupLaw {a} = 0) (fix : gradingThreePointLimit N y (1 : PrimeFieldClosure p) = y)
-include law_basis_singleton_zero fix
+variable (hUpNoAtoms : ∀ a, N.up.marginalMeasure {a} = 0) (fix : gradingThreePointLimit N y (1 : PrimeFieldClosure p) = y)
+include hUpNoAtoms fix
 
-theorem localPairScore (j i : ℕ) :
-    IsEigen (N.subst_computed_inputs fun a => binomialSequence (PrimeFieldClosure p) (-1)
+theorem endoShift_binomial_scaledFloor (j i : ℕ) :
+    EndoShift (N.evalCalc fun a => binomialSequence (PrimeFieldClosure p) (-1)
         (-1) i (scaledFloor p j a)) y y (i / (p : ℝ) ^ j) := fun β => by
   obtain ⟨G, -, fn, ge, lt⟩ := N.exists_grading_of_opposite (Fact.out : p.Prime).ne_zero j
-  have compl := fun a => FiniteRankModel.isCompl_step_one_sub_ceil N.of_equiv2 (law_basis_singleton_zero a)
+  have compl := fun a => FiniteRankModel.isCompl_step_neg_of_opposite N.up_down_opposite (hUpNoAtoms a)
   have hStepEq2 : ∀ l : ℤ, G.lowerTail l = N.down2.step (-(l / (p : ℝ) ^ j)) := fun l => by
     refine FiniteRankModel.eq_of_le_of_dim_le ((lt l).trans_le (iSup₂_le fun b hb => N.down2.anti (le_of_lt hb))) ?_
     linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (compl (l / (p : ℝ) ^ j)),
-        FiniteRankModel.dim_add_eq_mass_of_isCompl (ge l ▸ G.isCompl_step_of_no_atom l)]
+        FiniteRankModel.dim_add_eq_mass_of_isCompl (ge l ▸ G.isCompl_upperTail_lowerTail l)]
   let S : BinomialFiltrationBounds.AffineWeightedSystem M := ⟨N.up, N.down2, y, G, 1 / p ^ j, compl, fun l => by rw [ge, mul_one_div],
     fun l => by rw [hStepEq2, mul_one_div]⟩
   have fixed : ∀ e, S.GenericFiberDistBound (1, 1) ((p : ℝ≥0) ^ e) := fun e T => by
@@ -44,7 +44,7 @@ theorem localPairScore (j i : ℕ) :
     rwa [GradedThreePointLimits.threePointLimit_eq_genericFiber, GradedThreePointLimits.threePointLimit_prime_pow_smul,
         one_pow, show supportFiberLimit p _ _ _ = y from fix] at h
   rw [← fn, ← mul_one_div]
-  exact S.localPairScore p rfl law_basis_singleton_zero (v := (1, 1)) (by simp) fixed i β
+  exact S.endoShift_binomial p rfl hUpNoAtoms (v := (1, 1)) (by simp) fixed i β
 
 private theorem controlled_approx_torus_pow (D : ℕ) {t : (PrimeFieldClosure p)ˣ} (ht : t ≠ 1) :
     ControlledApprox ((p : ℝ≥0) ^ D • gradingThreePointLimit N y ((t : PrimeFieldClosure p) ^ p ^ D :
@@ -61,11 +61,11 @@ private theorem controlled_approx_torus_pow (D : ℕ) {t : (PrimeFieldClosure p)
     linarith [Int.ceil_lt_add_one (a - 1)]
   set b : M.F := ((p : ℝ≥0) ^ D • y).discretize 1 0 one_pos
   have hStepEq : ∀ a, b.step a = y.step (⌈a⌉ / p ^ D) := fun a => by simp [b, step]
-  have low : ∀ n, BinomialFiltrationBounds.HasShiftBound (fun l : ℤ => b.step l) n (G.subst_computed_inputs
+  have low : ∀ n, BinomialFiltrationBounds.HasShiftBound (fun l : ℤ => b.step l) n (G.diagonal
       (binomialSequence (PrimeFieldClosure p) (-1) (-1) n)) := fun n l => by
     simp only [hStepEq, Int.ceil_intCast, fn]
     rw [Int.cast_sub, Int.cast_natCast, sub_div]
-    exact localPairScore law_basis_singleton_zero fix D n _
+    exact endoShift_binomial_scaledFloor hUpNoAtoms fix D n _
   have fib : supportFiberLimit p (threePoints p) (threePointFun (GradedThreePointLimits.affineLineGrading G) b
       (GradedThreePointLimits.oppositeAffineGrading G)) (t : PrimeFieldClosure p) = unitAction (N.tor p D t)⁻¹ b :=
     GradedThreePointLimits.threePointLimit_eq_unitAction G (fun a => by rw [hStepEq, hStepEq, Int.ceil_intCast]) low t.ne_zero
@@ -117,7 +117,7 @@ theorem controlled_limit_inverse_torus (D : ℕ) (t : (PrimeFieldClosure p)ˣ) :
     push_cast
     gcongr
     norm_num
-  obtain ⟨h₁, h₂⟩ := controlled_approx_torus_pow law_basis_singleton_zero fix D ht
+  obtain ⟨h₁, h₂⟩ := controlled_approx_torus_pow hUpNoAtoms fix D ht
   refine ⟨fun a => ?_, fun a => ?_⟩
   · have := h₁ (a * p ^ D)
     rw [unitAction_step2, Filtration2.smul_step_of_ne_zero hΛ, Filtration2.smul_step_of_ne_zero hΛ, up] at this

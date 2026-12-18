@@ -20,10 +20,10 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem exists_explicit_integral_idempotent (l1 : coefficientNorm2) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) (g : ℕ) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 7 R₀ ∧
+theorem exists_explicit_integral_idempotent (l1 : coefficientNorm2) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) (g : ℕ) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 7 R₀ ∧
     ∀ (𝔥 : Lie g) τ (N : ℕ) (ε : MatrixFamily g ℚ), Siegel2.IsAdmissibleExtension 𝔥 τ →
     SpannedByBounded 𝔥.toSubmodule N → ε * ε = ε → εᵀ * J (Fin g) ℚ = J (Fin g) ℚ * ε → (∀ A ∈ 𝔥, A * ε = ε * A) →
     (∀ φ : MatrixFamily g ℚ, (∀ A ∈ 𝔥, A * φ = φ * A) → φ * ε = ε * φ) → ∃ (q : ℕ) (e : MatrixFamily g ℤ), 0 < q ∧ q ≤ (N + 2) ^ c ∧
@@ -33,7 +33,7 @@ theorem exists_explicit_integral_idempotent (l1 : coefficientNorm2) (exists_unif
   have hDimBound4 := ZilberPink3.R.card_symplectic_index_le hB₀ hg₀
   set n := Fintype.card (SymplecticIndex g)
   obtain ⟨c₂, hCTwoBound, h2⟩ := ZilberPink3.R.exists_const_mul_pow_le_pow (n + n * n + 4) (2 * (2 * c₁ + 2))
-  refine ⟨c₂ * c₁, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 6) hB₀ ?_) (by norm_num); rw [hCTwoBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c₂ * c₁, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 6) hB₀ ?_) (by norm_num); rw [hCTwoBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun 𝔥 τ N ε ad sp e1 e2 e3 hSub16 => ?_⟩
   let ι := {A : MatrixFamily g ℤ // Control N A ∧ intToRat A ∈ 𝔥} × (SymplecticIndex g × SymplecticIndex g)
   have cm : ∀ X : MatrixFamily g ℚ, (∀ i : ι, (intToRat i.1.1 * X - X * intToRat i.1.1) i.2.1 i.2.2 = 0) → ∀ A ∈ 𝔥, A * X = X * A :=
@@ -125,10 +125,10 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem Frame2.exists_exponent_graph_mem_complexification (F : Frame2) (bounded_lie_generators_holds : BoundedLieEquationsStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
+theorem Frame2.exists_exponent_graph_mem_complexification (F : Frame2) (bounded_lie_generators_holds : BoundedLieEquationsStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
     (hc₀ : c⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ e : ℕ, e ≤ GrowthBounds.E 11 R₀ ∧ ∀ (a : Bool → CoordinateFamily (g + r)) (N : ℕ), (∀ j, IsReducedMixedPoint c (a j)) →
     SizeAtMost2 (beta2 ⊥ (pairedProduct2 a)) N → ∃ 𝔮, SizeAtMost2 𝔮 ((N + 2) ^ e) ∧ MixedShimura2.partner (a true) ≤ 𝔮 ∧ 𝔮 ≤ beta2 ⊥ (a true) ∧
       ∀ T : Bool → CoordinateFamily (g + r), (∀ j, T j ∈ siegelBlockMatrices g r) → MixedShimura2.IsAdmissibleExtension (beta2 ⊥ (pairedProduct2 a)) (pairedProduct2 T) → inducedMap (T true) ∈ MixedShimura2.degreeBlock (MixedShimura2.partner (a true)) := by
@@ -186,10 +186,10 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : UnipotentDecompositionStatement) (ms : BoundedLiftNormalizerStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
+theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : UnipotentDecompositionStatement) (ms : BoundedLiftNormalizerStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
     (hc₀ : c⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ e : ℕ, e ≤ GrowthBounds.E 11 R₀ ∧ ∀ (𝔮 : Lie (g + r)) a N,
     IsReducedMixedPoint c a → MixedShimura2.IsAdmissibleExtension 𝔮 a → SizeAtMost2 𝔮 N → ∃ (q : ℕ) (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (𝔥 : Lie g) (B : Submodule ℚ (MixedShimura2.IsPowerProductForm g r ℚ)), 0 < q ∧
       q ≤ (N + 2) ^ e ∧ Control ((N + 2) ^ e : ℕ) v₀ ∧ SpannedByBounded 𝔥.toSubmodule ((N + 2) ^ e) ∧ SpannedByBounded B ((N + 2) ^ e) ∧
@@ -199,10 +199,10 @@ theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : Unipo
   rw [GrowthBounds.E_comp] at heBound3
   refine ⟨e, heBound3, fun 𝔮 a N red ad sz => ?_⟩
   obtain ⟨q, v₀, s₀, 𝔩, hqPos4, hSpec42, s1, v1, -, hTransport10, hWidthBound, hMNonneg24, hQBound, p1', -⟩ := ms 𝔮 a N red (F.compatible_of_admissible2 ad) sz
-  obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.hStepAux5 ((q : ℚ)⁻¹ • v₀.map Int.cast) ((s1.map (Int.cast : ℤ → ℚ)).smul (q : ℚ)⁻¹)
+  obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.unipotent_lift_conj_and_siegel_action ((q : ℚ)⁻¹ • v₀.map Int.cast) ((s1.map (Int.cast : ℤ → ℚ)).smul (q : ℚ)⁻¹)
   have tr := fun T (h : MixedShimura2.IsAdmissibleExtension 𝔮 T) => (((F.auxInput6 g r _ (F.auxInput6 g r _ p).1).2.2.2 _ _ (conj_relation_inv d hTransport10)).2.2 T h.1).2.1 h
   obtain ⟨hGen17, le, eq, -⟩ := (hAdmissible42 g r a ad.1).2.2.1 𝔩 (tr a ad).2.1 hWidthBound
-  have mem : ∀ A ∈ projection_zero_of_neg_eigenvector 𝔩, ∀ v ∈ weight_polynomial_matrix_bound 𝔩, _ ∈ 𝔮 := fun A hA v hWitness => hDen5 A v 0 (hGen17.1 A hA) ▸
+  have mem : ∀ A ∈ baseBlockLieSubalgebra 𝔩, ∀ v ∈ weight_polynomial_matrix_bound 𝔩, _ ∈ 𝔮 := fun A hA v hWitness => hDen5 A v 0 (hGen17.1 A hA) ▸
     (hTransport10 _).1 (le ((((F.m1 g r).2.2.2 false _ _ _ hGen17).1 _).2 ⟨0, fun _ => rfl, A, hA, v, hWitness, 0, zero_mem _, rfl⟩))
   refine ⟨q, v₀, _, _, hqPos4, hSpec42, int_matrix_bound_iff.2 (by exact_mod_cast v1), hQBound, p1', hGen17.2.2.1,
     fun A hA => ⟨_, mem A hA 0 (zero_mem _), F.projection_frame _ _ _ _⟩, fun b hb => ?_, fun T h => ?_⟩
@@ -214,7 +214,7 @@ theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : Unipo
     rw [hEstimate13, zilber_pink_of_orthogonal_to_both] at this
     exact ⟨this.1, this.2.1⟩
 theorem explicit_unipotent_level_bound (F : Frame2) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (energyBounds : SubvarietyBasicProperties) (hAdmissible42 : UnipotentDecompositionStatement) (ms : BoundedLiftNormalizerStatement) (bounded_lie_generators_holds : BoundedLieEquationsStatement) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) (g r : ℕ) {c₀ : ℝ}
-    (hc : 0 < c₀) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀) (hc₀ : c₀⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 20 R₀ ∧
+    (hc : 0 < c₀) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀) (hc₀ : c₀⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 20 R₀ ∧
     ∀ (G : Type) [Group G] (ρ : Bool → G →* SubFamily (g + r)) π 𝒯 (R : G) (N : ℕ), PairedMonodromyData ρ π 𝒯 →
     (repMatrix ℚ (ρ true R) - 1) * (repMatrix ℚ (ρ true R) - 1) = 0 → IsInfinitesimallySymplectic (repMatrix ℚ (ρ true R) - 1) → castBlock (repMatrix ℚ (ρ true R) - 1) ≠ 0 →
     ∀ a ∈ 𝒯, (∀ j, IsReducedMixedPoint c₀ (a j)) → SizeAtMost2 (beta2 ⊥ (pairedProduct2 a)) N → (∀ T ∈ 𝒯, MixedShimura2.IsAdmissibleExtension (beta2 ⊥ (pairedProduct2 a)) (pairedProduct2 T)) → ∀ s ∈ 𝒯,
@@ -224,7 +224,7 @@ theorem explicit_unipotent_level_bound (F : Frame2) (locUnif : LocalUniformizati
   obtain ⟨c₃, hConst10, hc3Spec⟩ := exists_explicit_integral_idempotent F.l1 exists_uniform_linear_system_bound g R₀ hB₀ hg₀
   have hDimBound4 := ZilberPink3.R.card_symplectic_index_le hB₀ hg₀
   obtain ⟨c₄, hCFourBound, hc4Spec⟩ := ZilberPink3.R.exists_const_mul_pow_le_pow (Fintype.card (SymplecticIndex g) + 1) (((c₁ + 2) * c₂ + 2) * (c₃ + 1) * 4)
-  refine ⟨c₄, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 11) hB₀ ?_) (by norm_num); rw [hCFourBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c₄, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 11) hB₀ ?_) (by norm_num); rw [hCFourBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun G _ ρ π 𝒯 R N D r1 r2 hNe29 a ha red sz ad s hs nu => ?_⟩
   have m := D.mem
   obtain ⟨𝔮, hOneLeZ2, hTransfer49, hQuadForm, hQuadSpec⟩ := hc1Spec a N red sz
@@ -315,7 +315,7 @@ theorem explicit_unipotent_level_holds (F : Frame2) (locUnif : LocalUniformizati
   fun g r R₀ hB₀ hg₀ hr₀ => by
   obtain ⟨c₀, hc, hc₀, red⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀⁻¹ ≤ GrowthBounds.E 1 R₀ ∧ ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c₀ (act2 γ.1 τ) :=
     ⟨1 / N.reduce2 g, by unfold N.reduce2; positivity, by
-      rw [one_div, inv_inv]; exact Nat.cast_le.2 (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hB₀ ?_) (by norm_num); unfold N.reduce2; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+      rw [one_div, inv_inv]; exact Nat.cast_le.2 (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ ?_) (by norm_num); unfold N.reduce2; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
       fun τ h => ((red g).1 τ h).imp fun _ => (red g).2 _⟩
   obtain ⟨c, hcUpper, e0⟩ := explicit_unipotent_level_bound F locUnif overflow_le_bucket_capacity energyBounds hAdmissible42 ms bounded_lie_generators_holds exists_uniform_linear_system_bound g r hc R₀ hB₀ hg₀ hr₀ hc₀
   refine ⟨c, hcUpper, fun G _ ρ π 𝒯 R N D r1 r2 hNe29 a ha sz ad s hs nu => ?_⟩
@@ -356,13 +356,13 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 theorem explicit_small_sub_special_holds (F : Frame2) (locUnif : LocalUniformization) (hAdmissible42 : UnipotentDecompositionStatement) : SpecialUpToSmallSubStatement := fun g r R₀ hB₀ hg₀ _ => by
   have hDimBound4 := ZilberPink3.R.card_symplectic_index_le hB₀ hg₀
   obtain ⟨c, hcBound, hc⟩ := ZilberPink3.R.exists_const_mul_pow_le_pow ((Fintype.card (SymplecticIndex g) + 2) ^ 10) (2 * 10)
-  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hB₀ ?_) (by norm_num); rw [hcBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ ?_) (by norm_num); rw [hcBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun X 𝔲 u T h ⟨γ, N, hγ, hN, e, 𝔨, B, v₀, hv0, e1, e2, _, bv, sk, s1, s2, k1_2, k2, hMem89, hWitness, hWidthBound, hMNonneg24⟩ => ?_⟩
   have m := (F.action_mem_and_complexStructure h hγ).1
   have ii := F.action_inv_cancel h hγ
@@ -370,7 +370,7 @@ theorem explicit_small_sub_special_holds (F : Frame2) (locUnif : LocalUniformiza
   have hGen17 : IsSplitGadget 𝔨 B (scaledPairSpan B) := ⟨sk, fun S hS => symmetricSpan_isSymm S (Submodule.span_mono (by
       rintro _ ⟨b, -, b', -, rfl⟩; exact ((F.m1 g r).1 ℚ 0 0 0 0 0 b b' 0 0).2.2.2.1) hS),
     fun a ha => (k1_2 a ha).2, fun b hb b' hb' => Submodule.subset_span ⟨b, hb, b', hb', rfl⟩⟩
-  obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.hStepAux5 ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
+  obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.unipotent_lift_conj_and_siegel_action ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
   obtain ⟨t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both⟩ := ten_pow_eight_le_T T₁ m
   obtain ⟨𝔫, c1⟩ := exists_conj_lie d (MixedShimura2.mk false 𝔨 B (scaledPairSpan B))
   obtain ⟨witness, c2⟩ := exists_conjugate_lie2 γ⁻¹ 𝔫
@@ -424,10 +424,10 @@ namespace MixedShimura2.Special2.G
 open Matrix Complex Siegel2 Filter Topology
 open Siegel2.AnalyticUniformization (repMatrix conjAction3)
 open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adjointKron adTensor toReal2 realSpan3 DomainSizeBound conjHom modularAction IsSpanQuotient IsShortProduct)
-open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget normalize_with_positions
+open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem exists_explicit_level_operator (height_bound_of_growth_and_placement : uniformHeightOrSubspace.TwistedOrbitSpanGenerators) (gp : PrimeAvoidingLevelStatement) (G R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : G ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
+theorem exists_explicit_level_operator (height_bound_of_growth_and_placement : uniformHeightOrSubspace.TwistedOrbitSpanGenerators) (gp : PrimeAvoidingLevelStatement) (G R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : G ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
     ∀ (Γ : Type) [Group Γ] (σ σ' : Γ →* SubFamily G) (α α' : SubFamily G) (A : Set Γ)
     (y : TensorMatrix G ℤ) (K : ℕ) (B : ℝ), Submonoid.closure A = ⊤ → (∀ γ, CongruentMod 4 (σ γ).1 1) → (∀ γ, CongruentMod 4 (σ' γ).1 1) → 2 ≤ B →
     Control B (adjointKron α * y * adjointKron α'⁻¹) → uniformHeightOrSubspace.TaggedSlotIndex (conjHom α σ) A B → uniformHeightOrSubspace.TaggedSlotIndex (conjHom α' σ') A B → ∃ levelPowerOperator : ℕ, 0 < levelPowerOperator ∧
@@ -435,7 +435,7 @@ theorem exists_explicit_level_operator (height_bound_of_growth_and_placement : u
   obtain ⟨c₃, hConst10, height_bound_of_growth_and_placement⟩ := height_bound_of_growth_and_placement G R₀ hB₀ hg₀
   obtain ⟨c₄, hCFourGrowth, gp⟩ := gp ((SymplecticIndex G × SymplecticIndex G) × (SymplecticIndex G × SymplecticIndex G)) _ (hB₀.E 1) (ZilberPink3.R.card_symplectic_index_fourth_le hB₀ hg₀)
   rw [GrowthBounds.E_comp] at hCFourGrowth
-  refine ⟨c₃ + 1 + c₄, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 4) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c₃ + 1 + c₄, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 4) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun Γ _ σ σ' α α' A y K B gen f f' hB hy s s' => ?_⟩
   obtain ⟨b, -⟩ := height_bound_of_growth_and_placement Γ _ _ A _ _ hB hy fun a ha => ⟨(s a ha).1, (s a ha).2, s' a ha⟩
   let e : TensorMatrix G ℤ →+ ((SymplecticIndex G × SymplecticIndex G) × (SymplecticIndex G × SymplecticIndex G) → ℤ) := AddMonoidHom.mk' (fun y q => y q.1 q.2) fun _ _ => rfl
@@ -470,7 +470,7 @@ theorem explicit_statement_of_inputs (F : Frame2) (exists_singleton_norm_lower_b
   rw [GrowthBounds.E_comp] at hcTwoBound
   obtain ⟨c₃, hConst10, e2⟩ := e2 g r R₀ hB₀ hg₀ hr₀
   obtain ⟨c₄, hCFourBound, pb⟩ := GrowthBounds.exists_pow_bound_const_mul 3 (c₁ + c₂ + 1)
-  refine ⟨c₁ + c₂ + (c₁ + 2) * c₃ + c₄, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 40) hB₀ ?_) (by norm_num); rw [hCFourBound, Nat.ceil_ofNat]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c₁ + c₂ + (c₁ + 2) * c₃ + c₄, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 40) hB₀ ?_) (by norm_num); rw [hCFourBound, Nat.ceil_ofNat]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun X hX => ?_⟩
   obtain ⟨B, hBBound, e1⟩ := e1 g r M (2 ^ X ^ c₁) (R₀ + 2 ^ X ^ c₁) (hB₀.mono (Nat.le_add_right _ _)) (le_add_right hg₀)
     (le_add_right hr₀) (le_add_right hMBound) (Nat.le_add_left _ _)

@@ -15,22 +15,22 @@ open MvPolynomial V.SchemeSetting2 V.Vojta
 namespace UnimodularSectorStep
 
 lemma exists_code_eval (hC : SignedPolynomialCorrectness) {N : ℕ} (f : MvPolynomial (Fin N) ℤ) :
-    ∃ U : SearchProcedure2, ∀ η, ev N U η = aeval (fun i : Fin N => η i) f := by
+    ∃ U : SignedPolynomialCode, ∀ η, ev N U η = aeval (fun i : Fin N => η i) f := by
   obtain ⟨r, hr, -⟩ := (hC [] []).2.2.2.2.2.2 (rename Fin.val f)
   refine ⟨r, fun η => ?_⟩
   unfold ev
   rw [(hC r []).2.2.2.2.2.1 ℂ (selectCoordinates (List.range N) η), hr, aeval_rename,
     show selectCoordinates (List.range N) η ∘ Fin.val = fun i : Fin N => η i from funext fun i => by simp [representativeOrZero_range, i.2]]
 
-lemma ev_nil (N : ℕ) (η : ℕ → ℂ) : ev N [] η = 0 := by simp [ev, SearchProcedure2.val]
+lemma ev_nil (N : ℕ) (η : ℕ → ℂ) : ev N [] η = 0 := by simp [ev, SignedPolynomialCode.val]
 
-lemma ev_one3 (N : ℕ) (η : ℕ → ℂ) : ev N [(false, [])] η = 1 := by simp [ev, SearchProcedure2.val]
+lemma ev_one3 (N : ℕ) (η : ℕ → ℂ) : ev N [(false, [])] η = 1 := by simp [ev, SignedPolynomialCode.val]
 
 lemma sound (hPolyClosure3 : PolyFamilyClosure) (hB : PolynomialBoundProperties) (hNondegenerate20 : GenericRealizationExists) {σ : List ℕ × Certificate → ℕ}
     (hσ : ∀ G : ℕ → ℕ, PairHeightBound G → ∀ N T c η x s, (∀ i ∈ T, i < N) → SelectedAlgebraicIndependent T η →
       Certificate.IsValidCertificate c N T η → PrefixSpecialises N η x → σ (T, c) ≤ s →
         IsExceptionalOn (G s + s) T x ∨ HasDiscriminantHeightBound (fun d => d * G (s + d)) N x)
-    {N : ℕ} {E : List SearchProcedure2} {T : List ℕ} {Q : List SearchProcedure2} {s : ℕ} (hT : ∀ i ∈ T, i < N) {w : SectorWitness}
+    {N : ℕ} {E : List SignedPolynomialCode} {T : List ℕ} {Q : List SignedPolynomialCode} {s : ℕ} (hT : ∀ i ∈ T, i < N) {w : SectorWitness}
     (hw : IsValidSearchWitness σ ((((N, E), T, Q), s), w)) (G : ℕ → ℕ) (hG : PairHeightBound G) (hnd : T.Nodup) (x : ℕ → ℂ)
     (hx : HasAuxiliarySolution E x) (hr : HasCoordinateRelations N T Q x) : IsExceptionalOn (G s + s) T x ∨ HasDiscriminantHeightBound (fun d => d * G (s + d)) N x := by
   dsimp only [IsValidSearchWitness] at hw
@@ -51,8 +51,8 @@ lemma sound (hPolyClosure3 : PolyFamilyClosure) (hB : PolynomialBoundProperties)
     exact hσ G hG N T c η x s hT hEtaMem hWitness hEtaSpec (hWeightEENeg c hc)
 
 lemma exists_eventually_valid_search_witness (hC : SignedPolynomialCorrectness) (hD : DiophantineRelationClosure) (hT : DefinableFunctionClosure) (hSearchSpec : CommonDenominatorBound2) (hV : CertificateDefinability)
-    (hCertExists : CertificateExistence2) (hIsoExists : FiniteSpecialisationClasses) (σ : List ℕ × Certificate → ℕ) {N : ℕ} {E : List SearchProcedure2} {T : List ℕ}
-    {Q : List SearchProcedure2} (hT' : ∀ i ∈ T, i < N) (hNonzero : T ≠ []) (hgen : ∀ x, HasAuxiliarySolution E x → ImportedGeneralCase (prefixField N x)) :
+    (hCertExists : CertificateExistence2) (hIsoExists : FiniteSpecialisationClasses) (σ : List ℕ × Certificate → ℕ) {N : ℕ} {E : List SignedPolynomialCode} {T : List ℕ}
+    {Q : List SignedPolynomialCode} (hT' : ∀ i ∈ T, i < N) (hNonzero : T ≠ []) (hgen : ∀ x, HasAuxiliarySolution E x → ImportedGeneralCase (prefixField N x)) :
     ∃ w : SectorWitness, ∀ s, (w.1.map fun c => σ (T, c)).sum + size w.2.2 ≤ s → IsValidSearchWitness σ ((((N, E), T, Q), s), w) := by
   classical
   obtain ⟨⟨Z, hZSpec⟩, hiso⟩ := hIsoExists N T Q hT'
@@ -79,7 +79,7 @@ lemma exists_eventually_valid_search_witness (hC : SignedPolynomialCorrectness) 
       obtain ⟨c, hc⟩ := hCertExists N T Q x hNonzero hT' hg hr (hgen x hx)
       exact ⟨c, fun _ => ⟨x, hx, hg, hr, h1, h2, hc⟩⟩
     · exact ⟨default, fun h' => absurd h' h⟩
-  have hsep : ∀ ρ ρ', HasCoordinateRelations N T Q ρ → ¬ good ρ → good ρ' → ∃ U : SearchProcedure2, ev N U ρ = 0 ∧ ¬ ev N U ρ' = 0 := by
+  have hsep : ∀ ρ ρ', HasCoordinateRelations N T Q ρ → ¬ good ρ → good ρ' → ∃ U : SignedPolynomialCode, ev N U ρ = 0 ∧ ¬ ev N U ρ' = 0 := by
     rintro ρ ρ' hr hb ⟨x', hx', hg', hr', h1, h2⟩
     have hnb : ¬ PrefixSpecialises N ρ ρ' := by
       intro h
@@ -91,11 +91,11 @@ lemma exists_eventually_valid_search_witness (hC : SignedPolynomialCorrectness) 
       exact hnb fun f hf => by_contra fun h1 => hno ⟨f, hf, h1⟩
     obtain ⟨U, hU⟩ := exists_code_eval hC f
     exact ⟨U, (hU ρ).trans hfDeg, fun h => hf1 ((hU ρ').symm.trans h)⟩
-  obtain ⟨IsUnipotentStable, hStableSpec, hStableProp⟩ := exists_list_of_witnesses eigenbasis (fun ρ (L : List SearchProcedure2) =>
+  obtain ⟨IsUnipotentStable, hStableSpec, hStableProp⟩ := exists_list_of_witnesses eigenbasis (fun ρ (L : List SignedPolynomialCode) =>
       ((HasCoordinateRelations N T Q ρ ∧ ¬ good ρ) → ∀ U ∈ L, ev N U ρ = 0) ∧
         ∀ ρ' ∈ eigenbasis, good ρ' → ∃ U ∈ L, ¬ ev N U ρ' = 0) fun ρ _ => by
     by_cases h : HasCoordinateRelations N T Q ρ ∧ ¬ good ρ
-    · obtain ⟨L, hLSpec9, hL2⟩ := exists_list_of_witnesses eigenbasis (fun ρ' (U : SearchProcedure2) =>
+    · obtain ⟨L, hLSpec9, hL2⟩ := exists_list_of_witnesses eigenbasis (fun ρ' (U : SignedPolynomialCode) =>
           ev N U ρ = 0 ∧ (good ρ' → ¬ ev N U ρ' = 0)) fun ρ' _ => by
         by_cases h' : good ρ'
         · obtain ⟨U, hUMem, hUSep⟩ := hsep ρ ρ' h.1 h.2 h'

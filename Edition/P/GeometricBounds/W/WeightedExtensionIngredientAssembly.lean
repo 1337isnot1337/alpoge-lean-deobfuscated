@@ -44,7 +44,7 @@ import P.GeometricBounds.W.WeakDbarSolutionByDuality
 
 namespace ArithmeticCore.MilnorWood2.TensorValuationExtension
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem weighted_l2_extension_steps : WeightedL2ExtensionSteps where
   firstOrderCalculus := first_order_complex_calculus
   secondOrderCalculus := second_order_calculus_facts
   boundedSlope := whole_space_twisted_estimate

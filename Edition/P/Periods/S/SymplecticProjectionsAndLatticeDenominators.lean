@@ -188,7 +188,7 @@ theorem IsSymplecticProjection.exists_denominator_of_discrete (h : IsSymplecticP
       obtain ⟨hw₁, k, rfl⟩ := hb hw
       have lt := hl' _ hw
       change symplecticForm g (localShiftPoint k) (n • e (localShiftPoint l) - localShiftPoint l') = 0
-      rw [map_sub, map_nsmul, bilinForm_apply, bilinForm_apply, ← h.adjoint, hw₁, hBetaLe5.sym_latticePoint, hBetaLe5.sym_latticePoint,
+      rw [map_sub, map_nsmul, bilinForm_apply, bilinForm_apply, ← h.adjoint, hw₁, PiIExponential.sym_latticePoint, PiIExponential.sym_latticePoint,
         nsmul_eq_mul] at lt ⊢
       exact_mod_cast Int.abs_lt_one_iff.1 (by exact_mod_cast lt)
     generalize n • e (localShiftPoint l) - localShiftPoint l' = x at fix' zero
@@ -203,14 +203,14 @@ theorem IsSymplecticProjection.exists_denominator_of_discrete (h : IsSymplecticP
   induction (gen ▸ Submodule.mem_top : l ∈ Submodule.span ℤ (s : Set _)) using Submodule.span_induction with
   | mem l hl =>
     obtain ⟨k, hk⟩ := Finset.dvd_prod_of_mem n hl
-    exact ⟨(k : ℤ) • m l, by rw [hk, mul_nsmul, hm, hBetaLe5.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul]⟩
-  | zero => exact ⟨0, by simp [hBetaLe5.latticePoint_zero]⟩
+    exact ⟨(k : ℤ) • m l, by rw [hk, mul_nsmul, hm, PiIExponential.latticePoint_zsmul, Int.cast_natCast, Nat.cast_smul_eq_nsmul]⟩
+  | zero => exact ⟨0, by simp [PiIExponential.latticePoint_zero]⟩
   | add l l' _ _ a a' =>
     obtain ⟨k, hk⟩ := a
     obtain ⟨k', hk'⟩ := a'
-    exact ⟨k + k', by rw [hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_add, map_add, smul_add, hk, hk']⟩
+    exact ⟨k + k', by rw [PiIExponential.latticePoint_add, PiIExponential.latticePoint_add, map_add, smul_add, hk, hk']⟩
   | smul z l _ a =>
     obtain ⟨k, hk⟩ := a
-    exact ⟨z • k, by rw [hBetaLe5.latticePoint_zsmul, hBetaLe5.latticePoint_zsmul, map_smul, smul_comm, hk]⟩
+    exact ⟨z • k, by rw [PiIExponential.latticePoint_zsmul, PiIExponential.latticePoint_zsmul, map_smul, smul_comm, hk]⟩
 
 end PeriodLatticeRealization

@@ -13,12 +13,12 @@ import P.PureShimura.I.IntegralProjectionsAndHeightEstimates
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hBOne
-open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.hEAux7 Polynomial
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.PadicLevelBounds Polynomial
 open Algebra (adjoin)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open GeometricPointStabilizers.SpecialPointTorsion (PolynomiallyBounded)
-theorem exists_discriminant_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound13) (hScaledBound : CentralIdempotentDecomposition) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.discriminantConst D c := by
+theorem exists_discriminant_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (hScaledBound : CentralIdempotentDecomposition) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.discriminantConst D c := by
   classical
   obtain ⟨-, E, e1, e2, hDualPairing, hESpec⟩ := hScaledBound D
   have hc : ∀ T, (killingMatrix2 D.L ℤ).det.natAbs * (T ^ D.n * ((2 * T + 1) ^ D.n) ^ D.n) ≤ (T + 2) ^ ((killingMatrix2 D.L ℤ).det.natAbs + (D.n + 2 * D.n * D.n)) := fun T => by
@@ -76,12 +76,12 @@ theorem exists_discriminant_const_bound {sizeBound13 : ℕ} (exists_model_with_g
       linear_combination -(N' : ℂ) * this
     have := intCast_le_one4 (v := v) (N' * A i j)
     rwa [← e, map_mul, o, one_mul] at this
-end PureShimura2.EffectiveLieBound.hBOne
-namespace PureShimura2.EffectiveLieBound.hBOne
-open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.hEAux7
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.PadicLevelBounds
 open Algebra (adjoin commute_of_mem_adjoin_self)
 open GeometricPointStabilizers (centralizerSet toFamily2)
-theorem exists_bound_of_containsSpecialLinear {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound13) (minLie : F.MinimalLieDomainProperties) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.analyticConst D c := by
+theorem exists_bound_of_containsSpecialLinear {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (minLie : F.MinimalLieDomainProperties) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.analyticConst D c := by
   refine ⟨(D.n.factorial * (D.n * (D.n * D.n) + 1) ^ D.n).factorial * (killingMatrix2 D.L ℤ).det.natAbs, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, mul_pos (Nat.factorial_pos _)
     (Int.natAbs_pos.2 fun z => killing_det_ne_zero (R := ℚ) D.mem ((Int.cast_det (killingMatrix2 D.L ℤ)).symm.trans (by rw [z, Int.cast_zero]))),
     fun U y a v d N P invLambdaPow realSquareMatrix hRangeSubset id p => ?_⟩
@@ -103,13 +103,13 @@ theorem exists_bound_of_containsSpecialLinear {sizeBound13 : ℕ} (exists_model_
     simpa [hLowBound3, matrixCentralizer, mulVec, dotProduct, Pi.single_apply] using congrFun (sub_eq_zero.1 this).symm i
   rw [this, smul_comm]
   exact fun i j => (map_mul v.ν _ _).trans_le (mul_le_of_le_one_right (v.ν.nonneg _) (k i j))
-end PureShimura2.EffectiveLieBound.hBOne
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
 namespace PureShimura2.EffectiveLieBound.TransferLemmas
 open Matrix Polynomial PureShimura2.L
 open Transfer4 (queryKey Lower2)
-open hPowDiv2 (hMem8)
-open hEAux7 (Val RationalPeriodMap)
-theorem exists_height_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound13) (D : Datum2) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound13) (R : ∃ C ≤ sizeBound13, PureShimuraBounds2.Setup6.smallSectionVectors D C) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.heightConst7 D c := by
+open SubdataAndModularForms (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap)
+theorem exists_height_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (D : Datum2) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound13) (R : ∃ C ≤ sizeBound13, PureShimuraBounds2.Setup6.smallSectionVectors D C) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.heightConst7 D c := by
   obtain ⟨C, _, R⟩ := R
   obtain ⟨_, hK⟩ := sz
   obtain ⟨K, _, hK⟩ : ∃ K ≤ sizeBound13, ∀ i j k, (D.L.c i j k).natAbs ≤ K := ⟨_, le_rfl, hK⟩
@@ -201,7 +201,7 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix
 open Polynomial GeometricPointStabilizers.SpecialPointTorsion PureShimura2.L
 open Transfer4 (queryKey Lower2)
-theorem exists_domain_stabilizer_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound13) (D : Datum2) (hn : D.n ≤ sizeBound13) (hTraceDescent : ∃ c ≤ sizeBound13, PureShimuraBounds2.Setup6.stabilizerConst (1 + D.n + D.n) c) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.normalizerConst D c := by
+theorem exists_domain_stabilizer_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (D : Datum2) (hn : D.n ≤ sizeBound13) (hTraceDescent : ∃ c ≤ sizeBound13, PureShimuraBounds2.Setup6.stabilizerConst (1 + D.n + D.n) c) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.normalizerConst D c := by
   obtain ⟨c, _, hTraceDescent⟩ := hTraceDescent
   obtain ⟨e1, he1⟩ : ∃ e, e = (c + 1) + c + (c + 1) * c := ⟨_, rfl⟩
   obtain ⟨e2, hExpDef⟩ : ∃ e, e = (c + 1) + (1 + e1) + c := ⟨_, rfl⟩
@@ -388,9 +388,9 @@ theorem exists_domain_stabilizer_bound {sizeBound13 : ℕ} (exists_model_with_gi
       have hsP : s * correctionMatrix = correctionMatrix := Matrix.ext fun i j => by
         have := congrFun (fix _ (hcol j)) i
         simpa [Matrix.mul_apply, mulVec, dotProduct] using this
-      have hmem : (E.proj_mul_centralizer_eq_mul_proj correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ point ∈ hsCompat l 𝔱 := by
-        have e : (E.proj_mul_centralizer_eq_mul_proj correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ point = ∑ j, point j • GeometricPointStabilizers.indexMap2 (fun k => correctionMatrix k j) := funext fun i => by
-          simp [mulVec, dotProduct, E.proj_mul_centralizer_eq_mul_proj, GeometricPointStabilizers.indexMap2, Finset.sum_apply, mul_comm]
+      have hmem : (E.toPadicSquareMatrix correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ point ∈ hsCompat l 𝔱 := by
+        have e : (E.toPadicSquareMatrix correctionMatrix : SquareMatrix D.n ℚ_[l]) *ᵥ point = ∑ j, point j • GeometricPointStabilizers.indexMap2 (fun k => correctionMatrix k j) := funext fun i => by
+          simp [mulVec, dotProduct, E.toPadicSquareMatrix, GeometricPointStabilizers.indexMap2, Finset.sum_apply, mul_comm]
         rw [e]
         exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, (hT.ker _).1.2 (hcol j), rfl⟩)
       have hMapEq : queryKey evalDiff = (aeval (intAd.map C) P).map (aeval ((q.eval 0 * N * w : ℤ) : ℚ)) -
@@ -424,9 +424,9 @@ theorem exists_domain_stabilizer_bound {sizeBound13 : ℕ} (exists_model_with_gi
         have e := (hz _).2 hd
         rw [← eq_intCast φ, RingHom.map_det, hMapCorrectionEqScalar, det_smul, det_one, mul_one, Fintype.card_fin] at e
         exact pow_ne_zero _ hRhoModNeZero e
-      have hSP : (E.proj_mul_centralizer_eq_mul_proj s : SquareMatrix D.n ℚ_[l]) * E.proj_mul_centralizer_eq_mul_proj correctionMatrix = E.proj_mul_centralizer_eq_mul_proj correctionMatrix :=
+      have hSP : (E.toPadicSquareMatrix s : SquareMatrix D.n ℚ_[l]) * E.toPadicSquareMatrix correctionMatrix = E.toPadicSquareMatrix correctionMatrix :=
         (Matrix.map_mul (f := Rat.castHom ℚ_[l])).symm.trans (congrArg (·.map (Rat.castHom ℚ_[l])) hsP)
-      refine ⟨E.proj_mul_centralizer_eq_mul_proj correctionMatrix *ᵥ point, ⟨Submodule.mem_top, hmem⟩, ?_⟩
+      refine ⟨E.toPadicSquareMatrix correctionMatrix *ᵥ point, ⟨Submodule.mem_top, hmem⟩, ?_⟩
       rw [pow_zero, one_mul]
       exact norm_sub_proj_le_norm_sub _ _ _ V evalDiff (V * evalMat) _ ρ hQEvalNeZero hRhoPos hS hP hK hPrimeNotDvdDet hSP point
 end PureShimura2.EffectiveLieBound

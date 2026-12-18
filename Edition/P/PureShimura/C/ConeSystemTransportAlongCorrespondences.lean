@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.scaleFactor5.S
 open Matrix Complex Filter Topology MvPolynomial
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt.P (E relMatrix chart_single_step_contraction chart2 integral_automorph_props arithmeticAction_mem_of_terms base_point_mem_domain)
 variable {D : Datum2} (K : LocalAlgebraicChart D) {x y : Vec2 D.n ℝ} {f : ComplexFunction2 D} {k m r : ℕ} {S : Set (Vec2 D.n ℝ)} {s : ℂ}
 
@@ -29,8 +29,8 @@ theorem patchState (hSplit20 : JetCorrespondenceRingLaws) (valuation_criterion_o
     (hStep53 : ∀ a b, K.J c (k * m) (G · a b) (G' · a b)) (op : PolynomialAction D S) (pc : IsPreconnected S) (m0 : c.y' ∈ S)
     (ho : ∀ x ∈ S, (∀ i, isChartAnalyticAt D (θ' · i) x) ∧ ∀ a b, isChartAnalyticAt D (G' · a b) x) : ∀ q ∈ natSmulCancels K S,
     (∀ P, (∀ q ∈ natSmulCancels K D.X, eval (fun i => K.hat k (θ · i) q) P = 0) → eval₂ (c.σ : ℂ →+* ℂ) (fun i => K.hat k (θ' · i) q) P = 0) ∧
-    ∀ Q, (∀ q ∈ natSmulCancels K D.X, ua_mem_univ K Q k m (.id ℂ) 1 θ G (logDeriv2 K · q) q) →
-      ua_mem_univ K Q k m c.σ c.h θ' G' (fun L => K.lam c * q.1⁻¹ * (L.map c.σ * c.h⁻¹ * K.parameterFiber q).det) q := fun q hq => by
+    ∀ Q, (∀ q ∈ natSmulCancels K D.X, ConeLiftCondition K Q k m (.id ℂ) 1 θ G (logDeriv2 K · q) q) →
+      ConeLiftCondition K Q k m c.σ c.h θ' G' (fun L => K.lam c * q.1⁻¹ * (L.map c.σ * c.h⁻¹ * K.parameterFiber q).det) q := fun q hq => by
   obtain ⟨⟨hPairFirst2, s0⟩, a1, a2, -⟩ := hSplit20 _ _ K.V (valuation_criterion_of_bound D K).1 c.σ c.τ (1, K.cd c.y) (c.s, K.cd c.y')
   obtain ⟨𝒮, hS⟩ : ∃ 𝒮 : Subring ((ℂ × (Fin K.N → ℂ) → ℂ) × (ℂ × (Fin K.N → ℂ) → ℂ)), ∀ F F', (F, F') ∈ 𝒮 ↔
       K.G c F F' ∧ AnalyticOnNhd ℂ F' (natSmulCancels K S) := ⟨hPairFirst2 ⊓ ⨅ q : natSmulCancels K S, (analyticAtSubalgebra2 q.1).toSubring.comap (RingHom.snd _ _),
@@ -83,13 +83,13 @@ theorem exists_bounded_algebraic_lift (ch : N.BoundedFrobeniusPrime) (idealUnit 
     simp only [hat_at_chart K hX, hat_at_chart K hy, one_pow, one_mul]
     exact e.symm
   have hSp := (sp (s, K.cd x) ⟨s0, x, hx, rfl⟩).2 Q hQ
-  rw [ua_mem_univ, hHatEq] at hSp
+  rw [ConeLiftCondition, hHatEq] at hSp
   have eg := (hat_matrix_at_chart K (k := k * m) (s := 1) hy G).trans (by rw [one_pow, one_smul] : _ = G y)
   obtain ⟨w, hWidthBound, hDistBound, hWeights, hScaleLe, hAddBound⟩ := exists_conjugate_transform c.σ bs.2.1 (hQ (1, K.cd y) ⟨one_ne_zero, y, hy, rfl⟩) hSp
     ((congrArg det (hat_matrix_at_chart K hX G')).trans_ne ((det_smul _ _).trans_ne (mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ s0)) d)))
     (mul_ne_zero (hSum8 D K c).1 (inv_ne_zero s0)) c.ok.2.2.1.1 (projection_eq_conj_mul_and_inv K).2
     (by simp only [logDeriv2, fiber_at_chart K hy, (parameterFiber K hy ch idealUnit).2.2, det_one, inv_one, one_mul])
-    ((congrArg _ (fiber_at_chart K hX)).trans (parameterFiber K hX ch idealUnit).2.2) (eg.symm ▸ left_supplement_of_base K hy ch idealUnit (hG.2 y hy).1) fun _ => rfl
+    ((congrArg _ (fiber_at_chart K hX)).trans (parameterFiber K hX ch idealUnit).2.2) (eg.symm ▸ mul_map_star_B_eq_of_proj_eq_zero K hy ch idealUnit (hG.2 y hy).1) fun _ => rfl
   have hDist := hDistBound
   rw [eg, hat_matrix_at_chart K hX] at hDist
   have d1 : (G y).det ≠ 0 := fun z => mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ s0)) d (by

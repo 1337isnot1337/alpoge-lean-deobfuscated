@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.LinearGroup
 open Matrix Module PureShimura2.L
-variable {D : Datum2} {U U' V W : ShiftedBaseIndex D.n} {u u' : ℕ → SquareMatrix D.n ℤ}
+variable {D : Datum2} {U U' V W : RationalSubspace D.n} {u u' : ℕ → SquareMatrix D.n ℤ}
 
 theorem ad_mem_extend_of_rational (h : ∀ x ∈ U, ∀ x' ∈ V, ad D.L ℚ x *ᵥ x' ∈ W) {y z : Vec2 D.n firstCoordsSubmodule} (a : y ∈ hStab2 U) (b : z ∈ hStab2 V) :
     ad D.L firstCoordsSubmodule y *ᵥ z ∈ hStab2 W := by
@@ -22,7 +22,7 @@ theorem ad_mem_extend_of_rational (h : ∀ x ∈ U, ∀ x' ∈ V, ad D.L ℚ x *
 theorem mem_extend_center_iff {y : Vec2 D.n firstCoordsSubmodule} : y ∈ hStab2 (D.lieCenter U) ↔ ∀ x ∈ hStab2 U, ad D.L firstCoordsSubmodule x *ᵥ y = 0 :=
   ⟨fun h _ a => eq_zero_of_mem_baseChange_bot (ad_mem_extend_of_rational (fun x b _ c => mem_centralizer_iff2.1 c x b) a h),
     fun h φ => mem_centralizer_iff2.2 fun x a => mulVec_dual_eq_zero (by rw [← adjoint_ratEmbed]; exact h _ (ratEmbed_mem_baseChange_iff.2 a)) φ⟩
-def traceOrthogonal (D : Datum2) (U : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n :=
+def traceOrthogonal (D : Datum2) (U : RationalSubspace D.n) : RationalSubspace D.n :=
   ⨅ x ∈ U, LinearMap.ker (replicateRow (Fin 1) (killingMatrix2 D.L ℚ *ᵥ x)).mulVecLin
 theorem mem_killing_orthogonal_iff {z : Vec2 D.n ℚ} : z ∈ traceOrthogonal D U ↔ ∀ x ∈ U, bounded_generated_field_properties D z x = 0 := by
   simp only [traceOrthogonal, Submodule.mem_iInf, LinearMap.mem_ker, bounded_generated_field_properties, dotProduct_comm z]
@@ -91,7 +91,7 @@ theorem k : K := fun D u u' w U U' h => by
     rw [show (N : ℚ) • (1 : SquareMatrix D.n ℚ) = (N / N' : ℚ) • (N' : ℚ) • 1 by rw [smul_smul, div_mul_cancel₀ _ z], ← smul_sub,
       smul_mulVec, smul_mulVec]
     exact ⟨U'.smul_mem _ (q' x).1, Submodule.smul_mem _ _ (q' x).2⟩
-  have e : smooth_hypersurfaces_result (fun M => u M * v * u' M) = mul_le_shifted_ack_pow ((N / N' : ℚ) • queryKey t) := mulVec_injective (funext fun y => by
+  have e : smooth_hypersurfaces_result (fun M => u M * v * u' M) = ratMatrixToAlgebra ((N / N' : ℚ) • queryKey t) := mulVec_injective (funext fun y => by
     rw [limMatrix_mul, limMatrix_mul, preservesLie_complexify, ← mulVec_mulVec, ← mulVec_mulVec, ← sub_eq_zero]
     refine eq_zero_of_mem_baseChange_bot (baseChange_mono (inf_killing_orthogonal_eq_bot q) (mem_baseChange_inf (sub_mem (g _ (ratEmbed_mulVec_mem_baseChange (fun x _ => (p x).1) (mem_baseChange_top _)))
       (ratEmbed_mulVec_mem_baseChange (fun x _ => (s x).1) (mem_baseChange_top _))) ?_))

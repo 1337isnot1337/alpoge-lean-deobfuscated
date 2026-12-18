@@ -31,7 +31,7 @@ theorem span_fromCols (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) (U : ι �
   rw [span2, ← univ_disjSum_univ, sup_disjSum]; rfl
 
 theorem span_one [DecidableEq κ] (K : κ → M.Sub Unit) :
-    span2 (1 : Matrix κ κ ℚ) K = importedIteratedJumpAckermannBound (1 : Matrix κ κ ℚ) K := by
+    span2 (1 : Matrix κ κ ℚ) K = matrixComapInf (1 : Matrix κ κ ℚ) K := by
   apply le_antisymm
   · refine Finset.sup_le fun k _ => Finset.le_inf fun j _ => ?_
     refine Sub.map_le_iff_le_comap3.1 ((Sub.map_vectorImage _ _ _).le.trans ?_)
@@ -50,8 +50,8 @@ theorem span_one [DecidableEq κ] (K : κ → M.Sub Unit) :
         (Finset.le_sup (f := fun k => Sub.mapVector (fun m => (1 : Matrix κ κ ℚ) m k) (K k)) (mem_univ j))
 
 theorem comap_row_preimage (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ) (K : κ → M.Sub Unit) :
-    (importedIteratedJumpAckermannBound p K).comap2 q = importedIteratedJumpAckermannBound (p * q) K := by
-  rw [importedIteratedJumpAckermannBound, apply_inf_eq_inf_comp _ (comap_inf2 q) (comap_top2 q)]
+    (matrixComapInf p K).comap2 q = matrixComapInf (p * q) K := by
+  rw [matrixComapInf, apply_inf_eq_inf_comp _ (comap_inf2 q) (comap_top2 q)]
   refine Finset.inf_congr rfl fun k _ => ?_
   exact (Sub.comap_comap2 _ q (K k)).trans (by congr 1)
 
@@ -60,8 +60,8 @@ theorem hom_column_image (φ : M.Hom N) (q : Matrix μ ι ℚ) (U : ι → M.Sub
   simp [span2, map_finset_sup, Hom.app_vectorImage, Function.comp_def]
 
 theorem hom_apply_row_constraints (φ : M.Hom N) (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) :
-    φ.app μ (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound p (φ.app Unit ∘ K) := by
-  simp only [importedIteratedJumpAckermannBound, map_finset_inf]
+    φ.app μ (matrixComapInf p K) = matrixComapInf p (φ.app Unit ∘ K) := by
+  simp only [matrixComapInf, map_finset_inf]
   exact Finset.inf_congr rfl fun k _ => φ.comapComm _ _
 
 end AuxiliaryTheory.PlanarValuation.OrderedRankRealization

@@ -1,6 +1,9 @@
 /- Reading edition
 Builds an equivalence tagging level-indexed and base coordinates, computes shifted weights
 and dyadic moduli on tagged entries, and bounds top scale index and shifted weight sums.
+The name `log_cutoff_nonneg` states the top scale index is nonnegative. The name
+`weighted_sum_le_card_mul_bound` bounds the stage degree bound. The names
+`shiftedProfile3` and `stageDegreeBound2` carry suffixes with no meaning here.
 -/
 
 module
@@ -40,7 +43,7 @@ theorem tagLevelEquiv_inl {N r M' : ℕ} (a : Fin N × Fin r × Fin M') :
 
 theorem shiftedWeight_inl {N r M' : ℕ} (g : Fin N → ℤ → ℕ) (a : Fin N × Fin r × Fin M') :
     shiftedWeightSystem r (fun α : Fin N × Fin M' => g α.1) (tagLevelEquiv N r M' (Sum.inl a)) =
-      WeightSystem.exists_weights_halve_of_truncate fun k => g a.1 k - (a.2.1 : ℕ) := by
+      WeightSystem.indicatorBelow fun k => g a.1 k - (a.2.1 : ℕ) := by
   have hk := a.2.1.2
   rw [tagLevelEquiv_inl]
   unfold shiftedWeightSystem shiftedProfile3
@@ -58,10 +61,10 @@ theorem dyadicModulus_inl {N r M' : ℕ} (e₀ stages : ℕ) (a : Fin N × Fin r
   simp [h1]
 
 theorem shiftedWeight_withinBounds {η : ℝ} (hη : 0 < η) {m : ℕ} {Λ : Type} {f : Λ → ℤ → ℕ}
-    (hAdmissible22 : UnitIntervalModel η f) (hf : ∀ ℓ k, f ℓ k ≤ m) (α : Λ × Fin (m + 1)) :
+    (hUnitInterval : UnitIntervalModel η f) (hf : ∀ ℓ k, f ℓ k ≤ m) (α : Λ × Fin (m + 1)) :
     (shiftedWeightSystem m f α).withinBounds m 0 (topScaleIndex η) := by
   have hs : (α.2 : ℕ) ≤ m := Nat.lt_succ_iff.mp α.2.isLt
-  unfold WeightSystem.withinBounds shiftedWeightSystem shiftedProfile3 WeightSystem.exists_weights_halve_of_truncate
+  unfold WeightSystem.withinBounds shiftedWeightSystem shiftedProfile3 WeightSystem.indicatorBelow
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro k j j' hJEq
     dsimp only
@@ -83,7 +86,7 @@ theorem shiftedWeight_withinBounds {η : ℝ} (hη : 0 < η) {m : ℕ} {Λ : Typ
       by_contra hc
       simp [hc] at hIdx
     have hFNe : f α.1 k ≠ 0 := by omega
-    obtain ⟨hkReal, hExp⟩ := hAdmissible22 α.1 k hFNe
+    obtain ⟨hkReal, hExp⟩ := hUnitInterval α.1 k hFNe
     refine ⟨hkReal, ?_⟩
     have hl := Real.log_le_log (Real.exp_pos _) hExp
     rw [Real.log_exp] at hl

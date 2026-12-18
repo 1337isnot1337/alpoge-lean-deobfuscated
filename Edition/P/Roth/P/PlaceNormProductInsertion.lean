@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that inserting one finite place into a set increases the logarithm of the product of
-norms by at most the log norm of that place, and applies this to summing nonzero terms.
+Bound the increase in the log norm product when a finite place is inserted. Construct a frame
+using the sum form at that place and estimate its proximity sum and product of place norms.
 -/
 
 module

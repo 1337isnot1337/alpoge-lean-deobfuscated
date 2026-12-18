@@ -13,7 +13,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -51,7 +51,7 @@ theorem chain_step_contraction (hIntegralRep : IntegralRepresentation) {K : Valu
     K.S.ForMostGoodPrimes K.μ fun P => (x.2 : ℕ) + 1 ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot x.1) → ∀ m : ℕ,
       m * Real.log (P.1 : ℕ) + budget K dep (chainIndex K dep x.1 x.2) + K.hXAux ≤
         budget K dep (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) → m * Real.log (P.1 : ℕ) ≤ K.J →
-      HasSmallDisplacement (X := A.X P.1) R.Z ((A.bracket2 P.1).nu2 ((m : ℝ≥0) • R.yp))
+      HasSmallDisplacement (X := A.X P.1) R.Z ((A.bracket2 P.1).centeredLift ((m : ℝ≥0) • R.yp))
         (hSumEstimate4 (addCoordinateMultiple (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) (chainIndex K dep x.1 x.2)
           (((P.1 : ℕ) : ℤ) ^ m)))
         (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59) := by
@@ -187,7 +187,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -361,7 +361,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -371,16 +371,16 @@ namespace ChainContractionConclusion
 variable {A : LocalExpansionData} {q : Nat.Primes}
 
 theorem dist_nu_nat_smul_le2 (m : ℕ) (y y' : A.M.F) :
-    dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y')) ≤ m * dist y y' := by
-  refine ((A.bracket2 q).center_properties _ _).1.trans ?_
-  rw [Filtration2.truncation_smul, Filtration2.truncation_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
-  exact mul_le_mul_of_nonneg_left (Filtration2.dist_truncation_le (A.bracket2 q).mass_eq_one y y') (Nat.cast_nonneg m)
+    dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y')) ≤ m * dist y y' := by
+  refine ((A.bracket2 q).centeredLift_bounds _ _).1.trans ?_
+  rw [Filtration2.centerByFirstMoment_smul, Filtration2.centerByFirstMoment_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
+  exact mul_le_mul_of_nonneg_left (Filtration2.dist_centerByFirstMoment_le (A.bracket2 q).mass_eq_one y y') (Nat.cast_nonneg m)
 
 theorem dist_smul_nu_self_le (g : finiteRenamingGroup) (m : ℕ) (y : A.M.F) :
-    dist (g • (A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ≤ m * dist (g • y) y := by
-  have h : g • (A.bracket2 q).nu2 ((m : ℝ≥0) • y) = (A.bracket2 q).nu2 ((m : ℝ≥0) • (g • y)) :=
-    (A.placeData_actOn q g ((m : ℝ≥0) • y) y ((A.bracket2 q).nu2 y)).1.symm.trans
-      (congrArg (A.bracket2 q).nu2 (A.toEquivariantModel.actOn_smul g (m : ℝ≥0) y))
+    dist (g • (A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ≤ m * dist (g • y) y := by
+  have h : g • (A.bracket2 q).centeredLift ((m : ℝ≥0) • y) = (A.bracket2 q).centeredLift ((m : ℝ≥0) • (g • y)) :=
+    (A.placeData_actOn q g ((m : ℝ≥0) • y) y ((A.bracket2 q).centeredLift y)).1.symm.trans
+      (congrArg (A.bracket2 q).centeredLift (A.toEquivariantModel.actOn_smul g (m : ℝ≥0) y))
   rw [h]
   exact dist_nu_nat_smul_le2 m (g • y) y
 
@@ -403,16 +403,16 @@ theorem chain_contraction_conclusion : contractionConsequence := by
   have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   refine ⟨?_, ?_, ?_⟩
   ·
-    have hL := initialExtraConsequence K dep τ hK hS q R.Z ((A.bracket2 q).nu2 ((m : ℝ≥0) • R.yp)) (((q : ℕ) : ℤ) ^ m)
+    have hL := initialExtraConsequence K dep τ hK hS q R.Z ((A.bracket2 q).centeredLift ((m : ℝ≥0) • R.yp)) (((q : ℕ) : ℤ) ^ m)
       (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59) hloc (div_nonneg hK.piBound2.1.le (hK.prime_pow_real_pos 20).le)
       (mul_nonneg hm (hK.errorBound_pos 59).le) hG.step
-    have hB := (extraInput R.Z ((A.bracket2 q).nu2 ((m : ℝ≥0) • R.yp)) hloc).2.2.2 _ _ _ (R.point2 q m) hL
-    have h5 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) (action2 K dep τ) R.y₀ R.yp (K.invLogPow 60) (K.invLogPow 60)
+    have hB := (extraInput R.Z ((A.bracket2 q).centeredLift ((m : ℝ≥0) • R.yp)) hloc).2.2.2 _ _ _ (R.point2 q m) hL
+    have h5 := secondConsequence K hK R.Z (K.indexedBlockRow _) (initialWeight2 K dep τ) (action2 K dep τ) R.y₀ R.yp (K.invLogPow 60) (K.invLogPow 60)
       100 100 1 1 hStageTenPi R.hBaseWitness R.hYp.2 (by norm_num) (by norm_num) hc
     have hdist : dist R.yp R.y₀ ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1) := by
       rw [dist_comm]
       linarith [(abs_le.1 h5.1).2, hInitialResult.top_and_neg_decomposition]
-    have hd : dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • R.yp)) (R.point2 q m) ≤
+    have hd : dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • R.yp)) (R.point2 q m) ≤
         m * (7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1)) :=
       (dist_nu_nat_smul_le2 m R.yp R.y₀).trans (mul_le_mul_of_nonneg_left hdist hm)
     have e1 : (K.Q : ℝ) ^ 15 * (m * K.invLogPow 59) = m * K.invLogPow 44 := by
@@ -445,31 +445,31 @@ theorem chain_contraction_conclusion : contractionConsequence := by
     have hLeftStageTenPi : K.S.StructuralData (R.Z ∘ Prod.map Sum.inl id) ((10 : ℕ) * K.π) :=
       ((hStageReduction K hK).2 _ (budget K dep ∘ Sum.inl) hLeftBudgetZero initialData.card.2.1).1 (fun α => hBudgetLower _) 10
         (by norm_num)
-    have hIdCompatibility : IsRowFormPullback id (K.importedIteratedJumpAckermannBound (ChainLayerIndex K dep)) (K.importedIteratedJumpAckermannBound (ChainLayerIndex K dep)) :=
+    have hIdCompatibility : IsRowFormPullback id (K.indexedBlockRow (ChainLayerIndex K dep)) (K.indexedBlockRow (ChainLayerIndex K dep)) :=
       ⟨⟨fun _ _ => rfl, Function.surjective_id⟩, fun _ _ => rfl⟩
     have hLeftMapRelation : IsAdapted (renameFamily2 g (R.Z ∘ Prod.map Sum.inl id)) (map_mem2 id (R.Z ∘ Prod.map Sum.inl id))
         ((1 : ℕ) * K.π) := by
       rw [Nat.cast_one, one_mul]
       exact hoff
-    have h2 := (firstConsequence K hK (R.Z ∘ Prod.map Sum.inl id) (K.importedIteratedJumpAckermannBound (ChainLayerIndex K dep))).carry
-      (R.Z ∘ Prod.map Sum.inl id) id (K.importedIteratedJumpAckermannBound (ChainLayerIndex K dep)) g (activeLayerWeight K dep τ) R.y₀ (K.invLogPow 60) 99 1 1
+    have h2 := (firstConsequence K hK (R.Z ∘ Prod.map Sum.inl id) (K.indexedBlockRow (ChainLayerIndex K dep))).carry
+      (R.Z ∘ Prod.map Sum.inl id) id (K.indexedBlockRow (ChainLayerIndex K dep)) g (activeLayerWeight K dep τ) R.y₀ (K.invLogPow 60) 99 1 1
       (fun α => hloc _) hLeftMapRelation hIdCompatibility R.hInitial2
-    have h3 := secondConsequence K hK (R.Z ∘ Prod.map Sum.inl id) (K.importedIteratedJumpAckermannBound (ChainLayerIndex K dep)) (activeLayerWeight K dep τ) (activeLayerWeight K dep τ)
+    have h3 := secondConsequence K hK (R.Z ∘ Prod.map Sum.inl id) (K.indexedBlockRow (ChainLayerIndex K dep)) (activeLayerWeight K dep τ) (activeLayerWeight K dep τ)
       (g • R.y₀) R.y₀ (K.invLogPow 60) (K.invLogPow 60) 99 100 1 1 hLeftStageTenPi h2 R.hInitial2 (by norm_num) (by norm_num) hc
     have hy : dist (g • R.y₀) R.y₀ ≤ 3 * K.invLogPow 60 := by
       linarith [(abs_le.1 h3.1).2, h3.2.2.2.2]
     exact (dist_smul_nu_self_le g m R.y₀).trans (mul_le_mul_of_nonneg_left hy hm)
   ·
-    have h4 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) (initialWeight2 K dep τ) R.y₀ R.y₀ (K.invLogPow 60) (K.invLogPow 60)
+    have h4 := secondConsequence K hK R.Z (K.indexedBlockRow _) (initialWeight2 K dep τ) (initialWeight2 K dep τ) R.y₀ R.y₀ (K.invLogPow 60) (K.invLogPow 60)
       100 100 1 1 hStageTenPi R.hBaseWitness R.hBaseWitness (by norm_num) (by norm_num) hc
-    have hN : 0 ≤ norm2 R.y₀.center2 := by
-      have h := dist_nonneg (x := (A.bracket2 q).nu2 R.y₀) (y := ImportedChain.o)
-      rwa [IndexSet.dist_center_origin] at h
+    have hN : 0 ≤ norm2 R.y₀.centerByFirstMoment := by
+      have h := dist_nonneg (x := (A.bracket2 q).centeredLift R.y₀) (y := IntegrableChain.o)
+      rwa [FiltrationPlace.dist_centeredLift_origin] at h
     have hlu : m * Real.log (q : ℕ) ≤ K.L := by linarith [hG.hi, hK.xs2.1]
     unfold HasBasepointDistanceBound ReductionData4.point2
-    rw [IndexSet.dist_center_origin, Filtration2.truncation_smul, normOf_smul, NNReal.coe_natCast]
-    calc Real.log (q : ℕ) * (m * norm2 R.y₀.center2) = (m * Real.log (q : ℕ)) * norm2 R.y₀.center2 := by ring
-      _ ≤ K.L * norm2 R.y₀.center2 := mul_le_mul_of_nonneg_right hlu hN
+    rw [FiltrationPlace.dist_centeredLift_origin, Filtration2.centerByFirstMoment_smul, normOf_smul, NNReal.coe_natCast]
+    calc Real.log (q : ℕ) * (m * norm2 R.y₀.centerByFirstMoment) = (m * Real.log (q : ℕ)) * norm2 R.y₀.centerByFirstMoment := by ring
+      _ ≤ K.L * norm2 R.y₀.centerByFirstMoment := mul_le_mul_of_nonneg_right hlu hN
       _ ≤ K.L * (weightDist K.S (initialWeight2 K dep τ) 0 + K.invLogPow 60) :=
           mul_le_mul_of_nonneg_left (by linarith [(abs_le.1 h4.2.2.1).2]) hK.L_pos.le
       _ = K.L * weightDist K.S (initialWeight2 K dep τ) 0 + K.invLogPow 73 * K.J := by rw [mul_add, ValueContext.Admissible6.L_mul_invLogPow]

@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the probability of repeated or zero samples and finds two indices separated by the
-characteristic with controlled values while avoiding prescribed residues.
+Bounds colliding or zero k-samples by (k^2/2+k)π for bounded-fiber ν, and in char p
+> 0 with 8k ≤ p, 4p ≤ N finds i'=i+p avoiding k values with f i + f i' ≤ 3√(𝔼 f^2).
 -/
 
 module
@@ -89,7 +89,7 @@ theorem card_preimage_values_le (hν : HasBoundedFibers ν π) {k : ℕ} (c : Fi
   rw [Nat.cast_sum, mul_assoc]
   simpa only [card_fin, nsmul_eq_mul] using sum_le_card_nsmul univ _ _ fun (v : Fin k) _ => hν (c v)
 
-theorem exists_jointly_surjective_system {N p : ℕ} (hN : 0 < N) (f : Fin N → ℝ) (hf : ∀ i, 0 ≤ f i) (badLocus : Finset (Fin N))
+theorem exists_spaced_pair_sum_le {N p : ℕ} (hN : 0 < N) (f : Fin N → ℝ) (hf : ∀ i, 0 ≤ f i) (badLocus : Finset (Fin N))
     (h : 2 * (badLocus.card + p) ≤ N) : ∃ i i' : Fin N, i ∉ badLocus ∧ (i' : ℕ) = i + p ∧ f i + f i' ≤ 4 * 𝔼 i, f i := by
   classical
   let low : Fin (N - p) → Fin N := fun i => ⟨i, by omega⟩
@@ -127,11 +127,11 @@ theorem exists_prime_spaced_pair_rms_le [Field K] (p : ℕ) [CharP K p] (hp : 0 
     have : (8 * k : ℝ) ≤ p := by exact_mod_cast hk
     rw [← mul_div_assoc, div_le_iff₀ pos]
     linarith
-  have hCompositeBound := (card_preimage_values_le (fiber_bound_cast_succ (K := K) p hp (N := N) (by omega)) c).trans
+  have hForbiddenCardLe := (card_preimage_values_le (fiber_bound_cast_succ (K := K) p hp (N := N) (by omega)) c).trans
     (mul_le_mul_of_nonneg_right share (Nat.cast_nonneg _))
-  rw [Fintype.card_fin, one_div, inv_mul_eq_div, le_div_iff₀ (by norm_num)] at hCompositeBound
-  have hCardMul2 : (univ.filter fun i : Fin N => ∃ v, (((i : ℕ) + 1 : ℕ) : K) = c v).card * 4 ≤ N := by exact_mod_cast hCompositeBound
-  obtain ⟨i, i', hi, e, le⟩ := exists_jointly_surjective_system (by omega) (p := p) (fun i => f i ^ 2) (fun _ => sq_nonneg _)
+  rw [Fintype.card_fin, one_div, inv_mul_eq_div, le_div_iff₀ (by norm_num)] at hForbiddenCardLe
+  have hCardMul2 : (univ.filter fun i : Fin N => ∃ v, (((i : ℕ) + 1 : ℕ) : K) = c v).card * 4 ≤ N := by exact_mod_cast hForbiddenCardLe
+  obtain ⟨i, i', hi, e, le⟩ := exists_spaced_pair_sum_le (by omega) (p := p) (fun i => f i ^ 2) (fun _ => sq_nonneg _)
     (univ.filter fun i : Fin N => ∃ v, (((i : ℕ) + 1 : ℕ) : K) = c v) (by omega)
   have mean : 0 ≤ 𝔼 i, f i ^ 2 := expect_nonneg fun _ _ => sq_nonneg _
   refine ⟨i, i', fun v hWitness => hi (mem_filter.2 ⟨mem_univ i, v, hWitness⟩), e, (abs_le_of_sq_le_sq' ?_ (by positivity)).2⟩

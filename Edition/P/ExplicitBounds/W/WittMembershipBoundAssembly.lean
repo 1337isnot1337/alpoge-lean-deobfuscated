@@ -1,7 +1,12 @@
 /- Reading edition
-Derives the Witt membership bound for forward step growth functions, combining imported
-Witt coordinate results with the estimate (A+x+2)⁹ ≤ G′(x) and an explicit polynomial
-inequality below S⁹.
+Assembles the Witt membership bound from coordinate duality transfer data. The final
+parameters are bounded with two ninth power estimates. One bounds (A + x + 2) ^ 9 by
+G' x, where G' is the second growth function, not a derivative. The other bounds an
+explicit quartic polynomial by S ^ 9 for 2 ≤ S. Warning: `stageCost` is a truncated
+Witt polynomial, not a cost or a number. Warning: the `jump_iterate_property` input
+has the whole Witt toolkit type. Warning: no quotient or determinant size bound is
+proved or used here, despite the shared namespace name
+`PeriodBounds.QuotientAndDeterminantSizeBounds`.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
@@ -13,7 +18,7 @@ noncomputable section
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
 open ArithmeticCore AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-private theorem iter_regular : Construction6.wittToolkit := WittRegularity.jump_iterate_property
+private theorem jumpIterateToolkit : Construction6.wittToolkit := WittRegularity.jump_iterate_property
 
 private theorem membership_bound_core (jump_iterate_property : Construction6.wittToolkit) {n : ℕ} (N : ℕ) (hn : 0 < n) (k κ a b
     : ℕ)
@@ -22,7 +27,7 @@ private theorem membership_bound_core (jump_iterate_property : Construction6.wit
     (num : β → MvPolynomial α (WittVector p K))
     (e : σ → α) (u : α) (τ : α ⊕ β → ℝ) (γ t₀ : ℝ) (hden : den.totalDegree ≤ N)
     (hnum : ∀ l, (num l).totalDegree ≤ N) (hDenNeZero5 : Construction6.denominatorPower p K n (β := β) den ≠ 0)
-    (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) (hPeriodBounds : PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer
+    (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) (hDualityTransfer : PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer
         p K n den num e u τ γ κ k) :
     PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedFrobeniusLiftReduction p K n den num e u τ (a * γ +
         t₀ * (((n * N + N + 1) * 1 : ℕ) : ℝ)) a a κ
@@ -33,7 +38,7 @@ private theorem membership_bound_core (jump_iterate_property : Construction6.wit
   have hab : ∀ x : ℕ, x ≤ N + κ + 2 * k + 1 → a * x ≤ b := fun x hx =>
     hb ▸ (Nat.mul_le_mul_left a hx).trans (Nat.le_succ _)
   classical
-  obtain ⟨m, P, R, A, h, hPR, hARel, hhom, hY⟩ := hPeriodBounds
+  obtain ⟨m, P, R, A, h, hPR, hARel, hhom, hY⟩ := hDualityTransfer
   obtain ⟨hRegular, -, -, hIterRegular, -⟩ := jump_iterate_property p K n
   obtain ⟨T, hTAdd, hFirst, hHomogeneous, hTSpec⟩ := hRegular α β den num N 1 hn one_pos hden hnum hDenNeZero5
   set k' : ℕ := b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1 with hk'
@@ -248,9 +253,9 @@ theorem ForwardStepInputs.witt_membership_bound : holdsAfterForwardStep Effectiv
     nlinarith
   refine ⟨n * (a * (N + κ + 2 * k + 1) + 1 - 1) + n + a,
     (a * (N + κ + 2 * k + 1) + 1) + n * N * (a * (N + κ + 2 * k + 1) + 1) + (a + n) * N + a * k +
-      (n * N + N + 1) * 1, ?_, fun p _ K α β σ _ _ _ _ den num e u τ γ t₀ hden hnum hDenNeZero5 hτ hPeriodBounds =>
-      membership_bound_core iter_regular N hn k κ a _ rfl p K α β σ den num e u τ γ t₀ hden hnum
-        hDenNeZero5 hτ hPeriodBounds⟩
+      (n * N + N + 1) * 1, ?_, fun p _ K α β σ _ _ _ _ den num e u τ γ t₀ hden hnum hDenNeZero5 hτ hDualityTransfer =>
+      membership_bound_core jumpIterateToolkit N hn k κ a _ rfl p K α β σ den num e u τ γ t₀ hden hnum
+        hDenNeZero5 hτ hDualityTransfer⟩
   refine le_trans ?_ (base_pow_nine_le_forward hG (n + N + k + κ + a))
   set S := A + (n + N + k + κ + a) + 2 with hS4
   have hS : 2 ≤ S := by omega

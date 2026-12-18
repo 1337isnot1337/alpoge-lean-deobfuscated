@@ -13,7 +13,7 @@ public import P.Auxiliary.C.CoprimeResidueCouplings
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Approximation13
+namespace AuxiliaryTheory.GrowthScaleModels.Approximation13
 open PrimeCoordinates (digitIndex coord2)
 open Encoding2
 
@@ -109,4 +109,4 @@ theorem exists_stabilizers_of_uniform_residues {R : GrowthScale} {Z : σ → Int
     filter_upwards [hQ] with i hi
     exact hg i hi b α (h i) fun ω => hh i ω _ (by simp [I])
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Approximation13
+end AuxiliaryTheory.GrowthScaleModels.Approximation13

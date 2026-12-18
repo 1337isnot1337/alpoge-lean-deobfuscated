@@ -83,7 +83,7 @@ private theorem exists_graded_torus_pair_expansions (hL : ∀ z, (L z).down2 = (
         simpa using DiagonalBlocks2.conjugated_block_eq_pow_smul up ht a b) j
   refine ⟨G, hπ, fun w j => ?_⟩
   obtain ⟨G', -, hGPrimeSubst, -, hlt'⟩ := (L (w * 2⁻¹)).exists_grading_of_opposite (Fact.out : p.Prime).ne_zero D
-  have hh i : G'.positive_part_diff_le_log_diff i = G.positive_part_diff_le_log_diff i := by rw [hlt, hlt', hL]
+  have hh i : G'.lowerTail i = G.lowerTail i := by rw [hlt, hlt', hL]
   let s : ℤ → K := fun i => (-1) ^ i
   have hSSqOne a : s a * s a = 1 := by simp [s, ← mul_zpow]
   have e : (torusReflectionPair L D w).1 = G'.subst_computed_inputs s * G.subst_computed_inputs s := by rw [torusReflectionPair, Units.val_mul, tor, GradingRep.tor_val, hGPrimeSubst]; rfl

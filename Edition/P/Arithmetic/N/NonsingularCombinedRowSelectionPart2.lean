@@ -12,13 +12,13 @@ variable {F : Type} [Field F]
 
 namespace ExistsNonzeroMinorOfSpanningRows
 
-def importedIteratedJumpAckermannBound {σ : Type} {s' r' : ℕ} (A : Matrix (Fin s') σ F) (ν : Matrix (Fin r') σ F) :
+def combinedRows {σ : Type} {s' r' : ℕ} (A : Matrix (Fin s') σ F) (ν : Matrix (Fin r') σ F) :
     Fin s' ⊕ Fin r' → σ → F :=
   Sum.elim (fun a => A a) (fun b => ν b)
 
 theorem span_range_eq_top {σ : Type} [Fintype σ] {s' r' : ℕ} (A : Matrix (Fin s') σ F)
     (ν : Matrix (Fin r') σ F) (h : ∀ z : σ → F, ∃ y y', z = Matrix.vecMul y A + Matrix.vecMul y' ν) :
-    Submodule.span F (Set.range (importedIteratedJumpAckermannBound A ν)) = ⊤ := by
+    Submodule.span F (Set.range (combinedRows A ν)) = ⊤ := by
   refine eq_top_iff.2 fun z _ => ?_
   obtain ⟨y, y', rfl⟩ := h z
   refine Submodule.add_mem _ ?_ ?_
@@ -34,17 +34,17 @@ end ExistsNonzeroMinorOfSpanningRows
 open ExistsNonzeroMinorOfSpanningRows in
 theorem exists_nonzero_minor_of_spanning_rows : ExistsNonzeroMinorOfSpanningRows := by
   intro σ _ _ s' r' F _ A ν h
-  obtain ⟨κ, a, -, hSpan, hli⟩ := exists_linearIndependent' F (importedIteratedJumpAckermannBound A ν)
-  have htop : ⊤ ≤ Submodule.span F (Set.range (importedIteratedJumpAckermannBound A ν ∘ a)) := by
+  obtain ⟨κ, a, -, hSpan, hli⟩ := exists_linearIndependent' F (combinedRows A ν)
+  have htop : ⊤ ≤ Submodule.span F (Set.range (combinedRows A ν ∘ a)) := by
     rw [hSpan, span_range_eq_top A ν h]
   let e : σ ≃ κ := (Pi.basisFun F σ).indexEquiv (Module.Basis.mk hli htop)
   refine ⟨a ∘ e, ?_⟩
   have hcol : LinearIndependent F
       (Matrix.of fun i j => Sum.elim (fun a => A a i) (fun b => ν b i) ((a ∘ e) j)).col := by
     have : (Matrix.of fun i j => Sum.elim (fun a => A a i) (fun b => ν b i) ((a ∘ e) j)).col =
-        (importedIteratedJumpAckermannBound A ν ∘ a) ∘ e := by
+        (combinedRows A ν ∘ a) ∘ e := by
       funext j i
-      simp only [Matrix.col_apply, Matrix.of_apply, Function.comp_apply, importedIteratedJumpAckermannBound]
+      simp only [Matrix.col_apply, Matrix.of_apply, Function.comp_apply, combinedRows]
       cases a (e j) <;> rfl
     rw [this]
     exact hli.comp e e.injective

@@ -48,7 +48,7 @@ private theorem controlledApprox_reweight {w : ZeroEstimates.Setup2} {Γ Θ : Ty
 private theorem saturated_smul_comm {w : ZeroEstimates.Setup2} {Γ : Type} [Fintype Γ] {k : ℕ} {ν : Fin k → ℤ}
     (hν : Function.Injective ν) (pt : ℤ × ℤ) (t : ℝ≥0) (R : ℕ) {ρ : ℝ≥0} (hρ : ρ ≠ 0)
     (y : Fin k → StructuralData w Γ) :
-    TransferCertificate.saturated_of_lift_base hν pt t R (fun v => StructuralData.smul ρ (y v)) = StructuralData.smul ρ (TransferCertificate.saturated_of_lift_base hν pt (t * ρ) R y) := by
+    TransferCertificate.averagedStructuralData hν pt t R (fun v => StructuralData.smul ρ (y v)) = StructuralData.smul ρ (TransferCertificate.averagedStructuralData hν pt (t * ρ) R y) := by
   apply gradedFamily_ext2
   funext X
   have hd : TransferCertificate.truncatedChartData hν t R (fun v => StructuralData.smul ρ (y v)) X = TransferCertificate.truncatedChartData hν (t * ρ) R y X := by
@@ -84,14 +84,14 @@ theorem exists_filtered_bound_local_scaling : ∃ C c : ℕ, ∀ (w : ZeroEstima
     nlinarith
   have h2 := TransferCertificate.saturated_le_of_le three_injective (pt := (1, 0)) ⟨by decide, fun v => by simp⟩ (by norm_num) hVarpiPos (R := R) (R' := R₀) h1
     (fun i => hzStep (nodeChoices i)) (fun i => hF (nodeChoices i))
-  have h3 : Le act (combineNodes ϖ R z) (StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R₀
+  have h3 : Le act (combineNodes ϖ R z) (StructuralData.smul 3 (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R₀
       fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (StructuralData.scaledPartitionFamily (w := w) (Γ := Δ) ρ)))
       (3 * (4 * δ + 20 * o + 100 / ϖ)) := by
     rw [combineNodes]
     convert TransferCertificate.le_smul h2 3 using 1
     push_cast
     ring
-  have h4 : TransferCertificate.ControlledApprox (StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R₀
+  have h4 : TransferCertificate.ControlledApprox (StructuralData.smul 3 (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R₀
       fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (StructuralData.scaledPartitionFamily (w := w) (Γ := Δ) ρ)))
       (StructuralData.scaledPartitionFamily (w := w) (Γ := Δ) (10 * ρ)) (400 * o + 4000 / ϖ) := by
     rcases eq_zero_or_pos ρ with hρ | hρ
@@ -103,12 +103,12 @@ theorem exists_filtered_bound_local_scaling : ∃ C c : ℕ, ∀ (w : ZeroEstima
         funext X
         show nodeWeight (nodeChoices i) • (0 : ℝ≥0) • partitionValue w.A.toEquivariantModel X = (0 : w.A.M.F)
         rw [MetricCone.zero_smul2, MetricCone.smul_zero2]
-      have f670928 : StructuralData.scaledPartitionFamily (w := w) (Γ := Δ) (10 * 0) = StructuralData.smul 3 (TransferCertificate.topPath : StructuralData w Δ) := by
+      have hScaledZeroEq : StructuralData.scaledPartitionFamily (w := w) (Γ := Δ) (10 * 0) = StructuralData.smul 3 (TransferCertificate.topPath : StructuralData w Δ) := by
         apply gradedFamily_ext2
         funext X
         show (10 * 0 : ℝ≥0) • partitionValue w.A.toEquivariantModel X = (3 : ℝ≥0) • (0 : w.A.M.F)
         rw [mul_zero, MetricCone.zero_smul2, MetricCone.smul_zero2]
-      rw [hTripleEq, f670928]
+      rw [hTripleEq, hScaledZeroEq]
       have hTopPathShift : TransferCertificate.HasUniformBoundedApproximation (TransferCertificate.topPath : StructuralData w Δ) (R₀ / ϖ) o := by
         intro X hX
         obtain ⟨u, hu, -⟩ := hF (nodeChoices 0) X hX

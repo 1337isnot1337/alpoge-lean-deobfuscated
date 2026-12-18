@@ -66,7 +66,7 @@ theorem exists_monomial_eq {σ : Type} {f : MvPolynomial σ ℤ} {e : ℕ} (h : 
 variable {σ ν ζ φ : Type} [Fintype φ] [DecidableEq φ]
 
 omit [DecidableEq φ] in
-theorem shearProduct_monomial_bound (T : Finset φ) : IsBoundedMonomial2 (degree_le_of_bounded_shear σ ν T) (2 * Fintype.card φ + 2) := by
+theorem shearProduct_monomial_bound (T : Finset φ) : IsBoundedMonomial2 (gridBoundaryMonomial σ ν T) (2 * Fintype.card φ + 2) := by
   refine (((bounded_monomial_X _).mul (bounded_monomial_prod _ fun f _ => bounded_monomial_X _)).mul (bounded_monomial_prod _ fun f _ => bounded_monomial_X _)).mono ?_
   have := Finset.card_le_univ T
   rw [Finset.card_univ, Fintype.card_option]
@@ -87,7 +87,7 @@ theorem degreeOne_polynomialBounds (hS : PolynomialBoundRenameMonomial) {k a k' 
   have one : ∀ {F : MvPolynomial (Option (σ ⊕ ν)) ℤ} {g : MvPolynomial (GridBoundary σ ν φ) ℤ} {e : ℕ},
       SmallHeight k (3 * Q) J F → IsBoundedMonomial2 g e → k + e ≤ k' → SmallHeight k' Q J (rename .inl F * g) :=
     fun hF hg he => (two hF hg hg he he).1
-  have hOneBound6 : ∀ f, IsBoundedMonomial2 (o097893 bi σ f) 1 := fun f => bounded_monomial_X _
+  have hOneBound6 : ∀ f, IsBoundedMonomial2 (boundaryIndexVar bi σ f) 1 := fun f => bounded_monomial_X _
   refine ⟨one hD ((hOneBound6 none).mul (shearProduct_monomial_bound _)) (by omega), ?_⟩
   rintro (⟨f, w⟩ | ⟨f, i⟩)
   · exact one (hb f w) (((bounded_monomial_X _).mul (hOneBound6 none)).mul (shearProduct_monomial_bound _)) (by omega)
@@ -100,9 +100,9 @@ theorem degreeOne_polynomialBounds (hS : PolynomialBoundRenameMonomial) {k a k' 
 
 theorem liftCondition_mono {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {n : ℕ} {α β : Type}
     {den : MvPolynomial α (WittVector p K)} {num : β → MvPolynomial α (WittVector p K)} {τ ψ : Type} {e : τ → α}
-    {u : ψ → α} {k k' : ℕ} {P : JetCoeffIndex K n (α ⊕ β)} (h : WittPolynomialConditions p K n den num e u k P) (hk : k ≤ k') :
+    {u : ψ → α} {k k' : ℕ} {P : UniformCoordPolynomial K n (α ⊕ β)} (h : WittPolynomialConditions p K n den num e u k P) (hk : k ≤ k') :
     WittPolynomialConditions p K n den num e u k' P := by
-  have m : ∀ {ι : Type} {A : JetCoeffIndex K n ι}, A ∈ weightAtMost p _ K 1 k → A ∈ weightAtMost p _ K 1 k' := fun hA =>
+  have m : ∀ {ι : Type} {A : UniformCoordPolynomial K n ι}, A ∈ weightAtMost p _ K 1 k → A ∈ weightAtMost p _ K 1 k' := fun hA =>
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (Nat.cast_le.2 hk)
   obtain ⟨Q, γ, A, j, h1, h2, h3, h4, h5, hSum28⟩ := h.top
   exact ⟨m h.deg, fun f => (h.loc f).imp fun R hR => ⟨m hR.1, hR.2⟩, Q, γ, A, j, h1.trans hk, h2, h3,
@@ -232,9 +232,9 @@ theorem degree_one_assembly : GadgetReductionAssembly := by
     ⟨Sum.elim x₀ (Sum.elim d fun q => ![u q.1, B q.1, lam q.1] q.2), rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl,
       fun _ => rfl⟩
   have z0 : ∀ o, z (.inl o) = x₀ o := congrFun hzInl
-  have em : ∀ T, eval z (degree_le_of_bounded_shear σ ν T) = N * (∏ f, d f) * ∏ f ∈ T, u f := fun T => by
-    simp only [degree_le_of_bounded_shear, map_mul, map_prod, eval_X, z0, hzD, hzRatio, hxNone]
-  have en : ∀ f, eval z (o097893 bi σ f) = x (.inr (bi f)) := fun f => by rw [o097893, eval_X, z0, hx0None]
+  have em : ∀ T, eval z (gridBoundaryMonomial σ ν T) = N * (∏ f, d f) * ∏ f ∈ T, u f := fun T => by
+    simp only [gridBoundaryMonomial, map_mul, map_prod, eval_X, z0, hzD, hzRatio, hxNone]
+  have en : ∀ f, eval z (boundaryIndexVar bi σ f) = x (.inr (bi f)) := fun f => by rw [boundaryIndexVar, eval_X, z0, hx0None]
   have hEvalZ : eval z (gadgetDenominator k D bi) = eval x₀ (hom k D) * (x (.inr (bi none)) * (N * (∏ f, d f) * ∏ f, u f)) := by
     rw [gadgetDenominator, map_mul, map_mul, eval_rename, hzInl, en, em]
   obtain ⟨hLiftData2, hLiftResult⟩ := degreeOne_polynomialBounds hS (a := n * k) (k' := kM) bi hJDeg (by omega) (hHomBound hDBound (by omega))

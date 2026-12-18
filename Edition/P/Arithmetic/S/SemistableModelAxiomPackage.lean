@@ -132,11 +132,11 @@ def JetGeneratorAntisymmetry : Prop := holdsForAllPreModels fun _ _ _ _ _ _ _ _ 
 def IntegralPluricanonicalLifting : Prop := forAllImportedModels fun _ _ _ _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ n ≥ (2 : ℤ), ∀ y ∈ S.gluedDifferentials n 0,
   ∃ q ∈ X.R n 0, gaussSupNorm X n b q ≤ 1 ∧ M.reduceQuotientByDerivPow X n q = y
 
-def BranchChainOrderBounds : Prop := forAllImportedModels fun L _ _ _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, 0 < M.chain_of_normal β ∧
+def BranchChainOrderBounds : Prop := forAllImportedModels fun L _ _ _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, 0 < M.branchLengthPairSum β ∧
   ∀ n ≥ (1 : ℤ), ∀ q ∈ X.R n 0, M.differentialNorm X n β.1 q = 1 →
     (∀ P : Place5 L (S.K β.1), ⟨β.1, P⟩ ∉ S.nodeSupport2 → P.OrderAtLeast3 (-(n * (S.X β.1).K P)) (M.reduceQuotientByDerivPow X n q β.1)) ∧
-    size2 (M.differentialNorm X n (S.proximity2 β).1 q) ≤ β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) * M.chain_of_normal β ∧
-    size2 (gaussSupNorm X n b q) ≤ β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) * M.chain_of_normal β
+    size2 (M.differentialNorm X n (S.proximity2 β).1 q) ≤ β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) * M.branchLengthPairSum β ∧
+    size2 (gaussSupNorm X n b q) ≤ β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) * M.branchLengthPairSum β
 
 structure ModelProperties : Prop where
   skel : SkeletonAxioms

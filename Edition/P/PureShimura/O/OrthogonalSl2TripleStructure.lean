@@ -26,13 +26,13 @@ theorem Or.survives (C : IsZeroWeightSupported κ θ) (O : Or θ y e) (wt : ∀ 
 
 omit [FiniteDimensional ℝ G] in
 theorem Or.lie_corootSum_e (O : Or θ y e) (s : Finset (Fin r)) (j : Fin r) :
-    ⁅Frame2.scheme_bound_of_auxiliary_inputs e (θ ∘ e) s, e j⁆ = (if j ∈ s then (2 : ℝ) else 0) • e j := by
+    ⁅Frame2.corootSum e (θ ∘ e) s, e j⁆ = (if j ∈ s then (2 : ℝ) else 0) • e j := by
   simpa using Frame2.lie_corootSum_eigen (fun i => O.coroot_lie_e_eq_ite i j) s
 
 theorem Or.degree_blockSum_ge (P : IsCartanDecompositionPoint κ θ y p) (O : Or θ y e) (F : Frame2 e (θ ∘ e)) (s : Finset (Fin r)) :
-    IsSplitGadget θ y (∑ i ∈ s, e i) (Frame2.scheme_bound_of_auxiliary_inputs e (θ ∘ e) s) := by
-  have n : θ (Frame2.scheme_bound_of_auxiliary_inputs e (θ ∘ e) s) = -Frame2.scheme_bound_of_auxiliary_inputs e (θ ∘ e) s := by simp [Frame2.scheme_bound_of_auxiliary_inputs, P.theta_coroot_neg]
-  refine ⟨by simpa [-map_sum, Frame2.scheme_bound_of_auxiliary_inputs] using (O.smul_lie_theta_sum s 1 1).symm, ?_, ?_, fun c x h k => F.hundred_le_lam h k⟩
+    IsSplitGadget θ y (∑ i ∈ s, e i) (Frame2.corootSum e (θ ∘ e) s) := by
+  have n : θ (Frame2.corootSum e (θ ∘ e) s) = -Frame2.corootSum e (θ ∘ e) s := by simp [Frame2.corootSum, P.theta_coroot_neg]
+  refine ⟨by simpa [-map_sum, Frame2.corootSum] using (O.smul_lie_theta_sum s 1 1).symm, ?_, ?_, fun c x h k => F.hundred_le_lam h k⟩
   · rw [lie_sum, Finset.smul_sum]
     exact Finset.sum_congr rfl fun j h => by rw [O.lie_corootSum_e, if_pos h]
   · have : y - (∑ i ∈ s, e i + θ (∑ i ∈ s, e i)) = y - ∑ j, (e j + θ (e j)) + ∑ j ∈ sᶜ, (e j + θ (e j)) := by
@@ -49,7 +49,7 @@ theorem IsSplitGadget.ResidueVector {E w : G} (P : IsCartanDecompositionPoint κ
       (lie_eigen_add (mem_realSpan_adjoin.1 ha) (lie_eigen_add (mem_realSpan_adjoin.1 hb) (lie_eigen_add (mem_realSpan_adjoin.1 hc) h)))) mem_top
 
 theorem Frame2.top_le_of_eigen_mem {f : Fin r → G} (F : Frame2 e f) (s : Finset (Fin r)) {P : Submodule ℝ G}
-    (h : ∀ (c : ℝ) (x : G), c * (c ^ 2 - 4) * (c ^ 2 - 1) = 0 → ⁅Frame2.scheme_bound_of_auxiliary_inputs e f s, x⁆ = c • x → x ∈ P) : ⊤ ≤ P :=
+    (h : ∀ (c : ℝ) (x : G), c * (c ^ 2 - 4) * (c ^ 2 - 1) = 0 → ⁅Frame2.corootSum e f s, x⁆ = c • x → x ∈ P) : ⊤ ≤ P :=
   F.indicator2 (fun _ _ _ => trivial) fun m x _ n b => h _ x (by
     rcases integer_vector_abs_sum_le_two (F.wt m x n b).1 (F.wt m x n b).2 with z | ⟨a, b, σ, τ, s1, s2, -, hSupport33, -⟩
     · simp [z]

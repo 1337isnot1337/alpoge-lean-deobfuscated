@@ -19,6 +19,6 @@ def projectedTupleHeightBound (G : ℕ → ℕ) : Prop := ∀ (g t M N : ℕ) (�
   (∀ c : Fin t → Fin (N + 1), Exceptional2 (G g) (y ∘ c)) ∨
     logHeight y ≤ G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
-def IsUniformSignNetwork : Prop := projectedTupleHeightBound fun g => ack 21 (g + 5)
+def ProjectedTupleHeightBoundAck : Prop := projectedTupleHeightBound fun g => ack 21 (g + 5)
 
 end ArithmeticCore.ProjectiveHeights2

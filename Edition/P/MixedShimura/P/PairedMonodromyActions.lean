@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.Special2
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 open Siegel2.IsKeyConsistent
 open Siegel2.AnalyticUniformization (PeriodicAnalyticData)
@@ -68,7 +68,7 @@ theorem exp_le_two_pow_of_two_mul_le {t : ℝ} {n : ℕ} (h : 2 * t ≤ n) : Rea
     _ ≤ 2 ^ n := by rw [Real.exp_nat_mul]; gcongr; linarith
 theorem shifted_limit_mem_and_tendsto {β : ℂ → CoordinateFamily (g + r)} {b : CoordinateFamily (g + r)} (lam : ℝ) (h : isCuspLimit β b)
     (hβ : ∀ u ∈ upperHalf, up lam (β u) ∈ siegelProof (g + r)) : up (lam + 1) b ∈ siegelProof (g + r) ∧
-      Tendsto (fun y : ℝ => projective_chart_result_of_embedding (up (lam + 1) (β (y * I)))) atTop (𝓝 (projective_chart_result_of_embedding (up (lam + 1) b))) := by
+      Tendsto (fun y : ℝ => upperTriangularCoords (up (lam + 1) (β (y * I)))) atTop (𝓝 (upperTriangularCoords (up (lam + 1) b))) := by
   refine ⟨up_add_one_mem h.1 fun x => ?_, ?_⟩
   · have c1 : Continuous fun T : CoordinateFamily (g + r) => x ⬝ᵥ (up lam T).map im *ᵥ x :=
       continuous_const.dotProduct (((continuous_id.add continuous_const).matrix_map continuous_im).matrix_mulVec
@@ -76,7 +76,7 @@ theorem shifted_limit_mem_and_tendsto {β : ℂ → CoordinateFamily (g + r)} {b
     refine ge_of_tendsto ((c1.tendsto b).comp h.2) ?_
     filter_upwards [eventually_gt_atTop 0] with y hy
     exact upImagPosSemidef_of_mem (hβ _ (by simpa [upperHalf] using hy)) x
-  · have c1 : Continuous fun T : CoordinateFamily (g + r) => projective_chart_result_of_embedding (up (lam + 1) T) :=
+  · have c1 : Continuous fun T : CoordinateFamily (g + r) => upperTriangularCoords (up (lam + 1) T) :=
       continuous_pi fun p => (continuous_id.add continuous_const).matrix_elem p.1.1 p.1.2
     exact (c1.tendsto b).comp h.2
 
@@ -122,7 +122,7 @@ theorem exists_paired_monodromy (routing_lower_bound : GramDeterminantBounds) (o
   obtain ⟨π₂, hπ₂⟩ := exists_projected_hom (g := g + g) (r := r + r) rho_inv_mul_rho Γ.subtype (fixesLowVectors_of_product intCast_mulVec_eq hRegular18)
   let Z : PeriodicAnalyticData S Γ (g + g) := ⟨restrictSymmetricCoordinates (Fin.castAdd (r + r)), π₂,
     fun p hp => ⟨analyticAt_restrictCoords _ _, show sym _ ∈ siegelProof _ by rw [sym_restrictCoords]; exact (intCast_mulVec_eq.matrixBlock p hp).1.2⟩, fun γ p hp => by
-      show projective_chart_result_of_embedding (tau2 (g := g + g) (r := r + r) (sym (act5 γ.1 p.2.1))) = projective_chart_result_of_embedding (act2 (π₂ γ).1 (sym (restrictSymmetricCoordinates _ p.2.1)))
+      show upperTriangularCoords (tau2 (g := g + g) (r := r + r) (sym (act5 γ.1 p.2.1))) = upperTriangularCoords (act2 (π₂ γ).1 (sym (restrictSymmetricCoordinates _ p.2.1)))
       rw [sym_action_eq_arithmeticAction intCast_mulVec_eq hAnalyticInput9 γ hp, (action_mem_mixed_and_compat routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec (fixesLowVectors_of_product intCast_mulVec_eq hRegular18 γ) (intCast_mulVec_eq.matrixBlock p hp).1).2.1, hπ₂, sym_restrictCoords]
       rfl⟩
   have hDiagBound : ∀ γ : Γ, CongruentMod 4 (Z.π γ).1 1 := fun γ => by
@@ -139,7 +139,7 @@ theorem exists_paired_monodromy (routing_lower_bound : GramDeterminantBounds) (o
   · rintro _ ⟨p, hp, rfl⟩ j; exact principal_block_mem_domain intCast_mulVec_eq hRegular18 hp j
   · rintro γ _ ⟨p, hp, rfl⟩
     exact ⟨_, intCast_mulVec_eq.cast_val_of_dvd.exists_stabilize_of_monotone γ.1 γ.2 p hp, funext fun j => component_action_eq_rho_action intCast_mulVec_eq hAnalyticInput9 hRegular18 γ hp j⟩
-  · have := paired_relation_of_split_monodromy hSum8 hStep53 hDiffInput2 hUniform12 ht hPowEq19 mon hRigidity overflow_le_bucket_capacity intCast_mulVec_eq.cast_val_of_dvd intCast_mulVec_eq.conn Z π ⟨fun p hp => ⟨fun j => projective_chart_result_of_embedding (tau2 (principalSymmetricBlock j p.2.1)), ?_⟩,
+  · have := paired_relation_of_split_monodromy hSum8 hStep53 hDiffInput2 hUniform12 ht hPowEq19 mon hRigidity overflow_le_bucket_capacity intCast_mulVec_eq.cast_val_of_dvd intCast_mulVec_eq.conn Z π ⟨fun p hp => ⟨fun j => upperTriangularCoords (tau2 (principalSymmetricBlock j p.2.1)), ?_⟩,
       fun γ => ?_⟩ hDiagBound
     · rw [paired_common_condition_proof, Set.image_image]
       convert this using 4 with p _ j
@@ -147,8 +147,8 @@ theorem exists_paired_monodromy (routing_lower_bound : GramDeterminantBounds) (o
       rw [sym_restrictCoords, sym_restrictCoords]
       ext a b
       simp only [tau2, principalSymmetricBlock, submatrix_apply, finiteIndex_castAdd]
-    · show projective_chart_result_of_embedding (tau2 (g := g + g) (r := r + r) (sym p.2.1)) =
-        projective_chart_result_of_embedding (blockDiagonalPair (sym (projective_chart_result_of_embedding (tau2 (principalSymmetricBlock false p.2.1)))) (sym (projective_chart_result_of_embedding (tau2 (principalSymmetricBlock true p.2.1)))))
+    · show upperTriangularCoords (tau2 (g := g + g) (r := r + r) (sym p.2.1)) =
+        upperTriangularCoords (blockDiagonalPair (sym (upperTriangularCoords (tau2 (principalSymmetricBlock false p.2.1)))) (sym (upperTriangularCoords (tau2 (principalSymmetricBlock true p.2.1)))))
       rw [sym_of_isSymm (τ := tau2 _) (principal_block_mem_domain intCast_mulVec_eq hRegular18 hp false).2.1, sym_of_isSymm (τ := tau2 _) (principal_block_mem_domain intCast_mulVec_eq hRegular18 hp true).2.1,
         ← tau_product2, ← (intCast_mulVec_eq.matrixBlock p hp).2]
     · simp only [hπ]

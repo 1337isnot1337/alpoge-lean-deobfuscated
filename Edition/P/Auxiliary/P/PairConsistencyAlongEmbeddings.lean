@@ -67,7 +67,7 @@ lemma reduction_of_coordRemap {f : (BinaryVector T → ι → F) → LaurentPoly
     (hr : ∀ k, DependsOnOneCoord (r · k)) (h : ∀ x, f x = g fun h => r (Sum.elim (x h) 0)) : ExactReduction 1 0 1 f g := by
   have hl : DependsOnOneCoord fun z : ι ⊕ Unit → F => z (.inr ()) := ⟨_, id, fun _ => rfl⟩
   refine ⟨Unit, inferInstance, fun x => ∏ c, indicator2 (x c (.inr ()) = 0), r, by simp,
-    hasFamilySizeWithAdvice.compare_of_coordinate_dependence (atom_relation hl hl hl fun a _ _ => a = 0), fun x => IsSign.abelianProd fun _ => IsSign.indicator2 _, hr, fun x => ?_⟩
+    hasFamilySizeWithAdvice.prod_of_hasSizeBound (atom_relation hl hl hl fun a _ _ => a = 0), fun x => IsSign.abelianProd fun _ => IsSign.indicator2 _, hr, fun x => ?_⟩
   have e : ∀ u : BinaryVector T → Unit → F, (∏ c, indicator2 (u c () = 0) : LaurentPoly) = indicator2 (u = 0) := fun u => by
     rw [prod_boolIndicator]
     exact bool_indicator_congr ⟨fun h => funext fun c => funext fun _ => h c, fun h c => by simp [h]⟩
@@ -109,7 +109,7 @@ lemma reduction_of_sum_prod_decomp [Fintype A] [Fintype G] {f : (ι → F) → L
     ExactReduction (card Q * s) 0 (card Q * card A) (fun x : BinaryVector T → Q × ι → F => ∏ h, ∏ q, f fun p => x h (q, p))
       fun y : BinaryVector T → (Q × G) × κ → F => ∏ h, ∏ q, g fun p => y h (q, p) := by
   refine ⟨Q × A, inferInstance, fun z => ∏ c, ∏ q, L (sliceAssignment q (z c)), fun w indexPair => r (sliceAssignment indexPair.1.1 w) indexPair.1.2 indexPair.2,
-    by simp, hasFamilySizeWithAdvice.compare_of_coordinate_dependence (prod_uniform (Φ := fun q w => L (sliceAssignment q w)) fun q => congr_fun2 (reindex_vars hL (Sum.map (q, ·) (q, ·))) fun w => ?_),
+    by simp, hasFamilySizeWithAdvice.prod_of_hasSizeBound (prod_uniform (Φ := fun q w => L (sliceAssignment q w)) fun q => congr_fun2 (reindex_vars hL (Sum.map (q, ·) (q, ·))) fun w => ?_),
     fun z => IsSign.abelianProd fun _ => IsSign.abelianProd fun _ => sg _, fun ⟨⟨q, n⟩, k⟩ => ?_, fun x => ?_⟩
   · congr 1; funext t; cases t <;> rfl
   · obtain ⟨i, φ, hφ⟩ := hr n k

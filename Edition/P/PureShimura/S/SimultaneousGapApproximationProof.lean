@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 set_option maxHeartbeats 1600000 in
 theorem simultaneous_gap_approximation_holds : SimultaneousGapApproximation := by
@@ -314,4 +314,4 @@ theorem simultaneous_gap_approximation_holds : SimultaneousGapApproximation := b
         · show (C : ℝ) * ((K₁ * θ ^ s : ℕ) : ℝ) * τ ≤ ∑ i, (m i : ℝ) * φ i
           linarith
         · exfalso; have := hneg (by linarith); omega
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

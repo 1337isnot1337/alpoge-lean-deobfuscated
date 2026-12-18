@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.C.KillingFormPullback
 open Matrix Finset PureShimura2 PureShimura2.L PureShimura2.matrixSubring2 PureShimura2.matrixSubring2.P
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 
 theorem blockMinGram {F : Type} [Field F] {n N : ℕ} {L : LieLattice2 n} (u : IsUnit (killingMatrix2 L F).det) {s : Fin N → SquareMatrix N F}
     {E : Matrix (Fin N) (Fin n) F} {Y : Matrix (Fin n) (Fin N) F} (e : E * Y = 1) (h : ∀ x, E * ad L F x = continuous_ad s (E *ᵥ x) * E) :

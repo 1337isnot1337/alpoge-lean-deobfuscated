@@ -146,7 +146,7 @@ theorem subst_inv_mul_subst (hSubst5 : SubstitutionLaws) {n : ℕ} {L : Type} [F
     (F : MvPolynomial (Fin n) L) : subst ((h⁻¹).val * w) (subst h.val F) = subst w F := by
   rw [(hSubst5 n L F).2.1, ← Matrix.mul_assoc, Units.mul_inv, Matrix.one_mul]
 
-theorem normalize_with_positions (hSubst5 : SubstitutionLaws) (hValInt : ValuationIntegralityCriteria) (sh : SizeHeightComparison) (hValCov : ValuationChangeOfVariablesBounds) (hComplexCov : ComplexChangeOfVariablesBounds) (de : QuantitativeMatrixDescent)
+theorem exists_uniform_gl_coeff_integralSize_bound (hSubst5 : SubstitutionLaws) (hValInt : ValuationIntegralityCriteria) (sh : SizeHeightComparison) (hValCov : ValuationChangeOfVariablesBounds) (hComplexCov : ComplexChangeOfVariablesBounds) (de : QuantitativeMatrixDescent)
     (n d r : ℕ) (hd : 3 ≤ d) : ∃ c₃ c₄ : ℕ, ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]
       [Algebra K L] [IsGalois ℚ L] (N D : ℕ) (H : ℝ) (F : MvPolynomial (Fin n) K) (h : GL (Fin n) L),
       finrank ℚ L ≤ r → 0 < N → 0 < D → (D : ℝ) ≤ H → F.IsHomogeneous d → GoodReductionAwayFrom N F →
@@ -221,7 +221,7 @@ theorem integral_bound_of_extension_bound : SubstitutionLaws → ValuationIntegr
   obtain ⟨c₀, h0⟩ := ge n d r hd
   obtain ⟨c₁, h1⟩ := hDeg c₀
   obtain ⟨c₂, h2⟩ := ta n d c₁ (by omega)
-  obtain ⟨c₃, c₄, h3⟩ := normalize_with_positions hSubst5 hValInt sh hValCov hComplexCov de n d c₁ hd
+  obtain ⟨c₃, c₄, h3⟩ := exists_uniform_gl_coeff_integralSize_bound hSubst5 hValInt sh hValCov hComplexCov de n d c₁ hd
   have hGrowth : HasNonnegativePolynomialGrowth fun M => (c₂ : ℝ) * ((c₀ : ℝ) * M ^ c₀) ^ c₂ :=
     (HasNonnegativePolynomialGrowth.const c₂).mul (((HasNonnegativePolynomialGrowth.const c₀).mul (HasNonnegativePolynomialGrowth.identity2.pow c₀)).pow c₂)
   obtain ⟨c, hc⟩ := ((HasNonnegativePolynomialGrowth.const c₃).mul hGrowth).mul (((HasNonnegativePolynomialGrowth.const 1).add (((((HasNonnegativePolynomialGrowth.const c₄).mul hGrowth).mul

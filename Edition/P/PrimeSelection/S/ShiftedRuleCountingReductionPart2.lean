@@ -8,7 +8,7 @@ import P.PrimeSelection.U.UniformPrimeSelectionReductions
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels E
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount atomCount_map)
 

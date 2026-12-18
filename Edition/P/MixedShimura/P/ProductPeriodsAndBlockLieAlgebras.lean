@@ -82,8 +82,8 @@ theorem product_lemma_of_toolkit (l : auxiliaryForms) : ProductDefectAdditivity 
       lie_mem' := fun ⟨_, a⟩ ⟨_, b⟩ => ⟨_, by rw [← blockSum_bracket]; exact LieSubalgebra.lie_mem _ a b⟩ }
   have b : partner s ≤ 𝔥 := sInf_le (mem_rationalSpan_iff_forall_functional.2 fun f => ⟨(inducedMap T).map f, by
     rw [← symplecticBlockSum_map _ f.map_zero, ← complexStructure_siegelBlockSum l.hMFourth s T h]; exact mem_rationalSpan_iff_forall_functional.1 ad.2.2 f⟩)
-  have c : (eval_smul_of_homogeneous (partner (reindexedBlockDiagonal s T)) (reindexedBlockDiagonal s T)).map (weight_polynomial_matrix_bound g₁ r₁ g r) = eval_smul_of_homogeneous (partner s) s := by
-    rw [eval_smul_of_homogeneous, Submodule.map_span, eval_smul_of_homogeneous]
+  have c : (lieTangentSubspace (partner (reindexedBlockDiagonal s T)) (reindexedBlockDiagonal s T)).map (weight_polynomial_matrix_bound g₁ r₁ g r) = lieTangentSubspace (partner s) s := by
+    rw [lieTangentSubspace, Submodule.map_span, lieTangentSubspace]
     refine congrArg _ (Set.Subset.antisymm ?_ ?_)
     · rintro _ ⟨_, ⟨Z, hDataZ, rfl⟩, rfl⟩
       obtain ⟨A, B, a1, rfl⟩ := a Z hDataZ
@@ -91,12 +91,12 @@ theorem product_lemma_of_toolkit (l : auxiliaryForms) : ProductDefectAdditivity 
     · rintro _ ⟨A, hA, rfl⟩
       obtain ⟨B, hB⟩ := b hA
       exact ⟨_, ⟨_, hB, rfl⟩, (congrArg _ (e A B)).trans (topLeft_proj_product _ _)⟩
-  have d : eval_smul_of_homogeneous (partner (reindexedBlockDiagonal s T)) (reindexedBlockDiagonal s T) ≤ LinearMap.range (blockSumLinearMap g₁ r₁ g r) := Submodule.span_le.2 (by
+  have d : lieTangentSubspace (partner (reindexedBlockDiagonal s T)) (reindexedBlockDiagonal s T) ≤ LinearMap.range (blockSumLinearMap g₁ r₁ g r) := Submodule.span_le.2 (by
     rintro _ ⟨Z, hDataZ, rfl⟩
     obtain ⟨A, B, -, rfl⟩ := a Z hDataZ
     exact ⟨(_, _), (e A B).symm⟩)
-  have := finrank_eq_map_add_ker (eval_smul_of_homogeneous (partner (reindexedBlockDiagonal s T)) (reindexedBlockDiagonal s T)) (weight_polynomial_matrix_bound g₁ r₁ g r) (blockSumLinearMap g₁ r₁ g r ∘ₗ LinearMap.inr ℂ _ _)
-    (fun x y h => (fromBlocks_inj.1 ((reindex _ _).injective h)).2.2.2) (eval_smul_of_homogeneous 𝔨 T) (le_antisymm (fun X ⟨x1, hX⟩ => by
+  have := finrank_eq_map_add_ker (lieTangentSubspace (partner (reindexedBlockDiagonal s T)) (reindexedBlockDiagonal s T)) (weight_polynomial_matrix_bound g₁ r₁ g r) (blockSumLinearMap g₁ r₁ g r ∘ₗ LinearMap.inr ℂ _ _)
+    (fun x y h => (fromBlocks_inj.1 ((reindex _ _).injective h)).2.2.2) (lieTangentSubspace 𝔨 T) (le_antisymm (fun X ⟨x1, hX⟩ => by
       obtain ⟨⟨u, v⟩, rfl⟩ := d x1
       obtain rfl : u = 0 := (topLeft_proj_product u v).symm.trans hX
       exact ⟨v, (hLower v).2 x1, rfl⟩) (by

@@ -110,14 +110,14 @@ lemma primeIdealCount_le (S : Set (HeightOneSpectrum (𝓞 K))) (r : ℕ) (hr : 
       refine Ideal.mul_mem_right _ _ ?_
       rw [ht, Nat.cast_mul]
       exact Ideal.mul_mem_right _ _ (Ideal.absNorm_mem _)
-    · obtain ⟨p, hp0, hp2, hpLeZ⟩ := exists_prime_sq_le_absNorm v hp
+    · obtain ⟨p, hp0, hp2, hpMem⟩ := exists_prime_sq_le_absNorm v hp
       have h1 : (p : ℝ) ^ 2 ≤ z ^ 2 := le_trans (by exact_mod_cast hp2) hN
       have h2 : (p : ℝ) ≤ z := (pow_le_pow_iff_left₀ (Nat.cast_nonneg p) hzNonneg two_ne_zero).mp h1
       have h3 : p ≤ y := by rw [hy]; exact Nat.le_floor h2
       obtain ⟨t, ht⟩ := Nat.dvd_factorial hp0 h3
       refine Ideal.mul_mem_left _ _ ?_
       rw [ht, Nat.cast_mul]
-      exact Ideal.mul_mem_right _ _ hpLeZ)
+      exact Ideal.mul_mem_right _ _ hpMem)
   have hG : 2 ^ hf.toFinset.card ≤ (r * y ^ y) ^ Module.finrank ℚ K :=
     hF.trans (Nat.pow_le_pow_left (Nat.mul_le_mul_left r (Nat.factorial_le_pow y)) _)
   have hR : (2 : ℝ) ^ hf.toFinset.card ≤ ((r : ℝ) * (y : ℝ) ^ y) ^ Module.finrank ℚ K := by exact_mod_cast hG
@@ -179,12 +179,12 @@ theorem conclusion_of_effective_chebotarev (H : Deduction2.chebotarevCountingBou
     exact hN)
   have hC := (abs_le.mp (H K L σ _ hx)).1
   have hBound := sub_two_div_log_le_logIntegral hx
-  have hLogLt : Real.log ((T ^ 12) ^ 2) = 24 * Real.log T := by
+  have hLogPowSq : Real.log ((T ^ 12) ^ 2) = 24 * Real.log T := by
     rw [← pow_mul, Real.log_pow]; norm_num
   have hLogPowTwelve : Real.log (T ^ 12) = 12 * Real.log T := by
     rw [Real.log_pow]; norm_num
-  rw [Real.sqrt_sq (by positivity), hLogLt] at hC
-  rw [hLogLt] at hBound
+  rw [Real.sqrt_sq (by positivity), hLogPowSq] at hC
+  rw [hLogPowSq] at hBound
   rw [hLogPowTwelve] at hc
   unfold Deduction2.logAbsDiscriminant at hC
   have hN := auxiliary_bound_lt (n := Module.finrank ℚ L) (d := Real.log |(discr L : ℝ)|) (a := Real.log r) hThreeLeT (by linarith) (by linarith)

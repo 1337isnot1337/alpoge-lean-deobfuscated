@@ -12,11 +12,11 @@ import P.PureShimura.S.StructureMatrixOrbitFiniteness
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits coordDiff
 open Transfer4 (WeightedLieData)
 open FiniteGrowthAlgebra.SecondAuxIndex (selectCoordinateBlock torusElement2)
-open normProduct (criterion_of_coordinate_denominators translateWitt)
+open normProduct (ratMatrixToComplex translateWitt)
 open LT.A (IsIntegralAutomorph)
 variable {n p : ℕ} {A B : Type} [CommRing A] [CommRing B]
 
@@ -40,15 +40,15 @@ theorem localization_statement_of_count_bound (w : boundedFiberWitnesses) : Loca
   ⟨fun x k f => exists_int_congr_of_frobenius_fixed e.v.hp.1 (w.2 p e).2.1.1 (w.2 p e).2.2.2.1 (.id _) (span_eq_maximalIdeal w e ▸ inferInstance : (pIdeal p e.W).IsPrime) k x
     (by rw [f, sub_self]; exact dvd_zero _), fun _ _ _ => (supportFiltration w e).exists_sqrt_lift o, (supportFiltration w e).zeta (w.2 p e).2.2.2.1⟩⟩
 
-theorem embed2 (a2 : Siegel2.F.GaloisTransitivity) {g : SquareMatrix n ℂ} (h : ∀ σ : IsIntegralAutomorph, g.map σ = g) : ∃ θ, criterion_of_coordinate_denominators θ = g := by
+theorem embed2 (a2 : Siegel2.F.GaloisTransitivity) {g : SquareMatrix n ℂ} (h : ∀ σ : IsIntegralAutomorph, g.map σ = g) : ∃ θ, ratMatrixToComplex θ = g := by
   choose θ t using fun i j => LT.A.rational_of_galois_fixed a2 fun σ => congrFun₂ (h σ) i j
   exact ⟨of θ, Matrix.ext t⟩
 theorem of_map_injective6 {L : LieLattice2 n} {g : SquareMatrix n A} (τ : A →+* B) (i : Function.Injective τ) (h : PureShimura2.L.harm L (g.map τ)) : PureShimura2.L.harm L g := fun x => by
   have a : ∀ v, (ad L A v).map τ = ad L B (τ ∘ v) := fun v => Matrix.ext fun _ _ => by simp [ad, Matrix.sum_apply]
   exact Matrix.map_injective i (show (g * _).map τ = (_ * g).map τ by rw [Matrix.map_mul, Matrix.map_mul, a, a, h, map_mulVec_comp3])
 theorem rational_matrix_statement_of_galois (a2 : Siegel2.F.GaloisTransitivity) : IntegralFixedMatrixDescends := fun D p v g g' y hy hp hm e fx gy hV => by
-  have t : ∀ θ θ' : SquareMatrix D.n ℚ, L.harm D.L (criterion_of_coordinate_denominators θ) → θ * θ' = 1 → criterion_of_coordinate_denominators θ *ᵥ permutationTags y = permutationTags y → D.Hom D θ ∧ translateWitt θ y = y := fun θ θ' a b c => by
-    have q : (θ.map (Rat.castHom ℝ)).map Complex.ofRealHom = criterion_of_coordinate_denominators θ := Matrix.ext fun _ _ => Complex.ofReal_ratCast _
+  have t : ∀ θ θ' : SquareMatrix D.n ℚ, L.harm D.L (ratMatrixToComplex θ) → θ * θ' = 1 → ratMatrixToComplex θ *ᵥ permutationTags y = permutationTags y → D.Hom D θ ∧ translateWitt θ y = y := fun θ θ' a b c => by
+    have q : (θ.map (Rat.castHom ℝ)).map Complex.ofRealHom = ratMatrixToComplex θ := Matrix.ext fun _ _ => Complex.ofReal_ratCast _
     have f : translateWitt θ y = y := funext fun i => Complex.ofReal_injective
       (congrFun ((L.complexify_mulVec2 _ y).trans ((congrArg (· *ᵥ permutationTags y) q).trans c)) i)
     exact ⟨⟨of_map_injective6 (Rat.castHom ℂ) Rat.cast_injective a, fun x hx => R.mulVec_mem_domain_of_translate (g' := θ'.map (Rat.castHom ℝ))
@@ -105,7 +105,7 @@ theorem auxiliary_bound_of_function_estimate (a2 : Siegel2.F.GaloisTransitivity)
     rw [diagonal_map (map_zero _)]
     exact mul_diagonal_comm_iff.2 fun i j h => by simp [hKCondition σ i j h, apply_ite σ])
   refine ⟨θ *ᵥ fun i => z i, fun i => if i ∈ J then (P⁻¹ *ᵥ fun i => z i) i else 0, ?_, fun i => ?_⟩
-  · rw [show permutationTags (countable_algebraicClosure_rat (θ *ᵥ fun i => z i)) = criterion_of_coordinate_denominators θ *ᵥ fun i => z i from funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, mulVec, dotProduct], hθ,
+  · rw [show permutationTags (countable_algebraicClosure_rat (θ *ᵥ fun i => z i)) = ratMatrixToComplex θ *ᵥ fun i => z i from funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, mulVec, dotProduct], hθ,
       ← mulVec_mulVec, ← mulVec_mulVec, ← hP']
     refine congrArg _ (funext fun i => ?_)
     rw [mulVec_diagonal, show (fun i => (z i : ℂ)) = embedding6 e.toLoc ∘ fun i => z i from funext fun i => (map_intCast _ _).symm, map_mulVec_comp3]
@@ -117,4 +117,4 @@ theorem auxiliary_bound_of_function_estimate (a2 : Siegel2.F.GaloisTransitivity)
     exact Finset.dvd_sum fun j _ => (dvd_sub_comm.1 (hz j)).mul_left _
   · simp [h, (hx i).2 h]
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

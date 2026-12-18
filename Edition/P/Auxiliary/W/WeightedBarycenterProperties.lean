@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes that the weighted barycenter in a CAT(0) space uniquely minimizes the weighted
-sum of squared distances, lies in closed convex hulls, commutes with isometries and is
-distance-contracting.
+In a complete CAT(0) space with weights w ≥ 0 summing to 1, uses the variance inequality
+for weightedBarycenter to show uniqueness, closed convex containment, commutation with
+isometries, reindexing invariance, and distance bound ∑ w i dist(x i, y i).
 -/
 
 module
@@ -33,7 +33,7 @@ theorem eq_barycenter_of_variance_le {b : X}
     (h : ∑ i ∈ s, w i * dist b (x i) ^ 2 ≤ ∑ i ∈ s, w i * dist (weightedBarycenter s w x) (x i) ^ 2) : b = weightedBarycenter s w x :=
   eq_of_dist_sq_nonpos (by linarith [barycenter_variance_le s w x h0 h1 b])
 
-theorem barycenter_mem {K : Set X} (hK : ClosedConvexSet K) (hx : ∀ i ∈ s, x i ∈ K) : weightedBarycenter s w x ∈ K := by
+theorem barycenter_mem {K : Set X} (hK : NonemptyClosedConvexSet K) (hx : ∀ i ∈ s, x i ∈ K) : weightedBarycenter s w x ∈ K := by
   have h : proj K (weightedBarycenter s w x) = weightedBarycenter s w x := by
     refine eq_barycenter_of_variance_le s w x h0 h1 (Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left ?_ (h0 i hi))
     exact le_trans (le_add_of_nonneg_left (sq_nonneg _)) ((proj_mem_and_pythagorean hK (weightedBarycenter s w x)).2 _ (hx i hi))
@@ -59,7 +59,7 @@ theorem dist_barycenter_le (y : ι → X) : dist (weightedBarycenter s w x) (wei
   rw [← hc] at h₂
   have h₃ : ∑ i ∈ s, (w i * dist b (y i) ^ 2 + w i * dist c (x i) ^ 2 - w i * dist b (x i) ^ 2 -
       w i * dist c (y i) ^ 2) ≤ ∑ i ∈ s, 2 * dist b c * (w i * dist (x i) (y i)) :=
-    Finset.sum_le_sum fun i hi => by linarith [mul_le_mul_of_nonneg_left (normalize_to_quadric b c (x i) (y i)) (h0 i hi)]
+    Finset.sum_le_sum fun i hi => by linarith [mul_le_mul_of_nonneg_left (four_point_cauchy_schwarz_inequality b c (x i) (y i)) (h0 i hi)]
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum] at h₃
   linarith
 

@@ -65,7 +65,7 @@ theorem transfer_bound_le_c :
   exact AdmissibleBounds.totalDegree_le3 D.N D.n D.k D.t D.H D.len
 
 theorem stage_bound_succ_add_cost_le {a : ℕ} (ha : a < D.len) :
-    D.spanLevel (a + 1) + D.eq_inner_of_bounded * ((D.H + 1) * (D.H + 2) ^ (a + 1)) ≤ D.spanLevel a := by
+    D.spanLevel (a + 1) + D.baseWeight * ((D.H + 1) * (D.H + 2) ^ (a + 1)) ≤ D.spanLevel a := by
   have hle : (D.H + 2) ^ (a + 1 + 1) ≤ (D.H + 2) ^ (D.len + 1) :=
     Nat.pow_le_pow_right (by omega) (by omega)
   have hsplit : (D.H + 2) ^ (a + 1 + 1) = (D.H + 2) ^ (a + 1) + (D.H + 1) * (D.H + 2) ^ (a + 1) := by ring
@@ -74,14 +74,14 @@ theorem stage_bound_succ_add_cost_le {a : ℕ} (ha : a < D.len) :
   generalize (D.H + 1) * (D.H + 2) ^ (a + 1) = R at hle ⊢
   generalize (D.H + 2) ^ (a + 1) = Q at hle ⊢
   generalize (D.H + 2) ^ (D.len + 1) = P at hle ⊢
-  generalize D.eq_inner_of_bounded * (D.H + 2) ^ D.len = L
+  generalize D.baseWeight * (D.H + 2) ^ D.len = L
   have hPQ : P - (Q + R) + R = P - Q := by omega
   rw [← hPQ, Nat.mul_add]
   omega
 
 theorem stage_bound_add_power_cost_le_global {a : ℕ} (ha : a ≤ D.len) :
     D.spanLevel a + (D.H + 2) ^ a * ((D.N + 1) * D.k) ≤ D.globalWeightBound := by
-  have hk : (D.N + 1) * D.k ≤ D.eq_inner_of_bounded := by unfold eq_inner_of_bounded; nlinarith
+  have hk : (D.N + 1) * D.k ≤ D.baseWeight := by unfold baseWeight; nlinarith
   unfold spanLevel globalWeightBound
   rcases Nat.eq_zero_or_pos D.len with h0 | hpos
   · obtain rfl : a = 0 := by omega
@@ -92,30 +92,30 @@ theorem stage_bound_add_power_cost_le_global {a : ℕ} (ha : a ≤ D.len) :
     have hP : (D.H + 2) ^ (D.len + 1) ≤ (D.H + 2) ^ (2 * D.len) := Nat.pow_le_pow_right hX (by omega)
     have hL : (D.H + 2) ^ D.len ≤ (D.H + 2) ^ (2 * D.len) := Nat.pow_le_pow_right hX (by omega)
     have hA : (D.H + 2) ^ a ≤ (D.H + 2) ^ (a + 1) := Nat.pow_le_pow_right hX (by omega)
-    calc D.eq_inner_of_bounded * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.eq_inner_of_bounded * (D.H + 2) ^ D.len +
+    calc D.baseWeight * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.baseWeight * (D.H + 2) ^ D.len +
           (D.H + 2) ^ a * ((D.N + 1) * D.k)
-        ≤ D.eq_inner_of_bounded * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.eq_inner_of_bounded * (D.H + 2) ^ D.len +
-          D.eq_inner_of_bounded * (D.H + 2) ^ (a + 1) := by
-          rw [Nat.mul_comm D.eq_inner_of_bounded ((D.H + 2) ^ (a + 1))]
+        ≤ D.baseWeight * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.baseWeight * (D.H + 2) ^ D.len +
+          D.baseWeight * (D.H + 2) ^ (a + 1) := by
+          rw [Nat.mul_comm D.baseWeight ((D.H + 2) ^ (a + 1))]
           exact Nat.add_le_add_left (Nat.mul_le_mul hA hk) _
-      _ = D.eq_inner_of_bounded * (D.H + 2) ^ (D.len + 1) + D.eq_inner_of_bounded * (D.H + 2) ^ D.len := by
+      _ = D.baseWeight * (D.H + 2) ^ (D.len + 1) + D.baseWeight * (D.H + 2) ^ D.len := by
           rw [Nat.add_right_comm, ← Nat.mul_add, Nat.sub_add_cancel hQ]
-      _ ≤ D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) + D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) :=
+      _ ≤ D.baseWeight * (D.H + 2) ^ (2 * D.len) + D.baseWeight * (D.H + 2) ^ (2 * D.len) :=
           Nat.add_le_add (Nat.mul_le_mul_left _ hP) (Nat.mul_le_mul_left _ hL)
-      _ = 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) := by ring
+      _ = 2 * D.baseWeight * (D.H + 2) ^ (2 * D.len) := by ring
 
 theorem terminal_power_mul_k_le_stage_bound : (D.H + 2) ^ D.len * D.k ≤ D.spanLevel D.len := by
-  have hk : D.k ≤ D.eq_inner_of_bounded := by unfold eq_inner_of_bounded; nlinarith
+  have hk : D.k ≤ D.baseWeight := by unfold baseWeight; nlinarith
   unfold spanLevel
-  rw [Nat.sub_self, Nat.mul_zero, Nat.zero_add, Nat.mul_comm D.eq_inner_of_bounded]
+  rw [Nat.sub_self, Nat.mul_zero, Nat.zero_add, Nat.mul_comm D.baseWeight]
   exact Nat.mul_le_mul_left _ hk
 
-theorem succ_power_mul_step_bound_le_global {a : ℕ} (ha : a < D.len) : (D.H + 2) ^ (a + 1) * D.eq_inner_of_bounded ≤ D.globalWeightBound := by
+theorem succ_power_mul_step_bound_le_global {a : ℕ} (ha : a < D.len) : (D.H + 2) ^ (a + 1) * D.baseWeight ≤ D.globalWeightBound := by
   have hle : (D.H + 2) ^ (a + 1) ≤ (D.H + 2) ^ (2 * D.len) := Nat.pow_le_pow_right (by omega) (by omega)
   unfold globalWeightBound
-  calc (D.H + 2) ^ (a + 1) * D.eq_inner_of_bounded ≤ (D.H + 2) ^ (2 * D.len) * D.eq_inner_of_bounded := Nat.mul_le_mul_right _ hle
-    _ ≤ 2 * ((D.H + 2) ^ (2 * D.len) * D.eq_inner_of_bounded) := Nat.le_mul_of_pos_left _ (by norm_num)
-    _ = 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) := by ring
+  calc (D.H + 2) ^ (a + 1) * D.baseWeight ≤ (D.H + 2) ^ (2 * D.len) * D.baseWeight := Nat.mul_le_mul_right _ hle
+    _ ≤ 2 * ((D.H + 2) ^ (2 * D.len) * D.baseWeight) := Nat.le_mul_of_pos_left _ (by norm_num)
+    _ = 2 * D.baseWeight * (D.H + 2) ^ (2 * D.len) := by ring
 
 end Data2
 end ArithmeticCore.FixedDegree2.ForwardChainVanishingReduction

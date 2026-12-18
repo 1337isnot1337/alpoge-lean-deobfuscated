@@ -78,7 +78,7 @@ theorem general_level_bound_of_input (hA : FirstAuxIndex) : uniformHeightOrSubsp
   ⟨M₀, h0, fun M hM d => ⟨_, h M hM d, fun T => mem_halfCharacteristicSets.trans (frame_set_iff_alt hM T)⟩⟩
 
 theorem theta_eq_root_mul_null [NeZero M] {τ : CoordinateFamily g} (hτ : τ.IsSymm) (i : LayeredIndex g M) :
-    ∃ n : ℕ, bound_of_combined_polynomial_families M τ i = ex (1 / (8 * M ^ 2)) ^ n * PeriodLatticeRealization.thetaNullValue M τ (selectCoordinateBlock i) := by
+    ∃ n : ℕ, thetaConstantAtLevel M τ i = ex (1 / (8 * M ^ 2)) ^ n * PeriodLatticeRealization.thetaNullValue M τ (selectCoordinateBlock i) := by
   have hM : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne M)
   refine ⟨4 * (∑ j, (i (.inr j) : ℕ) * (i (.inl j) : ℕ) + ∑ j, ((selectCoordinateBlock i).1 j : ℕ) * ((selectCoordinateBlock i).2 j : ℕ)), ?_⟩
   rw [theta_eq_phase_mul_constant, thetaConstant, ThetaNonvanishing3.thetaSeries_eq_shifted hτ, PeriodLatticeRealization.thetaNullValue, Transcendence.K.thetaChar, ThetaNonvanishing3.remainingCondition_pointToModel,
@@ -117,9 +117,9 @@ theorem uniform_height_bound : uniformHeightOrSubspace.ThetaRatioHeightBound := 
       show ex (1 / (8 * M ^ 2)) ^ 4 = _
       rw [ex, Transcendence.K.ex, ← exp_nat_mul]
       congr 1
-      push_cast; field_simp; ring⟩, bound_of_combined_polynomial_families M τ c₀, hc₀, funext fun c => by
+      push_cast; field_simp; ring⟩, thetaConstantAtLevel M τ c₀, hc₀, funext fun c => by
       obtain ⟨i, rfl⟩ := selectCoordinateBlock.surjective c
-      have h1 : algebraMap k ℂ (y i) = bound_of_combined_polynomial_families M τ i / bound_of_combined_polynomial_families M τ c₀ := hy i
+      have h1 : algebraMap k ℂ (y i) = thetaConstantAtLevel M τ i / thetaConstantAtLevel M τ c₀ := hy i
       have h2 : algebraMap k ℂ ζ = ex (1 / (8 * M ^ 2)) := rfl
       have h3 := ex_ne_zero (1 / (8 * M ^ 2))
       simp only [Pi.smul_apply, Function.comp_apply, Equiv.symm_apply_apply, map_div₀, map_pow, h1, h2,

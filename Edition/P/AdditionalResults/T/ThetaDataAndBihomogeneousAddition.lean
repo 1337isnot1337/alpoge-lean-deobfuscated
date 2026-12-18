@@ -45,7 +45,7 @@ structure AuxIndex2 (Λ : AddSubgroup (Fin g → ℂ)) (H : Matrix (Fin g) (Fin 
 def standardLattice2 (g : ℕ) : AddSubgroup (V (Fin g)) := AddSubgroup.closure (Set.range localShiftPoint)
 
 def GaloisMapsTo (j : V (Fin g) →+ Hypotheses.CoordinateFamily B (e.comp (algebraMap M AlgNumbers))) (σ : RingAut ℂ) (a a' : V (Fin g)) :
-    Prop := Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ (j a).exists_morphism_of_point_map = (j a').exists_morphism_of_point_map
+    Prop := Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ (j a).schemeHom = (j a').schemeHom
 
 structure HasBihomogeneousAdditionLaw {k T J : Type} [Field k] [AddCommGroup T] (r : ℕ) (x : T → J → k) : Prop where
   ne : ∀ a, x a ≠ 0

@@ -297,7 +297,7 @@ theorem normalized_orders_eq_sub_min {L : Type} [Field L] [Algebra ℂ L] (t : L
     rw [hScaledEval5, map_mul, order_mul_of_ne_zero3 hVgNe (hNonzero i), hm]
   have hu0 : ∀ i, v (u i) ≠ 0 := fun i => by rw [hScaledEval5, map_mul]; exact mul_ne_zero hVgNe (hNonzero i)
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => v (u i)
-  have hA : n746359 v u = v (u k) := hk
+  have hA : supCoordValuation v u = v (u k) := hk
   refine ⟨k, fun j => ?_, fun i => ?_⟩
   · have hle : v (u j) ≤ v (u k) := hk ▸ Finset.le_sup (f := fun i => v (u i)) (Finset.mem_univ j)
     have := order_antitone_of_dim_eq4 (hu0 j) (hu0 k) (by rw [hWitness.1, hWitness.1]) hle
@@ -377,7 +377,7 @@ theorem polynomial_constraints_of_place_bounds {L : Type} [Field L] [Algebra ℂ
     rw [← hd]
     omega
 
-theorem false_of_polynomial_gap_conditions (hD : Specialization3) (P : Fin 4 → ℂ[X]) (h0 : ∀ i, P i ≠ 0) (hs : ∑ i, P i = 0)
+theorem false_of_polynomial_gap_conditions (hD : CharZeroFourPolynomialDegreeBound) (P : Fin 4 → ℂ[X]) (h0 : ∀ i, P i ≠ 0) (hs : ∑ i, P i = 0)
     (hoff : ∀ i j, i ≠ j → P i + P j ≠ 0) (hcop : ∀ π : ℂ[X], Irreducible π → ∃ i, ¬ π ∣ P i)
     (hnc : ∃ i, 0 < (P i).natDegree)
     (hm : ∀ i (c : ℂ), (P i).rootMultiplicity c = 0 ∨ 7 ≤ (P i).rootMultiplicity c)
@@ -515,7 +515,7 @@ theorem dim_divide_valuation_orders {L : Type} [Field L] (w : Valuation L Γ) (N
   rw [divide_valuation_orders_apply w N hN hlg hOrderDvd2 hg, dim_integer_value]
 
 theorem exists_coordinate_attaining_max {L : Type} [Field L] (w : Valuation L Γ) (u : Fin 4 → L) :
-    ∃ k, n746359 w u = w (u k) := by
+    ∃ k, supCoordValuation w u = w (u k) := by
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (u i)
   exact ⟨k, hk⟩
 
@@ -550,7 +550,7 @@ theorem order_gap_preserved_by_embedding {L K F : Type} [Field L] [Algebra ℂ L
     rw [hH, ← AddSubgroup.zmultiples_eq_closure, Int.mem_zmultiples_iff]
   have hdvd : ∀ g, g ≠ 0 → a ∣ secondaryOrder (w g) := fun g hg => (mem _).1 ⟨g, hg, rfl⟩
   obtain ⟨k, hk⟩ := exists_coordinate_attaining_max w u
-  have hJointDef : ∀ (w' : Valuation L Γ), normalizedCoordOrder w' u i = secondaryOrder (w' (u i)) - secondaryOrder (n746359 w' u) := fun _ => rfl
+  have hJointDef : ∀ (w' : Valuation L Γ), normalizedCoordOrder w' u i = secondaryOrder (w' (u i)) - secondaryOrder (supCoordValuation w' u) := fun _ => rfl
   by_cases a0 : a = 0
   · subst a0
     left
@@ -566,7 +566,7 @@ theorem order_gap_preserved_by_embedding {L K F : Type} [Field L] [Algebra ℂ L
     refine ⟨dim_divide_valuation_orders w N hN hlg hOrderDvd2, fun c => ?_⟩
     rw [hOrdDiv, hwa, hj, hWitness.2, Int.zero_ediv]
   have h1 : ∃ t, secondaryOrder (w' t) = 1 := ⟨t, by rw [hOrdDiv, hTEq, Int.ediv_self hN']⟩
-  have hk' : n746359 w' u = w' (u k) := by
+  have hk' : supCoordValuation w' u = w' (u k) := by
     refine le_antisymm (Finset.sup_le fun m _ => ?_)
       (Finset.le_sup (f := fun i => w' (u i)) (Finset.mem_univ k))
     have hm : w (u m) ≤ w (u k) := hk ▸ Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ m)
@@ -633,10 +633,10 @@ theorem order_ne_zero_of_one_lt_dim_zero {a : Γ} (h1 : 1 < a) (hl : size2 a = 0
 theorem normalized_order_div_first {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
     (hu : ∀ i, u i ≠ 0) (i : Fin 4) : normalizedCoordOrder w (fun k => u k / u 0) i = normalizedCoordOrder w u i := by
   have hc : w (u 0)⁻¹ ≠ 0 := (map_ne_zero w).2 (inv_ne_zero (hu 0))
-  have hn : n746359 w u ≠ 0 := ((zero_lt_iff.2 ((map_ne_zero w).2 (hu 0))).trans_le
+  have hn : supCoordValuation w u ≠ 0 := ((zero_lt_iff.2 ((map_ne_zero w).2 (hu 0))).trans_le
     (Finset.le_sup (f := fun k => w (u k)) (Finset.mem_univ 0))).ne'
-  have e1 : n746359 w (fun k => u k / u 0) = n746359 w u * w (u 0)⁻¹ := by
-    unfold n746359
+  have e1 : supCoordValuation w (fun k => u k / u 0) = supCoordValuation w u * w (u 0)⁻¹ := by
+    unfold supCoordValuation
     simp only [div_eq_mul_inv, map_mul]
     exact (Finset.apply_sup_eq_sup_comp (· * w (u 0)⁻¹)
       (fun x y => Monotone.map_sup (f := (· * w (u 0)⁻¹)) (fun _ _ h => by dsimp only; gcongr) x y)
@@ -730,10 +730,10 @@ theorem eighth_power_relation_of_low_genus (hL : GaussNorm.LowGenusFermatClassif
   have h0 : J (u 0 / u 0) = 1 := by rw [div_self (hNonzero 0), map_one]
   have hSumZero : ∑ i, J (u i / u 0) = 0 := by
     rw [← map_sum, ← Finset.sum_div, hsum, zero_div, map_zero]
-  have hPairingTwist : GaussNorm.pairing_radical_bound ![a 0, algebraMap ℂ L' ζ * a 1, algebraMap ℂ L' ζ * a 2, a 3] =
+  have hPairingTwist : GaussNorm.signedEighthPowers ![a 0, algebraMap ℂ L' ζ * a 1, algebraMap ℂ L' ζ * a 2, a 3] =
       fun i => J (u i / u 0) := by
     funext i
-    fin_cases i <;> simp [GaussNorm.pairing_radical_bound, mul_pow, hZeta8, ha, -map_div₀]
+    fin_cases i <;> simp [GaussNorm.signedEighthPowers, mul_pow, hZeta8, ha, -map_div₀]
   have hNeNegOne : ∀ i, i ≠ 0 → J (u i / u 0) ≠ -1 := by
     intro i hi h
     apply hoff 0 i (Ne.symm hi)
@@ -761,17 +761,17 @@ theorem eighth_power_relation_of_low_genus (hL : GaussNorm.LowGenusFermatClassif
     obtain ⟨i, j, hij⟩ := hTranscendentalRatio
     have hWitness : ![a 0, algebraMap ℂ L' ζ * a 1, algebraMap ℂ L' ζ * a 2, a 3] =
         fun i => algebraMap ℂ L' (c i) * g := funext hc
-    have hw : ∀ i, J (u i / u 0) = algebraMap ℂ L' (GaussNorm.pairing_radical_bound c i) * g ^ 8 := by
+    have hw : ∀ i, J (u i / u 0) = algebraMap ℂ L' (GaussNorm.signedEighthPowers c i) * g ^ 8 := by
       intro i
       rw [← congrFun hPairingTwist i, hWitness]
-      fin_cases i <;> simp [GaussNorm.pairing_radical_bound, mul_pow]
-    have hc0 : algebraMap ℂ L' (GaussNorm.pairing_radical_bound c 0) * g ^ 8 = 1 := by rw [← hw 0, h0]
-    have hCoeffNe : algebraMap ℂ L' (GaussNorm.pairing_radical_bound c 0) ≠ 0 := left_ne_zero_of_mul_eq_one hc0
-    have hk : ∀ i, u i / u 0 = algebraMap ℂ L (GaussNorm.pairing_radical_bound c i / GaussNorm.pairing_radical_bound c 0) := by
+      fin_cases i <;> simp [GaussNorm.signedEighthPowers, mul_pow]
+    have hc0 : algebraMap ℂ L' (GaussNorm.signedEighthPowers c 0) * g ^ 8 = 1 := by rw [← hw 0, h0]
+    have hCoeffNe : algebraMap ℂ L' (GaussNorm.signedEighthPowers c 0) ≠ 0 := left_ne_zero_of_mul_eq_one hc0
+    have hk : ∀ i, u i / u 0 = algebraMap ℂ L (GaussNorm.signedEighthPowers c i / GaussNorm.signedEighthPowers c 0) := by
       intro i
       apply J.injective
       rw [hIndexJ, hw i, map_div₀, eq_div_iff hCoeffNe]
-      linear_combination (algebraMap ℂ L' (GaussNorm.pairing_radical_bound c i)) * hc0
+      linear_combination (algebraMap ℂ L' (GaussNorm.signedEighthPowers c i)) * hc0
     apply hij
     rw [← div_div_div_cancel_right₀ (hNonzero 0) (u i) (u j), hk i, hk j, ← map_div₀]
     exact isAlgebraic_algebraMap _

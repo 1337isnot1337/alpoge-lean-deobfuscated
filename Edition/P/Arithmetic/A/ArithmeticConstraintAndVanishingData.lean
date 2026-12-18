@@ -1,7 +1,7 @@
 /- Reading edition
-Defines arithmetic constraint systems, their lattice expressions and admissibility
-conditions, recursive polynomial subspaces, and vanishing statements over integers and
-number fields.
+Define constraints and selection rules. Starting with zero, null retains the preceding space
+and adds polynomials meeting both weight bounds and every factor test. PrimeSelectionVanishing
+asks for a prime p > k avoiding M where this space vanishes at the Witt point.
 -/
 
 import P.CoordinateModels.S.SevenSlotWittConstraintDimensions
@@ -26,7 +26,7 @@ variable {ι V : Type}
 def withinBounds (k : ℕ) : Constraint ι V → Prop
   | .t _ T θ => T.Nonempty ∧ 0 ≤ θ ∧ θ ≤ k
   | .c ω γ => (∀ l, ω l ≤ 1) ∧ (∃ l, 1 / 2 ≤ ω l) ∧ 0 ≤ γ ∧ γ ≤ k
-def Support2 (A : Set V) : Constraint ι V → Prop
+def supportedAtVertices (A : Set V) : Constraint ι V → Prop
   | .t z _ _ => z ∈ A
   | .c _ _ => True
 end Constraint
@@ -46,15 +46,15 @@ structure RulePiece (ι V : Type) where
   ϖ : ι
   g : ℝ
   P : LatticeExpression (Constraint ι V)
-structure Rule2 (ι V : Type) where
+structure SelectionRule (ι V : Type) where
   z : V
   T : Finset ι
   θ : ℝ
   ω : ι → ℝ≥0
   γ : ℝ
   pl : List (RulePiece ι V)
-def Rule2.S {ι V : Type} (r : Rule2 ι V) : LatticeExpression (Constraint ι V) := .atom (.t r.z r.T r.θ)
-def Rule2.K {ι V : Type} (o : V) (r : Rule2 ι V) : LatticeExpression (Constraint ι V) :=
+def SelectionRule.S {ι V : Type} (r : SelectionRule ι V) : LatticeExpression (Constraint ι V) := .atom (.t r.z r.T r.θ)
+def SelectionRule.K {ι V : Type} (o : V) (r : SelectionRule ι V) : LatticeExpression (Constraint ι V) :=
   .joinExpressions (.atom (.c r.ω r.γ)) (r.pl.map fun f => f.P ⊓ .atom (.t o {f.ϖ} (f.g + r.θ)))
 
 structure RuleSystem : Type 1 where
@@ -68,7 +68,7 @@ structure RuleSystem : Type 1 where
   τ : ι → ℝ≥0
   o : V
   small : Set V
-  rules : List (Rule2 ι V)
+  rules : List (SelectionRule ι V)
 attribute [instance] RuleSystem.fin RuleSystem.dec
 namespace RuleSystem
 variable (T : RuleSystem)
@@ -80,7 +80,7 @@ structure WellFormed : Prop where
   zero : T.o ∈ T.small
   size : (T.rules.map fun r => CoordinateModels.AuxiliaryEstimate.atomCount (r.K T.o)).sum ≤ T.k
   rule : ∀ r ∈ T.rules, r.S.everyAtom (Constraint.withinBounds T.k) ∧ (r.K T.o).everyAtom (fun a =>
-      a.withinBounds T.k ∧ a.Support2 T.small) ∧
+      a.withinBounds T.k ∧ a.supportedAtVertices T.small) ∧
     ∀ f ∈ r.pl, T.dep f.ϖ = 1 ∧ 0 ≤ f.g
 end RuleSystem
 
@@ -98,7 +98,7 @@ end
 def PolynomialBound {ι : Type} (k Q : ℕ) (J : ℝ) (F : MvPolynomial ι ℤ) : Prop := F.totalDegree ≤ k ∧
     ∀ a, Q * integerLogHeight (F.coeff a) ≤ J
 
-def PrimeSelectionBound (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k J₀ Q : ℕ) : Prop :=
+def PrimeSelectionVanishing (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k J₀ Q : ℕ) : Prop :=
   ∀ (J : ℝ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ) (τ : ι → ℝ)
     (γ : ℕ → ℝ) (M : ℤ), J₀ ≤ J → (∀ l, integerLogHeight (z l) ≤ τ l * J ∧ τ l ≤ 1 / 4) →
     (∀ i, PolynomialBound k Q J (ρ i) ∧ eval z (ρ i) = 0) →
@@ -113,7 +113,7 @@ def PrimeSelectionBound (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ]
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) F = 0
 
 open NumberField in
-def NumberFieldPrimeSelectionBound (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k J₀ Q : ℕ) : Prop :=
+def NumberFieldPrimeSelectionVanishing (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k J₀ Q : ℕ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (J : ℝ) (z : ι → 𝓞 F) (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (g : ℕ → ℕ) (τ : ι → ℝ)
     (γ : ℕ → ℝ) (M : ℤ), J₀ ≤ J → Q * (1 + Real.log |(discr F : ℝ)|) ≤ J →

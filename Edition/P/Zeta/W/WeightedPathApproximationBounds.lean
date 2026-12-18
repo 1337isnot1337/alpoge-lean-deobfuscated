@@ -1,7 +1,5 @@
 /- Reading edition
-Establishes scaling and weighted-combination bounds for path approximations of limit data
-and vanishing-weight families, alongside a quadratic triple-combination estimate and
-supporting parameter inequalities.
+Establishes scaling and weighted-combination bounds for path approximations of limit data and vanishing-weight families. It also proves a quadratic triple-combination estimate for integer-step points. The parameter inequalities assume A at least 100, A ^ 40 at most T, T at most G, and bounds on N and K. Warning: `threshold_le_half` states T at most G, with no half. Warning: `hCancel8` binds two different hundredfold bounds.
 -/
 
 module
@@ -72,10 +70,10 @@ theorem pathApproximation_vanishing_sum {w : ZeroEstimates.Setup2} {sc : Infinit
         Real.log (2 * (((Fintype.card σ + 1 : ℕ) : ℝ) * (K * sc.G + 2)) / (K * e₀)))
       (20 * ((Fintype.card σ + 1 : ℕ) : ℝ) * (K * e₀)) := by
   intro X hX
-  have hNondegCoord : ∀ α, Uniform2 (fun o => X o α) := ZeroEstimates.nondegenerate_component3 (X := fun α o => X o α) hX
+  have hUniformCoord : ∀ α, Uniform2 (fun o => X o α) := ZeroEstimates.nondegenerate_component3 (X := fun α o => X o α) hX
   have hG : (1 : ℝ) ≤ sc.G := by linarith [sc.hundred_le_T, sc.threshold_le_half]
   exact pathApproximation_weighted_sum (fun α => (J α).Y fun o => X o α) c K hK hc sc.ω hG he₀ hKMulLe
-    (fun α => (J α).mean _ (hNondegCoord α)) (fun α => Setup2.PathApproximation.mono w ((J α).approx _ (hNondegCoord α)) le_rfl le_rfl hee) hΛ
+    (fun α => (J α).mean _ (hUniformCoord α)) (fun α => Setup2.PathApproximation.mono w ((J α).approx _ (hUniformCoord α)) le_rfl le_rfl hee) hΛ
 
 open AuxiliaryTheory.LocalModels in
 theorem exists_triple_quad_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : ZeroEstimates.Setup2) (vectors : Fin 3 → w.A.M.F) (R₀ : ℕ)
@@ -145,7 +143,7 @@ theorem exists_triple_quad_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : ZeroEstimat
   change w.d.D (E.eval2 (1, 0)) ≤ _
   nlinarith [hKeySum, t1, t2]
 
-theorem parameter_bounds_of_pow_le {A T G N K : ℝ} (hA : 100 ≤ A) (hPowLeT4 : A ^ 40 ≤ T) (hTLeG : T ≤ G) (hN1 : 1 ≤ N)
+theorem parameter_bounds_of_pow_le {A T G N K : ℝ} (hA : 100 ≤ A) (hAPowFortyLeT : A ^ 40 ≤ T) (hTLeG : T ≤ G) (hN1 : 1 ≤ N)
     (hN : N ≤ 3 * A ^ 2) (hK1 : 1 ≤ K) (hK : K ≤ A) :
     K * (T ^ 2)⁻¹ ≤ 1 ∧ N * (K * G + 2) ≤ G ^ 2 / 100 ∧
       N * (K * G) + 2000 * N * (N * (K * G + 2)) * Real.log (2 * (N * (K * G + 2)) / (K * (T ^ 2)⁻¹)) ≤
@@ -155,7 +153,7 @@ theorem parameter_bounds_of_pow_le {A T G N K : ℝ} (hA : 100 ≤ A) (hPowLeT4 
       100 * A * N * (K * (T ^ 2)⁻¹) ≤ 1 / T ∧
       0 ≤ Real.log (2 * (N * (K * G + 2)) / (K * (T ^ 2)⁻¹)) := by
   have hA1 : (1 : ℝ) ≤ A := by linarith
-  have hAPowLeT : ∀ k : ℕ, k ≤ 40 → A ^ k ≤ T := fun k hk => (pow_le_pow_right₀ hA1 hk).trans hPowLeT4
+  have hAPowLeT : ∀ k : ℕ, k ≤ 40 → A ^ k ≤ T := fun k hk => (pow_le_pow_right₀ hA1 hk).trans hAPowFortyLeT
   have hASixLeT := hAPowLeT 6 (by norm_num)
   have hAFiveLeT := hAPowLeT 5 (by norm_num)
   have hACubeLeT := hAPowLeT 3 (by norm_num)

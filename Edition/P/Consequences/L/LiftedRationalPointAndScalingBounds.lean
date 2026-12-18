@@ -22,13 +22,13 @@ private lemma log_abs_discriminant_nonneg2 (F : Type) [Field F] [NumberField F] 
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs (discr_ne_zero F))
 
-theorem scaled_height_le_of_many_points (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMass2 : ExplicitWeightedMassHeightBounds)
+theorem scaled_height_le_of_many_points (hMassHeight : WeightedMassHeightProperties) (hExplicitMass2 : ExplicitWeightedMassHeightBounds)
     (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeightBound G) {F : Type} [Field F] [NumberField F] {a b c : F}
     (hc : c ≠ 0) (hdisc : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0)
     (hN : ((2 * G (2 * 10 ^ 6) + 25 : ℕ) : ℕ∞) < (integralPointsAwayFrom a b c).encard) :
     ∃ u : F, u ≠ 0 ∧ ht (u ^ 4 * a) + ht (u ^ 6 * b) ≤
       ht c + 2400 + 400 * (G (2 * 10 ^ 6 + finrank ℚ F) : ℝ) * (1 + Real.log |(discr F : ℝ)|) := by
-  obtain ⟨hHeightFacts, -, hH⟩ := importedMixedShimuraHeightsProof
+  obtain ⟨hHeightFacts, -, hH⟩ := hMassHeight
   set N₀ := 2 * G (2 * 10 ^ 6) + 20 with hN₀
   set S := {p ∈ integralPointsAwayFrom a b c | p.1 ≠ 0 ∧ p.2 ≠ 0}
   have hS : (N₀ : ℕ∞) < S.encard := by
@@ -128,7 +128,7 @@ private lemma rational_count_bound_le_iterate {G : ℕ → ℕ} (hG : Good G) :
   have tot := (hIterBound15 13 0 _ _ (up 13 hBoundG20 (by norm_num)) gg).1
   exact max_le (up 99 hBoundG25 (by norm_num)) (up 99 tot (by norm_num))
 
-private lemma rational_integral_points_explicit_le (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMass2 : ExplicitWeightedMassHeightBounds)
+private lemma rational_integral_points_explicit_le (hMassHeight : WeightedMassHeightProperties) (hExplicitMass2 : ExplicitWeightedMassHeightBounds)
     (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (facts : DiscriminantAndHeightCountBound G) (fibre : UnrestrictedDenseHeightBound G) {a b : ℚ}
     (hΔ : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) :
     (integralPointsAwayFrom a b 1).encard ≤ (max (2 * G (2 * 10 ^ 6) + 25) (2 * G (2 * 10 ^ 6) + 20 +
@@ -144,12 +144,12 @@ private lemma rational_integral_points_explicit_le (importedMixedShimuraHeightsP
   have hd : finrank ℚ ℚ = 1 := finrank_self ℚ
   have hL : Real.log |(discr ℚ : ℝ)| = 0 := by rw [discr_rat]; simp
   have h1 : ht (1 : ℚ) = 0 := by simp [ht, logHeight₁_one]
-  obtain ⟨u, hu, hab⟩ := scaled_height_le_of_many_points importedMixedShimuraHeightsProof hExplicitMass2 sum fibre one_ne_zero hΔ (not_le.1 hNotLe10)
+  obtain ⟨u, hu, hab⟩ := scaled_height_le_of_many_points hMassHeight hExplicitMass2 sum fibre one_ne_zero hΔ (not_le.1 hNotLe10)
   rw [hd, hL, h1] at hab
   have hab' : ht (u ^ 4 * a) + ht (u ^ 6 * b) ≤ (B₀ : ℝ) := by
     have e : ((B₀ : ℕ) : ℝ) = 2400 + 400 * (G (2 * 10 ^ 6 + 1) : ℝ) := by simp only [B₀, X]; norm_cast
     rw [e]; linarith
-  obtain ⟨hHeightFacts, -, hh⟩ := importedMixedShimuraHeightsProof
+  obtain ⟨hHeightFacts, -, hh⟩ := hMassHeight
   have hDiscrScale2 : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 = u ^ 12 * (4 * a ^ 3 + 27 * b ^ 2) := by ring
   have hDiscScaled : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 ≠ 0 := by
     rw [hDiscrScale2]; exact mul_ne_zero (pow_ne_zero _ hu) hΔ
@@ -212,7 +212,7 @@ private lemma rational_integral_points_explicit_le (importedMixedShimuraHeightsP
     _ ≤ _ := by exact_mod_cast le_max_right _ _
 
 theorem lifted_rational_and_scaling_bounds : LiftedRationalAndScalingBounds := by
-  intro importedMixedShimuraHeightsProof hExplicitMass2 sum G G' hlift facts fibre
+  intro hMassHeight hExplicitMass2 sum G G' hlift facts fibre
   have hG := hlift.1
   have hGLift : 2 * G (2 * 10 ^ 6) + 25 ≤ G' 0 := by
     have := (scaling_constant_le_iterate hG 0).trans (hlift.2 0)
@@ -221,9 +221,9 @@ theorem lifted_rational_and_scaling_bounds : LiftedRationalAndScalingBounds := b
   refine ⟨fun a b hΔ hHyp => ?_, fun F _ _ a b c hc hΔ hN => ?_⟩
   · have hDiscQ : 4 * (a : ℚ) ^ 3 + 27 * (b : ℚ) ^ 2 ≠ 0 := by exact_mod_cast hΔ
     refine (Set.encard_le_encard (minimal_model_points_subset                        hHyp)).trans
-      ((rational_integral_points_explicit_le importedMixedShimuraHeightsProof hExplicitMass2 sum                              facts fibre hDiscQ).trans ?_)
+      ((rational_integral_points_explicit_le hMassHeight hExplicitMass2 sum                              facts fibre hDiscQ).trans ?_)
     exact_mod_cast (rational_count_bound_le_iterate hG).trans (hlift.2 0)
-  · obtain ⟨u, hu, h⟩ := scaled_height_le_of_many_points importedMixedShimuraHeightsProof hExplicitMass2 sum fibre hc hΔ
+  · obtain ⟨u, hu, h⟩ := scaled_height_le_of_many_points hMassHeight hExplicitMass2 sum fibre hc hΔ
       (lt_of_le_of_lt (by exact_mod_cast hGLift) hN)
     refine ⟨u, hu, h.trans ?_⟩
     have hL := log_abs_discriminant_nonneg2 F

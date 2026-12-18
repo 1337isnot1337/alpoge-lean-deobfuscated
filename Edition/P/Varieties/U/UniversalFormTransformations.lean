@@ -8,7 +8,7 @@ import P.Varieties.G.GeneralTypeSpecializationStatements
 set_option autoImplicit false
 
 noncomputable section
-namespace ProjectiveVarieties2.D.hOneLe11
+namespace ProjectiveVarieties2.D.HomogeneousFormTransformations
 open MvPolynomial Matrix SmoothHypersurfaces2 ProjectiveVarieties2.B
 variable {K A B : Type} [Field K] [CommRing A] [CommRing B] {N q c d s : ℕ}
 
@@ -123,4 +123,4 @@ theorem fullBoxFactor (ms : ActionLaws) (tb : SlicePolynomialLaws) (hSmoothInvar
     simpa [((ms s N K 0).2.2.2.2.1 d _).2] using k
   · rw [m, ← hWitness, show (Matrix.of fun i i' => γ (.inl (i, i'))) = (Matrix.GeneralLinearGroup.map O.subtype u).val from Matrix.ext fun i i' => (hu i i').symm]
     exact goodReduction_unit_mul tb hSmoothInvariance hMoveLaws2 O (by simpa using (Matrix.isUnit_iff_isUnit_det _).1 v.isUnit) (hScaleLaw s N c d K O _ _ ((ms s N K 0).2.2.2.2.1 d y).1 (fun i j => ⟨(u.val i j).2, ((u⁻¹).val i j).2⟩) h)
-end ProjectiveVarieties2.D.hOneLe11
+end ProjectiveVarieties2.D.HomogeneousFormTransformations

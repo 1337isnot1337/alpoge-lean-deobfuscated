@@ -13,8 +13,8 @@ open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 def BoundedShearedCoordinatesExist : Prop := ∀ (F : Type) [Field F] [NumberField F] (q : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F)) (B : ℝ)
   (a b : 𝓞 F), G ≠ 0 → G.IsHomogeneous q → 0 ≤ B → (∀ i, logHouse (G.coeff i) ≤ B) → b ≠ 0 → evalBinaryForm G a b ≠ 0 →
     ∃ (num den : 𝓞 F) (j : ℕ), ((num : 𝓞 F) - j * den) * b = den * a ∧ den ≠ 0 ∧
-      evalBinaryForm (shearMatrix (j : 𝓞 F) G) num den ≠ 0 ∧ evalBinaryForm (shearMatrix (j : 𝓞 F) G) 0 1 ≠ 0 ∧
-      (∀ i, logHouse ((shearMatrix (j : 𝓞 F) G).coeff i) ≤ B + q * Real.log (2 * (finrank ℚ F + q + 1)) + Real.log (q + 1)) ∧
+      evalBinaryForm (shearPoly (j : 𝓞 F) G) num den ≠ 0 ∧ evalBinaryForm (shearPoly (j : 𝓞 F) G) 0 1 ≠ 0 ∧
+      (∀ i, logHouse ((shearPoly (j : 𝓞 F) G).coeff i) ≤ B + q * Real.log (2 * (finrank ℚ F + q + 1)) + Real.log (q + 1)) ∧
       (∀ w : InfinitePlace F, StatementData.ht ((a : F) / b) - finrank ℚ F * onePlusLogAbsDiscriminant F -
         Real.log (2 * (finrank ℚ F + q + 1)) ≤ Real.log (w (num : F))) ∧
       logHouse num ≤ StatementData.ht ((a : F) / b) + onePlusLogAbsDiscriminant F + Real.log (finrank ℚ F + q + 1) ∧
@@ -66,7 +66,7 @@ def LeadNormLowerBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q r K
   (factorizationConstant (finrank ℚ F) q r : ℝ) * (onePlusLogAbsDiscriminant F + B) ≤ StatementData.ht ((a : F) / b) →
     finrank ℚ F * (K' * (StatementData.ht ((a : F) / b) - factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B)) +
       (1 - 2 / (r : ℝ)) * (logNorm2 (R.value2 G) / finrank ℚ F) - normalizedValuationLoss q G a b -
-      factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B)) ≤ integerLogHeight (Algebra.norm ℤ (R.num ^ K' * R.auxiliary_structure_of_components))
+      factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B)) ≤ integerLogHeight (Algebra.norm ℤ (R.num ^ K' * R.partPowerProd))
 
 def IndeterminateLogHouseBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q r K' : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F))
   (B : ℝ) (a b : 𝓞 F) (R : ShearedFormData F r), 3 ≤ q → 2 ≤ r → 0 ≤ B → R.Good q G a b B →

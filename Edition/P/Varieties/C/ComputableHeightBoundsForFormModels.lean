@@ -166,7 +166,7 @@ def BoundedHeightGenerators (ok : ℕ → ℕ → ℕ → Prop) : Prop := HasCom
   (S : Finset (HeightOneSpectrum (𝓞 K))) (I : Ideal (Poly2 N K)), N + d + a + b ≤ σ → 0 < a → ok b (finrank ℚ K) σ →
   importedIsModel n d a b I → IsLinearlyNormal I → (∀ v ∉ S, GoodReduction2 n d a b (v.valuation K).valuationSubring I) →
     ∃ (g : GL (Fin N) K) (G : Set (Poly2 N K)), (∀ f, f ∈ move g I ↔ IsSaturated2 (Ideal.span G) f) ∧
-      ∀ f ∈ G, f.IsHomogeneous d ∧ ∀ α, Height.logHeight₁ (f.coeff α) ≤ (2 * finrank ℚ K) ^ c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S
+      ∀ f ∈ G, f.IsHomogeneous d ∧ ∀ α, Height.logHeight₁ (f.coeff α) ≤ (2 * finrank ℚ K) ^ c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S
 
 def BoundedHeightIdealCount : Prop := ∀ (N d : ℕ) (K : Type) [Field K] [NumberField K] (B : ℝ), 1 ≤ B →
   ∃ T : Finset (Ideal (Poly2 N K)), (T.card : ℝ) ≤ Real.exp (16 * finrank ℚ K ^ 2 * ((d + 1) ^ N) ^ 2 * B) ∧ ∀ J, J ∈ T ↔

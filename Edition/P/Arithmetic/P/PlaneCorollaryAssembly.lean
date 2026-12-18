@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PlaneModelFinitenessAndPointReductions
 
 noncomputable section
 
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 open NumberField Module Polynomial ArithmeticResults.Curves2
 
@@ -76,4 +76,4 @@ theorem plane_corollary_assembly : PlaneCorollaryOfDegreePointBound := by
         add_le_add ((PlaneCorollaryOfDegreePointBound.smooth_points_card_le_places hS hC hM hP).trans hEncardLeSup) (hF F K G t y n hM hD hP)
     _ = _ := by push_cast; rfl
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

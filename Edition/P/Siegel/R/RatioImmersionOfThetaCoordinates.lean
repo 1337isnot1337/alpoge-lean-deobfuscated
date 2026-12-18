@@ -58,12 +58,12 @@ private theorem exists_injective_test_subfamily {ι κ : Type} [Fintype ι] [Dec
 theorem ratio_immersion_proof : RatioImmersionFromInputs := by
   intro _ hAnalyticInput7 g M 𝒯 hL c₀ v hV h0
   obtain ⟨-, -, c, c', η, -, -, -, -, -, hB⟩ := hL
-  let N : LayeredIndex g M → Point3 g → ℂ := fun c y => bound_of_combined_polynomial_families M (sym y) c
+  let N : LayeredIndex g M → Point3 g → ℂ := fun c y => thetaConstantAtLevel M (sym y) c
   have hA : ∀ c, AnalyticAt ℂ (N c) v := fun c => (hAnalyticInput7 g fun i => ((c i : ℕ) : ℚ) / M).1.1 v hV
-  have hR : ∀ c, DifferentiableAt ℂ (fun y => ratio_const_of_sq_eq M c₀ (sym y) c) v := fun c => by
-    simp only [ratio_const_of_sq_eq, div_eq_mul_inv]
+  have hR : ∀ c, DifferentiableAt ℂ (fun y => valueRatio M c₀ (sym y) c) v := fun c => by
+    simp only [valueRatio, div_eq_mul_inv]
     exact (hA c).differentiableAt.mul ((hA c₀).differentiableAt.inv h0)
-  have hInj : ∀ z : Point3 g, (∀ c, fderiv ℂ (fun y => ratio_const_of_sq_eq M c₀ (sym y) c) v z = 0) → z = 0 := by
+  have hInj : ∀ z : Point3 g, (∀ c, fderiv ℂ (fun y => valueRatio M c₀ (sym y) c) v z = 0) → z = 0 := by
     intro z hz
     let ℓ : ℂ → Point3 g := fun t => v + t • z
     have hℓ : HasDerivAt ℓ z 0 := by
@@ -73,26 +73,26 @@ theorem ratio_immersion_proof : RatioImmersionFromInputs := by
       (hA c₀).differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq 0 hℓ hLineZero.symm
     have hsym : sym z = 0 := by
       refine hB.theta_tangent_eq_zero_of_proportional (sym v) hV (sym z) (fderiv ℂ (N c₀) v z / N c₀ v) (sym_isSymm2 z) fun c => ?_
-      have hDerivZeroAt : HasDerivAt (fun t => ratio_const_of_sq_eq M c₀ (sym (ℓ t)) c) 0 0 := by
+      have hDerivZeroAt : HasDerivAt (fun t => valueRatio M c₀ (sym (ℓ t)) c) 0 0 := by
         have := (hR c).hasFDerivAt.comp_hasDerivAt_of_eq 0 hℓ hLineZero.symm
         rw [hz c] at this
         exact this
-      have hEventually : (fun t => N c (ℓ t)) =ᶠ[𝓝 0] fun t => ratio_const_of_sq_eq M c₀ (sym (ℓ t)) c * N c₀ (ℓ t) :=
+      have hEventually : (fun t => N c (ℓ t)) =ᶠ[𝓝 0] fun t => valueRatio M c₀ (sym (ℓ t)) c * N c₀ (ℓ t) :=
         (hDeriv.continuousAt.eventually_ne (by simpa [hLineZero, N] using h0)).mono fun t ht =>
           (div_mul_cancel₀ _ ht).symm
       have hProdDeriv := (hDerivZeroAt.mul hDeriv).congr_of_eventuallyEq hEventually
-      have hFunEq : (fun t : ℂ => bound_of_combined_polynomial_families M (sym v + t • sym z) c) = fun t => N c (ℓ t) := by
+      have hFunEq : (fun t : ℂ => thetaConstantAtLevel M (sym v + t • sym z) c) = fun t => N c (ℓ t) := by
         funext t
         simp only [N, ℓ, sym_add_smul2]
       rw [hFunEq, hProdDeriv.deriv, hLineZero]
-      simp only [N, ratio_const_of_sq_eq]
+      simp only [N, valueRatio]
       field_simp
       ring
     funext p
     rw [← sym_apply_index z p, hsym]
     rfl
   obtain ⟨f, hf⟩ := exists_injective_test_subfamily
-    (fun c => (fderiv ℂ (fun y => ratio_const_of_sq_eq M c₀ (sym y) c) v : Point3 g →ₗ[ℂ] ℂ)) hInj
+    (fun c => (fderiv ℂ (fun y => valueRatio M c₀ (sym y) c) v : Point3 g →ₗ[ℂ] ℂ)) hInj
   refine ⟨f, ?_⟩
   rw [fderiv_pi fun p => hR (f p)]
   refine (injective_iff_map_eq_zero _).mpr fun z hz => hf z fun p => ?_

@@ -40,7 +40,7 @@ import P.Arithmetic.T.TangentMinorDerivedBounds
 namespace ArithmeticCore.EffectiveTranscendence
 open ArithmeticCore.V
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
+theorem transcendence_reduction_steps : TranscendenceReductionSteps :=
   ⟨bounded_algebraic_element_count, valuation_pivot_exists, change_of_transcendence_basis, bounded_generator_step,
       integrality_transfer, small_derivative_criterion,
     valuation_jacobian_bound, criterion_to_closure_step2, transcendental_step_extension2, triangular_model_construction,
@@ -52,12 +52,12 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
     germ_assembly, explicit_period_bounds, tangent_minor_derived_bounds⟩
 
 theorem main_period_specialization_bound : MainPeriodSpecializationBound :=
-    (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).1
+    (explicit_bounds arithmetic_proof_inputs transcendence_reduction_steps germ_logJacobian_place_sum_bound).1
 
 theorem main_sharp_lang_vojta : MainSharpLangVojta :=
-    (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).2.1
+    (explicit_bounds arithmetic_proof_inputs transcendence_reduction_steps germ_logJacobian_place_sum_bound).2.1
 
 theorem main_degree_adjusted_bound : MainDegreeAdjustedBound :=
-    (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).2.2
+    (explicit_bounds arithmetic_proof_inputs transcendence_reduction_steps germ_logJacobian_place_sum_bound).2.2
 
 end ArithmeticCore.EffectiveTranscendence

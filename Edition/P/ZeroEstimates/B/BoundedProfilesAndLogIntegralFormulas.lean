@@ -32,7 +32,7 @@ theorem lt_prime_of_mem_window (hw : StandardWindowConventions) {μ : ℝ} (hμ 
 def isBoundedMeasurable2 (γ : ℝ → ℝ≥0) : Prop := Measurable γ ∧ ∃ B : ℝ≥0, ∀ μ, γ μ ≤ B
 
 omit [Fact p.Prime] in
-theorem isBoundedMeasurable2.bounded_of_isBounded {γ : ℝ → ℝ≥0} (h : isBoundedMeasurable2 γ) : integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p γ μ : ℝ)) :=
+theorem isBoundedMeasurable2.bounded_of_isBounded {γ : ℝ → ℝ≥0} (h : isBoundedMeasurable2 γ) : IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p γ μ : ℝ)) :=
   bounded_measurable_cut_weight h.1 fun μ _ => h.2.choose_spec μ
 
 theorem isBoundedMeasurable2.add {f g : ℝ → ℝ≥0} (hf : isBoundedMeasurable2 f) (hg : isBoundedMeasurable2 g) : isBoundedMeasurable2 (fun μ => f μ + g μ) := by
@@ -56,22 +56,22 @@ theorem isBoundedMeasurable2.rho2 (t : ℝ) : isBoundedMeasurable2 (fun μ => (m
     Real.toNNReal_le_toNNReal (min_le_right _ _)⟩
 
 omit [Fact p.Prime] in
-theorem bounded_measurable_cut_id (hw : StandardWindowConventions) : integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (fun μ => μ.toNNReal) μ : ℝ)) :=
+theorem bounded_measurable_cut_id (hw : StandardWindowConventions) : IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (fun μ => μ.toNNReal) μ : ℝ)) :=
   bounded_measurable_cut_weight measurable_id.real_toNNReal (B := (p : ℝ).toNNReal) fun _ hμ =>
     Real.toNNReal_le_toNNReal (lt_prime_of_mem_window hw hμ).le
 
-theorem sum_log_inner_eq_integral {f g : ℕ → ℝ → ℝ≥0} (hf : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ)))
-    (hg : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (g i) μ : ℝ))) :
+theorem sum_log_inner_eq_integral {f g : ℕ → ℝ → ℝ≥0} (hf : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ)))
+    (hg : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (g i) μ : ℝ))) :
     ∑ i ∈ Finset.range n, logInner p (ZeroEstimates.cut2 p (f i)) (ZeroEstimates.cut2 p (g i)) =
       ∫ μ, ∑ i ∈ Finset.range n, (ZeroEstimates.cut2 p (f i) μ : ℝ) * ZeroEstimates.cut2 p (g i) μ ∂AuxiliaryTheory.PrimeCoordinates.logMeasure p :=
   sum_log_integrals_eq_integral_sum _ fun i _ => (hf i).mul (hg i)
 
-theorem lattice_unitDim_eq {f : ℕ → ℝ → ℝ≥0} (hf : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ))) :
+theorem lattice_unitDim_eq {f : ℕ → ℝ → ℝ≥0} (hf : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ))) :
     mass2 p n f = ∫ μ, ∑ i ∈ Finset.range n, (ZeroEstimates.cut2 p (f i) μ : ℝ) ∂AuxiliaryTheory.PrimeCoordinates.logMeasure p :=
   sum_log_integrals_eq_integral_sum _ fun i _ => hf i
 
-theorem profile_dist_sq_eq_integral {f g : ℕ → ℝ → ℝ≥0} (hf : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ)))
-    (hg : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (g i) μ : ℝ))) :
+theorem profile_dist_sq_eq_integral {f g : ℕ → ℝ → ℝ≥0} (hf : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ)))
+    (hg : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (g i) μ : ℝ))) :
     logDistanceSq p n f g = ∫ μ, ∑ i ∈ Finset.range n, ((ZeroEstimates.cut2 p (f i) μ : ℝ) - ZeroEstimates.cut2 p (g i) μ) ^ 2
       ∂AuxiliaryTheory.PrimeCoordinates.logMeasure p :=
   sum_log_integrals_eq_integral_sum _ fun i _ => by have := (hf i).sub2 (hg i); simpa only [sq] using this.mul this
@@ -104,14 +104,14 @@ theorem lam_mul_normalized_weight_eq_self (h : ProfileHypotheses t lam e S k i�
 
 
 omit [Fact p.Prime] in
-theorem bounded_measurable_sum_cut_products {f g : ℕ → ℝ → ℝ≥0} (hf : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ)))
-    (hg : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (g i) μ : ℝ))) :
-    integral_add_logMeasure (fun μ => ∑ i ∈ Finset.range n, (ZeroEstimates.cut2 p (f i) μ : ℝ) * ZeroEstimates.cut2 p (g i) μ) :=
-  integral_add_logMeasure.sum2 _ fun i _ => (hf i).mul (hg i)
+theorem bounded_measurable_sum_cut_products {f g : ℕ → ℝ → ℝ≥0} (hf : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ)))
+    (hg : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (g i) μ : ℝ))) :
+    IsBoundedMeasurable (fun μ => ∑ i ∈ Finset.range n, (ZeroEstimates.cut2 p (f i) μ : ℝ) * ZeroEstimates.cut2 p (g i) μ) :=
+  IsBoundedMeasurable.sum2 _ fun i _ => (hf i).mul (hg i)
 
 omit [Fact p.Prime] in
-theorem bounded_measurable_sum_cut_weights {f : ℕ → ℝ → ℝ≥0} (hf : ∀ i, integral_add_logMeasure (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ))) :
-    integral_add_logMeasure (fun μ => ∑ i ∈ Finset.range n, (ZeroEstimates.cut2 p (f i) μ : ℝ)) :=
-  integral_add_logMeasure.sum2 _ fun i _ => hf i
+theorem bounded_measurable_sum_cut_weights {f : ℕ → ℝ → ℝ≥0} (hf : ∀ i, IsBoundedMeasurable (fun μ => (ZeroEstimates.cut2 p (f i) μ : ℝ))) :
+    IsBoundedMeasurable (fun μ => ∑ i ∈ Finset.range n, (ZeroEstimates.cut2 p (f i) μ : ℝ)) :=
+  IsBoundedMeasurable.sum2 _ fun i _ => hf i
 
 end ZeroEstimates.WindowProfileIntegrals

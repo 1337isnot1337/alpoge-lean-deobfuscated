@@ -92,7 +92,7 @@ theorem mem_componentsInCenter_iff_image (P : EmbeddedSequencePushforward S S') 
   have hcomm : ∀ x : ↥(S.strictSubscheme i),
       (S'.strictInclusion i).base (((P.strictSubschemeIso i hi.le).hom).base x)
         = (P.stageMap i hi.le).base ((S.strictInclusion i).base x) := fun x =>
-    congrArg (fun g : S.strictSubscheme i ⟶ S'.importedProjectiveLevelBound i => g.base x)
+    congrArg (fun g : S.strictSubscheme i ⟶ S'.stageScheme i => g.base x)
       (P.strict_iso_hom_comp_inclusion i hi.le)
   have hinj :=
     (AlgebraicGeometry.Scheme.Hom.isClosedEmbedding (P.stageMap i hi.le)).injective
@@ -110,7 +110,7 @@ theorem mem_componentsInCenter_iff_image (P : EmbeddedSequencePushforward S S') 
   · intro h z hz
     obtain ⟨x, hxC, rfl⟩ := hz
     have hmem : (S'.strictInclusion i).base (((P.strictSubschemeIso i hi.le).hom).base x)
-        ∈ ((S'.centerAt2 i).support : Set ↥(S'.importedProjectiveLevelBound i)) :=
+        ∈ ((S'.centerAt2 i).support : Set ↥(S'.stageScheme i)) :=
       h ⟨((P.strictSubschemeIso i hi.le).hom).base x, ⟨x, hxC, rfl⟩, rfl⟩
     rw [hsupp] at hmem
     obtain ⟨w, hw, hwEq⟩ := hmem

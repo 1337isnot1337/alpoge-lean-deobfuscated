@@ -23,7 +23,7 @@ structure FrobeniusPointReduction (A : EquivariantModel ℚ) {T : Closed2} (b : 
   res : EquivariantModel K
   red : ∀ {ι : Type} [Fintype ι], A.M.Sub ι →o res.M.Sub ι
   dim_red : ∀ {ι} [Fintype ι] (S : A.M.Sub ι), FiniteRankModel.size2 (M := res.M) (red S) = FiniteRankModel.size2 S
-  redStep : ∀ (x : PartitionPath CoordSlot) a, x.IsAdapted2 → red ((A.F x).step a) = (res.F x).step a
+  redStep : ∀ (x : PartitionPath CoordSlot) a, x.IsFinitelyAdapted → red ((A.F x).step a) = (res.F x).step a
   map_renaming_eq_action : ∀ g ι [Fintype ι] (S : A.M.Sub ι), red ((A.act.hom g).app ι S) = (res.act.hom g).app ι (red S)
   red_add : ∀ {ι κ} [Fintype ι] [Fintype κ] (S : A.M.Sub ι) (S' : A.M.Sub κ),
     red (S.blockSum S' : A.M.Sub (ι ⊕ κ)) = (red S).blockSum (red S')

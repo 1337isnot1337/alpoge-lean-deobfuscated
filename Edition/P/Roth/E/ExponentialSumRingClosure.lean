@@ -1,6 +1,8 @@
 /- Reading edition
 Shows that finite exponential sums on integer tuples include constants and individual
-coordinate powers and are closed under addition and multiplication.
+coordinate powers and are closed under addition and multiplication. The section name
+`HeightBounds10` states no height bound. Nothing here bounds a height. The shared
+name `unitMonomial2` keeps its suffix.
 -/
 
 module

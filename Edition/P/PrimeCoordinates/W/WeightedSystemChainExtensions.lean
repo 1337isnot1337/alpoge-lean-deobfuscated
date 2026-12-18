@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes dense regular rounding levels, transfers extremal witnesses and represented
-weights, and constructs a common extension of a countable chain of weighted systems.
+Gives dense regular rounding levels for finite m, lifts IsExtremalWitness for compatible
+extremal P, transfers HasProfile along Over, and extends Over chains via colimit.
 -/
 
 module
@@ -38,26 +38,26 @@ theorem exists_dense_regular_rounding_levels (m : Measure ℝ) [IsFiniteMeasure 
   exact ⟨l, ht, fun n => sub ⟨n, rfl⟩⟩
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] [IsAlgClosed K]
-theorem extremal_witness_of_weight_witness {σ : AffineWeightedSystem K p} {Y P γ δ} (hY : σ.Has2 Y γ) (hP :
-    σ.Has2 P δ) (hc : Compatible3 Y P) (hu : P.IsExtremal)
-    (h : IsExtremalWitness (σ.B.weight3 γ) (σ.B.weight3 δ)) : IsExtremalWitness Y P := by
+theorem extremal_witness_of_weight_witness {σ : AffineWeightedSystem K p} {Y P γ δ} (hY : σ.HasProfile Y γ) (hP :
+    σ.HasProfile P δ) (hc : Compatible3 Y P) (hu : P.IsExtremal)
+    (h : IsExtremalWitness (σ.B.realize γ) (σ.B.realize δ)) : IsExtremalWitness Y P := by
   refine ⟨hc, hu, (sq_eq_sq₀ (normOf_nonneg _) dist_nonneg).1 ?_⟩
-  change Y.S ^ 2 = importedHeightGapProof Y P ^ 2
+  change Y.S ^ 2 = scaledCoordinateDist Y P ^ 2
   rw [σ.sq_eq_rounding_error_integral hY, ← σ.B.S_sq_eq_rounding_error_integral σ.S.tgt.one, h.eq,
       scaled_coordinate_dist_sq h.compat, scaled_coordinate_dist_sq hc,
-      (hY.exists_nonzero_common_multiplier.realizations_compatible hP.exists_nonzero_common_multiplier hc).2,
-    hY.exists_nonzero_common_multiplier.1, hP.exists_nonzero_common_multiplier.1, EquivariantDimensionMap.toFiltration3,
+      (hY.affineCompat.realizations_compatible hP.affineCompat hc).2,
+    hY.affineCompat.1, hP.affineCompat.1, EquivariantDimensionMap.toFiltration3,
         EquivariantDimensionMap.toFiltration3, norm_toFiltration, norm_toFiltration]
 
 structure Over (σ τ : AffineWeightedSystem K p) (E : Ext σ.S τ.S) : Prop where
   X : τ.X = σ.X.transfer3 E.i
-  weight3 : ∀ γ, τ.B.weight3 γ = (σ.B.weight3 γ).transfer3 E.i'
+  weight3 : ∀ γ, τ.B.realize γ = (σ.B.realize γ).transfer3 E.i'
 theorem over_push (σ : AffineWeightedSystem K p) {T} (E : Ext σ.S T) : Over σ (σ.push E) E :=
   ⟨rfl, σ.B.map_realize σ.S.tgt.one _⟩
 omit [IsAlgClosed K] in
-theorem Over.has_transfer {σ τ : AffineWeightedSystem K p} {E : Ext σ.S τ.S} (h : Over σ τ E) {Y γ} (hY : σ.Has2 Y γ) :
-    τ.Has2 (Y.transfer3 E.i) γ :=
-  ⟨h.X ▸ (transfer_compatible_iff E.i).2 hY.compat, h.weight3 γ ▸ E.of_affine_compatible hY.exists_nonzero_common_multiplier⟩
+theorem Over.has_transfer {σ τ : AffineWeightedSystem K p} {E : Ext σ.S τ.S} (h : Over σ τ E) {Y γ} (hY : σ.HasProfile Y γ) :
+    τ.HasProfile (Y.transfer3 E.i) γ :=
+  ⟨h.X ▸ (transfer_compatible_iff E.i).2 hY.compat, h.weight3 γ ▸ E.of_affine_compatible hY.affineCompat⟩
 
 theorem exists_common_chain_extension (s : ℕ → AffineWeightedSystem K p) (E : ∀ n, Ext (s n).S (s (n + 1)).S)
     (h : ∀ n, Over (s n) (s (n + 1)) (E n)) :

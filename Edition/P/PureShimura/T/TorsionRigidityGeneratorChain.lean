@@ -11,12 +11,12 @@ noncomputable section
 namespace PureShimura2.hasTranslationInvariantSize
 open Matrix Polynomial
 
-theorem torsion_rigidity_chain (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (x : Vec2 D.n ℝ) (hmax : LatticeModel.isAdmissibleTorusPoint D 𝔱 x) (IsAdmissibleVector : Vec2 D.n ℚ → Prop) (AdmissibleSubspaceSequence : SquareMatrix D.n ℚ → Prop) (h1 : AdmissibleSubspaceSequence 1)
+theorem torsion_rigidity_chain (D : Datum2) (𝔱 : RationalSubspace D.n) (x : Vec2 D.n ℝ) (hmax : LatticeModel.isAdmissibleTorusPoint D 𝔱 x) (IsAdmissibleVector : Vec2 D.n ℚ → Prop) (AdmissibleSubspaceSequence : SquareMatrix D.n ℚ → Prop) (h1 : AdmissibleSubspaceSequence 1)
     (hS : ∀ (ι : Type) (V : Finset ι) (g : ι → 𝔱 →ₗ[ℚ] ℂ), V.card ≤ D.n * D.n + D.n → (∀ v ∈ V, LinearMap.ker (g v) ≠ ⊤) →
       ∃ a : 𝔱, IsAdmissibleVector a ∧ ∀ v ∈ V, g v a ≠ 0)
-    (hT : ∀ a, IsAdmissibleVector a → ∃ P : ℚ[X], AdmissibleSubspaceSequence (aeval (ad D.L ℚ a) P) ∧ Set.InjOn (aeval · P) (mem_roots_map_of_eval_eq_zero (ad D.L ℚ a)) ∧ ∀ b ∈ mem_roots_map_of_eval_eq_zero (ad D.L ℚ a),
-      aeval b P ≠ 0 ∧ ∀ c ∈ mem_roots_map_of_eval_eq_zero (ad D.L ℚ a), b + c ∈ mem_roots_map_of_eval_eq_zero (ad D.L ℚ a) → aeval (b + c) P = aeval b P * aeval c P) :
-    ∃ δ₀, SeparatedByPoints D 𝔱 δ₀ ∧ AdmissibleSubspaceSequence δ₀ ∧ (∀ δ, LatticeModel.isFixedTorusConjugate D 𝔱 δ → ∃ P : ℚ[X], δ = aeval δ₀ P) ∧ ∃ P : ℂ[X], D.complexAdjoint x = aeval (normProduct.criterion_of_coordinate_denominators δ₀) P := by
+    (hT : ∀ a, IsAdmissibleVector a → ∃ P : ℚ[X], AdmissibleSubspaceSequence (aeval (ad D.L ℚ a) P) ∧ Set.InjOn (aeval · P) (minpolyRootSet (ad D.L ℚ a)) ∧ ∀ b ∈ minpolyRootSet (ad D.L ℚ a),
+      aeval b P ≠ 0 ∧ ∀ c ∈ minpolyRootSet (ad D.L ℚ a), b + c ∈ minpolyRootSet (ad D.L ℚ a) → aeval (b + c) P = aeval b P * aeval c P) :
+    ∃ δ₀, SeparatedByPoints D 𝔱 δ₀ ∧ AdmissibleSubspaceSequence δ₀ ∧ (∀ δ, LatticeModel.isFixedTorusConjugate D 𝔱 δ → ∃ P : ℚ[X], δ = aeval δ₀ P) ∧ ∃ P : ℂ[X], D.complexAdjoint x = aeval (normProduct.ratMatrixToComplex δ₀) P := by
   classical
   obtain ⟨⟨hx, hsub, hxr⟩, hMaximal⟩ := hmax
   by_cases hn : D.n = 0
@@ -144,7 +144,7 @@ theorem torsion_rigidity_chain (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (x : V
   have hAdBasisEigen : ∀ j, ad D.L ℂ (PureShimura2.LT.hLowBound3 D.n a) *ᵥ B j = lam j • B j := fun j => W.norm_charpoly_root_le hA j
   have hMapAd : (ad D.L ℚ a).map (algebraMap ℚ ℂ) = ad D.L ℂ (PureShimura2.LT.hLowBound3 D.n a) := (PureShimura2.LT.ad_ratToComplex a).symm
   have hMappedAdBasisEigen : ∀ j, (ad D.L ℚ a).map (algebraMap ℚ ℂ) *ᵥ B j = lam j • B j := fun j => by rw [hMapAd]; exact hAdBasisEigen j
-  have hr : ∀ j, lam j ∈ mem_roots_map_of_eval_eq_zero (ad D.L ℚ a) := fun j => eigenvalue_mem_roots _ (B.ne_zero j) (hMappedAdBasisEigen j)
+  have hr : ∀ j, lam j ∈ minpolyRootSet (ad D.L ℚ a) := fun j => eigenvalue_mem_roots _ (B.ne_zero j) (hMappedAdBasisEigen j)
 
   set A := ad D.L ℚ a with hADef
   have hMinpolyNeZero := minpoly.ne_zero (isIntegral_rat_matrix A)
@@ -159,7 +159,7 @@ theorem torsion_rigidity_chain (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (x : V
       rw [hcon t ht, PureShimura2.L.ad_zero, Matrix.zero_mulVec]
     have := congrFun (hcon _ hm) i0
     simp at this
-  have hZeroMemSpectrum : (0 : ℂ) ∈ mem_roots_map_of_eval_eq_zero A := by
+  have hZeroMemSpectrum : (0 : ℂ) ∈ minpolyRootSet A := by
     refine eigenvalue_mem_roots A (z := PureShimura2.LT.hLowBound3 D.n t₀) (fun h => hTNeZero (hCastEqZero _ h)) ?_
     rw [hMapAd, ← PureShimura2.LT.ratToComplex_ad_mulVec, hab a ha t₀ ht₀, map_zero, zero_smul]
   have hP0 : aeval (0 : ℂ) P = 1 := by
@@ -205,7 +205,7 @@ theorem torsion_rigidity_chain (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (x : V
   have hwl : ∀ j j', lam j = lam j' → w j = w j' := fun j j' h => by
     by_contra hNonzero; exact hLamSeparatesWeights j j' hNonzero h
   have hPl : ∀ j j', aeval (lam j) P = aeval (lam j') P → w j = w j' := fun j j' h => hwl j j' (hPolySpec (hr j) (hr j') h)
-  have hEvalMemSpectrum : ∀ j, aeval (lam j) P ∈ mem_roots_map_of_eval_eq_zero δ₀ := fun j => eigenvalue_mem_roots δ₀ (B.ne_zero j) (hDeltaBasisEigen j)
+  have hEvalMemSpectrum : ∀ j, aeval (lam j) P ∈ minpolyRootSet δ₀ := fun j => eigenvalue_mem_roots δ₀ (B.ne_zero j) (hDeltaBasisEigen j)
   have hFixedMemT : ∀ v, δ₀ *ᵥ v = v → v ∈ 𝔱 := by
     intro v hWitness
     have hvc : δ₀.map (algebraMap ℚ ℂ) *ᵥ PureShimura2.LT.hLowBound3 D.n v = (1 : ℂ) • PureShimura2.LT.hLowBound3 D.n v := by
@@ -303,7 +303,7 @@ theorem torsion_rigidity_chain (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (x : V
       by_cases h0 : w j = 0
       · rw [hc1 _ (hw.trans h0), hc1 _ h0]
       · rw [W.inj _ _ hw (by rwa [hw])]
-    have hroots : ∀ μ ∈ mem_roots_map_of_eval_eq_zero δ₀, ∃ j, aeval (lam j) P = μ := by
+    have hroots : ∀ μ ∈ minpolyRootSet δ₀, ∃ j, aeval (lam j) P = μ := by
       intro μ hμ
       obtain ⟨z, hZNeZero, hz⟩ := exists_eigenvector2 δ₀ hμ
       obtain ⟨j, hj⟩ : ∃ j, B.repr z j ≠ 0 := by
@@ -359,7 +359,7 @@ theorem torsion_rigidity_chain (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (x : V
     · rw [W.inj _ _ hw (by rwa [hw])]
   set S : Finset ℂ := Finset.univ.image fun j => aeval (lam j) P
   refine ⟨δ₀, ⟨hDeltaMem, hFixedMemT, hMinpolySeparable, hDimLeDegreeAddRank⟩, hTm, hExistsPolyRep, Lagrange.interpolate S id G, ?_⟩
-  have hqc : normProduct.criterion_of_coordinate_denominators δ₀ = δ₀.map (algebraMap ℚ ℂ) := by
+  have hqc : normProduct.ratMatrixToComplex δ₀ = δ₀.map (algebraMap ℚ ℂ) := by
     ext i j; show (((δ₀ i j : ℚ) : ℝ) : ℂ) = algebraMap ℚ ℂ (δ₀ i j); simp
   rw [hqc]
   refine matrix_eq_of_basis B fun j => ?_

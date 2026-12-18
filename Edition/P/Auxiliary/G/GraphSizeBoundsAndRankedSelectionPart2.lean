@@ -121,8 +121,8 @@ lemma sum_indicator_eq_of_bij_on {A B : Type} [Fintype A] [Fintype B] {p : A →
     (fun a h b h' => h2 a b (by simpa using h) (by simpa using h')) (fun b h => by simpa using h3 b (by simpa using h))
     fun a h => (h1 a (by simpa using h)).2.symm
 
-def dist_sq_le_of_segment {J : Type} [Fintype J] (S : J → Prop) : ℕ := #{j | S j}
-lemma select_by_rank_eq_none_iff {J : Type} [Fintype J] {S : J → Prop} {i} : selectByRank S i = none ↔ dist_sq_le_of_segment S ≤ i := by
+def predCount {J : Type} [Fintype J] (S : J → Prop) : ℕ := #{j | S j}
+lemma select_by_rank_eq_none_iff {J : Type} [Fintype J] {S : J → Prop} {i} : selectByRank S i = none ↔ predCount S ≤ i := by
   rw [← not_lt, Option.eq_none_iff_forall_ne_some]
   exact ⟨fun h hi => let ⟨j, a⟩ := exists_rank_eq hi; h j (select_by_rank_eq_some_iff.2 a),
     fun h j a => h ((select_by_rank_eq_some_iff.1 a).2 ▸ rank_lt_card (select_by_rank_eq_some_iff.1 a).1)⟩

@@ -25,21 +25,21 @@ theorem integral_eq_jointMeasure_fst (x : Filtration2 L) {f : ℝ → ℝ} (hf :
     ∫ a, f a ∂x.extendedGroupLaw = ∫ p, f p.1 ∂jointMeasure x x := by
   rw [← Filtration2.map_fst_jointMeasure x x, integral_map measurable_fst.aemeasurable hf.aestronglyMeasurable]
 
-theorem admissible_id : FrobeniusData id :=
+theorem admissible_id : MonotoneWithLinearGrowth id :=
   ⟨monotone_id, 1, fun a => by simp⟩
 
-theorem nonneg_scalar_mul (t : ℝ≥0) : FrobeniusData fun a => t * a :=
+theorem nonneg_scalar_mul (t : ℝ≥0) : MonotoneWithLinearGrowth fun a => t * a :=
   ⟨fun _ _ h => mul_le_mul_of_nonneg_left h t.2, t, fun a => by
     rw [abs_mul, NNReal.abs_eq]
     gcongr
     linarith⟩
 
-theorem admissible_clamp (A : ℝ≥0) : FrobeniusData fun a => max (-A) (min A a) :=
+theorem admissible_clamp (A : ℝ≥0) : MonotoneWithLinearGrowth fun a => max (-A) (min A a) :=
   ⟨fun _ _ h => max_le_max le_rfl (min_le_min le_rfl h), A, fun a =>
     (abs_le.2 ⟨le_max_left _ _, max_le (by linarith [A.2]) (min_le_left _ _)⟩).trans
       (le_mul_of_one_le_right A.2 (by linarith [abs_nonneg a]))⟩
 
-theorem dist_sq_comp_eq_integral {φ : ℝ → ℝ} (h : FrobeniusData φ) (x y : Filtration2 L) :
+theorem dist_sq_comp_eq_integral {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x y : Filtration2 L) :
     dist (comp φ h x) y ^ 2 = ∫ p, (φ p.1 - p.2) ^ 2 ∂jointMeasure x y := by
   have hφ : Measurable φ := h.mono.measurable
   have e := Filtration2.jointMeasure_comp φ id h admissible_id x y
@@ -133,10 +133,10 @@ theorem box (hx : isUltraproductFiltration U x z) (hy : isUltraproductFiltration
   have hn := (pow_left_inj₀ (normOf_nonneg v) (normOf_nonneg _) two_ne_zero).1 e1
   exact (eq_add_of_norm_le hn.le (e1.symm.trans e2.symm).le) ▸ hWitness
 
-theorem comp (hx : isUltraproductFiltration U x z) {φ : ℝ → ℝ} (h : FrobeniusData φ) (hc : Continuous φ) :
+theorem comp (hx : isUltraproductFiltration U x z) {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (hc : Continuous φ) :
     isUltraproductFiltration U (fun i => (x i).comp φ h) (z.comp φ h) := by
   obtain ⟨v, hWitness⟩ := exists_ultraproduct_filtration U (hx.uniformlyApproximable.comp h)
-  obtain ⟨K, hK⟩ := h.card_weightLevel_sqrt_growth
+  obtain ⟨K, hK⟩ := h.linear_growth
   have hb : ∀ p : ℝ × ℝ, |(φ p.1 - p.2) ^ 2| ≤ (4 * K ^ 2 + 2) * (1 + p.1 ^ 2 + p.2 ^ 2) :=
       fun p => by
     have := sq_le_sq' (abs_le.1 (hK p.1)).1 (abs_le.1 (hK p.1)).2

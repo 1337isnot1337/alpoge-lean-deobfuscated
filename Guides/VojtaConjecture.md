@@ -110,7 +110,7 @@ $\log 1=0$ at infinity.
 **Why the common modulus also gives a lower bound.**
 [`exists_calibration`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L171-L201)
 (`P.M11458 165–195`) obtains `domainK`, `domainD`, `domainA` from
-`bounded_fundamental_domain_modulus2` for $K,D,A$ at `factorialPNat (G g)`,
+`exists_weil_modulus` for $K,D,A$ at `factorialPNat (G g)`,
 and $M$ from `local_equation_sum_lower_bound` for $A,a,m,\sigma_0$.
 Each modulus divides the common product
 `domainK * (domainD * (domainA * (domainA * (M * M))))`.
@@ -414,11 +414,11 @@ It gives nonnegativity of every place weight $n_w$, by specializing both positiv
 
 The reduction statement itself takes the package as its first argument ([reading edition](../Edition/P/Arithmetic/V/VarietyHeightReductionStatements.lean#L27-L28), module `P.M53534`).
 
-At both call sites the package is the same packaged field, `arithmetic_proof_inputs.slot_optional_label_card_le` ([reading edition](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34) and [reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)).
+At both call sites the package is the same packaged field, `arithmetic_proof_inputs.productFormulaProperties` ([reading edition](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34) and [reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)).
 
-That field is filled from `absolute_value_and_basis_data.slot_optional_label_card_le` in the ingredient record ([reading edition](../Edition/P/Arithmetic/A/AssembledIngredientsAndGermBound.lean#L44-L60), module `P.M54961`). Its [type](../Edition/P/Arithmetic/M/MainAtlasBoundsAssembly.lean#L43) identifies it as the product-formula package.
+That field is filled from `absolute_value_and_basis_data.productFormulaProperties` in the ingredient record ([reading edition](../Edition/P/Arithmetic/A/AssembledIngredientsAndGermBound.lean#L44-L60), module `P.M54961`). Its [type](../Edition/P/Arithmetic/M/MainAtlasBoundsAssembly.lean#L43) identifies it as the product-formula package.
 
-**How the package is proved.** In the project-06 assembly the field is [`rational_places_facts_hold`](../Edition/P/Vojta/A/AtlasAndTranscendenceBasisAssemblyPart3.lean#L66-L68) (`P.M80866 61–63`). Its proof ([reading edition](../Edition/P/Arithmetic/R/RationalPlacesFactsProof.lean#L18-L28), `P.M08817 12–22`) only collects one lemma for each clause of [`ProductFormulaProperties`](../Edition/P/Arithmetic/P/PairToAtlasTransferStatements.lean#L18-L26). A place $w$ is an infinite place $v$, with $\|x\|_w=|x|_v^{m_v}$ and $m_v\in\{1,2\}$, or a finite place with its normalized absolute value. Then $\mathrm{bound}_w(N)=\max(\|N\|_w,\|N\|_w^{-1})$, and the weight $n_w$ is $0$ at infinity and $\log\mathrm N\mathfrak p$ at a finite place ([definitions](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L19-L32)).
+**How the package is proved.** In the project-06 assembly the field is [`product_formula_properties_hold`](../Edition/P/Vojta/A/AtlasAndTranscendenceBasisAssemblyPart3.lean#L66-L68) (`P.M80866 61–63`). Its proof ([reading edition](../Edition/P/Arithmetic/R/RationalPlacesFactsProof.lean#L18-L28), `P.M08817 12–22`) only collects one lemma for each clause of [`ProductFormulaProperties`](../Edition/P/Arithmetic/P/PairToAtlasTransferStatements.lean#L18-L26). A place $w$ is an infinite place $v$, with $\|x\|_w=|x|_v^{m_v}$ and $m_v\in\{1,2\}$, or a finite place with its normalized absolute value. Then $\mathrm{bound}_w(N)=\max(\|N\|_w,\|N\|_w^{-1})$, and the weight $n_w$ is $0$ at infinity and $\log\mathrm N\mathfrak p$ at a finite place ([definitions](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L19-L32)).
 
 - **Norm laws** ([reading edition](../Edition/P/Arithmetic/N/NormalizedPlaceNormLaws.lean#L21-L72), `P.M75334 16–67`). Multiplicativity, inverses, nonnegativity and vanishing hold place by place. The weak triangle inequality $\|x+y\|_w\le\mathrm{bound}_w(2)\max(\|x\|_w,\|y\|_w)$ raises $|x+y|_v\le2\max$ to the power $m_v$ at an infinite place, where $\mathrm{bound}_w(2)\ge2^{m_v}$. At a finite place it is the ultrametric inequality, and $\mathrm{bound}_w(2)\ge1$.
 - **Integer bounds** ([reading edition](../Edition/P/Arithmetic/I/IntegerPlaceBoundProperties.lean#L32-L81), `P.M32194 18–67`). The bound is $N^{m_v}$ at an infinite place and $|N|_v^{-1}$ at a finite one, so it is at least $1$ and multiplicative in $N$. If it is not $1$ at a finite place, then $\mathfrak p$ divides $N$ to some order $m\ge1$ and $|N|_v^{-1}=\mathrm N\mathfrak p^{m}$. So $n_w=\log\mathrm N\mathfrak p\le\log\mathrm{bound}_w(N)$.

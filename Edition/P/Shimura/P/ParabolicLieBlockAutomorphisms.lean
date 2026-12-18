@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura3.FinalAssembly.RelationInput
 open Matrix PureShimura2.LinearGroup PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Siegel2 (MatrixFamily SymplecticIndex SubFamily IsInfinitesimallySymplectic intToRat toR)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget group_compatibility_of_lifts matrixBlock e3 IsPowerProductForm ReducedFourVertexData IsParabolicInfinitesimal LieBlockAlgebraStatement JacobiGroupLiftStatement ComplexStructureEquivariance low FixesLowVectors lowerRightBlock2 castBlock siegelBlockMatrices toC)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget jacobiBlockMatrix matrixBlock e3 IsPowerProductForm ReducedFourVertexData IsParabolicInfinitesimal LieBlockAlgebraStatement JacobiGroupLiftStatement ComplexStructureEquivariance low FixesLowVectors lowerRightBlock2 castBlock siegelBlockMatrices toC)
 variable {g r : ℕ} {c c' t : ℚ} {a a' : MatrixFamily g ℚ} {v v' u b : IsPowerProductForm g r ℚ} {S S' : ReducedFourVertexData r ℚ}
 
 theorem eq_of_mul_eq_forall (j : Fin r) (h : ∀ u : IsPowerProductForm g r ℚ, a * u = a' * u) : a = a' := by
@@ -141,7 +141,7 @@ theorem hNPos4 : ∃ γ ∈ symplecticGroup (Fin g) ℚ, ∃ σ : IsPowerProduct
   · rw [show toSubmodule2 0 0 v S = toSubmodule2 0 0 v 0 + toSubmodule2 0 0 0 S by rw [add M]; simp, map_add, hα, h.fix S q, add M]
     simp [e]
 theorem hundred_le_lam (M2 : JacobiGroupLiftStatement) : ∃ γ ∈ symplecticGroup (Fin g) ℚ, ∃ b S₀, S₀.IsSymm ∧ φ (lowerRightBlock2 g r) = toSubmodule2 1 0 b S₀ ∧
-    (∀ v, vectorBlockProjection (φ (toSubmodule2 0 0 v 0)) = γ * v) ∧ ∀ A, IsParabolicInfinitesimal A → φ A * group_compatibility_of_lifts γ b ((2 : ℚ)⁻¹ • S₀) = group_compatibility_of_lifts γ b ((2 : ℚ)⁻¹ • S₀) * A := by
+    (∀ v, vectorBlockProjection (φ (toSubmodule2 0 0 v 0)) = γ * v) ∧ ∀ A, IsParabolicInfinitesimal A → φ A * jacobiBlockMatrix γ b ((2 : ℚ)⁻¹ • S₀) = jacobiBlockMatrix γ b ((2 : ℚ)⁻¹ • S₀) * A := by
   obtain ⟨γ, s, σ, N⟩ := hNPos4 M j h
   have A1 : ∀ {t a v S a' v' S'}, IsInfinitesimallySymplectic a → S.IsSymm → IsInfinitesimallySymplectic a' → φ (toSubmodule2 t a v S) = toSubmodule2 t a' v' S' → a' = γ * a * γ⁻¹ :=
     fun {t a v S a' v' S'} p q p' e => by

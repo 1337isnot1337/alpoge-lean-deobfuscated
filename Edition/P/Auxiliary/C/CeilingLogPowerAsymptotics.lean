@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the ceiling of a power of log J and proves elementary bounds and limits. Shows log
-powers are eventually below J^s, η tends to zero, and normalized approximations converge.
+Defines ceilLogPow b J = ⌈(log J)^b⌉₊. As J → ∞, (log J)^k ≤ J^s (s > 0), etaOfScale
+→ 0, and for b ≠ 0, |f/(log J)^(bm) - κ| ≤ 3*etaOfScale gives f/ceilLogPow^m → κ.
 -/
 
 module
@@ -14,7 +14,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 abbrev ceilLogPow (b : ℕ) (J : ℝ) : ℕ := ⌈Real.log J ^ b⌉₊
 
@@ -35,7 +35,7 @@ theorem tendsto_eta_of_scale : Tendsto etaOfScale atTop (𝓝 0) := by
 
 variable {b : ℕ} {J : ℝ}
 
-theorem tendsto_log_prime_pow_div_J (hb : b ≠ 0) : Tendsto (fun J : ℝ => Real.log J ^ b) atTop atTop :=
+theorem tendsto_log_pow_atTop (hb : b ≠ 0) : Tendsto (fun J : ℝ => Real.log J ^ b) atTop atTop :=
   (tendsto_pow_atTop hb).comp Real.tendsto_log_atTop
 
 theorem log_pow_le_ceil : Real.log J ^ b ≤ ceilLogPow b J := Nat.le_ceil _
@@ -51,18 +51,18 @@ theorem ceil_log_pow_le (h : 3 ≤ Real.log J) : ceilLogPow b J ≤ Real.log J ^
 theorem tendsto_div_ceil_log_pow (hb : b ≠ 0) (m : ℕ) {f : ℝ → ℝ} {κ : ℝ}
     (h : ∀ᶠ J in atTop, |f J - κ * (Real.log J ^ b) ^ m| ≤ 3 * etaOfScale J * (Real.log J ^ b) ^ m) :
     Tendsto (fun J => f J / (ceilLogPow b J : ℝ) ^ m) atTop (𝓝 κ) := by
-  have pos := (tendsto_log_prime_pow_div_J hb).eventually_gt_atTop 0
+  have pos := (tendsto_log_pow_atTop hb).eventually_gt_atTop 0
   have first : Tendsto (fun J => f J / (Real.log J ^ b) ^ m) atTop (𝓝 κ) := by
     refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_
       (by simpa only [mul_zero] using tendsto_eta_of_scale.const_mul 3))
-    filter_upwards [h, pos] with J hIndexJ h₀
+    filter_upwards [h, pos] with J hApproxJ h₀
     rwa [Real.dist_eq, div_sub' (by positivity), abs_div, abs_of_pos (pow_pos h₀ m), div_le_iff₀ (by positivity),
       mul_comm _ κ]
-  have second := (tendsto_nat_ceil_div_atTop.comp (tendsto_log_prime_pow_div_J hb)).pow m
+  have second := (tendsto_nat_ceil_div_atTop.comp (tendsto_log_pow_atTop hb)).pow m
   have := first.div second (by simp)
   rw [one_pow, div_one] at this
   refine this.congr' (pos.mono fun J h₀ => ?_)
   simp only [Pi.div_apply, Function.comp, div_pow]
   exact div_div_div_cancel_right₀ (by positivity) _ _
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+end AuxiliaryTheory.GrowthScaleModels.ScaleAssembly

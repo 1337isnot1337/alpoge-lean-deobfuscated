@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes support and norm estimates for weighted pushforwards, bounds products and
-finite sums, and proves decomposition rank bounds and evaluation invariance on flat frame
-intervals.
+Defines weightPushforward with VarsInRange and weightedCoeffNorm bounds, proves power-of-two
+weightedCoeffNorm estimates for sums and products, gives HasRankAtMost and matrix rank
+subadditivity, and proves frameEval invariance on flat intervals when VarsInRange 0 i w.
 -/
 
 module
@@ -22,7 +22,7 @@ def weightPushforward (w : Y → LaurentPoly) (r : Y → X) (x : X) : LaurentPol
 
 lemma support_range_weight_pushforward {w : Y → LaurentPoly} (h : ∀ y, VarsInRange lo hi (w y)) (r : Y →
     X) (x : X) : VarsInRange lo hi (weightPushforward w r x) :=
-  VarsInRange.sum2 fun y _ => (IsSign.indicator2 _).f670928.mul (h y)
+  VarsInRange.sum2 fun y _ => (IsSign.indicator2 _).varsInRange.mul (h y)
 
 variable [Fintype X]
 lemma sum_weight_pushforward_mul (w : Y → LaurentPoly) (r : Y → X) (G : X → LaurentPoly) : ∑ x,
@@ -31,18 +31,18 @@ lemma sum_weight_pushforward_mul (w : Y → LaurentPoly) (r : Y → X) (G : X �
   rw [sum_comm]
   exact sum_congr rfl fun y _ => sum_indicator_eq_mul_right (r y) fun x => w y * G x
 
-lemma sum_norm_weight_pushforward_le (w : Y → LaurentPoly) (r : Y → X) : ∑ x, norm2 D (weightPushforward w r x) ≤ ∑ y, norm2 D (w y) := by
+lemma sum_norm_weight_pushforward_le (w : Y → LaurentPoly) (r : Y → X) : ∑ x, weightedCoeffNorm D (weightPushforward w r x) ≤ ∑ y, weightedCoeffNorm D (w y) := by
   refine (sum_le_sum fun x _ => norm_sum_le2 _ _).trans ?_
   rw [sum_comm]
   refine sum_le_sum fun y _ => le_of_eq ?_
-  rw [Fintype.sum_eq_single (r y) fun x hx => by rw [bool_indicator_of_false hx, zero_mul, norm_from_zero_zero],
+  rw [Fintype.sum_eq_single (r y) fun x hx => by rw [bool_indicator_of_false hx, zero_mul, norm_zero],
       bool_indicator_of_true rfl, one_mul]
 end
 
 lemma sum_norm_mul_le_pow_add {A B : Type} [Fintype A] [Fintype B] {c m : ℕ} {L : A → LaurentPoly} {M : A → B → LaurentPoly}
-    (hL : ∑ a, norm2 D (L a) ≤ 2 ^ c) (hM : ∀ a, ∑ b, norm2 D (M a b) ≤ 2 ^ m) :
-    ∑ a, ∑ b, norm2 D (L a * M a b) ≤ 2 ^ (c + m) := by
-  calc ∑ a, ∑ b, norm2 D (L a * M a b) ≤ ∑ a, norm2 D (L a) * 2 ^ m := by
+    (hL : ∑ a, weightedCoeffNorm D (L a) ≤ 2 ^ c) (hM : ∀ a, ∑ b, weightedCoeffNorm D (M a b) ≤ 2 ^ m) :
+    ∑ a, ∑ b, weightedCoeffNorm D (L a * M a b) ≤ 2 ^ (c + m) := by
+  calc ∑ a, ∑ b, weightedCoeffNorm D (L a * M a b) ≤ ∑ a, weightedCoeffNorm D (L a) * 2 ^ m := by
         refine sum_le_sum fun a _ => (sum_le_sum fun b _ => norm_mul_le2).trans ?_
         rw [← mul_sum]
         exact mul_le_mul_of_nonneg_left (hM a) (normOf_nonneg _ _)
@@ -51,19 +51,19 @@ lemma sum_norm_mul_le_pow_add {A B : Type} [Fintype A] [Fintype B] {c m : ℕ} {
         exact mul_le_mul_of_nonneg_right hL (by positivity)
 
 lemma sum_norm_le_of_card_bound {A : Type} [Fintype A] {g m : ℕ} {f : A → LaurentPoly} (hA : card A ≤ 2 ^ g)
-    (hf : ∀ a, norm2 D (f a) ≤ 2 ^ m) : ∑ a, norm2 D (f a) ≤ 2 ^ (g + m) := by
+    (hf : ∀ a, weightedCoeffNorm D (f a) ≤ 2 ^ m) : ∑ a, weightedCoeffNorm D (f a) ≤ 2 ^ (g + m) := by
   refine (sum_le_card_nsmul _ _ _ fun a _ => hf a).trans ?_
   rw [card_univ, nsmul_eq_mul, pow_add]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hA) (by positivity)
 
-lemma norm_mul_le_pow_add {a b : LaurentPoly} {c m : ℕ} (ha : norm2 D a ≤ 2 ^ c) (hb : norm2 D b ≤ 2 ^ m) :
-    norm2 D (a * b) ≤ 2 ^ (c + m) :=
+lemma norm_mul_le_pow_add {a b : LaurentPoly} {c m : ℕ} (ha : weightedCoeffNorm D a ≤ 2 ^ c) (hb : weightedCoeffNorm D b ≤ 2 ^ m) :
+    weightedCoeffNorm D (a * b) ≤ 2 ^ (c + m) :=
   norm_mul_le2.trans (pow_add (2 : ℝ) c m ▸ mul_le_mul ha hb (normOf_nonneg _ _) (by positivity))
 
 lemma sum_prod_norm_le_pow_mul {Q A B : Type} [Fintype Q] [Fintype A] [Fintype B] {n m : ℕ} {M : Q → A → B → LaurentPoly}
-    (hQ : card Q ≤ n) (hM : ∀ q, ∑ a, ∑ b, norm2 D (M q a b) ≤ 2 ^ m) :
-    ∑ y : (Q → A) × (Q → B), ∏ q, norm2 D (M q (y.1 q) (y.2 q)) ≤ 2 ^ (n * m) := by
-  calc _ = ∏ q, ∑ a, ∑ b, norm2 D (M q a b) := by simp only [Fintype.sum_prod_type, ← sum_prod_pi]
+    (hQ : card Q ≤ n) (hM : ∀ q, ∑ a, ∑ b, weightedCoeffNorm D (M q a b) ≤ 2 ^ m) :
+    ∑ y : (Q → A) × (Q → B), ∏ q, weightedCoeffNorm D (M q (y.1 q) (y.2 q)) ≤ 2 ^ (n * m) := by
+  calc _ = ∏ q, ∑ a, ∑ b, weightedCoeffNorm D (M q a b) := by simp only [Fintype.sum_prod_type, ← sum_prod_pi]
     _ ≤ ∏ _ : Q, 2 ^ m :=
         prod_le_prod₀ (fun q _ => sum_nonneg fun _ _ => sum_nonneg fun _ _ => normOf_nonneg _ _) fun q _ => hM q
     _ ≤ _ := by

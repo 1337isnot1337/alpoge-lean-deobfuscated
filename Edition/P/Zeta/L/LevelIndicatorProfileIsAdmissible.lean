@@ -21,14 +21,14 @@ open ZetaTheory.MatrixExpBound
 
 theorem within_bounds_of_height_support {f : ℤ → ℕ} {m : ℕ} {η : ℝ} (hη : 0 < η) (hf : ∀ k, f k ≤ m)
     (hw : ∀ k : ℤ, f k ≠ 0 → 0 ≤ k ∧ Real.exp ((k + 1) * η) ≤ 1.8) :
-    (WeightSystem.exists_weights_halve_of_truncate f).withinBounds m 0 (topScaleIndex η) := by
+    (WeightSystem.indicatorBelow f).withinBounds m 0 (topScaleIndex η) := by
   refine ⟨fun k => ?_, fun j k => ?_, fun j k hj => ?_, fun j k hIndexCondition => ?_⟩
   · intro a b hab
-    simp only [WeightSystem.exists_weights_halve_of_truncate]
+    simp only [WeightSystem.indicatorBelow]
     split_ifs with h1 h2 <;> first | exact le_rfl | exact zero_le_one | omega
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> simp
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     have := hf k
     split_ifs with h1
     · omega
@@ -36,7 +36,7 @@ theorem within_bounds_of_height_support {f : ℤ → ℕ} {m : ℕ} {η : ℝ} (
   · have hfNeZero : f k ≠ 0 := by
       intro h0
       apply hIndexCondition
-      simp [WeightSystem.exists_weights_halve_of_truncate, h0]
+      simp [WeightSystem.indicatorBelow, h0]
     obtain ⟨hkReal, hRest⟩ := hw k hfNeZero
     refine ⟨hkReal, ?_⟩
     have hl : ((k : ℝ) + 1) * η ≤ Real.log 1.8 := by

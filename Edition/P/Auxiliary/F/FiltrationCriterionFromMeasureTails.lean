@@ -1,6 +1,6 @@
 /- Reading edition
-Derives a filtration criterion from a finite measure with finite second moment and proves
-countable and iterated infimum formulas for left limits.
+Shows antitone left-continuous s is a filtration if val (s a) = μ.real [a, ∞) for
+finite μ of mass mass2 L with finite second moment, plus two left-infimum identities.
 -/
 
 module

@@ -103,7 +103,7 @@ theorem scaled_operator_up (h : j ≤ n) (hy : Eqv y) (c : ℝ≥0) (hE : Unifor
     meet2 W c (y.up n) E = meet2 W c y (reduce2 p j ∘ E) :=
   scaled_operator_comp_surjective (φ := reduceAddHom h) (reduceAddHom_surjective h) hy c hE
 
-theorem stabilizerProj_eq_smul_prepend_up {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j}
+theorem stabilizerProj_eq_smul_prepend_up {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j}
     (hG : Good D η l j G) (hn : j + 1 ≤ n) {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ) (hE : Uniform2 (pair2 E E')) :
     stabilizerProj E (c • partitionValue W (fun ω => E ω + p * E' ω) ⊞₂ ϱ • G.up n E') = c • (prependDigit G).up n E := by
   have hj := Nat.le_of_succ_le hn

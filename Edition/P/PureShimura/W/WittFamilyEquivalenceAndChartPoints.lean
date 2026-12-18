@@ -10,11 +10,11 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 K
-open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators SubFamily inSomeLocalChart GaussianRayAgreement)
+open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex SubFamily inSomeLocalChart GaussianRayAgreement)
 variable {D : Datum2} {C : D.ThetaFamilyData} {p d : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q T : CoordinateFamily e} {y y' : Vec2 D.n ℝ} {α : SquareMatrix D.n ℚ}
   {a a' η : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {c c' : GaussianRayAgreement e.w C e.s 3} {h h' : SquareMatrix e.s.N ℂ}
 theorem related_of_eq (u : Eq P Q) : HeckeRelated P.y P.a Q.y Q.a := let ⟨d, c, α, a, b, b', _⟩ := u; ⟨d, α, c, a, b, b'⟩
-theorem eq_modularAction (P : CoordinateFamily e) (c : d.Coprime p) (u : IsBoundedIsogeny D D d α) : Eq P ⟨translateWitt α P.y, auxWidth p α * P.a, P.E * criterion_of_coordinate_denominators α⁻¹⟩ :=
+theorem eq_modularAction (P : CoordinateFamily e) (c : d.Coprime p) (u : IsBoundedIsogeny D D d α) : Eq P ⟨translateWitt α P.y, auxWidth p α * P.a, P.E * ratMatrixToComplex α⁻¹⟩ :=
   ⟨d, c, α, u, rfl, rfl, by rw [Matrix.mul_assoc, ratMatrix_inv_mul_of_isogeny u, Matrix.mul_one]⟩
 theorem exists_eq_of_related (u : HeckeRelated P.y P.a y a) : ∃ E, Eq P ⟨y, a, E⟩ := by
   obtain ⟨d, α, c, u, rfl, rfl⟩ := u
@@ -31,11 +31,11 @@ theorem eq_trans (u : Eq P Q) (u' : Eq Q T) : Eq P T := by
   obtain ⟨d', c', β, u', a', b', f'⟩ := u'
   exact ⟨_, c'.mul_left c, _, isogeny_trans u' u, by rw [a', a, rational_action_mul], by rw [b', b, adelic_map_mul, mul_assoc],
     by rw [rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc, f', f]⟩
-theorem eq_mul_right (u : Eq P Q) (η) : Eq (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η) :=
+theorem eq_mul_right (u : Eq P Q) (η) : Eq (P.rightMulA η) (Q.rightMulA η) :=
   let ⟨d, c, α, u, a, b, f⟩ := u; ⟨d, c, α, u, a, (congrArg (· * η) b).trans (mul_assoc _ _ _), f⟩
 theorem eq_left_mul (u : Eq P Q) (g) : Eq (P.survives g) (Q.survives g) :=
   let ⟨d, c, α, u, a, b, f⟩ := u; ⟨d, c, α, u, a, b, (Matrix.mul_assoc _ _ _).trans (congrArg (_ * ·) f)⟩
-theorem eq_of_congruence_subgroup {γ : IntGL D.n} (g : γ ∈ D.level2 3) (u : Q.y = act2 γ P.y) (v : Q.a = auxWidth p (castMap2 γ) * P.a) (w : Q.E * criterion_of_coordinate_denominators (castMap2 γ) = P.E) :
+theorem eq_of_congruence_subgroup {γ : IntGL D.n} (g : γ ∈ D.level2 3) (u : Q.y = act2 γ P.y) (v : Q.a = auxWidth p (castMap2 γ) * P.a) (w : Q.E * ratMatrixToComplex (castMap2 γ) = P.E) :
     Eq P Q := ⟨1, Nat.coprime_one_left p, _, height_of_mem_congruence g, u.trans (mulVec_castInt_eq _ _).symm, v, w⟩
 theorem withinBounds_of_eq2 (u : Eq P Q) (o : P.withinBounds) : Q.withinBounds := ⟨(related_of_eq u).preserves_of_rel o.1, (related_of_eq u).mem_of_rel o.2⟩
 theorem heightBound_of_chart {x E} (m : c ∈ e.𝒜 3) (u : Eq P ⟨y, a, h * E⟩) (k : a ∈ levelCongruenceSet D p 3) (o : c.On2 x y E) : FieldInequalityAt P c x h :=
@@ -65,7 +65,7 @@ theorem trans6 (r : IntegralChangeOfBasis P Q) (r' : IntegralChangeOfBasis Q T) 
   obtain ⟨_, _, s, t, j, w⟩ := r'
   obtain ⟨_, _, s', -, j', -⟩ := id r
   exact ⟨_, _, s', t, j', (coherent_of_rel h3 r (related_of_eq s') (related_of_eq s) j' j).trans w⟩
-theorem rel_mul_right (n : HeightElimination D p) (r : IntegralChangeOfBasis P Q) (g : η ∈ LinearGroup D p) : IntegralChangeOfBasis (P.height_properties_of_number_field_eq η) (Q.height_properties_of_number_field_eq η) := by
+theorem rel_mul_right (n : HeightElimination D p) (r : IntegralChangeOfBasis P Q) (g : η ∈ LinearGroup D p) : IntegralChangeOfBasis (P.rightMulA η) (Q.rightMulA η) := by
   obtain ⟨P', Q', s, t, j, r⟩ := r
   obtain ⟨_, _, u, k⟩ := n _ (gen_mul_mem j.1 g) P'.y
   obtain ⟨_, _, v, k'⟩ := n _ (gen_mul_mem (hRNonneg3.haAux7 h3 r j).1 g) Q'.y
@@ -97,7 +97,7 @@ theorem eq_of_rel_same_chart {x} (u : FieldInequalityAt P c x h) (r : IntegralCh
   · obtain ⟨γ', g', s, t⟩ := coherent_of_rel h3 r (related_of_eq w) (related_of_eq w') k k' M m c
     exact sameValueAt_trans (sameValueAt_symm t) (congr_mul_right (fun _ => entry_bound_one_of_mem_levelSet k) (pairModel_property e c g' g s))
   · rw [complexCast_castInt]; exact Matrix.mul_assoc _ _ _
-theorem eq_one_of_rel_mul_right (n : HeightElimination D p) (o : P.withinBounds) (g : η ∈ levelCongruenceSet D p 3) (r : IntegralChangeOfBasis P (P.height_properties_of_number_field_eq η)) : η = 1 := by
+theorem eq_one_of_rel_mul_right (n : HeightElimination D p) (o : P.withinBounds) (g : η ∈ levelCongruenceSet D p 3) (r : IntegralChangeOfBasis P (P.rightMulA η)) : η = 1 := by
   obtain ⟨y, a, u, k⟩ := n _ o.2 P.y
   refine eq_of_congruent_all_coprime h3 fun M m c => ?_
   obtain ⟨γ, g', s, t⟩ := coherent_of_rel h3 r u (u.height_properties_of_number_field_eq η) k (levelSet_mul_mem k g) M m c

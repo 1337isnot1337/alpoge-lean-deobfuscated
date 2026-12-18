@@ -178,11 +178,11 @@ theorem le_shifted_cut_of_le {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScali
   refine le_mono_error2 hThetaAux ?_
   have hb := weight_test_cost_bound hT hCardSigmaNonneg hσ hCardInvPowNonneg le_rfl hS0 hS
   have he0 : 0 < sc.e := sc.tPowInvPos
-  have hf1 : 0 ≤ conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
-  have hf2 : 0 ≤ conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T := Real.sqrt_nonneg _
-  have hx1 : 0 ≤ (Fintype.card σ : ℝ) * (70 * sc.e + 40 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) := by
+  have hf1 : 0 ≤ entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+  have hf2 : 0 ≤ entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T := Real.sqrt_nonneg _
+  have hx1 : 0 ≤ (Fintype.card σ : ℝ) * (70 * sc.e + 40 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) := by
     positivity
-  have hx2 : 0 ≤ (Fintype.card σ : ℝ) * (50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T) := by
+  have hx2 : 0 ≤ (Fintype.card σ : ℝ) * (50 * sc.e + 4 * entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T) := by
     positivity
   linarith
 

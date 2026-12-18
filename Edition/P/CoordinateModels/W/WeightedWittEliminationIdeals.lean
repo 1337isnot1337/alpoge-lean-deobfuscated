@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes weight bounds for iterated Witt differential operators and expresses
-homogeneous components of elimination ideal products using derivatives with bounded
-weights.
+Proves unit-weight shifts for derivativeIdeal p c Q and exactWeight under iterated
+Witt derivatives. For Q in exactWeight γ and R in derivativeIdeal p c Q, comp δ (R *
+B) lies in the K-span of D I Q * A with indexWeight I ≤ c and A in weightAtMost δ.
 -/
 
 module
@@ -16,11 +16,11 @@ open MvPolynomial
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {K : Type} [Field K]
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem eliminationSpace_mono {c c' : ℝ} (h : c ≤ c') (Q : CoordPolynomial K dep) : derivativeIdeal p c Q ≤ derivativeIdeal p c' Q :=
+theorem derivativeIdeal_mono {c c' : ℝ} (h : c ≤ c') (Q : CoordPolynomial K dep) : derivativeIdeal p c Q ≤ derivativeIdeal p c' Q :=
   Ideal.span_mono fun _ ⟨I, hI, hx⟩ => ⟨I, hI.trans h, hx⟩
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem D_mem_eliminationSpace {c : ℝ} {I : WittMultiIndex dep} (h : indexWeight p 1 I ≤ c) (Q :
+theorem D_mem_derivativeIdeal {c : ℝ} {I : WittMultiIndex dep} (h : indexWeight p 1 I ≤ c) (Q :
     CoordPolynomial K dep) : D p K I Q ∈ derivativeIdeal p c Q :=
   Ideal.subset_span ⟨I, h, rfl⟩
 
@@ -32,8 +32,8 @@ theorem multiIndexWeight_single (v : CoordIndex dep) (k : ℕ) : indexWeight p 1
   (Finsupp.weight_single _ v k).trans (by rw [nsmul_eq_mul, Pi.one_apply, one_mul])
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem self_mem_eliminationSpace {c : ℝ} (h : 0 ≤ c) (Q : CoordPolynomial K dep) : Q ∈ derivativeIdeal p c Q := by
-  have h0 : D p K (0 : WittMultiIndex dep) Q ∈ derivativeIdeal p c Q := D_mem_eliminationSpace (by rw [indexWeight_zero]; exact h) Q
+theorem self_mem_derivativeIdeal {c : ℝ} (h : 0 ≤ c) (Q : CoordPolynomial K dep) : Q ∈ derivativeIdeal p c Q := by
+  have h0 : D p K (0 : WittMultiIndex dep) Q ∈ derivativeIdeal p c Q := D_mem_derivativeIdeal (by rw [indexWeight_zero]; exact h) Q
   rwa [D_zero] at h0
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -46,35 +46,35 @@ theorem weight_add_of_slotDegree_add {I J L : WittMultiIndex dep} (h : slotDegre
   rw [h, Pi.add_apply, Nat.cast_add]
   ring
 
-theorem D_D_mem_eliminationSpace (I J : WittMultiIndex dep) (Q : CoordPolynomial K dep) : D p K I (D p K J Q) ∈
+theorem D_D_mem_derivativeIdeal (I J : WittMultiIndex dep) (Q : CoordPolynomial K dep) : D p K I (D p K J Q) ∈
     derivativeIdeal p (indexWeight p 1 J + indexWeight p 1 I) Q := by
   rw [← Module.End.mul_apply, diff_mul_diff_eq_sum, LinearMap.sum_apply]
   refine Ideal.sum_mem _ fun L hL => ?_
   rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at hL
   rw [LinearMap.smul_apply, smul_eq_C_mul]
-  exact Ideal.mul_mem_left _ _ (D_mem_eliminationSpace (by rw [weight_add_of_slotDegree_add hL, add_comm]) Q)
+  exact Ideal.mul_mem_left _ _ (D_mem_derivativeIdeal (by rw [weight_add_of_slotDegree_add hL, add_comm]) Q)
 
-theorem D_mem_of_mem_eliminationSpace {c : ℝ} {Q R : CoordPolynomial K dep} (h : R ∈ derivativeIdeal p c Q) (I : WittMultiIndex dep) :
+theorem D_mem_of_mem_derivativeIdeal {c : ℝ} {Q R : CoordPolynomial K dep} (h : R ∈ derivativeIdeal p c Q) (I : WittMultiIndex dep) :
     D p K I R ∈ derivativeIdeal p (c + indexWeight p 1 I) Q := by
   induction h using Submodule.span_induction generalizing I with
   | mem x hx =>
     obtain ⟨J, hJ, rfl⟩ := hx
-    exact eliminationSpace_mono (by linarith) Q (D_D_mem_eliminationSpace I J Q)
+    exact derivativeIdeal_mono (by linarith) Q (D_D_mem_derivativeIdeal I J Q)
   | zero => rw [map_zero]; exact Ideal.zero_mem _
   | add x y _ _ hx hy => rw [map_add]; exact Ideal.add_mem _ (hx I) (hy I)
   | smul A x _ hx =>
     rw [smul_eq_mul, diff_mul]
-    refine Ideal.sum_mem _ fun q hq => Ideal.mul_mem_left _ _ (eliminationSpace_mono ?_ Q (hx q.2))
+    refine Ideal.sum_mem _ fun q hq => Ideal.mul_mem_left _ _ (derivativeIdeal_mono ?_ Q (hx q.2))
     rw [← Finset.HasAntidiagonal.mem_antidiagonal.1 hq, multiIndexWeight_add]
     linarith [unit_index_weight_nonneg (p := p) q.1]
 
-theorem D_pow_mem_eliminationSpace (I : WittMultiIndex dep) (k : ℕ) (Q : CoordPolynomial K dep) :
+theorem D_pow_mem_derivativeIdeal (I : WittMultiIndex dep) (k : ℕ) (Q : CoordPolynomial K dep) :
     (D p K I ^ k) Q ∈ derivativeIdeal p (k * indexWeight p 1 I) Q := by
   induction k with
-  | zero => simpa using self_mem_eliminationSpace le_rfl Q
+  | zero => simpa using self_mem_derivativeIdeal le_rfl Q
   | succ k ih =>
     rw [pow_succ', Module.End.mul_apply, Nat.cast_succ, add_mul, one_mul]
-    exact D_mem_of_mem_eliminationSpace ih I
+    exact D_mem_of_mem_derivativeIdeal ih I
 
 theorem D_pow_mem_exactWeight (I : WittMultiIndex dep) (k : ℕ) {Q : CoordPolynomial K dep} {γ : ℝ} (h : Q ∈ exactWeight p dep K 1 γ) :
     (D p K I ^ k) Q ∈ exactWeight p dep K 1 (γ - k * indexWeight p 1 I) := by
@@ -98,7 +98,7 @@ theorem monomial_mem_exactWeight (ω : ι → ℝ) (a : WittMultiIndex dep) (c :
   rw [Finset.mem_singleton.1 (support_monomial_subset hb)]
   rfl
 
-section blockOfSubmodules
+section WeightedComponents
 open Classical in
 variable (p dep K) in
 def comp (δ : ℝ) : CoordPolynomial K dep →ₗ[K] CoordPolynomial K dep :=
@@ -143,6 +143,6 @@ theorem comp_mul_mem_span_of_elimination {c γ δ : ℝ} {Q R : CoordPolynomial 
   | smul A x _ hx =>
     rw [smul_eq_mul, mul_comm A, mul_assoc]
     exact hx _
-end blockOfSubmodules
+end WeightedComponents
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials.PolynomialElimination

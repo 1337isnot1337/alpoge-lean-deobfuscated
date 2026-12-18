@@ -52,7 +52,7 @@ theorem prime_log_sum_biunion_le {ι : Type} (s : Finset ι) (P : ι → Set (He
 
 theorem finite_difference_support (hF : FiniteVanishingOrderSupport) {k : ℕ} (ρ : Fin (k + 1) → L) {x : L}
     (hx : rootDifferenceProduct4 ρ x ≠ 0) : (pointDifferencePlaces ρ x).Finite := by
-  have h : pointDifferencePlaces ρ x = ⋃ a, {v | projectiveVanishingOrder v (x - exists_fourth_root_of_vanishing ρ a) ≠ 0} := by
+  have h : pointDifferencePlaces ρ x = ⋃ a, {v | projectiveVanishingOrder v (x - prependZero ρ a) ≠ 0} := by
     ext v
     simp [pointDifferencePlaces]
   rw [h]
@@ -60,7 +60,7 @@ theorem finite_difference_support (hF : FiniteVanishingOrderSupport) {k : ℕ} (
 
 theorem finite_bad_primes (hF : FiniteVanishingOrderSupport) {k : ℕ} (ρ : Fin (k + 1) → L) (hρ : IsNormalizedRootConfiguration ρ) :
     (badRootPlaces ρ).Finite := by
-  have h : badRootPlaces ρ ⊆ ⋃ a, ⋃ b, {v | a ≠ b ∧ projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) ≠ 0} := by
+  have h : badRootPlaces ρ ⊆ ⋃ a, ⋃ b, {v | a ≠ b ∧ projectiveVanishingOrder v (prependZero ρ a - prependZero ρ b) ≠ 0} := by
     rintro v ⟨a, b, hab, hWitness⟩
     exact Set.mem_iUnion₂.mpr ⟨a, b, hab, hWitness⟩
   refine Set.Finite.subset (Set.finite_iUnion fun a => Set.finite_iUnion fun b => ?_) h

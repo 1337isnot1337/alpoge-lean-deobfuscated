@@ -75,10 +75,10 @@ theorem exists_degree_difference_bound : ∃ C : ℝ, ∀ (A : ArithmeticModel) 
   have hOneLeTangentBound : 1 ≤ (4 * H) ^ (6 * k * b) := Nat.one_le_pow _ _ (by omega)
   have poly_rel := ZeroEstimates.deg_sub_le_image_sub_of_injective d hUGenerated hProductGenerated hUDoublePrimeLeU (interpolationDigitMatrix node b) (witness_mul_vec_injective node hinj b) hOneLeHeightPow hChartEntriesBounded
   have hFieldBound := ZeroEstimates.deg_sub_le_image_sub_of_injective d hPullGenerated2 hPullGenerated hPullLe (nodeJetMatrix node b) (tangent_mul_vec_injective node hinj b) hOneLeTangentBound hTangentEntriesBounded
-  have hChartActionEqPull : ArithmeticModel.commutant_bound_of_pow_sub (interpolationDigitMatrix node b) (stackJetSubspaces U) = pull node b (stackJetSubspaces U) := hPullEq2
-  have hMapEqPull : ArithmeticModel.commutant_bound_of_pow_sub (interpolationDigitMatrix node b) (stackJetSubspaces lowerFamily) = pull node b (stackJetSubspaces lowerFamily) := hPullEq
-  have hTangentActionEqU : ArithmeticModel.commutant_bound_of_pow_sub (nodeJetMatrix node b) (pull node b (stackJetSubspaces U)) = stackJetSubspaces U := hPullInverse2
-  have hMapPullEq : ArithmeticModel.commutant_bound_of_pow_sub (nodeJetMatrix node b) (pull node b (stackJetSubspaces lowerFamily)) = stackJetSubspaces lowerFamily := hPullInverse
+  have hChartActionEqPull : ArithmeticModel.mapIntMatrix (interpolationDigitMatrix node b) (stackJetSubspaces U) = pull node b (stackJetSubspaces U) := hPullEq2
+  have hMapEqPull : ArithmeticModel.mapIntMatrix (interpolationDigitMatrix node b) (stackJetSubspaces lowerFamily) = pull node b (stackJetSubspaces lowerFamily) := hPullEq
+  have hTangentActionEqU : ArithmeticModel.mapIntMatrix (nodeJetMatrix node b) (pull node b (stackJetSubspaces U)) = stackJetSubspaces U := hPullInverse2
+  have hMapPullEq : ArithmeticModel.mapIntMatrix (nodeJetMatrix node b) (pull node b (stackJetSubspaces lowerFamily)) = stackJetSubspaces lowerFamily := hPullInverse
   rw [hChartActionEqPull, hMapEqPull] at poly_rel
   rw [hTangentActionEqU, hMapPullEq] at hFieldBound
   have hDimPull : FiniteRankModel.size2 (pull node b (stackJetSubspaces U)) = FiniteRankModel.size2 (stackJetSubspaces U) := by

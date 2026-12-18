@@ -26,11 +26,11 @@ theorem archimedeanFormNorm_eq_model (m : ImportedTopFormModel L F g) {φ : F} {
   have key : ∀ m' : ImportedTopFormModel L F g, (m'.coeff : F) = φ → (∀ j, (m'.coord j : F) = x j) →
       m'.archSqNorm2 σ = m.archSqNorm2 σ := by
     intro m' h₁ h₂
-    obtain ⟨n, n', hmn, hc₁, hDegOne, hFirstAux5, hc₂, hSecondAux5, heq⟩ := common_ring_enlargement g L F m m'
-    rw [hR g L F m n hmn hc₁ hDegOne σ, hR g L F m' n' hFirstAux5 hc₂ hSecondAux5 σ]
+    obtain ⟨n, n', hmn, hc₁, hFirstCoeffEq, hFirstAux5, hc₂, hSecondAux5, heq⟩ := common_ring_enlargement g L F m m'
+    rw [hR g L F m n hmn hc₁ hFirstCoeffEq σ, hR g L F m' n' hFirstAux5 hc₂ hSecondAux5 σ]
     refine (hR g L F n n' heq.le (fun j => ?_) ?_ σ).symm
     · rw [← hc₁ j, ← hc₂ j, hx j, h₂ j]
-    · rw [← hDegOne, ← hSecondAux5, hφ, h₁]
+    · rw [← hFirstCoeffEq, ← hSecondAux5, hφ, h₁]
   unfold archimedeanFormNorm
   refine le_antisymm (iInf₂_le m ⟨hφ, hx⟩) (le_iInf₂ fun m' h => (key m' h.1 h.2).ge)
 
@@ -38,7 +38,7 @@ theorem finiteDimensional_adjoin3 (m : ImportedTopFormModel L F g) :
     FiniteDimensional (IntermediateField.adjoin L (Set.range fun j => (m.coord j : F))) F := by
   set E := IntermediateField.adjoin L (Set.range fun j => (m.coord j : F))
   haveI : Algebra.IsAlgebraic E F := m.isTranscendenceBasis.isAlgebraic_field
-  obtain ⟨S, hS⟩ := m.toAlgebra2
+  obtain ⟨S, hS⟩ := m.ringFinitelyGenerated
   have hL : IntermediateField.adjoin L (S : Set F) = ⊤ := by
     rw [eq_top_iff]
     intro f _

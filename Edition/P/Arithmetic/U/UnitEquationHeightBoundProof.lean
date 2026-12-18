@@ -25,37 +25,37 @@ private theorem exceptional_or_sum_height_bound (E : ℕ → ℕ) (hQ : Quotient
     Exceptional2 B x ∨ logHeight (Fin.cons 1 x : Fin (n + 1) → F) ≤ (1 + 1 / (g + 1) : ℝ) *
       (∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1), importedCharts.logNorm2 w) +
       finrank ℚ F * parameterBound4 B F := by
-  by_cases hz : ∃ k, hClosure24.pairing_radical_bound x k = 0
+  by_cases hz : ∃ k, TowerAndLinearFormBounds.pairing_radical_bound x k = 0
   · left
     obtain ⟨k, hk⟩ := hz
     cases k with
     | none =>
-      refine ⟨1 + ∑ i, X i, hClosure24.one_add_sum_X_ne_zero id, hClosure24.bounded_one_add_sum_X (by omega) id, ?_⟩
-      simpa [hClosure24.pairing_radical_bound] using hk
+      refine ⟨1 + ∑ i, X i, TowerAndLinearFormBounds.one_add_sum_X_ne_zero id, TowerAndLinearFormBounds.bounded_one_add_sum_X (by omega) id, ?_⟩
+      simpa [TowerAndLinearFormBounds.pairing_radical_bound] using hk
     | some i =>
-      exact ⟨X i, X_ne_zero i, hClosure24.bounded_X (by omega) i, by simpa [hClosure24.pairing_radical_bound] using hk⟩
+      exact ⟨X i, X_ne_zero i, TowerAndLinearFormBounds.bounded_X (by omega) i, by simpa [TowerAndLinearFormBounds.pairing_radical_bound] using hk⟩
   push Not at hz
   have hQ' := hQ ((g + 2) ^ 2) (Fin n) Empty (Option (Fin n)) (fun e => e.elim)
     (fun k => k.elim (1 + ∑ i, X (Sum.inl i)) fun i => X (Sum.inl i)) (fun _ => 1)
     (by simp; nlinarith) (fun e => e.elim)
     (fun k => by
       cases k with
-      | none => exact ⟨hClosure24.bounded_one_add_sum_X (by nlinarith) _, hClosure24.bounded_one _⟩
-      | some i => exact ⟨hClosure24.bounded_X (by nlinarith) _, hClosure24.bounded_one _⟩)
+      | none => exact ⟨TowerAndLinearFormBounds.bounded_one_add_sum_X (by nlinarith) _, TowerAndLinearFormBounds.bounded_one _⟩
+      | some i => exact ⟨TowerAndLinearFormBounds.bounded_X (by nlinarith) _, TowerAndLinearFormBounds.bounded_one _⟩)
     F (Sum.elim x fun e => e.elim) (fun s => Sum.elim (fun t => if s = t then 1 else 0) fun e => e.elim)
-    (hClosure24.pairing_radical_bound x) hClosure24.sumCoordDerivative
+    (TowerAndLinearFormBounds.pairing_radical_bound x) TowerAndLinearFormBounds.sumCoordDerivative
     ⟨fun e => e.elim, by rw [Matrix.det_isEmpty]; exact one_ne_zero, fun s t => rfl, fun s e => e.elim⟩
-    (fun k => by cases k <;> simp [hClosure24.pairing_radical_bound])
+    (fun k => by cases k <;> simp [TowerAndLinearFormBounds.pairing_radical_bound])
     (fun s k => by
       cases k with
-      | none => simp [hClosure24.sumCoordDerivative, Fintype.sum_sum_type, pderiv_X, Pi.single_apply, Finset.filter_eq']
-      | some i => simp [hClosure24.sumCoordDerivative, pderiv_X, Pi.single_apply])
+      | none => simp [TowerAndLinearFormBounds.sumCoordDerivative, Fintype.sum_sum_type, pderiv_X, Pi.single_apply, Finset.filter_eq']
+      | some i => simp [TowerAndLinearFormBounds.sumCoordDerivative, pderiv_X, Pi.single_apply])
   rcases hQ' with hE | imported_bound_spec
   · left
     obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hE
-    exact ⟨H, hHNonneg, hClosure24.bounded_mono147 hErrorBound (by omega), hHx⟩
+    exact ⟨H, hHNonneg, TowerAndLinearFormBounds.bounded_mono147 hErrorBound (by omega), hHx⟩
   right
-  obtain ⟨a, b, ha, hb, hSum⟩ := hClosure24.exists_minors_with_log_norm_sum_bound x hz
+  obtain ⟨a, b, ha, hb, hSum⟩ := TowerAndLinearFormBounds.exists_minors_with_log_norm_sum_bound x hz
   have hSumEq := imported_bound_spec a b ha hb
   simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hSumEq
   set Y := logHeight (Fin.cons 1 x : Fin (n + 1) → F)
@@ -64,10 +64,10 @@ private theorem exceptional_or_sum_height_bound (E : ℕ → ℕ) (hQ : Quotient
   set T₀ := parameterBound4 (E ((g + 2) ^ 2)) F
   set T := parameterBound4 B F
   have hY : 0 ≤ Y := logHeight_nonneg _
-  have hN : 0 ≤ N := finsum_nonneg fun w => finsum_nonneg fun _ => hClosure24.log_norm_nonneg w
+  have hN : 0 ≤ N := finsum_nonneg fun w => finsum_nonneg fun _ => TowerAndLinearFormBounds.log_norm_nonneg w
   have hS1 : ∑ i, logHeight₁ (x i) ≤ n * Y := by
-    simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hClosure24.log_height_coord_le_log_height_cons_one2 x i
-  have hc := hClosure24.log_height_cons_one_le_log_height_sum_coords x
+    simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => TowerAndLinearFormBounds.log_height_coord_le_log_height_cons_one2 x i
+  have hc := TowerAndLinearFormBounds.log_height_cons_one_le_log_height_sum_coords x
   set α : ℝ := 1 / ((((g + 2) ^ 2 : ℕ) : ℝ) + 1) with hAlphaEq2
   have hα0 : 0 ≤ α := one_div_nonneg.2 (by positivity)
   have hAlphaN : α * n ≤ 1 / (g + 2) := by
@@ -102,7 +102,7 @@ private theorem exceptional_or_sum_height_bound (E : ℕ → ℕ) (hQ : Quotient
 theorem explicit_unit_equation_statement_holds : ExplicitUnitEquationStatement := by
   intro hS hSmall hF g n hn F _ _ x
   beta_reduce
-  have hBound := hClosure24.four_mul_tower_genus_bound_le g
+  have hBound := TowerAndLinearFormBounds.four_mul_tower_genus_bound_le g
   have hgLe : g + 2 ≤ expTower 3 (10 ^ 26 * (g + 1) ^ 30) := by
     refine le_trans ?_ (le_tower2 3 _)
     calc g + 2 ≤ 1 * (g + 1) ^ 30 + 1 * (g + 1) ^ 30 := by
@@ -114,6 +114,6 @@ theorem explicit_unit_equation_statement_holds : ExplicitUnitEquationStatement :
     rw [h2]
     exact mul_nonneg (Nat.cast_nonneg _) (by linarith)
   exact exceptional_or_sum_height_bound (fun g => expTower 3 (10 ^ 15 * ((g + 1) ^ 3 + 1) ^ 5) + 1) (hSmall hS _ hF) hn hgLe
-    (by omega) F hT₀ (hClosure24.log_add_two_bound_tower_le hS hn F) x
+    (by omega) F hT₀ (TowerAndLinearFormBounds.log_add_two_bound_tower_le hS hn F) x
 
 end ArithmeticCore.PointBounds2

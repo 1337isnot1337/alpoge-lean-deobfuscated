@@ -2,6 +2,8 @@
 Pulls back a monic polynomial with coefficients in the range of a field embedding to
 witness integrality over the domain, then assembles the algebraic tower extension
 property.
+Warning: the structure field `logDeriv6` holds the algebraicity proof for the tower
+extension. It is not a logarithmic derivative.
 -/
 
 module

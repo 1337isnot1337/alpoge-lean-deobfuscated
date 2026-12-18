@@ -13,7 +13,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {A : ArithmeticModel}
@@ -62,8 +62,8 @@ theorem triple_degree_and_reduction_bounds {d : DegreeTheory A} {C : ℝ} (hA : 
 
 theorem triple_box_of_disjoint_support {y f : Fin 3 → A.M.F} {ρ : ℕ} (hy : ∀ v, LocalModels.IsIntegerStep (y v) ρ) (hf : ∀ v, LocalModels.IsIntegerStep (f v) ρ)
     {I I' : Finset CoordSlot} (hI' : Disjoint I I')
-    (copyTailWeight : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit ((y v).step a))
-    (wf : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I') Unit ((f v).step a)) :
+    (copyTailWeight : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I) Unit ((y v).step a))
+    (wf : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I') Unit ((f v).step a)) :
     rationalTripleFiltration A (fun v => y v ⊞₂ f v) = rationalTripleFiltration A y ⊞₂ rationalTripleFiltration A f := by
   obtain ⟨E, hg, hz, -, e⟩ := exists_chart_data_for_triple hy
   obtain ⟨E', hg', hz', -, e'⟩ := exists_chart_data_for_triple hf
@@ -79,4 +79,4 @@ theorem sum_gram_le_triple_gram {f : Fin 3 → A.M.F} {ρ : ℕ} (hf : ∀ v, Lo
   rw [e, ← hz]
   exact LocalModels.scaled_adjoint_product_nonneg D _ (zero_one_ne_zero ℚ) u
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

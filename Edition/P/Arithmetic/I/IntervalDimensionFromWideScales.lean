@@ -10,7 +10,7 @@ import P.Arithmetic.N.NormalizedMinorFamilyBounds
 
 noncomputable section
 namespace ArithmeticCore.GaussNorm
-open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm.CoverLemmas ArithmeticCore.GaussNorm.ComplexDegreeBound ArithmeticCore.GaussNorm.hKDLeW ArithmeticCore.GaussNorm.hCompat96 ArithmeticCore.GaussNorm.WellFormed
+open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm.CoverLemmas ArithmeticCore.GaussNorm.ComplexDegreeBound ArithmeticCore.GaussNorm.DirectionalValuationTransport ArithmeticCore.GaussNorm.EdgeMaximumPrinciple ArithmeticCore.GaussNorm.WellFormed
 
 theorem intervalDimensionModel_of_wideScale : LocalApproximationFromComplex := by
   intro K F _ _ _ _ _ _ D a la h2
@@ -21,13 +21,13 @@ theorem intervalDimensionModel_of_wideScale : LocalApproximationFromComplex := b
     rw [norm_zero] at hκ
     nlinarith [norm_nonneg (2 * κ), sq_nonneg μ]
   have hD : D (a 1) ≠ 0 := by
-    have := hs.matched3.exists_nondegenerate_index 1 3 (by decide)
+    have := hs.matched3.bracket_ne_zero 1 3 (by decide)
     intro h; apply this
     rw [derivativeBracket, hs.one, Derivation.map_one_eq_zero, h]; ring
   have hA1Ne : a 1 ≠ 0 := hs.matched3.ne 1
-  let Y : (F → F) → F := fun δ => (algebraMap K F κ * PencilCoords.m768693 D δ a 3 / algebraMap K F la - offsetTerm) / algebraMap K F π
+  let Y : (F → F) → F := fun δ => (algebraMap K F κ * PencilCoords.weightedLogDerivMinor D δ a 3 / algebraMap K F la - offsetTerm) / algebraMap K F π
   let Y' : (F → F) → F := fun δ =>
-    (-(algebraMap K F κ * PencilCoords.m768693 D δ a 1) / (a 1 * algebraMap K F la) - hAuxParam) / algebraMap K F π
+    (-(algebraMap K F κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * algebraMap K F la) - hAuxParam) / algebraMap K F π
   let base : Set F := {1, a 1, offsetTerm, hAuxParam} ∪ Set.range a ∪ Set.range (fun indexPair13 : Fin 4 × Fin 4 => normalizedDigitCombo D a la indexPair13.1 indexPair13.2) ∪
     Prod.snd '' G
   let baseSet : (F → F) → Set F := fun δ => {a 1, (a 1)⁻¹, algebraMap K F (8 * κ / π), Y δ, Y' δ, Y δ / 1 ^ 3,

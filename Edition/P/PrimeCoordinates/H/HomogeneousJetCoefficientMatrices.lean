@@ -1,6 +1,6 @@
 /- Reading edition
-Defines triangular matrices of jet coefficients for homogeneous polynomials and uses
-divisibility by powers of a linear form to bound the image in a block product.
+Defines ternary jets, JetCoeffIndex matrices and blockOfSubmodules. Under g'.det ≠
+0 and vecMul alignment, linear factors place the monomialJetMatrix image in blocks.
 -/
 
 module
@@ -22,9 +22,9 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {n : ℕ}
 def jets (H : Matrix (Fin 3) (Fin 3) K) : TernaryPolynomial K →ₐ[K] K[X][X] :=
   MvPolynomial.aeval fun r => C (C (H r 2)) + X * C (C (H r 0) * X + C (H r 1))
 
-theorem jets_linear_form (H : Matrix (Fin 3) (Fin 3) K) (l : Fin 3 → K) : jets H (ratio_scalar_descends l) =
+theorem jets_linear_form (H : Matrix (Fin 3) (Fin 3) K) (l : Fin 3 → K) : jets H (ternaryLinearForm l) =
     C (C (Matrix.vecMul l H 2)) + X * C (C (Matrix.vecMul l H 0) * X + C (Matrix.vecMul l H 1)) := by
-  simp only [jets, ratio_scalar_descends, Matrix.vecMul, dotProduct, Fin.sum_univ_three, map_add, map_mul, MvPolynomial.aeval_C,
+  simp only [jets, ternaryLinearForm, Matrix.vecMul, dotProduct, Fin.sum_univ_three, map_add, map_mul, MvPolynomial.aeval_C,
     MvPolynomial.aeval_X, Polynomial.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply]
   ring
 
@@ -50,8 +50,8 @@ abbrev JetCoeffIndex (q : ℕ) : Type := Σ d : Fin q, Fin (d + 1)
 def jetCoeffMatrix {ι : Type} (H : Matrix (Fin 3) (Fin 3) K) (q : ℕ) (f : ι → TernaryPolynomial K) :
     Matrix (JetCoeffIndex q) ι K := fun a j =>
   ((jets H (f j)).coeff a.1).coeff a.2
-def monomialJetMatrix (H : Matrix (Fin 3) (Fin 3) K) (q n : ℕ) : Matrix (JetCoeffIndex q) (WittMultiIndex n) K :=
-    jetCoeffMatrix H q fun m => degree_le_of_bounded_shear K m.1
+def monomialJetMatrix (H : Matrix (Fin 3) (Fin 3) K) (q n : ℕ) : Matrix (JetCoeffIndex q) (TernaryMultiIndex n) K :=
+    jetCoeffMatrix H q fun m => ternaryMonomial K m.1
 
 theorem monomialJetMatrix_mul_coeffMatrix {ι : Type} (H : Matrix (Fin 3) (Fin 3) K) (q : ℕ) {f : ι → TernaryPolynomial K}
     (hf : ∀ j, (f j).IsHomogeneous n) : monomialJetMatrix H q n * coefficientMatrix f n = jetCoeffMatrix H q f := by
@@ -64,7 +64,7 @@ def blockOfSubmodules (q : ℕ) (A : ∀ e, M.Sub (Fin e)) : M.Sub (JetCoeffInde
 theorem mem_jet_blocks_iff {q : ℕ} {A : ∀ e, M.Sub (Fin e)} {x} :
     x ∈ (blockOfSubmodules q A).1 ↔ ∀ d : Fin q, (fun i => x ⟨d, i⟩) ∈ (A (d + 1)).1 := PolynomialTruncation.mem_blockProduct _
 
-theorem jet_blocks_value_eq_sum (q : ℕ) (A : ∀ e, M.Sub (Fin e)) :
+theorem jet_blocks_codim_eq_sum (q : ℕ) (A : ∀ e, M.Sub (Fin e)) :
     codim2 (blockOfSubmodules q A) = ∑ d ∈ Finset.range q, codim2 (A (d + 1)) := by
   rw [blockOfSubmodules, codim_block_product Function.bijective_id, Finset.sum_range fun d => codim2 (A (d + 1))]
 
@@ -74,8 +74,8 @@ theorem iInf_jet_blocks {V : Type} [Fintype V] (q : ℕ) (A : V → ∀ e, M.Sub
 
 theorem jets_coeff_linear_pow_factor {H : Matrix (Fin 3) (Fin 3) K} {l : Fin 3 → K} {g : Matrix (Fin 2) (Fin 2) K} {c : K}
     (hl : Matrix.vecMul l H = ![c * g 0 0, c * g 0 1, 0]) (j : ℕ) (F : TernaryPolynomial K) (d : ℕ) :
-    ∃ f : K[X], f.degree < (d + 1 - j : ℕ) ∧ (jets H (ratio_scalar_descends l ^ j * F)).coeff d = linearForm g 0 ^ j * f := by
-  have e : jets H (ratio_scalar_descends l) = C (linearForm g 0) * C (C c) * X := by
+    ∃ f : K[X], f.degree < (d + 1 - j : ℕ) ∧ (jets H (ternaryLinearForm l ^ j * F)).coeff d = linearForm g 0 ^ j * f := by
+  have e : jets H (ternaryLinearForm l) = C (linearForm g 0) * C (C c) * X := by
     simp only [jets_linear_form, hl, linearForm, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, map_add, map_mul,
       map_zero]
     ring
@@ -96,18 +96,18 @@ theorem map_monomialJetMatrix_le_jet_blocks {H g : Matrix (Fin 3) (Fin 3) K} {g'
       monomialJetMatrix_mul_coeffMatrix H q (rowFormProduct_homogeneous g)]
   rintro _ ⟨x, hx, rfl⟩
   refine mem_jet_blocks_iff.2 fun d => ?_
-  have e : (fun i => act2 M.W (jetCoeffMatrix H q fun m : WittMultiIndex n => rowFormProduct g m.1) x ⟨d, i⟩) =
-      ∑ m : WittMultiIndex n, PolynomialAction.mul_vec_eq_of_cm_fixed_torsion (d + 1)
+  have e : (fun i => matrixAction M.W (jetCoeffMatrix H q fun m : TernaryMultiIndex n => rowFormProduct g m.1) x ⟨d, i⟩) =
+      ∑ m : TernaryMultiIndex n, PolynomialAction.coeffSmulVector (d + 1)
           ((jets H (rowFormProduct g m.1)).coeff d) (x m) := by
     funext i
-    rw [arithmeticAction_apply, Finset.sum_apply]
+    rw [matrixAction_apply, Finset.sum_apply]
     rfl
   rw [e]
   refine Submodule.sum_mem _ fun m _ => ?_
-  obtain ⟨f, hf, e⟩ := jets_coeff_linear_pow_factor hl (m.1 0) (ratio_scalar_descends (g 1) ^ m.1 1 *
-      ratio_scalar_descends (g 2) ^ m.1 2) d
+  obtain ⟨f, hf, e⟩ := jets_coeff_linear_pow_factor hl (m.1 0) (ternaryLinearForm (g 1) ^ m.1 1 *
+      ternaryLinearForm (g 2) ^ m.1 2) d
   rw [rowFormProduct, Fin.prod_univ_three, mul_assoc, e]
-  refine PolynomialAction.linear_form_pow_mul_mem hg' _ (fun r hr => z.anti ?_ ((mem_sigmaTensor_iff _ _).1 hx m)) hf
+  refine PolynomialAction.linear_form_pow_mul_mem hg' _ (fun r hr => z.anti ?_ ((mem_productSub_iff _ _).1 hx m)) hf
   exact sub_le_sub_left (Nat.cast_le.2 hr) _
 
 end ProjectivePlane
